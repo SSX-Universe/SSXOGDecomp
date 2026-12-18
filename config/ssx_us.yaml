@@ -1,0 +1,89 @@
+name: SSX (2000) (USA)
+sha1: 72d85fcefffc2bcaa1eeacbc02a8965ababb6e92
+
+# Same options as the SSX 3 decomp's config/ssx3_us.yaml (GlitcherOG/SSX3Decomp), so the tools and the
+# conventions carry over. Don't set gp_value here (see AGENTS.md).
+options:
+  basename: SLUS_200.95
+  target_path: disc/SLUS_200.95
+  elf_path: SLUS_200.95
+  base_path: ../
+  platform: ps2
+  compiler: EEGCC
+
+  asm_path: asm
+  src_path: src/
+  build_path: obj
+
+  # Put 'hasm' splits in src/
+  hasm_in_src_path: True
+
+  rodata_string_guesser_level: 0
+
+  find_file_boundaries: False
+  disasm_unknown: True
+  named_regs_for_c_funcs: True
+
+  create_undefined_funcs_auto: True
+  undefined_funcs_auto_path: config/undefined_funcs_auto.txt
+  create_undefined_syms_auto: True
+  undefined_syms_auto_path: config/undefined_syms_auto.txt
+
+  symbol_addrs_path: [ config/symbol_addrs.txt, config/lib_symbol_addrs.txt ]
+
+  extensions_path: tools/splat_ext
+
+  section_order: [".text", ".vutext", ".data", ".rodata", ".lit4", ".sdata", ".sbss", ".bss"]
+  auto_link_sections: [".data", ".rodata", ".bss"]
+
+  subalign: 4
+  # Only real functions get glabel (which types the symbol @function); data and jump-table labels use their own
+  # macros (include/macro.inc), so they don't count as functions in objdiff.
+  asm_function_macro: glabel
+  asm_function_alt_macro: alabel
+  asm_jtbl_label_macro: jlabel
+  asm_data_macro: dlabel
+  # splat 0.35+: keep our own include/macro.inc and include_asm.h, and no endlabel after functions
+  generate_asm_macros_files: False
+  asm_end_label: ""
+
+segments:
+  - name: elf_header
+    type: databin
+    start: 0x0
+
+  - name: main
+    type: code
+    start: 0x1000
+    vram: 0x100000
+    bss_size: 0x1238C # .sbss start (0x2C5B80) to .bss end (0x2D7F0C)
+    align: 4
+    subsegments:
+      # --- .text (0x00100000-0x0026A258)
+      # Nothing is split yet. The first job is to cut this into translation units: `cpp` (or `c`) segments for
+      # game and EA library code, named `asm` segments for the prebuilt Sony SDK and toolchain objects, which
+      # stay assembly. See docs/manager_brief.md.
+      - [0x1000, asm]
+
+      # --- .vutext (VU microprograms; raw bytes)
+      - [0x16b260, textbin, vutext]
+
+      # --- .data
+      - [0x178900, data]
+
+      # --- .rodata
+      - [0x1a7b00, rodata]
+
+      # --- .lit4 (float constants reached through $gp)
+      - [0x1c2000, lit4]
+
+      # --- .sdata
+      - [0x1c4f80, sdata]
+
+  # The rest of the ELF file, which is not loaded: .reginfo, the .DVP overlay sections (VU code as the assembler
+  # stored it), the section name table and the section headers.
+  - name: elf_tail
+    type: databin
+    start: 0x1c6b58
+
+  - [0x1D4C1C]

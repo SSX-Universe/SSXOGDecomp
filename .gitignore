@@ -1,0 +1,42 @@
+build/
+obj/
+out/
+
+permuter_settings.toml
+
+# ninja
+*.ninja
+.ninja_log
+.ninja_lock
+compile_commands.json
+
+# clangd
+.cache/
+
+# splat
+asm/
+assets/
+config/undefined_funcs_auto.txt
+config/undefined_syms_auto.txt
+.splache
+*.ld
+
+# game files and other builds: never commit these
+/disc
+/disc_*
+
+# downloaded tools
+tools/cc/
+tools/objdiff
+
+/venv
+objdiff.json
+
+# python
+__pycache__/
+
+# decompilation task server
+tools/decomp_server/state.db
+tools/decomp_server/server.log
+.agent_task.json
+rtl_dumps/

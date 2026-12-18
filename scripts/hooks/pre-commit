@@ -1,0 +1,43 @@
+#!/bin/sh
+# Enable once per clone with:  git config core.hooksPath scripts/hooks
+#
+# Keeps config/symbol_addrs.txt sorted by address. Once scripts/matching_report.py has been ported from the
+# SSX 3 decomp, it also regenerates MATCHING.md and docs/progress.svg for commits that touch code.
+
+cd "$(git rev-parse --show-toplevel)" || exit 0
+
+if git diff --cached --name-only | grep -q '^config/symbol_addrs.txt$'; then
+    if ! python3 scripts/sort_symbols.py --check; then
+        echo "pre-commit: run 'python3 scripts/sort_symbols.py', git add config/symbol_addrs.txt, and commit again." >&2
+        exit 1
+    fi
+fi
+
+# Nothing from the game may be committed.
+if git diff --cached --name-only | grep -qE '^(disc|disc_[^/]*|asm|assets)/'; then
+    echo "pre-commit: game files (disc/, disc_*/, asm/, assets/) must not be committed." >&2
+    exit 1
+fi
+
+# Agent branches (agent/<name>/...) don't regenerate the repo-wide reports: main does when the work lands.
+case "$(git rev-parse --abbrev-ref HEAD)" in agent/*) exit 0 ;; esac
+
+[ -f scripts/matching_report.py ] || exit 0
+if ! git diff --cached --name-only | grep -qE '^(src/|include/|config/)'; then
+    exit 0
+fi
+if [ ! -f venv/bin/activate ] || [ ! -f build.ninja ] || [ ! -d obj/current ] || ! command -v ninja >/dev/null 2>&1; then
+    echo "pre-commit: build environment not found; MATCHING.md and docs/progress.svg were not regenerated." >&2
+    exit 0
+fi
+. venv/bin/activate
+if ! ninja >/tmp/ssxog-precommit-ninja.log 2>&1; then
+    echo "pre-commit: ninja failed (see /tmp/ssxog-precommit-ninja.log); progress files not regenerated." >&2
+    exit 0
+fi
+if python3 scripts/matching_report.py >/tmp/ssxog-precommit-report.log 2>&1; then
+    git add MATCHING.md docs/progress.svg 2>/dev/null
+else
+    echo "pre-commit: matching_report.py failed (see /tmp/ssxog-precommit-report.log)." >&2
+fi
+exit 0
