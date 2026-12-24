@@ -324,7 +324,7 @@ extern "C" int func_00165780(tUnknown165520* boxes, const float* position)
 
 INCLUDE_ASM("_Unknown/tu_001650F8", func_001657E8__14tUnknown165520ii);
 #ifdef SKIP_ASM
-// 70%: retail also passes the course's two words at 0x28 and 0x2C (or zeros) to func_001654A8, which ignores them.
+// 59%: retail also passes the course's two words at 0x28 and 0x2C (or zeros) to func_001654A8, which ignores them.
 int tUnknown165520::func_001657E8(int x, int y)
 {
     return func_001654A8(reinterpret_cast<const int*>(this)) + (y * Unknown1C + x) * 0xC;
