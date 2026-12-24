@@ -244,7 +244,7 @@ void cRailSlideControl::loseFocus(int next)
 
 INCLUDE_ASM("_Unknown/tu_0013DB40", func_0013E120__17cRailSlideControl);
 #ifdef SKIP_ASM
-// 95.2%: retail loads the constant 1 after the player pointer (case 4).
+
 void cRailSlideControl::func_0013E120()
 {
     switch (cRailSlideControlState::Unknown08) {
@@ -257,6 +257,7 @@ void cRailSlideControl::func_0013E120()
             Unknown1B4 ^= 1;
         } else {
             cUnknown151980* player = reinterpret_cast<cUnknown151980*>(Unknown6CF4);
+            ASSERT(player);
             Unknown1B4 = 1;
             player->Unknown0C = 1;
         }

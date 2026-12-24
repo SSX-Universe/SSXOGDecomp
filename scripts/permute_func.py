@@ -528,7 +528,8 @@ class Tester:
     def prune(self):
         """Drops the other functions' C++ from the source that is compiled, when the score stays the same."""
         def drop(m):
-            if re.search(r"\b(inline|static|class|struct|typedef|template|enum|union|extern|namespace|const)\b[^\n]*(\{|=|$)|#\s*(define|include)", m.group(1), re.M):
+            if re.search(r"^(inline|static|class|struct|typedef|template|enum|union|extern|namespace|const)\b|"
+                         r"^[ \t]*#[ \t]*(define|include)|^[ \t]+static inline\b", m.group(1), re.M):
                 return m.group(0)
             return ""
         pat = re.compile(r"^#ifdef SKIP_ASM[^\n]*\n((?:(?!^[ \t]*#[ \t]*(?:if|endif|else|elif)).*\n)*?)^#endif[^\n]*\n", re.M)

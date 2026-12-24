@@ -209,14 +209,15 @@ void cUnknown2913B0::func_001C3048()
 
 INCLUDE_ASM("render/ps2graphicsman", func_001C3160);
 #ifdef SKIP_ASM
-// 97%: the mode's stride and the list pointer are in each other's registers.
+
 // A free function: _Unknown/tu_0018BFE0 calls it by its plain name.
 extern "C" void func_001C3160(cUnknown2913B0* graphics, int index)
 {
     ASSERT(index >= 0 && index < graphics->NumDisplayModes);
     if (graphics->DisplayMode != index) {
-        tModeNumbers* mode = reinterpret_cast<tModeNumbers*>(&graphics->DisplayModes[index]);
-        graphics->func_001C3630(mode->Width, mode->Height, mode->FrameFormat, mode->ZFormat, 0, mode->Interlaced != 0, 0);
+        tModeNumbers* modes = reinterpret_cast<tModeNumbers*>(graphics->DisplayModes);
+        graphics->func_001C3630(modes[index].Width, modes[index].Height, modes[index].FrameFormat,
+                                modes[index].ZFormat, 0, modes[index].Interlaced != 0, 0);
         graphics->DisplayMode = index;
         graphics->func_001C4EF0();
     }
