@@ -2157,6 +2157,9 @@ inline void cLineBuilder::BeginStrip(const tBxVertex& vertex, const t4Vector& po
 }
 // 68%: the packet words are stored through other registers and offsets (the line builder's packet pointer), and the
 // vertex positions are copied with lq/sq in retail.
+// behaviour_diff: retail keeps all seven copies of the vertex writer (21 conversions to int), ours merges the tails of
+// three of them, which accounts for the store offsets, cursor steps and shifts listed; retail also copies the net
+// matrix through a second one. The same words go to the same places.
 // Draws a line strip through the vertices' positions, clipped to the bounds ScreenMin to ScreenMax: a segment inside
 // continues the open strip, one entering or leaving is clipped, and one crossing the bounds with both ends outside is
 // drawn as a strip of its own. The last argument is unused.
@@ -2324,6 +2327,8 @@ static inline int clipPolygon(cUnknown2913B0& graphics, int plane, int count, co
 }
 
 // 93%: retail's frame is 16 bytes larger (it saves one register more) and the loops keep other registers.
+// behaviour_diff: retail loads a new point's y once more for the second test of it, writes !(code & 1) as xori/andi
+// (ours branches the other way) and takes count - (k + 1) where ours takes (count - 1) - k.
 // Draws one triangle of the transformed vertices, cut to the view's box, as a strip.
 void cUnknown2913B0::func_001C94B0(int a, int b, int c)
 {

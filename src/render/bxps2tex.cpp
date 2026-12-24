@@ -493,6 +493,8 @@ static inline void printBuckets(const tPS2TexBucket* buckets, int count)
 #ifdef SKIP_ASM
 // 95%: induction registers and the loads kept from a few dead tests differ (one lw each of 0x20 and 0x24); the
 // first |= 2 of the bucket flags is folded here.
+// behaviour_diff: the folded |= 2 (the flags are zero there, so ours stores 2), retail's empty count-down over the new
+// array of blocks (its constructor does nothing), a reload of Unknown50 in ours and two induction variables more.
 // Divides the GS memory from a, b blocks long, up among the textures, and uploads the locked ones. c is the start of
 // the 32 bit buffers whose high 8 bits hold 8 bit textures and d their size.
 void cPS2TexMan::func_001D0DF8(int a, int b, int c, int d)
