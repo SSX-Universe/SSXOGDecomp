@@ -49,7 +49,6 @@ struct tUnknown1EBB68 {
 extern "C" {
 void* func_0023C088(void* file, const char* tag);
 int func_0025BF10(const char* a, const char* b, int length);
-void func_001BE3C0(cUnknown295E90* manager, void* shape, int texture);
 char* func_001EB900(char* data);
 char* func_001EB5D8(char* data, float scale);
 char* func_001EB7C0(char* data, float scale);
@@ -172,7 +171,7 @@ void tUnknown1EB258::func_001EB3B8(void* data)
         int texture = reinterpret_cast<tUnknown1EB530*>(this)->func_001EB530(i);
         void* shape = func_0023C088(data, self->Tags[i]);
         if (shape && texture >= 0) {
-            func_001BE3C0(&D_00295E90, shape, texture);
+            D_00295E90.func_001BE3C0(static_cast<SHAPE*>(shape), texture);
         }
     }
 }

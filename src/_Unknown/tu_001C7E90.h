@@ -1,6 +1,6 @@
 // From the SSX Tricky decomp (GlitcherOG/SSXTrickyDecomp, commit 14b0829, 2026-12-24), copied so that
-// ai/boarderrender compiles. Layouts, offsets and placeholder names (func_<addr>, D_<addr>, tu_<addr>,
-// Unknown<addr>) are Tricky's: only what a matching function of this game uses has been checked here.
+// _Unknown/tu_001C7E90 compiles. Layouts and offsets are Tricky's: only what a matching function of this game uses
+// has been checked here.
 #ifndef UNKNOWN_TU_001C7E90_H
 #define UNKNOWN_TU_001C7E90_H
 
@@ -16,6 +16,7 @@ public:
                                    const t4Matrix* skelMatrices, const t4Vector* boardCorners);
     void AddShadow(); // queues it with the graphics manager's patch manager
     void LockShadowTexture(); // makes its texture if it has none
+    void func_001C1A88(unsigned long*& packet);
 
     /* 0x000 */ t3Vector mObjUp;
     /* 0x00C */ t3Vector mProjPos;

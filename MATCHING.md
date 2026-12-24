@@ -10,10 +10,10 @@ hook runs it on main; by hand: `python3 scripts/matching_report.py`.
 | Full link | byte-identical |
 | Compiler | `ee-gcc 2.9-ee-991111`, `-O2 -fno-edge-lcm` ([evidence](docs/notes/compiler_versions.md)) |
 | Functions | about 4,800 (the Ghidra server's count; splat labels 6,597 starts, which over-splits) |
-| Split into source files | 3305, in 124 units |
-| With C++ | 2596 |
-| Matching | 2304 |
-| Code matching | 319,680 of 1,483,352 bytes of `.text` (21.55%); 750,536 bytes (50.60%) are split into source files |
+| Split into source files | 3485, in 131 units |
+| With C++ | 2733 |
+| Matching | 2421 |
+| Code matching | 329,304 of 1,483,352 bytes of `.text` (22.20%); 824,712 bytes (55.60%) are split into source files |
 
 A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%** when it has C++ under
 `#ifdef SKIP_ASM` that still differs (objdiff's score), and a **stub** while it is only an `INCLUDE_ASM` line.
@@ -77,6 +77,13 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `_Unknown/tu_0019F6B0` | 12 | 12 | 5 |
 | `_Unknown/tu_001A03B0` | 5 | 5 | 5 |
 | `render/font` | 31 | 31 | 17 |
+| `_Unknown/tu_001BD2D0` | 8 | 7 | 7 |
+| `render/lightman` | 3 | 3 | 2 |
+| `render/unknown295e90` | 15 | 9 | 7 |
+| `_Unknown/tu_001BF300` | 40 | 37 | 31 |
+| `_Unknown/tu_001C7E90` | 8 | 8 | 7 |
+| `visualfx/snowfall` | 19 | 19 | 19 |
+| `render/ps2graphicsman` | 87 | 54 | 44 |
 | `_Unknown/tu_001CF490` | 9 | 9 | 9 |
 | `render/bxps2tex` | 45 | 38 | 27 |
 | `render/ps2bezierman` | 18 | 17 | 15 |
@@ -336,6 +343,26 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `render/font` | `func_001A1578__5cFontfffPCUse` | 93.9% |
 | `render/font` | `text__5cFontffPCcf` | 84.9% |
 | `render/font` | `text__5cFontffPCUsf` | 84.9% |
+| `render/lightman` | `func_001BDA58__FP10tLightMatsPC8t4Matrix` | 54.0% |
+| `render/unknown295e90` | `func_001BE3C0__14cUnknown295E90P5SHAPEi` | 69.6% |
+| `render/unknown295e90` | `func_001BE618__14cUnknown295E90P5SHAPET1PCci` | 51.2% |
+| `_Unknown/tu_001BF300` | `func_001BF988` | 73.2% |
+| `_Unknown/tu_001BF300` | `__14cUnknown2B6DB0i` | 95.0% |
+| `_Unknown/tu_001BF300` | `func_001BFB38__14cUnknown2B6DB0` | 86.8% |
+| `_Unknown/tu_001BF300` | `__14cUnknownGame34i` | 94.4% |
+| `_Unknown/tu_001BF300` | `func_001BFE80__14cUnknownGame34` | 75.2% |
+| `_Unknown/tu_001BF300` | `func_001BFED8__14cUnknownGame34P10tFenceMesh` | 66.9% |
+| `_Unknown/tu_001C7E90` | `CalculateShadowProjection__13cPlayerShadowRC8t3VectorT1T1PC8t4MatrixPC8t4Vector` | 70.1% |
+| `render/ps2graphicsman` | `func_001C2F98__Fiiii` | 65.0% |
+| `render/ps2graphicsman` | `func_001C3048__14cUnknown2913B0` | 85.9% |
+| `render/ps2graphicsman` | `func_001C3160` | 96.8% |
+| `render/ps2graphicsman` | `func_001C4CA0__14cUnknown2913B0` | 89.5% |
+| `render/ps2graphicsman` | `func_001C5860__14cUnknown2913B0ffff` | 92.0% |
+| `render/ps2graphicsman` | `func_001CB3D8__14cUnknown2913B0` | 77.7% |
+| `render/ps2graphicsman` | `func_001CB4E8__14cUnknown2913B0` | 91.8% |
+| `render/ps2graphicsman` | `func_001CB610__14cUnknown2913B0` | 84.3% |
+| `render/ps2graphicsman` | `func_001CB670` | 81.3% |
+| `render/ps2graphicsman` | `func_001CB6A0__14cUnknown2913B0if` | 43.0% |
 | `render/bxps2tex` | `AddLockedFrameTexture__10cPS2TexManiii` | 91.8% |
 | `render/bxps2tex` | `AddFrameTargetPacket__10cPS2TexManiRPUl` | 39.2% |
 | `render/bxps2tex` | `AddClearPacket__10cPS2TexManiRC5tARGBRPUl` | 59.5% |
@@ -2231,6 +2258,186 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `render/font` | `func_001A2570__14cUnknown295E90i` | 16 | MATCH |
 | `render/font` | `func_001A2580__FPv` | 104 | MATCH |
 | `render/font` | `func_001A25E8__FPv` | 104 | MATCH |
+| `_Unknown/tu_001BD2D0` | `func_001BD2D0` | 8 | MATCH |
+| `_Unknown/tu_001BD2D0` | `func_001BD2D8` | 8 | MATCH |
+| `_Unknown/tu_001BD2D0` | `func_001BD2E0` | 8 | MATCH |
+| `_Unknown/tu_001BD2D0` | `func_001BD2E8` | 8 | MATCH |
+| `_Unknown/tu_001BD2D0` | `func_001BD2F0` | 8 | MATCH |
+| `_Unknown/tu_001BD2D0` | `func_001BD2F8` | 32 | MATCH |
+| `_Unknown/tu_001BD2D0` | `func_001BD318` | 16 | MATCH |
+| `_Unknown/tu_001BD2D0` | `func_001BD328` | 1376 | stub |
+| `render/lightman` | `func_001BD888__FP10tLightMatsPC8t4VectorT1T1T1T1T1T1` | 312 | MATCH |
+| `render/lightman` | `func_001BD9C0__FP10tLightMats` | 152 | MATCH |
+| `render/lightman` | `func_001BDA58__FP10tLightMatsPC8t4Matrix` | 272 | 54.0% |
+| `render/unknown295e90` | `func_001BDB68__14cUnknown295E90RC8t4VectorfRC5tARGBi` | 1448 | stub |
+| `render/unknown295e90` | `func_001BE110__14cUnknown295E90RC8t4VectorT1` | 688 | stub |
+| `render/unknown295e90` | `func_001BE3C0__14cUnknown295E90P5SHAPEi` | 376 | 69.6% |
+| `render/unknown295e90` | `func_001BE538__14cUnknown295E90P5SHAPEPCci` | 224 | MATCH |
+| `render/unknown295e90` | `func_001BE618__14cUnknown295E90P5SHAPET1PCci` | 112 | 51.2% |
+| `render/unknown295e90` | `func_001BE688__14cUnknown295E90PviiiiPCcT1ii` | 48 | MATCH |
+| `render/unknown295e90` | `func_001BE6B8__14cUnknown295E90iii` | 32 | MATCH |
+| `render/unknown295e90` | `func_001BE6D8__14cUnknown295E90P14tUVScrollModelP14tWorldMaterialPC15tInstanceRecordPC8t4MatrixiPC8t2Vector` | 1664 | stub |
+| `render/unknown295e90` | `func_001BED58__14cUnknown295E90P14tUVScrollModelP14tWorldMaterialPC8t4VectorP10tLightMatsPP8t4MatrixP8t4Vector` | 984 | stub |
+| `render/unknown295e90` | `func_001BF130` | 280 | stub |
+| `render/unknown295e90` | `func_001BF248` | 72 | stub |
+| `render/unknown295e90` | `func_001BF290__14cUnknown295E90ii` | 32 | MATCH |
+| `render/unknown295e90` | `func_001BF2B0__14cUnknown295E90i` | 16 | MATCH |
+| `render/unknown295e90` | `func_001BF2C0__14cUnknown295E90iPC9tBxVertexi` | 16 | MATCH |
+| `render/unknown295e90` | `func_001BF2D0__FRC8t4Vectorf` | 48 | MATCH |
+| `_Unknown/tu_001BF300` | `func_001BF300` | 80 | MATCH |
+| `_Unknown/tu_001BF300` | `func_001BF350` | 1592 | stub |
+| `_Unknown/tu_001BF300` | `func_001BF988` | 176 | 73.2% |
+| `_Unknown/tu_001BF300` | `func_001BFA38` | 16 | MATCH |
+| `_Unknown/tu_001BF300` | `func_001BFA48` | 16 | MATCH |
+| `_Unknown/tu_001BF300` | `__14cUnknown2B6DB0i` | 144 | 95.0% |
+| `_Unknown/tu_001BF300` | `_$_14cUnknown2B6DB0` | 80 | MATCH |
+| `_Unknown/tu_001BF300` | `func_001BFB38__14cUnknown2B6DB0` | 360 | 86.8% |
+| `_Unknown/tu_001BF300` | `__14cUnknownGame34i` | 312 | 94.4% |
+| `_Unknown/tu_001BF300` | `_$_14cUnknownGame34` | 168 | MATCH |
+| `_Unknown/tu_001BF300` | `func_001BFE80__14cUnknownGame34` | 88 | 75.2% |
+| `_Unknown/tu_001BF300` | `func_001BFED8__14cUnknownGame34P10tFenceMesh` | 64 | 66.9% |
+| `_Unknown/tu_001BF300` | `__10tFenceMesh` | 56 | MATCH |
+| `_Unknown/tu_001BF300` | `_$_10tFenceMesh` | 72 | MATCH |
+| `_Unknown/tu_001BF300` | `func_001BFF98__10tFenceMeshP15tInstanceRecordP8t4VectorT2` | 1848 | stub |
+| `_Unknown/tu_001BF300` | `func_001C06D0__10tFenceMesh` | 32 | MATCH |
+| `_Unknown/tu_001BF300` | `func_001C06F0__10tFenceMeshPC15tInstanceRecordPC8t4Matrix` | 88 | MATCH |
+| `_Unknown/tu_001BF300` | `func_001C0748` | 232 | stub |
+| `_Unknown/tu_001BF300` | `func_001C0830__FP14cUnknown337FE8RC8t3Vector` | 16 | MATCH |
+| `_Unknown/tu_001BF300` | `func_001C0840__14cUnknown295E90i` | 16 | MATCH |
+| `_Unknown/tu_001BF300` | `func_001C0850__14cUnknown295E90i` | 16 | MATCH |
+| `_Unknown/tu_001BF300` | `func_001C0860__14cUnknown295E90iif` | 16 | MATCH |
+| `_Unknown/tu_001BF300` | `func_001C0870__14cUnknown295E90i` | 16 | MATCH |
+| `_Unknown/tu_001BF300` | `func_001C0880__14cUnknown295E90i` | 16 | MATCH |
+| `_Unknown/tu_001BF300` | `func_001C0890__14cUnknown295E90` | 16 | MATCH |
+| `_Unknown/tu_001BF300` | `func_001C08A0__14cUnknown295E90fff` | 88 | MATCH |
+| `_Unknown/tu_001BF300` | `func_001C08F8__14cUnknown295E90ffff` | 80 | MATCH |
+| `_Unknown/tu_001BF300` | `func_001C0948__14cUnknown295E90` | 16 | MATCH |
+| `_Unknown/tu_001BF300` | `func_001C0958__14cUnknown295E90RC5tRect` | 40 | MATCH |
+| `_Unknown/tu_001BF300` | `func_001C0980__14cUnknown295E90` | 8 | MATCH |
+| `_Unknown/tu_001BF300` | `_$_14cUnknown2B6D60` | 24 | MATCH |
+| `_Unknown/tu_001BF300` | `__14cUnknown2B6D60i` | 56 | MATCH |
+| `_Unknown/tu_001BF300` | `_$_14cUnknown2B6E00` | 24 | MATCH |
+| `_Unknown/tu_001BF300` | `__14cUnknown2B6E00i` | 56 | MATCH |
+| `_Unknown/tu_001BF300` | `_$_14cUnknown2B6E50` | 24 | MATCH |
+| `_Unknown/tu_001BF300` | `__14cUnknown2B6E50i` | 56 | MATCH |
+| `_Unknown/tu_001BF300` | `_$_9cMdrModel` | 32 | MATCH |
+| `_Unknown/tu_001BF300` | `func_001C0A98__FPv` | 104 | MATCH |
+| `_Unknown/tu_001BF300` | `func_001C0B00__FPv` | 104 | MATCH |
+| `_Unknown/tu_001BF300` | `func_001C0B68__FPffff` | 80 | MATCH |
+| `_Unknown/tu_001C7E90` | `CalculateShadowProjection__13cPlayerShadowRC8t3VectorT1T1PC8t4MatrixPC8t4Vector` | 3568 | 70.1% |
+| `_Unknown/tu_001C7E90` | `AddShadow__13cPlayerShadow` | 96 | MATCH |
+| `_Unknown/tu_001C7E90` | `__13cPlayerShadow` | 56 | MATCH |
+| `_Unknown/tu_001C7E90` | `LockShadowTexture__13cPlayerShadow` | 72 | MATCH |
+| `_Unknown/tu_001C7E90` | `func_001C1A88__13cPlayerShadowRPUl` | 160 | MATCH |
+| `_Unknown/tu_001C7E90` | `_GLOBAL_$I$CalculateShadowProjection__13cPlayerShadowRC8t3VectorT1T1PC8t4MatrixPC8t4Vector` | 88 | MATCH |
+| `_Unknown/tu_001C7E90` | `func_001C1B80__FRC8t3Vectorf` | 48 | MATCH |
+| `_Unknown/tu_001C7E90` | `func_001C1BB0__FRC8t3VectorT0` | 48 | MATCH |
+| `visualfx/snowfall` | `__12cSnowFallMani` | 272 | MATCH |
+| `visualfx/snowfall` | `func_001C1CF0__12cSnowFallMan` | 504 | MATCH |
+| `visualfx/snowfall` | `func_001C1EE8__12cSnowFallManf` | 8 | MATCH |
+| `visualfx/snowfall` | `func_001C1EF0__12cSnowFallManf` | 88 | MATCH |
+| `visualfx/snowfall` | `func_001C1F48__12cSnowFallManf` | 144 | MATCH |
+| `visualfx/snowfall` | `func_001C1FD8__12cSnowFallManff` | 72 | MATCH |
+| `visualfx/snowfall` | `func_001C2020__12cSnowFallManRC8t4Vector` | 16 | MATCH |
+| `visualfx/snowfall` | `func_001C2030__12cSnowFallMan` | 160 | MATCH |
+| `visualfx/snowfall` | `update__12cSnowFallMan` | 80 | MATCH |
+| `visualfx/snowfall` | `func_001C2120__12cSnowFallManRC8t4VectorP12tSnowBoxData` | 104 | MATCH |
+| `visualfx/snowfall` | `func_001C2188__12cSnowFallManRC8t4Vectoriiiii` | 904 | MATCH |
+| `visualfx/snowfall` | `func_001C2510__12cSnowFallMan` | 640 | MATCH |
+| `visualfx/snowfall` | `_GLOBAL_$I$__12cSnowFallMani` | 88 | MATCH |
+| `visualfx/snowfall` | `func_001C27E8__14cUnknown295E90ii` | 32 | MATCH |
+| `visualfx/snowfall` | `func_001C2808__14cUnknown295E90iif` | 16 | MATCH |
+| `visualfx/snowfall` | `func_001C2818__14cUnknown295E90i` | 16 | MATCH |
+| `visualfx/snowfall` | `func_001C2828__14cUnknown295E90i` | 16 | MATCH |
+| `visualfx/snowfall` | `func_001C2838__14cUnknown295E90RC12tSnowBoxData` | 16 | MATCH |
+| `visualfx/snowfall` | `_$_12cSnowFallMan` | 8 | MATCH |
+| `render/ps2graphicsman` | `func_001C2850__14cUnknown2913B0` | 1688 | stub |
+| `render/ps2graphicsman` | `func_001C2EE8__14cUnknown2913B0` | 176 | MATCH |
+| `render/ps2graphicsman` | `func_001C2F98__Fiiii` | 176 | 65.0% |
+| `render/ps2graphicsman` | `func_001C3048__14cUnknown2913B0` | 280 | 85.9% |
+| `render/ps2graphicsman` | `func_001C3160` | 152 | 96.8% |
+| `render/ps2graphicsman` | `func_001C31F8` | 984 | stub |
+| `render/ps2graphicsman` | `IsZFormatCompatible__14cUnknown2913B0ii` | 96 | MATCH |
+| `render/ps2graphicsman` | `func_001C3630__14cUnknown2913B0iiiiiii` | 736 | stub |
+| `render/ps2graphicsman` | `GSInterruptHandler__FiPvT1` | 56 | MATCH |
+| `render/ps2graphicsman` | `func_001C3948__14cUnknown2913B0` | 72 | MATCH |
+| `render/ps2graphicsman` | `DMAInterruptHandler__FiPvT1` | 56 | MATCH |
+| `render/ps2graphicsman` | `func_001C39C8__14cUnknown2913B0` | 64 | MATCH |
+| `render/ps2graphicsman` | `func_001C3A08__14cUnknown2913B0` | 80 | MATCH |
+| `render/ps2graphicsman` | `func_001C3A58__14cUnknown2913B0` | 16 | MATCH |
+| `render/ps2graphicsman` | `func_001C3A68__FPv` | 32 | MATCH |
+| `render/ps2graphicsman` | `func_001C3A88__14cUnknown2913B0` | 360 | stub |
+| `render/ps2graphicsman` | `func_001C3BF0__14cUnknown2913B0ii` | 2344 | stub |
+| `render/ps2graphicsman` | `func_001C4518__14cUnknown2913B0iiiiii` | 208 | MATCH |
+| `render/ps2graphicsman` | `func_001C45E8__14cUnknown2913B0iiiiiiii` | 312 | stub |
+| `render/ps2graphicsman` | `func_001C4720` | 760 | stub |
+| `render/ps2graphicsman` | `func_001C4A18__14cUnknown2913B0iiiii` | 152 | MATCH |
+| `render/ps2graphicsman` | `func_001C4AB0__14cUnknown2913B0iiiiiiii` | 496 | stub |
+| `render/ps2graphicsman` | `func_001C4CA0__14cUnknown2913B0` | 232 | 89.5% |
+| `render/ps2graphicsman` | `func_001C4D88__14cUnknown2913B0i` | 80 | MATCH |
+| `render/ps2graphicsman` | `func_001C4DD8` | 128 | MATCH |
+| `render/ps2graphicsman` | `func_001C4E58__14cUnknown2913B0PviiiiPCcT1ii` | 48 | MATCH |
+| `render/ps2graphicsman` | `func_001C4E88__14cUnknown2913B0iii` | 32 | MATCH |
+| `render/ps2graphicsman` | `func_001C4EA8__14cUnknown2913B0i` | 32 | MATCH |
+| `render/ps2graphicsman` | `func_001C4EC8__14cUnknown2913B0i` | 32 | MATCH |
+| `render/ps2graphicsman` | `func_001C4EE8__14cUnknown2913B0i` | 8 | MATCH |
+| `render/ps2graphicsman` | `func_001C4EF0__14cUnknown2913B0` | 32 | MATCH |
+| `render/ps2graphicsman` | `func_001C4F10__14cUnknown2913B0` | 24 | MATCH |
+| `render/ps2graphicsman` | `func_001C4F28` | 288 | stub |
+| `render/ps2graphicsman` | `func_001C5048__14cUnknown2913B0ii` | 112 | MATCH |
+| `render/ps2graphicsman` | `func_001C50B8__14cUnknown2913B0` | 144 | MATCH |
+| `render/ps2graphicsman` | `func_001C5148__14cUnknown2913B0ii` | 80 | MATCH |
+| `render/ps2graphicsman` | `func_001C5198__14cUnknown2913B0ii` | 80 | MATCH |
+| `render/ps2graphicsman` | `func_001C51E8__14cUnknown2913B0ii` | 80 | MATCH |
+| `render/ps2graphicsman` | `func_001C5238__14cUnknown2913B0iifi` | 176 | MATCH |
+| `render/ps2graphicsman` | `func_001C52E8__14cUnknown2913B0i` | 40 | MATCH |
+| `render/ps2graphicsman` | `func_001C5310__14cUnknown2913B0ii` | 64 | MATCH |
+| `render/ps2graphicsman` | `func_001C5350__14cUnknown2913B0` | 8 | MATCH |
+| `render/ps2graphicsman` | `func_001C5358__14cUnknown2913B0fffffff` | 1288 | stub |
+| `render/ps2graphicsman` | `func_001C5860__14cUnknown2913B0ffff` | 184 | 92.0% |
+| `render/ps2graphicsman` | `func_001C5918__14cUnknown2913B0` | 168 | MATCH |
+| `render/ps2graphicsman` | `func_001C59C0__14cUnknown2913B0ffffffffff` | 328 | stub |
+| `render/ps2graphicsman` | `func_001C5B08__14cUnknown2913B0RC8t4VectorT1` | 96 | MATCH |
+| `render/ps2graphicsman` | `func_001C5B68__14cUnknown2913B0RC8t4VectorT1RC11tDrawMatrix` | 88 | MATCH |
+| `render/ps2graphicsman` | `func_001C5BC0__14cUnknown2913B0RC8t4VectorT1` | 96 | MATCH |
+| `render/ps2graphicsman` | `func_001C5C20__14cUnknown2913B0RC8t4Vector` | 96 | MATCH |
+| `render/ps2graphicsman` | `func_001C5C80__14cUnknown2913B0RC8t4Vector` | 72 | MATCH |
+| `render/ps2graphicsman` | `func_001C5CC8` | 616 | stub |
+| `render/ps2graphicsman` | `func_001C5F30` | 648 | stub |
+| `render/ps2graphicsman` | `func_001C61B8` | 624 | stub |
+| `render/ps2graphicsman` | `func_001C6428` | 656 | stub |
+| `render/ps2graphicsman` | `func_001C66B8` | 688 | stub |
+| `render/ps2graphicsman` | `func_001C6968` | 656 | stub |
+| `render/ps2graphicsman` | `func_001C6BF8` | 616 | stub |
+| `render/ps2graphicsman` | `func_001C6E60__14cUnknown2913B0` | 944 | stub |
+| `render/ps2graphicsman` | `func_001C7210` | 5240 | stub |
+| `render/ps2graphicsman` | `func_001C8688__14cUnknown2913B0iPC9tBxVertexi` | 3624 | stub |
+| `render/ps2graphicsman` | `func_001C94B0` | 3656 | stub |
+| `render/ps2graphicsman` | `func_001CA2F8` | 1032 | stub |
+| `render/ps2graphicsman` | `func_001CA700` | 400 | stub |
+| `render/ps2graphicsman` | `func_001CA890__14cUnknown2913B0RC8t4VectorRC8t2VectorT2T2RC5tARGB` | 1256 | stub |
+| `render/ps2graphicsman` | `func_001CAD78` | 1216 | stub |
+| `render/ps2graphicsman` | `func_001CB238__14cUnknown2913B0ii` | 416 | stub |
+| `render/ps2graphicsman` | `func_001CB3D8__14cUnknown2913B0` | 272 | 77.7% |
+| `render/ps2graphicsman` | `func_001CB4E8__14cUnknown2913B0` | 120 | 91.8% |
+| `render/ps2graphicsman` | `func_001CB560__14cUnknown2913B0i` | 144 | MATCH |
+| `render/ps2graphicsman` | `func_001CB5F0__14cUnknown2913B0` | 32 | MATCH |
+| `render/ps2graphicsman` | `func_001CB610__14cUnknown2913B0` | 96 | 84.3% |
+| `render/ps2graphicsman` | `func_001CB670` | 48 | 81.3% |
+| `render/ps2graphicsman` | `func_001CB6A0__14cUnknown2913B0if` | 256 | 43.0% |
+| `render/ps2graphicsman` | `func_001CB7A0` | 4760 | stub |
+| `render/ps2graphicsman` | `func_001CCA38` | 4072 | stub |
+| `render/ps2graphicsman` | `func_001CDA20` | 904 | stub |
+| `render/ps2graphicsman` | `func_001CDDA8` | 2792 | stub |
+| `render/ps2graphicsman` | `func_001CE890` | 2320 | stub |
+| `render/ps2graphicsman` | `func_001CF1A0` | 360 | stub |
+| `render/ps2graphicsman` | `func_001CF308__14cUnknown295E90ii` | 32 | MATCH |
+| `render/ps2graphicsman` | `func_001CF328__FP14cUnknown2913B0i` | 8 | MATCH |
+| `render/ps2graphicsman` | `func_001CF330__FRC8t4Vectorf` | 48 | MATCH |
+| `render/ps2graphicsman` | `func_001CF360__FRC8t3Vectorf` | 48 | MATCH |
+| `render/ps2graphicsman` | `func_001CF390__FRC8t3VectorT0` | 48 | MATCH |
+| `render/ps2graphicsman` | `func_001CF3C0__FPv` | 104 | MATCH |
+| `render/ps2graphicsman` | `func_001CF428__FPv` | 104 | MATCH |
 | `_Unknown/tu_001CF490` | `func_001CF490__8cPS2IntC` | 72 | MATCH |
 | `_Unknown/tu_001CF490` | `func_001CF4D8__8cPS2IntC` | 48 | MATCH |
 | `_Unknown/tu_001CF490` | `func_001CF508__8cPS2IntC` | 56 | MATCH |

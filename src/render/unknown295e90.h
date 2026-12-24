@@ -17,6 +17,8 @@ struct tSnowBoxData;
 struct tInstanceRecord; // object/counternode.h
 struct tUVScrollModel;  // object/railmannode.h: a world model
 struct tWorldMaterial;  // object/railmannode.h
+struct tSnowBoxData;    // visualfx/snowfall
+struct tRect;           // main/game.h
 
 // The draw state's matrices are copied with eight ld/sd pairs, as a plain structure is, where t4Matrix's own
 // assignment copies its rows with lq/sq. Descriptive name; the animation frames' tFrameMatrix
@@ -57,8 +59,42 @@ struct tUnknown2913B0Mode {
     /* 0x00 */ char Name[0x94];
 };
 
+// Draws a box of snow (not split yet; a member of cUnknown2913B0).
+
 class cUnknown2913B0 {
 public:
+    void func_001C2850(); // starts a frame
+    void func_001C3048(); // makes the list of display modes
+    void func_001C3630(int width, int height, int frameFormat, int zFormat, int one, int interlaced, int zero);
+    int IsZFormatCompatible(int frameFormat, int zFormat);
+    void func_001C3948(); // the vertical blank
+    void func_001C39C8(); // the end of a transfer
+    int func_001C3A88(); // the kick thread
+    void func_001C3BF0(int a, int b);
+    int func_001C4518(int a, int b, int c, int d, int e, int f);
+    int func_001C45E8(int a, int b, int c, int d, int width, int e, int f, int g);
+    int func_001C4A18(int a, int b, int c, int d, int e);
+    void func_001C4AB0(int a, int b, int c, int d, int width, int e, int f, int g);
+    void func_001C50B8(); // the default draw state
+    void func_001C5350();
+    int func_001C5B08(const t4Vector& min, const t4Vector& max);
+    int func_001C5BC0(const t4Vector& min, const t4Vector& max);
+    // Tricky's ClipBoundBox. 1 when the box is out of view of the matrix (render/ps2bezierman).
+    int func_001C5B68(const t4Vector& min, const t4Vector& max, const tDrawMatrix& matrix);
+    t4Vector func_001C5C20(const t4Vector& v);
+    t4Vector func_001C5C80(const t4Vector& v);
+    void func_001CB3D8(); // makes the buffer of the queues below
+    void func_001CB560(int view);
+    void func_001CB5F0(); // frees it
+    void func_001CB610();
+    void func_001CB6A0(int value, float depth);
+    void func_001C2EE8(); // shuts the drawing down
+    // What render/unknown295e90's texture functions call; the names of the arguments are SSX 3's where known.
+    int func_001C4E58(void* pixels, int width, int height, int mipmaps, int bits, const char* name, void* palette,
+                      int one, int type);
+    int func_001C4E88(int width, int height, int one);
+    int func_001C4EA8(int textureId); // the texture's width
+    int func_001C4EC8(int textureId); // and height
     // What ai/boarderrender's copies of the inline forwarders call.
     void func_001C4D88(int index);
     void func_001C4DD8(int index);
@@ -77,7 +113,6 @@ public:
     void func_001C8688(int numVertices, const tBxVertex* vertices, int unknown); // Tricky's RenderLineStrip
     void func_001C6E60(); // the arguments are not known
     // 1 when the box is out of view of the matrix (render/ps2bezierman).
-    int func_001C5B68(const t4Vector& min, const t4Vector& max, const tDrawMatrix& matrix);
     // What main/loadmodules calls; the arguments are what it passes.
     int func_001C3A08(); // nonzero once the drawing is taken over by the caller
     int func_001C3A58(); // and once it is given back
@@ -86,6 +121,8 @@ public:
     void func_001C4EF0();
     void func_001C4F10();
     void func_001C5198(int value, int one);
+    void func_001C5358(float x, float y, float w, float h, float zNear, float zFar, float fov);
+    void func_001C5918();
     void func_001C5860(float x, float y, float w, float h);
     void func_001C59C0(float x, float y, float w, float h, float zNear, float zFar, float left, float top, float right,
                        float bottom);
@@ -109,11 +146,40 @@ public:
     }
 
     /* 0x0000 */ class cPS2TexMan* TexMan; // the textures (render/bxps2tex)
-    /* 0x0004 */ char Unknown04[4];
+    /* 0x0004 */ int Unknown04; // whether a texture is set
     /* 0x0008 */ class cPS2DrawStateMan* Unknown08; // the draw states (render/bxps2tex)
-    /* 0x000C */ char Unknown0C[0x8];
+    // The draw state asked for, from here to 0x4C: what func_001D3828 is given.
+    /* 0x000C */ int Unknown0C;
+    /* 0x0010 */ int Unknown10;
     /* 0x0014 */ int Unknown14; // the draw layer
-    /* 0x0018 */ char Unknown18[0x1F8];
+    /* 0x0018 */ int Unknown18;
+    /* 0x001C */ int Unknown1C;
+    // Two contexts' settings, each: a clamp, an alpha, another, then a test with two values and a float.
+    /* 0x0020 */ int Unknown20;
+    /* 0x0024 */ int Unknown24;
+    /* 0x0028 */ int Unknown28;
+    /* 0x002C */ int Unknown2C;
+    /* 0x0030 */ int Unknown30;
+    /* 0x0034 */ float Unknown34;
+    /* 0x0038 */ int Unknown38;
+    /* 0x003C */ int Unknown3C;
+    /* 0x0040 */ int Unknown40;
+    /* 0x0044 */ int Unknown44;
+    /* 0x0048 */ int Unknown48;
+    /* 0x004C */ float Unknown4C;
+    /* 0x0050 */ int Unknown50; // the two contexts' textures
+    /* 0x0054 */ int Unknown54;
+    /* 0x0058 */ char Unknown58[8];
+    /* 0x0060 */ tDrawMatrix Unknown60;
+    /* 0x00A0 */ tDrawMatrix UnknownA0;
+    /* 0x00E0 */ tDrawMatrix UnknownE0;
+    /* 0x0120 */ char Unknown120[0x20];
+    /* 0x0140 */ tDrawMatrix Unknown140;
+    /* 0x0180 */ tDrawMatrix Unknown180; // the matrix points are projected with
+    /* 0x01C0 */ t4Vector ScreenScale; // Tricky's names for these two
+    /* 0x01D0 */ t4Vector ScreenOffset;
+    /* 0x01E0 */ tWindowRect Window;
+    /* 0x01E8 */ char Unknown1E8[0x28];
     /* 0x0210 */ int NumDisplayModes; // descriptive names for these three (the debug menu's resolution list)
     /* 0x0214 */ int DisplayMode;
     /* 0x0218 */ tUnknown2913B0Mode* DisplayModes;
@@ -123,9 +189,27 @@ public:
     /* 0x023C */ float Brightness; // descriptive name (the debug menu's "Screen Brightness")
     /* 0x0240 */ int Unknown240; // the screen's width and height
     /* 0x0244 */ int Unknown244;
-    /* 0x0248 */ char Unknown248[0x50];
+    /* 0x0248 */ int Unknown248;
+    /* 0x024C */ int Unknown24C; // a pixel format
+    /* 0x0250 */ char Unknown250[8];
+    /* 0x0258 */ int Unknown258;
+    /* 0x025C */ char Unknown25C[0x1C];
+    /* 0x0278 */ int Unknown278;
+    /* 0x027C */ int Unknown27C;
+    /* 0x0280 */ volatile int Unknown280; // the kick thread's state (Tricky's KickState)
+    /* 0x0284 */ volatile int Unknown284[2]; // the two DMA buffers' states
+    /* 0x028C */ int Unknown28C;
+    /* 0x0290 */ int Unknown290;
+    /* 0x0294 */ unsigned long* Unknown294;
     /* 0x0298 */ int Unknown298; // set to 1 when a race ends
-    /* 0x029C */ char Unknown29C[0x1038];
+    /* 0x029C */ int Unknown29C; // vertical blanks since the last flip
+    /* 0x02A0 */ int Unknown2A0; // interrupt handler ids
+    /* 0x02A4 */ int Unknown2A4;
+    /* 0x02A8 */ int Unknown2A8; // semaphores
+    /* 0x02AC */ int Unknown2AC;
+    /* 0x02B0 */ int Unknown2B0; // the kick thread
+    /* 0x02B4 */ char Unknown2B4[0x1010];
+    /* 0x12C4 */ int Unknown12C4[4];
     /* 0x12D4 */ int Unknown12D4;
     /* 0x12D8 */ char Unknown12D8[8];
     /* 0x12E0 */ tDrawMatrix Unknown12E0; // the view's matrix
@@ -134,8 +218,23 @@ public:
     /* 0x1380 */ tDrawMatrix ScreenNetMatrix; // the product of the two
     /* 0x13C0 */ int Unknown13C0; // set once the product is made
     /* 0x13C4 */ int Unknown13C4; // 1 for 16/9 (the debug menu's "Aspect Ratio")
-    /* 0x13C8 */ char Unknown13C8[0x90];
+    /* 0x13C8 */ char Unknown13C8[0x88];
+    /* 0x1450 */ char* Unknown1450;
+    /* 0x1454 */ char Unknown1454[4];
     /* 0x1458 */ unsigned long* VifPtr; // where the next packet goes (Tricky's name)
+    /* 0x145C */ unsigned long* Unknown145C; // where the frame's packets start
+    /* 0x1460 */ char Unknown1460[4];
+    /* 0x1464 */ char* Unknown1464; // the first of the two DMA buffers
+    /* 0x1468 */ int Unknown1468; // the buffer being filled
+    /* 0x146C */ int Unknown146C;
+    /* 0x1470 */ char Unknown1470[4];
+    /* 0x1474 */ int Unknown1474; // the view being drawn
+    /* 0x1478 */ struct tViewRect { int X, Y, W, H; } Unknown1478[2][2]; // per buffer and view
+    /* 0x14B8 */ int Unknown14B8[2][2];
+    /* 0x14C8 */ char Unknown14C8[8];
+    /* 0x14D0 */ char Unknown14D0[0x2800]; // two buffers of two views of ten 0x100-byte entries
+    /* 0x3CD0 */ int Unknown3CD0[2][2][0x380 / 4]; // the first word of each is a count
+    /* 0x4AD0 */ char* Unknown4AD0;
 };
 extern cUnknown2913B0 D_002913B0;
 
@@ -162,6 +261,15 @@ public:
     // Tricky's AddTexture; returns the texture's id.
     int func_001BE688(void* pixels, int width, int height, int unknown, int bits, const char* name, void* palette,
                       int one, int type);
+    // Adds a shape whose colours are in a second shape.
+    int func_001BE618(SHAPE* shape, SHAPE* clut, const char* name, int type);
+    void func_001BE3C0(SHAPE* shape, int textureId); // gives a texture new pixels
+    // render/unknown295e90's copies of SetTexture, func_0011ED48 and the line strip.
+    void func_001BF290(int textureId, int context);
+    void func_001BF2B0(int value);
+    void func_001BF2C0(int numVertices, const tBxVertex* vertices, int unknown);
+    // Tricky's AddLockedFrameTexture; returns the texture's id.
+    int func_001BE6B8(int width, int height, int one);
     int func_001BE110(const t4Vector& min, const t4Vector& max); // 1 when the box is out of view; Tricky's func_001E1B10
     // Draws a world model.
     void func_001BE6D8(tUVScrollModel* model, tWorldMaterial* materials, const tInstanceRecord* inst,
@@ -206,6 +314,25 @@ public:
     void func_00218F80(int textureId, int context);
     void func_00218FA0(int value);
     void func_00218FB0(int numVertices, const tBxVertex* vertices, int unknown);
+    void func_001CF308(int textureId, int context); // render/ps2graphicsman's copy of SetTexture
+    // visualfx/snowfall's copies of SetTexture, func_0011ED28, two more forwarders and the snow box draw.
+    void func_001C27E8(int textureId, int context);
+    void func_001C2808(int value, int value2, float f);
+    void func_001C2818(int value);
+    void func_001C2828(int value);
+    void func_001C2838(const tSnowBoxData& box);
+    // _Unknown/tu_001BF300's copies of the forwarders and of the view setters.
+    void func_001C0840(int value);
+    void func_001C0850(int layer);
+    void func_001C0860(int value, int value2, float f);
+    void func_001C0870(int value);
+    void func_001C0880(int value);
+    void func_001C08A0(float fov, float zNear, float zFar);
+    void func_001C08F8(float x, float y, float w, float h);
+    void func_001C0948();
+    void func_001C0890();
+    void func_001C0958(const tRect& rect);
+    tDrawMatrix* func_001C0980();
     // Descriptive name (an inline of the original, inferred): a flat view of a rectangle.
     void setOrtho(float left, float top, float right, float bottom, float zNear, float zFar)
     {
@@ -230,7 +357,7 @@ public:
         /* 0x10 */ float H;
         /* 0x14 */ float Unknown14;
         /* 0x18 */ float Unknown18;
-        /* 0x1C */ char Unknown1C[4];
+        /* 0x1C */ float Unknown1C; // the field of view
         /* 0x20 */ float Unknown20;
         /* 0x24 */ float Unknown24;
         /* 0x28 */ float Unknown28;
@@ -238,7 +365,9 @@ public:
     };
     /* 0x000 */ tView Views[4];
     /* 0x0C0 */ int View; // the one in use
-    /* 0x0C4 */ char Unknown0C4[0x310];
+    /* 0x0C4 */ char Unknown0C4[0xC];
+    /* 0x0D0 */ tDrawMatrix Unknown0D0[12]; // the matrix stack
+    /* 0x3D0 */ int Unknown3D0; // its depth
     /* 0x3D4 */ tDrawMatrix* Unknown3D4; // the matrix being built
 };
 extern cUnknown295E90 D_00295E90;

@@ -119,7 +119,6 @@ extern "C" {
 void func_001B7158(void* object, int flags);
 void func_001B71E0(void* object, int flags);
 void func_00131848(cUnknown295E90* manager);
-void func_001C5358(cUnknown2913B0* state, float x, float y, float w, float h, float zNear, float zFar, float fov);
 void func_001A9498(void* menu);
 void func_001A94A0(void* menu);
 void func_001A94A8(void* menu);
@@ -482,8 +481,8 @@ void tUnknownView::func_001E61A0(float x, float y, float z)
     view.Unknown00 = 0;
     view.Unknown14 = y;
     view.Unknown18 = z;
-    *reinterpret_cast<float*>(view.Unknown1C) = x;
-    func_001C5358(&D_002913B0, view.X, view.Y, view.W, view.H, y, z, x);
+    view.Unknown1C = x;
+    D_002913B0.func_001C5358(view.X, view.Y, view.W, view.H, y, z, x);
 }
 #endif
 

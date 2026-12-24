@@ -468,3 +468,16 @@ these first when a ported function is a near-match.
 128. **`func_001E0468` and `func_001E0598`** are members of the draw state (Tricky's `RenderParticleEmitter` and
      `RenderSnowBoxFlakes`). The replay overlay derives from `cMCOverlayManager`; it and the model and loader
      classes of `tu_001EB0E0`/`tu_001EC068` are still partial structs in the `.cpp` files and want a header.
+
+## Added from lights, shadows, snow and the graphics manager (0x1BD2D0-0x1CF490; 2026-12-25)
+
+129. **Units**: `_Unknown/tu_001BD2D0`, `render/lightman` (0x1BD888), `render/unknown295e90` (0x1BDB68),
+     `_Unknown/tu_001BF300` (fence meshes), `_Unknown/tu_001C7E90` (`cPlayerShadow`, 0x1C0BB8; the name still has
+     Tricky's address), `visualfx/snowfall` (0x1C1BE0), `render/ps2graphicsman` (0x1C2850). The first three may be
+     one file: `cUnknown295E90` has methods on both sides of lightman.
+130. **The graphics manager's** kick state (`D_00295E90`+0x280) and buffer states (0x284) are `volatile`; a view's
+     0x1C is its field of view. `func_001C4DD8` really takes `(int textureId, const tARGB& colour)`; the header and
+     `ai/boarderrender`'s forwarder still say `(int)`. `tu_0018A278`, `tu_0018BFE0` and `tu_00186EC8` call 0x1BD2F8,
+     0x1BD318, 0x1C3160 and 0x1CB670 by plain name.
+131. **`visualfx/snowfall` is nearly Tricky's code**, with plain float-to-int casts instead of `floatToInt`. The
+     compiler predefines `mips`, so nothing can be named that.

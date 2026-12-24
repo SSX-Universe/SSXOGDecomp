@@ -74,6 +74,10 @@ public:
     virtual ~cUnknownCamControlBase();
 };
 
+class cUnknownGame34 { // the fence meshes (_Unknown/tu_001BF300)
+public:
+    ~cUnknownGame34();
+};
 extern "C" {
 // Not named yet, in units that are not split.
 void func_001839D0(cApplication* application, int value);
@@ -197,7 +201,6 @@ static inline cBoarder* getViewRider(cAI* ai, int view)
 
 extern "C" {
 // Deleting destructors in units that are not split.
-void func_001BFDD8(void* mesh, int flags);
 void func_0021B420__12cAIUnknown24(cAIUnknown24* object);
 void func_0021C648(cAIUnknown2C* object);
 void func_00222170(void* object);
@@ -312,9 +315,7 @@ cGame::~cGame()
     delete reinterpret_cast<cUnknown189FD8*>(Unknown7C_);
     Unknown7C_ = 0;
     func_00222170(&D_00299CC8);
-    if (Unknown3C) {
-        func_001BFDD8(Unknown3C, 3);
-    }
+    delete reinterpret_cast<cUnknownGame34*>(Unknown3C);
     func_00210780__9cBlockMan(&D_0028AC20);
     D_002913B0.Unknown298 = 1;
     func_00146B60(D_002795B8, 1);

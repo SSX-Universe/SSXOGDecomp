@@ -1,4 +1,5 @@
 #include "common.h"
+#include "_Unknown/tu_001C7E90.h"
 #ifdef SKIP_ASM
 #include "bxassert.h"
 #include "math/matrix.h"
@@ -258,7 +259,6 @@ struct tUnknown1EBC68 { // tu_001EB0E0: what an owner's items are
 };
 void func_001EAE80(int pool);
 extern "C" {
-void func_001C1A88(void* object, unsigned long** vifPtr);
 extern char D_00001878[]; // VU1 programs, by their addresses in micro memory
 extern char D_000018B8[];
 extern char D_00001A70[];
@@ -747,7 +747,7 @@ INCLUDE_ASM("_Unknown/tu_001EC068", func_001EE960__14tUnknown1EE3E8PCcPv);
 void tUnknown1EE3E8::func_001EE960(const char* data, void* object)
 {
     unsigned long* first = D_002913B0.VifPtr;
-    func_001C1A88(object, &D_002913B0.VifPtr);
+    static_cast<cPlayerShadow*>(object)->func_001C1A88(D_002913B0.VifPtr);
     unsigned long* start = D_002913B0.VifPtr;
     start[0] = 0x60000066;
     start[2] = 0x1100000000000000;

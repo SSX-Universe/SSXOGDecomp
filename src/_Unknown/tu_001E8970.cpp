@@ -1,4 +1,5 @@
 #include "common.h"
+#include "_Unknown/tu_001C7E90.h"
 #ifdef SKIP_ASM
 #include "ui/overlaycolours.h"
 #include "bxassert.h"
@@ -116,7 +117,6 @@ struct tUnknown1E9CD8 {
     void* Data;
 };
 extern "C" {
-void func_001C1A40(void*);
 void func_001689B8(void*, int);
 }
 extern "C" void func_00104FA8(void* rider);
@@ -129,7 +129,7 @@ void tUnknown1E8970::func_001E8970(char* rider, int flag)
 {
     reinterpret_cast<tUnknown1EB0E0*>(rider + 0x6CFC)->func_001EB0E0();
     if (flag) {
-        func_001C1A40(*reinterpret_cast<void**>(*reinterpret_cast<char**>(rider + 0x8584) + 0x8));
+        (*reinterpret_cast<cPlayerShadow**>(*reinterpret_cast<char**>(rider + 0x8584) + 0x8))->LockShadowTexture();
     }
 }
 #endif
