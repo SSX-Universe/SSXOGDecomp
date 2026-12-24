@@ -1,16 +1,34 @@
+// The memory card screen: a 26-slot vtable (0x2B0358) over cMCOverlayManager, allocated as "FEMCOverlay". SSX
+// Tricky's fe/fe3dstatemcoverlay (cFEStateMCOverlay) by role and slot order.
 #include "common.h"
 #ifdef SKIP_ASM
 #include "ui/overlaycolours.h"
 #include "render/unknown295e90.h"
 #include "sound/bxaudio.h"
 #include "main/memcard.h"
+#include "fe/fe3dscreen.h"
+#include "main/gametable.h"
+extern tAIUnknownTable D_0027A598;
 #endif
 
 INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016AD28);
 
-INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016AE80);
+INCLUDE_ASM("_Unknown/tu_0016AD28", _$_14cFE3DMCOverlay);
+#ifdef SKIP_ASM
+cFE3DMCOverlay::~cFE3DMCOverlay()
+{
+    func_001D98B8();
+    Unknown178->func_0016C598(Unknown18C);
+}
+#endif
 
-INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016AED0);
+INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016AED0__14cFE3DMCOverlay);
+#ifdef SKIP_ASM
+int cFE3DMCOverlay::func_0016AED0()
+{
+    return Unknown178->func_001703B8(-1);
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016AEF0__FPCi);
 #ifdef SKIP_ASM
@@ -20,18 +38,35 @@ int func_0016AEF0(const int* object)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016AEF8);
+INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016AEF8__14cFE3DMCOverlay);
+#ifdef SKIP_ASM
+void cFE3DMCOverlay::func_0016AEF8()
+{
+    if (Unknown190 == 1) {
+        cMCOverlayManager::func_001DB610();
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016AF18);
 
-INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016AF90__Fv);
+INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016AF90__14cFE3DMCOverlay);
 #ifdef SKIP_ASM
-void func_0016AF90()
+void cFE3DMCOverlay::func_0016AF90()
 {
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016AF98);
+INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016AF98__14cFE3DMCOverlayi);
+#ifdef SKIP_ASM
+// 65%: the saved draw layer is loaded and held differently.
+void cFE3DMCOverlay::func_0016AF98(int arg)
+{
+    int layer = D_002913B0.Unknown14;
+    func_001D9DC8();
+    D_00295E90.func_0011ED18(layer);
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016AFD8);
 
@@ -60,7 +95,13 @@ void func_0016BC88()
 
 INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016BC90);
 
-INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016BCC0);
+INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016BCC0__14cFE3DMCOverlay);
+#ifdef SKIP_ASM
+void cFE3DMCOverlay::func_0016BCC0()
+{
+    Unknown178->func_0016CB78();
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016BCC8);
 
@@ -72,7 +113,19 @@ INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016BE70);
 
 INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016BF18);
 
-INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016BF38);
+INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016BF38__14cFE3DMCOverlay);
+#ifdef SKIP_ASM
+void cFE3DMCOverlay::func_0016BF38()
+{
+    switch (Unknown190) {
+    case 0:
+        break;
+    case 1:
+        func_001DC178();
+        break;
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016BF60__Fv);
 #ifdef SKIP_ASM
@@ -82,9 +135,30 @@ int func_0016BF60()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016BF68);
+INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016BF68__14cFE3DMCOverlay);
+#ifdef SKIP_ASM
+// 82%: retail keeps the mode in $v1 and leaves $v0 free for the result.
+int cFE3DMCOverlay::func_0016BF68()
+{
+    if (Unknown190) {
+        return 1;
+    }
+}
+#endif
 
-INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016BF80);
+INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016BF80__14cFE3DMCOverlay);
+#ifdef SKIP_ASM
+void cFE3DMCOverlay::func_0016BF80()
+{
+    switch (Unknown190) {
+    case 0:
+        break;
+    case 1:
+        D_0027A598.func_00152FC8();
+        break;
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016BFA8__Fv);
 #ifdef SKIP_ASM

@@ -539,3 +539,20 @@ these first when a ported function is a near-match.
      definition along with a Tricky callee of the same placeholder, and spread a data rename into other units. Read
      its dry run first. `port_tricky_unit.py` can write empty Tricky functions outside `SKIP_ASM`, which shifts the
      link.
+
+## Added from the front end (0x15AA48-0x185EF0; 2026-12-25)
+
+146. **The front end is not Tricky's code**: Tricky's `fe/` classes look like a later rewrite, and the opcode
+     alignment pairs only trivial accessors. Write it from the assembly. The real class names are in allocation
+     strings: `FE3DStartScreen`, `FE3DModeScreen`, `FE3DPlayerScreen`, `FE3DTrackSelectScreen`, `FE3DCharSelScreen`,
+     `FE3DCharCustScreen`, `FE3DCharFlipbookScreen`, `FE3DOptionScreen`, `FE3DLoadScreen`, `FEMCOverlay`.
+147. **What each unit holds** (`_Unknown/`): `tu_00165A10` the front-end module, `tu_00168A48` 3D objects and cursor
+     lists, `tu_0016AD28` the memory card screen, `tu_0016C090` the base screen, `tu_00170B68` the movie player and
+     character select, `tu_001720C0` mode and options screens with popups and menu items, `tu_00177900` start, track
+     and character screens, `tu_0017EA00` the load screen and flipbook. Not menus: `tu_0015AA48` the camera
+     director, `tu_00160D98` `tCamData`, `tu_00164BD0` three `cBxObjNode` subclasses, `tu_00182A48` `cPS2Device`.
+     `FE3DPlayerScreen`'s constructor (0x180DF0) is in `input/input`, so a screen file probably starts there (132).
+148. **`src/fe/fe3dscreen.h`** has the screen classes: `cFE3DScreen` 0xB50 bytes with 20 vtable slots (pointer at
+     0x4), `cFE3DRiderScreen` 23 slots, `cFE3DWidget` 6 (0x24), `cFE3DPopup` 6 (0x40), `cFE3DObject` 10 (0x284).
+149. **Shapes**: a constructor's run of stores comes out rotated, with the last source statement in the delay slot;
+     a derived destructor that is only `j base` matches with no destructor declared in the class.
