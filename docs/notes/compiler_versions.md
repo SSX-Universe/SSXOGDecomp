@@ -78,6 +78,24 @@ The winning set contains every function `990721` matches, plus `__15cExpandMenuI
 To repeat a row: set `CC_DIR` and the flags in `configure.py`, pick the assembler with
 `SSXOG_AS_DIR=<compiler dir>`, run `python3 configure.py -c -a` and `scripts/check_func.py --unit util/menu`.
 
+## Open: variadic functions (2026-12-24)
+
+Retail's variadic functions store the four float argument registers as singles next to the saved integer
+argument registers (`cFont::text(int, int, const char*, ...)` at 0x1A0FC0: `swc1 $f12/$f14/$f16/$f18` at
+0x40-0x4C of the frame, then `sd $t0-$t3` at 0x50-0x68). The frame our compiler makes has the same size, so the
+room is reserved, but the stores never come out. Tried, all with no float store:
+
+- `ee-990721`, `ee-991111`, `ee-991111-01` (Linux), `ee-991111b` and `eegcc-2.95.3-V1.14` (Windows `cc1.exe`
+  under wine);
+- `-O0` and `-O2`; C and C++;
+- `-mdouble-float`, `-mfp64`, `-mhard-float -mfp64`, `-mips3`, `-mcpu=r5900 -mfp64`, `-mfp32`;
+- `__builtin_saveregs()` in `va_start` (it becomes a library call), and old-style `__builtin_va_alist`.
+
+So it is either the toolchain's own `<stdarg.h>`/`va-mips.h` (the project uses a stand-in, `include/stdarg.h`;
+the real header is not in any compiler archive here) or a compiler build none of these is. It blocks twelve
+`cFont` functions and probably every variadic function in the game; the rest of each function matches. Getting
+the SDK's real `va-mips.h` for this compiler is the next thing to try.
+
 ## Not checked
 
 - **`ee-gcc2.9-991111b`** (SN's Windows build, needs wine) on util/menu. It tied with `991111` on the

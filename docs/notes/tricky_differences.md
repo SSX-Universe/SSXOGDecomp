@@ -167,10 +167,8 @@ these first when a ported function is a near-match.
 ## Added from path/pathsys, the 2D renderer and render/font (2026-12-24)
 
 50. **Open: variadic functions.** Retail's prologue of a variadic function also stores the float argument
-    registers (`swc1 $f12/$f14/$f16/$f18`); `ee-991111` never emits those stores under any flag tried
-    (`-O0` to `-O2`, `-mdouble-float`, `-mfp32`, `-mhard-float`, old-style `__builtin_va_alist`, `991111-01`).
-    The frame already has room for them and the rest of each function is the same code. It blocks twelve
-    `cFont` functions and probably every variadic function in the game.
+    registers (`swc1 $f12/$f14/$f16/$f18`); no compiler build or flag tried emits them. What was tried is in
+    [compiler_versions.md](compiler_versions.md). It blocks twelve `cFont` functions.
 51. **A file can be nothing but a static initialiser**: the five 0x58-byte functions at 0x19CA90-0x19CBF0 are
     each a translation unit that only builds its copy of the `ui/overlaycolours.h` colours.
 52. **A derived class that overrides nothing shares its base's vtable** (`-fno-rtti`): `new cAIPath[n]` stores
