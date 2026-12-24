@@ -7,10 +7,19 @@
 #include "object/objunknown346488.h"
 #include "ui/overlaycolours.h"
 #include "bxassert.h"
+#include "ai/riderplayer.h"
+#include "ai/riderscore.h"
+#include "_Unknown/tu_00257DC0.h"
 
 #ifdef SKIP_ASM
 
 tquat func_00250A48(const tquat& from, const tquat& to, float amount);
+tquat func_00217F58(const tquat& from, const tquat& to, float amount);
+void func_00150460(cUnknown151980* player);
+extern "C" int func_0021C970(cObjUnknown346488* table, const t4Vector& position, const t4Vector& direction,
+                             tIntersectInfo* info);
+void func_0010F4D8(cBoarder* rider) asm("func_0010F4D8");
+int func_00110940(cBoarder* rider) asm("func_00110940");
 #endif
 
 #if 0 // SSX Tricky's source: does not compile against this game's headers yet
@@ -42,6 +51,119 @@ void cRailSlideMotion::gainFocus(int previous)
 #endif
 
 INCLUDE_ASM("_Unknown/tu_00140AC8", resolve__16cRailSlideMotion);
+#ifdef SKIP_ASM
+// 95.6% (16 bytes short): retail keeps the "on the rail" flag in s4 and the quaternion's address in s3 (ours keeps
+// no address), and a few float registers differ.
+// Moves the rider one frame along the rail: keeps him on it, pushes him along and balances him, or lets him off.
+void cRailSlideMotion::resolve()
+{
+    tIntersectInfo info;
+    float time = Unknown12C * (1.0f / 60.0f);
+    t4Vector direction = Unknown150 / Unknown160;
+    bool onRail = false;
+    if (func_0021C970(&D_00299CC8, Unknown140, direction, &info)) {
+        Unknown290 = info.Stype;
+        if (direction * info.Inorm < 0.0f) {
+            info.Inorm *= -1.0f;
+        }
+        Unknown2D0 = info.Ipos;
+        float grip = Unknown160 < 555.55554f ? 0.5f : Unknown160 * (0.5f / 555.55554f);
+        bool isShort = Unknown1DC != 3 && Unknown1DC != 4;
+        float reach = 103.0f;
+        float grip2 = grip * grip;
+        if (isShort) {
+            reach = 40.0f;
+        }
+        t4Vector toRail = info.Ipos - Unknown140;
+        float side = toRail * Unknown190;
+        if (EA::Math::fAbs(side) < reach) {
+            onRail = true;
+            Unknown0C += time;
+            float along = bracket(-8.333333f, toRail * Unknown1A0, 8.333333f);
+            Unknown140 += Unknown1A0 * along;
+            float blend = time * 30.0f;
+            float speedAlong = Unknown150 * info.Inorm;
+            t4Vector railVelocity = info.Inorm * speedAlong;
+            Unknown150 = railVelocity * blend + Unknown150 * (1.0f - blend);
+
+            static t4Vector gravity(0.0f, 0.0f, -980.0f, 0.0f);
+            t4Vector accel = info.Inorm * (gravity * info.Inorm) - railVelocity * 0.0f;
+            if (0.0f < Unknown130) {
+                accel += info.Inorm * (Unknown130 * (0.0f < speedAlong ? 2500.0f : -2500.0f));
+            }
+            Unknown150 += accel * time;
+            Unknown140 += Unknown150 * time;
+
+            float balance = bracket(0.5f, grip, 2.0f) * 186.786316f;
+            float push = (Unknown1A0.Vector.Z < 0.0f ? Unknown214.X : -Unknown214.X) * balance;
+            bool steep = 0.92f < EA::Math::fAbs(info.Inorm.Vector.Z);
+            float rate;
+            if (Unknown0C < 0.6f || steep) {
+                rate = -5.0f;
+            } else {
+                rate = 1.81535232f;
+            }
+            if (isShort && EA::Math::fAbs(side) < 3.0f) {
+                rate = -0.2f < rate ? -0.2f : rate;
+            }
+            float scale = bracket(1.0f, 1.0f / grip2, 4.0f);
+            float amount = side;
+            scale = rate * scale;
+            if (0.0f <= rate && !isShort) {
+                if (side < 0.0f) {
+                    amount = side < -20.0f ? side : -20.0f;
+                } else {
+                    amount = 20.0f < side ? side : 20.0f;
+                }
+            }
+            push -= amount * scale;
+            Unknown140 += Unknown190 * (push * time);
+
+            float sine;
+            float cosine;
+            func_00218128(side * 0.261799395f / cRailSlideMotionState::Unknown08, &sine, &cosine);
+            t4Vector normal;
+            if (!steep) {
+                t4Vector up = t4Vector(0.0f, 0.0f, 1.0f, 0.0f);
+                normal = !(up - info.Inorm * info.Inorm.Vector.Z);
+                if (normal * Unknown1A0 < 0.0f) {
+                    normal *= -1.0f;
+                }
+            } else {
+                t4Vector tangent = !(Unknown1A0 % info.Inorm);
+                t4Vector upward = info.Inorm % tangent;
+                normal = upward * cosine - tangent * sine;
+            }
+            Unknown2A0 = normal;
+            t4Vector across = normal % info.Inorm;
+            t4Vector facing = normal * cosine + across * sine;
+            tquat rotation;
+            rotation.func_0010E158(1.0f, 0.0f, 0.0f, 0.0f);
+            rotation.prerotateto(t4Vector(0.0f, 0.0f, 1.0f, 0.0f), facing);
+            rotation.prerotateto(rotation.xform(t4Vector(0.0f, 1.0f, 0.0f, 0.0f)), info.Inorm);
+            Unknown170 = func_00217F58(Unknown170, rotation, 1.0f / 12.0f);
+            func_00112BD8();
+        } else {
+            Unknown150 -= Unknown190 * (side * 1.81535232f);
+        }
+        Unknown160 = ~Unknown150;
+    }
+    if (!onRail) {
+        bool fakie = Unknown1B4 != reinterpret_cast<tRiderEntryView*>(Unknown464)->Unknown28;
+        func_00107CB0(getScoring()->func_001375A0(fakie, Unknown1DC, 0, 0));
+        func_00115308();
+        Unknown1F0.set(1.0f - Unknown208.X);
+        func_00150460(reinterpret_cast<cUnknown151980*>(Unknown6CF4));
+        func_0010B340(1);
+        func_0010B330(0x13);
+    } else {
+        Unknown470.setSphMask(3);
+        func_0010F4D8(this);
+        func_00110940(this);
+        Unknown470.setSphMask(0xFFFFFFFF);
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00140AC8", writeToReplayFrame__16cRailSlideMotionP14cBxReplayFrame);
 #ifdef SKIP_ASM
