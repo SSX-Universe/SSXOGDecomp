@@ -166,7 +166,7 @@ tCamShot CamPath::func_00162CD0(tCamTarget* targets, int* ended)
                 CamCamera camera(Data->Names[Unknown04 - 1 + i]);
                 camera.func_00160570()->func_0016E900(&shots[i], targets, 1, 0);
                 float time = 0.0f;
-                camera.func_00160580()->func_00163F68(&shots[i], targets, 1, &time, 0, 0, 0.0f);
+                camera.func_00160580()->func_00163F68(&shots[i], targets, 1, &time, 0, 0);
             }
         }
         if (first) {
