@@ -39,48 +39,6 @@ void func_00239EA0(int op, int status, void* userdata);
 }
 #endif
 
-INCLUDE_ASM("realcore/file/cmn/syncfile", func_00239D78);
-#ifdef SKIP_ASM
-extern "C" int func_00239D78(void* a0, void* a1, void* a2, void* a3)
-{
-    return func_002398A0(a0, a1, a2, a3);
-}
-#endif
-
-INCLUDE_ASM("realcore/file/cmn/syncfile", func_00239D98);
-#ifdef SKIP_ASM
-// What kind of big file a header is: 1 the 0xC0FB kind, 2 "BIGF", 0 neither.
-extern "C" int func_00239D98(const void* data)
-{
-    if (func_0023B9EC(data, 2) == 0xC0FB) {
-        return 1;
-    }
-    return func_0023B9EC(data, 4) == 0x42494746 ? 2 : 0;
-}
-#endif
-
-INCLUDE_ASM("realcore/file/cmn/syncfile", func_00239DF8);
-#ifdef SKIP_ASM
-// The size of a big file's header.
-extern "C" int func_00239DF8(const unsigned char* data)
-{
-    int kind;
-    int size = 0;
-
-    if (func_0023B9EC(data, 2) == 0xC0FB) {
-        kind = 1;
-    } else {
-        kind = func_0023B9EC(data, 4) == 0x42494746 ? 2 : 0;
-    }
-    if (kind == 1) {
-        size = func_0023B9EC(data + 2, 2) + 4;
-    } else if (kind == 2) {
-        size = func_0023B9EC(data + 0xC, 4);
-    }
-    return size;
-}
-#endif
-
 INCLUDE_ASM("realcore/file/cmn/syncfile", func_00239EA0);
 #ifdef SKIP_ASM
 // Called when one block of a synchronous transfer finishes: advances past the bytes moved and queues the next
