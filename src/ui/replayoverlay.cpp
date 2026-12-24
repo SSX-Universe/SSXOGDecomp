@@ -338,8 +338,8 @@ void cReplayOverlay::func_001B7180(int arg)
     D_002852F8.getGame()->Unknown40->func_00198A88();
     func_001D9840();
     Unknown188 = -1;
-    Unknown28 = 0x12FB88;
     reinterpret_cast<int*>(Unknown16C)[0x24 / 4] = 0x110000;
+    Unknown28 = 0x12FB88;
     func_001D87A8(0);
     Port = func_0015BD28(reinterpret_cast<void**>(D_002852F8.getGame())[0xA0 / 4]);
     D_002913B0.Unknown298 = 2;
