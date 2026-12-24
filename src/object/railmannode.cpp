@@ -44,7 +44,6 @@ void func_001CE310(tLightMats* lights, const t4Matrix* transform); // turns the 
 t4Vector& func_0012F278(t4Vector& a, const t4Vector& b);
 void func_0012F210(void* block);
 
-extern float D_0031D350[8]; // half a sine wave, the bend of a fence's grid
 
 #ifdef SKIP_ASM
 // This game's graphics objects (unnamed; util/menu.cpp declares the same two with the functions it calls: they
@@ -1531,22 +1530,22 @@ void cTexFlipNode::writeToReplayFrame(cBxReplayFrame* data)
 
 INCLUDE_ASM("object/railmannode", __10cFenceNodeiP15tInstanceRecordP14tMakeFenceDataPC12tCollideInfo);
 #ifdef SKIP_ASM
-// 95%: retail loads the hit's speed in the delay slot of the test of the mesh; ours loads it after the dot product.
 // A hit makes it: the force is the hit's speed along the mesh's normal (or the hit's own normal without a mesh), and
 // both neighbours are set off at once.
 cFenceNode::cFenceNode(const int bucket, tInstanceRecord* inst, tMakeFenceData* data, const tCollideInfo* collide)
     : cControllerNode(bucket, 0xC, inst)
 {
     FenceData = data;
-    updateGrid();
-    float along;
-    float speed = collide->Vel;
+    setupFence();
+    float force;
     if (GridMesh) {
-        along = GridMesh->Unknown40 * collide->Direct;
+        force = GridMesh->Unknown40 * collide->Direct;
+        force *= EA::Math::fAbs(collide->Vel) * 0.001f;
     } else {
-        along = collide->Reflect * collide->Direct;
+        force = collide->Reflect * collide->Direct;
+        force *= EA::Math::fAbs(collide->Vel) * 0.001f;
     }
-    setForce(along * (EA::Math::fAbs(speed) * 0.001f));
+    setForce(force);
     if (NextInstance) {
         makeNeighbour(NextInstance, true);
     }
@@ -1562,7 +1561,7 @@ cFenceNode::cFenceNode(const int bucket, tInstanceRecord* inst, tMakeFenceData* 
     : cControllerNode(bucket, 0xC, inst)
 {
     FenceData = data;
-    updateGrid();
+    setupFence();
     setForce(force);
     NextPropTime = 4;
     PrevPropTime = 4;
@@ -1585,7 +1584,7 @@ cFenceNode::cFenceNode(const int bucket, cBxReplayFrame* data) : cControllerNode
 {
     cFenceNodeState* state = this;
     FenceData = reinterpret_cast<tMakeFenceData*>(func_00197D80(data, data));
-    updateGrid();
+    setupFence();
     data->read(reinterpret_cast<char*>(state), sizeof(cFenceNodeState));
     ASSERT(cFenceNodeState::StateSize == sizeof(cFenceNodeState));
     NextPropTime = 4;
@@ -1673,87 +1672,52 @@ void cFenceNode::update()
 }
 #endif
 
-INCLUDE_ASM("object/railmannode", updateGrid__10cFenceNode);
-// Not decompiled for this game yet. This is SSX Tricky's source, kept for reference: this game's fence and flag have another layout and draw through another mesh type.
-#if 0
-// Bends the grid into a half sine wave across its eight columns, scaled by the force and the fence's flexibility.
-// A type 1 fence moves both rows; any other moves only the first (the second stays fixed).
-void cFenceNode::updateGrid()
-{
-    if (GridMesh) {
-        t3Vector amplitude(200.0f, 0.0f, 0.0f);
-        amplitude *= Force * Flexibility;
-        t3Vector offsets[8];
-        t3Vector* offset = offsets;
-        for (int i = 0; i < 8; i++) {
-            *offset++ = amplitude * D_0031D350[i];
-        }
-        t3Vector verts[16];
-        t3Vector normals[16];
-        if (Type == 1) {
-            for (int i = 0; i < 8; i++) {
-                verts[i] = Unknown58[i] + offsets[i];
-                verts[i + 8] = Unknown58[i + 8] + offsets[i];
-                normals[i] = Unknown198;
-                normals[i + 8] = Unknown198;
-            }
-        } else {
-            for (int i = 0; i < 8; i++) {
-                verts[i] = Unknown58[i] + offsets[i];
-                verts[i + 8] = Unknown58[i + 8];
-                normals[i] = Unknown198;
-                normals[i + 8] = Unknown198;
-            }
-        }
-        GridMesh->Update(verts, normals, Unknown118);
-    }
-}
-#endif
-
 INCLUDE_ASM("object/railmannode", setupFence__10cFenceNode);
-// Not decompiled for this game yet. This is SSX Tricky's source, kept for reference: this game's fence and flag have another layout and draw through another mesh type.
-#if 0
-// Builds the fence's 8 by 2 grid from the instance's first quad.
+#ifdef SKIP_ASM
+// Finds the neighbours, makes the mesh and takes the instance's points for it.
 void cFenceNode::setupFence()
 {
-    NextInstance = 0;
+    MEM_fill(Offsets, 0, sizeof(Offsets));
     Type = FenceData->Type;
+    NextInstance = 0;
     Flexibility = FenceData->Flexibility;
     ForceMax = 0.0f;
     Force = 0.0f;
     ForceStep = 0.0f;
     PrevInstance = 0;
+    GridMesh = 0;
     if (!(Instance->m_iFlags & 0x400)) {
-        NextInstance = Instance->UnknownC8;
+        NextInstance = func_002237F8(&D_00299CC8, *reinterpret_cast<const tInstanceId*>(&Instance->UnknownC8));
     }
     if (!(Instance->m_iFlags & 0x200)) {
-        PrevInstance = Instance->UnknownC4;
+        PrevInstance = func_002237F8(&D_00299CC8, *reinterpret_cast<const tInstanceId*>(&Instance->UnknownC4));
     }
-    Instance->m_iFlags = (Instance->m_iFlags & ~2u) | 4;
-    GridMesh = D_002852F8.Unknown724->CreateGridMesh(8, 2, 0x60000000);
-    const tModelRecord* model = Instance->m_Model;
-    const tModelMesh* mesh = model->m_Meshes;
-    t3Vector pos[4];
-    t3Vector normals[4];
-    t2Vector quv[4];
-    D_002852F8.Unknown724->func_001E2948(mesh->Data, pos, normals, quv);
-    Unknown1A4 = model->Unknown18;
-    if (Unknown1A4.Vector.X < 1.0f) {
-        Unknown1A4.Vector.X = 1.0f;
+    Instance->m_iFlags = (Instance->m_iFlags & ~4u) | 2;
+    GridMesh = reinterpret_cast<cUnknownGame34*>(D_002852F8.getGame()->Unknown3C)->func_001BFE80();
+    if (GridMesh) {
+        Instance->m_iFlags = (Instance->m_iFlags & ~2u) | 4;
+        GridMesh->func_001BFF98(Instance, Top, Base);
+        Flexibility *= 1.0f / getWorldModel(Instance)->Unknown10 * 32768.0f;
     }
-    Unknown1A4.Vector.X *= 250.0f;
-    Flexibility /= Unknown1A4.Vector.X;
-    for (int i = 0; i < 4; i++) {
-        pos[i].Vector.X *= 0.004f;
+}
+#endif
+
+INCLUDE_ASM("object/railmannode", updateGrid__10cFenceNode);
+#ifdef SKIP_ASM
+// Bends the fence into a half sine wave along its length, scaled by the force and the fence's flexibility. The
+// first and the last point stay where they are.
+void cFenceNode::updateGrid()
+{
+    t4Vector amplitude(200.0f, 0.0f, -5.0f, 0.0f);
+    amplitude *= Force * Flexibility;
+    t4Vector* offset = &Offsets[1];
+    int i;
+    for (i = 1; i < 8; i++) {
+        *offset++ = amplitude * D_00277BC0[i];
     }
-    for (int column = 0; column < 8; column++) {
-        Unknown58[column] = pos[0] + (pos[1] - pos[0]) * static_cast<float>(column) * (1.0f / 7.0f);
-        Unknown58[column + 8] = pos[2] + (pos[3] - pos[2]) * static_cast<float>(column) * (1.0f / 7.0f);
-        Unknown118[column] = quv[0] + (quv[1] - quv[0]) * static_cast<float>(column) * (1.0f / 7.0f);
-        Unknown118[column + 8] = quv[2] + (quv[3] - quv[2]) * static_cast<float>(column) * (1.0f / 7.0f);
+    for (int j = 0; j < 7; j++) {
+        *offset++ = amplitude * D_00277BC0[8 - j];
     }
-    Unknown198 = normals[0];
-    updateGrid();
 }
 #endif
 
@@ -1801,20 +1765,81 @@ void cFenceNode::setForce(float force)
 #endif
 
 INCLUDE_ASM("object/railmannode", func_00186DC8__10cFenceNode);
-// Not decompiled for this game yet. This is SSX Tricky's source, kept for reference: this game's fence and flag have another layout and draw through another mesh type.
-#if 0
+#ifdef SKIP_ASM
+// 94%: only the store of the point's z to the stack comes too early in each of the eight copies (retail has it after the three short stores).
+// Draws the mesh when it is in view: twelve columns along the points and then five more from the twelfth on, each
+// point moved by its offset (the offsets are taken from the last one back). Only a type 1 fence moves its base.
 void cFenceNode::func_00186DC8()
 {
-    if (D_002852F8.Unknown724->func_001E1B10(t4Vector(Instance->m_fvMin, 1.0f), t4Vector(Instance->m_fvMax, 1.0f)) == 1) {
+    if (!GridMesh) {
         return;
     }
-    t4Matrix transform = Instance->m_fmTransform.scale(t4Vector(Unknown1A4, 1.0f));
-    if (GridMesh) {
-        GridMesh->Render(&transform, Instance->m_MaterialBlock, &Instance->Unknown40);
-    } else {
-        D_002852F8.Unknown724->RenderModel(Instance->m_Model, Instance->m_MaterialBlock, Instance->m_fmTransform,
-                                            &Instance->Unknown40, 0, 0);
+    {
+        t4Vector min(Instance->m_fvMin, 1.0f);
+        t4Vector max(Instance->m_fvMax, 1.0f);
+        if (D_00295E90.func_001BE110(min, max) == 1) {
+            return;
+        }
     }
+    updateGrid();
+    tFenceColumn* column = GridMesh->func_001C06D0();
+    t4Vector* top = Top;
+    t4Vector* base = Base;
+    t3Vector point;
+    int i;
+    if (Type == 1) {
+        for (i = 11; i >= 0; i--) {
+            point = *base + Offsets[i + 4];
+            column->setBase(static_cast<short>(point.Vector.X), static_cast<short>(point.Vector.Y),
+                            static_cast<short>(point.Vector.Z));
+            base++;
+            point = *top + Offsets[i + 4];
+            column->setTop(static_cast<short>(point.Vector.X), static_cast<short>(point.Vector.Y),
+                           static_cast<short>(point.Vector.Z));
+            top++;
+            column++;
+        }
+        base--;
+        top--;
+        for (i = 4; i >= 0; i--) {
+            point = *base + Offsets[i];
+            column->setBase(static_cast<short>(point.Vector.X), static_cast<short>(point.Vector.Y),
+                            static_cast<short>(point.Vector.Z));
+            base++;
+            point = *top + Offsets[i];
+            column->setTop(static_cast<short>(point.Vector.X), static_cast<short>(point.Vector.Y),
+                           static_cast<short>(point.Vector.Z));
+            top++;
+            column++;
+        }
+    } else {
+        for (i = 11; i >= 0; i--) {
+            column->setBase(static_cast<short>(base->Vector.X), static_cast<short>(base->Vector.Y),
+                            static_cast<short>(base->Vector.Z));
+            base++;
+            point = *top + Offsets[i + 4];
+            column->setTop(static_cast<short>(point.Vector.X), static_cast<short>(point.Vector.Y),
+                           static_cast<short>(point.Vector.Z));
+            top++;
+            column++;
+        }
+        base--;
+        top--;
+        for (i = 4; i >= 0; i--) {
+            column->setBase(static_cast<short>(base->Vector.X), static_cast<short>(base->Vector.Y),
+                            static_cast<short>(base->Vector.Z));
+            base++;
+            point = *top + Offsets[i];
+            column->setTop(static_cast<short>(point.Vector.X), static_cast<short>(point.Vector.Y),
+                           static_cast<short>(point.Vector.Z));
+            top++;
+            column++;
+        }
+    }
+    tInstanceRecord* inst = Instance;
+    ASSERT((reinterpret_cast<int>(inst) & 0xF) == 0);
+    ASSERT((reinterpret_cast<int>(&inst->Unknown40) & 0xF) == 0);
+    GridMesh->func_001C06F0(inst, &inst->Unknown40);
 }
 #endif
 
@@ -1833,11 +1858,20 @@ void cFenceNode::writeToReplayFrame(cBxReplayFrame* data)
 
 INCLUDE_ASM("object/railmannode", __9cFlagNodeiP15tInstanceRecordP13tMakeFlagData);
 #ifdef SKIP_ASM
-// 35%: SSX Tricky's source. This game's constructor also picks random values where the script gives -1 and scales them by the model (0x12ABB8-0x12AD24): not written yet.
+// A height or a rate of -1 in the script data is a random one; the wave starts at a random phase, and the height
+// is scaled to the model's units.
 cFlagNode::cFlagNode(const int bucket, tInstanceRecord* inst, tMakeFlagData* data) : cControllerNode(bucket, 0xD, inst)
 {
     FlagData = data;
     func_0012AE78();
+    if (StateHeight == -1.0f) {
+        StateHeight = frand(5.0f, 50.0f) * (1.0f / 60.0f);
+    }
+    if (Unknown3C == -1.0f) {
+        Unknown3C = frand(0.5f, 2.0f) * (1.0f / 60.0f);
+    }
+    StateUnknown44 = frand(0.0f, 1.0f);
+    StateHeight *= 1.0f / getWorldModel(inst)->Unknown10 * 32768.0f;
 }
 #endif
 
@@ -1864,6 +1898,24 @@ cFlagNode::~cFlagNode()
 #endif
 
 INCLUDE_ASM("object/railmannode", func_0012AE78__9cFlagNode);
+#ifdef SKIP_ASM
+void cFlagNode::func_0012AE78()
+{
+    MEM_fill(Offsets, 0, sizeof(Offsets));
+    Type = FlagData->Type;
+    Unknown3C = FlagData->Unknown10 * (1.0f / 60.0f);
+    StateHeight = FlagData->Unknown14;
+    StateUnknown08 = EA::Math::floatToInt(FlagData->Time * 60.0f);
+    StateUnknown44 = 0.0f;
+    GridMesh = 0;
+    Instance->m_iFlags = (Instance->m_iFlags & ~4u) | 2;
+    GridMesh = reinterpret_cast<cUnknownGame34*>(D_002852F8.getGame()->Unknown3C)->func_001BFE80();
+    if (GridMesh) {
+        Instance->m_iFlags = (Instance->m_iFlags & ~2u) | 4;
+        GridMesh->func_001BFF98(Instance, Top, Base);
+    }
+}
+#endif
 
 INCLUDE_ASM("object/railmannode", update__9cFlagNode);
 #ifdef SKIP_ASM
@@ -1882,7 +1934,76 @@ void cFlagNode::update()
 }
 #endif
 
-INCLUDE_ASM("object/railmannode", func_0012AFE0);
+INCLUDE_ASM("object/railmannode", func_00186DC8__9cFlagNode);
+#ifdef SKIP_ASM
+// 96%: only the store of the point's z to the stack comes too early in each of the four copies (retail has it after the three short stores).
+// Draws the mesh when it is in view, as cFenceNode does, with a sine wave along the flag that grows towards its
+// free end.
+void cFlagNode::func_00186DC8()
+{
+    if (!GridMesh) {
+        return;
+    }
+    {
+        t4Vector min(Instance->m_fvMin, 1.0f);
+        t4Vector max(Instance->m_fvMax, 1.0f);
+        if (D_00295E90.func_001BE110(min, max) == 1) {
+            return;
+        }
+    }
+    float phase = StateUnknown44 * -(2.0f * EA::Math::kPi);
+    t4Vector* wave;
+    float i;
+    if (Type == 0) {
+        wave = &Offsets[1];
+        for (i = 1.0f; i < 16.0f; i += 1.0f) {
+            float along = i * (1.0f / 16.0f);
+            wave->Vector.X = StateHeight * along * func_00218240(phase + along * (2.0f * EA::Math::kPi));
+            wave++;
+        }
+    } else {
+        wave = &Offsets[15];
+        for (i = 1.0f; i < 16.0f; i += 1.0f) {
+            float along = i * (1.0f / 16.0f);
+            wave->Vector.X = StateHeight * along * func_00218240(phase + along * (2.0f * EA::Math::kPi));
+            wave--;
+        }
+    }
+    tFenceColumn* column = GridMesh->func_001C06D0();
+    t4Vector* top = Top;
+    t4Vector* base = Base;
+    t3Vector point;
+    int j;
+    for (j = 11; j >= 0; j--) {
+        point = *base + Offsets[j + 4];
+        column->setBase(static_cast<short>(point.Vector.X), static_cast<short>(point.Vector.Y),
+                        static_cast<short>(point.Vector.Z));
+        base++;
+        point = *top + Offsets[j + 4];
+        column->setTop(static_cast<short>(point.Vector.X), static_cast<short>(point.Vector.Y),
+                       static_cast<short>(point.Vector.Z));
+        top++;
+        column++;
+    }
+    base--;
+    top--;
+    for (j = 4; j >= 0; j--) {
+        point = *base + Offsets[j];
+        column->setBase(static_cast<short>(point.Vector.X), static_cast<short>(point.Vector.Y),
+                        static_cast<short>(point.Vector.Z));
+        base++;
+        point = *top + Offsets[j];
+        column->setTop(static_cast<short>(point.Vector.X), static_cast<short>(point.Vector.Y),
+                       static_cast<short>(point.Vector.Z));
+        top++;
+        column++;
+    }
+    tInstanceRecord* inst = Instance;
+    ASSERT((reinterpret_cast<int>(inst) & 0xF) == 0);
+    ASSERT((reinterpret_cast<int>(&inst->Unknown40) & 0xF) == 0);
+    GridMesh->func_001C06F0(inst, &inst->Unknown40);
+}
+#endif
 
 INCLUDE_ASM("object/railmannode", writeToReplayFrame__9cFlagNodeP14cBxReplayFrame);
 #ifdef SKIP_ASM

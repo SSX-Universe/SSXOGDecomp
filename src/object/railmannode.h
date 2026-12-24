@@ -493,7 +493,9 @@ struct tUVScrollMesh {
 
 struct tUVScrollModel {
     /* 0x00 */ int NumMeshes;
-    /* 0x04 */ char Unknown04[0x20];
+    /* 0x04 */ char Unknown04[0xC];
+    /* 0x10 */ float Unknown10; // the fence and the flag divide by it: the scale of the model's points
+    /* 0x14 */ char Unknown14[0x10];
     /* 0x24 */ tUVScrollMesh* Meshes[1]; // NumMeshes of them
 };
 
@@ -651,9 +653,32 @@ struct tMakeFenceData : tMakeNodeData {
     /* 0x0C */ float Flexibility;
 };
 
-// What a fence or a flag draws in this game (unnamed; freed with func_001BFED8 of the object at 0x34 of the game).
-// Only the vector the fence's constructor reads is known.
+// A column of a fence mesh's points, as its packet takes them (descriptive name). Size 0xC.
+struct tFenceColumn {
+    void setBase(short x, short y, short z)
+    {
+        Base[0] = x;
+        Base[1] = y;
+        Base[2] = z;
+    }
+    void setTop(short x, short y, short z)
+    {
+        Top[0] = x;
+        Top[1] = y;
+        Top[2] = z;
+    }
+
+    /* 0x0 */ short Base[3];
+    /* 0x6 */ short Top[3];
+};
+
+// What a fence or a flag draws in this game (unnamed; made and freed by the object at 0x34 of the game).
 struct tFenceMesh {
+    // Takes the instance's mesh apart: sixteen points along each of its two edges.
+    void func_001BFF98(tInstanceRecord* inst, t4Vector* top, t4Vector* base);
+    tFenceColumn* func_001C06D0(); // the seventeen columns to fill in
+    void func_001C06F0(const tInstanceRecord* inst, const t4Matrix* matrix); // draws it
+
     /* 0x00 */ char Unknown00[0x40];
     /* 0x40 */ t4Vector Unknown40; // a hit's direction is dotted with it: the mesh's normal
 };
@@ -661,9 +686,16 @@ struct tFenceMesh {
 // The object at 0x34 of the game that owns those meshes (unnamed; cGame::Unknown3C in src/main/game.h, a void pointer there).
 class cUnknownGame34 {
 public:
+    tFenceMesh* func_001BFE80(); // makes one, or gives 0
     void func_001BFED8(tFenceMesh* mesh); // frees one
 };
 
+float func_00218240(float angle); // the sine
+
+// A sine wave's first quarter in steps of ten degrees: the bend of a fence along its length.
+extern float D_00277BC0[9];
+
+// Size 0x370.
 class cFenceNode : public cControllerNode, private cFenceNodeState {
 public:
     virtual ~cFenceNode();
@@ -680,26 +712,22 @@ public:
     void setForce(float force);
     void writeToReplayFrame(cBxReplayFrame* data);
 
-    /* 0x48 */ int Type; // from the script data
+    /* 0x48 */ int Type; // from the script data; 1 moves the base too
     /* 0x4C */ float Flexibility;
     /* 0x50 */ tMakeFenceData* FenceData;
     /* 0x54 */ tFenceMesh* GridMesh;
-    // This game: three arrays of 16 (the constructors run an empty constructor over each) fill 0x58 to 0x258; their
-    // types are a guess by size until setupFence (0x12A310), updateGrid (0x12A498) and the draw function are done.
-    /* 0x58 */ t3Vector Unknown58[16];
-    /* 0x118 */ t3Vector Unknown118[16];
-    /* 0x1D8 */ t2Vector Unknown1D8[16];
-    /* 0x258 */ char Unknown258[8];
+    /* 0x60 */ t4Vector Top[16]; // descriptive names: the edge that always moves and the one that is fixed
+    /* 0x160 */ t4Vector Base[16];
     /* 0x260 */ tInstanceRecord* NextInstance;
     /* 0x264 */ tInstanceRecord* PrevInstance;
-    /* 0x268 */ char Unknown268[0x108]; // the node is 0x370 bytes (makeNeighbour allocates it)
+    /* 0x270 */ t4Vector Offsets[16]; // how far each point is pushed (descriptive name)
 };
 
 // A flag node's saved state. Size 0x14.
 class cFlagNodeState : public cReplayRecordHeader { // size 0x14, marker 0xDEADBF04 when written
 public:
-    /* 0x08 */ int StateUnknown34; // not read by what is decompiled
-    /* 0x0C */ float StateUnknown44; // goes up by Unknown3C every update and wraps at 1
+    /* 0x08 */ float StateHeight; // the wave's height
+    /* 0x0C */ float StateUnknown44; // the phase: goes up by Unknown3C every update and wraps at 1
     /* 0x10 */ int StateUnknown08; // timer ticks until it expires
 };
 
@@ -711,25 +739,24 @@ struct tMakeFlagData : tMakeNodeData {
     /* 0x14 */ float Time; // in seconds
 };
 
+// Size 0x350.
 class cFlagNode : public cControllerNode, private cFlagNodeState {
 public:
     virtual ~cFlagNode();
     cFlagNode(const int bucket, tInstanceRecord* inst, tMakeFlagData* data);
     cFlagNode(const int bucket, cBxReplayFrame* data);
     void update();
-    void func_0012AE78();
-    void func_00144EC8(); // moves the grid
+    void func_0012AE78(); // sets it up from the script data and makes the mesh
     void func_00186DC8();
     void writeToReplayFrame(cBxReplayFrame* data);
 
-    /* 0x40 */ int Unknown38; // not read by what is decompiled
+    /* 0x40 */ int Type; // 0: the wave runs from the first point; otherwise from the last
     /* 0x44 */ float Unknown3C; // added to the state's phase every update
     /* 0x48 */ tMakeFlagData* FlagData;
     /* 0x4C */ tFenceMesh* GridMesh;
-    // Three arrays of 16, as in cFenceNode: the types are a guess by size until func_0012AE78 and func_0012AFE0 are done.
-    /* 0x50 */ t3Vector Unknown50[16];
-    /* 0x110 */ t3Vector Unknown110[16];
-    /* 0x1D0 */ t2Vector Unknown1D0[16];
+    /* 0x50 */ t4Vector Top[16]; // as cFenceNode's
+    /* 0x150 */ t4Vector Base[16];
+    /* 0x250 */ t4Vector Offsets[16];
 };
 
 // A cracked node's saved state, written to the replay as one block. Size 0x14.
