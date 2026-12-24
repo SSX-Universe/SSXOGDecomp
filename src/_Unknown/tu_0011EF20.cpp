@@ -57,6 +57,62 @@ float cComputer::calcTurn(const t4vect& target)
 #endif
 
 INCLUDE_ASM("_Unknown/tu_0011EF20", func_0011F270__9cComputerP14tComputerInput);
+#ifdef SKIP_ASM
+// 93% (24 bytes short): the branch over the two boost tests is laid out differently and registers follow
+// Steers along the path at the speed its marker asks for, then picks who to go after.
+void cComputer::func_0011F270(tComputerInput* input)
+{
+    input->Sit.Unknown8 = static_cast<int>(calcTurn(Unknown360) * 31.0f);
+    int marked;
+    if (func_00120E20(&Unknown868, &marked)) {
+        float speed = Unknown868;
+        if (speed + 138.88889f < Unknown160) {
+            if (marked) {
+                input->Tuck.Unknown20 = 31;
+            }
+        } else {
+            float limit = speed - 138.88889f;
+            if (Unknown86C != 1.0f) {
+                limit *= Unknown86C / 1.4103198f;
+            }
+            if (Unknown160 < limit) {
+                if (marked) {
+                    func_00121A60(input);
+                } else {
+                    func_001219D8(input);
+                }
+            }
+        }
+    } else {
+        float weight = Unknown86C;
+        float charge = cBoarder::Unknown1C;
+        if (weight != 1.0f) {
+            if (1.0f <= charge * (weight / 1.4103198f)) {
+                input->Tuck.Unknown4 = 1;
+            }
+        } else if (1.0f <= charge) {
+            input->Tuck.Unknown4 = 1;
+        }
+        func_001219D8(input);
+    }
+    int passed;
+    int left;
+    int right;
+    if (func_00120CF0(&Unknown868, &passed, &left, &right)) {
+        Unknown890 = -1;
+        func_00121F50(0);
+    } else {
+        int attack;
+        if (func_001211A8(&attack)) {
+            if (attack) {
+                func_00121F50(3);
+            } else {
+                func_00121F50(2);
+            }
+        }
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_0011EF20", func_0011F4A8__9cComputerP14tComputerInput);
 #ifdef SKIP_ASM
@@ -84,8 +140,110 @@ void cComputer::func_0011F4A8(tComputerInput* input)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0011EF20", func_0011F620);
+INCLUDE_ASM("_Unknown/tu_0011EF20", func_0011F620__9cComputerP14tComputerInput);
+#ifdef SKIP_ASM
+// 98% (4 bytes short): the rider is saved to its register a little later in retail's prologue
+// Goes after the rider it has picked to attack: beside and just ahead of him.
+void cComputer::func_0011F620(tComputerInput* input)
+{
+    int index = Unknown890;
+    cBoarder* target = D_002852F8.getGame()->func_00189B78(index);
+    float angle = minradian(Slots[Unknown890].Unknown04 - Unknown370);
+    float turn;
+    if (1.5707964f < EA::Math::fAbs(angle)) {
+        turn = calcTurn(Unknown360);
+        if (200.0f < Slots[Unknown890].Unknown00 && target->Unknown160 + 277.77777f < Unknown160) {
+            input->Tuck.Unknown20 = 31;
+        }
+    } else {
+        t4Vector direction = !target->Unknown150;
+        t4Vector point = target->Unknown140 + 300.0f * direction;
+        if (EA::Math::fAbs(angle) < 0.87266463f) {
+            if (EA::Math::fAbs(angle) < 0.2617994f) {
+                func_00121A60(input);
+            } else {
+                func_001219D8(input);
+            }
+        } else if (Unknown160 < target->Unknown160 - 277.77777f) {
+            func_001219D8(input);
+        } else if (target->Unknown160 + 277.77777f < Unknown160) {
+            input->Tuck.Unknown20 = 31;
+        }
+        turn = calcTurn(point);
+    }
+    input->Sit.Unknown8 = static_cast<int>(turn * 31.0f);
+    int attack = 1;
+    int passed;
+    int left;
+    int right;
+    if (func_00120CF0(&Unknown868, &passed, &left, &right)) {
+        Unknown890 = -1;
+        func_00121F50(0);
+    } else if (!func_001211A8(&attack)) {
+        func_00121F50(1);
+    } else if (attack == 0) {
+        func_00121F50(2);
+    }
+}
+#endif
 
-INCLUDE_ASM("_Unknown/tu_0011EF20", func_0011F940);
+INCLUDE_ASM("_Unknown/tu_0011EF20", func_0011F940__9cComputerP14tComputerInput);
+#ifdef SKIP_ASM
+// 97% (12 bytes long): the side picked for the turned point compiles with one more branch
+// Keeps clear of the rider it has picked: steers past him, or falls in behind.
+void cComputer::func_0011F940(tComputerInput* input)
+{
+    int index = Unknown890;
+    cBoarder* target = D_002852F8.getGame()->func_00189B78(index);
+    float angle = minradian(Slots[Unknown890].Unknown04 - Unknown370);
+    float turn;
+    if (1.5707964f < EA::Math::fAbs(angle)) {
+        turn = calcTurn(Unknown360);
+        if (Unknown160 < target->Unknown160) {
+            func_00121A60(input);
+        } else {
+            func_001219D8(input);
+        }
+    } else {
+        float limit = EA::Math::fATan2(150.0f, Slots[Unknown890].Unknown00);
+        if (limit < EA::Math::fAbs(angle) || Unknown160 <= target->Unknown160) {
+            turn = calcTurn(Unknown360);
+            func_001219D8(input);
+        } else {
+            float away;
+            if (0.0f < angle) {
+                away = angle - limit;
+            } else {
+                away = limit - angle;
+            }
+            float sine;
+            float cosine;
+            func_00218128(away, &sine, &cosine);
+            float x = Unknown360.Vector.X - Unknown140.Vector.X;
+            float y = Unknown360.Vector.Y - Unknown140.Vector.Y;
+            t4Vector point;
+            point.Vector.X = Unknown140.Vector.X + x * cosine - y * sine;
+            point.Vector.Y = Unknown140.Vector.Y + x * sine + y * cosine;
+            point.Vector.Z = Unknown360.Vector.Z;
+            point.Vector.W = 1.0f;
+            turn = calcTurn(point);
+            func_00121A60(input);
+        }
+    }
+    input->Sit.Unknown8 = static_cast<int>(turn * 31.0f);
+    int attack = 0;
+    int passed;
+    int left;
+    int right;
+    if (func_00120CF0(&Unknown868, &passed, &left, &right)) {
+        Unknown890 = -1;
+        func_00121F50(0);
+    } else if (!func_001211A8(&attack)) {
+        func_00121F50(1);
+    } else if (attack != 0) {
+        func_00121F50(3);
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_0011EF20", _GLOBAL_$I$calcTilt__9cComputerRC6t4vect);
