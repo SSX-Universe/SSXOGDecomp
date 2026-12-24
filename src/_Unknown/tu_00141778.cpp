@@ -11,6 +11,7 @@
 #include "math/eamath.h"
 #include "ui/overlaycolours.h"
 #include "bxassert.h"
+#include "ai/riderplayer.h"
 
 #ifdef SKIP_ASM
 
@@ -50,6 +51,28 @@ void cWipeOutMotion::gainFocus(int previous)
 #endif
 
 INCLUDE_ASM("_Unknown/tu_00141778", gainFocus__14cWipeOutMotioni);
+#ifdef SKIP_ASM
+void cWipeOutMotion::gainFocus(int previous)
+{
+    func_00142F28();
+    reinterpret_cast<cUnknown151980*>(Unknown6CF4)->func_slot1();
+    if (reinterpret_cast<tRiderEntryView*>(Unknown464)->Unknown28 && Unknown420 == 2) {
+        reinterpret_cast<cUnknown151980*>(Unknown6CF4)->Unknown0C = 1;
+        reinterpret_cast<cUnknown151980*>(Unknown6CF4)->setHeadingOffset(3.1415927f);
+        Unknown1B4 = 1;
+    } else {
+        reinterpret_cast<cUnknown151980*>(Unknown6CF4)->Unknown0C = 0;
+        reinterpret_cast<cUnknown151980*>(Unknown6CF4)->setHeadingOffset(0.0f);
+        Unknown1B4 = 0;
+    }
+    cWipeoutMotionState::Unknown08 = 0.0f;
+    cWipeoutMotionState::Unknown0C = 0.0f;
+    cWipeoutMotionState::Unknown10 = 0.0f;
+    Unknown290 = 0xA;
+    Unknown1DC = 0;
+    func_00144DF0();
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00141778", resolve__14cWipeOutMotion);
 #if 0 // SSX Tricky's source: does not compile against this game's headers yet
@@ -671,8 +694,6 @@ bool cWipeOutMotion::func_001450F8()
 
 INCLUDE_ASM("_Unknown/tu_00141778", writeToReplayFrame__14cWipeOutMotionP14cBxReplayFrame);
 #ifdef SKIP_ASM
-// 100.0%: 1 row differs only in constants or offsets; the control classes and the rider in src/ai/ still have SSX
-//   Tricky's layout.
 void cWipeOutMotion::writeToReplayFrame(cBxReplayFrame* frame)
 {
     cWipeoutMotionState& state = *this;
@@ -696,22 +717,19 @@ void cWipeOutMotion::readFromReplayFrame(cBxReplayFrame* frame)
 
 INCLUDE_ASM("_Unknown/tu_00141778", gainFocus__21cWipeOutRecoverMotioni);
 #ifdef SKIP_ASM
-// 91.2%: 1 row differs in symbols, 1 row differs in code (44 bytes for 48); the control classes and the rider in
-//   src/ai/ still have SSX Tricky's layout.
 void cWipeOutRecoverMotion::gainFocus(int previous)
 {
-    func_00128AE8();
-    Unknown08 = 0;
+    func_001125E8(this);
+    cWipeOutRecoverMotionState::Unknown08 = 0;
 }
 #endif
 
 INCLUDE_ASM("_Unknown/tu_00141778", loseFocus__21cWipeOutRecoverMotioni);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+#ifdef SKIP_ASM
 void cWipeOutRecoverMotion::loseFocus(int next)
 {
-    func_00128AE8();
-    Unknown08 = 0;
-    D_00343050->func_00218B68(this);
+    func_001125E8(this);
+    cWipeOutRecoverMotionState::Unknown08 = 0;
 }
 #endif
 
@@ -749,8 +767,6 @@ void cWipeOutRecoverMotion::resolve()
 
 INCLUDE_ASM("_Unknown/tu_00141778", writeToReplayFrame__21cWipeOutRecoverMotionP14cBxReplayFrame);
 #ifdef SKIP_ASM
-// 99.9%: 1 row differs only in constants or offsets; the control classes and the rider in src/ai/ still have SSX
-//   Tricky's layout.
 void cWipeOutRecoverMotion::writeToReplayFrame(cBxReplayFrame* frame)
 {
     cWipeOutRecoverMotionState* state = this;

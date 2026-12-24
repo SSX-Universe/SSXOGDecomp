@@ -17,6 +17,10 @@
 #include "stdio.h"
 #include "ui/overlaycolours.h"
 #include "ai/ai.h"
+#include "ai/aiworld.h"
+#include "main/game.h"
+#include "main/lessonman.h"
+#include "bx/bxobjnode.h"
 #include "bxassert.h"
 
 // Descriptive file name (the real one isn't known).
@@ -25,6 +29,43 @@
 #endif
 
 #ifdef SKIP_ASM
+
+// The lesson manager's members as this game lays them out, as far as used here (src/main/lessonman.h is SSX
+// Tricky's). Member names are descriptive.
+struct tLessonManView {
+    /* 0x000 */ char Unknown00[0xC];
+    /* 0x00C */ int State;
+    /* 0x010 */ int NextState;
+    /* 0x014 */ int Unknown14;
+    /* 0x018 */ char Unknown18[0x3C - 0x18];
+    /* 0x03C */ int Unknown3C;
+    /* 0x040 */ cBoarder* Rider;
+    /* 0x044 */ int Unknown44;
+    /* 0x048 */ int Unknown48;
+    /* 0x04C */ int Unknown4C;
+    /* 0x050 */ char Unknown50[0x2DC - 0x50];
+    /* 0x2DC */ int Unknown2DC;
+    /* 0x2E0 */ int Unknown2E0;
+    /* 0x2E4 */ int Unknown2E4;
+    /* 0x2E8 */ int NumChoices;
+    /* 0x2EC */ int Choices[4];
+};
+static inline tLessonManView* view(cLessonMan* man) { return reinterpret_cast<tLessonManView*>(man); }
+extern "C" {
+void func_0012F620(void* object);
+void func_0012F628(void* object);
+void func_0014C020(void* player, float value);
+void func_0014C0F0(void* player);
+int func_0015DA60(void* camera);
+void func_001014F0(cAI& ai, int arg);
+void func_001011D8(cAI& ai, int arg);
+void func_0015F258(void* camera);
+}
+int func_0019A998(int id);
+class cUnknown151980 {
+public:
+    int func_00150F10();
+};
 
 // Four more colours the file makes (unused in the code here; descriptive names).
 static tRGB LessonMagenta = tRGB(1.0f, 0.0f, 1.0f);
@@ -199,26 +240,21 @@ cLessonMan::~cLessonMan()
 INCLUDE_ASM("_Unknown/tu_0012F290", func_0012FD90);
 
 INCLUDE_ASM("_Unknown/tu_0012F290", func_0012FDC8__10cLessonMan);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+#ifdef SKIP_ASM
 void cLessonMan::func_0012FDC8()
 {
-    PreviousState = 0;
-    PreviousHandler = 0;
-    State = kLessonStateNull;
-    NextState = 0;
-    CurrentHandler = 0;
-    Unknown54 = 0;
-    Selected = 0;
-    NumChoices = 0;
-    Unknown60 = 0;
-    Unknown64 = 0;
-    MEM_fill(Choices, 0, sizeof(Choices));
-    int i = 6;
-    do {
-        Unknown84[i] = 1;
-        i--;
-    } while (i >= 0);
-    func_0012FF48(kLessonStateInit);
+    view(this)->Unknown14 = 0;
+    view(this)->Unknown48 = 0;
+    view(this)->State = 0;
+    view(this)->NextState = 0;
+    view(this)->Unknown44 = 0;
+    func_0012F620(view(this)->Unknown50);
+    view(this)->Unknown4C = -1;
+    view(this)->Unknown2DC = 0;
+    view(this)->Unknown2E4 = 0;
+    view(this)->NumChoices = 0;
+    MEM_fill(view(this)->Choices, 0, sizeof(view(this)->Choices));
+    func_0012FF48(1);
 }
 #endif
 
@@ -354,14 +390,13 @@ void cLessonMan::update()
 #endif
 
 INCLUDE_ASM("_Unknown/tu_0012F290", func_0012FF48__10cLessonMani);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+#ifdef SKIP_ASM
 void cLessonMan::func_0012FF48(int state)
 {
-    if (state == kLessonStateBase) {
-        func_00174C48();
-        D_00337C58->Unknown730->Unknown38->func_001A7860(10, -1);
+    if (state == 7) {
+        D_002852F8.getGame()->Unknown38->func_001A32C8(0xA, -1);
     }
-    NextState = state;
+    view(this)->NextState = state;
 }
 #endif
 
@@ -876,19 +911,15 @@ int cLessonMan::func_00130C18()
 #endif
 
 INCLUDE_ASM("_Unknown/tu_0012F290", func_00130D50__10cLessonMan);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+#ifdef SKIP_ASM
 void cLessonMan::func_00130D50()
 {
     gBucketMan.purgeBucket(3);
-    gBucketMan.purgeBucket(13);
+    gBucketMan.purgeBucket(0xD);
     gBucketMan.purgeBucket(4);
-    D_00337C58->Unknown730->Unknown38->func_001A7860(12, 0);
-    D_00337C58->Unknown730->func_00181D40(0)->Unknown10->func_00173A98();
-    func_0011EB88(D_00337C58->Unknown730->Unknown1C->Unknown8C[0]->Unknown5AE0);
-    func_00104020(D_00337C58->Unknown730->Unknown14);
-    D_00337C58->Unknown730->LessonMan->func_00130DB8();
-    D_00337C58->Unknown730->func_00181D40(0)->Unknown10->func_00177DB0();
-    func_00174C48();
+    func_00104020(D_002852F8.getGame()->Unknown14);
+    D_002852F8.getGame()->LessonMan->func_00130DB8();
+    func_0015F258(D_002852F8.getGame()->Views[0].Unknown10);
 }
 #endif
 
@@ -914,11 +945,12 @@ void cLessonMan::func_0014D928(int)
 INCLUDE_ASM("_Unknown/tu_0012F290", func_00130E40);
 
 INCLUDE_ASM("_Unknown/tu_0012F290", func_00130E50__10cLessonMan);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+#ifdef SKIP_ASM
 void cLessonMan::func_00130E50()
 {
-    if (!Unknown54) {
-        Unknown54 = 1;
+    if (!view(this)->Unknown2DC) {
+        view(this)->Unknown2E0 = 0;
+        view(this)->Unknown2DC = 1;
     }
 }
 #endif
@@ -940,28 +972,25 @@ void cLessonMan::func_0014D948()
 #endif
 
 INCLUDE_ASM("_Unknown/tu_0012F290", func_00130E70__10cLessonMan);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+#ifdef SKIP_ASM
 void cLessonMan::func_00130E70()
 {
-    Selected = 0;
-    NumChoices = 3;
-    MEM_fill(Choices, 0, sizeof(Choices));
-    Choices[0] = func_001316F0(0x22C);
-    Choices[1] = func_001316F0(0x191);
-    Choices[2] = func_001316F0(0x18E);
+    view(this)->Unknown2E4 = 0;
+    view(this)->NumChoices = 2;
+    MEM_fill(view(this)->Choices, 0, sizeof(view(this)->Choices));
+    view(this)->Choices[0] = func_001316F0(0x70);
+    view(this)->Choices[1] = func_001316F0(0x72);
 }
 #endif
 
 INCLUDE_ASM("_Unknown/tu_0012F290", func_00130ED0__10cLessonMan);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+#ifdef SKIP_ASM
 void cLessonMan::func_00130ED0()
 {
-    Selected = 0;
-    NumChoices = 3;
-    MEM_fill(Choices, 0, sizeof(Choices));
-    Choices[0] = func_001316F0(0x22C);
-    Choices[1] = func_001316F0(0x191);
-    Choices[2] = func_001316F0(0x18E);
+    view(this)->Unknown2E4 = 0;
+    view(this)->NumChoices = 1;
+    MEM_fill(view(this)->Choices, 0, sizeof(view(this)->Choices));
+    view(this)->Choices[0] = func_001316F0(0x70);
 }
 #endif
 
@@ -996,7 +1025,7 @@ void cLessonMan::func_0014DAA8()
 #endif
 
 INCLUDE_ASM("_Unknown/tu_0012F290", OnGainState__18cLessonInitHandlerR10cLessonMan);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+#ifdef SKIP_ASM
 void cLessonInitHandler::OnGainState(cLessonMan& man)
 {
 }
@@ -1005,13 +1034,15 @@ void cLessonInitHandler::OnGainState(cLessonMan& man)
 INCLUDE_ASM("_Unknown/tu_0012F290", func_00130F28);
 
 INCLUDE_ASM("_Unknown/tu_0012F290", OnGainState__19cLessonIntroHandlerR10cLessonMan);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+#ifdef SKIP_ASM
 void cLessonIntroHandler::OnGainState(cLessonMan& man)
 {
-    D_00343050->func_00228D10(0);
-    D_00343050->func_00231398(0);
-    D_00337C58->Unknown730->func_00181D40(0)->Unknown10->func_00175DE0("RaceInBlocks2", 0);
-    D_00337C58->Unknown730->Unknown38->func_001A7848(10, -1);
+    func_0014C020(view(&man)->Rider->Unknown6CF4, 1.0f);
+    func_0014C0F0(view(&man)->Rider->Unknown6CF4);
+    if (reinterpret_cast<cUnknown151980*>(view(&man)->Rider->Unknown6CF4)->func_00150F10()) {
+        view(&man)->Unknown3C = 0;
+        man.func_0012FF48(3);
+    }
 }
 #endif
 
@@ -1035,21 +1066,21 @@ void cLessonStartHandler::OnGainState(cLessonMan& man)
 #endif
 
 INCLUDE_ASM("_Unknown/tu_0012F290", OnUpdate__19cLessonStartHandlerR10cLessonMan);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+#ifdef SKIP_ASM
 void cLessonStartHandler::OnUpdate(cLessonMan& man)
 {
-    if (!D_00337C58->Unknown730->func_00181D40(0)->Unknown10->func_00175E50()) {
-        man.func_0012FF48(kLessonStateWait);
-    }
+    func_0012F628(view(&man)->Unknown50);
+    view(&man)->Unknown4C = -1;
 }
 #endif
 
 INCLUDE_ASM("_Unknown/tu_0012F290", OnGainState__18cLessonWaitHandlerR10cLessonMan);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+#ifdef SKIP_ASM
 void cLessonWaitHandler::OnGainState(cLessonMan& man)
 {
-    man.func_0014DAA8();
-    man.Unknown53C = 435.0f;
+    if (!func_0015DA60(D_002852F8.getGame()->Views[0].Unknown10)) {
+        man.func_0012FF48(4);
+    }
 }
 #endif
 
@@ -1205,17 +1236,12 @@ INCLUDE_ASM("_Unknown/tu_0012F290", func_00131138);
 INCLUDE_ASM("_Unknown/tu_0012F290", func_00131140);
 
 INCLUDE_ASM("_Unknown/tu_0012F290", OnGainState__24cLessonPreviewEndHandlerR10cLessonMan);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+#ifdef SKIP_ASM
 void cLessonPreviewEndHandler::OnGainState(cLessonMan& man)
 {
-    D_00337C58->Unknown730->Unknown38->func_001A7848(10, -1);
-    D_00337C58->Unknown730->Unknown38->func_001A7860(14, -1);
-    D_00337C58->Unknown730->Unknown1C->func_001117F0();
-    cPlayer* player = D_00337C58->Unknown730->Unknown1C->Unknown8C[0];
-    player->Unknown870->Pad->Unknown2C = 0;
-    player->func_0010A1B8();
-    man.func_0014D948();
-    man.Unknown53C = 240.0f;
+    D_002852F8.getGame()->Unknown38->func_001A32C8(0xA, -1);
+    D_002852F8.getGame()->Unknown38->func_001A32B0(0xE, -1);
+    D_002852F8.getGame()->Unknown1C->setAIState(AIS_Countdown);
 }
 #endif
 
@@ -1336,7 +1362,7 @@ void cLessonPracticeHandler::OnUpdate(cLessonMan& man)
 INCLUDE_ASM("_Unknown/tu_0012F290", func_00131220);
 
 INCLUDE_ASM("_Unknown/tu_0012F290", OnLoseState__22cLessonPracticeHandlerR10cLessonMan);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+#ifdef SKIP_ASM
 void cLessonPracticeHandler::OnLoseState(cLessonMan& man)
 {
 }
@@ -1423,27 +1449,27 @@ void cLessonEndHandler::OnUpdate(cLessonMan& man)
 #endif
 
 INCLUDE_ASM("_Unknown/tu_0012F290", OnGainState__18cLessonExitHandlerR10cLessonMan);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+#ifdef SKIP_ASM
 void cLessonExitHandler::OnGainState(cLessonMan& man)
 {
 }
 #endif
 
 INCLUDE_ASM("_Unknown/tu_0012F290", OnUpdate__18cLessonExitHandlerR10cLessonMan);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+#ifdef SKIP_ASM
 void cLessonExitHandler::OnUpdate(cLessonMan& man)
 {
-    D_00337C58->Unknown730->Unknown54 = 1;
-    D_00337C58->Unknown730->Unknown38->func_001A7860(10, -1);
-    D_00337C58->Unknown730->Unknown38->func_001A7860(14, -1);
+    D_002852F8.getGame()->Unknown54 = true;
+    D_002852F8.getGame()->Unknown38->func_001A32C8(0xA, -1);
+    D_002852F8.getGame()->Unknown38->func_001A32C8(0xE, -1);
 }
 #endif
 
 INCLUDE_ASM("_Unknown/tu_0012F290", OnGainState__21cRestartLessonHandlerR3cAI);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+#ifdef SKIP_ASM
 void cRestartLessonHandler::OnGainState(cAI& ai)
 {
-    D_00337C58->Unknown730->LessonMan->func_0012FF48(kLessonStateIntro);
+    D_002852F8.getGame()->LessonMan->func_0012FF48(2);
 }
 #endif
 
@@ -1470,14 +1496,14 @@ void cLoadLessonHandler::OnGainState(cAI& ai)
 INCLUDE_ASM("_Unknown/tu_0012F290", func_001315F0);
 
 INCLUDE_ASM("_Unknown/tu_0012F290", OnUpdate__18cLoadLessonHandlerR3cAI);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+#ifdef SKIP_ASM
 void cLoadLessonHandler::OnUpdate(cAI& ai)
 {
-    ai.func_00112920();
-    if (!ai.Unknown4F8) {
-        D_00337C58->Unknown730->LessonMan->func_00130DB8();
-        D_00337C58->Unknown730->LessonMan->func_0012FF48(kLessonStateIntro);
-        ai.forceAIState(AIS_PreLesson);
+    func_001014F0(ai, 0);
+    if (*reinterpret_cast<int*>(reinterpret_cast<char*>(&ai) + 0x438) == 0) {
+        D_002852F8.getGame()->LessonMan->func_00130DB8();
+        D_002852F8.getGame()->LessonMan->func_0012FF48(2);
+        func_001011D8(ai, 7);
     }
 }
 #endif
@@ -1497,10 +1523,12 @@ void cPreLessonHandler::OnUpdate(cAI& ai)
 #endif
 
 INCLUDE_ASM("_Unknown/tu_0012F290", OnGainState__17cEndLessonHandlerR3cAI);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+#ifdef SKIP_ASM
 void cEndLessonHandler::OnGainState(cAI& ai)
 {
-    D_00337C58->Unknown730->Unknown1C->Unknown8C[0]->Unknown870->Pad->Unknown2C = 0;
+    char* player = *reinterpret_cast<char**>(reinterpret_cast<char*>(D_002852F8.getGame()->Unknown1C) + 0x90);
+    char* input = *reinterpret_cast<char**>(player + 0x8A0);
+    *reinterpret_cast<int*>(*reinterpret_cast<char**>(input) + 0x28) = 0;
 }
 #endif
 
@@ -1513,10 +1541,10 @@ void cEndLessonHandler::OnUpdate(cAI& ai)
 #endif
 
 INCLUDE_ASM("_Unknown/tu_0012F290", func_001316F0__10cLessonMani);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-const unsigned short* cLessonMan::func_001316F0(int id)
+#ifdef SKIP_ASM
+int cLessonMan::func_001316F0(int id)
 {
-    return func_002C5160(static_cast<cUnknownTextTable*>(D_00337C58->Unknown50), id);
+    return func_0019A998(id);
 }
 #endif
 
@@ -1564,12 +1592,28 @@ INCLUDE_ASM("_Unknown/tu_0012F290", func_00131A00);
 INCLUDE_ASM("_Unknown/tu_0012F290", func_00131A08);
 
 INCLUDE_ASM("_Unknown/tu_0012F290", func_00131A18__10cLessonMan);
+#ifdef SKIP_ASM
+int cLessonMan::func_00131A18()
+{
+    return view(this)->State != 5;
+}
+#endif
 
 
 INCLUDE_ASM("_Unknown/tu_0012F290", func_00131A28__10cLessonMan);
+#ifdef SKIP_ASM
+void cLessonMan::func_00131A28()
+{
+}
+#endif
 
 
 INCLUDE_ASM("_Unknown/tu_0012F290", func_00131A30__10cLessonMan);
+#ifdef SKIP_ASM
+void cLessonMan::func_00131A30()
+{
+}
+#endif
 
 
 #if 0 // SSX Tricky's source: does not compile against this game's headers yet
@@ -1595,14 +1639,14 @@ INCLUDE_ASM("_Unknown/tu_0012F290", func_00131AC0);
 INCLUDE_ASM("_Unknown/tu_0012F290", func_00131B00);
 
 INCLUDE_ASM("_Unknown/tu_0012F290", OnUpdate__18cLessonInitHandlerR10cLessonMan);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+#ifdef SKIP_ASM
 void cLessonInitHandler::OnUpdate(cLessonMan& man)
 {
 }
 #endif
 
 INCLUDE_ASM("_Unknown/tu_0012F290", OnLoseState__19cLessonStateHandlerR10cLessonMan);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+#ifdef SKIP_ASM
 void cLessonStateHandler::OnLoseState(cLessonMan& man)
 {
 }

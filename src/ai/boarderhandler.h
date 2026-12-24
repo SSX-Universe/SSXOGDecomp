@@ -81,7 +81,7 @@ public:
 class cCruiseControlState : public cReplayRecordHeader {
 public:
     /* 0x08 */ float Unknown08; // the seconds since func_001033D0 last had something to do
-    /* 0x0C */ float Unknown0C; // the same for func_00103660
+    /* 0x0C */ int Unknown0C; // this game: set while a flag of the command holds (checked: cruise update)
     /* 0x10 */ // this game: the state is 0x10 bytes; SSX Tricky's int Unknown10 is left out
 };
 
@@ -322,6 +322,8 @@ public:
     void readFromReplayFrame(cBxReplayFrame* frame);
     t4Vector func_0010D6F8(); // gives the body the rider's mass, and returns the centre of it
     void func_0010DAD8(); // gives the body the rider's place and motion
+    void func_00142F28(); // this game's functions of the class (_Unknown/tu_00141778)
+    void func_00144DF0();
     void func_0010EBC8(cBoarder* rider); // does nothing
     void func_0010EBD0(cControllerNode* node);
     void func_0010ED68(cRollerNode* roller);
@@ -379,6 +381,7 @@ public:
     void func_001033D0();
     void func_00103660();
     void func_00103B88();
+    void func_00138C18();
 };
 
 // 0x650 (control state 4). Size 0x10.
@@ -471,7 +474,7 @@ public:
     void update(const tControlCmd& cmd);
     void writeToReplayFrame(cBxReplayFrame* frame);
     void readFromReplayFrame(cBxReplayFrame* frame);
-    void func_001049A0(float speed);
+    void func_001398A0(float speed); // SSX Tricky's func_001049A0
 };
 
 // 0x700 (control state 13). Size 0x10.
@@ -489,6 +492,8 @@ public:
     // Descriptive names, after the member: the state is a private base in retail, and the riders' code reads it.
     int getUnknown08() const { return Unknown08; }
     void setUnknown08(int value) { Unknown08 = value; }
+    int getUnknown0C() const { return Unknown0C; }
+    void setUnknown0C(int value) { Unknown0C = value; }
 
     void gainFocus(int previous);
     void loseFocus(int next);
@@ -496,7 +501,7 @@ public:
     void writeToReplayFrame(cBxReplayFrame* frame);
     void readFromReplayFrame(cBxReplayFrame* frame);
     void func_001055F0();
-    void func_00105A60(float target, int flip, tBoarderValue* value, float rate);
+    void func_0013A270(float target, int flip, tBoarderValue* value, float rate); // SSX Tricky's func_00105A60
 };
 
 // 0x720 (control state 15). Size 0x20.
@@ -510,6 +515,7 @@ public:
     void func_00107628();
     void func_00107730(int arg);
     void func_00107FC8();
+    void func_0013E120();
 };
 
 // 0x740 (control state 16). Size 0x80.

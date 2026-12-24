@@ -29,7 +29,7 @@ void cGroundMotion::gainFocus(int previous)
 INCLUDE_ASM("_Unknown/tu_0013F678", getSnowForce__13cGroundMotionPC12tAIUnknown24fff);
 #ifdef SKIP_ASM
 // 89.4%: 3 rows differ only in constants or offsets, 1 row differs in registers, 1 row differs in symbols, 7 rows
-//   differ in code (208 bytes for 224); the control classes and the rider in src/ai/ still have SSX Tricky's layout.
+//   differ in code (208 bytes for 224); not yet worked over with this game's layouts.
 // The snow's push at a depth (negative is under the surface): spring and damping.
 float cGroundMotion::getSnowForce(const tAIUnknown24* surface, float depth, float depthSpeed, float time)
 {
@@ -110,7 +110,7 @@ float cGroundMotion::getBoostForce(const tAIUnknown24* surface)
 INCLUDE_ASM("_Unknown/tu_0013F678", getSlipForce__13cGroundMotionPC12tAIUnknown24ff);
 #ifdef SKIP_ASM
 // 60.0%: 1 row differs only in constants or offsets, 36 rows differ in registers, 12 rows differ in symbols, 37
-//   rows differ in code (452 bytes for 400); the control classes and the rider in src/ai/ still have SSX Tricky's layout.
+//   rows differ in code (452 bytes for 400); not yet worked over with this game's layouts.
 // The friction against slipping at slipSpeed.
 float cGroundMotion::getSlipForce(const tAIUnknown24* surface, float slipSpeed, float grip)
 {
@@ -142,7 +142,7 @@ float cGroundMotion::getSlipForce(const tAIUnknown24* surface, float slipSpeed, 
 INCLUDE_ASM("_Unknown/tu_0013F678", getDigForce__13cGroundMotionPC12tAIUnknown24fff);
 #ifdef SKIP_ASM
 // 93.5%: 2 rows differ only in constants or offsets, 9 rows differ in registers, 16 rows differ in symbols, 5 rows
-//   differ in code; the control classes and the rider in src/ai/ still have SSX Tricky's layout.
+//   differ in code; not yet worked over with this game's layouts.
 // The sideways push of a dug-in edge, by the forward speed and the lean.
 float cGroundMotion::getDigForce(const tAIUnknown24* surface, float speed, float slipSpeed, float lean)
 {

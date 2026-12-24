@@ -15,6 +15,7 @@ union tControlCmd {
         unsigned int Unknown2 : 1;
         unsigned int Unknown3 : 1;
         unsigned int Unknown4 : 1;
+        unsigned int Unknown5_ : 3; // this game only (checked: the stick values start at bit 8)
         int Unknown5 : 6;
         int Unknown11 : 6;
         int Unknown17 : 6;
@@ -26,7 +27,35 @@ union tControlCmd {
         float getUnknown17() const { return Unknown17 / 31.0f; }
         float getUnknown23() const { return Unknown23 == -1 ? -1.0f : Unknown23 == 1 ? 1.0f : 0.0f; }
         float getUnknown25() const { return Unknown25 == -1 ? -1.0f : Unknown25 == 1 ? 1.0f : 0.0f; }
+        // Bit 3 as an int: retail shifts it out of the word with an arithmetic shift.
+        int getUnknown3() const { return (*reinterpret_cast<const int*>(this) >> 3) & 1; }
+        int getUnknown4() const { return (*reinterpret_cast<const int*>(this) >> 4) & 1; }
+        int getUnknown5Flag() const { return (*reinterpret_cast<const int*>(this) >> 5) & 1; }
+        int getUnknown6() const { return (*reinterpret_cast<const int*>(this) >> 6) & 1; }
+        int getUnknown7() const { return (*reinterpret_cast<const int*>(this) >> 7) & 1; }
     } CruiseCmd;
+    // The wipe-out control's layout in this game (checked: two stick values after the reset flag).
+    struct {
+        unsigned int Reset : 1;
+        int Unknown1 : 6;
+        int Unknown7 : 6;
+        float getUnknown1() const { return Unknown1 / 31.0f; }
+        float getUnknown7() const { return Unknown7 / 31.0f; }
+    } WipeOutCmd;
+    // The prewind control's layout in this game (checked: four flags, then three stick values from bit 4).
+    struct {
+        unsigned int Reset : 1;
+        unsigned int Unknown1 : 1;
+        unsigned int Unknown2 : 1;
+        unsigned int Unknown3 : 1;
+        int Unknown4 : 6;
+        int Unknown10 : 6;
+        int Unknown16 : 6;
+        float getUnknown4() const { return Unknown4 / 31.0f; }
+        float getUnknown10() const { return Unknown10 / 31.0f; }
+        float getUnknown16() const { return Unknown16 / 31.0f; }
+        int getUnknown3() const { return (*reinterpret_cast<const int*>(this) >> 3) & 1; }
+    } PrewindCmd;
     struct {
         unsigned int Unknown0 : 1;
         unsigned int Reset : 1;
