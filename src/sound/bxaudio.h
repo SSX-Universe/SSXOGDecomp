@@ -21,6 +21,7 @@ struct tInstanceRecord;
 struct tAudioUnknown50 {
     tAudioUnknown50() : Unknown00(0), Unknown44(0), Unknown48(0) {}
     ~tAudioUnknown50(); // 0x00204478
+    void Free() { delete Unknown00; Unknown00 = 0; }
 
     /* 0x00 */ unsigned char* Unknown00; // the program's bytes ("BoardProg" is the allocation tag)
     /* 0x04 */ int Unknown04[16]; // the stack of func_00203310, which runs it
@@ -171,7 +172,7 @@ public:
     void Land(cBoarder* rider);
     void func_002004E8(cBoarder* rider);
     void func_00200780(cBoarder* rider);
-    void func_001FF988(cBoarder* rider, int a2);
+    void func_001FF988(cBoarder* rider);
     void func_00200AB0();
     void func_00200CA0();
     void func_00200E98();
@@ -183,11 +184,23 @@ public:
     void func_00201FE0(float value);
     void func_00202200();
     void func_001F1BB8(); // in sound/bxspeech
-    void func_001F2610(cBoarder* rider, int a2); // in sound/bxspeech
+    void func_001F2610(cBoarder* rider); // in sound/bxspeech
+    void FreeBoardPrograms(); // an inline (descriptive name)
     void func_001FCEB8(); // empty
     void func_00200A18(cBoarder* rider); // empty (Tricky's func_00218E20 by its place)
     void func_00200AA8(); // empty
     void func_002023F0(); // empty
+    void func_001FC990(int flag);
+    void func_00202430(char* names);
+    void func_001F2F68(); // in sound/bxspeech
+    void func_001F3078(); // in sound/bxspeech
+    void func_001EF8F0(int value, int channel); // in sound/bxspeech
+    void func_001F1698();
+    void func_001F1708();
+    void func_001F1A90(cBoarder* rider);
+    void func_001F1B08(cBoarder* rider);
+    void func_001F20A8();
+    void func_001F20D8();
 
     // (cSpeechSys ends at 0x8B6C8; the class is aligned to 16 bytes.)
     /* 0x8B6D0 */ bool Unknown8B6D0; // set while the audio is paused
@@ -226,5 +239,14 @@ extern cBXAudio* D_002C56E8;
 
 void SSXAUDIO_Init();
 void SSXAUDIO_DeInit();
+
+inline void cBXAudio::FreeBoardPrograms()
+{
+    for (int i = 0; i < 9; i++) {
+        UnknownA4228[i].Free();
+        UnknownA44F8[i].Free();
+        UnknownA47C8[i].Free();
+    }
+}
 
 #endif /* SOUND_BXAUDIO_H */
