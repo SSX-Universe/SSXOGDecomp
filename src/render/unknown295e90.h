@@ -7,6 +7,7 @@
 #define RENDER_UNKNOWN295E90_H
 
 #include "math/vector.h"
+#include "math/matrix.h"
 #include "render/ps2graphicsman.h" // tBxVertex
 
 class cUnknown2913B0 {
@@ -17,9 +18,27 @@ public:
     void func_001C52E8(int layer);
     void func_001C8688(int numVertices, const tBxVertex* vertices, int unknown); // Tricky's RenderLineStrip
     void func_001C6E60(); // the arguments are not known
+    // Tricky's cPS2GraphicsMan::ComputeNetMatrix, in line in cFont::text.
+    void computeNetMatrix()
+    {
+        if (!Unknown13C0) {
+            Unknown13C0 = 1;
+            ScreenNetMatrix = Unknown12E0 * ScreenMatrix;
+        }
+    }
 
-    /* 0x00 */ char Unknown00[0x14];
-    /* 0x14 */ int Unknown14; // the draw layer
+    /* 0x0000 */ char Unknown00[0x8];
+    /* 0x0008 */ void* Unknown08; // what func_001D39E8 adds a packet to
+    /* 0x000C */ char Unknown0C[0x8];
+    /* 0x0014 */ int Unknown14; // the draw layer
+    /* 0x0018 */ char Unknown18[0x12C8];
+    /* 0x12E0 */ t4Matrix Unknown12E0; // the view's matrix
+    /* 0x1320 */ t4Matrix ScreenMatrix; // Tricky's names for this one and the next
+    /* 0x1360 */ char Unknown1360[0x20];
+    /* 0x1380 */ t4Matrix ScreenNetMatrix; // the product of the two
+    /* 0x13C0 */ int Unknown13C0; // set once the product is made
+    /* 0x13C4 */ char Unknown13C4[0x94];
+    /* 0x1458 */ unsigned long* VifPtr; // where the next packet goes (Tricky's name)
 };
 extern cUnknown2913B0 D_002913B0;
 
@@ -33,6 +52,12 @@ public:
     // The 2D renderer's copies of two inline functions: Tricky's RenderLineStrip, and one nothing there calls.
     void func_001A0390(int numVertices, const tBxVertex* vertices, int unknown);
     void func_001A03A0();
+    // Tricky's AddTexture; returns the texture's id.
+    int func_001BE688(void* pixels, int width, int height, int unknown, int bits, const char* name, void* palette,
+                      int one, int type);
+    // render/font's copies of the inline functions that pass on SetTexture and func_0011ED48.
+    void func_001A2550(int textureId, int context);
+    void func_001A2570(int value);
     int getDrawLayer() { return D_002913B0.Unknown14; } // descriptive name; Tricky's func_001E9448
 
     // Nothing of the layout is known. The object is not in small data, so it is larger than 8 bytes.

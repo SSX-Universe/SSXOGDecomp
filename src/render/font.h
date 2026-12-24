@@ -5,6 +5,7 @@
 #define RENDER_FONT_H
 
 #include "common.h"
+#include "stdarg.h"
 #include "render/unknown337fe8.h"
 
 struct SHAPE;
@@ -37,8 +38,9 @@ struct tPackedGlyph {
 
 // The header of a font file in memory (SSX 3's stand-in). Only the fields linkFont reads are named.
 struct tFontFile {
-    /* 0x00 */ char Unknown00[0x8];
-    /* 0x08 */ short Unknown08; // the file's version: before 200 the glyphs are packed to 11 bytes
+    /* 0x00 */ int Magic; // 'FNTS'
+    /* 0x04 */ char Unknown04[0x4];
+    /* 0x08 */ short Unknown08; // the file's version (Tricky reads glyphs of 12 bytes from 200 on; this game doesn't look)
     /* 0x0A */ short NumGlyphs;
     /* 0x0C */ char Unknown0C[0x4];
     /* 0x10 */ signed char OffsetX;
@@ -49,37 +51,48 @@ struct tFontFile {
     /* 0x1C */ int ShapeOffset;
 };
 
-// A bitmap font (SSX 3's cFont; Tricky's keeps its offset and scale in its own order). The
-// application's title font and menu font are two of them. Size 0x3C.
+// A bitmap font (SSX 3's cFont). Size 0x34: this game's has no position offset (Tricky's Unknown20 and Unknown24),
+// and it draws its text itself (Tricky's cPS2GraphicsMan::DrawString3D). Checked against render/font's functions.
+// The names with an address in them are this game's.
 class cFont {
 public:
-    cFont(int memFlags);
-    cFont(const char* fileName, int memFlags);
+    cFont();
+    cFont(const char* fileName, int memFlags); // memFlags isn't used
     ~cFont();
     void loadFont(const char* fileName, int memFlags);
     void purge();
     void linkFont(const char* data, int advance, int offsetY);
     const tGlyph* findChar(int code) const;
     void downloadTexture(const SHAPE* shape);
-    // This game's text(): pixel coordinates and no scale (checked against util/menu's calls, 0x001A0FC0). The
-    // overloads below are Tricky's and are not checked.
-    void text(int x, int y, const char* str);
+    // Formatted text at a position, at the font's own size (the names follow Tricky's text and textf).
+    void text(int x, int y, const char* format, ...);
+    void text(int x, int y, const unsigned short* format, ...);
+    void text(float x, float y, const char* format, ...);
+    void text(float x, float y, const unsigned short* format, ...);
+    // The same at a scale.
+    void textf(float scale, float x, float y, const char* format, ...);
+    void textf(float scale, float x, float y, const unsigned short* format, ...);
+    void textf(float scale, int x, int y, const char* format, ...); // where the scale sits in the list is a guess
+    void textf(float scale, int x, int y, const unsigned short* format, ...);
+    // Formatted text over a black copy of itself two units down and to the right.
+    void func_001A1260(float x, float y, const char* format, ...);
+    void func_001A1368(float x, float y, const unsigned short* format, ...);
+    void func_001A1470(float scale, float x, float y, const char* format, ...);
+    void func_001A1578(float scale, float x, float y, const unsigned short* format, ...);
+    // The functions the variadic ones end in.
+    void func_001A1680(float x, float y, const char* format, va_list args);
+    void func_001A1698(float x, float y, const unsigned short* format, va_list args);
+    void func_001A16B0(float scale, float x, float y, const char* format, va_list args);
+    void func_001A1718(float scale, float x, float y, const unsigned short* format, va_list args);
+    // Draws str at (x, y).
     void text(float x, float y, const char* str, float scale);
     void text(float x, float y, const unsigned short* str, float scale);
-    void centertext(float x, float y, const char* str, float scale);
-    void centertext(float x, float y, const unsigned short* str, float scale);
-    void righttext(float x, float y, const char* str, float scale);
-    void righttext(float x, float y, const unsigned short* str, float scale);
-    void func_0019D3F0(float scale, float x, float y, const char* format, ...); // textf with a black shadow
-    void func_0019D568(float scale, float x, float y, const unsigned short* format, ...);
-    void func_0019D6E0(float scale, float x, float y, const char* str); // centred on x, with a shadow
-    void func_0019D770(float scale, float x, float y, const unsigned short* str);
-    void func_0019D800(float scale, float x, float y, const char* str);
-    void func_0019D868(float scale, float x, float y, const unsigned short* str); // right-aligned, with a shadow
-    void textf(float scale, float x, float y, const char* format, ...);
+    // Formats value with format and draws it, with a shadow, so that the glyph of format's first character is
+    // centred on (x, y). Where the string sits in the list is a guess.
+    void func_001A2390(const char* format, float x, float y, float value);
+    void func_001A2470(const unsigned short* format, float x, float y, float value);
     // Descriptive name. An inline, as retail reads the scale before the call it is multiplied with (func_00154E20).
     float getScaleX() const { return ScaleX; }
-    void textf(float scale, float x, float y, const unsigned short* format, ...);
     int textExtent(const char* str, tRect* rect, float scale) const; // the width, and the bounds if rect isn't 0
     int textExtent(const unsigned short* str, tRect* rect, float scale) const;
     int charAdvance(char ch) const;
@@ -93,13 +106,11 @@ public:
     /* 0x14 */ int OffsetY;
     /* 0x18 */ float ScaleX;
     /* 0x1C */ float ScaleY;
-    /* 0x20 */ float Unknown20; // added to the position after scaling
-    /* 0x24 */ float Unknown24;
-    /* 0x28 */ int FirstCode;
-    /* 0x2C */ int LastLinearCode;
-    /* 0x30 */ int Unknown30; // the texture's width and height
-    /* 0x34 */ int Unknown34;
-    /* 0x38 */ int TextureID;
+    /* 0x20 */ int FirstCode;
+    /* 0x24 */ int LastLinearCode;
+    /* 0x28 */ int Unknown28; // the texture's width and height; text() divides v by this one and u by the next
+    /* 0x2C */ int Unknown2C;
+    /* 0x30 */ int TextureID;
 };
 
 // What draws a line of text with a font, all of it or its first count characters (named after its first function).
