@@ -6,6 +6,7 @@
 #include "bxassert.h"
 #include "bx/bxutil.h"
 #include "ssort.h"
+#include "ui/overlaycolours.h"
 
 // An entry of the two lists of six heats.
 struct tHeatDef {
@@ -24,6 +25,13 @@ extern tAIUnknownTable D_0027A598;
 extern tHeatDef D_0027E888[6];
 extern tHeatDef D_0027E918[6];
 extern int D_002C4690;
+extern int D_002C4694;
+extern int D_0027BBFC;
+extern int D_002AF8C0[4]; // what each medal is worth
+extern "C" void func_0015A890(tAIUnknown320C* self, int amount);
+extern "C" void func_001599D8(tAIUnknown320C* self, int before, int after, int medal);
+int func_00159328(int value, int track);
+int func_00159388(int value);
 extern "C" void func_0025A770(void* base, int count, int size, int (*compare)(const void*, const void*));
 
 // Descriptive name: the outfit a heat count earns.
@@ -225,6 +233,89 @@ void tAIUnknown320C::func_001595E0()
 #endif
 
 INCLUDE_ASM("_Unknown/tu_00159268", func_001595E8__14tAIUnknown320C);
+#ifdef SKIP_ASM
+// The end of a race or heat: the medal for the place, the money for a better medal and the unlocks.
+// 84.7%: registers; 12 bytes shorter (ours shares more of the career accesses)
+void tAIUnknown320C::func_001595E8()
+{
+    D_002C4694 = 0;
+    D_002C4690 = 0;
+    int old;
+    int now;
+    int place;
+    int mode = Race->Mode;
+    if ((mode == 4 || mode == 5) && (mode != 4 || func_00154078(&D_0027A598) == 3)) {
+        place = 3;
+        int best;
+        if (Race->Mode == 5) {
+            int track = Race->Track;
+            best = Slot->Career->Unknown30[track].A;
+            place = func_00159328(reinterpret_cast<int*>(Results)[0x28], track);
+        } else {
+            best = Slot->Career->Unknown30[Race->Track].B;
+            for (int i = 0; i < Race->NumPlayers; i++) {
+                if (Race->Players[Results->Places[i]].Rider >= 0) {
+                    place = func_00159388(i);
+                    break;
+                }
+            }
+        }
+        int before = D_002AF8C0[best];
+        int after = D_002AF8C0[place];
+        old = Slot->Career->Unknown04 + Slot->Career->Unknown08;
+        int diff = after - before;
+        if (place < best) {
+            if (Race->Mode == 5) {
+                Slot->Career->Unknown08 += diff;
+                Slot->Career->Unknown30[Race->Track].A = place;
+            } else {
+                Slot->Career->Unknown04 += diff;
+                Slot->Career->Unknown30[Race->Track].B = place;
+            }
+            Slot->Career->Unknown00 += diff;
+            func_0015A890(this, diff);
+            const unsigned char* top =
+                reinterpret_cast<const unsigned char*>(&D_0027C380[Slot->Record->Rider]) + 0x18;
+            int left = 0;
+            for (int j = 0; j < 4; j++) {
+                left += top[j] - Slot->Career->Unknown0C[j];
+            }
+            if (left < Slot->Career->Unknown00) {
+                Slot->Career->Unknown00 = left;
+            } else {
+                int all = 1;
+                for (int k = 0; k < 6; k++) {
+                    if (Slot->Career->Unknown30[D_0027E888[k].Track].B) {
+                        all = 0;
+                        break;
+                    }
+                }
+                if (all) {
+                    for (int m = 0; m < 6; m++) {
+                        if (Slot->Career->Unknown30[D_0027E918[m].Track].A) {
+                            all = 0;
+                            break;
+                        }
+                    }
+                    if (all) {
+                        Slot->Career->Unknown00 = left;
+                    }
+                }
+            }
+        }
+        now = Slot->Career->Unknown04 + Slot->Career->Unknown08;
+    } else {
+        old = 0;
+        now = 0;
+        place = 3;
+    }
+    func_001599D8(this, old, now, place);
+    if (D_002C4694) {
+        ASSERT(D_002C4694 < 0x33);
+        D_0027BBFC = 1;
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00159268", func_00159938__14tAIUnknown320C);
 #ifdef SKIP_ASM
@@ -395,13 +486,14 @@ int func_0015A6B0(tAIUnknown320C* self)
 
 INCLUDE_ASM("_Unknown/tu_00159268", func_0015A890);
 #ifdef SKIP_ASM
-// 87.32%: retail reads the outfit before storing the new count, and compares it unsigned
+// 93.2%: the loads of the outfit steps in the search differ
 extern "C" void func_0015A890(tAIUnknown320C* self, int amount)
 {
     for (int i = 0; i < 0x18; i++) {
         tRiderShorts* counts = &self->Slot->Career->Unknown64[i];
+        unsigned short outfit = self->Slot->Career->Unknown64[i].A;
         counts->B += amount;
-        if (self->Slot->Career->Unknown64[i].A == 8 && i >= 8) {
+        if (outfit == 8 && i >= 8) {
             if (counts->B >= D_0027E848[0]->Threshold) {
                 int n = 1;
                 if (counts->B >= D_0027E848[1]->Threshold) {
@@ -420,4 +512,4 @@ extern "C" void func_0015A890(tAIUnknown320C* self, int amount)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00159268", func_0015A9F0);
+INCLUDE_ASM("_Unknown/tu_00159268", _GLOBAL_$I$func_00159268__Fi);
