@@ -30,6 +30,7 @@ public:
     // In line in resolve__14cWipeOutMotion, which reaches the two through a pointer to this object, and the members
     // after them directly.
     float getUnknown08() const { return Unknown08; }
+    float getUnknown4C() const { return Unknown4C; }
     int getUnknown40() const { return Unknown40; }
     float getUnknown44() const { return Unknown44; } // in line in cBXAudio::func_001FF988, through a pointer too
     void func_0010E208();
@@ -156,6 +157,15 @@ public:
     int func_001568B0(int count);
     void func_00157008();
     int func_00137D50(int angle);
+    // This game's functions that the rider calls (their SSX Tricky counterparts are not worked out).
+    float func_00136C88(int points);
+    void func_00136D20(float value);
+    void func_00136EC8(float value);
+    void func_00136F98();
+    void func_00137A48(bool value);
+    void func_00136DC8(int kind, float value);
+    void func_00138460(class cBxReplayFrame* frame);
+    void func_00138488(class cBxReplayFrame* frame);
     void func_00157088(const tTrickNameDef* trick, int arg);
     int func_00157268(const tTrickNameDef* trick);
     int func_00157490(tTrickNameDef* trick, int arg2, int type, int arg4);

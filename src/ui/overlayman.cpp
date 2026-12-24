@@ -1814,7 +1814,7 @@ void cPopFinishOverlay::func_001B4168()
                 case 9: {
                     cBoarder* boarder = reinterpret_cast<cBoarder*>(D_00337C58->Unknown730->func_00181D40(i)->Unknown14);
                     Entries[i].Unknown00 = true;
-                    func_001A2650(boarder->func_0011F2A0(), Entries[i].Unknown16);
+                    func_001A2650(boarder->func_0010B140(), Entries[i].Unknown16);
                     break;
                 }
                 case 2:
@@ -1840,7 +1840,7 @@ void cPopFinishOverlay::func_001B4168()
                         Entries[i].Unknown10 = -1;
                         break;
                     }
-                    func_001A2650(boarder->func_0011F2A0(), Entries[i].Unknown16);
+                    func_001A2650(boarder->func_0010B140(), Entries[i].Unknown16);
                     break;
                 }
                 case 7:

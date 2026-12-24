@@ -7,17 +7,27 @@
 #include "ai/ai.h"
 #include "string.h"
 #include "main/gamedata.h"
+// The table main/gamedata.h still declares under SSX Tricky's address.
+extern tAIUnknownTable D_0027A598;
 #include "main/loadmodules.h"
 #include "math/eamath.h"
 #include "replay/frame.h"
 #include "ui/overlaycolours.h"
 
-unsigned int func_0023D4D8(); // a random number
+unsigned int func_002109E0(); // a random number
+float func_00218328(float angle); // cosine
+
+// The part of the game's settings object that the mode is in (D_0027A598 + 0x1278).
+struct tComputerSettings {
+    /* 0x000 */ char Unknown000[0x278];
+    /* 0x278 */ int Mode;
+};
+extern tComputerSettings D_0027B810;
 
 // Descriptive name: whether a roll of 0 to 99, less 16, comes out below a rider's skill.
 static inline bool rollSkill(int skill)
 {
-    return static_cast<int>(func_0023D4D8() % 100 - 16) < skill;
+    return static_cast<int>(func_002109E0() % 100 - 16) < skill;
 }
 
 // Descriptive name: -1, 0 or 1, for a direction's sign with a dead zone of a half around zero.
@@ -60,7 +70,7 @@ extern int D_00333098[][3][15][4];
 
 INCLUDE_ASM("ai/computer", __9cComputerii);
 #ifdef SKIP_ASM
-// 88.9%: not yet analysed (SSX Tricky's source; the rider layout is still Tricky's)
+// 88.6%: not analysed; the members the constructor sets up still partly have SSX Tricky's types.
 cComputer::cComputer(const int bucket) : cBoarderHandler(bucket)
 {
     func_0011FE48();
@@ -84,24 +94,23 @@ void cComputer::func_0011FE48()
     func_00121CB0();
     Unknown890 = -1;
     Unknown86C = Unknown870;
-    CurrentHandler = D_0031D318[1];
+    CurrentHandler = D_00277BA0[1];
     HandlerIndex = 1;
 }
 #endif
 
 INCLUDE_ASM("ai/computer", func_0011FED0__9cComputer);
 #ifdef SKIP_ASM
-// 99.5%: not yet analysed (SSX Tricky's source; the rider layout is still Tricky's)
 void cComputer::func_0011FED0()
 {
     func_0011FE48();
-    cBoarder::func_0011FED0();
+    cBoarder::func_001050F0();
 }
 #endif
 
 INCLUDE_ASM("ai/computer", func_0011FEF8__9cComputer);
 #ifdef SKIP_ASM
-// 89.5%: not yet analysed (SSX Tricky's source; the rider layout is still Tricky's)
+// 89.5%: not analysed.
 float cComputer::func_0011FEF8()
 {
     if (!D_0032DEA4) {
@@ -116,19 +125,17 @@ float cComputer::func_0011FEF8()
 
 INCLUDE_ASM("ai/computer", func_0011FF48__9cComputerP14tComputerInput);
 #ifdef SKIP_ASM
-// 93.6%: not yet analysed (SSX Tricky's source; the rider layout is still Tricky's)
 void cComputer::func_0011FF48(tComputerInput* input)
 {
     MEM_fill(input, 0, sizeof(tComputerInput));
-    func_0011CFF0(func_00121AE8());
+    func_001099B0(func_00121AE8());
     switch (Unknown428) {
     case 5:
-        input->Air.Unknown5 = 31;
+        input->Sit.Unknown8 = 31;
         break;
     case 2:
     case 3:
     case 4:
-    case 7:
     case 11:
     case 12:
     case 18:
@@ -144,12 +151,15 @@ void cComputer::func_0011FF48(tComputerInput* input)
         func_00120408(input);
         break;
     case 16:
-        func_00138D60(input);
+        func_001209F8(input);
         break;
     case 19:
-        func_001205B8(input);
+        func_001207B8(input);
         break;
     case 20:
+        func_001205B8(input);
+        break;
+    case 21:
         input->Ground.Unknown0 = func_00121560();
         break;
     case 15:
@@ -164,8 +174,9 @@ void cComputer::func_0011FF48(tComputerInput* input)
         break;
     case 1:
     case 6:
-    case 21:
+    case 7:
     case 22:
+    case 23:
         break;
     }
     func_00121C00();
@@ -174,7 +185,7 @@ void cComputer::func_0011FF48(tComputerInput* input)
 
 INCLUDE_ASM("ai/computer", func_001200D0__9cComputerP14tComputerInput);
 #ifdef SKIP_ASM
-// 87.1%: not yet analysed (SSX Tricky's source; the rider layout is still Tricky's)
+// 87.1%: not analysed.
 // Leans one way before the start, the other for the second half of the countdown, then away from the last side.
 void cComputer::func_001200D0(tComputerInput* input)
 {
@@ -200,14 +211,14 @@ void cComputer::func_001200D0(tComputerInput* input)
 
 INCLUDE_ASM("ai/computer", func_00120270__9cComputerP14tComputerInput);
 #ifdef SKIP_ASM
-// 62.4%: not yet analysed (SSX Tricky's source; the rider layout is still Tricky's)
+// 73.3%: not analysed.
 void cComputer::func_00120270(tComputerInput* input)
 {
     tPathEventNode** events;
     int mask = 0;
     int count = Unknown57A4->getEventsInRange(Unknown340, Unknown344 + 50.0f, &events, &mask, 0);
     for (int i = 0; i < count; i++) {
-        if (events[i]->Type == 25) {
+        if (events[i]->Type == 14) {
             if (mask & 0x2000000) {
                 if (~static_cast<t4Vector&>(Unknown150) < Unknown868 - 138.88889f) {
                     input->Air.Unknown3 = 1;
@@ -232,12 +243,12 @@ void cComputer::func_00120408(tComputerInput* input)
 
 INCLUDE_ASM("ai/computer", func_00120410__9cComputerP14tComputerInput);
 #ifdef SKIP_ASM
-// 87.1%: not yet analysed (SSX Tricky's source; the rider layout is still Tricky's)
+// 87.2%: not analysed.
 void cComputer::func_00120410(tComputerInput* input)
 {
     input->Ground.Unknown0 = func_00121560();
     int value;
-    if (func_001394E0(&value)) {
+    if (func_00120F18(&value)) {
         if (value) {
             input->setAttack(3);
         } else {
@@ -250,13 +261,12 @@ void cComputer::func_00120410(tComputerInput* input)
 
 INCLUDE_ASM("ai/computer", func_00120508__9cComputerP14tComputerInput);
 #ifdef SKIP_ASM
-// 97.6%: not yet analysed (SSX Tricky's source; the rider layout is still Tricky's)
 void cComputer::func_00120508(tComputerInput* input)
 {
     Unknown884 = 1;
     Unknown87C = 0;
     Unknown880 = 0;
-    if (Unknown57B0.Unknown08 < 0.5f) {
+    if (Unknown57B0.getUnknown08() < 0.5f) {
         input->Sit.Unknown8 = static_cast<int>(-calcTurn(Unknown360) * 31.0f);
         Unknown878 = 26;
     }
@@ -275,7 +285,6 @@ void cComputer::func_001205B8(tComputerInput* input)
 
 INCLUDE_ASM("ai/computer", func_00120610__9cComputerP14tComputerInput);
 #ifdef SKIP_ASM
-// 99.9%: not yet analysed (SSX Tricky's source; the rider layout is still Tricky's)
 void cComputer::func_00120610(tComputerInput* input)
 {
     int passed;
@@ -301,13 +310,12 @@ void cComputer::func_00120610(tComputerInput* input)
 }
 #endif
 
-INCLUDE_ASM("ai/computer", func_001207B8);
+INCLUDE_ASM("ai/computer", func_001207B8__9cComputerP14tComputerInput);
 
-INCLUDE_ASM("ai/computer", func_001209F8);
+INCLUDE_ASM("ai/computer", func_001209F8__9cComputerP14tComputerInput);
 
 INCLUDE_ASM("ai/computer", func_00120C58__9cComputer);
 #ifdef SKIP_ASM
-// 76.0%: not yet analysed (SSX Tricky's source; the rider layout is still Tricky's)
 int cComputer::func_00120C58()
 {
     tPathEventNode** events;
@@ -315,7 +323,7 @@ int cComputer::func_00120C58()
     int count = Unknown57A4->getEventsInRange(Unknown340, Unknown344 + 0.0f,
                                                      &events, &mask, 0);
     for (int i = 0; i < count; i++) {
-        if (events[i]->Type == 27) {
+        if (events[i]->Type == 18) {
             return 1;
         }
     }
@@ -325,7 +333,7 @@ int cComputer::func_00120C58()
 
 INCLUDE_ASM("ai/computer", func_00120CF0__9cComputerPfPiT2T2);
 #ifdef SKIP_ASM
-// 56.8%: not yet analysed (SSX Tricky's source; the rider layout is still Tricky's)
+// 98.7%: a float constant load and one alignment nop differ; not analysed further.
 bool cComputer::func_00120CF0(float* angle, int* passed, int* left, int* right)
 {
     tPathEventNode** events;
@@ -347,14 +355,13 @@ bool cComputer::func_00120CF0(float* angle, int* passed, int* left, int* right)
 
 INCLUDE_ASM("ai/computer", func_00120E20__9cComputerPfPi);
 #ifdef SKIP_ASM
-// 62.2%: not yet analysed (SSX Tricky's source; the rider layout is still Tricky's)
 bool cComputer::func_00120E20(float* angle, int* passed)
 {
     tPathEventNode** events;
     int mask = 0;
     int count = Unknown57A4->getEventsInRange(Unknown340, Unknown344 + 600.0f, &events, &mask, 0);
     for (int i = 0; i < count; i++) {
-        if (events[i]->Type == 26) {
+        if (events[i]->Type == 16) {
             *angle = events[i]->Arg * 27.777777f;
             *passed = Unknown344 >= events[i]->ParamStart;
             return true;
@@ -364,11 +371,11 @@ bool cComputer::func_00120E20(float* angle, int* passed)
 }
 #endif
 
-INCLUDE_ASM("ai/computer", func_00120F18);
+INCLUDE_ASM("ai/computer", func_00120F18__9cComputerPi);
 
 INCLUDE_ASM("ai/computer", func_001211A8__9cComputerPi);
 #ifdef SKIP_ASM
-// 72.6%: not yet analysed (SSX Tricky's source; the rider layout is still Tricky's)
+// 72.7%: not analysed.
 // Keeps or picks the rider to go for: the nearest one, with those behind counted as further away.
 bool cComputer::func_001211A8(int* value)
 {
@@ -383,8 +390,8 @@ bool cComputer::func_001211A8(int* value)
             if (i != Unknown460) {
                 float distance = Slots[i].Unknown00;
                 if (!(distance > 700.0f)) {
-                    int hit = func_00139928(i);
-                    float ahead = func_00250E98(minradian(Slots[i].Unknown04 - Unknown1B0));
+                    int hit = func_001213F0(i);
+                    float ahead = func_00218328(minradian(Slots[i].Unknown04 - Unknown1B0));
                     if (hit) {
                         distance *= __builtin_fabsf(ahead) + 1.0f;
                     } else {
@@ -403,17 +410,16 @@ bool cComputer::func_001211A8(int* value)
 }
 #endif
 
-INCLUDE_ASM("ai/computer", func_001213F0);
+INCLUDE_ASM("ai/computer", func_001213F0__9cComputeri);
 
 INCLUDE_ASM("ai/computer", func_00121460__9cComputer);
 #ifdef SKIP_ASM
-// 96.5%: not yet analysed (SSX Tricky's source; the rider layout is still Tricky's)
 int cComputer::func_00121460()
 {
     int index = Unknown100;
     if (index >= 0) {
         tAIUnknownSlot* slot = &Slots[index];
-        if (slot->Unknown00 * func_00250E98(slot->Unknown04 - Unknown370 + 3.1415927f) < Unknown104) {
+        if (slot->Unknown00 * func_00218328(slot->Unknown04 - Unknown370 + 3.1415927f) < Unknown104) {
             return 1;
         }
     }
@@ -423,13 +429,12 @@ int cComputer::func_00121460()
 
 INCLUDE_ASM("ai/computer", func_001214E0__9cComputer);
 #ifdef SKIP_ASM
-// 96.5%: not yet analysed (SSX Tricky's source; the rider layout is still Tricky's)
 int cComputer::func_001214E0()
 {
     int index = Unknown100;
     if (index >= 0) {
         tAIUnknownSlot* slot = &Slots[index];
-        if (slot->Unknown00 * func_00250E98(slot->Unknown04 - Unknown370 + 3.1415927f) > Unknown108) {
+        if (slot->Unknown00 * func_00218328(slot->Unknown04 - Unknown370 + 3.1415927f) > Unknown108) {
             return 1;
         }
     }
@@ -439,7 +444,6 @@ int cComputer::func_001214E0()
 
 INCLUDE_ASM("ai/computer", func_00121560__9cComputer);
 #ifdef SKIP_ASM
-// 98.8%: not yet analysed (SSX Tricky's source; the rider layout is still Tricky's)
 // Whether the rider has been stuck, or going the wrong way, for long enough to be put back on the course.
 bool cComputer::func_00121560()
 {
@@ -455,7 +459,7 @@ bool cComputer::func_00121560()
         Unknown894++;
     } else if (Unknown424 == MS_Railslide && Unknown898 > 0) {
         return true;
-    } else if (D_0032DE8C == 0) {
+    } else if (D_0027B810.Mode == 0) {
         if (Unknown348 < 1500.0f) {
             Unknown894 = 0;
         } else {
@@ -464,7 +468,7 @@ bool cComputer::func_00121560()
     } else if (Unknown424 == MS_Air || Unknown424 == MS_WipeoutRecover || Unknown348 < 1000.0f) {
         wrong = false;
         Unknown894 = 0;
-        if (Unknown424 == MS_Air && Unknown57B0.Unknown4C > 30.0f) {
+        if (Unknown424 == MS_Air && Unknown57B0.getUnknown4C() > 30.0f) {
             return true;
         }
     } else {
@@ -480,8 +484,8 @@ bool cComputer::func_00121560()
         }
     }
     switch (Unknown428) {
-    case 19:
     case 20:
+    case 21:
         stuck = (stuck || func_00121460()) && !func_001214E0();
         break;
     default:
@@ -494,7 +498,6 @@ bool cComputer::func_00121560()
 
 INCLUDE_ASM("ai/computer", func_001217D8__9cComputerii);
 #ifdef SKIP_ASM
-// 99.0%: not yet analysed (SSX Tricky's source; the rider layout is still Tricky's)
 // Picks what the rider does in the next jump: a trick for the better riders, and which ways it spins.
 void cComputer::func_001217D8(int left, int right)
 {
@@ -504,20 +507,20 @@ void cComputer::func_001217D8(int left, int right)
         spin = rollSkill(Unknown464->Unknown0E[15]);
     }
     Unknown87C = spin;
-    Unknown880 = (func_0023D4D8() % 100) * (Unknown86C == 1.0f ? 0.0f : 1.0f - Unknown86C / 14.454015f) > 20.0f;
+    Unknown880 = (func_002109E0() % 100) * (Unknown86C == 1.0f ? 0.0f : 1.0f - Unknown86C / 14.454015f) > 20.0f;
     Unknown884 = 0;
     if (rollSkill(Unknown464->Unknown0E[15])) {
-        Unknown878 = func_0011D368();
+        Unknown878 = func_00109C50();
     } else {
         Unknown878 = 26;
     }
     if (Unknown87C) {
         Unknown888 = left ? 1.0f : 0.0f;
         Unknown88C = right ? 1.0f : 0.0f;
-        if (func_0023D4D8() & 1) {
+        if (func_002109E0() & 1) {
             Unknown888 = -Unknown888;
         }
-        if (func_0023D4D8() & 1) {
+        if (func_002109E0() & 1) {
             Unknown88C = -Unknown88C;
         }
     }
@@ -526,7 +529,7 @@ void cComputer::func_001217D8(int left, int right)
 
 INCLUDE_ASM("ai/computer", func_001219D8__9cComputerP14tComputerInput);
 #ifdef SKIP_ASM
-// 62.7%: not yet analysed (SSX Tricky's source; the rider layout is still Tricky's)
+// 62.7%: not analysed.
 void cComputer::func_001219D8(tComputerInput* input)
 {
     float scale;
@@ -544,7 +547,7 @@ void cComputer::func_001219D8(tComputerInput* input)
 
 INCLUDE_ASM("ai/computer", func_00121A60__9cComputerP14tComputerInput);
 #ifdef SKIP_ASM
-// 65.6%: not yet analysed (SSX Tricky's source; the rider layout is still Tricky's)
+// 65.6%: not analysed.
 void cComputer::func_00121A60(tComputerInput* input)
 {
     float scale;
@@ -563,7 +566,7 @@ void cComputer::func_00121A60(tComputerInput* input)
 
 INCLUDE_ASM("ai/computer", func_00121AE8__9cComputer);
 #ifdef SKIP_ASM
-// 83.2%: not yet analysed (SSX Tricky's source; the rider layout is still Tricky's)
+// 83.4%: not analysed.
 // How fast the rider should go for how far ahead the rider he follows is.
 float cComputer::func_00121AE8()
 {
@@ -572,7 +575,7 @@ float cComputer::func_00121AE8()
         return 1.0f;
     }
     tAIUnknownSlot* slot = &Slots[index];
-    float ahead = -slot->Unknown00 * func_00250E98(slot->Unknown04 - Unknown370);
+    float ahead = -slot->Unknown00 * func_00218328(slot->Unknown04 - Unknown370);
     float speed;
     if (ahead < Unknown104) {
         speed = ((ahead - Unknown104) / Unknown104 + 1.0f) * 1.1359849f;
@@ -606,11 +609,11 @@ void cComputer::func_00121C00()
 
 INCLUDE_ASM("ai/computer", func_00121CB0__9cComputer);
 #ifdef SKIP_ASM
-// 76.5%: not yet analysed (SSX Tricky's source; the rider layout is still Tricky's)
+// 76.6%: not analysed.
 // The rider's two skill factors for the mode, the round and the difficulty.
 void cComputer::func_00121CB0()
 {
-    tAIUnknownRoster* roster = D_0032B390.getRoster();
+    tAIUnknownRoster* roster = D_0027A598.getRoster();
     if (roster->Unknown320 == 4) {
         int round = roster->Unknown330 & 0xFFFF;
         unsigned int heat = static_cast<unsigned int>(roster->Unknown330) >> 16;
@@ -681,7 +684,6 @@ void cComputer::func_00121CB0()
 
 INCLUDE_ASM("ai/computer", writeToReplayFrame__9cComputerP14cBxReplayFrame);
 #ifdef SKIP_ASM
-// 95.2%: not yet analysed (SSX Tricky's source; the rider layout is still Tricky's)
 void cComputer::writeToReplayFrame(cBxReplayFrame* data)
 {
     cBoarderHandler::writeToReplayFrame(data);
@@ -694,7 +696,7 @@ void cComputer::writeToReplayFrame(cBxReplayFrame* data)
 
 INCLUDE_ASM("ai/computer", readFromReplayFrame__9cComputerP14cBxReplayFrame);
 #ifdef SKIP_ASM
-// 90.5%: not yet analysed (SSX Tricky's source; the rider layout is still Tricky's)
+// 91.0%: not analysed.
 void cComputer::readFromReplayFrame(cBxReplayFrame* data)
 {
     cBoarderHandler::readFromReplayFrame(data);
@@ -711,7 +713,7 @@ INCLUDE_ASM("ai/computer", func_00121F50__9cComputeri);
 
 INCLUDE_ASM("ai/computer", _$_9cComputer);
 #ifdef SKIP_ASM
-// 73.1%: not yet analysed (SSX Tricky's source; the rider layout is still Tricky's)
+// 83.5%: not analysed.
 cComputer::~cComputer()
 {
 }

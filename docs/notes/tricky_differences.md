@@ -520,3 +520,22 @@ these first when a ported function is a near-match.
      `src/main/gametable.h`, and other units still see it as `tUnknown27A598`/`cUnknown27A598` and call its members
      through `asm` aliases. It wants one name and one header. `func_0014CD18`'s first argument is the rider's
      animation player (rider 0x6CF4), declared `int`.
+
+## The rider's layout (2026-12-25; replaces points 112 and 122 where they differ)
+
+142. **`cBoarder` is 0x85A0 bytes and has this game's layout** in `src/ai/boarder.h`, `boarderstate.h` and
+     `boarderhandler.h`; each member says whether it is checked. State (0x390 bytes at 0x10): position 0xC0, velocity
+     0xD0, speed 0xE0, surface 0x210, normal 0x220, motion 0x34C, control 0x350, index 0x390. Rider: sphere tree
+     0x3A0, animation players 0x6CF4 and 0x6CF8, event path 0x82F0, AI path 0x82F4, air predictor 0x8300, scoring
+     0x8370, counts 0x83D0, handler 0x8584. The types at 0x6CC, 0x6CFC and 0x8370 are still Tricky's.
+143. **The handler** has a control Tricky lacks at 0x7E0 (`cUnknown7E0Control`), so control numbers from 19 up are
+     Tricky's plus 1. Bases: Prewind 0x710, RailSlide 0x730, Spin 0x750, Sit 0x7C0, Getup 0x7D0, WipeOut 0x820,
+     Recover 0x830, Lesson 0x840, ResetWait 0x850, bucket node 0x868.
+144. **Names on the wrong class**, to be corrected: the write/read pair at 0x13A800/0x13A828 (named
+     `cPrewindControl`) belongs to GateAnticipate, the pair at 0x13BD80/0x13BDA8 (named `cGateAnticipateControl`) to
+     Spin; Prewind's own pair is 0x13A2C8/0x13A2F0. The function the gain switch calls as
+     `cRailSlideMotion::loseFocus` is by its place `gainFocus`. `func_002023F0` takes the rider.
+145. **`names_from_diffs.py --apply` traps**: it can give a name another address already has, rename a function's own
+     definition along with a Tricky callee of the same placeholder, and spread a data rename into other units. Read
+     its dry run first. `port_tricky_unit.py` can write empty Tricky functions outside `SKIP_ASM`, which shifts the
+     link.

@@ -2,7 +2,7 @@
 
 INCLUDE_ASM("_Unknown/tu_0011EF20", func_0011EF20);
 
-INCLUDE_ASM("_Unknown/tu_0011EF20", func_0011F008);
+INCLUDE_ASM("_Unknown/tu_0011EF20", calcTurn__9cComputerRC6t4vect);
 
 INCLUDE_ASM("_Unknown/tu_0011EF20", func_0011F270);
 

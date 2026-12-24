@@ -49,13 +49,13 @@ void cWipeOutMotion::gainFocus(int previous)
 #endif
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00141778", func_00141778);
+INCLUDE_ASM("_Unknown/tu_00141778", gainFocus__14cWipeOutMotioni);
 
 INCLUDE_ASM("_Unknown/tu_00141778", resolve__14cWipeOutMotion);
 #if 0 // SSX Tricky's source: does not compile against this game's headers yet
 extern unsigned int D_0031D310; // the spheres to test while he gets up
 
-// Descriptive name: cBoarder::func_00122CE0 in line.
+// Descriptive name: cBoarder::func_0010DB30 in line.
 static inline bool isSafeSurface(int type) { return type != 6 && type != 10; }
 
 // Lets the rider fall, or slide on his back or belly, until he can get up.
@@ -63,7 +63,7 @@ void cWipeOutMotion::resolve()
 {
     float time = Unknown12C * (1.0f / 60.0f);
     Unknown0C += time;
-    int animation = Unknown46C0.func_0015FDD0(0);
+    int animation = Unknown46C0.func_001512F0(0);
     if (animation == 0x2DC || animation == 0x2DD) {
         Unknown10 += time;
         const tAIUnknown24* surface = &D_00337C58->Unknown730->Unknown24->Unknown000[Unknown290];
@@ -77,7 +77,7 @@ void cWipeOutMotion::resolve()
         Unknown1BC -= offset;
         Unknown150 -= Unknown2A0 * (Unknown150 * Unknown2A0);
         if (!func_001450F8() || Unknown2A0.Vector.Z < 0.3f || !isSafeSurface(Unknown290)) {
-            Unknown46C0.func_0015FCF8(0x2DE, 0, 5);
+            Unknown46C0.func_001514E0(0x2DE, 0, 5);
             WipeOut.Unknown00 = Unknown140;
             WipeOut.Unknown10 = Unknown2A0;
             WipeOut.Velocity = Unknown2A0;
@@ -143,7 +143,7 @@ void cWipeOutMotion::resolve()
     } else {
         if (Unknown08 > 0.1f) {
             if (animation == 0x2DF) {
-                Unknown46C0.func_0015FCF8(0x2E0, 0, 5);
+                Unknown46C0.func_001514E0(0x2E0, 0, 5);
                 Unknown57B0.func_00123B10();
             } else {
                 Unknown57B0.func_00123EC8();
@@ -166,7 +166,7 @@ void cWipeOutMotion::resolve()
                     float spin = ~Unknown70.getW();
                     if (facing > 0.9f && spin < 4.0f) {
                         Unknown1F0.clear();
-                        Unknown46C0.func_0015FCF8(0x224, 0, 5);
+                        Unknown46C0.func_001514E0(0x224, 0, 5);
                         func_0011F610(1);
                         func_0011F608(0xD);
                         return;
@@ -187,9 +187,9 @@ void cWipeOutMotion::resolve()
         D_00343050->WipeoutSlideStart(this);
         if (Unknown2A0.Vector.Z > 0.34906584f) {
             if (up > 0.75f) {
-                Unknown46C0.func_0015FCF8(0x2DC, 0, 5);
+                Unknown46C0.func_001514E0(0x2DC, 0, 5);
             } else if (up < -0.75f) {
-                Unknown46C0.func_0015FCF8(0x2DD, 0, 5);
+                Unknown46C0.func_001514E0(0x2DD, 0, 5);
             } else {
                 t4Vector torque = Unknown180 % Unknown2A0;
                 torque *= time * (up < 0.0f ? -400000.0f : 400000.0f) * Unknown70.getM();
@@ -203,9 +203,9 @@ void cWipeOutMotion::resolve()
         if (EA::Math::fAbs(toPath * Unknown180) > 0.8f && Unknown1A0 * Unknown2A0 > 0.85f && func_00128AE8()
             && isSafeSurface(Unknown290)) {
             if (Unknown46C0.func_0015EEC0(0) == 0x11) {
-                Unknown46C0.func_0015FCF8(0x250, 0, 5);
+                Unknown46C0.func_001514E0(0x250, 0, 5);
             } else {
-                Unknown46C0.func_0015FCF8(0x251, 0, 5);
+                Unknown46C0.func_001514E0(0x251, 0, 5);
             }
             func_0011F610(2);
             func_0011F608(3);
@@ -222,9 +222,9 @@ void cWipeOutMotion::resolve()
     if (Unknown10 >= 3.0f || Unknown0C > 7.0f) {
         if (Unknown418 >= 0) {
             if (Unknown180 * Unknown2A0 > 0.0f) {
-                Unknown46C0.func_0015FCF8(0x2DC, 0, 5);
+                Unknown46C0.func_001514E0(0x2DC, 0, 5);
             } else {
-                Unknown46C0.func_0015FCF8(0x2DD, 0, 5);
+                Unknown46C0.func_001514E0(0x2DD, 0, 5);
             }
             func_001446B8();
         } else {
@@ -248,7 +248,7 @@ void cWipeOutMotion::loseFocus(int next)
 #endif
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00141778", func_00142BE0);
+INCLUDE_ASM("_Unknown/tu_00141778", loseFocus__14cWipeOutMotioni);
 
 INCLUDE_ASM("_Unknown/tu_00141778", func_00142BE8__14cWipeOutMotion);
 #if 0 // SSX Tricky's source: does not compile against this game's headers yet
@@ -484,10 +484,10 @@ void cWipeOutMotion::func_001446B8()
     t4Vector ahead = !(Unknown360 - Unknown140);
     float side = Unknown1A0 * ahead;
     float front = Unknown190 * ahead;
-    if (Unknown46C0.func_0015FDD0(0) == 0x2DD) {
+    if (Unknown46C0.func_001512F0(0) == 0x2DD) {
         func_00128E90(Unknown190, 1.5707964f);
         if (side > limit) {
-            Unknown46C0.func_0015FCF8(0x24E, 0, 5);
+            Unknown46C0.func_001514E0(0x24E, 0, 5);
         } else if (front > limit) {
             if (Unknown464->Unknown40 && Unknown420 == 2) {
                 func_00128E90(Unknown1A0, 1.5707964f);
@@ -499,27 +499,27 @@ void cWipeOutMotion::func_001446B8()
                 Unknown1B4 = 1;
             }
             if (Unknown420 == 2) {
-                Unknown46C0.func_0015FCF8(0x253, 0, 5);
+                Unknown46C0.func_001514E0(0x253, 0, 5);
             } else {
                 Unknown46C0.setUnknown014(1);
-                Unknown46C0.func_0015FCF8(0x24F, 0, 5);
+                Unknown46C0.func_001514E0(0x24F, 0, 5);
             }
         } else if (side < -limit) {
             func_00128E90(Unknown1A0, 3.1415927f);
-            Unknown46C0.func_0015FCF8(0x24D, 0, 5);
+            Unknown46C0.func_001514E0(0x24D, 0, 5);
         } else {
             if (Unknown464->Unknown40 && Unknown420 == 2) {
                 func_00128E90(Unknown1A0, -1.5707964f);
             } else {
                 func_00128E90(Unknown1A0, 1.5707964f);
             }
-            Unknown46C0.func_0015FCF8(0x24F, 0, 5);
+            Unknown46C0.func_001514E0(0x24F, 0, 5);
         }
     } else {
         func_00128E90(Unknown190, -1.5707964f);
         if (side > limit) {
             func_00128E90(Unknown1A0, 3.1415927f);
-            Unknown46C0.func_0015FCF8(0x24A, 0, 5);
+            Unknown46C0.func_001514E0(0x24A, 0, 5);
         } else if (front > limit) {
             if (Unknown464->Unknown40 && Unknown420 == 2) {
                 func_00128E90(Unknown1A0, 1.5707964f);
@@ -531,20 +531,20 @@ void cWipeOutMotion::func_001446B8()
                 Unknown1B4 = 1;
             }
             if (Unknown420 == 2) {
-                Unknown46C0.func_0015FCF8(0x252, 0, 5);
+                Unknown46C0.func_001514E0(0x252, 0, 5);
             } else {
                 Unknown46C0.setUnknown014(1);
-                Unknown46C0.func_0015FCF8(0x24C, 0, 5);
+                Unknown46C0.func_001514E0(0x24C, 0, 5);
             }
         } else if (side < -limit) {
-            Unknown46C0.func_0015FCF8(0x24B, 0, 5);
+            Unknown46C0.func_001514E0(0x24B, 0, 5);
         } else {
             if (Unknown464->Unknown40 && Unknown420 == 2) {
                 func_00128E90(Unknown1A0, -1.5707964f);
             } else {
                 func_00128E90(Unknown1A0, 1.5707964f);
             }
-            Unknown46C0.func_0015FCF8(0x24C, 0, 5);
+            Unknown46C0.func_001514E0(0x24C, 0, 5);
         }
     }
     t4Vector moved = Unknown46C0.func_0015FA40(0);
@@ -564,49 +564,49 @@ void cWipeOutMotion::func_00144DF0()
     D_00343050->WipeoutHit(this);
     if (along < -0.7f) {
         if (lying) {
-            Unknown46C0.func_0015FCF8(0x2E4, 0, 5);
+            Unknown46C0.func_001514E0(0x2E4, 0, 5);
         } else {
-            Unknown46C0.func_0015FCF8(0x2EB, 0, 5);
+            Unknown46C0.func_001514E0(0x2EB, 0, 5);
         }
         return;
     }
     if (along > 0.7f) {
         if (lying) {
-            Unknown46C0.func_0015FCF8(0x2E3, 0, 5);
+            Unknown46C0.func_001514E0(0x2E3, 0, 5);
         } else {
-            Unknown46C0.func_0015FCF8(0x2EA, 0, 5);
+            Unknown46C0.func_001514E0(0x2EA, 0, 5);
         }
         return;
     }
     along = Unknown190 * Unknown2A0;
     if (along > 0.7f) {
         if (lying) {
-            Unknown46C0.func_0015FCF8(0x2E5, 0, 5);
+            Unknown46C0.func_001514E0(0x2E5, 0, 5);
         } else {
-            Unknown46C0.func_0015FCF8(0x2EC, 0, 5);
+            Unknown46C0.func_001514E0(0x2EC, 0, 5);
         }
         return;
     }
     if (along < -0.7f) {
         if (lying) {
-            Unknown46C0.func_0015FCF8(0x2E6, 0, 5);
+            Unknown46C0.func_001514E0(0x2E6, 0, 5);
         } else {
-            Unknown46C0.func_0015FCF8(0x2ED, 0, 5);
+            Unknown46C0.func_001514E0(0x2ED, 0, 5);
         }
         return;
     }
     along = Unknown180 * Unknown2A0;
     if (along > 0.0f) {
         if (lying) {
-            Unknown46C0.func_0015FCF8(0x2E1, 0, 5);
+            Unknown46C0.func_001514E0(0x2E1, 0, 5);
         } else {
-            Unknown46C0.func_0015FCF8(0x2E8, 0, 5);
+            Unknown46C0.func_001514E0(0x2E8, 0, 5);
         }
     } else {
         if (lying) {
-            Unknown46C0.func_0015FCF8(0x2E2, 0, 5);
+            Unknown46C0.func_001514E0(0x2E2, 0, 5);
         } else {
-            Unknown46C0.func_0015FCF8(0x2E9, 0, 5);
+            Unknown46C0.func_001514E0(0x2E9, 0, 5);
         }
     }
 }

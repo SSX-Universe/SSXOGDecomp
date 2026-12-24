@@ -81,7 +81,7 @@ void cFinishLineControl::update(const tControlCmd& cmd)
         func_00126C78(0.0f);
         Unknown150 *= 0.93f;
         if (isLate || (Unknown1FC.X == 0.0f && Unknown214.X == 0.0f)) {
-            Unknown46C0.func_0015FCF8(0x2EE, 0, 5);
+            Unknown46C0.func_001514E0(0x2EE, 0, 5);
             cFinishLineControlState::Unknown08 = 2;
             Unknown150 = t4Vector(0.0f, 0.0f, 0.0f, 0.0f);
         }
@@ -116,7 +116,7 @@ void cFinishLineControl::update(const tControlCmd& cmd)
                     func_0011F3F8(1);
                 }
             }
-            Unknown46C0.func_0015FCF8(0x2EF, 0, 5);
+            Unknown46C0.func_001514E0(0x2EF, 0, 5);
             Unknown46C0.Unknown018 = 0.5f;
             func_00128150();
             func_00127E80();

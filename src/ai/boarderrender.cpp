@@ -2191,7 +2191,6 @@ void cBoarderRender::func_0011E8A8(tBoarderRenderMatrix* out)
 
 INCLUDE_ASM("ai/boarderrender", func_0011EB00__14cBoarderRenderP20tBoarderRenderMatrix);
 #ifdef SKIP_ASM
-// 60.3%: not yet analysed
 void cBoarderRender::func_0011EB00(tBoarderRenderMatrix* out)
 {
     out->Row0.t4vect::operator=(Unknown5760.Rows[0]);

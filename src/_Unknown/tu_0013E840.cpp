@@ -213,7 +213,7 @@ void cAirMotion::func_0013F270(float turn, float lean, float fall)
         rider->Unknown1FC.clear();
         rider->Unknown214.clear();
         rider->Unknown268.clear();
-        rider->Unknown46C0.func_0015FCF8(0x1FF, 0, 5);
+        rider->Unknown46C0.func_001514E0(0x1FF, 0, 5);
         func_0011F608(0xC);
     } else if (Unknown420 == 2) {
         if (backwards) {
@@ -226,39 +226,39 @@ void cAirMotion::func_0013F270(float turn, float lean, float fall)
             Unknown320 = -Unknown320;
             Unknown330 = -Unknown330;
             if (Unknown1B4 != Unknown464->Unknown40) {
-                Unknown46C0.func_0015FCF8(0x240, 0, 5);
+                Unknown46C0.func_001514E0(0x240, 0, 5);
             } else {
-                Unknown46C0.func_0015FCF8(0x1FF, 0, 5);
+                Unknown46C0.func_001514E0(0x1FF, 0, 5);
             }
             func_0011F608(0xB);
         } else if (Unknown1B4 != Unknown464->Unknown40) {
-            Unknown46C0.func_0015FCF8(0x240, 0, 5);
+            Unknown46C0.func_001514E0(0x240, 0, 5);
             func_0011F608(0xB);
         } else if (hard) {
-            Unknown46C0.func_0015FCF8(0x23E, 0, 5);
+            Unknown46C0.func_001514E0(0x23E, 0, 5);
             func_0011F608(0xB);
         } else if (leaning) {
-            Unknown46C0.func_0015FCF8(0x242, 0, 5);
+            Unknown46C0.func_001514E0(0x242, 0, 5);
             func_0011F608(0xB);
         } else {
-            Unknown46C0.func_0015FCF8(0x1FF, 0, 5);
+            Unknown46C0.func_001514E0(0x1FF, 0, 5);
             func_0011F608(0xC);
         }
     } else if (leaning || hard) {
         if (backwards) {
             if (leaning) {
-                Unknown46C0.func_0015FCF8(0x243, 0, 5);
+                Unknown46C0.func_001514E0(0x243, 0, 5);
             } else {
-                Unknown46C0.func_0015FCF8(0x23F, 0, 5);
+                Unknown46C0.func_001514E0(0x23F, 0, 5);
             }
         } else if (leaning) {
-            Unknown46C0.func_0015FCF8(0x242, 0, 5);
+            Unknown46C0.func_001514E0(0x242, 0, 5);
         } else {
-            Unknown46C0.func_0015FCF8(0x23E, 0, 5);
+            Unknown46C0.func_001514E0(0x23E, 0, 5);
         }
         func_0011F608(0xB);
     } else {
-        Unknown46C0.func_0015FCF8(0x1FF, 0, 5);
+        Unknown46C0.func_001514E0(0x1FF, 0, 5);
         func_0011F608(0xC);
     }
 }
@@ -302,4 +302,4 @@ INCLUDE_ASM("_Unknown/tu_0013E840", func_0013F628);
 INCLUDE_ASM("_Unknown/tu_0013E840", func_0013F630);
 
 
-INCLUDE_ASM("_Unknown/tu_0013E840", func_0013F660);
+INCLUDE_ASM("_Unknown/tu_0013E840", gainFocus__13cGroundMotioni);

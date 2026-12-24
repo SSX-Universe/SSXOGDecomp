@@ -15,12 +15,12 @@
 class cBoarderCache {
 public:
     virtual ~cBoarderCache();
-    virtual void func_00122FF0();
-    virtual void func_00122FE8();
-    virtual void func_00122FE0();
-    virtual void func_00122FD8();
-    virtual int func_00122FD0();
-    virtual int func_00122FC8();
+    virtual void func_0010DDA0();
+    virtual void func_0010DD98();
+    virtual void func_0010DD90();
+    virtual void func_0010DD88();
+    virtual int func_0010DD80();
+    virtual int func_0010DD78();
 };
 
 // Descriptive name: a row of a matrix by value. Retail has the copy in line in functions 0x11A098, 0x11D4E8 and 0x136C48.
@@ -45,42 +45,41 @@ public:
     // function in line that returns them does.
     tAIUnknown5894& getUnknown83D0() { return Unknown83D0; }
 
-    // This game's functions that the script interpreter (cScriptNode::func_00123098) calls, under their own addresses.
-    // By their places there they are Tricky's func_0011E608, func_00118F10, func_0011E660, func_0011E958,
-    // func_0011E8A0, func_0011E910 and func_0011E930.
-    void func_0010ABB0(int points);
-    void func_00107070(float time);
-    void func_0010AC10(float value);
-    void func_0010AE08(float value);
-    void func_0010AE78(float value);
-    void func_0010AE98(float value);
+    // Descriptive name: the scoring state at 0x8370 (SSX Tricky's member Unknown5820).
+    cAIUnknown5820* getScoring() { return reinterpret_cast<cAIUnknown5820*>(UnknownPad8370); }
 
+    // This game's functions.
+    void func_00105828();
+    void func_001057D0();
+    void func_00107C60();
+    void func_00109D20(char* name);
+    void func_00107CB0(float value);
+    void func_00107AF0(int arg);
+    void func_0010AF08();
     cBoarder();
     virtual ~cBoarder();
     virtual void update();
-    virtual void func_0011FED0();
-    virtual void func_00122E50(tComputerInput* input);
-    virtual void func_0011A348(tPathEventNode* event);
-    virtual void func_0011A798(const t4Vector& position, const t4Vector& a, const t4Vector& b);
-    virtual void func_0011A7A0(float value);
-    virtual float func_00122E20();
+    virtual void func_001050F0(); // the reset
+    virtual void func_0010DC60(tComputerInput* input);
+    virtual void func_00107798(tPathEventNode* event);
+    virtual void func_00107A40(const t4Vector& position, const t4Vector& a, const t4Vector& b);
+    virtual void func_00107A50(float value);
+    virtual float func_0010DC30();
     virtual void func_0010DBA0(int value);
     virtual void func_0010DB98(float value);
     virtual void func_0010DB90(float value);
     virtual void func_0010DB88();
     virtual void func_0010DB80();
-    virtual void func_0010DB78();
-    virtual void func_00122D60();
     void func_00117180();
     void func_00117190();
-    bool func_00122CE0(int type);
-    float func_00122D00(float from, float to, unsigned char amount);
+    bool func_0010DB30(int type);
+    float func_0010DB58(float from, float to, unsigned char amount);
     void func_00129628();
     void func_00126748();
     void func_001166F0();
     void func_00123FC8();
     void func_00129500();
-    void func_00118F10(float time);
+    void func_00107070(float time);
     void func_0011DB00(t4Vector& axis, float& angle);
     bool func_00124920(cBoarder* other, tAIUnknownSlot* slot, const t4Vector& direction, float impulse);
     void func_00124DD0(const t4Vector& normal, int arg);
@@ -116,129 +115,135 @@ public:
     void func_0012AE18(float value);
     bool func_0012BA78(const t4Vector& normal, float& angle, float& turn);
     void func_0012BEE0();
-    void func_0011A7B0();
-    void func_0011A7D0(int flag);
-    void func_0011F608(int arg);
+    void func_00107A68();
+    void func_00107A88(int flag);
+    void func_0010B330(int arg);
     void func_00116A68(int count, tAIUnknownEntry* entry);
     int func_00122D38();
     void func_00122D40(int value);
-    int func_00122D48();
-    void func_00122D50(int value);
-    int func_00122D58();
-    int func_00122E10();
-    void func_00122E18(int value);
-    int func_00122E30();
-    int func_00122E38();
-    int func_00122E40();
-    int func_00122E48();
-    int func_00122E90();
-    void func_00122EA8();
-    void func_00122E58();
-    void func_00122E68();
-    bool func_00122E78();
-    bool func_00122E98();
-    float func_0011EA20();
+    void func_0010DB88(int value);
+    int func_0010DB90();
+    int func_0010DC20();
+    void func_0010DC28(int value);
+    int func_0010DC40();
+    int func_0010DC48();
+    int func_0010DC50();
+    int func_0010DC58();
+    int func_0010DCA0();
+    void func_0010DCB8();
+    void func_0010DC68();
+    void func_0010DC78();
+    bool func_0010DC88();
+    bool func_0010DCA8();
+    float func_0010AF78();
     bool func_0011F430();
     void func_0011F440(int value);
     int func_0011F468();
-    void func_0011E910(float value);
-    void func_0011E930(float value);
-    void func_00118068(cEventPath* first, cAIPath* second);
+    void func_0010AE78(float value);
+    void func_0010AE98(float value);
+    void func_00106578(cEventPath* first, cAIPath* second);
     void func_0011F3B8(int flag, float value);
-    void func_0011DA40();
-    void func_0011E6F8(int amount);
-    void func_0011D438();
-    void func_0011D038(bool first, bool second);
-    int func_0011F118();
-    bool func_0011F350();
+    void func_0010A1B8();
+    void func_0010ACA8(int amount);
+    void func_00109D28();
+    void func_001099F0(bool first, bool second);
+    int func_0010AFC0();
+    bool func_0010B1F0();
     void func_0011F3F8(int flag);
-    void func_0011A7A8();
-    void func_0011F610(int arg);
+    void func_00107A58();
+    void func_0010B340(int arg);
     void func_00116A88(int flag);
-    void func_0011E988();
+    void func_0010AEF0();
     void func_0011E9A0();
     void func_0011AFA8();
-    void func_0011AFE8();
+    void func_00107C80();
     void func_0010AEC0(float value);
-    void func_0011E608(int points);
-    cBxCamera* func_0011CA88();
+    void func_0010ABB0(int points);
+    cBxCamera* func_001093E8();
     void func_00109448(const t4Vector& position, const t4Vector& vector, int flag, float value, float arg);
-    int func_0011D998();
-    int func_0011D9E0();
+    int func_0010A100();
+    int func_0010A150();
     bool func_0011F488();
-    void func_0011CFF0(float value);
+    void func_001099B0(float value);
     void func_0011B018(float value);
     void func_0011A840(int arg);
-    void func_0011E660(float value);
-    void func_0011E8A0(float value);
-    bool func_0011CAC0();
-    int func_0011D3D8();
-    int func_0011D368();
-    float func_0011D7B0();
-    float func_0011EA00();
-    float func_0011E9D8();
-    int func_0011EA28();
+    void func_0010AC10(float value);
+    void func_0010AE08(float value);
+    bool func_00109420();
+    int func_00109CC0();
+    int func_00109C50();
+    float func_0010A030();
+    float func_0010AF58();
+    float func_0010AF30();
+    int func_0010AF80();
     void func_0011EA70(cBoarder* other);
     void func_0011EAF8(cBoarder* other);
     void func_0011EBF8(cBoarder* other);
     void func_0011ECF8(cBoarder* other);
     void func_0011EF00(int which);
     void func_0011EFD8();
-    float func_001170D0();
+    float func_001055F8();
     void func_0011F050(cBoarder* other);
     t4Vector func_0010DBA8(const t4Vector& vector);
-    void func_0011D4E8();
+    void func_00109DA8();
     void func_0011D830(const tAIUnknownWipeOut& wipeOut);
-    int func_0011F2A0();
+    int func_0010B140();
     void func_00116A18(int flag);
-    void func_00119BE0(float first, float second);
+    void func_00107348(float first, float second);
     void func_00119C90(float first, float second, int third);
-    void func_00118090();
-    void func_00118298();
-    void func_00118610(int leave);
+    void func_001065A8();
+    void func_001067A8();
+    void func_00106A60(int leave);
     void func_00118C08(float ahead);
     void func_0011A098(const t4Matrix& start);
-    void func_00118830(int arg);
+    void func_00106CA0(int arg);
     void func_00119220(float value, int arg);
-    void func_00119D30(float first, float second, int third);
+    void func_00107408(float first, float second, int third);
     void func_0011A020(float first, float second, int index);
     void func_0011B1F8();
     void func_00117170();
-    /* 0x000 */ // vtable pointer (cBoarderCache's)
-    /* 0x010 */ // cBoarderState (0x460 bytes; 16-byte aligned)
-    /* 0x470 */ cBoarderSphereTree Unknown470;
-    /* 0x6E0 */ t4vect Unknown6E0[2]; // the corners the box at 0x700 is set to
-    /* 0x700 */ cBroadPhaseBox Unknown700; // its edges follow Unknown6E0
-    /* 0x788 */ int Unknown788; // the motion type the sound last started with (cBXAudio::BeginRiderSound, Unknown424's value)
-    /* 0x78C */ int Unknown78C; // the same
-    /* 0x790 */ int Unknown790; // the surface type the sound last started with
-    /* 0x794 */ int Unknown794; // the same
-    /* 0x798 */ float Unknown798; // the landing and wipeout sounds take their volume from it
-    /* 0x79C */ cAIUnknown79C Unknown79C;
-    /* 0x46C0 */ cAIUnknown46C0 Unknown46C0;
-    /* 0x4838 */ cAIUnknown4838 Unknown4838;
-    /* 0x4A60 */ t4Matrix Unknown4A60;
-    /* 0x4AA0 */ t4Matrix Unknown4AA0;
-    /* 0x4AE0 */ t4Matrix Unknown4AE0[50];
-    /* 0x5760 */ tAIUnknown5760 Unknown5760;
-    /* 0x57A0 */ cEventPath* Unknown57A0;
-    /* 0x57A4 */ cAIPath* Unknown57A4;
-    /* 0x57A8 */ char Unknown57A8[8];
-    // THIS GAME: the rider is larger from here on. Only two members are checked (object/railmannode): the counts of
-    // the run at 0x83D0 (cTrickTriggerNode reads the int at 0x70 of them, where Tricky's reads
-    // Unknown5820.Unknown74.Unknown7C) and the handler at 0x8584. Tricky's scoring state (cAIUnknown5820 Unknown5820,
-    // at 0x5820 there) is left out until its place here is known; the rest is placeholders.
-    char UnknownPad5750[0x8300 - 0x56E0];
-    /* 0x8300 */ cAirPredictor Unknown57B0; // checked: 0x8300 (cBXAudio::func_001FF988 reads its time in the air at 0x8344)
-    char UnknownPad8370[0x83D0 - 0x8370];
+    // THIS GAME's layout. The comments are offsets in the rider; the member names are SSX Tricky's. "checked": retail
+    // shows the member there (the constructor __8cBoarder, the reset func_001050F0, pairs of identical code).
+    // "unchecked": the place follows from the neighbours only.
+    /* 0x000 */ // vtable pointer (cBoarderCache's), checked
+    /* 0x010 */ // cBoarderState (0x390 bytes, 16-byte aligned), checked
+    /* 0x3A0 */ cBoarderSphereTree Unknown470; // checked
+    /* 0x610 */ t4vect Unknown6E0[2]; // unchecked. the corners the box at 0x630 is set to
+    /* 0x630 */ cBroadPhaseBox Unknown700; // checked. its edges follow Unknown6E0
+    /* 0x6B8 */ int Unknown788; // unchecked. the motion type the sound last started with
+    /* 0x6BC */ int Unknown78C; // unchecked. the same
+    /* 0x6C0 */ int Unknown790; // unchecked. the surface type the sound last started with
+    /* 0x6C4 */ int Unknown794; // unchecked. the same
+    /* 0x6C8 */ float Unknown798; // unchecked. the landing and wipeout sounds take their volume from it
+    /* 0x6CC */ cAIUnknown79C Unknown79C; // checked (place); 0x6588 bytes here, SSX Tricky's 0x3F24 declared
+    char UnknownPad45F0[0x6C54 - 0x6CC - sizeof(cAIUnknown79C)];
+    /* 0x6C54 */ int Unknown6C54[0x11]; // checked (the constructor fills it with -1)
+    /* 0x6C98 */ int Unknown6C98[0x11]; // checked, the same
+    /* 0x6CDC */ char UnknownPad6CDC[0x18]; // unchecked
+    /* 0x6CF4 */ void* Unknown6CF4; // checked. an animation player (func_0014BF30 writes it to the replay)
+    /* 0x6CF8 */ void* Unknown6CF8; // checked. a second one
+    /* 0x6CFC */ cAIUnknown4838 Unknown4838; // checked (place)
+    /* ...... */ cAIUnknown46C0 Unknown46C0; // unchecked: its place here is not known
+    char UnknownPad72A0[0x75B0 - 0x6CFC - sizeof(cAIUnknown4838) - sizeof(cAIUnknown46C0)];
+    /* 0x75B0 */ t4Matrix Unknown4A60; // checked (place)
+    /* 0x75F0 */ t4Matrix Unknown4AA0; // unchecked
+    /* 0x7630 */ t4Matrix Unknown4AE0[50]; // checked
+    /* 0x82B0 */ tAIUnknown5760 Unknown5760; // unchecked
+    /* 0x82F0 */ cEventPath* Unknown57A0; // checked
+    /* 0x82F4 */ cAIPath* Unknown57A4; // checked
+    /* 0x82F8 */ char Unknown57A8[8];
+    /* 0x8300 */ cAirPredictor Unknown57B0; // checked
+    // Tricky's scoring state (cAIUnknown5820 Unknown5820) starts at 0x8370 here and is smaller; it is left as
+    // placeholders but for the counts of the run.
+    char UnknownPad8370[0x83D0 - 0x8300 - sizeof(cAirPredictor)];
     /* 0x83D0 */ tAIUnknown5894 Unknown83D0; // checked
-    char UnknownPad848C[0x8584 - 0x848C];
-    /* 0x8584 */ cBoarderHandler* Unknown5AE0; // checked (cLapBoostNode::update)
-    /* 0x5AE4 */ int Unknown5AE4;
-    /* 0x5AE8 */ int Unknown5AE8;
-    /* 0x5AEC */ int Unknown5AEC;
-    /* 0x5AF0 */ int Unknown5AF0;
-    /* 0x5AF4 */ char Unknown5AF4[0xC];
+    char UnknownPad848C[0x8584 - 0x83D0 - sizeof(tAIUnknown5894)];
+    /* 0x8584 */ cBoarderHandler* Unknown5AE0; // checked
+    /* 0x8588 */ int Unknown5AE4; // unchecked
+    /* 0x858C */ int Unknown5AE8; // unchecked
+    /* 0x8590 */ int Unknown5AEC; // unchecked
+    /* 0x8594 */ int Unknown5AF0; // unchecked
+    /* 0x8598 */ char Unknown5AF4[8];
 };
 
 #endif /* AI_BOARDER_H */
