@@ -54,16 +54,16 @@ inline cFE3DTextWidget::cFE3DTextWidget(const char* label, const unsigned short*
 inline cFE3DNumberWidget::cFE3DNumberWidget(const char* label, int* value, int min, int* table)
     : cFE3DWidget(label)
 {
-    Unknown2C = value;
     Unknown28 = *value;
+    Unknown2C = value;
     Unknown30 = min;
     Unknown34 = reinterpret_cast<int>(table);
 }
 inline cFE3DToggleWidget::cFE3DToggleWidget(const char* label, int* value, int min, int max)
     : cFE3DWidget(label)
 {
-    Unknown2C = value;
     Unknown28 = *value;
+    Unknown2C = value;
     Unknown30 = min;
     Unknown34 = max;
 }
@@ -1049,11 +1049,13 @@ cFE3DSavePopup::cFE3DSavePopup(tFE3DModule* module, cFE3DScreen* screen, const u
 
 INCLUDE_ASM("_Unknown/tu_001720C0", _$_14cFE3DSavePopup);
 #ifdef SKIP_ASM
-// 99%: the same code; check_func pairs the vtable and one branch differently.
+
 cFE3DSavePopup::~cFE3DSavePopup()
 {
-    delete UnknownF4;
-    UnknownF4 = 0;
+    if (UnknownF4) {
+        delete UnknownF4;
+        UnknownF4 = 0;
+    }
 }
 #endif
 
@@ -1297,10 +1299,10 @@ INCLUDE_ASM("_Unknown/tu_001720C0", func_00176BD0);
 
 INCLUDE_ASM("_Unknown/tu_001720C0", func_00170AC8__17cFE3DOptionScreen);
 #ifdef SKIP_ASM
-// 96%: retail branches with beq on the 0x16F test where we get bne.
+
 int cFE3DOptionScreen::func_00170AC8()
 {
-    if (UnknownB58 && func_0016F348(reinterpret_cast<tFE3DModule*>(UnknownB50)->Unknown46C) != 0x16F) {
+    if (UnknownB58 && func_0016F348(reinterpret_cast<tFE3DModule*>(UnknownB50)->Unknown46C) == 0x16F) {
         return 1;
     }
     return 0;

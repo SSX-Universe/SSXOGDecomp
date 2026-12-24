@@ -4,6 +4,7 @@
     scripts/permute_func.py <unit> <mangled symbol>                 the usual mutations, one at a time
     scripts/permute_func.py <unit> <symbol> --depth 3 --beam 6      keep the best ones and mutate them again
     scripts/permute_func.py <unit> <symbol> --only swap,move        some mutators only (see MUTATORS)
+    scripts/permute_func.py <unit> <symbol> --at "inline cFoo::cFoo" change that function instead
     scripts/permute_func.py <unit> <symbol> --file variants.cpp     hand-written alternatives instead
 
 A variants file holds the whole C++ of the function's `#ifdef SKIP_ASM` block, with alternatives written as
@@ -299,7 +300,7 @@ def mut_assert(f, body):
         L = get(body, p)
         if any(st.kind == "label" for st in L):
             continue
-        for i in range(len(L) + 1):
+        for i in ([len(L)] + list(range(len(L)))):
             declared_later = set()
             for st in L[i:]:
                 m = DECL.match(st.head) if st.kind == "simple" else None
@@ -505,11 +506,17 @@ def expand(text):
 # --- Compiling and scoring ---------------------------------------------------------------------------------------
 
 class Tester:
-    def __init__(self, unit, symbol, jobs):
+    def __init__(self, unit, symbol, jobs, at=None):
         self.unit, self.symbol, self.jobs = unit, symbol, jobs
         self.comp, self.asm, self.src = compile_command(unit)
         self.text = open(os.path.join(ROOT, self.src)).read()
-        self.a, self.b = find_block(self.text, symbol)
+        if at:
+            m = re.search(r"^[^\n]*(?:%s)" % at, self.text, re.M)
+            if not m:
+                sys.exit("nothing matches --at " + at)
+            self.a, self.b = m.start(), self.text.index("\n}\n", m.start()) + 3
+        else:
+            self.a, self.b = find_block(self.text, symbol)
         self.block = self.text[self.a:self.b]
         self.dir = os.path.join(ROOT, "rtl_dumps", "perm", "%d" % os.getpid())
         os.makedirs(self.dir, exist_ok=True)
@@ -552,6 +559,8 @@ class Tester:
                 return None
             r = subprocess.run([OBJDIFF, "diff", "-1", self.target, "-2", stem + ".o", "--format", "json", "-o", "-",
                                 self.symbol], capture_output=True, text=True, cwd=ROOT)
+            if r.returncode or not r.stdout.startswith("{"):
+                return None
             data = json.loads(r.stdout)
             left = next(s for s in data["left"]["symbols"] if s["name"] == self.symbol)
             right = next((s for s in data["right"]["symbols"] if s["name"] == self.symbol), None)
@@ -583,6 +592,8 @@ def main():
     ap.add_argument("unit")
     ap.add_argument("symbol")
     ap.add_argument("--file", help="hand-written variants (@{ a @| b @})")
+    ap.add_argument("--at", help="permute the function that starts on the line matching this regex (an inline "
+                                 "function the symbol is compiled from) instead of the symbol's SKIP_ASM block")
     ap.add_argument("--only", help="comma-separated mutators: " + ",".join(MUTATORS))
     ap.add_argument("--depth", type=int, default=1)
     ap.add_argument("--beam", type=int, default=4)
@@ -590,9 +601,10 @@ def main():
     ap.add_argument("--max", type=int, default=1500, help="variants per round")
     ap.add_argument("--apply", action="store_true", help="write the best variant into the source if it matches")
     ap.add_argument("--show", type=int, default=6)
+    ap.add_argument("--out", help="where to write the best variant (default rtl_dumps/perm/best.cpp)")
     args = ap.parse_args()
     os.chdir(ROOT)
-    t = Tester(args.unit, args.symbol, args.jobs)
+    t = Tester(args.unit, args.symbol, args.jobs, args.at)
 
     original = t.text, t.a, t.b
     t.prune()
@@ -646,7 +658,7 @@ def main():
                 best = res[0]
             frontier = [by_text[r[3]] for r in res[:args.beam]]
 
-    out = os.path.join(ROOT, "rtl_dumps", "perm", "best.cpp")
+    out = args.out or os.path.join(ROOT, "rtl_dumps", "perm", "best.cpp")
     open(out, "w").write(best[3])
     print("best: %s  %s -> %s" % ("MATCH" if best[1] else "%.2f" % best[0], best[2], out))
     if best[3] != t.block:
