@@ -16,6 +16,10 @@ extern int D_002C7F88[12];
 #include "_Unknown/tu_00145CC8.h"
 extern tAIUnknownTable D_0027A598;
 #include "render/ps2graphicsman.h"
+#include "sound/bxaudio.h"
+#include "sound/sndplayopts.h"
+#include "snd.h"
+#include "string.h"
 extern int D_002C5BA8; // the display mode the movie screen replaces
 extern "C" void func_001C3160(cUnknown2913B0* graphics, int index);
 static inline void setClearColour(tRGB colour)
@@ -31,6 +35,58 @@ extern int D_002C466C;
 extern int D_002C4670;
 extern int D_002C4674;
 extern int D_002C58B0;
+extern int D_002C5AC0;
+extern void* D_002C5B98;
+extern char* D_002C5B9C;
+extern char* D_002C5BA0;
+extern int D_002C4910;
+extern cBXAudio* D_002C56E8;
+extern char D_002B05E0[];
+extern char D_002C48F8[];
+extern char D_002B05F0[];
+extern char D_002B0600[];
+extern char D_002B0610[];
+extern int D_00280F38[];
+extern int D_00281020[];
+struct tFE3DRiderItem { // descriptive name
+    int Rider;
+    int Item;
+};
+extern tFE3DRiderItem D_00280FA0[8];
+struct tFE3DButtonCode { // descriptive name
+    int Code;
+    int Buttons[10];
+};
+extern tFE3DButtonCode D_002B0660[12];
+class cUnknown2913B0;
+void func_001712C8();
+void func_001712C0(cUnknown2913B0* state, int value);
+void func_00170CA0();
+void func_00170D28(void* movie);
+void func_00170D70(const int* size, int address);
+void func_0017C2A8(cFE3DRiderScreen* screen);
+extern "C" {
+int func_00170E30(void* stream);
+int func_0023DBD0(void* movie);
+void* func_0023CAB0(int a, int b, int c, void* buffer, int size);
+void* func_0023D938(void* movie, int a);
+void func_0023D6B8(void* movie, int a, int b, int c, int d);
+int func_0023CCF8(void* movie, const char* name, int a, int b);
+void func_0024A290(void);
+void func_0024A2E0(void* player, void* memory, int size);
+void func_0024A740(void* player, int a, int (*callback)(void*), int b);
+int func_0023DB48(void* movie);
+int func_0023DB90(void* movie);
+int func_00227328(int a, int b);
+void* func_00227628(void* sound, void* header, int a, int b, void* buffer, int size);
+int func_00227600(void* stream, int a, int b);
+int func_0024A678(void* player);
+void func_0024A560(void* player, int picture, int a);
+void func_00226A20(void* stream);
+void func_0023D770(void* movie);
+void func_0024A520(void* player);
+void func_0024A528(void* stream, const void* data, int size);
+}
 struct tFE3DSlot { // descriptive name
     int Id;
     int Object;
@@ -137,8 +193,104 @@ void func_00170D70(const int* size, int address)
 #endif
 
 INCLUDE_ASM("_Unknown/tu_00170B68", func_00170E30);
+#ifdef SKIP_ASM
+// The decoder's callback for the next piece of picture data: copies it behind the uncached address, padded to 16
+// bytes, or MPEG's sequence end code when there is none left.
+extern "C" int func_00170E30(void* stream)
+{
+    void* frame;
+    while (!(frame = func_0023D388(D_002C5B98))) {
+        if (func_0023DBD0(D_002C5B98)) {
+            break;
+        }
+        func_0023E608(0);
+    }
+    int total;
+    if (frame) {
+        int size = static_cast<int*>(frame)[1];
+        total = (size + 7) & -16;
+        size -= 8;
+        MEM_copy(D_002C5BA0, static_cast<char*>(frame) + 8, size);
+        for (; size < total; size += 4) {
+            *reinterpret_cast<int*>(D_002C5BA0 + size) = 0;
+        }
+        func_0023D4A8(D_002C5B98, frame);
+    } else {
+        total = 0x10;
+        for (int i = 0; i < 4; i++) {
+            reinterpret_cast<unsigned int*>(D_002C5BA0)[i] = 0xB7010000;
+        }
+    }
+    func_0024A528(stream, D_002C5B9C, total - 0x10);
+    return 1;
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00170B68", func_00170F50__FPCc);
+#ifdef SKIP_ASM
+// Plays a movie with its sound until it ends or a button is pressed.
+int func_00170F50(const char* name)
+{
+    void* memory = REAL__MEM_alloc(D_002B05E0, 0x152000, D_002C5AC0 | 0x40);
+    int picture = reinterpret_cast<int>(REAL__MEM_alloc(D_002C48F8, 0x12C000, D_002C5AC0 | 0x40));
+    void* streamBuffer = REAL__MEM_alloc(D_002B05F0, 0x12C000, D_002C5AC0 | 0x40);
+    char* feed = static_cast<char*>(REAL__MEM_alloc(D_002B0600, 0x32000, D_002C5AC0 | 0x40));
+    D_002C5B9C = feed;
+    D_002C5BA0 = reinterpret_cast<char*>((reinterpret_cast<unsigned int>(feed) & 0xFFFFFFF) | 0x30000000);
+    D_002C5B98 = func_0023CAB0(2, 2, 2, streamBuffer, 0x12C000);
+    void* sound = func_0023D938(D_002C5B98, 2);
+    func_0023D6B8(D_002C5B98, 1, 0xFFFF, 0x4353, 2);
+    int file = func_0023CCF8(D_002C5B98, name, 0, 0);
+    func_0024A290();
+    int player[0x14];
+    func_0024A2E0(player, memory, 0x152000);
+    func_0024A740(player, 1, func_00170E30, 0);
+    while (func_0023DB48(D_002C5B98) <= 0x63FFF && func_0023DB90(D_002C5B98) == 1) {
+        func_0023E608(0);
+    }
+    SNDPLAYOPTS header;
+    func_00228CC0(&header);
+    int size = func_00227328(3, 0x1E);
+    void* soundBuffer = REAL__MEM_alloc(D_002B0610, size, D_002C5AC0);
+    void* stream = func_00227628(sound, &header, 3, 0x1E, soundBuffer, size);
+    int request;
+    if (func_0023DB48(sound)) {
+        request = func_00227600(stream, 0, file);
+    } else {
+        request = -1;
+    }
+    D_002C5BA4 = 0;
+    while (!func_0024A678(player) && !D_002C5BA4) {
+        func_0024A560(player, picture, 0x4B0);
+        func_00170D70(player, picture);
+        if (request < 0) {
+            func_00170D28(sound);
+        }
+        while (*reinterpret_cast<volatile long*>(0x12001000) & 0x2000) {
+            func_0023E608(0);
+        }
+        func_001712C0(&D_002913B0, 1);
+        func_00170CA0();
+    }
+    if (request >= 0) {
+        SNDREQUESTSTATUS status;
+        do {
+            SNDSTRM_requeststatus(request, &status);
+            func_0023E608(0);
+            func_00170CA0();
+        } while (*reinterpret_cast<int*>(&status) != 3 && !D_002C5BA4);
+    }
+    func_00226A20(stream);
+    func_0023D770(D_002C5B98);
+    func_0024A520(player);
+    REAL__MEM_free(soundBuffer);
+    REAL__MEM_free(D_002C5B9C);
+    REAL__MEM_free(streamBuffer);
+    REAL__MEM_free(reinterpret_cast<void*>(picture));
+    REAL__MEM_free(memory);
+    return 0;
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00170B68", func_001712C0__FP14cUnknown2913B0i);
 #ifdef SKIP_ASM
@@ -159,6 +311,55 @@ void func_001712C8()
 #endif
 
 INCLUDE_ASM("_Unknown/tu_00170B68", func_00171300);
+#ifdef SKIP_ASM
+// Watches the pad for the button codes while the two shoulder pairs are held: gives back the code that was
+// completed, 11 for none. Returns false without a controller.
+extern "C" int func_00171300(int* code)
+{
+    *code = 11;
+    cPadDevice* pad = D_00285290.GetPad(0);
+    if (!pad || !pad->Unknown04) {
+        func_001712C8();
+        return 0;
+    }
+    int pressed = pad->Unknown0C & ~pad->Unknown08;
+    if ((pad->Unknown0C & 0x3600) == 0x3600 && (pressed & 0x87F)) {
+        int button;
+        if (pressed & 0x10) {
+            button = 0;
+        } else if (pressed & 0x20) {
+            button = 1;
+        } else if (pressed & 0x40) {
+            button = 2;
+        } else if (pressed & 0x800) {
+            button = 3;
+        } else if (pressed & 8) {
+            button = 4;
+        } else if (pressed & 4) {
+            button = 5;
+        } else if (pressed & 1) {
+            button = 6;
+        } else if (pressed & 2) {
+            button = 7;
+        } else {
+            button = 8;
+        }
+        for (int i = 0; i < 12; i++) {
+            if (D_002B0660[i].Buttons[D_002C7F88[i]] == button) {
+                if (D_002B0660[i].Buttons[++D_002C7F88[i]] == 8) {
+                    *code = D_002B0660[i].Code;
+                    func_001712C8();
+                    D_002C56E8->func_001FAEA0();
+                    return 1;
+                }
+            } else {
+                D_002C7F88[i] = 0;
+            }
+        }
+    }
+    return 1;
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00170B68", func_001714A0__Fi);
 #ifdef SKIP_ASM
@@ -271,9 +472,148 @@ int cFE3DCharSelScreen::func_00171770(int id)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00170B68", func_001717E8);
+INCLUDE_ASM("_Unknown/tu_00170B68", func_00170A90__18cFE3DCharSelScreen);
+#ifdef SKIP_ASM
+// Sets the screen up: the board object with the chosen rider, the locked riders hidden and the items of the
+// riders' unlocks shown.
+void cFE3DCharSelScreen::func_00170A90()
+{
+    func_0016E858(0x182, 8);
+    func_0016E858(0x181, 8);
+    if (UnknownB3C->Unknown46C == 0) {
+        func_0016E858(0x12D, 8);
+    } else {
+        func_0016E858(0x12C, 8);
+    }
+    func_00170030(1, 0xFF);
+    int players = *reinterpret_cast<int*>(reinterpret_cast<char*>(&D_002852F8) + 0x10);
+    if (players < 4 && players >= 0) {
+        func_0016ECA0(D_00280F38, UnknownB3C->Unknown46C, -1);
+    }
+    UnknownB28 = 0;
+    UnknownB2C = reinterpret_cast<int>(D_00281020);
+    int player = UnknownB3C->Unknown46C;
+    D_0027A598.func_001540A8(player, func_00171770(func_0016F348(player)));
+    UnknownB90 = new ("CharSel", 0x10) cFE3DBoardObject(this, UnknownB3C->Unknown46C);
+    func_0017C0E0();
+    func_00171688(UnknownB3C->Unknown46C, UnknownB90);
+    func_0016E990(0x178, 0xC);
+    func_0016E990(0x176, 0xC);
+    func_0016E990(0x177, 0xC);
+    func_0016E990(0x131, 0xC);
+    for (unsigned int i = 0; i < 8; i++) {
+        if (!D_0027A598.func_00154578(D_00280FA0[i].Rider)) {
+            int object = -1;
+            switch (D_00280FA0[i].Item) {
+            case 0x179:
+                object = 0x178;
+                break;
+            case 0x17B:
+                object = 0x176;
+                break;
+            case 0x17C:
+                object = 0x131;
+                break;
+            case 0x17D:
+                object = 0x177;
+                break;
+            }
+            if (object >= 0) {
+                func_0016EAE0(object);
+                func_0016EBB8(D_00280FA0[i].Item);
+                func_0016EB08(D_00280FA0[i].Item);
+            }
+        }
+    }
+    func_0017C2A8(this);
+    for (unsigned int j = 0; j < 8; j++) {
+        if (*reinterpret_cast<int*>(reinterpret_cast<char*>(&D_0027A598) + 0xF8 + D_00280FE0[j].Id * 0xC4)) {
+            func_0016E858(D_00280FE0[j].Object, 9);
+        } else {
+            func_0016E990(D_00280FE0[j].Object, 9);
+        }
+    }
+}
+#endif
 
-INCLUDE_ASM("_Unknown/tu_00170B68", func_00171AF8);
+INCLUDE_ASM("_Unknown/tu_00170B68", func_0016DC60__18cFE3DCharSelScreen);
+#ifdef SKIP_ASM
+// The screen's input: choosing a rider waits for the board object's animations, then leaves; returns the menu's
+// answer.
+int cFE3DCharSelScreen::func_0016DC60()
+{
+    cFE3DScreen::func_0016DC60();
+    cFE3DBoardObject* board = UnknownB90;
+    if (board) {
+        func_00171688(UnknownB3C->Unknown46C, board);
+        board->func_0017BD48();
+        int buttons = func_001703B8(UnknownB3C->Unknown46C);
+        if (UnknownBA0 == 1) {
+            if (board->func_0017AB70()) {
+                board->func_0017ABC8();
+                UnknownBA0 = 2;
+            }
+            if (buttons & 0x880) {
+                UnknownB3C->func_00168030();
+                UnknownB3C->Unknown4F4 = 1;
+                return 4;
+            }
+            return 0;
+        }
+        if (UnknownBA0 == 2) {
+            if (board->func_0017AB70() || (buttons & 0x880)) {
+                UnknownB3C->func_00168030();
+                UnknownB3C->Unknown4F4 = 1;
+                return 4;
+            }
+            return 0;
+        }
+    }
+    int buttons = func_001703D0(UnknownB3C->Unknown46C);
+    D_002C4910 = func_0016F2D8(func_0016F348(UnknownB3C->Unknown46C), UnknownB3C->Unknown46C);
+    if (buttons & 0x880) {
+        for (unsigned int i = 0; i < 8; i++) {
+            if (func_0016F348(UnknownB3C->Unknown46C) != D_00280FA0[i].Item) {
+                continue;
+            }
+            if (D_0027A598.func_00154578(D_00280FA0[i].Rider)) {
+                D_002C56E8->func_001FAEA0();
+                UnknownB30 = 1;
+                func_00170480(UnknownB3C->Unknown46C);
+                UnknownB34 = 1;
+                int player = UnknownB3C->Unknown46C;
+                ASSERT(player < 2);
+                UnknownB3C->Unknown47C[player] = 1;
+                int screen;
+                int value;
+                UnknownB3C->func_00168348(&screen, &value);
+                func_001707A8(screen, value);
+                if (!board || board->func_0017ABA8() != 1) {
+                    UnknownB3C->Unknown4F4 = 1;
+                    return 4;
+                }
+                UnknownBA0 = 1;
+            } else {
+                D_002C56E8->func_001FAFA8();
+            }
+        }
+    } else if (buttons & 0x120) {
+        D_002C56E8->func_001FAEA0();
+        int player = UnknownB3C->Unknown46C;
+        ASSERT(player < 2);
+        reinterpret_cast<int*>(UnknownB3C->Unknown474)[player] = 0;
+        UnknownB3C->func_00168030();
+        return 3;
+    } else if (buttons & 0x10) {
+        D_002C56E8->func_001FAEA0();
+        UnknownB3C->func_00168030();
+        func_001707A8(7, -1);
+        UnknownB3C->Unknown4F4 = 1;
+        return 4;
+    }
+    return 0;
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00170B68", func_00171DC0);
 #ifdef SKIP_ASM

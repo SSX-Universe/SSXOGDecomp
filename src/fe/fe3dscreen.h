@@ -871,6 +871,8 @@ public:
     /* 0xBAC */ int UnknownBAC;
 
     cFE3DCharSelScreen(struct tFE3DModule* module);
+    virtual int func_0016DC60();
+    virtual void func_00170A90();
     virtual void func_0016F8F8();
     virtual void func_0016CF38();
     virtual void func_0016CF98(int arg);
