@@ -207,7 +207,7 @@ void cRailSlideMotion::resolve()
 #endif
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00140AC8", func_00140B10);
+INCLUDE_ASM("_Unknown/tu_00140AC8", resolve__16cRailSlideMotion);
 
 INCLUDE_ASM("_Unknown/tu_00140AC8", writeToReplayFrame__16cRailSlideMotionP14cBxReplayFrame);
 #ifdef SKIP_ASM

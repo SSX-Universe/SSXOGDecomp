@@ -29,23 +29,23 @@ void cPrewindControl::func_001055F0()
         angle = EA::Math::fATan2(Unknown22C.X, Unknown220.X);
     }
     if (Unknown22C.X == 0.0f && Unknown220.X == 0.0f) {
-        Unknown46C0.func_0015FCF8(animations[0][Unknown1DC], 0, 5);
+        Unknown46C0.func_001514E0(animations[0][Unknown1DC], 0, 5);
     } else if (EA::Math::fAbs(angle) > 2.7488935f) {
-        Unknown46C0.func_0015FCF8(animations[1][Unknown1DC], 0, 5);
+        Unknown46C0.func_001514E0(animations[1][Unknown1DC], 0, 5);
     } else if (angle > 1.9634954f) {
-        Unknown46C0.func_0015FCF8(animations[2][Unknown1DC], 0, 5);
+        Unknown46C0.func_001514E0(animations[2][Unknown1DC], 0, 5);
     } else if (angle > 1.1780972f) {
-        Unknown46C0.func_0015FCF8(animations[3][Unknown1DC], 0, 5);
+        Unknown46C0.func_001514E0(animations[3][Unknown1DC], 0, 5);
     } else if (angle > 0.3926991f) {
-        Unknown46C0.func_0015FCF8(animations[4][Unknown1DC], 0, 5);
+        Unknown46C0.func_001514E0(animations[4][Unknown1DC], 0, 5);
     } else if (angle < -1.9634954f) {
-        Unknown46C0.func_0015FCF8(animations[5][Unknown1DC], 0, 5);
+        Unknown46C0.func_001514E0(animations[5][Unknown1DC], 0, 5);
     } else if (angle < -1.1780972f) {
-        Unknown46C0.func_0015FCF8(animations[6][Unknown1DC], 0, 5);
+        Unknown46C0.func_001514E0(animations[6][Unknown1DC], 0, 5);
     } else if (angle < -0.3926991f) {
-        Unknown46C0.func_0015FCF8(animations[7][Unknown1DC], 0, 5);
+        Unknown46C0.func_001514E0(animations[7][Unknown1DC], 0, 5);
     } else {
-        Unknown46C0.func_0015FCF8(animations[8][Unknown1DC], 0, 5);
+        Unknown46C0.func_001514E0(animations[8][Unknown1DC], 0, 5);
     }
 }
 #endif
@@ -66,19 +66,19 @@ void cPrewindControl::func_00105A60(float target, int flip, tBoarderValue* value
 #endif
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0013A380", func_0013A380);
+INCLUDE_ASM("_Unknown/tu_0013A380", update__18cSitAndWaitControlRC11tControlCmd);
 
-INCLUDE_ASM("_Unknown/tu_0013A380", func_0013A420);
+INCLUDE_ASM("_Unknown/tu_0013A380", update__20cGetupFromSitControlRC11tControlCmd);
 
-INCLUDE_ASM("_Unknown/tu_0013A380", func_0013A560);
+INCLUDE_ASM("_Unknown/tu_0013A380", gainFocus__17cGate2BaseControli);
 
-INCLUDE_ASM("_Unknown/tu_0013A380", func_0013A598);
+INCLUDE_ASM("_Unknown/tu_0013A380", update__17cGate2BaseControlRC11tControlCmd);
 
-INCLUDE_ASM("_Unknown/tu_0013A380", func_0013A5F0);
+INCLUDE_ASM("_Unknown/tu_0013A380", gainFocus__22cGateAnticipateControli);
 
-INCLUDE_ASM("_Unknown/tu_0013A380", func_0013A600);
+INCLUDE_ASM("_Unknown/tu_0013A380", update__22cGateAnticipateControlRC11tControlCmd);
 
-INCLUDE_ASM("_Unknown/tu_0013A380", func_0013A770);
+INCLUDE_ASM("_Unknown/tu_0013A380", loseFocus__22cGateAnticipateControli);
 
 INCLUDE_ASM("_Unknown/tu_0013A380", writeToReplayFrame__15cPrewindControlP14cBxReplayFrame);
 #ifdef SKIP_ASM
@@ -115,7 +115,7 @@ void cPrewindControl::readFromReplayFrame(cBxReplayFrame* frame)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0013A380", func_0013A860);
+INCLUDE_ASM("_Unknown/tu_0013A380", update__18cGateLaunchControlRC11tControlCmd);
 
 INCLUDE_ASM("_Unknown/tu_0013A380", func_0013A9F8);
 
@@ -128,4 +128,4 @@ t4Vector func_00105B90(float scale, const t4Vector& a) { return a * scale; }
 #endif
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0013A380", func_0013AA50);
+INCLUDE_ASM("_Unknown/tu_0013A380", gainFocus__18cNaturalAirControli);

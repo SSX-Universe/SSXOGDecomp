@@ -98,7 +98,7 @@ float cGroundMotion::getBoostForce(const tAIUnknown24* surface)
         if (pathFactor >= 0.0f) {
             along += pathFactor * attribute * accel;
         }
-        if (Unknown46C0.func_0015FDD0(0) == 0x221) {
+        if (Unknown46C0.func_001512F0(0) == 0x221) {
             start += attribute * 0.2f * accel;
         }
         force += start < along ? along : start;
@@ -395,4 +395,4 @@ void cGroundMotion::readFromReplayFrame(cBxReplayFrame* frame)
 INCLUDE_ASM("_Unknown/tu_0013F678", _GLOBAL_$I$getSnowForce__13cGroundMotionPC12tAIUnknown24fff);
 
 
-INCLUDE_ASM("_Unknown/tu_0013F678", func_00140A68);
+INCLUDE_ASM("_Unknown/tu_0013F678", resolve__13cStaticMotion);

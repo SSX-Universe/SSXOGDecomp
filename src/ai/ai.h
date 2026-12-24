@@ -205,8 +205,8 @@ public:
     t4Vector func_0015FA40(int layer);
     int func_0015FB08(int id);
     void func_0015FBB8(int id, int mark);
-    int func_0015FCF8(int id, int arg, int frames);
-    int func_0015FDD0(int layer);
+    int func_001514E0(int id, int arg, int frames);
+    int func_001512F0(int layer);
     float func_0015FDE0(int mark, int layer);
     float func_0015FEC8(int layer);
     int func_0015FF40(int layer);

@@ -25,6 +25,85 @@ static tRGB BoarderNavy = tRGB(0.0f, 0.0f, 0.5f);
 #include "ui/overlaydefaults.h"
 #endif
 
+#ifdef SKIP_ASM
+#include "bx/appman.h"
+#include "main/game.h"
+#include "ui/overlayman.h"
+#include "bxassert.h"
+#include "path/pathsys.h"
+extern cPathSys D_0028ACF8;
+#include "path/pathsys.h"
+extern cPathSys D_0028ACF8;
+
+// The part of the game's settings object (D_0027A598 + 0x1278, D_0027B810 by its own symbol) that the mode is in.
+struct tBoarderSettings {
+    /* 0x000 */ char Unknown000[0x278];
+    /* 0x278 */ int Mode;
+};
+extern tBoarderSettings D_0027B810;
+static inline int getMode() { return D_0027B810.Mode; }
+
+// The part of the table of settings and records (D_0027A598) read here.
+struct tBoarderTable {
+    /* 0x0000 */ char Unknown0000[0x14EC];
+    /* 0x14EC */ int Track;
+};
+extern tBoarderTable D_0027A598;
+struct tBoarderCoursePart {
+    /* 0x00 */ char Unknown00[0x74];
+    /* 0x74 */ int Unknown74;
+};
+// tAIUnknownTable::func_00153F58 (main/gametable.h, which cannot be included beside main/gamedata.h): under its
+// mangled name until the two declarations of the class are one.
+extern "C" tBoarderCoursePart* func_00153F58__15tAIUnknownTableii(void* table, int type, int course);
+cBxCamera* func_00189B48(int index);
+
+// What this unit reads of a rider's entry, of the course data (D_00299CC8) and of the AI manager (descriptive names).
+struct tBoarderEntry {
+    /* 0x00 */ char Unknown00[0x12];
+    /* 0x12 */ unsigned char Unknown12;
+    /* 0x13 */ char Unknown13[0xD];
+    /* 0x20 */ unsigned char Unknown20;
+    /* 0x21 */ char Unknown21[7];
+    /* 0x28 */ int Unknown28;
+    /* 0x2C */ int Unknown2C;
+    /* 0x30 */ char Unknown30[0x14];
+    /* 0x44 */ int Unknown44;
+    /* 0x48 */ float Unknown48;
+    /* 0x4C */ char Unknown4C[9];
+    /* 0x55 */ signed char Unknown55;
+};
+struct tBoarderCourseHeader {
+    /* 0x00 */ char Unknown00[0xC];
+    /* 0x0C */ float Unknown0C;
+    /* 0x10 */ float Unknown10;
+    /* 0x14 */ char Unknown14[0x10];
+    /* 0x24 */ int Unknown24;
+    /* 0x28 */ int Unknown28;
+};
+struct tBoarderCourseData {
+    /* 0x000 */ tBoarderCourseHeader* Header;
+    /* 0x004 */ char Unknown004[0xAE0];
+    /* 0xAE4 */ int Unknown0AE4;
+};
+
+struct tBoarderAI {
+    /* 0x00 */ char Unknown00[0x14];
+    /* 0x14 */ float Unknown14;
+};
+struct tUnknown1EE3E8 {
+    void func_001EE6C0(char* name);
+    void func_001EE430();
+};
+extern int D_0027E248[][3][15];
+unsigned int func_002109E0();
+extern "C" {
+void func_0014C020(void* player, float value);
+void func_0014C0F0(void* player);
+void func_0011DF68(cBoarderHandler* handler);
+}
+#endif
+
 union tComputerInput {
     unsigned int Word;
 };
@@ -230,13 +309,13 @@ void cBoarder::func_001050F0()
 #endif
 
 INCLUDE_ASM("ai/boarder", func_001055F8__8cBoarder);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+#ifdef SKIP_ASM
 float cBoarder::func_001055F8()
 {
     if (Unknown114 == 0) {
         return Unknown374;
     }
-    float step = D_00337FB8.func_00197EF0()->Unknown38;
+    float step = D_0028ACF8.func_0019C4D0()->Unknown38;
     if (step <= 0.0f) {
         step = 1.0f;
     }
@@ -289,9 +368,31 @@ static inline t4Vector getZAxis(const t4Matrix& matrix)
 
 INCLUDE_ASM("ai/boarder", func_00105698);
 
-INCLUDE_ASM("ai/boarder", func_001057D0);
+INCLUDE_ASM("ai/boarder", func_001057D0__8cBoarder);
+#ifdef SKIP_ASM
+void cBoarder::func_001057D0()
+{
+    if (Unknown6CF4) {
+        func_0014C020(Unknown6CF4, 1.0f);
+    }
+    if (Unknown6CF8) {
+        func_0014C020(Unknown6CF8, 1.0f);
+    }
+}
+#endif
 
-INCLUDE_ASM("ai/boarder", func_00105828);
+INCLUDE_ASM("ai/boarder", func_00105828__8cBoarder);
+#ifdef SKIP_ASM
+void cBoarder::func_00105828()
+{
+    if (Unknown6CF4) {
+        func_0014C0F0(Unknown6CF4);
+    }
+    if (Unknown6CF8) {
+        func_0014C0F0(Unknown6CF8);
+    }
+}
+#endif
 
 INCLUDE_ASM("ai/boarder", update__8cBoarder);
 #if 0 // SSX Tricky's source: does not compile against this game's headers yet
@@ -953,18 +1054,17 @@ void cBoarder::func_00119220(float height, int avoid)
 INCLUDE_ASM("ai/boarder", func_001071F0);
 
 INCLUDE_ASM("ai/boarder", func_00107348__8cBoarderff);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+#ifdef SKIP_ASM
 void cBoarder::func_00107348(float first, float second)
 {
-    if (Unknown418 < 0 && func_00196858(Unknown57A4, Unknown344)) {
+    if (Unknown418 < 0 && Unknown57A4->func_0019C170(Unknown344)) {
         if (first < 0.0f) {
             first = 0.0f;
         }
-        Unknown5AE0->cResetWaitControlState::Unknown0C = second;
         Unknown5AE0->cResetWaitControlState::Unknown10 = first;
-        Unknown5AE0->cResetWaitControlState::Unknown14 = -1;
+        Unknown5AE0->cResetWaitControlState::Unknown0C = second;
         func_0010B340(4);
-        func_0010B330(0x16);
+        func_0010B330(0x17);
     }
 }
 #endif
@@ -1212,10 +1312,10 @@ void cBoarder::func_00107A68()
 #endif
 
 INCLUDE_ASM("ai/boarder", func_00107A88__8cBoarderi);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+#ifdef SKIP_ASM
 void cBoarder::func_00107A88(int flag)
 {
-    D_00337C58->Unknown730->Unknown38->func_001A7848(0, -1);
+    D_002852F8.getGame()->Unknown38->func_001A32B0(0, -1);
     if (flag) {
         func_0010B330(8);
     } else {
@@ -1244,7 +1344,7 @@ static inline t4Matrix* getMatrices(cUnknown205018* bones)
 void cBoarder::func_0011A840(int countdown)
 {
     func_001050F0();
-    Unknown46C0.func_0015FCF8(0x1FF, 0, 5);
+    Unknown46C0.func_001514E0(0x1FF, 0, 5);
     Unknown46C0.func_0015F390(1.0f);
     t4Matrix matrix;
     matrix = t4Matrix::Identity;
@@ -1260,17 +1360,17 @@ void cBoarder::func_0011A840(int countdown)
     Unknown1B4 = Unknown464->Unknown40;
     setDirection(&Unknown46C0, Unknown1B4, Unknown1B4 ? 3.1415927f : 0.0f);
     if (countdown) {
-        Unknown46C0.func_0015FCF8(0x1FC, 0, 5);
+        Unknown46C0.func_001514E0(0x1FC, 0, 5);
         Unknown238.clear();
         Unknown1C0 = func_0010AF30();
     } else {
-        Unknown46C0.func_0015FCF8(0, 0, 5);
+        Unknown46C0.func_001514E0(0, 0, 5);
         Unknown1C0 = 0.0f;
     }
     if (Unknown464->Unknown3C == 2 || Unknown464->Unknown3C == 0xB) {
-        Unknown46C0.func_0015FCF8(0x2F4, 0, 5);
+        Unknown46C0.func_001514E0(0x2F4, 0, 5);
     } else {
-        Unknown46C0.func_0015FCF8(0x2F0, 0, 5);
+        Unknown46C0.func_001514E0(0x2F0, 0, 5);
     }
 }
 #endif
@@ -1288,18 +1388,25 @@ void cBoarder::func_0011AFA8()
 #endif
 #endif
 
-INCLUDE_ASM("ai/boarder", func_00107AF0);
+INCLUDE_ASM("ai/boarder", func_00107AF0__8cBoarderi);
 
 INCLUDE_ASM("ai/boarder", func_00107BC8);
 
-INCLUDE_ASM("ai/boarder", func_00107C60);
+INCLUDE_ASM("ai/boarder", func_00107C60__8cBoarder);
+#ifdef SKIP_ASM
+void cBoarder::func_00107C60()
+{
+    reinterpret_cast<tBoarderEntry*>(Unknown464)->Unknown28 = Unknown1B8;
+    Unknown448 = 1.0f;
+}
+#endif
 
 INCLUDE_ASM("ai/boarder", func_00107C80__8cBoarder);
 #ifdef SKIP_ASM
 void cBoarder::func_00107C80()
 {
-    func_0010B330(0x15);
-    func_0011A840(0);
+    func_0010B330(0x16);
+    func_00107AF0(1);
 }
 #endif
 
@@ -1369,7 +1476,7 @@ cBoarderHandler::cBoarderHandler(short bucket) : cBxSortObjNode(bucket, 0x3EF)
 #endif
 #endif
 
-INCLUDE_ASM("ai/boarder", func_00107CB0);
+INCLUDE_ASM("ai/boarder", func_00107CB0__8cBoarderf);
 
 INCLUDE_ASM("ai/boarder", func_00107DB8);
 
@@ -1402,7 +1509,6 @@ void cBoarderHandler::func_00109010(int next)
         cGroundMotion::loseFocus(next);
         break;
     case 3:
-        cRailSlideMotion::loseFocus(next);
         break;
     case 4:
         break;
@@ -1418,6 +1524,8 @@ void cBoarderHandler::func_00109010(int next)
 
 INCLUDE_ASM("ai/boarder", func_00109068__15cBoarderHandleri);
 #ifdef SKIP_ASM
+// cRailSlideMotion::loseFocus is what the symbol list calls the function retail calls here; by its place it is that
+// class's gainFocus.
 void cBoarderHandler::func_00109068(int previous)
 {
     switch (Unknown424) {
@@ -1430,7 +1538,7 @@ void cBoarderHandler::func_00109068(int previous)
         cGroundMotion::gainFocus(previous);
         break;
     case 3:
-        cRailSlideMotion::gainFocus(previous);
+        cRailSlideMotion::loseFocus(previous);
         break;
     case 4:
         break;
@@ -1493,6 +1601,8 @@ void cBoarderHandler::func_00109198(int next)
     switch (Unknown428) {
     case 0:
         break;
+    case 1:
+        break;
     case 2:
         cBumpControl::loseFocus(next);
         break;
@@ -1505,8 +1615,14 @@ void cBoarderHandler::func_00109198(int next)
     case 5:
         cFakieCruiseControl::loseFocus(next);
         break;
+    case 6:
+        break;
+    case 7:
+        break;
     case 8:
         cGateAnticipateControl::loseFocus(next);
+        break;
+    case 9:
         break;
     case 10:
         cJumpControl::loseFocus(next);
@@ -1517,6 +1633,8 @@ void cBoarderHandler::func_00109198(int next)
     case 12:
         cLandNormalControl::loseFocus(next);
         break;
+    case 13:
+        break;
     case 14:
         cPrewindControl::loseFocus(next);
         break;
@@ -1526,13 +1644,21 @@ void cBoarderHandler::func_00109198(int next)
     case 16:
         cSpinControl::loseFocus(next);
         break;
+    case 17:
+        break;
+    case 18:
+        break;
     case 19:
-        cWipeOutControl::loseFocus(next);
         break;
     case 20:
+        cWipeOutControl::loseFocus(next);
+        break;
+    case 21:
         cWipeOutRecoverControl::loseFocus(next);
         break;
     case 22:
+        break;
+    case 23:
         cResetWaitControl::loseFocus(next);
         break;
     }
@@ -1546,6 +1672,8 @@ void cBoarderHandler::func_00109240(int previous)
     switch (Unknown428) {
     case 0:
         break;
+    case 1:
+        break;
     case 2:
         cBumpControl::gainFocus(previous);
         break;
@@ -1554,6 +1682,8 @@ void cBoarderHandler::func_00109240(int previous)
         break;
     case 4:
         cChangeFakieControl::gainFocus(previous);
+        break;
+    case 5:
         break;
     case 6:
         cFinishLineControl::gainFocus(previous);
@@ -1565,7 +1695,8 @@ void cBoarderHandler::func_00109240(int previous)
         cGateAnticipateControl::gainFocus(previous);
         break;
     case 9:
-        cGateLaunchControl::gainFocus(previous);
+        break;
+    case 10:
         break;
     case 11:
         cLandHardControl::gainFocus(previous);
@@ -1585,13 +1716,22 @@ void cBoarderHandler::func_00109240(int previous)
     case 16:
         cSpinControl::gainFocus(previous);
         break;
+    case 17:
+        break;
+    case 18:
+        break;
     case 19:
+        cUnknown7E0Control::gainFocus(previous);
+        break;
+    case 20:
         cWipeOutControl::gainFocus(previous);
         break;
     case 21:
-        cLessonWaitControl::gainFocus(previous);
         break;
     case 22:
+        cLessonWaitControl::gainFocus(previous);
+        break;
+    case 23:
         cResetWaitControl::gainFocus(previous);
         break;
     }
@@ -1660,15 +1800,18 @@ void cBoarderHandler::func_001092F8(const tControlCmd& cmd)
         cGetupFromSitControl::update(cmd);
         break;
     case 19:
-        cWipeOutControl::update(cmd);
+        cUnknown7E0Control::update(cmd);
         break;
     case 20:
-        cWipeOutRecoverControl::update(cmd);
+        cWipeOutControl::update(cmd);
         break;
     case 21:
-        cLessonWaitControl::update(cmd);
+        cWipeOutRecoverControl::update(cmd);
         break;
     case 22:
+        cLessonWaitControl::update(cmd);
+        break;
+    case 23:
         cResetWaitControl::update(cmd);
         break;
     }
@@ -1680,7 +1823,7 @@ INCLUDE_ASM("ai/boarder", func_001093E8__8cBoarder);
 cBxCamera* cBoarder::func_001093E8()
 {
     if (Unknown38 != -1) {
-        return func_00181470(Unknown38);
+        return func_00189B48(Unknown38);
     }
     return 0;
 }
@@ -1691,7 +1834,7 @@ INCLUDE_ASM("ai/boarder", func_00109420__8cBoarder);
 bool cBoarder::func_00109420()
 {
     if (Unknown464 != 0) {
-        return Unknown464->Unknown66 == -1;
+        return reinterpret_cast<tBoarderEntry*>(Unknown464)->Unknown55 == -1;
     }
     return true;
 }
@@ -1771,7 +1914,7 @@ void cBoarder::func_00109448(const t4Vector& position, const t4Vector& velocity,
     } else if (height > 0.0f) {
         func_0010B340(1);
         func_0010B330(13);
-        Unknown46C0.func_0015FCF8(0x223, 0, 5);
+        Unknown46C0.func_001514E0(0x223, 0, 5);
         Unknown57B0.func_00123B10();
         Unknown1E8 = 3;
     } else {
@@ -1864,20 +2007,22 @@ void cBoarder::func_001099F0(bool first, bool second)
 #endif
 
 INCLUDE_ASM("ai/boarder", func_00109C50__8cBoarder);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+#ifdef SKIP_ASM
 int cBoarder::func_00109C50()
 {
-    int* row = D_00333098[Unknown464->Unknown5C][Unknown464->Unknown44];
-    return row[(func_0023D4D8() % 15) * 4];
+    tBoarderEntry* entry = reinterpret_cast<tBoarderEntry*>(Unknown464);
+    int* row = D_0027E248[entry->Unknown44][entry->Unknown2C];
+    return row[func_002109E0() % 15];
 }
 #endif
 
 INCLUDE_ASM("ai/boarder", func_00109CC0__8cBoarder);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+#ifdef SKIP_ASM
 int cBoarder::func_00109CC0()
 {
-    int* row = D_00333098[Unknown464->Unknown5C][Unknown464->Unknown44];
-    return row[(func_0023D4D8() & 3) * 4];
+    tBoarderEntry* entry = reinterpret_cast<tBoarderEntry*>(Unknown464);
+    int* row = D_0027E248[entry->Unknown44][entry->Unknown2C];
+    return row[func_002109E0() & 3];
 }
 #endif
 
@@ -1903,13 +2048,27 @@ static inline int getCellAt(const cAIUnknownRefMan& man, float x, float y)
         EA::Math::floatToInt((y - table->Unknown08 + table->Unknown28) / table->Unknown28) - 1);
 }
 
-INCLUDE_ASM("ai/boarder", func_00109D20);
+INCLUDE_ASM("ai/boarder", func_00109D20__8cBoarderPc);
+#ifdef SKIP_ASM
+void cBoarder::func_00109D20(char* name)
+{
+    reinterpret_cast<tUnknown1EE3E8*>(&Unknown79C)->func_001EE6C0(name);
+}
+#endif
 
 INCLUDE_ASM("ai/boarder", func_00109D28__8cBoarder);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+#ifdef SKIP_ASM
 void cBoarder::func_00109D28()
 {
-    Unknown16C = getCellAt(D_00346488.Resolver.RefMan, Unknown140.Vector.X, Unknown140.Vector.Y);
+    tBoarderCourseData* data = reinterpret_cast<tBoarderCourseData*>(&D_00299CC8);
+    float x = Unknown140.Vector.X;
+    float y = Unknown140.Vector.Y;
+    tBoarderCourseHeader* header = data->Header;
+    int column = EA::Math::floatToInt((x - header->Unknown0C + header->Unknown24) / header->Unknown24) - 1;
+    int row = EA::Math::floatToInt((y - header->Unknown10 + header->Unknown24) / header->Unknown24) - 1;
+    int cell = row * header->Unknown28 + column;
+    ASSERT(cell >= 0 && cell < data->Unknown0AE4);
+    Unknown16C = cell;
 }
 #endif
 
@@ -1931,7 +2090,7 @@ void cBoarder::func_00109DA8()
     if (speed < 138.88889f) {
         id = 0x2F0;
         if (Unknown464->Unknown3C == 2 || Unknown464->Unknown3C == 0xB) {
-            int current = Unknown46C0.func_0015FDD0(0);
+            int current = Unknown46C0.func_001512F0(0);
             if (current == 0 || current == 0x1FE || current == 0x1FD || current == 0x1FC) {
                 id = 0x2F4;
             }
@@ -1954,8 +2113,8 @@ void cBoarder::func_00109DA8()
             }
         }
     }
-    if (id != Unknown46C0.func_0015FDD0(2)) {
-        Unknown46C0.func_0015FCF8(id, 0, 5);
+    if (id != Unknown46C0.func_001512F0(2)) {
+        Unknown46C0.func_001514E0(id, 0, 5);
     }
 }
 #endif
@@ -1964,8 +2123,9 @@ INCLUDE_ASM("ai/boarder", func_0010A030__8cBoarder);
 #ifdef SKIP_ASM
 float cBoarder::func_0010A030()
 {
-    float scale = Unknown464->Unknown1E * (Unknown464->Unknown0E[4] * 2.1457789f * (1.0f / 255.0f) + 0.79599f);
-    return Unknown130 * 7.999995f * scale + scale;
+    tBoarderEntry* entry = reinterpret_cast<tBoarderEntry*>(Unknown464);
+    float scale = entry->Unknown20 * (entry->Unknown12 * 2.1457789f * (1.0f / 255.0f) + 0.79599f);
+    return Unknown130 * 7.4999957f * scale + scale;
 }
 #endif
 
@@ -2110,29 +2270,29 @@ void cBoarder::func_0011DB00(t4Vector& axis, float& angle)
 INCLUDE_ASM("ai/boarder", func_0010A2C0);
 
 INCLUDE_ASM("ai/boarder", func_0010ABB0__8cBoarderi);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+#ifdef SKIP_ASM
 void cBoarder::func_0010ABB0(int points)
 {
-    switch (D_0032DE8C) {
+    switch (getMode()) {
     case 3:
     case 5:
-        func_0011B018(Unknown5820.func_00155B10(points));
+        func_00107CB0(getScoring()->func_00136C88(points));
         break;
     }
 }
 #endif
 
 INCLUDE_ASM("ai/boarder", func_0010AC10__8cBoarderf);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+#ifdef SKIP_ASM
 void cBoarder::func_0010AC10(float value)
 {
-    if (D_0032DE8C == 3 || D_0032DE8C == 5) {
+    if (getMode() == 3 || getMode() == 5) {
         if (Unknown424 == 1 || Unknown424 == 3) {
-            Unknown5820.func_00155CD0(value);
+            getScoring()->func_00136EC8(value);
         }
     }
     if (Unknown41C == 1) {
-        D_00343050->func_00219D70(value);
+        D_002C56E8->func_00201DC0(value);
     }
 }
 #endif
@@ -2165,14 +2325,14 @@ void cBoarder::func_0010ACA8(int amount)
 #endif
 
 INCLUDE_ASM("ai/boarder", func_0010AE08__8cBoarderf);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+#ifdef SKIP_ASM
 void cBoarder::func_0010AE08(float value)
 {
-    if (D_0032DE8C == 3 || D_0032DE8C == 5) {
-        Unknown5820.func_00155BB8(value);
-        D_00337C58->Unknown730->Unknown1C->Unknown08 += value;
+    if (getMode() == 3 || getMode() == 5) {
+        getScoring()->func_00136D20(value);
+        reinterpret_cast<tBoarderAI*>(D_002852F8.getGame()->Unknown1C)->Unknown14 += value;
     }
-    D_00343050->func_00219FC0(value);
+    D_002C56E8->func_00201FE0(value);
 }
 #endif
 
@@ -2197,17 +2357,17 @@ INCLUDE_ASM("ai/boarder", func_0010AEC0__8cBoarderf);
 #ifdef SKIP_ASM
 void cBoarder::func_0010AEC0(float value)
 {
-    if (D_0032DE8C == 3 || D_0032DE8C == 5) {
-        func_0011B018(value);
+    if (getMode() == 3 || getMode() == 5) {
+        func_00107CB0(value);
     }
 }
 #endif
 
 INCLUDE_ASM("ai/boarder", func_0010AEF0__8cBoarder);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+#ifdef SKIP_ASM
 void cBoarder::func_0010AEF0()
 {
-    Unknown5820.func_00156DE0(D_0032DE8C == 0);
+    getScoring()->func_00137A48(getMode() == 0);
 }
 #endif
 
@@ -2222,13 +2382,21 @@ void cBoarder::func_0011E9A0()
 #endif
 #endif
 
-INCLUDE_ASM("ai/boarder", func_0010AF08);
+INCLUDE_ASM("ai/boarder", func_0010AF08__8cBoarder);
+#ifdef SKIP_ASM
+void cBoarder::func_0010AF08()
+{
+    if (getMode() == 0) {
+        getScoring()->func_00136F98();
+    }
+}
+#endif
 
 INCLUDE_ASM("ai/boarder", func_0010AF30__8cBoarder);
 #ifdef SKIP_ASM
 float cBoarder::func_0010AF30()
 {
-    return Unknown464->Unknown60 * -100.0f + 75.0f;
+    return 71.0f / reinterpret_cast<tBoarderEntry*>(Unknown464)->Unknown48 - 80.0f;
 }
 #endif
 
@@ -2236,7 +2404,7 @@ INCLUDE_ASM("ai/boarder", func_0010AF58__8cBoarder);
 #ifdef SKIP_ASM
 float cBoarder::func_0010AF58()
 {
-    return Unknown464->Unknown60 * 90.0f - 90.0f;
+    return reinterpret_cast<tBoarderEntry*>(Unknown464)->Unknown48 * 90.0f - 90.0f;
 }
 #endif
 
@@ -2254,12 +2422,9 @@ int cBoarder::func_0010AF80()
 {
     int value = Unknown418;
     if (value < 0) {
-        value = D_00337C58->Unknown730->Unknown1C->Unknown08 * 100.0f;
+        value = EA::Math::floatToInt(reinterpret_cast<tBoarderAI*>(D_002852F8.getGame()->Unknown1C)->Unknown14 * 100.0f);
     }
-    if (value < 0) {
-        return 0;
-    }
-    return value;
+    return value > -1 ? value : 0;
 }
 #endif
 
@@ -2498,8 +2663,8 @@ INCLUDE_ASM("ai/boarder", func_0010B1F0__8cBoarder);
 #ifdef SKIP_ASM
 bool cBoarder::func_0010B1F0()
 {
-    tAIUnknownCoursePart* part = D_0032B390.func_00163468(0, D_0032B390.Roster.Unknown31C);
-    return func_0010B140() < part->Entries[part->Count - 1].Unknown10;
+    tBoarderCoursePart* part = func_00153F58__15tAIUnknownTableii(&D_0027A598, 0, D_0027A598.Track);
+    return func_0010B140() < part->Unknown74;
 }
 #endif
 
@@ -2616,10 +2781,10 @@ void cBoarderHandler::update()
 #endif
 
 INCLUDE_ASM("ai/boarder", func_0010B358__15cBoarderHandler);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+#ifdef SKIP_ASM
 void cBoarderHandler::func_0010B358()
 {
-    func_001364D0();
+    func_0011DF68(this);
 }
 #endif
 
@@ -2754,7 +2919,7 @@ INCLUDE_ASM("ai/boarder", func_0010DB30__8cBoarderi);
 #ifdef SKIP_ASM
 bool cBoarder::func_0010DB30(int type)
 {
-    return type != 6 && type != 10;
+    return type != 6 && type != 9 && type != 10;
 }
 #endif
 
@@ -2787,26 +2952,23 @@ void cBoarder::func_00122D40(int value)
 #endif
 
 INCLUDE_ASM("ai/boarder", func_0010DB80__8cBoarder);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-int cBoarder::func_0010DB80()
+#ifdef SKIP_ASM
+void cBoarder::func_0010DB80()
 {
-    return Unknown5AE8;
 }
 #endif
 
 INCLUDE_ASM("ai/boarder", func_0010DB88__8cBoarderi);
 #ifdef SKIP_ASM
-void cBoarder::func_0010DB88(int value)
+void cBoarder::func_0010DB88(int)
 {
-    Unknown5AE8 = value;
 }
 #endif
 
 INCLUDE_ASM("ai/boarder", func_0010DB90__8cBoarder);
 #ifdef SKIP_ASM
-int cBoarder::func_0010DB90()
+void cBoarder::func_0010DB90(float)
 {
-    return Unknown5AE4;
 }
 #endif
 
@@ -2999,7 +3161,7 @@ INCLUDE_ASM("ai/boarder", func_0010DDF0__14cBroadPhaseBoxP6t4vect);
 #ifdef SKIP_ASM
 void cBroadPhaseBox::func_0010DDF0(t4vect* box)
 {
-    func_001507E8(this, box, box + 1);
+    func_00132F10(box, box + 1);
 }
 #endif
 

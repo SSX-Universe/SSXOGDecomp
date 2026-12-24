@@ -49,7 +49,7 @@ void cRailSlideControl::gainFocus(int previous)
             Unknown46C0.func_0015EEF8(1.5707964f);
             Unknown46C0.setHeadingOffset(1.5707964f);
         }
-        Unknown46C0.func_0015FCF8(0x257, 0, 5);
+        Unknown46C0.func_001514E0(0x257, 0, 5);
     } else if (Unknown1DC == 3) {
         if (Unknown420 == 2 && Unknown464->Unknown40) {
             if (!Unknown1B4) {
@@ -72,7 +72,7 @@ void cRailSlideControl::gainFocus(int previous)
             Unknown46C0.func_0015EEF8(-1.5707964f);
             Unknown46C0.setHeadingOffset(-1.5707964f);
         }
-        Unknown46C0.func_0015FCF8(0x256, 0, 5);
+        Unknown46C0.func_001514E0(0x256, 0, 5);
     } else if (Unknown1DC == 2) {
         if (Unknown420 == 2) {
             if (Unknown464->Unknown40) {
@@ -93,7 +93,7 @@ void cRailSlideControl::gainFocus(int previous)
             Unknown46C0.func_0015EEF8(3.1415927f);
             Unknown46C0.setHeadingOffset(3.1415927f);
         }
-        Unknown46C0.func_0015FCF8(0x255, 0, 5);
+        Unknown46C0.func_001514E0(0x255, 0, 5);
     } else {
         if (Unknown420 == 2 && Unknown464->Unknown40) {
             if (!Unknown1B4) {
@@ -106,7 +106,7 @@ void cRailSlideControl::gainFocus(int previous)
             Unknown46C0.func_0015EEF8(3.1415927f);
             Unknown46C0.setHeadingOffset(0.0f);
         }
-        Unknown46C0.func_0015FCF8(0x254, 0, 5);
+        Unknown46C0.func_001514E0(0x254, 0, 5);
     }
     func_00106DC0(this);
 }
@@ -114,7 +114,7 @@ void cRailSlideControl::gainFocus(int previous)
 #endif
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0013DB40", func_0013DB40);
+INCLUDE_ASM("_Unknown/tu_0013DB40", gainFocus__17cRailSlideControli);
 
 INCLUDE_ASM("_Unknown/tu_0013DB40", update__17cRailSlideControlRC11tControlCmd);
 #if 0 // SSX Tricky's source: does not compile against this game's headers yet
@@ -164,7 +164,7 @@ void cRailSlideControl::loseFocus(int next)
 #endif
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0013DB40", func_0013E110);
+INCLUDE_ASM("_Unknown/tu_0013DB40", loseFocus__17cRailSlideControli);
 
 INCLUDE_ASM("_Unknown/tu_0013DB40", func_0013E120__17cRailSlideControl);
 #if 0 // SSX Tricky's source: does not compile against this game's headers yet
@@ -175,7 +175,7 @@ void cRailSlideControl::func_0013E120()
         break;
     case 3:
         Unknown1DC = 1;
-        Unknown46C0.func_0015FCF8(0x254, 0, 5);
+        Unknown46C0.func_001514E0(0x254, 0, 5);
         break;
     case 4:
         if (Unknown420 == 2) {
@@ -189,15 +189,15 @@ void cRailSlideControl::func_0013E120()
             Unknown46C0.Unknown014 = 1;
         }
         Unknown1DC = 2;
-        Unknown46C0.func_0015FCF8(0x255, 0, 5);
+        Unknown46C0.func_001514E0(0x255, 0, 5);
         break;
     case 2:
         Unknown1DC = 3;
-        Unknown46C0.func_0015FCF8(0x256, 0, 5);
+        Unknown46C0.func_001514E0(0x256, 0, 5);
         break;
     case 1:
         Unknown1DC = 4;
-        Unknown46C0.func_0015FCF8(0x257, 0, 5);
+        Unknown46C0.func_001514E0(0x257, 0, 5);
         break;
     }
     func_00106DC0(this);
@@ -225,7 +225,7 @@ void cRailSlideControl::func_00107730(int arg)
             } else {
                 Unknown46C0.setHeadingOffset(-1.5707964f);
             }
-            Unknown46C0.func_0015FCF8(0x258, 0, 5);
+            Unknown46C0.func_001514E0(0x258, 0, 5);
             cRailSlideControlState::Unknown08 = 2;
             break;
         case 2:
@@ -238,7 +238,7 @@ void cRailSlideControl::func_00107730(int arg)
                 Unknown46C0.func_0015EF48(0);
                 Unknown46C0.setHeadingOffset(1.5707964f);
             }
-            Unknown46C0.func_0015FCF8(0x25B, 0, 5);
+            Unknown46C0.func_001514E0(0x25B, 0, 5);
             cRailSlideControlState::Unknown08 = 1;
             break;
         case 3:
@@ -247,7 +247,7 @@ void cRailSlideControl::func_00107730(int arg)
             } else {
                 Unknown46C0.setHeadingOffset(3.1415927f);
             }
-            Unknown46C0.func_0015FCF8(0x25D, 0, 5);
+            Unknown46C0.func_001514E0(0x25D, 0, 5);
             cRailSlideControlState::Unknown08 = 4;
             break;
         case 4:
@@ -256,7 +256,7 @@ void cRailSlideControl::func_00107730(int arg)
             } else {
                 Unknown46C0.setHeadingOffset(0.0f);
             }
-            Unknown46C0.func_0015FCF8(0x25E, 0, 5);
+            Unknown46C0.func_001514E0(0x25E, 0, 5);
             cRailSlideControlState::Unknown08 = 3;
             break;
         }
@@ -272,7 +272,7 @@ void cRailSlideControl::func_00107730(int arg)
             } else {
                 Unknown46C0.setHeadingOffset(1.5707964f);
             }
-            Unknown46C0.func_0015FCF8(0x25A, 0, 5);
+            Unknown46C0.func_001514E0(0x25A, 0, 5);
             cRailSlideControlState::Unknown08 = 1;
             break;
         case 2:
@@ -285,7 +285,7 @@ void cRailSlideControl::func_00107730(int arg)
                 Unknown46C0.func_0015EF48(0);
                 Unknown46C0.setHeadingOffset(-1.5707964f);
             }
-            Unknown46C0.func_0015FCF8(0x259, 0, 5);
+            Unknown46C0.func_001514E0(0x259, 0, 5);
             cRailSlideControlState::Unknown08 = 2;
             break;
         case 3:
@@ -294,7 +294,7 @@ void cRailSlideControl::func_00107730(int arg)
             } else {
                 Unknown46C0.setHeadingOffset(0.0f);
             }
-            Unknown46C0.func_0015FCF8(0x25C, 0, 5);
+            Unknown46C0.func_001514E0(0x25C, 0, 5);
             cRailSlideControlState::Unknown08 = 3;
             break;
         case 4:
@@ -303,7 +303,7 @@ void cRailSlideControl::func_00107730(int arg)
             } else {
                 Unknown46C0.setHeadingOffset(3.1415927f);
             }
-            Unknown46C0.func_0015FCF8(0x25F, 0, 5);
+            Unknown46C0.func_001514E0(0x25F, 0, 5);
             cRailSlideControlState::Unknown08 = 4;
             break;
         }

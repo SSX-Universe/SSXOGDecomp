@@ -28,7 +28,7 @@ void cWipeOutControl::update(const tControlCmd& cmd)
 #endif
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0013E580", func_0013E5B0);
+INCLUDE_ASM("_Unknown/tu_0013E580", update__15cWipeOutControlRC11tControlCmd);
 
 INCLUDE_ASM("_Unknown/tu_0013E580", loseFocus__15cWipeOutControli);
 #ifdef SKIP_ASM
@@ -43,7 +43,7 @@ INCLUDE_ASM("_Unknown/tu_0013E580", update__22cWipeOutRecoverControlRC11tControl
 //   differ in code (216 bytes for 200); the control classes and the rider in src/ai/ still have SSX Tricky's layout.
 void cWipeOutRecoverControl::update(const tControlCmd& cmd)
 {
-    int id = Unknown46C0.func_0015FDD0(0);
+    int id = Unknown46C0.func_001512F0(0);
     if (id == 0x1FF || id == 0x221) {
         func_0010B330(3);
         func_0010B340(2);
@@ -68,6 +68,6 @@ void cWipeOutRecoverControl::loseFocus(int next)
 #endif
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0013E580", func_0013E710);
+INCLUDE_ASM("_Unknown/tu_0013E580", loseFocus__22cWipeOutRecoverControli);
 
 INCLUDE_ASM("_Unknown/tu_0013E580", func_0013E758);

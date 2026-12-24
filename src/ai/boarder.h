@@ -45,6 +45,17 @@ public:
     // function in line that returns them does.
     tAIUnknown5894& getUnknown83D0() { return Unknown83D0; }
 
+    // Descriptive name: the scoring state at 0x8370 (SSX Tricky's member Unknown5820).
+    cAIUnknown5820* getScoring() { return reinterpret_cast<cAIUnknown5820*>(UnknownPad8370); }
+
+    // This game's functions.
+    void func_00105828();
+    void func_001057D0();
+    void func_00107C60();
+    void func_00109D20(char* name);
+    void func_00107CB0(float value);
+    void func_00107AF0(int arg);
+    void func_0010AF08();
     cBoarder();
     virtual ~cBoarder();
     virtual void update();

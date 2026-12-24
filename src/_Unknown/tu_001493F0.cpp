@@ -497,13 +497,13 @@ void cUnknown151928::func_001512D8(tUnknownPointers* to)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001493F0", func_001512F0);
+INCLUDE_ASM("_Unknown/tu_001493F0", func_001512F0__14cAIUnknown46C0i);
 
 INCLUDE_ASM("_Unknown/tu_001493F0", func_00151390);
 
 INCLUDE_ASM("_Unknown/tu_001493F0", func_00151438);
 
-INCLUDE_ASM("_Unknown/tu_001493F0", func_001514E0);
+INCLUDE_ASM("_Unknown/tu_001493F0", func_001514E0__14cAIUnknown46C0iii);
 
 INCLUDE_ASM("_Unknown/tu_001493F0", func_00151588);
 

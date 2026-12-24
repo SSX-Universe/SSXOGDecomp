@@ -540,6 +540,9 @@ public:
 // its functions are func_0013BDE0, func_0013BE88, func_0013CB20 and func_0013CB48). Checked: its place and size.
 class cUnknown7E0Control : virtual public cBoarder {
 public:
+    void gainFocus(int previous);
+    void update(const tControlCmd& cmd);
+
     /* 0x00 */ char Unknown00[0x38];
 };
 
@@ -623,6 +626,7 @@ public:
     tBoarderRenderVector* func_0011EDB8();
     tBoarderRenderVector* func_0011EDC0();
     void func_0011EDC8();
+    void func_0010B358();
 };
 
 void func_00106DC0(cBoarder* rider); // empty

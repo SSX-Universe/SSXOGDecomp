@@ -13,72 +13,72 @@ void cSpinControl::func_00102800()
 {
     cAIUnknown46C0* animation = &Unknown46C0;
     animation->Unknown018 = Unknown464->Unknown0E[12] * 0.6741781f * (1.0f / 255.0f) + 0.5449139f;
-    switch (animation->func_0015FDD0(0)) {
+    switch (animation->func_001512F0(0)) {
     case 0x227:
-        Unknown46C0.func_0015FCF8(0x237, 0, 5);
+        Unknown46C0.func_001514E0(0x237, 0, 5);
         break;
     case 0x226:
-        Unknown46C0.func_0015FCF8(0x236, 0, 5);
+        Unknown46C0.func_001514E0(0x236, 0, 5);
         break;
     case 0x228:
-        Unknown46C0.func_0015FCF8(0x238, 0, 5);
+        Unknown46C0.func_001514E0(0x238, 0, 5);
         break;
     case 0x229:
-        Unknown46C0.func_0015FCF8(0x239, 0, 5);
+        Unknown46C0.func_001514E0(0x239, 0, 5);
         break;
     case 0x22A:
-        Unknown46C0.func_0015FCF8(0x23A, 0, 5);
+        Unknown46C0.func_001514E0(0x23A, 0, 5);
         break;
     case 0x22B:
-        Unknown46C0.func_0015FCF8(0x23B, 0, 5);
+        Unknown46C0.func_001514E0(0x23B, 0, 5);
         break;
     case 0x22D:
-        Unknown46C0.func_0015FCF8(0x23D, 0, 5);
+        Unknown46C0.func_001514E0(0x23D, 0, 5);
         break;
     case 0x270:
-        Unknown46C0.func_0015FCF8(0x23D, 0, 5);
+        Unknown46C0.func_001514E0(0x23D, 0, 5);
         break;
     case 0x272:
-        Unknown46C0.func_0015FCF8(0x237, 0, 5);
+        Unknown46C0.func_001514E0(0x237, 0, 5);
         break;
     case 0x273:
-        Unknown46C0.func_0015FCF8(0x236, 0, 5);
+        Unknown46C0.func_001514E0(0x236, 0, 5);
         break;
     case 0x274:
-        Unknown46C0.func_0015FCF8(0x23D, 0, 5);
+        Unknown46C0.func_001514E0(0x23D, 0, 5);
         break;
     case 0x276:
-        Unknown46C0.func_0015FCF8(0x237, 0, 5);
+        Unknown46C0.func_001514E0(0x237, 0, 5);
         break;
     case 0x277:
-        Unknown46C0.func_0015FCF8(0x236, 0, 5);
+        Unknown46C0.func_001514E0(0x236, 0, 5);
         break;
     case 0x22F:
-        Unknown46C0.func_0015FCF8(0x237, 0, 5);
+        Unknown46C0.func_001514E0(0x237, 0, 5);
         break;
     case 0x22E:
-        Unknown46C0.func_0015FCF8(0x236, 0, 5);
+        Unknown46C0.func_001514E0(0x236, 0, 5);
         break;
     case 0x230:
-        Unknown46C0.func_0015FCF8(0x238, 0, 5);
+        Unknown46C0.func_001514E0(0x238, 0, 5);
         break;
     case 0x231:
-        Unknown46C0.func_0015FCF8(0x239, 0, 5);
+        Unknown46C0.func_001514E0(0x239, 0, 5);
         break;
     case 0x232:
-        Unknown46C0.func_0015FCF8(0x23A, 0, 5);
+        Unknown46C0.func_001514E0(0x23A, 0, 5);
         break;
     case 0x233:
-        Unknown46C0.func_0015FCF8(0x23B, 0, 5);
+        Unknown46C0.func_001514E0(0x23B, 0, 5);
         break;
     case 0x22C:
     case 0x234:
     case 0x271:
     case 0x275:
-        Unknown46C0.func_0015FCF8(0x23C, 0, 5);
+        Unknown46C0.func_001514E0(0x23C, 0, 5);
         break;
     case 0x235:
-        Unknown46C0.func_0015FCF8(0x23D, 0, 5);
+        Unknown46C0.func_001514E0(0x23D, 0, 5);
         break;
     }
     Unknown46C0.Unknown018 = 1.0f;
@@ -178,7 +178,7 @@ INCLUDE_ASM("_Unknown/tu_001388D0", update__14cCruiseControlRC11tControlCmd);
 #if 0 // SSX Tricky's source: does not compile against this game's headers yet
 void cCruiseControl::update(const tControlCmd& cmd)
 {
-    int id = Unknown46C0.func_0015FDD0(0);
+    int id = Unknown46C0.func_001512F0(0);
     if (Unknown418 >= 0 && id != 0x221) {
         func_0010B330(6);
         return;
@@ -213,7 +213,7 @@ void cCruiseControl::update(const tControlCmd& cmd)
             }
         } else if (Unknown208.X > 0.0f && EA::Math::fAbs(Unknown214.X) < 0.2f && Unknown1FC.X == 0.0f &&
                    ~Unknown150 < 833.3333f) {
-            Unknown46C0.func_0015FCF8(0x221, 0, 5);
+            Unknown46C0.func_001514E0(0x221, 0, 5);
         }
     }
     func_00127918(cmd.CruiseCmd.getUnknown23(), cmd.CruiseCmd.getUnknown25());
@@ -260,9 +260,9 @@ void cCruiseControl::func_00138C18()
                     Unknown79C.getMask(Unknown79C.Unknown3D3C[0], 4) | Unknown79C.getMask(Unknown79C.Unknown3D3C[0], 9) |
                     Unknown79C.getMask(Unknown79C.Unknown3D3C[0], 5));
                 if ((angle < 0.0f) == Unknown1B4) {
-                    Unknown46C0.func_0015FCF8(0x210, 0, 5);
+                    Unknown46C0.func_001514E0(0x210, 0, 5);
                 } else {
-                    Unknown46C0.func_0015FCF8(0x20F, 0, 5);
+                    Unknown46C0.func_001514E0(0x20F, 0, 5);
                 }
                 Unknown46C0.clearGraftingMask();
                 return;
@@ -305,11 +305,11 @@ void cCruiseControl::func_00103660()
                         Unknown79C.getMask(Unknown79C.Unknown3D3C[0], 2));
                     func_00234F68(D_00343050, this, D_00337C58->Unknown730->func_001814A8(i));
                     if (EA::Math::fAbs(angle) > 2.3561945f) {
-                        Unknown46C0.func_0015FCF8(0x211, 0, 5);
+                        Unknown46C0.func_001514E0(0x211, 0, 5);
                     } else if ((angle < 0.0f) == Unknown1B4) {
-                        Unknown46C0.func_0015FCF8(0x213, 0, 5);
+                        Unknown46C0.func_001514E0(0x213, 0, 5);
                     } else {
-                        Unknown46C0.func_0015FCF8(0x212, 0, 5);
+                        Unknown46C0.func_001514E0(0x212, 0, 5);
                     }
                     Unknown46C0.clearGraftingMask();
                     return;
@@ -336,12 +336,12 @@ void cCruiseControl::func_00103B88()
                 Unknown79C.getMask(Unknown79C.Unknown3D3C[0], 8));
             if (Unknown208.X < 0.2f) {
                 if (lean > 0.8000276f) {
-                    Unknown46C0.func_0015FCF8(0x20B, 0, 5);
+                    Unknown46C0.func_001514E0(0x20B, 0, 5);
                 } else {
-                    Unknown46C0.func_0015FCF8(0x20A, 0, 5);
+                    Unknown46C0.func_001514E0(0x20A, 0, 5);
                 }
             } else if (Unknown208.X > 0.9f) {
-                Unknown46C0.func_0015FCF8(0x209, 0, 5);
+                Unknown46C0.func_001514E0(0x209, 0, 5);
             }
             Unknown46C0.clearGraftingMask();
         }
@@ -395,13 +395,13 @@ void cChangeFakieControl::gainFocus(int previous)
     rider->Unknown268.RateSlide(0.0f, 2.0f);
     if (rider->Unknown420 == 2) {
         if (isFakie != rider->Unknown464->Unknown40) {
-            animation->func_0015FCF8(0x200, 0, 5);
+            animation->func_001514E0(0x200, 0, 5);
         } else {
-            animation->func_0015FCF8(0x1FF, 0, 5);
+            animation->func_001514E0(0x1FF, 0, 5);
         }
     } else {
         animation->Unknown014 = isFakie;
-        animation->func_0015FCF8(0x200, 0, 5);
+        animation->func_001514E0(0x200, 0, 5);
     }
 }
 #endif
@@ -412,7 +412,7 @@ INCLUDE_ASM("_Unknown/tu_001388D0", update__19cChangeFakieControlRC11tControlCmd
 //   differ in code (312 bytes for 320); the control classes and the rider in src/ai/ still have SSX Tricky's layout.
 void cChangeFakieControl::update(const tControlCmd& cmd)
 {
-    int id = Unknown46C0.func_0015FDD0(0);
+    int id = Unknown46C0.func_001512F0(0);
     if (id == 0x202) {
         func_0010B330(5);
     } else if (id == 0x1FF || id == 0x221) {
@@ -452,7 +452,7 @@ void cBumpControl::gainFocus(int previous)
 #endif
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001388D0", func_00139090);
+INCLUDE_ASM("_Unknown/tu_001388D0", gainFocus__12cBumpControli);
 
 INCLUDE_ASM("_Unknown/tu_001388D0", update__12cBumpControlRC11tControlCmd);
 #ifdef SKIP_ASM
@@ -524,7 +524,7 @@ INCLUDE_ASM("_Unknown/tu_001388D0", update__19cFakieCruiseControlRC11tControlCmd
 // 96.8%, see doc/problematic_functions.md
 void cFakieCruiseControl::update(const tControlCmd& cmd)
 {
-    int id = Unknown46C0.func_0015FDD0(0);
+    int id = Unknown46C0.func_001512F0(0);
     if (id == 0x203 || id == 0x204) {
         Unknown150 *= 0.99f;
     } else if (id == 0x202) {
@@ -540,12 +540,12 @@ void cFakieCruiseControl::update(const tControlCmd& cmd)
                 turn = -turn;
             }
             if (turn > 0.5f) {
-                Unknown46C0.func_0015FCF8(0x203, 0, 5);
+                Unknown46C0.func_001514E0(0x203, 0, 5);
             } else if (turn < -0.5f) {
-                Unknown46C0.func_0015FCF8(0x204, 0, 5);
+                Unknown46C0.func_001514E0(0x204, 0, 5);
             } else {
                 func_00128E90(Unknown1A0, 3.1415927f);
-                Unknown46C0.func_0015FCF8(0x201, 0, 5);
+                Unknown46C0.func_001514E0(0x201, 0, 5);
             }
         }
     } else if (id == 0x1FF || id == 0x221) {
@@ -624,7 +624,7 @@ INCLUDE_ASM("_Unknown/tu_001388D0", update__16cLandHardControlRC11tControlCmd);
 //   rows differ in code (404 bytes for 512); the control classes and the rider in src/ai/ still have SSX Tricky's layout.
 void cLandHardControl::update(const tControlCmd& cmd)
 {
-    int id = Unknown46C0.func_0015FDD0(0);
+    int id = Unknown46C0.func_001512F0(0);
     if (id == 0x1FF) {
         if (cmd.CruiseCmd.Unknown2) {
             func_0010B330(0xE);
@@ -674,16 +674,16 @@ void cLandNormalControl::gainFocus(int previous)
         t4Vector direction = !Unknown150;
         direction = !(direction - direction * Unknown1A0 * Unknown1A0);
         if (EA::Math::fAbs(Unknown180 * direction) > 0.866f) {
-            Unknown46C0.func_0015FCF8(0x20C, 0, 5);
+            Unknown46C0.func_001514E0(0x20C, 0, 5);
         } else {
             float side = Unknown190 * direction;
             if (Unknown1B4) {
                 side = -side;
             }
             if (side > 0.0f) {
-                Unknown46C0.func_0015FCF8(0x20D, 0, 5);
+                Unknown46C0.func_001514E0(0x20D, 0, 5);
             } else {
-                Unknown46C0.func_0015FCF8(0x20E, 0, 5);
+                Unknown46C0.func_001514E0(0x20E, 0, 5);
             }
         }
         Unknown46C0.clearGraftingMask();
@@ -767,7 +767,7 @@ void cPrewindControl::gainFocus(int previous)
     rider->Unknown268.RateSlide(0.0f, 6.6666665f);
     rider->Unknown1FC.RateSlide(0.0f, 6.6666665f);
     rider->Unknown46C0.func_0015F050();
-    Unknown46C0.func_0015FCF8(0x217, 0, 5);
+    Unknown46C0.func_001514E0(0x217, 0, 5);
     cPrewindControlState::Unknown08 = 0;
 }
 #endif
@@ -785,7 +785,7 @@ void cPrewindControl::update(const tControlCmd& cmd)
         rider->Unknown22C.RateSlide(0.0f, 2.000505f);
         cPrewindControlState::Unknown08 = 1;
         if (rider->Unknown220.X == 0.0f && rider->Unknown22C.X == 0.0f) {
-            rider->Unknown46C0.func_0015FCF8(0x1FF, 0, 5);
+            rider->Unknown46C0.func_001514E0(0x1FF, 0, 5);
             func_0010B330(3);
             return;
         }
