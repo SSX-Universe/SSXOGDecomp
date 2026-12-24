@@ -57,6 +57,13 @@ float func_00165B08(float a, float b);
 float func_00218240(float angle);
 float func_00218328(float angle);
 extern "C" float fabsf(float value);
+unsigned short* func_0019A998(int id);
+struct tUnknown283E00 {
+    float X, Y, Z;
+};
+extern tUnknown283E00 D_00283E00[];
+extern char D_002C4B10[];
+extern char D_002C4B18[];
 void func_0014CD18(int player, int clip, int a, int b);
 unsigned int BXrand();
 int func_0016AEF0(const int* object);
@@ -785,7 +792,48 @@ void cFE3DTrackSelectScreen::func_00179618()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", func_00179640);
+INCLUDE_ASM("_Unknown/tu_00177900", func_0016CF98__22cFE3DTrackSelectScreeni);
+#ifdef SKIP_ASM
+// 98.7%: two instructions swapped before the notice loop.
+// Draws the track screen: the list's items, or the notice for a course that is still locked.
+void cFE3DTrackSelectScreen::func_0016CF98(int arg)
+{
+    cFE3DScreen::func_0016CF98(arg);
+    if (D_002C4A00 != 2) {
+        if (D_002C4A00 == 0 && (UnknownB50->Unknown4EC != 1 || UnknownB58 == 0)) {
+            for (int i = 0; i < UnknownB6C; i++) {
+                UnknownB78[i]->func_00173278(reinterpret_cast<cFont*>(reinterpret_cast<char*>(UnknownB50) + 0x400),
+                                             -0x2F, *reinterpret_cast<int*>(UnknownB74) + i * 0x12, 1.0f);
+            }
+            return;
+        }
+        if (D_002C4A00 == 1 && (UnknownB50->Unknown4EC != 1 || UnknownB58 == 1)) {
+            for (int i = 0; i < 3; i++) {
+                UnknownB78[i]->func_00173278(reinterpret_cast<cFont*>(reinterpret_cast<char*>(UnknownB50) + 0x400),
+                                             -0x2F, *reinterpret_cast<int*>(UnknownB74) + i * 0x12, 1.0f);
+            }
+            return;
+        }
+    }
+    for (int i = 0; i < 8; i++) {
+        if (func_0016F348(0) == D_00283860[i].Id) {
+            if (!D_0027A598.func_00154610(D_00283860[i].Course)) {
+                cUnknown19AA08 box;
+                box.func_0019AE30();
+                box.func_0019AF18(reinterpret_cast<cFont*>(reinterpret_cast<char*>(UnknownB50) + 0x400));
+                box.func_0019AF40(-95.0f, -50.0f, 90.0f, 76.0f);
+                box.func_0019B0B8(1.25f, 1.25f);
+                box.Unknown1420 = 1;
+                box.Unknown1424 = 0;
+                box.func_0019AF58(func_001707C8(0x1E2));
+                box.func_0019B0E0();
+                box.func_0019AC28();
+            }
+            break;
+        }
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00177900", func_001798B8);
 
@@ -1396,7 +1444,61 @@ void cFE3DCharCustScreen::func_0017DEE0(const char* text, int right, int until, 
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", func_0017E088);
+INCLUDE_ASM("_Unknown/tu_00177900", func_0016CF98__19cFE3DCharCustScreeni);
+#ifdef SKIP_ASM
+// 94.1%: the flag argument of the box draws is set up later; D_00283E5C is named as an offset.
+// Draws the character screen: the two hints over the board or item, the title, the buttons and the popup.
+void cFE3DCharCustScreen::func_0016CF98(int arg)
+{
+    func_0017C140(arg);
+    switch (UnknownBD0) {
+    case 0:
+    case 1:
+    case 2:
+    case 4: {
+        int player = UnknownB3C->Unknown46C;
+        if (UnknownBC8) {
+            UnknownBC8->func_001748C8(arg);
+        }
+        UnknownB3C->func_001686C0(arg);
+        D_00295E90.func_0011ED18(0xE);
+        switch (func_0016F348(player)) {
+        case 0x175:
+            if (UnknownBB0) {
+                float shift =
+                    (UnknownB90 ? D_00283E00[UnknownB90->Unknown29C].Z : D_00283E00[7].Z) * 0.5f;
+                func_0017DEE0(D_002C4B10, 1, UnknownBB8, -188.0f - shift, 0.0f, 14.0f, 30.0f);
+                func_0017DEE0(D_002C4B18, 0, UnknownBB4, shift + -188.0f, 0.0f, 14.0f, 30.0f);
+            }
+            break;
+        case 0x174:
+            if (UnknownBB0) {
+                func_0017DEE0(D_002C4B10, 1, UnknownBB8, -146.0f, -45.0f, 14.0f, 30.0f);
+                func_0017DEE0(D_002C4B18, 0, UnknownBB4, -55.0f, -45.0f, 14.0f, 30.0f);
+            }
+            break;
+        }
+        D_00295E90.func_0011ED18(0xC);
+        UnknownBD4.func_00173278(reinterpret_cast<cFont*>(arg), -0x2D, 0x76, 0.8f);
+        if (UnknownBD0 == 2) {
+            const unsigned short* a = func_0019A998(0x177);
+            const unsigned short* b = func_0019A998(0x77);
+            const unsigned short* c = func_0019A998(0x78);
+            func_0016C6F0(reinterpret_cast<cFont*>(arg), a, b, c, 1);
+        }
+        if (UnknownBD0 == 4) {
+            func_0016CB78();
+        }
+        break;
+    }
+    case 3:
+        if (UnknownBCC) {
+            UnknownBCC->func_0016AF98(arg);
+        }
+        break;
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00177900", func_0017E3C0);
 #ifdef SKIP_ASM

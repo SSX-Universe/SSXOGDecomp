@@ -823,6 +823,7 @@ public:
     virtual void func_00170AA0();
     virtual void func_00170A90();
     virtual int func_0016DC60();
+    virtual void func_0016CF98(int arg);
     void func_00178190();
     void func_00178458();
     void func_001786E8();
@@ -874,6 +875,7 @@ public:
     virtual int func_00170AB8();
     virtual void func_00170A90();
     virtual int func_00170AB0();
+    virtual void func_0016CF98(int arg);
     virtual ~cFE3DCharCustScreen();
     void func_0017DEE0(const char* text, int right, int until, float x, float y, float width, float height);
     void func_0017E878();
