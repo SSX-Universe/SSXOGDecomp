@@ -1379,6 +1379,27 @@ void cAIUnknown3E0Part4B60::func_00119E38(cBoarder* boarder)
 #endif
 
 INCLUDE_ASM("ai/boarderrender", func_0011AEB0__21cAIUnknown3E0Part4B60);
+#ifdef SKIP_ASM
+// Draws the emitters of the ring.
+void cAIUnknown3E0Part4B60::func_0011AEB0()
+{
+    D_00295E90.func_0011ED38(1);
+    D_00295E90.func_0011ED28(0, 0, 0.08f);
+    D_00295E90.func_0011ED08(2, 0);
+    for (int i = 0; i < Unknown0000; i++) {
+        tBoardSprayParticle4B60& particle = Unknown0040[(Unknown0004 + i) % 40];
+        if (*reinterpret_cast<const int*>(&particle.Unknown000)) {
+            D_00295E90.func_0011ECD8(particle.Unknown140, 1);
+            D_00295E90.func_0011ED48(particle.Unknown144);
+            D_00295E90.func_0011ED88(particle.Unknown000);
+        }
+    }
+    D_00295E90.func_0011ED28(0, 2, 0.08f);
+    D_00295E90.func_0011ED38(0);
+    D_00295E90.func_0011ED08(0, 0);
+    D_00295E90.func_0011ED48(3);
+}
+#endif
 
 INCLUDE_ASM("ai/boarderrender", __21cAIUnknown3E0Part8020);
 #ifdef SKIP_ASM
@@ -1645,15 +1666,40 @@ void cAIUnknown3E0Part8020::func_0011B180(cBoarder* boarder)
 #endif
 
 INCLUDE_ASM("ai/boarderrender", func_0011BD30__21cAIUnknown3E0Part8020);
+#ifdef SKIP_ASM
+// Draws the trail, both sides, once it has two records.
+void cAIUnknown3E0Part8020::func_0011BD30()
+{
+    if (Unknown1944 < 2) {
+        return;
+    }
+    int layer = D_00295E90.getDrawLayer();
+    D_00295E90.func_0011ED18(2);
+        D_00295E90.func_0011ECD8(*reinterpret_cast<int*>(reinterpret_cast<char*>(D_002852F8.getGame()->Unknown7C_) + 0x5C), 1);
+    D_00295E90.func_0011ED28(0, 0, 0.08f);
+    D_00295E90.func_0011ED38(1);
+    D_00295E90.func_0011ED08(2, 0);
+    D_00295E90.func_0011ECF8(1);
+    D_00295E90.func_0011ED48(4);
+    func_0011BE88(0);
+    D_00295E90.func_0011ED48(8);
+    func_0011BE88(1);
+    D_00295E90.func_0011ED28(0, 2, 0.08f);
+    D_00295E90.func_0011ED38(0);
+    D_00295E90.func_0011ED08(0, 0);
+    D_00295E90.func_0011ED48(3);
+    D_00295E90.func_0011ECF8(0);
+    D_00295E90.func_0011ED18(layer);
+}
+#endif
 
 INCLUDE_ASM("ai/boarderrender", func_0011BE88__21cAIUnknown3E0Part8020i);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// 83.6%: not yet analysed
+#ifdef SKIP_ASM
 // Draws one side of the trail as strips; the texture's narrow end is at the fainter edge.
 void cAIUnknown3E0Part8020::func_0011BE88(int side)
 {
-    cPS2GraphicsMan* graphics = D_00337C58->Unknown724;
-    t4Vector offset = 10.0f * getRow(graphics->GetView(), 2);
+    const float* view = reinterpret_cast<const float*>(D_00295E90.Unknown3D4);
+    t4Vector offset = 10.0f * t4Vector(view[2], view[6], view[10], 0.0f);
     int brightness = side ? 0x80 : -0x40;
     int count = 0;
     int odd = 0;
@@ -1744,6 +1790,7 @@ void cAIUnknown3E0Part8020::func_0011BE88(int side)
                 wide = 1;
             }
         }
+        ASSERT(count + 2 < 203);
         vertices[count].Position = Records[index].Left - offset;
         vertices[count].R = 0x80;
         vertices[count].G = 0x80;
@@ -1767,14 +1814,14 @@ void cAIUnknown3E0Part8020::func_0011BE88(int side)
         odd = !odd;
         if (Records[index].IsEnd) {
             if (count >= 3) {
-                graphics->DrawMenuStrip(count, vertices, 0);
+                D_00295E90.func_0011ED58(count, vertices, 0);
             }
             count = 0;
         }
         index--;
     }
     if (count >= 3) {
-        graphics->DrawMenuStrip(count, vertices, 0);
+        D_00295E90.func_0011ED58(count, vertices, 0);
     }
 }
 #endif
