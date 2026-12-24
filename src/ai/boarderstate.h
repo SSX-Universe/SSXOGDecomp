@@ -160,8 +160,8 @@ public:
     /* 0x0E8 */ float Unknown164; // checked
     /* 0x0EC */ float Unknown168; // checked
     /* 0x0F0 */ int Unknown16C; // checked
-    /* 0x0F4 */ char UnknownPad0F4[0xC]; // unchecked
-    /* 0x100 */ tquat Unknown170; // unchecked. the rotation
+    /* 0x0F4 */ tquat Unknown170; // the rotation (func_00112980)
+    /* 0x104 */ char UnknownPad104[0xC];
     /* 0x110 */ t4Vector Unknown180; // checked
     /* 0x120 */ t4Vector Unknown190; // checked
     /* 0x130 */ t4Vector Unknown1A0; // checked

@@ -136,9 +136,7 @@ void func_001E9510(tUnknown1E8970* loader, int flags);
 extern "C" void func_001E9070(tUnknown1E8970* loader, cBoarder* rider, int flag, tPartFlags flags);
 void func_0018AC08(const char* format, ...);
 extern "C" void func_00103DF8(cRaceHandler* handler, cAI& ai);
-extern "C" void func_00103DB8(cEndRaceHandler* handler, cAI& ai);
 extern "C" void func_00113180(cBoarder* rider);
-extern "C" void func_00110E58(cBoarder* rider);
 extern "C" void func_0014CB38(void* player);
 extern "C" int func_00154078(tAIUnknownTable* table);
 int func_00159328(int arg, int track);
@@ -1266,7 +1264,7 @@ INCLUDE_ASM("ai/ai", OnGainState__15cEndRaceHandlerR3cAI);
 // 86.8%: read from the assembly; the result's switch and the loop over the table are not the same shape.
 void cEndRaceHandler::OnGainState(cAI& ai)
 {
-    func_00103DB8(this, ai);
+    func_00103DB8(ai);
     D_002852F8.getGame()->func_00189438();
     D_002852F8.getGame()->func_00103700();
     D_002C56E8->func_00207088(9);
@@ -1430,7 +1428,7 @@ void cPostAI::update()
         if (isRiderLoaded(boarder)) {
             func_00113180(boarder);
         }
-        func_00110E58(boarder);
+        boarder->func_00110E58();
         boarder->Unknown42C = boarder->Unknown16C;
     }
     D_002852F8.getGame()->Unknown1C->func_00102778();
@@ -1454,7 +1452,7 @@ void cPostAI::func_001032D0()
         if (isRiderLoaded(boarder)) {
             func_00113180(boarder);
         }
-        func_00110E58(boarder);
+        boarder->func_00110E58();
         boarder->Unknown42C = boarder->Unknown16C;
     }
     D_002852F8.getGame()->Unknown30->func_00132490();
