@@ -1,0 +1,528 @@
+// Descriptive file name (the real one isn't known; it is the SSX Tricky decomp's name for the same code).
+#include "common.h"
+#ifdef SKIP_ASM
+#pragma implementation "asyncbigfile.h"
+#endif
+#include "ai/asyncbigfile.h"
+#include "bx/asyncbigfile.h"
+
+// A file a cAsyncBigFile was asked for (descriptive name). This game's has no reference count (Tricky's ends with
+// one) and there are 50 of them (100 in Tricky). Size 0x58.
+struct tBigFileRequest {
+    /* 0x00 */ cAsyncBigFile* Owner;
+    /* 0x04 */ void (*Callback)(int, void*);
+    /* 0x08 */ int CallbackData;
+    /* 0x0C */ int Status; // 0 free, 1 queued, 2 loading, 3 loaded
+    /* 0x10 */ int Flags;
+    /* 0x14 */ int Size;
+    /* 0x18 */ int Handle;
+    /* 0x1C */ char* Data;
+    /* 0x20 */ char* Buffer; // the unpacked data
+    /* 0x24 */ char Path[0x34];
+};
+
+extern tBigFileRequest D_00298B98[50];
+
+#ifdef SKIP_ASM
+#include "bxassert.h"
+#include "main/loadmodules.h"
+#include "filesys.h"
+#include "filesys_internal.h"
+#include "realmem.h"
+#include "string.h"
+
+void func_00219408(int handle);
+#endif
+
+INCLUDE_ASM("bx/asyncbigfile", __14cUnknown23BB70);
+#ifdef SKIP_ASM
+cUnknown23BB70::cUnknown23BB70()
+{
+    func_00219228();
+}
+#endif
+
+INCLUDE_ASM("bx/asyncbigfile", _$_14cUnknown23BB70);
+#ifdef SKIP_ASM
+cUnknown23BB70::~cUnknown23BB70()
+{
+    func_002192D8();
+    ASSERT(!Mounted);
+}
+#endif
+
+INCLUDE_ASM("bx/asyncbigfile", func_00219228__14cUnknown23BB70);
+#ifdef SKIP_ASM
+void cUnknown23BB70::func_00219228()
+{
+    Handle = -1;
+    func_0023B918(Name, sizeof(Name));
+    Mounted = false;
+}
+#endif
+
+INCLUDE_ASM("bx/asyncbigfile", func_00219260__14cUnknown23BB70PCci);
+#ifdef SKIP_ASM
+// Mounts the archive if it exists. (Tricky's sets the file library's memory flags for the call.)
+bool cUnknown23BB70::func_00219260(const char* path, int flags)
+{
+    libc__strcpy_newlib_(Name, path);
+    Mounted = FILESYS_existssync(Name, 100) != 0;
+    if (Mounted) {
+        Mounted = FILESYS_addbigsync(Name, flags, 100, &Handle) != 0;
+    }
+    return Mounted;
+}
+#endif
+
+INCLUDE_ASM("bx/asyncbigfile", func_002192D8__14cUnknown23BB70);
+#ifdef SKIP_ASM
+bool cUnknown23BB70::func_002192D8()
+{
+    bool closed = false;
+    if (Mounted) {
+        closed = FILESYS_delbigsync(Handle, 100) != 0;
+    }
+    func_00219228();
+    return closed;
+}
+#endif
+
+INCLUDE_ASM("bx/asyncbigfile", __13cAsyncBigFile);
+#ifdef SKIP_ASM
+// This game's has no lock around the request table (Tricky's makes one here).
+cAsyncBigFile::cAsyncBigFile() : Unknown00(1), Unknown04(0), Unknown0C(false)
+{
+    Unknown08 = 0;
+    Unknown0C = true;
+}
+#endif
+
+INCLUDE_ASM("bx/asyncbigfile", _$_13cAsyncBigFile);
+#ifdef SKIP_ASM
+cAsyncBigFile::~cAsyncBigFile()
+{
+}
+#endif
+
+INCLUDE_ASM("bx/asyncbigfile", func_00219378__Fv);
+#ifdef SKIP_ASM
+void func_00219378()
+{
+    memset(D_00298B98, 0, sizeof(D_00298B98));
+}
+#endif
+
+INCLUDE_ASM("bx/asyncbigfile", func_00219390__FiiP13cAsyncBigFile);
+#ifdef SKIP_ASM
+// 83%: the same instructions; retail saves s0 before it loads the 1 and ra after, this the other way round.
+void func_00219390(int operation, int status, cAsyncBigFile* file)
+{
+    ASSERT(status == 1);
+    file->Unknown00 = 1;
+    file->Unknown04 = FILESYS_completeop(operation);
+    file->func_00219528();
+}
+#endif
+
+INCLUDE_ASM("bx/asyncbigfile", func_002193D8__FiiP13cAsyncBigFile);
+#ifdef SKIP_ASM
+void func_002193D8(int operation, int status, cAsyncBigFile* file)
+{
+    ASSERT(status == 1);
+    file->Unknown00 = 0;
+    FILESYS_completeop(operation);
+}
+#endif
+
+INCLUDE_ASM("bx/asyncbigfile", func_002193E8__13cAsyncBigFilePCci);
+#ifdef SKIP_ASM
+void cAsyncBigFile::func_002193E8(const char* path, int flags)
+{
+}
+#endif
+
+INCLUDE_ASM("bx/asyncbigfile", func_002193F0__13cAsyncBigFilePCci);
+#ifdef SKIP_ASM
+void cAsyncBigFile::func_002193F0(const char* path, int flags)
+{
+}
+#endif
+
+INCLUDE_ASM("bx/asyncbigfile", func_002193F8__13cAsyncBigFile);
+#ifdef SKIP_ASM
+void cAsyncBigFile::func_002193F8()
+{
+}
+#endif
+
+INCLUDE_ASM("bx/asyncbigfile", func_00219400__13cAsyncBigFile);
+#ifdef SKIP_ASM
+void cAsyncBigFile::func_00219400()
+{
+}
+#endif
+
+INCLUDE_ASM("bx/asyncbigfile", func_00219408__Fi);
+#ifdef SKIP_ASM
+// The file library's callback: finishes the request that was loading through handle. (Tricky's takes the table's
+// lock here and does the rest in a second function.)
+// Retail clears Handle twice too, before and after the other members.
+void func_00219408(int handle)
+{
+    for (int i = 0; i < 50; i++) {
+        if (D_00298B98[i].Status == 2 && D_00298B98[i].Handle == handle) {
+            D_00298B98[i].Handle = 0;
+            D_00298B98[i].Status = 3;
+            void* data = 0;
+            int size = 0;
+            int released = ASYNCFILE_release(handle, &data, &size);
+            D_00298B98[i].Size = size;
+            D_00298B98[i].Data = static_cast<char*>(data);
+            D_00298B98[i].Handle = 0;
+            ASSERT(data != 0);
+            ASSERT(released == 1);
+            void (*callback)(int, void*) = D_00298B98[i].Callback;
+            if (callback) {
+                callback(D_00298B98[i].CallbackData, data);
+            }
+            cAsyncBigFile* owner = D_00298B98[i].Owner;
+            if (owner->Unknown0C) {
+                ASSERT(owner != 0);
+                owner->Unknown08 = 0;
+                owner->func_00219528();
+            }
+        }
+    }
+}
+#endif
+
+INCLUDE_ASM("bx/asyncbigfile", func_00219528__13cAsyncBigFile);
+#ifdef SKIP_ASM
+// Starts loading the queued requests of this file: all of them, or one at a time when Unknown0C is set.
+void cAsyncBigFile::func_00219528()
+{
+    if (Unknown0C && Unknown08) {
+        return;
+    }
+    if (!Unknown00) {
+        return;
+    }
+    for (int i = 0; i < 50; i++) {
+        if (D_00298B98[i].Status == 1 && D_00298B98[i].Owner == this) {
+            D_00298B98[i].Handle = ASYNCFILE_load(D_00298B98[i].Path, D_00298B98[i].Flags);
+            D_00298B98[i].Status = 2;
+            ASYNCFILE_setcallback(D_00298B98[i].Handle, func_00219408);
+            if (Unknown0C) {
+                Unknown08 = 1;
+                return;
+            }
+        }
+    }
+}
+#endif
+
+INCLUDE_ASM("bx/asyncbigfile", func_00219620__13cAsyncBigFilePcPCc);
+#ifdef SKIP_ASM
+void cAsyncBigFile::func_00219620(char* dest, const char* path)
+{
+    if (*path != '|') {
+        __builtin_strcpy(dest, "|");
+        libc__strcat(dest, path);
+    } else {
+        libc__strcpy_newlib_(dest, path);
+    }
+}
+#endif
+
+INCLUDE_ASM("bx/asyncbigfile", func_00219660__13cAsyncBigFile);
+#ifdef SKIP_ASM
+// How many requests are queued or loading.
+int cAsyncBigFile::func_00219660()
+{
+    int count = 0;
+    for (int i = 0; i < 50; i++) {
+        if (D_00298B98[i].Status != 0 && D_00298B98[i].Status != 3) {
+            count++;
+        }
+    }
+    return count;
+}
+#endif
+
+INCLUDE_ASM("bx/asyncbigfile", func_002196A0__13cAsyncBigFilePCciii);
+#ifdef SKIP_ASM
+// Queues a file, or finds the request already holding it. Returns the request's index.
+// 96.8%: the same stores to the new request in another order, and flags, callback and callbackData in each
+// other's saved registers (retail: s6, s5, s4). Fifteen orders of the eight statements were tried.
+int cAsyncBigFile::func_002196A0(const char* path, int flags, int callback, int callbackData)
+{
+    char name[0x80];
+    func_00219620(name, path);
+    for (int i = 0; i < 50; i++) {
+        if (D_00298B98[i].Status != 0 && libc__strcmp(name, D_00298B98[i].Path) == 0) {
+            return i;
+        }
+    }
+    int index = -1;
+    for (int i = 0; i < 50; i++) {
+        if (D_00298B98[i].Status == 0) {
+            index = i;
+            D_00298B98[i].CallbackData = callbackData;
+            D_00298B98[i].Callback = reinterpret_cast<void (*)(int, void*)>(callback);
+            D_00298B98[i].Status = 1;
+            D_00298B98[i].Flags = flags;
+            D_00298B98[i].Buffer = 0;
+            D_00298B98[i].Owner = this;
+            D_00298B98[i].Size = 0;
+            D_00298B98[i].Handle = 0;
+            libc__strcpy_newlib_(D_00298B98[i].Path, name);
+            break;
+        }
+    }
+    func_00219528();
+    return index;
+}
+#endif
+
+INCLUDE_ASM("bx/asyncbigfile", func_002197F0__13cAsyncBigFilei);
+#ifdef SKIP_ASM
+bool cAsyncBigFile::func_002197F0(int index)
+{
+    ASSERT(static_cast<unsigned int>(index) < 50);
+    return D_00298B98[index].Status == 3;
+}
+#endif
+
+INCLUDE_ASM("bx/asyncbigfile", func_00219818__13cAsyncBigFileii);
+#ifdef SKIP_ASM
+// The request's data, unpacked into a new buffer the first time.
+char* cAsyncBigFile::func_00219818(int index, int flags)
+{
+    ASSERT(static_cast<unsigned int>(index) < 50);
+    ASSERT(D_00298B98[index].Status == 3);
+    if (!D_00298B98[index].Buffer) {
+        char* data;
+        int size = REAL__unpacksize_wrapper_(D_00298B98[index].Data);
+        if (size) {
+            data = new ("ABigFileUnpack", flags) char[size];
+            REAL__unpack_wrapper_(D_00298B98[index].Data, data);
+        } else {
+            size = func_0023B460(D_00298B98[index].Data);
+            data = new ("ABigFileUnpack", flags) char[size];
+            MEM_copy(data, D_00298B98[index].Data, size);
+        }
+        REAL__MEM_free(D_00298B98[index].Data);
+        D_00298B98[index].Data = 0;
+        D_00298B98[index].Buffer = data;
+    }
+    return D_00298B98[index].Buffer;
+}
+#endif
+
+INCLUDE_ASM("bx/asyncbigfile", func_00219AC0__13cAsyncBigFileiiPCc);
+#ifdef SKIP_ASM
+// The same, handing the buffer over to the caller.
+char* cAsyncBigFile::func_00219AC0(int index, int flags, const char* name)
+{
+    ASSERT(static_cast<unsigned int>(index) < 50);
+    ASSERT(D_00298B98[index].Status == 3);
+    char* data;
+    int size = REAL__unpacksize_wrapper_(D_00298B98[index].Data);
+    if (size) {
+        data = new (name, flags) char[size];
+        REAL__unpack_wrapper_(D_00298B98[index].Data, data);
+    } else {
+        size = func_0023B460(D_00298B98[index].Data);
+        data = new (name, flags) char[size];
+        MEM_copy(data, D_00298B98[index].Data, size);
+    }
+    REAL__MEM_free(D_00298B98[index].Data);
+    D_00298B98[index].Data = 0;
+    D_00298B98[index].Buffer = 0;
+    return data;
+}
+#endif
+
+INCLUDE_ASM("bx/asyncbigfile", func_00219D50__13cAsyncBigFilei);
+#ifdef SKIP_ASM
+// Gives a request up: cancels it if it is loading and frees its data.
+void cAsyncBigFile::func_00219D50(int index)
+{
+    ASSERT(static_cast<unsigned int>(index) < 50);
+    if (D_00298B98[index].Status == 2) {
+        ASSERT(ASYNCFILE_cancel(D_00298B98[index].Handle) == 1);
+        ASYNCFILE_release(D_00298B98[index].Handle, 0, 0);
+    }
+    if (D_00298B98[index].Data) {
+        REAL__MEM_free(D_00298B98[index].Data);
+    }
+    if (D_00298B98[index].Buffer) {
+        delete[] D_00298B98[index].Buffer;
+    }
+    MEM_fill(&D_00298B98[index], 0, sizeof(tBigFileRequest));
+    Unknown08 = 0;
+}
+#endif
+
+INCLUDE_ASM("bx/asyncbigfile", __14cMemoryBigFile);
+#ifdef SKIP_ASM
+cMemoryBigFile::cMemoryBigFile()
+{
+    Data = 0;
+}
+#endif
+
+INCLUDE_ASM("bx/asyncbigfile", _$_14cMemoryBigFile);
+#ifdef SKIP_ASM
+cMemoryBigFile::~cMemoryBigFile()
+{
+    Unknown00 = 0;
+    func_002193F8();
+}
+#endif
+
+INCLUDE_ASM("bx/asyncbigfile", func_00219620__14cMemoryBigFilePcPCc);
+#ifdef SKIP_ASM
+void cMemoryBigFile::func_00219620(char* dest, const char* path)
+{
+    if (*path == '|') {
+        libc__strcpy_newlib_(dest, path + 1);
+    } else {
+        libc__strcpy_newlib_(dest, path);
+    }
+}
+#endif
+
+INCLUDE_ASM("bx/asyncbigfile", func_002193E8__14cMemoryBigFilePCci);
+#ifdef SKIP_ASM
+// Loads the whole archive into memory.
+void cMemoryBigFile::func_002193E8(const char* path, int flags)
+{
+    ASSERT(Data == 0);
+    Data = REAL__loadfileadr_(path, flags);
+}
+#endif
+
+INCLUDE_ASM("bx/asyncbigfile", func_002193F8__14cMemoryBigFile);
+#ifdef SKIP_ASM
+void cMemoryBigFile::func_002193F8()
+{
+    if (Data) {
+        REAL__MEM_free(Data);
+        Data = 0;
+    }
+}
+#endif
+
+INCLUDE_ASM("bx/asyncbigfile", func_00219D50__14cMemoryBigFilei);
+#ifdef SKIP_ASM
+void cMemoryBigFile::func_00219D50(int index)
+{
+    ASSERT(static_cast<unsigned int>(index) < 50);
+    if (D_00298B98[index].Buffer) {
+        delete[] D_00298B98[index].Buffer;
+        D_00298B98[index].Buffer = 0;
+    }
+    MEM_fill(&D_00298B98[index], 0, sizeof(tBigFileRequest));
+}
+#endif
+
+INCLUDE_ASM("bx/asyncbigfile", func_00219528__14cMemoryBigFile);
+#ifdef SKIP_ASM
+void cMemoryBigFile::func_00219528()
+{
+}
+#endif
+
+INCLUDE_ASM("bx/asyncbigfile", func_002197F0__14cMemoryBigFilei);
+#ifdef SKIP_ASM
+bool cMemoryBigFile::func_002197F0(int index)
+{
+    return true;
+}
+#endif
+
+INCLUDE_ASM("bx/asyncbigfile", func_00219818__14cMemoryBigFileii);
+#ifdef SKIP_ASM
+// The request's file, found in the archive in memory and unpacked into a new buffer the first time.
+char* cMemoryBigFile::func_00219818(int index, int flags)
+{
+    ASSERT(static_cast<unsigned int>(index) < 50);
+    if (!D_00298B98[index].Buffer) {
+        D_00298B98[index].Data = static_cast<char*>(BIG_locate(Data, D_00298B98[index].Path));
+        int size = REAL__unpacksize_wrapper_(D_00298B98[index].Data);
+        char* data = new ("ABigFileUnpack", flags) char[size];
+        REAL__unpack_wrapper_(D_00298B98[index].Data, data);
+        D_00298B98[index].Data = 0;
+        D_00298B98[index].Buffer = data;
+    }
+    return D_00298B98[index].Buffer;
+}
+#endif
+
+INCLUDE_ASM("bx/asyncbigfile", func_0021A158__13cAsyncBigFile);
+#ifdef SKIP_ASM
+// Emitted by #pragma implementation "asyncbigfile.h".
+#endif
+
+INCLUDE_ASM("bx/asyncbigfile", func_0021A168__13cAsyncBigFile);
+#ifdef SKIP_ASM
+// Emitted by #pragma implementation "asyncbigfile.h".
+#endif
+
+INCLUDE_ASM("bx/asyncbigfile", func_0021A170__13cAsyncBigFile);
+#ifdef SKIP_ASM
+// Emitted by #pragma implementation "asyncbigfile.h".
+#endif
+
+INCLUDE_ASM("bx/asyncbigfile", func_0021A178__13cAsyncBigFile);
+#ifdef SKIP_ASM
+// Emitted by #pragma implementation "asyncbigfile.h".
+#endif
+
+INCLUDE_ASM("bx/asyncbigfile", func_0021A188__13cAsyncBigFile);
+#ifdef SKIP_ASM
+// Emitted by #pragma implementation "asyncbigfile.h".
+#endif
+
+INCLUDE_ASM("bx/asyncbigfile", func_0021A190__13cAsyncBigFile);
+#ifdef SKIP_ASM
+// Emitted by #pragma implementation "asyncbigfile.h".
+#endif
+
+INCLUDE_ASM("bx/asyncbigfile", func_0021A198__13cAsyncBigFile);
+#ifdef SKIP_ASM
+// Emitted by #pragma implementation "asyncbigfile.h".
+#endif
+
+INCLUDE_ASM("bx/asyncbigfile", func_0021A1A0__FPv);
+#ifdef SKIP_ASM
+// Frees a block: back to the game's pool it came from, otherwise to REAL. A copy of an inline function of a header
+// (other units end with the same code); nothing in this file calls this one or the next.
+void func_0021A1A0(void* block)
+{
+    if (isInPool(&D_00298590, block)) {
+        func_002108C0(&D_00298590, block);
+    } else if (isInPool(&D_0028AC20, block)) {
+        func_002108C0(&D_0028AC20, block);
+    } else {
+        REAL__MEM_free(block);
+    }
+}
+#endif
+
+INCLUDE_ASM("bx/asyncbigfile", func_0021A208__FPv);
+#ifdef SKIP_ASM
+// The same code again.
+void func_0021A208(void* block)
+{
+    if (isInPool(&D_00298590, block)) {
+        func_002108C0(&D_00298590, block);
+    } else if (isInPool(&D_0028AC20, block)) {
+        func_002108C0(&D_0028AC20, block);
+    } else {
+        REAL__MEM_free(block);
+    }
+}
+#endif

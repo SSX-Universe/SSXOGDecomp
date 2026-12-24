@@ -35,12 +35,11 @@ public:
     // Tests against the active spheres; they fill in the overlap and the contact position (SSX 3 names).
     bool IsTriCollision(const t4Vector& a, const t4Vector& b, const t4Vector& c, const t4Vector& n, t4Vector& overlap,
                         t4Vector& ipos);
-    bool func_00237480(const t4Vector& a, const t4Vector& b, const t4Vector& c, const t4Vector& n, t4Vector& overlap,
+    bool func_0020C260(const t4Vector& a, const t4Vector& b, const t4Vector& c, const t4Vector& n, t4Vector& overlap,
                        t4Vector& ipos);
     bool Is2SidedTriCollision(const t4Vector& a, const t4Vector& b, const t4Vector& c, const t4Vector& n,
                               t4Vector& overlap, t4Vector& ipos);
     bool IsBoxCollision(const t3Vector& bMin, const t3Vector& bMax, t4Vector& overlap, t4Vector& ipos);
-    bool func_002387D8(const t4Vector& center, float radius, t4Vector& overlap, t4Vector& position);
     void Draw() const;
 
     /* 0x00 */ const t4Matrix* Bones;
