@@ -338,7 +338,7 @@ void cFE3DOptionScreen::func_00172810()
 
 INCLUDE_ASM("_Unknown/tu_001720C0", func_0016DC60__17cFE3DOptionScreen);
 #ifdef SKIP_ASM
-// 97%: retail tests the popup's answer with a range check first; some store scheduling.
+// 98.7%: some store scheduling.
 int cFE3DOptionScreen::func_0016DC60()
 {
     cFE3DScreen::func_0016DC60();
@@ -369,6 +369,8 @@ int cFE3DOptionScreen::func_0016DC60()
             case 3:
                 delete UnknownB60;
                 UnknownB60 = 0;
+                break;
+            case 2:
                 break;
             }
             if (!UnknownB60) {

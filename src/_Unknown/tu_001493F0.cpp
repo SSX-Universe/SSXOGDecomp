@@ -685,7 +685,7 @@ extern "C" void func_0014A0F8(void* self, cUnknown149138* state)
 
 INCLUDE_ASM("_Unknown/tu_001493F0", func_0014A1C8);
 #ifdef SKIP_ASM
-// 97.7%: the rider's values are loaded in another order
+// 98.9%: the two absolute values and the blend are loaded in another order.
 extern "C" void func_0014A1C8(void* self, cUnknown149138* state)
 {
     char* rider = reinterpret_cast<char*>(state->Unknown220);
@@ -711,6 +711,7 @@ extern "C" void func_0014A1C8(void* self, cUnknown149138* state)
     if (near * x < 0.0f) {
         state->Unknown21C = func_002109E0() % 3;
     }
+    int choice = state->Unknown21C;
     if (x == 0.0f && along == 0.0f) {
         state->Unknown1F4[0] = 1.0f - blend;
         state->Unknown1F4[1] = blend;
@@ -721,7 +722,6 @@ extern "C" void func_0014A1C8(void* self, cUnknown149138* state)
         func_00148120(state, 1.0f);
         return;
     }
-    int choice = state->Unknown21C;
     if (along == 0.0f) {
         state->Unknown1F4[0] = 1.0f - blend;
         state->Unknown1F4[1] = blend;

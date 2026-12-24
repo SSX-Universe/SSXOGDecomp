@@ -2895,7 +2895,7 @@ void cRaceResultsOverlay::func_001B7190()
 
 INCLUDE_ASM("ui/overlayman", func_001B7188__19cRaceResultsOverlay);
 #ifdef SKIP_ASM
-// 95%: the same calls and stores; registers.
+// 98.3%: retail forms the address of the results base later; registers.
 void cRaceResultsOverlay::func_001B7188()
 {
     if (*reinterpret_cast<int*>(reinterpret_cast<char*>(D_002852F8.getGame()->Unknown14) + 0x438)) {
@@ -2905,7 +2905,8 @@ void cRaceResultsOverlay::func_001B7188()
     }
     if (Unknown178 == 2) {
         func_001D98F0();
-        if (Unknown44 != 1) {
+        bool ready = Unknown44 == 1;
+        if (!ready) {
             return;
         }
         if (Unknown1C) {
