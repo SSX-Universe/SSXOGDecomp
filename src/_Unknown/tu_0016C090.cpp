@@ -796,7 +796,7 @@ int cFE3DScreen::func_0016F160()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_0016F1C8__11cFE3DScreeni);
+INCLUDE_ASM("_Unknown/tu_0016C090", func_0016F1C8__11cFE3DScreenii);
 #ifdef SKIP_ASM
 int* cFE3DScreen::func_0016F1C8(int index, int list)
 {
@@ -829,7 +829,7 @@ int* cFE3DScreen::func_0016F230(int id, int list)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_0016F2A8__11cFE3DScreeni);
+INCLUDE_ASM("_Unknown/tu_0016C090", func_0016F2A8__11cFE3DScreenii);
 #ifdef SKIP_ASM
 int cFE3DScreen::func_0016F2A8(int index, int list)
 {

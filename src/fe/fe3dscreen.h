@@ -79,20 +79,32 @@ public:
 // The front-end module (the object 0x167648 makes screens for): only the members the screens read.
 struct tFE3DModule {
     /* 0x000 */ int Unknown0; // set to 1 when the front end is to be left
-    /* 0x004 */ char Unknown4[0x360];
+    /* 0x004 */ char Unknown4[0x34C];
+    /* 0x350 */ char Unknown350;
+    /* 0x351 */ char Unknown351;
+    /* 0x354 */ int Unknown354;
+    /* 0x358 */ char Unknown358[0x8];
+    /* 0x360 */ int Unknown360; // a sound handle, -1 for none
     /* 0x364 */ struct tFE3DRider* Unknown364[2];
-    /* 0x36C */ char Unknown36C[0x94];
+    /* 0x36C */ char Unknown36C[0x14];
+    /* 0x380 */ float Unknown380;
+    /* 0x384 */ float Unknown384;
+    /* 0x388 */ float Unknown388;
+    /* 0x38C */ char Unknown38C[0x74];
     /* 0x400 */ int Unknown400;
     /* 0x404 */ char Unknown404[0x68];
     /* 0x46C */ int Unknown46C;
     /* 0x470 */ int Unknown470;
-    /* 0x474 */ char Unknown474[0x14];
+    /* 0x474 */ char Unknown474[0x8];
+    /* 0x47C */ int Unknown47C[2];
+    /* 0x484 */ char Unknown484[0x4];
     /* 0x488 */ class cFE3DScreen* UnknownScreen488; // the screen being shown
     /* 0x48C */ class cFE3DScreen* UnknownScreen48C; // the next one
-    /* 0x490 */ char Unknown490[0x4];
+    /* 0x490 */ int Unknown490;
     /* 0x494 */ int Unknown494;
     /* 0x498 */ cFE3DList Unknown498;
-    /* 0x4B0 */ char Unknown4B0[0x18];
+    /* 0x4B0 */ char Unknown4B0[0x14];
+    /* 0x4C4 */ char* Unknown4C4;
     /* 0x4C8 */ cFE3DList Unknown4C8;
     /* 0x4E0 */ char Unknown4E0[0xC];
     /* 0x4EC */ int Unknown4EC;
@@ -109,6 +121,15 @@ struct tFE3DModule {
     cFE3DScreen* func_00167648(int screen);
     void func_00168470(int screen, int unknown494);
     void func_001684A8();
+    void func_00167B88();
+    void func_00168028();
+    void func_00168598();
+    void func_00168128();
+    void func_001682A0();
+    void func_00167EF8();
+    void func_001684F8(int screen);
+    void func_001678E0();
+    void func_001681B0();
     void func_00167F88();
     void func_00167FD8();
     void func_001686C0(int arg);
