@@ -1,3 +1,3 @@
 #include "common.h"
 
-INCLUDE_ASM("snd/cmn/ssysserv", func_0022D9A0);
+INCLUDE_ASM("snd/cmn/ssysserv", SNDSYS_service);

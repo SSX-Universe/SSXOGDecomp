@@ -12,13 +12,13 @@ INCLUDE_ASM("snd/ps2/snddrv", func_0022C8F0);
 
 INCLUDE_ASM("snd/ps2/snddrv", func_0022CA48);
 
-INCLUDE_ASM("snd/ps2/snddrv", func_0022CC68);
+INCLUDE_ASM("snd/ps2/snddrv", SNDPLATFORM_asyncresolvetimbre);
 
 INCLUDE_ASM("snd/ps2/snddrv", func_0022CCA8);
 
-INCLUDE_ASM("snd/ps2/snddrv", func_0022CFB0);
+INCLUDE_ASM("snd/ps2/snddrv", SNDPLATFORM_download);
 
-INCLUDE_ASM("snd/ps2/snddrv", func_0022CFD0);
+INCLUDE_ASM("snd/ps2/snddrv", SNDPLATFORM_downloadcomplete);
 
 INCLUDE_ASM("snd/ps2/snddrv", func_0022CFF0);
 
@@ -32,8 +32,8 @@ INCLUDE_ASM("snd/ps2/snddrv", func_0022D418);
 
 INCLUDE_ASM("snd/ps2/snddrv", func_0022D4A0);
 
-INCLUDE_ASM("snd/ps2/snddrv", func_0022D4C0);
+INCLUDE_ASM("snd/ps2/snddrv", SNDPLATFORM_memalloc);
 
-INCLUDE_ASM("snd/ps2/snddrv", func_0022D6B8);
+INCLUDE_ASM("snd/ps2/snddrv", SNDPLATFORM_memfree);
 
 INCLUDE_ASM("snd/ps2/snddrv", func_0022D758);

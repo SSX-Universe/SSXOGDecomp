@@ -237,7 +237,7 @@ segments:
       # the scrap of link map in the ELF; boundaries: docs/notes/libraries.md.
       - [0x125638, cpp, snd/cmn/ssysinit]
       - [0x125cb8, cpp, snd/cmn/ssysreal]
-      - [0x125d18, cpp, snd/cmn/sserver]
+      - [0x125d40, cpp, snd/cmn/sserver]
       - [0x1260f0, cpp, snd/cmn/sclnt100]
       - [0x126218, cpp, snd/cmn/smemman]
       - [0x126530, cpp, snd/cmn/sbadd]

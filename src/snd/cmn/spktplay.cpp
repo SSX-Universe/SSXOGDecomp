@@ -1,6 +1,6 @@
 #include "common.h"
 
-INCLUDE_ASM("snd/cmn/spktplay", func_0022DD90);
+INCLUDE_ASM("snd/cmn/spktplay", SNDBANKI_getppatch);
 
 INCLUDE_ASM("snd/cmn/spktplay", func_0022DDC8);
 

@@ -1,3 +1,3 @@
 #include "common.h"
 
-INCLUDE_ASM("snd/cmn/sstop", func_00228918);
+INCLUDE_ASM("snd/cmn/sstop", SNDstop);

@@ -4,27 +4,27 @@ INCLUDE_ASM("_Unknown/tu_0022B020", func_0022B020);
 
 INCLUDE_ASM("_Unknown/tu_0022B020", func_0022B060);
 
-INCLUDE_ASM("_Unknown/tu_0022B020", func_0022B1A8);
+INCLUDE_ASM("_Unknown/tu_0022B020", SNDPLATFORM_init);
 
-INCLUDE_ASM("_Unknown/tu_0022B020", func_0022B8E0);
+INCLUDE_ASM("_Unknown/tu_0022B020", iSNDserve);
 
 INCLUDE_ASM("_Unknown/tu_0022B020", func_0022BAB0);
 
-INCLUDE_ASM("_Unknown/tu_0022B020", func_0022BBC8);
+INCLUDE_ASM("_Unknown/tu_0022B020", SNDPLATFORM_setpitch);
 
 INCLUDE_ASM("_Unknown/tu_0022B020", func_0022BD38);
 
-INCLUDE_ASM("_Unknown/tu_0022B020", func_0022BE90);
+INCLUDE_ASM("_Unknown/tu_0022B020", SNDPLATFORM_setvol);
 
-INCLUDE_ASM("_Unknown/tu_0022B020", func_0022C060);
+INCLUDE_ASM("_Unknown/tu_0022B020", SNDI_mutexfree);
 
-INCLUDE_ASM("_Unknown/tu_0022B020", func_0022C078);
+INCLUDE_ASM("_Unknown/tu_0022B020", SNDI_mutexunlock);
 
-INCLUDE_ASM("_Unknown/tu_0022B020", func_0022C0E8);
+INCLUDE_ASM("_Unknown/tu_0022B020", SNDI_mutexalloc);
 
-INCLUDE_ASM("_Unknown/tu_0022B020", func_0022C138);
+INCLUDE_ASM("_Unknown/tu_0022B020", SNDI_mutexlock);
 
-INCLUDE_ASM("_Unknown/tu_0022B020", func_0022C198);
+INCLUDE_ASM("_Unknown/tu_0022B020", SNDPLATFORM_restore);
 
 INCLUDE_ASM("_Unknown/tu_0022B020", func_0022C258);
 

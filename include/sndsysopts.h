@@ -1,72 +1,38 @@
-// From the SSX Tricky decomp (GlitcherOG/SSXTrickyDecomp, commit 14b0829, 2026-12-24), copied so that
-// util/menu compiles. Layouts, offsets and placeholder names (func_<addr>, D_<addr>, tu_<addr>,
-// Unknown<addr>) are Tricky's: only what a matching function of this game uses has been checked here.
 #ifndef SNDSYSOPTS_H
 #define SNDSYSOPTS_H
 
 // The sound library's set-up values: SNDSYS_getopts fills them with the defaults, SNDSYS_setopts applies them. Type and
-// member names from EA's PSP debug info (SNDSYSOPTS), lined up by offset and use; the rest stays Unknown.
+// member names from EA's PSP debug info (SNDSYSOPTS), as SSX Tricky's decomp has them. This game's library is older:
+// 0x50 bytes in all (Tricky's is 0xF8), and only the members used here are placed.
 
 // The settings.
 struct SNDSYSSET {
     /* 0x00 */ char Unknown00[4];
     /* 0x04 */ unsigned short maxbanks;
     /* 0x06 */ unsigned short outputrate;
-    /* 0x08 */ unsigned short outputrateiopcpu;
-    /* 0x0A */ unsigned char voicesmaincpu;
-    /* 0x0B */ unsigned char voicesiopcpu;
-    /* 0x0C */ unsigned char voicesspu;
-    /* 0x0D */ char Unknown0D[5];
-    /* 0x12 */ unsigned char Unknown12;
-    /* 0x13 */ unsigned char loadiopmodules;
-    /* 0x14 */ unsigned char Unknown14;
-    /* 0x15 */ unsigned char resamplequality;
-    /* 0x16 */ unsigned char iopcpuresamplequality;
-    /* 0x17 */ unsigned char routemaincpufxtoiopcpu; // the mixer's effect send goes to the IOP
-    /* 0x18 */ char Unknown18[2];
-    /* 0x1A */ unsigned char maxstreams;
-    /* 0x1B */ unsigned char outputchannels;
-    /* 0x1C */ unsigned char outputlfe;
-    /* 0x1D */ unsigned char outputspdifmode;
-    /* 0x1E */ unsigned char dtsquality;
-    /* 0x1F */ unsigned char numrendermodes;
-    /* 0x20 */ unsigned short rendermode[6];
-    /* 0x2C */ char Unknown2C[8];
-    /* 0x34 */ unsigned int fastramaddr;
-    /* 0x38 */ int fastramsize;
-    /* 0x3C */ char* iopmodulepath;
-    /* 0x40 */ unsigned short virtualspkrcfg3d[6][6]; // speaker azimuths, by output channel count - 1
-    /* 0x88 */ char Unknown88[0x48];
+    /* 0x08 */ unsigned char outputchannels;
+    /* 0x09 */ unsigned char Unknown09;
+    /* 0x0A */ char Unknown0A[2];
+    /* 0x0C */ int Unknown0C;
+    /* 0x10 */ int Unknown10;
+    /* 0x14 */ char Unknown14[0x1C];
 };
 
 // The output capabilities.
 struct SNDSYSCAP {
-    /* 0x00 */ unsigned short outputratemin;
-    /* 0x02 */ unsigned short outputratemax;
-    /* 0x04 */ unsigned char outputchannelsmin;
-    /* 0x05 */ unsigned char outputchannelsmax;
-    /* 0x06 */ unsigned char voicesmaincpumax;
-    /* 0x07 */ unsigned char voicesiopcpumax;
-    /* 0x08 */ unsigned char voicesspumax;
-    /* 0x09 */ char Unknown09[3];
-    /* 0x0C */ unsigned char Unknown0C;
-    /* 0x0D */ char Unknown0D[6];
-    /* 0x13 */ unsigned char numrendermodes;
-    /* 0x14 */ unsigned short rendermode[6];
+    /* 0x00 */ char Unknown00[0x18];
 };
 
 // The callbacks.
 struct SNDSYSVEC {
-    /* 0x00 */ char Unknown00[8];
-    /* 0x08 */ int (*Unknown08)(void); // the game sets it to a function that returns 0
-    /* 0x0C */ void (*abortmsg)(char* msg); // where SNDSYS_vectortoreal puts SNDREAL_abortmsg; 0x08 in the PSP's struct
-    /* 0x10 */ char Unknown10[8];
+    /* 0x00 */ int Unknown00;
+    /* 0x04 */ int Unknown04;
 };
 
 struct SNDSYSOPTS {
     /* 0x00 */ struct SNDSYSCAP cap;
-    /* 0x20 */ struct SNDSYSSET set;
-    /* 0xF0 */ struct SNDSYSVEC vec;
+    /* 0x18 */ struct SNDSYSSET set;
+    /* 0x48 */ struct SNDSYSVEC vec;
 };
 
 #endif /* SNDSYSOPTS_H */
