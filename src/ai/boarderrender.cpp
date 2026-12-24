@@ -2231,7 +2231,7 @@ INCLUDE_ASM("ai/boarderrender", _GLOBAL_$I$__21cAIUnknown3E0PartA320);
 INCLUDE_ASM("ai/boarderrender", _$_13cAIUnknown3E0);
 
 
-INCLUDE_ASM("ai/boarderrender", func_0011ECA8);
+INCLUDE_ASM("ai/boarderrender", func_0011ECA8__14cUnknown295E90PUlT1i);
 #ifdef SKIP_ASM
 void cUnknown295E90::func_0011ECA8(unsigned long* start, unsigned long* end, int linked)
 {
@@ -2239,8 +2239,9 @@ void cUnknown295E90::func_0011ECA8(unsigned long* start, unsigned long* end, int
 }
 #endif
 
-INCLUDE_ASM("ai/boarderrender", func_0011ECB8);
+INCLUDE_ASM("ai/boarderrender", func_0011ECB8__14cUnknown295E90i);
 #ifdef SKIP_ASM
+// 98.8%: the assertion's compare is one instruction apart.
 void cUnknown295E90::func_0011ECB8(int index)
 {
     ASSERT(index < 2000);
@@ -2248,7 +2249,7 @@ void cUnknown295E90::func_0011ECB8(int index)
 }
 #endif
 
-INCLUDE_ASM("ai/boarderrender", func_0011ECC8);
+INCLUDE_ASM("ai/boarderrender", func_0011ECC8__14cUnknown295E90i);
 #ifdef SKIP_ASM
 void cUnknown295E90::func_0011ECC8(int index)
 {
@@ -2317,7 +2318,7 @@ void cUnknown295E90::func_0011ED48(int value)
 }
 #endif
 
-INCLUDE_ASM("ai/boarderrender", func_0011ED58);
+INCLUDE_ASM("ai/boarderrender", func_0011ED58__14cUnknown295E90);
 #ifdef SKIP_ASM
 void cUnknown295E90::func_0011ED58()
 {
@@ -2435,7 +2436,15 @@ void func_0011EE10()
 }
 #endif
 
-INCLUDE_ASM("ai/boarderrender", func_0011EE18);
+INCLUDE_ASM("ai/boarderrender", func_0011EE18__13tBoarderValuef);
+#ifdef SKIP_ASM
+void tBoarderValue::func_0011EE18(float value)
+{
+    X = value;
+    Y = 0.0f;
+    Z = value;
+}
+#endif
 
 
 INCLUDE_ASM("ai/boarderrender", func_0011EE28);
@@ -2447,4 +2456,17 @@ INCLUDE_ASM("ai/boarderrender", __dv__C6t3vectf);
 INCLUDE_ASM("ai/boarderrender", __ml__C6t3vectRC6t3vect);
 
 
-INCLUDE_ASM("ai/boarderrender", func_0011EEB8);
+INCLUDE_ASM("ai/boarderrender", func_0011EEB8__FPv);
+#ifdef SKIP_ASM
+// The unit's copy of operator delete.
+void func_0011EEB8(void* block)
+{
+    if (isInPool(&D_00298590, block)) {
+        func_002108C0(&D_00298590, block);
+    } else if (isInPool(&D_0028AC20, block)) {
+        func_002108C0(&D_0028AC20, block);
+    } else {
+        REAL__MEM_free(block);
+    }
+}
+#endif

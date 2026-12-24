@@ -77,6 +77,7 @@ struct tBoarderValue {
     }
     tBoarderValue() { func_0010E148(0.0f); }
     void func_0010E148(float value);
+    void func_0011EE18(float value); // the same (ai/boarderrender)
     void clear()
     {
         Z = 0.0f;
