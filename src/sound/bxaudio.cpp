@@ -122,7 +122,7 @@ static inline void makeLower(char* text)
 static inline cReplay* getReplay()
 {
     cGame* game = D_002852F8.getGame();
-    cReplay* replay = game->Unknown40;
+    cReplay* replay = game->Unknown38;
     ASSERT(game != 0);
     return replay;
 }
@@ -267,10 +267,10 @@ INCLUDE_ASM("sound/bxaudio", GetFocusRider__8cBXAudio);
 #ifdef SKIP_ASM
 cBoarder* cBXAudio::GetFocusRider()
 {
-    for (int i = 0; i < D_002852F8.getGame()->Unknown1C->getNumRiders(); i++) {
+    for (int i = 0; i < D_002852F8.getGame()->Unknown14->getNumRiders(); i++) {
         cGame* game = D_002852F8.getGame();
-        if (game->Unknown40 && game->Unknown40->isPlayback()) {
-            if (game->Unknown40->func_00198A28(game->func_00189B78(i))) {
+        if (game->Unknown38 && game->Unknown38->isPlayback()) {
+            if (game->Unknown38->func_00198A28(game->func_00189B78(i))) {
                 return D_002852F8.getGame()->func_00189B78(i);
             }
         } else if (D_002852F8.getGame()->func_001880F0(i)) {
@@ -332,7 +332,7 @@ void cBXAudio::Update(float time)
     case 5:
         return;
     case 6: {
-        int numRiders = D_002852F8.getGame()->Unknown1C->getNumRiders();
+        int numRiders = D_002852F8.getGame()->Unknown14->getNumRiders();
         if (numRiders >= 2) {
             int level = 99 - (GetFocusRider()->Unknown110 - 1) * 99 / (numRiders - 1);
             level = SNDOPTS_MAX(SNDOPTS_MIN(level, 99), 0);
@@ -618,7 +618,7 @@ INCLUDE_ASM("sound/bxaudio", BeginAllRiderSound__8cBXAudio);
 void cBXAudio::BeginAllRiderSound()
 {
     StopAllRiderSounds();
-    for (int i = 0; i < D_002852F8.getGame()->Unknown1C->getNumRiders(); i++) {
+    for (int i = 0; i < D_002852F8.getGame()->Unknown14->getNumRiders(); i++) {
         BeginRiderSound(D_002852F8.getGame()->func_00189B78(i));
     }
     BeginWind();

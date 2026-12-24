@@ -14,7 +14,7 @@
 #include "math/eamath.h"
 #include "math/matrix.h"
 
-class cAIUnknown28;
+#include "main/game.h"
 
 extern "C" void func_0021D2D0(float* values, struct tBoarderRenderVector* colours, t4Vector* directions,
                               const t4Vector* direction, const struct tBoarderRenderVector* colour);
@@ -84,46 +84,11 @@ inline bool isNear(const t3Vector& boxMin, const t3Vector& boxMax, const t4Vecto
 
 INCLUDE_ASM("_Unknown/tu_0021BE10", func_0021BE10);
 #ifdef SKIP_ASM
-// A course's settings in this game (0x7C bytes; main/game.h's cAIUnknown2C has the names' meanings).
-struct tCourseSettings {
-    /* 0x00 */ int Unknown00;
-    /* 0x04 */ int Unknown04;
-    /* 0x08 */ int Unknown08;
-    /* 0x0C */ int Unknown0C;
-    /* 0x10 */ float Unknown10;
-    /* 0x14 */ float Unknown14;
-    /* 0x18 */ int Unknown18;
-    /* 0x1C */ int Unknown1C;
-    /* 0x20 */ int Unknown20;
-    /* 0x24 */ float Unknown24;
-    /* 0x28 */ float Unknown28;
-    /* 0x2C */ float Unknown2C;
-    /* 0x30 */ float Unknown30;
-    /* 0x34 */ float Unknown34;
-    /* 0x38 */ float Unknown38;
-    /* 0x3C */ float Unknown3C;
-    /* 0x40 */ float Unknown40;
-    /* 0x44 */ float Unknown44;
-    /* 0x48 */ int Unknown48;
-    /* 0x4C */ int Unknown4C;
-    /* 0x50 */ int Unknown50;
-    /* 0x54 */ float Unknown54;
-    /* 0x58 */ float Unknown58;
-    /* 0x5C */ float Unknown5C;
-    /* 0x60 */ float Unknown60;
-    /* 0x64 */ float Unknown64;
-    /* 0x68 */ int Unknown68;
-    /* 0x6C */ float Unknown6C;
-    /* 0x70 */ int Unknown70;
-    /* 0x74 */ float Unknown74;
-    /* 0x78 */ int Unknown78;
-};
-
 // The settings of the eleven courses (SSX Tricky's func_00257DC0, with this game's values).
 // 47%: order of the stores and of the constant loads (every offset and value was read off retail)
 extern "C" void func_0021BE10(cAIUnknown28* self)
 {
-    tCourseSettings* courses = reinterpret_cast<tCourseSettings*>(self);
+    cAIUnknown2C* courses = self->Configs;
     for (int i = 0; i < 11; i++) {
         courses[i].Unknown10 = 0.37f;
         courses[i].Unknown14 = 10000.0f;
@@ -144,11 +109,11 @@ extern "C" void func_0021BE10(cAIUnknown28* self)
         courses[i].Unknown1C = 103;
         courses[i].Unknown20 = 28;
         courses[i].Unknown54 = 0.0f;
-        courses[i].Unknown48 = 0;
+        courses[i].Unknown48[0] = 0;
         courses[i].Unknown58 = 10.0f;
-        courses[i].Unknown4C = 0;
+        courses[i].Unknown48[1] = 0;
         courses[i].Unknown5C = 10000.0f;
-        courses[i].Unknown50 = 0;
+        courses[i].Unknown48[2] = 0;
         courses[i].Unknown60 = 30000.0f;
         courses[i].Unknown64 = 20000.0f;
         courses[i].Unknown68 = 1;
@@ -158,7 +123,7 @@ extern "C" void func_0021BE10(cAIUnknown28* self)
         courses[i].Unknown74 = 17000.0f;
     }
 
-    courses[6].Unknown50 = 174;
+    courses[6].Unknown48[2] = 174;
     courses[6].Unknown10 = 0.23361324f;
     courses[6].Unknown14 = 6739.653f;
     courses[6].Unknown18 = 255;
@@ -177,8 +142,8 @@ extern "C" void func_0021BE10(cAIUnknown28* self)
     courses[6].Unknown3C = 0.18520367f;
     courses[6].Unknown40 = 0.13057883f;
     courses[6].Unknown44 = 0.4271878f;
-    courses[6].Unknown48 = 58;
-    courses[6].Unknown4C = 115;
+    courses[6].Unknown48[0] = 58;
+    courses[6].Unknown48[1] = 115;
     courses[6].Unknown60 = 17437.762f;
     courses[6].Unknown64 = 15000.585f;
     courses[6].Unknown6C = 14542.3545f;
@@ -194,9 +159,9 @@ extern "C" void func_0021BE10(cAIUnknown28* self)
     courses[9].Unknown08 = 123;
     courses[9].Unknown18 = 98;
     courses[9].Unknown20 = 51;
-    courses[9].Unknown48 = 57;
-    courses[9].Unknown4C = 94;
-    courses[9].Unknown50 = 172;
+    courses[9].Unknown48[0] = 57;
+    courses[9].Unknown48[1] = 94;
+    courses[9].Unknown48[2] = 172;
     courses[9].Unknown0C = 23;
     courses[9].Unknown10 = 0.97190344f;
     courses[9].Unknown14 = 26330.871f;
@@ -250,9 +215,9 @@ extern "C" void func_0021BE10(cAIUnknown28* self)
     courses[0].Unknown68 = 1;
     courses[0].Unknown70 = 3;
     courses[0].Unknown78 = 3;
-    courses[0].Unknown48 = 0;
-    courses[0].Unknown4C = 0;
-    courses[0].Unknown50 = 0;
+    courses[0].Unknown48[0] = 0;
+    courses[0].Unknown48[1] = 0;
+    courses[0].Unknown48[2] = 0;
 
     courses[10].Unknown08 = 125;
     courses[10].Unknown10 = 0.37f;
@@ -272,9 +237,9 @@ extern "C" void func_0021BE10(cAIUnknown28* self)
     courses[10].Unknown40 = 0.296f;
     courses[10].Unknown44 = 0.525f;
     courses[10].Unknown2C = 0.0f;
-    courses[10].Unknown48 = 0;
-    courses[10].Unknown4C = 0;
-    courses[10].Unknown50 = 0;
+    courses[10].Unknown48[0] = 0;
+    courses[10].Unknown48[1] = 0;
+    courses[10].Unknown48[2] = 0;
     courses[10].Unknown64 = 30000.0f;
     courses[10].Unknown6C = 37001.957f;
     courses[10].Unknown74 = 26978.516f;
@@ -296,9 +261,9 @@ extern "C" void func_0021BE10(cAIUnknown28* self)
     courses[1].Unknown28 = 360.0f;
     courses[1].Unknown2C = 21.171549f;
     courses[1].Unknown30 = 39723.617f;
-    courses[1].Unknown48 = 155;
-    courses[1].Unknown4C = 78;
-    courses[1].Unknown50 = 50;
+    courses[1].Unknown48[0] = 155;
+    courses[1].Unknown48[1] = 78;
+    courses[1].Unknown48[2] = 50;
     courses[1].Unknown60 = 26030.574f;
     courses[1].Unknown64 = 18043.135f;
     courses[1].Unknown6C = 23013.662f;
@@ -338,9 +303,9 @@ extern "C" void func_0021BE10(cAIUnknown28* self)
     courses[3].Unknown40 = 0.296f;
     courses[3].Unknown44 = 0.525f;
     courses[3].Unknown2C = 0.0f;
-    courses[3].Unknown48 = 0;
-    courses[3].Unknown4C = 0;
-    courses[3].Unknown50 = 0;
+    courses[3].Unknown48[0] = 0;
+    courses[3].Unknown48[1] = 0;
+    courses[3].Unknown48[2] = 0;
     courses[3].Unknown54 = 0.0f;
     courses[3].Unknown58 = 10.0f;
     courses[3].Unknown5C = 10000.0f;
@@ -370,9 +335,9 @@ extern "C" void func_0021BE10(cAIUnknown28* self)
     courses[4].Unknown40 = 0.296f;
     courses[4].Unknown44 = 0.525f;
     courses[4].Unknown2C = 0.0f;
-    courses[4].Unknown48 = 0;
-    courses[4].Unknown4C = 0;
-    courses[4].Unknown50 = 0;
+    courses[4].Unknown48[0] = 0;
+    courses[4].Unknown48[1] = 0;
+    courses[4].Unknown48[2] = 0;
     courses[4].Unknown54 = 0.0f;
     courses[4].Unknown58 = 10.0f;
     courses[4].Unknown5C = 10000.0f;
@@ -395,9 +360,9 @@ extern "C" void func_0021BE10(cAIUnknown28* self)
     courses[5].Unknown20 = 255;
     courses[5].Unknown2C = 8.122804f;
     courses[5].Unknown30 = 27121.607f;
-    courses[5].Unknown48 = 106;
-    courses[5].Unknown4C = 86;
-    courses[5].Unknown50 = 192;
+    courses[5].Unknown48[0] = 106;
+    courses[5].Unknown48[1] = 86;
+    courses[5].Unknown48[2] = 192;
     courses[5].Unknown64 = 20003.055f;
     courses[5].Unknown6C = 27001.23f;
     courses[5].Unknown74 = 17000.0f;
@@ -442,9 +407,9 @@ extern "C" void func_0021BE10(cAIUnknown28* self)
     courses[8].Unknown68 = 1;
     courses[8].Unknown70 = 3;
     courses[8].Unknown78 = 3;
-    courses[8].Unknown48 = 0;
-    courses[8].Unknown4C = 0;
-    courses[8].Unknown50 = 0;
+    courses[8].Unknown48[0] = 0;
+    courses[8].Unknown48[1] = 0;
+    courses[8].Unknown48[2] = 0;
 }
 #endif
 

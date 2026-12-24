@@ -172,7 +172,7 @@ void cWipeOutMotion::resolve()
     cWipeoutMotionState::Unknown0C += time;
     if (animation == 0x79 || animation == 0x7A) {
         cWipeoutMotionState::Unknown10 += time;
-        const tAIUnknown24* surface = getSurface(D_002852F8.getGame()->Unknown24, Unknown290);
+        const tAIUnknown24* surface = getSurface(D_002852F8.getGame()->Unknown1C, Unknown290);
         float along = Unknown2A0.Vector.Z * surface->Unknown00;
         t4Vector accel(Unknown2A0.Vector.X * along, Unknown2A0.Vector.Y * along, along - surface->Unknown00, 0.0f);
         Unknown140 += Unknown150 * (1.0f / 60.0f);
@@ -852,7 +852,7 @@ static inline tquat& identityRotation(tquat& q)
 // Lets the rider slide on the ground while he gets up, and turns him to face down the course.
 void cWipeOutRecoverMotion::resolve()
 {
-    const tAIUnknown24* surface = getSurface(D_002852F8.getGame()->Unknown24, Unknown290);
+    const tAIUnknown24* surface = getSurface(D_002852F8.getGame()->Unknown1C, Unknown290);
     float along = Unknown2A0.Vector.Z * surface->Unknown00;
     t4Vector accel(Unknown2A0.Vector.X * along, Unknown2A0.Vector.Y * along, along - surface->Unknown00, 0.0f);
     Unknown140 += Unknown150 * (1.0f / 60.0f);

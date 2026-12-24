@@ -296,7 +296,7 @@ INCLUDE_ASM("ai/boarderrender", func_00115AE0__21cAIUnknown3E0PartA320P8cBoarder
 void cAIUnknown3E0PartA320::func_00115AE0(cBoarder* boarder, const t4Vector& position, const t4Vector& a,
                                           const t4Vector& b)
 {
-    const tAIUnknown24* surface = surfaceAt(D_002852F8.getGame()->Unknown24, boarder->Unknown290);
+    const tAIUnknown24* surface = surfaceAt(D_002852F8.getGame()->Unknown1C, boarder->Unknown290);
     if (boarder->Unknown2E0 == tUnknown2E0_2 || surface->Unknown54 < 0.02f || b.Vector.Z < 0.3f) {
         return;
     }
@@ -331,7 +331,7 @@ INCLUDE_ASM("ai/boarderrender", func_00115FC8__21cAIUnknown3E0PartA320P8cBoarder
 // Throws up a strip from a landing.
 void cAIUnknown3E0PartA320::func_00115FC8(cBoarder* boarder, float amount)
 {
-    const tAIUnknown24* surface = surfaceAt(D_002852F8.getGame()->Unknown24, boarder->Unknown290);
+    const tAIUnknown24* surface = surfaceAt(D_002852F8.getGame()->Unknown1C, boarder->Unknown290);
     if (boarder->Unknown2E0 == tUnknown2E0_2 || surface->Unknown54 < 0.02f) {
         return;
     }
@@ -369,7 +369,7 @@ void cAIUnknown3E0PartA320::func_00116378(cBoarder* boarder)
     Unknown0010 *= 0.6666666f;
     float lean = EA::Math::fAbs(boarder->Unknown1FC.X); // named: the match needs it
     if (boarder->Unknown2E0 != tUnknown2E0_2 && lean > 0.7f && boarder->Unknown424 == MS_Ground) {
-        const tAIUnknown24* surface = surfaceAt(D_002852F8.getGame()->Unknown24, boarder->Unknown290);
+        const tAIUnknown24* surface = surfaceAt(D_002852F8.getGame()->Unknown1C, boarder->Unknown290);
         if (Unknown0014 <= 0.0f || surface->Unknown54 < 0.02f) {
             float speed = boarder->Unknown160 * 0.5396713f;
             if (speed > 71.93751f) {
@@ -450,7 +450,7 @@ INCLUDE_ASM("ai/boarderrender", func_00116A28__21cAIUnknown3E0PartA320);
 void cAIUnknown3E0PartA320::func_00116A28()
 {
     if (Unknown0018 != 0) {
-        D_00295E90.func_0011ECD8(reinterpret_cast<int*>(D_002852F8.getGame()->Unknown7C_)[3], 1);
+        D_00295E90.func_0011ECD8(reinterpret_cast<int*>(D_002852F8.getGame()->Unknown7C)[3], 1);
         D_00295E90.func_0011ECF8(0);
         D_00295E90.func_0011ED48(3);
         D_00295E90.func_0011ED38(1);
@@ -662,7 +662,7 @@ void cAIUnknown3E0Part99B0::func_00117950()
         tBoardSprayParticle99B0& particle = Unknown0000[(Unknown0964 + i) % 30];
         ASSERT((unsigned)particle.Unknown44 < 4);
         int texture = particle.Unknown44 + 24;
-        D_00295E90.func_0011ECD8(reinterpret_cast<int*>(D_002852F8.getGame()->Unknown7C_)[texture], 1);
+        D_00295E90.func_0011ECD8(reinterpret_cast<int*>(D_002852F8.getGame()->Unknown7C)[texture], 1);
         float size;
         if (particle.Unknown40 < 0.2f) {
             particle.Unknown20.Values[0] = particle.Unknown40 * particle.Unknown48 / 0.2f;
@@ -783,7 +783,7 @@ void cAIUnknown3E0Part0::func_001180F0()
         }
         ASSERT((unsigned)particle.Unknown40 < 4);
         int texture = particle.Unknown40 + 24;
-        D_00295E90.func_0011ECD8(reinterpret_cast<int*>(D_002852F8.getGame()->Unknown7C_)[texture], 1);
+        D_00295E90.func_0011ECD8(reinterpret_cast<int*>(D_002852F8.getGame()->Unknown7C)[texture], 1);
         float size = maxFloat(particle.Unknown64 / particle.Unknown5C * particle.Unknown00, particle.Unknown60);
         if (particle.Unknown00 < particle.Unknown58) {
             particle.Unknown48.Values[0] = particle.Unknown44 * particle.Unknown00 / particle.Unknown58;
@@ -904,7 +904,7 @@ void cAIUnknown3E0PartB600::func_001189A8()
         }
         ASSERT((unsigned)particle.Unknown1C < 4);
         int texture = particle.Unknown1C + 24;
-        D_00295E90.func_0011ECD8(reinterpret_cast<int*>(D_002852F8.getGame()->Unknown7C_)[texture], 1);
+        D_00295E90.func_0011ECD8(reinterpret_cast<int*>(D_002852F8.getGame()->Unknown7C)[texture], 1);
         float size = maxFloat(particle.Unknown30 / particle.Unknown28 * particle.Unknown00, particle.Unknown2C);
         if (particle.Unknown00 < particle.Unknown24) {
             Unknown0040.Values[0] = particle.Unknown20 * particle.Unknown00 / particle.Unknown24;
@@ -982,7 +982,7 @@ void cAIUnknown3E0Part1C20::func_00118D08(cBoarder* boarder)
     const t4Matrix& board = boarder->Unknown4A60;
     t4Vector axis(board.Rows[0].Vector.X, board.Rows[0].Vector.Y, board.Rows[0].Vector.Z, board.Rows[0].Vector.W);
     t4Vector position = boarder->Unknown2D0;
-    const tAIUnknown24* surface = surfaceAt(D_002852F8.getGame()->Unknown24, boarder->Unknown290);
+    const tAIUnknown24* surface = surfaceAt(D_002852F8.getGame()->Unknown1C, boarder->Unknown290);
     t4Vector edge = !((axis % boarder->Unknown2A0) + (lean > 0.0f ? surface->Unknown58 : -surface->Unknown58) * boarder->Unknown2A0);
     float speed = boarder->Unknown160;
     float push = surface->Unknown5C * speed * lean;
@@ -1078,7 +1078,7 @@ INCLUDE_ASM("ai/boarderrender", func_001198D8__21cAIUnknown3E0Part1C20);
 void cAIUnknown3E0Part1C20::func_001198D8()
 {
     if (Unknown0050 != 0) {
-        D_00295E90.func_0011ECD8(reinterpret_cast<int*>(D_002852F8.getGame()->Unknown7C_)[3], 1);
+        D_00295E90.func_0011ECD8(reinterpret_cast<int*>(D_002852F8.getGame()->Unknown7C)[3], 1);
         D_00295E90.func_0011ECF8(0);
         D_00295E90.func_0011ED48(5);
         D_00295E90.func_0011ED38(1);
@@ -1207,7 +1207,7 @@ struct tSpraySurfaceView {
 static inline const tSpraySurfaceView* surfaceRecord(int surface)
 {
     ASSERT(static_cast<unsigned int>(surface) < 0x12);
-    return reinterpret_cast<const tSpraySurfaceView*>(&D_002852F8.getGame()->Unknown24->Unknown000[surface]);
+    return reinterpret_cast<const tSpraySurfaceView*>(&D_002852F8.getGame()->Unknown1C->Unknown000[surface]);
 }
 
 // The particle textures' ids (the game's object at 0x7C; descriptive names).
@@ -1216,7 +1216,7 @@ struct tParticleTextures {
 };
 static inline int particleTexture(int index)
 {
-    tParticleTextures* textures = static_cast<tParticleTextures*>(D_002852F8.getGame()->Unknown7C_);
+    tParticleTextures* textures = static_cast<tParticleTextures*>(D_002852F8.getGame()->Unknown7C);
     ASSERT(static_cast<unsigned int>(index) < 0x22);
     return textures->Textures[index];
 }
@@ -1712,7 +1712,7 @@ void cAIUnknown3E0Part8020::func_0011BD30()
     }
     int layer = D_00295E90.getDrawLayer();
     D_00295E90.func_0011ED18(2);
-        D_00295E90.func_0011ECD8(*reinterpret_cast<int*>(reinterpret_cast<char*>(D_002852F8.getGame()->Unknown7C_) + 0x5C), 1);
+        D_00295E90.func_0011ECD8(*reinterpret_cast<int*>(reinterpret_cast<char*>(D_002852F8.getGame()->Unknown7C) + 0x5C), 1);
     D_00295E90.func_0011ED28(0, 0, 0.08f);
     D_00295E90.func_0011ED38(1);
     D_00295E90.func_0011ED08(2, 0);
@@ -1963,7 +1963,7 @@ void cAIUnknown3E0::func_0011CD10(cBoarder* boarder)
     Unknown99B0.func_00117788(boarder);
     UnknownB600.func_001183C0(boarder);
     cGame* game = D_002852F8.getGame();
-    if (game->Unknown298 < 2 || game->Unknown1C->Unknown88 < 3) {
+    if (game->Unknown298 < 2 || game->Unknown14->Unknown88 < 3) {
         Unknown8020.func_0011B180(boarder);
     }
 }
@@ -1979,7 +1979,7 @@ void cAIUnknown3E0::func_0011CDC0()
     Unknown99B0.func_00117950();
     UnknownB600.func_001189A8();
     cGame* game = D_002852F8.getGame();
-    if (game->Unknown298 < 2 || game->Unknown1C->Unknown88 < 3) {
+    if (game->Unknown298 < 2 || game->Unknown14->Unknown88 < 3) {
         Unknown8020.func_0011BD30();
     }
 }
@@ -2088,7 +2088,7 @@ void cBoarderRender::update()
             settings.EndSizeR = 0.0f;
             settings.Damp = 0.9903558f;
             settings.Force = t4Vector(0.0f, 0.0f, -52.315754f, 60.0f) / 60.0f;
-            settings.TextureId = reinterpret_cast<int*>(D_002852F8.getGame()->Unknown7C_)[20];
+            settings.TextureId = reinterpret_cast<int*>(D_002852F8.getGame()->Unknown7C)[20];
 
             t3Vector toe0;
             t3Vector foot0;
@@ -2178,7 +2178,7 @@ INCLUDE_ASM("ai/boarderrender", func_0011DC08__14cBoarderRender);
 // Records the trails: the board's every third tick while he is fast or boosting, the other one in two controls.
 void cBoarderRender::func_0011DC08()
 {
-    if (D_002852F8.getGame()->Unknown1C->Tick % 3 == 0) {
+    if (D_002852F8.getGame()->Unknown14->Tick % 3 == 0) {
         if (Unknown130 > 0.0f || Unknown134 > 0.0f) {
             tBoarderRenderRecord& record = Unknown020;
             if (Unknown134 > 0.0f) {
@@ -2219,7 +2219,7 @@ void cBoarderRender::func_0011DE20()
     float cosine;
     func_00218128(D_00295E90.Views[D_00295E90.View].Unknown1C, &sine, &cosine);
     distance *= sine / cosine;
-    float size = distance * 0.05f / D_002852F8.getGame()->Unknown6C_;
+    float size = distance * 0.05f / D_002852F8.getGame()->Unknown6C;
     if (size < 26.020023f) {
         Unknown3F8 = 0;
         Unknown3FC = 0;

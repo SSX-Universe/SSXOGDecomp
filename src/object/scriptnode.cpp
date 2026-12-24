@@ -414,7 +414,7 @@ cScriptNode::cScriptNode(const int bucket, cBxReplayFrame* data) : cBxSortObjNod
         Rider = 0;
     } else {
         Rider = reinterpret_cast<tScriptRider*>(
-            D_002852F8.getGame()->Unknown1C->Boarders[rider]);
+            D_002852F8.getGame()->Unknown14->Boarders[rider]);
     }
     Unknown0E4 = reinterpret_cast<tInstanceRecord*>(func_00197C30(data, data));
 }

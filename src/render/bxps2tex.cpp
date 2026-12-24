@@ -1730,7 +1730,7 @@ unsigned long* cPS2DrawStateMan::func_001D3AA0(unsigned long*& chain)
         }
     }
     if (D_002913B0.func_001CB4E8()) {
-        texMan->func_001D25F8(*reinterpret_cast<int*>(D_002852F8.Unknown730->Unknown7C + 0x70), 1, chain);
+        texMan->func_001D25F8(*reinterpret_cast<int*>(D_002852F8.Unknown730->Unknown78 + 0x70), 1, chain);
     }
     *chain++ = 0x70000000;
     *chain++ = 0;

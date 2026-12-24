@@ -29,7 +29,8 @@ class cReplay;
 class cFont;
 class cVideoStreamMan;
 
-// A near/far pair the sky and terrain nodes read (0x60 and 0x64 of what 0x2C of the 0x730 object points to).
+// One course's settings (the game keeps a pointer to the current one at 0x24). Size 0x7C: this game's layout, as
+// func_0021BE10 fills it (SSX Tricky's record is 0x94 bytes).
 class cAIUnknown2C {
 public:
     /* 0x00 */ int Unknown00;
@@ -53,7 +54,7 @@ public:
     /* 0x48 */ int Unknown48[3]; // the colour the screen is cleared to, 0 to 255
     /* 0x54 */ float Unknown54; // how likely it is to snow
     /* 0x58 */ float Unknown58;
-    /* 0x5C */ float Unknown5C;
+    /* 0x5C */ float Unknown5C; // the far plane
     /* 0x60 */ float Unknown60;
     /* 0x64 */ float Unknown64;
     /* 0x68 */ int Unknown68; // whether the two texture filter settings below apply
@@ -61,10 +62,6 @@ public:
     /* 0x70 */ int Unknown70;
     /* 0x74 */ float Unknown74;
     /* 0x78 */ int Unknown78;
-    /* 0x7C */ int Unknown7C;
-    /* 0x80 */ float Unknown80; // how much of the colour below the riders' light takes
-    /* 0x84 */ t3vect Unknown84;
-    /* 0x90 */ float Unknown90; // scales the riders' light
 };
 // The record getters at 0x181D28 and 0x181D40 use a base of 0x90 and a stride of 0x80.
 // The terrain and camera routines take the view starting 0x20 bytes into that record.
@@ -119,7 +116,7 @@ struct tGameView {
 class cGameState : public cReplayRecordHeader {
 };
 
-// One of the records of the object the game keeps at 0x24 (unnamed). Size 0x60.
+// One surface's settings, as func_0021AA98 fills them (the table the game keeps at 0x1C). Size 0x60.
 struct tAIUnknown24 {
     /* 0x00 */ float Unknown00; // the gravity (SSX 3's Gravity)
     /* 0x04 */ float Unknown04; // the three terms of the friction, by speed
@@ -129,32 +126,32 @@ struct tAIUnknown24 {
     /* 0x14 */ float Unknown14; // degrees
     /* 0x18 */ float Unknown18; // how high over the snow the rider is in the air (SSX 3's AirHeight)
     /* 0x1C */ float Unknown1C;
-    /* 0x20 */ float Unknown20;
-    /* 0x24 */ float Unknown24; // the snow's damping (SSX 3's PowderDamping)
-    /* 0x28 */ float Unknown28;
-    /* 0x2C */ float Unknown2C; // km/h (SSX 3's AutoBoostSpeed)
-    /* 0x30 */ float Unknown30; // SSX 3's AutoBoostFactor
+    /* 0x20 */ float Unknown20; // the snow's damping (SSX 3's PowderDamping)
+    /* 0x24 */ float Unknown24;
+    /* 0x28 */ float Unknown28; // km/h (SSX 3's AutoBoostSpeed)
+    /* 0x2C */ float Unknown2C; // SSX 3's AutoBoostFactor
+    /* 0x30 */ float Unknown30; // the spray: rate, size, shortest and longest life
     /* 0x34 */ float Unknown34;
     /* 0x38 */ float Unknown38;
     /* 0x3C */ float Unknown3C;
-    /* 0x40 */ float Unknown40;
-    /* 0x44 */ int Unknown44; // the index of a texture
+    /* 0x40 */ int Unknown40; // the spray's texture index
+    /* 0x44 */ float Unknown44; // the spray's grey, lightening and opacity
     /* 0x48 */ float Unknown48;
     /* 0x4C */ float Unknown4C;
-    /* 0x50 */ float Unknown50;
+    /* 0x50 */ int Unknown50; // the spray's blend mode
     /* 0x54 */ float Unknown54;
     /* 0x58 */ float Unknown58;
     /* 0x5C */ float Unknown5C;
 };
 
 // The running game. In SSX Tricky it is cGameState at 0 and cGameModule at 8 (RTTI); this game's has no vtable.
-// Two of its objects (unnamed): "SnowCache" at 0x24 and "WorldConf" at 0x28.
+// Two of its objects (unnamed): "SnowCache" at 0x1C and "WorldConf" at 0x20.
 class cAIUnknown24 {
 public:
     void func_0021AA98();
     void func_0021B420(); // empty
 
-    /* 0x000 */ tAIUnknown24 Unknown000[20]; // one for each surface type (descriptive)
+    /* 0x000 */ tAIUnknown24 Unknown000[18]; // one for each surface type (descriptive)
 };
 
 class cAIUnknown28 {
@@ -162,7 +159,7 @@ public:
     void func_00257DC0();
     void func_00259028(); // empty
 
-    /* 0x000 */ cAIUnknown2C Configs[13]; // descriptive name: one per course
+    /* 0x000 */ cAIUnknown2C Configs[11]; // descriptive name: one per course
 };
 
 class cCamControl;
@@ -172,7 +169,7 @@ void func_00188F68(cGame* game); // divides the screen between the views
 
 class cGame : public cGameState {
 public:
-    cAIUnknown30* getBroadPhase() { return Unknown30; } // descriptive name
+    cAIUnknown30* getBroadPhase() { return Unknown28; } // descriptive name
     // This game's functions (_Unknown/tu_00186EC8). The class has no virtual functions and no constructor here.
     void func_00186EC8(); // SSX Tricky's Init
     ~cGame(); // the end of a race (0x187A38)
@@ -256,37 +253,37 @@ public:
     void func_00181DD0(int value);
     int func_00181DD8();
 
-    // This game's layout, read from func_00186EC8 (SSX Tricky's Init) and the debug menus. The members keep the
-    // names they have in SSX Tricky's class, where their offsets are in the names; this game has no vtable
-    // pointer, no bool at 0x0C and no video stream manager, and keeps its two fonts here.
-    /* 0x08 */ int Unknown10; // the course's index
-    /* 0x0C */ cAIWorld* Unknown14;
+    // This game's layout, read from func_00186EC8 (SSX Tricky's Init) and the debug menus: it has no vtable pointer,
+    // no bool at 0x0C and no video stream manager, and keeps its two fonts here. An Unknown member is named after
+    // its offset in this game.
+    /* 0x08 */ int Unknown08; // the course's index
+    /* 0x0C */ cAIWorld* Unknown0C;
     /* 0x10 */ cPreAI* PreAI; // descriptive name
-    /* 0x14 */ cAI* Unknown1C; // the AI manager
+    /* 0x14 */ cAI* Unknown14; // the AI manager
     /* 0x18 */ cPostAI* PostAI; // descriptive name
-    /* 0x1C */ cAIUnknown24* Unknown24;
-    /* 0x20 */ cAIUnknown28* Unknown28;
-    /* 0x24 */ cAIUnknown2C* Unknown2C;
-    /* 0x28 */ cAIUnknown30* Unknown30;
+    /* 0x1C */ cAIUnknown24* Unknown1C;
+    /* 0x20 */ cAIUnknown28* Unknown20;
+    /* 0x24 */ cAIUnknown2C* Unknown24;
+    /* 0x28 */ cAIUnknown30* Unknown28;
     /* 0x2C */ cLessonMan* LessonMan;
-    /* 0x30 */ cOverlayMan* Unknown38;
-    /* 0x34 */ void* Unknown3C; // the fence and flag mesh object (what func_001BFCA0 makes)
-    /* 0x38 */ cReplay* Unknown40; // the replay
-    /* 0x3C */ int Unknown48; // set while the debug menu's "AI Paused" is on
-    /* 0x40 */ int Unknown50;
-    /* 0x44 */ bool Unknown54; // set to leave the race
-    /* 0x48 */ tRGB Unknown5C; // the colour the screen is cleared to
-    /* 0x54 */ int Unknown68; // the view func_00189438 swapped with the first
+    /* 0x30 */ cOverlayMan* Unknown30;
+    /* 0x34 */ void* Unknown34; // the fence and flag mesh object (what func_001BFCA0 makes)
+    /* 0x38 */ cReplay* Unknown38; // the replay
+    /* 0x3C */ int Unknown3C; // set while the debug menu's "AI Paused" is on
+    /* 0x40 */ int Unknown40;
+    /* 0x44 */ bool Unknown44; // set to leave the race
+    /* 0x48 */ tRGB Unknown48; // the colour the screen is cleared to
+    /* 0x54 */ int Unknown54; // the view func_00189438 swapped with the first
     /* 0x58 */ cFont* TitleFont; // descriptive names: data/fonts/title.sfn and menu.sfn (in the application in
     /* 0x5C */ cFont* MenuFont;  // SSX Tricky)
-    /* 0x60 */ int Unknown6C;
-    /* 0x64 */ float Unknown70;
+    /* 0x60 */ int Unknown60;
+    /* 0x64 */ float Unknown64;
     /* 0x68 */ bool DynamicLOD; // descriptive name, from the debug menu's caption (this game only)
-    /* 0x6C */ float Unknown6C_; // this game only; 1.0 when a race starts
-    /* 0x70 */ bool Unknown74; // whether snow falls (the debug menu)
-    /* 0x74 */ float Unknown78;
-    /* 0x78 */ char Unknown7C[4];
-    /* 0x7C */ void* Unknown7C_; // this game only: a 0x88-byte object (func_001D7CE8)
+    /* 0x6C */ float Unknown6C; // this game only; 1.0 when a race starts
+    /* 0x70 */ bool Unknown70; // whether snow falls (the debug menu)
+    /* 0x74 */ float Unknown74;
+    /* 0x78 */ char Unknown78[4];
+    /* 0x7C */ void* Unknown7C; // this game only: a 0x88-byte object (func_001D7CE8)
     /* 0x80 */ cParticleMan* ParticleMan;
     /* 0x84 */ cCamControl* CamControl; // descriptive name
     /* 0x88 */ char Unknown88[8];

@@ -45,7 +45,7 @@ static inline tAIUnknownRoster& getRace(tAIUnknownTable& table) { return table.R
 static inline cReplay* getReplay()
 {
     cGame* game = D_002852F8.getGame();
-    cReplay* replay = game->Unknown40;
+    cReplay* replay = game->Unknown38;
     ASSERT(game != 0);
     return replay;
 }
@@ -314,7 +314,7 @@ void cResetWaitControl::loseFocus(int next)
     rider->Unknown370 = 1.0f;
     rider->Unknown374 = 0.0f;
     if (rider->Unknown24 >= 0) {
-        D_002852F8.getGame()->Unknown38->func_001A32C8(0xC, rider->Unknown24);
+        D_002852F8.getGame()->Unknown30->func_001A32C8(0xC, rider->Unknown24);
     }
 }
 #endif
@@ -336,7 +336,7 @@ void cResetWaitControl::update(const tControlCmd& cmd)
     Unknown448 = bracket(0.0f, (0.5f - cResetWaitControlState::Unknown08) * 2.0f, 1.0f);
     if (cResetWaitControlState::Unknown08 > 0.2f) {
         if (Unknown38 >= 0) {
-            D_002852F8.getGame()->Unknown38->func_001A32B0(0xC, Unknown38);
+            D_002852F8.getGame()->Unknown30->func_001A32B0(0xC, Unknown38);
         }
         Unknown44C = bracket(0.0f, 1.0f - (0.5f - cResetWaitControlState::Unknown08) / 0.3f, 1.0f);
     }
@@ -359,7 +359,7 @@ void cResetWaitControl::update(const tControlCmd& cmd)
             func_00107408__8cBoarderffi(this, Unknown10, Unknown0C);
         }
     }
-    if (D_002852F8.getGame()->Unknown40 && D_002852F8.getGame()->Unknown40->AutoReplay) {
+    if (D_002852F8.getGame()->Unknown38 && D_002852F8.getGame()->Unknown38->AutoReplay) {
         Unknown44C = 0.0f;
     }
 }

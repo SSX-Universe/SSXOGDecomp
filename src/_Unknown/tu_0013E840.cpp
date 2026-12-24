@@ -83,7 +83,7 @@ void cAirMotion::resolve()
         closing = Unknown2A0 * Unknown150;
         if (closing < 0.0f && func_001125E8()) {
             closing = Unknown2A0 * Unknown150;
-            if (Unknown1BC < getSurface(D_002852F8.getGame()->Unknown24, Unknown290)->Unknown14 * 0.5f) {
+            if (Unknown1BC < getSurface(D_002852F8.getGame()->Unknown1C, Unknown290)->Unknown14 * 0.5f) {
                 inAir = false;
                 if (Unknown1BC < 0.0f) {
                     Unknown140 = Unknown2D0;

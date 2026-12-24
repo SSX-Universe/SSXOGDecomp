@@ -111,7 +111,7 @@ cRenderOptionsMenu::cRenderOptionsMenu()
       WideScreenItem(5, &WideScreen, "WideScreen:", "On", "Off"), ResolutionItem(&ResolutionMenu, "Resolution")
 {
     DynamicLOD = D_002852F8.getGame()->DynamicLOD;
-    SnowFall = D_002852F8.getGame()->Unknown74;
+    SnowFall = D_002852F8.getGame()->Unknown70;
     SplitScreen = true;
     Brightness = D_002913B0.Brightness;
     if (D_002913B0.Unknown13C4 == 1) {
@@ -159,7 +159,7 @@ void cRenderOptionsMenu::onChange(cMenuItem* item)
         D_002852F8.getGame()->DynamicLOD = DynamicLOD;
         break;
     case 1:
-        D_002852F8.getGame()->Unknown74 = SnowFall;
+        D_002852F8.getGame()->Unknown70 = SnowFall;
         break;
     case 2:
         D_002852F8.getGame()->Unknown29C = SplitScreen;
@@ -246,7 +246,7 @@ cGameOptionsMenu::cGameOptionsMenu()
 {
     AIPaused = D_002852F8.getGame()->func_00187CE8();
     EndRank = 1;
-    EndRankItem.setMinMax(1, D_002852F8.getGame()->Unknown1C->Unknown88);
+    EndRankItem.setMinMax(1, D_002852F8.getGame()->Unknown14->Unknown88);
     addItem(&Title, -1);
     addItem(&Space, -1);
     addItem(&GameRateItem, -1);
@@ -261,7 +261,7 @@ INCLUDE_ASM("_Unknown/tu_0018BFE0", onCommand__16cGameOptionsMenuP9cMenuItemi);
 tMIR cGameOptionsMenu::onCommand(cMenuItem* item, int command)
 {
     if (item->ID == 2) {
-        D_002852F8.getGame()->Unknown1C->func_00100DB0(EndRank - 1);
+        D_002852F8.getGame()->Unknown14->func_00100DB0(EndRank - 1);
         return MIR_ExitMenu;
     }
     return MIR_Null;
@@ -273,7 +273,7 @@ INCLUDE_ASM("_Unknown/tu_0018BFE0", onChange__16cGameOptionsMenuP9cMenuItem);
 void cGameOptionsMenu::onChange(cMenuItem* item)
 {
     if (item->ID == 0) {
-        D_002852F8.getGame()->Unknown48 = AIPaused;
+        D_002852F8.getGame()->Unknown3C = AIPaused;
     }
 }
 #endif
@@ -291,7 +291,7 @@ cDebugMenu::cDebugMenu()
     addItem(&NameItem, -1);
     addItem(&Space, -1);
     addItem(&ReturnItem, -1);
-    if (D_002852F8.getGame()->Unknown40) {
+    if (D_002852F8.getGame()->Unknown38) {
         addItem(&ReplayItem, -1);
     }
     addItem(&RestartItem, -1);
@@ -316,7 +316,7 @@ tMIR cDebugMenu::onCommand(cMenuItem* item, int command)
 {
     switch (item->ID) {
     case 0:
-        D_002852F8.getGame()->Unknown54 = true;
+        D_002852F8.getGame()->Unknown44 = true;
         D_0027A598.func_00152DF8();
         return MIR_PopMenu;
     case 1:
@@ -324,8 +324,8 @@ tMIR cDebugMenu::onCommand(cMenuItem* item, int command)
         return MIR_PopMenu;
     case 2:
         D_0028ABE0.activate(0);
-        D_002852F8.getGame()->Unknown38->func_001A32B0(9, -1);
-        D_002852F8.getGame()->Unknown38->func_001A36E8()->func_001E5608(1);
+        D_002852F8.getGame()->Unknown30->func_001A32B0(9, -1);
+        D_002852F8.getGame()->Unknown30->func_001A36E8()->func_001E5608(1);
         return MIR_Null;
     }
     return MIR_Null;
@@ -346,12 +346,12 @@ INCLUDE_ASM("_Unknown/tu_0018BFE0", onLoseFocus__10cDebugMenu);
 #ifdef SKIP_ASM
 void cDebugMenu::onLoseFocus()
 {
-    if (!MenuSys->MenuDepth && !D_002852F8.getGame()->Unknown54) {
+    if (!MenuSys->MenuDepth && !D_002852F8.getGame()->Unknown44) {
         func_0018DB98("Resume\n");
         D_002C56E8->ResumeAudio();
     }
-    if (D_002852F8.getGame()->Unknown40 && D_002852F8.getGame()->Unknown40->Loaded) {
-        D_002852F8.getGame()->Unknown38->func_001A32B0(9, -1);
+    if (D_002852F8.getGame()->Unknown38 && D_002852F8.getGame()->Unknown38->Loaded) {
+        D_002852F8.getGame()->Unknown30->func_001A32B0(9, -1);
     }
 }
 #endif

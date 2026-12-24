@@ -2072,7 +2072,7 @@ void tAIUnknownTable::func_00156E40()
 {
     if (Unknown195C != 0) {
         char* data = Unknown195C + 0x290;
-        D_002852F8.getGame()->Unknown40->load(&data);
+        D_002852F8.getGame()->Unknown38->load(&data);
         func_00156DE8();
     }
 }

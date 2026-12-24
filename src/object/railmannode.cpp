@@ -807,7 +807,7 @@ cLapBoostNode::cLapBoostNode(const int bucket, tInstanceRecord* inst, tMakeLapBo
     StateUnknown10 = t4Vector(data->X, data->Y, data->Z, 0.0f);
     StateMaxSpeed = data->Unknown10 * 100.0f;
     StateDrag = data->Unknown0C;
-    for (int i = 0; i < D_002852F8.getGame()->Unknown1C->getNumRiders(); i++) {
+    for (int i = 0; i < D_002852F8.getGame()->Unknown14->getNumRiders(); i++) {
         StateUnknown28[i] = D_002852F8.getGame()->func_00189B78(i)->Unknown114;
         StateUnknown34[i] = 0;
     }
@@ -844,7 +844,7 @@ INCLUDE_ASM("object/railmannode", update__13cLapBoostNode);
 void cLapBoostNode::update()
 {
     short touched[6];
-    for (int i = 0; i < D_002852F8.getGame()->Unknown1C->getNumRiders(); i++) {
+    for (int i = 0; i < D_002852F8.getGame()->Unknown14->getNumRiders(); i++) {
         touched[i] = 0;
     }
     for (cBroadPhasePair* pair = Unknown70.Pairs; pair; pair = pair->Next[pair->func_00111098(&Unknown70)]) {
@@ -892,7 +892,7 @@ void cLapBoostNode::update()
             }
         }
     }
-    for (int i = 0; i < D_002852F8.getGame()->Unknown1C->getNumRiders(); i++) {
+    for (int i = 0; i < D_002852F8.getGame()->Unknown14->getNumRiders(); i++) {
         if (touched[i] == 0) {
             StateUnknown34[i] = 0;
         }
@@ -998,7 +998,7 @@ INCLUDE_ASM("object/railmannode", boostEnd__16cRandomBoostNode);
 void cRandomBoostNode::boostEnd()
 {
     if (Time <= 0) {
-        for (int i = 0; i < D_002852F8.getGame()->Unknown1C->getNumRiders(); i++) {
+        for (int i = 0; i < D_002852F8.getGame()->Unknown14->getNumRiders(); i++) {
             if (StateUnknown80[i] == 0) {
                 StateUnknown20[i].Vector.X = 1e10f;
             }
@@ -1077,9 +1077,9 @@ void cZBoostNode::update()
         pair = pair->Next[pair->func_00111098(&Unknown70)];
         ASSERT(this);
     }
-    for (int i = 0; i < D_002852F8.getGame()->Unknown1C->getNumRiders(); i++) {
+    for (int i = 0; i < D_002852F8.getGame()->Unknown14->getNumRiders(); i++) {
         if (StateUnknown34[i]) {
-            cBoarder* rider = D_002852F8.getGame()->Unknown1C->Boarders[i];
+            cBoarder* rider = D_002852F8.getGame()->Unknown14->Boarders[i];
             float height = rider->Unknown140.Vector.Z;
             if (height < StateUnknown2C) {
                 if (StateUnknown2C - height < 40000.0f) {
@@ -1663,7 +1663,7 @@ INCLUDE_ASM("object/railmannode", _$_10cFenceNode);
 cFenceNode::~cFenceNode()
 {
     if (GridMesh) {
-        reinterpret_cast<cUnknownGame34*>(D_002852F8.getGame()->Unknown3C)->func_001BFED8(GridMesh);
+        reinterpret_cast<cUnknownGame34*>(D_002852F8.getGame()->Unknown34)->func_001BFED8(GridMesh);
     }
 }
 #endif
@@ -1783,7 +1783,7 @@ void cFenceNode::setupFence()
         PrevInstance = func_002237F8(&D_00299CC8, Instance->UnknownC4);
     }
     Instance->m_iFlags = (Instance->m_iFlags & ~4u) | 2;
-    GridMesh = reinterpret_cast<cUnknownGame34*>(D_002852F8.getGame()->Unknown3C)->func_001BFE80();
+    GridMesh = reinterpret_cast<cUnknownGame34*>(D_002852F8.getGame()->Unknown34)->func_001BFE80();
     if (GridMesh) {
         Instance->m_iFlags = (Instance->m_iFlags & ~2u) | 4;
         GridMesh->func_001BFF98(Instance, Top, Base);
@@ -1982,7 +1982,7 @@ INCLUDE_ASM("object/railmannode", _$_9cFlagNode);
 cFlagNode::~cFlagNode()
 {
     if (GridMesh) {
-        reinterpret_cast<cUnknownGame34*>(D_002852F8.getGame()->Unknown3C)->func_001BFED8(GridMesh);
+        reinterpret_cast<cUnknownGame34*>(D_002852F8.getGame()->Unknown34)->func_001BFED8(GridMesh);
     }
 }
 #endif
@@ -1999,7 +1999,7 @@ void cFlagNode::func_0012AE78()
     StateUnknown44 = 0.0f;
     GridMesh = 0;
     Instance->m_iFlags = (Instance->m_iFlags & ~4u) | 2;
-    GridMesh = reinterpret_cast<cUnknownGame34*>(D_002852F8.getGame()->Unknown3C)->func_001BFE80();
+    GridMesh = reinterpret_cast<cUnknownGame34*>(D_002852F8.getGame()->Unknown34)->func_001BFE80();
     if (GridMesh) {
         Instance->m_iFlags = (Instance->m_iFlags & ~2u) | 4;
         GridMesh->func_001BFF98(Instance, Top, Base);
@@ -2302,7 +2302,7 @@ void cCrowdBoxNode::update()
         return;
     }
     if (StateActive) {
-        if (D_002852F8.getGame()->Unknown1C->Tick % 5 == 0) {
+        if (D_002852F8.getGame()->Unknown14->Tick % 5 == 0) {
             func_0012BB88();
         }
     }
