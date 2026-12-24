@@ -12,6 +12,18 @@
 class cSaveOverlay;
 extern "C" void func_001D9DC8(cSaveOverlay* overlay);
 
+// A picture that fades, and an arrow that moves (descriptive names). Size 0x14.
+struct tBackdropPanel {
+    /* 0x00 */ float Unknown00[3];
+    /* 0x0C */ float Unknown0C;
+    /* 0x10 */ int Unknown10;
+};
+struct tBackdropArrow {
+    /* 0x00 */ float Unknown00;
+    /* 0x04 */ float Unknown04;
+    /* 0x08 */ int Unknown08[3];
+};
+
 // The base of the overlays that slide pictures and texts in. Size 0xEC, vtable D_002B6168.
 class cBackdropOverlay : public cScreenOverlay {
 public:
@@ -19,14 +31,20 @@ public:
     virtual ~cBackdropOverlay() {}
 
     void func_001AAE20();
+    int func_001AAD78(int pad);
 
-    /* 0x1C */ char Unknown1C[0xA0];
+    /* 0x1C */ tBackdropPanel Panels[5];
+    /* 0x80 */ tBackdropArrow Arrows[3];
     /* 0xBC */ float UnknownBC; // the dialogue's place and size (descriptive: from the pause menu's)
     /* 0xC0 */ float UnknownC0;
     /* 0xC4 */ float UnknownC4;
     /* 0xC8 */ float UnknownC8;
     /* 0xCC */ int UnknownCC;
-    /* 0xD0 */ char UnknownD0[0x1C];
+    /* 0xD0 */ int UnknownD0;
+    /* 0xD4 */ int UnknownD4; // set for each of the dialogue's answers
+    /* 0xD8 */ int UnknownD8;
+    /* 0xDC */ int UnknownDC;
+    /* 0xE0 */ char UnknownE0[0xC];
 };
 
 // The lesson's two overlays. Size 0xEC.
@@ -105,6 +123,12 @@ extern float D_0028B200[]; // the columns' places
 extern float D_0028B248[];
 extern int D_0028B160[];
 
+// A line the result screens offer. Size 8.
+struct tResultsPrompt {
+    /* 0x00 */ int Type;
+    /* 0x04 */ const unsigned short* Text;
+};
+
 // The base of the result screens: its data (0x44 bytes), then the virtual base.
 class cResultsOverlay : public virtual cBackdropOverlay {
 public:
@@ -123,9 +147,18 @@ public:
     void func_001AB548();
     void func_001AB4F8();
 
-    /* 0x04 */ char Unknown04[0x30];
-    /* 0x34 */ int Unknown34;
-    /* 0x38 */ int Unknown38;
+    void addPrompt(int type, const unsigned short* label) // descriptive name (an inline of the original, inferred)
+    {
+        Prompts[NumPrompts].Type = type;
+        Prompts[NumPrompts].Text = label;
+        NumPrompts++;
+    }
+
+    /* 0x04 */ int Unknown04;
+    /* 0x08 */ int Unknown08;
+    /* 0x0C */ tResultsPrompt Prompts[5];
+    /* 0x34 */ int NumPrompts;
+    /* 0x38 */ int Selected;
     /* 0x3C */ int Unknown3C; // the blinking cursor's state
     /* 0x40 */ int Unknown40; // and its frame
 };
@@ -172,7 +205,12 @@ public:
     virtual void func_001B7188();
     virtual void func_001B7180(int arg);
 
-    /* 0x44 */ char Unknown44[0x190];
+    void func_001B1F60();
+    void func_001B2100();
+
+    /* 0x44 */ char Unknown44[0x188];
+    /* 0x1CC */ int Unknown1CC;
+    /* 0x1D0 */ int Unknown1D0;
 };
 
 // The overlays that save: a memory card dialogue over a backdrop. Size 0x180 without the backdrop.
@@ -194,7 +232,8 @@ struct tPauseMenuItem {
     /* 0x00 */ int Type;
     /* 0x04 */ int Unknown04;
     /* 0x08 */ int Value;
-    /* 0x0C */ char Unknown0C[0xC];
+    /* 0x0C */ char Unknown0C[0x8];
+    /* 0x14 */ int Unknown14;
 };
 
 class cPauseMenuOverlay;
@@ -209,7 +248,8 @@ struct tPauseMenu {
     /* 0x14 */ int Selected;
     /* 0x18 */ int Count;
     /* 0x1C */ tPauseMenuItem Items[10];
-    /* 0x10C */ char Unknown10C[0x14];
+    /* 0x10C */ void* Unknown10C;
+    /* 0x110 */ char Unknown110[0x10];
     /* 0x120 */ void (cPauseMenuOverlay::*OnSelect)();
     /* 0x128 */ void (cPauseMenuOverlay::*OnOpen)();
     /* 0x130 */ void (cPauseMenuOverlay::*OnClose)(int);
@@ -226,6 +266,7 @@ public:
     virtual void func_001B7180(int arg);
 
     void func_001AC988(int index);
+    void func_001ACE08();
     // Overrides of the memory card dialogue.
     void func_001B6280();
     void callbackWriteEnd();
@@ -248,6 +289,7 @@ public:
     virtual void func_001B7188();
     virtual void func_001B7180(int arg);
 
+    void func_001B09B8();
     void func_001B6C18();
     void callbackWriteEnd();
     int callbackWriteUpdate(int remaining);
