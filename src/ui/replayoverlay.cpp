@@ -148,7 +148,7 @@ void func_00188F68(cGame* game);
 void func_0015F700(int a, int b);
 #endif
 
-INCLUDE_ASM("ui/replayoverlay", func_001E14C0);
+INCLUDE_ASM("ui/replayoverlay", __21cReplayControlOverlay);
 
 INCLUDE_ASM("ui/replayoverlay", func_001E15A8__FP12tUnknownDtori);
 #ifdef SKIP_ASM
@@ -254,7 +254,7 @@ INCLUDE_ASM("ui/replayoverlay", func_001E4508);
 
 INCLUDE_ASM("ui/replayoverlay", func_001E4B18);
 
-INCLUDE_ASM("ui/replayoverlay", func_001E52A8);
+INCLUDE_ASM("ui/replayoverlay", __14cReplayOverlayi);
 
 INCLUDE_ASM("ui/replayoverlay", func_001E53E0__21tUnknownReplayOverlay);
 #ifdef SKIP_ASM

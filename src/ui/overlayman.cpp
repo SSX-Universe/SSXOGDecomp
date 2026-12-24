@@ -7,6 +7,8 @@
 #pragma implementation "overlays.h"
 #include "ui/overlayman.h"
 #include "ui/overlays.h"
+#include "ui/hudoverlay.h"
+#include "ui/replayoverlay.h"
 #include "bx/appman.h"
 #include "bxassert.h"
 #include "math/eamath.h"
@@ -33,6 +35,11 @@ extern int D_0028B180[];
 extern cUnknown337FE8 D_0028AD30;
 
 extern "C" {
+void* func_00237408(const char* file, int flags); // opens a shape file
+SHAPE* func_0023BFF0(void* file, const char* name); // finds a shape in a shape file
+// Gives the display its textures (unwritten; 0x1A3D20).
+void func_001A3D20(cScreenOverlay* hud, int numb, int num2, int blay, int tlay, int trak, int bost, int wrm1, int wrm2,
+                   int wrm3);
 void func_00104978(cBoarder* boarder);
 void func_00130688(cLessonMan* man, cScreenOverlay* overlay);
 void func_00131958(cUnknown295E90* graphics, float a, float b, float c);
@@ -112,6 +119,9 @@ class cUnknownTextTable;
 const unsigned short* func_00234E80(cUnknownTextTable* table, int id); // the text of a string id
 unsigned short* func_0019A7F8(unsigned short* dest, const unsigned short* src); // copies a 16-bit string
 float func_00218240(float angle);
+void func_0019A8A8(unsigned short* dest, const unsigned short* format, ...);
+void func_0019A8F0(unsigned short* dest, const char* format, ...);
+unsigned short* func_0019A830(unsigned short* dest, const char* src);
 int func_0019A7C0(const unsigned short* text); // the length of a 16-bit string
 // Descriptive name: the text of a string id from the application's table.
 static inline const unsigned short* text(int id)
@@ -158,14 +168,14 @@ static inline bool IsActive08(const cScreenOverlay* overlay) { return overlay->F
 #endif
 
 INCLUDE_ASM("ui/overlayman", func_001A2650__FiPUs);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+#ifdef SKIP_ASM
 // Writes a time in hundredths of a second as text: a fixed text for 50000, another for a negative time.
 void func_001A2650(int time, unsigned short* out)
 {
     if (time == 50000) {
-        func_0017CE38(out, func_002C5160(static_cast<cUnknownTextTable*>(D_00337C58->Unknown50), 0x15D));
+        func_0019A8A8(out, text(0));
     } else if (time < 0) {
-        func_0017CE38(out, func_002C5160(static_cast<cUnknownTextTable*>(D_00337C58->Unknown50), 0x18C));
+        func_0019A8A8(out, text(1));
     } else if (time > 359999) {
         func_0019A830(out, "59:59.99");
     } else {
@@ -173,7 +183,7 @@ void func_001A2650(int time, unsigned short* out)
         time %= 100;
         int minutes = seconds / 60;
         seconds -= minutes * 60;
-        func_0017CE70(out, "%d:%02d.%02d", minutes, seconds, time);
+        func_0019A8F0(out, "%d:%02d.%02d", minutes, seconds, time);
     }
 }
 #endif
@@ -253,55 +263,62 @@ void func_001A2738(const char* text, float x, float y, float width, float scale,
 #endif
 
 INCLUDE_ASM("ui/overlayman", __11cOverlayMani);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// Makes the 19 overlays and loads the race's textures; mode 6 has a file of its own.
-cOverlayMan::cOverlayMan(int bucket)
-    : cBxObjNode(bucket)
+#ifdef SKIP_ASM
+// 99%: other registers for the warm-up file and its three textures, and one address pair in the other order
+cOverlayMan::cOverlayMan(int bucket) : cBxObjNode(bucket)
 {
     Items[0] = new ("Overlays", 0) cHUDOverlay;
-    Items[0]->func_001C0128(false, false);
+    Items[0]->SetUnknown04(false, false);
     Items[1] = new ("Overlays", 0) cRaceResultsOverlay;
-    Items[1]->func_001C0128(true, false);
+    Items[1]->SetUnknown04(true, false);
     Items[2] = new ("Overlays", 0) cHiScoreRecordOverlay;
-    Items[2]->func_001C0128(true, false);
+    Items[2]->SetUnknown04(true, false);
     Items[3] = new ("Overlays", 0) cNextRaceOverlay;
-    Items[3]->func_001C0128(false, false);
+    Items[3]->SetUnknown04(false, false);
     Items[4] = new ("Overlays", 0) cCountdownOverlay;
-    Items[4]->func_001C0128(false, false);
+    Items[4]->SetUnknown04(false, false);
     Items[5] = new ("Overlays", 0) cReplayControlOverlay;
-    Items[5]->func_001C0128(false, false);
+    Items[5]->SetUnknown04(false, false);
     Items[6] = new ("Overlays", 0) cPauseMenuOverlay;
-    Items[6]->func_001C0128(true, true);
+    Items[6]->SetUnknown04(true, true);
     Items[7] = new ("Overlays", 0) cPopFinishOverlay;
-    Items[7]->func_001C0128(false, false);
+    Items[7]->SetUnknown04(false, false);
     Items[8] = new ("Overlays", 0) cPopAsyncLoadOverlay;
-    Items[8]->func_001C0128(false, false);
+    Items[8]->SetUnknown04(false, false);
     Items[9] = new ("Overlays", 0) cReplayOverlay;
-    Items[9]->func_001C0128(false, true);
+    Items[9]->SetUnknown04(false, true);
     Items[10] = new ("Overlays", 0) cLessonOverlay;
-    Items[10]->func_001C0128(true, false);
+    Items[10]->SetUnknown04(true, false);
     Items[11] = new ("Overlays", 0) cViewHiScoresOverlay;
-    Items[11]->func_001C0128(true, false);
+    Items[11]->SetUnknown04(true, false);
     Items[12] = new ("Overlays", 0) cBlackFadeOverlay;
-    Items[12]->func_001C0128(false, false);
+    Items[12]->SetUnknown04(false, false);
     Items[13] = new ("Overlays", 0) cUnlockedOverlay;
-    Items[13]->func_001C0128(true, false);
+    Items[13]->SetUnknown04(true, false);
     Items[14] = new ("Overlays", 0) cLessonControllerOverlay;
-    Items[14]->func_001C0128(false, false);
-    Items[15] = new ("Overlays", 0) cPointDistributionOverlay;
-    Items[15]->func_001C0128(true, false);
-    Items[16] = new ("Overlays", 0) cSelectNextVenueOverlay;
-    Items[16]->func_001C0128(true, false);
-    Items[17] = new ("Overlays", 0) cSelectNextEventOverlay;
-    Items[17]->func_001C0128(true, false);
-    Items[18] = new ("Overlays", 0) cHelpRaceOverlay;
-    Items[18]->func_001C0128(false, false);
-    D_00337C58->Unknown728->func_001F4440();
-    if (D_0032B390.Roster.Unknown320 == 6) {
-        D_00337C58->Unknown728->func_001F99F8(0x2CA, 0);
+    Items[14]->SetUnknown04(false, false);
+    void* file = func_00237408("data/textures/hud.ssh", 0x10);
+    int numb = D_00295E90.func_001BE538(func_0023BFF0(file, "numb"), "numb", 0);
+    int num2 = D_00295E90.func_001BE538(func_0023BFF0(file, "num2"), "num2", 0);
+    int blay = D_00295E90.func_001BE538(func_0023BFF0(file, "blay"), "blay", 0);
+    int tlay = D_00295E90.func_001BE538(func_0023BFF0(file, "tlay"), "tlay", 0);
+    int trak = D_00295E90.func_001BE538(func_0023BFF0(file, "trak"), "trak", 0);
+    int bost = D_00295E90.func_001BE538(func_0023BFF0(file, "bost"), "bost", 0);
+    if (D_002852F8.getGame()->LessonMan) {
+        void* warmup;
+        int wrm1;
+        int wrm2;
+        int wrm3;
+        warmup = func_00237408("data/textures/warmup.ssh", 0x10);
+        wrm1 = D_00295E90.func_001BE538(func_0023BFF0(warmup, "wrm1"), "wrm1", 0);
+        wrm2 = D_00295E90.func_001BE538(func_0023BFF0(warmup, "wrm2"), "wrm2", 0);
+        wrm3 = D_00295E90.func_001BE538(func_0023BFF0(warmup, "wrm3"), "wrm3", 0);
+        func_001A3D20(Items[0], numb, num2, blay, tlay, trak, bost, wrm1, wrm2, wrm3);
+        REAL__MEM_free(warmup);
     } else {
-        D_00337C58->Unknown728->func_001F99F8(0x2CB, 0);
+        func_001A3D20(Items[0], numb, num2, blay, tlay, trak, bost, -1, -1, -1);
     }
+    REAL__MEM_free(file);
 }
 #endif
 
@@ -649,6 +666,68 @@ extern "C" void func_001A90B8(cScreenOverlay* overlay, int picture, int flags, f
 #endif
 
 INCLUDE_ASM("ui/overlayman", func_001A9220);
+#ifdef SKIP_ASM
+// 82%: the same loops; retail sets up the saved registers and the float variables in another order
+extern "C" void func_001A9220(cScreenOverlay* overlay, tPopLine* lines, int flags, float x, float y)
+{
+    float height = 0.0f;
+    float width = height;
+    float drawX = x;
+    float drawY = y;
+    int down = flags & 0x10;
+    int type;
+    if (flags & 0x2C) {
+        int centred = flags & 0x20;
+        int above = flags & 4;
+        int left = flags & 8;
+        for (tPopLine* line = lines; (type = line->Type) != -1; line++) {
+            if (type == -2) {
+                width += line->Unknown08 * 10.0f;
+            } else {
+                tOverlayPicture* picture = func_001A8DF8(overlay, type);
+                float tall = (line->Unknown04 + picture->Unknown0C) * line->Unknown0C;
+                width += picture->Unknown08 * line->Unknown08;
+                if (height < tall) {
+                    height = tall;
+                }
+            }
+        }
+        if (above) {
+            drawY = down ? y - width : y - height;
+        }
+        if (left) {
+            drawX = down ? x - height : x - width;
+        }
+        if (centred) {
+            if (down) {
+                drawY -= width * 0.5f;
+                drawX -= height * 0.5f;
+            } else {
+                drawY -= height * 0.5f;
+                drawX -= width * 0.5f;
+            }
+        }
+    }
+    for (tPopLine* line = lines; (type = line->Type) != -1; line++) {
+        if (type == -2) {
+            if (down) {
+                drawY += line->Unknown08 * 10.0f;
+            } else {
+                drawX += line->Unknown08 * 10.0f;
+            }
+        } else {
+            func_001A90B8(overlay, type, down, drawX, drawY + line->Unknown04 * line->Unknown0C,
+                          line->Unknown08, line->Unknown0C);
+            tOverlayPicture* picture = func_001A8DF8(overlay, type);
+            if (down) {
+                drawY += picture->Unknown08 * line->Unknown08;
+            } else {
+                drawX += picture->Unknown08 * line->Unknown08;
+            }
+        }
+    }
+}
+#endif
 
 INCLUDE_ASM("ui/overlayman", func_001A9490__14cScreenOverlay);
 #ifdef SKIP_ASM
@@ -845,21 +924,22 @@ void cBackdropOverlay::func_001A9AE0(float x, float y, float w, float h)
 #endif
 
 INCLUDE_ASM("ui/overlayman", func_001A9CA0__16cBackdropOverlayiffff);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// Draws a box: its filling (bit 0) and its frame, a layer above (bit 1).
+#ifdef SKIP_ASM
+// 97%: the flags argument of the first call is loaded one instruction later
 void cBackdropOverlay::func_001A9CA0(int flags, float x, float y, float width, float height)
 {
-    cPS2GraphicsMan* graphics = D_00337C58->Unknown724;
-    graphics->func_001E9418(3);
-    tOverlayPicture* picture = static_cast<tOverlayPicture*>(func_001C0020(0x2A));
+    float right = x + width;
+    D_00295E90.func_0011ED48(3);
+    tOverlayPicture* picture = func_001A8DF8(this, 0x54);
     if (flags & 1) {
-        float scaleY = (height - 0.5f) / picture->Unknown08;
-        float scaleX = width / picture->Unknown04;
-        func_001C0068(0x2A, x, y, 0, scaleX, scaleY);
+        float scale = (height - 0.5f) / picture->Unknown0C;
+        func_001A90B8(this, 0x54, 0, x, y, width, scale);
     }
     if (flags & 2) {
-        int layer = graphics->func_001E9448();
-        graphics->func_001E9458(layer + 1);
+        float scale = height / picture->Unknown0C;
+        D_00295E90.func_0011ED18(D_002913B0.Unknown14 + 1);
+        func_001A90B8(this, 0x55, 0, x - 9.0f, y, 0.7f, scale);
+        func_001A90B8(this, 0x55, 0xB, right + 9.0f, y, 0.7f, scale);
     }
 }
 #endif

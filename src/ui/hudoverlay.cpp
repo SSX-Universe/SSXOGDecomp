@@ -408,7 +408,7 @@ void cHUDOverlay::func_001B9F68()
 
 INCLUDE_ASM("ui/hudoverlay", func_001B7188__11cHUDOverlay);
 #ifdef SKIP_ASM
-// 99%: register order in the first loop's address, the two loads of the event-type test, and one score copy
+// 99%: register order in the first loop's address, the order of the two loads of the 0x144 test, and one score copy
 void cHUDOverlay::func_001B7188()
 {
     func_001B9F68();
