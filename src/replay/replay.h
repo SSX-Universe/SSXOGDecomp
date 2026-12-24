@@ -126,7 +126,7 @@ public:
     int func_001921E0();
     int func_001922A8();
     int func_001925F8();
-    bool func_00193CE0(cBoarder* rider);
+    bool func_00198A28(cBoarder* rider);
     // Fills the write block with the next part of the saved replay; false once all of it has been given (SSX 3
     // name).
     bool getSaveData(char** data, int& size);

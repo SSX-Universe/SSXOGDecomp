@@ -178,6 +178,7 @@ public:
     virtual int unknownSlot6();
     void func_00180A10();
     bool func_0017F1F0(int id); // whether the rider with this id is the one to follow
+    bool func_001880F0(int id); // this game's func_0017F1F0 (sound/bxaudio calls it)
     void func_00180030(); // makes the cameras
     void func_001802B8(); // deletes them
     void func_00180518(); // puts the view swapped by func_00180848 back

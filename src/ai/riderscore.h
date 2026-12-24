@@ -31,6 +31,7 @@ public:
     // after them directly.
     float getUnknown08() const { return Unknown08; }
     int getUnknown40() const { return Unknown40; }
+    float getUnknown44() const { return Unknown44; } // in line in cBXAudio::func_001FF988, through a pointer too
     void func_00123AB8();
     void func_00123B10();
     void func_00123EC8();

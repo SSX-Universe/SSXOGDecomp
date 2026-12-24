@@ -36,7 +36,7 @@ public:
     ~cSpeechSys();
     // Slot 9, filled by the audio layer above: plays a file on a stream. (Tricky's PlayPositional, slot 14 there,
     // also takes a position, a pointer and a radius.)
-    virtual int PlayPositional(int stream, const char* name, int offset, int priority) = 0;
+    virtual int PlayPositional(int stream, const char* name, int offset, const t4vect* position) = 0;
     void SPEECH_Init(); // starts the speech library
     void func_00209428(); // deletes the channels and shuts the speech library down
     int func_00209480(int index); // whether the channel can take a sample now
@@ -45,7 +45,7 @@ public:
     void func_00209630(int index, const char* section); // loads another section into the channel's instance
     int func_00209660(tSpeechSample* sample); // offers the sample to each channel until one takes it
     void func_002096D0(int index, int value); // sets Unknown190 of the channel's instance
-    void func_00209700(int index, int value); // sets Unknown194 of it
+    void func_00209700(int index, const t4vect* value); // sets Unknown194 of it
     void func_00209728(int index); // plays what the speech library has chosen for a channel
     void func_00209730(int index); // the same, and stops the channel
 
@@ -77,7 +77,7 @@ public:
     /* 0x09C */ int mNumBanks;
     /* 0x0A0 */ cSpeechBank* mBanks[60];
     /* 0x190 */ int Unknown190;
-    /* 0x194 */ int Unknown194; // the priority samples are played with
+    /* 0x194 */ const t4vect* Unknown194; // where samples are played, or 0 (cBXAudio::PlayPositional takes it)
 };
 
 #endif /* SOUND_SPEECHSYS_H */

@@ -429,9 +429,9 @@ void cSpeechSys::func_002096D0(int index, int value)
 }
 #endif
 
-INCLUDE_ASM("sound/speechsys", func_00209700__10cSpeechSysii);
+INCLUDE_ASM("sound/speechsys", func_00209700__10cSpeechSysiPC6t4vect);
 #ifdef SKIP_ASM
-void cSpeechSys::func_00209700(int index, int value)
+void cSpeechSys::func_00209700(int index, const t4vect* value)
 {
     if (mSpeechInstance[index]) {
         mSpeechInstance[index]->Unknown194 = value;

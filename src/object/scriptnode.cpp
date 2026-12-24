@@ -120,14 +120,6 @@ void cScriptNode::func_00122F48()
 }
 #endif
 
-#ifdef SKIP_ASM
-// The sound system's functions the interpreter calls (members of cBXAudio, declared here until the sound code they
-// are in is split). The first is Tricky's cBXAudio::WorldSound by its place in the interpreter.
-void func_001FE810(cBXAudio* audio, tInstanceRecord* inst, int sound);
-void func_001FEAF8(cBXAudio* audio, tInstanceRecord* inst, int sound);
-void func_001F1C00(cBXAudio* audio, cBoarder* rider);
-void func_001F1E28(cBXAudio* audio, cBoarder* rider);
-#endif
 
 INCLUDE_ASM("object/scriptnode", func_00123098__11cScriptNode);
 #ifdef SKIP_ASM
@@ -229,11 +221,11 @@ int cScriptNode::func_00123098()
         break;
     }
     case 7:
-        func_001FE810(D_002C56E8, Unknown0E4, command->Args[0].Integer);
+        D_002C56E8->WorldSound(Unknown0E4, command->Args[0].Integer);
         break;
     case 11:
         if (Unknown0E4->m_pActiveNode) {
-            func_001FEAF8(D_002C56E8, Unknown0E4, command->Args[0].Integer);
+            D_002C56E8->func_001FEAF8(Unknown0E4, command->Args[0].Integer);
         }
         break;
     case 12:
@@ -252,12 +244,12 @@ int cScriptNode::func_00123098()
     case 16:
         ASSERT(Rider != 0);
         reinterpret_cast<cBoarder*>(Rider)->func_0010AE78(command->Args[0].Real);
-        func_001F1C00(D_002C56E8, reinterpret_cast<cBoarder*>(Rider));
+        D_002C56E8->func_001F1C00(reinterpret_cast<cBoarder*>(Rider));
         break;
     case 17:
         ASSERT(Rider != 0);
         reinterpret_cast<cBoarder*>(Rider)->func_0010AE98(command->Args[0].Real);
-        func_001F1E28(D_002C56E8, reinterpret_cast<cBoarder*>(Rider));
+        D_002C56E8->func_001F1E28(reinterpret_cast<cBoarder*>(Rider));
         break;
     }
     return 1;

@@ -139,12 +139,12 @@ public:
     /* 0x008 */ float Unknown18; // the time the rider was reset
     /* 0x00C */ float Unknown1C;
     /* 0x010 */ int Unknown20;
+    /* 0x028 */ int Unknown38; // checked: 0x24, a player's view (cBXAudio::GetClosestCamera). This game has it before the next five, or lacks them
     /* 0x014 */ float Unknown24;
     /* 0x018 */ int Unknown28;
     /* 0x01C */ int Unknown2C;
     /* 0x020 */ int Unknown30;
     /* 0x024 */ float Unknown34;
-    /* 0x028 */ int Unknown38;
     /* 0x02C */ int Unknown3C;
     /* 0x030 */ tAIUnknownSlot Slots[2]; // this game: 0x74 bytes fewer before Unknown114 (6 slots in Tricky)
     char UnknownPad070[0xC];             // placeholder
@@ -201,19 +201,18 @@ public:
     /* 0x240 */ tBoarderValue Unknown250;
     /* 0x24C */ tBoarderValue Unknown25C;
     /* 0x258 */ tBoarderValue Unknown268;
-    /* 0x264 */ float Unknown274; // what Unknown27C goes to
-    /* 0x268 */ float Unknown278; // what Unknown280 goes to
-    /* 0x26C */ float Unknown27C;
-    /* 0x270 */ float Unknown280;
+    // this game: 0x10 bytes fewer between Unknown214 and Unknown290; Tricky's four taken out as a placeholder:
+    // float Unknown274; float Unknown278; float Unknown27C; float Unknown280;
     /* 0x274 */ tBoarderValue Unknown284;
-    /* 0x280 */ int Unknown290; // the rider's surface type (cBXAudio::Surface)
+    /* 0x280 */ int Unknown290; // checked: 0x210, the rider's surface type (cBXAudio::Surface)
     /* 0x284 */ float Unknown294;
     /* 0x288 */ float Unknown298;
     /* 0x28C */ int Unknown29C;
     /* 0x290 */ t4Vector Unknown2A0;
     /* 0x2A0 */ t4Vector Unknown2B0;
     /* 0x2B0 */ t4Vector Unknown2C0;
-    /* 0x2C0 */ t4Vector Unknown2D0;
+    // this game: 0x10 bytes fewer between Unknown290 and Unknown320; Tricky's taken out as a placeholder:
+    // t4Vector Unknown2D0;
     /* 0x2D0 */ tUnknown2E0 Unknown2E0;
     /* 0x2D4 */ float Unknown2E4;
     /* 0x2D8 */ char Unknown2E8[8];
@@ -224,7 +223,7 @@ public:
     /* 0x2FC */ float Unknown30C;
     /* 0x300 */ int Unknown310;
     /* 0x304 */ char Unknown314[0xC];
-    /* 0x310 */ t4Vector Unknown320; // dotted with Unknown150 by the audio (func_0021A6A8)
+    /* 0x310 */ t4Vector Unknown320; // checked: 0x290. dotted with Unknown150 by the audio (func_00202B28)
     /* 0x320 */ t4Vector Unknown330;
     /* 0x330 */ float Unknown340;
     /* 0x334 */ float Unknown344;
@@ -243,8 +242,9 @@ public:
     // char Unknown38C[4]; tAIUnknown390 Unknown390 (on the AI path); tAIUnknown390 Unknown3B0 (on the event path);
     // t3Matrix Unknown3F4;
     /* 0x3C0 */ t3Matrix Unknown3D0; // two bones of the rider relative to the first one of 0x4498
-    /* 0x408 */ int Unknown418;
-    /* 0x40C */ tUnknown41C Unknown41C; // who steers the rider
+    char UnknownPad408[0x20]; // this game: the 0x20 bytes taken out above, back before Unknown41C (placeholder)
+    /* 0x40C */ tUnknown41C Unknown41C; // checked: 0x340 (cBXAudio::GetClosestCamera). who steers the rider
+    /* 0x408 */ int Unknown418; // (Tricky has it before Unknown41C)
     /* 0x410 */ int Unknown420;
     /* 0x414 */ eMotionState Unknown424; // checked: 0x34C (cLapBoostNode::update). the evidence for the enum is cComputer::func_00139AB8 (0x139C20-0x139C30)
     /* 0x418 */ int Unknown428;
