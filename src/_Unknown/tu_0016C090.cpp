@@ -28,7 +28,6 @@ extern int D_002C5B94;
 int func_0016EF88(int id);
 void func_0016C090(cFont* font, int x, int y, const char* text, int align, float scale);
 void func_0016C210(cFont* font, int x, int y, const unsigned short* text, int align, float scale);
-tFE3DColour func_0016F858(const tFE3DColour& from, const tFE3DColour& to, float t);
 float func_00165B08(float from, float to);
 int func_0016C390(int number, int bits);
 extern cApplication D_002852F8;
@@ -452,6 +451,7 @@ void cFE3DScreen::func_0016E168(int id)
 
 INCLUDE_ASM("_Unknown/tu_0016C090", func_0016E1D0__11cFE3DScreenifff);
 #ifdef SKIP_ASM
+// 80%: the same matrix product; retail also keeps a stack copy of the translation vector before the matrix is built.
 void cFE3DScreen::func_0016E1D0(int id, float a, float b, float c)
 {
     cFE3DObject* object = func_0016DD88(id);
@@ -476,6 +476,7 @@ void cFE3DScreen::func_0016E2F8(int id, const t4vect& v)
 
 INCLUDE_ASM("_Unknown/tu_0016C090", func_0016E340__11cFE3DScreenif);
 #ifdef SKIP_ASM
+// 92%: retail stores the diagonal's first two elements after the zeros (the constructor's order here puts them first).
 void cFE3DScreen::func_0016E340(int id, float scale)
 {
     cFE3DObject* object = func_0016DD88(id);
@@ -486,6 +487,7 @@ void cFE3DScreen::func_0016E340(int id, float scale)
 
 INCLUDE_ASM("_Unknown/tu_0016C090", func_0016E420__11cFE3DScreenifRC6t4vect);
 #ifdef SKIP_ASM
+// 96%: the same operations; the float registers and the order of the matrix element stores differ.
 void cFE3DScreen::func_0016E420(int id, float angle, const t4vect& axis)
 {
     cFE3DObject* object = func_0016DD88(id);
@@ -567,6 +569,7 @@ void cFE3DScreen::func_0016E990(int id, int value)
 
 INCLUDE_ASM("_Unknown/tu_0016C090", func_0016E9C0__11cFE3DScreeniiiiiiiiiii);
 #ifdef SKIP_ASM
+// 90%: the same stores; retail keeps the last two stack arguments in saved registers where this keeps another pair.
 void cFE3DScreen::func_0016E9C0(int id, int a, int b, int c, int d, int e, int f, int g, int h, int i, int j)
 {
     func_0016E858(id, 0xB);
@@ -578,9 +581,9 @@ void cFE3DScreen::func_0016E9C0(int id, int a, int b, int c, int d, int e, int f
     node->UnknownDC = e;
     node->UnknownE0 = f;
     node->UnknownBC = 1;
-    node->UnknownE4 = g;
     node->UnknownD4 = i;
     node->UnknownD8 = j;
+    node->UnknownE4 = g;
     node->UnknownE8 = h;
 }
 #endif
@@ -866,6 +869,7 @@ int cFE3DScreen::func_0016F348(int index)
 
 INCLUDE_ASM("_Unknown/tu_0016C090", func_0016F368__11cFE3DScreenif);
 #ifdef SKIP_ASM
+// 79%: the same rotation; the two stack vectors are built in another order.
 void cFE3DScreen::func_0016F368(int id, float angle)
 {
     float* row = func_0016DD88(id)->Unknown50.M[3];
@@ -880,6 +884,7 @@ void cFE3DScreen::func_0016F368(int id, float angle)
 
 INCLUDE_ASM("_Unknown/tu_0016C090", func_0016F448__11cFE3DScreeniff);
 #ifdef SKIP_ASM
+// 76%: the same calls; the stack vector is built and reloaded in another order.
 void cFE3DScreen::func_0016F448(int id, float from, float to)
 {
     if (func_0016DD88(id)) {
@@ -901,7 +906,8 @@ void cFE3DScreen::func_0016F538(int id, const t4Vector& delta)
     if (func_0016DD88(id)) {
         func_0016E100(-1);
         tDrawMatrix& m = func_0016DD88(-1)->Unknown50;
-        func_0016E2F8(-1, t4Vector(m.M[3][0], m.M[3][1], m.M[3][2], m.M[3][3]) + delta);
+        t4Vector position(m.M[3][0], m.M[3][1], m.M[3][2], m.M[3][3]);
+        func_0016E2F8(-1, position + delta);
     }
 }
 #endif
@@ -912,7 +918,8 @@ void cFE3DScreen::func_0016F5D8(int id, const t4Vector& delta)
 {
     if (func_0016DD88(id)) {
         tDrawMatrix& m = func_0016DD88(-1)->Unknown50;
-        func_0016E2F8(-1, t4Vector(m.M[3][0], m.M[3][1], m.M[3][2], m.M[3][3]) + delta);
+        t4Vector position(m.M[3][0], m.M[3][1], m.M[3][2], m.M[3][3]);
+        func_0016E2F8(-1, position + delta);
     }
 }
 #endif
@@ -956,10 +963,7 @@ void cFE3DScreen::func_0016F7A0(int id, const tFE3DColour& colour)
     if (object) {
         object->UnknownA0 = colour;
         object->UnknownB0 = 1;
-        object->UnknownA0.A *= 128.0f;
-        object->UnknownA0.R *= 128.0f;
-        object->UnknownA0.G *= 128.0f;
-        object->UnknownA0.B *= 128.0f;
+        object->UnknownA0.scale(128.0f);
     }
 }
 #endif
@@ -975,16 +979,19 @@ void cFE3DScreen::func_0016F830(int id)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_0016F858__FRC11tFE3DColourT0f);
+INCLUDE_ASM("_Unknown/tu_0016C090", func_0016F858__11tFE3DColourRC11tFE3DColourT1f);
 #ifdef SKIP_ASM
-tFE3DColour func_0016F858(const tFE3DColour& from, const tFE3DColour& to, float t)
+tFE3DColour& tFE3DColour::func_0016F858(const tFE3DColour& from, const tFE3DColour& to, float t)
 {
-    tFE3DColour result;
-    result.A = (to.A - from.A) * 0.5f * t + (to.A + from.A) * 0.5f;
-    result.R = (to.R - from.R) * 0.5f * t + (to.R + from.R) * 0.5f;
-    result.G = (to.G - from.G) * 0.5f * t + (to.G + from.G) * 0.5f;
-    result.B = (to.B - from.B) * 0.5f * t + (to.B + from.B) * 0.5f;
-    return result;
+    float a = (to.A - from.A) * 0.5f * t + (to.A + from.A) * 0.5f;
+    float r = (to.R - from.R) * 0.5f * t + (to.R + from.R) * 0.5f;
+    float g = (to.G - from.G) * 0.5f * t + (to.G + from.G) * 0.5f;
+    float b = (to.B - from.B) * 0.5f * t + (to.B + from.B) * 0.5f;
+    A = a;
+    R = r;
+    G = g;
+    B = b;
+    return *this;
 }
 #endif
 

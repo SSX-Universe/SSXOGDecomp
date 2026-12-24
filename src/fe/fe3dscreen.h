@@ -25,6 +25,14 @@ struct tARGB;
 struct tFE3DColour {
     float A, R, G, B;
     void func_00170B68(float r, float g, float b);
+    tFE3DColour& func_0016F858(const tFE3DColour& from, const tFE3DColour& to, float t);
+    void scale(float s) // descriptive name
+    {
+        A *= s;
+        R *= s;
+        G *= s;
+        B *= s;
+    }
 //@methods tFE3DColour
 };
 
