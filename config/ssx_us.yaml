@@ -64,6 +64,10 @@ segments:
       # game and EA library code, named `asm` segments for the prebuilt Sony SDK and toolchain objects, which
       # stay assembly. See docs/manager_brief.md.
       - [0x1000, asm]
+      - [0x23128, cpp, object/counternode]
+      - [0x23ca8, asm]
+      - [0x86ef0, cpp, bx/bxobjnode]
+      - [0x87ec8, asm]
       - [0x8ebd0, cpp, util/menu]
       - [0x94428, asm]
 

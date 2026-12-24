@@ -1,0 +1,452 @@
+#include "common.h"
+#include "object/counternode.h"
+#ifdef SKIP_ASM
+#include "bxassert.h"
+#include "math/eamath.h"
+#include "realmem.h"
+#include "ui/overlaycolours.h"
+
+// The world's object tables (Tricky's placeholder class name; its object is at 0x00299CC8 here).
+class cObjUnknown346488;
+class cWorldIntersectType;
+struct tIntersectInfo;
+extern cObjUnknown346488 D_00299CC8;
+// The number of an instance's script of a kind, below zero for none.
+int func_00222970(cObjUnknown346488* table, tInstanceRecord* inst, int kind);
+float func_0021ED18(cObjUnknown346488* table, cWorldIntersectType* test, tIntersectInfo* info, tInstanceRecord* inst);
+// Starts a script on an instance (object/scriptnode).
+void func_00124338(int script, void* unknown);
+
+// Read an instance's reference from the replay and write it (the replay code's).
+class cAIUnknownRefItem;
+cAIUnknownRefItem* func_00197CA0(cBxReplayFrame* unused, cBxObjNode* node, cBxReplayFrame* data);
+void func_00197E00(cBxReplayFrame* unused, cBxObjNode* node, cAIUnknownRefItem* item, cBxReplayFrame* data);
+#endif
+
+INCLUDE_ASM("object/counternode", __15cControllerNodeiiP15tInstanceRecord);
+#ifdef SKIP_ASM
+cControllerNode::cControllerNode(const int bucket, const int type, tInstanceRecord* inst)
+    : cBxSortObjNode(bucket, type)
+{
+    ASSERT(inst);
+    ASSERT(inst->m_pActiveNode == 0);
+    Instance = inst;
+    setActiveNode(inst);
+}
+#endif
+
+INCLUDE_ASM("object/counternode", __15cControllerNodeiP14cBxReplayFrame);
+#ifdef SKIP_ASM
+cControllerNode::cControllerNode(const int bucket, cBxReplayFrame* data) : cBxSortObjNode(bucket, data)
+{
+    Instance = reinterpret_cast<tInstanceRecord*>(func_00197CA0(data, this, data));
+}
+#endif
+
+INCLUDE_ASM("object/counternode", _$_15cControllerNode);
+#ifdef SKIP_ASM
+cControllerNode::~cControllerNode()
+{
+    clearActiveNode(Instance);
+}
+#endif
+
+INCLUDE_ASM("object/counternode", loseFocus__15cControllerNode);
+#ifdef SKIP_ASM
+// Clears the low half of the instance flags, ORs the high half into it, sets bit 1 and deletes this node.
+void cControllerNode::loseFocus()
+{
+    ASSERT(Instance);
+    Instance->m_iFlags &= 0xFFFF0000;
+    Instance->m_iFlags |= Instance->m_iFlags >> 16;
+    Instance->m_iFlags |= 2;
+    delete this;
+}
+#endif
+
+INCLUDE_ASM("object/counternode", expire__15cControllerNodeb);
+#ifdef SKIP_ASM
+// Unless the expire script takes over, restores the instance flags from their upper half, marks the instance
+// expired and deletes the node.
+void cControllerNode::expire(const bool runscript)
+{
+    ASSERT(Instance);
+    if (runscript && runExpireScript()) {
+        return;
+    }
+    Instance->m_iFlags &= 0xFFFF0100;
+    Instance->m_iFlags |= Instance->m_iFlags >> 16;
+    Instance->m_iFlags |= 2;
+    delete this;
+}
+#endif
+
+INCLUDE_ASM("object/counternode", runExpireScript__15cControllerNode);
+#ifdef SKIP_ASM
+bool cControllerNode::runExpireScript()
+{
+    int script = func_00222970(&D_00299CC8, Instance, 3);
+    if (script >= 0) {
+        func_00124338(script, Instance);
+        return true;
+    }
+    return false;
+}
+#endif
+
+INCLUDE_ASM("object/counternode", signal__15cControllerNodeif);
+#ifdef SKIP_ASM
+void cControllerNode::signal(int signal, float arg)
+{
+    ASSERT(Instance);
+    if (signal == 7) {
+        Instance->m_iFlags &= ~0x800u;
+    } else if (signal == 8) {
+        Instance->m_iFlags |= 0x800;
+    }
+}
+#endif
+
+INCLUDE_ASM("object/counternode", setActiveNode__15cControllerNodeP15tInstanceRecord);
+#ifdef SKIP_ASM
+// Attaches the instance to this node unless another node already drives it.
+void cControllerNode::setActiveNode(tInstanceRecord* inst)
+{
+    if (inst != 0 && inst->m_pActiveNode == 0) {
+        inst->m_pActiveNode = this;
+    }
+}
+#endif
+
+INCLUDE_ASM("object/counternode", clearActiveNode__15cControllerNodeP15tInstanceRecord);
+#ifdef SKIP_ASM
+// Detaches the instance from this node if this is the node driving it.
+void cControllerNode::clearActiveNode(tInstanceRecord* inst)
+{
+    if (inst != 0 && inst->m_pActiveNode == this) {
+        inst->m_pActiveNode = 0;
+    }
+}
+#endif
+
+INCLUDE_ASM("object/counternode", func_001223C8__15cControllerNodePvT1);
+#ifdef SKIP_ASM
+float cControllerNode::func_001223C8(void* input, void* output)
+{
+    return func_0021ED18(&D_00299CC8, static_cast<cWorldIntersectType*>(input), static_cast<tIntersectInfo*>(output),
+                         Instance);
+}
+#endif
+
+INCLUDE_ASM("object/counternode", func_001223F0__15cControllerNode);
+#ifdef SKIP_ASM
+// Replaces this node with a dead node for its instance.
+void cControllerNode::func_001223F0()
+{
+    tInstanceRecord* inst = Instance;
+    delete this;
+    new ("DeadNode", 0x40000000) cDeadNode(inst, 0);
+}
+#endif
+
+INCLUDE_ASM("object/counternode", makeDead__FP15tInstanceRecordPC13tMakeDeadData);
+#ifdef SKIP_ASM
+void makeDead(tInstanceRecord* inst, const tMakeDeadData* data)
+{
+    ASSERT(inst);
+    ASSERT(data);
+    switch (data->Type) {
+    case 0:
+        if (inst->m_pActiveNode != 0) {
+            if (inst->m_pActiveNode->ObjNodeType == 5) {
+                break;
+            }
+            delete inst->m_pActiveNode;
+        }
+        inst->m_iFlags &= 0xFFFF0100;
+        inst->m_iFlags = inst->m_iFlags | (inst->m_iFlags >> 16) | 2;
+        break;
+    case 1:
+        if (inst->m_pActiveNode != 0) {
+            inst->m_pActiveNode->expire(true);
+        }
+        break;
+    case 2:
+        if (inst->m_pActiveNode != 0) {
+            if (inst->m_pActiveNode->ObjNodeType == 5) {
+                break;
+            }
+            delete inst->m_pActiveNode;
+        }
+        new ("DeadNode", 0x40000000) cDeadNode(inst, 0);
+        break;
+    case 3:
+        if (inst->m_pActiveNode != 0) {
+            if (inst->m_pActiveNode->ObjNodeType == 5) {
+                break;
+            }
+            delete inst->m_pActiveNode;
+        }
+        new ("DeadNode", 0x40000000) cDeadNode(inst, 1);
+        break;
+    }
+}
+#endif
+
+INCLUDE_ASM("object/counternode", writeToReplayFrame__15cControllerNodeP14cBxReplayFrame);
+#ifdef SKIP_ASM
+void cControllerNode::writeToReplayFrame(cBxReplayFrame* data)
+{
+    cBxSortObjNode::writeToReplayFrame(data);
+    func_00197E00(data, this, reinterpret_cast<cAIUnknownRefItem*>(Instance), data);
+}
+#endif
+
+INCLUDE_ASM("object/counternode", __9cDeadNodeP15tInstanceRecordi);
+#ifdef SKIP_ASM
+cDeadNode::cDeadNode(tInstanceRecord* inst, int flag) : cControllerNode(13, 5, inst)
+{
+    ASSERT(inst);
+    ASSERT(Instance->m_pActiveNode == this);
+    Instance->m_iFlags &= ~0xF0u;
+    Instance->m_iFlags &= ~2u;
+    Instance->m_iFlags |= 4;
+    if (flag) {
+        Instance->m_iFlags |= 0x800;
+    }
+}
+#endif
+
+INCLUDE_ASM("object/counternode", _$_9cDeadNode);
+#ifdef SKIP_ASM
+cDeadNode::~cDeadNode()
+{
+    ASSERT(Instance);
+    Instance->m_iFlags &= ~0xF0u;
+    Instance->m_iFlags &= ~2u;
+    Instance->m_iFlags |= 4;
+}
+#endif
+
+INCLUDE_ASM("object/counternode", __12cCounterNodeiP15tInstanceRecordP16tMakeCounterData);
+#ifdef SKIP_ASM
+// The timeout comes in seconds. Retail converts it through $f4 (EA::Math::floatToInt), as at every other
+// float-to-int conversion of a time by 60 in the object nodes.
+cCounterNode::cCounterNode(const int bucket, tInstanceRecord* inst, tMakeCounterData* data)
+    : cControllerNode(bucket, 6, inst)
+{
+    Count = static_cast<short>(data->StartCount);
+    StateUnknown0C = EA::Math::floatToInt(data->Timeout * 60.0f);
+    Counted = 0;
+}
+#endif
+
+INCLUDE_ASM("object/counternode", __12cCounterNodeiP14cBxReplayFrame);
+#ifdef SKIP_ASM
+cCounterNode::cCounterNode(const int bucket, cBxReplayFrame* data) : cControllerNode(bucket, data)
+{
+    data->read(reinterpret_cast<char*>(static_cast<cCounterNodeState*>(this)), sizeof(cCounterNodeState));
+    ASSERT(cCounterNodeState::StateSize == sizeof(cCounterNodeState));
+}
+#endif
+
+INCLUDE_ASM("object/counternode", update__12cCounterNode);
+#ifdef SKIP_ASM
+void cCounterNode::update()
+{
+    if (Count <= 0) {
+        int script = func_00222970(&D_00299CC8, Instance, 4);
+        if (script >= 0) {
+            func_00124338(script, Instance);
+        }
+        expire(false);
+    } else if (StateUnknown0C > 0 && --StateUnknown0C == 0) {
+        expire(true);
+    }
+}
+#endif
+
+INCLUDE_ASM("object/counternode", loseFocus__12cCounterNode);
+#ifdef SKIP_ASM
+void cCounterNode::loseFocus()
+{
+    if (StateUnknown0C >= 0) {
+        Instance->m_iFlags &= 0xFFFF0000;
+        Instance->m_iFlags |= Instance->m_iFlags >> 16;
+        Instance->m_iFlags |= 2;
+        delete this;
+    }
+}
+#endif
+
+INCLUDE_ASM("object/counternode", expire__12cCounterNodeb);
+#ifdef SKIP_ASM
+void cCounterNode::expire(const bool runscript)
+{
+    if (runscript && runExpireScript()) {
+        return;
+    }
+    Instance->m_iFlags &= 0xFFFF0100;
+    Instance->m_iFlags |= Instance->m_iFlags >> 16;
+    Instance->m_iFlags |= 2;
+    delete this;
+}
+#endif
+
+INCLUDE_ASM("object/counternode", signal__12cCounterNodeif);
+#ifdef SKIP_ASM
+// Signals 1 and 2 count the node down once per argument 1-4 (a bit each); 2 also needs the bit before it
+// (except for argument 1), and 3 always counts. Any other signal goes to the controller node.
+void cCounterNode::signal(int signal, float arg)
+{
+    int bit = 0;
+    bool decrement = false;
+    if (arg == 1.0f) {
+        bit = 0x1;
+    } else if (arg == 2.0f) {
+        bit = 0x2;
+    } else if (arg == 3.0f) {
+        bit = 0x4;
+    } else if (arg == 4.0f) {
+        bit = 0x8;
+    }
+    if (signal == 1) {
+        if (!(Counted & bit)) {
+            Counted |= bit;
+            decrement = true;
+        }
+    } else if (signal == 2) {
+        if (!(Counted & bit)) {
+            if (arg == 1.0f) {
+                Counted |= 1;
+                decrement = true;
+            } else if (Counted & (bit >> 1)) {
+                Counted |= bit;
+                decrement = true;
+            }
+        }
+    } else if (signal == 3) {
+        decrement = true;
+    } else {
+        cControllerNode::signal(signal, arg);
+    }
+    if (decrement && Count > 0) {
+        Count--;
+    }
+}
+#endif
+
+INCLUDE_ASM("object/counternode", writeToReplayFrame__12cCounterNodeP14cBxReplayFrame);
+#ifdef SKIP_ASM
+void cCounterNode::writeToReplayFrame(cBxReplayFrame* data)
+{
+    cControllerNode::writeToReplayFrame(data);
+    cCounterNodeState* state = this;
+    state->StateSize = 0x10;
+    state->StateMarker = 0xDEADBEFE;
+    data->write(reinterpret_cast<const char*>(state), sizeof(cCounterNodeState));
+}
+#endif
+
+// The static initialiser: builds the three colours of ui/overlaycolours.h.
+INCLUDE_ASM("object/counternode", _GLOBAL_$I$__15cControllerNodeiiP15tInstanceRecord);
+#ifdef SKIP_ASM
+// 98%: the same code. Emitted for the statics of ui/overlaycolours.h; splat leaves the address of the third
+// (0x002C6150) as raw numbers in retail's listing, which the checker can't pair with OverlayYellow.
+#endif
+
+// The rest are the inline functions of counternode.h, emitted with the vtables, last declared first.
+INCLUDE_ASM("object/counternode", _$_12cCounterNode);
+#ifdef SKIP_ASM
+// Inline in counternode.h.
+#endif
+
+INCLUDE_ASM("object/counternode", signal__9cDeadNodeif);
+#ifdef SKIP_ASM
+// Inline in counternode.h.
+#endif
+
+INCLUDE_ASM("object/counternode", loseFocus__9cDeadNode);
+#ifdef SKIP_ASM
+// Inline in counternode.h.
+#endif
+
+INCLUDE_ASM("object/counternode", expire__9cDeadNodeb);
+#ifdef SKIP_ASM
+// Inline in counternode.h.
+#endif
+
+INCLUDE_ASM("object/counternode", func_00122C10__15cControllerNode);
+#ifdef SKIP_ASM
+// Inline in counternode.h.
+#endif
+
+INCLUDE_ASM("object/counternode", func_00122C18__15cControllerNode);
+#ifdef SKIP_ASM
+// Inline in counternode.h.
+#endif
+
+INCLUDE_ASM("object/counternode", func_00122C20__15cControllerNode);
+#ifdef SKIP_ASM
+// Inline in counternode.h.
+#endif
+
+INCLUDE_ASM("object/counternode", func_00122C28__15cControllerNodeRC8t4VectorRC8t3Vector);
+#ifdef SKIP_ASM
+// Inline in counternode.h.
+#endif
+
+INCLUDE_ASM("object/counternode", func_00122C30__15cControllerNode);
+#ifdef SKIP_ASM
+// Inline in counternode.h.
+#endif
+
+INCLUDE_ASM("object/counternode", func_00122C38__15cControllerNode);
+#ifdef SKIP_ASM
+// Inline in counternode.h.
+#endif
+
+INCLUDE_ASM("object/counternode", func_00122C40__15cControllerNodePC12tCollideInfoT1);
+#ifdef SKIP_ASM
+// Inline in counternode.h.
+#endif
+
+INCLUDE_ASM("object/counternode", func_00122C68__15cControllerNodeP12tScriptRiderPC11tScriptPoseT2);
+#ifdef SKIP_ASM
+// Inline in counternode.h.
+#endif
+
+INCLUDE_ASM("object/counternode", func_00122C70__15cControllerNode);
+#ifdef SKIP_ASM
+// Inline in counternode.h.
+#endif
+
+INCLUDE_ASM("object/counternode", func_00186CC0__15cControllerNode);
+#ifdef SKIP_ASM
+// Inline in counternode.h.
+#endif
+
+INCLUDE_ASM("object/counternode", func_00122C80__15cControllerNode);
+#ifdef SKIP_ASM
+// Inline in counternode.h.
+#endif
+
+INCLUDE_ASM("object/counternode", func_00122C88__15cControllerNode);
+#ifdef SKIP_ASM
+// Inline in counternode.h.
+#endif
+
+INCLUDE_ASM("object/counternode", func_00122C90__15cControllerNode);
+#ifdef SKIP_ASM
+// Inline in counternode.h.
+#endif
+
+INCLUDE_ASM("object/counternode", func_00122C98__15cControllerNode);
+#ifdef SKIP_ASM
+// Inline in counternode.h.
+#endif
+
+INCLUDE_ASM("object/counternode", func_00122CA0__15cControllerNode);
+#ifdef SKIP_ASM
+// Inline in counternode.h.
+#endif
