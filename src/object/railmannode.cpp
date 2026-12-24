@@ -49,6 +49,8 @@ extern float D_0031D350[8]; // half a sine wave, the bend of a fence's grid
 class cUnknown2913B0 {
 public:
     void func_001CB238(int value, int value2);
+
+    /* 0x00 */ char Unknown00[0x18];
 };
 extern cUnknown2913B0 D_002913B0;
 
@@ -57,7 +59,6 @@ public:
     int func_001BE110(const t4Vector* min, const t4Vector* max); // 1 when the box is out of view
     void func_001BE6D8(tUVScrollModel* model, tWorldMaterial* materials, const tInstanceRecord* inst,
                        const t4Matrix* matrix, int arg, const t2Vector* offsets); // draws a world model
-
     /* 0x00 */ char Unknown00[0x10];
 };
 extern cUnknown295E90 D_00295E90;
@@ -1116,19 +1117,18 @@ void cUVScrollNode::update()
         }
         if (StateUnknown1C) {
             if (StateUnknown08 == 1) {
-                const t2Vector& scroll = UVScroll;
                 if (UVScroll.Vector.X < 0.0f) {
                     if (StateUnknown18 < TimeOn * 0.5f) {
-                        UVOffset += scroll * StateUnknown18 / TimeOn;
+                        UVOffset += UVScroll * StateUnknown18 / TimeOn;
                     } else {
-                        UVOffset += scroll * (TimeOn - StateUnknown18) / TimeOn;
+                        UVOffset += UVScroll * (TimeOn - StateUnknown18) / TimeOn;
                     }
                 } else {
                     float left = TimeOn - StateUnknown18;
                     if (left < TimeOn * 0.5f) {
-                        UVOffset += scroll * left / TimeOn;
+                        UVOffset += UVScroll * left / TimeOn;
                     } else {
-                        UVOffset += scroll * (TimeOn - left) / TimeOn;
+                        UVOffset += UVScroll * (TimeOn - left) / TimeOn;
                     }
                 }
             } else {
@@ -1164,21 +1164,24 @@ void cUVScrollNode::func_00186DC8()
     for (int i = 0; i < Unknown64; i++) {
         offsets[i] = UVOffset;
     }
+    tUVScrollModel* model = getWorldModel(inst);
+    cUnknown295E90* graphics = &D_00295E90;
     t4Vector min(inst->m_fvMin, 1.0f);
     t4Vector max(inst->m_fvMax, 1.0f);
-    tUVScrollModel* model = getWorldModel(inst);
-    if (D_00295E90.func_001BE110(&min, &max) == 1) {
+    if (graphics->func_001BE110(&min, &max) == 1) {
         tUVScrollMesh* mesh = model->Meshes[0];
         for (int i = 0; i < model->NumMeshes; i++) {
-            long* packet = mesh->Unknown34;
-            packet[0] = 0x3000000005000001;
-            packet[1] = static_cast<long>(EA::Math::floatToInt(offsets[i].Vector.X * 4096.0f))
-                        | (static_cast<long>(EA::Math::floatToInt(offsets[i].Vector.Y * 4096.0f)) << 32);
+            tUVScrollPacketWord* word = mesh->Unknown34;
+            word->Value = 0x3000000005000001;
+            word++;
+            word->Value = static_cast<long>(EA::Math::floatToInt(offsets[i].Vector.X * 4096.0f))
+                          | (static_cast<long>(EA::Math::floatToInt(offsets[i].Vector.Y * 4096.0f)) << 32);
         }
     } else {
         D_002913B0.func_001CB238(5, 0);
+        tWorldMaterial* materials = getWorldMaterials();
         ASSERT((reinterpret_cast<int>(Instance) & 0xF) == 0);
-        D_00295E90.func_001BE6D8(model, getWorldMaterials(), Instance, &Instance->Unknown40, 0, offsets);
+        graphics->func_001BE6D8(model, materials, Instance, &Instance->Unknown40, 0, offsets);
         D_002913B0.func_001CB238(0, 0);
     }
 }
@@ -1209,8 +1212,11 @@ void cUVScrollNode::func_00128E08(int* meshes, int count)
         }
     }
     D_002913B0.func_001CB238(5, 0);
+    cUnknown295E90* graphics = &D_00295E90;
+    tUVScrollModel* model = getWorldModel(Instance);
+    tWorldMaterial* materials = getWorldMaterials();
     ASSERT((reinterpret_cast<int>(Instance) & 0xF) == 0);
-    D_00295E90.func_001BE6D8(getWorldModel(Instance), getWorldMaterials(), Instance, &Instance->Unknown40, 0, offsets);
+    graphics->func_001BE6D8(model, materials, Instance, &Instance->Unknown40, 0, offsets);
     D_002913B0.func_001CB238(0, 0);
 }
 #endif
@@ -1395,8 +1401,11 @@ INCLUDE_ASM("object/railmannode", func_001295F8__8cTexFlip);
 void cTexFlip::func_001295F8()
 {
     D_002913B0.func_001CB238(5, 0);
+    cUnknown295E90* graphics = &D_00295E90;
+    tUVScrollModel* model = getWorldModel(Instance);
+    tWorldMaterial* materials = getWorldMaterials();
     ASSERT((reinterpret_cast<int>(Instance) & 0xF) == 0);
-    D_00295E90.func_001BE6D8(getWorldModel(Instance), getWorldMaterials(), Instance, &Instance->Unknown40, 0, 0);
+    graphics->func_001BE6D8(model, materials, Instance, &Instance->Unknown40, 0, 0);
     D_002913B0.func_001CB238(0, 0);
 }
 #endif
@@ -1407,8 +1416,8 @@ cTexFlipNode::cTexFlipNode(const int bucket, tInstanceRecord* inst, tMakeTexFlip
     : cControllerNode(bucket, 0xB, inst)
 {
     StateUnknown0C = EA::Math::floatToInt(data->Unknown18 * 60.0f);
-    StateUnknown10 = 0;
     StateUnknown14 = data->Unknown14 * (1.0f / 60.0f);
+    StateUnknown10 = 0;
     if (data->StartId < StateUnknown10) {
         StateUnknown1C = EA::Math::floatToInt(EA::Math::fCeil(frand(StateUnknown10, StateUnknown10 + 7.0f)));
     } else {
@@ -1451,21 +1460,21 @@ void cTexFlipNode::update()
         if (StateUnknown10 >= 1.0f) {
             StateUnknown10 -= 1.0f;
             if (StateUnknown20 == 0) {
-                if (StateUnknown28 && Unknown58.Flips[0]->NumTextures >= 2) {
-                    StateUnknown1C = EA::Math::floatToInt(EA::Math::fCeil(frand(0.0f, static_cast<float>(Unknown58.Flips[0]->NumTextures - 1))));
+                if (StateUnknown28 && Unknown58.getNumTextures() >= 2) {
+                    StateUnknown1C = EA::Math::floatToInt(EA::Math::fCeil(frand(0.0f, static_cast<float>(Unknown58.getNumTextures() - 1))));
                 } else {
                     StateUnknown1C++;
-                    if (StateUnknown1C >= Unknown58.Flips[0]->NumTextures) {
+                    if (StateUnknown1C >= Unknown58.getNumTextures()) {
                         StateUnknown1C = 0;
                     }
                 }
             } else {
-                if (StateUnknown28 && Unknown58.Flips[0]->NumTextures >= 2) {
-                    StateUnknown1C = EA::Math::floatToInt(EA::Math::fCeil(frand(0.0f, static_cast<float>(Unknown58.Flips[0]->NumTextures - 1))));
+                if (StateUnknown28 && Unknown58.getNumTextures() >= 2) {
+                    StateUnknown1C = EA::Math::floatToInt(EA::Math::fCeil(frand(0.0f, static_cast<float>(Unknown58.getNumTextures() - 1))));
                 } else {
                     StateUnknown1C--;
                     if (StateUnknown1C < 0) {
-                        StateUnknown1C = Unknown58.Flips[0]->NumTextures - 1;
+                        StateUnknown1C = Unknown58.getNumTextures() - 1;
                     }
                 }
             }
@@ -1497,7 +1506,7 @@ void cTexFlipNode::signal(int signal, float arg)
         }
     } else if (signal == 3) {
         StateUnknown1C++;
-        if (StateUnknown1C >= Unknown58.Flips[0]->NumTextures) {
+        if (StateUnknown1C >= Unknown58.getNumTextures()) {
             StateUnknown1C = 1;
         }
         Unknown58.func_001293C8(StateUnknown1C);
@@ -1725,12 +1734,11 @@ void cFenceNode::setupFence()
 
 INCLUDE_ASM("object/railmannode", func_00122C68__10cFenceNodeP12tScriptRiderPC11tScriptPoseT2);
 #ifdef SKIP_ASM
-// 99%: the hit is this game's first argument (a1), so the virtual has one argument less here than in SSX Tricky; its real list needs the callers.
 // Something hit the fence: it takes the force and passes it to both neighbours.
-// It gets a rider's hit in the place of the poses.
+// The hit is the first argument in this game (SSX Tricky has it second); the virtual's real list needs its callers.
 void cFenceNode::func_00122C68(tScriptRider* rider, const tScriptPose* start, const tScriptPose* end)
 {
-    const tCollideInfo* collide = reinterpret_cast<const tCollideInfo*>(start);
+    const tCollideInfo* collide = reinterpret_cast<const tCollideInfo*>(rider);
     if (ForceMax >= 1.0f) {
         return;
     }
@@ -1870,10 +1878,10 @@ void cFlagNode::writeToReplayFrame(cBxReplayFrame* data)
 
 INCLUDE_ASM("object/railmannode", __12cCrackedNodeiP15tInstanceRecordP16tMakeCrackedDataPC12tCollideInfo);
 #ifdef SKIP_ASM
-// 94%: SSX Tricky's source, not yet checked against this game's assembly.
 cCrackedNode::cCrackedNode(const int bucket, tInstanceRecord* inst, tMakeCrackedData* data, const tCollideInfo* collide)
     : cControllerNode(bucket, 14, inst)
 {
+    ASSERT(collide != 0);
     StateUnknown08 = EA::Math::floatToInt(data->Time * 60.0f);
     StateUnknown10 = data->Unknown10;
     StateUnknown0C = 30;
@@ -1896,18 +1904,17 @@ cCrackedNode::cCrackedNode(const int bucket, cBxReplayFrame* data) : cController
 
 INCLUDE_ASM("object/railmannode", update__12cCrackedNode);
 #ifdef SKIP_ASM
-// 88%: SSX Tricky's source, not yet checked against this game's assembly.
 // Counts the node's times down; once its strength is used up it runs the instance's script or dies.
 void cCrackedNode::update()
 {
-    if (StateUnknown0C > 0) {
-        StateUnknown0C--;
-    }
     if (StateUnknown08 > 0) {
         if (--StateUnknown08 == 0) {
             expire(true);
             return;
         }
+    }
+    if (StateUnknown0C > 0) {
+        StateUnknown0C--;
     }
     if (StateUnknown10 <= 0.0f) {
         int script = func_00222970(&D_00299CC8, Instance, 4);
@@ -1971,12 +1978,11 @@ void cCrackedNode::signal(int signal, float arg)
 
 INCLUDE_ASM("object/railmannode", func_00122C68__12cCrackedNodeP12tScriptRiderPC11tScriptPoseT2);
 #ifdef SKIP_ASM
-// 80%: SSX Tricky's source, not yet checked against this game's assembly.
-// It gets a rider's hit in the place of the poses.
+// The hit is the first argument in this game, as in cFenceNode's.
 void cCrackedNode::func_00122C68(tScriptRider* rider, const tScriptPose* start, const tScriptPose* end)
 {
     if (StateUnknown0C == 0) {
-        func_0012B788(reinterpret_cast<const tCollideInfo*>(start));
+        func_0012B788(reinterpret_cast<const tCollideInfo*>(rider));
     }
 }
 #endif
@@ -2151,11 +2157,11 @@ void cUVScrollTexFlipNode::update()
         StateFlipTime += StateFlipRate;
         if (StateFlipTime >= 1.0f) {
             StateFlipTime -= 1.0f;
-            if (StateFlipRandom && Unknown90.Flips[0]->NumTextures >= 2) {
-                StateFlipTexture = EA::Math::floatToInt(EA::Math::fCeil(frand(0.0f, static_cast<float>(Unknown90.Flips[0]->NumTextures - 1))));
+            if (StateFlipRandom && Unknown90.getNumTextures() >= 2) {
+                StateFlipTexture = EA::Math::floatToInt(EA::Math::fCeil(frand(0.0f, static_cast<float>(Unknown90.getNumTextures() - 1))));
             } else {
                 StateFlipTexture++;
-                if (StateFlipTexture >= Unknown90.Flips[0]->NumTextures) {
+                if (StateFlipTexture >= Unknown90.getNumTextures()) {
                     StateFlipTexture = 0;
                 }
             }
@@ -2191,7 +2197,7 @@ void cUVScrollTexFlipNode::signal(int signal, float arg)
         }
     } else if (signal == 0x17) {
         StateFlipTexture++;
-        if (StateFlipTexture >= Unknown90.Flips[0]->NumTextures) {
+        if (StateFlipTexture >= Unknown90.getNumTextures()) {
             StateFlipTexture = 1;
         }
         Unknown90.func_001293C8(StateFlipTexture);
@@ -2573,7 +2579,7 @@ INCLUDE_ASM("object/railmannode", func_0012EB38__12cEmitterNode);
 #ifdef SKIP_ASM
 void cEmitterNode::func_00186DC8()
 {
-    Effect.func_001D8BC8();
+    Effect.func_001E0298();
 }
 #endif
 
@@ -2650,7 +2656,7 @@ INCLUDE_ASM("object/railmannode", func_0012EDD8__13cParticleNode);
 #ifdef SKIP_ASM
 void cParticleNode::func_00186DC8()
 {
-    Effect.func_001D8BC8();
+    Effect.func_001E0298();
 }
 #endif
 

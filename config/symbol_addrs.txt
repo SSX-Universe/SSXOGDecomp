@@ -538,6 +538,7 @@ func_001DFB38__11tNodeEffectRC8t4MatrixPC13tParticleData = 0x001DFB38; // type:f
 func_001E01A8__11tNodeEffectf = 0x001E01A8; // type:func tricky
 _$_11tNodeEffect = 0x001E01E0; // type:func tricky
 func_001E0200__11tNodeEffect = 0x001E0200; // type:func tricky
+func_001E0298__11tNodeEffect = 0x001E0298; //type:func
 writeToReplayFrame__11tNodeEffectP14cBxReplayFrame = 0x001E03F0; // type:func tricky
 readFromReplayFrame__11tNodeEffectP14cBxReplayFrame = 0x001E0428; // type:func tricky
 func_001E8420__FP17cObjUnknown346488P15tInstanceRecordPC8t4MatrixP10tLightMats = 0x001E8420; // type:func tricky

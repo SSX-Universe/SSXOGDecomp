@@ -103,7 +103,7 @@ public:
     void func_001DFB38(const t4Matrix& transform, const tParticleData* data); // sets the effect up
     void func_001E01A8(float value);
     void func_001E0200();
-    void func_001D8BC8();
+    void func_001E0298();
     void writeToReplayFrame(cBxReplayFrame* data);
     void readFromReplayFrame(cBxReplayFrame* data);
 
@@ -481,11 +481,16 @@ struct tMakeUVScrollData {
 // read of them (descriptive names): an instance holds its model's index at 0xCC, the course's table of models is at
 // 0x18 of D_00299CC8 (which the copied header calls SphereTrees) and its materials are at 0x20 (PolyModelMeshes
 // there).
+// A doubleword of a mesh's packet (descriptive name).
+struct tUVScrollPacketWord {
+    /* 0x0 */ long Value;
+};
+
 struct tUVScrollMesh {
     /* 0x00 */ char Unknown00[0x24];
     /* 0x24 */ int Material; // its index in the course's materials
     /* 0x28 */ char Unknown28[0xC];
-    /* 0x34 */ long* Unknown34; // the two doublewords of its packet that hold the UV offset
+    /* 0x34 */ tUVScrollPacketWord* Unknown34; // the two doublewords of its packet that hold the UV offset
 };
 
 struct tUVScrollModel {
@@ -556,6 +561,7 @@ public:
     void func_00129510(int* saved); // puts those back
     void func_00129548(); // draws the instance
     void func_001295F8();
+    int getNumTextures() const { return Flips[0]->NumTextures; } // SSX 3's name
 
     /* 0x00 */ tInstanceRecord* Instance;
     /* 0x04 */ int TexIndex;
