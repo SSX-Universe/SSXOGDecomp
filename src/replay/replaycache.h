@@ -12,10 +12,19 @@
 struct tReplayCacheSave {
     /* 0x0 */ int Type;
     /* 0x4 */ int RecordCursor;
+    /* 0x8 */ int NumBlocks; // the blocks' commands follow, 0x3E8 bytes each
+    /* 0xC */ int CurrentBlock;
 };
 
-// The recorded control commands of one player's replay (SSX 3's cReplayCache in an older layout: the commands
-// are in the object, 0x800C bytes in all, and each has a one-byte run length in a second array).
+// A block of recorded commands: 200 of them, each with how many frames it lasts (descriptive names).
+struct tReplayCmdBlock {
+    /* 0x000 */ tReplayCmdBlock* Next;
+    /* 0x004 */ tControlCmd Commands[200];
+    /* 0x324 */ unsigned char Counts[200];
+};
+
+// The recorded control commands of one player's replay (SSX 3's cReplayCache): a list of blocks here, taken from
+// the replay's pool as the recording grows. This game's layout; SSX Tricky keeps the commands in the object.
 class cReplayCache {
 public:
     cReplayCache();
@@ -34,12 +43,16 @@ public:
     bool getControlCmd(tControlCmd& cmd);
     // Reads a saved command cache, moving *d past it.
     bool load(char** d);
+    // Descriptive name.
+    void append(tReplayCmdBlock* block);
 
-    /* 0x0000 */ tControlCmd Commands[0x1999];
-    /* 0x6664 */ unsigned char Counts[0x199C]; // how many frames each command lasts
-    /* 0x8000 */ int RecordCursor;
-    /* 0x8004 */ int PlaybackCursor;
-    /* 0x8008 */ int PlaybackLeft;
+    /* 0x00 */ tReplayCmdBlock* Last;
+    /* 0x04 */ tReplayCmdBlock* First;
+    /* 0x08 */ tReplayCmdBlock* Current; // the block being recorded into
+    /* 0x0C */ int RecordCursor;         // how many commands there are
+    /* 0x10 */ tReplayCmdBlock* PlaybackBlock;
+    /* 0x14 */ int PlaybackCursor;
+    /* 0x18 */ int PlaybackLeft;
 };
 
 #endif /* REPLAY_REPLAYCACHE_H */

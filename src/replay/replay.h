@@ -283,7 +283,7 @@ public:
     /* 0x5D74 */ char* WriteSrc; // the data being saved (SSX 3 name)
     /* 0x5D78 */ int WriteSrcSize;
     /* 0x5D7C */ int WriteState;
-    // From here on the offsets are not checked (Tricky's order, without its checksum).
+    // Without Tricky's checksum; checked where the save functions use them.
     /* 0x5D80 */ int WriteSize; // bytes in the write block so far (SSX 3 name)
     /* 0x5D84 */ int WriteIndex;
     /* 0x5D88 */ int WriteIndexMax;
@@ -292,14 +292,8 @@ public:
     /* 0x5D94 */ int Unknown5D94;
     /* 0x5D98 */ cReplayFrame* WriteFrame; // the next frame to save (SSX 3 name)
     /* 0x5D9C */ char* WriteBlockData; // the frame block to save next (SSX 3 name)
-    /* 0x5DA0 */ int WriteBlockDataSize;
-    /* 0x5DA4 */ tControlCmd* WriteCmdFrame; // the commands to save next (SSX 3 name)
-    /* 0x5DA8 */ int WriteCmdFrameSize; // SSX 3 name
-    /* 0x5DAC */ unsigned char* Unknown5DAC; // the commands' run lengths to save next
-    /* 0x5DB0 */ int Unknown5DB0; // their size
-    /* 0x5DB4 */ tReplayCacheSave* WriteCacheSave; // the cache header to save next (SSX 3 name)
-    /* 0x5DB8 */ tWriteCheckSum WriteCheckSum; // not placed: Tricky has it at 0x40B8
-    /* 0x5DC0 */ int Unknown3920[3]; // not placed: Tricky's Unknown3940, how many slots of each type a player may hold
+    /* 0x5DA0 */ struct tReplayCmdBlock* WriteCmdBlock; // the commands to save next
+    /* 0x5DA4 */ tReplayCacheSave* WriteCacheSave; // the cache header to save next (SSX 3 name)
 };
 
 #endif /* REPLAY_REPLAY_H */
