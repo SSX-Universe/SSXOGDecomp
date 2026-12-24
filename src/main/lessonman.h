@@ -210,6 +210,8 @@ public:
     /* 0x2EC */ const unsigned short* Choices[4];
 };
 
+void func_00130688(cLessonMan* man, cScreenOverlay* overlay); // draws the lesson's controller
+
 // Unnamed functions of the game's own code the lesson system calls.
 void func_00174C48();
 void func_00136EA0(cBoarderHandler* object);
