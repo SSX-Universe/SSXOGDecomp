@@ -142,7 +142,7 @@ struct tAIUnknown24 {
     /* 0x48 */ float Unknown48;
     /* 0x4C */ float Unknown4C;
     /* 0x50 */ float Unknown50;
-    /* 0x54 */ int Unknown54;
+    /* 0x54 */ float Unknown54;
     /* 0x58 */ float Unknown58;
     /* 0x5C */ float Unknown5C;
 };

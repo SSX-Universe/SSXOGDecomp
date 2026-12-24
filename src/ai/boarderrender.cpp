@@ -45,6 +45,13 @@ static inline void greyOut(tBoarderRenderVector& colour, float amount)
 }
 
 // Descriptive name: keeps every channel of the colour inside the range.
+// Descriptive name: the surface's record, with its assertion in line.
+static inline const tAIUnknown24* surfaceAt(const cAIUnknown24* table, int surface)
+{
+    ASSERT((unsigned)surface < 0x12);
+    return &table->Unknown000[surface];
+}
+
 static inline void clampColour(tBoarderRenderVector& colour, float lo, float hi)
 {
     colour.Values[1] = bracket(lo, colour.Values[1], hi);
@@ -276,13 +283,13 @@ void cAIUnknown3E0PartA320::func_001157F0(tBoardSprayStrip& strip, float size, c
 
 INCLUDE_ASM("ai/boarderrender", func_00115AE0__21cAIUnknown3E0PartA320P8cBoarderRC8t4VectorT2T2);
 #ifdef SKIP_ASM
-// 97.5%: rider members are still at SSX Tricky's offsets (and an assertion on the surface type is probably missing)
+// 99.3%: registers.
 // Lays a strip where the rider is, when he has moved far enough.
 void cAIUnknown3E0PartA320::func_00115AE0(cBoarder* boarder, const t4Vector& position, const t4Vector& a,
                                           const t4Vector& b)
 {
-    const tAIUnknown24* surface = &D_002852F8.getGame()->Unknown24->Unknown000[boarder->Unknown290];
-    if (boarder->Unknown2E0 == tUnknown2E0_2 || surface->Unknown58 < 0.02f || b.Vector.Z < 0.3f) {
+    const tAIUnknown24* surface = surfaceAt(D_002852F8.getGame()->Unknown24, boarder->Unknown290);
+    if (boarder->Unknown2E0 == tUnknown2E0_2 || surface->Unknown54 < 0.02f || b.Vector.Z < 0.3f) {
         return;
     }
     float distance = ~(position - Unknown0000);
@@ -306,17 +313,18 @@ void cAIUnknown3E0PartA320::func_00115AE0(cBoarder* boarder, const t4Vector& pos
     strip.Unknown320 = position + 5.0f * b;
     strip.Unknown330 = throwVelocity(boarder->Unknown150 - b * (boarder->Unknown150 * b), b);
     float size = frand(250.0f, 400.0f);
-    func_001154F0(strip, size, b, up, side, frand(0.0f, 0.3f), surface->Unknown58 * 0.8f, 0.4f);
+    func_001154F0(strip, size, b, up, side, frand(0.0f, 0.3f), surface->Unknown54 * 0.8f, 0.4f);
 }
 #endif
 
 INCLUDE_ASM("ai/boarderrender", func_00115FC8__21cAIUnknown3E0PartA320P8cBoarderf);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+#ifdef SKIP_ASM
+// 97.1%: registers.
 // Throws up a strip from a landing.
 void cAIUnknown3E0PartA320::func_00115FC8(cBoarder* boarder, float amount)
 {
-    const tAIUnknown24* surface = &D_002852F8.getGame()->Unknown24->Unknown000[boarder->Unknown290];
-    if (boarder->Unknown2E0 == tUnknown2E0_2 || surface->Unknown58 < 0.02f) {
+    const tAIUnknown24* surface = surfaceAt(D_002852F8.getGame()->Unknown24, boarder->Unknown290);
+    if (boarder->Unknown2E0 == tUnknown2E0_2 || surface->Unknown54 < 0.02f) {
         return;
     }
     float speed = amount * -0.28114587f;
@@ -340,21 +348,22 @@ void cAIUnknown3E0PartA320::func_00115FC8(cBoarder* boarder, float amount)
     strip.Unknown3A4 = boarder->Unknown5AE0->Unknown470;
     strip.Unknown320 = boarder->Unknown2D0 + 3.0f * boarder->Unknown2A0;
     strip.Unknown330 = throwVelocity(flat, boarder->Unknown2A0);
-    func_001154F0(strip, speed, boarder->Unknown2A0, up, side, bracket(0.2f, ~flat / ~boarder->Unknown150, 0.8f), surface->Unknown58 * 0.8f, 0.4f);
+    func_001154F0(strip, speed, boarder->Unknown2A0, up, side, bracket(0.2f, ~flat / boarder->Unknown160, 0.8f), surface->Unknown54 * 0.8f, 0.4f);
 }
 #endif
 
 INCLUDE_ASM("ai/boarderrender", func_00116378__21cAIUnknown3E0PartA320P8cBoarder);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+#ifdef SKIP_ASM
+// 96.1%: registers and spill slots.
 // Throws up a new strip when the rider digs an edge in, and moves the old ones.
 void cAIUnknown3E0PartA320::func_00116378(cBoarder* boarder)
 {
     Unknown0010 *= 0.6666666f;
     float lean = EA::Math::fAbs(boarder->Unknown1FC.X); // named: the match needs it
     if (boarder->Unknown2E0 != tUnknown2E0_2 && lean > 0.7f && boarder->Unknown424 == MS_Ground) {
-        const tAIUnknown24* surface = &D_002852F8.getGame()->Unknown24->Unknown000[boarder->Unknown290];
-        if (Unknown0014 <= 0.0f || surface->Unknown58 < 0.02f) {
-            float speed = ~boarder->Unknown150 * 0.5396713f;
+        const tAIUnknown24* surface = surfaceAt(D_002852F8.getGame()->Unknown24, boarder->Unknown290);
+        if (Unknown0014 <= 0.0f || surface->Unknown54 < 0.02f) {
+            float speed = boarder->Unknown160 * 0.5396713f;
             if (speed > 71.93751f) {
                 if (speed > kStripMaxSpeed) {
                     speed = kStripMaxSpeed;
@@ -366,12 +375,14 @@ void cAIUnknown3E0PartA320::func_00116378(cBoarder* boarder)
                 tBoardSprayStrip& strip = Unknown0020[Unknown001C];
                 const t4Vector& normal = boarder->Unknown2A0;
                 t4Vector flat = boarder->Unknown150 - normal * (boarder->Unknown150 * normal);
-                t4Vector across = getRow(boarder->Unknown4A60, 0);
+                const t4Matrix& board = boarder->Unknown4A60;
+                t4Vector across(board.Rows[0].Vector.X, board.Rows[0].Vector.Y, board.Rows[0].Vector.Z,
+                                board.Rows[0].Vector.W);
                 across = !(across - (across * normal) * normal);
                 t4Vector forward = !flat;
                 t4Vector side = forward % normal;
                 if (across * side < 0.0f) {
-                    side = -1.0f * side;
+                    side = -side;
                 }
                 strip.Unknown3B8 = 0.0f;
                 strip.Unknown3B4 = 12;
@@ -379,7 +390,7 @@ void cAIUnknown3E0PartA320::func_00116378(cBoarder* boarder)
                 strip.Unknown3A4 = boarder->Unknown5AE0->Unknown470;
                 strip.Unknown320 = boarder->Unknown2D0;
                 strip.Unknown330 = flat;
-                func_001157F0(strip, speed, normal, forward, side, across, 80.0f, surface->Unknown58 * 0.4f, 0.4f);
+                func_001157F0(strip, speed, normal, forward, side, across, 80.0f, surface->Unknown54 * 0.4f, 0.4f);
                 Unknown0014 += (1.0f - speed * (0.6f / kStripMaxSpeed)) * 0.25f + frand(0.0f, 0.08f);
             }
         } else {
