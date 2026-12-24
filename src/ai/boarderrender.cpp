@@ -1,6 +1,5 @@
 // ---- from SSX Tricky's src/_Unknown/tu_0012C0E8.cpp ----
 #include "common.h"
-#include "ai/riderview.h"
 #include "bxassert.h"
 #ifdef SKIP_ASM
 #include "render/unknown295e90.h"
@@ -283,7 +282,7 @@ void cAIUnknown3E0PartA320::func_00115AE0(cBoarder* boarder, const t4Vector& pos
                                           const t4Vector& b)
 {
     const tAIUnknown24* surface = &D_002852F8.getGame()->Unknown24->Unknown000[boarder->Unknown290];
-    if (reinterpret_cast<tRiderView*>(boarder)->Unknown260 == tUnknown2E0_2 || surface->Unknown58 < 0.02f || b.Vector.Z < 0.3f) {
+    if (boarder->Unknown2E0 == tUnknown2E0_2 || surface->Unknown58 < 0.02f || b.Vector.Z < 0.3f) {
         return;
     }
     float distance = ~(position - Unknown0000);
@@ -317,7 +316,7 @@ INCLUDE_ASM("ai/boarderrender", func_00115FC8__21cAIUnknown3E0PartA320P8cBoarder
 void cAIUnknown3E0PartA320::func_00115FC8(cBoarder* boarder, float amount)
 {
     const tAIUnknown24* surface = &D_002852F8.getGame()->Unknown24->Unknown000[boarder->Unknown290];
-    if (reinterpret_cast<tRiderView*>(boarder)->Unknown260 == tUnknown2E0_2 || surface->Unknown58 < 0.02f) {
+    if (boarder->Unknown2E0 == tUnknown2E0_2 || surface->Unknown58 < 0.02f) {
         return;
     }
     float speed = amount * -0.28114587f;
@@ -352,7 +351,7 @@ void cAIUnknown3E0PartA320::func_00116378(cBoarder* boarder)
 {
     Unknown0010 *= 0.6666666f;
     float lean = EA::Math::fAbs(boarder->Unknown1FC.X); // named: the match needs it
-    if (reinterpret_cast<tRiderView*>(boarder)->Unknown260 != tUnknown2E0_2 && lean > 0.7f && boarder->Unknown424 == MS_Ground) {
+    if (boarder->Unknown2E0 != tUnknown2E0_2 && lean > 0.7f && boarder->Unknown424 == MS_Ground) {
         const tAIUnknown24* surface = &D_002852F8.getGame()->Unknown24->Unknown000[boarder->Unknown290];
         if (Unknown0014 <= 0.0f || surface->Unknown58 < 0.02f) {
             float speed = ~boarder->Unknown150 * 0.5396713f;
@@ -529,7 +528,7 @@ void cAIUnknown3E0Part99B0::func_00117108(cBoarder* boarder, const t4Vector& pos
                                          const t4Vector& b)
 {
     Unknown0970.func_00115AE0(boarder, position, a, b);
-    if (reinterpret_cast<tRiderView*>(boarder)->Unknown260 != tUnknown2E0_2) {
+    if (boarder->Unknown2E0 != tUnknown2E0_2) {
         if (Unknown0968 < 0.7f) {
             func_001173E0(boarder->Unknown5AE0->Unknown470, position, b, a, 0.1f);
         }
@@ -551,7 +550,7 @@ static inline int clampInt(int x, int lo, int hi)
 void cAIUnknown3E0Part99B0::func_001171D8(cBoarder* boarder, float speed)
 {
     Unknown0970.func_00115FC8(boarder, speed);
-    if (reinterpret_cast<tRiderView*>(boarder)->Unknown260 == tUnknown2E0_2) {
+    if (boarder->Unknown2E0 == tUnknown2E0_2) {
         return;
     }
     const tBoarderRenderVector& light = boarder->Unknown5AE0->Unknown470;
@@ -605,7 +604,7 @@ void cAIUnknown3E0Part99B0::func_00117788(cBoarder* boarder)
 {
     Unknown0970.func_00116378(boarder);
     float speed = ~boarder->Unknown150; // the rider's speed; named: the match needs it
-    if (reinterpret_cast<tRiderView*>(boarder)->Unknown260 != tUnknown2E0_2 && fabsf(boarder->Unknown1FC.X) > 0.7f &&
+    if (boarder->Unknown2E0 != tUnknown2E0_2 && fabsf(boarder->Unknown1FC.X) > 0.7f &&
         boarder->Unknown424 == MS_Ground && speed > 277.77777f) {
         Unknown096C = minFloat(Unknown096C + 0.05f, 1.0f);
     }
@@ -706,7 +705,7 @@ void cAIUnknown3E0Part0::func_00117C40(cBoarder* boarder)
             break;
         }
     }
-    if (reinterpret_cast<tRiderView*>(boarder)->Unknown260 == tUnknown2E0_2 || boarder->Unknown424 != MS_Ground) {
+    if (boarder->Unknown2E0 == tUnknown2E0_2 || boarder->Unknown424 != MS_Ground) {
         return;
     }
     int surface = boarder->Unknown290;
@@ -834,7 +833,7 @@ void cAIUnknown3E0PartB600::func_001183C0(cBoarder* boarder)
     Unknown0010 = !(boarder->Unknown150 - (boarder->Unknown150 * boarder->Unknown2A0) * boarder->Unknown2A0);
     Unknown0020 = Unknown0010 % boarder->Unknown2A0;
     Unknown0030 = boarder->Unknown2A0;
-    if (reinterpret_cast<tRiderView*>(boarder)->Unknown260 == tUnknown2E0_2 || boarder->Unknown424 != MS_Ground ||
+    if (boarder->Unknown2E0 == tUnknown2E0_2 || boarder->Unknown424 != MS_Ground ||
         (boarder->Unknown290 != 3 && boarder->Unknown290 != 4)) {
         return;
     }
@@ -971,7 +970,7 @@ void cAIUnknown3E0Part1C20::func_00118D08(cBoarder* boarder)
         } else {
             Unknown0034 = push * (1.0f / 30.0f) + Unknown0034 * (29.0f / 30.0f);
             Unknown0040 = !(edge * (1.0f / 6.0f) + (5.0f / 6.0f) * Unknown0040);
-            if (boarder->Unknown424 != MS_Ground || reinterpret_cast<tRiderView*>(boarder)->Unknown260 == tUnknown2E0_2) {
+            if (boarder->Unknown424 != MS_Ground || boarder->Unknown2E0 == tUnknown2E0_2) {
                 amount = 0.0f;
             }
             Unknown0038 = amount * (1.0f / 3.0f) + Unknown0038 * 0.6666666f;
@@ -986,7 +985,7 @@ void cAIUnknown3E0Part1C20::func_00118D08(cBoarder* boarder)
                 func_00119468(position, flipped(axis, boarder->Unknown1B4), Unknown0040, boarder->Unknown150, Unknown0034, 0.0f);
             }
         }
-    } else if (boarder->Unknown424 == MS_Ground && fabsf(lean) > 0.3f && reinterpret_cast<tRiderView*>(boarder)->Unknown260 != tUnknown2E0_2) {
+    } else if (boarder->Unknown424 == MS_Ground && fabsf(lean) > 0.3f && boarder->Unknown2E0 != tUnknown2E0_2) {
         Unknown0040 = edge;
         Unknown0034 = 0.0f;
         Unknown0038 = amount;
@@ -1191,7 +1190,7 @@ void cAIUnknown3E0Part4B60::func_00119E38(cBoarder* boarder)
     float speed = ~boarder->Unknown150;
     float rate = 0.0f; // particles a second
 
-    if (boarder->Unknown424 == MS_Ground && reinterpret_cast<tRiderView*>(boarder)->Unknown260 != tUnknown2E0_2) {
+    if (boarder->Unknown424 == MS_Ground && boarder->Unknown2E0 != tUnknown2E0_2) {
         if (boarder->Unknown290 == 9 || boarder->Unknown290 == 13 || boarder->Unknown290 == 18 ||
             boarder->Unknown290 == 19) {
             throwing = boarder->Unknown150;
@@ -1482,7 +1481,7 @@ void cAIUnknown3E0Part8020::func_0011B180(cBoarder* boarder)
     if (boarder->Unknown424 != 2 && boarder->Unknown424 != 5 && boarder->Unknown424 != 6) {
         isMade = false;
     }
-    if (reinterpret_cast<tRiderView*>(boarder)->Unknown260 == 2 || reinterpret_cast<tRiderView*>(boarder)->Unknown260 == 3) {
+    if (boarder->Unknown2E0 == 2 || boarder->Unknown2E0 == 3) {
         isMade = false;
     }
     if (!isMade) {

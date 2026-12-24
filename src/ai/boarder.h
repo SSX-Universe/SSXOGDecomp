@@ -63,6 +63,7 @@ public:
     void func_00112980();
     void func_001129E8(const t4Vector& axis, float angle);
     void func_00115308();
+    void func_001148C8(float time, t4Vector& position, t4Vector& velocity); // moves them on by a time
     void placeOnPath(float height);
     void func_0010A088(const struct tRiderFrame* frame);
     // Descriptive name: the point a distance ahead of the rider, the way he moves. In line in functions 0x118610 and 0x118830:
