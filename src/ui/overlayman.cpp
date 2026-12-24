@@ -3887,7 +3887,7 @@ extern "C" void func_001B4A78(cSaveOverlay* overlay)
     }
     D_0028AD30.setColour(1.0f, 1.0f, 1.0f, 1.0f);
     overlay->func_001A9CA0(2, 136.0f, 180.0f - 0.5f, 348.0f, height);
-    overlay->func_001DC450();
+    overlay->func_001DC458();
 }
 #endif
 
