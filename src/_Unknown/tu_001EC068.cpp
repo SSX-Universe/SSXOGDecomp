@@ -79,7 +79,7 @@ struct tUnknown1EF560Owner : tUnknown1EF740 {
     void func_001EE0D8(int index);
     void func_001EE398(int index);
     void func_001EE338(int index, int arg);
-    void func_001EE390(int arg);
+    void func_001EE390(const t4Matrix* matrix, const t4Vector* first, const t4Vector* second);
     tUnknown1EF560* func_001EF560(int index);
     int func_001EF590();
     tUnknown1EF560* func_001EF598(int index);
@@ -227,7 +227,7 @@ struct tUnknown1EDBA8Entry {
 extern "C" int func_0025BE30(const char* a, const char* b, int length);
 extern "C" {
 void func_001EC180(tUnknown1EF560* item, int arg);
-void func_001EC4D8(tUnknown1EF560*, int);
+void func_001EC4D8(tUnknown1EF560*, const t4Matrix*, const t4Vector*, const t4Vector*);
 int func_00237128(const char*, int);
 }
 #include "realmem.h"
@@ -474,11 +474,11 @@ t4Vector tUnknown1EF560Owner::func_001EE350(int item, int index, const t4Matrix*
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", func_001EE390__19tUnknown1EF560Owneri);
+INCLUDE_ASM("_Unknown/tu_001EC068", func_001EE390__19tUnknown1EF560OwnerPC8t4MatrixPC8t4VectorT2);
 #ifdef SKIP_ASM
-void tUnknown1EF560Owner::func_001EE390(int arg)
+void tUnknown1EF560Owner::func_001EE390(const t4Matrix* matrix, const t4Vector* first, const t4Vector* second)
 {
-    func_001EC4D8(Items, arg);
+    func_001EC4D8(Items, matrix, first, second);
 }
 #endif
 
@@ -840,11 +840,11 @@ void tUnknown1EE3E8::func_001EF098(int arg)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", func_001EF0A8__14tUnknown1EE3E8i);
+INCLUDE_ASM("_Unknown/tu_001EC068", func_001EF0A8__14tUnknown1EE3E8PC8t4MatrixPC8t4VectorT2);
 #ifdef SKIP_ASM
-void tUnknown1EE3E8::func_001EF0A8(int arg)
+void tUnknown1EE3E8::func_001EF0A8(const t4Matrix* matrix, const t4Vector* first, const t4Vector* second)
 {
-    Unknown6584->func_001EE390(arg);
+    Unknown6584->func_001EE390(matrix, first, second);
 }
 #endif
 

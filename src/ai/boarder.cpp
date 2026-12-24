@@ -534,7 +534,7 @@ void cBoarder::func_001050F0()
     t4Vector position = t4Vector(Unknown57A4->Start, 1.0f) +
                         func_0010AF58() * direction;
     func_00109448(position, t4Vector(0.0f, 0.0f, 0.0f, 0.0f), 0, angle, 0.0f);
-    func_00113180();
+    this->func_00113180();
 
     Unknown18 = D_002852F8.getGame()->Unknown78;
     Unknown1E4 = 0x1A;

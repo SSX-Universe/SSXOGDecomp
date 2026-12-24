@@ -77,7 +77,7 @@ struct tUnknown1EE3E8 : tUnknown1EF740 {
     void func_001EEFD0(int arg);
     void func_001EF088(int arg);
     void func_001EF098(int arg);
-    void func_001EF0A8(int arg);
+    void func_001EF0A8(const t4Matrix* matrix, const t4Vector* first, const t4Vector* second);
     char* func_001EF238();
     int func_001EF240();
     void func_001EF248(int value);
