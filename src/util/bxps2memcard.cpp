@@ -17,7 +17,7 @@ int func_0019A7C0(const unsigned short* text); // the length of a 16-bit text
 unsigned short* func_0019A7F8(unsigned short* dest, const unsigned short* src); // copies a 16-bit string, returns dest
 unsigned short* func_0019A830(unsigned short* out, const char* text); // widens a string
 void func_0019A8F0(unsigned short* out, const char* format, ...); // sprintf into a 16-bit buffer
-const unsigned short* func_0019A998(int id, int value); // the text of a string id with a number put in
+const unsigned short* func_0019A998(int id); // the text of a string id without its quotes
 const unsigned short* func_00234E80(cUnknownTextTable* table, int id); // the text of a string id
 
 // This game's application object, as far as this file reads it: the text table. (bx/appman.h still has Tricky's
@@ -605,7 +605,7 @@ void cPS2MemCard::GetTitleString(int slot, unsigned short* title)
         } else if (Files[slot].Broken) {
             func_0019A7F8(text, Files[slot].Title);
         } else if (Files[slot].Disabled) {
-            func_0019A7F8(text, func_0019A998(0xB7, slot));
+            func_0019A7F8(text, func_0019A998(0xB7));
         } else if (!HasFileName(slot)) {
             func_0019A7F8(text, func_00234E80(D_002852F8.TextTable, 0x7E));
         } else {

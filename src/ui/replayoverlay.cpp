@@ -7,6 +7,7 @@
 #include "main/game.h"
 #include "main/memcard.h"
 #include "replay/replay.h"
+#include "ui/overlays.h"
 extern "C" {
 }
 #include "realmem.h"
@@ -79,7 +80,7 @@ struct tUnknownReplayOverlay {
     float UnknownF4;
     float UnknownF8;
     char Unknown0FC[0x78];
-    void* Menu; // 0x174
+    cBackdropOverlay* Menu; // 0x174
     char Unknown178[0x8];
     int State; // 0x180
     int Unknown184;
@@ -112,16 +113,12 @@ struct tUnknownPad { // what D_002C5128 points to
     char Unknown10[0x18];
     int Unknown28;
 };
-extern tUnknownPad* D_002C5128;
 extern void* D_002B7D20[];
 extern void* D_002B6168[];
 extern "C" {
 void func_001B7158(void* object, int flags) asm("_$_16cBackdropOverlay");
 void func_001B71E0(void* object, int flags) asm("_$_14cScreenOverlay");
 void func_00131848(cUnknown295E90* manager);
-void func_001A9498(void* menu) asm("func_001A9498__14cScreenOverlay");
-void func_001A94A0(void* menu) asm("func_001A94A0__14cScreenOverlay");
-void func_001A94A8(void* menu) asm("func_001A94A8__14cScreenOverlay");
 }
 struct tUnknownColour {
     float R, G, B, A;
@@ -142,9 +139,6 @@ extern char D_0027A598[];
 extern int D_00291648;
 extern "C" {
 void func_001D98F0(void* overlay);
-void func_001A9810(void* menu);
-void func_001D9DC8(void* overlay);
-void func_001AA010(void* menu) asm("func_001AA010__16cBackdropOverlay");
 void func_001AA568(void* menu, const unsigned short* title, const unsigned short** lines, int count, int selected, int arg);
 int func_0023B924(const void* data, int size);
 void func_001036F0(void* application);
@@ -316,11 +310,11 @@ void tUnknownReplayOverlay::func_001E5998(int port)
     if (State == 1) {
         ASSERT(D_00285290.GetPad(port));
         if (reinterpret_cast<tUnknownPad*>(D_002C5128)->Unknown04) {
-            if (reinterpret_cast<tUnknownPad*>(D_00285290.GetPad(port)) != D_002C5128) {
+            if (reinterpret_cast<tUnknownPad*>(D_00285290.GetPad(port)) != reinterpret_cast<tUnknownPad*>(D_002C5128)) {
                 return;
             }
         }
-        func_001A94A8(Menu);
+        Menu->func_001A94A8();
         func_001E5608(2);
     }
 }
@@ -333,8 +327,8 @@ void tUnknownReplayOverlay::func_001E5A40()
 {
     switch (State) {
     case 0:
-        func_001A9810(Menu);
-        func_001D9DC8(this);
+        Menu->func_001A9810();
+        func_001D9DC8(reinterpret_cast<cSaveOverlay*>(this));
         break;
     case 1:
         break;
@@ -344,8 +338,8 @@ void tUnknownReplayOverlay::func_001E5A40()
     case 3:
         break;
     case 4:
-        func_001A9810(Menu);
-        func_001AA010(Menu);
+        Menu->func_001A9810();
+        Menu->func_001AA010();
         break;
     case 5:
         break;
@@ -505,7 +499,7 @@ INCLUDE_ASM("ui/replayoverlay", func_001E6248__Fv);
 // 84%: other registers for the pad
 int func_001E6248()
 {
-    tUnknownPad* pad = D_002C5128;
+    tUnknownPad* pad = reinterpret_cast<tUnknownPad*>(D_002C5128);
     int held = pad->Held;
     int now = pad->Now;
     pad->Unknown28 = 0;
@@ -517,7 +511,7 @@ INCLUDE_ASM("ui/replayoverlay", func_001E6268__21tUnknownReplayOverlay);
 #ifdef SKIP_ASM
 void tUnknownReplayOverlay::func_001E6268()
 {
-    func_001A9498(Menu);
+    Menu->func_001A9498();
 }
 #endif
 
@@ -525,7 +519,7 @@ INCLUDE_ASM("ui/replayoverlay", func_001E6270__21tUnknownReplayOverlay);
 #ifdef SKIP_ASM
 void tUnknownReplayOverlay::func_001E6270()
 {
-    func_001A94A0(Menu);
+    Menu->func_001A94A0();
 }
 #endif
 
@@ -533,7 +527,7 @@ INCLUDE_ASM("ui/replayoverlay", func_001E6278__21tUnknownReplayOverlay);
 #ifdef SKIP_ASM
 void tUnknownReplayOverlay::func_001E6278()
 {
-    func_001A94A8(Menu);
+    Menu->func_001A94A8();
 }
 #endif
 

@@ -8,6 +8,7 @@
 #include "render/unknown295e90.h"
 #include "replay/replay.h"
 #include "sound/bxaudio.h"
+#include "ui/overlayman.h"
 #include "ui/overlaytextcolours.h"
 
 // This game's debug menus. SSX Tricky's _Unknown/tu_00186BB0 has the same six classes, but most of their members
@@ -29,8 +30,6 @@ int func_0025B630(char* out, const char* format, ...); // sprintf
 // Not named yet, in units that are not split.
 void func_001C3160(cUnknown2913B0* state, int mode); // sets the display mode
 void func_00152DF8(tUnknown27A598* data) asm("func_00152DF8__15tAIUnknownTable");
-void func_001A32B0(cOverlayMan* overlays, int id, int value) asm("func_001A32B0__11cOverlayManii");
-void* func_001A36E8(cOverlayMan* overlays) asm("func_001A36E8__11cOverlayMan");
 }
 
 static const tCFMEnumTag StereoModeNames[] = { // descriptive name
@@ -328,8 +327,8 @@ tMIR cDebugMenu::onCommand(cMenuItem* item, int command)
         return MIR_PopMenu;
     case 2:
         D_0028ABE0.activate(0);
-        func_001A32B0(D_002852F8.getGame()->Unknown38, 9, -1);
-        reinterpret_cast<tUnknownReplayOverlay*>(func_001A36E8(D_002852F8.getGame()->Unknown38))->func_001E5608(1);
+        D_002852F8.getGame()->Unknown38->func_001A32B0(9, -1);
+        reinterpret_cast<tUnknownReplayOverlay*>(D_002852F8.getGame()->Unknown38->func_001A36E8())->func_001E5608(1);
         return MIR_Null;
     }
     return MIR_Null;
@@ -355,7 +354,7 @@ void cDebugMenu::onLoseFocus()
         D_002C56E8->ResumeAudio();
     }
     if (D_002852F8.getGame()->Unknown40 && D_002852F8.getGame()->Unknown40->Loaded) {
-        func_001A32B0(D_002852F8.getGame()->Unknown38, 9, -1);
+        D_002852F8.getGame()->Unknown38->func_001A32B0(9, -1);
     }
 }
 #endif

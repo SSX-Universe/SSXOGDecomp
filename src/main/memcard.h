@@ -128,7 +128,7 @@ public:
     /* 0x030 */ int Unknown30; // the depth of the state stack
     /* 0x034 */ int Unknown34;
     /* 0x038 */ float Unknown38; // the transfer's progress
-    /* 0x03C */ int Unknown3C;
+    /* 0x03C */ float Unknown3C; // the alpha its text is drawn with
     /* 0x040 */ float Unknown40;
     /* 0x044 */ int Unknown44; // the state
     /* 0x048 */ char Unknown48[4][0x20];

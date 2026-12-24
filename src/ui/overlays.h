@@ -10,6 +10,7 @@
 #include "main/memcard.h"
 
 class cSaveOverlay;
+struct tARGB;
 extern "C" void func_001D9DC8(cSaveOverlay* overlay);
 
 // A picture that fades, and an arrow that moves (descriptive names). Size 0x14.
@@ -21,7 +22,7 @@ struct tBackdropPanel {
 struct tBackdropArrow {
     /* 0x00 */ float Unknown00;
     /* 0x04 */ float Unknown04;
-    /* 0x08 */ int Unknown08[3];
+    /* 0x08 */ float Unknown08[3];
 };
 
 // The base of the overlays that slide pictures and texts in. Size 0xEC, vtable D_002B6168.
@@ -30,6 +31,13 @@ public:
     cBackdropOverlay();
     virtual ~cBackdropOverlay() {}
 
+    void func_001AA010();
+    void func_001A99C0();
+    void func_001A9810();
+    void func_001A9AE0(float x, float y, float w, float h); // draws a box
+    void func_001AB130(int index); // moves an arrow
+    void func_001A9E20(const unsigned short* a, const unsigned short* b, const unsigned short* c, const unsigned short* d,
+                       const unsigned short* e);
     void func_001AAE20();
     int func_001AAD78(int pad);
 
@@ -97,6 +105,15 @@ public:
     /* 0x1C */ int Unknown1C;
 };
 
+// A line of a view's finishing messages (descriptive name); a type of -1 ends a list. Size 0x10.
+struct tPopLine {
+    int Type;
+    float Unknown04;
+    float Unknown08;
+    float Unknown0C;
+};
+extern tPopLine D_0028ADF0[2][6];
+
 // Size 0x4C.
 class cPopFinishOverlay : public cScreenOverlay {
 public:
@@ -116,7 +133,11 @@ public:
     /* 0x28 */ float Unknown28;
     /* 0x2C */ int Unknown2C[2]; // per view
     /* 0x34 */ int Unknown34[2];
-    /* 0x3C */ char Unknown3C[0x10];
+    /* 0x3C */ int Unknown3C[2]; // per view: show the lines
+    /* 0x44 */ int Unknown44[2]; // per view: the number of lines, the end mark among them
+
+    void func_001AE280(const tPopLine* lines, int view);
+    void func_001AE338(const tPopLine* line, int view);
 };
 
 extern float D_0028B200[]; // the columns' places
@@ -208,7 +229,7 @@ public:
     void func_001B1F60();
     void func_001B2100();
 
-    /* 0x44 */ char Unknown44[0x188];
+    /* 0x44 */ char Unknown44[0x188]; // the riders' names and the event's title
     /* 0x1CC */ int Unknown1CC;
     /* 0x1D0 */ int Unknown1D0;
 };
@@ -221,6 +242,8 @@ public:
 
     int func_001B7028(); // the buttons pressed on the last pad that was read
     bool func_001B7048();
+    void func_001B49D0(const tARGB& colour, float x, float y, float w, float h); // draws a rectangle
+    void func_001B4D90();
     void func_001B7058(int arg);
 
     /* 0x178 */ int Unknown178; // the screen shown
@@ -230,10 +253,10 @@ public:
 // A line of a menu. Size 0x18.
 struct tPauseMenuItem {
     /* 0x00 */ int Type;
-    /* 0x04 */ int Unknown04;
+    /* 0x04 */ float Unknown04; // the width of what follows the label
     /* 0x08 */ int Value;
     /* 0x0C */ char Unknown0C[0x8];
-    /* 0x14 */ int Unknown14;
+    /* 0x14 */ const unsigned short* Unknown14; // the label
 };
 
 class cPauseMenuOverlay;
@@ -244,12 +267,13 @@ struct tPauseMenu {
     /* 0x04 */ float Unknown04;
     /* 0x08 */ float Unknown08;
     /* 0x0C */ float Unknown0C;
-    /* 0x10 */ int Unknown10;
+    /* 0x10 */ float Unknown10; // where the values are drawn
     /* 0x14 */ int Selected;
     /* 0x18 */ int Count;
     /* 0x1C */ tPauseMenuItem Items[10];
     /* 0x10C */ void* Unknown10C;
-    /* 0x110 */ char Unknown110[0x10];
+    /* 0x110 */ void (cPauseMenuOverlay::*Unknown110)(); // reads the input
+    /* 0x118 */ void (cPauseMenuOverlay::*Unknown118)(); // draws
     /* 0x120 */ void (cPauseMenuOverlay::*OnSelect)();
     /* 0x128 */ void (cPauseMenuOverlay::*OnOpen)();
     /* 0x130 */ void (cPauseMenuOverlay::*OnClose)(int);
@@ -265,7 +289,12 @@ public:
     virtual void func_001B7188();
     virtual void func_001B7180(int arg);
 
+    void func_001AC838(tPauseMenu* menu); // sizes the menu's box
     void func_001AC988(int index);
+    void func_001ACB18(); // closes the top menu
+    void func_001ACC50(); // makes the first menu
+    void func_001ACE70(); // the first menu's input
+    void func_001AD040();
     void func_001ACE08();
     // Overrides of the memory card dialogue.
     void func_001B6280();
@@ -290,6 +319,7 @@ public:
     virtual void func_001B7180(int arg);
 
     void func_001B09B8();
+    void func_001B0AA8();
     void func_001B6C18();
     void callbackWriteEnd();
     int callbackWriteUpdate(int remaining);

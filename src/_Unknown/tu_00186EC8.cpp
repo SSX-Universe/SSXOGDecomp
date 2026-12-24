@@ -4,6 +4,7 @@
 #include "ai/aiworld.h"
 #include "bx/appman.h"
 #include "bxassert.h"
+#include "ui/overlayman.h"
 #include "main/game.h"
 #include "object/broadphasebox.h"
 #include "main/lessonman.h"
@@ -42,7 +43,6 @@ struct tUnknown27A598 {
 extern tUnknown27A598 D_0027A598;
 
 extern "C" {
-int func_001A3260(cOverlayMan* overlays) asm("func_001A3260__11cOverlayMan"); // not named yet, in a unit that is not split
 void func_0015F258(cBxCamera* camera);
 }
 
@@ -89,9 +89,6 @@ void func_0015B980(cBxCamera* camera);
 void func_0015DAC8(cBxCamera* camera);
 void func_0015C980();
 void func_00156E40(tUnknown27A598* data) asm("func_00156E40__15tAIUnknownTable");
-void func_001A32E0(cOverlayMan* overlays, int value) asm("func_001A32E0__11cOverlayMani");
-void func_001A32B0(cOverlayMan* overlays, int id, int value) asm("func_001A32B0__11cOverlayManii");
-void* func_001A36E8(cOverlayMan* overlays) asm("func_001A36E8__11cOverlayMan");
 struct tUnknownReplayOverlay { // ui/replayoverlay
     void func_001E5608(int value);
     void func_001E5998(int port);
@@ -161,7 +158,6 @@ extern "C" {
 cBxCamera* func_0015B6F8(void* camera);
 void func_0015BBE0(cBxCamera* camera, cBoarder* rider);
 void func_001957C8__7cReplay(cReplay* replay);
-int func_001A3210(cOverlayMan* overlays) asm("func_001A3210__11cOverlayMan");
 int func_00100528(cAI* ai, int pad);
 void func_001BF350(cGame* game);
 void func_001CB670(cUnknown2913B0* state);
@@ -329,7 +325,7 @@ INCLUDE_ASM("_Unknown/tu_00186EC8", func_00187CE8__5cGame);
 bool cGame::func_00187CE8()
 {
     bool paused = false;
-    if (Unknown48 || D_0028ABE0.isActive() || (Unknown40 && Unknown40->isPauseAI()) || func_001A3260(Unknown38)) {
+    if (Unknown48 || D_0028ABE0.isActive() || (Unknown40 && Unknown40->isPauseAI()) || Unknown38->func_001A3260()) {
         paused = true;
     }
     return paused;
@@ -341,7 +337,7 @@ INCLUDE_ASM("_Unknown/tu_00186EC8", func_00187D68__5cGame);
 bool cGame::func_00187D68()
 {
     bool paused = false;
-    if (Unknown48 || D_0028ABE0.isActive() || func_001A3260(Unknown38)) {
+    if (Unknown48 || D_0028ABE0.isActive() || Unknown38->func_001A3260()) {
         paused = true;
     }
     return paused;
@@ -649,9 +645,9 @@ void cGame::func_00189820()
         if (Unknown40->Loaded) {
             D_002C56E8->func_001FCDF0();
             D_002C56E8->PauseAudio();
-            func_001A32E0(Unknown38, D_0027A598.Unknown1668);
-            func_001A32B0(Unknown38, 9, -1);
-            reinterpret_cast<tUnknownReplayOverlay*>(func_001A36E8(Unknown38))->func_001E5608(1);
+            Unknown38->func_001A32E0(D_0027A598.Unknown1668);
+            Unknown38->func_001A32B0(9, -1);
+            reinterpret_cast<tUnknownReplayOverlay*>(Unknown38->func_001A36E8())->func_001E5608(1);
             reinterpret_cast<cUnknown146910*>(D_002795B8)->func_00147088();
         }
     }
@@ -751,7 +747,7 @@ void cGame::func_00189C70()
     func_00189BA8();
     if (D_0028ABE0.isActive()) {
         D_0028ABE0.input();
-    } else if (!func_001A3210(Unknown38) && reinterpret_cast<tUnknownAI*>(Unknown1C)->Unknown24 != 1 &&
+    } else if (!Unknown38->func_001A3210() && reinterpret_cast<tUnknownAI*>(Unknown1C)->Unknown24 != 1 &&
                reinterpret_cast<tUnknownAI*>(Unknown1C)->Unknown24 != 6) {
         bool found = false;
         if (!Unknown40 || !Unknown40->Loaded) {
@@ -763,15 +759,15 @@ void cGame::func_00189C70()
         }
         int pad = 0;
         if (found || (D_00285290.func_00182690(&pad) == 0xD && func_00100528(Unknown1C, pad))) {
-            if (*reinterpret_cast<tUnknownOverlayFlags*>(func_001A36E8(D_002852F8.getGame()->Unknown38))->Unknown174) {
-                reinterpret_cast<tUnknownReplayOverlay*>(func_001A36E8(D_002852F8.getGame()->Unknown38))->func_001E5998(pad);
+            if (*reinterpret_cast<tUnknownOverlayFlags*>(D_002852F8.getGame()->Unknown38->func_001A36E8())->Unknown174) {
+                reinterpret_cast<tUnknownReplayOverlay*>(D_002852F8.getGame()->Unknown38->func_001A36E8())->func_001E5998(pad);
             } else {
                 D_0028ABE0.setActivePad(pad);
-                func_001A32E0(Unknown38, pad);
+                Unknown38->func_001A32E0(pad);
                 if (D_0028ABE0.MenuDepth) {
                     D_0028ABE0.activate(1);
                 } else {
-                    func_001A32B0(Unknown38, 6, -1);
+                    Unknown38->func_001A32B0(6, -1);
                 }
             }
         }

@@ -138,3 +138,19 @@ merging a batch:
    unit names and splits, and header structure. Names tagged `tricky` in `symbol_addrs.txt` are the ones to
    re-check.
 4. Update the commit recorded above.
+
+## State on 2026-12-25
+
+All of the game's own code is split; [MATCHING.md](../MATCHING.md) has the figures. What is left is filling in:
+
+- **Riders and AI**: `ai/boarder`, `ai/ai`, `ai/computer` and the units around them (0x100130-0x122128), then the
+  control and motion units (0x1367F8-0x145CC8). All wait for this game's layout of `cBoarder` and its handler and
+  state classes in `src/ai/` (points 112 and 122 of [notes/tricky_differences.md](notes/tricky_differences.md)).
+- **Front end**: `_Unknown/tu_0015AA48`, `tu_00168A48`, `tu_0016C090`, `tu_001720C0` and `tu_00177900` have no C++ and
+  have not been identified in writing.
+- **Large drawing functions** in `ui/overlayman`, `ui/hudoverlay`, `ui/replayoverlay`, `render/ps2graphicsman` and
+  `main/memcard`; the replay classes in `replay/replay`; the lesson manager (`_Unknown/tu_0012F290`).
+- **Open compiler questions**: variadic functions (notes/compiler_versions.md) and the `sq`/`lq` saves (point 125).
+
+Helpers run on Sonnet, three at most, each in its own worktree; see "Keeping up with the SSX Tricky decomp" above
+before starting a batch.

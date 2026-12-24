@@ -505,9 +505,9 @@ these first when a ported function is a near-match.
      base. The title and menu fonts are in `cGame` at 0x58 and 0x5C, not in the application.
 138. **Rider data seen from the overlays**: the rider pointer of a view is at `game + view * 0x80 + 0xA4`, its screen
      fade at rider 0x374. The AI object has a float time at 0x14, its state at 0x24 and an int at 0x438.
-139. **To tidy**: several overlay functions are called through `asm("...")` aliases of member functions
-     (`ui/overlayman.cpp`, `ui/hudoverlay.cpp`, `ui/replayoverlay.cpp`, `tu_00186EC8.cpp`, `tu_0018BFE0.cpp`). They
-     should be member calls (point 110); an alias hides a wrong signature from the checker.
+139. **An `asm("...")` alias of a C++ function hides a wrong signature from the checker**: call the member instead.
+     The overlay functions have been converted; the game-data table's have not (point 141). `func_0019A998` takes
+     one argument.
 
 ## Added from animation banks and game data (0x145CC8-0x15AA48; 2026-12-25)
 

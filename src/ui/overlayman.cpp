@@ -20,6 +20,9 @@
 #include "render/bxps2tex.h"
 #include "util/bxps2memcard.h"
 #include "realmem.h"
+#include "replay/replay.h"
+#include "_Unknown/tu_0019AA08.h"
+#include "bx/bxutil.h"
 
 extern cPadCache D_00285290;
 extern cBXAudio* D_002C56E8;
@@ -65,7 +68,14 @@ struct tOverlayPadView {
 
 // A picture's record (descriptive name). Size 0x20.
 struct tOverlayPicture {
-    char Unknown00[0x20];
+    int Unknown00;
+    int Unknown04; // the texture
+    float Unknown08; // width and height
+    float Unknown0C;
+    float Unknown10; // the texture coordinates: top, left, right, bottom
+    float Unknown14;
+    float Unknown18;
+    float Unknown1C;
 };
 extern tOverlayPicture D_00290050[];
 extern unsigned short D_0028ADB0[][16]; // a line of text for each view
@@ -77,12 +87,33 @@ extern const unsigned short* D_002C5228;
 extern const unsigned short* D_002C522C;
 extern int D_0028B1A0[];
 extern int D_0028B1C0[];
+extern int D_0027B810[];
+extern const unsigned short* D_0028AEB0[];
+extern const unsigned short* D_002C5210[];
+extern const unsigned short* D_0028B150[];
+extern const unsigned short* D_0028AF20[];
+extern int D_002B6440[];
+extern int D_002B6450[];
+// A rider of the next race's settings and the sub-object of the settings that lists them (descriptive names).
+struct tNextRaceRider {
+    char Name[0x50];
+    signed char Unknown50;
+    char Unknown51[0x17];
+};
+struct tNextRaceSettings {
+    int Count;
+    char Unknown004[4];
+    tNextRaceRider Riders[6];
+    char Unknown278[0x278 - 8 - 6 * 0x68];
+    int Mode;
+};
 extern char D_0027A598[];
 
 class cUnknownTextTable;
 const unsigned short* func_00234E80(cUnknownTextTable* table, int id); // the text of a string id
 unsigned short* func_0019A7F8(unsigned short* dest, const unsigned short* src); // copies a 16-bit string
 float func_00218240(float angle);
+int func_0019A7C0(const unsigned short* text); // the length of a 16-bit string
 // Descriptive name: the text of a string id from the application's table.
 static inline const unsigned short* text(int id)
 {
@@ -90,13 +121,16 @@ static inline const unsigned short* text(int id)
 }
 
 extern "C" {
+int func_00154948(char* settings, int track) asm("func_00154948__15tAIUnknownTablei"); // point 141
+tOverlayPicture* func_001A8DF8(cScreenOverlay* overlay, int index);
+void func_001A9220(cScreenOverlay* overlay, tPopLine* lines, int flags, float x, float y);
+int func_00154078(char* settings);
+int func_00152F20(char* settings) asm("func_00152F20__15tAIUnknownTable"); // point 141
 void func_001AAED0(cBackdropOverlay* overlay, int index);
-void func_001AB130(cBackdropOverlay* overlay, int index);
-void func_001AA568(cBackdropOverlay* overlay, void* title, int* texts, int count, int selected, int y);
+void func_001AA568(cBackdropOverlay* overlay, void* title, const unsigned short** texts, int count, int selected, int y);
 void func_001A90B8(cScreenOverlay* overlay, int picture, int flags, float x, float y, float width, float height);
 float func_001A8E10(cScreenOverlay* overlay, int font, int value, int flags, float x, float y, float width, float height,
                    float drop);
-bool replayShowsRider(cReplay* replay, cBoarder* rider) __asm__("func_00198A28__7cReplayP8cBoarder");
 }
 
 // Descriptive name: whether the replay (its state at 0x18) is being watched.
@@ -109,6 +143,21 @@ static inline bool isReplayShown(const cReplay* replay)
 static inline int settingsTrack(const char* settings) // descriptive name
 {
     return *reinterpret_cast<const int*>(settings + 0x14F0);
+}
+
+static inline tNextRaceSettings& nextRaceSettings(char* settings) // descriptive name
+{
+    return *reinterpret_cast<tNextRaceSettings*>(settings + 0x1278);
+}
+
+static inline void setPauseItem(tPauseMenuItem& item, int type, const unsigned short* label) // descriptive name
+{
+    item.Type = type;
+    item.Unknown14 = label;
+    item.Unknown04 = 0.0f;
+    *reinterpret_cast<int*>(item.Unknown0C) = 0;
+    item.Value = 0;
+    *reinterpret_cast<int*>(item.Unknown0C + 4) = 0;
 }
 
 // Descriptive names (header inlines of the original, inferred).
@@ -554,6 +603,58 @@ float func_001A8E10(cScreenOverlay* overlay, int value, int flags, float x, floa
 #endif
 
 INCLUDE_ASM("ui/overlayman", func_001A90B8);
+#ifdef SKIP_ASM
+extern "C" void func_001A90B8(cScreenOverlay* overlay, int picture, int flags, float x, float y, float width,
+                             float height)
+{
+    tOverlayPicture* info = func_001A8DF8(overlay, picture);
+    D_00295E90.func_0011ECD8(info->Unknown04, 1);
+    float w = info->Unknown08 * width;
+    float h = info->Unknown0C * height;
+    float top = info->Unknown10;
+    float bottom = info->Unknown1C;
+    float left = info->Unknown14;
+    float right = info->Unknown18;
+    float px = x;
+    float py = y;
+    if (flags & 1) {
+        left = info->Unknown18;
+        right = info->Unknown14;
+    }
+    if (flags & 2) {
+        top = info->Unknown1C;
+        bottom = info->Unknown10;
+    }
+    if (flags & 4) {
+        if (flags & 0x10) {
+            py -= w;
+        } else {
+            py -= h;
+        }
+    }
+    if (flags & 8) {
+        if (flags & 0x10) {
+            px -= h;
+        } else {
+            px -= w;
+        }
+    }
+    if (flags & 0x20) {
+        if (flags & 0x10) {
+            px -= h * 0.5f;
+            py -= w * 0.5f;
+        } else {
+            px -= w * 0.5f;
+            py -= h * 0.5f;
+        }
+    }
+    if (flags & 0x10) {
+        D_0028AD30.func_0019FC90(px, py, w, h, top, left, right, bottom);
+    } else {
+        D_0028AD30.func_0019FB08(px, py, w, h, top, left, right, bottom);
+    }
+}
+#endif
 
 INCLUDE_ASM("ui/overlayman", func_001A9220);
 
@@ -680,7 +781,7 @@ cBackdropOverlay::cBackdropOverlay()
     }
     for (int j = 0; j < 3; j++) {
         Arrows[j].Unknown00 = 0.0f;
-        func_001AB130(this, j);
+        func_001AB130(j);
     }
     UnknownCC = 0;
     D_002C522C = text(0xB4);
@@ -691,11 +792,65 @@ cBackdropOverlay::cBackdropOverlay()
 }
 #endif
 
-INCLUDE_ASM("ui/overlayman", func_001A9810);
+INCLUDE_ASM("ui/overlayman", func_001A9810__16cBackdropOverlay);
+#ifdef SKIP_ASM
+void cBackdropOverlay::func_001A9810()
+{
+    D_00295E90.func_0011ED38(0);
+    D_00295E90.func_0011ED48(3);
+    D_00295E90.func_0011ECF8(1);
+    D_0028AD30.setColour(1.0f, 1.0f, 1.0f, 1.0f);
+    tOverlayPicture* corner = func_001A8DF8(this, 0x4C);
+    func_001A90B8(this, 0x4C, 8, 660.0f, -20.0f, 1.0f, 1.0f);
+    func_001A90B8(this, 0x4C, 7, -20.0f, 500.0f, 1.0f, 1.0f);
+    float height = corner->Unknown0C;
+    float width = corner->Unknown08;
+    func_001A90B8(this, 0x4E, 0, -20.0f, -20.0f, 680.0f - width, 520.0f - height);
+    func_001A90B8(this, 0x4E, 0, 660.0f - width, height + -20.0f, width, 520.0f - height);
+    func_001A90B8(this, 0x4E, 0, width + -20.0f, 500.0f - height, 680.0f - (width + width), height);
+    func_001A99C0();
+    D_00295E90.func_0011ED38(1);
+}
+#endif
 
-INCLUDE_ASM("ui/overlayman", func_001A99C0);
+INCLUDE_ASM("ui/overlayman", func_001A99C0__16cBackdropOverlay);
+#ifdef SKIP_ASM
+void cBackdropOverlay::func_001A99C0()
+{
+    D_00295E90.func_0011ED18(4);
+    D_00295E90.func_0011ED48(3);
+    D_0028AD30.setColour(0.3f, 1.0f, 1.0f, 1.0f);
+    for (int i = 0; i < 5; i++) {
+        func_001A90B8(this, 0x66, 0x20, Panels[i].Unknown00[0], Panels[i].Unknown00[1], Panels[i].Unknown00[2],
+                      Panels[i].Unknown00[2]);
+    }
+    D_00295E90.func_0011ECD8(-1, 1);
+    for (int j = 0; j < 3; j++) {
+        D_0028AD30.func_0019FE18(Arrows[j].Unknown08[1], Arrows[j].Unknown08[0], Arrows[j].Unknown08[2],
+                                 Arrows[j].Unknown08[0]);
+    }
+}
+#endif
 
-INCLUDE_ASM("ui/overlayman", func_001A9AE0);
+INCLUDE_ASM("ui/overlayman", func_001A9AE0__16cBackdropOverlayffff);
+#ifdef SKIP_ASM
+void cBackdropOverlay::func_001A9AE0(float x, float y, float w, float h)
+{
+    float bottom = y + h;
+    float right = x + w;
+    D_00295E90.func_0011ED48(3);
+    tOverlayPicture* top = func_001A8DF8(this, 0x50);
+    tOverlayPicture* end = func_001A8DF8(this, 0x51);
+    float middle = h - (top->Unknown0C + end->Unknown0C);
+    func_001A90B8(this, 0x50, 0, x, y, 1.0f, 1.0f);
+    func_001A90B8(this, 0x4F, 0, x, y + top->Unknown0C, 1.0f, middle);
+    func_001A90B8(this, 0x51, 0, x, bottom - end->Unknown0C, 1.0f, 1.0f);
+    func_001A90B8(this, 0x50, 0xF, right, bottom, 1.0f, 1.0f);
+    func_001A90B8(this, 0x4F, 9, right, y + end->Unknown0C, 1.0f, middle);
+    func_001A90B8(this, 0x51, 0xB, right, y, 1.0f, 1.0f);
+    func_001A90B8(this, 0x4E, 0, x + top->Unknown08, y, w - (top->Unknown08 + top->Unknown08), h);
+}
+#endif
 
 INCLUDE_ASM("ui/overlayman", func_001A9CA0__16cBackdropOverlayiffff);
 #if 0 // SSX Tricky's source: does not compile against this game's headers yet
@@ -842,31 +997,52 @@ void cBackdropOverlay::func_001AAE20()
         panel->Unknown0C -= 1.0f / 60.0f;
         func_001AAED0(this, i);
     }
+    int j = 0;
     tBackdropArrow* arrow = Arrows;
-    for (int j = 0; j < 3; j++, arrow++) {
+    for (; j < 3; j++, arrow++) {
         arrow->Unknown04 -= arrow->Unknown00 * (1.0f / 60.0f);
-        func_001AB130(this, j);
+        func_001AB130(j);
     }
 }
 #endif
 
 INCLUDE_ASM("ui/overlayman", func_001AAED0);
 
-INCLUDE_ASM("ui/overlayman", func_001AB130);
+INCLUDE_ASM("ui/overlayman", func_001AB130__16cBackdropOverlayi);
+#ifdef SKIP_ASM
+void cBackdropOverlay::func_001AB130(int index)
+{
+    tBackdropArrow* arrow = &Arrows[index];
+    if (arrow->Unknown00 <= 0.0f || arrow->Unknown04 + UnknownC4 * 0.8f < UnknownC0 || arrow->Unknown08[0] < UnknownBC ||
+        UnknownBC + UnknownC8 < arrow->Unknown08[0]) {
+        arrow->Unknown04 = UnknownC0 + UnknownC4;
+        unsigned int chance = BXrand() % 100u;
+        arrow->Unknown00 = (1.0f - chance * 0.002f) * 200.0f;
+        arrow->Unknown08[0] = UnknownBC + UnknownC8 * (0.9f - index * 0.04f);
+    }
+    arrow->Unknown08[1] = arrow->Unknown04;
+    arrow->Unknown08[2] = arrow->Unknown04 + UnknownC4 * 0.8f;
+    if (arrow->Unknown08[1] < UnknownC0) {
+        arrow->Unknown08[1] = UnknownC0;
+    }
+    if (UnknownC0 + UnknownC4 < arrow->Unknown08[2]) {
+        arrow->Unknown08[2] = UnknownC0 + UnknownC4;
+    }
+}
+#endif
 
 INCLUDE_ASM("ui/overlayman", __15cResultsOverlayi);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+#ifdef SKIP_ASM
 cResultsOverlay::cResultsOverlay()
 {
-    D_003384C0[0] = appText(0xE1E);
-    D_003384C0[1] = appText(0xE1F);
-    D_003384C0[2] = appText(0xE1E);
+    D_002C5210[0] = text(0x1F);
+    D_002C5210[1] = text(0x20);
+    D_0028B150[0] = text(0x21);
+    D_0028B150[1] = text(0x22);
+    D_0028B150[2] = text(0x23);
+    func_001AB478(125.0f);
     Unknown3C = 0;
     Unknown40 = 0;
-    Unknown44 = 0;
-    Unknown48 = 0;
-    Unknown4C = 0;
-    Unknown50 = 0;
 }
 #endif
 
@@ -928,20 +1104,16 @@ void cResultsOverlay::func_001B7188()
 INCLUDE_ASM("ui/overlayman", func_001B7190__15cResultsOverlay);
 
 INCLUDE_ASM("ui/overlayman", __17cPauseMenuOverlayi);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+#ifdef SKIP_ASM
 cPauseMenuOverlay::cPauseMenuOverlay()
 {
-    D_00338230[0] = appText(0x1D8);
-    D_00338230[1] = appText(0x1DA);
-    D_00338230[2] = appText(0x1D9);
-    MEM_fill(Unknown438, 0, sizeof Unknown438);
-    func_001AC678();
-    func_001AD198();
-    Unknown7E8 = -1;
-    Unknown7F8.Font = reinterpret_cast<cFont*>(D_00337C58->Unknown60);
-    D_0032B390.Unknown3704 = false;
-    D_0032B390.Unknown3708 = 0;
-    D_0032B390.Unknown370C = 0;
+    D_0028AEB0[0] = text(0x1C5);
+    D_0028AEB0[1] = text(0x1C4);
+    D_0028AEB0[2] = text(0x1C3);
+    MEM_fill(Menus, 0, sizeof(Menus));
+    func_001ACC50();
+    func_001AD040();
+    Depth = -1;
 }
 #endif
 
@@ -1077,27 +1249,59 @@ void cPauseMenuOverlay::func_001B4168()
 }
 #endif
 
-INCLUDE_ASM("ui/overlayman", func_001AC838);
+INCLUDE_ASM("ui/overlayman", func_001AC838__17cPauseMenuOverlayP10tPauseMenu);
+#ifdef SKIP_ASM
+// 98%: the float registers of the two maxima are swapped.
+void cPauseMenuOverlay::func_001AC838(tPauseMenu* menu)
+{
+    cFont* font = D_002852F8.getGame()->MenuFont;
+    float values = 0.0f;
+    float labels = values;
+    for (int i = 0; i < menu->Count; i++) {
+        if (values < menu->Items[i].Unknown04) {
+            values = menu->Items[i].Unknown04;
+        }
+        float width = font->textExtent(menu->Items[i].Unknown14, 0, 1.0f);
+        if (labels < width) {
+            labels = width;
+        }
+    }
+    float line = font->MaxCharHeight + 4.0f;
+    float width = labels + values + 90.0f;
+    float height = menu->Count * line + 90.0f;
+    menu->Unknown10 = values;
+    menu->Unknown00 = width;
+    menu->Unknown04 = height;
+    menu->Unknown08 = 320.0f - width * 0.5f;
+    menu->Unknown0C = 240.0f - height * 0.5f;
+}
+#endif
+
+#ifdef SKIP_ASM
+struct tPauseStack { // the menus open, and their number (descriptive name)
+    tPauseMenu* Items[2];
+};
+#endif
 
 INCLUDE_ASM("ui/overlayman", func_001AC988__17cPauseMenuOverlayi);
 #ifdef SKIP_ASM
-// 96%: retail saves $s0 before $s1 and adds the stack's address first (`addu v0, s1, v0`).
+// 97%: retail saves $s0, $ra and $s3 before $s1 in the prologue.
 void cPauseMenuOverlay::func_001AC988(int index)
 {
-    tPauseMenu** stack = Stack;
+    tPauseStack* stack = reinterpret_cast<tPauseStack*>(Stack);
     if (Depth >= 0) {
-        tPauseMenu* menu = stack[Depth];
+        tPauseMenu* menu = stack->Items[Depth];
         if (menu->OnClose) {
             (this->*menu->OnClose)(0);
         }
     }
     Depth++;
-    stack[Depth] = &Menus[index];
+    stack->Items[Depth] = &Menus[index];
     if (Depth == 0) {
         D_002C56E8->PauseAudio();
         D_002C56E8->func_001FD3C8();
     }
-    tPauseMenu* menu = stack[Depth];
+    tPauseMenu* menu = stack->Items[Depth];
     menu->Selected = 0;
     UnknownBC = menu->Unknown0C;
     UnknownC0 = menu->Unknown08;
@@ -1110,34 +1314,64 @@ void cPauseMenuOverlay::func_001AC988(int index)
 #endif
 
 INCLUDE_ASM("ui/overlayman", func_001ACB18__17cPauseMenuOverlay);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+#ifdef SKIP_ASM
+// 93%: retail makes the stack's address in $v0 and copies it to $s1.
 void cPauseMenuOverlay::func_001ACB18()
 {
-    tPauseMenuPage* page = Unknown7E0[Unknown7E8];
-    if (page->Unknown130) {
-        (this->*page->Unknown130)(1);
+    tPauseStack* stack = reinterpret_cast<tPauseStack*>(Stack);
+    tPauseMenu* menu = stack->Items[Depth];
+    if (menu->OnClose) {
+        (this->*menu->OnClose)(1);
     }
-    Unknown7E8--;
-    if (Unknown7E8 < 0) {
-        D_00337C58->Unknown730->Unknown38->func_001A32C8(6, -1);
-        if (D_00337C58->Unknown730->Unknown54 != 1) {
-            D_00343050->ResumeAudio();
-            return;
+    if (--Depth < 0) {
+        D_002852F8.getGame()->Unknown38->func_001A32C8(6, -1);
+        if (*reinterpret_cast<int*>(reinterpret_cast<char*>(D_002852F8.getGame()) + 0x44) != 1) {
+            D_002C56E8->ResumeAudio();
         }
     } else {
-        D_00343050->func_00225240();
+        D_002C56E8->func_00206FB8();
+        tPauseMenu* top = stack->Items[Depth];
+        UnknownBC = top->Unknown0C;
+        UnknownC0 = top->Unknown08;
+        UnknownC4 = top->Unknown00;
+        UnknownC8 = top->Unknown04;
     }
 }
 #endif
 
-INCLUDE_ASM("ui/overlayman", func_001ACC50);
+INCLUDE_ASM("ui/overlayman", func_001ACC50__17cPauseMenuOverlay);
+#ifdef SKIP_ASM
+void cPauseMenuOverlay::func_001ACC50()
+{
+    int mode = D_0027B810[0x9E];
+    const unsigned short* title = text(0x1D2);
+    const unsigned short* resume = text(0x1D3);
+    const unsigned short* restart = text(0x1D4);
+    const unsigned short* options = text(0x1D5);
+    const unsigned short* quit = text(0x1D6);
+    tPauseMenu* menu = &Menus[0];
+    menu->Unknown10C = const_cast<unsigned short*>(title);
+    int count = 0;
+    setPauseItem(menu->Items[count++], 1, resume);
+    if (!(mode == 4 || mode == 5)) {
+        setPauseItem(menu->Items[count++], 3, restart);
+    }
+    setPauseItem(menu->Items[count++], 5, options);
+    setPauseItem(menu->Items[count++], 4, quit);
+    menu->Count = count;
+    menu->Unknown110 = &cPauseMenuOverlay::func_001ACE70;
+    menu->Unknown118 = &cPauseMenuOverlay::func_001ACE08;
+    func_001AC838(menu);
+    ASSERT(menu->Count < 11);
+}
+#endif
 
 INCLUDE_ASM("ui/overlayman", func_001ACE08__17cPauseMenuOverlay);
 #ifdef SKIP_ASM
 // Draws the first menu's lines.
 void cPauseMenuOverlay::func_001ACE08()
 {
-    int texts[10];
+    const unsigned short* texts[10];
     tPauseMenu* menu = &Menus[0];
     for (int i = 0; i < menu->Count; i++) {
         texts[i] = menu->Items[i].Unknown14;
@@ -1147,81 +1381,55 @@ void cPauseMenuOverlay::func_001ACE08()
 #endif
 
 INCLUDE_ASM("ui/overlayman", func_001ACE70__17cPauseMenuOverlay);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+#ifdef SKIP_ASM
 void cPauseMenuOverlay::func_001ACE70()
 {
-    tPauseMenuPage* page = &Unknown438[0];
+    tPauseMenu* menu = &Menus[0];
     int buttons = func_001A94B0(-1);
     if (buttons & 0x120) {
-        func_001A9498();
-        if (Unknown7F0) {
-            Unknown7F0 = 0;
-            return;
-        }
+        func_001A94A0();
         func_001ACB18();
-        return;
-    }
-    if (Unknown7F0) {
-        int level = reinterpret_cast<tAIUnknownSlotInfo*>(D_0032B390.func_00163F18(D_00337C58->Unknown730->Unknown38->Unknown0C))->func_00164060();
-        if (level == 6) {
-            level = 5;
-        }
-        if (buttons & 0x100008) {
-            if (func_00164110(level) < Unknown7F4) {
-                func_001A9490();
-                Unknown7F4--;
-            }
-        } else if (buttons & 0x80004) {
-            if (Unknown7F4 < func_00164110(level + 1) - 1) {
-                func_001A9490();
-                Unknown7F4++;
-            }
-        }
     } else if (buttons & 0x20001) {
-        func_001A9490();
-        page->Unknown014--;
-        if (page->Unknown014 < 0) {
-            page->Unknown014 = page->Unknown018 - 1;
+        func_001A9498();
+        if (--menu->Selected < 0) {
+            menu->Selected = menu->Count - 1;
         }
     } else if (buttons & 0x40002) {
-        func_001A9490();
-        page->Unknown014++;
-        if (page->Unknown014 == page->Unknown018) {
-            page->Unknown014 = 0;
+        func_001A9498();
+        if (++menu->Selected == menu->Count) {
+            menu->Selected = 0;
         }
     } else if (buttons & 0x800) {
-        func_001A94A0();
-        switch (page->Entries[page->Unknown014].Unknown00) {
+        func_001A94A8();
+        switch (Menus[0].Items[menu->Selected].Type) {
         case 1:
             func_001ACB18();
             break;
+        case 3:
+            Unknown3FC = false;
+            Unknown178 = 0;
+            func_001A9E20(D_002C522C, 0, D_002C5224, 0, D_002C5220);
+            break;
         case 4:
-            Unknown7EC = 0;
-            Unknown430 = 0;
-            func_001A9E20(appText(0x146), 0, appText(0x1D6), 0, appText(0x188));
+            Unknown3FC = true;
+            if (func_00152F20(D_0027A598)) {
+                Unknown178 = 1;
+                func_001A9E20(D_002C5228, 0, D_002C5224, D_002C5220, D_002C521C);
+            } else {
+                Unknown178 = 0;
+                func_001A9E20(D_002C522C, 0, D_002C5224, 0, D_002C5220);
+            }
             break;
         case 5:
             func_001AC988(1);
             break;
-        case 6:
-            Unknown7F0 = 1;
-            break;
-        case 7:
-            Unknown7EC = 1;
-            if (D_0032B390.func_00161928()) {
-                Unknown430 = 1;
-                func_001A9E20(appText(0x1BC), 0, appText(0x1D6), appText(0x188), appText(0x154));
-            } else {
-                Unknown430 = 0;
-                func_001A9E20(appText(0x146), 0, appText(0x1D6), 0, appText(0x188));
-            }
-            break;
         }
+        ASSERT(menu);
     }
 }
 #endif
 
-INCLUDE_ASM("ui/overlayman", func_001AD040);
+INCLUDE_ASM("ui/overlayman", func_001AD040__17cPauseMenuOverlay);
 
 INCLUDE_ASM("ui/overlayman", func_001AD3F0);
 
@@ -1399,31 +1607,28 @@ void cPauseMenuOverlay::func_001ADA48()
 
 INCLUDE_ASM("ui/overlayman", func_001B7180__17cCountdownOverlayi);
 #ifdef SKIP_ASM
-// 89%: the 1.0f - time subtraction is made before cvt.w.s here, after mfc1 in retail.
 void cCountdownOverlay::func_001B7180(int arg)
 {
     Unknown1C = 90;
     float time = reinterpret_cast<tOverlayAIView*>(D_002852F8.getGame()->Unknown1C)->Time * (1.0f / 60.0f);
-    float left = 1.0f - time;
-    int count = -EA::Math::floatToInt(time);
+    int count = -static_cast<int>(time);
     Unknown20 = count + 1;
-    Unknown24 = left - count;
+    Unknown24 = 1.0f - time - count;
 }
 #endif
 
 INCLUDE_ASM("ui/overlayman", func_001B7188__17cCountdownOverlay);
 #ifdef SKIP_ASM
-// 88%: as func_001B7180 (the subtraction), and retail calls func_001A32C8 where this tail-jumps.
+// 91%: retail calls func_001A32C8 and branches to the end where this tail-jumps.
 void cCountdownOverlay::func_001B7188()
 {
     if (!D_002852F8.getGame()->Unknown38->func_001A3260()) {
         tOverlayAIView* ai = reinterpret_cast<tOverlayAIView*>(D_002852F8.getGame()->Unknown1C);
         if (ai->State == 3) {
             float time = ai->Time * (1.0f / 60.0f);
-            float left = 1.0f - time;
-            int count = -EA::Math::floatToInt(time);
+            int count = -static_cast<int>(time);
             Unknown20 = count + 1;
-            Unknown24 = left - count;
+            Unknown24 = 1.0f - time - count;
         } else if (--Unknown1C < 0) {
             D_002852F8.getGame()->Unknown38->func_001A32C8(4, -1);
         } else {
@@ -1490,9 +1695,54 @@ void cPopAsyncLoadOverlay::func_001B7190()
 }
 #endif
 
-INCLUDE_ASM("ui/overlayman", func_001AE280);
+INCLUDE_ASM("ui/overlayman", func_001AE280__17cPopFinishOverlayPC8tPopLinei);
+#ifdef SKIP_ASM
+// 77%: retail copies the line pointer and keeps the counts' address and the view's offset in separate registers.
+void cPopFinishOverlay::func_001AE280(const tPopLine* line, int view)
+{
+    int* counts = Unknown44;
+    int count = counts[view];
+    tPopLine* lines = D_0028ADF0[view];
+    if (count > 0) {
+        count--;
+    }
+    while (line->Type != -1) {
+        ASSERT(count < 5);
+        lines[count].Type = line->Type;
+        lines[count].Unknown04 = line->Unknown04;
+        lines[count].Unknown08 = line->Unknown08 * Unknown24;
+        lines[count].Unknown0C = line->Unknown0C * Unknown28;
+        count++;
+        line++;
+    }
+    lines[count].Type = line->Type;
+    count++;
+    counts[view] = count;
+}
+#endif
 
-INCLUDE_ASM("ui/overlayman", func_001AE338);
+INCLUDE_ASM("ui/overlayman", func_001AE338__17cPopFinishOverlayPC8tPopLinei);
+#ifdef SKIP_ASM
+// 99.7%: $v0 and $v1 are swapped between the index and the counts' address.
+void cPopFinishOverlay::func_001AE338(const tPopLine* line, int view)
+{
+    int* counts = Unknown44;
+    int count = counts[view];
+    ASSERT(count < 5);
+    tPopLine* lines = D_0028ADF0[view];
+    if (count > 0) {
+        count--;
+    }
+    lines[count].Type = line->Type;
+    lines[count].Unknown04 = line->Unknown04;
+    lines[count].Unknown08 = line->Unknown08 * Unknown24;
+    lines[count].Unknown0C = line->Unknown0C * Unknown28;
+    count++;
+    lines[count].Type = -1;
+    count++;
+    counts[view] = count;
+}
+#endif
 
 INCLUDE_ASM("ui/overlayman", func_001B7180__17cPopFinishOverlayi);
 #ifdef SKIP_ASM
@@ -1605,6 +1855,38 @@ void cPopFinishOverlay::func_001B4168()
 #endif
 
 INCLUDE_ASM("ui/overlayman", func_001B7198__17cPopFinishOverlay);
+#ifdef SKIP_ASM
+void cPopFinishOverlay::func_001B7198()
+{
+    if (D_002852F8.getGame()->Unknown38->func_001A3260()) {
+        return;
+    }
+    cReplayOverlay* replay = D_002852F8.getGame()->Unknown38->func_001A36E8();
+    if (**reinterpret_cast<int**>(reinterpret_cast<char*>(replay) + 0x174)) {
+        return;
+    }
+    int view = D_002852F8.getGame()->CurrentView;
+    if (Unknown2C[view] > 0) {
+        return;
+    }
+    D_00295E90.func_0011ED28(0, 2, 0.0f);
+    D_00295E90.func_0011ED48(3);
+    D_00295E90.func_0011ED18(0xD);
+    if (Unknown3C[view]) {
+        D_0028AD30.setColour(1.0f, 1.0f, 1.0f, 1.0f);
+        func_001A9220(this, D_0028ADF0[view], 0x20, Unknown1C, Unknown20);
+    } else {
+        D_0028AD30.setColour(1.0f, 1.0f, 1.0f, 1.0f);
+        cGame* game = D_002852F8.getGame();
+        char* rider = *reinterpret_cast<char**>(reinterpret_cast<char*>(game) + game->CurrentView * 0x80 + 0xA4);
+        if (*reinterpret_cast<int*>(rider + 0x348) <= 0) {
+            func_001A90B8(this, 0xE, 0x20, Unknown1C, Unknown20, Unknown24, Unknown28);
+        } else {
+            func_001A90B8(this, 0xF, 0x20, Unknown1C, Unknown20, Unknown24, Unknown28);
+        }
+    }
+}
+#endif
 
 INCLUDE_ASM("ui/overlayman", func_001B7190__17cPopFinishOverlay);
 #ifdef SKIP_ASM
@@ -1636,7 +1918,7 @@ void cBlackFadeOverlay::func_001B7198()
     if (fade > 0.0f) {
         cReplay* replay = game->Unknown40;
         if (replay) {
-            if (isReplayShown(replay) && replayShowsRider(replay, rider)) {
+            if (isReplayShown(replay) && replay->func_00198A28(rider)) {
                 D_00295E90.func_0011ED18(9);
                 D_00295E90.func_0011ECD8(-1, 1);
                 D_00295E90.func_0011ED48(3);
@@ -1892,24 +2174,26 @@ void cRaceResultsOverlay::func_001B09B8()
 #endif
 
 INCLUDE_ASM("ui/overlayman", func_001B0AA8__19cRaceResultsOverlay);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// Sets the text for the medal the rider has now against the one before the race (Unknown1C).
+#ifdef SKIP_ASM
 void cRaceResultsOverlay::func_001B0AA8()
 {
-    const unsigned short* better = appText(0x248);
-    const unsigned short* worse = appText(0x246);
-    const unsigned short* best = appText(0x247);
-    const unsigned short* none = appText(0x249);
-    tAIUnknownRoster* roster = D_0032B390.getRoster();
-    int place = D_0032B390.func_00163E28(roster->Unknown320, roster->Unknown31C);
+    const unsigned short* better = text(0x3D);
+    const unsigned short* worse = text(0x3E);
+    const unsigned short* first = text(0x3F);
+    const unsigned short* medal = text(0x40);
+    ASSERT(func_0019A7C0(better) < 0x50);
+    ASSERT(func_0019A7C0(worse) < 0x50);
+    ASSERT(func_0019A7C0(first) < 0x50);
+    ASSERT(func_0019A7C0(medal) < 0x50);
+    int place = func_00154948(D_0027A598, *reinterpret_cast<int*>(D_0027A598 + 0x14EC));
     if (place == 3) {
-        func_0019A7F8(Unknown20, none);
-    } else if (place < Unknown1C) {
-        func_0019A7F8(Unknown20, better);
-    } else if (Unknown1C == 0) {
-        func_0019A7F8(Unknown20, best);
+        func_0019A7F8(reinterpret_cast<unsigned short*>(Unknown1C4 + 0x14), medal);
+    } else if (place < *reinterpret_cast<int*>(Unknown1C4 + 0x10)) {
+        func_0019A7F8(reinterpret_cast<unsigned short*>(Unknown1C4 + 0x14), better);
+    } else if (*reinterpret_cast<int*>(Unknown1C4 + 0x10) == 0) {
+        func_0019A7F8(reinterpret_cast<unsigned short*>(Unknown1C4 + 0x14), first);
     } else {
-        func_0019A7F8(Unknown20, worse);
+        func_0019A7F8(reinterpret_cast<unsigned short*>(Unknown1C4 + 0x14), worse);
     }
 }
 #endif
@@ -2247,47 +2531,26 @@ void cNextRaceOverlay::func_001B7180(int arg)
 #endif
 
 INCLUDE_ASM("ui/overlayman", func_001B1F60__16cNextRaceOverlay);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// 99.1%, see doc/problematic_functions.md
+#ifdef SKIP_ASM
 void cNextRaceOverlay::func_001B1F60()
 {
-    if (D_0032B390.func_00164288() == 1) {
-        func_001AB478(137.0f, 23.0f);
-        func_001B6EE8(0, 131.0f);
-        func_001B6EE8(1, 259.0f);
-        func_001B6EE8(2, 434.0f);
-        func_001B6EA0(0, kResultsAlignLeft);
-        func_001B6EA0(1, kResultsAlignLeft);
-        Unknown08 = 2;
+    char* all = D_0027A598;
+    tNextRaceSettings& settings = nextRaceSettings(all);
+    *reinterpret_cast<float*>(Unknown44 + 0xC0) = 320.0f;
+    *reinterpret_cast<unsigned short*>(Unknown44) = 0;
+    if (settings.Mode == 2 || settings.Mode == 8) {
+        func_0019A7F8(D_0028F670, text(0x4E));
+        *reinterpret_cast<const unsigned short**>(Unknown44 + 0xC4) = text(0x52);
     } else {
-        func_001AB478(142.0f, 29.0f);
-        func_001B6EE8(0, 116.0f);
-        func_001B6EE8(1, 244.0f);
-        func_001B6EE8(2, 419.0f);
-        func_001B6EE8(3, 594.0f);
-        func_001B6EA0(0, kResultsAlignLeft);
-        func_001B6EA0(1, kResultsAlignLeft);
-        func_001B6EA0(2, kResultsAlignLeft);
-        Unknown08 = 3;
+        int event = func_00154078(all);
+        func_0019A7F8(D_0028F670, D_0028AF20[event]);
+        *reinterpret_cast<const unsigned short**>(Unknown44 + 0xC4) = text(D_002B6440[event]);
     }
-    Unknown054[0] = 0;
-    tAIUnknownRoster* roster = D_0032B390.getRoster();
-    if (roster->Unknown320 == 2 || roster->Unknown320 == 9) {
-        func_001BFB10(appText(0x207));
-        Unknown114 = appText(0x1C5);
-    } else {
-        int index = D_0032B390.func_001635B0();
-        func_001BFB10(D_00338290[index]);
-        Unknown114 = appText(D_00390838[index]);
-    }
-    int line = 0;
-    Unknown04 = roster->Count - D_0032B390.func_00164288();
-    for (int i = 0; i < roster->Count; i++) {
-        if (roster->Entries[i].Unknown65 == -1) {
-            func_001BFA50(0, line, roster->Entries[i].Name);
-            D_00338510[line] = kResultsColourNone;
-            line++;
-        }
+    func_0019A7F8(reinterpret_cast<unsigned short*>(D_0028F270), text(0x51));
+    cResultsOverlay::Unknown04 = settings.Count;
+    for (int i = 0; i < settings.Count; i++) {
+        func_0019A830(reinterpret_cast<unsigned short*>(D_0028B270 + i * 0x20), settings.Riders[i].Name);
+        D_0028B1C0[i] = settings.Riders[i].Unknown50 == -1 ? -1 : 0;
     }
 }
 #endif
@@ -2379,6 +2642,29 @@ void cNextRaceOverlay::func_001B2100()
 #endif
 
 INCLUDE_ASM("ui/overlayman", func_001B7198__16cNextRaceOverlay);
+#ifdef SKIP_ASM
+void cNextRaceOverlay::func_001B7198()
+{
+    func_001AB548();
+    int mode = D_0027B810[0x9E];
+    if (mode == 5 || mode == 3) {
+        D_0028AD30.setColour(1.0f, 1.0f, 1.0f, 35.0f / 255.0f);
+        func_001A90B8(this, 0x26, 0, *reinterpret_cast<float*>(Unknown44 + 0x18C), 160.0f, 0.7f, 0.7f);
+        D_0028AD30.setColour(1.0f, 1.0f, 120.0f / 255.0f, 10.0f / 255.0f);
+        func_001A90B8(this, 0x26, 0, *reinterpret_cast<float*>(Unknown44 + 0x18C), 230.0f, 0.7f, 0.7f);
+        D_0028AD30.setColour(1.0f, 1.0f, 0.0f, 0.0f);
+        func_001A90B8(this, 0x26, 0, *reinterpret_cast<float*>(Unknown44 + 0x18C), 300.0f, 0.7f, 0.7f);
+    }
+    if (Unknown1CC) {
+        float y = 205.0f;
+        D_0028AD30.setColour(1.0f, 1.0f, 1.0f, 1.0f);
+        for (int i = 0; i < 3; i++) {
+            func_001A90B8(this, D_002B6450[i], 0, 410.0f, y, 0.6f, 0.6f);
+            y += 40.0f;
+        }
+    }
+}
+#endif
 
 INCLUDE_ASM("ui/overlayman", func_001B7190__16cNextRaceOverlay);
 
@@ -2398,6 +2684,20 @@ INCLUDE_ASM("ui/overlayman", __16cUnlockedOverlayi);
 INCLUDE_ASM("ui/overlayman", func_001B7180__16cUnlockedOverlayi);
 
 INCLUDE_ASM("ui/overlayman", func_001B7198__16cUnlockedOverlay);
+#ifdef SKIP_ASM
+void cUnlockedOverlay::func_001B7198()
+{
+    func_001AB548();
+    if (*reinterpret_cast<int*>(Unknown44 + 4)) {
+        float y = D_002852F8.getGame()->TitleFont->MaxCharHeight + 85.0f + 3.0f + 6.0f;
+        D_00295E90.func_0011ED18(5);
+        D_0028AD30.setColour(1.0f, 1.0f, 1.0f, 1.0f);
+        D_00295E90.func_0011ECD8(-1, 1);
+        D_00295E90.func_0011ED48(3);
+        D_0028AD30.func_0019F6D8(308.5f, y, 3.0f, 480.0f - y);
+    }
+}
+#endif
 
 INCLUDE_ASM("ui/overlayman", func_001B7190__16cUnlockedOverlay);
 
@@ -2673,37 +2973,31 @@ cSaveOverlay::cSaveOverlay()
 #endif
 
 INCLUDE_ASM("ui/overlayman", func_001B49D0__12cSaveOverlayRC5tARGBffff);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-void cSaveOverlay::func_001B49D0(const tARGB& colour, float x, float y, float width, float height)
+#ifdef SKIP_ASM
+void cSaveOverlay::func_001B49D0(const tARGB& colour, float x, float y, float w, float h)
 {
-    cPS2GraphicsMan* graphics = D_00337C58->Unknown724;
-    graphics->func_001E9418(0);
-    graphics->SetTexture(-1, 0);
-    D_00337FE8.func_0014EEE8(colour);
-    D_00337FE8.func_0019B108(x, y, width, height);
+    D_00295E90.func_0011ED48(0);
+    D_00295E90.func_0011ECD8(-1, 1);
+    D_0028AD30.func_00176E38(colour);
+    D_0028AD30.func_0019F6D8(x, y, w, h);
 }
 #endif
 
 INCLUDE_ASM("ui/overlayman", func_001B4A78);
 
 INCLUDE_ASM("ui/overlayman", func_001B4D90__12cSaveOverlay);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+#ifdef SKIP_ASM
 void cSaveOverlay::func_001B4D90()
 {
-    const unsigned short* message;
-    if (mpMemCard->IsRemovable()) {
-        message = func_002C5160(static_cast<cUnknownTextTable*>(D_00337C58->Unknown50), 0x15E);
-    } else {
-        message = func_002C5160(static_cast<cUnknownTextTable*>(D_00337C58->Unknown50), 0xDEB);
-    }
-    D_00337C58->Unknown724->func_001E9458(0x13);
-    cUnknown195FF0 text;
-    text.func_00196028(D_00337C58->Unknown60);
-    text.setAlign(1);
-    text.func_00196070(128.0f, 312.0f, 384.0f, 96.0f);
-    text.func_00196088(message);
-    text.Unknown3C = tVec4F(mFlash, 1.0f, 1.0f, 1.0f);
-    text.func_001957D8(-1, 0);
+    D_00295E90.func_0011ED18(0x13);
+    cUnknown19AA08 box;
+    box.func_0019AF18(D_002852F8.getGame()->MenuFont);
+    box.Unknown1420 = 1;
+    box.Unknown1424 = 0;
+    box.func_0019AF40(128.0f, 336.0f, 384.0f, 96.0f);
+    box.func_0019AF58(text(0xAC));
+    box.Unknown1430 = tARGB(cMCOverlayManager::Unknown3C, 1.0f, 1.0f, 1.0f);
+    box.func_0019AA58();
 }
 #endif
 
@@ -3076,6 +3370,7 @@ INCLUDE_ASM("ui/overlayman", func_001B7028__12cSaveOverlay);
 // 84%: retail has the pad in $a0; ours takes $v1.
 int cSaveOverlay::func_001B7028()
 {
+    ASSERT(D_002C5128);
     return reinterpret_cast<tOverlayPadView*>(D_002C5128)->takePressed();
 }
 #endif
