@@ -27,9 +27,11 @@ extern tAIUnknownTable D_0027A598;
 extern cPathSys D_0028ACF8;
 // The layouts of the marker bar's 14 pieces; only the first member is read here.
 struct tHUDPieceLayout {
-    float Unknown00;
-    float Unknown04;
-    char Unknown08[0xC];
+    /* 0x00 */ float Unknown00; // the size of an unlit piece
+    /* 0x04 */ float Unknown04;
+    /* 0x08 */ int Unknown08;   // the shape
+    /* 0x0C */ float Unknown0C; // where it is, from the meter's position
+    /* 0x10 */ float Unknown10;
 };
 extern tHUDPieceLayout D_00291290[];
 
@@ -76,6 +78,11 @@ void func_0019A8F0(unsigned short* dest, const char* format, ...);
 extern "C" int func_0025B630(char* out, const char* format, ...); // sprintf
 const unsigned short* func_00234E80(cUnknownTextTable* table, int id);
 extern int D_002C512C; // the layout in use
+extern "C" {
+void func_001A90B8(cScreenOverlay* overlay, int picture, int flags, float x, float y, float width, float height);
+float func_001A8E10(cScreenOverlay* overlay, int font, int value, int flags, float x, float y, float width,
+                    float height, float drop);
+}
 // Descriptive name: an entry of the layout in use.
 static inline const tHUDEntry& hudEntry(int n)
 {
@@ -637,199 +644,192 @@ void cHUDOverlay::func_001B7190()
 #endif
 
 INCLUDE_ASM("ui/hudoverlay", func_001BAAA8__11cHUDOverlayiffff);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// 99.4%, see doc/problematic_functions.md
-// Draws one view's shapes and the texts of the score events. The panel positions are the layout's, moved by the view's.
+#ifdef SKIP_ASM
+// 92.1%: a few values are computed or loaded in another order, and the float registers for width/640 and
+// height/480 are swapped
+// The HUD's first layer: one view's shapes. The place, the medal won, the boost meter (its pieces, the rider's
+// labels and the lit bars), the rider's icon, the progress bar with the other riders and the markers, and the
+// score (the tally, the popping numbers and the countdown).
 void cHUDOverlay::func_001BAAA8(int index, float top, float left, float width, float height)
 {
-    int layout = D_003381E4;
-    cBoarder* boarder = D_00337C58->Unknown730->Views[index].Unknown14;
+    cBoarder* boarder = D_002852F8.getGame()->Views[index].Unknown14;
     tHUDRider* rider = &Riders[index];
     float alpha;
-    if (D_00337C58->Unknown730->Unknown38->func_001A77A8() || boarder->Unknown418 >= 0) {
+    if (D_002852F8.getGame()->Unknown38->func_001A3210() || boarder->Unknown418 >= 0) {
         alpha = 0.5f;
     } else {
         alpha = 1.0f;
     }
-    cPS2GraphicsMan* graphics = D_00337C58->Unknown724;
-    graphics->func_001E9418(3);
-    graphics->func_001E9338(1, 0);
-    graphics->func_001E9458(6);
-    if (Unknown104 & 0x1000000) {
+    float scaleX = width / 640.0f;
+    float scaleY = height / 480.0f;
+    D_00295E90.func_0011ED48(3);
+    D_00295E90.func_0011ECF8(1);
+    if (Unknown0F4 & 0x200) {
+        const tHUDEntry& entry = hudEntry(1);
+        const tHUDEntry& suffix = hudEntry(2);
+        float bounce = func_001BCFF0(rider->Unknown000, 0.8f);
+        float scale = entry.Unknown0C + bounce;
+        D_0028AD30.setColour(alpha, 1.0f, 1.0f, 1.0f);
+        int place = boarder->Unknown110 + 1;
+        if (boarder->Unknown110 == 0) {
+            func_001A90B8(this, 1, entry.Unknown08, left + entry.Unknown00, top + entry.Unknown04, scale, scale);
+            func_001A90B8(this, 0x10, suffix.Unknown08, left + suffix.Unknown00, top + suffix.Unknown04,
+                          suffix.Unknown0C, suffix.Unknown0C);
+        } else {
+            func_001A90B8(this, boarder->Unknown110 + 0x15, entry.Unknown08, left + entry.Unknown00,
+                          top + entry.Unknown04, scale, scale);
+            if (place >= 4) {
+                place = 4;
+            }
+            func_001A90B8(this, place + 0x1D, suffix.Unknown08, left + suffix.Unknown00, top + suffix.Unknown04,
+                          suffix.Unknown0C, suffix.Unknown0C);
+        }
+    }
+    if (Unknown0F4 & 0x200000) {
         int medal = rider->Unknown094;
         if (medal) {
-            int shape = medal + 0x26;
-            const tHUDEntry& entry = *getEntry(36);
-            D_00337FE8.setColour(alpha, 1.0f, 1.0f, 1.0f);
-            float scale = entry.ScaleX + func_001BCFF0(rider->Unknown098, 0.7f);
-            func_001C0068(shape, left + entry.X, top + entry.Y, entry.Flags, scale, scale);
+            D_0028AD30.setColour(alpha, 1.0f, 1.0f, 1.0f);
+            const tHUDEntry& entry = hudEntry(30);
+            float scale = entry.Unknown0C + func_001BCFF0(rider->Unknown098, 0.7f);
+            func_001A90B8(this, medal + 0x2E, entry.Unknown08, left + entry.Unknown00, top + entry.Unknown04, scale,
+                          scale);
         }
     }
-    if (Unknown104 & 0x1000) {
+    if (Unknown0F4 & 0x1000) {
         float meterAlpha = alpha;
-        int layer = graphics->func_001E9448();
-        if (rider->Unknown00C[0].Unknown0 == D_00338008[0].Unknown00) {
+        if (rider->Pieces[0].Unknown0 == D_00291290[0].Unknown00) {
             meterAlpha = 0.5f;
         }
-        const tHUDEntry& meter = *getEntry(14);
-        float x = meter.X + left;
-        float y = meter.Y + top;
-        graphics->func_001E9458(8);
+        const tHUDEntry& meter = hudEntry(20);
         int last = -1;
+        float x = meter.Unknown00 + left;
+        float y = meter.Unknown04 + top;
+        D_00295E90.func_0011ED18(6);
         for (int i = 0; i < 14; i++) {
-            float size = rider->Unknown00C[i].Unknown0;
-            float scale = meter.ScaleX;
-            int shape = 0x15;
-            D_00337FE8.setColour(meterAlpha, 1.0f, 1.0f, 1.0f);
-            if (rider->Unknown00C[i].Unknown4) {
+            float scale = meter.Unknown0C;
+            int shape;
+            if (rider->Pieces[i].Unknown4) {
+                D_0028AD30.setColour(meterAlpha, 1.0f, 1.0f, 1.0f);
                 last = i;
-                shape = D_00338008[i].Unknown08;
+                shape = D_00291290[i].Unknown08;
                 scale *= rider->Unknown084;
-            }
-            func_001C0068(shape, x + D_00338008[i].Unknown0C, y + D_00338008[i].Unknown10, 0x60,
-                          scale * size, size);
-        }
-        graphics->func_001E9458(layer);
-        D_00337FE8.setColour(meterAlpha, 1.0f, 1.0f, 1.0f);
-        {
-            const tHUDEntry& part = *getEntry(15);
-            func_001C0068(0x17, x + part.X, y + part.Y, part.Flags, part.ScaleX, part.ScaleY);
-        }
-        if (Unknown104 & 0x2000) {
-            const tHUDEntry& entry = *getEntry(22);
-            rider->Unknown0A8 = true;
-            float entryX = x + entry.X;
-            float entryY = y + entry.Y;
-            float time = boarder->Unknown24;
-            if (time > 0.0f) {
-                float elapsed = 20.0f - time;
-                float part;
-                if (elapsed < 0.7f) {
-                    part = elapsed / 0.7f;
-                } else {
-                    part = time / 19.3f;
-                }
-                rider->Unknown0AC = part * 40.0f;
-                float speed = (1.0f - rider->Unknown0AC / 40.0f) * 0.15f;
-                float spin = rider->Unknown0B0;
-                if (boarder->Unknown418 < 0) {
-                    rider->Unknown0B0 = spin - speed;
-                }
-                if (spin <= -3.0f) {
-                    spin = 1.0f - EA::Math::fAbs(spin + 3.0f);
-                    rider->Unknown0B0 = spin;
-                } else if (spin <= -2.0f) {
-                    spin = EA::Math::fAbs(spin + 2.0f);
-                } else if (spin < -1.0f) {
-                    spin = -(spin + 2.0f);
-                }
-                D_00337FE8.func_0014EEE8(tARGB(1.0f, 1.0f, 1.0f, 1.0f));
-                D_00337FE8.Colour.A *= meterAlpha;
-                func_001C0068(0x25, entryX, entryY - rider->Unknown0AC, entry.Flags, entry.ScaleX * spin, entry.ScaleY);
             } else {
-                rider->Unknown0B0 = 1.0f;
-                rider->Unknown0AC = 0.0f;
-                D_00337FE8.func_0014EEE8(tARGB(0.7f, 1.0f, 1.0f, 1.0f));
-                D_00337FE8.Colour.A *= meterAlpha;
-                func_001C0068(0x26, entryX, entryY - rider->Unknown0AC, entry.Flags, entry.ScaleX, entry.ScaleY);
+                D_0028AD30.setColour(meterAlpha, 1.0f, 1.0f, 1.0f);
+                shape = 0x3E;
             }
+            float size = rider->Pieces[i].Unknown0;
+            func_001A90B8(this, shape, 0x20, x + D_00291290[i].Unknown0C, y + D_00291290[i].Unknown10, scale * size,
+                          size);
         }
-        if (Unknown104 & 0x8000) {
-            const tHUDEntry& first = *getEntry(23);
-            const tHUDEntry& second = *getEntry(22);
-            rider->Unknown0C0 = true;
-            float entryX = x + first.X + second.X;
-            float entryY = y + first.Y + second.Y - rider->Unknown0AC;
-            D_00337FE8.func_0014EEE8(tARGB(1.0f, 1.0f, 1.0f, 1.0f));
-            D_00337FE8.Colour.A *= alpha;
-            int count = boarder->Unknown5820.Unknown74.Unknown14;
-            for (int i = 0; i < 6; i++) {
-                const tHUDEntry& entry = *getEntry(D_00338198[i].Entry);
-                if (i < count) {
-                    func_001C0068(D_00338198[i].OnShape, entryX + entry.X, entryY + entry.Y, entry.Flags,
-                                  entry.ScaleX, entry.ScaleY);
-                } else {
-                    func_001C0068(D_00338198[i].OffShape, entryX + entry.X, entryY + entry.Y, entry.Flags,
-                                  entry.ScaleX, entry.ScaleY);
-                }
-            }
+        D_00295E90.func_0011ED18(4);
+        D_0028AD30.setColour(meterAlpha, 1.0f, 1.0f, 1.0f);
+        {
+            const tHUDEntry& part = hudEntry(13);
+            func_001A90B8(this, 0x25, part.Unknown08, x + part.Unknown00, y + part.Unknown04, part.Unknown0C,
+                          part.Unknown10);
+        }
+        {
+            const tHUDEntry& part = hudEntry(14);
+            func_001A90B8(this, 0x25, part.Unknown08, x + part.Unknown00, y + part.Unknown04, part.Unknown0C,
+                          part.Unknown10);
+        }
+        D_00295E90.func_0011ED18(5);
+        {
+            const tHUDEntry& part = hudEntry(9);
+            func_001A90B8(this, 0x3D, part.Unknown08, x + part.Unknown00, y + part.Unknown04, part.Unknown0C,
+                          part.Unknown10);
+        }
+        {
+            const tHUDEntry& part = hudEntry(10);
+            func_001A90B8(this, 0x3C, part.Unknown08, x + part.Unknown00, y + part.Unknown04, part.Unknown0C,
+                          part.Unknown10);
+        }
+        {
+            const tHUDEntry& part = hudEntry(11);
+            func_001A90B8(this, 0x3B, part.Unknown08, x + part.Unknown00, y + part.Unknown04, part.Unknown0C,
+                          part.Unknown10);
+        }
+        const tHUDEntry& icon = hudEntry(12);
+        float iconScale = icon.Unknown0C * rider->Unknown084;
+        func_001A90B8(this, 0x36, icon.Unknown08, x + icon.Unknown00, y + icon.Unknown04, iconScale, iconScale);
+        int shape;
+        if (last == -1) {
+            shape = 0x3A;
+        } else if (last < 6) {
+            shape = 0x39;
+        } else if (10 < last) {
+            shape = 0x37;
         } else {
-            rider->Unknown0C0 = false;
+            shape = 0x38;
         }
-        if (Unknown104 & 0x4000) {
-            if (rider->Unknown088 > 0.0f && !rider->Unknown0C0 && !rider->Unknown0A8) {
-                int frame = static_cast<int>(rider->Unknown088 * 14.0f) % 7;
-                const tHUDEntry& entry = *getEntry(16);
-                float entryX = x + entry.X;
-                float entryY = y + entry.Y;
-                int layer = graphics->func_001E9448();
-                graphics->func_001E9458(8);
-                if (D_00338008[last].Unknown08 == 0x12) {
-                    D_00337FE8.setColour(1.0f, 246.0f / 255.0f, 56.0f / 255.0f, 36.0f / 255.0f);
-                } else if (D_00338008[last].Unknown08 == 0x13) {
-                    D_00337FE8.setColour(1.0f, 243.0f / 255.0f, 168.0f / 255.0f, 16.0f / 255.0f);
-                } else {
-                    D_00337FE8.setColour(1.0f, 251.0f / 255.0f, 251.0f / 255.0f, 86.0f / 255.0f);
-                }
-                switch (frame) {
-                case 5:
-                case 6:
-                    {
-                        const tHUDEntry& part = *getEntry(21);
-                        func_001C0068(0x11, entryX + part.X, entryY + part.Y, part.Flags, part.ScaleX, part.ScaleY);
-                    }
-                case 4:
-                    {
-                        const tHUDEntry& part = *getEntry(20);
-                        func_001C0068(0x10, entryX + part.X, entryY + part.Y, part.Flags, part.ScaleX, part.ScaleY);
-                    }
-                case 3:
-                    {
-                        const tHUDEntry& part = *getEntry(19);
-                        func_001C0068(0xF, entryX + part.X, entryY + part.Y, part.Flags, part.ScaleX, part.ScaleY);
-                    }
-                case 2:
-                    {
-                        const tHUDEntry& part = *getEntry(18);
-                        func_001C0068(0xE, entryX + part.X, entryY + part.Y, part.Flags, part.ScaleX, part.ScaleY);
-                    }
-                case 1:
-                    {
-                        const tHUDEntry& part = *getEntry(17);
-                        func_001C0068(0xD, entryX + part.X, entryY + part.Y, part.Flags, part.ScaleX, part.ScaleY);
-                    }
-                case 0:
-                    break;
-                }
-                graphics->func_001E9458(layer);
+        D_0028AD30.setColour(meterAlpha, 1.0f, 1.0f, 1.0f);
+        func_001A90B8(this, shape, icon.Unknown08, x + icon.Unknown00, y + icon.Unknown04, iconScale, iconScale);
+        if (0.0f < rider->Unknown088) {
+            int frame = static_cast<int>(rider->Unknown088 * 14.0f) % 7;
+            D_00295E90.func_0011ED18(7);
+            switch (frame) {
+            case 6:
+            case 5: {
+                const tHUDEntry& part = hudEntry(19);
+                func_001A90B8(this, 0x35, part.Unknown08, x + part.Unknown00, y + part.Unknown04, part.Unknown0C,
+                              part.Unknown10);
+            }
+            case 4: {
+                const tHUDEntry& part = hudEntry(18);
+                func_001A90B8(this, 0x34, part.Unknown08, x + part.Unknown00, y + part.Unknown04, part.Unknown0C,
+                              part.Unknown10);
+            }
+            case 3: {
+                const tHUDEntry& part = hudEntry(17);
+                func_001A90B8(this, 0x33, part.Unknown08, x + part.Unknown00, y + part.Unknown04, part.Unknown0C,
+                              part.Unknown10);
+            }
+            case 2: {
+                const tHUDEntry& part = hudEntry(16);
+                func_001A90B8(this, 0x33, part.Unknown08, x + part.Unknown00, y + part.Unknown04, part.Unknown0C,
+                              part.Unknown10);
+            }
+            case 1: {
+                const tHUDEntry& part = hudEntry(15);
+                func_001A90B8(this, 0x32, part.Unknown08, x + part.Unknown00, y + part.Unknown04, part.Unknown0C,
+                              part.Unknown10);
+            }
+            case 0:
+                break;
             }
         }
     }
-    if (Unknown104 & 0x80) {
-        const tHUDEntry& entry = *getEntry(12);
-        D_00337FE8.setColour(alpha, 1.0f, 1.0f, 1.0f);
-        if (rider->Unknown0A4) {
-            func_001C0068(0x18, left + entry.X, top + entry.Y, entry.Flags, entry.ScaleX, entry.ScaleY);
-        }
+    if ((Unknown0F4 & 0x80) && rider->Unknown0A4) {
+        D_0028AD30.setColour(alpha, 1.0f, 1.0f, 1.0f);
+        const tHUDEntry& entry = hudEntry(7);
+        func_001A90B8(this, 0x43, entry.Unknown08, left + entry.Unknown00, top + entry.Unknown04, entry.Unknown0C,
+                      entry.Unknown10);
     }
-    if (Unknown104 & 0x100) {
-        int layer = graphics->func_001E9448();
-        float length = D_00337FB8.func_00197EF0()->Unknown38;
-        const tHUDEntry& bar = *getEntry(7);
-        const tHUDEntry& track = *getEntry(8);
-        graphics->func_001E9458(10);
-        D_00337FE8.setColour(alpha, 1.0f, 1.0f, 1.0f);
-        float x = left + bar.X + track.X;
-        float y = top + bar.Y + track.Y;
-        if (layout == 0 || layout == 1) {
-            func_001C0068(3, x, y, 0x48, track.ScaleX, bar.ScaleY);
-        } else {
-            func_001C0068(2, x, y, 0x40, bar.ScaleX, bar.ScaleY);
+    if (Unknown0F4 & 0x100) {
+        int side = 0;
+        float lapLength = D_0028ACF8.func_0019C4D0()->Unknown38;
+        switch (D_002C512C) {
+        case 2:
+            side = 1;
+            break;
+        case 0:
+        case 1:
+            break;
         }
-        for (int i = 0; i < D_00337C58->Unknown730->Unknown1C->getNumRiders(); i++) {
-            cBoarder* other = D_00337C58->Unknown730->func_001814A8(i);
-            if (other != boarder && length > 0.0f) {
-                float distance = rider->Unknown0C4[i] / 20000.0f;
+        const tHUDEntry& bar = hudEntry(6);
+        D_00295E90.func_0011ED18(8);
+        D_0028AD30.setColour(alpha, 1.0f, 1.0f, 1.0f);
+        if (!side) {
+            func_001A90B8(this, 0x27, bar.Unknown08, bar.Unknown00, bar.Unknown04 - 14.0f, bar.Unknown0C,
+                          bar.Unknown10);
+        } else {
+            func_001A90B8(this, 0x2A, bar.Unknown08, bar.Unknown00, bar.Unknown04 - 14.0f, bar.Unknown0C,
+                          bar.Unknown10);
+        }
+        for (int i = 0; i < D_002852F8.getGame()->Unknown1C->Unknown88; i++) {
+            cBoarder* other = D_002852F8.getGame()->func_00189B78(i);
+            if (other != boarder && 0.0f < lapLength) {
+                float distance = rider->Unknown0A8[i] / 20000.0f;
                 if (other->Unknown374 < 0.0f) {
                     distance = boarder->func_001055F8();
                 }
@@ -838,31 +838,27 @@ void cHUDOverlay::func_001BAAA8(int index, float top, float left, float width, f
                     float fade = (EA::Math::fAbs(distance) - 0.5f) * 2.0f;
                     if (fade < 0.0f) {
                         fade = alpha;
+                    } else if (1.0f < fade) {
+                        fade = 0.0f;
                     } else {
                         fade = (1.0f - fade) * alpha;
                     }
-                    D_00337FE8.setColour(fade, 1.0f, 1.0f, 1.0f);
-                    if (other->Unknown464->Unknown65 >= 0) {
-                        graphics->func_001E9458(9);
-                        if (layout == 2) {
-                            func_001C0068(1, x, y + offset, 0x40, bar.ScaleX, bar.ScaleY);
-                        } else if (layout == 1) {
-                            func_001C0068(4, x, y + offset, 0x48, bar.ScaleX, bar.ScaleY);
-                        }
+                    D_0028AD30.setColour(fade, 1.0f, 1.0f, 1.0f);
+                    if (reinterpret_cast<const signed char*>(other->Unknown464)[0x54] >= 0) {
+                        D_00295E90.func_0011ED18(7);
+                        func_001A90B8(this, side + 0x28, bar.Unknown08, bar.Unknown00,
+                                      bar.Unknown04 + offset - 14.0f, bar.Unknown0C, bar.Unknown10);
                     } else {
-                        graphics->func_001E9458(8);
-                        if (layout == 0 || layout == 2) {
-                            func_001C0068(5, x, y + offset, 0x40, bar.ScaleX, bar.ScaleY);
-                        } else {
-                            func_001C0068(6, x, y + offset, 0x48, bar.ScaleX, bar.ScaleY);
-                        }
+                        D_00295E90.func_0011ED18(6);
+                        func_001A90B8(this, side + 0x2B, bar.Unknown08, bar.Unknown00,
+                                      bar.Unknown04 + offset - 10.0f, bar.Unknown0C, bar.Unknown10);
                     }
                 }
             }
         }
-        graphics->func_001E9458(7);
-        for (int i = 0; i < NumMarkers; i++) {
-            float distance = rider->MarkerDistances[i] / 20000.0f;
+        D_00295E90.func_0011ED18(5);
+        for (int j = 0; j < NumMarkers; j++) {
+            float distance = rider->MarkerDistances[j] / 20000.0f;
             if (distance > -1.0f && distance < 1.0f) {
                 float offset = distance * 150.0f;
                 float fade;
@@ -873,302 +869,138 @@ void cHUDOverlay::func_001BAAA8(int index, float top, float left, float width, f
                 }
                 if (fade < 0.0f) {
                     fade = alpha;
-                } else if (fade > 1.0f) {
+                } else if (1.0f < fade) {
                     fade = 0.0f;
                 } else {
                     fade = (1.0f - fade) * alpha;
                 }
-                D_00337FE8.setColour(fade, 1.0f, 1.0f, 1.0f);
+                D_0028AD30.setColour(fade, 1.0f, 1.0f, 1.0f);
                 int shape = 0;
-                switch (MarkerTypes[i]) {
+                switch (MarkerTypes[j]) {
                 case 1:
-                    if (offset > 0.0f) {
+                    if (0.0f < offset) {
                         offset = 0.0f;
                     }
-                    shape = 7;
+                    shape = 0x2D;
                     break;
                 case 0:
-                    shape = 8;
-                    break;
                 case 2:
-                    shape = 8;
+                    shape = 0x2E;
                     break;
                 }
-                float markerX = left + bar.X + track.X;
-                float markerY = top + bar.Y + track.Y + offset;
-                switch (layout) {
+                switch (D_002C512C) {
                 case 0:
-                    func_001C0068(shape, markerX, markerY, 8, bar.ScaleX, bar.ScaleY);
-                    func_001C0068(shape, markerX, markerY, 1, bar.ScaleX, bar.ScaleY);
+                    func_001A90B8(this, shape, 8, bar.Unknown00, bar.Unknown04 + offset, bar.Unknown0C,
+                                  bar.Unknown10);
+                    func_001A90B8(this, shape, 0, bar.Unknown00, bar.Unknown04 + offset, bar.Unknown0C,
+                                  bar.Unknown10);
                     break;
                 case 1:
-                    func_001C0068(shape, markerX, markerY, 8, bar.ScaleX, bar.ScaleY);
+                    func_001A90B8(this, shape, 8, bar.Unknown00, bar.Unknown04 + offset, bar.Unknown0C,
+                                  bar.Unknown10);
                     break;
                 case 2:
-                    func_001C0068(shape, markerX, markerY, 1, bar.ScaleX, bar.ScaleY);
+                    func_001A90B8(this, shape, 0, bar.Unknown00, bar.Unknown04 + offset, bar.Unknown0C,
+                                  bar.Unknown10);
                     break;
                 }
             }
         }
-        graphics->func_001E9478(1, 0, 0.08f);
-        graphics->func_001E9458(layer);
-        D_00337FE8.setColour(alpha, 1.0f, 1.0f, 1.0f);
-        const tHUDEntry& end = *getEntry(9);
-        if (end.ScaleX > 0.0f) {
-            const tHUDEntry& otherEnd = *getEntry(11);
-            const tHUDEntry& middle = *getEntry(10);
-            float barX = left + bar.X;
-            float barY = top + bar.Y;
-            func_001C0068(9, barX + end.X, barY + end.Y, end.Flags, end.ScaleX, end.ScaleY);
-            func_001C0068(10, barX + middle.X, barY + middle.Y, middle.Flags, middle.ScaleX, middle.ScaleY);
-            func_001C0068(9, barX + otherEnd.X, barY + otherEnd.Y, otherEnd.Flags, otherEnd.ScaleX, otherEnd.ScaleY);
+        D_00295E90.func_0011ED18(4);
+        D_00295E90.func_0011ED28(1, 0, 0.08f);
+        D_0028AD30.setColour(alpha, 1.0f, 1.0f, 1.0f);
+        const tHUDEntry& icon = hudEntry(4);
+        if (0.0f < icon.Unknown0C) {
+            func_001A90B8(this, 0x25, icon.Unknown08, left + icon.Unknown00, top + icon.Unknown04, icon.Unknown0C,
+                          icon.Unknown10);
+            const tHUDEntry& second = hudEntry(5);
+            func_001A90B8(this, 0x25, second.Unknown08, left + second.Unknown00, top + second.Unknown04,
+                          second.Unknown0C, second.Unknown10);
         }
-        graphics->func_001E9478(1, 2, 0.08f);
+        D_00295E90.func_0011ED28(1, 2, 0.08f);
     }
-    if (D_00337C58->Unknown730->Unknown38->func_001A77F8()) {
+    if (D_002852F8.getGame()->Unknown38->func_001A3260()) {
         return;
     }
-    bool shown = false;
-    if (Unknown104 & 0x4000000) {
-        for (int i = 0; i < 12; i++) {
-            const tRiderScoreEvent& event = boarder->Unknown5820.getEvent(i);
-            if (event.Type == 15) {
-                char name[32];
-                char points[32];
-                float textX = width * 0.5f;
-                shown = true;
-                float nameY = 175.0f;
-                float pointsY = 225.0f;
-                float scale = 0.94f;
-                if (layout != 0) {
-                    scale = 0.6f;
-                }
-                float size = scale;
-                float fade = (1.0f - event.Time / event.Duration) * alpha;
-                float shift = getFont()->MaxCharHeight * (size - scale) * 0.5f;
-                int tier = boarder->Unknown5820.func_00156900(event.getValue());
-                if (tier == 2) {
-                    func_0017CCF8(name, appText(0xEB3));
-                } else if (tier == 3) {
-                    func_0017CCF8(name, appText(0xEB4));
-                } else if (tier == 4) {
-                    func_0017CCF8(name, appText(0xEB5));
-                } else if (tier >= 5) {
-                    func_0017CCF8(name, appText(0xEB6));
-                }
-                sprintf(points, "+%d", event.getValue());
-                float x = left + textX;
-                D_00337FE8.setColour(fade, 0.953f, 0.729f, 0.106f);
-                getFont()->func_0019D6E0(size, x, top + nameY - shift, name);
-                getFont()->func_0019D6E0(size, x - 15.0f, top + pointsY - shift, points);
-            }
-        }
-    }
-    bool shownSecond = false;
-    if (Unknown104 & 0x8000000) {
-        for (int i = 0; i < 12; i++) {
-            const tRiderScoreEvent& event = boarder->Unknown5820.getEvent(i);
-            if (event.Type == 16) {
-                char name[32];
-                char points[32];
-                float textX = width * 0.5f;
-                shownSecond = true;
-                float nameY = 175.0f;
-                float pointsY = 225.0f;
-                if (shown) {
-                    nameY = 275.0f;
-                    pointsY = 325.0f;
-                }
-                float scale = 0.94f;
-                if (layout != 0) {
-                    scale = 0.6f;
-                }
-                float size = scale;
-                float fade = (1.0f - event.Time / event.Duration) * alpha;
-                float shift = getFont()->MaxCharHeight * (size - scale) * 0.5f;
-                func_0017CCF8(name, appText(0xE94));
-                sprintf(points, "+%d", event.getValue());
-                float x = left + textX;
-                D_00337FE8.setColour(fade, 0.953f, 0.729f, 0.106f);
-                getFont()->func_0019D6E0(size, x, top + nameY - shift, name);
-                getFont()->func_0019D6E0(size, x - 15.0f, top + pointsY - shift, points);
-            }
-        }
-    }
-    if (Unknown104 & 0x10000000) {
-        if (!shown || !shownSecond) {
-            for (int i = 0; i < 12; i++) {
-                const tRiderScoreEvent& event = boarder->Unknown5820.getEvent(i);
-                if (event.Type == 4) {
-                    float textX = width * 0.5f;
-                    float textY = 210.0f;
-                    if (shown || shownSecond) {
-                        textY = 300.0f;
-                    }
-                    float scale = 1.0f;
-                    if (layout != 0) {
-                        scale = 0.7f;
-                    }
-                    float x = left + textX;
-                    float y = top + textY;
-                    D_00337FE8.setColour((1.0f - event.Time / event.Duration) * alpha, 0.953f, 0.729f, 0.106f);
-                    getFont()->func_0019D770(scale, x, y, appText(0xE93));
-                }
-            }
-        }
-    }
-    if (Unknown104 & 0x40000000) {
-        const tHUDEntry& entry = *getEntry(52);
-        for (int i = 0; i < 12; i++) {
-            if (boarder->Unknown5820.getEvent(i).Type == 17) {
-                float x = entry.X;
-                float y = entry.Y;
-                float scale = entry.ScaleX;
-                int layer = graphics->func_001E9448();
-                graphics->func_001E9458(7);
-                D_00337FE8.func_0014EEE8(tARGB(1.0f, 1.0f, 1.0f, 1.0f));
-                D_00337FE8.Colour.A = alpha;
-                func_001C0068(0x35, x, y, 0x60, scale, scale);
-                graphics->func_001E9458(layer);
-            }
-        }
-    }
-    if (Unknown104 & 0x10000) {
-        const tHUDEntry& entry = *getEntry(30);
+    if (Unknown0F4 & 0x2000) {
+        const tHUDEntry& total = hudEntry(21);
         if (rider->Unknown008 > 0) {
-            float scale = entry.ScaleX;
-            if (Unknown104 & 0x2000000) {
-                float y = top + entry.Y;
-                float x = left + entry.X;
-                int layer = graphics->func_001E9448();
-                if (rider->Unknown008 < D_00338120[0].Points) {
-                    rider->Unknown0B4 = 0;
-                    rider->Unknown0B8 = 0.0f;
-                }
-                tARGB colour;
-                int level = func_0019E7A0(rider->Unknown008, &colour);
-                if (level != rider->Unknown0B4) {
-                    if (rider->Unknown0B8 != 0.0f) {
-                        rider->Unknown0BC = D_00337C58->Unknown10 - rider->Unknown0B8 / 0.8f * 18.0f;
-                    } else {
-                        rider->Unknown0B8 = 0.0f;
-                        rider->Unknown0BC = D_00337C58->Unknown10;
-                    }
-                    rider->Unknown0B4 = level;
-                } else {
-                    float age = D_00337C58->Unknown10 - rider->Unknown0BC;
-                    if (age <= 36.0f) {
-                        if (age < 18.0f) {
-                            rider->Unknown0B8 = scale * 0.8f * age / 18.0f;
-                        } else {
-                            rider->Unknown0B8 = scale * 0.8f * (1.0f - (age - 18.0f) / 36.0f);
-                        }
-                    } else {
-                        rider->Unknown0B8 = 0.0f;
-                    }
-                }
-                scale += rider->Unknown0B8;
-                D_00337FE8.setColour(alpha, 1.0f, 1.0f, 1.0f);
-                graphics->func_001E9458(layer + 2);
-                float textWidth = func_001A82E8(this, rider->Unknown008, entry.Flags, x, y, scale, 0.0f);
-                graphics->func_001E9458(layer);
-                D_00337FE8.setColour(alpha * colour.A, colour.R, colour.G, colour.B);
-                float boxHeight = getFont()->MaxCharHeight * scale + scale * 14.0f;
-                float endWidth = static_cast<tOverlayRecord*>(func_001C0020(0x38))->ScaleX + boxHeight * 0.37f;
-                y -= scale * 7.0f;
-                func_001FC728(func_001C0020(0x3A), x, y, textWidth, boxHeight, 0x20, textWidth, 1.0f);
-                func_001FC178(func_001C0020(0x38), x - textWidth * 0.5f, y, endWidth, boxHeight, 8);
-                func_001FC178(func_001C0020(0x39), x + textWidth * 0.5f, y, endWidth, boxHeight, 0);
-            } else {
-                D_00337FE8.setColour(alpha, 1.0f, 1.0f, 1.0f);
-                func_001A82E8(this, rider->Unknown008, entry.Flags, left + entry.X, top + entry.Y, scale, 0.0f);
-            }
-        } else {
-            rider->Unknown0B4 = -1;
+            D_0028AD30.setColour(alpha, 1.0f, 1.0f, 1.0f);
+            func_001A8E10(this, 0, rider->Unknown008, total.Unknown08, left + total.Unknown00, top + total.Unknown04,
+                          total.Unknown0C, total.Unknown0C, 0.0f);
         }
         if (boarder->Unknown418 < 0) {
-            for (int i = 0; i < 12; i++) {
-                const tRiderScoreEvent& event = boarder->Unknown5820.getEvent(i);
-                if (event.getType() == 2 || event.getType() == 3) {
+            const tHUDScoreEvent* events =
+                reinterpret_cast<const tHUDScoreEvent*>(reinterpret_cast<const char*>(boarder) + 0x8470);
+            for (int i = 9; i >= 0; i--) {
+                const tHUDScoreEvent& event = *events;
+                int type = event.Type;
+                if (type == 2 || type == 3) {
                     float time = event.Time / event.Duration;
-                    const tHUDEntry& target = *getEntry(4);
-                    float path = time * time + time;
-                    float x = left + entry.X + (target.X - entry.X) * path;
-                    float scale = 1.0f - time * 0.5f;
-                    scale *= rider->Unknown084 * entry.ScaleY * entry.ScaleX;
-                    float y = top + entry.Y + (target.Y - entry.Y) * path;
-                    float fade = (1.0f - time) * alpha;
-                    if (event.getType() == 3) {
-                        D_00337FE8.setColour(fade, 1.0f, 0.5f, 0.5f);
+                    const tHUDEntry& target = hudEntry(23);
+                    float x = left + total.Unknown00 + (target.Unknown00 - total.Unknown00) * time;
+                    float y = top + total.Unknown04 + (target.Unknown04 - total.Unknown04) * time;
+                    float scale = (1.0f - time * 0.5f) * (rider->Unknown084 * total.Unknown10);
+                    if (type == 3) {
+                        D_0028AD30.setColour((1.0f - time) * alpha, 1.0f, 0.5f, 0.5f);
                     } else {
-                        D_00337FE8.setColour(fade, 1.0f, 1.0f, 1.0f);
+                        D_0028AD30.setColour((1.0f - time) * alpha, 1.0f, 1.0f, 1.0f);
                     }
-                    int layer = graphics->func_001E9448();
-                    if (Unknown104 & 0x2000000) {
-                        graphics->func_001E9458(layer + 2);
-                    }
-                    float textWidth = func_001A82E8(this, event.getValue(), entry.Flags, x, y, scale, 0.0f);
-                    if (Unknown104 & 0x2000000) {
-                        tARGB colour;
-                        graphics->func_001E9458(layer);
-                        func_0019E7A0(event.Unknown10, &colour);
-                        D_00337FE8.setColour(fade * colour.A, colour.R, colour.G, colour.B);
-                        float boxHeight = getFont()->MaxCharHeight * scale + scale * 14.0f;
-                        float endWidth = static_cast<tOverlayRecord*>(func_001C0020(0x38))->ScaleX + boxHeight * 0.37f;
-                        y -= scale * 7.0f;
-                        func_001FC178(func_001C0020(0x3A), x, y, textWidth, boxHeight, 0x20);
-                        func_001FC178(func_001C0020(0x38), x - textWidth * 0.5f, y, endWidth, boxHeight, 8);
-                        func_001FC178(func_001C0020(0x39), x + textWidth * 0.5f, y, endWidth, boxHeight, 0);
-                    }
-                } else if (event.getType() == 1) {
+                    func_001A8E10(this, 1, event.Unknown4, total.Unknown08, x, y, total.Unknown0C * scale,
+                                  total.Unknown0C * scale, 0.0f);
+                } else if (type == 1) {
                     float time = event.Time / event.Duration;
-                    D_00337FE8.setColour((1.0f - time) * alpha, 1.0f, 1.0f, 1.0f);
-                    func_001A82E8(this, event.getValue(), entry.Flags, left + entry.X, top + entry.Y, entry.ScaleX, time);
-                } else if (event.getType() == 14) {
+                    D_0028AD30.setColour((1.0f - time) * alpha, 1.0f, 1.0f, 1.0f);
+                    func_001A8E10(this, 0, event.Unknown4, total.Unknown08, left + total.Unknown00,
+                                  top + total.Unknown04, total.Unknown0C, total.Unknown0C, time);
+                } else if (type == 14) {
                     float time = event.Time / event.Duration;
-                    const tHUDEntry& target = *getEntry(41);
-                    float scale = target.ScaleX + time * 0.75f;
-                    float x = left + target.X;
-                    float y = top + target.Y;
-                    D_00337FE8.setColour((1.0f - time) * alpha, 1.0f, 1.0f, 1.0f);
-                    getFont()->func_0019D770(scale, x, y, appText(0xE41));
+                    const tHUDEntry& target = hudEntry(35);
+                    D_0028AD30.setColour((1.0f - time) * alpha, 1.0f, 1.0f, 1.0f);
+                    float scale = target.Unknown0C + time * 0.75f;
+                    func_001A90B8(this, 0x24, target.Unknown08, left + target.Unknown00, top + target.Unknown04,
+                                  scale, scale);
                 }
+                events++;
             }
         }
     }
-    if (Unknown104 & 0x400000) {
-        for (int i = 0; i < 12; i++) {
-            const tRiderScoreEvent& event = boarder->Unknown5820.getEvent(i);
-            const tHUDEntry& entry = *getEntry(13);
-            if (event.Type == 11) {
-                float time = event.Time / event.Duration * 2.0f;
-                float x = left + entry.X;
-                float y = top + entry.Y;
+    if (Unknown0F4 & 0x80000) {
+        const tHUDScoreEvent* events =
+            reinterpret_cast<const tHUDScoreEvent*>(reinterpret_cast<const char*>(boarder) + 0x8470);
+        for (int i = 9; i >= 0; i--) {
+            const tHUDEntry& entry = hudEntry(8);
+            if (events->Type == 11) {
+                float time = events->Time / events->Duration * 2.0f;
+                float x = left + entry.Unknown00;
+                float y = top + entry.Unknown04;
                 if (time < 1.0f) {
-                    D_00337FE8.setColour((1.0f - time) * alpha, 0.0f, 1.0f, 1.0f);
-                    getFont()->func_0019D770(entry.ScaleX, x, y, appText(0xE59));
+                    D_0028AD30.setColour((1.0f - time) * alpha, 1.0f, 1.0f, 1.0f);
+                    func_001A90B8(this, 0xD, entry.Unknown08, x, y, scaleX, scaleY);
                 }
-            } else if (event.Type == 10) {
-                float time = event.Time / event.Duration * 2.0f;
-                float x = left + entry.X;
-                float y = top + entry.Y;
+            } else if (events->Type == 10) {
+                float time = events->Time / events->Duration * 2.0f;
+                float x = left + entry.Unknown00;
+                float y = top + entry.Unknown04;
                 if (time < 1.0f) {
-                    D_00337FE8.setColour((1.0f - time) * alpha, 1.0f, 1.0f, 1.0f);
-                    getFont()->func_0019D770(entry.ScaleX, x, y, appText(0xE40));
+                    D_0028AD30.setColour((1.0f - time) * alpha, 1.0f, 1.0f, 1.0f);
+                    func_001A90B8(this, 0xC, entry.Unknown08, x, y, scaleX, scaleY);
                 }
             }
+            events++;
         }
     }
-    if (Unknown104 & 0x800000) {
+    if (Unknown0F4 & 0x100000) {
         if (!boarder->func_0010A100() && boarder->Unknown418 < 0) {
-            float time = D_00337C58->Unknown730->Unknown1C->Unknown08;
-            if (time < 11.0f && time > 1.0f) {
-                const tHUDEntry& entry = *getEntry(40);
+            float time = D_002852F8.getGame()->Unknown1C->Unknown08;
+            if (time < 11.0f && 1.0f < time) {
+                const tHUDEntry& entry = hudEntry(34);
                 int seconds = EA::Math::floatToInt(time);
-                float part = time - seconds;
-                D_00337FE8.setColour(part * alpha, 230.0f / 255.0f, 24.0f / 255.0f, 24.0f / 255.0f);
-                func_001A82E8(this, seconds, entry.Flags, left + entry.X, top + entry.Y, entry.ScaleX + (1.0f - part),
-                              0.0f);
+                float part = time - static_cast<float>(seconds);
+                D_0028AD30.setColour(part * alpha, 230.0f / 255.0f, 24.0f / 255.0f, 24.0f / 255.0f);
+                float scale = entry.Unknown0C + (1.0f - part);
+                func_001A8E10(this, 0, seconds, entry.Unknown08, left + entry.Unknown00, top + entry.Unknown04,
+                              scale, scale, 0.0f);
             }
         }
     }
