@@ -5,6 +5,7 @@
 #include "string.h"
 #include "realmem.h"
 #include "bx/appman.h"
+#include "eekernel.h"
 #include "main/game.h"
 
 #ifdef SKIP_ASM
@@ -12,6 +13,18 @@
 extern "C" void func_0023BD40(int count, int* keys, int* temp);
 // The game's printf.
 void func_0018AC08(const char* format, ...);
+extern "C" char* func_0025C0C8(char* dest, const char* src, int count); // strncpy
+
+// Descriptive name: the power of two a texture size is, or -1 (only sizes up to 512 are valid).
+static inline int sizeLog2(int size)
+{
+    for (int i = 0, bit = 1; i < 10; i++, bit <<= 1) {
+        if (size == bit) {
+            return i;
+        }
+    }
+    return -1;
+}
 #endif
 
 INCLUDE_ASM("render/bxps2tex", Init__10cPS2TexMan);
@@ -44,6 +57,7 @@ void cPS2TexMan::Init()
 #endif
 
 INCLUDE_ASM("render/bxps2tex", func_001CF988__10cPS2TexMan);
+// Not decompiled: sets the texture filter bias from the course (0x228 bytes).
 
 INCLUDE_ASM("render/bxps2tex", Purge__10cPS2TexMan);
 #ifdef SKIP_ASM
@@ -73,6 +87,7 @@ void cPS2TexMan::Purge()
 #endif
 
 INCLUDE_ASM("render/bxps2tex", AddTexture__10cPS2TexManPCcUiUiUiiT1T1i14eGMTexLockType);
+// Not decompiled: SSX Tricky's draft below does not fit this game's arguments.
 #if 0 // SSX Tricky's source: does not compile against this game's headers yet
 // Descriptive name: the power of two a texture size is, or -1 (only sizes up to 512 are valid).
 static inline int sizeLog2(int size)
@@ -123,7 +138,6 @@ int cPS2TexMan::AddTexture(const char* data, unsigned int width, unsigned int he
         LoadTextures[NumLoadTextures].Unknown00 = lockType;
         LoadTextures[NumLoadTextures].Unknown40 = 0;
         LoadTextures[NumLoadTextures].Unknown44 = GM_TEXTYPE_WINDOW;
-        LoadTextures[NumLoadTextures].Unknown3C = false;
         LoadTextures[NumLoadTextures].Unknown0C = pages;
         LoadTextures[NumLoadTextures].Unknown28 = new (name, Unknown18) char[size + 0x7F];
         LoadTextures[NumLoadTextures].Data = reinterpret_cast<char*>(
@@ -149,7 +163,6 @@ int cPS2TexMan::AddTexture(const char* data, unsigned int width, unsigned int he
         LoadTextures[NumLoadTextures].Unknown00 = lockType;
         LoadTextures[NumLoadTextures].Unknown40 = 0;
         LoadTextures[NumLoadTextures].Unknown44 = GM_TEXTYPE_WINDOW;
-        LoadTextures[NumLoadTextures].Unknown3C = false;
         LoadTextures[NumLoadTextures].Unknown0C = pages;
         LoadTextures[NumLoadTextures].Unknown28 = new (name, Unknown18) char[size + 0x7F];
         LoadTextures[NumLoadTextures].Data = reinterpret_cast<char*>(
@@ -176,8 +189,7 @@ int cPS2TexMan::AddTexture(const char* data, unsigned int width, unsigned int he
             LoadTextures[NumLoadTextures].Unknown00 = lockType;
             LoadTextures[NumLoadTextures].Unknown40 = 0;
             LoadTextures[NumLoadTextures].Unknown44 = GM_TEXTYPE_WINDOW;
-            LoadTextures[NumLoadTextures].Unknown3C = false;
-            LoadTextures[NumLoadTextures].Unknown0C = pages;
+                LoadTextures[NumLoadTextures].Unknown0C = pages;
             LoadTextures[NumLoadTextures].Unknown28 = new (name, Unknown18) char[size + 0x7F];
             LoadTextures[NumLoadTextures].Data = reinterpret_cast<char*>(
                 (reinterpret_cast<unsigned int>(LoadTextures[NumLoadTextures].Unknown28) + 0x7F) & ~0x7F);
@@ -206,12 +218,13 @@ int cPS2TexMan::AddTexture(const char* data, unsigned int width, unsigned int he
 #endif
 
 INCLUDE_ASM("render/bxps2tex", AddLockedFrameTexture__10cPS2TexManiii);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+// 91.8%: the format switch is laid out in another order, and the first member stores use other registers
+#ifdef SKIP_ASM
 int cPS2TexMan::AddLockedFrameTexture(int width, int height, int texelFormat)
 {
     switch (texelFormat) {
-    case 2: {
-        strncpy(LoadTextures[NumLoadTextures].Name, "LOCK", 5);
+    case 1: {
+        func_0025C0C8(LoadTextures[NumLoadTextures].Name, "LOCK", 5);
         LoadTextures[NumLoadTextures].Width = width;
         LoadTextures[NumLoadTextures].WidthLog2 = sizeLog2(width);
         LoadTextures[NumLoadTextures].Height = height;
@@ -219,7 +232,7 @@ int cPS2TexMan::AddLockedFrameTexture(int width, int height, int texelFormat)
         int size = width * height * 2;
         int pages = (size + 0xFF) / 256;
         LoadTextures[NumLoadTextures].TexelFormat = 2;
-        LoadTextures[NumLoadTextures].Unknown48 = GM_TEXTYPE_LOCKED8H;
+        LoadTextures[NumLoadTextures].Unknown48 = GM_TEXTYPE_WINDOW;
         LoadTextures[NumLoadTextures].Unknown4C = 1;
         LoadTextures[NumLoadTextures].Unknown50 = 0;
         LoadTextures[NumLoadTextures].Unknown54 = 0;
@@ -227,7 +240,6 @@ int cPS2TexMan::AddLockedFrameTexture(int width, int height, int texelFormat)
         LoadTextures[NumLoadTextures].Unknown00 = GM_TEXTYPE_WINDOW;
         LoadTextures[NumLoadTextures].Unknown40 = 0;
         LoadTextures[NumLoadTextures].Unknown44 = GM_TEXTYPE_WINDOW;
-        LoadTextures[NumLoadTextures].Unknown3C = false;
         LoadTextures[NumLoadTextures].Unknown0C += pages;
         LoadTextures[NumLoadTextures].Unknown28 = 0;
         LoadTextures[NumLoadTextures].Data = 0;
@@ -235,8 +247,8 @@ int cPS2TexMan::AddLockedFrameTexture(int width, int height, int texelFormat)
         LoadTextures[NumLoadTextures].Palette = 0;
         break;
     }
-    case 0: {
-        strncpy(LoadTextures[NumLoadTextures].Name, "LOCK", 5);
+    case 3: {
+        func_0025C0C8(LoadTextures[NumLoadTextures].Name, "LOCK", 5);
         LoadTextures[NumLoadTextures].Width = width;
         LoadTextures[NumLoadTextures].WidthLog2 = sizeLog2(width);
         LoadTextures[NumLoadTextures].Height = height;
@@ -244,7 +256,7 @@ int cPS2TexMan::AddLockedFrameTexture(int width, int height, int texelFormat)
         int size = width * height * 4;
         int pages = (size + 0xFF) / 256;
         LoadTextures[NumLoadTextures].TexelFormat = 0;
-        LoadTextures[NumLoadTextures].Unknown48 = GM_TEXTYPE_LOCKED8H;
+        LoadTextures[NumLoadTextures].Unknown48 = GM_TEXTYPE_WINDOW;
         LoadTextures[NumLoadTextures].Unknown4C = 1;
         LoadTextures[NumLoadTextures].Unknown50 = 0;
         LoadTextures[NumLoadTextures].Unknown54 = 0;
@@ -252,7 +264,6 @@ int cPS2TexMan::AddLockedFrameTexture(int width, int height, int texelFormat)
         LoadTextures[NumLoadTextures].Unknown00 = GM_TEXTYPE_WINDOW;
         LoadTextures[NumLoadTextures].Unknown40 = 0;
         LoadTextures[NumLoadTextures].Unknown44 = GM_TEXTYPE_WINDOW;
-        LoadTextures[NumLoadTextures].Unknown3C = false;
         LoadTextures[NumLoadTextures].Unknown0C += pages;
         LoadTextures[NumLoadTextures].Unknown28 = 0;
         LoadTextures[NumLoadTextures].Data = 0;
@@ -269,7 +280,8 @@ int cPS2TexMan::AddLockedFrameTexture(int width, int height, int texelFormat)
 #endif
 
 INCLUDE_ASM("render/bxps2tex", AddFrameTargetPacket__10cPS2TexManiRPUl);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+// 39.2%: SSX Tricky's draft, not yet worked on; the packet here differs
+#ifdef SKIP_ASM
 void cPS2TexMan::AddFrameTargetPacket(int textureId, unsigned long*& packet)
 {
     unsigned long* p = packet;
@@ -293,7 +305,8 @@ void cPS2TexMan::AddFrameTargetPacket(int textureId, unsigned long*& packet)
 #endif
 
 INCLUDE_ASM("render/bxps2tex", AddClearPacket__10cPS2TexManiRC5tARGBRPUl);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+// 59.5%: SSX Tricky's draft, not yet worked on; the packet here differs
+#ifdef SKIP_ASM
 void cPS2TexMan::AddClearPacket(int textureId, const tARGB& colour, unsigned long*& packet)
 {
     unsigned long* p = packet;
@@ -331,25 +344,30 @@ void cPS2TexMan::AddClearPacket(int textureId, const tARGB& colour, unsigned lon
 #endif
 
 INCLUDE_ASM("render/bxps2tex", SetNewTextureData__10cPS2TexManPCcT1i);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+// 95.7%: retail saves the clut argument and loads the format constant earlier
+#ifdef SKIP_ASM
 void cPS2TexMan::SetNewTextureData(const char* data, const char* clut, int textureId)
 {
+    ASSERT(clut != 0);
+    ASSERT(LoadTextures == 0);
+    ASSERT(textureId < NumTextures);
+    ASSERT(Textures[textureId].Unknown48);
+    int bytes;
     switch (Textures[textureId].TexelFormat) {
     case 0:
-        MEM_copy(Textures[textureId].Data, data, Textures[textureId].Width * Textures[textureId].Height * 4);
+        bytes = 4;
         break;
     case 2:
-        MEM_copy(Textures[textureId].Data, data, Textures[textureId].Width * Textures[textureId].Height * 2);
+        bytes = 2;
         break;
     case 19:
-        if (Textures[textureId].Unknown3C) {
-            Swizzle8(Textures[textureId].Width, Textures[textureId].Height, const_cast<char*>(data),
-                    Textures[textureId].Data);
-        } else {
-            MEM_copy(Textures[textureId].Data, data, Textures[textureId].Width * Textures[textureId].Height);
-        }
+        bytes = 1;
+        break;
+    default:
+        bytes = 0;
         break;
     }
+    MEM_copy(Textures[textureId].Data, data, Textures[textureId].Width * Textures[textureId].Height * bytes);
     if (Unknown70 == textureId) {
         Unknown70 = -1;
     }
@@ -385,6 +403,7 @@ extern char D_003CE820[0x2000];      // room for the block sizes and the blocks
 extern tPS2TexSlot D_003D0820[80]; // the slot list
 
 INCLUDE_ASM("render/bxps2tex", func_001D0DF8__10cPS2TexManiiii);
+// Not decompiled: divides the GS memory among the textures (0x13D8 bytes; SSX Tricky's draft below).
 #if 0 // SSX Tricky's source: does not compile against this game's headers yet
 // Divides the GS memory from a, b blocks long, up among the textures, and uploads the locked ones. c is the start of
 // the 32 bit buffers whose high 8 bits hold 8 bit textures and d their size.
@@ -982,7 +1001,8 @@ int cPS2TexMan::func_001D2548(int skip)
 #endif
 
 INCLUDE_ASM("render/bxps2tex", func_001D25F8__10cPS2TexManiiRPUl);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+// 98.1%: the order of the last mipmap register writes
+#ifdef SKIP_ASM
 int cPS2TexMan::func_001D25F8(int textureId, int slot, unsigned long*& packet)
 {
     tPS2TexEntry* texture = &Textures[textureId];
@@ -1092,8 +1112,8 @@ int cPS2TexMan::func_001D25F8(int textureId, int slot, unsigned long*& packet)
     packet = q + 3;
     if (texture->Unknown40) {
         q[3] = MipAddresses[texture->Unknown44];
-        q[4] = miptbp;
         packet = q + 5;
+        q[4] = miptbp;
     }
     return result;
 }
@@ -1106,7 +1126,8 @@ static inline unsigned long& scratchpad(int offset)
 }
 
 INCLUDE_ASM("render/bxps2tex", func_001D2990__10cPS2TexManii);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+// 76.3%: SSX Tricky's draft, not yet worked on
+#ifdef SKIP_ASM
 void cPS2TexMan::func_001D2990(int textureId, int address)
 {
     tPS2TexEntry* texture = &Textures[textureId];
@@ -1167,7 +1188,8 @@ void cPS2TexMan::func_001D2990(int textureId, int address)
 #endif
 
 INCLUDE_ASM("render/bxps2tex", func_001D2B88__10cPS2TexManiRPUli);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+// 64.1%: SSX Tricky's draft, not yet worked on
+#ifdef SKIP_ASM
 void cPS2TexMan::func_001D2B88(int textureId, unsigned long*& packet, int value)
 {
     tPS2TexEntry* texture = &Textures[textureId];
@@ -1449,6 +1471,7 @@ void cPS2DrawStateMan::func_001D3518(int a, int b)
 #endif
 
 INCLUDE_ASM("render/bxps2tex", func_001D3530);
+// Not decompiled: this game only (0x214 bytes).
 
 INCLUDE_ASM("render/bxps2tex", func_001D3748__16cPS2DrawStateManPC11tWindowRect);
 #ifdef SKIP_ASM
@@ -1482,6 +1505,7 @@ void cPS2DrawStateMan::func_001D37B0(int textureA, int textureB)
 #endif
 
 INCLUDE_ASM("render/bxps2tex", func_001D3828);
+// Not decompiled: this game only (0x1B8 bytes).
 
 INCLUDE_ASM("render/bxps2tex", func_001D39E8__16cPS2DrawStateManPUlT1i);
 #ifdef SKIP_ASM
@@ -1576,6 +1600,7 @@ void cPS2DrawStateMan::func_001D3CA8(unsigned long*& packet)
 #endif
 
 INCLUDE_ASM("render/bxps2tex", func_001D3DD8__16cPS2DrawStateManP14tDrawStateNodeiiRPUl);
+// Not decompiled: applies a draw state (0x5E8 bytes).
 
 INCLUDE_ASM("render/bxps2tex", func_001D43C0__16cPS2DrawStateManiRPUl);
 #ifdef SKIP_ASM
@@ -1601,19 +1626,21 @@ void cPS2DrawStateMan::func_001D43C0(int window, unsigned long*& packet)
 #endif
 
 INCLUDE_ASM("render/bxps2tex", func_001D44D0__16cPS2DrawStateManiiRPUl);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+// 0.0% (624 bytes of 632): the shared tail of the cases is placed after the last case, retail has it after the first
+#ifdef SKIP_ASM
 void cPS2DrawStateMan::func_001D44D0(int mode, int context, unsigned long*& packet)
 {
     int reg;
     switch (context) {
+    default:
+        reg = 0x42;
+        ASSERT(0);
+        break;
     case 1:
         reg = 0x42;
         break;
     case 2:
         reg = 0x43;
-        break;
-    default:
-        reg = 0x42;
         break;
     }
     switch (mode) {
@@ -1739,19 +1766,20 @@ void cPS2DrawStateMan::func_001D44D0(int mode, int context, unsigned long*& pack
 #endif
 
 INCLUDE_ASM("render/bxps2tex", func_001D4748__16cPS2DrawStateManiiRPUl);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+#ifdef SKIP_ASM
 void cPS2DrawStateMan::func_001D4748(int mode, int context, unsigned long*& packet)
 {
     int reg;
     switch (context) {
+    default:
+        reg = 8;
+        ASSERT(0);
+        break;
     case 1:
         reg = 8;
         break;
     case 2:
         reg = 9;
-        break;
-    default:
-        reg = 8;
         break;
     }
     unsigned long* p = packet;
@@ -1770,19 +1798,20 @@ void cPS2DrawStateMan::func_001D4748(int mode, int context, unsigned long*& pack
 #endif
 
 INCLUDE_ASM("render/bxps2tex", func_001D4800__16cPS2DrawStateManiiRPUl);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+#ifdef SKIP_ASM
 void cPS2DrawStateMan::func_001D4800(int mode, int context, unsigned long*& packet)
 {
     int reg;
     switch (context) {
+    default:
+        reg = 0x4E;
+        ASSERT(0);
+        break;
     case 1:
         reg = 0x4E;
         break;
     case 2:
         reg = 0x4F;
-        break;
-    default:
-        reg = 0x4E;
         break;
     }
     unsigned long* p = packet;
@@ -1805,19 +1834,20 @@ void cPS2DrawStateMan::func_001D4800(int mode, int context, unsigned long*& pack
 #endif
 
 INCLUDE_ASM("render/bxps2tex", func_001D48C8__16cPS2DrawStateManiiifRPUl);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+#ifdef SKIP_ASM
 void cPS2DrawStateMan::func_001D48C8(int depthTest, int alphaTest, int context, float reference, unsigned long*& packet)
 {
     int reg;
     switch (context) {
+    default:
+        reg = 0x47;
+        ASSERT(0);
+        break;
     case 1:
         reg = 0x47;
         break;
     case 2:
         reg = 0x48;
-        break;
-    default:
-        reg = 0x47;
         break;
     }
     int alphaMethod;
@@ -1861,6 +1891,7 @@ void cPS2DrawStateMan::func_001D48C8(int depthTest, int alphaTest, int context, 
 #endif
 
 INCLUDE_ASM("render/bxps2tex", func_001D49E8__16cPS2DrawStateManiiiRPUl);
+// Not decompiled: sends a microprogram and its constants (0x10B0 bytes; SSX Tricky's draft below).
 #if 0 // SSX Tricky's source: does not compile against this game's headers yet
 // 91.2%, see doc/problematic_functions.md
 // The patch shaders' VU1 programs (DMA chains).

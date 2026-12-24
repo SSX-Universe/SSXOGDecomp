@@ -62,13 +62,13 @@ struct tPS2TexEntry {
     /* 0x30 */ int Slot; // its slot in the manager's slot list, or -1
     /* 0x34 */ char* Unknown34; // freed with the texture
     /* 0x38 */ char* Palette;
-    /* 0x3C */ bool Unknown3C; // the data is swizzled
-    /* 0x40 */ int Unknown40;
-    /* 0x44 */ eGMTexLockType Unknown44;
-    /* 0x48 */ eGMTexLockType Unknown48;
-    /* 0x4C */ int Unknown4C;
-    /* 0x50 */ int Unknown50;
-    /* 0x54 */ float Unknown58; // how much the texture is wanted (Tricky's offset 0x58); it decays each update
+    /* 0x3C */ int Unknown40; // Tricky's members from here on are 4 lower (its swizzle flag is not here)
+    /* 0x40 */ eGMTexLockType Unknown44;
+    /* 0x44 */ eGMTexLockType Unknown48;
+    /* 0x48 */ int Unknown4C;
+    /* 0x4C */ int Unknown50;
+    /* 0x50 */ int Unknown54;
+    /* 0x54 */ float Unknown58; // how much the texture is wanted; it decays each update
 };
 
 // One block of GS memory in the manager's block table (0x14 bytes).
