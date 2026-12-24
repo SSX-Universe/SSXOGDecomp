@@ -281,6 +281,7 @@ func_001129E8__8cBoarderRC8t4Vectorf = 0x001129E8; //type:func
 func_00112BD8__8cBoarder = 0x00112BD8; // type:func
 func_00113040__8cBoarder = 0x00113040; // type:func
 func_001148C8__8cBoarderfR8t4VectorT2 = 0x001148C8; // type:func tricky
+func_00114F78__8cBoarderRC8t4VectorRfT2 = 0x00114F78; // type:func
 func_00115308__8cBoarder = 0x00115308; //type:func
 _GLOBAL_$I$func_00111F98__8cBoarder = 0x001153C8; // type:func
 func_00115420__14cUnknown151980f = 0x00115420; //type:func

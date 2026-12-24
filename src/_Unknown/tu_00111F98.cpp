@@ -19,7 +19,8 @@
 
 // What this file reads of a rider's entry.
 struct tUnitEntry {
-    char Unknown00[0x17];
+    char Unknown00[0x16];
+    unsigned char Unknown16;
     unsigned char Unknown17;
     char Unknown18[0x10];
     int Unknown28;
@@ -27,6 +28,13 @@ struct tUnitEntry {
     float Unknown48;
 };
 t4Vector func_00112510(const t4Vector& v, const t4Vector& fallback);
+extern "C" int func_00150F70(cUnknown151980* self, int kind);
+static inline bool isClipType(int clip, int type) { return D_002AC2C0[clip].Unknown04 == type; }
+// Descriptive name: whether a rail or a wall isn't what the rider touched.
+static inline bool isLandable(int surface)
+{
+    return surface != 6 && surface != 9 && surface != 10;
+}
 float func_00218240(float angle); // the sine
 float func_00218328(float angle); // the cosine
 
@@ -219,7 +227,48 @@ INCLUDE_ASM("_Unknown/tu_00111F98", func_00114270);
 
 INCLUDE_ASM("_Unknown/tu_00111F98", func_001148C8__8cBoarderfR8t4VectorT2);
 
-INCLUDE_ASM("_Unknown/tu_00111F98", func_00114F78);
+INCLUDE_ASM("_Unknown/tu_00111F98", func_00114F78__8cBoarderRC8t4VectorRfT2);
+#ifdef SKIP_ASM
+// Whether the rider lands on his feet; gives how far the board is off the snow's direction and off its way up.
+bool cBoarder::func_00114F78(const t4Vector& normal, float& angle, float& turn)
+{
+    cUnknown151980* player = reinterpret_cast<cUnknown151980*>(Unknown6CF4);
+    if (isClipType(player->Unknown08, 0x10) || isClipType(player->Unknown08, 0xF)) {
+        if (!func_00150F70(player, 1)) {
+            return false;
+        }
+    }
+    if (!isLandable(Unknown290)) {
+        return false;
+    }
+    if (Unknown290 == 0) {
+        return false;
+    }
+    int control = Unknown428;
+    func_0010B330(1);
+    t4Vector direction = Unknown150 * (1.0f / Unknown160);
+    direction = !(direction - (direction * Unknown1A0) * Unknown1A0);
+    angle = EA::Math::fACos(bracket(-0.9999999f, Unknown180 * direction, 0.9999999f));
+    turn = -EA::Math::fATan2(Unknown180 * normal, Unknown1A0 * normal);
+    float landing = turn;
+    float off = EA::Math::fAbs(angle);
+    if (off > 1.5707964f) {
+        landing = -landing;
+        off = 3.1415927f - off;
+    }
+    float leeway = reinterpret_cast<const tUnitEntry*>(Unknown464)->Unknown16 * -1.0374061f * 0.003921569f + 2.0408039f;
+    landing *= leeway;
+    if (landing <= 1.9204873f && landing >= -2.2838976f) {
+        if (control != 0x10) {
+            return true;
+        }
+        if (EA::Math::fAbs(off) <= leeway * 70.036057f * 0.017453292f) {
+            return true;
+        }
+    }
+    return false;
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00111F98", func_00115308__8cBoarder);
 #ifdef SKIP_ASM
