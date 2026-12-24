@@ -148,11 +148,11 @@ void func_001E6030(cUnknown295E90*, int textureId, int context)
 }
 #endif
 
-INCLUDE_ASM("ui/replayoverlay", func_001E6050__FP14cUnknown295E90iif);
+INCLUDE_ASM("ui/replayoverlay", func_001E6050__FP14cUnknown295E90i);
 #ifdef SKIP_ASM
-void func_001E6050(cUnknown295E90*, int value, int value2, float f)
+void func_001E6050(cUnknown295E90*, int value)
 {
-    D_002913B0.func_001C5238(value, value2, f, 1);
+    D_002913B0.func_001C5198(value, 1);
 }
 #endif
 

@@ -53,7 +53,7 @@ struct tUnknown1EE3E8 {
     void func_001EEE30();
     void func_001EF088(int arg);
     void func_001EF098(int arg);
-    void func_001EF0A8();
+    void func_001EF0A8(int arg);
     char* func_001EF238();
     int func_001EF240();
     void func_001EF248(int value);
@@ -84,6 +84,12 @@ struct tUnknown1EE430 {
     char Unknown00[0x8];
     char Unknown08[1][0x3A8];
 };
+struct tUnknown1EF140Header {
+    int Version;
+    short Unknown04;
+    short First;
+    int Second;
+};
 struct tUnknown1EF140 {
     void func_001EF108(const char* name);
     void func_001EF140(char* data);
@@ -92,17 +98,19 @@ struct tUnknown1EF140 {
     char* Unknown08;
     char* Unknown0C;
 };
-void func_001EC180(tUnknown1EF560* item, int arg);
+struct tUnknown1EAC20 {
+    void func_001EABB8(tUnknown1EAC20* node);
+    void func_001EA750();
+    void func_001EAC20();
+};
 extern "C" {
+void func_001EC180(tUnknown1EF560* item, int arg);
 void func_001EBD88(tUnknown1EF560Owner*);
 void func_001EC4D8(tUnknown1EF560*, int);
 void func_001EE008(tUnknown1EE008*, int);
 void func_001EE0D8(tUnknown1EE008*, int);
 void func_001EE128(tUnknown1EE008*, tUnknown1EE3E8*);
-void func_001EA750(void*);
 void func_001EA768(void*);
-void func_001EABB8(void*, void*);
-void func_001EAC20(void*);
 int func_00237128(const char*, int);
 }
 #include "realmem.h"
@@ -188,7 +196,7 @@ INCLUDE_ASM("_Unknown/tu_001EC068", func_001EE450__14tUnknown1EE430iPv);
 #ifdef SKIP_ASM
 void tUnknown1EE430::func_001EE450(int index, void* node)
 {
-    func_001EABB8(Unknown08[index], node);
+    reinterpret_cast<tUnknown1EAC20*>(Unknown08[index])->func_001EABB8(reinterpret_cast<tUnknown1EAC20*>(node));
 }
 #endif
 
@@ -196,7 +204,7 @@ INCLUDE_ASM("_Unknown/tu_001EC068", func_001EE468__14tUnknown1EE430i);
 #ifdef SKIP_ASM
 void tUnknown1EE430::func_001EE468(int index)
 {
-    func_001EAC20(Unknown08[index]);
+    reinterpret_cast<tUnknown1EAC20*>(Unknown08[index])->func_001EAC20();
 }
 #endif
 
@@ -207,7 +215,7 @@ INCLUDE_ASM("_Unknown/tu_001EC068", func_001EE548__14tUnknown1EE3E8);
 void tUnknown1EE3E8::func_001EE548()
 {
     for (int i = 0; i < 17; i++) {
-        func_001EA750(Unknown3E30[i]);
+        reinterpret_cast<tUnknown1EAC20*>(Unknown3E30[i])->func_001EA750();
     }
 }
 #endif
@@ -259,13 +267,14 @@ void tUnknown1EE3E8::func_001EE750(int index, int slot)
 
 INCLUDE_ASM("_Unknown/tu_001EC068", func_001EE798__14tUnknown1EE3E8i);
 #ifdef SKIP_ASM
+// 69%: retail loads the count before the assertion's test, ours after
 void tUnknown1EE3E8::func_001EE798(int slot)
 {
-    int index = Unknown6610 - 1;
+    int count = Unknown6610;
     ASSERT(slot < 17);
     int value = Unknown65CC[slot];
     if (value >= 0) {
-        func_001EE0D8(&Unknown6584[index], value);
+        func_001EE0D8(&Unknown6584[count - 1], value);
     }
 }
 #endif
@@ -312,11 +321,11 @@ void tUnknown1EE3E8::func_001EF098(int arg)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", func_001EF0A8__14tUnknown1EE3E8);
+INCLUDE_ASM("_Unknown/tu_001EC068", func_001EF0A8__14tUnknown1EE3E8i);
 #ifdef SKIP_ASM
-void tUnknown1EE3E8::func_001EF0A8()
+void tUnknown1EE3E8::func_001EF0A8(int arg)
 {
-    reinterpret_cast<tUnknown1EF560Owner*>(Unknown6584)->func_001EE390(0);
+    reinterpret_cast<tUnknown1EF560Owner*>(Unknown6584)->func_001EE390(arg);
 }
 #endif
 
@@ -333,12 +342,14 @@ void tUnknown1EF140::func_001EF108(const char* name)
 
 INCLUDE_ASM("_Unknown/tu_001EC068", func_001EF140__14tUnknown1EF140Pc);
 #ifdef SKIP_ASM
+// 79%: retail loads the short offset first and stores 0x8 then 0xC, ours the int offset first
 void tUnknown1EF140::func_001EF140(char* data)
 {
     ASSERT(*reinterpret_cast<int*>(data) == 3);
     Unknown04 = data;
-    Unknown08 = data + *reinterpret_cast<short*>(data + 6);
-    Unknown0C = data + *reinterpret_cast<int*>(data + 8);
+    tUnknown1EF140Header* header = reinterpret_cast<tUnknown1EF140Header*>(data);
+    Unknown08 = data + header->First;
+    Unknown0C = data + header->Second;
 }
 #endif
 

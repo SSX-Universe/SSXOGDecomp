@@ -1,5 +1,6 @@
 #include "common.h"
 #ifdef SKIP_ASM
+#include "ui/overlaycolours.h"
 #include "render/unknown295e90.h"
 extern "C" {
 void func_001C5310(cUnknown2913B0*);
@@ -14,7 +15,7 @@ INCLUDE_ASM("_Unknown/tu_001E8018", func_001E8420__FP17cObjUnknown346488P15tInst
 
 INCLUDE_ASM("_Unknown/tu_001E8018", func_001E84F8);
 
-INCLUDE_ASM("_Unknown/tu_001E8018", func_001E8908);
+INCLUDE_ASM("_Unknown/tu_001E8018", _GLOBAL_$I$func_001E8960__FP14cUnknown295E90iif);
 
 INCLUDE_ASM("_Unknown/tu_001E8018", func_001E8960__FP14cUnknown295E90iif);
 #ifdef SKIP_ASM

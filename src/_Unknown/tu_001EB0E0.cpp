@@ -8,10 +8,10 @@ struct tUnknown1EB530 {
     int Unknown38[1];
 };
 struct tUnknown1EBC48 {
-    void func_001EBC48();
+    int func_001EBC48();
     void* Unknown00;
 };
-extern "C" void func_001EAFD8(void*);
+extern "C" int func_001EAFD8(void*);
 #endif
 
 INCLUDE_ASM("_Unknown/tu_001EB0E0", func_001EB0E0);
@@ -49,9 +49,9 @@ INCLUDE_ASM("_Unknown/tu_001EB0E0", func_001EBB68);
 
 INCLUDE_ASM("_Unknown/tu_001EB0E0", func_001EBC48__14tUnknown1EBC48);
 #ifdef SKIP_ASM
-void tUnknown1EBC48::func_001EBC48()
+int tUnknown1EBC48::func_001EBC48()
 {
-    func_001EAFD8(Unknown00);
+    return func_001EAFD8(Unknown00);
 }
 #endif
 

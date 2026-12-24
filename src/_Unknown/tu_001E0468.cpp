@@ -5,6 +5,7 @@ extern "C" {
 void func_001C5310(cUnknown2913B0*);
 void func_001C51E8(cUnknown2913B0*, int value, int one);
 void func_001CA890(cUnknown2913B0*);
+void func_001E0468(cUnknown2913B0*);
 }
 #include "realmem.h"
 #endif
@@ -62,7 +63,7 @@ INCLUDE_ASM("_Unknown/tu_001E0468", func_001E0728__FP14cUnknown295E90);
 #ifdef SKIP_ASM
 void func_001E0728(cUnknown295E90*)
 {
-    func_001CA890(&D_002913B0);
+    func_001E0468(&D_002913B0);
 }
 #endif
 

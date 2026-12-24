@@ -1,5 +1,6 @@
 #include "common.h"
 #ifdef SKIP_ASM
+#include "ui/overlaycolours.h"
 #include "realmem.h"
 // A word of one-bit flags (descriptive names); nine are used.
 struct tPartFlags {
@@ -169,7 +170,7 @@ INCLUDE_ASM("_Unknown/tu_001E8970", func_001E9718);
 
 INCLUDE_ASM("_Unknown/tu_001E8970", func_001E9AE8);
 
-INCLUDE_ASM("_Unknown/tu_001E8970", func_001E9C58);
+INCLUDE_ASM("_Unknown/tu_001E8970", _GLOBAL_$I$func_001E93B8__10tPartFlags);
 
 INCLUDE_ASM("_Unknown/tu_001E8970", func_001E9CB0);
 

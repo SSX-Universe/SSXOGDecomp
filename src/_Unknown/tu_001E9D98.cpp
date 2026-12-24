@@ -55,10 +55,10 @@ INCLUDE_ASM("_Unknown/tu_001E9D98", func_001EA750__14tUnknown1EAC20);
 #ifdef SKIP_ASM
 void tUnknown1EAC20::func_001EA750()
 {
-    Unknown220 = 0;
     Unknown23C = 0;
     Unknown218 = 0;
     Unknown21C = 0;
+    Unknown220 = 0;
 }
 #endif
 
@@ -94,6 +94,7 @@ void tUnknown1EAB58::func_001EAB58(cBxReplayFrame* data)
 
 INCLUDE_ASM("_Unknown/tu_001E9D98", func_001EAB80__14tUnknown1EAB58P14cBxReplayFrame);
 #ifdef SKIP_ASM
+// 91%: retail saves s0 with sq/lq, ours with sd/ld
 void tUnknown1EAB58::func_001EAB80(cBxReplayFrame* data)
 {
     data->read(reinterpret_cast<char*>(this), 0x30);
@@ -196,8 +197,8 @@ void tUnknown1EAC20::func_001EAD88()
 {
     Next->Prev = Prev;
     Prev->Next = Next;
-    Next = 0;
     Prev = 0;
+    Next = 0;
 }
 #endif
 
