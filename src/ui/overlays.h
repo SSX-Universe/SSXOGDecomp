@@ -217,7 +217,13 @@ public:
     virtual void func_001B7188();
     virtual void func_001B7180(int arg);
 
-    /* 0x44 */ char Unknown44[0xC8];
+    /* 0x044 */ char Unknown44[0x4];
+    /* 0x048 */ int Unknown48; // the row of the letter table
+    /* 0x04C */ int Unknown4C; // and the column
+    /* 0x050 */ int Unknown50; // the name's length
+    /* 0x054 */ char Unknown54[0xB0]; // the name
+    /* 0x104 */ int Unknown104; // the pad
+    /* 0x108 */ int Unknown108; // set while the name is to be started afresh
 };
 
 class cNextRaceOverlay : public cResultsOverlay {
