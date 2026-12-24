@@ -1,5 +1,7 @@
 #include "common.h"
 #ifdef SKIP_ASM
+#include "ui/overlaycolours.h"
+#include "realmem.h"
 #include "camera/camera.h"
 
 // The camera director of a name (SSX Tricky's camera/camdirector.h; only what this file uses).
@@ -21,10 +23,23 @@ CamDirector::CamDirector(const char* name, void** file, void** fallback)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00160C10", func_00160C50);
+INCLUDE_ASM("_Unknown/tu_00160C10", _GLOBAL_$I$__11CamDirectorPCcPPvT2);
 
 INCLUDE_ASM("_Unknown/tu_00160C10", func_00160CA8);
 
 INCLUDE_ASM("_Unknown/tu_00160C10", func_00160CB0);
 
-INCLUDE_ASM("_Unknown/tu_00160C10", func_00160CD8);
+INCLUDE_ASM("_Unknown/tu_00160C10", func_00160CD8__FPv);
+#ifdef SKIP_ASM
+// This file's copy of the inline that frees a block: to the pool it came from, or to REAL (operator delete).
+void func_00160CD8(void* block)
+{
+    if (isInPool(&D_00298590, block)) {
+        func_002108C0(&D_00298590, block);
+    } else if (isInPool(&D_0028AC20, block)) {
+        func_002108C0(&D_0028AC20, block);
+    } else {
+        REAL__MEM_free(block);
+    }
+}
+#endif
