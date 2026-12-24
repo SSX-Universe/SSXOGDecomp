@@ -387,11 +387,32 @@ public:
 // The memory card screen's overlay ("FEMCOverlay", vtable 0x2B0358; _Unknown/tu_0016AD28).
 class cFE3DMCOverlay : public cMCOverlayManager {
 public:
-    /* 0x174 */ int Unknown174;
+    /* 0x174 */ struct tFE3DModule* Unknown174;
     /* 0x178 */ class cFE3DScreen* Unknown178;
-    /* 0x17C */ char Unknown17C[0x10];
+    /* 0x17C */ int* Unknown17C; // the module's font
+    /* 0x180 */ int Unknown180;
+    /* 0x184 */ int Unknown184;
+    /* 0x188 */ int Unknown188;
     /* 0x18C */ int Unknown18C;
-    /* 0x190 */ int Unknown190;
+    /* 0x190 */ int Unknown190; // what is saved or loaded
+    /* 0x194 */ int Unknown194; // a text id
+    // The block read or written at a time.
+    /* 0x198 */ int Unknown198; // its checksum
+    /* 0x19C */ int Unknown19C; // its size
+    /* 0x1A0 */ char Unknown1A0[0x3FF8];
+    /* 0x4198 */ char* Unknown4198; // where the next block goes
+    /* 0x419C */ char Unknown419C[0x126C];
+    /* 0x5408 */ int Unknown5408;
+    /* 0x540C */ unsigned int Unknown540C;
+
+    cFE3DMCOverlay(struct tFE3DModule* module, class cFE3DScreen* screen, int mode, int saving);
+    void func_0016AF18();
+    void func_0016BCE8();
+    int func_0016BE70();
+    int func_0016BD88(int size);
+    int func_0016BCC8();
+    int func_0016BF18();
+    void func_0016BC90(const unsigned short* a, const unsigned short* b, const unsigned short* c, int d);
 
     virtual ~cFE3DMCOverlay();
     void func_0016AF90();
@@ -484,7 +505,8 @@ public:
     void func_00170590(int buttons, int player, int c);
     void func_0016DEA0(int frames);
     void func_00165A10(float now);
-    void func_0016C598(int value);
+    int func_0016C598(int value);
+    void func_0016C6F0(struct cFont* font, const unsigned short* a, const unsigned short* b, const unsigned short* c, int d);
     void func_0016CB78();
     cFE3DObject* func_0016DD88(int id);
     void func_0016CC80();

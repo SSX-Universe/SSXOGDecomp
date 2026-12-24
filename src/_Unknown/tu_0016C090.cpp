@@ -102,15 +102,17 @@ INCLUDE_ASM("_Unknown/tu_0016C090", __11cFE3DScreenP11tFE3DModule);
 INCLUDE_ASM("_Unknown/tu_0016C090", func_0016C598__11cFE3DScreeni);
 #ifdef SKIP_ASM
 // 49%: the same stores, but retail walks one pointer for the three arrays.
-void cFE3DScreen::func_0016C598(int value)
+int cFE3DScreen::func_0016C598(int value)
 {
-    ASSERT(Unknown544 != value);
+    int previous = Unknown544;
+    ASSERT(previous != value);
     Unknown544 = value;
     for (int i = 0; i < 3; i++) {
         Unknown520[0][i] = 0;
         Unknown520[1][i] = 0;
         Unknown520[2][i] = 0;
     }
+    return previous;
 }
 #endif
 
@@ -118,7 +120,7 @@ INCLUDE_ASM("_Unknown/tu_0016C090", _$_11cFE3DScreen);
 
 INCLUDE_ASM("_Unknown/tu_0016C090", func_0016C668);
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_0016C6F0);
+INCLUDE_ASM("_Unknown/tu_0016C090", func_0016C6F0__11cFE3DScreenP5cFontPCUsT2T2i);
 
 INCLUDE_ASM("_Unknown/tu_0016C090", func_0016CB78__11cFE3DScreen);
 #ifdef SKIP_ASM
