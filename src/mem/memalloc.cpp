@@ -13,9 +13,10 @@ extern int (*D_002C5A0C)(const char* name, int size, int flags);
 
 INCLUDE_ASM("mem/memalloc", REAL__MEM_alloc);
 #ifdef SKIP_ASM
+// 83.1%: the calls and constants and offsets still differ (scripts/behaviour_diff.py)
 // Finds a free block (first fit, or with flag 0x20 the largest; flag 0x10 works from the top), places an aligned
 // block in it and frees what is left over.
-void* _MEM_allocaligna(const char* name, int size, int align, int offset, int flags, int arg6)
+inline void* allocaligned(const char* name, int size, int align, int offset, int flags)
 {
     MEMCLASS* mem = D_002A33C8[flags & 0xF];
     char* result = 0;
@@ -151,6 +152,12 @@ void* _MEM_allocaligna(const char* name, int size, int align, int offset, int fl
         }
     } while (retry == 1);
     return result;
+}
+
+// Retail has the aligned allocator inlined, with no alignment and no offset asked for.
+extern "C" void* REAL__MEM_alloc(const char* name, int size, int flags)
+{
+    return allocaligned(name, size, 0, 0, flags);
 }
 #endif
 

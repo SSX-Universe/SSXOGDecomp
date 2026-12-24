@@ -46,7 +46,7 @@ int func_0023B460(void* block); // an allocated block's size
 int func_0023EE10(void);
 int func_0018B8A8__FiiP9tDiscFilePFi_v(int maxopen, int names, void* files, void (*callback)(int));
 int func_00238DB8(int handles, int names, int ops);
-int func_00238CA0(int handles, int names, int ops, void* buffer);
+int FILESYS_initadr(int handles, int names, int ops, void* buffer);
 }
 
 // A finished operation's value: what FILESYS_completeop returns. It frees the operation (and the handle of an open
@@ -599,13 +599,14 @@ extern "C" int FILESYS_init(int handles, int names, int ops)
         return 0;
     }
     void* buffer = REAL__MEM_alloc("File Sys", func_00238DB8(handles, names, ops), 0x10);
-    return func_00238CA0(handles, names, ops, buffer);
+    return FILESYS_initadr(handles, names, ops, buffer);
 }
 #endif
 
 INCLUDE_ASM("realcore/file/ps2/filesys", FILESYS_initadr);
 #ifdef SKIP_ASM
-extern "C" int func_00238CA0(int handles, int names, int ops, void* buffer)
+// 17.7%: the constants still differ (scripts/behaviour_diff.py)
+extern "C" int FILESYS_initadr(int handles, int names, int ops, void* buffer)
 {
     int maxopen = handles != 0 ? handles : 8;
     int maxnames = names != 0 ? names : 1000;
@@ -649,7 +650,7 @@ extern "C" int func_00238DB8(int handles, int names, int ops)
 
 INCLUDE_ASM("realcore/file/ps2/filesys", FILESYS_opstatus);
 #ifdef SKIP_ASM
-int FILESYS_opstatus(int op)
+extern "C" int FILESYS_opstatus(int op)
 {
     OP_def* id = (OP_def*)&op;
     if (id->sep.count != D_002A3358.oplist[id->sep.index].op.sep.count) {
@@ -661,7 +662,7 @@ int FILESYS_opstatus(int op)
 
 INCLUDE_ASM("realcore/file/ps2/filesys", FILESYS_operror);
 #ifdef SKIP_ASM
-int FILESYS_operror(int op)
+extern "C" int FILESYS_operror(int op)
 {
     return D_002A3358.oplist[((OP_def*)&op)->sep.index].error;
 }
@@ -669,7 +670,7 @@ int FILESYS_operror(int op)
 
 INCLUDE_ASM("realcore/file/ps2/filesys", FILESYS_opuserdata);
 #ifdef SKIP_ASM
-void* FILESYS_opuserdata(int op)
+extern "C" void* FILESYS_opuserdata(int op)
 {
     return D_002A3358.oplist[((OP_def*)&op)->sep.index].userdata;
 }

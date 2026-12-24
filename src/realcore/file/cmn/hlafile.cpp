@@ -227,8 +227,9 @@ void ASYNCFILE_init(int requests, int memtype)
 }
 #endif
 
-INCLUDE_ASM("realcore/file/cmn/hlafile", ASYNCFILE_restore);
+INCLUDE_ASM("realcore/file/cmn/hlafile", ASYNCFILE_restore__Fv);
 #ifdef SKIP_ASM
+// 49.5%: same calls, offsets and constants; registers, instruction order or layout differ
 // Cancels every request, waits for their file operations to end, and frees the request array.
 void ASYNCFILE_restore(void)
 {

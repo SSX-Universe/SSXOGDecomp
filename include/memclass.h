@@ -67,7 +67,6 @@ void* _MEM_resize(void* data, int size);
 // The name stored after a block's data, or 0.
 const char* func_002CD9B8(void* data);
 
-void* _MEM_allocaligna(const char* name, int size, int align, int offset, int flags, int arg6);
 // Allocate a named block: with an alignment and an offset, and with neither.
 void* func_002CCF50(const char* name, int size, int align, int offset, int flags);
 void* func_002CCF98(const char* name, int size, int flags);

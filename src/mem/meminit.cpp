@@ -19,7 +19,7 @@ int func_0023ACC8(int classID, const char* name, void* memory, int size, int min
 
 INCLUDE_ASM("mem/meminit", func_0023B1C8);
 #ifdef SKIP_ASM
-// 77.1%: same calls, offsets and constants; registers, instruction order or layout differ
+// 77.0%: same calls, offsets and constants; registers, instruction order or layout differ
 // Sets up the main memory class in all the free memory.
 extern "C" int func_0023B1C8(void)
 {
@@ -45,6 +45,7 @@ extern "C" int func_0023B1C8(void)
 
 INCLUDE_ASM("mem/meminit", func_0023B2A0);
 #ifdef SKIP_ASM
+// 99.8%: same calls, offsets and constants; registers, instruction order or layout differ
 // Sets up the main memory class in the caller's memory.
 extern "C" int func_0023B2A0(void* memory, int size)
 {
@@ -60,7 +61,7 @@ extern "C" int func_0023B2A0(void* memory, int size)
 
 INCLUDE_ASM("mem/meminit", func_0023B328);
 #ifdef SKIP_ASM
-// 84.1%: same calls, offsets and constants; registers, instruction order or layout differ
+// 84.0%: same calls, offsets and constants; registers, instruction order or layout differ
 // Sets up the main memory class in an allocation of the given size.
 extern "C" int func_0023B328(int size)
 {

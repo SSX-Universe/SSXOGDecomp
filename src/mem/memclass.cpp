@@ -62,8 +62,9 @@ extern "C" int func_0023AC98(void)
 }
 #endif
 
-INCLUDE_ASM("mem/memclass", func_0023ACC8);
+INCLUDE_ASM("mem/memclass", func_0023ACC8__FiPCcPviiiiiiiiPFv_i);
 #ifdef SKIP_ASM
+// 77.8%: the calls and constants still differ (scripts/behaviour_diff.py)
 // Lays out a class over the memory: a low block holding the class, one free block and a high end block. Returns the
 // free block's size.
 int func_0023ACC8(int classID, const char* name, void* memory, int size, int minBlock, int alignment, int infosize,
@@ -115,7 +116,7 @@ int func_0023ACC8(int classID, const char* name, void* memory, int size, int min
 }
 #endif
 
-INCLUDE_ASM("mem/memclass", func_0023AF58);
+INCLUDE_ASM("mem/memclass", func_0023AF58__Fi);
 #ifdef SKIP_ASM
 // Frees every block of a class but its end blocks.
 void func_0023AF58(int classID)
@@ -150,7 +151,7 @@ extern "C" int MEMCLASS_remove(int classID)
 }
 #endif
 
-INCLUDE_ASM("mem/memclass", func_0023B030);
+INCLUDE_ASM("mem/memclass", func_0023B030__Fv);
 #ifdef SKIP_ASM
 // The first unused class id from 3 up.
 int func_0023B030(void)
@@ -162,9 +163,9 @@ int func_0023B030(void)
 }
 #endif
 
-INCLUDE_ASM("mem/memclass", func_0023B070);
+INCLUDE_ASM("mem/memclass", func_0023B070__Fv);
 #ifdef SKIP_ASM
-// Partial (97.2%, SN compiler): one nop is missing before the final jr ra. SSX 3 gets it with an empty do {} while (0).
+// 81.1%: the constants still differ (scripts/behaviour_diff.py)
 // The size of the default class's largest free block with its header, or 0. The list's head (signature 0x4253) has
 // the largest size of all, so it ends the walk.
 int func_0023B070(void)
@@ -186,9 +187,9 @@ int func_0023B070(void)
 }
 #endif
 
-INCLUDE_ASM("mem/memclass", func_0023B0F0);
+INCLUDE_ASM("mem/memclass", func_0023B0F0__Fi);
 #ifdef SKIP_ASM
-// Partial (97.1%, SN compiler): one nop is missing before the final jr ra. SSX 3 gets it with an empty do {} while (0).
+// 81.1%: the constants still differ (scripts/behaviour_diff.py)
 // func_0023B070 for the class of classID.
 int func_0023B0F0(int classID)
 {
