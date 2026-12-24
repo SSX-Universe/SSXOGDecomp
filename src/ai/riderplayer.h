@@ -26,7 +26,10 @@ public:
     /* 0x14 */ unsigned int Unknown14; // the joints a new clip is grafted on (SSX Tricky's grafting mask), -1 for all
     /* 0x18 */ float Unknown18; // the heading offset
     /* 0x1C */ int Unknown1C;
-    /* 0x20 */ char Unknown20[4];
+    /* 0x20 */ char Unknown20[0x3D4 - 0x20];
+    // The vtable pointer is at 0x3D4.
+    virtual void func_slot0();
+    virtual void func_slot1();
 };
 
 // The word at 0x28 of the rider's roster entry (tAIUnknownEntry), which says which foot is forward.
@@ -53,6 +56,7 @@ void func_0014CD18(int player, int anim, int arg, int layer);
 extern "C" {
 void func_001110F0(cBoarder* rider, float turn);
 void func_00111248(cBoarder* rider, float first, float second);
+void func_001125E8(cBoarder* rider);
 void func_001112F8(cBoarder* rider, float value);
 void func_00111360(cBoarder* rider, float value);
 void func_00111500(cBoarder* rider);

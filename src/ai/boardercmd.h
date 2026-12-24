@@ -34,6 +34,14 @@ union tControlCmd {
         int getUnknown6() const { return (*reinterpret_cast<const int*>(this) >> 6) & 1; }
         int getUnknown7() const { return (*reinterpret_cast<const int*>(this) >> 7) & 1; }
     } CruiseCmd;
+    // The wipe-out control's layout in this game (checked: two stick values after the reset flag).
+    struct {
+        unsigned int Reset : 1;
+        int Unknown1 : 6;
+        int Unknown7 : 6;
+        float getUnknown1() const { return Unknown1 / 31.0f; }
+        float getUnknown7() const { return Unknown7 / 31.0f; }
+    } WipeOutCmd;
     // The prewind control's layout in this game (checked: four flags, then three stick values from bit 4).
     struct {
         unsigned int Reset : 1;

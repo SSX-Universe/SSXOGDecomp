@@ -322,6 +322,8 @@ public:
     void readFromReplayFrame(cBxReplayFrame* frame);
     t4Vector func_0010D6F8(); // gives the body the rider's mass, and returns the centre of it
     void func_0010DAD8(); // gives the body the rider's place and motion
+    void func_00142F28(); // this game's functions of the class (_Unknown/tu_00141778)
+    void func_00144DF0();
     void func_0010EBC8(cBoarder* rider); // does nothing
     void func_0010EBD0(cControllerNode* node);
     void func_0010ED68(cRollerNode* roller);
@@ -513,6 +515,7 @@ public:
     void func_00107628();
     void func_00107730(int arg);
     void func_00107FC8();
+    void func_0013E120();
 };
 
 // 0x740 (control state 16). Size 0x80.
