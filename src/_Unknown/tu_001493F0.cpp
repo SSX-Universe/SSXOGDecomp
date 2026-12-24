@@ -19,6 +19,18 @@ struct tUnknownRiderView {
     /* 0x6CF4 */ int Voice;
 };
 
+// The members of the clip's rider these read.
+struct tUnknownRiderFloats {
+    /* 0x000 */ char Unknown000[0x198];
+    /* 0x198 */ float Unknown198;
+    /* 0x19C */ char Unknown19C[0x2C];
+    /* 0x1C8 */ float Unknown1C8;
+    static tUnknownRiderFloats* get(cUnknown149138* state)
+    {
+        return reinterpret_cast<tUnknownRiderFloats*>(state->Unknown220);
+    }
+};
+
 // The object whose members' addresses the getters at 0x151928 give out (only they are known).
 class cUnknown151928 {
 public:
@@ -111,6 +123,8 @@ public:
     bool func_001522E0();
     bool func_00152308();
     float func_00150E78();
+    void func_00150E28();
+    void func_00152330();
     int func_00150EA0();
     int func_00150EE0();
     int func_00150F10();
@@ -122,7 +136,7 @@ public:
     /* 0x10 */ float Unknown10;
     /* 0x14 */ int Unknown14;
     /* 0x18 */ int Unknown18;
-    /* 0x1C */ int Unknown1C;
+    /* 0x1C */ char* Unknown1C;
     /* 0x20 */ cUnknown148998 Unknown20;
 };
 
@@ -211,9 +225,33 @@ void func_0014AAA8()
 
 INCLUDE_ASM("_Unknown/tu_001493F0", func_0014AAB0);
 
-INCLUDE_ASM("_Unknown/tu_001493F0", func_0014AB18);
+INCLUDE_ASM("_Unknown/tu_001493F0", func_0014AB18__FPvP14cUnknown149138);
+#ifdef SKIP_ASM
+void func_0014AB18(void* self, cUnknown149138* state)
+{
+    float frame = (1.0f - tUnknownRiderFloats::get(state)->Unknown1C8) *
+                  static_cast<float>(state->Unknown224[0]->Unknown08->Unknown11 - 1);
+    if (frame < 0.0f) {
+        state->Unknown1E8[0] = 0.0f;
+    } else {
+        state->Unknown1E8[0] = frame;
+    }
+}
+#endif
 
-INCLUDE_ASM("_Unknown/tu_001493F0", func_0014AB70);
+INCLUDE_ASM("_Unknown/tu_001493F0", func_0014AB70__FPvP14cUnknown149138);
+#ifdef SKIP_ASM
+void func_0014AB70(void* self, cUnknown149138* state)
+{
+    float frame = tUnknownRiderFloats::get(state)->Unknown198 *
+                  static_cast<float>(static_cast<int>(state->Unknown224[0]->Unknown08->Count) - 1);
+    if (frame < 0.0f) {
+        state->Unknown1E8[0] = 0.0f;
+    } else {
+        state->Unknown1E8[0] = frame;
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001493F0", func_0014ABC8);
 
@@ -226,7 +264,19 @@ void func_0014B788()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001493F0", func_0014B790);
+INCLUDE_ASM("_Unknown/tu_001493F0", func_0014B790__FPvP14cUnknown149138);
+#ifdef SKIP_ASM
+void func_0014B790(void* self, cUnknown149138* state)
+{
+    float frame = (1.0f - tUnknownRiderFloats::get(state)->Unknown198) *
+                  static_cast<float>(static_cast<int>(state->Unknown224[0]->Unknown08->Count) - 1);
+    if (frame < 0.0f) {
+        state->Unknown1E8[0] = 0.0f;
+    } else {
+        state->Unknown1E8[0] = frame;
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001493F0", func_0014B7F0__FPvP14cUnknown149138P14tUnknown1EAC20);
 #ifdef SKIP_ASM
@@ -363,7 +413,20 @@ cUnknown149138* func_00150440(cUnknown151980* self, int id)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001493F0", func_00150460);
+INCLUDE_ASM("_Unknown/tu_001493F0", func_00150460__FP14cUnknown151980);
+#ifdef SKIP_ASM
+int func_00150460(cUnknown151980* self)
+{
+    switch (*reinterpret_cast<int*>(self->Unknown1C + 0x16C)) {
+    case 3:
+        return func_0014CD18(reinterpret_cast<int>(self), 0xAE, 0, 5);
+    case 4:
+        return func_0014CD18(reinterpret_cast<int>(self), 0xAF, 0, 5);
+    default:
+        return func_0014CD18(reinterpret_cast<int>(self), 0x52, 0, 5);
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001493F0", func_001504A8);
 
@@ -373,7 +436,18 @@ INCLUDE_ASM("_Unknown/tu_001493F0", func_00150A10);
 
 INCLUDE_ASM("_Unknown/tu_001493F0", func_00150C60);
 
-INCLUDE_ASM("_Unknown/tu_001493F0", func_00150E28);
+INCLUDE_ASM("_Unknown/tu_001493F0", func_00150E28__14cUnknown151980);
+#ifdef SKIP_ASM
+void cUnknown151980::func_00150E28()
+{
+    reinterpret_cast<tUnknown1EAC20*>(&Unknown20)->func_001EACF8();
+    Unknown08 = 0x1A6;
+    Unknown10 = 1.0f;
+    Unknown14 = -1;
+    Unknown18 = 0;
+    Unknown0C = 0;
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001493F0", func_00150E78__14cUnknown151980);
 #ifdef SKIP_ASM
@@ -1051,4 +1125,15 @@ bool cUnknown151980::func_00152308()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001493F0", func_00152330);
+INCLUDE_ASM("_Unknown/tu_001493F0", func_00152330__14cUnknown151980);
+#ifdef SKIP_ASM
+void cUnknown151980::func_00152330()
+{
+    reinterpret_cast<tUnknown1EAC20*>(&Unknown20)->func_001EACF8();
+    Unknown08 = 0x1A6;
+    Unknown10 = 1.0f;
+    Unknown14 = -1;
+    Unknown18 = 0;
+    Unknown0C = 0;
+}
+#endif
