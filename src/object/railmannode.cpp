@@ -3038,7 +3038,7 @@ void cMeshAnimNode::loseFocus()
 
 INCLUDE_ASM("object/railmannode", func_00186DC8__13cMeshAnimNode);
 #ifdef SKIP_ASM
-// 83%: the stack slots of the loop's vectors and of the lights' vectors, and the order of some loads; the calls and what they are given are retail's.
+// 86%: the stack slots of the loop's vectors and of the lights' vectors, and the order of some loads; the calls and what they are given are retail's.
 // Draws each mesh turned about the middle of its box by its rotation and moved by how far it has flown, lit by
 // the course's lights at the instance.
 void cMeshAnimNode::func_00186DC8()
@@ -3085,8 +3085,8 @@ void cMeshAnimNode::func_00186DC8()
                       &colours[2]);
         func_001BDA58(&lights, &inst->m_fmTransform);
         D_002913B0.func_001CB238(5, 0);
-        int flags = model->Flags;
-        model->Flags = flags & ~1;
+        unsigned int flags = model->Flags;
+        model->Flags = flags & 0xFFFFFFFE;
         position = getMatrixPosition(inst->m_fmTransform);
         D_00295E90.func_001BED58(model, getWorldMaterials(), &position, &lights, meshRotations, offsets);
         model->Flags = flags;
