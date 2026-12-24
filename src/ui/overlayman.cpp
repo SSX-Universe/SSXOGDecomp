@@ -601,6 +601,10 @@ extern int D_0028B1C0[];
 extern const unsigned short* D_002C5210[];
 extern char D_0028AF30[];
 extern const char D_002C50D0[];
+extern int D_0027BC0C[];
+extern unsigned short D_0028BA70[];
+extern unsigned short D_0028C270[];
+extern unsigned short D_0028CA70[];
 // Descriptive name (an inline of the original, inferred): a flat 640 by 480 view over the whole screen.
 static inline void pushScreenView(cUnknown295E90& graphics)
 {
@@ -2283,6 +2287,45 @@ void cRaceResultsOverlay::func_001B7180(int arg)
 INCLUDE_ASM("ui/overlayman", func_001AEEE8__19cRaceResultsOverlay);
 
 INCLUDE_ASM("ui/overlayman", func_001AF5F0__19cRaceResultsOverlay);
+#ifdef SKIP_ASM
+// 63.4%: 32 bytes longer; the offered lines and the riders' loop take other registers
+// Sets the result screen up: the columns, the lines offered, the headings and each rider's cells.
+void cRaceResultsOverlay::func_001AF5F0()
+{
+    func_001AB478(125.0f);
+    D_0028B248[0] = 110.0f;
+    D_0028B160[0] = 0;
+    D_0028B160[3] = 2;
+    D_0028B160[1] = 1;
+    D_0028B160[2] = 1;
+    D_0028B248[4] = 540.0f;
+    D_0028B248[1] = 180.0f;
+    D_0028B248[2] = 360.0f;
+    D_0028B248[3] = 450.0f;
+    addPrompt(2, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x72));
+    addPrompt(1, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x71));
+    addPrompt(3, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x73));
+    func_0019A7F8(D_0028F670, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x10));
+    unsigned short* heading = reinterpret_cast<unsigned short*>(D_0028F270);
+    func_0019A7F8(heading, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x11));
+    func_0019A7F8(heading + 0x40, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x12));
+    func_0019A7F8(heading + 0x80, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x17));
+    func_0019A7F8(heading + 0xC0, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x18));
+    cResultsOverlay::Unknown08 = 4;
+    int* roster = reinterpret_cast<int*>(reinterpret_cast<char*>(&D_0027A598) + 0x1278);
+    cResultsOverlay::Unknown04 = *roster;
+    for (int i = 0; i < *roster; i++) {
+        int place = D_0027BC0C[i];
+        const char* result = reinterpret_cast<const char*>(D_0027BC0C) + place * 0x74 + 0x30;
+        func_0019A8F0(reinterpret_cast<unsigned short*>(D_0028B270) + i * 0x40, "%d", i + 1);
+        func_0019A830(D_0028BA70 + i * 0x40, reinterpret_cast<char*>(roster) + place * 0x68 + 8);
+        func_0019A8F0(D_0028C270 + i * 0x40, "%d", *reinterpret_cast<const int*>(result + 0x44));
+        func_0019A8F0(D_0028CA70 + i * 0x40, "%d", *reinterpret_cast<const int*>(result + 0x48));
+        signed char pad = reinterpret_cast<signed char*>(roster)[place * 0x68 + 0x58];
+        D_0028B1C0[i] = pad != -1 ? 0 : -1;
+    }
+}
+#endif
 
 INCLUDE_ASM("ui/overlayman", func_001AF8E8);
 
@@ -2990,6 +3033,48 @@ void cNextRaceOverlay::func_001B7198()
 #endif
 
 INCLUDE_ASM("ui/overlayman", func_001B7190__16cNextRaceOverlay);
+#ifdef SKIP_ASM
+// Draws the next race screen: the rider's name, the event's description, the goals by the mode and the riders.
+void cNextRaceOverlay::func_001B7190()
+{
+    cResultsOverlay::func_001B7190();
+    cFont* font = D_002852F8.getGame()->MenuFont;
+    char* members = reinterpret_cast<char*>(this);
+    if (*reinterpret_cast<unsigned short*>(members + 0x44)) {
+        D_0028AD30.setColour(1.0f, 1.0f, 1.0f, 1.0f);
+        font->func_001A1578(1.1f, *reinterpret_cast<float*>(members + 0x104), 125.0f,
+                            reinterpret_cast<unsigned short*>(members + 0x44));
+    }
+    cUnknown19AA08 text;
+    text.func_0019AF18(font);
+    text.func_0019AE30();
+    text.func_0019B0B8(1.0f, 1.0f);
+    text.Unknown1430 = tARGB(1.0f, 1.0f, 1.0f, 1.0f);
+    text.func_0019AF40(100.0f, 350.0f, 440.0f, 100.0f);
+    text.func_0019AF58(*reinterpret_cast<unsigned short**>(members + 0x108));
+    text.func_0019B0E0();
+    text.func_0019AC28();
+    int mode = D_0027B810[0x9E];
+    if (mode == 5 || mode == 3) {
+        const unsigned short* first = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x47);
+        const unsigned short* second = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x48);
+        const unsigned short* third = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x49);
+        D_0028AD30.setColour(1.0f, 1.0f, 1.0f, 1.0f);
+        float x = *reinterpret_cast<float*>(members + 0x1D0) + 60.0f;
+        font->func_001A1368(x, 182.0f, first);
+        font->func_001A1368(x, 252.0f, second);
+        font->func_001A1368(x, 322.0f, third);
+    }
+    if (Unknown1CC) {
+        D_0028AD30.setColour(1.0f, 1.0f, 1.0f, 1.0f);
+        float y = 210.0f;
+        for (int i = 0; i < 3; i++) {
+            font->func_001A1368(445.0f, y, reinterpret_cast<unsigned short*>(members + 0x10C) + i * 0x20);
+            y += 40.0f;
+        }
+    }
+}
+#endif
 
 INCLUDE_ASM("ui/overlayman", func_001B7188__16cNextRaceOverlay);
 #ifdef SKIP_ASM
@@ -3176,6 +3261,56 @@ void cHiScoreRecordOverlay::func_001B7198()
 #endif
 
 INCLUDE_ASM("ui/overlayman", func_001B7190__21cHiScoreRecordOverlay);
+#ifdef SKIP_ASM
+// 79.4%: 4 bytes shorter; the two loops over the letters are laid out differently
+// Draws the letters to choose from, the two buttons' names, the name typed so far under the table and the title.
+void cHiScoreRecordOverlay::func_001B7190()
+{
+    cResultsOverlay::func_001B7190();
+    cFont* font = D_002852F8.getGame()->TitleFont;
+    cFont* menuFont = D_002852F8.getGame()->MenuFont;
+    char letter[2];
+    memset(letter, 0, 2);
+    D_0028AD30.setColour(1.0f, 1.0f, 1.0f, 1.0f);
+    char* members = reinterpret_cast<char*>(this);
+    const unsigned short* title = reinterpret_cast<unsigned short*>(members + 0x60);
+    float y = 320.0f;
+    for (int row = 0; row < 3; row++) {
+        float x = 97.0f;
+        for (int column = 0; column < 14; column++) {
+            letter[0] = D_0028AF30[row * 14 + column];
+            if (!letter[0]) {
+                break;
+            }
+            if (letter[0] == 'e') {
+                char mark[4];
+                tRect rect;
+                strcpy(mark, "END");
+                font->textExtent("END", &rect, 1.0f);
+                font->func_001A1260(x - static_cast<int>(rect.W) / 2, y - 7.0f, "END");
+            } else {
+                font->func_001A2390(letter, x, y, 1.0f);
+            }
+            x += 35.0f;
+        }
+        y += 20.0f;
+    }
+    if (*reinterpret_cast<int*>(reinterpret_cast<char*>(D_002852F8.getGame()->Unknown1C) + 0x438) == 0) {
+        float buttonY = 432.0f;
+        for (int i = 0; i < 2; i++) {
+            menuFont->func_001A1368(570.0f, buttonY, D_002C5208[i]);
+            buttonY += 20.0f;
+        }
+    }
+    if (members[0x54]) {
+        D_0028AD30.setColour(1.0f, 1.0f, 0.8235294f, 0);
+        font->func_001A1260(D_0028B248[1], *reinterpret_cast<float*>(members + 0x44), members + 0x54);
+    }
+    D_0028AD30.setColour(1.0f, 1.0f, 1.0f, 1.0f);
+    int width = menuFont->textExtent(title, 0, 1.0f);
+    menuFont->func_001A1368(320.0f - width / 2, 265.0f, title);
+}
+#endif
 
 INCLUDE_ASM("ui/overlayman", func_001B7188__21cHiScoreRecordOverlay);
 #if 0 // SSX Tricky's source: does not compile against this game's headers yet
