@@ -355,7 +355,7 @@ INCLUDE_ASM("realcore/file/ps2/filesys", func_002394C8);
 
 INCLUDE_ASM("realcore/file/ps2/filesys", func_00239558);
 
-INCLUDE_ASM("realcore/file/ps2/filesys", func_002395C8);
+INCLUDE_ASM("realcore/file/ps2/filesys", FILESYS_atomic);
 
 INCLUDE_ASM("realcore/file/ps2/filesys", iFILESYS_CommandCompleteCallback);
 #ifdef SKIP_ASM
