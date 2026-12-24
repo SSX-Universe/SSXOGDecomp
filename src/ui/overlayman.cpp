@@ -1541,7 +1541,7 @@ void cPauseMenuOverlay::func_001B7180(int arg)
 
 INCLUDE_ASM("ui/overlayman", func_001B7198__17cPauseMenuOverlay);
 #ifdef SKIP_ASM
-// 97.6%: 4 bytes shorter
+
 // Draws the pause screen: the progress overlay, the memory card's dialogue, or the menu on top with its title.
 void cPauseMenuOverlay::func_001B7198()
 {
@@ -1562,8 +1562,8 @@ void cPauseMenuOverlay::func_001B7198()
     const unsigned short* title = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x1C8);
     cFont* font = D_002852F8.getGame()->MenuFont;
     float fontHeight = font->MaxCharHeight;
-    float y = UnknownBC + UnknownC8 - fontHeight - 5.0f;
     float x = UnknownC0 + 28.0f;
+    float y = UnknownBC + UnknownC8 - fontHeight - 5.0f;
     D_00295E90.func_0011ED18(0xE);
     D_0028AD30.setColour(1.0f, 1.0f, 1.0f, 1.0f);
     func_001A90B8(this, 0x57, 0x20, x, y + fontHeight * 0.35f, 1.0f, 1.0f);

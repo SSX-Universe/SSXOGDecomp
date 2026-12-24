@@ -284,8 +284,8 @@ void cUnknown337FE8::func_001A0230(float x1, float y1, float x2, float y2, float
     verts[0].Unknown08 = 1.0f;
     setVertex(verts[0], t4Vector(x1, y1, z, 1.0f), r, g, b, a);
     verts[1].U = 1.0f;
-    verts[1].V = 0.0f;
     verts[1].Unknown08 = 1.0f;
+    verts[1].V = 0.0f;
     setVertex(verts[1], t4Vector(x2, y2, z, 1.0f), r, g, b, a);
     verts[2].U = 1.0f;
     verts[2].V = 1.0f;
