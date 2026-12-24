@@ -15,8 +15,17 @@
 // Draws a text at x, y and measures one (unnamed).
 
 int func_0025BCF8(const char* text); // the length of a text
+extern "C" {
+int func_0025B630(char* out, const char* format, ...); // libc's sprintf
+int func_0023E498(char* out, const char* format, ...); // another sprintf, which cIntMenuItem uses
+}
 
 void drawBox(tRect rect, tRGB colour, int);
+
+// This game's pad cache is an object of its own; Tricky reaches it through the application (D_00337C58->Pads).
+extern cPadCache D_00285290;
+// The language. Tricky tests the application's Unknown58 against kLanguageJapanese (4) where this game tests 1.
+extern int D_00285308[];
 
 extern const char* const D_0038A088[3]; // "Red", "Green", "Blue"
 
@@ -156,10 +165,10 @@ INCLUDE_ASM("util/menu", __5cMenu);
 // 89.9%: SSX Tricky's source, not yet checked against this game's assembly.
 cMenu::cMenu()
 {
-    MenuSys = 0;
     NumItems = 0;
     FocusItem = 0;
     TopItem = 0;
+    MenuSys = 0;
 }
 #endif
 
@@ -175,6 +184,7 @@ INCLUDE_ASM("util/menu", checkFocus__5cMenu);
 // 73.1%: SSX Tricky's source, not yet checked against this game's assembly.
 void cMenu::checkFocus()
 {
+    ASSERT(NumItems > 0 && FocusItem >= 0 && FocusItem < NumItems);
     if (!Items[FocusItem]->canHaveFocus()) {
         nextFocus();
     }
@@ -186,10 +196,12 @@ INCLUDE_ASM("util/menu", nextFocus__5cMenu);
 // 71.3%: SSX Tricky's source, not yet checked against this game's assembly.
 void cMenu::nextFocus()
 {
+    ASSERT(NumItems);
     int old = FocusItem;
     for (;;) {
         FocusItem = (FocusItem + 1) % NumItems;
         if (FocusItem == old) {
+            ASSERT(Items[old]->canHaveFocus());
             return;
         }
         if (Items[FocusItem]->canHaveFocus()) {
@@ -206,10 +218,12 @@ INCLUDE_ASM("util/menu", prevFocus__5cMenu);
 // 72.7%: SSX Tricky's source, not yet checked against this game's assembly.
 void cMenu::prevFocus()
 {
+    ASSERT(NumItems);
     int old = FocusItem;
     do {
         FocusItem = (FocusItem + NumItems - 1) % NumItems;
         if (FocusItem == old) {
+            ASSERT(Items[old]->canHaveFocus());
             return;
         }
     } while (!Items[FocusItem]->canHaveFocus());
@@ -218,13 +232,106 @@ void cMenu::prevFocus()
 }
 #endif
 
-INCLUDE_ASM("util/menu", func_0018E098);
+INCLUDE_ASM("util/menu", input__5cMenu);
+#ifdef SKIP_ASM
+tMIR cMenu::input()
+{
+    ASSERT(NumItems);
+    checkFocus();
+    tMIR result = Items[FocusItem]->input();
+    switch (result) {
+    case MIR_NextItem:
+        nextFocus();
+        return MIR_Null;
+    case MIR_PrevItem:
+        prevFocus();
+        return MIR_Null;
+    }
+    return result;
+}
+#endif
 
-INCLUDE_ASM("util/menu", func_0018E128);
+INCLUDE_ASM("util/menu", onCommand__5cMenuP9cMenuItemi);
+#ifdef SKIP_ASM
+tMIR cMenu::onCommand(cMenuItem* item, int command)
+{
+    return MIR_Null;
+}
+#endif
 
-INCLUDE_ASM("util/menu", func_0018E130);
+INCLUDE_ASM("util/menu", onChange__5cMenuP9cMenuItem);
+#ifdef SKIP_ASM
+void cMenu::onChange(cMenuItem* item)
+{
+}
+#endif
 
-INCLUDE_ASM("util/menu", func_0018E138);
+INCLUDE_ASM("util/menu", render__5cMenu);
+#ifdef SKIP_ASM
+// Draws the items centred on the screen. A list that doesn't fit scrolls so that the focused item stays
+// visible, with an arrow at each end that has more items.
+void cMenu::render()
+{
+    ASSERT(NumItems);
+    tRect area;
+    tRect rects[64];
+
+    area.X = area.Y = area.W = area.H = 0;
+    for (int i = 0; i < NumItems; i++) {
+        if (Items[i]->isActive()) {
+            rects[i] = Items[i]->preRender();
+            area.H += rects[i].H;
+            if (area.W < rects[i].W) {
+                area.W = rects[i].W;
+            }
+        } else {
+            rects[i].W = rects[i].H = 0;
+        }
+    }
+
+    area.X = (640 - area.W) / 2;
+    if (area.H > 420) {
+        if (FocusItem < TopItem) {
+            TopItem = FocusItem;
+        }
+        int visible = 0;
+        for (int i = TopItem; i <= FocusItem; i++) {
+            visible += rects[i].H;
+        }
+        while (TopItem < FocusItem && visible > 420) {
+            visible -= rects[TopItem].H;
+            TopItem++;
+        }
+        area.Y = 30;
+    } else {
+        TopItem = 0;
+        area.Y = (480 - area.H) / 2;
+    }
+
+    preRender();
+    int item;
+    for (item = TopItem; item < NumItems; item++) {
+        if (Items[item]->isActive()) {
+            if (item != FocusItem && area.Y + rects[item].H > 450) {
+                break;
+            }
+            rects[item].X = area.X;
+            rects[item].Y = area.Y;
+            rects[item].W = area.W;
+            area.Y += rects[item].H;
+            Items[item]->render(rects[item]);
+        }
+    }
+
+    if (TopItem != 0) {
+        renderUpArrow(tRect(309, 8, 22, 15));
+    }
+    if (item != NumItems) {
+        renderDownArrow(tRect(309, 457, 22, 15));
+    }
+    postRender();
+}
+#endif
 
 INCLUDE_ASM("util/menu", addItem__5cMenuP9cMenuItemi);
 #ifdef SKIP_ASM
@@ -235,6 +342,7 @@ void cMenu::addItem(cMenuItem* p, int pos)
     if (pos < 0) {
         pos = NumItems;
     }
+    ASSERT(pos <= NumItems);
     for (int i = NumItems; i > pos; i--) {
         Items[i] = Items[i - 1];
     }
@@ -251,6 +359,7 @@ INCLUDE_ASM("util/menu", remItem__5cMenui);
 // 80.2%: SSX Tricky's source, not yet checked against this game's assembly.
 void cMenu::remItem(int index)
 {
+    ASSERT(index >= 0 && index < NumItems);
     for (int i = index; i < NumItems - 1; i++) {
         Items[i] = Items[i + 1];
     }
@@ -286,6 +395,7 @@ void cMenu::setFocus(int item)
     if (item < 0) {
         item += NumItems;
     }
+    ASSERT(item >= 0 && item < NumItems);
     if (item != FocusItem) {
         Items[FocusItem]->loseFocus();
         FocusItem = item;
@@ -295,7 +405,14 @@ void cMenu::setFocus(int item)
 }
 #endif
 
-INCLUDE_ASM("util/menu", func_0018E6E0);
+INCLUDE_ASM("util/menu", getFocus__5cMenu);
+#ifdef SKIP_ASM
+int cMenu::getFocus()
+{
+    checkFocus();
+    return FocusItem;
+}
+#endif
 
 INCLUDE_ASM("util/menu", getFocusItem__5cMenu);
 #ifdef SKIP_ASM
@@ -311,13 +428,12 @@ INCLUDE_ASM("util/menu", onGainFocus__5cMenuP8cMenuSys);
 // 82.3%: SSX Tricky's source, not yet checked against this game's assembly.
 void cMenu::onGainFocus(cMenuSys* menuSys)
 {
+    ASSERT(FocusItem < NumItems);
     MenuSys = menuSys;
-    int focus = FocusItem;
-    if (focus >= NumItems) {
+    if (FocusItem >= NumItems) {
         FocusItem = NumItems - 1;
-        focus = FocusItem;
     }
-    Items[focus]->gainFocus(MIGF_FromOutside);
+    Items[FocusItem]->gainFocus(MIGF_FromOutside);
     checkFocus();
 }
 #endif
@@ -328,6 +444,7 @@ INCLUDE_ASM("util/menu", onLoseFocus__5cMenu);
 void cMenu::onLoseFocus()
 {
     Items[FocusItem]->loseFocus();
+    ASSERT(MenuSys);
     MenuSys = 0;
 }
 #endif
@@ -380,9 +497,9 @@ INCLUDE_ASM("util/menu", input__8cMenuSys);
 // 90.1%: SSX Tricky's source, not yet checked against this game's assembly.
 void cMenuSys::input()
 {
-    int key = D_00337C58->Pads->func_00182690(0);
+    int key = D_00285290.func_00182690(0);
     Key = static_cast<tMenuKeys>(key);
-    if (D_00337C58->Unknown58 == kLanguageJapanese) {
+    if (D_00285308[0] == 1) {
         if (key == kMenuKeySelect || key == 100) {
             Key = kMenuKeyBack;
         }
@@ -425,7 +542,7 @@ INCLUDE_ASM("util/menu", func_0018E9A0__8cMenuSysi);
 // 61.1%: SSX Tricky's source, not yet checked against this game's assembly.
 bool cMenuSys::func_0018E9A0(int key)
 {
-    return D_00337C58->Pads->GetPad(ActivePad)->Unknown2C == key;
+    return D_00285290.GetPad(ActivePad)->Unknown28 == key;
 }
 #endif
 
@@ -434,7 +551,7 @@ INCLUDE_ASM("util/menu", func_0018E9E0__8cMenuSysi);
 // 62.7%: SSX Tricky's source, not yet checked against this game's assembly.
 int cMenuSys::func_0018E9E0(int mask)
 {
-    return D_00337C58->Pads->GetPad(ActivePad)->Unknown10 & mask;
+    return D_00285290.GetPad(ActivePad)->Unknown0C & mask;
 }
 #endif
 
@@ -459,6 +576,7 @@ INCLUDE_ASM("util/menu", render__8cMenuSys);
 // 91.6%: SSX Tricky's source, not yet checked against this game's assembly.
 void cMenuSys::render()
 {
+    ASSERT(MenuDepth);
     MenuStack[MenuDepth - 1]->render();
 }
 #endif
@@ -471,6 +589,7 @@ void cMenuSys::pushMenu(cMenu* menu)
     if (MenuDepth != 0) {
         MenuStack[MenuDepth - 1]->onLoseFocus();
     }
+    ASSERT(MenuDepth < 10);
     MenuStack[MenuDepth++] = menu;
     menu->onGainFocus(this);
     activate(1);
@@ -482,6 +601,7 @@ INCLUDE_ASM("util/menu", popMenu__8cMenuSys);
 // 89.9%: SSX Tricky's source, not yet checked against this game's assembly.
 void cMenuSys::popMenu()
 {
+    ASSERT(MenuDepth);
     MenuDepth--;
     MenuStack[MenuDepth]->onLoseFocus();
     if (MenuDepth != 0) {
@@ -887,7 +1007,12 @@ tRect cSpaceMenuItem::preRender()
 }
 #endif
 
-INCLUDE_ASM("util/menu", func_0018FA98);
+INCLUDE_ASM("util/menu", render__14cSpaceMenuItemG5tRect);
+#ifdef SKIP_ASM
+void cSpaceMenuItem::render(tRect rect)
+{
+}
+#endif
 
 INCLUDE_ASM("util/menu", __12cIntMenuItemi);
 #ifdef SKIP_ASM
@@ -1002,7 +1127,7 @@ void cIntMenuItem::render(tRect rect)
 {
     char text[100];
 
-    sprintf(text, "%d", *Value);
+    func_0023E498(text, "%d", *Value);
     textRender(rect, Caption, 0, text);
 }
 #endif
@@ -1080,7 +1205,7 @@ void cFloatMenuItem::render(tRect rect)
 {
     char text[100];
 
-    sprintf(text, "%.4f", *Value * ValueScale + ValueOffset);
+    func_0025B630(text, "%.4f", *Value * ValueScale + ValueOffset);
     textRender(rect, Caption, 0, text);
 }
 #endif
@@ -1159,7 +1284,7 @@ void cAngleMenuItem::render(tRect rect)
 {
     char text[100];
 
-    sprintf(text, "%3.2f", *Value * (180.0f / EA::Math::kPi));
+    func_0025B630(text, "%3.2f", *Value * (180.0f / EA::Math::kPi));
     textRender(rect, Caption, 0, text);
 }
 #endif
@@ -1949,77 +2074,77 @@ INCLUDE_ASM("util/menu", _$_19cExpandMenuItemMenu);
 
 INCLUDE_ASM("util/menu", _$_14cColorMenuItem);
 
-INCLUDE_ASM("util/menu", func_001931D8);
+INCLUDE_ASM("util/menu", _$_15cStringMenuItem);
 
-INCLUDE_ASM("util/menu", func_001931E0);
+INCLUDE_ASM("util/menu", setValueScale__14cAngleMenuItemff);
 
-INCLUDE_ASM("util/menu", func_001931F0);
+INCLUDE_ASM("util/menu", setCaption__14cAngleMenuItemPCc);
 
-INCLUDE_ASM("util/menu", func_001931F8);
+INCLUDE_ASM("util/menu", setMinMax__14cAngleMenuItemff);
 
-INCLUDE_ASM("util/menu", func_00193208);
+INCLUDE_ASM("util/menu", setValue__14cAngleMenuItemPf);
 
-INCLUDE_ASM("util/menu", func_00193210);
+INCLUDE_ASM("util/menu", _$_14cAngleMenuItem);
 
-INCLUDE_ASM("util/menu", func_00193218);
+INCLUDE_ASM("util/menu", setValueScale__14cFloatMenuItemff);
 
-INCLUDE_ASM("util/menu", func_00193228);
+INCLUDE_ASM("util/menu", setCaption__14cFloatMenuItemPCc);
 
-INCLUDE_ASM("util/menu", func_00193230);
+INCLUDE_ASM("util/menu", setMinMax__14cFloatMenuItemff);
 
-INCLUDE_ASM("util/menu", func_00193240);
+INCLUDE_ASM("util/menu", setValue__14cFloatMenuItemPf);
 
-INCLUDE_ASM("util/menu", func_00193248);
+INCLUDE_ASM("util/menu", _$_14cFloatMenuItem);
 
-INCLUDE_ASM("util/menu", func_00193250);
+INCLUDE_ASM("util/menu", setCaption__12cIntMenuItemPCc);
 
-INCLUDE_ASM("util/menu", func_00193258);
+INCLUDE_ASM("util/menu", setValue__12cIntMenuItemPi);
 
-INCLUDE_ASM("util/menu", func_00193260);
+INCLUDE_ASM("util/menu", _$_12cIntMenuItem);
 
 INCLUDE_ASM("util/menu", _$_14cSpaceMenuItem);
 
-INCLUDE_ASM("util/menu", func_00193270);
+INCLUDE_ASM("util/menu", setStateText__13cNullMenuItemPCc);
 
-INCLUDE_ASM("util/menu", func_00193278);
+INCLUDE_ASM("util/menu", setCaption__13cNullMenuItemPCc);
 
 INCLUDE_ASM("util/menu", _$_13cNullMenuItem);
 
-INCLUDE_ASM("util/menu", func_00193288);
+INCLUDE_ASM("util/menu", setCaption__16cCommandMenuItemPCc);
 
-INCLUDE_ASM("util/menu", func_00193290);
+INCLUDE_ASM("util/menu", setStateText__16cCommandMenuItemPCc);
 
-INCLUDE_ASM("util/menu", func_00193298);
+INCLUDE_ASM("util/menu", _$_16cCommandMenuItem);
 
-INCLUDE_ASM("util/menu", func_001932A0);
+INCLUDE_ASM("util/menu", setCaption__12cPopMenuItemPCc);
 
 INCLUDE_ASM("util/menu", _$_12cPopMenuItem);
 
-INCLUDE_ASM("util/menu", func_001932B0);
+INCLUDE_ASM("util/menu", setMenu__12cSubMenuItemP5cMenu);
 
-INCLUDE_ASM("util/menu", func_001932B8);
+INCLUDE_ASM("util/menu", _$_12cSubMenuItem);
 
-INCLUDE_ASM("util/menu", func_001932C0);
+INCLUDE_ASM("util/menu", setCaption__13cEnumMenuItemPCc);
 
-INCLUDE_ASM("util/menu", func_001932C8);
+INCLUDE_ASM("util/menu", setEnum__13cEnumMenuItemPi);
 
-INCLUDE_ASM("util/menu", func_001932D0);
+INCLUDE_ASM("util/menu", setEnumTags__13cEnumMenuItemiPC11tCFMEnumTag);
 
-INCLUDE_ASM("util/menu", func_001932E0);
+INCLUDE_ASM("util/menu", _$_13cEnumMenuItem);
 
-INCLUDE_ASM("util/menu", func_001932E8);
+INCLUDE_ASM("util/menu", setCaption__13cBoolMenuItemPCc);
 
-INCLUDE_ASM("util/menu", func_001932F0);
+INCLUDE_ASM("util/menu", setValue__13cBoolMenuItemPb);
 
-INCLUDE_ASM("util/menu", func_001932F8);
+INCLUDE_ASM("util/menu", _$_13cBoolMenuItem);
 
-INCLUDE_ASM("util/menu", func_00193300);
+INCLUDE_ASM("util/menu", getFont__9cMenuItem);
 
-INCLUDE_ASM("util/menu", func_00193310);
+INCLUDE_ASM("util/menu", getFont__5cMenu);
 
-INCLUDE_ASM("util/menu", func_00193320);
+INCLUDE_ASM("util/menu", getID__9cMenuItem);
 
-INCLUDE_ASM("util/menu", func_00193328);
+INCLUDE_ASM("util/menu", setID__9cMenuItemi);
 
 INCLUDE_ASM("util/menu", func_00193330);
 

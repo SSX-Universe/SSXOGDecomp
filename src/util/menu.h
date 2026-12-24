@@ -16,6 +16,14 @@ class cMenuSys;
 class cFont;
 struct tCFMEnumTag;
 
+// This game's build kept its assertions' tests: the failure handler compiled to an empty inline function, and the
+// compiler left the loads and branches of the condition in place (a single dead load for a one-field test).
+// Tricky's build has none of this. Descriptive names; this belongs in a shared header once other units need it.
+inline void assertFailed() {}
+#define ASSERT(cond) \
+    if (!(cond)) \
+        assertFailed()
+
 // Result of cMenuItem::input and cMenu::input.
 enum tMIR {
     MIR_Null = 0,
@@ -140,11 +148,11 @@ public:
     void renderDownArrow(const tRect& rect);
 
     /* 0x000 */ int Unknown000; // the graphics manager's draw layer, kept while the menu draws
-    /* 0x004 */ cMenuSys* MenuSys;
-    /* 0x008 */ int NumItems;
-    /* 0x00C */ int FocusItem;
-    /* 0x010 */ int TopItem;
-    /* 0x014 */ cMenuItem* Items[64];
+    /* 0x004 */ int NumItems;
+    /* 0x008 */ int FocusItem;
+    /* 0x00C */ int TopItem;
+    /* 0x010 */ cMenuItem* Items[64];
+    /* 0x110 */ cMenuSys* MenuSys;
     /* 0x114 */ // vtable pointer
 };
 
@@ -467,6 +475,10 @@ public:
 };
 
 inline cFont* cMenuItem::getFont() { return Menu->MenuSys->Font; }
-inline cFont* cMenu::getFont() { return MenuSys->Font; }
+inline cFont* cMenu::getFont()
+{
+    ASSERT(MenuSys);
+    return MenuSys->Font;
+}
 
 #endif /* UTIL_MENU_H */
