@@ -20,6 +20,16 @@ tInstanceRecord* func_002237F8(cObjUnknown346488* table, tInstanceId ref);
 extern cObjUnknown346488 D_00299CC8;
 #include "ai/riderscore.h"
 
+// What this file reads of a rider's entry.
+struct tUnitEntry {
+    char Unknown00[0x12];
+    unsigned char Unknown12;
+    char Unknown13[0x35];
+    float Unknown48;
+};
+extern "C" int func_00150F70(cUnknown151980* self, int kind);
+// The tick of the race, from the AI manager (the game asked with its check).
+static inline int getTick() { return reinterpret_cast<const int*>(D_002852F8.getGame()->Unknown1C)[0x18 / 4]; }
 // The part of the settings object that the mode is in (D_0027A598 + 0x1278).
 struct tUnitSettings {
     char Unknown000[0x278];
@@ -99,7 +109,138 @@ public:
 };
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0010E6D8", func_0010E6D8);
+INCLUDE_ASM("_Unknown/tu_0010E6D8", func_0010E6D8__8cBoarder);
+#ifdef SKIP_ASM
+// 97% (16 bytes short): retail keeps two of the punch's constants in saved registers through the second loop
+// The rider against the others: the bodies are pushed apart and knock each other about, and a punch thrown at a
+// rider within reach lands.
+void cBoarder::func_0010E6D8()
+{
+    t4Vector direction;
+    t4Vector position;
+    t4Vector normal;
+    cBroadPhaseBox* box = &Unknown700;
+    for (cBroadPhasePair* pair = box->Pairs; pair; pair = pair->Next[pair->func_00111098(box)]) {
+        cBxSortObjNode* node = pair->getOtherChecked(box)->Owner;
+        if (reinterpret_cast<const int*>(node)[0x14 / 4] != 0x1A) {
+            continue;
+        }
+        cBoarder* other = static_cast<cBoarderHandler*>(node);
+        tAIUnknownSlot* theirs = &other->Slots[Unknown460];
+        tAIUnknownSlot* mine = &Slots[other->Unknown460];
+        if (!Unknown470.IsRiderCollision(other->Unknown470, direction, position)) {
+            continue;
+        }
+        if (func_0010A100()) {
+            if (!other->func_0010A100()) {
+                other->func_00110EA8(direction);
+                other->Unknown140 += direction;
+            }
+        } else if (other->func_0010A100()) {
+            func_00110EA8(-direction);
+            Unknown140 -= direction;
+        } else {
+            direction *= 0.55f;
+            func_00110EA8(-direction);
+            Unknown140 -= direction;
+            other->func_00110EA8(direction);
+            other->Unknown140 += direction;
+        }
+        if (mine->Unknown08 <= getTick() - 3) {
+            mine->Unknown08 = getTick();
+            theirs->Unknown08 = getTick();
+            float mass = func_0010A030();
+            float otherMass = other->func_0010A030();
+            if (func_0010A100()) {
+                mass = 1e30f;
+            }
+            if (other->func_0010A100()) {
+                otherMass = 1e30f;
+            }
+            normal = !direction;
+            float impulse = (other->Unknown150 * normal - Unknown150 * normal) / (mass + otherMass);
+            int fell = func_0010EE48(other, mine, normal, otherMass * impulse);
+            int otherFell = other->func_0010EE48(this, theirs, normal, -mass * impulse);
+            if (otherFell && !fell) {
+                mine->Unknown0C++;
+                if (static_cast<unsigned int>(Unknown424 - MS_Wipeout) >= 2) {
+                    func_0010AF08();
+                    other->func_0010AEF0();
+                }
+            } else if (fell && !otherFell) {
+                theirs->Unknown0C++;
+                if (static_cast<unsigned int>(other->Unknown424 - MS_Wipeout) >= 2) {
+                    other->func_0010AF08();
+                    func_0010AEF0();
+                }
+            } else if (fell && otherFell) {
+                other->func_00107CB0(other->getScoring()->func_00137A48(false));
+                func_00107CB0(getScoring()->func_00137A48(false));
+            }
+            D_002C56E8->func_001FE1A8(this, other);
+        }
+    }
+
+    int count = reinterpret_cast<const int*>(D_002852F8.getGame()->Unknown1C)[0x8C / 4];
+    for (int i = 0; i < count; i++) {
+        if (i == Unknown460) {
+            continue;
+        }
+        cBoarder* other = D_002852F8.getGame()->func_00189B78(i);
+        tAIUnknownSlot* mine = &Slots[i];
+        tAIUnknownSlot* theirs = &other->Slots[Unknown460];
+        if (theirs->Unknown08 == getTick()) {
+            continue;
+        }
+        if (static_cast<unsigned int>(Unknown1E0 - 2) >= 2) {
+            continue;
+        }
+        if (reinterpret_cast<const tUnitEntry*>(Unknown464)->Unknown48 * 158.32506f < mine->Unknown00) {
+            continue;
+        }
+        if (150.0f < EA::Math::fAbs(Unknown140.Vector.Z - other->Unknown140.Vector.Z)) {
+            continue;
+        }
+        if (getTick() - 3 < mine->Unknown08) {
+            continue;
+        }
+        if (!func_00150F70(reinterpret_cast<cUnknown151980*>(Unknown6CF4), 1) ||
+            func_00150F70(reinterpret_cast<cUnknown151980*>(Unknown6CF4), 2)) {
+            continue;
+        }
+        float angle = minradian(mine->Unknown04 - Unknown1B0);
+        if (Unknown1E0 == 3) {
+            angle = -angle;
+        }
+        if (!(0.26043791f < angle && angle < 2.5065284f)) {
+            continue;
+        }
+        float mass = func_0010A030();
+        float otherMass = other->func_0010A030();
+        normal = !(other->Unknown140 - Unknown140);
+        float reach = 108.58082f;
+        if (D_0027B810.Mode == 0) {
+            reach = 249.59549f;
+        }
+        t4Vector push = 7.1016445f * normal;
+        float impulse = reach + push * (other->Unknown150 - Unknown150) * mass / (mass + otherMass);
+        if (impulse > 0.0f) {
+            float strength = reinterpret_cast<const tUnitEntry*>(Unknown464)->Unknown12 * 0.73993200f *
+                                 0.003921569f +
+                             0.54663557f;
+            if (other->func_0010EE48(this, theirs, normal, impulse * strength)) {
+                func_0010AF08();
+                other->func_0010AEF0();
+            }
+            D_002C56E8->Punch(this, other);
+            D_002C56E8->func_001F1A90(other);
+            theirs->Unknown08 = getTick();
+            mine->Unknown08 = getTick();
+            mine->Unknown0C++;
+        }
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_0010E6D8", func_0010EE48__8cBoarderP8cBoarderP14tAIUnknownSlotRC8t4Vectorf);
 #ifdef SKIP_ASM
