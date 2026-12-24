@@ -28,7 +28,7 @@ struct SNDMIXVOICE {
     /* 0x14 */ float drybusgainprev[4];
     /* 0x24 */ float drybusgain[4];
     /* 0x34 */ SFILTERNODE* filterhead;
-    /* 0x38 */ void* unpackgetframe;
+    /* 0x38 */ int (*unpackgetframe)(void* state);
     /* 0x3C */ SFILTERNODE* pups;
     /* 0x40 */ int Unknown40;
     /* 0x44 */ SFILTERNODE* prss; // resampler
@@ -55,7 +55,7 @@ struct UNPACKINITPARAMS {
     /* 0x14 */ int bits16;
     /* 0x18 */ int voice;
     /* 0x1C */ int cpu;
-    /* 0x20 */ void* unpackgetframe; // filled in by the unpacker
+    /* 0x20 */ int (*unpackgetframe)(void* state); // filled in by the unpacker
 };
 
 typedef void (*SNDMIXFN)(int frames, const short* src, float* dest, float gain);
