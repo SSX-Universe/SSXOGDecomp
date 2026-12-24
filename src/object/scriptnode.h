@@ -4,6 +4,7 @@
 #ifndef OBJECT_SCRIPTNODE_H
 #define OBJECT_SCRIPTNODE_H
 
+#include "object/splinepathnode.h"
 #include "common.h"
 #include "object/counternode.h"
 #include "object/objunknown346488.h"
@@ -142,16 +143,6 @@ void func_0013BD40(tInstanceRecord* inst, tScriptRider* rider, const tScriptPose
 void func_0013BAD8(const char* name);
 void func_0013BB88(const char* name);
 void func_00124338(int script, void* unknown);
-
-// This game's spline path node, as far as the script interpreter needs it (Tricky's object/splinepathnode; its
-// code is at 0x1E6B68 here and not split yet). Size 0xB0.
-struct tSplinePathData;
-class cSplinePathNode : public cBxSortObjNode {
-public:
-    cSplinePathNode(int bucket, tInstanceRecord* inst, const tSplinePathData* data);
-
-    /* 0x28 */ char Unknown28[0x88];
-};
 
 // A script node's saved state (RTTI name), written to the replay as one piece. Size 0xB0.
 class cScriptNodeState : public cReplayRecordHeader {

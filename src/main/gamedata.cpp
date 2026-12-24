@@ -2057,12 +2057,12 @@ void tAIUnknownTable::func_00156DE8()
 
 INCLUDE_ASM("main/gamedata", func_00156E18__15tAIUnknownTable);
 #ifdef SKIP_ASM
-// The copy's result is returned (else the call would be a tail jump): string.h declares MEM_copy void.
-extern "C" void* func_copy(void* to, const void* from, int size) asm("MEM_copy");
-
-void* tAIUnknownTable::func_00156E18()
+// 31%: retail keeps a frame and calls MEM_copy with jal; ours is a tail jump. It matched while the call went through an
+// alias returning void*, but MEM_copy is void elsewhere (three wrappers jump to it with j, and declaring it void* loses
+// fifteen matches), so what kept the frame is still unknown (no ASSERT form tried does).
+void tAIUnknownTable::func_00156E18()
 {
-    return func_copy(&Roster, Unknown195C, 0x290);
+    MEM_copy(&Roster, Unknown195C, 0x290);
 }
 #endif
 

@@ -76,9 +76,6 @@ public:
     virtual void getTransform(t4Matrix& transform);
 };
 
-// The product of a vector and a number, out of line here (operator*'s copy).
-t4Vector scaled(const t4Vector& v, float scale) asm("__ml__FRC8t4Vectorf");
-
 // Turns a matrix of a rotation and a translation into its inverse (descriptive name).
 inline void invertRigid(t4Matrix& m)
 {
@@ -91,7 +88,7 @@ inline void invertRigid(t4Matrix& m)
     swapped = m.Rows[1].Vector.Z;
     m.Rows[1].Vector.Z = m.Rows[2].Vector.Y;
     m.Rows[2].Vector.Y = swapped;
-    t4Vector position = scaled(m.Rows[3], -1.0f);
+    t4Vector position = -m.Rows[3];
     position.Vector.W = 0.0f;
     position = func_0021F788(m, position);
     position.Vector.W = 1.0f;

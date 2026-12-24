@@ -12,6 +12,7 @@
 #include "object/scriptnode.h"
 #include "object/railmannode.h"
 #include "object/counternode.h"
+#include "_Unknown/tu_0019CC48.h"
 #include "realmem.h"
 #include "bx/blockman.h"
 #include "bx/appman.h"
@@ -343,58 +344,31 @@ void cReplay::restoreBucket(cBxReplayFrame* data, int bucket)
 #endif
 
 #ifdef SKIP_ASM
-// The node classes' constructors, called on memory from gameAlloc (the classes' headers don't all have their sizes).
-extern "C" void constructDebounceNode(void* node, int bucket, cBxReplayFrame* data) asm("__13cDebounceNodeiP14cBxReplayFrame");
 extern const char D_002B4B98[];
-extern "C" void constructRollerNode(void* node, int bucket, cBxReplayFrame* data) asm("__11cRollerNodeiP14cBxReplayFrame");
 extern const char D_002C4F98[];
-extern "C" void constructAnimObjectNode(void* node, int bucket, cBxReplayFrame* data) asm("__15cAnimObjectNodeiP14cBxReplayFrame");
 extern const char D_002B4BA8[];
-extern "C" void constructAnimDeltaNode(void* node, int bucket, cBxReplayFrame* data) asm("__14cAnimDeltaNodeiP14cBxReplayFrame");
 extern const char D_002B4BB8[];
-extern "C" void constructAnimComboNode(void* node, int bucket, cBxReplayFrame* data) asm("__14cAnimComboNodeiP14cBxReplayFrame");
 extern const char D_002B4BC8[];
-extern "C" void constructCounterNode(void* node, int bucket, cBxReplayFrame* data) asm("__12cCounterNodeiP14cBxReplayFrame");
 extern const char D_002C4FA0[];
-extern "C" void constructScriptNode(void* node, int bucket, cBxReplayFrame* data) asm("__11cScriptNodeiP14cBxReplayFrame");
 extern const char D_002C4F80[];
-extern "C" void constructSplinePathNode(void* node, int bucket, cBxReplayFrame* data) asm("__15cSplinePathNodeiP14cBxReplayFrame");
 extern const char D_002B4BD8[];
-extern "C" void constructBoostNode(void* node, int bucket, cBxReplayFrame* data) asm("__10cBoostNodeiP14cBxReplayFrame");
 extern const char D_002C4FA8[];
-extern "C" void constructEmitterNode(void* node, int bucket, cBxReplayFrame* data) asm("__12cEmitterNodeiP14cBxReplayFrame");
 extern const char D_002C4FB0[];
-extern "C" void constructTimerNode(void* node, int bucket, cBxReplayFrame* data) asm("__10cTimerNodeiP14cBxReplayFrame");
 extern const char D_002C4FB8[];
-extern "C" void constructRailNode(void* node, int bucket, cBxReplayFrame* data) asm("__9cRailNodeiP14cBxReplayFrame");
 extern const char D_002C4FC0[];
-extern "C" void constructUVScrollNode(void* node, int bucket, cBxReplayFrame* data) asm("__13cUVScrollNodeiP14cBxReplayFrame");
 extern const char D_002B4BE8[];
-extern "C" void constructTexFlipNode(void* node, int bucket, cBxReplayFrame* data) asm("__12cTexFlipNodeiP14cBxReplayFrame");
 extern const char D_002C4FC8[];
-extern "C" void constructUVScrollTexFlipNode(void* node, int bucket, cBxReplayFrame* data) asm("__20cUVScrollTexFlipNodeiP14cBxReplayFrame");
 extern const char D_002B4BF8[];
-extern "C" void constructFenceNode(void* node, int bucket, cBxReplayFrame* data) asm("__10cFenceNodeiP14cBxReplayFrame");
 extern const char D_002C4FD0[];
-extern "C" void constructFlagNode(void* node, int bucket, cBxReplayFrame* data) asm("__9cFlagNodeiP14cBxReplayFrame");
 extern const char D_002C4FD8[];
-extern "C" void constructCrackedNode(void* node, int bucket, cBxReplayFrame* data) asm("__12cCrackedNodeiP14cBxReplayFrame");
 extern const char D_002C4FE0[];
-extern "C" void constructLapBoostNode(void* node, int bucket, cBxReplayFrame* data) asm("__13cLapBoostNodeiP14cBxReplayFrame");
 extern const char D_002B4C08[];
-extern "C" void constructRandomBoostNode(void* node, int bucket, cBxReplayFrame* data) asm("__16cRandomBoostNodeiP14cBxReplayFrame");
 extern const char D_002B4C18[];
-extern "C" void constructCrowdBoxNode(void* node, int bucket, cBxReplayFrame* data) asm("__13cCrowdBoxNodeiP14cBxReplayFrame");
 extern const char D_002B4C28[];
-extern "C" void constructZBoostNode(void* node, int bucket, cBxReplayFrame* data) asm("__11cZBoostNodeiP14cBxReplayFrame");
 extern const char D_002C4FE8[];
-extern "C" void constructAnimTexFlipNode(void* node, int bucket, cBxReplayFrame* data) asm("__16cAnimTexFlipNodeiP14cBxReplayFrame");
 extern const char D_002B4C38[];
-extern "C" void constructMeshAnimNode(void* node, int bucket, cBxReplayFrame* data) asm("__13cMeshAnimNodeiP14cBxReplayFrame");
 extern const char D_002B4C48[];
-extern "C" void constructTrickTriggerNode(void* node, int bucket, cBxReplayFrame* data) asm("__17cTrickTriggerNodeiP14cBxReplayFrame");
 extern const char D_002B4C58[];
-extern "C" void constructParticleNode(void* node, int bucket, cBxReplayFrame* data) asm("__13cParticleNodeiP14cBxReplayFrame");
 extern const char D_002B4C68[];
 #endif
 
@@ -405,82 +379,82 @@ void cReplay::restoreObject(cBxReplayFrame* data, int bucket)
 {
     switch (data->func_00197A98()) {
     case 0x2:
-        constructDebounceNode(gameAlloc(0x30, D_002B4B98, 0x40000000, 0xDEADC0DE), bucket, data);
+        new (D_002B4B98, 0x40000000) cDebounceNode(bucket, data);
         break;
     case 0x0:
-        constructRollerNode(gameAlloc(0x350, D_002C4F98, 0x40000000, 0xDEADC0DE), bucket, data);
+        new (D_002C4F98, 0x40000000) cRollerNode(bucket, data);
         break;
     case 0x100:
-        constructAnimObjectNode(gameAlloc(0x68, D_002B4BA8, 0x40000000, 0xDEADC0DE), bucket, data);
+        new (D_002B4BA8, 0x40000000) cAnimObjectNode(bucket, data);
         break;
     case 0x101:
-        constructAnimDeltaNode(gameAlloc(0x6C, D_002B4BB8, 0x40000000, 0xDEADC0DE), bucket, data);
+        new (D_002B4BB8, 0x40000000) cAnimDeltaNode(bucket, data);
         break;
     case 0x102:
-        constructAnimComboNode(gameAlloc(0x88, D_002B4BC8, 0x40000000, 0xDEADC0DE), bucket, data);
+        new (D_002B4BC8, 0x40000000) cAnimComboNode(bucket, data);
         break;
     case 0x6:
-        constructCounterNode(gameAlloc(0x3C, D_002C4FA0, 0x40000000, 0xDEADC0DE), bucket, data);
+        new (D_002C4FA0, 0x40000000) cCounterNode(bucket, data);
         break;
     case 0x17:
-        constructScriptNode(gameAlloc(0xF0, D_002C4F80, 0x40000000, 0xDEADC0DE), bucket, data);
+        new (D_002C4F80, 0x40000000) cScriptNode(bucket, data);
         break;
     case 0x18:
-        constructSplinePathNode(gameAlloc(0xB0, D_002B4BD8, 0x40000000, 0xDEADC0DE), bucket, data);
+        new (D_002B4BD8, 0x40000000) cSplinePathNode(bucket, data);
         break;
     case 0x7:
-        constructBoostNode(gameAlloc(0x100, D_002C4FA8, 0x40000000, 0xDEADC0DE), bucket, data);
+        new (D_002C4FA8, 0x40000000) cBoostNode(bucket, data);
         break;
     case 0x19:
-        constructEmitterNode(gameAlloc(0x190, D_002C4FB0, 0x40000000, 0xDEADC0DE), bucket, data);
+        new (D_002C4FB0, 0x40000000) cEmitterNode(bucket, data);
         break;
     case 0x8:
-        constructTimerNode(gameAlloc(0x3C, D_002C4FB8, 0x40000000, 0xDEADC0DE), bucket, data);
+        new (D_002C4FB8, 0x40000000) cTimerNode(bucket, data);
         break;
     case 0x9:
-        constructRailNode(gameAlloc(0x40, D_002C4FC0, 0x40000000, 0xDEADC0DE), bucket, data);
+        new (D_002C4FC0, 0x40000000) cRailNode(bucket, data);
         break;
     case 0xA:
-        constructUVScrollNode(gameAlloc(0x64, D_002B4BE8, 0x40000000, 0xDEADC0DE), bucket, data);
+        new (D_002B4BE8, 0x40000000) cUVScrollNode(bucket, data);
         break;
     case 0xB:
-        constructTexFlipNode(gameAlloc(0x7C, D_002C4FC8, 0x40000000, 0xDEADC0DE), bucket, data);
+        new (D_002C4FC8, 0x40000000) cTexFlipNode(bucket, data);
         break;
     case 0x13:
-        constructUVScrollTexFlipNode(gameAlloc(0xD4, D_002B4BF8, 0x40000000, 0xDEADC0DE), bucket, data);
+        new (D_002B4BF8, 0x40000000) cUVScrollTexFlipNode(bucket, data);
         break;
     case 0xC:
-        constructFenceNode(gameAlloc(0x370, D_002C4FD0, 0x40000000, 0xDEADC0DE), bucket, data);
+        new (D_002C4FD0, 0x40000000) cFenceNode(bucket, data);
         break;
     case 0xD:
-        constructFlagNode(gameAlloc(0x350, D_002C4FD8, 0x40000000, 0xDEADC0DE), bucket, data);
+        new (D_002C4FD8, 0x40000000) cFlagNode(bucket, data);
         break;
     case 0xE:
-        constructCrackedNode(gameAlloc(0x70, D_002C4FE0, 0x40000000, 0xDEADC0DE), bucket, data);
+        new (D_002C4FE0, 0x40000000) cCrackedNode(bucket, data);
         break;
     case 0xF:
-        constructLapBoostNode(gameAlloc(0x100, D_002B4C08, 0x40000000, 0xDEADC0DE), bucket, data);
+        new (D_002B4C08, 0x40000000) cLapBoostNode(bucket, data);
         break;
     case 0x10:
-        constructRandomBoostNode(gameAlloc(0x190, D_002B4C18, 0x40000000, 0xDEADC0DE), bucket, data);
+        new (D_002B4C18, 0x40000000) cRandomBoostNode(bucket, data);
         break;
     case 0x11:
-        constructCrowdBoxNode(gameAlloc(0x360, D_002B4C28, 0x40000000, 0xDEADC0DE), bucket, data);
+        new (D_002B4C28, 0x40000000) cCrowdBoxNode(bucket, data);
         break;
     case 0x12:
-        constructZBoostNode(gameAlloc(0x100, D_002C4FE8, 0x40000000, 0xDEADC0DE), bucket, data);
+        new (D_002C4FE8, 0x40000000) cZBoostNode(bucket, data);
         break;
     case 0x103:
-        constructAnimTexFlipNode(gameAlloc(0xB0, D_002B4C38, 0x40000000, 0xDEADC0DE), bucket, data);
+        new (D_002B4C38, 0x40000000) cAnimTexFlipNode(bucket, data);
         break;
     case 0x14:
-        constructMeshAnimNode(gameAlloc(0x780, D_002B4C48, 0x40000000, 0xDEADC0DE), bucket, data);
+        new (D_002B4C48, 0x40000000) cMeshAnimNode(bucket, data);
         break;
     case 0x15:
-        constructTrickTriggerNode(gameAlloc(0xD8, D_002B4C58, 0x40000000, 0xDEADC0DE), bucket, data);
+        new (D_002B4C58, 0x40000000) cTrickTriggerNode(bucket, data);
         break;
     case 0x16:
-        constructParticleNode(gameAlloc(0x1A0, D_002B4C68, 0x40000000, 0xDEADC0DE), bucket, data);
+        new (D_002B4C68, 0x40000000) cParticleNode(bucket, data);
         break;
     }
 }
