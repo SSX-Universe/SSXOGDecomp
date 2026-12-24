@@ -60,6 +60,14 @@ extern "C" void func_001E0598(class cUnknown2913B0* graphics, const tSnowBoxData
 
 class cUnknown2913B0 {
 public:
+    void func_001C2850(); // starts a frame
+    void func_001C2EE8(); // shuts the drawing down
+    // What render/unknown295e90's texture functions call; the names of the arguments are SSX 3's where known.
+    int func_001C4E58(void* pixels, int width, int height, int mipmaps, int bits, const char* name, void* palette,
+                      int one, int type);
+    int func_001C4E88(int width, int height, int one);
+    short func_001C4EA8(int textureId); // the texture's width
+    short func_001C4EC8(int textureId); // and height
     // What ai/boarderrender's copies of the inline forwarders call.
     void func_001C4D88(int index);
     void func_001C4DD8(int index);
@@ -159,6 +167,13 @@ public:
     // Tricky's AddTexture; returns the texture's id.
     int func_001BE688(void* pixels, int width, int height, int unknown, int bits, const char* name, void* palette,
                       int one, int type);
+    // Adds a shape whose colours are in a second shape.
+    int func_001BE618(SHAPE* shape, SHAPE* clut, const char* name, int type);
+    void func_001BE3C0(SHAPE* shape, int textureId); // gives a texture new pixels
+    // render/unknown295e90's copies of SetTexture, func_0011ED48 and the line strip.
+    void func_001BF290(int textureId, int context);
+    void func_001BF2B0(int value);
+    void func_001BF2C0(int numVertices, const tBxVertex* vertices, int unknown);
     // Tricky's AddLockedFrameTexture; returns the texture's id.
     int func_001BE6B8(int width, int height, int one);
     int func_001BE110(const t4Vector& min, const t4Vector& max); // 1 when the box is out of view; Tricky's func_001E1B10
@@ -243,7 +258,9 @@ public:
     };
     /* 0x000 */ tView Views[4];
     /* 0x0C0 */ int View; // the one in use
-    /* 0x0C4 */ char Unknown0C4[0x310];
+    /* 0x0C4 */ char Unknown0C4[0xC];
+    /* 0x0D0 */ tDrawMatrix Unknown0D0[12]; // the matrix stack
+    /* 0x3D0 */ int Unknown3D0; // its depth
     /* 0x3D4 */ tDrawMatrix* Unknown3D4; // the matrix being built
 };
 extern cUnknown295E90 D_00295E90;

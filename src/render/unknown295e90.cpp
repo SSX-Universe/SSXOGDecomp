@@ -1,18 +1,112 @@
 #include "common.h"
+#ifdef SKIP_ASM
+#include "math/vector.h"
+#include "realmem.h"
+#include "render/bxps2tex.h"
+#include "render/unknown295e90.h"
+#include "shape.h"
+
+extern const char D_002C52A8[];
+extern "C" int func_0023B9EC(const void* data, int bytes); // reads a big-endian number
+extern "C" void func_0023BD30(const void* src, void* dest, int size);
+extern "C" void func_001859F8(const void* source, void* dest, int one); // decompresses RefPack data
+
+#endif
 
 INCLUDE_ASM("render/unknown295e90", func_001BDB68__14cUnknown295E90RC8t4VectorfRC5tARGBi);
 
 INCLUDE_ASM("render/unknown295e90", func_001BE110__14cUnknown295E90RC8t4VectorT1);
 
-INCLUDE_ASM("render/unknown295e90", func_001BE3C0);
+INCLUDE_ASM("render/unknown295e90", func_001BE3C0__14cUnknown295E90P5SHAPEi);
+#ifdef SKIP_ASM
+// 70%: the arguments and the address of D_002913B0 land in other saved registers, and retail computes the
+// decompressed data's address before func_0023BD30. Behaviour read from the assembly.
+void cUnknown295E90::func_001BE3C0(SHAPE* shape, int textureId)
+{
+    ASSERT(shape != 0);
+    ASSERT(D_002913B0.func_001C4EA8(textureId) == shape->width);
+    ASSERT(D_002913B0.func_001C4EC8(textureId) == shape->height);
+    const SHAPE* clut = nextShape(shape);
+    const char* palette = 0;
+    if (clut) {
+        palette = reinterpret_cast<const char*>(clut + 1);
+    }
+    if (reinterpret_cast<unsigned char*>(shape + 1)[0] == 0x10 && reinterpret_cast<unsigned char*>(shape + 1)[1] == 0xFB) {
+        int size = func_0023B9EC(reinterpret_cast<unsigned char*>(shape + 1) + 2, 3) + 0x10;
+        char* buffer = static_cast<char*>(gameAlloc(size, D_002C52A8, 0x10, 0));
+        func_0023BD30(shape, buffer, 0x10);
+        func_001859F8(reinterpret_cast<char*>(shape + 1), buffer + 0x10, 1);
+        buffer[0] &= 0x7F;
+        D_002913B0.TexMan->SetNewTextureData(buffer + 0x10, palette, textureId);
+        REAL__MEM_free(buffer);
+    } else {
+        D_002913B0.TexMan->SetNewTextureData(reinterpret_cast<const char*>(reinterpret_cast<char*>(shape + 1)), palette, textureId);
+    }
+}
+#endif
 
 INCLUDE_ASM("render/unknown295e90", func_001BE538__14cUnknown295E90P5SHAPEPCci);
+#ifdef SKIP_ASM
+int cUnknown295E90::func_001BE538(SHAPE* shape, const char* name, int type)
+{
+    int bits = 1;
+    switch (shape->type) {
+    case 2: {
+        const SHAPE* clut = nextShape(shape);
+        ASSERT(clut->type == 0x21);
+        return func_001BE688(reinterpret_cast<char*>(shape + 1), shape->width, shape->height, shape->mipmaps, 4, name,
+                             const_cast<SHAPE*>(clut + 1), 1, type);
+    }
+    case 3:
+        break;
+    case 5:
+        bits = 3;
+        break;
+    default:
+        break;
+    }
+    return func_001BE688(reinterpret_cast<char*>(shape + 1), shape->width, shape->height, shape->mipmaps, bits, name, 0, 0, type);
+}
+#endif
 
-INCLUDE_ASM("render/unknown295e90", func_001BE618);
+INCLUDE_ASM("render/unknown295e90", func_001BE618__14cUnknown295E90P5SHAPET1PCci);
+#ifdef SKIP_ASM
+// 51%: retail sets both flags with branches; every form tried compiles to movn/sltiu.
+int cUnknown295E90::func_001BE618(SHAPE* shape, SHAPE* clut, const char* name, int type)
+{
+    int bits = 1;
+    switch (shape->type) {
+    case 2:
+        bits = 4;
+        break;
+    }
+    int one = 0;
+    switch (clut->type) {
+    case 0x21:
+        one = 1;
+        break;
+    }
+    return func_001BE688(reinterpret_cast<char*>(shape + 1), shape->width, shape->height, shape->mipmaps, bits, name, const_cast<SHAPE*>(clut + 1),
+                         one, type);
+}
+#endif
 
 INCLUDE_ASM("render/unknown295e90", func_001BE688__14cUnknown295E90PviiiiPCcT1ii);
+#ifdef SKIP_ASM
+int cUnknown295E90::func_001BE688(void* pixels, int width, int height, int mipmaps, int bits, const char* name,
+                                  void* palette, int one, int type)
+{
+    return D_002913B0.func_001C4E58(pixels, width, height, mipmaps, bits, name, palette, one, type);
+}
+#endif
 
 INCLUDE_ASM("render/unknown295e90", func_001BE6B8__14cUnknown295E90iii);
+#ifdef SKIP_ASM
+int cUnknown295E90::func_001BE6B8(int width, int height, int one)
+{
+    return D_002913B0.func_001C4E88(width, height, one);
+}
+#endif
 
 INCLUDE_ASM("render/unknown295e90", func_001BE6D8__14cUnknown295E90P14tUVScrollModelP14tWorldMaterialPC15tInstanceRecordPC8t4MatrixiPC8t2Vector);
 
@@ -22,10 +116,36 @@ INCLUDE_ASM("render/unknown295e90", func_001BF130);
 
 INCLUDE_ASM("render/unknown295e90", func_001BF248);
 
-INCLUDE_ASM("render/unknown295e90", func_001BF290);
+INCLUDE_ASM("render/unknown295e90", func_001BF290__14cUnknown295E90ii);
+#ifdef SKIP_ASM
+void cUnknown295E90::func_001BF290(int textureId, int context)
+{
+    if (textureId < 0) {
+        D_002913B0.func_001C5048(-1, context);
+    } else {
+        D_002913B0.func_001C5048(textureId, context);
+    }
+}
+#endif
 
-INCLUDE_ASM("render/unknown295e90", func_001BF2B0);
+INCLUDE_ASM("render/unknown295e90", func_001BF2B0__14cUnknown295E90i);
+#ifdef SKIP_ASM
+void cUnknown295E90::func_001BF2B0(int value)
+{
+    D_002913B0.func_001C5148(value, 1);
+}
+#endif
 
-INCLUDE_ASM("render/unknown295e90", func_001BF2C0);
+INCLUDE_ASM("render/unknown295e90", func_001BF2C0__14cUnknown295E90iPC9tBxVertexi);
+#ifdef SKIP_ASM
+void cUnknown295E90::func_001BF2C0(int numVertices, const tBxVertex* vertices, int unknown)
+{
+    D_002913B0.func_001C8688(numVertices, vertices, unknown);
+}
+#endif
 
-INCLUDE_ASM("render/unknown295e90", func_001BF2D0);
+INCLUDE_ASM("render/unknown295e90", func_001BF2D0__FRC8t4Vectorf);
+#ifdef SKIP_ASM
+// This file's copy of operator*(const t4Vector&, float).
+t4Vector func_001BF2D0(const t4Vector& a, float scale) { return a * scale; }
+#endif

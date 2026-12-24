@@ -1,8 +1,8 @@
 #include "common.h"
 
-INCLUDE_ASM("render/ps2graphicsman", func_001C2850);
+INCLUDE_ASM("render/ps2graphicsman", func_001C2850__14cUnknown2913B0);
 
-INCLUDE_ASM("render/ps2graphicsman", func_001C2EE8);
+INCLUDE_ASM("render/ps2graphicsman", func_001C2EE8__14cUnknown2913B0);
 
 INCLUDE_ASM("render/ps2graphicsman", func_001C2F98);
 
@@ -50,13 +50,13 @@ INCLUDE_ASM("render/ps2graphicsman", func_001C4D88);
 
 INCLUDE_ASM("render/ps2graphicsman", func_001C4DD8);
 
-INCLUDE_ASM("render/ps2graphicsman", func_001C4E58);
+INCLUDE_ASM("render/ps2graphicsman", func_001C4E58__14cUnknown2913B0PviiiiPCcT1ii);
 
-INCLUDE_ASM("render/ps2graphicsman", func_001C4E88);
+INCLUDE_ASM("render/ps2graphicsman", func_001C4E88__14cUnknown2913B0iii);
 
-INCLUDE_ASM("render/ps2graphicsman", func_001C4EA8);
+INCLUDE_ASM("render/ps2graphicsman", func_001C4EA8__14cUnknown2913B0i);
 
-INCLUDE_ASM("render/ps2graphicsman", func_001C4EC8);
+INCLUDE_ASM("render/ps2graphicsman", func_001C4EC8__14cUnknown2913B0i);
 
 INCLUDE_ASM("render/ps2graphicsman", func_001C4EE8__14cUnknown2913B0i);
 
