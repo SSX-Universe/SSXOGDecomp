@@ -34,6 +34,14 @@ A function matches when objdiff reports 100%, or when the only differences are:
     The same pairing covers a plain-named file-scope static (`static tRGB kPEEventColors[3]`, unmangled) that
     has no address in symbol_addrs.txt: its raw rows must equal the one D_ address it is paired with in the
     same function (same instruction, same registers). User approved, 2026-12-04.
+  - a file static's own copy that retail only addresses raw (`lui v0, 0x2c` / `addiu a1, v0, 0x6150` /
+    `swc1 fv0, 0x6150(v0)` against %hi/%lo(OverlayYellow)): splat symbolises nothing there, and the name's one
+    address in symbol_addrs.txt is another unit's copy (a header's `static tRGB OverlayYellow` is defined in every
+    unit that includes it). Accepted only when the raw address is where this object's layout puts the static:
+    another local static of the same section is paired with a retail address through %hi/%lo(D_XXXXXXXX) rows of
+    the same function, and that address plus the distance between the two statics in the compiled object equals
+    the raw address (for every such neighbour). Needs the object's symbols (compare's `statics`), so it applies
+    in check_func.py and matching_report.py; the three overlay colours' static initialisers are the case.
   - a call to an identical linkonce copy: retail calls X (`jal func_001DC990`), the C++ calls Y
     (`jal textf__5cFontffPCce`), and docs/proto_linkonce_matches.txt lists X's and Y's addresses among the
     places of one group of byte-identical inline copies. A name can only have one address, so the other copies
@@ -227,7 +235,40 @@ def _pairable_static(name):
         and _symbol_address(name) is None
 
 
-def _static_pairs(lr, rr):
+def local_statics(path):
+    """{name: (section index, offset)} for the local data symbols (file statics) of a compiled ELF32 object."""
+    import struct
+    try:
+        d = open(path, "rb").read()
+    except OSError:
+        return {}
+    shoff, = struct.unpack_from("<I", d, 0x20)
+    shentsize, shnum = struct.unpack_from("<HH", d, 0x2E)
+    hdrs = [struct.unpack_from("<IIIIIIIIII", d, shoff + i * shentsize) for i in range(shnum)]
+    out, twice = {}, set()
+    for h in hdrs:
+        if h[1] != 2:                                        # SHT_SYMTAB
+            continue
+        strs = hdrs[h[6]]
+        sd = d[strs[4]:strs[4] + strs[5]]
+        for off in range(h[4], h[4] + h[5], 16):
+            st_name, value, size, info, other, shndx = struct.unpack_from("<IIIBBH", d, off)
+            # STB_LOCAL, STT_NOTYPE or STT_OBJECT, in an allocated section that isn't code
+            if info >> 4 != 0 or info & 0xF > 1 or not 0 < shndx < shnum or not st_name:
+                continue
+            flags = hdrs[shndx][2]
+            if not flags & 2 or flags & 4:                   # SHF_ALLOC, not SHF_EXECINSTR
+                continue
+            n = sd[st_name:sd.index(b"\0", st_name)].decode(errors="replace")
+            if n in out:
+                twice.add(n)
+            out[n] = (shndx, value)
+    for n in twice:
+        del out[n]
+    return out
+
+
+def _static_pairs(lr, rr, statics=None, placed=None):
     """{file static: retail address} from the rows where retail names the address as a splat placeholder
     (%hi/%lo(D_XXXXXXXX)) and the C++ names a file static in the same instruction. Only statics paired with
     exactly one address are kept. Every unit that includes a header with file statics (cfm_sav.h) gets its
@@ -272,6 +313,61 @@ def _static_pairs(lr, rr):
             addr = ((hi << 16) + lo_s - hoff) & 0xFFFFFFFF
             if 0x00400000 <= addr < 0x00600000:      # inside retail's data
                 out[k] = addr
+    if statics:
+        out.update(_layout_pairs(lr, rr, statics, out, placed))
+    return out
+
+
+def _layout_pairs(lr, rr, statics, known, placed=None):
+    """{file static: retail address} for the object's local statics that retail addresses only raw in this function
+    (splat symbolised nothing), placed by the object's own layout: each local static of the same section that this
+    function pairs with one retail address through %hi/%lo(D_XXXXXXXX) rows must put the static at the raw address
+    (neighbour's address + the distance between the two in the compiled object). No such neighbour, or any that
+    disagrees: no pair. `placed` collects {static: (address, neighbour, neighbour's retail name)} for the notes."""
+    near = {}                # local static -> the D_ addresses it meets, as its own start
+    for (a, _), (b, _) in zip(lr, rr):
+        ma, mb = SYM_OPERAND.search(a), SYM_OPERAND.search(b)
+        if not ma or not mb or ma.group(1) != mb.group(1) or mb.group(2) not in statics:
+            continue
+        if a[:ma.start()].strip() != b[:mb.start()].strip() or a[ma.end():].strip() != b[mb.end():].strip():
+            continue
+        d = re.fullmatch(r"D_([0-9A-Fa-f]{8})", ma.group(2))
+        if not d:
+            continue
+        addr = int(d.group(1), 16) + (int(ma.group(3), 16) if ma.group(3) else 0) \
+            - (int(mb.group(3), 16) if mb.group(3) else 0)
+        near.setdefault(mb.group(2), set()).add(addr)
+    near = {k: next(iter(v)) for k, v in near.items() if len(v) == 1}
+    his, los, mixed = {}, {}, set()
+    for (a, _), (b, _) in zip(lr, rr):
+        mb = SYM_OPERAND.search(b)
+        if not mb or mb.group(2) not in statics or mb.group(2) in known or mb.group(2) in near:
+            continue
+        name = mb.group(2)
+        tail = b[mb.end():].strip()
+        raw = re.search(r"(-?0x[0-9a-fA-F]+)" + re.escape(tail) + r"$", a.strip())
+        if SYM_OPERAND.search(a) or not raw or a.strip()[:raw.start()].strip() != b[:mb.start()].strip():
+            mixed.add(name)                                  # a row that isn't the same instruction with a raw value
+            continue
+        off = int(mb.group(3), 16) if mb.group(3) else 0
+        val = int(raw.group(1), 16)
+        if mb.group(1) == "hi":
+            his.setdefault(name, set()).add((val & 0xFFFF, off))
+        else:
+            los.setdefault(name, set()).add(((val & 0xFFFF) - off) & 0xFFFF)
+    out = {}
+    for k in (his.keys() & los.keys()) - mixed:
+        if len(his[k]) != 1 or len(los[k]) != 1:
+            continue
+        (hi, hoff), lo = next(iter(his[k])), next(iter(los[k]))
+        lo_s = lo - 0x10000 if lo >= 0x8000 else lo
+        addr = ((hi << 16) + lo_s - hoff) & 0xFFFFFFFF
+        sec, off = statics[k]
+        same_sec = [(t, a) for t, a in sorted(near.items()) if statics[t][0] == sec]
+        if same_sec and all(a + off - statics[t][1] == addr for t, a in same_sec):
+            out[k] = addr
+            if placed is not None:
+                placed[k] = (addr, same_sec[0][0], same_sec[0][1])
     return out
 
 
@@ -405,8 +501,10 @@ def _same_outside_relocs(a, b):
     return relocated
 
 
-def compare(left, right):
-    """left = retail symbol, right = compiled symbol (objdiff JSON). Returns (matched, percent, notes)."""
+def compare(left, right, statics=None):
+    """left = retail symbol, right = compiled symbol (objdiff JSON). Returns (matched, percent, notes).
+    statics = local_statics(the compiled object), for the rule that places a file static's own copy by the
+    object's layout; without it that rule is off."""
     pct = left.get("match_percent") or 0.0
     if right is None:
         return False, pct, []
@@ -414,7 +512,12 @@ def compare(left, right):
     data_renames = set()
     # symbols the C++ side addresses through a %hi somewhere in this function (for _same_raw_lo_mem)
     hi_syms = {m.group(1) for t, _ in rr for m in HI_SYM.finditer(t)}
-    smap = _static_pairs(lr, rr)
+    placed = {}
+    smap = _static_pairs(lr, rr, statics, placed)
+
+    def placed_note():
+        return ["file static placed by the object's layout: " + ", ".join(
+            f"{k} = 0x{a:08X} (from {t} = D_{ta:08X})" for k, (a, t, ta) in sorted(placed.items()))] if placed else []
 
     def same_but_data_name(i):
         if i >= len(lr) or i >= len(rr):
@@ -507,6 +610,8 @@ def compare(left, right):
         notes = ["only the trailing alignment nop differs"] if matched and notes_padded else []
         if matched and data_renames:
             notes.append("static data not linked yet: " + ", ".join(f"{t} = {c}" for t, c in sorted(data_renames)))
+        if matched:
+            notes += placed_note()
         return matched, pct, notes
     first_diff = next((i for i in range(max(len(lr), len(rr)))
                        if ((i < len(lr) and lr[i][1]) or (i < len(rr) and rr[i][1])) and not same_but_data_name(i)),
@@ -518,4 +623,6 @@ def compare(left, right):
         notes.append("only the trailing alignment nop differs")
     if matched and data_renames:
         notes.append("static data not linked yet: " + ", ".join(f"{t} = {c}" for t, c in sorted(data_renames)))
+    if matched:
+        notes += placed_note()
     return matched, pct, notes

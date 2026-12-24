@@ -34,7 +34,7 @@ script, a doc section, a process), port it; don't design a new one. Read SSX 3's
 
 - **The compiler and its flags** were a starting guess on that date. They were settled on 2026-12-24
   ([notes/compiler_versions.md](notes/compiler_versions.md)); libraries are still unchecked.
-- **The copied scripts have not been run here.** They assume things about SSX 3 (the yaml layout, `$gp`
+- **Not every copied script has been run here.** They may assume things about SSX 3 (the yaml layout, `$gp`
   value, `.lit4` handling, unit names). Fix them the first time each is used.
 - `scripts/setup.sh` was written but not run; the compiler in `tools/cc/` on the owner's machine was copied
   from the SSX Tricky checkout.
@@ -74,7 +74,7 @@ script, a doc section, a process), port it; don't design a new one. Read SSX 3's
    the data sections to match. SSX 3's `scripts/propose_splits.py`, `carve_unit.py`, `split_data.py` and
    `docs/data_sections.md` are the tools and the method.
 4. **Port the reporting**: `scripts/matching_report.py` and `progress.py` (MATCHING.md and
-   `docs/progress.svg`; the pre-commit hook already calls the report once the script exists).
+   `docs/progress.svg`, written by the pre-commit hook on main). *Done 2026-12-24.*
 5. **Bring names over** from the sources, starting with the high-confidence rows of the match lists.
    For this game the order of sources is Tricky first, then SSX 3 (`docs/name_sources.md`). Re-run the
    matcher first: both lists predate most of SSX 3's and all of Tricky's naming work.
@@ -114,7 +114,9 @@ script, a doc section, a process), port it; don't design a new one. Read SSX 3's
 - **New tools**: `scripts/match_tricky.py` (pairs this game's functions with Tricky's by masked code, writes
   `docs/evidence/og_vs_tricky_exact.tsv`: 538 pairs, 394 with a Tricky name), `scripts/port_tricky_unit.py`
   (ports a Tricky unit onto a split unit here) and `scripts/names_from_diffs.py` (names callees and data from
-  the diff of a near-match). Usage is at the top of each.
+  the diff of a near-match). Also `scripts/unit_bounds.py`, `scripts/align_tricky_unit.py` (pairs by opcode
+  sequence) and `scripts/matching_report.py` / `progress.py`. Usage is at the top of each, and
+  [decomp_workflow.md](decomp_workflow.md) lists them.
 - **Next units by Tricky overlap** (pairs in the tsv, this game's address range): `object/railmannode` 42
   (0x1269B0-0x12F090), `bx/bxobjnode` 26 (0x185FD0-0x186DD8), `object/counternode` 21 (0x122180-0x122CA0),
   `util/huffwrite` 7 (0x2144F0-0x216038), `util/huffread` 5 (0x214260-0x2144D0). Tricky's unnamed unit
