@@ -411,8 +411,7 @@ void cReplayOverlay::func_001E5608(int state)
             }
             D_002852F8.getGame()->Unknown40->func_00195188();
         } else {
-            D_002852F8.getGame()->Unknown40->func_00195F68(
-                reinterpret_cast<cUnknown195440*>(D_0028ABE0.func_0018EA20()));
+            D_002852F8.getGame()->Unknown40->func_00195F68((int)D_0028ABE0.func_0018EA20(), 0);
         }
         func_0015BBE0(reinterpret_cast<cBxCamera**>(D_002852F8.getGame())[0xA0 / 4],
                       replayViewCamera(D_002852F8.getGame(), Unknown190)->func_0015BD28());

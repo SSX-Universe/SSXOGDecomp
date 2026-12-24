@@ -45,6 +45,25 @@ static inline int riderCount(cGame* game)
     return *reinterpret_cast<int*>(reinterpret_cast<char*>(game->Unknown1C) + 0x80);
 }
 
+// The rider the AI manager's view entry (from 0x90) leads to, 0 for none.
+static inline cBoarder* replayViewRider(cGame* game, int player)
+{
+    cBoarder** entry = *reinterpret_cast<cBoarder***>(reinterpret_cast<char*>(game->Unknown1C) + 0x90 + player * 4);
+    return entry ? *entry : 0;
+}
+static inline int replayRiderIndex(cBoarder* rider)
+{
+    return *reinterpret_cast<int*>(reinterpret_cast<char*>(rider) + 0x390);
+}
+void func_0015FAE0(float* a, float* b, float* c, float* d, int* mode);
+void func_0015FBA0(float a, float b, float c, float d, int rider, int mode);
+
+// Another file's copy of cUnknown195440's "empties the list".
+class cUnknown18A0E0 {
+public:
+    void func_0018A0E0();
+};
+
 // The buckets a replay frame restores node by node.
 extern const int D_0038AAC0[4];
 void func_00210AB8(cBxReplayFrame* data);
@@ -460,11 +479,12 @@ void cReplay::restoreDeadBucket(cBxReplayFrame* data)
 #endif
 
 INCLUDE_ASM("replay/replay", func_00194DE8__7cReplayi);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// Plays the replay on by a tick, or with a nonzero argument puts the game back to the current one.
-void cReplay::func_00194DE8(int arg)
+#ifdef SKIP_ASM
+// Plays the replay on by one frame; when asked, first restores the frame the playback starts from.
+void cReplay::func_00194DE8(int restart)
 {
-    if (arg) {
+    ASSERT(static_cast<unsigned int>(Unknown1C) < 4);
+    if (restart) {
         if (Unknown3928) {
             Unknown0C = Unknown3928->func_0019A540();
         } else {
@@ -472,22 +492,22 @@ void cReplay::func_00194DE8(int arg)
         }
         Unknown2C = Unknown0C->Unknown38;
         for (int i = 0; i < 4; i++) {
-            cReplayCache*& cache = Caches[i];
-            if (cache) {
-                cache->moveTo(Unknown2C);
+            if (Caches[i]) {
+                Caches[i]->moveTo(Unknown2C);
             }
         }
         restoreFrame(Unknown0C);
-        D_002852F8.getGame()->Unknown38->func_001A7860(7, -1);
-        D_002852F8.getGame()->Unknown38->func_001A7860(4, -1);
-        D_002852F8.getGame()->Unknown1C->func_001128B8();
+        D_002852F8.getGame()->Unknown38->func_001A32C8(7, -1);
+        D_002852F8.getGame()->Unknown38->func_001A32C8(4, -1);
+        D_002852F8.getGame()->Unknown1C->func_00101488();
         if (AutoReplay && Unknown3928) {
-            int index = Unknown38E0.func_0019A3C0()->Unknown18;
-            cBoarder* rider = D_002852F8.getGame()->Unknown1C->Unknown8C[index];
-            float a, b, c, d;
-            int unused;
-            func_0015FAE0(&a, &b, &c, &d, &unused);
-            func_0015FBA0(a, b, c, d, rider->Unknown460, 0);
+            int player = Unknown38E0.func_0019A3C0()->Unknown10;
+            ASSERT(static_cast<unsigned int>(player) < 4);
+            cBoarder* rider = replayViewRider(D_002852F8.getGame(), player);
+            float camera[4];
+            int mode;
+            func_0015FAE0(&camera[0], &camera[1], &camera[2], &camera[3], &mode);
+            func_0015FBA0(camera[0], camera[1], camera[2], camera[3], replayRiderIndex(rider), 0);
             func_0015F830(7);
         } else {
             Unknown50[Unknown1C].func_0019A240(Unknown2C);
@@ -499,11 +519,11 @@ void cReplay::func_00194DE8(int arg)
         D_002852F8.getGame()->PostAI->func_001032D0();
         return;
     }
-    if (!(Unknown2C < Unknown28)) {
+    if (Unknown2C >= Unknown28) {
         if (AutoReplay) {
             Unknown3928 = 0;
-            Unknown2C = 0;
             func_001939F8();
+            Unknown2C = 0;
             func_00194DE8(1);
         } else {
             Unknown2C = Unknown28;
@@ -511,22 +531,23 @@ void cReplay::func_00194DE8(int arg)
         }
         return;
     }
-    if (Unknown3928 && !(Unknown2C < Unknown3928->func_0019A400())) {
+    if (Unknown3928 && Unknown2C >= Unknown3928->func_0019A400()) {
         if (!Unknown3928->func_0019A428()) {
             if (AutoReplay) {
-                Unknown1C = D_002852F8.getGame()->Unknown68;
+                cGame* game = D_002852F8.getGame();
+                Unknown1C = game->Unknown68;
                 if (Unknown1C < 0) {
                     Unknown1C = 0;
                 }
                 Unknown3928 = 0;
-                Unknown2C = 0;
                 func_001939F8();
+                Unknown2C = 0;
                 func_00194DE8(1);
-                cBoarder* rider = D_002852F8.getGame()->Unknown1C->Unknown8C[Unknown1C];
-                float a, b, c, d;
-                int index;
-                func_0015FAE0(&a, &b, &c, &d, &index);
-                func_0015FBA0(a, b, c, d, rider->Unknown460, 0);
+                cBoarder* rider = replayViewRider(D_002852F8.getGame(), Unknown1C);
+                float camera[4];
+                int mode;
+                func_0015FAE0(&camera[0], &camera[1], &camera[2], &camera[3], &mode);
+                func_0015FBA0(camera[0], camera[1], camera[2], camera[3], replayRiderIndex(rider), 0);
             } else {
                 State = 3;
             }
@@ -538,10 +559,10 @@ void cReplay::func_00194DE8(int arg)
     if (Unknown50[Unknown1C].func_0019A2A8(Unknown2C)) {
         func_00195188();
     }
-    if (Unknown2C % 60 == 0) {
+    if (Unknown2C % Unknown30 == 0) {
         D_002852F8.getGame()->PostAI->func_001032D0();
     } else if (Unknown2C % 10 == 0) {
-        D_002852F8.getGame()->Unknown30->func_0014FE18();
+        D_002852F8.getGame()->Unknown30->func_00132490();
         D_002852F8.getGame()->Unknown30->func_00132A98();
     }
     Unknown2C++;
@@ -819,54 +840,46 @@ void cReplay::startRace()
 #endif
 
 INCLUDE_ASM("replay/replay", func_001957C8__7cReplay);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// Steps the replay by a frame, by its state.
+#ifdef SKIP_ASM
+// The replay's step, once a frame.
 void cReplay::func_001957C8()
 {
-    if (D_002852F8.getGame()->func_0017F0F8()) {
+    if (D_002852F8.getGame()->func_00187D68()) {
         return;
     }
     if (ShowError > 0) {
         ShowError--;
     }
+    int asked = Unknown20;
     Unknown40 = 0;
-    if (Unknown20 == 7) {
+    if (asked == 7) {
         State = 3;
     }
     switch (State) {
-    case 11:
+    case 12:
         gBucketMan.purgeBucket(3);
         gBucketMan.purgeBucket(0xD);
         gBucketMan.purgeBucket(4);
-        D_002852F8.getGame()->Unknown14->func_00115DF0();
+        D_002852F8.getGame()->Unknown14->func_00104050();
         func_00104210(D_002852F8.getGame()->Unknown14);
         func_001952C8();
         State = 12;
         break;
     case 0:
-    case 12:
+    case 13:
         State = 0;
         Unknown14 = 0;
         if (EndReplay) {
-            if (!Loaded) {
-                func_00191778(1);
-                cReplayFrame* frame = func_00193C38(Unknown24, 0);
-                if (frame) {
-                    frame->Unknown34++;
-                }
-                State = 13;
+            if (Loaded) {
+                break;
             }
+            func_00193C38(0, Unknown24, 1);
+            State = 13;
         } else {
-            if (!ReplayError && Unknown24 % 60 == 0) {
-                func_00191778(0);
-                cReplayFrame* frame = func_00193C38(Unknown24, 0);
-                if (Unknown24 % Unknown30 == 0) {
-                    if (frame) {
-                        frame->Unknown34++;
-                    }
-                }
-            } else if (Unknown24 % 10 == 0) {
-                D_002852F8.getGame()->Unknown30->func_0014FE18();
+            if (Unknown24 % Unknown30 == 0) {
+                func_00193C38(0, Unknown24, 0);
+            } else if (Unknown24 % 10 == 0 && !func_00195D60()) {
+                D_002852F8.getGame()->Unknown30->func_00132490();
                 D_002852F8.getGame()->Unknown30->func_00132A98();
             }
             if (!ReplayError) {
@@ -880,85 +893,69 @@ void cReplay::func_001957C8()
         func_00195B78();
         break;
     case 2:
-        if (Unknown2C % 10 == 0) {
-            if (func_001965B8()) {
-                State = 1;
-            } else {
-                State = 3;
-            }
+        if (Unknown2C % Unknown30 != 0 && Unknown2C % 10 == 0) {
+            State = func_001965B8() ? 1 : 3;
         }
         func_00195B78();
         break;
     case 9: {
-        D_002852F8.getGame()->func_00181D40(0)->Unknown10->func_00175EB8(1);
-        Unknown38E0.func_0019A688();
-        Unknown1C = D_002852F8.getGame()->Unknown68;
-        if (Unknown1C < 0) {
+        ASSERT(Loaded || EndReplay);
+        reinterpret_cast<cUnknown18A0E0*>(&Unknown38E0)->func_0018A0E0();
+        int player = D_002852F8.getGame()->Unknown68;
+        if (player < 0) {
             Unknown1C = 0;
+        } else {
+            Unknown1C = player;
         }
-        cUnknown193118** first = &Unknown392C[0];
-        cUnknown193118** other = first + 1;
-        if (Unknown1C) {
-            other = first;
-        }
-        cUnknown193118** player = &Unknown392C[Unknown1C];
         int count = 0;
-        if (*player) {
-            for (int i = 0; i < 4; i++) {
-                if ((*player)->Unknown08[i] && (*player)->Unknown08[i]->Unknown08 == 1) {
-                    Unknown38E0.func_0019A558((*player)->Unknown08[i]);
+        cUnknown193118** record = &Unknown392C[Unknown1C];
+        if (*record) {
+            for (int j = 0; j < 3; j++) {
+                if ((*record)->Unknown0C[j]) {
+                    Unknown38E0.func_0019A558((*record)->Unknown0C[j]);
                     count++;
                 }
             }
         }
-        if (*other) {
-            for (int i = 0; i < 4; i++) {
-                if ((*other)->Unknown08[i] && (*other)->Unknown08[i]->Unknown08 == 1) {
-                    Unknown38E0.func_0019A558((*other)->Unknown08[i]);
-                    count++;
-                }
-            }
-        }
-        if (*player) {
-            for (int i = 0; i < 4; i++) {
-                if ((*player)->Unknown08[i] && (*player)->Unknown08[i]->Unknown08 != 1) {
-                    Unknown38E0.func_0019A558((*player)->Unknown08[i]);
-                    count++;
-                }
-            }
-        }
-        if (*other) {
-            for (int i = 0; i < 4; i++) {
-                if ((*other)->Unknown08[i] && (*other)->Unknown08[i]->Unknown08 != 1) {
-                    Unknown38E0.func_0019A558((*other)->Unknown08[i]);
-                    count++;
+        for (int i = 0; i < 4; i++) {
+            if (i != Unknown1C) {
+                cUnknown193118** other = &Unknown392C[i];
+                if (*other) {
+                    for (int j = 0; j < 3; j++) {
+                        if ((*other)->Unknown0C[j]) {
+                            Unknown38E0.func_0019A558((*other)->Unknown0C[j]);
+                            count++;
+                        }
+                    }
                 }
             }
         }
         func_001952C8();
         func_0015F700(1, Unknown1C);
         if (count > 0) {
-            func_00195F68(&Unknown38E0);
+            func_00195F68(0, &Unknown38E0);
         } else {
-            func_00195F68(0);
+            func_00195F68(0, 0);
         }
-        State = 1;
         AutoReplay = 1;
+        State = 1;
         break;
     }
     case 8:
         func_00195B78();
+        State = 3;
+        break;
     case 4:
     case 5:
     case 6:
     case 7:
         State = 3;
         break;
-    case 10:
-    case 13:
-        break;
-    default:
+    case 1:
         func_00195B78();
+        break;
+    case 10:
+    case 11:
         break;
     }
 }
@@ -1054,7 +1051,24 @@ void cReplay::func_00195B78()
 }
 #endif
 
-INCLUDE_ASM("replay/replay", func_00195D60);
+INCLUDE_ASM("replay/replay", func_00195D60__7cReplay);
+#ifdef SKIP_ASM
+// Starts marking the highlight a player's record asks for; whether one did.
+int cReplay::func_00195D60()
+{
+    ASSERT(State);
+    ASSERT(Unknown24 % Unknown30);
+    ASSERT(Unknown24 % 10);
+    for (int i = 0; i < 4; i++) {
+        if (Unknown392C[i] && Unknown392C[i]->func_00198208()) {
+            cReplayFrame* frame = func_00193C38(1, Unknown24, 0);
+            Unknown392C[i]->func_001983E8(frame);
+            return 1;
+        }
+    }
+    return 0;
+}
+#endif
 
 INCLUDE_ASM("replay/replay", func_00195E20__7cReplayi);
 #ifdef SKIP_ASM
@@ -1103,16 +1117,16 @@ void cReplay::func_00195F20(cUnknown195440* arg)
 }
 #endif
 
-INCLUDE_ASM("replay/replay", func_00195F68__7cReplayP14cUnknown195440);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// 93.7%: SSX Tricky's source, not yet checked against this game's assembly.
-void cReplay::func_00195F68(cUnknown195440* arg)
+INCLUDE_ASM("replay/replay", func_00195F68__7cReplayiP14cUnknown195440);
+#ifdef SKIP_ASM
+// Starts an instant replay, of the whole run or of the slots listed.
+void cReplay::func_00195F68(int unused, cUnknown195440* list)
 {
     func_00196720();
     if (!Loaded && !Unknown14) {
-        Unknown14 = func_00193C38(Unknown24, 1);
+        Unknown14 = func_00193C38(1, Unknown24, 1);
     }
-    Unknown3928 = arg;
+    Unknown3928 = list;
     Unknown20 = 0;
     AutoReplay = 0;
     State = 7;
@@ -1305,47 +1319,42 @@ int cReplay::func_00196500()
 #endif
 
 INCLUDE_ASM("replay/replay", func_001965B8__7cReplay);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// Starts recording a slot at the current tick, or goes on with the one that covers it.
+#ifdef SKIP_ASM
+// Starts keeping a slot for the player being watched, from the current tick; whether it did.
 int cReplay::func_001965B8()
 {
     if (Unknown395C) {
         return 0;
     }
-    if (Unknown2C != Unknown28) {
-        int i;
-        for (i = 0; i < Unknown394C[Unknown1C]; i++) {
-            int ticks = Unknown2C - Unknown3E68[Unknown1C][i]->Unknown00->Unknown38;
-            if (ticks >= 0 && ticks <= Unknown3E68[Unknown1C][i]->Unknown04 + 11) {
-                break;
-            }
+    if (Unknown2C == Unknown28) {
+        return 0;
+    }
+    int player = Unknown1C;
+    ASSERT(static_cast<unsigned int>(player) < 4);
+    int i;
+    for (i = 0; i < Unknown394C[player]; i++) {
+        cUnknown193A78* slot = Unknown3E68[player][i];
+        int ticks = Unknown2C - slot->Unknown00->Unknown38;
+        if (ticks >= 0 && slot->Unknown04 + 11 >= ticks) {
+            break;
         }
-        if (i < Unknown394C[Unknown1C]) {
-            Unknown3960 = Unknown2C;
-            Unknown395C = Unknown3E68[Unknown1C][i];
-            Unknown395C->Unknown04 = Unknown2C - Unknown3E68[Unknown1C][i]->Unknown00->Unknown38;
-            return 1;
-        }
-        cUnknown193A78* slot = func_001962B0(Unknown2C, Unknown1C);
-        if (slot) {
-            Unknown395C = slot;
-            Unknown3960 = Unknown2C;
-            slot->Unknown00 = func_00195330(Unknown2C);
-            if (slot->Unknown00->Unknown38 != Unknown3960) {
-                slot->Unknown00 = func_00193C38(Unknown3960, 0);
-                if (!slot->Unknown00) {
-                    Unknown395C = 0;
-                    func_001963E0(Unknown1C, slot);
-                    return 0;
-                }
-            }
-            slot->Unknown00->Unknown30++;
-            slot->Unknown0C = 0.0f;
-            slot->Unknown10 = 0.0f;
-            slot->Unknown04 = 0;
-            slot->Unknown18 = Unknown1C;
-            return 1;
-        }
+    }
+    if (i < Unknown394C[player]) {
+        Unknown3960 = Unknown2C;
+        Unknown395C = Unknown3E68[player][i];
+        Unknown395C->Unknown04 = Unknown2C - Unknown395C->Unknown00->Unknown38;
+        return 1;
+    }
+    cUnknown193A78* slot = func_001962B0(Unknown2C, Unknown1C);
+    if (slot) {
+        Unknown395C = slot;
+        Unknown3960 = Unknown2C;
+        cReplayFrame* frame = func_00193C38(1, Unknown2C, 0);
+        slot->Unknown04 = 0;
+        slot->Unknown00 = frame;
+        slot->Unknown08 = 0.0f;
+        slot->Unknown10 = Unknown1C;
+        return 1;
     }
     return 0;
 }
@@ -1365,28 +1374,28 @@ void cReplay::func_00196720()
 #endif
 
 INCLUDE_ASM("replay/replay", func_00196768__7cReplay);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// Ends the slot being recorded, and takes in the player's other slots that start inside it.
+#ifdef SKIP_ASM
+// Ends the slot being recorded, taking in the later slots it now covers.
 void cReplay::func_00196768()
 {
     if (Unknown395C) {
+        int player = Unknown395C->Unknown10;
+        ASSERT(static_cast<unsigned int>(player) < 4);
+        ASSERT(Unknown2C >= Unknown3960);
         Unknown395C->Unknown04 += Unknown2C - Unknown3960;
-        int player = Unknown395C->Unknown18;
         unsigned int start = Unknown395C->Unknown00->Unknown38;
         unsigned int end = Unknown2C;
         for (int i = 0; i < Unknown394C[player]; i++) {
-            if (Unknown3E68[player][i] != Unknown395C) {
-                unsigned int tick = Unknown3E68[player][i]->Unknown00->Unknown38;
+            cUnknown193A78* other = Unknown3E68[player][i];
+            if (other != Unknown395C) {
+                unsigned int tick = other->Unknown00->Unknown38;
                 if (tick >= start && tick < end) {
-                    int left = end - tick;
-                    left = Unknown3E68[player][i]->Unknown04 - left;
-                    if (left > 0) {
-                        Unknown395C->Unknown04 += left;
+                    int over = other->Unknown04 - static_cast<int>(end - tick);
+                    if (over > 0) {
+                        Unknown395C->Unknown04 += over;
                     }
-                    cUnknown193118*& record = Unknown392C[player];
-                    if (record) {
-                        record->func_00198598(Unknown3E68[player][i]);
-                    }
+                    Unknown392C[player]->func_00198598(Unknown3E68[player][i]);
+                    Unknown3E68[player][i]->func_001987D0();
                     func_001963E0(player, Unknown3E68[player][i]);
                     i--;
                 }

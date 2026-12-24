@@ -127,6 +127,7 @@ public:
     void func_00196198(cUnknown1956B0* info);
     int func_00196500();
     int func_001965B8();
+    int func_00195D60();
     int func_001968C0();
     bool func_00198A28(cBoarder* rider);
     // Fills the write block with the next part of the saved replay; false once all of it has been given (SSX 3
@@ -182,7 +183,7 @@ public:
     void removeCache(cReplayCache* cache);
     void func_00196768();
     cReplayFrame* func_00193C38(int unknown, int ticks, int arg); // three arguments in this game
-    void func_00195F68(cUnknown195440* arg);
+    void func_00195F68(int unused, cUnknown195440* list);
     void func_00198A88();
     // Adds the block to the running count and checksum of what is saved, and makes it the next to write.
     // Restores the objects saved in a bucket from the frame (SSX 3's restoreBucket takes its arguments the other
