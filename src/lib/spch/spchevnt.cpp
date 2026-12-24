@@ -12,8 +12,6 @@ struct UnkIdList {
     unsigned short* ids;
 };
 
-extern int D_00348DC0;
-extern int D_00348DC4;
 
 #endif
 

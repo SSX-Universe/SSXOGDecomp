@@ -54,21 +54,6 @@ inline char* contextData(UnkEventRec* rec)
 }
 
 // One bit per event value that fits what the event's context data asks for.
-// Descriptive name: validParmsMask (SSX 3 has the same helper).
-inline int validParmsMask(UnkEventRec* rec, int* data)
-{
-    unsigned int word = *reinterpret_cast<unsigned int*>(contextData(rec));
-    unsigned short bits = 0;
-    unsigned short bit = 1;
-
-    for (int i = 0; i < 12; i++) {
-        if (func_002BDDF0(word, data[i + 1], i)) {
-            bits |= bit;
-        }
-        bit <<= 1;
-    }
-    return bits;
-}
 #endif
 
 INCLUDE_ASM("lib/spch/spchpick", func_002412A8);

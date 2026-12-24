@@ -37,7 +37,7 @@ struct MEMCLASS {
     /* 0x2C */ int align;
     /* 0x30 */ int infosize;
     /* 0x34 */ int flags;
-    /* 0x38 */ int mutex; // a semaphore of func_002CF468, or 0
+    /* 0x38 */ int mutex; // a semaphore of func_0023EE10, or 0
     /* 0x3C */ int (*Unknown3C)(void); // the last argument of func_002CD278 (func_002CD790)
     /* 0x40 */ void* freeadr;          // freed when the class is removed at exit
 };
@@ -47,9 +47,9 @@ extern MEMCLASS* D_002A33C8[16];
 
 extern "C" {
 // This game's names.
-int func_0023EE58(int mutex);
 int func_0023EA58(int mutex);
-int func_0023EA60(int mutex);
+void func_0023EE58(int mutex);
+void func_0023EA60(int mutex);
 int func_0025BCF8(const char* text);
 int func_0023EE10(void);
 char* libc__strcpy_newlib_(char* dest, const char* src);

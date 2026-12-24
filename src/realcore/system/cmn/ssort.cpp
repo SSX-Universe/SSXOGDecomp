@@ -4,7 +4,7 @@
 #include "print.h"
 #include "sort.h"
 #include "string.h"
-extern int D_003506C8[14]; // SORT_shell's gaps, 1 to 797161, and 0x7FFFFFFF (SSX 3's inctable)
+extern int D_002A3608[14]; // SORT_shell's gaps, 1 to 797161, and 0x7FFFFFFF (SSX 3's inctable)
 
 #endif
 
@@ -16,11 +16,11 @@ void SORT_shell(int count, int* keys, int* order)
     int k;
     int h;
     int i;
-    for (k = 1; D_003506C8[k] < count; k++) {
+    for (k = 1; D_002A3608[k] < count; k++) {
     }
     do {
         k--;
-        h = D_003506C8[k];
+        h = D_002A3608[k];
         for (i = h; i < count; i++) {
             int key = keys[i];
             int value = order[i];

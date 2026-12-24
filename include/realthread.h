@@ -11,21 +11,21 @@ struct tSemaLock {
     /* 0x0 */ int owner; // the thread that has it
     /* 0x4 */ int count;
 };
-extern tSemaLock D_0034FDF8[]; // by semaphore id
+extern tSemaLock D_002A3EC0[]; // by semaphore id
 
 extern "C" {
-int func_002CF468(void);
-int func_002CF4B0(int sema);
-void func_002CF4D0(int sema);
-void func_002CF550(int sema);
-void func_002CF598(void (*callback)(void));
-void func_002CF608(void (*callback)(void));
+int func_0023EE10(void);
+int func_0023EA58(int sema);
+void func_0023EE58(int sema);
+void func_0023EA60(int sema);
+void TIMER_addtask(void (*callback)(void));
+void TIMER_removetask(void (*callback)(void));
 // Runs the exit functions, last one first, and forgets them. REAL_exit then stops the program with a break.
 void REAL_restore(void);
 void REAL_exit(void);
 void REAL_addexit(void (*func)(void));
 void REAL_removeexit(void (*func)(void));
-int func_002CF408(int sema);
+int func_0023EA48(int sema);
 
 // EA realcore threads (names from SSX 3, whose THREAD is smaller). Size 0x1C.
 struct THREAD {
@@ -55,16 +55,16 @@ int THREAD_testexit(THREAD* thread);
 // Waits until that call returns 0; returns 1.
 int THREAD_waitexit(THREAD* thread);
 // Descriptive name: THREAD_exit (SSX 3 leaves it unnamed).
-// Ends the calling thread. A synchronous task (func_002CEE88) frees its stack.
+// Ends the calling thread. A synchronous task (func_0023EED8) frees its stack.
 void THREAD_exit(void);
-int func_002CEE88(void);
+int func_0023EED8(void);
 // The timer callback that wakes the threads whose sleep is over.
-void func_002CF068(void);
+void func_0023E860(void);
 // A semaphore that starts at 0, and calls that pass on to the kernel's.
-int func_002CF3C0(void);
-int func_002CF3E8(int sema);
-int func_002CF428(int sema);
-int func_002CF448(int sema);
+int func_0023EDC8(void);
+int func_0023EA40(int sema);
+int func_0023EA50(int sema);
+int func_0023EDF0(int sema);
 // Gives up the processor for ms milliseconds, or with 0 just lets other threads of the same priority run.
 void THREAD_yield(int ms);
 void THREAD_yieldticks(int ticks);

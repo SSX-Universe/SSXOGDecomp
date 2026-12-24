@@ -3,7 +3,6 @@
 #ifdef SKIP_ASM
 #include "spch_internal.h"
 
-extern unsigned int (*D_00348E00)(void);
 #endif
 
 INCLUDE_ASM("lib/spch/spchsamp", iSPCH_InitSampleRequest);

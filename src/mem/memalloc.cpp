@@ -5,9 +5,10 @@
 #include "realthread.h"
 
 int func_0025BCF8(const char* text); // strlen
+extern "C" int func_0023AB60(const char* name, int flags);
 
 // Called when no free block is large enough; returns 1 to try again (SSX 3's MEM_allocfailcallback).
-extern int (*D_003BB990)(const char* name, int size, int flags);
+extern int (*D_002C5A0C)(const char* name, int size, int flags);
 #endif
 
 INCLUDE_ASM("mem/memalloc", REAL__MEM_alloc);
@@ -26,7 +27,7 @@ void* _MEM_allocaligna(const char* name, int size, int align, int offset, int fl
     do {
         retry = 0;
         if (mem->mutex) {
-            func_002CF4D0(mem->mutex);
+            func_0023EE58(mem->mutex);
         }
         int alignmask = mem->defaultalign - 1;
         int blockmask;
@@ -38,7 +39,7 @@ void* _MEM_allocaligna(const char* name, int size, int align, int offset, int fl
         } else {
             blockmask = align - 1;
         }
-        int info = func_002CC9A0(name, flags);
+        int info = func_0023AB60(name, flags);
         int header = blockmask + sizeof(MEMBLOCK);
         int length = size + info;
         if (length < 8) {
@@ -142,11 +143,11 @@ void* _MEM_allocaligna(const char* name, int size, int align, int offset, int fl
             }
             MEM_initblock(reinterpret_cast<MEMBLOCK*>(result) - 1, name, size, mem->infosize, flags, block->prev,
                           block->next);
-        } else if (D_003BB990) {
-            retry = D_003BB990(name, size, flags);
+        } else if (D_002C5A0C) {
+            retry = D_002C5A0C(name, size, flags);
         }
         if (mem->mutex) {
-            func_002CF550(mem->mutex);
+            func_0023EA60(mem->mutex);
         }
     } while (retry == 1);
     return result;
