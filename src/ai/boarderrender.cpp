@@ -425,20 +425,18 @@ t4Vector cAIUnknown3E0PartA320::func_001168A0(const tBoardSprayStrip* strip, int
 #endif
 
 INCLUDE_ASM("ai/boarderrender", func_00116A28__21cAIUnknown3E0PartA320);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// 65.7%: the trail drawing differs widely from SSX Tricky's; not yet analysed
+#ifdef SKIP_ASM
+// 92.9%: registers and spill slots; behaviour_diff is clean.
 // Draws every strip that is still alive and in view, as four bands reaching back along its flight.
-// Partial, 99.99% (doc/problematic_functions.md).
 void cAIUnknown3E0PartA320::func_00116A28()
 {
     if (Unknown0018 != 0) {
-        cPS2GraphicsMan* graphics = D_00337C58->Unknown724;
-        graphics->func_001E94E8(1);
-        graphics->func_001E9478(0, 0, 0.08f);
-        graphics->func_001E9418(3);
-        graphics->func_001E93E8(2, 0);
-        graphics->SetTexture(D_00337C58->Unknown30->Textures[3], 0);
-        graphics->func_001E9338(0, 0);
+        D_00295E90.func_0011ECD8(reinterpret_cast<int*>(D_002852F8.getGame()->Unknown7C_)[3], 1);
+        D_00295E90.func_0011ECF8(0);
+        D_00295E90.func_0011ED48(3);
+        D_00295E90.func_0011ED38(1);
+        D_00295E90.func_0011ED28(0, 0, 0.08f);
+        D_00295E90.func_0011ED08(2, 0);
         for (int i = 0; i < Unknown0018; i++) {
             tBoardSprayStrip& strip = Unknown0020[(Unknown001C + i) % 5];
             if (strip.Unknown3B8 > strip.Unknown3BC) {
@@ -446,7 +444,7 @@ void cAIUnknown3E0PartA320::func_00116A28()
             }
             t4Vector min = strip.Unknown320 - t4Vector(1000.0f, 1000.0f, 1000.0f, 0.0f);
             t4Vector max = strip.Unknown320 + t4Vector(1000.0f, 1000.0f, 1000.0f, 0.0f);
-            if (graphics->func_001E1B10(min, max) == 1) {
+            if (D_00295E90.func_001BE110(min, max) == 1) {
                 continue;
             }
             tBoarderRenderVector colour = strip.Unknown3A4;
@@ -490,13 +488,13 @@ void cAIUnknown3E0PartA320::func_00116A28()
                     previous[k] = point;
                 }
                 lastV = v;
-                graphics->DrawMenuStrip(count, vertices, 0);
+                D_00295E90.func_0011ED58(count, vertices, 0);
             }
         }
-        graphics->func_001E94E8(0);
-        graphics->func_001E9478(0, 2, 0.08f);
-        graphics->func_001E93E8(0, 0);
-        graphics->func_001E9418(3);
+        D_00295E90.func_0011ED38(0);
+        D_00295E90.func_0011ED28(0, 2, 0.08f);
+        D_00295E90.func_0011ED08(0, 0);
+        D_00295E90.func_0011ED48(3);
     }
 }
 #endif
@@ -599,13 +597,13 @@ void cAIUnknown3E0Part99B0::func_001173E0(const tBoarderRenderVector& colour, co
 #endif
 
 INCLUDE_ASM("ai/boarderrender", func_00117788__21cAIUnknown3E0Part99B0P8cBoarder);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+#ifdef SKIP_ASM
+// Ages the snow thrown up, and throws more up while he carves fast.
 void cAIUnknown3E0Part99B0::func_00117788(cBoarder* boarder)
 {
     Unknown0970.func_00116378(boarder);
-    float speed = ~boarder->Unknown150; // the rider's speed; named: the match needs it
     if (boarder->Unknown2E0 != tUnknown2E0_2 && fabsf(boarder->Unknown1FC.X) > 0.7f &&
-        boarder->Unknown424 == MS_Ground && speed > 277.77777f) {
+        boarder->Unknown424 == MS_Ground && boarder->Unknown160 > 277.77777f) {
         Unknown096C = minFloat(Unknown096C + 0.05f, 1.0f);
     }
     if (Unknown096C > 0.0f) {
@@ -631,19 +629,21 @@ void cAIUnknown3E0Part99B0::func_00117788(cBoarder* boarder)
 #endif
 
 INCLUDE_ASM("ai/boarderrender", func_00117950__21cAIUnknown3E0Part99B0);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// 44.1%: the spray drawing differs widely from SSX Tricky's
+#ifdef SKIP_ASM
+// 94.3%: retail keeps a second copy of the address of D_00295E90 for the loop.
+// Draws the snow thrown up: fading in over its first fifth of a second, growing and fading out after.
 void cAIUnknown3E0Part99B0::func_00117950()
 {
     Unknown0970.func_00116A28();
-    cPS2GraphicsMan* graphics = D_00337C58->Unknown724;
-    graphics->func_001E9478(0, 0, 0.08f);
-    graphics->func_001E94E8(1);
-    graphics->func_001E9418(5);
-    graphics->func_001E93E8(2, 0);
+    D_00295E90.func_0011ED28(0, 0, 0.08f);
+    D_00295E90.func_0011ED38(1);
+    D_00295E90.func_0011ED48(5);
+    D_00295E90.func_0011ED08(2, 0);
     for (int i = 0; i < Unknown0960; i++) {
         tBoardSprayParticle99B0& particle = Unknown0000[(Unknown0964 + i) % 30];
-        graphics->SetTexture(D_00337C58->Unknown30->Textures[particle.Unknown44 + 24], 0);
+        ASSERT((unsigned)particle.Unknown44 < 4);
+        int texture = particle.Unknown44 + 24;
+        D_00295E90.func_0011ECD8(reinterpret_cast<int*>(D_002852F8.getGame()->Unknown7C_)[texture], 1);
         float size;
         if (particle.Unknown40 < 0.2f) {
             particle.Unknown20.Values[0] = particle.Unknown40 * particle.Unknown48 / 0.2f;
@@ -653,15 +653,15 @@ void cAIUnknown3E0Part99B0::func_00117950()
             size = (particle.Unknown40 - 0.2f) * 130.0f / 1.8f + 120.0f;
             particle.Unknown20.Values[0] = left * (left * 0.4f + 0.6f) * particle.Unknown48;
         }
-        // where the particle is drawn; named: the match needs it
+        // where the particle is drawn
         t4Vector position = particle.Unknown00 + (size * 0.9f) * particle.Unknown10;
-        graphics->DrawSprite(position, t2Vector(size, size), particle.Unknown30[0], particle.Unknown30[1],
-                             reinterpret_cast<const tARGB&>(particle.Unknown20));
+        D_00295E90.func_0011ED78(position, t2Vector(size, size), particle.Unknown30[0], particle.Unknown30[1],
+                                 reinterpret_cast<const tARGB&>(particle.Unknown20));
     }
-    graphics->func_001E9478(0, 2, 0.08f);
-    graphics->func_001E94E8(0);
-    graphics->func_001E93E8(0, 0);
-    graphics->func_001E9418(3);
+    D_00295E90.func_0011ED28(0, 2, 0.08f);
+    D_00295E90.func_0011ED38(0);
+    D_00295E90.func_0011ED08(0, 0);
+    D_00295E90.func_0011ED48(3);
 }
 #endif
 
@@ -748,37 +748,39 @@ void cAIUnknown3E0Part0::func_00117C40(cBoarder* boarder)
 #endif
 
 INCLUDE_ASM("ai/boarderrender", func_001180F0__18cAIUnknown3E0Part0);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// 48.0%: the drawing differs widely from SSX Tricky's
+#ifdef SKIP_ASM
+// 93.5%: registers and the loop's addresses; behaviour_diff is clean.
+// Draws the first ring's particles.
 void cAIUnknown3E0Part0::func_001180F0()
 {
-    cPS2GraphicsMan* graphics = D_00337C58->Unknown724;
-    graphics->func_001E9478(0, 0, 0.08f);
-    graphics->func_001E94E8(1);
-    graphics->func_001E9418(5);
-    graphics->func_001E93E8(2, 0);
+    D_00295E90.func_0011ED28(0, 0, 0.08f);
+    D_00295E90.func_0011ED38(1);
+    D_00295E90.func_0011ED48(5);
+    D_00295E90.func_0011ED08(2, 0);
     for (int i = 0; i < Unknown1C10; i++) {
         tBoardSprayParticle0& particle = Unknown0010[(Unknown1C14 + i) % 64];
         if (particle.Unknown00 > particle.Unknown5C) {
             continue;
         }
-        graphics->SetTexture(D_00337C58->Unknown30->Textures[particle.Unknown40 + 24], 0);
+        ASSERT((unsigned)particle.Unknown40 < 4);
+        int texture = particle.Unknown40 + 24;
+        D_00295E90.func_0011ECD8(reinterpret_cast<int*>(D_002852F8.getGame()->Unknown7C_)[texture], 1);
         float size = maxFloat(particle.Unknown64 / particle.Unknown5C * particle.Unknown00, particle.Unknown60);
         if (particle.Unknown00 < particle.Unknown58) {
             particle.Unknown48.Values[0] = particle.Unknown44 * particle.Unknown00 / particle.Unknown58;
         } else {
             particle.Unknown48.Values[0] = (particle.Unknown5C - particle.Unknown00) * particle.Unknown44 /
-                                   (particle.Unknown5C - particle.Unknown58);
+                                           (particle.Unknown5C - particle.Unknown58);
         }
-        // where the particle is drawn; named: the match needs it
+        // where the particle is drawn
         t4Vector position = particle.Unknown20 + (size * 0.5f) * particle.Unknown30;
-        graphics->DrawSprite(position, t2Vector(size, size), particle.Unknown04[0], particle.Unknown04[1],
-                             reinterpret_cast<const tARGB&>(particle.Unknown48));
+        D_00295E90.func_0011ED78(position, t2Vector(size, size), particle.Unknown04[0], particle.Unknown04[1],
+                                 reinterpret_cast<const tARGB&>(particle.Unknown48));
     }
-    graphics->func_001E9478(0, 2, 0.08f);
-    graphics->func_001E94E8(0);
-    graphics->func_001E93E8(0, 0);
-    graphics->func_001E9418(3);
+    D_00295E90.func_0011ED28(0, 2, 0.08f);
+    D_00295E90.func_0011ED38(0);
+    D_00295E90.func_0011ED08(0, 0);
+    D_00295E90.func_0011ED48(3);
 }
 #endif
 
@@ -866,38 +868,40 @@ void cAIUnknown3E0PartB600::func_001183C0(cBoarder* boarder)
 #endif
 
 INCLUDE_ASM("ai/boarderrender", func_001189A8__21cAIUnknown3E0PartB600);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// 59.0%: the drawing differs widely from SSX Tricky's
+#ifdef SKIP_ASM
+// 95.3%: registers and the loop's addresses; behaviour_diff is clean.
+// Draws the sixth ring's particles.
 void cAIUnknown3E0PartB600::func_001189A8()
 {
-    cPS2GraphicsMan* graphics = D_00337C58->Unknown724;
-    graphics->func_001E9478(0, 0, 0.08f);
-    graphics->func_001E94E8(1);
-    graphics->func_001E9418(5);
-    graphics->func_001E93E8(2, 0);
+    D_00295E90.func_0011ED28(0, 0, 0.08f);
+    D_00295E90.func_0011ED38(1);
+    D_00295E90.func_0011ED48(5);
+    D_00295E90.func_0011ED08(2, 0);
     for (int i = 0; i < Unknown0D50; i++) {
         tBoardSprayParticleB600& particle = Unknown0050[(Unknown0D54 + i) % 64];
         if (particle.Unknown00 > particle.Unknown28) {
             continue;
         }
-        graphics->SetTexture(D_00337C58->Unknown30->Textures[particle.Unknown1C + 24], 0);
+        ASSERT((unsigned)particle.Unknown1C < 4);
+        int texture = particle.Unknown1C + 24;
+        D_00295E90.func_0011ECD8(reinterpret_cast<int*>(D_002852F8.getGame()->Unknown7C_)[texture], 1);
         float size = maxFloat(particle.Unknown30 / particle.Unknown28 * particle.Unknown00, particle.Unknown2C);
         if (particle.Unknown00 < particle.Unknown24) {
             Unknown0040.Values[0] = particle.Unknown20 * particle.Unknown00 / particle.Unknown24;
         } else {
             Unknown0040.Values[0] = (particle.Unknown28 - particle.Unknown00) * particle.Unknown20 /
-                            (particle.Unknown28 - particle.Unknown24);
+                                    (particle.Unknown28 - particle.Unknown24);
         }
-        // where the particle is drawn; named: the match needs it
+        // where the particle is drawn
         t4Vector position = Unknown0000 + (particle.Unknown14 - particle.Unknown00 * 200.0f) * Unknown0010 +
                             particle.Unknown18 * Unknown0020 + (size * 0.5f) * Unknown0030;
-        graphics->DrawSprite(position, t2Vector(size, size), particle.Unknown04[0], particle.Unknown04[1],
-                             reinterpret_cast<const tARGB&>(Unknown0040));
+        D_00295E90.func_0011ED78(position, t2Vector(size, size), particle.Unknown04[0], particle.Unknown04[1],
+                                 reinterpret_cast<const tARGB&>(Unknown0040));
     }
-    graphics->func_001E9478(0, 2, 0.08f);
-    graphics->func_001E94E8(0);
-    graphics->func_001E93E8(0, 0);
-    graphics->func_001E9418(3);
+    D_00295E90.func_0011ED28(0, 2, 0.08f);
+    D_00295E90.func_0011ED38(0);
+    D_00295E90.func_0011ED08(0, 0);
+    D_00295E90.func_0011ED48(3);
 }
 #endif
 
@@ -2304,9 +2308,9 @@ void cUnknown295E90::func_0011ED48(int value)
 }
 #endif
 
-INCLUDE_ASM("ai/boarderrender", func_0011ED58__14cUnknown295E90);
+INCLUDE_ASM("ai/boarderrender", func_0011ED58__14cUnknown295E90iPC9tBxVertexi);
 #ifdef SKIP_ASM
-void cUnknown295E90::func_0011ED58()
+void cUnknown295E90::func_0011ED58(int numVertices, const tBxVertex* vertices, int unknown)
 {
     D_002913B0.func_001C6BF8();
 }

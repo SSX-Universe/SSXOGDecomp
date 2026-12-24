@@ -256,7 +256,7 @@ public:
     void func_0011ECC8(int index);
     void func_0011ED08(int value, int value2);
     void func_0011ED38(int value);
-    void func_0011ED58();
+    void func_0011ED58(int numVertices, const tBxVertex* vertices, int unknown);
     void func_0011ED78(const t4Vector& position, const t2Vector& size, const t2Vector& uv0, const t2Vector& uv1,
                        const tARGB& colour);
     void func_0011ED88(const class tParticleEmitter& emitter);
