@@ -12,6 +12,7 @@
 #define FE_FE3DSCREEN_H
 
 #include "math/vector.h"
+#include "object/instanceid.h"
 #include "main/memcard.h"
 #include "render/unknown295e90.h" // tDrawMatrix
 
@@ -62,9 +63,11 @@ public:
     void func_00169CA8();
     int func_00169CF8();
     int func_00169D10();
-    void func_00169B50();
+    int func_00169B50(int id, int value);
+    void func_00169840(struct tInstanceRecord* inst, int value);
+    int* func_00169D98();
     void func_00169BE8();
-    void func_00169E00();
+    void func_00169E00(int id, int list);
     void func_00169EF8();
     void func_00169F70();
     void func_00169CB8();
@@ -125,7 +128,9 @@ public:
 class cFE3DObjectUnknown118 {
 public:
     ~cFE3DObjectUnknown118();
-    char Unknown0[0x20];
+    int Unknown0[3];
+    int UnknownC;
+    char Unknown10[0x10];
 //@methods cFE3DObjectUnknown118
 };
 
@@ -139,14 +144,20 @@ public:
     struct tCallback {
         int Unknown0;
         tCallbackFunc Func;
+        void call(cFE3DObject* object) // descriptive name
+        {
+            if (Unknown0 && Func) {
+                Func(object, this);
+            }
+        }
     };
     /* 0x000 */ tCallback UnknownCallback0;
     /* 0x008 */ tCallback UnknownCallback8;
     /* 0x010 */ tCallback UnknownCallback10;
     /* 0x018 */ int Unknown18;
     /* 0x01C */ char Unknown1C[0x4];
-    /* 0x020 */ t4vect Unknown20; // position
-    /* 0x030 */ t4vect Unknown30; // rotation
+    /* 0x020 */ t4Vector Unknown20; // position
+    /* 0x030 */ t4Vector Unknown30; // rotation
     /* 0x040 */ int Unknown40;
     /* 0x044 */ int Unknown44; // nonzero while it is to be drawn
     /* 0x048 */ int Unknown48;
@@ -157,7 +168,22 @@ public:
     /* 0x09C */ float Unknown9C;
     /* 0x0A0 */ tFE3DColour UnknownA0; // times 128; used when UnknownB0 is set
     /* 0x0B0 */ int UnknownB0;
-    /* 0x0B4 */ char UnknownB4[0x3C];
+    /* 0x0B4 */ float UnknownB4; // the time it was last added to a list
+    /* 0x0B8 */ char UnknownB8[0x4];
+    // Set together by func_0016A908 (and by the screens' func_0016E9C0).
+    /* 0x0BC */ int UnknownBC;
+    /* 0x0C0 */ int UnknownC0;
+    /* 0x0C4 */ int UnknownC4;
+    /* 0x0C8 */ int UnknownC8;
+    /* 0x0CC */ int UnknownCC;
+    /* 0x0D0 */ int UnknownD0;
+    /* 0x0D4 */ int UnknownD4;
+    /* 0x0D8 */ int UnknownD8;
+    /* 0x0DC */ int UnknownDC;
+    /* 0x0E0 */ int UnknownE0;
+    /* 0x0E4 */ int UnknownE4;
+    /* 0x0E8 */ int UnknownE8;
+    /* 0x0EC */ int UnknownEC;
     /* 0x0F0 */ float UnknownF0; // scale
     /* 0x0F4 */ float UnknownF4;
     /* 0x0F8 */ float UnknownF8;
@@ -178,7 +204,7 @@ public:
     /* 0x158 */ struct tEntry { int Unknown0; int Unknown4; int Unknown8; } Unknown154Entries[20];
     /* 0x248 */ int Unknown248;
     /* 0x24C */ int Unknown24C;
-    /* 0x250 */ char Unknown250[0x28];
+    /* 0x250 */ tInstanceId Unknown250[10];
     /* 0x278 */ int Unknown278;
     /* 0x27C */ char Unknown27C[0x8];
 
@@ -187,7 +213,7 @@ public:
     virtual void func_0016AC58();
     virtual void func_0016AAB0();
     virtual void func_0016AAA8();
-    virtual int func_0016AAA0();
+    virtual int func_0016AAA0(int buttons);
     virtual int func_0016AA60(int buttons);
     virtual void func_0016A990();
     virtual void func_00168BD8();
@@ -254,6 +280,19 @@ public:
     void func_0016AC18(int a, int b);
     void func_0016A4F8(int layer);
     void func_001694D0();
+    void func_0016A9D8(t4vect& out);
+    void func_0016AA08(t4vect& out);
+    void func_0016A908(int a, int b, int c, int d, int e, int f, int g, int h, int i, int j);
+    int func_00168F18(int id);
+    int func_00169740(int id);
+    void func_0016A288();
+    void func_0016A420();
+    void func_0016A470();
+    void func_0016AAB8();
+    void func_0016AB18();
+    void func_001690F8(float value);
+    void func_0016A740(const tFE3DColour& colour);
+    int func_00168E88(int id, int value);
     void func_00168F68(float a, float b, float c);
     void func_001695F0(int value);
     int func_00169718();
@@ -280,13 +319,15 @@ public:
     virtual void func_00168E78();
     virtual void func_0016A578(); // slot 11, not in the base
     void func_0016A270();
+    void func_0016A288();
+    void func_0016A470();
     void func_0016A1F0(int value);
     int func_0016A580();
     int func_0016A588(int index);
     void func_0016A238(int value);
     cFE3DObject* func_0016A2E8();
     int func_0016A328();
-    void func_0016A368();
+    int func_0016A368(int buttons);
 //@methods cFE3DModelView
 };
 

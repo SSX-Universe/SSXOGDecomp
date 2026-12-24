@@ -533,7 +533,7 @@ INCLUDE_ASM("_Unknown/tu_0016C090", func_0016E858__11cFE3DScreenii);
 #ifdef SKIP_ASM
 void cFE3DScreen::func_0016E858(int id, int value)
 {
-    UnknownB3C->Unknown4C8.func_00169B50();
+    UnknownB3C->Unknown4C8.func_00169B50(id, value);
     reinterpret_cast<int*>(func_0016DDD0(id))[3] = value;
 }
 #endif
@@ -1031,7 +1031,7 @@ INCLUDE_ASM("_Unknown/tu_0016C090", func_0016FEB8__11cFE3DScreenii);
 #ifdef SKIP_ASM
 void cFE3DScreen::func_0016FEB8(int id, int list)
 {
-    UnknownB3C->Unknown4C8.func_00169E00();
+    UnknownB3C->Unknown4C8.func_00169E00(id, list);
     Unknown8 = D_002852F8.Unknown6DC / 60.0f - Unknown0;
     UnknownC = 1.0f;
 }
