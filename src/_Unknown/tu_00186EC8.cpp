@@ -23,24 +23,8 @@
 
 extern cMenuSys D_0028ABE0;
 
-// The options in the game's data (SSX Tricky's D_0032B390; main/gamedata there). Only what is used here.
-struct tUnknown27A598Options {
-    /* 0x000 */ char Unknown000[0x73C];
-    /* 0x73C */ int Unknown73C;
-    /* 0x740 */ char Unknown740[0x1C];
-    /* 0x75C */ int Unknown75C;
-    /* 0x760 */ float Unknown760;
-};
-struct tUnknown27A598 {
-    /* 0x000 */ int Unknown000;
-    /* 0x004 */ tUnknown27A598Options Options;
-    /* 0x768 */ char Unknown768[0xEFC];
-    /* 0x1664 */ int Unknown1664; // set when an option changes
-    /* 0x1668 */ int Unknown1668;
-
-    tUnknown27A598Options* getOptions() { return &Options; } // descriptive name
-};
-extern tUnknown27A598 D_0027A598;
+#include "main/gametable.h"
+extern tAIUnknownTable D_0027A598;
 
 extern "C" {
 void func_0015F258(cBxCamera* camera);
@@ -88,17 +72,12 @@ extern "C" {
 void func_0015B980(cBxCamera* camera);
 void func_0015DAC8(cBxCamera* camera);
 void func_0015C980();
-void func_00156E40(tUnknown27A598* data) asm("func_00156E40__15tAIUnknownTable");
 struct tUnknownReplayOverlay { // ui/replayoverlay
     void func_001E5608(int value);
     void func_001E5998(int port);
 };
 }
-struct tUnknown27B810 {
-    char Unknown000[0x278];
-    int Unknown278; // the game's mode
-};
-extern tUnknown27B810 D_0027B810;
+extern tAIUnknownRoster D_0027B810;
 extern char D_002795B8[];
 extern int D_00285A80[11]; // the buckets updated each frame, then merged, and those updated while paused
 extern int D_00285AB0[3];
@@ -542,7 +521,7 @@ INCLUDE_ASM("_Unknown/tu_00186EC8", func_00189350__5cGame);
 int cGame::func_00189350()
 {
     int leader = -1;
-    if (D_0027B810.Unknown278 == 5 || D_0027B810.Unknown278 == 3) {
+    if (D_0027B810.Mode == 5 || D_0027B810.Mode == 3) {
         float best = 0.0f;
         for (int i = 0; i < Unknown298; i++) {
             float score = reinterpret_cast<tUnknownRider*>(func_00181D40(i)->Unknown14)->getScore().Unknown0D0;
@@ -641,7 +620,7 @@ void cGame::func_00189820()
     Unknown1C->func_00111108(1, 0);
     func_00104020(Unknown14);
     if (Unknown40) {
-        func_00156E40(&D_0027A598);
+        D_0027A598.func_00156E40();
         if (Unknown40->Loaded) {
             D_002C56E8->func_001FCDF0();
             D_002C56E8->PauseAudio();

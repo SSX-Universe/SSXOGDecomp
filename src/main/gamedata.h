@@ -6,10 +6,11 @@
 
 #include "_Unknown/tu_00168720.h"
 #include "ai/trickname.h"
+#include "main/gametable.h"
 
-// The game-data table at D_0032B390 (unnamed; the code that works on it is `main/gamedata`): the riders
-// of the race (roster), four player slots, the BXrand seed and what the front end shows about them. Only what
-// decompiled code uses is declared.
+// SSX Tricky's layout of the game-data table and its parts, for the drafts that still read it (tTrickyTable at
+// Tricky's D_0032B390) and for the rider's entry that src/ai uses. This game's table is tAIUnknownTable in
+// main/gametable.h; move a draft over to it as it is checked.
 
 // Two numbers an entry has per rider (4 bytes; the race overlay draws the first as a time).
 struct tAIUnknownEntry20 {
@@ -211,11 +212,11 @@ public:
 };
 
 // The array at 0x320C of the table: the rest of the table is unknown.
-class tAIUnknownRoster;
+class tTrickyRoster;
 class tAIUnknownTableSlot;
 struct tAIUnknown3264;
 
-// The base class of tAIUnknownTable and tAIUnknown320C (unnamed): the constructors of both call its constructor on
+// The base class of tTrickyTable and tTricky320C (unnamed): the constructors of both call its constructor on
 // themselves first, and their destructors end with its. It has no members; its constructor fills the shared tables.
 class cUnknown169E38 {
 public:
@@ -234,10 +235,10 @@ public:
 // Descriptive name: which of the three races against the rivals is next.
 enum tRivalRace { RIVAL_RACE_FIRST, RIVAL_RACE_SECOND, RIVAL_RACE_LAST };
 
-class tAIUnknown320C : public cUnknown169E38 {
+class tTricky320C : public cUnknown169E38 {
 public:
-    tAIUnknown320C();
-    ~tAIUnknown320C();
+    tTricky320C();
+    ~tTricky320C();
     void func_0016BBA0(tAIUnknownTableSlot* slot);
     void func_0016BCA0();
     void func_0016BCA8();
@@ -259,7 +260,7 @@ public:
     void func_0016D230();
 
     /* 0x04 */ tAIUnknownOptions* Options; // descriptive name
-    /* 0x08 */ tAIUnknownRoster* Roster;
+    /* 0x08 */ tTrickyRoster* Roster;
     /* 0x0C */ tAIUnknown3264* Results; // descriptive name
     /* 0x10 */ tAIUnknownTableSlot* Slot;
     /* 0x14 */ tRivalRace Unknown14;
@@ -304,7 +305,7 @@ extern tGameMode D_0032DE8C; // the current mode: D_0032B390.Roster.Unknown320
 
 // The part of the table that starts at 0x27DC: the retail code addresses the count, the entries and the
 // values after them from one base.
-class tAIUnknownRoster {
+class tTrickyRoster {
 public:
     // Descriptive names; inline in the HUD's constructor.
     int getCourse() const { return Unknown31C; }
@@ -444,10 +445,10 @@ struct tAIUnknown3264 {
     /* 0x30 */ tAIUnknown3294 Unknown30[6];
 };
 
-class tAIUnknownTable : public cUnknown169E38 {
+class tTrickyTable : public cUnknown169E38 {
 public:
-    tAIUnknownTable();
-    ~tAIUnknownTable();
+    tTrickyTable();
+    ~tTrickyTable();
     void func_00161840();
     int func_00161928();
     void func_00163980();
@@ -466,7 +467,7 @@ public:
     int func_00161900(int index);
     unsigned short func_001635B0();
     // Descriptive name: the roster. Retail forms the address of the object first and adds 0x27DC to it.
-    tAIUnknownRoster* getRoster() { return &Roster; }
+    tTrickyRoster* getRoster() { return &Roster; }
     // Descriptive name: the results. Retail forms this address first and indexes from it (func_001B0998 of cRaceResultsOverlay:
     // 96.9% when it is written in place).
     tAIUnknown3264* getResults() { return &Unknown3264; }
@@ -558,14 +559,14 @@ public:
     void func_00165A40();
     void func_00165B98();
     void func_00166A58();
-    // Used by other classes; tAIUnknownTable's own methods read Options directly.
+    // Used by other classes; tTrickyTable's own methods read Options directly.
     tAIUnknownOptions* getOptions() { return &Options; } // descriptive name
 
     /* 0x0004 */ int Unknown0004;
     /* 0x0008 */ tAIUnknownOptions Options;
-    /* 0x27DC */ tAIUnknownRoster Roster;
+    /* 0x27DC */ tTrickyRoster Roster;
     /* 0x30FC */ tAIUnknownTableSlot Slots[4];
-    /* 0x320C */ tAIUnknown320C Unknown320C;
+    /* 0x320C */ tTricky320C Unknown320C;
     /* 0x3258 */ int Unknown3258;
     /* 0x325C */ int Unknown325C;
     /* 0x3260 */ int Unknown3260;
@@ -587,6 +588,6 @@ public:
     /* 0x3890 */ int MaxStats[4][4];
     /* 0x38D0 */ int MinStats[4][4];
 };
-extern tAIUnknownTable D_0032B390;
+extern tTrickyTable D_0032B390;
 
 #endif /* MAIN_GAMEDATA_H */

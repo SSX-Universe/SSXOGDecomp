@@ -63,7 +63,7 @@ INCLUDE_ASM("_Unknown/tu_00157290", func_001587F0__Fv);
 #ifdef SKIP_ASM
 bool func_001587F0()
 {
-    return D_0027A598.Mode == 4 || D_0027A598.Mode == 5;
+    return D_0027A598.Roster.Mode == 4 || D_0027A598.Roster.Mode == 5;
 }
 #endif
 

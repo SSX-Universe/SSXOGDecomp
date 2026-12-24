@@ -24,13 +24,8 @@ void func_0023C150(void* file, int index, char* name);           // Tricky's SHA
 }
 void* func_0023C128(void* file, int index); // Tricky's SHAPE_pointer
 
-// The object at 0x27B810 (unnamed; Tricky reads the same member of its AI manager's roster): only the game mode,
-// of which 3 and 5 are the modes with gems.
-struct tUnknown27B810 {
-    /* 0x000 */ char Unknown000[0x278];
-    /* 0x278 */ int Mode;
-};
-extern tUnknown27B810 D_0027B810;
+#include "main/gametable.h"
+extern tAIUnknownRoster D_0027B810;
 
 // The members of an instance that object/counternode.h does not have yet (it has Tricky's there).
 inline short getScriptSet(const tInstanceRecord* inst) { return *reinterpret_cast<const short*>(&inst->UnknownF8[4]); }
@@ -180,7 +175,7 @@ void func_002229E8(cObjUnknown346488* table, int script)
 INCLUDE_ASM("_Unknown/tu_00221A08", func_00222A90__FP17cObjUnknown346488P10tPS2TGroup);
 #ifdef SKIP_ASM
 // Retail reads the mode through the object's address here (an inline accessor), and directly in func_00222C40.
-inline int getMode(const tUnknown27B810* object) { return object->Mode; }
+inline int getMode(const tAIUnknownRoster* object) { return object->Mode; }
 
 // Marks the group's instances and starts them: an instance with a node is told, one without runs its script 0
 // (Tricky's func_0025FED0).

@@ -11,23 +11,8 @@
 // more event functions for the speech library and four members of cBXAudio that send them.
 
 // The game's settings object (see sound/bxaudio.cpp).
-struct tSpeechGameData1278 {
-    /* 0x000 */ char Unknown000[0x274];
-    /* 0x274 */ int Track;
-    /* 0x278 */ int Mode;
-
-    int getTrack() const { return Track; }
-    int getMode() const { return Mode; }
-};
-struct tAudioGameData {
-    /* 0x0000 */ char Unknown0000[0x14EC];
-    /* 0x14EC */ int Track;
-    /* 0x14F0 */ int Mode;
-
-    int getTrack() const { return Track; }
-    int getMode() const { return Mode; }
-};
-extern tAudioGameData D_0027A598;
+#include "main/gametable.h"
+extern tAIUnknownTable D_0027A598;
 
 // The event functions take their values by address, as generated C code does; they keep C names here.
 extern "C" {
@@ -41,7 +26,6 @@ void func_001F2D00(int* p0, int* p1, int p2, int* p3, int* p4);
 }
 
 int func_001F2D78(int value);
-extern "C" int func_00154078(tAudioGameData* data);
 
 // What the rider keeps at 0x394 (ai/boarderstate.h declares it as another type).
 struct tSpeechRiderInfo {
@@ -247,9 +231,9 @@ void cBXAudio::func_001F2DD8()
 INCLUDE_ASM("_Unknown/tu_001F2AB0", func_001F2F68__8cBXAudio);
 #ifdef SKIP_ASM
 // Descriptive name. An inline: retail forms the object's address and then the part's.
-static inline tSpeechGameData1278& getCourse(tAudioGameData& data)
+static inline tAIUnknownRoster& getCourse(tAIUnknownTable& data)
 {
-    return *reinterpret_cast<tSpeechGameData1278*>(&data.Unknown0000[0x1278]);
+    return data.Roster;
 }
 void cBXAudio::func_001F2F68()
 {

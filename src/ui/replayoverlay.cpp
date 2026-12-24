@@ -135,7 +135,8 @@ struct tUnknownGameView { // the members of cGame two functions here set
 class cUnknownTextTable;
 const unsigned short* func_00234E80(cUnknownTextTable* table, int id);
 extern cPadCache D_00285290;
-extern char D_0027A598[];
+#include "main/gametable.h"
+extern tAIUnknownTable D_0027A598;
 extern int D_00291648;
 extern "C" {
 void func_001D98F0(void* overlay);
@@ -370,7 +371,7 @@ INCLUDE_ASM("ui/replayoverlay", func_001E5E30__21tUnknownReplayOverlay);
 // 84%: the same calls; the settings' address is made otherwise
 void tUnknownReplayOverlay::func_001E5E30()
 {
-    char* settings = D_0027A598 + 0x1278;
+    char* settings = reinterpret_cast<char*>(&D_0027A598.Roster);
     *reinterpret_cast<int*>(settings + 0x288) = 0;
     *reinterpret_cast<int*>(settings + 0x288) = func_0023B924(settings, 0x290);
     reinterpret_cast<cMCOverlayManager*>(this)->func_001DC0A8(reinterpret_cast<char*>(settings), 0x290);

@@ -334,9 +334,9 @@ INCLUDE_ASM("main/gamedata", func_00152CA8__15tAIUnknownTable);
 const unsigned short* tAIUnknownTable::func_00152CA8()
 {
     int group;
-    if (Mode == 2 || Mode == 4) {
+    if (Roster.Mode == 2 || Roster.Mode == 4) {
         group = 0x10;
-    } else if (Mode == 3 || Mode == 5) {
+    } else if (Roster.Mode == 3 || Roster.Mode == 5) {
         group = 0x20;
     } else {
         group = 0x40;
@@ -374,7 +374,7 @@ void tAIUnknownTable::func_00152DF8()
 {
     Unknown1648.func_001595E0();
     Unknown1670 = 2;
-    if (Mode == 4 || Mode == 5) {
+    if (Roster.Mode == 4 || Roster.Mode == 5) {
         for (int i = 0; i < 4; i++) {
             if (Slots[i].Index >= 0 && Slots[i].Career->Unknown00 > 0) {
                 Unknown1670 = 8;
@@ -510,7 +510,7 @@ INCLUDE_ASM("main/gamedata", func_00154078);
 // 54.0%: retail keeps the count in $a1 and branches to the end; ours returns early
 extern "C" int func_00154078(tAIUnknownTable* table)
 {
-    int count = table->Unknown14FC;
+    int count = table->Roster.Unknown284Low;
     int result = 1;
     if (count >= 4) {
         result = count > 5 ? 3 : 2;
@@ -593,12 +593,12 @@ INCLUDE_ASM("main/gamedata", func_00154518__15tAIUnknownTable);
 // 95.6%: the callee's return value changes which register holds the 6
 void tAIUnknownTable::func_00154518()
 {
-    if (Mode == 4 || Mode == 5) {
+    if (Roster.Mode == 4 || Roster.Mode == 5) {
         Unknown1648.func_00159938();
         Unknown1670 = 6;
     } else {
-        if (Mode == 6) {
-            Mode = 4;
+        if (Roster.Mode == 6) {
+            Roster.Mode = 4;
         }
         Unknown1670 = 2;
     }
@@ -622,7 +622,7 @@ INCLUDE_ASM("main/gamedata", func_00154598__15tAIUnknownTablei);
 int tAIUnknownTable::func_00154598(int bit)
 {
     int bits[9] = { 0x400, 0x400, 0x608, 0x640, 0x608, 0x640, 0x37B, 0x400, 0 };
-    return (bits[Mode] >> bit) & 1;
+    return (bits[Roster.Mode] >> bit) & 1;
 }
 #endif
 
@@ -632,21 +632,21 @@ int tAIUnknownTable::func_00154610(int course)
 {
     int bits[9] = { -0x401, -0x401, -0x609, -0x641, -0x609, -0x641, -0x37C, -0x401, -1 };
     if (D_002C4664) {
-        return (bits[Mode] >> course) & 1;
+        return (bits[Roster.Mode] >> course) & 1;
     }
-    if (Mode >= 4 && Mode <= 6) {
+    if (Roster.Mode >= 4 && Roster.Mode <= 6) {
         if (course == 10) {
             return 1;
         }
         if (Slots[0].Index < 0) {
             return 0;
         }
-        if (Mode == 4) {
+        if (Roster.Mode == 4) {
             return Slots[0].Career->Unknown30[course].C;
         }
         return Slots[0].Career->Unknown30[course].D;
     }
-    return (Unknown0004 & (1 << course) & bits[Mode]) != 0;
+    return (Unknown0004 & (1 << course) & bits[Roster.Mode]) != 0;
 }
 #endif
 
@@ -662,9 +662,9 @@ int tAIUnknownTable::func_00154718(int mode)
             return 0;
         }
         if (mode == 4) {
-            return Slots[0].Career->Unknown30[Unknown14EC].C;
+            return Slots[0].Career->Unknown30[Roster.Track].C;
         }
-        return Slots[0].Career->Unknown30[Unknown14EC].D;
+        return Slots[0].Career->Unknown30[Roster.Track].D;
     }
     return 1;
 }
@@ -717,7 +717,7 @@ INCLUDE_ASM("main/gamedata", func_00154920__15tAIUnknownTable);
 #ifdef SKIP_ASM
 bool tAIUnknownTable::func_00154920()
 {
-    return Mode != 6 && Mode != 4 && Mode != 5;
+    return Roster.Mode != 6 && Roster.Mode != 4 && Roster.Mode != 5;
 }
 #endif
 
@@ -729,10 +729,10 @@ int tAIUnknownTable::func_00154948(int course)
     if (Slots[0].Index < 0) {
         return 3;
     }
-    if (Mode == 4) {
+    if (Roster.Mode == 4) {
         return Slots[0].Career->Unknown30[course].B;
     }
-    if (Mode == 5) {
+    if (Roster.Mode == 5) {
         return Slots[0].Career->Unknown30[course].A;
     }
     return 3;
@@ -1022,9 +1022,9 @@ char* tAIUnknownTable::func_001553A8(int player, const char* name)
         *to = *name;
     }
     *to = 0;
-    for (int i = 0; i < NumPlayers; i++) {
-        if (Players[i].Rider == player) {
-            libc__strcpy_newlib_(Players[i].Name, Slots[index].Name);
+    for (int i = 0; i < Roster.NumPlayers; i++) {
+        if (Roster.Players[i].Rider == player) {
+            libc__strcpy_newlib_(Roster.Players[i].Name, Slots[index].Name);
             break;
         }
     }
@@ -1348,7 +1348,7 @@ INCLUDE_ASM("main/gamedata", func_00156268__15tAIUnknownTable);
 void tAIUnknownTable::func_00156268()
 {
     MEM_fill(Unknown1674, 0, 0x2E8);
-    switch (Mode) {
+    switch (Roster.Mode) {
     case 4:
     case 5:
         Unknown1648.func_00159478();
@@ -1366,7 +1366,7 @@ void tAIUnknownTable::func_00156268()
         func_00156618();
         break;
     case 0:
-        NumPlayers = 6;
+        Roster.NumPlayers = 6;
         func_00156718();
         break;
     case 3:
@@ -1401,8 +1401,8 @@ void tAIUnknownTable::func_00156388()
     for (int i = 0; i < 4; i++) {
         if (Slots[i].Index >= 0) {
             Slots[i].Unknown04 = Unknown0744[Slots[i].Index];
-            func_00158808(&Slots[i], Players);
-            NumPlayers = 1;
+            func_00158808(&Slots[i], Roster.Players);
+            Roster.NumPlayers = 1;
             break;
         }
     }
@@ -1416,26 +1416,26 @@ void tAIUnknownTable::func_00156408()
     for (int i = 0; i < 4; i++) {
         if (Slots[i].Index >= 0) {
             Slots[i].Unknown04 = Unknown0744[Slots[i].Index];
-            func_00158808(&Slots[i], Players);
+            func_00158808(&Slots[i], Roster.Players);
             break;
         }
     }
     switch (D_002852F8.Unknown58) {
     case 1:
     default:
-        func_00158C78(&D_0027C380[1], 0, &Players[1]);
+        func_00158C78(&D_0027C380[1], 0, &Roster.Players[1]);
         break;
     case 3:
-        func_00158C78(&D_0027C380[6], 0, &Players[1]);
+        func_00158C78(&D_0027C380[6], 0, &Roster.Players[1]);
         break;
     case 2:
-        func_00158C78(&D_0027C380[2], 0, &Players[1]);
+        func_00158C78(&D_0027C380[2], 0, &Roster.Players[1]);
         break;
     case 0:
-        func_00158C78(&D_0027C380[3], 0, &Players[1]);
+        func_00158C78(&D_0027C380[3], 0, &Roster.Players[1]);
         break;
     }
-    NumPlayers = 1;
+    Roster.NumPlayers = 1;
 }
 #endif
 
@@ -1446,15 +1446,15 @@ void tAIUnknownTable::func_00156528()
     int order[24];
     int keys[24];
 
-    NumPlayers = 6;
+    Roster.NumPlayers = 6;
     int i;
     for (i = 0; i < 24; i++) {
         order[i] = i;
         keys[i] = BXrand();
     }
     SORT_shell(24, keys, order);
-    for (i = 0; i < NumPlayers; i++) {
-        func_00158C78(&D_0027C380[order[i]], 0, &Players[i]);
+    for (i = 0; i < Roster.NumPlayers; i++) {
+        func_00158C78(&D_0027C380[order[i]], 0, &Roster.Players[i]);
     }
 }
 #endif
@@ -1466,7 +1466,7 @@ void tAIUnknownTable::func_00156618()
     int order[24];
     int keys[24];
 
-    NumPlayers = Unknown0768;
+    Roster.NumPlayers = Unknown0768;
     ASSERT(Unknown0768 >= 1 && Unknown0768 <= 6);
     int i;
     for (i = 0; i < 24; i++) {
@@ -1474,8 +1474,8 @@ void tAIUnknownTable::func_00156618()
         keys[i] = BXrand();
     }
     SORT_shell(24, keys, order);
-    for (i = 0; i < NumPlayers; i++) {
-        func_00158C78(&D_0027C380[order[i]], 0, &Players[i]);
+    for (i = 0; i < Roster.NumPlayers; i++) {
+        func_00158C78(&D_0027C380[order[i]], 0, &Roster.Players[i]);
     }
     D_002C4680 = 0;
 }
@@ -1576,7 +1576,7 @@ INCLUDE_ASM("main/gamedata", func_00156E18__15tAIUnknownTable);
 // 31.8%: retail keeps a frame and `jal`s MEM_copy; ours makes a tail jump
 void tAIUnknownTable::func_00156E18()
 {
-    MEM_copy(&NumPlayers, Unknown195C, 0x290);
+    MEM_copy(&Roster, Unknown195C, 0x290);
     ASSERT(0);
 }
 #endif

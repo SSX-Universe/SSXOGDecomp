@@ -647,7 +647,7 @@ void func_00130868(cLessonMan* man, cScreenOverlay* overlay)
 // Draws the trick menu: the page's five pictures with the chosen one framed, and the trick's name and buttons.
 void func_0014C2D0(cLessonMan* man, cScreenOverlay* overlay)
 {
-    tAIUnknownTable& data = D_0032B390; // retail takes its address here, before the first call
+    tTrickyTable& data = D_0032B390; // retail takes its address here, before the first call
     static_cast<cBackdropOverlay*>(overlay)->func_001A9BB8(man->Unknown53C, 4);
     cPS2GraphicsMan* graphics = D_00337C58->Unknown724;
     graphics->func_001E9458(6);

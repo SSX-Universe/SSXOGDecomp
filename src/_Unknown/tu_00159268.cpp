@@ -7,22 +7,11 @@
 #include "bx/bxutil.h"
 #include "ssort.h"
 
-// The part of the table from 0x1278 (D_0027B810): the race being set up.
-struct tRace {
-    /* 0x000 */ int NumPlayers;
-    /* 0x004 */ tRacePlayer Players[6];
-    /* 0x274 */ int Track;
-    /* 0x278 */ int Mode;
-    /* 0x27C */ int Unknown27C;
-    /* 0x280 */ int Unknown280;
-    /* 0x284 */ int Unknown284;
-};
-
 // The members of tAIUnknown320C, as it uses them (main/gametable.h declares it as a block).
 struct tRaceSetup {
     /* 0x00 */ int Unknown00;
     /* 0x04 */ int* Options; // the table's 0x4
-    /* 0x08 */ tRace* Race;
+    /* 0x08 */ tAIUnknownRoster* Race;
     /* 0x0C */ int* Results; // the table's 0x1674
     /* 0x10 */ tRiderSlot* Slot;
     /* 0x14 */ int Heat;
@@ -46,9 +35,8 @@ extern tAIUnknownTable D_0027A598;
 extern tHeatDef D_0027E888[6];
 extern tHeatDef D_0027E918[6];
 extern int D_002C4690;
-extern tRace D_0027B810;
+extern tAIUnknownRoster D_0027B810;
 
-int func_00154078(tAIUnknownTable* table) asm("func_00154078");
 
 extern tUnknownKey D_0027EC00[][6];
 void func_0015A6B0(tAIUnknown320C* self);
@@ -158,7 +146,7 @@ void tAIUnknown320C::func_001593E0(tRiderSlot* slot)
     SETUP->Heat = 0;
     tAIUnknownTable* table = &D_0027A598;
     SETUP->Options = &table->Unknown0004;
-    SETUP->Race = reinterpret_cast<tRace*>(&table->NumPlayers);
+    SETUP->Race = &table->Roster;
     SETUP->Results = table->Unknown1674;
 }
 #endif

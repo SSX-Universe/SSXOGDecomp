@@ -89,8 +89,8 @@ void cFinishLineControl::update(const tControlCmd& cmd)
     case 2:
         Unknown150 = t4Vector(0.0f, 0.0f, 0.0f, 0.0f);
         if (isLate || Unknown46C0.func_0015FF40(0)) {
-            tAIUnknownTable& data = D_0032B390;
-            tAIUnknownRoster& roster = data.Roster;
+            tTrickyTable& data = D_0032B390;
+            tTrickyRoster& roster = data.Roster;
             if (roster.Unknown320 == 5 || roster.Unknown320 == 3) {
                 if (func_0016BAA8(Unknown5820.Unknown74.Unknown7C, roster.Unknown31C) == 3) {
                     func_0011F3F8(1);

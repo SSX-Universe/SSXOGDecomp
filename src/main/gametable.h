@@ -1,9 +1,9 @@
 #ifndef MAIN_GAMETABLE_H
 #define MAIN_GAMETABLE_H
 
-// The game-data table D_0027A598, this game's layout (SSX Tricky's tAIUnknownTable; src/main/gamedata.h still has
-// Tricky's layout of it, which other units include, so this is a separate header and a file includes only one of
-// the two). Used by main/gamedata and the units after it. Only what decompiled code uses is declared.
+// The game-data table D_0027A598, this game's layout (SSX Tricky's tAIUnknownTable, its D_0032B390): the one
+// declaration of the class, included by every unit that reads it (src/main/gamedata.h includes it too). Each file
+// declares `extern tAIUnknownTable D_0027A598;` itself. Only what decompiled code uses is declared.
 
 // The base of the table (its constructor and destructor are in _Unknown/tu_00157290; which members are the
 // base's isn't known beyond the first).
@@ -117,6 +117,42 @@ struct tRacePlayer {
     /* 0x55 */ char Unknown55[0x13];
 };
 
+// The part of the table from 0x1278, D_0027B810 by its own symbol (0x290 bytes: the replay saves it as one
+// block): the race being set up. SSX Tricky's tAIUnknownRoster; the second name of a member is the one Tricky's
+// offsets give it, which src/ai still uses.
+struct tAIUnknownRoster {
+    // Descriptive names.
+    int getCourse() const { return Track; }
+    int getTrack() const { return Track; }
+    int getMode() const { return Mode; }
+
+    union {
+        /* 0x000 */ int NumPlayers;
+        /* 0x000 */ int Count;
+    };
+    /* 0x004 */ tRacePlayer Players[6];
+    union {
+        /* 0x274 */ int Track;
+        /* 0x274 */ int Unknown31C;
+    };
+    union {
+        /* 0x278 */ int Mode;
+        /* 0x278 */ int Unknown320;
+    };
+    /* 0x27C */ int Unknown27C;
+    /* 0x280 */ int Unknown280;
+    union {
+        /* 0x284 */ int Unknown284; // the heat in the low half
+        /* 0x284 */ int Unknown330;
+        /* 0x284 */ unsigned short Unknown284Low;
+    };
+    /* 0x288 */ char Unknown288[4];
+    union {
+        /* 0x28C */ int Unknown28C;
+        /* 0x28C */ int Unknown338;
+    };
+};
+
 // The entries of D_0027C380 (0x3C bytes each): the riders.
 struct tRiderDef {
     /* 0x00 */ int Unknown00;
@@ -160,6 +196,15 @@ struct tAIUnknownStat {
     /* 0x08 */ int Unknown08;
     /* 0x0C */ int Unknown0C;
     /* 0x10 */ int Unknown10;
+};
+
+// Some of the options, offsets from the table's 0x4: retail reaches these from that address.
+struct tTableOptions {
+    /* 0x000 */ char Unknown000[0x73C];
+    /* 0x73C */ int Unknown73C; // the table's Unknown0740
+    /* 0x740 */ char Unknown740[0x1C];
+    /* 0x75C */ int Unknown75C; // the table's Unknown0760
+    /* 0x760 */ float Unknown760; // the table's Unknown0764
 };
 
 class tAIUnknownTable : public cUnknown1572D0 {
@@ -266,6 +311,12 @@ public:
     int func_00159138(int rider, int board, int value);
     void func_00159178(unsigned char* out, const int* values);
 
+    // Descriptive names; retail forms the address of the table or of the roster first.
+    tAIUnknownRoster* getRoster() { return &Roster; }
+    tTableOptions* getOptions() { return reinterpret_cast<tTableOptions*>(&Unknown0004); }
+    int getTrack() const { return Roster.Track; }
+    int getMode() const { return Roster.Mode; }
+
     // 0x0004-0x1278: the options (0x1274 bytes, cleared as one block)
     /* 0x0004 */ int Unknown0004;
     /* 0x0008 */ int Unknown0008; // a bit set
@@ -294,15 +345,7 @@ public:
     /* 0x076C */ int Unknown076C;
     /* 0x0770 */ tCourseRecords Courses[11];
     /* 0x1270 */ char Unknown1270[8];
-    /* 0x1278 */ int NumPlayers;
-    /* 0x127C */ tRacePlayer Players[6];
-    /* 0x14EC */ int Unknown14EC;
-    /* 0x14F0 */ int Mode;
-    /* 0x14F4 */ int Unknown14F4;
-    /* 0x14F8 */ int Unknown14F8;
-    /* 0x14FC */ unsigned short Unknown14FC;
-    /* 0x14FE */ char Unknown14FE[6];
-    /* 0x1504 */ int Unknown1504;
+    /* 0x1278 */ tAIUnknownRoster Roster;
     /* 0x1508 */ tRiderSlot Slots[4];
     /* 0x1648 */ tAIUnknown320C Unknown1648;
     /* 0x1664 */ int Unknown1664; // set when there is something to save
@@ -321,5 +364,6 @@ public:
     /* 0x1A10 */ int Unknown1A10[4][4];
 };
 
+extern "C" int func_00154078(tAIUnknownTable* table); // main/gamedata
 
 #endif /* MAIN_GAMETABLE_H */
