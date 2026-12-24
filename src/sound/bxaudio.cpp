@@ -112,8 +112,8 @@ static inline bool isBelow(int value, int limit)
 
 static inline void makeLower(char* text)
 {
-    for (char* p = text; *p; p++) {
-        *p = toLower(*p);
+    for (int i = 0; text[i]; i++) {
+        text[i] = toLower(text[i]);
     }
 }
 
@@ -693,7 +693,7 @@ void cBXAudio::func_001F9CB8()
 
 INCLUDE_ASM("sound/bxaudio", func_001FA0C8__8cBXAudio);
 #ifdef SKIP_ASM
-// 98%: the lower-casing loop behind the course name still differs, with the registers round it.
+// 98.6%: a delay slot in the lower-casing loop and the order of the two counts in the skip loops.
 // Starts a course's sound: its speech channels, its banks and its music.
 void cBXAudio::func_001FA0C8()
 {
