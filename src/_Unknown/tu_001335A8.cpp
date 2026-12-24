@@ -220,7 +220,7 @@ cPlayer::~cPlayer()
 
 INCLUDE_ASM("_Unknown/tu_001335A8", func_00133930__7cPlayerP14tComputerInput);
 #ifdef SKIP_ASM
-// 99%: the order of the two loads and stores that start the record, and a branch before the replay's assertion
+// 99.9%: only the two loads that start the record are in the other order.
 // Reads the pad into the frame's input word, for the control state the rider is in (SSX 3's getControlCmd).
 void cPlayer::func_00133930(tComputerInput* input)
 {
@@ -229,15 +229,15 @@ void cPlayer::func_00133930(tComputerInput* input)
     tPadRecord* record = reinterpret_cast<tPadRecord*>(Rider()->func_0010DD78());
     if (record) {
         MEM_fill(record, 0, sizeof(tPadRecord));
+        int motion = Unknown424;
         record->Control = Unknown428;
-        record->Motion = Unknown424;
+        record->Motion = motion;
     } else if (D_002852F8.getGame()->Unknown38->func_001A3210() &&
                (!D_002852F8.getGame()->Unknown40 || !D_002852F8.getGame()->Unknown40->AutoReplay)) {
         if (Unknown428 == 0x10 || Unknown428 == 0x13) {
             word->Spin.Trick = 0x1A;
         }
-        cReplay* replay = getReplay();
-        ASSERT(replay == 0 || replay->EndReplay);
+        ASSERT(getReplay() == 0 || getReplay()->EndReplay);
         return;
     }
     switch (Unknown428) {
