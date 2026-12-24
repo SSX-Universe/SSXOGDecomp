@@ -45,10 +45,14 @@ inline void addToCellRange(float x, float y, int& minX, int& minY, int& maxX, in
 }
 
 // Whether a point is inside a box, seen from above.
-inline bool isInside(const t3Vector& boxMin, const t3Vector& boxMax, const t4Vector& position)
+inline bool isInside(const t3Vector& boxMin, const t3Vector& boxMax, t3Vector p)
 {
-    return boxMin.Vector.X <= position.Vector.X && position.Vector.X <= boxMax.Vector.X &&
-           boxMin.Vector.Y <= position.Vector.Y && position.Vector.Y <= boxMax.Vector.Y;
+    bool inside = false;
+    if (boxMin.Vector.X <= p.Vector.X && p.Vector.X <= boxMax.Vector.X &&
+        boxMin.Vector.Y <= p.Vector.Y && p.Vector.Y <= boxMax.Vector.Y) {
+        inside = true;
+    }
+    return inside;
 }
 
 inline bool isNear(const t3Vector& boxMin, const t3Vector& boxMax, const t4Vector& position, float radius)
@@ -76,7 +80,7 @@ INCLUDE_ASM("_Unknown/tu_0021BE10", func_0021C650);
 #ifdef SKIP_ASM
 // The height, surface type and normal of the terrain at a point, looked for over the groups' whole height
 // (Tricky's func_00259030).
-// 73.1%: registers, the cell range's set-up and the vector copies
+// 75.5%: registers, the cell range's set-up and the vector copies
 extern "C" int func_0021C650(cObjUnknown346488* table, const t4Vector& position, float* height, int* surface,
                              t4Vector* normal)
 {
@@ -90,7 +94,7 @@ extern "C" int func_0021C650(cObjUnknown346488* table, const t4Vector& position,
     for (int x = minX; x <= maxX; x++) {
         for (int y = minY; y <= maxY; y++) {
             tPS2TGroup* group = table->findGroup(y * table->Header->GroupsWide + x);
-            if (group && isInside(group->Header->BBoxMin, group->Header->BBoxMax, position)) {
+            if (group && isInside(group->Header->BBoxMin, group->Header->BBoxMax, t3Vector(position.Vector.X, position.Vector.Y, position.Vector.Z))) {
                 if (group->Header->BBoxMin.Vector.Z < start.Vector.Z) {
                     start.Vector.Z = group->Header->BBoxMin.Vector.Z;
                 }
@@ -123,7 +127,7 @@ INCLUDE_ASM("_Unknown/tu_0021BE10", func_0021C970);
 #ifdef SKIP_ASM
 // The point of a rail within 300 of a position where the rail crosses the plane through it across a direction:
 // the point, the rail's direction and its surface type (in Tricky's func_00259330's place; this game's search).
-// 59.0%: registers, spills and the vector temporaries
+// 80.1%: registers, spills and the vector temporaries
 extern "C" int func_0021C970(cObjUnknown346488* table, const t4Vector& position, const t4Vector& direction,
                              tIntersectInfo* info)
 {
