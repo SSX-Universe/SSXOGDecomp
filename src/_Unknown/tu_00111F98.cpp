@@ -53,6 +53,7 @@ INCLUDE_ASM("_Unknown/tu_00111F98", func_001125E8__8cBoarder);
 
 INCLUDE_ASM("_Unknown/tu_00111F98", func_00112980__8cBoarder);
 #ifdef SKIP_ASM
+// 44.9%: retail builds the constants again for the axis instead of keeping them over the call.
 void cBoarder::func_00112980()
 {
     Unknown170.func_0010E158(1.0f, 0.0f, 0.0f, 0.0f);
@@ -76,6 +77,7 @@ INCLUDE_ASM("_Unknown/tu_00111F98", func_00114F78);
 
 INCLUDE_ASM("_Unknown/tu_00111F98", func_00115308__8cBoarder);
 #ifdef SKIP_ASM
+// 88.8%: retail keeps the last call as a jal (no sibling call) and loads the player later.
 void cBoarder::func_00115308()
 {
     if (Unknown1DC) {

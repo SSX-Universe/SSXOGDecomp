@@ -33,11 +33,15 @@ struct tRiderTrick {
     int Kind;
     char Unknown04[0xC];
 };
+struct tRiderScoringView {
+    char Unknown000[0x100];
+    tRiderTrick Tricks[10];
+};
 #endif
 
 INCLUDE_ASM("_Unknown/tu_001110F0", func_001110F0__8cBoarderf);
 #ifdef SKIP_ASM
-// Lets the turn go towards the input, slower at low speed and on some surfaces.
+// 72.1%: the choice of the full speed and the clamps branch differently.
 void cBoarder::func_001110F0(float turn)
 {
     if (Unknown130 != 0.0f) {
@@ -49,7 +53,11 @@ void cBoarder::func_001110F0(float turn)
         turn *= scale;
     }
     float rate = fabsf(turn - Unknown214.X) * 7.0173593f;
-    rate = rate < 0.1f ? 0.1f : (rate > 8.018349f ? 8.018349f : rate);
+    if (rate < 0.1f) {
+        rate = 0.1f;
+    } else if (rate > 8.018349f) {
+        rate = 8.018349f;
+    }
     if (static_cast<unsigned int>(Unknown290 - 3) < 2) {
         rate *= 0.5999726f;
     }
@@ -59,10 +67,15 @@ void cBoarder::func_001110F0(float turn)
 
 INCLUDE_ASM("_Unknown/tu_001110F0", func_001111F0__8cBoarderf);
 #ifdef SKIP_ASM
+// 85.8%: the clamp's two branches and the register of the rate differ.
 void cBoarder::func_001111F0(float turn)
 {
     float rate = fabsf(turn - Unknown214.X) * 7.0173593f;
-    rate = rate < 0.1f ? 0.1f : (rate > 8.018349f ? 8.018349f : rate);
+    if (rate < 0.1f) {
+        rate = 0.1f;
+    } else if (rate > 8.018349f) {
+        rate = 8.018349f;
+    }
     Unknown214.RateSlide(turn, rate);
 }
 #endif
@@ -90,15 +103,14 @@ void cBoarder::func_001112F8(float value)
         value = 0.0f;
     }
     float rate = fabsf(value - Unknown208.X);
-    if (rate < 0.1f) {
-        rate = 0.1f;
-    }
+    rate = rate < 0.1f ? 0.1f : rate;
     Unknown208.RateSlide(value, rate * 5.002488f);
 }
 #endif
 
 INCLUDE_ASM("_Unknown/tu_001110F0", func_00111360__8cBoarderf);
 #ifdef SKIP_ASM
+// 75.0%: read from the assembly; the order of the sign tests and the registers differ.
 void cBoarder::func_00111360(float value)
 {
     if (Unknown130 == 0.0f && Unknown428 != 6) {
@@ -130,6 +142,7 @@ void cBoarder::func_00111360(float value)
 
 INCLUDE_ASM("_Unknown/tu_001110F0", func_00111500__8cBoarder);
 #ifdef SKIP_ASM
+// 94.8%: the two spin values are loaded and stored in another order.
 void cBoarder::func_00111500()
 {
     func_00115308();
@@ -148,8 +161,8 @@ void cBoarder::func_00111500()
     }
     float scale = (reinterpret_cast<tRiderValueView*>(Unknown464)->Unknown1A * 0.6741781f * (1.0f / 255.0f) +
                    0.5449139f) * 11.5171995f;
-    float side = scale * (2.0f / 3.0f) * Unknown22C.X;
     float forward = scale * Unknown220.X;
+    float side = scale * (2.0f / 3.0f) * Unknown22C.X;
     if (Unknown420 == 2) {
         forward *= 2.0f / 3.0f;
     }
@@ -157,8 +170,8 @@ void cBoarder::func_00111500()
         side = -side;
     }
     tRiderSpin* spin = reinterpret_cast<tRiderSpin*>(reinterpret_cast<char*>(Unknown5AE0) + 0x750);
-    spin->Unknown30 = side;
     spin->Unknown2C = forward;
+    spin->Unknown30 = side;
     Unknown220.clear();
     Unknown22C.clear();
     reinterpret_cast<int*>(Unknown5AE0)[0x7A0 / 4] = 0;
@@ -188,10 +201,18 @@ void cBoarder::func_00111AF8(int first, int second)
     }
     reinterpret_cast<cUnknown151980*>(Unknown6CF4)->Unknown14 = 0x1FFE;
     if (first) {
-        func_0014CD18(reinterpret_cast<int>(Unknown6CF4), Unknown1B4 ? 0x3A : 0x3B, 0, 5);
+        if (Unknown1B4) {
+            func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x3A, 0, 5);
+        } else {
+            func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x3B, 0, 5);
+        }
         Unknown1E0 = 2;
     } else if (second) {
-        func_0014CD18(reinterpret_cast<int>(Unknown6CF4), Unknown1B4 ? 0x3B : 0x3A, 0, 5);
+        if (Unknown1B4) {
+            func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x3B, 0, 5);
+        } else {
+            func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x3A, 0, 5);
+        }
         Unknown1E0 = 3;
     }
     reinterpret_cast<cUnknown151980*>(Unknown6CF4)->Unknown14 = 0xFFFFFFFF;
@@ -225,6 +246,7 @@ void cBoarder::func_00111C18()
 
 INCLUDE_ASM("_Unknown/tu_001110F0", func_00111D30__8cBoarder);
 #ifdef SKIP_ASM
+// 85.1%: retail takes the trick list's address again inside the loop.
 void cBoarder::func_00111D30()
 {
     if (Unknown1E0 != 0) {
@@ -234,9 +256,9 @@ void cBoarder::func_00111D30()
         cUnknown151980* player = reinterpret_cast<cUnknown151980*>(Unknown6CF4);
         if (player->Unknown08 == 0x34) {
             int found = 0;
-            tRiderTrick* tricks = reinterpret_cast<tRiderTrick*>(reinterpret_cast<char*>(this) + 0x8370 + 0x100);
+            tRiderScoringView* scoring = reinterpret_cast<tRiderScoringView*>(reinterpret_cast<char*>(this) + 0x8370);
             for (int i = 0; i < 10; i++) {
-                if (tricks[i].Kind == 2) {
+                if (scoring->Tricks[i].Kind == 2) {
                     found = 1;
                     break;
                 }

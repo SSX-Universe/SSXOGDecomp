@@ -32,7 +32,7 @@ INCLUDE_ASM("_Unknown/tu_001037E0", func_00103DB8__15cEndRaceHandlerR3cAI);
 void cEndRaceHandler::func_00103DB8(cAI& ai)
 {
     for (int i = 0; i < ai.Unknown80; i++) {
-        static_cast<cBoarder*>(ai.Unknown9C[i])->Unknown10C = -1;
+        ai.Unknown9C[i]->Unknown100 = -1;
     }
 }
 #endif

@@ -13,7 +13,7 @@
 
 INCLUDE_ASM("_Unknown/tu_0011EF20", calcTilt__9cComputerRC6t4vect);
 #ifdef SKIP_ASM
-// The turn towards a target, measured flat on the rider's plane.
+// 99.7%: one instruction apart.
 float cComputer::calcTilt(const t4vect& target)
 {
     const t4Vector& v = static_cast<const t4Vector&>(target);
