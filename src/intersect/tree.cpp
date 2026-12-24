@@ -67,11 +67,10 @@ int func_0020E450(unsigned char* start, unsigned char* in, int len, int minRun)
             }
         }
         if (run != 0) {
-            run--;
-            MEM_fill(out, run, 1);
+            MEM_fill(out, run - 1, 1);
             out++;
             *out++ = *in++;
-            in += run;
+            in += run - 1;
         }
     }
     MEM_fill(out, 0, 1);
@@ -166,7 +165,7 @@ void SphereTree::func_0020E858(const t4Matrix& matrix)
     func_0020DCF8(treeInfo != 0);
     for (int i = 0; i < 4; i++) {
         const t4Vector& a = axis[i] = matrix * gSphTreeAlignAxis[i];
-        axis[7 - i] = -1.0f * a;
+        axis[7 - i] = -a;
     }
     transCenter = matrix * t4Vector(treeInfo->rootCenter, 1.0f);
     func_0020DCF8(transCenter.Vector.X > -1e30f && transCenter.Vector.X < 1e30f);
@@ -183,7 +182,7 @@ void SphereTree::TransformRel(const t4Matrix& matrix)
     func_0020DCF8(treeInfo != 0);
     for (int i = 0; i < 4; i++) {
         const t4Vector& a = axis[i] = matrix * axis[i];
-        axis[7 - i] = -1.0f * a;
+        axis[7 - i] = -a;
     }
     transCenter = matrix * transCenter;
     func_0020DCF8(transCenter.Vector.X > -1e30f && transCenter.Vector.X < 1e30f);
@@ -331,26 +330,26 @@ bool SphereTree::isBoxCollision(const t3Vector& boxMin, const t3Vector& boxMax, 
     t4Vector normal;
     t4Vector dir;
     float distance;
-    if (!gIsBoxSphereInt(boxMin, boxMax, nodeCenter, treeInfo->levels[level].radius, normal, dir, distance)) {
-        return false;
-    }
-    unsigned char bits = treeInfo->bitTree[node];
-    if (level < treeInfo->depth && bits) {
-        float offset = treeInfo->levels[level + 1].cenOffset;
-        for (int i = 0; i < 8; i++) {
-            if ((bits >> i) & 1) {
-                t4Vector childCenter = nodeCenter + axis[i] * offset;
-                if (isBoxCollision(boxMin, boxMax, childCenter, level + 1,
-                                   (i + 1) * treeInfo->levels[level].indexOffset + node, hitPos, hitNorm)) {
-                    return true;
+    if (gIsBoxSphereInt(boxMin, boxMax, nodeCenter, treeInfo->levels[level].radius, normal, dir, distance)) {
+        unsigned char bits = treeInfo->bitTree[node];
+        if (level < treeInfo->depth && bits) {
+            float offset = treeInfo->levels[level + 1].cenOffset;
+            for (int i = 0; i < 8; i++) {
+                if ((bits >> i) & 1) {
+                    t4Vector childCenter = nodeCenter + axis[i] * offset;
+                    if (isBoxCollision(boxMin, boxMax, childCenter, level + 1,
+                                       (i + 1) * treeInfo->levels[level].indexOffset + node, hitPos, hitNorm)) {
+                        return true;
+                    }
                 }
             }
+            return false;
         }
-        return false;
+        hitNorm = normal;
+        hitPos = distance * dir;
+        return true;
     }
-    hitNorm = normal;
-    hitPos = distance * dir;
-    return true;
+    return false;
 }
 #endif
 
