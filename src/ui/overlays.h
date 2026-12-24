@@ -209,6 +209,7 @@ public:
 
 class cHiScoreRecordOverlay : public cResultsOverlay {
 public:
+    void func_001B4580(); // fills the table
     cHiScoreRecordOverlay();
     virtual ~cHiScoreRecordOverlay() {}
     virtual void func_001B7198();

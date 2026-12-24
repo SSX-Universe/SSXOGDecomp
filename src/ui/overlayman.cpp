@@ -425,7 +425,43 @@ void cOverlayMan::func_001A32E0(int pad)
 }
 #endif
 
+#ifdef SKIP_ASM
+extern "C" void func_001A3950(cScreenOverlay* overlay);
+extern "C" void func_001A3B38(cScreenOverlay* overlay);
+extern "C" void func_00131848(cUnknown295E90* manager);
+#endif
+
 INCLUDE_ASM("ui/overlayman", func_001A3308);
+#ifdef SKIP_ASM
+// Draws every overlay over the screen: the first layers, then the second ones.
+extern "C" void func_001A3308(cOverlayMan* manager)
+{
+    int layer = D_002913B0.Unknown14;
+    cUnknown295E90& graphics = D_00295E90;
+    ASSERT(graphics.View < 3);
+    graphics.Views[graphics.View + 1] = graphics.Views[graphics.View];
+    graphics.View++;
+    graphics.setOrtho(0.0f, 0.0f, 640.0f, 480.0f, 0.0f, 1000.0f);
+    graphics.Unknown3D4->identity();
+    D_002913B0.setView(*graphics.Unknown3D4);
+    D_00295E90.func_0011ED48(0);
+    D_0028AD30.Unknown10 = 0.15f;
+    D_00295E90.func_0011ED38(1);
+    D_00295E90.func_0011ED28(2, 2, 0.08f);
+    for (int i = 0; i < 15; i++) {
+        D_00295E90.func_0011ED18(4);
+        func_001A3950(manager->Items[i]);
+    }
+    for (int j = 0; j < 15; j++) {
+        D_00295E90.func_0011ED18(9);
+        func_001A3B38(manager->Items[j]);
+    }
+    func_00131848(&D_00295E90);
+    D_00295E90.func_0011ED28(1, 2, 0.08f);
+    D_00295E90.func_0011ED38(0);
+    D_00295E90.func_0011ED18(layer);
+}
+#endif
 
 INCLUDE_ASM("ui/overlayman", update__11cOverlayMan);
 #ifdef SKIP_ASM
@@ -557,6 +593,14 @@ INCLUDE_ASM("ui/overlayman", func_001A3950);
 #ifdef SKIP_ASM
 extern "C" void func_00131848(cUnknown295E90* manager); // goes back to the view before
 extern "C" void func_001D98F0(void* overlay); // the card dialogue's update
+extern "C" void func_001AA360(cScreenOverlay* overlay, float x, float y, float width, float height);
+void func_0019A8A8(unsigned short* dest, const unsigned short* format, ...);
+extern unsigned short D_0028F670[];
+extern int D_0028B1A0[];
+extern int D_0028B1C0[];
+extern const unsigned short* D_002C5210[];
+extern char D_0028AF30[];
+extern const char D_002C50D0[];
 // Descriptive name (an inline of the original, inferred): a flat 640 by 480 view over the whole screen.
 static inline void pushScreenView(cUnknown295E90& graphics)
 {
@@ -3041,64 +3085,95 @@ cHiScoreRecordOverlay::cHiScoreRecordOverlay()
 #endif
 
 INCLUDE_ASM("ui/overlayman", func_001B7180__21cHiScoreRecordOverlayi);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// 99.6%, see doc/problematic_functions.md
-void cHiScoreRecordOverlay::func_001B7188(int arg)
+#ifdef SKIP_ASM
+// 77.4%: the same size; the column places are stored in another order and the registers differ
+// Sets the screen up: the columns, the colours of the cells, the title by the event and the three headings.
+void cHiScoreRecordOverlay::func_001B7180(int arg)
 {
-    cBackdropOverlay::func_001B7188(arg);
     func_001AB4F8();
-    func_001AB478(static_cast<tOverlayPicture*>(func_001C0020(0x37))->Unknown08 + 10.0f + 7.0f + 23.0f + 39.0f, 3.0f);
-    D_003384D0[0] = kResultsAlignLeft;
-    D_00338598[0] = 131.0f;
-    D_003384D0[1] = kResultsAlignLeft;
-    D_00338598[1] = 214.0f;
-    D_003384D0[2] = kResultsAlignLeft;
-    D_00338598[2] = 342.0f;
-    D_003384D0[3] = kResultsAlignRight;
-    D_00338598[3] = 415.0f;
-    D_00338598[4] = 505.0f;
-    cResultsOverlay::Unknown08 = 4;
-    Unknown114 = true;
-    cResultsOverlay::Unknown38 = 0;
-    cResultsOverlay::Unknown34 = 0;
+    func_001AB478(125.0f);
+    func_001B6EA0(4, 2);
+    D_0028B248[0] = 110.0f;
+    func_001B6EA0(0, 0);
+    D_0028B248[4] = 545.0f;
+    D_0028B248[1] = 140.0f;
+    D_0028B248[2] = 335.0f;
+    D_0028B248[3] = 455.0f;
+    func_001B6EA0(3, 1);
+    Unknown08 = 4;
+    func_001B6EA0(1, 0);
+    func_001B6EA0(2, 1);
+    Selected = 0;
+    NumPrompts = 0;
+    *reinterpret_cast<int*>(reinterpret_cast<char*>(this) + 0x108) = 0;
     for (int i = 0; i < 16; i++) {
-        D_00338510[i] = kResultsColourNone;
+        D_0028B1C0[i] = -1;
     }
-    for (int i = 0; i < 8; i++) {
-        D_003384F0[i] = kResultsColourNone;
+    for (int j = 0; j < 8; j++) {
+        D_0028B1A0[j] = -1;
     }
-    MEM_fill(Unknown064, 0, 0xB);
-    tAIUnknownCoursePart* part = 0;
-    switch (D_0032B390.Roster.Unknown320) {
+    MEM_fill(reinterpret_cast<char*>(this) + 0x54, 0, 0xB);
+    switch (*reinterpret_cast<int*>(reinterpret_cast<char*>(&D_0027A598) + 0x14F0)) {
     case 3:
     case 5:
-        part = D_0032B390.func_00163468(1, D_0032B390.Roster.Unknown31C);
-        func_0017CE38(D_0033C9C0, D_003384C0[1], part->Count);
+        func_0019A8A8(D_0028F670, D_002C5210[1], 5);
         break;
     case 2:
     case 4:
-    case 9:
-        part = D_0032B390.func_00163468(0, D_0032B390.Roster.Unknown31C);
-        func_0017CE38(D_0033C9C0, D_003384C0[0], part->Count);
-        break;
-    case 7:
-        part = D_0032B390.func_00163468(2, D_0032B390.Roster.Unknown31C);
-        func_0019A7F8(D_0033C9C0, appText(0xEA1));
+    case 8:
+        func_0019A8A8(D_0028F670, D_002C5210[0], 5);
         break;
     }
-    cResultsOverlay::Unknown04 = part->Count;
-    if (D_0032B390.Roster.Unknown320 != 7) {
-        func_001BFAB0(0, appText(0xE5F));
-        func_001BFAB0(1, appText(0xE5D));
-        func_001BFAB0(2, appText(0x1CD));
-        func_001BFAB0(3, appText(0xE5E));
-    }
-    Unknown110 = 0;
+    unsigned short* heading = reinterpret_cast<unsigned short*>(D_0028F270);
+    func_0019A830(heading, D_002C50D0);
+    func_0019A7F8(heading + 0x40, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x12));
+    func_0019A7F8(heading + 0x80, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x44));
+    func_0019A7F8(heading + 0xC0, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x15));
+    *reinterpret_cast<int*>(reinterpret_cast<char*>(this) + 0x100) = 0;
+    Unknown04 = 5;
+    *reinterpret_cast<int*>(reinterpret_cast<char*>(this) + 0x104) = -1;
     func_001B4580();
 }
 #endif
 
 INCLUDE_ASM("ui/overlayman", func_001B7198__21cHiScoreRecordOverlay);
+#ifdef SKIP_ASM
+// 81.7%: 4 bytes longer; float registers and the order of the cursor's arguments differ
+// Draws the record screen: the table, the box under it with the buttons or the name being typed, and the cursor on
+// the letter chosen.
+void cHiScoreRecordOverlay::func_001B7198()
+{
+    cBackdropOverlay* backdrop = this;
+    func_001AB548();
+    D_00295E90.func_0011ED48(3);
+    func_001AA360(backdrop, 110.0f, 300.0f, 430.0f, 100.0f);
+    D_00295E90.func_0011ED18(7);
+    if (*reinterpret_cast<int*>(reinterpret_cast<char*>(D_002852F8.getGame()->Unknown1C) + 0x438) == 0) {
+        func_001A90B8(backdrop, 0x58, 0, 540.0f, 430.0f, 1.0f, 1.0f);
+        func_001A90B8(backdrop, 0x57, 0, 540.0f, 450.0f, 1.0f, 1.0f);
+    }
+    if (Unknown3C) {
+        char* members = reinterpret_cast<char*>(this);
+        cFont* font = D_002852F8.getGame()->TitleFont;
+        char letter[2];
+        letter[0] = D_0028AF30[*reinterpret_cast<int*>(members + 0x48) * 14 + *reinterpret_cast<int*>(members + 0x4C)];
+        letter[1] = 0;
+        font->textExtent(letter, 0, 1.0f);
+        float x = *reinterpret_cast<int*>(members + 0x4C) * 35.0f + 99.0f;
+        float y = *reinterpret_cast<int*>(members + 0x48) * 20.0f + 329.0f;
+        D_0028AD30.setColour(1.0f, 0.7f, 0.3f, 0.3f);
+        func_001A90B8(backdrop, 0x6C, 0x20, x, y, 1.25f, 1.25f);
+        char* name = members + 0x54;
+        int length = strlen(name);
+        name[length] = '.';
+        name[length + 1] = 0;
+        int width = font->textExtent(name, 0, 1.0f);
+        name[length] = 0;
+        D_0028AD30.setColour(1.0f, 1.0f, 1.0f, 1.0f);
+        func_001A90B8(backdrop, 0x5C, 1, D_0028B248[1] + width, *reinterpret_cast<float*>(members + 0x44), 1.0f, 0.8f);
+    }
+}
+#endif
 
 INCLUDE_ASM("ui/overlayman", func_001B7190__21cHiScoreRecordOverlay);
 
