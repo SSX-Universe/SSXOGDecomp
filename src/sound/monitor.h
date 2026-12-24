@@ -1,6 +1,6 @@
-// From the SSX Tricky decomp (GlitcherOG/SSXTrickyDecomp, commit 14b0829, 2026-12-24), copied so that
-// util/menu compiles. Layouts, offsets and placeholder names (func_<addr>, D_<addr>, tu_<addr>,
-// Unknown<addr>) are Tricky's: only what a matching function of this game uses has been checked here.
+// From the SSX Tricky decomp (GlitcherOG/SSXTrickyDecomp, commit 14b0829, 2026-12-24). cMonitorInstance and
+// cMonitor's own members are checked against this game's sound/monitor (22 of 23 functions match); the base
+// classes' layouts are still Tricky's apart from their sizes.
 #ifndef SOUND_MONITOR_H
 #define SOUND_MONITOR_H
 
@@ -57,7 +57,6 @@ public:
     int MONITOR_Paused() { return mPaused; }
     int MONITOR_Counter() { return mCounter; }
     // Seconds since the last call (the counter runs at 100 Hz).
-    // 83.3%, see doc/problematic_functions.md
     float MONITOR_Delta()
     {
         int counter = mCounter;
@@ -74,17 +73,18 @@ public:
 
     // The three counters are volatile in the PSP build's debug info too (cMonitor, at 0x8C, 0x90 and 0x94 there): the
     // 100 Hz callback changes them from another thread.
-    /* 0x80 */ volatile int mCounter;
-    /* 0x84 */ volatile int mLastCounter;
-    /* 0x88 */ volatile int mReEntryCheck;
-    /* 0x8C */ int mPaused;
-    /* 0x90 */ cMonitorInstance mMonitorInstance[48];
+    // This game's offsets (Tricky's are 0x80 to 0x90).
+    /* 0x32160 */ volatile int mCounter;
+    /* 0x32164 */ volatile int mLastCounter;
+    /* 0x32168 */ volatile int mReEntryCheck;
+    /* 0x3216C */ int mPaused;
+    /* 0x32170 */ cMonitorInstance mMonitorInstance[48];
 };
 
-// The monitor the 100 Hz callback drives; set by the constructor, cleared by the destructor.
-extern cMonitor* D_00343128;
+// The monitor the 100 Hz callback drives; set by the constructor (this game's destructor leaves it).
+extern cMonitor* D_002C5BC4;
 
-// The 100 Hz callback that drives D_00343128.
+// The 100 Hz callback that drives D_002C5BC4.
 void MONITOR_Callback();
 
 #endif /* SOUND_MONITOR_H */

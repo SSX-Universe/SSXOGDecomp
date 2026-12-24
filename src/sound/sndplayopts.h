@@ -94,6 +94,10 @@ public:
     /* 0x74 */ cDelayOpts* mDelay;
     /* 0x78 */ bool* mExternalVol;
     /* 0x7C */ bool* mCloseOnEnd;
+    // This game's class runs from 0x32004 to 0x32160 (cMonitor's first member), with the levels' arrays in the
+    // object itself (mDefault at 0x32004, mInst at 0x3201C, mCurrent at 0x32020, mCallback at 0x320C0). The
+    // members above are still Tricky's, at 0x32004 + (offset - 8); only the size is this game's.
+    char Unknown32080[0xE4];
 };
 
 inline void cSndPlayOpts::OPTS_LibDefault()
