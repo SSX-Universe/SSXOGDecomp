@@ -15,10 +15,13 @@ extern "C" {
 struct SNDPLAYOPTS {
     /* 0x00 */ signed char vol;
     /* 0x01 */ signed char bend;
-    /* 0x02 */ signed char fxlevel0; // Tricky's order of these bytes isn't the PSP's: see SNDI_midiparsenoteon
-    /* 0x03 */ signed char keynum;
-    /* 0x04 */ signed char velocity;
-    /* 0x05 */ char Unknown05[3];
+    /* 0x02 */ signed char fxlevel0;
+    // This game's order of the next bytes (sound/sndplayopts): Tricky has keynum at 3 and velocity at 4.
+    /* 0x03 */ signed char Unknown03; // a flag: OPTS_Position sets it
+    /* 0x04 */ signed char Unknown04;
+    /* 0x05 */ signed char keynum;
+    /* 0x06 */ signed char velocity;
+    /* 0x07 */ char Unknown07;
     /* 0x08 */ unsigned short azimuth;
     /* 0x0A */ short elevation;
     /* 0x0C */ unsigned short pitchmult;

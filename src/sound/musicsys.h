@@ -1,13 +1,12 @@
-// From the SSX Tricky decomp (GlitcherOG/SSXTrickyDecomp, commit 14b0829, 2026-12-24), copied so that
-// util/menu compiles. Layouts, offsets and placeholder names (func_<addr>, D_<addr>, tu_<addr>,
-// Unknown<addr>) are Tricky's: only what a matching function of this game uses has been checked here.
+// Started from the SSX Tricky decomp's header (GlitcherOG/SSXTrickyDecomp, commit 14b0829, 2026-12-24) and
+// rewritten for this game from sound/musicsys (0x205A18-0x207840): the members, their offsets and the
+// functions are this game's. Placeholder names carry this game's addresses.
 #ifndef SOUND_MUSICSYS_H
 #define SOUND_MUSICSYS_H
 
 #include "common.h"
 #include "snd.h"
 
-class cBoarder;
 #include "sound/streamsys.h"
 #include "sound/banksys.h"
 #include "sound/monitor.h"
@@ -17,13 +16,12 @@ class cMusicSys;
 class cBankManager;
 
 // One song as the music system plays it (SSX 3's cMusicStream, which holds a separate cSongConfiguration; here the
-// song's settings are part of the object). Size 0x7134; the allocation tag is "SongInstance". Only the members used
-// by decompiled code are declared.
+// song's settings are part of the object). Size 0x2130; the allocation tag is "SongInstance". Against Tricky's
+// there is no member between mPhrasesPerBank and the beats per phrase, and the path file's buffer is 0x2000 bytes.
 class cMusicStream {
 public:
     cMusicStream(const char* path, const char* name, cMonitor* monitor, signed char volume, float* volControl, int bank);
     ~cMusicStream();
-    int GetHandle(); // the stream's handle in the player table
     int GetRandomBank(); // a random number below mNumBankData
     int GetStatus(SNDSTREAMSTATUS* overhead);
     void GetRequestStatus(SNDREQUESTSTATUS* status);
@@ -35,18 +33,17 @@ public:
     float GetTimeToNextBeat(); // the time left in the current beat
     int GetCurrentBeat(); // the current beat number
     void FadeOut(float seconds);
-    void SetVolume(signed char value) { mVolume = value; }
-    // Unnamed members, each a call into the PATH library on the stream's handle.
-    void func_002243E8();
-    void func_00224420();
-    void func_00224458(int value);
-    void func_00224470(int value);
-    void func_00224488(int arg);
-    void func_00224490(int latency);
-    void func_00224498();
+    // Unnamed members, each a call into the music player on the stream's handle.
+    void func_00206248(); // stops the stream's pitch (pause)
+    void func_00206270(); // restores it (resume)
+    void func_00206298(int value);
+    void func_002062A8(int value);
+    void func_002062B0(int value);
+    void func_002062B8(int value);
+    void func_002062C0(); // applies the volume, unless the song is fading out
     int IsLoopBankBusy(cBankManager* banks);
-    int func_00224768();
-    int func_002246A8(int a, int b);
+    int func_002064D8(); // the first word of the player's status
+    int func_00206478(); // a random phrase's offset in beats
     void ApplyDelay(cMusicSys* sys); // copies the song's delay settings into the system's play options
 
     /* 0x000 */ int mHandle;
@@ -64,117 +61,71 @@ public:
     /* 0x104 */ int mBeatsPerMeasure;
     /* 0x108 */ int mMeasuresPerBar;
     /* 0x10C */ unsigned int mPhrasesPerBank;
-    /* 0x110 */ unsigned int Unknown110;
-    /* 0x114 */ int Unknown114;
-    /* 0x118 */ int mPhraseAlign;
-    /* 0x11C */ int mDelayCount;
-    /* 0x120 */ int mDelayFeedback;
-    /* 0x124 */ int mDelayTime;
-    /* 0x128 */ int Unknown128;
-    /* 0x12C */ int mPathLevel;
-    /* 0x130 */ int Unknown130; // the beats' level, in percent
-    /* 0x134 */ char mPathFile[0x7000]; // the path file mPathData names
+    /* 0x110 */ int mBeatsPerPhrase; // descriptive name, from its key in music.inf
+    /* 0x114 */ int mPhraseAlign;
+    /* 0x118 */ int mDelayCount;
+    /* 0x11C */ int mDelayFeedback;
+    /* 0x120 */ int mDelayTime;
+    /* 0x124 */ int mDelayLevel; // descriptive name, from its key in music.inf
+    /* 0x128 */ int mPathLevel;
+    /* 0x12C */ int mAsyncLevel; // descriptive name, from its key in music.inf
+    /* 0x130 */ char mPathFile[0x2000]; // the path file mPathData names
 };
 
-// The music system. Only the members used by decompiled code are declared.
+// The music system. Tricky's version keeps more state (a second song count, the beat monitor's rider and flags,
+// fades); this game's has the parser, the song names, the played-songs mask and the buffer loop banks load into.
 class cMusicSys : public cStreamSys {
 public:
-    cMusicSys(int MaxBanks, int numStreams, eSOUNDDEF_MODE audioMode); // not decompiled yet; declared for the base
+    cMusicSys(int MaxBanks, int numStreams, eSOUNDDEF_MODE audioMode);
     ~cMusicSys();
-    // Unnamed members that forward to the current song.
-    void func_00225240();
-    void func_00225A90();
-    void func_00225AC8();
-    void func_00225B10();
-    void func_00225B58();
-    void func_00225BA0();
-    void func_00225BE8();
-    void func_00225C30();
-    void func_00225C40(cBoarder* rider); // starts the beat monitor (unnamed)
-    int func_00225CE0(); // how many songs have been played (the set bits of PlayedSongMask, unnamed)
+    void func_00206A00(const char* section); // marks the songs the section of musicmap.inf lists as played
     void MUSIC_Play(const char* name, int bank, float* volControl); // plays a song by name (SSX 3's name)
     void MUSIC_Start(const char* name, int bank); // (SSX 3's name)
-    void func_00225CA8(); // stops the beat monitor if one runs (unnamed)
-    void func_00225260();
-    void func_002253E8(int arg);
-    void func_00225408(int latency);
-    void func_00225428(signed char volume);
-    void func_00225448(float seconds);
-    void func_00225318(int value);
-    void func_00225380(int value);
-    int func_00225588();
-    void func_00225618();
-    void func_00225660();
-    void func_002256A0();
-    void MUSIC_ClearBeatMonitor();
-    // Monitor callback: goes on to the pure virtual slot 13, which the audio layer above fills.
+    // Unnamed members that forward to the current song.
+    void func_00206FB8();
+    void func_00206FE0();
+    void MUSIC_Stop();
+    void func_00207088(int value);
+    void func_002070B0(int value);
+    void func_002070D8(int value);
+    void func_00207100(int value);
+    void func_00207128(signed char volume);
+    void func_00207150(float seconds);
+    int func_00207178(); // how many songs the mask allows
+    void func_002071B8(int count); // goes to the first allowed song and count songs on
+    void func_00207218(); // the previous allowed song
+    void func_00207268(); // the next allowed song
+    void func_002072B0();
+    void MUSIC_LoadLoopBank();
+    void MUSIC_StartBeatMonitor();
+    void MUSIC_StopBeatMonitor();
+    // Monitor callback: goes on to the pure virtual slot 8, which the audio layer above fills.
     int MUSIC_BeatCallback(cMonitorInstance* instance);
-    int MUSIC_FadeVolumeCallback(cMonitorInstance* instance); // the fade's monitor callback
-    void MUSIC_FadeVolume(signed char value, float seconds); // fades the song's volume to value over the given time
-    virtual int MusicBeatCallback(cMonitorInstance* cue) = 0;
-    void func_002255C0(int count);
+    void MUSIC_QueueBeat(cMusicStream* stream);
+    void MUSIC_ClearBeatMonitor();
     int MUSIC_BeatMonitorCallback(cMonitorInstance* instance);
     int MUSIC_LoopBankFreeCallback(cMonitorInstance* instance);
-    void MUSIC_StartBeatMonitor(int force);
-    void MUSIC_StopBeatMonitor(int force);
-    void MUSIC_Stop();
-    void func_00225E40(); // unnamed
+    virtual int MusicBeatCallback(cMonitorInstance* cue) = 0;
+    void func_002076C8(); // applies the current song's delay settings (unnamed)
     // SSX 3's names.
-    int MUSIC_GetNumSongs();
     int MUSIC_GetCurrentSongNum();
     char* MUSIC_SongName();
+    int MUSIC_GetNumSongs();
     int MUSIC_GetStreamHandle(); // -1 without a song
     cMusicStream* MUSIC_Current();
-    // Unnamed.
-    char* func_00225D20(int index); // a played song's loop bank file
-    char* func_00225E58(); // the current song's
-    int func_00225E00();
-    int func_00225E08();
-    void func_00225E10(int value);
-    int func_00225E18();
-    void func_00225E20();
-    int func_00225E28();
-    cBoarder* func_00225E30();
-    int func_00225E38();
-    int func_00225E88();
-    void MUSIC_LoadLoopBank();
-    void MUSIC_QueueBeat(cMusicStream* stream);
-    void func_00224CF8(const char* section); // marks the songs the section of music.inf lists as played
 
-    /* 0xA54 */ FileParser mParser; // reads data/config/music.inf
-    /* 0x1260 */ char mBasePath[0x80]; // the music directory (SSX 3's name)
-    /* 0x12E0 */ char SongNames[32][0x20];
-    /* 0x16E0 */ char mLoopPaths[32][0x100]; // each song's loop bank file
-    /* 0x36E0 */ int mNumSongs;
-    /* 0x36E4 */ int Unknown36E4;
-    /* 0x36E8 */ int CurrentSong;
-    /* 0x36EC */ int PlayedSongMask; // one bit per song
-    /* 0x36F0 */ cMusicStream* mSongInstance;
-    /* 0x36F4 */ float mFadeStep; // volume fade: step per callback
-    /* 0x36F8 */ float mFadeVolume; // the volume reached
-    /* 0x36FC */ int mFadeTarget;
-    /* 0x3700 */ int Unknown3700;
-    /* 0x3704 */ int Unknown3704;
-    /* 0x3708 */ bool Unknown3708;
-    /* 0x370C */ cBoarder* Unknown370C; // the rider func_00225C40 was called for
-    /* 0x3710 */ int Unknown3710;
-    /* 0x3714 */ int Unknown3714;
+    /* 0x35348 */ int Unknown35348[2];
+    /* 0x35350 */ FileParser mParser; // reads data/config/music.inf
+    /* 0x35B5C */ char mBasePath[0x20]; // the music directory (SSX 3's name)
+    /* 0x35B7C */ char SongNames[32][0x20];
+    /* 0x35F7C */ int mNumSongs;
+    /* 0x35F80 */ int CurrentSong;
+    /* 0x35F84 */ int PlayedSongMask; // one bit per song
+    /* 0x35F88 */ cMusicStream* mSongInstance;
+    /* 0x35F8C */ char mLoopBank[0x55730]; // where a song's loop bank is loaded (descriptive name)
 };
 
-// The PATH player table (unnamed): one slot per player, 24 in all. Size 0x3C.
-struct tPathSlot {
-    /* 0x00 */ int Handle;          // the SND stream, or -1
-    /* 0x04 */ int Stream;          // the bank player's stream
-    /* 0x08 */ int Request;         // the stream's current request
-    /* 0x0C */ int Unknown0C;
-    /* 0x10 */ int Pending;
-    /* 0x14 */ unsigned short SavedPitch; // the pitch to restore after a pause
-    /* 0x16 */ signed char IsBank;  // set when the slot plays a bank sound rather than a stream
-    /* 0x17 */ char Name[9];        // the file's name, without its extension
-    /* 0x20 */ void* Buffer;        // freed with REAL__MEM_free
-    /* 0x24 */ SNDPLAYOPTS Opts;
-};
-extern tPathSlot D_00343158[24];
-int func_00222FB0(); // the first free slot, or 24
+// The one music system (set by its constructor).
+extern cMusicSys* D_002C5BC8;
 
 #endif /* SOUND_MUSICSYS_H */

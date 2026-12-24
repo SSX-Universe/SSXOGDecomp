@@ -1,6 +1,6 @@
-// From the SSX Tricky decomp (GlitcherOG/SSXTrickyDecomp, commit 14b0829, 2026-12-24), copied so that
-// util/menu compiles. Layouts, offsets and placeholder names (func_<addr>, D_<addr>, tu_<addr>,
-// Unknown<addr>) are Tricky's: only what a matching function of this game uses has been checked here.
+// Started from the SSX Tricky decomp's header (GlitcherOG/SSXTrickyDecomp, commit 14b0829, 2026-12-24) and
+// rewritten for this game from sound/sndplayopts (0x207840-0x208620): the layout, the members and their order
+// are this game's.
 #ifndef SOUND_SNDPLAYOPTS_H
 #define SOUND_SNDPLAYOPTS_H
 
@@ -10,6 +10,7 @@
 
 #include "common.h"
 #include "snd.h"
+#include "string.h"
 #include "sound/soundsys.h"
 
 class cController;
@@ -25,15 +26,15 @@ struct cDelayOpts {
     /* 0xC */ int mLevel;
 };
 
-// A stack of play options. Tricky's sound classes derive from each other in a plain chain (cSoundSys, which
-// introduces the virtuals, sits at 0x0 and its vtable pointer at 0x4), so the members start at 0x8. The
-// members are those of SSX 3's cSndPlayOpts at 4 bytes further on, and end at 0x80: Tricky has no
-// mCloseOnEnd and no two-player members. Only the members used by decompiled code are named.
+// A stack of play options, four levels deep. In this game the levels' arrays are part of the object (Tricky
+// allocates each), which runs from 0x32004, after cSoundSys's vtable pointer, to 0x32160. There is no
+// mExternalVol and no mCloseOnEnd, the radius and the vanish distance have a setter each, and three more
+// setters work on two bytes of SNDPLAYOPTS that Tricky's class leaves alone. The names are Tricky's and SSX 3's.
 class cSndPlayOpts : public cSoundSys {
 public:
     cSndPlayOpts(eSOUNDDEF_MODE mode);
     ~cSndPlayOpts();
-    // The members from here to OPTS_CloseOnEnd are inline and work on the current level (SSX 3's names and order).
+    // Every member from here on is inline and works on the current level.
     int OPTS_Instance() { return mInst; }
     SNDPLAYOPTS* OPTS_Current() { return &mCurrent[mInst]; }
     const void* OPTS_GetPos() { return mPosition[mInst]; }
@@ -48,8 +49,6 @@ public:
     int OPTS_GetViewport() { return mViewport[mInst]; }
     float OPTS_GetVanish() { return mVanish[mInst]; }
     float OPTS_GetRadius() { return mRadius[mInst]; }
-    bool OPTS_GetExternalVol() { return mExternalVol[mInst]; }
-    bool OPTS_GetCloseOnEnd() { return mCloseOnEnd[mInst]; }
     void OPTS_LibDefault(); // the sound library's defaults for the current level
     void OPTS_SetDefault(); // makes the current level the defaults
     void OPTS_Reset();      // gives the current level the defaults
@@ -65,44 +64,42 @@ public:
     void OPTS_DelayTime(int time);
     void OPTS_DelayFeedback(int feedback);
     void OPTS_DelayLevel(int level);
+    // Three setters Tricky's class does not have (unnamed): Unknown03 = 0, Unknown04 = value, Unknown03 = 1.
+    void func_00207C20();
+    void func_00207BF8(signed char value);
+    void func_00207BD0();
     void OPTS_Azimuth(unsigned short azimuth);
     void OPTS_Elevation(short elevation);
-    void OPTS_Position(const void* pos);
+    void OPTS_Position(const void* pos); // also sets Unknown03 of the level's options
+    void OPTS_Vanish(float vanish); // descriptive name (the setter of what OPTS_GetVanish reads)
+    void OPTS_Radius(float radius);
     void OPTS_StaticPos();
     void OPTS_Viewport(int viewport);
-    void OPTS_LowPassCutOffFrequency(int frequency); // retail has no copy of this one here
     void OPTS_Ptr(void* ptr);
     void OPTS_VolControl(float* control);
     void OPTS_Callback(tSndPlayCallback callback);
-    void OPTS_ExternalVol(bool external);
-    void OPTS_CloseOnEnd(bool close);
-    // Sets mRadius, and mVanish to vanish or, when that is negative, to radius (descriptive name, from SSX 3).
-    void OPTS_Radius(float radius, float vanish);
 
-    /* 0x08 */ SNDPLAYOPTS mDefault;
-    /* 0x20 */ volatile int mInst; // the current level
-    /* 0x24 */ SNDPLAYOPTS* mCurrent;
-    /* 0x28 */ const void* mPosition[4];
-    /* 0x38 */ bool* mPosStatic;
-    /* 0x3C */ int* mBaseVol;
-    /* 0x40 */ float** mVolControl;
-    /* 0x44 */ tSndPlayCallback mCallback[4];
-    /* 0x64 */ void** mPtr;
-    /* 0x68 */ int* mViewport;
-    /* 0x6C */ float* mVanish;
-    /* 0x70 */ float* mRadius;
-    /* 0x74 */ cDelayOpts* mDelay;
-    /* 0x78 */ bool* mExternalVol;
-    /* 0x7C */ bool* mCloseOnEnd;
-    // This game's class runs from 0x32004 to 0x32160 (cMonitor's first member), with the levels' arrays in the
-    // object itself (mDefault at 0x32004, mInst at 0x3201C, mCurrent at 0x32020, mCallback at 0x320C0). The
-    // members above are still Tricky's, at 0x32004 + (offset - 8); only the size is this game's.
-    char Unknown32080[0xE4];
+    /* 0x32004 */ SNDPLAYOPTS mDefault;
+    /* 0x3201C */ volatile int mInst; // the current level
+    /* 0x32020 */ SNDPLAYOPTS mCurrent[4];
+    /* 0x32080 */ const void* mPosition[4];
+    /* 0x32090 */ bool mPosStatic[4]; // bool is four bytes with this compiler
+    /* 0x320A0 */ int mBaseVol[4];
+    /* 0x320B0 */ float* mVolControl[4];
+    /* 0x320C0 */ tSndPlayCallback mCallback[4];
+    /* 0x320E0 */ void* mPtr[4];
+    /* 0x320F0 */ int mViewport[4];
+    /* 0x32100 */ float mVanish[4];
+    /* 0x32110 */ float mRadius[4];
+    /* 0x32120 */ cDelayOpts mDelay[4]; // ends at 0x32160
 };
+
+// The sound library's call that fills in its default play options (unnamed here; Tricky's SNDplaysetdef by its use).
+extern "C" int func_00228CC0(SNDPLAYOPTS* opts);
 
 inline void cSndPlayOpts::OPTS_LibDefault()
 {
-    SNDplaysetdef(&mCurrent[mInst]);
+    func_00228CC0(&mCurrent[mInst]);
 }
 
 inline void cSndPlayOpts::OPTS_SetDefault()
@@ -131,8 +128,6 @@ inline void cSndPlayOpts::OPTS_Reset()
     mDelay[mInst].mTime = 100;
     mDelay[mInst].mFeedback = 90;
     mDelay[mInst].mLevel = 50;
-    mExternalVol[mInst] = false;
-    mCloseOnEnd[mInst] = true;
 }
 
 #define SNDOPTS_MIN(a, b) ((a) < (b) ? (a) : (b))
@@ -142,6 +137,7 @@ inline void cSndPlayOpts::OPTS_Reset()
 inline void cSndPlayOpts::OPTS_Position(const void* pos)
 {
     mPosition[mInst] = pos;
+    mCurrent[mInst].Unknown03 = 1;
 }
 
 inline void cSndPlayOpts::OPTS_Vol(int vol)
@@ -187,6 +183,21 @@ inline void cSndPlayOpts::OPTS_DelayLevel(int level)
     mDelay[mInst].mLevel = level;
 }
 
+inline void cSndPlayOpts::func_00207C20()
+{
+    mCurrent[mInst].Unknown03 = 0;
+}
+
+inline void cSndPlayOpts::func_00207BF8(signed char value)
+{
+    mCurrent[mInst].Unknown04 = value;
+}
+
+inline void cSndPlayOpts::func_00207BD0()
+{
+    mCurrent[mInst].Unknown03 = 1;
+}
+
 inline void cSndPlayOpts::OPTS_Azimuth(unsigned short azimuth)
 {
     mCurrent[mInst].azimuth = azimuth;
@@ -212,14 +223,19 @@ inline void cSndPlayOpts::OPTS_DelayFeedback(int feedback)
     mDelay[mInst].mFeedback = feedback;
 }
 
+inline void cSndPlayOpts::OPTS_Vanish(float vanish)
+{
+    mVanish[mInst] = vanish;
+}
+
+inline void cSndPlayOpts::OPTS_Radius(float radius)
+{
+    mRadius[mInst] = radius;
+}
+
 inline void cSndPlayOpts::OPTS_StaticPos()
 {
     mPosStatic[mInst] = true;
-}
-
-inline void cSndPlayOpts::OPTS_LowPassCutOffFrequency(int frequency)
-{
-    mCurrent[mInst].lowpasscutoff = SNDOPTS_MAX(SNDOPTS_MIN(frequency, 0xFFFF), 0);
 }
 
 inline void cSndPlayOpts::OPTS_Ptr(void* ptr)
@@ -230,16 +246,6 @@ inline void cSndPlayOpts::OPTS_Ptr(void* ptr)
 inline void cSndPlayOpts::OPTS_Callback(tSndPlayCallback callback)
 {
     mCallback[mInst] = callback;
-}
-
-inline void cSndPlayOpts::OPTS_ExternalVol(bool external)
-{
-    mExternalVol[mInst] = external;
-}
-
-inline void cSndPlayOpts::OPTS_CloseOnEnd(bool close)
-{
-    mCloseOnEnd[mInst] = close;
 }
 
 inline void cSndPlayOpts::OPTS_Viewport(int viewport)

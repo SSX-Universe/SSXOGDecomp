@@ -17,9 +17,9 @@ class cBankSys : public cBankManager {
 public:
     cBankSys(int MaxBanks, eSOUNDDEF_MODE audioMode);
     ~cBankSys();
-    // Slot 12, the one new virtual (SSX 3's name; its body is SFX_Begin then SFX_End): opens a level of play options
-    // for the bank's patch and plays it, returning the sound's handle.
-    virtual int SFX_Play2D(int Bank, int Patch);
+    // SSX 3's name; its body is SFX_Begin then SFX_End: opens a level of play options for the bank's patch and
+    // plays it, returning the sound's handle. Tricky's slot 12; this game's vtables have no slot for it.
+    int SFX_Play2D(int Bank, int Patch);
     int SFX_Play2DVol(int Bank, int Patch, int Vol); // SFX_Play2D at a volume (SSX 3's name)
     // Set the current level's bank and patch (SSX 3's names, like SFX_Begin's).
     void SFX_Bank(int Bank) { mBank[mInst] = Bank; }

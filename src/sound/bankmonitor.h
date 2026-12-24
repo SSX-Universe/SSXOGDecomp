@@ -122,13 +122,16 @@ public:
     cBankMonitor(eSOUNDDEF_MODE audioMode);
     ~cBankMonitor();
 
-    // Vtable slots 5 and 6 (slot 4 is cMonitor::MONITOR_Update).
-    virtual void BANKMONITOR_DestroyAll();
-    virtual void BANKMONITOR_DestroyAll(tSndPlayCallback Callback); // destroys the instances that call callback
-    virtual void BANKMONITOR_Update(float Time) = 0; // slot 7, overridden by cController (SSX 3's name)
-    // Slot 8, overridden by cBXAudio (SSX 3's name): sets the options' azimuth and elevation, returns the distance
+    // This game's vtable has three slots here, not Tricky's four: 5 and 6 are pure and 7 is a function of this
+    // class (0x001F6C80), as cStreamSys's vtable (0x002BD3C0) shows; cMusicSys's MusicBeatCallback is slot 8.
+    // Which of Tricky's four they are is not checked: the order below only gives the right count and the two
+    // pure ones first.
+    virtual void BANKMONITOR_Update(float Time) = 0; // (SSX 3's name)
+    // Overridden by cBXAudio (SSX 3's name): sets the options' azimuth and elevation, returns the distance
     // squared.
     virtual float Calc3DPos(const cBankMonitorInstance* instance, SNDPLAYOPTS* opts) = 0;
+    virtual void BANKMONITOR_DestroyAll();
+    void BANKMONITOR_DestroyAll(tSndPlayCallback Callback); // destroys the instances that call callback
 
     int FindFreeInstance(int SkipCount);
     // Tracks a sound with the current play options (SSX 3's name); 0 if no instance is free, after stopping the sound.

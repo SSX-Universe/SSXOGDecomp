@@ -84,13 +84,13 @@ public:
 // Asynchronous sound file loading. Only the members used by decompiled code are declared.
 class cAsyncSys : public cBankMonitor {
 public:
+    // Called by the song's destructor with its bank (unnamed; Tricky calls ASYNCSYS_Cancel there. The class is
+    // a guess).
+    void func_001F3C98(int userHandle);
     cAsyncSys(eSOUNDDEF_MODE audioMode);
     ~cAsyncSys();
-    // Callbacks for the user of the loader (cBankManager); vtable slots 9 to 11.
-    virtual void ASYNCSYS_OnBeginAsyncLoad(int userHandle) = 0;
-    virtual void* ASYNCSYS_OnAsyncMainMemAlloc(int userHandle, int size, int memflags) = 0;
-    virtual void ASYNCSYS_OnEndAsyncLoad(int userHandle, int soundHandle, eAsyncSysEndState endState, char* pFilename,
-                                         void* pBuffer, int dataSize) = 0;
+    // Callbacks for the user of the loader (cBankManager). Virtual in Tricky (slots 9 to 11); this game's
+    // vtables have no slots for them (cStreamSys's ends at slot 7), so they are not virtual here.
     void ASYNCSYS_QueueLoad(int userHandle, char* pFilename, int allocLocation, int memflags);
     void ASYNCSYS_Cancel(int bankID);
     void DoCancel(bool bAll);

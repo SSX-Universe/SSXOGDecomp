@@ -83,8 +83,11 @@ public:
     cStreamInstance* STREAM_GetInstance(int stream);
     int STREAM_ReleaseHoldCallback(cMonitorInstance* instance); // monitor callback: releases the hold on request mData1
 
-    /* 0xA4C */ int mNumStreams;
-    /* 0xA50 */ cStreamInstance** mStreamInstance; // "StreamArray"
+    // This game's offsets (checked in sound/streamsys's constructor and sound/musicsys). Tricky's members of
+    // cBankSys and cMidiSys end at 0x351D4 here: what fills the 0x16C bytes up to mNumStreams is not checked.
+    char Unknown351D4[0x16C];
+    /* 0x35340 */ int mNumStreams;
+    /* 0x35344 */ cStreamInstance** mStreamInstance; // "StreamArray"
 };
 
 #endif /* SOUND_STREAMSYS_H */
