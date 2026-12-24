@@ -342,6 +342,7 @@ _$_11tNodeEffect = 0x001E01E0; // type:func tricky
 func_001E0200__11tNodeEffect = 0x001E0200; // type:func tricky
 func_001E0298__11tNodeEffect = 0x001E0298; // type:func tricky
 writeToReplayFrame__11tNodeEffectP14cBxReplayFrame = 0x001E03F0; // type:func tricky
+readFromReplayFrame__11tNodeEffectP14cBxReplayFrame = 0x001E0428; // type:func tricky
 __18cBoarderSphereTree = 0x0020AAC0; // type:func tricky
 __18cBoarderSphereTreeRC18cBoarderSphereTree = 0x0020AAF8; // type:func tricky
 func_0020AB48__18cBoarderSphereTreef = 0x0020AB48; // type:func tricky

@@ -50,5 +50,5 @@ INCLUDE_ASM("_Unknown/tu_001DC530", func_001E0298__11tNodeEffect);
 
 INCLUDE_ASM("_Unknown/tu_001DC530", writeToReplayFrame__11tNodeEffectP14cBxReplayFrame);
 
-INCLUDE_ASM("_Unknown/tu_001DC530", func_001E0428);
+INCLUDE_ASM("_Unknown/tu_001DC530", readFromReplayFrame__11tNodeEffectP14cBxReplayFrame);
 

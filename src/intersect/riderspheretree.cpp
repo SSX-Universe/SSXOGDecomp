@@ -192,10 +192,10 @@ void func_0020B318(const cBoarderSphereTree* spheres, float& mass, t4Vector& cen
     }
     center /= mass;
     for (int i = 0; i < spheres->Count; i++) {
-        float weight = D_002BD400[i];
         t3Vector at;
         t4Vector offset = spheres->Spheres[i].Center - center;
-        at = offset;
+        float weight = D_002BD400[i];
+        at = asVector3(offset);
         inertia[0] += weight * (at.Vector.Y * at.Vector.Y + at.Vector.Z * at.Vector.Z);
         inertia[4] += weight * (at.Vector.Z * at.Vector.Z + at.Vector.X * at.Vector.X);
         inertia[8] += weight * (at.Vector.X * at.Vector.X + at.Vector.Y * at.Vector.Y);
