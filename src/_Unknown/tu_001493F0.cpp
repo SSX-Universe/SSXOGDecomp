@@ -215,7 +215,20 @@ extern int D_002AD6C0[];
 extern int D_002AD6D0[][3];
 extern int D_002AD6E8[][2];
 extern int D_002AD700[];
-extern unsigned short D_00279920[][3];
+extern int D_002AD718[][4];
+extern int D_002AD748[][6];
+extern int D_002AD858[6][5];
+
+// Puts a layer's clip the given part of the way through.
+static inline void setClipPosition(cUnknown149138* state, int layer, float part)
+{
+    float frame = part * static_cast<float>(static_cast<int>(state->Unknown224[layer]->Unknown08->Count) - 1);
+    if (frame < 0.0f) {
+        state->Unknown1E8[layer] = 0.0f;
+    } else {
+        state->Unknown1E8[layer] = frame;
+    }
+}
 extern "C" void MEM_copy(void* dest, const void* src, unsigned int size);
 extern "C" cUnknown149138* func_0014BFE0(cUnknown151980* self);
 extern "C" void func_001478C8(cUnknown149138* state, int layer, int clip);
@@ -586,8 +599,166 @@ extern "C" void func_0014A0F8(void* self, cUnknown149138* state)
 #endif
 
 INCLUDE_ASM("_Unknown/tu_001493F0", func_0014A1C8);
+#ifdef SKIP_ASM
+// 97.7%: the rider's values are loaded in another order
+extern "C" void func_0014A1C8(void* self, cUnknown149138* state)
+{
+    char* rider = reinterpret_cast<char*>(state->Unknown220);
+    float x = *reinterpret_cast<float*>(rider + 0x1A4);
+    float y = *reinterpret_cast<float*>(rider + 0x18C);
+    float across = __builtin_fabsf(x);
+    float along = __builtin_fabsf(y);
+    float blend = *reinterpret_cast<float*>(rider + 0x198);
+    if (*reinterpret_cast<int*>(rider + 0x144) != 0) {
+        y = -y;
+        x = -x;
+    }
+    float margin = -*reinterpret_cast<float*>(rider + 0x1A8) * (1.0f / 60.0f);
+    float target = *reinterpret_cast<float*>(rider + 0x1AC);
+    float near;
+    if (target + margin < x) {
+        near = x - margin;
+    } else if (x < target - margin) {
+        near = x + margin;
+    } else {
+        near = target;
+    }
+    if (near * x < 0.0f) {
+        state->Unknown21C = func_002109E0() % 3;
+    }
+    if (x == 0.0f && along == 0.0f) {
+        state->Unknown1F4[0] = 1.0f - blend;
+        state->Unknown1F4[1] = blend;
+        state->Unknown1E4 = 2;
+        func_001478C8(state, 0, 0x6A);
+        func_001478C8(state, 1, 0x6B);
+        state->Unknown20 = 1;
+        func_00148120(state, 1.0f);
+        return;
+    }
+    int choice = state->Unknown21C;
+    if (along == 0.0f) {
+        state->Unknown1F4[0] = 1.0f - blend;
+        state->Unknown1F4[1] = blend;
+        state->Unknown1E4 = 2;
+        if (0.0f < x) {
+            func_001478C8(state, 0, D_002AD718[choice][1]);
+            func_001478C8(state, 1, D_002AD718[choice][3]);
+        } else {
+            func_001478C8(state, 0, D_002AD718[choice][0]);
+            func_001478C8(state, 1, D_002AD718[choice][2]);
+        }
+        setClipPosition(state, 0, across);
+        setClipPosition(state, 1, across);
+    } else {
+        ASSERT(blend == 0.0f);
+        state->Unknown1F4[0] = 1.0f - along;
+        state->Unknown1F4[1] = along;
+        state->Unknown1E4 = 2;
+        if (0.0f < x) {
+            func_001478C8(state, 0, D_002AD718[choice][1]);
+        } else {
+            func_001478C8(state, 0, D_002AD718[choice][0]);
+        }
+        if (0.0f < y) {
+            func_001478C8(state, 1, 0x64);
+        } else {
+            func_001478C8(state, 1, 0x63);
+        }
+        setClipPosition(state, 0, across);
+        setClipPosition(state, 1, along);
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001493F0", func_0014A5C0);
+#ifdef SKIP_ASM
+// 97.3%: load and store order differ
+extern "C" void func_0014A5C0(void* self, cUnknown149138* state)
+{
+    char* rider = reinterpret_cast<char*>(state->Unknown220);
+    float x = *reinterpret_cast<float*>(rider + 0x1A4);
+    float y = *reinterpret_cast<float*>(rider + 0x18C);
+    float across = __builtin_fabsf(x);
+    float along = __builtin_fabsf(y);
+    float blend = *reinterpret_cast<float*>(rider + 0x198);
+    if (*reinterpret_cast<int*>(rider + 0x144) != 0) {
+        y = -y;
+        x = -x;
+    }
+    float margin = -*reinterpret_cast<float*>(rider + 0x1A8) * (1.0f / 60.0f);
+    float target = *reinterpret_cast<float*>(rider + 0x1AC);
+    float near;
+    if (target + margin < x) {
+        near = x - margin;
+    } else if (x < target - margin) {
+        near = x + margin;
+    } else {
+        near = target;
+    }
+    if (near * x < 0.0f) {
+        state->Unknown21C = func_002109E0() % 3;
+    }
+    int choice = state->Unknown21C;
+    if (x == 0.0f && along == 0.0f && (blend == 1.0f || blend == 0.0f)) {
+        state->Unknown1F4[0] = 1.0f;
+        if (blend == 0.0f) {
+            func_001478C8(state, 0, 0x6A);
+        } else {
+            func_001478C8(state, 0, 0x6B);
+        }
+        state->Unknown20 = 1;
+        state->Unknown1E4 = 1;
+        func_00148120(state, 1.0f);
+        return;
+    }
+    if (along == 0.0f) {
+        if (blend < 0.5f) {
+            float amount = blend + blend;
+            state->Unknown1F4[0] = 1.0f - amount;
+            state->Unknown1F4[1] = amount;
+            if (0.0f < x) {
+                func_001478C8(state, 0, D_002AD748[choice][1]);
+                func_001478C8(state, 1, D_002AD748[choice][5]);
+            } else {
+                func_001478C8(state, 0, D_002AD748[choice][0]);
+                func_001478C8(state, 1, D_002AD748[choice][4]);
+            }
+        } else {
+            float amount = blend + blend;
+            state->Unknown1F4[0] = 2.0f - amount;
+            state->Unknown1F4[1] = amount - 1.0f;
+            if (0.0f < x) {
+                func_001478C8(state, 0, D_002AD748[choice][5]);
+                func_001478C8(state, 1, D_002AD748[choice][3]);
+            } else {
+                func_001478C8(state, 0, D_002AD748[choice][4]);
+                func_001478C8(state, 1, D_002AD748[choice][2]);
+            }
+        }
+        state->Unknown1E4 = 2;
+        setClipPosition(state, 0, across);
+        setClipPosition(state, 1, across);
+    } else {
+        ASSERT(blend == 0.0f);
+        state->Unknown1F4[0] = 1.0f - along;
+        state->Unknown1F4[1] = along;
+        state->Unknown1E4 = 2;
+        if (0.0f < x) {
+            func_001478C8(state, 0, D_002AD748[choice][1]);
+        } else {
+            func_001478C8(state, 0, D_002AD748[choice][0]);
+        }
+        if (0.0f < y) {
+            func_001478C8(state, 1, 0x64);
+        } else {
+            func_001478C8(state, 1, 0x63);
+        }
+        setClipPosition(state, 0, across);
+        setClipPosition(state, 1, along);
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001493F0", func_0014AAA8__Fv);
 #ifdef SKIP_ASM
@@ -638,6 +809,45 @@ void func_0014AB70(void* self, cUnknown149138* state)
 INCLUDE_ASM("_Unknown/tu_001493F0", func_0014ABC8);
 
 INCLUDE_ASM("_Unknown/tu_001493F0", func_0014B550);
+#ifdef SKIP_ASM
+// 95%: load and store order differ
+extern "C" void func_0014B550(void* self, cUnknown149138* state)
+{
+    char* rider = reinterpret_cast<char*>(state->Unknown220);
+    int stance = *reinterpret_cast<int*>(rider + 0x344);
+    int surface = *reinterpret_cast<int*>(rider + 0x16C);
+    if (stance == 2 && surface == stance) {
+        state->Unknown1F4[0] = 1.0f;
+        func_001478C8(state, 0, 0x95);
+        state->Unknown20 = 1;
+        state->Unknown1E4 = 1;
+        func_00148120(state, 1.0f);
+        return;
+    }
+    float blend = *reinterpret_cast<float*>(rider + 0x198);
+    float x = *reinterpret_cast<float*>(rider + 0x1A4);
+    float across = __builtin_fabsf(x);
+    state->Unknown1F4[0] = 1.0f - blend;
+    state->Unknown1F4[1] = blend;
+    state->Unknown1E4 = 2;
+    if (across == 0.0f || surface == 1 || surface == 2) {
+        func_001478C8(state, 0, D_002AD858[4][surface]);
+        func_001478C8(state, 1, D_002AD858[5][surface]);
+        state->Unknown20 = 1;
+        func_00148120(state, 1.0f);
+    } else {
+        if (0.0f < x) {
+            func_001478C8(state, 0, D_002AD858[0][surface]);
+            func_001478C8(state, 1, D_002AD858[1][surface]);
+        } else {
+            func_001478C8(state, 0, D_002AD858[2][surface]);
+            func_001478C8(state, 1, D_002AD858[3][surface]);
+        }
+        setClipPosition(state, 0, across);
+        setClipPosition(state, 1, across);
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001493F0", func_0014B788__Fv);
 #ifdef SKIP_ASM
