@@ -84,6 +84,9 @@ struct tUnknown1EE3E8Table {
         Unknown65CC[id] = index;
     }
 };
+struct tUnknown1EB0E0 { // the texture loader of tu_001EB0E0
+    void func_001EB0E0();
+};
 struct tUnknown1E8970 {
     void func_001E8970(char* rider, int flag);
     void func_001E89C8(int type, tUnknown1E8970Data* data, void* file, tUnknown1EE3E8Table* table, int* count);
@@ -109,7 +112,6 @@ struct tUnknown1E9CD8 {
     void* Data;
 };
 extern "C" {
-void func_001EB0E0(void*);
 void func_001C1A40(void*);
 void func_001689B8(void*, int);
 void func_001EF168(void*, int, int, tUnknown1E8970Item*);
@@ -122,7 +124,7 @@ INCLUDE_ASM("_Unknown/tu_001E8970", func_001E8970__14tUnknown1E8970Pci);
 #ifdef SKIP_ASM
 void tUnknown1E8970::func_001E8970(char* rider, int flag)
 {
-    func_001EB0E0(rider + 0x6CFC);
+    reinterpret_cast<tUnknown1EB0E0*>(rider + 0x6CFC)->func_001EB0E0();
     if (flag) {
         func_001C1A40(*reinterpret_cast<void**>(*reinterpret_cast<char**>(rider + 0x8584) + 0x8));
     }

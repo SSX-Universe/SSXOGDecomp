@@ -184,15 +184,19 @@ struct tUnknown1EAC20 {
     void func_001EA750();
     void func_001EAC20();
 };
+struct tUnknown1EB0E0 { // the texture loader of tu_001EB0E0
+    int func_001EB468(const char* tag);
+    int func_001EB548(const char* tag);
+};
+struct tUnknown1EA768 { // tu_001E9D98
+    void func_001EA768();
+};
 void func_001EAE80(int pool);
 extern "C" {
-void func_001EB468(void*, void*);
-int func_001EB548(void*, void*);
 void func_001EBF28(tUnknown1EF560*, int);
 void func_001EC180(tUnknown1EF560* item, int arg);
 void func_001EBD88(tUnknown1EF560Owner*);
 void func_001EC4D8(tUnknown1EF560*, int);
-void func_001EA768(void*);
 int func_00237128(const char*, int);
 }
 #include "realmem.h"
@@ -203,7 +207,7 @@ INCLUDE_ASM("_Unknown/tu_001EC068", func_001EC068__14tUnknown1EC068Pv);
 void tUnknown1EC068::func_001EC068(void* arg)
 {
     for (int i = 0; i < Header->Unknown2E; i++) {
-        func_001EB468(arg, &Records[i]);
+        static_cast<tUnknown1EB0E0*>(arg)->func_001EB468(Records[i].Unknown00);
     }
 }
 #endif
@@ -215,9 +219,9 @@ void tUnknown1EC068::func_001EC0D8(void* arg)
     tUnknown1EC068Entry* entries = Entries;
     for (int i = 0; i < Header->Unknown28; i++) {
         tUnknown1EC068Entry& entry = entries[i];
-        entry.Unknown04 = func_001EB548(arg, &Records[entry.Unknown04]);
+        entry.Unknown04 = static_cast<tUnknown1EB0E0*>(arg)->func_001EB548(Records[entry.Unknown04].Unknown00);
         if (entry.Unknown08 >= 0) {
-            entry.Unknown08 = func_001EB548(arg, &Records[entry.Unknown08]);
+            entry.Unknown08 = static_cast<tUnknown1EB0E0*>(arg)->func_001EB548(Records[entry.Unknown08].Unknown00);
         }
     }
 }
@@ -456,7 +460,7 @@ INCLUDE_ASM("_Unknown/tu_001EC068", func_001EE588__14tUnknown1EE3E8);
 void tUnknown1EE3E8::func_001EE588()
 {
     for (int i = 0; i < 17; i++) {
-        func_001EA768(Unknown3E30[i]);
+        reinterpret_cast<tUnknown1EA768*>(Unknown3E30[i])->func_001EA768();
     }
 }
 #endif

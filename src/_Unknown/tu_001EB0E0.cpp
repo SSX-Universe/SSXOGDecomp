@@ -1,6 +1,8 @@
 #include "common.h"
 #ifdef SKIP_ASM
 #include "bxassert.h"
+#include "realmem.h"
+#include "render/unknown295e90.h"
 struct tUnknown1EB258 {
     void func_001EB258(const char* name);
     void func_001EB2A0(void* data);
@@ -9,7 +11,7 @@ struct tUnknown1EB258 {
 };
 extern "C" {
 void* func_00237128(const char* name, int flags);
-int REAL__MEM_free(void* block);
+
 }
 struct tUnknown1EB530 {
     int func_001EB530(int index);
@@ -22,9 +24,71 @@ struct tUnknown1EBC48 {
     int Unknown00;
 };
 char* func_001EAFD8(unsigned int pool, int size);
+// The members of the loader below that these functions use: up to ten four-letter tags and their textures
+// (descriptive names).
+struct tUnknown1EB0E0 {
+    void func_001EB0E0();
+    int func_001EB468(const char* tag);
+    int func_001EB548(const char* tag);
+    int Count;
+    char Tags[10][5];
+    int Textures[10];
+};
+// A block of packets and vertex data (descriptive names); the four offsets become pointers.
+struct tUnknown1EBB68 {
+    void func_001EBB68(int base, float scale);
+    int Flags;
+    int Unknown04;
+    int Unknown08;
+    int Unknown0C;
+    int Unknown10;
+    int Unknown14;
+    int Unknown18;
+};
+extern "C" {
+void* func_0023C088(void* file, const char* tag);
+int func_0025BF10(const char* a, const char* b, int length);
+void func_001BE3C0(cUnknown295E90* manager, void* shape, int texture);
+char* func_001EB900(char* data);
+char* func_001EB5D8(char* data, float scale);
+char* func_001EB7C0(char* data, float scale);
+}
+extern char D_002C5488[];
+extern char D_002C5490[];
+extern char D_002C5498[];
+extern char D_002C54A0[];
+extern char D_002C54A8[];
+extern char D_002C54B0[];
+extern char D_002C54B8[];
+extern char D_002C54C0[];
+extern char D_002C54C8[];
+struct tUnknown1EB2A0Name { // "plr": three bytes are copied
+    char Text[3];
+};
+extern tUnknown1EB2A0Name D_002C54D0[];
+char* func_001EBA48(char* data, float scale);
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EB0E0", func_001EB0E0);
+INCLUDE_ASM("_Unknown/tu_001EB0E0", func_001EB0E0__14tUnknown1EB0E0);
+#ifdef SKIP_ASM
+void tUnknown1EB0E0::func_001EB0E0()
+{
+    func_001EB468(D_002C5488);
+    func_001EB468(D_002C5490);
+    func_001EB468(D_002C5498);
+    func_001EB468(D_002C54A0);
+    func_001EB468(D_002C54A8);
+    func_001EB468(D_002C54B0);
+    func_001EB468(D_002C54B8);
+    char* pixels = new (D_002C54C0, 0x10) char[0x4000];
+    for (int i = 0; i < Count; i++) {
+        Textures[i] = D_00295E90.func_001BE688(pixels, 0x80, 0x80, 3, 4, D_002C54C8, pixels, 1, 0);
+    }
+    if (pixels) {
+        delete[] pixels;
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001EB0E0", func_001EB258__14tUnknown1EB258PCc);
 #ifdef SKIP_ASM
@@ -38,6 +102,20 @@ void tUnknown1EB258::func_001EB258(const char* name)
 #endif
 
 INCLUDE_ASM("_Unknown/tu_001EB0E0", func_001EB2A0__14tUnknown1EB258Pv);
+#ifdef SKIP_ASM
+void tUnknown1EB258::func_001EB2A0(void* data)
+{
+    tUnknown1EB0E0* self = reinterpret_cast<tUnknown1EB0E0*>(this);
+    for (int i = 0; i < self->Count; i++) {
+        void* shape = func_0023C088(data, self->Tags[i]);
+        if (shape) {
+            char name[0x10];
+            *reinterpret_cast<tUnknown1EB2A0Name*>(name) = D_002C54D0[0];
+            self->Textures[i] = D_00295E90.func_001BE538(static_cast<SHAPE*>(shape), name, 0);
+        }
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001EB0E0", func_001EB370__14tUnknown1EB258PCc);
 #ifdef SKIP_ASM
@@ -50,8 +128,36 @@ void tUnknown1EB258::func_001EB370(const char* name)
 #endif
 
 INCLUDE_ASM("_Unknown/tu_001EB0E0", func_001EB3B8__14tUnknown1EB258Pv);
+#ifdef SKIP_ASM
+void tUnknown1EB258::func_001EB3B8(void* data)
+{
+    tUnknown1EB0E0* self = reinterpret_cast<tUnknown1EB0E0*>(this);
+    int count = self->Count;
+    for (int i = 0; i < count; i++) {
+        int texture = reinterpret_cast<tUnknown1EB530*>(this)->func_001EB530(i);
+        void* shape = func_0023C088(data, self->Tags[i]);
+        if (shape && texture >= 0) {
+            func_001BE3C0(&D_00295E90, shape, texture);
+        }
+    }
+}
+#endif
 
-INCLUDE_ASM("_Unknown/tu_001EB0E0", func_001EB468);
+INCLUDE_ASM("_Unknown/tu_001EB0E0", func_001EB468__14tUnknown1EB0E0PCc);
+#ifdef SKIP_ASM
+int tUnknown1EB0E0::func_001EB468(const char* tag)
+{
+    for (int i = 0; i < Count; i++) {
+        if (func_0025BF10(Tags[i], tag, 4) == 0) {
+            return i;
+        }
+    }
+    ASSERT(Count < 10);
+    MEM_copy(Tags[Count], tag, 4);
+    Tags[Count][4] = 0;
+    return Count++;
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001EB0E0", func_001EB530__14tUnknown1EB530i);
 #ifdef SKIP_ASM
@@ -62,7 +168,18 @@ int tUnknown1EB530::func_001EB530(int index)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EB0E0", func_001EB548);
+INCLUDE_ASM("_Unknown/tu_001EB0E0", func_001EB548__14tUnknown1EB0E0PCc);
+#ifdef SKIP_ASM
+int tUnknown1EB0E0::func_001EB548(const char* tag)
+{
+    for (int i = 0; i < Count; i++) {
+        if (func_0025BF10(Tags[i], tag, 4) == 0) {
+            return Textures[i];
+        }
+    }
+    return -1;
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001EB0E0", func_001EB5D8);
 
@@ -70,9 +187,77 @@ INCLUDE_ASM("_Unknown/tu_001EB0E0", func_001EB7C0);
 
 INCLUDE_ASM("_Unknown/tu_001EB0E0", func_001EB900);
 
-INCLUDE_ASM("_Unknown/tu_001EB0E0", func_001EBA48);
+INCLUDE_ASM("_Unknown/tu_001EB0E0", func_001EBA48__FPcf);
+#ifdef SKIP_ASM
+// 58%: the same steps; retail keeps the tag in one register through the field extraction and counts the vertices down
+// Scales the vertices of a chain of packets and relocates the chain's links; returns where it ends
+// (descriptive reading).
+char* func_001EBA48(char* data, float scale)
+{
+    char* start = data;
+    int done = 0;
+    do {
+        unsigned long tag = *reinterpret_cast<unsigned long*>(data);
+        int id = static_cast<long>(tag << 4) >> 32 & 7;
+        int qwords = static_cast<int>(tag) & 0xFFFF;
+        data += 0x10;
+        int blocks = *reinterpret_cast<int*>(data + 0x20);
+        float* vertex = reinterpret_cast<float*>(data + 0x30 + (blocks * 16 + 0x30));
+        int* header = reinterpret_cast<int*>(data + 0x30);
+        for (int i = 0; i < blocks; i++) {
+            int n = header[1];
+            header += 4;
+            for (int j = n; j > 0; j--) {
+                vertex[0] *= scale;
+                vertex[1] *= scale;
+                vertex[2] *= scale;
+                vertex += 3;
+            }
+        }
+        data += qwords * 16;
+        unsigned long next = *reinterpret_cast<unsigned long*>(data);
+        unsigned long address = reinterpret_cast<unsigned long>(start) + static_cast<int>(next >> 32);
+        *reinterpret_cast<unsigned long*>(data) = address << 32 | (next & 0x00000000FFFF0000);
+        data += 0x10;
+        unsigned long end = *reinterpret_cast<unsigned long*>(data);
+        if (static_cast<long>(end << 4) >> 32 == 6) {
+            data += 0x10 + (static_cast<int>(end) & 0xFFFF) * 16;
+            done = 1;
+        }
+    } while (!done);
+    return data;
+}
+#endif
 
-INCLUDE_ASM("_Unknown/tu_001EB0E0", func_001EBB68);
+INCLUDE_ASM("_Unknown/tu_001EB0E0", func_001EBB68__14tUnknown1EBB68if);
+#ifdef SKIP_ASM
+void tUnknown1EBB68::func_001EBB68(int base, float scale)
+{
+    Unknown0C = base + Unknown0C;
+    Unknown10 = base + Unknown10;
+    Unknown14 = base + Unknown14;
+    Unknown18 = base + Unknown18;
+    if (Flags & 0x10) {
+        if (Flags & 1) {
+            char* end = func_001EB900(reinterpret_cast<char*>(Unknown0C));
+            ASSERT(end == reinterpret_cast<char*>(Unknown10));
+        }
+        if (Flags & 2) {
+            char* end = func_001EBA48(reinterpret_cast<char*>(Unknown14), scale);
+            ASSERT(end == reinterpret_cast<char*>(Unknown18));
+        }
+    } else {
+        if (Flags & 1) {
+            char* end = func_001EB5D8(reinterpret_cast<char*>(Unknown0C), scale);
+            ASSERT(end == reinterpret_cast<char*>(Unknown10));
+        }
+        if (Flags & 2) {
+            char* end = func_001EB7C0(reinterpret_cast<char*>(Unknown14), scale);
+            ASSERT(end == reinterpret_cast<char*>(Unknown18));
+        }
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001EB0E0", func_001EBC48__14tUnknown1EBC48i);
 #ifdef SKIP_ASM
