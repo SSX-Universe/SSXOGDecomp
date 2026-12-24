@@ -387,3 +387,17 @@ these first when a ported function is a near-match.
      The settings object and the placeholder structs for the AI manager at 0x24 and the rider info at 0x394 are
      declared in the sound `.cpp` files and belong in shared headers. Not every near-match in these units has
      its `// NN%:` note yet.
+
+## Added from the game object and program start (0x186EC8-0x18DBD0; 2026-12-24)
+
+107. **`cGame` and `cApplication` have this game's layouts** now (`src/main/game.h`, `src/bx/appman.h`):
+     `cApplication` has none of `cAppMan`'s members and no vtable; the text table is at 0x4, the language at 0x10,
+     the model name list at 0x14, the running game at 0x6EC. This replaces point 59's local view of it. Reach the
+     game with `getGame()`, never through the member: that alone took several functions to a match.
+108. **A callee's return type shows in its caller**: an `sltu` that our code has after a call and retail lacks
+     means the callee returns `bool`. The frame counter `D_002C5AA0` is `volatile`.
+109. **Leads, not applied**: `func_00258848` is probably the compiler's float-to-unsigned helper `fptoui`;
+     `_$_14cUnknown18A028` (0x18A028) is probably `cReplay`'s destructor; `cAI`'s race state is at 0x24
+     (`src/ai/ai.h` has 0x1C).
+110. **Calling a class's function through a C placeholder** (`func_001FA9F0(audio)`) matches only until the
+     function gets its real name. Call it as a member when the class is known.

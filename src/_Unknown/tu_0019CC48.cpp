@@ -17,6 +17,7 @@
 #include "ui/overlaycolours.h"
 
 // The course's light at a point: an ambient colour, three colours and three directions.
+void func_001BDA58(tLightMats* lights, const t4Matrix* transform); // turns the directions into the model's space
 void func_0021D410(cObjUnknown346488* table, const t4vect* position, tBoarderRenderVector* ambient,
                    tBoarderRenderVector* colours, tBoarderRenderVector* directions);
 
@@ -246,7 +247,7 @@ void cAnimObjectNode::func_00186DC8()
 
 INCLUDE_ASM("_Unknown/tu_0019CC48", func_0019D688__15cAnimObjectNodePC8t4Matrixi);
 #ifdef SKIP_ASM
-// 29.6%: SSX Tricky's source, not yet checked against this game's assembly (this game's models, frames and graphics manager differ: see the header).
+// 44.4%: the matrix loop is still SSX Tricky's (retail's frame is 0x11C0; its meshes and frames differ); the draw calls follow this game's assembly.
 // Draws an instance with the node's frames as its meshes' matrices, when it is in view (or always when flag is 0).
 void cAnimObjectNode::func_0019D688(const t4Matrix* transform, int flag)
 {
@@ -274,11 +275,17 @@ void cAnimObjectNode::func_0019D688(const t4Matrix* transform, int flag)
             }
         }
     }
-    cPS2GraphicsMan* graphics = D_002852F8.Unknown724;
+    // The models' materials (the word at 0x20 of the table).
+    tWorldMaterial* materials = *reinterpret_cast<tWorldMaterial**>(reinterpret_cast<char*>(&D_00299CC8) + 0x20);
     if (func_00122C80() || (model->Unknown10 & 2)) {
-        graphics->func_001E9478(0, 2, 0.01f);
-        graphics->RenderModel(model, Instance->m_MaterialBlock, *transform, &Instance->Unknown40, matrices, 0);
-        graphics->func_001E9478(0, 2, 0.08f);
+        D_002913B0.func_001CB238(5, 0);
+        D_00295E90.func_0011ED28(0, 2, 0.01f);
+        D_00295E90.func_001BE6D8(reinterpret_cast<tUVScrollModel*>(model), materials,
+                                 reinterpret_cast<const tInstanceRecord*>(transform),
+                                 reinterpret_cast<const t4Matrix*>(&Instance->Unknown40),
+                                 reinterpret_cast<int>(matrices), 0);
+        D_002913B0.func_001CB238(0, 0);
+        D_00295E90.func_0011ED28(0, 2, 0.08f);
     } else {
         tLightMats lights;
         t4Vector colours[3];
@@ -290,10 +297,14 @@ void cAnimObjectNode::func_0019D688(const t4Matrix* transform, int flag)
                       reinterpret_cast<tBoarderRenderVector*>(directions));
         func_001BD888(&lights, &ambient, &directions[0], &colours[0], &directions[1], &colours[1], &directions[2],
                       &colours[2]);
-        func_001CE310(&lights, transform);
-        graphics->func_001E9478(0, 2, 0.01f);
-        graphics->RenderModel(model, Instance->m_MaterialBlock, *transform, &lights.Matrix0, matrices, 0);
-        graphics->func_001E9478(0, 2, 0.08f);
+        func_001BDA58(&lights, transform);
+        D_002913B0.func_001CB238(5, 0);
+        D_00295E90.func_0011ED28(0, 2, 0.01f);
+        D_00295E90.func_001BE6D8(reinterpret_cast<tUVScrollModel*>(model), materials,
+                                 reinterpret_cast<const tInstanceRecord*>(transform), &lights.Matrix0,
+                                 reinterpret_cast<int>(matrices), 0);
+        D_002913B0.func_001CB238(0, 0);
+        D_00295E90.func_0011ED28(0, 2, 0.08f);
     }
 }
 #endif

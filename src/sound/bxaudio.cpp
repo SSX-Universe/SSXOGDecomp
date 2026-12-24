@@ -96,7 +96,6 @@ struct tAudioUnknown2044C8 {
 };
 
 extern "C" void func_0018D378(void* object);
-extern "C" char* func_0018ADA0(void* courses, int course); // the course's record's name
 
 // Descriptive names: makes a string lower case.
 static inline char toLower(char c)
@@ -715,7 +714,7 @@ void cBXAudio::func_001FA0C8()
     func_00209530(1, 3, "CHARSPCH", &Unknown8B6E0, -1);
     char speaker[0x40];
     int speakerCourse = reinterpret_cast<tAudioGameCourse*>(D_002852F8.getGame())->Unknown08;
-    libc__strcpy_newlib_(speaker, func_0018ADA0(&D_002852F8.Unknown14, speakerCourse));
+    libc__strcpy_newlib_(speaker, func_0018ADA0(&D_002852F8.Unknown64, speakerCourse));
     for (char* p = speaker; *p; p++) {
         *p = toUpper(*p);
     }
@@ -728,7 +727,7 @@ void cBXAudio::func_001FA0C8()
     int length = 0;
     char course[0x40];
     int courseNumber = reinterpret_cast<tAudioGameCourse*>(D_002852F8.getGame())->Unknown08;
-    libc__strcpy_newlib_(course, func_0018ADA0(&D_002852F8.Unknown14, courseNumber));
+    libc__strcpy_newlib_(course, func_0018ADA0(&D_002852F8.Unknown64, courseNumber));
     for (char* p = course; *p; p++) {
         *p = toUpper(*p);
         length++;
@@ -736,7 +735,7 @@ void cBXAudio::func_001FA0C8()
     func_00206A00(course);
     func_0018D378(reinterpret_cast<char*>(D_002852F8.getGame()->DebugMenu) + 0x1230);
     courseNumber = reinterpret_cast<tAudioGameCourse*>(D_002852F8.getGame())->Unknown08;
-    libc__strcpy_newlib_(course, func_0018ADA0(&D_002852F8.Unknown14, courseNumber));
+    libc__strcpy_newlib_(course, func_0018ADA0(&D_002852F8.Unknown64, courseNumber));
     makeLower(course + length);
 
     char basePath[0x20];
@@ -1245,7 +1244,7 @@ void cBXAudio::func_001FC990(int flag)
 {
     char name[0x40];
     int course = reinterpret_cast<tAudioGameCourse*>(D_002852F8.getGame())->Unknown08;
-    libc__strcpy_newlib_(name, func_0018ADA0(&D_002852F8.Unknown14, course));
+    libc__strcpy_newlib_(name, func_0018ADA0(&D_002852F8.Unknown64, course));
     makeLower(name);
     FileParser file("data/config/intromus.inf", 0x10);
     char path[0x40];

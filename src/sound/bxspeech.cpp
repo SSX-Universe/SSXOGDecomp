@@ -122,7 +122,7 @@ void func_0018DB98(const char* format, ...); // a print (unnamed)
 // Descriptive name: the speech library's number for the game's language in func_001F2850.
 static inline int getSpeechLanguage()
 {
-    switch (D_002852F8.Unknown10) {
+    switch (D_002852F8.Unknown58) {
     case 1:
         return 4;
     case 0:
@@ -163,7 +163,7 @@ INCLUDE_ASM("sound/bxspeech", func_001EF898__Fv);
 // The speech library's number for the game's language (4 for the fourth, else 1).
 int func_001EF898()
 {
-    switch (D_002852F8.Unknown10) {
+    switch (D_002852F8.Unknown58) {
     case 0:
         return 1;
     case 2:
@@ -1789,7 +1789,7 @@ INCLUDE_ASM("sound/bxspeech", func_001F2138__Fv);
 // The speech library's number for the game's language in the announcer's events (2 for the fourth, else 1).
 int func_001F2138()
 {
-    switch (D_002852F8.Unknown10) {
+    switch (D_002852F8.Unknown58) {
     case 0:
         return 1;
     case 2:
