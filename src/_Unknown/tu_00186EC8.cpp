@@ -245,7 +245,7 @@ INCLUDE_ASM("_Unknown/tu_00186EC8", func_00186EC8__5cGame);
 
 INCLUDE_ASM("_Unknown/tu_00186EC8", _$_5cGame);
 #ifdef SKIP_ASM
-// 94.2%: the temporaries of the clear colour take 0x10 bytes more in retail; func_00258848 is the float to unsigned conversion (fptoui).
+// 97.1%: the temporaries of the clear colour take 0x10 bytes more in retail; func_00258848 is the float to unsigned conversion (fptoui).
 // The end of a race (the counterpart of SSX Tricky's destructor).
 cGame::~cGame()
 {
@@ -260,7 +260,8 @@ cGame::~cGame()
     MenuFont->purge();
     delete MenuFont;
     D_00295E90.func_00168730();
-    setClearColour(&D_002913B0, tRGB(0.0f, 0.0f, 0.0f));
+    tRGB black(0.0f, 0.0f, 0.0f);
+    setClearColour(&D_002913B0, black);
     func_00104048(Unknown14);
     delete reinterpret_cast<cUnknownWorldBase*>(Unknown14);
     delete reinterpret_cast<cUnknownWorldBase*>(PreAI);
