@@ -1,6 +1,6 @@
 # Matching status
 
-Written by hand on 2026-12-24 from `scripts/check_func.py --unit util/menu`. SSX 3's `scripts/matching_report.py`
+Written on 2026-12-24 from `scripts/check_func.py --unit <unit>` for each unit. SSX 3's `scripts/matching_report.py`
 (which writes this file and `docs/progress.svg` on every commit) hasn't been ported yet; see
 [docs/manager_brief.md](docs/manager_brief.md).
 
@@ -10,200 +10,20 @@ Written by hand on 2026-12-24 from `scripts/check_func.py --unit util/menu`. SSX
 | Full link | byte-identical |
 | Compiler | `ee-gcc 2.9-ee-991111`, `-O2 -fno-edge-lcm` ([evidence](docs/notes/compiler_versions.md)) |
 | Functions | about 4,800 (the Ghidra server's count; splat labels 6,594 starts, which over-splits) |
-| Split into source files | 189, in 1 unit (`util/menu`) |
-| With C++ | 189 |
-| Matching | 187 |
+| Split into source files | 290, in 3 units |
+| With C++ | 292 |
+| Matching | 289 |
 
-## util/menu
+| Unit | Functions | With C++ | Matching |
+|---|---|---|---|
+| `object/counternode` | 42 | 42 | 41 |
+| `bx/bxobjnode` | 61 | 61 | 61 |
+| `util/menu` | 187 | 189 | 187 |
 
-| Function | Status |
-|---|---|
-| `__9cMenuItemi` | MATCH |
-| `_$_9cMenuItem` | MATCH |
-| `input__9cMenuItem` | MATCH |
-| `canHaveFocus__9cMenuItem` | MATCH |
-| `gainFocus__9cMenuItem12tMIGainFocus` | MATCH |
-| `loseFocus__9cMenuItem` | MATCH |
-| `isActive__9cMenuItem` | MATCH |
-| `activate__9cMenuItemi` | MATCH |
-| `isLocked__9cMenuItem` | MATCH |
-| `lock__9cMenuItemi` | MATCH |
-| `getKey__9cMenuItem` | MATCH |
-| `func_0018DD80__9cMenuItemi` | MATCH |
-| `func_0018DDA0__9cMenuItemi` | MATCH |
-| `__5cMenu` | MATCH |
-| `_$_5cMenu` | MATCH |
-| `checkFocus__5cMenu` | MATCH |
-| `nextFocus__5cMenu` | MATCH |
-| `prevFocus__5cMenu` | MATCH |
-| `input__5cMenu` | MATCH |
-| `onCommand__5cMenuP9cMenuItemi` | MATCH |
-| `onChange__5cMenuP9cMenuItem` | MATCH |
-| `render__5cMenu` | MATCH |
-| `addItem__5cMenuP9cMenuItemi` | MATCH |
-| `remItem__5cMenui` | MATCH |
-| `remAllItems__5cMenu` | MATCH |
-| `setFocus__5cMenui` | MATCH |
-| `getFocus__5cMenu` | MATCH |
-| `getFocusItem__5cMenu` | MATCH |
-| `onGainFocus__5cMenuP8cMenuSys` | MATCH |
-| `onLoseFocus__5cMenu` | MATCH |
-| `__8cMenuSys` | MATCH |
-| `_$_8cMenuSys` | MATCH |
-| `init__8cMenuSys` | MATCH |
-| `isActive__8cMenuSys` | MATCH |
-| `activate__8cMenuSysi` | MATCH |
-| `input__8cMenuSys` | MATCH |
-| `getKey__8cMenuSys` | MATCH |
-| `func_0018E9A0__8cMenuSysi` | MATCH |
-| `func_0018E9E0__8cMenuSysi` | MATCH |
-| `setActivePad__8cMenuSysi` | MATCH |
-| `func_0018EA20__8cMenuSys` | MATCH |
-| `render__8cMenuSys` | MATCH |
-| `pushMenu__8cMenuSysP5cMenu` | MATCH |
-| `popMenu__8cMenuSys` | MATCH |
-| `__13cBoolMenuItemiPbPCcT3T3` | MATCH |
-| `input__13cBoolMenuItem` | MATCH |
-| `preRender__13cBoolMenuItem` | MATCH |
-| `render__13cBoolMenuItemG5tRect` | MATCH |
-| `__13cEnumMenuItem` | MATCH |
-| `__13cEnumMenuItemi` | MATCH |
-| `__13cEnumMenuItemiPiPCciPC11tCFMEnumTag` | MATCH |
-| `setEnumTagsNullTerm__13cEnumMenuItemPC11tCFMEnumTag` | MATCH |
-| `input__13cEnumMenuItem` | MATCH |
-| `preRender__13cEnumMenuItem` | MATCH |
-| `render__13cEnumMenuItemG5tRect` | MATCH |
-| `__12cSubMenuItemP5cMenuPCc` | MATCH |
-| `input__12cSubMenuItem` | MATCH |
-| `preRender__12cSubMenuItem` | MATCH |
-| `render__12cSubMenuItemG5tRect` | MATCH |
-| `__12cPopMenuItemPCc` | MATCH |
-| `input__12cPopMenuItem` | MATCH |
-| `preRender__12cPopMenuItem` | MATCH |
-| `render__12cPopMenuItemG5tRect` | MATCH |
-| `__16cCommandMenuItem` | MATCH |
-| `__16cCommandMenuItemi` | MATCH |
-| `__16cCommandMenuItemiPCci` | MATCH |
-| `init__16cCommandMenuItemPCci` | MATCH |
-| `input__16cCommandMenuItem` | MATCH |
-| `preRender__16cCommandMenuItem` | MATCH |
-| `render__16cCommandMenuItemG5tRect` | MATCH |
-| `__13cNullMenuItemPCc` | MATCH |
-| `canHaveFocus__13cNullMenuItem` | MATCH |
-| `preRender__13cNullMenuItem` | MATCH |
-| `render__13cNullMenuItemG5tRect` | MATCH |
-| `__14cSpaceMenuItemi` | MATCH |
-| `canHaveFocus__14cSpaceMenuItem` | MATCH |
-| `preRender__14cSpaceMenuItem` | MATCH |
-| `render__14cSpaceMenuItemG5tRect` | MATCH |
-| `__12cIntMenuItemi` | MATCH |
-| `__12cIntMenuItemiPiiiPCc` | MATCH |
-| `setMinMax__12cIntMenuItemii` | MATCH |
-| `input__12cIntMenuItem` | MATCH |
-| `preRender__12cIntMenuItem` | MATCH |
-| `render__12cIntMenuItemG5tRect` | MATCH |
-| `__14cFloatMenuItemiPfffPCc` | MATCH |
-| `input__14cFloatMenuItem` | MATCH |
-| `preRender__14cFloatMenuItem` | MATCH |
-| `render__14cFloatMenuItemG5tRect` | MATCH |
-| `__14cAngleMenuItemiPfffPCc` | MATCH |
-| `input__14cAngleMenuItem` | MATCH |
-| `preRender__14cAngleMenuItem` | MATCH |
-| `render__14cAngleMenuItemG5tRect` | MATCH |
-| `__15cStringMenuItemi` | MATCH |
-| `__15cStringMenuItemiPCcPci` | MATCH |
-| `init__15cStringMenuItemPCcPci` | MATCH |
-| `input__15cStringMenuItem` | MATCH |
-| `__14cColorMenuItemP4tRGBi` | MATCH |
-| `input__14cColorMenuItem` | MATCH |
-| `onCommand__19cExpandMenuItemMenuP9cMenuItemi` | MATCH |
-| `onChange__19cExpandMenuItemMenuP9cMenuItem` | MATCH |
-| `__15cExpandMenuItem` | MATCH |
-| `__15cExpandMenuItemiP9cMenuItem` | MATCH |
-| `addItem__15cExpandMenuItemP9cMenuItemi` | MATCH |
-| `remItem__15cExpandMenuItemi` | MATCH |
-| `remAllItems__15cExpandMenuItem` | MATCH |
-| `setTitle__15cExpandMenuItemP9cMenuItem` | MATCH |
-| `input__15cExpandMenuItem` | MATCH |
-| `onCommand__15cExpandMenuItemP9cMenuItemi` | MATCH |
-| `onChange__15cExpandMenuItemP9cMenuItem` | MATCH |
-| `preRender__15cExpandMenuItem` | MATCH |
-| `render__15cExpandMenuItemG5tRect` | MATCH |
-| `gainFocus__15cExpandMenuItem12tMIGainFocus` | MATCH |
-| `loseFocus__15cExpandMenuItem` | MATCH |
-| `__17cRGBTitleMenuItemPCcP4tRGB` | MATCH |
-| `canHaveFocus__17cRGBTitleMenuItem` | MATCH |
-| `__12cRGBMenuItemiPCcP4tRGB` | MATCH |
-| `input__12cRGBMenuItem` | MATCH |
-| `__10cErrorMenu` | MATCH |
-| `__10cErrorMenuPCcT1` | MATCH |
-| `preRender__5cMenu` | MATCH |
-| `postRender__5cMenu` | MATCH |
-| `drawBox__FG5tRectG4tRGBi` | 98.5% |
-| `renderUpArrow__5cMenuRC5tRect` | MATCH |
-| `renderDownArrow__5cMenuRC5tRect` | MATCH |
-| `textPreRender__9cMenuItemPCcT1T1` | MATCH |
-| `textRender__9cMenuItemG5tRectPCcT2T2G4tRGBT5` | MATCH |
-| `textRender__9cMenuItemG5tRectPCcT2T2` | MATCH |
-| `preRender__15cStringMenuItem` | MATCH |
-| `render__15cStringMenuItemG5tRect` | MATCH |
-| `preRender__14cColorMenuItem` | MATCH |
-| `render__14cColorMenuItemG5tRect` | 99.5% |
-| `preRender__17cRGBTitleMenuItem` | MATCH |
-| `render__17cRGBTitleMenuItemG5tRect` | MATCH |
-| `_GLOBAL_$D$_$_9cMenuItem` | MATCH |
-| `_GLOBAL_$I$_$_9cMenuItem` | MATCH |
-| `func_00193018__14cUnknown337FE8RC5tRect` | MATCH |
-| `func_00193040__14cUnknown337FE8G4tRGBf` | MATCH |
-| `func_00193050__14cUnknown337FE8RC4tRGB` | MATCH |
-| `func_00193060__14cUnknown295E90ii` | MATCH |
-| `func_00193080__14cUnknown295E90i` | MATCH |
-| `func_00193090__14cUnknown295E90iif` | MATCH |
-| `func_001930A0__14cUnknown295E90i` | MATCH |
-| `_$_10cErrorMenu` | MATCH |
-| `setCaption__12cRGBMenuItemPCc` | MATCH |
-| `_$_12cRGBMenuItem` | MATCH |
-| `setCaption__17cRGBTitleMenuItemPCc` | MATCH |
-| `_$_17cRGBTitleMenuItem` | MATCH |
-| `_$_15cExpandMenuItem` | MATCH |
-| `_$_19cExpandMenuItemMenu` | MATCH |
-| `_$_14cColorMenuItem` | MATCH |
-| `_$_15cStringMenuItem` | MATCH |
-| `setValueScale__14cAngleMenuItemff` | MATCH |
-| `setCaption__14cAngleMenuItemPCc` | MATCH |
-| `setMinMax__14cAngleMenuItemff` | MATCH |
-| `setValue__14cAngleMenuItemPf` | MATCH |
-| `_$_14cAngleMenuItem` | MATCH |
-| `setValueScale__14cFloatMenuItemff` | MATCH |
-| `setCaption__14cFloatMenuItemPCc` | MATCH |
-| `setMinMax__14cFloatMenuItemff` | MATCH |
-| `setValue__14cFloatMenuItemPf` | MATCH |
-| `_$_14cFloatMenuItem` | MATCH |
-| `setCaption__12cIntMenuItemPCc` | MATCH |
-| `setValue__12cIntMenuItemPi` | MATCH |
-| `_$_12cIntMenuItem` | MATCH |
-| `_$_14cSpaceMenuItem` | MATCH |
-| `setStateText__13cNullMenuItemPCc` | MATCH |
-| `setCaption__13cNullMenuItemPCc` | MATCH |
-| `_$_13cNullMenuItem` | MATCH |
-| `setCaption__16cCommandMenuItemPCc` | MATCH |
-| `setStateText__16cCommandMenuItemPCc` | MATCH |
-| `_$_16cCommandMenuItem` | MATCH |
-| `setCaption__12cPopMenuItemPCc` | MATCH |
-| `_$_12cPopMenuItem` | MATCH |
-| `setMenu__12cSubMenuItemP5cMenu` | MATCH |
-| `_$_12cSubMenuItem` | MATCH |
-| `setCaption__13cEnumMenuItemPCc` | MATCH |
-| `setEnum__13cEnumMenuItemPi` | MATCH |
-| `setEnumTags__13cEnumMenuItemiPC11tCFMEnumTag` | MATCH |
-| `_$_13cEnumMenuItem` | MATCH |
-| `setCaption__13cBoolMenuItemPCc` | MATCH |
-| `setValue__13cBoolMenuItemPb` | MATCH |
-| `_$_13cBoolMenuItem` | MATCH |
-| `getFont__9cMenuItem` | MATCH |
-| `getFont__5cMenu` | MATCH |
-| `getID__9cMenuItem` | MATCH |
-| `setID__9cMenuItemi` | MATCH |
-| `func_00193330__FPv` | MATCH |
-| `func_00193398__14cUnknown337FE8ffff` | MATCH |
-| `func_001933D8__14cUnknown337FE8fff` | MATCH |
+## Not matching yet
+
+| Unit | Function | Status |
+|---|---|---|
+| `object/counternode` | `_GLOBAL_$I$__15cControllerNodeiiP15tInstanceRecord` | 98.3% |
+| `util/menu` | `drawBox__FG5tRectG4tRGBi` | 98.5% |
+| `util/menu` | `render__14cColorMenuItemG5tRect` | 99.5% |

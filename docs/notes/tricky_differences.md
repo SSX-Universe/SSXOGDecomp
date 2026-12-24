@@ -30,3 +30,28 @@ these first when a ported function is a near-match.
    `func_0023A998`. Tricky has one of each.
 9. **Float literals are not shared between functions**: the same constant at two `.lit4` addresses is normal.
 10. **Constants differ** (colours, sizes, clamp tests). Read them from the assembly; don't trust Tricky's.
+
+## Added from object/counternode, bx/bxobjnode and object/railmannode (2026-12-24)
+
+11. **The application is a global object at `D_002852F8`** (0x788 bytes), not reached through a pointer. Splat's
+    much-used `D_002859E4` is its member at +0x6EC, the running game. `D_002852F8` has its size in
+    `config/symbol_addrs.txt`, so listings show `D_002852F8+0x6EC`; C++ that declares `D_002859E4` as its own
+    pointer goes through `$gp` and will not match.
+12. **An assertion that leaves no instruction still matters.** `ASSERT(pointer)` on a parameter or member can
+    show only as swapped registers, an argument copied through an s-register, or a load hoisted above a branch.
+    Try it first on such a diff. Replay constructors have `ASSERT(XState::StateSize == sizeof(XState))` after
+    `data->read`; `expire`-style functions start with `ASSERT(Instance != 0)`; `gameAlloc` in
+    `include/realmem.h` asserts the block.
+13. **`EA::Math::floatToInt`** (`src/math/eamath.h`) is needed wherever retail has `cvt.w.s $f4, x; mfc1 r, $f4`
+    (217 sites). A plain cast gives `cvt.w.s; swc1`.
+14. **Functions that end in a call are not inlined** by this compiler ("function with sibling calls cannot be
+    inlined"), so units end with small `j func` wrappers; such a wrapper can also be a unit's first function.
+15. **The static initialiser** sits before the tail inlines, not at the unit's end, and is named after the first
+    global the file defines (`_GLOBAL_$I$_$_14cBxTypeObjNode`), which need not be Tricky's name.
+16. **Script node data headers are 8 bytes** here (0xC in Tricky), so every `tMake...Data` member is 4 lower.
+    `tInstanceRecord::m_pActiveNode` is at 0x100 (Tricky 0xE4). There is no `cRestoreNode`.
+    `cControllerNode`'s vtable has one more slot than Tricky's. Replay markers shift by one in places.
+17. **Sort indices live in the game object** (game->0x14->0x1C and 0x20), where Tricky has statics of
+    `cBxSortObjNode`.
+18. **`port_tricky_unit.py` drops stubs** of unreferenced empty functions; compare the stub count with splat's
+    file and put lost ones back by hand (a lost stub is an undefined `func_...` at link time).
