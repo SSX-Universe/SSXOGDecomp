@@ -175,8 +175,8 @@ INCLUDE_ASM("_Unknown/tu_001388D0", gainFocus__14cCruiseControli);
 void cCruiseControl::gainFocus(int previous)
 {
     cCruiseControlState::Unknown08 = 0.0f;
-    Unknown1DC = 0;
     Unknown0C = 0;
+    Unknown1DC = 0;
 }
 #endif
 
@@ -233,8 +233,6 @@ void cCruiseControl::update(const tControlCmd& cmd)
 
 INCLUDE_ASM("_Unknown/tu_001388D0", loseFocus__14cCruiseControli);
 #ifdef SKIP_ASM
-// 98.5%: 1 row differs only in constants or offsets, 1 row differs in symbols; the control classes and the rider in
-//   src/ai/ still have SSX Tricky's layout.
 void cCruiseControl::loseFocus(int next)
 {
     func_001099F0(false, false);
@@ -275,8 +273,6 @@ void cCruiseControl::func_00138C18()
 
 INCLUDE_ASM("_Unknown/tu_001388D0", writeToReplayFrame__14cCruiseControlP14cBxReplayFrame);
 #ifdef SKIP_ASM
-// 99.8%: 2 rows differ only in constants or offsets; the control classes and the rider in src/ai/ still have SSX
-//   Tricky's layout.
 void cCruiseControl::writeToReplayFrame(cBxReplayFrame* frame)
 {
     cCruiseControlState& state = *this;
@@ -757,8 +753,6 @@ void cPrewindControl::update(const tControlCmd& cmd)
 
 INCLUDE_ASM("_Unknown/tu_001388D0", loseFocus__15cPrewindControli);
 #ifdef SKIP_ASM
-// 94.1%: 2 rows differ only in constants or offsets, 1 row differs in symbols, 1 row differs in code (68 bytes for
-//   72); the control classes and the rider in src/ai/ still have SSX Tricky's layout.
 void cPrewindControl::loseFocus(int next)
 {
     func_001099F0(false, false);

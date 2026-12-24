@@ -222,8 +222,6 @@ void cVoidControl::update(const tControlCmd& cmd)
 
 INCLUDE_ASM("_Unknown/tu_0013CFF8", loseFocus__17cResetWaitControli);
 #ifdef SKIP_ASM
-// 99.9%: cResetWaitControlState is 4 bytes smaller in this game than src/ai/boarderstate.h says, so the rider's
-//   virtual base pointer is at 0x14 here, not 0x18.
 void cResetWaitControl::loseFocus(int next)
 {
     tFinishRiderView* rider = riderView(this);
@@ -279,7 +277,6 @@ void cResetWaitControl::update(const tControlCmd& cmd)
 
 INCLUDE_ASM("_Unknown/tu_0013CFF8", writeToReplayFrame__17cResetWaitControlP14cBxReplayFrame);
 #ifdef SKIP_ASM
-// 99.8%: the state is 0x14 bytes here (0x18 in src/ai/boarderstate.h).
 void cResetWaitControl::writeToReplayFrame(cBxReplayFrame* frame)
 {
     cResetWaitControlState& state = *this;
@@ -291,7 +288,6 @@ void cResetWaitControl::writeToReplayFrame(cBxReplayFrame* frame)
 
 INCLUDE_ASM("_Unknown/tu_0013CFF8", readFromReplayFrame__17cResetWaitControlP14cBxReplayFrame);
 #ifdef SKIP_ASM
-// 99.9%: the state is 0x14 bytes here (0x18 in src/ai/boarderstate.h).
 void cResetWaitControl::readFromReplayFrame(cBxReplayFrame* frame)
 {
     frame->read(reinterpret_cast<char*>(static_cast<cResetWaitControlState*>(this)), sizeof(cResetWaitControlState));

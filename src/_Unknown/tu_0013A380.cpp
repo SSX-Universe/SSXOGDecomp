@@ -21,7 +21,7 @@ struct tAIManagerView {
 
 INCLUDE_ASM("_Unknown/tu_0013A380", update__18cSitAndWaitControlRC11tControlCmd);
 #ifdef SKIP_ASM
-// 92.9%: retail has the state in $a1 and fills the branch delay slot with an unused `addiu $v1, $zero, 1`.
+// 92.8%: retail has the state in $a1 and fills the branch delay slot with an unused `addiu $v1, $zero, 1`.
 void cSitAndWaitControl::update(const tControlCmd& cmd)
 {
     cGame* game = D_002852F8.getGame();

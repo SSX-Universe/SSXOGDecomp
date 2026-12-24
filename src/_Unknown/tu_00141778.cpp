@@ -694,8 +694,6 @@ bool cWipeOutMotion::func_001450F8()
 
 INCLUDE_ASM("_Unknown/tu_00141778", writeToReplayFrame__14cWipeOutMotionP14cBxReplayFrame);
 #ifdef SKIP_ASM
-// 100.0%: 1 row differs only in constants or offsets; the control classes and the rider in src/ai/ still have SSX
-//   Tricky's layout.
 void cWipeOutMotion::writeToReplayFrame(cBxReplayFrame* frame)
 {
     cWipeoutMotionState& state = *this;
@@ -769,8 +767,6 @@ void cWipeOutRecoverMotion::resolve()
 
 INCLUDE_ASM("_Unknown/tu_00141778", writeToReplayFrame__21cWipeOutRecoverMotionP14cBxReplayFrame);
 #ifdef SKIP_ASM
-// 99.9%: 1 row differs only in constants or offsets; the control classes and the rider in src/ai/ still have SSX
-//   Tricky's layout.
 void cWipeOutRecoverMotion::writeToReplayFrame(cBxReplayFrame* frame)
 {
     cWipeOutRecoverMotionState* state = this;

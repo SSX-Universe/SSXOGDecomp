@@ -644,7 +644,7 @@ INCLUDE_ASM("_Unknown/tu_001367F8", func_00138540);
 
 INCLUDE_ASM("_Unknown/tu_001367F8", func_00138820__14cAIUnknown5820);
 #ifdef SKIP_ASM
-// 53%: retail reads the rider before the game and tests the sign with `slti`.
+// 50.5%: retail reads the rider before the game and tests the sign with `slti`.
 // Whether the rider is the one followed and not in a replayed part.
 bool cAIUnknown5820::func_00138820()
 {

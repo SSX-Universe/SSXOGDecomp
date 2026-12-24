@@ -564,6 +564,7 @@ void cPlayer::func_00134C40(cInput* input)
 
 INCLUDE_ASM("_Unknown/tu_001335A8", func_001354F0__7cPlayer);
 #ifdef SKIP_ASM
+// 98.0%: the two registers of the last sum are the other way round.
 // Speeds the player up when a rival is ahead of him.
 void cPlayer::func_001354F0()
 {
