@@ -69,7 +69,7 @@ public:
     int IsZFormatCompatible(int frameFormat, int zFormat);
     void func_001C3948(); // the vertical blank
     void func_001C39C8(); // the end of a transfer
-    void func_001C3A88(); // the kick thread
+    int func_001C3A88(); // the kick thread
     void func_001C3BF0(int a, int b);
     int func_001C4518(int a, int b, int c, int d, int e, int f);
     int func_001C45E8(int a, int b, int c, int d, int width, int e, int f, int g);
@@ -94,8 +94,8 @@ public:
     int func_001C4E58(void* pixels, int width, int height, int mipmaps, int bits, const char* name, void* palette,
                       int one, int type);
     int func_001C4E88(int width, int height, int one);
-    short func_001C4EA8(int textureId); // the texture's width
-    short func_001C4EC8(int textureId); // and height
+    int func_001C4EA8(int textureId); // the texture's width
+    int func_001C4EC8(int textureId); // and height
     // What ai/boarderrender's copies of the inline forwarders call.
     void func_001C4D88(int index);
     void func_001C4DD8(int index);
@@ -193,8 +193,8 @@ public:
     /* 0x025C */ char Unknown25C[0x1C];
     /* 0x0278 */ int Unknown278;
     /* 0x027C */ int Unknown27C;
-    /* 0x0280 */ int Unknown280; // the kick thread's state (Tricky's KickState)
-    /* 0x0284 */ int Unknown284[2]; // the two DMA buffers' states
+    /* 0x0280 */ volatile int Unknown280; // the kick thread's state (Tricky's KickState)
+    /* 0x0284 */ volatile int Unknown284[2]; // the two DMA buffers' states
     /* 0x028C */ int Unknown28C;
     /* 0x0290 */ int Unknown290;
     /* 0x0294 */ unsigned long* Unknown294;
@@ -230,7 +230,7 @@ public:
     /* 0x14B8 */ int Unknown14B8[2][2];
     /* 0x14C8 */ char Unknown14C8[8];
     /* 0x14D0 */ char Unknown14D0[0x2800]; // two buffers of two views of ten 0x100-byte entries
-    /* 0x3CD0 */ struct tViewItem { int Count; char Unknown04[0x37C]; } Unknown3CD0[2][2];
+    /* 0x3CD0 */ int Unknown3CD0[2][2][0x380 / 4]; // the first word of each is a count
     /* 0x4AD0 */ char* Unknown4AD0;
 };
 extern cUnknown2913B0 D_002913B0;

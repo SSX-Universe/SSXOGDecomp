@@ -12,7 +12,7 @@
 #include "render/unknown295e90.h"
 
 extern "C" {
-int iSignalSema(int id);
+void func_00264610(int semaphore); // iSignalSema
 int DisableIntc(int cause);
 int RemoveIntcHandler(int cause, int id);
 void FlushCache(int operation);
@@ -34,7 +34,7 @@ int func_001C2F98(int width, int height, int frameFormat, int zFormat);
 extern tUnknown2913B0Mode D_002962A8[];
 extern const char D_002B70C0[];
 extern const char D_002B73B0[];
-extern tDrawMatrix* D_00296264;
+extern tDrawMatrix* D_00296264[];
 
 // A display mode's numbers, after its name (descriptive names).
 struct tModeNumbers {
@@ -97,6 +97,7 @@ void cUnknown2913B0::func_001C2EE8()
 
 INCLUDE_ASM("render/ps2graphicsman", func_001C2F98__Fiiii);
 #ifdef SKIP_ASM
+// 65%: the switch table and the z-format tests are laid out differently.
 // The number of 2 Kbyte pages a frame and its z buffer take, in 32-byte units (descriptive account).
 int func_001C2F98(int width, int height, int frameFormat, int zFormat)
 {
@@ -130,6 +131,7 @@ int func_001C2F98(int width, int height, int frameFormat, int zFormat)
 
 INCLUDE_ASM("render/ps2graphicsman", func_001C3048__14cUnknown2913B0);
 #ifdef SKIP_ASM
+// 86%: the registers of the list loop differ; not examined further.
 void cUnknown2913B0::func_001C3048()
 {
     NumDisplayModes = 6;
@@ -147,6 +149,7 @@ void cUnknown2913B0::func_001C3048()
 
 INCLUDE_ASM("render/ps2graphicsman", func_001C3160__14cUnknown2913B0i);
 #ifdef SKIP_ASM
+// 97%: the mode's stride and the list pointer are in each other's registers.
 void cUnknown2913B0::func_001C3160(int index)
 {
     ASSERT(index >= 0 && index < NumDisplayModes);
@@ -188,7 +191,7 @@ int cUnknown2913B0::IsZFormatCompatible(int frameFormat, int zFormat)
 }
 #endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001C3630);
+INCLUDE_ASM("render/ps2graphicsman", func_001C3630__14cUnknown2913B0iiiiiii);
 
 INCLUDE_ASM("render/ps2graphicsman", GSInterruptHandler__FiPvT1);
 #ifdef SKIP_ASM
@@ -213,7 +216,7 @@ void cUnknown2913B0::func_001C3948()
     if (Unknown280 == 4 && Unknown29C >= Unknown298) {
         Unknown280 = 5;
         Unknown29C = 0;
-        iSignalSema(Unknown2A8);
+        func_00264610(Unknown2A8);
     }
 }
 #endif
@@ -239,8 +242,10 @@ void cUnknown2913B0::func_001C39C8()
 {
     if (Unknown280 == 1) {
         Unknown280 = 2;
-        iSignalSema(Unknown2A8);
-    } else if (Unknown280 == 3) {
+        func_00264610(Unknown2A8);
+        return;
+    }
+    if (Unknown280 == 3) {
         Unknown280 = 4;
     }
 }
@@ -268,15 +273,15 @@ int cUnknown2913B0::func_001C3A58() { return Unknown280 == 0; }
 INCLUDE_ASM("render/ps2graphicsman", func_001C3A68__FPv);
 #ifdef SKIP_ASM
 // The kick thread's entry.
-void func_001C3A68(void* graphics)
+int func_001C3A68(void* graphics)
 {
-    static_cast<cUnknown2913B0*>(graphics)->func_001C3A88();
+    return static_cast<cUnknown2913B0*>(graphics)->func_001C3A88();
 }
 #endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001C3A88);
+INCLUDE_ASM("render/ps2graphicsman", func_001C3A88__14cUnknown2913B0);
 
-INCLUDE_ASM("render/ps2graphicsman", func_001C3BF0);
+INCLUDE_ASM("render/ps2graphicsman", func_001C3BF0__14cUnknown2913B0ii);
 
 INCLUDE_ASM("render/ps2graphicsman", func_001C4518__14cUnknown2913B0iiiiii);
 #ifdef SKIP_ASM
@@ -311,7 +316,7 @@ int cUnknown2913B0::func_001C4518(int a, int b, int c, int d, int e, int f)
 }
 #endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001C45E8);
+INCLUDE_ASM("render/ps2graphicsman", func_001C45E8__14cUnknown2913B0iiiiiiii);
 
 INCLUDE_ASM("render/ps2graphicsman", func_001C4720);
 
@@ -325,10 +330,11 @@ int cUnknown2913B0::func_001C4A18(int a, int b, int c, int d, int e)
 }
 #endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001C4AB0);
+INCLUDE_ASM("render/ps2graphicsman", func_001C4AB0__14cUnknown2913B0iiiiiiii);
 
 INCLUDE_ASM("render/ps2graphicsman", func_001C4CA0__14cUnknown2913B0);
 #ifdef SKIP_ASM
+// 90%: not examined beyond the first pass.
 // Ends the frame: closes the packet, waits for the other buffer and swaps them.
 void cUnknown2913B0::func_001C4CA0()
 {
@@ -397,20 +403,20 @@ int cUnknown2913B0::func_001C4E88(int width, int height, int one)
 
 INCLUDE_ASM("render/ps2graphicsman", func_001C4EA8__14cUnknown2913B0i);
 #ifdef SKIP_ASM
-short cUnknown2913B0::func_001C4EA8(int textureId)
+int cUnknown2913B0::func_001C4EA8(int textureId)
 {
     char* manager = reinterpret_cast<char*>(TexMan);
-    ASSERT(textureId < *reinterpret_cast<int*>(manager + 0x3C));
+    ASSERT(*reinterpret_cast<int*>(manager + 0x3C));
     return *reinterpret_cast<int*>(*reinterpret_cast<char**>(manager + 0x28) + textureId * 0x58 + 0x10);
 }
 #endif
 
 INCLUDE_ASM("render/ps2graphicsman", func_001C4EC8__14cUnknown2913B0i);
 #ifdef SKIP_ASM
-short cUnknown2913B0::func_001C4EC8(int textureId)
+int cUnknown2913B0::func_001C4EC8(int textureId)
 {
     char* manager = reinterpret_cast<char*>(TexMan);
-    ASSERT(textureId < *reinterpret_cast<int*>(manager + 0x3C));
+    ASSERT(*reinterpret_cast<int*>(manager + 0x3C));
     return *reinterpret_cast<int*>(*reinterpret_cast<char**>(manager + 0x28) + textureId * 0x58 + 0x18);
 }
 #endif
@@ -432,8 +438,8 @@ INCLUDE_ASM("render/ps2graphicsman", func_001C4F10__14cUnknown2913B0);
 #ifdef SKIP_ASM
 void cUnknown2913B0::func_001C4F10()
 {
-    Unknown54 = -1;
     Unknown50 = -1;
+    Unknown54 = -1;
     TexMan->func_001D2340();
 }
 #endif
@@ -483,13 +489,13 @@ void cUnknown2913B0::func_001C50B8()
     Unknown40 = 0;
     Unknown2C = 1;
     Unknown30 = 2;
-    Unknown34 = 0.08f;
+    Unknown34 = 0.1f;
     Unknown44 = 1;
     Unknown48 = 2;
-    Unknown4C = 0.08f;
+    Unknown4C = 0.1f;
     func_001D3828(Unknown08, &Unknown0C);
-    Unknown54 = -1;
     Unknown50 = -1;
+    Unknown54 = -1;
 }
 #endif
 
@@ -614,6 +620,7 @@ INCLUDE_ASM("render/ps2graphicsman", func_001C5358__14cUnknown2913B0fffffff);
 
 INCLUDE_ASM("render/ps2graphicsman", func_001C5860__14cUnknown2913B0ffff);
 #ifdef SKIP_ASM
+// 92%: retail holds the screen height and the clamped values in other registers.
 // The window, kept inside the screen.
 void cUnknown2913B0::func_001C5860(float x, float y, float w, float h)
 {
@@ -629,7 +636,7 @@ INCLUDE_ASM("render/ps2graphicsman", func_001C5918__14cUnknown2913B0);
 #ifdef SKIP_ASM
 void cUnknown2913B0::func_001C5918()
 {
-    Unknown60 = *D_00296264;
+    Unknown60 = *D_00296264[0];
     func_002456B8(&UnknownE0, &UnknownA0, &Unknown60);
     func_002456B8(&Unknown180, &Unknown140, &Unknown60);
     func_001D3530(Unknown08, &Unknown60);
@@ -714,6 +721,7 @@ INCLUDE_ASM("render/ps2graphicsman", func_001CB238__14cUnknown2913B0ii);
 
 INCLUDE_ASM("render/ps2graphicsman", func_001CB3D8__14cUnknown2913B0);
 #ifdef SKIP_ASM
+// 78%: the pointer tables are written through casts; retail keeps other base addresses in the loops.
 void cUnknown2913B0::func_001CB3D8()
 {
     char* p = new (D_002B73B0, 0) char[0x4800];
@@ -740,12 +748,13 @@ void cUnknown2913B0::func_001CB3D8()
 
 INCLUDE_ASM("render/ps2graphicsman", func_001CB4E8__14cUnknown2913B0);
 #ifdef SKIP_ASM
+// 92%: retail reaches the second array from this, ours keeps its base in a register of its own.
 bool cUnknown2913B0::func_001CB4E8()
 {
     bool result = false;
     if (D_002852F8.Unknown730) {
         for (int i = 0; i < 2; i++) {
-            if (Unknown14B8[Unknown1468][i] > 0 || Unknown3CD0[Unknown1468][i].Count) {
+            if (Unknown14B8[Unknown1468][i] > 0 || Unknown3CD0[Unknown1468][i][0]) {
                 result = true;
                 break;
             }
@@ -775,30 +784,33 @@ void cUnknown2913B0::func_001CB5F0() { delete[] Unknown4AD0; }
 
 INCLUDE_ASM("render/ps2graphicsman", func_001CB610__14cUnknown2913B0);
 #ifdef SKIP_ASM
+// 84%: as func_001CB4E8.
 void cUnknown2913B0::func_001CB610()
 {
     for (int i = 0; i < 2; i++) {
         Unknown14B8[Unknown1468][i] = 0;
-        Unknown3CD0[Unknown1468][i].Count = 0;
+        Unknown3CD0[Unknown1468][i][0] = 0;
     }
 }
 #endif
 
 INCLUDE_ASM("render/ps2graphicsman", func_001CB670__14cUnknown2913B0);
 #ifdef SKIP_ASM
+// 81%: retail steps the two pointers in another way.
 void cUnknown2913B0::func_001CB670()
 {
     for (int i = 0; i < 2; i++) {
         Unknown14B8[0][i] = 0;
         Unknown14B8[1][i] = 0;
-        Unknown3CD0[0][i].Count = 0;
-        Unknown3CD0[1][i].Count = 0;
+        Unknown3CD0[0][i][0] = 0;
+        Unknown3CD0[1][i][0] = 0;
     }
 }
 #endif
 
 INCLUDE_ASM("render/ps2graphicsman", func_001CB6A0__14cUnknown2913B0if);
 #ifdef SKIP_ASM
+// 43%: the structure is read from the assembly; registers and the entry addressing differ widely.
 // Queues an entry at a depth for the current view: when its ten are full, over the deepest.
 void cUnknown2913B0::func_001CB6A0(int value, float depth)
 {
