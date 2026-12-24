@@ -1,0 +1,143 @@
+#ifndef UTIL_BXPS2MEMCARD_H
+#define UTIL_BXPS2MEMCARD_H
+
+// This game's memory card class, written from its assembly. SSX Tricky's cPS2MemCard (util/bxps2memcard, with a
+// cMemCard base in util/bxmemcard) is the same code one year on: the class and method names are Tricky's where a
+// method here does the same thing. Here the class has no base and no virtual functions, the save files are named
+// by slot number, and the layout is its own.
+
+// What is known of one card. Size 0x14. (Tricky's has the same members four bytes lower and a Changed flag.)
+struct tMemCardDevice {
+    /* 0x00 */ int Unknown00;
+    /* 0x04 */ int Unknown04;
+    /* 0x08 */ int FreeSpace;
+    /* 0x0C */ int Result; // the last libmc result for the device
+    /* 0x10 */ int Formatted;
+};
+
+// One save slot. Size 0x6C.
+struct tMemCardFile {
+    /* 0x00 */ int Broken;
+    /* 0x04 */ int Disabled; // the card has no room to create it
+    /* 0x08 */ char Name[0x20];
+    /* 0x28 */ unsigned short Title[0x22];
+};
+
+// A libmc directory entry. Size 0x40.
+struct tMemCardDirEntry {
+    /* 0x00 */ char Unknown00[0x10];
+    /* 0x10 */ int FileSize;
+    /* 0x14 */ char Unknown14[0xC];
+    /* 0x20 */ char Name[0x20];
+};
+
+// Size 0xC80.
+class cPS2MemCard {
+public:
+    cPS2MemCard();
+    ~cPS2MemCard();
+    void Init();
+    void func_00210ED8(int mode);
+    void func_00210F40(int device);
+    void GetDir();
+    void StartGetSaveDir();
+    int GetNumFiles();
+    void RequestDeleteSlot(int slot);
+    void StartDeleteLookup();
+    void Format();
+    void StartFormat();
+    void DeleteFileSlot(int slot);
+    int GetDataSize();
+    void StartDeleteIcon();
+    void CheckDevice();
+    void ClearCardChanged();
+    void CreateFileSlot(int slot);
+    void WriteData(char* data, int size);
+    bool IsWriteWaiting();
+    void SetWriteFailed();
+    void SetWriteClose();
+    void StartFileSlotRead(int slot);
+    void ReadData(char* data, int size);
+    bool IsReadWaiting();
+    void SetReadFailed();
+    void SetReadClose();
+    void SetState(int state);
+    bool StartGetInfo(int device);
+    bool IsBusy();
+    int GetResult(int device);
+    void ClearDeviceInfo();
+    void ClearFiles();
+    void ClearDirEntry();
+    int func_00211DA0();
+    bool IsInvalid(int device);
+    int GetFreeSpace(int device);
+    bool IsAvailable(int device);
+    bool func_00211E80(int device);
+    bool IsFormatted(int device);
+    bool CardChanged(int device);
+    void GetStatus(int device, unsigned short* text);
+    int func_00212088(); // how many cards are available
+    void GetFileSlotName(int slot, char* name);
+    void GetTitleString(int slot, unsigned short* title);
+    void SetTitleString(const char* title);
+    bool HasFileName(int slot);
+    void SetBrokenFile(int slot);
+    bool IsFileSlotBroken(int slot);
+    bool IsFileSlotDisabled(int slot);
+    void Update();
+    void DisableFullSlots();
+    void func_00213018(int slot); // fills the slot in from the file name and title in use
+    void CleanUp();
+    bool IsSystemError(int result);
+
+    // Whether the card's directory is being read (states 4 to 13). Descriptive name; an inline function in retail,
+    // which tests it apart from the state before it.
+    bool isReadingDir() { return State >= 4 && State < 14; }
+
+    // The card blocks a save of size bytes takes, with its icons and directory.
+    static int SpaceRequired(int size) { return (size + 0x3FF) / 1024 + 0x8A; }
+
+    /* 0x000 */ int State;
+    /* 0x004 */ int Unknown04; // func_00210ED8's argument
+    /* 0x008 */ int Unknown08;
+    /* 0x00C */ int Device; // the current device
+    /* 0x010 */ int MaxFiles;
+    /* 0x014 */ int Unknown14;
+    /* 0x018 */ int Unknown18;
+    /* 0x01C */ int DeleteSlot;
+    /* 0x020 */ int TransferSize;
+    /* 0x024 */ int SaveDataSize;
+    /* 0x028 */ int Unknown28;
+    /* 0x02C */ int Unknown2C;
+    /* 0x030 */ int Unknown30;
+    /* 0x034 */ int Unknown34;
+    /* 0x038 */ char* TransferData;
+    /* 0x03C */ void* LoadBuffer;
+    /* 0x040 */ int Unknown40;
+    /* 0x044 */ int Unknown44;
+    /* 0x048 */ int Unknown48;
+    /* 0x04C */ volatile int Unknown4C; // a libmc call is under way (Tricky's Unknown3C)
+    /* 0x050 */ int ReadFailed;
+    /* 0x054 */ int WriteFailed;
+    /* 0x058 */ int Unknown58; // nonzero when the second card is in use
+    /* 0x05C */ int Unknown5C; // the device of the last StartGetInfo
+    /* 0x060 */ int Unknown60;
+    /* 0x064 */ int Unknown64;
+    /* 0x068 */ int Unknown68;
+    /* 0x06C */ unsigned short TitleString[0x21];
+    /* 0x0AE */ char UnknownAE[0x8]; // "SET" or "REP": the middle part of the save names
+    /* 0x0B6 */ char FilePath[0x40];
+    /* 0x0F6 */ char FileName[0x20];
+    /* 0x116 */ char Unknown116[0x30];
+    /* 0x148 */ tMemCardDevice Devices[2];
+    /* 0x170 */ tMemCardFile Files[16];
+    /* 0x830 */ char Unknown830[0x10];
+    /* 0x840 */ tMemCardDirEntry Unknown840; // the entry StartDeleteLookup reads
+    /* 0x880 */ tMemCardDirEntry DirEntries[16];
+};
+
+// The second argument of both is 16-bit text; nothing uses the first.
+void AsciiToShiftJIS(void*, unsigned short* dest, const unsigned short* src);
+void ShiftJISToAscii(void*, unsigned short* dest, const short* src);
+
+#endif /* UTIL_BXPS2MEMCARD_H */
