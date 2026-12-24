@@ -135,7 +135,7 @@ struct tCamDataValues {
     /* 0x094 */ float Unknown094; // z
     /* 0x098 */ char Unknown098[0x20];
     /* 0x0B8 */ float Unknown0B8; // the seconds left of a shake
-    /* 0x0BC */ char Unknown0BC[8];
+    /* 0x0BC */ char Unknown0BC[4]; // 8 in SSX Tricky: the members below are 4 lower in this game
     /* 0x0C4 */ float Unknown0C4; // how strong it is
     /* 0x0C8 */ int Unknown0C8; // whether the camera stays behind the position
     /* 0x0CC */ float Unknown0CC; // how far
