@@ -393,10 +393,13 @@ int func_001600D0()
 }
 #endif
 
+// No C++: this file's copy of ~CamCamera, whose name another address has, so the compiled one can't be paired with it.
 INCLUDE_ASM("camera/camcontrol", func_001600D8);
 
+// No C++: this file's copy of ~CamCamera, whose name another address has, so the compiled one can't be paired with it.
 INCLUDE_ASM("camera/camcontrol", func_001600E0);
 
+// No C++: this file's copy of ~cOfflineObject, whose name another address has, so the compiled one can't be paired with it.
 INCLUDE_ASM("camera/camcontrol", func_001600E8);
 
 INCLUDE_ASM("camera/camcontrol", func_00160110);

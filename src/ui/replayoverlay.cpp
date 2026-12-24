@@ -150,6 +150,11 @@ cReplayControlOverlay::cReplayControlOverlay()
 #endif
 
 INCLUDE_ASM("ui/replayoverlay", _$_21cReplayControlOverlay);
+#ifdef SKIP_ASM
+cReplayControlOverlay::~cReplayControlOverlay()
+{
+}
+#endif
 
 INCLUDE_ASM("ui/replayoverlay", func_001E15C0);
 

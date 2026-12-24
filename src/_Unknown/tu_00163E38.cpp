@@ -16,8 +16,10 @@ CamScene::CamScene(const char* name, void** file, void** fallback)
 
 INCLUDE_ASM("_Unknown/tu_00163E38", _GLOBAL_$I$__8CamScenePCcPPvT2);
 
+// No C++: this file's copy of ~CamScene, whose name another address has, so the compiled one can't be paired with it.
 INCLUDE_ASM("_Unknown/tu_00163E38", func_00163ED0);
 
+// No C++: this file's copy of ~cOfflineObject, whose name another address has, so the compiled one can't be paired with it.
 INCLUDE_ASM("_Unknown/tu_00163E38", func_00163ED8);
 
 INCLUDE_ASM("_Unknown/tu_00163E38", func_00163F00__FPv);

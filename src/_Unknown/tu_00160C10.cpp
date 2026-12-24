@@ -27,6 +27,7 @@ INCLUDE_ASM("_Unknown/tu_00160C10", _GLOBAL_$I$__11CamDirectorPCcPPvT2);
 
 INCLUDE_ASM("_Unknown/tu_00160C10", _$_11CamDirector);
 
+// No C++: this file's copy of ~cOfflineObject, whose name another address has, so the compiled one can't be paired with it.
 INCLUDE_ASM("_Unknown/tu_00160C10", func_00160CB0);
 
 INCLUDE_ASM("_Unknown/tu_00160C10", func_00160CD8__FPv);

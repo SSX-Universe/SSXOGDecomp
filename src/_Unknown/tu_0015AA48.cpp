@@ -1222,8 +1222,10 @@ void func_0015F1D0()
 
 INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015F1E0);
 
+// No C++: this file's copy of ~CamPath, whose name another address has, so the compiled one can't be paired with it.
 INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015F240);
 
+// No C++: this file's copy of ~CamPath, whose name another address has, so the compiled one can't be paired with it.
 INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015F248);
 
 INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015F250__9cBxCamera);
@@ -1262,6 +1264,7 @@ cBxCamera::~cBxCamera()
 
 INCLUDE_ASM("_Unknown/tu_0015AA48", _$_8CamScene);
 
+// No C++: this file's copy of ~CamPath, whose name another address has, so the compiled one can't be paired with it.
 INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015F340);
 
 INCLUDE_ASM("_Unknown/tu_0015AA48", _$_12CamAnimation);

@@ -96,8 +96,10 @@ bool CamAnimation::func_001603D8()
 
 INCLUDE_ASM("_Unknown/tu_001601E0", _GLOBAL_$I$__12CamAnimationPCcPPvT2);
 
+// No C++: this file's copy of ~CamAnimation, whose name another address has, so the compiled one can't be paired with it.
 INCLUDE_ASM("_Unknown/tu_001601E0", func_00160498);
 
+// No C++: this file's copy of ~cOfflineObject, whose name another address has, so the compiled one can't be paired with it.
 INCLUDE_ASM("_Unknown/tu_001601E0", func_001604A0);
 
 INCLUDE_ASM("_Unknown/tu_001601E0", func_001604C8__FPv);

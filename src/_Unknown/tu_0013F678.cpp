@@ -15,7 +15,7 @@ extern float D_0031D304;
 void func_00250C10(float angle, float* sine, float* cosine);
 float func_00250E98(float angle); // the cosine (fCos in SSX 3)
 #ifdef SKIP_ASM
-float D_0031D308 = D_0031D304 / 30.0f;
+extern float D_0031D308;
 #endif
 
 #if 0 // SSX Tricky's source: does not compile against this game's headers yet
@@ -44,8 +44,6 @@ static inline const tAIUnknown24* getSurface(const cAIUnknown24* table, int surf
 
 INCLUDE_ASM("_Unknown/tu_0013F678", getSnowForce__13cGroundMotionPC12tAIUnknown24fff);
 #ifdef SKIP_ASM
-// 89.4%: 3 rows differ only in constants or offsets, 1 row differs in registers, 1 row differs in symbols, 7 rows
-//   differ in code (208 bytes for 224); not yet worked over with this game's layouts.
 // The snow's push at a depth (negative is under the surface): spring and damping.
 float cGroundMotion::getSnowForce(const tAIUnknown24* surface, float depth, float depthSpeed, float time)
 {

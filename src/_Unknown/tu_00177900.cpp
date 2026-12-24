@@ -1212,7 +1212,13 @@ int cFE3DRiderScreen::func_0017E8B8()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", func_0017E8C0__16cFE3DRiderScreen);
+INCLUDE_ASM("_Unknown/tu_00177900", func_0017E8C0);
+#ifdef SKIP_ASM
+// Empty; a vtable slot's function, not the override of that name above.
+extern "C" void func_0017E8C0()
+{
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00177900", func_0017E8C8__16cFE3DRiderScreen);
 #ifdef SKIP_ASM

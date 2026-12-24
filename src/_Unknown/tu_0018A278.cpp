@@ -120,6 +120,7 @@ void func_0018A308()
 // tricky_differences.md, point 50), so they have no C++.
 INCLUDE_ASM("_Unknown/tu_0018A278", func_0018A3E8);
 
+// No C++: a variadic function, which the compiler at hand can't reproduce (tricky_differences.md, point 50).
 INCLUDE_ASM("_Unknown/tu_0018A278", func_0018A4F8);
 
 INCLUDE_ASM("_Unknown/tu_0018A278", func_0018A540__Fv);
@@ -288,4 +289,5 @@ int main(int argc, char** argv)
 }
 #endif
 
+// No C++: a variadic function, which the compiler at hand can't reproduce (tricky_differences.md, point 50).
 INCLUDE_ASM("_Unknown/tu_0018A278", func_0018AC08__FPCce);
