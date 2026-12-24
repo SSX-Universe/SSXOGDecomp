@@ -2,6 +2,7 @@
 #ifdef SKIP_ASM
 #include "realmem.h"
 #include "camera/camregion.h"
+#include "ui/overlaycolours.h"
 #include "math/matrix3.h"
 
 float func_0015BEC0(float angle, float centre); // how far one angle is from another, less than half a turn
@@ -146,7 +147,7 @@ int CamRegion::func_00163C68(tCamTarget* targets, tCamTarget* others, int kind)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00163428", func_00163D18);
+INCLUDE_ASM("_Unknown/tu_00163428", _GLOBAL_$I$__9CamRegionPCcPPvT2);
 
 INCLUDE_ASM("_Unknown/tu_00163428", func_00163D70);
 

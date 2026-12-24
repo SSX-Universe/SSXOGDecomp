@@ -573,8 +573,8 @@ these first when a ported function is a near-match.
 153. **Rider members identified, not retyped**: 0x6CC is the model object (`tUnknown1EE3E8`, up to 0x6CF4), 0x6CFC a
      `tUnknown1EB0C0`, 0x8370 the scoring state made by `func_001369E0`. The state's rotation is at 0xF4 and the word
      at 0x170 is an `int`. Vtable slots 0x78 and 0x88 take no argument.
-154. **To check in `src/input/input.h`**: the controller the AI allocates is 0x200 bytes with its vtable pointer at
-     0x1FC, but `cInput` compiles to 0x2C8. The settings' riders are 0x68 bytes each with the pad number at 0x54.
+154. **`cInput`** has 48 buttons and 15 axes with the vtable pointer at 0x1FC (corrected). The settings' riders are 0x68
+     bytes each with the pad number at 0x54.
 
 ## Added from the replay, animation and game data (2026-12-25)
 
@@ -606,9 +606,9 @@ these first when a ported function is a near-match.
      `cFE3DListBase` at 0x28; the front end's zero-filled `new` uses flags 0x80000000 | 0x10.
 163. **An override's placeholder name carries the base function's address**, so renaming a stub by the address in the
      compiled symbol can put it on the wrong stub: go by the stub's own address.
-164. **The camera functions** `func_0015DA00`, `func_0015F100` and `func_0015F170` take `cUnknownDirector*`
-     (`_Unknown/tu_0015AA48`); the rider code passes them its `cBxCamera*` through a cast, so the two are probably one
-     class.
+164. **`cBxCamera` is the camera director** (`src/camera/camera.h`: 0xFA0 bytes, vtable pointer at 0xF9C, 16 kept shots
+     at 0x4CC, three lists of 14 targets at 0xA4C). `func_0015DA00` still takes `cUnknownDirector*`; make it a member
+     and update its callers in `ai/ai` and `_Unknown/tu_0013A380`.
 
 ## Added from the HUD, overlays and memory card, second pass (2026-12-25)
 
@@ -647,3 +647,14 @@ these first when a ported function is a near-match.
      (0.9 in retail, 0.8 here).
 174. **Count stubs from `MATCHING.md`, not from the `.cpp`**: compiler-generated destructors have no C++ of their own
      but match.
+
+## Added from cameras, input and the application, second pass (2026-12-25)
+
+175. **`cPS2Device`** is Tricky's `_Unknown/tu_0017AD10` with its members from 0x0C on 4 lower; set-up step 4 falls to
+     state 10 and step 6 sets the pressure flag to 1.
+176. **Statement order**: adjacent stores often come out rotated, so permuting statements can find a match. Only keep a
+     permutation that MATCHes, or that provably does the same thing: in a near-match a better score can hide a
+     changed behaviour.
+177. **To correct**: `ai/boarderrender`'s forwarder `func_0011ECB8` should take `(int, const tARGB&)`; a one-argument
+     overload of `func_001C4DD8` exists only for it. Tricky's `ApplyDisplayMode` and `UploadImageRows` pair with
+     `func_001C3630` and `func_001C4AB0`.
