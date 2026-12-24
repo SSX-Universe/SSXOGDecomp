@@ -98,6 +98,20 @@ extern const unsigned short* D_0028AEB0[];
 extern const unsigned short* D_002C5210[];
 extern const unsigned short* D_0028B150[];
 extern const unsigned short* D_0028AF20[];
+// The result screens' texts (descriptive names).
+extern const unsigned short* D_0028B140[];
+extern const unsigned short* D_0028AEF0[];
+extern const unsigned short* D_0028AEC0[];
+extern const unsigned short* D_002C5208[];
+extern char D_0028AF30[];
+// A rider's line of the race results (0x78 bytes).
+struct tResultsName {
+    /* 0x00 */ int Index;
+    /* 0x04 */ int Unknown04;
+    /* 0x08 */ char Unknown08[0x70];
+};
+extern tResultsName D_0028AF60[];
+extern "C" void func_0025C0C8(char* dest, const char* src, int size);
 extern int D_002B6440[];
 extern int D_002B6450[];
 // A rider of the next race's settings and the sub-object of the settings that lists them (descriptive names).
@@ -2006,17 +2020,17 @@ void cBlackFadeOverlay::func_001B7198()
 #endif
 
 INCLUDE_ASM("ui/overlayman", __19cRaceResultsOverlayi);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+#ifdef SKIP_ASM
 cRaceResultsOverlay::cRaceResultsOverlay()
 {
-    D_003384B0[0] = appText(0xE52);
-    D_003384B0[1] = appText(0xE55);
-    D_003384B0[2] = appText(0xE42);
+    D_0028B140[0] = text(0x8);
+    D_0028B140[1] = text(0x9);
+    D_0028B140[2] = text(0xA);
+    D_0028B140[3] = text(0xB);
     for (int i = 0; i < 4; i++) {
-        MEM_fill(D_003382D0[i].Unknown08, 0, sizeof D_003382D0[i].Unknown08);
-        D_003382D0[i].Unknown00 = i;
+        MEM_fill(D_0028AF60[i].Unknown08, 0, 0x6E);
+        D_0028AF60[i].Index = i;
     }
-    Unknown44 = 1;
 }
 #endif
 
@@ -2550,15 +2564,17 @@ void cViewHiScoresOverlay::func_001B7188()
 #endif
 
 INCLUDE_ASM("ui/overlayman", __16cNextRaceOverlayi);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+#ifdef SKIP_ASM
 cNextRaceOverlay::cNextRaceOverlay()
 {
-    D_00338290[0] = appText(0xE4B);
-    D_00338290[1] = appText(0xE4C);
-    D_00338290[2] = appText(0xE4A);
-    Unknown1D8 = 0;
+    D_0028AF20[0] = text(0x1B);
+    D_0028AF20[1] = text(0x1C);
+    D_0028AF20[2] = text(0x1D);
+    D_0028AF20[3] = text(0x1E);
+    Unknown1CC = 0;
     for (int i = 0; i < 3; i++) {
-        func_0019A830(Unknown118[i], "No points");
+        func_0019A830(reinterpret_cast<unsigned short*>(reinterpret_cast<char*>(this) + 0x10C) + i * 0x20,
+                      "No points");
     }
 }
 #endif
@@ -2752,6 +2768,33 @@ void cNextRaceOverlay::func_001B7188()
 #endif
 
 INCLUDE_ASM("ui/overlayman", __16cUnlockedOverlayi);
+#ifdef SKIP_ASM
+cUnlockedOverlay::cUnlockedOverlay()
+{
+    D_0028AEF0[0] = text(0x5E);
+    D_0028AEF0[1] = text(0x5D);
+    D_0028AEF0[2] = text(0x5F);
+    D_0028AEF0[3] = text(0x62);
+    D_0028AEF0[4] = text(0x61);
+    D_0028AEF0[5] = text(0x60);
+    D_0028AEF0[10] = text(0x3C0);
+    D_0028AEF0[6] = text(0x1F);
+    D_0028AEF0[7] = text(0x1F);
+    D_0028AEF0[8] = text(0x1F);
+    D_0028AEF0[9] = text(0x6A);
+    D_0028AEC0[0] = text(0x64);
+    D_0028AEC0[1] = text(0x63);
+    D_0028AEC0[2] = text(0x65);
+    D_0028AEC0[3] = text(0x68);
+    D_0028AEC0[4] = text(0x67);
+    D_0028AEC0[5] = text(0x66);
+    D_0028AEC0[10] = text(0x3C1);
+    D_0028AEC0[6] = text(0x20);
+    D_0028AEC0[7] = text(0x20);
+    D_0028AEC0[8] = text(0x20);
+    D_0028AEC0[9] = text(0x6A);
+}
+#endif
 
 INCLUDE_ASM("ui/overlayman", func_001B7180__16cUnlockedOverlayi);
 
@@ -2795,13 +2838,14 @@ void cUnlockedOverlay::func_001B7188()
 #endif
 
 INCLUDE_ASM("ui/overlayman", __21cHiScoreRecordOverlayi);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// 71.8%, see doc/problematic_functions.md
+#ifdef SKIP_ASM
 cHiScoreRecordOverlay::cHiScoreRecordOverlay()
 {
-    MEM_fill(D_003382A0, 0, sizeof(D_003382A0));
-    strncpy(D_003382A0[0], "ABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890 !()de", sizeof(D_003382A0));
-    cResultsOverlay::Unknown44 = 1;
+    char letters[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890 !$()e";
+    MEM_fill(D_0028AF30, 0, 0x2A);
+    func_0025C0C8(D_0028AF30, letters, 0x2A);
+    D_002C5208[0] = text(0x4A);
+    D_002C5208[1] = text(0x4B);
 }
 #endif
 
