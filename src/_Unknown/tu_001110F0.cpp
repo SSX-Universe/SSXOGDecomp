@@ -2,6 +2,7 @@
 #ifdef SKIP_ASM
 #include "ai/ai.h"
 #include "ai/riderplayer.h"
+#include "ai/boarderhandler.h"
 #include "bx/appman.h"
 #include "main/game.h"
 #include "sound/bxaudio.h"
@@ -42,23 +43,29 @@ struct tRiderScoringView {
 
 INCLUDE_ASM("_Unknown/tu_001110F0", func_001110F0__8cBoarderf);
 #ifdef SKIP_ASM
-// 72.1%: the choice of the full speed and the clamps branch differently.
+static inline float Clamp(float value, float low, float high)
+{
+    return value < low ? low : (high < value ? high : value);
+}
+
+// 93.7%: retail loads the clamps' upper limit before the first test, and tests the first clamp with the other sense.
 void cBoarder::func_001110F0(float turn)
 {
     if (Unknown130 != 0.0f) {
-        turn = turn < -0.9051856f ? -0.9051856f : (turn > 0.9051856f ? 0.9051856f : turn);
+        turn = Clamp(turn, -0.9051856f, 0.9051856f);
     }
-    float full = Unknown420 == 2 ? 1138.2727f : (Unknown420 != 0 ? 1119.0095f : 1134.9739f);
+    float full = 1138.2727f;
+    if (Unknown420 != 2) {
+        full = 1119.0095f;
+        if (Unknown420 == 0) {
+            full = 1134.9739f;
+        }
+    }
     float scale = Unknown160 / full;
     if (scale < 1.0f) {
         turn *= scale;
     }
-    float rate = fabsf(turn - Unknown214.X) * 7.0173593f;
-    if (rate < 0.1f) {
-        rate = 0.1f;
-    } else if (rate > 8.018349f) {
-        rate = 8.018349f;
-    }
+    float rate = Clamp(fabsf(turn - Unknown214.X) * 7.0173593f, 0.1f, 8.018349f);
     if (static_cast<unsigned int>(Unknown290 - 3) < 2) {
         rate *= 0.5999726f;
     }
@@ -68,15 +75,10 @@ void cBoarder::func_001110F0(float turn)
 
 INCLUDE_ASM("_Unknown/tu_001110F0", func_001111F0__8cBoarderf);
 #ifdef SKIP_ASM
-// 85.8%: the clamp's two branches and the register of the rate differ.
+// 86.3%: retail loads the clamp's upper limit before the first test.
 void cBoarder::func_001111F0(float turn)
 {
-    float rate = fabsf(turn - Unknown214.X) * 7.0173593f;
-    if (rate < 0.1f) {
-        rate = 0.1f;
-    } else if (rate > 8.018349f) {
-        rate = 8.018349f;
-    }
+    float rate = Clamp(fabsf(turn - Unknown214.X) * 7.0173593f, 0.1f, 8.018349f);
     Unknown214.RateSlide(turn, rate);
 }
 #endif
@@ -111,11 +113,11 @@ void cBoarder::func_001112F8(float value)
 
 INCLUDE_ASM("_Unknown/tu_001110F0", func_00111360__8cBoarderf);
 #ifdef SKIP_ASM
-// 75.0%: read from the assembly; the order of the sign tests and the registers differ.
+// 97.1%: retail keeps the address of Unknown1FC and other float registers.
 void cBoarder::func_00111360(float value)
 {
     if (Unknown130 == 0.0f && Unknown428 != 6) {
-        value = value < -1.0f ? -1.0f : (value > 1.0f ? 1.0f : value);
+        value = Clamp(value, -1.0f, 1.0f);
     }
     float target = value;
     float turn = Unknown214.X;
@@ -126,8 +128,7 @@ void cBoarder::func_00111360(float value)
     if ((goal < 0.0f && target > 0.0f) || (goal > 0.0f && target < 0.0f)) {
         target = -value;
         if ((turn > 0.0f && goal < 0.0f) || (turn < 0.0f && goal > 0.0f)) {
-            Unknown1FC.Z = target;
-            Unknown1FC.Y = fabsf(Unknown214.Y * Unknown1FC.X / turn);
+            Unknown1FC.RateSlide(target, fabsf(Unknown214.Y * Unknown1FC.X / turn));
         }
     }
     float rate = fabsf(target - Unknown1FC.X);
@@ -143,7 +144,7 @@ void cBoarder::func_00111360(float value)
 
 INCLUDE_ASM("_Unknown/tu_001110F0", func_00111500__8cBoarder);
 #ifdef SKIP_ASM
-// 94.8%: the two spin values are loaded and stored in another order.
+// 95.8%: retail reloads the handler pointer for the last store in another register.
 void cBoarder::func_00111500()
 {
     func_00115308();
@@ -170,12 +171,12 @@ void cBoarder::func_00111500()
     if (Unknown1B4) {
         side = -side;
     }
-    tRiderSpin* spin = reinterpret_cast<tRiderSpin*>(reinterpret_cast<char*>(Unknown5AE0) + 0x750);
-    spin->Unknown2C = forward;
-    spin->Unknown30 = side;
+    cSpinControlState* spin = static_cast<cSpinControl*>(Unknown5AE0);
+    spin->Unknown76C = forward;
+    spin->Unknown770 = side;
     Unknown220.clear();
     Unknown22C.clear();
-    reinterpret_cast<int*>(Unknown5AE0)[0x7A0 / 4] = 0;
+    static_cast<cSpinControl*>(Unknown5AE0)->Unknown50 = 0.0f;
     func_00150848(reinterpret_cast<cUnknown151980*>(Unknown6CF4));
     func_0010B330(0x10);
 }
