@@ -23,9 +23,18 @@ public:
     virtual void OnLoseState(cAI& ai);
     virtual void OnUpdate(cAI& ai);
 
-    int func_00112AF0(cAI& ai);
+    void func_00101730(cAI& ai); // picks Unknown08
+    int func_00101818();
+    void func_00101D28(cAI& ai);
+    void func_00101D88(cAI& ai);
+    void func_00101E30(cAI& ai);
+    void func_00101EA8(cAI& ai);
+    void func_00101FD8(cAI& ai);
+    void func_00102098(cAI& ai);
+    void func_001020D0(cAI& ai);
 
-    /* 0x4 */ int State; // the step of the sequence
+    /* 0x4 */ int State;     // the step of the sequence
+    /* 0x8 */ int Unknown08; // which of the table's sets of camera animations
 };
 
 class cStartRaceHandler : public cAIStateHandler {
@@ -44,14 +53,12 @@ public:
 
 class cRaceHandler : public cAIStateHandler {
 public:
-    void func_00115100(cAI& ai);
-    void func_00115A80(cAI& ai);
     virtual void OnGainState(cAI& ai);
     virtual void OnUpdate(cAI& ai);
+    void func_001037F0(cAI& ai); // _Unknown/tu_001037E0
 };
 
-// The step the end of a race is at (descriptive names; cEndRaceHandler::OnUpdate goes through them). An enum and not an
-// int, because retail reads the riders' count past the stores to it.
+// The step the end of a race is at (descriptive names; cEndRaceHandler::OnUpdate goes through them).
 enum tEndRaceStep {
     kEndRaceStep0 = 0,
     kEndRaceStep1 = 1,
@@ -59,35 +66,7 @@ enum tEndRaceStep {
     kEndRaceStep3 = 3,
     kEndRaceStep4 = 4,
     kEndRaceStep5 = 5,
-    kEndRaceStep6 = 6,
-    kEndRaceStep7 = 7,
-    kEndRaceStep8 = 8,
-    kEndRaceStep9 = 9,
-    kEndRaceStep10 = 10,
-    kEndRaceStep11 = 11,
-    kEndRaceStep12 = 12,
-    kEndRaceStep13 = 13,
-    kEndRaceStep14 = 14
-};
-
-// A mode of tRaceLoadList, which says what camera animation and riders to load (descriptive names).
-enum tRaceLoadModeId {
-    kRaceLoadMode0 = 0,
-    kRaceLoadMode1 = 1,
-    kRaceLoadMode2 = 2,
-    kRaceLoadMode3 = 3,
-    kRaceLoadMode4 = 4,
-    kRaceLoadMode5 = 5,
-    kRaceLoadMode6 = 6,
-    kRaceLoadMode7 = 7,
-    kRaceLoadMode8 = 8,
-    kRaceLoadMode9 = 9,
-    kRaceLoadMode10 = 10,
-    kRaceLoadMode11 = 11,
-    kRaceLoadMode12 = 12,
-    kRaceLoadMode13 = 13,
-    kRaceLoadMode14 = 14,
-    kRaceLoadModeNone = 0x10
+    kEndRaceStep6 = 6
 };
 
 class cEndRaceHandler : public cAIStateHandler {
@@ -96,15 +75,13 @@ public:
     virtual void OnLoseState(cAI& ai);
     virtual void OnUpdate(cAI& ai);
 
-    void func_00115A30(cAI& ai);
-    void func_00113BF0(cAI& ai);
-    void func_00113C60(cAI& ai);
-    void func_00113CE8(cAI& ai);
-    void func_00113D58(cAI& ai);
+    void func_001029F0(cAI& ai);
+    void func_00102A48(cAI& ai);
+    void func_00102AA0(cAI& ai);
+    void func_00102AF8(cAI& ai);
 
     /* 0x4 */ tEndRaceStep Unknown04; // the step of the sequence
-    /* 0x8 */ tRaceLoadModeId Unknown08; // the camera animations to play first and second
-    /* 0xC */ tRaceLoadModeId Unknown0C;
+    /* 0x8 */ int Unknown08;          // how the race ended
 };
 
 // The lesson handlers and the replay one are defined in other files.
@@ -126,7 +103,7 @@ public:
     virtual void OnLoseState(cAI& ai);
     virtual void OnUpdate(cAI& ai);
 };
-class cSelectLessonHandler : public cAIStateHandler {
+class cSelectLessonHandler : public cAIStateHandler { // not in this game's cAI
 public:
     virtual void OnGainState(cAI& ai);
     virtual void OnLoseState(cAI& ai);

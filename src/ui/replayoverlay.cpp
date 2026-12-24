@@ -141,7 +141,6 @@ extern "C" {
 void func_001D98F0(void* overlay);
 void func_001AA568(void* menu, const unsigned short* title, const unsigned short** lines, int count, int selected, int arg);
 int func_0023B924(const void* data, int size);
-void func_001036F0(void* application);
 void func_0015BBE0(void* object, int port);
 }
 void func_00188F68(cGame* game);
@@ -293,7 +292,7 @@ void tUnknownReplayOverlay::func_001E5588()
 {
     reinterpret_cast<cMCOverlayManager*>(this)->func_001D98B8();
     if (!reinterpret_cast<int*>(D_002852F8.Unknown730->Unknown40)[0x48 / 4]) {
-        func_001036F0(&D_002852F8);
+        D_002852F8.Unknown730->func_001036F0();
     }
     func_0015BBE0(reinterpret_cast<void**>(D_002852F8.Unknown730)[0xA0 / 4], Port);
     D_00291648 = 1;

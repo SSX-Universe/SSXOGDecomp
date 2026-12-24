@@ -9,89 +9,99 @@
 // end. The inline members have out-of-line copies in ai/aistate and _Unknown/tu_00114C00 (#pragma implementation there).
 #pragma interface
 
-// The AI manager. Size 0x504 or more; the virtuals after slot 8 are its own.
+// The loader of the riders' models at cAI+0x128 (a class of _Unknown/tu_001E9xxx with no header yet). The AI
+// calls its constructor, destructor and methods as they are named there. Size 0x310.
+class tUnknown1E9478 {
+public:
+    void func_001E9528(int first, int second); // starts loading from the two archives
+};
+class tUnknown1E8970 : public tUnknown1E9478 {
+public:
+    void func_001E94D0(); // the constructor
+    void func_001E8970(char* rider, int flag);
+    int func_001E95F8(int request);
+    void func_001E9AE8(int request);
+    void func_001E9538(int request);
+
+    char Unknown000[0x310];
+};
+
+// The AI manager, this game's layout (size 0x448): a cBxObjNode, then the state the replay saves (cAIState).
 class cAI : public cBxObjNode, public cAIState {
 public:
-    void func_001128B8();
-    cAI(int bucket) : cBxObjNode(bucket) {}
+    cAI(int bucket);
     virtual ~cAI();
     virtual void update();
     virtual void writeToReplayFrame(cBxReplayFrame* data);
     virtual void readFromReplayFrame(cBxReplayFrame* data);
     virtual void setAIState(tAIState state);
-    virtual void func_001108F0();
-    virtual void func_00110BF8();
-    virtual void func_00112550();
-    virtual void func_00110FA0();
-    virtual void func_00111108(int arg1, int arg2);
-    virtual void func_001114D0();
-    virtual void func_00111560();
-    virtual void func_00111820(int arg);
+    virtual void func_00100130();
+    virtual void func_00100208();
+    virtual void func_00101138();
+    virtual void func_00100570();
+    virtual void func_001006F0(int load, int restart);
+    virtual void func_00100B30();
+    virtual void func_00100BB8();
+    virtual void func_00100E90(int arg);
     virtual void func_00100D80();
-    virtual void func_00111738(int arg);
-    void func_00112920();
+    virtual void func_00100DB0(int arg);
     void forceAIState(tAIState state);
-    int func_00112848();
-    void func_00113A88();
-    void func_00113BB0();
-    void func_00113BC0();
-    void func_00113BD0();
-    void func_00113BE0();
-    cPlayer* func_001148E8(int arg);
-    void func_00110980();
-    int func_001109B0();
-    void func_00110A40();
-    int func_00110AB8();
-    int func_00110F28(int arg);
-    void func_001117F0();
-    bool func_001148D0();
+    void func_00100E60();
+    int func_00100528(int pad);
+    int func_00101418(); // whether this race has no countdown
+    void func_00101488();
+    void func_001014F0(int arg);
+    void func_00102778(); // reads the players' pads for the replay
+    void func_00102908();
+    int func_00103390(); // whether the mode is 6
+    int func_00103530();
+    int func_00103548();
 
-    // The declaration order is the reverse of the copies' order in retail (0x114BA8-0x114BF8).
-    tAIState func_00114BF8() { return CurrentAIState; }
-    const char* func_00114BF0() { return AIStateName; }
-    int func_00114BE8() { return Tick; }
-    float func_00114BE0() { return Unknown08; }
-    int func_00114BC8() { return Unknown88 - (Unknown80 + Unknown84); }
-    int func_00114BB8() { return Unknown88 - Unknown84; }
-    int func_00114BA8() { return Unknown7C + Unknown84; }
+    // Header inlines in the original; ai/ai holds the copies (the order is the reverse of 0x103560-0x1035B0).
+    tAIState func_001035B0();
+    const char* func_001035A8();
+    int func_001035A0();
+    float func_00103598();
+    int func_00103580();
+    int func_00103570();
+    int func_00103560();
 
     // How many riders there are (SSX 3's inline; its NumberOfRidersAllocated).
     int getNumRiders() const { return Unknown88; }
     int getNumPlayers() { return Unknown7C; } // PSP map; SSX 3's inline too
 
-    /* 0x24 */ cPreRaceHandler PreRaceHandler;
-    /* 0x2C */ cStartRaceHandler StartRaceHandler;
-    /* 0x30 */ cCountdownHandler CountdownHandler;
-    /* 0x34 */ cRaceHandler RaceHandler;
-    /* 0x38 */ cEndRaceHandler EndRaceHandler;
-    /* 0x48 */ cLoadLessonHandler LoadLessonHandler;
-    /* 0x4C */ cPreLessonHandler PreLessonHandler;
-    /* 0x50 */ cRestartLessonHandler RestartLessonHandler;
-    /* 0x54 */ cSelectLessonHandler SelectLessonHandler;
-    /* 0x58 */ cEndLessonHandler EndLessonHandler;
-    /* 0x5C */ cReplayEndRaceHandler ReplayEndRaceHandler;
-    /* 0x60 */ cAIStateHandler* PreviousAIStateHandler;
-    /* 0x64 */ cAIStateHandler* CurrentAIStateHandler;
-    /* 0x68 */ const char* AIStateName;
-    /* 0x6C */ cInput* Unknown6C[4];
-    /* 0x7C */ int Unknown7C; // a count (of Unknown8C)
-    /* 0x80 */ int Unknown80; // the number of computer riders (func_00115100)
-    /* 0x84 */ int Unknown84; // a count too: Unknown8C holds Unknown7C + Unknown84 (func_001785C0)
-    char UnknownPad88[4]; // this game: the count is at 0x8C and the riders at 0xC8 (object/railmannode); placeholder
-    /* 0x88 */ int Unknown88; // a count (the array at 0xC4 and the table D_0032B390 have this many entries)
-    /* 0x8C */ cPlayer* Unknown8C[4];
-    /* 0x9C */ cComputer* Unknown9C[6];
-    /* 0xB4 */ void* UnknownB4[4]; // only cleared in what is decompiled
-    /* 0xC4 */ cBoarder* Boarders[6]; // the riders, Unknown88 of them
-    /* 0xDC */ bool UnknownDC;
-    /* 0xE0 */ bool UnknownE0;
-    /* 0xE4 */ bool UnknownE4[6];
-    /* 0xFC */ cAsyncBigFile AsyncFile0;
-    /* 0x110 */ cAsyncBigFile AsyncFile1;
-    /* 0x124 */ cAsyncBdrLoad Unknown124;
-    /* 0x4F8 */ int Unknown4F8;
-    /* 0x4FC */ int Unknown4FC;
-    /* 0x500 */ int Unknown500;
+    /* 0x02C */ cPreRaceHandler PreRaceHandler;
+    /* 0x038 */ cStartRaceHandler StartRaceHandler;
+    /* 0x03C */ cCountdownHandler CountdownHandler;
+    /* 0x040 */ cRaceHandler RaceHandler;
+    /* 0x044 */ cEndRaceHandler EndRaceHandler;
+    /* 0x050 */ cLoadLessonHandler LoadLessonHandler;
+    /* 0x054 */ cPreLessonHandler PreLessonHandler;
+    /* 0x058 */ cRestartLessonHandler RestartLessonHandler;
+    /* 0x05C */ cEndLessonHandler EndLessonHandler;
+    /* 0x060 */ cReplayEndRaceHandler ReplayEndRaceHandler;
+    /* 0x064 */ cAIStateHandler* PreviousAIStateHandler;
+    /* 0x068 */ cAIStateHandler* CurrentAIStateHandler;
+    /* 0x06C */ const char* AIStateName;
+    /* 0x070 */ cInput* Unknown6C[4];
+    /* 0x080 */ int Unknown7C; // the number of players
+    /* 0x084 */ int Unknown80; // the number of computer riders
+    /* 0x088 */ int Unknown84;
+    /* 0x08C */ int Unknown88; // the number of riders
+    /* 0x090 */ cPlayer* Unknown8C[4];
+    /* 0x0A0 */ cComputer* Unknown9C[6];
+    /* 0x0B8 */ void* UnknownB4[4];
+    /* 0x0C8 */ cBoarder* Boarders[6]; // the riders, Unknown88 of them
+    /* 0x0E0 */ int UnknownDC;
+    /* 0x0E4 */ int UnknownE0;
+    /* 0x0E8 */ int UnknownE4[6];
+    /* 0x100 */ cAsyncBigFile AsyncFile0;
+    /* 0x114 */ cAsyncBigFile AsyncFile1;
+    /* 0x128 */ tUnknown1E8970 Unknown124;
+    /* 0x438 */ int Unknown4F8; // set while the riders' models load
+    /* 0x43C */ int Unknown4FC;
+    /* 0x440 */ int Unknown500; // the load request
+    /* 0x444 */ char* Unknown504; // a 0x41000-byte buffer for the sound bank
 };
 
 // An object driven by the AI before the game's update (RTTI name; vtable slot 1 is its update).
@@ -108,7 +118,7 @@ public:
     cPostAI(int bucket) : cBxObjNode(bucket) {}
     virtual ~cPostAI() {}
     virtual void update();
-    void func_001147F8();
+    void func_001032D0();
 };
 
 #endif /* AI_AIMANAGER_H */

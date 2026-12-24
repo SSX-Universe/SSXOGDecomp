@@ -55,7 +55,7 @@ union tComputerInput; // defined in ai/boarderstate.h or ai/computer.cpp
 class cUnknownTextTable;
 class tSequenceAnim;
 
-// The names of Tricky's AI states, taken from the strings forceAIState stores.
+// The AI's states: Tricky's names without its lesson-selection state (the handlers in cAI are in this order).
 enum tAIState {
     AIS_Null = 0,
     AIS_PreRace = 1,
@@ -66,9 +66,8 @@ enum tAIState {
     AIS_LoadLesson = 6,
     AIS_PreLesson = 7,
     AIS_RestartLesson = 8,
-    AIS_SelectLesson = 9,
-    AIS_EndLesson = 10,
-    AIS_ReplayEndRace = 11
+    AIS_EndLesson = 9,
+    AIS_ReplayEndRace = 10
 };
 
 // What the application global holds at 0x730 (unnamed): the running game. Only the pointers the AI follows.
@@ -276,14 +275,15 @@ public:
 extern tAIUnknownRecord D_00332F28[];
 void func_0016C228(tAIUnknown320C* out, int count, tAIUnknownEntry* entries);
 
-// The state block the replay saves (RTTI base of cAI): 0x18 bytes, 0x0C into the cAI (size 0x18 and
-// marker 0xDEADBEF1 when written).
+// The state block the replay saves (a base of cAI), 0x0C into the cAI: 0x20 bytes, marker 0xDEADBEF1.
 class cAIState : public cReplayRecordHeader {
 public:
-    /* 0x08 */ float Unknown08;
+    /* 0x08 */ float Unknown08; // the race time
     /* 0x0C */ int Tick;
-    /* 0x10 */ tAIState CurrentAIState;
-    /* 0x14 */ tAIState PreviousAIState; // the state whose handler was last entered
+    /* 0x10 */ int SortIndex;        // the next number for a sorted object node
+    /* 0x14 */ int NoSortIndex;      // the same for the others
+    /* 0x18 */ tAIState CurrentAIState;
+    /* 0x1C */ tAIState PreviousAIState; // the state whose handler was last entered
 };
 
 

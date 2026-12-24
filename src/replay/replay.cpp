@@ -460,7 +460,7 @@ void cReplay::func_00194DE8(int arg)
         if (Unknown3928) {
             func_0015C970();
         }
-        D_002852F8.getGame()->PostAI->func_001147F8();
+        D_002852F8.getGame()->PostAI->func_001032D0();
         return;
     }
     if (!(Unknown2C < Unknown28)) {
@@ -503,7 +503,7 @@ void cReplay::func_00194DE8(int arg)
         func_00195188();
     }
     if (Unknown2C % 60 == 0) {
-        D_002852F8.getGame()->PostAI->func_001147F8();
+        D_002852F8.getGame()->PostAI->func_001032D0();
     } else if (Unknown2C % 10 == 0) {
         D_002852F8.getGame()->Unknown30->func_0014FE18();
         D_002852F8.getGame()->Unknown30->func_00132A98();
@@ -1109,14 +1109,14 @@ void cReplay::func_00195FF0()
             restoreFrame(Unknown14);
         }
         if (EndReplay) {
-            D_002852F8.getGame()->PostAI->func_001147F8();
+            D_002852F8.getGame()->PostAI->func_001032D0();
             State = 13;
         } else {
             if (Unknown14) {
                 freeReplayFrame(Unknown14);
                 Unknown14 = 0;
             }
-            D_002852F8.getGame()->PostAI->func_001147F8();
+            D_002852F8.getGame()->PostAI->func_001032D0();
             State = 0;
         }
     }

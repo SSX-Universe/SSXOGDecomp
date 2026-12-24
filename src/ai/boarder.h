@@ -37,6 +37,10 @@ struct tAIUnknown5760 {
 
 class cBoarder : public cBoarderCache, public cBoarderState {
 public:
+    void func_00104FA8();
+    void func_00105050(int index, class tAIUnknownEntry* entry);
+    void func_00107BC8(int arg);
+    void func_00107DB8();
     // Descriptive name: the point a distance ahead of the rider, the way he moves. In line in functions 0x118610 and 0x118830:
     // written in place, they drop to 83.9% and 97.6%.
     t4Vector getAhead(float distance) const { return Unknown140 + distance * !Unknown150; }
