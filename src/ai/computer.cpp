@@ -210,7 +210,6 @@ void cComputer::func_0011FF48(tComputerInput* input)
 
 INCLUDE_ASM("ai/computer", func_001200D0__9cComputerP14tComputerInput);
 #ifdef SKIP_ASM
-// 87.1%: not analysed.
 void cComputer::func_001200D0(tComputerInput* input)
 {
     float left = -D_002852F8.getGame()->Unknown1C->Unknown08;
@@ -222,12 +221,10 @@ void cComputer::func_001200D0(tComputerInput* input)
         input->Rail.Unknown0 = -31;
         return;
     }
-    if (Unknown238.X == Unknown238.Z || Unknown868 == 0.0f) {
-        if (Unknown238.X > 0.0f) {
-            Unknown868 = -1.0f;
-        } else {
-            Unknown868 = 1.0f;
-        }
+    if (Unknown238.X == 0.0f || Unknown868 == 0.0f) {
+        Unknown868 = -1.0f;
+    } else if (Unknown238.X == 1.0f) {
+        Unknown868 = 1.0f;
     }
     input->Rail.Unknown0 = static_cast<int>(Unknown868 * 31.0f);
 }
@@ -354,14 +351,13 @@ int cComputer::func_00120C58()
 
 INCLUDE_ASM("ai/computer", func_00120CF0__9cComputerPfPiT2T2);
 #ifdef SKIP_ASM
-// 98.7%: not analysed.
 bool cComputer::func_00120CF0(float* angle, int* passed, int* left, int* right)
 {
     tPathEventNode** events;
     int mask = 0;
     int count = Unknown57A4->getEventsInRange(Unknown340, Unknown344 + 300.0f, &events, &mask, 0);
     for (int i = 0; i < count; i++) {
-        if (events[i]->Type == 25) {
+        if (events[i]->Type == 14) {
             int arg = events[i]->Arg;
             *angle = (arg >> 2) * 27.777777f;
             *left = (arg >> 1) & 1;
@@ -727,11 +723,11 @@ void cComputer::writeToReplayFrame(cBxReplayFrame* data)
 
 INCLUDE_ASM("ai/computer", readFromReplayFrame__9cComputerP14cBxReplayFrame);
 #ifdef SKIP_ASM
-// 91.0%: this and the frame are in each other's saved registers.
 void cComputer::readFromReplayFrame(cBxReplayFrame* data)
 {
     cBoarderHandler::readFromReplayFrame(data);
     data->read(reinterpret_cast<char*>(static_cast<cComputerState*>(this)), sizeof(cComputerState));
+    ASSERT(cComputerState::StateSize == sizeof(cComputerState));
     func_00121F50(HandlerIndex);
 }
 #endif
