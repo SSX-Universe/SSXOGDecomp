@@ -5,31 +5,96 @@
 #include "util/menu.h"
 #include "math/eamath.h"
 #include "input/padcache.h"
-#include "bx/appman.h"
 #include "render/font.h"
 #include "stdio.h"
-#include "_Unknown/tu_00196128.h"
 #include "render/unknown337fe8.h"
 #include "realmem.h"
 
 // Draws a text at x, y and measures one (unnamed).
 
 int func_0025BCF8(const char* text); // the length of a text
+extern "C" {
+int func_0025B630(char* out, const char* format, ...); // libc's sprintf
+int func_0023E498(char* out, const char* format, ...); // another sprintf, which cIntMenuItem uses
+}
 
 void drawBox(tRect rect, tRGB colour, int);
 
-extern const char* const D_0038A088[3]; // "Red", "Green", "Blue"
+// This game's graphics objects (unnamed). Tricky reaches its graphics manager through the application
+// (D_00337C58->Unknown724) and calls virtuals of cGraphicsMan; here the manager is an object of its own with plain
+// member functions, each of which passes the call on to a second object, the draw state.
+class cUnknown2913B0 {
+public:
+    void func_001C5048(int textureId, int context);
+    void func_001C5148(int value, int one);
+    void func_001C5238(int value, int value2, float f, int one); // where the float sits in the list is a guess
+    void func_001C52E8(int layer);
+
+    /* 0x00 */ char Unknown00[0x14];
+    /* 0x14 */ int Unknown14; // the draw layer
+};
+extern cUnknown2913B0 D_002913B0;
+
+class cUnknown295E90 {
+public:
+    void func_0011ECD8(int textureId, int context); // Tricky's cPS2GraphicsMan::SetTexture
+    void func_0011ED18(int layer); // Tricky's func_001E9458
+    void func_0011ED28(int value, int value2, float f); // Tricky's func_001E9478
+    void func_0011ED48(int value); // Tricky's func_001E9418
+    // The copies of the four above that this file holds; nothing calls them.
+    void func_00193060(int textureId, int context);
+    void func_00193080(int layer);
+    void func_00193090(int value, int value2, float f);
+    void func_001930A0(int value);
+    int getDrawLayer() { return D_002913B0.Unknown14; } // descriptive name; Tricky's func_001E9448
+
+    // Nothing of the layout is known. The object is not in small data, so it is larger than 8 bytes.
+    /* 0x00 */ char Unknown00[0x10];
+};
+extern cUnknown295E90 D_00295E90;
+
+// This game's two memory pools and their free function (Tricky has one pool, D_00345E48), and the free function
+// for blocks outside them.
+extern "C" {
+extern tMemPool D_00298590;
+extern tMemPool D_0028AC20;
+void func_002108C0(tMemPool* pool, void* block);
+int func_0023A998(void* block);
+}
+
+// This game's pad cache is an object of its own; Tricky reaches it through the application (D_00337C58->Pads).
+extern cPadCache D_00285290;
+// The language. Tricky tests the application's Unknown58 against kLanguageJapanese (4) where this game tests 1.
+extern int D_00285308[];
+
+extern const char* const D_002B4B38[3]; // "Red", "Green", "Blue"
+
+// Keeps x between low and high (descriptive name). Tricky's bracket() tests x < low and high < x; this game's
+// code tests low <= x and x <= high.
+inline float clampTo(float low, float x, float high)
+{
+    return low <= x ? (x <= high ? x : high) : low;
+}
+
+// The height of a line in the menu's font (descriptive name). Unlike getFont(), the retail code reads the font
+// straight through the menu and then tests the font pointer.
+inline int fontHeight(cMenuItem* item)
+{
+    cFont* font = item->Menu->MenuSys->Font;
+    ASSERT(font);
+    return font->MaxCharHeight;
+}
 
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 // Descriptive name: the width of a text in the menu system's font.
-#define TEXT_WIDTH(text) Menu->MenuSys->Font->textExtent(text, 0, 1.0f)
+#define TEXT_WIDTH(text) getFont()->textExtent(text, 0, 1.0f)
 
 // The width of a text, 0 without one (the SSX 3 decomp's helper).
 inline int textWidthOrZero(cMenuItem* item, const char* text)
 {
     int width;
     if (text) {
-        width = item->Menu->MenuSys->Font->textExtent(text, 0, 1.0f);
+        width = item->getFont()->textExtent(text, 0, 1.0f);
     } else {
         width = 0;
     }
@@ -126,7 +191,6 @@ void cMenuItem::lock(int locked)
 
 INCLUDE_ASM("util/menu", getKey__9cMenuItem);
 #ifdef SKIP_ASM
-// 99.9%: SSX Tricky's source, not yet checked against this game's assembly.
 int cMenuItem::getKey()
 {
     return Menu->MenuSys->getKey();
@@ -135,7 +199,6 @@ int cMenuItem::getKey()
 
 INCLUDE_ASM("util/menu", func_0018DD80__9cMenuItemi);
 #ifdef SKIP_ASM
-// 99.9%: SSX Tricky's source, not yet checked against this game's assembly.
 bool cMenuItem::func_0018DD80(int key)
 {
     return Menu->MenuSys->func_0018E9A0(key);
@@ -144,7 +207,6 @@ bool cMenuItem::func_0018DD80(int key)
 
 INCLUDE_ASM("util/menu", func_0018DDA0__9cMenuItemi);
 #ifdef SKIP_ASM
-// 99.9%: SSX Tricky's source, not yet checked against this game's assembly.
 int cMenuItem::func_0018DDA0(int mask)
 {
     return Menu->MenuSys->func_0018E9E0(mask);
@@ -153,13 +215,12 @@ int cMenuItem::func_0018DDA0(int mask)
 
 INCLUDE_ASM("util/menu", __5cMenu);
 #ifdef SKIP_ASM
-// 89.9%: SSX Tricky's source, not yet checked against this game's assembly.
 cMenu::cMenu()
 {
-    MenuSys = 0;
     NumItems = 0;
     FocusItem = 0;
     TopItem = 0;
+    MenuSys = 0;
 }
 #endif
 
@@ -172,9 +233,9 @@ cMenu::~cMenu()
 
 INCLUDE_ASM("util/menu", checkFocus__5cMenu);
 #ifdef SKIP_ASM
-// 73.1%: SSX Tricky's source, not yet checked against this game's assembly.
 void cMenu::checkFocus()
 {
+    ASSERT(NumItems > 0 && FocusItem >= 0 && FocusItem < NumItems);
     if (!Items[FocusItem]->canHaveFocus()) {
         nextFocus();
     }
@@ -183,13 +244,14 @@ void cMenu::checkFocus()
 
 INCLUDE_ASM("util/menu", nextFocus__5cMenu);
 #ifdef SKIP_ASM
-// 71.3%: SSX Tricky's source, not yet checked against this game's assembly.
 void cMenu::nextFocus()
 {
+    ASSERT(NumItems);
     int old = FocusItem;
     for (;;) {
         FocusItem = (FocusItem + 1) % NumItems;
         if (FocusItem == old) {
+            ASSERT(Items[old]->canHaveFocus());
             return;
         }
         if (Items[FocusItem]->canHaveFocus()) {
@@ -203,13 +265,14 @@ void cMenu::nextFocus()
 
 INCLUDE_ASM("util/menu", prevFocus__5cMenu);
 #ifdef SKIP_ASM
-// 72.7%: SSX Tricky's source, not yet checked against this game's assembly.
 void cMenu::prevFocus()
 {
+    ASSERT(NumItems);
     int old = FocusItem;
     do {
         FocusItem = (FocusItem + NumItems - 1) % NumItems;
         if (FocusItem == old) {
+            ASSERT(Items[old]->canHaveFocus());
             return;
         }
     } while (!Items[FocusItem]->canHaveFocus());
@@ -218,23 +281,116 @@ void cMenu::prevFocus()
 }
 #endif
 
-INCLUDE_ASM("util/menu", func_0018E098);
+INCLUDE_ASM("util/menu", input__5cMenu);
+#ifdef SKIP_ASM
+tMIR cMenu::input()
+{
+    ASSERT(NumItems);
+    checkFocus();
+    tMIR result = Items[FocusItem]->input();
+    switch (result) {
+    case MIR_NextItem:
+        nextFocus();
+        return MIR_Null;
+    case MIR_PrevItem:
+        prevFocus();
+        return MIR_Null;
+    }
+    return result;
+}
+#endif
 
-INCLUDE_ASM("util/menu", func_0018E128);
+INCLUDE_ASM("util/menu", onCommand__5cMenuP9cMenuItemi);
+#ifdef SKIP_ASM
+tMIR cMenu::onCommand(cMenuItem* item, int command)
+{
+    return MIR_Null;
+}
+#endif
 
-INCLUDE_ASM("util/menu", func_0018E130);
+INCLUDE_ASM("util/menu", onChange__5cMenuP9cMenuItem);
+#ifdef SKIP_ASM
+void cMenu::onChange(cMenuItem* item)
+{
+}
+#endif
 
-INCLUDE_ASM("util/menu", func_0018E138);
+INCLUDE_ASM("util/menu", render__5cMenu);
+#ifdef SKIP_ASM
+// Draws the items centred on the screen. A list that doesn't fit scrolls so that the focused item stays
+// visible, with an arrow at each end that has more items.
+void cMenu::render()
+{
+    ASSERT(NumItems);
+    tRect area;
+    tRect rects[64];
+
+    area.X = area.Y = area.W = area.H = 0;
+    for (int i = 0; i < NumItems; i++) {
+        if (Items[i]->isActive()) {
+            rects[i] = Items[i]->preRender();
+            area.H += rects[i].H;
+            if (area.W < rects[i].W) {
+                area.W = rects[i].W;
+            }
+        } else {
+            rects[i].W = rects[i].H = 0;
+        }
+    }
+
+    area.X = (640 - area.W) / 2;
+    if (area.H > 420) {
+        if (FocusItem < TopItem) {
+            TopItem = FocusItem;
+        }
+        int visible = 0;
+        for (int i = TopItem; i <= FocusItem; i++) {
+            visible += rects[i].H;
+        }
+        while (TopItem < FocusItem && visible > 420) {
+            visible -= rects[TopItem].H;
+            TopItem++;
+        }
+        area.Y = 30;
+    } else {
+        TopItem = 0;
+        area.Y = (480 - area.H) / 2;
+    }
+
+    preRender();
+    int item;
+    for (item = TopItem; item < NumItems; item++) {
+        if (Items[item]->isActive()) {
+            if (item != FocusItem && area.Y + rects[item].H > 450) {
+                break;
+            }
+            rects[item].X = area.X;
+            rects[item].Y = area.Y;
+            rects[item].W = area.W;
+            area.Y += rects[item].H;
+            Items[item]->render(rects[item]);
+        }
+    }
+
+    if (TopItem != 0) {
+        renderUpArrow(tRect(309, 8, 22, 15));
+    }
+    if (item != NumItems) {
+        renderDownArrow(tRect(309, 457, 22, 15));
+    }
+    postRender();
+}
+#endif
 
 INCLUDE_ASM("util/menu", addItem__5cMenuP9cMenuItemi);
 #ifdef SKIP_ASM
-// 80.3%: SSX Tricky's source, not yet checked against this game's assembly.
 void cMenu::addItem(cMenuItem* p, int pos)
 {
     p->Menu = this;
     if (pos < 0) {
         pos = NumItems;
     }
+    ASSERT(pos <= NumItems);
     for (int i = NumItems; i > pos; i--) {
         Items[i] = Items[i - 1];
     }
@@ -248,9 +404,9 @@ void cMenu::addItem(cMenuItem* p, int pos)
 
 INCLUDE_ASM("util/menu", remItem__5cMenui);
 #ifdef SKIP_ASM
-// 80.2%: SSX Tricky's source, not yet checked against this game's assembly.
 void cMenu::remItem(int index)
 {
+    ASSERT(index >= 0 && index < NumItems);
     for (int i = index; i < NumItems - 1; i++) {
         Items[i] = Items[i + 1];
     }
@@ -270,7 +426,6 @@ void cMenu::remItem(int index)
 
 INCLUDE_ASM("util/menu", remAllItems__5cMenu);
 #ifdef SKIP_ASM
-// 74.5%: SSX Tricky's source, not yet checked against this game's assembly.
 void cMenu::remAllItems()
 {
     FocusItem = 0;
@@ -280,12 +435,12 @@ void cMenu::remAllItems()
 
 INCLUDE_ASM("util/menu", setFocus__5cMenui);
 #ifdef SKIP_ASM
-// 91.5%: SSX Tricky's source, not yet checked against this game's assembly.
 void cMenu::setFocus(int item)
 {
     if (item < 0) {
         item += NumItems;
     }
+    ASSERT(item >= 0 && item < NumItems);
     if (item != FocusItem) {
         Items[FocusItem]->loseFocus();
         FocusItem = item;
@@ -295,11 +450,17 @@ void cMenu::setFocus(int item)
 }
 #endif
 
-INCLUDE_ASM("util/menu", func_0018E6E0);
+INCLUDE_ASM("util/menu", getFocus__5cMenu);
+#ifdef SKIP_ASM
+int cMenu::getFocus()
+{
+    checkFocus();
+    return FocusItem;
+}
+#endif
 
 INCLUDE_ASM("util/menu", getFocusItem__5cMenu);
 #ifdef SKIP_ASM
-// 99.5%: SSX Tricky's source, not yet checked against this game's assembly.
 cMenuItem* cMenu::getFocusItem()
 {
     return Items[getFocus()];
@@ -308,26 +469,24 @@ cMenuItem* cMenu::getFocusItem()
 
 INCLUDE_ASM("util/menu", onGainFocus__5cMenuP8cMenuSys);
 #ifdef SKIP_ASM
-// 82.3%: SSX Tricky's source, not yet checked against this game's assembly.
 void cMenu::onGainFocus(cMenuSys* menuSys)
 {
+    ASSERT(FocusItem < NumItems);
     MenuSys = menuSys;
-    int focus = FocusItem;
-    if (focus >= NumItems) {
+    if (FocusItem >= NumItems) {
         FocusItem = NumItems - 1;
-        focus = FocusItem;
     }
-    Items[focus]->gainFocus(MIGF_FromOutside);
+    Items[FocusItem]->gainFocus(MIGF_FromOutside);
     checkFocus();
 }
 #endif
 
 INCLUDE_ASM("util/menu", onLoseFocus__5cMenu);
 #ifdef SKIP_ASM
-// 88.6%: SSX Tricky's source, not yet checked against this game's assembly.
 void cMenu::onLoseFocus()
 {
     Items[FocusItem]->loseFocus();
+    ASSERT(MenuSys);
     MenuSys = 0;
 }
 #endif
@@ -377,12 +536,11 @@ void cMenuSys::activate(int active)
 
 INCLUDE_ASM("util/menu", input__8cMenuSys);
 #ifdef SKIP_ASM
-// 90.1%: SSX Tricky's source, not yet checked against this game's assembly.
 void cMenuSys::input()
 {
-    int key = D_00337C58->Pads->func_00182690(0);
+    int key = D_00285290.func_00182690(0);
     Key = static_cast<tMenuKeys>(key);
-    if (D_00337C58->Unknown58 == kLanguageJapanese) {
+    if (D_00285308[0] == 1) {
         if (key == kMenuKeySelect || key == 100) {
             Key = kMenuKeyBack;
         }
@@ -422,19 +580,17 @@ int cMenuSys::getKey()
 
 INCLUDE_ASM("util/menu", func_0018E9A0__8cMenuSysi);
 #ifdef SKIP_ASM
-// 61.1%: SSX Tricky's source, not yet checked against this game's assembly.
 bool cMenuSys::func_0018E9A0(int key)
 {
-    return D_00337C58->Pads->GetPad(ActivePad)->Unknown2C == key;
+    return D_00285290.GetPad(ActivePad)->Unknown28 == key;
 }
 #endif
 
 INCLUDE_ASM("util/menu", func_0018E9E0__8cMenuSysi);
 #ifdef SKIP_ASM
-// 62.7%: SSX Tricky's source, not yet checked against this game's assembly.
 int cMenuSys::func_0018E9E0(int mask)
 {
-    return D_00337C58->Pads->GetPad(ActivePad)->Unknown10 & mask;
+    return D_00285290.GetPad(ActivePad)->Unknown0C & mask;
 }
 #endif
 
@@ -456,21 +612,21 @@ int cMenuSys::func_0018EA20()
 
 INCLUDE_ASM("util/menu", render__8cMenuSys);
 #ifdef SKIP_ASM
-// 91.6%: SSX Tricky's source, not yet checked against this game's assembly.
 void cMenuSys::render()
 {
+    ASSERT(MenuDepth);
     MenuStack[MenuDepth - 1]->render();
 }
 #endif
 
 INCLUDE_ASM("util/menu", pushMenu__8cMenuSysP5cMenu);
 #ifdef SKIP_ASM
-// 83.8%: SSX Tricky's source, not yet checked against this game's assembly.
 void cMenuSys::pushMenu(cMenu* menu)
 {
     if (MenuDepth != 0) {
         MenuStack[MenuDepth - 1]->onLoseFocus();
     }
+    ASSERT(MenuDepth < 10);
     MenuStack[MenuDepth++] = menu;
     menu->onGainFocus(this);
     activate(1);
@@ -479,9 +635,9 @@ void cMenuSys::pushMenu(cMenu* menu)
 
 INCLUDE_ASM("util/menu", popMenu__8cMenuSys);
 #ifdef SKIP_ASM
-// 89.9%: SSX Tricky's source, not yet checked against this game's assembly.
 void cMenuSys::popMenu()
 {
+    ASSERT(MenuDepth);
     MenuDepth--;
     MenuStack[MenuDepth]->onLoseFocus();
     if (MenuDepth != 0) {
@@ -688,7 +844,6 @@ cSubMenuItem::cSubMenuItem(cMenu* sub, const char* caption) : cMenuItem(-1)
 
 INCLUDE_ASM("util/menu", input__12cSubMenuItem);
 #ifdef SKIP_ASM
-// 100.0%: SSX Tricky's source, not yet checked against this game's assembly.
 tMIR cSubMenuItem::input()
 {
     tMIR result = cMenuItem::input();
@@ -726,7 +881,6 @@ cPopMenuItem::cPopMenuItem(const char* cap) : cMenuItem(-1)
 
 INCLUDE_ASM("util/menu", input__12cPopMenuItem);
 #ifdef SKIP_ASM
-// 96.4%: SSX Tricky's source, not yet checked against this game's assembly.
 tMIR cPopMenuItem::input()
 {
     tMIR ret = cMenuItem::input();
@@ -887,7 +1041,12 @@ tRect cSpaceMenuItem::preRender()
 }
 #endif
 
-INCLUDE_ASM("util/menu", func_0018FA98);
+INCLUDE_ASM("util/menu", render__14cSpaceMenuItemG5tRect);
+#ifdef SKIP_ASM
+void cSpaceMenuItem::render(tRect rect)
+{
+}
+#endif
 
 INCLUDE_ASM("util/menu", __12cIntMenuItemi);
 #ifdef SKIP_ASM
@@ -997,12 +1156,11 @@ tRect cIntMenuItem::preRender()
 
 INCLUDE_ASM("util/menu", render__12cIntMenuItemG5tRect);
 #ifdef SKIP_ASM
-// 96.4%: SSX Tricky's source, not yet checked against this game's assembly.
 void cIntMenuItem::render(tRect rect)
 {
     char text[100];
 
-    sprintf(text, "%d", *Value);
+    func_0023E498(text, "%d", *Value);
     textRender(rect, Caption, 0, text);
 }
 #endif
@@ -1075,12 +1233,11 @@ tRect cFloatMenuItem::preRender()
 
 INCLUDE_ASM("util/menu", render__14cFloatMenuItemG5tRect);
 #ifdef SKIP_ASM
-// 99.6%: SSX Tricky's source, not yet checked against this game's assembly.
 void cFloatMenuItem::render(tRect rect)
 {
     char text[100];
 
-    sprintf(text, "%.4f", *Value * ValueScale + ValueOffset);
+    func_0025B630(text, "%.4f", *Value * ValueScale + ValueOffset);
     textRender(rect, Caption, 0, text);
 }
 #endif
@@ -1153,13 +1310,12 @@ tRect cAngleMenuItem::preRender()
 
 INCLUDE_ASM("util/menu", render__14cAngleMenuItemG5tRect);
 #ifdef SKIP_ASM
-// 99.6%: SSX Tricky's source, not yet checked against this game's assembly.
 // Shows the angle in degrees.
 void cAngleMenuItem::render(tRect rect)
 {
     char text[100];
 
-    sprintf(text, "%3.2f", *Value * (180.0f / EA::Math::kPi));
+    func_0025B630(text, "%3.2f", *Value * (180.0f / EA::Math::kPi));
     textRender(rect, Caption, 0, text);
 }
 #endif
@@ -1192,7 +1348,6 @@ void cStringMenuItem::init(const char* caption, char* text, int size)
 
 INCLUDE_ASM("util/menu", input__15cStringMenuItem);
 #ifdef SKIP_ASM
-// 98.5%: SSX Tricky's source, not yet checked against this game's assembly.
 // Whether the item accepts the character (the SSX 3 decomp's cTextMenuItem_validChar is this test).
 inline bool isValidChar(char c)
 {
@@ -1249,9 +1404,8 @@ tMIR cStringMenuItem::input()
         int length = func_0025BCF8(Text);
         if (length < Size - 1) {
             Text[length + 1] = 0;
-            int i = length;
-            while (Unknown1C < i--) {
-                Text[i + 1] = Text[i];
+            while (Unknown1C < length--) {
+                Text[length + 1] = Text[length];
             }
             Text[Unknown1C] = stepChar(0, 1);
             Menu->onChange(this);
@@ -1285,7 +1439,6 @@ cColorMenuItem::cColorMenuItem(tRGB* color, int adjust) : cMenuItem(-1)
 
 INCLUDE_ASM("util/menu", input__14cColorMenuItem);
 #ifdef SKIP_ASM
-// 74.4%: SSX Tricky's source, not yet checked against this game's assembly.
 // Left/right on the pad changes the selected channel (clamped to 0..1), accelerating while held.
 tMIR cColorMenuItem::input()
 {
@@ -1295,12 +1448,7 @@ tMIR cColorMenuItem::input()
         return result;
     }
 
-    int dir;
-    if (func_0018DDA0(8)) {
-        dir = -1;
-    } else {
-        dir = func_0018DDA0(4) != 0;
-    }
+    int dir = func_0018DDA0(8) ? -1 : (func_0018DDA0(4) != 0);
 
     if (dir == AccelDir) {
         AccelCount++;
@@ -1313,6 +1461,7 @@ tMIR cColorMenuItem::input()
         int accel = AccelCount * AccelCount / 288;
         float step = 0.1f / 256.0f;
         step *= (accel > 0 ? accel : 1);
+        ASSERT(Adjust >= 0 && Adjust < 3);
         float value = (*Color)[Adjust];
         value += static_cast<float>(dir) * step;
         if (value < 0.0f) {
@@ -1373,9 +1522,9 @@ void cExpandMenuItem::addItem(cMenuItem* p, int pos)
 
 INCLUDE_ASM("util/menu", remItem__15cExpandMenuItemi);
 #ifdef SKIP_ASM
-// 24.4%: SSX Tricky's source, not yet checked against this game's assembly.
 void cExpandMenuItem::remItem(int index)
 {
+    ASSERT(ExpandMenu.Items[index] != Title);
     ExpandMenu.remItem(index);
 }
 #endif
@@ -1394,7 +1543,6 @@ void cExpandMenuItem::remAllItems()
 
 INCLUDE_ASM("util/menu", setTitle__15cExpandMenuItemP9cMenuItem);
 #ifdef SKIP_ASM
-// 99.9%: SSX Tricky's source, not yet checked against this game's assembly.
 // Replaces the title line.
 void cExpandMenuItem::setTitle(cMenuItem* title)
 {
@@ -1411,11 +1559,11 @@ void cExpandMenuItem::setTitle(cMenuItem* title)
 
 INCLUDE_ASM("util/menu", input__15cExpandMenuItem);
 #ifdef SKIP_ASM
-// 91.4%: SSX Tricky's source, not yet checked against this game's assembly.
 // Passes input to the focused item of the expanded list. Moving past either end of the list hands the
 // move back to the parent menu (the focus inside the list stays where it was).
 tMIR cExpandMenuItem::input()
 {
+    ASSERT(ExpandMenu.NumItems);
     ExpandMenu.checkFocus();
     int oldFocus = ExpandMenu.FocusItem;
     tMIR mir = ExpandMenu.Items[oldFocus]->input();
@@ -1463,11 +1611,11 @@ void cExpandMenuItem::onChange(cMenuItem* item)
 
 INCLUDE_ASM("util/menu", preRender__15cExpandMenuItem);
 #ifdef SKIP_ASM
-// 96.1%: SSX Tricky's source, not yet checked against this game's assembly.
 // Measures the child items: the height adds up all of them while this item has the focus and only the title
 // otherwise; the width is the widest, with the other children indented by 20.
 tRect cExpandMenuItem::preRender()
 {
+    ASSERT(ExpandMenu.NumItems);
     tRect total;
     total.X = total.Y = total.W = total.H = 0;
     ExpandMenu.MenuSys = Menu->MenuSys;
@@ -1500,7 +1648,6 @@ tRect cExpandMenuItem::preRender()
 
 INCLUDE_ASM("util/menu", render__15cExpandMenuItemG5tRect);
 #ifdef SKIP_ASM
-// 99.9%: SSX Tricky's source, not yet checked against this game's assembly.
 // Stacks the lines of the list: the title always, and all of them (indented) while the item has the focus.
 void cExpandMenuItem::render(tRect rect)
 {
@@ -1521,7 +1668,6 @@ void cExpandMenuItem::render(tRect rect)
 
 INCLUDE_ASM("util/menu", gainFocus__15cExpandMenuItem12tMIGainFocus);
 #ifdef SKIP_ASM
-// 100.0%: SSX Tricky's source, not yet checked against this game's assembly.
 // Entering from above focuses the first item of the list, from below the last.
 void cExpandMenuItem::gainFocus(tMIGainFocus whence)
 {
@@ -1616,76 +1762,66 @@ cErrorMenu::cErrorMenu(const char* error, const char* ok) : Error(error), Space(
 
 INCLUDE_ASM("util/menu", preRender__5cMenu);
 #ifdef SKIP_ASM
-// 0.0%: SSX Tricky's source, not yet checked against this game's assembly.
 void cMenu::preRender()
 {
-    cPS2GraphicsMan* graphics = D_00337C58->Unknown724;
-
-    Unknown000 = graphics->func_001E9448();
-    graphics->func_001E9458(0xC);
-    graphics->func_001E9478(2, 2, 0.08f);
+    Unknown000 = D_00295E90.getDrawLayer();
+    D_00295E90.func_0011ED18(0xC);
+    D_00295E90.func_0011ED28(2, 2, 0.08f);
 }
 #endif
 
 INCLUDE_ASM("util/menu", postRender__5cMenu);
 #ifdef SKIP_ASM
-// 0.0%: SSX Tricky's source, not yet checked against this game's assembly.
 void cMenu::postRender()
 {
-    cPS2GraphicsMan* graphics = D_00337C58->Unknown724;
-
-    graphics->func_001E9458(Unknown000);
-    graphics->func_001E9478(1, 2, 0.08f);
+    D_00295E90.func_0011ED18(Unknown000);
+    D_00295E90.func_0011ED28(1, 2, 0.08f);
 }
 #endif
 
 INCLUDE_ASM("util/menu", drawBox__FG5tRectG4tRGBi);
 #ifdef SKIP_ASM
-// 74.3%: SSX Tricky's source, not yet checked against this game's assembly.
-// 98.7%, see doc/problematic_functions.md
+// 98.5%: one instruction sits two places early (the address of the light colour, addiu a1,sp,0x10, before the last
+// store of that colour instead of after it); everything else is the same.
 // Fills the box and draws its edges, lighter at the top and left and darker at the bottom and right.
 void drawBox(tRect rect, tRGB colour, int)
 {
-    cPS2GraphicsMan* graphics = D_00337C58->Unknown724;
-
-    graphics->func_001E9458(0xB);
-    graphics->SetTexture(-1, 0);
-    graphics->func_001E9418(3);
-    D_0028AD30.func_00193040(colour, 0.8f);
+    D_00295E90.func_0011ED18(0xB);
+    D_00295E90.func_0011ECD8(-1, 1);
+    D_00295E90.func_0011ED48(3);
+    D_0028AD30.func_00193040(colour, 0.5f);
     D_0028AD30.func_00193018(rect);
-    tRGB light(bracket(0.0f, colour.R * 1.4f, 1.0f), bracket(0.0f, colour.G * 1.4f, 1.0f),
-               bracket(0.0f, colour.B * 1.4f, 1.0f));
-    D_0028AD30.func_00193040(light, 0.8f);
+    tRGB light(clampTo(0.0f, colour.R * 1.4f, 1.0f), clampTo(0.0f, colour.G * 1.4f, 1.0f),
+               clampTo(0.0f, colour.B * 1.4f, 1.0f));
+    D_0028AD30.func_00193040(light, 0.5f);
     D_0028AD30.func_0019FE18(rect.X + 0.5f, rect.Y + 0.5f, rect.X + rect.W - 0.5f, rect.Y + 0.5f);
     D_0028AD30.func_0019FE18(rect.X + 0.5f, rect.Y + 0.5f, rect.X + 0.5f, rect.Y + rect.H - 0.5f);
     tRGB dark(colour.R * 0.7f, colour.G * 0.7f, colour.B * 0.7f);
-    D_0028AD30.func_00193040(dark, 0.8f);
+    D_0028AD30.func_00193040(dark, 0.5f);
     D_0028AD30.func_0019FE18(rect.X + 0.5f, rect.Y + rect.H - 0.5f, rect.X + rect.W - 0.5f, rect.Y + rect.H - 0.5f);
     D_0028AD30.func_0019FE18(rect.X + rect.W - 0.5f, rect.Y + 0.5f, rect.X + rect.W - 0.5f, rect.Y + rect.H - 0.5f);
-    graphics->func_001E9458(0xC);
+    D_00295E90.func_0011ED18(0xC);
 }
 #endif
 
 #ifdef SKIP_ASM
 // The menu system instance and the menu's six colours, built by the unit's static initialiser.
 cMenuSys D_0028ABE0;
-static const tRGB D_002CC240 = tRGB(0.0f, 0.0f, 0.459f);       // the box of the other items
-static const tRGB D_002CC230 = tRGB(1.0f, 1.0f, 0.0f);         // the box of the focused item
+static const tRGB D_002CC240 = tRGB(0.0f, 0.0f, 0.7699f);      // the box of the other items
+static const tRGB D_002CC230 = tRGB(0.0f, 1.0f, 0.0f);         // the box of the focused item
 static const tRGB D_002CC220 = tRGB(0.6273f, 0.6258f, 1.0f);   // the box of a locked item
 static const tRGB D_002CC210 = tRGB(1.0f, 1.0f, 0.0f);         // the text of the other items
-static const tRGB D_002CC200 = tRGB(0.0f, 0.0f, 1.0f);         // the text of the focused item
+static const tRGB D_002CC200 = tRGB(0.0f, 0.0f, 0.0f);         // the text of the focused item
 static const tRGB D_002CC1F0 = tRGB(0.0f, 0.0f, 0.0199f);      // the text of a locked item
 #endif
 
 INCLUDE_ASM("util/menu", renderUpArrow__5cMenuRC5tRect);
 #ifdef SKIP_ASM
-// 87.5%: SSX Tricky's source, not yet checked against this game's assembly.
 void cMenu::renderUpArrow(const tRect& rect)
 {
     drawBox(rect, D_002CC230, 1);
-    cPS2GraphicsMan* graphics = D_00337C58->Unknown724;
-    graphics->SetTexture(-1, 0);
-    graphics->func_001E9418(0);
+    D_00295E90.func_0011ECD8(-1, 1);
+    D_00295E90.func_0011ED48(0);
     D_0028AD30.func_00168720(D_002CC210);
     D_0028AD30.func_0019FE18(rect.X + 4.0f, rect.Y + rect.H - 4.0f, rect.X + rect.W * 0.5f, rect.Y + 4.0f);
     D_0028AD30.func_0019FE18(rect.X + rect.W * 0.5f, rect.Y + 4.0f, rect.X + rect.W - 4.0f, rect.Y + rect.H - 4.0f);
@@ -1696,13 +1832,11 @@ void cMenu::renderUpArrow(const tRect& rect)
 
 INCLUDE_ASM("util/menu", renderDownArrow__5cMenuRC5tRect);
 #ifdef SKIP_ASM
-// 87.5%: SSX Tricky's source, not yet checked against this game's assembly.
 void cMenu::renderDownArrow(const tRect& rect)
 {
     drawBox(rect, D_002CC230, 1);
-    cPS2GraphicsMan* graphics = D_00337C58->Unknown724;
-    graphics->SetTexture(-1, 0);
-    graphics->func_001E9418(0);
+    D_00295E90.func_0011ECD8(-1, 1);
+    D_00295E90.func_0011ED48(0);
     D_0028AD30.func_00168720(D_002CC210);
     D_0028AD30.func_0019FE18(rect.X + 4.0f, rect.Y + 4.0f, rect.X + rect.W * 0.5f, rect.Y + rect.H - 4.0f);
     D_0028AD30.func_0019FE18(rect.X + rect.W * 0.5f, rect.Y + rect.H - 4.0f, rect.X + rect.W - 4.0f, rect.Y + 4.0f);
@@ -1713,7 +1847,6 @@ void cMenu::renderDownArrow(const tRect& rect)
 
 INCLUDE_ASM("util/menu", textPreRender__9cMenuItemPCcT1T1);
 #ifdef SKIP_ASM
-// 74.7%: SSX Tricky's source, not yet checked against this game's assembly.
 tRect cMenuItem::textPreRender(const char* caption, const char* value, const char* widest)
 {
     tRect rect;
@@ -1721,7 +1854,7 @@ tRect cMenuItem::textPreRender(const char* caption, const char* value, const cha
     rect.X = rect.Y = 0;
     if (caption && value && widest) {
         rect.W = TEXT_WIDTH(value) + MAX(TEXT_WIDTH(caption), TEXT_WIDTH(widest)) * 2 + 0x28;
-        rect.H = Menu->MenuSys->Font->MaxCharHeight;
+        rect.H = fontHeight(this);
     } else {
         int width = textWidthOrZero(this, caption);
         if (value) {
@@ -1731,7 +1864,7 @@ tRect cMenuItem::textPreRender(const char* caption, const char* value, const cha
             width += TEXT_WIDTH(widest);
         }
         rect.W = width;
-        rect.H = Menu->MenuSys->Font->MaxCharHeight;
+        rect.H = fontHeight(this);
         if ((caption && (value || widest)) || (value && widest)) {
             rect.W += 0x14;
         }
@@ -1744,22 +1877,21 @@ tRect cMenuItem::textPreRender(const char* caption, const char* value, const cha
 
 INCLUDE_ASM("util/menu", textRender__9cMenuItemG5tRectPCcT2T2G4tRGBT5);
 #ifdef SKIP_ASM
-// 50.7%: SSX Tricky's source, not yet checked against this game's assembly.
 void cMenuItem::textRender(tRect rect, const char* caption, const char* value, const char* widest, tRGB boxColour,
                            tRGB textColour)
 {
     drawBox(rect, boxColour, 1);
     D_0028AD30.func_00168720(textColour);
     if (caption) {
-        Menu->MenuSys->Font->text(rect.X + 10, rect.Y + 1, caption, 1.0f);
+        getFont()->text(rect.X + 10, rect.Y + 1, caption);
     }
     if (value) {
         int width = TEXT_WIDTH(value);
-        Menu->MenuSys->Font->text(rect.X + (rect.W - width) / 2, rect.Y + 1, value, 1.0f);
+        getFont()->text(rect.X + (rect.W - width) / 2, rect.Y + 1, value);
     }
     if (widest) {
         int width = TEXT_WIDTH(widest);
-        Menu->MenuSys->Font->text(rect.X + (rect.W - width) - 10, rect.Y + 1, widest, 1.0f);
+        getFont()->text(rect.X + (rect.W - width) - 10, rect.Y + 1, widest);
     }
 }
 #endif
@@ -1780,7 +1912,6 @@ void cMenuItem::textRender(tRect rect, const char* caption, const char* value, c
 
 INCLUDE_ASM("util/menu", preRender__15cStringMenuItem);
 #ifdef SKIP_ASM
-// 41.5%: SSX Tricky's source, not yet checked against this game's assembly.
 tRect cStringMenuItem::preRender()
 {
     tRect rect;
@@ -1788,7 +1919,7 @@ tRect cStringMenuItem::preRender()
     rect.X = rect.Y = 0;
     rect.W = TEXT_WIDTH(Caption) + 0x14;
     rect.W += TEXT_WIDTH("BoogldyDoBoogldyDi");
-    rect.H = Menu->MenuSys->Font->MaxCharHeight;
+    rect.H = fontHeight(this);
     rect.H += 4;
     rect.W = (rect.W >? 200) + 0x14;
     return rect;
@@ -1797,7 +1928,6 @@ tRect cStringMenuItem::preRender()
 
 INCLUDE_ASM("util/menu", render__15cStringMenuItemG5tRect);
 #ifdef SKIP_ASM
-// 76.3%: SSX Tricky's source, not yet checked against this game's assembly.
 // The caption, the text at the right edge and, in the focused item, a cursor under the current character.
 void cStringMenuItem::render(tRect rect)
 {
@@ -1806,9 +1936,9 @@ void cStringMenuItem::render(tRect rect)
     drawBox(rect, focused ? D_002CC230 : D_002CC240, 1);
     tRGB textColour = focused ? D_002CC200 : D_002CC210;
     D_0028AD30.func_00168720(textColour);
-    Menu->MenuSys->Font->text(rect.X + 10, rect.Y + 1, Caption, 1.0f);
+    getFont()->text(rect.X + 10, rect.Y + 1, Caption);
     int width = TEXT_WIDTH(Text);
-    Menu->MenuSys->Font->text(rect.X + (rect.W - width) - 10, rect.Y + 1, Text, 1.0f);
+    getFont()->text(rect.X + (rect.W - width) - 10, rect.Y + 1, Text);
 
     char saved = Text[Unknown1C];
     Text[Unknown1C] = 0;
@@ -1829,15 +1959,14 @@ void cStringMenuItem::render(tRect rect)
 
 INCLUDE_ASM("util/menu", preRender__14cColorMenuItem);
 #ifdef SKIP_ASM
-// 48.5%: SSX Tricky's source, not yet checked against this game's assembly.
 // 99.8%, see doc/problematic_functions.md
 tRect cColorMenuItem::preRender()
 {
     tRect rect;
 
     rect.X = rect.Y = 0;
-    rect.H = Menu->MenuSys->Font->MaxCharHeight + 4;
-    rect.W = MAX(MAX(TEXT_WIDTH(D_0038A088[0]), TEXT_WIDTH(D_0038A088[1])), TEXT_WIDTH(D_0038A088[2]));
+    rect.H = fontHeight(this) + 4;
+    rect.W = MAX(MAX(TEXT_WIDTH(D_002B4B38[0]), TEXT_WIDTH(D_002B4B38[1])), TEXT_WIDTH(D_002B4B38[2]));
     rect.W = rect.W + TEXT_WIDTH("999") + 0xF2;
     return rect;
 }
@@ -1845,8 +1974,9 @@ tRect cColorMenuItem::preRender()
 
 INCLUDE_ASM("util/menu", render__14cColorMenuItemG5tRect);
 #ifdef SKIP_ASM
-// 61.4%: SSX Tricky's source, not yet checked against this game's assembly.
 // The channel's name and value, then a bar that runs through the channel's range with a marker at the value.
+// 99.5%: the two registers that walk from the item to its font (Menu, MenuSys) are swapped at the second
+// getFont(); everything else is the same.
 void cColorMenuItem::render(tRect rect)
 {
     drawBox(rect, this == Menu->getFocusItem() ? D_002CC230 : D_002CC240, 1);
@@ -1854,15 +1984,15 @@ void cColorMenuItem::render(tRect rect)
     int valueX = barX - 0x14;
     tRGB textColour = this == Menu->getFocusItem() ? D_002CC200 : D_002CC210;
     D_0028AD30.func_00168720(textColour);
-    Menu->MenuSys->Font->text(rect.X + 10, rect.Y + 1, D_0038A088[Adjust], 1.0f);
+    getFont()->text(rect.X + 10, rect.Y + 1, D_002B4B38[Adjust]);
     char text[16];
-    sprintf(text, "%d", static_cast<int>((*Color)[Adjust] * 255.99f));
-    cFont* font = Menu->MenuSys->Font;
-    font->text(valueX - font->textExtent(text, 0, 1.0f), rect.Y + 1, text, 1.0f);
+    func_0023E498(text, "%d", static_cast<int>((*Color)[Adjust] * 255.99f));
+    cFont* font = getFont();
+    ASSERT(font);
+    font->text(valueX - font->textExtent(text, 0, 1.0f), rect.Y + 1, text);
 
-    cPS2GraphicsMan* graphics = D_00337C58->Unknown724;
-    graphics->SetTexture(-1, 0);
-    graphics->func_001E9418(0);
+    D_00295E90.func_0011ECD8(-1, 1);
+    D_00295E90.func_0011ED48(0);
     tRect bar(barX, rect.Y + rect.H - 13, 0xB6, 11);
     tRGB from = *Color;
     tRGB to = *Color;
@@ -1879,12 +2009,11 @@ void cColorMenuItem::render(tRect rect)
 
 INCLUDE_ASM("util/menu", preRender__17cRGBTitleMenuItem);
 #ifdef SKIP_ASM
-// 96.6%: SSX Tricky's source, not yet checked against this game's assembly.
 // The caption plus room for the colour swatch: 53 wider and at least 27 high.
 tRect cRGBTitleMenuItem::preRender()
 {
     tRect r = textPreRender(Caption, 0, 0);
-    r.W += 53;
+    r.W += 54;
     r.H = r.H >? 27;
     return r;
 }
@@ -1892,15 +2021,13 @@ tRect cRGBTitleMenuItem::preRender()
 
 INCLUDE_ASM("util/menu", render__17cRGBTitleMenuItemG5tRect);
 #ifdef SKIP_ASM
-// 61.6%: SSX Tricky's source, not yet checked against this game's assembly.
 // The caption and a swatch of the colour at the right edge.
 void cRGBTitleMenuItem::render(tRect rect)
 {
     textRender(rect, Caption, 0, 0);
-    cPS2GraphicsMan* graphics = D_00337C58->Unknown724;
     D_0028AD30.func_00168720(*Color);
-    graphics->SetTexture(-1, 0);
-    graphics->func_001E9418(0);
+    D_00295E90.func_0011ECD8(-1, 1);
+    D_00295E90.func_0011ED48(0);
     D_0028AD30.func_00193018(tRect(rect.X + rect.W - 0x21, rect.Y + 4, 0x17, 0x17));
 }
 #endif
@@ -1917,15 +2044,50 @@ INCLUDE_ASM("util/menu", func_00193018__14cUnknown337FE8RC5tRect);
 INCLUDE_ASM("util/menu", func_00193040__14cUnknown337FE8G4tRGBf);
 
 
-INCLUDE_ASM("util/menu", func_00193050);
+INCLUDE_ASM("util/menu", func_00193050__14cUnknown337FE8RC4tRGB);
+#ifdef SKIP_ASM
+// A copy of the function that sets the colour from a tRGB; nothing calls it.
+void cUnknown337FE8::func_00193050(const tRGB& colour)
+{
+    func_00168A48(colour.R, colour.G, colour.B);
+}
+#endif
 
-INCLUDE_ASM("util/menu", func_00193060);
+INCLUDE_ASM("util/menu", func_00193060__14cUnknown295E90ii);
+#ifdef SKIP_ASM
+void cUnknown295E90::func_00193060(int textureId, int context)
+{
+    if (textureId < 0) {
+        D_002913B0.func_001C5048(-1, context);
+    } else {
+        D_002913B0.func_001C5048(textureId, context);
+    }
+}
+#endif
 
-INCLUDE_ASM("util/menu", func_00193080);
+INCLUDE_ASM("util/menu", func_00193080__14cUnknown295E90i);
+#ifdef SKIP_ASM
+void cUnknown295E90::func_00193080(int layer)
+{
+    D_002913B0.func_001C52E8(layer);
+}
+#endif
 
-INCLUDE_ASM("util/menu", func_00193090);
+INCLUDE_ASM("util/menu", func_00193090__14cUnknown295E90iif);
+#ifdef SKIP_ASM
+void cUnknown295E90::func_00193090(int value, int value2, float f)
+{
+    D_002913B0.func_001C5238(value, value2, f, 1);
+}
+#endif
 
-INCLUDE_ASM("util/menu", func_001930A0);
+INCLUDE_ASM("util/menu", func_001930A0__14cUnknown295E90i);
+#ifdef SKIP_ASM
+void cUnknown295E90::func_001930A0(int value)
+{
+    D_002913B0.func_001C5148(value, 1);
+}
+#endif
 
 INCLUDE_ASM("util/menu", _$_10cErrorMenu);
 
@@ -1949,80 +2111,113 @@ INCLUDE_ASM("util/menu", _$_19cExpandMenuItemMenu);
 
 INCLUDE_ASM("util/menu", _$_14cColorMenuItem);
 
-INCLUDE_ASM("util/menu", func_001931D8);
+INCLUDE_ASM("util/menu", _$_15cStringMenuItem);
 
-INCLUDE_ASM("util/menu", func_001931E0);
+INCLUDE_ASM("util/menu", setValueScale__14cAngleMenuItemff);
 
-INCLUDE_ASM("util/menu", func_001931F0);
+INCLUDE_ASM("util/menu", setCaption__14cAngleMenuItemPCc);
 
-INCLUDE_ASM("util/menu", func_001931F8);
+INCLUDE_ASM("util/menu", setMinMax__14cAngleMenuItemff);
 
-INCLUDE_ASM("util/menu", func_00193208);
+INCLUDE_ASM("util/menu", setValue__14cAngleMenuItemPf);
 
-INCLUDE_ASM("util/menu", func_00193210);
+INCLUDE_ASM("util/menu", _$_14cAngleMenuItem);
 
-INCLUDE_ASM("util/menu", func_00193218);
+INCLUDE_ASM("util/menu", setValueScale__14cFloatMenuItemff);
 
-INCLUDE_ASM("util/menu", func_00193228);
+INCLUDE_ASM("util/menu", setCaption__14cFloatMenuItemPCc);
 
-INCLUDE_ASM("util/menu", func_00193230);
+INCLUDE_ASM("util/menu", setMinMax__14cFloatMenuItemff);
 
-INCLUDE_ASM("util/menu", func_00193240);
+INCLUDE_ASM("util/menu", setValue__14cFloatMenuItemPf);
 
-INCLUDE_ASM("util/menu", func_00193248);
+INCLUDE_ASM("util/menu", _$_14cFloatMenuItem);
 
-INCLUDE_ASM("util/menu", func_00193250);
+INCLUDE_ASM("util/menu", setCaption__12cIntMenuItemPCc);
 
-INCLUDE_ASM("util/menu", func_00193258);
+INCLUDE_ASM("util/menu", setValue__12cIntMenuItemPi);
 
-INCLUDE_ASM("util/menu", func_00193260);
+INCLUDE_ASM("util/menu", _$_12cIntMenuItem);
 
 INCLUDE_ASM("util/menu", _$_14cSpaceMenuItem);
 
-INCLUDE_ASM("util/menu", func_00193270);
+INCLUDE_ASM("util/menu", setStateText__13cNullMenuItemPCc);
 
-INCLUDE_ASM("util/menu", func_00193278);
+INCLUDE_ASM("util/menu", setCaption__13cNullMenuItemPCc);
 
 INCLUDE_ASM("util/menu", _$_13cNullMenuItem);
 
-INCLUDE_ASM("util/menu", func_00193288);
+INCLUDE_ASM("util/menu", setCaption__16cCommandMenuItemPCc);
 
-INCLUDE_ASM("util/menu", func_00193290);
+INCLUDE_ASM("util/menu", setStateText__16cCommandMenuItemPCc);
 
-INCLUDE_ASM("util/menu", func_00193298);
+INCLUDE_ASM("util/menu", _$_16cCommandMenuItem);
 
-INCLUDE_ASM("util/menu", func_001932A0);
+INCLUDE_ASM("util/menu", setCaption__12cPopMenuItemPCc);
 
 INCLUDE_ASM("util/menu", _$_12cPopMenuItem);
 
-INCLUDE_ASM("util/menu", func_001932B0);
+INCLUDE_ASM("util/menu", setMenu__12cSubMenuItemP5cMenu);
 
-INCLUDE_ASM("util/menu", func_001932B8);
+INCLUDE_ASM("util/menu", _$_12cSubMenuItem);
 
-INCLUDE_ASM("util/menu", func_001932C0);
+INCLUDE_ASM("util/menu", setCaption__13cEnumMenuItemPCc);
 
-INCLUDE_ASM("util/menu", func_001932C8);
+INCLUDE_ASM("util/menu", setEnum__13cEnumMenuItemPi);
 
-INCLUDE_ASM("util/menu", func_001932D0);
+INCLUDE_ASM("util/menu", setEnumTags__13cEnumMenuItemiPC11tCFMEnumTag);
 
-INCLUDE_ASM("util/menu", func_001932E0);
+INCLUDE_ASM("util/menu", _$_13cEnumMenuItem);
 
-INCLUDE_ASM("util/menu", func_001932E8);
+INCLUDE_ASM("util/menu", setCaption__13cBoolMenuItemPCc);
 
-INCLUDE_ASM("util/menu", func_001932F0);
+INCLUDE_ASM("util/menu", setValue__13cBoolMenuItemPb);
 
-INCLUDE_ASM("util/menu", func_001932F8);
+INCLUDE_ASM("util/menu", _$_13cBoolMenuItem);
 
-INCLUDE_ASM("util/menu", func_00193300);
+INCLUDE_ASM("util/menu", getFont__9cMenuItem);
 
-INCLUDE_ASM("util/menu", func_00193310);
+INCLUDE_ASM("util/menu", getFont__5cMenu);
 
-INCLUDE_ASM("util/menu", func_00193320);
+INCLUDE_ASM("util/menu", getID__9cMenuItem);
 
-INCLUDE_ASM("util/menu", func_00193328);
+INCLUDE_ASM("util/menu", setID__9cMenuItemi);
 
-INCLUDE_ASM("util/menu", func_00193330);
+INCLUDE_ASM("util/menu", func_00193330__FPv);
+#ifdef SKIP_ASM
+// The same code as operator delete, once more: the block goes back to the pool it lies in.
+void func_00193330(void* block)
+{
+    if (isInPool(&D_00298590, block)) {
+        func_002108C0(&D_00298590, block);
+    } else if (isInPool(&D_0028AC20, block)) {
+        func_002108C0(&D_0028AC20, block);
+    } else {
+        func_0023A998(block);
+    }
+}
+#endif
 
-INCLUDE_ASM("util/menu", func_00193398);
+INCLUDE_ASM("util/menu", func_00193398__14cUnknown337FE8ffff);
+#ifdef SKIP_ASM
+void cUnknown337FE8::func_00193398(float a, float r, float g, float b)
+{
+    ASSERT(r <= 1.0f && g <= 1.0f && b <= 1.0f);
+    Colour.A = a;
+    Colour.R = r;
+    Colour.G = g;
+    Colour.B = b;
+}
+#endif
 
-INCLUDE_ASM("util/menu", func_001933D8);
+INCLUDE_ASM("util/menu", func_001933D8__14cUnknown337FE8fff);
+#ifdef SKIP_ASM
+void cUnknown337FE8::func_001933D8(float r, float g, float b)
+{
+    ASSERT(r <= 1.0f && g <= 1.0f && b <= 1.0f);
+    Colour.A = 1.0f;
+    Colour.R = r;
+    Colour.G = g;
+    Colour.B = b;
+}
+#endif

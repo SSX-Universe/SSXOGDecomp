@@ -23,6 +23,7 @@ int REAL__MEM_free(void* block);
 struct tMemPool {
     /* 0x0 */ int Start;
     /* 0x4 */ int Size;
+    /* 0x8 */ char Unknown08[0x1B8]; // the rest of the header; it also keeps this game's pools out of small data
 };
 extern struct tMemPool D_00345E48;
 

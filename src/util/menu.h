@@ -8,6 +8,7 @@
 #pragma interface
 
 #include "common.h"
+#include "bxassert.h"
 #include "render/ps2graphicsman.h"
 
 class cMenu;
@@ -140,11 +141,11 @@ public:
     void renderDownArrow(const tRect& rect);
 
     /* 0x000 */ int Unknown000; // the graphics manager's draw layer, kept while the menu draws
-    /* 0x004 */ cMenuSys* MenuSys;
-    /* 0x008 */ int NumItems;
-    /* 0x00C */ int FocusItem;
-    /* 0x010 */ int TopItem;
-    /* 0x014 */ cMenuItem* Items[64];
+    /* 0x004 */ int NumItems;
+    /* 0x008 */ int FocusItem;
+    /* 0x00C */ int TopItem;
+    /* 0x010 */ cMenuItem* Items[64];
+    /* 0x110 */ cMenuSys* MenuSys;
     /* 0x114 */ // vtable pointer
 };
 
@@ -466,7 +467,20 @@ public:
     /* 0x38 */ cFont* Font; // descriptive name
 };
 
-inline cFont* cMenuItem::getFont() { return Menu->MenuSys->Font; }
-inline cFont* cMenu::getFont() { return MenuSys->Font; }
+inline cFont* cMenu::getFont()
+{
+    ASSERT(MenuSys);
+    return MenuSys->Font;
+}
+
+// The font is read before the menu system pointer is tested: with the test first (as in cMenu::getFont, whose own
+// copy needs it first), the registers of the callers differ.
+inline cFont* cMenuItem::getFont()
+{
+    cMenuSys* menuSys = Menu->MenuSys;
+    cFont* f = menuSys->Font;
+    ASSERT(menuSys);
+    return f;
+}
 
 #endif /* UTIL_MENU_H */
