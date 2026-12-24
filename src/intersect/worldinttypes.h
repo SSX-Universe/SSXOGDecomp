@@ -62,7 +62,7 @@ public:
     virtual void UnTransform() = 0;
     // The hit parameter this test prefers when several hits are found; negative for any hit.
     virtual float GetIdealParam() const = 0;
-    virtual bool func_0025D7A8(const t4Vector& normal, float t);
+    virtual bool func_0021B948(const t4Vector& normal, float t);
     virtual bool IsTriInt(const t4Vector& p0, const t4Vector& p1, const t4Vector& p2, const t4Vector& normal,
                           t4Vector& point, t4Vector& hitNormal, float& param) const = 0;
     virtual bool Is2SidedTriInt(const t4Vector& p0, const t4Vector& p1, const t4Vector& p2, const t4Vector& normal,

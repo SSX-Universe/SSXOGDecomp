@@ -60,7 +60,7 @@ public:
     virtual void Transform(const t4Matrix& matrix);
     virtual void UnTransform();
     virtual float GetIdealParam() const;
-    virtual bool func_0025D7A8(const t4Vector& normal, float t);
+    virtual bool func_0021B948(const t4Vector& normal, float t);
     virtual bool IsTriInt(const t4Vector& p0, const t4Vector& p1, const t4Vector& p2, const t4Vector& normal,
                           t4Vector& point, t4Vector& hitNormal, float& param) const;
     virtual bool Is2SidedTriInt(const t4Vector& p0, const t4Vector& p1, const t4Vector& p2, const t4Vector& normal,
@@ -68,10 +68,12 @@ public:
     virtual bool IsSphTreeInt(bxSphereTree* tree, t4Vector* point, t4Vector* hitNormal, float* param) const;
     virtual bool IsBoxInt(const t3Vector& bMin, const t3Vector& bMax, t4Vector* point, t4Vector* hitNormal,
                           float* param) const;
+    // This game's slot 9, an empty function (0x21BDA0); Tricky's class has none here.
+    virtual void func_0021BDA0();
     // The last slot: cWorldIntersectType has no virtual destructor.
     virtual ~cWorldBoarder();
-    void func_00257C80(int value);
-    void func_00257C88(const t4Vector& vector);
+    void func_0021BD20(int value);
+    void func_0021BD28(const t4Vector& vector);
     void setUnknown2E0(const t4Vector& vector)
     {
         Unknown2D0 = 1;
