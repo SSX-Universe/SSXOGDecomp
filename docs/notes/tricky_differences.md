@@ -730,14 +730,13 @@ these first when a ported function is a near-match.
 
 ## Added from game data, world loading and the replay's objects (2026-12-25)
 
-197. **To clean up: constructors called through `asm` aliases.** `restoreObject` in `replay/replay.cpp` matches, but it
-     calls each node class's constructor by alias on memory it allocates; the original wrote `new cXNode(bucket,
-     data)`. The same goes for every other alias of a C++ function: the bytes are right, the source isn't. Include the
-     class headers and write the real expression.
+197. **No `asm` alias of a C++ function is left** (2026-12-25), and none should come back: the bytes can be right while
+     the source isn't. `restoreObject` in `replay/replay.cpp` is written with `new (...) cXNode(bucket, data)` and
+     matches.
 198. **`cUnknown1956B0`** (replay): 128 frame ticks, the slot count at 0x208, 16 slots, the last pointer at 0x24C.
      `tIntersectInfo::Inst` (0x38) is a `tInstanceId`; `_Unknown/tu_00257DC0.h` still says a pointer. The controller
-     node's slot `func_00122C18` takes a matrix to fill. `MEM_copy` returns its destination (`include/string.h` says
-     `void`).
+     node's slot `func_00122C18` takes a matrix to fill. `MEM_copy` stays `void`: declaring it `void*`
+     loses about fifteen matches and three wrappers tail-jump to it; `func_00156E18` is the open case.
 
 ## Added from the sweep of small functions and the texture code (2026-12-25)
 
@@ -749,3 +748,11 @@ these first when a ported function is a near-match.
      Their code is retail's.
 201. **`render/bxps2tex`** follows Tricky's source closely (`AddTexture`, the draw state functions). The exception is
      `func_001D0DF8`, the GS memory layout: no swizzle pass at the end and another switch for the filter settings.
+
+## Added from world code, second pass (2026-12-25)
+
+202. **`main/game.h`'s `tAIUnknown24` and `cAIUnknown2C` are still Tricky's layouts**: this game has 18 surfaces (0x60
+     bytes each) and a 0x7C-byte course record. The settings functions `func_0021AA98` and `func_0021BE10` use local
+     structs with this game's; they want to be the shared ones.
+203. **A stand-in class for calling a node's virtual needs `char [8]` before its virtuals**: the vtable pointer is at 8.
+     One such call read it at 0.

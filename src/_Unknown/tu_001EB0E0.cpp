@@ -49,7 +49,7 @@ struct tUnknown1EBB68 {
 extern "C" {
 void* func_0023C088(void* file, const char* tag);
 int func_0025BF10(const char* a, const char* b, int length);
-char* func_001EB900(char* data);
+char* func_001EB900(char* data, float scale);
 char* func_001EB5D8(char* data, float scale);
 char* func_001EB7C0(char* data, float scale);
 }
@@ -67,6 +67,32 @@ struct tUnknown1EB2A0Name { // "plr": three bytes are copied
 };
 extern tUnknown1EB2A0Name D_002C54D0[];
 char* func_001EBA48(char* data, float scale);
+// The length of a packet, from a tag of a chain (descriptive names).
+static inline int tagQwords(unsigned long tag) { return static_cast<int>(tag) & 0xFFFF; }
+static inline int tagId(unsigned long tag) { return static_cast<int>(tag >> 28) & 7; }
+// Makes the chain's link relative to the chain's start an address.
+static inline void relocateTag(char* data, const char* start)
+{
+    unsigned long tag = *reinterpret_cast<unsigned long*>(data);
+    unsigned long address = reinterpret_cast<unsigned long>(start) + static_cast<int>(tag >> 32);
+    *reinterpret_cast<unsigned long*>(data) = address << 32 | (tag & 0xFFFF0000u);
+}
+static inline float* scaleVertices(float* vertex, int count, float scale)
+{
+    for (int j = 0; j < count; j++) {
+        vertex[0] *= scale;
+        vertex[1] *= scale;
+        vertex[2] *= scale;
+        vertex += 3;
+    }
+    return vertex;
+}
+// The bytes a packet of vertex data takes, with its header.
+static inline int packetBytes(int bytes)
+{
+    return bytes % 16 ? bytes / 16 * 16 + 0x40 : bytes / 16 * 16 + 0x30;
+}
+
 // A model loaded from a file (descriptive names): the file's 0x40-byte header, and a copy of its data with the
 // entries and vertex arrays the header's offsets point to. The same class as tu_001EC068's tUnknown1EC068.
 struct tUnknown1EBC68Header {
@@ -216,10 +242,120 @@ int tUnknown1EB0E0::func_001EB548(const char* tag)
 #endif
 
 INCLUDE_ASM("_Unknown/tu_001EB0E0", func_001EB5D8);
+#ifdef SKIP_ASM
+// Scales the positions of a chain of packets that carry colours and a second array before them, and relocates the
+// links; returns where the chain ends (descriptive reading).
+// 54.53%: registers, the packet-length arithmetic and the assertions operands
+char* func_001EB5D8(char* data, float scale)
+{
+    char* start = data;
+    int done = 0;
+    do {
+        unsigned long tag = *reinterpret_cast<unsigned long*>(data);
+        ASSERT(tagId(tag) == 1);
+        data += 0x10;
+        int count = 0;
+        int blocks = *reinterpret_cast<int*>(data + 0x20);
+        const int* header = reinterpret_cast<const int*>(data + 0x30);
+        for (int i = 0; i < blocks; i++) {
+            count += header[0];
+            header += 4;
+        }
+        data += tagQwords(tag) * 16;
+        unsigned long second = *reinterpret_cast<unsigned long*>(data);
+        ASSERT(tagId(second) == 1);
+        int qwords = tagQwords(second);
+        data += 0x10;
+        for (int i = 0; i < count; i++) {
+        }
+        char* normals = data + packetBytes(count * 4);
+        float* vertex = reinterpret_cast<float*>(normals + packetBytes(count * 6) + 0x30);
+        scaleVertices(vertex, count, scale);
+        data += qwords * 16;
+        relocateTag(data, start);
+        data += 0x10;
+        unsigned long end = *reinterpret_cast<unsigned long*>(data);
+        if (tagId(end) == 6) {
+            data += 0x10 + tagQwords(end) * 16;
+            done = 1;
+        }
+    } while (!done);
+    return data;
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001EB0E0", func_001EB7C0);
+#ifdef SKIP_ASM
+// The same for a chain whose first packet lists strips: each entry gives how many positions to scale and how many
+// to pass over.
+// 52.14%: registers, the packet-length arithmetic and the assertions operands
+char* func_001EB7C0(char* data, float scale)
+{
+    char* start = data;
+    int done = 0;
+    do {
+        unsigned long tag = *reinterpret_cast<unsigned long*>(data);
+        ASSERT(tagId(tag) == 3);
+        data += 0x10;
+        int blocks = *reinterpret_cast<int*>(data + 0x20);
+        const int* header = reinterpret_cast<const int*>(data + 0x30);
+        float* vertex = reinterpret_cast<float*>(data + 0x30 + blocks * 16 + 0x30);
+        for (int i = 0; i < blocks; i++) {
+            int scaled = header[1];
+            int passed = header[2];
+            header += 4;
+            vertex = scaleVertices(vertex, scaled, scale) + passed * 3;
+        }
+        data += tagQwords(tag) * 16;
+        relocateTag(data, start);
+        data += 0x10;
+        unsigned long end = *reinterpret_cast<unsigned long*>(data);
+        if (tagId(end) == 6) {
+            data += 0x10 + tagQwords(end) * 16;
+            done = 1;
+        }
+    } while (!done);
+    return data;
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001EB0E0", func_001EB900);
+#ifdef SKIP_ASM
+// The same for a chain whose second packet holds only positions.
+// 60.84%: registers, the packet-length arithmetic and the assertions operands
+char* func_001EB900(char* data, float scale)
+{
+    char* start = data;
+    int done = 0;
+    do {
+        unsigned long tag = *reinterpret_cast<unsigned long*>(data);
+        ASSERT(tagId(tag) == 1);
+        data += 0x10;
+        int count = 0;
+        int blocks = *reinterpret_cast<int*>(data + 0x20);
+        const int* header = reinterpret_cast<const int*>(data + 0x30);
+        for (int i = 0; i < blocks; i++) {
+            count += header[0];
+            header += 4;
+        }
+        data += tagQwords(tag) * 16;
+        unsigned long second = *reinterpret_cast<unsigned long*>(data);
+        ASSERT(tagId(second) == 3);
+        int qwords = tagQwords(second);
+        data += 0x10;
+        scaleVertices(reinterpret_cast<float*>(data + 0x30), count, scale);
+        data += qwords * 16;
+        relocateTag(data, start);
+        data += 0x10;
+        unsigned long end = *reinterpret_cast<unsigned long*>(data);
+        if (tagId(end) == 6) {
+            data += 0x10 + tagQwords(end) * 16;
+            done = 1;
+        }
+    } while (!done);
+    return data;
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001EB0E0", func_001EBA48__FPcf);
 #ifdef SKIP_ASM
@@ -273,7 +409,7 @@ void tUnknown1EBB68::func_001EBB68(int base, float scale)
     Unknown18 = base + Unknown18;
     if (Flags & 0x10) {
         if (Flags & 1) {
-            char* end = func_001EB900(reinterpret_cast<char*>(Unknown0C));
+            char* end = func_001EB900(reinterpret_cast<char*>(Unknown0C), scale);
             ASSERT(end == reinterpret_cast<char*>(Unknown10));
         }
         if (Flags & 2) {

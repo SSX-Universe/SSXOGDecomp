@@ -45,9 +45,11 @@ struct tUnknownView {
     cUnknown295E90::tView Views[4];
     int View;
 };
-struct tUnknownDtor { // the table pointer at 0x18
-    char Unknown00[0x18];
-    void* VTable;
+// This unit's copy of cBackdropOverlay's inline destructor (the table it stores is D_002B6168, that class's). A unit
+// cannot give a destructor a second name, so the copy has a class of its own here.
+class cUnknown1E6488 : public cScreenOverlay {
+public:
+    virtual ~cUnknown1E6488();
 };
 struct tUnknown1E64F0 {
     char Unknown00[0x18];
@@ -70,10 +72,7 @@ struct tUnknownPad { // what D_002C5128 points to
     }
 };
 extern void* D_002B7D20[];
-extern void* D_002B6168[];
 extern "C" {
-void func_001B7158(void* object, int flags) asm("_$_16cBackdropOverlay");
-void func_001B71E0(void* object, int flags) asm("_$_14cScreenOverlay");
 void func_00131848(cUnknown295E90* manager);
 }
 struct tUnknownColour {
@@ -805,13 +804,9 @@ void cReplayControlOverlay::func_001E6478()
 }
 #endif
 
-INCLUDE_ASM("ui/replayoverlay", func_001E6488__FP12tUnknownDtori);
+INCLUDE_ASM("ui/replayoverlay", _$_14cUnknown1E6488);
 #ifdef SKIP_ASM
-void func_001E6488(tUnknownDtor* object, int flags)
-{
-    object->VTable = D_002B6168;
-    func_001B71E0(object, flags);
-}
+cUnknown1E6488::~cUnknown1E6488() {}
 #endif
 
 INCLUDE_ASM("ui/replayoverlay", func_001E64A0__14tUnknown1E64B0);

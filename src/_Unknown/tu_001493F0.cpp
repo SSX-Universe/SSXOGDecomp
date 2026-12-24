@@ -6,6 +6,7 @@
 #include "math/vector.h"
 #include "bxassert.h"
 #include "math/eamath.h"
+#include "math/matrix3.h"
 #include "sound/bxaudio.h"
 
 extern cBXAudio* D_002C56E8; // the sound system object
@@ -255,6 +256,73 @@ extern "C" void func_00148848(void* states, cBxReplayFrame* frame);
 int func_00149E40(int a, int b, int c, int d, int e, int f, int g);
 unsigned int func_002109E0(); // a random number
 extern "C" void func_0014CB38(cUnknown151980* self);
+
+// One joint's three angles, as a clip's frames hold them (descriptive names).
+struct tJointAngles {
+    short X;
+    short Y;
+    short Z;
+};
+extern tJointAngles D_002C66A0[];
+
+// The members of a clip state (cUnknown149138) that the pose blend reads and writes (descriptive names).
+struct tPoseState {
+    /* 0x000 */ char Unknown000[0x14];
+    /* 0x014 */ float Heading;
+    /* 0x018 */ char Unknown018[0x4];
+    /* 0x01C */ char JointCount;
+    /* 0x020 */ char Unknown020[0xC];
+    /* 0x02C */ int HasExtras;
+    /* 0x030 */ cUnknown149138* Unknown30;
+    /* 0x034 */ cUnknown149138* Next;
+    /* 0x038 */ tJointAngles Joints[22];
+    /* 0x0BC */ t3Vector Extras[22];
+    /* 0x1C4 */ t3Vector Position;
+    /* 0x1D0 */ char Unknown1D0[0x18];
+    /* 0x1E8 */ float Times[3];
+    /* 0x1F4 */ float Weights[3];
+    /* 0x200 */ char Unknown200[0xC];
+    /* 0x20C */ int Mirrored;
+};
+
+// A clip as the pose blend reads it: its layers' frames follow the header pointer.
+class tUnknownClipEntries : public cUnknownClip {
+public:
+    /* 0x0C */ cUnknown147658* Entries[1];
+};
+
+// The rider's model object (_Unknown/tu_001EC068): its two methods that bracket the posing.
+class tUnknown1EE3E8 {
+public:
+    void func_001EE548();
+    void func_001EE588();
+};
+extern "C" void func_001EA840(void* joint, cUnknown149138* state);
+
+// What func_0014CB38 hands the pose blend: a state and its layers' clips.
+struct tPoseBlend {
+    /* 0x00 */ tPoseState* State;
+    /* 0x04 */ cUnknown149138* Unknown04;
+    /* 0x08 */ cUnknown149138* Unknown08;
+    /* 0x0C */ int Count;
+    /* 0x10 */ cUnknown147658* Entries[3];
+};
+
+extern "C" void func_00147670(cUnknown147658* state, float time, char** frameOut, char** rootOut, char** extraOut);
+
+static inline t3Vector blendVectors(const t3Vector& a, float aWeight, const t3Vector& b, float bWeight)
+{
+    return a * aWeight + b * bWeight;
+}
+
+// The rotation part of a matrix.
+static inline t3Matrix rotationOf(const t4Matrix& m)
+{
+    return t3Matrix(m.Rows[0].Vector.X, m.Rows[1].Vector.X, m.Rows[2].Vector.X, m.Rows[0].Vector.Y,
+                    m.Rows[1].Vector.Y, m.Rows[2].Vector.Y, m.Rows[0].Vector.Z, m.Rows[1].Vector.Z,
+                    m.Rows[2].Vector.Z);
+}
+
 #endif
 
 INCLUDE_ASM("_Unknown/tu_001493F0", func_001493F0__Fiiiiiii);
@@ -1317,8 +1385,239 @@ extern "C" void func_0014C0F0(cUnknown151980* self)
 #endif
 
 INCLUDE_ASM("_Unknown/tu_001493F0", func_0014C1D0);
+#ifdef SKIP_ASM
+// Blends the clips of a layered state into one pose (the joints' angles, the extra offsets and the root's position),
+// turns the root by the heading and, for a mirrored state, swaps the pose's sides.
+// 79.00%: registers and the vector temporaries
+extern "C" void func_0014C1D0(tPoseBlend* blend)
+{
+    int count = blend->Entries[0]->Unknown08->Unknown0C >> 19 & 0x1F;
+    int bytes = count * 6;
+    int mirrored = blend->State->Mirrored;
+    blend->State->JointCount = count;
+    char* frame;
+    char* root;
+    char* extra;
+    func_00147670(blend->Entries[0], blend->State->Times[0], &frame, &root, &extra);
+    blend->State->Position = *reinterpret_cast<t3Vector*>(frame);
+    if (extra) {
+        MEM_copy(blend->State->Extras, extra, count * sizeof(t3Vector));
+        blend->State->HasExtras = 1;
+    }
+    MEM_copy(D_002C66A0, root, bytes);
+    float total = blend->State->Weights[0];
+    for (int i = 1; i < blend->Count; i++) {
+        float weight = blend->State->Weights[i];
+        if (weight != 0.0f) {
+            func_00147670(blend->Entries[i], blend->State->Times[i], &frame, &root, &extra);
+            float sum = weight + total;
+            float inverse = 1.0f / sum;
+            float kept = total * inverse;
+            float added = weight * inverse;
+            total = sum;
+            if (extra) {
+                const t3Vector* offsets = reinterpret_cast<const t3Vector*>(extra);
+                for (int j = 0; j < count; j++) {
+                    blend->State->Extras[j] = blendVectors(offsets[j], added, blend->State->Extras[j], kept);
+                }
+                blend->State->HasExtras = 1;
+            }
+            func_001EA570(D_002C66A0, root, count, added);
+            blend->State->Position = blendVectors(*reinterpret_cast<t3Vector*>(frame), added, blend->State->Position, kept);
+            if (weight == 1.0f) {
+                break;
+            }
+        }
+    }
+    if (static_cast<int>(blend->Entries[0]->Unknown08->Unknown0C >> 24 & 0x1F) < 2) {
+        float turns = blend->State->Heading * 2607.5945f + 0.5f;
+        float whole = static_cast<float>(static_cast<int>(turns));
+        if (turns < whole) {
+            whole -= 1.0f;
+        }
+        D_002C66A0[0].Z += static_cast<int>(whole) & 0x3FFF;
+    }
+    t4Matrix matrix(1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f);
+    t4Vector axis(0.0f, 0.0f, 1.0f, 0.0f);
+    matrix.rotate(axis, blend->State->Heading);
+    t3Matrix turn = rotationOf(matrix);
+    blend->State->Position = turn * blend->State->Position;
+    if (mirrored == 1 && static_cast<int>(blend->Entries[0]->Unknown08->Unknown0C >> 24 & 0x1F) < 2) {
+        tJointAngles* joints = blend->State->Joints;
+        tJointAngles* source = D_002C66A0;
+        joints[0].X = source[0].X;
+        blend->State->Position.Vector.Y = -blend->State->Position.Vector.Y;
+        joints[0].Y = -source[0].Y;
+        joints[0].Z = -0x2000 - source[0].Z;
+        if (count != 1) {
+            {
+                tJointAngles& to = joints[1];
+                to.X = -0x2000 - source[1].X;
+                to.Y = source[1].Y;
+                to.Z = -0x2000 - source[1].Z;
+            }
+            {
+                tJointAngles& to = joints[2];
+                to.X = -source[2].X;
+                to.Y = -source[2].Y;
+                to.Z = source[2].Z;
+            }
+            {
+                tJointAngles& to = joints[3];
+                to.X = -source[3].X;
+                to.Y = -source[3].Y;
+                to.Z = source[3].Z;
+            }
+            {
+                tJointAngles& to = joints[4];
+                to.X = -source[4].X;
+                to.Y = -source[4].Y;
+                to.Z = source[4].Z;
+            }
+            {
+                tJointAngles& to = joints[5];
+                to.X = -0x2000 - source[9].X;
+                to.Y = -source[9].Y;
+                to.Z = source[9].Z;
+            }
+            {
+                tJointAngles& to = joints[6];
+                to.X = 0x2000 - source[10].X;
+                to.Y = source[10].Y;
+                to.Z = -source[10].Z;
+            }
+            {
+                tJointAngles& to = joints[7];
+                to.X = -source[11].X;
+                to.Y = -source[11].Y;
+                to.Z = source[11].Z;
+            }
+            {
+                tJointAngles& to = joints[8];
+                to.X = -source[12].X;
+                to.Y = -source[12].Y;
+                to.Z = source[12].Z;
+            }
+            {
+                tJointAngles& to = joints[9];
+                to.X = -0x2000 - source[5].X;
+                to.Y = -source[5].Y;
+                to.Z = source[5].Z;
+            }
+            {
+                tJointAngles& to = joints[10];
+                to.X = 0x2000 - source[6].X;
+                to.Y = source[6].Y;
+                to.Z = -source[6].Z;
+            }
+            {
+                tJointAngles& to = joints[11];
+                to.X = -source[7].X;
+                to.Y = -source[7].Y;
+                to.Z = source[7].Z;
+            }
+            {
+                tJointAngles& to = joints[12];
+                to.X = -source[8].X;
+                to.Y = -source[8].Y;
+                to.Z = source[8].Z;
+            }
+            {
+                tJointAngles& to = joints[13];
+                to.X = 0x2000 - source[16].X;
+                to.Y = source[16].Y;
+                to.Z = 0x2000 - source[16].Z;
+            }
+            {
+                tJointAngles& to = joints[14];
+                to.X = -source[17].X;
+                to.Y = -source[17].Y;
+                to.Z = source[17].Z;
+            }
+            {
+                tJointAngles& to = joints[15];
+                to.X = -source[18].X;
+                to.Y = -source[18].Y;
+                to.Z = source[18].Z;
+            }
+            {
+                tJointAngles& to = joints[16];
+                to.X = 0x2000 - source[13].X;
+                to.Y = source[13].Y;
+                to.Z = 0x2000 - source[13].Z;
+            }
+            {
+                tJointAngles& to = joints[17];
+                to.X = -source[14].X;
+                to.Y = -source[14].Y;
+                to.Z = source[14].Z;
+            }
+            {
+                tJointAngles& to = joints[18];
+                to.X = -source[15].X;
+                to.Y = -source[15].Y;
+                to.Z = source[15].Z;
+            }
+        }
+    } else {
+        MEM_copy(blend->State->Joints, D_002C66A0, bytes);
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001493F0", func_0014CB38);
+#ifdef SKIP_ASM
+// Poses the rider's model from the clips being played: each active clip state, layer by layer.
+// 69.73%: registers and the loop set-up
+extern "C" void func_0014CB38(cUnknown151980* self)
+{
+    tUnknown1EAC20* list = reinterpret_cast<tUnknown1EAC20*>(&self->Unknown20);
+    if (!list->func_001EAC78()) {
+        return;
+    }
+    ASSERT(list->func_001EAC78());
+    reinterpret_cast<tUnknown1EE3E8*>(self->Unknown1C + 0x6CC)->func_001EE548();
+    cUnknown149138* state;
+    cUnknown149138* next;
+    for (state = self->Unknown20.Head; state != self->Unknown20.end(); state = next) {
+        const tUnknownClipHeader* header = state->Unknown224[0]->Unknown08;
+        next = state->Next;
+        int layers = reinterpret_cast<const unsigned int*>(header)[3] >> 15 & 0xF;
+        int clips = state->Unknown1E4;
+        if (0.0f < *reinterpret_cast<const float*>(reinterpret_cast<const char*>(state) + 8) && layers != 0) {
+            for (int layer = 0; layer < layers; layer++) {
+                ASSERT(layer < 8);
+                state->Unknown2C = 0;
+                tPoseBlend blend;
+                blend.State = reinterpret_cast<tPoseState*>(state);
+                blend.Unknown04 = state->Unknown30;
+                blend.Unknown08 = state->Next;
+                blend.Count = 0;
+                unsigned int part = static_cast<tUnknownClipEntries*>(state->Unknown224[0])
+                                        ->Entries[layer]->Unknown08->Unknown0C >> 24 & 0x1F;
+                ASSERT(part < 0x11);
+                ASSERT(static_cast<int>(part) < 0x11);
+                char* model = self->Unknown1C + 0x6CC;
+                int index = reinterpret_cast<const int*>(self->Unknown1C + 0x6C98)[part];
+                if (index >= 0) {
+                    void* joint = model + 0x3E30 + index * 0x250;
+                    for (int i = 0; i < clips; i++) {
+                        ASSERT(i < 3);
+                        blend.Entries[i] =
+                            static_cast<tUnknownClipEntries*>(state->Unknown224[i])->Entries[layer];
+                        blend.Count = i + 1;
+                    }
+                    func_0014C1D0(&blend);
+                    func_001EA840(joint, state);
+                    blend.State->Unknown30 = blend.Unknown04;
+                    blend.State->Next = blend.Unknown08;
+                }
+            }
+        }
+    }
+    reinterpret_cast<tUnknown1EE3E8*>(self->Unknown1C + 0x6CC)->func_001EE588();
+}
+#endif
 
 #ifdef SKIP_ASM
 // The clips' descriptions, one for each case of the switch below (D_002AC2C0 is the first).
