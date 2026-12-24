@@ -18,11 +18,11 @@ INCLUDE_ASM("_Unknown/tu_00165A10", func_00165B08);
 
 INCLUDE_ASM("_Unknown/tu_00165A10", func_00165B28);
 
-INCLUDE_ASM("_Unknown/tu_00165A10", func_00165B58);
+INCLUDE_ASM("_Unknown/tu_00165A10", __14cUnknown165B58);
 
-INCLUDE_ASM("_Unknown/tu_00165A10", func_00165D08);
+INCLUDE_ASM("_Unknown/tu_00165A10", _$_14cUnknown165B58);
 
-INCLUDE_ASM("_Unknown/tu_00165A10", func_00165F18);
+INCLUDE_ASM("_Unknown/tu_00165A10", func_00165F18__14cUnknown165B58);
 
 INCLUDE_ASM("_Unknown/tu_00165A10", func_00166208);
 

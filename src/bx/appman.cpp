@@ -107,6 +107,12 @@ public:
 };
 extern cUnknown27A598 D_0027A598;
 
+// Descriptive name: an inline of the original, inferred from retail's two-step address.
+static inline tUnknownRaceSettings& getRace()
+{
+    return D_0027A598.Race;
+}
+
 // The thread that reads the pads and steps the loading screen once a frame (SSX Tricky's cPS2ExecutionMan is a
 // later, virtual version). Size 0x400C.
 class cUnknown1837F0 {
@@ -114,7 +120,7 @@ public:
     void func_001837F0();
     void func_001838B0();
     void func_001838E8(int read);
-    static void func_00183900(void* arg);
+    static int func_00183900(void* arg);
     int func_00183920(); // never returns
 
     /* 0x0000 */ char Stack[0x4000];
@@ -153,6 +159,13 @@ public:
     /* 0x0D00 */ cUnknown19AA08 Box;
     /* 0x214C */ char SaveData[0x1274];
 };
+
+static inline void setColour(tRGB& colour, float r, float g, float b)
+{
+    colour.R = r;
+    colour.G = g;
+    colour.B = b;
+}
 
 static inline float clampColour(float value, float max)
 {
@@ -242,6 +255,7 @@ int func_00183540(int cause)
 
 INCLUDE_ASM("bx/appman", func_001837F0__14cUnknown1837F0);
 #ifdef SKIP_ASM
+// 94.9%: the ThreadParam stores are scheduled in another order
 void cUnknown1837F0::func_001837F0()
 {
     Read = 0;
@@ -253,7 +267,7 @@ void cUnknown1837F0::func_001837F0()
     ThreadParam thread;
     memset(&thread, 0, sizeof(thread));
     thread.status = 0x10;
-    thread.entry = func_00183900;
+    thread.entry = reinterpret_cast<void (*)(void*)>(func_00183900);
     thread.stack = Stack;
     thread.stackSize = 0x4000;
     thread.gpReg = D_002C8FF0;
@@ -287,9 +301,9 @@ void cUnknown1837F0::func_001838E8(int read)
 
 INCLUDE_ASM("bx/appman", func_00183900__14cUnknown1837F0Pv);
 #ifdef SKIP_ASM
-void cUnknown1837F0::func_00183900(void* arg)
+int cUnknown1837F0::func_00183900(void* arg)
 {
-    static_cast<cUnknown1837F0*>(arg)->func_00183920();
+    return static_cast<cUnknown1837F0*>(arg)->func_00183920();
 }
 #endif
 
@@ -307,6 +321,7 @@ int cUnknown1837F0::func_00183920()
 
 INCLUDE_ASM("bx/appman", func_00183960__12cApplication);
 #ifdef SKIP_ASM
+// 77.1%: retail reads the accumulator, the rate and the counter before the first conversion
 void cApplication::func_00183960()
 {
     int before = EA::Math::floatToInt(Unknown6E4);
@@ -347,6 +362,7 @@ void cApplication::func_00183A08(int index)
 
 INCLUDE_ASM("bx/appman", Init__12cApplicationPCc);
 #ifdef SKIP_ASM
+// 98.3%: one delay slot at the Bezier Manager's fill (the rest are names of data)
 void cApplication::Init(const char* name)
 {
     printf("cApplication::Init(%s)\n", name);
@@ -390,6 +406,7 @@ void cApplication::Init(const char* name)
 
 INCLUDE_ASM("bx/appman", Purge__12cApplication);
 #ifdef SKIP_ASM
+// 98.0%: only names of data and string addresses differ in the listing, or one delay slot
 void cApplication::Purge()
 {
     printf("cApplication::Purge\n");
@@ -413,10 +430,12 @@ void cApplication::Purge()
 
 INCLUDE_ASM("bx/appman", Run__12cApplication);
 #ifdef SKIP_ASM
+// 86.0%: retail keeps the race settings' address for the whole loop and loads the track through it
 void cApplication::Run()
 {
     printf("cApplication::Run\n");
-    for (;;) {
+nextRace: // a goto loop: retail does not rotate it
+    {
         if (D_0027A598.Unknown1670 & 0x1B) {
             D_002795B8.func_00146D10();
             Unknown6F0 = new ("Front End", 0x80000000) cUnknown165B58;
@@ -425,9 +444,9 @@ void cApplication::Run()
             Unknown6F0 = 0;
             func_0018A308();
             D_002795B8.func_00146B60(0);
-            Unknown6F4 = new ("TrackLoadMan", 0x10) cUnknown2171B0(D_0027A598.Race.Track);
+            Unknown6F4 = new ("TrackLoadMan", 0x10) cUnknown2171B0(getRace().Track);
             if (quit) {
-                break;
+                return;
             }
         } else {
             D_0027A598.func_001543F0();
@@ -441,8 +460,8 @@ void cApplication::Run()
 
         unsigned int rider = 0x18;
         int found = 0;
-        for (int i = 0; i < D_0027A598.Race.NumRiders; i++) {
-            tUnknownRiderSetting& setting = D_0027A598.Race.Riders[i];
+        for (int i = 0; i < getRace().NumRiders; i++) {
+            tUnknownRiderSetting& setting = getRace().Riders[i];
             if (setting.Unknown54 >= 0 && setting.Rider < 8) {
                 unsigned int candidate = setting.Rider;
                 found++;
@@ -456,6 +475,7 @@ void cApplication::Run()
         }
         Unknown6F4 = new ("FELoadMan", 0x10) cUnknown217618(rider);
     }
+    goto nextRace;
 }
 #endif
 
@@ -473,6 +493,7 @@ void cApplication::func_00184088()
 
 INCLUDE_ASM("bx/appman", func_001840E0__12cApplication);
 #ifdef SKIP_ASM
+// 86.4%: the store of the size comes before the call, not in its delay slot
 void cApplication::func_001840E0()
 {
     if (Unknown50) {
@@ -505,6 +526,7 @@ void cApplication::func_00184180()
 
 INCLUDE_ASM("bx/appman", func_001841B8__12cApplicationi);
 #ifdef SKIP_ASM
+// 71.5%: the language is in another register (retail keeps a3 = this, v1 = the value)
 // The argument isn't used: the language is read from the member.
 void cApplication::func_001841B8(int language)
 {
@@ -547,6 +569,7 @@ void cApplication::func_00184218(int language)
 
 INCLUDE_ASM("bx/appman", __14cUnknown184250);
 #ifdef SKIP_ASM
+// 85.6%: retail keeps a discarded float to unsigned conversion of 128.0f; the clamps differ by one branch
 cUnknown184250::cUnknown184250()
 {
     D_00295E90.func_00168750(0);
@@ -567,7 +590,8 @@ cUnknown184250::cUnknown184250()
     tint.G = 1.0f;
     tint.B = 1.0f;
     setTint(tint);
-    static_cast<unsigned int>(128.0f); // retail converts it and stores a constant
+    // retail converts 128.0f, drops the result and stores a constant
+    D_002913B0.Unknown238 = static_cast<unsigned int>(128.0f);
     D_002913B0.Unknown238 = 0x80;
     State = 0;
     Timer = 0;
@@ -592,25 +616,19 @@ cUnknown184250::~cUnknown184250()
 
 INCLUDE_ASM("bx/appman", func_001844E8__14cUnknown184250);
 #ifdef SKIP_ASM
+// 86.1%: retail keeps a discarded float to unsigned conversion of 128.0f; the clamps differ by one branch
 void cUnknown184250::func_001844E8()
 {
     D_002852F8.func_001839D0(1);
     int steps = 0;
     while (!Done) {
-        if (D_00285290.GetInputs()) {
+        while (!Done && D_00285290.GetInputs()) {
             func_00184848();
             steps++;
-        } else {
-            if (Done) {
-                break;
-            }
-            if (steps && D_002913B0.func_001C3A08()) {
-                if (Done) {
-                    break;
-                }
-                func_00184F58();
-                steps = 0;
-            }
+        }
+        if (!Done && steps && D_002913B0.func_001C3A08() && !Done) {
+            func_00184F58();
+            steps = 0;
         }
     }
     while (!D_002913B0.func_001C3A08()) {
@@ -626,9 +644,7 @@ void cUnknown184250::func_001844E8()
     D_00295E90.func_0011ED48(3);
     D_00295E90.func_0011ECD8(-1, 1);
     tRGB black;
-    black.R = 0.0f;
-    black.G = 0.0f;
-    black.B = 0.0f;
+    setColour(black, 0.0f, 0.0f, 0.0f);
     D_0028AD30.func_00168720(black);
     D_0028AD30.func_0019F6D8(0.0f, 0.0f, 640.0f, 480.0f);
     D_00295E90.func_001689A8();
@@ -653,6 +669,7 @@ int cUnknown184250::func_001847C8()
 
 INCLUDE_ASM("bx/appman", func_00184848__14cUnknown184250);
 #ifdef SKIP_ASM
+// 75.4%: retail keeps a discarded float to unsigned conversion of 128.0f; the clamps differ by one branch
 void cUnknown184250::func_00184848()
 {
     Card.Update();
@@ -859,9 +876,7 @@ void cUnknown184250::func_00184F58()
     D_00295E90.func_0011ED48(3);
     D_00295E90.func_0011ECD8(Texture, 1);
     tRGB white;
-    white.R = 0.0f;
-    white.G = 0.0f;
-    white.B = 0.0f;
+    setColour(white, 0.0f, 0.0f, 0.0f);
     D_0028AD30.func_00168720(white);
     D_0028AD30.func_0019FB08(0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f);
     func_00185320();
@@ -880,6 +895,7 @@ void cApplication::func_00185178()
 
 INCLUDE_ASM("bx/appman", func_001851A8__14cUnknown184250i);
 #ifdef SKIP_ASM
+// 96.0%: retail keeps a discarded float to unsigned conversion of 128.0f; the clamps differ by one branch
 void cUnknown184250::func_001851A8(int state)
 {
     State = state;
@@ -892,27 +908,37 @@ void cUnknown184250::func_001851A8(int state)
         Timer = 0x4B;
         Card.CheckDevice();
         break;
-    case 2:
-        if (Card.IsAvailable(Card.Device)) {
-            func_001851A8(Card.IsFormatted(Card.Device) ? 3 : 0xC);
+    case 2: {
+        cPS2MemCard* card = &Card;
+        if (card->IsAvailable(card->Device)) {
+            int next = 0xC;
+            if (card->IsFormatted(card->Device)) {
+                next = 3;
+            }
+            func_001851A8(next);
         } else {
             func_001851A8(0x11);
         }
         break;
-    case 3:
-        Card.func_00210ED8(1);
-        Card.SaveDataSize = 0x1274;
-        Card.GetDir();
+    }
+    case 3: {
+        cPS2MemCard* card = &Card;
+        card->func_00210ED8(1);
+        card->SaveDataSize = 0x1274;
+        card->GetDir();
         break;
+    }
     case 5:
         Card.StartFileSlotRead(0);
         break;
-    case 8:
+    case 8: {
+        cPS2MemCard* card = &Card;
         Timer = 0x4B;
-        Card.func_00210ED8(0);
-        Card.SaveDataSize = 0x110000;
-        Card.GetDir();
+        card->func_00210ED8(0);
+        card->SaveDataSize = 0x110000;
+        card->GetDir();
         break;
+    }
     case 10:
         Unknown54 = 0;
         Timer = 0x4B;
@@ -932,6 +958,7 @@ void cUnknown184250::func_001851A8(int state)
 
 INCLUDE_ASM("bx/appman", func_00185320__14cUnknown184250);
 #ifdef SKIP_ASM
+// 80.1%: retail keeps a discarded float to unsigned conversion of 128.0f; the clamps differ by one branch
 void cUnknown184250::func_00185320()
 {
     Box.func_0019AE30();
@@ -1015,10 +1042,12 @@ void cUnknown184250::func_00185320()
 
 INCLUDE_ASM("bx/appman", func_001855B0__14cUnknown184250PCUsT1T1);
 #ifdef SKIP_ASM
+// 95.9%: retail keeps a discarded float to unsigned conversion of 128.0f; the clamps differ by one branch
 void cUnknown184250::func_001855B0(const unsigned short* title, const unsigned short* message,
                                    const unsigned short* footer)
 {
-    Box.func_0019AF40(112.0f, 96.0f, 416.0f, Font.MaxCharHeight * 4.0f);
+    float y = 96.0f;
+    Box.func_0019AF40(112.0f, y, 416.0f, Font.MaxCharHeight * 4.0f);
     if (title) {
         Box.func_0019AF58(title);
     }
@@ -1035,8 +1064,9 @@ void cUnknown184250::func_001855B0(const unsigned short* title, const unsigned s
     Box.func_0019AA58();
     if (footer) {
         float lineHeight = Font.MaxCharHeight * 1.8f;
-        float x = 320.0f - Font.textExtent(footer, 0, 1.0f) * 0.5f;
-        float y = (Box.func_0019B358() + 1) * static_cast<float>(Font.MaxCharHeight) + 96.0f;
+        float x = 320.0f;
+        x -= Font.textExtent(footer, 0, 1.0f) * 0.5f;
+        y += (Box.func_0019B358() + 1) * static_cast<float>(Font.MaxCharHeight);
         white.R = 1.0f;
         white.G = 1.0f;
         white.B = 1.0f;
@@ -1105,21 +1135,24 @@ INCLUDE_ASM("bx/appman", func_00185988__FPcUli);
 // Copies length bytes from distance bytes back and returns the end of the copy.
 char* func_00185988(char* dest, unsigned long distance, int length)
 {
+    char* end;
     if (distance < 4) {
-        char* end = dest + length;
+        end = dest + length;
         if (distance == 1) {
             memset(dest, static_cast<unsigned char>(dest[-1]), length);
         } else {
             func_00185960(dest, dest - static_cast<int>(distance), length);
         }
-        return end;
+    } else {
+        end = func_001858E0(dest, dest - static_cast<int>(distance), length);
     }
-    return func_001858E0(dest, dest - static_cast<int>(distance), length);
+    return end;
 }
 #endif
 
 INCLUDE_ASM("bx/appman", func_001859F8__FPCUcPci);
 #ifdef SKIP_ASM
+// 61.6%: not worked through: the unpacker's variables are allocated differently
 // Unpacks a RefPack stream (EA's compression) and returns the size of the data.
 int func_001859F8(const unsigned char* source, char* dest, int unpack)
 {
