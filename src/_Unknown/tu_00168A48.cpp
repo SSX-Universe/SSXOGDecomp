@@ -271,7 +271,7 @@ INCLUDE_ASM("_Unknown/tu_00168A48", func_0016A368__14cFE3DModelView);
 
 INCLUDE_ASM("_Unknown/tu_00168A48", func_0016AA60__14cFE3DModelView);
 #ifdef SKIP_ASM
-int cFE3DModelView::func_0016AA60()
+int cFE3DModelView::func_0016AA60(int buttons)
 {
     if (Unknown18) {
         func_0016A368();

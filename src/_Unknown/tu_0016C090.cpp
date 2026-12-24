@@ -4,6 +4,7 @@
 #ifdef SKIP_ASM
 #include "bxassert.h"
 #include "fe/fe3dscreen.h"
+#include "render/font.h"
 #include "render/unknown295e90.h"
 #include "bxassert.h"
 #include "render/unknown337fe8.h"
@@ -20,6 +21,16 @@ static inline const t4Matrix& checkAligned(const t4Matrix* m)
     return *m;
 }
 extern char D_002B0468[];
+extern int D_002C5B88;
+extern int D_002C5B8C;
+extern int D_002C5B90;
+extern int D_002C5B94;
+int func_0016EF88(int id);
+void func_0016C090(cFont* font, int x, int y, const char* text, int align, float scale);
+void func_0016C210(cFont* font, int x, int y, const unsigned short* text, int align, float scale);
+tFE3DColour func_0016F858(const tFE3DColour& from, const tFE3DColour& to, float t);
+float func_00165B08(float from, float to);
+int func_0016C390(int number, int bits);
 extern cApplication D_002852F8;
 class cUnknownTextTable;
 const unsigned short* func_00234E80(cUnknownTextTable* table, int id);
@@ -31,9 +42,41 @@ float func_00218328(float angle);
 float func_00218240(float angle);
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_0016C090);
+INCLUDE_ASM("_Unknown/tu_0016C090", func_0016C090__FP5cFontiiPCcif);
+#ifdef SKIP_ASM
+void func_0016C090(cFont* font, int x, int y, const char* text, int align, float scale)
+{
+    switch (align) {
+    case 0:
+        font->textf(scale, x, y, text);
+        break;
+    case 1:
+        font->textf(scale, x - static_cast<int>(font->textExtent(text, 0, 1.0f) * scale), y, text);
+        break;
+    case 2:
+        font->textf(scale, x - static_cast<int>(font->textExtent(text, 0, 1.0f) * scale) / 2, y, text);
+        break;
+    }
+}
+#endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_0016C210);
+INCLUDE_ASM("_Unknown/tu_0016C090", func_0016C210__FP5cFontiiPCUsif);
+#ifdef SKIP_ASM
+void func_0016C210(cFont* font, int x, int y, const unsigned short* text, int align, float scale)
+{
+    switch (align) {
+    case 0:
+        font->textf(scale, x, y, text);
+        break;
+    case 1:
+        font->textf(scale, x - static_cast<int>(font->textExtent(text, 0, 1.0f) * scale), y, text);
+        break;
+    case 2:
+        font->textf(scale, x - static_cast<int>(font->textExtent(text, 0, 1.0f) * scale) / 2, y, text);
+        break;
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_0016C090", func_0016C390__Fii);
 #ifdef SKIP_ASM
@@ -79,8 +122,43 @@ INCLUDE_ASM("_Unknown/tu_0016C090", func_0016C668);
 INCLUDE_ASM("_Unknown/tu_0016C090", func_0016C6F0);
 
 INCLUDE_ASM("_Unknown/tu_0016C090", func_0016CB78__11cFE3DScreen);
+#ifdef SKIP_ASM
+void cFE3DScreen::func_0016CB78()
+{
+    if (Unknown10) {
+        func_0016EB08(0x348);
+        func_0016EB08(0x324);
+        func_0016EB08(0x168);
+        func_0016EB08(0x169);
+        func_0016EB08(0x161);
+        if (D_002C5B88) {
+            func_0016EAE0(0x35A);
+        }
+        if (D_002C5B8C) {
+            func_0016EAE0(0x359);
+        }
+        if (D_002C5B90) {
+            func_0016EAE0(0x35B);
+        }
+        if (D_002C5B94) {
+            func_0016EAE0(0x358);
+        }
+        Unknown10 = 0;
+    }
+}
+#endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_0016CC30);
+INCLUDE_ASM("_Unknown/tu_0016C090", func_0016CC30__11cFE3DScreenii);
+#ifdef SKIP_ASM
+void cFE3DScreen::func_0016CC30(int a, int value)
+{
+    if (!Unknown518) {
+        func_0016EAE0(0x2000348);
+        Unknown51C = value;
+    }
+    Unknown518 = 1;
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_0016C090", func_0016CC80__11cFE3DScreen);
 #ifdef SKIP_ASM
@@ -93,13 +171,67 @@ void cFE3DScreen::func_0016CC80()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_0016CCC0);
+INCLUDE_ASM("_Unknown/tu_0016C090", func_0016CCC0__11cFE3DScreen);
+#ifdef SKIP_ASM
+void cFE3DScreen::func_0016CCC0()
+{
+    for (int i = 0; i < 11; i++) {
+        int id = D_00280EC8[i];
+        if (func_0016DD88(id)) {
+            func_0016EAE0(-1);
+        }
+    }
+}
+#endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_0016CD30);
+INCLUDE_ASM("_Unknown/tu_0016C090", func_0016CD30__11cFE3DScreen);
+#ifdef SKIP_ASM
+void cFE3DScreen::func_0016CD30()
+{
+    for (int i = 0; i < 11; i++) {
+        int id = D_00280EC8[i];
+        if (func_0016DD88(id)) {
+            func_0016EB08(-1);
+        }
+    }
+}
+#endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_0016CDA0);
+INCLUDE_ASM("_Unknown/tu_0016C090", func_0016CDA0__11cFE3DScreeni);
+#ifdef SKIP_ASM
+void cFE3DScreen::func_0016CDA0(int list)
+{
+    int* entry = UnknownB14[list];
+    if (entry) {
+        while (*entry != -1) {
+            func_0016EB08(*entry);
+            while (*entry != -1) {
+                entry++;
+            }
+            entry++;
+        }
+        func_0016CD30();
+    }
+}
+#endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_0016CE58);
+INCLUDE_ASM("_Unknown/tu_0016C090", func_0016CE58__11cFE3DScreeni);
+#ifdef SKIP_ASM
+void cFE3DScreen::func_0016CE58(int list)
+{
+    int* entry = UnknownB14[list];
+    if (entry) {
+        while (*entry != -1) {
+            func_0016EAE0(*entry);
+            while (*entry != -1) {
+                entry++;
+            }
+            entry++;
+        }
+        func_0016CCC0();
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_0016C090", func_0016CF10__11cFE3DScreenii);
 #ifdef SKIP_ASM
@@ -111,6 +243,14 @@ void cFE3DScreen::func_0016CF10(int index, int value)
 #endif
 
 INCLUDE_ASM("_Unknown/tu_0016C090", func_0016CF38__11cFE3DScreen);
+#ifdef SKIP_ASM
+void cFE3DScreen::func_0016CF38()
+{
+    for (int i = 0; i < 2; i++) {
+        Unknown550[i].func_00168BD8();
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_0016C090", func_0016CF98__11cFE3DScreeni);
 
@@ -126,6 +266,24 @@ void cFE3DScreen::func_0016DC58()
 #endif
 
 INCLUDE_ASM("_Unknown/tu_0016C090", func_0016DC60__11cFE3DScreen);
+#ifdef SKIP_ASM
+int cFE3DScreen::func_0016DC60()
+{
+    UnknownB3C->func_00167FD8();
+    UnknownB3C->func_00167F88();
+    for (int i = 0; i < 2; i++) {
+        Unknown550[i].func_0016AC58();
+    }
+    int input = func_001703B8(UnknownB3C->Unknown46C);
+    if (UnknownB10) {
+        return func_001709B8(input);
+    }
+    for (int j = 0; j < 2; j++) {
+        Unknown550[j].func_0016AA60(input);
+    }
+    return 0;
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_0016C090", func_0016DD50__11cFE3DScreen);
 #ifdef SKIP_ASM
@@ -292,7 +450,17 @@ void cFE3DScreen::func_0016E168(int id)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_0016E1D0);
+INCLUDE_ASM("_Unknown/tu_0016C090", func_0016E1D0__11cFE3DScreenifff);
+#ifdef SKIP_ASM
+void cFE3DScreen::func_0016E1D0(int id, float a, float b, float c)
+{
+    cFE3DObject* object = func_0016DD88(id);
+    t4Vector position(c, b, a, 1.0f);
+    t4Matrix m(1.0f, 0.0f, 0.0f, position.x(), 0.0f, 1.0f, 0.0f, position.y(), 0.0f, 0.0f, 1.0f, position.z(), 0.0f,
+               0.0f, 0.0f, position.w());
+    reinterpret_cast<t4Matrix&>(object->Unknown50) *= m;
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_0016C090", func_0016E2F8__11cFE3DScreeniRC6t4vect);
 #ifdef SKIP_ASM
@@ -306,9 +474,35 @@ void cFE3DScreen::func_0016E2F8(int id, const t4vect& v)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_0016E340);
+INCLUDE_ASM("_Unknown/tu_0016C090", func_0016E340__11cFE3DScreenif);
+#ifdef SKIP_ASM
+void cFE3DScreen::func_0016E340(int id, float scale)
+{
+    cFE3DObject* object = func_0016DD88(id);
+    t4Matrix m(scale, 0.0f, 0.0f, 0.0f, 0.0f, scale, 0.0f, 0.0f, 0.0f, 0.0f, scale, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f);
+    reinterpret_cast<t4Matrix&>(object->Unknown50) *= m;
+}
+#endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_0016E420);
+INCLUDE_ASM("_Unknown/tu_0016C090", func_0016E420__11cFE3DScreenifRC6t4vect);
+#ifdef SKIP_ASM
+void cFE3DScreen::func_0016E420(int id, float angle, const t4vect& axis)
+{
+    cFE3DObject* object = func_0016DD88(id);
+    ASSERT(axis.w() == 0.0f);
+    float s;
+    float c;
+    func_00218128(angle, &s, &c);
+    float t = 1.0f - c;
+    float x = axis.x();
+    float y = axis.y();
+    float z = axis.z();
+    t4Matrix m(t * x * x + c, t * x * y + s * z, t * x * z - s * y, 0.0f, t * y * x - s * z, t * y * y + c,
+               t * y * z + s * x, 0.0f, t * z * x + s * y, t * z * y - s * x, t * z * z + c, 0.0f, 0.0f, 0.0f, 0.0f,
+               1.0f);
+    reinterpret_cast<t4Matrix&>(object->Unknown50) *= m;
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_0016C090", func_0016E5B0__11cFE3DScreenii);
 #ifdef SKIP_ASM
@@ -371,7 +565,25 @@ void cFE3DScreen::func_0016E990(int id, int value)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_0016E9C0);
+INCLUDE_ASM("_Unknown/tu_0016C090", func_0016E9C0__11cFE3DScreeniiiiiiiiiii);
+#ifdef SKIP_ASM
+void cFE3DScreen::func_0016E9C0(int id, int a, int b, int c, int d, int e, int f, int g, int h, int i, int j)
+{
+    func_0016E858(id, 0xB);
+    tFE3DNode* node = reinterpret_cast<tFE3DNode*>(func_0016DDF0());
+    node->UnknownC4 = a;
+    node->UnknownC8 = b;
+    node->UnknownCC = c;
+    node->UnknownD0 = d;
+    node->UnknownDC = e;
+    node->UnknownE0 = f;
+    node->UnknownBC = 1;
+    node->UnknownE4 = g;
+    node->UnknownD4 = i;
+    node->UnknownD8 = j;
+    node->UnknownE8 = h;
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_0016C090", func_0016EA88__11cFE3DScreeni);
 #ifdef SKIP_ASM
@@ -455,10 +667,90 @@ void cFE3DScreen::func_0016EC40(int* ids)
 INCLUDE_ASM("_Unknown/tu_0016C090", func_0016ECA0__11cFE3DScreenPiii);
 
 INCLUDE_ASM("_Unknown/tu_0016C090", func_0016EEC0__11cFE3DScreenii);
+#ifdef SKIP_ASM
+void cFE3DScreen::func_0016EEC0(int value, int list)
+{
+    if (UnknownB14[list]) {
+        int flag = func_0016DD88(value)->Unknown98 & 8;
+        for (int* entry = func_0016F230(value, list); *entry != -1; entry++) {
+            func_0016EAE0(*entry);
+            if (flag) {
+                func_0016EBB8(*entry);
+            } else {
+                func_0016EB88(*entry);
+            }
+        }
+    }
+}
+#endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_0016EF88);
+INCLUDE_ASM("_Unknown/tu_0016C090", func_0016EF88__Fi);
+#ifdef SKIP_ASM
+int func_0016EF88(int id)
+{
+    int result = -1;
+    switch (id) {
+    case 0x195:
+        result = 0x194;
+        break;
+    case 0x193:
+        result = 0x192;
+        break;
+    case 0x190:
+        result = 0x18F;
+        break;
+    case 0x18D:
+        result = 0x188;
+        break;
+    case 0x191:
+        result = 0x186;
+        break;
+    case 0x18B:
+        result = 0x18A;
+        break;
+    case 0x18C:
+        result = 0x189;
+        break;
+    case 0x18E:
+        result = 0x187;
+        break;
+    case 0x179:
+        result = 0x178;
+        break;
+    case 0x17B:
+        result = 0x176;
+        break;
+    case 0x17D:
+        result = 0x177;
+        break;
+    case 0x17C:
+        result = 0x131;
+        break;
+    }
+    return result;
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_0016C090", func_0016F018__11cFE3DScreenii);
+#ifdef SKIP_ASM
+void cFE3DScreen::func_0016F018(int value, int list)
+{
+    func_0016E100(value);
+    int other = func_0016EF88(value);
+    if (other >= 0) {
+        func_0016E100(other);
+    }
+    int icon = func_0016C390(func_0016F2D8(value, list), UnknownB20);
+    if (icon >= 0) {
+        func_0016E100(icon);
+    }
+    if (UnknownB14[list]) {
+        for (int* entry = func_0016F230(value, list); *entry != -1; entry++) {
+            func_0016EB08(*entry);
+        }
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_0016C090", func_0016F0F8__11cFE3DScreeni);
 #ifdef SKIP_ASM
@@ -572,15 +864,78 @@ int cFE3DScreen::func_0016F348(int index)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_0016F368);
+INCLUDE_ASM("_Unknown/tu_0016C090", func_0016F368__11cFE3DScreenif);
+#ifdef SKIP_ASM
+void cFE3DScreen::func_0016F368(int id, float angle)
+{
+    float* row = func_0016DD88(id)->Unknown50.M[3];
+    t3Vector position(row[0], row[1], row[2]);
+    func_0016E420(-1, angle, t4Vector(1.0f, 0.0f, 0.0f, 0.0f));
+    float c = func_00218328(angle);
+    float s = func_00218240(angle);
+    func_0016E2F8(-1, t4Vector(0.0f, c * position.Vector.Y + s * position.Vector.Z,
+                               c * position.Vector.Z - s * position.Vector.Y, 0.0f));
+}
+#endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_0016F448);
+INCLUDE_ASM("_Unknown/tu_0016C090", func_0016F448__11cFE3DScreeniff);
+#ifdef SKIP_ASM
+void cFE3DScreen::func_0016F448(int id, float from, float to)
+{
+    if (func_0016DD88(id)) {
+        func_0016E100(-1);
+        tDrawMatrix& m = func_0016DD88(-1)->Unknown50;
+        t4Vector v(m.M[3][0], m.M[3][1] - 400.0f, m.M[3][2] - 100.0f, m.M[3][3]);
+        func_0016E7E0(&v.Vector.Y, &v.Vector.Z, func_00165B08(from, to));
+        v.Vector.Z += 100.0f;
+        v.Vector.Y += 400.0f;
+        func_0016E2F8(-1, v);
+    }
+}
+#endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_0016F538);
+INCLUDE_ASM("_Unknown/tu_0016C090", func_0016F538__11cFE3DScreeniRC8t4Vector);
+#ifdef SKIP_ASM
+void cFE3DScreen::func_0016F538(int id, const t4Vector& delta)
+{
+    if (func_0016DD88(id)) {
+        func_0016E100(-1);
+        tDrawMatrix& m = func_0016DD88(-1)->Unknown50;
+        func_0016E2F8(-1, t4Vector(m.M[3][0], m.M[3][1], m.M[3][2], m.M[3][3]) + delta);
+    }
+}
+#endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_0016F5D8);
+INCLUDE_ASM("_Unknown/tu_0016C090", func_0016F5D8__11cFE3DScreeniRC8t4Vector);
+#ifdef SKIP_ASM
+void cFE3DScreen::func_0016F5D8(int id, const t4Vector& delta)
+{
+    if (func_0016DD88(id)) {
+        tDrawMatrix& m = func_0016DD88(-1)->Unknown50;
+        func_0016E2F8(-1, t4Vector(m.M[3][0], m.M[3][1], m.M[3][2], m.M[3][3]) + delta);
+    }
+}
+#endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_0016F668);
+INCLUDE_ASM("_Unknown/tu_0016C090", func_0016F668__11cFE3DScreeniPCfi);
+#ifdef SKIP_ASM
+void cFE3DScreen::func_0016F668(int id, const float* offset, int in)
+{
+    if (func_0016DD88(id)) {
+        if (in) {
+            float x = func_00165B08(offset[0], 0.0f);
+            float y = func_00165B08(offset[1], 0.0f);
+            float z = func_00165B08(offset[2], 0.0f);
+            func_0016F538(-1, t4Vector(x, y, z, 0.0f));
+        } else {
+            float x = func_00165B08(0.0f, offset[0]);
+            float y = func_00165B08(0.0f, offset[1]);
+            float z = func_00165B08(0.0f, offset[2]);
+            func_0016F538(-1, t4Vector(x, y, z, 0.0f));
+        }
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_0016C090", func_0016F770__11cFE3DScreenif);
 #ifdef SKIP_ASM
@@ -593,7 +948,21 @@ void cFE3DScreen::func_0016F770(int id, float value)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_0016F7A0);
+INCLUDE_ASM("_Unknown/tu_0016C090", func_0016F7A0__11cFE3DScreeniRC11tFE3DColour);
+#ifdef SKIP_ASM
+void cFE3DScreen::func_0016F7A0(int id, const tFE3DColour& colour)
+{
+    cFE3DObject* object = func_0016DD88(id);
+    if (object) {
+        object->UnknownA0 = colour;
+        object->UnknownB0 = 1;
+        object->UnknownA0.A *= 128.0f;
+        object->UnknownA0.R *= 128.0f;
+        object->UnknownA0.G *= 128.0f;
+        object->UnknownA0.B *= 128.0f;
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_0016C090", func_0016F830__11cFE3DScreeni);
 #ifdef SKIP_ASM
@@ -606,7 +975,18 @@ void cFE3DScreen::func_0016F830(int id)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_0016F858);
+INCLUDE_ASM("_Unknown/tu_0016C090", func_0016F858__FRC11tFE3DColourT0f);
+#ifdef SKIP_ASM
+tFE3DColour func_0016F858(const tFE3DColour& from, const tFE3DColour& to, float t)
+{
+    tFE3DColour result;
+    result.A = (to.A - from.A) * 0.5f * t + (to.A + from.A) * 0.5f;
+    result.R = (to.R - from.R) * 0.5f * t + (to.R + from.R) * 0.5f;
+    result.G = (to.G - from.G) * 0.5f * t + (to.G + from.G) * 0.5f;
+    result.B = (to.B - from.B) * 0.5f * t + (to.B + from.B) * 0.5f;
+    return result;
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_0016C090", func_0016F8F8__11cFE3DScreen);
 
@@ -627,7 +1007,18 @@ void cFE3DScreen::func_0016FD90(int id, int list)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_0016FE18);
+INCLUDE_ASM("_Unknown/tu_0016C090", func_0016FE18__11cFE3DScreenii);
+#ifdef SKIP_ASM
+void cFE3DScreen::func_0016FE18(int id, int list)
+{
+    func_0016FEB8(id, list);
+    func_0016EEC0(func_0016F348(list), list);
+    if (UnknownB1C && UnknownB38 != 3) {
+        UnknownB1C = 0;
+        D_002C56E8->func_001EF8F0(func_0016F160(), 0);
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_0016C090", func_0016FEB8__11cFE3DScreenii);
 #ifdef SKIP_ASM
@@ -653,9 +1044,53 @@ int cFE3DScreen::func_0016FF18(int number, int bits)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_0016FF58);
+INCLUDE_ASM("_Unknown/tu_0016C090", func_0016FF58__11cFE3DScreen);
+#ifdef SKIP_ASM
+void cFE3DScreen::func_0016FF58()
+{
+    func_0016E990(0x2000348, 0x12);
+    for (int i = 0; i < 2; i++) {
+        func_0016E858((i << 24) | 0x1B0, i);
+        func_0016E858((i << 24) | 0x364, i);
+        func_0016E858((i << 24) | 0x1B1, i);
+        func_0016E858((i << 24) | 0x365, i);
+    }
+    func_0016E858(0x358, 0xF);
+    func_0016E858(0x35B, 0xF);
+    func_0016E858(0x359, 0xF);
+    func_0016E990(0x35A, 0xF);
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_0016C090", func_00170030__11cFE3DScreenii);
+#ifdef SKIP_ASM
+void cFE3DScreen::func_00170030(int a, int b)
+{
+    UnknownB20 = b;
+    func_0016FF58();
+    func_0016E858(0x362, 0xE);
+    func_0016E858(0x363, 0xE);
+    if (a == 1) {
+        func_0016E858(0x319, 8);
+        func_0016E858(0x318, 8);
+        if (b) {
+            int* entry = D_00280EC8;
+            do {
+                if (b & 1) {
+                    func_0016E858(*entry, 0xA);
+                }
+                b >>= 1;
+                entry++;
+            } while (b);
+        }
+    }
+    func_0016E990(0x348, 0x11);
+    func_0016E990(0x324, 0x11);
+    func_0016E990(0x168, 0x12);
+    func_0016E990(0x169, 0x12);
+    func_0016E990(0x161, 0x12);
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_0016C090", func_00170138__11cFE3DScreeni);
 #ifdef SKIP_ASM

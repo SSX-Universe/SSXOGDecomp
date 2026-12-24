@@ -21,6 +21,13 @@ class cFE3DPopup;
 struct tRGB;
 struct tARGB;
 
+// A colour as the front end keeps it: alpha first. Descriptive name.
+struct tFE3DColour {
+    float A, R, G, B;
+    void func_00170B68(float r, float g, float b);
+//@methods tFE3DColour
+};
+
 // The base of the screens and of the list a menu item embeds: one word, then the vtable pointer; the only
 // virtual is the destructor (vtable 0x2B05D0, destructor copies 0x170AD8 and 0x177870).
 class cFE3DListBase {
@@ -136,7 +143,7 @@ public:
     /* 0x090 */ char Unknown90[0x8];
     /* 0x098 */ int Unknown98; // flags
     /* 0x09C */ float Unknown9C;
-    /* 0x0A0 */ char UnknownA0[0x10];
+    /* 0x0A0 */ tFE3DColour UnknownA0; // times 128; used when UnknownB0 is set
     /* 0x0B0 */ int UnknownB0;
     /* 0x0B4 */ char UnknownB4[0x3C];
     /* 0x0F0 */ float UnknownF0; // scale
@@ -169,7 +176,7 @@ public:
     virtual void func_0016AAB0();
     virtual void func_0016AAA8();
     virtual int func_0016AAA0();
-    virtual int func_0016AA60();
+    virtual int func_0016AA60(int buttons);
     virtual void func_0016A990();
     virtual void func_00168BD8();
     virtual void func_00168E78();
@@ -255,7 +262,7 @@ public:
     cFE3DModelView();
     virtual ~cFE3DModelView();
     virtual void func_0016AC58();
-    virtual int func_0016AA60();
+    virtual int func_0016AA60(int buttons);
     virtual void func_0016A990();
     virtual void func_00168BD8();
     virtual void func_00168E78();
@@ -314,6 +321,14 @@ public:
 //@methods cFE3DMCOverlay
 };
 
+// What func_0016E9C0 fills in of a list node. Descriptive name.
+struct tFE3DNode {
+    char Unknown0[0xBC];
+    int UnknownBC;
+    char UnknownC0[4];
+    int UnknownC4, UnknownC8, UnknownCC, UnknownD0, UnknownD4, UnknownD8, UnknownDC, UnknownE0, UnknownE4, UnknownE8;
+};
+
 // The base of the menu screens (vtable 0x2B0528, 20 slots, vtable pointer at 0x4, size 0xB50; constructor
 // 0x16C3D0, which every screen's constructor calls). The argument it keeps at 0xB3C is the front-end
 // module (the object 0x167648 makes screens for). Descriptive name, after the screens' allocation names.
@@ -331,7 +346,9 @@ public:
     /* 0x548 */ char Unknown548[0x8];
     /* 0x550 */ cFE3DModelView Unknown550[2];
     /* 0xB10 */ int UnknownB10;
-    /* 0xB14 */ int* UnknownB14[4];
+    /* 0xB14 */ int* UnknownB14[2]; // lists of object ids: groups ending in -1
+    /* 0xB1C */ int UnknownB1C;
+    /* 0xB20 */ int UnknownB20; // a bit for each of D_00280EC8's entries
     /* 0xB24 */ int UnknownB24; // frames since the last input
     /* 0xB28 */ int UnknownB28;
     /* 0xB2C */ int UnknownB2C;
@@ -411,6 +428,23 @@ public:
     void func_00170480(int character);
     int func_0016FF18(int number, int bits);
     int func_00170138(int bits);
+    void func_0016CDA0(int list);
+    void func_0016CE58(int list);
+    void func_0016CCC0();
+    void func_0016CD30();
+    void func_0016CC30(int a, int value);
+    void func_0016E9C0(int id, int a, int b, int c, int d, int e, int f, int g, int h, int i, int j);
+    void func_0016FF58();
+    void func_0016FE18(int id, int list);
+    void func_0016E340(int id, float scale);
+    void func_0016E1D0(int id, float a, float b, float c);
+    void func_0016E420(int id, float angle, const t4vect& axis);
+    void func_0016F368(int id, float angle);
+    void func_0016F448(int id, float from, float to);
+    void func_0016F538(int id, const t4Vector& delta);
+    void func_0016F5D8(int id, const t4Vector& delta);
+    void func_0016F668(int id, const float* offset, int in);
+    void func_0016F7A0(int id, const tFE3DColour& colour);
     void func_0016CF10(int index, int value);
     void func_0016E5B0(int id, int value);
     void func_0016DF00(int id, int* x, int* y);
@@ -565,13 +599,6 @@ public:
     cFE3DPlayerScreen(struct tFE3DModule* module);
     virtual ~cFE3DPlayerScreen();
 //@methods cFE3DPlayerScreen
-};
-
-// A colour as the front end keeps it: alpha first. Descriptive name.
-struct tFE3DColour {
-    float A, R, G, B;
-    void func_00170B68(float r, float g, float b);
-//@methods tFE3DColour
 };
 
 // A menu item (vtable 0x2B1028, 6 slots, vtable pointer at 0x24, size 0x28; constructor 0x177810). The
