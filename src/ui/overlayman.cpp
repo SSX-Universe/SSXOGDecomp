@@ -26,6 +26,7 @@
 #include "_Unknown/tu_0019AA08.h"
 #include "bx/bxutil.h"
 #include "main/gametable.h"
+#include <string.h>
 
 extern tAIUnknownTable D_0027A598;
 
@@ -152,7 +153,7 @@ void func_001A9220(cScreenOverlay* overlay, tPopLine* lines, int flags, float x,
 void func_001AAED0(cBackdropOverlay* overlay, int index);
 void func_001AA568(cBackdropOverlay* overlay, void* title, const unsigned short** texts, int count, int selected, int y);
 void func_001A90B8(cScreenOverlay* overlay, int picture, int flags, float x, float y, float width, float height);
-float func_001A8E10(cScreenOverlay* overlay, int font, int value, int flags, float x, float y, float width, float height,
+void func_001A8E10(cScreenOverlay* overlay, int font, int value, int flags, float x, float y, float width, float height,
                    float drop);
 }
 
@@ -184,6 +185,14 @@ static inline bool IsActive04(const cScreenOverlay* overlay) { return overlay->F
 static inline bool IsActive08(const cScreenOverlay* overlay) { return overlay->Flags && overlay->Unknown08; }
 // Descriptive name: a member of an overlay whose layout is not declared yet, by its offset.
 #define FIELD(type, offset) (*reinterpret_cast<type*>(reinterpret_cast<char*>(this) + (offset)))
+// A digit of a number drawn out of pictures (descriptive name).
+struct tDigitShape {
+    /* 0x0 */ int Picture;
+    /* 0x4 */ float Width;
+    /* 0x8 */ float Height;
+};
+extern tDigitShape D_0028FF60[10];
+extern tDigitShape D_0028FFD8[10];
 #endif
 
 INCLUDE_ASM("ui/overlayman", func_001A2650__FiPUs);
@@ -208,25 +217,30 @@ void func_001A2650(int time, unsigned short* out)
 #endif
 
 INCLUDE_ASM("ui/overlayman", func_001A2738__FPCcffffRC5tARGBi);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// 87.8%, see doc/problematic_functions.md
-// Draws a text in lines of at most width, broken at the spaces and centred on x. Flag 1: a text that fits in one
-// line is centred too; flag 2: y is the bottom of the text.
+#ifdef SKIP_ASM
+// 86.9%: 28 bytes longer, in the loop that looks for the next space
+// Draws a text in lines of at most width, broken at the spaces and centred on x, in the title font (flag 4: the
+// menu font). Flag 1: a text that fits in one line is centred too; flag 2: y is the bottom of the text.
 void func_001A2738(const char* text, float x, float y, float width, float scale, const tARGB& colour, int flags)
 {
-    cFont* font = D_00337C58->Unknown60;
-    D_00337FE8.func_0014EEE8(colour);
+    cFont* font;
+    if (flags & 4) {
+        font = D_002852F8.getGame()->MenuFont;
+    } else {
+        font = D_002852F8.getGame()->TitleFont;
+    }
+    D_0028AD30.func_00176E38(colour);
     float textWidth = font->textExtent(text, 0, scale);
     if (textWidth <= width) {
         if (flags & 1) {
             x -= textWidth * 0.5f;
         }
-        font->func_0019D3F0(scale, x, y, text);
+        font->func_001A1470(scale, x, y, text);
         return;
     }
     char* ends[12];
     char buffer[112];
-    libc__strcpy_newlib_(buffer, text);
+    strcpy(buffer, text);
     char* current = buffer;
     char* line = buffer;
     char* space = buffer;
@@ -234,10 +248,7 @@ void func_001A2738(const char* text, float x, float y, float width, float scale,
     float height = 0.0f;
     float lineHeight = font->MaxCharHeight * scale + 4.0f;
     while (true) {
-        while (true) {
-            if (*current == ' ' || *current == 0) {
-                break;
-            }
+        while (*current != ' ' && *current != 0) {
             current++;
         }
         float lineWidth;
@@ -248,12 +259,13 @@ void func_001A2738(const char* text, float x, float y, float width, float scale,
             lineWidth = font->textExtent(line, 0, scale);
             *current = ' ';
         }
-        if (lineWidth > width) {
+        if (width < lineWidth) {
             height += lineHeight;
             *end = space;
             line = space + 1;
             end++;
         }
+        space = current;
         if (*current == 0) {
             *end = current;
             if (flags & 2) {
@@ -261,7 +273,6 @@ void func_001A2738(const char* text, float x, float y, float width, float scale,
             }
             break;
         }
-        space = current;
         current++;
     }
     line = buffer;
@@ -269,7 +280,7 @@ void func_001A2738(const char* text, float x, float y, float width, float scale,
     while (true) {
         **end = 0;
         float lineWidth = font->textExtent(line, 0, scale);
-        font->func_0019D3F0(scale, x - lineWidth * 0.5f, y, line);
+        font->func_001A1470(scale, x - lineWidth * 0.5f, y, line);
         if (*end == current) {
             break;
         }
@@ -543,8 +554,65 @@ void cScreenOverlay::func_001A3880(int arg)
 #endif
 
 INCLUDE_ASM("ui/overlayman", func_001A3950);
+#ifdef SKIP_ASM
+extern "C" void func_00131848(cUnknown295E90* manager); // goes back to the view before
+// Descriptive name (an inline of the original, inferred): a flat 640 by 480 view over the whole screen.
+static inline void pushScreenView(cUnknown295E90& graphics)
+{
+    ASSERT(graphics.View < 3);
+    graphics.Views[graphics.View + 1] = graphics.Views[graphics.View];
+    graphics.View++;
+    float origin = 0.0f;
+    graphics.func_001319B0(origin, origin, D_002913B0.Unknown240, D_002913B0.Unknown244);
+    graphics.setOrtho(origin, origin, 640.0f, 480.0f, origin, 1000.0f);
+}
+// 81.0%: retail keeps the 0.0f in a saved register and takes the view's address into other registers
+// Draws an overlay: over the whole screen, after the last view, when all of its requests are set; otherwise in the
+// view its requests name.
+extern "C" void func_001A3950(cScreenOverlay* overlay)
+{
+    int flags = overlay->Flags;
+    if (flags == 0) {
+        return;
+    }
+    cGame* game = D_002852F8.getGame();
+    int view = game->CurrentView;
+    if (flags == 0xFFFFFFFFu) {
+        if (view == game->Unknown298 - 1) {
+            pushScreenView(D_00295E90);
+            overlay->func_001B7198();
+            func_00131848(&D_00295E90);
+        }
+    } else if (flags >> view & 1) {
+        overlay->func_001B7198();
+    }
+}
+#endif
 
 INCLUDE_ASM("ui/overlayman", func_001A3B38);
+#ifdef SKIP_ASM
+// 81.0%: as func_001A3950
+// Draws the second layer of an overlay: over the whole screen, after the last view, when all of its requests are set; otherwise in the
+// view its requests name.
+extern "C" void func_001A3B38(cScreenOverlay* overlay)
+{
+    int flags = overlay->Flags;
+    if (flags == 0) {
+        return;
+    }
+    cGame* game = D_002852F8.getGame();
+    int view = game->CurrentView;
+    if (flags == 0xFFFFFFFFu) {
+        if (view == game->Unknown298 - 1) {
+            pushScreenView(D_00295E90);
+            overlay->func_001B7190();
+            func_00131848(&D_00295E90);
+        }
+    } else if (flags >> view & 1) {
+        overlay->func_001B7190();
+    }
+}
+#endif
 
 INCLUDE_ASM("ui/overlayman", func_001A3D20);
 
@@ -557,76 +625,69 @@ extern "C" tOverlayPicture* func_001A8DF8(cScreenOverlay* overlay, int index)
 #endif
 
 INCLUDE_ASM("ui/overlayman", func_001A8E10);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// Draws a number and returns its width. Flags: 8 right-aligned, 4 above y, 0x20 centred on x, 0x40 centred on y;
-// 0x80 draws the digits one by one in cells of the same width, each falling from its own height (drop 0: in place).
-float func_001A8E10(cScreenOverlay* overlay, int value, int flags, float x, float y, float scale, float drop)
+#ifdef SKIP_ASM
+// 83.3%: the same size; the saved registers are given out differently
+// Draws a number out of pictures and returns nothing of it here: font picks one of two sets of digits. Flags: 8
+// right-aligned, 4 above y, 0x20 centred, 0x40 the digits in cells of the same width; drop lets each digit fall from
+// its own height.
+extern "C" void func_001A8E10(cScreenOverlay* overlay, int font, int value, int flags, float x, float y, float width,
+                              float height, float drop)
 {
-    float width = 0.0f;
-    float height = 0.0f;
-    float digitWidth = 0.0f;
+    float total = 0.0f;
+    float maxHeight = 0.0f;
+    float maxWidth = 0.0f;
+    const tDigitShape* shapes = font ? D_0028FFD8 : D_0028FF60;
     int count = 0;
     int digits[12];
-    tRect extent;
-    char text[16];
-    char number[16];
-    extent.W = 0;
-    extent.H = 0;
-    if (flags & 0x80) {
-        do {
-            int digit = value % 10;
-            value /= 10;
-            sprintf(text, "%d", digit);
-            overlay->Unknown08->textExtent(text, &extent, scale);
-            if (digitWidth < extent.W) {
-                digitWidth = extent.W;
-            }
-            if (height < extent.H) {
-                height = extent.H;
-            }
-            digits[count] = digit;
-            count++;
-        } while (value > 0);
-        width = count * digitWidth;
-    } else {
-        sprintf(number, "%d", value);
-        overlay->Unknown08->textExtent(number, &extent, scale);
-        width = extent.W;
-        height = extent.H;
+    do {
+        int digit = value % 10;
+        value /= 10;
+        const tDigitShape* shape = &shapes[digit];
+        if (maxWidth < shape->Width) {
+            maxWidth = shape->Width;
+        }
+        if (maxHeight < shape->Height) {
+            maxHeight = shape->Height;
+        }
+        total += shape->Width;
+        digits[count] = digit;
+        count++;
+        ASSERT(count < 11);
+    } while (value > 0);
+    if (flags & 0x40) {
+        total = count * maxWidth;
+        maxWidth *= width;
     }
-    if (flags & 0x60) {
-        if (flags & 0x20) {
-            x -= width * 0.5f;
-        }
-        if (flags & 0x40) {
-            y -= height * 0.5f;
-        }
+    total *= width;
+    maxHeight *= height;
+    if (flags & 0x20) {
+        y -= maxHeight * 0.5f;
+        x -= total * 0.5f;
     } else {
         if (flags & 8) {
-            x -= width;
+            x -= total;
         }
         if (flags & 4) {
-            y -= height;
+            y -= maxHeight;
         }
     }
-    if (flags & 0x80) {
-        for (int i = 0; i < count; i++) {
-            int digit = digits[count - i - 1];
-            float distance = (i ^ digit) + 2.0f;
-            if (distance > 4.0f) {
-                distance *= 0.5f;
-            }
-            float top = y + distance * 200.0f * drop;
-            sprintf(text, "%d", digit);
-            float textWidth = overlay->Unknown08->textExtent(text, 0, scale);
-            overlay->Unknown08->func_0019D3F0(scale, x + (digitWidth - textWidth) * 0.5f, top, text);
-            x += digitWidth;
+    for (int i = 0; i < count; i++) {
+        int digit = digits[count - 1 - i];
+        const tDigitShape* shape = &shapes[digit];
+        float fall = static_cast<float>(i ^ digit) + 2.0f;
+        float shapeWidth = width * shape->Width;
+        if (4.0f < fall) {
+            fall *= 0.5f;
         }
-    } else {
-        sprintf(text, "%d", value);
-        overlay->Unknown08->func_0019D3F0(scale, x, y, text);
+        float digitY = y + fall * 200.0f * drop;
+        if (flags & 0x40) {
+            func_001A90B8(overlay, shape->Picture, 0, x + (maxWidth - shapeWidth) * 0.5f, digitY, width, height);
+            x += maxWidth;
+        } else {
+            func_001A90B8(overlay, shape->Picture, 0, x, digitY, width, height);
+            x += shapeWidth;
+        }
     }
-    return width;
 }
 #endif
 
