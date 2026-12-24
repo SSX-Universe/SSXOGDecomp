@@ -22,6 +22,9 @@ public:
     // The record with this name and kind of the first camera file that has it; the second adds a suffix to the name.
     void* func_0016E518(const char* name, int kind);
     void* func_0016E588(const char* name, const char* suffix, int kind);
+    // This game (_Unknown/tu_00160688): the two files to search are arguments.
+    void* func_00160AA0(const char* name, void** file, void** fallback, int kind);
+    void* func_00160B08(const char* name, const char* suffix, void** file, void** fallback, int kind);
 };
 // Descriptive names. An enum, as retail copies the member out of its order among the ints (it doesn't alias with them)
 // and compares it as signed.
@@ -102,7 +105,7 @@ struct tCamLookValues {
 
 // The second part of a camera's data, at 0x120 of it (unnamed).
 struct tCamLook {
-    void func_001722E8(tCamShot* shot, tCamTarget* targets, int arg2, float* arg3, int arg4, int arg5, float arg6);
+    void func_00163F68(tCamShot* shot, tCamTarget* targets, int arg2, float* arg3, int arg4, int arg5, float arg6);
     void func_001730C0(float x, float y, float z, float value);
     void func_001730D8();
 
@@ -159,6 +162,7 @@ struct tCamData {
     void func_001703A0(float x, float y, float z);
     void func_001703B8();
     int func_0016E900(tCamShot* shot, tCamTarget* targets, int arg2, float* arg3);
+    int func_00160D98(tCamShot* shot, tCamTarget* targets, int arg2); // this game's func_0016E900
 
     /* 0x000 */ tCamDataValues Unknown000;
     /* 0x11C */ tCamDataValues* Unknown11C;
@@ -174,6 +178,9 @@ struct tCamDataPair : tCamData {
 class CamCamera : public cOfflineObject {
 public:
     CamCamera(const char* name);
+    CamCamera(const char* name, void** file, void** fallback); // this game (_Unknown/tu_00160530)
+    tCamData* func_00160570(); // this game's func_0016DDA8
+    tCamLook* func_00160580(); // this game's func_0016DDB8
     tCamData* func_0016DDA8();
     tCamLook* func_0016DDB8();
     void func_0016DDD0();
@@ -215,12 +222,13 @@ class CamPath : public cOfflineObject {
 public:
     CamPath() {}
     CamPath(const char* name);
-    void func_00170510(tCamTarget* targets);
-    t3Vector func_00170610(const tCamShot& before, const tCamShot& from, const tCamShot& to, const tCamShot& after,
+    CamPath(const char* name, void** file, void** fallback); // this game
+    void func_00162558(tCamTarget* targets);
+    t3Vector func_00162648(const tCamShot& before, const tCamShot& from, const tCamShot& to, const tCamShot& after,
                            float amount, float* first, float* last);
-    tCamShot func_001708E8(const tCamShot& before, const tCamShot& from, const tCamShot& to, const tCamShot& after,
+    tCamShot func_00162938(const tCamShot& before, const tCamShot& from, const tCamShot& to, const tCamShot& after,
                            float amount);
-    tCamShot func_00170CA8(tCamTarget* targets, int* ended);
+    tCamShot func_00162CD0(tCamTarget* targets, int* ended);
 
     /* 0x04 */ int Unknown04;      // the camera it is at
     /* 0x08 */ float Unknown08;    // how far it is to the next one, 0 to 1

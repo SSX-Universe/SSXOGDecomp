@@ -20,7 +20,7 @@ INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015BD28);
 
 INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015BD30);
 
-INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015BEC0);
+INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015BEC0__Fff);
 
 INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015BF40);
 
@@ -98,9 +98,9 @@ INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015F340);
 
 INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015F348);
 
-INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015F350);
+INCLUDE_ASM("_Unknown/tu_0015AA48", _$_9CamCamera);
 
-INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015F358);
+INCLUDE_ASM("_Unknown/tu_0015AA48", _$_14cOfflineObject);
 
 INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015F380);
 

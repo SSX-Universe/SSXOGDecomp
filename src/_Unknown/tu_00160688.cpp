@@ -2,6 +2,7 @@
 #ifdef SKIP_ASM
 #include "_Unknown/tu_00160688.h"
 #include "filesys.h"
+#include "camera/camera.h"
 #include "string.h"
 #endif
 
@@ -138,9 +139,9 @@ extern "C" void func_00160A70(void** file, const char* name)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00160688", func_00160AA0);
+INCLUDE_ASM("_Unknown/tu_00160688", func_00160AA0__14cOfflineObjectPCcPPvT2i);
 #ifdef SKIP_ASM
-extern "C" void* func_00160AA0(void* self, const char* name, void** file, void** fallback, int kind)
+void* cOfflineObject::func_00160AA0(const char* name, void** file, void** fallback, int kind)
 {
     void* data = 0;
     if (file) {
@@ -153,9 +154,9 @@ extern "C" void* func_00160AA0(void* self, const char* name, void** file, void**
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00160688", func_00160B08);
+INCLUDE_ASM("_Unknown/tu_00160688", func_00160B08__14cOfflineObjectPCcT1PPvT3i);
 #ifdef SKIP_ASM
-extern "C" void* func_00160B08(void* self, const char* name, const char* suffix, void** file, void** fallback, int kind)
+void* cOfflineObject::func_00160B08(const char* name, const char* suffix, void** file, void** fallback, int kind)
 {
     void* data = 0;
     if (file) {
@@ -165,7 +166,7 @@ extern "C" void* func_00160B08(void* self, const char* name, const char* suffix,
         data = func_001608F0(fallback, name, suffix, kind);
     }
     if (!data) {
-        data = func_00160AA0(self, name, file, fallback, kind);
+        data = func_00160AA0(name, file, fallback, kind);
     }
     return data;
 }

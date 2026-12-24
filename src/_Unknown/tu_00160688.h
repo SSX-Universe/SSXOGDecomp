@@ -38,7 +38,5 @@ void* func_001608F0(void** file, const char* name, const char* suffix, int kind)
 void* func_001609C8(void** file, int kind); // the data of the kind's first record
 void* func_00160A20(void** file, void* data, int kind); // the data after it
 extern "C" void func_00160A70(void** file, const char* name); // loads a file
-extern "C" void* func_00160AA0(void* self, const char* name, void** file, void** fallback, int kind);
-extern "C" void* func_00160B08(void* self, const char* name, const char* suffix, void** file, void** fallback, int kind);
 
 #endif /* UNKNOWN_TU_00160688_H */

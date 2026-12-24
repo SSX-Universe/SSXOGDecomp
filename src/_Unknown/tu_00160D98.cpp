@@ -1,6 +1,6 @@
 #include "common.h"
 
-INCLUDE_ASM("_Unknown/tu_00160D98", func_00160D98);
+INCLUDE_ASM("_Unknown/tu_00160D98", func_00160D98__8tCamDataP8tCamShotP10tCamTargeti);
 
 INCLUDE_ASM("_Unknown/tu_00160D98", func_00161B68);
 
