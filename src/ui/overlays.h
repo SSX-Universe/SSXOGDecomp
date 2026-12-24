@@ -30,6 +30,7 @@ public:
     cBackdropOverlay();
     virtual ~cBackdropOverlay() {}
 
+    void func_001AA010();
     void func_001AAE20();
     int func_001AAD78(int pad);
 

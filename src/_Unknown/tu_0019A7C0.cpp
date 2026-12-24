@@ -113,11 +113,10 @@ void func_0019A8F0(unsigned short* dest, const char* format, ...)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0019A7C0", func_0019A998__Fii);
+INCLUDE_ASM("_Unknown/tu_0019A7C0", func_0019A998__Fi);
 #ifdef SKIP_ASM
 // The text of a string id without the double quotes around it (it writes the end into the table's text).
-// The second argument is not used.
-unsigned short* func_0019A998(int id, int)
+unsigned short* func_0019A998(int id)
 {
     unsigned short* text = const_cast<unsigned short*>(func_00234E80(D_002852F8.TextTable, id));
     if (*text == '"') {

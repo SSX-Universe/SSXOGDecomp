@@ -20,6 +20,7 @@
 #include "render/bxps2tex.h"
 #include "util/bxps2memcard.h"
 #include "realmem.h"
+#include "replay/replay.h"
 
 extern cPadCache D_00285290;
 extern cBXAudio* D_002C56E8;
@@ -96,7 +97,6 @@ void func_001AA568(cBackdropOverlay* overlay, void* title, int* texts, int count
 void func_001A90B8(cScreenOverlay* overlay, int picture, int flags, float x, float y, float width, float height);
 float func_001A8E10(cScreenOverlay* overlay, int font, int value, int flags, float x, float y, float width, float height,
                    float drop);
-bool replayShowsRider(cReplay* replay, cBoarder* rider) __asm__("func_00198A28__7cReplayP8cBoarder");
 }
 
 // Descriptive name: whether the replay (its state at 0x18) is being watched.
@@ -1636,7 +1636,7 @@ void cBlackFadeOverlay::func_001B7198()
     if (fade > 0.0f) {
         cReplay* replay = game->Unknown40;
         if (replay) {
-            if (isReplayShown(replay) && replayShowsRider(replay, rider)) {
+            if (isReplayShown(replay) && replay->func_00198A28(rider)) {
                 D_00295E90.func_0011ED18(9);
                 D_00295E90.func_0011ECD8(-1, 1);
                 D_00295E90.func_0011ED48(3);
