@@ -1,0 +1,79 @@
+// This game's graphics objects (unnamed). SSX Tricky reaches its graphics manager through the application
+// (D_00337C58->Unknown724) and calls virtuals of cGraphicsMan; here the manager is an object of its own with plain
+// member functions, most of which pass the call on to a second object, the draw state.
+// util/menu.cpp and object/railmannode.cpp each declare these two classes with the functions they call; this header
+// is for the units split after them (the 2D renderer, render/font) and is meant to replace those declarations.
+#ifndef RENDER_UNKNOWN295E90_H
+#define RENDER_UNKNOWN295E90_H
+
+#include "math/vector.h"
+#include "math/matrix.h"
+#include "render/ps2graphicsman.h" // tBxVertex
+
+// The draw state's matrices are copied with eight ld/sd pairs, as a plain structure is, where t4Matrix's own
+// assignment copies its rows with lq/sq. Descriptive name; the animation frames' tFrameMatrix
+// (_Unknown/tu_0019CC48.h) is the same kind of type.
+struct __attribute__((aligned(8))) tDrawMatrix {
+    // For the VU0 operators.
+    const t4Matrix& matrix() const { return *reinterpret_cast<const t4Matrix*>(this); }
+    void set(const t4Matrix& m) { *this = *reinterpret_cast<const tDrawMatrix*>(&m); }
+
+    float M[4][4];
+};
+
+class cUnknown2913B0 {
+public:
+    void func_001C5048(int textureId, int context);
+    void func_001C5148(int value, int one);
+    void func_001C5238(int value, int value2, float f, int one); // where the float sits in the list is a guess
+    void func_001C52E8(int layer);
+    void func_001C8688(int numVertices, const tBxVertex* vertices, int unknown); // Tricky's RenderLineStrip
+    void func_001C6E60(); // the arguments are not known
+    // Tricky's cPS2GraphicsMan::ComputeNetMatrix, in line in cFont::text.
+    void computeNetMatrix()
+    {
+        if (!Unknown13C0) {
+            Unknown13C0 = 1;
+            ScreenNetMatrix.set(Unknown12E0.matrix() * ScreenMatrix.matrix());
+        }
+    }
+
+    /* 0x0000 */ char Unknown00[0x8];
+    /* 0x0008 */ void* Unknown08; // what func_001D39E8 adds a packet to
+    /* 0x000C */ char Unknown0C[0x8];
+    /* 0x0014 */ int Unknown14; // the draw layer
+    /* 0x0018 */ char Unknown18[0x12C8];
+    /* 0x12E0 */ tDrawMatrix Unknown12E0; // the view's matrix
+    /* 0x1320 */ tDrawMatrix ScreenMatrix; // Tricky's names for this one and the next
+    /* 0x1360 */ char Unknown1360[0x20];
+    /* 0x1380 */ tDrawMatrix ScreenNetMatrix; // the product of the two
+    /* 0x13C0 */ int Unknown13C0; // set once the product is made
+    /* 0x13C4 */ char Unknown13C4[0x94];
+    /* 0x1458 */ unsigned long* VifPtr; // where the next packet goes (Tricky's name)
+};
+extern cUnknown2913B0 D_002913B0;
+
+class cUnknown295E90 {
+public:
+    void func_0011ECD8(int textureId, int context); // Tricky's cPS2GraphicsMan::SetTexture
+    void func_0011ED18(int layer); // Tricky's func_001E9458
+    void func_0011ED28(int value, int value2, float f); // Tricky's func_001E9478
+    void func_0011ED48(int value); // Tricky's func_001E9418
+    void func_0011ED68(int numVertices, const tBxVertex* vertices, int unknown); // Tricky's DrawMenuStrip
+    // The 2D renderer's copies of two inline functions: Tricky's RenderLineStrip, and one nothing there calls.
+    void func_001A0390(int numVertices, const tBxVertex* vertices, int unknown);
+    void func_001A03A0();
+    // Tricky's AddTexture; returns the texture's id.
+    int func_001BE688(void* pixels, int width, int height, int unknown, int bits, const char* name, void* palette,
+                      int one, int type);
+    // render/font's copies of the inline functions that pass on SetTexture and func_0011ED48.
+    void func_001A2550(int textureId, int context);
+    void func_001A2570(int value);
+    int getDrawLayer() { return D_002913B0.Unknown14; } // descriptive name; Tricky's func_001E9448
+
+    // Nothing of the layout is known. The object is not in small data, so it is larger than 8 bytes.
+    /* 0x00 */ char Unknown00[0x10];
+};
+extern cUnknown295E90 D_00295E90;
+
+#endif /* RENDER_UNKNOWN295E90_H */

@@ -163,3 +163,22 @@ these first when a ported function is a near-match.
     `if (hit) { ...; return true; } return false;`; a pure s-register swap was fixed by writing `run - 1` twice
     instead of `run--`. Globals a unit defines sit in `.data` in definition order, and the static initialiser
     takes its name from the first one defined.
+
+## Added from path/pathsys, the 2D renderer and render/font (2026-12-24)
+
+50. **Open: variadic functions.** Retail's prologue of a variadic function also stores the float argument
+    registers (`swc1 $f12/$f14/$f16/$f18`); `ee-991111` never emits those stores under any flag tried
+    (`-O0` to `-O2`, `-mdouble-float`, `-mfp32`, `-mhard-float`, old-style `__builtin_va_alist`, `991111-01`).
+    The frame already has room for them and the rest of each function is the same code. It blocks twelve
+    `cFont` functions and probably every variadic function in the game.
+51. **A file can be nothing but a static initialiser**: the five 0x58-byte functions at 0x19CA90-0x19CBF0 are
+    each a translation unit that only builds its copy of the `ui/overlaycolours.h` colours.
+52. **A derived class that overrides nothing shares its base's vtable** (`-fno-rtti`): `new cAIPath[n]` stores
+    `_vt$5cPath`.
+53. **The 2D renderer** (`_Unknown/tu_0019F6B0`, Tricky's `cUnknown337FE8`) builds each vertex through an inline
+    taking the position and colours; Tricky's flat statement order gives the wrong store order.
+    **`cFont` draws its own text here** (0x34 bytes, variadic `text`/`textf`, no centred or right-aligned
+    versions, colours scaled by 128). `cUnknown295E90` and `cUnknown2913B0` now have a header,
+    `src/render/unknown295e90.h`; `util/menu.cpp` and `object/railmannode.cpp` still carry their own
+    declarations and should switch to it.
+54. **For adjacent zero stores, the last source statement lands first** (in the delay slot).

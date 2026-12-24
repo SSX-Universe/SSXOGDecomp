@@ -10,9 +10,9 @@ Written on 2026-12-24 from `scripts/check_func.py --unit <unit>` for each unit. 
 | Full link | byte-identical |
 | Compiler | `ee-gcc 2.9-ee-991111`, `-O2 -fno-edge-lcm` ([evidence](docs/notes/compiler_versions.md)) |
 | Functions | about 4,800 (the Ghidra server's count; splat labels 6,594 starts, which over-splits) |
-| Split into source files | 775, in 19 units |
-| With C++ | 750 |
-| Matching | 696 |
+| Split into source files | 833, in 23 units |
+| With C++ | 809 |
+| Matching | 733 |
 
 | Unit | Functions | With C++ | Matching |
 |---|---|---|---|
@@ -22,7 +22,11 @@ Written on 2026-12-24 from `scripts/check_func.py --unit <unit>` for each unit. 
 | `bx/bxobjnode` | 61 | 61 | 61 |
 | `util/menu` | 187 | 189 | 187 |
 | `path/basepath` | 22 | 22 | 22 |
-| `_Unknown/tu_0019CC48` | 49 | 45 | 32 |
+| `path/pathsys` | 11 | 11 | 10 |
+| `_Unknown/tu_0019CC48` | 48 | 45 | 32 |
+| `_Unknown/tu_0019F6B0` | 12 | 12 | 5 |
+| `_Unknown/tu_001A03B0` | 5 | 5 | 5 |
+| `render/font` | 31 | 31 | 17 |
 | `_Unknown/tu_001CF490` | 9 | 9 | 9 |
 | `_Unknown/tu_001DC530` | 26 | 26 | 25 |
 | `sound/fileparser` | 19 | 19 | 19 |
@@ -76,6 +80,7 @@ Written on 2026-12-24 from `scripts/check_func.py --unit <unit>` for each unit. 
 | `object/railmannode` | `func_0012F0D8__15cBroadPhasePairP14cBroadPhaseBox` | 98.1% |
 | `util/menu` | `drawBox__FG5tRectG4tRGBi` | 98.5% |
 | `util/menu` | `render__14cColorMenuItemG5tRect` | 99.5% |
+| `path/pathsys` | `loadPaths__8cPathSysPCc` | 94.6% |
 | `_Unknown/tu_0019CC48` | `__15cAnimObjectNodeiiP15tInstanceRecordP15tAnimObjectDataii` | 92.9% |
 | `_Unknown/tu_0019CC48` | `__15cAnimObjectNodeiP14cBxReplayFrame` | 95.3% |
 | `_Unknown/tu_0019CC48` | `func_0019D570__15cAnimObjectNode` | 94.0% |
@@ -89,6 +94,27 @@ Written on 2026-12-24 from `scripts/check_func.py --unit <unit>` for each unit. 
 | `_Unknown/tu_0019CC48` | `func_00186DC8__16cAnimTexFlipNode` | 72.4% |
 | `_Unknown/tu_0019CC48` | `_GLOBAL_$I$__15cAnimObjectNodeiiP15tInstanceRecordP15tAnimObjectDataii` | 98.3% |
 | `_Unknown/tu_0019CC48` | `func_0019F3B8__15cAnimObjectNode` | 92.6% |
+| `_Unknown/tu_0019F6B0` | `func_0019F6D8__14cUnknown337FE8ffff` | 96.0% |
+| `_Unknown/tu_0019F6B0` | `func_0019F868__14cUnknown337FE8ffffG5tARGBT5T5T5` | 92.4% |
+| `_Unknown/tu_0019F6B0` | `func_0019FB08__14cUnknown337FE8ffffffff` | 95.7% |
+| `_Unknown/tu_0019F6B0` | `func_0019FC90__14cUnknown337FE8ffffffff` | 95.4% |
+| `_Unknown/tu_0019F6B0` | `func_0019FF30__14cUnknown337FE8ffffRC5tARGBT5` | 99.5% |
+| `_Unknown/tu_0019F6B0` | `func_001A0070__14cUnknown337FE8ffff` | 74.9% |
+| `_Unknown/tu_0019F6B0` | `func_001A0230__14cUnknown337FE8ffffff` | 95.2% |
+| `render/font` | `text__5cFontiiPCce` | 26.8% |
+| `render/font` | `text__5cFontiiPCUse` | 26.8% |
+| `render/font` | `text__5cFontffPCce` | 71.6% |
+| `render/font` | `text__5cFontffPCUse` | 71.6% |
+| `render/font` | `textf__5cFontfffPCce` | 77.5% |
+| `render/font` | `textf__5cFontfffPCUse` | 77.5% |
+| `render/font` | `textf__5cFontfiiPCce` | 67.4% |
+| `render/font` | `textf__5cFontfiiPCUse` | 67.4% |
+| `render/font` | `func_001A1260__5cFontffPCce` | 95.5% |
+| `render/font` | `func_001A1368__5cFontffPCUse` | 95.5% |
+| `render/font` | `func_001A1470__5cFontfffPCce` | 93.9% |
+| `render/font` | `func_001A1578__5cFontfffPCUse` | 93.9% |
+| `render/font` | `text__5cFontffPCcf` | 84.9% |
+| `render/font` | `text__5cFontffPCUsf` | 84.9% |
 | `_Unknown/tu_001DC530` | `calcBoundBox__16tParticleEmitterR9tBoundBox` | 99.9% |
 | `sound/monitor` | `__8cMonitor14eSOUNDDEF_MODE` | 96.1% |
 | `util/huffread` | `HUFF_decompress__FPUcT0` | 100.0% |

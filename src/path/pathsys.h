@@ -103,4 +103,34 @@ public:
     /* 0x38 */ float Unknown38; // the distance left to the end of the course at the path's start
 };
 
+// The course's paths (SSX 3's cPathSys, an older layout). Size 0x38. The two kinds are the other way round from
+// Tricky's, and there are eight start paths (six in Tricky).
+class cPathSys {
+public:
+    void loadPaths(const char* fileName); // SSX 3 names
+    void purgePaths();
+    // Replay frames identify the rider's event and AI paths by index.
+    cEventPath* func_0019C4D0();
+    cAIPath* func_0019C4D8(int index);
+    // Fills paths with up to maxPaths paths: first those position is within, then the nearest others (SSX 3's
+    // getNearAIPaths and getNearTrackPaths).
+    int func_0019C4F0(const t4vect& position, cAIPath** paths, int maxPaths);
+    int func_0019C680(const t4vect& position, cEventPath** paths, int maxPaths);
+    // The first event path that reaches a distance from the end of the course, with its position there, or 0.
+    cEventPath* func_0019C810(t4vect* position, float distance);
+    // Looks for an event path with an event of a type with an argument.
+    cEventPath* func_0019C918(int type, int arg);
+    // The index of a path, or -1 (SSX 3's getTrackPathIndex and getAIPathIndex).
+    int func_0019C9A8(cEventPath* path);
+    int func_0019C9E8(cAIPath* path);
+
+    /* 0x00 */ int NumTrackPaths;
+    /* 0x04 */ cEventPath* TrackPaths;
+    /* 0x08 */ int NumAIPaths;
+    /* 0x0C */ cAIPath* AIPaths;
+    /* 0x10 */ cEventPath* Unknown10; // one of the event paths, by an index in the data
+    /* 0x14 */ cAIPath* StartPaths[8]; // by an index in the data
+    /* 0x34 */ char* Data;
+};
+
 #endif /* PATH_PATHSYS_H */

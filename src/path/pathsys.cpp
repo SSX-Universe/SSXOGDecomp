@@ -1,0 +1,236 @@
+#include "common.h"
+#include "path/pathsys.h"
+#include "realmem.h"
+#include "bxassert.h"
+
+// In this game loadPaths reads both kinds of path itself (SSX Tricky has loadTrackPaths and loadAIPaths), the path
+// data is read in place (no pathREAD functions) and there is no static initialiser.
+
+extern "C" {
+// Loads a file into a new block (SSX Tricky's FILE_loadpack?).
+void* func_00237128(const char* name, int memFlags);
+}
+
+INCLUDE_ASM("path/pathsys", loadPaths__8cPathSysPCc);
+#ifdef SKIP_ASM
+// 94.6%: retail loads TrackPaths back from the object for Unknown10 (this uses the register the new block is in),
+// and the start-path loop's pointer and count are in each other's registers. Tried: asserts on the two blocks,
+// the index tests in inline accessors.
+// Loads the path file: the two counts, the index of an event path, the indices of the eight start paths, then the
+// event paths and the riders' paths.
+void cPathSys::loadPaths(const char* fileName)
+{
+    char* data = static_cast<char*>(func_00237128(fileName, 0));
+    Data = data;
+    ASSERT(data);
+    int value;
+    value = *reinterpret_cast<int*>(data);
+    data += 4;
+    NumTrackPaths = value;
+    value = *reinterpret_cast<int*>(data);
+    data += 4;
+    NumAIPaths = value;
+    AIPaths = new ("AIPaths", 0) cAIPath[NumAIPaths];
+    TrackPaths = new ("EventPaths", 0) cEventPath[NumTrackPaths];
+    value = *reinterpret_cast<int*>(data);
+    data += 4;
+    ASSERT(value < NumTrackPaths);
+    Unknown10 = &TrackPaths[value];
+    int i;
+    for (i = 0; i < 8; i++) {
+        value = *reinterpret_cast<int*>(data);
+        data += 4;
+        ASSERT(value < NumAIPaths);
+        StartPaths[i] = &AIPaths[value];
+    }
+    for (i = 0; i < NumTrackPaths; i++) {
+        data += TrackPaths[i].initPath(data);
+    }
+    for (i = 0; i < NumAIPaths; i++) {
+        data += AIPaths[i].initPath(data);
+    }
+}
+#endif
+
+INCLUDE_ASM("path/pathsys", purgePaths__8cPathSys);
+#ifdef SKIP_ASM
+void cPathSys::purgePaths()
+{
+    delete[] TrackPaths;
+    delete[] AIPaths;
+    delete[] Data;
+    TrackPaths = 0;
+    AIPaths = 0;
+    Data = 0;
+}
+#endif
+
+INCLUDE_ASM("path/pathsys", func_0019C4D0__8cPathSys);
+#ifdef SKIP_ASM
+cEventPath* cPathSys::func_0019C4D0()
+{
+    return Unknown10;
+}
+#endif
+
+INCLUDE_ASM("path/pathsys", func_0019C4D8__8cPathSysi);
+#ifdef SKIP_ASM
+cAIPath* cPathSys::func_0019C4D8(int index)
+{
+    ASSERT(index < 8);
+    return StartPaths[index];
+}
+#endif
+
+INCLUDE_ASM("path/pathsys", func_0019C4F0__8cPathSysRC6t4vectPP7cAIPathi);
+#ifdef SKIP_ASM
+int cPathSys::func_0019C4F0(const t4vect& position, cAIPath** paths, int maxPaths)
+{
+    ASSERT(paths);
+    if (NumAIPaths < maxPaths) {
+        maxPaths = NumAIPaths;
+    }
+    float distances[200];
+    int count = 0;
+    int i;
+    for (i = 0; i < NumAIPaths; i++) {
+        distances[i] = AIPaths[i].getProximity(position);
+        if (distances[i] == 0.0f) {
+            distances[i] = 1e37f; // taken
+            paths[count] = &AIPaths[i];
+            count++;
+            if (count == maxPaths) {
+                break;
+            }
+        }
+    }
+    for (; count < maxPaths; count++) {
+        float nearestDistance = distances[0];
+        int nearest = 0;
+        for (i = 1; i < NumAIPaths; i++) {
+            if (distances[i] < nearestDistance) {
+                nearestDistance = distances[i];
+                nearest = i;
+            }
+        }
+        distances[nearest] = 1e37f;
+        paths[count] = &AIPaths[nearest];
+    }
+    return count;
+}
+#endif
+
+INCLUDE_ASM("path/pathsys", func_0019C680__8cPathSysRC6t4vectPP10cEventPathi);
+#ifdef SKIP_ASM
+int cPathSys::func_0019C680(const t4vect& position, cEventPath** paths, int maxPaths)
+{
+    ASSERT(paths);
+    if (NumTrackPaths < maxPaths) {
+        maxPaths = NumTrackPaths;
+    }
+    float distances[50];
+    int count = 0;
+    int i;
+    for (i = 0; i < NumTrackPaths; i++) {
+        distances[i] = TrackPaths[i].getProximity(position);
+        if (distances[i] == 0.0f) {
+            distances[i] = 1e37f; // taken
+            paths[count] = &TrackPaths[i];
+            count++;
+            if (count == maxPaths) {
+                break;
+            }
+        }
+    }
+    for (; count < maxPaths; count++) {
+        float nearestDistance = distances[0];
+        int nearest = 0;
+        for (i = 1; i < NumTrackPaths; i++) {
+            if (distances[i] < nearestDistance) {
+                nearestDistance = distances[i];
+                nearest = i;
+            }
+        }
+        distances[nearest] = 1e37f;
+        paths[count] = &TrackPaths[nearest];
+    }
+    return count;
+}
+#endif
+
+INCLUDE_ASM("path/pathsys", func_0019C810__8cPathSysP6t4vectf);
+#ifdef SKIP_ASM
+cEventPath* cPathSys::func_0019C810(t4vect* position, float distance)
+{
+    ASSERT(distance >= 0.0f);
+    float left = Unknown10->Unknown38;
+    if (distance > left) {
+        distance = left;
+    }
+    for (int i = 0; i < NumTrackPaths; i++) {
+        left = TrackPaths[i].Unknown38 - distance;
+        if (left < 0.0f || TrackPaths[i].getLength() < left) {
+            continue;
+        }
+        *position = TrackPaths[i].getPathPos(left, 0);
+        return &TrackPaths[i];
+    }
+    return 0;
+}
+#endif
+
+INCLUDE_ASM("path/pathsys", func_0019C918__8cPathSysii);
+#ifdef SKIP_ASM
+// The loop never moves on from the first path: retail tests it NumTrackPaths times.
+cEventPath* cPathSys::func_0019C918(int type, int arg)
+{
+    cEventPath* path = TrackPaths;
+    for (int i = 0; i < NumTrackPaths; i++) {
+        if (path->func_0019BAE8(type, arg)) {
+            return path;
+        }
+    }
+    return 0;
+}
+#endif
+
+INCLUDE_ASM("path/pathsys", func_0019C9A8__8cPathSysP10cEventPath);
+#ifdef SKIP_ASM
+int cPathSys::func_0019C9A8(cEventPath* path)
+{
+    for (int i = 0; i < NumTrackPaths; i++) {
+        if (path == &TrackPaths[i]) {
+            return i;
+        }
+    }
+    return -1;
+}
+#endif
+
+INCLUDE_ASM("path/pathsys", func_0019C9E8__8cPathSysP7cAIPath);
+#ifdef SKIP_ASM
+int cPathSys::func_0019C9E8(cAIPath* path)
+{
+    for (int i = 0; i < NumAIPaths; i++) {
+        if (path == &AIPaths[i]) {
+            return i;
+        }
+    }
+    return -1;
+}
+#endif
+
+INCLUDE_ASM("path/pathsys", func_0019CA28__FPv);
+#ifdef SKIP_ASM
+// This file's copy of the inline that frees a block: to the pool it came from, or to REAL (operator delete[]).
+void func_0019CA28(void* block)
+{
+    if (isInPool(&D_00298590, block)) {
+        func_002108C0(&D_00298590, block);
+    } else if (isInPool(&D_0028AC20, block)) {
+        func_002108C0(&D_0028AC20, block);
+    } else {
+        REAL__MEM_free(block);
+    }
+}
+#endif

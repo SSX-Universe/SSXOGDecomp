@@ -51,18 +51,18 @@ public:
     void func_001D5028(const tARGB& colour);
     void func_00250000(const tARGB& colour);
     void func_0019FE18(float x1, float y1, float x2, float y2); // a line
-    void func_0019C310(float x1, float y1, float x2, float y2, const tARGB& start, const tARGB& end); // from one colour to another
-    void func_0019C458(float x, float y, float w, float h); // a rectangle's outline
-    void func_0019C620(float x1, float y1, float x2, float y2, float x3, float y3); // a filled triangle
+    void func_0019FF30(float x1, float y1, float x2, float y2, const tARGB& start, const tARGB& end); // from one colour to another
+    void func_001A0070(float x, float y, float w, float h); // a rectangle's outline
+    void func_001A0230(float x1, float y1, float x2, float y2, float x3, float y3); // a filled triangle
     void func_0019F6D8(float x, float y, float w, float h); // a filled rectangle
-    void func_0019B730(float x, float y, float w, float h, float top, float left, float right, float bottom); // with the texture
+    void func_0019FB08(float x, float y, float w, float h, float top, float left, float right, float bottom); // with the texture
     // The same with a colour for each corner.
     void func_0019B4D8(float x, float y, float w, float h, const tVec4F& topLeft, const tVec4F& topRight,
                        const tVec4F& bottomLeft, const tVec4F& bottomRight, float top, float left, float right, float bottom);
     void func_0019B8C8(float angle, float x, float y, float w, float h); // filled, turned about its middle
     void func_0019BB48(float angle, float x, float y, float w, float h, float top, float left, float right, float bottom);
     // The first two with the texture on its side.
-    void func_0019BDF8(float x, float y, float w, float h, float top, float left, float right, float bottom);
+    void func_0019FC90(float x, float y, float w, float h, float top, float left, float right, float bottom);
     void func_0019BF90(float x, float y, float w, float h, const tVec4F& topLeft, const tVec4F& topRight,
                        const tVec4F& bottomLeft, const tVec4F& bottomRight, float top, float left, float right, float bottom);
     void func_00193018(const tRect& rect) { func_0019F6D8(rect.X, rect.Y, rect.W, rect.H); }
