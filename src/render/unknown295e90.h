@@ -144,6 +144,10 @@ public:
     void func_00193080(int layer);
     void func_00193090(int value, int value2, float f);
     void func_001930A0(int value);
+    // _Unknown/tu_00186EC8's copies of three functions that pass the call on to the draw state.
+    void func_00189FF8();
+    void func_0018A008();
+    void func_0018A018(int value);
     // _Unknown/tu_0019CC48's copy of the inline func_0011ED28.
     void func_0019F5D0(int value, int value2, float f);
     // render/font's copies of the inline functions that pass on SetTexture and func_0011ED48.

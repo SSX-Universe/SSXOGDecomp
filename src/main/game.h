@@ -171,6 +171,13 @@ public:
     void func_00186EC8(); // SSX Tricky's Init
     void func_00187A38(); // the counterpart of SSX Tricky's destructor
     void func_00187E10(float brightness);
+    bool func_00187D68(); // as func_00187CE8, without the replay
+    int func_00187DC8();
+    void func_00187DD8(int value);
+    float func_00187E00();
+    bool func_00188090(); // the split screen's direction option
+    void func_001880A0(int value);
+    void func_00188208(); // updates the views' cameras
     void func_00189640(); // restarts the race (SSX Tricky's func_00180A10)
     bool func_00187CE8(); // true while the nodes must not update (the menu system is active, ...)
     void func_00180A10();
@@ -187,7 +194,6 @@ public:
     void func_0017F168(int value);
     void func_0017F1A0(int value);
     bool func_0017F190();
-    void func_00188208();
     void func_0017F390();
     void func_001814C0();
     bool func_001815A0();

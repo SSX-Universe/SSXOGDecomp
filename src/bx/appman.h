@@ -177,6 +177,7 @@ public:
     float func_0017B970();
     void func_0017B980(float value);
     void InitLocale();
+    void func_0018A188(); // closes the big file (_Unknown/tu_00186EC8)
 
     // This game's layout (the object is global, D_002852F8, 0x788 bytes). It has none of cAppMan's members and no
     // vtable pointer: the language is at 0x10 (util/menu reads it as D_00285308), the model name list at 0x14, the
