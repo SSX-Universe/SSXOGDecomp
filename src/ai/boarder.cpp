@@ -230,7 +230,25 @@ struct tUnknown10E0F8 {
 };
 struct tUnknown1EAC20 {
     void func_001EACF8();
+    void func_001EAC20();
 };
+struct tUnknown1EAAF0 {
+    void func_001EADD0();
+};
+// One of the animation player's two clip lists, and the player as its constructor sees it.
+struct tUnknownList1D4 {
+    char Unknown000[0x1D0];
+    void* Vtable1D0;
+};
+struct tUnknown10DE58 {
+    char Unknown000[0x20];
+    tUnknownList1D4 Lists[2];
+    char Unknown3C8[0x3D4 - 0x3C8];
+    void* Vtable3D4;
+    void* Callbacks[33];
+};
+extern int D_002A8700[], D_002BBD98[], D_002AE9D8[], D_002AEC58[], D_002AEC48[], D_002AEC38[], D_002AEC28[], D_002AEC18[], D_002AEC08[], D_002AEBF8[], D_002AEBE8[], D_002AEBD8[], D_002AEBB8[], D_002AEBA8[], D_002AEB98[], D_002AEB58[], D_002AEB48[], D_002AEB38[], D_002AEB28[], D_002AEB18[], D_002AEB08[], D_002AEAF8[], D_002AEAE8[], D_002AEAD8[], D_002AEAC8[], D_002AEAB8[], D_002AEAA8[], D_002AEA98[], D_002AEA88[], D_002AEA78[], D_002AEA68[], D_002AEA58[], D_002AEA48[], D_002AEA38[], D_002AEA28[], D_002AEA18[];
+extern char D_002AC220[];
 extern "C" void func_0015F258(cBxCamera* camera);
 struct tPatchRecord;
 tPatchRecord* func_00223790(cObjUnknown346488* table, int section, int node, int patch);
@@ -3485,6 +3503,66 @@ int* cUnknown10DE38::func_0010DE50()
 #endif
 
 INCLUDE_ASM("ai/boarder", func_0010DE58);
+#ifdef SKIP_ASM
+// The animation player's constructor (cUnknown151980's derived class, made twice by func_00105698): the base's vtable,
+// the two clip lists with their (empty) element constructors, the reset, then the derived vtable and the 33 one-method
+// callback members, each of which is only a vtable pointer.
+extern "C" void* func_0010DE58(tUnknown10DE58* self)
+{
+    self->Vtable3D4 = D_002A8700;
+    tUnknownList1D4* first = &self->Lists[0];
+    first->Vtable1D0 = D_002BBD98;
+    for (int i = 0x15; i != -1; i--) {
+    }
+    reinterpret_cast<tUnknown1EAAF0*>(first)->func_001EADD0();
+    tUnknownList1D4* second = first + 1;
+    second->Vtable1D0 = D_002BBD98;
+    for (int j = 0x15; j != -1; j--) {
+    }
+    reinterpret_cast<tUnknown1EAAF0*>(second)->func_001EADD0();
+    reinterpret_cast<tUnknown1EAC20*>(first)->func_001EAC20();
+    int* state = reinterpret_cast<int*>(first);
+    state[0x3AC / 4] = 0;
+    state[0x3A8 / 4] = 0;
+    state[0x3B0 / 4] = reinterpret_cast<int>(D_002AC220);
+    reinterpret_cast<tUnknown10E0F8*>(self)->func_0010E0F8();
+    self->Vtable3D4 = D_002AE9D8;
+    self->Callbacks[0] = D_002AEC58;
+    self->Callbacks[1] = D_002AEC48;
+    self->Callbacks[2] = D_002AEC38;
+    self->Callbacks[3] = D_002AEC28;
+    self->Callbacks[4] = D_002AEC18;
+    self->Callbacks[5] = D_002AEC08;
+    self->Callbacks[6] = D_002AEBF8;
+    self->Callbacks[7] = D_002AEBE8;
+    self->Callbacks[8] = D_002AEBD8;
+    self->Callbacks[9] = D_002AEBB8;
+    self->Callbacks[10] = D_002AEBA8;
+    self->Callbacks[11] = D_002AEB98;
+    self->Callbacks[12] = D_002AEB58;
+    self->Callbacks[13] = D_002AEB48;
+    self->Callbacks[14] = D_002AEB38;
+    self->Callbacks[15] = D_002AEB28;
+    self->Callbacks[16] = D_002AEB18;
+    self->Callbacks[17] = D_002AEB08;
+    self->Callbacks[18] = D_002AEAF8;
+    self->Callbacks[19] = D_002AEAE8;
+    self->Callbacks[20] = D_002AEAD8;
+    self->Callbacks[21] = D_002AEAC8;
+    self->Callbacks[22] = D_002AEAB8;
+    self->Callbacks[23] = D_002AEAA8;
+    self->Callbacks[24] = D_002AEA98;
+    self->Callbacks[25] = D_002AEA88;
+    self->Callbacks[26] = D_002AEA78;
+    self->Callbacks[27] = D_002AEA68;
+    self->Callbacks[28] = D_002AEA58;
+    self->Callbacks[29] = D_002AEA48;
+    self->Callbacks[30] = D_002AEA38;
+    self->Callbacks[31] = D_002AEA28;
+    self->Callbacks[32] = D_002AEA18;
+    return self;
+}
+#endif
 
 INCLUDE_ASM("ai/boarder", func_0010E0F8__14tUnknown10E0F8);
 #ifdef SKIP_ASM
