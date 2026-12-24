@@ -131,8 +131,8 @@ INCLUDE_ASM("_Unknown/tu_00182220", func_001826F8__9cPadCache);
 void cPadCache::func_001826F8()
 {
     for (int i = 0; i < NumPads; i++) {
-        Pads[i]->func_00182868(0, -1);
-        Pads[i]->func_00182870(-1, 0.0f);
+        Pads[i]->func_0017AA58(0, -1);
+        Pads[i]->func_0017AA60(-1, 0.0f);
     }
 }
 #endif

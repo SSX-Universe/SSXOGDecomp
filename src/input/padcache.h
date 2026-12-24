@@ -17,8 +17,10 @@ public:
     virtual ~cPadDevice();
     virtual int func_00182878(int button); // whether a button reports pressure
     virtual float func_00182880(int button); // how hard a button is pressed (0 to 1)
-    virtual void func_00182868(int on, int frames); // runs the small motor
-    virtual void func_00182870(int frames, float strength); // runs the large motor
+    virtual void func_0017AA58(int on, int frames); // runs the small motor
+    void func_00182868(int on, int frames); // this game
+    virtual void func_0017AA60(int frames, float strength); // runs the large motor
+    void func_00182870(int frames, float strength); // this game
     virtual void func_00182890(int on); // turns the motors on or off
     // This game has no slots for SSX Tricky's func_0017AA88 and func_0017AA80 (save and load the state).
     virtual int GetInputBufferSize() = 0;
@@ -27,9 +29,6 @@ public:
 
     void func_0017A958();
     void func_00182798(); // this game
-    // SSX Tricky's names for the motor virtuals, which _Unknown/tu_00132D30's drafts still call.
-    void func_0017AA58(int on, int frames) { func_00182868(on, frames); }
-    void func_0017AA60(int frames, float strength) { func_00182870(frames, strength); }
     void func_0017AA98(int value);
     void func_0017AAA0();
     void func_00182898(); // this game
@@ -112,8 +111,10 @@ public:
     virtual ~cPS2Device();
     virtual int func_00182878(int button);
     virtual float func_00182880(int button);
-    virtual void func_00182868(int on, int frames);
-    virtual void func_00182870(int frames, float strength);
+    virtual void func_0017AA58(int on, int frames);
+    void func_00182868(int on, int frames); // this game's body of the override above
+    virtual void func_0017AA60(int frames, float strength);
+    void func_00182870(int frames, float strength); // this game's body of the override above
     virtual void func_00182890(int on);
     virtual int GetInputBufferSize();
     virtual void Read(void* buffer);
