@@ -54,6 +54,23 @@ struct __attribute__((aligned(8))) tDrawMatrix {
 
 struct SHAPE;
 
+// Descriptive names, these three: the arrays the two graphics objects' constructors walk. Only what is constructed
+// is known of the queues' entries.
+struct tDepthQueueEntry {
+    t4Vector Unknown00[4];
+    t4Vector Unknown40[4];
+    t4Vector Unknown80[4];
+    char UnknownC0[0x40];
+};
+struct tPointQueue {
+    int Count;
+    char Unknown04[0x5C];
+    t4Vector Points[50];
+};
+struct tStackMatrix : tDrawMatrix {
+    tStackMatrix() {}
+};
+
 // A display mode of the draw state's list (0x94 bytes); it starts with its name.
 struct tUnknown2913B0Mode {
     /* 0x00 */ char Name[0x94];
@@ -319,8 +336,8 @@ public:
     /* 0x1478 */ struct tViewRect { int X, Y, W, H; } Unknown1478[2][2]; // per buffer and view
     /* 0x14B8 */ int Unknown14B8[2][2];
     /* 0x14C8 */ char Unknown14C8[8];
-    /* 0x14D0 */ char Unknown14D0[0x2800]; // two buffers of two views of ten 0x100-byte entries
-    /* 0x3CD0 */ int Unknown3CD0[2][2][0x380 / 4]; // the first word of each is a count
+    /* 0x14D0 */ tDepthQueueEntry Unknown14D0[2][2][10]; // per buffer and view
+    /* 0x3CD0 */ tPointQueue Unknown3CD0[2][2];
     /* 0x4AD0 */ char* Unknown4AD0;
 };
 extern cUnknown2913B0 D_002913B0;
@@ -476,7 +493,7 @@ public:
     /* 0x000 */ tView Views[4];
     /* 0x0C0 */ int View; // the one in use
     /* 0x0C4 */ char Unknown0C4[0xC];
-    /* 0x0D0 */ tDrawMatrix Unknown0D0[12]; // the matrix stack
+    /* 0x0D0 */ tStackMatrix Unknown0D0[12]; // the matrix stack
     /* 0x3D0 */ int Unknown3D0; // its depth
     /* 0x3D4 */ tDrawMatrix* Unknown3D4; // the matrix being built
 };

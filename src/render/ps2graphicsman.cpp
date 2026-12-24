@@ -2753,7 +2753,7 @@ bool cUnknown2913B0::func_001CB4E8()
     bool result = false;
     if (D_002852F8.Unknown730) {
         for (int i = 0; i < 2; i++) {
-            if (Unknown14B8[Unknown1468][i] > 0 || *Unknown3CD0[Unknown1468][i]) {
+            if (Unknown14B8[Unknown1468][i] > 0 || Unknown3CD0[Unknown1468][i].Count) {
                 result = true;
                 break;
             }
@@ -2788,7 +2788,7 @@ void cUnknown2913B0::func_001CB610()
 {
     for (int i = 0; i < 2; i++) {
         Unknown14B8[Unknown1468][i] = 0;
-        Unknown3CD0[Unknown1468][i][0] = 0;
+        Unknown3CD0[Unknown1468][i].Count = 0;
     }
 }
 #endif
@@ -2802,8 +2802,8 @@ extern "C" void func_001CB670(cUnknown2913B0* graphics)
     for (int i = 0; i < 2; i++) {
         graphics->Unknown14B8[0][i] = 0;
         graphics->Unknown14B8[1][i] = 0;
-        graphics->Unknown3CD0[0][i][0] = 0;
-        graphics->Unknown3CD0[1][i][0] = 0;
+        graphics->Unknown3CD0[0][i].Count = 0;
+        graphics->Unknown3CD0[1][i].Count = 0;
     }
 }
 #endif
@@ -2818,7 +2818,7 @@ void cUnknown2913B0::func_001CB6A0(int value, float depth)
     int view = Unknown1474;
     ASSERT(static_cast<unsigned int>(view) < 2);
     int& count = Unknown14B8[Unknown1468][view];
-    tDepthEntry* entries = reinterpret_cast<tDepthEntry*>(Unknown14D0 + Unknown1468 * 0x1400 + view * 0xA00);
+    tDepthEntry* entries = reinterpret_cast<tDepthEntry*>(reinterpret_cast<char*>(Unknown14D0) + Unknown1468 * 0x1400 + view * 0xA00);
     tDepthEntry* entry;
     if (count < 10) {
         entry = &entries[count++];

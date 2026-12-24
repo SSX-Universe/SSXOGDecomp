@@ -163,9 +163,17 @@ INCLUDE_ASM("render/unknown295e90", func_001BE6D8__14cUnknown295E90P14tUVScrollM
 
 INCLUDE_ASM("render/unknown295e90", func_001BED58__14cUnknown295E90P14tUVScrollModelP14tWorldMaterialPC8t4VectorP10tLightMatsPP8t4MatrixP8t4Vector);
 
-INCLUDE_ASM("render/unknown295e90", func_001BF130);
+INCLUDE_ASM("render/unknown295e90", __14cUnknown2913B0);
+#ifdef SKIP_ASM
+// The constructor is the compiler's own, made for the definition below.
+#endif
 
-INCLUDE_ASM("render/unknown295e90", func_001BF248);
+INCLUDE_ASM("render/unknown295e90", _GLOBAL_$I$func_001BE110__14cUnknown295E90RC8t4VectorT1);
+#ifdef SKIP_ASM
+// The static initialiser constructs the two graphics objects of these definitions.
+cUnknown2913B0 D_002913B0;
+cUnknown295E90 D_00295E90;
+#endif
 
 INCLUDE_ASM("render/unknown295e90", func_001BF290__14cUnknown295E90ii);
 #ifdef SKIP_ASM
