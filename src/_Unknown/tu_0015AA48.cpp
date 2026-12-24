@@ -18,6 +18,7 @@
 #include "string.h"
 
 extern cBXAudio* D_002C56E8;
+extern "C" float fabsf(float);
 extern cPathSys D_0028ACF8;
 extern cBxCamera D_0027FEA0; // the replay camera
 extern cBxCamera D_0027ECC0; // the file's own camera
@@ -855,6 +856,70 @@ void cBxCamera::func_0015DB48()
 #endif
 
 INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015E1C8);
+#ifdef SKIP_ASM
+// Where a rider is: the last row of the matrix at 0x75F0 of it.
+static inline t4Vector riderPlace(cBoarder* rider)
+{
+    return getRowPosition(*reinterpret_cast<const t4Matrix*>(reinterpret_cast<const char*>(rider) + 0x75F0));
+}
+
+// 86.0%: registers and the frame's layout.
+// Finds the riders of the two players and, seen from the first one, the nearest rider on either side of him.
+extern "C" void func_0015E1C8(int* first, int* second, int* before, int* after)
+{
+    *first = -1;
+    *second = -1;
+    *before = -1;
+    *after = -1;
+    for (int i = 0; i < *reinterpret_cast<int*>(reinterpret_cast<char*>(D_002852F8.getGame()->Unknown1C) + 0x8C); i++) {
+        if (*reinterpret_cast<int*>(reinterpret_cast<char*>(D_002852F8.getGame()->func_00189B78(i)) + 0x24) == 0) {
+            *first = i;
+        }
+        if (*reinterpret_cast<int*>(reinterpret_cast<char*>(D_002852F8.getGame()->func_00189B78(i)) + 0x24) == 1) {
+            *second = i;
+        }
+    }
+    if (*first != -1) {
+        float nearestLeft = 1000.0f;
+        float nearestRight = 1000.0f;
+        int left = -1;
+        int right = -1;
+        char* rider = reinterpret_cast<char*>(D_002852F8.getGame()->func_00189B78(*first));
+        t3Vector forward = *reinterpret_cast<t3Vector*>(rider + 0x110);
+        t3Vector up(0.0f, 0.0f, 1.0f);
+        t3Vector side = forward % up;
+        float length = EA::Math::fSqrt(static_cast<const t3vect&>(side) * static_cast<const t3vect&>(side));
+        if (length != 0.0f) {
+            side = static_cast<const t3vect&>(side) / length;
+        }
+        for (int j = 0; j < *reinterpret_cast<int*>(reinterpret_cast<char*>(D_002852F8.getGame()->Unknown1C) + 0x8C);
+             j++) {
+            if (j == *second || j == *first) {
+                continue;
+            }
+            t4Vector position = riderPlace(D_002852F8.getGame()->func_00189B78(j));
+            t4Vector centre = riderPlace(D_002852F8.getGame()->func_00189B78(*first));
+            t4Vector offset = position - centre;
+            t3Vector delta(offset.Vector.X, offset.Vector.Y, offset.Vector.Z);
+            float across = delta.Vector.X * side.Vector.X + delta.Vector.Y * side.Vector.Y
+                           + delta.Vector.Z * side.Vector.Z;
+            if (across > 0.0f && across < nearestRight) {
+                nearestRight = across;
+                right = j;
+            } else if (across < 0.0f && fabsf(across) < nearestLeft) {
+                nearestLeft = fabsf(across);
+                left = j;
+            }
+        }
+        if (left != -1) {
+            *before = left;
+        }
+        if (right != -1) {
+            *after = right;
+        }
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015E500__9cBxCameraP15tCamDirectorCue);
 #ifdef SKIP_ASM
