@@ -1,4 +1,5 @@
 #include "common.h"
+#include "render/bxps2tex.h"
 #include "render/font.h"
 #include "math/eamath.h"
 #include "math/vector2.h"
@@ -19,7 +20,6 @@ extern "C" {
 int func_0025E858(char* dest, const char* format, va_list args); // vsprintf
 int func_002348D8(unsigned short* dest, const unsigned short* format, va_list args); // the same for 16-bit text
 // Adds a finished packet to the draw list (Tricky's cPS2GraphicsMan::AddDMAToWorld).
-void func_001D39E8(void* list, unsigned long* start, unsigned long* end, int unknown);
 }
 
 // The bits of a float as an integer (descriptive name; Tricky's sources have the same helper).
@@ -541,7 +541,7 @@ void cFont::text(float x, float y, const char* str, float scale)
     start[8] = static_cast<unsigned long>(count) | (1UL << 15) | (1UL << 58) | (4UL << 60);
     start[9] = 0x5252;
     D_002913B0.VifPtr = out + 2;
-    func_001D39E8(D_002913B0.Unknown08, start, out, 0);
+    D_002913B0.Unknown08->func_001D39E8(start, out, 0);
 }
 #endif
 
@@ -611,7 +611,7 @@ void cFont::text(float x, float y, const unsigned short* str, float scale)
     start[8] = static_cast<unsigned long>(count) | (1UL << 15) | (1UL << 58) | (4UL << 60);
     start[9] = 0x5252;
     D_002913B0.VifPtr = out + 2;
-    func_001D39E8(D_002913B0.Unknown08, start, out, 0);
+    D_002913B0.Unknown08->func_001D39E8(start, out, 0);
 }
 #endif
 

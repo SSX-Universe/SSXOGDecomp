@@ -46,8 +46,7 @@ struct tARGB {
     /* 0xC */ float B;
 };
 
-// One texture of the PS2 texture manager (0x5C bytes; SSX 3 has a pointer to a 0x58 byte record per texture
-// instead). Only what decompiled code uses is named.
+// One texture of the PS2 texture manager (0x58 bytes; Tricky's is 0x5C). Only what decompiled code uses is named.
 struct tPS2TexEntry {
     /* 0x00 */ eGMTexLockType Unknown00;
     /* 0x04 */ char Name[8];
@@ -63,14 +62,13 @@ struct tPS2TexEntry {
     /* 0x30 */ int Slot; // its slot in the manager's slot list, or -1
     /* 0x34 */ char* Unknown34; // freed with the texture
     /* 0x38 */ char* Palette;
-    /* 0x3C */ bool Unknown3C; // the data is swizzled
-    /* 0x40 */ int Unknown40;
-    /* 0x44 */ eGMTexLockType Unknown44;
-    /* 0x48 */ eGMTexLockType Unknown48;
-    /* 0x4C */ int Unknown4C;
-    /* 0x50 */ int Unknown50;
-    /* 0x54 */ int Unknown54;
-    /* 0x58 */ float Unknown58; // how much the texture is wanted; it decays by 0.8 each update
+    /* 0x3C */ int Unknown40; // Tricky's members from here on are 4 lower (its swizzle flag is not here)
+    /* 0x40 */ eGMTexLockType Unknown44;
+    /* 0x44 */ eGMTexLockType Unknown48;
+    /* 0x48 */ int Unknown4C;
+    /* 0x4C */ int Unknown50;
+    /* 0x50 */ int Unknown54;
+    /* 0x54 */ float Unknown58; // how much the texture is wanted; it decays each update
 };
 
 // One block of GS memory in the manager's block table (0x14 bytes).
@@ -116,21 +114,21 @@ class cPS2TexMan {
 public:
     void Init(); // SSX 3's name (cPS2GraphicsMan::Init calls it right after creating the manager)
     void Purge(); // SSX 3's name (cPS2GraphicsMan::Purge calls it before deleting the manager)
-    void func_001C0DA8(); // sets the texture filter bias from the game's view
-    void func_001C3348();
+    void func_001CF988(); // sets the texture filter bias from the game's view
+    void func_001D21D0();
     int AddLockedFrameTexture(int width, int height, int texelFormat);
     void AddFrameTargetPacket(int textureId, unsigned long*& packet); // makes the texture the render target
     void AddClearPacket(int textureId, const tARGB& colour, unsigned long*& packet);
     void SetNewTextureData(const char* data, const char* clut, int textureId);
-    void func_001C3480(int flags);
-    void func_001C3560();
-    void func_001C1F50(int a, int b, int c, int d); // sets the manager up (called with the four values at graphics manager 0x1714)
-    int func_001C3650(int size, int skip); // finds a block for a texture of this size, throwing out the least wanted one
-    int func_001C3760(int skip);
-    int func_001C3818(int textureId, int slot, unsigned long*& packet); // makes a texture resident for texture slot 1 or 2
-    void func_001C3BA8(int textureId, int address);
-    void func_001C3D88(int textureId, unsigned long*& packet, int value);
-    void func_001C3F68(int textureId, unsigned long*& packet, int value);
+    void func_001D2210(int flags);
+    void func_001D2340();
+    void func_001D0DF8(int a, int b, int c, int d); // sets the manager up (called with the four values at graphics manager 0x1714)
+    int func_001D2428(int size, int skip); // finds a block for a texture of this size, throwing out the least wanted one
+    int func_001D2548(int skip);
+    int func_001D25F8(int textureId, int slot, unsigned long*& packet); // makes a texture resident for texture slot 1 or 2
+    void func_001D2990(int textureId, int address);
+    void func_001D2B88(int textureId, unsigned long*& packet, int value);
+    void func_001D2D88(int textureId, unsigned long*& packet, int value);
     // The texture swizzle (SSX 3's names), in _Unknown/tu_001FB4E0.
     int Swizzle4Block(unsigned char* src, unsigned char* dst);
     int Swizzle8Block(unsigned char* src, unsigned char* dst);
@@ -146,29 +144,30 @@ public:
     /* 0x00 */ int Unknown00;
     /* 0x04 */ int Unknown04;
     /* 0x08 */ int Unknown08;
-    /* 0x0C */ int NumTextures;
-    /* 0x10 */ tPS2TexEntry* Textures; // one entry per texture id
-    /* 0x14 */ int Unknown14;
-    /* 0x18 */ int Unknown18;
-    /* 0x1C */ int NumLoadTextures;
-    /* 0x20 */ int Unknown20;
-    /* 0x24 */ tPS2TexEntry* LoadTextures;
-    /* 0x28 */ int NumLockedTextures;
-    /* 0x2C */ int Unknown2C;
-    /* 0x30 */ int Unknown30;
-    /* 0x34 */ tPS2TexBlockSize* BlockSizes; // descriptive name
-    /* 0x38 */ int Unknown38;
-    /* 0x3C */ tPS2TexBlock* Blocks;
-    /* 0x40 */ int Unknown40;
-    /* 0x44 */ int Unknown44;
-    /* 0x48 */ int Unknown48;
-    /* 0x4C */ int Unknown4C;
-    /* 0x50 */ long MipAddresses[3]; // descriptive name: MIPTBP1 values, picked by the texture's Unknown44
-    /* 0x68 */ int NumSlots;
-    /* 0x6C */ tPS2TexSlot* Slots;
-    /* 0x70 */ int Unknown70;
-    /* 0x74 */ int Unknown74;
-    /* 0x78 */ int Unknown78;
+    /* 0x0C */ char Unknown0C[0x18];
+    /* 0x24 */ int NumTextures;
+    /* 0x28 */ tPS2TexEntry* Textures; // one entry per texture id, 2000 of them
+    /* 0x2C */ int Unknown14;
+    /* 0x30 */ int Unknown18;
+    /* 0x34 */ int NumLoadTextures;
+    /* 0x38 */ int Unknown20;
+    /* 0x3C */ tPS2TexEntry* LoadTextures;
+    /* 0x40 */ int NumLockedTextures;
+    /* 0x44 */ int Unknown2C;
+    /* 0x48 */ int Unknown30;
+    /* 0x4C */ tPS2TexBlockSize* BlockSizes; // descriptive name
+    /* 0x50 */ int Unknown38;
+    /* 0x54 */ tPS2TexBlock* Blocks;
+    /* 0x58 */ int Unknown40;
+    /* 0x5C */ int Unknown44;
+    /* 0x60 */ int Unknown48;
+    /* 0x64 */ int Unknown4C;
+    /* 0x68 */ long MipAddresses[3]; // descriptive name: MIPTBP1 values, picked by the texture's Unknown44
+    /* 0x80 */ int NumSlots;
+    /* 0x84 */ tPS2TexSlot* Slots;
+    /* 0x88 */ int Unknown70;
+    /* 0x8C */ int Unknown74;
+    /* 0x90 */ int Unknown78;
 };
 
 // descriptive name: one pair of textures with the draw states used with it (0x10 bytes).
@@ -179,21 +178,43 @@ struct tTexStateNode {
     /* 0x0C */ tTexStateNode* Next; // the next node of its hash bucket
 };
 
-// descriptive name: one draw state in the pool (0x40 bytes).
-struct tDrawStateNode {
-    /* 0x00 */ tPS2DrawState State;
+// This game's draw state (Tricky's tPS2DrawState is another one): what the manager compares and caches. Only the
+// offsets and the types the comparison shows are known. Size 0x44.
+struct tRenderState {
+    /* 0x00 */ int Unknown00;
+    /* 0x04 */ int Unknown04;
+    /* 0x08 */ int Unknown08;
+    /* 0x0C */ int Unknown0C;
+    /* 0x10 */ int Unknown10;
+    /* 0x14 */ int Unknown14;
+    /* 0x18 */ int Unknown18;
     /* 0x1C */ int Unknown1C;
     /* 0x20 */ int Unknown20;
-    /* 0x24 */ tTexStateNode* TexState;
-    /* 0x28 */ int SortKey;
+    /* 0x24 */ int Unknown24;
+    /* 0x28 */ float Unknown28;
     /* 0x2C */ int Unknown2C;
-    /* 0x30 */ unsigned long* Unknown30;
+    /* 0x30 */ int Unknown30;
     /* 0x34 */ int Unknown34;
-    /* 0x38 */ tDrawStateNode* Unknown38;
-    /* 0x3C */ tDrawStateNode* Next; // the next draw state of its texture pair
+    /* 0x38 */ int Unknown38;
+    /* 0x3C */ int Unknown3C;
+    /* 0x40 */ float Unknown40;
 };
 
-bool func_001C6F98(const tPS2DrawState* a, const tPS2DrawState* b); // whether the two states are the same
+// descriptive name: one draw state in the pool (0x68 bytes).
+struct tDrawStateNode {
+    /* 0x00 */ tRenderState State;
+    /* 0x44 */ int Unknown44;
+    /* 0x48 */ int Unknown48;
+    /* 0x4C */ tTexStateNode* TexState;
+    /* 0x50 */ int SortKey;
+    /* 0x54 */ unsigned long* Unknown54; // the draw call list's start
+    /* 0x58 */ unsigned long* Unknown58; // and its last tag
+    /* 0x5C */ int Unknown5C;
+    /* 0x60 */ tDrawStateNode* Unknown60;
+    /* 0x64 */ tDrawStateNode* Next; // the next draw state of its texture pair
+};
+
+bool func_001D5A98(const tRenderState* a, const tRenderState* b); // whether the two states are the same
 bool func_001D5BC8(tTexStateNode* node, int a, int b); // whether the node holds this texture pair
 
 // One cached set of view matrices, the graphics manager's from ViewMatrix to ScreenOffset (SSX 3's stand-in names,
@@ -211,60 +232,57 @@ struct tDeferViewState {
 };
 
 // descriptive name: the PS2 draw state manager. It pools the texture pairs and draw states of the frame's draw calls,
-// remembers the state last applied (Current) and builds the GS packets that change it. Size 0xFA70.
+// remembers the state last applied (Current) and builds the GS packets that change it. Size 0xD098 or more.
 class cPS2DrawStateMan {
 public:
-    void func_001C4088();
-    void func_001D2F50();
-    void func_001C41A0();
-    void func_001C4220(tPS2DrawState* state);
-    void func_001C4270();
-    void func_001C42A0();
-    void func_001C4340();
-    void func_001C4468(int linked);
-    void func_001C4638(int a, int b);
-    void func_001C4650(const t4Matrix* matrices); // finds or adds the view state (SSX 3's SelectViewState)
-    void func_001C4C38(tWindowRect* window);
-    void func_001C4D30(int a, int b);
-    void func_001C4D68(tPS2DrawState* state);
-    void func_001C4F28(unsigned long* start, unsigned long* end, int linked); // queues a DMA packet with the current state
-    void func_001C4EE8(tPS2DrawState* state);
-    unsigned long* func_001C4FE0(unsigned long*& chain); // closes the frame's draw call list and links it into the packet chain at chain
-    void func_001C51F0(unsigned long*& packet); // builds the packet that sets every register to the default state
-    void func_001C5368(tDrawStateNode* node, int viewState, int window, unsigned long*& packet); // applies a draw state
-    int func_001C7088();
-    void func_001C5C88(int shader, int stage, int microprogram, unsigned long*& packet); // sends a microprogram and its constants
-    void func_001C56A8(int window, unsigned long*& packet); // sets both scissors to the window
-    void func_001C57B8(int mode, int context, unsigned long*& packet); // sets the alpha blending
-    void func_001C5A18(int mode, int context, unsigned long*& packet);
-    void func_001C5AC0(int mode, int context, unsigned long*& packet);
-    void func_001C5B78(int depthTest, int alphaTest, int context, float reference, unsigned long*& packet); // sets the pixel tests
+    void func_001D2EA8(); // allocates the pools
+    void func_001D2F50(); // frees them
+    void func_001D2F98();
+    void func_001D3018(tRenderState* state); // resets a state to the defaults
+    void func_001D3070();
+    void func_001D30A0();
+    void func_001D3138();
+    void func_001D32B8(int linked);
+    void func_001D3518(int a, int b);
+    void func_001D3748(const tWindowRect* window);
+    void func_001D37B0(int textureA, int textureB);
+    void func_001D39E8(unsigned long* start, unsigned long* end, int linked); // queues a DMA packet with the current state
+    unsigned long* func_001D3AA0(unsigned long*& chain); // closes the frame's draw call list and links it into chain
+    void func_001D3CA8(unsigned long*& packet); // builds the packet that sets every register to the default state
+    void func_001D3DD8(tDrawStateNode* node, int viewState, int window, unsigned long*& packet); // applies a state
+    int func_001D5BE8();
+    void func_001D49E8(int shader, int stage, int microprogram, unsigned long*& packet); // sends a microprogram
+    void func_001D43C0(int window, unsigned long*& packet); // sets both scissors to the window
+    void func_001D44D0(int mode, int context, unsigned long*& packet); // sets the alpha blending
+    void func_001D4748(int mode, int context, unsigned long*& packet);
+    void func_001D4800(int mode, int context, unsigned long*& packet);
+    void func_001D48C8(int depthTest, int alphaTest, int context, float reference, unsigned long*& packet); // pixel tests
 
     /* 0x0000 */ int NumTexStates;
     /* 0x0004 */ tTexStateNode* TexStates; // "Texture State Pool", 0x800 nodes
     /* 0x0008 */ int NumDrawStates;
     /* 0x000C */ tDrawStateNode* DrawStates; // "Draw State Pool", 0x1000 nodes
     /* 0x0010 */ int NumViewStates; // SSX 3's name
-    /* 0x0020 */ tDeferViewState ViewStates[32];
-    /* 0x3020 */ int NumWindows;
-    /* 0x3024 */ tWindowRect Windows[64];
-    /* 0x3224 */ tTexStateNode* Buckets[512]; // hash buckets of TexStates
-    /* 0x3A24 */ int NumSorted;
-    /* 0x3A28 */ tDrawStateNode* Sorted[0x1000];
-    /* 0x7A28 */ int SortKeys[0x1000]; // the sort key in the low half, the index in the high half
-    /* 0xBA28 */ int SortTemp[0x1000];
-    /* 0xFA28 */ tPS2DrawState Current; // the state last applied
-    /* 0xFA44 */ int CurrentTextureA;
-    /* 0xFA48 */ int CurrentTextureB;
-    /* 0xFA4C */ bool CurrentTexStateValid;
-    /* 0xFA50 */ tTexStateNode* CurrentTexState;
-    /* 0xFA54 */ bool CurrentStateValid; // 0 once Current has changed
-    /* 0xFA58 */ tDrawStateNode* CurrentDrawState;
-    /* 0xFA5C */ int CurrentUnknown1C;
-    /* 0xFA60 */ int CurrentUnknown20;
-    /* 0xFA64 */ unsigned int Unknown_FA64;
-    /* 0xFA68 */ unsigned int Unknown_FA68;
-    /* 0xFA6C */ char UnknownFA6C[4];
+    /* 0x0020 */ tDeferViewState ViewStates[8];
+    /* 0x0C20 */ int NumWindows;
+    /* 0x0C24 */ tWindowRect Windows[64];
+    /* 0x0E24 */ tTexStateNode* Buckets[128]; // hash buckets of TexStates
+    /* 0x1024 */ int NumSorted;
+    /* 0x1028 */ tDrawStateNode* Sorted[0x1000];
+    /* 0x5028 */ int SortKeys[0x1000]; // the sort key in the low half, the index in the high half
+    /* 0x9028 */ int SortTemp[0x1000];
+    /* 0xD028 */ tRenderState Current; // the state last applied
+    /* 0xD06C */ int CurrentTextureA;
+    /* 0xD070 */ int CurrentTextureB;
+    /* 0xD074 */ bool CurrentTexStateValid;
+    /* 0xD078 */ tTexStateNode* CurrentTexState;
+    /* 0xD07C */ bool CurrentStateValid; // 0 once Current has changed
+    /* 0xD080 */ tDrawStateNode* CurrentDrawState;
+    /* 0xD084 */ int CurrentUnknown1C;
+    /* 0xD088 */ int CurrentUnknown20;
+    /* 0xD08C */ unsigned int Unknown_FA64;
+    /* 0xD090 */ unsigned int Unknown_FA68;
+    /* 0xD094 */ char UnknownFA6C[4];
 };
 
 #endif /* RENDER_BXPS2TEX_H */

@@ -70,6 +70,8 @@ public:
     void func_001C52E8(int layer);
     void func_001C8688(int numVertices, const tBxVertex* vertices, int unknown); // Tricky's RenderLineStrip
     void func_001C6E60(); // the arguments are not known
+    // 1 when the box is out of view of the matrix (render/ps2bezierman).
+    int func_001C5B68(const t4Vector& min, const t4Vector& max, const tDrawMatrix& matrix);
     // What main/loadmodules calls; the arguments are what it passes.
     int func_001C3A08(); // nonzero once the drawing is taken over by the caller
     int func_001C3A58(); // and once it is given back
@@ -89,6 +91,7 @@ public:
         Unknown13C0 = 0;
     }
 
+    bool func_001CB4E8(); // render/bxps2tex draws one more texture while it is true
     void func_001CB238(int value, int value2); // (5, 0) before a world model is drawn and (0, 0) after
     // Tricky's cPS2GraphicsMan::ComputeNetMatrix, in line in cFont::text.
     void computeNetMatrix()
@@ -99,8 +102,9 @@ public:
         }
     }
 
-    /* 0x0000 */ char Unknown00[0x8];
-    /* 0x0008 */ void* Unknown08; // what func_001D39E8 adds a packet to
+    /* 0x0000 */ class cPS2TexMan* TexMan; // the textures (render/bxps2tex)
+    /* 0x0004 */ char Unknown04[4];
+    /* 0x0008 */ class cPS2DrawStateMan* Unknown08; // the draw states (render/bxps2tex)
     /* 0x000C */ char Unknown0C[0x8];
     /* 0x0014 */ int Unknown14; // the draw layer
     /* 0x0018 */ char Unknown18[0x1F8];
@@ -169,6 +173,8 @@ public:
     void func_0018A018(int value);
     // _Unknown/tu_0019CC48's copy of the inline func_0011ED28.
     void func_0019F5D0(int value, int value2, float f);
+    // render/ps2bezierman's copy of the inline func_0011ED28.
+    void func_001D7BD8(int value, int value2, float f);
     // render/font's copies of the inline functions that pass on SetTexture and func_0011ED48.
     void func_001A2550(int textureId, int context);
     void func_001A2570(int value);

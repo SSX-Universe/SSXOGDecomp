@@ -11,9 +11,9 @@ hook runs it on main; by hand: `python3 scripts/matching_report.py`.
 | Compiler | `ee-gcc 2.9-ee-991111`, `-O2 -fno-edge-lcm` ([evidence](docs/notes/compiler_versions.md)) |
 | Functions | about 4,800 (the Ghidra server's count; splat labels 6,597 starts, which over-splits) |
 | Split into source files | 2942, in 106 units |
-| With C++ | 2235 |
-| Matching | 2023 |
-| Code matching | 290,504 of 1,483,352 bytes of `.text` (19.58%); 657,808 bytes (44.35%) are split into source files |
+| With C++ | 2386 |
+| Matching | 2155 |
+| Code matching | 306,024 of 1,483,352 bytes of `.text` (20.63%); 657,808 bytes (44.35%) are split into source files |
 
 A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%** when it has C++ under
 `#ifdef SKIP_ASM` that still differs (objdiff's score), and a **stub** while it is only an `INCLUDE_ASM` line.
@@ -60,11 +60,11 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `_Unknown/tu_001A03B0` | 5 | 5 | 5 |
 | `render/font` | 31 | 31 | 17 |
 | `_Unknown/tu_001CF490` | 9 | 9 | 9 |
-| `render/bxps2tex` | 45 | 0 | 0 |
-| `render/ps2bezierman` | 18 | 0 | 0 |
+| `render/bxps2tex` | 45 | 38 | 27 |
+| `render/ps2bezierman` | 18 | 17 | 15 |
 | `_Unknown/tu_001D7CE8` | 1 | 1 | 1 |
 | `object/keyframeanim` | 7 | 7 | 5 |
-| `main/memcard` | 107 | 0 | 0 |
+| `main/memcard` | 107 | 96 | 90 |
 | `_Unknown/tu_001DC530` | 26 | 26 | 25 |
 | `_Unknown/tu_001E0468` | 9 | 7 | 7 |
 | `render/particleman` | 19 | 19 | 15 |
@@ -197,7 +197,7 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `_Unknown/tu_0018B010` | `func_0018B8A8__FiiP9tDiscFilePFi_v` | 67.0% |
 | `_Unknown/tu_0018B010` | `func_0018BB30__FPCciPi` | 95.1% |
 | `_Unknown/tu_0018B010` | `func_0018BC78__FiPcii` | 93.5% |
-| `_Unknown/tu_0018BFE0` | `onChange__18cRenderOptionsMenuP9cMenuItem` | 90.8% |
+| `_Unknown/tu_0018BFE0` | `onChange__18cRenderOptionsMenuP9cMenuItem` | 90.9% |
 | `util/menu` | `drawBox__FG5tRectG4tRGBi` | 98.5% |
 | `util/menu` | `render__14cColorMenuItemG5tRect` | 99.5% |
 | `_Unknown/tu_00193428` | `freeOneReplayFrame__7cReplay` | 93.8% |
@@ -280,8 +280,27 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `render/font` | `func_001A1578__5cFontfffPCUse` | 93.9% |
 | `render/font` | `text__5cFontffPCcf` | 84.9% |
 | `render/font` | `text__5cFontffPCUsf` | 84.9% |
+| `render/bxps2tex` | `AddLockedFrameTexture__10cPS2TexManiii` | 91.8% |
+| `render/bxps2tex` | `AddFrameTargetPacket__10cPS2TexManiRPUl` | 39.2% |
+| `render/bxps2tex` | `AddClearPacket__10cPS2TexManiRC5tARGBRPUl` | 59.5% |
+| `render/bxps2tex` | `SetNewTextureData__10cPS2TexManPCcT1i` | 95.7% |
+| `render/bxps2tex` | `func_001D25F8__10cPS2TexManiiRPUl` | 98.1% |
+| `render/bxps2tex` | `func_001D2990__10cPS2TexManii` | 76.3% |
+| `render/bxps2tex` | `func_001D2B88__10cPS2TexManiRPUli` | 64.1% |
+| `render/bxps2tex` | `func_001D32B8__16cPS2DrawStateMani` | 98.3% |
+| `render/bxps2tex` | `func_001D3AA0__16cPS2DrawStateManRPUl` | 74.4% |
+| `render/bxps2tex` | `func_001D44D0__16cPS2DrawStateManiiRPUl` | 0.0% |
+| `render/bxps2tex` | `func_001D5BE8__16cPS2DrawStateMan` | 91.4% |
+| `render/ps2bezierman` | `DrawPatches__13cPS2BezierMan` | 98.0% |
+| `render/ps2bezierman` | `func_001D7030__13cPS2BezierMan` | 76.0% |
 | `object/keyframeanim` | `func_001D7E00__14cUnknown1D7DF0PC11tAnimRecordf` | 64.6% |
 | `object/keyframeanim` | `func_001D84B0__14cUnknown1D7DF0PC12tFrameMatrix` | 89.6% |
+| `main/memcard` | `func_001D87E8__17cMCOverlayManageri` | 96.9% |
+| `main/memcard` | `func_001D9548__17cMCOverlayManageriPUs` | 95.6% |
+| `main/memcard` | `func_001DAEE0__17cMCOverlayManager` | 75.9% |
+| `main/memcard` | `func_001DB760__17cMCOverlayManager` | 78.6% |
+| `main/memcard` | `func_001DBCA8__17cMCOverlayManager` | 85.3% |
+| `main/memcard` | `func_001DC178__17cMCOverlayManager` | 99.2% |
 | `_Unknown/tu_001DC530` | `calcBoundBox__16tParticleEmitterR9tBoundBox` | 99.9% |
 | `render/particleman` | `func_001E0AA8__12cParticleMani` | 58.8% |
 | `render/particleman` | `func_001E0AE8__12cParticleMani` | 80.4% |
@@ -1209,7 +1228,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `_Unknown/tu_0018BFE0` | `onGainFocus__15cResolutionMenuP8cMenuSys` | 168 | MATCH |
 | `_Unknown/tu_0018BFE0` | `onCommand__15cResolutionMenuP9cMenuItemi` | 104 | MATCH |
 | `_Unknown/tu_0018BFE0` | `__18cRenderOptionsMenu` | 664 | MATCH |
-| `_Unknown/tu_0018BFE0` | `onChange__18cRenderOptionsMenuP9cMenuItem` | 744 | 90.8% |
+| `_Unknown/tu_0018BFE0` | `onChange__18cRenderOptionsMenuP9cMenuItem` | 744 | 90.9% |
 | `_Unknown/tu_0018BFE0` | `__18cBezierOptionsMenu` | 600 | MATCH |
 | `_Unknown/tu_0018BFE0` | `onChange__18cBezierOptionsMenuP9cMenuItem` | 160 | MATCH |
 | `_Unknown/tu_0018BFE0` | `__16cGameOptionsMenu` | 440 | MATCH |
@@ -1779,69 +1798,69 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `_Unknown/tu_001CF490` | `func_001CF5B0__FPUl` | 400 | MATCH |
 | `_Unknown/tu_001CF490` | `func_001CF740__FPCUl` | 272 | MATCH |
 | `_Unknown/tu_001CF490` | `func_001CF850__Fi` | 104 | MATCH |
-| `render/bxps2tex` | `func_001CF8B8` | 208 | stub |
-| `render/bxps2tex` | `func_001CF988` | 552 | stub |
-| `render/bxps2tex` | `func_001CFBB0` | 128 | stub |
-| `render/bxps2tex` | `func_001CFC30` | 2584 | stub |
-| `render/bxps2tex` | `func_001D0648` | 792 | stub |
-| `render/bxps2tex` | `func_001D0960` | 288 | stub |
-| `render/bxps2tex` | `func_001D0A80` | 416 | stub |
-| `render/bxps2tex` | `func_001D0C20` | 472 | stub |
-| `render/bxps2tex` | `func_001D0DF8` | 5080 | stub |
-| `render/bxps2tex` | `func_001D21D0` | 64 | stub |
-| `render/bxps2tex` | `func_001D2210` | 304 | stub |
-| `render/bxps2tex` | `func_001D2340` | 232 | stub |
-| `render/bxps2tex` | `func_001D2428` | 288 | stub |
-| `render/bxps2tex` | `func_001D2548` | 176 | stub |
-| `render/bxps2tex` | `func_001D25F8` | 920 | stub |
-| `render/bxps2tex` | `func_001D2990` | 504 | stub |
-| `render/bxps2tex` | `func_001D2B88` | 512 | stub |
-| `render/bxps2tex` | `func_001D2D88` | 288 | stub |
-| `render/bxps2tex` | `func_001D2EA8` | 168 | stub |
-| `render/bxps2tex` | `func_001D2F50` | 72 | stub |
-| `render/bxps2tex` | `func_001D2F98` | 128 | stub |
-| `render/bxps2tex` | `func_001D3018` | 88 | stub |
-| `render/bxps2tex` | `func_001D3070` | 48 | stub |
-| `render/bxps2tex` | `func_001D30A0` | 152 | stub |
-| `render/bxps2tex` | `func_001D3138` | 384 | stub |
-| `render/bxps2tex` | `func_001D32B8` | 608 | stub |
-| `render/bxps2tex` | `func_001D3518` | 24 | stub |
+| `render/bxps2tex` | `Init__10cPS2TexMan` | 208 | MATCH |
+| `render/bxps2tex` | `func_001CF988__10cPS2TexMan` | 552 | stub |
+| `render/bxps2tex` | `Purge__10cPS2TexMan` | 128 | MATCH |
+| `render/bxps2tex` | `AddTexture__10cPS2TexManPCcUiUiUiiT1T1i14eGMTexLockType` | 2584 | stub |
+| `render/bxps2tex` | `AddLockedFrameTexture__10cPS2TexManiii` | 792 | 91.8% |
+| `render/bxps2tex` | `AddFrameTargetPacket__10cPS2TexManiRPUl` | 288 | 39.2% |
+| `render/bxps2tex` | `AddClearPacket__10cPS2TexManiRC5tARGBRPUl` | 416 | 59.5% |
+| `render/bxps2tex` | `SetNewTextureData__10cPS2TexManPCcT1i` | 472 | 95.7% |
+| `render/bxps2tex` | `func_001D0DF8__10cPS2TexManiiii` | 5080 | stub |
+| `render/bxps2tex` | `func_001D21D0__10cPS2TexMan` | 64 | MATCH |
+| `render/bxps2tex` | `func_001D2210__10cPS2TexMani` | 304 | MATCH |
+| `render/bxps2tex` | `func_001D2340__10cPS2TexMan` | 232 | MATCH |
+| `render/bxps2tex` | `func_001D2428__10cPS2TexManii` | 288 | MATCH |
+| `render/bxps2tex` | `func_001D2548__10cPS2TexMani` | 176 | MATCH |
+| `render/bxps2tex` | `func_001D25F8__10cPS2TexManiiRPUl` | 920 | 98.1% |
+| `render/bxps2tex` | `func_001D2990__10cPS2TexManii` | 504 | 76.3% |
+| `render/bxps2tex` | `func_001D2B88__10cPS2TexManiRPUli` | 512 | 64.1% |
+| `render/bxps2tex` | `func_001D2D88__10cPS2TexManiRPUli` | 288 | MATCH |
+| `render/bxps2tex` | `func_001D2EA8__16cPS2DrawStateMan` | 168 | MATCH |
+| `render/bxps2tex` | `func_001D2F50__16cPS2DrawStateMan` | 72 | MATCH |
+| `render/bxps2tex` | `func_001D2F98__16cPS2DrawStateMan` | 128 | MATCH |
+| `render/bxps2tex` | `func_001D3018__16cPS2DrawStateManP12tRenderState` | 88 | MATCH |
+| `render/bxps2tex` | `func_001D3070__16cPS2DrawStateMan` | 48 | MATCH |
+| `render/bxps2tex` | `func_001D30A0__16cPS2DrawStateMan` | 152 | MATCH |
+| `render/bxps2tex` | `func_001D3138__16cPS2DrawStateMan` | 384 | MATCH |
+| `render/bxps2tex` | `func_001D32B8__16cPS2DrawStateMani` | 608 | 98.3% |
+| `render/bxps2tex` | `func_001D3518__16cPS2DrawStateManii` | 24 | MATCH |
 | `render/bxps2tex` | `func_001D3530` | 536 | stub |
-| `render/bxps2tex` | `func_001D3748` | 104 | stub |
-| `render/bxps2tex` | `func_001D37B0` | 120 | stub |
+| `render/bxps2tex` | `func_001D3748__16cPS2DrawStateManPC11tWindowRect` | 104 | MATCH |
+| `render/bxps2tex` | `func_001D37B0__16cPS2DrawStateManii` | 120 | MATCH |
 | `render/bxps2tex` | `func_001D3828` | 448 | stub |
-| `render/bxps2tex` | `func_001D39E8` | 184 | stub |
-| `render/bxps2tex` | `func_001D3AA0` | 520 | stub |
-| `render/bxps2tex` | `func_001D3CA8` | 304 | stub |
-| `render/bxps2tex` | `func_001D3DD8` | 1512 | stub |
-| `render/bxps2tex` | `func_001D43C0` | 272 | stub |
-| `render/bxps2tex` | `func_001D44D0` | 632 | stub |
-| `render/bxps2tex` | `func_001D4748` | 184 | stub |
-| `render/bxps2tex` | `func_001D4800` | 200 | stub |
-| `render/bxps2tex` | `func_001D48C8` | 288 | stub |
-| `render/bxps2tex` | `func_001D49E8` | 4272 | stub |
-| `render/bxps2tex` | `func_001D5A98` | 304 | stub |
-| `render/bxps2tex` | `func_001D5BC8` | 32 | stub |
-| `render/bxps2tex` | `func_001D5BE8` | 328 | stub |
-| `render/bxps2tex` | `func_001D5D30` | 104 | stub |
+| `render/bxps2tex` | `func_001D39E8__16cPS2DrawStateManPUlT1i` | 184 | MATCH |
+| `render/bxps2tex` | `func_001D3AA0__16cPS2DrawStateManRPUl` | 520 | 74.4% |
+| `render/bxps2tex` | `func_001D3CA8__16cPS2DrawStateManRPUl` | 304 | MATCH |
+| `render/bxps2tex` | `func_001D3DD8__16cPS2DrawStateManP14tDrawStateNodeiiRPUl` | 1512 | stub |
+| `render/bxps2tex` | `func_001D43C0__16cPS2DrawStateManiRPUl` | 272 | MATCH |
+| `render/bxps2tex` | `func_001D44D0__16cPS2DrawStateManiiRPUl` | 632 | 0.0% |
+| `render/bxps2tex` | `func_001D4748__16cPS2DrawStateManiiRPUl` | 184 | MATCH |
+| `render/bxps2tex` | `func_001D4800__16cPS2DrawStateManiiRPUl` | 200 | MATCH |
+| `render/bxps2tex` | `func_001D48C8__16cPS2DrawStateManiiifRPUl` | 288 | MATCH |
+| `render/bxps2tex` | `func_001D49E8__16cPS2DrawStateManiiiRPUl` | 4272 | stub |
+| `render/bxps2tex` | `func_001D5A98__FPC12tRenderStateT0` | 304 | MATCH |
+| `render/bxps2tex` | `func_001D5BC8__FP13tTexStateNodeii` | 32 | MATCH |
+| `render/bxps2tex` | `func_001D5BE8__16cPS2DrawStateMan` | 328 | 91.4% |
+| `render/bxps2tex` | `func_001D5D30__FPv` | 104 | MATCH |
 | `render/ps2bezierman` | `func_001D5D98` | 1704 | stub |
-| `render/ps2bezierman` | `func_001D6440` | 112 | stub |
-| `render/ps2bezierman` | `func_001D64B0` | 88 | stub |
-| `render/ps2bezierman` | `func_001D6508` | 8 | stub |
-| `render/ps2bezierman` | `func_001D6510` | 56 | stub |
-| `render/ps2bezierman` | `func_001D6548` | 728 | stub |
-| `render/ps2bezierman` | `func_001D6820` | 248 | stub |
-| `render/ps2bezierman` | `func_001D6918` | 96 | stub |
-| `render/ps2bezierman` | `func_001D6978` | 32 | stub |
-| `render/ps2bezierman` | `func_001D6998` | 48 | stub |
-| `render/ps2bezierman` | `func_001D69C8` | 232 | stub |
-| `render/ps2bezierman` | `func_001D6AB0` | 1408 | stub |
-| `render/ps2bezierman` | `func_001D7030` | 2472 | stub |
-| `render/ps2bezierman` | `func_001D79D8` | 512 | stub |
-| `render/ps2bezierman` | `func_001D7BD8` | 16 | stub |
-| `render/ps2bezierman` | `func_001D7BE8` | 48 | stub |
-| `render/ps2bezierman` | `func_001D7C18` | 104 | stub |
-| `render/ps2bezierman` | `func_001D7C80` | 104 | stub |
+| `render/ps2bezierman` | `__13cPS2BezierMan` | 112 | MATCH |
+| `render/ps2bezierman` | `_$_13cPS2BezierMan` | 88 | MATCH |
+| `render/ps2bezierman` | `func_001D6508__13cPS2BezierMan` | 8 | MATCH |
+| `render/ps2bezierman` | `func_001D6510__13cPS2BezierMan` | 56 | MATCH |
+| `render/ps2bezierman` | `func_001D6548__13cPS2BezierMani` | 728 | MATCH |
+| `render/ps2bezierman` | `func_001D6820__13cPS2BezierManRPf` | 248 | MATCH |
+| `render/ps2bezierman` | `func_001D6918__13cPS2BezierMan` | 96 | MATCH |
+| `render/ps2bezierman` | `func_001D6978__13cPS2BezierMan` | 32 | MATCH |
+| `render/ps2bezierman` | `ClearPatches__13cPS2BezierMan` | 48 | MATCH |
+| `render/ps2bezierman` | `func_001D69C8__13cPS2BezierManPC8t4VectorPC11tDrawMatrixT2if` | 232 | MATCH |
+| `render/ps2bezierman` | `DrawPatches__13cPS2BezierMan` | 1408 | 98.0% |
+| `render/ps2bezierman` | `func_001D7030__13cPS2BezierMan` | 2472 | 76.0% |
+| `render/ps2bezierman` | `_GLOBAL_$I$__13cPS2BezierMan` | 512 | MATCH |
+| `render/ps2bezierman` | `func_001D7BD8__14cUnknown295E90iif` | 16 | MATCH |
+| `render/ps2bezierman` | `func_001D7BE8__FRC8t4Vectorf` | 48 | MATCH |
+| `render/ps2bezierman` | `func_001D7C18__FPv` | 104 | MATCH |
+| `render/ps2bezierman` | `func_001D7C80__FPv` | 104 | MATCH |
 | `_Unknown/tu_001D7CE8` | `__14cUnknown1D7CE8` | 184 | MATCH |
 | `object/keyframeanim` | `__14cUnknown1D7DF0PC11tAnimRecordf` | 80 | MATCH |
 | `object/keyframeanim` | `init__14cUnknown1D7DF0` | 16 | MATCH |
@@ -1850,113 +1869,113 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `object/keyframeanim` | `func_001D8598__14cUnknown1D7DF0RiPC17tAnimFrameChannelf` | 208 | MATCH |
 | `object/keyframeanim` | `func_001D8668__14cUnknown1D7DF0P14cBxReplayFrame` | 40 | MATCH |
 | `object/keyframeanim` | `func_001D8690__14cUnknown1D7DF0P14cBxReplayFrame` | 56 | MATCH |
-| `main/memcard` | `func_001D86C8` | 184 | stub |
-| `main/memcard` | `func_001D8780` | 40 | stub |
-| `main/memcard` | `func_001D87A8` | 64 | stub |
-| `main/memcard` | `func_001D87E8` | 200 | stub |
-| `main/memcard` | `func_001D88B0` | 88 | stub |
-| `main/memcard` | `func_001D8908` | 88 | stub |
-| `main/memcard` | `func_001D8960` | 136 | stub |
-| `main/memcard` | `func_001D89E8` | 104 | stub |
-| `main/memcard` | `func_001D8A50` | 104 | stub |
-| `main/memcard` | `func_001D8AB8` | 112 | stub |
-| `main/memcard` | `func_001D8B28` | 224 | stub |
-| `main/memcard` | `func_001D8C08` | 136 | stub |
-| `main/memcard` | `func_001D8C90` | 144 | stub |
-| `main/memcard` | `func_001D8D20` | 144 | stub |
-| `main/memcard` | `func_001D8DB0` | 144 | stub |
-| `main/memcard` | `func_001D8E40` | 88 | stub |
-| `main/memcard` | `func_001D8E98` | 144 | stub |
-| `main/memcard` | `func_001D8F28` | 112 | stub |
-| `main/memcard` | `func_001D8F98` | 224 | stub |
-| `main/memcard` | `func_001D9078` | 104 | stub |
-| `main/memcard` | `func_001D90E0` | 224 | stub |
-| `main/memcard` | `func_001D91C0` | 112 | stub |
-| `main/memcard` | `func_001D9230` | 104 | stub |
-| `main/memcard` | `func_001D9298` | 224 | stub |
-| `main/memcard` | `func_001D9378` | 112 | stub |
-| `main/memcard` | `func_001D93E8` | 160 | stub |
-| `main/memcard` | `func_001D9488` | 176 | stub |
-| `main/memcard` | `func_001D9538` | 16 | stub |
-| `main/memcard` | `func_001D9548` | 296 | stub |
-| `main/memcard` | `func_001D9670` | 464 | stub |
-| `main/memcard` | `func_001D9840` | 120 | stub |
-| `main/memcard` | `func_001D98B8` | 56 | stub |
+| `main/memcard` | `__17cMCOverlayManager` | 184 | MATCH |
+| `main/memcard` | `_$_17cMCOverlayManager` | 40 | MATCH |
+| `main/memcard` | `func_001D87A8__17cMCOverlayManageri` | 64 | MATCH |
+| `main/memcard` | `func_001D87E8__17cMCOverlayManageri` | 200 | 96.9% |
+| `main/memcard` | `func_001D88B0__17cMCOverlayManager` | 88 | MATCH |
+| `main/memcard` | `func_001D8908__17cMCOverlayManager` | 88 | MATCH |
+| `main/memcard` | `func_001D8960__17cMCOverlayManager` | 136 | MATCH |
+| `main/memcard` | `func_001D89E8__17cMCOverlayManager` | 104 | MATCH |
+| `main/memcard` | `func_001D8A50__17cMCOverlayManager` | 104 | MATCH |
+| `main/memcard` | `func_001D8AB8__17cMCOverlayManager` | 112 | MATCH |
+| `main/memcard` | `func_001D8B28__17cMCOverlayManager` | 224 | MATCH |
+| `main/memcard` | `func_001D8C08__17cMCOverlayManager` | 136 | MATCH |
+| `main/memcard` | `func_001D8C90__17cMCOverlayManager` | 144 | MATCH |
+| `main/memcard` | `func_001D8D20__17cMCOverlayManager` | 144 | MATCH |
+| `main/memcard` | `func_001D8DB0__17cMCOverlayManager` | 144 | MATCH |
+| `main/memcard` | `func_001D8E40__17cMCOverlayManager` | 88 | MATCH |
+| `main/memcard` | `func_001D8E98__17cMCOverlayManager` | 144 | MATCH |
+| `main/memcard` | `func_001D8F28__17cMCOverlayManager` | 112 | MATCH |
+| `main/memcard` | `func_001D8F98__17cMCOverlayManager` | 224 | MATCH |
+| `main/memcard` | `func_001D9078__17cMCOverlayManager` | 104 | MATCH |
+| `main/memcard` | `func_001D90E0__17cMCOverlayManager` | 224 | MATCH |
+| `main/memcard` | `func_001D91C0__17cMCOverlayManager` | 112 | MATCH |
+| `main/memcard` | `func_001D9230__17cMCOverlayManager` | 104 | MATCH |
+| `main/memcard` | `func_001D9298__17cMCOverlayManager` | 224 | MATCH |
+| `main/memcard` | `func_001D9378__17cMCOverlayManager` | 112 | MATCH |
+| `main/memcard` | `func_001D93E8__17cMCOverlayManager` | 160 | MATCH |
+| `main/memcard` | `func_001D9488__17cMCOverlayManager` | 176 | MATCH |
+| `main/memcard` | `func_001D9538__17cMCOverlayManageri` | 16 | MATCH |
+| `main/memcard` | `func_001D9548__17cMCOverlayManageriPUs` | 296 | 95.6% |
+| `main/memcard` | `func_001D9670__17cMCOverlayManageri` | 464 | MATCH |
+| `main/memcard` | `func_001D9840__17cMCOverlayManager` | 120 | MATCH |
+| `main/memcard` | `func_001D98B8__17cMCOverlayManager` | 56 | MATCH |
 | `main/memcard` | `func_001D98F0` | 1160 | stub |
-| `main/memcard` | `func_001D9D78` | 80 | stub |
+| `main/memcard` | `func_001D9D78__17cMCOverlayManager` | 80 | MATCH |
 | `main/memcard` | `func_001D9DC8` | 936 | stub |
-| `main/memcard` | `func_001DA170` | 40 | stub |
+| `main/memcard` | `func_001DA170__17cMCOverlayManager` | 40 | MATCH |
 | `main/memcard` | `func_001DA198` | 288 | stub |
-| `main/memcard` | `func_001DA2B8` | 200 | stub |
-| `main/memcard` | `func_001DA380` | 536 | stub |
+| `main/memcard` | `func_001DA2B8__17cMCOverlayManager` | 200 | MATCH |
+| `main/memcard` | `func_001DA380__17cMCOverlayManageri` | 536 | stub |
 | `main/memcard` | `func_001DA598` | 488 | stub |
-| `main/memcard` | `func_001DA780` | 40 | stub |
+| `main/memcard` | `func_001DA780__17cMCOverlayManager` | 40 | MATCH |
 | `main/memcard` | `func_001DA7A8` | 416 | stub |
-| `main/memcard` | `func_001DA948` | 256 | stub |
-| `main/memcard` | `func_001DAA48` | 104 | stub |
-| `main/memcard` | `func_001DAAB0` | 176 | stub |
-| `main/memcard` | `func_001DAB60` | 176 | stub |
-| `main/memcard` | `func_001DAC10` | 176 | stub |
-| `main/memcard` | `func_001DACC0` | 200 | stub |
-| `main/memcard` | `func_001DAD88` | 176 | stub |
-| `main/memcard` | `func_001DAE38` | 168 | stub |
-| `main/memcard` | `func_001DAEE0` | 312 | stub |
+| `main/memcard` | `func_001DA948__17cMCOverlayManager` | 256 | MATCH |
+| `main/memcard` | `func_001DAA48__17cMCOverlayManager` | 104 | MATCH |
+| `main/memcard` | `func_001DAAB0__17cMCOverlayManager` | 176 | MATCH |
+| `main/memcard` | `func_001DAB60__17cMCOverlayManager` | 176 | MATCH |
+| `main/memcard` | `func_001DAC10__17cMCOverlayManager` | 176 | MATCH |
+| `main/memcard` | `func_001DACC0__17cMCOverlayManager` | 200 | MATCH |
+| `main/memcard` | `func_001DAD88__17cMCOverlayManager` | 176 | MATCH |
+| `main/memcard` | `func_001DAE38__17cMCOverlayManager` | 168 | MATCH |
+| `main/memcard` | `func_001DAEE0__17cMCOverlayManager` | 312 | 75.9% |
 | `main/memcard` | `func_001DB018` | 1208 | stub |
-| `main/memcard` | `func_001DB4D0` | 104 | stub |
-| `main/memcard` | `func_001DB538` | 176 | stub |
-| `main/memcard` | `func_001DB5E8` | 40 | stub |
-| `main/memcard` | `func_001DB610` | 160 | stub |
-| `main/memcard` | `func_001DB6B0` | 176 | stub |
-| `main/memcard` | `func_001DB760` | 352 | stub |
+| `main/memcard` | `func_001DB4D0__17cMCOverlayManager` | 104 | MATCH |
+| `main/memcard` | `func_001DB538__17cMCOverlayManager` | 176 | MATCH |
+| `main/memcard` | `func_001DB5E8__17cMCOverlayManager` | 40 | MATCH |
+| `main/memcard` | `func_001DB610__17cMCOverlayManager` | 160 | MATCH |
+| `main/memcard` | `func_001DB6B0__17cMCOverlayManager` | 176 | MATCH |
+| `main/memcard` | `func_001DB760__17cMCOverlayManager` | 352 | 78.6% |
 | `main/memcard` | `func_001DB8C0` | 896 | stub |
-| `main/memcard` | `func_001DBC40` | 104 | stub |
-| `main/memcard` | `func_001DBCA8` | 296 | stub |
-| `main/memcard` | `func_001DBDD0` | 40 | stub |
-| `main/memcard` | `func_001DBDF8` | 104 | stub |
-| `main/memcard` | `func_001DBE60` | 176 | stub |
-| `main/memcard` | `func_001DBF10` | 176 | stub |
-| `main/memcard` | `func_001DBFC0` | 232 | stub |
-| `main/memcard` | `func_001DC0A8` | 32 | stub |
-| `main/memcard` | `func_001DC0C8` | 72 | stub |
-| `main/memcard` | `func_001DC110` | 32 | stub |
-| `main/memcard` | `func_001DC130` | 72 | stub |
-| `main/memcard` | `func_001DC178` | 104 | stub |
+| `main/memcard` | `func_001DBC40__17cMCOverlayManager` | 104 | MATCH |
+| `main/memcard` | `func_001DBCA8__17cMCOverlayManager` | 296 | 85.3% |
+| `main/memcard` | `func_001DBDD0__17cMCOverlayManager` | 40 | MATCH |
+| `main/memcard` | `func_001DBDF8__17cMCOverlayManager` | 104 | MATCH |
+| `main/memcard` | `func_001DBE60__17cMCOverlayManager` | 176 | MATCH |
+| `main/memcard` | `func_001DBF10__17cMCOverlayManager` | 176 | MATCH |
+| `main/memcard` | `func_001DBFC0__17cMCOverlayManager` | 232 | MATCH |
+| `main/memcard` | `func_001DC0A8__17cMCOverlayManagerPci` | 32 | MATCH |
+| `main/memcard` | `func_001DC0C8__17cMCOverlayManager` | 72 | MATCH |
+| `main/memcard` | `func_001DC110__17cMCOverlayManagerPci` | 32 | MATCH |
+| `main/memcard` | `func_001DC130__17cMCOverlayManager` | 72 | MATCH |
+| `main/memcard` | `func_001DC178__17cMCOverlayManager` | 104 | 99.2% |
 | `main/memcard` | `func_001DC1E0` | 232 | stub |
-| `main/memcard` | `func_001DC2C8` | 32 | stub |
-| `main/memcard` | `func_001DC2E8` | 40 | stub |
-| `main/memcard` | `func_001DC310` | 8 | stub |
-| `main/memcard` | `func_001DC318` | 32 | stub |
-| `main/memcard` | `func_001DC338` | 8 | stub |
-| `main/memcard` | `func_001DC340` | 56 | stub |
-| `main/memcard` | `func_001DC378` | 32 | stub |
-| `main/memcard` | `func_001DC398` | 8 | stub |
-| `main/memcard` | `func_001DC3A0` | 8 | stub |
-| `main/memcard` | `func_001DC3A8` | 16 | stub |
-| `main/memcard` | `func_001DC3B8` | 16 | stub |
-| `main/memcard` | `func_001DC3C8` | 16 | stub |
-| `main/memcard` | `func_001DC3D8` | 8 | stub |
-| `main/memcard` | `func_001DC3E0` | 8 | stub |
-| `main/memcard` | `func_001DC3E8` | 8 | stub |
-| `main/memcard` | `func_001DC3F0` | 40 | stub |
-| `main/memcard` | `func_001DC418` | 40 | stub |
-| `main/memcard` | `func_001DC440` | 8 | stub |
-| `main/memcard` | `func_001DC448` | 8 | stub |
-| `main/memcard` | `func_001DC450` | 8 | stub |
-| `main/memcard` | `func_001DC458` | 8 | stub |
-| `main/memcard` | `func_001DC460` | 8 | stub |
-| `main/memcard` | `func_001DC468` | 8 | stub |
-| `main/memcard` | `func_001DC470` | 8 | stub |
-| `main/memcard` | `func_001DC478` | 8 | stub |
-| `main/memcard` | `func_001DC480` | 8 | stub |
-| `main/memcard` | `func_001DC488` | 8 | stub |
-| `main/memcard` | `func_001DC490` | 8 | stub |
-| `main/memcard` | `func_001DC498` | 8 | stub |
-| `main/memcard` | `func_001DC4A0` | 8 | stub |
-| `main/memcard` | `func_001DC4A8` | 8 | stub |
-| `main/memcard` | `func_001DC4B0` | 8 | stub |
-| `main/memcard` | `func_001DC4B8` | 8 | stub |
-| `main/memcard` | `func_001DC4C0` | 8 | stub |
-| `main/memcard` | `func_001DC4C8` | 104 | stub |
+| `main/memcard` | `func_001DC2C8__17cMCOverlayManager` | 32 | MATCH |
+| `main/memcard` | `func_001DC2E8__17cMCOverlayManager` | 40 | MATCH |
+| `main/memcard` | `func_001DC310__17cMCOverlayManager` | 8 | MATCH |
+| `main/memcard` | `func_001DC318__17cMCOverlayManageri` | 32 | MATCH |
+| `main/memcard` | `func_001DC338__17cMCOverlayManager` | 8 | MATCH |
+| `main/memcard` | `func_001DC340__17cMCOverlayManageri` | 56 | MATCH |
+| `main/memcard` | `func_001DC378__17cMCOverlayManageri` | 32 | MATCH |
+| `main/memcard` | `func_001DC398__17cMCOverlayManager` | 8 | MATCH |
+| `main/memcard` | `func_001DC3A0__17cMCOverlayManager` | 8 | MATCH |
+| `main/memcard` | `func_001DC3A8__17cMCOverlayManager` | 16 | MATCH |
+| `main/memcard` | `func_001DC3B8__17cMCOverlayManager` | 16 | MATCH |
+| `main/memcard` | `func_001DC3C8__17cMCOverlayManager` | 16 | MATCH |
+| `main/memcard` | `func_001DC3D8__17cMCOverlayManager` | 8 | MATCH |
+| `main/memcard` | `func_001DC3E0__17cMCOverlayManager` | 8 | MATCH |
+| `main/memcard` | `func_001DC3E8__17cMCOverlayManager` | 8 | MATCH |
+| `main/memcard` | `func_001DC3F0__17cMCOverlayManager` | 40 | MATCH |
+| `main/memcard` | `func_001DC418__17cMCOverlayManager` | 40 | MATCH |
+| `main/memcard` | `func_001DC440__17cMCOverlayManager` | 8 | MATCH |
+| `main/memcard` | `func_001DC448__17cMCOverlayManager` | 8 | MATCH |
+| `main/memcard` | `func_001DC450__17cMCOverlayManager` | 8 | MATCH |
+| `main/memcard` | `func_001DC458__17cMCOverlayManager` | 8 | MATCH |
+| `main/memcard` | `func_001DC460__17cMCOverlayManager` | 8 | MATCH |
+| `main/memcard` | `func_001DC468__17cMCOverlayManager` | 8 | MATCH |
+| `main/memcard` | `func_001DC470__17cMCOverlayManagerPCUs` | 8 | MATCH |
+| `main/memcard` | `func_001DC478__17cMCOverlayManagerPCUsT1T1i` | 8 | MATCH |
+| `main/memcard` | `func_001DC480__17cMCOverlayManager` | 8 | MATCH |
+| `main/memcard` | `func_001DC488__17cMCOverlayManager` | 8 | MATCH |
+| `main/memcard` | `func_001DC490__17cMCOverlayManager` | 8 | stub |
+| `main/memcard` | `func_001DC498__17cMCOverlayManager` | 8 | MATCH |
+| `main/memcard` | `func_001DC4A0__17cMCOverlayManager` | 8 | MATCH |
+| `main/memcard` | `func_001DC4A8__17cMCOverlayManager` | 8 | MATCH |
+| `main/memcard` | `func_001DC4B0__17cMCOverlayManager` | 8 | MATCH |
+| `main/memcard` | `func_001DC4B8__17cMCOverlayManager` | 8 | stub |
+| `main/memcard` | `func_001DC4C0__17cMCOverlayManager` | 8 | MATCH |
+| `main/memcard` | `func_001DC4C8__FPv` | 104 | MATCH |
 | `_Unknown/tu_001DC530` | `init__16tParticleEmitteriiffRC8t4Vectorf` | 216 | MATCH |
 | `_Unknown/tu_001DC530` | `randomize__16tParticleEmitter` | 360 | MATCH |
 | `_Unknown/tu_001DC530` | `setSize__16tParticleEmitterff` | 24 | MATCH |

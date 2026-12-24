@@ -426,3 +426,19 @@ these first when a ported function is a near-match.
      `(const t4Vector&, const t2Vector&, const t2Vector&, const t2Vector&, const tARGB&)` (their callers in
      `render/particleman` show it); both are declared without arguments, and their symbols are not mangled yet.
      A forwarder's own code can't show its arguments, because they pass straight through.
+
+## Added from the bezier patches, textures and memory card screens (2026-12-24)
+
+116. **`cPS2BezierMan`** has no virtual functions here; it is the object at `D_002852F8+0x6D8`, which
+     `src/bx/appman.h` still calls `cUnknown6D8`. The `asm("D_28")` labels in `render/ps2bezierman.cpp` are the
+     VU1 entry points of the four patch programs (Tricky has the same table), not data addresses.
+117. **Textures and draw state** (`render/bxps2tex`): 2000 texture entries of 0x58 bytes with no swizzle flag, 128
+     hash buckets, a 0x44-byte draw state, 8 view states. `D_002913B0` is 0x1460 bytes; its first word is the
+     `cPS2TexMan*` and 0x8 the `cPS2DrawStateMan*`.
+118. **`cMCOverlayManager`** (`main/memcard`): 26 vtable slots, vtable pointer at 0x170, mostly written from the
+     assembly.
+119. **`ASSERT(0)`** in a `default:` stops the compiler merging it with an identical case, and after a call at the
+     end of a branch it turns a tail `j` back into retail's `jal`. A pointer that is reloaded, with its stores done
+     before a call, has an `ASSERT(pointer)` in front.
+120. **To tidy**: `main/memcard.cpp` reaches `func_0019A998` (as `loadString`) and `func_0023B924` through asm-label
+     aliases. It passes `func_0019A998` one argument, so that function's second `int` (`__Fii`) is in doubt.
