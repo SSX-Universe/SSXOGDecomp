@@ -601,6 +601,8 @@ extern int D_0028B1C0[];
 extern const unsigned short* D_002C5210[];
 extern char D_0028AF30[];
 extern const char D_002C50D0[];
+extern int D_0028AD68[];
+const unsigned short* func_0019A998(int id);
 extern int D_0027BC0C[];
 extern unsigned short D_0028BA70[];
 extern unsigned short D_0028C270[];
@@ -1330,6 +1332,46 @@ void cResultsOverlay::func_001AB4F8()
 #endif
 
 INCLUDE_ASM("ui/overlayman", func_001AB548__15cResultsOverlay);
+#ifdef SKIP_ASM
+// 85.7%: 12 bytes longer; float registers differ
+// Draws what every result screen has: the course's picture, the rule under the heading, and the lines offered with a
+// bar and an arrow on the one chosen.
+void cResultsOverlay::func_001AB548()
+{
+    cBackdropOverlay* backdrop = this;
+    func_001A9810();
+    D_00295E90.func_0011ED18(5);
+    D_0028AD30.setColour(1.0f, 1.0f, 1.0f, 0);
+    func_001A90B8(backdrop, D_0028AD68[D_0027B810[0x9D]], 4, 40.0f, 70.0f, 1.0f, 1.0f);
+    D_0028AD30.setColour(1.0f, 1.0f, 1.0f, 1.0f);
+    D_00295E90.func_0011ECD8(-1, 1);
+    D_00295E90.func_0011ED48(3);
+    D_0028AD30.setColour(1.0f, 1.0f, 1.0f, 1.0f);
+    D_0028AD30.func_0019F6D8(100.0f, 78.5f, 500.0f, 3.0f);
+    func_001A90B8(backdrop, 0x6C, 0x20, 100.0f, 80.0f, 0.5f, 0.5f);
+    cFont* font = D_002852F8.getGame()->MenuFont;
+    D_00295E90.func_0011ED18(6);
+    float line = font->MaxCharHeight;
+    float spacing = line + 4.0f;
+    if (NumPrompts > 0 && Selected >= 0) {
+        int widest = 0;
+        for (int i = 0; i < NumPrompts; i++) {
+            int width = font->textExtent(Prompts[i].Text, 0, 1.0f);
+            if (widest < width) {
+                widest = width;
+            }
+        }
+        float left = 615.0f - widest - 20.0f;
+        float top = 450.0f - spacing * (NumPrompts - Selected - 1);
+        float width = 640.0f - left;
+        D_00295E90.func_0011ECD8(-1, 1);
+        D_0028AD30.setColour(0.7f, 0.15686275f, 0.29411766f, 0.78431374f);
+        D_0028AD30.func_0019F6D8(left + 14.0f, top + -2.0f, width, line);
+        D_0028AD30.setColour(1.0f, 1.0f, 1.0f, 1.0f);
+        func_001A90B8(backdrop, 0x58, 0x20, left, top + line * 0.35f, 1.0f, 1.0f);
+    }
+}
+#endif
 
 INCLUDE_ASM("ui/overlayman", func_001AB870);
 #ifdef SKIP_ASM
@@ -1715,6 +1757,45 @@ INCLUDE_ASM("ui/overlayman", func_001AD040__17cPauseMenuOverlay);
 INCLUDE_ASM("ui/overlayman", func_001AD3F0);
 
 INCLUDE_ASM("ui/overlayman", func_001AD7D0);
+#ifdef SKIP_ASM
+// 74.9%: 4 bytes longer; the saved registers are given out differently
+// Draws the pause screen's second menu: its title, then each line with its value, the chosen one highlighted.
+extern "C" void func_001AD7D0(cPauseMenuOverlay* overlay)
+{
+    tPauseMenu* menu = &overlay->Menus[1];
+    cFont* font = D_002852F8.getGame()->MenuFont;
+    D_00295E90.func_0011ED18(0xE);
+    float line = font->MaxCharHeight + 4.0f;
+    const unsigned short* title = reinterpret_cast<const unsigned short*>(menu->Unknown10C);
+    int titleWidth = font->textExtent(title, 0, 1.0f);
+    float x = menu->Unknown08 + menu->Unknown00 * 0.5f - titleWidth * 0.5f;
+    float y = menu->Unknown0C + 30.0f;
+    D_0028AD30.setColour(1.0f, 1.0f, 1.0f, 1.0f);
+    font->func_001A1368(x, y, title);
+    y += 30.0f;
+    float valueX = menu->Unknown08 + menu->Unknown00 - menu->Unknown10 + 10.0f;
+    for (int i = 0; i < menu->Count; i++) {
+        tPauseMenuItem* item = &menu->Items[i];
+        D_0028AD30.setColour(1.0f, 1.0f, 1.0f, 1.0f);
+        if (i == menu->Selected) {
+            D_0028AD30.setColour(1.0f, 1.0f, 0.8235294f, 0.0f);
+        }
+        font->func_001A1368(menu->Unknown08 + 45.0f, y, item->Unknown14);
+        switch (item->Type) {
+        case 7:
+            font->func_001A1368(valueX, y, D_0028AEB0[item->Value]);
+            break;
+        case 9: {
+            const char* audio = reinterpret_cast<const char*>(D_002C56E8);
+            font->func_001A1470(1.0f, valueX, y,
+                                audio + *reinterpret_cast<const int*>(audio + 0x35F80) * 32 + 0x35B7C);
+            break;
+        }
+        }
+        y += line;
+    }
+}
+#endif
 
 INCLUDE_ASM("ui/overlayman", func_001ADA48__17cPauseMenuOverlay);
 #if 0 // SSX Tricky's source: does not compile against this game's headers yet
@@ -3501,6 +3582,47 @@ void cSaveOverlay::func_001B49D0(const tARGB& colour, float x, float y, float w,
 #endif
 
 INCLUDE_ASM("ui/overlayman", func_001B4A78);
+#ifdef SKIP_ASM
+// 60.9%: 32 bytes shorter: retail builds the bar's divisions and colours in another order
+// Draws the box shown while the memory card is written: the message, a bar of fifteen divisions filled to the
+// progress, and whatever the dialogue draws over it.
+extern "C" void func_001B4A78(cSaveOverlay* overlay)
+{
+    cBackdropOverlay* backdrop = overlay;
+    D_00295E90.func_0011ED48(3);
+    D_00295E90.func_0011ECD8(-1, 1);
+    D_00295E90.func_0011ED18(0x10);
+    D_0028AD30.setColour(1.0f, 1.0f, 1.0f, 1.0f);
+    backdrop->func_001A9AE0(96.0f, 120.0f, 448.0f, 120.0f);
+    tOverlayPicture* picture = func_001A8DF8(backdrop, 0x54);
+    float height = picture->Unknown0C * 0.8f;
+    D_00295E90.func_0011ED18(0x11);
+    D_0028AD30.setColour(1.0f, 1.0f, 1.0f, 1.0f);
+    backdrop->func_001A9CA0(1, 136.0f, 180.0f, 348.0f, height);
+    cFont* font = D_002852F8.getGame()->MenuFont;
+    unsigned short text[256];
+    func_0019A8A8(text, func_0019A998(0x75), reinterpret_cast<char*>(overlay) + 0xE8);
+    float bottom = height + 180.0f;
+    float width = font->textExtent(text, 0, 1.0f);
+    D_0028AD30.setColour(1.0f, 1.0f, 1.0f, 1.0f);
+    font->func_001A1368(320.0f - width * 0.5f, 147.0f, text);
+    D_00295E90.func_0011ECD8(-1, 1);
+    D_0028AD30.setColour(1.0f, 0.0f, 0.0f, 0.0f);
+    float x = 159.2f;
+    for (int i = 0; i < 14; i++) {
+        D_0028AD30.func_0019FE18(x, 180.0f + 0.5f, x, bottom - 1.0f);
+        x += 23.2f;
+    }
+    float progress = overlay->Unknown38;
+    if (0.0f < progress) {
+        D_0028AD30.setColour(0.8f, 0.0f, 0.9f, 0.0f);
+        backdrop->func_001A9CA0(1, 136.0f - 1.0f, 180.0f, 23.2f * 14.0f * progress + 23.2f, height);
+    }
+    D_0028AD30.setColour(1.0f, 1.0f, 1.0f, 1.0f);
+    backdrop->func_001A9CA0(2, 136.0f, 180.0f - 0.5f, 348.0f, height);
+    overlay->func_001DC450();
+}
+#endif
 
 INCLUDE_ASM("ui/overlayman", func_001B4D90__12cSaveOverlay);
 #ifdef SKIP_ASM
