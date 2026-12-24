@@ -1919,6 +1919,8 @@ void cAIUnknown3E0::func_0011CEB0(cBoarder* boarder, float speed)
 INCLUDE_ASM("ai/boarderrender", __14cBoarderRenderi);
 #ifdef SKIP_ASM
 // 79.4%: SSX Tricky's constructor; this game's members differ
+// behaviour_diff: NOT the same behaviour: ours allocates an object retail does not and stores at other offsets
+// (not yet corrected).
 cBoarderRender::cBoarderRender()
 {
     Unknown200.Unknown1C8 = tBoarderRenderVector(0.0f, VisualAngerColour);
@@ -1934,6 +1936,8 @@ cBoarderRender::cBoarderRender()
 INCLUDE_ASM("ai/boarderrender", _$_14cBoarderRender);
 #ifdef SKIP_ASM
 // 80.1%: SSX Tricky's destructor; this game's members differ
+// behaviour_diff: NOT the same behaviour: ours deletes once more and reads 0x3E8 where retail writes it (not yet
+// corrected).
 cBoarderRender::~cBoarderRender()
 {
     delete Unknown3E0;
@@ -2063,6 +2067,8 @@ void func_0025A160(cObjUnknown346488* table, const t4vect* line, tBoarderRenderV
     tBoarderRenderVector* colours, tBoarderRenderVector* directions);
 
 // Takes the light at the rider from the world: an ambient colour, three lights, and their sum in Unknown470.
+// behaviour_diff: NOT the same behaviour: retail calls func_0021D410 on the course, ours two other functions; this
+// draft is still to be rewritten.
 void cBoarderRender::func_0011DA60()
 {
     {

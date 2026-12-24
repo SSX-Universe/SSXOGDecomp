@@ -361,6 +361,8 @@ INCLUDE_ASM("_Unknown/tu_0010E6D8", func_0010F4D8__8cBoarder);
 // does (as Tricky's func_00125088 has it; our switch comes out at 63%)
 // What the rider's body runs into: the course's objects without a surface type, and the other boxes of the broad phase
 // that his box overlaps (bodies that roll, and nodes that test for themselves).
+// behaviour_diff: retail tests the type with slti 0x100/0x104 where ours makes one range test, and reads the
+// inverse inertia through kept addresses; same behaviour.
 void cBoarder::func_0010F4D8()
 {
     {
@@ -524,6 +526,7 @@ INCLUDE_ASM("_Unknown/tu_0010E6D8", func_00110148__8cBoarder);
 // matrix's address
 // Catches a rail ahead: from the angle of the board to it picks the way on, turns the rider round if need be, or
 // drops him onto it as a wipeout.
+// behaviour_diff: the matrix row is read at 0x7730+0x30 in retail and at 0x7760 here, the same address.
 void cBoarder::func_00110148()
 {
     tIntersectInfo info;
@@ -643,6 +646,7 @@ INCLUDE_ASM("_Unknown/tu_0010E6D8", func_00110940__8cBoarder);
 #ifdef SKIP_ASM
 // 95%: retail keeps the rider in s0 and the test in s2, ours the other way round
 // Pushes the rider out of the ground his body is in, and bounces him off it.
+// behaviour_diff: the lui 0xFFFF is how ours builds the same 0xFFFF0000 for the test of the instance id.
 int cBoarder::func_00110940()
 {
     tIntersectInfo info;

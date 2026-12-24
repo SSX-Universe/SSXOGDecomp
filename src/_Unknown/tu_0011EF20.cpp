@@ -60,6 +60,8 @@ INCLUDE_ASM("_Unknown/tu_0011EF20", func_0011F270__9cComputerP14tComputerInput);
 #ifdef SKIP_ASM
 // 93% (24 bytes short): the branch over the two boost tests is laid out differently and registers follow
 // Steers along the path at the speed its marker asks for, then picks who to go after.
+// behaviour_diff: retail reads the speed again and the charge from the rider's address (ours from the state at
+// 0x10, offset 0xC: the same member); same behaviour.
 void cComputer::func_0011F270(tComputerInput* input)
 {
     input->Sit.Unknown8 = static_cast<int>(calcTurn(Unknown360) * 31.0f);

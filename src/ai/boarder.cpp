@@ -374,6 +374,8 @@ void* func_00260CB8(cAIUnknownRefMan* man, int group, int node, int patch);
 INCLUDE_ASM("ai/boarder", __8cBoarder);
 #ifdef SKIP_ASM
 // 33.4%: not done. The members it constructs (at 0x6CC, 0x6CFC, 0x8370 and the matrices) still have SSX Tricky's types.
+// behaviour_diff: NOT the same behaviour: the members at 0x6CC, 0x6CFC and 0x8370 still have SSX Tricky's types, so
+// other constructors are called and the stores of retail's members are missing. Needs those types first.
 cBoarder::cBoarder()
 {
     t4Vector position(0.0f, 0.0f, 0.0f, 1.0f);
@@ -397,6 +399,7 @@ INCLUDE_ASM("ai/boarder", _$_8cBoarder);
 #ifdef SKIP_ASM
 // 81.1%: not done. The destructor calls of the members at 0x6CC, 0x6CFC and 0x8370 are missing (their types here are
 // SSX Tricky's or placeholders), and func_00104FA8 is not what SSX Tricky calls.
+// behaviour_diff: NOT the same behaviour, for the same reason as the constructor (Tricky's member types).
 cBoarder::~cBoarder()
 {
     func_00116A18(1);

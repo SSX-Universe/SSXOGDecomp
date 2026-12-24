@@ -196,6 +196,7 @@ INCLUDE_ASM("_Unknown/tu_001110F0", func_00111670__8cBoarderii);
 // 97% (4 bytes short): one register and the last return's branch are laid out differently
 // Runs the grab trick held on the pad: starts its clip, holds it, lets it go and scores it. Returns whether the clip
 // of a trick is still playing.
+// behaviour_diff: retail tests the clip types 0xF and 0x10 one after the other, ours as a range; same behaviour.
 int cBoarder::func_00111670(int hold, int trick)
 {
     if (Unknown1E8 == 3) {

@@ -153,6 +153,7 @@ INCLUDE_ASM("_Unknown/tu_00111F98", func_00112008__8cBoarderf);
 #ifdef SKIP_ASM
 // 96%: retail stores the new speed before it loads the roster entry for the trick's arguments
 // Makes the rider jump, by how long the crouch lasted (SSX 3's cRider::applyJumpPop).
+// behaviour_diff: the two extra loads are the roster entry read again after the speed is stored; same behaviour.
 void cBoarder::func_00112008(float minimum)
 {
     float strength = reinterpret_cast<const tUnitEntry*>(Unknown464)->Unknown17 * 0.78700274f * 0.003921569f +
@@ -318,6 +319,8 @@ INCLUDE_ASM("_Unknown/tu_00111F98", func_00114270__8cBoarderR8t4Matrix);
 // and the angles' sines are scheduled differently
 // Turns a matrix by the root joint of the rider's model (its angles and place), and on the ground leans it to the
 // ground's normal and lifts it by the board's chatter.
+// behaviour_diff: retail copies the vectors with sq/sqc2 where ours stores the four floats; the same values go to
+// the same places.
 void cBoarder::func_00114270(t4Matrix& matrix)
 {
     const char* model = reinterpret_cast<const char*>(this);

@@ -807,6 +807,7 @@ void cPreRaceHandler::OnGainState(cAI& ai)
 INCLUDE_ASM("ai/ai", OnUpdate__15cPreRaceHandlerR3cAI);
 #ifdef SKIP_ASM
 // 89.0%: the pad index and the pressed flag trade s1 and s2, and s7 and s8.
+// behaviour_diff: the "extra" call and load are retail's two tail jumps to func_00101E30, laid out differently.
 void cPreRaceHandler::OnUpdate(cAI& ai)
 {
     int mirrored = 0;
