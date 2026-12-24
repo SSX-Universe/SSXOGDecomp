@@ -122,3 +122,17 @@ script, a doc section, a process), port it; don't design a new one. Read SSX 3's
 - **Traps met**: splat only writes the asm of a function that has an `INCLUDE_ASM` line, so a lost stub shows
   up as an undefined `func_...` at link time; after naming a symbol, rename its stub too and rebuild with
   `configure.py -c`. `symbol_addrs.txt` tags must be bare words (`tricky`), not `from:tricky`.
+
+## Keeping up with the SSX Tricky decomp
+
+The Tricky decomp is still improving its structure and naming, and this project's units, headers and names come
+from it. **Last synced with Tricky commit `14b0829` (checked 2026-12-24).** At the start of a session and before
+merging a batch:
+
+1. `git -C ~/ssxtricky log --oneline 14b0829..HEAD` (use the commit recorded above). If nothing is new, stop.
+2. Re-run `python3 scripts/match_tricky.py` and commit the new `docs/evidence/og_vs_tricky_exact.tsv`.
+3. Carry over what changed for the units split here: real names that replaced `func_<addr>`, `tu_<addr>` and
+   `cUnknown<addr>` placeholders (`config/symbol_addrs.txt`, sources, headers; `scripts/rename_symbol.py`),
+   unit names and splits, and header structure. Names tagged `tricky` in `symbol_addrs.txt` are the ones to
+   re-check.
+4. Update the commit recorded above.
