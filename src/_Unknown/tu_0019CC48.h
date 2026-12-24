@@ -129,8 +129,16 @@ inline tWorldTables& worldTables() { return *reinterpret_cast<tWorldTables*>(&D_
 
 // The graphics manager object of this game (util/menu.cpp declares the same class for its own use): plain
 // functions where Tricky's cPS2GraphicsMan has virtual ones. Nothing of the layout is known.
+class cUnknown2913B0 {
+public:
+    void func_001C5238(int value, int value2, float f, int one);
+
+    /* 0x00 */ char Unknown00[0x18];
+};
+extern cUnknown2913B0 D_002913B0;
 class cUnknown295E90 {
 public:
+    void func_0019F5D0(int value, int value2, float f); // this unit's copy of the inline func_0011ED28
     void func_0011ED28(int value, int value2, float f); // Tricky's func_001E9478
     int func_001BE110(const t4Vector& min, const t4Vector& max); // clips a box; Tricky's func_001E1B10
 

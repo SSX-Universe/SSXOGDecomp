@@ -9,23 +9,28 @@
 #include "object/objunknown346488.h"
 #include "object/nodereplay.h"
 #include "replay/recordheader.h"
+#include "bxassert.h"
 
-// A pose's pointer is saved relative to its table (descriptive names).
+// A pose's pointer is saved relative to its table (descriptive names). In this game the table's address is the
+// word at 0x2C of D_00299CC8 (checked in object/scriptnode); the class in object/objunknown346488.h has Tricky's
+// layout, with SphereTrees at 0x18, so the word is read by its offset here.
+inline int poseTableBase(cObjUnknown346488* table) { return *reinterpret_cast<int*>(reinterpret_cast<char*>(table) + 0x2C); }
 inline void makeRelative(tScriptPose& pose)
 {
-    pose.Unknown30 = reinterpret_cast<void*>(reinterpret_cast<int>(pose.Unknown30) -
-                                             reinterpret_cast<int>(D_00299CC8.SphereTrees));
+    pose.Unknown30 = reinterpret_cast<void*>(reinterpret_cast<int>(pose.Unknown30) - poseTableBase(&D_00299CC8));
 }
 inline void makeAbsolute(tScriptPose& pose)
 {
-    pose.Unknown30 = reinterpret_cast<void*>(reinterpret_cast<int>(D_00299CC8.SphereTrees) +
-                                             reinterpret_cast<int>(pose.Unknown30));
+    pose.Unknown30 = reinterpret_cast<void*>(poseTableBase(&D_00299CC8) + reinterpret_cast<int>(pose.Unknown30));
 }
 
 // A script of the script table (unnamed): a run of commands, each starting with its type and its size.
 struct tScriptCommand {
-    /* 0x00 */ int Type;
-    /* 0x04 */ int Size;
+    // This game's header: the size is the halfword at 2 (cScriptNode::func_00122F48 steps by it). Tricky has two
+    // ints. The header is 8 bytes in both.
+    /* 0x00 */ short Type;
+    /* 0x02 */ unsigned short Size;
+    /* 0x04 */ int Unknown4;
 };
 // Descriptive name: a command with numbers after its header. Which of them it reads, and as what, depends on its type.
 struct tScriptArgCommand : tScriptCommand {
@@ -122,7 +127,7 @@ struct tCourseScripts {
 };
 
 int func_00222970(cObjUnknown346488* table, tInstanceRecord* inst, int index);
-tScriptData* func_0025FEB8(cObjUnknown346488* table, int script);
+tScriptData* func_002229B8(cObjUnknown346488* table, int script);
 
 // What the script table (D_00299CC8) hands out for a script (unnamed; 0x0025FEB8 and 0x00260E68).
 tScriptData* func_00260E68(cObjUnknown346488* table, int script);
@@ -151,6 +156,7 @@ public:
     void read(cBxReplayFrame* data)
     {
         data->read(reinterpret_cast<char*>(this), sizeof(cScriptNodeState));
+        ASSERT(StateSize == sizeof(cScriptNodeState));
         makeAbsolute(End);
     }
 
@@ -158,6 +164,7 @@ public:
     /* 0x08 */ int Unknown38;
     /* 0x0C */ int Unknown3C;
     /* 0x10 */ float Unknown40;
+    /* 0x14 */ int Unknown44; // the script's number (this game only; Tricky has padding here)
     /* 0x20 */ tScriptPose Start; // set if Flag0D0 is
     /* 0x60 */ tScriptPose End;
     /* 0xA0 */ int Flag0D0;
@@ -179,10 +186,10 @@ public:
     virtual void update();
     void func_0013BA30(tScriptRider* rider, const tScriptPose* start, const tScriptPose* end);
     void writeToReplayFrame(cBxReplayFrame* data);
-    void func_0013BE78();
-    int func_0013BFD0();
-    void func_0013C5D0(tScriptArgCommand* command);
-    void func_0013D130(tScriptArgCommand* command);
+    void func_00122F48();
+    int func_00123098();
+    void func_001234C8(tScriptArgCommand* command);
+    void func_00123FB8(tScriptArgCommand* command);
     void func_0013D0B8(struct tMakeCameraData* data);
     tScriptRider* func_001243C8();
 

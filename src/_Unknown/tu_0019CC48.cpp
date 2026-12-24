@@ -47,6 +47,7 @@ inline void cAnimObjectNode::func_0019F3B8()
 
 INCLUDE_ASM("_Unknown/tu_0019CC48", __15cAnimObjectNodeiiP15tInstanceRecordP15tAnimObjectDataii);
 #ifdef SKIP_ASM
+// 92.9%: retail writes the instance's flags before it fetches the model for the frames (func_0019F3B8 in line); here the loads are interleaved.
 cAnimObjectNode::cAnimObjectNode(int bucket, int type, tInstanceRecord* instance, tAnimObjectData* data, int start,
                                  int flag)
     : cControllerNode(bucket, type, instance)
@@ -88,7 +89,7 @@ cAnimObjectNode::cAnimObjectNode(int bucket, int type, tInstanceRecord* instance
 
 INCLUDE_ASM("_Unknown/tu_0019CC48", __15cAnimObjectNodeiP14cBxReplayFrame);
 #ifdef SKIP_ASM
-// SSX Tricky's source, not yet checked against this game's assembly.
+// 95.3%: the in-line func_0019F3B8 loads the instance's model index before the model table in retail, after it here.
 cAnimObjectNode::cAnimObjectNode(int bucket, cBxReplayFrame* data) : cControllerNode(bucket, data)
 {
     data->read(reinterpret_cast<char*>(static_cast<cAnimObjectNodeState*>(this)), sizeof(cAnimObjectNodeState));
@@ -113,7 +114,7 @@ cAnimObjectNode::cAnimObjectNode(int bucket, cBxReplayFrame* data) : cController
 
 INCLUDE_ASM("_Unknown/tu_0019CC48", _$_15cAnimObjectNode);
 #ifdef SKIP_ASM
-// SSX Tricky's source, not yet checked against this game's assembly.
+// 91.3%: the broad-phase call order (docs/notes/tricky_differences.md, point 24).
 cAnimObjectNode::~cAnimObjectNode()
 {
     if (Bounds) {
@@ -144,7 +145,7 @@ void cAnimObjectNode::func_00122C68(tScriptRider* rider, const tScriptPose* star
 
 INCLUDE_ASM("_Unknown/tu_0019CC48", func_0019D2D0__15cAnimObjectNode);
 #ifdef SKIP_ASM
-// SSX Tricky's source, not yet checked against this game's assembly.
+// 88.5%: retail copies this to $a2 at entry (an assertion that leaves nothing else?); ASSERT(Bounds) is not it.
 // Moves the bounds to where the object is.
 void cAnimObjectNode::func_0019D2D0()
 {
@@ -212,7 +213,6 @@ void cAnimObjectNode::update()
 
 INCLUDE_ASM("_Unknown/tu_0019CC48", loseFocus__15cAnimObjectNode);
 #ifdef SKIP_ASM
-// SSX Tricky's source, not yet checked against this game's assembly.
 void cAnimObjectNode::loseFocus()
 {
     int flags = Instance->m_iFlags & 0xFFFF0000;
@@ -223,6 +223,7 @@ void cAnimObjectNode::loseFocus()
 
 INCLUDE_ASM("_Unknown/tu_0019CC48", func_0019D570__15cAnimObjectNode);
 #ifdef SKIP_ASM
+// 94.0%: retail clears the frame counter before the loop's guard, the compiler puts it after here. Five loop forms give the same.
 // Moves each animated mesh's frame to the current time.
 void cAnimObjectNode::func_0019D570()
 {
@@ -242,6 +243,7 @@ void cAnimObjectNode::func_0019D570()
 
 INCLUDE_ASM("_Unknown/tu_0019CC48", func_00186DC8__15cAnimObjectNode);
 #ifdef SKIP_ASM
+// 60.0%: retail tests the transform's alignment in $a0 (an assertion) and makes the virtual call through the address of the vtable entry.
 void cAnimObjectNode::func_00186DC8()
 {
     if (Instance->m_iFlags & 4) {
@@ -253,7 +255,7 @@ void cAnimObjectNode::func_00186DC8()
 
 INCLUDE_ASM("_Unknown/tu_0019CC48", func_0019D688__15cAnimObjectNodePC8t4Matrixi);
 #ifdef SKIP_ASM
-// SSX Tricky's source, not yet checked against this game's assembly.
+// 27.3%: SSX Tricky's source, not yet checked against this game's assembly (this game's models, frames and graphics manager differ: see the header).
 // Draws an instance with the node's frames as its meshes' matrices, when it is in view (or always when flag is 0).
 void cAnimObjectNode::func_0019D688(const t4Matrix* transform, int flag)
 {
@@ -305,6 +307,8 @@ void cAnimObjectNode::func_0019D688(const t4Matrix* transform, int flag)
 }
 #endif
 
+// Not decompiled yet. Virtual slot 28, which Tricky's vtable does not have (0x5D8 bytes; it calls func_00218128
+// three times).
 INCLUDE_ASM("_Unknown/tu_0019CC48", func_00122C10__15cAnimObjectNode);
 
 INCLUDE_ASM("_Unknown/tu_0019CC48", signal__15cAnimObjectNodeif);
@@ -337,7 +341,6 @@ tFrameMatrix* cAnimObjectNode::func_0019E140(int index)
 
 INCLUDE_ASM("_Unknown/tu_0019CC48", writeToReplayFrame__15cAnimObjectNodeP14cBxReplayFrame);
 #ifdef SKIP_ASM
-// SSX Tricky's source, not yet checked against this game's assembly.
 void cAnimObjectNode::writeToReplayFrame(cBxReplayFrame* data)
 {
     cControllerNode::writeToReplayFrame(data);
@@ -361,7 +364,7 @@ void cAnimObjectNode::writeToReplayFrame(cBxReplayFrame* data)
 
 INCLUDE_ASM("_Unknown/tu_0019CC48", func_00122C30__15cAnimObjectNode);
 #ifdef SKIP_ASM
-// SSX Tricky's source, not yet checked against this game's assembly.
+// 51.6%: SSX Tricky's source, not yet checked against this game's assembly.
 // Makes the bounds: a cube around the instance that holds it whichever way it is turned.
 void cAnimObjectNode::func_00122C30()
 {
@@ -401,7 +404,7 @@ void cAnimObjectNode::func_00122C30()
 
 INCLUDE_ASM("_Unknown/tu_0019CC48", func_0019E598__15cAnimObjectNodeRC8t4VectorRC8t3Vector);
 #ifdef SKIP_ASM
-// SSX Tricky's source, not yet checked against this game's assembly.
+// 77.5%: retail loads value.X before it loads Bounds again; here after.
 void cAnimObjectNode::func_0019E598(const t4Vector& center, const t3Vector& value)
 {
     if (Bounds) {
@@ -413,7 +416,6 @@ void cAnimObjectNode::func_0019E598(const t4Vector& center, const t3Vector& valu
 
 INCLUDE_ASM("_Unknown/tu_0019CC48", func_00122C18__15cAnimObjectNode);
 #ifdef SKIP_ASM
-// SSX Tricky's source, not yet checked against this game's assembly.
 tAnimObjectBounds* cAnimObjectNode::func_00122C18()
 {
     return Bounds;
@@ -422,7 +424,6 @@ tAnimObjectBounds* cAnimObjectNode::func_00122C18()
 
 INCLUDE_ASM("_Unknown/tu_0019CC48", __14cAnimDeltaNodeiP15tInstanceRecordP15tAnimObjectDatai);
 #ifdef SKIP_ASM
-// SSX Tricky's source, not yet checked against this game's assembly.
 cAnimDeltaNode::cAnimDeltaNode(int bucket, tInstanceRecord* instance, tAnimObjectData* data, int start)
     : cAnimObjectNode(bucket, 0x101, instance, data, start, 1)
 {
@@ -433,7 +434,6 @@ cAnimDeltaNode::cAnimDeltaNode(int bucket, tInstanceRecord* instance, tAnimObjec
 
 INCLUDE_ASM("_Unknown/tu_0019CC48", __14cAnimDeltaNodeiP14cBxReplayFrame);
 #ifdef SKIP_ASM
-// SSX Tricky's source, not yet checked against this game's assembly.
 cAnimDeltaNode::cAnimDeltaNode(int bucket, cBxReplayFrame* data) : cAnimObjectNode(bucket, data)
 {
     data->read(reinterpret_cast<char*>(&Delta), sizeof(Delta));
@@ -486,7 +486,6 @@ void cAnimDeltaNode::signal(int signal, float arg)
 
 INCLUDE_ASM("_Unknown/tu_0019CC48", writeToReplayFrame__14cAnimDeltaNodeP14cBxReplayFrame);
 #ifdef SKIP_ASM
-// SSX Tricky's source, not yet checked against this game's assembly.
 void cAnimDeltaNode::writeToReplayFrame(cBxReplayFrame* data)
 {
     cAnimObjectNode::writeToReplayFrame(data);
@@ -516,7 +515,6 @@ cAnimComboNode::cAnimComboNode(int bucket, tInstanceRecord* instance, tAnimObjec
 
 INCLUDE_ASM("_Unknown/tu_0019CC48", __14cAnimComboNodeiP14cBxReplayFrame);
 #ifdef SKIP_ASM
-// SSX Tricky's source, not yet checked against this game's assembly.
 cAnimComboNode::cAnimComboNode(int bucket, cBxReplayFrame* data) : cAnimObjectNode(bucket, data)
 {
     data->read(reinterpret_cast<char*>(static_cast<cAnimComboNodeState*>(this)), sizeof(cAnimComboNodeState));
@@ -528,7 +526,6 @@ cAnimComboNode::cAnimComboNode(int bucket, cBxReplayFrame* data) : cAnimObjectNo
 
 INCLUDE_ASM("_Unknown/tu_0019CC48", _$_14cAnimComboNode);
 #ifdef SKIP_ASM
-// SSX Tricky's source, not yet checked against this game's assembly.
 cAnimComboNode::~cAnimComboNode()
 {
     if (ComboXform) {
@@ -569,6 +566,7 @@ void cAnimComboNode::update()
 
 INCLUDE_ASM("_Unknown/tu_0019CC48", signal__14cAnimComboNodeif);
 #ifdef SKIP_ASM
+// 91.9%: the loop's counters are cleared before the loop's guard in retail, one of them after it here (as in func_0019D570).
 void cAnimComboNode::signal(int signal, float arg)
 {
     if (signal == 3) {
@@ -594,7 +592,6 @@ void cAnimComboNode::signal(int signal, float arg)
 
 INCLUDE_ASM("_Unknown/tu_0019CC48", loseFocus__14cAnimComboNode);
 #ifdef SKIP_ASM
-// SSX Tricky's source, not yet checked against this game's assembly.
 void cAnimComboNode::loseFocus()
 {
     if (AnimComplete2) {
@@ -609,7 +606,6 @@ void cAnimComboNode::loseFocus()
 
 INCLUDE_ASM("_Unknown/tu_0019CC48", writeToReplayFrame__14cAnimComboNodeP14cBxReplayFrame);
 #ifdef SKIP_ASM
-// SSX Tricky's source, not yet checked against this game's assembly.
 void cAnimComboNode::writeToReplayFrame(cBxReplayFrame* data)
 {
     cAnimObjectNode::writeToReplayFrame(data);
@@ -623,6 +619,7 @@ void cAnimComboNode::writeToReplayFrame(cBxReplayFrame* data)
 
 INCLUDE_ASM("_Unknown/tu_0019CC48", func_0019D570__14cAnimComboNode);
 #ifdef SKIP_ASM
+// 97.1%: the frame counter is cleared before the loop's guard in retail, after it here (as in cAnimObjectNode's).
 // Moves each animated mesh's frame to the combo's time and applies the transform kept for it, while the combo
 // plays (or has stopped in place); otherwise as the base.
 void cAnimComboNode::func_0019D570()
@@ -649,8 +646,7 @@ void cAnimComboNode::func_0019D570()
 
 INCLUDE_ASM("_Unknown/tu_0019CC48", __16cAnimTexFlipNodeiP15tInstanceRecordP15tAnimObjectDatai);
 #ifdef SKIP_ASM
-// SSX Tricky's source, not yet checked against this game's assembly.
-// 99.8%, see doc/problematic_functions.md
+// 99.9%: $a0 and $a1 are swapped for the constant of frand().
 cAnimTexFlipNode::cAnimTexFlipNode(int bucket, tInstanceRecord* instance, tAnimObjectData* data, int start)
     : cAnimObjectNode(bucket, 0x103, instance, data, start, 1)
 {
@@ -677,7 +673,6 @@ cAnimTexFlipNode::cAnimTexFlipNode(int bucket, tInstanceRecord* instance, tAnimO
 
 INCLUDE_ASM("_Unknown/tu_0019CC48", __16cAnimTexFlipNodeiP14cBxReplayFrame);
 #ifdef SKIP_ASM
-// SSX Tricky's source, not yet checked against this game's assembly.
 cAnimTexFlipNode::cAnimTexFlipNode(int bucket, cBxReplayFrame* data) : cAnimObjectNode(bucket, data)
 {
     data->read(reinterpret_cast<char*>(static_cast<cAnimTexFlipNodeState*>(this)), sizeof(cAnimTexFlipNodeState));
@@ -688,7 +683,6 @@ cAnimTexFlipNode::cAnimTexFlipNode(int bucket, cBxReplayFrame* data) : cAnimObje
 
 INCLUDE_ASM("_Unknown/tu_0019CC48", update__16cAnimTexFlipNode);
 #ifdef SKIP_ASM
-// SSX Tricky's source, not yet checked against this game's assembly.
 void cAnimTexFlipNode::update()
 {
     if (FlipStep > 0.0f) {
@@ -713,7 +707,7 @@ void cAnimTexFlipNode::update()
 
 INCLUDE_ASM("_Unknown/tu_0019CC48", func_00186DC8__16cAnimTexFlipNode);
 #ifdef SKIP_ASM
-// SSX Tricky's source, not yet checked against this game's assembly.
+// 72.4%: as cAnimObjectNode::func_00186DC8: an alignment assertion and the form of the virtual call.
 void cAnimTexFlipNode::func_00186DC8()
 {
     if (Instance->m_iFlags & 4) {
@@ -724,7 +718,7 @@ void cAnimTexFlipNode::func_00186DC8()
 
 INCLUDE_ASM("_Unknown/tu_0019CC48", func_0019D688__16cAnimTexFlipNodePC8t4Matrixi);
 #ifdef SKIP_ASM
-// SSX Tricky's source, not yet checked against this game's assembly.
+// 60.3%: in this game cTexFlip::setupMaterialRecords takes a 16-byte buffer on the stack and func_00129510 is called with it after the draw; both belong to object/railmannode, whose header still has Tricky's declarations.
 void cAnimTexFlipNode::func_0019D688(const t4Matrix* transform, int flag)
 {
     Flip.setupMaterialRecords();
@@ -734,7 +728,6 @@ void cAnimTexFlipNode::func_0019D688(const t4Matrix* transform, int flag)
 
 INCLUDE_ASM("_Unknown/tu_0019CC48", writeToReplayFrame__16cAnimTexFlipNodeP14cBxReplayFrame);
 #ifdef SKIP_ASM
-// SSX Tricky's source, not yet checked against this game's assembly.
 void cAnimTexFlipNode::writeToReplayFrame(cBxReplayFrame* data)
 {
     cAnimObjectNode::writeToReplayFrame(data);
@@ -747,29 +740,30 @@ void cAnimTexFlipNode::writeToReplayFrame(cBxReplayFrame* data)
 
 INCLUDE_ASM("_Unknown/tu_0019CC48", _GLOBAL_$I$__15cAnimObjectNodeiiP15tInstanceRecordP15tAnimObjectDataii);
 
+// The copy of the header's inline.
 INCLUDE_ASM("_Unknown/tu_0019CC48", func_0019F2E8__15cAnimObjectNode);
 
+// The copy of the inline defined above. 92.6%: retail loads the instance's model index before the model table
+// and clears FrameCount after the model is fetched.
 INCLUDE_ASM("_Unknown/tu_0019CC48", func_0019F3B8__15cAnimObjectNode);
 
+// Not decompiled: this file's copy of the frame class's empty inline destructor (calls go to 0x0016A558).
 INCLUDE_ASM("_Unknown/tu_0019CC48", func_0019F4E8);
 
 INCLUDE_ASM("_Unknown/tu_0019CC48", _$_16cAnimTexFlipNode);
 #ifdef SKIP_ASM
-// SSX Tricky's source, not yet checked against this game's assembly.
 cAnimTexFlipNode::~cAnimTexFlipNode()
 {}
 #endif
 
 INCLUDE_ASM("_Unknown/tu_0019CC48", _$_14cAnimDeltaNode);
 #ifdef SKIP_ASM
-// SSX Tricky's source, not yet checked against this game's assembly.
 cAnimDeltaNode::~cAnimDeltaNode()
 {}
 #endif
 
 INCLUDE_ASM("_Unknown/tu_0019CC48", func_00122C28__15cAnimObjectNodeRC8t4VectorRC8t3Vector);
 #ifdef SKIP_ASM
-// SSX Tricky's source, not yet checked against this game's assembly.
 void cAnimObjectNode::func_00122C28(const t4Vector& center, const t3Vector& value)
 {
     func_0019E598(center, value);
@@ -778,16 +772,24 @@ void cAnimObjectNode::func_00122C28(const t4Vector& center, const t3Vector& valu
 
 INCLUDE_ASM("_Unknown/tu_0019CC48", func_00122C80__15cAnimObjectNode);
 #ifdef SKIP_ASM
-// SSX Tricky's source, not yet checked against this game's assembly.
 int cAnimObjectNode::func_00122C80()
 {
     return Bounds != 0;
 }
 #endif
 
+// Not decompiled: this file's copy of cTexFlip's inline destructor (calls go to _$_8cTexFlip).
 INCLUDE_ASM("_Unknown/tu_0019CC48", func_0019F5A8);
 
-INCLUDE_ASM("_Unknown/tu_0019CC48", func_0019F5D0);
+// This file's copy of the graphics manager's inline that forwards to the object behind it (util/menu.cpp has
+// another, func_00193090); nothing calls it.
+INCLUDE_ASM("_Unknown/tu_0019CC48", func_0019F5D0__14cUnknown295E90iif);
+#ifdef SKIP_ASM
+void cUnknown295E90::func_0019F5D0(int value, int value2, float f)
+{
+    D_002913B0.func_001C5238(value, value2, f, 1);
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_0019CC48", func_0019F5E0__FPv);
 #ifdef SKIP_ASM
@@ -819,4 +821,6 @@ void func_0019F648(void* block)
 }
 #endif
 
+// Not decompiled: an inline constructor (sets 1.0f at 0x0, 0x4, 0x8 and 0xC and 0.01f at 0x10 and returns the
+// object); nothing in this file calls it.
 INCLUDE_ASM("_Unknown/tu_0019CC48", func_0019F6B0);
