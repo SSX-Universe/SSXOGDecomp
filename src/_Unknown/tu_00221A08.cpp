@@ -180,6 +180,10 @@ INCLUDE_ASM("_Unknown/tu_00221A08", func_00222A90);
 
 INCLUDE_ASM("_Unknown/tu_00221A08", func_00222C40__FP17cObjUnknown346488P10tPS2TGroup);
 #ifdef SKIP_ASM
+// 53%: the same instructions, but retail moves nothing out of the outer loop: the node size, the two mode numbers,
+// the mode's address and the group's nodes are loaded in the body, and only the header is loaded before the loop.
+// The loop's jump to its test came from the assertion in getNumNodes(); an assertion on the node did not stop the
+// hoisting.
 // Marks the group's instances (Tricky's func_00260060).
 void func_00222C40(cObjUnknown346488* table, tPS2TGroup* group)
 {
@@ -318,6 +322,7 @@ int func_00223450(cObjUnknown346488* table, const char* name)
 
 INCLUDE_ASM("_Unknown/tu_00221A08", func_00223530__17cObjUnknown346488RC8t4VectorPiT2);
 #ifdef SKIP_ASM
+// 96%: retail loads the origin's X before the position's X; the rest is the same.
 tPS2INode* cObjUnknown346488::func_00223530(const t4Vector& position, int* x, int* y)
 {
     tWorldHeader* header = Header;
@@ -353,6 +358,7 @@ tPS2INode* cObjUnknown346488::func_002235B8(int x, int y)
 
 INCLUDE_ASM("_Unknown/tu_00221A08", func_002236E8__17cObjUnknown346488G11tInstanceId);
 #ifdef SKIP_ASM
+// 92%: retail stores the id argument to its slot before it copies this to $s0, this after; the rest is the same.
 // The collision trees of an instance's model.
 tSphereTreeList* cObjUnknown346488::func_002236E8(tInstanceId id)
 {

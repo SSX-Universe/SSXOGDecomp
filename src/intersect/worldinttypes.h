@@ -5,6 +5,7 @@
 #define INTERSECT_WORLDINTTYPES_H
 
 #include "common.h"
+#include "bxassert.h"
 #include "math/matrix.h"
 #include "math/vector.h"
 
@@ -83,30 +84,25 @@ public:
     // in this game, and it looks the patch's forward differences up itself.
     bool IsPatchInt(const tPatchRecord* patch, t4Vector& point, t4Vector& normal, float& t, tIntHint* hint);
 
-    // True when the shape's box overlaps the box bMin-bMax.
+    // True when the shape's box overlaps the box bMin-bMax. In this game the test is on a shape that has not been
+    // transformed (the assertion leaves a load of IsTransformed), and the members are read directly.
     bool IsInBox(const t3Vector& bMin, const t3Vector& bMax) const
     {
+        ASSERT(!IsTransformed);
         bool inside = false;
-        const t4Vector& max = boxMax;
-        if (max.Vector.X > bMin.Vector.X) {
-            const t4Vector& min = boxMin;
-            if (min.Vector.X < bMax.Vector.X && max.Vector.Y > bMin.Vector.Y && min.Vector.Y < bMax.Vector.Y &&
-                max.Vector.Z > bMin.Vector.Z && min.Vector.Z < bMax.Vector.Z) {
-                inside = true;
-            }
+        if (boxMax.Vector.X > bMin.Vector.X && boxMin.Vector.X < bMax.Vector.X && boxMax.Vector.Y > bMin.Vector.Y &&
+            boxMin.Vector.Y < bMax.Vector.Y && boxMax.Vector.Z > bMin.Vector.Z && boxMin.Vector.Z < bMax.Vector.Z) {
+            inside = true;
         }
         return inside;
     }
     bool IsInBox(const t4Vector& bMin, const t4Vector& bMax) const
     {
+        ASSERT(!IsTransformed);
         bool inside = false;
-        const t4Vector& max = boxMax;
-        if (max.Vector.X > bMin.Vector.X) {
-            const t4Vector& min = boxMin;
-            if (min.Vector.X < bMax.Vector.X && max.Vector.Y > bMin.Vector.Y && min.Vector.Y < bMax.Vector.Y &&
-                max.Vector.Z > bMin.Vector.Z && min.Vector.Z < bMax.Vector.Z) {
-                inside = true;
-            }
+        if (boxMax.Vector.X > bMin.Vector.X && boxMin.Vector.X < bMax.Vector.X && boxMax.Vector.Y > bMin.Vector.Y &&
+            boxMin.Vector.Y < bMax.Vector.Y && boxMax.Vector.Z > bMin.Vector.Z && boxMin.Vector.Z < bMax.Vector.Z) {
+            inside = true;
         }
         return inside;
     }

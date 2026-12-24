@@ -89,6 +89,8 @@ bool cWorldLine::IsSphTreeInt(bxSphereTree* tree, t4Vector* point, t4Vector* hit
 
 INCLUDE_ASM("intersect/worldline", IsBoxInt__C10cWorldLineRC8t3VectorT1P8t4VectorT3Pf);
 #ifdef SKIP_ASM
+// 98%: retail sets the guard of the static table one instruction later (after the first normal is built); the rest
+// is the same. Tried: the table const and not const.
 // Slab test of the segment against the box, on one axis after another (SSX 3 names).
 bool cWorldLine::IsBoxInt(const t3Vector& bMin, const t3Vector& bMax, t4Vector* point, t4Vector* hitNormal,
                           float* param) const
@@ -155,6 +157,10 @@ bool cWorldLine::IsBoxInt(const t3Vector& bMin, const t3Vector& bMax, t4Vector* 
 
 INCLUDE_ASM("intersect/worldline", IntersectSubPatch__C10cWorldLinePC12tPatchRecordffR8t4VectorT4Rf);
 #ifdef SKIP_ASM
+// 89%: SSX Tricky's source with this game's alignment assertions; the code up to the loop is the same. In the loop
+// retail keeps the negated direction in three saved registers (it is negated once, before the loop) and builds
+// the inverse of the 3x3 matrix in one temporary that is block-copied over the matrix (a 0x160-byte frame, 0x1C0
+// here, which also saves $s0).
 // Component k of the four rows (SSX 3's helper).
 static inline t4Vector SubPatchColumn(const t4Matrix& rows, int k)
 {
@@ -164,14 +170,17 @@ static inline t4Vector SubPatchColumn(const t4Matrix& rows, int k)
 // Refines (u, v) by four Newton steps on the patch towards the line. Each step solves [dP/du dP/dv -dp] * delta =
 // p0 - P(u, v); if u or v leaves [0, 1] it returns without a hit, else it writes P(u, v) and the surface normal.
 // The line parameter isn't kept (SSX 3's body; Tricky's takes u and v by value).
-// SSX Tricky's source, not yet checked against this game's assembly.
 void cWorldLine::IntersectSubPatch(const tPatchRecord* patch, float u, float v, t4Vector& point, t4Vector& normal,
                                    float& t) const
 {
     const t4Matrix& mat0 = patch->m_fBm0;
+    ASSERT((reinterpret_cast<int>(&mat0) & 0xF) == 0);
     const t4Matrix& mat1 = patch->m_fBm1;
+    ASSERT((reinterpret_cast<int>(&mat1) & 0xF) == 0);
     const t4Matrix& mat2 = patch->m_fBm2;
+    ASSERT((reinterpret_cast<int>(&mat2) & 0xF) == 0);
     const t4Matrix& mat3 = patch->m_fBm3;
+    ASSERT((reinterpret_cast<int>(&mat3) & 0xF) == 0);
     t4Vector surface;
     t4Matrix rows;
     t4Vector vPowers;
