@@ -2907,11 +2907,11 @@ void cUVScrollTexFlipNode::writeToReplayFrame(cBxReplayFrame* data)
 }
 #endif
 
-INCLUDE_ASM("object/railmannode", __13cMeshAnimNodeiP15tInstanceRecordP17tMakeMeshAnimDataPC12tCollideInfoP15cControllerNode);
+INCLUDE_ASM("object/railmannode", __13cMeshAnimNodeiP15tInstanceRecordP17tMakeMeshAnimDataPC12tCollideInfo);
 #ifdef SKIP_ASM
 // The pieces fly off with the script's velocity, or with the hit's when the script gives none.
 cMeshAnimNode::cMeshAnimNode(const int bucket, tInstanceRecord* inst, tMakeMeshAnimData* data,
-                             const tCollideInfo* collide, cControllerNode* parent)
+                             const tCollideInfo* collide)
     : cControllerNode(bucket, 0x14, inst)
 {
     Type = data->Type;

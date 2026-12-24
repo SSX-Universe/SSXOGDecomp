@@ -2,6 +2,7 @@
 #include "common.h"
 #include "object/scriptnode.h"
 #include "object/railmannode.h"
+#include "_Unknown/tu_0019CC48.h"
 #include "bx/bxutil.h"
 #include "sound/bxaudio.h"
 #include "bx/appman.h"
@@ -263,9 +264,121 @@ int cScriptNode::func_00123098()
 }
 #endif
 
-// Not decompiled yet. Paired with SSX Tricky's func_0013C5D0__11cScriptNodeP17tScriptArgCommand (by its callers and callees), whose C++ is the
-// starting point; this game's command records and node data differ (8-byte headers, a halfword size).
 INCLUDE_ASM("object/scriptnode", func_001234C8__11cScriptNodeP17tScriptArgCommand);
+#ifdef SKIP_ASM
+// Makes the node a command asks for on the script's instance, in place of the one that drives it now.
+// This game has no movie and no tube-end boost node, and replaces a mesh animation like any other node.
+void cScriptNode::func_001234C8(tScriptArgCommand* command)
+{
+    ASSERT(Unknown0E4 != 0);
+    cControllerNode* node = Unknown0E4->m_pActiveNode;
+    if (node) {
+        if (node->ObjNodeType == 5) {
+            return;
+        }
+        if (node->func_00122CA0()) {
+            if (Unknown0E4->m_pActiveNode->func_00186CB0(command->Args[0].Integer)) {
+                Unknown0E4->m_pActiveNode->func_00122C90();
+                return;
+            }
+        } else if (Unknown0E4->m_pActiveNode->func_00186CB0(command->Args[0].Integer)) {
+            return;
+        }
+        delete Unknown0E4->m_pActiveNode;
+    }
+    const tCollideInfo* start = Flag0D0 ? reinterpret_cast<const tCollideInfo*>(&Start) : 0;
+    const tCollideInfo* collide = reinterpret_cast<const tCollideInfo*>(&Start);
+    switch (command->Args[0].Integer) {
+    case 0:
+        new ("Roller", 0x40000000)
+            cRollerNode(3, Unknown0E4, reinterpret_cast<cBoarder*>(Rider), collide, &End,
+                        reinterpret_cast<tMakeRollerData*>(command));
+        break;
+    case 2:
+        new ("Debounce", 0x40000000) cDebounceNode(3, Unknown0E4, reinterpret_cast<tMakeDebounceData*>(command));
+        break;
+    case 0x100:
+        new ("AnimObject", 0x40000000)
+            cAnimObjectNode(3, 0x100, Unknown0E4, reinterpret_cast<tAnimObjectData*>(command),
+                            reinterpret_cast<int>(start), 1);
+        break;
+    case 0x101:
+        new ("AnimDelta", 0x40000000)
+            cAnimDeltaNode(3, Unknown0E4, reinterpret_cast<tAnimObjectData*>(command), reinterpret_cast<int>(start));
+        break;
+    case 0x102:
+        new ("AnimCombo", 0x40000000)
+            cAnimComboNode(3, Unknown0E4, reinterpret_cast<tAnimObjectData*>(command), reinterpret_cast<int>(start));
+        break;
+    case 5:
+        makeDead(Unknown0E4, reinterpret_cast<tMakeDeadData*>(command));
+        break;
+    case 6:
+        new ("Counter", 0x40000000) cCounterNode(3, Unknown0E4, reinterpret_cast<tMakeCounterData*>(command));
+        break;
+    case 7:
+        new ("Boost", 0x40000000) cBoostNode(3, 7, Unknown0E4, reinterpret_cast<tMakeBoostData*>(command));
+        break;
+    case 8:
+        new ("Timer", 0x40000000) cTimerNode(3, Unknown0E4, reinterpret_cast<tMakeTimerData*>(command));
+        break;
+    case 9:
+        new ("Rail", 0x40000000) cRailNode(3, Unknown0E4, reinterpret_cast<tMakeRailData*>(command));
+        break;
+    case 10:
+        new ("UVScroll", 0x40000000) cUVScrollNode(3, 10, Unknown0E4, reinterpret_cast<tMakeUVScrollData*>(command));
+        break;
+    case 11:
+        new ("TexFlip", 0x40000000) cTexFlipNode(3, Unknown0E4, reinterpret_cast<tMakeTexFlipData*>(command));
+        break;
+    case 19:
+        new ("UVScrollTexFlip", 0x40000000)
+            cUVScrollTexFlipNode(3, Unknown0E4, reinterpret_cast<tMakeUVScrollTexFlipData*>(command));
+        break;
+    case 12:
+        new ("Fence", 0x40000000) cFenceNode(3, Unknown0E4, reinterpret_cast<tMakeFenceData*>(command), collide);
+        break;
+    case 13:
+        new ("Flag", 0x40000000) cFlagNode(3, Unknown0E4, reinterpret_cast<tMakeFlagData*>(command));
+        break;
+    case 14:
+        new ("Cracked", 0x40000000) cCrackedNode(3, Unknown0E4, reinterpret_cast<tMakeCrackedData*>(command),
+                                                reinterpret_cast<const tCollideInfo*>(&Start));
+        break;
+    case 15:
+        new ("LapBoost", 0x40000000) cLapBoostNode(3, Unknown0E4, reinterpret_cast<tMakeLapBoostData*>(command));
+        break;
+    case 16:
+        new ("RandomBoost", 0x40000000)
+            cRandomBoostNode(3, Unknown0E4, reinterpret_cast<tMakeRandomBoostData*>(command));
+        break;
+    case 17:
+        new ("CrowdBox", 0x40000000) cCrowdBoxNode(3, Unknown0E4, reinterpret_cast<tMakeCrowdBoxData*>(command));
+        break;
+    case 18:
+        new ("ZBoost", 0x40000000) cZBoostNode(3, Unknown0E4, reinterpret_cast<tMakeZBoostData*>(command));
+        break;
+    case 0x103:
+        new ("AnimTexFlip", 0x40000000)
+            cAnimTexFlipNode(3, Unknown0E4, reinterpret_cast<tAnimObjectData*>(command), reinterpret_cast<int>(start));
+        break;
+    case 20:
+        new (new ("cMeshAnim", 0x60000000) char[sizeof(cMeshAnimNode)])
+            cMeshAnimNode(3, Unknown0E4, reinterpret_cast<tMakeMeshAnimData*>(command), start);
+        break;
+    case 21:
+        if (Rider) {
+            new ("TrickTrigger", 0x40000000)
+                cTrickTriggerNode(3, Unknown0E4, reinterpret_cast<tMakeTrickTriggerData*>(command),
+                                  reinterpret_cast<cBoarder*>(Rider));
+        }
+        break;
+    case 22:
+        new ("Particle", 0x40000000) cParticleNode(3, Unknown0E4, reinterpret_cast<tMakeParticleData*>(command));
+        break;
+    }
+}
+#endif
 
 INCLUDE_ASM("object/scriptnode", func_00123FB8__11cScriptNodeP17tScriptArgCommand);
 #ifdef SKIP_ASM

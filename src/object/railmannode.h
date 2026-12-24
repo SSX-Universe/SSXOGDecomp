@@ -931,8 +931,8 @@ struct tMakeMeshAnimData {
 // This game's: the meshes fly apart from where the instance stands, sharing four rotations. Size 0x780.
 class cMeshAnimNode : public cControllerNode, private cMeshAnimNodeState {
 public:
-    cMeshAnimNode(const int bucket, tInstanceRecord* inst, tMakeMeshAnimData* data, const tCollideInfo* collide,
-                  cControllerNode* parent);
+    // Four arguments in this game (the script interpreter passes no more); Tricky's has the node it replaces too.
+    cMeshAnimNode(const int bucket, tInstanceRecord* inst, tMakeMeshAnimData* data, const tCollideInfo* collide);
     cMeshAnimNode(const int bucket, cBxReplayFrame* data);
     virtual ~cMeshAnimNode();
     virtual void update();
