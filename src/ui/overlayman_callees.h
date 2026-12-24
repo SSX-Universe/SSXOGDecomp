@@ -1,0 +1,50 @@
+// From the SSX Tricky decomp (GlitcherOG/SSXTrickyDecomp, commit 14b0829, 2026-12-24), copied so that
+// util/menu compiles. Layouts, offsets and placeholder names (func_<addr>, D_<addr>, tu_<addr>,
+// Unknown<addr>) are Tricky's: only what a matching function of this game uses has been checked here.
+#ifndef UI_OVERLAYMAN_CALLEES_H
+#define UI_OVERLAYMAN_CALLEES_H
+
+// Unnamed functions of the game's own code that the overlays call (the text helpers work on the 16-bit
+// strings of the locale tables).
+#include "ai/trickname.h"
+#include "bx/appman.h"
+#include "main/gamedata.h"
+#include "render/unknown337fe8.h"
+
+class cUnknownTextTable;
+
+class cScreenOverlay;
+class tAIUnknownTable;
+class cLessonMan;
+class cGame;
+class cBXAudio;
+
+// Speech of the results and selection screens (_Unknown/tu_002307F0).
+
+int func_0016BB58(int value); // at most 3
+int func_0016BAA8(int score, int course); // 0 to 2: gold, silver or bronze for a score; 3: none
+tVenue func_0016B9A0(int index); // entries of three tables, -1 when out of range
+tVenue func_0016B9C8(int index);
+tVenue func_0016B9F0(int index);
+
+int func_0017F158(cGame* game);
+void func_001FC728(void* record, float x, float y, float width, float height, int flags, float u, float v);
+float func_001A82E8(cScreenOverlay* overlay, int value, int flags, float x, float y, float scale, float drop);
+void func_001A6D38(const char* text, float x, float y, float width, float scale, const tARGB& colour, int flags);
+class cFont;
+class t4Vector;
+float func_00250D60(float angle); // a sine or cosine (range reduction by 1/pi)
+
+const unsigned short* func_002C5160(cUnknownTextTable* table, int id); // the text of a string id
+unsigned short* func_0019A7F8(unsigned short* dest, const unsigned short* src); // copies a 16-bit string, returns dest
+// Descriptive name: appText. The text of a string id from the application's table.
+inline const unsigned short* appText(int id)
+{
+    return func_002C5160(static_cast<cUnknownTextTable*>(D_00337C58->Unknown50), id);
+}
+unsigned short* func_0019A830(unsigned short* out, const char* text); // widens a string
+// These two return nothing: only then does cHUDOverlay::func_001A4F70 match, and nobody uses a result.
+void func_0017CE38(unsigned short* out, const unsigned short* format, ...); // vsprintf into a 16-bit buffer
+void func_0017CE70(unsigned short* out, const char* format, ...); // the same with a plain-char format
+
+#endif /* UI_OVERLAYMAN_CALLEES_H */
