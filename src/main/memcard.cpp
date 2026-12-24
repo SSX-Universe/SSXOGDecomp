@@ -7,6 +7,7 @@
 
 #ifdef SKIP_ASM
 #include "main/gametable.h"
+#include "ui/overlaytextcolours.h"
 // The text of a string id (the second argument is not set at these calls).
 unsigned short* func_0019A998(int id); // the text of a string id
 void func_0019A8A8(unsigned short* dest, const unsigned short* format, ...);
@@ -511,8 +512,37 @@ void cMCOverlayManager::func_001DA170()
 }
 #endif
 
-INCLUDE_ASM("main/memcard", func_001DA198);
-// Not decompiled: (0x11C bytes).
+INCLUDE_ASM("main/memcard", func_001DA198__17cMCOverlayManager);
+#ifdef SKIP_ASM
+// Picks the screen once the cards have been looked at.
+void cMCOverlayManager::func_001DA198()
+{
+    if (!Unknown16C->IsBusy()) {
+        if (!Unknown16C->func_00212088()) {
+            if (Unknown16C->IsInvalid(Unknown16C->Device)) {
+                func_001D9670(5);
+            } else {
+                func_001D9670(4);
+            }
+        } else {
+            if (Unknown16C->Unknown58 && !Unknown16C->IsAvailable(Unknown16C->Device)) {
+                Unknown16C->func_00210F40(Unknown16C->Device == 0);
+            }
+            if (Unknown04) {
+                if (Unknown16C->IsFormatted(Unknown16C->Device)) {
+                    func_001D9670(7);
+                } else {
+                    func_001D9670(8);
+                }
+            } else if (Unknown16C->IsFormatted(Unknown16C->Device)) {
+                func_001D9670(7);
+            } else {
+                func_001D9670(0x1A);
+            }
+        }
+    }
+}
+#endif
 
 INCLUDE_ASM("main/memcard", func_001DA2B8__17cMCOverlayManager);
 #ifdef SKIP_ASM
@@ -534,10 +564,84 @@ void cMCOverlayManager::func_001DA2B8()
 #endif
 
 INCLUDE_ASM("main/memcard", func_001DA380__17cMCOverlayManageri);
-// Not decompiled: (0x218 bytes).
+#ifdef SKIP_ASM
+void cMCOverlayManager::func_001DA380(int choice)
+{
+    if (!Unknown16C->IsAvailable(Unknown16C->Device)) {
+        if (Unknown16C->Unknown58) {
+            if (Unknown16C->IsAvailable(Unknown16C->Device == 0)) {
+                Unknown16C->func_00210F40(Unknown16C->Device == 0);
+                if (Unknown16C->IsFormatted(Unknown16C->Device)) {
+                    func_001D9670(7);
+                } else if (Unknown04) {
+                    func_001D9670(8);
+                } else {
+                    func_001D9670(0x1A);
+                }
+            } else if (Unknown16C->IsInvalid(Unknown16C->Device)) {
+                func_001D9670(5);
+            } else if (Unknown16C->IsInvalid(Unknown16C->Device == 0)) {
+                Unknown16C->func_00210F40(Unknown16C->Device == 0);
+                func_001D9670(5);
+            } else if (Unknown44 != 4) {
+                func_001D9670(4);
+            }
+        } else if (Unknown16C->IsInvalid(Unknown16C->Device)) {
+            func_001D9670(5);
+        } else if (Unknown44 != 4) {
+            func_001D9670(4);
+        }
+    } else if (Unknown16C->IsFormatted(Unknown16C->Device)) {
+        if (choice) {
+            func_001D9670(7);
+        }
+    } else if (Unknown04) {
+        func_001D9670(8);
+    } else {
+        func_001D9670(0x1A);
+    }
+}
+#endif
 
-INCLUDE_ASM("main/memcard", func_001DA598);
-// Not decompiled: (0x1E8 bytes).
+INCLUDE_ASM("main/memcard", func_001DA598__17cMCOverlayManager);
+#ifdef SKIP_ASM
+void cMCOverlayManager::func_001DA598()
+{
+    if (!Unknown16C->IsBusy()) {
+        int buttons = func_001DC460();
+        if (buttons & 0x20) {
+            func_001DC448();
+            func_001D9670(1);
+        } else if (buttons & 0x800) {
+            func_001DC450();
+            func_001D9670(2);
+        } else if (!Unknown16C->IsAvailable(Unknown16C->Device)) {
+            if (Unknown16C->Unknown58) {
+                if (Unknown16C->IsAvailable(Unknown16C->Device == 0)) {
+                    Unknown16C->func_00210F40(Unknown16C->Device == 0);
+                    if (Unknown16C->IsFormatted(Unknown16C->Device)) {
+                        func_001D9670(7);
+                    } else if (Unknown04) {
+                        func_001D9670(8);
+                    } else {
+                        func_001D9670(0x1A);
+                    }
+                } else if (!Unknown16C->IsInvalid(Unknown16C->Device)) {
+                    func_001D9670(4);
+                }
+            } else if (!Unknown16C->IsInvalid(Unknown16C->Device)) {
+                func_001D9670(4);
+            }
+        } else if (Unknown16C->IsFormatted(Unknown16C->Device)) {
+            func_001D9670(7);
+        } else if (Unknown04) {
+            func_001D9670(8);
+        } else {
+            func_001D9670(0x1A);
+        }
+    }
+}
+#endif
 
 INCLUDE_ASM("main/memcard", func_001DA780__17cMCOverlayManager);
 #ifdef SKIP_ASM
@@ -549,8 +653,48 @@ void cMCOverlayManager::func_001DA780()
 }
 #endif
 
-INCLUDE_ASM("main/memcard", func_001DA7A8);
-// Not decompiled: (0x19C bytes).
+INCLUDE_ASM("main/memcard", func_001DA7A8__17cMCOverlayManager);
+#ifdef SKIP_ASM
+// Once the countdown is over, picks the screen for the card in the slot.
+void cMCOverlayManager::func_001DA7A8()
+{
+    if (Unknown34-- <= 0 && !Unknown16C->IsBusy()) {
+        if (Unknown08) {
+            func_001D9670(7);
+            return;
+        }
+        if (Unknown04) {
+            if (Unknown16C->IsAvailable(Unknown16C->Device)) {
+                if (Unknown16C->IsInvalid(Unknown16C->Device)) {
+                    func_001D9670(4);
+                    return;
+                }
+                if (!Unknown16C->GetNumFiles()
+                    && cPS2MemCard::SpaceRequired(Unknown16C->SaveDataSize)
+                           > Unknown16C->GetFreeSpace(Unknown16C->Device)) {
+                    func_001D9670(0x14);
+                    return;
+                }
+            } else {
+                func_001D9670(4);
+                return;
+            }
+            func_001D9670(8);
+        } else {
+            if (Unknown16C->IsAvailable(Unknown16C->Device)) {
+                if (Unknown16C->IsInvalid(Unknown16C->Device)) {
+                    func_001D9670(4);
+                    return;
+                }
+            } else {
+                func_001D9670(4);
+                return;
+            }
+            func_001D9670(0x1A);
+        }
+    }
+}
+#endif
 
 INCLUDE_ASM("main/memcard", func_001DA948__17cMCOverlayManager);
 #ifdef SKIP_ASM
@@ -1009,7 +1153,7 @@ void cMCOverlayManager::func_001DC178()
 }
 #endif
 
-INCLUDE_ASM("main/memcard", func_001DC1E0);
+INCLUDE_ASM("main/memcard", _GLOBAL_$I$__17cMCOverlayManager);
 // Not decompiled: a static initialiser of the overlay colours.
 
 INCLUDE_ASM("main/memcard", func_001DC2C8__17cMCOverlayManager);
