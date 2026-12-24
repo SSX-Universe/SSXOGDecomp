@@ -3274,6 +3274,7 @@ func_001CB5F0__14cUnknown2913B0 = 0x001CB5F0; // type:func
 func_001CB610__14cUnknown2913B0 = 0x001CB610; // type:func
 func_001CB670 = 0x001CB670; // type:func
 func_001CB6A0__14cUnknown2913B0if = 0x001CB6A0; // type:func
+func_001CDA20__14cUnknown2913B0 = 0x001CDA20; //type:func
 _$_12cLineBuilder = 0x001CF1A0; // type:func
 func_001CF308__14cUnknown295E90ii = 0x001CF308; // type:func
 func_001CF328__FP14cUnknown2913B0i = 0x001CF328; // type:func

@@ -126,6 +126,7 @@ public:
     void func_001C2850(); // sets everything up (Tricky's Init)
     void func_001C31F8(const long* fields); // Tricky's SetDitherMatrix
     void func_001C3048(); // makes the list of display modes
+    void func_001CDA20(); // reads the z buffer back under the lens flare queues
     int func_001C3630(int width, int height, int frameFormat, int zFormat, int one, int interlaced, int zero);
     int IsZFormatCompatible(int frameFormat, int zFormat);
     void func_001C3948(); // the vertical blank
