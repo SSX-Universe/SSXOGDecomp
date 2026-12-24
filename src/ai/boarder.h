@@ -72,9 +72,9 @@ public:
     virtual void func_00107A40(const t4Vector& position, const t4Vector& a, const t4Vector& b);
     virtual void func_00107A50(float value);
     virtual float func_0010DC30();
-    virtual void func_0010DBA0(int value);
+    virtual void func_0010DBA0(); // slot 0x78: no argument
     virtual void func_0010DB98(float value);
-    virtual void func_0010DB90(float value);
+    virtual void func_0010DB90(); // slot 0x88: no argument
     virtual void func_0010DB88();
     virtual void func_0010DB80();
     void func_00117180();
@@ -129,7 +129,6 @@ public:
     int func_00122D38();
     void func_00122D40(int value);
     void func_0010DB88(int value);
-    int func_0010DB90();
     int func_0010DC20();
     void func_0010DC28(int value);
     int func_0010DC40();

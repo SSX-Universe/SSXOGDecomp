@@ -172,7 +172,7 @@ public:
     /* 0x164 */ float Unknown1D4; // unchecked. the flip's
     /* 0x168 */ float Unknown1D8; // checked. how far the rider leans, in radians
     /* 0x16C */ int Unknown1DC; // checked
-    /* 0x170 */ float Unknown1E0; // checked. the direction func_00127918 was given
+    /* 0x170 */ int Unknown1E0; // checked. the direction func_00127918 was given
     /* 0x174 */ int Unknown1E4; // checked
     /* 0x178 */ int Unknown1E8; // checked
     /* 0x17C */ int Unknown1EC; // checked

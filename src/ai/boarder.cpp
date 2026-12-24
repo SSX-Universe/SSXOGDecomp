@@ -2386,7 +2386,7 @@ void cBoarder::func_0011D830(const tAIUnknownWipeOut& wipeOut)
     Unknown5AE0->cWipeoutMotionState::WipeOut = wipeOut;
     func_0010B330(0x13);
     func_0010B340(5);
-    func_0010DBA0(2);
+    func_0010DBA0();
     func_0010DB98(~wipeOut.Velocity);
     tricks->Unknown44 = -1;
 }
@@ -3229,7 +3229,7 @@ void cBoarder::func_0010DB88(int)
 
 INCLUDE_ASM("ai/boarder", func_0010DB90__8cBoarder);
 #ifdef SKIP_ASM
-void cBoarder::func_0010DB90(float)
+void cBoarder::func_0010DB90()
 {
 }
 #endif
@@ -3241,9 +3241,9 @@ void cBoarder::func_0010DB98(float)
 }
 #endif
 
-INCLUDE_ASM("ai/boarder", func_0010DBA0__8cBoarderi);
+INCLUDE_ASM("ai/boarder", func_0010DBA0__8cBoarder);
 #ifdef SKIP_ASM
-void cBoarder::func_0010DBA0(int)
+void cBoarder::func_0010DBA0()
 {
 }
 #endif

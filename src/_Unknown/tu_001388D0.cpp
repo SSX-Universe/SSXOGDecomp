@@ -207,7 +207,7 @@ void cCruiseControl::update(const tControlCmd& cmd)
             func_00126C78(0.0f);
             if (Unknown1FC.X == 0.0f) {
                 func_0010B330(0xE);
-                func_0010DBA0(1);
+                func_0010DBA0();
                 return;
             }
         } else if (Unknown208.X > 0.0f && EA::Math::fAbs(Unknown214.X) < 0.2f && Unknown1FC.X == 0.0f &&
