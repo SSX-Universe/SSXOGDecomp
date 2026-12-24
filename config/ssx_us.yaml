@@ -72,8 +72,12 @@ segments:
       - [0x87ec8, asm]
       - [0x8ebd0, cpp, util/menu]
       - [0x94428, asm]
+      - [0x9c5e0, cpp, path/basepath]
+      - [0x9d230, asm]
       - [0xdd530, cpp, _Unknown/tu_001DC530]
       - [0xe1468, asm]
+      - [0x105960, cpp, sound/fileparser]
+      - [0x1063c0, asm]
       - [0x10bac0, cpp, intersect/riderspheretree]
       - [0x10e720, asm]
       - [0x1145d0, cpp, util/huffread]
@@ -81,6 +85,8 @@ segments:
       - [0x117160, asm]
       - [0x11a1a8, cpp, bx/asyncbigfile]  # descriptive
       - [0x11b270, asm]
+      - [0x11eb38, cpp, intersect/aifwddiff]
+      - [0x11f000, asm]
 
       # --- .vutext (VU microprograms; raw bytes)
       - [0x16b260, textbin, vutext]

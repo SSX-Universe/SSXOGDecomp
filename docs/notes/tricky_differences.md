@@ -73,3 +73,19 @@ these first when a ported function is a near-match.
 24. **Unsolved: broad-phase call order.** Retail loads the game, then the broad phase, and puts the box
     argument in the delay slot; our code puts the broad-phase load there. About 20 source forms give the
     same wrong order. It blocks every constructor and destructor that adds or removes its box.
+
+## Added from sound/fileparser, intersect/aifwddiff and path/basepath (2026-12-24)
+
+25. **`t4vect` copies are opaque `lq`/`sq` pairs** (`copyQuad()` in `src/math/vector.h`, inline asm as SSX 3's
+    vector code has): retail stores a vector and loads it back from the same slot for the next copy, and the
+    `sq` never sits in a delay slot. Tricky's `Quad = v.Quad` gives neither. `float * t4Vector` is in line here.
+26. **The allocator** (`gameAlloc` in `include/realmem.h`): flag 0x40000000 takes the first pool, either bit of
+    0x0C000000 the second (`func_00210840`), anything else REAL; a null block asserts `flags & 0x20000000`.
+    `delete` and `delete[]` are real calls to `__builtin_delete` (0x103778) and `__builtin_vec_delete`
+    (0x103710); Tricky's inline `gamedelete.h` is not needed.
+27. **An assertion on a pointer argument** can show only as arguments copied out of `$a0`/`$a1` at entry.
+    Reading `*cursor` again can match where a local copy does not; plain `float*` access can order loads and
+    stores differently from struct-member access.
+28. **Units are cut differently**: `path/basepath` holds `cPath`, `cEventPath` and `cAIPath` here (Tricky has
+    `cAIPath` in `path/aipath`); `FileParser` has no `SkipComment`. Event type numbers differ (the fork is 0x13
+    here, 0x1F in Tricky).

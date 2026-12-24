@@ -133,40 +133,39 @@ struct __attribute__((aligned(16))) t4vect {
     const float& z() const { return Vector.Z; }
     const float& w() const { return Vector.W; }
 
-    // Retail copies a vector with one lq and one sq. In this game the assignment is opaque to the compiler: a value
-    // just stored is loaded again for the next assignment (`sq v0, 0x10(a1); lq v1, 0x10(a1); sq v1, 0x0(a1)` in
-    // cBoarderSphereTree::GetBoundBox), and the copy takes a scratch register of its own, which plain `Quad = v.Quad`
-    // (Tricky's and SSX 3's form) never gives. So it was inline assembly, like the VU0 operators below.
-    // The scratch is one register wide: a 128-bit one gets first pick of the registers inside loops, ahead of the
-    // operators' own scratch registers, and retail's does not (cBoarderSphereTree::IsTriCollision).
-    t4vect& operator=(const t4vect& v)
+    // The 16 bytes of another vector, by one lq and one sq (descriptive name). In this game (SSX 2000) the pair is
+    // opaque to the compiler, as inline asm is: retail stores a vector and loads it back from the same place for the
+    // next copy (cPath::func_0019B688), never has the sq in a branch's delay slot (cPath::getPathPos), and gives the
+    // pair a register of its own next to the VU0 operators' scratch register. With `Quad = v.Quad`, which is what
+    // Tricky's source has here, none of the three comes out.
+    void copyQuad(const t4vect& v)
     {
-        int quad;
+        int scratch;
         asm("lq %1, %2\n"
             "sq %1, %0"
-            : "=m"(*this), "=&r"(quad)
+            : "=m"(*this), "=&r"(scratch)
             : "m"(v));
+    }
+
+    // Retail copies a vector with one lq and one sq.
+    t4vect& operator=(const t4vect& v)
+    {
+        copyQuad(v);
         return *this;
     }
 };
 
 struct __attribute__((aligned(16))) t4Vector : t4vect {
     t4Vector(); // defined after tPose
-    // Retail also copies one with a single lq/sq when it returns one by value. Inline assembly in this game, like
-    // t4vect::operator= above: the copy's scratch register is the one an asm statement gets (v1 after `mfc1 v0` in
-    // cBoarderSphereTree::Update's `direction * 70.0f`, where `Quad = v.Quad` takes v0 and gives the bits v1).
+    // Retail also copies one with a single lq/sq when it returns one by value.
     t4Vector(const t4Vector& v)
     {
-        int quad;
-        asm("lq %1, %2\n"
-            "sq %1, %0"
-            : "=m"(*this), "=&r"(quad)
-            : "m"(v));
+        copyQuad(v);
     }
     // A row of a t4Matrix as a vector.
     t4Vector(const t4vect& v)
     {
-        Quad = v.Quad;
+        copyQuad(v);
     }
     t4Vector(const t3Vector& v, float w_)
     {
@@ -276,11 +275,14 @@ inline t3Vector& t3Vector::operator=(const t4Vector& v)
 }
 
 inline t4Vector operator*(const t4Vector& a, float scale);
-// The vector reversed. Defined before the operator it uses, so GCC keeps a real call to that one: this game has an
-// out-of-line copy of operator*(const t4Vector&, float) in about fifteen units (the first at 0x1110C0), called with
-// -1.0f (cBoarderSphereTree::Is2SidedTriCollision), while `vector * float` and `float * vector` are both in line
-// (tParticleEmitter::setLine's `2.0f * start`). In Tricky it is `float * vector` that sits before the operator and
-// makes the calls, in 34 units.
+// Every component times scale. In Tricky this is defined here, before the operator it uses, so that GCC keeps a real
+// call to that one (Tricky has an out-of-line copy of operator*(const t4Vector&, float) in 34 units). This game
+// (SSX 2000) has no such copies and the product in line both ways (path/basepath), so here it is defined after
+// operator*(const t4Vector&, float), below.
+
+// The vector reversed. Defined before the operator it uses, so GCC keeps a real call to that one: about fifteen units
+// of this game do have an out-of-line copy of operator*(const t4Vector&, float) (the first at 0x1110C0), called with
+// -1.0f (cBoarderSphereTree::Is2SidedTriCollision).
 inline t4Vector operator-(const t4Vector& a) { return a * -1.0f; }
 
 // EA's VU0 vector operators, inline asm in the original (the bodies are SSX 3's). Retail writes the result of the
@@ -360,7 +362,6 @@ inline t4Vector operator*(const t4Vector& a, float scale)
     return result;
 }
 
-// Every component times scale.
 inline t4Vector operator*(float scale, const t4Vector& a) { return a * scale; }
 
 inline t4Vector operator/(const t4Vector& a, float divisor)
@@ -475,6 +476,8 @@ inline t4Vector operator!(const t4Vector& a)
 // A box from its lowest to its highest corner (SSX 3's, in its vector.h too). Size 0x20.
 struct tBoundBox {
     // Grows the box to take in the point.
+    // This game's form (tParticleEmitter::calcBoundBox): the box's member is read first, and the members are used
+    // directly, not through x(), which changes what the compiler reloads after each test.
     void add(const t4Vector& point)
     {
         if (MinPoint.Vector.X > point.Vector.X) {

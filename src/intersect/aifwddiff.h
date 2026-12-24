@@ -1,5 +1,5 @@
 // From the SSX Tricky decomp (GlitcherOG/SSXTrickyDecomp, commit 14b0829, 2026-12-24), copied so that
-// util/menu compiles. Layouts, offsets and placeholder names (func_<addr>, D_<addr>, tu_<addr>,
+// intersect/aifwddiff compiles. Layouts, offsets and placeholder names (func_<addr>, D_<addr>, tu_<addr>,
 // Unknown<addr>) are Tricky's: only what a matching function of this game uses has been checked here.
 #ifndef INTERSECT_AIFWDDIFF_H
 #define INTERSECT_AIFWDDIFF_H
@@ -7,7 +7,14 @@
 #include "common.h"
 #include "math/vector.h"
 
-struct tPatchRecord;
+#include "math/matrix.h"
+
+// A terrain patch (SSX 3 name), from Tricky's intersect/worldline.h: only the member this file uses, the x control
+// row multiplied by the bicubic basis. It moves to that header when intersect/worldline is split.
+struct tPatchRecord {
+    /* 0x000 */ char Unknown00[0x50];
+    /* 0x050 */ t4Matrix m_fBm0;
+};
 
 // One cell of the AI's forward-difference cache (SSX 3 name and layout). Size 0x40.
 struct tAIFwdInfo {
@@ -38,13 +45,11 @@ class cBxCache {
 public:
     cBxCache();
     virtual ~cBxCache();
-    void func_00251C20(int numSlots, int slotSize);
+    void func_0021DBB8(int numSlots, int slotSize);
     void func_0021DCA8();
-    void func_00251D70();
-    char* func_00251DB8();
+    void func_0021DD00();
+    char* func_0021DD40();
     void func_0021DDD0(int slot);
-    int func_00252118();
-    char* func_00252120();
 
     /* 0x00 */ int NumSlots;
     /* 0x04 */ int SlotSize;
@@ -59,10 +64,8 @@ public:
     cAIFwdDiffCache();
     virtual ~cAIFwdDiffCache();
     void func_0021DE68(int count);
-    void func_00251F50(const tPatchRecord* patch, tAIFwdDiff** diff);
-    void func_00252028(tAIFwdDiff* diff);
-    tAIFwdDiff* func_002520A0();
-    tAIFwdDiff* func_002520C0();
+    void func_0021DEC0(const tPatchRecord* patch, tAIFwdDiff** diff);
+    void func_0021DF98(tAIFwdDiff* diff);
 };
 
 #endif /* INTERSECT_AIFWDDIFF_H */

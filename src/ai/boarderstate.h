@@ -11,14 +11,9 @@
 #include "main/gamedata.h"
 #include "math/quat.h"
 #include "math/vector.h"
+#include "path/pathsys.h"
 
-// Where a search along a path ended (cPath::func_00197478), unnamed. Size 0x20.
-struct tAIUnknown390 {
-    /* 0x00 */ t4vect Unknown00;
-    /* 0x10 */ float Unknown10;
-    /* 0x14 */ int Unknown14; // the segment, -1 to search the whole path
-    /* 0x18 */ char Unknown18[8];
-};
+// tAIUnknown390 (where a search along a path ended) is in path/pathsys.h, checked against this game there.
 
 // Who steers a rider (unnamed): the computer (cComputer sets 0) or a player (cPlayer sets 1). That it's an enum is
 // inferred from cComputer::func_001383B0, whose stores come in another order with an int (96.3%).

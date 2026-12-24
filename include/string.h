@@ -11,6 +11,7 @@ extern "C" {
 
 int stricmp_(const char* a, const char* b);
 char* func_002FD7F0(const char* haystack, const char* needle); // strstr
+char* func_0025C288(const char* haystack, const char* needle); // strstr at this game's (SSX 2000) address
 int libc__strcmp(const char* a, const char* b);
 char* libc__strcat(char* dest, const char* src);
 char* libc__strcpy_newlib_(char* dest, const char* src);
