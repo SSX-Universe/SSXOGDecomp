@@ -169,11 +169,11 @@ extern "C" int func_001651C8(const cUnknownVolume* volume, const float* point)
 
 INCLUDE_ASM("_Unknown/tu_001650F8", func_00165260);
 #ifdef SKIP_ASM
-// 94.0%: the differences of the centre are stored in another order.
 extern "C" int func_00165260(const cUnknownVolume* volume, const float* point)
 {
     float z = point[2];
-    if (z < volume->Min[2] || volume->Max[2] < z) {
+    const float* max = volume->Max;
+    if (z < volume->Min[2] || max[2] < z) {
         return 0;
     }
     float d[3];
@@ -292,10 +292,10 @@ void tUnknown165520::func_00165520()
     if (Unknown0) {
         delete[] Unknown0;
     }
-    End = 0;
     Unknown0 = 0;
     Cells = 0;
     Items = 0;
+    End = 0;
 }
 #endif
 
