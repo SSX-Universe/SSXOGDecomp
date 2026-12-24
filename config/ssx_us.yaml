@@ -114,6 +114,8 @@ segments:
       - [0x11b320, cpp, _Unknown/tu_0021A320]
       - [0x11b378, cpp, _Unknown/tu_0021A378]
       - [0x11ba98, cpp, _Unknown/tu_0021AA98]
+      - [0x11c428, cpp, _Unknown/tu_0021B428]
+      - [0x11c5a8, cpp, _Unknown/tu_0021B5A8]
       - [0x11c888, cpp, intersect/worldboarder]
       - [0x11ce10, cpp, _Unknown/tu_0021BE10]
       - [0x11eb38, cpp, intersect/aifwddiff]

@@ -147,8 +147,8 @@ struct tAIUnknown24 {
 // Two of its objects (unnamed): "SnowCache" at 0x24 and "WorldConf" at 0x28.
 class cAIUnknown24 {
 public:
-    void func_00256188();
-    void func_002575B0(); // empty
+    void func_0021AA98();
+    void func_0021B420(); // empty
 
     /* 0x000 */ tAIUnknown24 Unknown000[20]; // one for each surface type (descriptive)
 };
