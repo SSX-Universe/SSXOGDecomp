@@ -77,6 +77,11 @@ public:
     /* 0x58 */ float Unknown58;
 };
 
+// The view's matrix as an assignment of a view copies it: in eights.
+struct __attribute__((aligned(8))) tViewMatrix {
+    float M[4][4];
+};
+
 // descriptive name
 struct tGameView {
     /* 0x00 */ tRect Window; // descriptive name: the part of the screen it draws to, in pixels
@@ -102,7 +107,7 @@ struct tGameView {
         Unknown10 = v.Unknown10;
         Unknown14 = v.Unknown14;
         View.Position = v.View.Position;
-        View.Matrix = v.View.Matrix;
+        *reinterpret_cast<tViewMatrix*>(&View.Matrix) = *reinterpret_cast<const tViewMatrix*>(&v.View.Matrix);
         View.Unknown50 = v.View.Unknown50;
         View.Unknown54 = v.View.Unknown54;
         View.Unknown58 = v.View.Unknown58;
@@ -187,6 +192,11 @@ public:
     void func_00189730();
     void func_00189820();
     void func_00189BA8(); // updates the buckets
+    void func_00188270();
+    void func_00188D40(); // makes the cameras
+    void func_00189438(); // gives the leading rider the first view
+    void func_00189900(); // runs the race
+    void func_00189C70(); // one frame
     void func_00189640(); // restarts the race (SSX Tricky's func_00180A10)
     bool func_00187CE8(); // true while the nodes must not update (the menu system is active, ...)
     void func_00180A10();
@@ -264,10 +274,10 @@ public:
     /* 0x40 */ int Unknown50;
     /* 0x44 */ bool Unknown54; // set to leave the race
     /* 0x48 */ tRGB Unknown5C; // the colour the screen is cleared to
-    /* 0x54 */ int Unknown58;
+    /* 0x54 */ int Unknown68; // the view func_00189438 swapped with the first
     /* 0x58 */ cFont* TitleFont; // descriptive names: data/fonts/title.sfn and menu.sfn (in the application in
     /* 0x5C */ cFont* MenuFont;  // SSX Tricky)
-    /* 0x60 */ int Unknown68;
+    /* 0x60 */ int Unknown6C;
     /* 0x64 */ float Unknown70;
     /* 0x68 */ bool DynamicLOD; // descriptive name, from the debug menu's caption (this game only)
     /* 0x6C */ float Unknown6C_; // this game only; 1.0 when a race starts

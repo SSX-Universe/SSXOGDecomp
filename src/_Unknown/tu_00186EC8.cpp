@@ -99,6 +99,96 @@ extern int D_00285AB0[3];
 extern int D_002C4E40[1];
 extern float D_0028AD40[];
 
+// A player, as far as this file reads it.
+struct tUnknownAI {
+    char Unknown00[0x24];
+    int Unknown24; // the race's state (SSX Tricky's CurrentAIState)
+};
+struct tUnknownPlayerPad {
+    char Unknown0[4];
+    int Unknown04; // whether the pad is plugged in
+};
+struct tUnknownPlayer {
+    cBoarder* Boarder;
+    char Unknown4[0x89C];
+    tUnknownPlayerPad** Unknown8A0;
+};
+struct tUnknownRiderView {
+    char Unknown00[0x24];
+    int Unknown24; // which view follows him
+};
+struct tUnknownOverlayFlags {
+    char Unknown000[0x174];
+    int* Unknown174;
+};
+// The audio object, as far as its virtual table goes (the pointer is at 0x32000).
+class cUnknownAudioBase {
+public:
+    char Unknown0[0x32000];
+    virtual void unknownSlot1();
+    virtual void unknownSlot2();
+    virtual void unknownSlot3();
+    virtual void unknownSlot4();
+    virtual void unknownSlot5();
+    virtual void unknownSlot6();
+    virtual void unknownSlot7();
+    virtual void unknownSlot8();
+    virtual void unknownSlot9();
+    virtual void update(float seconds);
+};
+// The camera and the object that drives the cameras, as far as this file makes them.
+struct tUnknownCamera {
+    char Unknown000[0xFA0];
+};
+struct tUnknownCamControl {
+    char Unknown0[0xC];
+};
+
+extern "C" {
+cCamControl* func_0015F448(void* control, int count);
+void func_0015F500(cCamControl* control, cBxCamera* camera);
+cBxCamera* func_0015B6F8(void* camera);
+void func_0015BBE0(cBxCamera* camera, cBoarder* rider);
+void func_001957C8__7cReplay(cReplay* replay);
+int func_001A3210(cOverlayMan* overlays);
+int func_00100528(cAI* ai, int pad);
+void func_001E5998(void* object, int pad);
+void func_001FA0C8(cBXAudio* audio);
+void func_00184088(cApplication* application);
+int func_00182580(cPadCache* pads);
+void func_001BF350(cGame* game);
+void func_001CB670(cUnknown2913B0* state);
+void func_001FA8A8(cBXAudio* audio);
+void func_0023E608(int value);
+}
+extern cPadCache D_00285290;
+
+// Descriptive names: inlines of the original, inferred from the repeated code (also in the debug menu's file). The
+// draw state's colour is read before the brightness is set and put back after it.
+static inline tRGB getStateColour(cUnknown2913B0* state)
+{
+    return tRGB(state->Unknown22C[0] * (1.0f / 128.0f), state->Unknown22C[1] * (1.0f / 128.0f),
+                state->Unknown22C[2] * (1.0f / 128.0f));
+}
+static inline void setStateColour(cUnknown2913B0* state, tRGB colour)
+{
+    state->Unknown22C[0] = static_cast<unsigned int>(bracket(0.0f, colour.R, 1.0f) * 128.0f);
+    state->Unknown22C[1] = static_cast<unsigned int>(bracket(0.0f, colour.G, 1.0f) * 128.0f);
+    state->Unknown22C[2] = static_cast<unsigned int>(bracket(0.0f, colour.B, 1.0f) * 128.0f);
+}
+// The rider a view follows: a player's, else a computer's from the last one back.
+static inline cBoarder* getViewRider(cAI* ai, int view)
+{
+    cBoarder* rider = ai->Boarders[0];
+    if (view < ai->Unknown80) {
+        tUnknownPlayer* player = reinterpret_cast<tUnknownPlayer*>(ai->Unknown8C[view]);
+        rider = player ? player->Boarder : 0;
+    } else if (view < ai->Unknown88) {
+        rider = ai->Boarders[ai->Unknown88 - view - 1];
+    }
+    return rider;
+}
+
 // Three empty classes of the file whose deleting destructors are at its tail (unnamed).
 class cUnknown18A190 {
 public:
@@ -190,6 +280,20 @@ float cGame::func_00187E00()
 #endif
 
 INCLUDE_ASM("_Unknown/tu_00186EC8", func_00187E10__5cGamef);
+#ifdef SKIP_ASM
+// 90.7%: retail builds the saved colour at sp+0x10 and copies it to sp+0 (as in the render options handler).
+// Sets the screen's brightness and remembers it.
+void cGame::func_00187E10(float brightness)
+{
+    tRGB colour = getStateColour(&D_002913B0);
+    D_002913B0.Brightness = bracket(0.0f, brightness + 0.5f, 2.0f);
+    setStateColour(&D_002913B0, colour);
+    if (brightness != D_0027A598.getOptions()->Unknown760) {
+        D_0027A598.getOptions()->Unknown760 = brightness;
+        D_0027A598.Unknown1664 = 1;
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00186EC8", func_00188090__5cGame);
 #ifdef SKIP_ASM
@@ -249,9 +353,40 @@ void cGame::func_00188208()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00186EC8", func_00188270);
+INCLUDE_ASM("_Unknown/tu_00186EC8", func_00188270__5cGame);
 
-INCLUDE_ASM("_Unknown/tu_00186EC8", func_00188D40);
+INCLUDE_ASM("_Unknown/tu_00186EC8", func_00188D40__5cGame);
+#ifdef SKIP_ASM
+// Makes the cameras (SSX Tricky's func_00180030).
+void cGame::func_00188D40()
+{
+    if (Unknown1C->Unknown80 >= 0) {
+        if (Unknown1C->Unknown80 < 2) {
+            Unknown298 = 1;
+        } else if (Unknown1C->Unknown80 < 4) {
+            Unknown298 = 2;
+        }
+    }
+    Unknown294 = Unknown298;
+    CamControl = func_0015F448(new ("CamController", 0x80000000) tUnknownCamControl, 9);
+    ASSERT(Unknown298 <= 4);
+    for (int i = 0; i < Unknown298; i++) {
+        Views[i].Unknown10 = func_0015B6F8(new ("Camera", 0x80000000) tUnknownCamera);
+        func_0015F500(CamControl, Views[i].Unknown10);
+        if (i < Unknown1C->Unknown80) {
+            tUnknownPlayer* player = reinterpret_cast<tUnknownPlayer*>(Unknown1C->Unknown8C[i]);
+            Views[i].Unknown14 = player ? player->Boarder : 0;
+        } else if (i < Unknown1C->Unknown88) {
+            Views[i].Unknown14 = Unknown1C->Boarders[Unknown1C->Unknown88 - i - 1];
+        } else {
+            Views[i].Unknown14 = Unknown1C->Boarders[0];
+        }
+        reinterpret_cast<tUnknownRiderView*>(Views[i].Unknown14)->Unknown24 = i;
+        func_0015BBE0(Views[i].Unknown10, Views[i].Unknown14);
+    }
+    func_00188F68(this);
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00186EC8", func_00188ED0__5cGame);
 #ifdef SKIP_ASM
@@ -290,6 +425,24 @@ void func_00188F68(cGame* game)
 #endif
 
 INCLUDE_ASM("_Unknown/tu_00186EC8", func_001890D0__5cGame);
+#ifdef SKIP_ASM
+// 87.9%: retail computes the second view's address after the copy, reading the index again.
+// Puts the views back in their order and the cameras on their riders (SSX Tricky's func_00180518).
+void cGame::func_001890D0()
+{
+    if (Unknown68 > 0) {
+        tGameView view = Views[0];
+        Views[0] = Views[Unknown68];
+        Views[Unknown68] = view;
+    }
+    for (int i = 0; i < Unknown298; i++) {
+        cBoarder* rider = getViewRider(Unknown1C, i);
+        reinterpret_cast<tUnknownRiderView*>(Views[i].Unknown14)->Unknown24 = i;
+        func_0015BBE0(Views[i].Unknown10, rider);
+    }
+    Unknown68 = 0;
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00186EC8", func_00189350__5cGame);
 #ifdef SKIP_ASM
@@ -320,7 +473,24 @@ int cGame::func_00189350()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00186EC8", func_00189438);
+INCLUDE_ASM("_Unknown/tu_00186EC8", func_00189438__5cGame);
+#ifdef SKIP_ASM
+// 83.6%: retail computes the second view's address after the copy, reading the index again.
+// Gives the leading rider the first view (SSX Tricky's func_00180848).
+void cGame::func_00189438()
+{
+    Unknown68 = 0;
+    if (Unknown298 >= 2) {
+        int leader = func_00189350();
+        if (leader > 0) {
+            Unknown68 = leader;
+            tGameView view = Views[0];
+            Views[0] = Views[Unknown68];
+            Views[Unknown68] = view;
+        }
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00186EC8", func_00189640__5cGame);
 #ifdef SKIP_ASM
@@ -392,7 +562,48 @@ void cGame::func_00189820()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00186EC8", func_00189900);
+INCLUDE_ASM("_Unknown/tu_00186EC8", func_00189900__5cGame);
+#ifdef SKIP_ASM
+// 79.2%: one register more is saved here: the loop keeps the addresses differently. func_00258848 is the float to unsigned conversion (fptoui).
+// Runs the race until it is left.
+void cGame::func_00189900()
+{
+    DebugMenu = new ("DebugMenu", 0x80000000) cDebugMenu;
+    func_00189820();
+    func_001FA0C8(D_002C56E8);
+    func_00184088(&D_002852F8);
+    D_00295E90.func_00168740();
+    tRGB colour = Unknown5C;
+    D_002913B0.Unknown12D4 = static_cast<unsigned int>(colour.R * 255.0f) |
+                             (static_cast<unsigned int>(colour.G * 255.0f) << 8) |
+                             (static_cast<unsigned int>(colour.B * 255.0f) << 16);
+    func_00188F68(this);
+    Unknown6C = D_002852F8.Unknown6DC;
+    func_001839D0(&D_002852F8, 1);
+
+    int frames = 0;
+    while (!Unknown54) {
+        if (func_00182580(&D_00285290)) {
+            func_00189C70();
+            frames++;
+        } else if (!Unknown54 && frames) {
+            if (D_002913B0.func_001C3A08() && !Unknown54) {
+                func_001BF350(this);
+                func_0023E608(0);
+                reinterpret_cast<cUnknownAudioBase*>(D_002C56E8)->update(frames / 60.0f);
+                frames = 0;
+            }
+        }
+    }
+    while (!D_002913B0.func_001C3A58()) {
+    }
+    func_001CB670(&D_002913B0);
+    func_001FA8A8(D_002C56E8);
+    func_001839D0(&D_002852F8, 0);
+    delete DebugMenu;
+    DebugMenu = 0;
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00186EC8", func_00189B48__Fi);
 #ifdef SKIP_ASM
@@ -436,7 +647,47 @@ void cGame::func_00189BA8()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00186EC8", func_00189C70);
+INCLUDE_ASM("_Unknown/tu_00186EC8", func_00189C70__5cGame);
+#ifdef SKIP_ASM
+// One frame (SSX Tricky's func_00181638).
+void cGame::func_00189C70()
+{
+    if (Unknown40) {
+        func_001957C8__7cReplay(Unknown40);
+    }
+    func_00189BA8();
+    if (D_0028ABE0.isActive()) {
+        D_0028ABE0.input();
+    } else if (!func_001A3210(Unknown38) && reinterpret_cast<tUnknownAI*>(Unknown1C)->Unknown24 != 1 &&
+               reinterpret_cast<tUnknownAI*>(Unknown1C)->Unknown24 != 6) {
+        bool found = false;
+        if (!Unknown40 || !Unknown40->Loaded) {
+            for (int i = 0; i < Unknown1C->Unknown80; i++) {
+                if (!(*reinterpret_cast<tUnknownPlayer*>(Unknown1C->Unknown8C[i])->Unknown8A0)->Unknown04) {
+                    found = true;
+                }
+            }
+        }
+        int pad = 0;
+        if (found || (D_00285290.func_00182690(&pad) == 0xD && func_00100528(Unknown1C, pad))) {
+            if (*reinterpret_cast<tUnknownOverlayFlags*>(func_001A36E8(D_002852F8.getGame()->Unknown38))->Unknown174) {
+                func_001E5998(func_001A36E8(D_002852F8.getGame()->Unknown38), pad);
+            } else {
+                D_0028ABE0.setActivePad(pad);
+                func_001A32E0(Unknown38, pad);
+                if (D_0028ABE0.MenuDepth) {
+                    D_0028ABE0.activate(1);
+                } else {
+                    func_001A32B0(Unknown38, 6, -1);
+                }
+            }
+        }
+    }
+    gBucketMan.updateBucket(9);
+    func_00188270();
+    Unknown50++;
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00186EC8", func_00189E40__Fv);
 #ifdef SKIP_ASM
