@@ -77,6 +77,7 @@ public:
     /* 0x7C */ int Unknown7C; // a count (of Unknown8C)
     /* 0x80 */ int Unknown80; // the number of computer riders (func_00115100)
     /* 0x84 */ int Unknown84; // a count too: Unknown8C holds Unknown7C + Unknown84 (func_001785C0)
+    char UnknownPad88[4]; // this game: the count is at 0x8C and the riders at 0xC8 (object/railmannode); placeholder
     /* 0x88 */ int Unknown88; // a count (the array at 0xC4 and the table D_0032B390 have this many entries)
     /* 0x8C */ cPlayer* Unknown8C[4];
     /* 0x9C */ cComputer* Unknown9C[6];

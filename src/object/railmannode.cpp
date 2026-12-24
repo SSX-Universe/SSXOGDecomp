@@ -461,19 +461,11 @@ void cTimerNode::writeToReplayFrame(cBxReplayFrame* data)
 
 INCLUDE_ASM("object/railmannode", __9cRailNodeiP15tInstanceRecordP13tMakeRailData);
 #ifdef SKIP_ASM
-// 40%: SSX Tricky's source, not yet checked against this game's assembly.
 cRailNode::cRailNode(const int bucket, tInstanceRecord* inst, tMakeRailData* data) : cControllerNode(bucket, 9, inst)
 {
     StateRail = data->Rail;
     StateTime = EA::Math::floatToInt(data->Time * 60.0f);
-    unsigned int flags = Instance->m_iFlags;
-    flags &= ~2u;
-    flags |= 4;
-    flags &= ~0x20u;
-    flags |= 0x40;
-    StateEnable = data->Enable != 0;
-    Instance->m_iFlags = flags;
-    if (StateEnable) {
+    if (data->Enable) {
         func_00127188();
     } else {
         func_001271B8();
@@ -483,32 +475,22 @@ cRailNode::cRailNode(const int bucket, tInstanceRecord* inst, tMakeRailData* dat
 
 INCLUDE_ASM("object/railmannode", __9cRailNodeiP14cBxReplayFrame);
 #ifdef SKIP_ASM
-// 60%: SSX Tricky's source, not yet checked against this game's assembly.
 cRailNode::cRailNode(const int bucket, cBxReplayFrame* data) : cControllerNode(bucket, data)
 {
     data->read(reinterpret_cast<char*>(static_cast<cRailNodeState*>(this)), sizeof(cRailNodeState));
     ASSERT(cRailNodeState::StateSize == sizeof(cRailNodeState));
-    if (StateEnable) {
-        func_00127188();
-    } else {
-        func_001271B8();
-    }
 }
 #endif
 
 INCLUDE_ASM("object/railmannode", _$_9cRailNode);
 #ifdef SKIP_ASM
-// 33%: SSX Tricky's source, not yet checked against this game's assembly.
+// Shows the instance again and puts the rail's flags back.
 cRailNode::~cRailNode()
 {
     Instance->m_iFlags &= 0xFFFF0100;
-    Instance->m_iFlags |= Instance->m_iFlags >> 16;
-    Instance->m_iFlags |= 2;
-    if (StateRail != -1) {
-        tRailResource* rail = func_00223368(&D_00299CC8.Resolver.RefMan, StateRail);
-        unsigned int flags = rail->Flags;
-        rail->Flags = (flags & 0xFFFF0000) | (flags >> 16);
-    }
+    Instance->m_iFlags = Instance->m_iFlags | (Instance->m_iFlags >> 16) | 2;
+    tRailResource* rail = func_00223368(&D_00299CC8.Resolver.RefMan, StateRail.Rail);
+    rail->Flags = rail->SavedFlags;
 }
 #endif
 
@@ -562,23 +544,17 @@ void cRailNode::signal(int signal, float arg)
 
 INCLUDE_ASM("object/railmannode", func_00127188__9cRailNode);
 #ifdef SKIP_ASM
-// 43%: SSX Tricky's source, not yet checked against this game's assembly.
 void cRailNode::func_00127188()
 {
-    if (StateRail != -1) {
-        func_00223368(&D_00299CC8.Resolver.RefMan, StateRail)->Flags |= 1;
-    }
+    func_00223368(&D_00299CC8.Resolver.RefMan, StateRail.Rail)->Flags |= 1;
 }
 #endif
 
 INCLUDE_ASM("object/railmannode", func_001271B8__9cRailNode);
 #ifdef SKIP_ASM
-// 31%: SSX Tricky's source, not yet checked against this game's assembly.
 void cRailNode::func_001271B8()
 {
-    if (StateRail != -1) {
-        func_00223368(&D_00299CC8.Resolver.RefMan, StateRail)->Flags &= ~1;
-    }
+    func_00223368(&D_00299CC8.Resolver.RefMan, StateRail.Rail)->Flags &= ~1;
 }
 #endif
 
@@ -596,17 +572,19 @@ void cRailNode::writeToReplayFrame(cBxReplayFrame* data)
 
 INCLUDE_ASM("object/railmannode", __10cBoostNodeiiP15tInstanceRecordP14tMakeBoostData);
 #ifdef SKIP_ASM
-// 66%: SSX Tricky's source, not yet checked against this game's assembly.
+// 70%: retail reads Type and BoostTime back from the node for the timer and branches; ours keeps both in registers and
+// makes a conditional move. Something between the stores and the test ends common subexpression elimination there
+// (asserts on data, inst and Type were tried: none does it).
 cBoostNode::cBoostNode(const int bucket, const int type, tInstanceRecord* inst, tMakeBoostData* data)
     : cControllerNode(bucket, type, inst)
 {
     Type = data->Type;
     BoostTime = EA::Math::floatToInt(data->BoostTime * 60.0f);
-    Time = Type == 1 ? BoostTime : 0;
     Boost = t4Vector(data->BoostX, data->BoostY, data->BoostZ, 0.0f);
-    Unknown70.setOwner(this);
     MaxSpeed = data->MaxSpeed * 100.0f;
     Drag = data->Drag;
+    Time = Type == 1 ? BoostTime : 0;
+    Unknown70.setOwner(this);
     Unknown70.func_00132F40(&Instance->m_fvMin, &Instance->m_fvMax);
     D_002852F8.getGame()->getBroadPhase()->func_00132090(&Unknown70);
 }
@@ -636,7 +614,6 @@ cBoostNode::~cBoostNode()
 
 INCLUDE_ASM("object/railmannode", update__10cBoostNode);
 #ifdef SKIP_ASM
-// 83%: SSX Tricky's source: as update__17cTrickTriggerNode, and the boost virtuals are one slot later here (0xE8/0xF0).
 // Type 0 stays for good. The others work while their time runs out (type 1 from the start) and expire on a tick
 // when it has run out and no rider touches them.
 void cBoostNode::update()
@@ -659,9 +636,8 @@ void cBoostNode::update()
     if (Type == 1 || Time <= 0) {
         cBroadPhasePair* pair = Unknown70.Pairs;
         while (pair) {
-            int other = !pair->func_00111098(&Unknown70);
-            cBxSortObjNode* owner = pair->Boxes[other]->Owner;
-            if (owner->ObjNodeType == 0x3EF) {
+            cBxSortObjNode* owner = pair->getOtherChecked(&Unknown70)->Owner;
+            if (owner->ObjNodeType == 0x1A) {
                 cBoarder* rider = static_cast<cBoarderHandler*>(owner);
                 tCollideInfo collide;
                 cWorldBoarder shape(&rider->Unknown470, true);
@@ -682,7 +658,6 @@ void cBoostNode::update()
 
 INCLUDE_ASM("object/railmannode", applyBoost__10cBoostNodeP8cBoarder);
 #ifdef SKIP_ASM
-// 99%: cBoarder is SSX Tricky's layout (the velocity is at 0xD0 here, 0x150 there); v0/v1 swapped at the scale.
 // Pushes a rider until it moves at the node's top speed along the push.
 void cBoostNode::applyBoost(cBoarder* rider)
 {
@@ -763,45 +738,26 @@ cLapBoostNode::~cLapBoostNode()
 
 INCLUDE_ASM("object/railmannode", update__13cLapBoostNode);
 #ifdef SKIP_ASM
-// 37%: SSX Tricky's source, not yet checked against this game's assembly.
 // Carries the riders that touch it over the lap line: pulls each one to its middle once, slows him sideways and pushes
-// him along. Also notes on which side of the node he came in, for the boost at the end of the tube.
+// him along.
 void cLapBoostNode::update()
 {
-    int touched[6];
+    short touched[6];
     for (int i = 0; i < D_002852F8.getGame()->Unknown1C->getNumRiders(); i++) {
         touched[i] = 0;
     }
     for (cBroadPhasePair* pair = Unknown70.Pairs; pair; pair = pair->Next[pair->func_00111098(&Unknown70)]) {
-        int other = !pair->func_00111098(&Unknown70);
-        cBxSortObjNode* owner = pair->Boxes[other]->Owner;
-        if (owner->ObjNodeType != 0x3EF) {
+        cBxSortObjNode* owner = pair->getOtherChecked(&Unknown70)->Owner;
+        if (owner->ObjNodeType != 0x1A) {
             continue;
         }
         cBoarder* rider = static_cast<cBoarderHandler*>(owner);
-        touched[rider->Unknown460] = 1;
         if (StateUnknown28[rider->Unknown460] >= rider->Unknown114) {
             StateUnknown28[rider->Unknown460]--;
         }
+        touched[rider->Unknown460] = 1;
         if (StateUnknown28[rider->Unknown460] < 0) {
             continue;
-        }
-        if (StateUnknown34[rider->Unknown460] == 0) {
-            tInstanceRecord* inst = Instance;
-            int type = 0;
-            if (rider->Unknown140.Vector.Z - inst->m_fvMin.Vector.Z > 1000.0f) {
-                type = 2;
-                t4Vector min(inst->m_fvMin.Vector.X, inst->m_fvMin.Vector.Y, 0.0f, 1.0f);
-                t4Vector max(inst->m_fvMax.Vector.X, inst->m_fvMax.Vector.Y, 0.0f, 1.0f);
-                t4Vector center = min + (max - min) * 0.5f;
-                t4Vector position(rider->Unknown140.Vector.X, rider->Unknown140.Vector.Y, 0.0f, 1.0f);
-                t4Vector axis = inst->m_fmTransform * t4Vector(1.0f, 0.0f, 0.0f, 0.0f);
-                axis.Vector.Z = 0.0f;
-                if ((position - center) * axis < 0.0f) {
-                    type = 1;
-                }
-            }
-            D_0031D338[rider->Unknown460] = type;
         }
         if (rider->Unknown424 == 6) {
             static_cast<t4Vector&>(rider->Unknown150) *= 0.95f;
@@ -823,14 +779,15 @@ void cLapBoostNode::update()
                 offset.Vector.Z = 10.0f;
                 static_cast<t4Vector&>(rider->Unknown140) += offset;
             }
-            StateUnknown34[rider->Unknown460] = 1;
             rider->Unknown150[0] *= 0.92f;
             rider->Unknown150[1] *= 0.92f;
+            StateUnknown34[rider->Unknown460] = 1;
             t4Vector& velocity = static_cast<t4Vector&>(rider->Unknown150);
             float speed = StateMaxSpeed - velocity * StateUnknown10;
             if (speed > 0.0f) {
                 t4Vector push = StateUnknown10 * (speed * StateDrag * (1.0f / 60.0f));
                 velocity += push;
+                rider->Unknown160 = ~velocity;
             }
         }
     }
@@ -1013,9 +970,8 @@ void cZBoostNode::update()
     bool alive = false;
     cBroadPhasePair* pair = Unknown70.Pairs;
     while (pair) {
-        int other = !pair->func_00111098(&Unknown70);
-        cBxSortObjNode* owner = pair->Boxes[other]->Owner;
-        if (owner->ObjNodeType == 0x3EF) {
+        cBxSortObjNode* owner = pair->getOtherChecked(&Unknown70)->Owner;
+        if (owner->ObjNodeType == 0x1A) {
             cBoarder* rider = static_cast<cBoarderHandler*>(owner);
             tCollideInfo collide;
             cWorldBoarder shape(&rider->Unknown470, true);
@@ -2463,7 +2419,7 @@ cTrickTriggerNode::cTrickTriggerNode(const int bucket, tInstanceRecord* inst, tM
     Unknown4C = rider;
     StateUnknown14 = rider->Unknown460;
     Unknown50.setOwner(this);
-    StateUnknown10 = rider->Unknown5820.Unknown74.Unknown7C;
+    StateUnknown10 = rider->getUnknown83D0().Unknown70;
     Unknown50.func_00132F40(&Instance->m_fvMin, &Instance->m_fvMax);
     D_002852F8.getGame()->getBroadPhase()->func_00132090(&Unknown50);
 }
@@ -2501,15 +2457,14 @@ void cTrickTriggerNode::update()
     if (Unknown4C) {
         cBroadPhasePair* pair = Unknown50.Pairs;
         while (pair) {
-            int other = !pair->func_00111098(&Unknown50);
-            cBxSortObjNode* owner = pair->Boxes[other]->Owner;
-            if (owner->ObjNodeType == 0x3EF) {
+            cBxSortObjNode* owner = pair->getOtherChecked(&Unknown50)->Owner;
+            if (owner->ObjNodeType == 0x1A) {
                 cBoarder* rider = static_cast<cBoarderHandler*>(owner);
                 if (rider == Unknown4C) {
                     if (rider->Unknown424 == 1) {
                         return;
                     }
-                    if (rider->Unknown5820.Unknown74.Unknown7C - StateUnknown10 >= StateUnknown0C) {
+                    if (rider->getUnknown83D0().Unknown70 - StateUnknown10 >= StateUnknown0C) {
                         int script = func_00222970(&D_00299CC8, Instance, 4);
                         if (script != -1) {
                             new ("Script", 0x40000000) cScriptNode(3, script, Instance, 0, 0, 0);

@@ -125,10 +125,9 @@ struct tRailInfo {
 // What a rail's id leads to in the game's table of reference-counted objects (the unnamed D_00299CC8); only the
 // flags are used. Size 0x28.
 struct tRailResource {
-    /* 0x00 */ char Unknown00[0x18];
-    /* 0x18 */ int Flags;
-    /* 0x1C */ char Unknown1C[8];
-    /* 0x24 */ int Unknown24; // from the script file
+    /* 0x00 */ char Unknown00[0x24];
+    /* 0x24 */ unsigned short Flags; // bit 0: the rail is on
+    /* 0x26 */ unsigned short SavedFlags; // what a rail node puts back when it goes
 };
 tRailResource* func_00223368(cAIUnknownRefMan* man, int id);
 
@@ -253,17 +252,22 @@ public:
 };
 
 // A rail node's saved state. Size 0x14.
+// The rail a rail node switches, as the script data has it (descriptive name). Copied whole, unaligned. Size 0x4.
+struct tRailNodeRail {
+    /* 0x0 */ short Unknown0;
+    /* 0x2 */ unsigned short Rail; // its id
+};
+
 class cRailNodeState : public cReplayRecordHeader { // size 0x14, marker 0xDEADBF13 when written
 public:
-    /* 0x08 */ int StateRail; // the id of the rail it switches (-1 for none)
+    /* 0x08 */ tRailNodeRail StateRail;
     /* 0x0C */ int StateTime; // timer ticks until it expires
-    /* 0x10 */ bool StateEnable; // whether it switches the rail on or off
+    /* 0x10 */ int StateUnknown10; // not used
 };
 
 // What a script asks for to make a rail node (descriptive name).
 struct tMakeRailData : tMakeNodeData {
-    /* 0x08 */ short Rail;
-    /* 0x0A */ char Unknown0E[2];
+    /* 0x08 */ tRailNodeRail Rail;
     /* 0x0C */ int Enable;
     /* 0x10 */ float Time; // seconds
 };

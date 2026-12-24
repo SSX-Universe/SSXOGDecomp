@@ -41,6 +41,10 @@ public:
     // written in place, they drop to 83.9% and 97.6%.
     t4Vector getAhead(float distance) const { return Unknown140 + distance * !Unknown150; }
 
+    // Descriptive name: retail forms the address of the counts before it reads one (cTrickTriggerNode), as a
+    // function in line that returns them does.
+    tAIUnknown5894& getUnknown83D0() { return Unknown83D0; }
+
     cBoarder();
     virtual ~cBoarder();
     virtual void update();
@@ -211,8 +215,14 @@ public:
     /* 0x57A4 */ cAIPath* Unknown57A4;
     /* 0x57A8 */ char Unknown57A8[8];
     /* 0x57B0 */ cAirPredictor Unknown57B0;
-    /* 0x5820 */ cAIUnknown5820 Unknown5820;
-    /* 0x5AE0 */ cBoarderHandler* Unknown5AE0;
+    // THIS GAME: the rider is larger from here on. Only two members are checked (object/railmannode): the counts of
+    // the run at 0x83D0 (cTrickTriggerNode reads the int at 0x70 of them, where Tricky's reads
+    // Unknown5820.Unknown74.Unknown7C) and the handler at 0x8584. Tricky's scoring state (cAIUnknown5820 Unknown5820,
+    // at 0x5820 there) is left out until its place here is known; the rest is placeholders.
+    char UnknownPad5750[0x83D0 - 0x5750];
+    /* 0x83D0 */ tAIUnknown5894 Unknown83D0; // checked
+    char UnknownPad848C[0x8584 - 0x848C];
+    /* 0x8584 */ cBoarderHandler* Unknown5AE0; // checked (cLapBoostNode::update)
     /* 0x5AE4 */ int Unknown5AE4;
     /* 0x5AE8 */ int Unknown5AE8;
     /* 0x5AEC */ int Unknown5AEC;

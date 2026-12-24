@@ -133,6 +133,10 @@ enum eMotionState {
     MS_WipeoutRecover = 6, // descriptive name, from cWipeOutRecoverMotion
 };
 
+// THIS GAME: the layout below is SSX Tricky's and the state is 0xD0 bytes smaller here (0x390; the rider's own
+// members start at 0x3A0). The members marked "checked" are at the offsets object/railmannode's functions read
+// them at (the comment gives the offset in the rider): to put them there, placeholders were taken out or added
+// just before them. Which members this game really lacks is not known: everything not marked is unchecked.
 class cBoarderState : public cReplayRecordHeader {
 public:
     cBoarderState();
@@ -147,13 +151,14 @@ public:
     /* 0x024 */ float Unknown34;
     /* 0x028 */ int Unknown38;
     /* 0x02C */ int Unknown3C;
-    /* 0x030 */ tAIUnknownSlot Slots[6];
+    /* 0x030 */ tAIUnknownSlot Slots[2]; // this game: 0x74 bytes fewer before Unknown114 (6 slots in Tricky)
+    char UnknownPad070[0xC];             // placeholder
     /* 0x0F0 */ int Unknown100;
     /* 0x0F4 */ float Unknown104; // cComputer compares how far another rider is ahead with it
     /* 0x0F8 */ float Unknown108; // the same, the upper one of the two
     /* 0x0FC */ int Unknown10C; // the Unknown110 the audio was last told
     /* 0x100 */ int Unknown110;
-    /* 0x104 */ int Unknown114;
+    /* 0x104 */ int Unknown114; // checked: 0xA0 (cLapBoostNode::update)
     /* 0x108 */ int Unknown118;
     /* 0x10C */ int Unknown11C;
     /* 0x110 */ int Unknown120; // the slot in use
@@ -161,12 +166,11 @@ public:
     /* 0x118 */ bool Unknown128;
     /* 0x11C */ float Unknown12C;
     /* 0x120 */ float Unknown130;
-    /* 0x124 */ float Unknown134;
-    /* 0x128 */ float Unknown138;
-    /* 0x12C */ int Unknown13C;
-    /* 0x130 */ t4Vector Unknown140; // 16-byte aligned: the state starts at 0x10 of the rider, not at 4
-    /* 0x140 */ t4Vector Unknown150;
-    /* 0x150 */ float Unknown160; // read by the audio (func_0021A6F0)
+    // this game: 0xC bytes fewer between Unknown114 and Unknown140; Tricky's last three taken out as a placeholder:
+    // float Unknown134; float Unknown138; int Unknown13C;
+    /* 0x130 */ t4Vector Unknown140; // checked: 0xC0, the position. 16-byte aligned: the state starts at 0x10 of the rider, not at 4
+    /* 0x140 */ t4Vector Unknown150; // checked: 0xD0, the velocity (cBoostNode::applyBoost)
+    /* 0x150 */ float Unknown160; // checked: 0xE0, the speed (cLapBoostNode::update sets it). read by the audio (func_0021A6F0)
     /* 0x154 */ float Unknown164;
     /* 0x158 */ float Unknown168;
     /* 0x15C */ int Unknown16C;
@@ -174,7 +178,8 @@ public:
     /* 0x170 */ t4Vector Unknown180;
     /* 0x180 */ t4Vector Unknown190;
     /* 0x190 */ t4Vector Unknown1A0;
-    /* 0x1A0 */ float Unknown1B0; // the angle of Unknown180 in the ground plane; passed to cBoarder::func_00109448
+    char UnknownPad1A0[0x10]; // this game: 0x10 bytes more between Unknown160 and Unknown1B0 (placeholder)
+    /* 0x1A0 */ float Unknown1B0; // checked: 0x140 (cZBoostNode::update). the angle of Unknown180 in the ground plane; passed to cBoarder::func_00109448
     /* 0x1A4 */ int Unknown1B4;
     /* 0x1A8 */ int Unknown1B8;
     /* 0x1AC */ float Unknown1BC;
@@ -239,15 +244,14 @@ public:
     /* 0x370 */ float Unknown380;
     /* 0x374 */ int Unknown384; // a mask of the event types the rider is in
     /* 0x378 */ int Unknown388; // the mask cPath::getEventsInRange fills
-    /* 0x37C */ char Unknown38C[4];
-    /* 0x380 */ tAIUnknown390 Unknown390; // on the AI path
-    /* 0x3A0 */ tAIUnknown390 Unknown3B0; // on the event path
+    // this game: 0x68 bytes fewer between Unknown1B0 and Unknown424; taken out as a placeholder:
+    // char Unknown38C[4]; tAIUnknown390 Unknown390 (on the AI path); tAIUnknown390 Unknown3B0 (on the event path);
+    // t3Matrix Unknown3F4;
     /* 0x3C0 */ t3Matrix Unknown3D0; // two bones of the rider relative to the first one of 0x4498
-    /* 0x3E4 */ t3Matrix Unknown3F4;
     /* 0x408 */ int Unknown418;
     /* 0x40C */ tUnknown41C Unknown41C; // who steers the rider
     /* 0x410 */ int Unknown420;
-    /* 0x414 */ eMotionState Unknown424; // the evidence for the enum is cComputer::func_00139AB8 (0x139C20-0x139C30)
+    /* 0x414 */ eMotionState Unknown424; // checked: 0x34C (cLapBoostNode::update). the evidence for the enum is cComputer::func_00139AB8 (0x139C20-0x139C30)
     /* 0x418 */ int Unknown428;
     // Descriptive name. An inline, as retail compares Unknown424 with two numbers one after the other
     // (func_00177078), which GCC makes a range test for the member itself.
@@ -258,7 +262,8 @@ public:
     /* 0x43C */ float Unknown44C; // the alpha cBlackFadeOverlay draws with
     /* 0x440 */ t3Vector Unknown450;
     /* 0x44C */ char Unknown45C[4];
-    /* 0x450 */ int Unknown460;
+    char UnknownPad450[8]; // this game: 8 bytes more between Unknown424 and Unknown460 (placeholder)
+    /* 0x450 */ int Unknown460; // checked: 0x390, the rider's index
     /* 0x454 */ tAIUnknownEntry* Unknown464;
     /* 0x458 */ char Unknown468[8];
 };

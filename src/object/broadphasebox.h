@@ -5,6 +5,7 @@
 #define OBJECT_BROADPHASEBOX_H
 
 #include "common.h"
+#include "bxassert.h"
 #include "math/vector.h"
 
 class cBxSortObjNode;
@@ -30,6 +31,12 @@ class cBroadPhasePair {
 public:
     int func_00111098(cBroadPhaseBox* box); // 1 if the box is the second one
     int getIndex(cBroadPhaseBox* box) { return Boxes[1] == box; }
+    // Descriptive name: the pair's other box. Its users in this game check that the box is one of the pair's first.
+    cBroadPhaseBox* getOtherChecked(cBroadPhaseBox* box)
+    {
+        ASSERT(Boxes[0] == box || Boxes[1] == box);
+        return Boxes[!func_00111098(box)];
+    }
     // The box that isn't this one.
     cBroadPhaseBox* getOther(cBroadPhaseBox* box) { return Boxes[!getIndex(box)]; }
 
