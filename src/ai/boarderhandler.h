@@ -151,7 +151,7 @@ public:
     /* 0x34 */ float Unknown34; // the angle about Unknown40 (func_0011DB00)
     /* 0x38 */ char Unknown38[8];
     /* 0x40 */ t4Vector Unknown40;
-    /* 0x50 */ float Unknown50;
+    /* 0x50 */ int Unknown50; // checked: update reads it as an int
     /* 0x54 */ float Unknown54;
     /* 0x58 */ int Unknown58;
     /* 0x5C */ int Unknown5C;

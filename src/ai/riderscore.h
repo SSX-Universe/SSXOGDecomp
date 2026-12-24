@@ -164,6 +164,9 @@ public:
     void func_00136EC8(float value);
     void func_00136F98();
     float func_00137A48(bool value);
+    void func_00136FF0(int angle);
+    void func_00137050(int angle);
+    void func_001377B8();
     float func_001375A0(int arg, int a, int b, int c);
     void func_00136DC8(int kind, float value);
     void func_00138460(class cBxReplayFrame* frame);
