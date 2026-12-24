@@ -570,9 +570,10 @@ these first when a ported function is a near-match.
      its states run 1 to 10; the handlers are at 0x2C-0x63 and the race state at 0x24. 0x101388 is
      `writeToReplayFrame` and 0x1013B8 `readFromReplayFrame`. Two "functions" at 0x101174 and 0x101184 were
      jump-table targets inside `func_00101138`.
-153. **Rider members identified, not retyped**: 0x6CC is the model object (`tUnknown1EE3E8`, up to 0x6CF4), 0x6CFC a
-     `tUnknown1EB0C0`, 0x8370 the scoring state made by `func_001369E0`. The state's rotation is at 0xF4 and the word
-     at 0x170 is an `int`. Vtable slots 0x78 and 0x88 take no argument.
+153. **Rider members with their real types**: 0x6CC the model object (`tUnknown1EE3E8`, `_Unknown/tu_001EC068.h`), 0x6CFC a
+     `tUnknown1EB0C0` (`tu_001EAE80.h`), 0x8370 the scoring state (`cAIUnknown5820`, this game's in
+     `src/ai/riderscore.h`). The state's rotation is at 0xF4 and the word at 0x170 is an `int`. Vtable slots 0x78 and
+     0x88 take no argument.
 154. **`cInput`** has 48 buttons and 15 axes with the vtable pointer at 0x1FC (corrected). The settings' riders are 0x68
      bytes each with the pad number at 0x54.
 
@@ -695,3 +696,11 @@ these first when a ported function is a near-match.
      logic (item fields Value 0x8, Max 0xC, Wraps 0x10).
 187. **`cGame`'s member names carry other offsets**: `Unknown38` (the overlay manager) is at 0x30, `Unknown1C` (the AI
      manager) at 0x14, `Unknown54` at 0x44. Go by the offset comments in `src/main/game.h`, not by the names.
+
+## Added from the rider's drawing and trick naming (2026-12-25)
+
+188. **The rider's bone matrices** are `cBoarder::Unknown4AE0` (0x7630), not the model's. Where Tricky takes the length of
+     the velocity, this game often reads the speed member. The surface record's float at 0x54 is Tricky's `Unknown58`,
+     and the two after it are 4 lower too.
+189. **Tricky's particle drafts** nearly match once `cPS2GraphicsMan` calls become `D_00295E90.func_0011EDxx` and
+     `func_00250C10` becomes `func_00218128`. There is no `cAIUnknown3E8` in `cBoarderRender` here.

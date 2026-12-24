@@ -158,7 +158,7 @@ static inline int soundBankState()
 // Whether the rider's models are loaded (cAIUnknown79C's flag, at 0x6580 of it in this game).
 static inline int isRiderLoaded(cBoarder* rider)
 {
-    return reinterpret_cast<int*>(&rider->Unknown79C)[0x6580 / 4];
+    return rider->Unknown79C.Unknown6580;
 }
 
 static inline cReplay* gameReplay()
@@ -462,7 +462,7 @@ void cAI::func_00100E90(int arg)
     for (int i = 0; i < Unknown88; i++) {
         cBoarder* boarder = Boarders[i];
         int score = 50000;
-        tRaceCounts& counts = *reinterpret_cast<tRaceCounts*>(&boarder->Unknown83D0);
+        tRaceCounts& counts = *reinterpret_cast<tRaceCounts*>(&boarder->getUnknown83D0());
         if (boarder->Unknown418 < 0 && riderSettings(boarder)->Pad >= 0) {
             boarder->Unknown418 = 0;
         } else {

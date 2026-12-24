@@ -7,16 +7,10 @@
 #include "render/unknown295e90.h"
 #include "render/bxps2tex.h"
 #include "string.h"
+#include "_Unknown/tu_001EC068.h"
 
 // Placeholder classes: only the members these functions use. Descriptive names throughout.
-// The base of the classes here: its vtable pointer follows one word (D_002BBEC8 is its vtable).
-struct tUnknown1EF740 {
-    tUnknown1EF740() { Unknown00 = 0; }
-    virtual ~tUnknown1EF740();
-    int Unknown00;
-};
 struct tUnknown1EF560Owner;
-struct tUnknown1EE3E8;
 struct tUnknown1EBC68;
 // An item of tUnknown1EF560Owner. Its virtual functions are known only by their place in the table.
 // The data an item points to (descriptive names).
@@ -108,54 +102,6 @@ struct tUnknown1EF668 {
 };
 struct tUnknown1EE3E8Vector {
     float x, y, z;
-};
-struct tUnknown1EE3E8 : tUnknown1EF740 {
-    virtual ~tUnknown1EE3E8();
-    void func_001EE430();
-    void func_001EE5C8(int count);
-    t4Vector func_001EF058(int item, int index, const t4Matrix* matrices);
-    void func_001EEE40(const float* scale);
-    void func_001EED60(int flag);
-    tUnknown1EF560Owner* func_001EE6A0(int index);
-    void func_001EE738(void* dest, int unused, int index);
-    void func_001EE750(int index, int slot);
-    void func_001EE798(int slot);
-    void func_001EEE30();
-    void func_001EE480();
-    void func_001EE960(const char* data, void* object);
-    void func_001EE6C0(char* data);
-    void func_001EE7D8(char* data);
-    void func_001EEAB0(int index);
-    void func_001EF0B0(int arg);
-    void func_001EF2F8(int pool);
-    void func_001EEF48(int arg);
-    void func_001EEFD0(int arg);
-    void func_001EF088(int arg);
-    void func_001EF098(int arg);
-    void func_001EF0A8(int arg);
-    char* func_001EF238();
-    int func_001EF240();
-    void func_001EF248(int value);
-    int func_001EF250();
-    int func_001EF258();
-    int func_001EF268(int index);
-    int func_001EF280(int index);
-    void func_001EF298(int a, int b);
-    void func_001EF2C0();
-    void func_001EF2C8();
-    int func_001EF2D8();
-    char* func_001EF2E0(int index);
-    void func_001EE548();
-    void func_001EE588();
-    char Unknown0008[0x3E28];
-    char Unknown3E30[17][0x250]; // 0x3E30
-    int Unknown6580;
-    tUnknown1EF560Owner* Unknown6584;
-    int Unknown6588[17];
-    int Unknown65CC[17];
-    int Unknown6610;
-    int Unknown6614;
-    char* Unknown6618;
 };
 struct tUnknown1EE430 {
     void func_001EE450(int index, void* node);
@@ -591,7 +537,7 @@ void tUnknown1EE3E8::func_001EE480()
 {
     for (int j = 0; j < 5; j++) {
         for (int i = 0; i < Unknown6610; i++) {
-            Unknown6584[i].unknownSlot5(j, Unknown3E30[j]);
+            Unknown6584[i].unknownSlot5(j, reinterpret_cast<char*>(&Unknown3E30[j]));
         }
     }
 }
@@ -602,7 +548,7 @@ INCLUDE_ASM("_Unknown/tu_001EC068", func_001EE548__14tUnknown1EE3E8);
 void tUnknown1EE3E8::func_001EE548()
 {
     for (int i = 0; i < 17; i++) {
-        reinterpret_cast<tUnknown1EAC20*>(Unknown3E30[i])->func_001EA750();
+        reinterpret_cast<tUnknown1EAC20*>(&Unknown3E30[i])->func_001EA750();
     }
 }
 #endif
@@ -612,7 +558,7 @@ INCLUDE_ASM("_Unknown/tu_001EC068", func_001EE588__14tUnknown1EE3E8);
 void tUnknown1EE3E8::func_001EE588()
 {
     for (int i = 0; i < 17; i++) {
-        reinterpret_cast<tUnknown1EA768*>(Unknown3E30[i])->func_001EA768();
+        reinterpret_cast<tUnknown1EA768*>(&Unknown3E30[i])->func_001EA768();
     }
 }
 #endif
@@ -839,7 +785,7 @@ void tUnknown1EE3E8::func_001EEE40(const float* scale)
     }
     int count = Unknown6614;
     for (int i = 0; i < count; i++) {
-        float* vector = reinterpret_cast<float*>(Unknown3E30[i] + 0x240);
+        float* vector = reinterpret_cast<float*>(reinterpret_cast<char*>(&Unknown3E30[i]) + 0x240);
         vector[0] = v.x;
         vector[1] = v.y;
         vector[2] = v.z;
@@ -1050,7 +996,7 @@ INCLUDE_ASM("_Unknown/tu_001EC068", func_001EF2E0__14tUnknown1EE3E8i);
 #ifdef SKIP_ASM
 char* tUnknown1EE3E8::func_001EF2E0(int index)
 {
-    return Unknown3E30[index];
+    return reinterpret_cast<char*>(&Unknown3E30[index]);
 }
 #endif
 
