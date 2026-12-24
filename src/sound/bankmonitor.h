@@ -1,6 +1,6 @@
-// From the SSX Tricky decomp (GlitcherOG/SSXTrickyDecomp, commit 14b0829, 2026-12-24), copied so that
-// util/menu compiles. Layouts, offsets and placeholder names (func_<addr>, D_<addr>, tu_<addr>,
-// Unknown<addr>) are Tricky's: only what a matching function of this game uses has been checked here.
+// Started from the SSX Tricky decomp's header (GlitcherOG/SSXTrickyDecomp, commit 14b0829, 2026-12-24) and
+// rewritten for this game from sound/bankmonitor (0x1F4E40-0x1F6108): the layouts, the members and the
+// signatures are this game's. The names are Tricky's and SSX 3's.
 #ifndef SOUND_BANKMONITOR_H
 #define SOUND_BANKMONITOR_H
 
@@ -13,15 +13,15 @@ class cBankMonitorInstance;
 class cBankMonitor;
 class cStreamInstance;
 
-// What a monitored instance plays (the SSX 3 decomp's names).
+// What a monitored instance plays (the SSX 3 decomp's names). This game has no MIDI kind: a stream is 2 here.
 enum eMonitorType {
     MONITOR_NONE = 0,
     MONITOR_BANK = 1,
-    MONITOR_MIDI = 2,
-    MONITOR_STREAM = 3,
+    MONITOR_STREAM = 2,
 };
 
-// One sound a bank monitor is tracking. Size 0xB0. The names are SSX 3's.
+// One sound a bank monitor is tracking. Size 0xA0 (Tricky's is 0xB0): there is no external volume, no
+// close-on-end, no volume multiplier and no record of the last pitch, volume and azimuth sent.
 class cBankMonitorInstance {
 public:
     cBankMonitorInstance();
@@ -30,26 +30,25 @@ public:
     bool DonePlaying(); // whether the sound is over, asked of the library that plays this kind of sound
     bool IsFree();
     float DistSq(const t4vect& a, const t4vect& b);
-    int Dist2Vol(int Vol, float Dist, float Vanish);
+    int Dist2Vol(int Vol, float DistSq, float Vanish);
     float Doppler(float Delta, float Time);
+    void SetBank(int Bank, int Patch);
+    void SetStream(cStreamInstance* stream, const char* name, int offset);
+    void SetLastDistance(cBankMonitor* Monitor);
     void PosUpdate(int Azimuth, int Elevation);
+    void PitchUpdate(int Pitch);
     void VolUpdate(int Vol);
     void StopSound();
     void RestartSound(cBankMonitor* Monitor);
     bool CheckActive(cBankMonitor* Monitor, float Dist);
-    void InvalidateDoppler() { mLastDist = -1.0f; }
+    void Update3D(cBankMonitor* Monitor, float Time);
     void Pause();
     void Resume();
-    void SetStream(cStreamInstance* stream, const char* name, int offset);
-    void SetMIDI(char* data, int bank);
-    void PitchUpdate(int Pitch);
-    void Fade(float Duration, int Level, bool ResetMonitor);
-    void func_0021E7E0(int bend); // pitch-bends the sound in mHandle inside a critical section (unnamed)
-    // Whether callback is the one this instance calls.
-    // Runs the instance's callback, then repositions the sound (the controller is the bank monitor).
+    void Fade(float Duration, int Level);
+    // Runs the instance's callback, then repositions the sound (the controller is the bank monitor). Defined in
+    // sound/controller.
     void Update(cController* Monitor, float Time);
-    void Update3D(cBankMonitor* Monitor, float Time);
-    void UpdateVol(int Vol) { mBaseVol = Vol; }
+    void InvalidateDoppler() { mLastDist = -1.0f; }
     int Calls(tSndPlayCallback Callback) { return Callback == mCallback; }
 
     // The setters are inline in SSX 3's PSP build, and retail has no copy of them.
@@ -63,8 +62,6 @@ public:
     void SetViewport(int viewport) { mViewport = viewport; }
     void SetVanish(float vanish) { mVanish = vanish; }
     void SetRadius(float radius) { mRadius = radius; }
-    void SetVolMultiplier(float multiplier) { mVolMultiplier = multiplier; }
-    void SetExternalVol(bool external) { mExternalVol = external; }
     void SetActive(bool active) { mActive = active; }
     // Keeps a copy of the position, for a sound that stays where it started.
     void SetStatic()
@@ -72,14 +69,6 @@ public:
         mConstPos = *mPosition;
         mPosition = &mConstPos;
     }
-    void SetCloseOnEnd(bool closeOnEnd)
-    {
-        if (!mCloseStateLocked) {
-            mCloseOnEnd = closeOnEnd;
-        }
-    }
-    void SetBank(int Bank, int Patch);
-    void SetLastDistance(cBankMonitor* Monitor);
 
     /* 0x00 */ eMonitorType mMonitorType;
     /* 0x04 */ int mHandle;
@@ -87,7 +76,6 @@ public:
     // What to start again, by the kind of sound.
     union {
         /* 0x0C */ int mRestartBank;
-        /* 0x0C */ char* mRestartData; // a MIDI file, by SetMIDI
         /* 0x0C */ cStreamInstance* mStream;
     };
     union {
@@ -96,7 +84,7 @@ public:
     };
     /* 0x50 */ int mRestartOffset; // descriptive name; the offset the stream was queued with, by SetStream
     /* 0x54 */ int mFading;
-    /* 0x58 */ bool mCloseStateLocked;
+    /* 0x58 */ char Unknown58[0x4];
     /* 0x5C */ float mLastDist;
     /* 0x60 */ float* mVolControl;
     /* 0x64 */ int mBaseVol;
@@ -107,45 +95,38 @@ public:
     /* 0x84 */ int mViewport;
     /* 0x88 */ float mVanish;
     /* 0x8C */ float mRadius;
-    /* 0x90 */ float mVolMultiplier;
-    /* 0x94 */ bool mExternalVol;
-    /* 0x98 */ bool mCloseOnEnd;
-    /* 0x9C */ tSndPlayCallback mCallback;
-    /* 0xA4 */ int mLastPitch;
-    /* 0xA8 */ int mLastVolume;
-    /* 0xAC */ int mLastAzimuth;
+    /* 0x90 */ tSndPlayCallback mCallback;
+    /* 0x98 */ char Unknown98[0x8];
 };
 
-// Monitors the sounds played from banks. Only the members used by decompiled code are declared.
+// Monitors the sounds played from banks. In this game the 64 instances are part of the object (Tricky allocates
+// them), which runs from 0x329B0 to 0x351C0.
 class cBankMonitor : public cMonitor {
 public:
-    cBankMonitor(eSOUNDDEF_MODE audioMode);
+    cBankMonitor(int MaxBanks, int numStreams);
     ~cBankMonitor();
 
-    // This game's vtable has three slots here, not Tricky's four: 5 and 6 are pure and 7 is a function of this
-    // class (0x001F6C80), as cStreamSys's vtable (0x002BD3C0) shows; cMusicSys's MusicBeatCallback is slot 8.
-    // Which of Tricky's four they are is not checked: the order below only gives the right count and the two
-    // pure ones first.
+    // Slots 5 and 6 of this game's vtables, both pure here (0x002BC8C0). cController overrides the first and
+    // cBXAudio the second. Tricky's two BANKMONITOR_DestroyAll are not virtual in this game.
     virtual void BANKMONITOR_Update(float Time) = 0; // (SSX 3's name)
-    // Overridden by cBXAudio (SSX 3's name): sets the options' azimuth and elevation, returns the distance
-    // squared.
+    // Sets the options' azimuth and elevation, returns the distance squared (SSX 3's name).
     virtual float Calc3DPos(const cBankMonitorInstance* instance, SNDPLAYOPTS* opts) = 0;
-    virtual void BANKMONITOR_DestroyAll();
-    void BANKMONITOR_DestroyAll(tSndPlayCallback Callback); // destroys the instances that call callback
 
     int FindFreeInstance(int SkipCount);
     // Tracks a sound with the current play options (SSX 3's name); 0 if no instance is free, after stopping the sound.
     cBankMonitorInstance* BANKMONITOR_Create(int Handle, int Vol, eMonitorType Type);
     void BANKMONITOR_Pause();
     void BANKMONITOR_Resume();
+    void BANKMONITOR_FadeOut(int handle, float fadeTime);
     void BANKMONITOR_Destroy(int Index);
-    void BANKMONITOR_FadeOut(int handle, float fadeTime, eMonitorType type);
-    cBankMonitorInstance* BANKMONITOR_GetHandle(int Handle, eMonitorType type);
-    void BANKMONITOR_StopHandle(int Handle, float FadeTime, eMonitorType type);
+    void BANKMONITOR_DestroyAll();
+    void BANKMONITOR_DestroyAll(tSndPlayCallback Callback); // destroys the instances that call callback
+    cBankMonitorInstance* BANKMONITOR_GetHandle(int Handle); // the bank sound's instance, or 0
+    void BANKMONITOR_StopHandle(int Handle);
     int BANKMONITOR_Active(); // how many instances are sounding
     int BANKMONITOR_Used();   // how many instances are not free
     void BANKMONITOR_CameraChange(); // clears the instances' last distances
-    // Inline in SSX 3's header; retail has these copies in the reverse of its order.
+    // Inline in SSX 3's header; retail has these copies at the file's end.
     bool BANKMONITOR_PositionalEnabled();
     bool BANKMONITOR_DopplerEnabled();
     void BANKMONITOR_SetPositional(bool Enable);
@@ -153,11 +134,11 @@ public:
     int BANKMONITOR_Paused();
     cBankMonitorInstance* BANKMONITOR_GetInstance(int Index);
 
-    /* 0x8D0 */ volatile int mReEntry;
-    /* 0x8D4 */ bool mDopplerEnable;
-    /* 0x8D8 */ bool mPositionalEnable;
-    /* 0x8DC */ int mPaused;
-    /* 0x8E0 */ cBankMonitorInstance* mBankMonitorInstance;
+    /* 0x329B0 */ volatile int mReEntry;
+    /* 0x329B4 */ bool mDopplerEnable;
+    /* 0x329B8 */ bool mPositionalEnable;
+    /* 0x329BC */ int mPaused;
+    /* 0x329C0 */ cBankMonitorInstance mBankMonitorInstance[64]; // ends at 0x351C0
 };
 
 #endif /* SOUND_BANKMONITOR_H */

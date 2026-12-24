@@ -6,7 +6,7 @@
 
 #include "common.h"
 #include "snd.h"
-#include "sound/midisys.h"
+#include "sound/asyncsys.h"
 
 // One playing audio stream (SSX 3's cStreamInstance, whose functions these are). This game's version is 0x5C
 // bytes: the file name is 0x40 long and there is no memory type. Against Tricky's it has no IsBufferFilled,
@@ -47,9 +47,9 @@ public:
 };
 
 // The streaming system, the base of cSpeechSys. Only the members used by decompiled code are declared.
-class cStreamSys : public cMidiSys {
+class cStreamSys : public cAsyncSys {
 public:
-    cStreamSys(int MaxBanks, int numStreams, eSOUNDDEF_MODE audioMode);
+    cStreamSys(int MaxBanks, int numStreams);
     ~cStreamSys();
     // Everything from here on forwards to the stream's instance and does nothing without one (SSX 3's names).
     void STREAM_CreateInstance(int stream, int memflags, int size);
@@ -74,9 +74,7 @@ public:
     int STREAM_GetHandle(int stream);
     cStreamInstance* STREAM_GetInstance(int stream);
 
-    // This game's offsets (checked in sound/streamsys's constructor and sound/musicsys). Tricky's members of
-    // cBankSys and cMidiSys end at 0x351D4 here: what fills the 0x16C bytes up to mNumStreams is not checked.
-    char Unknown351D4[0x16C];
+    // This game's offsets (checked in sound/streamsys's constructor and sound/musicsys).
     /* 0x35340 */ int mNumStreams;
     /* 0x35344 */ cStreamInstance** mStreamInstance; // "StreamArray"
 };

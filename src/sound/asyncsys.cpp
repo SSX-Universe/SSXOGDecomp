@@ -1,0 +1,202 @@
+#include "common.h"
+#ifdef SKIP_ASM
+#pragma implementation "asyncsys.h"
+#endif
+#include "realmem.h"
+#include "string.h"
+#include "sound/asyncsys.h"
+
+// The asynchronous file loader (bx/asyncbigfile). func_00235B58 starts a load of a file into a buffer and
+// func_00235E28 gives a load's state (unnamed here).
+extern "C" {
+int func_00235B58(const char* name, void* buffer, int size);
+int func_00235E28(int handle);
+}
+void ASYNCFILE_cancel(int handle);
+void ASYNCFILE_release(int handle, void** address, int* size);
+
+// A block for asynchronous loads, allocated by func_001F34D8 (unnamed).
+extern void* D_002C5BBC;
+
+INCLUDE_ASM("sound/asyncsys", __9cAsyncSysii);
+#ifdef SKIP_ASM
+cAsyncSys::cAsyncSys(int MaxBanks, int numStreams)
+    : cBankSys(MaxBanks, numStreams), mBusy(0), mFileIndex(0), mBankID(4), mFilenameIndex(4), mBufferPtr(4),
+      mBufferSize(4)
+{
+}
+#endif
+
+INCLUDE_ASM("sound/asyncsys", _$_9cAsyncSys);
+#ifdef SKIP_ASM
+cAsyncSys::~cAsyncSys()
+{
+}
+#endif
+
+INCLUDE_ASM("sound/asyncsys", func_001F34D8__Fi);
+#ifdef SKIP_ASM
+void func_001F34D8(int size)
+{
+    D_002C5BBC = REAL__MEM_alloc("AsyncData", size, 0x10);
+}
+#endif
+
+INCLUDE_ASM("sound/asyncsys", ASYNCSYS_StartLoad__9cAsyncSys);
+#ifdef SKIP_ASM
+// Starts the next queued load, if none is in progress.
+void cAsyncSys::ASYNCSYS_StartLoad()
+{
+    if (!mBusy && !mBankID.Empty()) {
+        mBusy = 1;
+        ASYNCSYS_OnBeginAsyncLoad(mBankID.Peek());
+        mHandle = func_00235B58(mFilename[mFilenameIndex.Peek()], (void*)mBufferPtr.Peek(), mBufferSize.Peek());
+    }
+}
+#endif
+
+INCLUDE_ASM("sound/asyncsys", ASYNCSYS_QueueLoad__9cAsyncSysPciPvi);
+#ifdef SKIP_ASM
+void cAsyncSys::ASYNCSYS_QueueLoad(char* pFilename, int bankID, void* buffer, int size)
+{
+    if (cBankManager::mBank[bankID].mBankStatus == LOADING) {
+        return;
+    }
+    D_002C5778->Unknown_2(
+        mBankID.Used() == mFilenameIndex.Used() && mBankID.Used() == mBufferPtr.Used() &&
+            mBankID.Used() == mBufferSize.Used(),
+        "mBankID.Used() == mFilenameIndex.Used() && mBankID.Used() == mBufferPtr.Used() && mBankID.Used() == "
+        "mBufferSize.Used()",
+        "source/sound/newsound/asyncsys.cpp", 60);
+    D_002C5778->Unknown_2(!mBankID.Full(), "!mBankID.Full()", "source/sound/newsound/asyncsys.cpp", 61);
+    D_002C5778->Unknown_2(!mFilenameIndex.Full(), "!mFilenameIndex.Full()", "source/sound/newsound/asyncsys.cpp",
+                          62);
+    D_002C5778->Unknown_2(!mBufferPtr.Full(), "!mBufferPtr.Full()", "source/sound/newsound/asyncsys.cpp", 63);
+    D_002C5778->Unknown_2(!mBufferSize.Full(), "!mBufferSize.Full()", "source/sound/newsound/asyncsys.cpp", 64);
+    BANK_UnLoad(bankID);
+    ASYNCSYS_OnBeginAsyncLoad(bankID);
+    mBankID.Push(bankID);
+    libc__strcpy_newlib_(mFilename[mFileIndex], pFilename);
+    mFilenameIndex.Push(mFileIndex++);
+    mBufferPtr.Push((int)buffer);
+    mBufferSize.Push(size);
+    if (mFileIndex >= 4) {
+        mFileIndex = 0;
+    }
+    ASYNCSYS_StartLoad();
+}
+#endif
+
+INCLUDE_ASM("sound/asyncsys", ASYNCSYS_CancelCurrent__9cAsyncSys);
+#ifdef SKIP_ASM
+// Cancels the load in progress and starts the next one.
+void cAsyncSys::ASYNCSYS_CancelCurrent()
+{
+    if (mBusy) {
+        ASYNCFILE_cancel(mHandle);
+        BANK_UnLoad(mBankID.Pop());
+        mFilenameIndex.Pop();
+        mBufferPtr.Pop();
+        mBufferSize.Pop();
+        mBusy = 0;
+        ASYNCSYS_StartLoad();
+    }
+}
+#endif
+
+INCLUDE_ASM("sound/asyncsys", ASYNCSYS_Cancel__9cAsyncSysi);
+#ifdef SKIP_ASM
+// Cancels a bank's load, in progress or queued.
+void cAsyncSys::ASYNCSYS_Cancel(int bankID)
+{
+    if (mBusy && mBankID.Peek() == bankID) {
+        ASYNCFILE_cancel(mHandle);
+        BANK_UnLoad(bankID);
+        mBusy = 0;
+    }
+    for (int i = mBankID.Used(); i > 0; i--) {
+        int id = mBankID.Pop();
+        if (id == bankID) {
+            mFilenameIndex.Pop();
+            mBufferPtr.Pop();
+            mBufferSize.Pop();
+        } else {
+            mBankID.Push(id);
+            mFilenameIndex.Push(mFilenameIndex.Pop());
+            mBufferPtr.Push(mBufferPtr.Pop());
+            mBufferSize.Push(mBufferSize.Pop());
+        }
+    }
+    if (!mBusy) {
+        ASYNCSYS_StartLoad();
+    }
+}
+#endif
+
+INCLUDE_ASM("sound/asyncsys", ASYNCSYS_Update__9cAsyncSys);
+#ifdef SKIP_ASM
+// Hands a finished load to its bank and starts the next one.
+void cAsyncSys::ASYNCSYS_Update()
+{
+    if (mBusy) {
+        int status = func_00235E28(mHandle);
+        if (status != 0) {
+            if (status > 0 && status == 1) {
+                void* Address = 0;
+                int Size = 0;
+                ASYNCFILE_release(mHandle, &Address, &Size);
+                D_002C5778->Unknown_2(Address && Size, "Address && Size", "source/sound/newsound/asyncsys.cpp", 158);
+                D_002C5778->Unknown_2(Size <= mBufferSize.Peek(), "Size <= mBufferSize.Peek()",
+                                      "source/sound/newsound/asyncsys.cpp", 159);
+                if (Address && Size) {
+                    ASYNCSYS_OnEndAsyncLoad(mBankID.Pop(), Address, Size);
+                } else {
+                    BANK_UnLoad(mBankID.Pop());
+                }
+                mFilenameIndex.Pop();
+                mBufferPtr.Pop();
+                mBufferSize.Pop();
+                mBusy = 0;
+                ASYNCSYS_StartLoad();
+            } else {
+                ASYNCSYS_CancelCurrent();
+            }
+        }
+    }
+}
+#endif
+
+// The copies of the header's inline functions.
+INCLUDE_ASM("sound/asyncsys", ASYNCSYS_Busy__9cAsyncSys);
+
+INCLUDE_ASM("sound/asyncsys", _$_11cCircBuffer);
+
+INCLUDE_ASM("sound/asyncsys", func_001F43C0__FPv);
+#ifdef SKIP_ASM
+// The same code as operator delete (the block goes back to the pool it lies in). Nothing in this file calls
+// either copy: the destructors call __builtin_delete and __builtin_vec_delete.
+void func_001F43C0(void* block)
+{
+    if (isInPool(&D_00298590, block)) {
+        func_002108C0(&D_00298590, block);
+    } else if (isInPool(&D_0028AC20, block)) {
+        func_002108C0(&D_0028AC20, block);
+    } else {
+        REAL__MEM_free(block);
+    }
+}
+#endif
+
+INCLUDE_ASM("sound/asyncsys", func_001F4428__FPv);
+#ifdef SKIP_ASM
+void func_001F4428(void* block)
+{
+    if (isInPool(&D_00298590, block)) {
+        func_002108C0(&D_00298590, block);
+    } else if (isInPool(&D_0028AC20, block)) {
+        func_002108C0(&D_0028AC20, block);
+    } else {
+        REAL__MEM_free(block);
+    }
+}
+#endif

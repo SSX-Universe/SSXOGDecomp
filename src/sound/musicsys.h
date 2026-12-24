@@ -76,7 +76,7 @@ public:
 // fades); this game's has the parser, the song names, the played-songs mask and the buffer loop banks load into.
 class cMusicSys : public cStreamSys {
 public:
-    cMusicSys(int MaxBanks, int numStreams, eSOUNDDEF_MODE audioMode);
+    cMusicSys(int MaxBanks, int numStreams);
     ~cMusicSys();
     void func_00206A00(const char* section); // marks the songs the section of musicmap.inf lists as played
     void MUSIC_Play(const char* name, int bank, float* volControl); // plays a song by name (SSX 3's name)
@@ -114,7 +114,8 @@ public:
     int MUSIC_GetStreamHandle(); // -1 without a song
     cMusicStream* MUSIC_Current();
 
-    /* 0x35348 */ int Unknown35348[2];
+    // (cStreamSys ends at 0x35348; the bank monitor instances' vectors align every class of the chain to 16
+    // bytes, so the members start at 0x35350 and cSpeechSys's at 0x8B6C0.)
     /* 0x35350 */ FileParser mParser; // reads data/config/music.inf
     /* 0x35B5C */ char mBasePath[0x20]; // the music directory (SSX 3's name)
     /* 0x35B7C */ char SongNames[32][0x20];
@@ -123,7 +124,6 @@ public:
     /* 0x35F84 */ int PlayedSongMask; // one bit per song
     /* 0x35F88 */ cMusicStream* mSongInstance;
     /* 0x35F8C */ char mLoopBank[0x55730]; // where a song's loop bank is loaded (descriptive name)
-    /* 0x8B6BC */ int Unknown8B6BC; // cSpeechSys's members start at 0x8B6C0
 };
 
 // The one music system (set by its constructor).

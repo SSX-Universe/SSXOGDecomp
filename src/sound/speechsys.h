@@ -32,7 +32,7 @@ struct tSpeechSample {
 // The speech system. The two channels' instances are part of the object here (Tricky allocates the array).
 class cSpeechSys : public cMusicSys {
 public:
-    cSpeechSys(int MaxBanks, int numStreams, eSOUNDDEF_MODE audioMode);
+    cSpeechSys(int MaxBanks, int numStreams);
     ~cSpeechSys();
     // Slot 9, filled by the audio layer above: plays a file on a stream. (Tricky's PlayPositional, slot 14 there,
     // also takes a position, a pointer and a radius.)

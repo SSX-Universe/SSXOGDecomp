@@ -45,7 +45,9 @@ public:
 // library itself, on the 0x32000 bytes the object begins with.
 class cSoundSys {
 public:
-    cSoundSys(eSOUNDDEF_MODE mode);
+    // Every constructor of the chain takes the same two arguments and hands them down unchanged: cBXAudio is
+    // made with (7, 4) and no third argument, so there is no Tricky-style audio mode here.
+    cSoundSys(int MaxBanks, int numStreams);
     virtual ~cSoundSys();
     // The assertion handler: sound/musicsys calls it with the test's result, its text
     // ("FILE_size(filename) <= MAXMPFSIZE"), the source file and the line. (Unnamed.)

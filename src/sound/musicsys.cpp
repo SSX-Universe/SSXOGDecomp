@@ -101,13 +101,13 @@ INCLUDE_ASM("sound/musicsys", _$_12cMusicStream);
 #ifdef SKIP_ASM
 cMusicStream::~cMusicStream()
 {
-    D_002C5BC8->func_001F3C98(mBank);
+    D_002C5BC8->ASYNCSYS_Cancel(mBank);
     func_002281C0(mHandle);
     if (mpStreamBuffer) {
         delete[] mpStreamBuffer;
     }
     if (mBank >= 0) {
-        D_002C5BC8->func_001F4AE8(mBank);
+        D_002C5BC8->BANK_UnLoad(mBank);
     }
 }
 #endif
@@ -322,12 +322,12 @@ void cMusicStream::ApplyDelay(cMusicSys* sys)
 }
 #endif
 
-INCLUDE_ASM("sound/musicsys", __9cMusicSysii14eSOUNDDEF_MODE);
+INCLUDE_ASM("sound/musicsys", __9cMusicSysii);
 #ifdef SKIP_ASM
 // 98.6%: the parser's first rewind keeps its pointer in $v1 where retail has $v0 (two instructions).
 // Reads the music directory and the song names from music.inf.
-cMusicSys::cMusicSys(int MaxBanks, int numStreams, eSOUNDDEF_MODE audioMode)
-    : cStreamSys(MaxBanks, numStreams, audioMode), mParser("data/config/music.inf", 0x10)
+cMusicSys::cMusicSys(int MaxBanks, int numStreams)
+    : cStreamSys(MaxBanks, numStreams), mParser("data/config/music.inf", 0x10)
 {
     mNumSongs = 0;
     CurrentSong = 0;
@@ -598,7 +598,7 @@ void cMusicSys::MUSIC_LoadLoopBank()
             int index = stream->GetRandomBank();
             char path[0x100];
             func_0025B630(path, "%s%s", mBasePath, mSongInstance->mLoopData[index]);
-            func_001F3640(path, bank, mLoopBank, sizeof(mLoopBank));
+            ASYNCSYS_QueueLoad(path, bank, mLoopBank, sizeof(mLoopBank));
         }
     }
 }

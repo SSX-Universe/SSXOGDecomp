@@ -1,6 +1,5 @@
-// From the SSX Tricky decomp (GlitcherOG/SSXTrickyDecomp, commit 14b0829, 2026-12-24), copied so that
-// util/menu compiles. Layouts, offsets and placeholder names (func_<addr>, D_<addr>, tu_<addr>,
-// Unknown<addr>) are Tricky's: only what a matching function of this game uses has been checked here.
+// Started from the SSX Tricky decomp's header (GlitcherOG/SSXTrickyDecomp, commit 14b0829, 2026-12-24) and
+// rewritten for this game from sound/banksys (0x1F6140-0x1F7358): the layout and the members are this game's.
 #ifndef SOUND_BANKSYS_H
 #define SOUND_BANKSYS_H
 
@@ -10,16 +9,15 @@
 #include "common.h"
 #include "sound/bankmanager.h"
 
-// Picks the sound bank and patch per play-options level. Tricky's chain has it between cBankManager and cMidiSys,
-// with the vtable pointer at 0x4 like every class of the chain. Only the members used by decompiled code are
-// declared.
+// Picks the sound bank and patch per play-options level. In this game the two arrays are part of the object
+// (Tricky allocates them) and the class sits between cBankManager and cAsyncSys.
 class cBankSys : public cBankManager {
 public:
-    cBankSys(int MaxBanks, eSOUNDDEF_MODE audioMode);
+    cBankSys(int MaxBanks, int numStreams);
     ~cBankSys();
-    // SSX 3's name; its body is SFX_Begin then SFX_End: opens a level of play options for the bank's patch and
-    // plays it, returning the sound's handle. Tricky's slot 12; this game's vtables have no slot for it.
-    int SFX_Play2D(int Bank, int Patch);
+    // SSX 3's name; opens a level of play options for the bank's patch and plays it, returning the sound's
+    // handle. Slot 7 of this game's vtables; cBXAudio overrides it.
+    virtual int SFX_Play2D(int Bank, int Patch);
     int SFX_Play2DVol(int Bank, int Patch, int Vol); // SFX_Play2D at a volume (SSX 3's name)
     // Set the current level's bank and patch (SSX 3's names, like SFX_Begin's).
     void SFX_Bank(int Bank) { mBank[mInst] = Bank; }
@@ -34,8 +32,9 @@ public:
     // in mPtr (SSX 3's name).
     int Play2DCallback(cMonitorInstance* Inst);
 
-    /* 0xA40 */ int* mBank; // the bank of each play-options level ("mBank" is its allocation tag)
-    /* 0xA44 */ int* mPatch; // the patch of each level
+    // (cBankManager ends at 0x351C8; the instances' vectors align every class of the chain to 16 bytes.)
+    /* 0x351D0 */ int mBank[4];  // the bank of each play-options level
+    /* 0x351E0 */ int mPatch[4]; // the patch of each level
 };
 
 inline void cBankSys::SFX_Begin()
@@ -57,6 +56,6 @@ inline void cBankSys::SFX_Begin(int Bank, int Patch)
 }
 
 // The one cBankSys, set by its constructor.
-extern cBankSys* D_00342C48;
+extern cBankSys* D_002C5BC0;
 
 #endif /* SOUND_BANKSYS_H */

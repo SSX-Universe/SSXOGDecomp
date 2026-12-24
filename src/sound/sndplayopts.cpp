@@ -5,13 +5,13 @@
 #include "realmem.h"
 #include "sound/sndplayopts.h"
 
-INCLUDE_ASM("sound/sndplayopts", __12cSndPlayOpts14eSOUNDDEF_MODE);
+INCLUDE_ASM("sound/sndplayopts", __12cSndPlayOptsii);
 #ifdef SKIP_ASM
 // 95.7%: the same instructions with $v0 and $v1 exchanged from the first read of mInst on (and the vtable's
 // address in $a0 for retail's $v1), which swaps the two zero stores of mPosition and mPosStatic.
 // Takes the sound library's defaults as the class's own.
-cSndPlayOpts::cSndPlayOpts(eSOUNDDEF_MODE mode)
-    : cSoundSys(mode), mInst(-1)
+cSndPlayOpts::cSndPlayOpts(int MaxBanks, int numStreams)
+    : cSoundSys(MaxBanks, numStreams), mInst(-1)
 {
     OPTS_Open();
     OPTS_LibDefault();

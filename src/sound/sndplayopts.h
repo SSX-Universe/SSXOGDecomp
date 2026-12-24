@@ -32,7 +32,7 @@ struct cDelayOpts {
 // setters work on two bytes of SNDPLAYOPTS that Tricky's class leaves alone. The names are Tricky's and SSX 3's.
 class cSndPlayOpts : public cSoundSys {
 public:
-    cSndPlayOpts(eSOUNDDEF_MODE mode);
+    cSndPlayOpts(int MaxBanks, int numStreams);
     ~cSndPlayOpts();
     // Every member from here on is inline and works on the current level.
     int OPTS_Instance() { return mInst; }
