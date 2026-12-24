@@ -1,106 +1,684 @@
 #include "common.h"
+#ifdef SKIP_ASM
+#include "bx/appman.h"
+#include "eeasm.h"
+#include "main/game.h"
+#include "math/eamath.h"
+#include "math/vector.h"
+#include "math/vu0micro.h"
+#include "realmem.h"
+#include "render/bxps2tex.h"
+#include "render/ps2intc.h"
+#include "render/unknown295e90.h"
+
+extern "C" {
+int iSignalSema(int id);
+int DisableIntc(int cause);
+int RemoveIntcHandler(int cause, int id);
+void FlushCache(int operation);
+void func_00265110(int cause);
+void func_00264310(int channel, int id);
+void func_00264430(int thread);
+void func_002643F0(int thread);
+void func_002645F0(int semaphore);
+void func_00264600(int semaphore);
+void func_00264620(int semaphore);
+void func_001D3828(cPS2DrawStateMan* states, int* state);
+void func_001D3530(cPS2DrawStateMan* states, tDrawMatrix* matrix);
+void func_002456B8(tDrawMatrix* out, const tDrawMatrix* a, const tDrawMatrix* b);
+int func_0025B630(char* out, const char* format, ...); // sprintf
+}
+
+int func_001C2F98(int width, int height, int frameFormat, int zFormat);
+
+extern tUnknown2913B0Mode D_002962A8[];
+extern const char D_002B70C0[];
+extern const char D_002B73B0[];
+extern tDrawMatrix* D_00296264;
+
+// A display mode's numbers, after its name (descriptive names).
+struct tModeNumbers {
+    char Name[0x80];
+    int Width;
+    int Height;
+    int FrameFormat;
+    int ZFormat;
+    int Interlaced;
+};
+
+// An entry of a view's queue (descriptive names). Size 0x100.
+struct tDepthEntry {
+    int Value;
+    char Unknown04[8];
+    float Depth;
+    char Unknown10[0xF0];
+};
+
+// Descriptive name: clips the box through the matrix on VU0: 1 when it is outside, else 2 or 0 by the micro code's
+// other result.
+static inline int clipBox(const t4Vector& min, const t4Vector& max, const t4Matrix& matrix)
+{
+    int vi1;
+    int vi2;
+    vu0Micro320(min, max, matrix, vi1, vi2);
+    int result = 1;
+    if (vi2 == 0) {
+        result = vi1 != 0 ? 2 : 0;
+    }
+    return result;
+}
+#endif
 
 INCLUDE_ASM("render/ps2graphicsman", func_001C2850__14cUnknown2913B0);
 
 INCLUDE_ASM("render/ps2graphicsman", func_001C2EE8__14cUnknown2913B0);
+#ifdef SKIP_ASM
+void cUnknown2913B0::func_001C2EE8()
+{
+    DisableIntc(2);
+    RemoveIntcHandler(2, Unknown2A0);
+    func_00265110(1);
+    func_00264310(0, Unknown2A4);
+    func_00264430(Unknown2B0);
+    func_002643F0(Unknown2B0);
+    func_002645F0(Unknown2A8);
+    func_002645F0(Unknown2AC);
+    TexMan->Purge();
+    delete TexMan;
+    Unknown08->func_001D2F50();
+    delete Unknown08;
+    D_00296620.func_001CF540();
+    if (Unknown1450) {
+        delete[] Unknown1450;
+    }
+    func_001CB5F0();
+}
+#endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001C2F98);
+INCLUDE_ASM("render/ps2graphicsman", func_001C2F98__Fiiii);
+#ifdef SKIP_ASM
+// The number of 2 Kbyte pages a frame and its z buffer take, in 32-byte units (descriptive account).
+int func_001C2F98(int width, int height, int frameFormat, int zFormat)
+{
+    int columns = (width + 0x3F) >> 6;
+    int frame = 0;
+    switch (frameFormat) {
+    case 0x00:
+    case 0x01:
+    case 0x30:
+    case 0x31:
+        frame = columns * ((height + 0x1F) >> 5);
+        break;
+    case 0x02:
+    case 0x0A:
+    case 0x32:
+    case 0x3A:
+        frame = columns * ((height + 0x3F) >> 6);
+        break;
+    }
+    int depth = 0;
+    if (zFormat >= 0x30) {
+        if (zFormat < 0x32) {
+            depth = columns * ((height + 0x1F) >> 5);
+        } else if (zFormat == 0x32 || zFormat == 0x3A) {
+            depth = columns * ((height + 0x3F) >> 6);
+        }
+    }
+    return (frame * 2 + depth) << 5;
+}
+#endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001C3048);
+INCLUDE_ASM("render/ps2graphicsman", func_001C3048__14cUnknown2913B0);
+#ifdef SKIP_ASM
+void cUnknown2913B0::func_001C3048()
+{
+    NumDisplayModes = 6;
+    DisplayModes = D_002962A8;
+    for (int i = 0; i < NumDisplayModes; i++) {
+        tModeNumbers* mode = reinterpret_cast<tModeNumbers*>(&D_002962A8[i]);
+        int bits = mode->FrameFormat == 2 ? 0x10 : mode->FrameFormat == 1 ? 0x18 : 0x20;
+        float megabytes = static_cast<float>(func_001C2F98(mode->Width, mode->Height, mode->FrameFormat, mode->ZFormat)
+                                             << 8)
+                          * (1.0f / 1024.0f);
+        func_0025B630(D_002962A8[i].Name, D_002B70C0, mode->Width, mode->Height, bits, megabytes);
+    }
+}
+#endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001C3160);
+INCLUDE_ASM("render/ps2graphicsman", func_001C3160__14cUnknown2913B0i);
+#ifdef SKIP_ASM
+void cUnknown2913B0::func_001C3160(int index)
+{
+    ASSERT(index >= 0 && index < NumDisplayModes);
+    if (DisplayMode != index) {
+        tModeNumbers* mode = reinterpret_cast<tModeNumbers*>(&DisplayModes[index]);
+        func_001C3630(mode->Width, mode->Height, mode->FrameFormat, mode->ZFormat, 0, mode->Interlaced != 0, 0);
+        DisplayMode = index;
+        func_001C4EF0();
+    }
+}
+#endif
 
 INCLUDE_ASM("render/ps2graphicsman", func_001C31F8);
 
-INCLUDE_ASM("render/ps2graphicsman", func_001C35D0);
+INCLUDE_ASM("render/ps2graphicsman", IsZFormatCompatible__14cUnknown2913B0ii);
+#ifdef SKIP_ASM
+// GS formats: 32-, 24- and 16S-bit colour go with a 32-, 24- or 16S-bit z buffer, 16-bit colour with a 16-bit one.
+int cUnknown2913B0::IsZFormatCompatible(int frameFormat, int zFormat)
+{
+    switch (frameFormat) {
+    case 0x00:
+    case 0x01:
+    case 0x0A:
+    case 0x30:
+    case 0x31:
+    case 0x3A:
+        if (zFormat == 0x30 || zFormat == 0x31 || zFormat == 0x3A) {
+            return 1;
+        }
+        break;
+    case 0x02:
+    case 0x32:
+        if (zFormat == 0x32) {
+            return 1;
+        }
+        break;
+    }
+    return 0;
+}
+#endif
 
 INCLUDE_ASM("render/ps2graphicsman", func_001C3630);
 
-INCLUDE_ASM("render/ps2graphicsman", func_001C3910);
+INCLUDE_ASM("render/ps2graphicsman", GSInterruptHandler__FiPvT1);
+#ifdef SKIP_ASM
+// The start of a vertical blank (interrupt 2); arg is the manager.
+int GSInterruptHandler(int cause, void* arg, void* addr)
+{
+    if (cause != 2) {
+        EE_BREAK(0, 0);
+    }
+    static_cast<cUnknown2913B0*>(arg)->func_001C3948();
+    EE_SYNC();
+    EE_EI();
+    return 1;
+}
+#endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001C3948);
+INCLUDE_ASM("render/ps2graphicsman", func_001C3948__14cUnknown2913B0);
+#ifdef SKIP_ASM
+void cUnknown2913B0::func_001C3948()
+{
+    Unknown29C++;
+    if (Unknown280 == 4 && Unknown29C >= Unknown298) {
+        Unknown280 = 5;
+        Unknown29C = 0;
+        iSignalSema(Unknown2A8);
+    }
+}
+#endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001C3990);
+INCLUDE_ASM("render/ps2graphicsman", DMAInterruptHandler__FiPvT1);
+#ifdef SKIP_ASM
+// The end of a transfer on DMA channel 1 (VIF1); arg is the manager.
+int DMAInterruptHandler(int channel, void* arg, void* addr)
+{
+    if (channel != 1) {
+        EE_BREAK(0, 0);
+    }
+    static_cast<cUnknown2913B0*>(arg)->func_001C39C8();
+    EE_SYNC();
+    EE_EI();
+    return 1;
+}
+#endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001C39C8);
+INCLUDE_ASM("render/ps2graphicsman", func_001C39C8__14cUnknown2913B0);
+#ifdef SKIP_ASM
+void cUnknown2913B0::func_001C39C8()
+{
+    if (Unknown280 == 1) {
+        Unknown280 = 2;
+        iSignalSema(Unknown2A8);
+    } else if (Unknown280 == 3) {
+        Unknown280 = 4;
+    }
+}
+#endif
 
 INCLUDE_ASM("render/ps2graphicsman", func_001C3A08__14cUnknown2913B0);
+#ifdef SKIP_ASM
+int cUnknown2913B0::func_001C3A08()
+{
+    if (Unknown284[Unknown1468] == 0 || Unknown284[Unknown1468] == 1) {
+        if (Unknown284[Unknown1468] == 0) {
+            Unknown284[Unknown1468] = 1;
+        }
+        return 1;
+    }
+    return 0;
+}
+#endif
 
 INCLUDE_ASM("render/ps2graphicsman", func_001C3A58__14cUnknown2913B0);
+#ifdef SKIP_ASM
+int cUnknown2913B0::func_001C3A58() { return Unknown280 == 0; }
+#endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001C3A68);
+INCLUDE_ASM("render/ps2graphicsman", func_001C3A68__FPv);
+#ifdef SKIP_ASM
+// The kick thread's entry.
+void func_001C3A68(void* graphics)
+{
+    static_cast<cUnknown2913B0*>(graphics)->func_001C3A88();
+}
+#endif
 
 INCLUDE_ASM("render/ps2graphicsman", func_001C3A88);
 
 INCLUDE_ASM("render/ps2graphicsman", func_001C3BF0);
 
-INCLUDE_ASM("render/ps2graphicsman", func_001C4518);
+INCLUDE_ASM("render/ps2graphicsman", func_001C4518__14cUnknown2913B0iiiiii);
+#ifdef SKIP_ASM
+int cUnknown2913B0::func_001C4518(int a, int b, int c, int d, int e, int f)
+{
+    int first = 0;
+    int second = 0;
+    switch (e) {
+    case 0:
+        first = Unknown278 << 5;
+        break;
+    case 1:
+        first = Unknown27C << 5;
+        break;
+    case 2:
+        first = Unknown12C4[0];
+        break;
+    }
+    switch (f) {
+    case 0:
+        second = Unknown278 << 5;
+        break;
+    case 1:
+        second = Unknown27C << 5;
+        break;
+    case 2:
+        second = Unknown12C4[0];
+        break;
+    }
+    func_001C45E8(first, second, c, d, Unknown240, Unknown248, a, b);
+    return 1;
+}
+#endif
 
 INCLUDE_ASM("render/ps2graphicsman", func_001C45E8);
 
 INCLUDE_ASM("render/ps2graphicsman", func_001C4720);
 
-INCLUDE_ASM("render/ps2graphicsman", func_001C4A18);
+INCLUDE_ASM("render/ps2graphicsman", func_001C4A18__14cUnknown2913B0iiiii);
+#ifdef SKIP_ASM
+int cUnknown2913B0::func_001C4A18(int a, int b, int c, int d, int e)
+{
+    FlushCache(0);
+    func_001C4AB0(e, Unknown278 << 5, c, d, Unknown240, Unknown248, a, b);
+    return 1;
+}
+#endif
 
 INCLUDE_ASM("render/ps2graphicsman", func_001C4AB0);
 
 INCLUDE_ASM("render/ps2graphicsman", func_001C4CA0__14cUnknown2913B0);
+#ifdef SKIP_ASM
+// Ends the frame: closes the packet, waits for the other buffer and swaps them.
+void cUnknown2913B0::func_001C4CA0()
+{
+    unsigned long* start = VifPtr;
+    Unknown08->func_001D3AA0(VifPtr);
+    ASSERT((VifPtr - Unknown145C) <= 0x331F0);
+    FlushCache(0);
+    func_00264620(Unknown2AC);
+    Unknown290 = Unknown1468;
+    Unknown294 = start;
+    Unknown284[Unknown290] = 2;
+    func_00264600(Unknown2AC);
+    func_00264600(Unknown2A8);
+    Unknown1468 = Unknown1468 == 0;
+    VifPtr = Unknown145C = reinterpret_cast<unsigned long*>(Unknown1464 + Unknown1468 * 0x198F80);
+    func_001C50B8();
+    Unknown08->func_001D2F98();
+    TexMan->func_001D21D0();
+    D_00296620.func_001CF5A8();
+}
+#endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001C4D88);
+INCLUDE_ASM("render/ps2graphicsman", func_001C4D88__14cUnknown2913B0i);
+#ifdef SKIP_ASM
+void cUnknown2913B0::func_001C4D88(int index)
+{
+    unsigned long* start = VifPtr;
+    TexMan->AddFrameTargetPacket(index, VifPtr);
+    unsigned long* end = VifPtr;
+    VifPtr = end + 2;
+    Unknown08->func_001D39E8(start, end, 0);
+}
+#endif
 
 INCLUDE_ASM("render/ps2graphicsman", func_001C4DD8);
+#ifdef SKIP_ASM
+// A free function here: ai/boarderrender's declaration of the member has one argument.
+extern "C" void func_001C4DD8(cUnknown2913B0* graphics, int textureId, const tARGB& colour)
+{
+    unsigned long* start = graphics->VifPtr;
+    D_00295E90.func_0011ECD8(textureId, 1);
+    graphics->TexMan->AddClearPacket(textureId, colour, graphics->VifPtr);
+    unsigned long* end = graphics->VifPtr;
+    graphics->VifPtr = end + 2;
+    graphics->Unknown08->func_001D39E8(start, end, 1);
+}
+#endif
 
 INCLUDE_ASM("render/ps2graphicsman", func_001C4E58__14cUnknown2913B0PviiiiPCcT1ii);
+#ifdef SKIP_ASM
+int cUnknown2913B0::func_001C4E58(void* pixels, int width, int height, int mipmaps, int bits, const char* name,
+                                  void* palette, int one, int type)
+{
+    return TexMan->AddTexture(static_cast<char*>(pixels), width, height, mipmaps, bits, name,
+                              static_cast<char*>(palette), one, static_cast<eGMTexLockType>(type));
+}
+#endif
 
 INCLUDE_ASM("render/ps2graphicsman", func_001C4E88__14cUnknown2913B0iii);
+#ifdef SKIP_ASM
+int cUnknown2913B0::func_001C4E88(int width, int height, int one)
+{
+    return TexMan->AddLockedFrameTexture(width, height, one);
+}
+#endif
 
 INCLUDE_ASM("render/ps2graphicsman", func_001C4EA8__14cUnknown2913B0i);
+#ifdef SKIP_ASM
+short cUnknown2913B0::func_001C4EA8(int textureId)
+{
+    char* manager = reinterpret_cast<char*>(TexMan);
+    ASSERT(textureId < *reinterpret_cast<int*>(manager + 0x3C));
+    return *reinterpret_cast<int*>(*reinterpret_cast<char**>(manager + 0x28) + textureId * 0x58 + 0x10);
+}
+#endif
 
 INCLUDE_ASM("render/ps2graphicsman", func_001C4EC8__14cUnknown2913B0i);
+#ifdef SKIP_ASM
+short cUnknown2913B0::func_001C4EC8(int textureId)
+{
+    char* manager = reinterpret_cast<char*>(TexMan);
+    ASSERT(textureId < *reinterpret_cast<int*>(manager + 0x3C));
+    return *reinterpret_cast<int*>(*reinterpret_cast<char**>(manager + 0x28) + textureId * 0x58 + 0x18);
+}
+#endif
 
 INCLUDE_ASM("render/ps2graphicsman", func_001C4EE8__14cUnknown2913B0i);
+#ifdef SKIP_ASM
+void cUnknown2913B0::func_001C4EE8(int flags) { TexMan->func_001D2210(flags); }
+#endif
 
 INCLUDE_ASM("render/ps2graphicsman", func_001C4EF0__14cUnknown2913B0);
+#ifdef SKIP_ASM
+void cUnknown2913B0::func_001C4EF0()
+{
+    TexMan->func_001D0DF8(Unknown12C4[0], Unknown12C4[1], Unknown12C4[2], Unknown12C4[3]);
+}
+#endif
 
 INCLUDE_ASM("render/ps2graphicsman", func_001C4F10__14cUnknown2913B0);
+#ifdef SKIP_ASM
+void cUnknown2913B0::func_001C4F10()
+{
+    Unknown54 = -1;
+    Unknown50 = -1;
+    TexMan->func_001D2340();
+}
+#endif
 
 INCLUDE_ASM("render/ps2graphicsman", func_001C4F28);
 
 INCLUDE_ASM("render/ps2graphicsman", func_001C5048__14cUnknown2913B0ii);
+#ifdef SKIP_ASM
+void cUnknown2913B0::func_001C5048(int textureId, int context)
+{
+    if (textureId >= 0) {
+        Unknown04 = 1;
+    } else {
+        Unknown04 = 0;
+    }
+    switch (context) {
+    case 1:
+        if (Unknown50 != textureId) {
+            Unknown50 = textureId;
+            Unknown08->func_001D37B0(textureId, Unknown54);
+        }
+        break;
+    case 2:
+        if (Unknown54 != textureId) {
+            Unknown54 = textureId;
+            Unknown08->func_001D37B0(Unknown50, textureId);
+        }
+        break;
+    }
+}
+#endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001C50B8);
+INCLUDE_ASM("render/ps2graphicsman", func_001C50B8__14cUnknown2913B0);
+#ifdef SKIP_ASM
+void cUnknown2913B0::func_001C50B8()
+{
+    Unknown0C = 0;
+    Unknown10 = 0;
+    Unknown14 = 3;
+    Unknown18 = 0;
+    Unknown1C = 0;
+    Unknown20 = 0;
+    Unknown24 = 0;
+    Unknown28 = 0;
+    Unknown38 = 0;
+    Unknown3C = 0;
+    Unknown40 = 0;
+    Unknown2C = 1;
+    Unknown30 = 2;
+    Unknown34 = 0.08f;
+    Unknown44 = 1;
+    Unknown48 = 2;
+    Unknown4C = 0.08f;
+    func_001D3828(Unknown08, &Unknown0C);
+    Unknown54 = -1;
+    Unknown50 = -1;
+}
+#endif
 
 INCLUDE_ASM("render/ps2graphicsman", func_001C5148__14cUnknown2913B0ii);
+#ifdef SKIP_ASM
+void cUnknown2913B0::func_001C5148(int value, int context)
+{
+    switch (context) {
+    case 1:
+        if (Unknown24 != value) {
+            Unknown24 = value;
+            func_001D3828(Unknown08, &Unknown0C);
+        }
+        break;
+    case 2:
+        if (Unknown3C != value) {
+            Unknown3C = value;
+            func_001D3828(Unknown08, &Unknown0C);
+        }
+        break;
+    }
+}
+#endif
 
 INCLUDE_ASM("render/ps2graphicsman", func_001C5198__14cUnknown2913B0ii);
+#ifdef SKIP_ASM
+void cUnknown2913B0::func_001C5198(int value, int context)
+{
+    switch (context) {
+    case 1:
+        if (Unknown20 != value) {
+            Unknown20 = value;
+            func_001D3828(Unknown08, &Unknown0C);
+        }
+        break;
+    case 2:
+        if (Unknown38 != value) {
+            Unknown38 = value;
+            func_001D3828(Unknown08, &Unknown0C);
+        }
+        break;
+    }
+}
+#endif
 
 INCLUDE_ASM("render/ps2graphicsman", func_001C51E8__14cUnknown2913B0ii);
+#ifdef SKIP_ASM
+void cUnknown2913B0::func_001C51E8(int value, int context)
+{
+    switch (context) {
+    case 1:
+        if (Unknown28 != value) {
+            Unknown28 = value;
+            func_001D3828(Unknown08, &Unknown0C);
+        }
+        break;
+    case 2:
+        if (Unknown40 != value) {
+            Unknown40 = value;
+            func_001D3828(Unknown08, &Unknown0C);
+        }
+        break;
+    }
+}
+#endif
 
 INCLUDE_ASM("render/ps2graphicsman", func_001C5238__14cUnknown2913B0iifi);
+#ifdef SKIP_ASM
+void cUnknown2913B0::func_001C5238(int value, int value2, float f, int context)
+{
+    switch (context) {
+    case 1:
+        if (Unknown2C != value || Unknown30 != value2 || Unknown34 != f) {
+            Unknown2C = value;
+            Unknown30 = value2;
+            Unknown34 = f;
+            func_001D3828(Unknown08, &Unknown0C);
+        }
+        break;
+    case 2:
+        if (Unknown44 != value || Unknown48 != value2 || Unknown4C != f) {
+            Unknown44 = value;
+            Unknown48 = value2;
+            Unknown4C = f;
+            func_001D3828(Unknown08, &Unknown0C);
+        }
+        break;
+    }
+}
+#endif
 
 INCLUDE_ASM("render/ps2graphicsman", func_001C52E8__14cUnknown2913B0i);
+#ifdef SKIP_ASM
+void cUnknown2913B0::func_001C52E8(int layer)
+{
+    if (Unknown14 != layer) {
+        Unknown14 = layer;
+        func_001D3828(Unknown08, &Unknown0C);
+    }
+}
+#endif
 
 INCLUDE_ASM("render/ps2graphicsman", func_001C5310);
+#ifdef SKIP_ASM
+// A free function here: the header's declaration of the member has no arguments yet.
+extern "C" void func_001C5310(cUnknown2913B0* graphics, int a, int b)
+{
+    if (graphics->Unknown0C != a || graphics->Unknown10 != b) {
+        graphics->Unknown0C = a;
+        graphics->Unknown10 = b;
+        func_001D3828(graphics->Unknown08, &graphics->Unknown0C);
+    }
+}
+#endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001C5350);
+INCLUDE_ASM("render/ps2graphicsman", func_001C5350__14cUnknown2913B0);
+#ifdef SKIP_ASM
+void cUnknown2913B0::func_001C5350() {}
+#endif
 
 INCLUDE_ASM("render/ps2graphicsman", func_001C5358__14cUnknown2913B0fffffff);
 
 INCLUDE_ASM("render/ps2graphicsman", func_001C5860__14cUnknown2913B0ffff);
+#ifdef SKIP_ASM
+// The window, kept inside the screen.
+void cUnknown2913B0::func_001C5860(float x, float y, float w, float h)
+{
+    Window.X = bracket(0, EA::Math::floatToInt(x), Unknown240 - 1);
+    Window.Y = bracket(0, EA::Math::floatToInt(y), Unknown244 - 1);
+    Window.W = bracket(0, EA::Math::floatToInt(w), Unknown240 - Window.X);
+    Window.H = bracket(0, EA::Math::floatToInt(h), Unknown244 - Window.Y);
+    Unknown08->func_001D3748(&Window);
+}
+#endif
 
 INCLUDE_ASM("render/ps2graphicsman", func_001C5918__14cUnknown2913B0);
+#ifdef SKIP_ASM
+void cUnknown2913B0::func_001C5918()
+{
+    Unknown60 = *D_00296264;
+    func_002456B8(&UnknownE0, &UnknownA0, &Unknown60);
+    func_002456B8(&Unknown180, &Unknown140, &Unknown60);
+    func_001D3530(Unknown08, &Unknown60);
+    Unknown08->func_001D3748(&Window);
+}
+#endif
 
 INCLUDE_ASM("render/ps2graphicsman", func_001C59C0__14cUnknown2913B0ffffffffff);
 
-INCLUDE_ASM("render/ps2graphicsman", func_001C5B08);
+INCLUDE_ASM("render/ps2graphicsman", func_001C5B08__14cUnknown2913B0RC8t4VectorT1);
+#ifdef SKIP_ASM
+int cUnknown2913B0::func_001C5B08(const t4Vector& min, const t4Vector& max)
+{
+    return clipBox(min, max, Unknown180.matrix());
+}
+#endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001C5B68);
+INCLUDE_ASM("render/ps2graphicsman", func_001C5B68__14cUnknown2913B0RC8t4VectorT1RC11tDrawMatrix);
+#ifdef SKIP_ASM
+// SSX Tricky's ClipBoundBox (exact pair); render/ps2bezierman calls it by this name.
+int cUnknown2913B0::func_001C5B68(const t4Vector& min, const t4Vector& max, const tDrawMatrix& matrix)
+{
+    return clipBox(min, max, matrix.matrix());
+}
+#endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001C5BC0);
+INCLUDE_ASM("render/ps2graphicsman", func_001C5BC0__14cUnknown2913B0RC8t4VectorT1);
+#ifdef SKIP_ASM
+int cUnknown2913B0::func_001C5BC0(const t4Vector& min, const t4Vector& max)
+{
+    return clipBox(min, max, UnknownE0.matrix());
+}
+#endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001C5C20);
+INCLUDE_ASM("render/ps2graphicsman", func_001C5C20__14cUnknown2913B0RC8t4Vector);
+#ifdef SKIP_ASM
+t4Vector cUnknown2913B0::func_001C5C20(const t4Vector& v)
+{
+    return vu0ProjectToScreen(v, Unknown180.matrix(), ScreenScale, ScreenOffset);
+}
+#endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001C5C80);
+INCLUDE_ASM("render/ps2graphicsman", func_001C5C80__14cUnknown2913B0RC8t4Vector);
+#ifdef SKIP_ASM
+t4Vector cUnknown2913B0::func_001C5C80(const t4Vector& v)
+{
+    return vu0ProjectToClip(v, Unknown180.matrix());
+}
+#endif
 
 INCLUDE_ASM("render/ps2graphicsman", func_001C5CC8);
 
@@ -134,19 +712,122 @@ INCLUDE_ASM("render/ps2graphicsman", func_001CAD78);
 
 INCLUDE_ASM("render/ps2graphicsman", func_001CB238__14cUnknown2913B0ii);
 
-INCLUDE_ASM("render/ps2graphicsman", func_001CB3D8);
+INCLUDE_ASM("render/ps2graphicsman", func_001CB3D8__14cUnknown2913B0);
+#ifdef SKIP_ASM
+void cUnknown2913B0::func_001CB3D8()
+{
+    char* p = new (D_002B73B0, 0) char[0x4800];
+    Unknown4AD0 = p;
+    for (int i = 0; i < 2; i++) {
+        Unknown14B8[0][i] = 0;
+        Unknown14B8[1][i] = 0;
+        int j;
+        for (j = 0; j < 10; j++) {
+            *reinterpret_cast<char**>(reinterpret_cast<char*>(this) + 0x1508 + i * 0xA00 + j * 0x100) = p;
+            p += 0x180;
+        }
+        for (j = 0; j < 10; j++) {
+            *reinterpret_cast<char**>(reinterpret_cast<char*>(this) + 0x2908 + i * 0xA00 + j * 0x100) = p;
+            p += 0x180;
+        }
+        *reinterpret_cast<char**>(reinterpret_cast<char*>(this) + 0x3CF0 + i * 0x380) = p;
+        p += 0x300;
+        *reinterpret_cast<char**>(reinterpret_cast<char*>(this) + 0x43F0 + i * 0x380) = p;
+        p += 0x300;
+    }
+}
+#endif
 
 INCLUDE_ASM("render/ps2graphicsman", func_001CB4E8__14cUnknown2913B0);
+#ifdef SKIP_ASM
+bool cUnknown2913B0::func_001CB4E8()
+{
+    bool result = false;
+    if (D_002852F8.Unknown730) {
+        for (int i = 0; i < 2; i++) {
+            if (Unknown14B8[Unknown1468][i] > 0 || Unknown3CD0[Unknown1468][i].Count) {
+                result = true;
+                break;
+            }
+        }
+    }
+    return result;
+}
+#endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001CB560);
+INCLUDE_ASM("render/ps2graphicsman", func_001CB560__14cUnknown2913B0i);
+#ifdef SKIP_ASM
+void cUnknown2913B0::func_001CB560(int view)
+{
+    ASSERT(view < 2);
+    Unknown1474 = view;
+    Unknown1478[Unknown1468][Unknown1474].X = Window.X;
+    Unknown1478[Unknown1468][Unknown1474].Y = Window.Y;
+    Unknown1478[Unknown1468][Unknown1474].W = Window.W;
+    Unknown1478[Unknown1468][Unknown1474].H = Window.H;
+}
+#endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001CB5F0);
+INCLUDE_ASM("render/ps2graphicsman", func_001CB5F0__14cUnknown2913B0);
+#ifdef SKIP_ASM
+void cUnknown2913B0::func_001CB5F0() { delete[] Unknown4AD0; }
+#endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001CB610);
+INCLUDE_ASM("render/ps2graphicsman", func_001CB610__14cUnknown2913B0);
+#ifdef SKIP_ASM
+void cUnknown2913B0::func_001CB610()
+{
+    for (int i = 0; i < 2; i++) {
+        Unknown14B8[Unknown1468][i] = 0;
+        Unknown3CD0[Unknown1468][i].Count = 0;
+    }
+}
+#endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001CB670);
+INCLUDE_ASM("render/ps2graphicsman", func_001CB670__14cUnknown2913B0);
+#ifdef SKIP_ASM
+void cUnknown2913B0::func_001CB670()
+{
+    for (int i = 0; i < 2; i++) {
+        Unknown14B8[0][i] = 0;
+        Unknown14B8[1][i] = 0;
+        Unknown3CD0[0][i].Count = 0;
+        Unknown3CD0[1][i].Count = 0;
+    }
+}
+#endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001CB6A0);
+INCLUDE_ASM("render/ps2graphicsman", func_001CB6A0__14cUnknown2913B0if);
+#ifdef SKIP_ASM
+// Queues an entry at a depth for the current view: when its ten are full, over the deepest.
+void cUnknown2913B0::func_001CB6A0(int value, float depth)
+{
+    ASSERT(depth > 0.0f && depth < D_002852F8.Unknown730->Unknown2C->Unknown5C);
+    int view = Unknown1474;
+    ASSERT(static_cast<unsigned int>(view) < 2);
+    int& count = Unknown14B8[Unknown1468][view];
+    tDepthEntry* entries = reinterpret_cast<tDepthEntry*>(Unknown14D0 + Unknown1468 * 0x1400 + view * 0xA00);
+    tDepthEntry* entry;
+    if (count < 10) {
+        entry = &entries[count++];
+    } else {
+        float deepest = 0.0f;
+        int found = -1;
+        for (int i = 0; i < count; i++) {
+            if (deepest < entries[i].Depth) {
+                deepest = entries[i].Depth;
+                found = i;
+            }
+        }
+        if (deepest < 0.0f) {
+            return;
+        }
+        entry = &entries[found];
+    }
+    entry->Depth = depth;
+    entry->Value = value;
+}
+#endif
 
 INCLUDE_ASM("render/ps2graphicsman", func_001CB7A0);
 
@@ -160,16 +841,76 @@ INCLUDE_ASM("render/ps2graphicsman", func_001CE890);
 
 INCLUDE_ASM("render/ps2graphicsman", func_001CF1A0);
 
-INCLUDE_ASM("render/ps2graphicsman", func_001CF308);
+INCLUDE_ASM("render/ps2graphicsman", func_001CF308__14cUnknown295E90ii);
+#ifdef SKIP_ASM
+void cUnknown295E90::func_001CF308(int textureId, int context)
+{
+    if (textureId < 0) {
+        D_002913B0.func_001C5048(-1, context);
+    } else {
+        D_002913B0.func_001C5048(textureId, context);
+    }
+}
+#endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001CF328);
+INCLUDE_ASM("render/ps2graphicsman", func_001CF328__FP14cUnknown2913B0i);
+#ifdef SKIP_ASM
+void func_001CF328(cUnknown2913B0* graphics, int a)
+{
+    graphics->func_001C3BF0(a, 1);
+}
+#endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001CF330);
+INCLUDE_ASM("render/ps2graphicsman", func_001CF330__FRC8t4Vectorf);
+#ifdef SKIP_ASM
+// This file's copy of operator*(const t4Vector&, float).
+t4Vector func_001CF330(const t4Vector& a, float scale) { return a * scale; }
+#endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001CF360);
+INCLUDE_ASM("render/ps2graphicsman", func_001CF360__FRC8t3Vectorf);
+#ifdef SKIP_ASM
+// This file's copy of t3Vector's division by a float.
+t3Vector func_001CF360(const t3Vector& v, float divisor)
+{
+    return t3Vector(v.Vector.X / divisor, v.Vector.Y / divisor, v.Vector.Z / divisor);
+}
+#endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001CF390);
+INCLUDE_ASM("render/ps2graphicsman", func_001CF390__FRC8t3VectorT0);
+#ifdef SKIP_ASM
+// This file's copy of t3Vector's dot product.
+float func_001CF390(const t3Vector& a, const t3Vector& b)
+{
+    return a.Vector.X * b.Vector.X + a.Vector.Y * b.Vector.Y + a.Vector.Z * b.Vector.Z;
+}
+#endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001CF3C0);
+INCLUDE_ASM("render/ps2graphicsman", func_001CF3C0__FPv);
+#ifdef SKIP_ASM
+// This file's copy of the memory header's inline that frees a block.
+void func_001CF3C0(void* block)
+{
+    if (isInPool(&D_00298590, block)) {
+        func_002108C0(&D_00298590, block);
+    } else if (isInPool(&D_0028AC20, block)) {
+        func_002108C0(&D_0028AC20, block);
+    } else {
+        REAL__MEM_free(block);
+    }
+}
+#endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001CF428);
+INCLUDE_ASM("render/ps2graphicsman", func_001CF428__FPv);
+#ifdef SKIP_ASM
+// This file's copy of the memory header's inline that frees a block.
+void func_001CF428(void* block)
+{
+    if (isInPool(&D_00298590, block)) {
+        func_002108C0(&D_00298590, block);
+    } else if (isInPool(&D_0028AC20, block)) {
+        func_002108C0(&D_0028AC20, block);
+    } else {
+        REAL__MEM_free(block);
+    }
+}
+#endif
