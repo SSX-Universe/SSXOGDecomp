@@ -158,6 +158,18 @@ int cFE3DScreen::func_0016C598(int value)
 INCLUDE_ASM("_Unknown/tu_0016C090", _$_11cFE3DScreen);
 
 INCLUDE_ASM("_Unknown/tu_0016C090", func_0016C668);
+#ifdef SKIP_ASM
+// 75%: retail reads the mark before writing it and loads the pointer once more.
+// Marks the screen, lets it react and tells its two model views.
+extern "C" void func_0016C668(int value, cFE3DScreen** screen)
+{
+    (*screen)->UnknownB10 = 1;
+    (*screen)->func_00170A08();
+    for (int i = 0; i < 2; i++) {
+        reinterpret_cast<cFE3DModelView*>(reinterpret_cast<char*>(*screen) + 0x550)[i].func_0016A238(value);
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_0016C090", func_0016C6F0__11cFE3DScreenP5cFontPCUsT2T2i);
 
@@ -1249,6 +1261,21 @@ int cFE3DScreen::func_001703D0(int player)
 #endif
 
 INCLUDE_ASM("_Unknown/tu_0016C090", func_00170480__11cFE3DScreeni);
+#ifdef SKIP_ASM
+// Says the line of the entry given, or of the one the module has picked.
+void cFE3DScreen::func_00170480(int index)
+{
+    reinterpret_cast<cSpeechSys*>(D_002C56E8)->func_00209730(0);
+    if (index == -1) {
+        int value = func_0016F2D8(func_0016F348(UnknownB3C->Unknown46C), 0) + 1;
+        D_002C56E8->func_001EF8F0(func_0016F160(), value);
+    } else {
+        int list = func_0016F160();
+        int value = func_0016F2D8(func_0016F348(index), index);
+        D_002C56E8->func_001EF8F0(list, value + 1);
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_0016C090", func_00170590__11cFE3DScreeniii);
 #ifdef SKIP_ASM
@@ -1606,3 +1633,16 @@ cFE3DListBase::~cFE3DListBase()
 #endif
 
 INCLUDE_ASM("_Unknown/tu_0016C090", func_00170B00);
+#ifdef SKIP_ASM
+// Frees a block to the pool it came from.
+extern "C" void func_00170B00(void* block)
+{
+    if (isInPool(&D_00298590, block)) {
+        func_002108C0(&D_00298590, block);
+    } else if (isInPool(&D_0028AC20, block)) {
+        func_002108C0(&D_0028AC20, block);
+    } else {
+        REAL__MEM_free(block);
+    }
+}
+#endif

@@ -545,6 +545,17 @@ void cFE3DWidget::func_00172F30(cFont* font, int x, int y, const tARGB& colour, 
 #endif
 
 INCLUDE_ASM("_Unknown/tu_001720C0", func_00173010);
+#ifdef SKIP_ASM
+// Fills a rectangle in the colour given.
+extern "C" void func_00173010(void* self, int x, int y, int w, int h, const tARGB& colour)
+{
+    D_00295E90.func_0011ED18(0xC);
+    D_00295E90.func_0011ED48(3);
+    D_00295E90.func_0011ECD8(-1, 1);
+    D_0028AD30.func_00176E38(colour);
+    D_0028AD30.func_0019F6D8(x, y, w, h);
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001720C0", func_001730E0__11cFE3DWidgeti);
 #ifdef SKIP_ASM
