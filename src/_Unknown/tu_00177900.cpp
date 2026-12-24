@@ -42,6 +42,8 @@ extern tAIUnknownTable D_0027A598;
 extern tAIUnknownRoster D_0027B810; // D_0027A598.Roster by its own symbol
 extern cBXAudio* D_002C56E8;
 #include "input/padcache.h"
+#include "math/matrix.h"
+#include "render/ps2graphicsman.h"
 extern cPadCache D_00285290;
 extern int D_002837B0[9];  // the objects of the eight courses' modes
 extern int D_002837D8[];
@@ -84,6 +86,9 @@ class tUnknown1EE3E8 {
 public:
     void func_001EED60(int pass);
     void func_001EEE30();
+    void func_001EF088(int matrix);
+    void func_001EF098(int matrix);
+    void func_001EF0B0(int value);
 };
 void func_001BD9C0(tLightMats* lights);
 void func_001BD888(tLightMats* lights, const t4Vector* ambient, const t4Vector* direction0, const t4Vector* colour0,
@@ -1563,7 +1568,110 @@ void cFE3DBoardObject::func_0017B100()
 }
 #endif
 
+#ifdef SKIP_ASM
+struct tBoardCamera {
+    float X, Y, Z, Yaw, Pitch;
+};
+extern tBoardCamera D_00283CC0[];
+extern tBoardCamera D_00283D60[];
+void func_001BD328(cUnknown295E90* graphics, const t4Vector* position, float pitch, float yaw, float roll);
+float func_0015BEC0(float angle, float centre);
+void func_0017E980(struct tUnknown17E980* object);
+extern "C" void func_00131838(cUnknown295E90* graphics);
+extern "C" void func_00131958(cUnknown295E90* graphics, float fov, float zNear, float zFar);
+#endif
+
 INCLUDE_ASM("_Unknown/tu_00177900", func_0017B170);
+#ifdef SKIP_ASM
+// Draws the board screen's rider and board: a camera of the board's own, the two turns moving on, and both models.
+extern "C" void func_0017B170(cFE3DBoardObject* board)
+{
+    cFE3DRiderScreen* screen = reinterpret_cast<cFE3DRiderScreen*>(board->Unknown334);
+    char* module = *reinterpret_cast<char**>(reinterpret_cast<char*>(screen) + 0xB3C);
+    char* rider = *reinterpret_cast<char**>(module + 0x364 + board->Unknown298 * 4);
+    if (!*reinterpret_cast<int*>(rider + 0x6C4C)) {
+        return;
+    }
+    ASSERT(D_00295E90.Unknown3D0 < 12);
+    D_00295E90.Unknown3D4[1] = D_00295E90.Unknown3D4[0];
+    D_00295E90.Unknown3D4++;
+    D_00295E90.Unknown3D0++;
+    func_00131958(&D_00295E90, 0.3926991f, 10.0f, 5000.0f);
+    const tBoardCamera* cameras = *reinterpret_cast<int*>(reinterpret_cast<char*>(screen) + 0xB38) == 5
+                                      ? D_00283D60
+                                      : D_00283CC0;
+    const tBoardCamera* camera = &cameras[board->Unknown29C];
+    t4Vector position(camera->X, camera->Y, camera->Z, 1.0f);
+    func_001BD328(&D_00295E90, &position, camera->Pitch, camera->Yaw, 0.0f);
+    if (!board->Unknown2C0) {
+        if (board->Unknown2E4) {
+            int elapsed = (D_002852F8.Unknown6DC - board->Unknown2E8) % 120;
+            board->Unknown2C4 = board->Unknown2EC + board->Unknown2E4 * elapsed * 2 * 3.1415927f / 120.0f;
+        }
+        if (board->Unknown300.Vector.X != board->Unknown2B0.Vector.X ||
+            board->Unknown300.Vector.Y != board->Unknown2B0.Vector.Y ||
+            board->Unknown300.Vector.Z != board->Unknown2B0.Vector.Z ||
+            board->Unknown300.Vector.W != board->Unknown2B0.Vector.W) {
+            board->Unknown300 = board->Unknown300 + (board->Unknown2B0 - board->Unknown300) / 20.0f;
+        }
+        if (board->Unknown310 != board->Unknown2C4) {
+            board->Unknown310 += func_0015BEC0(board->Unknown2C4, board->Unknown310) / 10.0f;
+        }
+    }
+    float turn = func_0015BEC0(board->Unknown310, 0.0f);
+    board->Unknown310 = turn;
+    t4Matrix matrix;
+    for (int i = 0; i < 4; i++) {
+        matrix.Rows[i] = t4Vector(i == 0 ? 1.0f : 0.0f, i == 1 ? 1.0f : 0.0f, i == 2 ? 1.0f : 0.0f,
+                                  i == 3 ? 1.0f : 0.0f);
+    }
+    matrix.translate(board->Unknown300);
+    matrix.rotate(t4Vector(0.0f, 0.0f, 1.0f, 0.0f), turn);
+    tUnknown1EE3E8* model = reinterpret_cast<tUnknown1EE3E8*>(rider + 0x6CC);
+    const float* offset = reinterpret_cast<const float*>(rider + 0x472C);
+    float scale = *reinterpret_cast<float*>(rider + 0x473C);
+    t4Vector scaled(offset[0] * scale, offset[1] * scale, offset[2] * scale, 1.0f);
+    matrix.translate(scaled);
+    model->func_001EF098(reinterpret_cast<int>(&matrix));
+    if (!board->Unknown2C0) {
+        if (board->Unknown2F0) {
+            int elapsed = (D_002852F8.Unknown6DC - board->Unknown2F8) % 120;
+            board->Unknown2E0 = board->Unknown2FC + board->Unknown2F0 * elapsed * 2 * 3.1415927f / 120.0f;
+        }
+        if (board->Unknown320.Vector.X != board->Unknown2D0.Vector.X ||
+            board->Unknown320.Vector.Y != board->Unknown2D0.Vector.Y ||
+            board->Unknown320.Vector.Z != board->Unknown2D0.Vector.Z ||
+            board->Unknown320.Vector.W != board->Unknown2D0.Vector.W) {
+            board->Unknown320 = board->Unknown320 + (board->Unknown2D0 - board->Unknown320) / 20.0f;
+        }
+        if (board->Unknown330 != board->Unknown2E0) {
+            board->Unknown330 += func_0015BEC0(board->Unknown2E0, board->Unknown330) / 10.0f;
+        }
+    }
+    board->Unknown330 = func_0015BEC0(board->Unknown330, 0.0f);
+    t4Matrix boardMatrix;
+    for (int j = 0; j < 4; j++) {
+        boardMatrix.Rows[j] = t4Vector(j == 0 ? 1.0f : 0.0f, j == 1 ? 1.0f : 0.0f, j == 2 ? 1.0f : 0.0f,
+                                       j == 3 ? 1.0f : 0.0f);
+    }
+    func_0017E980(reinterpret_cast<tUnknown17E980*>(rider + 0x474C));
+    t4Vector stand(D_00283E00[board->Unknown29C].X, 0.0f, D_00283E00[board->Unknown29C].Y, 0.0f);
+    t4Vector place = board->Unknown320 + stand;
+    boardMatrix.translate(place);
+    boardMatrix.rotate(t4Vector(0.0f, 1.0f, 0.0f, 0.0f), 1.5707964f);
+    boardMatrix.rotate(t4Vector(1.0f, 0.0f, 0.0f, 0.0f), board->Unknown330);
+    model->func_001EF088(reinterpret_cast<int>(&boardMatrix));
+    model->func_001EF0B0(2);
+    func_00131838(&D_00295E90);
+    screen->func_0017C4B8(reinterpret_cast<int>(rider), board->Unknown2C0, 0);
+    screen->func_0017E8C0(reinterpret_cast<int>(rider), board->Unknown2C0);
+    D_00295E90.Unknown3D0--;
+    D_00295E90.Unknown3D4--;
+    D_002913B0.setView(*D_00295E90.Unknown3D4);
+    D_002913B0.func_001CB238(0, 0);
+    func_00131838(&D_00295E90);
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00177900", func_0017BD48__16cFE3DBoardObject);
 #ifdef SKIP_ASM
