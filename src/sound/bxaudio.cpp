@@ -330,9 +330,9 @@ void cBXAudio::Update(float time)
         }
         return;
     case 5:
-        break;
+        return;
     case 6: {
-        int numRiders = D_002852F8.Unknown730->Unknown1C->getNumRiders();
+        int numRiders = D_002852F8.getGame()->Unknown1C->getNumRiders();
         if (numRiders >= 2) {
             int level = 99 - (GetFocusRider()->Unknown110 - 1) * 99 / (numRiders - 1);
             level = SNDOPTS_MAX(SNDOPTS_MIN(level, 99), 0);
@@ -342,10 +342,12 @@ void cBXAudio::Update(float time)
             float level = SNDOPTS_FMAX(SNDOPTS_MIN(speed, 1.0f), 0.0f);
             func_002070D8(EA::Math::floatToInt(level * 99.0f));
         }
-        PlayHistoryUpdate();
         break;
     }
+    default:
+        return;
     }
+    PlayHistoryUpdate();
 }
 #endif
 
