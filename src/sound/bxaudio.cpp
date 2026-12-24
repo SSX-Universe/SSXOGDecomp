@@ -58,6 +58,44 @@ static inline const t4Matrix& checkAligned(const t4Matrix& m)
     return m;
 }
 
+// What a course keeps at 0x8 (main/game.h does not declare it yet).
+struct tAudioGameCourse {
+    /* 0x00 */ char Unknown00[0x8];
+    /* 0x08 */ int Unknown08; // the course
+};
+
+// A sound placed in the world, which func_00202518 plays (unnamed).
+struct tAudioEmitter {
+    /* 0x00 */ char Unknown00[0x38];
+    /* 0x38 */ short Unknown38; // the bank, or from 0x84 on one of the named banks
+    /* 0x3A */ short Unknown3A; // the patch
+    /* 0x3C */ char Unknown3C[0x14];
+    /* 0x50 */ float Unknown50; // how far it is heard, in centimetres
+    /* 0x54 */ char Unknown54;
+    /* 0x55 */ unsigned char Unknown55; // the volume
+    /* 0x56 */ char Unknown56[2];
+    /* 0x58 */ signed char Unknown58; // set when it is placed
+    bool isPlaced() const { return Unknown58 == 1; } // descriptive name
+};
+
+struct tAudioUnknown2044C8 {
+    ~tAudioUnknown2044C8();
+
+    /* 0x0 */ int Unknown00;
+    /* 0x4 */ char* Unknown04;
+};
+
+extern "C" char* func_0018ADA0(void* courses, int course); // the course's record's name
+
+// Descriptive name: makes a string lower case.
+static inline void makeLower(char* text)
+{
+    for (char* p = text; *p; p++) {
+        char c = *p;
+        *p = static_cast<unsigned int>(c - 'A') >= 26 ? c : c + 0x20;
+    }
+}
+
 // Descriptive name: the game's replay. An inline: retail keeps the pointer apart from the game's, as a function's
 // result is.
 static inline cReplay* getReplay()
@@ -1028,6 +1066,54 @@ void cBXAudio::func_001FC950()
 #endif
 
 INCLUDE_ASM("sound/bxaudio", func_001FC990__8cBXAudioi);
+#ifdef SKIP_ASM
+// Starts the music: the song's bank named for the course, a stream for it and the first tracks.
+void cBXAudio::func_001FC990(int flag)
+{
+    char name[0x40];
+    char* course = func_0018ADA0(&D_002852F8.Unknown14,
+                                 reinterpret_cast<tAudioGameCourse*>(D_002852F8.Unknown730)->Unknown08);
+    libc__strcpy_newlib_(name, course);
+    makeLower(name);
+    FileParser file("data/config/intromus.inf", 0x10);
+    char path[0x40];
+    char value[0x40];
+    int SongFileFound = 0;
+    char* section;
+    while ((section = file.FindNextSection()) != 0) {
+        makeLower(section);
+        if (func_0025C288(name, section) && !file.IsEOF()) {
+            if (stricmp_(file.GetName(), "SONG") == 0) {
+                file.AssignString("SONG", value);
+                SongFileFound = 1;
+                func_0025B630(path, "data/audio/%s", value);
+            }
+            break;
+        }
+    }
+    if (!SongFileFound) {
+        return;
+    }
+    BXAUDIO_ASSERT(SongFileFound, 0x7D1);
+    STREAM_Create(2, &Unknown8B6DC, 0x10, 0x20000);
+    STREAM_SetBigFile(2, path);
+    UnknownA421C = 0;
+    if (D_0027A598.Track != 9) {
+        if (flag == 0) {
+            int first = (SndRand() & 0x7FFF) * 3 / 0x7FFF;
+            int second = (SndRand() & 0x7FFF) * (5 - first) / 0x7FFF + first + 1;
+            STREAM_Queue(2, 0x3E8, first, 0);
+            STREAM_Queue(2, 0x3E8, second, 0);
+            for (int i = 0; i < 2; i++) {
+                STREAM_Queue(2, 0x3E8, (SndRand() & 0x7FFF) * 4 / 0x7FFF + 4, 0);
+            }
+        } else {
+            STREAM_Queue(2, 0x3E8, (SndRand() & 0x7FFF) * 4 / 0x7FFF + 4, 0);
+        }
+    }
+    func_002096D0(0, 1);
+}
+#endif
 
 INCLUDE_ASM("sound/bxaudio", func_001FCD40__8cBXAudio);
 #ifdef SKIP_ASM
@@ -1307,7 +1393,14 @@ void cBXAudio::func_001FE538(cBoarder* rider)
 }
 #endif
 
-INCLUDE_ASM("sound/bxaudio", func_001FE808);
+INCLUDE_ASM("sound/bxaudio", func_001FE808__8cBXAudioP8cBoarder);
+#ifdef SKIP_ASM
+// The rider is passed on; cBXAudio::func_001F1B08 is in sound/bxspeech.
+void cBXAudio::func_001FE808(cBoarder* rider)
+{
+    func_001F1B08(rider);
+}
+#endif
 
 INCLUDE_ASM("sound/bxaudio", WorldSound__8cBXAudioP15tInstanceRecordi);
 #ifdef SKIP_ASM
@@ -1762,7 +1855,57 @@ void cBXAudio::func_00202430(char* names)
 }
 #endif
 
-INCLUDE_ASM("sound/bxaudio", func_00202518);
+INCLUDE_ASM("sound/bxaudio", func_00202518__8cBXAudioP13tAudioEmitter);
+#ifdef SKIP_ASM
+// Plays an emitter's sound, and returns its handle, or -1. Banks from 0x84 are loaded the first time one is wanted.
+int cBXAudio::func_00202518(tAudioEmitter* emitter)
+{
+    int bank = emitter->Unknown38;
+    if (bank >= 0x80) {
+        int index = bank - 0x84;
+        bank = 4;
+        if (Unknown8BAF8[index] == 0) {
+            switch (cBankManager::mBank[4].mBankStatus) {
+            case EMPTY:
+            case USED:
+                func_002023F8();
+                BANK_UnLoad(4);
+                break;
+            case LOADING:
+                return -1;
+            }
+        }
+        switch (BANK_Status(bank)) {
+        case USED: {
+            SFX_Begin(bank, emitter->Unknown3A);
+            OPTS_Vol(emitter->Unknown55);
+            if (emitter->isPlaced()) {
+                OPTS_Position(emitter);
+                OPTS_Vanish(emitter->Unknown50 / 100.0f);
+            }
+            OPTS_VolControl(&Unknown8B6E4);
+            return SFX_End();
+        }
+        case EMPTY:
+            Unknown8BAF8[index] = 1;
+            ASYNCSYS_QueueLoad(Unknown8B6F8[index], 4, Unknown8BB78, 0x186A0);
+            break;
+        case LOADING:
+            return -1;
+        }
+    } else {
+        SFX_Begin(bank, emitter->Unknown3A);
+        OPTS_Vol(emitter->Unknown55);
+        if (emitter->isPlaced()) {
+            OPTS_Position(emitter);
+            OPTS_Vanish(emitter->Unknown50 / 100.0f);
+        }
+        OPTS_VolControl(&Unknown8B6E4);
+        return SFX_End();
+    }
+    return -1;
+}
+#endif
 
 INCLUDE_ASM("sound/bxaudio", func_00202B28__FP8cBoarder);
 #ifdef SKIP_ASM
@@ -2303,10 +2446,7 @@ INCLUDE_ASM("sound/bxaudio", ReplayMode__8cBXAudio);
 int cBXAudio::ReplayMode()
 {
     cReplay* replay = getReplay();
-    if (replay == 0) {
-        return 0;
-    }
-    if (replay->isPlayback()) {
+    if (replay != 0 && replay->isPlayback()) {
         return 1;
     }
     return 0;
@@ -2441,7 +2581,14 @@ tAudioUnknown50::~tAudioUnknown50()
 }
 #endif
 
-INCLUDE_ASM("sound/bxaudio", func_002044C8);
+INCLUDE_ASM("sound/bxaudio", _$_19tAudioUnknown2044C8);
+#ifdef SKIP_ASM
+// Frees what the object at 0x4 holds: a destructor of a class this file's headers don't have.
+tAudioUnknown2044C8::~tAudioUnknown2044C8()
+{
+    delete[] Unknown04;
+}
+#endif
 
 INCLUDE_ASM("sound/bxaudio", func_00204520__20cBankMonitorInstancei);
 #ifdef SKIP_ASM

@@ -14,6 +14,7 @@
 
 class cBoarder;
 class FileParser;
+struct tAudioEmitter;
 struct tInstanceRecord;
 
 // An entry of the three tables at the end of cBXAudio (0x50 bytes, unnamed): a small program that sets a
@@ -201,6 +202,8 @@ public:
     void func_001F1B08(cBoarder* rider);
     void func_001F20A8();
     void func_001F20D8();
+    void func_001FE808(cBoarder* rider);
+    int func_00202518(tAudioEmitter* emitter);
     void func_001F19D0(cBoarder* rider, int surface, int kind); // in sound/bxspeech, as the next five
     void func_001F2050();
     void func_001F2190();
