@@ -74,8 +74,8 @@ cResolutionMenu::cResolutionMenu()
     addItem(&Title, -1);
     addItem(&Space, -1);
     for (int i = 0; i < D_002913B0.NumDisplayModes; i++) {
-        cCommandMenuItem* item = &Modes[i];
         const char* name = getDisplayModeName(&D_002913B0, i);
+        cCommandMenuItem* item = &Modes[i];
         item->ID = i;
         item->setCaption(name);
         addItem(item, -1);
@@ -103,7 +103,7 @@ tMIR cResolutionMenu::onCommand(cMenuItem* item, int command)
 {
     func_001839D0(&D_002852F8, 0);
     func_001C3160(&D_002913B0, item->ID);
-    func_00188F68(D_002852F8.Unknown730);
+    func_00188F68(D_002852F8.getGame());
     func_001839D0(&D_002852F8, 1);
     return MIR_PopMenu;
 }
@@ -119,8 +119,8 @@ cRenderOptionsMenu::cRenderOptionsMenu()
       AspectRatioItem(4, &AspectRatio, "Aspect Ratio:", "16/9", "4/3"),
       WideScreenItem(5, &WideScreen, "WideScreen:", "On", "Off"), ResolutionItem(&ResolutionMenu, "Resolution")
 {
-    DynamicLOD = D_002852F8.Unknown730->DynamicLOD;
-    SnowFall = D_002852F8.Unknown730->Unknown74;
+    DynamicLOD = D_002852F8.getGame()->DynamicLOD;
+    SnowFall = D_002852F8.getGame()->Unknown74;
     SplitScreen = true;
     Brightness = D_002913B0.Brightness;
     if (D_002913B0.Unknown13C4 == 1) {
@@ -135,7 +135,7 @@ cRenderOptionsMenu::cRenderOptionsMenu()
     addItem(&BezierItem, -1);
     addItem(&DynamicLODItem, -1);
     addItem(&SnowFallItem, -1);
-    if (D_002852F8.Unknown730->Unknown298 == 2) {
+    if (D_002852F8.getGame()->Unknown298 == 2) {
         addItem(&SplitScreenItem, -1);
     }
     addItem(&BrightnessItem, -1);
@@ -146,6 +146,7 @@ cRenderOptionsMenu::cRenderOptionsMenu()
 
 INCLUDE_ASM("_Unknown/tu_0018BFE0", onChange__18cRenderOptionsMenuP9cMenuItem);
 #ifdef SKIP_ASM
+// 90.8%: retail builds the saved colour at sp+0x10 and copies it to sp+0; here it is built in place.
 // Descriptive names: inlines of the original, inferred from the repeated code. The draw state's colour is read
 // before the brightness is set and put back after it.
 static inline tRGB getStateColour(cUnknown2913B0* state)
@@ -164,19 +165,19 @@ void cRenderOptionsMenu::onChange(cMenuItem* item)
 {
     switch (item->ID) {
     case 0:
-        D_002852F8.Unknown730->DynamicLOD = DynamicLOD;
+        D_002852F8.getGame()->DynamicLOD = DynamicLOD;
         break;
     case 1:
-        D_002852F8.Unknown730->Unknown74 = SnowFall;
+        D_002852F8.getGame()->Unknown74 = SnowFall;
         break;
     case 2:
-        D_002852F8.Unknown730->Unknown29C = SplitScreen;
-        func_00188F68(D_002852F8.Unknown730);
+        D_002852F8.getGame()->Unknown29C = SplitScreen;
+        func_00188F68(D_002852F8.getGame());
         break;
     case 3: {
         tRGB colour = getStateColour(&D_002913B0);
         D_002913B0.Brightness = bracket(0.0f, Brightness, 2.0f);
-        D_002852F8.Unknown730->func_00187E10(Brightness);
+        D_002852F8.getGame()->func_00187E10(Brightness);
         setStateColour(&D_002913B0, colour);
         break;
     }
@@ -252,9 +253,9 @@ cGameOptionsMenu::cGameOptionsMenu()
       AIPausedItem(0, &AIPaused, "AI Paused:", "On", "Off"), EndRankItem(1, &EndRank, 1, 6, "End Race: User Rank"),
       EndGameItem(2, "Force End Game", 0)
 {
-    AIPaused = D_002852F8.Unknown730->func_00187CE8();
+    AIPaused = D_002852F8.getGame()->func_00187CE8();
     EndRank = 1;
-    EndRankItem.setMinMax(1, D_002852F8.Unknown730->Unknown1C->Unknown88);
+    EndRankItem.setMinMax(1, D_002852F8.getGame()->Unknown1C->Unknown88);
     addItem(&Title, -1);
     addItem(&Space, -1);
     addItem(&GameRateItem, -1);
@@ -269,7 +270,7 @@ INCLUDE_ASM("_Unknown/tu_0018BFE0", onCommand__16cGameOptionsMenuP9cMenuItemi);
 tMIR cGameOptionsMenu::onCommand(cMenuItem* item, int command)
 {
     if (item->ID == 2) {
-        D_002852F8.Unknown730->Unknown1C->func_00111738(EndRank - 1);
+        D_002852F8.getGame()->Unknown1C->func_00111738(EndRank - 1);
         return MIR_ExitMenu;
     }
     return MIR_Null;
@@ -281,7 +282,7 @@ INCLUDE_ASM("_Unknown/tu_0018BFE0", onChange__16cGameOptionsMenuP9cMenuItem);
 void cGameOptionsMenu::onChange(cMenuItem* item)
 {
     if (item->ID == 0) {
-        D_002852F8.Unknown730->Unknown48 = AIPaused;
+        D_002852F8.getGame()->Unknown48 = AIPaused;
     }
 }
 #endif
@@ -299,7 +300,7 @@ cDebugMenu::cDebugMenu()
     addItem(&NameItem, -1);
     addItem(&Space, -1);
     addItem(&ReturnItem, -1);
-    if (D_002852F8.Unknown730->Unknown40) {
+    if (D_002852F8.getGame()->Unknown40) {
         addItem(&ReplayItem, -1);
     }
     addItem(&RestartItem, -1);
@@ -324,16 +325,16 @@ tMIR cDebugMenu::onCommand(cMenuItem* item, int command)
 {
     switch (item->ID) {
     case 0:
-        D_002852F8.Unknown730->Unknown54 = true;
+        D_002852F8.getGame()->Unknown54 = true;
         func_00152DF8(&D_0027A598);
         return MIR_PopMenu;
     case 1:
-        D_002852F8.Unknown730->func_00189640();
+        D_002852F8.getGame()->func_00189640();
         return MIR_PopMenu;
     case 2:
         D_0028ABE0.activate(0);
-        func_001A32B0(D_002852F8.Unknown730->Unknown38, 9, -1);
-        func_001E5608(func_001A36E8(D_002852F8.Unknown730->Unknown38), 1);
+        func_001A32B0(D_002852F8.getGame()->Unknown38, 9, -1);
+        func_001E5608(func_001A36E8(D_002852F8.getGame()->Unknown38), 1);
         return MIR_Null;
     }
     return MIR_Null;
@@ -354,12 +355,12 @@ INCLUDE_ASM("_Unknown/tu_0018BFE0", onLoseFocus__10cDebugMenu);
 #ifdef SKIP_ASM
 void cDebugMenu::onLoseFocus()
 {
-    if (!MenuSys->MenuDepth && !D_002852F8.Unknown730->Unknown54) {
+    if (!MenuSys->MenuDepth && !D_002852F8.getGame()->Unknown54) {
         func_0018DB98("Resume\n");
         func_001FD400(D_002C56E8);
     }
-    if (D_002852F8.Unknown730->Unknown40 && D_002852F8.Unknown730->Unknown40->Loaded) {
-        func_001A32B0(D_002852F8.Unknown730->Unknown38, 9, -1);
+    if (D_002852F8.getGame()->Unknown40 && D_002852F8.getGame()->Unknown40->Loaded) {
+        func_001A32B0(D_002852F8.getGame()->Unknown38, 9, -1);
     }
 }
 #endif

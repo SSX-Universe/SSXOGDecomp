@@ -172,7 +172,7 @@ public:
     void func_00187A38(); // the counterpart of SSX Tricky's destructor
     void func_00187E10(float brightness);
     void func_00189640(); // restarts the race (SSX Tricky's func_00180A10)
-    int func_00187CE8(); // nonzero while the nodes must not update (the menu system is active, ...)
+    bool func_00187CE8(); // true while the nodes must not update (the menu system is active, ...)
     void func_00180A10();
     bool func_0017F1F0(int id); // whether the rider with this id is the one to follow
     void func_00180030(); // makes the cameras
