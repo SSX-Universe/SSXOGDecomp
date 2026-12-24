@@ -14,6 +14,33 @@ char* BIG_locateentryz(const void* data, const char* name, int index, int* offse
 int BIG_typeofheader(const void* data);
 int BIG_sizeofheader(const void* data);
 }
+// Retail inlines BIG_typeofheader and BIG_sizeofheader into their callers.
+inline int bigtype(const void* data)
+{
+    int type;
+
+    if (func_0023B9EC(data, 2) == 0xC0FB) {
+        type = 1;
+    } else {
+        type = func_0023B9EC(data, 4) == 0x42494746 ? 2 : 0;
+    }
+    return type;
+}
+inline int bigsize(const void* data)
+{
+    const char* header = static_cast<const char*>(data);
+    int size = 0;
+
+    switch (bigtype(data)) {
+    case 1:
+        size = func_0023B9EC(header + 2, 2) + 4;
+        break;
+    case 2:
+        size = func_0023B9EC(header + 0xC, 4);
+        break;
+    }
+    return size;
+}
 #endif
 
 INCLUDE_ASM("realcore/file/cmn/locatbig", BIG_locateentryz);
@@ -24,10 +51,10 @@ extern "C" char* BIG_locateentryz(const void* data, const char* name, int index,
 {
     const char* header = static_cast<const char*>(data);
     int i = 0;
-    const char* end = header + BIG_sizeofheader(data);
+    const char* end = header + bigsize(data);
     const char* entry;
 
-    switch (BIG_typeofheader(data)) {
+    switch (bigtype(data)) {
     case 1:
         entry = header + 6;
         while (entry < end) {
@@ -80,7 +107,7 @@ extern "C" int BIG_count(const void* data)
     const char* header = static_cast<const char*>(data);
     int count = 0;
 
-    switch (BIG_typeofheader(data)) {
+    switch (bigtype(data)) {
     case 1:
         count = func_0023B9EC(header + 4, 2);
         break;
@@ -185,14 +212,7 @@ INCLUDE_ASM("realcore/file/cmn/locatbig", BIG_typeofheader);
 // The header type: 1 for the 16-bit-count format, 2 for "BIGF", or 0.
 extern "C" int BIG_typeofheader(const void* data)
 {
-    int type;
-
-    if (func_0023B9EC(data, 2) == 0xC0FB) {
-        type = 1;
-    } else {
-        type = func_0023B9EC(data, 4) == 0x42494746 ? 2 : 0;
-    }
-    return type;
+    return bigtype(data);
 }
 #endif
 
@@ -200,17 +220,6 @@ INCLUDE_ASM("realcore/file/cmn/locatbig", BIG_sizeofheader);
 #ifdef SKIP_ASM
 extern "C" int BIG_sizeofheader(const void* data)
 {
-    const char* header = static_cast<const char*>(data);
-    int size = 0;
-
-    switch (BIG_typeofheader(data)) {
-    case 1:
-        size = func_0023B9EC(header + 2, 2) + 4;
-        break;
-    case 2:
-        size = func_0023B9EC(header + 0xC, 4);
-        break;
-    }
-    return size;
+    return bigsize(data);
 }
 #endif
