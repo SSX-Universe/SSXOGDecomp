@@ -176,7 +176,7 @@ public:
     cAIUnknown30* getBroadPhase() { return Unknown30; } // descriptive name
     // This game's functions (_Unknown/tu_00186EC8). The class has no virtual functions and no constructor here.
     void func_00186EC8(); // SSX Tricky's Init
-    void func_00187A38(); // the counterpart of SSX Tricky's destructor
+    ~cGame(); // the end of a race (0x187A38)
     void func_00187E10(float brightness);
     bool func_00187D68(); // as func_00187CE8, without the replay
     int func_00187DC8();

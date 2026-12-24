@@ -105,7 +105,9 @@ public:
     /* 0x023C */ float Brightness; // descriptive name (the debug menu's "Screen Brightness")
     /* 0x0240 */ int Unknown240; // the screen's width and height
     /* 0x0244 */ int Unknown244;
-    /* 0x0248 */ char Unknown248[0x108C];
+    /* 0x0248 */ char Unknown248[0x50];
+    /* 0x0298 */ int Unknown298; // set to 1 when a race ends
+    /* 0x029C */ char Unknown29C[0x1038];
     /* 0x12D4 */ int Unknown12D4;
     /* 0x12D8 */ char Unknown12D8[8];
     /* 0x12E0 */ tDrawMatrix Unknown12E0; // the view's matrix

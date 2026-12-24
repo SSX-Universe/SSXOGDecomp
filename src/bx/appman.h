@@ -135,8 +135,8 @@ enum tLanguage {
     kLanguageJapanese = 4
 };
 
-// The application (the object D_00337C58 points to): cAppMan plus the game's systems. Size 0x7CC; only the
-// members used by decompiled code are declared. Its data members start after cAppMan's vtable pointer.
+// The application (the object D_00337C58 points to): cAppMan plus the game's systems in SSX Tricky; in this
+// game it has none of cAppMan (below). Only the members used by decompiled code are declared.
 class cApplication {
 public:
     void InitOnce();
@@ -204,8 +204,6 @@ extern cApplication* D_00337C58;
 // This game's application is a global object, and code reads its members directly (610 references to it, 487 more
 // to its game pointer, D_002859E4), where SSX Tricky's goes through the pointer above.
 extern cApplication D_002852F8;
-
-// As in SSX 3 (bx/appman.h), where it returns TheAppMan. cAppMan's constructor stores this in D_00337C58 the same way.
 
 // Record `index` (0x1C bytes each, from base + 8) of the application's member at 0x728 (unnamed); a
 // negative index gives a fixed default record.

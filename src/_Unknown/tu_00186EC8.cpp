@@ -5,7 +5,9 @@
 #include "bxassert.h"
 #include "main/game.h"
 #include "math/vector.h"
+#include "object/objunknown346488.h"
 #include "realmem.h"
+#include "render/font.h"
 #include "render/unknown295e90.h"
 #include "replay/replay.h"
 #include "sound/bxaudio.h"
@@ -176,6 +178,13 @@ static inline void setStateColour(cUnknown2913B0* state, tRGB colour)
     state->Unknown22C[1] = static_cast<unsigned int>(bracket(0.0f, colour.G, 1.0f) * 128.0f);
     state->Unknown22C[2] = static_cast<unsigned int>(bracket(0.0f, colour.B, 1.0f) * 128.0f);
 }
+// The colour the screen is cleared to, packed (SSX Tricky's SetScreenClearColour).
+static inline void setClearColour(cUnknown2913B0* state, tRGB colour)
+{
+    state->Unknown12D4 = static_cast<unsigned int>(colour.R * 255.0f) |
+                         (static_cast<unsigned int>(colour.G * 255.0f) << 8) |
+                         (static_cast<unsigned int>(colour.B * 255.0f) << 16);
+}
 // The rider a view follows: a player's, else a computer's from the last one back.
 static inline cBoarder* getViewRider(cAI* ai, int view)
 {
@@ -189,7 +198,49 @@ static inline cBoarder* getViewRider(cAI* ai, int view)
     return rider;
 }
 
-// Three empty classes of the file whose deleting destructors are at its tail (unnamed).
+extern "C" {
+// Deleting destructors in units that are not split.
+void func_00132020(cAIUnknown30* broadPhase, int flags);
+void func_001BFDD8(void* mesh, int flags);
+void func_0021B420__12cAIUnknown24(cAIUnknown24* object);
+void func_0021C648(cAIUnknown2C* object);
+void func_00104048(cAIWorld* world);
+void func_00222170(void* object);
+void func_00146B60(void* object, int value);
+void func_00210780__9cBlockMan(tMemPool* pool); // cBlockMan frees the pool's blocks
+}
+// The classes of the objects the game deletes, as far as their destructors go.
+class cUnknownWorldBase {
+public:
+    char Unknown0[0x8];
+    virtual ~cUnknownWorldBase();
+};
+class cUnknownAIBase {
+public:
+    char Unknown0[0x8];
+    virtual void unknownSlot0();
+    virtual void unknownSlot1();
+    virtual void unknownSlot2();
+    virtual void unknownSlot3();
+    virtual void unknownSlot4();
+    virtual void unknownSlot5();
+    virtual void unknownSlot6();
+    virtual void unknownSlot7();
+    virtual void unknownSlot8();
+    virtual void unknownSlot9();
+    virtual void unknownSlot10();
+    virtual void unknownSlot11();
+    virtual void unknownSlot12();
+    virtual void purge();
+};
+extern int D_0028AC18[];
+
+// A fourth empty class (unnamed).
+class cUnknown189FD8 {
+public:
+    ~cUnknown189FD8();
+};
+// Three more empty classes of the file whose deleting destructors are at its tail (unnamed).
 class cUnknown18A190 {
 public:
     ~cUnknown18A190();
@@ -226,7 +277,56 @@ public:
 
 INCLUDE_ASM("_Unknown/tu_00186EC8", func_00186EC8);
 
-INCLUDE_ASM("_Unknown/tu_00186EC8", func_00187A38);
+INCLUDE_ASM("_Unknown/tu_00186EC8", _$_5cGame);
+#ifdef SKIP_ASM
+// 94.2%: the temporaries of the clear colour take 0x10 bytes more in retail; func_00258848 is the float to unsigned conversion (fptoui).
+// The end of a race (the counterpart of SSX Tricky's destructor).
+cGame::~cGame()
+{
+    if (Unknown40) {
+        Unknown40->purge();
+    }
+    delete reinterpret_cast<cUnknown18A028*>(Unknown40);
+    delete reinterpret_cast<cUnknownWorldBase*>(Unknown38);
+    D_0028AC18[0] = 0;
+    TitleFont->purge();
+    delete TitleFont;
+    MenuFont->purge();
+    delete MenuFont;
+    D_00295E90.func_00168730();
+    setClearColour(&D_002913B0, tRGB(0.0f, 0.0f, 0.0f));
+    func_00104048(Unknown14);
+    delete reinterpret_cast<cUnknownWorldBase*>(Unknown14);
+    delete reinterpret_cast<cUnknownWorldBase*>(PreAI);
+    reinterpret_cast<cUnknownAIBase*>(Unknown1C)->purge();
+    delete reinterpret_cast<cUnknownWorldBase*>(Unknown1C);
+    func_00188ED0();
+    func_0021B420__12cAIUnknown24(Unknown24);
+    delete Unknown24;
+    Unknown2C = 0;
+    func_0021C648(reinterpret_cast<cAIUnknown2C*>(Unknown28));
+    delete Unknown28;
+    Unknown28 = 0;
+    delete reinterpret_cast<cUnknownWorldBase*>(PostAI);
+    delete reinterpret_cast<cUnknownWorldBase*>(LessonMan);
+    delete reinterpret_cast<cUnknownWorldBase*>(ParticleMan);
+    gBucketMan.purge();
+    ParticleMan = 0;
+    func_00210780__9cBlockMan(&D_00298590);
+    if (Unknown30) {
+        func_00132020(Unknown30, 3);
+    }
+    delete reinterpret_cast<cUnknown189FD8*>(Unknown7C_);
+    Unknown7C_ = 0;
+    func_00222170(&D_00299CC8);
+    if (Unknown3C) {
+        func_001BFDD8(Unknown3C, 3);
+    }
+    func_00210780__9cBlockMan(&D_0028AC20);
+    D_002913B0.Unknown298 = 1;
+    func_00146B60(D_002795B8, 1);
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00186EC8", func_00187CE8__5cGame);
 #ifdef SKIP_ASM
@@ -573,10 +673,7 @@ void cGame::func_00189900()
     func_001FA0C8(D_002C56E8);
     func_00184088(&D_002852F8);
     D_00295E90.func_00168740();
-    tRGB colour = Unknown5C;
-    D_002913B0.Unknown12D4 = static_cast<unsigned int>(colour.R * 255.0f) |
-                             (static_cast<unsigned int>(colour.G * 255.0f) << 8) |
-                             (static_cast<unsigned int>(colour.B * 255.0f) << 16);
+    setClearColour(&D_002913B0, Unknown5C);
     func_00188F68(this);
     Unknown6C = D_002852F8.Unknown6DC;
     func_001839D0(&D_002852F8, 1);
@@ -704,11 +801,6 @@ INCLUDE_ASM("_Unknown/tu_00186EC8", func_00189EF0);
 
 INCLUDE_ASM("_Unknown/tu_00186EC8", _$_14cUnknown189FD8);
 #ifdef SKIP_ASM
-// A fourth empty class (unnamed).
-class cUnknown189FD8 {
-public:
-    ~cUnknown189FD8();
-};
 cUnknown189FD8::~cUnknown189FD8()
 {
 }

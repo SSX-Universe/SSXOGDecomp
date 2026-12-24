@@ -363,6 +363,7 @@ update__10cBxObjNode = 0x00186DD0; // type:func tricky
 __10cBxObjNode = 0x00186DD8; // type:func tricky
 func_00186DF8__FPv = 0x00186DF8; // type:func
 func_00186E60__FPv = 0x00186E60; // type:func
+_$_5cGame = 0x00187A38; //type:func
 func_00187CE8__5cGame = 0x00187CE8; //type:func
 func_00187D68__5cGame = 0x00187D68; //type:func
 func_00187DC8__5cGame = 0x00187DC8; //type:func
