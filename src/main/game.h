@@ -233,11 +233,14 @@ public:
 
     /* 0x0C */ bool Unknown0C;
     /* 0x10 */ int Unknown10; // the course's index
-    // This game: the broad phase is at 0x28 (object/railmannode), 8 bytes lower than in SSX Tricky, whose members
-    // from here are cAIWorld* Unknown14, cPreAI* PreAI, cAI* Unknown1C, cPostAI* PostAI, cAIUnknown24* Unknown24,
-    // cAIUnknown28* Unknown28 and cAIUnknown2C* Unknown2C. Which two this game lacks is not known, so they are bytes
-    // here, and everything after Unknown30 is unchecked.
-    /* 0x14 */ char Unknown14[0x14];
+    // This game: the members from the AI manager on are 8 bytes lower than in SSX Tricky (the AI manager is read at
+    // 0x14 and the broad phase at 0x28 by object/railmannode), so Tricky's cAIWorld* Unknown14 and cPreAI* PreAI are
+    // not here (or sit elsewhere). The members keep their Tricky names; only Unknown1C and Unknown30 are checked.
+    /* 0x14 */ cAI* Unknown1C; // the AI manager
+    /* 0x18 */ cPostAI* PostAI; // descriptive name
+    /* 0x1C */ cAIUnknown24* Unknown24;
+    /* 0x20 */ cAIUnknown28* Unknown28;
+    /* 0x24 */ cAIUnknown2C* Unknown2C;
     /* 0x28 */ cAIUnknown30* Unknown30;
     /* 0x34 */ cLessonMan* LessonMan;
     /* 0x38 */ cOverlayMan* Unknown38;

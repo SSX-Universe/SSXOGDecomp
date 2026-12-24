@@ -79,7 +79,7 @@ public:
     cAnimObjectNode(int bucket, cBxReplayFrame* data);
     virtual ~cAnimObjectNode();
     virtual void update();
-    virtual void func_0012A6B8();
+    virtual void func_00186DC8();
     virtual void writeToReplayFrame(cBxReplayFrame* data);
     virtual void signal(int signal, float arg);
     virtual void func_00122C68(tScriptRider* rider, const tScriptPose* start, const tScriptPose* end);
@@ -161,7 +161,7 @@ public:
     cAnimTexFlipNode(int bucket, cBxReplayFrame* data);
     virtual ~cAnimTexFlipNode();
     virtual void update();
-    virtual void func_0012A6B8();
+    virtual void func_00186DC8();
     virtual void func_00199320(const t4Matrix* transform, int flag);
     virtual void writeToReplayFrame(cBxReplayFrame* data);
 

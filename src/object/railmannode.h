@@ -198,7 +198,7 @@ public:
     cRollerNode(const int bucket, cBxReplayFrame* data);
     virtual ~cRollerNode();
     virtual void update();
-    virtual void func_0012A6B8(); // SSX 3's render
+    virtual void func_00186DC8(); // SSX 3's render
     virtual void writeToReplayFrame(cBxReplayFrame* data);
     virtual int func_00122CA0();
     virtual void func_00122C98();
@@ -352,7 +352,7 @@ public:
     void expire(const bool runscript);
     virtual void loseFocus();
     virtual void update();
-    virtual void func_0012A6B8(); // SSX 3's render
+    virtual void func_00186DC8(); // SSX 3's render
     void writeToReplayFrame(cBxReplayFrame* data);
 
     /* 0x70 */ cBroadPhaseBox Unknown70;
@@ -495,9 +495,9 @@ public:
     virtual ~cUVScrollNode();
     virtual void func_00122C68(tScriptRider* rider, const tScriptPose* start, const tScriptPose* end);
     virtual void update();
-    void func_001421A8();
+    void func_00128870();
     void func_00142220();
-    void func_0012A6B8();
+    void func_00186DC8();
     void func_001427B8(tTexFlipMaterialBlockRecord* materials, int flag);
     void signal(int signal, float arg);
     void writeToReplayFrame(cBxReplayFrame* data);
@@ -516,10 +516,10 @@ class cTexFlip {
 public:
     cTexFlip();
     virtual ~cTexFlip();
-    void func_00142AF0(tInstanceRecord* inst, int texIndex);
+    void func_00129170(tInstanceRecord* inst, int texIndex);
     void setupMaterialRecords();
     int getNumTextures() const { return NumTexFlipMaterials; } // SSX 3's name
-    void func_00142C78(int index);
+    void func_00129308(int index);
     void func_00142DA8();
 
     /* 0x000 */ tInstanceRecord* Instance;
@@ -559,7 +559,7 @@ public:
     cTexFlipNode(const int bucket, tInstanceRecord* inst, tMakeTexFlipData* data);
     cTexFlipNode(const int bucket, cBxReplayFrame* data);
     virtual void update();
-    virtual void func_0012A6B8(); // SSX 3's render
+    virtual void func_00186DC8(); // SSX 3's render
     void signal(int signal, float arg);
     void writeToReplayFrame(cBxReplayFrame* data);
 
@@ -592,7 +592,7 @@ class cUVScrollTexFlipNode : private cUVScrollTexFlipNodeState, public cUVScroll
 public:
     virtual ~cUVScrollTexFlipNode();
     virtual void update();
-    void func_0012A6B8();
+    void func_00186DC8();
     void signal(int signal, float arg);
     cUVScrollTexFlipNode(const int bucket, tInstanceRecord* inst, tMakeUVScrollTexFlipData* data);
     cUVScrollTexFlipNode(const int bucket, cBxReplayFrame* data);
@@ -630,7 +630,7 @@ public:
     void makeNeighbour(tInstanceRecord* pInst, bool bNext);
     void neighbourCollide(bool bNext, float force);
     void updateGrid();
-    void func_0012A6B8();
+    void func_00186DC8();
     virtual void func_00122C68(tScriptRider* rider, const tScriptPose* start, const tScriptPose* end);
     void setForce(float force);
     void writeToReplayFrame(cBxReplayFrame* data);
@@ -669,7 +669,7 @@ public:
     void update();
     void func_00144938();
     void func_00144EC8(); // moves the grid
-    void func_0012A6B8();
+    void func_00186DC8();
     void writeToReplayFrame(cBxReplayFrame* data);
 
     /* 0x38 */ int Unknown38; // from the script data: 0 when the first column is the fixed one
@@ -705,9 +705,9 @@ public:
     cCrackedNode(const int bucket, cBxReplayFrame* data);
     virtual ~cCrackedNode();
     virtual void update();
-    virtual void func_0012A6B8(); // SSX 3's render
+    virtual void func_00186DC8(); // SSX 3's render
     virtual void func_00122C68(tScriptRider* rider, const tScriptPose* start, const tScriptPose* end);
-    void func_00145808(const tCollideInfo* collide);
+    void func_0012B788(const tCollideInfo* collide);
     void signal(int signal, float arg);
     void writeToReplayFrame(cBxReplayFrame* data);
     void expire(const bool runscript);
@@ -771,7 +771,7 @@ public:
     cCrowdBoxNode(const int bucket, cBxReplayFrame* data);
     void func_00145C00();
     void func_00145E08();
-    void func_0012A6B8();
+    void func_00186DC8();
     void writeToReplayFrame(cBxReplayFrame* data);
 
     /* 0x40 */ tCrowdBoxMaterialBlock Materials;
@@ -805,7 +805,7 @@ public:
     cMeshAnimNode(const int bucket, cBxReplayFrame* data);
     virtual ~cMeshAnimNode();
     virtual void update();
-    virtual void func_0012A6B8(); // SSX 3's render
+    virtual void func_00186DC8(); // SSX 3's render
     void loseFocus();
     void writeToReplayFrame(cBxReplayFrame* data);
     void init();
@@ -860,7 +860,7 @@ public:
     cEmitterNode(const int bucket, cBxReplayFrame* data);
     virtual ~cEmitterNode();
     virtual void update();
-    virtual void func_0012A6B8(); // SSX 3's render
+    virtual void func_00186DC8(); // SSX 3's render
     void writeToReplayFrame(cBxReplayFrame* data);
 
     /* 0x18 */ tInstanceRecord* Unknown18;
@@ -875,7 +875,7 @@ public:
     cParticleNode(const int bucket, tInstanceRecord* inst, tMakeParticleData* data);
     cParticleNode(const int bucket, cBxReplayFrame* data);
     void update();
-    void func_0012A6B8();
+    void func_00186DC8();
     void signal(int signal, float arg);
     void writeToReplayFrame(cBxReplayFrame* data);
 
@@ -932,7 +932,7 @@ public:
     cCameraNode(const int bucket, const tCameraNodeData* params);
     virtual ~cCameraNode();
     virtual void update();
-    virtual void func_0012A6B8();
+    virtual void func_00186DC8();
     virtual void writeToReplayFrame(cBxReplayFrame* data);
     virtual void readFromReplayFrame(cBxReplayFrame* data);
     virtual void func_00148550(); // updates the frame to Time
@@ -961,7 +961,7 @@ public:
     virtual ~cCollideEmitterNode();
     void update();
     void func_00148748(); // sets the effect up from the saved position and velocity
-    void func_0012A6B8();
+    void func_00186DC8();
     void writeToReplayFrame(cBxReplayFrame* data);
 
     /* 0x60 */ tInstanceRecord* Unknown60;
@@ -977,7 +977,7 @@ public:
     cMovieNode(const int bucket, cBxReplayFrame* data);
     ~cMovieNode();
     virtual void update();
-    void func_0012A6B8();
+    void func_00186DC8();
     void func_00148B28();
     void writeToReplayFrame(cBxReplayFrame* data);
 
