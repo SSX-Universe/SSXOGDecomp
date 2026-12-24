@@ -6,17 +6,23 @@
 #include "bx/appman.h"
 #include "bxassert.h"
 #include "ui/overlayman.h"
+#include "ui/overlaycolours.h"
+#include "ui/overlaytextcolours.h"
 #include "ui/replayoverlay.h"
 #include "main/game.h"
 #include "object/broadphasebox.h"
 #include "main/lessonman.h"
 #include "math/vector.h"
+#include "math/matrix3.h"
 #include "object/objunknown346488.h"
 #include "realmem.h"
 #include "render/font.h"
 #include "render/unknown295e90.h"
 #include "replay/replay.h"
 #include "sound/bxaudio.h"
+#include "bx/blockman.h"
+#include "bx/bxutil.h"
+#include "render/particleman.h"
 #include "util/debugmenu.h"
 #include "string.h"
 #include "util/menu.h"
@@ -67,7 +73,9 @@ public:
 };
 class cUnknownGame34 { // the fence meshes (_Unknown/tu_001BF300)
 public:
+    cUnknownGame34(int count);
     ~cUnknownGame34();
+    char Unknown0[8];
 };
 extern "C" {
 // Not named yet, in units that are not split.
@@ -239,9 +247,233 @@ public:
     /* 0x04 */ int Unknown04;
     /* 0x08 */ char Unknown08[0x40];
 };
+
+// What Init makes (SSX Tricky's Init). These classes are in other units: as far as this file makes them.
+static const int kZeroFill = 0x80000000; // descriptive name
+extern const tBlockPoolDesc D_002B37C0[12];
+extern const tBlockPoolDesc D_002B3820[4];
+
+// The nodes this file makes with their constructors in line.
+class cUnknown2B6E00 : public cBxObjNode { // the models
+public:
+    cUnknown2B6E00(int bucket) : cBxObjNode(bucket) {}
+    virtual ~cUnknown2B6E00();
+    char Unknown0C[0];
+};
+class cUnknown2B6E50 : public cBxObjNode { // the terrain
+public:
+    cUnknown2B6E50(int bucket) : cBxObjNode(bucket) {}
+    virtual ~cUnknown2B6E50();
+};
+class cUnknown2B6D60 : public cBxObjNode { // the lens flares
+public:
+    cUnknown2B6D60(int bucket) : cBxObjNode(bucket) {}
+    virtual ~cUnknown2B6D60();
+};
+class cUnknown2B6DB0 { // the sky (_Unknown/tu_001BF300)
+public:
+    cUnknown2B6DB0(int bucket);
+    char Unknown00[0x3C];
+};
+class cSnowFallMan : public cBxObjNode { // visualfx/snowfall
+public:
+    cSnowFallMan(int bucket);
+    void func_001C1EF0(float density);
+    void func_001C1FD8(float first, float second);
+    char Unknown0C[0x4D0 - 0xC];
+};
+class cUnknown1D7CE8 { // _Unknown/tu_001D7CE8
+public:
+    cUnknown1D7CE8();
+    char Unknown00[0x78];
+    int Unknown78[3]; // texture handles
+    char Unknown84[4];
+};
+extern "C" {
+void func_0021BE10(cAIUnknown28* courses);
+void func_00221B88(cObjUnknown346488* table, int course);
+void func_001934D0(cReplay* replay, int riders);
+}
+
+inline cAI::cAI(int bucket) : cBxObjNode(bucket)
+{
+    Unknown124.func_001E94D0();
+}
+
+// The part of the game-data table at 0x714 Init reads: whether each pad rumbles (SSX Tricky's Unknown1670 and
+// Unknown1674).
+struct tUnknownPadOptions {
+    char Unknown00[0x1C];
+    int Rumble[2];
+};
+// The texture manager's three effect textures.
+struct tUnknownEffectTextures {
+    char Unknown00[0x5C];
+    int Effect[3];
+};
+// The two settings objects, as far as their sizes go (main/game.h has SSX Tricky's).
+struct tUnknownNewSnowCache {
+    char Unknown0[0x6C0];
+};
+struct tUnknownNewWorldConf {
+    char Unknown0[0x554];
+};
+
+// What a camera's shot says (func_0015BBB0).
+struct tUnknownShot {
+    float Position[3];
+    float Heading; // the three angles (descriptive)
+    float Pitch;
+    float Roll;
+    float FieldOfView;
+    float Unknown1C;
+    float Unknown20;
+};
+char* func_0015BBB0(char* camera);
+
+// The list cUnknown195440 is, as this file makes it.
+struct tUnknownNewList {
+    cUnknown18A0E0 List;
+    tUnknownNewList() { List.func_0018A0E0(); }
+};
+
+// The replay, with its constructor in line here (the layout is replay.h's cReplay).
+struct tUnknownNewReplay {
+    struct tFrame {
+        char Block[0x30]; // a cBxReplayFrame
+        int Unknown30;
+        char Unknown34[8];
+        tFrame()
+        {
+            reinterpret_cast<cBxReplayFrame*>(Block)->func_00197218();
+            Unknown30 = 0;
+        }
+    };
+
+    char Unknown0000[0x50];
+    cUnknown194D18 Unknown50[4];
+    tUnknownNewList Unknown38E0;
+    char Unknown3928[0x40];
+    cUnknown193A78 Unknown3968[64];
+    char Unknown3E68[0x100];
+    tFrame Unknown3F68[128];
+    char Unknown5D68[0x40];
+};
 #endif
 
 INCLUDE_ASM("_Unknown/tu_00186EC8", func_00186EC8__5cGame);
+#ifdef SKIP_ASM
+// 91.9%: saved registers and the order of the first stores; retail forms the pad options' address before the first call,
+// the list at 0x38E0 is made before the 64 slots, and the vtable stores name this unit's vtables by address.
+// Loads a race: makes the game's managers, its views, its fonts and overlays (SSX Tricky's Init).
+void cGame::func_00186EC8()
+{
+    tUnknownPadOptions* options = reinterpret_cast<tUnknownPadOptions*>(reinterpret_cast<char*>(&D_0027A598) + 0x714);
+    D_002C5938.func_0021B630();
+    D_00295E90.func_00168750(0);
+    D_00285290.GetPad(0)->func_00182890(options->Rumble[0] != 0);
+    D_00285290.GetPad(1)->func_00182890(options->Rumble[1] != 0);
+    Unknown68 = 0;
+    Unknown48 = 0;
+    DynamicLOD = false;
+    Unknown6C_ = 1.0f;
+    func_002109D0(D_0027B810.Unknown280);
+    Unknown70 = -1.0f;
+    Unknown54 = false;
+    Unknown50 = 0;
+    reinterpret_cast<cBlockMan*>(&D_00298590)->init(12, D_002B37C0);
+    reinterpret_cast<cBlockMan*>(&D_0028AC20)->init(4, D_002B3820);
+    gBucketMan.init(14);
+    gBucketMan.setsortflag(3);
+    Unknown14 = new ("AIWorld", kZeroFill) cAIWorld(2);
+    Unknown1C = new ("AI", kZeroFill) cAI(7);
+    PreAI = new ("PREAI", kZeroFill) cPreAI(5);
+    if (D_0027B810.Mode != 6) {
+        tUnknownNewReplay* replay = new ("ReplayMan", kZeroFill) tUnknownNewReplay;
+        Unknown40 = reinterpret_cast<cReplay*>(replay);
+        Unknown40->init();
+    } else {
+        Unknown40 = 0;
+    }
+    Unknown24 = reinterpret_cast<cAIUnknown24*>(new ("SnowCache", kZeroFill) tUnknownNewSnowCache);
+    Unknown24->func_0021AA98();
+    Unknown30 = new ("OverlapMan", kZeroFill) cAIUnknown30;
+    Unknown10 = D_002852F8.Unknown64.func_0018AE70(D_0027B810.Track);
+    Unknown28 = reinterpret_cast<cAIUnknown28*>(new ("WorldConf", kZeroFill) tUnknownNewWorldConf);
+    func_0021BE10(Unknown28);
+    int course = bracket(0, D_0027A598.getTrack(), 10);
+    ASSERT((unsigned int)course < 11);
+    // A course's record is 0x7C bytes in this game (main/game.h's cAIUnknown2C is SSX Tricky's).
+    Unknown2C = reinterpret_cast<cAIUnknown2C*>(reinterpret_cast<char*>(Unknown28) + course * 0x7C);
+    Unknown5C = tRGB(Unknown2C->Unknown48[0] / 255.0f, Unknown2C->Unknown48[1] / 255.0f,
+                     Unknown2C->Unknown48[2] / 255.0f);
+    func_00104018(Unknown14);
+    Unknown1C->func_00100130();
+    Unknown29C = 0;
+    func_00188D40();
+    if (Unknown40) {
+        func_001934D0(Unknown40, Unknown1C->Unknown88);
+    }
+    cUnknown1D7CE8* loader = new ("EffectsLoader", 0) cUnknown1D7CE8;
+    Unknown7C_ = loader;
+    tUnknownEffectTextures* textures = *reinterpret_cast<tUnknownEffectTextures**>(&D_002913B0);
+    textures->Effect[0] = loader->Unknown78[0];
+    textures->Effect[1] = loader->Unknown78[1];
+    textures->Effect[2] = loader->Unknown78[2];
+    PostAI = new ("PostAI", 0) cPostAI(11);
+    ParticleMan = new ("PowerFX Particles", 0) cParticleMan(2);
+    if (Unknown1C->Unknown88 < 3) {
+        Unknown74 = frand(0.0f, 1.0f) < Unknown2C->Unknown54;
+    } else {
+        Unknown74 = false;
+    }
+    cSnowFallMan* snow = new ("SnowFallMan", 0) cSnowFallMan(2);
+    Unknown78 = frand(0.0f, 1.0f) * 0.15f + 0.05f;
+    snow->func_001C1EF0(Unknown78);
+    float slow = frand(0.0f, 1.0f) + 5.0f;
+    snow->func_001C1FD8(slow, 7.0f - frand(0.0f, 1.0f));
+    TitleFont = new ("HudFont", 0) cFont;
+    TitleFont->loadFont("data/fonts/hemi.sfn", 0);
+    MenuFont = new ("LocaleFont", 0) cFont;
+    MenuFont->loadFont("data/fonts/locale.sfn", 0);
+    MenuFont->ScaleY = 1.0f;
+    MenuFont->ScaleX = 1.25f;
+    D_0028ABE0.init();
+    D_0028ABE0.Font = TitleFont;
+    D_002852F8.func_00183A08(Unknown10);
+    func_00221B88(&D_00299CC8, Unknown10);
+    int patchSet = *reinterpret_cast<int*>(reinterpret_cast<char*>(&D_00299CC8) + 0xAE0);
+    if (patchSet >= 0) {
+        D_002852F8.Unknown6D8->Unknown020 = 1;
+        D_002852F8.Unknown6D8->Unknown5BC = patchSet;
+        D_002852F8.Unknown6D8->Unknown024 = 1;
+    } else {
+        D_002852F8.Unknown6D8->Unknown024 = 0;
+    }
+    char name[0x40];
+    libc__strcpy_newlib_(name, func_0018ADA0(&D_002852F8.Unknown64, Unknown10));
+    for (int i = 0; name[i]; i++) {
+        int c = name[i]; // to upper case
+        name[i] = static_cast<unsigned int>(c - 'a') < 26 ? c - 0x20 : c;
+    }
+    D_002C56E8->func_00206A00(name);
+    if (D_0027B810.Mode == 6) {
+        LessonMan = new ("LessonMan", 0) cLessonMan(&Unknown1C->Unknown124, 6);
+    } else {
+        LessonMan = 0;
+    }
+    Unknown38 = new ("OverlayNode", 0) cOverlayMan(12);
+    new ("ModelsNode", 0) cUnknown2B6E00(1);
+    new ("SkyNode", 0) cUnknown2B6DB0(0);
+    new ("TerrainNode", 0) cUnknown2B6E50(0);
+    new ("LensFlares", 0) cUnknown2B6D60(1);
+    Unknown3C = new ("FlexPanelMan", 0) cUnknownGame34(0x28);
+    func_00187DD8(func_00187DC8());
+    func_00187E10(func_00187E00());
+    func_001880A0(func_00188090());
+    D_002852F8.func_0018A188();
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00186EC8", _$_5cGame);
 #ifdef SKIP_ASM
@@ -416,6 +648,55 @@ void cGame::func_00188208()
 #endif
 
 INCLUDE_ASM("_Unknown/tu_00186EC8", func_00188270__5cGame);
+#ifdef SKIP_ASM
+// 76.3%: registers and the frame's layout (retail reaches the matrices through saved registers, ours from sp); one
+// extra copy of the product.
+// The views' matrices from their cameras' shots.
+void cGame::func_00188270()
+{
+    for (int i = 0; i < Unknown298; i++) {
+        tUnknownShot* shot =
+            reinterpret_cast<tUnknownShot*>(func_0015BBB0(reinterpret_cast<char*>(Views[i].Unknown10)));
+        t3Vector forward(0.0f, -1.0f, 0.0f);
+        t3Matrix rotation(1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f);
+        rotation.rotate(t3Vector(0.0f, 0.0f, 1.0f), -shot->Heading - 1.5707964f);
+        rotation.rotate(t3Vector(1.0f, 0.0f, 0.0f), shot->Pitch);
+        forward = rotation * forward;
+        t3Vector up(0.0f, 0.0f, 1.0f);
+        t3Vector side(0.0f, 1.0f, 0.0f);
+        rotation.rotate(side, shot->Roll);
+        up = rotation * up;
+        // Makes the up vector stand square to the forward one.
+        float dot = up.Vector.X * forward.Vector.X + up.Vector.Y * forward.Vector.Y +
+                    up.Vector.Z * forward.Vector.Z;
+        t3Vector along(forward.Vector.X * dot, forward.Vector.Y * dot, forward.Vector.Z * dot);
+        up = t3Vector(up.Vector.X - along.Vector.X, up.Vector.Y - along.Vector.Y, up.Vector.Z - along.Vector.Z);
+        float length = EA::Math::fSqrt(static_cast<const t3vect&>(up) * up);
+        if (length != 0.0f) {
+            up = static_cast<const t3vect&>(up) / length;
+        }
+        t3Vector right(forward.Vector.Y * up.Vector.Z - forward.Vector.Z * up.Vector.Y,
+                       forward.Vector.Z * up.Vector.X - forward.Vector.X * up.Vector.Z,
+                       forward.Vector.X * up.Vector.Y - forward.Vector.Y * up.Vector.X);
+        t3Vector position(shot->Position[0], shot->Position[1], shot->Position[2]);
+        t4Matrix basis(right.Vector.X, up.Vector.X, forward.Vector.X, 0.0f,
+                       right.Vector.Y, up.Vector.Y, forward.Vector.Y, 0.0f,
+                       right.Vector.Z, up.Vector.Z, forward.Vector.Z, 0.0f,
+                       0.0f, 0.0f, 0.0f, 1.0f);
+        t4Matrix move(1.0f, 0.0f, 0.0f, 0.0f,
+                      0.0f, 1.0f, 0.0f, 0.0f,
+                      0.0f, 0.0f, 1.0f, 0.0f,
+                      -position.Vector.X, -position.Vector.Y, -position.Vector.Z, 1.0f);
+        t4Matrix view = basis * move;
+        view.transpose();
+        *reinterpret_cast<tViewMatrix*>(&Views[i].View.Matrix) = *reinterpret_cast<const tViewMatrix*>(&view);
+        Views[i].View.Unknown50 = bracket(0.054831136f, shot->FieldOfView * 0.5f, 1.3962634f);
+        Views[i].View.Position = t4Vector(shot->Position[0], shot->Position[1], shot->Position[2], 1.0f);
+        Views[i].View.Unknown54 = shot->Unknown1C < 1.0f ? shot->Unknown1C : 1.0f;
+        Views[i].View.Unknown58 = shot->Unknown20;
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00186EC8", func_00188D40__5cGame);
 #ifdef SKIP_ASM
@@ -759,7 +1040,7 @@ void func_00189E40()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00186EC8", func_00189EF0);
+INCLUDE_ASM("_Unknown/tu_00186EC8", _GLOBAL_$I$func_00186EC8__5cGame);
 
 INCLUDE_ASM("_Unknown/tu_00186EC8", _$_14cUnknown189FD8);
 #ifdef SKIP_ASM

@@ -43,21 +43,40 @@ struct tUnknown1656F8 {
 // The course data, as far as the grid's look-up reads it (descriptive names).
 struct tCourseGrid {
     char Unknown00[0xC];
-    float MinX, MinY;
-    char Unknown14[0x10];
+    t3Vector Min;
+    char Unknown18[0xC];
     int CellSize;
+    int Width, Height;
 };
 extern tCourseGrid* D_00299CC8[]; // the first word of the course data object
+static inline int courseWidth() { return D_00299CC8[0] ? D_00299CC8[0]->Width : 0; }
+static inline int courseHeight() { return D_00299CC8[0] ? D_00299CC8[0]->Height : 0; }
+// Descriptive names. A block of a grid's cells: the file's header at +0, the cells' table at +0x70.
+struct tUnknown165568Cell {
+    int Unknown0;
+    int Count;
+    int* Items; // an offset into the items in the file
+};
+struct tUnknown165568Data {
+    char Unknown00[8];
+    t3Vector Origin; // at +8
+    int Unknown14, Unknown18;
+    int Width, Height; // at +0x1C
+    char Unknown24[0x4C];
+    tUnknown165568Cell Cells[1]; // at +0x70
+};
 int func_001654A8(const int* object);
-extern "C" void func_00165568(struct tUnknown165520* boxes, void* data);
+extern "C" int func_00165568(struct tUnknown165520* grid, tUnknown165568Data* data);
 extern "C" int func_002368E8(const char* name);
 extern "C" void* func_00237128(const char* name, int flags);
 struct tUnknown165520 {
     /* 0x00 */ char* Unknown0;
     /* 0x04 */ float Unknown4;
     /* 0x08 */ t3Vector Unknown8;
-    /* 0x14 */ int Unknown14, Unknown18, Unknown1C, Unknown20;
-    /* 0x24 */ int Unknown24, Unknown28, Unknown2C;
+    /* 0x14 */ int Unknown14, Unknown18, Width, Height;
+    /* 0x24 */ tUnknown165568Cell* Cells;
+    /* 0x28 */ int* Items;
+    /* 0x2C */ char* End;
     tUnknown165520();
     ~tUnknown165520();
     void func_00165520();
@@ -71,8 +90,8 @@ struct tUnknown165520 {
         Unknown0 = 0;
         Unknown14 = 0;
         Unknown18 = 0;
-        Unknown1C = 0;
-        Unknown20 = 0;
+        Width = 0;
+        Height = 0;
     }
 };
 #endif
@@ -228,9 +247,9 @@ INCLUDE_ASM("_Unknown/tu_001650F8", __14tUnknown165520);
 tUnknown165520::tUnknown165520()
 {
     reset();
-    Unknown24 = 0;
-    Unknown28 = 0;
-    Unknown2C = 0;
+    Cells = 0;
+    Items = 0;
+    End = 0;
 }
 #endif
 
@@ -261,7 +280,7 @@ extern "C" int func_001654B0(tUnknown165520* boxes, const char* name)
         data = static_cast<float*>(func_00237128(name, 0));
         ASSERT(data[1] == 0.01f); // the file's version
     }
-    func_00165568(boxes, data);
+    func_00165568(boxes, reinterpret_cast<tUnknown165568Data*>(data));
     return 1;
 }
 #endif
@@ -273,14 +292,51 @@ void tUnknown165520::func_00165520()
     if (Unknown0) {
         delete[] Unknown0;
     }
-    Unknown2C = 0;
+    End = 0;
     Unknown0 = 0;
-    Unknown24 = 0;
-    Unknown28 = 0;
+    Cells = 0;
+    Items = 0;
 }
 #endif
 
 INCLUDE_ASM("_Unknown/tu_001650F8", func_00165568);
+#ifdef SKIP_ASM
+// 0% by position: retail also reads the set up's width and height before and after and compares their product with
+// 10000, all unused (a check compiled out); the rest does the same with other registers.
+// Takes a grid from its file's data, turning the cells' offsets into pointers; without data, an empty one of the set
+// up's size.
+extern "C" int func_00165568(tUnknown165520* grid, tUnknown165568Data* data)
+{
+    if (data) {
+        grid->Unknown8 = data->Origin;
+        grid->Unknown14 = data->Unknown14;
+        grid->Unknown18 = data->Unknown18;
+        grid->Width = data->Width;
+        grid->Height = data->Height;
+        grid->Unknown0 = reinterpret_cast<char*>(data);
+        grid->Cells = data->Cells;
+
+        int total = 0;
+        for (int i = 0; i < grid->Width * grid->Height; i++) {
+            total += grid->Cells[i].Count;
+        }
+        grid->Items = reinterpret_cast<int*>(grid->Cells + grid->Width * grid->Height);
+        grid->End = reinterpret_cast<char*>(grid->Items + total);
+        for (int j = 0; j < grid->Width * grid->Height; j++) {
+            grid->Cells[j].Items = grid->Items + reinterpret_cast<int>(grid->Cells[j].Items);
+        }
+    } else {
+        grid->Unknown0 = 0;
+        grid->Unknown4 = 0.01f;
+        grid->Unknown14 = 0;
+        grid->Unknown18 = 0;
+        grid->Unknown8 = D_00299CC8[0]->Min;
+        grid->Width = courseWidth();
+        grid->Height = courseHeight();
+    }
+    return 1;
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001650F8", func_001656F8__14tUnknown1656F8PCc);
 #ifdef SKIP_ASM
@@ -316,8 +372,8 @@ extern "C" int func_00165780(tUnknown165520* boxes, const float* position)
     float px = position[0];
     float py = position[1];
     float size = static_cast<float>(course->CellSize);
-    int x = EA::Math::floatToInt((px - course->MinX + size) / size) - 1;
-    int y = EA::Math::floatToInt((py - course->MinY + size) / size) - 1;
+    int x = EA::Math::floatToInt((px - course->Min.Vector.X + size) / size) - 1;
+    int y = EA::Math::floatToInt((py - course->Min.Vector.Y + size) / size) - 1;
     return boxes->func_001657E8(x, y);
 }
 #endif
@@ -327,7 +383,7 @@ INCLUDE_ASM("_Unknown/tu_001650F8", func_001657E8__14tUnknown165520ii);
 // 59%: retail also passes the course's two words at 0x28 and 0x2C (or zeros) to func_001654A8, which ignores them.
 int tUnknown165520::func_001657E8(int x, int y)
 {
-    return func_001654A8(reinterpret_cast<const int*>(this)) + (y * Unknown1C + x) * 0xC;
+    return func_001654A8(reinterpret_cast<const int*>(this)) + (y * Width + x) * 0xC;
 }
 #endif
 

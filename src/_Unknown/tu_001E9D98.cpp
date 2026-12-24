@@ -2,6 +2,9 @@
 #ifdef SKIP_ASM
 #include "bxassert.h"
 #include "bx/bxobjnode.h"
+#include "math/vector.h"
+#include <string.h>
+extern "C" int abs(int);
 // A link in a list that ends in a sentinel held by the list's owner (descriptive names).
 struct tUnknown1EAC20 {
     void func_001EABD8(tUnknown1EAC20* node);
@@ -90,13 +93,238 @@ struct tUnknown1EAE20Element {
 };
 extern "C" void func_001E9D98(short* item, short* target, int level);
 extern void* D_002BBD98[];
+// Three angles (a full turn is 0x10000).
+struct tUnknownAngles {
+    short V[3];
+};
+// Eight values of one angle, handed over as one quadword.
+struct tUnknownAngleRow {
+    short V[8];
+} __attribute__((aligned(16)));
+// Blends eight sets of angles at once with the EE's parallel instructions (hand-written; not decompiled).
+extern "C" void func_001EA128(tUnknownAngleRow* x, tUnknownAngleRow* y, tUnknownAngleRow* z, tQuadWord targetX,
+                              tQuadWord targetY, tQuadWord targetZ, int level);
+extern "C" void func_001EA570(tUnknownAngles* angles, tUnknownAngles* targets, int count, float amount);
+// The pose being blended (descriptive names).
+struct tUnknown1EA840Pose {
+    char Unknown000[0x8];
+    tUnknownAngles Angles[22];
+    t3Vector Vectors[22];
+    tUnknownAngles Latest[22]; // 0x194
+    int Count;
+    int LatestCount;
+    int LatestMode;
+    float Weight;
+    int LatestSize;
+    float LatestWeight;
+    t3Vector Position;
+    int HasVectors;
+    t3Vector Scale;
+};
+// What one animation gives to it.
+struct tUnknown1EA840Source {
+    char Unknown00[0x8];
+    float Weight;
+    char Unknown0C[0xC];
+    int Mode;
+    signed char Size;
+    char Unknown1D[0xF];
+    int HasVectors;
+    char Unknown30[0x8];
+    tUnknownAngles Angles[22];
+    t3Vector Vectors[22];
+    t3Vector Position; // 0x1C4
+};
 #endif
 
 INCLUDE_ASM("_Unknown/tu_001E9D98", func_001E9D98);
+#ifdef SKIP_ASM
+// 89.8%: registers and the order of some additions; retail forms one 0x4000 that ours has folded.
+// Moves a set of three angles towards another the shorter way, level / 0x8000 of it: the same direction has a second
+// set of angles (half a turn on the first and last, the middle one mirrored), and the nearer one is taken.
+extern "C" void func_001E9D98(short* item, short* target, int level)
+{
+    unsigned short amount = level;
+    tUnknownAngles from;
+    short turnX;
+    short nearX;
+    short farX;
+    short otherX;
+    short quarterX;
+    short deltaX = static_cast<unsigned short>(target[0]) - static_cast<unsigned short>(item[0]);
+    if (deltaX > 0) {
+        nearX = deltaX - 0x2000;
+        quarterX = 0x2000;
+        if (nearX > 0) {
+            otherX = 0x4000;
+            farX = 0x4000 - nearX;
+        } else {
+            farX = deltaX;
+            otherX = 0;
+            nearX = -nearX;
+        }
+    } else {
+        nearX = deltaX + 0x2000;
+        quarterX = -0x2000;
+        if (nearX > 0) {
+            otherX = 0;
+            farX = -deltaX;
+        } else {
+            nearX = -nearX;
+            farX = deltaX + 0x4000;
+            otherX = -0x4000;
+        }
+    }
+
+    int targetY = static_cast<unsigned short>(target[1]);
+    int itemY = static_cast<unsigned short>(item[1]);
+    short sum = targetY + itemY;
+    short mirrorY;
+    short nearY;
+    if (sum > 0) {
+        mirrorY = 0x2000 - itemY;
+        nearY = targetY - mirrorY;
+    } else {
+        mirrorY = -0x2000 - itemY;
+        nearY = sum + 0x2000;
+    }
+    if (nearY < 0) {
+        nearY = -nearY;
+    }
+    short wrapped = sum - 0x6000;
+    if (wrapped < 0) {
+        wrapped = -wrapped;
+    }
+    if (wrapped < nearY) {
+        nearY = wrapped;
+        mirrorY = 0x6000 - itemY;
+    }
+
+    short deltaY = targetY - itemY;
+    short farY = deltaY + 0x4000;
+    if (farY < 0) {
+        farY = -farY;
+    }
+    short otherY;
+    short size = abs(deltaY);
+    if (size < farY) {
+        farY = size;
+        otherY = 0;
+    } else {
+        otherY = -0x4000;
+    }
+    short back = deltaY - 0x4000;
+    if (back < 0) {
+        back = -back;
+    }
+    if (back < farY) {
+        farY = back;
+        otherY = 0x4000;
+    }
+
+    unsigned short itemZ = item[2];
+    short deltaZ = static_cast<unsigned short>(target[2]) - itemZ;
+    short farZ = deltaZ + 0x4000;
+    if (farZ < 0) {
+        farZ = -farZ;
+    }
+    short otherZ;
+    short sizeZ = abs(deltaZ);
+    if (sizeZ < farZ) {
+        farZ = sizeZ;
+        otherZ = 0;
+    } else {
+        otherZ = -0x4000;
+    }
+    short backZ = deltaZ - 0x4000;
+    if (backZ < 0) {
+        backZ = -backZ;
+    }
+    if (backZ < farZ) {
+        farZ = backZ;
+        otherZ = 0x4000;
+    }
+
+    short nearZ = deltaZ + 0x2000;
+    if (nearZ < 0) {
+        nearZ = -nearZ;
+    }
+    short quarterZ = deltaZ - 0x2000;
+    if (quarterZ < 0) {
+        quarterZ = -quarterZ;
+    }
+    if (quarterZ < nearZ) {
+        nearZ = quarterZ;
+        quarterZ = 0x2000;
+    } else {
+        quarterZ = -0x2000;
+    }
+
+    if (nearX + nearY + nearZ < farX + farY + farZ) {
+        from.V[0] = quarterX + item[0];
+        from.V[1] = mirrorY;
+        from.V[2] = quarterZ + itemZ;
+    } else {
+        from.V[1] = otherY + itemY;
+        from.V[2] = otherZ + itemZ;
+        from.V[0] = otherX + item[0];
+    }
+
+    item[0] = from.V[0] + (((target[0] - from.V[0]) * amount) >> 15);
+    item[1] = from.V[1] + (((target[1] - from.V[1]) * amount) >> 15);
+    item[2] = from.V[2] + (((target[2] - from.V[2]) * amount) >> 15);
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001E9D98", func_001EA128);
 
 INCLUDE_ASM("_Unknown/tu_001E9D98", func_001EA570);
+#ifdef SKIP_ASM
+// 81.0%: registers and the frame's layout.
+// Blends a list of angle sets towards another, eight at a time while enough are left.
+extern "C" void func_001EA570(tUnknownAngles* angles, tUnknownAngles* targets, int count, float amount)
+{
+    int value = static_cast<int>(amount * 32768.0f);
+    unsigned short level = value < 0 ? 0 : (value > 0x7FFF ? 0x7FFF : value);
+    for (int i = 0; i < count; i += 8) {
+        int size = count - i;
+        if (size < 2) {
+            for (; size > 0; size--) {
+                func_001E9D98(angles->V, targets->V, level);
+                angles++;
+                targets++;
+            }
+        } else {
+            if (size > 8) {
+                size = 8;
+            }
+            tUnknownAngleRow x;
+            tUnknownAngleRow y;
+            tUnknownAngleRow z;
+            tUnknownAngleRow targetX;
+            tUnknownAngleRow targetY;
+            tUnknownAngleRow targetZ;
+            for (int j = 0; j < size; j++) {
+                x.V[j] = angles[j].V[0];
+                y.V[j] = angles[j].V[1];
+                z.V[j] = angles[j].V[2];
+                targetX.V[j] = targets[j].V[0];
+                targetY.V[j] = targets[j].V[1];
+                targetZ.V[j] = targets[j].V[2];
+            }
+            func_001EA128(&x, &y, &z, *reinterpret_cast<tQuadWord*>(&targetX), *reinterpret_cast<tQuadWord*>(&targetY),
+                          *reinterpret_cast<tQuadWord*>(&targetZ), level);
+            for (int k = 0; k < size; k++) {
+                angles->V[0] = x.V[k];
+                angles->V[1] = y.V[k];
+                angles->V[2] = z.V[k];
+                angles++;
+                targets++;
+            }
+        }
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001E9D98", func_001EA750__14tUnknown1EAC20);
 #ifdef SKIP_ASM
@@ -129,6 +357,53 @@ void tUnknown1EA768::func_001EA768()
 #endif
 
 INCLUDE_ASM("_Unknown/tu_001E9D98", func_001EA840);
+#ifdef SKIP_ASM
+// 95.5%: registers; ours loads a -1 retail does not.
+// Adds one animation to the pose with its weight; a source with a mode other than -1 is only kept for later.
+extern "C" void func_001EA840(tUnknown1EA840Pose* pose, tUnknown1EA840Source* source)
+{
+    int mode = source->Mode;
+    int size = source->Size;
+    float weight = source->Weight;
+    if (mode == -1) {
+        if (pose->Count == 0) {
+            pose->Weight = weight;
+            pose->Position = source->Position;
+            if (source->HasVectors) {
+                for (int i = 0; i < size; i++) {
+                    pose->Vectors[i].Vector.X = source->Vectors[i].Vector.X * pose->Scale.Vector.X;
+                    pose->Vectors[i].Vector.Y = source->Vectors[i].Vector.Y * pose->Scale.Vector.Y;
+                    pose->Vectors[i].Vector.Z = source->Vectors[i].Vector.Z * pose->Scale.Vector.Z;
+                }
+                pose->HasVectors = 1;
+            }
+            MEM_copy(pose->Angles, source->Angles, size * sizeof(tUnknownAngles));
+        } else {
+            float old = pose->Weight;
+            float total = weight + old;
+            float inverse = 1.0f / total;
+            pose->Weight = total;
+            float oldShare = old * inverse;
+            float share = weight * inverse;
+            if (source->HasVectors) {
+                pose->HasVectors = 1;
+                for (int i = 0; i < size; i++) {
+                    pose->Vectors[i] = source->Vectors[i] * share + pose->Vectors[i] * oldShare;
+                }
+            }
+            func_001EA570(pose->Angles, source->Angles, size, share);
+            pose->Position = source->Position * share + pose->Position * oldShare;
+        }
+        pose->Count++;
+    } else {
+        pose->LatestMode = mode;
+        pose->LatestWeight = weight;
+        pose->LatestSize = size;
+        MEM_copy(pose->Latest, source->Angles, size * sizeof(tUnknownAngles));
+        pose->LatestCount++;
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001E9D98", func_001EAAE0__14tUnknown1EAC20);
 #ifdef SKIP_ASM

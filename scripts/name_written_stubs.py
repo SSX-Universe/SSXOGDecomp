@@ -22,6 +22,7 @@ for u,names in stubs.items():
         elif c: print('several',n,c)
 sy=open('config/symbol_addrs.txt').read()
 for a,old,new,u in sorted(found):
+    if re.search(rf'(?m)^{re.escape(new)} = ',sy): continue   # named already; MATCHING.md is older
     print(u,old,'->',new)
     line=f'{new} = 0x{a}; //type:func\n'
     sy,k=re.subn(rf'(?m)^{re.escape(old)} = 0x{a};.*\n',lambda m:line,sy)

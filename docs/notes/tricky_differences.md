@@ -778,3 +778,15 @@ these first when a ported function is a near-match.
      renames them. Quote the report's status, not a comparison made against another name.
 208. **The graphics manager is `cUnknown2913B0`** (`D_002913B0`). The flip is Tricky's `FlipDisplayBuffers` without the TV
      format bars; the structure is Tricky's, the offsets and constants are not.
+
+## Added from game start-up, the memory card and the camera (2026-12-25)
+
+209. **`tCourseGrid` and `tUnknown165520`** (`_Unknown/tu_001650F8.cpp`): the course data has its corner at 0xC, the cell
+     size at 0x24, width and height at 0x28; the grid keeps width, height, cells, items and end from 0x1C on.
+     `courseWidth()`/`courseHeight()` are inlines that give 0 without a course. `func_00165568` reads both and compares
+     the product with 10000 without using it: an assertion.
+210. **Course records**: 11 `cAIUnknown28` of 0x7C bytes and 18 `cAIUnknown24` of 0x60; the options are at table+0x714.
+     `cUnknown18A0E0` is the same list as `cUnknown195440`.
+211. **Cameras**: a scene actor is 0x2C bytes (Tricky 0x30); the cue switch has no rider-by-character cases; cue types
+     run to 32; no audio wait and no state 3 reset; `CamScene`'s and `CamAnimation`'s constructors take two file
+     pointers (`&D_002C4728`, `&D_002C4730`).

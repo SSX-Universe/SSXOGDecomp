@@ -35,6 +35,7 @@ struct tCamRegionData {
 class CamRegion : public cOfflineObject {
 public:
     CamRegion(const char* name, void** file, void** fallback);
+    CamRegion(tCamRegionData* data) { Data = data; } // over a record already found
     int func_00163468(tCamTarget* targets);
     int func_00163570(tCamTarget* targets);
     int func_00163C68(tCamTarget* targets, tCamTarget* others, int kind);

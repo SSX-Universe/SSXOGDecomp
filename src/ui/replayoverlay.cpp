@@ -390,7 +390,7 @@ static inline cBxCamera* replayViewCamera(cGame* game, int index)
 {
     return *reinterpret_cast<cBxCamera**>(reinterpret_cast<char*>(game) + index * 0x80 + 0xA0);
 }
-// 84.0%: 12 bytes shorter; registers, and retail shares the case tails differently
+// 87.2%: registers, and how the case tails are shared.
 // Goes to another state: leaving the replay's screens, playing it again, or asking whether to quit (checked against
 // the assembly).
 void cReplayOverlay::func_001E5608(int state)
@@ -427,8 +427,7 @@ void cReplayOverlay::func_001E5608(int state)
         D_002C56E8->STREAM_Purge(0);
         D_002C56E8->BANKMONITOR_DestroyAll();
         D_002C56E8->func_001FCDF0();
-        D_002C56E8->PauseAudio();
-        break;
+        goto pause; // retail has the one call for this case and the next
     case 0:
         backdrop.SetUnknown04(false, true);
         static_cast<cReplayControlOverlay*>(D_002852F8.getGame()->Unknown38->func_001A3748())->Unknown428 = 1;
@@ -439,6 +438,7 @@ void cReplayOverlay::func_001E5608(int state)
         static_cast<cReplayControlOverlay*>(D_002852F8.getGame()->Unknown38->func_001A3748())->Unknown428 = 0;
         Unknown184 = 1;
         static_cast<cReplayControlOverlay*>(D_002852F8.getGame()->Unknown38->func_001A3748())->Unknown42C = 1;
+    pause:
         D_002C56E8->PauseAudio();
         break;
     case 5:
