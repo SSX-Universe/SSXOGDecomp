@@ -1460,7 +1460,7 @@ void cLoadLessonHandler::OnLoseState(cAI& ai)
 
 INCLUDE_ASM("_Unknown/tu_0012F290", func_00131B60);
 #ifdef SKIP_ASM
-void func_00131B60()
+extern "C" void func_00131B60()
 {
 }
 #endif
