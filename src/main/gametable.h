@@ -5,8 +5,18 @@
 // Tricky's layout of it, which other units include, so this is a separate header and a file includes only one of
 // the two). Used by main/gamedata and the units after it. Only what decompiled code uses is declared.
 
+// The base of the table (its constructor and destructor are in _Unknown/tu_00157290; which members are the
+// base's isn't known beyond the first).
+class cUnknown1572D0 {
+public:
+    cUnknown1572D0();
+    ~cUnknown1572D0();
+
+    /* 0x0000 */ int Unknown0000;
+};
+
 // The sub-object at 0x1648 (SSX Tricky's tAIUnknown320C; defined in _Unknown/tu_00159268).
-class tAIUnknown320C {
+class tAIUnknown320C : public cUnknown1572D0 {
 public:
     tAIUnknown320C();
     ~tAIUnknown320C();
@@ -16,9 +26,9 @@ public:
     void func_00159478();
     void func_001595E0();
     void func_001595E8();
-    void func_00159938();
+    int func_00159938();
 
-    /* 0x00 */ char Unknown00[0x1C];
+    /* 0x04 */ char Unknown04[0x18];
 };
 
 // A rider's record (0x18 bytes): eight of them in the options, and two copies in each player slot.
@@ -150,16 +160,6 @@ struct tAIUnknownStat {
     /* 0x08 */ int Unknown08;
     /* 0x0C */ int Unknown0C;
     /* 0x10 */ int Unknown10;
-};
-
-// The base of the table (its constructor and destructor are in _Unknown/tu_00157290; which members are the
-// base's isn't known beyond the first).
-class cUnknown1572D0 {
-public:
-    cUnknown1572D0();
-    ~cUnknown1572D0();
-
-    /* 0x0000 */ int Unknown0000;
 };
 
 class tAIUnknownTable : public cUnknown1572D0 {

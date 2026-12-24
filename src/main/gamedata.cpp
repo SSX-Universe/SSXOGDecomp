@@ -590,7 +590,7 @@ INCLUDE_ASM("main/gamedata", func_001543F0__15tAIUnknownTable);
 
 INCLUDE_ASM("main/gamedata", func_00154518__15tAIUnknownTable);
 #ifdef SKIP_ASM
-// 97.3%: one store of the mode sits on the other side of a branch
+// 95.6%: the callee's return value changes which register holds the 6
 void tAIUnknownTable::func_00154518()
 {
     if (Mode == 4 || Mode == 5) {
