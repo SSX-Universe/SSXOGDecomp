@@ -87,6 +87,9 @@ public:
     void func_001CB560(int view);
     void func_001CB5F0(); // frees it
     void func_001CB610();
+    void func_001CA2F8(int count, const int* indices); // draws the vertices named
+    void func_001C94B0(int a, int b, int c);           // one triangle, clipped
+    void func_001CA700(int count, const int* indices, int clip);
     void func_001CB6A0(int value, float depth);
     void func_001C2EE8(); // shuts the drawing down
     // What render/unknown295e90's texture functions call; the names of the arguments are SSX 3's where known.
@@ -208,9 +211,9 @@ public:
     /* 0x027C */ int Unknown27C;
     /* 0x0280 */ volatile int Unknown280; // the kick thread's state (Tricky's KickState)
     /* 0x0284 */ volatile int Unknown284[2]; // the two DMA buffers' states
-    /* 0x028C */ int Unknown28C;
-    /* 0x0290 */ int Unknown290;
-    /* 0x0294 */ unsigned long* Unknown294;
+    /* 0x028C */ volatile int Unknown28C; // the buffer being sent
+    /* 0x0290 */ volatile int Unknown290; // the buffer queued next
+    /* 0x0294 */ unsigned long* volatile Unknown294; // its packet chain
     /* 0x0298 */ int Unknown298; // set to 1 when a race ends
     /* 0x029C */ int Unknown29C; // vertical blanks since the last flip
     /* 0x02A0 */ int Unknown2A0; // interrupt handler ids
