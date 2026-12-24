@@ -9,9 +9,6 @@
 // Inline functions have out-of-line copies in this unit (#pragma implementation in the .cpp).
 #pragma interface
 
-// object/railmannode.h declares a table under Tricky's name D_00295E90; in this game that address is the graphics
-// manager object, declared below. The stale declaration gets another name here until that header is corrected.
-#define D_00295E90 D_00295E90_TrickyTable
 #include "replay/recordheader.h"
 #include "common.h"
 #include "bxassert.h"
@@ -20,7 +17,6 @@
 #include "object/railmannode.h"
 #include "render/ps2graphicsman.h"
 #include "object/objunknown346488.h"
-#undef D_00295E90
 
 // What a script asks for to animate an object, in this game's layout (Tricky's has a 0xC-byte header, ints for
 // the type and the direction, and times in 30ths of a second). Size 0x24.

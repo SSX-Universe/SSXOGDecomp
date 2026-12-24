@@ -16,13 +16,6 @@
 #include "math/eamath.h"
 #include "ui/overlaycolours.h"
 
-// cTexFlip in this game, as this unit uses it. object/railmannode.h has the class with Tricky's members; these
-// stand in until it is corrected there. The count of textures is the first word of what 0xC points to.
-inline int flipTextureCount(const cTexFlip& flip) { return **reinterpret_cast<int* const*>(&flip.NumTexFlipMaterials); }
-extern "C" {
-void func_001293C8(cTexFlip* flip, int texture); // shows a texture (object/railmannode's, unnamed)
-}
-
 // The course's light at a point: an ambient colour, three colours and three directions.
 void func_0021D410(cObjUnknown346488* table, const t4vect* position, tBoarderRenderVector* ambient,
                    tBoarderRenderVector* colours, tBoarderRenderVector* directions);
@@ -114,7 +107,6 @@ cAnimObjectNode::cAnimObjectNode(int bucket, cBxReplayFrame* data) : cController
 
 INCLUDE_ASM("_Unknown/tu_0019CC48", _$_15cAnimObjectNode);
 #ifdef SKIP_ASM
-// 91.3%: the broad-phase call order (docs/notes/tricky_differences.md, point 24).
 cAnimObjectNode::~cAnimObjectNode()
 {
     if (Bounds) {
@@ -145,7 +137,6 @@ void cAnimObjectNode::func_00122C68(tScriptRider* rider, const tScriptPose* star
 
 INCLUDE_ASM("_Unknown/tu_0019CC48", func_0019D2D0__15cAnimObjectNode);
 #ifdef SKIP_ASM
-// 88.5%: retail copies this to $a2 at entry (an assertion that leaves nothing else?); ASSERT(Bounds) is not it.
 // Moves the bounds to where the object is.
 void cAnimObjectNode::func_0019D2D0()
 {
@@ -255,7 +246,7 @@ void cAnimObjectNode::func_00186DC8()
 
 INCLUDE_ASM("_Unknown/tu_0019CC48", func_0019D688__15cAnimObjectNodePC8t4Matrixi);
 #ifdef SKIP_ASM
-// 27.3%: SSX Tricky's source, not yet checked against this game's assembly (this game's models, frames and graphics manager differ: see the header).
+// 29.6%: SSX Tricky's source, not yet checked against this game's assembly (this game's models, frames and graphics manager differ: see the header).
 // Draws an instance with the node's frames as its meshes' matrices, when it is in view (or always when flag is 0).
 void cAnimObjectNode::func_0019D688(const t4Matrix* transform, int flag)
 {
@@ -364,7 +355,7 @@ void cAnimObjectNode::writeToReplayFrame(cBxReplayFrame* data)
 
 INCLUDE_ASM("_Unknown/tu_0019CC48", func_00122C30__15cAnimObjectNode);
 #ifdef SKIP_ASM
-// 51.6%: SSX Tricky's source, not yet checked against this game's assembly.
+// 53.7%: SSX Tricky's source, not yet checked against this game's assembly.
 // Makes the bounds: a cube around the instance that holds it whichever way it is turned.
 void cAnimObjectNode::func_00122C30()
 {
@@ -689,16 +680,16 @@ void cAnimTexFlipNode::update()
         FlipTime += FlipStep;
         if (FlipTime >= 1.0f) {
             FlipTime -= 1.0f;
-            if (RandomTexture && flipTextureCount(Flip) >= 2) {
+            if (RandomTexture && Flip.getNumTextures() >= 2) {
                 Texture = EA::Math::floatToInt(
-                    EA::Math::fCeil(frand(0.0f, static_cast<float>(flipTextureCount(Flip) - 1))));
+                    EA::Math::fCeil(frand(0.0f, static_cast<float>(Flip.getNumTextures() - 1))));
             } else {
                 Texture++;
-                if (Texture >= flipTextureCount(Flip)) {
+                if (Texture >= Flip.getNumTextures()) {
                     Texture = 0;
                 }
             }
-            func_001293C8(&Flip, Texture);
+            Flip.func_001293C8(Texture);
         }
     }
     cAnimObjectNode::update();
@@ -718,11 +709,13 @@ void cAnimTexFlipNode::func_00186DC8()
 
 INCLUDE_ASM("_Unknown/tu_0019CC48", func_0019D688__16cAnimTexFlipNodePC8t4Matrixi);
 #ifdef SKIP_ASM
-// 60.3%: in this game cTexFlip::setupMaterialRecords takes a 16-byte buffer on the stack and func_00129510 is called with it after the draw; both belong to object/railmannode, whose header still has Tricky's declarations.
+// Draws with the flip's texture in the materials, and puts back what they had.
 void cAnimTexFlipNode::func_0019D688(const t4Matrix* transform, int flag)
 {
-    Flip.setupMaterialRecords();
+    int saved[4];
+    Flip.func_00129498(saved);
     cAnimObjectNode::func_0019D688(transform, flag);
+    Flip.func_00129510(saved);
 }
 #endif
 

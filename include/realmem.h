@@ -39,6 +39,11 @@ void func_002108C0(struct tMemPool* pool, void* block);
 // Allocates from the second pool (unnamed; flags 0x0C000000 choose it).
 void* func_00210840(struct tMemPool* pool, int size, int flags, const char* name, int arg5, int arg6);
 
+// The size of an allocated block (unnamed; 0x0023B460. Tricky's is func_002CD9B0 above).
+int func_0023B460(void* data);
+// Clears size bytes (unnamed; 0x0023B918).
+void func_0023B918(void* dest, int size);
+
 #ifdef __cplusplus
 }
 #endif

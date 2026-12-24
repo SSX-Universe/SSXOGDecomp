@@ -280,6 +280,11 @@ inline t4Vector operator*(const t4Vector& a, float scale);
 // (SSX 2000) has no such copies and the product in line both ways (path/basepath), so here it is defined after
 // operator*(const t4Vector&, float), below.
 
+// The vector reversed. Defined before the operator it uses, so GCC keeps a real call to that one: about fifteen units
+// of this game do have an out-of-line copy of operator*(const t4Vector&, float) (the first at 0x1110C0), called with
+// -1.0f (cBoarderSphereTree::Is2SidedTriCollision).
+inline t4Vector operator-(const t4Vector& a) { return a * -1.0f; }
+
 // EA's VU0 vector operators, inline asm in the original (the bodies are SSX 3's). Retail writes the result of the
 // compound forms straight back to the left operand and the result of the others to a temporary. SSX 3's have a
 // "memory" clobber; in Tricky GCC moves loads and stores across +, -, *, / and +=, -=, *= (cFE3DWidget's slot 8,
@@ -471,25 +476,27 @@ inline t4Vector operator!(const t4Vector& a)
 // A box from its lowest to its highest corner (SSX 3's, in its vector.h too). Size 0x20.
 struct tBoundBox {
     // Grows the box to take in the point.
+    // This game's form (tParticleEmitter::calcBoundBox): the box's member is read first, and the members are used
+    // directly, not through x(), which changes what the compiler reloads after each test.
     void add(const t4Vector& point)
     {
-        if (point.x() < MinPoint.x()) {
-            MinPoint.x() = point.x();
+        if (MinPoint.Vector.X > point.Vector.X) {
+            MinPoint.Vector.X = point.Vector.X;
         }
-        if (point.y() < MinPoint.y()) {
-            MinPoint.y() = point.y();
+        if (MinPoint.Vector.Y > point.Vector.Y) {
+            MinPoint.Vector.Y = point.Vector.Y;
         }
-        if (point.z() < MinPoint.z()) {
-            MinPoint.z() = point.z();
+        if (MinPoint.Vector.Z > point.Vector.Z) {
+            MinPoint.Vector.Z = point.Vector.Z;
         }
-        if (point.x() > MaxPoint.x()) {
-            MaxPoint.x() = point.x();
+        if (MaxPoint.Vector.X < point.Vector.X) {
+            MaxPoint.Vector.X = point.Vector.X;
         }
-        if (point.y() > MaxPoint.y()) {
-            MaxPoint.y() = point.y();
+        if (MaxPoint.Vector.Y < point.Vector.Y) {
+            MaxPoint.Vector.Y = point.Vector.Y;
         }
-        if (point.z() > MaxPoint.z()) {
-            MaxPoint.z() = point.z();
+        if (MaxPoint.Vector.Z < point.Vector.Z) {
+            MaxPoint.Vector.Z = point.Vector.Z;
         }
     }
 

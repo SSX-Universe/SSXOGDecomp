@@ -77,12 +77,18 @@ segments:
       - [0x9d230, asm]
       - [0x9dc48, cpp, _Unknown/tu_0019CC48]
       - [0xa06d8, asm]
+      - [0xdd530, cpp, _Unknown/tu_001DC530]
+      - [0xe1468, asm]
       - [0x105960, cpp, sound/fileparser]
       - [0x1063c0, cpp, sound/monitor]
       - [0x106a18, asm]
+      - [0x10bac0, cpp, intersect/riderspheretree]
+      - [0x10e720, asm]
       - [0x1145d0, cpp, util/huffread]
       - [0x1154f0, cpp, util/huffwrite]
       - [0x117160, asm]
+      - [0x11a1a8, cpp, bx/asyncbigfile]  # descriptive
+      - [0x11b270, asm]
       - [0x11eb38, cpp, intersect/aifwddiff]
       - [0x11f000, asm]
 

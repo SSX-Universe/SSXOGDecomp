@@ -14,12 +14,6 @@
 #include "ui/overlaycolours.h"
 #endif
 
-// The game's riders start at 0xC8 of the AI manager in this game (the replay constructor reads one from there);
-// ai/aimanager.h has Tricky's layout, with Boarders at 0xC4, so this stands in for it. Descriptive names.
-struct tAIManagerRiders {
-    /* 0x00 */ char Unknown00[0xC8];
-    /* 0xC8 */ cBoarder* Boarders[6];
-};
 // The STL's: throw() gives retail's null test.
 inline void* operator new(unsigned int, void* place) throw() { return place; }
 
@@ -142,7 +136,6 @@ INCLUDE_ASM("object/scriptnode", func_00123FB8__11cScriptNodeP17tScriptArgComman
 
 INCLUDE_ASM("object/scriptnode", __11cScriptNodeiP14cBxReplayFrame);
 #ifdef SKIP_ASM
-// 91.8%: the registers of the rider lookup differ (retail keeps the index in $v1 and walks game, AI manager and slot in $v0).
 cScriptNode::cScriptNode(const int bucket, cBxReplayFrame* data) : cBxSortObjNode(bucket, data)
 {
     read(data);
@@ -153,7 +146,7 @@ cScriptNode::cScriptNode(const int bucket, cBxReplayFrame* data) : cBxSortObjNod
         Rider = 0;
     } else {
         Rider = reinterpret_cast<tScriptRider*>(
-            reinterpret_cast<tAIManagerRiders*>(D_002852F8.getGame()->Unknown1C)->Boarders[rider]);
+            D_002852F8.getGame()->Unknown1C->Boarders[rider]);
     }
     Unknown0E4 = reinterpret_cast<tInstanceRecord*>(func_00197C30(data, data));
 }
