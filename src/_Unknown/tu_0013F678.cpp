@@ -397,3 +397,8 @@ INCLUDE_ASM("_Unknown/tu_0013F678", _GLOBAL_$I$getSnowForce__13cGroundMotionPC12
 
 
 INCLUDE_ASM("_Unknown/tu_0013F678", resolve__13cStaticMotion);
+#ifdef SKIP_ASM
+void cStaticMotion::resolve()
+{
+}
+#endif

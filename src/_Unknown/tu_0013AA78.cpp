@@ -797,7 +797,7 @@ void cUnknown7E0Control::readFromReplayFrame(cBxReplayFrame* frame)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0013AA78", func_0013CB80);
+INCLUDE_ASM("_Unknown/tu_0013AA78", _GLOBAL_$I$update__18cNaturalAirControlRC11tControlCmd);
 
 
 #if 0 // SSX Tricky's source: does not compile against this game's headers yet

@@ -1,4 +1,7 @@
 #include "common.h"
+#ifdef SKIP_ASM
+#include "ui/overlaytextcolours.h"
+#endif
 #include "ai/boarderhandler.h"
 #ifdef SKIP_ASM
 #include "bx/appman.h"
@@ -814,7 +817,7 @@ void cPlayer::readFromReplayFrame(cBxReplayFrame* data)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001335A8", func_00135840);
+INCLUDE_ASM("_Unknown/tu_001335A8", _GLOBAL_$I$__7cPlayerii);
 
 INCLUDE_ASM("_Unknown/tu_001335A8", func_00135928__7cPlayeri);
 #ifdef SKIP_ASM

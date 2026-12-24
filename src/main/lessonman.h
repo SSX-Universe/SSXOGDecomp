@@ -1,13 +1,8 @@
-// From the SSX Tricky decomp (GlitcherOG/SSXTrickyDecomp, commit 14b0829, 2026-12-24), copied so that
-// ai/boarderrender compiles. Layouts, offsets and placeholder names (func_<addr>, D_<addr>, tu_<addr>,
-// Unknown<addr>) are Tricky's: only what a matching function of this game uses has been checked here.
+// The lesson manager (this game's layout, read from its constructor, state handlers and vtables). The handler
+// classes' names are SSX Tricky's, given by role: this game has seven of them for Tricky's eleven. The names of
+// the picture and script classes are descriptive (the real names aren't known).
 #ifndef MAIN_LESSONMAN_H
 #define MAIN_LESSONMAN_H
-
-// The trick lesson system (RTTI names): cLessonMan, which runs a state machine, and its state handlers. This
-// is the header of the unit `main/lessonman` (the file's real name is unknown; SSX 3 has no lessons).
-// Inline functions have out-of-line copies in that unit (#pragma implementation in the .cpp).
-#pragma interface
 
 #include "ai/aiworld.h"
 #include "ai/trickname.h"
@@ -19,59 +14,100 @@
 
 class cLessonMan;
 class cAsyncBdrLoad;
+class cBoarder;
+class cBoarderHandler;
+class cFont;
+class cScreenOverlay;
+class tUnknown1E8970;
 
-// What the lesson saves of a cInput (descriptive name): its three tables.
-struct tLessonControls {
-    /* 0x000 */ unsigned int Values[41];
-    /* 0x0A4 */ int Masks[41];
-    /* 0x148 */ cInput::tAxis Axes[16];
+// A picture animation of the lesson (descriptive name).
+struct tLessonAnim {
+    void func_0012F290(); // calls func_0012F298
+    void func_0012F298(); // back to the start, stopped
+    void func_0012F2A8(); // a frame
+    void func_0012F428(); // plays
+    void func_0012F448(); // plays backwards
+    void func_0012F460(cScreenOverlay* overlay, float x, float y);
+
+    /* 0x00 */ int NumFrames;
+    /* 0x04 */ float X;
+    /* 0x08 */ float Y;
+    /* 0x0C */ int Flags;
+    /* 0x10 */ float Duration;
+    /* 0x14 */ int Frame;
+    /* 0x18 */ int State; // 0 stopped at the start, 1 held at the end, 2 playing, 3 playing backwards
+    /* 0x1C */ float Time;
+    /* 0x20 */ int Frames[1]; // NumFrames of them: the overlay's picture numbers
 };
 
-union tComputerInput;
+// The animations of the lesson's pictures and where they are drawn from (descriptive name; D_00278068).
+struct tLessonAnimSet {
+    void func_0012F4B8(cScreenOverlay* overlay);
+    void func_00131AC0(int index); // func_0012F448 of one
+    void func_00131B00(int index); // func_0012F428 of one
 
-// Descriptive name: the tricks of the lesson (0x46C of cLessonMan, freed with it) and how far the lesson has got.
-struct tLessonTrick {
-    /* 0x00 */ int Unknown00;
-    /* 0x04 */ int Unknown04; // a bit for each entry of the last 14 of cInput::Values
-    /* 0x08 */ int Unknown08; // a bit for each entry of the first 26 of cInput::Values
-    /* 0x0C */ tPadDeviceState Pose;
+    /* 0x00 */ float X;
+    /* 0x04 */ float Y;
+    /* 0x08 */ tLessonAnim* Anims[18];
+};
+extern tLessonAnimSet D_00278068;
+
+// A cue of the lesson: a line of speech and up to four picture scripts that go with it (descriptive names).
+struct tLessonCue {
+    /* 0x00 */ int Speech;
+    /* 0x04 */ int* Scripts[4];
+};
+struct tLessonCueList {
+    /* 0x0 */ int Count; // one of them is picked at random
+    /* 0x4 */ tLessonCue* Cues;
+};
+extern tLessonCueList D_002AA050[12];
+
+// One running picture script (descriptive name). A word of a script is a command in its top half and the
+// command's argument in the bottom half.
+struct tLessonTrack {
+    /* 0x00 */ int Wait;
+    /* 0x04 */ int Pc;
+    /* 0x08 */ int LoopPc;
+    /* 0x0C */ int LoopCount;
+    /* 0x10 */ int* Script; // 0: free
 };
 
-class cLessonTrickList {
+// Runs the picture scripts (descriptive name).
+class cLessonScript {
 public:
-    /* 0x00 */ int Current;
-    /* 0x04 */ int Total;
-    /* 0x08 */ char Unknown08[0x10];
-    /* 0x18 */ tLessonTrick Tricks[7200]; // Total of them are used
+    cLessonScript();
+    ~cLessonScript();
+    void func_0012F620(); // calls func_0012F628
+    void func_0012F628(); // stops every script and animation
+    void func_0012F698(); // the same
+    void func_0012F708(int* script); // starts a script
+    void func_0012F748(); // a frame
+    int func_0012F9E0(int anim); // the animation of an argument
+    void func_0012FA08(int anim);
+    void func_0012FA30(int anim);
+    void func_0012FA58(cScreenOverlay* overlay); // draws
+
+    /* 0x00 */ bool Unknown00; // set while the lesson's background fades in or out
+    /* 0x04 */ bool Unknown04; // which background
+    /* 0x08 */ int Unknown08; // how many frames of the fade are left
+    /* 0x0C */ tLessonTrack Tracks[32];
 };
 
-// A picture of the pad drawing: where it goes and the buttons it stands for (table D_0031DF88, 14 entries).
-struct tUnknown31DF88 {
-    /* 0x0 */ float X;
-    /* 0x4 */ float Y;
-    /* 0x8 */ int Picture; // descriptive name
-    /* 0xC */ int Buttons;
-};
-extern tUnknown31DF88 D_0031DF88[14];
+// The cue being said and its scripts (descriptive name).
+class cLessonCues {
+public:
+    ~cLessonCues();
+    void func_0012F528(int cue);
+    void func_00131A38(cScreenOverlay* overlay); // draws
+    void func_00131A40();                        // a frame
 
-// The lesson states (cLessonManState::State), numbered after the handler each one selects (func_0014BB08).
-enum tLessonState {
-    kLessonStateNull = 0,
-    kLessonStateInit = 1,
-    kLessonStateIntro = 2,
-    kLessonStateStart = 3,
-    kLessonStateWait = 4,
-    kLessonStatePreview = 5,
-    kLessonStatePreviewEnd = 6,
-    kLessonStatePerform = 7,
-    kLessonStatePractice = 8,
-    kLessonStatePracticeEnd = 9,
-    kLessonStateEnd = 10,
-    kLessonStateBase = 11 // the plain cLessonStateHandler
+    /* 0x00 */ int Current; // -1: none
+    /* 0x04 */ cLessonScript Script;
 };
 
-// The base of the lesson state handlers: the same three-slot interface as the AI's cAIStateHandler, called
-// with the lesson manager. Slot 1's default is an empty function (0x14F348).
+// The lesson state handlers: the same three-slot interface as the AI's cAIStateHandler, called with the lesson
+// manager.
 class cLessonStateHandler {
 public:
     virtual void OnGainState(cLessonMan& man);
@@ -79,13 +115,13 @@ public:
     virtual void OnUpdate(cLessonMan& man);
 };
 
-class cLessonInitHandler : public cLessonStateHandler {
+class cLessonInitHandler : public cLessonStateHandler { // state 1
 public:
     virtual void OnGainState(cLessonMan& man);
     virtual void OnUpdate(cLessonMan& man);
 };
 
-class cLessonIntroHandler : public cLessonStateHandler {
+class cLessonIntroHandler : public cLessonStateHandler { // state 2
 public:
     virtual void OnGainState(cLessonMan& man);
     virtual void OnUpdate(cLessonMan& man);
@@ -93,174 +129,88 @@ public:
     /* 0x4 */ int Unknown04;
 };
 
-class cLessonStartHandler : public cLessonStateHandler {
+class cLessonStartHandler : public cLessonStateHandler { // state 3
 public:
     virtual void OnGainState(cLessonMan& man);
     virtual void OnUpdate(cLessonMan& man);
 };
 
-class cLessonWaitHandler : public cLessonStateHandler {
+class cLessonWaitHandler : public cLessonStateHandler { // state 4
 public:
     virtual void OnGainState(cLessonMan& man);
     virtual void OnUpdate(cLessonMan& man);
 };
 
-class cLessonPreviewHandler : public cLessonStateHandler {
-public:
-    virtual void OnGainState(cLessonMan& man);
-    virtual void OnLoseState(cLessonMan& man);
-    virtual void OnUpdate(cLessonMan& man);
-};
-
-class cLessonPreviewEndHandler : public cLessonStateHandler {
-public:
-    virtual void OnGainState(cLessonMan& man);
-    virtual void OnUpdate(cLessonMan& man);
-};
-
-class cLessonPerformHandler : public cLessonStateHandler {
+class cLessonPracticeHandler : public cLessonStateHandler { // state 5
 public:
     virtual void OnGainState(cLessonMan& man);
     virtual void OnLoseState(cLessonMan& man);
     virtual void OnUpdate(cLessonMan& man);
 };
 
-class cLessonPracticeHandler : public cLessonStateHandler {
-public:
-    virtual void OnGainState(cLessonMan& man);
-    virtual void OnLoseState(cLessonMan& man);
-    virtual void OnUpdate(cLessonMan& man);
-};
-
-class cLessonPracticeEndHandler : public cLessonStateHandler {
-public:
-    virtual void OnGainState(cLessonMan& man);
-    virtual void OnUpdate(cLessonMan& man);
-};
-
-class cLessonEndHandler : public cLessonStateHandler {
+class cLessonEndHandler : public cLessonStateHandler { // state 6
 public:
     virtual void OnGainState(cLessonMan& man);
     virtual void OnUpdate(cLessonMan& man);
 };
 
 // Leaves the lesson.
-class cLessonExitHandler : public cLessonStateHandler {
+class cLessonExitHandler : public cLessonStateHandler { // state 7
 public:
     virtual void OnGainState(cLessonMan& man);
     virtual void OnUpdate(cLessonMan& man);
 };
 
-// The state of the lesson manager (RTTI base of cLessonMan; 0xC into it). The handlers are cLessonMan's own: its
-// constructor sets its vtable pointer before theirs. Whether PreviousState belongs here isn't known.
-class cLessonManState {
+// The lesson manager: a node that runs the lesson's state handlers. Size 0x2FC.
+class cLessonMan : public cBxObjNode {
 public:
-    /* 0x0C */ int State; // a tLessonState
-    /* 0x10 */ int NextState; // the state setState asked for; update switches to it
-    /* 0x14 */ int PreviousState;
-};
-
-// The lesson manager: a node that runs the lesson's state handlers. The vtable pointer is at 8 (cBxObjNode's);
-// it adds four virtuals to cBxObjNode's nine. Size 0x540 or more.
-class cLessonMan : public cBxObjNode, private cLessonManState {
-public:
-    cLessonMan(cAsyncBdrLoad* loader, int bucket);
+    cLessonMan(tUnknown1E8970* loader, int bucket);
     virtual ~cLessonMan();
     virtual void update();
-    virtual void func_0017DF00();
+    virtual void func_00186DC8(); // draws the rider in his corner of the screen
 
-    void func_0012FDC8(); // Tricky's func_0014B5A8
-    int func_0014D6E0();
-    void func_0014D5E0(int arg);
-    void func_0014D7D0();
-    void func_0014D898();
-    void func_0014DAA8();
-    void func_0014B638();
-    void func_0014B768();
-    void func_0014B7C8();
-    void func_0014B8A8(tComputerInput* input);
-    void func_0014B958();
-    void func_0014BAA8(int state);
-    void func_0014CF38(float arg0, float arg1);
-    void func_0014BB08(int state);
-    void func_0014BD98();
-    // A member, as it reads State, which is in a private base.
-    void func_0014C098(cScreenOverlay* overlay);
-    void func_001304E8(cScreenOverlay* overlay); // draws the lesson (_Unknown/tu_0012F290)
-    void func_0014C2A8();
-    void func_0014C2B8();
-    void func_0014D928(int arg); // empty
-    // This game's functions (_Unknown/tu_0012F290).
-    void func_0012FF48(int state); // asks for a state
+    bool func_0012FD90();              // whether the lesson hides something in this state
+    void func_0012FDC8();              // starts the lesson again
+    void func_0012FE30();              // stops the cues
+    void func_0012FF48(int state);     // asks for a state
+    void func_0012FF98(int state);     // changes to it
+    void func_001304E8(cScreenOverlay* overlay); // draws the lesson
+    int func_00130C18();               // reads the menu's buttons
     void func_00130D50();
-    void func_00130DB8();
+    void func_00130DB8();              // puts the rider back at the start
+    void func_00130E40(int cue);       // a path event's cue, from 1
     void func_00130E50();
-    void func_00130E70();
-    void func_00130ED0();
-    int func_001316F0(int id);
+    void func_00130E70();              // the two choices of the menu
+    void func_00130ED0();              // the one choice
+    const unsigned short* func_001316F0(int id);
+    void func_00131A00(int value);
+    int func_00131A08();               // the rider's character
     int func_00131A18();
-    void func_00131A28();
-    void func_00131A30();
-    void func_0014D930();
-    void func_0014D948();
-    void func_0014D9C8();
-    void func_0014DA38();
-    const unsigned short* func_0014ED88(int id);
 
-    // The out-of-line copies of these are the accessors at 0x14EF00-0x14EF68.
-    bool func_0014EF00() { return Unknown50C == 5; }
-    int func_0014EF10() { return 0; }
-    bool func_0014EF18() { return State == kLessonStatePerform; }
-    bool func_0014EF28() { return State == kLessonStatePreview; }
-    bool func_0014EF38()
-    {
-        return State != kLessonStatePreview && State != kLessonStatePerform && State != kLessonStatePractice;
-    }
-    int func_0014EF60() { return Unknown4E8; }
-    int func_0014EF68() { return Unknown64; }
-
+    /* 0x00C */ int State;
+    /* 0x010 */ int NextState; // what func_0012FF48 asked for; update changes to it
+    /* 0x014 */ int PreviousState;
     /* 0x018 */ cLessonInitHandler InitHandler;
     /* 0x01C */ cLessonIntroHandler IntroHandler;
     /* 0x024 */ cLessonStartHandler StartHandler;
     /* 0x028 */ cLessonWaitHandler WaitHandler;
-    /* 0x02C */ cLessonPreviewHandler PreviewHandler;
-    /* 0x030 */ cLessonPreviewEndHandler PreviewEndHandler;
-    /* 0x034 */ cLessonPerformHandler PerformHandler;
-    /* 0x038 */ cLessonPracticeHandler PracticeHandler;
-    /* 0x03C */ cLessonPracticeEndHandler PracticeEndHandler;
-    /* 0x040 */ cLessonEndHandler EndHandler;
-    /* 0x044 */ cLessonExitHandler ExitHandler;
-    /* 0x048 */ cLessonStateHandler* CurrentHandler;
-    /* 0x04C */ cLessonStateHandler* PreviousHandler;
-    /* 0x050 */ int Ticks; // updates since the last state change
-    /* 0x054 */ int Unknown54; // a flag
-    /* 0x058 */ int Selected; // the menu choice (index into Choices)
-    /* 0x05C */ int NumChoices;
-    /* 0x060 */ int Unknown60;
-    /* 0x064 */ int Unknown64; // a flag
-    /* 0x068 */ const unsigned short* Choices[7]; // strings of the menu
-    /* 0x084 */ bool Unknown84[7];
-    /* 0x0A0 */ float UnknownA0;
-    /* 0x0A4 */ float UnknownA4;
-    /* 0x0A8 */ cUnknown23BB70* UnknownA8;
-    /* 0x0AC */ int UnknownAC;
-    /* 0x0B0 */ int UnknownB0;
-    /* 0x0B4 */ int UnknownB4;
-    /* 0x0B8 */ int UnknownB8;
-    /* 0x0BC */ tPadDeviceState Pose;
-    /* 0x0DC */ tLessonControls Controls;
-    /* 0x2A4 */ tLessonControls PreviewControls;
-    /* 0x46C */ cLessonTrickList* TrickList;
-    /* 0x470 */ int Unknown470[30]; // the textures of the trick pictures
-    /* 0x4E8 */ int Unknown4E8;
-    /* 0x4EC */ char Unknown4EC[0xC];
-    /* 0x4F8 */ int Unknown4F8;
-    /* 0x4FC */ char Unknown4FC[0x10];
-    /* 0x50C */ int Unknown50C;
-    /* 0x510 */ int Unknown510;
-    /* 0x514 */ cGameTrickInfo TrickInfo;
-    /* 0x53C */ float Unknown53C;
+    /* 0x02C */ cLessonPracticeHandler PracticeHandler;
+    /* 0x030 */ cLessonEndHandler EndHandler;
+    /* 0x034 */ cLessonExitHandler ExitHandler;
+    /* 0x038 */ cFont* Font;
+    /* 0x03C */ int Unknown3C; // set while the rider is drawn
+    /* 0x040 */ cBoarder* Rider; // the rider who shows the trick
+    /* 0x044 */ cLessonStateHandler* CurrentHandler;
+    /* 0x048 */ cLessonStateHandler* PreviousHandler;
+    /* 0x04C */ cLessonCues Cues;
+    /* 0x2DC */ int Unknown2DC;   // set once the rider has been asked to show the trick
+    /* 0x2E0 */ float Unknown2E0; // how long ago
+    /* 0x2E4 */ int Selected;     // the menu choice (index into Choices)
+    /* 0x2E8 */ int NumChoices;
+    /* 0x2EC */ const unsigned short* Choices[4];
 };
+
+void func_00130688(cLessonMan* man, cScreenOverlay* overlay); // draws the lesson's controller
 
 // Unnamed functions of the game's own code the lesson system calls.
 void func_00174C48();

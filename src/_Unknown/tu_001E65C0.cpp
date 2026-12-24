@@ -105,10 +105,10 @@ void func_001E6B48(cUnknown295E90*, int value)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E65C0", func_001E6B58__FP14cUnknown295E90);
+INCLUDE_ASM("_Unknown/tu_001E65C0", func_001E6B58__FP14cUnknown295E90iPC9tBxVertex);
 #ifdef SKIP_ASM
-void func_001E6B58(cUnknown295E90*)
+void func_001E6B58(cUnknown295E90*, int count, const tBxVertex* vertices)
 {
-    D_002913B0.func_001C6BF8();
+    D_002913B0.func_001C6BF8(count, vertices);
 }
 #endif

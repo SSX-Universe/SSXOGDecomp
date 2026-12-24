@@ -45,7 +45,6 @@ SHAPE* func_0023BFF0(void* file, const char* name); // finds a shape in a shape 
 void func_001A3D20(cScreenOverlay* hud, int numb, int num2, int blay, int tlay, int trak, int bost, int wrm1, int wrm2,
                    int wrm3);
 void func_00104978(cBoarder* boarder);
-void func_00130688(cLessonMan* man, cScreenOverlay* overlay);
 void func_00131958(cUnknown295E90* graphics, float a, float b, float c);
 }
 

@@ -930,7 +930,148 @@ INCLUDE_ASM("render/ps2graphicsman", func_001C5350__14cUnknown2913B0);
 void cUnknown2913B0::func_001C5350() {}
 #endif
 
+#ifdef SKIP_ASM
+void func_00218128(float angle, float* sine, float* cosine);
+extern "C" float func_00252148(float angle); // tanf
+
+// Descriptive name: keeps a scissor's side within the screen.
+static inline int clampWindow(int value, int high)
+{
+    return value < 0 ? 0 : (high < value ? high : value);
+}
+#endif
+
 INCLUDE_ASM("render/ps2graphicsman", func_001C5358__14cUnknown2913B0fffffff);
+#ifdef SKIP_ASM
+// Sets a perspective projection for a view's rectangle: the matrices to clip space, the guard band and GS
+// coordinates, the scissor and the sort key's range (SSX Tricky's SetViewportPerspective).
+void cUnknown2913B0::func_001C5358(float x, float y, float w, float h, float zNear, float zFar, float fov)
+{
+    float zScale;
+    float zCentre;
+    float zMax;
+    if (Unknown24C == 0x31) {
+        zMax = 16777215.0f;
+        zScale = -8388486.0f;
+        zCentre = 8388486.0f;
+    } else {
+        zMax = 65535.0f;
+        zScale = -32767.5f;
+        zCentre = 32767.5f;
+    }
+    FarZ = zFar;
+    FOV = fov;
+    float aspect = static_cast<float>(Unknown244) * 1.3333334f / static_cast<float>(Unknown240);
+    float sine;
+    float cosine;
+    func_00218128(fov, &sine, &cosine);
+    float sx = w * 0.5f / (sine / cosine);
+    float sy = sx * aspect;
+    if (Unknown13C4 == 1) {
+        sx *= 0.75f;
+    }
+    float offX = 32768.0f - static_cast<float>(Unknown240 * 8);
+    float offY = 32768.0f - static_cast<float>(Unknown244 * 8);
+    float zz = -zMax * zNear / (zFar - zNear);
+    ScreenMatrix.M[0][0] = sx * 16.0f;
+    ScreenMatrix.M[1][0] = 0.0f;
+    ScreenMatrix.M[2][0] = (w * 0.5f + x) * 16.0f + offX;
+    ScreenMatrix.M[3][0] = 0.0f;
+    ScreenMatrix.M[0][1] = 0.0f;
+    ScreenMatrix.M[1][1] = -sy * 16.0f;
+    ScreenMatrix.M[2][1] = (h * 0.5f + y) * 16.0f + offY;
+    ScreenMatrix.M[3][1] = 0.0f;
+    ScreenMatrix.M[0][2] = 0.0f;
+    ScreenMatrix.M[1][2] = 0.0f;
+    ScreenMatrix.M[2][2] = zz;
+    float zOffset = -zFar * zz;
+    ScreenMatrix.M[3][2] = zOffset;
+    ScreenMatrix.M[0][3] = 0.0f;
+    ScreenMatrix.M[1][3] = 0.0f;
+    ScreenMatrix.M[2][3] = 1.0f;
+    ScreenMatrix.M[3][3] = 0.0f;
+    Unknown1360[0] = x * 16.0f + offX;
+    Unknown1360[1] = y * 16.0f + offY;
+    Unknown1360[2] = zz * zNear + zOffset;
+    Unknown1360[4] = (x + w) * 16.0f + offX;
+    Unknown1360[5] = (y + h) * 16.0f + offY;
+    Unknown1360[6] = zz * zFar + zOffset;
+    Unknown1360[3] = 1.0f / zNear;
+    Unknown1360[7] = 1.0f / zFar;
+    Unknown13C0 = 0;
+    float aspect2 = aspect * (w / h);
+    float px = 1.0f / func_00252148(fov);
+    float py = 1.0f / func_00252148(fov) * aspect2;
+    if (Unknown13C4 == 1) {
+        px *= 0.75f;
+    }
+    float width = static_cast<float>(Unknown240);
+    float cx = -(width * 0.5f) + w * 0.5f + x;
+    float height = static_cast<float>(Unknown244);
+    float cy = -(height * 0.5f) + h * 0.5f + y;
+    float zA = (zFar + zNear) / (zFar - zNear);
+    float zB = -(2.0f * zFar * zNear) / (zFar - zNear);
+    Unknown140.M[0][0] = px;
+    Unknown140.M[0][1] = 0.0f;
+    Unknown140.M[0][2] = 0.0f;
+    Unknown140.M[0][3] = 0.0f;
+    Unknown140.M[1][0] = 0.0f;
+    Unknown140.M[1][1] = py;
+    Unknown140.M[1][2] = 0.0f;
+    Unknown140.M[1][3] = 0.0f;
+    Unknown140.M[2][0] = 0.0f;
+    Unknown140.M[2][1] = 0.0f;
+    Unknown140.M[2][2] = zA;
+    Unknown140.M[2][3] = 1.0f;
+    Unknown140.M[3][0] = 0.0f;
+    Unknown140.M[3][1] = 0.0f;
+    Unknown140.M[3][2] = zB;
+    Unknown140.M[3][3] = 0.0f;
+    ScreenScale.Vector.X = w * 0.5f;
+    ScreenScale.Vector.Y = -(h * 0.5f);
+    ScreenScale.Vector.Z = zScale;
+    ScreenScale.Vector.W = 0.0f;
+    ScreenOffset.Vector.X = cx + 2047.5f;
+    ScreenOffset.Vector.Y = cy + 2047.5f;
+    ScreenOffset.Vector.Z = zCentre;
+    ScreenOffset.Vector.W = 0.0f;
+    float gw = 896.0356f - 2.0f * EA::Math::fAbs(cx);
+    float gh = 1024.0325f - 2.0f * EA::Math::fAbs(cy);
+    UnknownA0.M[0][0] = w / gw * px;
+    UnknownA0.M[0][1] = 0.0f;
+    UnknownA0.M[0][2] = 0.0f;
+    UnknownA0.M[0][3] = 0.0f;
+    UnknownA0.M[1][0] = 0.0f;
+    UnknownA0.M[1][1] = h / gh * py;
+    UnknownA0.M[1][2] = 0.0f;
+    UnknownA0.M[1][3] = 0.0f;
+    UnknownA0.M[2][0] = 0.0f;
+    UnknownA0.M[2][1] = 0.0f;
+    UnknownA0.M[2][2] = zA;
+    UnknownA0.M[2][3] = 1.0f;
+    UnknownA0.M[3][0] = 0.0f;
+    UnknownA0.M[3][1] = 0.0f;
+    UnknownA0.M[3][2] = zB;
+    UnknownA0.M[3][3] = 0.0f;
+    GuardBandScale.Vector.X = gw * 0.5f;
+    GuardBandScale.Vector.Y = -(gh * 0.5f);
+    GuardBandScale.Vector.Z = zScale;
+    GuardBandScale.Vector.W = 0.0f;
+    GuardBandOffset.Vector.X = cx + 2047.5f;
+    GuardBandOffset.Vector.Y = cy + 2047.5f;
+    GuardBandOffset.Vector.Z = zCentre;
+    GuardBandOffset.Vector.W = 0.0f;
+    Window.X = clampWindow(EA::Math::floatToInt(x), Unknown240 - 1);
+    Window.Y = clampWindow(EA::Math::floatToInt(y), Unknown244 - 1);
+    Window.W = clampWindow(EA::Math::floatToInt(w), Unknown240 - Window.X);
+    Window.H = clampWindow(EA::Math::floatToInt(h), Unknown244 - Window.Y);
+    SortZRange = 40000.0f;
+    SortZScale.Vector.X = 1023.0f;
+    SortZScale.Vector.Y = 0.0f;
+    SortZScale.Vector.Z = 0.0f;
+    SortZScale.Vector.W = 1023.0f / 40000.0f;
+}
+#endif
 
 INCLUDE_ASM("render/ps2graphicsman", func_001C5860__14cUnknown2913B0ffff);
 #ifdef SKIP_ASM
@@ -1218,13 +1359,14 @@ void cUnknown2913B0::func_001C6968(int count, const t4Vector* positions, int unu
 }
 #endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001C6BF8__14cUnknown2913B0);
-#if 0 // 68% (the size matches) when built as func_001C6BF8(int count, const tClipVertex* vertices); not built, as the
-      // forwarders in src/ai and _Unknown/tu_001E65C0 still declare it without arguments: correct them together
-// Sends the transformed vertices to VU1 as a strip, in batches that overlap by two.
-void cUnknown2913B0::func_001C6BF8(int count, const tClipVertex* vertices)
+INCLUDE_ASM("render/ps2graphicsman", func_001C6BF8__14cUnknown2913B0iPC9tBxVertex);
+#ifdef SKIP_ASM
+// 78.2%: the same size and the same stores; the packet words' parts are worked out in another order and in other
+// registers
+// Sends the vertices to VU1 as a strip, in batches that overlap by two.
+void cUnknown2913B0::func_001C6BF8(int count, const tBxVertex* vertices)
 {
-    unsigned long call = static_cast<unsigned long>((reinterpret_cast<unsigned int>(D_5D8) >> 3) | 0x14000000) << 32;
+    unsigned int program = reinterpret_cast<unsigned int>(D_5D8) >> 3;
     D_002913B0.func_001CB238(5, 0);
     if (!Unknown04) {
         D_00295E90.func_0011ECD8(
@@ -1254,21 +1396,22 @@ void cUnknown2913B0::func_001C6BF8(int count, const tClipVertex* vertices)
         *VifPtr++ = 0;
         tStripVertex* out = reinterpret_cast<tStripVertex*>(VifPtr);
         for (int i = 0; i < n; i++) {
-            const tClipVertex* in = &vertices[offset++];
-            out->Position[0] = in->Position.x();
-            out->Colour[0] = reinterpret_cast<const int*>(&in->Colour)[0];
-            out->Position[1] = in->Position.y();
-            out->Colour[1] = reinterpret_cast<const int*>(&in->Colour)[1];
-            out->Position[2] = in->Position.z();
-            out->Colour[2] = reinterpret_cast<const int*>(&in->Colour)[2];
-            out->Position[3] = in->Position.w();
-            out->Colour[3] = reinterpret_cast<const int*>(&in->Colour)[3];
-            reinterpret_cast<t4vect*>(out->UV)->copyQuad(*reinterpret_cast<const t4vect*>(&in->U));
+            const float* texture = reinterpret_cast<const float*>(&vertices[offset++]);
+            const int* colour = reinterpret_cast<const int*>(texture + 4);
+            out->Position[0] = texture[0];
+            out->Colour[0] = colour[0];
+            out->Position[1] = texture[1];
+            out->Colour[1] = colour[1];
+            out->Position[2] = texture[2];
+            out->Colour[2] = colour[2];
+            out->Position[3] = texture[3];
+            out->Colour[3] = colour[3];
+            reinterpret_cast<t4vect*>(out->UV)->copyQuad(*reinterpret_cast<const t4vect*>(texture + 8));
             out++;
         }
         unsigned long* end = VifPtr + n * 6;
         end[0] = 0;
-        end[1] = call;
+        end[1] = static_cast<unsigned long>(program | 0x14000000) << 32;
         VifPtr = end + 4;
         ASSERT((VifPtr - Unknown145C) <= 0x331F0);
         Unknown08->func_001D39E8(start, end + 2, 0);
@@ -1331,7 +1474,102 @@ void cUnknown2913B0::func_001CA700(int count, const int* indices, int clip)
 }
 #endif
 
+#ifdef SKIP_ASM
+// The bits of a float (SSX Tricky's floatBits).
+static inline int floatBits(float value)
+{
+    union {
+        float Float;
+        int Int;
+    } bits;
+    bits.Float = value;
+    return bits.Int;
+}
+
+// Which sides of the clip bounds (their least, then their most) a projected point is outside of (SSX Tricky's
+// projOutCode).
+static inline int projOutCode(const t4Vector& point, const cUnknown2913B0* draw)
+{
+    int code = 0;
+    if (point.Vector.X < draw->Unknown1360[0]) {
+        code = 2;
+    }
+    if (draw->Unknown1360[4] < point.Vector.X) {
+        code |= 1;
+    }
+    if (point.Vector.Y < draw->Unknown1360[1]) {
+        code |= 8;
+    }
+    if (draw->Unknown1360[5] < point.Vector.Y) {
+        code |= 4;
+    }
+    if (point.Vector.W < 0.0f) {
+        code ^= 0x2F;
+    } else {
+        if (point.Vector.Z > draw->Unknown1360[2]) {
+            code |= 0x20;
+        }
+        if (point.Vector.Z < draw->Unknown1360[6]) {
+            code |= 0x10;
+        }
+    }
+    return code;
+}
+#endif
+
 INCLUDE_ASM("render/ps2graphicsman", func_001CA890__14cUnknown2913B0RC8t4VectorRC8t2VectorT2T2RC5tARGB);
+#ifdef SKIP_ASM
+// 71.9%: the packet words are built and stored in another order, and the matrix product is not copied through a
+// second temporary as retail does
+// A screen-facing sprite of size around position: skipped when both corners are outside the same side of the
+// clip bounds, otherwise a GS sprite queued with the draw state (SSX Tricky's DrawSprite).
+void cUnknown2913B0::func_001CA890(const t4Vector& position, const t2Vector& size, const t2Vector& uv0,
+                                   const t2Vector& uv1, const tARGB& colour)
+{
+    if (!Unknown13C0) {
+        Unknown13C0 = 1;
+        t4Matrix product = ScreenMatrix.matrix() * Unknown12E0.matrix();
+        ScreenNetMatrix = *reinterpret_cast<const tDrawMatrix*>(&product);
+    }
+    t4Vector centre = ScreenNetMatrix.matrix() * position;
+    float width = size.Vector.X;
+    float height = size.Vector.Y;
+    float inverseW = 1.0f / centre.Vector.W;
+    centre.Vector.X *= inverseW;
+    centre.Vector.Y *= inverseW;
+    centre.Vector.W = inverseW;
+    t4Vector half(ScreenMatrix.M[0][0] * width * inverseW, ScreenMatrix.M[1][1] * height * inverseW, 0.0f, 0.0f);
+    t4Vector low = centre - half;
+    t4Vector high = centre + half;
+    if (projOutCode(low, this) & projOutCode(high, this)) {
+        return;
+    }
+    unsigned long* start = VifPtr;
+    start[0] = 0x10000005;
+    start[1] = 0;
+    start[2] = 0;
+    start[3] = 0x5000000400000000;
+    start[4] = 0x6400000000008001;
+    start[5] = 0x525120;
+    start[6] = 0x56;
+    start[7] = reinterpret_cast<const int*>(&uv0)[0] |
+                static_cast<long>(reinterpret_cast<const int*>(&uv0)[1]) << 32;
+    start[8] = static_cast<long>(static_cast<int>(colour.R * 128.0f)) |
+                static_cast<long>(static_cast<int>(colour.G * 128.0f)) << 8 |
+                static_cast<long>(static_cast<int>(colour.B * 128.0f)) << 16 |
+                static_cast<long>(static_cast<int>(colour.A * 128.0f)) << 24 | static_cast<long>(floatBits(1.0f)) << 32;
+    start[9] = static_cast<int>(low.Vector.X) | static_cast<long>(static_cast<int>(low.Vector.Y)) << 16 |
+                static_cast<long>(static_cast<int>(low.Vector.Z * low.Vector.W)) << 32;
+    start[10] = reinterpret_cast<const int*>(&uv1)[0] |
+                static_cast<long>(reinterpret_cast<const int*>(&uv1)[1]) << 32;
+    start[11] = static_cast<int>(high.Vector.X) | static_cast<long>(static_cast<int>(high.Vector.Y)) << 16 |
+                static_cast<long>(static_cast<int>(high.Vector.Z * high.Vector.W)) << 32;
+    unsigned long* end = start + 12;
+    VifPtr = end + 2;
+    Unknown08->func_001D39E8(start, end, 0);
+    ASSERT((VifPtr - Unknown145C) <= 0x331F0);
+}
+#endif
 
 INCLUDE_ASM("render/ps2graphicsman", func_001CAD78);
 

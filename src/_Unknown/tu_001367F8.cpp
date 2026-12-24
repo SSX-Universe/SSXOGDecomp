@@ -1164,8 +1164,48 @@ void cAIUnknown5820::func_00138488(cBxReplayFrame* frame)
 #endif
 
 INCLUDE_ASM("_Unknown/tu_001367F8", func_001384C8);
+#ifdef SKIP_ASM
+// Whether the rider's animation allows it (descriptive account).
+extern "C" int func_001384C8(void* object, int clip)
+{
+    switch (clip) {
+    case 0:
+        return 0;
+    case 15:
+    case 16:
+    case 23:
+    case 24:
+    case 25:
+    case 26:
+    case 45:
+    case 46:
+        return 1;
+    default:
+        return 0;
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001367F8", func_00138508);
+#ifdef SKIP_ASM
+extern "C" int func_00138508(void* object, int clip)
+{
+    switch (clip) {
+    case 0:
+    case 15:
+    case 16:
+    case 23:
+    case 24:
+    case 25:
+    case 26:
+    case 45:
+    case 46:
+        return 0;
+    default:
+        return 1;
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001367F8", func_00138540);
 #ifdef SKIP_ASM
@@ -1245,4 +1285,4 @@ bool cAIUnknown5820::func_00138820()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001367F8", func_00138878);
+INCLUDE_ASM("_Unknown/tu_001367F8", _GLOBAL_$I$func_001367F8);

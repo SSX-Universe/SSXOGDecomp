@@ -715,3 +715,15 @@ these first when a ported function is a near-match.
      after every store.
 192. **Replay sizes**: `cUnknown193A78` is 0x14 bytes, a player's save has 3 ticks. `func_001FCEB8` (`cBXAudio`) takes
      an `int`.
+
+## Added from the lesson manager and the last rider functions (2026-12-25)
+
+193. **`cLessonMan`** (`src/main/lessonman.h`, this game's): 0x2FC bytes with 7 state handlers (Tricky 11). The first
+     half of `_Unknown/tu_0012F290` is a picture-script player (`tLessonAnim`, `cLessonScript`, `cLessonCues`).
+194. **`sizeof(cBoarder)` is 0x8590**, by its two allocation sites (point 142 said 0x85A0). The surface record's spray
+     fields: Rate 0x30, Size 0x34, MinLife 0x38, MaxLife 0x3C, Texture 0x40, Grey 0x44, Lighten 0x48, Opacity 0x4C,
+     Blend 0x50 (`main/game.h` still has Tricky's offsets).
+195. **A definition for a plain `func_<addr>` stub needs `extern "C"`**: without it the function compiles under a mangled
+     name and stays a stub without any error. Compare a unit's stub list with what you wrote.
+196. **`func_001C6BF8`** is `(int count, const tBxVertex*)`; point 183 is corrected. Tricky's `SetViewportPerspective` is
+     `func_001C5358`. Tricky's source is the best lead for drawing code even where nothing was paired.

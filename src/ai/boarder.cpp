@@ -166,7 +166,6 @@ static inline t4Vector axisOf(const t4Matrix& matrix, int row)
 
 // Unnamed functions this file calls; the anim player ones take the player alone.
 extern "C" {
-void func_00130E40(cLessonMan* man, int arg);
 void func_00151390(void* player);
 void func_00151438(void* player);
 void func_00151588(void* player);
@@ -1479,7 +1478,7 @@ void cBoarder::func_00107798(tPathEventNode* event)
 {
     if (D_002852F8.getGame()->LessonMan) {
         if (event->Type == 0x16) {
-            func_00130E40(D_002852F8.getGame()->LessonMan, event->Arg);
+            D_002852F8.getGame()->LessonMan->func_00130E40(event->Arg);
         }
         if (event->Type == 0xA) {
             D_002852F8.getGame()->LessonMan->func_00130E50();

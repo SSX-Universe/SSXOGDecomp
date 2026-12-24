@@ -134,6 +134,10 @@ struct tRiderRootView {
 };
 #endif
 
+#ifdef SKIP_ASM
+t4Vector& func_0012F278(t4Vector& a, const t4Vector& b);
+#endif
+
 INCLUDE_ASM("_Unknown/tu_00141778", gainFocus__14cWipeOutMotioni);
 #ifdef SKIP_ASM
 void cWipeOutMotion::gainFocus(int previous)
@@ -358,6 +362,11 @@ void cWipeOutMotion::loseFocus(int next)
 #endif
 
 INCLUDE_ASM("_Unknown/tu_00141778", loseFocus__14cWipeOutMotioni);
+#ifdef SKIP_ASM
+void cWipeOutMotion::loseFocus(int next)
+{
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00141778", func_00142BE8__14cWipeOutMotion);
 #ifdef SKIP_ASM
@@ -528,6 +537,11 @@ void cWipeOutMotion::func_001435F0(float time, tIntersectInfo* result)
 #endif
 
 INCLUDE_ASM("_Unknown/tu_00141778", func_00144090__14cWipeOutMotionP8cBoarder);
+#ifdef SKIP_ASM
+void cWipeOutMotion::func_00144090(cBoarder* other)
+{
+}
+#endif
 #if 0 // SSX Tricky's source: does not compile against this game's headers yet
 void cWipeOutMotion::func_00144090(cBoarder* rider)
 {
@@ -729,27 +743,25 @@ void cWipeOutMotion::func_00144DF0()
 #endif
 
 INCLUDE_ASM("_Unknown/tu_00141778", func_00145020__14cWipeOutMotionPC12tAIUnknown24ff);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-extern float D_0031D304;
-
+#ifdef SKIP_ASM
 // The snow's push on the body at a depth, like cGroundMotion::getSnowForce.
 float cWipeOutMotion::func_00145020(const tAIUnknown24* surface, float depth, float depthSpeed)
 {
     float force;
     if (depth > 0.0f) {
-        force = -(surface->Unknown00 / D_0031D304) * depth;
+        force = -(surface->Unknown00 / 30.0f) * depth;
         if (depthSpeed > 0.0f) {
-            force += -surface->Unknown24 * depthSpeed;
+            force += -surface->Unknown20 * depthSpeed;
         }
     } else if (depth > -Unknown294) {
         force = -surface->Unknown00 * depth / Unknown294;
-        force += -surface->Unknown24 * depthSpeed;
+        force += -surface->Unknown20 * depthSpeed;
     } else {
         force = surface->Unknown00 * (1.0f - (depth + Unknown294) / (Unknown298 - Unknown294));
         if (depthSpeed < 0.0f) {
             force += -depthSpeed * 60.0f;
         } else {
-            force += -surface->Unknown24 * depthSpeed;
+            force += -surface->Unknown20 * depthSpeed;
         }
     }
     return force;
@@ -889,6 +901,12 @@ INCLUDE_ASM("_Unknown/tu_00141778", _GLOBAL_$I$gainFocus__14cWipeOutMotioni);
 
 
 INCLUDE_ASM("_Unknown/tu_00141778", func_00145C18__10cRigidBodyRC8t4Vector);
+#ifdef SKIP_ASM
+void cRigidBody::func_00145C18(const t4Vector& offset)
+{
+    func_0012F1F8(Pose.P, offset);
+}
+#endif
 #if 0 // SSX Tricky's source: does not compile against this game's headers yet
 void cRigidBody::func_00145C18(const t4Vector& offset)
 {
@@ -971,6 +989,13 @@ int D_0031D314 = 0x273C3;        // the spheres to test while he lies
 #endif
 
 INCLUDE_ASM("_Unknown/tu_00141778", func_00145C98);
+#ifdef SKIP_ASM
+extern "C" void func_00145C98(t4Vector& a, const t4Vector& b)
+{
+    ASSERT(b.w() == 0.0f);
+    func_0012F278(a, b);
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00141778", func_00145CB0);
 #ifdef SKIP_ASM

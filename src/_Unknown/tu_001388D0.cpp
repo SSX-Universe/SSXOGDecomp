@@ -791,4 +791,4 @@ void cPrewindControl::readFromReplayFrame(cBxReplayFrame* frame)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001388D0", func_0013A328);
+INCLUDE_ASM("_Unknown/tu_001388D0", _GLOBAL_$I$gainFocus__14cCruiseControli);

@@ -4,6 +4,7 @@
 // Descriptive file name: the rider's effects object, whose allocation is called "BoardSpray" (ai/boarderrender),
 // and its parts (_Unknown/tu_0012C0E8 and on).
 
+#include "bxassert.h"
 #include "ai/boarderhandler.h"
 #include "math/vector.h"
 #include "math/vector2.h"
@@ -144,6 +145,7 @@ public:
                 if (index < 0) {
                     index += 100;
                 }
+                ASSERT(static_cast<unsigned int>(index) < 100);
                 Records[index].Unknown28 -= 0.1f;
                 if (Records[index].Unknown28 < 0.0f) {
                     Records[index].Unknown28 = 0.0f;

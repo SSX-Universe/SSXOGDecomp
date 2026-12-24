@@ -341,6 +341,7 @@ public:
     void func_00144098(cControllerNode* node);
     void func_00144240(cRollerNode* roller);
     bool func_001450F8();
+    float func_00145020(const tAIUnknown24* surface, float depth, float depthSpeed); // the snow's push
     void func_0010EBC8(cBoarder* rider); // does nothing
     void func_0010EBD0(cControllerNode* node);
     void func_0010ED68(cRollerNode* roller);

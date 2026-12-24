@@ -72,6 +72,11 @@ struct tVertexUV {
     float U, V;
 };
 
+// The two lighting matrices as the draw state keeps them: 8-byte aligned, unlike tLightMats.
+struct tDrawLightMats {
+    tDrawMatrix Matrix[2];
+};
+
 class cUnknown2913B0 {
 public:
     // Project vertices into the array at 0x1450; positions of four or three floats, with or without colours
@@ -124,7 +129,7 @@ public:
     void func_001C4F28(unsigned long* start, unsigned long* end, int linked); // queues a DMA packet
     void func_001C51E8(int value, int one);
     void func_001C5310(int value, int value2);
-    void func_001C6BF8(); // draws the transformed vertices; really takes (count, vertices), see its file
+    void func_001C6BF8(int count, const tBxVertex* vertices); // draws the transformed vertices
     void func_001E0468(const tParticleEmitter& emitter); // Tricky's RenderParticleEmitter
     void func_001E0598(const tSnowBoxData& data);       // Tricky's RenderSnowBoxFlakes
     void func_001CA890(const t4Vector& position, const t2Vector& size, const t2Vector& uv0, const t2Vector& uv1,
@@ -196,13 +201,18 @@ public:
     /* 0x0060 */ tDrawMatrix Unknown60;
     /* 0x00A0 */ tDrawMatrix UnknownA0;
     /* 0x00E0 */ tDrawMatrix UnknownE0;
-    /* 0x0120 */ char Unknown120[0x20];
+    /* 0x0120 */ t4Vector GuardBandScale; // Tricky's names, this one and the next
+    /* 0x0130 */ t4Vector GuardBandOffset;
     /* 0x0140 */ tDrawMatrix Unknown140;
     /* 0x0180 */ tDrawMatrix Unknown180; // the matrix points are projected with
     /* 0x01C0 */ t4Vector ScreenScale; // Tricky's names for these two
     /* 0x01D0 */ t4Vector ScreenOffset;
     /* 0x01E0 */ tWindowRect Window;
-    /* 0x01E8 */ char Unknown1E8[0x28];
+    /* 0x01E8 */ float FOV; // Tricky's names, from here to 0x20C
+    /* 0x01EC */ float FarZ;
+    /* 0x01F0 */ float SortZRange;
+    /* 0x01F4 */ char Unknown1F4[0xC];
+    /* 0x0200 */ t4Vector SortZScale;
     /* 0x0210 */ int NumDisplayModes; // descriptive names for these three (the debug menu's resolution list)
     /* 0x0214 */ int DisplayMode;
     /* 0x0218 */ tUnknown2913B0Mode* DisplayModes;
@@ -250,7 +260,8 @@ public:
     /* 0x1380 */ tDrawMatrix ScreenNetMatrix; // the product of the two
     /* 0x13C0 */ int Unknown13C0; // set once the product is made
     /* 0x13C4 */ int Unknown13C4; // 1 for 16/9 (the debug menu's "Aspect Ratio")
-    /* 0x13C8 */ char Unknown13C8[0x88];
+    /* 0x13C8 */ char Unknown13C8[8];
+    /* 0x13D0 */ tDrawLightMats LightMats; // the lighting matrices, copied from a tLightMats
     /* 0x1450 */ char* Unknown1450;
     /* 0x1454 */ int Unknown1454; // how many vertices the array at 0x1450 has
     /* 0x1458 */ unsigned long* VifPtr; // where the next packet goes (Tricky's name)
