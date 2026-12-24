@@ -205,7 +205,7 @@ public:
     void expire(const bool runscript);
     virtual void loseFocus();
     // Sends it off with a velocity (nothing in SSX 3 is like it).
-    void func_0013DBE8(t4Vector& velocity);
+    void func_00124910(t4Vector& velocity);
     // SSX 3's name: the hit of a rider that sets it off.
     void Collision(const tCollideInfo* info, const tScriptPose* intersect);
     tPose func_00125438();                      // where the instance is
@@ -220,8 +220,8 @@ public:
     bxSphereTree* func_0012F088();
 
     /* 0x150 */ bxSphereTree Unknown150;
-    /* 0x2A0 */ t4Vector Unknown2A0;
-    /* 0x2B0 */ t4Vector Unknown2B0;
+    // The box round the tree. One object: the constructors take its address once, at their start.
+    /* 0x2A0 */ tBoundBox Unknown2A0;
     /* 0x2C0 */ cBroadPhaseBox Unknown2C0;
 };
 
@@ -817,6 +817,9 @@ public:
 
 // tInstanceId is in object/counternode.h.
 tInstanceRecord* func_002237F8(cObjUnknown346488* table, tInstanceId ref);
+// The collision trees of the model an instance's id at 0xC0 names (Tricky's cObjUnknown346488::func_00260CA0,
+// which takes the instance).
+struct tSphereTreeList* func_002236E8(cObjUnknown346488* table, tInstanceId id);
 
 // What a script asks for to make a crowd box node, and what it then adds to one (slot 26): a kind of spectator
 // (descriptive name). The node is made from the depth alone; the kinds it is given carry the rest.

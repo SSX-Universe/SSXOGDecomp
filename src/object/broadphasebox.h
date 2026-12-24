@@ -57,7 +57,7 @@ public:
     void func_00150740(cBroadPhasePair* pair); // takes a pair out of its list
     // Points the six edges at the instance's bounding box min and max.
     void func_00132F40(const t3vect* min, const t3vect* max);
-    void func_00123098(t4vect* box); // in ai/boarder
+    void func_0010DDF0(t4vect* box); // the first copy in the executable (Tricky: func_00123098, in ai/boarder)
     void func_0012F0C8(t4vect* box); // object/railmannode's copy: func_00132F10 with the array's two corners
     void func_00132F10(const t4vect* min, const t4vect* max); // as func_00132F40, from two t4vects (a guess)
     void func_00150848(); // sorts its pairs by the sort index of the other box's node

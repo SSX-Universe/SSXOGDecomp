@@ -87,6 +87,7 @@ struct tInstanceRecord {
     union {
         /* 0xC0 */ int m_iModel;
         /* 0xC0 */ tModelRecord* m_Model;
+        /* 0xC0 */ tInstanceId UnknownC0; // this game: what func_002236E8 finds the collision trees with
     };
     // The neighbours of a fence, as ids (Tricky has pointers here).
     /* 0xC4 */ tInstanceId UnknownC4; // the previous one
