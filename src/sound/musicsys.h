@@ -123,6 +123,7 @@ public:
     /* 0x35F84 */ int PlayedSongMask; // one bit per song
     /* 0x35F88 */ cMusicStream* mSongInstance;
     /* 0x35F8C */ char mLoopBank[0x55730]; // where a song's loop bank is loaded (descriptive name)
+    /* 0x8B6BC */ int Unknown8B6BC; // cSpeechSys's members start at 0x8B6C0
 };
 
 // The one music system (set by its constructor).

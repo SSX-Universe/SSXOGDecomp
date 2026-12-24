@@ -95,6 +95,7 @@ segments:
       - [0x108840, cpp, sound/sndplayopts]
       - [0x109620, cpp, sound/soundsys]
       - [0x109778, asm]
+      - [0x109850, cpp, sound/speechsys]
       - [0x10a7f0, cpp, sound/streamsys]
       - [0x10bac0, cpp, intersect/riderspheretree]
       - [0x10e720, asm]
