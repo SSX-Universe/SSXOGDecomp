@@ -39,11 +39,16 @@ struct t3Vector : t3vect {
         Vector.Y = iy;
         Vector.Z = iz;
     }
+    // The copy goes through plain floats, not the Vector members: retail schedules these loads and stores as
+    // independent of the int members copied around them (bxSphereTree::operator=), which GCC only does for
+    // accesses that are not structure members.
     t3Vector& operator=(const t3Vector& v)
     {
-        Vector.X = v.Vector.X;
-        Vector.Y = v.Vector.Y;
-        Vector.Z = v.Vector.Z;
+        float* d = reinterpret_cast<float*>(this);
+        const float* s = reinterpret_cast<const float*>(&v);
+        d[0] = s[0];
+        d[1] = s[1];
+        d[2] = s[2];
         return *this;
     }
     t3Vector& operator=(const t3vect& v) // in the PSP build too
