@@ -1,5 +1,6 @@
 #include "common.h"
 #ifdef SKIP_ASM
+#include "realmem.h"
 #include "camera/camera.h"
 #include "math/eamath.h"
 #include "ui/overlaycolours.h"
@@ -276,4 +277,17 @@ INCLUDE_ASM("_Unknown/tu_001624B8", func_00163368);
 
 INCLUDE_ASM("_Unknown/tu_001624B8", func_00163390);
 
-INCLUDE_ASM("_Unknown/tu_001624B8", func_001633C0);
+INCLUDE_ASM("_Unknown/tu_001624B8", func_001633C0__FPv);
+#ifdef SKIP_ASM
+// This file's copy of the inline that frees a block: to the pool it came from, or to REAL (operator delete).
+void func_001633C0(void* block)
+{
+    if (isInPool(&D_00298590, block)) {
+        func_002108C0(&D_00298590, block);
+    } else if (isInPool(&D_0028AC20, block)) {
+        func_002108C0(&D_0028AC20, block);
+    } else {
+        REAL__MEM_free(block);
+    }
+}
+#endif
