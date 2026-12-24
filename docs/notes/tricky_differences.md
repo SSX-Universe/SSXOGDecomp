@@ -481,3 +481,16 @@ these first when a ported function is a near-match.
      0x1BD318, 0x1C3160 and 0x1CB670 by plain name.
 131. **`visualfx/snowfall` is nearly Tricky's code**, with plain float-to-int casts instead of `floatToInt`. The
      compiler predefines `mips`, so nothing can be named that.
+
+## Added from cameras and controller input (0x15AA48-0x185EF0; 2026-12-25)
+
+132. **Units**: twenty-eight. Weak boundaries: 0x16C090, 0x170B68, 0x1834F0, and 0x180DF0 (`input/input` may hold a
+     separate menu-screen file up to 0x1810A8). 0x185EA0 follows `bx/appman`'s delete copy, so it probably belongs
+     to `bx/bxobjnode`'s file.
+133. **Cameras**: the file classes take `(name, file, fallback)` with the files at `D_002C4728` and `D_002C4730`
+     (Tricky takes the name alone); the camera data's position half is 0x11C bytes (Tricky 0x120), so region
+     members from the radius on are 4 lower. `cOfflineObject`'s lookups are `func_00160AA0` and `func_00160B08`.
+134. **Input**: 49 button names (Tricky 47), parser arrays of 21, 15 and 15. The pad device has two fewer virtual
+     slots than Tricky's.
+135. **`port_tricky_unit.py` can carry Tricky's data definitions outside `SKIP_ASM`**, which shifts the link: keep
+     them inside until the unit's data is split.

@@ -1,0 +1,23 @@
+#include "common.h"
+
+INCLUDE_ASM("_Unknown/tu_00182A48", __10cPS2Deviceiiii);
+
+INCLUDE_ASM("_Unknown/tu_00182A48", func_00182B18);
+
+INCLUDE_ASM("_Unknown/tu_00182A48", func_00182B68);
+
+INCLUDE_ASM("_Unknown/tu_00182A48", func_00182B70);
+
+INCLUDE_ASM("_Unknown/tu_00182A48", func_00183080);
+
+INCLUDE_ASM("_Unknown/tu_00182A48", func_00183088);
+
+INCLUDE_ASM("_Unknown/tu_00182A48", func_001833B0);
+
+INCLUDE_ASM("_Unknown/tu_00182A48", func_001833D0);
+
+INCLUDE_ASM("_Unknown/tu_00182A48", func_00183438);
+
+INCLUDE_ASM("_Unknown/tu_00182A48", func_00183460);
+
+INCLUDE_ASM("_Unknown/tu_00182A48", func_00183490);
