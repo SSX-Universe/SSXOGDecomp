@@ -1788,11 +1788,11 @@ void cPopAsyncLoadOverlay::func_001B7190()
 
 INCLUDE_ASM("ui/overlayman", func_001AE280__17cPopFinishOverlayPC8tPopLinei);
 #ifdef SKIP_ASM
-// 77%: retail copies the line pointer and keeps the counts' address and the view's offset in separate registers.
+// 91%: the line pointer's copy and the two index registers differ
 void cPopFinishOverlay::func_001AE280(const tPopLine* line, int view)
 {
-    int* counts = Unknown44;
-    int count = counts[view];
+    ASSERT(line);
+    int count = Unknown44[view];
     tPopLine* lines = D_0028ADF0[view];
     if (count > 0) {
         count--;
@@ -1808,17 +1808,16 @@ void cPopFinishOverlay::func_001AE280(const tPopLine* line, int view)
     }
     lines[count].Type = line->Type;
     count++;
-    counts[view] = count;
+    Unknown44[view] = count;
 }
 #endif
 
 INCLUDE_ASM("ui/overlayman", func_001AE338__17cPopFinishOverlayPC8tPopLinei);
 #ifdef SKIP_ASM
-// 99.7%: $v0 and $v1 are swapped between the index and the counts' address.
 void cPopFinishOverlay::func_001AE338(const tPopLine* line, int view)
 {
+    int count = Unknown44[view];
     int* counts = Unknown44;
-    int count = counts[view];
     ASSERT(count < 5);
     tPopLine* lines = D_0028ADF0[view];
     if (count > 0) {
