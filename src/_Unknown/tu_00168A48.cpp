@@ -65,6 +65,7 @@ void cUnknown337FE8::func_00168A48(float r, float g, float b)
 
 INCLUDE_ASM("_Unknown/tu_00168A48", __11cFE3DObject);
 #ifdef SKIP_ASM
+// 74.5%: retail stores three floats that ours stores as integers; order
 cFE3DObject::cFE3DObject()
     : Unknown20(0.0f, 0.0f, 0.0f, 0.0f), Unknown30(0.0f, 0.0f, 0.0f, 0.0f)
 {
@@ -195,6 +196,7 @@ int cFE3DObject::func_00168F18(int id)
 
 INCLUDE_ASM("_Unknown/tu_00168A48", func_00168F68__11cFE3DObjectfff);
 #ifdef SKIP_ASM
+// 58.4%: the VU0 pose code: another frame and matrix copies
 // Poses the model for a part of its animation: from `start` to `end` (the whole for -1).
 void cFE3DObject::func_00168F68(float start, float end, float speed)
 {
@@ -217,6 +219,7 @@ void cFE3DObject::func_00168F68(float start, float end, float speed)
 
 INCLUDE_ASM("_Unknown/tu_00168A48", func_001690F8__11cFE3DObjectf);
 #ifdef SKIP_ASM
+// 79.6%: retail shares the calls that restart the animation
 // Moves the animation on by `step`, then stops, loops, turns back or starts the next one.
 void cFE3DObject::func_001690F8(float step)
 {
@@ -506,6 +509,7 @@ cFE3DObjectUnknown118::~cFE3DObjectUnknown118()
 
 INCLUDE_ASM("_Unknown/tu_00168A48", func_00169840__9cFE3DListP15tInstanceRecordi);
 #ifdef SKIP_ASM
+// 76.6%: the matrix copies and the frame
 // Adds a node holding a new object for the instance.
 void cFE3DList::func_00169840(tInstanceRecord* inst, int value)
 {
@@ -711,6 +715,7 @@ void cFE3DList::func_00169EF8()
 
 INCLUDE_ASM("_Unknown/tu_00168A48", func_00169F70__9cFE3DList);
 #ifdef SKIP_ASM
+// 77.4%: the matrix copies and the frame
 // Poses every object of the list at its animation's time.
 void cFE3DList::func_00169F70()
 {

@@ -201,6 +201,7 @@ extern "C" void func_0016C668(int value, cFE3DScreen** screen)
 
 INCLUDE_ASM("_Unknown/tu_0016C090", func_0016C6F0__11cFE3DScreenP5cFontPCUsT2T2i);
 #ifdef SKIP_ASM
+// 98%: the text buffer is addressed from its start; registers
 // Opens the message box: the message and up to two choices, `first` choosing which of the two places is the first.
 void cFE3DScreen::func_0016C6F0(cFont* font, const unsigned short* message, const unsigned short* choice0,
                                 const unsigned short* choice1, int first)
@@ -441,6 +442,7 @@ void cFE3DScreen::func_0016CF38()
 
 INCLUDE_ASM("_Unknown/tu_0016C090", func_0016CF98__11cFE3DScreeni);
 #ifdef SKIP_ASM
+// 91.5%: registers, the frame and the order of the box flags
 // Draws the screen's own things over its models: the message box and the notice.
 void cFE3DScreen::func_0016CF98(int arg)
 {
@@ -476,19 +478,19 @@ void cFE3DScreen::func_0016CF98(int arg)
             box.func_0019B0E0();
         }
         box.func_0019AC28();
-        box.func_0019AE30();
-        box.func_0019AF18(reinterpret_cast<cFont*>(&UnknownB3C->Unknown400));
-        if (func_0016EB38(0x324)) {
-            box.func_0019AF40(60.0f, 32.0f, 63.0f, 1.0f);
-        } else {
-            box.func_0019AF40(0.0f, 17.0f, 63.0f, 1.0f);
-        }
-        box.func_0019B0B8(1.0f, 1.0f);
-        box.func_0019AF58(text + 0x200);
-        box.Unknown1424 = 1;
-        box.Unknown1420 = 0;
-        box.func_0019AC28();
         if (text[0x240]) {
+            box.func_0019AE30();
+            box.func_0019AF18(reinterpret_cast<cFont*>(&UnknownB3C->Unknown400));
+            if (func_0016EB38(0x324)) {
+                box.func_0019AF40(60.0f, 32.0f, 63.0f, 1.0f);
+            } else {
+                box.func_0019AF40(0.0f, 17.0f, 63.0f, 1.0f);
+            }
+            box.func_0019B0B8(1.0f, 1.0f);
+            box.func_0019AF58(text + 0x200);
+            box.Unknown1424 = 1;
+            box.Unknown1420 = 0;
+            box.func_0019AC28();
             box.func_0019AE30();
             box.func_0019AF18(reinterpret_cast<cFont*>(&UnknownB3C->Unknown400));
             if (func_0016EB38(0x324)) {
@@ -498,6 +500,19 @@ void cFE3DScreen::func_0016CF98(int arg)
             }
             box.func_0019B0B8(1.0f, 1.0f);
             box.func_0019AF58(text + 0x240);
+            box.Unknown1424 = 1;
+            box.Unknown1420 = 0;
+            box.func_0019AC28();
+        } else {
+            box.func_0019AE30();
+            box.func_0019AF18(reinterpret_cast<cFont*>(&UnknownB3C->Unknown400));
+            if (func_0016EB38(0x324)) {
+                box.func_0019AF40(60.0f, 32.0f, 63.0f, 1.0f);
+            } else {
+                box.func_0019AF40(0.0f, 17.0f, 63.0f, 1.0f);
+            }
+            box.func_0019B0B8(1.0f, 1.0f);
+            box.func_0019AF58(text + 0x200);
             box.Unknown1424 = 1;
             box.Unknown1420 = 0;
             box.func_0019AC28();
@@ -530,6 +545,7 @@ void cFE3DScreen::func_0016CF98(int arg)
 
 INCLUDE_ASM("_Unknown/tu_0016C090", func_0016D5D0__11cFE3DScreenPCiiiiiiff);
 #ifdef SKIP_ASM
+// 93.9%: register choice and the vector copy
 // Draws one column of a screen's help text. The list has text ids and, below zero, commands (the text's scale, its
 // alignment, and whether the group of items that follows is left out), each group ending in -999, and another -999
 // after the last.
@@ -635,6 +651,7 @@ void cFE3DScreen::func_0016D5D0(const int* list, int x, int y, int width, int he
 
 INCLUDE_ASM("_Unknown/tu_0016C090", func_0016D9A8__11cFE3DScreen);
 #ifdef SKIP_ASM
+// 86.5%: retail loads two words where ours loads a doubleword
 // Draws the screen's help: its two lists, and under the menus the button legend.
 void cFE3DScreen::func_0016D9A8()
 {
@@ -926,6 +943,7 @@ void cFE3DScreen::func_0016E5B0(int id, int value)
 
 INCLUDE_ASM("_Unknown/tu_0016C090", func_0016E5E0__11cFE3DScreeniRC8t4Vector);
 #ifdef SKIP_ASM
+// 95.7%: register choice
 // Draws an instance at a place, unturned and fully lit.
 void cFE3DScreen::func_0016E5E0(int id, const t4Vector& position)
 {
@@ -1492,6 +1510,7 @@ tFE3DColour& tFE3DColour::func_0016F858(const tFE3DColour& from, const tFE3DColo
 
 INCLUDE_ASM("_Unknown/tu_0016C090", func_0016F8F8__11cFE3DScreen);
 #ifdef SKIP_ASM
+// 95.1%: register choice and two stores of the vector
 // The screens' animation: the two arrows that slide out and fade, and the pulse of the item under the cursor.
 void cFE3DScreen::func_0016F8F8()
 {
@@ -1701,6 +1720,7 @@ int cFE3DScreen::func_00170168(int buttons, int held)
 
 INCLUDE_ASM("_Unknown/tu_0016C090", func_001701F0__11cFE3DScreeni);
 #ifdef SKIP_ASM
+// 96.6%: register choice
 // Reads the pads for one player, or for all with -1: what was pressed, with a repeat while a direction is held.
 void cFE3DScreen::func_001701F0(int player)
 {

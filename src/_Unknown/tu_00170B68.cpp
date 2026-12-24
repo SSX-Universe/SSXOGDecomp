@@ -194,6 +194,7 @@ void func_00170D70(const int* size, int address)
 
 INCLUDE_ASM("_Unknown/tu_00170B68", func_00170E30);
 #ifdef SKIP_ASM
+// 92.5%: the loop that writes the end code and registers
 // The decoder's callback for the next piece of picture data: copies it behind the uncached address, padded to 16
 // bytes, or MPEG's sequence end code when there is none left.
 extern "C" int func_00170E30(void* stream)
@@ -228,6 +229,7 @@ extern "C" int func_00170E30(void* stream)
 
 INCLUDE_ASM("_Unknown/tu_00170B68", func_00170F50__FPCc);
 #ifdef SKIP_ASM
+// 90.5%: register choice and order
 // Plays a movie with its sound until it ends or a button is pressed.
 int func_00170F50(const char* name)
 {
@@ -312,6 +314,7 @@ void func_001712C8()
 
 INCLUDE_ASM("_Unknown/tu_00170B68", func_00171300);
 #ifdef SKIP_ASM
+// 73.1%: how the code table is walked
 // Watches the pad for the button codes while the two shoulder pairs are held: gives back the code that was
 // completed, 11 for none. Returns false without a controller.
 extern "C" int func_00171300(int* code)
@@ -474,6 +477,7 @@ int cFE3DCharSelScreen::func_00171770(int id)
 
 INCLUDE_ASM("_Unknown/tu_00170B68", func_00170A90__18cFE3DCharSelScreen);
 #ifdef SKIP_ASM
+// 93.6%: registers and two reloads
 // Sets the screen up: the board object with the chosen rider, the locked riders hidden and the items of the
 // riders' unlocks shown.
 void cFE3DCharSelScreen::func_00170A90()
@@ -538,6 +542,7 @@ void cFE3DCharSelScreen::func_00170A90()
 
 INCLUDE_ASM("_Unknown/tu_00170B68", func_0016DC60__18cFE3DCharSelScreen);
 #ifdef SKIP_ASM
+// 92.6%: registers and the loop over the two players
 // The screen's input: choosing a rider waits for the board object's animations, then leaves; returns the menu's
 // answer.
 int cFE3DCharSelScreen::func_0016DC60()

@@ -150,6 +150,7 @@ void cFE3DMCOverlay::func_0016AF98(int arg)
 
 INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016AFD8);
 #ifdef SKIP_ASM
+// 98.3%: register choice
 // Draws the list of saved files to choose from, and what can be pressed.
 extern "C" void func_0016AFD8(cFE3DMCOverlay* overlay)
 {
@@ -180,6 +181,7 @@ extern "C" void func_0016AFD8(cFE3DMCOverlay* overlay)
 
 INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016B110);
 #ifdef SKIP_ASM
+// 96.6%: the vector stores
 // Draws a line of the memory card screen: white, dimmed or in the highlight's colour.
 extern "C" void func_0016B110(cFE3DMCOverlay* overlay, const unsigned short* text, float x, float y, float w, float h,
                               int right, int dim, int highlight, float scale, float height)
@@ -233,6 +235,7 @@ extern "C" void func_0016B2D8(cFE3DMCOverlay* overlay)
 
 INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016B3D8);
 #ifdef SKIP_ASM
+// 94.5%: register choice and order
 // Draws the button legend: up to four lines, each dimmed by its bit of `flags`, with its button's model.
 extern "C" void func_0016B3D8(cFE3DMCOverlay* overlay, int flags, const unsigned short* a, const unsigned short* b,
                               int c, const unsigned short* d)
@@ -282,6 +285,7 @@ extern "C" void func_0016B3D8(cFE3DMCOverlay* overlay, int flags, const unsigned
 
 INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016B6D0);
 #ifdef SKIP_ASM
+// 88.8%: register choice and order
 // Draws the bar behind the chosen line: one pixel rows that get more opaque downwards.
 extern "C" void func_0016B6D0(int x, int y, int width, int height)
 {
@@ -297,6 +301,7 @@ extern "C" void func_0016B6D0(int x, int y, int width, int height)
 
 INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016B800);
 #ifdef SKIP_ASM
+// 90.2%: register choice and order
 // Draws the titles of the saved files, the chosen one on its bar.
 extern "C" void func_0016B800(cFE3DMCOverlay* overlay, unsigned short** titles, int count, int selected)
 {

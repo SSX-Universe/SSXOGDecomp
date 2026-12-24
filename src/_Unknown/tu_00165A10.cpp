@@ -90,6 +90,7 @@ extern "C" void func_00223058(cObjUnknown346488* table, const t4Vector* position
 void func_001BD888(tLightMats* lights, const t4Vector* ambient, const t4Vector* direction0, const t4Vector* colour0,
                    const t4Vector* direction1, const t4Vector* colour1, const t4Vector* direction2,
                    const t4Vector* colour2);
+extern "C" unsigned int fptoui(float value);
 struct tFE3DModelData { // descriptive name: what the loop over the level's models reads
     int Unknown0;
     char* Patches;
@@ -243,21 +244,27 @@ int func_00165B28(int from, int to)
 
 INCLUDE_ASM("_Unknown/tu_00165A10", __14cUnknown165B58);
 #ifdef SKIP_ASM
+// 28.7%: the members are not all typed, so the stores are in another order
 // The front-end module's constructor: its archives, fonts and lists, and the riders' two big files.
 cUnknown165B58::cUnknown165B58()
 {
     reinterpret_cast<cFE3DLink*>(&Unknown498)->func_001697D0();
     reinterpret_cast<cFE3DLink*>(&Unknown4C8)->func_001697D0();
+    *reinterpret_cast<float*>(&byte(0x390)) = 100.0f;
+    *reinterpret_cast<int*>(&byte(0x394)) = 0;
+    *reinterpret_cast<int*>(&byte(0x3A4)) = 0;
+    *reinterpret_cast<int*>(&byte(0x3C8)) = 0;
+    Unknown46C = 0;
     Unknown374 = 0.0f;
-    Unknown378 = 0.0f;
-    Unknown37C = 0.0f;
+    Unknown378 = -5000.0f;
+    Unknown37C = 5000.0f;
     Unknown380 = 0.0f;
     Unknown384 = 0.0f;
     Unknown388 = 0.0f;
-    Unknown38C = 0.0f;
+    Unknown38C = 0.7853982f;
     byte(0x351) = 0;
     byte(0x350) = 0;
-    Unknown36C = 0.0f;
+    Unknown36C = 0.7853982f;
     Unknown48C = 0;
     Unknown488 = 0;
     *reinterpret_cast<int*>(reinterpret_cast<char*>(&D_002913B0) + 0x13C4) = 0;
@@ -282,6 +289,7 @@ cUnknown165B58::cUnknown165B58()
 
 INCLUDE_ASM("_Unknown/tu_00165A10", _$_14cUnknown165B58);
 #ifdef SKIP_ASM
+// 99.2%: the destructor of the member at 0x40 is not in line
 // Leaves the screens, stops the sound and frees the riders.
 cUnknown165B58::~cUnknown165B58()
 {
@@ -307,6 +315,7 @@ cUnknown165B58::~cUnknown165B58()
 
 INCLUDE_ASM("_Unknown/tu_00165A10", func_00165F18__14cUnknown165B58);
 #ifdef SKIP_ASM
+// 67.3%: registers and the layout of the main loop
 // Runs the front end until it is left; returns what it was left with.
 int cUnknown165B58::func_00165F18()
 {
@@ -515,6 +524,7 @@ t3Vector func_00166510(const tDrawMatrix* matrix)
 
 INCLUDE_ASM("_Unknown/tu_00165A10", func_001665D0);
 #ifdef SKIP_ASM
+// 51.1%: the matrices are built from C++ and the shared inlines; the flat camera and the lights are laid out otherwise
 // Draws a frame of the front end: the camera from the node the module's list is at, the screen's scene and its own
 // things, the flat layer over it, and the fade in, out, or the flash of the screen change.
 extern "C" void func_001665D0(tFE3DModule* module)
@@ -648,9 +658,9 @@ extern "C" void func_001665D0(tFE3DModule* module)
         break;
     case 2:
         *reinterpret_cast<int*>(reinterpret_cast<char*>(&D_002913B0) + 0x12D4) =
-            static_cast<unsigned int>(0.0f * 255.0f) << 16;
+            fptoui(0.0f * 255.0f) << 16;
         fade = fade < 0.0f ? 0.0f : (fade > 1.0f ? 1.0f : fade);
-        *reinterpret_cast<int*>(reinterpret_cast<char*>(&D_002913B0) + 0x238) = 0x80;
+        *reinterpret_cast<int*>(reinterpret_cast<char*>(&D_002913B0) + 0x238) = fptoui(128.0f);
         {
             tLightMats after;
             t4Vector light(fade, 1.0f, 1.0f, 1.0f);
@@ -668,7 +678,7 @@ extern "C" void func_001665D0(tFE3DModule* module)
     } else if (fading) {
         shown = shown < 0.0f ? 0.0f : (shown > 1.0f ? 1.0f : shown);
         *reinterpret_cast<unsigned int*>(reinterpret_cast<char*>(&D_002913B0) + 0x238) =
-            static_cast<unsigned int>((1.0f - shown) * 128.0f);
+            fptoui((1.0f - shown) * 128.0f);
     }
     func_00131848(&D_00295E90);
     D_00295E90.Unknown3D0--;
@@ -736,6 +746,7 @@ void func_00167990()
 
 INCLUDE_ASM("_Unknown/tu_00165A10", func_00167998);
 #ifdef SKIP_ASM
+// 87.7%: the frame
 // Draws the frame rate.
 extern "C" void func_00167998(tFE3DModule* module)
 {
@@ -750,7 +761,8 @@ extern "C" void func_00167998(tFE3DModule* module)
     colour.B = 0.05859375f;
     D_0028AD30.func_00168720(colour);
     reinterpret_cast<cFont*>(reinterpret_cast<char*>(module) + 0x3CC)
-        ->text(10, 34, "framerate = %8.2f fps", *reinterpret_cast<float*>(reinterpret_cast<char*>(module) + 0xC));
+        ->text(10, 34, "framerate = %8.2f fps",
+               static_cast<double>(*reinterpret_cast<float*>(reinterpret_cast<char*>(module) + 0xC)));
 }
 #endif
 
@@ -769,6 +781,7 @@ void tFE3DModule::func_00167B88()
 
 INCLUDE_ASM("_Unknown/tu_00165A10", func_00167BE0);
 #ifdef SKIP_ASM
+// 73.8%: registers and how the patch loop is addressed
 // Loads what the front end needs: the level's materials made plain, the fonts, the HUD's texture, the two riders
 // and the lists.
 extern "C" void func_00167BE0(tFE3DModule* module)
@@ -818,7 +831,7 @@ extern "C" void func_00167BE0(tFE3DModule* module)
         char loader[0x10];
         *reinterpret_cast<char**>(loader + 4) = D_002B0258;
         module->Unknown364[n] = reinterpret_cast<tFE3DRider*>(__8cBoarder(
-            new ("FeBdr", 0x10) char[0x8590]));
+            operator new(0x8590, "FeBdr", 0x10)));
         reinterpret_cast<tUnknown1E8970*>(loader)->func_001E8970(reinterpret_cast<char*>(module->Unknown364[n]), 0);
         func_001689B8(loader, 2);
     }
@@ -1029,6 +1042,7 @@ void tFE3DModule::func_00168320()
 
 INCLUDE_ASM("_Unknown/tu_00165A10", func_00168348__11tFE3DModulePiT1);
 #ifdef SKIP_ASM
+// 66.8%: retail shares the stores between the cases
 // Which screen comes after this one, and for which player.
 void tFE3DModule::func_00168348(int* screen, int* value)
 {

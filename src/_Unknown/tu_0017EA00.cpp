@@ -211,6 +211,7 @@ cFE3DCharFlipbookScreen::~cFE3DCharFlipbookScreen()
 
 INCLUDE_ASM("_Unknown/tu_0017EA00", func_0017EE28);
 #ifdef SKIP_ASM
+// 0%: retail copies the pairs through the stack
 // Gives one object the texture of another's model.
 extern "C" void func_0017EE28(cFE3DScreen* screen, int from, int to)
 {
@@ -285,6 +286,7 @@ void cFE3DCharFlipbookScreen::func_0017F0F0()
 
 INCLUDE_ASM("_Unknown/tu_0017EA00", func_00170A90__23cFE3DCharFlipbookScreen);
 #ifdef SKIP_ASM
+// 93.5%: register choice and the loops over the pages
 // Sets the flipbook up: the ten tricks shown, the file of the pages' pictures being read, and every other object of
 // the screen put away.
 void cFE3DCharFlipbookScreen::func_00170A90()
@@ -319,7 +321,7 @@ void cFE3DCharFlipbookScreen::func_00170A90()
         int texture = *reinterpret_cast<int*>(material + 0x24);
         D_00285048[j] = *reinterpret_cast<short*>(*reinterpret_cast<char**>(data + 0x20) + texture * 0xC + 4);
     }
-    for (int k = 0; k < 32; k++) {
+    for (int k = 0; k < 50; k++) {
         pages[k] = k % 10;
     }
     func_0017EF40();
@@ -423,6 +425,7 @@ void cFE3DCharFlipbookScreen::func_0017F748()
 
 INCLUDE_ASM("_Unknown/tu_0017EA00", func_001709F8__23cFE3DCharFlipbookScreeni);
 #ifdef SKIP_ASM
+// 95.6%: retail shares other tails
 // The flipbook's input: opening and closing a trick's page, and moving the cursor over the fifty tricks, which are
 // shown five to a row, two rows at a time.
 int cFE3DCharFlipbookScreen::func_001709F8(int arg)
@@ -600,6 +603,7 @@ int cFE3DCharFlipbookScreen::func_001709F8(int arg)
 
 INCLUDE_ASM("_Unknown/tu_0017EA00", func_0016DC60__23cFE3DCharFlipbookScreen);
 #ifdef SKIP_ASM
+// 99.3%: register choice
 // The flipbook's frame: the pulse of the chosen trick, the blinking of the arrows, and the pages' pictures once
 // they have been read; then the input.
 int cFE3DCharFlipbookScreen::func_0016DC60()
@@ -660,6 +664,7 @@ void func_00180170()
 
 INCLUDE_ASM("_Unknown/tu_0017EA00", func_0016CF98__23cFE3DCharFlipbookScreeni);
 #ifdef SKIP_ASM
+// 68%: registers, and the two loops over the name are laid out otherwise
 // Draws the flipbook: the chosen trick's name with its buttons as models, its description, and how many tricks
 // are completed.
 void cFE3DCharFlipbookScreen::func_0016CF98(int arg)
@@ -801,6 +806,7 @@ void cFE3DCharFlipbookScreen::func_0016CF98(int arg)
 
 INCLUDE_ASM("_Unknown/tu_0017EA00", func_001808C8);
 #ifdef SKIP_ASM
+// 91.5%: the frame and the matrix copy
 // Draws the loading notice with its turning disc while the pages' pictures are read.
 extern "C" void func_001808C8(cFE3DCharFlipbookScreen* screen)
 {

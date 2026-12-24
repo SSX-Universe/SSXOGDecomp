@@ -344,6 +344,7 @@ void cFE3DStartScreen::func_0016CF98(int arg)
 
 INCLUDE_ASM("_Unknown/tu_00177900", __22cFE3DTrackSelectScreenP11tFE3DModule);
 #ifdef SKIP_ASM
+// 88.4%: registers, the order of the member stores and how the mode count is multiplied
 // The track select screen: four text items and the list of this game's modes.
 cFE3DTrackSelectScreen::cFE3DTrackSelectScreen(tFE3DModule* module)
     : cFE3DScreen(module)
@@ -1049,6 +1050,7 @@ cFE3DPopup1799E0::cFE3DPopup1799E0(tFE3DModule* module, cFE3DScreen* screen)
 
 INCLUDE_ASM("_Unknown/tu_00177900", func_00179C30__16cFE3DPopup1799E0);
 #ifdef SKIP_ASM
+// 67.1%: code layout and register choice
 // Fills the rider's details for the module's player.
 void cFE3DPopup1799E0::func_00179C30()
 {
@@ -1063,6 +1065,7 @@ void cFE3DPopup1799E0::func_00179C30()
 
 INCLUDE_ASM("_Unknown/tu_00177900", __16cFE3DPopup17E6A8P11tFE3DModuleP11cFE3DScreen);
 #ifdef SKIP_ASM
+// 78.2%: retail keeps the loop over the items differently
 // The rider's details with how many of the 50 tricks are done, for the character customise screen.
 cFE3DPopup17E6A8::cFE3DPopup17E6A8(tFE3DModule* module, cFE3DScreen* screen)
     : cFE3DPopup(screen, reinterpret_cast<int>(D_002C4A28)), Unknown44(module), Unknown48("NAME:", D_002C4A28),
@@ -1091,6 +1094,7 @@ cFE3DPopup17E6A8::cFE3DPopup17E6A8(tFE3DModule* module, cFE3DScreen* screen)
 
 INCLUDE_ASM("_Unknown/tu_00177900", func_0017A0A0__16cFE3DPopup17E6A8);
 #ifdef SKIP_ASM
+// 64.5%: code layout and register choice
 // Fills the details for the module's player.
 void cFE3DPopup17E6A8::func_0017A0A0()
 {
@@ -1106,6 +1110,7 @@ void cFE3DPopup17E6A8::func_0017A0A0()
 
 INCLUDE_ASM("_Unknown/tu_00177900", __16cFE3DPopup17A710P11tFE3DModuleP11cFE3DScreeniiiii);
 #ifdef SKIP_ASM
+// 86.2%: register choice and order
 // The rider's stats as four bars and the points to spend.
 cFE3DPopup17A710::cFE3DPopup17A710(tFE3DModule* module, cFE3DScreen* screen, int a, int b, int c, int d, int e)
     : cFE3DPopup(screen, reinterpret_cast<int>(D_002C4A28))
@@ -1243,6 +1248,7 @@ void cFE3DPopup17A710::func_0017A9D0()
 
 INCLUDE_ASM("_Unknown/tu_00177900", __16cFE3DBoardObjectP11cFE3DScreenc);
 #ifdef SKIP_ASM
+// 86.7%: retail copies three vectors with lq where ours builds them
 // The board shown beside the rider of one player.
 cFE3DBoardObject::cFE3DBoardObject(cFE3DScreen* screen, char player)
 {
@@ -1583,6 +1589,7 @@ extern "C" void func_00131958(cUnknown295E90* graphics, float fov, float zNear, 
 
 INCLUDE_ASM("_Unknown/tu_00177900", func_0017B170);
 #ifdef SKIP_ASM
+// 59.9%: the matrices are built here from C++ and the shared inlines; retail has the identity and rotations in line, with another frame
 // Draws the board screen's rider and board: a camera of the board's own, the two turns moving on, and both models.
 extern "C" void func_0017B170(cFE3DBoardObject* board)
 {
@@ -1675,6 +1682,7 @@ extern "C" void func_0017B170(cFE3DBoardObject* board)
 
 INCLUDE_ASM("_Unknown/tu_00177900", func_0017BD48__16cFE3DBoardObject);
 #ifdef SKIP_ASM
+// 99.6%: register choice
 // Ends the player's board clip: stops the part while it is shown, else loads the requested one once it is ready.
 void cFE3DBoardObject::func_0017BD48()
 {
@@ -1845,6 +1853,7 @@ void cFE3DRiderScreen::func_0017C308()
 
 INCLUDE_ASM("_Unknown/tu_00177900", func_0017C4B8__16cFE3DRiderScreeniii);
 #ifdef SKIP_ASM
+// 64.1%: how the matrix copy and its address are kept
 // Draws the rider (or with `board` its board) lit by one light: dimmed when what is chosen is locked, and not at
 // all then in the pass that `shadow` asks for.
 void cFE3DRiderScreen::func_0017C4B8(int model, int shadow, int board)
@@ -1915,6 +1924,7 @@ void cFE3DRiderScreen::func_0017C4B8(int model, int shadow, int board)
 
 INCLUDE_ASM("_Unknown/tu_00177900", __19cFE3DCharCustScreenP11tFE3DModulei);
 #ifdef SKIP_ASM
+// 66%: the order of the text widget's inline constructor
 cFE3DCharCustScreen::cFE3DCharCustScreen(tFE3DModule* module, int player)
     : cFE3DRiderScreen(module), UnknownBD4("BOARDNAME", D_002C4A28)
 {
@@ -1987,6 +1997,7 @@ void cFE3DCharCustScreen::func_00170A90()
 
 INCLUDE_ASM("_Unknown/tu_00177900", func_001709F8__19cFE3DCharCustScreeni);
 #ifdef SKIP_ASM
+// 80.3%: retail shares more of the tails between cases; registers
 // The customising screen's input while the preview is used: turning and zooming the rider, and on the three lists
 // choosing a rider's part.
 int cFE3DCharCustScreen::func_001709F8(int arg)
@@ -2289,6 +2300,7 @@ void cFE3DCharCustScreen::func_0017D480()
 
 INCLUDE_ASM("_Unknown/tu_00177900", func_0016DC60__19cFE3DCharCustScreen);
 #ifdef SKIP_ASM
+// 97.7%: registers and two reloads of the popup and overlay
 // The customising screen's input, by its state: the lists and the points popup, the save question, the save itself
 // and the return from it.
 int cFE3DCharCustScreen::func_0016DC60()
@@ -2474,6 +2486,7 @@ void cFE3DRiderScreen::func_0017E8C0(int a, int b)
 
 INCLUDE_ASM("_Unknown/tu_00177900", func_0016CF38__19cFE3DCharCustScreen);
 #ifdef SKIP_ASM
+// 75.9%: retail switches through a jump table
 void cFE3DCharCustScreen::func_0016CF38()
 {
     cFE3DScreen::func_0016CF38();
@@ -2640,6 +2653,7 @@ int cFE3DCharCustScreen::func_00170AB0()
 
 INCLUDE_ASM("_Unknown/tu_00177900", func_0017E590__Fv);
 #ifdef SKIP_ASM
+// 28.7%: retail stores the vectors float by float, ours copies them whole
 // Sets up the board object's three start positions and the three colours it is lit with.
 void func_0017E590()
 {

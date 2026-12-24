@@ -812,6 +812,7 @@ void cFE3DSliderWidget::func_00173B30(const tFE3DColour* a, const tFE3DColour* b
 
 INCLUDE_ASM("_Unknown/tu_001720C0", func_00173278__17cFE3DSliderWidgetP5cFontiif);
 #ifdef SKIP_ASM
+// 74.7%: the position vectors and how the bar is indexed
 // Draws the slider: its arrows, the value as text where asked for, and the bar with its ends, steps and two fills.
 void cFE3DSliderWidget::func_00173278(cFont* font, int x, int y, float scale)
 {
@@ -984,6 +985,7 @@ void cFE3DListWidget::func_00173140(int buttons)
 
 INCLUDE_ASM("_Unknown/tu_001720C0", func_00173278__15cFE3DListWidgetP5cFontiif);
 #ifdef SKIP_ASM
+// 86.2%: register choice and the row offsets
 // Draws the list's text scrolling upwards, faded at its top and bottom; a '~' highlights its line.
 void cFE3DListWidget::func_00173278(cFont* font, int x, int y, float scale)
 {
@@ -1507,6 +1509,7 @@ extern "C" void func_00175A78(cFE3DControllerPopup* popup)
 
 INCLUDE_ASM("_Unknown/tu_001720C0", func_001746E0__20cFE3DControllerPopupi);
 #ifdef SKIP_ASM
+// 90.3%: the two options are addressed from another base
 // The controller popup's input: a short rumble when a player's vibration is switched on.
 int cFE3DControllerPopup::func_001746E0(int buttons)
 {
@@ -1535,6 +1538,7 @@ void cFE3DControllerPopup::func_001748C0()
 
 INCLUDE_ASM("_Unknown/tu_001720C0", func_001748C8__20cFE3DControllerPopupi);
 #ifdef SKIP_ASM
+// 95.2%: register choice and one test
 // Draws the controller layout of the selected player: the pad's title and what each button does.
 void cFE3DControllerPopup::func_001748C8(int arg)
 {
@@ -1635,6 +1639,7 @@ cFE3DGamePopup::~cFE3DGamePopup()
 
 INCLUDE_ASM("_Unknown/tu_001720C0", func_001746E0__14cFE3DGamePopupi);
 #ifdef SKIP_ASM
+// 66.9%: the values are reached through pointers kept in other registers
 // The game options popup's input: applies the brightness slider as the screen's colour gain.
 int cFE3DGamePopup::func_001746E0(int buttons)
 {
