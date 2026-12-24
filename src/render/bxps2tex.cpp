@@ -7,6 +7,7 @@
 #include "bx/appman.h"
 #include "eekernel.h"
 #include "main/game.h"
+#include "render/ps2bezierman.h"
 
 #ifdef SKIP_ASM
 // The sort the draw list goes through (not decompiled).
@@ -2145,12 +2146,10 @@ void cPS2DrawStateMan::func_001D48C8(int depthTest, int alphaTest, int context, 
 #endif
 
 INCLUDE_ASM("render/bxps2tex", func_001D49E8__16cPS2DrawStateManiiiRPUl);
-// Not decompiled: sends a microprogram and its constants (0x10B0 bytes; SSX Tricky's draft below).
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// 91.2%, see doc/problematic_functions.md
+#ifdef SKIP_ASM
 // The patch shaders' VU1 programs (DMA chains).
-extern char D_0030F960[], D_003110F0[], D_00312AF0[], D_00314620[];
-extern char D_00319E30[], D_0031C260[], D_0031C790[], D_00318080[];
+extern char D_0026D790[], D_0026BD90[], D_0026A260[], D_0026EF20[];
+extern char D_00272980[], D_00276830[], D_00276D60[], D_00274670[];
 
 // Descriptive name. Adds count vectors to the packet, two doublewords each.
 static inline void addVectors(unsigned long*& packet, const void* vectors, int count)
@@ -2162,6 +2161,8 @@ static inline void addVectors(unsigned long*& packet, const void* vectors, int c
     }
 }
 
+// 98.1%: the right size and no difference in calls, offsets or constants; registers differ.
+// SSX Tricky's source with this game's programs; shader 8 sends no world matrix here.
 // Adds what a patch shader needs to the packet. Stage 0 calls its VU1 program and sends the clip matrix with the
 // shader's constants, stage 1 sends the matrix again for another view, stage 2 only calls the microprogram (8 and 9).
 void cPS2DrawStateMan::func_001D49E8(int shader, int stage, int microprogram, unsigned long*& packet)
@@ -2175,7 +2176,7 @@ void cPS2DrawStateMan::func_001D49E8(int shader, int stage, int microprogram, un
         switch (stage) {
         case 0: {
             unsigned long* p = packet;
-            *p++ = (static_cast<unsigned long>(reinterpret_cast<unsigned int>(D_0030F960)) << 32) | 0x50000000;
+            *p++ = (static_cast<unsigned long>(reinterpret_cast<unsigned int>(D_0026D790)) << 32) | 0x50000000;
             p[0] = 0;
             p[1] = 0x1000000C;
             p[2] = 0;
@@ -2207,9 +2208,9 @@ void cPS2DrawStateMan::func_001D49E8(int shader, int stage, int microprogram, un
             p[25] = 0x312EC00000008000;
             p[26] = 0x412;
             packet = p + 27;
-            cPS2BezierMan* bezier = static_cast<cPS2BezierMan*>(D_00337C58->Unknown724->func_001EA068());
+            cPS2BezierMan* bezier = reinterpret_cast<cPS2BezierMan*>(D_002852F8.Unknown6D8);
             unsigned long* q = packet;
-            *q++ = (static_cast<unsigned long>(bezier->Unknown534[0]) << 32) | 0x30000022;
+            *q++ = (static_cast<unsigned long>(bezier->Unknown544[0]) << 32) | 0x30000022;
             q[0] = 0;
             packet = q + 1;
             break;
@@ -2243,7 +2244,7 @@ void cPS2DrawStateMan::func_001D49E8(int shader, int stage, int microprogram, un
         switch (stage) {
         case 0: {
             unsigned long* p = packet;
-            *p++ = (static_cast<unsigned long>(reinterpret_cast<unsigned int>(D_003110F0)) << 32) | 0x50000000;
+            *p++ = (static_cast<unsigned long>(reinterpret_cast<unsigned int>(D_0026BD90)) << 32) | 0x50000000;
             p[0] = 0;
             p[1] = 0x1000000C;
             p[2] = 0;
@@ -2275,9 +2276,9 @@ void cPS2DrawStateMan::func_001D49E8(int shader, int stage, int microprogram, un
             p[25] = 0x312EC00000008000;
             p[26] = 0x412;
             packet = p + 27;
-            cPS2BezierMan* bezier = static_cast<cPS2BezierMan*>(D_00337C58->Unknown724->func_001EA068());
+            cPS2BezierMan* bezier = reinterpret_cast<cPS2BezierMan*>(D_002852F8.Unknown6D8);
             unsigned long* q = packet;
-            *q++ = (static_cast<unsigned long>(bezier->Unknown534[1]) << 32) | 0x30000036;
+            *q++ = (static_cast<unsigned long>(bezier->Unknown544[1]) << 32) | 0x30000036;
             q[0] = 0;
             packet = q + 1;
             break;
@@ -2311,7 +2312,7 @@ void cPS2DrawStateMan::func_001D49E8(int shader, int stage, int microprogram, un
         switch (stage) {
         case 0: {
             unsigned long* p = packet;
-            *p++ = (static_cast<unsigned long>(reinterpret_cast<unsigned int>(D_00312AF0)) << 32) | 0x50000000;
+            *p++ = (static_cast<unsigned long>(reinterpret_cast<unsigned int>(D_0026A260)) << 32) | 0x50000000;
             p[0] = 0;
             p[1] = 0x1000000C;
             p[2] = 0;
@@ -2343,9 +2344,9 @@ void cPS2DrawStateMan::func_001D49E8(int shader, int stage, int microprogram, un
             p[25] = 0x312EC00000008000;
             p[26] = 0x412;
             packet = p + 27;
-            cPS2BezierMan* bezier = static_cast<cPS2BezierMan*>(D_00337C58->Unknown724->func_001EA068());
+            cPS2BezierMan* bezier = reinterpret_cast<cPS2BezierMan*>(D_002852F8.Unknown6D8);
             unsigned long* q = packet;
-            *q++ = (static_cast<unsigned long>(bezier->Unknown534[2]) << 32) | 0x30000052;
+            *q++ = (static_cast<unsigned long>(bezier->Unknown544[2]) << 32) | 0x30000052;
             q[0] = 0;
             packet = q + 1;
             break;
@@ -2379,7 +2380,7 @@ void cPS2DrawStateMan::func_001D49E8(int shader, int stage, int microprogram, un
         switch (stage) {
         case 0: {
             unsigned long* p = packet;
-            *p++ = (static_cast<unsigned long>(reinterpret_cast<unsigned int>(D_00314620)) << 32) | 0x50000000;
+            *p++ = (static_cast<unsigned long>(reinterpret_cast<unsigned int>(D_0026EF20)) << 32) | 0x50000000;
             p[0] = 0;
             p[1] = 0x1000000C;
             p[2] = 0;
@@ -2411,9 +2412,9 @@ void cPS2DrawStateMan::func_001D49E8(int shader, int stage, int microprogram, un
             p[25] = 0x312EC00000008000;
             p[26] = 0x412;
             packet = p + 27;
-            cPS2BezierMan* bezier = static_cast<cPS2BezierMan*>(D_00337C58->Unknown724->func_001EA068());
+            cPS2BezierMan* bezier = reinterpret_cast<cPS2BezierMan*>(D_002852F8.Unknown6D8);
             unsigned long* q = packet;
-            *q++ = (static_cast<unsigned long>(bezier->Unknown534[3]) << 32) | 0x30000036;
+            *q++ = (static_cast<unsigned long>(bezier->Unknown544[3]) << 32) | 0x30000036;
             q[0] = 0;
             packet = q + 1;
             break;
@@ -2447,7 +2448,7 @@ void cPS2DrawStateMan::func_001D49E8(int shader, int stage, int microprogram, un
         switch (stage) {
         case 0: {
             unsigned long* p = packet;
-            *p++ = (static_cast<unsigned long>(reinterpret_cast<unsigned int>(D_00319E30)) << 32) | 0x50000000;
+            *p++ = (static_cast<unsigned long>(reinterpret_cast<unsigned int>(D_00272980)) << 32) | 0x50000000;
             p[0] = 0;
             p[1] = 0x10000007;
             p[2] = 0;
@@ -2507,16 +2508,16 @@ void cPS2DrawStateMan::func_001D49E8(int shader, int stage, int microprogram, un
         switch (stage) {
         case 0: {
             unsigned long* p = packet;
-            *p++ = (static_cast<unsigned long>(reinterpret_cast<unsigned int>(D_0031C260)) << 32) | 0x50000000;
-            float x = view.ViewProj.Rows[0].Vector.X;
+            *p++ = (static_cast<unsigned long>(reinterpret_cast<unsigned int>(D_00276830)) << 32) | 0x50000000;
+            float x = reinterpret_cast<t4Matrix&>(view.ViewProj).Rows[0].Vector.X;
             p[0] = 0;
             p[1] = 0x10000008;
             p[2] = 0;
             p[3] = 0;
             p[4] = 0x6C07000000000000;
             packet = p + 5;
-            float y = view.ViewProj.Rows[1].Vector.Y;
-            addVectors(packet, &view.WorldClip, 4);
+            float y = reinterpret_cast<t4Matrix&>(view.ViewProj).Rows[1].Vector.Y;
+            addVectors(packet, &reinterpret_cast<t4Matrix&>(view.WorldClip), 4);
             t4Vector scale = view.ScreenScale;
             scale.Vector.Z *= 0.0625f;
             addVectors(packet, &scale, 1);
@@ -2530,13 +2531,13 @@ void cPS2DrawStateMan::func_001D49E8(int shader, int stage, int microprogram, un
         case 1: {
             unsigned long* p = packet;
             *p++ = 0x10000008;
-            float x = view.ViewProj.Rows[0].Vector.X;
+            float x = reinterpret_cast<t4Matrix&>(view.ViewProj).Rows[0].Vector.X;
             p[0] = 0;
             p[1] = 0;
             p[2] = 0x6C07000000000000;
             packet = p + 3;
-            float y = view.ViewProj.Rows[1].Vector.Y;
-            addVectors(packet, &view.WorldClip, 4);
+            float y = reinterpret_cast<t4Matrix&>(view.ViewProj).Rows[1].Vector.Y;
+            addVectors(packet, &reinterpret_cast<t4Matrix&>(view.WorldClip), 4);
             t4Vector scale = view.ScreenScale;
             scale.Vector.Z *= 0.0625f;
             addVectors(packet, &scale, 1);
@@ -2555,16 +2556,16 @@ void cPS2DrawStateMan::func_001D49E8(int shader, int stage, int microprogram, un
         switch (stage) {
         case 0: {
             unsigned long* p = packet;
-            *p++ = (static_cast<unsigned long>(reinterpret_cast<unsigned int>(D_0031C790)) << 32) | 0x50000000;
-            float x = view.ViewProj.Rows[0].Vector.X;
+            *p++ = (static_cast<unsigned long>(reinterpret_cast<unsigned int>(D_00276D60)) << 32) | 0x50000000;
+            float x = reinterpret_cast<t4Matrix&>(view.ViewProj).Rows[0].Vector.X;
             p[0] = 0;
             p[1] = 0x10000008;
             p[2] = 0;
             p[3] = 0;
             p[4] = 0x6C07000000000000;
             packet = p + 5;
-            float y = view.ViewProj.Rows[1].Vector.Y;
-            addVectors(packet, &view.WorldClip, 4);
+            float y = reinterpret_cast<t4Matrix&>(view.ViewProj).Rows[1].Vector.Y;
+            addVectors(packet, &reinterpret_cast<t4Matrix&>(view.WorldClip), 4);
             t4Vector scale = view.ScreenScale;
             scale.Vector.Z *= 0.0625f;
             addVectors(packet, &scale, 1);
@@ -2578,13 +2579,13 @@ void cPS2DrawStateMan::func_001D49E8(int shader, int stage, int microprogram, un
         case 1: {
             unsigned long* p = packet;
             *p++ = 0x10000008;
-            float x = view.ViewProj.Rows[0].Vector.X;
+            float x = reinterpret_cast<t4Matrix&>(view.ViewProj).Rows[0].Vector.X;
             p[0] = 0;
             p[1] = 0;
             p[2] = 0x6C07000000000000;
             packet = p + 3;
-            float y = view.ViewProj.Rows[1].Vector.Y;
-            addVectors(packet, &view.WorldClip, 4);
+            float y = reinterpret_cast<t4Matrix&>(view.ViewProj).Rows[1].Vector.Y;
+            addVectors(packet, &reinterpret_cast<t4Matrix&>(view.WorldClip), 4);
             t4Vector scale = view.ScreenScale;
             scale.Vector.Z *= 0.0625f;
             addVectors(packet, &scale, 1);
@@ -2603,7 +2604,7 @@ void cPS2DrawStateMan::func_001D49E8(int shader, int stage, int microprogram, un
         switch (stage) {
         case 0: {
             unsigned long* p = packet;
-            *p++ = (static_cast<unsigned long>(reinterpret_cast<unsigned int>(D_00318080)) << 32) | 0x50000000;
+            *p++ = (static_cast<unsigned long>(reinterpret_cast<unsigned int>(D_00274670)) << 32) | 0x50000000;
             p[0] = 0;
             p[1] = 0x10000007;
             p[2] = 0;
@@ -2631,23 +2632,7 @@ void cPS2DrawStateMan::func_001D49E8(int shader, int stage, int microprogram, un
             p[24] = 0x6C0103E400000000;
             p[25] = 0x300EC00000008000;
             p[26] = 0x412;
-            p[27] = 0x10000005;
-            p[28] = 0;
-            p[29] = 0;
-            p[30] = 0x6C04039200000000;
-            p[31] = 0x312E400000008000;
-            p[32] = 0x412;
-            packet = p + 33;
-            view.World.transpose();
-            t4Matrix world = view.World;
-            unsigned long* q = packet;
-            *q++ = reinterpret_cast<const unsigned long*>(&world)[0];
-            q[0] = reinterpret_cast<const unsigned long*>(&world)[1];
-            q[1] = reinterpret_cast<const unsigned long*>(&world)[2];
-            q[2] = reinterpret_cast<const unsigned long*>(&world)[3];
-            q[3] = reinterpret_cast<const unsigned long*>(&world)[4];
-            q[4] = reinterpret_cast<const unsigned long*>(&world)[5];
-            packet = q + 5;
+            packet = p + 27;
             if (microprogram) {
                 unsigned long* q = packet;
                 *q++ = (static_cast<unsigned long>(static_cast<unsigned int>(microprogram)) << 32) | 0x50000000;
@@ -2674,23 +2659,7 @@ void cPS2DrawStateMan::func_001D49E8(int shader, int stage, int microprogram, un
             p[12] = constants[25];
             p[13] = constants[26];
             p[14] = constants[27];
-            p[15] = 0x10000005;
-            p[16] = 0;
-            p[17] = 0;
-            p[18] = 0x6C04039200000000;
-            p[19] = 0x312E400000008000;
-            p[20] = 0x412;
-            packet = p + 21;
-            view.World.transpose();
-            t4Matrix world = view.World;
-            unsigned long* q = packet;
-            *q++ = reinterpret_cast<const unsigned long*>(&world)[0];
-            q[0] = reinterpret_cast<const unsigned long*>(&world)[1];
-            q[1] = reinterpret_cast<const unsigned long*>(&world)[2];
-            q[2] = reinterpret_cast<const unsigned long*>(&world)[3];
-            q[3] = reinterpret_cast<const unsigned long*>(&world)[4];
-            q[4] = reinterpret_cast<const unsigned long*>(&world)[5];
-            packet = q + 5;
+            packet = p + 15;
             if (microprogram) {
                 unsigned long* q = packet;
                 *q++ = (static_cast<unsigned long>(static_cast<unsigned int>(microprogram)) << 32) | 0x50000000;
@@ -2713,7 +2682,7 @@ void cPS2DrawStateMan::func_001D49E8(int shader, int stage, int microprogram, un
         switch (stage) {
         case 0: {
             unsigned long* p = packet;
-            *p++ = (static_cast<unsigned long>(reinterpret_cast<unsigned int>(D_00318080)) << 32) | 0x50000000;
+            *p++ = (static_cast<unsigned long>(reinterpret_cast<unsigned int>(D_00274670)) << 32) | 0x50000000;
             p[0] = 0;
             p[1] = 0x10000004;
             p[2] = 0;
