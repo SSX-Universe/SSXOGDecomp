@@ -41,6 +41,8 @@ inline cFE3DTextWidget::cFE3DTextWidget(const char* label, const unsigned short*
 extern tAIUnknownTable D_0027A598;
 extern tAIUnknownRoster D_0027B810; // D_0027A598.Roster by its own symbol
 extern cBXAudio* D_002C56E8;
+#include "input/padcache.h"
+extern cPadCache D_00285290;
 extern int D_002837B0[9];  // the objects of the eight courses' modes
 extern int D_002837D8[];
 extern int D_002838A0[];
@@ -182,6 +184,8 @@ inline cFE3DPopup::cFE3DPopup(class cFE3DScreen* screen, int unknown18)
     Unknown28 = 0;
     Unknown38 = 0;
 }
+void func_0017C248(cFE3DRiderScreen* screen);
+void func_0017C2A8(cFE3DRiderScreen* screen);
 #endif
 
 INCLUDE_ASM("_Unknown/tu_00177900", func_00177900__14cUnknown337FE8ffff);
@@ -1873,7 +1877,262 @@ void cFE3DCharCustScreen::func_00170A90()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", func_0017CC58);
+INCLUDE_ASM("_Unknown/tu_00177900", func_001709F8__19cFE3DCharCustScreeni);
+#ifdef SKIP_ASM
+// The customising screen's input while the preview is used: turning and zooming the rider, and on the three lists
+// choosing a rider's part.
+int cFE3DCharCustScreen::func_001709F8(int arg)
+{
+    if (UnknownBC4) {
+        return 0;
+    }
+    if (UnknownBBC) {
+        return 0;
+    }
+    int player = UnknownB3C->Unknown46C;
+    int buttons = func_001703B8(player);
+    cFE3DBoardObject* board = UnknownB90;
+    if (board) {
+        if (UnknownBB0) {
+            int held = D_00285290.GetPad(player)->Unknown0C;
+            switch (func_0016F348(player)) {
+            case 0x174: {
+                if (held & 0x2000) {
+                    if (UnknownB90->Unknown2E4 != 1) {
+                        UnknownB90->Unknown2EC = UnknownB90->Unknown2C4;
+                        UnknownB90->Unknown2E8 = D_002852F8.Unknown6DC;
+                        UnknownB90->Unknown2E4 = 1;
+                    }
+                } else if (held & 0x1000) {
+                    if (UnknownB90->Unknown2E4 != -1) {
+                        UnknownB90->Unknown2EC = UnknownB90->Unknown2C4;
+                        UnknownB90->Unknown2E8 = D_002852F8.Unknown6DC;
+                        UnknownB90->Unknown2E4 = -1;
+                    }
+                } else {
+                    UnknownB90->Unknown2E4 = 0;
+                }
+                UnknownB90->Unknown2F0 = 0;
+                UnknownB90->Unknown2E0 = 1.5707964f;
+                UnknownB90->Unknown2B0 = D_002C8040;
+                UnknownB90->Unknown2D0 = D_002C8030;
+                break;
+            }
+            case 0x175: {
+                if (held & 0x2000) {
+                    UnknownB90->Unknown2F4 = 0;
+                    if (UnknownB90->Unknown2F0 != 1) {
+                        UnknownB90->Unknown2FC = UnknownB90->Unknown2E0;
+                        UnknownB90->Unknown2F8 = D_002852F8.Unknown6DC;
+                        UnknownB90->Unknown2F0 = 1;
+                    }
+                } else if (held & 0x1000) {
+                    UnknownB90->Unknown2F4 = 0;
+                    if (UnknownB90->Unknown2F0 != -1) {
+                        UnknownB90->Unknown2FC = UnknownB90->Unknown2E0;
+                        UnknownB90->Unknown2F8 = D_002852F8.Unknown6DC;
+                        UnknownB90->Unknown2F0 = -1;
+                    }
+                } else if (!UnknownB90->Unknown2F4) {
+                    UnknownB90->Unknown2F0 = 0;
+                }
+                UnknownB90->Unknown2E4 = 0;
+                UnknownB90->Unknown2C4 = 3.1415927f;
+                UnknownB90->Unknown2B0 = D_002C8050;
+                UnknownB90->Unknown2D0 = D_002C8020;
+                break;
+            }
+            default:
+                UnknownB90->Unknown2C4 = 1.5707964f;
+                UnknownB90->Unknown2E0 = 3.1415927f;
+                UnknownB90->Unknown2E4 = 0;
+                UnknownB90->Unknown2F0 = 0;
+                UnknownB90->Unknown2B0 = D_002C8050;
+                UnknownB90->Unknown2D0 = D_002C8030;
+                break;
+            }
+        } else {
+            board->Unknown2C4 = 1.5707964f;
+            board->Unknown2E0 = 3.1415927f;
+            board->Unknown2E4 = 0;
+            board->Unknown2F0 = 0;
+            board->Unknown2F4 = 0;
+            board->Unknown2B0 = D_002C8050;
+            board->Unknown2D0 = D_002C8030;
+        }
+    }
+    if (!buttons) {
+        return 0;
+    }
+    if (!UnknownBB0) {
+        if (buttons & 0x880) {
+            func_00170480(UnknownB3C->Unknown46C);
+        } else if (buttons & 0x120) {
+            D_002C56E8->func_001FAEA0();
+            UnknownB3C->func_00168030();
+            return 3;
+        } else if (buttons & 0x10) {
+            D_002C56E8->func_001FAEA0();
+            UnknownB3C->func_00168030();
+            func_001707A8(7, -1);
+            UnknownB3C->Unknown4F4 = 1;
+            return 4;
+        }
+    }
+    switch (func_0016F348(player)) {
+    case 0x172:
+        if (buttons & 0x880) {
+            func_00170480(UnknownB3C->Unknown46C);
+            func_001707A8(6, 0);
+            UnknownB3C->Unknown4F4 = 1;
+            return 4;
+        }
+        break;
+    case 0x173:
+        if (buttons & 0x880) {
+            D_002C56E8->func_001FAEA0();
+            UnknownB3C->func_00168030();
+            UnknownB90->func_0017BE40();
+            int screen;
+            int value;
+            UnknownB3C->func_00168348(&screen, &value);
+            func_001707A8(screen, value);
+            if (screen == 3) {
+                D_0027A598.func_00154260();
+                D_0027A598.func_00152FC8();
+            }
+            UnknownB3C->Unknown4F4 = 1;
+            return 4;
+        }
+        break;
+    case 0x175:
+        if (buttons & 0x880) {
+            if (!func_00170AB0()) {
+                func_00170480(UnknownB3C->Unknown46C);
+                D_002C56E8->func_001FAEA0();
+                if (!UnknownBB0) {
+                    UnknownBA4 = UnknownB90->Unknown33C;
+                }
+                UnknownBB0 = (UnknownBB0 ^ 1) != 0;
+            } else {
+                D_002C56E8->func_001FAFA8();
+            }
+        } else if (buttons & 0x120) {
+            D_002C56E8->func_001FAEA0();
+            if (!D_0027A598.func_00154808(UnknownB3C->Unknown46C, UnknownBA4)) {
+                for (UnknownBA4 = 0; UnknownBA4 < 4; UnknownBA4++) {
+                    if (D_0027A598.func_00154808(UnknownB3C->Unknown46C, UnknownBA4)) {
+                        break;
+                    }
+                }
+            }
+            if (UnknownBA4 >= 4) {
+                UnknownBA4 = 0;
+            }
+            UnknownB90->Unknown33C = UnknownBA4;
+            UnknownB90->func_0017BE40();
+            UnknownB90->Unknown340 = 1;
+            UnknownB90->func_0017AF68();
+            UnknownBB0 = 0;
+        } else if (UnknownBB0 == 1) {
+            int index = UnknownB90->Unknown33C;
+            if (buttons & 0x18000C) {
+                D_002C56E8->func_001FAFE0();
+            }
+            if (buttons & 0x80004) {
+                UnknownBB8 = 0;
+                index++;
+                UnknownBB4 = D_002852F8.Unknown6DC + 0x18;
+            } else if (buttons & 0x100008) {
+                UnknownBB4 = 0;
+                index--;
+                UnknownBB8 = D_002852F8.Unknown6DC + 0x18;
+            }
+            if (index >= 4) {
+                index = 0;
+            } else if (index < 0) {
+                index = 3;
+            }
+            if (UnknownB90->Unknown33C != index && UnknownB90) {
+                UnknownB90->Unknown33C = index;
+                UnknownB90->func_0017BE40();
+                UnknownB90->Unknown340 = 1;
+                UnknownB90->func_0017AF68();
+            }
+        }
+        break;
+    case 0x174:
+        if (buttons & 0x880) {
+            if (!func_00170AB0()) {
+                D_002C56E8->func_001FAEA0();
+                func_00170480(UnknownB3C->Unknown46C);
+                if (!UnknownBB0) {
+                    UnknownBA8 = UnknownB90->Unknown338;
+                }
+                UnknownBB0 = (UnknownBB0 ^ 1) != 0;
+                UnknownB90->Unknown2F0 = 1;
+                UnknownB90->Unknown2F8 = D_002852F8.Unknown6DC;
+                UnknownB90->Unknown2FC = UnknownB90->Unknown2E0;
+                UnknownB90->Unknown2F4 = 1;
+            } else {
+                D_002C56E8->func_001FAFA8();
+            }
+        } else if (buttons & 0x120) {
+            D_002C56E8->func_001FAEA0();
+            if (!D_0027A598.func_00154788(UnknownB3C->Unknown46C, UnknownBA8)) {
+                for (UnknownBA8 = 0; UnknownBA8 < 11; UnknownBA8++) {
+                    if (D_0027A598.func_00154788(UnknownB3C->Unknown46C, UnknownBA8)) {
+                        break;
+                    }
+                }
+            }
+            if (UnknownBA8 >= 11) {
+                UnknownBA8 = 0;
+            }
+            UnknownB90->Unknown338 = UnknownBA8;
+            UnknownB90->func_0017BE40();
+            UnknownB90->func_0017AF68();
+            int rider = D_0027A598.func_00154C60(UnknownB3C->Unknown46C);
+            UnknownBD4.Unknown4 = 0;
+            UnknownBB0 = 0;
+            UnknownBD4.Unknown0 =
+                reinterpret_cast<const char*>(D_0027C920[rider].Courses[UnknownB90->Unknown338].Unknown00[0]);
+        } else if (UnknownBB0 == 1) {
+            int index = UnknownB90->Unknown338;
+            if (buttons & 0x18000C) {
+                D_002C56E8->func_001FAFE0();
+            }
+            if (buttons & 0x80004) {
+                UnknownBB8 = 0;
+                index++;
+                UnknownBB4 = D_002852F8.Unknown6DC + 0x18;
+            } else if (buttons & 0x100008) {
+                UnknownBB4 = 0;
+                index--;
+                UnknownBB8 = D_002852F8.Unknown6DC + 0x18;
+            }
+            if (index >= 11) {
+                index = 0;
+            } else if (index < 0) {
+                index = 10;
+            }
+            if (UnknownB90) {
+                if (UnknownB90->Unknown338 != index) {
+                    UnknownB90->Unknown338 = index;
+                    UnknownB90->func_0017AF68();
+                }
+                UnknownB90->func_0017BE40();
+                int rider = D_0027A598.func_00154C60(UnknownB3C->Unknown46C);
+                UnknownBD4.Unknown4 = 0;
+                UnknownBD4.Unknown0 =
+                    reinterpret_cast<const char*>(D_0027C920[rider].Courses[UnknownB90->Unknown338].Unknown00[0]);
+            }
+        }
+        break;
+    }
+    return 0;
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00177900", func_0017D480__19cFE3DCharCustScreen);
 #ifdef SKIP_ASM
@@ -1920,7 +2179,182 @@ void cFE3DCharCustScreen::func_0017D480()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", func_0017D6A8);
+INCLUDE_ASM("_Unknown/tu_00177900", func_0016DC60__19cFE3DCharCustScreen);
+#ifdef SKIP_ASM
+// The customising screen's input, by its state: the lists and the points popup, the save question, the save itself
+// and the return from it.
+int cFE3DCharCustScreen::func_0016DC60()
+{
+    switch (UnknownBD0) {
+    case 0: {
+        if (UnknownBC0) {
+            func_0016CDA0(UnknownB3C->Unknown46C);
+            func_0016F018(func_0016F348(UnknownB3C->Unknown46C), UnknownB3C->Unknown46C);
+            func_0016EAE0(0x13E);
+            func_0016EB08(0x141);
+            if (UnknownB3C->Unknown46C == 0) {
+                func_0016EB08(0x12D);
+                func_0016EAE0(0x140);
+            } else {
+                func_0016EB08(0x12C);
+                func_0016EAE0(0x13F);
+            }
+            func_0016EAE0(0x325);
+            UnknownBC0 = 0;
+        }
+        if (!UnknownBC8) {
+            func_0017D480();
+        }
+        int player = UnknownB3C->Unknown46C;
+        if (UnknownB90) {
+            UnknownB90->func_0017BD48();
+        }
+        if (UnknownBB0) {
+            UnknownB34 = 1;
+            UnknownB30 = 1;
+            return func_001709F8(0);
+        }
+        if (UnknownBC4) {
+            int buttons = func_001703B8(player);
+            UnknownBC8->func_001746E0(buttons);
+            if (buttons & 0x80004) {
+                if (D_0027A598.func_00154CC8(player, UnknownBAC)) {
+                    D_002C56E8->func_001FAFE0();
+                } else {
+                    D_002C56E8->func_001FAFA8();
+                }
+            } else if (buttons & 0x100008) {
+                if (D_0027A598.func_00154E18(player, UnknownBAC)) {
+                    D_002C56E8->func_001FAFE0();
+                } else {
+                    D_002C56E8->func_001FAFA8();
+                }
+            } else if (buttons & 0x40002) {
+                if (++UnknownBAC >= 4) {
+                    UnknownBAC = 0;
+                }
+            } else if (buttons & 0x20001) {
+                if (--UnknownBAC < 0) {
+                    UnknownBAC = 3;
+                }
+            } else if (buttons & 0x880) {
+                if (!D_0027A598.func_00154C98(UnknownB3C->Unknown46C)) {
+                    D_002C56E8->func_001FAEA0();
+                    D_0027A598.func_00152F20();
+                    UnknownBD0 = 1;
+                    *reinterpret_cast<int*>(reinterpret_cast<char*>(&D_0027A598) + 0x1664) = 1;
+                } else {
+                    D_002C56E8->func_001FAFA8();
+                }
+            }
+            return 0;
+        }
+        if (UnknownBBC) {
+            int buttons = func_001703B8(player);
+            if (buttons & 0x880) {
+                D_0027A598.func_00154998(player);
+                UnknownB90->func_0017BE90();
+                UnknownB90->func_0017AF68();
+            }
+            if (buttons & 0x9A0) {
+                D_002C56E8->func_001FAEA0();
+                func_0016CB78();
+                if (UnknownB30) {
+                    UnknownB30 = 0;
+                    Unknown8 = D_002852F8.Unknown6DC / 60.0f - Unknown0 - 0.25f;
+                }
+                UnknownBBC = 0;
+            }
+            return 0;
+        }
+        if (UnknownB30) {
+            UnknownB30 = 0;
+            Unknown8 = D_002852F8.Unknown6DC / 60.0f - Unknown0 - 0.25f;
+        }
+        int before = func_0016F348(player);
+        func_001703D0(player);
+        int result = cFE3DScreen::func_0016DC60();
+        if (func_0016F348(player) != before) {
+            delete UnknownBC8;
+            UnknownBC8 = 0;
+            func_0017D480();
+        }
+        if (result == 4) {
+            UnknownB3C->Unknown4F4 = 1;
+        }
+        return result;
+    }
+    case 1:
+        func_0016EB08(0x325);
+        func_0017C248(this);
+        UnknownBD0 = 2;
+        break;
+    case 2: {
+        int buttons = func_001703B8(UnknownB3C->Unknown46C);
+        if (buttons & 0x880) {
+            func_0016CB78();
+            UnknownBCC = new ("FEMCOverlay", 0x10) cFE3DMCOverlay(UnknownB3C, this, 1, 1);
+            Unknown14 = 1;
+            func_0016EB08(0x35B);
+            func_0016EB08(0x358);
+            func_0016EB08(0x359);
+            UnknownBD0 = 3;
+        } else if (buttons & 0x120) {
+            UnknownBD0 = 4;
+        }
+        break;
+    }
+    case 3:
+        UnknownBCC->func_0016AF18();
+        if (UnknownBCC->Unknown180) {
+            UnknownBCC->func_001DC310();
+            int failed = *reinterpret_cast<int*>(reinterpret_cast<char*>(UnknownBCC) + 0x1C);
+            delete UnknownBCC;
+            UnknownBCC = 0;
+            func_0016E100(0x35A);
+            func_0016EB08(0x35A);
+            func_0016E100(0x359);
+            func_0016E100(0x358);
+            func_0016E100(0x35B);
+            func_0016EAE0(0x35B);
+            Unknown14 = 0;
+            if (failed) {
+                UnknownBD0 = 4;
+            } else {
+                func_0017C2A8(this);
+                func_0016EAE0(0x325);
+                UnknownBD0 = 0;
+            }
+        }
+        break;
+    case 4:
+        UnknownBC4 = 0;
+        D_0027A598.func_00152FC8();
+        func_0016CE58(UnknownB3C->Unknown46C);
+        func_0016EEC0(func_0016F348(UnknownB3C->Unknown46C), UnknownB3C->Unknown46C);
+        func_0016EB08(0x13E);
+        func_0016EAE0(0x141);
+        if (UnknownB3C->Unknown46C == 0) {
+            func_0016EAE0(0x12D);
+            func_0016EB08(0x140);
+        } else {
+            func_0016EAE0(0x12C);
+            func_0016EB08(0x13F);
+        }
+        func_0016EB08(0x325);
+        if (UnknownB30) {
+            UnknownB30 = 0;
+            Unknown8 = D_002852F8.Unknown6DC / 60.0f - Unknown0 - 0.25f;
+        }
+        delete UnknownBC8;
+        UnknownBC8 = 0;
+        func_0017D480();
+        UnknownBD0 = 0;
+        break;
+    }
+    return 0;
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00177900", func_0017E8C0__16cFE3DRiderScreenii);
 #ifdef SKIP_ASM

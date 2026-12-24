@@ -889,7 +889,8 @@ public:
 class cFE3DCharCustScreen : public cFE3DRiderScreen {
 public:
     /* 0xBA0 */ int UnknownBA0; // the player
-    /* 0xBA4 */ char UnknownBA4[0x8];
+    /* 0xBA4 */ int UnknownBA4;
+    /* 0xBA8 */ int UnknownBA8;
     /* 0xBAC */ int UnknownBAC;
     /* 0xBB0 */ int UnknownBB0;
     /* 0xBB4 */ int UnknownBB4; // frame numbers, 0x18 after the current one
@@ -909,6 +910,8 @@ public:
     virtual void func_0016CF98(int arg);
     virtual void func_0016CF38();
     cFE3DCharCustScreen(struct tFE3DModule* module, int player);
+    virtual int func_0016DC60();
+    virtual int func_001709F8(int arg);
     virtual ~cFE3DCharCustScreen();
     void func_0017DEE0(const char* text, int right, int until, float x, float y, float width, float height);
     void func_0017E878();
