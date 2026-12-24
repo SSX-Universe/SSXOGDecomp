@@ -486,7 +486,7 @@ void cMCOverlayManager::func_001D98B8()
 
 INCLUDE_ASM("main/memcard", func_001D98F0__17cMCOverlayManager);
 #ifdef SKIP_ASM
-// 90.3%: 20 bytes shorter; the early case's place and some registers differ (checked against the assembly)
+// 90.7%: 24 bytes shorter; the early case's place and some registers differ (checked against the assembly)
 // The dialogue's update: fades its text in and out, follows the card (and the chosen slot), then runs the state and
 // shows it.
 void cMCOverlayManager::func_001D98F0()
@@ -635,6 +635,8 @@ void cMCOverlayManager::func_001D98F0()
         break;
     }
     switch (Unknown44) {
+    case 0:
+        break;
     case 1:
     case 8:
     case 9:
