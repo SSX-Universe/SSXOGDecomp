@@ -74,7 +74,7 @@ extern char D_0028AB80[0x80];           // the directory being listed
 
 extern void (*D_002C4E9C)(tDiscFile* file, int sector, int sectors); // told of each transfer, when set
 extern tDiscFile* D_002C4EA0;                                         // the file being read
-extern int D_002C5AA0;                                                // the frame count
+extern volatile int D_002C5AA0;                                                // the frame count
 extern int D_002C5AB4;
 extern char D_002C8FF0[]; // the program's global pointer
 extern char D_002C00A1[]; // the C library's character classes; 2 is a small letter
@@ -177,8 +177,7 @@ unsigned int func_0018B0B8(const char* path)
         hash = (hash << 4) + *path++;
         unsigned int top = hash & 0xF0000000;
         if (top) {
-            hash ^= top >> 24;
-            hash ^= top;
+            hash = (hash ^ (top >> 24)) ^ top;
         }
     }
     return hash;
@@ -187,12 +186,14 @@ unsigned int func_0018B0B8(const char* path)
 
 INCLUDE_ASM("_Unknown/tu_0018B010", func_0018B110__Fiii);
 #ifdef SKIP_ASM
+// 77.2%: the stack layout and register use differ; the logic follows retail.
 // Adds a directory's files to the table, its directories' too.
 void func_0018B110(int sector, int sectors, int maxFiles)
 {
+    tDiscRead* read = &D_00285B00.Read;
     int left = sectors - 1;
-    int previous = D_00285B00.Read.Sector;
-    D_00285B00.Read.Sector = sector;
+    int previous = read->Sector;
+    read->Sector = sector;
     unsigned char* record = func_0018B010();
     record += static_cast<signed char>(record[0]); // "." and ".."
     record += static_cast<signed char>(record[0]);
@@ -203,7 +204,7 @@ void func_0018B110(int sector, int sectors, int maxFiles)
                 break;
             }
             left--;
-            D_00285B00.Read.Sector++;
+            read->Sector++;
             record = func_0018B010();
         }
         if (record[0x19] & 2) {
@@ -233,7 +234,7 @@ void func_0018B110(int sector, int sectors, int maxFiles)
         }
         record += static_cast<signed char>(record[0]);
     }
-    D_00285B00.Read.Sector = previous;
+    read->Sector = previous;
 }
 #endif
 
@@ -279,16 +280,17 @@ void func_0018B358(int reason)
 
 INCLUDE_ASM("_Unknown/tu_0018B010", func_0018B378__Fv);
 #ifdef SKIP_ASM
-// Starts the transfer of D_00285B00.Read.
+// Starts the transfer of read->
 void func_0018B378()
 {
+    tDiscRead* read = &D_00285B00.Read;
     if (D_002C4E9C) {
-        D_002C4E9C(D_002C4EA0, D_00285B00.Read.Sector, D_00285B00.Read.Sectors);
+        D_002C4E9C(D_002C4EA0, read->Sector, read->Sectors);
     }
-    void* dest = D_00285B00.Flags & 1 ? static_cast<void*>(D_00285B00.Buffer) : static_cast<void*>(D_00285B00.Read.Dest);
+    void* dest = D_00285B00.Flags & 1 ? static_cast<void*>(D_00285B00.Buffer) : static_cast<void*>(read->Dest);
     bool started = false;
     for (int i = 0; i < 3; i++) {
-        if (func_002486D0(D_00285B00.Read.Sector, D_00285B00.Read.Sectors, dest, &D_00285B00.Mode)) {
+        if (func_002486D0(read->Sector, read->Sectors, dest, &D_00285B00.Mode)) {
             if (D_00285B00.Timeout == -1) {
                 D_00285B00.Timeout = D_002C5AA0 + D_002C5AB4 * 1000;
             }
@@ -304,9 +306,11 @@ void func_0018B378()
 
 INCLUDE_ASM("_Unknown/tu_0018B010", func_0018B488__Fv);
 #ifdef SKIP_ASM
+// 91.8%: retail reads the sector before the copy out of the buffer, and keeps -1 in a saved register.
 // The reading thread.
 void func_0018B488()
 {
+    tDiscRead* read = &D_00285B00.Read;
     for (;;) {
         func_00264620(D_00285B00.Semaphore);
         if (func_002497E0()) {
@@ -321,15 +325,14 @@ void func_0018B488()
         }
         if (D_00285B00.Flags & 1) {
             D_00285B00.Flags &= ~1;
-            MEM_copy(D_00285B00.Read.Dest, D_00285B00.Buffer + D_00285B00.Read.Offset, D_00285B00.Read.Bytes);
-            D_00285B00.BufferSector = D_00285B00.Read.Sector;
+            MEM_copy(read->Dest, D_00285B00.Buffer + read->Offset, read->Bytes);
+            D_00285B00.BufferSector = read->Sector;
         }
-        tDiscRead* read = &D_00285B00.Read;
         int remaining = read->Remaining;
         if (remaining > 0) {
             read->Offset = 0;
-            read->Sector += read->Sectors;
             read->Dest += read->Bytes;
+            read->Sector += read->Sectors;
             if (remaining < 0x800) {
                 read->Sectors = 1;
                 D_00285B00.Flags |= 1;
@@ -359,6 +362,7 @@ void func_0018B488()
 
 INCLUDE_ASM("_Unknown/tu_0018B010", func_0018B628__Fv);
 #ifdef SKIP_ASM
+// 73.9%: the delay loops and the loop over the sectors are laid out differently.
 // Waits for the drive after a read has timed out, reads the rest sector by sector and starts the drive's
 // interrupt and the thread again.
 void func_0018B628()
@@ -428,6 +432,7 @@ int func_0018B850()
 
 INCLUDE_ASM("_Unknown/tu_0018B010", func_0018B8A8__FiiP9tDiscFilePFi_v);
 #ifdef SKIP_ASM
+// 67.0%: the stack frame and the order of the parameter records differ (the drive library's structures are guessed).
 // Makes the table of the disc's files and starts the reading thread; returns the number of files, or 0.
 int func_0018B8A8(int unused, int maxFiles, tDiscFile* files, void (*callback)(int))
 {
@@ -493,21 +498,22 @@ int func_0018B8A8(int unused, int maxFiles, tDiscFile* files, void (*callback)(i
 
 INCLUDE_ASM("_Unknown/tu_0018B010", func_0018BB30__FPCciPi);
 #ifdef SKIP_ASM
+// 95.1%: retail tests the first character through the pointer it then steps.
 // Looks a file up by name; index is its place in the table, counted from 1.
 int func_0018BB30(const char* name, int unused, int* index)
 {
     char path[0x40];
-    const char* src = name;
     path[0] = '/';
-    if (*src == '/') {
-        src++;
+    const char* src = name + 1;
+    if (*name != '/') {
+        src = name;
     }
     char* dest = path + 1;
     for (; *src; src++, dest++) {
         if (*src == '\\') {
             *dest = '/';
         } else {
-            *dest = D_002C00A1[*src] & 2 ? *src - 0x20 : *src;
+            *dest = ({ int c = *src; D_002C00A1[c] & 2 ? c - 'a' + 'A' : c; });
         }
     }
     *dest = 0;
@@ -532,6 +538,7 @@ int func_0018BB30(const char* name, int unused, int* index)
 
 INCLUDE_ASM("_Unknown/tu_0018B010", func_0018BC78__FiPcii);
 #ifdef SKIP_ASM
+// 93.5%: retail keeps one value more in a saved register.
 // Starts reading a file: at most length bytes from offset into dest; returns how many will be read.
 int func_0018BC78(int index, char* dest, int offset, int length)
 {
