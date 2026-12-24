@@ -198,3 +198,25 @@ these first when a ported function is a near-match.
 59. **The memory card class** (`util/bxps2memcard`, 0x210CE0-0x213400) is an earlier `cPS2MemCard`: no base
     class, no vtable, 0xC80 bytes, written from the assembly. `src/bx/appman.h` still has Tricky's `cApplication`
     layout, so that unit declares its own view of the application object.
+
+## Added from the third pass over object/railmannode (2026-12-24)
+
+60. **`t3Vector` and `t3Matrix` have programmer-written, member-by-member copy constructors**; `t3Matrix`'s
+    assignment is the default block copy, and `t3Matrix * t3Matrix` is "copy, then `*=`". Scalar `t3Vector`
+    maths is in line where Tricky calls helpers (`tquat::xform` scales in line and asserts `w == 0`).
+61. **Inline or written out**: when a repeated block uses the same registers each time, the original had
+    shared locals written out, not an inline per repetition. **Loop form decides registers**: counting down, a
+    separate counter per loop, or a pointer stepped inside the body each fixed otherwise identical code. For
+    several stores to one struct, try the statement permutations.
+62. **A 4-byte `{ushort section; ushort index}` id passed by value** shows as `lwl/lwr`, `swl/swr`, then `and`
+    with 0xFFFF0000: that is the compiler's by-value pass. `func_002237F8(&D_00299CC8, id)` gives the instance.
+    `tInstanceRecord::UnknownC4/C8` are such ids here, not pointers (`src/object/counternode.h` still says
+    pointers).
+63. **Open in `src/object/counternode.h`**: `cControllerNode::func_00122C20` (slot 26) takes one script-data
+    pointer (the crowd box declares its own virtual meanwhile), and slot `func_00122C68` takes
+    `(start, end, rider)` (point 42).
+64. **`cCrowdBoxNode`** (0x360 bytes, all 17 functions), **`cFenceNode`/`cFlagNode`** (mesh object at 0x34 of
+    the game: `func_001BFE80`, `func_001BFF98`, `func_001C06D0`, `func_001C06F0`) and **`cMeshAnimNode`** (0x780
+    bytes, 32 meshes) are this game's own classes, written from the assembly.
+65. **`check_func.py` can flag `D_00299CE0` against `D_00299CC8+0x18`**; `D_00299CC8` has `size:0xAE8` in
+    `config/symbol_addrs.txt` now, so rebuild with `configure.py -c -a` if a listing still shows the bare name.

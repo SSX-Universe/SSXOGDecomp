@@ -149,6 +149,7 @@ struct tCollideInfo {
 };
 
 void func_0012F1F8(t4Vector& a, const t4Vector& b); // a += b for a direction, out of line
+tquat func_0012F0F8(const tquat& a, const tquat& b); // this file's copy of the quaternion product
 
 struct tMakeRollerData;
 
@@ -485,7 +486,9 @@ struct tUVScrollPacketWord {
 };
 
 struct tUVScrollMesh {
-    /* 0x00 */ char Unknown00[0x24];
+    /* 0x00 */ t3Vector Min; // its box
+    /* 0x0C */ t3Vector Max;
+    /* 0x18 */ char Unknown18[0xC];
     /* 0x24 */ int Material; // its index in the course's materials
     /* 0x28 */ char Unknown28[0xC];
     /* 0x34 */ tUVScrollPacketWord* Unknown34; // the two doublewords of its packet that hold the UV offset
@@ -493,7 +496,10 @@ struct tUVScrollMesh {
 
 struct tUVScrollModel {
     /* 0x00 */ int NumMeshes;
-    /* 0x04 */ char Unknown04[0x20];
+    /* 0x04 */ int Flags; // cMeshAnimNode draws it with bit 0 off
+    /* 0x08 */ char Unknown08[8];
+    /* 0x10 */ float Unknown10; // the fence and the flag divide by it: the scale of the model's points
+    /* 0x14 */ char Unknown14[0x10];
     /* 0x24 */ tUVScrollMesh* Meshes[1]; // NumMeshes of them
 };
 
@@ -651,9 +657,32 @@ struct tMakeFenceData : tMakeNodeData {
     /* 0x0C */ float Flexibility;
 };
 
-// What a fence or a flag draws in this game (unnamed; freed with func_001BFED8 of the object at 0x34 of the game).
-// Only the vector the fence's constructor reads is known.
+// A column of a fence mesh's points, as its packet takes them (descriptive name). Size 0xC.
+struct tFenceColumn {
+    void setBase(short x, short y, short z)
+    {
+        Base[0] = x;
+        Base[1] = y;
+        Base[2] = z;
+    }
+    void setTop(short x, short y, short z)
+    {
+        Top[0] = x;
+        Top[1] = y;
+        Top[2] = z;
+    }
+
+    /* 0x0 */ short Base[3];
+    /* 0x6 */ short Top[3];
+};
+
+// What a fence or a flag draws in this game (unnamed; made and freed by the object at 0x34 of the game).
 struct tFenceMesh {
+    // Takes the instance's mesh apart: sixteen points along each of its two edges.
+    void func_001BFF98(tInstanceRecord* inst, t4Vector* top, t4Vector* base);
+    tFenceColumn* func_001C06D0(); // the seventeen columns to fill in
+    void func_001C06F0(const tInstanceRecord* inst, const t4Matrix* matrix); // draws it
+
     /* 0x00 */ char Unknown00[0x40];
     /* 0x40 */ t4Vector Unknown40; // a hit's direction is dotted with it: the mesh's normal
 };
@@ -661,9 +690,16 @@ struct tFenceMesh {
 // The object at 0x34 of the game that owns those meshes (unnamed; cGame::Unknown3C in src/main/game.h, a void pointer there).
 class cUnknownGame34 {
 public:
+    tFenceMesh* func_001BFE80(); // makes one, or gives 0
     void func_001BFED8(tFenceMesh* mesh); // frees one
 };
 
+float func_00218240(float angle); // the sine
+
+// A sine wave's first quarter in steps of ten degrees: the bend of a fence along its length.
+extern float D_00277BC0[9];
+
+// Size 0x370.
 class cFenceNode : public cControllerNode, private cFenceNodeState {
 public:
     virtual ~cFenceNode();
@@ -680,26 +716,22 @@ public:
     void setForce(float force);
     void writeToReplayFrame(cBxReplayFrame* data);
 
-    /* 0x48 */ int Type; // from the script data
+    /* 0x48 */ int Type; // from the script data; 1 moves the base too
     /* 0x4C */ float Flexibility;
     /* 0x50 */ tMakeFenceData* FenceData;
     /* 0x54 */ tFenceMesh* GridMesh;
-    // This game: three arrays of 16 (the constructors run an empty constructor over each) fill 0x58 to 0x258; their
-    // types are a guess by size until setupFence (0x12A310), updateGrid (0x12A498) and the draw function are done.
-    /* 0x58 */ t3Vector Unknown58[16];
-    /* 0x118 */ t3Vector Unknown118[16];
-    /* 0x1D8 */ t2Vector Unknown1D8[16];
-    /* 0x258 */ char Unknown258[8];
+    /* 0x60 */ t4Vector Top[16]; // descriptive names: the edge that always moves and the one that is fixed
+    /* 0x160 */ t4Vector Base[16];
     /* 0x260 */ tInstanceRecord* NextInstance;
     /* 0x264 */ tInstanceRecord* PrevInstance;
-    /* 0x268 */ char Unknown268[0x108]; // the node is 0x370 bytes (makeNeighbour allocates it)
+    /* 0x270 */ t4Vector Offsets[16]; // how far each point is pushed (descriptive name)
 };
 
 // A flag node's saved state. Size 0x14.
 class cFlagNodeState : public cReplayRecordHeader { // size 0x14, marker 0xDEADBF04 when written
 public:
-    /* 0x08 */ int StateUnknown34; // not read by what is decompiled
-    /* 0x0C */ float StateUnknown44; // goes up by Unknown3C every update and wraps at 1
+    /* 0x08 */ float StateHeight; // the wave's height
+    /* 0x0C */ float StateUnknown44; // the phase: goes up by Unknown3C every update and wraps at 1
     /* 0x10 */ int StateUnknown08; // timer ticks until it expires
 };
 
@@ -711,25 +743,24 @@ struct tMakeFlagData : tMakeNodeData {
     /* 0x14 */ float Time; // in seconds
 };
 
+// Size 0x350.
 class cFlagNode : public cControllerNode, private cFlagNodeState {
 public:
     virtual ~cFlagNode();
     cFlagNode(const int bucket, tInstanceRecord* inst, tMakeFlagData* data);
     cFlagNode(const int bucket, cBxReplayFrame* data);
     void update();
-    void func_0012AE78();
-    void func_00144EC8(); // moves the grid
+    void func_0012AE78(); // sets it up from the script data and makes the mesh
     void func_00186DC8();
     void writeToReplayFrame(cBxReplayFrame* data);
 
-    /* 0x40 */ int Unknown38; // not read by what is decompiled
+    /* 0x40 */ int Type; // 0: the wave runs from the first point; otherwise from the last
     /* 0x44 */ float Unknown3C; // added to the state's phase every update
     /* 0x48 */ tMakeFlagData* FlagData;
     /* 0x4C */ tFenceMesh* GridMesh;
-    // Three arrays of 16, as in cFenceNode: the types are a guess by size until func_0012AE78 and func_0012AFE0 are done.
-    /* 0x50 */ t3Vector Unknown50[16];
-    /* 0x110 */ t3Vector Unknown110[16];
-    /* 0x1D0 */ t2Vector Unknown1D0[16];
+    /* 0x50 */ t4Vector Top[16]; // as cFenceNode's
+    /* 0x150 */ t4Vector Base[16];
+    /* 0x250 */ t4Vector Offsets[16];
 };
 
 // A cracked node's saved state, written to the replay as one block. Size 0x14.
@@ -786,46 +817,102 @@ public:
     /* 0x2C */ int Life; // timer ticks left; expires at 0
 };
 
-extern unsigned int D_0031D478[8]; // how likely a block pauses, of 256, by the crowd's state
-extern int D_0031D378[4][16]; // the materials of the four animations
+// A world instance as the scripts name it (descriptive name): func_002237F8 looks the index up in a section's
+// instances. Copied whole, unaligned. Size 0x4.
+struct tInstanceId {
+    /* 0x0 */ unsigned short Section;
+    /* 0x2 */ unsigned short Index;
+};
+tInstanceRecord* func_002237F8(cObjUnknown346488* table, tInstanceId ref);
 
-// The materials the crowd is drawn with, one for each block (descriptive name).
-struct tCrowdBoxMaterialBlock {
-    // Descriptive name: inlined in retail; written in place, func_0012BB88 is 97.3%.
-    void setMaterial(int i, tMaterialRecord* material) { Materials[i] = material; }
-
-    /* 0x00 */ int NumMaterials;
-    /* 0x04 */ tMaterialRecord* Materials[16];
+// What a script asks for to make a crowd box node, and what it then adds to one (slot 26): a kind of spectator
+// (descriptive name). The node is made from the depth alone; the kinds it is given carry the rest.
+struct tMakeCrowdBoxData : tMakeNodeData {
+    /* 0x08 */ float Depth; // the distance between the rows, in metres
+    /* 0x0C */ int Type; // 2: one spectator wide, 1: two, anything else: four
+    /* 0x10 */ float Chance; // of 1000, cumulative over the kinds of a type
+    /* 0x14 */ tInstanceId Frames[9]; // the instance whose model is drawn for each frame of the animation
 };
 
-class cCrowdBoxNodeState : public cReplayRecordHeader { // size 0x14, marker 0xDEADBF00 when written
+// One piece of a row of the crowd (descriptive name). Size 0x20.
+struct tCrowdBlock {
+    /* 0x00 */ short Kind; // which of the row's kinds
+    /* 0x02 */ short Frame; // of its animation; a new kind is picked when it is back at 0
+    /* 0x04 */ short Texture[2]; // the picture of each of its two meshes
+    /* 0x10 */ t4Vector Position;
+};
+
+// A row of the crowd (descriptive name). Size 0xA0.
+struct tCrowdRow {
+    /* 0x00 */ short Width; // how many blocks a model covers: 1, 2 or 4
+    /* 0x02 */ short NumModels; // 4 / Width
+    /* 0x04 */ short NumKinds;
+    /* 0x06 */ short Visible;
+    /* 0x10 */ tCrowdBlock Blocks[4];
+    /* 0x90 */ tMakeCrowdBoxData** Kinds;
+};
+
+// The three matrices a world instance starts with, as func_001BE6D8 reads them (descriptive name). They are copied
+// eight bytes at a time, so they are not t4Matrix, which copies by quadwords. Size 0x40.
+struct __attribute__((aligned(16))) tCrowdMatrix {
+    /* 0x00 */ float M[4][4];
+};
+
+// Descriptive names: a t4Matrix read as one, and its position set from a vector, float by float.
+inline const tCrowdMatrix& asCrowdMatrix(const t4Matrix& m) { return reinterpret_cast<const tCrowdMatrix&>(m); }
+inline void setCrowdPosition(tCrowdMatrix& m, const t4Vector& position)
+{
+    m.M[3][0] = position.Vector.X;
+    m.M[3][1] = position.Vector.Y;
+    m.M[3][2] = position.Vector.Z;
+    m.M[3][3] = position.Vector.W;
+}
+
+class cCrowdBoxNodeState : public cReplayRecordHeader { // size 0x24, marker 0xDEADBF00 when written
 public:
-    /* 0x08 */ int StateUnknown08;
-    /* 0x0C */ int StateUnknown0C;
-    /* 0x10 */ int StateUnknown10;
+    /* 0x08 */ int StateNumSingles; // how many kinds of each type it was given
+    /* 0x0C */ int StateNumDoubles;
+    /* 0x10 */ int StateNumQuads;
+    /* 0x14 */ int StateActive; // set by signal 1
+    /* 0x18 */ int StateUnknown18; // not used
+    /* 0x1C */ int StateDetail; // 0 (near) to 5: which type each row is drawn with
+    /* 0x20 */ float StateDepth;
 };
 
-// What a script asks for to make a crowd box node (descriptive name; only two of its values are used so far).
-struct tMakeCrowdBoxData {
-    /* 0x00 */ char Unknown00[0xC];
-    /* 0x0C */ int Unknown10;
-    /* 0x10 */ int Unknown14;
-};
-
+// This game's crowd: three rows of four blocks of spectators in front of an instance, drawn with the models of
+// other instances and animated by swapping them. Nothing of it is SSX Tricky's cCrowdBoxNode. Size 0x360.
 class cCrowdBoxNode : public cControllerNode, private cCrowdBoxNodeState {
 public:
     virtual ~cCrowdBoxNode();
     virtual void update();
     cCrowdBoxNode(const int bucket, tInstanceRecord* inst, tMakeCrowdBoxData* data);
     cCrowdBoxNode(const int bucket, cBxReplayFrame* data);
-    void func_00145C00();
-    void func_0012BB88();
+    void func_0012BA80(); // empties it
+    void func_0012BB88(); // the next frame of every block
+    // Slot 26 of cControllerNode (func_00122C20, declared there without the argument): adds a kind.
+    virtual void func_0012BC60(tMakeCrowdBoxData* kind);
+    void func_0012BCE8(); // sets it up from the instance once the kinds are in
+    int func_0012C008(tCrowdRow* row); // picks a kind at random
+    void func_0012C0B0(int detail); // gives each row its type
+    void func_0012C290(int row); // a row of singles
+    void func_0012C390(int row); // a row of doubles
+    void func_0012C4A8(int row); // a row of quads
+    void signal(int signal, float arg);
     void func_00186DC8();
+    void func_0012C788(tCrowdRow* row); // draws a row of singles
+    void func_0012C968(tCrowdRow* row); // of doubles
+    void func_0012CBC8(tCrowdRow* row); // of quads
     void writeToReplayFrame(cBxReplayFrame* data);
 
-    /* 0x40 */ tCrowdBoxMaterialBlock Materials;
-    /* 0x84 */ int Unknown84[16];
-    /* 0xC4 */ int UnknownC4[16];
+    /* 0x050 */ tCrowdMatrix Transforms[3]; // the instance's three, turned to face the other way
+    /* 0x110 */ tCrowdRow Rows[3];
+    /* 0x2F0 */ tMakeCrowdBoxData* Singles[4];
+    /* 0x300 */ tMakeCrowdBoxData* Doubles[4];
+    /* 0x310 */ tMakeCrowdBoxData* Quads[4];
+    /* 0x320 */ t4Vector Origin;
+    /* 0x330 */ t4Vector Across; // from one block to the next
+    /* 0x340 */ t4Vector Back; // from one row to the next
+    /* 0x350 */ int DrawCount; // the detail is worked out every sixteenth draw
 };
 
 class cMeshAnimNodeState : public cReplayRecordHeader { // size 0xC, marker 0xDEADBF10 when written
@@ -846,7 +933,7 @@ struct tMakeMeshAnimData {
     /* 0x28 */ float DisperseZ;
     /* 0x2C */ float VelScale;
 };
-// SSX 3's names, but for the last members.
+// This game's: the meshes fly apart from where the instance stands, sharing four rotations. Size 0x780.
 class cMeshAnimNode : public cControllerNode, private cMeshAnimNodeState {
 public:
     cMeshAnimNode(const int bucket, tInstanceRecord* inst, tMakeMeshAnimData* data, const tCollideInfo* collide,
@@ -860,18 +947,20 @@ public:
     void writeToReplayFrame(cBxReplayFrame* data);
     void init();
 
-    /* 0x038 */ tquat Qrot[24]; // per-mesh rotations
-    /* 0x1C0 */ t4Vector Axis[24];
-    /* 0x340 */ float Angle[24];
-    /* 0x3A0 */ t4Vector Disperse;
-    /* 0x3B0 */ t4Vector InitVel;
-    /* 0x3C0 */ t4Vector Pos[24];
-    /* 0x540 */ t4Vector Vel[24];
-    /* 0x6C0 */ t4Matrix* Unknown6C0; // an array it frees; its first position is where the light is taken
-    /* 0x6C4 */ int Type;
-    /* 0x6C8 */ float Drag;
-    /* 0x6CC */ int Unknown6CC; // whether the meshes still move and draw
-    /* 0x6D0 */ int Unknown6D0; // set once it has been in view; always drawn from then on
+    // SSX 3's names where it has the member.
+    /* 0x038 */ tquat Qrot[4]; // the rotations the meshes share
+    /* 0x080 */ t4Vector Axis[4];
+    /* 0x0C0 */ float Angle[4];
+    /* 0x0D0 */ t4Vector Disperse;
+    /* 0x0E0 */ t4Vector InitVel;
+    /* 0x0F0 */ t4Vector Pos[32]; // how far each mesh has moved
+    /* 0x2F0 */ t4Vector Center[32]; // the middle of each mesh's box, which it turns about (descriptive name)
+    /* 0x4F0 */ t4Vector Vel[32];
+    /* 0x6F0 */ int Rotation[32]; // which of the four rotations each mesh has (descriptive name)
+    /* 0x770 */ int Type;
+    /* 0x774 */ float Drag;
+    /* 0x778 */ int Unknown6CC; // whether the meshes still move and draw
+    /* 0x77C */ int Unknown6D0; // set once it has been in view; always drawn from then on
 };
 
 class cTrickTriggerNodeState : public cReplayRecordHeader { // size 0x20, marker 0xDEADBF20 when written
