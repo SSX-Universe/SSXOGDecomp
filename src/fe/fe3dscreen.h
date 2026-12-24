@@ -814,16 +814,48 @@ public:
 //@methods cFE3DCharCustScreen
 };
 
+// A player's tricks as bits, 31 to a word (descriptive names).
+struct tFE3DTrickBits {
+    char Unknown0[4];
+    int Unknown4[2];
+    int UnknownC[2];
+    int isNew(int trick) const { return Unknown4[trick >= 31] >> (trick >= 31 ? trick - 30 : trick) & 1; }
+    int isDone(int trick) const { return UnknownC[trick >= 31] >> (trick >= 31 ? trick - 30 : trick) & 1; }
+};
+
 // "FE3DCharFlipbookScreen" (vtable 0x2B2D38, size 0xCA0; constructor 0x17EC88).
 class cFE3DCharFlipbookScreen : public cFE3DRiderScreen {
 public:
+    /* 0xBA0 */ int UnknownBA0;
+    /* 0xBA4 */ int UnknownBA4;
+    /* 0xBA8 */ int UnknownBA8;
+    /* 0xBAC */ int UnknownBAC; // the first trick shown
+    /* 0xBB0 */ int UnknownBB0;
+    /* 0xBB4 */ int UnknownBB4; // how many tricks are completed
+    /* 0xBB8 */ char UnknownBB8[0xC8];
+    /* 0xC80 */ struct tFE3DTrickBits* UnknownC80;
+    /* 0xC84 */ struct SHAPE* UnknownC84;
+    /* 0xC88 */ int UnknownC88;
+    /* 0xC8C */ int UnknownC8C;
+    /* 0xC90 */ int UnknownC90; // a file being read
+    /* 0xC94 */ int UnknownC94; // nonzero while it is
+    /* 0xC98 */ char UnknownC98[0x8];
+
+    cFE3DCharFlipbookScreen(struct tFE3DModule* module, int player);
     virtual ~cFE3DCharFlipbookScreen();
+    virtual void func_00170A90();
+    void func_0017EF40();
+    void func_0017F0F0();
+    void func_0017EFC8();
+    void func_0017F748();
 //@methods cFE3DCharFlipbookScreen
 };
 
 // "FE3DLoadScreen" (vtable 0x2B16D8, size 0xB50; constructor 0x17EA00).
 class cFE3DLoadScreen : public cFE3DScreen {
 public:
+    virtual void func_0016CF98(int arg);
+    virtual void func_00170A90();
     virtual int func_0016DC60();
     virtual void func_0016CF38();
     cFE3DLoadScreen(struct tFE3DModule* module);
