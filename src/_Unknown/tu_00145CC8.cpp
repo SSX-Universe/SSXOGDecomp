@@ -1,6 +1,7 @@
 // Descriptive file name (the real one isn't known): the animation playback classes and the anim bank loading.
 #include "common.h"
 #ifdef SKIP_ASM
+#pragma implementation "tu_00145CC8.h"
 #include "_Unknown/tu_00145CC8.h"
 #include "bxassert.h"
 #include "memfill.h"
@@ -10,6 +11,10 @@
 cUnknown146910 D_002795B8;
 
 #include "bx/bxobjnode.h"
+#include "main/gametable.h"
+#include "math/eamath.h"
+
+extern tAIUnknownTable D_0027A598;
 
 class cBxReplayFrame;
 
@@ -240,7 +245,7 @@ char* tUnknownAnimEntry::func_001466F8(int index)
 
 INCLUDE_ASM("_Unknown/tu_00145CC8", func_00146718__17tUnknownAnimEntryiP14cUnknown147658);
 #ifdef SKIP_ASM
-// 93.22%: register use differs
+// 93.61%: the data pointer is in $v1 for retail's $a3
 void tUnknownAnimEntry::func_00146718(int index, cUnknown147658* state)
 {
     tUnknownClipInfo* clip = &Clips[index];
@@ -249,8 +254,8 @@ void tUnknownAnimEntry::func_00146718(int index, cUnknown147658* state)
     if (clip->Unknown08 != 0) {
         data = Data + clip->Unknown04;
     }
-    state->UnknownBC = data;
     state->Unknown08 = clip;
+    state->UnknownBC = data;
 }
 #endif
 
@@ -310,17 +315,16 @@ int tUnknownAnimEntry::func_00146828(cAsyncBigFile* archive)
 
 INCLUDE_ASM("_Unknown/tu_00145CC8", func_001468D0__17tUnknownAnimEntryP13cAsyncBigFilePCci);
 #ifdef SKIP_ASM
-// 93.44%: register use differs
 void tUnknownAnimEntry::func_001468D0(cAsyncBigFile* archive, const char* name, int priority)
 {
-    ASSERT(Handle == -1);
+    ASSERT(Handle < 0);
     Handle = archive->func_002196A0(name, priority, 0, 0);
 }
 #endif
 
 INCLUDE_ASM("_Unknown/tu_00145CC8", __14cUnknown146910);
 #ifdef SKIP_ASM
-// 65.5%: retail has the two pools' constructors in line (they store the vtables and zeros); ours calls them.
+// 94.17%: the first pool's address is in $a0 for retail's $a1, and the order of the pool and state stores differs
 cUnknown146910::cUnknown146910()
 {
     State = 0;
@@ -328,7 +332,28 @@ cUnknown146910::cUnknown146910()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", func_001469B8);
+INCLUDE_ASM("_Unknown/tu_00145CC8", func_001469B8__14cUnknown146910ii);
+#ifdef SKIP_ASM
+cUnknown147658* cUnknown146910::func_001469B8(int bank, int clip)
+{
+    ASSERT(static_cast<unsigned int>(bank) < 34);
+    ASSERT(clip >= 0 && clip < Entries[bank].File->ClipCount);
+    cUnknown149238* pool = &PoolA;
+    cUnknown147658* state = static_cast<cUnknown147658*>(pool->func_00146418());
+    Entries[bank].func_00146718(clip, state);
+    state->Unknown00 = clip;
+    state->Unknown04 = bank;
+    int children = state->Unknown08->Unknown0C >> 15 & 0xF;
+    for (int i = 0; i < children; i++) {
+        cUnknown147658* child = static_cast<cUnknown147658*>(pool->func_00146418());
+        Entries[bank].func_00146718(clip + 1 + i, child);
+        child->Unknown00 = clip + 1 + i;
+        child->Unknown04 = bank;
+        state->func_00147658(i, reinterpret_cast<int>(child));
+    }
+    return state;
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00145CC8", func_00146AC8__14cUnknown146910i);
 #ifdef SKIP_ASM
@@ -351,7 +376,6 @@ int cUnknown146910::func_00146AF0(int index)
 
 INCLUDE_ASM("_Unknown/tu_00145CC8", func_00146B60__14cUnknown146910i);
 #ifdef SKIP_ASM
-// 91.67%: register use differs
 void cUnknown146910::func_00146B60(int unused)
 {
     for (int i = 0; i < 34; i++) {
@@ -359,8 +383,9 @@ void cUnknown146910::func_00146B60(int unused)
         Loaded[i] = 0;
     }
     State = 0;
-    if (Archive.Unknown00 != 0) {
-        Archive.func_002193F8();
+    cAsyncBigFile* archive = &Archive;
+    if (archive->Unknown00 != 0) {
+        archive->func_002193F8();
     }
 }
 #endif
@@ -416,7 +441,7 @@ void cUnknown146910::func_00146D08()
 
 INCLUDE_ASM("_Unknown/tu_00145CC8", func_00146D10__14cUnknown146910);
 #ifdef SKIP_ASM
-// 88.36%: the state constant is loaded before the frame stores are done; retail loads it after the state
+// 88.36%: retail loads the state before the constant 2; the early return and the final epilogue are laid out differently
 int cUnknown146910::func_00146D10()
 {
     if (State == 2) {
@@ -528,6 +553,97 @@ void cUnknown146910::func_00147088()
 #endif
 
 INCLUDE_ASM("_Unknown/tu_00145CC8", func_00147138__FPvi);
+#ifdef SKIP_ASM
+void func_00147138(void* self, int full)
+{
+    cUnknown146910* anims = static_cast<cUnknown146910*>(self);
+    if (anims->State == 5) {
+        return;
+    }
+    anims->func_00146B60(0);
+    anims->State = 5;
+    anims->Archive.func_002193F0("data/char/anm.big", 0x10);
+    if (!full) {
+        anims->State |= 0x40;
+        anims->func_00146AF0(0);
+    } else {
+        anims->func_00146AC8(0);
+    }
+    if (full) {
+        anims->func_00146AC8(5);
+    } else {
+        anims->func_00146AF0(5);
+    }
+    unsigned int mask = 0;
+    tAIUnknownRoster* roster = D_0027A598.getRoster();
+    for (int i = 0; i < roster->NumPlayers; i++) {
+        tRacePlayer* player = &roster->Players[i];
+        if (player->Rider < 0) {
+            continue;
+        }
+        int character = *reinterpret_cast<int*>(&player->Name[0x20]);
+        if ((mask >> character & 1) != 0) {
+            continue;
+        }
+        mask |= 1 << character;
+        if (full) {
+            switch (character) {
+            case 0:
+                anims->func_00146AC8(12);
+                break;
+            case 1:
+                anims->func_00146AC8(21);
+                break;
+            case 2:
+                anims->func_00146AC8(15);
+                break;
+            case 3:
+                anims->func_00146AC8(28);
+                break;
+            case 4:
+                anims->func_00146AC8(25);
+                break;
+            case 5:
+                anims->func_00146AC8(31);
+                break;
+            case 6:
+                anims->func_00146AC8(18);
+                break;
+            case 7:
+                anims->func_00146AC8(9);
+                break;
+            }
+        } else {
+            switch (character) {
+            case 0:
+                anims->func_00146AF0(12);
+                break;
+            case 1:
+                anims->func_00146AF0(21);
+                break;
+            case 2:
+                anims->func_00146AF0(15);
+                break;
+            case 3:
+                anims->func_00146AF0(28);
+                break;
+            case 4:
+                anims->func_00146AF0(25);
+                break;
+            case 5:
+                anims->func_00146AF0(31);
+                break;
+            case 6:
+                anims->func_00146AF0(18);
+                break;
+            case 7:
+                anims->func_00146AF0(9);
+                break;
+            }
+        }
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00145CC8", func_00147438__FPv);
 #ifdef SKIP_ASM
@@ -579,6 +695,24 @@ extern "C" void func_00147828(cUnknownClipNode* self)
 #endif
 
 INCLUDE_ASM("_Unknown/tu_00145CC8", func_001478C8);
+#ifdef SKIP_ASM
+extern "C" void func_001478C8(cUnknown149138* state, int layer, int clip)
+{
+    unsigned short* code = &D_00279920[clip][*reinterpret_cast<int*>(
+        reinterpret_cast<char*>(state->Unknown220) + 0x344)];
+    if (*code != state->Unknown230[layer]) {
+        state->Unknown230[layer] = *code;
+        if (state->Unknown224[layer] != 0) {
+            func_00147828(reinterpret_cast<cUnknownClipNode*>(state->Unknown224[layer]));
+        }
+        state->Unknown224[layer] =
+            reinterpret_cast<cUnknownClip*>(D_002795B8.func_001469B8(*code >> 6, *code & 0x3F));
+        if (layer == 0) {
+            state->Unknown208 = state->Unknown224[0]->Unknown08->Count;
+        }
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00145CC8", func_001479A0__14cUnknown149138i);
 #ifdef SKIP_ASM
@@ -598,10 +732,79 @@ void cUnknown149138::func_001479A0(int frames)
 #endif
 
 INCLUDE_ASM("_Unknown/tu_00145CC8", func_00147A28);
+#ifdef SKIP_ASM
+extern "C" void func_00147A28(cUnknown149138* state, int frames)
+{
+    if (state->Unknown200 == 0) {
+        tUnknownClipHeader* clip = state->Unknown224[0]->Unknown08;
+        if (clip->Unknown10 != 0 && clip->Unknown12 != 0) {
+            for (int i = 0; i < state->Unknown1E4; i++) {
+                int left = EA::Math::floatToInt(
+                    static_cast<float>(state->Unknown224[i]->Unknown08->Count - 1) - state->Unknown1E8[i]);
+                frames = frames < left ? frames : left;
+            }
+        }
+    }
+    state->Unknown0C =
+        (1.0f - state->Unknown08) * (__builtin_fabsf(state->Unknown10) * 30.0f / static_cast<float>(frames * 60));
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00145CC8", func_00147B18);
+#ifdef SKIP_ASM
+extern "C" int func_00147B18(cUnknown149138* state)
+{
+    if (state->Unknown200 != 0) {
+        return 3;
+    }
+    int limit = 1000;
+    int left = 1000;
+    for (int i = 0; i < state->Unknown1E4; i++) {
+        tUnknownClipHeader* clip = state->Unknown224[i]->Unknown08;
+        int frame = EA::Math::floatToInt(state->Unknown1E8[i]);
+        int rest = clip->Count - frame;
+        left = left < rest ? left : rest;
+        if (clip->Unknown10 == 0 && clip->Unknown12 == 0) {
+            return 3;
+        }
+        if (frame >= clip->Unknown10 && frame <= clip->Unknown12) {
+            return -1;
+        }
+    }
+    if (limit != 1000) {
+        return limit;
+    }
+    return left < 4 ? left : 3;
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00145CC8", func_00147BF8);
+#ifdef SKIP_ASM
+extern "C" int func_00147BF8(cUnknown149138* state)
+{
+    if (state->Unknown200 != 0) {
+        return 3;
+    }
+    int limit = 1000;
+    int left = 1000;
+    for (int i = 0; i < state->Unknown1E4; i++) {
+        tUnknownClipHeader* clip = state->Unknown224[i]->Unknown08;
+        int frame = EA::Math::floatToInt(state->Unknown1E8[i]);
+        int rest = clip->Count - frame;
+        left = left < rest ? left : rest;
+        if (clip->Unknown10 == 0 && clip->Unknown12 == 0) {
+            continue;
+        }
+        if (frame <= clip->Unknown12) {
+            return -1;
+        }
+    }
+    if (limit != 1000) {
+        return limit;
+    }
+    return left < 4 ? left : 3;
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00145CC8", func_00147CC8__14cUnknown149138);
 #ifdef SKIP_ASM
@@ -628,6 +831,20 @@ float func_00147CE8(cUnknown149138* state)
 #endif
 
 INCLUDE_ASM("_Unknown/tu_00145CC8", func_00147D58);
+#ifdef SKIP_ASM
+extern "C" void func_00147D58(cUnknown149138* state, cBxReplayFrame* frame)
+{
+    reinterpret_cast<tUnknown1EAB58*>(state)->func_001EAB58(frame);
+    tUnknownClipStateRecord* record = reinterpret_cast<tUnknownClipStateRecord*>(&state->Unknown1D4);
+    record->Size = sizeof(tUnknownClipStateRecord);
+    record->Marker = 0xDEADBEF7;
+    frame->write(reinterpret_cast<const char*>(record), sizeof(tUnknownClipStateRecord));
+    for (int i = 0; i < state->Unknown1E4; i++) {
+        frame->write(reinterpret_cast<const char*>(state->Unknown224[i]), 4);
+        frame->write(reinterpret_cast<const char*>(state->Unknown224[i]) + 4, 4);
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00145CC8", func_00147E10);
 
@@ -1257,15 +1474,9 @@ float cUnknown149138::func_00149018(int index)
 
 INCLUDE_ASM("_Unknown/tu_00145CC8", func_00149028__14cUnknown149138if);
 #ifdef SKIP_ASM
-// 90.83%: the branch to the store is laid out with one more instruction before it
 void cUnknown149138::func_00149028(int index, float value)
 {
-    float* slot = &Unknown1E8[index];
-    if (value < 0.0f) {
-        *slot = 0.0f;
-    } else {
-        *slot = value;
-    }
+    Unknown1E8[index] = value < 0.0f ? 0.0f : value;
 }
 #endif
 
@@ -1403,22 +1614,8 @@ tUnknownAnimEntry::~tUnknownAnimEntry()
 #endif
 
 INCLUDE_ASM("_Unknown/tu_00145CC8", __14cUnknown149218);
-#ifdef SKIP_ASM
-cUnknown149218::cUnknown149218()
-{
-    Top = 0;
-    Objects = 0;
-}
-#endif
 
 INCLUDE_ASM("_Unknown/tu_00145CC8", __14cUnknown149238);
-#ifdef SKIP_ASM
-cUnknown149238::cUnknown149238()
-{
-    Top = 0;
-    Objects = 0;
-}
-#endif
 
 INCLUDE_ASM("_Unknown/tu_00145CC8", func_00149258);
 

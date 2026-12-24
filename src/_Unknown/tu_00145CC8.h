@@ -4,6 +4,8 @@
 // The animation playback classes of _Unknown/tu_00145CC8 and _Unknown/tu_001493F0 (the real names aren't known).
 // Only what decompiled code uses is declared; the offsets are this game's.
 
+#pragma interface "tu_00145CC8.h"
+
 #include "bxassert.h"
 #include "memfill.h"
 
@@ -19,6 +21,7 @@ struct tUnknownClipHeader {
     /* 0x0E */ unsigned int Unknown0C15 : 17;
     /* 0x10 */ unsigned char Unknown10;
     /* 0x11 */ unsigned char Unknown11;
+    /* 0x12 */ unsigned char Unknown12;
 };
 
 class cUnknownClip {
@@ -96,7 +99,8 @@ public:
 
     void func_001479A0(int frames);
 
-    /* 0x000 */ char Unknown000[0xC];
+    /* 0x000 */ char Unknown000[8];
+    /* 0x008 */ float Unknown08;
     /* 0x00C */ float Unknown0C;
     /* 0x010 */ float Unknown10;
     /* 0x014 */ float Unknown14;
@@ -105,7 +109,9 @@ public:
     /* 0x02C */ char Unknown02C[4];
     /* 0x030 */ cUnknown149138* Unknown30;
     /* 0x034 */ cUnknown149138* Next;
-    /* 0x038 */ char Unknown038[0x1A4];
+    /* 0x038 */ char Unknown038[0x19C];
+    /* 0x1D4 */ int Unknown1D4; // the start of the 0x4C bytes a replay keeps
+    /* 0x1D8 */ int Unknown1D8;
     /* 0x1DC */ int Unknown1DC; // the clip's id
     /* 0x1E0 */ int Unknown1E0;
     /* 0x1E4 */ int Unknown1E4;
@@ -121,12 +127,25 @@ public:
     /* 0x21C */ int Unknown21C; // which of a state's variants was picked
     /* 0x220 */ cUnknownRider* Unknown220;
     /* 0x224 */ cUnknownClip* Unknown224[3];
-    /* 0x230 */ char Unknown230[8];
+    /* 0x230 */ unsigned short Unknown230[4]; // the clip code of each layer
     /* 0x238 */ cUnknownHandler* Unknown238;
     /* 0x23C */ cUnknownHandler* Unknown23C;
 };
 
 // The list of the clips a rider is playing: a ring of cUnknown149138 whose head is the node inside the list.
+// The part of a state a replay keeps (from 0x1D4).
+struct tUnknownClipStateRecord {
+    int Size;
+    int Marker;
+    char Unknown08[0x44];
+};
+
+// The base class of the played clips that reads and writes its part of a replay.
+class tUnknown1EAB58 {
+public:
+    void func_001EAB58(cBxReplayFrame* frame);
+};
+
 class cUnknown148998 {
 public:
     cUnknown149138* func_00148998(int id);
@@ -177,7 +196,11 @@ public:
 // A stack of 150 free objects (vtable pointer at 0x8; the objects themselves at 0xC, in the derived classes).
 class cUnknownPool {
 public:
-    cUnknownPool() { Items = 0; }
+    cUnknownPool()
+    {
+        Items = 0;
+        Top = 0;
+    }
 
     void func_00146290();
     void func_00146348();
@@ -199,7 +222,7 @@ public:
 // The pool of clip states ("SkAnmPool").
 class cUnknown149238 : public cUnknownPool {
 public:
-    cUnknown149238();
+    cUnknown149238() { Objects = 0; }
     virtual void init();
     virtual void* getItem(int index);
     virtual void purge();
@@ -211,7 +234,7 @@ public:
 // The pool of the clips that are played ("BdrSeqPool"; 0x240 bytes each).
 class cUnknown149218 : public cUnknownPool {
 public:
-    cUnknown149218();
+    cUnknown149218() { Objects = 0; }
     virtual void init();
     virtual void* getItem(int index);
     virtual void purge();
@@ -245,6 +268,7 @@ struct tUnknownAnimFile {
     /* 0x0 */ int Type;
     /* 0x4 */ int ClipOffset;
     /* 0x8 */ int DataOffset;
+    /* 0xC */ unsigned short ClipCount;
 };
 
 // One of the 34 anim banks.
@@ -289,6 +313,7 @@ public:
     int func_00146EC8();
     int func_00146FB0();
     void func_00147088();
+    class cUnknown147658* func_001469B8(int bank, int clip);
     void func_001491B8(void* item);
     void func_001491C0(void* item);
 
@@ -301,6 +326,7 @@ public:
 };
 
 extern cUnknown146910 D_002795B8;
+extern unsigned short D_00279920[][3]; // clip codes (by stance) for each of the player's clips
 extern const char* D_00279898[];
 extern "C" void* func_00237128(const char* name, int flags);
 
