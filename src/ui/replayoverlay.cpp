@@ -308,7 +308,7 @@ void tUnknownReplayOverlay::func_001E5588()
 }
 #endif
 
-INCLUDE_ASM("ui/replayoverlay", func_001E5608);
+INCLUDE_ASM("ui/replayoverlay", func_001E5608__21tUnknownReplayOverlayi);
 
 INCLUDE_ASM("ui/replayoverlay", func_001E5998__21tUnknownReplayOverlayi);
 #ifdef SKIP_ASM
@@ -355,9 +355,9 @@ void tUnknownReplayOverlay::func_001E5A40()
 }
 #endif
 
-INCLUDE_ASM("ui/replayoverlay", func_001E5AD8);
+INCLUDE_ASM("ui/replayoverlay", func_001E5AD8__21tUnknownReplayOverlay);
 
-INCLUDE_ASM("ui/replayoverlay", func_001E5CB8);
+INCLUDE_ASM("ui/replayoverlay", func_001E5CB8__21tUnknownReplayOverlay);
 
 INCLUDE_ASM("ui/replayoverlay", func_001E5D98__21tUnknownReplayOverlay);
 #ifdef SKIP_ASM

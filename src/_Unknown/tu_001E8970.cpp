@@ -87,6 +87,10 @@ struct tUnknown1EE3E8Table {
 struct tUnknown1EB0E0 { // the texture loader of tu_001EB0E0
     void func_001EB0E0();
 };
+struct tUnknown1EBC68; // tu_001EB0E0
+struct tUnknown1EF140 { // tu_001EC068
+    void func_001EF168(const char* name, int id, tUnknown1EBC68* model);
+};
 struct tUnknown1E8970 {
     void func_001E8970(char* rider, int flag);
     void func_001E89C8(int type, tUnknown1E8970Data* data, void* file, tUnknown1EE3E8Table* table, int* count);
@@ -114,7 +118,6 @@ struct tUnknown1E9CD8 {
 extern "C" {
 void func_001C1A40(void*);
 void func_001689B8(void*, int);
-void func_001EF168(void*, int, int, tUnknown1E8970Item*);
 }
 extern "C" void func_00104FA8(void* rider);
 extern void* D_002BBD20[];
@@ -140,7 +143,8 @@ void tUnknown1E8970::func_001E89C8(int type, tUnknown1E8970Data* data, void* fil
         tUnknown1E8970Entry* entry = &D_00296BB0[type];
         ASSERT(*count < data->Max);
         tUnknown1E8970Item* item = &data->Items[*count];
-        func_001EF168(file, entry->Unknown04, entry->Unknown00, item);
+        static_cast<tUnknown1EF140*>(file)->func_001EF168(reinterpret_cast<const char*>(entry->Unknown04), entry->Unknown00,
+                                                  reinterpret_cast<tUnknown1EBC68*>(item));
         if (entry->Unknown08) {
             item->Unknown0C = 1;
         }
