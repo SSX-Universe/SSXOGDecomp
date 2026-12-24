@@ -69,20 +69,19 @@ struct SNDFXBUS {
 // A voice (0x6C bytes).
 struct CHANPUB {
     /* 0x00 */ int handle;
-    /* 0x04 */ short patnum;
-    /* 0x06 */ unsigned short samplerate;
-    /* 0x08 */ unsigned short Unknown08;
+    /* 0x04 */ short voices[2];    // of the master: the sound's voices
+    /* 0x08 */ short patnum;
     /* 0x0A */ signed char bhandle;
-    /* 0x0B */ signed char status;
+    /* 0x0B */ signed char status; // 0 free, 1 playing, 2 kept for the others of its patch
     /* 0x0C */ int frames;
     /* 0x10 */ unsigned short azimuth;
     /* 0x12 */ short elevation;
     /* 0x14 */ short Unknown14;
-    /* 0x16 */ short rendermode;
-    /* 0x18 */ unsigned char samplerep;
-    /* 0x19 */ unsigned char numchan;
-    /* 0x1A */ unsigned char ismaster;
-    /* 0x1B */ signed char masterchan;
+    /* 0x16 */ unsigned char priority;
+    /* 0x17 */ unsigned char ismaster;
+    /* 0x18 */ short masterchan;
+    /* 0x1A */ unsigned char patchkey; // nonzero for the voices of a multi-key patch
+    /* 0x1B */ signed char progpan;
     /* 0x1C */ unsigned int timestamp; // audiotick when the voice was last taken or freed
     /* 0x20 */ int fadePer100Hz;
     /* 0x24 */ int fadeTargetVol; // 16.16 fixed point
@@ -90,14 +89,14 @@ struct CHANPUB {
     /* 0x2C */ int envpertick;
     /* 0x30 */ int envvol;      // 16.16 fixed point
     /* 0x34 */ int envduration; // 100 Hz ticks left in the current envelope step
-    /* 0x38 */ unsigned char patchkey;
-    /* 0x39 */ signed char pitchbend;
-    /* 0x3A */ signed char builtinvol;
-    /* 0x3B */ signed char finalvol;
+    /* 0x38 */ signed char builtinvol;
+    /* 0x39 */ signed char finalvol;
+    /* 0x3A */ signed char builtinpan;
+    /* 0x3B */ signed char pitchbend;
     /* 0x3C */ signed char numenvelopes;
     /* 0x3D */ signed char curenvelope;
     /* 0x3E */ signed char releaseenvelope;
-    /* 0x3F */ unsigned char priority;
+    /* 0x3F */ signed char panmult;
     /* 0x40 */ signed char Unknown40; // the patch's fx level
     /* 0x41 */ signed char progfxlevel;
     /* 0x42 */ signed char Unknown42; // the fx level worked out from the two
@@ -106,10 +105,11 @@ struct CHANPUB {
     /* 0x45 */ unsigned char pitchlfolength;
     /* 0x46 */ unsigned char curvollfoentry;
     /* 0x47 */ unsigned char curpitchlfoentry;
-    /* 0x48 */ signed char* pvoltable;
+    /* 0x48 */ unsigned short timemult;
+    /* 0x4A */ short Unknown4A;
     /* 0x4C */ ENVELOPE* paenvelope;
-    /* 0x50 */ signed char* pbendtable;
-    /* 0x54 */ int Unknown54;
+    /* 0x50 */ signed char* pvoltable;
+    /* 0x54 */ signed char* pbendtable;
     /* 0x58 */ signed char* pvollfo;
     /* 0x5C */ signed char* ppitchlfo;
     /* 0x60 */ short pitchlfodepth;

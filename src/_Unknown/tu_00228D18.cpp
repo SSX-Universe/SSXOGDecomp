@@ -1,35 +1,901 @@
 #include "common.h"
 
-INCLUDE_ASM("_Unknown/tu_00228D18", func_00228D18);
+#ifdef SKIP_ASM
+#include "snd_voice.h"
+#include "snd_patch.h"
+#include "string.h"
 
-INCLUDE_ASM("_Unknown/tu_00228D18", func_002291C8);
+extern int D_0029A928[];            // the handle counter, in steps of 0x100
+extern short D_0029A930[];          // the voices SNDVOICEI_alloc has picked so far
+extern unsigned char D_0029AA38[];  // the envelope of a patch that has none
+extern unsigned char D_0029AA40[];  // the last patch key given out
+extern signed char D_0029AA48[256][2]; // the level of each output channel, by azimuth
+extern unsigned char D_0029A938[256];  // the fractional semitone steps of iSNDdetunetolinear
+
+extern "C" {
+int SNDVOICEI_alloc(int numchan, int priority, int* handle, int first, int end);
+void SNDVOICEI_free(int voice);
+int SNDVOICEI_isreserved(int voice, int count);
+void iSNDcalcvol(int key);
+void iSNDcalcpitch(int key);
+int iSNDdetunetolinear(int detune);
+int SNDI_getb(const void* src, int size);
+int SNDBANKI_playtimbre(int bhandle, int patnum, void* bank, SNDPLAYOPTS* options, SNDIPATCHHEADER* patch,
+                        int keynum, int velocity, int detune);
+int SNDBANKI_findfreekey(void);
+int func_0022AAD8(int level);
+}
+
+// Retail has these inside their callers as well as out of line.
+static inline int isreserved(int voice, int count)
+{
+    for (int i = 0; i < count; i++) {
+        if (D_0029A930[i] == voice) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+static inline int detunetolinear(int detune)
+{
+    int pitch = 0x1000;
+    int step;
+
+    while (detune >= 1200) {
+        detune -= 1200;
+        pitch <<= 1;
+    }
+    while (detune <= -1200) {
+        detune += 1200;
+        pitch >>= 1;
+    }
+    step = (detune * 0x369D) >> 16;
+    if (step <= -0x100) {
+        step = -0xFF;
+    }
+    if (step < 0) {
+        pitch = (pitch * (D_0029A938[step + 0x100] + 0x100)) >> 9;
+    } else {
+        pitch = (pitch * (D_0029A938[step] + 0x100)) >> 8;
+    }
+    return pitch;
+}
+#endif
+
+INCLUDE_ASM("_Unknown/tu_00228D18", SNDVOICEI_alloc);
+#ifdef SKIP_ASM
+// Takes numchan voices out of [first, end): free ones first, longest free first, then the lowest priority ones.
+// Returns the first voice and its new handle, or -9.
+extern "C" int SNDVOICEI_alloc(int numchan, int priority, int* handle, int first, int end)
+{
+    int i;
+    int found = 0;
+    int result = -9;
+    CHANPUB* chan;
+    int voice;
+    int best;
+    unsigned int oldest;
+
+    for (i = 0; i < numchan; i++) {
+        D_0029A930[i] = -1;
+    }
+    D_0029A928[0] += 0x100;
+    if (D_0029A928[0] < 0) {
+        D_0029A928[0] = 0;
+    }
+    for (i = 0; i < numchan; i++) {
+        best = -1;
+        oldest = 0xFFFFFFFF;
+        for (voice = first; voice < end; voice++) {
+            chan = &D_0029A808.chan[voice];
+            if (chan->status == 0 && !isreserved(voice, found)) {
+                if (chan->timestamp < oldest) {
+                    oldest = chan->timestamp;
+                    best = voice;
+                }
+            }
+        }
+        if (best >= 0) {
+            D_0029A930[found++] = best;
+        }
+    }
+    for (i = found; i < numchan; i++) {
+        int lowest = 0x66;
+
+        best = -1;
+        oldest = 0xFFFFFFFF;
+        for (voice = first; voice < end; voice++) {
+            if (!isreserved(voice, found)) {
+                chan = &D_0029A808.chan[voice];
+                if (chan->priority <= 100) {
+                    if (chan->priority < lowest) {
+                        lowest = chan->priority;
+                        oldest = chan->timestamp;
+                        best = voice;
+                    } else if (chan->priority == lowest && chan->timestamp < oldest) {
+                        oldest = chan->timestamp;
+                        best = voice;
+                    }
+                }
+            }
+        }
+        if (best >= 0) {
+            D_0029A930[found++] = best;
+            if (found >= numchan) {
+                break;
+            }
+        }
+    }
+    if (found == numchan) {
+        int sorted;
+
+        do {
+            sorted = 1;
+            for (i = 0; i < found - 1; i++) {
+                if (D_0029A930[i + 1] < D_0029A930[i]) {
+                    short temp = D_0029A930[i];
+                    D_0029A930[i] = D_0029A930[i + 1];
+                    D_0029A930[i + 1] = temp;
+                    sorted = 0;
+                }
+            }
+        } while (!sorted);
+        result = D_0029A930[0];
+        *handle = D_0029A928[0] | result;
+        for (i = 0; i < found; i++) {
+            chan = &D_0029A808.chan[D_0029A930[i]];
+            int old = chan->handle;
+
+            if (chan->status == 1) {
+                if (old < 0) {
+                    old = D_0029A808.chan[chan->masterchan].handle;
+                }
+                SNDstop(old);
+            }
+            chan->status = 1;
+            chan->timestamp = D_0029A808.audiotick;
+            chan->priority = priority;
+        }
+        D_0029A808.chan[D_0029A930[0]].voices[0] = D_0029A930[0];
+        D_0029A808.chan[D_0029A930[0]].handle = *handle;
+        D_0029A808.chan[D_0029A930[0]].masterchan = -1;
+        for (i = 1; i < found; i++) {
+            D_0029A808.chan[D_0029A930[0]].voices[i] = D_0029A930[i];
+            D_0029A808.chan[D_0029A930[i]].masterchan = D_0029A930[0];
+            D_0029A808.chan[D_0029A930[i]].handle = -1;
+        }
+    }
+    return result;
+}
+#endif
+
+INCLUDE_ASM("_Unknown/tu_00228D18", SNDVOICEI_free);
+#ifdef SKIP_ASM
+static inline void freevoice(CHANPUB* chan)
+{
+    chan->status = 0;
+    chan->patchkey = 0;
+    chan->timestamp = D_0029A808.audiotick;
+}
+
+// Frees a voice. The voices of a multi-key patch share a patch key: the master one is kept (status 2) until the
+// others have gone.
+extern "C" void SNDVOICEI_free(int voice)
+{
+    CHANPUB* chan = &D_0029A808.chan[voice];
+    int patchkey = chan->patchkey;
+    int count = 0;
+    int master = -1;
+
+    if (patchkey != 0) {
+        for (int i = 0; i < D_0029A808.voicestotal; i++) {
+            CHANPUB* other = &D_0029A808.chan[i];
+
+            if (other->patchkey == patchkey && other->handle >= 0 && other->status != 0) {
+                count++;
+                if (other->ismaster) {
+                    master = i;
+                }
+            }
+        }
+        chan = &D_0029A808.chan[voice];
+        if (count == 1) {
+            freevoice(chan);
+        } else if (D_0029A808.chan[master].status == 2 && voice != master && count == 2) {
+            freevoice(chan);
+            freevoice(&D_0029A808.chan[master]);
+        } else if (D_0029A808.chan[master].status == 1 && voice == master) {
+            D_0029A808.chan[master].status = 2;
+        } else {
+            freevoice(chan);
+        }
+    } else {
+        freevoice(chan);
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00228D18", SNDVOICEI_get);
+#ifdef SKIP_ASM
+extern "C" int SNDVOICEI_get(int handle)
+{
+    int voice;
 
-INCLUDE_ASM("_Unknown/tu_00228D18", func_00229388);
+    if (handle < 0 || (voice = handle & 0xFF) >= D_0029A808.voicestotal) {
+        return -8;
+    }
+    CHANPUB* chan = &D_0029A808.chan[voice];
+
+    if (chan->status == 0 || chan->handle != handle) {
+        voice = -8;
+    }
+    return voice;
+}
+#endif
+
+INCLUDE_ASM("_Unknown/tu_00228D18", SNDVOICEI_isreserved);
+#ifdef SKIP_ASM
+extern "C" int SNDVOICEI_isreserved(int voice, int count)
+{
+    return isreserved(voice, count);
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00228D18", iSNDcalcvol);
+#ifdef SKIP_ASM
+// A voice's volume: the patch, programmed, envelope and master volumes, then the volume LFO and the volume table.
+extern "C" void iSNDcalcvol(int key)
+{
+    CHANPUB* chan = &D_0029A808.chan[key];
+
+    chan->finalvol = chan->builtinvol * (chan->programmedVol >> 16) * (chan->envvol >> 16) * D_0029A808.mastervol /
+                     (127 * 127 * 127);
+    if (chan->pvollfo != 0) {
+        chan->finalvol = chan->finalvol * chan->pvollfo[chan->curvollfoentry] / 127;
+    }
+    if (chan->pvoltable != 0) {
+        chan->finalvol = chan->pvoltable[chan->finalvol];
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00228D18", iSNDcalcpitch);
+#ifdef SKIP_ASM
+// A voice's pitch: the detune (the initial detune plus the pitch bend and the pitch LFO, each scaled by its range)
+// becomes a linear pitch once and is cached; the final pitch is that times the programmed one.
+extern "C" void iSNDcalcpitch(int key)
+{
+    CHANPUB* chan = &D_0029A808.chan[key];
 
-INCLUDE_ASM("_Unknown/tu_00228D18", func_002295D8);
+    if (chan->detunepitch == 0) {
+        int detune = chan->initialdetune;
+
+        if (chan->bendrange != 0) {
+            signed char bend;
+
+            if (chan->pbendtable != 0) {
+                bend = chan->pbendtable[chan->pitchbend];
+            } else {
+                bend = chan->pitchbend;
+            }
+            detune += ((bend - 0x40) * chan->bendrange) >> 6;
+        }
+        if (chan->ppitchlfo != 0) {
+            detune += ((chan->ppitchlfo[chan->curpitchlfoentry] - 0x40) * chan->pitchlfodepth) >> 6;
+        }
+        chan->detunepitch = detunetolinear(detune);
+    }
+    chan->finalpitch = (chan->detunepitch * chan->progpitch) >> 12;
+}
+#endif
+
+INCLUDE_ASM("_Unknown/tu_00228D18", iSNDdetunetolinear);
+#ifdef SKIP_ASM
+// A detune in cents as a 4.12 pitch multiplier.
+extern "C" int iSNDdetunetolinear(int detune)
+{
+    return detunetolinear(detune);
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00228D18", iSNDpatchkey);
+#ifdef SKIP_ASM
+// Steps key over the voices of the patch that voice belongs to; 0 after the last.
+extern "C" int iSNDpatchkey(int voice, int* key)
+{
+    int patchkey = D_0029A808.chan[voice].patchkey;
 
-INCLUDE_ASM("_Unknown/tu_00228D18", func_00229740);
+    if (patchkey != 0) {
+        for (++*key; *key < D_0029A808.voicestotal; ++*key) {
+            CHANPUB* chan = &D_0029A808.chan[*key];
+
+            if (chan->patchkey == patchkey && chan->status == 1 && chan->handle >= 0) {
+                return 1;
+            }
+        }
+    } else if (*key < 0) {
+        *key = voice;
+        return 1;
+    }
+    return 0;
+}
+#endif
+
+INCLUDE_ASM("_Unknown/tu_00228D18", SNDI_getb);
+#ifdef SKIP_ASM
+// Reads a signed number of up to 4 bytes, the high one first.
+extern "C" int SNDI_getb(const void* src, int size)
+{
+    const unsigned char* p = static_cast<const unsigned char*>(src);
+    int value = 0;
+
+    for (int i = 0; i < size; i++) {
+        value = (value << 8) + *p++;
+    }
+    if (size == 1 && value >= 0x80) {
+        value -= 0x100;
+    } else if (size == 2 && value >= 0x8000) {
+        value -= 0x10000;
+    } else if (size == 3 && value >= 0x800000) {
+        value -= 0x1000000;
+    }
+    return value;
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00228D18", SNDI_parsetimbre);
+#ifdef SKIP_ASM
+// Unpacks the next timbre's tags into patch; returns whether another one follows.
+extern "C" int SNDI_parsetimbre(void** cursor, SNDIPATCHHEADER* patch)
+{
+    int val[38];     // the values of the common tags
+    void* ptr[38];   // and where their data is
+    int platval[34]; // the same for the platform tags, from 0x80
+    void* platptr[34];
+    SNDTAGINFO info;
+    int i;
 
-INCLUDE_ASM("_Unknown/tu_00228D18", func_00229CA0);
+    patch->ptimbre = info.ptag = static_cast<unsigned char*>(*cursor);
+    for (i = 0; i < 38; i++) {
+        ptr[i] = 0;
+    }
+    for (i = 0; i < 34; i++) {
+        platptr[i] = 0;
+    }
+    for (i = 0; i < 2; i++) {
+        patch->ptsdata[i] = 0;
+        patch->tsdatasize[i] = 0;
+    }
+    int more = 0;
+    val[1] = 0;
+    val[2] = 127;
+    val[3] = 0;
+    val[4] = 127;
+    val[6] = 0;
+    val[7] = 60;
+    val[8] = -1;
+    val[9] = 1;
+    val[10] = 0;
+    val[12] = 64;
+    val[13] = 0;
+    val[14] = 127;
+    val[15] = 0;
+    val[16] = 0;
+    val[17] = 0;
+    val[18] = 0;
+    val[19] = 0;
+    patch->numuserdata = 0;
+    val[23] = 0;
+    val[25] = reinterpret_cast<int>(D_0029AA38);
+    val[28] = 127;
+    val[29] = 0;
+    val[30] = 0;
+    val[31] = 0;
+    val[32] = 0;
+    val[33] = 0;
+    val[34] = 0;
+    val[35] = 0;
+    val[36] = 0;
+    val[37] = 1;
+    platval[0] = 0;
+    platval[2] = 1;
+    platval[4] = 22050;
+    platval[5] = 0;
+    platval[6] = -1;
+    platval[7] = -1;
+    platval[32] = 5;
+    platval[12] = 8;
+    platval[33] = 1;
+    platval[8] = 0;
+    platval[28] = 0;
+    platval[9] = 0;
+    platval[29] = 0;
+
+    while (SNDI_gettag(&info)) {
+        if (info.tagtype < 38) {
+            val[info.tagtype] = info.tagval;
+            ptr[info.tagtype] = info.tagptr;
+            if (info.tagtype == 20) {
+                patch->puserdata[patch->numuserdata] = info.tagptr;
+                patch->userdatasize[patch->numuserdata] = info.tagsize;
+                patch->numuserdata++;
+            }
+        } else if (static_cast<unsigned int>(info.tagtype - 0x80) < 34) {
+            platval[info.tagtype - 0x80] = info.tagval;
+            platptr[info.tagtype - 0x80] = info.tagptr;
+            if (info.tagtype == 0x98) {
+                patch->ptsdata[0] = info.tagptr;
+                patch->tsdatasize[0] = info.tagsize;
+            } else if (info.tagtype == 0x99) {
+                patch->ptsdata[1] = info.tagptr;
+                patch->tsdatasize[1] = info.tagsize;
+            }
+        } else if (info.tagtype == 0xFE) {
+            more = 1;
+            break;
+        }
+    }
+
+    patch->velmin = val[1];
+    patch->keymin = val[3];
+    patch->keymax = val[4];
+    patch->priority = val[6];
+    patch->basekey = val[7];
+    patch->releaseenvelope = val[8];
+    patch->numenvelopes = val[9];
+    patch->bendrange = val[10];
+    patch->pan = val[12];
+    patch->randpan = val[13];
+    patch->vol = val[14];
+    patch->randvol = val[15];
+    patch->detune = val[16];
+    patch->randdetune = val[17];
+    patch->velmax = val[2];
+    patch->pvoltable = static_cast<signed char*>(ptr[18]) + val[18];
+    patch->fxlevel0 = val[19];
+    patch->pbendtable = static_cast<signed char*>(ptr[23]) + val[23];
+    patch->penvelope = reinterpret_cast<ENVELOPE*>(static_cast<char*>(ptr[25]) + val[25]);
+    patch->initialenvvol = val[28];
+    patch->plfovol = static_cast<signed char*>(ptr[29]) + val[29];
+    patch->lfovollength = val[30];
+    patch->lfovolrand = val[31];
+    patch->plfopitch = static_cast<signed char*>(ptr[32]) + val[32];
+    patch->lfopitchlength = val[33];
+    patch->lfopitchdepth = val[34];
+    patch->lfopitchrand = val[35];
+    patch->masterranddetune = val[36];
+    patch->panmult = val[37];
+    patch->platformver = platval[0];
+    patch->numchan = platval[2];
+    patch->samplerep = platval[32];
+    patch->rendermode = platval[12];
+    patch->samplerate = platval[4];
+    patch->totalframes = platval[5];
+    patch->sustainstart = platval[6];
+    patch->sustainend = platval[7];
+    patch->paudioramaddr = static_cast<int*>(platptr[10]);
+    patch->sampleoffset[0] = platval[8];
+    patch->sampleoffset[1] = platval[9];
+    patch->Unknown88[0] = platval[28];
+    patch->Unknown88[1] = platval[29];
+    int modes = platval[33]; // the render modes as an older bank version gives them
+    if (modes != 1 && patch->rendermode == 8) {
+        patch->rendermode = 0;
+        if (modes & 1) {
+            patch->rendermode = 8;
+        }
+        if (modes & 2) {
+            patch->rendermode |= 4;
+        }
+        if (modes & 0x80) {
+            patch->rendermode |= 0x20;
+        }
+        if (modes & 0x40) {
+            patch->rendermode |= 0x40;
+        }
+    }
+    *cursor = info.ptag;
+    return more;
+}
+#endif
+
+INCLUDE_ASM("_Unknown/tu_00228D18", SNDBANKI_playtimbre);
+#ifdef SKIP_ASM
+// Sets a voice up for one timbre and starts it, trying each render mode of the patch until one plays. Returns the
+// handle, or -9.
+extern "C" int SNDBANKI_playtimbre(int bhandle, int patnum, void* bank, SNDPLAYOPTS* options,
+                                   SNDIPATCHHEADER* patch, int keynum, int velocity, int detune)
+{
+    int first;
+    int end;
+    int handle = -9;
+    int index;
+    int vol = options->vol;
+    int bend = options->bend;
+    int fxlevel = options->fxlevel0;
+    int progpan = options->Unknown04;
+    int pan = patch->pan;
+    int rendermode;
+    int i;
+
+    if (patch->randpan != 0) {
+        pan += randrange(patch->randpan);
+    }
+    if (pan > 127) {
+        pan = 127;
+    } else if (pan < 0) {
+        pan = 0;
+    }
+    index = 0;
+    while ((rendermode = SNDI_validrendermode(&index, patch)) != 0) {
+        SNDPLATFORM_getvoicerange(rendermode, &first, &end);
+        int voice = SNDVOICEI_alloc(patch->numchan, patch->priority, &handle, first, end);
+
+        if (voice < 0) {
+            continue;
+        }
+        CHANPUB* chan = &D_0029A808.chan[voice];
+
+        chan->panmult = patch->panmult;
+        chan->initialdetune = patch->detune;
+        chan->initialdetune -= (patch->basekey - keynum) * 100;
+        if (detune != 0) {
+            chan->initialdetune += detune;
+        }
+        if (patch->randdetune != 0) {
+            chan->initialdetune += randrange(patch->randdetune);
+        }
+        chan->pvoltable = patch->pvoltable;
+        chan->pbendtable = patch->pbendtable;
+        chan->programmedVol = vol << 16;
+        chan->fadePer100Hz = 0;
+        chan->progpan = progpan;
+
+        int moved = progpan;
+        if (chan->panmult != 1) {
+            moved = (moved - 64) * chan->panmult + 64;
+        }
+        int finalpan = pan + moved - 64;
+        if (finalpan < 0) {
+            finalpan = 0;
+        } else if (finalpan > 127) {
+            finalpan = 127;
+        }
+        int level = patch->vol;
+        if (patch->randvol != 0) {
+            level += randrange(patch->randvol);
+        }
+        if (level > 127) {
+            level = 127;
+        }
+        if (level < 0) {
+            level = 0;
+        }
+        chan->builtinpan = pan;
+        chan->builtinvol = level * velocity / 127;
+        chan->pitchbend = bend;
+        chan->bendrange = patch->bendrange * 100;
+        chan->paenvelope = patch->penvelope;
+        chan->curenvelope = 0;
+        chan->envvol = patch->initialenvvol << 16;
+        chan->numenvelopes = patch->numenvelopes;
+        chan->releaseenvelope = patch->releaseenvelope;
+        chan->envduration = chan->paenvelope->duration;
+        if (chan->envduration < 0) {
+            chan->envduration = 0x7FFFFFFF;
+        }
+        chan->envpertick = ((chan->paenvelope->targetvol << 16) - chan->envvol) / chan->envduration;
+        chan->pvollfo = patch->plfovol;
+        chan->ppitchlfo = patch->plfopitch;
+        chan->vollfolength = patch->lfovollength;
+        chan->pitchlfolength = patch->lfopitchlength;
+        chan->pitchlfodepth = patch->lfopitchdepth;
+        chan->curvollfoentry = 0;
+        if (patch->lfovolrand != 0) {
+            chan->curvollfoentry = iSNDrandom() % patch->lfovolrand;
+        }
+        chan->curpitchlfoentry = 0;
+        if (patch->lfopitchrand != 0) {
+            chan->curpitchlfoentry = iSNDrandom() % patch->lfopitchlength;
+        }
+        chan->timemult = options->timemult;
+        chan->detunepitch = 0;
+        chan->progpitch = options->pitchmult;
+        iSNDcalcpitch(voice);
+        chan->progfxlevel = fxlevel;
+        chan->Unknown40 = patch->fxlevel0;
+        SNDI_calcfxlevel(0, voice);
+        iSNDcalcvol(voice);
+        chan->bhandle = bhandle;
+        chan->patnum = patnum;
+
+        int azimuth;
+        int elevation;
+        if (options->Unknown03 != 0) {
+            azimuth = options->azimuth;
+            elevation = options->elevation;
+        } else {
+            azimuth = ((finalpan - 64) << 8) & 0xFFFF;
+            elevation = 0;
+        }
+        chan->elevation = elevation;
+        chan->azimuth = azimuth;
+        if (SNDPLATFORM_playtimbre(patch, rendermode, bank, voice, options->timemult, options->pad2,
+                                   options->lowpasscutoff, options->highpasscutoff) >= 0) {
+            return handle;
+        }
+        for (i = 0; i < patch->numchan; i++) {
+            SNDVOICEI_free(D_0029A808.chan[voice].voices[i]);
+        }
+        handle = -9;
+    }
+    return handle;
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00228D18", SNDBANKI_playpatch);
+#ifdef SKIP_ASM
+// Plays every timbre of a patch that takes the key and velocity. The ones still playing share a patch key, the last
+// being the master. Returns the last handle, or a negative error.
+extern "C" int SNDBANKI_playpatch(BANKVER5* bank, void* patchdata, int bhandle, int patnum, SNDPLAYOPTS* options)
+{
+    SNDIPATCHHEADER header;
+    int handles[12];
+    int count = 0;
+    CHANPUB* chan = 0;
+    int result = -9;
+    int randomized = 0;
+    int detune = 0;
+    int i;
+    int more;
+    int voice;
+    TAGGEDPATCH* patch = static_cast<TAGGEDPATCH*>(patchdata);
+    void* timbres;
+    void* base = bank;
 
-INCLUDE_ASM("_Unknown/tu_00228D18", func_0022A3D8);
+    if (patch == 0) {
+        return -8;
+    }
+    if (base == 0) {
+        base = patch;
+    }
+    timbres = patch + 1;
+    int keynum = options->keynum;
+    int velocity = options->velocity;
+
+    SNDSYS_entercritical();
+    int patchkey = SNDBANKI_findfreekey();
+    do {
+        more = SNDI_parsetimbre(&timbres, &header);
+        if (!randomized) {
+            if (header.masterranddetune != 0) {
+                detune = randrange(header.masterranddetune);
+            }
+            randomized = 1;
+        }
+        if (velocity >= header.velmin && velocity <= header.velmax && keynum >= header.keymin &&
+            keynum <= header.keymax) {
+            result = SNDBANKI_playtimbre(bhandle, patnum, base, options, &header, keynum, velocity, detune);
+            if (result < 0) {
+                break;
+            }
+            handles[count++] = result;
+            SNDBANKI_userdatacallback(&header, 1);
+        }
+    } while (more);
+    if (count != 0) {
+        if (count == 1) {
+            voice = SNDVOICEI_get(handles[0]);
+            if (voice >= 0) {
+                chan = &D_0029A808.chan[voice];
+                chan->ismaster = 0;
+                chan->patchkey = 0;
+            }
+        } else {
+            for (i = 0; i < count; i++) {
+                voice = SNDVOICEI_get(handles[i]);
+                if (voice >= 0) {
+                    chan = &D_0029A808.chan[voice];
+                    chan->ismaster = 0;
+                    chan->patchkey = patchkey;
+                }
+            }
+            chan->ismaster = 1;
+        }
+        SNDSYS_leavecritical();
+        return result;
+    }
+    SNDSYS_leavecritical();
+    for (i = 0; i < count; i++) {
+        SNDstop(handles[i]);
+    }
+    return result;
+}
+#endif
+
+INCLUDE_ASM("_Unknown/tu_00228D18", SNDBANKI_findfreekey);
+#ifdef SKIP_ASM
+// Steps the patch key to a nonzero one that no playing voice has and returns it.
+extern "C" int SNDBANKI_findfreekey(void)
+{
+    D_0029AA40[0]++;
+    if (D_0029AA40[0] == 0) {
+        D_0029AA40[0]++;
+    }
+    for (int i = 0; i < D_0029A808.voicestotal; i++) {
+        CHANPUB* chan = &D_0029A808.chan[i];
+
+        if (chan->status != 0 && chan->patchkey == D_0029AA40[0]) {
+            return SNDBANKI_findfreekey();
+        }
+    }
+    return D_0029AA40[0];
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00228D18", SNDI_patchtohdr);
+#ifdef SKIP_ASM
+// Reads a patch's sample format, attributes and description from its tags.
+extern "C" void SNDI_patchtohdr(void* data, SNDSAMPLEFORMAT* format, SNDSAMPLEATTR* attr, SNDSAMPLEDESC* desc)
+{
+    TAGGEDPATCH* patch = static_cast<TAGGEDPATCH*>(data);
+    SNDTAGINFO info;
+    int vals[2];
+    int n;
+    int flags;
+    int modes; // the render modes as an older bank version gives them
+    int ch;
+    int i;
+
+    memset(vals, 0, sizeof(vals));
+    n = 0;
+    flags = 8;
+    modes = 1;
+    for (i = 0; i < 2; i++) {
+        attr->ptsdata[i] = 0;
+        attr->tsdatasize[i] = 0;
+    }
+    SND_attrsetdef(attr);
+    format->channels = 1;
+    format->samplerep = 5;
+    info.ptag = reinterpret_cast<unsigned char*>(patch + 1);
+    format->samplerate = 22050;
+    desc->totalframes = 0;
+    while (SNDI_gettag(&info)) {
+        if (info.tagtype == 160) {
+            format->samplerep = info.tagval;
+        } else if (info.tagtype == 156) {
+            vals[0] = info.tagval;
+        } else if (info.tagtype == 157) {
+            vals[1] = info.tagval;
+        } else if (info.tagtype == 152) {
+            attr->ptsdata[0] = SNDMEMI_allocz(info.tagsize);
+            memcpy(attr->ptsdata[0], info.tagptr, info.tagsize);
+            attr->tsdatasize[0] = info.tagsize;
+        } else if (info.tagtype == 153) {
+            attr->ptsdata[1] = SNDMEMI_allocz(info.tagsize);
+            memcpy(attr->ptsdata[1], info.tagptr, info.tagsize);
+            attr->tsdatasize[1] = info.tagsize;
+        } else if (info.tagtype == 0x80) {
+            attr->platformver = info.tagval;
+        } else if (info.tagtype == 130) {
+            format->channels = info.tagval;
+        } else if (info.tagtype == 132) {
+            format->samplerate = info.tagval;
+        } else if (info.tagtype == 133) {
+            desc->totalframes = info.tagval;
+        } else if (info.tagtype == 19) {
+            attr->fxlevel0 = info.tagval;
+        } else if (info.tagtype == 10) {
+            attr->bendrange = info.tagval;
+        } else if (info.tagtype == 6) {
+            attr->priority = info.tagval;
+        } else if (info.tagtype == 140) {
+            flags = info.tagval;
+        } else if (info.tagtype == 161) {
+            modes = info.tagval;
+        } else if (info.tagtype == 20) {
+            attr->puserdata[n] = info.tagptr;
+            attr->userdatasize[n] = info.tagsize;
+            n++;
+        }
+    }
+    if (modes != 1 && flags == 8) {
+        flags = 0;
+        if (modes & 1) {
+            flags = 8;
+        }
+        if (modes & 2) {
+            flags |= 4;
+        }
+        if (modes & 0x80) {
+            flags |= 0x20;
+        }
+        if (modes & 0x40) {
+            flags |= 0x40;
+        }
+    }
+    attr->rendermode = flags;
+    for (ch = 0; ch < format->channels; ch++) {
+        attr->azimuth[ch] = vals[ch];
+        if (!(format->channels == 2 && D_0029A808.sso.set.outputchannels == 2)) {
+            attr->azimuth[ch] = vals[ch] + D_0029A808.srcchancfg3d[format->channels - 1][ch];
+        }
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00228D18", func_0022A770);
+#ifdef SKIP_ASM
+// Builds the table of how loud each output channel is for each of 256 azimuths, from where the speakers are.
+extern "C" void func_0022A770(void)
+{
+    int count;
+    int i;
+
+    for (i = 0; i < 256; i++) {
+        int azimuth = i << 8;
+
+        if (D_0029A808.sso.set.outputchannels == 1) {
+            D_0029AA48[i][0] = 127;
+            continue;
+        }
+        signed char* out = &D_0029AA48[i][0];
+        int ch;
+
+        for (ch = 0; ch < D_0029A808.sso.set.outputchannels; ch++) {
+            out[ch] = 0;
+        }
+        count = D_0029A808.sso.set.outputchannels;
+        const unsigned short* speaker =
+            reinterpret_cast<const unsigned short*>(reinterpret_cast<const char*>(&D_0029A808) + 0x34) + count * 2;
+        if (azimuth <= speaker[0]) {
+            // between the last speaker and the first, below the first
+            int near = speaker[0] - azimuth;
+            int far = azimuth + 0x10000 - speaker[count - 1];
+
+            out[0] = func_0022AAD8(far * 127 / (near + far));
+            out[count - 1] = func_0022AAD8(near * 127 / (near + far));
+        } else if (azimuth >= speaker[count - 1]) {
+            // the same gap, above the last
+            int far = azimuth - speaker[count - 1];
+            int near = speaker[0] + 0x10000 - azimuth;
+
+            out[0] = func_0022AAD8(far * 127 / (near + far));
+            out[count - 1] = func_0022AAD8(near * 127 / (near + far));
+        } else {
+            for (ch = 0; ch < count; ch++) {
+                if (azimuth >= speaker[ch] && speaker[ch + 1] >= azimuth) {
+                    int below = azimuth - speaker[ch];
+                    int above = speaker[ch + 1] - azimuth;
+
+                    out[ch] = func_0022AAD8(above * 127 / (below + above));
+                    out[ch + 1] = func_0022AAD8(below * 127 / (below + above));
+                }
+            }
+        }
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00228D18", func_0022AA80);
+#ifdef SKIP_ASM
+// The level of each output channel for an azimuth.
+extern "C" void func_0022AA80(int azimuth, signed char* levels)
+{
+    int index = azimuth >> 8;
+
+    for (int i = 0; i < D_0029A808.sso.set.outputchannels; i++) {
+        levels[i] = D_0029AA48[index][i];
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00228D18", func_0022AAD8);
+#ifdef SKIP_ASM
+extern "C" int func_0022AAD8(int level)
+{
+    return level + (level - level * level / 127);
+}
+#endif

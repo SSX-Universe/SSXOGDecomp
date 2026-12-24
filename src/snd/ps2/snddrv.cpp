@@ -14,7 +14,7 @@ INCLUDE_ASM("snd/ps2/snddrv", SNDPLATFORM_set3dpos);
 
 INCLUDE_ASM("snd/ps2/snddrv", SNDPLATFORM_asyncresolvetimbre);
 
-INCLUDE_ASM("snd/ps2/snddrv", func_0022CCA8);
+INCLUDE_ASM("snd/ps2/snddrv", SNDPLATFORM_playtimbre);
 
 INCLUDE_ASM("snd/ps2/snddrv", SNDPLATFORM_download);
 

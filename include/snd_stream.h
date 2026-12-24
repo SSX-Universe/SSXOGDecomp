@@ -29,8 +29,17 @@ struct SNDSAMPLEFORMAT {
 
 // Sample attributes (0x40 bytes in this game).
 struct SNDSAMPLEATTR {
-    /* 0x00 */ char Unknown00[0x10];
-    /* 0x10 */ void* ptsdata[4];
+    /* 0x00 */ char Unknown00[2];
+    /* 0x02 */ unsigned char priority;
+    /* 0x03 */ char Unknown03[2];
+    /* 0x05 */ signed char fxlevel0;
+    /* 0x06 */ signed char bendrange;
+    /* 0x07 */ unsigned char platformver;
+    /* 0x08 */ unsigned char rendermode;
+    /* 0x09 */ char Unknown09[3];
+    /* 0x0C */ unsigned short azimuth[2];
+    /* 0x10 */ void* ptsdata[2];
+    /* 0x18 */ int tsdatasize[2];
     /* 0x20 */ void* puserdata[4];
     /* 0x30 */ int userdatasize[4];
 };

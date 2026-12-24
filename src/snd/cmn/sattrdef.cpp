@@ -1,5 +1,5 @@
 #include "common.h"
 
-INCLUDE_ASM("snd/cmn/sattrdef", func_0022EB20);
+INCLUDE_ASM("snd/cmn/sattrdef", SND_attrsetdef);
 
-INCLUDE_ASM("snd/cmn/sattrdef", func_0022EBB0);
+INCLUDE_ASM("snd/cmn/sattrdef", SNDI_calcfxlevel);

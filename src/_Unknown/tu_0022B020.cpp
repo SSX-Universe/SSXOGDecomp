@@ -26,7 +26,7 @@ INCLUDE_ASM("_Unknown/tu_0022B020", SNDI_mutexlock);
 
 INCLUDE_ASM("_Unknown/tu_0022B020", SNDPLATFORM_restore);
 
-INCLUDE_ASM("_Unknown/tu_0022B020", func_0022C258);
+INCLUDE_ASM("_Unknown/tu_0022B020", SNDPLATFORM_getvoicerange);
 
 INCLUDE_ASM("_Unknown/tu_0022B020", func_0022C2A0);
 

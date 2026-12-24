@@ -1,6 +1,6 @@
 #include "common.h"
 
-INCLUDE_ASM("_Unknown/tu_0022AB00", func_0022AB00);
+INCLUDE_ASM("_Unknown/tu_0022AB00", iSNDrandom);
 
 INCLUDE_ASM("_Unknown/tu_0022AB00", func_0022ABF0);
 
