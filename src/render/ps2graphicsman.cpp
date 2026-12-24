@@ -1953,7 +1953,65 @@ void cUnknown2913B0::func_001CA890(const t4Vector& position, const t2Vector& siz
 }
 #endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001CAD78);
+INCLUDE_ASM("render/ps2graphicsman", func_001CAD78__14cUnknown2913B0PCiPCf);
+#ifdef SKIP_ASM
+// 50%: how the scratchpad is addressed and how the three screen words are widened differ.
+// Fills a rectangle (x, y, width, height) of the frame buffer being drawn with a colour, through packets built in
+// the scratchpad and sent at once.
+void cUnknown2913B0::func_001CAD78(const int* rect, const float* colour)
+{
+    FlushCache(0);
+    while (*reinterpret_cast<volatile int*>(0x10009000) & 0x100) {
+    }
+    while (*reinterpret_cast<volatile int*>(0x1000A000) & 0x100) {
+    }
+    while (*reinterpret_cast<volatile int*>(0x10003C00) & 0x1F000003) {
+    }
+    while ((*reinterpret_cast<volatile unsigned long*>(0x12001000) & 0xC000) != 0x4000) {
+    }
+    *reinterpret_cast<unsigned long*>(0x70000000) = 0x1000000000008003UL;
+    *reinterpret_cast<unsigned long*>(0x70000008) = 0xE;
+    *reinterpret_cast<unsigned long*>(0x70000018) = 0x4C; // FRAME_1
+    *reinterpret_cast<unsigned long*>(0x70000020) = 0x30000;
+    *reinterpret_cast<unsigned long*>(0x70000028) = 0x47; // TEST_1
+    *reinterpret_cast<unsigned long*>(0x70000010) = *reinterpret_cast<unsigned int*>(&Unknown27C)
+                | (static_cast<unsigned long>(*reinterpret_cast<unsigned int*>(&Unknown258)) << 16)
+                | (static_cast<unsigned long>(*reinterpret_cast<unsigned int*>(&Unknown248)) << 24);
+    *reinterpret_cast<unsigned long*>(0x70000030) = (0x80UL << 32) | 0x44;
+    *reinterpret_cast<unsigned long*>(0x70000038) = 0x42; // ALPHA_1
+    sendGifDma(reinterpret_cast<void*>(0x70000000), 4, 6);
+
+    *reinterpret_cast<unsigned long*>(0x70000000) = 0x4400000000008001UL;
+    *reinterpret_cast<unsigned long*>(0x70000008) = 0x5510; // RGBAQ, XYZ2, XYZ2
+    *reinterpret_cast<unsigned long*>(0x70000010) = 0x46;   // a blended sprite
+    float one = 1.0f;
+    *reinterpret_cast<unsigned long*>(0x70000018) = static_cast<unsigned long>(EA::Math::floatToInt(colour[0] * 128.0f))
+                | (static_cast<unsigned long>(EA::Math::floatToInt(colour[1] * 128.0f)) << 8)
+                | (static_cast<unsigned long>(EA::Math::floatToInt(colour[2] * 128.0f)) << 16) | 0x80000000UL
+                | (static_cast<unsigned long>(*reinterpret_cast<int*>(&one)) << 32);
+    *reinterpret_cast<unsigned long*>(0x70000020) = static_cast<unsigned long>(EA::Math::floatToInt(
+                    rect[0] * 16.0f + 32768.0f - static_cast<unsigned int>(Unknown240) * 8.0f))
+                | (static_cast<unsigned long>(EA::Math::floatToInt(
+                       rect[1] * 16.0f + 32768.0f - static_cast<unsigned int>(Unknown244) * 8.0f))
+                   << 16)
+                | (1UL << 32);
+    *reinterpret_cast<unsigned long*>(0x70000028) = static_cast<unsigned long>(EA::Math::floatToInt(
+                    (rect[0] + rect[2]) * 16.0f + 32768.0f - static_cast<unsigned int>(Unknown240) * 8.0f))
+                | (static_cast<unsigned long>(EA::Math::floatToInt(
+                       (rect[1] + rect[3]) * 16.0f + 32768.0f - static_cast<unsigned int>(Unknown244) * 8.0f))
+                   << 16)
+                | (1UL << 32);
+    sendGifDma(reinterpret_cast<void*>(0x70000000), 3, 6);
+
+    *reinterpret_cast<unsigned long*>(0x70000000) = 0x1000000000008001UL;
+    *reinterpret_cast<unsigned long*>(0x70000008) = 0xE;
+    *reinterpret_cast<unsigned long*>(0x70000018) = 0x4C;
+    *reinterpret_cast<unsigned long*>(0x70000010) = *reinterpret_cast<unsigned int*>(&Unknown278)
+                | (static_cast<unsigned long>(*reinterpret_cast<unsigned int*>(&Unknown258)) << 16)
+                | (static_cast<unsigned long>(*reinterpret_cast<unsigned int*>(&Unknown248)) << 24);
+    sendGifDma(reinterpret_cast<void*>(0x70000000), 2, 6);
+}
+#endif
 
 INCLUDE_ASM("render/ps2graphicsman", func_001CB238__14cUnknown2913B0ii);
 #ifdef SKIP_ASM

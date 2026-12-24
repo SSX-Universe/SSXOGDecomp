@@ -3266,6 +3266,7 @@ func_001C94B0__14cUnknown2913B0iii = 0x001C94B0; // type:func
 func_001CA2F8__14cUnknown2913B0iPCi = 0x001CA2F8; // type:func
 func_001CA700__14cUnknown2913B0iPCii = 0x001CA700; // type:func
 func_001CA890__14cUnknown2913B0RC8t4VectorRC8t2VectorT2T2RC5tARGB = 0x001CA890; //type:func
+func_001CAD78__14cUnknown2913B0PCiPCf = 0x001CAD78; //type:func
 func_001CB238__14cUnknown2913B0ii = 0x001CB238; //type:func
 func_001CB3D8__14cUnknown2913B0 = 0x001CB3D8; // type:func
 func_001CB4E8__14cUnknown2913B0 = 0x001CB4E8; // type:func
