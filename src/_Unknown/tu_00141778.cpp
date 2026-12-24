@@ -76,6 +76,27 @@ tquat func_00217F58(const tquat& from, const tquat& to, float amount);
 void func_0010F4D8(cBoarder* rider) asm("func_0010F4D8");
 int func_00110940(cBoarder* rider) asm("func_00110940");
 
+// The inverse rotation in line, the form this game's tquat::xform has (math/quat.h's invxform calls out of line).
+static inline t4Vector unrotate(const tquat& q, const t4Vector& v)
+{
+    ASSERT(v.Vector.W == 0.0f);
+    const t3Vector& axis = q.imaginary();
+    const t3Vector& p = reinterpret_cast<const t3Vector&>(v);
+    t3Vector cross = axis % p;
+    t3Vector cross2 = axis % cross;
+    return t4Vector(p - (q.W + q.W) * cross + 2.0f * cross2, 0.0f);
+}
+
+extern "C" unsigned int func_001503F8(cUnknown151980* player);
+// One entry of the animation banks' table (_Unknown/tu_00145CC8.h, which doesn't go with ai/asyncbigfile.h).
+class tUnknownAnimEntry {
+public:
+    char* func_001466F8(int index);
+
+    char Unknown00[0x10];
+};
+extern tUnknownAnimEntry D_002795B8[];
+
 struct tWipeOutHit {
     t4Vector Pos;
     t4Vector Direct;
@@ -358,14 +379,15 @@ void cWipeOutMotion::func_00142F28()
 #endif
 
 INCLUDE_ASM("_Unknown/tu_00141778", func_001430F8__14cWipeOutMotionfP14tIntersectInfo);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+#ifdef SKIP_ASM
+// Moves the body on by a time: gravity, damping and (early on) a pull towards the path, then puts the rider on it.
 void cWipeOutMotion::func_001430F8(float time, tIntersectInfo* info)
 {
     t4Vector centre = func_00142BE8();
     float damping = 0.5f;
     t4Vector force = t4Vector(0.0f, 0.0f, -1900.8359f / Unknown70.getInvM(), 0.0f) - damping * Unknown70.getP();
     t4Vector torque = t4Vector(0.0f, 0.0f, 0.0f, 0.0f) - damping * Unknown70.getL();
-    if (Unknown08 < 0.15f) {
+    if (cWipeoutMotionState::Unknown08 < 0.15f) {
         t4Vector toPath = Unknown350 - centre;
         toPath = !(toPath - Unknown2A0 * (toPath * Unknown2A0));
         force += 600.0f / Unknown70.getInvM() * toPath;
@@ -374,11 +396,12 @@ void cWipeOutMotion::func_001430F8(float time, tIntersectInfo* info)
     Unknown70.updateImplicit();
     func_001435F0(time, info);
     t4Vector offset =
-        Unknown170.invxform(t4Vector(centre.Vector.X, centre.Vector.Y, centre.Vector.Z, 1.0f) - Unknown140);
+        unrotate(Unknown170, t4Vector(centre.Vector.X, centre.Vector.Y, centre.Vector.Z, 1.0f) - Unknown140);
     Unknown170 = Unknown70.Pose.Q;
     Unknown140 = Unknown70.Pose.P - Unknown170.xform(offset);
     Unknown150 = Unknown70.Vel;
-    func_00129008();
+    Unknown160 = ~Unknown150;
+    func_00112BD8();
 }
 #endif
 
@@ -541,85 +564,88 @@ void cWipeOutMotion::func_00144240(cRollerNode* roller)
 #endif
 
 INCLUDE_ASM("_Unknown/tu_00141778", func_001446B8__14cWipeOutMotion);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+#ifdef SKIP_ASM
 // Starts the animation for getting up. It depends on how he lies to the point he is to face; the rotation and the
 // place are changed so that he doesn't jump.
 void cWipeOutMotion::func_001446B8()
 {
     const float limit = 0.70710677f;
-    t4Vector pivot(Unknown79C.Unknown24[Unknown79C.Unknown3D3C[0]].getUnknown108(), 0.0f);
+    const tRiderRootView* root = reinterpret_cast<const tRiderRootView*>(static_cast<cBoarder*>(this));
+    t4Vector pivot(root->Unknown473C * root->Unknown472C, 0.0f);
     t4Vector before = Unknown170.xform(pivot);
     t4Vector ahead = !(Unknown360 - Unknown140);
     float side = Unknown1A0 * ahead;
     float front = Unknown190 * ahead;
-    if (Unknown46C0.func_001512F0(0) == 0x2DD) {
-        func_00128E90(Unknown190, 1.5707964f);
+    if (reinterpret_cast<cUnknown151980*>(Unknown6CF4)->Unknown08 == 0x7A) {
+        func_001129E8(Unknown190, 1.5707964f);
         if (side > limit) {
-            Unknown46C0.func_001514E0(0x24E, 0, 5);
+            func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x8E, 0, 5);
         } else if (front > limit) {
-            if (Unknown464->Unknown40 && Unknown420 == 2) {
-                func_00128E90(Unknown1A0, 1.5707964f);
-                Unknown46C0.setHeadingOffset(0.0f);
+            if (reinterpret_cast<tRiderEntryView*>(Unknown464)->Unknown28 && Unknown420 == 2) {
+                func_001129E8(Unknown1A0, 1.5707964f);
+                reinterpret_cast<cUnknown151980*>(Unknown6CF4)->setHeadingOffset(0.0f);
                 Unknown1B4 = 0;
             } else {
-                func_00128E90(Unknown1A0, -1.5707964f);
-                Unknown46C0.setHeadingOffset(3.1415927f);
+                func_001129E8(Unknown1A0, -1.5707964f);
+                reinterpret_cast<cUnknown151980*>(Unknown6CF4)->setHeadingOffset(3.1415927f);
                 Unknown1B4 = 1;
             }
             if (Unknown420 == 2) {
-                Unknown46C0.func_001514E0(0x253, 0, 5);
+                func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x93, 0, 5);
             } else {
-                Unknown46C0.setUnknown014(1);
-                Unknown46C0.func_001514E0(0x24F, 0, 5);
+                reinterpret_cast<cUnknown151980*>(Unknown6CF4)->Unknown0C = 1;
+                func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x8F, 0, 5);
             }
         } else if (side < -limit) {
-            func_00128E90(Unknown1A0, 3.1415927f);
-            Unknown46C0.func_001514E0(0x24D, 0, 5);
+            func_001129E8(Unknown1A0, 3.1415927f);
+            func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x8D, 0, 5);
         } else {
-            if (Unknown464->Unknown40 && Unknown420 == 2) {
-                func_00128E90(Unknown1A0, -1.5707964f);
+            if (reinterpret_cast<tRiderEntryView*>(Unknown464)->Unknown28 && Unknown420 == 2) {
+                func_001129E8(Unknown1A0, -1.5707964f);
             } else {
-                func_00128E90(Unknown1A0, 1.5707964f);
+                func_001129E8(Unknown1A0, 1.5707964f);
             }
-            Unknown46C0.func_001514E0(0x24F, 0, 5);
+            func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x8F, 0, 5);
         }
     } else {
-        func_00128E90(Unknown190, -1.5707964f);
+        func_001129E8(Unknown190, -1.5707964f);
         if (side > limit) {
-            func_00128E90(Unknown1A0, 3.1415927f);
-            Unknown46C0.func_001514E0(0x24A, 0, 5);
+            func_001129E8(Unknown1A0, 3.1415927f);
+            func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x8A, 0, 5);
         } else if (front > limit) {
-            if (Unknown464->Unknown40 && Unknown420 == 2) {
-                func_00128E90(Unknown1A0, 1.5707964f);
-                Unknown46C0.setHeadingOffset(0.0f);
+            if (reinterpret_cast<tRiderEntryView*>(Unknown464)->Unknown28 && Unknown420 == 2) {
+                func_001129E8(Unknown1A0, 1.5707964f);
+                reinterpret_cast<cUnknown151980*>(Unknown6CF4)->setHeadingOffset(0.0f);
                 Unknown1B4 = 0;
             } else {
-                func_00128E90(Unknown1A0, -1.5707964f);
-                Unknown46C0.setHeadingOffset(3.1415927f);
+                func_001129E8(Unknown1A0, -1.5707964f);
+                reinterpret_cast<cUnknown151980*>(Unknown6CF4)->setHeadingOffset(3.1415927f);
                 Unknown1B4 = 1;
             }
             if (Unknown420 == 2) {
-                Unknown46C0.func_001514E0(0x252, 0, 5);
+                func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x92, 0, 5);
             } else {
-                Unknown46C0.setUnknown014(1);
-                Unknown46C0.func_001514E0(0x24C, 0, 5);
+                reinterpret_cast<cUnknown151980*>(Unknown6CF4)->Unknown0C = 1;
+                func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x8C, 0, 5);
             }
         } else if (side < -limit) {
-            Unknown46C0.func_001514E0(0x24B, 0, 5);
+            func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x8B, 0, 5);
         } else {
-            if (Unknown464->Unknown40 && Unknown420 == 2) {
-                func_00128E90(Unknown1A0, -1.5707964f);
+            if (reinterpret_cast<tRiderEntryView*>(Unknown464)->Unknown28 && Unknown420 == 2) {
+                func_001129E8(Unknown1A0, -1.5707964f);
             } else {
-                func_00128E90(Unknown1A0, 1.5707964f);
+                func_001129E8(Unknown1A0, 1.5707964f);
             }
-            Unknown46C0.func_001514E0(0x24C, 0, 5);
+            func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x8C, 0, 5);
         }
     }
-    t4Vector moved = Unknown46C0.func_0015FA40(0);
+    unsigned int clip = func_001503F8(reinterpret_cast<cUnknown151980*>(Unknown6CF4));
+    tUnknownAnimEntry* bank = D_002795B8 + (clip & 0x3F);
+    t4Vector moved(*reinterpret_cast<const t3Vector*>(bank->func_001466F8((clip & 0xFFFF) >> 6)), 0.0f);
     t4Vector after = Unknown170.xform(moved);
     Unknown140 += before - after;
-    func_0011F610(6);
-    func_0011F608(0x14);
+    func_0010B340(6);
+    func_0010B330(0x15);
 }
 #endif
 
