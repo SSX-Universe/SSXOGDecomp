@@ -5,6 +5,14 @@
 #include "sound/soundsys.h"
 #include "math/quat.h"
 #include "bxassert.h"
+#include "ai/riderplayer.h"
+#include "ai/riderscore.h"
+#include "sound/bxaudio.h"
+#include "ai/ai.h"
+
+#ifdef SKIP_ASM
+void func_00150460(cUnknown151980* player);
+#endif
 
 #if 0 // SSX Tricky's source: does not compile against this game's headers yet
 // SSX Tricky's update__17cGate2BaseControlRC11tControlCmd (_Unknown/tu_00105DC0): no function of this game is paired with it
@@ -94,6 +102,51 @@ void cGateAnticipateControl::loseFocus(int next)
 #endif
 
 INCLUDE_ASM("_Unknown/tu_0013AA78", update__18cNaturalAirControlRC11tControlCmd);
+#ifdef SKIP_ASM
+void cNaturalAirControl::update(const tControlCmd& cmd)
+{
+    int animation = reinterpret_cast<cUnknown151980*>(Unknown6CF4)->Unknown08;
+    if (animation == 0x53) {
+        Unknown208.set(1.0f);
+    } else {
+        func_001112F8(cmd.NaturalAirCmd.getUnknown2());
+    }
+    int flag = cmd.NaturalAirCmd.Unknown0;
+    if (Unknown1FC.X == 0.0f && Unknown214.X == 0.0f && Unknown220.X == 0.0f && Unknown22C.X == 0.0f) {
+        if (cmd.NaturalAirCmd.getUnknown8() != 0.0f || Unknown208.X < 0.5f || flag) {
+            if (animation != 0x53) {
+                Unknown1F0.set(1.0f - Unknown208.X);
+                if (Unknown57B0.getUnknown44() > 0.35f) {
+                    func_00150460(reinterpret_cast<cUnknown151980*>(Unknown6CF4));
+                }
+                func_0010B330(0x13);
+            }
+        }
+    } else if (flag) {
+        Unknown214.RateSlide(0.0f, 4.0f);
+        Unknown220.RateSlide(0.0f, 4.0f);
+        Unknown22C.RateSlide(0.0f, 4.0f);
+    } else if (Unknown214.Z == 0.0f) {
+        Unknown214.RateSlide(0.0f, 4.0f);
+        if (Unknown220.X != 0.0f && cmd.NaturalAirCmd.getUnknown14() == 0.0f) {
+            Unknown220.RateSlide(0.0f, 4.0f);
+        }
+        if (Unknown22C.X != 0.0f && cmd.NaturalAirCmd.getUnknown20() == 0.0f) {
+            Unknown22C.RateSlide(0.0f, 4.0f);
+        }
+    } else {
+        func_001110F0(cmd.NaturalAirCmd.getUnknown8());
+        if (EA::Math::fAbs(cNaturalAirControlState::Unknown08) <= EA::Math::fAbs(Unknown214.X)) {
+            Unknown214.X = cNaturalAirControlState::Unknown08;
+        } else {
+            Unknown214.RateSlide(0.0f, 4.0f);
+        }
+    }
+    if (cmd.NaturalAirCmd.Reset) {
+        func_00107070(101.46069f);
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_0013AA78", writeToReplayFrame__18cNaturalAirControlP14cBxReplayFrame);
 #ifdef SKIP_ASM
@@ -116,6 +169,54 @@ void cNaturalAirControl::readFromReplayFrame(cBxReplayFrame* frame)
 #endif
 
 INCLUDE_ASM("_Unknown/tu_0013AA78", gainFocus__12cSpinControli);
+#ifdef SKIP_ASM
+void cSpinControl::gainFocus(int previous)
+{
+    ASSERT(Unknown1D0 == 0.0f);
+    ASSERT(Unknown1D4 == 0.0f);
+    if (0.0f < Unknown138) {
+        Unknown76C *= 1.6f;
+        Unknown770 *= 1.6f;
+        Unknown138 = 0.0f;
+    }
+    if (Unknown1B4 != reinterpret_cast<tRiderEntryView*>(Unknown464)->Unknown28) {
+        Unknown76C *= 0.8f;
+        Unknown770 *= 0.8f;
+    }
+    if (Unknown76C > 0.0f) {
+        cSpinControlState::Unknown14 = Unknown76C;
+        cSpinControlState::Unknown18 = Unknown76C * 0.3f;
+        cSpinControlState::Unknown1C = Unknown76C < 1.39626336f ? Unknown76C : 1.39626336f;
+        D_002C56E8->func_00200780(this);
+    } else if (Unknown76C < 0.0f) {
+        cSpinControlState::Unknown18 = Unknown76C;
+        cSpinControlState::Unknown14 = Unknown76C * 0.3f;
+        cSpinControlState::Unknown1C = -Unknown76C < 1.39626336f ? -Unknown76C : 1.39626336f;
+        D_002C56E8->func_00200780(this);
+    } else {
+        cSpinControlState::Unknown1C = 0.0f;
+        cSpinControlState::Unknown14 = 0.0f;
+        cSpinControlState::Unknown18 = 0.0f;
+    }
+    if (Unknown770 > 0.0f) {
+        cSpinControlState::Unknown20 = Unknown770;
+        cSpinControlState::Unknown24 = Unknown770 * 0.3f;
+        cSpinControlState::Unknown28 = Unknown770 < 1.39626336f ? Unknown770 : 1.39626336f;
+        D_002C56E8->func_002004E8(this);
+    } else if (Unknown770 < 0.0f) {
+        cSpinControlState::Unknown24 = Unknown770;
+        cSpinControlState::Unknown20 = Unknown770 * 0.3f;
+        cSpinControlState::Unknown28 = -Unknown770 < 1.39626336f ? -Unknown770 : 1.39626336f;
+        D_002C56E8->func_002004E8(this);
+    } else {
+        Unknown28 = 0.0f;
+        cSpinControlState::Unknown20 = 0.0f;
+        cSpinControlState::Unknown24 = 0.0f;
+    }
+    cSpinControlState::Unknown08 = 0;
+    func_0010A2C0(&static_cast<cSpinControlState*>(this)->Unknown40.Vector.X, &static_cast<cSpinControlState*>(this)->Unknown34);
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_0013AA78", update__12cSpinControlRC11tControlCmd);
 
@@ -210,6 +311,36 @@ void cUnknown7E0Control::gainFocus(int previous)
 INCLUDE_ASM("_Unknown/tu_0013AA78", update__18cUnknown7E0ControlRC11tControlCmd);
 
 INCLUDE_ASM("_Unknown/tu_0013AA78", func_0013C838);
+#ifdef SKIP_ASM
+// Turns the board by the two sticks while they are held, and lets it swing back when they aren't.
+extern "C" void func_0013C838(cUnknown7E0Control* control, const tControlCmd& cmd, int active)
+{
+    float rate = (control->Unknown464->Unknown0E[2] * 0.654503107f * (1.0f / 255.0f) + 0.54741764f) * 1.50271153f;
+    float first = control->Unknown250.X;
+    float second = control->Unknown25C.X;
+    control->Unknown250.update();
+    control->Unknown25C.update();
+    if (active) {
+        float b = cmd.NaturalAirCmd.getUnknown20();
+        float a = cmd.NaturalAirCmd.getUnknown14();
+        if (control->tUnknown7E0ControlState::Unknown18) {
+            b = -b;
+        }
+        control->func_0013CA88(b, rate, control->tUnknown7E0ControlState::Unknown0C, control->Unknown25C);
+        control->func_0013CA88(a, rate, control->tUnknown7E0ControlState::Unknown08, control->Unknown250);
+        if (second != control->Unknown25C.X) {
+            control->func_001129E8(control->Unknown190, (second - control->Unknown25C.X) * 1.74532926f);
+        }
+        if (first != control->Unknown250.X) {
+            control->func_001129E8(control->Unknown1A0, (first - control->Unknown250.X) * 1.74532926f);
+            control->func_001129E8(control->Unknown180, (first - control->Unknown250.X) * -0.34906584f);
+        }
+    } else {
+        control->Unknown250.RateSlide(0.0f, rate);
+        control->Unknown25C.RateSlide(0.0f, rate);
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_0013AA78", func_0013CA88__18cUnknown7E0ControlffRfR13tBoarderValue);
 #ifdef SKIP_ASM
