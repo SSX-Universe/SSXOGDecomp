@@ -298,7 +298,7 @@ void cHUDOverlay::func_001B7178(int arg)
 
 INCLUDE_ASM("ui/hudoverlay", func_001B9A78__11cHUDOverlay);
 #ifdef SKIP_ASM
-// 97%: retail forms D_0028ACF8's address again where ours keeps it, and swaps two argument registers for it
+// 99.2%: retail forms D_0028ACF8's address again where ours keeps it.
 void cHUDOverlay::func_001B9A78()
 {
     NumMarkers = 0;
@@ -310,6 +310,7 @@ void cHUDOverlay::func_001B9A78()
     MarkerPositions[0] = 0.0f;
     int count = 1;
     for (int i = 0; i < D_0028ACF8.NumTrackPaths; i++) {
+        ASSERT(this);
         ASSERT(i >= 0 && i < D_0028ACF8.NumTrackPaths);
         cEventPath* path = &D_0028ACF8.TrackPaths[i];
         float length = path->Unknown38;
