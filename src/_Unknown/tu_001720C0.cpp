@@ -13,6 +13,12 @@ int func_00173108(cFE3DWidget* item);
 #include "render/bxps2tex.h" // tARGB
 #include "main/gametable.h"
 extern tAIUnknownTable D_0027A598;
+#include "render/font.h"
+struct tFE3DChoice { // descriptive name
+    int Unknown0;
+    int Id;
+};
+extern tFE3DChoice D_00281118[2];
 extern cBXAudio* D_002C56E8;
 extern cUnknown337FE8 D_0028AD30;
 extern cUnknown295E90 D_00295E90;
@@ -72,6 +78,56 @@ void cFE3DModeScreen::func_00170A90()
 #endif
 
 INCLUDE_ASM("_Unknown/tu_001720C0", func_001721D8);
+#ifdef SKIP_ASM
+int cFE3DModeScreen::func_0016DC60()
+{
+    cFE3DScreen::func_0016DC60();
+    int input = func_001703D0(-1);
+    if (input & 0x880) {
+        D_002C56E8->func_001FAEA0();
+        for (unsigned int i = 0; i < 2; i++) {
+            if (func_0016F348(0) == D_00281118[i].Id) {
+                func_00170480(UnknownB50->Unknown46C);
+                int mode;
+                int flag;
+                switch (func_0016F348(0)) {
+                case 0x19E:
+                    mode = 2;
+                    flag = 0;
+                    break;
+                case 0x19F:
+                    mode = 4;
+                    flag = 1;
+                    break;
+                default:
+                    mode = 1;
+                    flag = 0;
+                    break;
+                }
+                D_0027A598.Mode = mode;
+                D_0027A598.Unknown166C = flag;
+                D_0027A598.Unknown1504 = 0;
+                int screen;
+                int value;
+                UnknownB50->func_00168348(&screen, &value);
+                func_001707A8(screen, -1);
+                UnknownB50->Unknown4F4 = 1;
+                return 4;
+            }
+        }
+        return 0;
+    } else if (input & 0x120) {
+        D_002C56E8->func_001FAEA0();
+        return 3;
+    } else if (input & 0x10) {
+        D_002C56E8->func_001FAEA0();
+        func_001707A8(7, -1);
+        UnknownB50->Unknown4F4 = 1;
+        return 4;
+    }
+    return 0;
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001720C0", func_00170AA0__15cFE3DModeScreen);
 #ifdef SKIP_ASM
@@ -278,7 +334,7 @@ void cFE3DWidget::func_00173140(int buttons)
 
 INCLUDE_ASM("_Unknown/tu_001720C0", func_00173148);
 
-INCLUDE_ASM("_Unknown/tu_001720C0", func_00173278);
+INCLUDE_ASM("_Unknown/tu_001720C0", func_00173278__11cFE3DWidgetP5cFontiif);
 
 INCLUDE_ASM("_Unknown/tu_001720C0", func_00173140__17cFE3DToggleWidgeti);
 #ifdef SKIP_ASM
@@ -293,9 +349,47 @@ void cFE3DToggleWidget::func_00173140(int buttons)
 
 INCLUDE_ASM("_Unknown/tu_001720C0", func_001734F8);
 
-INCLUDE_ASM("_Unknown/tu_001720C0", func_00173700);
+INCLUDE_ASM("_Unknown/tu_001720C0", func_00173278__15cFE3DTextWidgetP5cFontiif);
+#ifdef SKIP_ASM
+// 87%: the same calls; saved registers are given out in another order.
+void cFE3DTextWidget::func_00173278(cFont* font, int x, int y, float scale)
+{
+    cFont* valueFont = Unknown2C ? reinterpret_cast<cFont*>(Unknown2C) : font;
+    cFont* extentFont = Unknown28 ? reinterpret_cast<cFont*>(Unknown28) : font;
+    int drop = static_cast<int>(scale * 0.5f * (font->MaxCharHeight - valueFont->MaxCharHeight));
+    cFE3DWidget::func_00173278(font, x, y, scale);
+    if (Unknown30) {
+        func_00172DD0(valueFont, static_cast<int>(x + extentFont->textExtent("<", 0, 1.0f) * scale), y + drop,
+                      reinterpret_cast<const char*>(Unknown30), 0, scale);
+    }
+    if (Unknown34) {
+        func_00172EF0(valueFont, static_cast<int>(x + extentFont->textExtent("<", 0, 1.0f) * scale), y + drop,
+                      reinterpret_cast<const unsigned short*>(Unknown34), 0, scale);
+    }
+}
+#endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", func_001738A0);
+INCLUDE_ASM("_Unknown/tu_001720C0", __17cFE3DSliderWidgetPCcPfiii);
+#ifdef SKIP_ASM
+// 91%: the same stores; the order of the colour constants' loads and stores differs.
+cFE3DSliderWidget::cFE3DSliderWidget(const char* label, float* value, int a, int b, int c)
+    : cFE3DWidget(label)
+{
+    Unknown28 = value ? *reinterpret_cast<int*>(value) : 0;
+    Unknown3C = 1.0f;
+    Unknown40 = 1.0f;
+    Unknown44 = 3.0f;
+    Unknown48[0].set(1.0f, 37.0f / 255.0f, 66.0f / 255.0f, 145.0f / 255.0f);
+    Unknown48[1].set(1.0f, 90.0f / 255.0f, 118.0f / 255.0f, 206.0f / 255.0f);
+    Unknown48[2].set(0.66f, 122.0f / 255.0f, 148.0f / 255.0f, 196.0f / 255.0f);
+    Unknown48[3].set(0.66f, 176.0f / 255.0f, 210.0f / 255.0f, 1.0f);
+    Unknown2C = reinterpret_cast<int*>(value);
+    Unknown34 = a;
+    Unknown38 = b;
+    Unknown88 = c;
+    Unknown30 = 0;
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001720C0", func_00173A00);
 

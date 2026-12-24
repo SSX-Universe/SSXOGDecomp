@@ -280,7 +280,7 @@ INCLUDE_ASM("_Unknown/tu_00177900", func_0017ABC8);
 
 INCLUDE_ASM("_Unknown/tu_00177900", func_0017ADA8);
 
-INCLUDE_ASM("_Unknown/tu_00177900", func_0017AF68);
+INCLUDE_ASM("_Unknown/tu_00177900", func_0017AF68__16cFE3DBoardObject);
 
 INCLUDE_ASM("_Unknown/tu_00177900", func_0017B100__16cFE3DBoardObject);
 #ifdef SKIP_ASM
@@ -311,7 +311,7 @@ void cFE3DBoardObject::func_0017BE40()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", func_0017BE90);
+INCLUDE_ASM("_Unknown/tu_00177900", func_0017BE90__16cFE3DBoardObject);
 
 INCLUDE_ASM("_Unknown/tu_00177900", __16cFE3DRiderScreenP11tFE3DModule);
 #ifdef SKIP_ASM
@@ -360,7 +360,7 @@ void func_0017C2A8(cFE3DRiderScreen* screen)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", func_0017C308);
+INCLUDE_ASM("_Unknown/tu_00177900", func_0017C308__16cFE3DRiderScreen);
 
 INCLUDE_ASM("_Unknown/tu_00177900", func_0017C4B8);
 
