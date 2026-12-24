@@ -26,6 +26,35 @@ void* func_0023C128(void* file, int index); // Tricky's SHAPE_pointer
 
 #include "main/gametable.h"
 extern tAIUnknownRoster D_0027B810;
+#include "bx/appman.h"
+#include "path/pathsys.h"
+// The patch renderer (render/ps2bezierman.h declares tPatchRecord again, so it can't be included here).
+class cPS2BezierMan {
+public:
+    void func_001D6510();                 // frees the tables
+    void func_001D6548(int tesselation);  // builds the tables
+};
+
+// The sound boxes of the course (_Unknown/tu_001650F8).
+struct tUnknown165520 {
+    void func_00165520();
+    /* 0x00 */ char Unknown00[0x70];
+};
+extern "C" {
+tUnknown165520* func_001653C8(tUnknown165520* self);
+void func_00165420(tUnknown165520* self, int flags);
+void func_001654B0(tUnknown165520* self, const char* path);
+int func_002370D0(const char* path);                          // the size of a file in a big file
+int func_00236908(const char* path);                          // the size of a file
+void func_0021B4F0(tPS2TGroup* group, int nodes);
+}
+struct tMdrModelFile;
+int* func_0021A870(tMdrModelFile* file);
+extern "C" int func_0025B630(char* out, const char* format, ...);
+void func_0018DB98(const char* format, ...); // an empty log function
+extern cPathSys D_0028ACF8;
+extern const char D_002C5980[]; // "TGroups"
+void func_00222288(cObjUnknown346488* table, const char* name);
 
 // The members of an instance that object/counternode.h does not have yet (it has Tricky's there).
 inline short getScriptSet(const tInstanceRecord* inst) { return *reinterpret_cast<const short*>(&inst->UnknownF8[4]); }
@@ -98,8 +127,172 @@ cObjUnknown346488::~cObjUnknown346488()
 #endif
 
 INCLUDE_ASM("_Unknown/tu_00221A08", func_00221B88);
+#ifdef SKIP_ASM
+// Loads a course, or the front end's when course is -1 (Tricky's loader).
+// 92.3%: retail multiplies by the size of a texture flip where ours shifts
+extern "C" void func_00221B88(cObjUnknown346488* table, int course)
+{
+    char big[128];
+    char wdx[128];
+    char wdf[128];
+    char wdr[128];
+    char aip[128];
+    char wdv[128];
+    char wds[128];
+    char wfx[128];
+    char ssh[128];
+    char lightSsh[128];
+
+    table->func_00223AB0();
+    table->UnknownADC = 0;
+    for (int i = 0; i < 512; i++) {
+        table->Unknown2DC[i] = -1;
+    }
+    if (course == -1) {
+        func_0018DB98("Base FE Path: %s\n", "data/feart/track/bxfe3d");
+        func_0025B630(big, "data/feart/track/bxfe3d.big");
+        func_0025B630(wdx, "data/feart/track/bxfe3d.wdx");
+        func_0025B630(wdf, "data/feart/track/bxfe3d.wdf");
+        func_0025B630(wdr, "data/feart/track/bxfe3d.wdr");
+        func_0025B630(wdv, "data/feart/track/bxfe3d.wdv");
+        func_0025B630(wds, "data/feart/track/bxfe3d.wds");
+        func_0025B630(wfx, "data/feart/track/bxfe3d.wfx");
+        func_0025B630(aip, "data/feart/track/bxfe3d.aip");
+        func_0025B630(ssh, "data/feart/track/bxfe3d.ssh");
+    } else {
+        func_0025B630(big, "|data/models/%s.big", func_0018ADA0(&D_002852F8.Unknown64, course));
+        func_0025B630(wdx, "|data/models/%s.wdx", func_0018ADA0(&D_002852F8.Unknown64, course));
+        func_0025B630(wdf, "|data/models/%s.wdf", func_0018ADA0(&D_002852F8.Unknown64, course));
+        func_0025B630(wdr, "|data/models/%s.wdr", func_0018ADA0(&D_002852F8.Unknown64, course));
+        func_0025B630(wdv, "|data/models/%s.wdv", func_0018ADA0(&D_002852F8.Unknown64, course));
+        func_0025B630(wds, "|data/models/%s.wds", func_0018ADA0(&D_002852F8.Unknown64, course));
+        func_0025B630(wfx, "|data/models/%s.wfx", func_0018ADA0(&D_002852F8.Unknown64, course));
+        func_0025B630(aip, "|data/models/%s.aip", func_0018ADA0(&D_002852F8.Unknown64, course));
+        func_0025B630(ssh, "|data/models/%s.ssh", func_0018ADA0(&D_002852F8.Unknown64, course));
+        func_0025B630(lightSsh, "|data/models/%sl.ssh", func_0018ADA0(&D_002852F8.Unknown64, course));
+    }
+    int cacheSize = 0x28;
+    if (D_002852F8.Unknown6F0) {
+        cacheSize = 1;
+    } else {
+        switch (D_0027B810.Track) {
+        case 0:
+        case 3:
+        case 4:
+        case 9:
+        case 10:
+            cacheSize = 0x50;
+            break;
+        case 1:
+        case 2:
+        case 5:
+        case 6:
+        case 7:
+        case 8:
+            break;
+        }
+    }
+    table->FwdDiffCache.func_0021DE68(cacheSize);
+
+    tWorldHeader* header = static_cast<tWorldHeader*>(func_00237128(wdx, 0));
+    table->Header = header;
+    ASSERT(*reinterpret_cast<float*>(header->Unknown00) == 9.71f);
+    char* data = reinterpret_cast<char*>(header) + 0x48;
+    char* groups = data + header->Unknown30 * 8;
+    char* flips = groups + header->GroupsWide * header->GroupsHigh * 8;
+    char* materials = flips + header->NumTexFlips * 0x14;
+    table->Unknown018 = reinterpret_cast<int>(data);
+    table->Groups = reinterpret_cast<tWorldGroupEntry*>(groups);
+    table->TexFlips = reinterpret_cast<tWorldTexFlip*>(flips);
+    table->Materials = reinterpret_cast<tWorldMaterialEntry*>(materials);
+    table->Unknown024 = materials + header->NumMaterials * 0xC;
+
+    table->Unknown004 = static_cast<char*>(func_00237128(wdf, 0));
+    int count = table->Header->GroupsWide * table->Header->GroupsHigh;
+    table->NumGroups = count;
+    tPS2TGroup* group = reinterpret_cast<tPS2TGroup*>(new (D_002C5980, 0x80000000) char[count * sizeof(tPS2TGroup)]);
+    table->Unknown008 = reinterpret_cast<char*>(group);
+    tWorldGroupEntry* entry = table->Groups;
+    char* wdfData = table->Unknown004;
+    for (int i = 0; i < table->NumGroups; i++, entry++) {
+        if (entry->Unknown4) {
+            group->Header = reinterpret_cast<tGroupHeader*>(wdfData + reinterpret_cast<int>(entry->Group));
+            func_0021B4F0(group, table->Header->NodesWide * table->Header->NodesWide);
+            entry->Group = group;
+            group++;
+        } else {
+            entry->Group = 0;
+        }
+    }
+
+    int size = func_002370D0(wdr);
+    if (!size) {
+        size = func_00236908(wdr);
+    }
+    size += 0x7F;
+    char* block = new ("WDR-128-align", 0) char[size];
+    table->Unknown014 = block;
+    char* models = reinterpret_cast<char*>(reinterpret_cast<int>(block + 0x7F) & ~0x7F);
+    table->Unknown010 = reinterpret_cast<int>(models);
+    func_00237148(wdr, models, 0);
+    ASSERT(table->Unknown010);
+    for (int m = 0; m < table->Header->Unknown30; m++) {
+        int* model = reinterpret_cast<int*>(table->Unknown018 + m * 8);
+        *model = reinterpret_cast<int>(
+            func_0021A870(reinterpret_cast<tMdrModelFile*>(*model + table->Unknown010)));
+    }
+    func_00223258(table, ssh);
+    if (course != -1) {
+        func_00223320(table, lightSsh);
+    }
+    func_00222288(table, wfx);
+    if (!D_002852F8.Unknown6F0) {
+        D_0028ACF8.loadPaths(aip);
+        tUnknown165520* boxes = func_001653C8(new ("SoundBoxes", 0x80000000) tUnknown165520);
+        table->SoundBoxes = boxes;
+        func_001654B0(boxes, wds);
+    }
+    reinterpret_cast<cPS2BezierMan*>(D_002852F8.Unknown6D8)->func_001D6548(*reinterpret_cast<short*>(reinterpret_cast<char*>(table->Header) + 0x44));
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00221A08", func_00222170);
+#ifdef SKIP_ASM
+// Frees the course (Tricky's purge).
+// 97.7%: the end of the loop that clears Unknown2DC
+extern "C" void func_00222170(cObjUnknown346488* table)
+{
+    reinterpret_cast<cPS2BezierMan*>(D_002852F8.Unknown6D8)->func_001D6510();
+    if (!D_002852F8.Unknown6F0) {
+        D_0028ACF8.purgePaths();
+        table->SoundBoxes->func_00165520();
+        if (table->SoundBoxes) {
+            func_00165420(table->SoundBoxes, 3);
+        }
+        table->SoundBoxes = 0;
+    }
+    char* header = reinterpret_cast<char*>(table->Header);
+    for (int i = 0; i < 512; i++) {
+        table->Unknown2DC[i] = -1;
+    }
+    delete[] header;
+    table->Header = 0;
+    table->Unknown018 = 0;
+    table->Groups = 0;
+    table->Materials = 0;
+    table->Unknown024 = 0;
+    delete[] table->Unknown004;
+    table->Unknown004 = 0;
+    delete[] table->Unknown008;
+    table->Unknown008 = 0;
+    table->Unknown010 = 0;
+    delete[] table->Unknown014;
+    table->Unknown014 = 0;
+    func_00223348();
+    func_002227F8(table);
+    table->FwdDiffCache.func_0021DCA8();
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00221A08", func_00222288);
 

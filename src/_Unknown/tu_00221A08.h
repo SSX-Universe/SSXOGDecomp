@@ -219,6 +219,7 @@ public:
     /* 0xADC */ int UnknownADC;
     /* 0xAE0 */ int UnknownAE0; // the first texture of the second shape file
     /* 0xAE4 */ int NumGroups;
+    /* 0xAE8 */ struct tUnknown165520* SoundBoxes;
 };
 extern cObjUnknown346488 D_00299CC8;
 
