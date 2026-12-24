@@ -283,6 +283,19 @@ struct tRiderHandlerClear {
     int Unknown71C;
 };
 
+struct tRiderMatrix {
+    t4Vector zAxis() const
+    {
+        return t4Vector(Rows[2].Vector.X, Rows[2].Vector.Y, Rows[2].Vector.Z, Rows[2].Vector.W);
+    }
+    t4vect Rows[4];
+};
+static inline const tAIUnknown24* surfaceOf(const cAIUnknown24* table, int surface)
+{
+    ASSERT((unsigned)surface < 0x12);
+    return &table->Unknown000[surface];
+}
+
 // Four small getters of an unnamed class (slots of the vtables at 0x2A86C8 and 0x2A86F0).
 class cUnknown10DE38 {
 public:
@@ -335,6 +348,8 @@ struct tPatchRecord;
 tPatchRecord* func_00223790(cObjUnknown346488* table, int section, int node, int patch);
 extern int D_0027E248[][3][15];
 unsigned int func_002109E0();
+extern "C" void func_00104978(cBoarder* rider);
+extern "C" void func_0010E6D8(cBoarder* rider);
 extern "C" {
 void func_0014C020(void* player, float value);
 void func_0014C0F0(void* player);
@@ -657,47 +672,45 @@ void cBoarder::func_00105828()
 #endif
 
 INCLUDE_ASM("ai/boarder", update__8cBoarder);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+#ifdef SKIP_ASM
+// 99%: the second copy of the matrix row is loaded in another order and a few registers differ
 void cBoarder::update()
 {
-    func_001166F0();
-    if (!Unknown79C.Unknown3F14) {
+    func_00104978(this);
+    if (*reinterpret_cast<int*>(reinterpret_cast<char*>(this) + 0x6C4C) == 0) {
         return;
     }
-    if (!D_00337C58->Unknown730->func_0017F078()) {
+    if (!D_002852F8.getGame()->func_00187CE8()) {
         Unknown164 += Unknown150 * Unknown180 * (Unknown12C / 60.0f);
         Unknown1F0.update();
         Unknown1FC.update();
         Unknown208.update();
         Unknown214.update();
-        Unknown268.update();
         Unknown220.update();
         Unknown22C.update();
         Unknown244.update();
-        Unknown250.update();
-        Unknown25C.update();
+        Unknown268.update();
         Unknown284.update();
-        Unknown280 = rateslide(Unknown280, Unknown278, 1.0f / 12.0f);
-        Unknown27C = rateslide(Unknown27C, Unknown274, 1.0f / 12.0f);
 
-        const tAIUnknown24* surface = &D_00337C58->Unknown730->Unknown24->Unknown000[Unknown290];
+        const tAIUnknown24* surface = surfaceOf(D_002852F8.getGame()->Unknown24, Unknown290);
         float target = 0.0f;
-        if (Unknown424 == 2) {
-            target = surface->Unknown28;
+        if (Unknown424 == MS_Ground) {
+            target = surface->Unknown24;
         }
         Unknown308 = rateslide(Unknown308, target, 100.0f / 60.0f);
         float angle = 0.0f;
-        if (Unknown420 != 2 && Unknown424 != 4) {
-            angle = EA::Math::fATan2(getZAxis(Unknown4A60) * Unknown190, getZAxis(Unknown4A60) * Unknown180);
+        if (Unknown420 != 2 && Unknown424 != MS_Static) {
+            const tRiderMatrix* place = reinterpret_cast<const tRiderMatrix*>(&Unknown4A60);
+            angle = EA::Math::fATan2(place->zAxis() * Unknown190, place->zAxis() * Unknown180);
         }
         Unknown168 = rateslide(Unknown168, angle, 0.05235988f);
-        Unknown294 = rateslide(Unknown294, surface->Unknown1C, 100.0f / 60.0f);
-        Unknown298 = rateslide(Unknown298, surface->Unknown20, 100.0f / 60.0f);
-        target = 0.0f;
-        if (Unknown424 == 2) {
-            target = 1.0f;
+        Unknown294 = rateslide(Unknown294, surface->Unknown18, 100.0f / 60.0f);
+        Unknown298 = rateslide(Unknown298, surface->Unknown1C, 100.0f / 60.0f);
+        float time = 0.0f;
+        if (Unknown424 == MS_Ground) {
+            time = 1.0f;
         }
-        Unknown30C = rateslide(Unknown30C, target, 0.1f / 60.0f);
+        Unknown30C = rateslide(Unknown30C, time, 0.1f / 60.0f);
 
         Unknown134 -= 1.0f / 60.0f;
         if (Unknown134 <= 0.0f) {
@@ -709,45 +722,40 @@ void cBoarder::update()
         }
         Unknown5AE0->func_001090C8();
 
-        float speed = ~Unknown150;
-        float allowed = speed;
-        if (Unknown424 != 1) {
-            float limit = 2788.8394f;
-            if (Unknown134 > 0.0f) {
+        float limit = 2930.6113f;
+        if (Unknown134 > 0.0f) {
+            limit = 3347.2222f;
+        } else if (Unknown130 > 0.0f) {
+            if (Unknown1C > 0.66599226f) {
                 limit = 3347.2222f;
-            } else if (Unknown130 > 0.0f) {
-                if (Unknown1C > 0.66599226f) {
-                    limit = 3347.2222f;
-                } else if (Unknown1C > 0.33362994f) {
-                    limit = 3072.1418f;
-                } else if (Unknown1C > 0.0f) {
-                    limit = 2932.43f;
-                }
+            } else if (Unknown1C > 0.33362994f) {
+                limit = 3212.4773f;
+            } else if (Unknown1C > 0.0f) {
+                limit = 3102.5244f;
             }
+        }
+        if (Unknown1C4 < limit) {
+            Unknown1C4 = limit;
+        } else {
             float slower = Unknown1C4 - 3.472222f;
-            if (limit < slower) {
-                Unknown1C4 = slower;
-            } else {
-                Unknown1C4 = limit;
-            }
-            if (Unknown1C4 < speed) {
-                Unknown150 *= Unknown1C4 / speed;
-                allowed = Unknown1C4;
-            }
+            Unknown1C4 = limit < slower ? slower : limit;
         }
-        Unknown5820.func_00155DC8(allowed);
+        if (Unknown160 > Unknown1C4) {
+            Unknown150 *= Unknown1C4 / Unknown160;
+            Unknown160 = Unknown1C4;
+        }
+        getScoring()->func_00136FC0(Unknown160);
 
-        if (D_00337C58->Unknown730->Unknown1C->CurrentAIState == 4) {
-            Unknown384 = Unknown388;
-            Unknown388 = 0;
-            func_001067A8();
-            func_001065A8();
+        Unknown384 = Unknown388;
+        Unknown388 = 0;
+        func_001067A8();
+        func_001065A8();
+        float now = D_002852F8.getGame()->Unknown78;
+        if (Unknown388 & 0x100000) {
+            now = 0.0f;
         }
-        float time = D_00337C58->Unknown730->Unknown78;
-        if (Unknown388 & 0x4000) {
-            time = 0.0f;
-        }
-        Unknown18 = rateslide(Unknown18, time, 1.0f / 120.0f);
+        Unknown18 = rateslide(Unknown18, now, 1.0f / 120.0f);
+        func_00111E98();
 
         tComputerInput input;
         func_0010DC60(&input);
@@ -765,20 +773,16 @@ void cBoarder::update()
             func_00107070(101.46069f);
             Unknown300 = 0.0f;
         }
-        if (Unknown140.Vector.Z < D_00346488.Resolver.RefMan.Table->Unknown0C - 10000.0f) {
-            Unknown304 = 1;
-            func_00107070(101.46069f);
-        }
-        Unknown5820.func_00156E80();
-        if (Unknown428 != 22) {
+        getScoring()->func_00137AD8();
+        if (Unknown428 != 0x17) {
             func_00109DA8();
         }
-        int state = D_00337C58->Unknown730->Unknown1C->CurrentAIState;
-        if (state >= 3 && state != 5) {
-            func_00123FC8();
+        cGame* current = D_002852F8.getGame();
+        int state = current->Unknown1C->CurrentAIState;
+        if (state != 1 && state != 5) {
+            func_0010E6D8(this);
         }
-        func_0011EFD8();
-        func_00129500();
+        func_00113040();
     }
     Unknown5AE0->cBoarderRender::update();
 }

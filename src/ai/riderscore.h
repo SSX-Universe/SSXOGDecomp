@@ -123,6 +123,8 @@ public:
     // This game's (_Unknown/tu_001367F8, which declares the class itself).
     float func_00136A48();
     void func_00136BA8();
+    void func_00136FC0(float speed);
+    void func_00137AD8();
     float func_00136C30();
     int func_00136A70();
     int func_00136AF0();
