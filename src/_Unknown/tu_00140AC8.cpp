@@ -29,10 +29,10 @@ void cRailSlideMotion::gainFocus(int previous)
 
 INCLUDE_ASM("_Unknown/tu_00140AC8", gainFocus__16cRailSlideMotioni);
 #ifdef SKIP_ASM
-// 85.6%: retail has the range test as a value and inverts it (`xori`), not a branch on the test itself.
 void cRailSlideMotion::gainFocus(int previous)
 {
-    if (Unknown1DC != 3 && Unknown1DC != 4) {
+    bool isShort = Unknown1DC != 3 && Unknown1DC != 4;
+    if (isShort) {
         cRailSlideMotionState::Unknown08 = 40.0f;
     } else {
         cRailSlideMotionState::Unknown08 = 103.0f;
