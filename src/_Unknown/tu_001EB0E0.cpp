@@ -85,7 +85,7 @@ struct tUnknown1EBC68Header {
 };
 struct tUnknown1EBC68 {
     void func_001EBC68(const tUnknown1EBC68Header* header, const void* data);
-    void func_001EBD88();
+    void func_001EBD88(int arg);
     void func_001EBF28(const float* scale);
     char Unknown00[0x14];
     char* Buffer;
@@ -322,10 +322,10 @@ void tUnknown1EBC68::func_001EBC68(const tUnknown1EBC68Header* header, const voi
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EB0E0", func_001EBD88__14tUnknown1EBC68);
+INCLUDE_ASM("_Unknown/tu_001EB0E0", func_001EBD88__14tUnknown1EBC68i);
 #ifdef SKIP_ASM
 // 57%: the same packets; retail holds the two packet words and the draw state's members in saved registers
-void tUnknown1EBC68::func_001EBD88()
+void tUnknown1EBC68::func_001EBD88(int arg)
 {
     unsigned long second = static_cast<unsigned long>((reinterpret_cast<unsigned int>(D_00000580) >> 3) | 0x14000000) << 32;
     unsigned long first = static_cast<unsigned long>((reinterpret_cast<unsigned int>(D_00000000) >> 3) | 0x14000000) << 32;
