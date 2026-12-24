@@ -601,6 +601,28 @@ extern int D_0028B1C0[];
 extern const unsigned short* D_002C5210[];
 extern char D_0028AF30[];
 extern const char D_002C50D0[];
+// A table's five records and whether its scores are times, and one table with a record to name (descriptive names).
+struct tHiScore {
+    /* 0x00 */ char Name[0x10];
+    /* 0x10 */ int Character;
+    /* 0x14 */ int Score;
+};
+struct tHiScoreView {
+    char Unknown00[0x7C];
+    int IsTime;
+};
+struct tNewRecord {
+    /* 0x0 */ int Index;
+    /* 0x4 */ int Unknown4;
+    /* 0x8 */ tHiScore* Records;
+    /* 0xC */ tHiScore* New;
+};
+extern tNewRecord D_0027C330[];
+extern char D_0027C380[];
+extern unsigned short D_0028F3F0[];
+int func_0019A7C0(const unsigned short* text);
+extern const char D_002C51A0[], D_002C51A8[], D_002C51B0[], D_002C51B8[], D_002C51C0[], D_002C51C8[], D_002C51D0[],
+    D_002C51D8[], D_002C51E0[], D_002C51E8[], D_002C51F0[];
 extern int D_0028AD68[];
 const unsigned short* func_0019A998(int id);
 extern int D_0027BC0C[];
@@ -1115,54 +1137,49 @@ void cBackdropOverlay::func_001A9E20(const unsigned short* line0, const unsigned
 #endif
 
 INCLUDE_ASM("ui/overlayman", func_001AA010__16cBackdropOverlay);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+#ifdef SKIP_ASM
+// 96.5%: the same size; a few registers
+// Draws the dialogue: its box, up to two lines of text and the answers, each with its button.
 void cBackdropOverlay::func_001AA010()
 {
-    cPS2GraphicsMan* graphics = D_00337C58->Unknown724;
-    graphics->func_001E9418(3);
-    graphics->func_001E9338(1, 0);
-    int layer = graphics->func_001E9448();
-    graphics->func_001E9458(0x12);
-    float left = 320.0f - Unknown33C * 0.5f;
-    float top = 240.0f - Unknown340 * 0.5f;
-    func_001A9BB8(165.0f, 0x11);
-    graphics->func_001E9458(0x13);
-    D_00337FE8.Colour.A = 1.0f;
-    D_00337FE8.Colour.R = 1.0f;
-    D_00337FE8.Colour.G = 1.0f;
-    D_00337FE8.Colour.B = 1.0f;
+    D_00295E90.func_0011ED48(3);
+    D_00295E90.func_0011ECF8(1);
+    int layer = D_002913B0.Unknown14;
+    D_00295E90.func_0011ED18(0x12);
+    float left = 320.0f - UnknownE0 * 0.5f;
+    float top = 240.0f - UnknownE4 * 0.5f;
+    func_001AA360(this, left, top, UnknownE0, UnknownE4);
+    D_00295E90.func_0011ED18(0x13);
+    D_0028AD30.setColour(1.0f, 1.0f, 1.0f, 1.0f);
     float y = top + 20.0f;
-    for (int i = 0; i < 2; i++) {
-        if (!Unknown328[i]) {
-            break;
-        }
-        float width = Unknown04->textExtent(Unknown328[i], 0, 1.0f);
-        Unknown04->func_0019D568(1.0f, left + (Unknown33C - width) * 0.5f, y, Unknown328[i]);
+    cFont* font = D_002852F8.getGame()->MenuFont;
+    const unsigned short** lines = reinterpret_cast<const unsigned short**>(&UnknownCC);
+    for (int i = 0; i < 2 && lines[i]; i++) {
+        int width = font->textExtent(lines[i], 0, 1.0f);
+        font->func_001A1368(left + (UnknownE0 - width) * 0.5f, y, lines[i]);
         y += 30.0f;
     }
-    float x = left + Unknown344;
-    if (Unknown330) {
-        func_001C0068(0x74, x, y, 0, 1.0f, 1.0f);
+    float x = left + UnknownE8;
+    if (UnknownD4) {
+        func_001A90B8(this, 0x58, 0, x, y, 1.0f, 1.0f);
         x += 23.0f;
-        Unknown04->func_0019D568(1.0f, x, y + 2.0f, Unknown330);
-        x += Unknown04->textExtent(Unknown330, 0, 1.0f) + 40.0f - 23.0f;
+        font->func_001A1368(x, y + 2.0f, reinterpret_cast<const unsigned short*>(UnknownD4));
+        int width = font->textExtent(reinterpret_cast<const unsigned short*>(UnknownD4), 0, 1.0f);
+        x += width + 40.0f - 23.0f;
     }
-    if (Unknown338) {
-        func_001C0068(0x72, x, y, 0, 1.0f, 1.0f);
+    if (UnknownDC) {
+        func_001A90B8(this, 0x56, 0, x, y, 1.0f, 1.0f);
         x += 23.0f;
-        Unknown04->func_0019D568(1.0f, x, y + 2.0f, Unknown338);
-        x += Unknown04->textExtent(Unknown338, 0, 1.0f) + 40.0f - 23.0f;
+        font->func_001A1368(x, y + 2.0f, reinterpret_cast<const unsigned short*>(UnknownDC));
+        int width = font->textExtent(reinterpret_cast<const unsigned short*>(UnknownDC), 0, 1.0f);
+        x += width + 40.0f - 23.0f;
     }
-    if (Unknown334) {
-        func_001C0068(0x73, x, y, 0, 1.0f, 1.0f);
-        Unknown04->func_0019D568(1.0f, x + 23.0f, y + 2.0f, Unknown334);
-        Unknown04->textExtent(Unknown334, 0, 1.0f);
+    if (UnknownD8) {
+        func_001A90B8(this, 0x57, 0, x, y, 1.0f, 1.0f);
+        font->func_001A1368(x + 23.0f, y + 2.0f, reinterpret_cast<const unsigned short*>(UnknownD8));
+        font->textExtent(reinterpret_cast<const unsigned short*>(UnknownD8), 0, 1.0f);
     }
-    graphics->func_001E9458(layer);
-}
-
-void cBackdropOverlay::func_001B7188(int arg)
-{
+    D_00295E90.func_0011ED18(layer);
 }
 #endif
 
@@ -2409,6 +2426,61 @@ void cRaceResultsOverlay::func_001AF5F0()
 #endif
 
 INCLUDE_ASM("ui/overlayman", func_001AF8E8);
+#ifdef SKIP_ASM
+// 63.9%: 56 bytes shorter: retail works out each cell's address in another way
+// Writes a rider's statistics into two columns of the table, from the row given; gives the next free row. The first
+// heading says whether the rider is among those of D_0027C330.
+extern "C" int func_001AF8E8(cScreenOverlay* overlay, const int* record, int row)
+{
+    int first = row;
+    int column = record[1];
+    char* entry = reinterpret_cast<char*>(&D_0027A598) + record[0] * 0x74;
+    const int* stats = reinterpret_cast<const int*>(entry + 0x16A4);
+    bool found = false;
+    for (int i = 0; D_0027C330[i].Index >= 0; i++) {
+        if (D_0027C330[i].Index == record[0]) {
+            found = true;
+            break;
+        }
+    }
+    char* table = reinterpret_cast<char*>(D_0028B270);
+    char* labels = table + column * 0x800;
+    if (!found) {
+        func_0019A7F8(reinterpret_cast<unsigned short*>(labels + row * 0x80), func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x2C));
+    } else {
+        func_0019A7F8(reinterpret_cast<unsigned short*>(labels + row * 0x80), func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x69));
+    }
+    row++;
+    func_0019A830(reinterpret_cast<unsigned short*>(labels + row * 0x80), D_002C50D0);
+    row++;
+    func_0019A7F8(reinterpret_cast<unsigned short*>(labels + row * 0x80), func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x2E));
+    row++;
+    char* values = table + (column + 2) * 0x800;
+    func_0019A7F8(reinterpret_cast<unsigned short*>(labels + row * 0x80), func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x2F));
+    row++;
+    func_0019A7F8(reinterpret_cast<unsigned short*>(labels + row * 0x80), func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x30));
+    row++;
+    func_0019A7F8(reinterpret_cast<unsigned short*>(labels + row * 0x80), func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x31));
+    row++;
+    func_0019A7F8(reinterpret_cast<unsigned short*>(labels + row * 0x80), func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x2D));
+    row = first;
+    func_0019A8F0(reinterpret_cast<unsigned short*>(values + row * 0x80), "%d", stats[0x70 / 4]);
+    row++;
+    func_0019A830(reinterpret_cast<unsigned short*>(values + row * 0x80), D_002C50D0);
+    row++;
+    func_0019A8F0(reinterpret_cast<unsigned short*>(values + row * 0x80), "%d", stats[0] / 180);
+    row++;
+    func_0019A8F0(reinterpret_cast<unsigned short*>(values + row * 0x80), "%d", stats[1] / 360);
+    row++;
+    func_0019A8F0(reinterpret_cast<unsigned short*>(values + row * 0x80), "%d", stats[2]);
+    row++;
+    func_0019A8F0(reinterpret_cast<unsigned short*>(values + row * 0x80), "%d", stats[3]);
+    row++;
+    func_001A2650(static_cast<int>(*reinterpret_cast<const float*>(entry + 0x16A4 + 0x58) * 100.0f),
+                  reinterpret_cast<unsigned short*>(values + row * 0x80));
+    return row + 1;
+}
+#endif
 
 INCLUDE_ASM("ui/overlayman", func_001AFC30__19cRaceResultsOverlay);
 #if 0 // SSX Tricky's source: does not compile against this game's headers yet
@@ -3003,87 +3075,78 @@ void cNextRaceOverlay::func_001B1F60()
 #endif
 
 INCLUDE_ASM("ui/overlayman", func_001B2100__16cNextRaceOverlay);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+#ifdef SKIP_ASM
+// 78.2%: 4 bytes shorter; retail keeps the settings' addresses in saved registers
+// Sets the screen up: the heading, the event's description and its three goals.
 void cNextRaceOverlay::func_001B2100()
 {
-    const char* points[3];
-    char text[0x10];
-    tTrickyRoster* roster = D_0032B390.getRoster();
-    func_001B6EE8(0, 131.0f);
-    func_001B6EE8(1, 410.0f);
-    cResultsOverlay::Unknown08 = 1;
-    cResultsOverlay::Unknown04 = 0;
-    tAIUnknownCourseEntry* entry = D_0032B390.func_00163468(1, roster->Unknown31C)->Entries;
-    func_0017CE38(Unknown054, appText(0xE3F), entry->Unknown10);
-    Unknown1D8 = 1;
-    Unknown1DC = 50.0f;
-    if (roster->Unknown320 == 3) {
-        func_001BFB10(appText(0xE67));
-        if (D_0032B390.Roster.Count == 1) {
-            Unknown114 = appText(0x1C6);
+    D_0028B248[0] = 110.0f;
+    D_0028B248[1] = 410.0f;
+    Unknown08 = 1;
+    Unknown04 = 0;
+    char* settings = reinterpret_cast<char*>(&D_0027A598);
+    char* roster = settings + 0x1278;
+    char* members = reinterpret_cast<char*>(this);
+    const char* row = reinterpret_cast<const char*>(
+        D_0027A598.func_00153F58(1, *reinterpret_cast<int*>(roster + 0x274)));
+    unsigned short* heading = reinterpret_cast<unsigned short*>(members + 0x44);
+    func_0019A8A8(heading, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x4F), *reinterpret_cast<const int*>(row + 0x14));
+    int width = D_002852F8.getGame()->MenuFont->textExtent(heading, 0, 1.1f);
+    *reinterpret_cast<float*>(members + 0x1D0) = 100.0f;
+    Unknown1CC = 1;
+    *reinterpret_cast<float*>(members + 0x104) = 320.0f - width * 0.5f;
+    const unsigned short* description;
+    if (*reinterpret_cast<int*>(roster + 0x278) == 3) {
+        func_0019A7F8(D_0028F670, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x5C));
+        if (*reinterpret_cast<int*>(settings + 0x1278) == 1) {
+            description = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x54);
         } else {
-            Unknown114 = appText(0x1C7);
-            Unknown1D8 = 0;
-            Unknown1DC = 148.0f;
+            description = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x53);
+            *reinterpret_cast<float*>(members + 0x1D0) = 190.0f;
+            Unknown1CC = 0;
         }
     } else {
-        func_001BFB10(appText(0xE6E));
-        Unknown114 = appText(0x1D4);
+        func_0019A7F8(D_0028F670, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x5B));
+        description = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x58);
     }
-    tTrickyRoster* roster2 = D_0032B390.getRoster();
-    int course = roster2->Unknown31C;
-    const unsigned short* format = appText(0x185);
-    if (roster2->Unknown320 == 3 && roster2->Unknown31C == 6) {
-        sprintf(text, "%d", 800000);
-        func_0017CE38(Unknown118[0], format, text);
-        sprintf(text, "%d", 500000);
-        func_0017CE38(Unknown118[1], format, text);
-        sprintf(text, "%d", 250000);
-        func_0017CE38(Unknown118[2], format, text);
-    } else {
-        if (course == 0) {
-            points[0] = "55000";
-            points[1] = "40000";
-            points[2] = "25000";
-        }
-        if (course == 1) {
-            points[0] = "95000";
-            points[1] = "65000";
-            points[2] = "35000";
-        }
-        if (course == 2) {
-            points[0] = "225000";
-            points[1] = "150000";
-            points[2] = "75000";
-        }
-        if (course == 3) {
-            points[0] = "225000";
-            points[1] = "150000";
-            points[2] = "75000";
-        }
-        if (course == 4) {
-            points[0] = "275000";
-            points[1] = "175000";
-            points[2] = "125000";
-        }
-        if (course == 8) {
-            points[0] = "350000";
-            points[1] = "225000";
-            points[2] = "100000";
-        }
-        if (course == 5) {
-            points[0] = "175000";
-            points[1] = "115000";
-            points[2] = "75000";
-        }
-        if (course == 11) {
-            points[0] = "500000";
-            points[1] = "300000";
-            points[2] = "150000";
-        }
-        for (int i = 0; i < 3; i++) {
-            func_0017CE38(Unknown118[i], format, points[i]);
-        }
+    *reinterpret_cast<const unsigned short**>(members + 0x108) = description;
+    const unsigned short* format = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x59);
+    int event = *reinterpret_cast<int*>(settings + 0x14EC);
+    const char* goals[3];
+    if (event == 0) {
+        goals[0] = D_002C51A0;
+        goals[1] = D_002C51A8;
+        goals[2] = D_002C51B0;
+    }
+    if (event == 5) {
+        goals[0] = D_002C51B8;
+        goals[1] = D_002C51A0;
+        goals[2] = D_002C51A8;
+    }
+    if (event == 8) {
+        goals[0] = D_002C51C0;
+        goals[1] = D_002C51C8;
+        goals[2] = D_002C51D0;
+    }
+    if (event == 1) {
+        goals[0] = D_002C51C0;
+        goals[1] = D_002C51C8;
+        goals[2] = D_002C51D8;
+    }
+    if (event == 4) {
+        goals[0] = D_002C51E0;
+        goals[1] = D_002C51E8;
+        goals[2] = D_002C51A8;
+    }
+    if (event == 3) {
+        goals[0] = D_002C51B8;
+        goals[1] = D_002C51A0;
+        goals[2] = D_002C51F0;
+    }
+    unsigned short* out = reinterpret_cast<unsigned short*>(members + 0x10C);
+    for (int i = 0; i < 3; i++) {
+        func_0019A8A8(out, format, goals[i]);
+        out += 0x20;
     }
 }
 #endif
@@ -3484,64 +3547,68 @@ void cHiScoreRecordOverlay::func_001B4168()
 #endif
 
 INCLUDE_ASM("ui/overlayman", func_001B4580__21cHiScoreRecordOverlay);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// 90.4%, see doc/problematic_functions.md
+#ifdef SKIP_ASM
+// 78.6%: 12 bytes shorter; the loop's addresses are kept in other registers
+// Shows the next table with a record to name: stores the name typed for the one before, then fills the five rows.
+// Gives 0 when there are no more.
 int cHiScoreRecordOverlay::func_001B4580()
 {
-    tHiScoreRecord* record = &D_0032ECA0[Unknown110];
-    tAIUnknownCoursePart* part = record->Unknown08;
-    tTrickyTable* table = &D_0032B390;
-    if (Unknown110 > 0) {
-        const char* name = table->func_00164968(D_00337C58->Unknown730->Unknown38->Unknown0C, Unknown064);
-        libc__strcpy_newlib_(Unknown064, name);
-        libc__strcpy_newlib_(D_0032ECA0[Unknown110 - 1].Unknown0C->Unknown00, name);
+    char* members = reinterpret_cast<char*>(this);
+    int table = *reinterpret_cast<int*>(members + 0x100);
+    tNewRecord* entry = &D_0027C330[table];
+    tHiScore* records = entry->Records;
+    if (table > 0) {
+        char* name = members + 0x54;
+        const char* stored = D_0027A598.func_001553A8(*reinterpret_cast<int*>(members + 0x104), name);
+        strcpy(name, stored);
+        strcpy(D_0027C330[*reinterpret_cast<int*>(members + 0x100) - 1].New->Name, stored);
     }
-    int mode = table->Roster.Unknown320;
-    if (record->Unknown00 < 0) {
+    if (entry->Index < 0) {
         return 0;
     }
-    MEM_fill(D_003385C0, 0, sizeof(D_003385C0));
-    D_00337C58->Unknown730->Unknown38->func_001A32E0(record->Unknown00);
-    for (int i = 0; i < record->Unknown08->Count; i++) {
-        tAIUnknownCourseEntry* entry = &part->Entries[i];
-        func_001BFA08(0, i, i + 1);
-        if (entry == record->Unknown0C) {
-            D_00338510[i] = kResultsColourWhite;
-            Unknown054 = D_00338550[i];
-            D_00343050->func_00232240(i);
-            if (Unknown114) {
-                libc__strcpy_newlib_(Unknown064, entry->Unknown00);
-                func_0017CE38(Unknown070, appText(0x114), Unknown064);
+    MEM_fill(D_0028B270, 0, 0x4000);
+    MEM_fill(D_0028B180, 0, 0x20);
+    int changed = *reinterpret_cast<int*>(members + 0x104) != entry->Index;
+    if (changed) {
+        *reinterpret_cast<int*>(members + 0x108) = 1;
+    }
+    *reinterpret_cast<int*>(members + 0x104) = entry->Index;
+    char* typed = members + 0x54;
+    for (int i = 0; i < 5; i++) {
+        tHiScore* record = &records[i];
+        func_0019A8F0(reinterpret_cast<unsigned short*>(D_0028B270) + i * 0x40, "%d", i + 1);
+        if (record == entry->New) {
+            D_0028B1C0[i] = 0;
+            *reinterpret_cast<float*>(members + 0x44) = D_0028B200[i];
+            if (changed) {
+                strcpy(typed, record->Name);
+                const unsigned short* title = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x4D);
+                unsigned int length = func_0019A7C0(title) + strlen(typed) + 1;
+                ASSERT(length < 0x50);
+                func_0019A8A8(reinterpret_cast<unsigned short*>(members + 0x60), title, typed);
             }
         } else {
-            D_00338510[i] = kResultsColourNone;
-            func_001BFA50(1, i, entry->Unknown00);
+            D_0028B1C0[i] = -1;
+            func_0019A830(D_0028BA70 + i * 0x40, record->Name);
         }
-        func_001BFA50(2, i, (D_00331EA8 + entry->Unknown0C)->Unknown04);
-        if (record->Unknown08->Unknown6C) {
-            func_001A2650(entry->Unknown10, D_003385C0[3][i]);
+        func_0019A830(D_0028C270 + i * 0x40,
+                      *reinterpret_cast<const char**>(D_0027C380 + record->Character * 0x3C + 4));
+        if (reinterpret_cast<tHiScoreView*>(entry->Records)->IsTime) {
+            func_001A2650(record->Score, D_0028CA70 + i * 0x40);
         } else {
-            func_001BFA08(3, i, entry->Unknown10);
-        }
-        if (mode == 7) {
-            func_001BFA50(0, i, "");
-            func_001BFA50(1, i, "");
-            func_001BFA50(2, i, "");
-            func_001BFA50(3, i, "");
+            func_0019A8F0(D_0028CA70 + i * 0x40, "%d", record->Score);
         }
     }
-    if (record->Unknown08->Unknown6C) {
-        func_001BFAB0(3, appText(0xE61));
+    if (reinterpret_cast<tHiScoreView*>(entry->Records)->IsTime) {
+        func_0019A7F8(D_0028F3F0, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x14));
     } else {
-        func_001BFAB0(3, appText(0xE5E));
+        func_0019A7F8(D_0028F3F0, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x15));
     }
-    if (mode == 7) {
-        func_001BFAC8(3, "");
-    }
-    Unknown058 = 2;
-    Unknown05C = 0xD;
-    Unknown060 = func_0025BCF8(Unknown064);
-    Unknown110++;
+    *reinterpret_cast<int*>(members + 0x48) = 2;
+    int length = strlen(typed);
+    *reinterpret_cast<int*>(members + 0x4C) = 0xD;
+    *reinterpret_cast<int*>(members + 0x50) = length;
+    (*reinterpret_cast<int*>(members + 0x100))++;
     return 1;
 }
 #endif
