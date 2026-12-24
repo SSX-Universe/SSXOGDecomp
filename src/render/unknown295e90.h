@@ -10,6 +10,17 @@
 #include "math/matrix.h"
 #include "render/ps2graphicsman.h" // tBxVertex
 
+// The draw state's matrices are copied with eight ld/sd pairs, as a plain structure is, where t4Matrix's own
+// assignment copies its rows with lq/sq. Descriptive name; the animation frames' tFrameMatrix
+// (_Unknown/tu_0019CC48.h) is the same kind of type.
+struct __attribute__((aligned(8))) tDrawMatrix {
+    // For the VU0 operators.
+    const t4Matrix& matrix() const { return *reinterpret_cast<const t4Matrix*>(this); }
+    void set(const t4Matrix& m) { *this = *reinterpret_cast<const tDrawMatrix*>(&m); }
+
+    float M[4][4];
+};
+
 class cUnknown2913B0 {
 public:
     void func_001C5048(int textureId, int context);
@@ -23,7 +34,7 @@ public:
     {
         if (!Unknown13C0) {
             Unknown13C0 = 1;
-            ScreenNetMatrix = Unknown12E0 * ScreenMatrix;
+            ScreenNetMatrix.set(Unknown12E0.matrix() * ScreenMatrix.matrix());
         }
     }
 
@@ -32,10 +43,10 @@ public:
     /* 0x000C */ char Unknown0C[0x8];
     /* 0x0014 */ int Unknown14; // the draw layer
     /* 0x0018 */ char Unknown18[0x12C8];
-    /* 0x12E0 */ t4Matrix Unknown12E0; // the view's matrix
-    /* 0x1320 */ t4Matrix ScreenMatrix; // Tricky's names for this one and the next
+    /* 0x12E0 */ tDrawMatrix Unknown12E0; // the view's matrix
+    /* 0x1320 */ tDrawMatrix ScreenMatrix; // Tricky's names for this one and the next
     /* 0x1360 */ char Unknown1360[0x20];
-    /* 0x1380 */ t4Matrix ScreenNetMatrix; // the product of the two
+    /* 0x1380 */ tDrawMatrix ScreenNetMatrix; // the product of the two
     /* 0x13C0 */ int Unknown13C0; // set once the product is made
     /* 0x13C4 */ char Unknown13C4[0x94];
     /* 0x1458 */ unsigned long* VifPtr; // where the next packet goes (Tricky's name)
