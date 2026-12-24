@@ -5,6 +5,7 @@
 #include "bx/bxobjnode.h"
 #include "math/vector.h"
 #include "bxassert.h"
+#include "ui/overlaycolours.h"
 
 class cUnknown1EAC20Base;
 
@@ -169,7 +170,7 @@ extern tUnknownAnimDef D_002AC2C0[];
 
 int func_0014CD18(int voice, int sound, int unknown, int priority);
 float func_00147CE8(cUnknown149138* state);
-void func_001493F0(int a, int b, int c, int d, int e, int f, int g);
+int func_001493F0(int a, int b, int c, int d, int e, int f, int g);
 int func_00149630(int a, int b, int c, int d, int g, int one);
 // The animation player again, as the class that starts a clip (SSX Tricky's cAIUnknown46C0; src/ai/ai.h still
 // has Tricky's layout of it, which this file does not include): the first virtual prepares a new state.
@@ -193,6 +194,23 @@ struct tUnknownStartRow {
 };
 extern tUnknownStartRow D_0027A528[];
 extern int D_002AEC68[3]; // what a clip's description starts as
+
+// A clip's description: the clip, what kind of state plays it, and its flags.
+struct tUnknownClipDesc {
+    /* 0x0 */ int Clip;
+    /* 0x4 */ int Kind;
+    /* 0x8 */ unsigned int Flags;
+};
+// The part of a played clip that its virtual (vtable at 0x1D0) frees it through.
+class cUnknownStateNode {
+public:
+    /* 0x000 */ char Unknown000[0x1D0];
+    virtual void unknownSlot1();
+};
+extern "C" void func_00148918(cUnknown148998* list, cUnknown149138* state, int frames);
+extern "C" int func_001485B0(cUnknown148998* list);
+extern "C" int func_00147B18(cUnknown149138* state);
+extern "C" void func_00147A28(cUnknown149138* state, int frames);
 extern int D_002AD6C0[];
 extern int D_002AD6D0[][3];
 extern int D_002AD6E8[][2];
@@ -210,8 +228,140 @@ extern "C" void func_0014CB38(cUnknown151980* self);
 #endif
 
 INCLUDE_ASM("_Unknown/tu_001493F0", func_001493F0__Fiiiiiii);
+#ifdef SKIP_ASM
+// 88%: register use differs
+int func_001493F0(int a, int b, int c, int d, int e, int f, int g)
+{
+    cUnknown149138* state = reinterpret_cast<cUnknown149138*>(b);
+    const tUnknownClipDesc* desc = reinterpret_cast<const tUnknownClipDesc*>(g);
+    state->Unknown210 = 1;
+    state->Unknown1DC = d;
+    state->Unknown28 = 1;
+    state->Unknown1E0 = desc->Kind;
+    func_001478C8(state, 0, desc->Clip);
+    state->Unknown1E4 = 1;
+    state->Unknown21C = 0;
+    if (desc->Flags & 1) {
+        state->Unknown200 = 1;
+    }
+    if (desc->Flags & 8) {
+        state->Unknown20 = 1;
+    }
+    cUnknown151980* player = *reinterpret_cast<cUnknown151980**>(
+        reinterpret_cast<char*>(state->Unknown220) + 0x6CF4);
+    state->Unknown20C = player->Unknown0C;
+    state->Unknown14 = *reinterpret_cast<float*>(&player->Unknown18);
+    state->Unknown18 = player->Unknown14;
+    int frame = 0;
+    switch (f) {
+    case 1:
+        frame = state->Unknown224[0]->Unknown08->Unknown10[3];
+        break;
+    case 2:
+        frame = state->Unknown224[0]->Unknown08->Unknown10[4];
+        break;
+    case 3:
+        frame = state->Unknown224[0]->Unknown08->Unknown10[5];
+        break;
+    case 4:
+        frame = state->Unknown224[0]->Unknown08->Unknown10[6];
+        break;
+    case 5:
+        break;
+    case 6:
+        frame = static_cast<int>(state->Unknown224[0]->Unknown08->Count) - 1;
+        break;
+    case 7:
+        frame = state->Unknown224[0]->Unknown08->Unknown10[1];
+        break;
+    }
+    float start = static_cast<float>(frame + e);
+    if (start < 0.0f) {
+        state->Unknown1E8[0] = 0.0f;
+    } else {
+        state->Unknown1E8[0] = start;
+    }
+    state->Unknown10 = player->Unknown10;
+    switch (desc->Flags >> 4 & 7) {
+    case 1:
+        state->Unknown208 = state->Unknown224[0]->Unknown08->Unknown10[3];
+        break;
+    case 2:
+        state->Unknown208 = state->Unknown224[0]->Unknown08->Unknown10[4];
+        break;
+    case 3:
+        state->Unknown208 = state->Unknown224[0]->Unknown08->Unknown10[5];
+        break;
+    case 4:
+        state->Unknown208 = state->Unknown224[0]->Unknown08->Unknown10[6];
+        break;
+    case 5:
+        state->Unknown208 = 0;
+        break;
+    case 6:
+        state->Unknown208 = static_cast<int>(state->Unknown224[0]->Unknown08->Count) - 1;
+        break;
+    case 7:
+        state->Unknown208 = state->Unknown224[0]->Unknown08->Unknown10[1];
+        break;
+    }
+    return d;
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001493F0", func_00149630__Fiiiiii);
+#ifdef SKIP_ASM
+// 99.6%: the description pointer and the frame count are in each other's registers
+int func_00149630(int a, int b, int c, int d, int g, int one)
+{
+    cUnknown149138* state = reinterpret_cast<cUnknown149138*>(b);
+    cUnknown148998* list = reinterpret_cast<cUnknown148998*>(c);
+    const tUnknownClipDesc* desc = reinterpret_cast<const tUnknownClipDesc*>(g);
+    int frames = 0;
+    if (desc->Kind == 6) {
+        func_00148918(list, state, 0);
+        int left = func_00147B18(state);
+        state->Unknown08 = 0.0f;
+        func_00147A28(state, left);
+        return d;
+    }
+    switch (desc->Flags >> 7 & 3) {
+    case 0:
+        reinterpret_cast<tUnknown1EAC20*>(list)->func_001EACF8();
+        break;
+    case 2:
+        list->func_00148AA8();
+        frames = func_00147B18(state);
+        state->Unknown08 = 0.0f;
+        break;
+    case 1:
+        if (func_001485B0(list) < 0) {
+            reinterpret_cast<cUnknownStateNode*>(state)->unknownSlot1();
+            return 0x1A6;
+        }
+        list->func_00148AA8();
+        frames = func_00147B18(state);
+        if (frames < 0) {
+            reinterpret_cast<tUnknown1EAC20*>(list)->func_001EACF8();
+            func_00148918(list, state, 0);
+            return d;
+        }
+        state->Unknown08 = 0.0f;
+        break;
+    }
+    if (one) {
+        cUnknown149138* previous = list->func_00148998(state->Unknown1DC);
+        if (previous && desc->Kind != 0xF) {
+            list->func_00148668(3);
+            func_00147A28(previous, 3);
+            reinterpret_cast<cUnknownStateNode*>(state)->unknownSlot1();
+        } else {
+            func_00148918(list, state, frames);
+        }
+    }
+    return d;
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001493F0", func_001497F8__Fiiiiiii);
 #ifdef SKIP_ASM
@@ -365,6 +515,52 @@ extern "C" void func_00149EB0(void* self, cUnknown149138* state)
 #endif
 
 INCLUDE_ASM("_Unknown/tu_001493F0", func_00149F48);
+#ifdef SKIP_ASM
+// 94%: the two absolute values are worked out in another order
+extern "C" void func_00149F48(void* self, cUnknown149138* state)
+{
+    char* rider = reinterpret_cast<char*>(state->Unknown220);
+    float x = *reinterpret_cast<float*>(rider + 0x1E0);
+    float y = *reinterpret_cast<float*>(rider + 0x1EC);
+    float weight;
+    float across;
+    if (x == 0.0f && y == 0.0f) {
+        weight = 1.0f;
+        across = __builtin_fabsf(y);
+    } else {
+        across = __builtin_fabsf(y);
+        weight = __builtin_fabsf(x) / (__builtin_fabsf(x) + across);
+    }
+    if (*reinterpret_cast<int*>(rider + 0x144) != 0) {
+        x = -x;
+    }
+    if (x < 0.0f) {
+        func_001478C8(state, 0, 0x1D);
+    } else {
+        func_001478C8(state, 0, 0x1E);
+    }
+    if (y < 0.0f) {
+        func_001478C8(state, 1, 0x1B);
+    } else {
+        func_001478C8(state, 1, 0x1C);
+    }
+    float frame = __builtin_fabsf(x) * static_cast<float>(static_cast<int>(state->Unknown224[0]->Unknown08->Count) - 1);
+    if (frame < 0.0f) {
+        state->Unknown1E8[0] = 0.0f;
+    } else {
+        state->Unknown1E8[0] = frame;
+    }
+    frame = across * static_cast<float>(static_cast<int>(state->Unknown224[1]->Unknown08->Count) - 1);
+    if (frame < 0.0f) {
+        state->Unknown1E8[1] = 0.0f;
+    } else {
+        state->Unknown1E8[1] = frame;
+    }
+    state->Unknown1F4[0] = weight;
+    state->Unknown1F4[1] = 1.0f - weight;
+    state->Unknown1E4 = 2;
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001493F0", func_0014A0F8);
 #ifdef SKIP_ASM
@@ -405,7 +601,7 @@ INCLUDE_ASM("_Unknown/tu_001493F0", func_0014AAB0);
 extern "C" void func_0014AAB0(void* self, cUnknown149138* state)
 {
     func_00148120(state, 1.0f);
-    if (state->Unknown224[0]->Unknown08->Unknown11 < state->Unknown1E8[0]) {
+    if (state->Unknown224[0]->Unknown08->Unknown10[1] < state->Unknown1E8[0]) {
         state->Unknown10 = 1.0f;
     }
 }
@@ -416,7 +612,7 @@ INCLUDE_ASM("_Unknown/tu_001493F0", func_0014AB18__FPvP14cUnknown149138);
 void func_0014AB18(void* self, cUnknown149138* state)
 {
     float frame = (1.0f - tUnknownRiderFloats::get(state)->Unknown1C8) *
-                  static_cast<float>(state->Unknown224[0]->Unknown08->Unknown11 - 1);
+                  static_cast<float>(state->Unknown224[0]->Unknown08->Unknown10[1] - 1);
     if (frame < 0.0f) {
         state->Unknown1E8[0] = 0.0f;
     } else {
@@ -1024,7 +1220,7 @@ extern "C" int func_00151828(cAIUnknown46C0* self)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001493F0", func_001518D0);
+INCLUDE_ASM("_Unknown/tu_001493F0", _GLOBAL_$I$func_001493F0__Fiiiiiii);
 
 INCLUDE_ASM("_Unknown/tu_001493F0", func_00151928__14cUnknown151928);
 #ifdef SKIP_ASM

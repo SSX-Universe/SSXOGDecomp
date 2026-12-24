@@ -19,10 +19,8 @@ struct tUnknownClipHeader {
     /* 0x0C */ unsigned int Unknown0C0 : 7;
     /* 0x0D */ unsigned int Count : 8;
     /* 0x0E */ unsigned int Unknown0C15 : 17;
-    /* 0x10 */ unsigned char Unknown10;
-    /* 0x11 */ unsigned char Unknown11;
-    /* 0x12 */ unsigned char Unknown12;
-    /* 0x13 */ char Unknown13[0xD];
+    /* 0x10 */ unsigned char Unknown10[15]; // the frame of each of the 15 events
+    /* 0x1F */ char Unknown1F;
     /* 0x20 */ unsigned char Sounds[12]; // one for each of the flags 3 to 14
 };
 

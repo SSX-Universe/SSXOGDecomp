@@ -1138,6 +1138,7 @@ func_00150F10__14cUnknown151980 = 0x00150F10; // type:func
 func_001512D8__14cUnknown151928P16tUnknownPointers = 0x001512D8; // type:func
 func_001512F0__FPv = 0x001512F0; // type:func tricky
 func_001514E0__FPv = 0x001514E0; // type:func tricky
+_GLOBAL_$I$func_001493F0__Fiiiiiii = 0x001518D0; //type:func
 func_00151928__14cUnknown151928 = 0x00151928; // type:func
 func_00151930__14cUnknown151928 = 0x00151930; // type:func
 func_00151938__14cUnknown151928 = 0x00151938; // type:func

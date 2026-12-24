@@ -91,6 +91,43 @@ extern "C" int func_00147B18(cUnknown149138* state);
 #endif
 
 INCLUDE_ASM("_Unknown/tu_00145CC8", func_00145CC8);
+#ifdef SKIP_ASM
+// Marks the events of the clip's header (frame numbers at 0x10) that fall in the step just taken.
+#define CLIP_EVENT(n)                                                                                              \
+    if (static_cast<float>(clip->Unknown08->Unknown10[n]) < high) {                                                \
+        flags->Set[1].Bit##n = 1;                                                                                  \
+        if (low <= static_cast<float>(clip->Unknown08->Unknown10[n])) {                                            \
+            flags->Set[0].Bit##n = 1;                                                                              \
+        }                                                                                                          \
+    }
+extern "C" void func_00145CC8(tUnknownClipFlags* flags, cUnknownClip* clip, float from, float to)
+{
+    float low;
+    float high;
+    if (from < to) {
+        low = from;
+        high = to;
+    } else {
+        low = to;
+        high = from;
+    }
+    CLIP_EVENT(0);
+    CLIP_EVENT(1);
+    CLIP_EVENT(2);
+    CLIP_EVENT(3);
+    CLIP_EVENT(4);
+    CLIP_EVENT(5);
+    CLIP_EVENT(6);
+    CLIP_EVENT(7);
+    CLIP_EVENT(8);
+    CLIP_EVENT(9);
+    CLIP_EVENT(10);
+    CLIP_EVENT(11);
+    CLIP_EVENT(12);
+    CLIP_EVENT(13);
+    CLIP_EVENT(14);
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00145CC8", func_00146290__12cUnknownPool);
 #ifdef SKIP_ASM
@@ -801,7 +838,7 @@ extern "C" void func_00147A28(cUnknown149138* state, int frames)
 {
     if (state->Unknown200 == 0) {
         tUnknownClipHeader* clip = state->Unknown224[0]->Unknown08;
-        if (clip->Unknown10 != 0 && clip->Unknown12 != 0) {
+        if (clip->Unknown10[0] != 0 && clip->Unknown10[2] != 0) {
             for (int i = 0; i < state->Unknown1E4; i++) {
                 int left = EA::Math::floatToInt(
                     static_cast<float>(static_cast<int>(state->Unknown224[i]->Unknown08->Count) - 1)
@@ -829,12 +866,12 @@ extern "C" int func_00147B18(cUnknown149138* state)
         tUnknownClipHeader* clip = state->Unknown224[i]->Unknown08;
         int frame = EA::Math::floatToInt(state->Unknown1E8[i]);
         left = left < static_cast<int>(clip->Count) - frame ? left : static_cast<int>(clip->Count) - frame;
-        if (clip->Unknown10 == 0) {
-            if (clip->Unknown12 == 0) {
+        if (clip->Unknown10[0] == 0) {
+            if (clip->Unknown10[2] == 0) {
                 return 3;
             }
         }
-        if (frame >= clip->Unknown10 && frame <= clip->Unknown12) {
+        if (frame >= clip->Unknown10[0] && frame <= clip->Unknown10[2]) {
             return -1;
         }
     }
@@ -859,12 +896,12 @@ extern "C" int func_00147BF8(cUnknown149138* state)
         tUnknownClipHeader* clip = state->Unknown224[i]->Unknown08;
         int frame = EA::Math::floatToInt(state->Unknown1E8[i]);
         left = left < static_cast<int>(clip->Count) - frame ? left : static_cast<int>(clip->Count) - frame;
-        if (clip->Unknown10 == 0) {
-            if (clip->Unknown12 == 0) {
+        if (clip->Unknown10[0] == 0) {
+            if (clip->Unknown10[2] == 0) {
                 continue;
             }
         }
-        if (frame <= clip->Unknown12) {
+        if (frame <= clip->Unknown10[2]) {
             return -1;
         }
     }
