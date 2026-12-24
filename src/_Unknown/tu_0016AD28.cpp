@@ -11,6 +11,20 @@
 extern tAIUnknownTable D_0027A598;
 #include "bxassert.h"
 #include "util/bxps2memcard.h"
+#include "_Unknown/tu_0019AA08.h"
+#include "render/unknown337fe8.h"
+#include "bx/appman.h"
+class cUnknownTextTable;
+const unsigned short* func_00234E80(cUnknownTextTable* table, int id);
+extern cUnknown337FE8 D_0028AD30;
+extern "C" {
+void func_0016B110(cFE3DMCOverlay* overlay, const unsigned short* text, float x, float y, float w, float h, int a,
+                   int b, int c, float scale, float height);
+void func_0016B3D8(cFE3DMCOverlay* overlay, int flags, const unsigned short* a, const unsigned short* b, int c,
+                   const unsigned short* d);
+void func_0016B800(cFE3DMCOverlay* overlay, unsigned short** titles, int count, int selected);
+void func_0016B2D8(cFE3DMCOverlay* overlay);
+}
 extern "C" int func_0023B924(const void* data, int size);
 extern char* D_0027BEF4[];
 static inline bool stateIs(int state, int value) { return state == value; }
@@ -135,6 +149,24 @@ INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016AFD8);
 INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016B110);
 
 INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016B2D8);
+#ifdef SKIP_ASM
+// 72%: the card's device is not loaded for the status call, and the draw call's arguments are set in another order.
+// Draws the screen's title when the card asks for it, and the card's status.
+extern "C" void func_0016B2D8(cFE3DMCOverlay* overlay)
+{
+    D_00295E90.func_0011ED48(0);
+    const unsigned short* title = 0;
+    if (overlay->Unknown16C->func_00211DA0() == 2) {
+        title = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x7A);
+    }
+    if (title) {
+        func_0016B110(overlay, title, -111.0f, -80.0f, 222.0f, 20.0f, 0, 0, 0, 1.0f, 1.0f);
+    }
+    unsigned short status[0x40];
+    func_0016C040(overlay->Unknown16C, status);
+    func_0016B110(overlay, status, -136.0f, -60.0f, 272.0f, 20.0f, 0, 0, 0, 0.8f, 1.0f);
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016B3D8);
 
@@ -143,10 +175,72 @@ INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016B6D0);
 INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016B800);
 
 INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016B9A0);
+#ifdef SKIP_ASM
+// 97%: the conditional move keeps the other value.
+// Draws the list of save slots' titles and what can be pressed.
+extern "C" void func_0016B9A0(cFE3DMCOverlay* overlay)
+{
+    func_0016B2D8(overlay);
+    unsigned short title[0x40];
+    for (int i = 0; i < overlay->Unknown16C->MaxFiles; i++) {
+        overlay->func_001D9548(i, title);
+    }
+    unsigned short* titles[1];
+    titles[0] = title;
+    func_0016B800(overlay, titles, 1, 0);
+    int flags = overlay->Unknown0C == 0;
+    if (!overlay->Unknown18) {
+        flags |= 2;
+    }
+    if (!overlay->Unknown14) {
+        flags |= 8;
+    }
+    cUnknownTextTable* table = static_cast<cUnknownTextTable*>(D_002852F8.Unknown50);
+    const unsigned short* a = func_00234E80(table, 0x7B);
+    const unsigned short* b = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x7C);
+    const unsigned short* c = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x79);
+    func_0016B3D8(overlay, flags, a, b, 0, c);
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016BAB0);
+#ifdef SKIP_ASM
+// Draws the line of help (text 0xAC) in the middle, faded in by Unknown3C.
+extern "C" void func_0016BAB0(cFE3DMCOverlay* overlay)
+{
+    cUnknown19AA08 box;
+    box.func_0019AE30();
+    box.func_0019AF18(reinterpret_cast<cFont*>(&overlay->Unknown174->Unknown400));
+    box.Unknown1430 = tARGB(*reinterpret_cast<const float*>(reinterpret_cast<const char*>(overlay) + 0x3C), 1.0f,
+                            1.0f, 1.0f);
+    box.Unknown1420 = 1;
+    box.Unknown1424 = 0;
+    box.func_0019AF40(-180.0f, 115.0f, 360.0f, 25.0f);
+    box.Unknown1420 = 1;
+    box.Unknown1424 = 0;
+    box.func_0019B0B8(0.95f, 0.75f);
+    box.func_0019AF58(func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0xAC));
+    box.func_0019AC28();
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016BBB8);
+#ifdef SKIP_ASM
+// Draws the text given in the box over the screen.
+extern "C" void func_0016BBB8(cFE3DMCOverlay* overlay, const unsigned short* text)
+{
+    D_00295E90.func_0011ED18(0x12);
+    cUnknown19AA08 box;
+    box.func_0019AE30();
+    box.func_0019AF18(reinterpret_cast<cFont*>(&overlay->Unknown174->Unknown400));
+    box.Unknown1420 = 1;
+    box.Unknown1424 = 0;
+    box.func_0019AF40(-211.0f, 170.0f, 344.0f, 40.0f);
+    box.func_0019AF58(text);
+    D_0028AD30.setColour(1.0f, 1.0f, 1.0f, 1.0f);
+    box.func_0019AA58();
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016BC88__Fv);
 #ifdef SKIP_ASM
