@@ -20,6 +20,12 @@ tInstanceRecord* func_002237F8(cObjUnknown346488* table, tInstanceId ref);
 extern cObjUnknown346488 D_00299CC8;
 #include "ai/riderscore.h"
 
+// The part of the settings object that the mode is in (D_0027A598 + 0x1278).
+struct tUnitSettings {
+    char Unknown000[0x278];
+    int Mode;
+};
+extern tUnitSettings D_0027B810;
 // What the rider keeps about a blow (boarder.cpp's copy goes to the handler).
 struct tRiderFrame {
     t4vect Rows[3];
@@ -95,7 +101,58 @@ public:
 
 INCLUDE_ASM("_Unknown/tu_0010E6D8", func_0010E6D8);
 
-INCLUDE_ASM("_Unknown/tu_0010E6D8", func_0010EE48);
+INCLUDE_ASM("_Unknown/tu_0010E6D8", func_0010EE48__8cBoarderP8cBoarderP14tAIUnknownSlotRC8t4Vectorf);
+#ifdef SKIP_ASM
+// One rider against another: pushes this one away, and by how hard knocks him down or makes him stumble.
+int cBoarder::func_0010EE48(cBoarder* other, tAIUnknownSlot* slot, const t4Vector& direction, float impulse)
+{
+    float turn = minradian(Unknown1B0 - slot->Unknown04);
+    float hardness = EA::Math::fAbs(impulse);
+    if (impulse < 0.0f) {
+        impulse = -500.0f < impulse ? impulse : -500.0f;
+    } else {
+        impulse = impulse < 500.0f ? impulse : 500.0f;
+    }
+    float into = (direction * Unknown2A0) * impulse;
+    if (1000.0f < hardness && Unknown424 == MS_Ground && EA::Math::fAbs(turn) < 0.7853982f && into > 0.0f) {
+        Unknown1C8 = 1.0f;
+        func_00112008(0.0f);
+        func_0010B340(1);
+        func_0010B330(0xD);
+        return 0;
+    }
+    t4Vector push;
+    if (Unknown424 == MS_Air) {
+        push = direction * impulse;
+    } else {
+        push = !(direction - Unknown2A0 * (direction * Unknown2A0)) * impulse;
+    }
+    Unknown150 += push;
+    Unknown160 = ~Unknown150;
+    func_00107A50(impulse * 0.0012f);
+    if (static_cast<unsigned int>(Unknown424 - MS_Wipeout) < 2) {
+        return 0;
+    }
+    if (Unknown424 == MS_Air && into > 0.0f) {
+        hardness = 0.0f;
+    }
+    float limit = D_0027B810.Mode == 0 ? 530.50287f : 721.13147f;
+    if (limit < hardness || Unknown424 == MS_Railslide) {
+        tRiderFrame hit;
+        hit.Rows[0] = Unknown140 + direction * slot->Unknown00;
+        hit.Rows[1] = !Unknown150;
+        hit.Rows[2] = direction;
+        hit.Unknown30 = impulse;
+        func_0010A088(&hit);
+        return 1;
+    }
+    if (165.02005f < hardness) {
+        func_0010F278(direction, 0);
+        D_002C56E8->func_001F2550(this, impulse * 0.0012f);
+    }
+    return 0;
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_0010E6D8", func_0010F278__8cBoarderRC8t4Vectori);
 #ifdef SKIP_ASM

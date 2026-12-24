@@ -253,6 +253,7 @@ func_0010E618__13cAirPredictor = 0x0010E618; // type:func tricky
 func_0010E620__13cAirPredictorP14cBxReplayFrame = 0x0010E620; // type:func tricky
 func_0010E648__13cAirPredictorP14cBxReplayFrame = 0x0010E648; // type:func
 _GLOBAL_$I$__13cAirPredictor = 0x0010E680; // type:func tricky
+func_0010EE48__8cBoarderP8cBoarderP14tAIUnknownSlotRC8t4Vectorf = 0x0010EE48; // type:func
 func_0010F278__8cBoarderRC8t4Vectori = 0x0010F278; // type:func
 func_0010F4D8__8cBoarder = 0x0010F4D8; // type:func
 func_0010FC30__8cBoarderRC14tIntersectInfo = 0x0010FC30; // type:func

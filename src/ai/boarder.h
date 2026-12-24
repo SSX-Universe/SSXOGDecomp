@@ -45,6 +45,8 @@ public:
     // The functions of the units at 0x1100D8-0x115308.
     void func_001100D8(const t4Vector& direction);
     void func_0010E6D8();
+    // One rider pushing against another; true when it knocks this one over.
+    int func_0010EE48(cBoarder* other, tAIUnknownSlot* slot, const t4Vector& direction, float impulse);
     void func_0010F278(const t4Vector& normal, int flag);
     void func_0010F4D8();
     void func_0010FC30(const struct tIntersectInfo& info);
