@@ -127,3 +127,24 @@ these first when a ported function is a near-match.
 38. **Many node classes are different code here**, not shifted Tricky code: `cRailNode`, `cUVScrollNode`
     (0x64), `cTexFlip` (0x30), `cTexFlipNode` (0x7C), `cUVScrollTexFlipNode` (0xD4), `cFenceNode` (0x370, another
     mesh type), `cCrowdBoxNode`. Write them from the assembly.
+
+## Added from sound/monitor, the animated-object nodes and object/scriptnode (2026-12-24)
+
+39. **Sound classes are huge**: `cSoundSys` is 0x32000 bytes of data followed by its vtable pointer, and
+    `cSndPlayOpts` keeps its per-level arrays in the object (0x32004-0x32160).
+40. **Animation frames** are a 0x70-byte class with no vtable (constructor 0x1D7DF0, update 0x1D7E00, transform
+    0x1D84B0, write 0x1D8668, read 0x1D8690; matrix at 0x30). Its matrix type is 8-byte aligned with an empty
+    inline constructor: copies are eight `ld`/`sd` pairs, and `new T[n]` leaves an empty countdown loop.
+41. **`cGame::func_00187CE8()`** is tested at the top of every node `update` here (nonzero means skip); Tricky
+    has no such test.
+42. **Virtual `func_00122C68` takes `(start, end, rider)`** here; `src/object/counternode.h` still declares
+    Tricky's `(rider, start, end)` and two units work around it with casts. To be corrected with all overrides.
+43. **Direct access or inline accessor**: a member of a global read directly gives `%hi(sym+off)`; read through
+    an inline function taking the object's pointer it gives a `lui/addiu` base plus offset. Retail's form shows
+    which the source used. Two adjacent `char` flags tested together become one `lhu`; that is the compiler.
+44. **`cScriptNode`** has only the six-argument constructor (type 0x17); on replay it saves only the rider index
+    and finds the script again from its number. `tAnimObjectData` is 0x24 bytes with shorts at 0x8 and 0xA.
+    Tricky's `_Unknown/tu_0013B880` has no counterpart here.
+45. **Open: 0x1243D0-0x124E00** (four functions, `cRollerNode`'s two constructors among them) has no tail
+    inlines before `object/railmannode`'s first function, so it probably belongs to that file; it is still
+    plain asm.

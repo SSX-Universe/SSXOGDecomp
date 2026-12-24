@@ -38,18 +38,21 @@ public:
     static cSoundManager* Construct(); // makes the platform's manager
 };
 
-// The base of every sound system class, inherited virtually. The vtable pointer sits at 0x4, after pManager.
+// The base of every sound system class. In this game it holds 0x32000 bytes of data and the vtable pointer
+// sits after them, at 0x32000 (checked in sound/monitor; Tricky has one pointer and the vtable pointer at 0x4).
+// The vtable has three slots here, the destructor and two that are pure in cMonitor's vtable (0x002BCF68):
+// Tricky's SetMode has no slot.
 class cSoundSys {
 public:
     cSoundSys(eSOUNDDEF_MODE mode);
     virtual ~cSoundSys();
-    virtual eSOUNDMANAGER_SETMODE SetMode(eSOUNDDEF_MODE mode);
     virtual void Unknown_2() = 0;
     virtual unsigned int SndRand() = 0;
     cSoundManager* GetSoundManager(); // SSX 3's name (inline there)
 
-    /* 0x0 */ cSoundManager* pManager;
-    /* 0x4 */ // vtable pointer
+    /* 0x00000 */ cSoundManager* pManager; // Tricky's member; not checked in this game
+    /* 0x00004 */ char Unknown04[0x31FFC];
+    /* 0x32000 */ // vtable pointer
 };
 
 // The one cSoundSys (set by its constructor).

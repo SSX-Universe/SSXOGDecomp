@@ -20,10 +20,11 @@ class cControllerNode;
 struct tScriptRider;
 struct tCollideInfo;
 
-// A rider the script follows (unnamed; the game's rider list holds them). Tricky's layout, not checked here.
+// A rider the script follows (unnamed; the game's rider list holds them). The index is at 0x390 in this game
+// (object/scriptnode writes it to the replay from there); Tricky has it at 0x460.
 struct tScriptRider {
-    /* 0x000 */ char Unknown000[0x460];
-    /* 0x460 */ int Index; // written to the replay in place of the pointer
+    /* 0x000 */ char Unknown000[0x390];
+    /* 0x390 */ int Index; // written to the replay in place of the pointer
 };
 // The pose a script starts from or ends at (unnamed, 0x40 bytes); one pointer in it is made relative when saved.
 // It is SSX 3's tCollideInfo (position, direction, reflection and speed of a hit). Tricky's layout, not checked here.

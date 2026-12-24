@@ -10,19 +10,22 @@ Written on 2026-12-24 from `scripts/check_func.py --unit <unit>` for each unit. 
 | Full link | byte-identical |
 | Compiler | `ee-gcc 2.9-ee-991111`, `-O2 -fno-edge-lcm` ([evidence](docs/notes/compiler_versions.md)) |
 | Functions | about 4,800 (the Ghidra server's count; splat labels 6,594 starts, which over-splits) |
-| Split into source files | 639, in 12 units |
-| With C++ | 621 |
-| Matching | 583 |
+| Split into source files | 724, in 15 units |
+| With C++ | 699 |
+| Matching | 645 |
 
 | Unit | Functions | With C++ | Matching |
 |---|---|---|---|
 | `object/counternode` | 42 | 42 | 41 |
+| `object/scriptnode` | 13 | 10 | 8 |
 | `object/railmannode` | 190 | 170 | 139 |
 | `bx/bxobjnode` | 61 | 61 | 61 |
 | `util/menu` | 187 | 189 | 187 |
 | `path/basepath` | 22 | 22 | 22 |
+| `_Unknown/tu_0019CC48` | 49 | 45 | 32 |
 | `_Unknown/tu_001DC530` | 26 | 26 | 25 |
 | `sound/fileparser` | 19 | 19 | 19 |
+| `sound/monitor` | 23 | 23 | 22 |
 | `intersect/riderspheretree` | 20 | 20 | 20 |
 | `util/huffread` | 6 | 6 | 5 |
 | `util/huffwrite` | 13 | 13 | 13 |
@@ -34,6 +37,8 @@ Written on 2026-12-24 from `scripts/check_func.py --unit <unit>` for each unit. 
 | Unit | Function | Status |
 |---|---|---|
 | `object/counternode` | `_GLOBAL_$I$__15cControllerNodeiiP15tInstanceRecord` | 98.3% |
+| `object/scriptnode` | `func_00122F48__11cScriptNode` | 99.3% |
+| `object/scriptnode` | `_GLOBAL_$I$__11cScriptNodeiiPvP12tScriptRiderPC11tScriptPoseT5` | 98.3% |
 | `object/railmannode` | `updateMOI__11cRollerNode` | 40.6% |
 | `object/railmannode` | `func_00125438__11cRollerNode` | 45.8% |
 | `object/railmannode` | `update__11cRollerNode` | 89.5% |
@@ -42,7 +47,7 @@ Written on 2026-12-24 from `scripts/check_func.py --unit <unit>` for each unit. 
 | `object/railmannode` | `func_00186DC8__11cRollerNode` | 93.1% |
 | `object/railmannode` | `update__11cZBoostNode` | 96.4% |
 | `object/railmannode` | `__13cUVScrollNodeiiP15tInstanceRecordP17tMakeUVScrollData` | 88.9% |
-| `object/railmannode` | `func_00128870__13cUVScrollNode` | 44.9% |
+| `object/railmannode` | `func_00128870__13cUVScrollNode` | 45.4% |
 | `object/railmannode` | `update__13cUVScrollNode` | 98.0% |
 | `object/railmannode` | `func_00186DC8__13cUVScrollNode` | 75.6% |
 | `object/railmannode` | `func_00128E08__13cUVScrollNodePii` | 97.0% |
@@ -67,7 +72,21 @@ Written on 2026-12-24 from `scripts/check_func.py --unit <unit>` for each unit. 
 | `object/railmannode` | `func_0012F0D8__15cBroadPhasePairP14cBroadPhaseBox` | 98.1% |
 | `util/menu` | `drawBox__FG5tRectG4tRGBi` | 98.5% |
 | `util/menu` | `render__14cColorMenuItemG5tRect` | 99.5% |
+| `_Unknown/tu_0019CC48` | `__15cAnimObjectNodeiiP15tInstanceRecordP15tAnimObjectDataii` | 92.9% |
+| `_Unknown/tu_0019CC48` | `__15cAnimObjectNodeiP14cBxReplayFrame` | 95.3% |
+| `_Unknown/tu_0019CC48` | `func_0019D570__15cAnimObjectNode` | 94.0% |
+| `_Unknown/tu_0019CC48` | `func_00186DC8__15cAnimObjectNode` | 60.0% |
+| `_Unknown/tu_0019CC48` | `func_0019D688__15cAnimObjectNodePC8t4Matrixi` | 29.6% |
+| `_Unknown/tu_0019CC48` | `func_00122C30__15cAnimObjectNode` | 53.7% |
+| `_Unknown/tu_0019CC48` | `func_0019E598__15cAnimObjectNodeRC8t4VectorRC8t3Vector` | 77.5% |
+| `_Unknown/tu_0019CC48` | `signal__14cAnimComboNodeif` | 91.9% |
+| `_Unknown/tu_0019CC48` | `func_0019D570__14cAnimComboNode` | 97.1% |
+| `_Unknown/tu_0019CC48` | `__16cAnimTexFlipNodeiP15tInstanceRecordP15tAnimObjectDatai` | 99.9% |
+| `_Unknown/tu_0019CC48` | `func_00186DC8__16cAnimTexFlipNode` | 72.4% |
+| `_Unknown/tu_0019CC48` | `_GLOBAL_$I$__15cAnimObjectNodeiiP15tInstanceRecordP15tAnimObjectDataii` | 98.3% |
+| `_Unknown/tu_0019CC48` | `func_0019F3B8__15cAnimObjectNode` | 92.6% |
 | `_Unknown/tu_001DC530` | `calcBoundBox__16tParticleEmitterR9tBoundBox` | 99.9% |
+| `sound/monitor` | `__8cMonitor14eSOUNDDEF_MODE` | 96.1% |
 | `util/huffread` | `HUFF_decompress__FPUcT0` | 100.0% |
 | `bx/asyncbigfile` | `func_00219390__FiiP13cAsyncBigFile` | 83.3% |
 | `bx/asyncbigfile` | `func_002196A0__13cAsyncBigFilePCciii` | 96.8% |
