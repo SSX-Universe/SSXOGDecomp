@@ -8,6 +8,8 @@
 #include "ai/boarder.h"
 #include "bx/appman.h"
 #include "camera/camera.h"
+#include "camera/camregion.h"
+#include "replay/replay.h"
 #include "main/game.h"
 #include "main/gametable.h"
 #include "path/pathsys.h"
@@ -35,6 +37,12 @@ extern "C" int libc__strcmp(const char* a, const char* b);
 float func_0015BEC0(float angle, float centre);
 float func_001624F8(float from, float to, float fromSlope, float toSlope, float amount);
 void func_0015F278(void* camera, int value);
+// Keeps the position within the distance of the aim (tu_00160D98).
+extern "C" void func_00161B68(t3Vector* position, t3Vector aim, float distance);
+static inline t3Vector divided(const t3Vector& v, float by)
+{
+    return t3Vector(v.Vector.X / by, v.Vector.Y / by, v.Vector.Z / by);
+}
 
 // An animation player as func_0015EA60 sees it: its vtable pointer is at 0x3D4.
 class tCamAnimPlayerView {
@@ -221,40 +229,39 @@ float func_0015BEC0(float angle, float centre)
 #endif
 
 INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015BF40__9cBxCamera);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// Moves the view (Unknown42C) towards where the camera wants it (Unknown484), or puts it there.
+#ifdef SKIP_ASM
+// 94.9%: registers; the target's yaw is loaded once more.
+// Moves the view (Unknown42C) towards where the camera wants it (Unknown484), or puts it there, and keeps the views
+// of the last 16 frames.
 void cBxCamera::func_0015BF40()
 {
-    Unknown01C = 1;
     t3Vector target = Unknown484.Unknown00;
-    if (Unknown00C < 3) {
-        Unknown42C.Unknown34 = CAMSHOTVALUE_0;
-    }
+    Unknown42C.Unknown34 = CAMSHOTVALUE_0;
     if (!Unknown004 && !Unknown484.Unknown54) {
-        if (!Unknown018 || (Unknown484.Unknown38 && Unknown484.Unknown3C > 0)) {
-            Unknown4DC = mixed(Unknown4DC, Unknown484.Unknown00, 0.2f);
-            target = Unknown4DC;
-        } else {
-            Unknown4DC = Unknown484.Unknown00;
+        if (Unknown484.Unknown38 && Unknown484.Unknown3C > 0) {
+            int count = Unknown484.Unknown3C;
+            for (int i = 0; i < count; i++) {
+                target += Unknown4CC[i].Unknown00;
+            }
+            target *= 1.0f / (count + 1);
         }
         float frames = Unknown484.Unknown48;
         if (frames < 50.0f && Unknown020 > 0.0f) {
             frames = Unknown020 * 20.0f + 10.0f;
         }
-        if (Unknown00C < 3) {
-            Unknown42C.Unknown00 += divided(target - Unknown42C.Unknown00, 1.0f);
+        float divisor = 1.0f;
+        if (Unknown484.Unknown40 && Unknown484.Unknown44 != 0.0f) {
+            divisor = Unknown484.Unknown44;
         }
+        Unknown42C.Unknown00 += divided(target - Unknown42C.Unknown00, divisor);
         if (Unknown484.Unknown30) {
             if (Unknown020 > 0.0f) {
-                func_0016FB08(&Unknown42C.Unknown00, &Unknown484.Unknown24, 50.0f);
+                func_00161B68(&Unknown42C.Unknown00, Unknown484.Unknown24, 50.0f);
             }
             if (func_0015BEC0(Unknown484.Unknown0C, Unknown484.Unknown4C) < 0.0f) {
                 Unknown484.Unknown0C = func_0015BEC0(Unknown484.Unknown0C + 3.1415927f, 0.0f);
                 Unknown484.Unknown10 = func_0015BEC0(3.1415927f, Unknown484.Unknown10);
             }
-        }
-        if (Unknown00C == 3) {
-            Unknown484 = Unknown42C;
         }
         Unknown42C.Unknown0C += func_0015BEC0(Unknown484.Unknown0C, Unknown42C.Unknown0C) / frames;
         Unknown42C.Unknown10 += func_0015BEC0(Unknown484.Unknown10, Unknown42C.Unknown10) / frames;
@@ -268,13 +275,12 @@ void cBxCamera::func_0015BF40()
                 Unknown484.Unknown10 = func_0015BEC0(3.1415927f, Unknown484.Unknown10);
             }
         }
-        if (Unknown00C == 3) {
-            Unknown484 = Unknown42C;
-        }
         Unknown42C = Unknown484;
-        Unknown4DC = Unknown484.Unknown00;
         if (Unknown484.Unknown30 && Unknown020 > 0.0f) {
-            func_0016FB08(&Unknown42C.Unknown00, &Unknown484.Unknown24, 50.0f);
+            func_00161B68(&Unknown42C.Unknown00, Unknown484.Unknown24, 50.0f);
+        }
+        for (int i = 0; i < 16; i++) {
+            Unknown4CC[i] = Unknown484;
         }
         Unknown010 = 500.0f;
     }
@@ -282,7 +288,10 @@ void cBxCamera::func_0015BF40()
         Unknown004 = 0;
     }
     Unknown008 = 0;
-    Unknown018 = 0;
+    for (int i = 14; i >= 0; i--) {
+        Unknown4CC[i + 1] = Unknown4CC[i];
+    }
+    Unknown4CC[0] = Unknown484;
 }
 #endif
 
@@ -1022,18 +1031,40 @@ void cBxCamera::func_0015EB90()
 #endif
 
 INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015EBE8__9cBxCamera);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+#ifdef SKIP_ASM
+// What a region record of a camera file holds (descriptive names; this unit's view of it).
+struct tCamRegionRecord {
+    char Unknown000[0x11C];
+    char OnFirst[0xF];  // 0x11C: the camera script started by each of the three kinds of region
+    char OnSecond[0xF]; // 0x12B
+    char OnThird[0xF];  // 0x13A
+    char Unknown149[0x7];
+    int Target; // 0x150
+    int Second; // 0x154
+    int First;  // 0x158
+    int Third;  // 0x15C
+    int Unknown160;
+    int Unknown164;
+    int Unknown168;
+    int Unknown16C;
+};
 // A camera for a mode of the camera.
 struct tCamModeName {
     int Mode;
     const char* Name;
 };
-extern tCamModeName D_00336608[]; // ends with mode 13
-extern cBxCamera* D_003365F0;
+extern tCamModeName D_0027FC60[]; // ends with mode 13
+extern char* D_002C46B0;
+void* func_001609C8(void** file, int kind);               // the file's first record of the kind
+void* func_00160A20(void** file, void* record, int kind); // the one after it
+struct cUnknown162448 {
+    void func_00162448(float x, float y, float z);
+};
 
-void* func_0016E408(void** file, int kind);              // the file's first record of the kind
-void* func_0016E468(void** file, void* record, int kind); // the one after it
-
+// 89.4%: retail tests the states 5 and 6 one by one and keeps the three calls that start a script apart; the
+// region's destructor has a placeholder name there.
+// A frame of the camera: starts the scripts of the regions the riders are in, moves the view and, when nothing else
+// runs, picks the camera of the rider's mode.
 void cBxCamera::func_0015EBE8()
 {
     int i = 0;
@@ -1041,60 +1072,49 @@ void cBxCamera::func_0015EBE8()
     if (UnknownEA8 == 1 && !UnknownEB0) {
         int single = D_002C473C;
         do {
-            void** file;
-            if (i == 0) {
-                file = &D_00336688;
-            } else if (i == 1) {
-                file = &D_00336690;
-            } else {
-                file = &D_00336698;
-            }
             i++;
-            tCamRegionData* data = static_cast<tCamRegionData*>(func_0016E408(file, 4));
-            while (data) {
-                CamRegion region(data);
-                if ((!single && region.Data->Unknown164 != 0) ||
-                    (single == 1 && Mode == 7 && region.Data->Unknown168 != 0)) {
+            void** file = i != 1 ? &D_002C4730 : &D_002C4728;
+            void* record = func_001609C8(file, 4);
+            while (record) {
+                CamRegion region(reinterpret_cast<tCamRegionData*>(record));
+                tCamRegionRecord* data = reinterpret_cast<tCamRegionRecord*>(region.Data);
+                if ((!single && data->Unknown160 == 1) || (single == 1 && Mode == 7 && data->Unknown164 == single)) {
                     int skip = 0;
-                    cBoarder* boarder = Unknown4E8[region.Data->Unknown154].Boarder;
+                    cBoarder* boarder = Unknown4E8[data->Target].Boarder;
                     if (boarder) {
-                        if (region.Data->Unknown16C && boarder->Unknown418 < 0) {
+                        char* rider = reinterpret_cast<char*>(boarder);
+                        if (data->Unknown168 == 1 && *reinterpret_cast<int*>(rider + 0x348) < 0) {
                             skip = 1;
                         }
-                        if (region.Data->Unknown170 && !boarder->Unknown114) {
-                            skip = 1;
-                        }
-                        if (region.Data->Unknown172 && !boarder->func_0011F488()) {
+                        if (data->Unknown16C && !*reinterpret_cast<int*>(rider + 0xA0)) {
                             skip = 1;
                         }
                     }
                     if (!skip) {
-                        if (region.Data->Unknown15C && region.func_00163C68(Unknown4E8, Unknown828, 0)) {
-                            func_0015DA00(region.Data->Unknown120, 1);
+                        if (data->First && region.func_00163C68(Unknown4E8, Unknown828, 0)) {
+                            func_0015DA00(data->OnFirst);
                             break;
                         }
-                        if (region.Data->Unknown158 && region.func_00163C68(Unknown4E8, Unknown828, 1)) {
-                            func_0015DA00(region.Data->Unknown12F, 1);
+                        if (data->Second && region.func_00163C68(Unknown4E8, Unknown828, 1)) {
+                            func_0015DA00(data->OnSecond);
                             break;
                         }
-                        if (region.Data->Unknown160 && !func_0015DA60() &&
-                            region.func_00163C68(Unknown4E8, Unknown828, 2)) {
-                            if (!Unknown034 || strcmp(region.Data->Unknown13E, Unknown04C.Name)) {
-                                func_0015DA00(region.Data->Unknown13E, 1);
+                        if (data->Third && !func_0015DA60(this) && region.func_00163C68(Unknown4E8, Unknown828, 2)) {
+                            if (!Unknown034 || libc__strcmp(data->OnThird, Unknown04C.Name)) {
+                                func_0015DA00(data->OnThird);
                             }
                             break;
                         }
                     }
                 }
-                data = static_cast<tCamRegionData*>(func_0016E468(file, data, 4));
+                record = func_00160A20(file, record, 4);
             }
-        } while (i < 3);
+        } while (i < 2);
     }
 
     Unknown010 += 1.0f / 60.0f;
-    int running = Unknown034;
     cReplay* replay = D_002852F8.getGame()->Unknown40;
-    Unknown01C = 0;
+    int running = Unknown034;
     if (!replay || (replay->State != 3 && !replay->isEndOfPlayback()) || Unknown004) {
         func_0015DB48();
         func_0015D8D0();
@@ -1102,14 +1122,14 @@ void cBxCamera::func_0015EBE8()
     } else {
         func_0015C8C0();
     }
-    if (running && Unknown01C) {
+    if (running) {
         return;
     }
 
     int mode = Mode;
-    if (mode != 1 && !D_002C473C && Unknown4E8[0].Boarder && Unknown4E8[0].Boarder->Unknown428 != 18) {
-        if (!UnknownEB4 && (Unknown4E8[0].Boarder->getUnknown424() == 5 ||
-                            Unknown4E8[0].Boarder->getUnknown424() == 6)) {
+    char* rider = reinterpret_cast<char*>(Unknown4E8[0].Boarder);
+    if (mode != 1 && !D_002C473C && rider && *reinterpret_cast<int*>(rider + 0x350) != 18) {
+        if (!UnknownEB4 && (*reinterpret_cast<int*>(rider + 0x34C) == 5 || *reinterpret_cast<int*>(rider + 0x34C) == 6)) {
             Unknown020 += 0.029166667f;
             if (Unknown020 > 0.98f) {
                 Unknown020 = 0.98f;
@@ -1121,15 +1141,15 @@ void cBxCamera::func_0015EBE8()
             }
         }
     }
-    if (Unknown4E8[0].Boarder->getUnknown424() != 5 && Unknown4E8[0].Boarder->getUnknown424() != 6) {
+    if (*reinterpret_cast<int*>(rider + 0x34C) != 5 && *reinterpret_cast<int*>(rider + 0x34C) != 6) {
         UnknownEB4 = 0;
     }
 
     const char* name = "replay cam";
     if (!D_002C473C) {
-        for (int i = 0; D_00336608[i].Mode != 13; i++) {
-            if (D_00336608[i].Mode == mode) {
-                name = D_00336608[i].Name;
+        for (int j = 0; D_0027FC60[j].Mode != 13; j++) {
+            if (D_0027FC60[j].Mode == mode) {
+                name = D_0027FC60[j].Name;
             }
         }
     }
@@ -1144,12 +1164,12 @@ void cBxCamera::func_0015EBE8()
         break;
     case 10: {
         {
-        const tCamShot* shot = D_003365F0->func_0015BBB0();
-        CamCamera camera("manual target");
-        tCamData* data = camera.func_00160570();
-        tCamLook* look = camera.func_00160580();
-        data->func_001703A0(shot->Unknown00.Vector.X, shot->Unknown00.Vector.Y, shot->Unknown00.Vector.Z);
-        look->func_00164B00(0.0f, 0.0f, 0.0f, shot->Unknown18);
+            const float* shot = reinterpret_cast<const float*>(func_0015BBB0(D_002C46B0));
+            CamCamera camera("manual target", &D_002C4728, &D_002C4730);
+            tCamData* data = camera.func_00160570();
+            tCamLook* look = camera.func_00160580();
+            reinterpret_cast<cUnknown162448*>(data)->func_00162448(shot[0], shot[1], shot[2]);
+            look->func_00164B00(0.0f, 0.0f, 0.0f, shot[6]);
         }
         func_0015C9A8("manual target");
         break;
