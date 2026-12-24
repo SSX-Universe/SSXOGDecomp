@@ -909,12 +909,12 @@ void cBoarder::func_00106A60(int leave)
 #endif
 
 INCLUDE_ASM("ai/boarder", func_00106CA0__8cBoarderi);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+#ifdef SKIP_ASM
 // Picks the AI path that fits where the rider is and where he is heading. With leave set, he must change paths. A computer
-// rider also looks at the paths' attributes: he wants 0, 50 or 100, by the race and how he is doing.
+// rider also looks at the paths' first data word: he wants 0, 50 or 100, by the race and how he is doing.
 void cBoarder::func_00106CA0(int leave)
 {
-    t4Vector position = getAhead(800.0f);
+    t4Vector position = Unknown140 + 800.0f * !Unknown150;
     cAIPath* paths[6];
     t4Vector nearest;
     float distance;
@@ -942,17 +942,17 @@ void cBoarder::func_00106CA0(int leave)
             }
         }
         float skill = func_0010DC30();
-        unsigned int chance = func_0023D4D8() % 100;
+        unsigned int chance = func_002109E0() % 100;
         if (chance > static_cast<unsigned int>(skill * 100.0f)) {
             wanted = 50;
         }
     }
-    int count = D_00337FB8.func_00197F28(position, paths, 6, 0);
+    int count = D_0028ACF8.func_0019C4F0(position, paths, 6);
     for (int i = 0; i < count; i++) {
         if (paths[i] == Unknown57A4 && leave) {
             continue;
         }
-        float along = paths[i]->func_00197250(position, &nearest, &distance);
+        float along = paths[i]->func_0019B688(position, &nearest, &distance);
         if (along > paths[i]->getLength() - 200.0f) {
             continue;
         }
@@ -960,11 +960,12 @@ void cBoarder::func_00106CA0(int leave)
         t4Vector away = Unknown140 - nearest;
         float total = away * away + ahead * ahead;
         if (Unknown41C == 0) {
-            int difference = paths[i]->PathAttributes - wanted;
+            int difference = paths[i]->Unknown38 - wanted;
             if (difference < 0) {
                 difference = -difference;
             }
-            total -= (100 - difference) * 23187.357f;
+            difference = 100 - difference;
+            total -= difference * 23187.357f;
         }
         if (total < best) {
             found = paths[i];
@@ -975,9 +976,9 @@ void cBoarder::func_00106CA0(int leave)
         }
     }
     if (found) {
-        Unknown57A4 = found;
         Unknown390.Unknown14 = -1;
-        Unknown344 = found->func_00197478(Unknown140, &Unknown350, &Unknown348, &Unknown390);
+        Unknown57A4 = found;
+        Unknown344 = found->func_0019B848(Unknown140, &Unknown350, &Unknown348, &Unknown390);
         Unknown360 = Unknown57A4->getPathPos(Unknown344 + 800.0f, 0);
         Unknown340 = Unknown344;
     }
@@ -1213,11 +1214,10 @@ void cBoarder::func_00119220(float height, int avoid)
 #endif
 #endif
 
-INCLUDE_ASM("ai/boarder", func_001071F0__8cBoarderf);
 #ifdef SKIP_ASM
-void cBoarder::func_001071F0(float height)
+// Descriptive name: stands the rider where Unknown350 is, facing along the AI path.
+inline void cBoarder::placeOnPath(float height)
 {
-    Unknown350 = Unknown57A4->getResetPos(Unknown344);
     t4Vector direction = Unknown57A4->func_0019BA80(Unknown344);
     float heading = EA::Math::fATan2(direction.Vector.Y, direction.Vector.X);
     direction.Vector.X *= 833.33331f;
@@ -1227,6 +1227,15 @@ void cBoarder::func_001071F0(float height)
     if (Unknown38 >= 0) {
         func_0015F258(D_002852F8.getGame()->func_00181D40(Unknown38)->Unknown10);
     }
+}
+#endif
+
+INCLUDE_ASM("ai/boarder", func_001071F0__8cBoarderf);
+#ifdef SKIP_ASM
+void cBoarder::func_001071F0(float height)
+{
+    Unknown350 = Unknown57A4->getResetPos(Unknown344);
+    placeOnPath(height);
 }
 #endif
 
@@ -1263,18 +1272,19 @@ void cBoarder::func_00119C90(float first, float second, int third)
 #endif
 
 INCLUDE_ASM("ai/boarder", func_00107408__8cBoarderffi);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+#ifdef SKIP_ASM
+// Puts the rider at a distance along the course, on the AI path nearest there.
 void cBoarder::func_00107408(float first, float second, int third)
 {
     t4Vector position;
-    Unknown57A0 = D_00337FB8.func_001982D0(&position, first);
+    Unknown57A0 = D_0028ACF8.func_0019C810(&position, first);
     float best = 1e37f;
     cAIPath* paths[6];
-    int count = D_00337FB8.func_00197F08(position, paths, 6);
+    int count = D_0028ACF8.func_0019C4F0(position, paths, 6);
     t4Vector nearest;
     float distance;
     for (int i = 0; i < count; i++) {
-        float along = paths[i]->func_00197250(position, &nearest, &distance);
+        float along = paths[i]->func_0019B688(position, &nearest, &distance);
         if (distance < best) {
             best = distance;
             Unknown57A4 = paths[i];
@@ -1289,15 +1299,15 @@ void cBoarder::func_00107408(float first, float second, int third)
     Unknown370 = EA::Math::fATan2(Unknown360.Vector.Y - Unknown350.Vector.Y, Unknown360.Vector.X - Unknown350.Vector.X);
     Unknown3B0.Unknown14 = -1;
     Unknown390.Unknown14 = -1;
-    Unknown374 = Unknown57A0->Unknown38 - Unknown57A0->func_00197478(Unknown350, &nearest, &distance, &Unknown3B0);
+    Unknown374 = Unknown57A0->Unknown38 - Unknown57A0->func_0019B848(Unknown350, &nearest, &distance, &Unknown3B0);
     if (Unknown114 > 0) {
-        float length = D_00337FB8.func_00197EF0()->Unknown38;
+        float length = D_0028ACF8.func_0019C4D0()->Unknown38;
         float ahead = Unknown374 - Unknown378;
         if (ahead < 0.0f || ahead > length * 0.5f) {
             Unknown378 = Unknown374;
         }
     }
-    func_00119220(second, third);
+    placeOnPath(second);
 }
 #endif
 
