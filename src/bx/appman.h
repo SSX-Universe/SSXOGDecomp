@@ -151,6 +151,7 @@ public:
     cPS2GraphicsMan* func_0017C338();
     cFE3D* func_0017C340();
     cGame* func_0017C348();
+    cGame* getGame() { return Unknown730; } // descriptive name; inline in this game
     void func_0017C350(cGame* value);
     void func_0017C358(cFE3D* value);
     int func_0017C3A0();
@@ -173,12 +174,15 @@ public:
     /* 0x058 */ tLanguage Unknown58; // the language
     /* 0x05C */ cFont* Unknown5C; // the title font
     /* 0x060 */ cFont* Unknown60; // the menu font
-    /* 0x064 */ cAIUnknown64 Unknown64;
-    /* 0x698 */ cUnknown23BB70 Unknown698;
-    /* 0x724 */ cPS2GraphicsMan* Unknown724;
-    /* 0x728 */ cUnknown1F8C98* Unknown728;
-    /* 0x72C */ cAIUnknown72C* Unknown72C;
-    /* 0x730 */ cGame* Unknown730; // the running game
+    // This game: the object is 0x44 bytes shorter than SSX Tricky's from here to the pointers below, which keep their
+    // Tricky names (the game pointer is at 0x6EC: object/railmannode's constructors read it there). Tricky has the
+    // model name list here (cAIUnknown64, 0x634 bytes) and a big file's record at 0x698 (cUnknown23BB70, 0x8C
+    // bytes); which is smaller in this game is not known, so both are bytes until this game's constructor is read.
+    /* 0x064 */ char Unknown64[0x67C];
+    /* 0x6E0 */ cPS2GraphicsMan* Unknown724;
+    /* 0x6E4 */ cUnknown1F8C98* Unknown728;
+    /* 0x6E8 */ cAIUnknown72C* Unknown72C;
+    /* 0x6EC */ cGame* Unknown730; // the running game
     /* 0x734 */ cFE3D* Unknown734; // the front end's 3D module
     /* 0x738 */ int Unknown738;
     /* 0x73C */ int Unknown73C; // which module CreateModule makes next
@@ -190,6 +194,9 @@ public:
 
 // The application object: the one running (cAppMan's constructor stores its this).
 extern cApplication* D_00337C58;
+// This game's application is a global object, and code reads its members directly (610 references to it, 487 more
+// to its game pointer, D_002859E4), where SSX Tricky's goes through the pointer above.
+extern cApplication D_002852F8;
 
 // As in SSX 3 (bx/appman.h), where it returns TheAppMan. cAppMan's constructor stores this in D_00337C58 the same way.
 inline cAppMan* cAppMan::getAppMan() { return D_00337C58; }

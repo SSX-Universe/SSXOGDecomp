@@ -126,6 +126,9 @@ def source_deps(path: str) -> List[str]:
         if f in _dep_cache:
             seen |= _dep_cache[f]
             return
+        if f in visiting:   # headers that include each other (the ones copied from SSX Tricky do)
+            return
+        visiting.add(f)
         try:
             text = open(f, encoding="utf-8", errors="replace").read()
         except OSError:
@@ -141,10 +144,13 @@ def source_deps(path: str) -> List[str]:
                         headers(cand, sub)
                         mine |= sub
                     break
-        _dep_cache[f] = mine
+        visiting.discard(f)
+        if not visiting:    # a set computed inside a cycle can be short: only the outermost file's is kept
+            _dep_cache[f] = mine
         seen |= mine
 
     deps: Set[str] = set()
+    visiting: Set[str] = set()
     headers(path, deps)
     try:
         text = open(path, encoding="utf-8", errors="replace").read()
@@ -286,6 +292,21 @@ def fix_generated_include_paths():
                 print(f"{path.relative_to(ROOT)}: INCLUDE_ASM folders made relative")
 
 
+def fix_vu_acc_registers():
+    """splat writes the VU0 special registers (ACC, Q, I, R) without a '$' in C/C++ segments, for EE GCC's old
+    assembler, but the cpp rule assembles with binutils, which needs the '$' (SSX 3's fix)."""
+    vu_line = re.compile(r"^(\s*(?:/\*.*?\*/\s*)?v\w*(?:\.\w+)?\s)(.*)$")
+    reg = re.compile(r"(?<![\w$])(ACC|Q|I|R)\b")
+    for path in (ROOT / BUILD_DIR / "asm" / "nonmatchings").rglob("*.s"):
+        lines = path.read_text(encoding="utf-8").split("\n")
+        fixed = []
+        for line in lines:
+            m = vu_line.match(line)
+            fixed.append(m.group(1) + reg.sub(r"$\1", m.group(2)) if m else line)
+        if fixed != lines:
+            path.write_text("\n".join(fixed), encoding="utf-8")
+
+
 def run_splat():
     """Run splat without its cache (cached segments keep old symbol names after a rename), then give every asm
     file whose content didn't change its old timestamp back, so ninja only rebuilds what really changed."""
@@ -300,6 +321,7 @@ def run_splat():
         cache.unlink()
     split.main([YAML_FILE], modes="all", verbose=False)
     fix_generated_include_paths()
+    fix_vu_acc_registers()
     kept = 0
     for path, (digest, atime, mtime) in before.items():
         if path.exists() and hashlib.sha1(path.read_bytes()).digest() == digest:
