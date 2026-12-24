@@ -761,7 +761,7 @@ INCLUDE_ASM("_Unknown/tu_00177900", func_00179D30);
 
 INCLUDE_ASM("_Unknown/tu_00177900", func_0017A0A0);
 
-INCLUDE_ASM("_Unknown/tu_00177900", func_0017A1A8);
+INCLUDE_ASM("_Unknown/tu_00177900", __16cFE3DPopup17A710P11tFE3DModuleP11cFE3DScreeniiiii);
 
 INCLUDE_ASM("_Unknown/tu_00177900", _$_15cFE3DPopup17A710);
 #ifdef SKIP_ASM

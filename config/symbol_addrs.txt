@@ -1970,6 +1970,7 @@ func_0016DC60__22cFE3DTrackSelectScreen = 0x00178E70; // type:func
 func_00179618__22cFE3DTrackSelectScreen = 0x00179618; //type:func
 func_00179998__22cFE3DTrackSelectScreen = 0x00179998; //type:func
 func_00170AA0__22cFE3DTrackSelectScreen = 0x001799D8; //type:func
+__16cFE3DPopup17A710P11tFE3DModuleP11cFE3DScreeniiiii = 0x0017A1A8; // type:func
 _$_15cFE3DPopup17A710 = 0x0017A710; // type:func
 func_0017A9D0__16cFE3DPopup17A710 = 0x0017A9D0; // type:func
 __16cFE3DBoardObjectP11cFE3DScreenc = 0x0017AA20; // type:func
