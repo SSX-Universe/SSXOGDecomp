@@ -23,7 +23,11 @@ struct tCollideInfo;
 // A rider the script follows (unnamed; the game's rider list holds them). The index is at 0x390 in this game
 // (object/scriptnode writes it to the replay from there); Tricky has it at 0x460.
 struct tScriptRider {
-    /* 0x000 */ char Unknown000[0x390];
+    /* 0x000 */ char Unknown000[0xE0];
+    /* 0x0E0 */ float Speed; // what a script's speed test reads
+    /* 0x0E4 */ char Unknown0E4[0x1A0];
+    /* 0x284 */ int Unknown284; // set by script command 12
+    /* 0x288 */ char Unknown288[0x108];
     /* 0x390 */ int Index; // written to the replay in place of the pointer
 };
 // The pose a script starts from or ends at (unnamed, 0x40 bytes); one pointer in it is made relative when saved.
@@ -44,6 +48,13 @@ struct tMakeDeadData {
 };
 
 struct tMeshQuadRecord;
+
+// A world instance as the scripts name it (descriptive name): func_002237F8 looks the index up in a section's
+// instances. Copied whole, unaligned. Size 0x4.
+struct tInstanceId {
+    /* 0x0 */ unsigned short Section;
+    /* 0x2 */ unsigned short Index;
+};
 
 // One mesh of a model. Size 0x18. Tricky's layout, not checked here.
 struct tModelMesh {
@@ -80,9 +91,11 @@ struct tInstanceRecord {
     union {
         /* 0xC0 */ int m_iModel;
         /* 0xC0 */ tModelRecord* m_Model;
+        /* 0xC0 */ tInstanceId UnknownC0; // this game: what func_002236E8 finds the collision trees with
     };
-    /* 0xC4 */ tInstanceRecord* UnknownC4;
-    /* 0xC8 */ tInstanceRecord* UnknownC8;
+    // The neighbours of a fence, as ids (Tricky has pointers here).
+    /* 0xC4 */ tInstanceId UnknownC4; // the previous one
+    /* 0xC8 */ tInstanceId UnknownC8; // the next one
     // The box is at 0xD0 here (SSX Tricky: 0xCC): object/railmannode's constructors pass it from there.
     /* 0xCC */ int UnknownCC;
     /* 0xD0 */ t3Vector m_fvMin; // the bounding box
@@ -122,7 +135,8 @@ public:
     // Slot 11 of cBxTypeObjNode. It returns the instance; the base declares an int.
     virtual int func_00186CC0() { return reinterpret_cast<int>(Instance); }
     virtual void func_00122C70() {}
-    virtual void func_00122C68(tScriptRider* rider, const tScriptPose* start, const tScriptPose* end) {}
+    // A rider hit it. Tricky has the rider first.
+    virtual void func_00122C68(const tScriptPose* start, const tScriptPose* end, tScriptRider* rider) {}
     // Something rolled into it.
     virtual void func_00122C40(const tCollideInfo* collide, const tCollideInfo* hit) { func_00122C90(); }
     virtual void func_00122C38() {}
@@ -131,7 +145,7 @@ public:
     virtual void loseFocus();
     virtual void signal(int signal, float arg);
     virtual void func_00122C28(const t4Vector& center, const t3Vector& value) {}
-    virtual void func_00122C20() {}
+    virtual void func_00122C20(struct tMakeNodeData* data) {} // slot 26: more script data for the node
     virtual struct tAnimObjectBounds* func_00122C18() { return 0; } // the bounds of an animated object; 0 here
     virtual void func_00122C10() {} // slot 28; Tricky's vtable ends before it
     void func_001223F0();

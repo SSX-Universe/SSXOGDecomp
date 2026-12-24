@@ -266,3 +266,27 @@ these first when a ported function is a near-match.
 78. **Tools**: `$gp` is 0x2C8FF0. `scripts/unit_bounds.py` reads function starts from `asm/`, so its sizes are
     wrong at a unit's edge once the neighbours are split. Splat writes an empty function as `void f(void) {}`
     in a new `.cpp`, which C++ mangles: turn it back into an `INCLUDE_ASM` line after a split.
+
+## Added from the node-unit consolidation (2026-12-24)
+
+79. **Closed**: points 42 and 63 (`cControllerNode` slot 18 is `func_00122C68(start, end, rider)`, slot 26 is
+    `func_00122C20(tMakeNodeData*)`; all overrides renamed), 45 (0x1243D0-0x124E00 is the start of
+    `object/railmannode`; its four functions match), 62 (`tInstanceId` is in `counternode.h`) and 36/53
+    (`util/menu.cpp`, `object/railmannode.cpp` and `tu_0019CC48.h` use `src/render/unknown295e90.h`; local
+    copies remain in `_Unknown/tu_001DC530.cpp`, `intersect/bxtree.cpp`, `intersect/riderspheretree.cpp`).
+    Tricky's `tu_00198810.h` is gone. `tScriptPose` and `tCollideInfo` are two names for one record, still to
+    be unified.
+80. **Reading shapes**: an object member shows in a constructor as its address taken once and kept in a saved
+    register (`cRollerNode`'s box is a `tBoundBox`, not two vectors). An alignment assert can sit inside an
+    argument (`tPose pose(checkAligned(m))`). `mul.s` with the scalar first means `scale * vector`. A stray
+    register copy means the expression was written twice. A load in a non-likely branch's delay slot means the
+    load came before the test in the source.
+81. **Script commands**: arguments start at offset 4 (Tricky 8); a node-making command is the node's
+    `tMake...Data` with the kind at 4; command numbers are Tricky's minus one from 2 on, none above 17, no
+    camera command; node kinds 23 and 24 do not exist. `cMeshAnimNode`'s constructor has four arguments.
+82. **The three static initialisers at 98.3%** (counternode, scriptnode, tu_0019CC48) are the same instructions
+    as retail: splat leaves the address of the file's `OverlayYellow` copy unsymbolised and `check_func.py`
+    cannot pair it. A tool problem, not a source problem.
+83. **Open, tu_0019CC48 loop order**: retail's order is what our compiler has after the first scheduling pass;
+    the second pass then moves `frame = 0` into the guard's delay slot. Something constrains retail's block
+    that the source does not yet have.

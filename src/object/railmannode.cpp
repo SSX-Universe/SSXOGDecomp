@@ -18,8 +18,9 @@
 #include "math/matrix.h"
 #include "math/vector.h"
 #include "render/ps2graphicsman.h"
+#include "render/unknown295e90.h"
 #include "object/scriptnode.h"
-#include "_Unknown/tu_00198810.h"
+#include "_Unknown/tu_0019CC48.h"
 #include "_Unknown/tu_00257DC0.h"
 #include "intersect/worldsphtree.h"
 #include "sound/bxaudio.h"
@@ -34,10 +35,7 @@ void func_001E8420(cObjUnknown346488* table, tInstanceRecord* inst, const t4Matr
 // The course's light at a point: an ambient colour, three colours and three directions.
 void func_0021D410(cObjUnknown346488* table, const t4vect* position, tBoarderRenderVector* ambient,
                    tBoarderRenderVector* colours, tBoarderRenderVector* directions);
-// render/lightman's functions for a model's lights, as in _Unknown/tu_00198810.h.
-void func_001BD888(tLightMats* lights, const t4Vector* ambient, const t4Vector* direction0, const t4Vector* colour0,
-                   const t4Vector* direction1, const t4Vector* colour1, const t4Vector* direction2,
-                   const t4Vector* colour2);
+// render/lightman's func_001BD888 is declared in _Unknown/tu_0019CC48.h.
 void func_001BDA58(tLightMats* lights, const t4Matrix* transform); // turns the directions into the model's space
 #endif
 
@@ -45,28 +43,111 @@ t4Vector& func_0012F278(t4Vector& a, const t4Vector& b);
 void func_0012F210(void* block);
 
 
+INCLUDE_ASM("object/railmannode", __11cRollerNodeiP15tInstanceRecordP8cBoarderPC12tCollideInfoPC11tScriptPoseP15tMakeRollerData);
 #ifdef SKIP_ASM
-// This game's graphics objects (unnamed; util/menu.cpp declares the same two with the functions it calls: they
-// belong in a header of their own). The manager draws the world models.
-class cUnknown2913B0 {
-public:
-    void func_001CB238(int value, int value2);
+// Descriptive name: a matrix that is asserted to be aligned for the VU0 code. The assertion comes after the
+// address of the object being made is taken, so it is part of the argument.
+static inline const t4Matrix& checkAligned(const t4Matrix& m)
+{
+    ASSERT((reinterpret_cast<int>(&m) & 0xF) == 0);
+    return m;
+}
 
-    /* 0x00 */ char Unknown00[0x18];
-};
-extern cUnknown2913B0 D_002913B0;
+// Turns an instance into a loose roller: takes a copy of its collision tree, sets up the rigid body about the tree's
+// centre of mass, and sends it off with the velocity asked for or, without one, with the rider's hit (SSX 3's
+// cRollerModifier constructor).
+cRollerNode::cRollerNode(const int bucket, tInstanceRecord* inst, cBoarder* rider, const tCollideInfo* collide,
+                         const tScriptPose* end, tMakeRollerData* data)
+    : cControllerNode(bucket, 0, inst)
+{
+    int hasVelocity = 0;
+    Life = 0.0f;
+    StateUnknown80 = 0;
+    if (data->VelocityX == 0.0f && data->VelocityY == 0.0f && data->VelocityZ == 0.0f) {
+        Unknown150 = *reinterpret_cast<const bxSphereTree*>(end->Unknown30);
+    } else {
+        hasVelocity = 1;
+        Unknown150 = *func_002236E8(&D_00299CC8, inst->UnknownC0)->Trees;
+    }
+    Mass = data->Mass;
+    Elast = data->Elast;
+    setM(Mass);
+    StateUnknown70 = t4Vector(Unknown150.GetCenterOfMass(), 0.0f);
+    InvBodyMOI = Unknown150.GetInvMomentOfInertia();
+    InvBodyMOI *= 0.075f;
+    tPose pose(checkAligned(Instance->m_fmTransform));
+    func_0012F1F8(pose.P, pose.Q.xform(StateUnknown70));
+    setPose(pose);
+    updateMOI();
+    updateImplicit();
+    ContactElastic = 0.0f;
+    ViscousDrag = 0.0f;
+    ContactFriction = 0.5f;
+    StopContactSpeed = 277.77777f;
+    Unknown2A0.MinPoint = Unknown150.transCenter
+                 - t4Vector(Unknown150.GetRadius(), Unknown150.GetRadius(), Unknown150.GetRadius(), 0.0f);
+    Unknown2A0.MaxPoint = Unknown150.transCenter
+                 + t4Vector(Unknown150.GetRadius(), Unknown150.GetRadius(), Unknown150.GetRadius(), 0.0f);
+    Instance->m_iFlags = (Instance->m_iFlags & 0xFFFFFFDF) | 0x40;
+    Instance->m_iFlags = (Instance->m_iFlags & 0xFFFFFFFD) | 0x4;
+    if (hasVelocity) {
+        t4Vector velocity(data->VelocityX, data->VelocityY, data->VelocityZ, 0.0f);
+        func_00124910(velocity);
+    } else {
+        Collision(collide, end);
+    }
+    Unknown2C0.setOwner(this);
+    Unknown2C0.func_0010DDF0(reinterpret_cast<t4vect*>(&Unknown2A0));
+    D_002852F8.getGame()->getBroadPhase()->func_00132090(&Unknown2C0);
+}
+#endif
 
-class cUnknown295E90 {
-public:
-    int func_001BE110(const t4Vector& min, const t4Vector& max); // 1 when the box is out of view
-    void func_001BE6D8(tUVScrollModel* model, tWorldMaterial* materials, const tInstanceRecord* inst,
-                       const t4Matrix* matrix, int arg, const t2Vector* offsets); // draws a world model
-    // Draws a world model with a rotation and an offset for each mesh.
-    void func_001BED58(tUVScrollModel* model, tWorldMaterial* materials, const t4Vector* position, tLightMats* lights,
-                       t4Matrix** rotations, t4Vector* offsets);
-    /* 0x00 */ char Unknown00[0x10];
-};
-extern cUnknown295E90 D_00295E90;
+INCLUDE_ASM("object/railmannode", func_00124910__11cRollerNodeR8t4Vector);
+#ifdef SKIP_ASM
+// Sends it off with a velocity, spinning against it.
+void cRollerNode::func_00124910(t4Vector& velocity)
+{
+    StateUnknown30 = t4Vector(0.0f, 0.0f, 0.0f, 0.0f);
+    HitFrequency = 0.0f;
+    setV(velocity);
+    velocity = velocity * -1.0f;
+    velocity = !velocity;
+    setW(velocity * 10.0f);
+    StateUnknown08 = getKineticEnergy();
+}
+#endif
+
+INCLUDE_ASM("object/railmannode", Collision__11cRollerNodePC12tCollideInfoPC11tScriptPose);
+#ifdef SKIP_ASM
+// Knocks it away with half the hit's velocity and an upward kick, spinning about the reflected direction (SSX 3's).
+// The kick is always 600 in this game; Tricky makes it larger for light rollers.
+void cRollerNode::Collision(const tCollideInfo* info, const tScriptPose* intersect)
+{
+    StateUnknown30 = t4Vector(0.0f, 0.0f, 0.0f, 0.0f);
+    HitFrequency = 0.0f;
+    setV(info->Vel * info->Direct / 2.0f + t4Vector(0.0f, 0.0f, 600.0f, 0.0f));
+    setW(info->Reflect * 10.0f);
+    StateUnknown08 = getKineticEnergy();
+}
+#endif
+
+INCLUDE_ASM("object/railmannode", __11cRollerNodeiP14cBxReplayFrame);
+#ifdef SKIP_ASM
+cRollerNode::cRollerNode(const int bucket, cBxReplayFrame* data) : cControllerNode(bucket, data)
+{
+    data->read(reinterpret_cast<char*>(static_cast<cRollerNodeState*>(this)), sizeof(cRollerNodeState));
+    ASSERT(cRollerNodeState::StateSize == sizeof(cRollerNodeState));
+    cRigidBody::readFromReplayFrame(data);
+    Unknown150 = *func_002236E8(&D_00299CC8, Instance->UnknownC0)->Trees;
+    Unknown150.func_0020E858(func_00125438().func_00217948());
+    Unknown2A0.MinPoint = Unknown150.transCenter
+                 - t4Vector(Unknown150.GetRadius(), Unknown150.GetRadius(), Unknown150.GetRadius(), 0.0f);
+    Unknown2A0.MaxPoint = Unknown150.transCenter
+                 + t4Vector(Unknown150.GetRadius(), Unknown150.GetRadius(), Unknown150.GetRadius(), 0.0f);
+    Unknown2C0.setOwner(this);
+    Unknown2C0.func_0010DDF0(reinterpret_cast<t4vect*>(&Unknown2A0));
+    D_002852F8.getGame()->getBroadPhase()->func_00132090(&Unknown2C0);
+}
 #endif
 
 INCLUDE_ASM("object/railmannode", _$_11cRollerNode);
@@ -96,7 +177,6 @@ void cRollerNode::updateMOI()
 
 INCLUDE_ASM("object/railmannode", func_00125438__11cRollerNode);
 #ifdef SKIP_ASM
-// 89%: the same instructions; the loads and registers of the first cross product in tquat::xform come out in another order.
 // The pose of the instance: the body's, moved back by the offset of its centre (SSX 3's getBodyPose).
 tPose cRollerNode::func_00125438()
 {
@@ -148,9 +228,9 @@ void cRollerNode::update()
     updateMOI();
     updateImplicit();
     Unknown150.func_0020E858(func_00125438().func_00217948());
-    Unknown2A0 = Unknown150.transCenter
+    Unknown2A0.MinPoint = Unknown150.transCenter
                  - t4Vector(Unknown150.GetRadius(), Unknown150.GetRadius(), Unknown150.GetRadius(), 0.0f);
-    Unknown2B0 = Unknown150.transCenter
+    Unknown2A0.MaxPoint = Unknown150.transCenter
                  + t4Vector(Unknown150.GetRadius(), Unknown150.GetRadius(), Unknown150.GetRadius(), 0.0f);
     D_002852F8.getGame()->getBroadPhase()->func_001324E0(&Unknown2C0);
     func_00125B30();
@@ -163,8 +243,8 @@ void cRollerNode::func_00125AC0(const t4Vector& offset)
 {
     func_0012F0D0(offset);
     Unknown150.func_0020E810(offset);
-    Unknown2A0 += offset;
-    Unknown2B0 += offset;
+    Unknown2A0.MinPoint += offset;
+    Unknown2A0.MaxPoint += offset;
     D_002852F8.getGame()->getBroadPhase()->func_001324E0(&Unknown2C0);
 }
 #endif
@@ -307,7 +387,7 @@ INCLUDE_ASM("object/railmannode", func_00186DC8__11cRollerNode);
 void cRollerNode::func_00186DC8()
 {
     if (Instance->m_iFlags & 4) {
-        if (D_00295E90.func_001BE110(Unknown2A0, Unknown2B0) == 1) {
+        if (D_00295E90.func_001BE110(Unknown2A0.MinPoint, Unknown2A0.MaxPoint) == 1) {
             return;
         }
         tLightMats lights;
@@ -1696,10 +1776,10 @@ void cFenceNode::setupFence()
     PrevInstance = 0;
     GridMesh = 0;
     if (!(Instance->m_iFlags & 0x400)) {
-        NextInstance = func_002237F8(&D_00299CC8, *reinterpret_cast<const tInstanceId*>(&Instance->UnknownC8));
+        NextInstance = func_002237F8(&D_00299CC8, Instance->UnknownC8);
     }
     if (!(Instance->m_iFlags & 0x200)) {
-        PrevInstance = func_002237F8(&D_00299CC8, *reinterpret_cast<const tInstanceId*>(&Instance->UnknownC4));
+        PrevInstance = func_002237F8(&D_00299CC8, Instance->UnknownC4);
     }
     Instance->m_iFlags = (Instance->m_iFlags & ~4u) | 2;
     GridMesh = reinterpret_cast<cUnknownGame34*>(D_002852F8.getGame()->Unknown3C)->func_001BFE80();
@@ -1730,13 +1810,13 @@ void cFenceNode::updateGrid()
 }
 #endif
 
-INCLUDE_ASM("object/railmannode", func_00122C68__10cFenceNodeP12tScriptRiderPC11tScriptPoseT2);
+INCLUDE_ASM("object/railmannode", func_00122C68__10cFenceNodePC11tScriptPoseT1P12tScriptRider);
 #ifdef SKIP_ASM
 // Something hit the fence: it takes the force and passes it to both neighbours.
-// The hit is the first argument in this game (SSX Tricky has it second); the virtual's real list needs its callers.
-void cFenceNode::func_00122C68(tScriptRider* rider, const tScriptPose* start, const tScriptPose* end)
+// tScriptPose is the collision record that this file knows as tCollideInfo.
+void cFenceNode::func_00122C68(const tScriptPose* start, const tScriptPose* end, tScriptRider* rider)
 {
-    const tCollideInfo* collide = reinterpret_cast<const tCollideInfo*>(rider);
+    const tCollideInfo* collide = reinterpret_cast<const tCollideInfo*>(start);
     if (ForceMax >= 1.0f) {
         return;
     }
@@ -2127,13 +2207,12 @@ void cCrackedNode::signal(int signal, float arg)
 }
 #endif
 
-INCLUDE_ASM("object/railmannode", func_00122C68__12cCrackedNodeP12tScriptRiderPC11tScriptPoseT2);
+INCLUDE_ASM("object/railmannode", func_00122C68__12cCrackedNodePC11tScriptPoseT1P12tScriptRider);
 #ifdef SKIP_ASM
-// The hit is the first argument in this game, as in cFenceNode's.
-void cCrackedNode::func_00122C68(tScriptRider* rider, const tScriptPose* start, const tScriptPose* end)
+void cCrackedNode::func_00122C68(const tScriptPose* start, const tScriptPose* end, tScriptRider* rider)
 {
     if (StateUnknown0C == 0) {
-        func_0012B788(reinterpret_cast<const tCollideInfo*>(rider));
+        func_0012B788(reinterpret_cast<const tCollideInfo*>(start));
     }
 }
 #endif
@@ -2251,11 +2330,12 @@ void cCrowdBoxNode::func_0012BB88()
 }
 #endif
 
-INCLUDE_ASM("object/railmannode", func_0012BC60__13cCrowdBoxNodeP17tMakeCrowdBoxData);
+INCLUDE_ASM("object/railmannode", func_00122C20__13cCrowdBoxNodeP13tMakeNodeData);
 #ifdef SKIP_ASM
 // Adds a kind of spectator to the list of its type; each list takes four.
-void cCrowdBoxNode::func_0012BC60(tMakeCrowdBoxData* kind)
+void cCrowdBoxNode::func_00122C20(tMakeNodeData* data)
 {
+    tMakeCrowdBoxData* kind = static_cast<tMakeCrowdBoxData*>(data);
     if (kind->Type == 2) {
         if (StateNumSingles < 4) {
             Singles[StateNumSingles++] = kind;
@@ -2827,11 +2907,11 @@ void cUVScrollTexFlipNode::writeToReplayFrame(cBxReplayFrame* data)
 }
 #endif
 
-INCLUDE_ASM("object/railmannode", __13cMeshAnimNodeiP15tInstanceRecordP17tMakeMeshAnimDataPC12tCollideInfoP15cControllerNode);
+INCLUDE_ASM("object/railmannode", __13cMeshAnimNodeiP15tInstanceRecordP17tMakeMeshAnimDataPC12tCollideInfo);
 #ifdef SKIP_ASM
 // The pieces fly off with the script's velocity, or with the hit's when the script gives none.
 cMeshAnimNode::cMeshAnimNode(const int bucket, tInstanceRecord* inst, tMakeMeshAnimData* data,
-                             const tCollideInfo* collide, cControllerNode* parent)
+                             const tCollideInfo* collide)
     : cControllerNode(bucket, 0x14, inst)
 {
     Type = data->Type;
@@ -2876,8 +2956,7 @@ void cMeshAnimNode::init()
     for (int k = 0; k < 32; k++) {
         Rotation[k] = BXrand() & 3;
     }
-    ASSERT((reinterpret_cast<int>(Instance) & 0xF) == 0);
-    tPose pose(Instance->m_fmTransform);
+    tPose pose(checkAligned(Instance->m_fmTransform));
     for (int i = 0; i < 4; i++) {
         Qrot[i] = pose.Q;
         Angle[i] = frand(2.0f, 10.0f) * (1.0f / 60.0f);
@@ -3257,7 +3336,7 @@ void cParticleNode::writeToReplayFrame(cBxReplayFrame* data)
 }
 #endif
 
-INCLUDE_ASM("object/railmannode", _GLOBAL_$I$_$_11cRollerNode);
+INCLUDE_ASM("object/railmannode", _GLOBAL_$I$__11cRollerNodeiP15tInstanceRecordP8cBoarderPC12tCollideInfoPC11tScriptPoseP15tMakeRollerData);
 
 INCLUDE_ASM("object/railmannode", _$_13cMeshAnimNode);
 #ifdef SKIP_ASM

@@ -1,8 +1,7 @@
 // From the SSX Tricky decomp (GlitcherOG/SSXTrickyDecomp, commit 14b0829, 2026-12-24; its _Unknown/tu_00198810.h),
 // reworked for this game: the classes' virtual functions follow this game's vtables (0x002B5598 cAnimObjectNode,
 // 0x002B54A0 cAnimDeltaNode, 0x002B53A8 cAnimComboNode, 0x002B52B0 cAnimTexFlipNode) and placeholder names carry
-// this game's addresses. _Unknown/tu_00198810.h is the unreworked copy that object/railmannode still includes:
-// don't include both.
+// this game's addresses. object/railmannode includes it too.
 #ifndef UNKNOWN_TU_0019CC48_H
 #define UNKNOWN_TU_0019CC48_H
 
@@ -16,6 +15,7 @@
 #include "bx/appman.h"
 #include "object/railmannode.h"
 #include "render/ps2graphicsman.h"
+#include "render/unknown295e90.h"
 #include "object/objunknown346488.h"
 
 // What a script asks for to animate an object, in this game's layout (Tricky's has a 0xC-byte header, ints for
@@ -123,25 +123,6 @@ struct tWorldTables {
 };
 inline tWorldTables& worldTables() { return *reinterpret_cast<tWorldTables*>(&D_00299CC8); }
 
-// The graphics manager object of this game (util/menu.cpp declares the same class for its own use): plain
-// functions where Tricky's cPS2GraphicsMan has virtual ones. Nothing of the layout is known.
-class cUnknown2913B0 {
-public:
-    void func_001C5238(int value, int value2, float f, int one);
-
-    /* 0x00 */ char Unknown00[0x18];
-};
-extern cUnknown2913B0 D_002913B0;
-class cUnknown295E90 {
-public:
-    void func_0019F5D0(int value, int value2, float f); // this unit's copy of the inline func_0011ED28
-    void func_0011ED28(int value, int value2, float f); // Tricky's func_001E9478
-    int func_001BE110(const t4Vector& min, const t4Vector& max); // clips a box; Tricky's func_001E1B10
-
-    /* 0x00 */ char Unknown00[0x10];
-};
-extern cUnknown295E90 D_00295E90;
-
 // Animating course objects. The state precedes the controller in each replay constructor.
 class cAnimObjectNodeState : public cReplayRecordHeader {
 public:
@@ -176,7 +157,7 @@ public:
     virtual void func_00186DC8();
     virtual void writeToReplayFrame(cBxReplayFrame* data);
     virtual void signal(int signal, float arg);
-    virtual void func_00122C68(tScriptRider* rider, const tScriptPose* start, const tScriptPose* end);
+    virtual void func_00122C68(const tScriptPose* start, const tScriptPose* end, tScriptRider* rider);
     void func_0019D2D0();
     // Counts down the ticks until the instance's script may run again. Descriptive name: Tricky has it out of
     // line (func_00199030); this game has no copy.

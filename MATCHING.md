@@ -10,15 +10,15 @@ Written on 2026-12-24 from `scripts/check_func.py --unit <unit>` for each unit. 
 | Full link | byte-identical |
 | Compiler | `ee-gcc 2.9-ee-991111`, `-O2 -fno-edge-lcm` ([evidence](docs/notes/compiler_versions.md)) |
 | Functions | about 4,800 (the Ghidra server's count; splat labels 6,594 starts, which over-splits) |
-| Split into source files | 1211, in 42 units |
-| With C++ | 1201 |
-| Matching | 1125 |
+| Split into source files | 1215, in 42 units |
+| With C++ | 1208 |
+| Matching | 1132 |
 
 | Unit | Functions | With C++ | Matching |
 |---|---|---|---|
 | `object/counternode` | 42 | 42 | 41 |
-| `object/scriptnode` | 13 | 10 | 8 |
-| `object/railmannode` | 190 | 188 | 173 |
+| `object/scriptnode` | 13 | 13 | 10 |
+| `object/railmannode` | 194 | 192 | 178 |
 | `bx/bxobjnode` | 61 | 61 | 61 |
 | `util/menu` | 187 | 189 | 187 |
 | `path/basepath` | 22 | 22 | 22 |
@@ -65,8 +65,8 @@ Written on 2026-12-24 from `scripts/check_func.py --unit <unit>` for each unit. 
 |---|---|---|
 | `object/counternode` | `_GLOBAL_$I$__15cControllerNodeiiP15tInstanceRecord` | 98.3% |
 | `object/scriptnode` | `func_00122F48__11cScriptNode` | 99.3% |
+| `object/scriptnode` | `func_00123098__11cScriptNode` | 97.7% |
 | `object/scriptnode` | `_GLOBAL_$I$__11cScriptNodeiiPvP12tScriptRiderPC11tScriptPoseT5` | 98.3% |
-| `object/railmannode` | `func_00125438__11cRollerNode` | 89.0% |
 | `object/railmannode` | `update__11cZBoostNode` | 96.4% |
 | `object/railmannode` | `__13cUVScrollNodeiiP15tInstanceRecordP17tMakeUVScrollData` | 88.9% |
 | `object/railmannode` | `func_00128870__13cUVScrollNode` | 77.2% |

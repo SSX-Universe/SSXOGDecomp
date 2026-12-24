@@ -164,16 +164,21 @@ inline t3Vector tquat::xform(const t3Vector& v) const
     t3Vector cross2 = axis % cross;
     return v + func_00102F80(cross, W + W) + func_00102F80(cross2, 2.0f);
 }
-// This game's form (cRollerNode::func_00125438): the direction's w is asserted and the scaling is in line.
+// A scalar times a t3Vector, the scalar first (tquat::xform's products have it as their first operand).
+inline t3Vector operator*(float scale, const t3Vector& v)
+{
+    return t3Vector(scale * v.Vector.X, scale * v.Vector.Y, scale * v.Vector.Z);
+}
+// This game's form (cRollerNode::func_00125438 and its constructor): the direction's w is asserted and the scaling is
+// in line.
 inline t4Vector tquat::xform(const t4Vector& v) const
 {
     ASSERT(v.Vector.W == 0.0f);
     const t3Vector& axis = imaginary();
     const t3Vector& p = reinterpret_cast<const t3Vector&>(v);
-    float w2 = W + W;
     t3Vector cross = axis % p;
     t3Vector cross2 = axis % cross;
-    return t4Vector(p + cross * w2 + cross2 * 2.0f, 0.0f);
+    return t4Vector(p + (W + W) * cross + 2.0f * cross2, 0.0f);
 }
 inline t4Vector tquat::invxform(const t4Vector& v) const
 {
