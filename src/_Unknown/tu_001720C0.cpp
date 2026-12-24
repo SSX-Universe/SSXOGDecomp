@@ -712,11 +712,15 @@ void cFE3DTextWidget::func_00173278(cFont* font, int x, int y, float scale)
 
 INCLUDE_ASM("_Unknown/tu_001720C0", __17cFE3DSliderWidgetPCcPfiii);
 #ifdef SKIP_ASM
-// 91%: the same stores; the order of the colour constants' loads and stores differs.
+// 98.4%: the registers of the last three arguments.
 cFE3DSliderWidget::cFE3DSliderWidget(const char* label, float* value, int a, int b, int c)
     : cFE3DWidget(label)
 {
-    Unknown28 = value ? *reinterpret_cast<int*>(value) : 0;
+    if (value) {
+        *reinterpret_cast<float*>(&Unknown28) = *value;
+    } else {
+        Unknown28 = 0;
+    }
     Unknown3C = 1.0f;
     Unknown40 = 1.0f;
     Unknown44 = 3.0f;
@@ -726,8 +730,8 @@ cFE3DSliderWidget::cFE3DSliderWidget(const char* label, float* value, int a, int
     Unknown48[3].set(0.66f, 176.0f / 255.0f, 210.0f / 255.0f, 1.0f);
     Unknown2C = reinterpret_cast<int*>(value);
     Unknown34 = a;
-    Unknown38 = b;
     Unknown88 = c;
+    Unknown38 = b;
     Unknown30 = 0;
 }
 #endif

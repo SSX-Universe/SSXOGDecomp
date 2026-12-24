@@ -968,14 +968,15 @@ void func_0017C2A8(cFE3DRiderScreen* screen)
 
 INCLUDE_ASM("_Unknown/tu_00177900", func_0017C308__16cFE3DRiderScreen);
 #ifdef SKIP_ASM
-// 94%: the same calls; retail stores the text through the item's address.
 void cFE3DRiderScreen::func_0017C308()
 {
     static tFE3DColourInit normal(1.0f, 2.0f, 0.0f, 0.0f);
     static tFE3DColourInit chosen(1.0f, 2.0f, 2.0f, 0.0f);
     UnknownB8C = 9 - D_0027A598.func_00155290(UnknownB3C->Unknown46C);
     ASSERT(static_cast<unsigned int>(UnknownB8C) < 10);
-    for (int i = 0; i < 10; i++) {
+    int i = 0;
+    cFE3DTextWidget& title = UnknownB54;
+    for (; i < 10; i++) {
         int id = D_00283E60[i];
         if (i != UnknownB8C) {
             func_0016E100(id);
@@ -987,7 +988,7 @@ void cFE3DRiderScreen::func_0017C308()
             func_0016F7A0(id, chosen);
         }
     }
-    UnknownB54.Unknown34 = reinterpret_cast<int>(D_0027A598.func_00155178(UnknownB3C->Unknown46C));
+    title.Unknown34 = reinterpret_cast<int>(D_0027A598.func_00155178(UnknownB3C->Unknown46C));
 }
 #endif
 
