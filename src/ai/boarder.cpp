@@ -138,6 +138,7 @@ void* func_00260CB8(cAIUnknownRefMan* man, int group, int node, int patch);
 
 INCLUDE_ASM("ai/boarder", __8cBoarder);
 #ifdef SKIP_ASM
+// 33.4%: not done. The members it constructs (at 0x6CC, 0x6CFC, 0x8370 and the matrices) still have SSX Tricky's types.
 cBoarder::cBoarder()
 {
     t4Vector position(0.0f, 0.0f, 0.0f, 1.0f);
@@ -159,6 +160,8 @@ cBoarder::cBoarder()
 
 INCLUDE_ASM("ai/boarder", _$_8cBoarder);
 #ifdef SKIP_ASM
+// 81.1%: not done. The destructor calls of the members at 0x6CC, 0x6CFC and 0x8370 are missing (their types here are
+// SSX Tricky's or placeholders), and func_00104FA8 is not what SSX Tricky calls.
 cBoarder::~cBoarder()
 {
     func_00116A18(1);
@@ -543,9 +546,8 @@ void cBoarder::update()
 
 INCLUDE_ASM("ai/boarder", writeToReplayFrame__15cBoarderHandlerP14cBxReplayFrame);
 #ifdef SKIP_ASM
-// The symbol list has two control functions under other classes' names: the one retail calls on the control at 0x6A0
-// (cGateAnticipateControl) as cPrewindControl's, and the one on the control at 0x750 (cSpinControl) as
-// cGateAnticipateControl's. The casts call them as listed until the control units' names are corrected.
+// 85.4%: the order of the first stores (state size and marker) and of the two animation-player flags differs; the calls
+// and offsets agree.
 void cBoarderHandler::writeToReplayFrame(cBxReplayFrame* data)
 {
     static_cast<cBoarderState&>(*this).StateSize = 0x380;
@@ -587,6 +589,8 @@ void cBoarderHandler::writeToReplayFrame(cBxReplayFrame* data)
 
 INCLUDE_ASM("ai/boarder", readFromReplayFrame__15cBoarderHandlerP14cBxReplayFrame);
 #ifdef SKIP_ASM
+// 84.7%: retail loads the animation player into the first argument before the frame in the two reads; the calls and
+// offsets agree.
 void cBoarderHandler::readFromReplayFrame(cBxReplayFrame* data)
 {
     cBoarderState& state = *this;
@@ -1427,6 +1431,7 @@ void cBoarder::func_0011AFA8()
 
 INCLUDE_ASM("ai/boarder", func_00107AF0__8cBoarderi);
 #ifdef SKIP_ASM
+// 77.0%: the rounding of the 1.0f (an inline floor?) and the last call, which retail makes with what is left in $a1.
 void cBoarder::func_00107AF0(int flag)
 {
     if (reinterpret_cast<tBoarderEntry*>(Unknown464)->Unknown28) {
@@ -1541,6 +1546,7 @@ cBoarderHandler::cBoarderHandler(short bucket) : cBxSortObjNode(bucket, 0x3EF)
 
 INCLUDE_ASM("ai/boarder", func_00107CB0__8cBoarderf);
 #ifdef SKIP_ASM
+// 89.5%: only the clamp of Unknown1C to 0..1 compiles to other branches.
 void cBoarder::func_00107CB0(float amount)
 {
     float gain = amount * (reinterpret_cast<tBoarderEntry*>(Unknown464)->Unknown1D * 0.35966223f * (1.0f / 255.0f) + 0.9787758f);
@@ -2135,6 +2141,7 @@ void cBoarder::func_00109D20(char* name)
 
 INCLUDE_ASM("ai/boarder", func_00109D28__8cBoarder);
 #ifdef SKIP_ASM
+// 81.4%: the same work with the loads of the position and the course's header in another order.
 void cBoarder::func_00109D28()
 {
     tBoarderCourseData* data = reinterpret_cast<tBoarderCourseData*>(&D_00299CC8);
@@ -2151,8 +2158,7 @@ void cBoarder::func_00109D28()
 
 INCLUDE_ASM("ai/boarder", func_00109DA8__8cBoarder);
 #ifdef SKIP_ASM
-// 97.2%, see doc/problematic_functions.md
-// Every 18 ticks, picks how the rider leans (the third animation layer) from his speed and the direction he moves in.
+// 33.3%: SSX Tricky's source, not corrected against this game's assembly.
 void cBoarder::func_00109DA8()
 {
     if (Unknown428 == 1) {
@@ -2259,7 +2265,7 @@ int cBoarder::func_0010A150()
 
 INCLUDE_ASM("ai/boarder", func_0010A1B8__8cBoarder);
 #ifdef SKIP_ASM
-// retail passes the rider to func_002023F0, which the symbol list has without a parameter.
+// 80.1%: retail passes the rider to func_002023F0, which the symbol list has without a parameter.
 void cBoarder::func_0010A1B8()
 {
     if (Unknown418 < 0) {
@@ -2970,7 +2976,7 @@ INCLUDE_ASM("ai/boarder", _$_10cAirMotion);
 
 INCLUDE_ASM("ai/boarder", func_0010DAA8__FPvPC16tAIUnknownMotionP16tAIUnknownMotion);
 #ifdef SKIP_ASM
-// A position and a velocity, or how they change.
+// 93.4%: SSX Tricky's source; the remaining differences are not analysed.
 struct tAIUnknownMotion {
     /* 0x00 */ t4Vector Position;
     /* 0x10 */ t4Vector Velocity;
@@ -3196,29 +3202,49 @@ cBoarderState::cBoarderState()
 }
 #endif
 
-INCLUDE_ASM("ai/boarder", func_0010DD78__Fv);
+INCLUDE_ASM("ai/boarder", func_0010DD78__13cBoarderCache);
 #ifdef SKIP_ASM
-int func_0010DD78()
+int cBoarderCache::func_0010DD78()
 {
     return 0;
 }
 #endif
 
-INCLUDE_ASM("ai/boarder", func_0010DD80__Fv);
+INCLUDE_ASM("ai/boarder", func_0010DD80__13cBoarderCache);
 #ifdef SKIP_ASM
-int func_0010DD80()
+int cBoarderCache::func_0010DD80()
 {
     return 0;
 }
 #endif
 
-INCLUDE_ASM("ai/boarder", func_0010DD88);
+INCLUDE_ASM("ai/boarder", func_0010DD88__13cBoarderCache);
+#ifdef SKIP_ASM
+void cBoarderCache::func_0010DD88()
+{
+}
+#endif
 
-INCLUDE_ASM("ai/boarder", func_0010DD90);
+INCLUDE_ASM("ai/boarder", func_0010DD90__13cBoarderCache);
+#ifdef SKIP_ASM
+void cBoarderCache::func_0010DD90()
+{
+}
+#endif
 
-INCLUDE_ASM("ai/boarder", func_0010DD98);
+INCLUDE_ASM("ai/boarder", func_0010DD98__13cBoarderCache);
+#ifdef SKIP_ASM
+void cBoarderCache::func_0010DD98()
+{
+}
+#endif
 
-INCLUDE_ASM("ai/boarder", func_0010DDA0);
+INCLUDE_ASM("ai/boarder", func_0010DDA0__13cBoarderCache);
+#ifdef SKIP_ASM
+void cBoarderCache::func_0010DDA0()
+{
+}
+#endif
 
 INCLUDE_ASM("ai/boarder", _$_13cBoarderCache);
 #ifdef SKIP_ASM

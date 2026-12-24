@@ -15,10 +15,10 @@
 class cBoarderCache {
 public:
     virtual ~cBoarderCache();
-    virtual void func_00122FF0();
-    virtual void func_00122FE8();
-    virtual void func_00122FE0();
-    virtual void func_00122FD8();
+    virtual void func_0010DDA0();
+    virtual void func_0010DD98();
+    virtual void func_0010DD90();
+    virtual void func_0010DD88();
     virtual int func_0010DD80();
     virtual int func_0010DD78();
 };
