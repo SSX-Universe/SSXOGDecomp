@@ -1189,6 +1189,32 @@ void cBackdropOverlay::func_001AAE20()
 #endif
 
 INCLUDE_ASM("ui/overlayman", func_001AAED0);
+#ifdef SKIP_ASM
+// Fades one of the backdrop's five pictures in and out; a new one is placed inside the dialogue when it has faded or
+// left it (retail tests the lower edge with x).
+void func_001AAED0(cBackdropOverlay* overlay, int index)
+{
+    tBackdropPanel* panel = &overlay->Panels[index];
+    if (panel->Unknown0C <= 0.0f || panel->Unknown00[0] < overlay->UnknownC0 + 35.0f
+        || overlay->UnknownC0 + overlay->UnknownC4 - 35.0f < panel->Unknown00[0]
+        || panel->Unknown00[1] < overlay->UnknownBC + 35.0f
+        || overlay->UnknownBC + overlay->UnknownC8 - 35.0f < panel->Unknown00[0]) {
+        float life = 2.0f - static_cast<float>(BXrand() % 100) * 0.01f;
+        *reinterpret_cast<float*>(&panel->Unknown10) = life;
+        panel->Unknown0C = life;
+        panel->Unknown00[0] = overlay->UnknownC0 + 35.0f
+            + static_cast<float>(BXrand() % static_cast<int>(overlay->UnknownC4 - 70.0f));
+        panel->Unknown00[1] = overlay->UnknownBC + 35.0f
+            + static_cast<float>(BXrand() % static_cast<int>(overlay->UnknownC8 - 70.0f));
+    }
+    float life = *reinterpret_cast<float*>(&panel->Unknown10);
+    if (panel->Unknown0C < life * 0.5f) {
+        panel->Unknown00[2] = panel->Unknown0C;
+    } else {
+        panel->Unknown00[2] = life - panel->Unknown0C;
+    }
+}
+#endif
 
 INCLUDE_ASM("ui/overlayman", func_001AB130__16cBackdropOverlayi);
 #ifdef SKIP_ASM
@@ -1343,6 +1369,36 @@ void cPauseMenuOverlay::func_001B7180(int arg)
 #endif
 
 INCLUDE_ASM("ui/overlayman", func_001B7198__17cPauseMenuOverlay);
+#ifdef SKIP_ASM
+// 97.6%: 4 bytes shorter
+// Draws the pause screen: the progress overlay, the memory card's dialogue, or the menu on top with its title.
+void cPauseMenuOverlay::func_001B7198()
+{
+    tPauseMenu* menu = Stack[Depth];
+    if (UnknownCC) {
+        func_001AA010();
+        return;
+    }
+    func_001A99C0();
+    if (Unknown178 == 2) {
+        func_001A9810();
+        return;
+    }
+    D_00295E90.func_0011ED18(0xC);
+    if (menu->Unknown118) {
+        (this->*menu->Unknown118)();
+    }
+    const unsigned short* title = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x1C8);
+    cFont* font = D_002852F8.getGame()->MenuFont;
+    float fontHeight = font->MaxCharHeight;
+    float y = UnknownBC + UnknownC8 - fontHeight - 5.0f;
+    float x = UnknownC0 + 28.0f;
+    D_00295E90.func_0011ED18(0xE);
+    D_0028AD30.setColour(1.0f, 1.0f, 1.0f, 1.0f);
+    func_001A90B8(this, 0x57, 0x20, x, y + fontHeight * 0.35f, 1.0f, 1.0f);
+    font->func_001A1368(UnknownC0 + 45.0f, y, title);
+}
+#endif
 
 INCLUDE_ASM("ui/overlayman", func_001B7190__17cPauseMenuOverlay);
 #ifdef SKIP_ASM
