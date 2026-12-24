@@ -10,9 +10,9 @@ Written on 2026-12-24 from `scripts/check_func.py --unit <unit>` for each unit. 
 | Full link | byte-identical |
 | Compiler | `ee-gcc 2.9-ee-991111`, `-O2 -fno-edge-lcm` ([evidence](docs/notes/compiler_versions.md)) |
 | Functions | about 4,800 (the Ghidra server's count; splat labels 6,594 starts, which over-splits) |
-| Split into source files | 1464, in 50 units |
-| With C++ | 1336 |
-| Matching | 1259 |
+| Split into source files | 1678, in 54 units |
+| With C++ | 1500 |
+| Matching | 1376 |
 
 | Unit | Functions | With C++ | Matching |
 |---|---|---|---|
@@ -21,6 +21,10 @@ Written on 2026-12-24 from `scripts/check_func.py --unit <unit>` for each unit. 
 | `object/railmannode` | 194 | 192 | 178 |
 | `bx/bxobjnode` | 61 | 61 | 61 |
 | `util/menu` | 187 | 189 | 187 |
+| `_Unknown/tu_00193428` | 7 | 4 | 3 |
+| `replay/replay` | 179 | 133 | 89 |
+| `_Unknown/tu_0019A7C0` | 7 | 7 | 5 |
+| `_Unknown/tu_0019AA08` | 21 | 20 | 20 |
 | `path/basepath` | 22 | 22 | 22 |
 | `path/pathsys` | 11 | 11 | 10 |
 | `_Unknown/tu_0019CC48` | 48 | 45 | 33 |
@@ -91,6 +95,53 @@ Written on 2026-12-24 from `scripts/check_func.py --unit <unit>` for each unit. 
 | `object/railmannode` | `func_00186DC8__13cMeshAnimNode` | 83.6% |
 | `util/menu` | `drawBox__FG5tRectG4tRGBi` | 98.5% |
 | `util/menu` | `render__14cColorMenuItemG5tRect` | 99.5% |
+| `_Unknown/tu_00193428` | `freeOneReplayFrame__7cReplay` | 93.8% |
+| `replay/replay` | `func_00195188__7cReplay` | 68.8% |
+| `replay/replay` | `func_001951A8__7cReplayUi` | 71.1% |
+| `replay/replay` | `func_001951E0__7cReplayUi` | 68.8% |
+| `replay/replay` | `func_00195200__7cReplay` | 71.1% |
+| `replay/replay` | `func_00195238__7cReplayi` | 83.5% |
+| `replay/replay` | `func_001952C8__7cReplay` | 68.9% |
+| `replay/replay` | `func_001954C8__7cReplayiP12cReplayFrame` | 86.4% |
+| `replay/replay` | `func_001955E0__7cReplay` | 84.4% |
+| `replay/replay` | `endReplay__7cReplay` | 87.0% |
+| `replay/replay` | `func_00195FF0__7cReplay` | 73.1% |
+| `replay/replay` | `addCache__7cReplay` | 83.2% |
+| `replay/replay` | `func_00196198__7cReplayP14cUnknown1956B0` | 78.4% |
+| `replay/replay` | `func_00196500__7cReplay` | 84.0% |
+| `replay/replay` | `func_001968C0__7cReplay` | 77.6% |
+| `replay/replay` | `getControlCmd__12cReplayCacheR11tControlCmd` | 61.6% |
+| `replay/replay` | `write__14cBxReplayFramePCci` | 97.7% |
+| `replay/replay` | `func_00197610__14cBxReplayFramePCci` | 67.7% |
+| `replay/replay` | `func_00197738__14cBxReplayFramei` | 2.6% |
+| `replay/replay` | `read__14cBxReplayFramePci` | 95.1% |
+| `replay/replay` | `func_001979E8__14cBxReplayFramei` | 87.9% |
+| `replay/replay` | `func_00197A98__14cBxReplayFrame` | 89.6% |
+| `replay/replay` | `func_00197B58__14cBxReplayFramePPcPCc` | 95.4% |
+| `replay/replay` | `func_00197C30__FP14cBxReplayFrameT0` | 84.9% |
+| `replay/replay` | `func_00197CA0__FP14cBxReplayFrameP10cBxObjNodeT0` | 86.7% |
+| `replay/replay` | `func_00198A28__7cReplayP8cBoarder` | 74.8% |
+| `replay/replay` | `initSave__7cReplay` | 60.3% |
+| `replay/replay` | `writeBuffered__7cReplay` | 83.5% |
+| `replay/replay` | `getSaveData__7cReplayPPcRi` | 86.6% |
+| `replay/replay` | `writeHeaderStart__7cReplay` | 90.0% |
+| `replay/replay` | `func_001990C0__7cReplay` | 92.8% |
+| `replay/replay` | `func_001990F8__7cReplay` | 67.5% |
+| `replay/replay` | `func_00199298__7cReplay` | 82.1% |
+| `replay/replay` | `writeInputStart__7cReplay` | 66.4% |
+| `replay/replay` | `writeInput__7cReplay` | 33.7% |
+| `replay/replay` | `func_001994D8__7cReplay` | 69.5% |
+| `replay/replay` | `func_00199CA0__14cUnknown194D18i` | 71.1% |
+| `replay/replay` | `func_0019A2A8__14cUnknown194D18Ui` | 90.7% |
+| `replay/replay` | `func_0019A310__14cUnknown194D18i` | 71.4% |
+| `replay/replay` | `func_0019A348__14cUnknown194D18` | 72.1% |
+| `replay/replay` | `func_0019A3C0__14cUnknown195440` | 55.0% |
+| `replay/replay` | `func_0019A3E0__14cUnknown195440` | 85.0% |
+| `replay/replay` | `func_0019A400__14cUnknown195440` | 86.3% |
+| `replay/replay` | `func_0019A428__14cUnknown195440` | 68.0% |
+| `replay/replay` | `func_0019A6A8__14cUnknown1956B0` | 74.8% |
+| `_Unknown/tu_0019A7C0` | `func_0019A8A8__FPUsPCUse` | 68.9% |
+| `_Unknown/tu_0019A7C0` | `func_0019A8F0__FPUsPCce` | 85.7% |
 | `path/pathsys` | `loadPaths__8cPathSysPCc` | 94.6% |
 | `_Unknown/tu_0019CC48` | `__15cAnimObjectNodeiiP15tInstanceRecordP15tAnimObjectDataii` | 92.9% |
 | `_Unknown/tu_0019CC48` | `__15cAnimObjectNodeiP14cBxReplayFrame` | 95.3% |

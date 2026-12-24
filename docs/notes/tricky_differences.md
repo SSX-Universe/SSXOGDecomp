@@ -315,3 +315,26 @@ these first when a ported function is a near-match.
     functions are still named as free functions taking `cBXAudio*` (0x1F1C00, 0x1F1E28, 0x1FE810, 0x1FEAF8) and
     should become members. `source/sound/bxspeech.cpp` lies before 0x1F32B0 (its static initialiser is at
     0x1F3258); its start is not found.
+
+## Added from replay and its neighbours (0x193428-0x19B5E0; 2026-12-24)
+
+89. **The replay classes are different code here**, not shifted Tricky code. `cBxReplayFrame` is a chain of
+    0x400-byte blocks (allocation name "ReplayBlock") with separate write and read cursors
+    (`src/bx/bxobjnode.h`). `cReplayCache` is a linked list of chunks ("CmdFrameList"). The second memory pool
+    `D_0028AC20` (flags 0x0C000000) is the replay's and is defined in the replay file. `cReplay`'s layout is in
+    `src/replay/replay.h`; its save members after 0x5D7C are unchecked. The replay is at `game->0x38`.
+90. **Drafts that do not compile yet** are kept under
+    `#if 0 // SSX Tricky's source: does not compile against this game's headers yet` (23 in the replay units).
+    That is the accepted form for a Tricky draft that references members this game lacks.
+91. **World-instance references in a replay frame are `tInstanceId`s** (index 0xFFFF for none), resolved with
+    `func_002237F8`. Save markers: 0x11111111 frame blocks, 0x11111112 cache, 0x11111113 frame, 0x11111115
+    slot; no checksum stage.
+92. **Reading shapes**: which arm of `if (room >= size)` was written first shows in the branch sense; a game
+    pointer held in another register than the object went away when the full
+    `D_002852F8.getGame()->Unknown40->...` expression was written at each use instead of a local.
+93. **Open**: the split at 0x193940 between `_Unknown/tu_00193428` and `replay/replay` follows Tricky and has no
+    evidence here (no delete copy or static initialiser before 0x19A598), so the two may be one file.
+    `_$_14cUnknown193A78` at 0x19A6C8 is probably the cache chunk's destructor. `func_001032D0__7cPostAI` is
+    not named because `src/ai/aimanager.h` still carries the Tricky address.
+94. **Pairing by opcode-sequence alignment** found 121 of 186 replay functions where `port_tricky_unit.py`'s
+    ordering found 30, and comparing the immediates of identically shaped pairs gives the member-offset map.
