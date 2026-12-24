@@ -4,12 +4,41 @@
 #include "bxassert.h"
 #include "main/game.h"
 #include "replay/frame.h"
+#include "replay/replay.h"
+#include "main/gametable.h"
 #include "sound/bxaudio.h"
 #include "ui/overlaycolours.h"
 
 #include <string.h>
 
-extern "C" void func_001367F8(char* text, const tTrickName* trick);
+extern "C" {
+void func_001367F8(char* text, const tTrickName* trick);
+float func_001377D0(cAIUnknown5820* scoring, int which, int fakie, int steep);
+}
+// The parts of a trick's name, by the fields of tTrickNameDef.
+extern const char* D_00278D38[];
+extern const char* D_00278D48[];
+extern const char* D_00278D58[];
+extern const char* D_00278D88[];
+extern const char* D_00278D98[];
+extern const char* D_00278DB0[];
+extern const char* D_00278F28[];
+extern const char* D_00278F58[];
+extern const char* D_00278F68[];
+extern const char* D_00278F88[];
+extern const char* D_00278FA0[];
+extern const char* D_00278FD0[];
+extern const char* D_002C42A0[];
+extern char D_002AB678[];
+extern int D_00284E18[];
+extern tAIUnknownTable D_0027A598;
+extern tTrickName D_002780B8[];
+int func_0025B630(char* buffer, const char* format, ...);
+// What the list of tricks reads of the rider's roster entry (descriptive name).
+struct tScoringRiderEntry {
+    char Unknown00[0x54];
+    signed char Unknown54;
+};
 extern cBXAudio* D_002C56E8;
 extern float D_002C4308[];
 
@@ -41,6 +70,19 @@ extern "C" void func_00138540(cAIUnknown5820* scoring, const tTrickName* trick);
 #endif
 
 INCLUDE_ASM("_Unknown/tu_001367F8", func_001367F8);
+#ifdef SKIP_ASM
+// 61.7%: retail takes the name's parts and the tables in another order; behaviour_diff is clean.
+// Writes a trick's name from the parts the tables give.
+void func_001367F8(char* text, const tTrickName* trick)
+{
+    const tTrickNameDef* name = reinterpret_cast<const tTrickNameDef*>(trick);
+    func_0025B630(text, D_002AB678, D_00278F88[name->rail], D_00278FA0[name->railSpin], D_00278D38[name->takeoff],
+                  D_00278D48[name->orient], D_00278D58[name->spin], D_00278D88[name->reps], D_00278D98[name->flip],
+                  D_00278DB0[name->special], D_00278F28[name->postSpin], D_00278FD0[name->grab],
+                  D_002C42A0[name->toLate], D_00278FD0[name->lateGrab], D_00278F58[name->land],
+                  D_00278F68[name->monster]);
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001367F8", __14cAIUnknown5820);
 #ifdef SKIP_ASM
@@ -705,6 +747,70 @@ void cAIUnknown5820::func_001377B8()
 #endif
 
 INCLUDE_ASM("_Unknown/tu_001367F8", func_001377D0);
+#ifdef SKIP_ASM
+// A trick is landed (which: it goes on as a rail or manual): it is named and its points counted, less the more
+// often it was done lately; a rider who did not land it (Unknown418 not negative) gets nothing.
+float func_001377D0(cAIUnknown5820* scoring, int which, int fakie, int steep)
+{
+    tTrickName trick;
+    int repeats = 0;
+    int named = scoring->func_00137FD0(&trick, which, fakie, steep);
+    if (named) {
+        if (scoring->Unknown1C) {
+            scoring->Unknown20 += 0.19987728f;
+        }
+        if (which) {
+            scoring->Unknown20 += 0.18031093f;
+        }
+        if (scoring->Unknown18 == 0) {
+            repeats = scoring->func_00137DD8(&trick);
+        }
+        scoring->func_00137C30(&trick, repeats > 0);
+        func_00138540(scoring, &trick);
+    } else {
+        repeats = 0;
+    }
+    if (scoring->Rider->Unknown418 >= 0) {
+        scoring->func_00137BC0();
+        scoring->Multiplier = 1.0f;
+        return 0.0f;
+    }
+    float result = scoring->func_00136A48() / (repeats + 1);
+    scoring->Unknown60[0] += __builtin_abs(scoring->Spin);
+    scoring->Unknown60[1] += __builtin_abs(scoring->Flip);
+    int points = scoring->func_00136A70() / (repeats + 1);
+    if (points > 0) {
+        if (repeats > 0) {
+            scoring->func_00137EA0(3, points, 2.5f);
+        } else {
+            scoring->func_00137EA0(2, points, 2.5f);
+        }
+        scoring->UnknownD0 += points;
+        scoring->Unknown60[4]++;
+    }
+    if (named && scoring->UnknownC4 < points) {
+        scoring->UnknownC4 = points;
+        *reinterpret_cast<tTrickName*>(scoring->UnknownC8) = trick;
+    }
+    float time = scoring->Unknown40 * (1.0f / 60.0f);
+    if (time > 0.0f) {
+        *reinterpret_cast<float*>(&scoring->UnknownAC[0]) += time;
+        if (*reinterpret_cast<float*>(&scoring->UnknownAC[3]) < time) {
+            *reinterpret_cast<float*>(&scoring->UnknownAC[3]) = time;
+        }
+    }
+    if (which) {
+        int count = scoring->Unknown38;
+        scoring->func_00137BC0();
+        scoring->Unknown38 = count + 1;
+    } else {
+        scoring->func_00137BC0();
+    }
+    scoring->Unknown1C = which;
+    scoring->Multiplier = 1.0f;
+    return result;
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001367F8", func_00137A48__14cAIUnknown5820b);
 #ifdef SKIP_ASM
@@ -850,8 +956,8 @@ int cAIUnknown5820::func_00137DD8(const tTrickName* trick)
     unsigned int word1 = trick->Word1;
     int count = 0;
     for (int i = 0; i < 5; i++) {
-        if (History[i].Word0 == word0 && History[i].Word1 == word1 && trick->Bytes[2] != 0x35 &&
-            trick->Bytes[0] != 0x5C) {
+        const tTrickName& entry = History[i];
+        if (entry.Word0 == word0 && entry.Word1 == word1 && trick->Bytes[2] != 0x35 && trick->Bytes[0] != 0x5C) {
             count++;
         }
     }
@@ -942,6 +1048,66 @@ INCLUDE_ASM("_Unknown/tu_001367F8", func_001384C8);
 INCLUDE_ASM("_Unknown/tu_001367F8", func_00138508);
 
 INCLUDE_ASM("_Unknown/tu_001367F8", func_00138540);
+#ifdef SKIP_ASM
+// 75%: the loop's pointer and registers differ and retail keeps the bit arrays' addresses; the list is
+// done[0] the index into D_00284E18, done[1..2] and done[3..4] two sets of bits.
+// Ticks the trick off in the track's list of tricks to do, without the parts the list does not look at.
+void func_00138540(cAIUnknown5820* scoring, const tTrickName* trick)
+{
+    tTrickName name = *trick;
+    tTrickNameBits* bits = reinterpret_cast<tTrickNameBits*>(&name);
+    if ((name.Word1 & 0xF0000) == 0x10000) {
+        bits->takeoff = 0;
+    }
+    bits->toLate = 0;
+    bits->orient = 0;
+    if ((name.Word1 & 0xF00000) == 0x200000) {
+        bits->land = 0;
+    }
+    if ((name.Word1 & 0xF00000) == 0x100000) {
+        bits->land = 0;
+    }
+    if ((name.Word1 & 0x7000000) == 0x1000000) {
+        bits->reps = 0;
+    }
+    cReplay* replay = D_002852F8.getGame()->Unknown40;
+    cBoarder* rider = scoring->Rider;
+    if (replay && replay->State && replay->State < 10) {
+        return;
+    }
+    if (D_002852F8.getGame()->LessonMan) {
+        return;
+    }
+    int player = reinterpret_cast<const tScoringRiderEntry*>(rider->Unknown464)->Unknown54;
+    if (player < 0) {
+        return;
+    }
+    int* done = D_0027A598.func_00154A38(player);
+    int* done2 = D_0027A598.func_00154A70(
+        reinterpret_cast<const tScoringRiderEntry*>(scoring->Rider->Unknown464)->Unknown54);
+    int first = D_00284E18[done[0]] * 50;
+    int found = -1;
+    for (int i = first; i < first + 50; i++) {
+        if (name.Word0 == D_002780B8[i].Word0 && name.Word1 == D_002780B8[i].Word1) {
+            found = i % 50;
+            break;
+        }
+    }
+    if (found == -1) {
+        return;
+    }
+    int high = found >= 0x1F;
+    if (high) {
+        found -= 30;
+    }
+    int* ticked = done + 3;
+    if (!((ticked[high] >> found) & 1) && !(((done + 1)[high] >> found) & 1)) {
+        ticked[high] |= 1 << found;
+        done2[high] |= 1 << found;
+        D_002C56E8->func_00201088();
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001367F8", func_00138820__14cAIUnknown5820);
 #ifdef SKIP_ASM
