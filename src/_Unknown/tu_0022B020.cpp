@@ -8,7 +8,7 @@ INCLUDE_ASM("_Unknown/tu_0022B020", SNDPLATFORM_init);
 
 INCLUDE_ASM("_Unknown/tu_0022B020", iSNDserve);
 
-INCLUDE_ASM("_Unknown/tu_0022B020", func_0022BAB0);
+INCLUDE_ASM("_Unknown/tu_0022B020", SNDPLATFORM_stop);
 
 INCLUDE_ASM("_Unknown/tu_0022B020", SNDPLATFORM_setpitch);
 

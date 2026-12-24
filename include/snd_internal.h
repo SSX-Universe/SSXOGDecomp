@@ -71,12 +71,13 @@ struct CHANPUB {
     /* 0x00 */ int handle;
     /* 0x04 */ short patnum;
     /* 0x06 */ unsigned short samplerate;
-    /* 0x08 */ unsigned short azimuth;
+    /* 0x08 */ unsigned short Unknown08;
     /* 0x0A */ signed char bhandle;
     /* 0x0B */ signed char status;
     /* 0x0C */ int frames;
-    /* 0x10 */ int sustainend;
-    /* 0x14 */ short elevation;
+    /* 0x10 */ unsigned short azimuth;
+    /* 0x12 */ short elevation;
+    /* 0x14 */ short Unknown14;
     /* 0x16 */ short rendermode;
     /* 0x18 */ unsigned char samplerep;
     /* 0x19 */ unsigned char numchan;

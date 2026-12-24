@@ -71,7 +71,7 @@ static inline void parsedata(SNDSTREAMCHANNEL* stream, void* chunk)
     offsets = &words[3];
     samples = reinterpret_cast<char*>(&offsets[channels]);
     for (i = 0; i < channels; i++) {
-        packet.psamples[i] = samples + *offsets++;
+        packet.psamples[i] = samples + offsets[i];
     }
     request = &stream->Unknown00[stream->Unknown17];
     if (packet.numframes == 0) {
@@ -365,50 +365,47 @@ extern "C" int SNDSTRMI_create(SNDPLAYOPTS* opts, int requests, int packets, voi
     }
     for (i = 0; i < 8; i++) {
         if (D_0029A7C0.stream[i] == 0) {
-            break;
+        stream = static_cast<SNDSTREAMCHANNEL*>(buffer);
+        next = reinterpret_cast<char*>(stream + 1);
+        size -= sizeof(SNDSTREAMCHANNEL);
+        stream->Unknown00 = reinterpret_cast<SNDSTREAMREQUEST*>(next);
+        next += requests * sizeof(SNDSTREAMREQUEST);
+        size -= requests * sizeof(SNDSTREAMREQUEST);
+        size -= SNDPKTPLAY_overhead(packets);
+        packetmem = next;
+        packetsize = SNDPKTPLAY_overhead(packets);
+        next += packetsize;
+        stream->packetinstancehandle =
+            SNDPKTPLAY_create(SNDSTRMI_releasecallback, SNDSTRMI_framescallback, packetmem, packetsize);
+        if (stream->packetinstancehandle < 0) {
+            return stream->packetinstancehandle;
+        }
+        D_0029A7C0.packetstream[stream->packetinstancehandle] = i;
+        if (fromtap != 0) {
+            stream->fromtap = 1;
+            stream->streamhandle = tap;
+        } else {
+            int file = STREAM_create(requests + 2, 1, 1, next, size);
+            stream->fromtap = 0;
+            stream->streamhandle = file;
+            // Retail passes the file stream's handle here, not the sound stream's.
+            SNDSTRM_setgreedylevel(file, STREAM_buffersize(file) / 3);
+        }
+        stream->lastsndrequesthandle = 0;
+        stream->shandle = -1;
+        stream->Unknown15 = requests;
+        stream->po = *opts;
+        if (numcreated() == 0) {
+            iSNDserveraddclient(SNDSTRMI_service);
+            D_0029A808.streamrestore = reinterpret_cast<void (*)()>(SNDSTRMI_destroyall);
+        }
+        stream->newsa.ptsdata[0] = 0;
+        D_0029A7C0.stream[i] = stream;
+        SNDSTRM_purge(i);
+        return i;
         }
     }
-    if (i >= 8) {
-        return -9;
-    }
-    stream = static_cast<SNDSTREAMCHANNEL*>(buffer);
-    next = reinterpret_cast<char*>(stream + 1);
-    size -= sizeof(SNDSTREAMCHANNEL);
-    stream->Unknown00 = reinterpret_cast<SNDSTREAMREQUEST*>(next);
-    next += requests * sizeof(SNDSTREAMREQUEST);
-    size -= requests * sizeof(SNDSTREAMREQUEST);
-    size -= SNDPKTPLAY_overhead(packets);
-    packetmem = next;
-    packetsize = SNDPKTPLAY_overhead(packets);
-    next += packetsize;
-    stream->packetinstancehandle =
-        SNDPKTPLAY_create(SNDSTRMI_releasecallback, SNDSTRMI_framescallback, packetmem, packetsize);
-    if (stream->packetinstancehandle < 0) {
-        return stream->packetinstancehandle;
-    }
-    D_0029A7C0.packetstream[stream->packetinstancehandle] = i;
-    if (fromtap != 0) {
-        stream->fromtap = 1;
-        stream->streamhandle = tap;
-    } else {
-        int file = STREAM_create(requests + 2, 1, 1, next, size);
-        stream->fromtap = 0;
-        stream->streamhandle = file;
-        // Retail passes the file stream's handle here, not the sound stream's.
-        SNDSTRM_setgreedylevel(file, STREAM_buffersize(file) / 3);
-    }
-    stream->lastsndrequesthandle = 0;
-    stream->shandle = -1;
-    stream->Unknown15 = requests;
-    stream->po = *opts;
-    if (numcreated() == 0) {
-        iSNDserveraddclient(SNDSTRMI_service);
-        D_0029A808.streamrestore = reinterpret_cast<void (*)()>(SNDSTRMI_destroyall);
-    }
-    stream->newsa.ptsdata[0] = 0;
-    D_0029A7C0.stream[i] = stream;
-    SNDSTRM_purge(i);
-    return i;
+    return -9;
 }
 #endif
 

@@ -4,7 +4,7 @@ INCLUDE_ASM("_Unknown/tu_00228D18", func_00228D18);
 
 INCLUDE_ASM("_Unknown/tu_00228D18", func_002291C8);
 
-INCLUDE_ASM("_Unknown/tu_00228D18", func_00229330);
+INCLUDE_ASM("_Unknown/tu_00228D18", SNDVOICEI_get);
 
 INCLUDE_ASM("_Unknown/tu_00228D18", func_00229388);
 
@@ -14,7 +14,7 @@ INCLUDE_ASM("_Unknown/tu_00228D18", iSNDcalcpitch);
 
 INCLUDE_ASM("_Unknown/tu_00228D18", func_002295D8);
 
-INCLUDE_ASM("_Unknown/tu_00228D18", func_00229690);
+INCLUDE_ASM("_Unknown/tu_00228D18", iSNDpatchkey);
 
 INCLUDE_ASM("_Unknown/tu_00228D18", func_00229740);
 

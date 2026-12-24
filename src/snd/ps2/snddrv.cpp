@@ -10,7 +10,7 @@ INCLUDE_ASM("snd/ps2/snddrv", func_0022C8E0);
 
 INCLUDE_ASM("snd/ps2/snddrv", func_0022C8F0);
 
-INCLUDE_ASM("snd/ps2/snddrv", func_0022CA48);
+INCLUDE_ASM("snd/ps2/snddrv", SNDPLATFORM_set3dpos);
 
 INCLUDE_ASM("snd/ps2/snddrv", SNDPLATFORM_asyncresolvetimbre);
 

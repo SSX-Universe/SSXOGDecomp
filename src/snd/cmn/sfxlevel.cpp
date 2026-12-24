@@ -1,3 +1,3 @@
 #include "common.h"
 
-INCLUDE_ASM("snd/cmn/sfxlevel", func_0022EA40);
+INCLUDE_ASM("snd/cmn/sfxlevel", SNDfxlevel);
