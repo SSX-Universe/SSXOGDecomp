@@ -210,7 +210,8 @@ public:
     {
         if (!Unknown13C0) {
             Unknown13C0 = 1;
-            ScreenNetMatrix.set(Unknown12E0.matrix() * ScreenMatrix.matrix());
+            t4Matrix net = Unknown12E0.matrix() * ScreenMatrix.matrix();
+            ScreenNetMatrix = *reinterpret_cast<tDrawMatrix*>(&net);
         }
     }
 

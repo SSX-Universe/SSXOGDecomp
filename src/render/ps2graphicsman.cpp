@@ -137,32 +137,32 @@ static inline void setClearColour(cUnknown2913B0& graphics, tRGB colour)
 // Descriptive name: the sides of the screen's box a projected point is outside (all flipped for one behind).
 static inline int screenOutCode(const cUnknown2913B0& graphics, const t4Vector& p)
 {
-    const float* bounds = graphics.Unknown1360;
     int outside = 0;
-    if (p.x() < bounds[0]) {
+    if (p.x() < graphics.Unknown1360[0]) {
         outside = 2;
     }
-    if (bounds[4] < p.x()) {
+    if (graphics.Unknown1360[4] < p.x()) {
         outside |= 1;
     }
-    if (p.y() < bounds[1]) {
+    if (p.y() < graphics.Unknown1360[1]) {
         outside |= 8;
     }
-    if (bounds[5] < p.y()) {
+    if (graphics.Unknown1360[5] < p.y()) {
         outside |= 4;
     }
     if (p.w() < 0.0f) {
         outside ^= 0x2F;
     } else {
-        if (bounds[2] < p.z()) {
+        if (p.z() > graphics.Unknown1360[2]) {
             outside |= 0x20;
         }
-        if (p.z() < bounds[6]) {
+        if (p.z() < graphics.Unknown1360[6]) {
             outside |= 0x10;
         }
     }
     return outside;
 }
+
 
 // Descriptive names: a transformed vertex as the GS takes it. The colour's four words are alpha, red, green and
 // blue in that order (tVertexColour names them one out).
@@ -1655,7 +1655,7 @@ t4Vector cUnknown2913B0::func_001C5C80(const t4Vector& v)
 
 INCLUDE_ASM("render/ps2graphicsman", func_001C5CC8__14cUnknown2913B0iPC8t4VectorPC13tVertexColour);
 #ifdef SKIP_ASM
-// 84%: the net matrix's temporary is copied through other registers, and the loop keeps other registers.
+// 96%: the order the net matrix's addresses are taken and its temporary is copied; the white colour's stack slot.
 void cUnknown2913B0::func_001C5CC8(int count, const t4Vector* positions, const tVertexColour* colours)
 {
     ASSERT(count < 500);
@@ -1679,7 +1679,7 @@ void cUnknown2913B0::func_001C5CC8(int count, const t4Vector* positions, const t
 
 INCLUDE_ASM("render/ps2graphicsman", func_001C5F30__14cUnknown2913B0iPC8t4VectorPC13tVertexColourPC9tVertexUV);
 #ifdef SKIP_ASM
-// 85%: as func_001C5CC8.
+// 97%: as func_001C5CC8.
 void cUnknown2913B0::func_001C5F30(int count, const t4Vector* positions, const tVertexColour* colours,
                                   const tVertexUV* uvs)
 {
@@ -1707,7 +1707,7 @@ void cUnknown2913B0::func_001C5F30(int count, const t4Vector* positions, const t
 
 INCLUDE_ASM("render/ps2graphicsman", func_001C61B8__14cUnknown2913B0iPC8t4Vector);
 #ifdef SKIP_ASM
-// 84%: as func_001C5CC8.
+// 97%: as func_001C5CC8.
 void cUnknown2913B0::func_001C61B8(int count, const t4Vector* positions)
 {
     ASSERT(count < 500);
@@ -1735,7 +1735,7 @@ void cUnknown2913B0::func_001C61B8(int count, const t4Vector* positions)
 
 INCLUDE_ASM("render/ps2graphicsman", func_001C6428__14cUnknown2913B0iPC7tFloat3);
 #ifdef SKIP_ASM
-// 85%: as func_001C5CC8.
+// 96%: as func_001C5CC8.
 void cUnknown2913B0::func_001C6428(int count, const tFloat3* positions)
 {
     ASSERT(count < 500);
@@ -1763,7 +1763,7 @@ void cUnknown2913B0::func_001C6428(int count, const tFloat3* positions)
 
 INCLUDE_ASM("render/ps2graphicsman", func_001C66B8__14cUnknown2913B0iPC7tFloat3iPC9tVertexUV);
 #ifdef SKIP_ASM
-// 85%: as func_001C5CC8.
+// 97%: as func_001C5CC8.
 void cUnknown2913B0::func_001C66B8(int count, const tFloat3* positions, int unused, const tVertexUV* uvs)
 {
     ASSERT(count < 500);
@@ -1794,7 +1794,7 @@ void cUnknown2913B0::func_001C66B8(int count, const tFloat3* positions, int unus
 
 INCLUDE_ASM("render/ps2graphicsman", func_001C6968__14cUnknown2913B0iPC8t4VectoriPC9tVertexUV);
 #ifdef SKIP_ASM
-// 85%: as func_001C5CC8.
+// 96%: as func_001C5CC8.
 void cUnknown2913B0::func_001C6968(int count, const t4Vector* positions, int unused, const tVertexUV* uvs)
 {
     ASSERT(count < 500);
@@ -2116,13 +2116,15 @@ inline void cLineBuilder::AddVertex(const tBxVertex& vertex, const t4Vector& pos
         int i;
     } q, us, ut;
     q.f = pos.Vector.W;
-    *(*mppPacket)++ = vertex.R | static_cast<unsigned long>(vertex.G) << 8 |
+    unsigned long* packet = *mppPacket;
+    *mppPacket = packet + 3;
+    packet[0] = vertex.R | static_cast<unsigned long>(vertex.G) << 8 |
                       static_cast<unsigned long>(vertex.B) << 16 | static_cast<unsigned long>(vertex.A) << 24 |
                       static_cast<unsigned long>(q.i) << 32;
     us.f = vertex.U * pos.Vector.W;
     ut.f = vertex.V * pos.Vector.W;
-    *(*mppPacket)++ = static_cast<unsigned long>(us.i) | (static_cast<unsigned long>(ut.i) << 32);
-    *(*mppPacket)++ = static_cast<int>(pos.Vector.X) |
+    packet[1] = static_cast<unsigned long>(us.i) | (static_cast<unsigned long>(ut.i) << 32);
+    packet[2] = static_cast<int>(pos.Vector.X) |
                       static_cast<unsigned long>(static_cast<int>(pos.Vector.Y)) << 16 |
                       static_cast<unsigned long>(static_cast<int>(pos.Vector.Z * pos.Vector.W)) << 32;
     StripLen++;
@@ -2135,9 +2137,11 @@ inline void cLineBuilder::BeginStrip(const tBxVertex& vertex, const t4Vector& po
         *mppPacket += 4;
     } else if (CurrentPrim != 0) {
         // Pad the packet to a quadword and write the open strip's tags (its vertex count in the GIF tag).
+        ASSERT(StripLen >= 2);
         if (StripLen & 1) {
             *(*mppPacket)++ = 0;
         }
+        ASSERT(((*mppPacket - DMATag) & 1) == 0);
         *CurrentPrim++ = 0x1400000000000001;
         *CurrentPrim++ = 0;
         *CurrentPrim++ = 0x4A;
@@ -2145,6 +2149,7 @@ inline void cLineBuilder::BeginStrip(const tBxVertex& vertex, const t4Vector& po
         *CurrentPrim++ = static_cast<unsigned long>(StripLen | 0x8000) | 0x3400000000000000;
         *CurrentPrim++ = 0x521;
     }
+    ASSERT(((*mppPacket - DMATag) & 1) == 0);
     CurrentPrim = *mppPacket;
     StripLen = 0;
     *mppPacket += 6;
