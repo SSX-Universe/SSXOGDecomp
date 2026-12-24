@@ -738,3 +738,14 @@ these first when a ported function is a near-match.
      `tIntersectInfo::Inst` (0x38) is a `tInstanceId`; `_Unknown/tu_00257DC0.h` still says a pointer. The controller
      node's slot `func_00122C18` takes a matrix to fill. `MEM_copy` returns its destination (`include/string.h` says
      `void`).
+
+## Added from the sweep of small functions and the texture code (2026-12-25)
+
+199. **A stub can have right C++ under a wrong name**: missing parameters, an inherited virtual's own name, `_$_15` for a
+     16-letter class, an initialiser named after another first global. Compare the symbols of `obj/current` with those
+     of `obj/target` for a unit to find them.
+200. **Can't be paired by name**: per-file copies of a destructor (19 stubs) compile under the class's real name, which
+     another address has; and the eleven files that are only the colour initialiser, whose first global nobody knows.
+     Their code is retail's.
+201. **`render/bxps2tex`** follows Tricky's source closely (`AddTexture`, the draw state functions). The exception is
+     `func_001D0DF8`, the GS memory layout: no swizzle pass at the end and another switch for the filter settings.

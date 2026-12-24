@@ -351,7 +351,7 @@ void func_0016BFC0()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016AD28", _GLOBAL_$I$func_0016AEF0__FPCi);
+INCLUDE_ASM("_Unknown/tu_0016AD28", _GLOBAL_$I$__14cFE3DMCOverlayP11tFE3DModuleP11cFE3DScreenii);
 
 INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016C020__Fv);
 #ifdef SKIP_ASM

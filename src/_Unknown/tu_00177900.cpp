@@ -204,7 +204,7 @@ void cFE3DStartScreen::func_00177E20()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", func_00177E40);
+INCLUDE_ASM("_Unknown/tu_00177900", func_0016CF98__16cFE3DStartScreeni);
 #ifdef SKIP_ASM
 void cFE3DStartScreen::func_0016CF98(int arg)
 {
@@ -763,7 +763,7 @@ INCLUDE_ASM("_Unknown/tu_00177900", func_0017A0A0);
 
 INCLUDE_ASM("_Unknown/tu_00177900", __16cFE3DPopup17A710P11tFE3DModuleP11cFE3DScreeniiiii);
 
-INCLUDE_ASM("_Unknown/tu_00177900", _$_15cFE3DPopup17A710);
+INCLUDE_ASM("_Unknown/tu_00177900", _$_16cFE3DPopup17A710);
 #ifdef SKIP_ASM
 cFE3DPopup17A710::~cFE3DPopup17A710()
 {
@@ -1052,7 +1052,7 @@ INCLUDE_ASM("_Unknown/tu_00177900", func_0017D480);
 
 INCLUDE_ASM("_Unknown/tu_00177900", func_0017D6A8);
 
-INCLUDE_ASM("_Unknown/tu_00177900", func_0017DDA0);
+INCLUDE_ASM("_Unknown/tu_00177900", func_0017E8C0__16cFE3DRiderScreenii);
 #ifdef SKIP_ASM
 void cFE3DRiderScreen::func_0017E8C0(int a, int b)
 {
@@ -1091,14 +1091,14 @@ INCLUDE_ASM("_Unknown/tu_00177900", func_0017E450);
 
 INCLUDE_ASM("_Unknown/tu_00177900", func_0017E590);
 
-INCLUDE_ASM("_Unknown/tu_00177900", _$_15cFE3DPopup17E6A8);
+INCLUDE_ASM("_Unknown/tu_00177900", _$_16cFE3DPopup17E6A8);
 #ifdef SKIP_ASM
 cFE3DPopup17E6A8::~cFE3DPopup17E6A8()
 {
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", _$_15cFE3DPopup17E728);
+INCLUDE_ASM("_Unknown/tu_00177900", _$_16cFE3DPopup17E728);
 #ifdef SKIP_ASM
 cFE3DPopup17E728::~cFE3DPopup17E728()
 {
@@ -1212,7 +1212,13 @@ int cFE3DRiderScreen::func_0017E8B8()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", func_0017E8C0__16cFE3DRiderScreen);
+INCLUDE_ASM("_Unknown/tu_00177900", func_0017E8C0);
+#ifdef SKIP_ASM
+// Empty; a vtable slot's function, not the override of that name above.
+extern "C" void func_0017E8C0()
+{
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00177900", func_0017E8C8__16cFE3DRiderScreen);
 #ifdef SKIP_ASM

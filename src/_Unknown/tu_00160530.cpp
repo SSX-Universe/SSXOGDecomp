@@ -49,8 +49,10 @@ tCamLook* CamCamera::func_00160580()
 
 INCLUDE_ASM("_Unknown/tu_00160530", _GLOBAL_$I$__9CamCameraPCcPPvT2);
 
+// No C++: this file's copy of ~CamCamera, whose name another address has, so the compiled one can't be paired with it.
 INCLUDE_ASM("_Unknown/tu_00160530", func_001605F0);
 
+// No C++: this file's copy of ~cOfflineObject, whose name another address has, so the compiled one can't be paired with it.
 INCLUDE_ASM("_Unknown/tu_00160530", func_001605F8);
 
 INCLUDE_ASM("_Unknown/tu_00160530", func_00160620__FPv);

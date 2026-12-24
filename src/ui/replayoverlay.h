@@ -12,7 +12,7 @@ class cFont;
 class cReplayControlOverlay : public cBackdropOverlay {
 public:
     cReplayControlOverlay();
-    virtual ~cReplayControlOverlay() {}
+    virtual ~cReplayControlOverlay();
     virtual void func_001B7198();
     virtual void func_001B7188();
     virtual void func_001B7180(int arg);

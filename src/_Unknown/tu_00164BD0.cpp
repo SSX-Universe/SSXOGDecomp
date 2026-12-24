@@ -223,7 +223,7 @@ void cUnknown164F60::func_00164FE0()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00164BD0", _GLOBAL_$I$func_00164D78__Fv);
+INCLUDE_ASM("_Unknown/tu_00164BD0", _GLOBAL_$I$__14cUnknown164BD0i);
 
 INCLUDE_ASM("_Unknown/tu_00164BD0", func_001650B8__FPCi);
 #ifdef SKIP_ASM

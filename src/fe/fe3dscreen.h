@@ -148,6 +148,7 @@ struct tFE3DModule {
 // Four words reset together (func_001697D0). Descriptive name.
 class cFE3DLink {
 public:
+    ~cFE3DLink();
     int Unknown0, Unknown4, Unknown8, UnknownC;
     cFE3DLink* func_001697D0();
 //@methods cFE3DLink

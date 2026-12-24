@@ -263,19 +263,28 @@ tCamShot CamPath::func_00162CD0(tCamTarget* targets, int* ended)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001624B8", _GLOBAL_$I$__7CamPathPCc);
+INCLUDE_ASM("_Unknown/tu_001624B8", _GLOBAL_$I$__7CamPathPCcPPvT2);
 
 
 INCLUDE_ASM("_Unknown/tu_001624B8", _$_7CamPath);
 
 
+// No C++: this file's copy of ~CamCamera, whose name another address has, so the compiled one can't be paired with it.
 INCLUDE_ASM("_Unknown/tu_001624B8", func_00163360);
 
 
+// No C++: this file's copy of ~cOfflineObject, whose name another address has, so the compiled one can't be paired with it.
 INCLUDE_ASM("_Unknown/tu_001624B8", func_00163368);
 
 
 INCLUDE_ASM("_Unknown/tu_001624B8", func_00163390);
+#ifdef SKIP_ASM
+// This file's out-of-line copy of the dot product of two vectors.
+extern "C" float func_00163390(const float* a, const float* b)
+{
+    return a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001624B8", func_001633C0__FPv);
 #ifdef SKIP_ASM

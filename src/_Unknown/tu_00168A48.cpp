@@ -13,6 +13,11 @@
 class cObjUnknown346488;
 extern cObjUnknown346488 D_00299CC8;
 struct tInstanceRecord;
+// An animation frame (_Unknown/tu_0019CC48.h): only its empty destructor is here.
+class cUnknown1D7DF0 {
+public:
+    ~cUnknown1D7DF0();
+};
 tInstanceRecord* func_002237F8(cObjUnknown346488* table, tInstanceId id);
 #endif
 
@@ -190,6 +195,12 @@ cFE3DLink* cFE3DLink::func_001697D0()
 #endif
 
 INCLUDE_ASM("_Unknown/tu_00168A48", _$_21cFE3DObjectUnknown118);
+#ifdef SKIP_ASM
+cFE3DObjectUnknown118::~cFE3DObjectUnknown118()
+{
+    reinterpret_cast<cFE3DList*>(this)->func_00169BE8();
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00168A48", func_00169840);
 
@@ -211,6 +222,30 @@ int cFE3DList::func_00169B50(int id)
 #endif
 
 INCLUDE_ASM("_Unknown/tu_00168A48", func_00169BE8__9cFE3DList);
+#ifdef SKIP_ASM
+// 97%: retail stores Head before it clears the tail node's link; the same stores.
+// Empties the list: deletes each node with the object it holds.
+void cFE3DList::func_00169BE8()
+{
+    while (Head) {
+        Current = static_cast<int*>(Head);
+        Head = reinterpret_cast<int**>(Current)[2];
+        static_cast<int**>(Tail)[1] = 0;
+        if (Current) {
+            reinterpret_cast<cFE3DList*>(Current)->func_001697C8();
+            cFE3DObject* object = reinterpret_cast<cFE3DObject*>(Current[0]);
+            if (object) {
+                delete object;
+            }
+            delete reinterpret_cast<cFE3DLink*>(Current);
+        }
+    }
+    Current = 0;
+    Unknown8 = 1;
+    Tail = 0;
+    Head = 0;
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00168A48", func_00169C98__9cFE3DList);
 #ifdef SKIP_ASM
@@ -501,6 +536,11 @@ void cUnknown295E90::func_0016A508(float x, float y, float w, float h)
 #endif
 
 INCLUDE_ASM("_Unknown/tu_00168A48", _$_14cUnknown1D7DF0);
+#ifdef SKIP_ASM
+cUnknown1D7DF0::~cUnknown1D7DF0()
+{
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00168A48", func_0016A578__14cFE3DModelView);
 #ifdef SKIP_ASM
@@ -526,7 +566,12 @@ int cFE3DModelView::func_0016A588(int index)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_0016A5A0);
+INCLUDE_ASM("_Unknown/tu_00168A48", _$_9cFE3DLink);
+#ifdef SKIP_ASM
+cFE3DLink::~cFE3DLink()
+{
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00168A48", func_0016A5C0__11cFE3DObjectf);
 #ifdef SKIP_ASM
@@ -1036,7 +1081,7 @@ int cFE3DObject::func_0016AA60(int buttons)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_0016AAA0__11cFE3DObject);
+INCLUDE_ASM("_Unknown/tu_00168A48", func_0016AAA0__11cFE3DObjecti);
 #ifdef SKIP_ASM
 int cFE3DObject::func_0016AAA0(int buttons)
 {

@@ -1,5 +1,6 @@
 #include "common.h"
 #ifdef SKIP_ASM
+#include "ui/overlaycolours.h"
 #include "ai/ai.h"
 #include "bx/appman.h"
 #include "bx/bxobjnode.h"
@@ -78,4 +79,4 @@ extern "C" void func_00104978(cBoarder* rider)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00104978", func_00104BB0);
+INCLUDE_ASM("_Unknown/tu_00104978", _GLOBAL_$I$func_00104978);

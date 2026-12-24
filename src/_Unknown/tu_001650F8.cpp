@@ -250,7 +250,7 @@ INCLUDE_ASM("_Unknown/tu_001650F8", func_00165780);
 
 INCLUDE_ASM("_Unknown/tu_001650F8", func_001657E8);
 
-INCLUDE_ASM("_Unknown/tu_001650F8", _GLOBAL_$I$_$_14cUnknown165120);
+INCLUDE_ASM("_Unknown/tu_001650F8", _GLOBAL_$I$__14tUnknown1650F8);
 
 INCLUDE_ASM("_Unknown/tu_001650F8", func_001658B8__FPCfT0);
 #ifdef SKIP_ASM

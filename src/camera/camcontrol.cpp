@@ -237,7 +237,7 @@ void func_0015F830(int mode)
 }
 #endif
 
-INCLUDE_ASM("camera/camcontrol", func_0015FAD8);
+INCLUDE_ASM("camera/camcontrol", func_00186DC8__11cCamControl);
 #ifdef SKIP_ASM
 void cCamControl::func_00186DC8()
 {
@@ -393,13 +393,22 @@ int func_001600D0()
 }
 #endif
 
+// No C++: this file's copy of ~CamCamera, whose name another address has, so the compiled one can't be paired with it.
 INCLUDE_ASM("camera/camcontrol", func_001600D8);
 
+// No C++: this file's copy of ~CamCamera, whose name another address has, so the compiled one can't be paired with it.
 INCLUDE_ASM("camera/camcontrol", func_001600E0);
 
+// No C++: this file's copy of ~cOfflineObject, whose name another address has, so the compiled one can't be paired with it.
 INCLUDE_ASM("camera/camcontrol", func_001600E8);
 
 INCLUDE_ASM("camera/camcontrol", func_00160110);
+#ifdef SKIP_ASM
+void func_00160110(void** file)
+{
+    delete static_cast<char*>(*file);
+}
+#endif
 
 INCLUDE_ASM("camera/camcontrol", func_00160118__FPv);
 #ifdef SKIP_ASM

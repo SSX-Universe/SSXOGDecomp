@@ -154,7 +154,7 @@ cFE3DModeScreen::~cFE3DModeScreen()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", func_00172150);
+INCLUDE_ASM("_Unknown/tu_001720C0", func_00170A90__15cFE3DModeScreen);
 #ifdef SKIP_ASM
 void cFE3DModeScreen::func_00170A90()
 {
@@ -249,7 +249,7 @@ cFE3DOptionScreen::~cFE3DOptionScreen()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", func_00172448);
+INCLUDE_ASM("_Unknown/tu_001720C0", func_00170A90__17cFE3DOptionScreen);
 #ifdef SKIP_ASM
 void cFE3DOptionScreen::func_00170A90()
 {
@@ -943,12 +943,38 @@ void cFE3DPopup::func_001748C8(int arg)
 #endif
 
 INCLUDE_ASM("_Unknown/tu_001720C0", func_00174A20);
+#ifdef SKIP_ASM
+// func_00174A60 with white.
+extern "C" void func_00174A60(void*, int, int, float*, int, int);
+extern "C" void func_00174A20(void* self, int x, int y, int arg3, int arg4)
+{
+    float colour[4];
+    colour[0] = 1.0f;
+    colour[1] = 1.0f;
+    colour[2] = 1.0f;
+    colour[3] = 1.0f;
+    func_00174A60(self, x, y, colour, arg3, arg4);
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001720C0", func_00174A60);
 
 INCLUDE_ASM("_Unknown/tu_001720C0", func_00174B40);
 
 INCLUDE_ASM("_Unknown/tu_001720C0", func_00174C20);
+#ifdef SKIP_ASM
+// func_00174B40 with white.
+extern "C" void func_00174B40(void*, int, int, float*, int, int);
+extern "C" void func_00174C20(void* self, int x, int y, int arg3, int arg4)
+{
+    float colour[4];
+    colour[0] = 1.0f;
+    colour[1] = 1.0f;
+    colour[2] = 1.0f;
+    colour[3] = 1.0f;
+    func_00174B40(self, x, y, colour, arg3, arg4);
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001720C0", func_00174C60__Fv);
 #ifdef SKIP_ASM
@@ -1456,7 +1482,7 @@ INCLUDE_ASM("_Unknown/tu_001720C0", __10cFE3DPopupP11cFE3DScreeni);
 // The inline constructor above.
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", func_00177158);
+INCLUDE_ASM("_Unknown/tu_001720C0", __15cFE3DListWidgetPCcT1ff);
 
 INCLUDE_ASM("_Unknown/tu_001720C0", _$_15cFE3DListWidget);
 #ifdef SKIP_ASM

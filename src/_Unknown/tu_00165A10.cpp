@@ -455,9 +455,15 @@ void tFE3DModule::func_001686C0(int arg)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00165A10", _GLOBAL_$I$func_00167990__Fv);
+INCLUDE_ASM("_Unknown/tu_00165A10", _GLOBAL_$I$func_00165A10__11cFE3DScreenf);
 
 INCLUDE_ASM("_Unknown/tu_00165A10", func_00168720__14cUnknown337FE8RC4tRGB);
+#ifdef SKIP_ASM
+void cUnknown337FE8::func_00168720(const tRGB& colour)
+{
+    func_00168A48(colour.R, colour.G, colour.B);
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00165A10", func_00168730__14cUnknown295E90);
 #ifdef SKIP_ASM

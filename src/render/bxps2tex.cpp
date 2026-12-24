@@ -7,6 +7,7 @@
 #include "bx/appman.h"
 #include "eekernel.h"
 #include "main/game.h"
+#include "render/ps2bezierman.h"
 
 #ifdef SKIP_ASM
 // The sort the draw list goes through (not decompiled).
@@ -14,6 +15,8 @@ extern "C" void func_0023BD40(int count, int* keys, int* temp);
 // The game's printf.
 void func_0018AC08(const char* format, ...);
 extern "C" char* func_0025C0C8(char* dest, const char* src, int count); // strncpy
+extern "C" float func_00252420(float x); // the natural logarithm
+extern "C" int func_0025BF10(const char* a, const char* b, int length);             // strncmp
 
 // Descriptive name: the power of two a texture size is, or -1 (only sizes up to 512 are valid).
 static inline int sizeLog2(int size)
@@ -57,7 +60,65 @@ void cPS2TexMan::Init()
 #endif
 
 INCLUDE_ASM("render/bxps2tex", func_001CF988__10cPS2TexMan);
-// Not decompiled: sets the texture filter bias from the course (0x228 bytes).
+#ifdef SKIP_ASM
+// The course's texture filter settings as read here (descriptive names): a number and L for one view, then for more.
+struct tCourseFilter {
+    char Unknown00[0x68];
+    int Unknown68;
+    float Unknown6C;
+    int Unknown70;
+    float Unknown74;
+    int Unknown78;
+};
+
+// TEX1's K is -log2 of the number, shifted by L, with four fraction bits.
+void cPS2TexMan::func_001CF988()
+{
+    cGame* game = D_002852F8.Unknown730;
+    tCourseFilter* course;
+    float bias;
+    if (game && (course = *reinterpret_cast<tCourseFilter**>(reinterpret_cast<char*>(game) + 0x24)) != 0 &&
+        course->Unknown68) {
+        if (game->Unknown298 == 1) {
+            Settings[0].Unknown00 = 0;
+            Settings[0].Unknown04 = course->Unknown70;
+            bias = -(func_00252420(course->Unknown6C) / 0.6931472f * (1 << Settings[0].Unknown04));
+            Settings[0].Unknown08 = EA::Math::floatToInt(bias * 16.0f);
+            Settings[1].Unknown00 = 0;
+            Settings[1].Unknown04 = course->Unknown70;
+            bias = -(func_00252420(course->Unknown6C) / 0.6931472f * (1 << Settings[0].Unknown04));
+            Settings[1].Unknown08 = EA::Math::floatToInt(bias * 16.0f);
+            Settings[2].Unknown00 = 0;
+            Settings[2].Unknown04 = course->Unknown70;
+            bias = -(func_00252420(course->Unknown6C) / 0.6931472f * (1 << Settings[2].Unknown04));
+            Settings[2].Unknown08 = EA::Math::floatToInt(bias * 16.0f);
+        } else {
+            Settings[0].Unknown00 = 0;
+            Settings[0].Unknown04 = course->Unknown78;
+            bias = -(func_00252420(course->Unknown74) / 0.6931472f * (1 << Settings[0].Unknown04));
+            Settings[0].Unknown08 = EA::Math::floatToInt(bias * 16.0f);
+            Settings[1].Unknown00 = 0;
+            Settings[1].Unknown04 = course->Unknown78;
+            bias = -(func_00252420(course->Unknown74) / 0.6931472f * (1 << Settings[0].Unknown04));
+            Settings[1].Unknown08 = EA::Math::floatToInt(bias * 16.0f);
+            Settings[2].Unknown00 = 0;
+            Settings[2].Unknown04 = course->Unknown78;
+            bias = -(func_00252420(course->Unknown74) / 0.6931472f * (1 << Settings[2].Unknown04));
+            Settings[2].Unknown08 = EA::Math::floatToInt(bias * 16.0f);
+        }
+    } else {
+        Settings[0].Unknown00 = 1;
+        Settings[0].Unknown04 = 0;
+        Settings[0].Unknown08 = 0;
+        Settings[1].Unknown00 = 1;
+        Settings[1].Unknown04 = 0;
+        Settings[1].Unknown08 = 0;
+        Settings[2].Unknown00 = 1;
+        Settings[2].Unknown04 = 0;
+        Settings[2].Unknown08 = 0;
+    }
+}
+#endif
 
 INCLUDE_ASM("render/bxps2tex", Purge__10cPS2TexMan);
 #ifdef SKIP_ASM
@@ -87,68 +148,49 @@ void cPS2TexMan::Purge()
 #endif
 
 INCLUDE_ASM("render/bxps2tex", AddTexture__10cPS2TexManPCcUiUiUiiT1T1i14eGMTexLockType);
-// Not decompiled: SSX Tricky's draft below does not fit this game's arguments.
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// Descriptive name: the power of two a texture size is, or -1 (only sizes up to 512 are valid).
-static inline int sizeLog2(int size)
+#ifdef SKIP_ASM
+static inline bool isMipCount(int count)
 {
-    for (int i = 0, bit = 1; i < 10; i++, bit <<= 1) {
-        if (size == bit) {
-            return i;
-        }
-    }
-    return -1;
+    return count < 3;
 }
 
+// Which of the three settings pairs and which kind of texture a name gets goes by its first letters.
 int cPS2TexMan::AddTexture(const char* data, unsigned int width, unsigned int height, unsigned int mipLevels,
                            int texelFormat, const char* name, const char* clut, int clutFormat, eGMTexLockType lockType)
 {
-    int lcm = 1;
+    ASSERT(mipLevels == 0 || isMipCount(mipLevels));
     int l = 0;
-    eGMTexLockType kind = GM_TEXTYPE_LOCKED8H;
     int k = 0;
-    if (func_0025BF10(name, "wrld", 4) == 0) {
-        kind = GM_TEXTYPE_DYNAMIC;
-        lcm = Unknown00;
-        l = Unknown04;
-        k = Unknown08;
-    } else if (func_0025BF10(name, "plr", 3) == 0) {
+    int lcm = 1;
+    eGMTexLockType kind = GM_TEXTYPE_WINDOW;
+    if (func_0025BF10(name, "bez", 3) == 0 || func_0025BF10(name, "lmap", 4) == 0) {
         kind = GM_TEXTYPE_LOCKED;
-        lcm = Unknown00;
-        l = Unknown04;
-        k = Unknown08;
+        lcm = Settings[2].Unknown00;
+        l = Settings[2].Unknown04;
+        k = Settings[2].Unknown08;
+    } else if (func_0025BF10(name, "obj", 3) == 0) {
+        kind = GM_TEXTYPE_DYNAMIC;
+        lcm = Settings[0].Unknown00;
+        l = Settings[0].Unknown04;
+        k = Settings[0].Unknown08;
+    } else if (func_0025BF10(name, "plr", 3) == 0) {
+        kind = GM_TEXTYPE_LOCKED8H;
+        lcm = Settings[1].Unknown00;
+        l = Settings[1].Unknown04;
+        k = Settings[1].Unknown08;
     }
+    ASSERT(lockType != GM_TEXTYPE_WINDOW);
     if (lockType) {
         NumLockedTextures++;
     }
+    ASSERT(LoadTextures);
     switch (texelFormat) {
-    case 0: {
-        strncpy(LoadTextures[NumLoadTextures].Name, name, 8);
-        LoadTextures[NumLoadTextures].Width = width;
-        LoadTextures[NumLoadTextures].WidthLog2 = sizeLog2(width);
-        LoadTextures[NumLoadTextures].Height = height;
-        LoadTextures[NumLoadTextures].HeightLog2 = sizeLog2(height);
-        int size = width * height * 4;
-        int pages = (size + 0xFF) / 256;
-        LoadTextures[NumLoadTextures].TexelFormat = 0;
-        LoadTextures[NumLoadTextures].Unknown48 = kind;
-        LoadTextures[NumLoadTextures].Unknown4C = lcm;
-        LoadTextures[NumLoadTextures].Unknown50 = l;
-        LoadTextures[NumLoadTextures].Unknown54 = k;
-        LoadTextures[NumLoadTextures].Unknown00 = lockType;
-        LoadTextures[NumLoadTextures].Unknown40 = 0;
-        LoadTextures[NumLoadTextures].Unknown44 = GM_TEXTYPE_WINDOW;
-        LoadTextures[NumLoadTextures].Unknown0C = pages;
-        LoadTextures[NumLoadTextures].Unknown28 = new (name, Unknown18) char[size + 0x7F];
-        LoadTextures[NumLoadTextures].Data = reinterpret_cast<char*>(
-            (reinterpret_cast<unsigned int>(LoadTextures[NumLoadTextures].Unknown28) + 0x7F) & ~0x7F);
-        MEM_copy(LoadTextures[NumLoadTextures].Data, data, size);
-        LoadTextures[NumLoadTextures].Unknown34 = 0;
-        LoadTextures[NumLoadTextures].Palette = 0;
+    case 0:
         break;
-    }
-    case 2: {
-        strncpy(LoadTextures[NumLoadTextures].Name, name, 8);
+    case 2:
+        break;
+    case 1: {
+        func_0025C0C8(LoadTextures[NumLoadTextures].Name, name, 8);
         LoadTextures[NumLoadTextures].Width = width;
         LoadTextures[NumLoadTextures].WidthLog2 = sizeLog2(width);
         LoadTextures[NumLoadTextures].Height = height;
@@ -172,28 +214,53 @@ int cPS2TexMan::AddTexture(const char* data, unsigned int width, unsigned int he
         LoadTextures[NumLoadTextures].Palette = 0;
         break;
     }
+    case 3: {
+        func_0025C0C8(LoadTextures[NumLoadTextures].Name, name, 8);
+        LoadTextures[NumLoadTextures].Width = width;
+        LoadTextures[NumLoadTextures].WidthLog2 = sizeLog2(width);
+        LoadTextures[NumLoadTextures].Height = height;
+        LoadTextures[NumLoadTextures].HeightLog2 = sizeLog2(height);
+        int size = width * height * 4;
+        int pages = (size + 0xFF) / 256;
+        LoadTextures[NumLoadTextures].TexelFormat = 0;
+        LoadTextures[NumLoadTextures].Unknown48 = kind;
+        LoadTextures[NumLoadTextures].Unknown4C = lcm;
+        LoadTextures[NumLoadTextures].Unknown50 = l;
+        LoadTextures[NumLoadTextures].Unknown54 = k;
+        LoadTextures[NumLoadTextures].Unknown00 = lockType;
+        LoadTextures[NumLoadTextures].Unknown40 = 0;
+        LoadTextures[NumLoadTextures].Unknown44 = GM_TEXTYPE_WINDOW;
+        LoadTextures[NumLoadTextures].Unknown0C = pages;
+        LoadTextures[NumLoadTextures].Unknown28 = new (name, Unknown18) char[size + 0x7F];
+        LoadTextures[NumLoadTextures].Data = reinterpret_cast<char*>(
+            (reinterpret_cast<unsigned int>(LoadTextures[NumLoadTextures].Unknown28) + 0x7F) & ~0x7F);
+        MEM_copy(LoadTextures[NumLoadTextures].Data, data, size);
+        LoadTextures[NumLoadTextures].Unknown34 = 0;
+        LoadTextures[NumLoadTextures].Palette = 0;
+        break;
+    }
     case 4:
         if (clutFormat == 1) {
-            strncpy(LoadTextures[NumLoadTextures].Name, name, 8);
-            LoadTextures[NumLoadTextures].Width = width;
-            LoadTextures[NumLoadTextures].WidthLog2 = sizeLog2(width);
-            LoadTextures[NumLoadTextures].Height = height;
-            LoadTextures[NumLoadTextures].HeightLog2 = sizeLog2(height);
-            int size = width * height;
-            int pages = (size + 0xFF) / 256;
-            LoadTextures[NumLoadTextures].TexelFormat = 0x13;
-            LoadTextures[NumLoadTextures].Unknown48 = kind;
-            LoadTextures[NumLoadTextures].Unknown4C = lcm;
-            LoadTextures[NumLoadTextures].Unknown50 = l;
-            LoadTextures[NumLoadTextures].Unknown54 = k;
-            LoadTextures[NumLoadTextures].Unknown00 = lockType;
-            LoadTextures[NumLoadTextures].Unknown40 = 0;
-            LoadTextures[NumLoadTextures].Unknown44 = GM_TEXTYPE_WINDOW;
-                LoadTextures[NumLoadTextures].Unknown0C = pages;
-            LoadTextures[NumLoadTextures].Unknown28 = new (name, Unknown18) char[size + 0x7F];
-            LoadTextures[NumLoadTextures].Data = reinterpret_cast<char*>(
-                (reinterpret_cast<unsigned int>(LoadTextures[NumLoadTextures].Unknown28) + 0x7F) & ~0x7F);
-            MEM_copy(LoadTextures[NumLoadTextures].Data, data, size);
+        func_0025C0C8(LoadTextures[NumLoadTextures].Name, name, 8);
+        LoadTextures[NumLoadTextures].Width = width;
+        LoadTextures[NumLoadTextures].WidthLog2 = sizeLog2(width);
+        LoadTextures[NumLoadTextures].Height = height;
+        LoadTextures[NumLoadTextures].HeightLog2 = sizeLog2(height);
+        int size = width * height;
+        int pages = (size + 0xFF) / 256;
+        LoadTextures[NumLoadTextures].TexelFormat = 0x13;
+        LoadTextures[NumLoadTextures].Unknown48 = kind;
+        LoadTextures[NumLoadTextures].Unknown4C = lcm;
+        LoadTextures[NumLoadTextures].Unknown50 = l;
+        LoadTextures[NumLoadTextures].Unknown54 = k;
+        LoadTextures[NumLoadTextures].Unknown00 = lockType;
+        LoadTextures[NumLoadTextures].Unknown40 = 0;
+        LoadTextures[NumLoadTextures].Unknown44 = GM_TEXTYPE_WINDOW;
+        LoadTextures[NumLoadTextures].Unknown0C = pages;
+        LoadTextures[NumLoadTextures].Unknown28 = new (name, Unknown18) char[size + 0x7F];
+        LoadTextures[NumLoadTextures].Data = reinterpret_cast<char*>(
+            (reinterpret_cast<unsigned int>(LoadTextures[NumLoadTextures].Unknown28) + 0x7F) & ~0x7F);
+        MEM_copy(LoadTextures[NumLoadTextures].Data, data, size);
             LoadTextures[NumLoadTextures].Unknown34 = new (name, Unknown18) char[0x47F];
             LoadTextures[NumLoadTextures].Palette = reinterpret_cast<char*>(
                 (reinterpret_cast<unsigned int>(LoadTextures[NumLoadTextures].Unknown34) + 0x7F) & ~0x7F);
@@ -211,9 +278,7 @@ int cPS2TexMan::AddTexture(const char* data, unsigned int width, unsigned int he
         }
         break;
     }
-    int id = NumLoadTextures;
-    NumLoadTextures = id + 1;
-    return id;
+    return NumLoadTextures++;
 }
 #endif
 
@@ -403,7 +468,9 @@ extern char D_003CE820[0x2000];      // room for the block sizes and the blocks
 extern tPS2TexSlot D_003D0820[80]; // the slot list
 
 INCLUDE_ASM("render/bxps2tex", func_001D0DF8__10cPS2TexManiiii);
-// Not decompiled: divides the GS memory among the textures (0x13D8 bytes; SSX Tricky's draft below).
+// Not decompiled: divides the GS memory among the textures (0x13D8 bytes; SSX Tricky's draft below). The draft compiles
+// after renaming a few calls and members (75%), but this game has no swizzle pass at the end and sets the textures'
+// filter settings by another switch on the entry's Unknown48 (0 and 2: Settings[0]; 1: Settings[2]; 3: none).
 #if 0 // SSX Tricky's source: does not compile against this game's headers yet
 // Divides the GS memory from a, b blocks long, up among the textures, and uploads the locked ones. c is the start of
 // the 32 bit buffers whose high 8 bits hold 8 bit textures and d their size.
@@ -1470,8 +1537,26 @@ void cPS2DrawStateMan::func_001D3518(int a, int b)
 }
 #endif
 
-INCLUDE_ASM("render/bxps2tex", func_001D3530);
-// Not decompiled: this game only (0x214 bytes).
+INCLUDE_ASM("render/bxps2tex", func_001D3530__16cPS2DrawStateManRC15tDeferViewState);
+#ifdef SKIP_ASM
+// Keeps a copy of a view's matrices for the draw calls that follow.
+void cPS2DrawStateMan::func_001D3530(const tDeferViewState& view)
+{
+    ASSERT(NumViewStates < 8);
+    ViewStates[NumViewStates].World = view.World;
+    ViewStates[NumViewStates].View = view.View;
+    ViewStates[NumViewStates].WorldView = view.WorldView;
+    ViewStates[NumViewStates].GuardScale = view.GuardScale;
+    ViewStates[NumViewStates].GuardOffset = view.GuardOffset;
+    ViewStates[NumViewStates].ViewProj = view.ViewProj;
+    ViewStates[NumViewStates].WorldClip = view.WorldClip;
+    ViewStates[NumViewStates].ScreenScale = view.ScreenScale;
+    ViewStates[NumViewStates].ScreenOffset = view.ScreenOffset;
+    CurrentStateValid = false;
+    CurrentUnknown1C = NumViewStates;
+    NumViewStates++;
+}
+#endif
 
 INCLUDE_ASM("render/bxps2tex", func_001D3748__16cPS2DrawStateManPC11tWindowRect);
 #ifdef SKIP_ASM
@@ -1504,8 +1589,81 @@ void cPS2DrawStateMan::func_001D37B0(int textureA, int textureB)
 }
 #endif
 
-INCLUDE_ASM("render/bxps2tex", func_001D3828);
-// Not decompiled: this game only (0x1B8 bytes).
+INCLUDE_ASM("render/bxps2tex", func_001D3828__16cPS2DrawStateManRC12tRenderState);
+#ifdef SKIP_ASM
+// Takes over a whole draw state; a difference means the draw state node has to be looked up again.
+void cPS2DrawStateMan::func_001D3828(const tRenderState& state)
+{
+    if (state.Unknown00 != Current.Unknown00) {
+        Current.Unknown00 = state.Unknown00;
+        CurrentStateValid = false;
+    }
+    if (state.Unknown04 != Current.Unknown04) {
+        Current.Unknown04 = state.Unknown04;
+        CurrentStateValid = false;
+    }
+    if (state.Unknown08 != Current.Unknown08) {
+        Current.Unknown08 = state.Unknown08;
+        CurrentStateValid = false;
+    }
+    if (state.Unknown0C != Current.Unknown0C) {
+        Current.Unknown0C = state.Unknown0C;
+        CurrentStateValid = false;
+    }
+    if (state.Unknown10 != Current.Unknown10) {
+        Current.Unknown10 = state.Unknown10;
+        CurrentStateValid = false;
+    }
+    if (state.Unknown18 != Current.Unknown18) {
+        Current.Unknown18 = state.Unknown18;
+        CurrentStateValid = false;
+    }
+    if (state.Unknown14 != Current.Unknown14) {
+        Current.Unknown14 = state.Unknown14;
+        CurrentStateValid = false;
+    }
+    if (state.Unknown1C != Current.Unknown1C) {
+        Current.Unknown1C = state.Unknown1C;
+        CurrentStateValid = false;
+    }
+    if (state.Unknown20 != Current.Unknown20) {
+        Current.Unknown20 = state.Unknown20;
+        CurrentStateValid = false;
+    }
+    if (state.Unknown24 != Current.Unknown24) {
+        Current.Unknown24 = state.Unknown24;
+        CurrentStateValid = false;
+    }
+    if (state.Unknown28 != Current.Unknown28) {
+        Current.Unknown28 = state.Unknown28;
+        CurrentStateValid = false;
+    }
+    if (state.Unknown30 != Current.Unknown30) {
+        Current.Unknown30 = state.Unknown30;
+        CurrentStateValid = false;
+    }
+    if (state.Unknown2C != Current.Unknown2C) {
+        Current.Unknown2C = state.Unknown2C;
+        CurrentStateValid = false;
+    }
+    if (state.Unknown34 != Current.Unknown34) {
+        Current.Unknown34 = state.Unknown34;
+        CurrentStateValid = false;
+    }
+    if (state.Unknown38 != Current.Unknown38) {
+        Current.Unknown38 = state.Unknown38;
+        CurrentStateValid = false;
+    }
+    if (state.Unknown3C != Current.Unknown3C) {
+        Current.Unknown3C = state.Unknown3C;
+        CurrentStateValid = false;
+    }
+    if (state.Unknown40 != Current.Unknown40) {
+        Current.Unknown40 = state.Unknown40;
+        CurrentStateValid = false;
+    }
+}
+#endif
 
 INCLUDE_ASM("render/bxps2tex", func_001D39E8__16cPS2DrawStateManPUlT1i);
 #ifdef SKIP_ASM
@@ -1600,7 +1758,106 @@ void cPS2DrawStateMan::func_001D3CA8(unsigned long*& packet)
 #endif
 
 INCLUDE_ASM("render/bxps2tex", func_001D3DD8__16cPS2DrawStateManP14tDrawStateNodeiiRPUl);
-// Not decompiled: applies a draw state (0x5E8 bytes).
+#ifdef SKIP_ASM
+// Descriptive name: opens the packet the register writes go into, once.
+static inline void openPacket(unsigned long*& packet, bool& open)
+{
+    if (!open) {
+        unsigned long* p = packet;
+        *p++ = 0x10000001;
+        p[2] = 0x1000000000000000;
+        packet = p + 3;
+        p[0] = 0;
+        p[1] = 0;
+        open = true;
+    }
+}
+
+// 93.8%: the same tests, stores and calls; retail loads some members again in another order and its last call is a
+// tail jump.
+// Applies what differs between the draw state and the one last applied.
+void cPS2DrawStateMan::func_001D3DD8(tDrawStateNode* node, int viewState, int window, unsigned long*& packet)
+{
+    bool open = false;
+    if (window != CurrentUnknown20) {
+        CurrentUnknown20 = window;
+        if (window >= 0) {
+            openPacket(packet, open);
+            func_001D43C0(window, packet);
+        }
+    }
+    if (node->State.Unknown0C) {
+        if (Current.Unknown0C != node->State.Unknown0C) {
+            Current.Unknown10 = node->State.Unknown10;
+            Current.Unknown0C = node->State.Unknown0C;
+            CurrentUnknown1C = viewState;
+            openPacket(packet, open);
+            func_001D49E8(Current.Unknown0C, 0, Current.Unknown10, packet);
+        } else if (viewState != CurrentUnknown1C) {
+            Current.Unknown10 = node->State.Unknown10;
+            Current.Unknown0C = node->State.Unknown0C;
+            CurrentUnknown1C = viewState;
+            openPacket(packet, open);
+            func_001D49E8(Current.Unknown0C, 1, Current.Unknown10, packet);
+        }
+        if (Current.Unknown10 != node->State.Unknown10) {
+            CurrentUnknown1C = viewState;
+            Current.Unknown0C = node->State.Unknown0C;
+            Current.Unknown10 = node->State.Unknown10;
+            openPacket(packet, open);
+            func_001D49E8(Current.Unknown0C, 2, Current.Unknown10, packet);
+        }
+    }
+    if (Current.Unknown14 != node->State.Unknown14) {
+        Current.Unknown14 = node->State.Unknown14;
+        openPacket(packet, open);
+        func_001D4748(Current.Unknown14, 1, packet);
+    }
+    if (Current.Unknown18 != node->State.Unknown18) {
+        Current.Unknown18 = node->State.Unknown18;
+        openPacket(packet, open);
+        func_001D44D0(Current.Unknown18, 1, packet);
+    }
+    if (Current.Unknown1C != node->State.Unknown1C) {
+        Current.Unknown1C = node->State.Unknown1C;
+        openPacket(packet, open);
+        func_001D4800(Current.Unknown1C, 1, packet);
+    }
+    int depthTest = node->State.Unknown20;
+    int alphaTest = node->State.Unknown24;
+    float reference = node->State.Unknown28;
+    if (Current.Unknown20 != depthTest || Current.Unknown24 != alphaTest || Current.Unknown28 != reference) {
+        Current.Unknown20 = depthTest;
+        Current.Unknown24 = alphaTest;
+        Current.Unknown28 = reference;
+        openPacket(packet, open);
+        func_001D48C8(Current.Unknown20, Current.Unknown24, 1, Current.Unknown28, packet);
+    }
+    if (Current.Unknown2C != node->State.Unknown2C) {
+        Current.Unknown2C = node->State.Unknown2C;
+        openPacket(packet, open);
+        func_001D4748(Current.Unknown2C, 2, packet);
+    }
+    if (Current.Unknown30 != node->State.Unknown30) {
+        Current.Unknown30 = node->State.Unknown30;
+        openPacket(packet, open);
+        func_001D44D0(Current.Unknown30, 2, packet);
+    }
+    if (Current.Unknown34 != node->State.Unknown34) {
+        Current.Unknown34 = node->State.Unknown34;
+        openPacket(packet, open);
+        func_001D4800(Current.Unknown34, 2, packet);
+    }
+    if (Current.Unknown38 != node->State.Unknown38 || Current.Unknown3C != node->State.Unknown3C ||
+        Current.Unknown40 != node->State.Unknown40) {
+        Current.Unknown38 = node->State.Unknown38;
+        Current.Unknown3C = node->State.Unknown3C;
+        Current.Unknown40 = node->State.Unknown40;
+        openPacket(packet, open);
+        func_001D48C8(Current.Unknown38, Current.Unknown3C, 2, Current.Unknown40, packet);
+    }
+}
+#endif
 
 INCLUDE_ASM("render/bxps2tex", func_001D43C0__16cPS2DrawStateManiRPUl);
 #ifdef SKIP_ASM
@@ -1891,12 +2148,10 @@ void cPS2DrawStateMan::func_001D48C8(int depthTest, int alphaTest, int context, 
 #endif
 
 INCLUDE_ASM("render/bxps2tex", func_001D49E8__16cPS2DrawStateManiiiRPUl);
-// Not decompiled: sends a microprogram and its constants (0x10B0 bytes; SSX Tricky's draft below).
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// 91.2%, see doc/problematic_functions.md
+#ifdef SKIP_ASM
 // The patch shaders' VU1 programs (DMA chains).
-extern char D_0030F960[], D_003110F0[], D_00312AF0[], D_00314620[];
-extern char D_00319E30[], D_0031C260[], D_0031C790[], D_00318080[];
+extern char D_0026D790[], D_0026BD90[], D_0026A260[], D_0026EF20[];
+extern char D_00272980[], D_00276830[], D_00276D60[], D_00274670[];
 
 // Descriptive name. Adds count vectors to the packet, two doublewords each.
 static inline void addVectors(unsigned long*& packet, const void* vectors, int count)
@@ -1908,6 +2163,8 @@ static inline void addVectors(unsigned long*& packet, const void* vectors, int c
     }
 }
 
+// 98.1%: the right size and no difference in calls, offsets or constants; registers differ.
+// SSX Tricky's source with this game's programs; shader 8 sends no world matrix here.
 // Adds what a patch shader needs to the packet. Stage 0 calls its VU1 program and sends the clip matrix with the
 // shader's constants, stage 1 sends the matrix again for another view, stage 2 only calls the microprogram (8 and 9).
 void cPS2DrawStateMan::func_001D49E8(int shader, int stage, int microprogram, unsigned long*& packet)
@@ -1921,7 +2178,7 @@ void cPS2DrawStateMan::func_001D49E8(int shader, int stage, int microprogram, un
         switch (stage) {
         case 0: {
             unsigned long* p = packet;
-            *p++ = (static_cast<unsigned long>(reinterpret_cast<unsigned int>(D_0030F960)) << 32) | 0x50000000;
+            *p++ = (static_cast<unsigned long>(reinterpret_cast<unsigned int>(D_0026D790)) << 32) | 0x50000000;
             p[0] = 0;
             p[1] = 0x1000000C;
             p[2] = 0;
@@ -1953,9 +2210,9 @@ void cPS2DrawStateMan::func_001D49E8(int shader, int stage, int microprogram, un
             p[25] = 0x312EC00000008000;
             p[26] = 0x412;
             packet = p + 27;
-            cPS2BezierMan* bezier = static_cast<cPS2BezierMan*>(D_00337C58->Unknown724->func_001EA068());
+            cPS2BezierMan* bezier = reinterpret_cast<cPS2BezierMan*>(D_002852F8.Unknown6D8);
             unsigned long* q = packet;
-            *q++ = (static_cast<unsigned long>(bezier->Unknown534[0]) << 32) | 0x30000022;
+            *q++ = (static_cast<unsigned long>(bezier->Unknown544[0]) << 32) | 0x30000022;
             q[0] = 0;
             packet = q + 1;
             break;
@@ -1989,7 +2246,7 @@ void cPS2DrawStateMan::func_001D49E8(int shader, int stage, int microprogram, un
         switch (stage) {
         case 0: {
             unsigned long* p = packet;
-            *p++ = (static_cast<unsigned long>(reinterpret_cast<unsigned int>(D_003110F0)) << 32) | 0x50000000;
+            *p++ = (static_cast<unsigned long>(reinterpret_cast<unsigned int>(D_0026BD90)) << 32) | 0x50000000;
             p[0] = 0;
             p[1] = 0x1000000C;
             p[2] = 0;
@@ -2021,9 +2278,9 @@ void cPS2DrawStateMan::func_001D49E8(int shader, int stage, int microprogram, un
             p[25] = 0x312EC00000008000;
             p[26] = 0x412;
             packet = p + 27;
-            cPS2BezierMan* bezier = static_cast<cPS2BezierMan*>(D_00337C58->Unknown724->func_001EA068());
+            cPS2BezierMan* bezier = reinterpret_cast<cPS2BezierMan*>(D_002852F8.Unknown6D8);
             unsigned long* q = packet;
-            *q++ = (static_cast<unsigned long>(bezier->Unknown534[1]) << 32) | 0x30000036;
+            *q++ = (static_cast<unsigned long>(bezier->Unknown544[1]) << 32) | 0x30000036;
             q[0] = 0;
             packet = q + 1;
             break;
@@ -2057,7 +2314,7 @@ void cPS2DrawStateMan::func_001D49E8(int shader, int stage, int microprogram, un
         switch (stage) {
         case 0: {
             unsigned long* p = packet;
-            *p++ = (static_cast<unsigned long>(reinterpret_cast<unsigned int>(D_00312AF0)) << 32) | 0x50000000;
+            *p++ = (static_cast<unsigned long>(reinterpret_cast<unsigned int>(D_0026A260)) << 32) | 0x50000000;
             p[0] = 0;
             p[1] = 0x1000000C;
             p[2] = 0;
@@ -2089,9 +2346,9 @@ void cPS2DrawStateMan::func_001D49E8(int shader, int stage, int microprogram, un
             p[25] = 0x312EC00000008000;
             p[26] = 0x412;
             packet = p + 27;
-            cPS2BezierMan* bezier = static_cast<cPS2BezierMan*>(D_00337C58->Unknown724->func_001EA068());
+            cPS2BezierMan* bezier = reinterpret_cast<cPS2BezierMan*>(D_002852F8.Unknown6D8);
             unsigned long* q = packet;
-            *q++ = (static_cast<unsigned long>(bezier->Unknown534[2]) << 32) | 0x30000052;
+            *q++ = (static_cast<unsigned long>(bezier->Unknown544[2]) << 32) | 0x30000052;
             q[0] = 0;
             packet = q + 1;
             break;
@@ -2125,7 +2382,7 @@ void cPS2DrawStateMan::func_001D49E8(int shader, int stage, int microprogram, un
         switch (stage) {
         case 0: {
             unsigned long* p = packet;
-            *p++ = (static_cast<unsigned long>(reinterpret_cast<unsigned int>(D_00314620)) << 32) | 0x50000000;
+            *p++ = (static_cast<unsigned long>(reinterpret_cast<unsigned int>(D_0026EF20)) << 32) | 0x50000000;
             p[0] = 0;
             p[1] = 0x1000000C;
             p[2] = 0;
@@ -2157,9 +2414,9 @@ void cPS2DrawStateMan::func_001D49E8(int shader, int stage, int microprogram, un
             p[25] = 0x312EC00000008000;
             p[26] = 0x412;
             packet = p + 27;
-            cPS2BezierMan* bezier = static_cast<cPS2BezierMan*>(D_00337C58->Unknown724->func_001EA068());
+            cPS2BezierMan* bezier = reinterpret_cast<cPS2BezierMan*>(D_002852F8.Unknown6D8);
             unsigned long* q = packet;
-            *q++ = (static_cast<unsigned long>(bezier->Unknown534[3]) << 32) | 0x30000036;
+            *q++ = (static_cast<unsigned long>(bezier->Unknown544[3]) << 32) | 0x30000036;
             q[0] = 0;
             packet = q + 1;
             break;
@@ -2193,7 +2450,7 @@ void cPS2DrawStateMan::func_001D49E8(int shader, int stage, int microprogram, un
         switch (stage) {
         case 0: {
             unsigned long* p = packet;
-            *p++ = (static_cast<unsigned long>(reinterpret_cast<unsigned int>(D_00319E30)) << 32) | 0x50000000;
+            *p++ = (static_cast<unsigned long>(reinterpret_cast<unsigned int>(D_00272980)) << 32) | 0x50000000;
             p[0] = 0;
             p[1] = 0x10000007;
             p[2] = 0;
@@ -2253,16 +2510,16 @@ void cPS2DrawStateMan::func_001D49E8(int shader, int stage, int microprogram, un
         switch (stage) {
         case 0: {
             unsigned long* p = packet;
-            *p++ = (static_cast<unsigned long>(reinterpret_cast<unsigned int>(D_0031C260)) << 32) | 0x50000000;
-            float x = view.ViewProj.Rows[0].Vector.X;
+            *p++ = (static_cast<unsigned long>(reinterpret_cast<unsigned int>(D_00276830)) << 32) | 0x50000000;
+            float x = reinterpret_cast<t4Matrix&>(view.ViewProj).Rows[0].Vector.X;
             p[0] = 0;
             p[1] = 0x10000008;
             p[2] = 0;
             p[3] = 0;
             p[4] = 0x6C07000000000000;
             packet = p + 5;
-            float y = view.ViewProj.Rows[1].Vector.Y;
-            addVectors(packet, &view.WorldClip, 4);
+            float y = reinterpret_cast<t4Matrix&>(view.ViewProj).Rows[1].Vector.Y;
+            addVectors(packet, &reinterpret_cast<t4Matrix&>(view.WorldClip), 4);
             t4Vector scale = view.ScreenScale;
             scale.Vector.Z *= 0.0625f;
             addVectors(packet, &scale, 1);
@@ -2276,13 +2533,13 @@ void cPS2DrawStateMan::func_001D49E8(int shader, int stage, int microprogram, un
         case 1: {
             unsigned long* p = packet;
             *p++ = 0x10000008;
-            float x = view.ViewProj.Rows[0].Vector.X;
+            float x = reinterpret_cast<t4Matrix&>(view.ViewProj).Rows[0].Vector.X;
             p[0] = 0;
             p[1] = 0;
             p[2] = 0x6C07000000000000;
             packet = p + 3;
-            float y = view.ViewProj.Rows[1].Vector.Y;
-            addVectors(packet, &view.WorldClip, 4);
+            float y = reinterpret_cast<t4Matrix&>(view.ViewProj).Rows[1].Vector.Y;
+            addVectors(packet, &reinterpret_cast<t4Matrix&>(view.WorldClip), 4);
             t4Vector scale = view.ScreenScale;
             scale.Vector.Z *= 0.0625f;
             addVectors(packet, &scale, 1);
@@ -2301,16 +2558,16 @@ void cPS2DrawStateMan::func_001D49E8(int shader, int stage, int microprogram, un
         switch (stage) {
         case 0: {
             unsigned long* p = packet;
-            *p++ = (static_cast<unsigned long>(reinterpret_cast<unsigned int>(D_0031C790)) << 32) | 0x50000000;
-            float x = view.ViewProj.Rows[0].Vector.X;
+            *p++ = (static_cast<unsigned long>(reinterpret_cast<unsigned int>(D_00276D60)) << 32) | 0x50000000;
+            float x = reinterpret_cast<t4Matrix&>(view.ViewProj).Rows[0].Vector.X;
             p[0] = 0;
             p[1] = 0x10000008;
             p[2] = 0;
             p[3] = 0;
             p[4] = 0x6C07000000000000;
             packet = p + 5;
-            float y = view.ViewProj.Rows[1].Vector.Y;
-            addVectors(packet, &view.WorldClip, 4);
+            float y = reinterpret_cast<t4Matrix&>(view.ViewProj).Rows[1].Vector.Y;
+            addVectors(packet, &reinterpret_cast<t4Matrix&>(view.WorldClip), 4);
             t4Vector scale = view.ScreenScale;
             scale.Vector.Z *= 0.0625f;
             addVectors(packet, &scale, 1);
@@ -2324,13 +2581,13 @@ void cPS2DrawStateMan::func_001D49E8(int shader, int stage, int microprogram, un
         case 1: {
             unsigned long* p = packet;
             *p++ = 0x10000008;
-            float x = view.ViewProj.Rows[0].Vector.X;
+            float x = reinterpret_cast<t4Matrix&>(view.ViewProj).Rows[0].Vector.X;
             p[0] = 0;
             p[1] = 0;
             p[2] = 0x6C07000000000000;
             packet = p + 3;
-            float y = view.ViewProj.Rows[1].Vector.Y;
-            addVectors(packet, &view.WorldClip, 4);
+            float y = reinterpret_cast<t4Matrix&>(view.ViewProj).Rows[1].Vector.Y;
+            addVectors(packet, &reinterpret_cast<t4Matrix&>(view.WorldClip), 4);
             t4Vector scale = view.ScreenScale;
             scale.Vector.Z *= 0.0625f;
             addVectors(packet, &scale, 1);
@@ -2349,7 +2606,7 @@ void cPS2DrawStateMan::func_001D49E8(int shader, int stage, int microprogram, un
         switch (stage) {
         case 0: {
             unsigned long* p = packet;
-            *p++ = (static_cast<unsigned long>(reinterpret_cast<unsigned int>(D_00318080)) << 32) | 0x50000000;
+            *p++ = (static_cast<unsigned long>(reinterpret_cast<unsigned int>(D_00274670)) << 32) | 0x50000000;
             p[0] = 0;
             p[1] = 0x10000007;
             p[2] = 0;
@@ -2377,23 +2634,7 @@ void cPS2DrawStateMan::func_001D49E8(int shader, int stage, int microprogram, un
             p[24] = 0x6C0103E400000000;
             p[25] = 0x300EC00000008000;
             p[26] = 0x412;
-            p[27] = 0x10000005;
-            p[28] = 0;
-            p[29] = 0;
-            p[30] = 0x6C04039200000000;
-            p[31] = 0x312E400000008000;
-            p[32] = 0x412;
-            packet = p + 33;
-            view.World.transpose();
-            t4Matrix world = view.World;
-            unsigned long* q = packet;
-            *q++ = reinterpret_cast<const unsigned long*>(&world)[0];
-            q[0] = reinterpret_cast<const unsigned long*>(&world)[1];
-            q[1] = reinterpret_cast<const unsigned long*>(&world)[2];
-            q[2] = reinterpret_cast<const unsigned long*>(&world)[3];
-            q[3] = reinterpret_cast<const unsigned long*>(&world)[4];
-            q[4] = reinterpret_cast<const unsigned long*>(&world)[5];
-            packet = q + 5;
+            packet = p + 27;
             if (microprogram) {
                 unsigned long* q = packet;
                 *q++ = (static_cast<unsigned long>(static_cast<unsigned int>(microprogram)) << 32) | 0x50000000;
@@ -2420,23 +2661,7 @@ void cPS2DrawStateMan::func_001D49E8(int shader, int stage, int microprogram, un
             p[12] = constants[25];
             p[13] = constants[26];
             p[14] = constants[27];
-            p[15] = 0x10000005;
-            p[16] = 0;
-            p[17] = 0;
-            p[18] = 0x6C04039200000000;
-            p[19] = 0x312E400000008000;
-            p[20] = 0x412;
-            packet = p + 21;
-            view.World.transpose();
-            t4Matrix world = view.World;
-            unsigned long* q = packet;
-            *q++ = reinterpret_cast<const unsigned long*>(&world)[0];
-            q[0] = reinterpret_cast<const unsigned long*>(&world)[1];
-            q[1] = reinterpret_cast<const unsigned long*>(&world)[2];
-            q[2] = reinterpret_cast<const unsigned long*>(&world)[3];
-            q[3] = reinterpret_cast<const unsigned long*>(&world)[4];
-            q[4] = reinterpret_cast<const unsigned long*>(&world)[5];
-            packet = q + 5;
+            packet = p + 15;
             if (microprogram) {
                 unsigned long* q = packet;
                 *q++ = (static_cast<unsigned long>(static_cast<unsigned int>(microprogram)) << 32) | 0x50000000;
@@ -2459,7 +2684,7 @@ void cPS2DrawStateMan::func_001D49E8(int shader, int stage, int microprogram, un
         switch (stage) {
         case 0: {
             unsigned long* p = packet;
-            *p++ = (static_cast<unsigned long>(reinterpret_cast<unsigned int>(D_00318080)) << 32) | 0x50000000;
+            *p++ = (static_cast<unsigned long>(reinterpret_cast<unsigned int>(D_00274670)) << 32) | 0x50000000;
             p[0] = 0;
             p[1] = 0x10000004;
             p[2] = 0;

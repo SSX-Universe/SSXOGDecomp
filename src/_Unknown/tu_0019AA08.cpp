@@ -36,6 +36,11 @@ cUnknown19AA08::~cUnknown19AA08()
 
 // An empty function; nothing is known about it.
 INCLUDE_ASM("_Unknown/tu_0019AA08", func_0019AA50);
+#ifdef SKIP_ASM
+extern "C" void func_0019AA50()
+{
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_0019AA08", func_0019AA58__14cUnknown19AA08);
 #ifdef SKIP_ASM
