@@ -180,11 +180,11 @@ int cBXAudio::MusicBeatCallback(cMonitorInstance* cue)
 {
     int* beatIndex = &cue->mData2;
     cMusicStream* song = static_cast<cMusicStream*>(cue->mPtr);
-    int beats = song->mBeatsPerPhrase;
     int phraseStart = cue->mData1;
     int beatLength = cue->mData3;
     int level = song->mAsyncLevel;
     int bank = song->mBank;
+    int beats = song->mBeatsPerPhrase;
     if (*beatIndex >= beats) {
         *beatIndex = 0;
     }
