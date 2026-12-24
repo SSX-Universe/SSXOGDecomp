@@ -687,3 +687,11 @@ these first when a ported function is a near-match.
      from `this`, not through a local pointer, gives retail's addressing.
 185. **Constructors that only build nested arrays** (`func_001BF130`, `func_001BF248`, the pools in `__14cUnknown146910`)
      need the member classes defined with their empty or inline constructors, not logic.
+
+## Added from the large menu functions (2026-12-25)
+
+186. **Popups and menu items are built by inline constructors** inside each popup's constructor, so inline
+     constructors in the `.cpp` carry most of those functions. The pause menu's options page is close to Tricky's
+     logic (item fields Value 0x8, Max 0xC, Wraps 0x10).
+187. **`cGame`'s member names carry other offsets**: `Unknown38` (the overlay manager) is at 0x30, `Unknown1C` (the AI
+     manager) at 0x14, `Unknown54` at 0x44. Go by the offset comments in `src/main/game.h`, not by the names.

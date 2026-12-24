@@ -175,9 +175,9 @@ static inline void setPauseItem(tPauseMenuItem& item, int type, const unsigned s
     item.Type = type;
     item.Unknown14 = label;
     item.Unknown04 = 0.0f;
-    *reinterpret_cast<int*>(item.Unknown0C) = 0;
+    item.Max = 0;
     item.Value = 0;
-    *reinterpret_cast<int*>(item.Unknown0C + 4) = 0;
+    item.Wraps = 0;
 }
 
 // Descriptive names (header inlines of the original, inferred).
@@ -1841,8 +1841,8 @@ static inline void setPauseOption(tPauseMenuItem& item, int type, const unsigned
     item.Type = type;
     item.Unknown14 = label;
     item.Unknown04 = width;
-    *reinterpret_cast<int*>(item.Unknown0C) = count;
-    *reinterpret_cast<int*>(item.Unknown0C + 4) = counted;
+    item.Max = count;
+    item.Wraps = counted;
     item.Value = 0;
 }
 #endif
@@ -1952,170 +1952,125 @@ void cPauseMenuOverlay::func_001AD7D0()
 #endif
 
 INCLUDE_ASM("ui/overlayman", func_001ADA48__17cPauseMenuOverlay);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// The options page: moves between its lines and changes the value of the chosen one.
+#ifdef SKIP_ASM
+// 95%: the same calls, offsets and constants; registers and branch layout.
 void cPauseMenuOverlay::func_001ADA48()
 {
-    tPauseMenuPage* page = &Unknown438[1];
+    tPauseMenu* page = &Menus[1];
     int pressed = func_001A94B0(-1);
     int held = func_001A95B0(-1);
     if (pressed & 0x20) {
-        func_001A9498();
+        func_001A94A0();
         func_001ACB18();
         return;
     }
     if (pressed & 0x100) {
-        func_001A9498();
-        while (Unknown7E8 >= 0) {
+        func_001A94A0();
+        while (Depth >= 0) {
             func_001ACB18();
         }
     } else if (held & 0x18000C) {
-        tPauseMenuEntry* entry = &page->Entries[page->Unknown014];
-        if (entry->Unknown0C > 0) {
-            if (entry->Unknown10) {
-                if (held & 0x80004) {
-                    if (entry->Unknown08 < entry->Unknown0C - 1) {
-                        entry->Unknown08++;
-                    } else {
-                        entry->Unknown08 = 0;
-                    }
-                } else if (entry->Unknown08 > 0) {
-                    entry->Unknown08--;
-                } else {
-                    entry->Unknown08 = entry->Unknown0C - 1;
-                }
-            } else if (held & 0x80004) {
-                if (entry->Unknown08 < entry->Unknown0C) {
-                    entry->Unknown08++;
-                }
-            } else if (entry->Unknown08 > 0) {
-                entry->Unknown08--;
-            }
-        }
-        switch (entry->Unknown00) {
-        case 14: {
+        tPauseMenuItem* item = &page->Items[page->Selected];
+        if (item->Wraps) {
             if (held & 0x80004) {
-                D_00343050->IncCurrVolume(0);
+                if (item->Value < item->Max - 1) {
+                    item->Value++;
+                } else {
+                    item->Value = 0;
+                }
+            } else if (item->Value > 0) {
+                item->Value--;
             } else {
-                D_00343050->DecCurrVolume(0);
+                item->Value = item->Max - 1;
             }
-            int value = static_cast<int>(D_00343050->GetCurrSetVolume(0) * 50.0f);
-            if (entry->Unknown08 != value) {
-                D_00343050->func_00212E98(0);
+        } else if (held & 0x80004) {
+            if (item->Value < item->Max) {
+                item->Value++;
             }
-            entry->Unknown08 = value;
-            D_0032B390.getOptions()->Unknown1650 = D_00343050->GetCurrSetVolume(0);
-            break;
+        } else if (item->Value > 0) {
+            item->Value--;
+        }
+        switch (item->Type) {
+        case 10: {
+            if (held & 0x80004) {
+                D_002C56E8->func_001FAD60();
+            } else {
+                D_002C56E8->func_001FAE00();
+            }
+            int value = static_cast<int>(D_002C56E8->Unknown8B6D8 * 50.0f);
+            if (item->Value != value) {
+                D_002C56E8->func_001FB4F0(2);
+            }
+            item->Value = value;
+            return;
+        }
+        case 11: {
+            if (held & 0x80004) {
+                D_002C56E8->func_001FAD80();
+            } else {
+                D_002C56E8->func_001FAE20();
+            }
+            int value = static_cast<int>(D_002C56E8->Unknown8B6DC * 50.0f);
+            if (item->Value != value) {
+                D_002C56E8->func_001FB4F0(5);
+            }
+            item->Value = value;
+            return;
+        }
+        case 12: {
+            if (held & 0x80004) {
+                D_002C56E8->func_001FADC0();
+            } else {
+                D_002C56E8->func_001FAE60();
+            }
+            int value = static_cast<int>(D_002C56E8->Unknown8B6E0 * 50.0f);
+            if (item->Value != value) {
+                D_002C56E8->func_001FB4F0(3);
+            }
+            item->Value = value;
+            return;
         }
         case 15: {
             if (held & 0x80004) {
-                D_00343050->IncCurrVolume(1);
+                D_002C56E8->func_001FADE0();
             } else {
-                D_00343050->DecCurrVolume(1);
+                D_002C56E8->func_001FAE80();
             }
-            int value = static_cast<int>(D_00343050->GetCurrSetVolume(1) * 50.0f);
-            if (entry->Unknown08 != value) {
-                D_00343050->func_00212E98(1);
+            int value = static_cast<int>(D_002C56E8->Unknown8B6E4 * 50.0f);
+            if (item->Value != value) {
+                D_002C56E8->func_001FB4F0(4);
             }
-            entry->Unknown08 = value;
-            D_0032B390.getOptions()->Unknown1654 = D_00343050->GetCurrSetVolume(1);
-            break;
+            item->Value = value;
+            return;
         }
-        case 16: {
+        case 9:
             if (held & 0x80004) {
-                D_00343050->IncCurrVolume(2);
+                D_002C56E8->func_00207268();
             } else {
-                D_00343050->DecCurrVolume(2);
+                D_002C56E8->func_00207218();
             }
-            int value = static_cast<int>(D_00343050->GetCurrSetVolume(2) * 50.0f);
-            if (entry->Unknown08 != value) {
-                D_00343050->func_00212E98(2);
-            }
-            entry->Unknown08 = value;
-            D_0032B390.getOptions()->Unknown1658 = D_00343050->GetCurrSetVolume(2);
+            D_002C56E8->func_001FCDA0();
+            return;
+        case 6:
+            D_002852F8.getGame()->func_00187E10(item->Value / 50.0f);
             break;
-        }
-        case 19: {
-            if (held & 0x80004) {
-                D_00343050->IncCurrVolume(4);
-            } else {
-                D_00343050->DecCurrVolume(4);
-            }
-            int value = static_cast<int>(D_00343050->GetCurrSetVolume(4) * 50.0f);
-            if (entry->Unknown08 != value) {
-                D_00343050->func_00212E98(4);
-            }
-            entry->Unknown08 = value;
-            D_0032B390.getOptions()->Unknown1664 = D_00343050->GetCurrSetVolume(4);
-            break;
-        }
-        case 21: {
-            if (held & 0x80004) {
-                D_00343050->IncCurrVolume(3);
-            } else {
-                D_00343050->DecCurrVolume(3);
-            }
-            int value = static_cast<int>(D_00343050->GetCurrSetVolume(3) * 50.0f);
-            if (entry->Unknown08 != value) {
-                D_00343050->func_00212E98(3);
-            }
-            entry->Unknown08 = value;
-            D_0032B390.getOptions()->Unknown1660 = D_00343050->GetCurrSetVolume(3);
-            break;
-        }
-        case 13:
-            D_00343050->func_00213D60();
-            if (held & 0x80004) {
-                D_00343050->func_00225660();
-            } else {
-                D_00343050->func_00225618();
-            }
-            D_00343050->func_00215220();
+        case 7:
+            D_002852F8.getGame()->func_00187DD8(item->Value);
             break;
         case 8:
-            D_00337C58->func_0017B980(entry->Unknown08 / 50.0f);
-            func_001A94A0();
-            break;
-        case 9:
-            D_00337C58->Unknown730->func_0017F168(entry->Unknown08);
-            func_001A94A0();
-            break;
-        case 10:
-            D_00337C58->Unknown730->func_0017F1A0(entry->Unknown08 != 0);
-            func_001A94A0();
-            break;
-        case 11:
-        case 12: {
-            int view = 0;
-            if (entry->Unknown00 == 12) {
-                view = 1;
-            }
-            func_00181470(view)->func_00173E70(!(held & 0x80004));
-            func_00181470(view)->func_00177078();
-            entry->Unknown08 = func_00181470(view)->func_00173E08();
-            if (entry->Unknown00 == 11) {
-                D_0032B390.Options.Unknown16A0[0] = entry->Unknown08;
-            } else if (entry->Unknown00 == 12) {
-                D_0032B390.Options.Unknown16A0[1] = entry->Unknown08;
-            }
-            func_001A94A0();
+            D_002852F8.getGame()->func_001880A0(item->Value != 0);
             break;
         }
-        default:
-            func_001A94A0();
-            break;
-        }
+        func_001A94A8();
     } else if (pressed & 0x20001) {
-        func_001A9490();
-        page->Unknown014--;
-        if (page->Unknown014 < 0) {
-            page->Unknown014 = page->Unknown018 - 1;
+        func_001A9498();
+        if (--page->Selected < 0) {
+            page->Selected = page->Count - 1;
         }
     } else if (pressed & 0x40002) {
-        func_001A9490();
-        page->Unknown014++;
-        if (page->Unknown014 == page->Unknown018) {
-            page->Unknown014 = 0;
+        func_001A9498();
+        if (++page->Selected == page->Count) {
+            page->Selected = 0;
         }
     }
 }
@@ -2279,91 +2234,71 @@ void cPopFinishOverlay::func_001B7180(int arg)
 #endif
 
 INCLUDE_ASM("ui/overlayman", func_001B7188__17cPopFinishOverlay);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-void cPopFinishOverlay::func_001B4168()
+#ifdef SKIP_ASM
+extern tPopLine D_002B63B8[]; // the medals' lines
+extern tPopLine D_002B63E8[];
+extern const tPopLine* D_0028AD98[];
+int func_00159328(int score, int track);
+int func_00159388(int place);
+void cPopFinishOverlay::func_001B7188()
 {
-    if (D_00337C58->Unknown730->Unknown38->func_001A3260()) {
+    if (D_002852F8.getGame()->Unknown38->func_001A3260()) {
         return;
     }
     for (int i = 0; i < 2; i++) {
-        if (Entries[i].Unknown08) {
-            Entries[i].Unknown04--;
-            if (Entries[i].Unknown04 == 0) {
-                Entries[i].Unknown08 = false;
-                Entries[i].Unknown00 = false;
-                Entries[i].Unknown0C = false;
-                Entries[i].Unknown16[0] = 0;
-                switch (D_0032B390.Roster.Unknown320) {
-                case 3:
-                case 5: {
-                    cBoarder* boarder = reinterpret_cast<cBoarder*>(D_00337C58->Unknown730->func_00181D40(i)->Unknown14);
-                    int score = boarder->Unknown5820.Unknown74.Unknown7C;
-                    if (!(static_cast<float>(boarder->Unknown418) <= 0.0f)) {
-                        func_0017CE70(Entries[i].Unknown16, "%d", score);
-                        const tTrickyRoster* roster = D_0032B390.getRoster();
-                        if (roster->Count < 2) {
-                            switch (func_0016BAA8(score, roster->Unknown31C)) {
-                            case 0:
-                                Entries[i].Unknown14[0] = '1';
-                                Entries[i].Unknown10 = 0x29;
-                                Entries[i].Unknown00 = true;
-                                break;
-                            case 1:
-                                Entries[i].Unknown14[0] = '2';
-                                Entries[i].Unknown10 = 0x28;
-                                Entries[i].Unknown00 = true;
-                                break;
-                            case 2:
-                                Entries[i].Unknown14[0] = '3';
-                                Entries[i].Unknown10 = 0x27;
-                                Entries[i].Unknown00 = true;
-                                break;
-                            default:
-                                Entries[i].Unknown14[0] = 0;
-                                Entries[i].Unknown10 = -1;
-                                break;
-                            }
+        if (Unknown34[i] && --Unknown2C[i] == 0) {
+            Unknown34[i] = 0;
+            Unknown3C[i] = 0;
+            Unknown44[i] = 0;
+            D_0028ADB0[i][0] = 0;
+            switch (D_0027A598.Roster.Mode) {
+            case 3:
+            case 5: {
+                char* game = reinterpret_cast<char*>(D_002852F8.getGame());
+                char* rider = *reinterpret_cast<char**>(game + i * 0x80 + 0xA4);
+                if (!(static_cast<float>(*reinterpret_cast<int*>(rider + 0x348)) <= 0.0f)) {
+                    int score = *reinterpret_cast<int*>(rider + 0x8440);
+                    func_0019A8F0(D_0028ADB0[i], "%d", score);
+                    tAIUnknownRoster* roster = D_0027A598.getRoster();
+                    if (roster->NumPlayers < 2) {
+                        int place = func_00159328(score, roster->Track);
+                        if (place != 3) {
+                            Unknown3C[i] = 1;
+                            func_001AE338(&D_002B63B8[place], i);
+                            func_001AE280(D_0028AD98[place], i);
+                            func_001AE280(D_002B63E8, i);
                         }
                     }
-                    break;
                 }
-                case 9: {
-                    cBoarder* boarder = reinterpret_cast<cBoarder*>(D_00337C58->Unknown730->func_00181D40(i)->Unknown14);
-                    Entries[i].Unknown00 = true;
-                    func_001A2650(boarder->func_0010B140(), Entries[i].Unknown16);
-                    break;
-                }
-                case 2:
-                case 4: {
-                    if (D_0032B390.Roster.Unknown320 == 2 || (D_0032B390.Roster.Unknown320 == 4 && D_0032B390.func_001635B0() == 2)) {
-                        Entries[i].Unknown00 = true;
+                break;
+            }
+            case 2:
+            case 8: {
+                char* game = reinterpret_cast<char*>(D_002852F8.getGame());
+                cBoarder* rider = *reinterpret_cast<cBoarder**>(game + i * 0x80 + 0xA4);
+                Unknown3C[i] = 1;
+                func_001AE280(D_0028AD98[*reinterpret_cast<int*>(reinterpret_cast<char*>(rider) + 0x9C)], i);
+                func_001AE280(D_002B63E8, i);
+                func_001A2650(rider->func_0010B140(), D_0028ADB0[i]);
+                break;
+            }
+            case 4: {
+                Unknown3C[i] = 1;
+                char* game = reinterpret_cast<char*>(D_002852F8.getGame());
+                cBoarder* rider = *reinterpret_cast<cBoarder**>(game + i * 0x80 + 0xA4);
+                int place = *reinterpret_cast<int*>(reinterpret_cast<char*>(rider) + 0x9C);
+                int event = func_00154078(&D_0027A598);
+                if (event == 3) {
+                    int medal = func_00159388(place);
+                    if (medal != event) {
+                        func_001AE338(&D_002B63B8[medal], i);
                     }
-                    cBoarder* boarder = reinterpret_cast<cBoarder*>(D_00337C58->Unknown730->func_00181D40(i)->Unknown14);
-                    int place = boarder->Unknown110;
-                    int medal = func_0016BB58(place);
-                    Entries[i].Unknown14[0] = place + '1';
-                    switch (medal) {
-                    case 0:
-                        Entries[i].Unknown10 = 0x29;
-                        break;
-                    case 1:
-                        Entries[i].Unknown10 = 0x28;
-                        break;
-                    case 2:
-                        Entries[i].Unknown10 = 0x27;
-                        break;
-                    default:
-                        Entries[i].Unknown10 = -1;
-                        break;
-                    }
-                    func_001A2650(boarder->func_0010B140(), Entries[i].Unknown16);
-                    break;
                 }
-                case 7:
-                    Entries[i].Unknown00 = false;
-                    Entries[i].Unknown0C = true;
-                    break;
-                }
+                func_001AE280(D_0028AD98[place], i);
+                func_001AE280(D_002B63E8, i);
+                func_001A2650(rider->func_0010B140(), D_0028ADB0[i]);
+                break;
+            }
             }
         }
     }
@@ -2957,131 +2892,99 @@ void cRaceResultsOverlay::func_001B7190()
 #endif
 
 INCLUDE_ASM("ui/overlayman", func_001B7188__19cRaceResultsOverlay);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-void cRaceResultsOverlay::func_001B4168()
+#ifdef SKIP_ASM
+// 95%: the same calls and stores; registers.
+void cRaceResultsOverlay::func_001B7188()
 {
-    cResultsOverlay::func_001B4168();
-    if (D_00337C58->Unknown730->Unknown1C->Unknown4F8) {
-        cResultsOverlay::Unknown34 = 0;
+    if (*reinterpret_cast<int*>(reinterpret_cast<char*>(D_002852F8.getGame()->Unknown1C) + 0x438)) {
+        cResultsOverlay::NumPrompts = 0;
     } else {
-        cResultsOverlay::Unknown34 = Unknown10;
+        cResultsOverlay::NumPrompts = *reinterpret_cast<int*>(reinterpret_cast<char*>(this) + 0x1C8);
     }
-    if (Unknown430 == 2) {
-        update();
-        if (isManagerDone()) {
-            if (isManagerSaved()) {
-                D_0032B390.func_00161A98();
-                D_0032B390.func_00161840();
-                D_0032B390.Unknown3260 = 2;
-                D_00337C58->Unknown730->Unknown54 = 1;
-            } else {
-                Unknown430 = 0;
-            }
-            ManagerLoseState();
+    if (Unknown178 == 2) {
+        func_001D98F0();
+        if (Unknown44 != 1) {
             return;
         }
-    } else if (Unknown328[0] != 0) {
+        if (Unknown1C) {
+            D_0027A598.func_00152FC8();
+            D_0027A598.func_00152DF8();
+            D_002852F8.getGame()->Unknown54 = true;
+        } else {
+            Unknown178 = 0;
+        }
+        func_001D98B8();
+        return;
+    }
+    cResultsOverlay::func_001B7188();
+    if (UnknownCC) {
         int result = func_001AAD78(-1);
-        if (result == 0 || (result == 3 && Unknown430 != 1)) {
-            cResultsOverlay::Unknown38 = 0;
+        if (result == 0 || (result == 3 && Unknown178 != 1)) {
+            cResultsOverlay::Selected = 0;
             return;
         }
         if (result == 2) {
-            Unknown430 = 0;
-            cResultsOverlay::Unknown38 = 0;
+            Unknown178 = 0;
+            cResultsOverlay::Selected = 0;
             return;
         }
-        if (result == 1 && Unknown430 == 1) {
-            Unknown430 = 2;
-            Unknown434 = 0x1C4;
-            ManagerGainState();
-            writeSetSize(0x27D4);
-            writeSetFileType(1);
-            ManagerStart();
+        if (result == 1 && Unknown178 == 1) {
+            Unknown178 = 2;
+            Unknown17C = 0xB1;
+            func_001D9840();
+            *reinterpret_cast<int*>(reinterpret_cast<char*>(Unknown16C) + 0x24) = 0x1274;
+            Unknown28 = 0x20DFC;
+            func_001D87A8(1);
+            func_001D98F0();
+            func_001DC3C8();
             return;
         }
-        D_0032B390.func_00161A98();
-        D_0032B390.func_00161840();
-        D_0032B390.Unknown3260 = 2;
-        D_00337C58->Unknown730->Unknown54 = 1;
-    } else {
-        int buttons = func_001A94B0(-1);
-        if (buttons == 0 || cResultsOverlay::Unknown34 <= 0) {
-            return;
-        }
-        if (buttons & 0x800) {
-            func_001A94A0();
-            switch (Entries[cResultsOverlay::Unknown38].Unknown00) {
-            case 0:
-                D_00337C58->Unknown730->Unknown38->func_001A32C8(1, -1);
-                if (D_0032B390.Roster.Unknown320 == 1) {
-                    D_0032B390.Unknown3818 = kGameMode1;
-                    D_0032B390.Unknown381C = D_0032B390.func_00164288();
-                    D_00337C58->Unknown730->Unknown38->func_001A3790()->func_001BDD88(true);
-                    D_00337C58->Unknown730->Unknown38->func_001A32B0(0x10, -1);
-                } else if (D_0032B390.Roster.Unknown320 == 5) {
-                    if (D_0032B390.func_00164368(D_0032B390.func_00166580(0)) > 0) {
-                        D_00337C58->Unknown730->Unknown38->func_001A7CE8()->func_001BDA30(false);
-                        D_00337C58->Unknown730->Unknown38->func_001A3790()->func_001BDD88(false);
-                        D_00337C58->Unknown730->Unknown38->func_001A32B0(0xF, -1);
-                    } else {
-                        D_00337C58->Unknown730->Unknown38->func_001A7CE8()->func_001BDA30(true);
-                        D_00337C58->Unknown730->Unknown38->func_001A3790()->func_001BDD88(false);
-                        D_00337C58->Unknown730->Unknown38->func_001A32B0(0x11, -1);
-                    }
-                } else if (D_0032B390.Roster.Unknown320 == 4) {
-                    if (D_0032B390.func_001635B0() == 2) {
-                        if (D_0032B390.func_00164368(D_0032B390.func_00166580(0)) > 0) {
-                            D_00337C58->Unknown730->Unknown38->func_001A3790()->func_001BDD88(false);
-                            D_00337C58->Unknown730->Unknown38->func_001A7CE8()->func_001BDA30(false);
-                            D_00337C58->Unknown730->Unknown38->func_001A32B0(0xF, -1);
-                        } else {
-                            D_00337C58->Unknown730->Unknown38->func_001A7CE8()->func_001BDA30(true);
-                            D_00337C58->Unknown730->Unknown38->func_001A3790()->func_001BDD88(false);
-                            D_00337C58->Unknown730->Unknown38->func_001A32B0(0x11, -1);
-                        }
-                    } else {
-                        D_00337C58->Unknown730->Unknown1C->func_00113BB0();
-                    }
-                } else {
-                    D_00337C58->Unknown730->Unknown38->func_001A7CE8()->func_001BDA30(true);
-                    D_00337C58->Unknown730->Unknown38->func_001A3790()->func_001BDD88(false);
-                    D_00337C58->Unknown730->Unknown38->func_001A32B0(0x11, -1);
-                }
-                break;
-            case 1:
-                D_00337C58->Unknown730->Unknown1C->func_00113BE0();
-                break;
-            case 2:
-                D_00337C58->Unknown730->Unknown1C->func_00113BC0();
-                break;
-            case 5:
-                D_00337C58->Unknown730->Unknown1C->func_00113BD0();
-                break;
-            case 3:
-                if (D_0032B390.func_00161928()) {
-                    Unknown430 = 1;
-                    cSaveOverlay::func_001A9E20(appText(0x1BC), 0, appText(0x1D6), appText(0x188), appText(0x154));
-                } else {
-                    Unknown430 = 0;
-                    cSaveOverlay::func_001A9E20(appText(0x146), 0, appText(0x1D6), 0, appText(0x188));
-                }
-                break;
-            case 4:
-                D_00337C58->Unknown730->Unknown38->func_001A32C8(1, -1);
-                D_00337C58->Unknown730->Unknown38->func_001A32B0(0xB, -1);
-                break;
+        D_0027A598.func_00152FC8();
+        D_0027A598.func_00152DF8();
+        D_002852F8.getGame()->Unknown54 = true;
+        return;
+    }
+    int buttons = func_001A94B0(-1);
+    if (!buttons || cResultsOverlay::NumPrompts <= 0) {
+        return;
+    }
+    if (buttons & 0x800) {
+        func_001A94A8();
+        switch (cResultsOverlay::Prompts[cResultsOverlay::Selected].Type) {
+        case 0:
+            D_002852F8.getGame()->Unknown1C->func_001028C8();
+            break;
+        case 1:
+            D_002852F8.getGame()->Unknown1C->func_001028F8();
+            break;
+        case 2:
+            D_002852F8.getGame()->Unknown1C->func_001028D8();
+            break;
+        case 5:
+            D_002852F8.getGame()->Unknown1C->func_001028E8();
+            break;
+        case 3:
+            if (D_0027A598.func_00152F20()) {
+                Unknown178 = 1;
+                func_001A9E20(D_002C5228, 0, D_002C5224, D_002C5220, D_002C521C);
+            } else {
+                Unknown178 = 0;
+                func_001A9E20(D_002C522C, 0, D_002C5224, 0, D_002C5220);
             }
-        } else if (buttons & 0x20001) {
-            func_001A9490();
-            cResultsOverlay::Unknown38--;
-            if (cResultsOverlay::Unknown38 < 0) {
-                cResultsOverlay::Unknown38 = cResultsOverlay::Unknown34 - 1;
-            }
-        } else if (buttons & 0x40002) {
-            func_001A9490();
-            cResultsOverlay::Unknown38 = (cResultsOverlay::Unknown38 + 1) % cResultsOverlay::Unknown34;
+            break;
+        case 4:
+            D_002852F8.getGame()->Unknown38->func_001A32C8(1, -1);
+            D_002852F8.getGame()->Unknown38->func_001A32B0(0xB, -1);
+            break;
         }
+    } else if (buttons & 0x20001) {
+        func_001A9498();
+        if (--cResultsOverlay::Selected < 0) {
+            cResultsOverlay::Selected = cResultsOverlay::NumPrompts - 1;
+        }
+    } else if (buttons & 0x40002) {
+        func_001A9498();
+        cResultsOverlay::Selected = (cResultsOverlay::Selected + 1) % cResultsOverlay::NumPrompts;
     }
 }
 #endif
@@ -3654,89 +3557,96 @@ void cHiScoreRecordOverlay::func_001B7190()
 #endif
 
 INCLUDE_ASM("ui/overlayman", func_001B7188__21cHiScoreRecordOverlay);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-void cHiScoreRecordOverlay::func_001B4168()
+#ifdef SKIP_ASM
+// 82%: the same calls (retail keeps two calls of func_001A32B0 apart where ours merges them); loop layout.
+#define LETTER(row, column) D_0028AF30[(row) * 14 + (column)] // 3 rows of 14; 0x65 ends the name
+struct tAIUnknown27E9A8Entry { // descriptive name
+    int Unknown00;
+    int Unknown04;
+    int Unknown08;
+};
+extern tAIUnknown27E9A8Entry D_0027E9A8[];
+extern int D_002C4694; // how many of D_0027E9A8 there are
+void cHiScoreRecordOverlay::func_001B7188()
 {
-    cResultsOverlay::func_001B4168();
-    int buttons = func_001A94B0(D_00337C58->Unknown730->Unknown38->Unknown0C);
-    if (buttons == 0) {
+    cResultsOverlay::func_001B7188();
+    int buttons = func_001A94B0(Unknown104);
+    if (!buttons) {
         return;
     }
     if (buttons & 0x20001) {
-        func_001A9490();
-        Unknown058--;
-        if (Unknown058 < 0) {
-            Unknown058 = 2;
+        func_001A9498();
+        if (--Unknown48 < 0) {
+            Unknown48 = 2;
         }
-        while (D_003382A0[Unknown058][Unknown05C] == 0) {
-            Unknown058--;
+        while (!LETTER(Unknown48, Unknown4C)) {
+            Unknown48--;
         }
     }
     if (buttons & 0x40002) {
-        func_001A9490();
-        Unknown058 = (Unknown058 + 1) % 3;
-        while (D_003382A0[Unknown058][Unknown05C] == 0) {
-            Unknown058 = (Unknown058 + 1) % 3;
+        func_001A9498();
+        Unknown48 = (Unknown48 + 1) % 3;
+        while (!LETTER(Unknown48, Unknown4C)) {
+            Unknown48 = (Unknown48 + 1) % 3;
         }
     }
     if (buttons & 0x100008) {
-        func_001A9490();
-        Unknown05C--;
-        if (Unknown05C < 0) {
-            Unknown05C = 13;
+        func_001A9498();
+        if (--Unknown4C < 0) {
+            Unknown4C = 0xD;
         }
-        while (D_003382A0[Unknown058][Unknown05C] == 0) {
-            Unknown05C--;
+        while (!LETTER(Unknown48, Unknown4C)) {
+            Unknown4C--;
         }
     }
     if (buttons & 0x80004) {
-        func_001A9490();
-        Unknown05C = (Unknown05C + 1) % 14;
-        while (D_003382A0[Unknown058][Unknown05C] == 0) {
-            Unknown05C = (Unknown05C + 1) % 14;
+        func_001A9498();
+        Unknown4C = (Unknown4C + 1) % 14;
+        while (!LETTER(Unknown48, Unknown4C)) {
+            Unknown4C = (Unknown4C + 1) % 14;
         }
     }
-    if (buttons & 0x800) {
-        char character = D_003382A0[Unknown058][Unknown05C];
+    if (buttons & 0x20) {
         func_001A94A0();
-        if (character == 0x64) {
-            func_001A9498();
-            if (Unknown114) {
-                Unknown114 = false;
-            }
-            if (Unknown060 > 0) {
-                Unknown060--;
-                Unknown064[Unknown060] = 0;
-            }
-        } else if (character == 0x65) {
-            Unknown114 = true;
-            if (func_001B4580() == 0) {
+        if (Unknown108) {
+            Unknown108 = 0;
+            MEM_fill(Unknown54, 0, 0xB);
+            Unknown50 = 0;
+        }
+        if (Unknown50 > 0) {
+            Unknown50--;
+            Unknown54[Unknown50] = 0;
+        }
+    } else if (buttons & 0x800) {
+        char character = LETTER(Unknown48, Unknown4C);
+        func_001A94A8();
+        if (character == 0x65) {
+            if (!func_001B4580()) {
                 int unlocked = 0;
-                int count = D_003353F8;
-                const tAIUnknown335400* entries = D_00335400;
+                int count = D_002C4694;
                 for (int i = 0; i < count; i++) {
-                    if (entries[i].Unknown04 != 7) {
+                    if (static_cast<unsigned int>(D_0027E9A8[i].Unknown04 - 6) >= 3) {
                         unlocked++;
                     }
                 }
-                D_00337C58->Unknown730->Unknown38->func_001A32C8(2, -1);
-                if (unlocked != 0) {
-                    D_00337C58->Unknown730->Unknown38->func_001A32B0(0xD, -1);
+                D_002852F8.getGame()->Unknown38->func_001A32C8(2, -1);
+                if (unlocked) {
+                    D_002852F8.getGame()->Unknown38->func_001A32B0(0xD, -1);
                 } else {
-                    D_00337C58->Unknown730->Unknown38->func_001A32B0(1, -1);
+                    D_002852F8.getGame()->Unknown38->func_001A32B0(1, -1);
                 }
             }
         } else {
-            if (Unknown114) {
-                Unknown114 = false;
-                MEM_fill(Unknown064, 0, 0xB);
-                Unknown060 = 0;
+            if (Unknown108) {
+                Unknown108 = 0;
+                MEM_fill(Unknown54, 0, 0xB);
+                Unknown50 = 0;
             }
-            if (Unknown060 < 9) {
-                Unknown064[Unknown060] = character;
-                Unknown060++;
+            if (Unknown50 < 9) {
+                Unknown54[Unknown50] = character;
+                Unknown50++;
             } else {
-                Unknown064[Unknown060 - 1] = character;
+                Unknown54[Unknown50 - 1] = character;
             }
         }
     }

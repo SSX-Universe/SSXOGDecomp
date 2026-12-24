@@ -217,7 +217,13 @@ public:
     virtual void func_001B7188();
     virtual void func_001B7180(int arg);
 
-    /* 0x44 */ char Unknown44[0xC8];
+    /* 0x044 */ char Unknown44[0x4];
+    /* 0x048 */ int Unknown48; // the row of the letter table
+    /* 0x04C */ int Unknown4C; // and the column
+    /* 0x050 */ int Unknown50; // the name's length
+    /* 0x054 */ char Unknown54[0xB0]; // the name
+    /* 0x104 */ int Unknown104; // the pad
+    /* 0x108 */ int Unknown108; // set while the name is to be started afresh
 };
 
 class cNextRaceOverlay : public cResultsOverlay {
@@ -259,7 +265,8 @@ struct tPauseMenuItem {
     /* 0x00 */ int Type;
     /* 0x04 */ float Unknown04; // the width of what follows the label
     /* 0x08 */ int Value;
-    /* 0x0C */ char Unknown0C[0x8];
+    /* 0x0C */ int Max;   // how many values there are
+    /* 0x10 */ int Wraps; // whether the value goes round
     /* 0x14 */ const unsigned short* Unknown14; // the label
 };
 

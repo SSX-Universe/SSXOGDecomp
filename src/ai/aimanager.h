@@ -29,6 +29,11 @@ public:
 // The AI manager, this game's layout (size 0x448): a cBxObjNode, then the state the replay saves (cAIState).
 class cAI : public cBxObjNode, public cAIState {
 public:
+    // The four presses of the results screen (ui/overlayman calls them).
+    void func_001028C8();
+    void func_001028D8();
+    void func_001028E8();
+    void func_001028F8();
     cAI(int bucket);
     virtual ~cAI();
     virtual void update();
