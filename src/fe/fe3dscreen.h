@@ -13,6 +13,7 @@
 
 #include "math/vector.h"
 #include "main/memcard.h"
+#include "render/unknown295e90.h" // tDrawMatrix
 
 class cFont;
 class cFE3DWidget;
@@ -46,6 +47,7 @@ public:
     void func_00169CA8();
     int func_00169CF8();
     int func_00169D10();
+    void func_00169B50();
     void func_00169BE8();
     void func_00169E00();
     void func_00169EF8();
@@ -70,7 +72,9 @@ struct tFE3DModule {
     /* 0x498 */ cFE3DList Unknown498;
     /* 0x4B0 */ char Unknown4B0[0x18];
     /* 0x4C8 */ cFE3DList Unknown4C8;
-    /* 0x4E0 */ char Unknown4E0[0x14];
+    /* 0x4E0 */ char Unknown4E0[0xC];
+    /* 0x4EC */ int Unknown4EC;
+    /* 0x4F0 */ char Unknown4F0[0x4];
     /* 0x4F4 */ int Unknown4F4;
 
     void func_00168600();
@@ -127,7 +131,9 @@ public:
     /* 0x040 */ int Unknown40;
     /* 0x044 */ int Unknown44; // nonzero while it is to be drawn
     /* 0x048 */ int Unknown48;
-    /* 0x04C */ char Unknown4C[0x4C];
+    /* 0x04C */ t4Matrix* Unknown4C; // the matrix it starts from
+    /* 0x050 */ tDrawMatrix Unknown50;  // its matrix
+    /* 0x090 */ char Unknown90[0x8];
     /* 0x098 */ int Unknown98; // flags
     /* 0x09C */ float Unknown9C;
     /* 0x0A0 */ char UnknownA0[0x10];
@@ -229,6 +235,8 @@ public:
     void func_0016AC18(int a, int b);
     void func_0016A4F8(int layer);
     void func_001694D0();
+    void func_00168F68(float a, float b, float c);
+    void func_001695F0(int value);
     int func_00169718();
     void func_00169790();
     void func_0016AB98();
@@ -253,6 +261,7 @@ public:
     virtual void func_00168E78();
     virtual void func_0016A578(); // slot 11, not in the base
     void func_0016A270();
+    void func_0016A1F0(int value);
     int func_0016A580();
     int func_0016A588(int index);
     void func_0016A238(int value);
@@ -355,7 +364,7 @@ public:
     virtual int func_001709F8(int arg);
     virtual int func_001709B8(int arg);
     virtual int func_0016F2D8(int value, int list);
-    virtual void func_0016FEB8();
+    virtual void func_0016FEB8(int id, int list);
     void func_0016FD88();
     void func_0016DD50();
     int func_0016DDF0();
@@ -388,8 +397,8 @@ public:
     void func_0016EB88(int id);
     void func_0016EBB8(int id);
     int func_0016EB38(int id);
-    int func_0016F2A8(int index);
-    int* func_0016F1C8(int index);
+    int func_0016F2A8(int index, int list);
+    int* func_0016F1C8(int index, int list);
     int func_0016F348(int index);
     void func_0016F770(int id, float value);
     void func_0016F830(int id);
@@ -402,7 +411,31 @@ public:
     void func_00170480(int character);
     int func_0016FF18(int number, int bits);
     int func_00170138(int bits);
-//@methods cFE3DScreen
+    void func_0016CF10(int index, int value);
+    void func_0016E5B0(int id, int value);
+    void func_0016DF00(int id, int* x, int* y);
+    void func_0016DF48(int id, int* x, int* y, int* z);
+    void func_0016DFA8(int id, t4vect& out);
+    void func_0016DFF8(int id, int x, int y);
+    void func_0016E048(int id, int x, int y, int z);
+    void func_0016E0B8(int id, const t4vect& v);
+    void func_0016E2F8(int id, const t4vect& v);
+    void func_0016E100(int id);
+    void func_0016E168(int id);
+    void func_00170928();
+    void func_0016EBE0(int* ids);
+    void func_0016EC40(int* ids);
+    int func_0016F0F8(int list);
+    int* func_0016F230(int id, int list);
+    unsigned short* func_001707C8(int id);
+    void func_0016E7E0(float* x, float* y, float angle);
+    void func_0016FD90(int id, int list);
+    void func_0016F018(int value, int list);
+    void func_0016EEC0(int value, int list);
+    int func_00170168(int buttons, int held);
+    void func_0016E8B0(int id, int value);
+    void func_0016E920(int id, int value);
+    int func_0016F160();
 };
 
 // The screen with the rider beside the menu ("RANKING", vtable 0x2B15B0, 23 slots): the base of the character

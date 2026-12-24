@@ -41,7 +41,7 @@ INCLUDE_ASM("_Unknown/tu_00168A48", func_00168E88);
 
 INCLUDE_ASM("_Unknown/tu_00168A48", func_00168F18);
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_00168F68);
+INCLUDE_ASM("_Unknown/tu_00168A48", func_00168F68__11cFE3DObjectfff);
 
 INCLUDE_ASM("_Unknown/tu_00168A48", func_001690F8);
 
@@ -61,7 +61,7 @@ void cFE3DObject::func_001694D0()
 
 INCLUDE_ASM("_Unknown/tu_00168A48", func_00169508);
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_001695F0);
+INCLUDE_ASM("_Unknown/tu_00168A48", func_001695F0__11cFE3DObjecti);
 
 INCLUDE_ASM("_Unknown/tu_00168A48", func_00169718__11cFE3DObject);
 #ifdef SKIP_ASM
@@ -128,7 +128,7 @@ INCLUDE_ASM("_Unknown/tu_00168A48", _$_21cFE3DObjectUnknown118);
 
 INCLUDE_ASM("_Unknown/tu_00168A48", func_00169840);
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_00169B50);
+INCLUDE_ASM("_Unknown/tu_00168A48", func_00169B50__9cFE3DList);
 
 INCLUDE_ASM("_Unknown/tu_00168A48", func_00169BE8__9cFE3DList);
 
@@ -212,7 +212,7 @@ cFE3DModelView::~cFE3DModelView()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_0016A1F0);
+INCLUDE_ASM("_Unknown/tu_00168A48", func_0016A1F0__14cFE3DModelViewi);
 
 INCLUDE_ASM("_Unknown/tu_00168A48", func_0016A238__14cFE3DModelViewi);
 #ifdef SKIP_ASM

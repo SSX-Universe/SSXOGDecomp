@@ -23,9 +23,9 @@ void tFE3DColour::func_00170B68(float r, float g, float b)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00170B68", func_00170BB8);
+INCLUDE_ASM("_Unknown/tu_00170B68", func_00170BB8__Fv);
 
-INCLUDE_ASM("_Unknown/tu_00170B68", func_00170C30);
+INCLUDE_ASM("_Unknown/tu_00170B68", func_00170C30__Fv);
 
 INCLUDE_ASM("_Unknown/tu_00170B68", func_00170CA0);
 
@@ -47,7 +47,7 @@ INCLUDE_ASM("_Unknown/tu_00170B68", func_00170D70);
 
 INCLUDE_ASM("_Unknown/tu_00170B68", func_00170E30);
 
-INCLUDE_ASM("_Unknown/tu_00170B68", func_00170F50);
+INCLUDE_ASM("_Unknown/tu_00170B68", func_00170F50__FPCc);
 
 INCLUDE_ASM("_Unknown/tu_00170B68", func_001712C0__FP14cUnknown2913B0i);
 #ifdef SKIP_ASM
