@@ -9,7 +9,6 @@ struct cUnknown15BBD8 {
 struct cUnknown15BD28 {
     char Unknown0[0xA4C];
     int UnknownA4C;
-    int func_0015BD28();
 };
 extern int D_002C46B4;
 extern int D_002C46B8;
@@ -18,7 +17,6 @@ struct cUnknown15F150 {
     int Unknown0, Unknown4;
     char Unknown8[0x410];
     int Unknown418;
-    void func_0015F150(int value);
     int func_0015F270();
 };
 struct cUnknown15F250 {
@@ -50,11 +48,11 @@ INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015BBE0);
 
 INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015BCA8);
 
-INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015BD28__14cUnknown15BD28);
+INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015BD28);
 #ifdef SKIP_ASM
-int cUnknown15BD28::func_0015BD28()
+extern "C" int func_0015BD28(cUnknown15BD28* camera)
 {
-    return UnknownA4C;
+    return camera->UnknownA4C;
 }
 #endif
 
@@ -77,9 +75,9 @@ void func_0015C970()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015C980__Fv);
+INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015C980);
 #ifdef SKIP_ASM
-void func_0015C980()
+extern "C" void func_0015C980()
 {
     D_002C46B4 = 10;
 }
@@ -125,15 +123,15 @@ INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015EBE8);
 
 INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015F100);
 
-INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015F150__14cUnknown15F150i);
+INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015F150);
 #ifdef SKIP_ASM
-void cUnknown15F150::func_0015F150(int value)
+extern "C" void func_0015F150(cUnknown15F150* camera, int value)
 {
-    if (value != Unknown418) {
-        Unknown0 = 1;
-        Unknown4 = 1;
+    if (value != camera->Unknown418) {
+        camera->Unknown0 = 1;
+        camera->Unknown4 = 1;
     }
-    Unknown418 = value;
+    camera->Unknown418 = value;
 }
 #endif
 
