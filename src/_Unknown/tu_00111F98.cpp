@@ -11,6 +11,24 @@
 #include "bxassert.h"
 #include "math/quat.h"
 #include "ui/overlaycolours.h"
+#include "ai/riderscore.h"
+#include "math/eamath.h"
+#include "_Unknown/tu_00257DC0.h"
+#include "intersect/worldline.h"
+#include "object/objunknown346488.h"
+
+// What this file reads of a rider's entry.
+struct tUnitEntry {
+    char Unknown00[0x17];
+    unsigned char Unknown17;
+    char Unknown18[0x10];
+    int Unknown28;
+    char Unknown2C[0x1C];
+    float Unknown48;
+};
+t4Vector func_00112510(const t4Vector& v, const t4Vector& fallback);
+float func_00218240(float angle); // the sine
+float func_00218328(float angle); // the cosine
 
 class cUnknown148998 {
 public:
@@ -35,6 +53,52 @@ void cBoarder::func_00111F98()
 #endif
 
 INCLUDE_ASM("_Unknown/tu_00111F98", func_00112008__8cBoarderf);
+#ifdef SKIP_ASM
+// 96%: retail stores the new speed before it loads the roster entry for the trick's arguments
+// Makes the rider jump, by how long the crouch lasted (SSX 3's cRider::applyJumpPop).
+void cBoarder::func_00112008(float minimum)
+{
+    float strength = reinterpret_cast<const tUnitEntry*>(Unknown464)->Unknown17 * 0.78700274f * 0.003921569f +
+                     0.09851468f;
+    float held = Unknown1C8 - Unknown208.X;
+    float pop = held < 0.0f ? 0.0f : held;
+    pop *= pop * strength;
+    if (Unknown160 < 993.4801f) {
+        pop *= Unknown160 * 0.88093346f + 24.678448f;
+    } else {
+        pop *= 899.86835f;
+    }
+    if (pop < minimum) {
+        pop = minimum;
+    }
+    int isPipe = 0;
+    if (Unknown424 == MS_Railslide) {
+        Unknown150 += Unknown1A0 * pop;
+    } else {
+        float cosMin = func_00218328(0.87266463f);
+        float cosMax = func_00218328(1.2217305f);
+        float steep = (Unknown2A0.Vector.Z - cosMin) * (1.0f / (cosMax - cosMin));
+        if (Unknown320.Vector.Z < 0.0f || steep < 0.0f || Unknown150.Vector.Z < 0.0f) {
+            t4Vector normal = !(Unknown2A0 + Unknown320 * 0.2f);
+            Unknown150 += normal * pop;
+        } else {
+            t4Vector across = !t4Vector(Unknown2A0.Vector.X, Unknown2A0.Vector.Y, 0.0f, 0.0f);
+            t4Vector slip = !(Unknown320 - (Unknown320 * across) * across);
+            float sinMin = func_00218240(0.0f);
+            float sinMax = func_00218240(0.34906584f);
+            float blend = steep * (slip.Vector.Z - sinMin) * (1.0f / (sinMax - sinMin));
+            blend = bracket(0.0f, blend, 0.9f);
+            isPipe = 1;
+            float rest = 1.0f - blend;
+            t4Vector normal = !(rest * Unknown2A0 + blend * slip);
+            Unknown150 = (rest * Unknown150 + (blend * Unknown160) * slip) * 0.5f + normal * pop;
+        }
+    }
+    Unknown160 = ~Unknown150;
+    func_00107CB0(getScoring()->func_001375A0(Unknown1B4 != reinterpret_cast<const tUnitEntry*>(Unknown464)->Unknown28,
+                                              Unknown1DC, isPipe, 0));
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00111F98", func_00112510__FRC8t4VectorT0);
 #ifdef SKIP_ASM
@@ -52,6 +116,40 @@ t4Vector func_00112510(const t4Vector& v, const t4Vector& fallback)
 #endif
 
 INCLUDE_ASM("_Unknown/tu_00111F98", func_001125E8__8cBoarder);
+#ifdef SKIP_ASM
+// Finds the surface under the board: its type, normal and height, and the axes along it. False in the air.
+bool cBoarder::func_001125E8()
+{
+    tIntersectInfo info;
+    t4Vector start = Unknown140 + (reinterpret_cast<const tUnitEntry*>(Unknown464)->Unknown48 * Unknown244.X) * Unknown330;
+    t4Vector above = start + -100.0f * Unknown2A0;
+    t4Vector below = start + 200.0f * Unknown2A0;
+    cWorldLine line(above, below, 0.5f, kIntPrecision_High);
+    if (func_0021E000(&D_00299CC8, &line, &info, reinterpret_cast<tIntHint*>(&Unknown430)) < 0.0f) {
+        Unknown2A0 = t4Vector(0.0f, 0.0f, 1.0f, 0.0f);
+        Unknown320 = !(Unknown180 - (Unknown180 * Unknown2A0) * Unknown2A0);
+        Unknown330 = Unknown2A0 % Unknown320;
+        Unknown2B0 = Unknown180;
+        Unknown2E0 = static_cast<tUnknown2E0>(3);
+        return false;
+    }
+    ASSERT(static_cast<unsigned int>(info.Stype) < 0x12);
+    if (Unknown290 != info.Stype) {
+        Unknown290 = info.Stype;
+        Unknown29C = 0x80000001;
+    } else if (Unknown29C >= 0) {
+        Unknown29C = 0;
+    }
+    Unknown2A0 = info.Inorm;
+    Unknown2D0 = info.Ipos;
+    Unknown320 = !(Unknown180 - (Unknown180 * Unknown2A0) * Unknown2A0);
+    Unknown330 = Unknown2A0 % Unknown320;
+    Unknown1BC = (start - info.Ipos) * Unknown2A0;
+    Unknown2B0 = func_00112510(Unknown2A0, Unknown180);
+    Unknown2E0 = static_cast<tUnknown2E0>(info.HitType);
+    return true;
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00111F98", func_00112980__8cBoarder);
 #ifdef SKIP_ASM
@@ -81,6 +179,18 @@ void cBoarder::func_001129E8(const t4Vector& axis, float angle)
 #endif
 
 INCLUDE_ASM("_Unknown/tu_00111F98", func_00112BD8__8cBoarder);
+#ifdef SKIP_ASM
+// Makes the axes and the heading from the rotation (SSX 3's cRider::updateOrientationImplicit).
+void cBoarder::func_00112BD8()
+{
+    Unknown170.normalize();
+    const tquat& rotation = Unknown170;
+    Unknown190 = rotation.xform(t4Vector(1.0f, 0.0f, 0.0f, 0.0f));
+    Unknown180 = rotation.xform(t4Vector(0.0f, 1.0f, 0.0f, 0.0f));
+    Unknown1A0 = rotation.xform(t4Vector(0.0f, 0.0f, 1.0f, 0.0f));
+    Unknown1B0 = EA::Math::fATan2(Unknown180.Vector.Y, Unknown180.Vector.X);
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00111F98", func_00113040__8cBoarder);
 #ifdef SKIP_ASM
