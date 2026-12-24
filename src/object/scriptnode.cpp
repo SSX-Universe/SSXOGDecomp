@@ -119,17 +119,183 @@ void cScriptNode::func_00122F48()
 }
 #endif
 
-// Not decompiled yet. Paired with SSX Tricky's func_0013BFD0__11cScriptNode (by its callers and callees), whose C++ is the
-// starting point; this game's command records and node data differ (8-byte headers, a halfword size).
+#ifdef SKIP_ASM
+// The sound system's functions the interpreter calls (members of cBXAudio, declared here until the sound code they
+// are in is split). The first is Tricky's cBXAudio::WorldSound by its place in the interpreter.
+void func_001FE810(cBXAudio* audio, tInstanceRecord* inst, int sound);
+void func_001FEAF8(cBXAudio* audio, tInstanceRecord* inst, int sound);
+void func_001F1C00(cBXAudio* audio, cBoarder* rider);
+void func_001F1E28(cBXAudio* audio, cBoarder* rider);
+#endif
+
 INCLUDE_ASM("object/scriptnode", func_00123098__11cScriptNode);
+#ifdef SKIP_ASM
+// 97.5%: the two signal commands share their code the other way round: retail keeps command 2's and has command 8
+// jump into it, the compiler here keeps command 8's.
+// Runs the current command. Returns 1 to go on with the next one, 0 to wait and -1 to end the script.
+// The command numbers are this game's: Tricky's 1 (the camera) and 21 onwards are missing and the rest are one lower
+// from Tricky's 2 on.
+int cScriptNode::func_00123098()
+{
+    tScriptArgCommand* command = reinterpret_cast<tScriptArgCommand*>(Script->Commands + Unknown3C);
+    switch (command->Type) {
+    case 0:
+        ASSERT(Unknown0E4 != 0);
+        func_001234C8(command);
+        break;
+    case 1:
+        ASSERT(Unknown0E4 != 0);
+        func_00123FB8(command);
+        break;
+    case 2:
+        if (Unknown0E4) {
+            cControllerNode* node = Unknown0E4->m_pActiveNode;
+            if (node) {
+                node->signal(command->Args[0].Integer, command->Args[1].Real);
+            }
+        }
+        break;
+    case 8: {
+        cControllerNode* node = Unknown0E4->m_pActiveNode;
+        if (node) {
+            node->signal(command->Args[0].Integer, command->Args[1].Real);
+        }
+        break;
+    }
+    case 9: {
+        // The node is read before the instance is tested, here and in the next command.
+        cControllerNode* node = Unknown0E4->m_pActiveNode;
+        if (Unknown0E4 && node) {
+            if (command->Args[0].Integer == 0) {
+                node->expire(false);
+            } else if (command->Args[0].Integer == 1) {
+                node->expire(true);
+            }
+        }
+        return 1;
+    }
+    case 10: {
+        cControllerNode* node = Unknown0E4->m_pActiveNode;
+        if (Unknown0E4 && node && command->Args[0].Integer == 0) {
+            node->loseFocus();
+        }
+        break;
+    }
+    case 3:
+        Unknown40 = command->Args[0].Real;
+        return 0;
+    case 4:
+        switch (command->Args[0].Integer) {
+        case 0:
+            if (Rider) {
+                if (command->Args[1].Integer == 0) {
+                    if (Rider->Speed > command->Args[2].Real) {
+                        return -1;
+                    }
+                } else if (command->Args[1].Integer == 1) {
+                    if (Rider->Speed < command->Args[2].Real * 27.777777f) {
+                        return -1;
+                    }
+                }
+            }
+            break;
+        case 1:
+            if (command->Args[1].Integer == 0) {
+                if (AIfrand(0.0f, 1.0f) > command->Args[2].Real) {
+                    return -1;
+                }
+            } else if (command->Args[1].Integer == 1) {
+                if (AIfrand(0.0f, 1.0f) < command->Args[2].Real) {
+                    return -1;
+                }
+            }
+            break;
+        }
+        break;
+    case 5:
+        reinterpret_cast<cBoarder*>(Rider)->func_0010ABB0(command->Args[0].Integer);
+        break;
+    case 6: {
+        tInstanceId id;
+        id.Section = command->Args[0].Integer;
+        id.Index = command->Args[1].Integer;
+        tInstanceRecord* other = func_002237F8(&D_00299CC8, id);
+        if (other) {
+            const tScriptPose* start = Flag0D0 ? &Start : 0;
+            const tScriptPose* end = Flag0D4 ? &End : 0;
+            new ("Script", 0x40000000) cScriptNode(3, command->Args[2].Integer, other, Rider, start, end);
+        }
+        break;
+    }
+    case 7:
+        func_001FE810(D_002C56E8, Unknown0E4, command->Args[0].Integer);
+        break;
+    case 11:
+        if (Unknown0E4->m_pActiveNode) {
+            func_001FEAF8(D_002C56E8, Unknown0E4, command->Args[0].Integer);
+        }
+        break;
+    case 12:
+        Rider->Unknown284 = 1;
+        reinterpret_cast<cBoarder*>(Rider)->func_00107070(101.460693f);
+        break;
+    case 13:
+        reinterpret_cast<cBoarder*>(Rider)->func_0010AC10(command->Args[0].Real);
+        break;
+    case 14:
+        reinterpret_cast<cBoarder*>(Rider)->func_0010AEC0(command->Args[0].Real);
+        break;
+    case 15:
+        reinterpret_cast<cBoarder*>(Rider)->func_0010AE08(command->Args[0].Real);
+        break;
+    case 16:
+        ASSERT(Rider != 0);
+        reinterpret_cast<cBoarder*>(Rider)->func_0010AE78(command->Args[0].Real);
+        func_001F1C00(D_002C56E8, reinterpret_cast<cBoarder*>(Rider));
+        break;
+    case 17:
+        ASSERT(Rider != 0);
+        reinterpret_cast<cBoarder*>(Rider)->func_0010AE98(command->Args[0].Real);
+        func_001F1E28(D_002C56E8, reinterpret_cast<cBoarder*>(Rider));
+        break;
+    }
+    return 1;
+}
+#endif
 
 // Not decompiled yet. Paired with SSX Tricky's func_0013C5D0__11cScriptNodeP17tScriptArgCommand (by its callers and callees), whose C++ is the
 // starting point; this game's command records and node data differ (8-byte headers, a halfword size).
 INCLUDE_ASM("object/scriptnode", func_001234C8__11cScriptNodeP17tScriptArgCommand);
 
-// Not decompiled yet. Paired with SSX Tricky's func_0013D130__11cScriptNodeP17tScriptArgCommand (by its callers and callees), whose C++ is the
-// starting point; this game's command records and node data differ (8-byte headers, a halfword size).
 INCLUDE_ASM("object/scriptnode", func_00123FB8__11cScriptNodeP17tScriptArgCommand);
+#ifdef SKIP_ASM
+// Makes the emitter or the spline path a command asks for, or hands the command to the instance's crowd box node.
+// Tricky has a collide emitter for kind 2 and tests the spline path's number.
+void cScriptNode::func_00123FB8(tScriptArgCommand* command)
+{
+    if (Unknown0E4 && Unknown0E4->m_pActiveNode && Unknown0E4->m_pActiveNode->ObjNodeType == 5) {
+        return;
+    }
+    switch (command->Args[0].Integer) {
+    case 0:
+        new (new ("Emitter", 0x60000000) char[sizeof(cEmitterNode)])
+            cEmitterNode(4, Unknown0E4, reinterpret_cast<tMakeParticleData*>(command));
+        break;
+    case 1:
+        new ("SplinePath", 0x40000000) cSplinePathNode(3, Unknown0E4, reinterpret_cast<tSplinePathData*>(command));
+        break;
+    case 2: {
+        ASSERT(Unknown0E4 != 0);
+        cControllerNode* node = Unknown0E4->m_pActiveNode;
+        if (node) {
+            ASSERT(isNodeType(node, 0x11));
+            node->func_00122C20(reinterpret_cast<tMakeNodeData*>(command));
+        }
+        break;
+    }
+    }
+}
+#endif
 
 INCLUDE_ASM("object/scriptnode", __11cScriptNodeiP14cBxReplayFrame);
 #ifdef SKIP_ASM

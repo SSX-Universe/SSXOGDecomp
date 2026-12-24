@@ -23,7 +23,11 @@ struct tCollideInfo;
 // A rider the script follows (unnamed; the game's rider list holds them). The index is at 0x390 in this game
 // (object/scriptnode writes it to the replay from there); Tricky has it at 0x460.
 struct tScriptRider {
-    /* 0x000 */ char Unknown000[0x390];
+    /* 0x000 */ char Unknown000[0xE0];
+    /* 0x0E0 */ float Speed; // what a script's speed test reads
+    /* 0x0E4 */ char Unknown0E4[0x1A0];
+    /* 0x284 */ int Unknown284; // set by script command 12
+    /* 0x288 */ char Unknown288[0x108];
     /* 0x390 */ int Index; // written to the replay in place of the pointer
 };
 // The pose a script starts from or ends at (unnamed, 0x40 bytes); one pointer in it is made relative when saved.

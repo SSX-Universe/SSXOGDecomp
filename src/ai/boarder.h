@@ -45,6 +45,16 @@ public:
     // function in line that returns them does.
     tAIUnknown5894& getUnknown83D0() { return Unknown83D0; }
 
+    // This game's functions that the script interpreter (cScriptNode::func_00123098) calls, under their own addresses.
+    // By their places there they are Tricky's func_0011E608, func_00118F10, func_0011E660, func_0011E958,
+    // func_0011E8A0, func_0011E910 and func_0011E930.
+    void func_0010ABB0(int points);
+    void func_00107070(float time);
+    void func_0010AC10(float value);
+    void func_0010AE08(float value);
+    void func_0010AE78(float value);
+    void func_0010AE98(float value);
+
     cBoarder();
     virtual ~cBoarder();
     virtual void update();

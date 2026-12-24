@@ -30,15 +30,16 @@ struct tScriptCommand {
     // ints. The header is 8 bytes in both.
     /* 0x00 */ short Type;
     /* 0x02 */ unsigned short Size;
-    /* 0x04 */ int Unknown4;
 };
-// Descriptive name: a command with numbers after its header. Which of them it reads, and as what, depends on its type.
+// Descriptive name: a command with numbers after its type and size. Which of them it reads, and as what, depends on
+// its type. In this game they start at 4 (Tricky: 8); a command that makes a node is that node's tMake...Data, whose
+// 8-byte header is the type, the size and the first number, the kind of node.
 struct tScriptArgCommand : tScriptCommand {
     union tArg {
         int Integer;
         float Real;
     };
-    /* 0x08 */ tArg Args[3];
+    /* 0x04 */ tArg Args[3];
 };
 struct tScriptData {
     /* 0x00 */ int NumCommands;
@@ -141,6 +142,16 @@ void func_0013BD40(tInstanceRecord* inst, tScriptRider* rider, const tScriptPose
 void func_0013BAD8(const char* name);
 void func_0013BB88(const char* name);
 void func_00124338(int script, void* unknown);
+
+// This game's spline path node, as far as the script interpreter needs it (Tricky's object/splinepathnode; its
+// code is at 0x1E6B68 here and not split yet). Size 0xB0.
+struct tSplinePathData;
+class cSplinePathNode : public cBxSortObjNode {
+public:
+    cSplinePathNode(int bucket, tInstanceRecord* inst, const tSplinePathData* data);
+
+    /* 0x28 */ char Unknown28[0x88];
+};
 
 // A script node's saved state (RTTI name), written to the replay as one piece. Size 0xB0.
 class cScriptNodeState : public cReplayRecordHeader {
