@@ -61,7 +61,6 @@ extern "C" void func_001E0598(class cUnknown2913B0* graphics, const tSnowBoxData
 
 class cUnknown2913B0 {
 public:
-    void func_001C5310();
     void func_001C2850(); // starts a frame
     void func_001C3048(); // makes the list of display modes
     void func_001C3630(int width, int height, int frameFormat, int zFormat, int one, int interlaced, int zero);
@@ -99,6 +98,7 @@ public:
     void func_001C4DD8(int index);
     void func_001C4F28(unsigned long* start, unsigned long* end, int linked); // queues a DMA packet
     void func_001C51E8(int value, int one);
+    void func_001C5310();
     void func_001C6BF8();
     void func_001CA890();
     void func_001C5048(int textureId, int context);
