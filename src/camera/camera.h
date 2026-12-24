@@ -198,9 +198,11 @@ public:
     CamAnimation() {}
     CamAnimation(const char* name);
     CamAnimation(const char* name, const char* suffix);
-    void func_0016DA10(int rider, bool flag, const t4Vector& position, float value);
-    void func_0016DAA8();
-    bool func_0016DB88();
+    CamAnimation(const char* name, void** file, void** fallback); // this game
+    CamAnimation(const char* name, const char* suffix, void** file, void** fallback); // this game
+    void func_00160260(int rider, bool flag, const t4Vector& position, float value);
+    void func_001602F0();
+    bool func_001603D8();
 
     /* 0x04 */ tCamAnimationList* Animations;
     /* 0x08 */ int Index;
@@ -259,10 +261,10 @@ class CamScene : public cOfflineObject {
 public:
     CamScene() {}
     CamScene(const char* name);
+    CamScene(const char* name, void** file, void** fallback); // this game
     int func_00172100(int index, t4Vector* position, float* angle);
 
-    /* 0x4 */ int Unknown4;
-    /* 0x8 */ tCamSceneData* Data;
+    /* 0x4 */ tCamSceneData* Data; // 0x8 in SSX Tricky
 };
 
 // How far the camera has got in a director's list (unnamed).
@@ -342,6 +344,7 @@ public:
     /* 0x1E8 */ CamPath Unknown1E8;
     /* 0x210 */ int Unknown210;
     /* 0x214 */ CamScene Unknown214;
+    /* 0x21C */ int Unknown21C; // keeps SSX Tricky's offsets of the members below
     /* 0x220 */ CamAnimation Resources[8];
     /* 0x420 */ int Unknown420;
     /* 0x424 */ float Unknown424;

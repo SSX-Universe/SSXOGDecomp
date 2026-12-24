@@ -1,14 +1,93 @@
 #include "common.h"
+#ifdef SKIP_ASM
+#include "bx/appman.h"
+#include "camera/camera.h"
+#include "main/game.h"
 
-INCLUDE_ASM("_Unknown/tu_001601E0", func_001601E0);
+// The rider as these functions use it (src/ai/boarder.h is still SSX Tricky's layout).
+class cBoarder {
+public:
+    void func_00109448(const t4Vector& position, const t4Vector& arg2, int arg3, float arg4, float arg5);
 
-INCLUDE_ASM("_Unknown/tu_001601E0", func_00160220);
+    /* 0x0000 */ char Unknown0000[0x6CF4];
+    /* 0x6CF4 */ void* Unknown6CF4; // its animation player
+};
 
-INCLUDE_ASM("_Unknown/tu_001601E0", func_00160260);
+extern "C" void func_0014CD18(void* player, int animation, int arg2, int arg3);
+extern "C" float func_00150E78(void* player); // how far the animation is, 1 at its end
+#endif
 
-INCLUDE_ASM("_Unknown/tu_001601E0", func_001602F0);
+// SSX Tricky's CamAnimation. Descriptive file name (the real one isn't known).
+INCLUDE_ASM("_Unknown/tu_001601E0", __12CamAnimationPCcPPvT2);
+#ifdef SKIP_ASM
+CamAnimation::CamAnimation(const char* name, void** file, void** fallback)
+{
+    Animations = static_cast<tCamAnimationList*>(func_00160AA0(name, file, fallback, 1));
+}
+#endif
 
-INCLUDE_ASM("_Unknown/tu_001601E0", func_001603D8);
+INCLUDE_ASM("_Unknown/tu_001601E0", __12CamAnimationPCcT1PPvT3);
+#ifdef SKIP_ASM
+CamAnimation::CamAnimation(const char* name, const char* suffix, void** file, void** fallback)
+{
+    Animations = static_cast<tCamAnimationList*>(func_00160B08(name, suffix, file, fallback, 1));
+}
+#endif
+
+INCLUDE_ASM("_Unknown/tu_001601E0", func_00160260__12CamAnimationibRC8t4Vectorf);
+#ifdef SKIP_ASM
+void CamAnimation::func_00160260(int rider, bool flag, const t4Vector& position, float value)
+{
+    Unknown14 = flag;
+    Position = position;
+    Unknown30 = value;
+    Index = 0;
+    Rider = rider;
+    cBoarder* boarder = D_002852F8.getGame()->func_00189B78(rider);
+    int animation = Animations->Ids[Index];
+    if (animation) {
+        if (boarder->Unknown6CF4) {
+            Unknown10 = 1;
+            func_0014CD18(boarder->Unknown6CF4, animation, 0, 5);
+        }
+    } else {
+        Unknown10 = 0;
+    }
+}
+#endif
+
+INCLUDE_ASM("_Unknown/tu_001601E0", func_001602F0__12CamAnimation);
+#ifdef SKIP_ASM
+void CamAnimation::func_001602F0()
+{
+    cBoarder* boarder = D_002852F8.getGame()->func_00189B78(Rider);
+    if (Unknown14) {
+        t4Vector zero(0.0f, 0.0f, 0.0f, 0.0f);
+        boarder->func_00109448(Position, zero, 1, Unknown30, 0.0f);
+    }
+    if (boarder->Unknown6CF4) {
+        if (func_00150E78(boarder->Unknown6CF4) >= 1.0f) {
+            Index++;
+            if (!Animations->Ids[Index]) {
+                Index = 0;
+            }
+            func_0014CD18(boarder->Unknown6CF4, Animations->Ids[Index], 0, 5);
+        }
+    }
+}
+#endif
+
+INCLUDE_ASM("_Unknown/tu_001601E0", func_001603D8__12CamAnimation);
+#ifdef SKIP_ASM
+bool CamAnimation::func_001603D8()
+{
+    cBoarder* boarder = D_002852F8.getGame()->func_00189B78(Rider);
+    if (boarder && boarder->Unknown6CF4 && func_00150E78(boarder->Unknown6CF4) < 1.0f) {
+        return false;
+    }
+    return true;
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001601E0", func_00160440);
 
