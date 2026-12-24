@@ -1802,6 +1802,15 @@ void cBoarder::func_00107DB8()
 #endif
 
 INCLUDE_ASM("ai/boarder", __15cBoarderHandleris);
+#ifdef SKIP_ASM
+cBoarderHandler::cBoarderHandler(short bucket) : cBxSortObjNode(bucket, 0x1A)
+{
+    Unknown5AE0 = this;
+    Unknown700.setOwner(this);
+    Unknown700.func_0010DDF0(Unknown6E0);
+    D_002852F8.getGame()->Unknown30->func_00132090(&Unknown700);
+}
+#endif
 
 INCLUDE_ASM("ai/boarder", func_00108FA8__15cBoarderHandleri);
 #ifdef SKIP_ASM
