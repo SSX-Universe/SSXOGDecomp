@@ -30,7 +30,7 @@ extern tFE3DHistory D_00280E50[];
 class cObjUnknown346488;
 extern cObjUnknown346488 D_00299CC8;
 extern cUnknown295E90 D_00295E90;
-void func_00222170(cObjUnknown346488* table);
+extern "C" void func_00222170(cObjUnknown346488* table);
 t3Vector func_00166448(const tDrawMatrix* matrix);
 extern "C" float fmodf(float x, float y);
 #endif
@@ -133,7 +133,7 @@ INCLUDE_ASM("_Unknown/tu_00165A10", func_001662B8);
 
 INCLUDE_ASM("_Unknown/tu_00165A10", func_00166368);
 
-INCLUDE_ASM("_Unknown/tu_00165A10", func_00166448);
+INCLUDE_ASM("_Unknown/tu_00165A10", func_00166448__FPC11tDrawMatrix);
 
 INCLUDE_ASM("_Unknown/tu_00165A10", func_00166510);
 

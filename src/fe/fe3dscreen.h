@@ -315,7 +315,6 @@ public:
     int func_00168F18(int id);
     int func_00169740(int id);
     void func_0016A288();
-    void func_0016A420();
     void func_0016A470();
     void func_0016AAB8();
     void func_0016AB18();
@@ -349,7 +348,8 @@ public:
     virtual void func_0016A578(); // slot 11, not in the base
     void func_0016A270();
     void func_0016A288();
-    void func_0016A470();
+    void func_0016A420(); // the slot of func_00168BD8
+    void func_0016A470(); // the slot of func_0016A990
     void func_0016A1F0(int value);
     int func_0016A580();
     int func_0016A588(int index);

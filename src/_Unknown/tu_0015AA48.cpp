@@ -1213,10 +1213,10 @@ void cBxCamera::func_0015F170(int back)
 
 INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015F1D0__Fv);
 #ifdef SKIP_ASM
-// 98.8%: retail jumps to ~cBxCamera by its name; a static destructor would, a written call cannot.
+// The end of the file's own camera.
 void func_0015F1D0()
 {
-    func_0015F278(&D_0027ECC0, 2);
+    D_0027ECC0.cBxCamera::~cBxCamera();
 }
 #endif
 

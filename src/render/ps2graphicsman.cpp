@@ -1558,7 +1558,6 @@ INCLUDE_ASM("render/ps2graphicsman", func_001CE890);
 
 INCLUDE_ASM("render/ps2graphicsman", _$_12cLineBuilder);
 #ifdef SKIP_ASM
-// 99.9%
 // SSX Tricky's cLineBuilder destructor: writes the open strip's tags and queues the packet.
 cLineBuilder::~cLineBuilder()
 {
@@ -1583,8 +1582,8 @@ cLineBuilder::~cLineBuilder()
         int qwc = (end - header) / 2;
         header[1] = 0;
         header[2] = 0;
-        header[3] = static_cast<unsigned long>(static_cast<unsigned int>(qwc - 2) | 0x50000000) << 32;
         header[0] = (qwc - 1) | 0x10000000;
+        header[3] = static_cast<unsigned long>(static_cast<unsigned int>(qwc - 2) | 0x50000000) << 32;
         D_002913B0.Unknown08->func_001D39E8(DMATag, end, 0);
     }
 }

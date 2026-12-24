@@ -277,6 +277,7 @@ def pointer_names(f, body):
         m = re.search(r"\b(?:int|float|s32|u32|short)\s+([A-Za-z_]\w*)\s*$", prm)
         if m:
             names.append(m.group(1) + " >= 0")
+            names.append(m.group(1))
     for _, _, st in all_stmts(body):
         m = DECL.match(st.head) if st.kind == "simple" else None
         if m and "*" in m.group(1):
@@ -284,12 +285,12 @@ def pointer_names(f, body):
         for x in re.findall(r"\b([A-Za-z_]\w*(?:(?:->|\.)\w+)*)->", st.head):
             names.append(x)
     if "::" in f.sig:
-        names.append("this")
+        names.insert(0, "this")
     seen = []
     for n in names:
         if n not in seen:
             seen.append(n)
-    return seen[:14]
+    return seen[:20]
 
 
 def mut_assert(f, body):
@@ -513,8 +514,9 @@ class Tester:
         self.dir = os.path.join(ROOT, "rtl_dumps", "perm", "%d" % os.getpid())
         os.makedirs(self.dir, exist_ok=True)
         self.target = os.path.join(ROOT, "obj", "target", unit + ".o")
+        subprocess.run(["ninja", os.path.relpath(self.target, ROOT)], cwd=ROOT, capture_output=True)
         if not os.path.exists(self.target):
-            sys.exit("missing %s: run configure.py -c -a and ninja" % self.target)
+            sys.exit("missing %s: run configure.py -c -a" % self.target)
 
     def prune(self):
         """Drops the other functions' C++ from the source that is compiled, when the score stays the same."""

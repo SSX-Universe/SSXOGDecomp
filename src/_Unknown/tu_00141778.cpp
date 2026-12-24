@@ -908,12 +908,11 @@ int cBroadPhasePair::func_00110838(cBroadPhaseBox* box)
 
 INCLUDE_ASM("_Unknown/tu_00141778", func_00145C20);
 #ifdef SKIP_ASM
-// 97.5%: retail keeps the flag in $a2 where ours has $a1, and adds the offset to $a0 in place.
 // Which of the pair's two boxes the argument is (a header inline's copy; descriptive).
-extern "C" int func_00145C20(cBroadPhaseBox** boxes, cBroadPhaseBox* box)
+extern "C" int func_00145C20(cBroadPhasePair* pair, cBroadPhaseBox* box)
 {
-    int isSecond = boxes[1] == box;
-    ASSERT(boxes[isSecond] == box);
+    int isSecond = pair->Boxes[1] == box;
+    ASSERT(pair->Boxes[isSecond] == box);
     return isSecond;
 }
 #endif
