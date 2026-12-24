@@ -17,6 +17,28 @@ struct tLoadApplication {
 
 const unsigned short* func_00234E80(cUnknownTextTable* table, int id); // the text of a string id
 float func_00218328(float x); // the cosine
+SHAPE* func_0023BFF0(void* file, const char* name); // finds a shape in a shape file
+extern char D_002C58A0[]; // "blay"
+#ifdef SKIP_ASM
+static inline float clampColour(float value, float max)
+{
+    if (value < 0.0f) {
+        return 0.0f;
+    }
+    if (value > max) {
+        return max;
+    }
+    return value;
+}
+static inline void setClearColour(tRGB colour)
+{
+    D_002913B0.Unknown12D4 = static_cast<unsigned int>(colour.B * 255.0f) << 16;
+}
+static inline void setTintAlpha(float alpha)
+{
+    D_002913B0.Unknown22C[3] = static_cast<unsigned int>(clampColour(alpha, 1.0f) * 128.0f);
+}
+#endif
 SHAPE* func_0023C128(void* file, int index); // a shape of a loaded shape file
 // (unnamed) Asked whether the game was finished: the rider screen then shows data/textures/congrats.ssh.
 #include "main/gametable.h"
@@ -86,12 +108,30 @@ void cLoadModule::func_002168F8()
 }
 #endif
 
-// Not written yet. It makes the font, sets Unknown44 to 0, Fade to 1 and the two colours to (1, 0, 0, 0), sets the
-// draw state's clear colour through two calls of func_00258848 (a float to int conversion: 128.0f, whose result is
-// not used, and 0.0f * 255.0f, stored shifted left 16 at the draw state's 0x12D4, with 0x80 at its 0x238), calls
-// func_00168750(0x10), loads "blay" of data/textures/hud.ssh with func_0023BFF0 and func_001BE538, and loads
-// data/fonts/locale.sfn into the font with a scale of 1.25 by 1.
 INCLUDE_ASM("main/loadmodules", __14cUnknown216900);
+#ifdef SKIP_ASM
+// 76.3%: registers and the frame's layout. Of the clear colour retail computes only the blue channel (the others are 0).
+// Makes the font and the two fade colours, clears the screen to black and loads the turning picture and the font.
+cUnknown216900::cUnknown216900()
+{
+    Unknown44 = 0;
+    Fade = 1.0f;
+    Unknown3C = 0.0f;
+    Unknown48 = tARGB(1.0f, 0.0f, 0.0f, 0.0f);
+    Unknown58 = tARGB(1.0f, 0.0f, 0.0f, 0.0f);
+    tRGB clear(0.0f, 0.0f, 0.0f);
+    setTintAlpha(1.0f);
+    setClearColour(clear);
+    D_00295E90.func_00168750(0x10);
+    void* file = REAL__loadfileadr_("data/textures/hud.ssh", 0);
+    SHAPE* shape = func_0023BFF0(file, D_002C58A0);
+    Texture = D_00295E90.func_001BE538(shape, D_002C58A0, 0);
+    REAL__MEM_free(file);
+    Font.loadFont("data/fonts/locale.sfn", 0x10);
+    Font.ScaleY = 1.0f;
+    Font.ScaleX = 1.25f;
+}
+#endif
 
 INCLUDE_ASM("main/loadmodules", _$_14cUnknown216900);
 #ifdef SKIP_ASM
