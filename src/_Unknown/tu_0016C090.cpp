@@ -444,8 +444,8 @@ INCLUDE_ASM("_Unknown/tu_0016C090", func_0016CF98__11cFE3DScreeni);
 // Draws the screen's own things over its models: the message box and the notice.
 void cFE3DScreen::func_0016CF98(int arg)
 {
-    float height = D_002913B0.Unknown244;
     float width = D_002913B0.Unknown240;
+    float height = D_002913B0.Unknown244;
     D_00295E90.func_001319B0(0.0f, 0.0f, width, height);
     D_00295E90.setOrtho(-width * 0.5f, -height * 0.5f, width, height, 1.0f, 7500.0f);
     tDrawMatrix* matrix = D_00295E90.Unknown3D4;
@@ -466,8 +466,8 @@ void cFE3DScreen::func_0016CF98(int arg)
         box.func_0019AF18(reinterpret_cast<cFont*>(&UnknownB3C->Unknown400));
         box.func_0019AF40(-101.0f, -48.0f, 227.0f, 53.0f);
         box.func_0019B0B8(1.0f, 0.8f);
-        box.Unknown1440 = 0;
-        box.Unknown1444 = 0;
+        box.Unknown1420 = 0;
+        box.Unknown1424 = 0;
         box.func_0019AF58(text);
         box.Unknown1420 = 1;
         box.func_0019B0E0();
@@ -485,10 +485,9 @@ void cFE3DScreen::func_0016CF98(int arg)
         }
         box.func_0019B0B8(1.0f, 1.0f);
         box.func_0019AF58(text + 0x200);
-        box.Unknown1444 = 0;
         box.Unknown1424 = 1;
+        box.Unknown1420 = 0;
         box.func_0019AC28();
-        box.Unknown1440 = 0;
         if (text[0x240]) {
             box.func_0019AE30();
             box.func_0019AF18(reinterpret_cast<cFont*>(&UnknownB3C->Unknown400));
@@ -499,10 +498,9 @@ void cFE3DScreen::func_0016CF98(int arg)
             }
             box.func_0019B0B8(1.0f, 1.0f);
             box.func_0019AF58(text + 0x240);
-            box.Unknown1444 = 0;
             box.Unknown1424 = 1;
+            box.Unknown1420 = 0;
             box.func_0019AC28();
-            box.Unknown1440 = 0;
         }
         D_00295E90.func_0011ED18(0x10);
         D_00295E90.func_0011ED48(3);
