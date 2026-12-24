@@ -56,9 +56,41 @@ struct tModeNumbers {
 
 // A transformed vertex in the array at 0x1450 (descriptive names). Size 0x30.
 struct tClipVertex {
-    char Unknown00[0x2C];
+    t4Vector Position; // on the screen; w is 1 / w
+    tVertexColour Colour;
+    float U, V; // divided by w
+    char Unknown28[4];
     int Code; // the clip outcode
 };
+
+// Descriptive name: the sides of the screen's box a projected point is outside (all flipped for one behind).
+static inline int screenOutCode(const float* bounds, const t4Vector& p)
+{
+    int outside = 0;
+    if (p.x() < bounds[0]) {
+        outside = 2;
+    }
+    if (bounds[4] < p.x()) {
+        outside |= 1;
+    }
+    if (p.y() < bounds[1]) {
+        outside |= 8;
+    }
+    if (bounds[5] < p.y()) {
+        outside |= 4;
+    }
+    if (p.w() < 0.0f) {
+        outside ^= 0x2F;
+    } else {
+        if (bounds[2] < p.z()) {
+            outside |= 0x20;
+        }
+        if (p.z() < bounds[6]) {
+            outside |= 0x10;
+        }
+    }
+    return outside;
+}
 
 // An entry of a view's queue (descriptive names). Size 0x100.
 struct tDepthEntry {
@@ -1003,17 +1035,175 @@ t4Vector cUnknown2913B0::func_001C5C80(const t4Vector& v)
 }
 #endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001C5CC8);
+INCLUDE_ASM("render/ps2graphicsman", func_001C5CC8__14cUnknown2913B0iPC8t4VectorPC13tVertexColour);
+#ifdef SKIP_ASM
+// 84%: the net matrix's temporary is copied through other registers, and the loop keeps other registers.
+void cUnknown2913B0::func_001C5CC8(int count, const t4Vector* positions, const tVertexColour* colours)
+{
+    ASSERT(count < 500);
+    tClipVertex* vertex = reinterpret_cast<tClipVertex*>(Unknown1450);
+    Unknown1454 = count;
+    computeNetMatrix();
+    while (count-- != 0) {
+        t4Vector projected = ScreenNetMatrix.matrix() * *positions;
+        vertex->Position = projected;
+        vertex->Position.w() = 1.0f / vertex->Position.w();
+        vertex->Colour = *colours;
+        vertex->Position.x() *= vertex->Position.w();
+        vertex->Position.y() *= vertex->Position.w();
+        vertex->Code = screenOutCode(reinterpret_cast<const float*>(Unknown1360), vertex->Position);
+        positions++;
+        colours++;
+        vertex++;
+    }
+}
+#endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001C5F30);
+INCLUDE_ASM("render/ps2graphicsman", func_001C5F30__14cUnknown2913B0iPC8t4VectorPC13tVertexColourPC9tVertexUV);
+#ifdef SKIP_ASM
+// 85%: as func_001C5CC8.
+void cUnknown2913B0::func_001C5F30(int count, const t4Vector* positions, const tVertexColour* colours,
+                                  const tVertexUV* uvs)
+{
+    ASSERT(count < 500);
+    tClipVertex* vertex = reinterpret_cast<tClipVertex*>(Unknown1450);
+    Unknown1454 = count;
+    computeNetMatrix();
+    while (count-- != 0) {
+        t4Vector projected = ScreenNetMatrix.matrix() * *positions;
+        vertex->Position = projected;
+        vertex->Position.w() = 1.0f / vertex->Position.w();
+        vertex->Colour = *colours;
+        vertex->Position.x() *= vertex->Position.w();
+        vertex->Position.y() *= vertex->Position.w();
+        vertex->U = uvs->U * vertex->Position.w();
+        vertex->V = uvs->V * vertex->Position.w();
+        vertex->Code = screenOutCode(reinterpret_cast<const float*>(Unknown1360), vertex->Position);
+        positions++;
+        colours++;
+        uvs++;
+        vertex++;
+    }
+}
+#endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001C61B8);
+INCLUDE_ASM("render/ps2graphicsman", func_001C61B8__14cUnknown2913B0iPC8t4Vector);
+#ifdef SKIP_ASM
+// 84%: as func_001C5CC8.
+void cUnknown2913B0::func_001C61B8(int count, const t4Vector* positions)
+{
+    ASSERT(count < 500);
+    tClipVertex* vertex = reinterpret_cast<tClipVertex*>(Unknown1450);
+    Unknown1454 = count;
+    computeNetMatrix();
+    while (count-- != 0) {
+        t4Vector projected = ScreenNetMatrix.matrix() * *positions;
+        vertex->Position = projected;
+        vertex->Position.w() = 1.0f / vertex->Position.w();
+        tVertexColour white;
+        white.R = 1.0f;
+        white.G = 1.0f;
+        white.B = 1.0f;
+        white.A = 1.0f;
+        vertex->Colour = white;
+        vertex->Position.x() *= vertex->Position.w();
+        vertex->Position.y() *= vertex->Position.w();
+        vertex->Code = screenOutCode(reinterpret_cast<const float*>(Unknown1360), vertex->Position);
+        positions++;
+        vertex++;
+    }
+}
+#endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001C6428);
+INCLUDE_ASM("render/ps2graphicsman", func_001C6428__14cUnknown2913B0iPC7tFloat3);
+#ifdef SKIP_ASM
+// 85%: as func_001C5CC8.
+void cUnknown2913B0::func_001C6428(int count, const tFloat3* positions)
+{
+    ASSERT(count < 500);
+    tClipVertex* vertex = reinterpret_cast<tClipVertex*>(Unknown1450);
+    Unknown1454 = count;
+    computeNetMatrix();
+    while (count-- != 0) {
+        t4Vector projected = ScreenNetMatrix.matrix() * t4Vector(positions->X, positions->Y, positions->Z, 1.0f);
+        vertex->Position = projected;
+        vertex->Position.w() = 1.0f / vertex->Position.w();
+        tVertexColour white;
+        white.R = 1.0f;
+        white.G = 1.0f;
+        white.B = 1.0f;
+        white.A = 1.0f;
+        vertex->Colour = white;
+        vertex->Position.x() *= vertex->Position.w();
+        vertex->Position.y() *= vertex->Position.w();
+        vertex->Code = screenOutCode(reinterpret_cast<const float*>(Unknown1360), vertex->Position);
+        positions++;
+        vertex++;
+    }
+}
+#endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001C66B8);
+INCLUDE_ASM("render/ps2graphicsman", func_001C66B8__14cUnknown2913B0iPC7tFloat3iPC9tVertexUV);
+#ifdef SKIP_ASM
+// 85%: as func_001C5CC8.
+void cUnknown2913B0::func_001C66B8(int count, const tFloat3* positions, int unused, const tVertexUV* uvs)
+{
+    ASSERT(count < 500);
+    tClipVertex* vertex = reinterpret_cast<tClipVertex*>(Unknown1450);
+    Unknown1454 = count;
+    computeNetMatrix();
+    while (count-- != 0) {
+        t4Vector projected = ScreenNetMatrix.matrix() * t4Vector(positions->X, positions->Y, positions->Z, 1.0f);
+        vertex->Position = projected;
+        vertex->Position.w() = 1.0f / vertex->Position.w();
+        tVertexColour white;
+        white.R = 1.0f;
+        white.G = 1.0f;
+        white.B = 1.0f;
+        white.A = 1.0f;
+        vertex->Colour = white;
+        vertex->Position.x() *= vertex->Position.w();
+        vertex->Position.y() *= vertex->Position.w();
+        vertex->U = uvs->U * vertex->Position.w();
+        vertex->V = uvs->V * vertex->Position.w();
+        vertex->Code = screenOutCode(reinterpret_cast<const float*>(Unknown1360), vertex->Position);
+        positions++;
+        uvs++;
+        vertex++;
+    }
+}
+#endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001C6968);
+INCLUDE_ASM("render/ps2graphicsman", func_001C6968__14cUnknown2913B0iPC8t4VectoriPC9tVertexUV);
+#ifdef SKIP_ASM
+// 85%: as func_001C5CC8.
+void cUnknown2913B0::func_001C6968(int count, const t4Vector* positions, int unused, const tVertexUV* uvs)
+{
+    ASSERT(count < 500);
+    tClipVertex* vertex = reinterpret_cast<tClipVertex*>(Unknown1450);
+    Unknown1454 = count;
+    computeNetMatrix();
+    while (count-- != 0) {
+        t4Vector projected = ScreenNetMatrix.matrix() * *positions;
+        vertex->Position = projected;
+        vertex->Position.w() = 1.0f / vertex->Position.w();
+        tVertexColour white;
+        white.R = 1.0f;
+        white.G = 1.0f;
+        white.B = 1.0f;
+        white.A = 1.0f;
+        vertex->Colour = white;
+        vertex->Position.x() *= vertex->Position.w();
+        vertex->Position.y() *= vertex->Position.w();
+        vertex->U = uvs->U * vertex->Position.w();
+        vertex->V = uvs->V * vertex->Position.w();
+        vertex->Code = screenOutCode(reinterpret_cast<const float*>(Unknown1360), vertex->Position);
+        positions++;
+        uvs++;
+        vertex++;
+    }
+}
+#endif
 
 INCLUDE_ASM("render/ps2graphicsman", func_001C6BF8__14cUnknown2913B0);
 

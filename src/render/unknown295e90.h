@@ -61,8 +61,27 @@ struct tUnknown2913B0Mode {
 
 // Draws a box of snow (not split yet; a member of cUnknown2913B0).
 
+// The pieces the vertex transforms below take (descriptive names).
+struct tFloat3 {
+    float X, Y, Z;
+};
+struct tVertexColour {
+    float R, G, B, A;
+};
+struct tVertexUV {
+    float U, V;
+};
+
 class cUnknown2913B0 {
 public:
+    // Project vertices into the array at 0x1450; positions of four or three floats, with or without colours
+    // (white without) and texture coordinates.
+    void func_001C5CC8(int count, const t4Vector* positions, const tVertexColour* colours);
+    void func_001C5F30(int count, const t4Vector* positions, const tVertexColour* colours, const tVertexUV* uvs);
+    void func_001C61B8(int count, const t4Vector* positions);
+    void func_001C6428(int count, const tFloat3* positions);
+    void func_001C66B8(int count, const tFloat3* positions, int unused, const tVertexUV* uvs);
+    void func_001C6968(int count, const t4Vector* positions, int unused, const tVertexUV* uvs);
     void func_001C2850(); // starts a frame
     void func_001C3048(); // makes the list of display modes
     int func_001C3630(int width, int height, int frameFormat, int zFormat, int one, int interlaced, int zero);
@@ -234,7 +253,7 @@ public:
     /* 0x13C4 */ int Unknown13C4; // 1 for 16/9 (the debug menu's "Aspect Ratio")
     /* 0x13C8 */ char Unknown13C8[0x88];
     /* 0x1450 */ char* Unknown1450;
-    /* 0x1454 */ char Unknown1454[4];
+    /* 0x1454 */ int Unknown1454; // how many vertices the array at 0x1450 has
     /* 0x1458 */ unsigned long* VifPtr; // where the next packet goes (Tricky's name)
     /* 0x145C */ unsigned long* Unknown145C; // where the frame's packets start
     /* 0x1460 */ char Unknown1460[4];
