@@ -62,9 +62,10 @@ static inline const t4Matrix& checkAligned(const t4Matrix& m)
 // result is.
 static inline cReplay* getReplay()
 {
-    cGame* game = D_002852F8.Unknown730;
+    cGame* game = D_002852F8.getGame();
+    cReplay* replay = game->Unknown40;
     ASSERT(game != 0);
-    return game->Unknown40;
+    return replay;
 }
 
 // The sound code's assertion (slot 2 of cSoundSys, empty in cBXAudio).

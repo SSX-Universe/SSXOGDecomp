@@ -30,15 +30,15 @@ void func_001EFCD0(int* p0, int* p1, int* p2);
 void func_001EFD38();
 void func_001EFD80();
 void func_001EFDC8(int* p0);
-void func_001EFE18();
+int func_001EFE18();
 void func_001EFE60();
-void func_001EFEA8();
+int func_001EFEA8();
 void func_001EFEF0();
 void func_001EFF38();
 void func_001EFF80();
 void func_001EFFC8();
 void func_001F0010(int* p0);
-void func_001F0060();
+int func_001F0060();
 void func_001F00A8();
 void func_001F00F0();
 void func_001F0138();
@@ -123,12 +123,10 @@ void func_0018DB98(const char* format, ...); // a print (unnamed)
 static inline int getSpeechLanguage()
 {
     switch (D_002852F8.Unknown10) {
-    case 0:
-        return 1;
     case 1:
         return 4;
+    case 0:
     case 2:
-        return 1;
     case 3:
         return 1;
     }
@@ -139,9 +137,10 @@ static inline int getSpeechLanguage()
 // result is.
 static inline cReplay* getReplay()
 {
-    cGame* game = D_002852F8.Unknown730;
+    cGame* game = D_002852F8.getGame();
+    cReplay* replay = game->Unknown40;
     ASSERT(game != 0);
-    return game->Unknown40;
+    return replay;
 }
 
 int func_001EF898();
@@ -178,6 +177,7 @@ int func_001EF898()
 
 INCLUDE_ASM("sound/bxspeech", func_001EF8F0__8cBXAudioii);
 #ifdef SKIP_ASM
+// 80%: retail stores the language in the delay slot of the call to func_001EF838
 // Sends event 0 with a value, a channel as a bit and the language, then plays what the speech library chose.
 void cBXAudio::func_001EF8F0(int value, int channel)
 {
@@ -370,11 +370,11 @@ void func_001EFDC8(int* p0)
 
 INCLUDE_ASM("sound/bxspeech", func_001EFE18);
 #ifdef SKIP_ASM
-void func_001EFE18()
+int func_001EFE18()
 {
     tSpeechEvent event;
     event.Data[0] = 0x2C;
-    func_002407D0(&event);
+    return func_002407D0(&event);
 }
 #endif
 
@@ -390,11 +390,11 @@ void func_001EFE60()
 
 INCLUDE_ASM("sound/bxspeech", func_001EFEA8);
 #ifdef SKIP_ASM
-void func_001EFEA8()
+int func_001EFEA8()
 {
     tSpeechEvent event;
     event.Data[0] = 0x2E;
-    func_002407D0(&event);
+    return func_002407D0(&event);
 }
 #endif
 
@@ -451,11 +451,11 @@ void func_001F0010(int* p0)
 
 INCLUDE_ASM("sound/bxspeech", func_001F0060);
 #ifdef SKIP_ASM
-void func_001F0060()
+int func_001F0060()
 {
     tSpeechEvent event;
     event.Data[0] = 0x34;
-    func_002407D0(&event);
+    return func_002407D0(&event);
 }
 #endif
 
@@ -857,7 +857,11 @@ extern "C" void func_001F1460(int* flags, int place, int track, int mode)
         break;
     case 3:
     case 5:
-        *flags = track == 3 ? 0x40 : 0x20;
+        if (track == 3) {
+            *flags = 0x40;
+        } else {
+            *flags = 0x20;
+        }
         if (mode == 5) {
             *flags |= 0x400;
         }
@@ -1014,23 +1018,23 @@ void cBXAudio::func_001F1760()
         case 0:
             trackFlags = 1;
             break;
+        case 5:
+            trackFlags = 2;
+            break;
         case 1:
             trackFlags = 4;
             break;
-        case 3:
-            trackFlags = 0x40;
+        case 8:
+            trackFlags = 8;
             break;
         case 4:
             trackFlags = 0x10;
             break;
-        case 5:
-            trackFlags = 2;
-            break;
         case 6:
             trackFlags = 0x20;
             break;
-        case 8:
-            trackFlags = 8;
+        case 3:
+            trackFlags = 0x40;
             break;
         case 9:
             trackFlags = 0x80;
@@ -1094,11 +1098,12 @@ extern "C" void func_001F1910(int* flags, int surface, int kind)
 
 INCLUDE_ASM("sound/bxspeech", func_001F19D0__8cBXAudioP8cBoarderii);
 #ifdef SKIP_ASM
+// 74%: retail forms D_002852F8's address for each read of the game and keeps a second copy of the game's pointer
 void cBXAudio::func_001F19D0(cBoarder* rider, int surface, int kind)
 {
     cReplay* replay = getReplay();
     if (replay == 0 || replay->AutoReplay == 0) {
-        cGame* game = D_002852F8.Unknown730;
+        cGame* game = D_002852F8.getGame();
         if (game->Unknown1C->getNumRiders() >= 2 && rider->Unknown41C == 1) {
             int flags;
             int player = 0;
@@ -1121,10 +1126,11 @@ INCLUDE_ASM("sound/bxspeech", func_001F1A90__8cBXAudioP8cBoarder);
 void cBXAudio::func_001F1A90(cBoarder* rider)
 {
     cReplay* replay = getReplay();
-    if (replay == 0 || replay->AutoReplay == 0) {
-        if (rider->Unknown41C == 1 && rider == GetFocusRider()) {
-            func_001EFE18();
-        }
+    if (replay != 0 && replay->AutoReplay != 0) {
+        return;
+    }
+    if (rider->Unknown41C == 1 && rider == GetFocusRider()) {
+        func_001EFE18();
     }
 }
 #endif
@@ -1142,10 +1148,11 @@ INCLUDE_ASM("sound/bxspeech", func_001F1B08__8cBXAudioP8cBoarder);
 void cBXAudio::func_001F1B08(cBoarder* rider)
 {
     cReplay* replay = getReplay();
-    if (replay == 0 || replay->AutoReplay == 0) {
-        if (rider->Unknown41C == 1 && rider == GetFocusRider()) {
-            func_001EFEA8();
-        }
+    if (replay != 0 && replay->AutoReplay != 0) {
+        return;
+    }
+    if (rider->Unknown41C == 1 && rider == GetFocusRider()) {
+        func_001EFEA8();
     }
 }
 #endif
@@ -1213,11 +1220,11 @@ INCLUDE_ASM("sound/bxspeech", func_001F2050__8cBXAudio);
 void cBXAudio::func_001F2050()
 {
     cReplay* replay = getReplay();
-    if (replay == 0 || replay->AutoReplay == 0) {
-        int mode = D_0027A598.Unknown1278.Mode;
-        if (mode == 3 || mode == 5) {
-            func_001F0060();
-        }
+    if (replay != 0 && replay->AutoReplay != 0) {
+        return;
+    }
+    if (D_0027A598.Unknown1278.Mode == 3 || D_0027A598.Unknown1278.Mode == 5) {
+        func_001F0060();
     }
 }
 #endif
@@ -1287,19 +1294,26 @@ int func_001F2138()
 
 INCLUDE_ASM("sound/bxspeech", func_001F2190__8cBXAudio);
 #ifdef SKIP_ASM
+// 80%: the saved registers are given out in another order
+// Descriptive name. An inline: retail forms the object's address and then the part's.
+static inline tSpeechGameData1278& getCourse(tAudioGameData& data)
+{
+    return data.Unknown1278;
+}
+
 void cBXAudio::func_001F2190()
 {
     cReplay* replay = getReplay();
     if (replay == 0 || replay->AutoReplay == 0) {
         int language = func_001F2138();
-        int mode = D_0027A598.Unknown1278.getMode();
+        int mode = getCourse(D_0027A598).getMode();
         switch (mode) {
         case 4:
         case 5: {
             int surface = GetFocusRider()->Unknown110;
             if (mode == 5) {
                 if (GetFocusRider()->Unknown420 > 0.0f) {
-                    switch (func_00159328(D_0027A598.Unknown1714, D_0027A598.Unknown1278.getTrack())) {
+                    switch (func_00159328(D_0027A598.Unknown1714, getCourse(D_0027A598).getTrack())) {
                     case 0:
                         surface = 0;
                         break;
@@ -1322,9 +1336,9 @@ void cBXAudio::func_001F2190()
             int otherFlags;
             func_001F1910(&surfaceFlags, surface, surface);
             int place = func_00154078(&D_0027A598);
-            func_001F1460(&flags, place, D_0027A598.Unknown1278.getTrack(), D_0027A598.Unknown1278.getMode());
+            func_001F1460(&flags, place, getCourse(D_0027A598).getTrack(), getCourse(D_0027A598).getMode());
             place = func_00154078(&D_0027A598);
-            func_001F1550(&otherFlags, place, D_0027A598.Unknown1278.getTrack(), D_0027A598.Unknown1278.getMode());
+            func_001F1550(&otherFlags, place, getCourse(D_0027A598).getTrack(), getCourse(D_0027A598).getMode());
             if (flags & 0x78) {
                 func_001F0490(&surfaceFlags, &language);
                 func_00209728(0);
@@ -1486,6 +1500,7 @@ void cBXAudio::func_001F27C0(cBoarder* rider)
 
 INCLUDE_ASM("sound/bxspeech", func_001F2850__8cBXAudioi);
 #ifdef SKIP_ASM
+// 94%: the language switch's last two blocks are in another order
 void cBXAudio::func_001F2850(int speaker)
 {
     int language = getSpeechLanguage();

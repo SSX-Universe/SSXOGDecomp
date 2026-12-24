@@ -11,6 +11,14 @@
 // more event functions for the speech library and four members of cBXAudio that send them.
 
 // The game's settings object (see sound/bxaudio.cpp).
+struct tSpeechGameData1278 {
+    /* 0x000 */ char Unknown000[0x274];
+    /* 0x274 */ int Track;
+    /* 0x278 */ int Mode;
+
+    int getTrack() const { return Track; }
+    int getMode() const { return Mode; }
+};
 struct tAudioGameData {
     /* 0x0000 */ char Unknown0000[0x14EC];
     /* 0x14EC */ int Track;
@@ -44,9 +52,10 @@ struct tSpeechRiderInfo {
 // Descriptive name: the game's replay (as in sound/bxspeech).
 static inline cReplay* getReplay()
 {
-    cGame* game = D_002852F8.Unknown730;
+    cGame* game = D_002852F8.getGame();
+    cReplay* replay = game->Unknown40;
     ASSERT(game != 0);
-    return game->Unknown40;
+    return replay;
 }
 
 INCLUDE_ASM("_Unknown/tu_001F2AB0", func_001F2AB0);
@@ -237,13 +246,18 @@ void cBXAudio::func_001F2DD8()
 
 INCLUDE_ASM("_Unknown/tu_001F2AB0", func_001F2F68__8cBXAudio);
 #ifdef SKIP_ASM
+// Descriptive name. An inline: retail forms the object's address and then the part's.
+static inline tSpeechGameData1278& getCourse(tAudioGameData& data)
+{
+    return *reinterpret_cast<tSpeechGameData1278*>(&data.Unknown0000[0x1278]);
+}
 void cBXAudio::func_001F2F68()
 {
-    if (D_0027A598.getMode() == 4) {
+    if (getCourse(D_0027A598).getMode() == 4) {
         int tracks = 0;
         int places = 0;
         int position = 0;
-        tracks |= func_001F2D78(D_0027A598.getTrack());
+        tracks |= func_001F2D78(getCourse(D_0027A598).getTrack());
         int place = func_00154078(&D_0027A598);
         switch (place) {
         case 0:
@@ -293,11 +307,12 @@ void cBXAudio::func_001F3078()
 
 INCLUDE_ASM("_Unknown/tu_001F2AB0", func_001F30F0__8cBXAudioi);
 #ifdef SKIP_ASM
+// 80%: retail forms D_002852F8's address for each read of the game, and tests kind 10 and 11 in another block order
 void cBXAudio::func_001F30F0(int kind)
 {
     cReplay* replay = getReplay();
     if (replay == 0 || replay->AutoReplay == 0) {
-        if (D_002852F8.Unknown730->Unknown1C->getNumRiders() != 1) {
+        if (D_002852F8.getGame()->Unknown1C->getNumRiders() != 1) {
             int tracks = 0;
             int kinds = 0;
             int events = 0;
