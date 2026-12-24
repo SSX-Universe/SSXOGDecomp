@@ -131,6 +131,8 @@ int func_0016AEF0(const int* object);
 extern "C" int func_00171300(int* out);
 void func_001714A0(int arg);
 float func_00165B00();
+extern "C" void func_00131848(cUnknown295E90* manager); // goes back to the view before
+extern float D_00280F28[];
 #endif
 
 INCLUDE_ASM("_Unknown/tu_001720C0", __15cFE3DModeScreenP11tFE3DModule);
@@ -587,9 +589,54 @@ void cFE3DWidget::func_00173140(int buttons)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", func_00173148);
+INCLUDE_ASM("_Unknown/tu_001720C0", func_00173148__11cFE3DWidgetiiii);
+#ifdef SKIP_ASM
+// 87%: the same calls; registers and the order of the colour stores.
+void cFE3DWidget::func_00173148(int x, int y, int width, int height)
+{
+    for (int i = 0; i <= height; i++) {
+        D_0028AD30.setColour(i / static_cast<float>(height) * 0.35f + 0.35f, 40.0f / 255.0f, 75.0f / 255.0f,
+                             200.0f / 255.0f);
+        D_0028AD30.func_0019F6D8(x, y + i, width, 1.0f);
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001720C0", func_00173278__11cFE3DWidgetP5cFontiif);
+#ifdef SKIP_ASM
+// 98%: the same code but for the order of a few stores.
+void cFE3DWidget::func_00173278(cFont* font, int x, int y, float scale)
+{
+    tARGB colour;
+    if (UnknownC) {
+        switch (Unknown10) {
+        case 0:
+            colour = tARGB(1.0f, 0.8f, 0.8f, 1.0f);
+            break;
+        case 1:
+            colour = *reinterpret_cast<const tARGB*>(D_00280F28);
+            break;
+        case 2:
+            colour = tARGB(1.0f, 1.0f, 0.8f, 0.0f);
+            break;
+        }
+    } else {
+        colour = tARGB(1.0f, 0.8f, 0.8f, 1.0f);
+    }
+    D_00295E90.func_0011ED18(0xC);
+    if (Unknown0) {
+        func_00172E10(font, x - 5, y, colour, Unknown0, Unknown18, scale);
+    } else {
+        func_00172F30(font, x - 5, y, colour, reinterpret_cast<const unsigned short*>(Unknown4), Unknown18, scale);
+    }
+    if (UnknownC && Unknown14) {
+        D_00295E90.func_0011ED18(0xB);
+        D_00295E90.func_0011ECD8(-1, 1);
+        D_00295E90.func_0011ED48(3);
+        func_00173148(x - 100, y - 1, 200, 19);
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001720C0", func_00173140__17cFE3DToggleWidgeti);
 #ifdef SKIP_ASM
@@ -602,7 +649,32 @@ void cFE3DToggleWidget::func_00173140(int buttons)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", func_001734F8);
+INCLUDE_ASM("_Unknown/tu_001720C0", func_00173278__17cFE3DToggleWidgetP5cFontiif);
+#ifdef SKIP_ASM
+// 74%: the same calls; retail keeps 1.0 and 0.8 in saved registers.
+void cFE3DToggleWidget::func_00173278(cFont* font, int x, int y, float scale)
+{
+    cFE3DWidget::func_00173278(font, x, y, scale);
+    if (Unknown2C) {
+        char left[] = "<";
+        char right[] = ">";
+        float one = 1.0f;
+        int leftWidth = static_cast<int>(font->textExtent(left, 0, one) * 0.8f);
+        const char* shown = reinterpret_cast<const char*>(*Unknown2C ? Unknown30 : Unknown34);
+        int width = static_cast<int>(font->textExtent(shown, 0, one) * 0.8f);
+        int textX = x + leftWidth;
+        if (*Unknown2C) {
+            func_00172DD0(font, textX, y, reinterpret_cast<const char*>(Unknown30), 0, scale);
+        } else {
+            func_00172DD0(font, textX, y, reinterpret_cast<const char*>(Unknown34), 0, scale);
+        }
+        if (UnknownC) {
+            func_00172E10(font, x, y + 1, tARGB(1.0f, 0.75f, 0.75f, 1.0f), left, 0, scale);
+            func_00172E10(font, textX + width, y + 1, tARGB(1.0f, 0.75f, 0.75f, 1.0f), right, 0, scale);
+        }
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001720C0", func_00173278__15cFE3DTextWidgetP5cFontiif);
 #ifdef SKIP_ASM
@@ -646,9 +718,57 @@ cFE3DSliderWidget::cFE3DSliderWidget(const char* label, float* value, int a, int
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", func_00173A00);
+INCLUDE_ASM("_Unknown/tu_001720C0", func_00173140__17cFE3DSliderWidgeti);
+#ifdef SKIP_ASM
+void cFE3DSliderWidget::func_00173140(int buttons)
+{
+    if (Unknown2C) {
+        float* value = reinterpret_cast<float*>(Unknown2C);
+        if (buttons & 0x100008) {
+            if (*value == 0.0f) {
+                D_002C56E8->func_001FAFA8();
+            } else if (Unknown1C) {
+                D_002C56E8->func_001FAFE0();
+            }
+            *reinterpret_cast<float*>(Unknown2C) -= 1.0f / 11.0f;
+            if (*reinterpret_cast<float*>(Unknown2C) <= 0.0f) {
+                *reinterpret_cast<float*>(Unknown2C) = 0.0f;
+            }
+        }
+        if (buttons & 0x80004) {
+            if (*reinterpret_cast<float*>(Unknown2C) == 1.0f) {
+                D_002C56E8->func_001FAFA8();
+            } else if (Unknown1C) {
+                D_002C56E8->func_001FAFE0();
+            }
+            *reinterpret_cast<float*>(Unknown2C) += 1.0f / 11.0f;
+            if (*reinterpret_cast<float*>(Unknown2C) >= 1.0f) {
+                *reinterpret_cast<float*>(Unknown2C) = 1.0f;
+            }
+        }
+    }
+}
+#endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", func_00173B30);
+INCLUDE_ASM("_Unknown/tu_001720C0", func_00173B30__17cFE3DSliderWidgetPC11tFE3DColourT1T1T1);
+#ifdef SKIP_ASM
+void cFE3DSliderWidget::func_00173B30(const tFE3DColour* a, const tFE3DColour* b, const tFE3DColour* c,
+                                      const tFE3DColour* d)
+{
+    if (a) {
+        Unknown48[0] = *a;
+    }
+    if (b) {
+        Unknown48[1] = *b;
+    }
+    if (c) {
+        Unknown48[2] = *c;
+    }
+    if (d) {
+        Unknown48[3] = *d;
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001720C0", func_00173BD8);
 
@@ -677,7 +797,28 @@ void cFE3DNumberWidget::func_00173140(int buttons)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", func_001741D8);
+INCLUDE_ASM("_Unknown/tu_001720C0", func_00173278__17cFE3DNumberWidgetP5cFontiif);
+#ifdef SKIP_ASM
+// 95%: the same calls; registers and the two string copies.
+void cFE3DNumberWidget::func_00173278(cFont* font, int x, int y, float scale)
+{
+    cFE3DWidget::func_00173278(font, x, y, scale);
+    if (Unknown2C) {
+        char left[] = "<";
+        char right[] = ">";
+        int leftWidth = static_cast<int>(font->textExtent(left, 0, 1.0f) * scale);
+        int width = static_cast<int>(
+            font->textExtent(reinterpret_cast<const char**>(Unknown34)[*Unknown2C], 0, 1.0f) * scale);
+        int textX = x + leftWidth;
+        func_00172DD0(font, textX, y, reinterpret_cast<const char**>(Unknown34)[*Unknown2C], 0, scale);
+        textX += width;
+        if (UnknownC && reinterpret_cast<const char**>(Unknown34)[*Unknown2C][0]) {
+            func_00172E10(font, x, y + 1, tARGB(1.0f, 0.75f, 0.75f, 1.0f), left, 0, scale);
+            func_00172E10(font, textX, y + 1, tARGB(1.0f, 0.75f, 0.75f, 1.0f), right, 0, scale);
+        }
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001720C0", func_001743E0__15cFE3DListWidget);
 #ifdef SKIP_ASM
@@ -714,6 +855,61 @@ int cFE3DPopup::func_001746B0()
 #endif
 
 INCLUDE_ASM("_Unknown/tu_001720C0", func_001746E0__10cFE3DPopupi);
+#ifdef SKIP_ASM
+// 98%: the same code but for a few branch delay slots.
+int cFE3DPopup::func_001746E0(int buttons)
+{
+    if (Unknown0 >= 2 && (buttons & 0x60003)) {
+        D_002C56E8->func_001FB018();
+    }
+    if (buttons & 0x20001) {
+        if (--Unknown1C < 0) {
+            Unknown1C = Unknown0 - 1;
+        }
+    } else if (buttons & 0x40002) {
+        if (++Unknown1C >= Unknown0) {
+            Unknown1C = 0;
+        }
+    }
+    if (Unknown4) {
+        if (buttons & 0x120) {
+            D_002C56E8->func_001FAEA0();
+            if (UnknownC) {
+                UnknownC->func_00177720();
+            }
+            return 3;
+        }
+        if (buttons & 0x880) {
+            D_002C56E8->func_001FAEA0();
+            return 4;
+        }
+        return 0;
+    }
+    if (UnknownC) {
+        UnknownC->func_001730E0(Unknown1C);
+        if (Unknown8) {
+            cFE3DWidget* item = UnknownC;
+            for (int i = Unknown1C; i > 0; i--) {
+                item = item->Unknown20;
+            }
+            item->func_00173140(buttons);
+            if (buttons & 0x9A0) {
+                D_002C56E8->func_001FAEA0();
+                if ((buttons & 0x120) && UnknownC) {
+                    UnknownC->func_00177720();
+                }
+                return 3;
+            }
+        }
+        return 0;
+    }
+    if (buttons & 0x9A0) {
+        D_002C56E8->func_001FAEA0();
+        return 3;
+    }
+    return 0;
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001720C0", func_001748C0__10cFE3DPopup);
 #ifdef SKIP_ASM
@@ -723,6 +919,28 @@ void cFE3DPopup::func_001748C0()
 #endif
 
 INCLUDE_ASM("_Unknown/tu_001720C0", func_001748C8__10cFE3DPopupi);
+#ifdef SKIP_ASM
+// 91%: the same calls; the view push uses other registers.
+void cFE3DPopup::func_001748C8(int arg)
+{
+    ASSERT(D_00295E90.View < 3);
+    cUnknown295E90::tView* view = &D_00295E90.Views[D_00295E90.View];
+    view[1] = view[0];
+    D_00295E90.View++;
+    if (Unknown4) {
+        for (cFE3DWidget* item = UnknownC; item; item = item->Unknown20) {
+            item->func_00177710();
+        }
+    } else {
+        int y = 0;
+        for (cFE3DWidget* item = UnknownC; item; item = item->Unknown20) {
+            item->func_00173278(reinterpret_cast<cFont*>(arg), Unknown24, Unknown28 + y, 0.8f);
+            y += Unknown2C;
+        }
+    }
+    func_00131848(&D_00295E90);
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001720C0", func_00174A20);
 

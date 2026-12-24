@@ -612,6 +612,7 @@ public:
     virtual void func_00177720();            // update
     virtual void func_00177718();
     virtual void func_00177710();
+    void func_00173148(int x, int y, int width, int height);
     void func_00177698(int value);
     int func_001776A0();
     void func_001776A8(int value);
@@ -658,6 +659,7 @@ public:
     /* 0x34 */ int Unknown34;
     virtual void func_00177720();
     virtual void func_00173140(int buttons);
+    virtual void func_00173278(cFont* font, int x, int y, float scale);
     cFE3DNumberWidget(const char* label, int* value, int min, int* table);
     void func_00177280(int value);
     int func_00177288();
@@ -679,7 +681,9 @@ public:
     cFE3DSliderWidget(const char* label, float* value, int a, int b, int c);
 
     virtual ~cFE3DSliderWidget();
+    virtual void func_00173140(int buttons);
     virtual void func_00177720();
+    void func_00173B30(const tFE3DColour* a, const tFE3DColour* b, const tFE3DColour* c, const tFE3DColour* d);
     virtual void func_00177718();
     virtual void func_00177710();
     float func_00177390();
@@ -713,6 +717,7 @@ public:
     /* 0x30 */ int Unknown30;
     /* 0x34 */ int Unknown34;
     virtual void func_00173140(int buttons);
+    virtual void func_00173278(cFont* font, int x, int y, float scale);
     virtual void func_00177720();
     cFE3DToggleWidget(const char* label, int* value, int min, int max);
     int func_00177590();
