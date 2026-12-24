@@ -1,13 +1,72 @@
 #include "common.h"
 
+#ifdef SKIP_ASM
+#include "memclass.h"
+extern void* D_002C5AD4;
+extern "C" void func_00259AE8(void* memory);
+#endif
+
 INCLUDE_ASM("mem/memstd", func_0023B3E8);
+#ifdef SKIP_ASM
+// At exit: removes every class and frees their memory.
+extern "C" void func_0023B3E8(void)
+{
+    for (int i = 0; i < 16; i++) {
+        if (D_002A33C8[i] != 0) {
+            MEMCLASS_remove(i);
+        }
+    }
+    if (D_002C5AD4 != 0) {
+        func_00259AE8(D_002C5AD4);
+    }
+    D_002C5AD4 = 0;
+}
+#endif
 
 INCLUDE_ASM("mem/memstd", func_0023B458);
+#ifdef SKIP_ASM
+extern "C" int func_0023B458(void)
+{
+    return 0;
+}
+#endif
 
 INCLUDE_ASM("mem/memstd", func_0023B460);
+#ifdef SKIP_ASM
+// The size of an allocated block.
+extern "C" int func_0023B460(void* data)
+{
+    return (static_cast<MEMBLOCK*>(data) - 1)->size;
+}
+#endif
 
 INCLUDE_ASM("mem/memstd", func_0023B468);
+#ifdef SKIP_ASM
+// The name stored after a block's data, or 0.
+extern "C" const char* func_0023B468(void* data)
+{
+    MEMBLOCK* block = static_cast<MEMBLOCK*>(data) - 1;
+    const char* name = 0;
+
+    if (block->type & 0x100) {
+        name = static_cast<char*>(data) + block->size + D_002A33C8[block->type & 0xF]->infosize;
+    }
+    return name;
+}
+#endif
 
 INCLUDE_ASM("mem/memstd", func_0023B4B0);
+#ifdef SKIP_ASM
+extern "C" int func_0023B4B0(void* data)
+{
+    return (static_cast<MEMBLOCK*>(data) - 1)->type;
+}
+#endif
 
-INCLUDE_ASM("mem/memstd", func_0023B4B8);
+INCLUDE_ASM("mem/memstd", MEM_tailsize);
+#ifdef SKIP_ASM
+extern "C" int MEM_tailsize(int type)
+{
+    return D_002A33C8[type & 0xF]->infosize;
+}
+#endif

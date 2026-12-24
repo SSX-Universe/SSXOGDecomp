@@ -16,7 +16,7 @@ INCLUDE_ASM("mem/memalloc", REAL__MEM_alloc);
 // block in it and frees what is left over.
 void* _MEM_allocaligna(const char* name, int size, int align, int offset, int flags, int arg6)
 {
-    MEMCLASS* mem = D_0034EFF8[flags & 0xF];
+    MEMCLASS* mem = D_002A33C8[flags & 0xF];
     char* result = 0;
     int retry;
 
@@ -154,5 +154,59 @@ void* _MEM_allocaligna(const char* name, int size, int align, int offset, int fl
 #endif
 
 INCLUDE_ASM("mem/memalloc", REAL__MEM_free);
+#ifdef SKIP_ASM
+// Frees a block: joins it with free neighbours and puts it on its class's free list.
+extern "C" int REAL__MEM_free(void* data)
+{
+    if (data == 0) {
+        return 1;
+    }
+    MEMBLOCK* block = static_cast<MEMBLOCK*>(data) - 1;
+    MEMCLASS* mem = D_002A33C8[block->type & 0xF];
+    if (mem->mutex) {
+        func_0023EE58(mem->mutex);
+    }
+    MEMBLOCK* prev = block->prev;
+    MEMBLOCK* next = block->next;
+    if (prev->type & 0x4000) {
+        FREEBLOCK* free = reinterpret_cast<FREEBLOCK*>(prev);
+        prev->type &= ~0x4000;
+        block = prev;
+        FREEBLOCK* before = free->prevfree;
+        FREEBLOCK* after = free->nextfree;
+        prev->signature = 0x424F;
+        prev = block->prev;
+        block->next = next;
+        before->nextfree = after;
+        prev->next = block;
+        after->prevfree = before;
+        next->prev = block;
+    }
+    if (next->type & 0x4000) {
+        FREEBLOCK* free = reinterpret_cast<FREEBLOCK*>(next);
+        FREEBLOCK* before = free->prevfree;
+        next->type &= ~0x4000;
+        next->signature = 0x424F;
+        FREEBLOCK* after = free->nextfree;
+        next = next->next;
+        block->prev = prev;
+        before->nextfree = after;
+        block->next = next;
+        after->prevfree = before;
+        next->prev = block;
+    }
+    FREE_add(mem, block);
+    if (mem->mutex) {
+        func_0023EA60(mem->mutex);
+    }
+    return 1;
+}
+#endif
 
 INCLUDE_ASM("mem/memalloc", func_0023AB40);
+#ifdef SKIP_ASM
+extern "C" void* func_0023AB40(const char* name, int size, int flags)
+{
+    return REAL__MEM_alloc(name, size, flags);
+}
+#endif

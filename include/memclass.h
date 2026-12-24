@@ -43,9 +43,21 @@ struct MEMCLASS {
 };
 
 // The memory classes by class id (SSX 3's memclass).
-extern MEMCLASS* D_0034EFF8[16];
+extern MEMCLASS* D_002A33C8[16];
 
 extern "C" {
+// This game's names.
+int func_0023EE58(int mutex);
+int func_0023EA58(int mutex);
+int func_0023EA60(int mutex);
+int func_0025BCF8(const char* text);
+int func_0023EE10(void);
+char* libc__strcpy_newlib_(char* dest, const char* src);
+void MEM_fill(void* dest, unsigned int value, int size);
+void func_0023BA74(void* dest, unsigned int value, int bytes);
+void func_0023BA9C(void* dest, unsigned int value, int bytes);
+int func_0023B4D8(MEMBLOCK* block);
+int func_0023B638(int classID);
 // Writes a block's header, end mark and name; returns the length of it all.
 int MEM_initblock(MEMBLOCK* block, const char* name, int size, int infosize, int type, MEMBLOCK* prev, MEMBLOCK* next);
 // The bytes the class of flags adds after a block's data, its name included.
@@ -94,7 +106,7 @@ inline void FREE_add(MEMCLASS* mem, MEMBLOCK* block)
     FREEBLOCK* free = reinterpret_cast<FREEBLOCK*>(block);
     FREEBLOCK* next = &mem->freehead;
     FREEBLOCK* prev = next;
-    int size = reinterpret_cast<char*>(block->next) - reinterpret_cast<char*>(block);
+    int size = reinterpret_cast<char*>(block->next) - reinterpret_cast<char*>(block) - sizeof(MEMBLOCK);
     char* first = reinterpret_cast<char*>(next->nextfree);
     char* last = reinterpret_cast<char*>(next->prevfree);
     if (first + static_cast<unsigned int>(last - first) / 2 < reinterpret_cast<char*>(block)) {
