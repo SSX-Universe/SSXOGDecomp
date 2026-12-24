@@ -1922,9 +1922,300 @@ void cUnknown2913B0::func_001C6E60(int count, const tBxVertex* vertices)
 }
 #endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001C7210);
+INCLUDE_ASM("render/ps2graphicsman", func_001C7210__14cUnknown2913B0P9tBxVertexP8t4VectorPi);
+#ifdef SKIP_ASM
+// Cuts a line's ends to the screen, one plane at a time (codes are the ends' outcodes); returns false if none of it is left.
+bool cUnknown2913B0::func_001C7210(tBxVertex* vertices, t4Vector* points, int* codes)
+{
+    int outside = codes[0] | codes[1];
+    if (outside & 0x20) {
+        float w0 = points[0].w();
+        float plane = Unknown1360[3];
+        float t = (w0 - plane) / (w0 - points[1].w());
+        int k = (codes[0] & 0x20) == 0;
+        float dx = t * (points[0].x() - points[1].x());
+        float dy = t * (points[0].y() - points[1].y());
+        float tv = t * points[1].w() / plane;
+        points[k].x() = points[0].x() - dx;
+        points[k].y() = points[0].y() - dy;
+        points[k].z() = Unknown1360[2];
+        points[k].w() = Unknown1360[3];
+        vertices[k].U = vertices[0].U + tv * (vertices[1].U - vertices[0].U);
+        vertices[k].V = vertices[0].V + tv * (vertices[1].V - vertices[0].V);
+        vertices[k].R = static_cast<int>(vertices[0].R + tv * (vertices[1].R - vertices[0].R));
+        vertices[k].G = static_cast<int>(vertices[0].G + tv * (vertices[1].G - vertices[0].G));
+        vertices[k].B = static_cast<int>(vertices[0].B + tv * (vertices[1].B - vertices[0].B));
+        vertices[k].A = static_cast<int>(vertices[0].A + tv * (vertices[1].A - vertices[0].A));
+        codes[k] = 0;
+        if (points[k].x() < Unknown1360[0]) {
+            codes[k] |= 2;
+        }
+        if (points[k].x() > Unknown1360[4]) {
+            codes[k] |= 1;
+        }
+        if (points[k].y() < Unknown1360[1]) {
+            codes[k] |= 8;
+        }
+        if (points[k].y() > Unknown1360[5]) {
+            codes[k] |= 4;
+        }
+        if (codes[0] & codes[1]) {
+            return false;
+        }
+        outside = codes[0] | codes[1];
+    }
+    if (outside & 0x10) {
+        float w0 = points[0].w();
+        float plane = Unknown1360[7];
+        float t = (w0 - plane) / (w0 - points[1].w());
+        int k = (codes[0] & 0x10) == 0;
+        float dx = t * (points[0].x() - points[1].x());
+        float dy = t * (points[0].y() - points[1].y());
+        float tv = t * points[1].w() / plane;
+        points[k].x() = points[0].x() - dx;
+        points[k].y() = points[0].y() - dy;
+        points[k].z() = Unknown1360[6];
+        points[k].w() = Unknown1360[7];
+        vertices[k].U = vertices[0].U + tv * (vertices[1].U - vertices[0].U);
+        vertices[k].V = vertices[0].V + tv * (vertices[1].V - vertices[0].V);
+        vertices[k].R = static_cast<int>(vertices[0].R + tv * (vertices[1].R - vertices[0].R));
+        vertices[k].G = static_cast<int>(vertices[0].G + tv * (vertices[1].G - vertices[0].G));
+        vertices[k].B = static_cast<int>(vertices[0].B + tv * (vertices[1].B - vertices[0].B));
+        vertices[k].A = static_cast<int>(vertices[0].A + tv * (vertices[1].A - vertices[0].A));
+        codes[k] = 0;
+        if (points[k].x() < Unknown1360[0]) {
+            codes[k] |= 2;
+        }
+        if (points[k].x() > Unknown1360[4]) {
+            codes[k] |= 1;
+        }
+        if (points[k].y() < Unknown1360[1]) {
+            codes[k] |= 8;
+        }
+        if (points[k].y() > Unknown1360[5]) {
+            codes[k] |= 4;
+        }
+        if (codes[0] & codes[1]) {
+            return false;
+        }
+        outside = codes[0] | codes[1];
+    }
+    if (outside & 8) {
+        float t = (points[0].y() - Unknown1360[1]) / (points[0].y() - points[1].y());
+        int k = (codes[0] & 8) == 0;
+        float dx = t * (points[0].x() - points[1].x());
+        float dz = t * (points[0].z() - points[1].z());
+        float dw = t * (points[0].w() - points[1].w());
+        points[k].x() = points[0].x() - dx;
+        points[k].y() = Unknown1360[1];
+        points[k].z() = points[0].z() - dz;
+        points[k].w() = points[0].w() - dw;
+        vertices[k].U = vertices[0].U + t * (vertices[1].U - vertices[0].U);
+        vertices[k].V = vertices[0].V + t * (vertices[1].V - vertices[0].V);
+        vertices[k].R = static_cast<int>(vertices[0].R + t * (vertices[1].R - vertices[0].R));
+        vertices[k].G = static_cast<int>(vertices[0].G + t * (vertices[1].G - vertices[0].G));
+        vertices[k].B = static_cast<int>(vertices[0].B + t * (vertices[1].B - vertices[0].B));
+        vertices[k].A = static_cast<int>(vertices[0].A + t * (vertices[1].A - vertices[0].A));
+        codes[k] = 0;
+        if (points[k].x() < Unknown1360[0]) {
+            codes[k] |= 2;
+        }
+        if (points[k].x() > Unknown1360[4]) {
+            codes[k] |= 1;
+        }
+        if (codes[0] & codes[1]) {
+            return false;
+        }
+        outside = codes[0] | codes[1];
+    }
+    if (outside & 4) {
+        float t = (points[0].y() - Unknown1360[5]) / (points[0].y() - points[1].y());
+        int k = (codes[0] & 4) == 0;
+        float dx = t * (points[0].x() - points[1].x());
+        float dz = t * (points[0].z() - points[1].z());
+        float dw = t * (points[0].w() - points[1].w());
+        points[k].x() = points[0].x() - dx;
+        points[k].y() = Unknown1360[5];
+        points[k].z() = points[0].z() - dz;
+        points[k].w() = points[0].w() - dw;
+        vertices[k].U = vertices[0].U + t * (vertices[1].U - vertices[0].U);
+        vertices[k].V = vertices[0].V + t * (vertices[1].V - vertices[0].V);
+        vertices[k].R = static_cast<int>(vertices[0].R + t * (vertices[1].R - vertices[0].R));
+        vertices[k].G = static_cast<int>(vertices[0].G + t * (vertices[1].G - vertices[0].G));
+        vertices[k].B = static_cast<int>(vertices[0].B + t * (vertices[1].B - vertices[0].B));
+        vertices[k].A = static_cast<int>(vertices[0].A + t * (vertices[1].A - vertices[0].A));
+        codes[k] = 0;
+        if (points[k].x() < Unknown1360[0]) {
+            codes[k] |= 2;
+        }
+        if (points[k].x() > Unknown1360[4]) {
+            codes[k] |= 1;
+        }
+        if (codes[0] & codes[1]) {
+            return false;
+        }
+        outside = codes[0] | codes[1];
+    }
+    if (outside & 2) {
+        float plane = Unknown1360[0];
+        float t = (points[0].x() - plane) / (points[0].x() - points[1].x());
+        int k = (codes[0] & 2) == 0;
+        float dy = t * (points[0].y() - points[1].y());
+        float dz = t * (points[0].z() - points[1].z());
+        float dw = t * (points[0].w() - points[1].w());
+        points[k].x() = plane;
+        points[k].y() = points[0].y() - dy;
+        points[k].z() = points[0].z() - dz;
+        points[k].w() = points[0].w() - dw;
+        vertices[k].U = vertices[0].U + t * (vertices[1].U - vertices[0].U);
+        vertices[k].V = vertices[0].V + t * (vertices[1].V - vertices[0].V);
+        vertices[k].R = static_cast<int>(vertices[0].R + t * (vertices[1].R - vertices[0].R));
+        vertices[k].G = static_cast<int>(vertices[0].G + t * (vertices[1].G - vertices[0].G));
+        vertices[k].B = static_cast<int>(vertices[0].B + t * (vertices[1].B - vertices[0].B));
+        vertices[k].A = static_cast<int>(vertices[0].A + t * (vertices[1].A - vertices[0].A));
+        codes[k] = 0;
+    }
+    if (outside & 1) {
+        float plane = Unknown1360[4];
+        float t = (points[0].x() - plane) / (points[0].x() - points[1].x());
+        int k = (codes[0] & 1) == 0;
+        float dy = t * (points[0].y() - points[1].y());
+        float dz = t * (points[0].z() - points[1].z());
+        float dw = t * (points[0].w() - points[1].w());
+        points[k].x() = plane;
+        points[k].y() = points[0].y() - dy;
+        points[k].z() = points[0].z() - dz;
+        points[k].w() = points[0].w() - dw;
+        vertices[k].U = vertices[0].U + t * (vertices[1].U - vertices[0].U);
+        vertices[k].V = vertices[0].V + t * (vertices[1].V - vertices[0].V);
+        vertices[k].R = static_cast<int>(vertices[0].R + t * (vertices[1].R - vertices[0].R));
+        vertices[k].G = static_cast<int>(vertices[0].G + t * (vertices[1].G - vertices[0].G));
+        vertices[k].B = static_cast<int>(vertices[0].B + t * (vertices[1].B - vertices[0].B));
+        vertices[k].A = static_cast<int>(vertices[0].A + t * (vertices[1].A - vertices[0].A));
+        codes[k] = 0;
+    }
+    return true;
+}
+#endif
 
 INCLUDE_ASM("render/ps2graphicsman", func_001C8688__14cUnknown2913B0iPC9tBxVertexi);
+#ifdef SKIP_ASM
+// SSX Tricky's inline members of cLineBuilder.
+inline cLineBuilder::cLineBuilder(unsigned long*& packet)
+{
+    mppPacket = &packet;
+    DMATag = 0;
+    CurrentPrim = 0;
+}
+
+// RGBAQ, ST and XYZ for one vertex (pos.W is Q).
+inline void cLineBuilder::AddVertex(const tBxVertex& vertex, const t4Vector& pos)
+{
+    union {
+        float f;
+        int i;
+    } q, us, ut;
+    q.f = pos.Vector.W;
+    *(*mppPacket)++ = vertex.R | static_cast<unsigned long>(vertex.G) << 8 |
+                      static_cast<unsigned long>(vertex.B) << 16 | static_cast<unsigned long>(vertex.A) << 24 |
+                      static_cast<unsigned long>(q.i) << 32;
+    us.f = vertex.U * pos.Vector.W;
+    ut.f = vertex.V * pos.Vector.W;
+    *(*mppPacket)++ = static_cast<unsigned long>(us.i) | (static_cast<unsigned long>(ut.i) << 32);
+    *(*mppPacket)++ = static_cast<int>(pos.Vector.X) |
+                      static_cast<unsigned long>(static_cast<int>(pos.Vector.Y)) << 16 |
+                      static_cast<unsigned long>(static_cast<int>(pos.Vector.Z * pos.Vector.W)) << 32;
+    StripLen++;
+}
+
+inline void cLineBuilder::BeginStrip(const tBxVertex& vertex, const t4Vector& pos)
+{
+    if (DMATag == 0) {
+        DMATag = *mppPacket;
+        *mppPacket += 4;
+    } else if (CurrentPrim != 0) {
+        // Pad the packet to a quadword and write the open strip's tags (its vertex count in the GIF tag).
+        if (StripLen & 1) {
+            *(*mppPacket)++ = 0;
+        }
+        *CurrentPrim++ = 0x1400000000000001;
+        *CurrentPrim++ = 0;
+        *CurrentPrim++ = 0x4A;
+        *CurrentPrim++ = 0;
+        *CurrentPrim++ = static_cast<unsigned long>(StripLen | 0x8000) | 0x3400000000000000;
+        *CurrentPrim++ = 0x521;
+    }
+    CurrentPrim = *mppPacket;
+    StripLen = 0;
+    *mppPacket += 6;
+    AddVertex(vertex, pos);
+}
+// Draws a line strip through the vertices' positions, clipped to the bounds ScreenMin to ScreenMax: a segment inside
+// continues the open strip, one entering or leaving is clipped, and one crossing the bounds with both ends outside is
+// drawn as a strip of its own. The last argument is unused.
+void cUnknown2913B0::func_001C8688(int numVertices, const tBxVertex* vertices, int unknown)
+{
+    computeNetMatrix();
+    t4Vector previous;
+    int previousCode = -1;
+    cLineBuilder builder(VifPtr);
+    for (int i = 0; i < numVertices; i++, vertices++) {
+        t4Vector point = ScreenNetMatrix.matrix() * vertices->Position;
+        point.w() = 1.0f / point.w();
+        point.x() *= point.w();
+        point.y() *= point.w();
+        int code = screenOutCode(*this, point);
+        if (code == 0) {
+            if (previousCode == 0) {
+                builder.AddVertex(*vertices, point);
+            } else if (i != 0) {
+                tBxVertex ends[2];
+                t4Vector points[2];
+                int codes[2];
+                points[0] = previous;
+                ends[0] = vertices[-1];
+                codes[0] = previousCode;
+                points[1] = point;
+                ends[1] = *vertices;
+                codes[1] = code;
+                func_001C7210(ends, points, codes);
+                builder.BeginStrip(ends[0], points[0]);
+                builder.AddVertex(*vertices, point);
+            } else {
+                builder.BeginStrip(*vertices, point);
+            }
+        } else if (previousCode == 0) {
+            tBxVertex ends[2];
+            t4Vector points[2];
+            int codes[2];
+            points[0] = previous;
+            ends[0] = vertices[-1];
+            codes[0] = previousCode;
+            points[1] = point;
+            ends[1] = *vertices;
+            codes[1] = code;
+            func_001C7210(ends, points, codes);
+            builder.AddVertex(ends[1], points[1]);
+        } else if ((previousCode & code) == 0) {
+            tBxVertex ends[2];
+            t4Vector points[2];
+            int codes[2];
+            points[0] = previous;
+            ends[0] = vertices[-1];
+            codes[0] = previousCode;
+            points[1] = point;
+            ends[1] = *vertices;
+            codes[1] = code;
+            if (func_001C7210(ends, points, codes)) {
+                builder.BeginStrip(ends[0], points[0]);
+                builder.AddVertex(ends[1], points[1]);
+            }
+        }
+        previous = point;
+        previousCode = code;
+    }
+}
+#endif
 
 INCLUDE_ASM("render/ps2graphicsman", func_001C94B0__14cUnknown2913B0iii);
 

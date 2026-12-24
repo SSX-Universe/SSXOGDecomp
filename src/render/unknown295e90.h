@@ -153,6 +153,7 @@ public:
     void func_001CB610();
     void func_001CA2F8(int count, const int* indices); // draws the vertices named
     void func_001C94B0(int a, int b, int c);           // one triangle, clipped
+    bool func_001C7210(tBxVertex* vertices, t4Vector* points, int* codes); // Tricky's ClipLineSegment
     void func_001CA700(int count, const int* indices, int clip);
     void func_001CB6A0(int value, float depth);
     void func_001C2EE8(); // shuts the drawing down
