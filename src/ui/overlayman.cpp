@@ -686,9 +686,10 @@ extern "C" void func_001A90B8(cScreenOverlay* overlay, int picture, int flags, f
 
 INCLUDE_ASM("ui/overlayman", func_001A9220);
 #ifdef SKIP_ASM
-// 82%: the same loops; retail sets up the saved registers and the float variables in another order
+// 94%: the saved registers are set up in another order
 extern "C" void func_001A9220(cScreenOverlay* overlay, tPopLine* lines, int flags, float x, float y)
 {
+    ASSERT(overlay);
     float height = 0.0f;
     float width = height;
     float drawX = x;
@@ -1376,9 +1377,9 @@ struct tPauseStack { // the menus open, and their number (descriptive name)
 
 INCLUDE_ASM("ui/overlayman", func_001AC988__17cPauseMenuOverlayi);
 #ifdef SKIP_ASM
-// 97%: retail saves $s0, $ra and $s3 before $s1 in the prologue.
 void cPauseMenuOverlay::func_001AC988(int index)
 {
+    ASSERT(index);
     tPauseStack* stack = reinterpret_cast<tPauseStack*>(Stack);
     if (Depth >= 0) {
         tPauseMenu* menu = stack->Items[Depth];
@@ -1710,7 +1711,6 @@ void cCountdownOverlay::func_001B7180(int arg)
 
 INCLUDE_ASM("ui/overlayman", func_001B7188__17cCountdownOverlay);
 #ifdef SKIP_ASM
-// 91%: retail calls func_001A32C8 and branches to the end where this tail-jumps.
 void cCountdownOverlay::func_001B7188()
 {
     if (!D_002852F8.getGame()->Unknown38->func_001A3260()) {
@@ -1728,6 +1728,7 @@ void cCountdownOverlay::func_001B7188()
             Unknown24 = 1.0f - left;
         }
     }
+    ASSERT(this); // inferred: it keeps the call above from becoming a jump
 }
 #endif
 
@@ -1980,7 +1981,6 @@ void cPopFinishOverlay::func_001B7198()
 
 INCLUDE_ASM("ui/overlayman", func_001B7190__17cPopFinishOverlay);
 #ifdef SKIP_ASM
-// 84%: retail calls cFont's function where this tail-jumps (its return type may not be void).
 void cPopFinishOverlay::func_001B7190()
 {
     int view = D_002852F8.getGame()->CurrentView;
@@ -1994,6 +1994,7 @@ void cPopFinishOverlay::func_001B7190()
             font->func_001A1578(Unknown28, Unknown1C - width / 2, y, text);
         }
     }
+    ASSERT(this); // inferred: it keeps the call above from becoming a jump
 }
 #endif
 
@@ -3306,10 +3307,10 @@ extern "C" void func_001B5F40(cUnknown295E90* graphics, int value)
 
 INCLUDE_ASM("ui/overlayman", func_001B5F50);
 #ifdef SKIP_ASM
-// 93%: the order of the prologue's saves and of the 0x30 constant.
-// Goes back to the view below the current one.
+// 95%: a few instructions are in another order or register
 extern "C" void func_001B5F50(cUnknown295E90* graphics)
 {
+    ASSERT(graphics);
     graphics->View--;
     cUnknown295E90::tView& view = graphics->Views[graphics->View];
     graphics->func_001319B0(view.X, view.Y, view.W, view.H);
