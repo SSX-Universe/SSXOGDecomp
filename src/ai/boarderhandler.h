@@ -325,6 +325,7 @@ public:
     void func_0010DAD8(); // gives the body the rider's place and motion
     void func_00142F28(); // this game's functions of the class (_Unknown/tu_00141778)
     void func_00144DF0();
+    void func_00144090(cBoarder* rider);
     void func_001446B8();
     void func_001435F0(float time, struct tIntersectInfo* info);
     void func_001430F8(float time, struct tIntersectInfo* info);

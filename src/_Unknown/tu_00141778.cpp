@@ -15,6 +15,8 @@
 #include "intersect/bxtree.h"
 #include "_Unknown/tu_00257DC0.h"
 #include "math/matrix3.h"
+#include "object/broadphasebox.h"
+#include "_Unknown/tu_00221A08.h"
 #include "main/game.h"
 #include "bx/appman.h"
 
@@ -96,6 +98,18 @@ public:
     char Unknown00[0x10];
 };
 extern tUnknownAnimEntry D_002795B8[];
+
+extern int D_0031D314; // the spheres to test while he lies
+void func_00122E10(tInstanceRecord* inst, tScriptRider* rider, const tScriptPose* start, const tScriptPose* end);
+// tIntersectInfo as this function copies it: the instance is a 4-byte reference, copied unaligned.
+struct tWipeOutContact {
+    int HitType;
+    t4Vector Ipos;
+    t4Vector Inorm;
+    void* SphTree;
+    int Stype;
+    tInstanceId Inst;
+};
 
 struct tWipeOutHit {
     t4Vector Pos;
@@ -406,26 +420,24 @@ void cWipeOutMotion::func_001430F8(float time, tIntersectInfo* info)
 #endif
 
 INCLUDE_ASM("_Unknown/tu_00141778", func_001435F0__14cWipeOutMotionfP14tIntersectInfo);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// 99.8%, see doc/problematic_functions.md
-extern int D_0031D314; // the spheres to test while he lies
-
-// Moves the body out of the ground and off the instances it hits.
+#ifdef SKIP_ASM
+// 99.5%: 4 bytes shorter; only where the friction argument of the last impact is loaded differs.
+// Moves the body out of the ground and off the instances and riders it hits.
 void cWipeOutMotion::func_001435F0(float time, tIntersectInfo* result)
 {
     Unknown470.setSphMask(D_0031D314);
-    result->HitType = tUnknown2E0_3;
-    tIntersectInfo info;
+    result->HitType = static_cast<tUnknown2E0>(3);
+    tWipeOutContact info;
     cWorldBoarder world(&Unknown470, false);
-    float depth = func_0025AFF8(&D_00346488, &world, &info, 0);
+    float depth = func_0021E000(&D_00299CC8, &world, reinterpret_cast<tIntersectInfo*>(&info), 0);
     if (depth > 0.0f) {
         t4Vector push = depth * info.Inorm;
-        Unknown70.func_00145C18(push);
+        Unknown70.func_0012F0D0(push);
         Unknown470.ApplyOffset(push);
         t4Vector velocity = Unknown70.pointVelocity(info.Ipos);
         if (velocity * info.Inorm < 0.0f) {
-            func_00125C48(info.Inorm);
-            func_0011A798(info.Ipos, Unknown70.Vel, info.Inorm);
+            func_001100D8(info.Inorm);
+            func_00107A40(info.Ipos, Unknown70.Vel, info.Inorm);
             float steep = EA::Math::fAbs(info.Inorm.Vector.Z);
             float elastic = 0.8f - steep * 0.7f;
             float friction = steep * 0.15f;
@@ -435,22 +447,22 @@ void cWipeOutMotion::func_001435F0(float time, tIntersectInfo* result)
             Unknown70.rigidImpact(elastic, friction, info.Ipos, info.Inorm);
             Unknown70.setP(0.95f * Unknown70.getP());
             Unknown70.setL(0.95f * Unknown70.getL());
-            *result = info;
+            *reinterpret_cast<tWipeOutContact*>(result) = info;
         }
         t4Vector normal = info.Inorm;
         world.setUnknown2E0(normal);
-        depth = func_0025AFF8(&D_00346488, &world, &info, 0);
+        depth = func_0021E000(&D_00299CC8, &world, reinterpret_cast<tIntersectInfo*>(&info), 0);
         if (depth > 0.0f) {
             float along = info.Inorm * normal;
             if (along < 0.0f) {
                 info.Inorm = !(info.Inorm - along * normal);
             }
             t4Vector push = depth * info.Inorm;
-            Unknown70.func_00145C18(push);
+            Unknown70.func_0012F0D0(push);
             Unknown470.ApplyOffset(push);
             t4Vector velocity = Unknown70.pointVelocity(info.Ipos);
             if (velocity * info.Inorm < 0.0f) {
-                func_00125C48(info.Inorm);
+                func_001100D8(info.Inorm);
                 float steep = EA::Math::fAbs(info.Inorm.Vector.Z);
                 float elastic = 0.8f - steep * 0.7f;
                 float friction = steep * 0.15f;
@@ -460,48 +472,49 @@ void cWipeOutMotion::func_001435F0(float time, tIntersectInfo* result)
                 Unknown70.rigidImpact(elastic, friction, info.Ipos, info.Inorm);
                 Unknown70.setP(0.95f * Unknown70.getP());
                 Unknown70.setL(0.95f * Unknown70.getL());
-                *result = info;
+                *reinterpret_cast<tWipeOutContact*>(result) = info;
             }
         }
     }
     world.setUnknown2F0(1);
-    depth = func_0025B878(&D_00346488, &world, &info);
+    depth = func_0021E828(&D_00299CC8, &world, reinterpret_cast<tIntersectInfo*>(&info));
     if (depth > 0.0f) {
         info.Inorm = !(info.Inorm - info.Inorm * Unknown2A0 * Unknown2A0);
-        tInstanceRecord* inst = info.Inst;
+        tInstanceRecord* inst = func_002237F8(&D_00299CC8, info.Inst);
         if (inst->m_iFlags & 0x80) {
             t4Vector push = depth * info.Inorm;
-            Unknown70.func_00145C18(push);
+            Unknown70.func_0012F0D0(push);
             Unknown470.ApplyOffset(push);
         }
         if (Unknown70.pointVelocity(info.Ipos) * info.Inorm < 0.0f) {
-            tCollideInfo collide;
+            tWipeOutHit collide;
             collide.Pos = info.Ipos;
             collide.Direct = !Unknown70.Vel;
             collide.Reflect = info.Inorm;
             collide.Vel = ~Unknown70.Vel;
-            func_0013BD40(inst, reinterpret_cast<tScriptRider*>(static_cast<cBoarder*>(this)),
+            func_00122E10(inst, reinterpret_cast<tScriptRider*>(static_cast<cBoarder*>(this)),
                           reinterpret_cast<const tScriptPose*>(&collide), reinterpret_cast<const tScriptPose*>(&info));
             if (inst->m_iFlags & 0x80) {
-                func_00125C48(info.Inorm);
+                func_001100D8(info.Inorm);
                 Unknown70.rigidImpact(0.5f, 0.0f, info.Ipos, info.Inorm);
             }
-            D_00343050->func_00216C50(this, inst);
+            D_002C56E8->func_001FEDD0(this, inst);
         }
     }
-    for (cBroadPhasePair* pair = Unknown700.Pairs; pair; pair = pair->Next[pair->func_00110838(&Unknown700)]) {
-        int other = !pair->func_00110838(&Unknown700);
+    for (cBroadPhasePair* pair = Unknown700.Pairs; pair; pair = pair->Next[pair->func_00111098(&Unknown700)]) {
+        ASSERT(&Unknown700 == pair->Boxes[0] || &Unknown700 == pair->Boxes[1]);
+        int other = !pair->func_00111098(&Unknown700);
         cBxSortObjNode* node = pair->Boxes[other]->Owner;
         switch (node->ObjNodeType) {
         case 0:
             func_00144240(static_cast<cRollerNode*>(node));
             break;
-        case 0x3EF:
+        case 0x1A:
             func_00144090(static_cast<cBoarderHandler*>(node));
             break;
         }
     }
-    Unknown470.sphMask = 0xFFFFFFFF;
+    Unknown470.setSphMask(0xFFFFFFFF);
 }
 #endif
 
