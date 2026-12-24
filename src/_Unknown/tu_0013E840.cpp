@@ -20,25 +20,21 @@ void func_00233448(cBXAudio* audio, cBoarder* rider);
 #endif
 
 INCLUDE_ASM("_Unknown/tu_0013E840", gainFocus__10cAirMotioni);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+#ifdef SKIP_ASM
 void cAirMotion::gainFocus(int previous)
 {
-    Unknown57B0.func_00123B10();
-    cBoarder* rider = this;
-    rider->Unknown1E4 = 0x1A;
-    rider->Unknown1E8 = 0;
-    rider->Unknown1EC = 0;
-    D_00343050->func_002174F8(rider, rider->Unknown428 == 0xD);
+    Unknown57B0.func_0010E260();
+    Unknown1E4 = 0x1A;
+    Unknown1E8 = 0;
+    Unknown1EC = 0;
 }
 #endif
 
 INCLUDE_ASM("_Unknown/tu_0013E840", loseFocus__10cAirMotioni);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+#ifdef SKIP_ASM
 void cAirMotion::loseFocus(int next)
 {
-    cBoarder* rider = this;
-    rider->Unknown13C = 0;
-    rider->Unknown138 = 0.0f;
+    Unknown13C = 0;
 }
 #endif
 
@@ -143,7 +139,7 @@ void cAirMotion::resolve()
         Unknown470.sphMask = 0xFFFFFFFF;
     } else {
         Unknown57B0.func_00123F00();
-        Unknown5AE0->cLandNormalControl::func_001049A0(closing);
+        Unknown5AE0->cLandNormalControl::func_001398A0(closing);
         // The factor is 0xBA3CBE63, one step from -0.00072 (-1 over 50 km/h in cm/s), which gives 0xBA3CBE62.
         func_0011A7A0(closing * -0.00072000007f);
         if (Unknown46C0.func_0015EEC0(1) == 0x1A) {
@@ -303,3 +299,12 @@ INCLUDE_ASM("_Unknown/tu_0013E840", func_0013F630);
 
 
 INCLUDE_ASM("_Unknown/tu_0013E840", gainFocus__13cGroundMotioni);
+#ifdef SKIP_ASM
+void cGroundMotion::gainFocus(int previous)
+{
+    Unknown1C0 = 0.0f;
+    Unknown1DC = 0;
+    cGroundMotionState::Unknown08 = 0.0f;
+}
+#endif
+

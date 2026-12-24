@@ -169,7 +169,6 @@ static inline t4Vector axisOf(const t4Matrix& matrix, int row)
 // Unnamed functions this file calls; the anim player ones take the player alone.
 extern "C" {
 void func_00130E40(cLessonMan* man, int arg);
-void func_00136E58(void* scoring, int count);
 void func_00151390(void* player);
 void func_00151438(void* player);
 void func_00151588(void* player);
@@ -243,10 +242,6 @@ void func_0014C0F0(void* player);
 void func_0011DF68(cBoarderHandler* handler);
 void func_0014BF30(void* player, cBxReplayFrame* data);
 void func_0014BF88(void* player, cBxReplayFrame* data);
-// The write and read of the control at 0x710 (cPrewindControl): the symbol list has that class's names on the
-// functions of the control at 0x6A0, so these two stay unnamed.
-void func_0013A2C8(cPrewindControl* control, cBxReplayFrame* data);
-void func_0013A2F0(cPrewindControl* control, cBxReplayFrame* data);
 }
 #endif
 
@@ -733,12 +728,12 @@ void cBoarderHandler::writeToReplayFrame(cBxReplayFrame* data)
     cBumpControl::writeToReplayFrame(data);
     cCruiseControl::writeToReplayFrame(data);
     cFinishLineControl::writeToReplayFrame(data);
-    reinterpret_cast<cPrewindControl*>(static_cast<cGateAnticipateControl*>(this))->writeToReplayFrame(data);
+    cGateAnticipateControl::writeToReplayFrame(data);
     cLandNormalControl::writeToReplayFrame(data);
     cNaturalAirControl::writeToReplayFrame(data);
-    func_0013A2C8(static_cast<cPrewindControl*>(this), data);
+    cPrewindControl::writeToReplayFrame(data);
     cRailSlideControl::writeToReplayFrame(data);
-    reinterpret_cast<cGateAnticipateControl*>(static_cast<cSpinControl*>(this))->writeToReplayFrame(data);
+    cSpinControl::writeToReplayFrame(data);
     cUnknown7E0Control::writeToReplayFrame(data);
     cResetWaitControl::writeToReplayFrame(data);
     short index[2];
@@ -778,12 +773,12 @@ void cBoarderHandler::readFromReplayFrame(cBxReplayFrame* data)
     cBumpControl::readFromReplayFrame(data);
     cCruiseControl::readFromReplayFrame(data);
     cFinishLineControl::readFromReplayFrame(data);
-    reinterpret_cast<cPrewindControl*>(static_cast<cGateAnticipateControl*>(this))->readFromReplayFrame(data);
+    cGateAnticipateControl::readFromReplayFrame(data);
     cLandNormalControl::readFromReplayFrame(data);
     cNaturalAirControl::readFromReplayFrame(data);
-    func_0013A2F0(static_cast<cPrewindControl*>(this), data);
+    cPrewindControl::readFromReplayFrame(data);
     cRailSlideControl::readFromReplayFrame(data);
-    reinterpret_cast<cGateAnticipateControl*>(static_cast<cSpinControl*>(this))->readFromReplayFrame(data);
+    cSpinControl::readFromReplayFrame(data);
     cUnknown7E0Control::readFromReplayFrame(data);
     cResetWaitControl::readFromReplayFrame(data);
     short index[2];
@@ -1389,7 +1384,7 @@ void cBoarder::func_00107798(tPathEventNode* event)
         func_0010A1B8();
     }
     if (event->Type == 0xD && Unknown114 > 0) {
-        func_00136E58(reinterpret_cast<char*>(this) + 0x8370, Unknown114);
+        getScoring()->func_00136E58(Unknown114);
         Unknown114--;
     }
     if (event->Type == 0xC && Unknown418 < 0) {
@@ -1762,8 +1757,6 @@ void cBoarderHandler::func_00109010(int next)
 
 INCLUDE_ASM("ai/boarder", func_00109068__15cBoarderHandleri);
 #ifdef SKIP_ASM
-// cRailSlideMotion::loseFocus is what the symbol list calls the function retail calls here; by its place it is that
-// class's gainFocus.
 void cBoarderHandler::func_00109068(int previous)
 {
     switch (Unknown424) {
@@ -1776,7 +1769,7 @@ void cBoarderHandler::func_00109068(int previous)
         cGroundMotion::gainFocus(previous);
         break;
     case 3:
-        cRailSlideMotion::loseFocus(previous);
+        cRailSlideMotion::gainFocus(previous);
         break;
     case 4:
         break;

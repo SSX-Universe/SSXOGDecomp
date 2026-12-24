@@ -531,10 +531,8 @@ these first when a ported function is a near-match.
 143. **The handler** has a control Tricky lacks at 0x7E0 (`cUnknown7E0Control`), so control numbers from 19 up are
      Tricky's plus 1. Bases: Prewind 0x710, RailSlide 0x730, Spin 0x750, Sit 0x7C0, Getup 0x7D0, WipeOut 0x820,
      Recover 0x830, Lesson 0x840, ResetWait 0x850, bucket node 0x868.
-144. **Names on the wrong class**, to be corrected: the write/read pair at 0x13A800/0x13A828 (named
-     `cPrewindControl`) belongs to GateAnticipate, the pair at 0x13BD80/0x13BDA8 (named `cGateAnticipateControl`) to
-     Spin; Prewind's own pair is 0x13A2C8/0x13A2F0. The function the gain switch calls as
-     `cRailSlideMotion::loseFocus` is by its place `gainFocus`. `func_002023F0` takes the rider.
+144. **The control classes' replay pairs** are at 0x13A2C8 (Prewind), 0x13A800 (GateAnticipate) and 0x13BD80 (Spin);
+     0x140AC8 is `cRailSlideMotion::gainFocus`; `func_002023F0` takes the rider. All corrected on 2026-12-25.
 145. **`names_from_diffs.py --apply` traps**: it can give a name another address already has, rename a function's own
      definition along with a Tricky callee of the same placeholder, and spread a data rename into other units. Read
      its dry run first. `port_tricky_unit.py` can write empty Tricky functions outside `SKIP_ASM`, which shifts the
@@ -556,3 +554,14 @@ these first when a ported function is a near-match.
      0x4), `cFE3DRiderScreen` 23 slots, `cFE3DWidget` 6 (0x24), `cFE3DPopup` 6 (0x40), `cFE3DObject` 10 (0x284).
 149. **Shapes**: a constructor's run of stores comes out rotated, with the last source statement in the delay slot;
      a derived destructor that is only `j base` matches with no destructor declared in the class.
+
+## Added from the rider's controls and trick naming (2026-12-25)
+
+150. **The rider's commands** (`src/ai/boardercmd.h`): cruise has 8 flag bits before the sticks, prewind three sticks
+     from bit 4, wipe-out two sticks from bit 1. The controls read a single bit with an arithmetic shift,
+     `(*(const int*)cmd >> n) & 1`, not an unsigned bitfield. `tBoarderValue::update` has `ASSERT(Y >= 0.0f)`.
+151. **Still to correct**: virtual calls at vtable offsets 0x78 and 0x88 pass no argument (`boarder.h` declares some);
+     the rider word at 0x170 is an int or enum; the roster entry has a word at 0x28 (which foot is forward) where
+     `gamedata.h` has `Unknown20[2]`; `riderscore.h` needs this game's `cAIUnknown5820`, now declared inside
+     `_Unknown/tu_001367F8.cpp`; `src/main/lessonman.h` is Tricky's layout. The functions at 0x1110F0-0x112008 are
+     `cBoarder` members.

@@ -39,8 +39,12 @@ struct tPlayerState {
 
 // This game's layout of the human player's rider handler, as far as used here (SSX Tricky's cPlayer; its header
 // isn't written for this game).
+float func_00218328(float angle); // the cosine
+
 class cPlayer {
 public:
+    void func_001354F0();
+    bool func_001355D0(int type, float ahead);
     void func_00135668(const t4Vector& position, const t4Vector& a, const t4Vector& b);
     void func_001356F8(float amount);
     void update();
@@ -559,6 +563,23 @@ void cPlayer::func_00134C40(cInput* input)
 #endif
 
 INCLUDE_ASM("_Unknown/tu_001335A8", func_001354F0__7cPlayer);
+#ifdef SKIP_ASM
+// 98.0%: the two registers of the last sum are the other way round.
+// Speeds the player up when a rival is ahead of him.
+void cPlayer::func_001354F0()
+{
+    float value = 1.0f;
+    if (Rider->Unknown100 >= 0) {
+        tAIUnknownSlot* slot = &Rider->Slots[Rider->Unknown100];
+        ASSERT(Rider->Unknown104 < Rider->Unknown108);
+        float ahead = slot->Unknown00 * func_00218328(slot->Unknown04 - Rider->Unknown370 + 3.1415927f);
+        if (ahead < Rider->Unknown104) {
+            value = ((ahead - Rider->Unknown104) / Rider->Unknown104 + value) * 1.1792631f;
+        }
+    }
+    Rider->func_001099B0(bracket(1.0f, value, 1.1657194f));
+}
+#endif
 #if 0 // SSX Tricky's source: does not compile against this game's headers yet
 // Descriptive name: a value kept inside a range, as in tu_0015F060.cpp and ai/computer.cpp.
 static inline float clamp(float value, float low, float high)
@@ -582,6 +603,21 @@ void cPlayer::func_001354F0()
 #endif
 
 INCLUDE_ASM("_Unknown/tu_001335A8", func_001355D0__7cPlayerif);
+#ifdef SKIP_ASM
+// Whether an event of the given type lies ahead on the player's AI path.
+bool cPlayer::func_001355D0(int type, float ahead)
+{
+    tPathEventNode** list;
+    int typeMask = 0;
+    int count = Rider->Unknown57A4->getEventsInRange(Rider->Unknown340, Rider->Unknown344 + ahead, &list, &typeMask, 0);
+    for (int i = 0; i < count; i++) {
+        if (*reinterpret_cast<int*>(list[i]) == type) {
+            return true;
+        }
+    }
+    return false;
+}
+#endif
 #if 0 // SSX Tricky's source: does not compile against this game's headers yet
 bool cPlayer::func_001355D0(int type, float distance)
 {

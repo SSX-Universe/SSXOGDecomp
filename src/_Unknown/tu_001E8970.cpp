@@ -119,7 +119,11 @@ struct tUnknown1E9CD8 {
 extern "C" {
 void func_001689B8(void*, int);
 }
-extern "C" void func_00104FA8(void* rider);
+// ai/boarder's rider: only what is called here (ai/boarder.h has the class).
+class cBoarder {
+public:
+    void func_00104FA8();
+};
 extern void* D_002BBD20[];
 #endif
 
@@ -387,7 +391,7 @@ void tUnknown1E8970::func_001E9AE8(int index)
     }
     if ((*reinterpret_cast<unsigned int*>(&Flags) >> 2) & 1) {
         if (table->Unknown6580) {
-            func_00104FA8(rider);
+            reinterpret_cast<cBoarder*>(rider)->func_00104FA8();
         }
     }
     func_001E8A90(slot);

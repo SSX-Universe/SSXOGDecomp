@@ -190,8 +190,18 @@ public:
     void func_0014C2A8();
     void func_0014C2B8();
     void func_0014D928(int arg); // empty
+    // This game's functions (_Unknown/tu_0012F290).
+    void func_0012FF48(int state); // asks for a state
+    void func_00130D50();
+    void func_00130DB8();
+    void func_00130E50();
+    void func_00130E70();
+    void func_00130ED0();
+    int func_001316F0(int id);
+    int func_00131A18();
+    void func_00131A28();
+    void func_00131A30();
     void func_0014D930();
-    void func_00130E50(); // _Unknown/tu_0012F290
     void func_0014D948();
     void func_0014D9C8();
     void func_0014DA38();

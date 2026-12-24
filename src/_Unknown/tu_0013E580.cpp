@@ -3,32 +3,33 @@
 #include "ai/boarderhandler.h"
 #include "ui/overlaycolours.h"
 #include "bxassert.h"
+#include "ai/riderplayer.h"
 #endif
 
 INCLUDE_ASM("_Unknown/tu_0013E580", gainFocus__15cWipeOutControli);
 #ifdef SKIP_ASM
-// 91.5%: 2 rows differ only in constants or offsets, 1 row differs in code (44 bytes for 48); the control classes
-//   and the rider in src/ai/ still have SSX Tricky's layout.
+// 91.5%: retail calls the virtual at vtable offset 0x88 (boarder.h has func_0010DB80 at 0x98) with no argument.
 void cWipeOutControl::gainFocus(int previous)
 {
     func_0010DB80();
 }
 #endif
 
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// SSX Tricky's update__15cWipeOutControlRC11tControlCmd (_Unknown/tu_00108110): no function of this game is paired with it
+INCLUDE_ASM("_Unknown/tu_0013E580", update__15cWipeOutControlRC11tControlCmd);
 #ifdef SKIP_ASM
 void cWipeOutControl::update(const tControlCmd& cmd)
 {
+    float second = cmd.WipeOutCmd.getUnknown1();
+    float first = cmd.WipeOutCmd.getUnknown7();
+    cWipeOutMotion& motion = *Unknown5AE0;
+    motion.cWipeoutMotionState::Unknown14 = first;
+    motion.cWipeoutMotionState::Unknown18 = second;
     if (cmd.CruiseCmd.Reset || !Unknown290) {
         Unknown304 = !cmd.CruiseCmd.Reset;
-        func_00118F10(101.46069f);
+        func_00107070(101.46069f);
     }
 }
 #endif
-#endif
-
-INCLUDE_ASM("_Unknown/tu_0013E580", update__15cWipeOutControlRC11tControlCmd);
 
 INCLUDE_ASM("_Unknown/tu_0013E580", loseFocus__15cWipeOutControli);
 #ifdef SKIP_ASM
@@ -39,15 +40,13 @@ void cWipeOutControl::loseFocus(int next)
 
 INCLUDE_ASM("_Unknown/tu_0013E580", update__22cWipeOutRecoverControlRC11tControlCmd);
 #ifdef SKIP_ASM
-// 84.5%: 3 rows differ only in constants or offsets, 3 rows differ in registers, 6 rows differ in symbols, 8 rows
-//   differ in code (216 bytes for 200); the control classes and the rider in src/ai/ still have SSX Tricky's layout.
 void cWipeOutRecoverControl::update(const tControlCmd& cmd)
 {
-    int id = Unknown46C0.func_001512F0(0);
-    if (id == 0x1FF || id == 0x221) {
+    int anim = reinterpret_cast<cUnknown151980*>(Unknown6CF4)->Unknown08;
+    if (anim == 0x34 || anim == 0x50) {
         func_0010B330(3);
         func_0010B340(2);
-    } else if (id == 0x202) {
+    } else if (anim == 0x37) {
         func_0010B330(5);
         func_0010B340(2);
     }
@@ -58,16 +57,15 @@ void cWipeOutRecoverControl::update(const tControlCmd& cmd)
 }
 #endif
 
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// SSX Tricky's loseFocus__22cWipeOutRecoverControli (_Unknown/tu_00108110): no function of this game is paired with it
+INCLUDE_ASM("_Unknown/tu_0013E580", loseFocus__22cWipeOutRecoverControli);
 #ifdef SKIP_ASM
 void cWipeOutRecoverControl::loseFocus(int next)
 {
-    func_0011F3F8(1);
+    Unknown214.clear();
+    Unknown208.clear();
+    Unknown1FC.clear();
+    Unknown244.clear();
 }
 #endif
-#endif
-
-INCLUDE_ASM("_Unknown/tu_0013E580", loseFocus__22cWipeOutRecoverControli);
 
 INCLUDE_ASM("_Unknown/tu_0013E580", func_0013E758);
