@@ -28,10 +28,6 @@ extern int D_002C46B8;
 extern float D_002C46BC;
 extern float D_002C46C0;
 
-// The camera director as _Unknown/tu_0013A380 declares what func_0015DA00 takes: it is the camera.
-class cUnknownDirector;
-void func_0015DA00(cUnknownDirector* director, const char* name);
-
 // The C library's string functions under the names retail's symbols have.
 extern "C" char* libc__strcpy_newlib_(char* out, const char* text);
 extern "C" int libc__strcmp(const char* a, const char* b);
@@ -582,21 +578,20 @@ void cBxCamera::func_0015D8D0()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015DA00__FP16cUnknownDirectorPCc);
+INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015DA00__9cBxCameraPCc);
 #ifdef SKIP_ASM
 // Starts the camera script of the name.
-void func_0015DA00(cUnknownDirector* director, const char* name)
+void cBxCamera::func_0015DA00(const char* name)
 {
-    cBxCamera* camera = reinterpret_cast<cBxCamera*>(director);
-    camera->func_0015D890();
-    camera->func_0015EA60();
-    camera->Unknown00C = 0;
-    camera->Unknown020 = 0.0f;
-    camera->Unknown038 = 0;
-    camera->Unknown420 = 0;
-    camera->Unknown034 = 1;
-    camera->func_0015DA98(name);
-    camera->Unknown048 = 0;
+    func_0015D890();
+    func_0015EA60();
+    Unknown00C = 0;
+    Unknown020 = 0.0f;
+    Unknown038 = 0;
+    Unknown420 = 0;
+    Unknown034 = 1;
+    func_0015DA98(name);
+    Unknown048 = 0;
 }
 #endif
 

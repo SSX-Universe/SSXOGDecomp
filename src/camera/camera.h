@@ -300,6 +300,7 @@ public:
     void func_0015D7B8(const char* name, float value, int arg);
     void func_0015D890();
     void func_0015D8D0();
+    void func_0015DA00(const char* name); // starts the camera script of the name
     void func_0015DA98(const char* name);
     void func_0015DB48();
     void func_0015E500(tCamDirectorCue* cue);

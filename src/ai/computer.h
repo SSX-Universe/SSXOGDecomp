@@ -141,6 +141,8 @@ public:
     void func_00121C00();
     void func_0011F270(tComputerInput* input);
     void func_0011F4A8(tComputerInput* input);
+    void func_0011F620(tComputerInput* input);
+    void func_0011F940(tComputerInput* input);
     void func_00121CB0();
     virtual void writeToReplayFrame(cBxReplayFrame* data);
     virtual void readFromReplayFrame(cBxReplayFrame* data);

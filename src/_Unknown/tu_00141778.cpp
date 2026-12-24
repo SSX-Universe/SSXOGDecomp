@@ -74,8 +74,6 @@ static inline const tAIUnknown24* getSurface(const cAIUnknown24* table, int surf
     return &table->Unknown000[surface];
 }
 tquat func_00217F58(const tquat& from, const tquat& to, float amount);
-void func_0010F4D8(cBoarder* rider) asm("func_0010F4D8");
-int func_00110940(cBoarder* rider) asm("func_00110940");
 
 // The inverse rotation in line, the form this game's tquat::xform has (math/quat.h's invxform calls out of line).
 static inline t4Vector unrotate(const tquat& q, const t4Vector& v)
@@ -210,8 +208,8 @@ void cWipeOutMotion::resolve()
             return;
         }
         Unknown470.setSphMask(D_0031D310);
-        func_0010F4D8(this);
-        func_00110940(this);
+        func_0010F4D8();
+        func_00110940();
         Unknown470.setSphMask(0xFFFFFFFF);
     } else {
         bool damped = true;
@@ -859,8 +857,8 @@ void cWipeOutRecoverMotion::resolve()
     Unknown170 = func_00217F58(Unknown170, rotation, 1.0f / 12.0f);
     func_00112BD8();
     Unknown470.setSphMask(D_0031D310);
-    func_0010F4D8(this);
-    func_00110940(this);
+    func_0010F4D8();
+    func_00110940();
     Unknown470.setSphMask(0xFFFFFFFF);
 }
 #endif

@@ -18,8 +18,6 @@ tquat func_00217F58(const tquat& from, const tquat& to, float amount);
 void func_00150460(cUnknown151980* player);
 extern "C" int func_0021C970(cObjUnknown346488* table, const t4Vector& position, const t4Vector& direction,
                              tIntersectInfo* info);
-void func_0010F4D8(cBoarder* rider) asm("func_0010F4D8");
-int func_00110940(cBoarder* rider) asm("func_00110940");
 #endif
 
 #if 0 // SSX Tricky's source: does not compile against this game's headers yet
@@ -158,8 +156,8 @@ void cRailSlideMotion::resolve()
         func_0010B330(0x13);
     } else {
         Unknown470.setSphMask(3);
-        func_0010F4D8(this);
-        func_00110940(this);
+        func_0010F4D8();
+        func_00110940();
         Unknown470.setSphMask(0xFFFFFFFF);
     }
 }

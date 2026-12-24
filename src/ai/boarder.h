@@ -44,6 +44,17 @@ public:
     void func_001071F0(float height); // back to the AI path
     // The functions of the units at 0x1100D8-0x115308.
     void func_001100D8(const t4Vector& direction);
+    void func_0010E6D8();
+    // One rider pushing against another; true when it knocks this one over.
+    int func_0010EE48(cBoarder* other, tAIUnknownSlot* slot, const t4Vector& direction, float impulse);
+    void func_0010F278(const t4Vector& normal, int flag);
+    void func_0010F4D8();
+    void func_0010FC30(const struct tIntersectInfo& info);
+    void func_0010FE48(struct tInstanceRecord* inst, const struct tRiderFrame& hit, const struct tIntersectInfo& info,
+                       float depth);
+    void func_00110148();
+    int func_00110940();
+    void func_00110CB0(const struct tRiderFrame& hit, const t4Vector& normal, float speed);
     void func_00110E58();
     void func_00110EA8(const t4Vector& offset);
     void func_001110F0(float turn);
@@ -52,6 +63,7 @@ public:
     void func_001112F8(float value);
     void func_00111360(float value);
     void func_00111500();
+    int func_00111670(int hold, int trick); // the grab trick held on the pad
     void func_00111AF8(int first, int second);
     void func_00111C18();
     void func_00111D30();
@@ -61,6 +73,9 @@ public:
     void func_00112008(float value);
     bool func_001125E8();
     void func_00112980();
+    void func_00113180();
+    void func_00114270(t4Matrix& matrix);
+    bool func_00114F78(const t4Vector& normal, float& angle, float& turn);
     void func_001129E8(const t4Vector& axis, float angle);
     void func_00112BD8(); // not written
     void func_00113040();

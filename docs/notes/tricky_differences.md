@@ -607,8 +607,8 @@ these first when a ported function is a near-match.
 163. **An override's placeholder name carries the base function's address**, so renaming a stub by the address in the
      compiled symbol can put it on the wrong stub: go by the stub's own address.
 164. **`cBxCamera` is the camera director** (`src/camera/camera.h`: 0xFA0 bytes, vtable pointer at 0xF9C, 16 kept shots
-     at 0x4CC, three lists of 14 targets at 0xA4C). `func_0015DA00` still takes `cUnknownDirector*`; make it a member
-     and update its callers in `ai/ai` and `_Unknown/tu_0013A380`.
+     at 0x4CC, three lists of 14 targets at 0xA4C). `func_0015DA00` is its member; its callers need the camera in a
+     local first (`cBxCamera* camera = ...; camera->func_0015DA00(...)`), one expression loses their match.
 
 ## Added from the HUD, overlays and memory card, second pass (2026-12-25)
 
@@ -667,3 +667,13 @@ these first when a ported function is a near-match.
 179. **Shapes**: where retail reloads a virtual base pointer at every use, call through the derived object, not a local
      pointer to the base; a jump table that starts at 0 with a default target needs an explicit `case 0: break;`.
      State and input logic matches much sooner than drawing code.
+
+## Added from the rider's largest functions (2026-12-25)
+
+180. **Name the vtables** (`_vt$...` in `config/symbol_addrs.txt`): a constructor or destructor that stores `D_002A...`
+     vtables can't match until they are named. Naming 31 made the 4464-byte handler constructor match.
+181. **Reading shapes**: an empty countdown loop before vtable stores is a member array with an empty inline
+     constructor; an instance compared with 0xFFFF0000 is a `tInstanceId`; an inline wrapper that ends in a call is
+     not inlined, so it can't be used to force argument order.
+182. **Tricky has closer drafts than the pairing shows**: its `func_00125088`, `func_00123FC8`, `func_0012B340` and
+     `func_001284E0` are this game's 0x10F4D8, 0x10E6D8, 0x1148C8 and 0x112008. Look by what a function does, too.

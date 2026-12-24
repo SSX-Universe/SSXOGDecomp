@@ -24,9 +24,6 @@
 #endif
 
 #ifdef SKIP_ASM
-void func_00110148(cBoarder* rider) asm("func_00110148");
-void func_0010F4D8(cBoarder* rider) asm("func_0010F4D8");
-extern "C" int func_00114F78(cBoarder* rider, const t4Vector& normal, float* angle, float* turn);
 extern "C" float func_001377D0(cAIUnknown5820* scoring, int which, bool fakie, bool steep);
 
 // The surface's record (descriptive name); the assert leaves a lone sltiu.
@@ -98,8 +95,8 @@ void cAirMotion::resolve()
         }
     }
     if (inAir) {
-        func_00110148(this);
-        func_0010F4D8(this);
+        func_00110148();
+        func_0010F4D8();
         Unknown470.setSphMask(0xCF);
         cWorldBoarder test(&Unknown470, false);
         float hit = func_0021E000(&D_00299CC8, &test, &info, 0);
@@ -147,7 +144,7 @@ void cAirMotion::resolve()
         func_00107A50(closing * -0.00072000007f);
         float first;
         float second;
-        if (func_00114F78(this, Unknown2A0, &first, &second)) {
+        if (func_00114F78(Unknown2A0, first, second)) {
             Unknown798 = -closing;
             bool fakie = Unknown1B4 != reinterpret_cast<tRiderEntryView*>(Unknown464)->Unknown28;
             if (EA::Math::fAbs(first) > 1.57079637f) {

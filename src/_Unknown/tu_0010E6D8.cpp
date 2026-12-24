@@ -11,23 +11,503 @@
 #include "bxassert.h"
 
 // The animation mixer at 0x20 of the player (_Unknown/tu_001493F0).
+#include "math/quat.h"
+#include "_Unknown/tu_00257DC0.h"
+#include "object/counternode.h"
+#include "object/rigidbody.h"
+#include "intersect/bxtree.h"
+tInstanceRecord* func_002237F8(cObjUnknown346488* table, tInstanceId ref);
+extern cObjUnknown346488 D_00299CC8;
+#include "ai/riderscore.h"
+
+extern "C" int func_0021C970(cObjUnknown346488* table, const t4Vector& position, const t4Vector& direction,
+                             tIntersectInfo* info);
+extern "C" float func_001377D0(cAIUnknown5820* scoring, int which, int fakie, int steep);
+// A row of a matrix copied component by component (descriptive name).
+static inline t4Vector axisOf(const t4Matrix& matrix, int row)
+{
+    return t4Vector(matrix.Rows[row].Vector.X, matrix.Rows[row].Vector.Y, matrix.Rows[row].Vector.Z,
+                    matrix.Rows[row].Vector.W);
+}
+// What this file reads of a rider's entry.
+struct tUnitEntry {
+    char Unknown00[0x12];
+    unsigned char Unknown12;
+    char Unknown13[0x15];
+    int Unknown28;
+    char Unknown2C[0x1C];
+    float Unknown48;
+};
+extern "C" int func_00150F70(cUnknown151980* self, int kind);
+// The tick of the race, from the AI manager (the game asked with its check).
+static inline int getTick() { return reinterpret_cast<const int*>(D_002852F8.getGame()->Unknown1C)[0x18 / 4]; }
+// The part of the settings object that the mode is in (D_0027A598 + 0x1278).
+struct tUnitSettings {
+    char Unknown000[0x278];
+    int Mode;
+};
+extern tUnitSettings D_0027B810;
+// What the rider keeps about a blow (boarder.cpp's copy goes to the handler).
+struct tRiderFrame {
+    t4vect Rows[3];
+    float Unknown30;
+};
+// What this file reads of an object of the course, and of the node that moves it.
+struct tUnitNode {
+    char Unknown00[8];
+    virtual int func_1();
+    virtual int func_2();
+    virtual int func_3();
+    virtual int func_4();
+    virtual int func_5();
+    virtual int func_6();
+    virtual int func_7();
+    virtual int func_8();
+    virtual int func_9();
+    virtual int func_10();
+};
+struct tUnitInstance {
+    char Unknown000[0xE8];
+    int Unknown0E8; // flags
+
+    float Unknown0EC; // the mass, 0 for one that can't move
+    char Unknown0F0[8];
+    float Unknown0F8; // how much it gives back
+    char Unknown0FC[2];
+    short Unknown0FE;
+    tUnitNode* Unknown100;
+};
+// A node of the broad phase as far as the rider asks it (its eleventh virtual gives its instance).
+struct tUnitSortNode {
+    char Unknown00[8];
+    virtual void func_1();
+    virtual void func_2();
+    virtual void func_3();
+    virtual void func_4();
+    virtual void func_5();
+    virtual void func_6();
+    virtual void func_7();
+    virtual void func_8();
+    virtual void func_9();
+    virtual void func_10();
+    virtual tInstanceRecord* func_11();
+};
+class cRollerNode {
+public:
+    void func_001261F8(cBoarder* rider);
+};
+void func_00122E10(tInstanceRecord* inst, tScriptRider* rider, const tScriptPose* start, const tScriptPose* end);
+// The value of the handler's control at 0x610 that the stumble sets.
+struct tStumbleValue {
+    char Unknown00[8];
+    float Unknown08;
+    float Unknown0C;
+};
+static inline tStumbleValue* stumbleOf(cBoarderHandler* handler)
+{
+    return reinterpret_cast<tStumbleValue*>(reinterpret_cast<char*>(handler) + 0x610);
+}
+static inline float clampTurn(float value, float low, float high)
+{
+    return value < low ? low : (high < value ? high : value);
+}
+extern float D_002A8728[5];
+unsigned int func_002109E0();
+
 class cUnknown148998 {
 public:
     void func_00148760(float value);
 };
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0010E6D8", func_0010E6D8);
+INCLUDE_ASM("_Unknown/tu_0010E6D8", func_0010E6D8__8cBoarder);
+#ifdef SKIP_ASM
+// 97% (16 bytes short): retail keeps two of the punch's constants in saved registers through the second loop
+// The rider against the others: the bodies are pushed apart and knock each other about, and a punch thrown at a
+// rider within reach lands.
+void cBoarder::func_0010E6D8()
+{
+    t4Vector direction;
+    t4Vector position;
+    t4Vector normal;
+    cBroadPhaseBox* box = &Unknown700;
+    for (cBroadPhasePair* pair = box->Pairs; pair; pair = pair->Next[pair->func_00111098(box)]) {
+        cBxSortObjNode* node = pair->getOtherChecked(box)->Owner;
+        if (reinterpret_cast<const int*>(node)[0x14 / 4] != 0x1A) {
+            continue;
+        }
+        cBoarder* other = static_cast<cBoarderHandler*>(node);
+        tAIUnknownSlot* theirs = &other->Slots[Unknown460];
+        tAIUnknownSlot* mine = &Slots[other->Unknown460];
+        if (!Unknown470.IsRiderCollision(other->Unknown470, direction, position)) {
+            continue;
+        }
+        if (func_0010A100()) {
+            if (!other->func_0010A100()) {
+                other->func_00110EA8(direction);
+                other->Unknown140 += direction;
+            }
+        } else if (other->func_0010A100()) {
+            func_00110EA8(-direction);
+            Unknown140 -= direction;
+        } else {
+            direction *= 0.55f;
+            func_00110EA8(-direction);
+            Unknown140 -= direction;
+            other->func_00110EA8(direction);
+            other->Unknown140 += direction;
+        }
+        if (mine->Unknown08 <= getTick() - 3) {
+            mine->Unknown08 = getTick();
+            theirs->Unknown08 = getTick();
+            float mass = func_0010A030();
+            float otherMass = other->func_0010A030();
+            if (func_0010A100()) {
+                mass = 1e30f;
+            }
+            if (other->func_0010A100()) {
+                otherMass = 1e30f;
+            }
+            normal = !direction;
+            float impulse = (other->Unknown150 * normal - Unknown150 * normal) / (mass + otherMass);
+            int fell = func_0010EE48(other, mine, normal, otherMass * impulse);
+            int otherFell = other->func_0010EE48(this, theirs, normal, -mass * impulse);
+            if (otherFell && !fell) {
+                mine->Unknown0C++;
+                if (static_cast<unsigned int>(Unknown424 - MS_Wipeout) >= 2) {
+                    func_0010AF08();
+                    other->func_0010AEF0();
+                }
+            } else if (fell && !otherFell) {
+                theirs->Unknown0C++;
+                if (static_cast<unsigned int>(other->Unknown424 - MS_Wipeout) >= 2) {
+                    other->func_0010AF08();
+                    func_0010AEF0();
+                }
+            } else if (fell && otherFell) {
+                other->func_00107CB0(other->getScoring()->func_00137A48(false));
+                func_00107CB0(getScoring()->func_00137A48(false));
+            }
+            D_002C56E8->func_001FE1A8(this, other);
+        }
+    }
 
-INCLUDE_ASM("_Unknown/tu_0010E6D8", func_0010EE48);
+    int count = reinterpret_cast<const int*>(D_002852F8.getGame()->Unknown1C)[0x8C / 4];
+    for (int i = 0; i < count; i++) {
+        if (i == Unknown460) {
+            continue;
+        }
+        cBoarder* other = D_002852F8.getGame()->func_00189B78(i);
+        tAIUnknownSlot* mine = &Slots[i];
+        tAIUnknownSlot* theirs = &other->Slots[Unknown460];
+        if (theirs->Unknown08 == getTick()) {
+            continue;
+        }
+        if (static_cast<unsigned int>(Unknown1E0 - 2) >= 2) {
+            continue;
+        }
+        if (reinterpret_cast<const tUnitEntry*>(Unknown464)->Unknown48 * 158.32506f < mine->Unknown00) {
+            continue;
+        }
+        if (150.0f < EA::Math::fAbs(Unknown140.Vector.Z - other->Unknown140.Vector.Z)) {
+            continue;
+        }
+        if (getTick() - 3 < mine->Unknown08) {
+            continue;
+        }
+        if (!func_00150F70(reinterpret_cast<cUnknown151980*>(Unknown6CF4), 1) ||
+            func_00150F70(reinterpret_cast<cUnknown151980*>(Unknown6CF4), 2)) {
+            continue;
+        }
+        float angle = minradian(mine->Unknown04 - Unknown1B0);
+        if (Unknown1E0 == 3) {
+            angle = -angle;
+        }
+        if (!(0.26043791f < angle && angle < 2.5065284f)) {
+            continue;
+        }
+        float mass = func_0010A030();
+        float otherMass = other->func_0010A030();
+        normal = !(other->Unknown140 - Unknown140);
+        float reach = 108.58082f;
+        if (D_0027B810.Mode == 0) {
+            reach = 249.59549f;
+        }
+        t4Vector push = 7.1016445f * normal;
+        float impulse = reach + push * (other->Unknown150 - Unknown150) * mass / (mass + otherMass);
+        if (impulse > 0.0f) {
+            float strength = reinterpret_cast<const tUnitEntry*>(Unknown464)->Unknown12 * 0.73993200f *
+                                 0.003921569f +
+                             0.54663557f;
+            if (other->func_0010EE48(this, theirs, normal, impulse * strength)) {
+                func_0010AF08();
+                other->func_0010AEF0();
+            }
+            D_002C56E8->Punch(this, other);
+            D_002C56E8->func_001F1A90(other);
+            theirs->Unknown08 = getTick();
+            mine->Unknown08 = getTick();
+            mine->Unknown0C++;
+        }
+    }
+}
+#endif
 
-INCLUDE_ASM("_Unknown/tu_0010E6D8", func_0010F278);
+INCLUDE_ASM("_Unknown/tu_0010E6D8", func_0010EE48__8cBoarderP8cBoarderP14tAIUnknownSlotRC8t4Vectorf);
+#ifdef SKIP_ASM
+// One rider against another: pushes this one away, and by how hard knocks him down or makes him stumble.
+int cBoarder::func_0010EE48(cBoarder* other, tAIUnknownSlot* slot, const t4Vector& direction, float impulse)
+{
+    float turn = minradian(Unknown1B0 - slot->Unknown04);
+    float hardness = EA::Math::fAbs(impulse);
+    if (impulse < 0.0f) {
+        impulse = -500.0f < impulse ? impulse : -500.0f;
+    } else {
+        impulse = impulse < 500.0f ? impulse : 500.0f;
+    }
+    float into = (direction * Unknown2A0) * impulse;
+    if (1000.0f < hardness && Unknown424 == MS_Ground && EA::Math::fAbs(turn) < 0.7853982f && into > 0.0f) {
+        Unknown1C8 = 1.0f;
+        func_00112008(0.0f);
+        func_0010B340(1);
+        func_0010B330(0xD);
+        return 0;
+    }
+    t4Vector push;
+    if (Unknown424 == MS_Air) {
+        push = direction * impulse;
+    } else {
+        push = !(direction - Unknown2A0 * (direction * Unknown2A0)) * impulse;
+    }
+    Unknown150 += push;
+    Unknown160 = ~Unknown150;
+    func_00107A50(impulse * 0.0012f);
+    if (static_cast<unsigned int>(Unknown424 - MS_Wipeout) < 2) {
+        return 0;
+    }
+    if (Unknown424 == MS_Air && into > 0.0f) {
+        hardness = 0.0f;
+    }
+    float limit = D_0027B810.Mode == 0 ? 530.50287f : 721.13147f;
+    if (limit < hardness || Unknown424 == MS_Railslide) {
+        tRiderFrame hit;
+        hit.Rows[0] = Unknown140 + direction * slot->Unknown00;
+        hit.Rows[1] = !Unknown150;
+        hit.Rows[2] = direction;
+        hit.Unknown30 = impulse;
+        func_0010A088(&hit);
+        return 1;
+    }
+    if (165.02005f < hardness) {
+        func_0010F278(direction, 0);
+        D_002C56E8->func_001F2550(this, impulse * 0.0012f);
+    }
+    return 0;
+}
+#endif
 
-INCLUDE_ASM("_Unknown/tu_0010E6D8", func_0010F4D8);
+INCLUDE_ASM("_Unknown/tu_0010E6D8", func_0010F278__8cBoarderRC8t4Vectori);
+#ifdef SKIP_ASM
+// Plays the stumble that fits the side the blow came from.
+void cBoarder::func_0010F278(const t4Vector& normal, int flag)
+{
+    if (Unknown428 != 2 && !flag) {
+        func_00107CB0(-0.0150390398f);
+    }
+    if (Unknown428 == 3 || Unknown428 == 0xE) {
+        if (Unknown180 * normal > 0.70710701f) {
+            func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x74, 0, 5);
+        } else if (Unknown180 * normal < -0.70710701f) {
+            func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x73, 0, 5);
+        } else {
+            float side = Unknown190 * normal;
+            int isSlow = 0;
+            if (Unknown160 < 2500.0f) {
+                isSlow = (func_002109E0() & 1) ^ 1;
+            }
+            if (Unknown1B4) {
+                side = -side;
+            }
+            if (side < 0.0f) {
+                if (isSlow) {
+                    if (Unknown420 == 2) {
+                        float height = D_002A8728[func_002109E0() % 5];
+                        tStumbleValue* value = stumbleOf(Unknown5AE0);
+                        value->Unknown08 = height;
+                        value->Unknown0C = 0.0f;
+                    }
+                    func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x78, 0, 5);
+                } else {
+                    func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x76, 0, 5);
+                }
+            } else if (isSlow) {
+                float height = D_002A8728[func_002109E0() % 5];
+                tStumbleValue* value = stumbleOf(Unknown5AE0);
+                value->Unknown08 = height;
+                value->Unknown0C = 0.0f;
+                func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x77, 0, 5);
+            } else {
+                func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x75, 0, 5);
+            }
+        }
+        func_0010B330(2);
+    }
+}
+#endif
 
-INCLUDE_ASM("_Unknown/tu_0010E6D8", func_0010FC30);
+INCLUDE_ASM("_Unknown/tu_0010E6D8", func_0010F4D8__8cBoarder);
+#ifdef SKIP_ASM
+// 85% (8 bytes short): the saved registers are shared out differently, and retail tests the node's type as a switch
+// does (as Tricky's func_00125088 has it; our switch comes out at 63%)
+// What the rider's body runs into: the course's objects without a surface type, and the other boxes of the broad phase
+// that his box overlaps (bodies that roll, and nodes that test for themselves).
+// behaviour_diff: retail tests the type with slti 0x100/0x104 where ours makes one range test, and reads the
+// inverse inertia through kept addresses; same behaviour.
+void cBoarder::func_0010F4D8()
+{
+    {
+        tIntersectInfo info;
+        cWorldBoarder test(&Unknown470, true);
+        test.setUnknown2F0(1);
+        float depth = func_0021E828(&D_00299CC8, &test, &info);
+        if (depth >= 0.0f) {
+            if (Unknown424 == MS_Ground) {
+                info.Inorm = !(info.Inorm - (info.Inorm * Unknown2A0) * Unknown2A0);
+            }
+            float speed = -info.Inorm * Unknown150;
+            tInstanceRecord* inst = func_002237F8(&D_00299CC8, reinterpret_cast<tInstanceId&>(info.Inst));
+            tRiderFrame hit;
+            hit.Rows[0] = info.Ipos;
+            hit.Rows[1] = !Unknown150;
+            hit.Rows[2] = info.Inorm;
+            hit.Unknown30 = speed;
+            func_00122E10(inst, reinterpret_cast<tScriptRider*>(this), reinterpret_cast<tScriptPose*>(&hit),
+                          reinterpret_cast<tScriptPose*>(&info));
+            if (reinterpret_cast<const tUnitInstance*>(inst)->Unknown0E8 & 0x80) {
+                func_0010FE48(inst, hit, info, depth);
+            }
+            D_002C56E8->func_001FEDD0(this, inst);
+        }
+    }
+    cBroadPhaseBox* box = &Unknown700;
+    for (cBroadPhasePair* pair = box->Pairs; pair; pair = pair->Next[pair->func_00111098(box)]) {
+        tUnitSortNode* node = reinterpret_cast<tUnitSortNode*>(pair->getOtherChecked(box)->Owner);
+        tInstanceRecord* inst = node->func_11();
+        int type = reinterpret_cast<const int*>(node)[0x14 / 4];
+        if (type == 0) {
+            t4Vector normal;
+            t4Vector point;
+            cRigidBody* body = reinterpret_cast<cRigidBody*>(reinterpret_cast<char*>(node) + 0x30);
+            if (reinterpret_cast<bxSphereTree*>(reinterpret_cast<char*>(node) + 0x150)
+                    ->IsRiderTreeCollision(&Unknown470, normal, point)) {
+                tRiderFrame hit;
+                hit.Rows[0] = point;
+                hit.Rows[1] = !Unknown150;
+                hit.Rows[2] = !normal;
+                t4Vector& along = reinterpret_cast<t4Vector&>(hit.Rows[2]);
+                hit.Unknown30 = along * (Unknown150 - (body->Vel + body->AngVel % (point - body->Pose.P)));
+                float speed = along * Unknown150;
+                if (speed > 0.0f) {
+                    func_00110CB0(hit, along, speed);
+                }
+                if (hit.Unknown30 < 0.0f) {
+                    float closing = hit.Unknown30 * 1.3f;
+                    t4Vector arm = point - body->Pose.P;
+                    float impulse =
+                        closing / (along * t4Vector(body->InvMOI * t3Vector(asVector3(arm % along)) % asVector3(arm),
+                                                    0.0f) +
+                                   body->getInvM() + 1.0f / func_0010A030());
+                    body->applyImpulse(arm, impulse * along);
+                    reinterpret_cast<cRollerNode*>(node)->func_001261F8(this);
+                }
+            }
+        } else if (type >= 0 && type < 0x104 && type >= 0x100) {
+            if (reinterpret_cast<const tUnitInstance*>(inst)->Unknown0FE == -1) {
+                tIntersectInfo info;
+                cWorldBoarder test(&Unknown470, true);
+                float depth = reinterpret_cast<cControllerNode*>(node)->func_001223C8(&test, &info);
+                if (depth > 0.0f) {
+                    tRiderFrame hit;
+                    hit.Rows[0] = info.Ipos;
+                    hit.Rows[1] = !Unknown150;
+                    hit.Rows[2] = info.Inorm;
+                    hit.Unknown30 = info.Inorm * Unknown150;
+                    func_00122E10(inst, reinterpret_cast<tScriptRider*>(this), reinterpret_cast<tScriptPose*>(&hit),
+                                  reinterpret_cast<tScriptPose*>(&info));
+                    if (reinterpret_cast<const tUnitInstance*>(inst)->Unknown0E8 & 0x80) {
+                        func_0010FE48(inst, hit, info, depth);
+                        D_002C56E8->func_001FEDD0(this, inst);
+                    }
+                }
+            }
+        }
+    }
+}
+#endif
 
-INCLUDE_ASM("_Unknown/tu_0010E6D8", func_0010FE48);
+INCLUDE_ASM("_Unknown/tu_0010E6D8", func_0010FC30__8cBoarderRC14tIntersectInfo);
+#ifdef SKIP_ASM
+// Turns the rider a little towards the line of the surface he ran into.
+void cBoarder::func_0010FC30(const tIntersectInfo& info)
+{
+    t4Vector across = !(Unknown1A0 % info.Inorm);
+    t4Vector along = Unknown1A0 % across;
+    float angle = EA::Math::fATan2(Unknown180 * across, Unknown180 * along);
+    if (angle > 0.0f) {
+        angle = clampTurn(1.9198622f - angle, 0.0f, 0.34906584f);
+    } else {
+        angle = clampTurn(-1.9198622f - angle, -0.34906584f, 0.0f);
+    }
+    if (angle != 0.0f) {
+        func_001129E8(Unknown1A0, -angle);
+    }
+}
+#endif
+
+INCLUDE_ASM("_Unknown/tu_0010E6D8", func_0010FE48__8cBoarderP15tInstanceRecordRC11tRiderFrameRC14tIntersectInfof);
+#ifdef SKIP_ASM
+// The rider against an object of the course: pushed out of a fixed one, or sharing the speed with one that moves.
+void cBoarder::func_0010FE48(tInstanceRecord* inst, const tRiderFrame& hit, const tIntersectInfo& info, float depth)
+{
+    if (Unknown428 == 0x17) {
+        return;
+    }
+    const tUnitInstance* object = reinterpret_cast<const tUnitInstance*>(inst);
+    float mass = object->Unknown0EC;
+    float elastic = object->Unknown0F8;
+    if (mass == 0.0f) {
+        func_0010F278(info.Inorm, 1);
+        return;
+    }
+    func_001100D8(info.Inorm);
+    float speed = -info.Inorm * Unknown150;
+    float impulse;
+    if (!object->Unknown100 || object->Unknown100->func_10()) {
+        t4Vector offset = depth * 1.1f * info.Inorm;
+        Unknown140 += offset;
+        func_00110EA8(offset);
+        impulse = elastic * speed + speed;
+        if (impulse < speed + 55.555553f) {
+            impulse = speed + 55.555553f;
+        }
+        if (Unknown424 == MS_Ground) {
+            func_0010FC30(info);
+        }
+    } else {
+        float share = 1.0f / (func_0010A030() / mass + 1.0f);
+        float scaled = speed * share;
+        float left = scaled * scaled - (1.0f - elastic) * share;
+        if (left < 0.0f) {
+            left = 0.0f;
+        }
+        impulse = EA::Math::fSqrt(left) - scaled;
+    }
+    func_00107A50(speed * 0.0012f);
+    Unknown150 += impulse * info.Inorm;
+    Unknown160 = ~Unknown150;
+    func_00110CB0(hit, info.Inorm, impulse);
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_0010E6D8", func_001100D8__8cBoarderRC8t4Vector);
 #ifdef SKIP_ASM
@@ -40,11 +520,205 @@ void cBoarder::func_001100D8(const t4Vector& direction)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0010E6D8", func_00110148);
+INCLUDE_ASM("_Unknown/tu_0010E6D8", func_00110148__8cBoarder);
+#ifdef SKIP_ASM
+// 94%: saved registers numbered differently, and the matrix row for the board is read without keeping the
+// matrix's address
+// Catches a rail ahead: from the angle of the board to it picks the way on, turns the rider round if need be, or
+// drops him onto it as a wipeout.
+// behaviour_diff: the matrix row is read at 0x7730+0x30 in retail and at 0x7760 here, the same address.
+void cBoarder::func_00110148()
+{
+    tIntersectInfo info;
+    t4Vector direction = !Unknown150;
+    if (!func_0021C970(&D_00299CC8, Unknown140, direction, &info)) {
+        return;
+    }
+    if (direction * info.Inorm < 0.0f) {
+        info.Inorm *= -1.0f;
+    }
+    t4Vector side = axisOf(Unknown4A60, 0);
+    if (Unknown420 == 2) {
+        if (reinterpret_cast<const tUnitEntry*>(Unknown464)->Unknown28) {
+            side = -side;
+        }
+    } else if (Unknown424 == MS_Air && Unknown1B4) {
+        side = -side;
+    }
+    t4Vector along = !(Unknown1A0 - info.Inorm * (info.Inorm * Unknown1A0));
+    t4Vector across = !(side - along * (along * side));
+    t4Vector normal = along % across;
+    float angle = EA::Math::fATan2(normal * info.Inorm, across * info.Inorm);
+    int type;
+    if (EA::Math::fAbs(angle) < 0.61086524f) {
+        type = 1;
+    } else if (2.5307274f < EA::Math::fAbs(angle)) {
+        type = 2;
+    } else if (0.0f < angle) {
+        type = 4;
+    } else {
+        type = 3;
+    }
+    bool isNew = static_cast<unsigned int>(Unknown1DC - 3) >= 2;
+    float tolerance = 103.0f;
+    if (isNew) {
+        tolerance = 40.0f;
+    }
+    t4Vector offset = info.Ipos - Unknown140;
+    float aside = offset * Unknown190;
+    if (tolerance < EA::Math::fAbs(aside)) {
+        return;
+    }
+    float height = offset * Unknown1A0;
+    if (height < -30.0f) {
+        return;
+    }
+    t4Vector foot = axisOf(Unknown4AE0[4], 3);
+    if (Unknown1A0 * (foot - Unknown140) + 30.0f < height) {
+        return;
+    }
+    D_002C56E8->UnknownA4218 = info.Stype;
+    Unknown290 = info.Stype;
+    bool fall = false;
+    bool catches = false;
+    if (height < 60.0f && (along * Unknown150 < 0.0f || Unknown424 == MS_Ground)) {
+        if (Unknown424 == MS_Air) {
+            float first;
+            float second;
+            if (func_00114F78(along, first, second)) {
+                catches = true;
+            } else {
+                fall = true;
+            }
+        } else {
+            catches = true;
+        }
+    }
+    if (!fall) {
+        if (catches) {
+            int flip = 0;
+            if (Unknown424 == MS_Air && type == 2) {
+                flip = Unknown420 != 2 || Unknown1B4 == reinterpret_cast<const tUnitEntry*>(Unknown464)->Unknown28;
+            } else if (Unknown424 == MS_Ground && !isNew) {
+                if (Unknown420 == 2) {
+                    flip = Unknown1B4 != reinterpret_cast<const tUnitEntry*>(Unknown464)->Unknown28;
+                } else {
+                    flip = Unknown1B4 != 0;
+                }
+            }
+            if (flip) {
+                Unknown1B4 ^= 1;
+                float heading = 0.0f;
+                if (Unknown1B4) {
+                    heading = 3.1415927f;
+                }
+                reinterpret_cast<cUnknown151980*>(Unknown6CF4)->Unknown18 = minradian(heading);
+                func_001129E8(Unknown1A0, 3.1415927f);
+                if (Unknown420 == 2) {
+                    reinterpret_cast<cUnknown151980*>(Unknown6CF4)->func_001110B8(-3.1415927f);
+                } else {
+                    reinterpret_cast<cUnknown151980*>(Unknown6CF4)->Unknown0C = Unknown1B4 != 0;
+                }
+            }
+            Unknown1DC = type;
+            Unknown290 = info.Stype;
+            func_00107CB0(func_001377D0(getScoring(), type, Unknown1B4, 0));
+            func_0010B340(3);
+            func_0010B330(0xF);
+            return;
+        }
+        if (!(25.0f < height) || !(EA::Math::fAbs(aside) < 25.0f)) {
+            return;
+        }
+    }
+    Unknown290 = info.Stype;
+    tRiderFrame hit;
+    hit.Rows[0] = info.Ipos;
+    hit.Rows[1] = !Unknown150;
+    hit.Rows[2] = hit.Rows[1];
+    hit.Unknown30 = Unknown160;
+    func_0010A088(&hit);
+    func_00107CB0(getScoring()->func_00137A48(false));
+}
+#endif
 
-INCLUDE_ASM("_Unknown/tu_0010E6D8", func_00110940);
+INCLUDE_ASM("_Unknown/tu_0010E6D8", func_00110940__8cBoarder);
+#ifdef SKIP_ASM
+// 95%: retail keeps the rider in s0 and the test in s2, ours the other way round
+// Pushes the rider out of the ground his body is in, and bounces him off it.
+// behaviour_diff: the lui 0xFFFF is how ours builds the same 0xFFFF0000 for the test of the instance id.
+int cBoarder::func_00110940()
+{
+    tIntersectInfo info;
+    cWorldBoarder test(&Unknown470, true);
+    test.setUnknown2E0(Unknown2A0);
+    float depth = func_0021E000(&D_00299CC8, &test, &info, 0);
+    if (depth > 0.0f) {
+        float along = Unknown2A0 * info.Inorm;
+        if (along < 0.0f) {
+            info.Inorm = !(info.Inorm - along * Unknown2A0);
+        }
+        func_001100D8(info.Inorm);
+        t4Vector offset = 1.1f * info.Inorm * depth;
+        func_00110EA8(offset);
+        Unknown140 += offset;
+        float speed = -info.Inorm * Unknown150;
+        if (!(speed < 0.0f)) {
+            float bounce = speed * 0.5f;
+            if (bounce < 55.555553f) {
+                bounce = 55.555553f;
+            }
+            Unknown150 += (speed + bounce) * info.Inorm;
+            Unknown160 = ~Unknown150;
+            if (Unknown424 == MS_Ground) {
+                func_0010FC30(info);
+            }
+            tRiderFrame hit;
+            hit.Rows[0] = info.Ipos;
+            hit.Rows[1] = !Unknown150;
+            hit.Rows[2] = info.Inorm;
+            hit.Unknown30 = speed;
+            func_00110CB0(hit, info.Inorm, bounce);
+            if (reinterpret_cast<const unsigned int&>(info.Inst) != 0xFFFF0000) {
+                D_002C56E8->func_001FEDD0(this, func_002237F8(&D_00299CC8, reinterpret_cast<tInstanceId&>(info.Inst)));
+            }
+            D_002C56E8->func_001FE538(this);
+            return 1;
+        }
+    }
+    return 0;
+}
+#endif
 
-INCLUDE_ASM("_Unknown/tu_0010E6D8", func_00110CB0);
+INCLUDE_ASM("_Unknown/tu_0010E6D8", func_00110CB0__8cBoarderRC11tRiderFrameRC8t4Vectorf);
+#ifdef SKIP_ASM
+// 98%: two float registers the other way round in the extra count of a blow in the air
+// A blow against a surface: counts it, and by how hard it is knocks the rider off or turns him along it.
+void cBoarder::func_00110CB0(const tRiderFrame& hit, const t4Vector& normal, float speed)
+{
+    float facing = Unknown1A0 * normal;
+    float limit = facing * 833.33331f;
+    if (Unknown424 == MS_Air && Unknown160 < 833.33331f) {
+        float z = normal.Vector.Z;
+        float rest = 2.5f - facing;
+        float total = Unknown300;
+        if (z < 0.2f) {
+            rest *= 0.2f;
+        } else {
+            rest *= z;
+        }
+        Unknown300 = total + rest;
+    }
+    if (Unknown424 != MS_Wipeout) {
+        if (limit + 1944.4443f < speed) {
+            func_0010A088(&hit);
+            func_00107CB0(getScoring()->func_00137A48(false));
+        } else if (limit < speed) {
+            func_0010F278(!(normal - Unknown1A0 * (normal * Unknown1A0)), 0);
+        }
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_0010E6D8", func_00110E58__8cBoarder);
 #ifdef SKIP_ASM

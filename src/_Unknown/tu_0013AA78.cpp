@@ -13,7 +13,6 @@
 #ifdef SKIP_ASM
 void func_00150460(cUnknown151980* player);
 extern "C" void func_00150A10(cUnknown151980* player);
-extern "C" int func_00111670(cBoarder* rider, int flag, int buttons);
 
 // The spin command as this game lays it out (descriptive names).
 struct tSpinCmdView {
@@ -460,7 +459,7 @@ void cSpinControl::update(const tControlCmd& cmd)
         }
         // fall through
     case 1:
-        if (func_00111670(this, stick.Unknown9, stick.Unknown0)) {
+        if (func_00111670(stick.Unknown9, stick.Unknown0)) {
             Unknown1F0.clear();
         }
         break;
@@ -627,7 +626,7 @@ void cUnknown7E0Control::update(const tControlCmd& cmd)
     }
 
     bool moving = cmd.NaturalAirCmd.getUnknown14() != 0.0f || cmd.NaturalAirCmd.getUnknown20() != 0.0f;
-    bool free = !func_00111670(this, stick.Unknown9, stick.Unknown0);
+    bool free = !func_00111670(stick.Unknown9, stick.Unknown0);
     if (free) {
         func_00111AF8(stick.Unknown11, (*reinterpret_cast<const int*>(&cmd) >> 12) & 1);
         if (tUnknown7E0ControlState::Unknown10) {
