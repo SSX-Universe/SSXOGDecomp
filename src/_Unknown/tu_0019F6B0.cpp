@@ -310,10 +310,10 @@ void cUnknown295E90::func_001A0390(int numVertices, const tBxVertex* vertices, i
 #endif
 
 // Nothing in this file calls it, and its arguments are not known.
-INCLUDE_ASM("_Unknown/tu_0019F6B0", func_001A03A0__14cUnknown295E90);
+INCLUDE_ASM("_Unknown/tu_0019F6B0", func_001A03A0__14cUnknown295E90iPC9tBxVertex);
 #ifdef SKIP_ASM
-void cUnknown295E90::func_001A03A0()
+void cUnknown295E90::func_001A03A0(int count, const tBxVertex* vertices)
 {
-    D_002913B0.func_001C6E60();
+    D_002913B0.func_001C6E60(count, vertices);
 }
 #endif

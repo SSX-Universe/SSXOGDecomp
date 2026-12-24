@@ -30,6 +30,45 @@ int func_0025B630(char* out, const char* format, ...); // sprintf
 void func_00243A00(short resetMode, short interlace, short outputMode, short fieldMode); // sceGsResetGraph
 }
 void func_001712C0(cUnknown2913B0* graphics, int flag); // flips the pages
+
+// The kernel's semaphore and thread parameters, as far as they are used here.
+struct tSemaParam {
+    int Count;
+    int MaxCount;
+    int InitCount;
+    char Unknown0C[0xC];
+};
+struct tThreadParam {
+    int Status;
+    int (*Entry)(void*);
+    void* Stack;
+    int StackSize;
+    void* GpReg;
+    int InitPriority;
+    int CurrentPriority;
+    int Attr;
+    int Option;
+    char Unknown24[0xC];
+};
+extern "C" {
+void func_00245358();
+void func_00244A08();
+void func_00244EB8();
+void func_00243B50();
+void func_00243F30(int flag);
+int CreateSema(tSemaParam* param);
+int CreateThread(tThreadParam* param);
+void StartThread(int thread, void* arg);
+void EnableIntc(int cause);
+int func_002642D0(int cause, int (*handler)(int, void*, void*), int next, void* arg); // AddIntcHandler2
+int func_00264300(int channel, int (*handler)(int, void*, void*), int next, void* arg); // AddDmacHandler2
+void func_00265178(int channel); // EnableDmac
+void func_001C3160(class cUnknown2913B0* graphics, int index);
+}
+extern char D_002C8FF0; // $gp
+int func_001C3A68(void* arg);
+int GSInterruptHandler(int cause, void* arg, void* addr);
+int DMAInterruptHandler(int channel, void* arg, void* addr);
 void func_002166B0(void* packet, int channel);         // sends a packet by DMA
 
 extern int D_002C5A78; // the screen's width and height
@@ -66,6 +105,30 @@ struct tClipVertex {
     char Unknown28[4];
     int Code; // the clip outcode
 };
+
+// Descriptive names: a colour channel held to 0..1, and the colour the GS registers take (128 is 1.0).
+static inline float clampUnit(float value)
+{
+    return value < 0.0f ? 0.0f : (1.0f < value ? 1.0f : value);
+}
+
+static inline unsigned int colourByte(float value)
+{
+    return static_cast<unsigned int>(value * 128.0f);
+}
+
+static inline void setColourScale(cUnknown2913B0& graphics, const tRGB& colour)
+{
+    graphics.Unknown22C[0] = static_cast<unsigned int>(clampUnit(colour.R) * 128.0f);
+    graphics.Unknown22C[1] = static_cast<unsigned int>(clampUnit(colour.G) * 128.0f);
+    graphics.Unknown22C[2] = static_cast<unsigned int>(clampUnit(colour.B) * 128.0f);
+    graphics.Unknown22C[3] = colourByte(1.0f);
+}
+
+static inline void setClearColour(cUnknown2913B0& graphics, tRGB colour)
+{
+    graphics.Unknown12D4 = static_cast<unsigned int>(colour.B * 255.0f) << 16;
+}
 
 // Descriptive name: the sides of the screen's box a projected point is outside (all flipped for one behind).
 static inline int screenOutCode(const cUnknown2913B0& graphics, const t4Vector& p)
@@ -128,6 +191,112 @@ static inline int clipBox(const t4Vector& min, const t4Vector& max, const t4Matr
 #endif
 
 INCLUDE_ASM("render/ps2graphicsman", func_001C2850__14cUnknown2913B0);
+#ifdef SKIP_ASM
+// 81%: retail converts the clear colour and the alpha with fptoui from values it has just stored (the compiler folds
+// ours), which also moves the saved registers; the register writes are scheduled differently.
+// SSX Tricky's Init: the buffers, the DMA and interface registers, the kick thread, the interrupt handlers, the
+// managers and the first display settings.
+void cUnknown2913B0::func_001C2850()
+{
+    func_00245358();
+    func_00244A08();
+    func_00244EB8();
+    func_00243B50();
+    func_00243F30(1);
+    Unknown1450 = reinterpret_cast<char*>(new ("PS2Verts", 0) tClipVertex[500]);
+    Unknown1454 = 0;
+    Unknown13C0 = 0;
+    Unknown04 = 0;
+
+    char* vif = new ("VifBuff", 0) char[0x198F80 * 2 + 0x40];
+    Unknown1460 = vif;
+    Unknown1468 = 0;
+    char* base = reinterpret_cast<char*>((reinterpret_cast<unsigned int>(vif) + 0x7F) & ~0x7F);
+    Unknown1464 = base;
+    Unknown145C = reinterpret_cast<unsigned long*>(base);
+    VifPtr = reinterpret_cast<unsigned long*>(base);
+    Unknown146C = reinterpret_cast<int>(new ("Lens VifBuff", 0) char[0x8000]);
+    func_001CB3D8();
+
+    *reinterpret_cast<volatile int*>(0x1000E010) = 0xA006;
+    *reinterpret_cast<volatile int*>(0x10009000) = 0x81;
+    *reinterpret_cast<volatile int*>(0x1000A000) = 0x81;
+    *reinterpret_cast<volatile int*>(0x10003000) = 1;
+    *reinterpret_cast<volatile int*>(0x10003C10) = 9;
+    *reinterpret_cast<volatile int*>(0x10003C20) = 0;
+    for (int i = 0; i < 10000; i++) {
+    }
+    unsigned long* scratchpad = reinterpret_cast<unsigned long*>(0x70000000);
+    scratchpad[0] = 0;
+    scratchpad[1] = 0;
+    while (*reinterpret_cast<volatile int*>(0x10009000) & 0x100) {
+    }
+    *reinterpret_cast<volatile int*>(0x10009010) = 0x80000000; // the empty tag above, sent from the scratchpad
+    *reinterpret_cast<volatile int*>(0x10009020) = 1;
+    *reinterpret_cast<volatile int*>(0x10009000) = 0x101;
+    while (*reinterpret_cast<volatile int*>(0x10009000) & 0x100) {
+    }
+    while (*reinterpret_cast<volatile int*>(0x1000A000) & 0x100) {
+    }
+    while (*reinterpret_cast<volatile int*>(0x10003C00) & 0x1F000003) {
+    }
+    while ((*reinterpret_cast<volatile unsigned long*>(0x12001000) & 0xC000) != 0x4000) {
+    }
+
+    Unknown280 = 0;
+    Unknown284[0] = 0;
+    Unknown284[1] = 0;
+    Unknown28C = -1;
+    Unknown290 = 1;
+    Unknown298 = 1;
+    Unknown29C = 0;
+    tSemaParam sema;
+    memset(&sema, 0, sizeof(sema));
+    sema.MaxCount = 0x10;
+    sema.InitCount = 0;
+    Unknown2A8 = CreateSema(&sema);
+    sema.MaxCount = 1;
+    sema.InitCount = 1;
+    Unknown2AC = CreateSema(&sema);
+    tThreadParam thread;
+    memset(&thread, 0, sizeof(thread));
+    thread.Status = 0x10;
+    thread.Entry = func_001C3A68;
+    thread.Stack = ThreadStack;
+    thread.StackSize = 0x1000;
+    thread.InitPriority = 5;
+    thread.CurrentPriority = 5;
+    thread.GpReg = &D_002C8FF0;
+    thread.Attr = 0;
+    thread.Option = 0;
+    Unknown2B0 = CreateThread(&thread);
+    DisableIntc(2);
+    Unknown2A0 = func_002642D0(2, GSInterruptHandler, 0, this);
+    EnableIntc(2);
+    func_00265110(1);
+    Unknown2A4 = func_00264300(1, DMAInterruptHandler, 0, this);
+    func_00265178(1);
+    StartThread(Unknown2B0, this);
+
+    func_001C3048();
+    TexMan = new ("TEX MAN", 0) cPS2TexMan;
+    TexMan->Init();
+    Unknown08 = new ("REND MAN", 0) cPS2DrawStateMan;
+    Unknown08->func_001D2EA8();
+    D_00296620.func_001CF508();
+    func_001C50B8();
+    DitherEnable = 1;
+    long dither[16] = {0, 4, 1, 5, 6, 2, 7, 3, 1, 5, 0, 4, 7, 3, 6, 2};
+    func_001C31F8(dither);
+    setClearColour(*this, tRGB(0.0f, 0.0f, 0.0f));
+    Unknown228 = 1;
+    Brightness = 1.0f;
+    setColourScale(*this, tRGB(1.0f, 1.0f, 1.0f));
+    Unknown1470 = 1.0f;
+    Unknown13C4 = 0;
+    func_001C3160(this, 3);
+}
+#endif
 
 INCLUDE_ASM("render/ps2graphicsman", func_001C2EE8__14cUnknown2913B0);
 #ifdef SKIP_ASM
@@ -221,7 +390,45 @@ extern "C" void func_001C3160(cUnknown2913B0* graphics, int index)
 }
 #endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001C31F8);
+INCLUDE_ASM("render/ps2graphicsman", func_001C31F8__14cUnknown2913B0PCl);
+#ifdef SKIP_ASM
+// SSX Tricky's SetDitherMatrix.
+void cUnknown2913B0::func_001C31F8(const long* fields)
+{
+    DitherMatrix.DM00 = fields[0];
+    DitherMatrix.DM01 = fields[1];
+    DitherMatrix.DM02 = fields[2];
+    DitherMatrix.DM03 = fields[3];
+    DitherMatrix.DM10 = fields[4];
+    DitherMatrix.DM11 = fields[5];
+    DitherMatrix.DM12 = fields[6];
+    DitherMatrix.DM13 = fields[7];
+    DitherMatrix.DM20 = fields[8];
+    DitherMatrix.DM21 = fields[9];
+    DitherMatrix.DM22 = fields[10];
+    DitherMatrix.DM23 = fields[11];
+    DitherMatrix.DM30 = fields[12];
+    DitherMatrix.DM31 = fields[13];
+    DitherMatrix.DM32 = fields[14];
+    DitherMatrix.DM33 = fields[15];
+    DitherMatrix.DM00Reserved = 0;
+    DitherMatrix.DM01Reserved = 0;
+    DitherMatrix.DM02Reserved = 0;
+    DitherMatrix.DM03Reserved = 0;
+    DitherMatrix.DM10Reserved = 0;
+    DitherMatrix.DM11Reserved = 0;
+    DitherMatrix.DM12Reserved = 0;
+    DitherMatrix.DM13Reserved = 0;
+    DitherMatrix.DM20Reserved = 0;
+    DitherMatrix.DM21Reserved = 0;
+    DitherMatrix.DM22Reserved = 0;
+    DitherMatrix.DM23Reserved = 0;
+    DitherMatrix.DM30Reserved = 0;
+    DitherMatrix.DM31Reserved = 0;
+    DitherMatrix.DM32Reserved = 0;
+    DitherMatrix.DM33Reserved = 0;
+}
+#endif
 
 INCLUDE_ASM("render/ps2graphicsman", IsZFormatCompatible__14cUnknown2913B0ii);
 #ifdef SKIP_ASM
@@ -536,7 +743,74 @@ void cUnknown2913B0::func_001C45E8(int src, int dst, int w, int h, int width, in
 }
 #endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001C4720);
+INCLUDE_ASM("render/ps2graphicsman", func_001C4720__14cUnknown2913B0iiiiiiii);
+#ifdef SKIP_ASM
+// 94%: one more of the packet's addresses is spilled than in retail (retail keeps `packet + 0x88` in a register).
+// The same upload as func_001C4AB0, built in the frame's packet buffer and queued with the draw state instead of
+// being sent at once: every DMA tag carries a VIF DIRECT code and refers to its strip of the image.
+void cUnknown2913B0::func_001C4720(int src, int dbp, int w, int height, int dbw, int psm, int dsax, int dsay)
+{
+    int bpr = 0;
+
+    switch (psm) {
+    case 0:
+        bpr = w << 2;
+        break;
+    case 1:
+        bpr = w * 3;
+        break;
+    case 2:
+    case 10:
+        bpr = w << 1;
+        break;
+    case 0x13:
+        bpr = w;
+        break;
+    case 0x14:
+        bpr = w >> 1;
+        break;
+    }
+
+    unsigned long* start = VifPtr;
+    do {
+        int rows = 0x7FFF0 / bpr;
+        if (height < rows) {
+            rows = height;
+        }
+        int size = bpr * rows;
+        int qwc = size >> 4;
+        unsigned long code = static_cast<unsigned long>((qwc + 7) | 0x50000000) << 32;
+        *VifPtr++ = 0x10000008;
+        *VifPtr++ = 0;
+        *VifPtr++ = 0;
+        *VifPtr++ = code;
+        *VifPtr++ = 0x1000000000000005UL;
+        *VifPtr++ = 0xE;
+        *VifPtr++ = (static_cast<unsigned long>(dbp) << 32) | (static_cast<unsigned long>(dbw >> 6) << 48) |
+                    (static_cast<unsigned long>(psm) << 56);
+        *VifPtr++ = 0x50; // BITBLTBUF
+        *VifPtr++ = (static_cast<unsigned long>(dsax) << 32) | (static_cast<unsigned long>(dsay) << 48);
+        *VifPtr++ = 0x51; // TRXPOS
+        *VifPtr++ = w | (static_cast<unsigned long>(rows) << 32);
+        *VifPtr++ = 0x52; // TRXREG
+        *VifPtr++ = 0;
+        *VifPtr++ = 0x3F; // TEXFLUSH
+        *VifPtr++ = 0;
+        *VifPtr++ = 0x53; // TRXDIR
+        *VifPtr++ = static_cast<unsigned long>(qwc) | (1UL << 15) | (2UL << 58);
+        *VifPtr++ = 0;
+        *VifPtr++ = (static_cast<unsigned long>(src) << 32) | (qwc | 0x30000000);
+        *VifPtr++ = 0;
+        height -= rows;
+        dsay += rows;
+        src += size;
+    } while (height != 0);
+
+    unsigned long* end = VifPtr;
+    VifPtr = end + 2;
+    Unknown08->func_001D39E8(start, end, 0);
+}
+#endif
 
 INCLUDE_ASM("render/ps2graphicsman", func_001C4A18__14cUnknown2913B0iiiii);
 #ifdef SKIP_ASM
@@ -1418,7 +1692,43 @@ void cUnknown2913B0::func_001C6BF8(int count, const tBxVertex* vertices)
 }
 #endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001C6E60__14cUnknown2913B0);
+INCLUDE_ASM("render/ps2graphicsman", func_001C6E60__14cUnknown2913B0iPC9tBxVertex);
+#ifdef SKIP_ASM
+// 84%: retail keeps the matrix result in fewer copies and reads the four colour words before multiplying.
+// Draws a textured strip given as vertices of the menus: projects them, then clips and sends them as
+// func_001CA700 does for a list of indices.
+void cUnknown2913B0::func_001C6E60(int count, const tBxVertex* vertices)
+{
+    tClipVertex* vertex = reinterpret_cast<tClipVertex*>(Unknown1450);
+    int indices[500];
+    ASSERT(count < 500);
+    Unknown1454 = count;
+    computeNetMatrix();
+    int i = 0;
+    while (count-- != 0) {
+        t4Vector projected = ScreenNetMatrix.matrix() * vertices->Position;
+        vertex->Position = projected;
+        vertex->Position.w() = 1.0f / vertex->Position.w();
+        tVertexColour colour;
+        // the word at 0x1C goes first (tBxVertex's names of the four may be one out)
+        colour.R = static_cast<float>(vertices->A) * (1.0f / 128.0f);
+        colour.G = static_cast<float>(vertices->R) * (1.0f / 128.0f);
+        colour.B = static_cast<float>(vertices->G) * (1.0f / 128.0f);
+        colour.A = static_cast<float>(vertices->B) * (1.0f / 128.0f);
+        vertex->Colour = colour;
+        vertex->Position.x() *= vertex->Position.w();
+        vertex->Position.y() *= vertex->Position.w();
+        vertex->U = vertices->U * vertex->Position.w();
+        vertex->V = vertices->V * vertex->Position.w();
+        vertex->Code = screenOutCode(*this, vertex->Position);
+        indices[i] = i;
+        vertices++;
+        vertex++;
+        i++;
+    }
+    func_001CA700(Unknown1454, indices, 1);
+}
+#endif
 
 INCLUDE_ASM("render/ps2graphicsman", func_001C7210);
 

@@ -77,6 +77,42 @@ struct tDrawLightMats {
     tDrawMatrix Matrix[2];
 };
 
+// The GS's DIMX register, the dither matrix (Tricky's names).
+struct tGsDimx {
+    unsigned long DM00 : 3;
+    unsigned long DM00Reserved : 1;
+    unsigned long DM01 : 3;
+    unsigned long DM01Reserved : 1;
+    unsigned long DM02 : 3;
+    unsigned long DM02Reserved : 1;
+    unsigned long DM03 : 3;
+    unsigned long DM03Reserved : 1;
+    unsigned long DM10 : 3;
+    unsigned long DM10Reserved : 1;
+    unsigned long DM11 : 3;
+    unsigned long DM11Reserved : 1;
+    unsigned long DM12 : 3;
+    unsigned long DM12Reserved : 1;
+    unsigned long DM13 : 3;
+    unsigned long DM13Reserved : 1;
+    unsigned long DM20 : 3;
+    unsigned long DM20Reserved : 1;
+    unsigned long DM21 : 3;
+    unsigned long DM21Reserved : 1;
+    unsigned long DM22 : 3;
+    unsigned long DM22Reserved : 1;
+    unsigned long DM23 : 3;
+    unsigned long DM23Reserved : 1;
+    unsigned long DM30 : 3;
+    unsigned long DM30Reserved : 1;
+    unsigned long DM31 : 3;
+    unsigned long DM31Reserved : 1;
+    unsigned long DM32 : 3;
+    unsigned long DM32Reserved : 1;
+    unsigned long DM33 : 3;
+    unsigned long DM33Reserved : 1;
+};
+
 class cUnknown2913B0 {
 public:
     // Project vertices into the array at 0x1450; positions of four or three floats, with or without colours
@@ -87,7 +123,8 @@ public:
     void func_001C6428(int count, const tFloat3* positions);
     void func_001C66B8(int count, const tFloat3* positions, int unused, const tVertexUV* uvs);
     void func_001C6968(int count, const t4Vector* positions, int unused, const tVertexUV* uvs);
-    void func_001C2850(); // starts a frame
+    void func_001C2850(); // sets everything up (Tricky's Init)
+    void func_001C31F8(const long* fields); // Tricky's SetDitherMatrix
     void func_001C3048(); // makes the list of display modes
     int func_001C3630(int width, int height, int frameFormat, int zFormat, int one, int interlaced, int zero);
     int IsZFormatCompatible(int frameFormat, int zFormat);
@@ -99,6 +136,7 @@ public:
     void func_001C45E8(int a, int b, int c, int d, int width, int e, int f, int g); // copies within GS memory
     int func_001C4A18(int a, int b, int c, int d, int e);
     void func_001C4AB0(int a, int b, int c, int d, int width, int e, int f, int g);
+    void func_001C4720(int src, int dbp, int w, int height, int dbw, int psm, int dsax, int dsay); // queued
     void func_001C50B8(); // the default draw state
     void func_001C5350();
     int func_001C5B08(const t4Vector& min, const t4Vector& max);
@@ -139,7 +177,7 @@ public:
     void func_001C5238(int value, int value2, float f, int one); // where the float sits in the list is a guess
     void func_001C52E8(int layer);
     void func_001C8688(int numVertices, const tBxVertex* vertices, int unknown); // Tricky's RenderLineStrip
-    void func_001C6E60(); // the arguments are not known
+    void func_001C6E60(int count, const tBxVertex* vertices); // projects, clips and draws a strip
     // 1 when the box is out of view of the matrix (render/ps2bezierman).
     // What main/loadmodules calls; the arguments are what it passes.
     int func_001C3A08(); // nonzero once the drawing is taken over by the caller
@@ -217,7 +255,8 @@ public:
     /* 0x0214 */ int DisplayMode;
     /* 0x0218 */ tUnknown2913B0Mode* DisplayModes;
     /* 0x021C */ int DitherEnable; // set with a 16-bit frame buffer (Tricky's names, here and below)
-    /* 0x0220 */ char Unknown220[0xC];
+    /* 0x0220 */ tGsDimx DitherMatrix;
+    /* 0x0228 */ int Unknown228; // set to 1 by the set-up
     /* 0x022C */ unsigned int Unknown22C[4]; // a colour, 128 for 1.0; the last is the alpha
     /* 0x023C */ float Brightness; // descriptive name (the debug menu's "Screen Brightness")
     /* 0x0240 */ int Unknown240; // the screen's width and height
@@ -249,7 +288,8 @@ public:
     /* 0x02A8 */ int Unknown2A8; // semaphores
     /* 0x02AC */ int Unknown2AC;
     /* 0x02B0 */ int Unknown2B0; // the kick thread
-    /* 0x02B4 */ char Unknown2B4[0x100C];
+    /* 0x02B4 */ char Unknown2B4[0xC];
+    /* 0x02C0 */ char ThreadStack[0x1000]; // the kick thread's
     /* 0x12C0 */ int ZBufferPage; // the page the z buffer starts at
     /* 0x12C4 */ int Unknown12C4[4];
     /* 0x12D4 */ int Unknown12D4;
@@ -266,11 +306,11 @@ public:
     /* 0x1454 */ int Unknown1454; // how many vertices the array at 0x1450 has
     /* 0x1458 */ unsigned long* VifPtr; // where the next packet goes (Tricky's name)
     /* 0x145C */ unsigned long* Unknown145C; // where the frame's packets start
-    /* 0x1460 */ char Unknown1460[4];
+    /* 0x1460 */ char* Unknown1460; // the block the two DMA buffers are cut from
     /* 0x1464 */ char* Unknown1464; // the first of the two DMA buffers
     /* 0x1468 */ int Unknown1468; // the buffer being filled
     /* 0x146C */ int Unknown146C;
-    /* 0x1470 */ char Unknown1470[4];
+    /* 0x1470 */ float Unknown1470; // 1 plus the screen brightness
     /* 0x1474 */ int Unknown1474; // the view being drawn
     /* 0x1478 */ struct tViewRect { int X, Y, W, H; } Unknown1478[2][2]; // per buffer and view
     /* 0x14B8 */ int Unknown14B8[2][2];
@@ -310,7 +350,7 @@ public:
     void func_0011ED68(int numVertices, const tBxVertex* vertices, int unknown); // Tricky's DrawMenuStrip
     // The 2D renderer's copies of two inline functions: Tricky's RenderLineStrip, and one nothing there calls.
     void func_001A0390(int numVertices, const tBxVertex* vertices, int unknown);
-    void func_001A03A0();
+    void func_001A03A0(int count, const tBxVertex* vertices);
     // Tricky's AddTexture; returns the texture's id.
     int func_001BE688(void* pixels, int width, int height, int unknown, int bits, const char* name, void* palette,
                       int one, int type);
