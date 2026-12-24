@@ -5,6 +5,7 @@
 #include "realmem.h"
 #include "render/bxps2tex.h"
 #include "render/unknown295e90.h"
+#include "object/railmannode.h" // the world models
 #include "shape.h"
 
 extern const char D_002C52A8[];
@@ -162,6 +163,132 @@ int cUnknown295E90::func_001BE6B8(int width, int height, int one)
 INCLUDE_ASM("render/unknown295e90", func_001BE6D8__14cUnknown295E90P14tUVScrollModelP14tWorldMaterialPC15tInstanceRecordPC8t4MatrixiPC8t2Vector);
 
 INCLUDE_ASM("render/unknown295e90", func_001BED58__14cUnknown295E90P14tUVScrollModelP14tWorldMaterialPC8t4VectorP10tLightMatsPP8t4MatrixP8t4Vector);
+#ifdef SKIP_ASM
+// Tricky's vu0CalcSortZ (math/vu0micro.h there): the point's depth under the matrix as a sort key, scaled by
+// range.w and held between 0 and range.x.
+static inline int vu0CalcSortZ(const t4Vector& point, const t4Matrix& m, const t4Vector& range)
+{
+    int sortZ;
+    asm volatile("lqc2 $vf5, %3\n"
+                 "lqc2 $vf10, %1\n"
+                 "lqc2 $vf1, 0x0(%2)\n"
+                 "lqc2 $vf2, 0x10(%2)\n"
+                 "lqc2 $vf3, 0x20(%2)\n"
+                 "lqc2 $vf4, 0x30(%2)\n"
+                 "vmulax.xyzw ACC, $vf1, $vf10x\n"
+                 "vmadday.xyzw ACC, $vf2, $vf10y\n"
+                 "vmaddaz.xyzw ACC, $vf3, $vf10z\n"
+                 "vmaddw.xyzw $vf11, $vf4, $vf10w\n"
+                 "vmulw.w $vf11, $vf11, $vf5w\n"
+                 "vmaxx.w $vf11, $vf11, $vf0x\n"
+                 "vminix.w $vf11, $vf11, $vf5x\n"
+                 "vftoi0.xyzw $vf11, $vf11\n"
+                 "vmtir $vi1, $vf11w\n"
+                 "cfc2.ni %0, $vi1"
+                 : "=&r"(sortZ)
+                 : "m"(point), "r"(&m), "m"(range), "m"(m));
+    return sortZ;
+}
+
+// Descriptive name: the matrix with each of its rows times one part of scale.
+static inline t4Matrix scaleRows(const t4Matrix& m, const t4Vector& scale)
+{
+    t4Matrix result;
+    asm("lqc2 $vf1, %2\n"
+        "lqc2 $vf4, 0x0(%1)\n"
+        "lqc2 $vf5, 0x10(%1)\n"
+        "lqc2 $vf6, 0x20(%1)\n"
+        "lqc2 $vf7, 0x30(%1)\n"
+        "vmulx.xyzw $vf8, $vf4, $vf1x\n"
+        "vmuly.xyzw $vf9, $vf5, $vf1y\n"
+        "vmulz.xyzw $vf10, $vf6, $vf1z\n"
+        "vmulw.xyzw $vf11, $vf7, $vf1w\n"
+        "sqc2 $vf8, 0x0(%0)\n"
+        "sqc2 $vf9, 0x10(%0)\n"
+        "sqc2 $vf10, 0x20(%0)\n"
+        "sqc2 $vf11, 0x30(%0)"
+        :
+        : "r"(&result), "r"(&m), "m"(scale));
+    return result;
+}
+
+// 63.7%: retail reaches the two temporaries of the scaled matrix through kept registers, walks the loop with other
+// induction variables and keeps other registers.
+// Tricky's RenderModel for a model whose meshes each have a rotation and an offset of their own: each is scaled by
+// the model's scale and queued for the world's microprogram with the two lighting matrices.
+// behaviour_diff: retail also reads 0x18 of the draw state and drops it; the rest is the addressing above.
+void cUnknown295E90::func_001BED58(tUVScrollModel* model, tWorldMaterial* materials, const t4Vector* position,
+                                   tLightMats* lights, t4Matrix** rotations, t4Vector* offsets)
+{
+    if (model->Flags & 1) {
+        return;
+    }
+    cPS2DrawStateMan* world = D_002913B0.Unknown08;
+    D_002913B0.func_001C5148(3, 1);
+    unsigned long*& vifPtr = D_002913B0.VifPtr;
+    t3Vector scale = *reinterpret_cast<const t3Vector*>(&model->Unknown10);
+    tUVScrollMesh* const* meshes = model->Meshes;
+    for (int i = 0; i < model->NumMeshes; i++, meshes++) {
+        const tUVScrollMesh* mesh = *meshes;
+        const tWorldMaterial* material = &materials[mesh->Material];
+        D_002913B0.func_001C5048(material->Texture, 1);
+        int flags = *reinterpret_cast<const int*>(material);
+        if (flags & 1) {
+            if (flags & 0x20) {
+                D_002913B0.func_001C5310(
+                    2, vu0CalcSortZ(*position, D_002913B0.Unknown180.matrix(), D_002913B0.SortZScale));
+            } else if (flags & 0x10) {
+                D_002913B0.func_001C5310(1, 0);
+            }
+        } else {
+            D_002913B0.func_001C5310(0, 0);
+        }
+        t4Vector meshScale(scale.Vector.X, scale.Vector.Y, scale.Vector.Z, 1.0f);
+        t4Matrix matrix = scaleRows(*rotations[i], meshScale);
+        tDrawMatrix rows = *reinterpret_cast<const tDrawMatrix*>(&matrix);
+        const unsigned long* longs = reinterpret_cast<const unsigned long*>(&rows);
+        const unsigned long* offset = reinterpret_cast<const unsigned long*>(&offsets[i]);
+        const unsigned long* lit = reinterpret_cast<const unsigned long*>(lights);
+        unsigned long* start = vifPtr;
+        vifPtr = start + 4;
+        start[0] = 0x1000000C;
+        start[3] = 0x6C0B800000000000;
+        start[1] = 0;
+        start[2] = 0;
+        unsigned long* packet = vifPtr;
+        *packet++ = longs[0];
+        packet[0] = longs[1];
+        packet[1] = longs[2];
+        packet[2] = longs[3];
+        packet[3] = longs[4];
+        packet[4] = longs[5];
+        packet[5] = offset[0];
+        packet[6] = offset[1];
+        packet[7] = lit[0];
+        packet[8] = lit[1];
+        packet[9] = lit[2];
+        packet[10] = lit[3];
+        packet[11] = lit[4];
+        packet[12] = lit[5];
+        packet[13] = lit[8];
+        packet[14] = lit[9];
+        packet[15] = lit[10];
+        packet[16] = lit[11];
+        packet[17] = lit[12];
+        packet[18] = lit[13];
+        packet[19] = lit[14];
+        packet[20] = lit[15];
+        vifPtr = packet + 25;
+        packet[21] = 0x50000000 |
+                     static_cast<unsigned long>(*reinterpret_cast<const unsigned int*>(
+                         reinterpret_cast<const char*>(mesh) + 0x30))
+                         << 32;
+        packet[22] = 0;
+        world->func_001D39E8(start, start + 28, 0);
+    }
+    D_002913B0.func_001C5310(0, 0);
+}
+#endif
 
 INCLUDE_ASM("render/unknown295e90", __14cUnknown2913B0);
 #ifdef SKIP_ASM
