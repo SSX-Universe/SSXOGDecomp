@@ -136,46 +136,54 @@ INCLUDE_ASM("_Unknown/tu_00165A10", func_00165F18__14cUnknown165B58);
 
 INCLUDE_ASM("_Unknown/tu_00165A10", func_00166208__Fff);
 #ifdef SKIP_ASM
+// 97%: retail keeps y and the zero in each other's saved registers and divides the saved copy of y.
+// The angle of (x, y): an arc tangent over all four quarters.
 // The angle of (x, y): an arc tangent over all four quarters.
 float func_00166208(float y, float x)
 {
+    float from = y;
     if (x == 0.0f) {
-        if (y == 0.0f) {
-            return y;
+        if (from == 0.0f) {
+            return from;
         }
-        if (y < 0.0f) {
+        if (!(0.0f <= from)) {
             return -1.5707964f;
         }
         return 1.5707964f;
     }
-    float angle = EA::Math::fATan(y / x);
+    y = EA::Math::fATan(from / x);
     if (x < 0.0f) {
-        if (0.0f < y) {
-            angle += 3.1415927f;
+        if (0.0f < from) {
+            y += 3.1415927f;
         } else {
-            angle -= 3.1415927f;
+            y -= 3.1415927f;
         }
     }
-    return angle;
+    return y;
 }
 #endif
 
 INCLUDE_ASM("_Unknown/tu_00165A10", func_001662B8__FPf);
 #ifdef SKIP_ASM
 // Wraps the angle into -pi..pi, in place.
+// Wraps the angle into -pi..pi, in place.
 void func_001662B8(float* angle)
 {
     float a = *angle;
     if (3.1415927f <= a) {
-        *angle = a - EA::Math::floatToInt((a + 3.1415927f) * 0.5f / 3.1415927f) * 6.2831855f;
+        float turn = 6.2831855f;
+        *angle = a - static_cast<int>((a + 3.1415927f) * 0.5f / 3.1415927f) * turn;
     } else if (a < -3.1415927f) {
-        *angle = a + EA::Math::floatToInt((3.1415927f - a) * 0.5f / 3.1415927f) * 6.2831855f;
+        float turn = 6.2831855f;
+        *angle = a + static_cast<int>((3.1415927f - a) * 0.5f / 3.1415927f) * turn;
     }
 }
 #endif
 
 INCLUDE_ASM("_Unknown/tu_00165A10", func_00166368__FPf);
 #ifdef SKIP_ASM
+// 94%: the order of the loads and stores in the second arm.
+// The same rotation with its second angle brought within a quarter turn.
 // The same rotation with its second angle brought within a quarter turn.
 t3Vector func_00166368(float* angles)
 {
@@ -186,52 +194,64 @@ t3Vector func_00166368(float* angles)
         angles[0] += 3.1415927f;
         angles[2] += 3.1415927f;
     } else if (y < -1.5707964f) {
+        angles[1] = -y - 3.1415927f;
         angles[0] += 3.1415927f;
         angles[2] += 3.1415927f;
-        angles[1] = -y - 3.1415927f;
     }
     func_001662B8(&angles[0]);
     func_001662B8(&angles[2]);
-    return t3Vector(angles[0], angles[1], angles[2]);
+    return *reinterpret_cast<t3Vector*>(angles);
 }
 #endif
 
 INCLUDE_ASM("_Unknown/tu_00165A10", func_00166448__FPC11tDrawMatrix);
 #ifdef SKIP_ASM
+// 90%: the order of two loads and where the middle angle is stored.
+// The matrix's rotation as three angles.
 // The matrix's rotation as three angles.
 t3Vector func_00166448(const tDrawMatrix* matrix)
 {
     const float* m = reinterpret_cast<const float*>(matrix);
-    float angles[3];
-    angles[2] = func_00166208(m[1], -m[0]);
-    float c = func_00218328(angles[2]);
-    float y = func_00166208(m[2], c * m[0]);
+    t3Vector v;
+    v.Vector.Z = func_00166208(m[1], -m[0]);
+    float c = func_00218328(v.Vector.Z);
+    float y = func_00166208(c * m[2], m[0]);
     if (c < 0.0f) {
-        angles[1] = y + 3.1415927f;
+        v.Vector.Y = y + 3.1415927f;
     } else {
-        angles[1] = y + 0.0f;
+        v.Vector.Y = y + 0.0f;
     }
-    angles[0] = func_00166208(m[6], -m[10]);
+    v.Vector.X = func_00166208(m[6], -m[10]);
+    float angles[3];
+    angles[0] = v.Vector.X;
+    angles[1] = v.Vector.Y;
+    angles[2] = v.Vector.Z;
     return func_00166368(angles);
 }
 #endif
 
 INCLUDE_ASM("_Unknown/tu_00165A10", func_00166510__FPC11tDrawMatrix);
 #ifdef SKIP_ASM
+// 92%: where the middle angle is stored before the last call.
+// The same, taking the rotation's axes in another order.
 // The same, taking the rotation's axes in another order.
 t3Vector func_00166510(const tDrawMatrix* matrix)
 {
     const float* m = reinterpret_cast<const float*>(matrix);
-    float angles[3];
-    angles[2] = func_00166208(m[4], m[0]);
-    float c = func_00218328(angles[2]);
+    t3Vector v;
+    v.Vector.Z = func_00166208(m[4], m[0]);
+    float c = func_00218328(v.Vector.Z);
     float y = func_00166208(-c * m[8], m[0]);
     if (c < 0.0f) {
-        angles[1] = y + 3.1415927f;
+        v.Vector.Y = y + 3.1415927f;
     } else {
-        angles[1] = y + 0.0f;
+        v.Vector.Y = y + 0.0f;
     }
-    angles[0] = func_00166208(m[9], m[10]);
+    v.Vector.X = func_00166208(m[9], m[10]);
+    float angles[3];
+    angles[0] = v.Vector.X;
+    angles[1] = v.Vector.Y;
+    angles[2] = v.Vector.Z;
     return func_00166368(angles);
 }
 #endif
