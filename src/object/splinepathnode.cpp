@@ -199,7 +199,8 @@ void cSplinePathNode::func_001E7370(int index, t4Vector* direction, float distan
 
 INCLUDE_ASM("object/splinepathnode", func_001E7538__15cSplinePathNodeP8t4Vector);
 #ifdef SKIP_ASM
-// 90%: retail takes the lower rider with a branch, ours with movn
+// 96%: the same instructions but for one and the registers: retail keeps one value more
+
 void cSplinePathNode::func_001E7538(t4Vector* direction)
 {
     ASSERT(NumPoses == 1);
@@ -207,7 +208,7 @@ void cSplinePathNode::func_001E7538(t4Vector* direction)
     for (int i = 1; i < reinterpret_cast<tPathRiders*>(D_002852F8.getGame()->Unknown1C)->getNumPlayers(); i++) {
         tPathRider* rider = reinterpret_cast<tPathRiders*>(D_002852F8.getGame()->Unknown1C)->Riders[i];
         if (rider->Boarder->Unknown9C < last->Boarder->Unknown9C) {
-            ASSERT(rider != 0);
+            ASSERT(i >= 0);
             last = rider;
         }
     }
