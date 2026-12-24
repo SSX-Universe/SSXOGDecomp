@@ -20,11 +20,22 @@ tInstanceRecord* func_002237F8(cObjUnknown346488* table, tInstanceId ref);
 extern cObjUnknown346488 D_00299CC8;
 #include "ai/riderscore.h"
 
+extern "C" int func_0021C970(cObjUnknown346488* table, const t4Vector& position, const t4Vector& direction,
+                             tIntersectInfo* info);
+extern "C" float func_001377D0(cAIUnknown5820* scoring, int which, int fakie, int steep);
+// A row of a matrix copied component by component (descriptive name).
+static inline t4Vector axisOf(const t4Matrix& matrix, int row)
+{
+    return t4Vector(matrix.Rows[row].Vector.X, matrix.Rows[row].Vector.Y, matrix.Rows[row].Vector.Z,
+                    matrix.Rows[row].Vector.W);
+}
 // What this file reads of a rider's entry.
 struct tUnitEntry {
     char Unknown00[0x12];
     unsigned char Unknown12;
-    char Unknown13[0x35];
+    char Unknown13[0x15];
+    int Unknown28;
+    char Unknown2C[0x1C];
     float Unknown48;
 };
 extern "C" int func_00150F70(cUnknown151980* self, int kind);
@@ -508,6 +519,125 @@ void cBoarder::func_001100D8(const t4Vector& direction)
 #endif
 
 INCLUDE_ASM("_Unknown/tu_0010E6D8", func_00110148__8cBoarder);
+#ifdef SKIP_ASM
+// 94%: saved registers numbered differently, and the matrix row for the board is read without keeping the
+// matrix's address
+// Catches a rail ahead: from the angle of the board to it picks the way on, turns the rider round if need be, or
+// drops him onto it as a wipeout.
+void cBoarder::func_00110148()
+{
+    tIntersectInfo info;
+    t4Vector direction = !Unknown150;
+    if (!func_0021C970(&D_00299CC8, Unknown140, direction, &info)) {
+        return;
+    }
+    if (direction * info.Inorm < 0.0f) {
+        info.Inorm *= -1.0f;
+    }
+    t4Vector side = axisOf(Unknown4A60, 0);
+    if (Unknown420 == 2) {
+        if (reinterpret_cast<const tUnitEntry*>(Unknown464)->Unknown28) {
+            side = -side;
+        }
+    } else if (Unknown424 == MS_Air && Unknown1B4) {
+        side = -side;
+    }
+    t4Vector along = !(Unknown1A0 - info.Inorm * (info.Inorm * Unknown1A0));
+    t4Vector across = !(side - along * (along * side));
+    t4Vector normal = along % across;
+    float angle = EA::Math::fATan2(normal * info.Inorm, across * info.Inorm);
+    int type;
+    if (EA::Math::fAbs(angle) < 0.61086524f) {
+        type = 1;
+    } else if (2.5307274f < EA::Math::fAbs(angle)) {
+        type = 2;
+    } else if (0.0f < angle) {
+        type = 4;
+    } else {
+        type = 3;
+    }
+    bool isNew = static_cast<unsigned int>(Unknown1DC - 3) >= 2;
+    float tolerance = 103.0f;
+    if (isNew) {
+        tolerance = 40.0f;
+    }
+    t4Vector offset = info.Ipos - Unknown140;
+    float aside = offset * Unknown190;
+    if (tolerance < EA::Math::fAbs(aside)) {
+        return;
+    }
+    float height = offset * Unknown1A0;
+    if (height < -30.0f) {
+        return;
+    }
+    t4Vector foot = axisOf(Unknown4AE0[4], 3);
+    if (Unknown1A0 * (foot - Unknown140) + 30.0f < height) {
+        return;
+    }
+    D_002C56E8->UnknownA4218 = info.Stype;
+    Unknown290 = info.Stype;
+    bool fall = false;
+    bool catches = false;
+    if (height < 60.0f && (along * Unknown150 < 0.0f || Unknown424 == MS_Ground)) {
+        if (Unknown424 == MS_Air) {
+            float first;
+            float second;
+            if (func_00114F78(along, first, second)) {
+                catches = true;
+            } else {
+                fall = true;
+            }
+        } else {
+            catches = true;
+        }
+    }
+    if (!fall) {
+        if (catches) {
+            int flip = 0;
+            if (Unknown424 == MS_Air && type == 2) {
+                flip = Unknown420 != 2 || Unknown1B4 == reinterpret_cast<const tUnitEntry*>(Unknown464)->Unknown28;
+            } else if (Unknown424 == MS_Ground && !isNew) {
+                if (Unknown420 == 2) {
+                    flip = Unknown1B4 != reinterpret_cast<const tUnitEntry*>(Unknown464)->Unknown28;
+                } else {
+                    flip = Unknown1B4 != 0;
+                }
+            }
+            if (flip) {
+                Unknown1B4 ^= 1;
+                float heading = 0.0f;
+                if (Unknown1B4) {
+                    heading = 3.1415927f;
+                }
+                reinterpret_cast<cUnknown151980*>(Unknown6CF4)->Unknown18 = minradian(heading);
+                func_001129E8(Unknown1A0, 3.1415927f);
+                if (Unknown420 == 2) {
+                    reinterpret_cast<cUnknown151980*>(Unknown6CF4)->func_001110B8(-3.1415927f);
+                } else {
+                    reinterpret_cast<cUnknown151980*>(Unknown6CF4)->Unknown0C = Unknown1B4 != 0;
+                }
+            }
+            Unknown1DC = type;
+            Unknown290 = info.Stype;
+            func_00107CB0(func_001377D0(getScoring(), type, Unknown1B4, 0));
+            func_0010B340(3);
+            func_0010B330(0xF);
+            return;
+        }
+        if (!(25.0f < height) || !(EA::Math::fAbs(aside) < 25.0f)) {
+            return;
+        }
+    }
+    Unknown290 = info.Stype;
+    tRiderFrame hit;
+    hit.Rows[0] = info.Ipos;
+    hit.Rows[1] = !Unknown150;
+    hit.Rows[2] = hit.Rows[1];
+    hit.Unknown30 = Unknown160;
+    func_0010A088(&hit);
+    func_00107CB0(getScoring()->func_00137A48(false));
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_0010E6D8", func_00110940__8cBoarder);
 #ifdef SKIP_ASM
