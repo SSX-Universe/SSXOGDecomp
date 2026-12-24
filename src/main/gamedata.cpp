@@ -1896,9 +1896,10 @@ void tAIUnknownTable::func_00156618()
 INCLUDE_ASM("main/gamedata", func_00156718__15tAIUnknownTable);
 #ifdef SKIP_ASM
 // As func_00156990, then fills the rest of the race with riders nobody plays.
-// 86.99%: the two loops' registers differ
+// 95.2%: the two loops' registers differ
 void tAIUnknownTable::func_00156718()
 {
+    ASSERT(Roster.NumPlayers);
     tRiderCareer* career = 0;
     int used = 0;
     int count = 0;
@@ -2056,11 +2057,12 @@ void tAIUnknownTable::func_00156DE8()
 
 INCLUDE_ASM("main/gamedata", func_00156E18__15tAIUnknownTable);
 #ifdef SKIP_ASM
-// 31.80%: retail keeps a frame and `jal`s MEM_copy; ours makes a tail jump (ASSERT(0) and a pointer return type do not stop it)
+// The copy's result is returned (else the call would be a tail jump): string.h declares MEM_copy void.
+extern "C" void* func_copy(void* to, const void* from, int size) asm("MEM_copy");
+
 void* tAIUnknownTable::func_00156E18()
 {
-    MEM_copy(&Roster, Unknown195C, 0x290);
-    ASSERT(0);
+    return func_copy(&Roster, Unknown195C, 0x290);
 }
 #endif
 
