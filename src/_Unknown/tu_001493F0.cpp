@@ -5,6 +5,7 @@
 #include "bx/bxobjnode.h"
 #include "math/vector.h"
 #include "bxassert.h"
+#include "math/eamath.h"
 #include "ui/overlaycolours.h"
 
 class cUnknown1EAC20Base;
@@ -1272,6 +1273,52 @@ void func_00150460(cUnknown151980* self)
 #endif
 
 INCLUDE_ASM("_Unknown/tu_001493F0", func_001504A8);
+#ifdef SKIP_ASM
+// 97.5%: register use differs
+extern "C" void func_001504A8(cUnknown151980* player)
+{
+    int clips[9][5] = {
+        { 0x47, 0x47, 0x47, 0xA1, 0xA0 },
+        { 0x4F, 0xA2, 0xA2, 0xA8, 0xAC },
+        { 0x4B, 0x4B, 0x4B, 0xA8, 0xAC },
+        { 0x49, 0xA4, 0xA4, 0xA6, 0xAB },
+        { 0x4A, 0x4A, 0x4A, 0xA9, 0xAD },
+        { 0x4D, 0x4D, 0x4D, 0xA8, 0xAC },
+        { 0x48, 0xA5, 0xA5, 0xA7, 0xAA },
+        { 0x4C, 0x4C, 0x4C, 0xA9, 0xAD },
+        { 0x4E, 0xA3, 0xA3, 0xA9, 0xAD },
+    };
+    char* rider = player->Unknown1C;
+    int surface = *reinterpret_cast<int*>(rider + 0x16C);
+    float along = *reinterpret_cast<float*>(rider + 0x1BC);
+    float across = *reinterpret_cast<float*>(rider + 0x1B0);
+    float angle;
+    if (*reinterpret_cast<int*>(rider + 0x144) != 0) {
+        angle = EA::Math::fATan2(-along, -across);
+    } else {
+        angle = EA::Math::fATan2(along, across);
+    }
+    if (along == 0.0f && across == 0.0f) {
+        func_0014CD18(reinterpret_cast<int>(player), clips[0][surface], 0, 5);
+    } else if (__builtin_fabsf(angle) > 2.74889350f) {
+        func_0014CD18(reinterpret_cast<int>(player), clips[1][surface], 0, 5);
+    } else if (angle > 1.96349537f) {
+        func_0014CD18(reinterpret_cast<int>(player), clips[2][surface], 0, 5);
+    } else if (angle > 1.17809725f) {
+        func_0014CD18(reinterpret_cast<int>(player), clips[3][surface], 0, 5);
+    } else if (angle > 0.392699093f) {
+        func_0014CD18(reinterpret_cast<int>(player), clips[4][surface], 0, 5);
+    } else if (angle < -1.96349537f) {
+        func_0014CD18(reinterpret_cast<int>(player), clips[5][surface], 0, 5);
+    } else if (angle < -1.17809725f) {
+        func_0014CD18(reinterpret_cast<int>(player), clips[6][surface], 0, 5);
+    } else if (angle < -0.392699093f) {
+        func_0014CD18(reinterpret_cast<int>(player), clips[7][surface], 0, 5);
+    } else {
+        func_0014CD18(reinterpret_cast<int>(player), clips[8][surface], 0, 5);
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001493F0", func_00150848);
 #ifdef SKIP_ASM
@@ -1343,6 +1390,61 @@ extern "C" void func_00150848(cUnknown151980* player)
 #endif
 
 INCLUDE_ASM("_Unknown/tu_001493F0", func_00150A10);
+#ifdef SKIP_ASM
+extern "C" void func_00150A10(cUnknown151980* player)
+{
+    int id = player->Unknown08;
+    if (id == 0x56) {
+        func_0014CD18(reinterpret_cast<int>(player), 0x66, 0, 5);
+    } else if (id == 0x55) {
+        func_0014CD18(reinterpret_cast<int>(player), 0x65, 0, 5);
+    } else if (id == 0x57) {
+        func_0014CD18(reinterpret_cast<int>(player), 0x67, 0, 5);
+    } else if (id == 0x58) {
+        func_0014CD18(reinterpret_cast<int>(player), 0x68, 0, 5);
+    } else if (id == 0x59) {
+        func_0014CD18(reinterpret_cast<int>(player), 0x69, 0, 5);
+    } else if (id == 0x5A) {
+        func_0014CD18(reinterpret_cast<int>(player), 0x6A, 0, 5);
+    } else if (id == 0x5B) {
+        func_0014CD18(reinterpret_cast<int>(player), 0x6B, 0, 5);
+    } else if (id == 0x5C) {
+        func_0014CD18(reinterpret_cast<int>(player), 0x6C, 0, 5);
+    } else if (id == 0xB0) {
+        func_0014CD18(reinterpret_cast<int>(player), 0x6C, 0, 5);
+    } else if (id == 0xB1) {
+        func_0014CD18(reinterpret_cast<int>(player), 0x6B, 0, 5);
+    } else if (id == 0xB2) {
+        func_0014CD18(reinterpret_cast<int>(player), 0x66, 0, 5);
+    } else if (id == 0xB3) {
+        func_0014CD18(reinterpret_cast<int>(player), 0x65, 0, 5);
+    } else if (id == 0xB4) {
+        func_0014CD18(reinterpret_cast<int>(player), 0x6C, 0, 5);
+    } else if (id == 0xB5) {
+        func_0014CD18(reinterpret_cast<int>(player), 0x6B, 0, 5);
+    } else if (id == 0xB6) {
+        func_0014CD18(reinterpret_cast<int>(player), 0x66, 0, 5);
+    } else if (id == 0xB7) {
+        func_0014CD18(reinterpret_cast<int>(player), 0x65, 0, 5);
+    } else if (id == 0x5E) {
+        func_0014CD18(reinterpret_cast<int>(player), 0x66, 0, 5);
+    } else if (id == 0x5D) {
+        func_0014CD18(reinterpret_cast<int>(player), 0x65, 0, 5);
+    } else if (id == 0x5F) {
+        func_0014CD18(reinterpret_cast<int>(player), 0x67, 0, 5);
+    } else if (id == 0x60) {
+        func_0014CD18(reinterpret_cast<int>(player), 0x68, 0, 5);
+    } else if (id == 0x61) {
+        func_0014CD18(reinterpret_cast<int>(player), 0x69, 0, 5);
+    } else if (id == 0x62) {
+        func_0014CD18(reinterpret_cast<int>(player), 0x6A, 0, 5);
+    } else if (id == 0x63) {
+        func_0014CD18(reinterpret_cast<int>(player), 0x6B, 0, 5);
+    } else if (id == 0x64) {
+        func_0014CD18(reinterpret_cast<int>(player), 0x6C, 0, 5);
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001493F0", func_00150C60);
 #ifdef SKIP_ASM
