@@ -18,6 +18,7 @@ t3Vector func_00102F80(const t3Vector& v, float scale);
 
 inline tquat tquat::deriv(const t4Vector& angVel) const
 {
+    ASSERT(angVel.w() == 0.0f);
     tquat r;
     r.W = (X * -angVel.Vector.X - angVel.Vector.Y * Y - angVel.Vector.Z * Z) * 0.5f;
     r.X = (angVel.Vector.X * W + angVel.Vector.Y * Z - angVel.Vector.Z * Y) * 0.5f;
