@@ -1,0 +1,105 @@
+#ifndef SND_PLATFORM_H
+#define SND_PLATFORM_H
+
+#include "snd_voice.h"
+
+// The PS2 side of the sound library: the SPU2's hardware voices (driven by the IOP module) and the software mixed
+// voices that follow them.
+
+// The settings and capabilities at the start of the library's globals.
+struct SNDPLATSETTINGS {
+    /* 0x00 */ unsigned short minrate;
+    /* 0x02 */ unsigned short maxrate;
+    /* 0x04 */ unsigned char minchannels;
+    /* 0x05 */ unsigned char maxchannels;
+    /* 0x06 */ unsigned char maxswvoices;
+    /* 0x07 */ unsigned char maxhwvoices;
+    /* 0x08 */ char Unknown08;
+    /* 0x09 */ unsigned char Unknown09[0x15];
+    /* 0x1E */ unsigned short outputrate;
+    /* 0x20 */ unsigned char outputchannels;
+    /* 0x21 */ unsigned char swvoices;
+    /* 0x22 */ unsigned char hwvoices; // voices [0, hwvoices) are the SPU2's, the rest are mixed in software
+    /* 0x23 */ char Unknown23[4];
+    /* 0x27 */ unsigned char Unknown27;
+    /* 0x28 */ const char* modulepath; // where the IOP modules are loaded from
+    /* 0x2C */ unsigned char loadmodules;
+    /* 0x2D */ unsigned char Unknown2D;
+    /* 0x2E */ char Unknown2E;
+    /* 0x2F */ unsigned char numoutputs;
+    /* 0x30 */ unsigned char outputflags[2]; // 4: fed by the software mixer
+    /* 0x32 */ char Unknown32[2];
+    /* 0x34 */ unsigned short speaker[1]; // azimuths, the row for n channels starts at [2 * n]
+};
+
+static inline SNDPLATSETTINGS* platsettings()
+{
+    return reinterpret_cast<SNDPLATSETTINGS*>(&D_0029A808);
+}
+
+// What the IOP module is told about one hardware voice.
+struct SNDHWVOICE {
+    /* 0x0 */ int active;
+    /* 0x4 */ unsigned short pitch;
+    /* 0x6 */ signed char volright;
+    /* 0x7 */ signed char volleft;
+};
+
+// One voice's PS2 data (0x14 bytes).
+struct SNDPLATVOICE {
+    /* 0x00 */ signed char left; // the levels its azimuth gives
+    /* 0x01 */ signed char right;
+    /* 0x02 */ char Unknown02[0xE];
+    /* 0x10 */ unsigned char rendermode; // 8: hardware, 4: software
+    /* 0x11 */ unsigned char numchan;
+    /* 0x12 */ char Unknown12[2];
+};
+
+struct SNDSIFDMA {
+    const void* src;
+    void* dest;
+    int size;
+    int attr;
+};
+
+struct SNDPLATSTATE {
+    /* 0x0000 */ unsigned long fxvoices; // the hardware voices that feed the effect
+    /* 0x0008 */ char Unknown0008[8];
+    /* 0x0010 */ SNDHWVOICE hw[48];
+    /* 0x0190 */ int Unknown0190[48];
+    /* 0x0250 */ char Unknown0250[0x3130];
+    /* 0x3380 */ SNDPLATVOICE voice[80];
+    /* 0x39C0 */ char Unknown39C0[2];
+    /* 0x39C2 */ short Unknown39C2;
+    /* 0x39C4 */ short Unknown39C4;
+    /* 0x39C6 */ char Unknown39C6[0x202];
+    /* 0x3BC8 */ void (*Unknown3BC8)(int, int);
+    /* 0x3BCC */ int Unknown3BCC;
+    /* 0x3BD0 */ unsigned char outputchannels; // the channels the voices' levels were set for
+    /* 0x3BD1 */ unsigned char Unknown3BD1;
+    /* 0x3BD2 */ char Unknown3BD2[6];
+    /* 0x3BD8 */ char* iopbuffer;  // the software mix's two halves on the IOP
+    /* 0x3BDC */ short* mix[2];    // where the mixer writes, uncached
+    /* 0x3BE4 */ int mixhalf;
+    /* 0x3BE8 */ SNDSIFDMA dma;
+    /* 0x3BF8 */ int mutex;
+    /* 0x3BFC */ int mutexowner;
+    /* 0x3C00 */ int mutexcount;
+};
+
+extern SNDPLATSTATE D_0029AD00;
+
+// Retail works the address of the state out and then adds the member's offset, as through an inline function.
+static inline SNDPLATSTATE* platstate()
+{
+    return &D_0029AD00;
+}
+
+extern "C" {
+void SNDI_mutexalloc(void);
+void SNDI_mutexfree(void);
+void SNDI_mutexlock(void);
+void SNDI_mutexunlock(void);
+}
+
+#endif /* SND_PLATFORM_H */

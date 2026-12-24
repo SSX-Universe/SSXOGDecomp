@@ -76,7 +76,7 @@ struct CHANPUB {
     /* 0x0C */ int frames;
     /* 0x10 */ unsigned short azimuth;
     /* 0x12 */ short elevation;
-    /* 0x14 */ short Unknown14;
+    /* 0x14 */ unsigned short samplerate;
     /* 0x16 */ unsigned char priority;
     /* 0x17 */ unsigned char ismaster;
     /* 0x18 */ short masterchan;
@@ -99,8 +99,8 @@ struct CHANPUB {
     /* 0x3F */ signed char panmult;
     /* 0x40 */ signed char Unknown40; // the patch's fx level
     /* 0x41 */ signed char progfxlevel;
-    /* 0x42 */ signed char Unknown42; // the fx level worked out from the two
-    /* 0x43 */ char Unknown43;
+    /* 0x42 */ signed char fxlevel;  // the fx level worked out from the two
+    /* 0x43 */ signed char drylevel;
     /* 0x44 */ unsigned char vollfolength;
     /* 0x45 */ unsigned char pitchlfolength;
     /* 0x46 */ unsigned char curvollfoentry;
@@ -148,7 +148,9 @@ struct SNDGLOBALSTATE {
     /* 0x0EC */ BANKLIST* banklist;
     /* 0x0F0 */ SNDFXBUS fxbus[1];
     /* 0x100 */ SNDMEMSTATE* mm;
-    /* 0x104 */ unsigned short srcchancfg3d[4][2]; // azimuths of a sound's channels, by channel count - 1
+    /* 0x104 */ unsigned short srcchancfg3d[2][2]; // azimuths of a sound's channels, by channel count - 1
+    /* 0x10C */ void (*Unknown10C)(int);           // called by the server thread before the timer service
+    /* 0x110 */ void (*Unknown110)(void);          // and after
     /* 0x114 */ volatile unsigned int servertick;  // counts the timer service's runs
     /* 0x118 */ volatile short currenttimerhz;     // the rate servertick counts at
     /* 0x11A */ short Unknown11A; // how often the timer service found the library in its critical section
@@ -199,9 +201,9 @@ void SNDI_mutexfree(void);
 void SNDI_mutexlock(void);
 void SNDI_mutexunlock(void);
 int SNDPLATFORM_outputcaps(void);
-void SNDPLATFORM_outputset(void);
+int SNDPLATFORM_outputset(void);
 int SNDPLATFORM_init(void);
-void SNDPLATFORM_restore(void);
+int SNDPLATFORM_restore(void);
 void SNDPLATFORM_setpitch(int voice);
 void SNDPLATFORM_setvol(int voice);
 void* SNDPLATFORM_memalloc(int size);
