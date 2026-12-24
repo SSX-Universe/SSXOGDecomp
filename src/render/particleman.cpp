@@ -1,10 +1,6 @@
 #include "common.h"
 #ifdef SKIP_ASM
 #include "render/unknown295e90.h"
-extern "C" {
-void func_001C5310(cUnknown2913B0*);
-void func_001CA890(cUnknown2913B0*);
-}
 #include "realmem.h"
 #endif
 #ifdef SKIP_ASM
@@ -37,12 +33,6 @@ struct tParticleGame {
     char Unknown00[0x7C];
     tParticleTextures* Textures;
 };
-extern "C" {
-void func_0011ED08(cUnknown295E90*, int value, int value2);
-void func_0011ED38(cUnknown295E90*, int value) asm("func_0011ED38__14cUnknown295E90i");
-void func_0011ED78(cUnknown295E90*, const t4Vector& position, const t2Vector& size, const t2Vector& uv0,
-                   const t2Vector& uv1, const tARGB& colour);
-}
 #endif
 
 INCLUDE_ASM("render/particleman", __12cParticleMani);
@@ -165,11 +155,17 @@ tParticleSettings* cParticleMan::func_001E0AA8(int index)
 
 INCLUDE_ASM("render/particleman", func_001E0AE8__12cParticleMani);
 #ifdef SKIP_ASM
-// 80%: retail computes the slot before the ActiveSlots test
+static inline bool checkIndex(int index)
+{
+    ASSERT(static_cast<unsigned int>(index) < 12);
+    return true;
+}
+// 87%: retail reads the slot through this plus the index times the size, ours through a pointer to the slot
 int cParticleMan::func_001E0AE8(int index)
 {
     int active = ActiveSlots;
-    ASSERT(static_cast<unsigned int>(index) < 12);
+    ASSERT(active);
+    ASSERT(checkIndex(index));
     tParticleSlot* slot = &Slots[index];
     if (!active) {
         return 0;
@@ -290,12 +286,12 @@ int cParticleMan::func_001E10C8(int index)
     tParticleSlot* slot = &Slots[index];
     tDynamicParticle* particle = slot->Head;
     D_00295E90.func_0011ECD8(reinterpret_cast<tParticleGame*>(D_002852F8.getGame())->Textures->Glow, 1);
-    func_0011ED78(&D_00295E90, slot->Settings.Position, t2Vector(18.871937f, 18.871937f), t2Vector(0.0f, 0.0f),
+    D_00295E90.func_0011ED78(slot->Settings.Position, t2Vector(18.871937f, 18.871937f), t2Vector(0.0f, 0.0f),
                   t2Vector(0.5f, 0.5f),
                   tARGB(slot->Settings.Brightness * 1.6129689f + 0.37703115f, 0.9979741f, 0.998004f, 0.9905221f));
     D_00295E90.func_0011ECD8(slot->Settings.TextureId, 1);
     while (particle) {
-        func_0011ED78(&D_00295E90, particle->Position, t2Vector(particle->Size, particle->Size), t2Vector(0.0f, 0.0f),
+        D_00295E90.func_0011ED78(particle->Position, t2Vector(particle->Size, particle->Size), t2Vector(0.0f, 0.0f),
                       t2Vector(1.0f, 1.0f),
                       tARGB(particle->Colour.Vector.X, particle->Colour.Vector.Y, particle->Colour.Vector.Z,
                             particle->Colour.Vector.W));
@@ -318,9 +314,9 @@ void cParticleMan::func_00186DC8()
 {
     if (ActiveSlots) {
         D_00295E90.func_0011ED48(3);
-        func_0011ED08(&D_00295E90, 2, 0);
+        D_00295E90.func_0011ED08(2, 0);
         D_00295E90.func_0011ED28(0, 0, 0.08f);
-        func_0011ED38(&D_00295E90, 1);
+        D_00295E90.func_0011ED38(1);
         for (int i = 0; i < 12; i++) {
             if (Slots[i].Active) {
                 func_001E10C8(i);
@@ -328,8 +324,8 @@ void cParticleMan::func_00186DC8()
         }
         D_00295E90.func_0011ED48(3);
         D_00295E90.func_0011ED28(0, 2, 0.08f);
-        func_0011ED38(&D_00295E90, 0);
-        func_0011ED08(&D_00295E90, 0, 0);
+        D_00295E90.func_0011ED38(0);
+        D_00295E90.func_0011ED08(0, 0);
     }
 }
 #endif
@@ -350,11 +346,11 @@ void func_001E13E8(cUnknown295E90*, int textureId, int context)
 }
 #endif
 
-INCLUDE_ASM("render/particleman", func_001E1408__FP14cUnknown295E90);
+INCLUDE_ASM("render/particleman", func_001E1408__FP14cUnknown295E90ii);
 #ifdef SKIP_ASM
-void func_001E1408(cUnknown295E90*)
+void func_001E1408(cUnknown295E90*, int value, int value2)
 {
-    func_001C5310(&D_002913B0);
+    D_002913B0.func_001C5310(value, value2);
 }
 #endif
 
@@ -382,11 +378,11 @@ void func_001E1438(cUnknown295E90*, int value)
 }
 #endif
 
-INCLUDE_ASM("render/particleman", func_001E1448__FP14cUnknown295E90);
+INCLUDE_ASM("render/particleman", func_001E1448__FP14cUnknown295E90RC8t4VectorRC8t2VectorT2T2RC5tARGB);
 #ifdef SKIP_ASM
-void func_001E1448(cUnknown295E90*)
+void func_001E1448(cUnknown295E90*, const t4Vector& position, const t2Vector& size, const t2Vector& uv0, const t2Vector& uv1, const tARGB& colour)
 {
-    func_001CA890(&D_002913B0);
+    D_002913B0.func_001CA890(position, size, uv0, uv1, colour);
 }
 #endif
 

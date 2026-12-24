@@ -84,7 +84,10 @@ void func_00156E40(tUnknown27A598* data);
 void func_001A32E0(cOverlayMan* overlays, int value);
 void func_001A32B0(cOverlayMan* overlays, int id, int value);
 void* func_001A36E8(cOverlayMan* overlays);
-void func_001E5608(void* object, int value);
+struct tUnknownReplayOverlay { // ui/replayoverlay
+    void func_001E5608(int value);
+    void func_001E5998(int port);
+};
 void func_00147088(void* object);
 }
 struct tUnknown27B810 {
@@ -151,7 +154,6 @@ void func_0015BBE0(cBxCamera* camera, cBoarder* rider);
 void func_001957C8__7cReplay(cReplay* replay);
 int func_001A3210(cOverlayMan* overlays);
 int func_00100528(cAI* ai, int pad);
-void func_001E5998(void* object, int pad);
 void func_00184088(cApplication* application);
 int func_00182580(cPadCache* pads);
 void func_001BF350(cGame* game);
@@ -646,7 +648,7 @@ void cGame::func_00189820()
             D_002C56E8->PauseAudio();
             func_001A32E0(Unknown38, D_0027A598.Unknown1668);
             func_001A32B0(Unknown38, 9, -1);
-            func_001E5608(func_001A36E8(Unknown38), 1);
+            reinterpret_cast<tUnknownReplayOverlay*>(func_001A36E8(Unknown38))->func_001E5608(1);
             func_00147088(D_002795B8);
         }
     }
@@ -759,7 +761,7 @@ void cGame::func_00189C70()
         int pad = 0;
         if (found || (D_00285290.func_00182690(&pad) == 0xD && func_00100528(Unknown1C, pad))) {
             if (*reinterpret_cast<tUnknownOverlayFlags*>(func_001A36E8(D_002852F8.getGame()->Unknown38))->Unknown174) {
-                func_001E5998(func_001A36E8(D_002852F8.getGame()->Unknown38), pad);
+                reinterpret_cast<tUnknownReplayOverlay*>(func_001A36E8(D_002852F8.getGame()->Unknown38))->func_001E5998(pad);
             } else {
                 D_0028ABE0.setActivePad(pad);
                 func_001A32E0(Unknown38, pad);

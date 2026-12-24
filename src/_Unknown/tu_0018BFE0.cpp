@@ -20,6 +20,10 @@ extern tUnknown27A598 D_0027A598; // the game's data (SSX Tricky's D_0032B390)
 
 void func_0018DB98(const char* format, ...); // an empty log function; this file's copy
 void func_00188F68(cGame* game);
+struct tUnknownReplayOverlay { // ui/replayoverlay
+    void func_001E5608(int value);
+};
+
 extern "C" {
 int func_0025B630(char* out, const char* format, ...); // sprintf
 // Not named yet, in units that are not split.
@@ -28,7 +32,6 @@ void func_001C3160(cUnknown2913B0* state, int mode); // sets the display mode
 void func_00152DF8(tUnknown27A598* data);
 void func_001A32B0(cOverlayMan* overlays, int id, int value);
 void* func_001A36E8(cOverlayMan* overlays);
-void func_001E5608(void* object, int value);
 }
 
 static const tCFMEnumTag StereoModeNames[] = { // descriptive name
@@ -327,7 +330,7 @@ tMIR cDebugMenu::onCommand(cMenuItem* item, int command)
     case 2:
         D_0028ABE0.activate(0);
         func_001A32B0(D_002852F8.getGame()->Unknown38, 9, -1);
-        func_001E5608(func_001A36E8(D_002852F8.getGame()->Unknown38), 1);
+        reinterpret_cast<tUnknownReplayOverlay*>(func_001A36E8(D_002852F8.getGame()->Unknown38))->func_001E5608(1);
         return MIR_Null;
     }
     return MIR_Null;

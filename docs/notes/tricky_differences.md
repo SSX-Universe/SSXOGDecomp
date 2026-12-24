@@ -422,10 +422,8 @@ these first when a ported function is a near-match.
      (Tricky 0x3EA), replay marker 0xDEADBF1D, with the path index a `ushort` at 0xA of its script data; its box is
      not made into a cube and it has no colours of its own. The classes from 0x1EC068 on share a base of one word
      followed by the vtable pointer (vtable `D_002BBEC8`, destructor 0x1EF740).
-115. **To correct in `src/render/unknown295e90.h`**: `func_0011ED08` takes `(int, int)` and `func_0011ED78`
-     `(const t4Vector&, const t2Vector&, const t2Vector&, const t2Vector&, const tARGB&)` (their callers in
-     `render/particleman` show it); both are declared without arguments, and their symbols are not mangled yet.
-     A forwarder's own code can't show its arguments, because they pass straight through.
+115. **A forwarder's own code can't show its arguments**, because they pass straight through: take them from a
+     caller. (`func_0011ED08` is `(int, int)`, `func_0011ED78` takes five references; both corrected.)
 
 ## Added from the bezier patches, textures and memory card screens (2026-12-24)
 
@@ -456,3 +454,17 @@ these first when a ported function is a near-match.
      condition stops a load being hoisted; the broad-phase code asserts "box is in this pair" at each use, at the
      call site. The pad rumble's float-to-int is a plain cast. Wipeout replay markers are Tricky's plus 1 too.
 124. **After merging a branch that named functions**, run `scripts/stale_placeholders.py` (point 110).
+
+## Added from the second pass over the effects range (2026-12-25)
+
+125. **Open: 128-bit register saves.** `_Unknown/tu_001E9D98` (skeleton animation, from 0x1E9D98) saves its
+     s-registers with `sq`/`lq`; our compiler uses `sd`/`ld` there under `-mmad`, `-mips3` and `-fcaller-saves`
+     too. It may be a sign of another compiler or flag for that file, or of 128-bit values in its source.
+126. **Static initialisers are named after the file's first function**, so writing an earlier function can drop the
+     initialiser from a unit's count until its stub is renamed.
+127. **Shapes that matched**: `ASSERT(index >= 0)` right after `index = count - 1`; `ASSERT(i < n)` inside a loop
+     body; `entries = X; entries[i]` for retail's pointer induction where `entry++` fails; `new (name, flags)
+     char[n]` where a direct `REAL__MEM_alloc` call fails.
+128. **`func_001E0468` and `func_001E0598`** are members of the draw state (Tricky's `RenderParticleEmitter` and
+     `RenderSnowBoxFlakes`). The replay overlay derives from `cMCOverlayManager`; it and the model and loader
+     classes of `tu_001EB0E0`/`tu_001EC068` are still partial structs in the `.cpp` files and want a header.

@@ -16,7 +16,7 @@ for p in sorted(glob.glob('src/**/*.[ch]*', recursive=True) + glob.glob('include
     s = open(p, errors='replace').read()
     decl = []
     for blk in re.findall(r'extern "C" \{(.*?)\n\}', s, re.S):
-        decl += re.findall(r'^[^/\n]*?\bfunc_[0-9A-F]{8}\([^\n]*\);', blk, re.M)
+        decl += re.findall(r'^[^/\s][^/\n]*?\bfunc_[0-9A-F]{8}\([^\n]*\);', blk, re.M)
     decl += re.findall(r'^extern "C" [^\n{]*?\bfunc_[0-9A-F]{8}\([^\n]*\);', s, re.M)
     for d in decl:
         if ' asm(' in d: continue

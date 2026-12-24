@@ -11,6 +11,9 @@
 #include "math/matrix.h"
 #include "render/ps2graphicsman.h" // tBxVertex, tLightMats
 
+struct tARGB;
+class tParticleEmitter;
+struct tSnowBoxData;
 struct tInstanceRecord; // object/counternode.h
 struct tUVScrollModel;  // object/railmannode.h: a world model
 struct tWorldMaterial;  // object/railmannode.h
@@ -61,9 +64,12 @@ public:
     void func_001C4DD8(int index);
     void func_001C4F28(unsigned long* start, unsigned long* end, int linked); // queues a DMA packet
     void func_001C51E8(int value, int one);
-    void func_001C5310();
+    void func_001C5310(int value, int value2);
     void func_001C6BF8();
-    void func_001CA890();
+    void func_001E0468(const tParticleEmitter& emitter); // Tricky's RenderParticleEmitter
+    void func_001E0598(const tSnowBoxData& data);       // Tricky's RenderSnowBoxFlakes
+    void func_001CA890(const t4Vector& position, const t2Vector& size, const t2Vector& uv0, const t2Vector& uv1,
+                       const tARGB& colour);
     void func_001C5048(int textureId, int context);
     void func_001C5148(int value, int one);
     void func_001C5238(int value, int value2, float f, int one); // where the float sits in the list is a guess
@@ -139,10 +145,11 @@ public:
     void func_0011ECA8(unsigned long* start, unsigned long* end, int linked);
     void func_0011ECB8(int index);
     void func_0011ECC8(int index);
-    void func_0011ED08();
+    void func_0011ED08(int value, int value2);
     void func_0011ED38(int value);
     void func_0011ED58();
-    void func_0011ED78();
+    void func_0011ED78(const t4Vector& position, const t2Vector& size, const t2Vector& uv0, const t2Vector& uv1,
+                       const tARGB& colour);
     void func_0011ED88(const class tParticleEmitter& emitter);
     void func_0011ECD8(int textureId, int context); // Tricky's cPS2GraphicsMan::SetTexture
     void func_0011ED18(int layer); // Tricky's func_001E9458
