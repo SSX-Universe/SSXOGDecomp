@@ -2,6 +2,7 @@
 #ifdef SKIP_ASM
 #include "object/railmannode.h"
 #include "object/nodereplay.h"
+#include "bxassert.h"
 #include "ui/overlaycolours.h"
 #endif
 
@@ -60,7 +61,7 @@ void cRigidBody::stepMotion(float dt, const t4Vector& force, const t4Vector& tor
 
 INCLUDE_ASM("_Unknown/tu_00135AC0", rigidImpact__10cRigidBodyffRC8t4VectorT3);
 #ifdef SKIP_ASM
-// 41.7%: Tricky's source with this game's headers; not yet worked over.
+// 66.8%: retail asserts vn < 0 before the friction test; the matrix-vector products go through other temporaries.
 // An impulse against the sliding at the hit point (friction), then one along the normal that turns the approach
 // speed round, scaled by elastic (SSX 3's).
 void cRigidBody::rigidImpact(float elastic, float friction, const t4Vector& hitP, const t4Vector& hitN)
@@ -68,6 +69,7 @@ void cRigidBody::rigidImpact(float elastic, float friction, const t4Vector& hitP
     t4Vector r = hitP - Pose.P;
     t4Vector v = pointVelocity(hitP);
     float vn = v * hitN;
+    ASSERT(vn < 0.0f);
     if (friction != 0.0f) {
         t4Vector vt = v - vn * hitN;
         float lv = ~vt;
