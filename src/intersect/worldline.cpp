@@ -157,10 +157,9 @@ bool cWorldLine::IsBoxInt(const t3Vector& bMin, const t3Vector& bMax, t4Vector* 
 
 INCLUDE_ASM("intersect/worldline", IntersectSubPatch__C10cWorldLinePC12tPatchRecordffR8t4VectorT4Rf);
 #ifdef SKIP_ASM
-// 89%: SSX Tricky's source with this game's alignment assertions; the code up to the loop is the same. In the loop
-// retail keeps the negated direction in three saved registers (it is negated once, before the loop) and builds
-// the inverse of the 3x3 matrix in one temporary that is block-copied over the matrix (a 0x160-byte frame, 0x1C0
-// here, which also saves $s0).
+// 98%: the same instructions with one register allocated differently. Retail keeps the second derivative's y (dvy)
+// in a saved register ($f21, so it saves $f20-$f27); here it gets a temporary ($f20-$f26 saved), and the float
+// registers of the matrix inversion are numbered differently from there on.
 // Component k of the four rows (SSX 3's helper).
 static inline t4Vector SubPatchColumn(const t4Matrix& rows, int k)
 {
@@ -223,8 +222,8 @@ void cWorldLine::IntersectSubPatch(const tPatchRecord* patch, float u, float v, 
     float duz = vPowers * SubPatchColumn(rows, 2);
     for (int i = 0; i < 4; i++) {
         t3Vector offset = asVector3(p0 - surface);
-        t3Matrix jacobian(dux, dvx, -asVector3(dp).Vector.X, duy, dvy, -asVector3(dp).Vector.Y, duz, dvz,
-                          -asVector3(dp).Vector.Z);
+        t3Matrix jacobian(dux, dvx, -dp.Vector.X, duy, dvy, -dp.Vector.Y, duz, dvz,
+                          -dp.Vector.Z);
         t3Vector delta = jacobian.invert() * offset;
         u += delta.Vector.X;
         v += delta.Vector.Y;
