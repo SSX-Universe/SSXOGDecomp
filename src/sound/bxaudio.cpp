@@ -91,7 +91,7 @@ struct tAudioUnknown2044C8 {
 static inline char toLower(char c)
 {
     if (c >= 'A' && c <= 'Z') {
-        c += 0x20;
+        return c + 0x20;
     }
     return c;
 }
@@ -99,7 +99,7 @@ static inline char toLower(char c)
 static inline char toUpper(char c)
 {
     if (c >= 'a' && c <= 'z') {
-        c -= 0x20;
+        return c - 0x20;
     }
     return c;
 }
@@ -691,7 +691,7 @@ void cBXAudio::func_001F9CB8()
 
 INCLUDE_ASM("sound/bxaudio", func_001FA0C8__8cBXAudio);
 #ifdef SKIP_ASM
-// 95%: the upper- and lower-casing loops are compiled another way (retail stores the value without extending it)
+// 98%: the lower-casing loop behind the course name still differs, with the registers round it.
 // Starts a course's sound: its speech channels, its banks and its music.
 void cBXAudio::func_001FA0C8()
 {
@@ -791,7 +791,7 @@ void cBXAudio::func_001FA0C8()
     ResumeAudio();
     func_001FC918();
     if (D_0027A598.getMode() == 6) {
-        cBoarder* rider = reinterpret_cast<tAudioUnknownGame2C*>(D_002852F8.getGame()->Unknown2C)->Unknown40;
+        cBoarder* rider = reinterpret_cast<tAudioUnknownGame2C*>(D_002852F8.getGame()->LessonMan)->Unknown40;
         switch (reinterpret_cast<tAudioRiderCharacter*>(rider->Unknown464)->Unknown24) {
         default:
         case 3:
@@ -1228,7 +1228,7 @@ void cBXAudio::func_001FC950()
 
 INCLUDE_ASM("sound/bxaudio", func_001FC990__8cBXAudioi);
 #ifdef SKIP_ASM
-// 94%: the address of the course list and the lower-casing loops come out in another order
+// 97.6%: the lower-casing loops come out in another order.
 // Starts the music: the song's bank named for the course, a stream for it and the first tracks.
 void cBXAudio::func_001FC990(int flag)
 {
@@ -1258,8 +1258,9 @@ void cBXAudio::func_001FC990(int flag)
     BXAUDIO_ASSERT(SongFileFound, 0x7D1);
     STREAM_Create(2, &Unknown8B6DC, 0x10, 0x20000);
     STREAM_SetBigFile(2, path);
+    int track = D_0027A598.Roster.Track;
     UnknownA421C = 0;
-    if (D_0027A598.Roster.Track != 9) {
+    if (track != 9) {
         if (flag == 0) {
             int first = (SndRand() & 0x7FFF) * 3 / 0x7FFF;
             int second = (SndRand() & 0x7FFF) * (5 - first) / 0x7FFF + first + 1;
