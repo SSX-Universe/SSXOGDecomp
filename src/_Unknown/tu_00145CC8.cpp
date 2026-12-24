@@ -1101,7 +1101,7 @@ extern "C" void func_001480E0(cUnknownStateNode* state)
 
 INCLUDE_ASM("_Unknown/tu_00145CC8", func_00148120);
 #ifdef SKIP_ASM
-// 92%: register use differs in the event tests
+// 96.1%: retail keeps 30.0f in a saved register over the loop.
 extern "C" void func_00148120(cUnknown149138* state, float weight)
 {
     if (state->Unknown20 != 0) {
