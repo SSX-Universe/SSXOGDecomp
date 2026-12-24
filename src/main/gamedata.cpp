@@ -1,0 +1,1684 @@
+// Descriptive file name (SSX Tricky's). This game's table is D_0027A598; its code is Tricky's tu_00161720,
+// main/gamedata and tu_00166840 in one file. The layout is this game's (main/gametable.h).
+#include "common.h"
+#ifdef SKIP_ASM
+#include "main/gametable.h"
+#include "ssort.h"
+#include "memfill.h"
+#include "sound/bxaudio.h"
+
+struct tTip {
+    /* 0x0 */ const unsigned short* Text;
+    /* 0x4 */ int Mask;
+    /* 0x8 */ int Order; // the sort key, then whether the tip has been shown
+};
+
+struct tAudioVolumes {
+    /* 0x00000 */ char Unknown00000[0x8B6D8];
+    /* 0x8B6D8 */ float Volume[4];
+};
+
+struct tUnknown27DDC0 {
+    /* 0x0 */ int Unknown00;
+    /* 0x4 */ int Unknown04;
+};
+
+extern tTip D_0027BFE8[70];
+extern tUnknown27DDC0 D_0027DDC0[][4];
+extern cBXAudio* D_002C56E8;
+extern int D_002C4680;
+int func_0023B924(const void* data, int size);
+int func_0025BCF8(const char* text);
+extern "C" char* libc__strcpy_newlib_(char* to, const char* from);
+int func_00152380(const struct tUnknown27BFE8* first, const struct tUnknown27BFE8* second);
+extern "C" void func_0025A770(void* base, int count, int size, int (*compare)(const void*, const void*));
+#include "bx/appman.h"
+#include "main/game.h"
+#include "replay/replay.h"
+#include "bx/bxutil.h"
+#include "realmem.h"
+#include "string.h"
+#include "bxassert.h"
+#include "ui/overlaycolours.h"
+
+class cUnknownTextTable;
+const unsigned short* func_00234E80(cUnknownTextTable* table, int id); // the text of a string id
+
+extern tRiderDef D_0027C380[];
+extern tBoardDef D_0027E0C0[];
+extern tRiderCourseDefs D_0027C920[];
+extern int D_002C4664; // a flag that unlocks everything
+extern int D_002C4670;
+
+tAIUnknownTable D_0027A598;
+
+static inline const unsigned short* getText(int id)
+{
+    return func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), id);
+}
+
+static inline const unsigned short* getTextOf(cApplication* app, int id)
+{
+    return func_00234E80(static_cast<cUnknownTextTable*>(app->Unknown50), id);
+}
+
+#endif
+
+INCLUDE_ASM("main/gamedata", func_00152380__FPC14tUnknown27BFE8T0);
+#ifdef SKIP_ASM
+// The order of two of the records at D_0027BFE8, as a sort wants it.
+struct tUnknown27BFE8 {
+    /* 0x0 */ int Unknown0;
+    /* 0x4 */ int Unknown4;
+    /* 0x8 */ int Unknown8;
+};
+
+int func_00152380(const tUnknown27BFE8* first, const tUnknown27BFE8* second)
+{
+    return first->Unknown8 - second->Unknown8;
+}
+#endif
+
+INCLUDE_ASM("main/gamedata", __15tAIUnknownTable);
+#ifdef SKIP_ASM
+tAIUnknownTable::tAIUnknownTable()
+{
+}
+#endif
+
+INCLUDE_ASM("main/gamedata", _$_15tAIUnknownTable);
+#ifdef SKIP_ASM
+tAIUnknownTable::~tAIUnknownTable()
+{
+}
+#endif
+
+INCLUDE_ASM("main/gamedata", func_00152400__15tAIUnknownTable);
+#ifdef SKIP_ASM
+void tAIUnknownTable::func_00152400()
+{
+    func_00153020();
+    func_00156FE0();
+    Unknown1670 = 1;
+    Unknown166C = 2;
+    Unknown1668 = 0;
+}
+#endif
+
+INCLUDE_ASM("main/gamedata", func_00152440__15tAIUnknownTable);
+#ifdef SKIP_ASM
+// 98.7%: retail keeps one more saved register (frame 0x90, ours 0x80), so the constants sit in other registers
+void tAIUnknownTable::func_00152440()
+{
+    D_0027BFE8[0].Text = getTextOf(&D_002852F8, 0x1EB);
+    D_0027BFE8[0].Mask = 0x71;
+    D_0027BFE8[0].Order = BXrand();
+    D_0027BFE8[1].Text = getTextOf(&D_002852F8, 0x1FB);
+    D_0027BFE8[1].Mask = 0x71;
+    D_0027BFE8[1].Order = BXrand();
+    D_0027BFE8[2].Text = getTextOf(&D_002852F8, 0x202);
+    D_0027BFE8[2].Mask = 0x71;
+    D_0027BFE8[2].Order = BXrand();
+    D_0027BFE8[3].Text = getTextOf(&D_002852F8, 0x1F6);
+    D_0027BFE8[3].Mask = 0x71;
+    D_0027BFE8[3].Order = BXrand();
+    D_0027BFE8[4].Text = getTextOf(&D_002852F8, 0x1FF);
+    D_0027BFE8[4].Mask = 0x71;
+    D_0027BFE8[4].Order = BXrand();
+    D_0027BFE8[5].Text = getTextOf(&D_002852F8, 0x206);
+    D_0027BFE8[5].Mask = 0x71;
+    D_0027BFE8[5].Order = BXrand();
+    D_0027BFE8[6].Text = getTextOf(&D_002852F8, 0x207);
+    D_0027BFE8[6].Mask = 0x71;
+    D_0027BFE8[6].Order = BXrand();
+    D_0027BFE8[7].Text = getTextOf(&D_002852F8, 0x208);
+    D_0027BFE8[7].Mask = 0x71;
+    D_0027BFE8[7].Order = BXrand();
+    D_0027BFE8[8].Text = getTextOf(&D_002852F8, 0x209);
+    D_0027BFE8[8].Mask = 0x71;
+    D_0027BFE8[8].Order = BXrand();
+    D_0027BFE8[9].Text = getTextOf(&D_002852F8, 0x20A);
+    D_0027BFE8[9].Mask = 0x71;
+    D_0027BFE8[9].Order = BXrand();
+    D_0027BFE8[10].Text = getTextOf(&D_002852F8, 0x20B);
+    D_0027BFE8[10].Mask = 0x71;
+    D_0027BFE8[10].Order = BXrand();
+    D_0027BFE8[11].Text = getTextOf(&D_002852F8, 0x20C);
+    D_0027BFE8[11].Mask = 0x71;
+    D_0027BFE8[11].Order = BXrand();
+    D_0027BFE8[12].Text = getTextOf(&D_002852F8, 0x20D);
+    D_0027BFE8[12].Mask = 0x71;
+    D_0027BFE8[12].Order = BXrand();
+    D_0027BFE8[13].Text = getTextOf(&D_002852F8, 0x20E);
+    D_0027BFE8[13].Mask = 0x71;
+    D_0027BFE8[13].Order = BXrand();
+    D_0027BFE8[14].Text = getTextOf(&D_002852F8, 0x20F);
+    D_0027BFE8[14].Mask = 0x71;
+    D_0027BFE8[14].Order = BXrand();
+    D_0027BFE8[15].Text = getTextOf(&D_002852F8, 0x210);
+    D_0027BFE8[15].Mask = 0x71;
+    D_0027BFE8[15].Order = BXrand();
+    D_0027BFE8[16].Text = getTextOf(&D_002852F8, 0x211);
+    D_0027BFE8[16].Mask = 0x71;
+    D_0027BFE8[16].Order = BXrand();
+    D_0027BFE8[17].Text = getTextOf(&D_002852F8, 0x212);
+    D_0027BFE8[17].Mask = 0x71;
+    D_0027BFE8[17].Order = BXrand();
+    D_0027BFE8[18].Text = getTextOf(&D_002852F8, 0x213);
+    D_0027BFE8[18].Mask = 0x71;
+    D_0027BFE8[18].Order = BXrand();
+    D_0027BFE8[19].Text = getTextOf(&D_002852F8, 0x214);
+    D_0027BFE8[19].Mask = 0x71;
+    D_0027BFE8[19].Order = BXrand();
+    D_0027BFE8[20].Text = getTextOf(&D_002852F8, 0x215);
+    D_0027BFE8[20].Mask = 0x71;
+    D_0027BFE8[20].Order = BXrand();
+    D_0027BFE8[21].Text = getTextOf(&D_002852F8, 0x216);
+    D_0027BFE8[21].Mask = 0x71;
+    D_0027BFE8[21].Order = BXrand();
+    D_0027BFE8[22].Text = getTextOf(&D_002852F8, 0x205);
+    D_0027BFE8[22].Mask = 0x71;
+    D_0027BFE8[22].Order = BXrand();
+    D_0027BFE8[23].Text = getTextOf(&D_002852F8, 0x1FD);
+    D_0027BFE8[23].Mask = 0x71;
+    D_0027BFE8[23].Order = BXrand();
+    D_0027BFE8[24].Text = getTextOf(&D_002852F8, 0x1FC);
+    D_0027BFE8[24].Mask = 0x71;
+    D_0027BFE8[24].Order = BXrand();
+    D_0027BFE8[25].Text = getTextOf(&D_002852F8, 0x1FA);
+    D_0027BFE8[25].Mask = 0x71;
+    D_0027BFE8[25].Order = BXrand();
+    D_0027BFE8[26].Text = getTextOf(&D_002852F8, 0x1F8);
+    D_0027BFE8[26].Mask = 0x71;
+    D_0027BFE8[26].Order = BXrand();
+    D_0027BFE8[27].Text = getTextOf(&D_002852F8, 0x217);
+    D_0027BFE8[27].Mask = 0x21;
+    D_0027BFE8[27].Order = BXrand();
+    D_0027BFE8[28].Text = getTextOf(&D_002852F8, 0x1E8);
+    D_0027BFE8[28].Mask = 0x21;
+    D_0027BFE8[28].Order = BXrand();
+    D_0027BFE8[29].Text = getTextOf(&D_002852F8, 0x21F);
+    D_0027BFE8[29].Mask = 0x72;
+    D_0027BFE8[29].Order = BXrand();
+    D_0027BFE8[30].Text = getTextOf(&D_002852F8, 0x1F5);
+    D_0027BFE8[30].Mask = 0x72;
+    D_0027BFE8[30].Order = BXrand();
+    D_0027BFE8[31].Text = getTextOf(&D_002852F8, 0x1F7);
+    D_0027BFE8[31].Mask = 0x72;
+    D_0027BFE8[31].Order = BXrand();
+    D_0027BFE8[32].Text = getTextOf(&D_002852F8, 0x218);
+    D_0027BFE8[32].Mask = 0x72;
+    D_0027BFE8[32].Order = BXrand();
+    D_0027BFE8[33].Text = getTextOf(&D_002852F8, 0x21A);
+    D_0027BFE8[33].Mask = 0x72;
+    D_0027BFE8[33].Order = BXrand();
+    D_0027BFE8[34].Text = getTextOf(&D_002852F8, 0x21B);
+    D_0027BFE8[34].Mask = 0x72;
+    D_0027BFE8[34].Order = BXrand();
+    D_0027BFE8[35].Text = getTextOf(&D_002852F8, 0x21C);
+    D_0027BFE8[35].Mask = 0x72;
+    D_0027BFE8[35].Order = BXrand();
+    D_0027BFE8[36].Text = getTextOf(&D_002852F8, 0x21D);
+    D_0027BFE8[36].Mask = 0x72;
+    D_0027BFE8[36].Order = BXrand();
+    D_0027BFE8[37].Text = getTextOf(&D_002852F8, 0x21E);
+    D_0027BFE8[37].Mask = 0x72;
+    D_0027BFE8[37].Order = BXrand();
+    D_0027BFE8[38].Text = getTextOf(&D_002852F8, 0x220);
+    D_0027BFE8[38].Mask = 0x22;
+    D_0027BFE8[38].Order = BXrand();
+    D_0027BFE8[39].Text = getTextOf(&D_002852F8, 0x200);
+    D_0027BFE8[39].Mask = 0x22;
+    D_0027BFE8[39].Order = BXrand();
+    D_0027BFE8[40].Text = getTextOf(&D_002852F8, 0x203);
+    D_0027BFE8[40].Mask = 0x22;
+    D_0027BFE8[40].Order = BXrand();
+    D_0027BFE8[41].Text = getTextOf(&D_002852F8, 0x1F9);
+    D_0027BFE8[41].Mask = 0x74;
+    D_0027BFE8[41].Order = BXrand();
+    D_0027BFE8[42].Text = getTextOf(&D_002852F8, 0x1FE);
+    D_0027BFE8[42].Mask = 0x74;
+    D_0027BFE8[42].Order = BXrand();
+    D_0027BFE8[43].Text = getTextOf(&D_002852F8, 0x201);
+    D_0027BFE8[43].Mask = 0x74;
+    D_0027BFE8[43].Order = BXrand();
+    D_0027BFE8[44].Text = getTextOf(&D_002852F8, 0x204);
+    D_0027BFE8[44].Mask = 0x74;
+    D_0027BFE8[44].Order = BXrand();
+    D_0027BFE8[45].Text = getTextOf(&D_002852F8, 0x221);
+    D_0027BFE8[45].Mask = 0x74;
+    D_0027BFE8[45].Order = BXrand();
+    D_0027BFE8[46].Text = getTextOf(&D_002852F8, 0x222);
+    D_0027BFE8[46].Mask = 0x74;
+    D_0027BFE8[46].Order = BXrand();
+    D_0027BFE8[47].Text = getTextOf(&D_002852F8, 0x223);
+    D_0027BFE8[47].Mask = 0x74;
+    D_0027BFE8[47].Order = BXrand();
+    D_0027BFE8[48].Text = getTextOf(&D_002852F8, 0x224);
+    D_0027BFE8[48].Mask = 0x74;
+    D_0027BFE8[48].Order = BXrand();
+    D_0027BFE8[49].Text = getTextOf(&D_002852F8, 0x225);
+    D_0027BFE8[49].Mask = 0x74;
+    D_0027BFE8[49].Order = BXrand();
+    D_0027BFE8[50].Text = getTextOf(&D_002852F8, 0x226);
+    D_0027BFE8[50].Mask = 0x74;
+    D_0027BFE8[50].Order = BXrand();
+    D_0027BFE8[51].Text = getTextOf(&D_002852F8, 0x227);
+    D_0027BFE8[51].Mask = 0x74;
+    D_0027BFE8[51].Order = BXrand();
+    D_0027BFE8[52].Text = getTextOf(&D_002852F8, 0x228);
+    D_0027BFE8[52].Mask = 0x74;
+    D_0027BFE8[52].Order = BXrand();
+    D_0027BFE8[53].Text = getTextOf(&D_002852F8, 0x229);
+    D_0027BFE8[53].Mask = 0x74;
+    D_0027BFE8[53].Order = BXrand();
+    D_0027BFE8[54].Text = getTextOf(&D_002852F8, 0x22A);
+    D_0027BFE8[54].Mask = 0x74;
+    D_0027BFE8[54].Order = BXrand();
+    D_0027BFE8[55].Text = getTextOf(&D_002852F8, 0x22B);
+    D_0027BFE8[55].Mask = 0x74;
+    D_0027BFE8[55].Order = BXrand();
+    D_0027BFE8[56].Text = getTextOf(&D_002852F8, 0x22C);
+    D_0027BFE8[56].Mask = 0x74;
+    D_0027BFE8[56].Order = BXrand();
+    D_0027BFE8[57].Text = getTextOf(&D_002852F8, 0x22D);
+    D_0027BFE8[57].Mask = 0x74;
+    D_0027BFE8[57].Order = BXrand();
+    D_0027BFE8[58].Text = getTextOf(&D_002852F8, 0x22E);
+    D_0027BFE8[58].Mask = 0x74;
+    D_0027BFE8[58].Order = BXrand();
+    D_0027BFE8[59].Text = getTextOf(&D_002852F8, 0x22F);
+    D_0027BFE8[59].Mask = 0x74;
+    D_0027BFE8[59].Order = BXrand();
+    D_0027BFE8[60].Text = getTextOf(&D_002852F8, 0x1EC);
+    D_0027BFE8[60].Mask = 0x74;
+    D_0027BFE8[60].Order = BXrand();
+    D_0027BFE8[61].Text = getTextOf(&D_002852F8, 0x1ED);
+    D_0027BFE8[61].Mask = 0x74;
+    D_0027BFE8[61].Order = BXrand();
+    D_0027BFE8[62].Text = getTextOf(&D_002852F8, 0x1EE);
+    D_0027BFE8[62].Mask = 0x74;
+    D_0027BFE8[62].Order = BXrand();
+    D_0027BFE8[63].Text = getTextOf(&D_002852F8, 0x1EF);
+    D_0027BFE8[63].Mask = 0x74;
+    D_0027BFE8[63].Order = BXrand();
+    D_0027BFE8[64].Text = getTextOf(&D_002852F8, 0x1F0);
+    D_0027BFE8[64].Mask = 0x74;
+    D_0027BFE8[64].Order = BXrand();
+    D_0027BFE8[65].Text = getTextOf(&D_002852F8, 0x1F1);
+    D_0027BFE8[65].Mask = 0x74;
+    D_0027BFE8[65].Order = BXrand();
+    D_0027BFE8[66].Text = getTextOf(&D_002852F8, 0x1F2);
+    D_0027BFE8[66].Mask = 0x74;
+    D_0027BFE8[66].Order = BXrand();
+    D_0027BFE8[67].Text = getTextOf(&D_002852F8, 0x219);
+    D_0027BFE8[67].Mask = 0x74;
+    D_0027BFE8[67].Order = BXrand();
+    D_0027BFE8[68].Text = getTextOf(&D_002852F8, 0x1F3);
+    D_0027BFE8[68].Mask = 0x14;
+    D_0027BFE8[68].Order = BXrand();
+    D_0027BFE8[69].Text = getTextOf(&D_002852F8, 0x1F4);
+    D_0027BFE8[69].Mask = 0x44;
+    D_0027BFE8[69].Order = BXrand();
+    func_0025A770(D_0027BFE8, 70, sizeof(tTip),
+                  reinterpret_cast<int (*)(const void*, const void*)>(func_00152380));
+    for (int i = 69; i >= 0; i--) {
+        D_0027BFE8[i].Order = 0;
+    }
+}
+#endif
+
+INCLUDE_ASM("main/gamedata", func_00152CA8__15tAIUnknownTable);
+#ifdef SKIP_ASM
+// 66.5%: the mode test and the two search loops are laid out differently
+const unsigned short* tAIUnknownTable::func_00152CA8()
+{
+    int group;
+    if (Mode == 2 || Mode == 4) {
+        group = 0x10;
+    } else if (Mode == 3 || Mode == 5) {
+        group = 0x20;
+    } else {
+        group = 0x40;
+    }
+    int level = 0;
+    for (int i = 0; i < 4; i++) {
+        if (Slots[i].Index >= 0) {
+            int rank = func_00155290(Slots[i].Index);
+            if (rank < 6) {
+                level = rank < 3 ? 4 : 2;
+            } else {
+                level = 1;
+            }
+            break;
+        }
+    }
+    for (;;) {
+        for (int i = 0; i < 70; i++) {
+            if (D_0027BFE8[i].Order == 0 && (D_0027BFE8[i].Mask & level) && (D_0027BFE8[i].Mask & group)) {
+                D_0027BFE8[i].Order = 1;
+                return D_0027BFE8[i].Text;
+            }
+        }
+        for (int j = 69; j >= 0; j--) {
+            D_0027BFE8[j].Order = 0;
+        }
+    }
+}
+#endif
+
+INCLUDE_ASM("main/gamedata", func_00152DF8__15tAIUnknownTable);
+#ifdef SKIP_ASM
+// 57.8%: the two loops are laid out differently
+void tAIUnknownTable::func_00152DF8()
+{
+    Unknown1648.func_001595E0();
+    Unknown1670 = 2;
+    if (Mode == 4 || Mode == 5) {
+        for (int i = 0; i < 4; i++) {
+            if (Slots[i].Index >= 0 && Slots[i].Career->Unknown00 > 0) {
+                Unknown1670 = 8;
+                func_00156FE0();
+                break;
+            }
+        }
+    }
+    for (int j = 0; j < 4; j++) {
+        func_001560D8(j);
+    }
+}
+#endif
+
+INCLUDE_ASM("main/gamedata", func_00152EA8__15tAIUnknownTable);
+#ifdef SKIP_ASM
+int tAIUnknownTable::func_00152EA8()
+{
+    return Unknown1648.func_00159410();
+}
+#endif
+
+INCLUDE_ASM("main/gamedata", func_00152EC8__15tAIUnknownTable);
+#ifdef SKIP_ASM
+int tAIUnknownTable::func_00152EC8()
+{
+    return Unknown1648.func_00159470();
+}
+#endif
+
+INCLUDE_ASM("main/gamedata", func_00152EE8__15tAIUnknownTablei);
+#ifdef SKIP_ASM
+bool tAIUnknownTable::func_00152EE8(int player)
+{
+    return Slots[func_00156B78(player)].Career != 0;
+}
+#endif
+
+INCLUDE_ASM("main/gamedata", func_00152F20__15tAIUnknownTable);
+#ifdef SKIP_ASM
+int tAIUnknownTable::func_00152F20()
+{
+    tAudioVolumes* audio = reinterpret_cast<tAudioVolumes*>(D_002C56E8);
+    if (audio->Volume[0] != Unknown0714) {
+        Unknown0714 = audio->Volume[0];
+        Unknown1664 = 1;
+    }
+    if (audio->Volume[1] != Unknown0718) {
+        Unknown0718 = audio->Volume[1];
+        Unknown1664 = 1;
+    }
+    if (audio->Volume[2] != Unknown071C) {
+        Unknown071C = audio->Volume[2];
+        Unknown1664 = 1;
+    }
+    if (audio->Volume[3] != Unknown0724) {
+        Unknown0724 = audio->Volume[3];
+        Unknown1664 = 1;
+    }
+    return Unknown1664;
+}
+#endif
+
+INCLUDE_ASM("main/gamedata", func_00152FC8__15tAIUnknownTable);
+#ifdef SKIP_ASM
+void tAIUnknownTable::func_00152FC8()
+{
+    D_002C56E8->func_001FABC8(Unknown0714);
+    D_002C56E8->func_001FAC48(Unknown0718);
+    D_002C56E8->func_001FACA0(Unknown071C);
+    D_002C56E8->func_001FAD00(Unknown0724);
+    Unknown1664 = 0;
+    func_00156FE0();
+}
+#endif
+
+INCLUDE_ASM("main/gamedata", func_00153020__15tAIUnknownTable);
+
+INCLUDE_ASM("main/gamedata", func_00153F58__15tAIUnknownTableii);
+#ifdef SKIP_ASM
+tCoursePart* tAIUnknownTable::func_00153F58(int type, int course)
+{
+    if (type == 0) {
+        return &Courses[course].A;
+    }
+    if (type == 1) {
+        return &Courses[course].B;
+    }
+    return 0;
+}
+#endif
+
+INCLUDE_ASM("main/gamedata", func_00153F90__15tAIUnknownTablei);
+#ifdef SKIP_ASM
+const unsigned short* tAIUnknownTable::func_00153F90(int place)
+{
+    if (place == 0) {
+        return getText(0x1A4);
+    }
+    if (place == 1) {
+        return getText(0x1A5);
+    }
+    if (place == 2) {
+        return getText(0x1A6);
+    }
+    if (place == 3) {
+        return getText(0x1A8);
+    }
+    if (place == 4) {
+        return getText(0x1A9);
+    }
+    if (place == 5) {
+        return getText(0x1AA);
+    }
+    if (place == 6) {
+        return getText(0x1AB);
+    }
+    if (place == 7) {
+        return getText(0x1AC);
+    }
+    if (place == 8) {
+        return getText(0x1AD);
+    }
+    if (place == 9) {
+        return getText(0x1C0);
+    }
+    return 0;
+}
+#endif
+
+INCLUDE_ASM("main/gamedata", func_00154078);
+#ifdef SKIP_ASM
+// 54.0%: retail keeps the count in $a1 and branches to the end; ours returns early
+extern "C" int func_00154078(tAIUnknownTable* table)
+{
+    int count = table->Unknown14FC;
+    int result = 1;
+    if (count >= 4) {
+        result = count > 5 ? 3 : 2;
+    }
+    return result;
+}
+#endif
+
+INCLUDE_ASM("main/gamedata", func_001540A8__15tAIUnknownTableii);
+#ifdef SKIP_ASM
+void tAIUnknownTable::func_001540A8(int player, int rider)
+{
+    ASSERT(static_cast<unsigned int>(rider) < 8);
+    int index = func_00156B78(player);
+    if (func_00156B18(player) != rider) {
+        Slots[index].Copy = Records[rider];
+    } else {
+        Slots[index].Copy = Slots[index].Saved;
+    }
+    Slots[index].Record = &Slots[index].Copy;
+    Slots[index].Career = &Careers[rider];
+    Slots[index].Index = player;
+    Slots[index].Name = Names[index];
+    Slots[index].Unknown04 = Unknown0744[player];
+    Slots[index].Unknown10[0] = 0;
+    Slots[index].Unknown10[1] = 0;
+    Unknown1648.func_001593E0(&Slots[index]);
+    func_00156FE0();
+}
+#endif
+
+INCLUDE_ASM("main/gamedata", func_00154218__15tAIUnknownTablei);
+#ifdef SKIP_ASM
+void tAIUnknownTable::func_00154218(int player)
+{
+    int index = func_00156B78(player);
+    Slots[index].Index = -1;
+    Slots[index].Record = 0;
+    Slots[index].Career = 0;
+}
+#endif
+
+INCLUDE_ASM("main/gamedata", func_00154260__15tAIUnknownTable);
+#ifdef SKIP_ASM
+// 93.4%: the last loop's counter and record pointer are set up in another order
+void tAIUnknownTable::func_00154260()
+{
+    int best[8];
+    tRiderRecord* records[8];
+    int i;
+
+    for (i = 0; i < 8; i++) {
+        best[i] = 4;
+        records[i] = 0;
+    }
+    for (i = 0; i < 4; i++) {
+        if (Slots[i].Index >= 0) {
+            int rider = Slots[i].Record->Rider;
+            if (Slots[i].Index < best[rider]) {
+                best[rider] = Slots[i].Index;
+                records[rider] = &Slots[i].Copy;
+            }
+        }
+    }
+    for (i = 0; i < 8; i++) {
+        if (best[i] != 4) {
+            if (func_0023B924(&Records[i], 0x18) != func_0023B924(records[i], 0x18)) {
+                Records[i] = *records[i];
+                Unknown1664 = 1;
+            }
+        }
+    }
+}
+#endif
+
+INCLUDE_ASM("main/gamedata", func_001543F0__15tAIUnknownTable);
+
+INCLUDE_ASM("main/gamedata", func_00154518__15tAIUnknownTable);
+#ifdef SKIP_ASM
+// 95.6%: the callee's return value changes which register holds the 6
+void tAIUnknownTable::func_00154518()
+{
+    if (Mode == 4 || Mode == 5) {
+        Unknown1648.func_00159938();
+        Unknown1670 = 6;
+    } else {
+        if (Mode == 6) {
+            Mode = 4;
+        }
+        Unknown1670 = 2;
+    }
+    func_00156FE0();
+}
+#endif
+
+INCLUDE_ASM("main/gamedata", func_00154578__15tAIUnknownTablei);
+#ifdef SKIP_ASM
+int tAIUnknownTable::func_00154578(int bit)
+{
+    if (D_002C4664) {
+        return 1;
+    }
+    return (Unknown0008 >> bit) & 1;
+}
+#endif
+
+INCLUDE_ASM("main/gamedata", func_00154598__15tAIUnknownTablei);
+#ifdef SKIP_ASM
+int tAIUnknownTable::func_00154598(int bit)
+{
+    int bits[9] = { 0x400, 0x400, 0x608, 0x640, 0x608, 0x640, 0x37B, 0x400, 0 };
+    return (bits[Mode] >> bit) & 1;
+}
+#endif
+
+INCLUDE_ASM("main/gamedata", func_00154610__15tAIUnknownTablei);
+#ifdef SKIP_ASM
+int tAIUnknownTable::func_00154610(int course)
+{
+    int bits[9] = { -0x401, -0x401, -0x609, -0x641, -0x609, -0x641, -0x37C, -0x401, -1 };
+    if (D_002C4664) {
+        return (bits[Mode] >> course) & 1;
+    }
+    if (Mode >= 4 && Mode <= 6) {
+        if (course == 10) {
+            return 1;
+        }
+        if (Slots[0].Index < 0) {
+            return 0;
+        }
+        if (Mode == 4) {
+            return Slots[0].Career->Unknown30[course].C;
+        }
+        return Slots[0].Career->Unknown30[course].D;
+    }
+    return (Unknown0004 & (1 << course) & bits[Mode]) != 0;
+}
+#endif
+
+INCLUDE_ASM("main/gamedata", func_00154718__15tAIUnknownTablei);
+#ifdef SKIP_ASM
+int tAIUnknownTable::func_00154718(int mode)
+{
+    if (D_002C4664) {
+        return 1;
+    }
+    if (mode == 4 || mode == 5) {
+        if (Slots[0].Index < 0) {
+            return 0;
+        }
+        if (mode == 4) {
+            return Slots[0].Career->Unknown30[Unknown14EC].C;
+        }
+        return Slots[0].Career->Unknown30[Unknown14EC].D;
+    }
+    return 1;
+}
+#endif
+
+INCLUDE_ASM("main/gamedata", func_00154788__15tAIUnknownTableii);
+#ifdef SKIP_ASM
+int tAIUnknownTable::func_00154788(int player, int bit)
+{
+    if (D_002C4664) {
+        return 1;
+    }
+    int index = func_00156B78(player);
+    ASSERT(Slots[index].Index == player);
+    ASSERT(bit < 11);
+    return (Slots[index].Career->Unknown5C >> bit) & 1;
+}
+#endif
+
+INCLUDE_ASM("main/gamedata", func_00154808__15tAIUnknownTableii);
+#ifdef SKIP_ASM
+int tAIUnknownTable::func_00154808(int player, int bit)
+{
+    if (D_002C4664) {
+        return 1;
+    }
+    int index = func_00156B78(player);
+    ASSERT(Slots[index].Index == player);
+    ASSERT(bit < 4);
+    return (Slots[index].Career->Unknown60 >> bit) & 1;
+}
+#endif
+
+INCLUDE_ASM("main/gamedata", func_00154888__15tAIUnknownTableii);
+#ifdef SKIP_ASM
+int tAIUnknownTable::func_00154888(int player, int board)
+{
+    if (D_002C4664) {
+        return 1;
+    }
+    int index = func_00156B78(player);
+    ASSERT(Slots[index].Index == player);
+    ASSERT(board < 8);
+    tRiderCareer* career = Slots[index].Career;
+    return career->Unknown04 + career->Unknown08 >= D_0027E0C0[board].Unknown08;
+}
+#endif
+
+INCLUDE_ASM("main/gamedata", func_00154920__15tAIUnknownTable);
+#ifdef SKIP_ASM
+bool tAIUnknownTable::func_00154920()
+{
+    return Mode != 6 && Mode != 4 && Mode != 5;
+}
+#endif
+
+INCLUDE_ASM("main/gamedata", func_00154948__15tAIUnknownTablei);
+#ifdef SKIP_ASM
+// 91.8%: ours repeats the `return 3` epilogue instead of branching back to the first
+int tAIUnknownTable::func_00154948(int course)
+{
+    if (Slots[0].Index < 0) {
+        return 3;
+    }
+    if (Mode == 4) {
+        return Slots[0].Career->Unknown30[course].B;
+    }
+    if (Mode == 5) {
+        return Slots[0].Career->Unknown30[course].A;
+    }
+    return 3;
+}
+#endif
+
+INCLUDE_ASM("main/gamedata", func_00154998__15tAIUnknownTablei);
+#ifdef SKIP_ASM
+void tAIUnknownTable::func_00154998(int player)
+{
+    int index = func_00156B78(player);
+    ASSERT(Slots[index].Record != 0);
+    func_00156B88(Slots[index].Record->Rider);
+    Slots[index].Copy = Records[Slots[index].Record->Rider];
+    func_00156FE0();
+}
+#endif
+
+INCLUDE_ASM("main/gamedata", func_00154A38__15tAIUnknownTablei);
+#ifdef SKIP_ASM
+int* tAIUnknownTable::func_00154A38(int player)
+{
+    tRiderCareer* career = Slots[func_00156B78(player)].Career;
+    ASSERT(career != 0);
+    return &career->Unknown18;
+}
+#endif
+
+INCLUDE_ASM("main/gamedata", func_00154A70__15tAIUnknownTablei);
+#ifdef SKIP_ASM
+int* tAIUnknownTable::func_00154A70(int player)
+{
+    int index = func_00156B78(player);
+    ASSERT(Slots[index].Career != 0);
+    return Slots[index].Unknown10;
+}
+#endif
+
+INCLUDE_ASM("main/gamedata", func_00154AB0__15tAIUnknownTablei);
+#ifdef SKIP_ASM
+int tAIUnknownTable::func_00154AB0(int player)
+{
+    int index = func_00156B78(player);
+    ASSERT(Slots[index].Record != 0);
+    int count = 0;
+    for (int i = 0; i < 2; i++) {
+        unsigned int bits = Slots[index].Unknown10[i];
+        while (bits != 0) {
+            count += bits & 1;
+            bits >>= 1;
+        }
+    }
+    return count;
+}
+#endif
+
+INCLUDE_ASM("main/gamedata", func_00154B40__15tAIUnknownTablei);
+#ifdef SKIP_ASM
+tRiderCareer* tAIUnknownTable::func_00154B40(int player)
+{
+    tRiderCareer* career = Slots[func_00156B78(player)].Career;
+    ASSERT(career != 0);
+    return career;
+}
+#endif
+
+INCLUDE_ASM("main/gamedata", func_00154B78);
+
+INCLUDE_ASM("main/gamedata", func_00154C60__15tAIUnknownTablei);
+#ifdef SKIP_ASM
+int tAIUnknownTable::func_00154C60(int player)
+{
+    tRiderRecord* record = Slots[func_00156B78(player)].Record;
+    ASSERT(record != 0);
+    return record->Rider;
+}
+#endif
+
+INCLUDE_ASM("main/gamedata", func_00154C98__15tAIUnknownTablei);
+#ifdef SKIP_ASM
+int tAIUnknownTable::func_00154C98(int player)
+{
+    return Unknown1970[func_00156B78(player)];
+}
+#endif
+
+INCLUDE_ASM("main/gamedata", func_00154CC8__15tAIUnknownTableii);
+#ifdef SKIP_ASM
+// 69.9%: the floating-point registers and the order of the loads of the two divisions differ
+int tAIUnknownTable::func_00154CC8(int player, int stat)
+{
+    int index = func_00156B78(player);
+    tRiderCareer* career = Slots[index].Career;
+    if (Unknown1970[index] > 0 && Unknown1990[index][stat] < Unknown19D0[index][stat]) {
+        Unknown1970[index]--;
+        Unknown1990[index][stat]++;
+        career->Unknown10[stat]++;
+        career->Unknown00 =
+            static_cast<int>(static_cast<float>(Unknown1970[index]) / static_cast<float>(Unknown1980[index]) *
+                             static_cast<float>(Unknown1960[index]));
+        career->Unknown0C[stat] = static_cast<int>(static_cast<float>(Unknown1990[index][stat]) /
+                                                   static_cast<float>(Unknown19D0[index][stat]) *
+                                                   D_0027C380[Slots[index].Record->Rider].Unknown18[stat]);
+        return 1;
+    }
+    return 0;
+}
+#endif
+
+INCLUDE_ASM("main/gamedata", func_00154E18__15tAIUnknownTableii);
+#ifdef SKIP_ASM
+// 66.6%: as func_00154CC8
+int tAIUnknownTable::func_00154E18(int player, int stat)
+{
+    int index = func_00156B78(player);
+    tRiderCareer* career = Slots[index].Career;
+    if (Unknown1A10[index][stat] < Unknown1990[index][stat]) {
+        Unknown1970[index]++;
+        Unknown1990[index][stat]--;
+        career->Unknown10[stat]--;
+        career->Unknown00 =
+            static_cast<int>(static_cast<float>(Unknown1970[index]) / static_cast<float>(Unknown1980[index]) *
+                             static_cast<float>(Unknown1960[index]));
+        career->Unknown0C[stat] = static_cast<int>(static_cast<float>(Unknown1990[index][stat]) /
+                                                   static_cast<float>(Unknown19D0[index][stat]) *
+                                                   D_0027C380[Slots[index].Record->Rider].Unknown18[stat]);
+        return 1;
+    }
+    return 0;
+}
+#endif
+
+INCLUDE_ASM("main/gamedata", func_00154F60__15tAIUnknownTableiP14tAIUnknownStat);
+#ifdef SKIP_ASM
+// 99.3%: the two multiplies of the course index are emitted in the other order
+void tAIUnknownTable::func_00154F60(int player, tAIUnknownStat* stat)
+{
+    int index = func_00156B78(player);
+    tRiderRecord* record = Slots[index].Record;
+    ASSERT(record != 0);
+    int board = Slots[index].Career->Unknown14;
+    tBoardDef* def = board != 8 ? &D_0027E0C0[board] : 0;
+    func_00156150(&Slots[index], def, &D_0027C920[record->Rider].Courses[record->Unknown14], stat);
+}
+#endif
+
+INCLUDE_ASM("main/gamedata", func_00155010__15tAIUnknownTableiiP14tAIUnknownStat);
+#ifdef SKIP_ASM
+// 82.1%: registers and the order of the two multiplies of the course index differ
+void tAIUnknownTable::func_00155010(int player, int course, tAIUnknownStat* stat)
+{
+    int index = func_00156B78(player);
+    tRiderRecord* record = Slots[index].Record;
+    ASSERT(record != 0);
+    int board = Slots[index].Career->Unknown14;
+    tBoardDef* def = board != 8 ? &D_0027E0C0[board] : 0;
+    func_00156150(&Slots[index], def, &D_0027C920[record->Rider].Courses[course], stat);
+}
+#endif
+
+INCLUDE_ASM("main/gamedata", func_001550C8__15tAIUnknownTableiiP14tAIUnknownStat);
+#ifdef SKIP_ASM
+void tAIUnknownTable::func_001550C8(int player, int board, tAIUnknownStat* stat)
+{
+    int index = func_00156B78(player);
+    tRiderRecord* record = Slots[index].Record;
+    ASSERT(record != 0);
+    tRiderCourseDef* course = &D_0027C920[record->Rider].Courses[record->Unknown14];
+    tBoardDef* def = board != 8 ? &D_0027E0C0[board] : 0;
+    func_00156150(&Slots[index], def, course, stat);
+}
+#endif
+
+INCLUDE_ASM("main/gamedata", func_00155178__15tAIUnknownTablei);
+#ifdef SKIP_ASM
+const unsigned short* tAIUnknownTable::func_00155178(int player)
+{
+    int index = func_00156B78(player);
+    ASSERT(Slots[index].Record != 0);
+    int points = Slots[index].Career->Unknown04 + Slots[index].Career->Unknown08;
+    if (points >= 180) {
+        return getText(0x1A4);
+    }
+    if (points >= 120) {
+        return getText(0x1A5);
+    }
+    if (points >= 90) {
+        return getText(0x1A6);
+    }
+    if (points >= 60) {
+        return getText(0x1A8);
+    }
+    if (points >= 45) {
+        return getText(0x1A9);
+    }
+    if (points >= 35) {
+        return getText(0x1AA);
+    }
+    if (points >= 20) {
+        return getText(0x1AB);
+    }
+    if (points >= 10) {
+        return getText(0x1AC);
+    }
+    if (points >= 5) {
+        return getText(0x1AD);
+    }
+    if (points >= 0) {
+        return getText(0x1C0);
+    }
+    return 0;
+}
+#endif
+
+INCLUDE_ASM("main/gamedata", func_00155290__15tAIUnknownTablei);
+#ifdef SKIP_ASM
+// 93.4%: retail branches for the last range test; ours uses a conditional move
+int tAIUnknownTable::func_00155290(int player)
+{
+    int index = func_00156B78(player);
+    ASSERT(Slots[index].Record != 0);
+    int points = Slots[index].Career->Unknown04 + Slots[index].Career->Unknown08;
+    if (points >= 180) {
+        return 0;
+    }
+    if (points >= 120) {
+        return 1;
+    }
+    if (points >= 90) {
+        return 2;
+    }
+    if (points >= 60) {
+        return 3;
+    }
+    if (points >= 45) {
+        return 4;
+    }
+    if (points >= 35) {
+        return 5;
+    }
+    if (points >= 20) {
+        return 6;
+    }
+    if (points >= 10) {
+        return 7;
+    }
+    if (points >= 5) {
+        return 8;
+    }
+    if (points >= 0) {
+        return 9;
+    }
+    return 0;
+}
+#endif
+
+INCLUDE_ASM("main/gamedata", func_00155370__15tAIUnknownTablei);
+#ifdef SKIP_ASM
+char* tAIUnknownTable::func_00155370(int player)
+{
+    return Slots[func_00156B78(player)].Name;
+}
+#endif
+
+INCLUDE_ASM("main/gamedata", func_001553A8__15tAIUnknownTableiPCc);
+#ifdef SKIP_ASM
+// 93.9%: retail's loop over the leading spaces uses likely branches; ours gets short-loop nops
+char* tAIUnknownTable::func_001553A8(int player, const char* name)
+{
+    ASSERT(func_0025BCF8(name) < 10);
+    int index = func_00156B78(player);
+    char* to = Slots[index].Name;
+    if (*name == 0) {
+        return to;
+    }
+    const char* from = name;
+    while (*from == ' ') {
+        from++;
+    }
+    if (*from == 0) {
+        return to;
+    }
+    for (; *name != 0; name++, to++) {
+        if (*to != *name) {
+            Unknown1664 = 1;
+        }
+        *to = *name;
+    }
+    *to = 0;
+    for (int i = 0; i < NumPlayers; i++) {
+        if (Players[i].Rider == player) {
+            libc__strcpy_newlib_(Players[i].Name, Slots[index].Name);
+            break;
+        }
+    }
+    return Slots[index].Name;
+}
+#endif
+
+INCLUDE_ASM("main/gamedata", func_00155508__15tAIUnknownTablei);
+#ifdef SKIP_ASM
+int tAIUnknownTable::func_00155508(int player)
+{
+    int index = func_00156B78(player);
+    ASSERT(Slots[index].Record != 0);
+    return func_00159028(Slots[index].Record->Rider, Slots[index].Career->Unknown14, Slots[index].Record->Unknown14);
+}
+#endif
+
+INCLUDE_ASM("main/gamedata", func_00155558__15tAIUnknownTableii);
+#ifdef SKIP_ASM
+int tAIUnknownTable::func_00155558(int player, int value)
+{
+    int index = func_00156B78(player);
+    ASSERT(Slots[index].Record != 0);
+    return func_00159028(Slots[index].Record->Rider, Slots[index].Career->Unknown14, value);
+}
+#endif
+
+INCLUDE_ASM("main/gamedata", func_001555B8__15tAIUnknownTableii);
+#ifdef SKIP_ASM
+int tAIUnknownTable::func_001555B8(int player, int board)
+{
+    int index = func_00156B78(player);
+    ASSERT(Slots[index].Record != 0);
+    return func_00159028(Slots[index].Record->Rider, board, Slots[index].Record->Unknown14);
+}
+#endif
+
+INCLUDE_ASM("main/gamedata", func_00155610__15tAIUnknownTablei);
+#ifdef SKIP_ASM
+int tAIUnknownTable::func_00155610(int player)
+{
+    int index = func_00156B78(player);
+    ASSERT(Slots[index].Record != 0);
+    return func_00159078(Slots[index].Record->Rider, Slots[index].Career->Unknown14, Slots[index].Record->Unknown10);
+}
+#endif
+
+INCLUDE_ASM("main/gamedata", func_00155660__15tAIUnknownTableii);
+#ifdef SKIP_ASM
+int tAIUnknownTable::func_00155660(int player, int value)
+{
+    int index = func_00156B78(player);
+    ASSERT(Slots[index].Record != 0);
+    return func_00159078(Slots[index].Record->Rider, Slots[index].Career->Unknown14, value);
+}
+#endif
+
+INCLUDE_ASM("main/gamedata", func_001556C0__15tAIUnknownTableii);
+#ifdef SKIP_ASM
+int tAIUnknownTable::func_001556C0(int player, int board)
+{
+    int index = func_00156B78(player);
+    ASSERT(Slots[index].Record != 0);
+    return func_00159078(Slots[index].Record->Rider, board, Slots[index].Record->Unknown10);
+}
+#endif
+
+INCLUDE_ASM("main/gamedata", func_00155718__15tAIUnknownTablei);
+#ifdef SKIP_ASM
+int tAIUnknownTable::func_00155718(int player)
+{
+    int index = func_00156B78(player);
+    ASSERT(Slots[index].Record != 0);
+    return func_001590B8(Slots[index].Record->Rider, Slots[index].Career->Unknown14, Slots[index].Record->Unknown10);
+}
+#endif
+
+INCLUDE_ASM("main/gamedata", func_00155768__15tAIUnknownTableii);
+#ifdef SKIP_ASM
+int tAIUnknownTable::func_00155768(int player, int value)
+{
+    int index = func_00156B78(player);
+    ASSERT(Slots[index].Record != 0);
+    return func_001590B8(Slots[index].Record->Rider, Slots[index].Career->Unknown14, value);
+}
+#endif
+
+INCLUDE_ASM("main/gamedata", func_001557C8__15tAIUnknownTableii);
+#ifdef SKIP_ASM
+int tAIUnknownTable::func_001557C8(int player, int board)
+{
+    int index = func_00156B78(player);
+    ASSERT(Slots[index].Record != 0);
+    return func_001590B8(Slots[index].Record->Rider, board, Slots[index].Record->Unknown10);
+}
+#endif
+
+INCLUDE_ASM("main/gamedata", func_00155820__15tAIUnknownTablei);
+#ifdef SKIP_ASM
+int tAIUnknownTable::func_00155820(int player)
+{
+    int index = func_00156B78(player);
+    ASSERT(Slots[index].Record != 0);
+    return func_001590F8(Slots[index].Record->Rider, Slots[index].Career->Unknown14, Slots[index].Record->Unknown10);
+}
+#endif
+
+INCLUDE_ASM("main/gamedata", func_00155870__15tAIUnknownTableii);
+#ifdef SKIP_ASM
+int tAIUnknownTable::func_00155870(int player, int value)
+{
+    int index = func_00156B78(player);
+    ASSERT(Slots[index].Record != 0);
+    return func_001590F8(Slots[index].Record->Rider, Slots[index].Career->Unknown14, value);
+}
+#endif
+
+INCLUDE_ASM("main/gamedata", func_001558D0__15tAIUnknownTableii);
+#ifdef SKIP_ASM
+int tAIUnknownTable::func_001558D0(int player, int board)
+{
+    int index = func_00156B78(player);
+    ASSERT(Slots[index].Record != 0);
+    return func_001590F8(Slots[index].Record->Rider, board, Slots[index].Record->Unknown10);
+}
+#endif
+
+INCLUDE_ASM("main/gamedata", func_00155928__15tAIUnknownTablei);
+#ifdef SKIP_ASM
+int tAIUnknownTable::func_00155928(int player)
+{
+    int index = func_00156B78(player);
+    ASSERT(Slots[index].Record != 0);
+    return func_00159138(Slots[index].Record->Rider, Slots[index].Career->Unknown14, Slots[index].Record->Unknown10);
+}
+#endif
+
+INCLUDE_ASM("main/gamedata", func_00155978__15tAIUnknownTableii);
+#ifdef SKIP_ASM
+int tAIUnknownTable::func_00155978(int player, int value)
+{
+    int index = func_00156B78(player);
+    ASSERT(Slots[index].Record != 0);
+    return func_00159138(Slots[index].Record->Rider, Slots[index].Career->Unknown14, value);
+}
+#endif
+
+INCLUDE_ASM("main/gamedata", func_001559D8__15tAIUnknownTableii);
+#ifdef SKIP_ASM
+int tAIUnknownTable::func_001559D8(int player, int board)
+{
+    int index = func_00156B78(player);
+    ASSERT(Slots[index].Record != 0);
+    return func_00159138(Slots[index].Record->Rider, board, Slots[index].Record->Unknown10);
+}
+#endif
+
+INCLUDE_ASM("main/gamedata", func_00155A30__15tAIUnknownTablei);
+#ifdef SKIP_ASM
+int tAIUnknownTable::func_00155A30(int player)
+{
+    tRiderRecord* record = Slots[func_00156B78(player)].Record;
+    ASSERT(record != 0);
+    return record->Unknown04;
+}
+#endif
+
+INCLUDE_ASM("main/gamedata", func_00155A68__15tAIUnknownTableiUc);
+#ifdef SKIP_ASM
+void tAIUnknownTable::func_00155A68(int player, unsigned char value)
+{
+    tRiderRecord* record = Slots[func_00156B78(player)].Record;
+    ASSERT(record != 0);
+    record->Unknown04 = value;
+}
+#endif
+
+INCLUDE_ASM("main/gamedata", func_00155AB0__15tAIUnknownTablei);
+#ifdef SKIP_ASM
+int tAIUnknownTable::func_00155AB0(int player)
+{
+    tRiderRecord* record = Slots[func_00156B78(player)].Record;
+    ASSERT(record != 0);
+    return record->Unknown10;
+}
+#endif
+
+INCLUDE_ASM("main/gamedata", func_00155AE8__15tAIUnknownTableii);
+#ifdef SKIP_ASM
+void tAIUnknownTable::func_00155AE8(int player, int value)
+{
+    tRiderRecord* record = Slots[func_00156B78(player)].Record;
+    ASSERT(record != 0);
+    record->Unknown10 = value;
+}
+#endif
+
+INCLUDE_ASM("main/gamedata", func_00155B30__15tAIUnknownTablei);
+#ifdef SKIP_ASM
+int tAIUnknownTable::func_00155B30(int player)
+{
+    tRiderRecord* record = Slots[func_00156B78(player)].Record;
+    ASSERT(record != 0);
+    return record->Unknown14;
+}
+#endif
+
+INCLUDE_ASM("main/gamedata", func_00155B68__15tAIUnknownTableii);
+#ifdef SKIP_ASM
+void tAIUnknownTable::func_00155B68(int player, int value)
+{
+    tRiderRecord* record = Slots[func_00156B78(player)].Record;
+    ASSERT(record != 0);
+    record->Unknown14 = value;
+}
+#endif
+
+INCLUDE_ASM("main/gamedata", func_00155BB0__15tAIUnknownTablei);
+#ifdef SKIP_ASM
+int tAIUnknownTable::func_00155BB0(int player)
+{
+    tRiderRecord* record = Slots[func_00156B78(player)].Record;
+    ASSERT(record != 0);
+    return record->Unknown0C;
+}
+#endif
+
+INCLUDE_ASM("main/gamedata", func_00155BE8__15tAIUnknownTableii);
+#ifdef SKIP_ASM
+void tAIUnknownTable::func_00155BE8(int player, int value)
+{
+    tRiderRecord* record = Slots[func_00156B78(player)].Record;
+    ASSERT(record != 0);
+    record->Unknown0C = value;
+}
+#endif
+
+INCLUDE_ASM("main/gamedata", func_00155C30__15tAIUnknownTablei);
+#ifdef SKIP_ASM
+int tAIUnknownTable::func_00155C30(int player)
+{
+    tRiderRecord* record = Slots[func_00156B78(player)].Record;
+    ASSERT(record != 0);
+    return record->Unknown08;
+}
+#endif
+
+INCLUDE_ASM("main/gamedata", func_00155C68__15tAIUnknownTableii);
+#ifdef SKIP_ASM
+void tAIUnknownTable::func_00155C68(int player, int value)
+{
+    tRiderRecord* record = Slots[func_00156B78(player)].Record;
+    ASSERT(record != 0);
+    record->Unknown08 = value;
+}
+#endif
+
+INCLUDE_ASM("main/gamedata", func_00155CB0__15tAIUnknownTablei);
+#ifdef SKIP_ASM
+int tAIUnknownTable::func_00155CB0(int player)
+{
+    tRiderCareer* career = Slots[func_00156B78(player)].Career;
+    ASSERT(career != 0);
+    return career->Unknown14;
+}
+#endif
+
+INCLUDE_ASM("main/gamedata", func_00155CE8__15tAIUnknownTableii);
+#ifdef SKIP_ASM
+void tAIUnknownTable::func_00155CE8(int player, int value)
+{
+    tRiderCareer* career = Slots[func_00156B78(player)].Career;
+    ASSERT(career != 0);
+    career->Unknown14 = value;
+}
+#endif
+
+INCLUDE_ASM("main/gamedata", func_00155D30__15tAIUnknownTable);
+
+INCLUDE_ASM("main/gamedata", func_001560D8__15tAIUnknownTablei);
+#ifdef SKIP_ASM
+void tAIUnknownTable::func_001560D8(int player)
+{
+    int index = func_00156B78(player);
+    if (Slots[index].Index >= 0) {
+        for (int i = 0; i < 2; i++) {
+            Slots[index].Career->Unknown24[i] &= ~Slots[index].Unknown10[i];
+            Slots[index].Unknown10[i] = 0;
+        }
+    }
+}
+#endif
+
+INCLUDE_ASM("main/gamedata", func_00156150__15tAIUnknownTableP10tRiderSlotP9tBoardDefP15tRiderCourseDefP14tAIUnknownStat);
+#ifdef SKIP_ASM
+// 97.1%: floating-point register and load order differences in the loop
+void tAIUnknownTable::func_00156150(tRiderSlot* slot, tBoardDef* board, tRiderCourseDef* course,
+                                    tAIUnknownStat* stat)
+{
+    int index = func_00156B78(slot->Index);
+    for (int i = 0; i < 4; i++, stat++) {
+        int fromCourse = static_cast<int>(course->Unknown10[i] * 0.06f);
+        int fromBoard = 0;
+        if (board != 0) {
+            fromBoard = static_cast<int>(board->Unknown0C[i] * 0.04f);
+        }
+        stat->Unknown00 = Unknown19D0[index][i];
+        stat->Unknown04 = slot->Career->Unknown10[i];
+        stat->Unknown08 = fromBoard;
+        stat->Unknown0C = fromCourse;
+        stat->Unknown10 = Unknown19D0[index][i] + fromCourse + fromBoard;
+        if (D_002C4670) {
+            stat->Unknown04 = Unknown19D0[index][i];
+        }
+    }
+}
+#endif
+
+INCLUDE_ASM("main/gamedata", func_00156268__15tAIUnknownTable);
+#ifdef SKIP_ASM
+void tAIUnknownTable::func_00156268()
+{
+    MEM_fill(Unknown1674, 0, 0x2E8);
+    switch (Mode) {
+    case 4:
+    case 5:
+        Unknown1648.func_00159478();
+        break;
+    case 2:
+        func_00156718();
+        break;
+    case 6:
+        func_00156408();
+        break;
+    case 7:
+        func_00156528();
+        break;
+    case 8:
+        func_00156618();
+        break;
+    case 0:
+        NumPlayers = 6;
+        func_00156718();
+        break;
+    case 3:
+        func_00156990();
+        break;
+    case 1:
+    default:
+        func_00156990();
+        break;
+    }
+}
+#endif
+
+INCLUDE_ASM("main/gamedata", func_00156358__15tAIUnknownTableP9tRiderDefP12tRiderRecord);
+#ifdef SKIP_ASM
+// 75.0%: one store is emitted two instructions early
+void tAIUnknownTable::func_00156358(tRiderDef* rider, tRiderRecord* record)
+{
+    record->Rider = rider->Unknown00;
+    record->Unknown04 = rider->Unknown1C;
+    record->Unknown10 = 0;
+    record->Unknown14 = 0;
+    record->Unknown0C = rider->Unknown34;
+    record->Unknown08 = rider->Unknown24;
+}
+#endif
+
+INCLUDE_ASM("main/gamedata", func_00156388__15tAIUnknownTable);
+#ifdef SKIP_ASM
+void tAIUnknownTable::func_00156388()
+{
+    for (int i = 0; i < 4; i++) {
+        if (Slots[i].Index >= 0) {
+            Slots[i].Unknown04 = Unknown0744[Slots[i].Index];
+            func_00158808(&Slots[i], Players);
+            NumPlayers = 1;
+            break;
+        }
+    }
+}
+#endif
+
+INCLUDE_ASM("main/gamedata", func_00156408__15tAIUnknownTable);
+#ifdef SKIP_ASM
+void tAIUnknownTable::func_00156408()
+{
+    for (int i = 0; i < 4; i++) {
+        if (Slots[i].Index >= 0) {
+            Slots[i].Unknown04 = Unknown0744[Slots[i].Index];
+            func_00158808(&Slots[i], Players);
+            break;
+        }
+    }
+    switch (D_002852F8.Unknown58) {
+    case 1:
+    default:
+        func_00158C78(&D_0027C380[1], 0, &Players[1]);
+        break;
+    case 3:
+        func_00158C78(&D_0027C380[6], 0, &Players[1]);
+        break;
+    case 2:
+        func_00158C78(&D_0027C380[2], 0, &Players[1]);
+        break;
+    case 0:
+        func_00158C78(&D_0027C380[3], 0, &Players[1]);
+        break;
+    }
+    NumPlayers = 1;
+}
+#endif
+
+INCLUDE_ASM("main/gamedata", func_00156528__15tAIUnknownTable);
+#ifdef SKIP_ASM
+void tAIUnknownTable::func_00156528()
+{
+    int order[24];
+    int keys[24];
+
+    NumPlayers = 6;
+    int i;
+    for (i = 0; i < 24; i++) {
+        order[i] = i;
+        keys[i] = BXrand();
+    }
+    SORT_shell(24, keys, order);
+    for (i = 0; i < NumPlayers; i++) {
+        func_00158C78(&D_0027C380[order[i]], 0, &Players[i]);
+    }
+}
+#endif
+
+INCLUDE_ASM("main/gamedata", func_00156618__15tAIUnknownTable);
+#ifdef SKIP_ASM
+void tAIUnknownTable::func_00156618()
+{
+    int order[24];
+    int keys[24];
+
+    NumPlayers = Unknown0768;
+    ASSERT(Unknown0768 >= 1 && Unknown0768 <= 6);
+    int i;
+    for (i = 0; i < 24; i++) {
+        order[i] = i;
+        keys[i] = BXrand();
+    }
+    SORT_shell(24, keys, order);
+    for (i = 0; i < NumPlayers; i++) {
+        func_00158C78(&D_0027C380[order[i]], 0, &Players[i]);
+    }
+    D_002C4680 = 0;
+}
+#endif
+
+INCLUDE_ASM("main/gamedata", func_00156718__15tAIUnknownTable);
+
+INCLUDE_ASM("main/gamedata", func_00156990__15tAIUnknownTable);
+
+INCLUDE_ASM("main/gamedata", func_00156B18__15tAIUnknownTablei);
+#ifdef SKIP_ASM
+// 89.2%: retail copies `player` to a saved register before the call's arguments are set
+int tAIUnknownTable::func_00156B18(int player)
+{
+    ASSERT(player >= 0);
+    int index = func_00156B78(player);
+    if (Slots[index].Unknown08 == player) {
+        ASSERT(static_cast<unsigned int>(Slots[index].Saved.Rider) < 8);
+        return Slots[index].Saved.Rider;
+    }
+    return -1;
+}
+#endif
+
+INCLUDE_ASM("main/gamedata", func_00156B78__15tAIUnknownTablei);
+#ifdef SKIP_ASM
+int tAIUnknownTable::func_00156B78(int player)
+{
+    ASSERT(static_cast<unsigned int>(player) < 4);
+    return player;
+}
+#endif
+
+INCLUDE_ASM("main/gamedata", func_00156B88__15tAIUnknownTablei);
+#ifdef SKIP_ASM
+// 78.3%: the loops' induction variables are set up differently
+void tAIUnknownTable::func_00156B88(int rider)
+{
+    func_00156358(&D_0027C380[rider], &Records[rider]);
+    tRiderCareer* career = &Careers[rider];
+    int i;
+    for (i = 0; i < 11; i++) {
+        career->Unknown30[i].C = 0;
+        career->Unknown30[i].D = 0;
+        career->Unknown30[i].B = 3;
+        career->Unknown30[i].A = 3;
+    }
+    career->Unknown30[0].D = 1;
+    career->Unknown14 = 8;
+    career->Unknown30[0].C = 1;
+    career->Unknown04 = 0;
+    career->Unknown08 = 0;
+    career->Unknown00 = 0;
+    career->Unknown5C = 0;
+    career->Unknown60 = 0;
+    for (i = 0; i < 11; i++) {
+        if (D_0027C920[rider].Courses[i].Unknown00[3] == 0) {
+            career->Unknown5C |= 1 << i;
+        }
+    }
+    for (i = 0; i < 4; i++) {
+        if (D_0027DDC0[rider][i].Unknown04 == 0) {
+            career->Unknown60 |= 1 << i;
+        }
+    }
+    func_00159178(career->Unknown0C, &D_0027C380[rider].Unknown08);
+    for (i = 0; i < 4; i++) {
+        career->Unknown10[i] = static_cast<int>(career->Unknown0C[i] * 0.3f + 0.5f);
+    }
+    for (i = 0; i < 24; i++) {
+        career->Unknown64[i].B = 0;
+        career->Unknown64[i].A = 8;
+    }
+    Unknown1664 = 1;
+}
+#endif
+
+INCLUDE_ASM("main/gamedata", func_00156DA8__15tAIUnknownTable);
+#ifdef SKIP_ASM
+void tAIUnknownTable::func_00156DA8()
+{
+    ASSERT(Unknown195C == 0);
+    Unknown195C = static_cast<char*>(REAL__MEM_alloc("Replay load", 0x177000, 0x10));
+}
+#endif
+
+INCLUDE_ASM("main/gamedata", func_00156DE8__15tAIUnknownTable);
+#ifdef SKIP_ASM
+void tAIUnknownTable::func_00156DE8()
+{
+    REAL__MEM_free(Unknown195C);
+    Unknown195C = 0;
+}
+#endif
+
+INCLUDE_ASM("main/gamedata", func_00156E18__15tAIUnknownTable);
+#ifdef SKIP_ASM
+// 31.8%: retail keeps a frame and `jal`s MEM_copy; ours makes a tail jump
+void tAIUnknownTable::func_00156E18()
+{
+    MEM_copy(&NumPlayers, Unknown195C, 0x290);
+    ASSERT(0);
+}
+#endif
+
+INCLUDE_ASM("main/gamedata", func_00156E40__15tAIUnknownTable);
+#ifdef SKIP_ASM
+// 81.8%: register use around the replay load differs
+void tAIUnknownTable::func_00156E40()
+{
+    if (Unknown195C != 0) {
+        char* data = Unknown195C + 0x290;
+        D_002852F8.Unknown730->Unknown40->load(&data);
+        func_00156DE8();
+    }
+}
+#endif
+
+INCLUDE_ASM("main/gamedata", func_00156E90__11tCoursePartii);
+#ifdef SKIP_ASM
+void tCoursePart::func_00156E90(int lowest, int unknown)
+{
+    Unknown78 = lowest;
+    Unknown7C = unknown;
+    for (int i = 0; i < 5; i++) {
+        Entries[i].Name[0] = 0;
+        Entries[i].Value = 0;
+        Entries[i].Unknown0C = 8;
+        Entries[i].Unknown10 = BXrand() & 7;
+    }
+}
+#endif
+
+INCLUDE_ASM("main/gamedata", func_00156F00__FP11tCoursePartiPC12tCourseEntry);
+#ifdef SKIP_ASM
+// 84.3%: the shift-down loop and the comparison are laid out differently
+tCourseEntry* func_00156F00(tCoursePart* part, int value, const tCourseEntry* source)
+{
+    for (int i = 0; i < 5; i++) {
+        tCourseEntry* entry = &part->Entries[i];
+        if (part->Unknown78 ? entry->Value < value : value < entry->Value) {
+            continue;
+        }
+        for (int j = 3; j >= i; j--) {
+            part->Entries[j + 1] = part->Entries[j];
+        }
+        *entry = *source;
+        entry->Value = value;
+        return entry;
+    }
+    return 0;
+}
+#endif
+
+INCLUDE_ASM("main/gamedata", func_00156FE0__15tAIUnknownTable);
+#ifdef SKIP_ASM
+// 64.0%: the loop's per-slot pointers are kept in other registers
+void tAIUnknownTable::func_00156FE0()
+{
+    for (int i = 0; i < 4; i++) {
+        if (Slots[i].Index >= 0) {
+            tRiderCareer* career = Slots[i].Career;
+            Unknown1960[i] = career->Unknown00;
+            Unknown1970[i] = Unknown1980[i] = static_cast<int>(career->Unknown00 * 0.3f + 0.5f);
+            if (D_002C4670) {
+                Unknown1970[i] = 0;
+                Unknown1980[i] = 0;
+            }
+            tRiderDef* def = &D_0027C380[Slots[i].Record->Rider];
+            int left = 0;
+            for (int j = 0; j < 4; j++) {
+                Unknown1A10[i][j] = career->Unknown10[j];
+                Unknown1990[i][j] = career->Unknown10[j];
+                Unknown19D0[i][j] = static_cast<int>(def->Unknown18[j] * 0.3f + 0.5f);
+                if (D_002C4670) {
+                    Unknown1990[i][j] = Unknown19D0[i][j];
+                    Unknown1A10[i][j] = Unknown19D0[i][j];
+                }
+                left += Unknown19D0[i][j] - Unknown1990[i][j];
+            }
+            if (left < Unknown1980[i]) {
+                Unknown1980[i] = left;
+                Unknown1970[i] = left;
+            }
+        }
+    }
+}
+#endif
+
+INCLUDE_ASM("main/gamedata", func_001571E8__15tAIUnknownTable);
+#ifdef SKIP_ASM
+void tAIUnknownTable::func_001571E8()
+{
+    for (int i = 0; i < 8; i++) {
+        Careers[i].Unknown18 = i;
+        Careers[i].Unknown1C = 0;
+        Careers[i].Unknown20 = 0;
+        Careers[i].Unknown24[0] = 0;
+        Careers[i].Unknown24[1] = 0;
+    }
+}
+#endif
+
+INCLUDE_ASM("main/gamedata", _GLOBAL_$D$D_0027A598);
+
+INCLUDE_ASM("main/gamedata", _GLOBAL_$I$D_0027A598);

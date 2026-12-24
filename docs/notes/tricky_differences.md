@@ -508,3 +508,15 @@ these first when a ported function is a near-match.
 139. **To tidy**: several overlay functions are called through `asm("...")` aliases of member functions
      (`ui/overlayman.cpp`, `ui/hudoverlay.cpp`, `ui/replayoverlay.cpp`, `tu_00186EC8.cpp`, `tu_0018BFE0.cpp`). They
      should be member calls (point 110); an alias hides a wrong signature from the checker.
+
+## Added from animation banks and game data (0x145CC8-0x15AA48; 2026-12-25)
+
+140. **All of the game's own code is split now** (0x100130-0x224638). Units here: `_Unknown/tu_00145CC8` (animation
+     banks, pools and clip list, object `D_002795B8`), `_Unknown/tu_001493F0` (the animation player,
+     `cUnknown151980`), `main/gamedata` (0x152380, the table of settings and records at `D_0027A598`),
+     `_Unknown/tu_00157290` (its defaults), `_Unknown/tu_00159268` (race set-up) and `_Unknown/tu_00208778` (sound
+     callbacks).
+141. **To tidy**: the game-data table is `tAIUnknownTable` in `src/main/gamedata.h` and again in
+     `src/main/gametable.h`, and other units still see it as `tUnknown27A598`/`cUnknown27A598` and call its members
+     through `asm` aliases. It wants one name and one header. `func_0014CD18`'s first argument is the rider's
+     animation player (rider 0x6CF4), declared `int`.

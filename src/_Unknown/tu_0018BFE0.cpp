@@ -29,7 +29,7 @@ int func_0025B630(char* out, const char* format, ...); // sprintf
 // Not named yet, in units that are not split.
 void func_001839D0(cApplication* application, int value);
 void func_001C3160(cUnknown2913B0* state, int mode); // sets the display mode
-void func_00152DF8(tUnknown27A598* data);
+void func_00152DF8(tUnknown27A598* data) asm("func_00152DF8__15tAIUnknownTable");
 void func_001A32B0(cOverlayMan* overlays, int id, int value) asm("func_001A32B0__11cOverlayManii");
 void* func_001A36E8(cOverlayMan* overlays) asm("func_001A36E8__11cOverlayMan");
 }

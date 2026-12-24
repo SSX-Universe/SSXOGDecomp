@@ -10,10 +10,10 @@ hook runs it on main; by hand: `python3 scripts/matching_report.py`.
 | Full link | byte-identical |
 | Compiler | `ee-gcc 2.9-ee-991111`, `-O2 -fno-edge-lcm` ([evidence](docs/notes/compiler_versions.md)) |
 | Functions | about 4,800 (the Ghidra server's count; splat labels 6,597 starts, which over-splits) |
-| Split into source files | 4707, in 161 units |
-| With C++ | 2980 |
-| Matching | 2652 |
-| Code matching | 350,704 of 1,483,352 bytes of `.text` (23.64%); 1,111,728 bytes (74.95%) are split into source files |
+| Split into source files | 5136, in 167 units |
+| With C++ | 3318 |
+| Matching | 2945 |
+| Code matching | 367,168 of 1,483,352 bytes of `.text` (24.75%); 1,197,320 bytes (80.72%) are split into source files |
 
 A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%** when it has C++ under
 `#ifdef SKIP_ASM` that still differs (objdiff's score), and a **stub** while it is only an `INCLUDE_ASM` line.
@@ -54,6 +54,11 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `_Unknown/tu_00140A70` | 1 | 0 | 0 |
 | `_Unknown/tu_00140AC8` | 6 | 4 | 3 |
 | `_Unknown/tu_00141778` | 30 | 5 | 4 |
+| `_Unknown/tu_00145CC8` | 149 | 121 | 108 |
+| `_Unknown/tu_001493F0` | 136 | 89 | 85 |
+| `main/gamedata` | 98 | 92 | 71 |
+| `_Unknown/tu_00157290` | 14 | 11 | 11 |
+| `_Unknown/tu_00159268` | 25 | 18 | 11 |
 | `_Unknown/tu_0015AA48` | 54 | 0 | 0 |
 | `camera/camcontrol` | 25 | 16 | 16 |
 | `_Unknown/tu_00160180` | 2 | 0 | 0 |
@@ -147,6 +152,7 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `sound/musicsys` | 59 | 59 | 58 |
 | `sound/sndplayopts` | 44 | 44 | 43 |
 | `sound/soundsys` | 4 | 4 | 4 |
+| `_Unknown/tu_00208778` | 7 | 7 | 7 |
 | `sound/speechsys` | 32 | 32 | 28 |
 | `sound/streamsys` | 46 | 46 | 44 |
 | `intersect/riderspheretree` | 20 | 20 | 20 |
@@ -279,6 +285,51 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `_Unknown/tu_0013F678` | `getDigForce__13cGroundMotionPC12tAIUnknown24fff` | 93.5% |
 | `_Unknown/tu_00140AC8` | `loseFocus__16cRailSlideMotioni` | 40.7% |
 | `_Unknown/tu_00141778` | `gainFocus__21cWipeOutRecoverMotioni` | 91.2% |
+| `_Unknown/tu_00145CC8` | `func_00146398__12cUnknownPool` | 99.5% |
+| `_Unknown/tu_00145CC8` | `func_00146718__17tUnknownAnimEntryiP14cUnknown147658` | 93.2% |
+| `_Unknown/tu_00145CC8` | `func_00146828__17tUnknownAnimEntryP13cAsyncBigFile` | 99.2% |
+| `_Unknown/tu_00145CC8` | `func_001468D0__17tUnknownAnimEntryP13cAsyncBigFilePCci` | 93.4% |
+| `_Unknown/tu_00145CC8` | `__14cUnknown146910` | 65.5% |
+| `_Unknown/tu_00145CC8` | `func_00146AF0__14cUnknown146910i` | 99.6% |
+| `_Unknown/tu_00145CC8` | `func_00146B60__14cUnknown146910i` | 91.7% |
+| `_Unknown/tu_00145CC8` | `func_00146D10__14cUnknown146910` | 81.5% |
+| `_Unknown/tu_00145CC8` | `func_00146DF0__14cUnknown146910` | 81.1% |
+| `_Unknown/tu_00145CC8` | `func_00146EC8__14cUnknown146910` | 80.7% |
+| `_Unknown/tu_00145CC8` | `func_00146FB0__14cUnknown146910` | 83.6% |
+| `_Unknown/tu_00145CC8` | `func_00147CE8__FP14cUnknown149138` | 90.9% |
+| `_Unknown/tu_00145CC8` | `func_00149028__14cUnknown149138if` | 90.8% |
+| `_Unknown/tu_001493F0` | `func_0014BE28__FPvP14cUnknown149138P14tUnknown1EAC20` | 68.7% |
+| `_Unknown/tu_001493F0` | `func_00150460__FP14cUnknown151980` | 40.6% |
+| `_Unknown/tu_001493F0` | `func_00150E28__14cUnknown151980` | 91.2% |
+| `_Unknown/tu_001493F0` | `func_00152330__14cUnknown151980` | 91.2% |
+| `main/gamedata` | `func_00152440__15tAIUnknownTable` | 98.7% |
+| `main/gamedata` | `func_00152CA8__15tAIUnknownTable` | 66.5% |
+| `main/gamedata` | `func_00152DF8__15tAIUnknownTable` | 57.8% |
+| `main/gamedata` | `func_00154078` | 54.0% |
+| `main/gamedata` | `func_00154260__15tAIUnknownTable` | 93.4% |
+| `main/gamedata` | `func_00154518__15tAIUnknownTable` | 95.6% |
+| `main/gamedata` | `func_00154948__15tAIUnknownTablei` | 91.8% |
+| `main/gamedata` | `func_00154CC8__15tAIUnknownTableii` | 69.9% |
+| `main/gamedata` | `func_00154E18__15tAIUnknownTableii` | 66.6% |
+| `main/gamedata` | `func_00154F60__15tAIUnknownTableiP14tAIUnknownStat` | 99.3% |
+| `main/gamedata` | `func_00155010__15tAIUnknownTableiiP14tAIUnknownStat` | 82.1% |
+| `main/gamedata` | `func_00155290__15tAIUnknownTablei` | 93.4% |
+| `main/gamedata` | `func_001553A8__15tAIUnknownTableiPCc` | 93.9% |
+| `main/gamedata` | `func_00156150__15tAIUnknownTableP10tRiderSlotP9tBoardDefP15tRiderCourseDefP14tAIUnknownStat` | 97.1% |
+| `main/gamedata` | `func_00156358__15tAIUnknownTableP9tRiderDefP12tRiderRecord` | 75.0% |
+| `main/gamedata` | `func_00156B18__15tAIUnknownTablei` | 89.2% |
+| `main/gamedata` | `func_00156B88__15tAIUnknownTablei` | 78.3% |
+| `main/gamedata` | `func_00156E18__15tAIUnknownTable` | 31.8% |
+| `main/gamedata` | `func_00156E40__15tAIUnknownTable` | 81.8% |
+| `main/gamedata` | `func_00156F00__FP11tCoursePartiPC12tCourseEntry` | 84.3% |
+| `main/gamedata` | `func_00156FE0__15tAIUnknownTable` | 64.0% |
+| `_Unknown/tu_00159268` | `func_00159268__Fi` | 46.1% |
+| `_Unknown/tu_00159268` | `func_001593E0__14tAIUnknown320CP10tRiderSlot` | 89.8% |
+| `_Unknown/tu_00159268` | `func_00159938__14tAIUnknown320C` | 95.8% |
+| `_Unknown/tu_00159268` | `func_0015A460__FP14tAIUnknown320C` | 96.8% |
+| `_Unknown/tu_00159268` | `func_0015A498__FP14tAIUnknown320C` | 64.2% |
+| `_Unknown/tu_00159268` | `func_0015A570__FP14tAIUnknown320CUi` | 71.1% |
+| `_Unknown/tu_00159268` | `func_0015A5A0__FP14tAIUnknown320C` | 99.7% |
 | `_Unknown/tu_001624B8` | `func_00162938__7CamPathRC8tCamShotT1T1T1f` | 98.4% |
 | `_Unknown/tu_001624B8` | `func_00162CD0__7CamPathP10tCamTargetPi` | 92.9% |
 | `_Unknown/tu_00163428` | `func_00163570__9CamRegionP10tCamTarget` | 72.3% |
@@ -1589,6 +1640,428 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `_Unknown/tu_00141778` | `func_00145C90` | 8 | stub |
 | `_Unknown/tu_00141778` | `func_00145C98` | 24 | stub |
 | `_Unknown/tu_00141778` | `func_00145CB0` | 24 | stub |
+| `_Unknown/tu_00145CC8` | `func_00145CC8` | 1480 | stub |
+| `_Unknown/tu_00145CC8` | `func_00146290__12cUnknownPool` | 184 | MATCH |
+| `_Unknown/tu_00145CC8` | `func_00146348__12cUnknownPool` | 80 | MATCH |
+| `_Unknown/tu_00145CC8` | `func_00146398__12cUnknownPool` | 96 | 99.5% |
+| `_Unknown/tu_00145CC8` | `func_001463F8__12cUnknownPoolPv` | 32 | MATCH |
+| `_Unknown/tu_00145CC8` | `func_00146418__12cUnknownPool` | 32 | MATCH |
+| `_Unknown/tu_00145CC8` | `func_00146438__12cUnknownPoolPv` | 8 | MATCH |
+| `_Unknown/tu_00145CC8` | `init__14cUnknown149238` | 152 | MATCH |
+| `_Unknown/tu_00145CC8` | `purge__14cUnknown149238` | 56 | MATCH |
+| `_Unknown/tu_00145CC8` | `getItem__14cUnknown149238i` | 24 | MATCH |
+| `_Unknown/tu_00145CC8` | `reset__14cUnknown149238Pv` | 16 | MATCH |
+| `_Unknown/tu_00145CC8` | `func_00146538__12cUnknownPool` | 32 | MATCH |
+| `_Unknown/tu_00145CC8` | `func_00146558__12cUnknownPoolPv` | 8 | MATCH |
+| `_Unknown/tu_00145CC8` | `func_00146560` | 288 | stub |
+| `_Unknown/tu_00145CC8` | `purge__14cUnknown149218` | 56 | MATCH |
+| `_Unknown/tu_00145CC8` | `getItem__14cUnknown149218i` | 24 | MATCH |
+| `_Unknown/tu_00145CC8` | `reset__14cUnknown149218Pv` | 40 | MATCH |
+| `_Unknown/tu_00145CC8` | `func_001466F8__17tUnknownAnimEntryi` | 32 | MATCH |
+| `_Unknown/tu_00145CC8` | `func_00146718__17tUnknownAnimEntryiP14cUnknown147658` | 72 | 93.2% |
+| `_Unknown/tu_00145CC8` | `func_00146760__17tUnknownAnimEntryPCci` | 80 | MATCH |
+| `_Unknown/tu_00145CC8` | `func_001467B0__17tUnknownAnimEntryP16tUnknownAnimFile` | 48 | MATCH |
+| `_Unknown/tu_00145CC8` | `func_001467E0__17tUnknownAnimEntry` | 72 | MATCH |
+| `_Unknown/tu_00145CC8` | `func_00146828__17tUnknownAnimEntryP13cAsyncBigFile` | 168 | 99.2% |
+| `_Unknown/tu_00145CC8` | `func_001468D0__17tUnknownAnimEntryP13cAsyncBigFilePCci` | 64 | 93.4% |
+| `_Unknown/tu_00145CC8` | `__14cUnknown146910` | 168 | 65.5% |
+| `_Unknown/tu_00145CC8` | `func_001469B8` | 272 | stub |
+| `_Unknown/tu_00145CC8` | `func_00146AC8__14cUnknown146910i` | 40 | MATCH |
+| `_Unknown/tu_00145CC8` | `func_00146AF0__14cUnknown146910i` | 112 | 99.6% |
+| `_Unknown/tu_00145CC8` | `func_00146B60__14cUnknown146910i` | 144 | 91.7% |
+| `_Unknown/tu_00145CC8` | `func_00146BF0__14cUnknown146910` | 48 | MATCH |
+| `_Unknown/tu_00145CC8` | `func_00146C20__14cUnknown146910` | 48 | MATCH |
+| `_Unknown/tu_00145CC8` | `func_00146C50__14cUnknown146910` | 184 | MATCH |
+| `_Unknown/tu_00145CC8` | `func_00146D08__Fv` | 8 | MATCH |
+| `_Unknown/tu_00145CC8` | `func_00146D10__14cUnknown146910` | 224 | 81.5% |
+| `_Unknown/tu_00145CC8` | `func_00146DF0__14cUnknown146910` | 216 | 81.1% |
+| `_Unknown/tu_00145CC8` | `func_00146EC8__14cUnknown146910` | 232 | 80.7% |
+| `_Unknown/tu_00145CC8` | `func_00146FB0__14cUnknown146910` | 216 | 83.6% |
+| `_Unknown/tu_00145CC8` | `func_00147088__14cUnknown146910` | 176 | MATCH |
+| `_Unknown/tu_00145CC8` | `func_00147138__FPvi` | 768 | stub |
+| `_Unknown/tu_00145CC8` | `func_00147438__FPv` | 8 | MATCH |
+| `_Unknown/tu_00145CC8` | `func_00147440` | 464 | stub |
+| `_Unknown/tu_00145CC8` | `__14cUnknown147658` | 72 | MATCH |
+| `_Unknown/tu_00145CC8` | `func_00147658__14cUnknown147658ii` | 24 | MATCH |
+| `_Unknown/tu_00145CC8` | `func_00147670` | 440 | stub |
+| `_Unknown/tu_00145CC8` | `func_00147828` | 160 | stub |
+| `_Unknown/tu_00145CC8` | `func_001478C8` | 216 | stub |
+| `_Unknown/tu_00145CC8` | `func_001479A0__14cUnknown149138i` | 136 | MATCH |
+| `_Unknown/tu_00145CC8` | `func_00147A28` | 240 | stub |
+| `_Unknown/tu_00145CC8` | `func_00147B18` | 224 | stub |
+| `_Unknown/tu_00145CC8` | `func_00147BF8` | 208 | stub |
+| `_Unknown/tu_00145CC8` | `func_00147CC8__14cUnknown149138` | 32 | MATCH |
+| `_Unknown/tu_00145CC8` | `func_00147CE8__FP14cUnknown149138` | 112 | 90.9% |
+| `_Unknown/tu_00145CC8` | `func_00147D58` | 184 | stub |
+| `_Unknown/tu_00145CC8` | `func_00147E10` | 248 | stub |
+| `_Unknown/tu_00145CC8` | `func_00147F08` | 472 | stub |
+| `_Unknown/tu_00145CC8` | `func_001480E0` | 64 | stub |
+| `_Unknown/tu_00145CC8` | `func_00148120` | 1168 | stub |
+| `_Unknown/tu_00145CC8` | `func_001485B0` | 184 | stub |
+| `_Unknown/tu_00145CC8` | `func_00148668__14cUnknown148998i` | 96 | MATCH |
+| `_Unknown/tu_00145CC8` | `func_001486C8` | 152 | stub |
+| `_Unknown/tu_00145CC8` | `func_00148760__14cUnknown148998f` | 56 | MATCH |
+| `_Unknown/tu_00145CC8` | `func_00148798__14cUnknown148998i` | 48 | MATCH |
+| `_Unknown/tu_00145CC8` | `func_001487C8` | 128 | stub |
+| `_Unknown/tu_00145CC8` | `func_00148848` | 208 | stub |
+| `_Unknown/tu_00145CC8` | `func_00148918` | 128 | stub |
+| `_Unknown/tu_00145CC8` | `func_00148998__14cUnknown148998i` | 64 | MATCH |
+| `_Unknown/tu_00145CC8` | `func_001489D8__14cUnknown148998i` | 64 | MATCH |
+| `_Unknown/tu_00145CC8` | `func_00148A18` | 32 | stub |
+| `_Unknown/tu_00145CC8` | `func_00148A38__14cUnknown148998` | 56 | MATCH |
+| `_Unknown/tu_00145CC8` | `func_00148A70__14cUnknown148998i` | 56 | MATCH |
+| `_Unknown/tu_00145CC8` | `func_00148AA8__14cUnknown148998` | 48 | MATCH |
+| `_Unknown/tu_00145CC8` | `_$_14cUnknown146910` | 144 | MATCH |
+| `_Unknown/tu_00145CC8` | `_GLOBAL_$D$D_002795B8` | 16 | MATCH |
+| `_Unknown/tu_00145CC8` | `_GLOBAL_$I$D_002795B8` | 96 | MATCH |
+| `_Unknown/tu_00145CC8` | `func_00148BD8__14cUnknown148BD8ii` | 16 | MATCH |
+| `_Unknown/tu_00145CC8` | `func_00148BE8` | 192 | stub |
+| `_Unknown/tu_00145CC8` | `func_00148CA8` | 80 | stub |
+| `_Unknown/tu_00145CC8` | `func_00148CF8` | 56 | stub |
+| `_Unknown/tu_00145CC8` | `func_00148D30__14cUnknown149138P15cUnknownHandler` | 8 | MATCH |
+| `_Unknown/tu_00145CC8` | `func_00148D38__14cUnknown149138P15cUnknownHandler` | 8 | MATCH |
+| `_Unknown/tu_00145CC8` | `func_00148D40__14cUnknown149138` | 72 | MATCH |
+| `_Unknown/tu_00145CC8` | `func_00148D88__14cUnknown149138` | 40 | MATCH |
+| `_Unknown/tu_00145CC8` | `func_00148DB0__14cUnknown149138i` | 8 | MATCH |
+| `_Unknown/tu_00145CC8` | `func_00148DB8__14cUnknown149138` | 16 | MATCH |
+| `_Unknown/tu_00145CC8` | `func_00148DC8__14cUnknown149138` | 16 | MATCH |
+| `_Unknown/tu_00145CC8` | `func_00148DD8__14cUnknown149138i` | 8 | MATCH |
+| `_Unknown/tu_00145CC8` | `func_00148DE0__14cUnknown149138` | 8 | MATCH |
+| `_Unknown/tu_00145CC8` | `func_00148DE8__14cUnknown149138` | 8 | MATCH |
+| `_Unknown/tu_00145CC8` | `func_00148DF0__14cUnknown149138i` | 8 | MATCH |
+| `_Unknown/tu_00145CC8` | `func_00148DF8__14cUnknown149138` | 8 | MATCH |
+| `_Unknown/tu_00145CC8` | `func_00148E00__14cUnknown149138` | 16 | MATCH |
+| `_Unknown/tu_00145CC8` | `func_00148E10__14cUnknown149138` | 8 | MATCH |
+| `_Unknown/tu_00145CC8` | `func_00148E18__14cUnknown149138` | 16 | MATCH |
+| `_Unknown/tu_00145CC8` | `func_00148E28__14cUnknown149138` | 16 | MATCH |
+| `_Unknown/tu_00145CC8` | `func_00148E38__14cUnknown149138` | 16 | MATCH |
+| `_Unknown/tu_00145CC8` | `func_00148E48__14cUnknown149138` | 16 | MATCH |
+| `_Unknown/tu_00145CC8` | `func_00148E58__14cUnknown149138` | 16 | MATCH |
+| `_Unknown/tu_00145CC8` | `func_00148E68__14cUnknown149138` | 16 | MATCH |
+| `_Unknown/tu_00145CC8` | `func_00148E78__14cUnknown149138` | 16 | MATCH |
+| `_Unknown/tu_00145CC8` | `func_00148E88__14cUnknown149138` | 16 | MATCH |
+| `_Unknown/tu_00145CC8` | `func_00148E98__14cUnknown149138` | 16 | MATCH |
+| `_Unknown/tu_00145CC8` | `func_00148EA8__14cUnknown149138` | 16 | MATCH |
+| `_Unknown/tu_00145CC8` | `func_00148EB8__14cUnknown149138` | 16 | MATCH |
+| `_Unknown/tu_00145CC8` | `func_00148EC8__14cUnknown149138` | 16 | MATCH |
+| `_Unknown/tu_00145CC8` | `func_00148ED8__14cUnknown149138` | 16 | MATCH |
+| `_Unknown/tu_00145CC8` | `func_00148EE8__14cUnknown149138` | 16 | MATCH |
+| `_Unknown/tu_00145CC8` | `func_00148EF8__14cUnknown149138` | 16 | MATCH |
+| `_Unknown/tu_00145CC8` | `func_00148F08__14cUnknown149138` | 16 | MATCH |
+| `_Unknown/tu_00145CC8` | `func_00148F18__14cUnknown149138` | 16 | MATCH |
+| `_Unknown/tu_00145CC8` | `func_00148F28__14cUnknown149138` | 16 | MATCH |
+| `_Unknown/tu_00145CC8` | `func_00148F38__14cUnknown149138` | 16 | MATCH |
+| `_Unknown/tu_00145CC8` | `func_00148F48__14cUnknown149138` | 16 | MATCH |
+| `_Unknown/tu_00145CC8` | `func_00148F58__14cUnknown149138` | 16 | MATCH |
+| `_Unknown/tu_00145CC8` | `func_00148F68__14cUnknown149138` | 16 | MATCH |
+| `_Unknown/tu_00145CC8` | `func_00148F78__14cUnknown149138` | 16 | MATCH |
+| `_Unknown/tu_00145CC8` | `func_00148F88__14cUnknown149138` | 16 | MATCH |
+| `_Unknown/tu_00145CC8` | `func_00148F98__14cUnknown149138` | 16 | MATCH |
+| `_Unknown/tu_00145CC8` | `func_00148FA8__14cUnknown149138` | 16 | MATCH |
+| `_Unknown/tu_00145CC8` | `func_00148FB8__14cUnknown149138` | 16 | MATCH |
+| `_Unknown/tu_00145CC8` | `func_00148FC8__14cUnknown149138` | 16 | MATCH |
+| `_Unknown/tu_00145CC8` | `func_00148FD8__14cUnknown149138` | 16 | MATCH |
+| `_Unknown/tu_00145CC8` | `func_00148FE8__14cUnknown149138` | 16 | MATCH |
+| `_Unknown/tu_00145CC8` | `func_00148FF8__14cUnknown149138i` | 8 | MATCH |
+| `_Unknown/tu_00145CC8` | `func_00149000__14cUnknown149138` | 8 | MATCH |
+| `_Unknown/tu_00145CC8` | `func_00149008__14cUnknown149138if` | 16 | MATCH |
+| `_Unknown/tu_00145CC8` | `func_00149018__14cUnknown149138i` | 16 | MATCH |
+| `_Unknown/tu_00145CC8` | `func_00149028__14cUnknown149138if` | 48 | 90.8% |
+| `_Unknown/tu_00145CC8` | `func_00149058__14cUnknown149138i` | 16 | MATCH |
+| `_Unknown/tu_00145CC8` | `func_00149068__14cUnknown149138i` | 8 | MATCH |
+| `_Unknown/tu_00145CC8` | `func_00149070__14cUnknown149138` | 8 | MATCH |
+| `_Unknown/tu_00145CC8` | `func_00149078__14cUnknown149138i` | 8 | MATCH |
+| `_Unknown/tu_00145CC8` | `func_00149080__14cUnknown149138` | 8 | MATCH |
+| `_Unknown/tu_00145CC8` | `func_00149088__14cUnknown149138i` | 8 | MATCH |
+| `_Unknown/tu_00145CC8` | `func_00149090__14cUnknown149138` | 8 | MATCH |
+| `_Unknown/tu_00145CC8` | `func_00149098__14cUnknown149138iP12cUnknownClip` | 24 | MATCH |
+| `_Unknown/tu_00145CC8` | `func_001490B0__14cUnknown149138i` | 16 | MATCH |
+| `_Unknown/tu_00145CC8` | `func_001490C0__14cUnknown149138i` | 16 | MATCH |
+| `_Unknown/tu_00145CC8` | `func_001490D0` | 88 | stub |
+| `_Unknown/tu_00145CC8` | `func_00149128__14cUnknown149138` | 8 | MATCH |
+| `_Unknown/tu_00145CC8` | `func_00149130__14cUnknown149138P13cUnknownRider` | 8 | MATCH |
+| `_Unknown/tu_00145CC8` | `func_00149138` | 128 | stub |
+| `_Unknown/tu_00145CC8` | `func_001491B8__14cUnknown146910Pv` | 8 | MATCH |
+| `_Unknown/tu_00145CC8` | `func_001491C0__14cUnknown146910Pv` | 8 | MATCH |
+| `_Unknown/tu_00145CC8` | `_$_17tUnknownAnimEntry` | 80 | MATCH |
+| `_Unknown/tu_00145CC8` | `__14cUnknown149218` | 32 | MATCH |
+| `_Unknown/tu_00145CC8` | `__14cUnknown149238` | 32 | MATCH |
+| `_Unknown/tu_00145CC8` | `func_00149258` | 200 | stub |
+| `_Unknown/tu_00145CC8` | `func_00149320__FPv` | 104 | MATCH |
+| `_Unknown/tu_00145CC8` | `func_00149388__FPv` | 104 | MATCH |
+| `_Unknown/tu_001493F0` | `func_001493F0__Fiiiiiii` | 576 | stub |
+| `_Unknown/tu_001493F0` | `func_00149630__Fiiiiii` | 456 | stub |
+| `_Unknown/tu_001493F0` | `func_001497F8__Fiiiiiii` | 112 | MATCH |
+| `_Unknown/tu_001493F0` | `func_00149868__Fiiiiiii` | 112 | MATCH |
+| `_Unknown/tu_001493F0` | `func_001498D8` | 264 | stub |
+| `_Unknown/tu_001493F0` | `func_001499E0` | 176 | stub |
+| `_Unknown/tu_001493F0` | `func_00149A90` | 264 | stub |
+| `_Unknown/tu_001493F0` | `func_00149B98` | 224 | stub |
+| `_Unknown/tu_001493F0` | `func_00149C78` | 176 | stub |
+| `_Unknown/tu_001493F0` | `func_00149D28` | 168 | stub |
+| `_Unknown/tu_001493F0` | `func_00149DD0__Fiiiiiii` | 112 | MATCH |
+| `_Unknown/tu_001493F0` | `func_00149E40__Fiiiiiii` | 112 | MATCH |
+| `_Unknown/tu_001493F0` | `func_00149EB0` | 152 | stub |
+| `_Unknown/tu_001493F0` | `func_00149F48` | 432 | stub |
+| `_Unknown/tu_001493F0` | `func_0014A0F8` | 208 | stub |
+| `_Unknown/tu_001493F0` | `func_0014A1C8` | 1016 | stub |
+| `_Unknown/tu_001493F0` | `func_0014A5C0` | 1256 | stub |
+| `_Unknown/tu_001493F0` | `func_0014AAA8__Fv` | 8 | MATCH |
+| `_Unknown/tu_001493F0` | `func_0014AAB0` | 104 | stub |
+| `_Unknown/tu_001493F0` | `func_0014AB18__FPvP14cUnknown149138` | 88 | MATCH |
+| `_Unknown/tu_001493F0` | `func_0014AB70__FPvP14cUnknown149138` | 88 | MATCH |
+| `_Unknown/tu_001493F0` | `func_0014ABC8` | 2440 | stub |
+| `_Unknown/tu_001493F0` | `func_0014B550` | 568 | stub |
+| `_Unknown/tu_001493F0` | `func_0014B788__Fv` | 8 | MATCH |
+| `_Unknown/tu_001493F0` | `func_0014B790__FPvP14cUnknown149138` | 96 | MATCH |
+| `_Unknown/tu_001493F0` | `func_0014B7F0__FPvP14cUnknown149138P14tUnknown1EAC20` | 64 | MATCH |
+| `_Unknown/tu_001493F0` | `func_0014B830__FPvP14cUnknown149138P14tUnknown1EAC20` | 64 | MATCH |
+| `_Unknown/tu_001493F0` | `func_0014B870__FPvP14cUnknown149138P14tUnknown1EAC20` | 64 | MATCH |
+| `_Unknown/tu_001493F0` | `func_0014B8B0__FPvP14cUnknown149138P14tUnknown1EAC20` | 64 | MATCH |
+| `_Unknown/tu_001493F0` | `func_0014B8F0` | 112 | stub |
+| `_Unknown/tu_001493F0` | `func_0014B960__FPvP14cUnknown149138P14tUnknown1EAC20` | 64 | MATCH |
+| `_Unknown/tu_001493F0` | `func_0014B9A0` | 424 | stub |
+| `_Unknown/tu_001493F0` | `func_0014BB48__FPvP14cUnknown149138P14tUnknown1EAC20` | 80 | MATCH |
+| `_Unknown/tu_001493F0` | `func_0014BB98` | 464 | stub |
+| `_Unknown/tu_001493F0` | `func_0014BD68` | 192 | stub |
+| `_Unknown/tu_001493F0` | `func_0014BE28__FPvP14cUnknown149138P14tUnknown1EAC20` | 80 | 68.7% |
+| `_Unknown/tu_001493F0` | `func_0014BE78__FPvP14cUnknown149138P14tUnknown1EAC20` | 64 | MATCH |
+| `_Unknown/tu_001493F0` | `func_0014BEB8__FPvP14cUnknown149138P14tUnknown1EAC20` | 64 | MATCH |
+| `_Unknown/tu_001493F0` | `func_0014BEF8__FPvP14cUnknown149138P14tUnknown1EAC20i` | 56 | MATCH |
+| `_Unknown/tu_001493F0` | `func_0014BF30` | 88 | stub |
+| `_Unknown/tu_001493F0` | `func_0014BF88` | 88 | stub |
+| `_Unknown/tu_001493F0` | `func_0014BFE0` | 64 | stub |
+| `_Unknown/tu_001493F0` | `func_0014C020` | 208 | stub |
+| `_Unknown/tu_001493F0` | `func_0014C0F0` | 224 | stub |
+| `_Unknown/tu_001493F0` | `func_0014C1D0` | 2408 | stub |
+| `_Unknown/tu_001493F0` | `func_0014CB38` | 480 | stub |
+| `_Unknown/tu_001493F0` | `func_0014CD18__Fiiii` | 12496 | stub |
+| `_Unknown/tu_001493F0` | `func_0014FDE8` | 1552 | stub |
+| `_Unknown/tu_001493F0` | `func_001503F8` | 72 | stub |
+| `_Unknown/tu_001493F0` | `func_00150440__FP14cUnknown151980i` | 32 | MATCH |
+| `_Unknown/tu_001493F0` | `func_00150460__FP14cUnknown151980` | 72 | 40.6% |
+| `_Unknown/tu_001493F0` | `func_001504A8` | 928 | stub |
+| `_Unknown/tu_001493F0` | `func_00150848` | 456 | stub |
+| `_Unknown/tu_001493F0` | `func_00150A10` | 592 | stub |
+| `_Unknown/tu_001493F0` | `func_00150C60` | 456 | stub |
+| `_Unknown/tu_001493F0` | `func_00150E28__14cUnknown151980` | 80 | 91.2% |
+| `_Unknown/tu_001493F0` | `func_00150E78__14cUnknown151980` | 40 | MATCH |
+| `_Unknown/tu_001493F0` | `func_00150EA0__14cUnknown151980` | 64 | MATCH |
+| `_Unknown/tu_001493F0` | `func_00150EE0__14cUnknown151980` | 48 | MATCH |
+| `_Unknown/tu_001493F0` | `func_00150F10__14cUnknown151980` | 96 | MATCH |
+| `_Unknown/tu_001493F0` | `func_00150F70` | 256 | stub |
+| `_Unknown/tu_001493F0` | `func_00151070` | 256 | stub |
+| `_Unknown/tu_001493F0` | `func_00151170` | 360 | stub |
+| `_Unknown/tu_001493F0` | `func_001512D8__14cUnknown151928P16tUnknownPointers` | 24 | MATCH |
+| `_Unknown/tu_001493F0` | `func_001512F0` | 160 | stub |
+| `_Unknown/tu_001493F0` | `func_00151390` | 168 | stub |
+| `_Unknown/tu_001493F0` | `func_00151438` | 168 | stub |
+| `_Unknown/tu_001493F0` | `func_001514E0` | 168 | stub |
+| `_Unknown/tu_001493F0` | `func_00151588` | 168 | stub |
+| `_Unknown/tu_001493F0` | `func_00151630` | 168 | stub |
+| `_Unknown/tu_001493F0` | `func_001516D8` | 168 | stub |
+| `_Unknown/tu_001493F0` | `func_00151780` | 168 | stub |
+| `_Unknown/tu_001493F0` | `func_00151828` | 168 | stub |
+| `_Unknown/tu_001493F0` | `func_001518D0` | 88 | stub |
+| `_Unknown/tu_001493F0` | `func_00151928__14cUnknown151928` | 8 | MATCH |
+| `_Unknown/tu_001493F0` | `func_00151930__14cUnknown151928` | 8 | MATCH |
+| `_Unknown/tu_001493F0` | `func_00151938__14cUnknown151928` | 8 | MATCH |
+| `_Unknown/tu_001493F0` | `func_00151940__14cUnknown151928` | 8 | MATCH |
+| `_Unknown/tu_001493F0` | `func_00151948__14cUnknown151928` | 8 | MATCH |
+| `_Unknown/tu_001493F0` | `func_00151950__14cUnknown151928` | 8 | MATCH |
+| `_Unknown/tu_001493F0` | `func_00151958__14cUnknown151928` | 8 | MATCH |
+| `_Unknown/tu_001493F0` | `func_00151960__14cUnknown151928` | 8 | MATCH |
+| `_Unknown/tu_001493F0` | `func_00151968__14cUnknown151928` | 8 | MATCH |
+| `_Unknown/tu_001493F0` | `func_00151970__14cUnknown151928` | 8 | MATCH |
+| `_Unknown/tu_001493F0` | `func_00151978__14cUnknown151928` | 8 | MATCH |
+| `_Unknown/tu_001493F0` | `func_00151980__14cUnknown151980` | 56 | MATCH |
+| `_Unknown/tu_001493F0` | `func_001519B8__14cUnknown151980` | 56 | MATCH |
+| `_Unknown/tu_001493F0` | `func_001519F0__14cUnknown151980` | 56 | MATCH |
+| `_Unknown/tu_001493F0` | `func_00151A28__14cUnknown151980` | 56 | MATCH |
+| `_Unknown/tu_001493F0` | `func_00151A60__14cUnknown151980` | 56 | MATCH |
+| `_Unknown/tu_001493F0` | `func_00151A98__14cUnknown151980` | 56 | MATCH |
+| `_Unknown/tu_001493F0` | `func_00151AD0__14cUnknown151980` | 56 | MATCH |
+| `_Unknown/tu_001493F0` | `func_00151B08__14cUnknown151980` | 56 | MATCH |
+| `_Unknown/tu_001493F0` | `func_00151B40__14cUnknown151980` | 56 | MATCH |
+| `_Unknown/tu_001493F0` | `func_00151B78__14cUnknown151980` | 56 | MATCH |
+| `_Unknown/tu_001493F0` | `func_00151BB0__14cUnknown151980` | 56 | MATCH |
+| `_Unknown/tu_001493F0` | `func_00151BE8__14cUnknown151980` | 56 | MATCH |
+| `_Unknown/tu_001493F0` | `func_00151C20__14cUnknown151980` | 56 | MATCH |
+| `_Unknown/tu_001493F0` | `func_00151C58__14cUnknown151980` | 56 | MATCH |
+| `_Unknown/tu_001493F0` | `func_00151C90__14cUnknown151980` | 56 | MATCH |
+| `_Unknown/tu_001493F0` | `func_00151CC8__14cUnknown151980` | 56 | MATCH |
+| `_Unknown/tu_001493F0` | `func_00151D00__14cUnknown151980` | 56 | MATCH |
+| `_Unknown/tu_001493F0` | `func_00151D38__14cUnknown151980` | 56 | MATCH |
+| `_Unknown/tu_001493F0` | `func_00151D70__14cUnknown151980` | 56 | MATCH |
+| `_Unknown/tu_001493F0` | `func_00151DA8__14cUnknown151980` | 56 | MATCH |
+| `_Unknown/tu_001493F0` | `func_00151DE0__14cUnknown151980` | 56 | MATCH |
+| `_Unknown/tu_001493F0` | `func_00151E18__14cUnknown151980` | 56 | MATCH |
+| `_Unknown/tu_001493F0` | `func_00151E50__14cUnknown151980` | 56 | MATCH |
+| `_Unknown/tu_001493F0` | `func_00151E88__14cUnknown151980` | 56 | MATCH |
+| `_Unknown/tu_001493F0` | `func_00151EC0__14cUnknown151980` | 56 | MATCH |
+| `_Unknown/tu_001493F0` | `func_00151EF8__14cUnknown151980` | 56 | MATCH |
+| `_Unknown/tu_001493F0` | `func_00151F30__14cUnknown151980` | 56 | MATCH |
+| `_Unknown/tu_001493F0` | `func_00151F68__14cUnknown151980` | 56 | MATCH |
+| `_Unknown/tu_001493F0` | `func_00151FA0__14cUnknown151980` | 56 | MATCH |
+| `_Unknown/tu_001493F0` | `func_00151FD8__14cUnknown151980` | 56 | MATCH |
+| `_Unknown/tu_001493F0` | `func_00152010__14cUnknown151980` | 40 | MATCH |
+| `_Unknown/tu_001493F0` | `func_00152038__14cUnknown151980` | 40 | MATCH |
+| `_Unknown/tu_001493F0` | `func_00152060__14cUnknown151980` | 40 | MATCH |
+| `_Unknown/tu_001493F0` | `func_00152088__14cUnknown151980` | 40 | MATCH |
+| `_Unknown/tu_001493F0` | `func_001520B0__14cUnknown151980` | 40 | MATCH |
+| `_Unknown/tu_001493F0` | `func_001520D8__14cUnknown151980` | 40 | MATCH |
+| `_Unknown/tu_001493F0` | `func_00152100__14cUnknown151980` | 40 | MATCH |
+| `_Unknown/tu_001493F0` | `func_00152128__14cUnknown151980` | 40 | MATCH |
+| `_Unknown/tu_001493F0` | `func_00152150__14cUnknown151980` | 40 | MATCH |
+| `_Unknown/tu_001493F0` | `func_00152178__14cUnknown151980` | 40 | MATCH |
+| `_Unknown/tu_001493F0` | `func_001521A0__14cUnknown151980` | 40 | MATCH |
+| `_Unknown/tu_001493F0` | `func_001521C8__14cUnknown151980` | 40 | MATCH |
+| `_Unknown/tu_001493F0` | `func_001521F0__14cUnknown151980` | 40 | MATCH |
+| `_Unknown/tu_001493F0` | `func_00152218__14cUnknown151980` | 40 | MATCH |
+| `_Unknown/tu_001493F0` | `func_00152240__14cUnknown151980` | 40 | MATCH |
+| `_Unknown/tu_001493F0` | `func_00152268__14cUnknown151980` | 40 | MATCH |
+| `_Unknown/tu_001493F0` | `func_00152290__14cUnknown151980` | 40 | MATCH |
+| `_Unknown/tu_001493F0` | `func_001522B8__14cUnknown151980` | 40 | MATCH |
+| `_Unknown/tu_001493F0` | `func_001522E0__14cUnknown151980` | 40 | MATCH |
+| `_Unknown/tu_001493F0` | `func_00152308__14cUnknown151980` | 40 | MATCH |
+| `_Unknown/tu_001493F0` | `func_00152330__14cUnknown151980` | 80 | 91.2% |
+| `main/gamedata` | `func_00152380__FPC14tUnknown27BFE8T0` | 16 | MATCH |
+| `main/gamedata` | `__15tAIUnknownTable` | 48 | MATCH |
+| `main/gamedata` | `_$_15tAIUnknownTable` | 64 | MATCH |
+| `main/gamedata` | `func_00152400__15tAIUnknownTable` | 64 | MATCH |
+| `main/gamedata` | `func_00152440__15tAIUnknownTable` | 2152 | 98.7% |
+| `main/gamedata` | `func_00152CA8__15tAIUnknownTable` | 336 | 66.5% |
+| `main/gamedata` | `func_00152DF8__15tAIUnknownTable` | 176 | 57.8% |
+| `main/gamedata` | `func_00152EA8__15tAIUnknownTable` | 32 | MATCH |
+| `main/gamedata` | `func_00152EC8__15tAIUnknownTable` | 32 | MATCH |
+| `main/gamedata` | `func_00152EE8__15tAIUnknownTablei` | 56 | MATCH |
+| `main/gamedata` | `func_00152F20__15tAIUnknownTable` | 168 | MATCH |
+| `main/gamedata` | `func_00152FC8__15tAIUnknownTable` | 88 | MATCH |
+| `main/gamedata` | `func_00153020__15tAIUnknownTable` | 3896 | stub |
+| `main/gamedata` | `func_00153F58__15tAIUnknownTableii` | 56 | MATCH |
+| `main/gamedata` | `func_00153F90__15tAIUnknownTablei` | 232 | MATCH |
+| `main/gamedata` | `func_00154078` | 48 | 54.0% |
+| `main/gamedata` | `func_001540A8__15tAIUnknownTableii` | 368 | MATCH |
+| `main/gamedata` | `func_00154218__15tAIUnknownTablei` | 72 | MATCH |
+| `main/gamedata` | `func_00154260__15tAIUnknownTable` | 400 | 93.4% |
+| `main/gamedata` | `func_001543F0__15tAIUnknownTable` | 296 | stub |
+| `main/gamedata` | `func_00154518__15tAIUnknownTable` | 96 | 95.6% |
+| `main/gamedata` | `func_00154578__15tAIUnknownTablei` | 32 | MATCH |
+| `main/gamedata` | `func_00154598__15tAIUnknownTablei` | 120 | MATCH |
+| `main/gamedata` | `func_00154610__15tAIUnknownTablei` | 264 | MATCH |
+| `main/gamedata` | `func_00154718__15tAIUnknownTablei` | 112 | MATCH |
+| `main/gamedata` | `func_00154788__15tAIUnknownTableii` | 128 | MATCH |
+| `main/gamedata` | `func_00154808__15tAIUnknownTableii` | 128 | MATCH |
+| `main/gamedata` | `func_00154888__15tAIUnknownTableii` | 152 | MATCH |
+| `main/gamedata` | `func_00154920__15tAIUnknownTable` | 40 | MATCH |
+| `main/gamedata` | `func_00154948__15tAIUnknownTablei` | 80 | 91.8% |
+| `main/gamedata` | `func_00154998__15tAIUnknownTablei` | 160 | MATCH |
+| `main/gamedata` | `func_00154A38__15tAIUnknownTablei` | 56 | MATCH |
+| `main/gamedata` | `func_00154A70__15tAIUnknownTablei` | 64 | MATCH |
+| `main/gamedata` | `func_00154AB0__15tAIUnknownTablei` | 144 | MATCH |
+| `main/gamedata` | `func_00154B40__15tAIUnknownTablei` | 56 | MATCH |
+| `main/gamedata` | `func_00154B78` | 232 | stub |
+| `main/gamedata` | `func_00154C60__15tAIUnknownTablei` | 56 | MATCH |
+| `main/gamedata` | `func_00154C98__15tAIUnknownTablei` | 48 | MATCH |
+| `main/gamedata` | `func_00154CC8__15tAIUnknownTableii` | 336 | 69.9% |
+| `main/gamedata` | `func_00154E18__15tAIUnknownTableii` | 328 | 66.6% |
+| `main/gamedata` | `func_00154F60__15tAIUnknownTableiP14tAIUnknownStat` | 176 | 99.3% |
+| `main/gamedata` | `func_00155010__15tAIUnknownTableiiP14tAIUnknownStat` | 184 | 82.1% |
+| `main/gamedata` | `func_001550C8__15tAIUnknownTableiiP14tAIUnknownStat` | 176 | MATCH |
+| `main/gamedata` | `func_00155178__15tAIUnknownTablei` | 280 | MATCH |
+| `main/gamedata` | `func_00155290__15tAIUnknownTablei` | 224 | 93.4% |
+| `main/gamedata` | `func_00155370__15tAIUnknownTablei` | 56 | MATCH |
+| `main/gamedata` | `func_001553A8__15tAIUnknownTableiPCc` | 352 | 93.9% |
+| `main/gamedata` | `func_00155508__15tAIUnknownTablei` | 80 | MATCH |
+| `main/gamedata` | `func_00155558__15tAIUnknownTableii` | 96 | MATCH |
+| `main/gamedata` | `func_001555B8__15tAIUnknownTableii` | 88 | MATCH |
+| `main/gamedata` | `func_00155610__15tAIUnknownTablei` | 80 | MATCH |
+| `main/gamedata` | `func_00155660__15tAIUnknownTableii` | 96 | MATCH |
+| `main/gamedata` | `func_001556C0__15tAIUnknownTableii` | 88 | MATCH |
+| `main/gamedata` | `func_00155718__15tAIUnknownTablei` | 80 | MATCH |
+| `main/gamedata` | `func_00155768__15tAIUnknownTableii` | 96 | MATCH |
+| `main/gamedata` | `func_001557C8__15tAIUnknownTableii` | 88 | MATCH |
+| `main/gamedata` | `func_00155820__15tAIUnknownTablei` | 80 | MATCH |
+| `main/gamedata` | `func_00155870__15tAIUnknownTableii` | 96 | MATCH |
+| `main/gamedata` | `func_001558D0__15tAIUnknownTableii` | 88 | MATCH |
+| `main/gamedata` | `func_00155928__15tAIUnknownTablei` | 80 | MATCH |
+| `main/gamedata` | `func_00155978__15tAIUnknownTableii` | 96 | MATCH |
+| `main/gamedata` | `func_001559D8__15tAIUnknownTableii` | 88 | MATCH |
+| `main/gamedata` | `func_00155A30__15tAIUnknownTablei` | 56 | MATCH |
+| `main/gamedata` | `func_00155A68__15tAIUnknownTableiUc` | 72 | MATCH |
+| `main/gamedata` | `func_00155AB0__15tAIUnknownTablei` | 56 | MATCH |
+| `main/gamedata` | `func_00155AE8__15tAIUnknownTableii` | 72 | MATCH |
+| `main/gamedata` | `func_00155B30__15tAIUnknownTablei` | 56 | MATCH |
+| `main/gamedata` | `func_00155B68__15tAIUnknownTableii` | 72 | MATCH |
+| `main/gamedata` | `func_00155BB0__15tAIUnknownTablei` | 56 | MATCH |
+| `main/gamedata` | `func_00155BE8__15tAIUnknownTableii` | 72 | MATCH |
+| `main/gamedata` | `func_00155C30__15tAIUnknownTablei` | 56 | MATCH |
+| `main/gamedata` | `func_00155C68__15tAIUnknownTableii` | 72 | MATCH |
+| `main/gamedata` | `func_00155CB0__15tAIUnknownTablei` | 56 | MATCH |
+| `main/gamedata` | `func_00155CE8__15tAIUnknownTableii` | 72 | MATCH |
+| `main/gamedata` | `func_00155D30__15tAIUnknownTable` | 936 | stub |
+| `main/gamedata` | `func_001560D8__15tAIUnknownTablei` | 120 | MATCH |
+| `main/gamedata` | `func_00156150__15tAIUnknownTableP10tRiderSlotP9tBoardDefP15tRiderCourseDefP14tAIUnknownStat` | 280 | 97.1% |
+| `main/gamedata` | `func_00156268__15tAIUnknownTable` | 240 | MATCH |
+| `main/gamedata` | `func_00156358__15tAIUnknownTableP9tRiderDefP12tRiderRecord` | 48 | 75.0% |
+| `main/gamedata` | `func_00156388__15tAIUnknownTable` | 128 | MATCH |
+| `main/gamedata` | `func_00156408__15tAIUnknownTable` | 288 | MATCH |
+| `main/gamedata` | `func_00156528__15tAIUnknownTable` | 240 | MATCH |
+| `main/gamedata` | `func_00156618__15tAIUnknownTable` | 256 | MATCH |
+| `main/gamedata` | `func_00156718__15tAIUnknownTable` | 632 | stub |
+| `main/gamedata` | `func_00156990__15tAIUnknownTable` | 392 | stub |
+| `main/gamedata` | `func_00156B18__15tAIUnknownTablei` | 96 | 89.2% |
+| `main/gamedata` | `func_00156B78__15tAIUnknownTablei` | 16 | MATCH |
+| `main/gamedata` | `func_00156B88__15tAIUnknownTablei` | 544 | 78.3% |
+| `main/gamedata` | `func_00156DA8__15tAIUnknownTable` | 64 | MATCH |
+| `main/gamedata` | `func_00156DE8__15tAIUnknownTable` | 48 | MATCH |
+| `main/gamedata` | `func_00156E18__15tAIUnknownTable` | 40 | 31.8% |
+| `main/gamedata` | `func_00156E40__15tAIUnknownTable` | 80 | 81.8% |
+| `main/gamedata` | `func_00156E90__11tCoursePartii` | 112 | MATCH |
+| `main/gamedata` | `func_00156F00__FP11tCoursePartiPC12tCourseEntry` | 224 | 84.3% |
+| `main/gamedata` | `func_00156FE0__15tAIUnknownTable` | 520 | 64.0% |
+| `main/gamedata` | `func_001571E8__15tAIUnknownTable` | 56 | MATCH |
+| `main/gamedata` | `_GLOBAL_$D$D_0027A598` | 16 | MATCH |
+| `main/gamedata` | `_GLOBAL_$I$D_0027A598` | 96 | MATCH |
+| `_Unknown/tu_00157290` | `func_00157290__FPP13tUnknownNamedT0` | 40 | MATCH |
+| `_Unknown/tu_00157290` | `func_001572B8__FPP13tUnknownNamedT0` | 24 | MATCH |
+| `_Unknown/tu_00157290` | `__14cUnknown1572D0` | 5376 | stub |
+| `_Unknown/tu_00157290` | `_$_14cUnknown1572D0` | 32 | MATCH |
+| `_Unknown/tu_00157290` | `func_001587F0__Fv` | 24 | MATCH |
+| `_Unknown/tu_00157290` | `func_00158808__15tAIUnknownTableP10tRiderSlotP11tRacePlayer` | 1136 | stub |
+| `_Unknown/tu_00157290` | `func_00158C78__15tAIUnknownTableP9tRiderDefPCcP11tRacePlayer` | 944 | stub |
+| `_Unknown/tu_00157290` | `func_00159028__15tAIUnknownTableiii` | 80 | MATCH |
+| `_Unknown/tu_00157290` | `func_00159078__15tAIUnknownTableiii` | 64 | MATCH |
+| `_Unknown/tu_00157290` | `func_001590B8__15tAIUnknownTableiii` | 64 | MATCH |
+| `_Unknown/tu_00157290` | `func_001590F8__15tAIUnknownTableiii` | 64 | MATCH |
+| `_Unknown/tu_00157290` | `func_00159138__15tAIUnknownTableiii` | 64 | MATCH |
+| `_Unknown/tu_00157290` | `func_00159178__15tAIUnknownTablePUcPCi` | 136 | MATCH |
+| `_Unknown/tu_00157290` | `func_00159200__FPv` | 104 | MATCH |
+| `_Unknown/tu_00159268` | `func_00159268__Fi` | 48 | 46.1% |
+| `_Unknown/tu_00159268` | `func_00159298__FiPi` | 72 | MATCH |
+| `_Unknown/tu_00159268` | `func_001592E0__FiPi` | 72 | MATCH |
+| `_Unknown/tu_00159268` | `func_00159328__Fii` | 96 | MATCH |
+| `_Unknown/tu_00159268` | `func_00159388__Fi` | 24 | MATCH |
+| `_Unknown/tu_00159268` | `func_001593A0__FPC11tUnknownKeyT0` | 16 | MATCH |
+| `_Unknown/tu_00159268` | `__14tAIUnknown320C` | 40 | MATCH |
+| `_Unknown/tu_00159268` | `_$_14tAIUnknown320C` | 8 | MATCH |
+| `_Unknown/tu_00159268` | `func_001593E0__14tAIUnknown320CP10tRiderSlot` | 48 | 89.8% |
+| `_Unknown/tu_00159268` | `func_00159410__14tAIUnknown320C` | 96 | MATCH |
+| `_Unknown/tu_00159268` | `func_00159470__14tAIUnknown320C` | 8 | MATCH |
+| `_Unknown/tu_00159268` | `func_00159478__14tAIUnknown320C` | 360 | stub |
+| `_Unknown/tu_00159268` | `func_001595E0__14tAIUnknown320C` | 8 | MATCH |
+| `_Unknown/tu_00159268` | `func_001595E8__14tAIUnknown320C` | 848 | stub |
+| `_Unknown/tu_00159268` | `func_00159938__14tAIUnknown320C` | 160 | 95.8% |
+| `_Unknown/tu_00159268` | `func_001599D8` | 2488 | stub |
+| `_Unknown/tu_00159268` | `func_0015A390__FP14tAIUnknown320Cii` | 208 | stub |
+| `_Unknown/tu_00159268` | `func_0015A460__FP14tAIUnknown320C` | 56 | 96.8% |
+| `_Unknown/tu_00159268` | `func_0015A498__FP14tAIUnknown320C` | 216 | 64.2% |
+| `_Unknown/tu_00159268` | `func_0015A570__FP14tAIUnknown320CUi` | 48 | 71.1% |
+| `_Unknown/tu_00159268` | `func_0015A5A0__FP14tAIUnknown320C` | 264 | 99.7% |
+| `_Unknown/tu_00159268` | `func_0015A6A8__FP14tAIUnknown320C` | 8 | MATCH |
+| `_Unknown/tu_00159268` | `func_0015A6B0__FP14tAIUnknown320C` | 480 | stub |
+| `_Unknown/tu_00159268` | `func_0015A890` | 352 | stub |
+| `_Unknown/tu_00159268` | `func_0015A9F0` | 88 | stub |
 | `_Unknown/tu_0015AA48` | `func_0015AA48` | 3248 | stub |
 | `_Unknown/tu_0015AA48` | `func_0015B6F8` | 536 | stub |
 | `_Unknown/tu_0015AA48` | `func_0015B910` | 112 | stub |
@@ -4713,6 +5186,13 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `sound/soundsys` | `__9cSoundSysii` | 136 | MATCH |
 | `sound/soundsys` | `_$_9cSoundSys` | 96 | MATCH |
 | `sound/soundsys` | `func_00208710__FPv` | 104 | MATCH |
+| `_Unknown/tu_00208778` | `func_00208778` | 32 | MATCH |
+| `_Unknown/tu_00208778` | `func_00208798` | 40 | MATCH |
+| `_Unknown/tu_00208778` | `func_002087C0` | 32 | MATCH |
+| `_Unknown/tu_00208778` | `func_002087E0` | 32 | MATCH |
+| `_Unknown/tu_00208778` | `func_00208800` | 32 | MATCH |
+| `_Unknown/tu_00208778` | `func_00208820` | 40 | MATCH |
+| `_Unknown/tu_00208778` | `func_00208848` | 8 | MATCH |
 | `sound/speechsys` | `func_00208850__FPce` | 56 | 71.4% |
 | `sound/speechsys` | `func_00208888__FPce` | 96 | 76.7% |
 | `sound/speechsys` | `func_002088E8__FPvPCvl` | 16 | MATCH |

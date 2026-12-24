@@ -21,8 +21,9 @@ SHAPE* func_0023C128(void* file, int index); // a shape of a loaded shape file
 // (unnamed) Asked whether the game was finished: the rider screen then shows data/textures/congrats.ssh.
 class cUnknown27A598;
 extern cUnknown27A598 D_0027A598;
-int func_00154C98(cUnknown27A598* self, int unknown);
-const unsigned short* func_00152CA8(cUnknown27A598* self); // the text the track screen shows when it has no tips
+// Members of the table (main/gametable.h), reached by name because D_0027A598 is declared here as its own type.
+int func_00154C98(cUnknown27A598* self, int unknown) asm("func_00154C98__15tAIUnknownTablei");
+const unsigned short* func_00152CA8(cUnknown27A598* self) asm("func_00152CA8__15tAIUnknownTable"); // the text the track screen shows when it has no tips
 
 // The pictures of the track screen.
 extern const char* D_002BDB10[9];

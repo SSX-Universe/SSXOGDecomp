@@ -13,8 +13,11 @@ public:
     /* 0x6CF4 */ void* Unknown6CF4; // its animation player
 };
 
-extern "C" void func_0014CD18(void* player, int animation, int arg2, int arg3);
-extern "C" float func_00150E78(void* player); // how far the animation is, 1 at its end
+int func_0014CD18(int player, int animation, int arg2, int arg3); // _Unknown/tu_001493F0; the first is an address
+class cUnknown151980 { // _Unknown/tu_001493F0
+public:
+    float func_00150E78(); // how far the animation is, 1 at its end
+};
 #endif
 
 // SSX Tricky's CamAnimation. Descriptive file name (the real one isn't known).
@@ -48,7 +51,7 @@ void CamAnimation::func_00160260(int rider, bool flag, const t4Vector& position,
     if (animation) {
         if (boarder->Unknown6CF4) {
             Unknown10 = 1;
-            func_0014CD18(boarder->Unknown6CF4, animation, 0, 5);
+            func_0014CD18(reinterpret_cast<int>(boarder->Unknown6CF4), animation, 0, 5);
         }
     } else {
         Unknown10 = 0;
@@ -66,12 +69,12 @@ void CamAnimation::func_001602F0()
         boarder->func_00109448(Position, zero, 1, Unknown30, 0.0f);
     }
     if (boarder->Unknown6CF4) {
-        if (func_00150E78(boarder->Unknown6CF4) >= 1.0f) {
+        if (reinterpret_cast<cUnknown151980*>(boarder->Unknown6CF4)->func_00150E78() >= 1.0f) {
             Index++;
             if (!Animations->Ids[Index]) {
                 Index = 0;
             }
-            func_0014CD18(boarder->Unknown6CF4, Animations->Ids[Index], 0, 5);
+            func_0014CD18(reinterpret_cast<int>(boarder->Unknown6CF4), Animations->Ids[Index], 0, 5);
         }
     }
 }
@@ -82,7 +85,7 @@ INCLUDE_ASM("_Unknown/tu_001601E0", func_001603D8__12CamAnimation);
 bool CamAnimation::func_001603D8()
 {
     cBoarder* boarder = D_002852F8.getGame()->func_00189B78(Rider);
-    if (boarder && boarder->Unknown6CF4 && func_00150E78(boarder->Unknown6CF4) < 1.0f) {
+    if (boarder && boarder->Unknown6CF4 && reinterpret_cast<cUnknown151980*>(boarder->Unknown6CF4)->func_00150E78() < 1.0f) {
         return false;
     }
     return true;

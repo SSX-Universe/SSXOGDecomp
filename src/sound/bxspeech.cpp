@@ -6,6 +6,8 @@
 #include "sound/bxaudio.h"
 #include "sound/bxspeech.h"
 
+int func_00159328(int value, int track); // _Unknown/tu_00159268
+
 // The riders' and the announcer's speech: the events the speech library takes, and the members of cBXAudio that
 // send them. The unit's bounds: it starts after the copies of operator delete that end the file before it
 // (0x1EF768 and 0x1EF7D0) and ends with its static initialiser (0x1F2A20) and one tail inline (0x1F2A78); its
@@ -108,7 +110,6 @@ struct tSpeechRiderInfo {
 
 extern "C" {
 int func_00154078(tAudioGameData* data);
-int func_00159328(void* object, int track);
 void func_001F1460(int* flags, int place, int track, int mode);
 void func_001F1550(int* flags, int place, int track, int mode);
 void func_001F1608(int* flags, int track);
@@ -1822,7 +1823,7 @@ void cBXAudio::func_001F2190()
             int surface = GetFocusRider()->Unknown110;
             if (mode == 5) {
                 if (GetFocusRider()->Unknown420 > 0.0f) {
-                    switch (func_00159328(D_0027A598.Unknown1714, getCourse(D_0027A598).getTrack())) {
+                    switch (func_00159328(reinterpret_cast<int>(D_0027A598.Unknown1714), getCourse(D_0027A598).getTrack())) {
                     case 0:
                         surface = 0;
                         break;

@@ -23,7 +23,7 @@ struct tFinishRiderView {
     /* 0x6CF4 */ int Unknown6CF4;
 };
 // The rider's voice (unnamed; 0x0014CD18): plays a sound.
-extern "C" int func_0014CD18(int voice, int sound, int delay, int priority);
+int func_0014CD18(int voice, int sound, int delay, int priority);
 extern int D_00279548[];
 extern int D_00279598[];
 

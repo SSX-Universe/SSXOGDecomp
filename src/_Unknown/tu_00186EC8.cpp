@@ -74,6 +74,11 @@ public:
     virtual ~cUnknownCamControlBase();
 };
 
+class cUnknown146910 { // _Unknown/tu_00145CC8
+public:
+    void func_00146B60(int unused);
+    void func_00147088();
+};
 class cUnknownGame34 { // the fence meshes (_Unknown/tu_001BF300)
 public:
     ~cUnknownGame34();
@@ -84,7 +89,7 @@ void func_001839D0(cApplication* application, int value);
 void func_0015B980(cBxCamera* camera);
 void func_0015DAC8(cBxCamera* camera);
 void func_0015C980();
-void func_00156E40(tUnknown27A598* data);
+void func_00156E40(tUnknown27A598* data) asm("func_00156E40__15tAIUnknownTable");
 void func_001A32E0(cOverlayMan* overlays, int value) asm("func_001A32E0__11cOverlayMani");
 void func_001A32B0(cOverlayMan* overlays, int id, int value) asm("func_001A32B0__11cOverlayManii");
 void* func_001A36E8(cOverlayMan* overlays) asm("func_001A36E8__11cOverlayMan");
@@ -92,7 +97,6 @@ struct tUnknownReplayOverlay { // ui/replayoverlay
     void func_001E5608(int value);
     void func_001E5998(int port);
 };
-void func_00147088(void* object);
 }
 struct tUnknown27B810 {
     char Unknown000[0x278];
@@ -205,7 +209,6 @@ extern "C" {
 void func_0021B420__12cAIUnknown24(cAIUnknown24* object);
 void func_0021C648(cAIUnknown2C* object);
 void func_00222170(void* object);
-void func_00146B60(void* object, int value);
 void func_00210780__9cBlockMan(tMemPool* pool); // cBlockMan frees the pool's blocks
 }
 // The classes of the objects the game deletes, as far as their destructors go.
@@ -319,7 +322,7 @@ cGame::~cGame()
     delete reinterpret_cast<cUnknownGame34*>(Unknown3C);
     func_00210780__9cBlockMan(&D_0028AC20);
     D_002913B0.Unknown298 = 1;
-    func_00146B60(D_002795B8, 1);
+    reinterpret_cast<cUnknown146910*>(D_002795B8)->func_00146B60(1);
 }
 #endif
 
@@ -651,7 +654,7 @@ void cGame::func_00189820()
             func_001A32E0(Unknown38, D_0027A598.Unknown1668);
             func_001A32B0(Unknown38, 9, -1);
             reinterpret_cast<tUnknownReplayOverlay*>(func_001A36E8(Unknown38))->func_001E5608(1);
-            func_00147088(D_002795B8);
+            reinterpret_cast<cUnknown146910*>(D_002795B8)->func_00147088();
         }
     }
 }
