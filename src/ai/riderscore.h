@@ -163,7 +163,7 @@ public:
     void func_00136D20(float value);
     void func_00136EC8(float value);
     void func_00136F98();
-    void func_00137A48(bool value);
+    float func_00137A48(bool value);
     void func_00136DC8(int kind, float value);
     void func_00138460(class cBxReplayFrame* frame);
     void func_00138488(class cBxReplayFrame* frame);

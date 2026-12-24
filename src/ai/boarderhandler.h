@@ -272,6 +272,7 @@ inline t4Vector scaled(const t4Vector& v, float scale) { return scale * v; }
 class cAirMotion : virtual public cBoarder, private cAirMotionState {
 public:
     void func_00109308(float turn, float lean, float fall);
+    void func_0013F270(float turn, float lean, float fall);
     void gainFocus(int previous);
     void loseFocus(int next);
     void resolve();

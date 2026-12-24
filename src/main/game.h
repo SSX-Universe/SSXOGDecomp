@@ -119,7 +119,7 @@ struct tGameView {
 class cGameState : public cReplayRecordHeader {
 };
 
-// One of the records of the object the game keeps at 0x24 (unnamed). Size 0x64.
+// One of the records of the object the game keeps at 0x24 (unnamed). Size 0x60.
 struct tAIUnknown24 {
     /* 0x00 */ float Unknown00; // the gravity (SSX 3's Gravity)
     /* 0x04 */ float Unknown04; // the three terms of the friction, by speed
@@ -145,7 +145,6 @@ struct tAIUnknown24 {
     /* 0x54 */ int Unknown54;
     /* 0x58 */ float Unknown58;
     /* 0x5C */ float Unknown5C;
-    /* 0x60 */ float Unknown60;
 };
 
 // The running game. In SSX Tricky it is cGameState at 0 and cGameModule at 8 (RTTI); this game's has no vtable.
