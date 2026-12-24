@@ -8,6 +8,7 @@
 #include "render/font.h"
 #include "stdio.h"
 #include "render/unknown337fe8.h"
+#include "render/unknown295e90.h"
 #include "realmem.h"
 
 // Draws a text at x, y and measures one (unnamed).
@@ -19,39 +20,6 @@ int func_0023E498(char* out, const char* format, ...); // another sprintf, which
 }
 
 void drawBox(tRect rect, tRGB colour, int);
-
-// This game's graphics objects (unnamed). Tricky reaches its graphics manager through the application
-// (D_00337C58->Unknown724) and calls virtuals of cGraphicsMan; here the manager is an object of its own with plain
-// member functions, each of which passes the call on to a second object, the draw state.
-class cUnknown2913B0 {
-public:
-    void func_001C5048(int textureId, int context);
-    void func_001C5148(int value, int one);
-    void func_001C5238(int value, int value2, float f, int one); // where the float sits in the list is a guess
-    void func_001C52E8(int layer);
-
-    /* 0x00 */ char Unknown00[0x14];
-    /* 0x14 */ int Unknown14; // the draw layer
-};
-extern cUnknown2913B0 D_002913B0;
-
-class cUnknown295E90 {
-public:
-    void func_0011ECD8(int textureId, int context); // Tricky's cPS2GraphicsMan::SetTexture
-    void func_0011ED18(int layer); // Tricky's func_001E9458
-    void func_0011ED28(int value, int value2, float f); // Tricky's func_001E9478
-    void func_0011ED48(int value); // Tricky's func_001E9418
-    // The copies of the four above that this file holds; nothing calls them.
-    void func_00193060(int textureId, int context);
-    void func_00193080(int layer);
-    void func_00193090(int value, int value2, float f);
-    void func_001930A0(int value);
-    int getDrawLayer() { return D_002913B0.Unknown14; } // descriptive name; Tricky's func_001E9448
-
-    // Nothing of the layout is known. The object is not in small data, so it is larger than 8 bytes.
-    /* 0x00 */ char Unknown00[0x10];
-};
-extern cUnknown295E90 D_00295E90;
 
 // This game's two memory pools and their free function (Tricky has one pool, D_00345E48), and the free function
 // for blocks outside them.

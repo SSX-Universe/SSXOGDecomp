@@ -18,6 +18,7 @@
 #include "math/matrix.h"
 #include "math/vector.h"
 #include "render/ps2graphicsman.h"
+#include "render/unknown295e90.h"
 #include "object/scriptnode.h"
 #include "_Unknown/tu_00198810.h"
 #include "_Unknown/tu_00257DC0.h"
@@ -44,30 +45,6 @@ void func_001BDA58(tLightMats* lights, const t4Matrix* transform); // turns the 
 t4Vector& func_0012F278(t4Vector& a, const t4Vector& b);
 void func_0012F210(void* block);
 
-
-#ifdef SKIP_ASM
-// This game's graphics objects (unnamed; util/menu.cpp declares the same two with the functions it calls: they
-// belong in a header of their own). The manager draws the world models.
-class cUnknown2913B0 {
-public:
-    void func_001CB238(int value, int value2);
-
-    /* 0x00 */ char Unknown00[0x18];
-};
-extern cUnknown2913B0 D_002913B0;
-
-class cUnknown295E90 {
-public:
-    int func_001BE110(const t4Vector& min, const t4Vector& max); // 1 when the box is out of view
-    void func_001BE6D8(tUVScrollModel* model, tWorldMaterial* materials, const tInstanceRecord* inst,
-                       const t4Matrix* matrix, int arg, const t2Vector* offsets); // draws a world model
-    // Draws a world model with a rotation and an offset for each mesh.
-    void func_001BED58(tUVScrollModel* model, tWorldMaterial* materials, const t4Vector* position, tLightMats* lights,
-                       t4Matrix** rotations, t4Vector* offsets);
-    /* 0x00 */ char Unknown00[0x10];
-};
-extern cUnknown295E90 D_00295E90;
-#endif
 
 INCLUDE_ASM("object/railmannode", _$_11cRollerNode);
 #ifdef SKIP_ASM

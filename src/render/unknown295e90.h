@@ -1,14 +1,19 @@
 // This game's graphics objects (unnamed). SSX Tricky reaches its graphics manager through the application
 // (D_00337C58->Unknown724) and calls virtuals of cGraphicsMan; here the manager is an object of its own with plain
 // member functions, most of which pass the call on to a second object, the draw state.
-// util/menu.cpp and object/railmannode.cpp each declare these two classes with the functions they call; this header
-// is for the units split after them (the 2D renderer, render/font) and is meant to replace those declarations.
+// The one declaration of the two classes for util/menu, object/railmannode, the animated-object nodes
+// (_Unknown/tu_0019CC48), the 2D renderer and render/font. Each of those files holds its own out-of-line copies
+// of the inline functions it uses; they are declared here under their own addresses.
 #ifndef RENDER_UNKNOWN295E90_H
 #define RENDER_UNKNOWN295E90_H
 
 #include "math/vector.h"
 #include "math/matrix.h"
-#include "render/ps2graphicsman.h" // tBxVertex
+#include "render/ps2graphicsman.h" // tBxVertex, tLightMats
+
+struct tInstanceRecord; // object/counternode.h
+struct tUVScrollModel;  // object/railmannode.h: a world model
+struct tWorldMaterial;  // object/railmannode.h
 
 // The draw state's matrices are copied with eight ld/sd pairs, as a plain structure is, where t4Matrix's own
 // assignment copies its rows with lq/sq. Descriptive name; the animation frames' tFrameMatrix
@@ -29,6 +34,7 @@ public:
     void func_001C52E8(int layer);
     void func_001C8688(int numVertices, const tBxVertex* vertices, int unknown); // Tricky's RenderLineStrip
     void func_001C6E60(); // the arguments are not known
+    void func_001CB238(int value, int value2); // (5, 0) before a world model is drawn and (0, 0) after
     // Tricky's cPS2GraphicsMan::ComputeNetMatrix, in line in cFont::text.
     void computeNetMatrix()
     {
@@ -66,6 +72,20 @@ public:
     // Tricky's AddTexture; returns the texture's id.
     int func_001BE688(void* pixels, int width, int height, int unknown, int bits, const char* name, void* palette,
                       int one, int type);
+    int func_001BE110(const t4Vector& min, const t4Vector& max); // 1 when the box is out of view; Tricky's func_001E1B10
+    // Draws a world model.
+    void func_001BE6D8(tUVScrollModel* model, tWorldMaterial* materials, const tInstanceRecord* inst,
+                       const t4Matrix* matrix, int arg, const t2Vector* offsets);
+    // Draws a world model with a rotation and an offset for each mesh.
+    void func_001BED58(tUVScrollModel* model, tWorldMaterial* materials, const t4Vector* position, tLightMats* lights,
+                       t4Matrix** rotations, t4Vector* offsets);
+    // util/menu's copies of the four inline functions at the top; nothing calls them.
+    void func_00193060(int textureId, int context);
+    void func_00193080(int layer);
+    void func_00193090(int value, int value2, float f);
+    void func_001930A0(int value);
+    // _Unknown/tu_0019CC48's copy of the inline func_0011ED28.
+    void func_0019F5D0(int value, int value2, float f);
     // render/font's copies of the inline functions that pass on SetTexture and func_0011ED48.
     void func_001A2550(int textureId, int context);
     void func_001A2570(int value);
