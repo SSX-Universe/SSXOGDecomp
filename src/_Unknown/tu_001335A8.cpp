@@ -12,6 +12,9 @@
 
 // The pad rumble (_Unknown/tu_00132D30).
 #include "input/input.h"
+#include "math/eamath.h"
+#include "ai/boardercmd.h"
+#include "ui/overlayman.h"
 
 class cUnknown133240 {
 public:
@@ -42,6 +45,94 @@ extern "C" void func_001816F8(cInput* input, int button, int value, int others);
 extern "C" void func_00181718(cInput* input, int axis, int flags, int inverted);
 extern int D_0027E248[][3][15]; // the button rows, by board kind and control layout
 
+// The frame's input word as the control states pack it (this game's layout), and the record of it that a rider who
+// asks for one gets. Field names are descriptive or the offset in bits.
+union tPadInput {
+    struct {
+        unsigned int Unknown0 : 1;
+        unsigned int Jump : 1;
+        unsigned int Release : 1;
+        unsigned int Unknown3 : 1;
+        unsigned int Unknown4 : 1;
+        unsigned int Unknown5 : 1;
+        unsigned int Unknown6 : 1;
+        unsigned int Unknown7 : 1;
+        int Spin : 6;
+        int LeanX : 6;
+        int LeanY : 6;
+    } Air;
+    struct {
+        unsigned int Unknown0 : 1;
+        unsigned int Jump : 1;
+        unsigned int Release : 1;
+        unsigned int Unknown3 : 1;
+        unsigned int Unknown4 : 1;
+        unsigned int Unknown5 : 1;
+        int Spin : 6;
+        int LeanX : 6;
+        int Flip : 6;
+    } Prewind;
+    struct {
+        unsigned int Unknown0 : 1;
+        unsigned int Unknown1 : 1;
+        unsigned int Unknown2 : 1;
+        unsigned int Unknown3 : 1;
+        int Unknown4 : 6;
+        int Unknown10 : 6;
+        int Unknown16 : 6;
+    } Rail;
+    struct {
+        unsigned char Trick;
+        unsigned int Unknown8 : 1;
+        unsigned int Unknown9 : 1;
+        unsigned int Unknown10 : 1;
+        unsigned int Grab : 1;
+        int Unknown12 : 6;
+        int Unknown18 : 6;
+        int Unknown24 : 2;
+        int Unknown26 : 2;
+    } Spin;
+    struct {
+        unsigned char Trick;
+        unsigned int Unknown8 : 1;
+        unsigned int Unknown9 : 1;
+        unsigned int Unknown10 : 1;
+        unsigned int Unknown11 : 1;
+        unsigned int Unknown12 : 1;
+        unsigned int Grab : 1;
+        int Unknown14 : 6;
+        int Unknown20 : 6;
+        int Unknown26 : 2;
+        int Unknown28 : 2;
+    } Trick;
+    struct {
+        unsigned int Unknown0 : 1;
+        unsigned int Unknown1 : 1;
+        int Unknown2 : 6;
+        int Unknown8 : 6;
+        int Unknown14 : 6;
+        int Unknown20 : 6;
+    } Grind;
+    struct {
+        unsigned int Unknown0 : 1;
+        int Unknown1 : 6;
+        int Unknown7 : 6;
+    } Wipeout;
+    struct {
+        int Unknown0 : 6;
+    } Slide;
+};
+struct tPadRecord {
+    int Control;
+    int Motion;
+    tPadInput Input;
+};
+extern "C" int func_00181638(cInput* input, int button); // pressed
+extern "C" int func_00181660(cInput* input, int button);
+extern "C" int func_00181688(cInput* input, int button); // held
+extern "C" int func_001816B0(cInput* input, int button);
+extern "C" float func_001816D8(cInput* input, int axis);
+
 // The replay, asked through the game with its check.
 static inline cReplay* getReplay()
 {
@@ -68,6 +159,7 @@ public:
     virtual ~cPlayer();
     // The rider himself, the handler's virtual base (descriptive name).
     cBoarder* Rider() { return this; }
+    void func_00133930(tComputerInput* input);
     void func_00134C40(cInput* input);
     void func_001354F0();
     bool func_001355D0(int type, float ahead);
@@ -130,398 +222,408 @@ cPlayer::~cPlayer()
 #endif
 
 INCLUDE_ASM("_Unknown/tu_001335A8", func_00133930__7cPlayerP14tComputerInput);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// The input word of a frame, as each of the rider's control states packs it. ai/computer.cpp has the
-// computer riders' view of the same word.
-union tComputerInput {
-    struct {
-        unsigned int Unknown0 : 1;
-        int Unknown1 : 6;
-        int Unknown7 : 6;
-        unsigned int Unknown13 : 19;
-    } Ground;
-    struct {
-        unsigned int Unknown0 : 1;
-        unsigned int Unknown1 : 1;
-        unsigned int Unknown2 : 1;
-        unsigned int Unknown3 : 1;
-        unsigned int Unknown4 : 1;
-        int Unknown5 : 6;
-        int Unknown11 : 6;
-        int Unknown17 : 6;
-        int Unknown23 : 2;
-        int Unknown25 : 2;
-        unsigned int Unknown27 : 5;
-    } Air;
-    struct {
-        int Unknown0 : 6;
-        unsigned int Unknown6 : 26;
-    } Rail;
-    struct {
-        unsigned int Unknown0 : 1;
-        unsigned int Unknown1 : 1;
-        int Unknown2 : 6;
-        int Unknown8 : 6;
-        int Unknown14 : 6;
-        int Unknown20 : 6;
-        int Unknown26 : 2;
-        int Unknown28 : 2;
-        unsigned int Unknown30 : 2;
-    } Prewind;
-    struct {
-        unsigned int Unknown0 : 8;
-        unsigned int Unknown8 : 1;
-        unsigned int Unknown9 : 1;
-        unsigned int Unknown10 : 1;
-        unsigned int Unknown11 : 1;
-        int Unknown12 : 2;
-        int Unknown14 : 2;
-        int Unknown16 : 2;
-        int Unknown18 : 2;
-        int Unknown20 : 2;
-        int Unknown22 : 2;
-        int Unknown24 : 2;
-        int Unknown26 : 2;
-        unsigned int Unknown28 : 4;
-    } Spin;
-};
-
-// Descriptive name: the control state and input of one frame, for whoever asks the rider for them. Size 0xC.
-struct tBoarderInputRecord {
-    /* 0x0 */ int Unknown0; // the rider's Unknown428, its control state
-    /* 0x4 */ int Unknown4; // the rider's Unknown424
-    /* 0x8 */ tComputerInput Unknown8;
-};
-
-// Descriptive name: the direction of an axis that is over half way out: -1, 0 or 1.
-static inline int axisDirection(float value)
-{
-    return value < -0.5f ? -1 : (0.5f < value ? 1 : 0);
-}
-
-// 99.8%: the order and registers of the loads and stores that fill the record.
+#ifdef SKIP_ASM
+// 99%: the order of the two loads and stores that start the record, and a branch before the replay's assertion
 // Reads the pad into the frame's input word, for the control state the rider is in (SSX 3's getControlCmd).
 void cPlayer::func_00133930(tComputerInput* input)
 {
-    MEM_fill(input, 0, sizeof(tComputerInput));
-    tBoarderInputRecord* record = reinterpret_cast<tBoarderInputRecord*>(func_00122FC8());
+    MEM_fill(input, 0, sizeof(tPadInput));
+    tPadInput* word = reinterpret_cast<tPadInput*>(input);
+    tPadRecord* record = reinterpret_cast<tPadRecord*>(Rider()->func_0010DD78());
     if (record) {
-        MEM_fill(record, 0, sizeof(tBoarderInputRecord));
-        record->Unknown4 = Unknown424;
-        record->Unknown0 = Unknown428;
-    } else if (D_00337C58->Unknown730->Unknown38->func_001A77A8() &&
-               (!D_00337C58->Unknown730->Unknown40 || !D_00337C58->Unknown730->Unknown40->AutoReplay)) {
-        if (Unknown428 == 0x10) {
-            input->Spin.Unknown0 = 0x1A;
+        MEM_fill(record, 0, sizeof(tPadRecord));
+        record->Control = Unknown428;
+        record->Motion = Unknown424;
+    } else if (D_002852F8.getGame()->Unknown38->func_001A3210() &&
+               (!D_002852F8.getGame()->Unknown40 || !D_002852F8.getGame()->Unknown40->AutoReplay)) {
+        if (Unknown428 == 0x10 || Unknown428 == 0x13) {
+            word->Spin.Trick = 0x1A;
         }
+        cReplay* replay = getReplay();
+        ASSERT(replay == 0 || replay->EndReplay);
         return;
-    }
-    if (D_00337C58->Unknown730->LessonMan) {
-        D_00337C58->Unknown730->LessonMan->func_0014B7C8();
     }
     switch (Unknown428) {
     case 1:
+    case 6:
+    case 7:
+    case 23:
         break;
     case 2:
     case 3:
     case 4:
     case 5:
-    case 7:
     case 11:
     case 12:
     case 18: {
         float scale = 31.0f;
         func_001354F0();
-        input->Air.Unknown5 = static_cast<int>(Unknown870->func_001797F8(4) * scale);
-        input->Air.Unknown1 = Unknown870->func_001797A8(0x1B);
-        input->Air.Unknown2 = Unknown870->func_00179758(0x1B);
-        input->Air.Unknown0 = Unknown870->func_001797A8(0x25);
-        input->Air.Unknown3 = Unknown870->func_00179780(0x1D);
-        input->Air.Unknown4 = Unknown870->func_001797D0(0x1D);
-        input->Air.Unknown17 = static_cast<int>(Unknown870->func_001797F8(0) * scale);
-        input->Air.Unknown11 = static_cast<int>(Unknown870->func_001797F8(1) * scale);
-        if (Unknown870->func_00179758(0x26)) {
-            input->Air.Unknown23 = axisDirection(-1.0f);
-        } else if (Unknown870->func_00179758(0x27)) {
-            input->Air.Unknown23 = axisDirection(1.0f);
-        } else {
-            input->Air.Unknown23 = axisDirection(Unknown870->func_001797F8(5));
-        }
-        input->Air.Unknown25 = axisDirection(Unknown870->func_001797F8(6));
-        cPlayerState::Unknown08 = 0x1A;
+        word->Air.Spin = static_cast<int>(func_001816D8(Input, 4) * scale);
+        word->Air.Jump = func_00181688(Input, 28);
+        word->Air.Release = func_00181638(Input, 28);
+        word->Air.Unknown3 = func_00181638(Input, 30);
+        word->Air.Unknown0 = func_00181688(Input, 41);
+        word->Air.Unknown4 = func_00181660(Input, 36);
+        word->Air.Unknown5 = func_001816B0(Input, 36);
+        word->Air.LeanY = static_cast<int>(func_001816D8(Input, 0) * scale);
+        word->Air.LeanX = static_cast<int>(func_001816D8(Input, 1) * scale);
+        word->Air.Unknown6 = func_00181638(Input, 45) || func_001816D8(Input, 5) > 0.0f;
+        word->Air.Unknown7 = func_00181638(Input, 46) || func_001816D8(Input, 5) < 0.0f;
+        State.Unknown08 = 0x1A;
         break;
     }
     case 15: {
         float scale = 31.0f;
         func_001354F0();
-        input->Air.Unknown5 = static_cast<int>(Unknown870->func_001797F8(4) * scale);
-        input->Air.Unknown11 = static_cast<int>(Unknown870->func_001797F8(1) * scale);
-        input->Air.Unknown17 = static_cast<int>(Unknown870->func_001797F8(7) * scale);
-        input->Air.Unknown1 = Unknown870->func_001797A8(0x1B);
-        input->Air.Unknown2 = Unknown870->func_00179758(0x1B);
-        input->Air.Unknown0 = Unknown870->func_001797A8(0x25);
-        input->Air.Unknown3 = Unknown870->func_00179780(0x22);
-        input->Air.Unknown4 = Unknown870->func_00179780(0x1D);
+        word->Prewind.Spin = static_cast<int>(func_001816D8(Input, 4) * scale);
+        word->Prewind.LeanX = static_cast<int>(func_001816D8(Input, 1) * scale);
+        word->Prewind.Flip = static_cast<int>(func_001816D8(Input, 6) * scale);
+        word->Prewind.Jump = func_00181688(Input, 28);
+        word->Prewind.Release = func_00181638(Input, 28);
+        word->Prewind.Unknown3 = func_00181638(Input, 30);
+        word->Prewind.Unknown0 = func_00181688(Input, 41);
+        word->Prewind.Unknown4 = func_00181660(Input, 39);
+        word->Prewind.Unknown5 = func_00181660(Input, 36);
         break;
     }
     case 14: {
         float scale = 31.0f;
-        input->Air.Unknown17 = static_cast<int>(Unknown870->func_001797F8(12) * scale);
-        input->Air.Unknown5 = static_cast<int>(Unknown870->func_001797F8(13) * scale);
-        input->Air.Unknown11 = static_cast<int>(Unknown870->func_001797F8(14) * scale);
-        input->Air.Unknown0 = Unknown870->func_001797A8(0x25);
-        input->Air.Unknown1 = Unknown870->func_00179758(0x1B);
-        input->Air.Unknown2 = Unknown870->func_00179758(0x1C);
-        input->Air.Unknown3 = Unknown870->func_00179780(0x1D);
-        input->Air.Unknown4 = Unknown870->func_00179780(0x23);
+        word->Rail.Unknown16 = static_cast<int>(func_001816D8(Input, 11) * scale);
+        word->Rail.Unknown4 = static_cast<int>(func_001816D8(Input, 12) * scale);
+        word->Rail.Unknown10 = static_cast<int>(func_001816D8(Input, 13) * scale);
+        word->Rail.Unknown0 = func_00181688(Input, 41);
+        word->Rail.Unknown1 = func_00181638(Input, 28);
+        word->Rail.Unknown2 = func_00181638(Input, 29);
+        word->Rail.Unknown3 = func_00181660(Input, 36);
         break;
     }
     case 10:
-        input->Air.Unknown1 = Unknown870->func_00179758(0x1B);
-        input->Air.Unknown0 = Unknown870->func_001797A8(0x25);
+        word->Rail.Unknown1 = func_00181638(Input, 28);
+        word->Rail.Unknown0 = func_00181688(Input, 41);
         break;
     case 16:
-        input->Spin.Unknown8 = Unknown870->func_001797A8(0x25);
-        input->Spin.Unknown9 = Unknown870->func_00179780(0x20);
-        input->Spin.Unknown10 = Unknown870->func_00179780(0x21);
-        input->Spin.Unknown12 = axisDirection(Unknown870->func_001797F8(2));
-        input->Spin.Unknown14 = axisDirection(Unknown870->func_001797F8(3));
-        input->Spin.Unknown16 = axisDirection(Unknown870->func_001797F8(8));
-        input->Spin.Unknown18 = axisDirection(Unknown870->func_001797F8(9));
-        input->Spin.Unknown20 = axisDirection(Unknown870->func_001797F8(10));
-        input->Spin.Unknown22 = axisDirection(Unknown870->func_001797F8(11));
-        input->Spin.Unknown0 = 0x1A;
-        input->Spin.Unknown11 = Unknown870->func_00179758(0x24);
-        if (Unknown870->func_00179758(0x26)) {
-            input->Spin.Unknown24 = axisDirection(-1.0f);
-        } else if (Unknown870->func_00179758(0x27)) {
-            input->Spin.Unknown24 = axisDirection(1.0f);
-        } else {
-            input->Spin.Unknown24 = axisDirection(Unknown870->func_001797F8(5));
+        word->Spin.Unknown8 = func_00181688(Input, 41);
+        word->Spin.Unknown9 = func_00181638(Input, 37);
+        word->Spin.Unknown10 = func_00181638(Input, 38);
+        word->Spin.Unknown12 = static_cast<int>(func_001816D8(Input, 2) * 31.0f);
+        word->Spin.Unknown18 = static_cast<int>(func_001816D8(Input, 3) * 31.0f);
+        word->Spin.Unknown24 = static_cast<int>(func_001816D8(Input, 7));
+        word->Spin.Unknown26 = static_cast<int>(func_001816D8(Input, 8));
+        word->Spin.Trick = 0x1A;
+        word->Spin.Grab = func_00181638(Input, 40);
+        if (!word->Spin.Grab) {
+            if (func_00181638(Input, 0)) {
+                word->Spin.Trick = 0;
+            }
+            if (func_00181638(Input, 1)) {
+                word->Spin.Trick = 1;
+            }
+            if (func_00181638(Input, 2)) {
+                word->Spin.Trick = 2;
+            }
+            if (func_00181638(Input, 3)) {
+                word->Spin.Trick = 3;
+            }
+            if (func_00181638(Input, 4)) {
+                word->Spin.Trick = 4;
+            }
+            if (func_00181638(Input, 5)) {
+                word->Spin.Trick = 5;
+            }
+            if (func_00181638(Input, 6)) {
+                word->Spin.Trick = 6;
+            }
+            if (func_00181638(Input, 7)) {
+                word->Spin.Trick = 7;
+            }
+            if (func_00181638(Input, 8)) {
+                word->Spin.Trick = 8;
+            }
+            if (func_00181638(Input, 9)) {
+                word->Spin.Trick = 9;
+            }
+            if (func_00181638(Input, 10)) {
+                word->Spin.Trick = 10;
+            }
+            if (func_00181638(Input, 11)) {
+                word->Spin.Trick = 11;
+            }
+            if (func_00181638(Input, 12)) {
+                word->Spin.Trick = 12;
+            }
+            if (func_00181638(Input, 13)) {
+                word->Spin.Trick = 13;
+            }
+            if (func_00181638(Input, 14)) {
+                word->Spin.Trick = 14;
+            }
+            if (func_00181638(Input, 15)) {
+                word->Spin.Trick = 15;
+            }
+            if (func_00181638(Input, 16)) {
+                word->Spin.Trick = 16;
+            }
+            if (func_00181638(Input, 17)) {
+                word->Spin.Trick = 17;
+            }
+            if (func_00181638(Input, 18)) {
+                word->Spin.Trick = 18;
+            }
+            if (func_00181638(Input, 19)) {
+                word->Spin.Trick = 19;
+            }
+            if (func_00181638(Input, 20)) {
+                word->Spin.Trick = 20;
+            }
+            if (func_00181638(Input, 21)) {
+                word->Spin.Trick = 21;
+            }
+            if (func_00181638(Input, 22)) {
+                word->Spin.Trick = 22;
+            }
+            if (func_00181638(Input, 23)) {
+                word->Spin.Trick = 23;
+            }
+            if (func_00181638(Input, 24)) {
+                word->Spin.Trick = 24;
+            }
+            if (func_00181638(Input, 25)) {
+                word->Spin.Trick = 25;
+            }
         }
-        input->Spin.Unknown26 = axisDirection(Unknown870->func_001797F8(6));
-        if (!input->Spin.Unknown11) {
-            if (Unknown870->func_00179758(0)) {
-                input->Spin.Unknown0 = 0;
+        break;
+    case 19:
+        word->Trick.Unknown8 = func_00181688(Input, 41);
+        word->Trick.Unknown9 = func_00181638(Input, 37);
+        word->Trick.Unknown10 = func_00181638(Input, 38);
+        word->Trick.Unknown11 = func_001816D8(Input, 5) > 0.0f;
+        word->Trick.Unknown12 = func_001816D8(Input, 5) < 0.0f;
+        word->Trick.Unknown14 = static_cast<int>(func_001816D8(Input, 9) * 31.0f);
+        word->Trick.Unknown20 = static_cast<int>(func_001816D8(Input, 10) * 31.0f);
+        word->Trick.Unknown26 = static_cast<int>(func_001816D8(Input, 7));
+        word->Trick.Unknown28 = static_cast<int>(func_001816D8(Input, 8));
+        word->Trick.Trick = 0x1A;
+        word->Trick.Grab = func_00181638(Input, 40);
+        if (!word->Trick.Grab) {
+            if (func_00181638(Input, 0)) {
+                word->Trick.Trick = 0;
             }
-            if (Unknown870->func_00179758(1)) {
-                input->Spin.Unknown0 = 1;
+            if (func_00181638(Input, 1)) {
+                word->Trick.Trick = 1;
             }
-            if (Unknown870->func_00179758(2)) {
-                input->Spin.Unknown0 = 2;
+            if (func_00181638(Input, 2)) {
+                word->Trick.Trick = 2;
             }
-            if (Unknown870->func_00179758(3)) {
-                input->Spin.Unknown0 = 3;
+            if (func_00181638(Input, 3)) {
+                word->Trick.Trick = 3;
             }
-            if (Unknown870->func_00179758(4)) {
-                input->Spin.Unknown0 = 4;
+            if (func_00181638(Input, 4)) {
+                word->Trick.Trick = 4;
             }
-            if (Unknown870->func_00179758(5)) {
-                input->Spin.Unknown0 = 5;
+            if (func_00181638(Input, 5)) {
+                word->Trick.Trick = 5;
             }
-            if (Unknown870->func_00179758(6)) {
-                input->Spin.Unknown0 = 6;
+            if (func_00181638(Input, 6)) {
+                word->Trick.Trick = 6;
             }
-            if (Unknown870->func_00179758(7)) {
-                input->Spin.Unknown0 = 7;
+            if (func_00181638(Input, 7)) {
+                word->Trick.Trick = 7;
             }
-            if (Unknown870->func_00179758(8)) {
-                input->Spin.Unknown0 = 8;
+            if (func_00181638(Input, 8)) {
+                word->Trick.Trick = 8;
             }
-            if (Unknown870->func_00179758(9)) {
-                input->Spin.Unknown0 = 9;
+            if (func_00181638(Input, 9)) {
+                word->Trick.Trick = 9;
             }
-            if (Unknown870->func_00179758(10)) {
-                input->Spin.Unknown0 = 10;
+            if (func_00181638(Input, 10)) {
+                word->Trick.Trick = 10;
             }
-            if (Unknown870->func_00179758(11)) {
-                input->Spin.Unknown0 = 11;
+            if (func_00181638(Input, 11)) {
+                word->Trick.Trick = 11;
             }
-            if (Unknown870->func_00179758(12)) {
-                input->Spin.Unknown0 = 12;
+            if (func_00181638(Input, 12)) {
+                word->Trick.Trick = 12;
             }
-            if (Unknown870->func_00179758(13)) {
-                input->Spin.Unknown0 = 13;
+            if (func_00181638(Input, 13)) {
+                word->Trick.Trick = 13;
             }
-            if (Unknown870->func_00179758(14)) {
-                input->Spin.Unknown0 = 14;
+            if (func_00181638(Input, 14)) {
+                word->Trick.Trick = 14;
             }
-            if (Unknown870->func_00179758(15)) {
-                input->Spin.Unknown0 = 15;
+            if (func_00181638(Input, 15)) {
+                word->Trick.Trick = 15;
             }
-            if (Unknown870->func_00179758(16)) {
-                input->Spin.Unknown0 = 16;
+            if (func_00181638(Input, 16)) {
+                word->Trick.Trick = 16;
             }
-            if (Unknown870->func_00179758(17)) {
-                input->Spin.Unknown0 = 17;
+            if (func_00181638(Input, 17)) {
+                word->Trick.Trick = 17;
             }
-            if (Unknown870->func_00179758(18)) {
-                input->Spin.Unknown0 = 18;
+            if (func_00181638(Input, 18)) {
+                word->Trick.Trick = 18;
             }
-            if (Unknown870->func_00179758(19)) {
-                input->Spin.Unknown0 = 19;
+            if (func_00181638(Input, 19)) {
+                word->Trick.Trick = 19;
             }
-            if (Unknown870->func_00179758(20)) {
-                input->Spin.Unknown0 = 20;
+            if (func_00181638(Input, 20)) {
+                word->Trick.Trick = 20;
             }
-            if (Unknown870->func_00179758(21)) {
-                input->Spin.Unknown0 = 21;
+            if (func_00181638(Input, 21)) {
+                word->Trick.Trick = 21;
             }
-            if (Unknown870->func_00179758(22)) {
-                input->Spin.Unknown0 = 22;
+            if (func_00181638(Input, 22)) {
+                word->Trick.Trick = 22;
             }
-            if (Unknown870->func_00179758(23)) {
-                input->Spin.Unknown0 = 23;
+            if (func_00181638(Input, 23)) {
+                word->Trick.Trick = 23;
             }
-            if (Unknown870->func_00179758(24)) {
-                input->Spin.Unknown0 = 24;
+            if (func_00181638(Input, 24)) {
+                word->Trick.Trick = 24;
             }
-            if (Unknown870->func_00179758(25)) {
-                input->Spin.Unknown0 = 25;
+            if (func_00181638(Input, 25)) {
+                word->Trick.Trick = 25;
             }
         }
         break;
     case 13: {
         float scale = 31.0f;
-        input->Prewind.Unknown1 = Unknown870->func_001797A8(0x25);
-        input->Prewind.Unknown8 = static_cast<int>(Unknown870->func_001797F8(4) * scale);
-        input->Prewind.Unknown14 = static_cast<int>(Unknown870->func_001797F8(13) * scale);
-        input->Prewind.Unknown20 = static_cast<int>(Unknown870->func_001797F8(14) * scale);
-        input->Prewind.Unknown2 = static_cast<int>(Unknown870->func_001797F8(1) * scale);
-        if (Unknown870->func_00179758(0x26)) {
-            input->Prewind.Unknown26 = axisDirection(-1.0f);
-        } else if (Unknown870->func_00179758(0x27)) {
-            input->Prewind.Unknown26 = axisDirection(1.0f);
+        word->Grind.Unknown1 = func_00181688(Input, 41);
+        word->Grind.Unknown8 = static_cast<int>(func_001816D8(Input, 4) * scale);
+        word->Grind.Unknown14 = static_cast<int>(func_001816D8(Input, 12) * scale);
+        word->Grind.Unknown20 = static_cast<int>(func_001816D8(Input, 13) * scale);
+        word->Grind.Unknown2 = static_cast<int>(func_001816D8(Input, 1) * scale);
+        State.Unknown08 = 0x1A;
+        if (func_00181638(Input, 40)) {
+            word->Grind.Unknown0 = 1;
         } else {
-            input->Prewind.Unknown26 = axisDirection(Unknown870->func_001797F8(5));
-        }
-        input->Prewind.Unknown28 = axisDirection(Unknown870->func_001797F8(6));
-        cPlayerState::Unknown08 = 0x1A;
-        if (Unknown870->func_00179758(0x24)) {
-            input->Prewind.Unknown0 = 1;
-        } else {
-            if (Unknown870->func_00179758(0)) {
-                input->Prewind.Unknown0 = 1;
+            if (func_00181638(Input, 0)) {
+                word->Grind.Unknown0 = 1;
             }
-            if (Unknown870->func_00179758(1)) {
-                input->Prewind.Unknown0 = 1;
+            if (func_00181638(Input, 1)) {
+                word->Grind.Unknown0 = 1;
             }
-            if (Unknown870->func_00179758(2)) {
-                input->Prewind.Unknown0 = 1;
+            if (func_00181638(Input, 2)) {
+                word->Grind.Unknown0 = 1;
             }
-            if (Unknown870->func_00179758(3)) {
-                input->Prewind.Unknown0 = 1;
+            if (func_00181638(Input, 3)) {
+                word->Grind.Unknown0 = 1;
             }
-            if (Unknown870->func_00179758(4)) {
-                input->Prewind.Unknown0 = 1;
+            if (func_00181638(Input, 4)) {
+                word->Grind.Unknown0 = 1;
             }
-            if (Unknown870->func_00179758(5)) {
-                input->Prewind.Unknown0 = 1;
+            if (func_00181638(Input, 5)) {
+                word->Grind.Unknown0 = 1;
             }
-            if (Unknown870->func_00179758(6)) {
-                input->Prewind.Unknown0 = 1;
+            if (func_00181638(Input, 6)) {
+                word->Grind.Unknown0 = 1;
             }
-            if (Unknown870->func_00179758(7)) {
-                input->Prewind.Unknown0 = 1;
+            if (func_00181638(Input, 7)) {
+                word->Grind.Unknown0 = 1;
             }
-            if (Unknown870->func_00179758(8)) {
-                input->Prewind.Unknown0 = 1;
+            if (func_00181638(Input, 8)) {
+                word->Grind.Unknown0 = 1;
             }
-            if (Unknown870->func_00179758(9)) {
-                input->Prewind.Unknown0 = 1;
+            if (func_00181638(Input, 9)) {
+                word->Grind.Unknown0 = 1;
             }
-            if (Unknown870->func_00179758(10)) {
-                input->Prewind.Unknown0 = 1;
+            if (func_00181638(Input, 10)) {
+                word->Grind.Unknown0 = 1;
             }
-            if (Unknown870->func_00179758(11)) {
-                input->Prewind.Unknown0 = 1;
+            if (func_00181638(Input, 11)) {
+                word->Grind.Unknown0 = 1;
             }
-            if (Unknown870->func_00179758(12)) {
-                input->Prewind.Unknown0 = 1;
+            if (func_00181638(Input, 12)) {
+                word->Grind.Unknown0 = 1;
             }
-            if (Unknown870->func_00179758(13)) {
-                input->Prewind.Unknown0 = 1;
+            if (func_00181638(Input, 13)) {
+                word->Grind.Unknown0 = 1;
             }
-            if (Unknown870->func_00179758(14)) {
-                input->Prewind.Unknown0 = 1;
+            if (func_00181638(Input, 14)) {
+                word->Grind.Unknown0 = 1;
             }
-            if (Unknown870->func_00179758(15)) {
-                input->Prewind.Unknown0 = 1;
+            if (func_00181638(Input, 15)) {
+                word->Grind.Unknown0 = 1;
             }
-            if (Unknown870->func_00179758(16)) {
-                input->Prewind.Unknown0 = 1;
+            if (func_00181638(Input, 16)) {
+                word->Grind.Unknown0 = 1;
             }
-            if (Unknown870->func_00179758(17)) {
-                input->Prewind.Unknown0 = 1;
+            if (func_00181638(Input, 17)) {
+                word->Grind.Unknown0 = 1;
             }
-            if (Unknown870->func_00179758(18)) {
-                input->Prewind.Unknown0 = 1;
+            if (func_00181638(Input, 18)) {
+                word->Grind.Unknown0 = 1;
             }
-            if (Unknown870->func_00179758(19)) {
-                input->Prewind.Unknown0 = 1;
+            if (func_00181638(Input, 19)) {
+                word->Grind.Unknown0 = 1;
             }
-            if (Unknown870->func_00179758(20)) {
-                input->Prewind.Unknown0 = 1;
+            if (func_00181638(Input, 20)) {
+                word->Grind.Unknown0 = 1;
             }
-            if (Unknown870->func_00179758(21)) {
-                input->Prewind.Unknown0 = 1;
+            if (func_00181638(Input, 21)) {
+                word->Grind.Unknown0 = 1;
             }
-            if (Unknown870->func_00179758(22)) {
-                input->Prewind.Unknown0 = 1;
+            if (func_00181638(Input, 22)) {
+                word->Grind.Unknown0 = 1;
             }
-            if (Unknown870->func_00179758(23)) {
-                input->Prewind.Unknown0 = 1;
+            if (func_00181638(Input, 23)) {
+                word->Grind.Unknown0 = 1;
             }
-            if (Unknown870->func_00179758(24)) {
-                input->Prewind.Unknown0 = 1;
+            if (func_00181638(Input, 24)) {
+                word->Grind.Unknown0 = 1;
             }
-            if (Unknown870->func_00179758(25)) {
-                input->Prewind.Unknown0 = 1;
+            if (func_00181638(Input, 25)) {
+                word->Grind.Unknown0 = 1;
             }
         }
-        break;
-    }
-    case 19: {
-        float scale = 31.0f;
-        input->Ground.Unknown1 = static_cast<int>(Unknown870->func_001797F8(10) * scale);
-        input->Ground.Unknown7 = static_cast<int>(Unknown870->func_001797F8(11) * scale);
-        input->Ground.Unknown0 = Unknown870->func_001797A8(0x25);
         break;
     }
     case 20:
-        input->Ground.Unknown0 = Unknown870->func_001797A8(0x25);
+        word->Wipeout.Unknown1 = static_cast<int>(func_001816D8(Input, 9) * 31.0f);
+        word->Wipeout.Unknown7 = static_cast<int>(func_001816D8(Input, 10) * 31.0f);
+        word->Wipeout.Unknown0 = func_00181688(Input, 41);
+        break;
+    case 21:
+        word->Wipeout.Unknown0 = func_00181688(Input, 41);
         break;
     case 8:
     case 9:
     case 17:
-        input->Rail.Unknown0 = static_cast<int>(Unknown870->func_001797F8(15) * 31.0f);
-        break;
-    case 21:
-        input->Ground.Unknown0 = Unknown870->func_001797D0(0x28);
+        word->Slide.Unknown0 = static_cast<int>(func_001816D8(Input, 14) * 31.0f);
         break;
     case 22:
+        word->Wipeout.Unknown0 = func_001816B0(Input, 47);
         break;
     }
-    if (D_00337C58->Unknown730->LessonMan) {
-        D_00337C58->Unknown730->LessonMan->func_0014B8A8(input);
-        D_00337C58->Unknown730->LessonMan->func_0014B958();
-    }
-    if (ReplayCache && !ReplayCache->updateControlCmd(*reinterpret_cast<tControlCmd*>(input))) {
+    if (ReplayCache &&
+        !static_cast<cReplayCache*>(ReplayCache)->updateControlCmd(*reinterpret_cast<tControlCmd*>(input))) {
         return;
     }
     if (record) {
-        record->Unknown8 = *input;
+        record->Input = *word;
     }
-    if (Unknown428 == 0x10) {
-        if (input->Spin.Unknown11) {
-            if (cPlayerState::Unknown08 == 0x1A) {
-                cPlayerState::Unknown08 = func_0011D3D8();
+    switch (Unknown428) {
+    case 0x10:
+        if (word->Spin.Grab) {
+            if (State.Unknown08 == 0x1A) {
+                State.Unknown08 = Rider()->func_00109CC0();
             }
-            input->Spin.Unknown0 = cPlayerState::Unknown08;
+            word->Spin.Trick = State.Unknown08;
         } else {
-            cPlayerState::Unknown08 = 0x1A;
+            State.Unknown08 = 0x1A;
         }
-        input->Spin.Unknown11 = 0;
+        word->Spin.Grab = 0;
+        break;
+    case 0x13:
+        if (word->Trick.Grab) {
+            if (State.Unknown08 == 0x1A) {
+                State.Unknown08 = Rider()->func_00109CC0();
+            }
+            word->Trick.Trick = State.Unknown08;
+        } else {
+            State.Unknown08 = 0x1A;
+        }
+        word->Trick.Grab = 0;
+        break;
     }
 }
 #endif
