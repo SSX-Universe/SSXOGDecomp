@@ -10,6 +10,52 @@
 #include "ai/computer.h"
 #include "bxassert.h"
 #include "ui/overlaycolours.h"
+#include "math/eamath.h"
+#include "path/pathsys.h"
+#endif
+
+#ifdef SKIP_ASM
+// The settings' part at 0x1278 of the game-data table, as far as used here (descriptive name).
+struct tRaceSettingsView {
+    char Unknown000[0x278];
+    int Mode;
+};
+// The scoring state's words the ranking reads (descriptive names).
+struct tScoreView {
+    char Unknown00[0x44];
+    int Unknown44;
+    int Unknown48;
+    char Unknown4C[0x24];
+    int Unknown70;
+};
+extern tRaceSettingsView D_0027B810;
+extern cPathSys D_0028ACF8;
+extern "C" void SORT_shell(int count, int* keys, int* order);
+
+// Descriptive name: the middle of the rider's spheres (cBoarderSphereTree's vector at 0x10).
+static inline const t4Vector& getCentre(const cBoarder* rider)
+{
+    return *reinterpret_cast<const t4Vector*>(reinterpret_cast<const char*>(&rider->Unknown470) + 0x10);
+}
+// Descriptive name: the angle of the vector (x, y), from fATan.
+static inline float arcTangent(float y, float x)
+{
+    if (x == 0.0f) {
+        if (y == 0.0f) {
+            return y;
+        }
+        return 0.0f <= y ? 1.57079637f : -1.57079637f;
+    }
+    float angle = EA::Math::fATan(y / x);
+    if (x < 0.0f) {
+        if (0.0f < y) {
+            angle += 3.1415927f;
+        } else {
+            angle -= 3.1415927f;
+        }
+    }
+    return angle;
+}
 #endif
 
 INCLUDE_ASM("_Unknown/tu_001037E0", OnUpdate__21cReplayEndRaceHandlerR3cAI);
@@ -27,6 +73,126 @@ void cReplayEndRaceHandler::OnGainState(cAI& ai)
 #endif
 
 INCLUDE_ASM("_Unknown/tu_001037E0", func_001037F0);
+#ifdef SKIP_ASM
+// 91.4% (8 bytes long): the score switch keeps the constant in another saved register and counts in other registers;
+// the rest is the same shape.
+// Every sixth tick: ranks the riders by the race's mode, and tells each computer rider whom to race and how far from
+// him to stay.
+extern "C" void func_001037F0(cRaceHandler* handler, cAI& ai)
+{
+    if (*reinterpret_cast<const int*>(reinterpret_cast<const char*>(&ai) + 0x18) % 6 != 0 || ai.Unknown88 < 2 || ai.Unknown7C == 0) {
+        return;
+    }
+    int order[6];
+    int keys[6];
+    int mode = D_0027B810.Mode;
+    for (int i = 0; i < ai.Unknown88; i++) {
+        order[i] = i;
+        const tScoreView* score =
+            reinterpret_cast<const tScoreView*>(reinterpret_cast<const char*>(ai.Boarders[i]) + 0x8370 + 0x60);
+        switch (mode) {
+        case 0:
+            keys[i] = score->Unknown44 - score->Unknown48;
+            break;
+        case 3:
+        case 5:
+            keys[i] = score->Unknown70;
+            break;
+        case 6:
+            keys[i] = i;
+            break;
+        default: {
+            cBoarder* rider = ai.Boarders[i];
+            if (rider->Unknown418 >= 0) {
+                keys[i] = 0x7FFFFFFF - rider->Unknown418;
+            } else {
+                keys[i] = -EA::Math::floatToInt(rider->func_001055F8() + static_cast<float>(rider->Unknown110 * 20));
+            }
+            break;
+        }
+        }
+    }
+    SORT_shell(ai.Unknown88, keys, order);
+    cBoarder* leader = ai.Boarders[order[0]];
+    if (leader->Unknown110) {
+        D_002C56E8->func_00201B78(leader);
+    }
+    for (int place = 0; place < ai.Unknown88; place++) {
+        ai.Boarders[order[place]]->Unknown110 = place;
+    }
+
+    // How far the computer riders may run ahead of and behind a player, by their number.
+    float ahead2[6] = { -403.714844f, -3173.94507f, -15475.6348f, -52518.0234f, -63606.4102f, -75230.2109f };
+    float behind2[6] = { 70059.2891f, 55643.793f, 33994.9609f, 20096.416f, 7315.45166f, 3338.27124f };
+    float ahead4[6] = { -10.1100044f, -7465.17871f, -22944.1875f, -44159.5781f, -61101.7578f, -88903.2656f };
+    float behind4[6] = { 100000.0f, 81163.1953f, 52716.8945f, 21452.5566f, 3172.0747f, 893.559937f };
+    switch (mode) {
+    case 0: {
+        int first = order[0];
+        int second = order[1];
+        for (int j = 0; j < ai.Unknown88; j++) {
+            ai.Boarders[j]->Unknown104 = -517.343933f;
+            ai.Boarders[j]->Unknown108 = 517.343933f;
+        }
+        ai.Boarders[first]->Unknown100 = second;
+        for (int k = 1; k < ai.Unknown88; k++) {
+            ai.Boarders[order[k]]->Unknown100 = order[k - 1];
+        }
+        break;
+    }
+    case 2:
+    case 4: {
+        int computers[6];
+        int players[6];
+        int numComputers = 0;
+        int numPlayers = 0;
+        for (int m = 0; m < ai.Unknown88; m++) {
+            if (ai.Boarders[order[m]]->Unknown41C) {
+                players[numPlayers++] = order[m];
+            } else {
+                computers[numComputers++] = order[m];
+            }
+        }
+        int perPlayer = ai.Unknown88 / ai.Unknown7C;
+        float length = D_0028ACF8.func_0019C4D0()->Unknown38;
+        if (length <= 0.0f) {
+            length = 1.0f;
+        }
+        int player = 0;
+        for (int n = 0; n < ai.Unknown80; n++) {
+            cBoarder* rider = ai.Boarders[computers[n]];
+            cBoarder* other = ai.Boarders[players[player]];
+            rider->Unknown100 = players[player];
+            float left = (length - rider->Unknown378) / length;
+            rider->Unknown108 = length;
+            rider->Unknown104 = -length;
+            if (rider->Unknown110 < other->Unknown110) {
+                float limit = mode == 2 ? behind2[computers[n]] : behind4[computers[n]];
+                if (limit < 0.0f) {
+                    limit = length;
+                }
+                rider->Unknown108 = limit + left * 206.383484f;
+            } else {
+                float limit = mode == 2 ? ahead2[computers[n]] : ahead4[computers[n]];
+                if (0.0f < limit) {
+                    limit = -length;
+                }
+                rider->Unknown104 = limit - left * 206.383484f;
+            }
+            if ((n + 1) % perPlayer == 0) {
+                player++;
+            }
+        }
+        break;
+    }
+    default:
+        for (int r = 0; r < ai.Unknown88; r++) {
+            ai.Boarders[r]->Unknown100 = -1;
+        }
+        break;
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001037E0", func_00103DB8__15cEndRaceHandlerR3cAI);
 #ifdef SKIP_ASM
@@ -39,5 +205,30 @@ void cEndRaceHandler::func_00103DB8(cAI& ai)
 #endif
 
 INCLUDE_ASM("_Unknown/tu_001037E0", func_00103DF8);
+#ifdef SKIP_ASM
+// 98.3%: the same size; only the registers round rider j's slot and the two cases of a right angle differ.
+// Works out, for each pair of riders, how far apart they are on the ground and the direction from each to the other.
+extern "C" void func_00103DF8(cRaceHandler* handler, cAI& ai)
+{
+    for (int i = 0; i < ai.Unknown88; i++) {
+        cBoarder* rider = ai.Boarders[i];
+        t4Vector position = getCentre(rider);
+        for (int j = i + 1; j < ai.Unknown88; j++) {
+            cBoarder* rival = ai.Boarders[j];
+            t4Vector other = getCentre(rival);
+            t4Vector offset;
+            offset = position - other;
+            float x = offset.Vector.X;
+            float y = offset.Vector.Y;
+            float distance = EA::Math::fSqrt(x * x + y * y);
+            rider->Slots[j].Unknown00 = distance;
+            rival->Slots[i].Unknown00 = distance;
+            float angle = arcTangent(offset.Vector.Y, offset.Vector.X);
+            rider->Slots[j].Unknown04 = angle + 3.1415927f;
+            rival->Slots[i].Unknown04 = angle;
+        }
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001037E0", _GLOBAL_$I$OnUpdate__21cReplayEndRaceHandlerR3cAI);

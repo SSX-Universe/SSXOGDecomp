@@ -620,3 +620,18 @@ these first when a ported function is a near-match.
      `ASSERT(depth > 0); x = stack[--depth];`.
 167. **`check_func.py --unit` can show old figures when the unit no longer compiles**: look for `FAILED` in its output.
      An anchor text can also match a `#if 0` Tricky draft earlier in the file.
+
+## Added from the rider's large functions (2026-12-25)
+
+168. **`tAIUnknown24`** (the surface records) is 0x60 bytes. The look-up is an inline with
+     `ASSERT((unsigned)surface < 0x12)`. `func_001125E8` returns `bool`; `func_00137A48` and `func_001375A0` return
+     `float`.
+169. **Vector maths in the motions**: `-v` calls `__ml__` out of line; `invxform` is in line in the same form as `xform`
+     (local `unrotate` copies in two units; `math/quat.h` has another form); an inline component dot product, not
+     `t3Vector::operator*`, turned a 72% function into a match.
+170. **To tidy**: `func_00107408__8cBoarderffi`'s `int` is doubtful (the reset-wait caller sets none);
+     `func_00142BE8` looks like the function `boarderhandler.h` declares as `func_0010D6F8`; `arcTangent`,
+     `isClipType`, `getSurface` and the rider's "middle" view are repeated in several units and want a shared
+     header; the rail slide and spin declare local views of their command bits.
+171. **A register swap between `this` and a pointer** is what is left in several of the largest functions (99%). The
+     RTL dumps (`-da`, point 24) are the way to look at those together.

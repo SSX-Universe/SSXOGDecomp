@@ -7,16 +7,34 @@
 #include "intersect/worldline.h"
 #include "math/eamath.h"
 #include "ui/overlaycolours.h"
+#include "ai/riderplayer.h"
+#include "ai/riderscore.h"
+#include "main/game.h"
+#include "bx/appman.h"
+#include "math/quat.h"
 #include "bxassert.h"
 
 #ifdef SKIP_ASM
 
-void func_00233448(cBXAudio* audio, cBoarder* rider);
 #endif
 
 
 #ifdef SKIP_ASM
 #endif
+#endif
+
+#ifdef SKIP_ASM
+void func_00110148(cBoarder* rider) asm("func_00110148");
+void func_0010F4D8(cBoarder* rider) asm("func_0010F4D8");
+extern "C" int func_00114F78(cBoarder* rider, const t4Vector& normal, float* angle, float* turn);
+extern "C" float func_001377D0(cAIUnknown5820* scoring, int which, bool fakie, bool steep);
+
+// The surface's record (descriptive name); the assert leaves a lone sltiu.
+static inline const tAIUnknown24* getSurface(const cAIUnknown24* table, int surface)
+{
+    ASSERT(static_cast<unsigned int>(surface) < 0x12);
+    return &table->Unknown000[surface];
+}
 #endif
 
 INCLUDE_ASM("_Unknown/tu_0013E840", gainFocus__10cAirMotioni);
@@ -39,117 +57,99 @@ void cAirMotion::loseFocus(int next)
 #endif
 
 INCLUDE_ASM("_Unknown/tu_0013E840", resolve__10cAirMotion);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+#ifdef SKIP_ASM
+// 99.1%: the same size; only where the steep-landing flag's `li` and the speed's store land around the last
+// square root differs.
 // Moves the rider one frame through the air, and lets him land, knock against something or fall.
 void cAirMotion::resolve()
 {
-    func_0012B340(Unknown140, Unknown150, Unknown12C * (1.0f / 60.0f), 0);
-    Unknown57B0.func_00123EC8();
-    if (Unknown57B0.Unknown40 != -1) {
-        if (Unknown290 != Unknown57B0.Unknown40) {
-            Unknown290 = Unknown57B0.Unknown40;
+    func_001148C8(Unknown12C * (1.0f / 60.0f), Unknown140, Unknown150);
+    Unknown160 = ~Unknown150;
+    Unknown57B0.func_0010E5E8();
+    int surface = Unknown57B0.getUnknown40();
+    if (surface != -1) {
+        ASSERT(static_cast<unsigned int>(surface) < 0x12);
+        if (Unknown290 != surface) {
+            Unknown290 = surface;
             Unknown29C = 0x80000001;
         } else if (Unknown29C >= 0) {
             Unknown29C = 0;
         }
     }
     tIntersectInfo info;
-    int inAir = 1;
+    bool inAir = true;
     float closing = 0.0f;
-    const t4Vector& up = Unknown4AA0.getZAxis();
-    t4Vector offset(-Unknown79C.Unknown24[Unknown79C.Unknown3D3C[0]].getUnknown108(), 1.0f);
-    t4Vector base = Unknown4AA0 * offset;
-    t4Vector start = base + -100.0f * up;
-    t4Vector end = base + 200.0f * up;
+    t4Vector start = Unknown140 + -100.0f * Unknown1A0;
+    t4Vector end = Unknown140 + 200.0f * Unknown1A0;
     cWorldLine line(start, end, 0.5f, kIntPrecision_Med);
-    float depth = func_0025AFF8(&D_00346488, &line, &info, reinterpret_cast<tIntHint*>(&Unknown430));
+    float depth = func_0021E000(&D_00299CC8, &line, &info, reinterpret_cast<tIntHint*>(&Unknown430));
     if (depth >= 0.0f) {
         Unknown2A0 = info.Inorm;
         closing = Unknown2A0 * Unknown150;
-        if (closing < 0.0f) {
-            tquat turned = Unknown170;
-            t4Vector position = Unknown140;
-            float sine;
-            float cosine;
-            func_00250C10(Unknown1D0 * -0.5f, &sine, &cosine);
-            tquat lean(cosine, 0.0f, 0.0f, sine);
-            func_00250C10(Unknown1D4 * -0.5f, &sine, &cosine);
-            lean *= tquat(cosine, sine, 0.0f, 0.0f);
-            turned *= lean;
-            t4Vector foot(0.0f, 0.0f, Unknown79C.Unknown24[Unknown79C.Unknown3D3C[0]].getUnknown108().Vector.Z, 0.0f);
-            t4Vector offset = turned.xform(lean.invxform(foot) - foot);
-            Unknown140 += offset;
-            bool free = func_00128AE8();
-            Unknown140 = position;
-            if (free) {
-                closing = Unknown2A0 * Unknown150;
-                if (Unknown1BC < D_00337C58->Unknown730->Unknown24->Unknown000[Unknown290].Unknown18 * 0.5f) {
-                    inAir = 0;
-                    if (Unknown1BC < 0.0f) {
-                        Unknown140 = Unknown2D0 - offset;
-                        Unknown1BC = 0.0f;
-                    }
+        if (closing < 0.0f && func_001125E8()) {
+            closing = Unknown2A0 * Unknown150;
+            if (Unknown1BC < getSurface(D_002852F8.getGame()->Unknown24, Unknown290)->Unknown14 * 0.5f) {
+                inAir = false;
+                if (Unknown1BC < 0.0f) {
+                    Unknown140 = Unknown2D0;
+                    Unknown1BC = 0.0f;
                 }
             }
         }
     }
     if (inAir) {
-        func_00125CB8();
-        func_00125088();
+        func_00110148(this);
+        func_0010F4D8(this);
         Unknown470.setSphMask(0xCF);
         cWorldBoarder test(&Unknown470, false);
-        float hit = func_0025AFF8(&D_00346488, &test, &info, 0);
+        float hit = func_0021E000(&D_00299CC8, &test, &info, 0);
         if (hit > 0.0f) {
-            t4Vector push = 1.1f * info.Inorm * hit;
-            func_001267A0(push);
+            t4Vector push = info.Inorm * 1.1f * hit;
+            func_00110EA8(push);
             Unknown140 += push;
             closing = info.Inorm * Unknown150;
             if (closing < 0.0f) {
                 float limit = closing * (-1.0f / (80.0f * (100000.0f / 3600.0f)));
                 limit = (limit > 1.0f ? 1.0f : limit) * 0.3f + 0.6f;
-                if (info.Inorm * up > limit) {
-                    t4Vector cross = up % info.Inorm;
+                if (info.Inorm * Unknown1A0 > limit) {
+                    t4Vector cross = Unknown1A0 % info.Inorm;
                     float length = ~cross;
-                    if (EA::Math::fAbs(length) > 0.00001f) {
-                        cross /= length;
-                        float angle = EA::Math::fASin(length);
-                        if (angle > 0.104719758f) {
-                            angle = 0.104719758f;
-                        }
-                        float sine;
-                        float cosine;
-                        func_00250C10(angle * 0.5f, &sine, &cosine);
-                        tquat turn(cosine, sine * cross.Vector.X, sine * cross.Vector.Y, sine * cross.Vector.Z);
-                        Unknown170 = multiply(turn, Unknown170);
-                        func_00129008();
+                    cross /= length;
+                    float angle = EA::Math::fASin(length);
+                    if (angle > 0.104719758f) {
+                        angle = 0.104719758f;
                     }
-                    Unknown150 -= closing * info.Inorm;
+                    float sine;
+                    float cosine;
+                    func_00218128(angle * 0.5f, &sine, &cosine);
+                    tquat turn(cosine, sine * cross.Vector.X, sine * cross.Vector.Y, sine * cross.Vector.Z);
+                    Unknown170 = multiply(turn, Unknown170);
+                    func_00112BD8();
+                    Unknown150 -= info.Inorm * closing;
+                    Unknown160 = ~Unknown150;
                 } else {
                     tAIUnknownWipeOut wipeOut;
                     wipeOut.Unknown00 = info.Ipos;
                     wipeOut.Unknown10 = !Unknown150;
                     wipeOut.Velocity = info.Inorm;
                     wipeOut.Unknown30 = closing;
-                    func_0011A798(info.Ipos, Unknown150, info.Inorm);
-                    func_0011D830(wipeOut);
-                    func_0011B018(Unknown5820.func_00156DE0(0));
+                    func_00107A40(info.Ipos, Unknown150, info.Inorm);
+                    func_0010A088(reinterpret_cast<const tRiderFrame*>(&wipeOut));
+                    func_00107CB0(getScoring()->func_00137A48(false));
                 }
             }
         }
-        Unknown470.sphMask = 0xFFFFFFFF;
+        Unknown470.setSphMask(0xFFFFFFFF);
     } else {
-        Unknown57B0.func_00123F00();
-        Unknown5AE0->cLandNormalControl::func_001398A0(closing);
+        Unknown57B0.func_0010E618();
+        Unknown5AE0->func_001398A0(closing);
         // The factor is 0xBA3CBE63, one step from -0.00072 (-1 over 50 km/h in cm/s), which gives 0xBA3CBE62.
-        func_0011A7A0(closing * -0.00072000007f);
-        if (Unknown46C0.func_0015EEC0(1) == 0x1A) {
-            Unknown46C0.func_0015F050();
-        }
+        func_00107A50(closing * -0.00072000007f);
         float first;
         float second;
-        if (func_0012BA78(Unknown2A0, first, second)) {
+        if (func_00114F78(this, Unknown2A0, &first, &second)) {
             Unknown798 = -closing;
-            bool fakie = Unknown1B4 != Unknown464->Unknown40;
+            bool fakie = Unknown1B4 != reinterpret_cast<tRiderEntryView*>(Unknown464)->Unknown28;
             if (EA::Math::fAbs(first) > 1.57079637f) {
                 fakie = !fakie;
             }
@@ -162,100 +162,85 @@ void cAirMotion::resolve()
             if (first > 0.436332315f) {
                 Unknown150 *= first * -0.260324538f + 1.11358798f;
             }
-            int tricks = Unknown5820.Unknown74.Unknown14;
-            float points = Unknown5820.func_001569B0(0, fakie, Unknown2A0.Vector.Z < 0.7f);
-            func_0011B018(points);
-            float levels[10] = { 0.75f, 0.68f, 0.6f, 0.55f, 0.5f, 0.45f, 0.4f, 0.35f, 0.3f, 0.25f };
-            if (Unknown5820.Unknown74.Unknown14 > tricks) {
-                func_0010DB98(2.0f);
-                func_0011F3B8(1, 100.0f);
-                if (func_0011F430() && tricks < 6) {
-                    func_00233448(D_00343050, this);
-                }
-                Unknown28 = (Unknown28 + 1) % 4;
-            } else if (points > levels[Unknown464->Unknown74]) {
-                func_0011F3B8(1, points);
-            }
+            Unknown160 = ~Unknown150;
+            func_00107CB0(func_001377D0(getScoring(), 0, fakie, Unknown2A0.Vector.Z < 0.7f));
             Unknown5AE0->func_0011EB78(closing);
-            D_00343050->Land(this, points);
         } else {
-            Unknown798 = -closing;
             tAIUnknownWipeOut wipeOut;
             wipeOut.Unknown00 = info.Ipos;
             wipeOut.Unknown10 = !Unknown150;
             wipeOut.Velocity = info.Inorm;
             wipeOut.Unknown30 = closing;
-            func_0011A798(info.Ipos, Unknown150, info.Inorm);
-            func_0011D830(wipeOut);
-            func_0011B018(Unknown5820.func_00156DE0(0));
+            func_00107A40(info.Ipos, Unknown150, info.Inorm);
+            func_0010A088(reinterpret_cast<const tRiderFrame*>(&wipeOut));
+            func_00107CB0(getScoring()->func_00137A48(false));
         }
-        func_0010DB80();
     }
 }
 #endif
 
 INCLUDE_ASM("_Unknown/tu_0013E840", func_0013F270__10cAirMotionfff);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+#ifdef SKIP_ASM
+// Descriptive names.
+static inline bool isClipType(int clip, int type) { return D_002AC2C0[clip].Unknown04 == type; }
+
 // Starts the landing: picks the animation by how far the rider is turned and leans, and how fast he falls.
 void cAirMotion::func_0013F270(float turn, float lean, float fall)
 {
     bool backwards = 1.5707964f < EA::Math::fAbs(turn);
     bool leaning = lean < -0.7853982f;
     bool hard = fall < -2777.1052f;
-    func_0011F610(2);
-    if (Unknown46C0.func_0015EEC0(0) == 0xE) {
-        cBoarder* rider = this;
-        rider->Unknown208.set(1.0f);
-        rider->Unknown1FC.clear();
-        rider->Unknown214.clear();
-        rider->Unknown268.clear();
-        rider->Unknown46C0.func_001514E0(0x1FF, 0, 5);
-        func_0011F608(0xC);
+    func_0010B340(2);
+    cUnknown151980* player = reinterpret_cast<cUnknown151980*>(Unknown6CF4);
+    if (isClipType(player->Unknown08, 0xF)) {
+        Unknown208.set(1.0f);
+        Unknown1FC.clear();
+        Unknown214.clear();
+        func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x34, 0, 5);
+        func_0010B330(0xC);
     } else if (Unknown420 == 2) {
         if (backwards) {
             Unknown1B4 ^= 1;
-            float direction = Unknown1B4 ? 3.1415927f : 0.0f;
-            cAIUnknown46C0* animation = &Unknown46C0;
-            animation->Unknown020 = minradian(direction);
-            func_00128E90(Unknown1A0, 3.1415927f);
-            Unknown46C0.func_0015EEF8(-3.1415927f);
+            player->setHeadingOffset(Unknown1B4 ? 3.1415927f : 0.0f);
+            func_001129E8(Unknown1A0, 3.1415927f);
+            reinterpret_cast<cUnknown151980*>(Unknown6CF4)->func_001110B8(-3.1415927f);
             Unknown320 = -Unknown320;
             Unknown330 = -Unknown330;
-            if (Unknown1B4 != Unknown464->Unknown40) {
-                Unknown46C0.func_001514E0(0x240, 0, 5);
+            if (Unknown1B4 != reinterpret_cast<tRiderEntryView*>(Unknown464)->Unknown28) {
+                func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x6F, 0, 5);
             } else {
-                Unknown46C0.func_001514E0(0x1FF, 0, 5);
+                func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x34, 0, 5);
             }
-            func_0011F608(0xB);
-        } else if (Unknown1B4 != Unknown464->Unknown40) {
-            Unknown46C0.func_001514E0(0x240, 0, 5);
-            func_0011F608(0xB);
+            func_0010B330(0xB);
+        } else if (Unknown1B4 != reinterpret_cast<tRiderEntryView*>(Unknown464)->Unknown28) {
+            func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x6F, 0, 5);
+            func_0010B330(0xB);
         } else if (hard) {
-            Unknown46C0.func_001514E0(0x23E, 0, 5);
-            func_0011F608(0xB);
+            func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x6D, 0, 5);
+            func_0010B330(0xB);
         } else if (leaning) {
-            Unknown46C0.func_001514E0(0x242, 0, 5);
-            func_0011F608(0xB);
+            func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x71, 0, 5);
+            func_0010B330(0xB);
         } else {
-            Unknown46C0.func_001514E0(0x1FF, 0, 5);
-            func_0011F608(0xC);
+            func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x34, 0, 5);
+            func_0010B330(0xC);
         }
     } else if (leaning || hard) {
         if (backwards) {
             if (leaning) {
-                Unknown46C0.func_001514E0(0x243, 0, 5);
+                func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x72, 0, 5);
             } else {
-                Unknown46C0.func_001514E0(0x23F, 0, 5);
+                func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x6E, 0, 5);
             }
         } else if (leaning) {
-            Unknown46C0.func_001514E0(0x242, 0, 5);
+            func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x71, 0, 5);
         } else {
-            Unknown46C0.func_001514E0(0x23E, 0, 5);
+            func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x6D, 0, 5);
         }
-        func_0011F608(0xB);
+        func_0010B330(0xB);
     } else {
-        Unknown46C0.func_001514E0(0x1FF, 0, 5);
-        func_0011F608(0xC);
+        func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x34, 0, 5);
+        func_0010B330(0xC);
     }
 }
 #endif

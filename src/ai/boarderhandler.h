@@ -101,7 +101,7 @@ public:
 
 class cLessonWaitControlState : public cReplayRecordHeader {
 public:
-    /* 0x08 */ int Unknown08;
+    /* 0x08 */ float Unknown08; // checked: the seconds update counts up
 };
 
 class cGateAnticipateControlState : public cReplayRecordHeader {
@@ -151,7 +151,7 @@ public:
     /* 0x34 */ float Unknown34; // the angle about Unknown40 (func_0011DB00)
     /* 0x38 */ char Unknown38[8];
     /* 0x40 */ t4Vector Unknown40;
-    /* 0x50 */ float Unknown50;
+    /* 0x50 */ int Unknown50; // checked: update reads it as an int
     /* 0x54 */ float Unknown54;
     /* 0x58 */ int Unknown58;
     /* 0x5C */ int Unknown5C;
@@ -272,6 +272,7 @@ inline t4Vector scaled(const t4Vector& v, float scale) { return scale * v; }
 class cAirMotion : virtual public cBoarder, private cAirMotionState {
 public:
     void func_00109308(float turn, float lean, float fall);
+    void func_0013F270(float turn, float lean, float fall);
     void gainFocus(int previous);
     void loseFocus(int next);
     void resolve();
@@ -324,6 +325,14 @@ public:
     void func_0010DAD8(); // gives the body the rider's place and motion
     void func_00142F28(); // this game's functions of the class (_Unknown/tu_00141778)
     void func_00144DF0();
+    void func_00144090(cBoarder* rider);
+    void func_001446B8();
+    void func_001435F0(float time, struct tIntersectInfo* info);
+    void func_001430F8(float time, struct tIntersectInfo* info);
+    t4Vector func_00142BE8();
+    void func_00144098(cControllerNode* node);
+    void func_00144240(cRollerNode* roller);
+    bool func_001450F8();
     void func_0010EBC8(cBoarder* rider); // does nothing
     void func_0010EBD0(cControllerNode* node);
     void func_0010ED68(cRollerNode* roller);
@@ -505,8 +514,12 @@ public:
 };
 
 // 0x720 (control state 15). Size 0x20.
+class cRailSlideControl;
+extern "C" void func_0013E220(cRailSlideControl* control, bool side); // turns him a quarter round
+
 class cRailSlideControl : virtual public cBoarder, private cRailSlideControlState {
 public:
+    friend void func_0013E220(cRailSlideControl* control, bool side);
     void gainFocus(int previous);
     void loseFocus(int next);
     void update(const tControlCmd& cmd);
@@ -548,11 +561,13 @@ struct tUnknown7E0ControlState : public cReplayRecordHeader {
     /* 0x08 */ float Unknown08;
     /* 0x0C */ float Unknown0C;
     /* 0x10 */ int Unknown10;
-    /* 0x14 */ float Unknown14;
+    /* 0x14 */ int Unknown14; // checked: update reads it as an int
     /* 0x18 */ int Unknown18;
     /* 0x1C */ float Unknown1C;
     /* 0x20 */ float Unknown20;
-    /* 0x24 */ char Unknown24[0xC];
+    /* 0x24 */ float Unknown24; // with Unknown20 and 28, the axis the rider turns back about
+    /* 0x28 */ float Unknown28;
+    /* 0x2C */ char Unknown2C_[4];
 };
 
 class cUnknown7E0Control : virtual public cBoarder, public tUnknown7E0ControlState {

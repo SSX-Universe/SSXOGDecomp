@@ -25,7 +25,10 @@ public:
     /* 0x04 */ int Unknown04;
     /* 0x08 */ int Unknown08; // the clip's id
     /* 0x0C */ int Unknown0C; // mirrored
-    /* 0x10 */ int Unknown10;
+    /* 0x10 */ union {
+        int Unknown10;
+        float Unknown10Rate; // the speed the clip is played at (descriptive name)
+    };
     /* 0x14 */ unsigned int Unknown14; // the joints a new clip is grafted on (SSX Tricky's grafting mask), -1 for all
     /* 0x18 */ float Unknown18; // the heading offset
     /* 0x1C */ int Unknown1C;

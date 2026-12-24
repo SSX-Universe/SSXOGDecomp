@@ -6,6 +6,10 @@
 #include "ui/overlaycolours.h"
 #include "bxassert.h"
 #include "ai/riderplayer.h"
+#include "ai/riderscore.h"
+#include "main/game.h"
+#include "bx/appman.h"
+#include "math/quat.h"
 
 extern float D_0031D304;
 void func_00250C10(float angle, float* sine, float* cosine);
@@ -25,6 +29,20 @@ void cGroundMotion::gainFocus(int previous)
 }
 #endif
 #endif
+#endif
+
+#ifdef SKIP_ASM
+void func_00110148(cBoarder* rider) asm("func_00110148");
+void func_0010F4D8(cBoarder* rider) asm("func_0010F4D8");
+int func_00110940(cBoarder* rider) asm("func_00110940");
+float func_00218328(float angle);
+
+
+static inline const tAIUnknown24* getSurface(const cAIUnknown24* table, int surface)
+{
+    ASSERT(static_cast<unsigned int>(surface) < 0x12);
+    return &table->Unknown000[surface];
+}
 #endif
 
 INCLUDE_ASM("_Unknown/tu_0013F678", getSnowForce__13cGroundMotionPC12tAIUnknown24fff);
@@ -171,29 +189,29 @@ extern unsigned int D_0031D300; // the spheres to test on the ground
 #endif
 
 INCLUDE_ASM("_Unknown/tu_0013F678", resolve__13cGroundMotion);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+#ifdef SKIP_ASM
+// 99.3%: retail keeps `this` in s0 and the surface's record in s1, ours the other way round (4 bytes).
 // Moves the rider one frame over the ground: the forces along the normal, the slide and the edge, the turn of the board
 // by the lean, and what the board does close to the surface.
 void cGroundMotion::resolve()
 {
-    float normalSpeed = Unknown150 * Unknown2A0;
+    float time = Unknown12C * (1.0f / 60.0f);
+    const tAIUnknown24* surface = getSurface(D_002852F8.getGame()->Unknown24, Unknown290);
+    float lean = Unknown214.X;
     float slipSpeed = Unknown150 * Unknown320;
     float digSpeed = Unknown150 * Unknown330;
-    float lean = Unknown214.X;
-    float time = Unknown12C * (1.0f / 60.0f);
-    const tAIUnknown24* surface = &D_00337C58->Unknown730->Unknown24->Unknown000[Unknown290];
+    float normalSpeed = Unknown150 * Unknown2A0;
     float snowForce = getSnowForce(surface, Unknown1BC, normalSpeed, time);
     float boostForce = getBoostForce(surface);
-    float slipForce = getSlipForce(surface, slipSpeed, D_0031D308 * snowForce / surface->Unknown00);
+    float slipForce = getSlipForce(surface, slipSpeed, snowForce / surface->Unknown00);
     float digForce = getDigForce(surface, digSpeed, slipSpeed, lean);
     if (Unknown2A0.Vector.Z < 0.0f && snowForce < 0.0f) {
         snowForce = 0.0f;
     }
-    Unknown160 = slipForce;
     float sine;
     float cosine;
-    Unknown1D8 = surface->Unknown14 * 0.017453292f * Unknown214.X;
-    func_00250C10(Unknown1D8, &sine, &cosine);
+    UnknownE4 = slipForce;
+    func_00218128(Unknown1D8, &sine, &cosine);
     float leanForce;
     if (surface->Unknown00 * 2.0f < snowForce) {
         leanForce = surface->Unknown00 * 2.0f / cosine;
@@ -201,34 +219,33 @@ void cGroundMotion::resolve()
         leanForce = snowForce / cosine;
     }
     snowForce -= leanForce;
-    t4Vector leanDirection = scaled(Unknown2A0, cosine) + scaled(Unknown330, sine);
+    t4Vector leanDirection = Unknown2A0 * cosine + Unknown330 * sine;
     if (Unknown1FC.X == 0.0f && slipSpeed < -111.11111f &&
         (Unknown428 == 3 || Unknown428 == 5 || Unknown428 == 0xC)) {
-        func_0011F608(4);
+        func_0010B330(4);
     }
-    t4Vector accel = scaled(Unknown2A0, snowForce) + scaled(leanDirection, leanForce) +
-                     scaled(Unknown320, slipForce + boostForce) + scaled(Unknown330, digForce) +
-                     t4Vector(0.0f, 0.0f, -surface->Unknown00, 0.0f);
+    t4Vector accel = Unknown2A0 * snowForce + leanDirection * leanForce + Unknown320 * (slipForce + boostForce) +
+                     Unknown330 * digForce + t4Vector(0.0f, 0.0f, -surface->Unknown00, 0.0f);
 
     // Keep the board out of the packed snow under the powder.
     float depth = Unknown298 + Unknown1BC;
     depth = depth < -10.0f ? -10.0f : depth;
     if (depth < 0.0f) {
-        Unknown140 -= scaled(Unknown2A0, depth);
+        Unknown140 -= Unknown2A0 * depth;
         Unknown1BC -= depth;
-        Unknown150 -= scaled(Unknown2A0, normalSpeed);
+        Unknown150 -= Unknown2A0 * normalSpeed;
         float into = accel * Unknown2A0;
         if (into < 0.0f) {
-            accel -= scaled(Unknown2A0, into);
+            accel -= Unknown2A0 * into;
         }
     }
     float height = Unknown140 * Unknown2C0;
-    Unknown140 += scaled(Unknown150, time);
-    Unknown150 += scaled(accel, time);
+    Unknown140 += Unknown150 * time;
+    Unknown150 += accel * time;
+    Unknown160 = ~Unknown150;
 
     // The knees soak up the change in height.
-    float change = height - Unknown140 * Unknown2C0;
-    Unknown1C0 = (Unknown1C0 + change) * (1.0f - time * 4.6840196f);
+    Unknown1C0 = (Unknown1C0 + (height - Unknown140 * Unknown2C0)) * (1.0f - time * 4.6840196f);
     float low;
     float high;
     if (Unknown420 == 2) {
@@ -238,16 +255,11 @@ void cGroundMotion::resolve()
         low = -20.0f * (1.0f - Unknown208.X);
         high = 10.0f * Unknown208.X;
     }
-    float knee = bracket(low, Unknown1C0, high);
-    if (Unknown428 == 0xB || Unknown428 == 0xC) {
-        knee = 0.0f;
-    }
-    Unknown1C0 = rateslide(Unknown1C0, knee, 1.6666666f);
+    Unknown1C0 = bracket(low, Unknown1C0, high);
 
     // Turning: the lean kicks the board round, more slowly the further it faces downhill.
     if (Unknown428 != 0xE || Unknown214.X != 0.0f) {
-        float speed = ~Unknown150;
-        t4Vector up = Unknown150 % Unknown320 / speed;
+        t4Vector up = Unknown150 % Unknown320 / Unknown160;
         float side = bracket(-0.99999f, up * Unknown2A0, 0.99999f);
         float angle = -EA::Math::fASin(side);
         float flare;
@@ -262,15 +274,14 @@ void cGroundMotion::resolve()
             flare = 0.4f;
             kickAngle = 0.5239824f;
         }
-        angle += (flare * 0.5f * (1.0f - lean * lean) + 1.0f) * lean * kickAngle /
-                 (Unknown208.X * 0.01f + 1.0f);
+        angle += (flare * 0.5f * (1.0f - lean * lean) + 1.0f) * lean * kickAngle / (Unknown208.X * 0.01f + 1.0f);
         if (Unknown150 * Unknown320 < 0.0f) {
             angle = -angle;
         }
-        float turn = speed * 2.0029847e-05f * speed * time;
+        float turn = Unknown160 * 2.0029847e-05f * Unknown160 * time;
         float rate = 1.0f < turn ? 1.0f : turn;
-        float across = EA::Math::fAbs(Unknown150 * Unknown2B0) / speed;
-        float headSpeed = speed / 555.55554f;
+        float across = EA::Math::fAbs(Unknown150 * Unknown2B0) / Unknown160;
+        float headSpeed = Unknown160 / 555.55554f;
         headSpeed = 1.0f < headSpeed ? 1.0f : headSpeed;
         float head = headSpeed * (0.5f - across) * 40.0f;
         head = head < 0.0f ? 0.0f : head;
@@ -285,38 +296,36 @@ void cGroundMotion::resolve()
         } else {
             rate *= head;
         }
-        rate = bracket(-0.10471976f, angle * rate, 0.10471976f);
-        func_00128E90(Unknown2A0, rate);
+        func_001129E8(Unknown2A0, angle * rate);
     }
-    Unknown470.sphMask = D_0031D300;
-    int hit = func_00126250();
-    Unknown470.sphMask = 0xFFFFFFFF;
-    int onGround = func_00128AE8();
+    Unknown470.setSphMask(D_0031D300);
+    int hit = func_00110940(this);
+    Unknown470.setSphMask(0xFFFFFFFF);
+    bool onGround = func_001125E8();
 
     // Hard surfaces take some of the speed into the ground away, keeping the speed.
     if (Unknown290 != 3 && Unknown290 != 4) {
-        float into = Unknown150 * Unknown2A0;
-        float oldSpeed = ~Unknown150;
-        Unknown150 -= scaled(Unknown2A0, into * 0.4f);
+        Unknown160 = ~Unknown150;
+        Unknown150 -= Unknown2A0 * (Unknown150 * Unknown2A0 * 0.4f);
         float newSpeed = ~Unknown150;
         if (newSpeed != 0.0f) {
-            Unknown150 *= oldSpeed / newSpeed;
+            Unknown150 *= Unknown160 / newSpeed;
         }
     }
-    if (!hit && (!onGround || surface->Unknown18 < Unknown1BC)) {
-        func_00128470();
+    if (!hit && (!onGround || surface->Unknown14 < Unknown1BC)) {
+        func_00111F98();
         return;
     }
-    bool safe = Unknown290 != 6 && Unknown290 != 0xA;
+    bool safe = Unknown290 != 6 && Unknown290 != 9 && Unknown290 != 0xA;
     if (!safe) {
         tAIUnknownWipeOut wipeOut;
         wipeOut.Unknown00 = Unknown140;
         wipeOut.Unknown10 = !Unknown150;
         wipeOut.Velocity = Unknown2A0;
         wipeOut.Unknown30 = Unknown2A0 * Unknown150;
-        func_0011A798(Unknown140, Unknown150, Unknown2A0);
-        func_0011D830(wipeOut);
-        func_0011B018(Unknown5820.func_00156DE0(0));
+        func_00107A40(Unknown140, Unknown150, Unknown2A0);
+        func_0010A088(reinterpret_cast<const tRiderFrame*>(&wipeOut));
+        func_00107CB0(getScoring()->func_00137A48(false));
         return;
     }
 
@@ -329,13 +338,12 @@ void cGroundMotion::resolve()
         if (0.99999f < tilt) {
             tilt = 0.99999f;
         }
-        float angle = -EA::Math::fASin(tilt) * 0.23333861f;
-        func_00128E90(axis, angle);
+        func_001129E8(axis, -EA::Math::fASin(tilt) * 0.23333861f);
     }
 
     // The board chatters with speed, lean and braking.
     float shake = EA::Math::fAbs(lean) + EA::Math::fAbs(Unknown1FC.X) + 0.1f;
-    float chatter = ~Unknown150 * 0.00036000003f;
+    float chatter = Unknown160 * 0.00036000003f;
     if (chatter > 1.0f) {
         chatter = 1.0f;
     }
@@ -344,9 +352,9 @@ void cGroundMotion::resolve()
     if (Unknown08 >= 6.2831855f) {
         Unknown08 -= 6.2831855f;
     }
-    Unknown1CC = amount * 7.5f * func_00250E98(Unknown08);
-    func_00125CB8();
-    func_00125088();
+    Unknown1CC = amount * 7.5f * func_00218328(Unknown08);
+    func_00110148(this);
+    func_0010F4D8(this);
 }
 #endif
 

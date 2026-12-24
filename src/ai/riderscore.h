@@ -31,6 +31,7 @@ public:
     // after them directly.
     float getUnknown08() const { return Unknown08; }
     float getUnknown4C() const { return Unknown4C; }
+    float getUnknown50() const { return Unknown50; }
     int getUnknown40() const { return Unknown40; }
     float getUnknown44() const { return Unknown44; } // in line in cBXAudio::func_001FF988, through a pointer too
     void func_0010E208();
@@ -167,7 +168,12 @@ public:
     void func_00136D20(float value);
     void func_00136EC8(float value);
     void func_00136F98();
-    void func_00137A48(bool value);
+    float func_00137A48(bool value);
+    void func_00136FF0(int angle);
+    void func_00137050(int angle);
+    void func_001377B8();
+    float func_001374F0(int fakie);
+    float func_001375A0(int arg, int a, int b, int c);
     void func_00136DC8(int kind, float value);
     void func_00138460(class cBxReplayFrame* frame);
     void func_00138488(class cBxReplayFrame* frame);
