@@ -2,6 +2,8 @@
 #include "common.h"
 #ifdef SKIP_ASM
 #include "_Unknown/tu_00145CC8.h"
+#include "bx/bxobjnode.h"
+#include "math/vector.h"
 #include "bxassert.h"
 
 class cUnknown1EAC20Base;
@@ -9,6 +11,7 @@ class cUnknown1EAC20Base;
 // The member of tUnknown1EAC20 the state changes call (defined in an unsplit unit).
 class tUnknown1EAC20 {
 public:
+    cUnknown149138* func_001EAC38(int index);
     void func_001EACB0(tUnknown1EAC20* other);
     void func_001EACF8();
 };
@@ -152,6 +155,39 @@ int func_0014CD18(int voice, int sound, int unknown, int priority);
 float func_00147CE8(cUnknown149138* state);
 void func_001493F0(int a, int b, int c, int d, int e, int f, int g);
 int func_00149630(int a, int b, int c, int d, int g, int one);
+// The animation player again, as the class that starts a clip (SSX Tricky's cAIUnknown46C0; src/ai/ai.h still
+// has Tricky's layout of it, which this file does not include): the first virtual prepares a new state.
+class cUnknownAnimStarter : public cUnknown151980 {
+public:
+    /* ..... */ char UnknownPad[0x3D4 - sizeof(cUnknown151980)];
+    virtual void func_00(cUnknown149138* state);
+};
+class cAIUnknown46C0 : public cUnknownAnimStarter {
+public:
+    int func_001514E0(int id, int arg, int frames);
+    int func_001512F0(int layer);
+
+    /* 0x3D8 */ int Unknown3D8; // which row of D_0027A528
+    /* 0x3DC */ int Unknown3DC;
+};
+
+// Per character: the animation of each of the states.
+struct tUnknownStartRow {
+    /* 0x00 */ int Unknown00[9];
+};
+extern tUnknownStartRow D_0027A528[];
+extern int D_002AEC68[3]; // what a clip's description starts as
+extern int D_002AD6C0[];
+extern int D_002AD700[];
+extern unsigned short D_00279920[][3];
+extern "C" void MEM_copy(void* dest, const void* src, unsigned int size);
+extern "C" cUnknown149138* func_0014BFE0(cUnknown151980* self);
+extern "C" void func_001478C8(cUnknown149138* state, int layer, int clip);
+extern "C" void func_00148120(cUnknown149138* state, float weight);
+extern "C" void func_001487C8(void* states, cBxReplayFrame* frame);
+extern "C" void func_00148848(void* states, cBxReplayFrame* frame);
+int func_00149E40(int a, int b, int c, int d, int e, int f, int g);
+unsigned int func_002109E0(); // a random number
 #endif
 
 INCLUDE_ASM("_Unknown/tu_001493F0", func_001493F0__Fiiiiiii);
@@ -179,14 +215,49 @@ int func_00149868(int a, int b, int c, int d, int e, int f, int g)
 INCLUDE_ASM("_Unknown/tu_001493F0", func_001498D8);
 
 INCLUDE_ASM("_Unknown/tu_001493F0", func_001499E0);
+#ifdef SKIP_ASM
+// 90.91%: the choice is stored a little earlier, before the table's address is complete
+extern "C" int func_001499E0(int a, cUnknown149138* state, int c, int d, int e, int f, int g)
+{
+    func_001493F0(a, reinterpret_cast<int>(state), c, d, e, f, g);
+    int choice = func_002109E0() % 3;
+    state->Unknown21C = choice;
+    func_001478C8(state, 0, D_002AD6C0[choice]);
+    return func_00149630(a, reinterpret_cast<int>(state), c, d, g, 1);
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001493F0", func_00149A90);
 
 INCLUDE_ASM("_Unknown/tu_001493F0", func_00149B98);
 
 INCLUDE_ASM("_Unknown/tu_001493F0", func_00149C78);
+#ifdef SKIP_ASM
+// 90.91%: as func_001499E0
+extern "C" int func_00149C78(int a, cUnknown149138* state, int c, int d, int e, int f, int g)
+{
+    func_001493F0(a, reinterpret_cast<int>(state), c, d, e, f, g);
+    int choice = func_002109E0() % 5;
+    state->Unknown21C = choice;
+    func_001478C8(state, 0, D_002AD700[choice]);
+    return func_00149630(a, reinterpret_cast<int>(state), c, d, g, 1);
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001493F0", func_00149D28);
+#ifdef SKIP_ASM
+// 97.14%: register choice only
+extern "C" int func_00149D28(int a, cUnknown149138* state, int c, int d, int e, int f, int g)
+{
+    func_001493F0(a, reinterpret_cast<int>(state), c, d, e, f, g);
+    if (*reinterpret_cast<int*>(reinterpret_cast<char*>(state->Unknown220) + 0x344) == 2) {
+        func_001478C8(state, 0, 0x95);
+    } else {
+        func_001478C8(state, 0, 0x92);
+    }
+    return func_00149630(a, reinterpret_cast<int>(state), c, d, g, 1);
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001493F0", func_00149DD0__Fiiiiiii);
 #ifdef SKIP_ASM
@@ -207,10 +278,46 @@ int func_00149E40(int a, int b, int c, int d, int e, int f, int g)
 #endif
 
 INCLUDE_ASM("_Unknown/tu_001493F0", func_00149EB0);
+#ifdef SKIP_ASM
+extern "C" void func_00149EB0(void* self, cUnknown149138* state)
+{
+    float amount = *reinterpret_cast<float*>(reinterpret_cast<char*>(state->Unknown220) + 0x180);
+    func_001478C8(state, 0, 0x42);
+    float frame = static_cast<float>(static_cast<int>(state->Unknown224[0]->Unknown08->Count) - 1) * amount;
+    if (frame < 0.0f) {
+        state->Unknown1E8[0] = 0.0f;
+    } else {
+        state->Unknown1E8[0] = frame;
+    }
+    state->Unknown1E4 = 1;
+    state->Unknown1F4[0] = 1.0f;
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001493F0", func_00149F48);
 
 INCLUDE_ASM("_Unknown/tu_001493F0", func_0014A0F8);
+#ifdef SKIP_ASM
+// 92.31%: the call is made before the frame count is taken from the clip
+extern "C" void func_0014A0F8(void* self, cUnknown149138* state)
+{
+    float amount = tUnknownRiderFloats::get(state)->Unknown198;
+    func_001478C8(state, 0, 0x65);
+    state->Unknown1E4 = 1;
+    state->Unknown1F4[0] = 1.0f - amount;
+    func_00148120(state, 1.0f);
+    func_001478C8(state, 1, 0x8B);
+    state->Unknown1F4[1] = amount;
+    int count = static_cast<int>(state->Unknown224[1]->Unknown08->Count) - 1;
+    float frame = static_cast<float>(count) * func_00147CE8(state);
+    if (frame < 0.0f) {
+        state->Unknown1E8[1] = 0.0f;
+    } else {
+        state->Unknown1E8[1] = frame;
+    }
+    state->Unknown1E4 = 2;
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001493F0", func_0014A1C8);
 
@@ -224,6 +331,15 @@ void func_0014AAA8()
 #endif
 
 INCLUDE_ASM("_Unknown/tu_001493F0", func_0014AAB0);
+#ifdef SKIP_ASM
+extern "C" void func_0014AAB0(void* self, cUnknown149138* state)
+{
+    func_00148120(state, 1.0f);
+    if (state->Unknown224[0]->Unknown08->Unknown11 < state->Unknown1E8[0]) {
+        state->Unknown10 = 1.0f;
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001493F0", func_0014AB18__FPvP14cUnknown149138);
 #ifdef SKIP_ASM
@@ -315,6 +431,26 @@ int func_0014B8B0(void* self, cUnknown149138* state, tUnknown1EAC20* from)
 #endif
 
 INCLUDE_ASM("_Unknown/tu_001493F0", func_0014B8F0);
+#ifdef SKIP_ASM
+extern "C" int func_0014B8F0(void* self, cUnknown149138* state, tUnknown1EAC20* states)
+{
+    states->func_001EACB0(reinterpret_cast<tUnknown1EAC20*>(state));
+    char* rider = reinterpret_cast<char*>(state->Unknown220);
+    float* first = reinterpret_cast<float*>(rider + 0x1A4);
+    float* second = reinterpret_cast<float*>(rider + 0x18C);
+    float* third = reinterpret_cast<float*>(rider + 0x198);
+    first[2] = 0.0f;
+    first[0] = 0.0f;
+    first[1] = 0.0f;
+    second[2] = 0.0f;
+    second[0] = 0.0f;
+    second[1] = 0.0f;
+    third[2] = 0.0f;
+    third[0] = 0.0f;
+    third[1] = 0.0f;
+    return func_0014CD18(*reinterpret_cast<int*>(rider + 0x6CF4), 0x34, 0, 5);
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001493F0", func_0014B960__FPvP14cUnknown149138P14tUnknown1EAC20);
 #ifdef SKIP_ASM
@@ -341,6 +477,25 @@ int func_0014BB48(void* self, cUnknown149138* state, tUnknown1EAC20* from)
 INCLUDE_ASM("_Unknown/tu_001493F0", func_0014BB98);
 
 INCLUDE_ASM("_Unknown/tu_001493F0", func_0014BD68);
+#ifdef SKIP_ASM
+extern "C" int func_0014BD68(void* self, cUnknown149138* state, tUnknown1EAC20* states, int fallback)
+{
+    float amount = *reinterpret_cast<float*>(reinterpret_cast<char*>(state) + 0x8);
+    if (amount == 0.0f) {
+        states->func_001EACB0(reinterpret_cast<tUnknown1EAC20*>(state));
+        for (int i = 0; i < 10; i++) {
+            cUnknown149138* other = states->func_001EAC38(i);
+            if (other) {
+                return other->Unknown1DC;
+            }
+        }
+    }
+    if (amount == 1.0f) {
+        state->func_001479A0(10);
+    }
+    return fallback;
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001493F0", func_0014BE28__FPvP14cUnknown149138P14tUnknown1EAC20);
 #ifdef SKIP_ASM
@@ -386,10 +541,45 @@ int func_0014BEF8(void* self, cUnknown149138* state, tUnknown1EAC20* from, int s
 #endif
 
 INCLUDE_ASM("_Unknown/tu_001493F0", func_0014BF30);
+#ifdef SKIP_ASM
+// A state list's replay record: its own 0x1C bytes, then the states.
+struct tUnknownStateRecord {
+    /* 0x00 */ int Size;
+    /* 0x04 */ unsigned int Marker;
+    /* 0x08 */ char Unknown08[0x18];
+    /* 0x20 */ tUnknown1EAC20 States;
+};
+
+extern "C" void func_0014BF30(tUnknownStateRecord* self, cBxReplayFrame* frame)
+{
+    self->Marker = 0xDEADBEF6;
+    self->Size = 0x1C;
+    frame->write(reinterpret_cast<const char*>(self), 0x1C);
+    func_001487C8(&self->States, frame);
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001493F0", func_0014BF88);
+#ifdef SKIP_ASM
+extern "C" void func_0014BF88(tUnknownStateRecord* self, cBxReplayFrame* frame)
+{
+    frame->read(reinterpret_cast<char*>(self), 0x1C);
+    ASSERT(self->Size == 0x1C);
+    self->States.func_001EACF8();
+    func_00148848(&self->States, frame);
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001493F0", func_0014BFE0);
+#ifdef SKIP_ASM
+extern "C" cUnknown149138* func_0014BFE0(cUnknown151980* self)
+{
+    cUnknown146910* banks = &D_002795B8;
+    cUnknown149138* state = static_cast<cUnknown149138*>(banks->PoolB.func_00146538());
+    state->Unknown220 = reinterpret_cast<cUnknownRider*>(self->Unknown1C);
+    return state;
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001493F0", func_0014C020);
 
@@ -404,6 +594,14 @@ INCLUDE_ASM("_Unknown/tu_001493F0", func_0014CD18__Fiiii);
 INCLUDE_ASM("_Unknown/tu_001493F0", func_0014FDE8);
 
 INCLUDE_ASM("_Unknown/tu_001493F0", func_001503F8);
+#ifdef SKIP_ASM
+// 97.22%: register choice only
+extern "C" int func_001503F8(cUnknown151980* self)
+{
+    return D_00279920[D_002AC2C0[self->Unknown08].Unknown00]
+                     [*reinterpret_cast<int*>(self->Unknown1C + 0x344)];
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001493F0", func_00150440__FP14cUnknown151980i);
 #ifdef SKIP_ASM
@@ -498,22 +696,139 @@ void cUnknown151928::func_001512D8(tUnknownPointers* to)
 #endif
 
 INCLUDE_ASM("_Unknown/tu_001493F0", func_001512F0__14cAIUnknown46C0i);
+#ifdef SKIP_ASM
+int cAIUnknown46C0::func_001512F0(int layer)
+{
+    cUnknown149138* state = func_0014BFE0(this);
+    state->Unknown1DC = 0;
+    func_00(state);
+    int def[3];
+    MEM_copy(def, D_002AEC68, sizeof(def));
+    def[0] = D_0027A528[Unknown3D8].Unknown00[8];
+    return func_00149E40(reinterpret_cast<int>(&Unknown3DC), reinterpret_cast<int>(state),
+                         reinterpret_cast<int>(&Unknown20), 0, 0, 0, reinterpret_cast<int>(def));
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001493F0", func_00151390);
+#ifdef SKIP_ASM
+extern "C" int func_00151390(cAIUnknown46C0* self)
+{
+    cUnknown149138* state = func_0014BFE0(self);
+    state->Unknown1DC = 1;
+    self->func_00(state);
+    int def[3];
+    MEM_copy(def, D_002AEC68, sizeof(def));
+    def[0] = D_0027A528[self->Unknown3D8].Unknown00[0];
+    return func_00149E40(reinterpret_cast<int>(&self->Unknown3DC), reinterpret_cast<int>(state),
+                         reinterpret_cast<int>(&self->Unknown20), 1, 0, 0, reinterpret_cast<int>(def));
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001493F0", func_00151438);
+#ifdef SKIP_ASM
+extern "C" int func_00151438(cAIUnknown46C0* self)
+{
+    cUnknown149138* state = func_0014BFE0(self);
+    state->Unknown1DC = 4;
+    self->func_00(state);
+    int def[3];
+    MEM_copy(def, D_002AEC68, sizeof(def));
+    def[0] = D_0027A528[self->Unknown3D8].Unknown00[2];
+    return func_00149E40(reinterpret_cast<int>(&self->Unknown3DC), reinterpret_cast<int>(state),
+                         reinterpret_cast<int>(&self->Unknown20), 4, 0, 0, reinterpret_cast<int>(def));
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001493F0", func_001514E0__14cAIUnknown46C0iii);
+#ifdef SKIP_ASM
+int cAIUnknown46C0::func_001514E0(int id, int arg, int frames)
+{
+    cUnknown149138* state = func_0014BFE0(this);
+    state->Unknown1DC = 1;
+    func_00(state);
+    int def[3];
+    MEM_copy(def, D_002AEC68, sizeof(def));
+    def[0] = D_0027A528[Unknown3D8].Unknown00[1];
+    return func_00149E40(reinterpret_cast<int>(&Unknown3DC), reinterpret_cast<int>(state),
+                         reinterpret_cast<int>(&Unknown20), 1, 0, 0, reinterpret_cast<int>(def));
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001493F0", func_00151588);
+#ifdef SKIP_ASM
+extern "C" int func_00151588(cAIUnknown46C0* self)
+{
+    cUnknown149138* state = func_0014BFE0(self);
+    state->Unknown1DC = 4;
+    self->func_00(state);
+    int def[3];
+    MEM_copy(def, D_002AEC68, sizeof(def));
+    def[0] = D_0027A528[self->Unknown3D8].Unknown00[3];
+    return func_00149E40(reinterpret_cast<int>(&self->Unknown3DC), reinterpret_cast<int>(state),
+                         reinterpret_cast<int>(&self->Unknown20), 4, 0, 0, reinterpret_cast<int>(def));
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001493F0", func_00151630);
+#ifdef SKIP_ASM
+extern "C" int func_00151630(cAIUnknown46C0* self)
+{
+    cUnknown149138* state = func_0014BFE0(self);
+    state->Unknown1DC = 6;
+    self->func_00(state);
+    int def[3];
+    MEM_copy(def, D_002AEC68, sizeof(def));
+    def[0] = D_0027A528[self->Unknown3D8].Unknown00[4];
+    return func_00149E40(reinterpret_cast<int>(&self->Unknown3DC), reinterpret_cast<int>(state),
+                         reinterpret_cast<int>(&self->Unknown20), 6, 0, 0, reinterpret_cast<int>(def));
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001493F0", func_001516D8);
+#ifdef SKIP_ASM
+extern "C" int func_001516D8(cAIUnknown46C0* self)
+{
+    cUnknown149138* state = func_0014BFE0(self);
+    state->Unknown1DC = 7;
+    self->func_00(state);
+    int def[3];
+    MEM_copy(def, D_002AEC68, sizeof(def));
+    def[0] = D_0027A528[self->Unknown3D8].Unknown00[5];
+    return func_00149E40(reinterpret_cast<int>(&self->Unknown3DC), reinterpret_cast<int>(state),
+                         reinterpret_cast<int>(&self->Unknown20), 7, 0, 0, reinterpret_cast<int>(def));
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001493F0", func_00151780);
+#ifdef SKIP_ASM
+extern "C" int func_00151780(cAIUnknown46C0* self)
+{
+    cUnknown149138* state = func_0014BFE0(self);
+    state->Unknown1DC = 3;
+    self->func_00(state);
+    int def[3];
+    MEM_copy(def, D_002AEC68, sizeof(def));
+    def[0] = D_0027A528[self->Unknown3D8].Unknown00[7];
+    return func_00149E40(reinterpret_cast<int>(&self->Unknown3DC), reinterpret_cast<int>(state),
+                         reinterpret_cast<int>(&self->Unknown20), 3, 0, 0, reinterpret_cast<int>(def));
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001493F0", func_00151828);
+#ifdef SKIP_ASM
+extern "C" int func_00151828(cAIUnknown46C0* self)
+{
+    cUnknown149138* state = func_0014BFE0(self);
+    state->Unknown1DC = 8;
+    self->func_00(state);
+    int def[3];
+    MEM_copy(def, D_002AEC68, sizeof(def));
+    def[0] = D_0027A528[self->Unknown3D8].Unknown00[6];
+    return func_00149E40(reinterpret_cast<int>(&self->Unknown3DC), reinterpret_cast<int>(state),
+                         reinterpret_cast<int>(&self->Unknown20), 8, 0, 0, reinterpret_cast<int>(def));
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001493F0", func_001518D0);
 
