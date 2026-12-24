@@ -129,7 +129,6 @@ extern "C" int func_00181638(cInput* input, int button); // pressed
 extern "C" int func_00181660(cInput* input, int button);
 extern "C" int func_00181688(cInput* input, int button); // held
 extern "C" int func_001816B0(cInput* input, int button);
-extern "C" float func_001816D8(cInput* input, int axis);
 
 // The replay, asked through the game with its check.
 static inline cReplay* getReplay()
@@ -256,26 +255,26 @@ void cPlayer::func_00133930(tComputerInput* input)
     case 18: {
         float scale = 31.0f;
         func_001354F0();
-        word->Air.Spin = static_cast<int>(func_001816D8(Input, 4) * scale);
+        word->Air.Spin = static_cast<int>(Input->func_001816D8(4) * scale);
         word->Air.Jump = func_00181688(Input, 28);
         word->Air.Release = func_00181638(Input, 28);
         word->Air.Unknown3 = func_00181638(Input, 30);
         word->Air.Unknown0 = func_00181688(Input, 41);
         word->Air.Unknown4 = func_00181660(Input, 36);
         word->Air.Unknown5 = func_001816B0(Input, 36);
-        word->Air.LeanY = static_cast<int>(func_001816D8(Input, 0) * scale);
-        word->Air.LeanX = static_cast<int>(func_001816D8(Input, 1) * scale);
-        word->Air.Unknown6 = func_00181638(Input, 45) || func_001816D8(Input, 5) > 0.0f;
-        word->Air.Unknown7 = func_00181638(Input, 46) || func_001816D8(Input, 5) < 0.0f;
+        word->Air.LeanY = static_cast<int>(Input->func_001816D8(0) * scale);
+        word->Air.LeanX = static_cast<int>(Input->func_001816D8(1) * scale);
+        word->Air.Unknown6 = func_00181638(Input, 45) || Input->func_001816D8(5) > 0.0f;
+        word->Air.Unknown7 = func_00181638(Input, 46) || Input->func_001816D8(5) < 0.0f;
         State.Unknown08 = 0x1A;
         break;
     }
     case 15: {
         float scale = 31.0f;
         func_001354F0();
-        word->Prewind.Spin = static_cast<int>(func_001816D8(Input, 4) * scale);
-        word->Prewind.LeanX = static_cast<int>(func_001816D8(Input, 1) * scale);
-        word->Prewind.Flip = static_cast<int>(func_001816D8(Input, 6) * scale);
+        word->Prewind.Spin = static_cast<int>(Input->func_001816D8(4) * scale);
+        word->Prewind.LeanX = static_cast<int>(Input->func_001816D8(1) * scale);
+        word->Prewind.Flip = static_cast<int>(Input->func_001816D8(6) * scale);
         word->Prewind.Jump = func_00181688(Input, 28);
         word->Prewind.Release = func_00181638(Input, 28);
         word->Prewind.Unknown3 = func_00181638(Input, 30);
@@ -286,9 +285,9 @@ void cPlayer::func_00133930(tComputerInput* input)
     }
     case 14: {
         float scale = 31.0f;
-        word->Rail.Unknown16 = static_cast<int>(func_001816D8(Input, 11) * scale);
-        word->Rail.Unknown4 = static_cast<int>(func_001816D8(Input, 12) * scale);
-        word->Rail.Unknown10 = static_cast<int>(func_001816D8(Input, 13) * scale);
+        word->Rail.Unknown16 = static_cast<int>(Input->func_001816D8(11) * scale);
+        word->Rail.Unknown4 = static_cast<int>(Input->func_001816D8(12) * scale);
+        word->Rail.Unknown10 = static_cast<int>(Input->func_001816D8(13) * scale);
         word->Rail.Unknown0 = func_00181688(Input, 41);
         word->Rail.Unknown1 = func_00181638(Input, 28);
         word->Rail.Unknown2 = func_00181638(Input, 29);
@@ -303,10 +302,10 @@ void cPlayer::func_00133930(tComputerInput* input)
         word->Spin.Unknown8 = func_00181688(Input, 41);
         word->Spin.Unknown9 = func_00181638(Input, 37);
         word->Spin.Unknown10 = func_00181638(Input, 38);
-        word->Spin.Unknown12 = static_cast<int>(func_001816D8(Input, 2) * 31.0f);
-        word->Spin.Unknown18 = static_cast<int>(func_001816D8(Input, 3) * 31.0f);
-        word->Spin.Unknown24 = static_cast<int>(func_001816D8(Input, 7));
-        word->Spin.Unknown26 = static_cast<int>(func_001816D8(Input, 8));
+        word->Spin.Unknown12 = static_cast<int>(Input->func_001816D8(2) * 31.0f);
+        word->Spin.Unknown18 = static_cast<int>(Input->func_001816D8(3) * 31.0f);
+        word->Spin.Unknown24 = static_cast<int>(Input->func_001816D8(7));
+        word->Spin.Unknown26 = static_cast<int>(Input->func_001816D8(8));
         word->Spin.Trick = 0x1A;
         word->Spin.Grab = func_00181638(Input, 40);
         if (!word->Spin.Grab) {
@@ -394,12 +393,12 @@ void cPlayer::func_00133930(tComputerInput* input)
         word->Trick.Unknown8 = func_00181688(Input, 41);
         word->Trick.Unknown9 = func_00181638(Input, 37);
         word->Trick.Unknown10 = func_00181638(Input, 38);
-        word->Trick.Unknown11 = func_001816D8(Input, 5) > 0.0f;
-        word->Trick.Unknown12 = func_001816D8(Input, 5) < 0.0f;
-        word->Trick.Unknown14 = static_cast<int>(func_001816D8(Input, 9) * 31.0f);
-        word->Trick.Unknown20 = static_cast<int>(func_001816D8(Input, 10) * 31.0f);
-        word->Trick.Unknown26 = static_cast<int>(func_001816D8(Input, 7));
-        word->Trick.Unknown28 = static_cast<int>(func_001816D8(Input, 8));
+        word->Trick.Unknown11 = Input->func_001816D8(5) > 0.0f;
+        word->Trick.Unknown12 = Input->func_001816D8(5) < 0.0f;
+        word->Trick.Unknown14 = static_cast<int>(Input->func_001816D8(9) * 31.0f);
+        word->Trick.Unknown20 = static_cast<int>(Input->func_001816D8(10) * 31.0f);
+        word->Trick.Unknown26 = static_cast<int>(Input->func_001816D8(7));
+        word->Trick.Unknown28 = static_cast<int>(Input->func_001816D8(8));
         word->Trick.Trick = 0x1A;
         word->Trick.Grab = func_00181638(Input, 40);
         if (!word->Trick.Grab) {
@@ -486,10 +485,10 @@ void cPlayer::func_00133930(tComputerInput* input)
     case 13: {
         float scale = 31.0f;
         word->Grind.Unknown1 = func_00181688(Input, 41);
-        word->Grind.Unknown8 = static_cast<int>(func_001816D8(Input, 4) * scale);
-        word->Grind.Unknown14 = static_cast<int>(func_001816D8(Input, 12) * scale);
-        word->Grind.Unknown20 = static_cast<int>(func_001816D8(Input, 13) * scale);
-        word->Grind.Unknown2 = static_cast<int>(func_001816D8(Input, 1) * scale);
+        word->Grind.Unknown8 = static_cast<int>(Input->func_001816D8(4) * scale);
+        word->Grind.Unknown14 = static_cast<int>(Input->func_001816D8(12) * scale);
+        word->Grind.Unknown20 = static_cast<int>(Input->func_001816D8(13) * scale);
+        word->Grind.Unknown2 = static_cast<int>(Input->func_001816D8(1) * scale);
         State.Unknown08 = 0x1A;
         if (func_00181638(Input, 40)) {
             word->Grind.Unknown0 = 1;
@@ -576,8 +575,8 @@ void cPlayer::func_00133930(tComputerInput* input)
         break;
     }
     case 20:
-        word->Wipeout.Unknown1 = static_cast<int>(func_001816D8(Input, 9) * 31.0f);
-        word->Wipeout.Unknown7 = static_cast<int>(func_001816D8(Input, 10) * 31.0f);
+        word->Wipeout.Unknown1 = static_cast<int>(Input->func_001816D8(9) * 31.0f);
+        word->Wipeout.Unknown7 = static_cast<int>(Input->func_001816D8(10) * 31.0f);
         word->Wipeout.Unknown0 = func_00181688(Input, 41);
         break;
     case 21:
@@ -586,7 +585,7 @@ void cPlayer::func_00133930(tComputerInput* input)
     case 8:
     case 9:
     case 17:
-        word->Slide.Unknown0 = static_cast<int>(func_001816D8(Input, 14) * 31.0f);
+        word->Slide.Unknown0 = static_cast<int>(Input->func_001816D8(14) * 31.0f);
         break;
     case 22:
         word->Wipeout.Unknown0 = func_001816B0(Input, 47);
