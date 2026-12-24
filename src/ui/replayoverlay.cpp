@@ -100,9 +100,31 @@ extern char D_002C5388[];
 extern char D_002C5390[];
 // Descriptive name: the part of a picture's record this unit reads.
 struct tUnknownPicture {
-    char Unknown00[0xC];
+    char Unknown00[8];
+    float Unknown08;
     float Unknown0C;
 };
+// Descriptive names: a picture of the full button list from the list's middle, and a text of it with the lines from it
+// to its button.
+struct tUnknown2967E0 {
+    float X, Y;
+    int Picture;
+    float OffsetX, OffsetY;
+    int Picture2;
+    int Unknown18;
+};
+struct tUnknown296950 {
+    float X, Y;
+    int Text;
+    int Align; // 0 centred, 1 from X, 2 up to X
+    float Length, Drop;
+    int Picture; // -1 for none
+    int Unknown1C;
+};
+extern tUnknown2967E0 D_002967E0[13];
+extern tUnknown296950 D_00296950[18];
+extern char D_002C5398[];
+extern char D_002C53A0[];
 extern "C" {
 tUnknownPicture* func_001A8DF8(cScreenOverlay* overlay, int index);
 void func_001A90B8(cScreenOverlay* overlay, int picture, int flags, float x, float y, float width, float height);
@@ -1119,9 +1141,186 @@ void cReplayControlOverlay::func_001E44F8()
 }
 #endif
 
-INCLUDE_ASM("ui/replayoverlay", func_001E4508);
+INCLUDE_ASM("ui/replayoverlay", func_001E4508__21cReplayControlOverlay);
+#ifdef SKIP_ASM
+// 96.7%: registers and the order of the first stores.
+// The short list of the buttons, without the replay's controls.
+void cReplayControlOverlay::func_001E4508()
+{
+    tARGB shadow(0.35f, 1.0f, 1.0f, 1.0f);
+    tARGB white(1.0f, 1.0f, 1.0f, 1.0f);
+    tARGB textColour(1.0f, 1.0f, 1.0f, 1.0f);
+    if (Unknown42C) {
+        shadow = tARGB(0.2f, 0.8f, 0.8f, 0.8f);
+        white = tARGB(0.2f, 0.8f, 0.8f, 0.8f);
+        textColour = tARGB(0.2f, 0.8f, 0.8f, 0.8f);
+    }
+    float textX0 = 20.0f;
+    float pictureX0 = 130.0f;
+    float pictureX1 = 345.0f;
+    float textX2 = 420.0f;
+    float pictureX2 = 575.0f;
+    D_00295E90.func_0011ED18(0xD);
+    D_00295E90.func_0011ED48(3);
+    D_0028AD30.func_00176E38(white);
+    float shift = Unknown0EC->MaxCharHeight * 0.5f;
+    if (D_002852F8.Unknown58 == 1) {
+        shift -= 1.0f;
+        pictureX0 = 150.0f;
+        textX2 = 450.0f;
+        pictureX1 = 375.0f;
+        pictureX2 = 570.0f;
+    }
+    float y0 = UnknownF0 + 40.0f;
+    float y1 = UnknownF0 + 88.0f;
+    func_001A90B8(this, 0x5A, 0x20, pictureX0, y0, 1.0f, 1.0f);
+    func_001A90B8(this, 0x58, 0x20, pictureX0, y0, 1.0f, 1.0f);
+    func_001A90B8(this, 0x72, 0x20, pictureX0, y1, 1.0f, 1.0f);
+    func_001A90B8(this, 0x5E, 0x20, pictureX0, y1, 1.0f, 1.0f);
+    func_001A90B8(this, 0x73, 0x20, pictureX1, y0 - 1.0f, 1.0f, 1.0f);
+    func_001A90B8(this, 0x5D, 0x20, pictureX1, y0 - 1.0f, 1.0f, 1.0f);
+    func_001A90B8(this, 0x76, 0x20, pictureX2, y0, 1.0f, 1.0f);
+    func_001A90B8(this, 0x64, 0x20, pictureX2, y0 + 1.0f, 1.0f, 1.0f);
+    y0 -= shift;
+    func_001A90B8(this, 0x76, 0x20, pictureX2, y1, 1.0f, 1.0f);
+    func_001A90B8(this, 0x62, 0x20, pictureX2, y1 + 1.0f, 1.0f, 1.0f);
+    func_001A90B8(this, 0x6F, 0, pictureX1 + 22.0f, y1 - 6.0f, 1.0f, 1.0f);
+    func_001A90B8(this, 0x6E, 8, pictureX1 - 22.0f, y1 - 6.0f, 1.0f, 1.0f);
+    func_001A90B8(this, 0x74, 0x20, pictureX1, y1, 1.0f, 1.0f);
+    D_0028AD30.func_00176E38(shadow);
+    D_00295E90.func_0011ED18(0xE);
+    func_001A90B8(this, 0x60, 0x20, pictureX1 + 1.0f, y1, 1.0f, 1.0f);
+    D_0028AD30.func_00176E38(white);
+    D_00295E90.func_0011ED18(0xF);
+    func_001A90B8(this, 0x78, 0x20, pictureX1 - 10.0f, y1, 1.0f, 1.0f);
+    func_001A90B8(this, 0x79, 0x20, pictureX1 + 10.0f, y1, 1.0f, 1.0f);
+    y1 -= shift;
+    D_00295E90.func_0011ED18(0xD);
+    Unknown0EC->func_001A1368(textX0, y0, appText(0xC7));
+    Unknown0EC->func_001A1368(textX0, y1, appText(0xC0));
+    Unknown0EC->func_001A1368(190.0f, y0, appText(0xBF));
+    Unknown0EC->func_001A1368(190.0f, y1, appText(0xC3));
+    Unknown0EC->func_001A1368(textX2, y0, appText(0xBE));
+    Unknown0EC->func_001A1368(textX2, y1, appText(0xBD));
+    const char* start = D_002C5398;
+    const char* select = D_002C53A0;
+    Unknown0EC->func_001A1470(0.8f, pictureX0 - Unknown0EC->textExtent(start, 0, 0.8f) * 0.5f, y1 + 20.0f, start);
+    Unknown0EC->func_001A1470(0.8f, pictureX1 - Unknown0EC->textExtent(select, 0, 0.8f) * 0.5f, y0 + 20.0f, select);
+}
+#endif
 
-INCLUDE_ASM("ui/replayoverlay", func_001E4B18);
+INCLUDE_ASM("ui/replayoverlay", func_001E4B18__21cReplayControlOverlay);
+#ifdef SKIP_ASM
+// 95.5%: registers in the three loops.
+// The full list of the buttons: their pictures, their names, and the lines from the names to the buttons.
+void cReplayControlOverlay::func_001E4B18()
+{
+    if (!Moving && Target != Unknown41C) {
+        return;
+    }
+    tARGB lineColour(1.0f, 1.0f, 1.0f, 1.0f);
+    tARGB textColour(1.0f, 1.0f, 1.0f, 1.0f);
+    tARGB pictureColour(1.0f, 1.0f, 1.0f, 1.0f);
+    if (Unknown42C) {
+        lineColour = tARGB(0.2f, 0.8f, 0.8f, 0.8f);
+        textColour = tARGB(0.2f, 0.8f, 0.8f, 0.8f);
+        pictureColour = tARGB(0.2f, 0.8f, 0.8f, 0.8f);
+    }
+    D_00295E90.func_0011ED18(0xD);
+    D_00295E90.func_0011ED48(3);
+    float centre = 320.0f;
+    D_0028AD30.func_00176E38(pictureColour);
+    float top = UnknownF0 + 96.0f;
+    int i;
+    for (i = 0; i < 13; i++) {
+        D_00295E90.func_0011ED18(0xD);
+        func_001A90B8(this, D_002967E0[i].Picture2, 0x20, centre + D_002967E0[i].X + D_002967E0[i].OffsetX,
+                      top + D_002967E0[i].Y + D_002967E0[i].OffsetY, 1.0f, 1.0f);
+        D_00295E90.func_0011ED18(0xE);
+        func_001A90B8(this, D_002967E0[i].Picture, 0x20, centre + D_002967E0[i].X, top + D_002967E0[i].Y, 1.0f, 1.0f);
+    }
+    D_00295E90.func_0011ED18(0xD);
+    D_00295E90.func_0011ED48(3);
+    for (i = 0; i < 18; i++) {
+        float offset = Unknown0EC->textExtent(appText(D_00296950[i].Text), 0, 1.0f);
+        if (D_00296950[i].Align == 0) {
+            offset *= 0.5f;
+        } else if (D_00296950[i].Align == 1) {
+            offset = 0.0f;
+        }
+        D_0028AD30.func_00176E38(textColour);
+        float x = centre + D_00296950[i].X - offset;
+        float y = top + D_00296950[i].Y;
+        Unknown0EC->func_001A1368(x, y, appText(D_00296950[i].Text));
+    }
+    D_00295E90.func_0011ED48(3);
+    D_0028AD30.func_00176E38(lineColour);
+    for (i = 0; i < 18; i++) {
+        if (D_00296950[i].Length > 0.0f) {
+            float x;
+            float y;
+            float end;
+            if (D_00296950[i].Align == 0) {
+                x = centre + D_00296950[i].X;
+                y = top + D_00296950[i].Y + Unknown0EC->MaxCharHeight - 6.0f;
+                end = x + D_00296950[i].Length;
+                func_001A90B8(this, 0x69, 0x10, x, y, D_00296950[i].Length, 1.0f);
+            } else if (D_00296950[i].Align == 1) {
+                x = centre + D_00296950[i].X - 2.0f;
+                y = top + D_00296950[i].Y + Unknown0EC->MaxCharHeight * 0.3f;
+                end = x - D_00296950[i].Length;
+                func_001A90B8(this, 0x69, 8, x, y, D_00296950[i].Length, 1.0f);
+                if (D_00296950[i].Picture != -1) {
+                    float width = Unknown0EC->textExtent(appText(D_00296950[i].Text), 0, 1.0f);
+                    tUnknownPicture* picture = func_001A8DF8(this, D_00296950[i].Picture);
+                    float pictureX;
+                    float pictureY;
+                    if (D_00296950[i].Unknown1C == 0) {
+                        pictureX = centre + D_00296950[i].X + (width + 3.0f);
+                        pictureY = top + D_00296950[i].Y + 2.0f;
+                    } else {
+                        pictureX = centre + D_00296950[i].X + (width + 3.0f);
+                        pictureY = top + D_00296950[i].Y + Unknown0EC->MaxCharHeight * 0.5f - picture->Unknown0C * 0.5f;
+                    }
+                    func_001A90B8(this, D_00296950[i].Picture, D_00296950[i].Unknown1C, pictureX, pictureY, 0.4f, 0.4f);
+                }
+            } else {
+                x = centre + D_00296950[i].X + 4.0f;
+                y = top + D_00296950[i].Y + Unknown0EC->MaxCharHeight * 0.3f;
+                end = x + D_00296950[i].Length;
+                func_001A90B8(this, 0x69, 0, x, y, D_00296950[i].Length, 1.0f);
+                if (D_00296950[i].Picture != -1) {
+                    float width = Unknown0EC->textExtent(appText(D_00296950[i].Text), 0, 1.0f);
+                    tUnknownPicture* picture = func_001A8DF8(this, D_00296950[i].Picture);
+                    float pictureX;
+                    float pictureY;
+                    if (D_00296950[i].Unknown1C == 0) {
+                        pictureX = centre + D_00296950[i].X - (width + picture->Unknown08 * 0.4f + 3.0f);
+                        pictureY = top + D_00296950[i].Y + 4.0f;
+                    } else {
+                        pictureX = centre + D_00296950[i].X - (width + picture->Unknown0C * 0.4f + 3.0f);
+                        pictureY = top + D_00296950[i].Y + Unknown0EC->MaxCharHeight * 0.5f - picture->Unknown0C * 0.5f;
+                    }
+                    func_001A90B8(this, D_00296950[i].Picture, D_00296950[i].Unknown1C, pictureX, pictureY, 0.4f, 0.4f);
+                }
+            }
+            if (D_00296950[i].Drop != 0.0f) {
+                float drop = __builtin_fabsf(D_00296950[i].Drop);
+                if (D_00296950[i].Drop < 0.0f) {
+                    y += D_00296950[i].Drop;
+                    if (D_00296950[i].Align == 2) {
+                        func_001A90B8(this, 0x69, 0x11, end - 3.0f, y, drop, 1.0f);
+                    } else {
+                        func_001A90B8(this, 0x69, 0x10, end, y, drop, 1.0f);
+                    }
+                } else {
+                    func_001A90B8(this, 0x69, 0x10, end, y, drop, 1.0f);
+                }
+            }
+        }
+    }
+}
+#endif
 
 INCLUDE_ASM("ui/replayoverlay", __14cReplayOverlayi);
 #ifdef SKIP_ASM
