@@ -84,11 +84,11 @@ INCLUDE_ASM("render/ps2graphicsman", func_001C5310);
 
 INCLUDE_ASM("render/ps2graphicsman", func_001C5350);
 
-INCLUDE_ASM("render/ps2graphicsman", func_001C5358);
+INCLUDE_ASM("render/ps2graphicsman", func_001C5358__14cUnknown2913B0fffffff);
 
 INCLUDE_ASM("render/ps2graphicsman", func_001C5860__14cUnknown2913B0ffff);
 
-INCLUDE_ASM("render/ps2graphicsman", func_001C5918);
+INCLUDE_ASM("render/ps2graphicsman", func_001C5918__14cUnknown2913B0);
 
 INCLUDE_ASM("render/ps2graphicsman", func_001C59C0__14cUnknown2913B0ffffffffff);
 

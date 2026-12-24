@@ -15,6 +15,7 @@ struct tInstanceRecord; // object/counternode.h
 struct tUVScrollModel;  // object/railmannode.h: a world model
 struct tWorldMaterial;  // object/railmannode.h
 struct tSnowBoxData;    // visualfx/snowfall
+struct tRect;           // main/game.h
 
 // The draw state's matrices are copied with eight ld/sd pairs, as a plain structure is, where t4Matrix's own
 // assignment copies its rows with lq/sq. Descriptive name; the animation frames' tFrameMatrix
@@ -92,6 +93,8 @@ public:
     void func_001C4EF0();
     void func_001C4F10();
     void func_001C5198(int value, int one);
+    void func_001C5358(float x, float y, float w, float h, float zNear, float zFar, float fov);
+    void func_001C5918();
     void func_001C5860(float x, float y, float w, float h);
     void func_001C59C0(float x, float y, float w, float h, float zNear, float zFar, float left, float top, float right,
                        float bottom);
@@ -226,6 +229,18 @@ public:
     void func_001C2818(int value);
     void func_001C2828(int value);
     void func_001C2838(const tSnowBoxData& box);
+    // _Unknown/tu_001BF300's copies of the forwarders and of the view setters.
+    void func_001C0840(int value);
+    void func_001C0850(int layer);
+    void func_001C0860(int value, int value2, float f);
+    void func_001C0870(int value);
+    void func_001C0880(int value);
+    void func_001C08A0(float fov, float zNear, float zFar);
+    void func_001C08F8(float x, float y, float w, float h);
+    void func_001C0948();
+    void func_001C0890();
+    void func_001C0958(const tRect& rect);
+    tDrawMatrix* func_001C0980();
     // Descriptive name (an inline of the original, inferred): a flat view of a rectangle.
     void setOrtho(float left, float top, float right, float bottom, float zNear, float zFar)
     {
@@ -250,7 +265,7 @@ public:
         /* 0x10 */ float H;
         /* 0x14 */ float Unknown14;
         /* 0x18 */ float Unknown18;
-        /* 0x1C */ char Unknown1C[4];
+        /* 0x1C */ float Unknown1C; // the field of view
         /* 0x20 */ float Unknown20;
         /* 0x24 */ float Unknown24;
         /* 0x28 */ float Unknown28;
