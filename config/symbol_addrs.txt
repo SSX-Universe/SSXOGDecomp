@@ -345,6 +345,7 @@ func_0011BE88__21cAIUnknown3E0Part8020i = 0x0011BE88; // type:func tricky
 __13cAIUnknown3E4 = 0x0011C2F0; // type:func tricky
 func_0011C378__13cAIUnknown3E4 = 0x0011C378; // type:func tricky
 func_0011C400__13cAIUnknown3E4P8cBoarder = 0x0011C400; // type:func tricky
+func_0011C6F0__13cAIUnknown3E4 = 0x0011C6F0; // type:func
 func_0011CD10__13cAIUnknown3E0P8cBoarder = 0x0011CD10; // type:func tricky
 func_0011CDC0__13cAIUnknown3E0 = 0x0011CDC0; // type:func tricky
 func_0011CE48__13cAIUnknown3E0 = 0x0011CE48; // type:func tricky

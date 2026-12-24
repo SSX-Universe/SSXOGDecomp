@@ -91,14 +91,16 @@ void func_001BD888(tLightMats* mats, const t4Vector* a, const t4Vector* b, const
 // Descriptive helper: a vector against the matrix's rows, one component each (in line in func_00133C20).
 inline t4Vector operator*(const t4Vector& v, const t4Matrix& m)
 {
-    return t4Vector(v.Vector.X * m.Rows[0].Vector.X + v.Vector.Y * m.Rows[0].Vector.Y +
-                        v.Vector.Z * m.Rows[0].Vector.Z + v.Vector.W * m.Rows[0].Vector.W,
-                    v.Vector.X * m.Rows[1].Vector.X + v.Vector.Y * m.Rows[1].Vector.Y +
-                        v.Vector.Z * m.Rows[1].Vector.Z + v.Vector.W * m.Rows[1].Vector.W,
-                    v.Vector.X * m.Rows[2].Vector.X + v.Vector.Y * m.Rows[2].Vector.Y +
-                        v.Vector.Z * m.Rows[2].Vector.Z + v.Vector.W * m.Rows[2].Vector.W,
-                    v.Vector.X * m.Rows[3].Vector.X + v.Vector.Y * m.Rows[3].Vector.Y +
-                        v.Vector.Z * m.Rows[3].Vector.Z + v.Vector.W * m.Rows[3].Vector.W);
+    t4Vector result;
+    result.Vector.X = v.Vector.X * m.Rows[0].Vector.X + v.Vector.Y * m.Rows[0].Vector.Y +
+                      v.Vector.Z * m.Rows[0].Vector.Z + v.Vector.W * m.Rows[0].Vector.W;
+    result.Vector.Y = v.Vector.X * m.Rows[1].Vector.X + v.Vector.Y * m.Rows[1].Vector.Y +
+                      v.Vector.Z * m.Rows[1].Vector.Z + v.Vector.W * m.Rows[1].Vector.W;
+    result.Vector.Z = v.Vector.X * m.Rows[2].Vector.X + v.Vector.Y * m.Rows[2].Vector.Y +
+                      v.Vector.Z * m.Rows[2].Vector.Z + v.Vector.W * m.Rows[2].Vector.W;
+    result.Vector.W = v.Vector.X * m.Rows[3].Vector.X + v.Vector.Y * m.Rows[3].Vector.Y +
+                      v.Vector.Z * m.Rows[3].Vector.Z + v.Vector.W * m.Rows[3].Vector.W;
+    return result;
 }
 
 // The matrix's third row (a member of t4Matrix in SSX 3).
@@ -118,7 +120,7 @@ public:
     cAIUnknown3E4();
     void func_0011C378();
     void func_0011C400(cBoarder* boarder);
-    void func_00133C20();
+    void func_0011C6F0();
 
     /* 0x000 */ t4Vector Unknown000; // the four corners
     /* 0x010 */ t4Vector Unknown010;
@@ -1951,7 +1953,48 @@ void cAIUnknown3E4::func_0011C400(cBoarder* boarder)
 }
 #endif
 
-INCLUDE_ASM("ai/boarderrender", func_0011C6F0);
+INCLUDE_ASM("ai/boarderrender", func_0011C6F0__13cAIUnknown3E4);
+#ifdef SKIP_ASM
+// 91.0%: registers and the order inside the two matrix products; behaviour_diff is clean.
+// Draws the indicator: a strip through the four points, as wide on the screen at any distance within a range.
+void cAIUnknown3E4::func_0011C6F0()
+{
+    D_00295E90.func_0011ECD8(reinterpret_cast<int*>(D_002852F8.getGame()->Unknown7C_)[33], 1);
+    D_00295E90.func_0011ED28(0, 0, 0.08f);
+    D_00295E90.func_0011ED38(1);
+    D_00295E90.func_0011ED08(2, 0);
+    D_00295E90.func_0011ED48(3);
+    t4Matrix view = D_00295E90.Unknown3D4->matrix();
+    t4Vector seen = Unknown020 * view;
+    float size;
+    if (seen.Vector.Z <= 0.0f) {
+        size = 76.48759f;
+    } else if (seen.Vector.Z >= 31128.541f) {
+        size = 139.85631f;
+    } else {
+        size = seen.Vector.Z / 31128.541f * 63.36872f + 76.48759f;
+    }
+    t4Vector right(1.0f, 0.0f, 0.0f, 0.0f);
+    t4Vector side = right * view * size;
+    side.Vector.W = 0.0f;
+    t4Vector above(0.0f, 0.0f, 1.0f, 0.0f);
+    t4Vector up = above * view * Unknown24C;
+    up.Vector.W = 0.0f;
+    Unknown0C0[0].Position = Unknown000 - side + up;
+    Unknown0C0[1].Position = Unknown000 + side + up;
+    Unknown0C0[2].Position = Unknown010 - side + up;
+    Unknown0C0[3].Position = Unknown010 + side + up;
+    Unknown0C0[4].Position = Unknown020 - side + up;
+    Unknown0C0[5].Position = Unknown020 + side + up;
+    Unknown0C0[6].Position = Unknown030 - side + up;
+    Unknown0C0[7].Position = Unknown030 + side + up;
+    D_00295E90.func_0011ED68(8, Unknown0C0, 0);
+    D_00295E90.func_0011ED48(3);
+    D_00295E90.func_0011ED28(0, 2, 0.08f);
+    D_00295E90.func_0011ED38(0);
+    D_00295E90.func_0011ED08(0, 0);
+}
+#endif
 
 INCLUDE_ASM("ai/boarderrender", func_0011CD10__13cAIUnknown3E0P8cBoarder);
 #ifdef SKIP_ASM
