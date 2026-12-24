@@ -156,6 +156,7 @@ extern "C" int func_0021C970(cObjUnknown346488* table, const t4Vector& position,
                                 *reinterpret_cast<const t3Vector*>(segment + 0x68), position, 300.0f)) {
                         continue;
                     }
+                    ASSERT((reinterpret_cast<unsigned int>(segment) & 0xF) == 0);
                     const t4Matrix& curve = *reinterpret_cast<const t4Matrix*>(segment);
                     t4Vector low = curve * t4Vector(0.0f, 0.0f, 0.0f, 1.0f);
                     float lowValue = low * direction - along;
@@ -174,6 +175,8 @@ extern "C" int func_0021C970(cObjUnknown346488* table, const t4Vector& position,
                                     lowT = midT;
                                     low = mid;
                                 } else {
+                                    ASSERT((midValue < 0.1f && 0.0f < lowValue) ||
+                                           (lowValue < 0.1f && 0.0f < midValue));
                                     highValue = midValue;
                                     highT = midT;
                                     high = mid;
