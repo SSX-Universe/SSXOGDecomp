@@ -213,6 +213,8 @@ void cAI::func_00100130()
 
 INCLUDE_ASM("ai/ai", func_00100208__3cAI);
 #ifdef SKIP_ASM
+// 90.7%: input.h's cInput is 0x2C8 bytes and this one is 0x200 (vtable at 0x1FC); the member addresses kept on the
+// stack are stored in another order.
 void cAI::func_00100208()
 {
     Unknown7C = Unknown80 = Unknown84 = Unknown88 = 0;
@@ -289,6 +291,7 @@ void cAI::func_00100570()
 
 INCLUDE_ASM("ai/ai", func_001006F0__3cAIii);
 #ifdef SKIP_ASM
+// 94.7%: shape read from the assembly, the differing rows not worked through.
 void cAI::func_001006F0(int load, int restart)
 {
     D_002852F8.getGame()->Unknown38->func_001A31C0();
@@ -457,6 +460,7 @@ void cAI::func_00100E60()
 
 INCLUDE_ASM("ai/ai", func_00100E90__3cAIi);
 #ifdef SKIP_ASM
+// 94.7%: the loop and switch agree; registers and the order of a few instructions differ.
 void cAI::func_00100E90(int arg)
 {
     tRaceSettingsAll& settings = raceSettings(D_0027A598);
@@ -539,6 +543,8 @@ void cAI::setAIState(tAIState state)
 
 INCLUDE_ASM("ai/ai", forceAIState__3cAI8tAIState);
 #ifdef SKIP_ASM
+// 98.3%: only the handler address and the value differ in two registers of the first case (the rest of the rows are
+// data names).
 void cAI::forceAIState(tAIState state)
 {
     switch (state) {
@@ -671,6 +677,7 @@ void cAI::func_00101488()
 
 INCLUDE_ASM("ai/ai", func_001014F0__3cAIi);
 #ifdef SKIP_ASM
+// 96.1%: s0/s1 are swapped (retail keeps the manager in s0) and the loader pointer is taken one instruction later.
 void cAI::func_001014F0(int arg)
 {
     if (!Unknown4F8) {
@@ -732,6 +739,8 @@ void cAI::func_001014F0(int arg)
 
 INCLUDE_ASM("ai/ai", func_00101730__15cPreRaceHandlerR3cAI);
 #ifdef SKIP_ASM
+// 44.7%: retail tests mode 4's three results and mode 2's and 3's players as separate branches; here the compiler
+// merges them.
 void cPreRaceHandler::func_00101730(cAI& ai)
 {
     tAIUnknownTable* table = &D_0027A598;
@@ -807,6 +816,7 @@ void cPreRaceHandler::OnGainState(cAI& ai)
 
 INCLUDE_ASM("ai/ai", OnUpdate__15cPreRaceHandlerR3cAI);
 #ifdef SKIP_ASM
+// 89.0%: the pad index and the pressed flag trade s1 and s2, and s7 and s8.
 void cPreRaceHandler::OnUpdate(cAI& ai)
 {
     int mirrored = 0;
@@ -815,8 +825,9 @@ void cPreRaceHandler::OnUpdate(cAI& ai)
     }
     ai.func_001014F0(mirrored);
     int done = func_0015DA60(gameCamera()) ^ 1;
+    int i = 0;
     int pressed = 0;
-    for (int i = 0; i < D_00285290.NumPads; i++) {
+    for (; i < D_00285290.NumPads; i++) {
         if (ai.func_00100528(i) && D_00285290.func_001826E0(i)) {
             cPadDevice* pad = D_00285290.GetPad(i);
             int buttons = pad->Unknown0C & ~pad->Unknown08;
@@ -905,6 +916,7 @@ void cPreRaceHandler::func_00101D28(cAI& ai)
 
 INCLUDE_ASM("ai/ai", func_00101D88__15cPreRaceHandlerR3cAI);
 #ifdef SKIP_ASM
+// 96.6%: retail computes &Names[1] (addiu 4) and keeps the set number in v0, not v1.
 void cPreRaceHandler::func_00101D88(cAI& ai)
 {
     if (ai.UnknownE0) {
@@ -931,6 +943,7 @@ void cPreRaceHandler::func_00101E30(cAI& ai)
 
 INCLUDE_ASM("ai/ai", func_00101EA8__15cPreRaceHandlerR3cAI);
 #ifdef SKIP_ASM
+// 94.7%: one extra nop before the call in the riders' loop and after it.
 void cPreRaceHandler::func_00101EA8(cAI& ai)
 {
     if (Unknown08) {
@@ -1094,9 +1107,11 @@ void cRaceHandler::OnGainState(cAI& ai)
 
 INCLUDE_ASM("ai/ai", OnUpdate__12cRaceHandlerR3cAI);
 #ifdef SKIP_ASM
+// 93.6%: one more saved register than retail.
 void cRaceHandler::OnUpdate(cAI& ai)
 {
-    for (int i = 0; i < ai.Unknown88; i++) {
+    int i;
+    for (i = 0; i < ai.Unknown88; i++) {
         ai.Boarders[i]->func_00107DB8();
     }
     func_00103DF8(this, ai);
@@ -1107,7 +1122,7 @@ void cRaceHandler::OnUpdate(cAI& ai)
         int racing = 0;
         if (expired) {
             ai.Unknown08 = 0.0f;
-            for (int i = 0; i < ai.Unknown88; i++) {
+            for (i = 0; i < ai.Unknown88; i++) {
                 if (!(ai.Boarders[i]->Unknown418 >= 0)) {
                     racing = 1;
                 }
@@ -1123,11 +1138,11 @@ void cRaceHandler::OnUpdate(cAI& ai)
     if (!D_002852F8.getGame()->LessonMan) {
         int finished = 1;
         if (ai.Unknown7C > 0) {
-            for (int i = 0; i < ai.Unknown7C && finished; i++) {
+            for (i = 0; i < ai.Unknown7C && finished; i++) {
                 finished = ai.Unknown8C[i]->func_0010A100();
             }
         } else {
-            for (int i = 0; i < ai.Unknown88 && finished; i++) {
+            for (i = 0; i < ai.Unknown88 && finished; i++) {
                 finished = ai.Boarders[i]->func_0010A100();
             }
         }
@@ -1148,14 +1163,13 @@ void cAI::func_00102778()
     }
     for (int i = 0; i < Unknown7C; i++) {
         cPlayer* player = Unknown8C[i];
-        cInput* input = player->Unknown870;
-        if (func_00181688(input, 0x20)) {
+        if (func_00181688(player->Unknown870, 0x20)) {
             D_002C56E8->func_001FC4C0();
             func_0015F100(player->func_001093E8());
-        } else if (UnknownE4[i] && func_00181638(input, 0x21)) {
+        } else if (UnknownE4[i] && func_00181638(player->Unknown870, 0x21)) {
             func_0015F170(player->func_001093E8(), 1);
         } else {
-            UnknownE4[i] = func_00181688(input, 0x21);
+            UnknownE4[i] = func_00181688(player->Unknown870, 0x21);
             func_0015F170(player->func_001093E8(), 0);
         }
     }
@@ -1172,6 +1186,8 @@ INCLUDE_ASM("ai/ai", func_001028F8__3cAI);
 
 INCLUDE_ASM("ai/ai", func_00102908__15cEndRaceHandlerR3cAI);
 #ifdef SKIP_ASM
+// 88.8%: retail keeps a constant 1 in s3 and loads Unknown500 before the call of func_00104FA8: the assertions here
+// are guesses.
 void cEndRaceHandler::func_00102908(cAI& ai)
 {
     D_002C56E8->BANK_UnLoad(5);
@@ -1247,6 +1263,7 @@ void cEndRaceHandler::func_00102AF8(cAI& ai)
 
 INCLUDE_ASM("ai/ai", OnGainState__15cEndRaceHandlerR3cAI);
 #ifdef SKIP_ASM
+// 86.8%: read from the assembly; the result's switch and the loop over the table are not the same shape.
 void cEndRaceHandler::OnGainState(cAI& ai)
 {
     func_00103DB8(this, ai);
@@ -1331,6 +1348,7 @@ void cEndRaceHandler::OnGainState(cAI& ai)
 
 INCLUDE_ASM("ai/ai", OnUpdate__15cEndRaceHandlerR3cAI);
 #ifdef SKIP_ASM
+// 98.4%: the step is held in v1 where retail keeps it in s0, and loaded before the time.
 void cEndRaceHandler::OnUpdate(cAI& ai)
 {
     tEndRaceStep step = Unknown04;
@@ -1421,6 +1439,8 @@ void cPostAI::update()
 
 INCLUDE_ASM("ai/ai", func_001032D0__7cPostAI);
 #ifdef SKIP_ASM
+// 85.0%: retail tests the loaded flag twice with the first jump threaded (bnez, beqz); here the second test is
+// reloaded.
 void cPostAI::func_001032D0()
 {
     for (int i = 0; i < D_002852F8.getGame()->Unknown1C->getNumRiders(); i++) {
