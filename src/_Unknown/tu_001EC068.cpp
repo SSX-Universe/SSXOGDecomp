@@ -3,6 +3,7 @@
 #include "bxassert.h"
 #include "math/matrix.h"
 #include "math/vector.h"
+#include "render/unknown295e90.h"
 #include "string.h"
 
 // Placeholder classes: only the members these functions use. Descriptive names throughout.
@@ -119,6 +120,7 @@ struct tUnknown1EE3E8 : tUnknown1EF740 {
     void func_001EE798(int slot);
     void func_001EEE30();
     void func_001EE480();
+    void func_001EE960(const char* data, void* object);
     void func_001EE6C0(char* data);
     void func_001EE7D8(char* data);
     void func_001EEAB0(int index);
@@ -238,12 +240,44 @@ struct tUnknown1EBC68Header;
 struct tUnknown1EBC48 {
     char* func_001EBC48(int size);
 };
+struct tUnknown1EDBA8Entry;
+struct tUnknown1EDBA8Header {
+    char Unknown00[0x28];
+    short NumEntries;
+};
 struct tUnknown1EBC68 { // tu_001EB0E0: what an owner's items are
     void func_001EBD88(int arg);
+    void func_001EDBA8();
+    char Unknown00[0x18];
+    tUnknown1EDBA8Header* Header;
+    char Unknown1C[0x10];
+    tUnknown1EDBA8Entry* Entries;
     void func_001EBC68(const tUnknown1EBC68Header* header, const void* data);
     void func_001EBF28(const float* scale);
 };
 void func_001EAE80(int pool);
+extern "C" {
+void func_001D39E8(void* list, unsigned long* start, unsigned long* end, int unknown);
+void func_001C1A88(void* object, unsigned long** vifPtr);
+extern char D_00001878[]; // VU1 programs, by their addresses in micro memory
+extern char D_000018B8[];
+extern char D_00001A70[];
+extern char D_00001C70[];
+}
+static inline unsigned long programCall(const char* program)
+{
+    return static_cast<unsigned long>((reinterpret_cast<unsigned int>(program) >> 3) | 0x14000000) << 32;
+}
+// An entry of a model (the same record as tu_001EB0E0's tUnknown1EBB68).
+struct tUnknown1EDBA8Entry {
+    int Flags;
+    int Texture;
+    int Unknown08;
+    int Unknown0C;
+    unsigned long* Unknown10;
+    int Unknown14;
+    unsigned long* Unknown18;
+};
 extern "C" int func_0025BE30(const char* a, const char* b, int length);
 extern "C" {
 void func_001EC180(tUnknown1EF560* item, int arg);
@@ -307,7 +341,43 @@ void tUnknown1EF560Owner::func_001EDB88(int arg)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", func_001EDBA8);
+INCLUDE_ASM("_Unknown/tu_001EC068", func_001EDBA8__14tUnknown1EBC68);
+#ifdef SKIP_ASM
+// 46%: the same packets; retail holds the two packet words and the draw state's members in saved registers
+void tUnknown1EBC68::func_001EDBA8()
+{
+    unsigned long second = programCall(D_00001A70);
+    unsigned long first = programCall(D_00001C70);
+    void* list = D_002913B0.Unknown08;
+    D_002913B0.func_001C5048(-1, 1);
+    for (int i = 0; i < Header->NumEntries; i++) {
+        tUnknown1EDBA8Entry* entry = &Entries[i];
+        if (entry->Flags & 0x10) {
+            if (entry->Flags & 1) {
+                unsigned long* tail = entry->Unknown10;
+                tail[1] = first;
+                tail[0] = 0;
+                unsigned long* start = D_002913B0.VifPtr;
+                D_002913B0.VifPtr = start + 4;
+                start[1] = 0;
+                start[0] = static_cast<unsigned long>(static_cast<unsigned int>(entry->Unknown0C)) << 32 | 0x50000000;
+                func_001D39E8(list, start, start + 2, 1);
+            }
+            entry = &Entries[i];
+            if (entry->Flags & 2) {
+                unsigned long* tail = entry->Unknown18;
+                tail[1] = second;
+                tail[0] = 0;
+                unsigned long* start = D_002913B0.VifPtr;
+                D_002913B0.VifPtr = start + 4;
+                start[1] = 0;
+                start[0] = static_cast<unsigned long>(static_cast<unsigned int>(entry->Unknown14)) << 32 | 0x50000000;
+                func_001D39E8(list, start, start + 2, 1);
+            }
+        }
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001EC068", func_001EDD38);
 
@@ -623,8 +693,88 @@ void tUnknown1EE3E8::func_001EE798(int slot)
 #endif
 
 INCLUDE_ASM("_Unknown/tu_001EC068", func_001EE7D8__14tUnknown1EE3E8Pc);
+#ifdef SKIP_ASM
+// 65%: the same packet; retail keeps the VifPtr address in a register through the loop
+// Sends the particles' matrices to VU1.
+void tUnknown1EE3E8::func_001EE7D8(char* data)
+{
+    unsigned long* start = D_002913B0.VifPtr;
+    start[0] = 0x6000006D;
+    start[2] = 0x1100000000000000;
+    start[3] = 0x6C6B000700000000;
+    start[1] = 0;
+    const unsigned long* net = reinterpret_cast<const unsigned long*>(reinterpret_cast<char*>(&D_002913B0) + 0x13D0);
+    start[4] = net[0];
+    start[5] = net[1];
+    start[6] = net[2];
+    start[7] = net[3];
+    start[8] = net[4];
+    start[9] = net[5];
+    start[10] = net[8];
+    start[11] = net[9];
+    start[12] = net[10];
+    start[13] = net[11];
+    start[14] = net[12];
+    start[15] = net[13];
+    start[16] = net[14];
+    start[17] = net[15];
+    D_002913B0.VifPtr = start + 18;
+    const unsigned long* src = reinterpret_cast<const unsigned long*>(data);
+    for (int i = 0; i < 25; i++) {
+        unsigned long* out = D_002913B0.VifPtr;
+        out[0] = src[0];
+        out[1] = src[1];
+        out[2] = src[2];
+        out[3] = src[3];
+        out[4] = src[4];
+        out[5] = src[5];
+        out[6] = src[6];
+        out[7] = src[7];
+        src += 8;
+        D_002913B0.VifPtr = out + 8;
+    }
+    unsigned long* end = D_002913B0.VifPtr;
+    D_002913B0.VifPtr = end + 2;
+    end[1] = programCall(D_00001878);
+    end[0] = 0;
+    D_002913B0.func_001CB238(8, reinterpret_cast<int>(start));
+}
+#endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", func_001EE960);
+INCLUDE_ASM("_Unknown/tu_001EC068", func_001EE960__14tUnknown1EE3E8PCcPv);
+#ifdef SKIP_ASM
+// 65%: as func_001EE7D8
+void tUnknown1EE3E8::func_001EE960(const char* data, void* object)
+{
+    unsigned long* first = D_002913B0.VifPtr;
+    func_001C1A88(object, &D_002913B0.VifPtr);
+    unsigned long* start = D_002913B0.VifPtr;
+    start[0] = 0x60000066;
+    start[2] = 0x1100000000000000;
+    start[3] = 0x6C64000E00000000;
+    start[1] = 0;
+    D_002913B0.VifPtr = start + 4;
+    const unsigned long* src = reinterpret_cast<const unsigned long*>(data);
+    for (int i = 0; i < 25; i++) {
+        unsigned long* out = D_002913B0.VifPtr;
+        out[0] = src[0];
+        out[1] = src[1];
+        out[2] = src[2];
+        out[3] = src[3];
+        out[4] = src[4];
+        out[5] = src[5];
+        out[6] = src[6];
+        out[7] = src[7];
+        src += 8;
+        D_002913B0.VifPtr = out + 8;
+    }
+    unsigned long* end = D_002913B0.VifPtr;
+    D_002913B0.VifPtr = end + 2;
+    end[1] = programCall(D_000018B8);
+    end[0] = 0;
+    D_002913B0.func_001CB238(9, reinterpret_cast<int>(first));
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001EC068", func_001EEAB0__14tUnknown1EE3E8i);
 #ifdef SKIP_ASM
