@@ -8,13 +8,14 @@
 #include "realmem.h"
 #include "render/unknown295e90.h"
 #include "replay/replay.h"
+#include "sound/bxaudio.h"
+#include "util/debugmenu.h"
 #include "string.h"
 #include "util/menu.h"
 
 // The running game (SSX Tricky's _Unknown/tu_0017E0F8), written from this game's code.
 
 extern cMenuSys D_0028ABE0;
-void func_00188F68(cGame* game);
 
 // The options in the game's data (SSX Tricky's D_0032B390; main/gamedata there). Only what is used here.
 struct tUnknown27A598Options {
@@ -29,6 +30,7 @@ struct tUnknown27A598 {
     /* 0x004 */ tUnknown27A598Options Options;
     /* 0x768 */ char Unknown768[0xEFC];
     /* 0x1664 */ int Unknown1664; // set when an option changes
+    /* 0x1668 */ int Unknown1668;
 
     tUnknown27A598Options* getOptions() { return &Options; } // descriptive name
 };
@@ -38,6 +40,64 @@ extern "C" {
 int func_001A3260(cOverlayMan* overlays); // not named yet, in a unit that is not split
 void func_0015F258(cBxCamera* camera);
 }
+
+// What the function at 0x188F68's neighbours read of a rider (the class in ai/boarder.h has not this game's layout).
+struct tUnknownRider {
+    /* 0x0000 */ char Unknown0000[0x9C];
+    /* 0x009C */ int Unknown9C; // the place
+    /* 0x00A0 */ char Unknown00A0[0x2A8];
+    /* 0x0348 */ int Unknown0348;
+    /* 0x034C */ char Unknown034C[0x44];
+    /* 0x0390 */ int Unknown390; // the id
+    /* 0x0394 */ char Unknown0394[0x7FDC];
+    /* 0x8370 */ struct tScore {
+        char Unknown000[0xD0];
+        int Unknown0D0; // the score
+    } Unknown8370;
+
+    tScore& getScore() { return Unknown8370; } // descriptive name
+};
+// The classes of the two camera objects, as far as their destructors go (their vtable pointers follow their data).
+class cUnknownCameraBase {
+public:
+    char Unknown000[0xF9C];
+    virtual ~cUnknownCameraBase();
+};
+class cUnknownCamControlBase {
+public:
+    char Unknown0[0x8];
+    virtual ~cUnknownCamControlBase();
+};
+
+extern "C" {
+// Not named yet, in units that are not split.
+void func_001839D0(cApplication* application, int value);
+void func_0015B980(cBxCamera* camera);
+void func_0015DAC8(cBxCamera* camera);
+void func_0015C980();
+void func_0012FDC8(cLessonMan* lessons);
+void func_00104920(cAIWorld* world);
+void func_00104020(cAIWorld* world);
+void func_001FA9F0(cBXAudio* audio);
+void func_00156E40(tUnknown27A598* data);
+void func_001FCDF0(cBXAudio* audio);
+void func_001FD358(cBXAudio* audio);
+void func_001A32E0(cOverlayMan* overlays, int value);
+void func_001A32B0(cOverlayMan* overlays, int id, int value);
+void* func_001A36E8(cOverlayMan* overlays);
+void func_001E5608(void* object, int value);
+void func_00147088(void* object);
+}
+struct tUnknown27B810 {
+    char Unknown000[0x278];
+    int Unknown278; // the game's mode
+};
+extern tUnknown27B810 D_0027B810;
+extern char D_002795B8[];
+extern int D_00285A80[11]; // the buckets updated each frame, then merged, and those updated while paused
+extern int D_00285AB0[3];
+extern int D_002C4E40[1];
+extern float D_0028AD40[];
 
 // Three empty classes of the file whose deleting destructors are at its tail (unnamed).
 class cUnknown18A190 {
@@ -79,6 +139,16 @@ INCLUDE_ASM("_Unknown/tu_00186EC8", func_00186EC8);
 INCLUDE_ASM("_Unknown/tu_00186EC8", func_00187A38);
 
 INCLUDE_ASM("_Unknown/tu_00186EC8", func_00187CE8__5cGame);
+#ifdef SKIP_ASM
+bool cGame::func_00187CE8()
+{
+    bool paused = false;
+    if (Unknown48 || D_0028ABE0.isActive() || (Unknown40 && Unknown40->isPauseAI()) || func_001A3260(Unknown38)) {
+        paused = true;
+    }
+    return paused;
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00186EC8", func_00187D68__5cGame);
 #ifdef SKIP_ASM
@@ -142,7 +212,32 @@ void cGame::func_001880A0(int value)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00186EC8", func_001880F0);
+INCLUDE_ASM("_Unknown/tu_00186EC8", func_001880F0__5cGamei);
+#ifdef SKIP_ASM
+// Whether the rider with this id is the one to follow (SSX Tricky's func_0017F1F0).
+bool cGame::func_001880F0(int id)
+{
+    if (D_002852F8.getGame()->Unknown40 && D_002852F8.getGame()->Unknown40->isPlayback()) {
+        for (int i = 0; i < D_002852F8.getGame()->Unknown1C->Unknown88; i++) {
+            if (D_002852F8.getGame()->Unknown40->func_00198A28(D_002852F8.getGame()->func_00189B78(i)) &&
+                reinterpret_cast<tUnknownRider*>(D_002852F8.getGame()->func_00189B78(i))->Unknown390 == id) {
+                return true;
+            }
+        }
+        return false;
+    }
+    int best = 0;
+    int bestValue = 30000;
+    for (int i = 0; i < Unknown298; i++) {
+        tUnknownRider* rider = reinterpret_cast<tUnknownRider*>(func_00181D40(i)->Unknown14);
+        if (rider->Unknown9C < bestValue) {
+            best = rider->Unknown390;
+            bestValue = rider->Unknown9C;
+        }
+    }
+    return id == best;
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00186EC8", func_00188208__5cGame);
 #ifdef SKIP_ASM
@@ -158,21 +253,144 @@ INCLUDE_ASM("_Unknown/tu_00186EC8", func_00188270);
 
 INCLUDE_ASM("_Unknown/tu_00186EC8", func_00188D40);
 
-INCLUDE_ASM("_Unknown/tu_00186EC8", func_00188ED0);
+INCLUDE_ASM("_Unknown/tu_00186EC8", func_00188ED0__5cGame);
+#ifdef SKIP_ASM
+// Deletes the cameras.
+void cGame::func_00188ED0()
+{
+    for (int i = 0; i < Unknown298; i++) {
+        delete reinterpret_cast<cUnknownCameraBase*>(func_00181D40(i)->Unknown10);
+    }
+    delete reinterpret_cast<cUnknownCamControlBase*>(CamControl);
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00186EC8", func_00188F68__FP5cGame);
+#ifdef SKIP_ASM
+// Divides the screen between the views.
+void func_00188F68(cGame* game)
+{
+    int width = D_002913B0.Unknown240;
+    int height = D_002913B0.Unknown244;
+    switch (game->Unknown298) {
+    case 1:
+        game->func_00181D40(0)->Window = tRect(0, 0, width, height);
+        break;
+    case 2:
+        if (game->Unknown29C) {
+            game->func_00181D40(0)->Window = tRect(0, 0, width / 2 - 2, height);
+            game->func_00181D40(1)->Window = tRect(width / 2 + 2, 0, width / 2 - 2, height);
+        } else {
+            game->func_00181D40(0)->Window = tRect(0, 0, width, height / 2 - 2);
+            game->func_00181D40(1)->Window = tRect(0, height / 2 + 2, width, height / 2 - 2);
+        }
+        break;
+    }
+}
+#endif
 
-INCLUDE_ASM("_Unknown/tu_00186EC8", func_001890D0);
+INCLUDE_ASM("_Unknown/tu_00186EC8", func_001890D0__5cGame);
 
-INCLUDE_ASM("_Unknown/tu_00186EC8", func_00189350);
+INCLUDE_ASM("_Unknown/tu_00186EC8", func_00189350__5cGame);
+#ifdef SKIP_ASM
+// The view of the leading rider (SSX Tricky's func_00180760).
+int cGame::func_00189350()
+{
+    int leader = -1;
+    if (D_0027B810.Unknown278 == 5 || D_0027B810.Unknown278 == 3) {
+        float best = 0.0f;
+        for (int i = 0; i < Unknown298; i++) {
+            float score = reinterpret_cast<tUnknownRider*>(func_00181D40(i)->Unknown14)->getScore().Unknown0D0;
+            if (best < score || leader == -1) {
+                best = score;
+                leader = i;
+            }
+        }
+    } else {
+        float best = 0.0f;
+        for (int i = 0; i < Unknown298; i++) {
+            float value = reinterpret_cast<tUnknownRider*>(func_00181D40(i)->Unknown14)->Unknown0348;
+            if (value < best || leader == -1) {
+                best = value;
+                leader = i;
+            }
+        }
+    }
+    return leader;
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00186EC8", func_00189438);
 
 INCLUDE_ASM("_Unknown/tu_00186EC8", func_00189640__5cGame);
+#ifdef SKIP_ASM
+// Restarts the race.
+void cGame::func_00189640()
+{
+    func_001839D0(&D_002852F8, 0);
+    func_001890D0();
+    for (int i = 0; i < Unknown294; i++) {
+        func_0015B980(func_00181D40(i)->Unknown10);
+    }
+    func_0015DAC8(func_00181D40(0)->Unknown10);
+    func_0015C980();
+    if (Unknown40) {
+        Unknown40->reset();
+    }
+    if (LessonMan) {
+        func_0012FDC8(LessonMan);
+    }
+    Unknown1C->func_001114D0();
+    func_00104920(Unknown14);
+    func_001FA9F0(D_002C56E8);
+    func_001839D0(&D_002852F8, 1);
+}
+#endif
 
-INCLUDE_ASM("_Unknown/tu_00186EC8", func_00189730);
+INCLUDE_ASM("_Unknown/tu_00186EC8", func_00189730__5cGame);
+#ifdef SKIP_ASM
+void cGame::func_00189730()
+{
+    func_001839D0(&D_002852F8, 0);
+    func_001890D0();
+    for (int i = 0; i < Unknown294; i++) {
+        func_0015B980(func_00181D40(i)->Unknown10);
+    }
+    func_0015DAC8(func_00181D40(0)->Unknown10);
+    func_0015C980();
+    if (Unknown40) {
+        Unknown40->reset();
+    }
+    if (LessonMan) {
+        func_0012FDC8(LessonMan);
+    }
+    Unknown1C->func_00111560();
+    func_00104920(Unknown14);
+    func_001FA9F0(D_002C56E8);
+    func_001839D0(&D_002852F8, 1);
+}
+#endif
 
-INCLUDE_ASM("_Unknown/tu_00186EC8", func_00189820);
+INCLUDE_ASM("_Unknown/tu_00186EC8", func_00189820__5cGame);
+#ifdef SKIP_ASM
+void cGame::func_00189820()
+{
+    DebugMenu->func_0018CF28();
+    Unknown1C->func_00111108(1, 0);
+    func_00104020(Unknown14);
+    if (Unknown40) {
+        func_00156E40(&D_0027A598);
+        if (Unknown40->Loaded) {
+            func_001FCDF0(D_002C56E8);
+            func_001FD358(D_002C56E8);
+            func_001A32E0(Unknown38, D_0027A598.Unknown1668);
+            func_001A32B0(Unknown38, 9, -1);
+            func_001E5608(func_001A36E8(Unknown38), 1);
+            func_00147088(D_002795B8);
+        }
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00186EC8", func_00189900);
 
@@ -197,11 +415,39 @@ cBoarder* cGame::func_00189B78(int index)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00186EC8", func_00189BA8);
+INCLUDE_ASM("_Unknown/tu_00186EC8", func_00189BA8__5cGame);
+#ifdef SKIP_ASM
+// Updates the buckets (SSX Tricky's func_001814C0).
+void cGame::func_00189BA8()
+{
+    if (func_00187CE8()) {
+        for (int i = 0; i < 3; i++) {
+            gBucketMan.updateBucket(D_00285AB0[i]);
+        }
+    } else {
+        for (int i = 0; i < 11; i++) {
+            gBucketMan.updateBucket(D_00285A80[i]);
+        }
+        for (int i = 0; i < 1; i++) {
+            gBucketMan.mergeBucket(D_002C4E40[i]);
+        }
+        gBucketMan.updateBucket(12);
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00186EC8", func_00189C70);
 
-INCLUDE_ASM("_Unknown/tu_00186EC8", func_00189E40);
+INCLUDE_ASM("_Unknown/tu_00186EC8", func_00189E40__Fv);
+#ifdef SKIP_ASM
+// SSX Tricky's func_001818C0.
+void func_00189E40()
+{
+    D_00295E90.Unknown3D4->identity();
+    D_002913B0.setView(*D_00295E90.Unknown3D4);
+    D_0028AD40[0] = 0.002f;
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00186EC8", func_00189EF0);
 

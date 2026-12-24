@@ -163,6 +163,8 @@ public:
 
 class cCamControl;
 class cDebugMenu;
+class cGame;
+void func_00188F68(cGame* game); // divides the screen between the views
 
 class cGame : public cGameState {
 public:
@@ -178,6 +180,13 @@ public:
     bool func_00188090(); // the split screen's direction option
     void func_001880A0(int value);
     void func_00188208(); // updates the views' cameras
+    bool func_001880F0(int id); // whether the rider with this id is the one to follow
+    void func_00188ED0(); // deletes the cameras
+    void func_001890D0();
+    int func_00189350(); // the view of the leading rider
+    void func_00189730();
+    void func_00189820();
+    void func_00189BA8(); // updates the buckets
     void func_00189640(); // restarts the race (SSX Tricky's func_00180A10)
     bool func_00187CE8(); // true while the nodes must not update (the menu system is active, ...)
     void func_00180A10();
