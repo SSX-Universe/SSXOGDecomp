@@ -12,6 +12,8 @@
 #include "ui/replayoverlay.h"
 #include "ui/overlaytextcolours.h"
 #include "render/font.h"
+#include "sound/bxaudio.h"
+#include "util/menu.h"
 extern "C" {
 }
 #include "realmem.h"
@@ -269,6 +271,22 @@ void cReplayControlOverlay::func_001E3C60(int value)
 INCLUDE_ASM("ui/replayoverlay", func_001E3C80);
 
 INCLUDE_ASM("ui/replayoverlay", func_001E4340);
+#ifdef SKIP_ASM
+// 98.7%: one instruction longer
+// Descriptive name: a flat 512 by 448 view pushed over the current one, its matrix the identity (checked against the
+// assembly).
+extern "C" void func_001E4340()
+{
+    ASSERT(D_00295E90.View < 3);
+    cUnknown295E90::tView* view = &D_00295E90.Views[D_00295E90.View];
+    view[1] = view[0];
+    D_00295E90.View++;
+    D_00295E90.setOrtho(0.0f, 0.0f, 512.0f, 448.0f, 0.0f, 1000.0f);
+    D_00295E90.Unknown3D4->identity();
+    D_002913B0.Unknown12E0 = *D_00295E90.Unknown3D4;
+    D_002913B0.Unknown13C0 = 0;
+}
+#endif
 
 INCLUDE_ASM("ui/replayoverlay", func_001E44F8__21cReplayControlOverlay);
 #ifdef SKIP_ASM
@@ -361,6 +379,96 @@ void cReplayOverlay::func_001B7178(int arg)
 #endif
 
 INCLUDE_ASM("ui/replayoverlay", func_001E5608__14cReplayOverlayi);
+#ifdef SKIP_ASM
+void func_0015C970();
+extern cMenuSys D_0028ABE0;
+// Descriptive name: the camera the view at index follows (cGame's Views[index] at 0xA0).
+static inline cBxCamera* replayViewCamera(cGame* game, int index)
+{
+    return *reinterpret_cast<cBxCamera**>(reinterpret_cast<char*>(game) + index * 0x80 + 0xA0);
+}
+// 84.0%: 12 bytes shorter; registers, and retail shares the case tails differently
+// Goes to another state: leaving the replay's screens, playing it again, or asking whether to quit (checked against
+// the assembly).
+void cReplayOverlay::func_001E5608(int state)
+{
+    cBackdropOverlay& backdrop = *this;
+    switch (state) {
+    case 3:
+        backdrop.SetUnknown04(false, false);
+        static_cast<cReplayControlOverlay*>(D_002852F8.getGame()->Unknown38->func_001A3748())->Unknown42C = 0;
+        static_cast<cReplayControlOverlay*>(D_002852F8.getGame()->Unknown38->func_001A3748())->Unknown428 = 0;
+        D_002C56E8->ResumeAudio();
+        state = 1;
+        break;
+    case 1:
+        cMCOverlayManager::Unknown04 = 1;
+        backdrop.SetUnknown04(false, false);
+        func_0015F700(1, 0);
+        func_0015DAC8(reinterpret_cast<cBxCamera**>(D_002852F8.getGame())[0xA0 / 4]);
+        if (D_002852F8.getGame()->Unknown40->Loaded) {
+            if (!D_0027A598.Unknown076C) {
+                D_002852F8.getGame()->Unknown40->func_001951E0(0);
+            }
+            D_002852F8.getGame()->Unknown40->func_00195188();
+        } else {
+            D_002852F8.getGame()->Unknown40->func_00195F68(
+                reinterpret_cast<cUnknown195440*>(D_0028ABE0.func_0018EA20()));
+        }
+        func_0015BBE0(reinterpret_cast<cBxCamera**>(D_002852F8.getGame())[0xA0 / 4],
+                      replayViewCamera(D_002852F8.getGame(), Unknown190)->func_0015BD28());
+        if (!D_002852F8.getGame()->Unknown40->EndReplay) {
+            D_002852F8.getGame()->func_00103700();
+        }
+        D_002852F8.getGame()->Unknown38->func_001A32B0(5, -1);
+        D_002C56E8->STREAM_Purge(2);
+        D_002C56E8->STREAM_Purge(0);
+        D_002C56E8->BANKMONITOR_DestroyAll();
+        D_002C56E8->func_001FCDF0();
+        D_002C56E8->PauseAudio();
+        break;
+    case 0:
+        backdrop.SetUnknown04(false, true);
+        static_cast<cReplayControlOverlay*>(D_002852F8.getGame()->Unknown38->func_001A3748())->Unknown428 = 1;
+        func_001DC3C8();
+        break;
+    case 2:
+        backdrop.SetUnknown04(false, true);
+        static_cast<cReplayControlOverlay*>(D_002852F8.getGame()->Unknown38->func_001A3748())->Unknown428 = 0;
+        Unknown184 = 1;
+        static_cast<cReplayControlOverlay*>(D_002852F8.getGame()->Unknown38->func_001A3748())->Unknown42C = 1;
+        D_002C56E8->PauseAudio();
+        break;
+    case 5:
+        backdrop.SetUnknown04(false, true);
+        if (!D_002852F8.getGame()->Unknown40->Loaded) {
+            D_002852F8.getGame()->Unknown40->func_00195FF0();
+        }
+        D_002852F8.getGame()->Unknown38->func_001A32C8(9, -1);
+        D_002852F8.getGame()->Unknown38->func_001A32C8(5, -1);
+        if (Unknown188 != -1) {
+            D_002852F8.getGame()->Unknown38->func_001A32B0(Unknown188, -1);
+            D_002C56E8->STREAM_Purge(2);
+            D_002C56E8->STREAM_Purge(0);
+            D_002C56E8->BANKMONITOR_DestroyAll();
+            D_002C56E8->ResumeAudio();
+            D_002C56E8->MUSIC_Stop();
+        } else {
+            reinterpret_cast<int*>(D_002852F8.getGame())[0x44 / 4] = 1;
+        }
+        break;
+    case 4:
+        func_001A9E20(func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0xBA),
+                      func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0xB4),
+                      func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x77), 0,
+                      func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x78));
+        State = state;
+        return;
+    }
+    func_0015C970();
+    State = state;
+}
+#endif
 
 INCLUDE_ASM("ui/replayoverlay", func_001E5998__14cReplayOverlayi);
 #ifdef SKIP_ASM
