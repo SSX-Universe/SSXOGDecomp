@@ -846,6 +846,8 @@ void cUnknown184250::func_00184848()
             func_001851A8(0xA);
         }
         break;
+    case 20:
+        break;
     }
 }
 #endif
@@ -1020,6 +1022,8 @@ void cUnknown184250::func_00185320()
             func_0019A8A8(files, func_00185870(0xA3), NumFiles);
         }
         func_001855B0(message, files, func_00185870(0xA7));
+        break;
+    case 20:
         break;
     }
 }

@@ -110,14 +110,15 @@ INCLUDE_ASM("_Unknown/tu_001BF300", func_001BF350);
 
 INCLUDE_ASM("_Unknown/tu_001BF300", func_001BF988);
 #ifdef SKIP_ASM
-// 73%: retail forms the address of D_002852F8 as a base and reloads the game through it in each branch, with the
-// view position computed after the game test; ours reads the member directly.
+// 68% (the size matches): retail forms the address of D_002852F8 once as a base, computes the view position
+// between the game test and its branch, and branches on the 0x298 test the other way. Retail tests the game OR the
+// course settings (game non-null skips the second test), as written here.
 // Updates the course data for the current view.
 extern "C" void func_001BF988()
 {
     const t4Vector* position = &D_002852F8.getGame()->Views[D_002852F8.getGame()->CurrentView].View.Position;
     float range = 30000.0f;
-    if (D_002852F8.getGame()->Unknown2C) {
+    if (D_002852F8.getGame() || D_002852F8.getGame()->Unknown2C) {
         if (D_002852F8.getGame()->Unknown298 < 2) {
             range = D_002852F8.getGame()->Unknown2C->Unknown60;
         } else {
@@ -161,7 +162,7 @@ cUnknown2B6DB0::~cUnknown2B6DB0()
 
 INCLUDE_ASM("_Unknown/tu_001BF300", func_001BFB38__14cUnknown2B6DB0);
 #ifdef SKIP_ASM
-// 87%: not examined beyond the first pass; behaviour read from the assembly.
+// 97.6%: the size matches; retail forms the position's address as the view (game + 0x90) plus 0x20.
 // Draws the model around the current view.
 void cUnknown2B6DB0::func_001BFB38()
 {
@@ -183,16 +184,21 @@ void cUnknown2B6DB0::func_001BFB38()
     matrix.Rows[2].w() = 0.0f;
     matrix.Rows[3].w() = 1.0f;
     cGame* game = D_002852F8.getGame();
-    matrix.Rows[3] = game->Views[game->CurrentView].View.Position;
+    const float* position = reinterpret_cast<const float*>(&game->Views[game->CurrentView].View.Position);
+    float* row = reinterpret_cast<float*>(&matrix.Rows[3]);
+    row[0] = position[0];
+    row[1] = position[1];
+    row[2] = position[2];
+    row[3] = position[3];
     tLightMats lights;
     func_001BD9C0(&lights);
     int layer = D_00295E90.getDrawLayer();
     D_00295E90.func_0011ED18(0);
     D_00295E90.func_0011ECF8(1);
     D_00295E90.func_0011ED38(1);
-    D_00295E90.func_0011ED28(2, 0, 0.5f);
+    D_00295E90.func_0011ED28(2, 0, 0.08f);
     func_0021A7E8(reinterpret_cast<const tInstanceRecord*>(&matrix), reinterpret_cast<const t4Matrix*>(&lights));
-    D_00295E90.func_0011ED28(0, 2, 0.5f);
+    D_00295E90.func_0011ED28(0, 2, 0.08f);
     D_00295E90.func_0011ED38(0);
     D_00295E90.func_0011ECF8(0);
     D_00295E90.func_0011ED18(layer);
