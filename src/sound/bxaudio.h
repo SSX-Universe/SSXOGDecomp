@@ -202,6 +202,7 @@ public:
     void func_001F1B08(cBoarder* rider);
     void func_001F20A8();
     void func_001F20D8();
+    void func_001FA0C8(); // starts a course's sound
     void func_001FE808(cBoarder* rider);
     int func_00202518(tAudioEmitter* emitter);
     void func_001F19D0(cBoarder* rider, int surface, int kind); // in sound/bxspeech, as the next five

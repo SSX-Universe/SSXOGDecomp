@@ -78,6 +78,16 @@ struct tAudioEmitter {
     bool isPlaced() const { return Unknown58 == 1; } // descriptive name
 };
 
+// What the game keeps at 0x2C leads to a rider; only these members are used here.
+struct tAudioUnknownGame2C {
+    /* 0x00 */ char Unknown00[0x40];
+    /* 0x40 */ cBoarder* Unknown40;
+};
+struct tAudioRiderCharacter {
+    /* 0x00 */ char Unknown00[0x24];
+    /* 0x24 */ int Unknown24; // which character the rider is
+};
+
 struct tAudioUnknown2044C8 {
     ~tAudioUnknown2044C8();
 
@@ -85,14 +95,36 @@ struct tAudioUnknown2044C8 {
     /* 0x4 */ char* Unknown04;
 };
 
+extern "C" void func_0018D378(void* object);
 extern "C" char* func_0018ADA0(void* courses, int course); // the course's record's name
 
-// Descriptive name: makes a string lower case.
+// Descriptive names: makes a string lower case.
+static inline char toLower(char c)
+{
+    if (c >= 'A' && c <= 'Z') {
+        c += 0x20;
+    }
+    return c;
+}
+
+static inline char toUpper(char c)
+{
+    if (c >= 'a' && c <= 'z') {
+        c -= 0x20;
+    }
+    return c;
+}
+
+// Descriptive name. In line, so that the two tests stay apart as in retail.
+static inline bool isBelow(int value, int limit)
+{
+    return value < limit;
+}
+
 static inline void makeLower(char* text)
 {
     for (char* p = text; *p; p++) {
-        char c = *p;
-        *p = static_cast<unsigned int>(c - 'A') >= 26 ? c : c + 0x20;
+        *p = toLower(*p);
     }
 }
 
@@ -669,7 +701,148 @@ void cBXAudio::func_001F9CB8()
 }
 #endif
 
-INCLUDE_ASM("sound/bxaudio", func_001FA0C8);
+INCLUDE_ASM("sound/bxaudio", func_001FA0C8__8cBXAudio);
+#ifdef SKIP_ASM
+// 95%: the upper- and lower-casing loops are compiled another way (retail stores the value without extending it)
+// Starts a course's sound: its speech channels, its banks and its music.
+void cBXAudio::func_001FA0C8()
+{
+    UnknownA4220 = -1;
+    func_002023F8();
+    for (int i = 0; i < 6; i++) {
+        Unknown8BB44[i] = -1;
+    }
+    SPEECH_Init();
+    func_00209530(1, 3, "CHARSPCH", &Unknown8B6E0, -1);
+    char speaker[0x40];
+    int speakerCourse = reinterpret_cast<tAudioGameCourse*>(D_002852F8.getGame())->Unknown08;
+    libc__strcpy_newlib_(speaker, func_0018ADA0(&D_002852F8.Unknown14, speakerCourse));
+    for (char* p = speaker; *p; p++) {
+        *p = toUpper(*p);
+    }
+    func_00209530(0, 0, speaker, &Unknown8B6E0, 2);
+    if (D_0027A598.Track >= 0 && isBelow(D_0027A598.Track, 9)) {
+        func_00209630(0, "AMATEUR");
+    }
+    func_001F9CB8();
+
+    int length = 0;
+    char course[0x40];
+    int courseNumber = reinterpret_cast<tAudioGameCourse*>(D_002852F8.getGame())->Unknown08;
+    libc__strcpy_newlib_(course, func_0018ADA0(&D_002852F8.Unknown14, courseNumber));
+    for (char* p = course; *p; p++) {
+        *p = toUpper(*p);
+        length++;
+    }
+    func_00206A00(course);
+    func_0018D378(reinterpret_cast<char*>(D_002852F8.getGame()->DebugMenu) + 0x1230);
+    courseNumber = reinterpret_cast<tAudioGameCourse*>(D_002852F8.getGame())->Unknown08;
+    libc__strcpy_newlib_(course, func_0018ADA0(&D_002852F8.Unknown14, courseNumber));
+    makeLower(course + length);
+
+    char basePath[0x20];
+    Unknown8B6F4 = 0;
+    {
+        FileParser file("data/config/banks.inf", 0x10);
+        char value[0x40];
+        char path[0x40];
+        int sfxLevel = -1;
+        int musicLevel = -1;
+        D_002C5528 = 1.0f;
+        D_002C552C = 1.0f;
+        if (file.FindSection("LEVELSCALING")) {
+            while (!file.IsEOF()) {
+                file.GetName();
+                file.AssignInt("SFXLEVEL", &sfxLevel);
+                file.AssignInt("MUSICLEVEL", &musicLevel);
+            }
+        }
+        if (sfxLevel >= 0 && sfxLevel <= 100) {
+            D_002C5528 = sfxLevel / 100.0f;
+        }
+        if (musicLevel >= 0 && musicLevel <= 100) {
+            D_002C552C = musicLevel / 100.0f;
+        }
+        file.rewind();
+        if (file.FindSection("GLOBAL")) {
+            while (!file.IsEOF()) {
+                file.GetName();
+                file.AssignString("BASEPATH", basePath);
+            }
+        }
+        file.rewind();
+        char* section;
+        while ((section = file.FindNextSection()) != 0) {
+            makeLower(section);
+            if (func_0025C288(course, section)) {
+                while (!file.IsEOF()) {
+                    char* name = file.GetName();
+                    if (stricmp_(name, "MAIN") == 0) {
+                        file.AssignString("MAIN", value);
+                        func_0025B630(path, "%s%s", basePath, value);
+                        BANK_SyncLoad(1, path, 0x10);
+                    } else if (stricmp_(name, "BANK") == 0) {
+                        file.AssignString("BANK", value);
+                        func_0025B630(path, "%s%s", basePath, value);
+                        BANK_SyncLoad(2, path, 0x10);
+                    } else if (stricmp_(name, "CROWD") == 0) {
+                        file.AssignString("CROWD", value);
+                        func_0025B630(path, "%s%s", basePath, value);
+                        BANK_SyncLoad(3, path, 0x10);
+                    } else if (stricmp_(name, "SWAP") == 0) {
+                        file.AssignString("SWAP", value);
+                        func_0025B630(path, "%s%s", basePath, value);
+                        libc__strcpy_newlib_(Unknown8B6F8[Unknown8B6F4++], path);
+                    } else {
+                        BXAUDIO_ASSERT(0, 0x5C5);
+                    }
+                }
+            }
+        }
+    }
+    ResumeAudio();
+    func_001FC918();
+    if (D_0027A598.getMode() == 6) {
+        cBoarder* rider = reinterpret_cast<tAudioUnknownGame2C*>(D_002852F8.getGame()->Unknown2C)->Unknown40;
+        switch (reinterpret_cast<tAudioRiderCharacter*>(rider->Unknown464)->Unknown24) {
+        default:
+        case 3:
+        case 5:
+            BANK_SyncLoad(5, "|data\\audio\\Mac_WarmUp.bnk", 0);
+            break;
+        case 4:
+            BANK_SyncLoad(5, "|data\\audio\\Moby_WarmUp.bnk", 0);
+            break;
+        case 2:
+            BANK_SyncLoad(5, "|data\\audio\\Jurgen_WarmUp.bnk", 0);
+            break;
+        case 6:
+            BANK_SyncLoad(5, "|data\\audio\\JP_WarmUp.bnk", 0);
+            break;
+        case 1:
+            BANK_SyncLoad(5, "|data\\audio\\KaoriWrmUp.bnk", 0);
+            break;
+        }
+        int skip = (SndRand() & 0x7FFF) * 0x15 / 0x7FFF;
+        while (skip != 0) {
+            func_00207268();
+            skip--;
+        }
+        func_001FCDA0();
+        func_002070D8(BXrand() % 100);
+    } else {
+        int skip = (SndRand() & 0x7FFF) * 0x15 / 0x7FFF;
+        while (skip != 0) {
+            func_00207268();
+            skip--;
+        }
+        func_001FCDA0();
+        func_00206FB8();
+        func_001FC990(0);
+    }
+    func_001F8B30(2);
+}
+#endif
 
 INCLUDE_ASM("sound/bxaudio", func_001FA8A8__8cBXAudio);
 #ifdef SKIP_ASM
@@ -1067,13 +1240,13 @@ void cBXAudio::func_001FC950()
 
 INCLUDE_ASM("sound/bxaudio", func_001FC990__8cBXAudioi);
 #ifdef SKIP_ASM
+// 94%: the address of the course list and the lower-casing loops come out in another order
 // Starts the music: the song's bank named for the course, a stream for it and the first tracks.
 void cBXAudio::func_001FC990(int flag)
 {
     char name[0x40];
-    char* course = func_0018ADA0(&D_002852F8.Unknown14,
-                                 reinterpret_cast<tAudioGameCourse*>(D_002852F8.Unknown730)->Unknown08);
-    libc__strcpy_newlib_(name, course);
+    int course = reinterpret_cast<tAudioGameCourse*>(D_002852F8.getGame())->Unknown08;
+    libc__strcpy_newlib_(name, func_0018ADA0(&D_002852F8.Unknown14, course));
     makeLower(name);
     FileParser file("data/config/intromus.inf", 0x10);
     char path[0x40];
@@ -1857,6 +2030,7 @@ void cBXAudio::func_00202430(char* names)
 
 INCLUDE_ASM("sound/bxaudio", func_00202518__8cBXAudioP13tAudioEmitter);
 #ifdef SKIP_ASM
+// 99%: the pointer to the named bank's flag and its name are built in another order
 // Plays an emitter's sound, and returns its handle, or -1. Banks from 0x84 are loaded the first time one is wanted.
 int cBXAudio::func_00202518(tAudioEmitter* emitter)
 {

@@ -930,6 +930,7 @@ BeginAllRiderSound__8cBXAudio = 0x001F9B30; //type:func
 BeginRiderSound__8cBXAudioP8cBoarder = 0x001F9BA8; //type:func
 StopAllRiderSounds__8cBXAudio = 0x001F9C28; //type:func
 func_001F9CB8__8cBXAudio = 0x001F9CB8; //type:func
+func_001FA0C8__8cBXAudio = 0x001FA0C8; //type:func
 func_001FA8A8__8cBXAudio = 0x001FA8A8; //type:func
 func_001FA9F0__8cBXAudio = 0x001FA9F0; //type:func
 func_001FABC8__8cBXAudiof = 0x001FABC8; //type:func
