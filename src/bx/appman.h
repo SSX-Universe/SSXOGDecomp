@@ -139,6 +139,20 @@ enum tLanguage {
 // game it has none of cAppMan (below). Only the members used by decompiled code are declared.
 class cApplication {
 public:
+    cApplication(); // this game
+    ~cApplication();
+    void Init(const char* name); // this game (retail's name, from its message), as Purge and Run
+    void Purge();
+    void Run();
+    void func_00183960(); // the end of the vertical blank
+    void func_001839D0(int value);
+    void func_00183A08(int index);
+    void func_00184088();
+    void func_001840E0(); // loads the text table
+    void func_00184180();
+    void func_001841B8(int language);
+    void func_00184218(int language);
+    void func_00185178(); // runs the start-up memory card screen
     void InitOnce();
     void AlsoInitLocale_(int language);
     void func_0017B848(int index);
@@ -183,20 +197,29 @@ public:
     // vtable pointer: the language is at 0x10 (util/menu reads it as D_00285308), the model name list at 0x14, the
     // big file's record at 0x64C and the running game at 0x6EC. The members keep SSX Tricky's names where they
     // have a counterpart there.
-    /* 0x000 */ int Unknown000;
+    /* 0x000 */ int Unknown000; // the vertical blank's interrupt handler
     /* 0x004 */ void* Unknown50; // the text table (a cUnknownTextTable)
     /* 0x008 */ int Unknown54;
-    /* 0x00C */ int Unknown00C;
+    /* 0x00C */ const char* Unknown00C; // what Init is given
     /* 0x010 */ tLanguage Unknown58; // the language
     /* 0x014 */ cAIUnknown64 Unknown64; // the list of the models' names
     /* 0x64C */ cUnknown23BB70 Unknown698; // a big file's record
     /* 0x6D8 */ cUnknown6D8* Unknown6D8; // the patch renderer's settings (this game only)
     /* 0x6DC */ int Unknown6DC; // a tick count (sound/bxaudio times the punch sound with it)
     /* 0x6E0 */ float Unknown6E0; // the debug menu's "Game Rate" (this game only)
-    /* 0x6E4 */ cUnknown1F8C98* Unknown728;
-    /* 0x6E8 */ cAIUnknown72C* Unknown72C;
+    union {
+        /* 0x6E4 */ cUnknown1F8C98* Unknown728; // SSX Tricky's
+        /* 0x6E4 */ float Unknown6E4; // this game: the loading screen's frames owed
+    };
+    /* 0x6E8 */ int Unknown6E8; // nonzero: the vertical blank reads the pads (SSX Tricky's Unknown72C is here)
     /* 0x6EC */ cGame* Unknown730; // the running game
-    /* 0x6F0 */ char Unknown6F0[0x98];
+    /* 0x6F0 */ class cUnknown165B58* Unknown6F0; // the front end
+    /* 0x6F4 */ cLoadModule* Unknown6F4; // the loading screen
+    /* 0x6F8 */ int Unknown6F8;
+    /* 0x6FC */ char Unknown6FC[0x80]; // the build's name and date
+    /* 0x77C */ int Unknown77C;
+    /* 0x780 */ int Unknown780;
+    /* 0x784 */ int Unknown784;
 };
 
 // The application object: the one running (cAppMan's constructor stores its this).

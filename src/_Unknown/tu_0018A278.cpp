@@ -40,9 +40,6 @@ void SSXAUDIO_DeInit();
 
 extern "C" {
 // Not named yet, in units that are not split.
-void func_00183A68(cApplication* application, char* path);
-void func_00183D88(cApplication* application);
-void func_00183C98(cApplication* application);
 void func_001BD2F8(cUnknown295E90* graphics);
 void func_001BD318(cUnknown295E90* graphics);
 void func_00234F08(int rate);
@@ -186,9 +183,9 @@ INCLUDE_ASM("_Unknown/tu_0018A278", func_0018A7E8__FPc);
 // Runs the application.
 void func_0018A7E8(char* path)
 {
-    func_00183A68(&D_002852F8, path);
-    func_00183D88(&D_002852F8);
-    func_00183C98(&D_002852F8);
+    D_002852F8.Init(path);
+    D_002852F8.Run();
+    D_002852F8.Purge();
 }
 #endif
 

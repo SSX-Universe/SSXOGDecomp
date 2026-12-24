@@ -12,17 +12,17 @@
 #include "render/unknown295e90.h"
 
 extern "C" {
-void func_00264610(int semaphore); // iSignalSema
+void iSignalSema(int semaphore); // iSignalSema
 int DisableIntc(int cause);
 int RemoveIntcHandler(int cause, int id);
 void FlushCache(int operation);
 void func_00265110(int cause);
 void func_00264310(int channel, int id);
-void func_00264430(int thread);
-void func_002643F0(int thread);
-void func_002645F0(int semaphore);
+void TerminateThread(int thread);
+void DeleteThread(int thread);
+void DeleteSema(int semaphore);
 void func_00264600(int semaphore);
-void func_00264620(int semaphore);
+void WaitSema(int semaphore);
 void func_001D3828(cPS2DrawStateMan* states, int* state);
 void func_001D3530(cPS2DrawStateMan* states, tDrawMatrix* matrix);
 void func_002456B8(tDrawMatrix* out, const tDrawMatrix* a, const tDrawMatrix* b);
@@ -79,10 +79,10 @@ void cUnknown2913B0::func_001C2EE8()
     RemoveIntcHandler(2, Unknown2A0);
     func_00265110(1);
     func_00264310(0, Unknown2A4);
-    func_00264430(Unknown2B0);
-    func_002643F0(Unknown2B0);
-    func_002645F0(Unknown2A8);
-    func_002645F0(Unknown2AC);
+    TerminateThread(Unknown2B0);
+    DeleteThread(Unknown2B0);
+    DeleteSema(Unknown2A8);
+    DeleteSema(Unknown2AC);
     TexMan->Purge();
     delete TexMan;
     Unknown08->func_001D2F50();
@@ -217,7 +217,7 @@ void cUnknown2913B0::func_001C3948()
     if (Unknown280 == 4 && Unknown29C >= Unknown298) {
         Unknown280 = 5;
         Unknown29C = 0;
-        func_00264610(Unknown2A8);
+        iSignalSema(Unknown2A8);
     }
 }
 #endif
@@ -243,7 +243,7 @@ void cUnknown2913B0::func_001C39C8()
 {
     if (Unknown280 == 1) {
         Unknown280 = 2;
-        func_00264610(Unknown2A8);
+        iSignalSema(Unknown2A8);
         return;
     }
     if (Unknown280 == 3) {
@@ -343,7 +343,7 @@ void cUnknown2913B0::func_001C4CA0()
     Unknown08->func_001D3AA0(VifPtr);
     ASSERT((VifPtr - Unknown145C) <= 0x331F0);
     FlushCache(0);
-    func_00264620(Unknown2AC);
+    WaitSema(Unknown2AC);
     Unknown290 = Unknown1468;
     Unknown294 = start;
     Unknown284[Unknown290] = 2;

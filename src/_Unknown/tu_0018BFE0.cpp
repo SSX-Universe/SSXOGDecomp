@@ -27,7 +27,6 @@ struct tUnknownReplayOverlay { // ui/replayoverlay
 extern "C" {
 int func_0025B630(char* out, const char* format, ...); // sprintf
 // Not named yet, in units that are not split.
-void func_001839D0(cApplication* application, int value);
 void func_001C3160(cUnknown2913B0* state, int mode); // sets the display mode
 void func_00152DF8(tUnknown27A598* data);
 void func_001A32B0(cOverlayMan* overlays, int id, int value);
@@ -97,10 +96,10 @@ INCLUDE_ASM("_Unknown/tu_0018BFE0", onCommand__15cResolutionMenuP9cMenuItemi);
 #ifdef SKIP_ASM
 tMIR cResolutionMenu::onCommand(cMenuItem* item, int command)
 {
-    func_001839D0(&D_002852F8, 0);
+    D_002852F8.func_001839D0(0);
     func_001C3160(&D_002913B0, item->ID);
     func_00188F68(D_002852F8.getGame());
-    func_001839D0(&D_002852F8, 1);
+    D_002852F8.func_001839D0(1);
     return MIR_PopMenu;
 }
 #endif

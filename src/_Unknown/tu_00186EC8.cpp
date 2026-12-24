@@ -80,7 +80,6 @@ public:
 };
 extern "C" {
 // Not named yet, in units that are not split.
-void func_001839D0(cApplication* application, int value);
 void func_0015B980(cBxCamera* camera);
 void func_0015DAC8(cBxCamera* camera);
 void func_0015C980();
@@ -205,7 +204,10 @@ extern "C" {
 void func_0021B420__12cAIUnknown24(cAIUnknown24* object);
 void func_0021C648(cAIUnknown2C* object);
 void func_00222170(void* object);
-void func_00146B60(void* object, int value);
+class cUnknown146B60 {
+public:
+    void func_00146B60(int value);
+};
 void func_00210780__9cBlockMan(tMemPool* pool); // cBlockMan frees the pool's blocks
 }
 // The classes of the objects the game deletes, as far as their destructors go.
@@ -274,7 +276,7 @@ public:
 };
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00186EC8", func_00186EC8);
+INCLUDE_ASM("_Unknown/tu_00186EC8", func_00186EC8__5cGame);
 
 INCLUDE_ASM("_Unknown/tu_00186EC8", _$_5cGame);
 #ifdef SKIP_ASM
@@ -319,7 +321,7 @@ cGame::~cGame()
     delete reinterpret_cast<cUnknownGame34*>(Unknown3C);
     func_00210780__9cBlockMan(&D_0028AC20);
     D_002913B0.Unknown298 = 1;
-    func_00146B60(D_002795B8, 1);
+    reinterpret_cast<cUnknown146B60*>(D_002795B8)->func_00146B60(1);
 }
 #endif
 
@@ -592,7 +594,7 @@ INCLUDE_ASM("_Unknown/tu_00186EC8", func_00189640__5cGame);
 // Restarts the race.
 void cGame::func_00189640()
 {
-    func_001839D0(&D_002852F8, 0);
+    D_002852F8.func_001839D0(0);
     func_001890D0();
     for (int i = 0; i < Unknown294; i++) {
         func_0015B980(func_00181D40(i)->Unknown10);
@@ -608,7 +610,7 @@ void cGame::func_00189640()
     Unknown1C->func_001114D0();
     func_00104920(Unknown14);
     D_002C56E8->func_001FA9F0();
-    func_001839D0(&D_002852F8, 1);
+    D_002852F8.func_001839D0(1);
 }
 #endif
 
@@ -616,7 +618,7 @@ INCLUDE_ASM("_Unknown/tu_00186EC8", func_00189730__5cGame);
 #ifdef SKIP_ASM
 void cGame::func_00189730()
 {
-    func_001839D0(&D_002852F8, 0);
+    D_002852F8.func_001839D0(0);
     func_001890D0();
     for (int i = 0; i < Unknown294; i++) {
         func_0015B980(func_00181D40(i)->Unknown10);
@@ -632,7 +634,7 @@ void cGame::func_00189730()
     Unknown1C->func_00111560();
     func_00104920(Unknown14);
     D_002C56E8->func_001FA9F0();
-    func_001839D0(&D_002852F8, 1);
+    D_002852F8.func_001839D0(1);
 }
 #endif
 
@@ -671,7 +673,7 @@ void cGame::func_00189900()
     setClearColour(&D_002913B0, Unknown5C);
     func_00188F68(this);
     Unknown6C = D_002852F8.Unknown6DC;
-    func_001839D0(&D_002852F8, 1);
+    D_002852F8.func_001839D0(1);
 
     int frames = 0;
     while (!Unknown54) {
@@ -691,7 +693,7 @@ void cGame::func_00189900()
     }
     func_001CB670(&D_002913B0);
     D_002C56E8->func_001FA8A8();
-    func_001839D0(&D_002852F8, 0);
+    D_002852F8.func_001839D0(0);
     delete DebugMenu;
     DebugMenu = 0;
 }
