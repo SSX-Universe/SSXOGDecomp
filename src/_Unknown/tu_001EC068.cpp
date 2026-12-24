@@ -191,11 +191,13 @@ struct tUnknown1EB0E0 { // the texture loader of tu_001EB0E0
 struct tUnknown1EA768 { // tu_001E9D98
     void func_001EA768();
 };
+struct tUnknown1EBC68 { // tu_001EB0E0: what an owner's items are
+    void func_001EBD88();
+    void func_001EBF28(const float* scale);
+};
 void func_001EAE80(int pool);
 extern "C" {
-void func_001EBF28(tUnknown1EF560*, int);
 void func_001EC180(tUnknown1EF560* item, int arg);
-void func_001EBD88(tUnknown1EF560Owner*);
 void func_001EC4D8(tUnknown1EF560*, int);
 int func_00237128(const char*, int);
 }
@@ -242,7 +244,7 @@ INCLUDE_ASM("_Unknown/tu_001EC068", func_001EDB88__19tUnknown1EF560Owner);
 void tUnknown1EF560Owner::func_001EDB88()
 {
     if (!Items) {
-        func_001EBD88(this);
+        reinterpret_cast<tUnknown1EBC68*>(this)->func_001EBD88();
     }
 }
 #endif
@@ -341,7 +343,7 @@ INCLUDE_ASM("_Unknown/tu_001EC068", func_001EE1B8__19tUnknown1EF560Owneri);
 void tUnknown1EF560Owner::func_001EE1B8(int arg)
 {
     for (int i = 0; i < Count; i++) {
-        func_001EBF28(&Items[i], arg);
+        reinterpret_cast<tUnknown1EBC68*>(&Items[i])->func_001EBF28(reinterpret_cast<const float*>(arg));
     }
 }
 #endif

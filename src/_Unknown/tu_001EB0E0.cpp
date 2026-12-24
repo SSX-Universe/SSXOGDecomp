@@ -67,6 +67,41 @@ struct tUnknown1EB2A0Name { // "plr": three bytes are copied
 };
 extern tUnknown1EB2A0Name D_002C54D0[];
 char* func_001EBA48(char* data, float scale);
+// A model loaded from a file (descriptive names): the file's 0x40-byte header, and a copy of its data with the
+// entries and vertex arrays the header's offsets point to. The same class as tu_001EC068's tUnknown1EC068.
+struct tUnknown1EBC68Header {
+    char Unknown00[0x14];
+    int Size;
+    int Positions;
+    int Normals;
+    int Entries;
+    char Unknown24[4];
+    short NumEntries;
+    short NumPositions;
+    signed char Id;
+    char Unknown2D[2];
+    signed char NumNormals;
+    char Unknown30[0x10];
+};
+struct tUnknown1EBC68 {
+    void func_001EBC68(const tUnknown1EBC68Header* header, const void* data);
+    void func_001EBD88();
+    void func_001EBF28(const float* scale);
+    char Unknown00[0x14];
+    char* Buffer;
+    tUnknown1EBC68Header* Header;
+    char* Base;
+    char* Records;
+    char* Positions;
+    char* Normals;
+    tUnknown1EBB68* Entries;
+};
+extern "C" {
+void func_0025A55C(void* dest, const void* src, int size);
+void func_001D39E8(void* list, unsigned long* start, unsigned long* end, int unknown);
+}
+extern "C" char D_00000000[]; // the two VU1 programs, by their addresses in micro memory
+extern "C" char D_00000580[];
 #endif
 
 INCLUDE_ASM("_Unknown/tu_001EB0E0", func_001EB0E0__14tUnknown1EB0E0);
@@ -267,8 +302,91 @@ char* tUnknown1EBC48::func_001EBC48(int size)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EB0E0", func_001EBC68);
+INCLUDE_ASM("_Unknown/tu_001EB0E0", func_001EBC68__14tUnknown1EBC68PC20tUnknown1EBC68HeaderPCv);
+#ifdef SKIP_ASM
+// 98%: two of the pointers made from the base are added in the other order
+void tUnknown1EBC68::func_001EBC68(const tUnknown1EBC68Header* header, const void* data)
+{
+    ASSERT(!Buffer);
+    Header = reinterpret_cast<tUnknown1EBC68Header*>(reinterpret_cast<tUnknown1EBC48*>(this)->func_001EBC48(0x40));
+    *Header = *header;
+    char* buffer = reinterpret_cast<tUnknown1EBC48*>(this)->func_001EBC48(header->Size);
+    Buffer = buffer;
+    Base = buffer;
+    func_0025A55C(buffer, data, header->Size);
+    char* base = Base;
+    Records = base;
+    Positions = base + header->Positions;
+    Normals = base + header->Normals;
+    Entries = reinterpret_cast<tUnknown1EBB68*>(base + header->Entries);
+}
+#endif
 
-INCLUDE_ASM("_Unknown/tu_001EB0E0", func_001EBD88);
+INCLUDE_ASM("_Unknown/tu_001EB0E0", func_001EBD88__14tUnknown1EBC68);
+#ifdef SKIP_ASM
+// 57%: the same packets; retail holds the two packet words and the draw state's members in saved registers
+void tUnknown1EBC68::func_001EBD88()
+{
+    unsigned long second = static_cast<unsigned long>((reinterpret_cast<unsigned int>(D_00000580) >> 3) | 0x14000000) << 32;
+    unsigned long first = static_cast<unsigned long>((reinterpret_cast<unsigned int>(D_00000000) >> 3) | 0x14000000) << 32;
+    void* list = D_002913B0.Unknown08;
+    for (int i = 0; i < Header->NumEntries; i++) {
+        D_002913B0.func_001C5048(Entries[i].Unknown04, 1);
+        tUnknown1EBB68* entry = &Entries[i];
+        if (entry->Flags & 1) {
+            unsigned long* tail = reinterpret_cast<unsigned long*>(entry->Unknown10);
+            tail[1] = first;
+            tail[0] = 0;
+            unsigned long* start = D_002913B0.VifPtr;
+            D_002913B0.VifPtr = start + 4;
+            start[1] = 0;
+            start[0] = static_cast<unsigned long>(static_cast<unsigned int>(entry->Unknown0C)) << 32 | 0x50000000;
+            func_001D39E8(list, start, start + 2, 0);
+        }
+        entry = &Entries[i];
+        if (entry->Flags & 2) {
+            unsigned long* tail = reinterpret_cast<unsigned long*>(entry->Unknown18);
+            tail[1] = second;
+            tail[0] = 0;
+            unsigned long* start = D_002913B0.VifPtr;
+            D_002913B0.VifPtr = start + 4;
+            start[1] = 0;
+            start[0] = static_cast<unsigned long>(static_cast<unsigned int>(entry->Unknown14)) << 32 | 0x50000000;
+            func_001D39E8(list, start, start + 2, 0);
+        }
+    }
+}
+#endif
 
-INCLUDE_ASM("_Unknown/tu_001EB0E0", func_001EBF28);
+INCLUDE_ASM("_Unknown/tu_001EB0E0", func_001EBF28__14tUnknown1EBC68PCf);
+#ifdef SKIP_ASM
+// 92%: the same steps; retail keeps the vertex loops' pointer and count in other registers
+void tUnknown1EBC68::func_001EBF28(const float* pscale)
+{
+    float scale = *pscale;
+    if (scale < 0.0f) {
+        if (Header->Id == 1) {
+            scale = 0.8f;
+        } else {
+            scale = -scale;
+        }
+    }
+    tUnknown1EBB68* entries = Entries;
+    for (int i = 0; i < Header->NumEntries; i++) {
+        entries[i].func_001EBB68(reinterpret_cast<int>(Base), scale);
+    }
+    for (int j = 0; j < Header->NumPositions; j++) {
+        float* position = reinterpret_cast<float*>(Positions + j * 0x20 + 0x14);
+        position[0] *= scale;
+        position[1] *= scale;
+        position[2] *= scale;
+    }
+    float* normal = reinterpret_cast<float*>(Normals);
+    for (int k = 0; k < Header->NumNormals; k++) {
+        normal[0] *= scale;
+        normal[1] *= scale;
+        normal[2] *= scale;
+        normal += 4;
+    }
+}
+#endif
