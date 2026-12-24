@@ -25,6 +25,9 @@
 #include "replay/replay.h"
 #include "_Unknown/tu_0019AA08.h"
 #include "bx/bxutil.h"
+#include "main/gametable.h"
+
+extern tAIUnknownTable D_0027A598;
 
 extern cPadCache D_00285290;
 extern cBXAudio* D_002C56E8;
@@ -179,6 +182,8 @@ static inline void setPauseItem(tPauseMenuItem& item, int type, const unsigned s
 // Descriptive names (header inlines of the original, inferred).
 static inline bool IsActive04(const cScreenOverlay* overlay) { return overlay->Flags && overlay->Unknown04; }
 static inline bool IsActive08(const cScreenOverlay* overlay) { return overlay->Flags && overlay->Unknown08; }
+// Descriptive name: a member of an overlay whose layout is not declared yet, by its offset.
+#define FIELD(type, offset) (*reinterpret_cast<type*>(reinterpret_cast<char*>(this) + (offset)))
 #endif
 
 INCLUDE_ASM("ui/overlayman", func_001A2650__FiPUs);
@@ -2035,70 +2040,64 @@ cRaceResultsOverlay::cRaceResultsOverlay()
 #endif
 
 INCLUDE_ASM("ui/overlayman", func_001B7180__19cRaceResultsOverlayi);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-void cRaceResultsOverlay::func_001B7188(int arg)
+#ifdef SKIP_ASM
+// 98%: the store of 0x284 is scheduled two instructions apart
+void cRaceResultsOverlay::func_001B7180(int arg)
 {
-    cSaveOverlay::func_001B7188(arg);
-    func_001AB4F8();
-    MEM_fill(Unknown20, 0, sizeof(Unknown20));
-    UnknownE8 = 0;
+    cResultsOverlay::func_001AB4F8();
+    MEM_fill(reinterpret_cast<char*>(this) + 0x1D8, 0, 0xA0);
+    FIELD(int, 0x2A0) = 0;
     int i;
     for (i = 0; i < 4; i++) {
-        MEM_fill(D_003382D0[i].Unknown08, 0, sizeof(D_003382D0[i].Unknown08));
-        UnknownD0[i] = -1;
-        D_003382D0[i].Unknown04 = 0;
+        MEM_fill(D_0028AF60[i].Unknown08, 0, 0x6E);
+        FIELD(int, 0x288 + i * 4) = -1;
+        D_0028AF60[i].Unknown04 = 0;
     }
-    int mode = D_0032B390.Roster.Unknown320;
-    cResultsOverlay::Unknown38 = 0;
-    cResultsOverlay::Unknown34 = 0;
-    Unknown10 = 0;
-    Unknown08 = 0;
-    Unknown0C = 0;
-    if (mode == 4) {
-        Unknown08 = D_0032B390.func_001618C0();
-    } else {
-        Unknown0C = D_0032B390.func_001618E0();
-    }
-    Unknown1C = 3;
-    UnknownC8 = false;
-    UnknownC4 = 0;
+    Selected = 0;
+    NumPrompts = 0;
+    FIELD(int, 0x1C8) = 0;
+    FIELD(int, 0x1C4) = D_0027A598.func_00152EC8();
+    FIELD(int, 0x1D4) = 3;
+    FIELD(float, 0x1CC) = 224.0f;
+    FIELD(float, 0x1D0) = 320.0f;
+    FIELD(int, 0x280) = 0;
+    FIELD(int, 0x27C) = 0;
+    FIELD(float, 0x284) = 320.0f;
     for (i = 0; i < 16; i++) {
-        D_00338510[i] = kResultsColourNone;
+        D_0028B1C0[i] = -1;
     }
     for (i = 0; i < 8; i++) {
-        D_003384F0[i] = kResultsColourNone;
+        D_0028B1A0[i] = -1;
     }
-    switch (D_0032B390.Roster.Unknown320) {
-    case 4:
-        func_001AF950();
-        break;
+    switch (D_0027A598.getRoster()->Mode) {
     case 2:
-    case 9:
-        func_001B0188();
-        break;
-    case 7:
-        func_001B07F8();
+    case 4:
+    case 8:
+        func_001AEEE8();
         break;
     case 3:
     case 5:
         func_001AFC30();
         break;
+    case 0:
+        func_001AF5F0();
+        break;
     case 1:
-        func_001B16F0();
+        func_001B0688();
         break;
     case 6:
         func_001B09B8();
         break;
     }
-    Unknown10 = cResultsOverlay::Unknown34;
-    Unknown430 = 0;
-    D_00343050->func_00231C50();
+    FIELD(int, 0x1C8) = NumPrompts;
+    Unknown178 = 0;
+    D_002C56E8->func_001F2190();
 }
 #endif
 
-INCLUDE_ASM("ui/overlayman", func_001AEEE8);
+INCLUDE_ASM("ui/overlayman", func_001AEEE8__19cRaceResultsOverlay);
 
-INCLUDE_ASM("ui/overlayman", func_001AF5F0);
+INCLUDE_ASM("ui/overlayman", func_001AF5F0__19cRaceResultsOverlay);
 
 INCLUDE_ASM("ui/overlayman", func_001AF8E8);
 
@@ -2234,7 +2233,7 @@ void cRaceResultsOverlay::func_001AFC30()
 
 INCLUDE_ASM("ui/overlayman", func_001B0298);
 
-INCLUDE_ASM("ui/overlayman", func_001B0688);
+INCLUDE_ASM("ui/overlayman", func_001B0688__19cRaceResultsOverlay);
 
 INCLUDE_ASM("ui/overlayman", func_001B09B8__19cRaceResultsOverlay);
 #ifdef SKIP_ASM

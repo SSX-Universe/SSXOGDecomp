@@ -319,6 +319,10 @@ public:
     virtual void func_001B7188();
     virtual void func_001B7180(int arg);
 
+    void func_001AEEE8();
+    void func_001AF5F0();
+    void func_001AFC30();
+    void func_001B0688();
     void func_001B09B8();
     void func_001B0AA8();
     void func_001B6C18();
