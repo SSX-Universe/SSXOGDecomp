@@ -193,7 +193,7 @@ public:
     void func_001814C0();
     bool func_001815A0();
     void func_00181878();
-    cBoarder* func_001814A8(int index);
+    cBoarder* func_00189B78(int index);
     cCamControl* func_00181B68();
     t4Matrix* func_00181B70(int index);
     t3Vector func_00181B80(const t3Vector& point, int index);

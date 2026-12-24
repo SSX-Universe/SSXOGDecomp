@@ -63,7 +63,7 @@ public:
     SphereTree();
     virtual ~SphereTree();
     void TransformRel(const t4Matrix& matrix);
-    void func_00239D60(const t4Matrix& matrix); // SSX 3's TransformAbs
+    void func_0020E858(const t4Matrix& matrix); // SSX 3's TransformAbs
     void AddOffset(const t4Vector& offset);
     void func_0020E810(const t4Vector& offset); // SSX 3's MoveOffset
     bool IsSphereCollision(const t4Vector& center, float radius, t4Vector& hitPos, t4Vector& hitNorm);

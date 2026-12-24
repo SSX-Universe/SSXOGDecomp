@@ -98,9 +98,9 @@ class tNodeEffect {
 public:
     tNodeEffect();
     ~tNodeEffect();
-    void func_001D8490(const t4Matrix& transform, const tParticleData* data); // sets the effect up
+    void func_001DFB38(const t4Matrix& transform, const tParticleData* data); // sets the effect up
     void func_001E01A8(float value);
-    void func_001D8B20();
+    void func_001E0200();
     void func_001D8BC8();
     void writeToReplayFrame(cBxReplayFrame* data);
     void readFromReplayFrame(cBxReplayFrame* data);
@@ -121,7 +121,7 @@ struct tRailInfo {
     /* 0x2 */ short Unknown2;
 };
 
-// What a rail's id leads to in the game's table of reference-counted objects (the unnamed D_00346488); only the
+// What a rail's id leads to in the game's table of reference-counted objects (the unnamed D_00299CC8); only the
 // flags are used. Size 0x28.
 struct tRailResource {
     /* 0x00 */ char Unknown00[0x18];
@@ -129,7 +129,7 @@ struct tRailResource {
     /* 0x1C */ char Unknown1C[8];
     /* 0x24 */ int Unknown24; // from the script file
 };
-tRailResource* func_002609B0(cAIUnknownRefMan* man, int id);
+tRailResource* func_00223368(cAIUnknownRefMan* man, int id);
 
 void func_00149198();
 void func_001458E0(); // loads the crowd's pictures and gives every crowd instance a random one
@@ -147,7 +147,7 @@ struct tCollideInfo {
     /* 0x30 */ float Vel;
 };
 
-t4Vector& func_001108D0(t4Vector& a, const t4Vector& b); // a += b, out of line
+t4Vector& func_0012F1F8(t4Vector& a, const t4Vector& b); // a += b, out of line
 
 inline t4Vector operator-(const t4Vector& a) { return -1.0f * a; } // SSX 3's
 

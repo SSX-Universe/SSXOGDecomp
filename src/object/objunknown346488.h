@@ -9,7 +9,7 @@
 #include "math/vector.h"
 #include "util/courseresolve.h"
 
-// The course data the world nodes read (unnamed global D_00346488): the sky box, models, terrain, script and fog nodes
+// The course data the world nodes read (unnamed global D_00299CC8): the sky box, models, terrain, script and fog nodes
 // all go through it. Only what decompiled code uses is declared.
 
 struct t4Matrix;
@@ -98,7 +98,7 @@ public:
     /* 0xACC */ char UnknownACC[4];
     /* 0xAD0 */ cWorldSound* WorldSound; // descriptive name
 };
-extern cObjUnknown346488 D_00346488;
+extern cObjUnknown346488 D_00299CC8;
 
 // The lights at a position: the ambient colour, and three colours and directions.
 void func_0025A160(cObjUnknown346488* object, const t4vect* position, struct tBoarderRenderVector* ambient,

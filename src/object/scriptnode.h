@@ -14,11 +14,11 @@
 inline void makeRelative(tScriptPose& pose)
 {
     pose.Unknown30 = reinterpret_cast<void*>(reinterpret_cast<int>(pose.Unknown30) -
-                                             reinterpret_cast<int>(D_00346488.SphereTrees));
+                                             reinterpret_cast<int>(D_00299CC8.SphereTrees));
 }
 inline void makeAbsolute(tScriptPose& pose)
 {
-    pose.Unknown30 = reinterpret_cast<void*>(reinterpret_cast<int>(D_00346488.SphereTrees) +
+    pose.Unknown30 = reinterpret_cast<void*>(reinterpret_cast<int>(D_00299CC8.SphereTrees) +
                                              reinterpret_cast<int>(pose.Unknown30));
 }
 
@@ -121,10 +121,10 @@ struct tCourseScripts {
     };
 };
 
-int func_0025FE78(cObjUnknown346488* table, tInstanceRecord* inst, int index);
+int func_00222970(cObjUnknown346488* table, tInstanceRecord* inst, int index);
 tScriptData* func_0025FEB8(cObjUnknown346488* table, int script);
 
-// What the script table (D_00346488) hands out for a script (unnamed; 0x0025FEB8 and 0x00260E68).
+// What the script table (D_00299CC8) hands out for a script (unnamed; 0x0025FEB8 and 0x00260E68).
 tScriptData* func_00260E68(cObjUnknown346488* table, int script);
 
 // The index of the script with this name in the script table, or -1 (unnamed).

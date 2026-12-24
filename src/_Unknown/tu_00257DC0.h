@@ -38,9 +38,9 @@ int func_00259030(cObjUnknown346488* table, const t4Vector& position, float* hei
 bool func_00259330(cObjUnknown346488* table, const t4Vector& position, const t4Vector& direction, tIntersectInfo* info);
 // The nearest hit on the terrain and on the instances with a surface type, or -1. hint is filled with the terrain
 // patch that was hit.
-float func_0025AFF8(cObjUnknown346488* table, cWorldIntersectType* test, tIntersectInfo* info, tIntHint* hint);
+float func_0021E000(cObjUnknown346488* table, cWorldIntersectType* test, tIntersectInfo* info, tIntHint* hint);
 // The first hit on an instance without a surface type, or -1.
-float func_0025B878(cObjUnknown346488* table, cWorldIntersectType* test, tIntersectInfo* info);
+float func_0021E828(cObjUnknown346488* table, cWorldIntersectType* test, tIntersectInfo* info);
 // The nearest hit on one instance, or -1.
 float func_0025BF48(cObjUnknown346488* table, cWorldIntersectType* test, tIntersectInfo* info, tInstanceRecord* inst);
 // Whether anything solid is hit.

@@ -45,7 +45,7 @@ public:
 };
 
 // What the rider keeps at 0x430 (unnamed, 0x18 bytes): three halfwords and the object the game finds from them
-// (func_00260CB8, in the table D_00346488), which the replay reader looks up again when it restores the rider.
+// (func_00260CB8, in the table D_00299CC8), which the replay reader looks up again when it restores the rider.
 class tAIUnknownCell {
 public:
     // Descriptive name. In line in function 0x116AB8, which stores through a pointer to this object.

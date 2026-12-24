@@ -29,7 +29,7 @@ struct tScriptPose {
     /* 0x00 */ t4Vector Unknown00; // where a collide emitter starts
     /* 0x10 */ t4Vector Unknown10;
     /* 0x20 */ t4Vector Unknown20; // its direction
-    /* 0x30 */ void* Unknown30; // into D_00346488.SphereTrees
+    /* 0x30 */ void* Unknown30; // into D_00299CC8.SphereTrees
     /* 0x34 */ char Unknown34[0xC];
 };
 
@@ -128,7 +128,7 @@ public:
     void setActiveNode(tInstanceRecord* inst);
     void clearActiveNode(tInstanceRecord* inst);
     bool runExpireScript();
-    float func_0013AAD0(void* input, void* output);
+    float func_001223C8(void* input, void* output);
 
     /* 0x28 */ tInstanceRecord* Instance; // the world instance it drives
 };

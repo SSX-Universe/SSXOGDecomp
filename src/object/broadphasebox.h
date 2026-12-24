@@ -28,7 +28,7 @@ struct tBroadPhaseEdge {
 // Two boxes that overlap. Each box has a list of the pairs it is in. Size 0x20.
 class cBroadPhasePair {
 public:
-    int func_00110838(cBroadPhaseBox* box); // 1 if the box is the second one
+    int func_00111098(cBroadPhaseBox* box); // 1 if the box is the second one
     int getIndex(cBroadPhaseBox* box) { return Boxes[1] == box; }
     // The box that isn't this one.
     cBroadPhaseBox* getOther(cBroadPhaseBox* box) { return Boxes[!getIndex(box)]; }
@@ -115,7 +115,7 @@ public:
     cAIUnknown30();
     ~cAIUnknown30();
     int func_0014FA70(cBroadPhaseBox* box);    // adds a node's box to the list (returns its index)
-    void func_0014FB38(cBroadPhaseBox* box);   // removes it
+    void func_00132160(cBroadPhaseBox* box);   // removes it
     void func_001323F8(cBroadPhasePair* pair); // frees a pair
     cBroadPhasePair* func_00132430();          // makes one, at the end of the active ones
     void func_00132490();                      // sorts all edges again

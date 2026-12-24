@@ -16,7 +16,7 @@ struct tAIUnknownRefEntry {
     /* 0x00 */ char Unknown00[0x54];
 };
 
-// The game's table of reference-counted objects (unnamed; the global D_00346488): its first member leads to a
+// The game's table of reference-counted objects (unnamed; the global D_00299CC8): its first member leads to a
 // block whose pointer at 0x4C is the array objects are looked up in by id.
 class cAIUnknownRefTable {
 public:

@@ -280,7 +280,7 @@ public:
     // Sounds of riders (SSX 3's names).
     void func_00215F18(cBoarder* rider, cBoarder* other);
     void func_002162F0(cBoarder* rider);
-    void func_00216C50(cBoarder* rider, tInstanceRecord* inst); // a rider hits an instance with a collision sound
+    void func_001FEDD0(cBoarder* rider, tInstanceRecord* inst); // a rider hits an instance with a collision sound
     void Punch(cBoarder* puncher, cBoarder* victim);
     void Wipeout(cBoarder* rider, float boost);
     void WipeoutHit(cBoarder* rider);
