@@ -53,14 +53,14 @@ public:
 class cBroadPhaseBox {
 public:
     cBroadPhaseBox();
-    void func_001506D8(cBroadPhasePair* pair); // adds a pair at the end of its list
-    void func_00150740(cBroadPhasePair* pair); // takes a pair out of its list
+    void func_00132D78(cBroadPhasePair* pair); // adds a pair at the end of its list
+    void func_00132E08(cBroadPhasePair* pair); // takes a pair out of its list
     // Points the six edges at the instance's bounding box min and max.
     void func_00132F40(const t3vect* min, const t3vect* max);
     void func_0010DDF0(t4vect* box); // the first copy in the executable (Tricky: func_00123098, in ai/boarder)
     void func_0012F0C8(t4vect* box); // object/railmannode's copy: func_00132F10 with the array's two corners
     void func_00132F10(const t4vect* min, const t4vect* max); // as func_00132F40, from two t4vects (a guess)
-    void func_00150848(); // sorts its pairs by the sort index of the other box's node
+    void func_00132F70(); // sorts its pairs by the sort index of the other box's node
 
     void setOwner(cBxSortObjNode* node) { Owner = node; }
 
@@ -79,10 +79,10 @@ class tOverlapPool {
 public:
     tOverlapPool(int count);
     ~tOverlapPool();
-    cBroadPhasePair* func_0014F720();
-    void func_0014F740(cBroadPhasePair* item);
-    cBroadPhasePair* func_0014F760(int index);
-    int func_0014F770(cBroadPhasePair* item);
+    cBroadPhasePair* func_00131CF0();
+    void func_00131D18(cBroadPhasePair* item);
+    cBroadPhasePair* func_00131D38(int index);
+    int func_00131D58(cBroadPhasePair* item);
 
     /* 0x00 */ int Capacity;
     /* 0x04 */ int Used;
@@ -93,7 +93,7 @@ public:
 // The edges along one axis.
 class tOverlapList {
 public:
-    void func_0014F780(tBroadPhaseEdge* item); // adds one at the end
+    void func_00131D88(tBroadPhaseEdge* item); // adds one at the end
     void func_00131DB0(tBroadPhaseEdge* item); // takes one out
     void func_00131DE8(tBroadPhaseEdge* item); // swaps one with the next
 
@@ -106,8 +106,8 @@ class tOverlapIndexPool {
 public:
     tOverlapIndexPool(int count);
     ~tOverlapIndexPool();
-    int func_0014F920();
-    void func_0014F940(int index);
+    int func_00131F20();
+    void func_00131F50(int index);
 
     /* 0x00 */ int Capacity;
     /* 0x04 */ int Used;
@@ -131,12 +131,12 @@ public:
     cBroadPhasePair* func_00132430();          // makes one, at the end of the active ones
     void func_00132490();                      // sorts all edges again
     void func_001324E0(cBroadPhaseBox* box);   // sorts a box again after it moved
-    void func_0014FEC8(int axis);
-    void func_0014FFC8(int axis, cBroadPhaseBox* box);
+    void func_00132540(int axis);
+    void func_00132640(int axis, cBroadPhaseBox* box);
     void func_001328A8(int axis, tBroadPhaseEdge* edge); // an edge and its next one pass each other
-    int func_001503B0(int first, int second);            // the place of two boxes in Overlaps, first < second
-    tBoxOverlap* func_001503E0(int a, int b);
-    void func_00150428(); // sorts the pairs of every box, then the active ones
+    int func_00132A10(int first, int second);            // the place of two boxes in Overlaps, first < second
+    tBoxOverlap* func_00132A48(int a, int b);
+    void func_00132A98(); // sorts the pairs of every box, then the active ones
 
     /* 0x00 */ int Capacity;
     /* 0x04 */ tOverlapIndexPool Indices;
