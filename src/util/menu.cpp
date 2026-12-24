@@ -59,7 +59,6 @@ extern "C" {
 extern tMemPool D_00298590;
 extern tMemPool D_0028AC20;
 void func_002108C0(tMemPool* pool, void* block);
-int func_0023A998(void* block);
 }
 
 // This game's pad cache is an object of its own; Tricky reaches it through the application (D_00337C58->Pads).
@@ -2193,7 +2192,7 @@ void func_00193330(void* block)
     } else if (isInPool(&D_0028AC20, block)) {
         func_002108C0(&D_0028AC20, block);
     } else {
-        func_0023A998(block);
+        REAL__MEM_free(block);
     }
 }
 #endif
