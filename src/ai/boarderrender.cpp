@@ -2448,12 +2448,37 @@ void tBoarderValue::func_0011EE18(float value)
 
 
 INCLUDE_ASM("ai/boarderrender", func_0011EE28);
+#ifdef SKIP_ASM
+// A header inline's copy, out of line.
+extern "C" t4Vector func_0011EE28(const t4Vector& a, float scale)
+{
+    return a * scale;
+}
+#endif
 
 
 INCLUDE_ASM("ai/boarderrender", __dv__C6t3vectf);
+#ifdef SKIP_ASM
+// Written with GNU's named return value: retail fills the caller's object directly.
+t3vect t3vect::operator/(float scale) const return result;
+{
+    float x = Vector.X / scale;
+    float y = Vector.Y / scale;
+    float z = Vector.Z / scale;
+    result.Vector.X = x;
+    result.Vector.Y = y;
+    result.Vector.Z = z;
+}
+#endif
 
 
 INCLUDE_ASM("ai/boarderrender", __ml__C6t3vectRC6t3vect);
+#ifdef SKIP_ASM
+float t3vect::operator*(const t3vect& v) const
+{
+    return Vector.X * v.Vector.X + Vector.Y * v.Vector.Y + Vector.Z * v.Vector.Z;
+}
+#endif
 
 
 INCLUDE_ASM("ai/boarderrender", func_0011EEB8__FPv);

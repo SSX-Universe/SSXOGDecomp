@@ -379,4 +379,4 @@ void cRailSlideControl::readFromReplayFrame(cBxReplayFrame* frame)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0013DB40", func_0013E528);
+INCLUDE_ASM("_Unknown/tu_0013DB40", _GLOBAL_$I$gainFocus__17cRailSlideControli);

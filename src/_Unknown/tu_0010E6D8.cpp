@@ -1,5 +1,9 @@
 #include "common.h"
 #ifdef SKIP_ASM
+#include "ui/overlaycolours.h"
+#include "ui/overlaytextcolours.h"
+#endif
+#ifdef SKIP_ASM
 #include "ai/ai.h"
 #include "ai/riderplayer.h"
 #include "bx/appman.h"
@@ -751,9 +755,17 @@ void cBoarder::func_00110EA8(const t4Vector& offset)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0010E6D8", func_00110FB0);
+INCLUDE_ASM("_Unknown/tu_0010E6D8", _GLOBAL_$I$func_0010E6D8__8cBoarder);
 
 INCLUDE_ASM("_Unknown/tu_0010E6D8", func_00111098__15cBroadPhasePairP14cBroadPhaseBox);
+#ifdef SKIP_ASM
+int cBroadPhasePair::func_00111098(cBroadPhaseBox* box)
+{
+    int index = Boxes[1] == box;
+    ASSERT(Boxes[index] == box);
+    return index;
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_0010E6D8", func_001110B8__14cUnknown151980f);
 #ifdef SKIP_ASM

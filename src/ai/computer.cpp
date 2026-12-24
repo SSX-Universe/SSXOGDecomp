@@ -946,7 +946,7 @@ void func_001220B8()
 
 INCLUDE_ASM("ai/computer", func_001220C0);
 #ifdef SKIP_ASM
-// The unit's copy of operator delete.
+// This file's copy of the memory header's inline that frees a block.
 void func_001220C0(void* block)
 {
     if (isInPool(&D_00298590, block)) {

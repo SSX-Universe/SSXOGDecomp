@@ -1,5 +1,9 @@
 #include "common.h"
 #ifdef SKIP_ASM
+#include "ui/overlaycolours.h"
+#include "ui/overlaytextcolours.h"
+#endif
+#ifdef SKIP_ASM
 // The header's inline constructors and destructors: retail's copies are in this unit.
 #pragma implementation "aimanager.h"
 #endif
@@ -1096,6 +1100,11 @@ void cCountdownHandler::OnUpdate(cAI& ai)
 #endif
 
 INCLUDE_ASM("ai/ai", OnLoseState__17cCountdownHandlerR3cAI);
+#ifdef SKIP_ASM
+void cCountdownHandler::OnLoseState(cAI& ai)
+{
+}
+#endif
 
 INCLUDE_ASM("ai/ai", OnGainState__12cRaceHandlerR3cAI);
 #ifdef SKIP_ASM
@@ -1189,12 +1198,36 @@ void cAI::func_00102778()
 #endif
 
 INCLUDE_ASM("ai/ai", func_001028C8__3cAI);
+#ifdef SKIP_ASM
+void cAI::func_001028C8()
+{
+    EndRaceHandler.func_00102AF8(*this);
+}
+#endif
 
 INCLUDE_ASM("ai/ai", func_001028D8__3cAI);
+#ifdef SKIP_ASM
+void cAI::func_001028D8()
+{
+    EndRaceHandler.func_001029F0(*this);
+}
+#endif
 
 INCLUDE_ASM("ai/ai", func_001028E8__3cAI);
+#ifdef SKIP_ASM
+void cAI::func_001028E8()
+{
+    EndRaceHandler.func_00102A48(*this);
+}
+#endif
 
 INCLUDE_ASM("ai/ai", func_001028F8__3cAI);
+#ifdef SKIP_ASM
+void cAI::func_001028F8()
+{
+    EndRaceHandler.func_00102AA0(*this);
+}
+#endif
 
 INCLUDE_ASM("ai/ai", func_00102908__15cEndRaceHandlerR3cAI);
 #ifdef SKIP_ASM
@@ -1500,7 +1533,7 @@ int cAI::func_00103390()
 }
 #endif
 
-INCLUDE_ASM("ai/ai", func_001033A8);
+INCLUDE_ASM("ai/ai", _GLOBAL_$I$_$_6cPreAI);
 
 INCLUDE_ASM("ai/ai", _$_7cPostAI);
 
@@ -1599,6 +1632,11 @@ cAI::~cAI()
 #endif
 
 INCLUDE_ASM("ai/ai", func_001036E8);
+#ifdef SKIP_ASM
+extern "C" void func_001036E8()
+{
+}
+#endif
 
 INCLUDE_ASM("ai/ai", func_001036F0__5cGame);
 #ifdef SKIP_ASM
@@ -1619,5 +1657,29 @@ void cGame::func_00103700()
 #endif
 
 INCLUDE_ASM("ai/ai", __builtin_vec_delete);
+#ifdef SKIP_ASM
+void operator delete[](void* block)
+{
+    if (isInPool(&D_00298590, block)) {
+        func_002108C0(&D_00298590, block);
+    } else if (isInPool(&D_0028AC20, block)) {
+        func_002108C0(&D_0028AC20, block);
+    } else {
+        REAL__MEM_free(block);
+    }
+}
+#endif
 
 INCLUDE_ASM("ai/ai", __builtin_delete);
+#ifdef SKIP_ASM
+void operator delete(void* block)
+{
+    if (isInPool(&D_00298590, block)) {
+        func_002108C0(&D_00298590, block);
+    } else if (isInPool(&D_0028AC20, block)) {
+        func_002108C0(&D_0028AC20, block);
+    } else {
+        REAL__MEM_free(block);
+    }
+}
+#endif

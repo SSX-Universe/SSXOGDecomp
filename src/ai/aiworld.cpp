@@ -334,7 +334,7 @@ void cAIWorld::readFromReplayFrame(cBxReplayFrame* data)
 }
 #endif
 
-INCLUDE_ASM("ai/aiworld", _GLOBAL_$I$func_00104018__FP8cAIWorld);
+INCLUDE_ASM("ai/aiworld", _GLOBAL_$I$_$_8cAIWorld);
 #ifdef SKIP_ASM
 #include "ui/overlaycolours.h"
 #endif

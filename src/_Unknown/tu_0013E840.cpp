@@ -276,6 +276,21 @@ INCLUDE_ASM("_Unknown/tu_0013E840", _GLOBAL_$I$gainFocus__10cAirMotioni);
 
 
 INCLUDE_ASM("_Unknown/tu_0013E840", func_0013F628);
+#ifdef SKIP_ASM
+// The player's clip mixer is at 0x20.
+class cUnknown148998 {
+public:
+    void func_00148760(float amount);
+};
+struct tPlayerMixerView {
+    char Unknown00[0x20];
+    cUnknown148998 Mixer;
+};
+extern "C" void func_0013F628(tPlayerMixerView* player, float value)
+{
+    player->Mixer.func_00148760(value);
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_0013E840", func_0013F630);
 #ifdef SKIP_ASM
