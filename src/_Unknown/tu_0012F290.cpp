@@ -899,9 +899,9 @@ void cLessonMan::func_00130DB8()
     cPlayer* player = D_00337C58->Unknown730->Unknown1C->Unknown8C[0];
     cEventPath* first = D_00337FB8.func_00197EF0();
     cAIPath* second = D_00337FB8.func_00197EF8(0);
-    player->func_00118068(first, second);
+    player->func_00106578(first, second);
     player->func_0011FED0();
-    player->func_0011AFE8();
+    player->func_00107C80();
 }
 #endif
 
@@ -1213,7 +1213,7 @@ void cLessonPreviewEndHandler::OnGainState(cLessonMan& man)
     D_00337C58->Unknown730->Unknown1C->func_001117F0();
     cPlayer* player = D_00337C58->Unknown730->Unknown1C->Unknown8C[0];
     player->Unknown870->Pad->Unknown2C = 0;
-    player->func_0011DA40();
+    player->func_0010A1B8();
     man.func_0014D948();
     man.Unknown53C = 240.0f;
 }
@@ -1352,7 +1352,7 @@ void cLessonPracticeEndHandler::OnGainState(cLessonMan& man)
     D_00337C58->Unknown730->Unknown1C->func_001117F0();
     cPlayer* player = D_00337C58->Unknown730->Unknown1C->Unknown8C[0];
     player->Unknown870->Pad->Unknown2C = 0;
-    player->func_0011DA40();
+    player->func_0010A1B8();
     man.func_00130E70();
     man.Unknown53C = 240.0f;
     cReplay* replay = D_00337C58->Unknown730->Unknown40;
@@ -1395,7 +1395,7 @@ void cLessonEndHandler::OnGainState(cLessonMan& man)
     D_00337C58->Unknown730->Unknown1C->func_001117F0();
     cPlayer* player = D_00337C58->Unknown730->Unknown1C->Unknown8C[0];
     player->Unknown870->Pad->Unknown2C = 0;
-    player->func_0011DA40();
+    player->func_0010A1B8();
     man.func_00130ED0();
     man.Unknown53C = 330.0f;
 }

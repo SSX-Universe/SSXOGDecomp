@@ -95,7 +95,7 @@ INCLUDE_ASM("ai/computer", func_0011FED0__9cComputer);
 void cComputer::func_0011FED0()
 {
     func_0011FE48();
-    cBoarder::func_0011FED0();
+    cBoarder::func_001050F0();
 }
 #endif
 
@@ -120,7 +120,7 @@ INCLUDE_ASM("ai/computer", func_0011FF48__9cComputerP14tComputerInput);
 void cComputer::func_0011FF48(tComputerInput* input)
 {
     MEM_fill(input, 0, sizeof(tComputerInput));
-    func_0011CFF0(func_00121AE8());
+    func_001099B0(func_00121AE8());
     switch (Unknown428) {
     case 5:
         input->Air.Unknown5 = 31;
@@ -507,7 +507,7 @@ void cComputer::func_001217D8(int left, int right)
     Unknown880 = (func_0023D4D8() % 100) * (Unknown86C == 1.0f ? 0.0f : 1.0f - Unknown86C / 14.454015f) > 20.0f;
     Unknown884 = 0;
     if (rollSkill(Unknown464->Unknown0E[15])) {
-        Unknown878 = func_0011D368();
+        Unknown878 = func_00109C50();
     } else {
         Unknown878 = 26;
     }

@@ -180,10 +180,10 @@ void cCruiseControl::update(const tControlCmd& cmd)
 {
     int id = Unknown46C0.func_0015FDD0(0);
     if (Unknown418 >= 0 && id != 0x221) {
-        func_0011F608(6);
+        func_0010B330(6);
         return;
     }
-    func_0011D038(cmd.CruiseCmd.Unknown3, cmd.CruiseCmd.Unknown4);
+    func_001099F0(cmd.CruiseCmd.Unknown3, cmd.CruiseCmd.Unknown4);
     float crouch = cmd.CruiseCmd.getUnknown11();
     if (Unknown420 == 2 && Unknown46C0.func_0015EEC0(1) != 8) {
         crouch = crouch < 0.5f ? crouch : 0.5f;
@@ -207,7 +207,7 @@ void cCruiseControl::update(const tControlCmd& cmd)
         if (!unknown && Unknown10) {
             func_00126C78(0.0f);
             if (Unknown1FC.X == 0.0f) {
-                func_0011F608(0xE);
+                func_0010B330(0xE);
                 func_0010DBA0(1);
                 return;
             }
@@ -224,7 +224,7 @@ void cCruiseControl::update(const tControlCmd& cmd)
     func_00103B88();
     if (cmd.CruiseCmd.Reset || !Unknown290) {
         Unknown304 = !cmd.CruiseCmd.Reset;
-        func_00118F10(101.46069f);
+        func_00107070(101.46069f);
     }
 }
 #endif
@@ -235,7 +235,7 @@ INCLUDE_ASM("_Unknown/tu_001388D0", loseFocus__14cCruiseControli);
 //   src/ai/ still have SSX Tricky's layout.
 void cCruiseControl::loseFocus(int next)
 {
-    func_0011D038(false, false);
+    func_001099F0(false, false);
 }
 #endif
 
@@ -414,19 +414,19 @@ void cChangeFakieControl::update(const tControlCmd& cmd)
 {
     int id = Unknown46C0.func_0015FDD0(0);
     if (id == 0x202) {
-        func_0011F608(5);
+        func_0010B330(5);
     } else if (id == 0x1FF || id == 0x221) {
         if (cmd.CruiseCmd.Unknown2) {
-            func_0011F608(0xE);
+            func_0010B330(0xE);
         } else {
-            func_0011F608(3);
+            func_0010B330(3);
         }
     }
     func_00126948(cmd.CruiseCmd.getUnknown5());
     func_00126C00(cmd.CruiseCmd.getUnknown11());
     if (cmd.CruiseCmd.Reset || !Unknown290) {
         Unknown304 = !cmd.CruiseCmd.Reset;
-        func_00118F10(101.46069f);
+        func_00107070(101.46069f);
     }
 }
 #endif
@@ -468,13 +468,13 @@ void cBumpControl::update(const tControlCmd& cmd)
         func_00128E90(Unknown1A0, Unknown0C - angle);
         Unknown0C = angle;
     } else if (cmd.CruiseCmd.Unknown2) {
-        func_0011F608(0xE);
+        func_0010B330(0xE);
     } else {
-        func_0011F608(3);
+        func_0010B330(3);
     }
     if (cmd.CruiseCmd.Reset || !Unknown290) {
         Unknown304 = !cmd.CruiseCmd.Reset;
-        func_00118F10(101.46069f);
+        func_00107070(101.46069f);
     }
 }
 #endif
@@ -549,11 +549,11 @@ void cFakieCruiseControl::update(const tControlCmd& cmd)
             }
         }
     } else if (id == 0x1FF || id == 0x221) {
-        func_0011F608(3);
+        func_0010B330(3);
     }
     if (cmd.CruiseCmd.Reset || !Unknown290) {
         Unknown304 = !cmd.CruiseCmd.Reset;
-        func_00118F10(101.46069f);
+        func_00107070(101.46069f);
     }
 }
 #endif
@@ -578,14 +578,14 @@ void cJumpControl::update(const tControlCmd& cmd)
 {
     if (Unknown208.X == 0.0f) {
         func_001284E0(630.8786f);
-        func_0011F610(1);
+        func_0010B340(1);
         func_00126E30();
     } else {
         func_00126948(0.0f);
     }
     if (cmd.CruiseCmd.Reset || !Unknown290) {
         Unknown304 = !cmd.CruiseCmd.Reset;
-        func_00118F10(101.46069f);
+        func_00107070(101.46069f);
     }
 }
 #endif
@@ -627,12 +627,12 @@ void cLandHardControl::update(const tControlCmd& cmd)
     int id = Unknown46C0.func_0015FDD0(0);
     if (id == 0x1FF) {
         if (cmd.CruiseCmd.Unknown2) {
-            func_0011F608(0xE);
+            func_0010B330(0xE);
         } else {
-            func_0011F608(3);
+            func_0010B330(3);
         }
     } else if (id == 0x202) {
-        func_0011F608(5);
+        func_0010B330(5);
     }
     if (Unknown150 * Unknown180 < 0.0f) {
         func_00126948(-cmd.CruiseCmd.getUnknown5());
@@ -642,7 +642,7 @@ void cLandHardControl::update(const tControlCmd& cmd)
     func_00126B38(0.0f, cmd.CruiseCmd.getUnknown17());
     if (cmd.CruiseCmd.Reset || !Unknown290) {
         Unknown304 = !cmd.CruiseCmd.Reset;
-        func_00118F10(101.46069f);
+        func_00107070(101.46069f);
     }
 }
 #endif
@@ -709,9 +709,9 @@ void cLandNormalControl::update(const tControlCmd& cmd)
 {
     if (cLandNormalControlState::Unknown08 <= Unknown208.X) {
         if (cmd.CruiseCmd.Unknown2) {
-            func_0011F608(0xE);
+            func_0010B330(0xE);
         } else {
-            func_0011F608(3);
+            func_0010B330(3);
         }
     }
     if (!cmd.CruiseCmd.Unknown2) {
@@ -727,7 +727,7 @@ void cLandNormalControl::update(const tControlCmd& cmd)
     }
     if (cmd.CruiseCmd.Reset || !Unknown290) {
         Unknown304 = !cmd.CruiseCmd.Reset;
-        func_00118F10(101.46069f);
+        func_00107070(101.46069f);
     }
 }
 #endif
@@ -786,7 +786,7 @@ void cPrewindControl::update(const tControlCmd& cmd)
         cPrewindControlState::Unknown08 = 1;
         if (rider->Unknown220.X == 0.0f && rider->Unknown22C.X == 0.0f) {
             rider->Unknown46C0.func_0015FCF8(0x1FF, 0, 5);
-            func_0011F608(3);
+            func_0010B330(3);
             return;
         }
     } else if (!cmd.CruiseCmd.Unknown1) {
@@ -814,10 +814,10 @@ void cPrewindControl::update(const tControlCmd& cmd)
             }
         }
         func_001055F0();
-        func_0011F608(0xA);
+        func_0010B330(0xA);
         return;
     } else {
-        func_0011D038(cmd.CruiseCmd.Unknown3, false);
+        func_001099F0(cmd.CruiseCmd.Unknown3, false);
         func_00126C00(1.0f);
         float turn = cmd.CruiseCmd.getUnknown17();
         if (cmd.CruiseCmd.Unknown4) {
@@ -836,7 +836,7 @@ void cPrewindControl::update(const tControlCmd& cmd)
     }
     if (cmd.CruiseCmd.Reset || !Unknown290) {
         Unknown304 = !cmd.CruiseCmd.Reset;
-        func_00118F10(101.46069f);
+        func_00107070(101.46069f);
     }
 }
 #endif
@@ -847,7 +847,7 @@ INCLUDE_ASM("_Unknown/tu_001388D0", loseFocus__15cPrewindControli);
 //   72); the control classes and the rider in src/ai/ still have SSX Tricky's layout.
 void cPrewindControl::loseFocus(int next)
 {
-    func_0011D038(false, false);
+    func_001099F0(false, false);
     cBoarder* rider = this;
     rider->Unknown1FC.clear();
 }

@@ -393,7 +393,7 @@ void cHUDOverlay::func_001B9A78()
                 rider->Unknown0C4[j] = 0.0f;
             }
             for (int j = 0; j < 25; j++) {
-                rider->MarkerDistances[j] = MarkerPositions[j] - boarder->func_0011EA20();
+                rider->MarkerDistances[j] = MarkerPositions[j] - boarder->func_0010AF78();
             }
         }
     }
@@ -548,12 +548,12 @@ void cHUDOverlay::func_001B9FD0()
             } else {
                 rider->Unknown08C = false;
             }
-            float position = boarder->func_001170D0();
+            float position = boarder->func_001055F8();
             if (boarder->Unknown418 >= 0) {
                 position = 0.0f;
             }
             for (int j = 0; j < D_00337C58->Unknown730->Unknown1C->getNumRiders(); j++) {
-                float distance = D_00337C58->Unknown730->func_001814A8(j)->func_001170D0() - position;
+                float distance = D_00337C58->Unknown730->func_001814A8(j)->func_001055F8() - position;
                 rider->Unknown0C4[j] -= (rider->Unknown0C4[j] - distance) / 36.0f;
             }
             for (int j = 0; j < NumMarkers; j++) {
@@ -845,7 +845,7 @@ void cHUDOverlay::func_001BAAA8(int index, float top, float left, float width, f
             if (other != boarder && length > 0.0f) {
                 float distance = rider->Unknown0C4[i] / 20000.0f;
                 if (other->Unknown374 < 0.0f) {
-                    distance = boarder->func_001170D0();
+                    distance = boarder->func_001055F8();
                 }
                 if (distance > -1.0f && distance < 1.0f) {
                     float offset = distance * 150.0f;
@@ -1174,7 +1174,7 @@ void cHUDOverlay::func_001BAAA8(int index, float top, float left, float width, f
         }
     }
     if (Unknown104 & 0x800000) {
-        if (!boarder->func_0011D998() && boarder->Unknown418 < 0) {
+        if (!boarder->func_0010A100() && boarder->Unknown418 < 0) {
             float time = D_00337C58->Unknown730->Unknown1C->Unknown08;
             if (time < 11.0f && time > 1.0f) {
                 const tHUDEntry& entry = *getEntry(40);
@@ -1230,14 +1230,14 @@ void cHUDOverlay::func_001BBE30(int index, float top, float left, float width, f
             const tHUDEntry& entry = *getEntry(5);
             if (entry.ScaleX > 0.0f) {
                 float fade = alpha;
-                int time = boarder->func_0011EA28();
+                int time = boarder->func_0010AF80();
                 if (boarder->Unknown418 >= 0 && layout == 1) {
                     cBoarder* other = D_00337C58->Unknown730->Views[1].Unknown14;
                     if (other->Unknown418 < 0 && !D_00337C58->Unknown730->Unknown38->func_001A77A8()) {
                         fade = 1.0f;
                     }
-                    if (time < other->func_0011EA28()) {
-                        time = other->func_0011EA28();
+                    if (time < other->func_0010AF80()) {
+                        time = other->func_0010AF80();
                     }
                 }
                 tRect extent;
@@ -1269,8 +1269,8 @@ void cHUDOverlay::func_001BBE30(int index, float top, float left, float width, f
             cBoarder* second = D_00337C58->Unknown730->Views[1].Unknown14;
             bool finished = first->Unknown418 >= 0;
             cBoarder* shown = finished && second ? second : first;
-            if (shown->func_0011EA28() >= 0) {
-                target -= shown->func_0011EA28();
+            if (shown->func_0010AF80() >= 0) {
+                target -= shown->func_0010AF80();
             }
             float fade = 1.0f;
             float scale = entry.ScaleX;

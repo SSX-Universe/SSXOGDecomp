@@ -1,4 +1,5 @@
 #include "common.h"
+#include "ai/boarderhandler.h"
 #ifdef SKIP_ASM
 #include "bx/appman.h"
 #include "bxassert.h"
@@ -27,14 +28,6 @@ static inline cReplay* getReplay()
     cReplay* replay = game->Unknown40;
     ASSERT(game != 0);
     return replay;
-}
-
-// The rider's and the rider handler's functions the player calls (ai/, not split here).
-extern "C" {
-void func_00105870(cBoarder* rider);
-void func_00107A40(cBoarder* rider, const t4Vector& position, const t4Vector& a, const t4Vector& b);
-void func_00106178(void* handler, cBxReplayFrame* data);
-void func_00106370(void* handler, cBxReplayFrame* data);
 }
 
 // The player's saved state, at 0x890. Size 0xC.
@@ -609,7 +602,7 @@ INCLUDE_ASM("_Unknown/tu_001335A8", func_00135668__7cPlayerRC8t4VectorT1T1);
 #ifdef SKIP_ASM
 void cPlayer::func_00135668(const t4Vector& position, const t4Vector& a, const t4Vector& b)
 {
-    func_00107A40(Rider, position, a, b);
+    Rider->cBoarder::func_00107A40(position, a, b);
     cReplay* replay = getReplay();
     if (!replay || !replay->isPlayback()) {
         Rumble->func_00133250(a, b);
@@ -632,7 +625,7 @@ INCLUDE_ASM("_Unknown/tu_001335A8", update__7cPlayer);
 #ifdef SKIP_ASM
 void cPlayer::update()
 {
-    func_00105870(Rider);
+    Rider->cBoarder::update();
     cReplay* replay = getReplay();
     if (!replay || !replay->isPlayback()) {
         Rumble->func_00133498();
@@ -644,7 +637,7 @@ INCLUDE_ASM("_Unknown/tu_001335A8", writeToReplayFrame__7cPlayerP14cBxReplayFram
 #ifdef SKIP_ASM
 void cPlayer::writeToReplayFrame(cBxReplayFrame* data)
 {
-    func_00106178(this, data);
+    reinterpret_cast<cBoarderHandler*>(this)->cBoarderHandler::writeToReplayFrame(data);
     tPlayerState* state = &State;
     state->StateSize = sizeof(tPlayerState);
     state->StateMarker = 0xDEADBF11;
@@ -656,7 +649,7 @@ INCLUDE_ASM("_Unknown/tu_001335A8", readFromReplayFrame__7cPlayerP14cBxReplayFra
 #ifdef SKIP_ASM
 void cPlayer::readFromReplayFrame(cBxReplayFrame* data)
 {
-    func_00106370(this, data);
+    reinterpret_cast<cBoarderHandler*>(this)->cBoarderHandler::readFromReplayFrame(data);
     data->read(reinterpret_cast<char*>(&State), sizeof(tPlayerState));
     ASSERT(State.StateSize == sizeof(tPlayerState));
 }

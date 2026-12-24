@@ -45,15 +45,15 @@ void cWipeOutRecoverControl::update(const tControlCmd& cmd)
 {
     int id = Unknown46C0.func_0015FDD0(0);
     if (id == 0x1FF || id == 0x221) {
-        func_0011F608(3);
-        func_0011F610(2);
+        func_0010B330(3);
+        func_0010B340(2);
     } else if (id == 0x202) {
-        func_0011F608(5);
-        func_0011F610(2);
+        func_0010B330(5);
+        func_0010B340(2);
     }
     if (cmd.CruiseCmd.Reset || !Unknown290) {
         Unknown304 = !cmd.CruiseCmd.Reset;
-        func_00118F10(101.46069f);
+        func_00107070(101.46069f);
     }
 }
 #endif

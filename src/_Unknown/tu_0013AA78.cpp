@@ -157,7 +157,7 @@ void cGateLaunchControl::update(const tControlCmd& cmd)
     }
     if (rider->Unknown238.X == 1.0f) {
         if (rider->Unknown424 != 2) {
-            rider->func_0011F610(2);
+            rider->func_0010B340(2);
             rider = this;
         }
         rider->Unknown46C0.func_0015FCF8(0x1FD, 0, 5);

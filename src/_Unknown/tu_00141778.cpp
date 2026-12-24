@@ -55,7 +55,7 @@ INCLUDE_ASM("_Unknown/tu_00141778", resolve__14cWipeOutMotion);
 #if 0 // SSX Tricky's source: does not compile against this game's headers yet
 extern unsigned int D_0031D310; // the spheres to test while he gets up
 
-// Descriptive name: cBoarder::func_00122CE0 in line.
+// Descriptive name: cBoarder::func_0010DB30 in line.
 static inline bool isSafeSurface(int type) { return type != 6 && type != 10; }
 
 // Lets the rider fall, or slide on his back or belly, until he can get up.
