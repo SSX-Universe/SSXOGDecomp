@@ -77,3 +77,13 @@ INCLUDE_ASM("_Unknown/tu_00140AC8", _GLOBAL_$I$gainFocus__16cRailSlideMotioni);
 
 
 INCLUDE_ASM("_Unknown/tu_00140AC8", func_00141760__5tquatffff);
+#ifdef SKIP_ASM
+tquat& tquat::func_00141760(float w, float x, float y, float z)
+{
+    W = w;
+    X = x;
+    Y = y;
+    Z = z;
+    return *this;
+}
+#endif

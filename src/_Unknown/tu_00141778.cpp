@@ -809,17 +809,59 @@ int cBroadPhasePair::func_00110838(cBroadPhaseBox* box)
 #endif
 
 INCLUDE_ASM("_Unknown/tu_00141778", func_00145C20);
+#ifdef SKIP_ASM
+// 97.5%: retail keeps the flag in $a2 where ours has $a1, and adds the offset to $a0 in place.
+// Which of the pair's two boxes the argument is (a header inline's copy; descriptive).
+extern "C" int func_00145C20(cBroadPhaseBox** boxes, cBroadPhaseBox* box)
+{
+    int isSecond = boxes[1] == box;
+    ASSERT(boxes[isSecond] == box);
+    return isSecond;
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00141778", func_00145C40);
+#ifdef SKIP_ASM
+// A header inline's copy, out of line: sets the four parts.
+extern "C" tquat& func_00145C40(tquat& q, float w, float x, float y, float z)
+{
+    q.W = w;
+    q.X = x;
+    q.Y = y;
+    q.Z = z;
+    return q;
+}
+#endif
 
 
 INCLUDE_ASM("_Unknown/tu_00141778", func_00145C58);
+#ifdef SKIP_ASM
+// A header inline's copy, out of line: an empty constructor.
+extern "C" void* func_00145C58(void* self)
+{
+    return self;
+}
+#endif
 
 
 INCLUDE_ASM("_Unknown/tu_00141778", func_00145C60);
+#ifdef SKIP_ASM
+// A header inline's copy, out of line.
+extern "C" t4Vector func_00145C60(const t4Vector& a, float scale)
+{
+    return a * scale;
+}
+#endif
 
 
 INCLUDE_ASM("_Unknown/tu_00141778", func_00145C90);
+#ifdef SKIP_ASM
+// A header inline's copy, out of line: an empty constructor.
+extern "C" void* func_00145C90(void* self)
+{
+    return self;
+}
+#endif
 
 
 #if 0 // SSX Tricky's source: does not compile against this game's headers yet
@@ -833,3 +875,10 @@ int D_0031D314 = 0x273C3;        // the spheres to test while he lies
 INCLUDE_ASM("_Unknown/tu_00141778", func_00145C98);
 
 INCLUDE_ASM("_Unknown/tu_00141778", func_00145CB0);
+#ifdef SKIP_ASM
+// A header inline's copy, out of line.
+extern "C" t4Vector& func_00145CB0(t4Vector& a, const t4Vector& b)
+{
+    return a += b;
+}
+#endif
