@@ -10,10 +10,10 @@ hook runs it on main; by hand: `python3 scripts/matching_report.py`.
 | Full link | byte-identical |
 | Compiler | `ee-gcc 2.9-ee-991111`, `-O2 -fno-edge-lcm` ([evidence](docs/notes/compiler_versions.md)) |
 | Functions | about 4,800 (the Ghidra server's count; splat labels 6,594 starts, which over-splits) |
-| Split into source files | 1700, in 64 units |
-| With C++ | 1500 |
-| Matching | 1380 |
-| Code matching | 198,864 of 1,483,352 bytes of `.text` (13.41%); 334,744 bytes (22.57%) are split into source files |
+| Split into source files | 1796, in 70 units |
+| With C++ | 1584 |
+| Matching | 1458 |
+| Code matching | 207,760 of 1,483,352 bytes of `.text` (14.01%); 360,912 bytes (24.33%) are split into source files |
 
 A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%** when it has C++ under
 `#ifdef SKIP_ASM` that still differs (objdiff's score), and a **stub** while it is only an `INCLUDE_ASM` line.
@@ -85,6 +85,12 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `intersect/worldboarder` | 14 | 14 | 14 |
 | `_Unknown/tu_0021BE10` | 6 | 0 | 0 |
 | `intersect/aifwddiff` | 12 | 12 | 12 |
+| `_Unknown/tu_0021E000` | 13 | 10 | 10 |
+| `intersect/worldinttypes` | 3 | 3 | 2 |
+| `intersect/worldline` | 11 | 11 | 9 |
+| `_Unknown/tu_00221A08` | 45 | 37 | 34 |
+| `intersect/worldsphere` | 12 | 11 | 11 |
+| `intersect/worldsphtree` | 12 | 12 | 12 |
 
 ## Not matching yet
 
@@ -210,6 +216,12 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `bx/asyncbigfile` | `func_002196A0__13cAsyncBigFilePCciii` | 96.8% |
 | `_Unknown/tu_0021A378` | `func_0021A398__9cMdrModelPCciT1` | 93.9% |
 | `_Unknown/tu_0021B5A8` | `func_0021B718__14cUnknown346480P8t4Vector` | 53.5% |
+| `intersect/worldinttypes` | `IsPatchInt__19cWorldIntersectTypePC12tPatchRecordR8t4VectorT2RfP8tIntHint` | 98.4% |
+| `intersect/worldline` | `IsBoxInt__C10cWorldLineRC8t3VectorT1P8t4VectorT3Pf` | 98.2% |
+| `intersect/worldline` | `IntersectSubPatch__C10cWorldLinePC12tPatchRecordffR8t4VectorT4Rf` | 98.1% |
+| `_Unknown/tu_00221A08` | `func_00222E98__FP17cObjUnknown346488PC8t4Vectori` | 83.3% |
+| `_Unknown/tu_00221A08` | `func_00223530__17cObjUnknown346488RC8t4VectorPiT2` | 96.4% |
+| `_Unknown/tu_00221A08` | `func_002236E8__17cObjUnknown346488G11tInstanceId` | 91.7% |
 
 ## Every function
 
@@ -1917,3 +1929,99 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `intersect/aifwddiff` | `func_0021DE68__15cAIFwdDiffCachei` | 88 | MATCH |
 | `intersect/aifwddiff` | `func_0021DEC0__15cAIFwdDiffCachePC12tPatchRecordPP10tAIFwdDiff` | 216 | MATCH |
 | `intersect/aifwddiff` | `func_0021DF98__15cAIFwdDiffCacheP10tAIFwdDiff` | 104 | MATCH |
+| `_Unknown/tu_0021E000` | `func_0021E000__FP17cObjUnknown346488P19cWorldIntersectTypeP14tIntersectInfoP8tIntHint` | 2088 | stub |
+| `_Unknown/tu_0021E000` | `func_0021E828__FP17cObjUnknown346488P19cWorldIntersectTypeP14tIntersectInfo` | 1264 | stub |
+| `_Unknown/tu_0021E000` | `func_0021ED18__FP17cObjUnknown346488P19cWorldIntersectTypeP14tIntersectInfoP15tInstanceRecord` | 2384 | stub |
+| `_Unknown/tu_0021E000` | `func_0021F668__FP17cObjUnknown346488P19cWorldIntersectTypeP14tIntersectInfo` | 200 | MATCH |
+| `_Unknown/tu_0021E000` | `func_0021F730__17cObjUnknown346488i` | 32 | MATCH |
+| `_Unknown/tu_0021E000` | `func_0021F750__15cAIFwdDiffCache` | 32 | MATCH |
+| `_Unknown/tu_0021E000` | `func_0021F770__15cAIFwdDiffCache` | 8 | MATCH |
+| `_Unknown/tu_0021E000` | `func_0021F778__8cBxCache` | 8 | MATCH |
+| `_Unknown/tu_0021E000` | `func_0021F780__8cBxCache` | 8 | MATCH |
+| `_Unknown/tu_0021E000` | `func_0021F788__FRC8t4MatrixRC8t4Vector` | 64 | MATCH |
+| `_Unknown/tu_0021E000` | `func_0021F7C8__FRC8t4Vectorf` | 48 | MATCH |
+| `_Unknown/tu_0021E000` | `func_0021F7F8__FPv` | 104 | MATCH |
+| `_Unknown/tu_0021E000` | `func_0021F860__FPv` | 104 | MATCH |
+| `intersect/worldinttypes` | `IsPatchInt__19cWorldIntersectTypePC12tPatchRecordR8t4VectorT2RfP8tIntHint` | 2952 | 98.4% |
+| `intersect/worldinttypes` | `IsMeshInt__19cWorldIntersectTypePC14tPolyModelMeshbP8t4VectorT3Pf` | 440 | MATCH |
+| `intersect/worldinttypes` | `func_00220608__17cObjUnknown346488PC12tPatchRecordPP10tAIFwdDiff` | 8 | MATCH |
+| `intersect/worldline` | `__10cWorldLineRC8t4VectorT1f13tIntPrecision` | 360 | MATCH |
+| `intersect/worldline` | `Transform__10cWorldLineRC8t4Matrix` | 136 | MATCH |
+| `intersect/worldline` | `UnTransform__10cWorldLine` | 24 | MATCH |
+| `intersect/worldline` | `IsTriInt__C10cWorldLineRC8t4VectorT1T1T1R8t4VectorT5Rf` | 296 | MATCH |
+| `intersect/worldline` | `Is2SidedTriInt__C10cWorldLineRC8t4VectorT1T1T1R8t4VectorT5Rf` | 296 | MATCH |
+| `intersect/worldline` | `IsSphTreeInt__C10cWorldLineP12bxSphereTreeP8t4VectorT2Pf` | 8 | MATCH |
+| `intersect/worldline` | `IsBoxInt__C10cWorldLineRC8t3VectorT1P8t4VectorT3Pf` | 744 | 98.2% |
+| `intersect/worldline` | `IntersectSubPatch__C10cWorldLinePC12tPatchRecordffR8t4VectorT4Rf` | 3184 | 98.1% |
+| `intersect/worldline` | `GetIdealParam__C10cWorldLine` | 8 | MATCH |
+| `intersect/worldline` | `func_002219D0__10cWorldLineRC8t4Vectorf` | 8 | MATCH |
+| `intersect/worldline` | `func_002219D8__FRC8t4Vectorf` | 48 | MATCH |
+| `_Unknown/tu_00221A08` | `__14cUnknown25EC60` | 40 | MATCH |
+| `_Unknown/tu_00221A08` | `func_00221A30__14cUnknown25EC60` | 48 | MATCH |
+| `_Unknown/tu_00221A08` | `func_00221A60__14cUnknown25EC60i` | 24 | MATCH |
+| `_Unknown/tu_00221A08` | `func_00221A78__14cUnknown25EC60P10tPS2TGroup` | 32 | MATCH |
+| `_Unknown/tu_00221A08` | `__17cObjUnknown346488` | 144 | MATCH |
+| `_Unknown/tu_00221A08` | `_$_17cObjUnknown346488` | 96 | MATCH |
+| `_Unknown/tu_00221A08` | `func_00221B88` | 1512 | stub |
+| `_Unknown/tu_00221A08` | `func_00222170` | 280 | stub |
+| `_Unknown/tu_00221A08` | `func_00222288` | 1392 | stub |
+| `_Unknown/tu_00221A08` | `func_002227F8__FP17cObjUnknown346488` | 376 | MATCH |
+| `_Unknown/tu_00221A08` | `func_00222970__FP17cObjUnknown346488P15tInstanceRecordi` | 72 | MATCH |
+| `_Unknown/tu_00221A08` | `func_002229B8__FP17cObjUnknown346488i` | 48 | MATCH |
+| `_Unknown/tu_00221A08` | `func_002229E8__FP17cObjUnknown346488i` | 168 | MATCH |
+| `_Unknown/tu_00221A08` | `func_00222A90__FP17cObjUnknown346488P10tPS2TGroup` | 432 | MATCH |
+| `_Unknown/tu_00221A08` | `func_00222C40__FP17cObjUnknown346488P10tPS2TGroup` | 192 | MATCH |
+| `_Unknown/tu_00221A08` | `func_00222D00__FP17cObjUnknown346488P10tPS2TGroup` | 408 | MATCH |
+| `_Unknown/tu_00221A08` | `func_00222E98__FP17cObjUnknown346488PC8t4Vectori` | 448 | 83.3% |
+| `_Unknown/tu_00221A08` | `func_00223058` | 512 | stub |
+| `_Unknown/tu_00221A08` | `func_00223258__FP17cObjUnknown346488PCc` | 200 | MATCH |
+| `_Unknown/tu_00221A08` | `func_00223320__FP17cObjUnknown346488PCc` | 40 | MATCH |
+| `_Unknown/tu_00221A08` | `func_00223348__Fv` | 8 | MATCH |
+| `_Unknown/tu_00221A08` | `func_00223350__FP16cAIUnknownRefMani` | 24 | MATCH |
+| `_Unknown/tu_00221A08` | `func_00223368__FP16cAIUnknownRefMani` | 24 | MATCH |
+| `_Unknown/tu_00221A08` | `func_00223380__FP17cObjUnknown346488PCc` | 208 | MATCH |
+| `_Unknown/tu_00221A08` | `func_00223450__FP17cObjUnknown346488PCc` | 224 | MATCH |
+| `_Unknown/tu_00221A08` | `func_00223530__17cObjUnknown346488RC8t4VectorPiT2` | 136 | 96.4% |
+| `_Unknown/tu_00221A08` | `func_002235B8__17cObjUnknown346488ii` | 304 | MATCH |
+| `_Unknown/tu_00221A08` | `func_002236E8__17cObjUnknown346488G11tInstanceId` | 96 | 91.7% |
+| `_Unknown/tu_00221A08` | `func_00223748` | 72 | stub |
+| `_Unknown/tu_00221A08` | `func_00223790__FP17cObjUnknown346488iii` | 104 | MATCH |
+| `_Unknown/tu_00221A08` | `func_002237F8__FP17cObjUnknown346488G11tInstanceId` | 120 | MATCH |
+| `_Unknown/tu_00221A08` | `func_00223870__FP17cObjUnknown346488PC11tInstanceId` | 72 | MATCH |
+| `_Unknown/tu_00221A08` | `func_002238B8__FP16cAIUnknownRefManPi` | 72 | MATCH |
+| `_Unknown/tu_00221A08` | `func_00223900__17cObjUnknown346488PC10tPS2TGroupff` | 280 | MATCH |
+| `_Unknown/tu_00221A08` | `_GLOBAL_$D$__14cUnknown25EC60` | 16 | stub |
+| `_Unknown/tu_00221A08` | `_GLOBAL_$I$__14cUnknown25EC60` | 96 | stub |
+| `_Unknown/tu_00221A08` | `func_00223A88__17cObjUnknown346488i` | 32 | MATCH |
+| `_Unknown/tu_00221A08` | `func_00223AA8__17cObjUnknown346488P10tPS2TGroup` | 8 | MATCH |
+| `_Unknown/tu_00221A08` | `func_00223AB0__17cObjUnknown346488` | 8 | MATCH |
+| `_Unknown/tu_00221A08` | `_$_18tPolyModelMeshList` | 32 | MATCH |
+| `_Unknown/tu_00221A08` | `_$_15tSphereTreeList` | 32 | MATCH |
+| `_Unknown/tu_00221A08` | `_$_14cUnknown25EC60` | 32 | MATCH |
+| `_Unknown/tu_00221A08` | `func_00223B18` | 40 | stub |
+| `_Unknown/tu_00221A08` | `func_00223B40__FPv` | 104 | MATCH |
+| `_Unknown/tu_00221A08` | `func_00223BA8__FPv` | 104 | MATCH |
+| `intersect/worldsphere` | `func_00223C10` | 56 | stub |
+| `intersect/worldsphere` | `__12cWorldSphereRC8t4Vectorf` | 152 | MATCH |
+| `intersect/worldsphere` | `Transform__12cWorldSphereRC8t4Matrix` | 80 | MATCH |
+| `intersect/worldsphere` | `UnTransform__12cWorldSphere` | 16 | MATCH |
+| `intersect/worldsphere` | `IsTriInt__C12cWorldSphereRC8t4VectorT1T1T1R8t4VectorT5Rf` | 288 | MATCH |
+| `intersect/worldsphere` | `Is2SidedTriInt__C12cWorldSphereRC8t4VectorT1T1T1R8t4VectorT5Rf` | 384 | MATCH |
+| `intersect/worldsphere` | `IsSphTreeInt__C12cWorldSphereP12bxSphereTreeP8t4VectorT2Pf` | 184 | MATCH |
+| `intersect/worldsphere` | `IsBoxInt__C12cWorldSphereRC8t3VectorT1P8t4VectorT3Pf` | 48 | MATCH |
+| `intersect/worldsphere` | `GetIdealParam__C12cWorldSphere` | 40 | MATCH |
+| `intersect/worldsphere` | `func_002240F0__12cWorldSphere` | 8 | MATCH |
+| `intersect/worldsphere` | `func_002240F8__12cWorldSphereRC8t4Vectorf` | 8 | MATCH |
+| `intersect/worldsphere` | `func_00224100__FRC8t4Vectorf` | 48 | MATCH |
+| `intersect/worldsphtree` | `__13cWorldSphTreeP12bxSphereTreeb` | 200 | MATCH |
+| `intersect/worldsphtree` | `Transform__13cWorldSphTreeRC8t4Matrix` | 96 | MATCH |
+| `intersect/worldsphtree` | `UnTransform__13cWorldSphTree` | 16 | MATCH |
+| `intersect/worldsphtree` | `IsTriInt__C13cWorldSphTreeRC8t4VectorT1T1T1R8t4VectorT5Rf` | 176 | MATCH |
+| `intersect/worldsphtree` | `Is2SidedTriInt__C13cWorldSphTreeRC8t4VectorT1T1T1R8t4VectorT5Rf` | 176 | MATCH |
+| `intersect/worldsphtree` | `IsSphTreeInt__C13cWorldSphTreeP12bxSphereTreeP8t4VectorT2Pf` | 176 | MATCH |
+| `intersect/worldsphtree` | `IsBoxInt__C13cWorldSphTreeRC8t3VectorT1P8t4VectorT3Pf` | 176 | MATCH |
+| `intersect/worldsphtree` | `GetIdealParam__C13cWorldSphTree` | 56 | MATCH |
+| `intersect/worldsphtree` | `_$_13cWorldSphTree` | 96 | MATCH |
+| `intersect/worldsphtree` | `func_002245C0__13cWorldSphTree` | 8 | MATCH |
+| `intersect/worldsphtree` | `func_002245C8__13cWorldSphTreeRC8t4Vectorf` | 8 | MATCH |
+| `intersect/worldsphtree` | `func_002245D0__FPv` | 104 | MATCH |

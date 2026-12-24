@@ -67,7 +67,7 @@ cRollerNode::cRollerNode(const int bucket, tInstanceRecord* inst, cBoarder* ride
         Unknown150 = *reinterpret_cast<const bxSphereTree*>(end->Unknown30);
     } else {
         hasVelocity = 1;
-        Unknown150 = *func_002236E8(&D_00299CC8, inst->UnknownC0)->Trees;
+        Unknown150 = *D_00299CC8.func_002236E8(inst->UnknownC0)->Trees;
     }
     Mass = data->Mass;
     Elast = data->Elast;
@@ -138,7 +138,7 @@ cRollerNode::cRollerNode(const int bucket, cBxReplayFrame* data) : cControllerNo
     data->read(reinterpret_cast<char*>(static_cast<cRollerNodeState*>(this)), sizeof(cRollerNodeState));
     ASSERT(cRollerNodeState::StateSize == sizeof(cRollerNodeState));
     cRigidBody::readFromReplayFrame(data);
-    Unknown150 = *func_002236E8(&D_00299CC8, Instance->UnknownC0)->Trees;
+    Unknown150 = *D_00299CC8.func_002236E8(Instance->UnknownC0)->Trees;
     Unknown150.func_0020E858(func_00125438().func_00217948());
     Unknown2A0.MinPoint = Unknown150.transCenter
                  - t4Vector(Unknown150.GetRadius(), Unknown150.GetRadius(), Unknown150.GetRadius(), 0.0f);

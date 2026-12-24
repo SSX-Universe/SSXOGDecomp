@@ -134,7 +134,13 @@ segments:
       - [0x11c888, cpp, intersect/worldboarder]
       - [0x11ce10, cpp, _Unknown/tu_0021BE10]
       - [0x11eb38, cpp, intersect/aifwddiff]
-      - [0x11f000, asm]
+      - [0x11f000, cpp, _Unknown/tu_0021E000]
+      - [0x1208c8, cpp, intersect/worldinttypes]
+      - [0x121610, cpp, intersect/worldline]
+      - [0x122a08, cpp, _Unknown/tu_00221A08]
+      - [0x124c10, cpp, intersect/worldsphere]
+      - [0x125130, cpp, intersect/worldsphtree]
+      - [0x125638, asm]
 
       # --- .vutext (VU microprograms; raw bytes)
       - [0x16b260, textbin, vutext]
