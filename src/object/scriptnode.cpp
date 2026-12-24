@@ -68,8 +68,6 @@ void cScriptNode::update()
 INCLUDE_ASM("object/scriptnode", func_00122E10__FP15tInstanceRecordP12tScriptRiderPC11tScriptPoseT2);
 #ifdef SKIP_ASM
 // Starts the collision script of an instance, or tells the node that drives it about the collision.
-// This game's func_00122C68 takes the two poses and then the rider; object/counternode.h still declares Tricky's
-// order (rider first), hence the casts.
 void func_00122E10(tInstanceRecord* inst, tScriptRider* rider, const tScriptPose* start, const tScriptPose* end)
 {
     if (inst->m_pActiveNode == 0 || inst->m_pActiveNode->func_00122CA0()) {
@@ -78,8 +76,7 @@ void func_00122E10(tInstanceRecord* inst, tScriptRider* rider, const tScriptPose
             new ("Script", 0x40000000) cScriptNode(3, script, inst, rider, start, end);
         }
     } else {
-        inst->m_pActiveNode->func_00122C68(reinterpret_cast<tScriptRider*>(const_cast<tScriptPose*>(start)), end,
-                                           reinterpret_cast<const tScriptPose*>(rider));
+        inst->m_pActiveNode->func_00122C68(start, end, rider);
     }
 }
 #endif

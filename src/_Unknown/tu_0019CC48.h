@@ -158,7 +158,7 @@ public:
     virtual void func_00186DC8();
     virtual void writeToReplayFrame(cBxReplayFrame* data);
     virtual void signal(int signal, float arg);
-    virtual void func_00122C68(tScriptRider* rider, const tScriptPose* start, const tScriptPose* end);
+    virtual void func_00122C68(const tScriptPose* start, const tScriptPose* end, tScriptRider* rider);
     void func_0019D2D0();
     // Counts down the ticks until the instance's script may run again. Descriptive name: Tricky has it out of
     // line (func_00199030); this game has no copy.

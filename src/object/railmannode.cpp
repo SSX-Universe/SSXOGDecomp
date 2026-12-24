@@ -1673,10 +1673,10 @@ void cFenceNode::setupFence()
     PrevInstance = 0;
     GridMesh = 0;
     if (!(Instance->m_iFlags & 0x400)) {
-        NextInstance = func_002237F8(&D_00299CC8, *reinterpret_cast<const tInstanceId*>(&Instance->UnknownC8));
+        NextInstance = func_002237F8(&D_00299CC8, Instance->UnknownC8);
     }
     if (!(Instance->m_iFlags & 0x200)) {
-        PrevInstance = func_002237F8(&D_00299CC8, *reinterpret_cast<const tInstanceId*>(&Instance->UnknownC4));
+        PrevInstance = func_002237F8(&D_00299CC8, Instance->UnknownC4);
     }
     Instance->m_iFlags = (Instance->m_iFlags & ~4u) | 2;
     GridMesh = reinterpret_cast<cUnknownGame34*>(D_002852F8.getGame()->Unknown3C)->func_001BFE80();
@@ -1707,13 +1707,13 @@ void cFenceNode::updateGrid()
 }
 #endif
 
-INCLUDE_ASM("object/railmannode", func_00122C68__10cFenceNodeP12tScriptRiderPC11tScriptPoseT2);
+INCLUDE_ASM("object/railmannode", func_00122C68__10cFenceNodePC11tScriptPoseT1P12tScriptRider);
 #ifdef SKIP_ASM
 // Something hit the fence: it takes the force and passes it to both neighbours.
-// The hit is the first argument in this game (SSX Tricky has it second); the virtual's real list needs its callers.
-void cFenceNode::func_00122C68(tScriptRider* rider, const tScriptPose* start, const tScriptPose* end)
+// tScriptPose is the collision record that this file knows as tCollideInfo.
+void cFenceNode::func_00122C68(const tScriptPose* start, const tScriptPose* end, tScriptRider* rider)
 {
-    const tCollideInfo* collide = reinterpret_cast<const tCollideInfo*>(rider);
+    const tCollideInfo* collide = reinterpret_cast<const tCollideInfo*>(start);
     if (ForceMax >= 1.0f) {
         return;
     }
@@ -2104,13 +2104,12 @@ void cCrackedNode::signal(int signal, float arg)
 }
 #endif
 
-INCLUDE_ASM("object/railmannode", func_00122C68__12cCrackedNodeP12tScriptRiderPC11tScriptPoseT2);
+INCLUDE_ASM("object/railmannode", func_00122C68__12cCrackedNodePC11tScriptPoseT1P12tScriptRider);
 #ifdef SKIP_ASM
-// The hit is the first argument in this game, as in cFenceNode's.
-void cCrackedNode::func_00122C68(tScriptRider* rider, const tScriptPose* start, const tScriptPose* end)
+void cCrackedNode::func_00122C68(const tScriptPose* start, const tScriptPose* end, tScriptRider* rider)
 {
     if (StateUnknown0C == 0) {
-        func_0012B788(reinterpret_cast<const tCollideInfo*>(rider));
+        func_0012B788(reinterpret_cast<const tCollideInfo*>(start));
     }
 }
 #endif
@@ -2228,11 +2227,12 @@ void cCrowdBoxNode::func_0012BB88()
 }
 #endif
 
-INCLUDE_ASM("object/railmannode", func_0012BC60__13cCrowdBoxNodeP17tMakeCrowdBoxData);
+INCLUDE_ASM("object/railmannode", func_00122C20__13cCrowdBoxNodeP13tMakeNodeData);
 #ifdef SKIP_ASM
 // Adds a kind of spectator to the list of its type; each list takes four.
-void cCrowdBoxNode::func_0012BC60(tMakeCrowdBoxData* kind)
+void cCrowdBoxNode::func_00122C20(tMakeNodeData* data)
 {
+    tMakeCrowdBoxData* kind = static_cast<tMakeCrowdBoxData*>(data);
     if (kind->Type == 2) {
         if (StateNumSingles < 4) {
             Singles[StateNumSingles++] = kind;

@@ -537,7 +537,6 @@ public:
     cUVScrollNode(const int bucket, const int type, tInstanceRecord* inst, tMakeUVScrollData* data);
     cUVScrollNode(const int bucket, cBxReplayFrame* data);
     virtual ~cUVScrollNode();
-    virtual void func_00122C68(tScriptRider* rider, const tScriptPose* start, const tScriptPose* end);
     virtual void update();
     void func_00128870();
     void func_00186DC8();
@@ -598,7 +597,6 @@ struct tMakeTexFlipData {
 class cTexFlipNode : public cControllerNode, private cTexFlipNodeState {
 public:
     virtual ~cTexFlipNode();
-    virtual void func_00122C68(tScriptRider* rider, const tScriptPose* start, const tScriptPose* end);
     cTexFlipNode(const int bucket, tInstanceRecord* inst, tMakeTexFlipData* data);
     cTexFlipNode(const int bucket, cBxReplayFrame* data);
     virtual void update();
@@ -712,7 +710,7 @@ public:
     void neighbourCollide(bool bNext, float force);
     void updateGrid();
     void func_00186DC8();
-    virtual void func_00122C68(tScriptRider* rider, const tScriptPose* start, const tScriptPose* end);
+    virtual void func_00122C68(const tScriptPose* start, const tScriptPose* end, tScriptRider* rider);
     void setForce(float force);
     void writeToReplayFrame(cBxReplayFrame* data);
 
@@ -786,7 +784,7 @@ public:
     virtual ~cCrackedNode();
     virtual void update();
     virtual void func_00186DC8(); // SSX 3's render
-    virtual void func_00122C68(tScriptRider* rider, const tScriptPose* start, const tScriptPose* end);
+    virtual void func_00122C68(const tScriptPose* start, const tScriptPose* end, tScriptRider* rider);
     void func_0012B788(const tCollideInfo* collide);
     void signal(int signal, float arg);
     void writeToReplayFrame(cBxReplayFrame* data);
@@ -817,12 +815,7 @@ public:
     /* 0x2C */ int Life; // timer ticks left; expires at 0
 };
 
-// A world instance as the scripts name it (descriptive name): func_002237F8 looks the index up in a section's
-// instances. Copied whole, unaligned. Size 0x4.
-struct tInstanceId {
-    /* 0x0 */ unsigned short Section;
-    /* 0x2 */ unsigned short Index;
-};
+// tInstanceId is in object/counternode.h.
 tInstanceRecord* func_002237F8(cObjUnknown346488* table, tInstanceId ref);
 
 // What a script asks for to make a crowd box node, and what it then adds to one (slot 26): a kind of spectator
@@ -889,8 +882,7 @@ public:
     cCrowdBoxNode(const int bucket, cBxReplayFrame* data);
     void func_0012BA80(); // empties it
     void func_0012BB88(); // the next frame of every block
-    // Slot 26 of cControllerNode (func_00122C20, declared there without the argument): adds a kind.
-    virtual void func_0012BC60(tMakeCrowdBoxData* kind);
+    virtual void func_00122C20(tMakeNodeData* data); // adds a kind of spectator (a tMakeCrowdBoxData)
     void func_0012BCE8(); // sets it up from the instance once the kinds are in
     int func_0012C008(tCrowdRow* row); // picks a kind at random
     void func_0012C0B0(int detail); // gives each row its type

@@ -119,17 +119,17 @@ cAnimObjectNode::~cAnimObjectNode()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0019CC48", func_00122C68__15cAnimObjectNodeP12tScriptRiderPC11tScriptPoseT2);
+INCLUDE_ASM("_Unknown/tu_0019CC48", func_00122C68__15cAnimObjectNodePC11tScriptPoseT1P12tScriptRider);
 #ifdef SKIP_ASM
-// Runs the instance's script, unless it ran less than Unknown18 ticks ago. This game hands the script the third
-// argument where Tricky hands it all three.
-void cAnimObjectNode::func_00122C68(tScriptRider* rider, const tScriptPose* start, const tScriptPose* end)
+// Runs the instance's script, unless it ran less than Unknown18 ticks ago. This game hands the script the rider
+// alone where Tricky hands it all three.
+void cAnimObjectNode::func_00122C68(const tScriptPose* start, const tScriptPose* end, tScriptRider* rider)
 {
     if (Unknown1C == 0) {
         int script = func_00222970(&D_00299CC8, Instance, 1);
         Unknown1C = Unknown18;
         if (script != -1) {
-            new ("Script", 0x40000000) cScriptNode(3, script, Instance, reinterpret_cast<tScriptRider*>(const_cast<tScriptPose*>(end)), 0, 0);
+            new ("Script", 0x40000000) cScriptNode(3, script, Instance, rider, 0, 0);
         }
     }
 }

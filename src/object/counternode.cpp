@@ -386,7 +386,7 @@ INCLUDE_ASM("object/counternode", func_00122C18__15cControllerNode);
 // Inline in counternode.h.
 #endif
 
-INCLUDE_ASM("object/counternode", func_00122C20__15cControllerNode);
+INCLUDE_ASM("object/counternode", func_00122C20__15cControllerNodeP13tMakeNodeData);
 #ifdef SKIP_ASM
 // Inline in counternode.h.
 #endif
@@ -411,7 +411,7 @@ INCLUDE_ASM("object/counternode", func_00122C40__15cControllerNodePC12tCollideIn
 // Inline in counternode.h.
 #endif
 
-INCLUDE_ASM("object/counternode", func_00122C68__15cControllerNodeP12tScriptRiderPC11tScriptPoseT2);
+INCLUDE_ASM("object/counternode", func_00122C68__15cControllerNodePC11tScriptPoseT1P12tScriptRider);
 #ifdef SKIP_ASM
 // Inline in counternode.h.
 #endif
