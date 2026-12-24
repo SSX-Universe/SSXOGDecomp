@@ -1173,7 +1173,7 @@ void cUVScrollNode::func_00128870()
 
 INCLUDE_ASM("object/railmannode", update__13cUVScrollNode);
 #ifdef SKIP_ASM
-// 98%: ours reads the flag at 0x48 once more after the turn-round, and two branches are not the likely form.
+// 98.7%: ours reads the flag at 0x48 once more after the turn-round, and two branches are not the likely form.
 // Scrolls the texture for TimeOn seconds and rests for TimeOff. Types 1 and 2 turn round each time; type 1 also
 // speeds up and slows down.
 void cUVScrollNode::update()
@@ -1197,6 +1197,7 @@ void cUVScrollNode::update()
             if (StateUnknown08 == 1 || StateUnknown08 == 2) {
                 UVScroll = -UVScroll;
             }
+            ASSERT(this);
         }
         if (StateUnknown1C) {
             if (StateUnknown08 == 1) {

@@ -1590,7 +1590,7 @@ void cPauseMenuOverlay::func_001B7190()
 
 INCLUDE_ASM("ui/overlayman", func_001B7188__17cPauseMenuOverlay);
 #ifdef SKIP_ASM
-// 96.6%: 4 bytes shorter
+// 97.0%: 4 bytes shorter
 // The pause screen's update: the save in progress, the dialogue's answer, or the menu on top.
 void cPauseMenuOverlay::func_001B7188()
 {
@@ -1627,6 +1627,7 @@ void cPauseMenuOverlay::func_001B7188()
             func_001D9840();
             *reinterpret_cast<int*>(reinterpret_cast<char*>(Unknown16C) + 0x24) = 0x1274;
             Unknown28 = 0x20DFC;
+            ASSERT(this);
             func_001D87A8(1);
             func_001D98F0();
             func_001DC3C8();
