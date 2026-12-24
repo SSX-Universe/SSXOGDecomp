@@ -117,6 +117,7 @@ int sceWrite(int fd, const void* data, int size);
 }
 
 // The file device layer (filedev.cpp): the disc and the host.
+extern "C" {
 void FILEDEV_init(int handles, int names);
 void FILEDEV_resolvename(const char* path, char* out, int* kind);
 int FILEDEV_open(const char* path, unsigned int mode, int* handle);
@@ -124,5 +125,6 @@ int FILEDEV_close(int handle);
 int FILEDEV_readreq(int fd, void* data, int offset, int size);
 int FILEDEV_write(int fd, void* data, int offset, int size);
 int FILEDEV_getsize(int handle);
+}
 
 #endif /* FILESYS_INTERNAL_H */

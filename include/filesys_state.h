@@ -57,12 +57,12 @@ struct FILEOPERATION_def {
 // A big file added with FILESYS_addbig. Size 0x14 (SSX 3 also keeps the memory flags).
 struct FILEBIG_def {
     /* 0x00 */ void* header;
-    /* 0x04 */ int headersize;
-    /* 0x08 */ HANDLE_def* handle;     // the big file's own open file
-    /* 0x0C */ FILEOPERATION_def* fop; // the addbig operation
-    /* 0x10 */ FILEBIG_def* next;
+    /* 0x04 */ HANDLE_def* handle;     // the big file's own open file
+    /* 0x08 */ FILEOPERATION_def* fop; // the addbig operation
+    /* 0x0C */ FILEBIG_def* next;
 };
 
+// This game's size is 0x4C.
 // An open file. A file on the device keeps its device handle in info.fh; a member of a big file keeps the big file in
 // info.pBig and its offset there in bigoffset. Size 0x10C (SSX 3 also keeps the start sector).
 struct HANDLE_def {
@@ -72,7 +72,7 @@ struct HANDLE_def {
     } info;
     /* 0x004 */ int length;
     /* 0x008 */ int bigoffset; // 0 for a file on the device
-    /* 0x00C */ char name[0x100];
+    /* 0x00C */ char name[0x40];
 };
 
 // The file system's state (SSX 3's gFileDevice). Size 0x34.
@@ -84,39 +84,40 @@ struct FILE_FILEDEVICE {
     /* 0x08 */ int minpriority; // the lowest priority (highest number) an operation may start with
     /* 0x0C */ int numopsqueued;
     /* 0x10 */ volatile int waitlevel;
-    /* 0x14 */ MUTEX mutex;
-    /* 0x20 */ volatile FILEOPERATION_def* exec; // the operation being run
-    /* 0x24 */ FILEOPERATION_def* oplist;  // maxfileops operations, then maxopen handles
-    /* 0x28 */ char* handlelist;           // maxopen HANDLE_defs
-    /* 0x2C */ FILEOPERATION_def* opqhead; // queued operations, by priority
-    /* 0x30 */ FILEBIG_def* bigfilelist;   // the added big files
+    /* 0x14 */ int mutex;
+    /* 0x18 */ volatile FILEOPERATION_def* exec; // the operation being run
+    /* 0x1C */ FILEOPERATION_def* oplist;        // maxfileops operations, then maxopen handles
+    /* 0x20 */ HANDLE_def* handlelist;           // maxopen handles
+    /* 0x24 */ FILEOPERATION_def* opqhead;       // queued operations, by priority
+    /* 0x28 */ FILEBIG_def* bigfilelist;         // the added big files
 };
-
-extern FILE_FILEDEVICE D_0034EEC0;
-extern char D_0034EEF8[];      // the current directory
-extern const char* D_003BB94C; // the disc prefix, "cd:"
-extern int D_003BB954;         // the next operation's count, 1 to 0xFFFFF
-extern void* (*D_003BB958)(const char* name, int size, int flags); // the file library's allocator
-extern int (*D_003BB95C)(void* block);                              // and its free
-extern int D_003BB978;         // the memory flags of big file headers
-extern const char* D_003BBA58; // the host prefix
-extern int D_003BBA60;         // the file system in use: 1 the disc, 2 the host
-extern int D_003BBA64;         // the ones that can be used: bit 0 the disc, bit 1 the host
-
+extern FILE_FILEDEVICE D_002A3358;
+extern char D_002A3388[];      // the current directory
+extern const char* D_002C59BC; // the disc prefix, "cd:"
+extern const char* D_002C59C8; // the host prefix
+extern int D_002C59FC;         // the next operation's count, 1 to 0xFFFFF
+extern int D_002C5AC0;         // the default memory flags
+extern int D_002C5A54;         // the file system in use: 1 the disc, 2 the host
+extern int D_002C5A58;         // the ones that can be used: bit 0 the disc, bit 1 the host
 extern "C" {
-int FILESYS_initadr(int handles, int names, int ops, void* buffer);
 void iFILESYS_ExecCommand(FILEOPERATION_def* command);
-void iFILE_addbigopencallback(int op, int result, void* userdata);
-void iFILE_addbigreadcallback(int op, int result, void* userdata);
-void iFILE_delbigclosecallback(int op, int result, void* userdata);
+void func_00237C50(int op, int result, void* userdata); // the addbig header has been read
+void func_00237EB8(int op, int result, void* userdata); // the big file has been opened
+void func_002397B8(int op, int result, void* userdata); // the big file has been closed
+FILEOPERATION_def* func_00238A38(void);          // reserves an operation
+void func_00238B78(FILEOPERATION_def* op);       // frees it
+HANDLE_def* func_002396D0(void);                 // reserves a handle
+void func_00238BC8(HANDLE_def* handle);          // frees it
+void func_002396C8(FILEOPERATION_def* fop);      // reports an error (empty here)
+void func_0023EE58(int mutex);
+void func_0023EA60(int mutex);
 }
-FILEOPERATION_def* reserveop();
-void freeop(FILEOPERATION_def* op);
-HANDLE_def* reservehandle();
-void freehandle(HANDLE_def* handle);
-void iFILE_perror(FILEOPERATION_def* fop);
+#define reserveop func_00238A38
+#define freeop func_00238B78
+#define reservehandle func_002396D0
+#define freehandle func_00238BC8
+#define iFILE_perror func_002396C8
 
-// Whether op (a variable) is a live operation's handle: its slot's handle has the same count.
-#define OPVALID(op) (((op) & 0xFFFFF) == (D_0034EEC0.oplist[((OP_def*)&(op))->sep.index].op.id & 0xFFFFF))
+#define OPVALID(op) (((op) & 0xFFFFF) == (D_002A3358.oplist[((OP_def*)&(op))->sep.index].op.id & 0xFFFFF))
 
 #endif /* FILESYS_STATE_H */
