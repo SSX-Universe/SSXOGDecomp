@@ -20,6 +20,7 @@ void func_0016C040(cPS2MemCard* card, unsigned short* out);
 
 INCLUDE_ASM("_Unknown/tu_0016AD28", __14cFE3DMCOverlayP11tFE3DModuleP11cFE3DScreenii);
 #ifdef SKIP_ASM
+// 76%: the same stores; the saved registers and the order of the two switches' cases differ.
 cFE3DMCOverlay::cFE3DMCOverlay(tFE3DModule* module, cFE3DScreen* screen, int mode, int saving)
 {
     Unknown174 = module;
@@ -121,7 +122,7 @@ void cFE3DMCOverlay::func_0016AF90()
 
 INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016AF98__14cFE3DMCOverlayi);
 #ifdef SKIP_ASM
-// 65%: the saved draw layer is loaded and held differently.
+// 65%: the same stores; the saved registers and the order of the two switches' cases differ.
 void cFE3DMCOverlay::func_0016AF98(int arg)
 {
     int layer = D_002913B0.Unknown14;
@@ -173,7 +174,7 @@ void cFE3DMCOverlay::func_0016BCC0()
 
 INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016BCC8__14cFE3DMCOverlay);
 #ifdef SKIP_ASM
-// 46%: retail returns 1 in the fall-through path and keeps the mode in $v1; the same calls and results.
+// 46%: the same stores; the saved registers and the order of the two switches' cases differ.
 int cFE3DMCOverlay::func_0016BCC8()
 {
     if (!Unknown190) {
@@ -204,7 +205,7 @@ void cFE3DMCOverlay::func_0016BCE8()
 
 INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016BD88__14cFE3DMCOverlayi);
 #ifdef SKIP_ASM
-// 77%: the same calls and results; the block order and register use differ.
+// 77%: the same stores; the saved registers and the order of the two switches' cases differ.
 int cFE3DMCOverlay::func_0016BD88(int size)
 {
     if (Unknown190 == 0) {
@@ -262,7 +263,7 @@ int cFE3DMCOverlay::func_0016BE70()
 
 INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016BF18__14cFE3DMCOverlay);
 #ifdef SKIP_ASM
-// 46%: retail returns 1 in the fall-through path and keeps the mode in $v1; the same calls and results.
+// 46%: the same stores; the saved registers and the order of the two switches' cases differ.
 int cFE3DMCOverlay::func_0016BF18()
 {
     if (!Unknown190) {
@@ -297,7 +298,7 @@ int func_0016BF60()
 
 INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016BF68__14cFE3DMCOverlay);
 #ifdef SKIP_ASM
-// 81%: retail keeps the mode in $v1 and leaves $v0 free for the result.
+// 81%: the same stores; the saved registers and the order of the two switches' cases differ.
 int cFE3DMCOverlay::func_0016BF68()
 {
     if (Unknown190) {

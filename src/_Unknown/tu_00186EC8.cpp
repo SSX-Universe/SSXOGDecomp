@@ -43,7 +43,7 @@ struct tUnknown27A598 {
 extern tUnknown27A598 D_0027A598;
 
 extern "C" {
-void func_0015F258(cBxCamera* camera);
+extern "C" void func_0015F258(cBxCamera* camera);
 }
 
 // What the function at 0x188F68's neighbours read of a rider (the class in ai/boarder.h has not this game's layout).

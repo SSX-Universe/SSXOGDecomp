@@ -45,7 +45,7 @@ void func_0015C9D0(cUnknownDirector* director);
 void func_0015D890(cUnknownDirector* director);
 void func_0015DA98(cUnknownDirector* director, const char* name);
 void func_0015EA60(cUnknownDirector* director);
-void func_0015F258(cUnknownDirector* director);
+extern "C" void func_0015F258(cUnknownDirector* director);
 void func_0015F278(void* camera, int value);
 extern "C" void func_0015F150(struct cUnknown15F150* camera, int value);
 extern int D_002C46B4;
@@ -292,10 +292,10 @@ int cUnknown15F250::func_0015F250()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015F258__FP16cUnknownDirector);
+INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015F258);
 #ifdef SKIP_ASM
 // 99%: the same code; the two stores come out in another order.
-void func_0015F258(cUnknownDirector* director)
+extern "C" void func_0015F258(cUnknownDirector* director)
 {
     director->Unknown04 = 1;
     director->Unknown00 = 1;

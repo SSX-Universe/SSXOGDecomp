@@ -195,6 +195,7 @@ INCLUDE_ASM("_Unknown/tu_00168A48", func_00169840);
 
 INCLUDE_ASM("_Unknown/tu_00168A48", func_00169B50__9cFE3DListi);
 #ifdef SKIP_ASM
+// 97%: the same steps; retail keeps the id and list in registers in another order.
 int cFE3DList::func_00169B50(int id)
 {
     tInstanceId ref;
