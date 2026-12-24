@@ -152,19 +152,21 @@ struct t3Matrix {
     // cWorldLine::IntersectSubPatch multiplies with the result.
     t3Matrix& invert()
     {
-        t3Matrix adj;
-        adj.M[0][0] = M[1][1] * M[2][2] - M[1][2] * M[2][1];
-        adj.M[0][1] = M[2][1] * M[0][2] - M[2][2] * M[0][1];
-        adj.M[0][2] = M[0][1] * M[1][2] - M[0][2] * M[1][1];
-        adj.M[1][0] = M[2][0] * M[1][2] - M[2][2] * M[1][0];
-        adj.M[1][1] = M[0][0] * M[2][2] - M[0][2] * M[2][0];
-        adj.M[1][2] = M[1][0] * M[0][2] - M[1][2] * M[0][0];
-        adj.M[2][0] = M[1][0] * M[2][1] - M[1][1] * M[2][0];
-        adj.M[2][1] = M[2][0] * M[0][1] - M[2][1] * M[0][0];
-        adj.M[2][2] = M[0][0] * M[1][1] - M[0][1] * M[1][0];
-        float det = M[0][0] * adj.M[0][0] + M[1][0] * adj.M[0][1] + M[2][0] * adj.M[0][2];
-        det = 1.0f / det;
-        *this = adj * det;
+        // The cofactors are plain floats in this game (retail keeps them in registers and stores only the scaled
+        // matrix, which it then copies over this one in a block).
+        float a00 = M[1][1] * M[2][2] - M[1][2] * M[2][1];
+        float a01 = M[2][1] * M[0][2] - M[2][2] * M[0][1];
+        float a02 = M[0][1] * M[1][2] - M[0][2] * M[1][1];
+        float a10 = M[2][0] * M[1][2] - M[2][2] * M[1][0];
+        float a11 = M[0][0] * M[2][2] - M[0][2] * M[2][0];
+        float a12 = M[1][0] * M[0][2] - M[1][2] * M[0][0];
+        float a20 = M[1][0] * M[2][1] - M[1][1] * M[2][0];
+        float a21 = M[2][0] * M[0][1] - M[2][1] * M[0][0];
+        float a22 = M[0][0] * M[1][1] - M[0][1] * M[1][0];
+        float det = M[0][0] * a00 + M[1][0] * a01 + M[2][0] * a02;
+        float inv = 1.0f / det;
+        *this = t3Matrix(a00 * inv, a10 * inv, a20 * inv, a01 * inv, a11 * inv, a21 * inv, a02 * inv, a12 * inv,
+                         a22 * inv);
         return *this;
     }
 

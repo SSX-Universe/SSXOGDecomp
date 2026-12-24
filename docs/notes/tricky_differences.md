@@ -338,3 +338,32 @@ these first when a ported function is a near-match.
     not named because `src/ai/aimanager.h` still carries the Tricky address.
 94. **Pairing by opcode-sequence alignment** found 121 of 186 replay functions where `port_tricky_unit.py`'s
     ordering found 30, and comparing the immediates of identically shaped pairs gives the member-offset map.
+
+## Added from world intersection and course data (0x21E000-0x224638; 2026-12-24)
+
+95. **The game's own code ends at 0x224638** (end of `intersect/worldsphtree`); the sound library starts
+    there. The Tricky "pair" at 0x224D18 is a chance match inside the library.
+96. **Course data** (`D_00299CC8`, at least 0xAEC bytes): this game's layout of the class and its records is in
+    `src/_Unknown/tu_00221A08.h` (header 0x0, groups table 0xC, tex flips 0x1C, materials 0x20, rails 0x24,
+    scripts 0x28, sphere-tree lists 0x2C, forward-difference cache 0x3C, group count 0xAE4). Groups, nodes
+    (0x30 bytes), instances (0x110) and patches (0x1C0) are reached by index through 4-byte
+    `{ushort, ushort Index}` references, not pointers. That header has the include guard of
+    `src/object/objunknown346488.h`, which still has Tricky's layout: a file includes one of the two, and the
+    Tricky one is to be replaced. `tInstanceId` is in `src/object/instanceid.h`.
+97. **Tricky's tu_0025EC60, tu_0025EDF0, tu_00260B18, tu_00260FE0 and tu_00261030 are one file here**
+    (`_Unknown/tu_00221A08`; its static initialiser is named after its first function). `intersect/aifwddiff`,
+    `_Unknown/tu_0021BE10` and `_Unknown/tu_0021E000` are probably one file too (the cache classes' accessors
+    are in the tail at 0x21F750, and nothing ends a file before 0x21F8C8); the cut is still Tricky's.
+98. **`EA::Math::fAbs` and `__builtin_fabsf` schedule differently** though both give `abs.s`. A loop that
+    jumps to its test has an assertion inside the condition (an inline getter with an assert).
+    `refs[j].Index` gives retail's pointer-to-member form where a stepped `ref++` does not. A small header
+    function with an assert can stay a real call with a copy per file (`func_0021F730`).
+99. **`cWorldIntersectType`**: `IsPatchInt` is not virtual here, `IntersectSubPatch` is slot 9, and the base's
+    inline virtuals have a copy in each shape file's tail (so `cWorldBoarder::func_0021BDA0` is really the
+    base's inline `IntersectSubPatch`, and that class's declared vtable is one slot off; no call uses it).
+100. **`tInstanceRecord`** (`src/object/counternode.h`) still lacks the short at 0xFC (script set) and the short
+     at 0xF4 (sphere-tree list index, where the header has `Audio`); `tIntersectInfo::Inst` is a `tInstanceId`.
+     `func_00223350`, `func_00223368` and `func_002238B8` are named with `cAIUnknownRefMan*` as first parameter
+     but take the course data object.
+101. **`check_func.py`'s percentage is not proportional to the number of differing rows.** A source file whose
+     includes fail outside `SKIP_ASM` breaks the retail-side build too.

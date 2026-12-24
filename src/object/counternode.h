@@ -49,12 +49,7 @@ struct tMakeDeadData {
 
 struct tMeshQuadRecord;
 
-// A world instance as the scripts name it (descriptive name): func_002237F8 looks the index up in a section's
-// instances. Copied whole, unaligned. Size 0x4.
-struct tInstanceId {
-    /* 0x0 */ unsigned short Section;
-    /* 0x2 */ unsigned short Index;
-};
+#include "object/instanceid.h"
 
 // One mesh of a model. Size 0x18. Tricky's layout, not checked here.
 struct tModelMesh {

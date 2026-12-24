@@ -71,6 +71,8 @@ class cWorldSound;
 
 class cObjUnknown346488 {
 public:
+    // This game: an instance's collision trees (defined in _Unknown/tu_00221A08, which has the class's real layout).
+    tSphereTreeList* func_002236E8(struct tInstanceId id);
     cObjUnknown346488();
     ~cObjUnknown346488();
 

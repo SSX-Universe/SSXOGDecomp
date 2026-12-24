@@ -819,7 +819,7 @@ public:
 tInstanceRecord* func_002237F8(cObjUnknown346488* table, tInstanceId ref);
 // The collision trees of the model an instance's id at 0xC0 names (Tricky's cObjUnknown346488::func_00260CA0,
 // which takes the instance).
-struct tSphereTreeList* func_002236E8(cObjUnknown346488* table, tInstanceId id);
+// cObjUnknown346488::func_002236E8(tInstanceId) finds an instance's collision trees (declared with the class).
 
 // What a script asks for to make a crowd box node, and what it then adds to one (slot 26): a kind of spectator
 // (descriptive name). The node is made from the depth alone; the kinds it is given carry the rest.

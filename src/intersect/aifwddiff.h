@@ -9,11 +9,15 @@
 
 #include "math/matrix.h"
 
-// A terrain patch (SSX 3 name), from Tricky's intersect/worldline.h: only the member this file uses, the x control
-// row multiplied by the bicubic basis. It moves to that header when intersect/worldline is split.
+// A terrain patch (SSX 3 name), from Tricky's intersect/worldline.h: the x, y, z and w control rows multiplied by the
+// bicubic basis (SSX 3 names), at the same offsets in this game (cWorldLine::IntersectSubPatch).
 struct tPatchRecord {
     /* 0x000 */ char Unknown00[0x50];
     /* 0x050 */ t4Matrix m_fBm0;
+    /* 0x090 */ t4Matrix m_fBm1;
+    /* 0x0D0 */ t4Matrix m_fBm2;
+    /* 0x110 */ t4Matrix m_fBm3;
+    /* 0x150 */ char Unknown150[0x70]; // to the record's size, 0x1C0 (the course data's func_00223790 steps by it)
 };
 
 // One cell of the AI's forward-difference cache (SSX 3 name and layout). Size 0x40.
@@ -50,6 +54,9 @@ public:
     void func_0021DD00();
     char* func_0021DD40();
     void func_0021DDD0(int slot);
+    // Inline accessors: the copies are in the tail of _Unknown/tu_0021E000.
+    int func_0021F778();
+    char* func_0021F780();
 
     /* 0x00 */ int NumSlots;
     /* 0x04 */ int SlotSize;
@@ -66,6 +73,8 @@ public:
     void func_0021DE68(int count);
     void func_0021DEC0(const tPatchRecord* patch, tAIFwdDiff** diff);
     void func_0021DF98(tAIFwdDiff* diff);
+    tAIFwdDiff* func_0021F750(); // the least used slot
+    tAIFwdDiff* func_0021F770(); // the slots
 };
 
 #endif /* INTERSECT_AIFWDDIFF_H */

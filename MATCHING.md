@@ -10,9 +10,9 @@ Written on 2026-12-24 from `scripts/check_func.py --unit <unit>` for each unit. 
 | Full link | byte-identical |
 | Compiler | `ee-gcc 2.9-ee-991111`, `-O2 -fno-edge-lcm` ([evidence](docs/notes/compiler_versions.md)) |
 | Functions | about 4,800 (the Ghidra server's count; splat labels 6,594 starts, which over-splits) |
-| Split into source files | 1678, in 54 units |
-| With C++ | 1500 |
-| Matching | 1376 |
+| Split into source files | 1774, in 60 units |
+| With C++ | 1584 |
+| Matching | 1454 |
 
 | Unit | Functions | With C++ | Matching |
 |---|---|---|---|
@@ -70,6 +70,12 @@ Written on 2026-12-24 from `scripts/check_func.py --unit <unit>` for each unit. 
 | `_Unknown/tu_0021B5A8` | 9 | 9 | 8 |
 | `intersect/worldboarder` | 14 | 14 | 14 |
 | `intersect/aifwddiff` | 12 | 12 | 12 |
+| `_Unknown/tu_0021E000` | 13 | 10 | 10 |
+| `intersect/worldinttypes` | 3 | 3 | 2 |
+| `intersect/worldline` | 11 | 11 | 9 |
+| `_Unknown/tu_00221A08` | 45 | 37 | 34 |
+| `intersect/worldsphere` | 12 | 11 | 11 |
+| `intersect/worldsphtree` | 12 | 12 | 12 |
 
 ## Not matching yet
 
@@ -199,3 +205,9 @@ Written on 2026-12-24 from `scripts/check_func.py --unit <unit>` for each unit. 
 | `bx/asyncbigfile` | `func_002196A0__13cAsyncBigFilePCciii` | 96.8% |
 | `_Unknown/tu_0021A378` | `func_0021A398__9cMdrModelPCciT1` | 93.9% |
 | `_Unknown/tu_0021B5A8` | `func_0021B718__14cUnknown346480P8t4Vector` | 53.5% |
+| `intersect/worldinttypes` | `IsPatchInt__19cWorldIntersectTypePC12tPatchRecordR8t4VectorT2RfP8tIntHint` | 98.4% |
+| `intersect/worldline` | `IsBoxInt__C10cWorldLineRC8t3VectorT1P8t4VectorT3Pf` | 98.2% |
+| `intersect/worldline` | `IntersectSubPatch__C10cWorldLinePC12tPatchRecordffR8t4VectorT4Rf` | 98.1% |
+| `_Unknown/tu_00221A08` | `func_00222E98__FP17cObjUnknown346488PC8t4Vectori` | 83.3% |
+| `_Unknown/tu_00221A08` | `func_00223530__17cObjUnknown346488RC8t4VectorPiT2` | 96.4% |
+| `_Unknown/tu_00221A08` | `func_002236E8__17cObjUnknown346488G11tInstanceId` | 91.7% |
