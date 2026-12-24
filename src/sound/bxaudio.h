@@ -191,7 +191,7 @@ public:
     void func_001FCEB8(); // empty
     void func_00200A18(cBoarder* rider); // empty (Tricky's func_00218E20 by its place)
     void func_00200AA8(); // empty
-    void func_002023F0(); // empty
+    void func_002023F0(cBoarder* rider); // empty
     void func_001FC990(int flag);
     void func_00202430(char* names);
     void func_001F2F68(); // in sound/bxspeech

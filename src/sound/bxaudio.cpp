@@ -1995,9 +1995,9 @@ void cBXAudio::func_00202200()
 }
 #endif
 
-INCLUDE_ASM("sound/bxaudio", func_002023F0__8cBXAudio);
+INCLUDE_ASM("sound/bxaudio", func_002023F0__8cBXAudioP8cBoarder);
 #ifdef SKIP_ASM
-void cBXAudio::func_002023F0()
+void cBXAudio::func_002023F0(cBoarder* rider)
 {
 }
 #endif
