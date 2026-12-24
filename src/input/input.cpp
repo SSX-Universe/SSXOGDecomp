@@ -316,25 +316,22 @@ int cInputParserUnknown::func_00181C60(const char* name)
 
 INCLUDE_ASM("input/input", func_00181D28__19cInputParserUnknownPCc);
 #ifdef SKIP_ASM
-// 73.9%: retail keeps the table address in a saved register set before the outer loop, and rotates the inner
-// loop differently.
 // Turns a list of button names (separated by blanks, tabs or '|') into the mask of those buttons; stops at the
 // first name it doesn't know. A name only has to start the text here (SSX Tricky also checks what follows it).
 int cInputParserUnknown::func_00181D28(const char* names)
 {
     int mask = 0;
     while (*names != 0) {
-        int i = 0;
-        tPadButtonName* entry = D_00285108;
-        for (; i < 49; i++, entry++) {
-            if (func_0025BF10(names, entry->Name, func_0025BCF8(entry->Name)) == 0) {
-                mask |= entry->Mask;
-                names += func_0025BCF8(entry->Name);
+        int i;
+        for (i = 0; i < 49; i++) {
+            if (func_0025BF10(names, D_00285108[i].Name, func_0025BCF8(D_00285108[i].Name)) == 0) {
+                mask |= D_00285108[i].Mask;
+                names += func_0025BCF8(D_00285108[i].Name);
                 break;
             }
         }
         if (i >= 49) {
-            return mask;
+            break;
         }
         while (*names != 0 && (*names == ' ' || *names == '|' || *names == '\t')) {
             names++;
