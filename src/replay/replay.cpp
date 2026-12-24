@@ -1247,7 +1247,6 @@ void cReplay::removeCache(cReplayCache* cache)
 
 INCLUDE_ASM("replay/replay", func_00196198__7cReplayP14cUnknown1956B0);
 #ifdef SKIP_ASM
-// 78.4%: SSX Tricky's source, not yet checked against this game's assembly.
 void cReplay::func_00196198(cUnknown1956B0* info)
 {
     info->func_0019A6A8();
@@ -1261,6 +1260,7 @@ void cReplay::func_00196198(cUnknown1956B0* info)
         i++;
     }
     info->SlotCount = 0;
+    ASSERT(static_cast<unsigned int>(Unknown1C) < 4);
     for (int j = 0; j < Unknown394C[Unknown1C]; j++) {
         info->Slots[info->SlotCount++] = Unknown3E68[Unknown1C][j];
     }
@@ -2711,9 +2711,10 @@ void cReplay::stopAutoReplay()
 
 INCLUDE_ASM("replay/replay", func_00198A28__7cReplayP8cBoarder);
 #ifdef SKIP_ASM
-// 74.8%: SSX Tricky's source, not yet checked against this game's assembly.
+// 95.6%: retail keeps the unused result of the state test (one instruction)
 bool cReplay::func_00198A28(cBoarder* rider)
 {
+    ASSERT(State != 0 && State < 10);
     if (rider) {
         float a, b, c, d;
         int index;
@@ -3532,7 +3533,7 @@ unsigned int cUnknown194D18::func_0019A310(int index)
 
 INCLUDE_ASM("replay/replay", func_0019A348__14cUnknown194D18);
 #ifdef SKIP_ASM
-// 72.1%: SSX Tricky's source, not yet checked against this game's assembly.
+// 99.3%: a register
 // Gives the current entry's settings to the replay camera.
 void cUnknown194D18::func_0019A348()
 {
@@ -3541,7 +3542,9 @@ void cUnknown194D18::func_0019A348()
         entry = &Entries[Current];
     }
     func_0015F830(entry->Mode);
-    func_0015FBA0(entry->Unknown00, entry->Unknown04, entry->Unknown08, entry->Unknown0C, entry->Rider, 1);
+    if (entry->Mode == 8) {
+        func_0015FBA0(entry->Unknown00, entry->Unknown04, entry->Unknown08, entry->Unknown0C, entry->Rider, 1);
+    }
 }
 #endif
 
