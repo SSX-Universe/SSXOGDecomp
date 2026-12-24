@@ -1017,7 +1017,81 @@ void cReplayControlOverlay::func_001E3C60(int value)
 }
 #endif
 
-INCLUDE_ASM("ui/replayoverlay", func_001E3C80);
+INCLUDE_ASM("ui/replayoverlay", func_001E3C80__21cReplayControlOverlay);
+#ifdef SKIP_ASM
+// 94.1%: registers and the order of the first stores.
+// The panel's view of the whole recording: the camera cuts, the kept slots, the marked part and where the replay is.
+void cReplayControlOverlay::func_001E3C80()
+{
+    if (!Moving && !Target) {
+        return;
+    }
+    func_001E4340();
+    tARGB white(1.0f, 1.0f, 1.0f, 1.0f);
+    tARGB yellow(0.7f, 1.0f, 1.0f, 0.0f);
+    tARGB red(0.8f, 1.0f, 0.0f, 0.0f);
+    tARGB marked(0.5f, 1.0f, 0.0f, 0.0f);
+    tARGB green(0.5f, 0.0f, 1.0f, 0.0f);
+    if (Unknown42C) {
+        white = tARGB(1.0f, 0.4f, 0.4f, 0.4f);
+        red = tARGB(1.0f, 0.4f, 0.0f, 0.0f);
+        green = tARGB(0.1f, 0.0f, 0.4f, 0.0f);
+        marked = tARGB(0.5f, 0.4f, 0.0f, 0.0f);
+    }
+    float now = static_cast<int>(D_002852F8.getGame()->Unknown40->Unknown2C);
+    float total = Unknown118.Unknown04;
+    float left = Unknown10C * 0.8f - 204.8f;
+    float y = UnknownF0 * (448.0f / 480.0f) + 26.046511f;
+    float progress = now / total;
+    D_00295E90.func_0011ED48(3);
+    D_0028AD30.func_00176E38(white);
+    func_001A9CA0(1, left, y, 409.6f, 9.0f);
+    D_00295E90.func_0011ECD8(-1, 1);
+    if (Unknown438) {
+        for (int i = 1; i < Unknown118.Unknown74->count(); i++) {
+            int tick = Unknown118.Unknown74->func_0019A310(i);
+            if (D_002852F8.getGame()->Unknown40->isPlaybackInput() &&
+                tick == static_cast<int>(D_002852F8.getGame()->Unknown40->Unknown2C)) {
+                D_0028AD30.func_00176E38(yellow);
+            } else {
+                D_0028AD30.setColour(0.8f, 1.0f, 0.0f, 0.0f);
+            }
+            float x = left + tick / total * 409.6f;
+            D_0028AD30.func_0019FE18(x, y - 6.0f, x, y);
+            x += 1.0f;
+            D_0028AD30.func_0019FE18(x, y - 6.0f, x, y);
+        }
+    }
+    D_0028AD30.func_00176E38(green);
+    bool atSlot = false;
+    for (int i = 0; i < Unknown118.SlotCount; i++) {
+        float start = static_cast<unsigned int>(reinterpret_cast<tUnknownSlot*>(Unknown118.Slots[i])->Frame->Tick);
+        float length = static_cast<unsigned int>(reinterpret_cast<tUnknownSlot*>(Unknown118.Slots[i])->Length);
+        float offset = start / total * 409.6f;
+        if (Unknown118.Unknown04 < start + length) {
+            length = Unknown118.Unknown04 - start;
+        }
+        func_001A9CA0(1, left + offset, y, length / total * 409.6f, 9.0f);
+        if (static_cast<int>(reinterpret_cast<tUnknownSlot*>(Unknown118.Slots[i])->Frame->Tick) == now) {
+            atSlot = true;
+        }
+    }
+    if (Unknown438 && Unknown430) {
+        D_0028AD30.func_00176E38(marked);
+        func_001A9CA0(1, left + Unknown3FC / total * 409.6f, y,
+                      static_cast<int>(D_002852F8.getGame()->Unknown40->Unknown2C - Unknown3FC) / total * 409.6f, 9.0f);
+    }
+    D_0028AD30.func_00176E38(white);
+    func_001A9CA0(2, left, y, 409.6f, 9.0f);
+    if (atSlot) {
+        D_0028AD30.func_00176E38(yellow);
+    } else {
+        D_0028AD30.func_00176E38(red);
+    }
+    func_001A90B8(this, 0x54, 0, left + progress * 409.6f - 2.0f, y - 4.0f, 5.0f, 0.6f);
+    func_001E44F8();
+}
+#endif
 
 INCLUDE_ASM("ui/replayoverlay", func_001E4340);
 #ifdef SKIP_ASM
