@@ -230,6 +230,8 @@ static inline cUnknown151980* riderPlayer(cUnknown149138* state)
 extern int D_002AD718[][4];
 extern int D_002AD748[][6];
 extern int D_002AD858[6][5];
+extern int D_002AD790[10][5];
+float func_00218328(float angle); // the cosine
 
 // Puts a layer's clip the given part of the way through.
 static inline void setClipPosition(cUnknown149138* state, int layer, float part)
@@ -241,6 +243,7 @@ static inline void setClipPosition(cUnknown149138* state, int layer, float part)
         state->Unknown1E8[layer] = frame;
     }
 }
+
 extern "C" void MEM_copy(void* dest, const void* src, unsigned int size);
 extern "C" cUnknown149138* func_0014BFE0(cUnknown151980* self);
 extern "C" void func_001478C8(cUnknown149138* state, int layer, int clip);
@@ -818,7 +821,83 @@ void func_0014AB70(void* self, cUnknown149138* state)
 }
 #endif
 
+#ifdef SKIP_ASM
+// Adds one direction's clip to the blend: its share falls off over an eighth of a turn.
+#define ADD_BLEND_LAYER(clip, offset)                                                                              \
+    func_001478C8(state, layer, clip);                                                                             \
+    setClipPosition(state, layer, weight);                                                                         \
+    state->Unknown1F4[layer++] = (0.785398185f - __builtin_fabsf(offset)) / 0.785398185f;
+#endif
+
 INCLUDE_ASM("_Unknown/tu_001493F0", func_0014ABC8);
+#ifdef SKIP_ASM
+// 91%: the frame slot is addressed from another base register and the counter steps a little later
+// Blends up to three of the clips for eight directions by the rider's stick.
+extern "C" void func_0014ABC8(void* self, cUnknown149138* state)
+{
+    char* rider = reinterpret_cast<char*>(state->Unknown220);
+    float x = *reinterpret_cast<float*>(rider + 0x1B0);
+    int surface = *reinterpret_cast<int*>(rider + 0x16C);
+    float blend = *reinterpret_cast<float*>(rider + 0x198);
+    float y = *reinterpret_cast<float*>(rider + 0x1BC);
+    if (x == 0.0f && y == 0.0f) {
+        func_001478C8(state, 0, D_002AD790[0][surface]);
+        state->Unknown1F4[0] = 1.0f - blend;
+        func_001478C8(state, 1, D_002AD790[1][surface]);
+        state->Unknown1F4[1] = blend;
+        setClipPosition(state, 1, blend);
+        state->Unknown1E4 = 2;
+        return;
+    }
+    float angle;
+    if (*reinterpret_cast<int*>(rider + 0x144) != 0) {
+        angle = EA::Math::fATan2(-y, -x);
+    } else {
+        angle = EA::Math::fATan2(y, x);
+    }
+    float folded = EA::Math::fATan2(__builtin_fabsf(y), __builtin_fabsf(x));
+    float scale;
+    if (folded > 0.785398185f) {
+        scale = func_00218328(1.57079637f - folded);
+    } else {
+        scale = func_00218328(folded);
+    }
+    float weight = 0.0f;
+    if (scale > 0.0f) {
+        weight = EA::Math::fSqrt(y * y + x * x) * scale;
+    }
+    int layer = 0;
+    if (angle > 2.35619450f) {
+        ADD_BLEND_LAYER(D_002AD790[2][surface], angle - 3.14159274f)
+    }
+    if (angle < -2.35619450f) {
+        ADD_BLEND_LAYER(D_002AD790[2][surface], angle + 3.14159274f)
+    }
+    if (angle > 1.57079637f && angle < 3.14159274f) {
+        ADD_BLEND_LAYER(D_002AD790[3][surface], angle - 2.35619450f)
+    }
+    if (angle > 0.785398185f && angle < 2.35619450f) {
+        ADD_BLEND_LAYER(D_002AD790[4][surface], angle - 1.57079637f)
+    }
+    if (angle > 0.0f && angle < 1.57079637f) {
+        ADD_BLEND_LAYER(D_002AD790[5][surface], angle - 0.785398185f)
+    }
+    if (angle > -0.785398185f && angle < 0.785398185f) {
+        ADD_BLEND_LAYER(D_002AD790[6][surface], angle)
+    }
+    if (angle > -1.57079637f && angle < 0.0f) {
+        ADD_BLEND_LAYER(D_002AD790[7][surface], angle + 0.785398185f)
+    }
+    if (angle > -2.35619450f && angle < -0.785398185f) {
+        ADD_BLEND_LAYER(D_002AD790[8][surface], angle + 1.57079637f)
+    }
+    if (angle > -3.14159274f && angle < -1.57079637f) {
+        ADD_BLEND_LAYER(D_002AD790[9][surface], angle + 2.35619450f)
+    }
+    ASSERT(layer < 4);
+    state->Unknown1E4 = layer;
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001493F0", func_0014B550);
 #ifdef SKIP_ASM
