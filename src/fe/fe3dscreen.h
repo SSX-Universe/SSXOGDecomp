@@ -330,6 +330,7 @@ public:
     void func_0016AB98();
     void func_0016ABE0();
     void func_0016AC28();
+    int func_00169348(int id, int frames, int type);
 //@methods cFE3DObject
 };
 
@@ -365,7 +366,7 @@ public:
 // The board the character screens show (vtable 0x2B1670, a cFE3DObject). Descriptive name.
 class cFE3DBoardObject : public cFE3DObject {
 public:
-    /* 0x290 */ char Unknown290[0x4];
+    /* 0x290 */ int Unknown290; // which of three clips
     /* 0x294 */ int Unknown294; // the parts' flags
     /* 0x298 */ char Unknown298; // the player
     /* 0x299 */ char Unknown299[0x3];
@@ -399,6 +400,8 @@ public:
     int func_0017ABA8();
     int func_0017AB70();
     void func_0017BE40();
+    void func_0017ABC8();
+    void func_0017ADA8();
 //@methods cFE3DBoardObject
 };
 
@@ -764,6 +767,7 @@ public:
     virtual void func_0016CF98(int arg);
     virtual void func_00170A90();
     void func_00177E20();
+    virtual void func_0016F8F8();
 //@methods cFE3DStartScreen
 };
 
@@ -810,7 +814,7 @@ public:
     /* 0xB54 */ int UnknownB54; // set once the choice is made
     /* 0xB58 */ int UnknownB58; // the menu level before
     /* 0xB5C */ int UnknownB5C;
-    /* 0xB60 */ char UnknownB60[4];
+    /* 0xB60 */ int UnknownB60; // the rank objects are moved
     /* 0xB64 */ int UnknownB64;
     /* 0xB68 */ int UnknownB68; // the cursor in the list
     /* 0xB6C */ int UnknownB6C; // its length
@@ -820,6 +824,7 @@ public:
     virtual void func_00170AA0();
     virtual void func_00170A90();
     virtual int func_0016DC60();
+    virtual void func_0016CF98(int arg);
     void func_00178190();
     void func_00178458();
     void func_001786E8();
@@ -856,7 +861,7 @@ class cFE3DCharCustScreen : public cFE3DRiderScreen {
 public:
     /* 0xBA0 */ char UnknownBA0[0xC];
     /* 0xBAC */ int UnknownBAC;
-    /* 0xBB0 */ char UnknownBB0[0x4];
+    /* 0xBB0 */ int UnknownBB0;
     /* 0xBB4 */ int UnknownBB4; // frame numbers, 0x18 after the current one
     /* 0xBB8 */ int UnknownBB8;
     /* 0xBBC */ char UnknownBBC[0x4];
@@ -870,9 +875,13 @@ public:
     virtual int func_00170AC8();
     virtual int func_00170AB8();
     virtual void func_00170A90();
+    virtual int func_00170AB0();
+    virtual void func_0016CF98(int arg);
     virtual ~cFE3DCharCustScreen();
+    void func_0017DEE0(const char* text, int right, int until, float x, float y, float width, float height);
     void func_0017E878();
     void func_0017E890();
+    void func_0017D480();
 //@methods cFE3DCharCustScreen
 };
 
@@ -1037,15 +1046,38 @@ public:
 class cFE3DPopup17A710 : public cFE3DPopup {
 public:
     cFE3DPopup17A710(struct tFE3DModule* module, class cFE3DScreen* screen, int a, int b, int c, int d, int e);
-    /* 0x44 */ char Unknown44[0x20];
+    /* 0x44 */ float Unknown44[4]; // the four stats shown
+    /* 0x54 */ float Unknown54[4];
     /* 0x64 */ float Unknown64;
     /* 0x68 */ cFE3DWidget* Unknown68[4];
     /* 0x78 */ cFE3DSliderWidget* Unknown78;
     /* 0x7C */ tFE3DModule* Unknown7C;
-    /* 0x80 */ char Unknown80[0xC];
+    /* 0x80 */ int Unknown80;
+    /* 0x84 */ int Unknown84; // where the slider is drawn
+    /* 0x88 */ int Unknown88;
     virtual ~cFE3DPopup17A710();
+    virtual void func_001748C8(int arg);
     void func_0017A9D0();
 //@methods cFE3DPopup17A710
+};
+// The rider's details and the other popup of the character screen (named after their constructors).
+class cFE3DPopup1799E0 : public cFE3DPopup {
+public:
+    /* 0x44 */ struct tFE3DModule* Unknown44;
+    /* 0x48 */ cFE3DTextWidget Unknown48;
+    /* 0x80 */ cFE3DTextWidget Unknown80;
+    /* 0xB8 */ cFE3DTextWidget UnknownB8;
+    /* 0xF0 */ cFE3DTextWidget UnknownF0;
+    cFE3DPopup1799E0(struct tFE3DModule* module, class cFE3DScreen* screen);
+    virtual ~cFE3DPopup1799E0();
+    void func_00179C30();
+//@methods cFE3DPopup1799E0
+};
+class cFE3DPopup179D30 : public cFE3DPopup {
+public:
+    /* 0x44 */ char Unknown44[0x130];
+    cFE3DPopup179D30(struct tFE3DModule* module, class cFE3DScreen* screen);
+    virtual ~cFE3DPopup179D30();
 };
 class cFE3DPopup17E728 : public cFE3DPopup {
 public:

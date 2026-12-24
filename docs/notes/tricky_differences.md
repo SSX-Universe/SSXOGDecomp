@@ -818,3 +818,5 @@ these first when a ported function is a near-match.
 222. **cGame's members** in `main/game.h` were renamed on 2026-12-25 to their real offsets (the AI manager is `Unknown14`,
     SnowCache `Unknown1C`, WorldConf `Unknown20`, the broad phase `Unknown28`, the overlay manager `Unknown30`, the
     replay `Unknown38`). Points 202, 210 and 218 were written with the old names.
+223. The front end's zero-filled allocation is `new ("name", 0x80000010)`; plain `0x10` fills the block with 0xDEADC0DE and
+    doesn't match.
