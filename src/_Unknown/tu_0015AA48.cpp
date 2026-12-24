@@ -292,7 +292,7 @@ void cBxCamera::func_0015BF40()
 
 INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015C650__9cBxCameraPCc);
 #ifdef SKIP_ASM
-// 80.5%: the size matches; retail copies the shot in another order.
+// 81.1%: the size matches; retail copies the shot in another order.
 // Works out where a camera wants the view and moves the view.
 void cBxCamera::func_0015C650(const char* name)
 {
@@ -310,12 +310,7 @@ void cBxCamera::func_0015C650(const char* name)
     case 4:
     case 5:
     case 6:
-        // Retail reads Unknown210 here and does the same either way.
-        if (Unknown210) {
-            camera.func_00160580()->func_00163F68(&Unknown484, UnknownB68, Unknown004, &Unknown010, UnknownEAC, 1);
-        } else {
-            camera.func_00160580()->func_00163F68(&Unknown484, UnknownB68, Unknown004, &Unknown010, UnknownEAC, 1);
-        }
+        camera.func_00160580()->func_00163F68(&Unknown484, UnknownB68, Unknown004, &Unknown010, UnknownEAC, 1);
         break;
     default:
         camera.func_00160580()->func_00163F68(&Unknown484, UnknownB68, Unknown004, &Unknown010, UnknownEAC, 0);
@@ -525,7 +520,8 @@ void cBxCamera::func_0015D600(const char* from, const char* to, float start, flo
 
 INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015D7B8__9cBxCameraPCcfi);
 #ifdef SKIP_ASM
-// 78.0%: the CamPath assignment copies its members in another order; retail calls this unit's own copy of ~CamPath.
+// 77.9%: the CamPath assignment copies its members in another order; retail calls func_0015F340, this file's own
+// copy of ~CamPath (the same code as _$_7CamPath).
 // Follows the camera path of the name.
 void cBxCamera::func_0015D7B8(const char* name, float value, int arg)
 {
@@ -1263,6 +1259,7 @@ int cBxCamera::func_0015F270()
 
 INCLUDE_ASM("_Unknown/tu_0015AA48", _$_9cBxCamera);
 #ifdef SKIP_ASM
+// 99.9%: retail calls func_0015F340, this file's own copy of ~CamPath.
 cBxCamera::~cBxCamera()
 {
 }

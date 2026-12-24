@@ -144,7 +144,7 @@ tCamShot CamPath::func_00162938(const tCamShot& before, const tCamShot& from, co
 
 INCLUDE_ASM("_Unknown/tu_001624B8", func_00162CD0__7CamPathP10tCamTargetPi);
 #ifdef SKIP_ASM
-// 92.9%: not examined beyond the port (SSX Tricky's source has it at 95.9%).
+// 98.0%: register and stack differences.
 // Moves along the path by one frame's distance and returns the shot there. Sets *ended after the last camera.
 tCamShot CamPath::func_00162CD0(tCamTarget* targets, int* ended)
 {
@@ -163,8 +163,8 @@ tCamShot CamPath::func_00162CD0(tCamTarget* targets, int* ended)
         for (int i = 0; i < 4; i++) {
             int index = i - 1;
             if (Unknown04 + index >= 0 && Unknown04 + index < Data->Count) {
-                CamCamera camera(Data->Names[Unknown04 - 1 + i]);
-                camera.func_00160570()->func_0016E900(&shots[i], targets, 1, 0);
+                CamCamera camera(Data->Names[Unknown04 - 1 + i], &D_002C4728, &D_002C4730);
+                camera.func_00160570()->func_00160D98(&shots[i], targets, 1);
                 float time = 0.0f;
                 camera.func_00160580()->func_00163F68(&shots[i], targets, 1, &time, 0, 0);
             }

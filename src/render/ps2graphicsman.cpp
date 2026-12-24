@@ -70,8 +70,9 @@ struct tClipVertex {
 };
 
 // Descriptive name: the sides of the screen's box a projected point is outside (all flipped for one behind).
-static inline int screenOutCode(const float* bounds, const t4Vector& p)
+static inline int screenOutCode(const cUnknown2913B0& graphics, const t4Vector& p)
 {
+    const float* bounds = graphics.Unknown1360;
     int outside = 0;
     if (p.x() < bounds[0]) {
         outside = 2;
@@ -959,7 +960,7 @@ void cUnknown2913B0::func_001C5918()
 
 INCLUDE_ASM("render/ps2graphicsman", func_001C59C0__14cUnknown2913B0ffffffffff);
 #ifdef SKIP_ASM
-// 69%: retail needs no saved float register; the products are formed in another order.
+// 97.5%: the order of a few instructions.
 // SSX Tricky's SetViewportOrthographic, the part that makes the screen matrix and the screen's bounds.
 void cUnknown2913B0::func_001C59C0(float x, float y, float w, float h, float zNear, float zFar, float left, float top,
                                    float right, float bottom)
@@ -994,15 +995,14 @@ void cUnknown2913B0::func_001C59C0(float x, float y, float w, float h, float zNe
     ScreenMatrix.M[1][3] = 0.0f;
     ScreenMatrix.M[2][3] = 0.0f;
     ScreenMatrix.M[3][3] = 1.0f;
-    float* bounds = reinterpret_cast<float*>(Unknown1360); // the screen's least and most
-    bounds[0] = x * 16.0f + offX;
-    bounds[1] = y * 16.0f + offY;
-    bounds[2] = zz * zNear + zOffset;
-    bounds[3] = 1.0f;
-    bounds[4] = (x + w) * 16.0f + offX;
-    bounds[5] = (y + h) * 16.0f + offY;
-    bounds[6] = zz * zFar + zOffset;
-    bounds[7] = 1.0f;
+    Unknown1360[0] = x * 16.0f + offX;
+    Unknown1360[1] = y * 16.0f + offY;
+    Unknown1360[2] = zz * zNear + zOffset;
+    Unknown1360[3] = 1.0f;
+    Unknown1360[4] = (x + w) * 16.0f + offX;
+    Unknown1360[5] = (y + h) * 16.0f + offY;
+    Unknown1360[6] = zz * zFar + zOffset;
+    Unknown1360[7] = 1.0f;
     Unknown13C0 = 0;
 }
 #endif
@@ -1064,7 +1064,7 @@ void cUnknown2913B0::func_001C5CC8(int count, const t4Vector* positions, const t
         vertex->Colour = *colours;
         vertex->Position.x() *= vertex->Position.w();
         vertex->Position.y() *= vertex->Position.w();
-        vertex->Code = screenOutCode(reinterpret_cast<const float*>(Unknown1360), vertex->Position);
+        vertex->Code = screenOutCode(*this, vertex->Position);
         positions++;
         colours++;
         vertex++;
@@ -1091,7 +1091,7 @@ void cUnknown2913B0::func_001C5F30(int count, const t4Vector* positions, const t
         vertex->Position.y() *= vertex->Position.w();
         vertex->U = uvs->U * vertex->Position.w();
         vertex->V = uvs->V * vertex->Position.w();
-        vertex->Code = screenOutCode(reinterpret_cast<const float*>(Unknown1360), vertex->Position);
+        vertex->Code = screenOutCode(*this, vertex->Position);
         positions++;
         colours++;
         uvs++;
@@ -1121,7 +1121,7 @@ void cUnknown2913B0::func_001C61B8(int count, const t4Vector* positions)
         vertex->Colour = white;
         vertex->Position.x() *= vertex->Position.w();
         vertex->Position.y() *= vertex->Position.w();
-        vertex->Code = screenOutCode(reinterpret_cast<const float*>(Unknown1360), vertex->Position);
+        vertex->Code = screenOutCode(*this, vertex->Position);
         positions++;
         vertex++;
     }
@@ -1149,7 +1149,7 @@ void cUnknown2913B0::func_001C6428(int count, const tFloat3* positions)
         vertex->Colour = white;
         vertex->Position.x() *= vertex->Position.w();
         vertex->Position.y() *= vertex->Position.w();
-        vertex->Code = screenOutCode(reinterpret_cast<const float*>(Unknown1360), vertex->Position);
+        vertex->Code = screenOutCode(*this, vertex->Position);
         positions++;
         vertex++;
     }
@@ -1179,7 +1179,7 @@ void cUnknown2913B0::func_001C66B8(int count, const tFloat3* positions, int unus
         vertex->Position.y() *= vertex->Position.w();
         vertex->U = uvs->U * vertex->Position.w();
         vertex->V = uvs->V * vertex->Position.w();
-        vertex->Code = screenOutCode(reinterpret_cast<const float*>(Unknown1360), vertex->Position);
+        vertex->Code = screenOutCode(*this, vertex->Position);
         positions++;
         uvs++;
         vertex++;
@@ -1210,7 +1210,7 @@ void cUnknown2913B0::func_001C6968(int count, const t4Vector* positions, int unu
         vertex->Position.y() *= vertex->Position.w();
         vertex->U = uvs->U * vertex->Position.w();
         vertex->V = uvs->V * vertex->Position.w();
-        vertex->Code = screenOutCode(reinterpret_cast<const float*>(Unknown1360), vertex->Position);
+        vertex->Code = screenOutCode(*this, vertex->Position);
         positions++;
         uvs++;
         vertex++;
@@ -1218,9 +1218,9 @@ void cUnknown2913B0::func_001C6968(int count, const t4Vector* positions, int unu
 }
 #endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001C6BF8__14cUnknown2913B0iPC11tClipVertex);
-#ifdef SKIP_ASM
-// 68%: the size matches; the registers and the order of the packet's first words differ.
+INCLUDE_ASM("render/ps2graphicsman", func_001C6BF8__14cUnknown2913B0);
+#if 0 // 68% (the size matches) when built as func_001C6BF8(int count, const tClipVertex* vertices); not built, as the
+      // forwarders in src/ai and _Unknown/tu_001E65C0 still declare it without arguments: correct them together
 // Sends the transformed vertices to VU1 as a strip, in batches that overlap by two.
 void cUnknown2913B0::func_001C6BF8(int count, const tClipVertex* vertices)
 {

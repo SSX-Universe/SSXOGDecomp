@@ -33,7 +33,7 @@ int cUnknown295E90::func_001BE110(const t4Vector& min, const t4Vector& max)
         projected.x() *= inverseW;
         projected.y() *= inverseW;
         projected.w() = inverseW;
-        const float* high = reinterpret_cast<const float*>(D_002913B0.Unknown1360);
+        const float* high = D_002913B0.Unknown1360;
         const float* low = high + 4;
         int outside = 0;
         if (projected.x() < high[0]) {

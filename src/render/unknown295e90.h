@@ -125,8 +125,7 @@ public:
     void func_001C4F28(unsigned long* start, unsigned long* end, int linked); // queues a DMA packet
     void func_001C51E8(int value, int one);
     void func_001C5310(int value, int value2);
-    void func_001C6BF8(int count, const struct tClipVertex* vertices); // draws them as a strip through VU1
-    void func_001C6BF8(); // the same, as a forwarder declares it (its arguments pass straight through)
+    void func_001C6BF8(); // draws the transformed vertices; really takes (count, vertices), see its file
     void func_001E0468(const tParticleEmitter& emitter); // Tricky's RenderParticleEmitter
     void func_001E0598(const tSnowBoxData& data);       // Tricky's RenderSnowBoxFlakes
     void func_001CA890(const t4Vector& position, const t2Vector& size, const t2Vector& uv0, const t2Vector& uv1,
@@ -248,7 +247,7 @@ public:
     /* 0x12D8 */ char Unknown12D8[8];
     /* 0x12E0 */ tDrawMatrix Unknown12E0; // the view's matrix
     /* 0x1320 */ tDrawMatrix ScreenMatrix; // Tricky's names for this one and the next
-    /* 0x1360 */ char Unknown1360[0x20];
+    /* 0x1360 */ float Unknown1360[8]; // the screen's least and most, four floats each
     /* 0x1380 */ tDrawMatrix ScreenNetMatrix; // the product of the two
     /* 0x13C0 */ int Unknown13C0; // set once the product is made
     /* 0x13C4 */ int Unknown13C4; // 1 for 16/9 (the debug menu's "Aspect Ratio")

@@ -66,8 +66,8 @@ int CamRegion::func_00163468(tCamTarget* targets)
 
 INCLUDE_ASM("_Unknown/tu_00163428", func_00163570__9CamRegionP10tCamTarget);
 #ifdef SKIP_ASM
-// 72.3%: the t3Matrix rotation and t3Vector maths are still SSX Tricky's form (scalar vector maths is in line
-// here, point 60); not worked through.
+// 86.4%: the calls, stores and offsets are retail's except the rotation, which retail does in line (two more stores of
+// the matrix); the t3Vector maths is still SSX Tricky's form. No stage area and no added turn in this game.
 // Whether the region's target is inside it, and in the state it is for.
 int CamRegion::func_00163570(tCamTarget* targets)
 {
@@ -76,13 +76,6 @@ int CamRegion::func_00163570(tCamTarget* targets)
     position.Vector.X = Data->Unknown03C;
     position.Vector.Y = Data->Unknown068;
     position.Vector.Z = Data->Unknown094;
-    float turn = 0.0f;
-    if (Data->Unknown190) {
-        t4Vector moved(position.Vector.X, position.Vector.Y, position.Vector.Z, 0.0f);
-        if (func_001777D0(Data->Unknown190, &moved, &turn)) {
-            position = moved;
-        }
-    }
     if (Data->Unknown174) {
         t3Vector offset = position - targets[Data->Unknown154].Position;
         float half = Data->Unknown178 * 0.5f;
@@ -95,9 +88,6 @@ int CamRegion::func_00163570(tCamTarget* targets)
             return 0;
         }
         float angle = Data->Unknown17C;
-        if (Data->Unknown190) {
-            angle = func_0015BEC0(angle + turn, 0.0f);
-        }
         t3Matrix rotation = t3Matrix::Identity;
         rotation.rotate(t3Vector(0.0f, 0.0f, 1.0f), angle);
         rotation.rotate(t3Vector(0.0f, 1.0f, 0.0f), Data->Unknown180);
@@ -108,7 +98,7 @@ int CamRegion::func_00163570(tCamTarget* targets)
         if (!(fabsf(amount) <= 1.0f)) {
             return 0;
         }
-        offset = offset - func_00102F80(axis, amount);
+        offset = offset - t3Vector(axis.Vector.X * amount, axis.Vector.Y * amount, axis.Vector.Z * amount);
         if (~offset < Data->Unknown150) {
             return func_00163468(targets);
         }
