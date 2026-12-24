@@ -1786,7 +1786,7 @@ void cPauseMenuOverlay::func_001ACE08()
 
 INCLUDE_ASM("ui/overlayman", func_001ACE70__17cPauseMenuOverlay);
 #ifdef SKIP_ASM
-// 83.7%: 12 bytes longer; retail shares the tail of two cases' calls (checked against the assembly)
+// 89.4%: retail shares one call of func_001A9E20 between case 3 and both ways of case 4; here they are separate.
 void cPauseMenuOverlay::func_001ACE70()
 {
     tPauseMenu* menu = &Menus[0];
@@ -1794,6 +1794,7 @@ void cPauseMenuOverlay::func_001ACE70()
     if (buttons & 0x120) {
         func_001A94A0();
         func_001ACB18();
+        return;
     } else if (buttons & 0x20001) {
         func_001A9498();
         if (--menu->Selected < 0) {
@@ -1815,6 +1816,9 @@ void cPauseMenuOverlay::func_001ACE70()
             Unknown178 = 0;
             func_001A9E20(D_002C522C, 0, D_002C5224, 0, D_002C5220);
             break;
+        case 5:
+            func_001AC988(1);
+            break;
         case 4:
             Unknown3FC = true;
             if (D_0027A598.func_00152F20()) {
@@ -1825,11 +1829,7 @@ void cPauseMenuOverlay::func_001ACE70()
                 func_001A9E20(D_002C522C, 0, D_002C5224, 0, D_002C5220);
             }
             break;
-        case 5:
-            func_001AC988(1);
-            break;
         }
-        ASSERT(menu);
     }
 }
 #endif
