@@ -239,8 +239,6 @@ void cSpeechInstance::AddBank(const char* name)
 
 INCLUDE_ASM("sound/speechsys", func_00209090__15cSpeechInstanceP13tSpeechSample);
 #ifdef SKIP_ASM
-// 98.9%: the three values kept in registers across the loop (-1, the vtable's offset and the callback's
-// address) sit in $s7, $s6 and $fp where retail has $s6, $s7 and $fp.
 int cSpeechInstance::func_00209090(tSpeechSample* sample)
 {
     for (int i = 0; i < mNumBanks; i++) {
@@ -253,7 +251,9 @@ int cSpeechInstance::func_00209090(tSpeechSample* sample)
             int time = static_cast<int>(D_002C5BCC->STREAM_TimeRemaining(mStream));
             int difference = abs(time - otherTime);
             if (D_002C5BCC->STREAM_Requests(mStream) && Unknown190 && Unknown004 != -1) {
-                if (D_002C5BCC->STREAM_Playing(mStream)) {
+                if (!D_002C5BCC->STREAM_Playing(mStream)) {
+                    return D_002C5BCC->PlayPositional(mStream, name, sample->mOffset, Unknown194);
+                } else {
                     if (otherTime > 300) {
                         if (difference >= 40) {
                             int wait = otherTime;
@@ -277,8 +277,6 @@ int cSpeechInstance::func_00209090(tSpeechSample* sample)
                             0, 0, 0);
                         return handle;
                     }
-                } else {
-                    return D_002C5BCC->PlayPositional(mStream, name, sample->mOffset, Unknown194);
                 }
             } else if (Unknown190 && Unknown004 != -1) {
                 otherTime -= 30;

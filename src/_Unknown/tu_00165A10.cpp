@@ -30,7 +30,7 @@ extern tFE3DHistory D_00280E50[];
 class cObjUnknown346488;
 extern cObjUnknown346488 D_00299CC8;
 extern cUnknown295E90 D_00295E90;
-void func_00222170(cObjUnknown346488* table);
+extern "C" void func_00222170(cObjUnknown346488* table);
 t3Vector func_00166448(const tDrawMatrix* matrix);
 extern "C" float fmodf(float x, float y);
 #endif
@@ -114,10 +114,10 @@ float func_00165B08(float from, float to)
 
 INCLUDE_ASM("_Unknown/tu_00165A10", func_00165B28__Fii);
 #ifdef SKIP_ASM
-// 98%: retail converts into $f1 (we get $f2) and adds the two in the other order.
+
 int func_00165B28(int from, int to)
 {
-    return from + EA::Math::floatToInt((to - from) * D_002C5B80 / D_002C5B84);
+    return static_cast<int>((to - from) * D_002C5B80 / D_002C5B84) + from;
 }
 #endif
 
@@ -133,7 +133,7 @@ INCLUDE_ASM("_Unknown/tu_00165A10", func_001662B8);
 
 INCLUDE_ASM("_Unknown/tu_00165A10", func_00166368);
 
-INCLUDE_ASM("_Unknown/tu_00165A10", func_00166448);
+INCLUDE_ASM("_Unknown/tu_00165A10", func_00166448__FPC11tDrawMatrix);
 
 INCLUDE_ASM("_Unknown/tu_00165A10", func_00166510);
 

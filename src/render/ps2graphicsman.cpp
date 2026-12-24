@@ -207,14 +207,15 @@ void cUnknown2913B0::func_001C3048()
 
 INCLUDE_ASM("render/ps2graphicsman", func_001C3160);
 #ifdef SKIP_ASM
-// 97%: the mode's stride and the list pointer are in each other's registers.
+
 // A free function: _Unknown/tu_0018BFE0 calls it by its plain name.
 extern "C" void func_001C3160(cUnknown2913B0* graphics, int index)
 {
     ASSERT(index >= 0 && index < graphics->NumDisplayModes);
     if (graphics->DisplayMode != index) {
-        tModeNumbers* mode = reinterpret_cast<tModeNumbers*>(&graphics->DisplayModes[index]);
-        graphics->func_001C3630(mode->Width, mode->Height, mode->FrameFormat, mode->ZFormat, 0, mode->Interlaced != 0, 0);
+        tModeNumbers* modes = reinterpret_cast<tModeNumbers*>(graphics->DisplayModes);
+        graphics->func_001C3630(modes[index].Width, modes[index].Height, modes[index].FrameFormat,
+                                modes[index].ZFormat, 0, modes[index].Interlaced != 0, 0);
         graphics->DisplayMode = index;
         graphics->func_001C4EF0();
     }
@@ -618,7 +619,7 @@ void cUnknown2913B0::func_001C4AB0(int src, int dbp, int w, int height, int dbw,
 
 INCLUDE_ASM("render/ps2graphicsman", func_001C4CA0__14cUnknown2913B0);
 #ifdef SKIP_ASM
-// 90%: not examined beyond the first pass.
+// 96.8%: the frame's end; a few loads still in another order.
 // Ends the frame: closes the packet, waits for the other buffer and swaps them.
 void cUnknown2913B0::func_001C4CA0()
 {
@@ -630,6 +631,7 @@ void cUnknown2913B0::func_001C4CA0()
     Unknown290 = Unknown1468;
     Unknown294 = start;
     Unknown284[Unknown290] = 2;
+    ASSERT(Unknown08);
     func_00264600(Unknown2AC);
     func_00264600(Unknown2A8);
     Unknown1468 = Unknown1468 == 0;
@@ -1794,7 +1796,6 @@ INCLUDE_ASM("render/ps2graphicsman", func_001CE890);
 
 INCLUDE_ASM("render/ps2graphicsman", _$_12cLineBuilder);
 #ifdef SKIP_ASM
-// 99.9%
 // SSX Tricky's cLineBuilder destructor: writes the open strip's tags and queues the packet.
 cLineBuilder::~cLineBuilder()
 {
@@ -1819,8 +1820,8 @@ cLineBuilder::~cLineBuilder()
         int qwc = (end - header) / 2;
         header[1] = 0;
         header[2] = 0;
-        header[3] = static_cast<unsigned long>(static_cast<unsigned int>(qwc - 2) | 0x50000000) << 32;
         header[0] = (qwc - 1) | 0x10000000;
+        header[3] = static_cast<unsigned long>(static_cast<unsigned int>(qwc - 2) | 0x50000000) << 32;
         D_002913B0.Unknown08->func_001D39E8(DMATag, end, 0);
     }
 }

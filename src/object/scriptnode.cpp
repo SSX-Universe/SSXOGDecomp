@@ -84,7 +84,7 @@ void func_00122E10(tInstanceRecord* inst, tScriptRider* rider, const tScriptPose
 
 INCLUDE_ASM("object/scriptnode", func_00122F48__11cScriptNode);
 #ifdef SKIP_ASM
-// 99.3%: $v1 and $a0 are swapped in the last step of the loop (Tricky's has the same difference).
+// 99.9%: one difference is left in the loop's last step.
 // Counts the delay down, then runs the script's commands until one has to wait or the script ends; then deletes the node.
 void cScriptNode::func_00122F48()
 {
@@ -104,6 +104,7 @@ void cScriptNode::func_00122F48()
         if (result == 0) {
             Unknown3C += reinterpret_cast<tScriptCommand*>(Script->Commands + Unknown3C)->Size;
             Unknown38++;
+            ASSERT(this);
             if (Unknown38 < Script->NumCommands) {
                 return;
             }
@@ -123,8 +124,6 @@ void cScriptNode::func_00122F48()
 
 INCLUDE_ASM("object/scriptnode", func_00123098__11cScriptNode);
 #ifdef SKIP_ASM
-// 97.5%: the two signal commands share their code the other way round: retail keeps command 2's and has command 8
-// jump into it, the compiler here keeps command 8's.
 // Runs the current command. Returns 1 to go on with the next one, 0 to wait and -1 to end the script.
 // The command numbers are this game's: Tricky's 1 (the camera) and 21 onwards are missing and the rest are one lower
 // from Tricky's 2 on.
@@ -152,6 +151,7 @@ int cScriptNode::func_00123098()
         cControllerNode* node = Unknown0E4->m_pActiveNode;
         if (node) {
             node->signal(command->Args[0].Integer, command->Args[1].Real);
+            ASSERT(this);
         }
         break;
     }

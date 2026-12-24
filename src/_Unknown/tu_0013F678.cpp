@@ -185,7 +185,7 @@ extern unsigned int D_0031D300; // the spheres to test on the ground
 
 INCLUDE_ASM("_Unknown/tu_0013F678", resolve__13cGroundMotion);
 #ifdef SKIP_ASM
-// 99.3%: retail keeps `this` in s0 and the surface's record in s1, ours the other way round (4 bytes).
+// 99.8%: retail copies the boarder pointer into $a4 before the turn's rate; ours reloads it (4 bytes).
 // Moves the rider one frame over the ground: the forces along the normal, the slide and the edge, the turn of the board
 // by the lean, and what the board does close to the surface.
 void cGroundMotion::resolve()
@@ -333,7 +333,8 @@ void cGroundMotion::resolve()
         if (0.99999f < tilt) {
             tilt = 0.99999f;
         }
-        func_001129E8(axis, -EA::Math::fASin(tilt) * 0.23333861f);
+        float turn = -EA::Math::fASin(tilt) * 0.23333861f;
+        func_001129E8(axis, turn);
     }
 
     // The board chatters with speed, lean and braking.

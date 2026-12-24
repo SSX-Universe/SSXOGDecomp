@@ -756,3 +756,15 @@ these first when a ported function is a near-match.
      structs with this game's; they want to be the shared ones.
 203. **A stand-in class for calling a node's virtual needs `char [8]` before its virtuals**: the vtable pointer is at 8.
      One such call read it at 0.
+
+## Added from finishing near-matches (2026-12-25)
+
+204. **Cures for the last percent, by what they fix**: an assertion after the last store, at the end of a loop body or
+     right after a call (store order, register swaps, reloads); a float or comparison argument bound to a local when the
+     same call takes an address (looks like `this` swapped with a pointer); a test stored in a `bool` first (`xori`/`bnez`
+     against `li`/`bne`); `if`/`else` or two returns against a ternary; `value += a; value *= k;` against one
+     expression; an array reached as a struct member; the order of declarations and of independent stores; a plain cast
+     where `cvt.w.s` doesn't use `$f4`; `obj.Class::~Class()` for a virtual destructor called directly.
+205. **`scripts/permute_func.py`** searches those forms outside the build. Don't run `verify_build.sh` beside it (it
+     rewrites `build.ninja`). A found assertion is only as good as its reading: keep it if a programmer would have
+     written it there (`this`, a pointer used next) and the function matches; never keep an odd one in a near-match.

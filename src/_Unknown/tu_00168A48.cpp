@@ -202,7 +202,7 @@ cFE3DObjectUnknown118::~cFE3DObjectUnknown118()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_00169840);
+INCLUDE_ASM("_Unknown/tu_00168A48", func_00169840__9cFE3DListP15tInstanceRecordi);
 
 INCLUDE_ASM("_Unknown/tu_00168A48", func_00169B50__9cFE3DListi);
 #ifdef SKIP_ASM
@@ -481,10 +481,10 @@ int cFE3DModelView::func_0016AA60(int buttons)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_0016A420__11cFE3DObject);
+INCLUDE_ASM("_Unknown/tu_00168A48", func_0016A420__14cFE3DModelView);
 #ifdef SKIP_ASM
-// 99%: the same code; check_func pairs one reference differently.
-void cFE3DObject::func_0016A420()
+// Stands in the vtable slot of func_00168BD8.
+void cFE3DModelView::func_0016A420()
 {
     if (Unknown44) {
         func_0016A990();
@@ -943,7 +943,6 @@ void cFE3DObject::func_0016A8F8(float scale)
 
 INCLUDE_ASM("_Unknown/tu_00168A48", func_0016A908__11cFE3DObjectiiiiiiiiii);
 #ifdef SKIP_ASM
-// 96%: the same stores, in another order.
 void cFE3DObject::func_0016A908(int a, int b, int c, int d, int e, int f, int g, int h, int i, int j)
 {
     UnknownBC = 1;
@@ -957,6 +956,7 @@ void cFE3DObject::func_0016A908(int a, int b, int c, int d, int e, int f, int g,
     UnknownE8 = h;
     UnknownD4 = i;
     UnknownD8 = j;
+    ASSERT(this);
 }
 #endif
 

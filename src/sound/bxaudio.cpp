@@ -180,11 +180,11 @@ int cBXAudio::MusicBeatCallback(cMonitorInstance* cue)
 {
     int* beatIndex = &cue->mData2;
     cMusicStream* song = static_cast<cMusicStream*>(cue->mPtr);
-    int beats = song->mBeatsPerPhrase;
     int phraseStart = cue->mData1;
     int beatLength = cue->mData3;
     int level = song->mAsyncLevel;
     int bank = song->mBank;
+    int beats = song->mBeatsPerPhrase;
     if (*beatIndex >= beats) {
         *beatIndex = 0;
     }
@@ -584,8 +584,8 @@ void cBXAudio::BeginGlide(cBoarder* rider, int surface)
         OPTS_VolControl(&Unknown8B6E4);
         OPTS_Position(&rider->Unknown140);
         OPTS_Callback(reinterpret_cast<tSndPlayCallback>(&cBXAudio::HandleAIGlide));
-        OPTS_Vanish(65.0f);
         OPTS_Ptr(rider);
+        OPTS_Vanish(65.0f);
         OPTS_Radius(65.0f);
         SFX_End();
     }
@@ -2300,8 +2300,8 @@ void func_00203310(tAudioUnknown50* program, cBoarder* rider, int* vol, int* ben
             }
             break;
         case 12: {
-            value = program->Unknown4C;
             int low = readInt(program);
+            value = program->Unknown4C;
             int high = readInt(program);
             program->Unknown4C = BXAUDIO_CLAMP(value, low, high);
             break;

@@ -293,7 +293,6 @@ void func_001A2738(const char* text, float x, float y, float width, float scale,
 
 INCLUDE_ASM("ui/overlayman", __11cOverlayMani);
 #ifdef SKIP_ASM
-// 99%: other registers for the warm-up file and its three textures, and one address pair in the other order
 cOverlayMan::cOverlayMan(int bucket) : cBxObjNode(bucket)
 {
     Items[0] = new ("Overlays", 0) cHUDOverlay;
@@ -327,6 +326,7 @@ cOverlayMan::cOverlayMan(int bucket) : cBxObjNode(bucket)
     Items[14] = new ("Overlays", 0) cLessonControllerOverlay;
     Items[14]->SetUnknown04(false, false);
     void* file = func_00237408("data/textures/hud.ssh", 0x10);
+    ASSERT(file);
     int numb = D_00295E90.func_001BE538(func_0023BFF0(file, "numb"), "numb", 0);
     int num2 = D_00295E90.func_001BE538(func_0023BFF0(file, "num2"), "num2", 0);
     int blay = D_00295E90.func_001BE538(func_0023BFF0(file, "blay"), "blay", 0);
@@ -339,6 +339,7 @@ cOverlayMan::cOverlayMan(int bucket) : cBxObjNode(bucket)
         int wrm2;
         int wrm3;
         warmup = func_00237408("data/textures/warmup.ssh", 0x10);
+        ASSERT(warmup);
         wrm1 = D_00295E90.func_001BE538(func_0023BFF0(warmup, "wrm1"), "wrm1", 0);
         wrm2 = D_00295E90.func_001BE538(func_0023BFF0(warmup, "wrm2"), "wrm2", 0);
         wrm3 = D_00295E90.func_001BE538(func_0023BFF0(warmup, "wrm3"), "wrm3", 0);
@@ -1540,7 +1541,7 @@ void cPauseMenuOverlay::func_001B7180(int arg)
 
 INCLUDE_ASM("ui/overlayman", func_001B7198__17cPauseMenuOverlay);
 #ifdef SKIP_ASM
-// 97.6%: 4 bytes shorter
+
 // Draws the pause screen: the progress overlay, the memory card's dialogue, or the menu on top with its title.
 void cPauseMenuOverlay::func_001B7198()
 {
@@ -1561,8 +1562,8 @@ void cPauseMenuOverlay::func_001B7198()
     const unsigned short* title = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x1C8);
     cFont* font = D_002852F8.getGame()->MenuFont;
     float fontHeight = font->MaxCharHeight;
-    float y = UnknownBC + UnknownC8 - fontHeight - 5.0f;
     float x = UnknownC0 + 28.0f;
+    float y = UnknownBC + UnknownC8 - fontHeight - 5.0f;
     D_00295E90.func_0011ED18(0xE);
     D_0028AD30.setColour(1.0f, 1.0f, 1.0f, 1.0f);
     func_001A90B8(this, 0x57, 0x20, x, y + fontHeight * 0.35f, 1.0f, 1.0f);
@@ -1589,7 +1590,7 @@ void cPauseMenuOverlay::func_001B7190()
 
 INCLUDE_ASM("ui/overlayman", func_001B7188__17cPauseMenuOverlay);
 #ifdef SKIP_ASM
-// 96.6%: 4 bytes shorter
+// 97.0%: 4 bytes shorter
 // The pause screen's update: the save in progress, the dialogue's answer, or the menu on top.
 void cPauseMenuOverlay::func_001B7188()
 {
@@ -1626,6 +1627,7 @@ void cPauseMenuOverlay::func_001B7188()
             func_001D9840();
             *reinterpret_cast<int*>(reinterpret_cast<char*>(Unknown16C) + 0x24) = 0x1274;
             Unknown28 = 0x20DFC;
+            ASSERT(this);
             func_001D87A8(1);
             func_001D98F0();
             func_001DC3C8();
@@ -2418,10 +2420,10 @@ void cRaceResultsOverlay::func_001B7180(int arg)
     FIELD(int, 0x1C4) = D_0027A598.func_00152EC8();
     FIELD(int, 0x1D4) = 3;
     FIELD(float, 0x1CC) = 224.0f;
-    FIELD(float, 0x1D0) = 320.0f;
     FIELD(int, 0x280) = 0;
     FIELD(int, 0x27C) = 0;
     FIELD(float, 0x284) = 320.0f;
+    FIELD(float, 0x1D0) = 320.0f;
     for (i = 0; i < 16; i++) {
         D_0028B1C0[i] = -1;
     }
@@ -2911,6 +2913,7 @@ void cRaceResultsOverlay::func_001B7188()
             D_002852F8.getGame()->Unknown54 = true;
         } else {
             Unknown178 = 0;
+            ASSERT(this);
         }
         func_001D98B8();
         return;
@@ -2924,6 +2927,7 @@ void cRaceResultsOverlay::func_001B7188()
         }
         if (result == 2) {
             Unknown178 = 0;
+            ASSERT(this);
             cResultsOverlay::Selected = 0;
             return;
         }

@@ -12,8 +12,8 @@ hook runs it on main; by hand: `python3 scripts/matching_report.py`.
 | Functions | about 4,800 (the Ghidra server's count; splat labels 6,595 starts, which over-splits) |
 | Split into source files | 5134, in 168 units |
 | With C++ | 4891 |
-| Matching | 4282 |
-| Code matching | 570,688 of 1,483,352 bytes of `.text` (38.47%); 1,197,320 bytes (80.72%) are split into source files |
+| Matching | 4313 |
+| Code matching | 589,576 of 1,483,352 bytes of `.text` (39.75%); 1,197,320 bytes (80.72%) are split into source files |
 
 A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%** when it has C++ under
 `#ifdef SKIP_ASM` that still differs (objdiff's score), and a **stub** while it is only an `INCLUDE_ASM` line.
@@ -22,7 +22,7 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | Unit | Functions | With C++ | Matching |
 |---|---|---|---|
 | `ai/ai` | 78 | 78 | 65 |
-| `_Unknown/tu_001037E0` | 6 | 6 | 4 |
+| `_Unknown/tu_001037E0` | 6 | 6 | 5 |
 | `ai/aiworld` | 17 | 17 | 15 |
 | `_Unknown/tu_00104978` | 2 | 2 | 2 |
 | `ai/boarder` | 153 | 151 | 137 |
@@ -34,12 +34,12 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `_Unknown/tu_0011EF20` | 7 | 7 | 2 |
 | `ai/computer` | 41 | 41 | 35 |
 | `object/counternode` | 42 | 42 | 42 |
-| `object/scriptnode` | 13 | 13 | 11 |
-| `object/railmannode` | 194 | 194 | 180 |
+| `object/scriptnode` | 13 | 13 | 12 |
+| `object/railmannode` | 194 | 194 | 181 |
 | `_Unknown/tu_0012F290` | 90 | 90 | 86 |
 | `_Unknown/tu_00131BD0` | 29 | 29 | 29 |
 | `_Unknown/tu_00132D30` | 11 | 11 | 10 |
-| `_Unknown/tu_001335A8` | 27 | 27 | 25 |
+| `_Unknown/tu_001335A8` | 27 | 27 | 26 |
 | `_Unknown/tu_00135AC0` | 11 | 11 | 8 |
 | `_Unknown/tu_001367F8` | 42 | 42 | 35 |
 | `_Unknown/tu_001388D0` | 34 | 34 | 33 |
@@ -47,19 +47,19 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `_Unknown/tu_0013AA78` | 16 | 16 | 13 |
 | `_Unknown/tu_0013CCA8` | 3 | 3 | 3 |
 | `_Unknown/tu_0013CFF8` | 17 | 17 | 17 |
-| `_Unknown/tu_0013DB40` | 8 | 8 | 6 |
+| `_Unknown/tu_0013DB40` | 8 | 8 | 7 |
 | `_Unknown/tu_0013E580` | 6 | 6 | 6 |
-| `_Unknown/tu_0013E840` | 10 | 10 | 9 |
+| `_Unknown/tu_0013E840` | 10 | 10 | 10 |
 | `_Unknown/tu_0013F678` | 10 | 10 | 8 |
 | `_Unknown/tu_00140A70` | 1 | 0 | 0 |
 | `_Unknown/tu_00140AC8` | 6 | 6 | 5 |
-| `_Unknown/tu_00141778` | 30 | 30 | 25 |
+| `_Unknown/tu_00141778` | 30 | 30 | 27 |
 | `_Unknown/tu_00145CC8` | 149 | 149 | 129 |
 | `_Unknown/tu_001493F0` | 136 | 136 | 113 |
 | `main/gamedata` | 98 | 98 | 79 |
 | `_Unknown/tu_00157290` | 14 | 14 | 11 |
 | `_Unknown/tu_00159268` | 25 | 25 | 15 |
-| `_Unknown/tu_0015AA48` | 54 | 44 | 31 |
+| `_Unknown/tu_0015AA48` | 54 | 44 | 32 |
 | `camera/camcontrol` | 25 | 20 | 20 |
 | `_Unknown/tu_00160180` | 2 | 2 | 2 |
 | `_Unknown/tu_001601E0` | 9 | 7 | 7 |
@@ -72,22 +72,22 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `_Unknown/tu_00163428` | 9 | 8 | 7 |
 | `_Unknown/tu_00163E38` | 5 | 3 | 3 |
 | `_Unknown/tu_00163F68` | 5 | 4 | 4 |
-| `_Unknown/tu_00164BD0` | 23 | 23 | 21 |
+| `_Unknown/tu_00164BD0` | 23 | 23 | 22 |
 | `_Unknown/tu_001650F8` | 26 | 20 | 18 |
 | `_Unknown/tu_001659B8` | 1 | 0 | 0 |
-| `_Unknown/tu_00165A10` | 67 | 51 | 46 |
-| `_Unknown/tu_00168A48` | 135 | 124 | 116 |
+| `_Unknown/tu_00165A10` | 67 | 51 | 49 |
+| `_Unknown/tu_00168A48` | 135 | 124 | 120 |
 | `_Unknown/tu_0016AD28` | 42 | 33 | 27 |
 | `_Unknown/tu_0016C090` | 127 | 116 | 106 |
 | `_Unknown/tu_00170B68` | 24 | 16 | 12 |
-| `_Unknown/tu_001720C0` | 144 | 126 | 103 |
+| `_Unknown/tu_001720C0` | 144 | 126 | 107 |
 | `_Unknown/tu_00177900` | 93 | 64 | 53 |
 | `_Unknown/tu_0017EA00` | 30 | 24 | 17 |
 | `_Unknown/tu_00180DF0` | 5 | 5 | 5 |
 | `input/input` | 33 | 33 | 33 |
 | `_Unknown/tu_00182220` | 33 | 33 | 33 |
 | `_Unknown/tu_00182A48` | 11 | 11 | 9 |
-| `bx/appman` | 48 | 48 | 36 |
+| `bx/appman` | 48 | 48 | 37 |
 | `bx/bxobjnode` | 61 | 61 | 61 |
 | `_Unknown/tu_00186EC8` | 45 | 42 | 37 |
 | `_Unknown/tu_0018A278` | 14 | 10 | 10 |
@@ -111,15 +111,15 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `_Unknown/tu_0019F6B0` | 12 | 12 | 5 |
 | `_Unknown/tu_001A03B0` | 5 | 5 | 5 |
 | `render/font` | 31 | 31 | 17 |
-| `ui/overlayman` | 198 | 184 | 141 |
+| `ui/overlayman` | 198 | 184 | 144 |
 | `ui/hudoverlay` | 31 | 30 | 25 |
 | `_Unknown/tu_001BD2D0` | 8 | 7 | 7 |
 | `render/lightman` | 3 | 3 | 2 |
 | `render/unknown295e90` | 15 | 10 | 7 |
-| `_Unknown/tu_001BF300` | 40 | 38 | 32 |
+| `_Unknown/tu_001BF300` | 40 | 38 | 33 |
 | `_Unknown/tu_001C7E90` | 8 | 8 | 7 |
 | `visualfx/snowfall` | 19 | 19 | 19 |
-| `render/ps2graphicsman` | 87 | 72 | 47 |
+| `render/ps2graphicsman` | 87 | 72 | 49 |
 | `_Unknown/tu_001CF490` | 9 | 9 | 9 |
 | `render/bxps2tex` | 45 | 44 | 31 |
 | `render/ps2bezierman` | 18 | 17 | 15 |
@@ -146,7 +146,7 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `_Unknown/tu_001F6108` | 1 | 1 | 0 |
 | `sound/banksys` | 11 | 11 | 10 |
 | `_Unknown/tu_001F7358` | 1 | 1 | 1 |
-| `sound/bxaudio` | 151 | 151 | 139 |
+| `sound/bxaudio` | 151 | 151 | 141 |
 | `sound/controller` | 7 | 7 | 7 |
 | `sound/fileparser` | 19 | 19 | 19 |
 | `sound/monitor` | 23 | 23 | 23 |
@@ -154,7 +154,7 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `sound/sndplayopts` | 44 | 44 | 43 |
 | `sound/soundsys` | 4 | 4 | 4 |
 | `_Unknown/tu_00208778` | 7 | 7 | 7 |
-| `sound/speechsys` | 32 | 32 | 28 |
+| `sound/speechsys` | 32 | 32 | 29 |
 | `sound/streamsys` | 46 | 46 | 44 |
 | `intersect/riderspheretree` | 20 | 20 | 20 |
 | `_Unknown/tu_0020D720` | 4 | 4 | 4 |
@@ -208,7 +208,6 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `ai/ai` | `OnUpdate__15cEndRaceHandlerR3cAI` | 98.4% |
 | `ai/ai` | `func_001032D0__7cPostAI` | 85.0% |
 | `_Unknown/tu_001037E0` | `func_001037F0` | 91.4% |
-| `_Unknown/tu_001037E0` | `func_00103DF8` | 98.3% |
 | `ai/aiworld` | `update__8cAIWorld` | 75.9% |
 | `ai/aiworld` | `func_00104418__8cAIWorldRC6t4vect` | 77.3% |
 | `ai/boarder` | `__8cBoarder` | 98.6% |
@@ -272,12 +271,10 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `ai/computer` | `func_00120F18__9cComputerPi` | 80.0% |
 | `ai/computer` | `func_00121C00__9cComputer` | 95.0% |
 | `ai/computer` | `_$_9cComputer` | 83.5% |
-| `object/scriptnode` | `func_00122F48__11cScriptNode` | 99.3% |
-| `object/scriptnode` | `func_00123098__11cScriptNode` | 97.7% |
-| `object/railmannode` | `update__11cZBoostNode` | 96.4% |
+| `object/scriptnode` | `func_00122F48__11cScriptNode` | 99.9% |
 | `object/railmannode` | `__13cUVScrollNodeiiP15tInstanceRecordP17tMakeUVScrollData` | 88.9% |
 | `object/railmannode` | `func_00128870__13cUVScrollNode` | 77.2% |
-| `object/railmannode` | `update__13cUVScrollNode` | 98.0% |
+| `object/railmannode` | `update__13cUVScrollNode` | 98.7% |
 | `object/railmannode` | `func_00186DC8__13cUVScrollNode` | 75.7% |
 | `object/railmannode` | `func_00128E08__13cUVScrollNodePii` | 97.1% |
 | `object/railmannode` | `func_00129170__8cTexFlipP15tInstanceRecordi` | 85.0% |
@@ -293,8 +290,7 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `_Unknown/tu_0012F290` | `func_00130DB8__10cLessonMan` | 98.1% |
 | `_Unknown/tu_0012F290` | `func_00131848` | 95.3% |
 | `_Unknown/tu_00132D30` | `func_00132F70__14cBroadPhaseBox` | 98.2% |
-| `_Unknown/tu_001335A8` | `func_00133930__7cPlayerP14tComputerInput` | 99.5% |
-| `_Unknown/tu_001335A8` | `func_001354F0__7cPlayer` | 98.0% |
+| `_Unknown/tu_001335A8` | `func_00133930__7cPlayerP14tComputerInput` | 99.9% |
 | `_Unknown/tu_00135AC0` | `setW__10cRigidBodyRC8t4Vector` | 97.6% |
 | `_Unknown/tu_00135AC0` | `stepMotion__10cRigidBodyfRC8t4VectorT2` | 95.7% |
 | `_Unknown/tu_00135AC0` | `rigidImpact__10cRigidBodyffRC8t4VectorT3` | 66.8% |
@@ -308,19 +304,15 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `_Unknown/tu_001388D0` | `update__12cBumpControlRC11tControlCmd` | 98.7% |
 | `_Unknown/tu_0013A380` | `update__18cSitAndWaitControlRC11tControlCmd` | 92.8% |
 | `_Unknown/tu_0013AA78` | `update__12cSpinControlRC11tControlCmd` | 96.0% |
-| `_Unknown/tu_0013AA78` | `loseFocus__12cSpinControli` | 96.3% |
-| `_Unknown/tu_0013AA78` | `update__18cUnknown7E0ControlRC11tControlCmd` | 92.4% |
+| `_Unknown/tu_0013AA78` | `loseFocus__12cSpinControli` | 98.3% |
+| `_Unknown/tu_0013AA78` | `update__18cUnknown7E0ControlRC11tControlCmd` | 92.6% |
 | `_Unknown/tu_0013DB40` | `gainFocus__17cRailSlideControli` | 85.6% |
-| `_Unknown/tu_0013DB40` | `func_0013E120__17cRailSlideControl` | 95.2% |
-| `_Unknown/tu_0013E840` | `resolve__10cAirMotion` | 99.1% |
 | `_Unknown/tu_0013F678` | `getBoostForce__13cGroundMotionPC12tAIUnknown24` | 86.8% |
-| `_Unknown/tu_0013F678` | `resolve__13cGroundMotion` | 99.3% |
+| `_Unknown/tu_0013F678` | `resolve__13cGroundMotion` | 99.8% |
 | `_Unknown/tu_00140AC8` | `resolve__16cRailSlideMotion` | 95.6% |
-| `_Unknown/tu_00141778` | `resolve__14cWipeOutMotion` | 99.3% |
 | `_Unknown/tu_00141778` | `func_00142BE8__14cWipeOutMotion` | 97.5% |
 | `_Unknown/tu_00141778` | `func_001435F0__14cWipeOutMotionfP14tIntersectInfo` | 99.5% |
 | `_Unknown/tu_00141778` | `resolve__21cWipeOutRecoverMotion` | 90.7% |
-| `_Unknown/tu_00141778` | `func_00145C20` | 97.5% |
 | `_Unknown/tu_00145CC8` | `func_00146398__12cUnknownPool` | 99.5% |
 | `_Unknown/tu_00145CC8` | `func_00146560` | 81.9% |
 | `_Unknown/tu_00145CC8` | `func_00146718__17tUnknownAnimEntryiP14cUnknown147658` | 93.6% |
@@ -406,29 +398,20 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `_Unknown/tu_0015AA48` | `func_0015D7B8__9cBxCameraPCcfi` | 77.9% |
 | `_Unknown/tu_0015AA48` | `func_0015EA60__9cBxCamera` | 92.5% |
 | `_Unknown/tu_0015AA48` | `func_0015EB90__9cBxCamera` | 73.3% |
-| `_Unknown/tu_0015AA48` | `func_0015F1D0__Fv` | 98.8% |
 | `_Unknown/tu_0015AA48` | `_$_9cBxCamera` | 99.9% |
 | `_Unknown/tu_0015AA48` | `func_0015F380` | 14.2% |
 | `_Unknown/tu_001624B8` | `func_00162938__7CamPathRC8tCamShotT1T1T1f` | 98.4% |
 | `_Unknown/tu_001624B8` | `func_00162CD0__7CamPathP10tCamTargetPi` | 98.0% |
 | `_Unknown/tu_00163428` | `func_00163570__9CamRegionP10tCamTarget` | 86.4% |
-| `_Unknown/tu_00164BD0` | `func_00164C88__14cUnknown164BD0` | 95.2% |
 | `_Unknown/tu_00164BD0` | `func_00164DA8__14cUnknown164BD0P17cUnknown164Target` | 86.2% |
 | `_Unknown/tu_001650F8` | `func_00165260` | 94.0% |
 | `_Unknown/tu_001650F8` | `func_00165520__14tUnknown165520` | 94.2% |
-| `_Unknown/tu_00165A10` | `func_00165B28__Fii` | 98.2% |
-| `_Unknown/tu_00165A10` | `func_00167B88__11tFE3DModule` | 99.8% |
-| `_Unknown/tu_00165A10` | `func_00167EF8__11tFE3DModule` | 99.9% |
 | `_Unknown/tu_00165A10` | `func_00168598__11tFE3DModule` | 67.7% |
 | `_Unknown/tu_00165A10` | `func_00168600__11tFE3DModule` | 82.6% |
 | `_Unknown/tu_00168A48` | `func_00168E08__Fv` | 71.4% |
-| `_Unknown/tu_00168A48` | `func_00168E88__11cFE3DObjectii` | 99.9% |
 | `_Unknown/tu_00168A48` | `func_00169718__11cFE3DObject` | 88.8% |
-| `_Unknown/tu_00168A48` | `func_00169B50__9cFE3DListi` | 97.2% |
 | `_Unknown/tu_00168A48` | `func_00169BE8__9cFE3DList` | 97.2% |
 | `_Unknown/tu_00168A48` | `func_0016A1F0__14cFE3DModelViewi` | 83.3% |
-| `_Unknown/tu_00168A48` | `func_0016A420__11cFE3DObject` | 99.8% |
-| `_Unknown/tu_00168A48` | `func_0016A908__11cFE3DObjectiiiiiiiiii` | 96.2% |
 | `_Unknown/tu_0016AD28` | `__14cFE3DMCOverlayP11tFE3DModuleP11cFE3DScreenii` | 76.6% |
 | `_Unknown/tu_0016AD28` | `func_0016AF98__14cFE3DMCOverlayi` | 65.7% |
 | `_Unknown/tu_0016AD28` | `func_0016BCC8__14cFE3DMCOverlay` | 46.9% |
@@ -463,15 +446,11 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `_Unknown/tu_001720C0` | `func_001746E0__10cFE3DPopupi` | 98.6% |
 | `_Unknown/tu_001720C0` | `func_001748C8__10cFE3DPopupi` | 91.8% |
 | `_Unknown/tu_001720C0` | `__15cFE3DAudioPopupP11cFE3DScreenPCc` | 89.2% |
-| `_Unknown/tu_001720C0` | `__14cFE3DSavePopupP11tFE3DModuleP11cFE3DScreenPCUsPi` | 91.5% |
-| `_Unknown/tu_001720C0` | `_$_14cFE3DSavePopup` | 99.6% |
+| `_Unknown/tu_001720C0` | `__14cFE3DSavePopupP11tFE3DModuleP11cFE3DScreenPCUsPi` | 91.6% |
 | `_Unknown/tu_001720C0` | `func_001746E0__14cFE3DSavePopupi` | 90.4% |
 | `_Unknown/tu_001720C0` | `__20cFE3DControllerPopupP11cFE3DScreenPCUs` | 71.4% |
 | `_Unknown/tu_001720C0` | `__14cFE3DGamePopupP11cFE3DScreenPCUs` | 67.8% |
 | `_Unknown/tu_001720C0` | `__17cFE3DCreditsPopupP11cFE3DScreenPCUsff` | 88.0% |
-| `_Unknown/tu_001720C0` | `func_00170AC8__17cFE3DOptionScreen` | 96.2% |
-| `_Unknown/tu_001720C0` | `__17cFE3DNumberWidgetPCcPiiT2` | 98.9% |
-| `_Unknown/tu_001720C0` | `__17cFE3DToggleWidgetPCcPiii` | 98.9% |
 | `_Unknown/tu_00177900` | `func_00178458__22cFE3DTrackSelectScreen` | 98.2% |
 | `_Unknown/tu_00177900` | `func_001786E8__22cFE3DTrackSelectScreen` | 82.0% |
 | `_Unknown/tu_00177900` | `func_00170A90__22cFE3DTrackSelectScreen` | 96.1% |
@@ -500,9 +479,8 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `bx/appman` | `__14cUnknown184250` | 93.8% |
 | `bx/appman` | `func_001844E8__14cUnknown184250` | 86.1% |
 | `bx/appman` | `func_00184848__14cUnknown184250` | 75.4% |
-| `bx/appman` | `func_001851A8__14cUnknown184250i` | 98.1% |
 | `bx/appman` | `func_00185320__14cUnknown184250` | 80.1% |
-| `bx/appman` | `func_001855B0__14cUnknown184250PCUsT1T1` | 95.9% |
+| `bx/appman` | `func_001855B0__14cUnknown184250PCUsT1T1` | 98.9% |
 | `bx/appman` | `func_001859F8__FPCUcPci` | 61.6% |
 | `_Unknown/tu_00186EC8` | `_$_5cGame` | 94.2% |
 | `_Unknown/tu_00186EC8` | `func_00187E10__5cGamef` | 90.8% |
@@ -574,11 +552,11 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `_Unknown/tu_0019CC48` | `func_0019F3B8__15cAnimObjectNode` | 92.6% |
 | `_Unknown/tu_0019F6B0` | `func_0019F6D8__14cUnknown337FE8ffff` | 96.0% |
 | `_Unknown/tu_0019F6B0` | `func_0019F868__14cUnknown337FE8ffffG5tARGBT5T5T5` | 92.4% |
-| `_Unknown/tu_0019F6B0` | `func_0019FB08__14cUnknown337FE8ffffffff` | 95.7% |
-| `_Unknown/tu_0019F6B0` | `func_0019FC90__14cUnknown337FE8ffffffff` | 95.4% |
+| `_Unknown/tu_0019F6B0` | `func_0019FB08__14cUnknown337FE8ffffffff` | 96.6% |
+| `_Unknown/tu_0019F6B0` | `func_0019FC90__14cUnknown337FE8ffffffff` | 96.3% |
 | `_Unknown/tu_0019F6B0` | `func_0019FF30__14cUnknown337FE8ffffRC5tARGBT5` | 99.5% |
 | `_Unknown/tu_0019F6B0` | `func_001A0070__14cUnknown337FE8ffff` | 74.9% |
-| `_Unknown/tu_0019F6B0` | `func_001A0230__14cUnknown337FE8ffffff` | 95.2% |
+| `_Unknown/tu_0019F6B0` | `func_001A0230__14cUnknown337FE8ffffff` | 96.5% |
 | `render/font` | `text__5cFontiiPCce` | 26.8% |
 | `render/font` | `text__5cFontiiPCUse` | 26.8% |
 | `render/font` | `text__5cFontffPCce` | 71.6% |
@@ -594,7 +572,6 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `render/font` | `text__5cFontffPCcf` | 84.9% |
 | `render/font` | `text__5cFontffPCUsf` | 84.9% |
 | `ui/overlayman` | `func_001A2738__FPCcffffRC5tARGBi` | 86.9% |
-| `ui/overlayman` | `__11cOverlayMani` | 98.6% |
 | `ui/overlayman` | `func_001A3950` | 81.0% |
 | `ui/overlayman` | `func_001A3B38` | 81.0% |
 | `ui/overlayman` | `func_001A8E10` | 83.3% |
@@ -604,8 +581,7 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `ui/overlayman` | `func_001AA010__16cBackdropOverlay` | 96.5% |
 | `ui/overlayman` | `func_001AA9D8` | 84.7% |
 | `ui/overlayman` | `func_001AB548__15cResultsOverlay` | 85.7% |
-| `ui/overlayman` | `func_001B7198__17cPauseMenuOverlay` | 97.6% |
-| `ui/overlayman` | `func_001B7188__17cPauseMenuOverlay` | 96.5% |
+| `ui/overlayman` | `func_001B7188__17cPauseMenuOverlay` | 97.0% |
 | `ui/overlayman` | `func_001AC838__17cPauseMenuOverlayP10tPauseMenu` | 98.4% |
 | `ui/overlayman` | `func_001ACB18__17cPauseMenuOverlay` | 92.9% |
 | `ui/overlayman` | `func_001ACC50__17cPauseMenuOverlay` | 96.2% |
@@ -618,14 +594,13 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `ui/overlayman` | `func_001B7180__17cPopFinishOverlayi` | 76.6% |
 | `ui/overlayman` | `func_001B7188__17cPopFinishOverlay` | 84.9% |
 | `ui/overlayman` | `func_001B7198__17cBlackFadeOverlay` | 88.7% |
-| `ui/overlayman` | `func_001B7180__19cRaceResultsOverlayi` | 98.2% |
 | `ui/overlayman` | `func_001AF5F0__19cRaceResultsOverlay` | 63.4% |
 | `ui/overlayman` | `func_001AF8E8` | 63.9% |
 | `ui/overlayman` | `func_001B0688__19cRaceResultsOverlay` | 63.8% |
 | `ui/overlayman` | `func_001B09B8__19cRaceResultsOverlay` | 82.7% |
 | `ui/overlayman` | `func_001B0FD0__19cRaceResultsOverlayP13tResultsRideriffff` | 99.2% |
 | `ui/overlayman` | `func_001B7190__19cRaceResultsOverlay` | 89.1% |
-| `ui/overlayman` | `func_001B7188__19cRaceResultsOverlay` | 95.6% |
+| `ui/overlayman` | `func_001B7188__19cRaceResultsOverlay` | 97.2% |
 | `ui/overlayman` | `func_001B7180__16cNextRaceOverlayi` | 88.1% |
 | `ui/overlayman` | `func_001B2100__16cNextRaceOverlay` | 78.2% |
 | `ui/overlayman` | `func_001B7180__21cHiScoreRecordOverlayi` | 77.4% |
@@ -637,7 +612,7 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `ui/overlayman` | `func_001B5BD8__12cSaveOverlayPCUs` | 91.3% |
 | `ui/overlayman` | `func_001B5F50` | 95.3% |
 | `ui/hudoverlay` | `__11cHUDOverlay` | 99.3% |
-| `ui/hudoverlay` | `func_001B9A78__11cHUDOverlay` | 97.2% |
+| `ui/hudoverlay` | `func_001B9A78__11cHUDOverlay` | 99.2% |
 | `ui/hudoverlay` | `func_001B7188__11cHUDOverlay` | 99.6% |
 | `ui/hudoverlay` | `func_001BAAA8__11cHUDOverlayiffff` | 92.1% |
 | `ui/hudoverlay` | `func_001BBE30__11cHUDOverlayiffff` | 80.2% |
@@ -647,18 +622,16 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `render/unknown295e90` | `func_001BE618__14cUnknown295E90P5SHAPET1PCci` | 51.2% |
 | `_Unknown/tu_001BF300` | `func_001BF988` | 68.0% |
 | `_Unknown/tu_001BF300` | `__14cUnknown2B6DB0i` | 95.0% |
-| `_Unknown/tu_001BF300` | `func_001BFB38__14cUnknown2B6DB0` | 97.6% |
 | `_Unknown/tu_001BF300` | `__14cUnknownGame34i` | 94.4% |
 | `_Unknown/tu_001BF300` | `func_001BFE80__14cUnknownGame34` | 75.2% |
 | `_Unknown/tu_001BF300` | `func_001BFED8__14cUnknownGame34P10tFenceMesh` | 66.9% |
 | `_Unknown/tu_001C7E90` | `CalculateShadowProjection__13cPlayerShadowRC8t3VectorT1T1PC8t4MatrixPC8t4Vector` | 70.1% |
 | `render/ps2graphicsman` | `func_001C2F98__Fiiii` | 65.0% |
 | `render/ps2graphicsman` | `func_001C3048__14cUnknown2913B0` | 85.9% |
-| `render/ps2graphicsman` | `func_001C3160` | 96.8% |
 | `render/ps2graphicsman` | `func_001C3A88__14cUnknown2913B0` | 95.2% |
 | `render/ps2graphicsman` | `func_001C45E8__14cUnknown2913B0iiiiiiii` | 47.4% |
 | `render/ps2graphicsman` | `func_001C4AB0__14cUnknown2913B0iiiiiiii` | 99.8% |
-| `render/ps2graphicsman` | `func_001C4CA0__14cUnknown2913B0` | 95.2% |
+| `render/ps2graphicsman` | `func_001C4CA0__14cUnknown2913B0` | 96.8% |
 | `render/ps2graphicsman` | `func_001C4F28__14cUnknown2913B0PUlT1i` | 71.9% |
 | `render/ps2graphicsman` | `func_001C5860__14cUnknown2913B0ffff` | 92.0% |
 | `render/ps2graphicsman` | `func_001C59C0__14cUnknown2913B0ffffffffff` | 97.5% |
@@ -676,7 +649,6 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `render/ps2graphicsman` | `func_001CB610__14cUnknown2913B0` | 84.3% |
 | `render/ps2graphicsman` | `func_001CB670` | 81.3% |
 | `render/ps2graphicsman` | `func_001CB6A0__14cUnknown2913B0if` | 43.0% |
-| `render/ps2graphicsman` | `_$_12cLineBuilder` | 99.9% |
 | `render/bxps2tex` | `AddLockedFrameTexture__10cPS2TexManiii` | 91.8% |
 | `render/bxps2tex` | `AddFrameTargetPacket__10cPS2TexManiRPUl` | 39.2% |
 | `render/bxps2tex` | `AddClearPacket__10cPS2TexManiRC5tARGBRPUl` | 59.5% |
@@ -751,24 +723,21 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `_Unknown/tu_001F2AB0` | `func_001F30F0__8cBXAudioi` | 79.5% |
 | `_Unknown/tu_001F6108` | `func_001F6108__FPce` | 71.4% |
 | `sound/banksys` | `SFX_End__8cBankSys` | 95.1% |
-| `sound/bxaudio` | `MusicBeatCallback__8cBXAudioP16cMonitorInstance` | 99.3% |
 | `sound/bxaudio` | `Calc3DPos__8cBXAudioPC20cBankMonitorInstanceP11SNDPLAYOPTS` | 90.7% |
 | `sound/bxaudio` | `Update__8cBXAudiof` | 93.1% |
 | `sound/bxaudio` | `GetClosestCamera__8cBXAudioP6t4vect` | 89.1% |
 | `sound/bxaudio` | `GetClosestCamera__8cBXAudioPC8cBoarder` | 83.3% |
-| `sound/bxaudio` | `BeginGlide__8cBXAudioP8cBoarderi` | 97.3% |
 | `sound/bxaudio` | `func_001FA0C8__8cBXAudio` | 95.2% |
 | `sound/bxaudio` | `func_001FC990__8cBXAudioi` | 94.0% |
 | `sound/bxaudio` | `WorldSound__8cBXAudioP15tInstanceRecordi` | 95.7% |
 | `sound/bxaudio` | `func_001FEDD0__8cBXAudioP8cBoarderP15tInstanceRecord` | 93.9% |
 | `sound/bxaudio` | `func_00202518__8cBXAudioP13tAudioEmitter` | 99.1% |
-| `sound/bxaudio` | `func_00203310__FP15tAudioUnknown50P8cBoarderPiT2` | 98.3% |
-| `sound/musicsys` | `MUSIC_LoadLoopBank__9cMusicSys` | 96.0% |
+| `sound/bxaudio` | `func_00203310__FP15tAudioUnknown50P8cBoarderPiT2` | 99.0% |
+| `sound/musicsys` | `MUSIC_LoadLoopBank__9cMusicSys` | 99.2% |
 | `sound/sndplayopts` | `__12cSndPlayOptsii` | 98.7% |
 | `sound/speechsys` | `func_00208850__FPce` | 71.4% |
 | `sound/speechsys` | `func_00208888__FPce` | 76.7% |
 | `sound/speechsys` | `LoadConfig__15cSpeechInstanceiPCc` | 98.5% |
-| `sound/speechsys` | `func_00209090__15cSpeechInstanceP13tSpeechSample` | 98.8% |
 | `sound/streamsys` | `func_002097F0__FPce` | 71.4% |
 | `sound/streamsys` | `__10cStreamSysii` | 95.8% |
 | `util/bxps2memcard` | `StartGetInfo__11cPS2MemCardi` | 92.5% |
@@ -892,7 +861,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `_Unknown/tu_001037E0` | `OnGainState__21cReplayEndRaceHandlerR3cAI` | 8 | MATCH |
 | `_Unknown/tu_001037E0` | `func_001037F0` | 1480 | 91.4% |
 | `_Unknown/tu_001037E0` | `func_00103DB8__15cEndRaceHandlerR3cAI` | 64 | MATCH |
-| `_Unknown/tu_001037E0` | `func_00103DF8` | 456 | 98.3% |
+| `_Unknown/tu_001037E0` | `func_00103DF8` | 456 | MATCH |
 | `_Unknown/tu_001037E0` | `_GLOBAL_$I$OnUpdate__21cReplayEndRaceHandlerR3cAI` | 88 | MATCH |
 | `ai/aiworld` | `func_00104018__FP8cAIWorld` | 8 | MATCH |
 | `ai/aiworld` | `func_00104020__FP8cAIWorld` | 40 | MATCH |
@@ -1309,8 +1278,8 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `object/scriptnode` | `_$_11cScriptNode` | 24 | MATCH |
 | `object/scriptnode` | `update__11cScriptNode` | 64 | MATCH |
 | `object/scriptnode` | `func_00122E10__FP15tInstanceRecordP12tScriptRiderPC11tScriptPoseT2` | 312 | MATCH |
-| `object/scriptnode` | `func_00122F48__11cScriptNode` | 336 | 99.3% |
-| `object/scriptnode` | `func_00123098__11cScriptNode` | 1072 | 97.7% |
+| `object/scriptnode` | `func_00122F48__11cScriptNode` | 336 | 99.9% |
+| `object/scriptnode` | `func_00123098__11cScriptNode` | 1072 | MATCH |
 | `object/scriptnode` | `func_001234C8__11cScriptNodeP17tScriptArgCommand` | 2800 | MATCH |
 | `object/scriptnode` | `func_00123FB8__11cScriptNodeP17tScriptArgCommand` | 384 | MATCH |
 | `object/scriptnode` | `__11cScriptNodeiP14cBxReplayFrame` | 216 | MATCH |
@@ -1380,12 +1349,12 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `object/railmannode` | `__11cZBoostNodeiP15tInstanceRecordP15tMakeZBoostData` | 224 | MATCH |
 | `object/railmannode` | `__11cZBoostNodeiP14cBxReplayFrame` | 168 | MATCH |
 | `object/railmannode` | `_$_11cZBoostNode` | 88 | MATCH |
-| `object/railmannode` | `update__11cZBoostNode` | 672 | 96.4% |
+| `object/railmannode` | `update__11cZBoostNode` | 672 | MATCH |
 | `object/railmannode` | `writeToReplayFrame__11cZBoostNodeP14cBxReplayFrame` | 88 | MATCH |
 | `object/railmannode` | `__13cUVScrollNodeiiP15tInstanceRecordP17tMakeUVScrollData` | 184 | 88.9% |
 | `object/railmannode` | `__13cUVScrollNodeiP14cBxReplayFrame` | 112 | MATCH |
 | `object/railmannode` | `func_00128870__13cUVScrollNode` | 80 | 77.2% |
-| `object/railmannode` | `update__13cUVScrollNode` | 848 | 98.0% |
+| `object/railmannode` | `update__13cUVScrollNode` | 848 | 98.7% |
 | `object/railmannode` | `func_00186DC8__13cUVScrollNode` | 504 | 75.7% |
 | `object/railmannode` | `func_00128E08__13cUVScrollNodePii` | 456 | 97.1% |
 | `object/railmannode` | `signal__13cUVScrollNodeif` | 280 | MATCH |
@@ -1644,9 +1613,9 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `_Unknown/tu_00132D30` | `func_00133498__14cUnknown133240` | 272 | MATCH |
 | `_Unknown/tu_001335A8` | `__7cPlayerii` | 520 | MATCH |
 | `_Unknown/tu_001335A8` | `_$_7cPlayer` | 384 | MATCH |
-| `_Unknown/tu_001335A8` | `func_00133930__7cPlayerP14tComputerInput` | 4880 | 99.5% |
+| `_Unknown/tu_001335A8` | `func_00133930__7cPlayerP14tComputerInput` | 4880 | 99.9% |
 | `_Unknown/tu_001335A8` | `func_00134C40__7cPlayerP6cInput` | 2224 | MATCH |
-| `_Unknown/tu_001335A8` | `func_001354F0__7cPlayer` | 224 | 98.0% |
+| `_Unknown/tu_001335A8` | `func_001354F0__7cPlayer` | 224 | MATCH |
 | `_Unknown/tu_001335A8` | `func_001355D0__7cPlayerif` | 152 | MATCH |
 | `_Unknown/tu_001335A8` | `func_00135668__7cPlayerRC8t4VectorT1T1` | 144 | MATCH |
 | `_Unknown/tu_001335A8` | `func_001356F8__7cPlayerf` | 64 | MATCH |
@@ -1773,11 +1742,11 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `_Unknown/tu_0013AA78` | `readFromReplayFrame__18cNaturalAirControlP14cBxReplayFrame` | 56 | MATCH |
 | `_Unknown/tu_0013AA78` | `gainFocus__12cSpinControli` | 480 | MATCH |
 | `_Unknown/tu_0013AA78` | `update__12cSpinControlRC11tControlCmd` | 2520 | 96.0% |
-| `_Unknown/tu_0013AA78` | `loseFocus__12cSpinControli` | 944 | 96.3% |
+| `_Unknown/tu_0013AA78` | `loseFocus__12cSpinControli` | 944 | 98.3% |
 | `_Unknown/tu_0013AA78` | `writeToReplayFrame__12cSpinControlP14cBxReplayFrame` | 40 | MATCH |
 | `_Unknown/tu_0013AA78` | `readFromReplayFrame__12cSpinControlP14cBxReplayFrame` | 56 | MATCH |
 | `_Unknown/tu_0013AA78` | `gainFocus__18cUnknown7E0Controli` | 168 | MATCH |
-| `_Unknown/tu_0013AA78` | `update__18cUnknown7E0ControlRC11tControlCmd` | 2480 | 92.4% |
+| `_Unknown/tu_0013AA78` | `update__18cUnknown7E0ControlRC11tControlCmd` | 2480 | 92.6% |
 | `_Unknown/tu_0013AA78` | `func_0013C838` | 592 | MATCH |
 | `_Unknown/tu_0013AA78` | `func_0013CA88__18cUnknown7E0ControlffRfR13tBoarderValue` | 152 | MATCH |
 | `_Unknown/tu_0013AA78` | `writeToReplayFrame__18cUnknown7E0ControlP14cBxReplayFrame` | 40 | MATCH |
@@ -1807,7 +1776,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `_Unknown/tu_0013DB40` | `gainFocus__17cRailSlideControli` | 928 | 85.6% |
 | `_Unknown/tu_0013DB40` | `update__17cRailSlideControlRC11tControlCmd` | 560 | MATCH |
 | `_Unknown/tu_0013DB40` | `loseFocus__17cRailSlideControli` | 16 | MATCH |
-| `_Unknown/tu_0013DB40` | `func_0013E120__17cRailSlideControl` | 256 | 95.2% |
+| `_Unknown/tu_0013DB40` | `func_0013E120__17cRailSlideControl` | 256 | MATCH |
 | `_Unknown/tu_0013DB40` | `func_0013E220` | 680 | MATCH |
 | `_Unknown/tu_0013DB40` | `writeToReplayFrame__17cRailSlideControlP14cBxReplayFrame` | 40 | MATCH |
 | `_Unknown/tu_0013DB40` | `readFromReplayFrame__17cRailSlideControlP14cBxReplayFrame` | 56 | MATCH |
@@ -1820,7 +1789,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `_Unknown/tu_0013E580` | `_GLOBAL_$I$gainFocus__15cWipeOutControli` | 232 | MATCH |
 | `_Unknown/tu_0013E840` | `gainFocus__10cAirMotioni` | 72 | MATCH |
 | `_Unknown/tu_0013E840` | `loseFocus__10cAirMotioni` | 16 | MATCH |
-| `_Unknown/tu_0013E840` | `resolve__10cAirMotion` | 2520 | 99.1% |
+| `_Unknown/tu_0013E840` | `resolve__10cAirMotion` | 2520 | MATCH |
 | `_Unknown/tu_0013E840` | `func_0013F270__10cAirMotionfff` | 768 | MATCH |
 | `_Unknown/tu_0013E840` | `writeToReplayFrame__10cAirMotionP14cBxReplayFrame` | 40 | MATCH |
 | `_Unknown/tu_0013E840` | `readFromReplayFrame__10cAirMotionP14cBxReplayFrame` | 56 | MATCH |
@@ -1832,7 +1801,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `_Unknown/tu_0013F678` | `getBoostForce__13cGroundMotionPC12tAIUnknown24` | 624 | 86.8% |
 | `_Unknown/tu_0013F678` | `getSlipForce__13cGroundMotionPC12tAIUnknown24ff` | 400 | MATCH |
 | `_Unknown/tu_0013F678` | `getDigForce__13cGroundMotionPC12tAIUnknown24fff` | 344 | MATCH |
-| `_Unknown/tu_0013F678` | `resolve__13cGroundMotion` | 3312 | 99.3% |
+| `_Unknown/tu_0013F678` | `resolve__13cGroundMotion` | 3312 | 99.8% |
 | `_Unknown/tu_0013F678` | `loseFocus__13cGroundMotioni` | 16 | MATCH |
 | `_Unknown/tu_0013F678` | `writeToReplayFrame__13cGroundMotionP14cBxReplayFrame` | 40 | MATCH |
 | `_Unknown/tu_0013F678` | `readFromReplayFrame__13cGroundMotionP14cBxReplayFrame` | 56 | MATCH |
@@ -1846,7 +1815,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `_Unknown/tu_00140AC8` | `_GLOBAL_$I$gainFocus__16cRailSlideMotioni` | 88 | MATCH |
 | `_Unknown/tu_00140AC8` | `func_00141760__5tquatffff` | 24 | MATCH |
 | `_Unknown/tu_00141778` | `gainFocus__14cWipeOutMotioni` | 288 | MATCH |
-| `_Unknown/tu_00141778` | `resolve__14cWipeOutMotion` | 4936 | 99.3% |
+| `_Unknown/tu_00141778` | `resolve__14cWipeOutMotion` | 4936 | MATCH |
 | `_Unknown/tu_00141778` | `loseFocus__14cWipeOutMotioni` | 8 | MATCH |
 | `_Unknown/tu_00141778` | `func_00142BE8__14cWipeOutMotion` | 832 | 97.5% |
 | `_Unknown/tu_00141778` | `func_00142F28__14cWipeOutMotion` | 464 | MATCH |
@@ -1868,7 +1837,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `_Unknown/tu_00141778` | `readFromReplayFrame__21cWipeOutRecoverMotionP14cBxReplayFrame` | 56 | MATCH |
 | `_Unknown/tu_00141778` | `_GLOBAL_$I$gainFocus__14cWipeOutMotioni` | 88 | MATCH |
 | `_Unknown/tu_00141778` | `func_00145C18__10cRigidBodyRC8t4Vector` | 8 | MATCH |
-| `_Unknown/tu_00141778` | `func_00145C20` | 32 | 97.5% |
+| `_Unknown/tu_00141778` | `func_00145C20` | 32 | MATCH |
 | `_Unknown/tu_00141778` | `func_00145C40` | 24 | MATCH |
 | `_Unknown/tu_00141778` | `func_00145C58` | 8 | MATCH |
 | `_Unknown/tu_00141778` | `func_00145C60` | 48 | MATCH |
@@ -2335,7 +2304,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `_Unknown/tu_0015AA48` | `func_0015F100__9cBxCamera` | 80 | MATCH |
 | `_Unknown/tu_0015AA48` | `func_0015F150__9cBxCamerai` | 32 | MATCH |
 | `_Unknown/tu_0015AA48` | `func_0015F170__9cBxCamerai` | 96 | MATCH |
-| `_Unknown/tu_0015AA48` | `func_0015F1D0__Fv` | 16 | 98.8% |
+| `_Unknown/tu_0015AA48` | `func_0015F1D0__Fv` | 16 | MATCH |
 | `_Unknown/tu_0015AA48` | `func_0015F1E0` | 96 | stub |
 | `_Unknown/tu_0015AA48` | `func_0015F240` | 8 | stub |
 | `_Unknown/tu_0015AA48` | `func_0015F248` | 8 | stub |
@@ -2451,7 +2420,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `_Unknown/tu_00164BD0` | `__14cUnknown164BD0i` | 56 | MATCH |
 | `_Unknown/tu_00164BD0` | `_$_14cUnknown164BD0` | 72 | MATCH |
 | `_Unknown/tu_00164BD0` | `func_00164C50__14cUnknown164BD0P17cUnknown164Target` | 56 | MATCH |
-| `_Unknown/tu_00164BD0` | `func_00164C88__14cUnknown164BD0` | 104 | 95.2% |
+| `_Unknown/tu_00164BD0` | `func_00164C88__14cUnknown164BD0` | 104 | MATCH |
 | `_Unknown/tu_00164BD0` | `func_00164CF0__14cUnknown164BD0` | 136 | MATCH |
 | `_Unknown/tu_00164BD0` | `func_00164D78__Fv` | 8 | MATCH |
 | `_Unknown/tu_00164BD0` | `func_00164D80__14cUnknown164BD0` | 40 | MATCH |
@@ -2506,23 +2475,23 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `_Unknown/tu_00165A10` | `func_00165AC0__Fff` | 64 | MATCH |
 | `_Unknown/tu_00165A10` | `func_00165B00__Fv` | 8 | MATCH |
 | `_Unknown/tu_00165A10` | `func_00165B08__Fff` | 32 | MATCH |
-| `_Unknown/tu_00165A10` | `func_00165B28__Fii` | 48 | 98.2% |
+| `_Unknown/tu_00165A10` | `func_00165B28__Fii` | 48 | MATCH |
 | `_Unknown/tu_00165A10` | `__14cUnknown165B58` | 432 | stub |
 | `_Unknown/tu_00165A10` | `_$_14cUnknown165B58` | 528 | stub |
 | `_Unknown/tu_00165A10` | `func_00165F18__14cUnknown165B58` | 752 | stub |
 | `_Unknown/tu_00165A10` | `func_00166208` | 176 | stub |
 | `_Unknown/tu_00165A10` | `func_001662B8` | 176 | stub |
 | `_Unknown/tu_00165A10` | `func_00166368` | 224 | stub |
-| `_Unknown/tu_00165A10` | `func_00166448` | 200 | stub |
+| `_Unknown/tu_00165A10` | `func_00166448__FPC11tDrawMatrix` | 200 | stub |
 | `_Unknown/tu_00165A10` | `func_00166510` | 192 | stub |
 | `_Unknown/tu_00165A10` | `func_001665D0` | 4216 | stub |
 | `_Unknown/tu_00165A10` | `func_00167648__11tFE3DModulei` | 664 | stub |
 | `_Unknown/tu_00165A10` | `func_001678E0__11tFE3DModule` | 176 | MATCH |
 | `_Unknown/tu_00165A10` | `func_00167990__Fv` | 8 | MATCH |
 | `_Unknown/tu_00165A10` | `func_00167998` | 496 | stub |
-| `_Unknown/tu_00165A10` | `func_00167B88__11tFE3DModule` | 88 | 99.8% |
+| `_Unknown/tu_00165A10` | `func_00167B88__11tFE3DModule` | 88 | MATCH |
 | `_Unknown/tu_00165A10` | `func_00167BE0` | 792 | stub |
-| `_Unknown/tu_00165A10` | `func_00167EF8__11tFE3DModule` | 144 | 99.9% |
+| `_Unknown/tu_00165A10` | `func_00167EF8__11tFE3DModule` | 144 | MATCH |
 | `_Unknown/tu_00165A10` | `func_00167F88__11tFE3DModule` | 80 | MATCH |
 | `_Unknown/tu_00165A10` | `func_00167FD8__11tFE3DModule` | 72 | MATCH |
 | `_Unknown/tu_00165A10` | `func_00168020__11tFE3DModule` | 8 | MATCH |
@@ -2571,7 +2540,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `_Unknown/tu_00168A48` | `func_00168C10` | 504 | stub |
 | `_Unknown/tu_00168A48` | `func_00168E08__Fv` | 112 | 71.4% |
 | `_Unknown/tu_00168A48` | `func_00168E78__11cFE3DObject` | 16 | MATCH |
-| `_Unknown/tu_00168A48` | `func_00168E88__11cFE3DObjectii` | 144 | 99.9% |
+| `_Unknown/tu_00168A48` | `func_00168E88__11cFE3DObjectii` | 144 | MATCH |
 | `_Unknown/tu_00168A48` | `func_00168F18__11cFE3DObjecti` | 80 | MATCH |
 | `_Unknown/tu_00168A48` | `func_00168F68__11cFE3DObjectfff` | 400 | stub |
 | `_Unknown/tu_00168A48` | `func_001690F8__11cFE3DObjectf` | 592 | stub |
@@ -2587,8 +2556,8 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `_Unknown/tu_00168A48` | `func_001697C8__9cFE3DList` | 8 | MATCH |
 | `_Unknown/tu_00168A48` | `func_001697D0__9cFE3DLink` | 32 | MATCH |
 | `_Unknown/tu_00168A48` | `_$_21cFE3DObjectUnknown118` | 80 | MATCH |
-| `_Unknown/tu_00168A48` | `func_00169840` | 784 | stub |
-| `_Unknown/tu_00168A48` | `func_00169B50__9cFE3DListi` | 152 | 97.2% |
+| `_Unknown/tu_00168A48` | `func_00169840__9cFE3DListP15tInstanceRecordi` | 784 | stub |
+| `_Unknown/tu_00168A48` | `func_00169B50__9cFE3DListi` | 152 | MATCH |
 | `_Unknown/tu_00168A48` | `func_00169BE8__9cFE3DList` | 176 | 97.2% |
 | `_Unknown/tu_00168A48` | `func_00169C98__9cFE3DList` | 16 | MATCH |
 | `_Unknown/tu_00168A48` | `func_00169CA8__9cFE3DList` | 16 | MATCH |
@@ -2612,7 +2581,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `_Unknown/tu_00168A48` | `func_0016A328__14cFE3DModelView` | 64 | MATCH |
 | `_Unknown/tu_00168A48` | `func_0016A368__14cFE3DModelViewi` | 136 | MATCH |
 | `_Unknown/tu_00168A48` | `func_0016AA60__14cFE3DModelViewi` | 48 | MATCH |
-| `_Unknown/tu_00168A48` | `func_0016A420__11cFE3DObject` | 80 | 99.8% |
+| `_Unknown/tu_00168A48` | `func_0016A420__14cFE3DModelView` | 80 | MATCH |
 | `_Unknown/tu_00168A48` | `func_0016A470__14cFE3DModelView` | 96 | MATCH |
 | `_Unknown/tu_00168A48` | `func_00168E78__14cFE3DModelView` | 40 | MATCH |
 | `_Unknown/tu_00168A48` | `func_0016A4F8__11cFE3DObjecti` | 16 | MATCH |
@@ -2668,7 +2637,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `_Unknown/tu_00168A48` | `func_0016A868` | 128 | stub |
 | `_Unknown/tu_00168A48` | `func_0016A8E8__11cFE3DObjectiif` | 16 | MATCH |
 | `_Unknown/tu_00168A48` | `func_0016A8F8__11cFE3DObjectf` | 16 | MATCH |
-| `_Unknown/tu_00168A48` | `func_0016A908__11cFE3DObjectiiiiiiiiii` | 64 | 96.2% |
+| `_Unknown/tu_00168A48` | `func_0016A908__11cFE3DObjectiiiiiiiiii` | 64 | MATCH |
 | `_Unknown/tu_00168A48` | `func_0016A948__11cFE3DObject` | 16 | MATCH |
 | `_Unknown/tu_00168A48` | `func_0016A958__11cFE3DObject` | 8 | MATCH |
 | `_Unknown/tu_00168A48` | `func_0016A960__11cFE3DObject` | 8 | MATCH |
@@ -2945,8 +2914,8 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `_Unknown/tu_001720C0` | `func_00175000` | 288 | stub |
 | `_Unknown/tu_001720C0` | `func_001748C0__15cFE3DAudioPopup` | 8 | MATCH |
 | `_Unknown/tu_001720C0` | `func_001748C8__15cFE3DAudioPopupi` | 8 | MATCH |
-| `_Unknown/tu_001720C0` | `__14cFE3DSavePopupP11tFE3DModuleP11cFE3DScreenPCUsPi` | 528 | 91.5% |
-| `_Unknown/tu_001720C0` | `_$_14cFE3DSavePopup` | 136 | 99.6% |
+| `_Unknown/tu_001720C0` | `__14cFE3DSavePopupP11tFE3DModuleP11cFE3DScreenPCUsPi` | 528 | 91.6% |
+| `_Unknown/tu_001720C0` | `_$_14cFE3DSavePopup` | 136 | MATCH |
 | `_Unknown/tu_001720C0` | `func_001746E0__14cFE3DSavePopupi` | 720 | 90.4% |
 | `_Unknown/tu_001720C0` | `func_001748C0__14cFE3DSavePopup` | 32 | MATCH |
 | `_Unknown/tu_001720C0` | `func_001748C8__14cFE3DSavePopupi` | 32 | MATCH |
@@ -2969,7 +2938,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `_Unknown/tu_001720C0` | `func_001748C0__17cFE3DCreditsPopup` | 8 | MATCH |
 | `_Unknown/tu_001720C0` | `func_001748C8__17cFE3DCreditsPopupi` | 8 | MATCH |
 | `_Unknown/tu_001720C0` | `func_00176BD0` | 552 | stub |
-| `_Unknown/tu_001720C0` | `func_00170AC8__17cFE3DOptionScreen` | 64 | 96.2% |
+| `_Unknown/tu_001720C0` | `func_00170AC8__17cFE3DOptionScreen` | 64 | MATCH |
 | `_Unknown/tu_001720C0` | `func_00176E38__14cUnknown337FE8RC5tARGB` | 24 | MATCH |
 | `_Unknown/tu_001720C0` | `func_00176E50__FP14cUnknown295E90ii` | 32 | MATCH |
 | `_Unknown/tu_001720C0` | `func_00176E70__FP14cUnknown295E90i` | 16 | MATCH |
@@ -2994,7 +2963,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `_Unknown/tu_001720C0` | `func_00177288__17cFE3DNumberWidget` | 16 | MATCH |
 | `_Unknown/tu_001720C0` | `func_00177298__17cFE3DNumberWidgeti` | 16 | MATCH |
 | `_Unknown/tu_001720C0` | `func_00177720__17cFE3DNumberWidget` | 64 | MATCH |
-| `_Unknown/tu_001720C0` | `__17cFE3DNumberWidgetPCcPiiT2` | 160 | 98.9% |
+| `_Unknown/tu_001720C0` | `__17cFE3DNumberWidgetPCcPiiT2` | 160 | MATCH |
 | `_Unknown/tu_001720C0` | `_$_17cFE3DNumberWidget` | 8 | MATCH |
 | `_Unknown/tu_001720C0` | `func_00177390__17cFE3DSliderWidget` | 16 | MATCH |
 | `_Unknown/tu_001720C0` | `func_001773A0__17cFE3DSliderWidgetf` | 8 | MATCH |
@@ -3015,7 +2984,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `_Unknown/tu_001720C0` | `func_00177590__17cFE3DToggleWidget` | 16 | MATCH |
 | `_Unknown/tu_001720C0` | `func_001775A0__17cFE3DToggleWidgeti` | 16 | MATCH |
 | `_Unknown/tu_001720C0` | `func_00177720__17cFE3DToggleWidget` | 64 | MATCH |
-| `_Unknown/tu_001720C0` | `__17cFE3DToggleWidgetPCcPiii` | 160 | 98.9% |
+| `_Unknown/tu_001720C0` | `__17cFE3DToggleWidgetPCcPiii` | 160 | MATCH |
 | `_Unknown/tu_001720C0` | `_$_17cFE3DToggleWidget` | 8 | MATCH |
 | `_Unknown/tu_001720C0` | `func_00177698__11cFE3DWidgeti` | 8 | MATCH |
 | `_Unknown/tu_001720C0` | `func_001776A0__11cFE3DWidget` | 8 | MATCH |
@@ -3267,9 +3236,9 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `bx/appman` | `func_00184848__14cUnknown184250` | 1808 | 75.4% |
 | `bx/appman` | `func_00184F58__14cUnknown184250` | 544 | MATCH |
 | `bx/appman` | `func_00185178__12cApplication` | 48 | MATCH |
-| `bx/appman` | `func_001851A8__14cUnknown184250i` | 376 | 98.1% |
+| `bx/appman` | `func_001851A8__14cUnknown184250i` | 376 | MATCH |
 | `bx/appman` | `func_00185320__14cUnknown184250` | 656 | 80.1% |
-| `bx/appman` | `func_001855B0__14cUnknown184250PCUsT1T1` | 704 | 95.9% |
+| `bx/appman` | `func_001855B0__14cUnknown184250PCUsT1T1` | 704 | 98.9% |
 | `bx/appman` | `func_00185870__14cUnknown184250i` | 112 | MATCH |
 | `bx/appman` | `func_001858E0__FPcPCci` | 128 | MATCH |
 | `bx/appman` | `func_00185960__FPcPCci` | 40 | MATCH |
@@ -3960,12 +3929,12 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `_Unknown/tu_0019F6B0` | `__14cUnknown337FE8` | 40 | MATCH |
 | `_Unknown/tu_0019F6B0` | `func_0019F6D8__14cUnknown337FE8ffff` | 400 | 96.0% |
 | `_Unknown/tu_0019F6B0` | `func_0019F868__14cUnknown337FE8ffffG5tARGBT5T5T5` | 672 | 92.4% |
-| `_Unknown/tu_0019F6B0` | `func_0019FB08__14cUnknown337FE8ffffffff` | 392 | 95.7% |
-| `_Unknown/tu_0019F6B0` | `func_0019FC90__14cUnknown337FE8ffffffff` | 392 | 95.4% |
+| `_Unknown/tu_0019F6B0` | `func_0019FB08__14cUnknown337FE8ffffffff` | 392 | 96.6% |
+| `_Unknown/tu_0019F6B0` | `func_0019FC90__14cUnknown337FE8ffffffff` | 392 | 96.3% |
 | `_Unknown/tu_0019F6B0` | `func_0019FE18__14cUnknown337FE8ffff` | 280 | MATCH |
 | `_Unknown/tu_0019F6B0` | `func_0019FF30__14cUnknown337FE8ffffRC5tARGBT5` | 320 | 99.5% |
 | `_Unknown/tu_0019F6B0` | `func_001A0070__14cUnknown337FE8ffff` | 448 | 74.9% |
-| `_Unknown/tu_0019F6B0` | `func_001A0230__14cUnknown337FE8ffffff` | 336 | 95.2% |
+| `_Unknown/tu_0019F6B0` | `func_001A0230__14cUnknown337FE8ffffff` | 336 | 96.5% |
 | `_Unknown/tu_0019F6B0` | `_GLOBAL_$I$__14cUnknown337FE8` | 16 | MATCH |
 | `_Unknown/tu_0019F6B0` | `func_001A0390__14cUnknown295E90iPC9tBxVertexi` | 16 | MATCH |
 | `_Unknown/tu_0019F6B0` | `func_001A03A0__14cUnknown295E90` | 16 | MATCH |
@@ -4007,7 +3976,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `render/font` | `func_001A25E8__FPv` | 104 | MATCH |
 | `ui/overlayman` | `func_001A2650__FiPUs` | 232 | MATCH |
 | `ui/overlayman` | `func_001A2738__FPCcffffRC5tARGBi` | 672 | 86.9% |
-| `ui/overlayman` | `__11cOverlayMani` | 1864 | 98.6% |
+| `ui/overlayman` | `__11cOverlayMani` | 1864 | MATCH |
 | `ui/overlayman` | `_$_11cOverlayMan` | 160 | MATCH |
 | `ui/overlayman` | `func_001A31C0__11cOverlayMan` | 80 | MATCH |
 | `ui/overlayman` | `func_001A3210__11cOverlayMan` | 80 | MATCH |
@@ -4064,9 +4033,9 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `ui/overlayman` | `func_001B7190__15cResultsOverlay` | 1640 | stub |
 | `ui/overlayman` | `__17cPauseMenuOverlayi` | 424 | MATCH |
 | `ui/overlayman` | `func_001B7180__17cPauseMenuOverlayi` | 416 | MATCH |
-| `ui/overlayman` | `func_001B7198__17cPauseMenuOverlay` | 536 | 97.6% |
+| `ui/overlayman` | `func_001B7198__17cPauseMenuOverlay` | 536 | MATCH |
 | `ui/overlayman` | `func_001B7190__17cPauseMenuOverlay` | 176 | MATCH |
-| `ui/overlayman` | `func_001B7188__17cPauseMenuOverlay` | 608 | 96.5% |
+| `ui/overlayman` | `func_001B7188__17cPauseMenuOverlay` | 608 | 97.0% |
 | `ui/overlayman` | `func_001AC838__17cPauseMenuOverlayP10tPauseMenu` | 336 | 98.4% |
 | `ui/overlayman` | `func_001AC988__17cPauseMenuOverlayi` | 400 | MATCH |
 | `ui/overlayman` | `func_001ACB18__17cPauseMenuOverlay` | 312 | 92.9% |
@@ -4091,7 +4060,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `ui/overlayman` | `func_001B7190__17cPopFinishOverlay` | 240 | MATCH |
 | `ui/overlayman` | `func_001B7198__17cBlackFadeOverlay` | 288 | 88.7% |
 | `ui/overlayman` | `__19cRaceResultsOverlayi` | 472 | MATCH |
-| `ui/overlayman` | `func_001B7180__19cRaceResultsOverlayi` | 488 | 98.2% |
+| `ui/overlayman` | `func_001B7180__19cRaceResultsOverlayi` | 488 | MATCH |
 | `ui/overlayman` | `func_001AEEE8__19cRaceResultsOverlay` | 1800 | stub |
 | `ui/overlayman` | `func_001AF5F0__19cRaceResultsOverlay` | 760 | 63.4% |
 | `ui/overlayman` | `func_001AF8E8` | 840 | 63.9% |
@@ -4103,7 +4072,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `ui/overlayman` | `func_001B7198__19cRaceResultsOverlay` | 968 | stub |
 | `ui/overlayman` | `func_001B0FD0__19cRaceResultsOverlayP13tResultsRideriffff` | 520 | 99.2% |
 | `ui/overlayman` | `func_001B7190__19cRaceResultsOverlay` | 560 | 89.1% |
-| `ui/overlayman` | `func_001B7188__19cRaceResultsOverlay` | 920 | 95.6% |
+| `ui/overlayman` | `func_001B7188__19cRaceResultsOverlay` | 920 | 97.2% |
 | `ui/overlayman` | `func_001B7180__20cViewHiScoresOverlayi` | 944 | stub |
 | `ui/overlayman` | `func_001B7198__20cViewHiScoresOverlay` | 8 | MATCH |
 | `ui/overlayman` | `func_001B7188__20cViewHiScoresOverlay` | 272 | MATCH |
@@ -4206,7 +4175,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `ui/hudoverlay` | `__11cHUDOverlay` | 10152 | 99.3% |
 | `ui/hudoverlay` | `func_001B7180__11cHUDOverlayi` | 8 | MATCH |
 | `ui/hudoverlay` | `func_001B7178__11cHUDOverlayi` | 8 | MATCH |
-| `ui/hudoverlay` | `func_001B9A78__11cHUDOverlay` | 1176 | 97.2% |
+| `ui/hudoverlay` | `func_001B9A78__11cHUDOverlay` | 1176 | 99.2% |
 | `ui/hudoverlay` | `func_001B9F10__11cHUDOverlayfi` | 88 | MATCH |
 | `ui/hudoverlay` | `func_001B9F68__11cHUDOverlay` | 104 | MATCH |
 | `ui/hudoverlay` | `func_001B7188__11cHUDOverlay` | 2008 | 99.6% |
@@ -4267,7 +4236,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `_Unknown/tu_001BF300` | `func_001BFA48` | 16 | MATCH |
 | `_Unknown/tu_001BF300` | `__14cUnknown2B6DB0i` | 144 | 95.0% |
 | `_Unknown/tu_001BF300` | `_$_14cUnknown2B6DB0` | 80 | MATCH |
-| `_Unknown/tu_001BF300` | `func_001BFB38__14cUnknown2B6DB0` | 360 | 97.6% |
+| `_Unknown/tu_001BF300` | `func_001BFB38__14cUnknown2B6DB0` | 360 | MATCH |
 | `_Unknown/tu_001BF300` | `__14cUnknownGame34i` | 312 | 94.4% |
 | `_Unknown/tu_001BF300` | `_$_14cUnknownGame34` | 168 | MATCH |
 | `_Unknown/tu_001BF300` | `func_001BFE80__14cUnknownGame34` | 88 | 75.2% |
@@ -4331,7 +4300,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `render/ps2graphicsman` | `func_001C2EE8__14cUnknown2913B0` | 176 | MATCH |
 | `render/ps2graphicsman` | `func_001C2F98__Fiiii` | 176 | 65.0% |
 | `render/ps2graphicsman` | `func_001C3048__14cUnknown2913B0` | 280 | 85.9% |
-| `render/ps2graphicsman` | `func_001C3160` | 152 | 96.8% |
+| `render/ps2graphicsman` | `func_001C3160` | 152 | MATCH |
 | `render/ps2graphicsman` | `func_001C31F8` | 984 | stub |
 | `render/ps2graphicsman` | `IsZFormatCompatible__14cUnknown2913B0ii` | 96 | MATCH |
 | `render/ps2graphicsman` | `func_001C3630__14cUnknown2913B0iiiiiii` | 736 | MATCH |
@@ -4349,7 +4318,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `render/ps2graphicsman` | `func_001C4720` | 760 | stub |
 | `render/ps2graphicsman` | `func_001C4A18__14cUnknown2913B0iiiii` | 152 | MATCH |
 | `render/ps2graphicsman` | `func_001C4AB0__14cUnknown2913B0iiiiiiii` | 496 | 99.8% |
-| `render/ps2graphicsman` | `func_001C4CA0__14cUnknown2913B0` | 232 | 95.2% |
+| `render/ps2graphicsman` | `func_001C4CA0__14cUnknown2913B0` | 232 | 96.8% |
 | `render/ps2graphicsman` | `func_001C4D88__14cUnknown2913B0i` | 80 | MATCH |
 | `render/ps2graphicsman` | `func_001C4DD8__14cUnknown2913B0iRC5tARGB` | 128 | MATCH |
 | `render/ps2graphicsman` | `func_001C4E58__14cUnknown2913B0PviiiiPCcT1ii` | 48 | MATCH |
@@ -4406,7 +4375,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `render/ps2graphicsman` | `func_001CDA20` | 904 | stub |
 | `render/ps2graphicsman` | `func_001CDDA8` | 2792 | stub |
 | `render/ps2graphicsman` | `func_001CE890` | 2320 | stub |
-| `render/ps2graphicsman` | `_$_12cLineBuilder` | 360 | 99.9% |
+| `render/ps2graphicsman` | `_$_12cLineBuilder` | 360 | MATCH |
 | `render/ps2graphicsman` | `func_001CF308__14cUnknown295E90ii` | 32 | MATCH |
 | `render/ps2graphicsman` | `func_001CF328__FP14cUnknown2913B0i` | 8 | MATCH |
 | `render/ps2graphicsman` | `func_001CF330__FRC8t4Vectorf` | 48 | MATCH |
@@ -5118,7 +5087,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `sound/bxaudio` | `SSXAUDIO_DeInit__Fv` | 64 | MATCH |
 | `sound/bxaudio` | `__8cBXAudioii` | 384 | MATCH |
 | `sound/bxaudio` | `_$_8cBXAudio` | 304 | MATCH |
-| `sound/bxaudio` | `MusicBeatCallback__8cBXAudioP16cMonitorInstance` | 1000 | 99.3% |
+| `sound/bxaudio` | `MusicBeatCallback__8cBXAudioP16cMonitorInstance` | 1000 | MATCH |
 | `sound/bxaudio` | `PlayPositional__8cBXAudioiPCciPC6t4vect` | 680 | MATCH |
 | `sound/bxaudio` | `Calc3DPos__8cBXAudioPC20cBankMonitorInstanceP11SNDPLAYOPTS` | 656 | 90.7% |
 | `sound/bxaudio` | `SFX_Play2D__8cBXAudioii` | 496 | MATCH |
@@ -5136,7 +5105,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `sound/bxaudio` | `GetClosestCamera__8cBXAudioP6t4vect` | 200 | 89.1% |
 | `sound/bxaudio` | `GetClosestCamera__8cBXAudioPC8cBoarder` | 72 | 83.3% |
 | `sound/bxaudio` | `BeginChatter__8cBXAudioP8cBoarder` | 848 | MATCH |
-| `sound/bxaudio` | `BeginGlide__8cBXAudioP8cBoarderi` | 1600 | 97.3% |
+| `sound/bxaudio` | `BeginGlide__8cBXAudioP8cBoarderi` | 1600 | MATCH |
 | `sound/bxaudio` | `BeginCarve__8cBXAudioP8cBoarderi` | 864 | MATCH |
 | `sound/bxaudio` | `BeginAllRiderSound__8cBXAudio` | 120 | MATCH |
 | `sound/bxaudio` | `BeginRiderSound__8cBXAudioP8cBoarder` | 128 | MATCH |
@@ -5233,7 +5202,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `sound/bxaudio` | `func_00202BC0__FP8cBoarder` | 72 | MATCH |
 | `sound/bxaudio` | `func_00202C08__FP8cBoarder` | 64 | MATCH |
 | `sound/bxaudio` | `func_00202C48__FP15tAudioUnknown50P10FileParserPCcT2` | 1736 | MATCH |
-| `sound/bxaudio` | `func_00203310__FP15tAudioUnknown50P8cBoarderPiT2` | 1424 | 98.3% |
+| `sound/bxaudio` | `func_00203310__FP15tAudioUnknown50P8cBoarderPiT2` | 1424 | 99.0% |
 | `sound/bxaudio` | `HandleWind__8cBXAudioP20cBankMonitorInstancef` | 144 | MATCH |
 | `sound/bxaudio` | `HandleChatter__8cBXAudioP20cBankMonitorInstancef` | 128 | MATCH |
 | `sound/bxaudio` | `HandleGlide__8cBXAudioP20cBankMonitorInstancef` | 376 | MATCH |
@@ -5357,7 +5326,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `sound/musicsys` | `func_00207218__9cMusicSys` | 80 | MATCH |
 | `sound/musicsys` | `func_00207268__9cMusicSys` | 72 | MATCH |
 | `sound/musicsys` | `func_002072B0__9cMusicSys` | 40 | MATCH |
-| `sound/musicsys` | `MUSIC_LoadLoopBank__9cMusicSys` | 208 | 96.0% |
+| `sound/musicsys` | `MUSIC_LoadLoopBank__9cMusicSys` | 208 | 99.2% |
 | `sound/musicsys` | `MUSIC_StartBeatMonitor__9cMusicSys` | 88 | MATCH |
 | `sound/musicsys` | `MUSIC_StopBeatMonitor__9cMusicSys` | 112 | MATCH |
 | `sound/musicsys` | `MUSIC_BeatCallback__9cMusicSysP16cMonitorInstance` | 48 | MATCH |
@@ -5443,7 +5412,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `sound/speechsys` | `func_00208F00__15cSpeechInstance` | 128 | MATCH |
 | `sound/speechsys` | `func_00208F80__15cSpeechInstancei` | 56 | MATCH |
 | `sound/speechsys` | `AddBank__15cSpeechInstancePCc` | 216 | MATCH |
-| `sound/speechsys` | `func_00209090__15cSpeechInstanceP13tSpeechSample` | 624 | 98.8% |
+| `sound/speechsys` | `func_00209090__15cSpeechInstanceP13tSpeechSample` | 624 | MATCH |
 | `sound/speechsys` | `func_00209300__15cSpeechInstancei` | 8 | MATCH |
 | `sound/speechsys` | `Purge__15cSpeechInstance` | 16 | MATCH |
 | `sound/speechsys` | `__10cSpeechSysii` | 112 | MATCH |

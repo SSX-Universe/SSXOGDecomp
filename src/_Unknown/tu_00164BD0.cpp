@@ -93,7 +93,6 @@ int cUnknown164BD0::func_00164C50(cUnknown164Target* target)
 
 INCLUDE_ASM("_Unknown/tu_00164BD0", func_00164C88__14cUnknown164BD0);
 #ifdef SKIP_ASM
-// 95.2%: retail keeps the branch on the kind apart from the branch on the flag with another register.
 // Lets the target go, fading its sound out.
 void cUnknown164BD0::func_00164C88()
 {
@@ -101,7 +100,8 @@ void cUnknown164BD0::func_00164C88()
     UnknownC = 0;
     if (target) {
         if (target->Unknown36 == 0) {
-            if (target->Unknown34 == 1) {
+            bool looped = target->Unknown34 == 1;
+            if (looped) {
                 D_002C56E8->BANKMONITOR_FadeOut(Unknown14, 0.5f);
             }
         }

@@ -164,8 +164,6 @@ void cWipeOutMotion::gainFocus(int previous)
 
 INCLUDE_ASM("_Unknown/tu_00141778", resolve__14cWipeOutMotion);
 #ifdef SKIP_ASM
-// 99.3% (4 bytes long): retail keeps `this` in s0 and the clip's id in s1, ours the other way round, and the address
-// of `side` in a register differs.
 // Lets the rider fall, or slide on his back or belly, until he can get up.
 void cWipeOutMotion::resolve()
 {
@@ -203,7 +201,8 @@ void cWipeOutMotion::resolve()
             if (sine > 0.99999f) {
                 sine = 0.99999f;
             }
-            func_001129E8(side, -EA::Math::fASin(sine) * (1.0f / 12.0f));
+            float turn = -EA::Math::fASin(sine) * (1.0f / 12.0f);
+            func_001129E8(side, turn);
         }
         float slow = cWipeoutMotionState::Unknown10 * 694.4444f + 833.3333f;
         slow = 2222.2222f < slow ? 2222.2222f : slow;
@@ -926,12 +925,11 @@ int cBroadPhasePair::func_00110838(cBroadPhaseBox* box)
 
 INCLUDE_ASM("_Unknown/tu_00141778", func_00145C20);
 #ifdef SKIP_ASM
-// 97.5%: retail keeps the flag in $a2 where ours has $a1, and adds the offset to $a0 in place.
 // Which of the pair's two boxes the argument is (a header inline's copy; descriptive).
-extern "C" int func_00145C20(cBroadPhaseBox** boxes, cBroadPhaseBox* box)
+extern "C" int func_00145C20(cBroadPhasePair* pair, cBroadPhaseBox* box)
 {
-    int isSecond = boxes[1] == box;
-    ASSERT(boxes[isSecond] == box);
+    int isSecond = pair->Boxes[1] == box;
+    ASSERT(pair->Boxes[isSecond] == box);
     return isSecond;
 }
 #endif

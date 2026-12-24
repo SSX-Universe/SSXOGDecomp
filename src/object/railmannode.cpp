@@ -1056,7 +1056,6 @@ cZBoostNode::~cZBoostNode()
 
 INCLUDE_ASM("object/railmannode", update__11cZBoostNode);
 #ifdef SKIP_ASM
-// 96%: retail loads 0.0f again inside the first loop; ours keeps it in $f20 across both loops. Loop forms and the pair accessor in line were tried.
 // Lifts the riders that touch it to its height, then pushes them along until they are above it. Expires when nobody
 // is being lifted.
 void cZBoostNode::update()
@@ -1076,6 +1075,7 @@ void cZBoostNode::update()
             }
         }
         pair = pair->Next[pair->func_00111098(&Unknown70)];
+        ASSERT(this);
     }
     for (int i = 0; i < D_002852F8.getGame()->Unknown1C->getNumRiders(); i++) {
         if (StateUnknown34[i]) {
@@ -1173,7 +1173,7 @@ void cUVScrollNode::func_00128870()
 
 INCLUDE_ASM("object/railmannode", update__13cUVScrollNode);
 #ifdef SKIP_ASM
-// 98%: ours reads the flag at 0x48 once more after the turn-round, and two branches are not the likely form.
+// 98.7%: ours reads the flag at 0x48 once more after the turn-round, and two branches are not the likely form.
 // Scrolls the texture for TimeOn seconds and rests for TimeOff. Types 1 and 2 turn round each time; type 1 also
 // speeds up and slows down.
 void cUVScrollNode::update()
@@ -1197,6 +1197,7 @@ void cUVScrollNode::update()
             if (StateUnknown08 == 1 || StateUnknown08 == 2) {
                 UVScroll = -UVScroll;
             }
+            ASSERT(this);
         }
         if (StateUnknown1C) {
             if (StateUnknown08 == 1) {
