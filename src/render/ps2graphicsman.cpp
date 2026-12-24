@@ -1474,7 +1474,102 @@ void cUnknown2913B0::func_001CA700(int count, const int* indices, int clip)
 }
 #endif
 
+#ifdef SKIP_ASM
+// The bits of a float (SSX Tricky's floatBits).
+static inline int floatBits(float value)
+{
+    union {
+        float Float;
+        int Int;
+    } bits;
+    bits.Float = value;
+    return bits.Int;
+}
+
+// Which sides of the clip bounds (their least, then their most) a projected point is outside of (SSX Tricky's
+// projOutCode).
+static inline int projOutCode(const t4Vector& point, const cUnknown2913B0* draw)
+{
+    int code = 0;
+    if (point.Vector.X < draw->Unknown1360[0]) {
+        code = 2;
+    }
+    if (draw->Unknown1360[4] < point.Vector.X) {
+        code |= 1;
+    }
+    if (point.Vector.Y < draw->Unknown1360[1]) {
+        code |= 8;
+    }
+    if (draw->Unknown1360[5] < point.Vector.Y) {
+        code |= 4;
+    }
+    if (point.Vector.W < 0.0f) {
+        code ^= 0x2F;
+    } else {
+        if (point.Vector.Z > draw->Unknown1360[2]) {
+            code |= 0x20;
+        }
+        if (point.Vector.Z < draw->Unknown1360[6]) {
+            code |= 0x10;
+        }
+    }
+    return code;
+}
+#endif
+
 INCLUDE_ASM("render/ps2graphicsman", func_001CA890__14cUnknown2913B0RC8t4VectorRC8t2VectorT2T2RC5tARGB);
+#ifdef SKIP_ASM
+// 71.9%: the packet words are built and stored in another order, and the matrix product is not copied through a
+// second temporary as retail does
+// A screen-facing sprite of size around position: skipped when both corners are outside the same side of the
+// clip bounds, otherwise a GS sprite queued with the draw state (SSX Tricky's DrawSprite).
+void cUnknown2913B0::func_001CA890(const t4Vector& position, const t2Vector& size, const t2Vector& uv0,
+                                   const t2Vector& uv1, const tARGB& colour)
+{
+    if (!Unknown13C0) {
+        Unknown13C0 = 1;
+        t4Matrix product = ScreenMatrix.matrix() * Unknown12E0.matrix();
+        ScreenNetMatrix = *reinterpret_cast<const tDrawMatrix*>(&product);
+    }
+    t4Vector centre = ScreenNetMatrix.matrix() * position;
+    float width = size.Vector.X;
+    float height = size.Vector.Y;
+    float inverseW = 1.0f / centre.Vector.W;
+    centre.Vector.X *= inverseW;
+    centre.Vector.Y *= inverseW;
+    centre.Vector.W = inverseW;
+    t4Vector half(ScreenMatrix.M[0][0] * width * inverseW, ScreenMatrix.M[1][1] * height * inverseW, 0.0f, 0.0f);
+    t4Vector low = centre - half;
+    t4Vector high = centre + half;
+    if (projOutCode(low, this) & projOutCode(high, this)) {
+        return;
+    }
+    unsigned long* start = VifPtr;
+    start[0] = 0x10000005;
+    start[1] = 0;
+    start[2] = 0;
+    start[3] = 0x5000000400000000;
+    start[4] = 0x6400000000008001;
+    start[5] = 0x525120;
+    start[6] = 0x56;
+    start[7] = reinterpret_cast<const int*>(&uv0)[0] |
+                static_cast<long>(reinterpret_cast<const int*>(&uv0)[1]) << 32;
+    start[8] = static_cast<long>(static_cast<int>(colour.R * 128.0f)) |
+                static_cast<long>(static_cast<int>(colour.G * 128.0f)) << 8 |
+                static_cast<long>(static_cast<int>(colour.B * 128.0f)) << 16 |
+                static_cast<long>(static_cast<int>(colour.A * 128.0f)) << 24 | static_cast<long>(floatBits(1.0f)) << 32;
+    start[9] = static_cast<int>(low.Vector.X) | static_cast<long>(static_cast<int>(low.Vector.Y)) << 16 |
+                static_cast<long>(static_cast<int>(low.Vector.Z * low.Vector.W)) << 32;
+    start[10] = reinterpret_cast<const int*>(&uv1)[0] |
+                static_cast<long>(reinterpret_cast<const int*>(&uv1)[1]) << 32;
+    start[11] = static_cast<int>(high.Vector.X) | static_cast<long>(static_cast<int>(high.Vector.Y)) << 16 |
+                static_cast<long>(static_cast<int>(high.Vector.Z * high.Vector.W)) << 32;
+    unsigned long* end = start + 12;
+    VifPtr = end + 2;
+    Unknown08->func_001D39E8(start, end, 0);
+    ASSERT((VifPtr - Unknown145C) <= 0x331F0);
+}
+#endif
 
 INCLUDE_ASM("render/ps2graphicsman", func_001CAD78);
 
