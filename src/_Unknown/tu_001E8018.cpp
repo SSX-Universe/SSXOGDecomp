@@ -57,7 +57,7 @@ void func_001E8420(cObjUnknown346488* course, tInstanceRecord* record, const t4M
 
 INCLUDE_ASM("_Unknown/tu_001E8018", func_001E84F8);
 
-INCLUDE_ASM("_Unknown/tu_001E8018", _GLOBAL_$I$func_001E8960__FP14cUnknown295E90iif);
+INCLUDE_ASM("_Unknown/tu_001E8018", _GLOBAL_$I$func_001E8420__FP17cObjUnknown346488P15tInstanceRecordPC8t4MatrixP10tLightMats);
 
 INCLUDE_ASM("_Unknown/tu_001E8018", func_001E8960__FP14cUnknown295E90iif);
 #ifdef SKIP_ASM

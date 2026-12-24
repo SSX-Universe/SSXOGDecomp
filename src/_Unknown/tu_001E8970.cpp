@@ -394,7 +394,7 @@ void tUnknown1E8970::func_001E9AE8(int index)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E8970", _GLOBAL_$I$func_001E93B8__10tPartFlags);
+INCLUDE_ASM("_Unknown/tu_001E8970", _GLOBAL_$I$func_001E8970__14tUnknown1E8970Pci);
 
 INCLUDE_ASM("_Unknown/tu_001E8970", _$_14tUnknown1E9CB0);
 #ifdef SKIP_ASM
