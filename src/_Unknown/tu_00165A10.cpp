@@ -46,6 +46,7 @@ extern "C" float fmodf(float x, float y);
 #include "math/vector.h"
 #include "object/objunknown346488.h"
 #include "ai/asyncbigfile.h"
+#include "math/matrix.h"
 #include "bx/appman.h"
 class cUnknown146910 {
 public:
@@ -79,6 +80,16 @@ int func_0023B170(void);
 void* func_0023BFF0(void* file, const char* name);
 void* __8cBoarder(void* memory);
 }
+extern char D_002B0070[];
+t3Vector func_00166510(const tDrawMatrix* matrix);
+float func_001624F8(float from, float to, float fromSlope, float toSlope, float amount);
+void func_00131838(cUnknown295E90* graphics);
+extern "C" void func_00131848(cUnknown295E90* manager);
+extern "C" void func_00169E50(cFE3DList* list, tLightMats* lights);
+extern "C" void func_00223058(cObjUnknown346488* table, const t4Vector* position, float distance);
+void func_001BD888(tLightMats* lights, const t4Vector* ambient, const t4Vector* direction0, const t4Vector* colour0,
+                   const t4Vector* direction1, const t4Vector* colour1, const t4Vector* direction2,
+                   const t4Vector* colour2);
 struct tFE3DModelData { // descriptive name: what the loop over the level's models reads
     int Unknown0;
     char* Patches;
@@ -503,6 +514,170 @@ t3Vector func_00166510(const tDrawMatrix* matrix)
 #endif
 
 INCLUDE_ASM("_Unknown/tu_00165A10", func_001665D0);
+#ifdef SKIP_ASM
+// Draws a frame of the front end: the camera from the node the module's list is at, the screen's scene and its own
+// things, the flat layer over it, and the fade in, out, or the flash of the screen change.
+extern "C" void func_001665D0(tFE3DModule* module)
+{
+    char* bytes = reinterpret_cast<char*>(module);
+    int frames = D_002852F8.Unknown6DC - *reinterpret_cast<int*>(bytes + 8);
+    *reinterpret_cast<int*>(bytes + 8) = D_002852F8.Unknown6DC;
+    float& rate = *reinterpret_cast<float*>(bytes + 0xC);
+    if (frames > 0) {
+        rate = rate * 0.95f + 60.0f / frames * 0.05f;
+    }
+    if (frames >= 3) {
+        frames = 2;
+    }
+    if (!module->Unknown484) {
+        return;
+    }
+    float width = D_002913B0.Unknown240;
+    float height = D_002913B0.Unknown244;
+    D_00295E90.func_001319B0(0.0f, 0.0f, width, height);
+    func_00131958(&D_00295E90, *reinterpret_cast<float*>(bytes + 0x36C), 1.0f, 7500.0f);
+    char* object = reinterpret_cast<char*>(**reinterpret_cast<int***>(bytes + 0x4A8));
+    t3Vector angles = func_00166510(reinterpret_cast<const tDrawMatrix*>(object + 0x50));
+    t4Vector eye(-50.0f, 0.0f, -30.0f, 1.0f);
+    float* kept = reinterpret_cast<float*>(bytes + 0x374);
+    kept[0] = eye.Vector.X;
+    kept[1] = eye.Vector.Y;
+    kept[2] = eye.Vector.Z;
+    float roll = -*reinterpret_cast<float*>(bytes + 0x388);
+    float pitch = -*reinterpret_cast<float*>(bytes + 0x384);
+    float yaw = -*reinterpret_cast<float*>(bytes + 0x380);
+    t4Matrix view;
+    for (int i = 0; i < 4; i++) {
+        view.Rows[i] = t4Vector(i == 0 ? 1.0f : 0.0f, i == 1 ? 1.0f : 0.0f, i == 2 ? 1.0f : 0.0f,
+                                i == 3 ? 1.0f : 0.0f);
+    }
+    view.rotate(t4Vector(0.0f, 1.0f, 0.0f, 0.0f), roll);
+    view.rotate(t4Vector(1.0f, 0.0f, 0.0f, 0.0f), pitch);
+    view.rotate(t4Vector(0.0f, 0.0f, 1.0f, 0.0f), yaw - 1.5707964f);
+    t4Vector back(-eye.Vector.X, -eye.Vector.Y, -eye.Vector.Z, 1.0f);
+    view.translate(back);
+    tDrawMatrix* matrix = D_00295E90.Unknown3D4;
+    *matrix = *reinterpret_cast<const tDrawMatrix*>(&view);
+    D_002913B0.setView(*matrix);
+    *reinterpret_cast<t3Vector*>(object + 0xFC) = angles;
+    D_00295E90.func_0011ECF8(0);
+    t4Vector at(eye.Vector.X, eye.Vector.Y, eye.Vector.Z, 1.0f);
+    func_00222E98(&D_00299CC8, &at, 5);
+    t4Vector from(kept[0], kept[1], kept[2], 1.0f);
+    func_00223058(&D_00299CC8, &from, 30000.0f);
+    func_00131838(&D_00295E90);
+    tLightMats lights;
+    t4Vector ambient(1.0f, 1.0f, 1.0f, 1.0f);
+    t4Vector direction0(1.0f, 0.0f, 0.0f, 1.0f);
+    t4Vector colour0(0.0f, 0.0f, 0.0f, 0.0f);
+    t4Vector direction1(1.0f, 0.0f, 0.0f, 1.0f);
+    t4Vector colour1(0.0f, 0.0f, 0.0f, 0.0f);
+    t4Vector direction2(1.0f, 0.0f, 0.0f, 1.0f);
+    t4Vector colour2(0.0f, 0.0f, 0.0f, 0.0f);
+    func_001BD888(&lights, &ambient, &direction0, &colour0, &direction1, &colour1, &direction2, &colour2);
+    int saved = *reinterpret_cast<int*>(reinterpret_cast<char*>(&D_002913B0) + 0xC);
+    D_00295E90.func_0011ED08(2, 0);
+    *reinterpret_cast<float*>(reinterpret_cast<char*>(&D_0028AD30) + 0x10) = 2.0f;
+    D_00295E90.func_0011ED18(8);
+    D_00295E90.func_0011ED38(1);
+    D_00295E90.func_0011ED28(2, 0, 0.08f);
+    func_00169E50(reinterpret_cast<cFE3DList*>(bytes + 0x4C8), &lights);
+    module->UnknownScreen488->func_0016CF38();
+    D_00295E90.func_0011ED38(1);
+    D_00295E90.func_0011ED28(2, 0, 0.08f);
+    D_00295E90.func_0011ED18(0xC);
+    module->UnknownScreen488->func_0016CF98(reinterpret_cast<int>(bytes + 0x434));
+    module->UnknownScreen488->func_0016D9A8();
+    ASSERT(D_00295E90.View < 3);
+    D_00295E90.Views[D_00295E90.View + 1] = D_00295E90.Views[D_00295E90.View];
+    D_00295E90.View++;
+    ASSERT(D_00295E90.Unknown3D0 < 12);
+    D_00295E90.Unknown3D4[1] = D_00295E90.Unknown3D4[0];
+    D_00295E90.Unknown3D4++;
+    D_00295E90.Unknown3D0++;
+    float flatWidth = D_002913B0.Unknown240;
+    float flatHeight = D_002913B0.Unknown244;
+    D_00295E90.func_001319B0(0.0f, 0.0f, flatWidth, flatHeight);
+    D_00295E90.setOrtho(-flatWidth * 0.5f, -flatHeight * 0.5f, flatWidth, flatHeight, 1.0f, 7500.0f);
+    D_00295E90.Unknown3D4->identity();
+    D_002913B0.setView(*D_00295E90.Unknown3D4);
+    D_00295E90.func_0011ED38(1);
+    D_00295E90.func_0011ED28(2, 0, 0.08f);
+    int& state = *reinterpret_cast<int*>(bytes + 0x4EC);
+    float& fade = *reinterpret_cast<float*>(bytes + 0x4F0);
+    int black = 0;
+    int fading = 0;
+    float shown = 0.0f;
+    switch (state) {
+    case 1:
+        fade -= frames / 60.0f * 8.0f;
+        if (fade < 0.0f) {
+            func_0018AC08(D_002B0070);
+            state = 3;
+            module->func_001678E0();
+            *reinterpret_cast<int*>(bytes + 8) = D_002852F8.Unknown6DC;
+        }
+        fade = fade < 0.0f ? 0.0f : (fade > 1.0f ? 1.0f : fade);
+        if (module->Unknown4F4) {
+            black = 1;
+        } else {
+            shown = 1.0f - fade;
+            fading = 1;
+        }
+        break;
+    case 3:
+        fade = 0.0f;
+        state = 0;
+    case 0:
+        if (frames >= 5) {
+            fade += 0.5f;
+        } else {
+            fade += frames / 60.0f * 2.0f;
+        }
+        if (fade > 1.0f) {
+            fade = 1.0f;
+            state = 2;
+        }
+        fade = fade < 0.0f ? 0.0f : (fade > 1.0f ? 1.0f : fade);
+        if (module->Unknown4F4) {
+            black = 1;
+        } else {
+            shown = func_001624F8(1.0f, 0.0f, 0.0f, -1.0f, fade);
+            fading = 1;
+        }
+        break;
+    case 2:
+        *reinterpret_cast<int*>(reinterpret_cast<char*>(&D_002913B0) + 0x12D4) =
+            static_cast<unsigned int>(0.0f * 255.0f) << 16;
+        fade = fade < 0.0f ? 0.0f : (fade > 1.0f ? 1.0f : fade);
+        *reinterpret_cast<int*>(reinterpret_cast<char*>(&D_002913B0) + 0x238) = 0x80;
+        {
+            tLightMats after;
+            t4Vector light(fade, 1.0f, 1.0f, 1.0f);
+            func_001BD888(&after, &light, &direction0, &colour0, &direction1, &colour1, &direction2, &colour2);
+        }
+        module->Unknown4F4 = 0;
+        break;
+    }
+    if (black) {
+        D_00295E90.func_0011ED18(0x13);
+        D_00295E90.func_0011ED48(3);
+        D_00295E90.func_0011ECD8(-1, 1);
+        D_0028AD30.setColour(1.0f - fade, 1.0f, 1.0f, 1.0f);
+        D_0028AD30.func_0019F6D8(-256.0f, -224.0f, 512.0f, 448.0f);
+    } else if (fading) {
+        shown = shown < 0.0f ? 0.0f : (shown > 1.0f ? 1.0f : shown);
+        *reinterpret_cast<unsigned int*>(reinterpret_cast<char*>(&D_002913B0) + 0x238) =
+            static_cast<unsigned int>((1.0f - shown) * 128.0f);
+    }
+    func_00131848(&D_00295E90);
+    D_00295E90.Unknown3D0--;
+    D_00295E90.Unknown3D4--;
+    D_002913B0.setView(*D_00295E90.Unknown3D4);
+    D_00295E90.func_0011ED08(saved, 0);
+    D_00295E90.func_001689A8();
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00165A10", func_00167648__11tFE3DModulei);
 #ifdef SKIP_ASM

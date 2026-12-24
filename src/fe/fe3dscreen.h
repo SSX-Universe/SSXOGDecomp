@@ -104,7 +104,7 @@ struct tFE3DModule {
     /* 0x470 */ int Unknown470;
     /* 0x474 */ char Unknown474[0x8];
     /* 0x47C */ int Unknown47C[2];
-    /* 0x484 */ char Unknown484[0x4];
+    /* 0x484 */ int Unknown484; // whether to draw
     /* 0x488 */ class cFE3DScreen* UnknownScreen488; // the screen being shown
     /* 0x48C */ class cFE3DScreen* UnknownScreen48C; // the next one
     /* 0x490 */ int Unknown490;
