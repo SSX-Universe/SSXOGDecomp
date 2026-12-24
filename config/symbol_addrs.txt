@@ -779,6 +779,7 @@ func_001EF8F0__8cBXAudioii = 0x001EF8F0; //type:func
 func_001EF940__Fii = 0x001EF940; //type:func
 func_001EF950__Fii = 0x001EF950; //type:func
 func_001EF960__Fv = 0x001EF960; //type:func
+func_001F0B28__8cBXAudioP12tSpeechTricki = 0x001F0B28; //type:func
 func_001F1698__8cBXAudio = 0x001F1698; //type:func
 func_001F1708__8cBXAudio = 0x001F1708; //type:func
 func_001F1760__8cBXAudio = 0x001F1760; //type:func

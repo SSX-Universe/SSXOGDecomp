@@ -17,8 +17,8 @@
 // The event functions take their values by address, as generated C code does; they keep C names here.
 extern "C" {
 void func_001EF838(int* p0, int* p1, int* p2);
-void func_001EF968(int* p0, int* p1, int* p2, int* p3, int* p4, int p5, int p6, int* p7);
-void func_001EF9F8(int p0);
+int func_001EF968(int* p0, int* p1, int* p2, int* p3, int* p4, int p5, int p6, int* p7);
+int func_001EF9F8(int p0);
 void func_001EFA48(int* p0, int* p1, int* p2);
 void func_001EFAB0(int* p0, int* p1, int* p2, int* p3);
 void func_001EFB20();
@@ -213,7 +213,7 @@ void func_001EF960()
 
 INCLUDE_ASM("sound/bxspeech", func_001EF968);
 #ifdef SKIP_ASM
-void func_001EF968(int* p0, int* p1, int* p2, int* p3, int* p4, int p5, int p6, int* p7)
+int func_001EF968(int* p0, int* p1, int* p2, int* p3, int* p4, int p5, int p6, int* p7)
 {
     tSpeechEvent event;
     event.Data[0] = 0xF;
@@ -225,18 +225,18 @@ void func_001EF968(int* p0, int* p1, int* p2, int* p3, int* p4, int p5, int p6, 
     event.Data[6] = p5;
     event.Data[7] = p6;
     event.Data[8] = *p7;
-    func_002407D0(&event);
+    return func_002407D0(&event);
 }
 #endif
 
 INCLUDE_ASM("sound/bxspeech", func_001EF9F8);
 #ifdef SKIP_ASM
-void func_001EF9F8(int p0)
+int func_001EF9F8(int p0)
 {
     tSpeechEvent event;
     event.Data[0] = 0x10;
     event.Data[1] = p0;
-    func_002407D0(&event);
+    return func_002407D0(&event);
 }
 #endif
 
@@ -824,7 +824,516 @@ void func_001F0AD0(int* p0, int* p1)
 }
 #endif
 
-INCLUDE_ASM("sound/bxspeech", func_001F0B28);
+// What func_001F0B28 is told about a rider's trick (unnamed): three numbers in the first word's bytes and two words
+// of flags.
+struct tSpeechTrick {
+    union {
+        unsigned char Unknown00[4];
+        unsigned int Unknown00Flags;
+    };
+    /* 0x4 */ unsigned int Unknown04;
+};
+
+// What the AI manager keeps at 0x24 (ai/ai.h does not declare it yet).
+struct tSpeechAIManager {
+    /* 0x00 */ char Unknown00[0x24];
+    /* 0x24 */ int Unknown24;
+};
+
+// Descriptive name: the announcer's number for a trick's second byte.
+static inline int getTrickEventA(int id)
+{
+    switch (id) {
+    case 0:
+        return -1;
+    case 53:
+        return 0x1E;
+    case 1:
+    case 2:
+        return 0xF;
+    case 3:
+    case 4:
+        return 0x15;
+    case 5:
+    case 6:
+        return 0x10;
+    case 7:
+    case 8:
+        return 0x2C;
+    case 9:
+    case 10:
+        return 0x19;
+    case 11:
+    case 12:
+        return 7;
+    case 13:
+    case 14:
+        return 0x11;
+    case 15:
+    case 16:
+        return 4;
+    case 17:
+    case 18:
+        return 0xA;
+    case 19:
+    case 20:
+        return 0x12;
+    case 21:
+    case 22:
+        return 0x13;
+    case 23:
+    case 24:
+        return 5;
+    case 25:
+    case 26:
+        return 3;
+    case 27:
+    case 28:
+        return 1;
+    case 29:
+    case 30:
+        return 0x16;
+    case 31:
+    case 32:
+        return 0x17;
+    case 33:
+    case 34:
+        return 0xB;
+    case 35:
+    case 36:
+        return 9;
+    case 37:
+    case 38:
+        return 0x68;
+    case 39:
+    case 40:
+        return 0xC;
+    case 41:
+    case 42:
+        return 0x18;
+    case 43:
+    case 44:
+        return 8;
+    case 45:
+    case 46:
+        return 6;
+    case 47:
+    case 48:
+        return 0x14;
+    case 49:
+    case 50:
+        return 0xE;
+    case 51:
+    case 52:
+        return 2;
+    }
+    return -1;
+}
+
+// Descriptive name: the same for its first byte.
+static inline int getTrickEventB(int id)
+{
+    switch (id) {
+    case 0:
+        return -1;
+    case 1:
+        return 0x67;
+    case 2:
+        return 0x69;
+    case 3:
+        return 0x6A;
+    case 4:
+        return 0x6B;
+    case 5:
+        return 0x6C;
+    case 6:
+        return 0x48;
+    case 7:
+        return 0x44;
+    case 8:
+        return 0x45;
+    case 9:
+        return 0x3A;
+    case 10:
+        return 0x46;
+    case 11:
+        return 0x49;
+    case 12:
+        return 0x24;
+    case 13:
+        return 0x3B;
+    case 14:
+        return 0x25;
+    case 15:
+        return 0x34;
+    case 16:
+        return 0x26;
+    case 17:
+        return 0x28;
+    case 18:
+        return 0x3C;
+    case 19:
+        return 0x2F;
+    case 20:
+        return 0x41;
+    case 21:
+        return 0x35;
+    case 22:
+        return 0x36;
+    case 23:
+        return 0x42;
+    case 24:
+        return 0x40;
+    case 25:
+        return 0x47;
+    case 26:
+        return 0x4E;
+    case 27:
+        return 0x4D;
+    case 28:
+        return 0x4C;
+    case 29:
+        return 0x4B;
+    case 30:
+        return 0x2A;
+    case 31:
+        return 0x27;
+    case 32:
+        return 0x4F;
+    case 33:
+        return 0x37;
+    case 34:
+        return 0x38;
+    case 35:
+        return 0x31;
+    case 36:
+        return 0x2E;
+    case 37:
+        return 0x30;
+    case 38:
+        return 0x3D;
+    case 39:
+        return 0x3F;
+    case 40:
+        return 0x3E;
+    case 41:
+        return 0x4A;
+    case 42:
+        return 0x43;
+    case 43:
+        return 0x29;
+    case 44:
+        return 0x6F;
+    case 45:
+        return 0x70;
+    case 46:
+        return 0x71;
+    case 47:
+        return 0x72;
+    case 48:
+        return 0x73;
+    case 49:
+        return 0x74;
+    case 50:
+        return 0x75;
+    case 51:
+        return 0x76;
+    case 52:
+        return 0x77;
+    case 53:
+        return 0x78;
+    case 54:
+        return 0x79;
+    case 55:
+        return 0x7A;
+    case 56:
+        return 0x7B;
+    case 57:
+        return 0x7C;
+    case 58:
+        return 0x7D;
+    case 59:
+        return 0x7E;
+    case 60:
+        return 0x7F;
+    case 61:
+        return 0x80;
+    case 62:
+        return 0x81;
+    case 63:
+        return 0x82;
+    case 64:
+        return 0x83;
+    case 65:
+        return 0x84;
+    case 66:
+        return 0x85;
+    case 67:
+        return 0x86;
+    case 68:
+        return 0x87;
+    case 69:
+        return 0x88;
+    case 70:
+        return 0x89;
+    case 71:
+        return 0x8A;
+    case 72:
+        return 0x8B;
+    case 73:
+        return 0x8C;
+    case 74:
+        return 0x8D;
+    case 75:
+        return 0x8E;
+    case 76:
+        return 0x8F;
+    case 77:
+        return 0x90;
+    case 78:
+        return 0x91;
+    case 79:
+        return 0x92;
+    case 80:
+        return 0x93;
+    case 81:
+        return 0x94;
+    case 82:
+        return 0x95;
+    case 83:
+        return 0x96;
+    case 84:
+        return 0x97;
+    case 85:
+        return 0x98;
+    case 86:
+        return 0x99;
+    case 87:
+        return 0x9A;
+    case 88:
+        return 0x9B;
+    case 89:
+        return 0x9C;
+    case 90:
+        return 0x9D;
+    case 91:
+        return 0x9E;
+    case 92:
+        return -1;
+    }
+    return -1;
+}
+
+INCLUDE_ASM("sound/bxspeech", func_001F0B28__8cBXAudioP12tSpeechTricki);
+#ifdef SKIP_ASM
+// 95%: retail keeps the game's address for its second read, and builds the first flags in another order
+void cBXAudio::func_001F0B28(tSpeechTrick* trick, int points)
+{
+    cReplay* replay = getReplay();
+    if (replay != 0 && replay->AutoReplay != 0) {
+        return;
+    }
+    if (Unknown8BB3C == 0) {
+        return;
+    }
+    if (reinterpret_cast<tSpeechAIManager*>(D_002852F8.getGame()->Unknown1C)->Unknown24 == 5) {
+        return;
+    }
+    int a = 4;
+    int b = 2;
+    int c = 2;
+    int d;
+    if (points < 0xABE) {
+        d = 1;
+    } else {
+        d = 2;
+    }
+    func_001EFBB0(&a, &b, &c, &d);
+    if (Unknown8BB38 != 0) {
+        return;
+    }
+
+    int first = -1;
+    int e5 = 0;
+    int second = -1;
+    unsigned int flags = trick->Unknown04;
+    int e0 = 0;
+    int e1 = 0;
+    int e2 = 0;
+    int e3 = 0;
+    int e4 = 0;
+    switch ((flags >> 16) & 0xF) {
+    case 0:
+        e1 = 2;
+        break;
+    case 1:
+        e1 = 2;
+        break;
+    case 2:
+        e1 = 1;
+        break;
+    case 3:
+        e1 = 1;
+        break;
+    }
+    unsigned int word = trick->Unknown00Flags;
+    if ((flags & 0xF0F0) || (word & 0x0F000000) || (flags & 0xF00) || (word & 0xFFFF)) {
+        switch ((flags >> 27) & 7) {
+        case 1:
+            e5 = 1;
+            break;
+        case 2:
+            e5 = 2;
+            break;
+        case 0:
+            break;
+        }
+        switch ((flags >> 12) & 0xF) {
+        case 0:
+            e1 = 2;
+            break;
+        case 1:
+            e1 = 4;
+            e5 |= 4;
+            break;
+        case 2:
+            e1 = 1;
+            e5 |= 4;
+            break;
+        case 3:
+            e1 = 1;
+            e5 |= 4;
+            break;
+        case 4:
+            e1 = 1;
+            e5 |= 4;
+            break;
+        }
+        switch ((word >> 24) & 0xF) {
+        case 0:
+            e0 = 1;
+            break;
+        case 1:
+            e0 = 2;
+            break;
+        case 2:
+            e0 = 4;
+            break;
+        case 3:
+            e0 = 8;
+            break;
+        case 4:
+            e0 = 0x10;
+            break;
+        case 5:
+            e0 = 0x20;
+            break;
+        case 6:
+            e0 = 0x40;
+            break;
+        case 7:
+            e0 = 0x80;
+            break;
+        case 8:
+            e0 = 0x100;
+            break;
+        case 9:
+            e0 = 0x200;
+            break;
+        case 10:
+            e0 = 0x400;
+            break;
+        }
+        switch ((flags >> 24) & 7) {
+        case 0:
+            e4 = 1;
+            break;
+        case 1:
+            e4 = 2;
+            break;
+        case 2:
+            e4 = 4;
+            break;
+        case 3:
+            e4 = 8;
+            break;
+        }
+        switch ((trick->Unknown04 >> 8) & 0xF) {
+        case 0:
+            break;
+        case 1:
+            e2 = 1;
+            break;
+        case 2:
+            e2 = 2;
+            break;
+        case 3:
+            e3 = 1;
+            break;
+        case 4:
+            e3 = 2;
+            break;
+        }
+        first = getTrickEventA(trick->Unknown00[1]);
+        second = getTrickEventB(trick->Unknown00[0]);
+        if (trick->Unknown00[0] == 0x5C) {
+            second = 0x3D;
+        }
+        if (word & 0xF0000000) {
+            switch (word >> 28) {
+            case 0:
+                e0 = 1;
+                break;
+            case 1:
+                e0 = 2;
+                break;
+            case 2:
+                e0 = 4;
+                break;
+            case 3:
+                e0 = 8;
+                break;
+            case 4:
+                e0 = 0x10;
+                break;
+            case 5:
+                e0 = 0x20;
+                break;
+            case 6:
+                e0 = 0x40;
+                break;
+            case 7:
+                e0 = 0x80;
+                break;
+            case 8:
+                e0 = 0x100;
+                break;
+            case 9:
+                e0 = 0x200;
+                break;
+            case 10:
+                e0 = 0x400;
+                break;
+            }
+        }
+        Unknown8BB3C = func_001EF968(&e0, &e1, &e2, &e3, &e4, first, second, &e5);
+        if (Unknown8BB3C != 0) {
+            Unknown8BB38++;
+            int id = trick->Unknown00[2];
+            if (id != 0) {
+                int event = getTrickEventA(id);
+                if (event == -1) {
+                    second = getTrickEventB(id);
+                }
+                func_001EF9F8(event);
+            }
+        }
+    }
+    if (!(trick->Unknown04 & 0xF00F)) {
+        func_00200E98();
+    }
+}
+#endif
 
 INCLUDE_ASM("sound/bxspeech", func_001F1460);
 #ifdef SKIP_ASM
