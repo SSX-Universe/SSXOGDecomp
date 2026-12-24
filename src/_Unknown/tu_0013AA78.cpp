@@ -30,6 +30,28 @@ struct tSpinCmdView {
     float getFlip() const { return Flip / 31.0f; }
 };
 
+extern "C" void func_0013C838(cUnknown7E0Control* control, const tControlCmd& cmd, int active);
+
+// Descriptive name: the angle of the vector (x, y), from fATan.
+static inline float arcTangent(float y, float x)
+{
+    if (x == 0.0f) {
+        if (y == 0.0f) {
+            return y;
+        }
+        return 0.0f <= y ? 1.57079637f : -1.57079637f;
+    }
+    float angle = EA::Math::fATan(y / x);
+    if (x < 0.0f) {
+        if (0.0f < y) {
+            angle += 3.1415927f;
+        } else {
+            angle -= 3.1415927f;
+        }
+    }
+    return angle;
+}
+
 // Descriptive name.
 static inline bool isClipType(int clip, int type) { return D_002AC2C0[clip].Unknown04 == type; }
 tquat func_0012F0F8(const tquat& a, const tquat& b); // the quaternion product, out of line
@@ -563,6 +585,143 @@ void cUnknown7E0Control::gainFocus(int previous)
 #endif
 
 INCLUDE_ASM("_Unknown/tu_0013AA78", update__18cUnknown7E0ControlRC11tControlCmd);
+#ifdef SKIP_ASM
+// 92.4% (8 bytes long): retail keeps the command, the two flags and `this` in other saved registers, its two atan2
+// copies and the stick tests branch a little differently, and the clamp of the turn back is laid out another way.
+// Holds the rider's pose while the sticks move him, starts a flip or a spin from it and turns him back.
+void cUnknown7E0Control::update(const tControlCmd& cmd)
+{
+    const tSpinCmdView& stick = reinterpret_cast<const tSpinCmdView&>(cmd);
+    int animation = reinterpret_cast<cUnknown151980*>(Unknown6CF4)->Unknown08;
+    if (animation != 0x52 && animation != 0x45) {
+        Unknown1F0.clear();
+        if (animation == 0x54) {
+            if (stick.Reset) {
+                func_00107070(101.46069f);
+            }
+            return;
+        }
+        if (animation == 0x51) {
+            func_00111E20();
+        }
+    } else if (Unknown150 * Unknown180 < 0.0f && !tUnknown7E0ControlState::Unknown14 && Unknown420 != 2) {
+        tUnknown7E0ControlState::Unknown18 ^= 1;
+        Unknown1B4 ^= 1;
+        func_001129E8(Unknown1A0, 3.1415927f);
+        cUnknown151980* player = reinterpret_cast<cUnknown151980*>(Unknown6CF4);
+        player->setHeadingOffset(Unknown1B4 ? 3.1415927f : 0.0f);
+        player->Unknown0C = Unknown1B4 != 0;
+        func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x54, 0, 5);
+    } else {
+        func_00111E20();
+        if (0.0f < Unknown150.Vector.Z) {
+            Unknown1F0.RateSlide(0.0f, 2.16666675f);
+        } else {
+            float left = Unknown57B0.getUnknown08() - 0.25f;
+            if (0.0f < left) {
+                Unknown1F0.RateSlide(1.0f - left / (left + EA::Math::fAbs(Unknown57B0.getUnknown50())), 3.33333325f);
+            } else {
+                Unknown1F0.RateSlide(1.0f, 3.33333325f);
+            }
+        }
+    }
+
+    bool moving = cmd.NaturalAirCmd.getUnknown14() != 0.0f || cmd.NaturalAirCmd.getUnknown20() != 0.0f;
+    bool free = !func_00111670(this, stick.Unknown9, stick.Unknown0);
+    if (free) {
+        func_00111AF8(stick.Unknown11, (*reinterpret_cast<const int*>(&cmd) >> 12) & 1);
+        if (tUnknown7E0ControlState::Unknown10) {
+            if (moving) {
+                func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x51, 0, 5);
+                tUnknown7E0ControlState::Unknown10 = 0;
+            } else {
+                free = false;
+            }
+        } else if (!tUnknown7E0ControlState::Unknown14) {
+            func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x51, 0, 5);
+        }
+        float x;
+        float y;
+        if (stick.Unknown10) {
+            x = cmd.NaturalAirCmd.getUnknown14();
+            y = -cmd.NaturalAirCmd.getUnknown20();
+        } else if (static_cast<float>(cmd.NaturalAirCmd.Unknown26) != 0.0f ||
+                   static_cast<float>(cmd.NaturalAirCmd.Unknown28) != 0.0f) {
+            x = cmd.NaturalAirCmd.Unknown26;
+            y = -static_cast<float>(cmd.NaturalAirCmd.Unknown28);
+        } else {
+            x = 0.0f;
+            y = 0.0f;
+        }
+        if (x != 0.0f || y != 0.0f) {
+            float angle = arcTangent(EA::Math::fAbs(y), EA::Math::fAbs(x));
+            if (1.39622557f < angle) {
+                x = 0.0f;
+            } else if (angle < 0.174570724f) {
+                y = 0.0f;
+            }
+            if (Unknown1B4) {
+                y = -y;
+            }
+            float scale = Unknown464->Unknown0E[12] * 0.674178123f * (1.0f / 255.0f) + 0.544913888f;
+            float flip = scale * y * 5.25308037f;
+            float spin = scale * x * 5.25308037f;
+            if (Unknown1B4) {
+                flip = -flip;
+            }
+            Unknown5AE0->Unknown770 = flip;
+            Unknown5AE0->Unknown76C = spin;
+            Unknown5AE0->cSpinControl::Unknown50 = 1;
+
+            if (Unknown1B4) {
+                angle = arcTangent(-y, -x);
+            } else {
+                angle = arcTangent(y, x);
+            }
+            if (2.3561945f < angle || angle < -2.3561945f) {
+                func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x5C, 0, 5);
+            } else if (1.57079637f < angle && angle < 3.1415927f) {
+                func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x58, 0, 5);
+            } else if (0.785398185f < angle && angle < 2.3561945f) {
+                func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x56, 0, 5);
+            } else if (0.0f < angle && angle < 1.57079637f) {
+                func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x57, 0, 5);
+            } else if (-0.785398185f < angle && angle < 0.785398185f) {
+                func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x5B, 0, 5);
+            } else if (-1.57079637f < angle && angle < 0.0f) {
+                func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x59, 0, 5);
+            } else if (-2.3561945f < angle && angle < -0.785398185f) {
+                func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x55, 0, 5);
+            } else if (-3.1415927f < angle && angle < -1.57079637f) {
+                func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x5A, 0, 5);
+            }
+            func_00107CB0(getScoring()->func_001374F0(Unknown1B4));
+            func_0010B330(0x10);
+            return;
+        }
+    } else if (tUnknown7E0ControlState::Unknown1C != 0.0f) {
+        float limit = 0.0261799414f;
+        float step = bracket(-limit, tUnknown7E0ControlState::Unknown1C, limit);
+        float sine;
+        float cosine;
+        func_00218128(step * 0.5f, &sine, &cosine);
+        tquat turn(cosine, sine * tUnknown7E0ControlState::Unknown20, sine * tUnknown7E0ControlState::Unknown24,
+                   sine * tUnknown7E0ControlState::Unknown28);
+        Unknown170 = func_0012F0F8(Unknown170, turn);
+        func_00112BD8();
+        tUnknown7E0ControlState::Unknown1C -= step;
+        Unknown1F0.clear();
+    }
+    tUnknown7E0ControlState::Unknown14 = free;
+    if (!moving && Unknown57B0.getUnknown08() < 0.25f) {
+        free = false;
+    }
+    func_0013C838(this, cmd, free);
+    if (stick.Reset) {
+        func_00107070(101.46069f);
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_0013AA78", func_0013C838);
 #ifdef SKIP_ASM

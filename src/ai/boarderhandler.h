@@ -557,11 +557,13 @@ struct tUnknown7E0ControlState : public cReplayRecordHeader {
     /* 0x08 */ float Unknown08;
     /* 0x0C */ float Unknown0C;
     /* 0x10 */ int Unknown10;
-    /* 0x14 */ float Unknown14;
+    /* 0x14 */ int Unknown14; // checked: update reads it as an int
     /* 0x18 */ int Unknown18;
     /* 0x1C */ float Unknown1C;
     /* 0x20 */ float Unknown20;
-    /* 0x24 */ char Unknown24[0xC];
+    /* 0x24 */ float Unknown24; // with Unknown20 and 28, the axis the rider turns back about
+    /* 0x28 */ float Unknown28;
+    /* 0x2C */ char Unknown2C_[4];
 };
 
 class cUnknown7E0Control : virtual public cBoarder, public tUnknown7E0ControlState {
