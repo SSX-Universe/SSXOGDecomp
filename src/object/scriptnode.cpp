@@ -84,7 +84,6 @@ void func_00122E10(tInstanceRecord* inst, tScriptRider* rider, const tScriptPose
 
 INCLUDE_ASM("object/scriptnode", func_00122F48__11cScriptNode);
 #ifdef SKIP_ASM
-// 99.9%: one difference is left in the loop's last step.
 // Counts the delay down, then runs the script's commands until one has to wait or the script ends; then deletes the node.
 void cScriptNode::func_00122F48()
 {
@@ -104,8 +103,9 @@ void cScriptNode::func_00122F48()
         if (result == 0) {
             Unknown3C += reinterpret_cast<tScriptCommand*>(Script->Commands + Unknown3C)->Size;
             Unknown38++;
+            bool more = Unknown38 < Script->NumCommands;
             ASSERT(this);
-            if (Unknown38 < Script->NumCommands) {
+            if (more) {
                 return;
             }
             break;

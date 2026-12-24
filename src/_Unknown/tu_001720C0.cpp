@@ -1097,6 +1097,10 @@ struct tAudioLevels {
     char Unknown00000[0x8B6D8];
     float Volume;
 };
+static inline float& levelsVolume(void* audio)
+{
+    return reinterpret_cast<tAudioLevels*>(audio)->Volume;
+}
 #endif
 
 #ifdef SKIP_ASM
@@ -1109,18 +1113,18 @@ int cFE3DAudioPopup::func_001746E0(int buttons)
     int result = cFE3DPopup::func_001746E0(buttons);
     if (buttons & 0x18000C) {
         if (Unknown1C == item) {
-            if (Unknown1C == 0 || D_002C56E8->func_001FB050(Unknown1C + 1) != volume) {
+            if (Unknown1C == 0 || volume != D_002C56E8->func_001FB050(Unknown1C + 1)) {
                 D_002C56E8->func_001FB0E8(Unknown1C + 1);
             }
         }
         if (Unknown1C == 0) {
             D_002C56E8->func_00204108(*reinterpret_cast<int*>(reinterpret_cast<char*>(D_002C56E8) + 0x8B6D4));
         } else if (Unknown1C == 1) {
-            D_002C56E8->func_001FABC8(reinterpret_cast<tAudioLevels*>(D_002C56E8)->Volume);
+            D_002C56E8->func_001FABC8(levelsVolume(D_002C56E8));
         }
     }
     if (result) {
-        D_002C56E8->func_001FABC8(reinterpret_cast<tAudioLevels*>(D_002C56E8)->Volume);
+        D_002C56E8->func_001FABC8(levelsVolume(D_002C56E8));
     }
     return result;
 }

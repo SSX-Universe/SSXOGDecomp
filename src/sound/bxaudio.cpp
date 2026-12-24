@@ -1625,7 +1625,6 @@ void cBXAudio::Punch(cBoarder* puncher, cBoarder* victim)
 
 INCLUDE_ASM("sound/bxaudio", func_001FEDD0__8cBXAudioP8cBoarderP15tInstanceRecord);
 #ifdef SKIP_ASM
-// 99.5%: the sound position's address is set up in another register.
 // A rider hits an instance that has a collision sound.
 void cBXAudio::func_001FEDD0(cBoarder* rider, tInstanceRecord* inst)
 {
@@ -1635,8 +1634,7 @@ void cBXAudio::func_001FEDD0(cBoarder* rider, tInstanceRecord* inst)
     if (GetFocusRider() == rider) {
         func_001F2730(rider);
     }
-    const t4Vector* pos = &rider->Unknown140;
-    if (!CameraInRange(*pos, 45.0f)) {
+    if (!CameraInRange(rider->Unknown140, 45.0f)) {
         return;
     }
     if (!PlayHistoryExists(reinterpret_cast<int>(inst))) {
@@ -1645,7 +1643,7 @@ void cBXAudio::func_001FEDD0(cBoarder* rider, tInstanceRecord* inst)
         SFX_Begin(2, inst->UnknownF6 % 1000);
         OPTS_Vol(vol);
         OPTS_VolControl(&Unknown8B6E4);
-        OPTS_Position(pos);
+        OPTS_Position(&rider->Unknown140);
         OPTS_Viewport(GetClosestCamera(rider));
         OPTS_StaticPos();
         OPTS_Vanish(45.0f);
