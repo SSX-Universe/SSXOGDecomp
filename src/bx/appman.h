@@ -26,22 +26,23 @@ struct tAIUnknown64Entry {
     /* 0x80 */ int Unknown80;
 };
 
-// What the application keeps at 0x64 (unnamed): the list of the models' names. Size 0x634.
+// What the application keeps (unnamed): the list of the models' names. Size 0x638 (0x634 in SSX Tricky).
 class cAIUnknown64 {
 public:
     cAIUnknown64();
     ~cAIUnknown64();
-    void func_00186348();
-    int func_00186380(const char* name);
-    int func_00186268();
-    char* func_00186368(int index);
-    int func_001863F8(int value);
-    int func_00186440(int index);
+    void func_0018AD90();
+    int func_0018ADF0(const char* name);
+    int func_0018ACC8();
+    char* func_0018ADC8(int index);
+    int func_0018AE70(int value);
+    int func_0018AEA8(int index);
 
     /* 0x000 */ int Unknown000; // how many entries are filled in
     /* 0x004 */ tAIUnknown64Entry Unknown004[12];
+    /* 0x634 */ int Unknown634; // this game only; cleared with the count
 };
-const char* func_00186350(cAIUnknown64* list, int index);
+const char* func_0018ADA0(cAIUnknown64* list, int index);
 
 // The particle textures (unnamed; the application keeps it at 0x30, allocated as "EffectsLoader"). Size 0x98.
 class cUnknown1CAEF8 {

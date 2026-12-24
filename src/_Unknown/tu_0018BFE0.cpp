@@ -1,0 +1,57 @@
+#include "common.h"
+
+INCLUDE_ASM("_Unknown/tu_0018BFE0", func_0018BFE0);
+
+INCLUDE_ASM("_Unknown/tu_0018BFE0", func_0018C100);
+
+INCLUDE_ASM("_Unknown/tu_0018BFE0", func_0018C1A8);
+
+INCLUDE_ASM("_Unknown/tu_0018BFE0", func_0018C210);
+
+INCLUDE_ASM("_Unknown/tu_0018BFE0", func_0018C4A8);
+
+INCLUDE_ASM("_Unknown/tu_0018BFE0", func_0018C790);
+
+INCLUDE_ASM("_Unknown/tu_0018BFE0", func_0018C9E8);
+
+INCLUDE_ASM("_Unknown/tu_0018BFE0", func_0018CA88);
+
+INCLUDE_ASM("_Unknown/tu_0018BFE0", func_0018CC40);
+
+INCLUDE_ASM("_Unknown/tu_0018BFE0", func_0018CC90);
+
+INCLUDE_ASM("_Unknown/tu_0018BFE0", func_0018CCB0);
+
+INCLUDE_ASM("_Unknown/tu_0018BFE0", func_0018CF28);
+
+INCLUDE_ASM("_Unknown/tu_0018BFE0", func_0018CF30);
+
+INCLUDE_ASM("_Unknown/tu_0018BFE0", func_0018D000);
+
+INCLUDE_ASM("_Unknown/tu_0018BFE0", func_0018D048);
+
+INCLUDE_ASM("_Unknown/tu_0018BFE0", func_0018D0D0);
+
+INCLUDE_ASM("_Unknown/tu_0018BFE0", func_0018D378);
+
+INCLUDE_ASM("_Unknown/tu_0018BFE0", func_0018D450);
+
+INCLUDE_ASM("_Unknown/tu_0018BFE0", func_0018D470);
+
+INCLUDE_ASM("_Unknown/tu_0018BFE0", func_0018D690);
+
+INCLUDE_ASM("_Unknown/tu_0018BFE0", func_0018D778);
+
+INCLUDE_ASM("_Unknown/tu_0018BFE0", func_0018D780);
+
+INCLUDE_ASM("_Unknown/tu_0018BFE0", func_0018D850);
+
+INCLUDE_ASM("_Unknown/tu_0018BFE0", func_0018D918);
+
+INCLUDE_ASM("_Unknown/tu_0018BFE0", func_0018D998);
+
+INCLUDE_ASM("_Unknown/tu_0018BFE0", func_0018DA60);
+
+INCLUDE_ASM("_Unknown/tu_0018BFE0", func_0018DB00);
+
+INCLUDE_ASM("_Unknown/tu_0018BFE0", func_0018DB98__FPCce);
