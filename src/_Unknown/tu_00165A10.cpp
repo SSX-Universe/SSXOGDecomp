@@ -114,10 +114,10 @@ float func_00165B08(float from, float to)
 
 INCLUDE_ASM("_Unknown/tu_00165A10", func_00165B28__Fii);
 #ifdef SKIP_ASM
-// 98%: retail converts into $f1 (we get $f2) and adds the two in the other order.
+// 99.0%: retail converts into $f1, ours into $f2.
 int func_00165B28(int from, int to)
 {
-    return from + EA::Math::floatToInt((to - from) * D_002C5B80 / D_002C5B84);
+    return EA::Math::floatToInt((to - from) * D_002C5B80 / D_002C5B84) + from;
 }
 #endif
 

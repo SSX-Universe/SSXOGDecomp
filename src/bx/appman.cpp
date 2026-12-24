@@ -887,7 +887,6 @@ void cApplication::func_00185178()
 
 INCLUDE_ASM("bx/appman", func_001851A8__14cUnknown184250i);
 #ifdef SKIP_ASM
-// 98.1%: the choice between states 3 and 0xC is built in another register
 void cUnknown184250::func_001851A8(int state)
 {
     State = state;
@@ -903,7 +902,11 @@ void cUnknown184250::func_001851A8(int state)
     case 2: {
         cPS2MemCard* card = &Card;
         if (card->IsAvailable(card->Device)) {
-            func_001851A8(card->IsFormatted(card->Device) ? 3 : 0xC);
+            if (card->IsFormatted(card->Device)) {
+                func_001851A8(3);
+            } else {
+                func_001851A8(0xC);
+            }
         } else {
             func_001851A8(0x11);
         }
