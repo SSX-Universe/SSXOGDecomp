@@ -38,9 +38,9 @@ cPS2Device::cPS2Device(int port, int slot, int a, int b)
     Slot = slot;
     Unknown54 = a;
     Unknown58 = b;
-    MotorsChanged = 1;
     Unknown14 = 32768.0f;
     Unknown04 = 0;
+    MotorsChanged = 1;
     Unknown40 = 0;
     Unknown44 = 1;
     Unknown48 = 0;

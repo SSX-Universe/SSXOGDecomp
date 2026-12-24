@@ -370,17 +370,16 @@ void cUnknown2913B0::func_001C4D88(int index)
 }
 #endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001C4DD8);
+INCLUDE_ASM("render/ps2graphicsman", func_001C4DD8__14cUnknown2913B0iRC5tARGB);
 #ifdef SKIP_ASM
-// A free function here: ai/boarderrender's declaration of the member has one argument.
-extern "C" void func_001C4DD8(cUnknown2913B0* graphics, int textureId, const tARGB& colour)
+void cUnknown2913B0::func_001C4DD8(int textureId, const tARGB& colour)
 {
-    unsigned long* start = graphics->VifPtr;
+    unsigned long* start = VifPtr;
     D_00295E90.func_0011ECD8(textureId, 1);
-    graphics->TexMan->AddClearPacket(textureId, colour, graphics->VifPtr);
-    unsigned long* end = graphics->VifPtr;
-    graphics->VifPtr = end + 2;
-    graphics->Unknown08->func_001D39E8(start, end, 1);
+    TexMan->AddClearPacket(textureId, colour, VifPtr);
+    unsigned long* end = VifPtr;
+    VifPtr = end + 2;
+    Unknown08->func_001D39E8(start, end, 1);
 }
 #endif
 
@@ -748,13 +747,13 @@ void cUnknown2913B0::func_001CB3D8()
 
 INCLUDE_ASM("render/ps2graphicsman", func_001CB4E8__14cUnknown2913B0);
 #ifdef SKIP_ASM
-// 92%: retail reaches the second array from this, ours keeps its base in a register of its own.
+// 99.7%: the operands of the second array's address are added in the other order
 bool cUnknown2913B0::func_001CB4E8()
 {
     bool result = false;
     if (D_002852F8.Unknown730) {
         for (int i = 0; i < 2; i++) {
-            if (Unknown14B8[Unknown1468][i] > 0 || Unknown3CD0[Unknown1468][i][0]) {
+            if (Unknown14B8[Unknown1468][i] > 0 || *Unknown3CD0[Unknown1468][i]) {
                 result = true;
                 break;
             }

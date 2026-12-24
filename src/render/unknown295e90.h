@@ -97,6 +97,8 @@ public:
     int func_001C4EC8(int textureId); // and height
     // What ai/boarderrender's copies of the inline forwarders call.
     void func_001C4D88(int index);
+    void func_001C4DD8(int textureId, const tARGB& colour); // clears a frame texture to a colour
+    // The same function as ai/boarderrender's forwarder still declares it (its arguments pass straight through).
     void func_001C4DD8(int index);
     void func_001C4F28(unsigned long* start, unsigned long* end, int linked); // queues a DMA packet
     void func_001C51E8(int value, int one);
