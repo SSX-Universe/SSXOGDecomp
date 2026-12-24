@@ -91,8 +91,8 @@ public:
     /* 0x0A0 */ cComputer* Unknown9C[6];
     /* 0x0B8 */ void* UnknownB4[4];
     /* 0x0C8 */ cBoarder* Boarders[6]; // the riders, Unknown88 of them
-    /* 0x0E0 */ int UnknownDC;
-    /* 0x0E4 */ int UnknownE0;
+    /* 0x0E0 */ bool UnknownDC;
+    /* 0x0E4 */ bool UnknownE0;
     /* 0x0E8 */ int UnknownE4[6];
     /* 0x100 */ cAsyncBigFile AsyncFile0;
     /* 0x114 */ cAsyncBigFile AsyncFile1;

@@ -208,9 +208,9 @@ void cBoarder::func_00116A88(int flag)
 #endif
 #endif
 
-INCLUDE_ASM("ai/boarder", func_00104FA8);
+INCLUDE_ASM("ai/boarder", func_00104FA8__8cBoarder);
 
-INCLUDE_ASM("ai/boarder", func_00105050);
+INCLUDE_ASM("ai/boarder", func_00105050__8cBoarderiP15tAIUnknownEntry);
 
 INCLUDE_ASM("ai/boarder", func_001050F0__8cBoarder);
 #if 0 // SSX Tricky's source: does not compile against this game's headers yet
@@ -1458,7 +1458,7 @@ void cBoarder::func_00107AF0(int flag)
 }
 #endif
 
-INCLUDE_ASM("ai/boarder", func_00107BC8);
+INCLUDE_ASM("ai/boarder", func_00107BC8__8cBoarderi);
 
 INCLUDE_ASM("ai/boarder", func_00107C60__8cBoarder);
 #ifdef SKIP_ASM
@@ -1561,7 +1561,7 @@ void cBoarder::func_00107CB0(float amount)
 }
 #endif
 
-INCLUDE_ASM("ai/boarder", func_00107DB8);
+INCLUDE_ASM("ai/boarder", func_00107DB8__8cBoarder);
 
 INCLUDE_ASM("ai/boarder", __15cBoarderHandleris);
 
