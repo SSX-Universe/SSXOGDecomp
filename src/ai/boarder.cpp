@@ -349,7 +349,6 @@ tPatchRecord* func_00223790(cObjUnknown346488* table, int section, int node, int
 extern int D_0027E248[][3][15];
 unsigned int func_002109E0();
 extern "C" void func_00104978(cBoarder* rider);
-extern "C" void func_0010E6D8(cBoarder* rider);
 extern "C" {
 void func_0014C020(void* player, float value);
 void func_0014C0F0(void* player);
@@ -780,7 +779,7 @@ void cBoarder::update()
         cGame* current = D_002852F8.getGame();
         int state = current->Unknown1C->CurrentAIState;
         if (state != 1 && state != 5) {
-            func_0010E6D8(this);
+            func_0010E6D8();
         }
         func_00113040();
     }

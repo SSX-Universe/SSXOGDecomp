@@ -24,8 +24,6 @@
 #endif
 
 #ifdef SKIP_ASM
-void func_00110148(cBoarder* rider) asm("func_00110148");
-void func_0010F4D8(cBoarder* rider) asm("func_0010F4D8");
 extern "C" float func_001377D0(cAIUnknown5820* scoring, int which, bool fakie, bool steep);
 
 // The surface's record (descriptive name); the assert leaves a lone sltiu.
@@ -97,8 +95,8 @@ void cAirMotion::resolve()
         }
     }
     if (inAir) {
-        func_00110148(this);
-        func_0010F4D8(this);
+        func_00110148();
+        func_0010F4D8();
         Unknown470.setSphMask(0xCF);
         cWorldBoarder test(&Unknown470, false);
         float hit = func_0021E000(&D_00299CC8, &test, &info, 0);

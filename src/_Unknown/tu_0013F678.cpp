@@ -32,9 +32,6 @@ void cGroundMotion::gainFocus(int previous)
 #endif
 
 #ifdef SKIP_ASM
-void func_00110148(cBoarder* rider) asm("func_00110148");
-void func_0010F4D8(cBoarder* rider) asm("func_0010F4D8");
-int func_00110940(cBoarder* rider) asm("func_00110940");
 float func_00218328(float angle);
 
 
@@ -299,7 +296,7 @@ void cGroundMotion::resolve()
         func_001129E8(Unknown2A0, angle * rate);
     }
     Unknown470.setSphMask(D_0031D300);
-    int hit = func_00110940(this);
+    int hit = func_00110940();
     Unknown470.setSphMask(0xFFFFFFFF);
     bool onGround = func_001125E8();
 
@@ -353,8 +350,8 @@ void cGroundMotion::resolve()
         Unknown08 -= 6.2831855f;
     }
     Unknown1CC = amount * 7.5f * func_00218328(Unknown08);
-    func_00110148(this);
-    func_0010F4D8(this);
+    func_00110148();
+    func_0010F4D8();
 }
 #endif
 
