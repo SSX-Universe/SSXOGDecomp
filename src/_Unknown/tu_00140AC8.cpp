@@ -50,8 +50,14 @@ void cRailSlideMotion::gainFocus(int previous)
 
 INCLUDE_ASM("_Unknown/tu_00140AC8", resolve__16cRailSlideMotion);
 #ifdef SKIP_ASM
-// 95.6% (16 bytes short): retail keeps the "on the rail" flag in s4 and the quaternion's address in s3 (ours keeps
-// no address), and a few float registers differ.
+// 99.2% (4 bytes short): only float registers differ (the reach and grip values, one product, the sine's argument).
+// Descriptive name: makes it no rotation; in line, as math/quat.h's identity() is with this unit's copy.
+static inline tquat& identityRotation(tquat& q)
+{
+    q.func_0010E158(1.0f, 0.0f, 0.0f, 0.0f);
+    return q;
+}
+
 // Moves the rider one frame along the rail: keeps him on it, pushes him along and balances him, or lets him off.
 void cRailSlideMotion::resolve()
 {
@@ -122,8 +128,7 @@ void cRailSlideMotion::resolve()
             func_00218128(side * 0.261799395f / cRailSlideMotionState::Unknown08, &sine, &cosine);
             t4Vector normal;
             if (!steep) {
-                t4Vector up = t4Vector(0.0f, 0.0f, 1.0f, 0.0f);
-                normal = !(up - info.Inorm * info.Inorm.Vector.Z);
+                normal = !(t4Vector(0.0f, 0.0f, 1.0f, 0.0f) - info.Inorm * info.Inorm.Vector.Z);
                 if (normal * Unknown1A0 < 0.0f) {
                     normal *= -1.0f;
                 }
@@ -136,9 +141,10 @@ void cRailSlideMotion::resolve()
             t4Vector across = normal % info.Inorm;
             t4Vector facing = normal * cosine + across * sine;
             tquat rotation;
-            rotation.func_0010E158(1.0f, 0.0f, 0.0f, 0.0f);
+            identityRotation(rotation);
             rotation.prerotateto(t4Vector(0.0f, 0.0f, 1.0f, 0.0f), facing);
-            rotation.prerotateto(rotation.xform(t4Vector(0.0f, 1.0f, 0.0f, 0.0f)), info.Inorm);
+            t4Vector ahead(0.0f, 1.0f, 0.0f, 0.0f);
+            rotation.prerotateto(rotation.xform(ahead), info.Inorm);
             Unknown170 = func_00217F58(Unknown170, rotation, 1.0f / 12.0f);
             func_00112BD8();
         } else {

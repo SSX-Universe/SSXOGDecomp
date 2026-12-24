@@ -197,7 +197,7 @@ INCLUDE_ASM("_Unknown/tu_001110F0", func_00111670__8cBoarderii);
 // Runs the grab trick held on the pad: starts its clip, holds it, lets it go and scores it. Returns whether the clip
 // of a trick is still playing.
 // behaviour_diff: retail tests the clip types 0xF and 0x10 one after the other, ours as a range; same behaviour.
-int cBoarder::func_00111670(int hold, int trick)
+bool cBoarder::func_00111670(int hold, int trick)
 {
     if (Unknown1E8 == 3) {
         if (!(0.0f < Unknown150.Vector.Z)) {

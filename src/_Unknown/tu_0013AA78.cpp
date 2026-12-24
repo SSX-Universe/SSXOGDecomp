@@ -25,11 +25,34 @@ struct tSpinCmdView {
     int Flip : 6;
     int SpinButtons : 2;
     int FlipButtons : 2;
+    // Single bits as ints: retail shifts them out of the word with an arithmetic shift, as the cruise flags.
+    int getUnknown9() const { return (*reinterpret_cast<const int*>(this) >> 9) & 1; }
+    int getUnknown11() const { return (*reinterpret_cast<const int*>(this) >> 11) & 1; }
     float getSpin() const { return Spin / 31.0f; }
     float getFlip() const { return Flip / 31.0f; }
 };
 
 extern "C" void func_0013C838(cUnknown7E0Control* control, const tControlCmd& cmd, int active);
+
+// Descriptive name: keeps the pair of ends at least the limit from zero, on the side the first is on.
+static inline void keepTurning(float& high, float& low, float limit)
+{
+    if (high < 0.0f) {
+        if (-limit < low) {
+            low = -limit;
+            if (-limit < high) {
+                high = -limit;
+            }
+        }
+    } else {
+        if (high < limit) {
+            high = limit;
+            if (low < limit) {
+                low = limit;
+            }
+        }
+    }
+}
 
 // Descriptive name: the angle of the vector (x, y), from fATan.
 static inline float arcTangent(float y, float x)
@@ -284,7 +307,7 @@ void cSpinControl::gainFocus(int previous)
 
 INCLUDE_ASM("_Unknown/tu_0013AA78", update__12cSpinControlRC11tControlCmd);
 #ifdef SKIP_ASM
-// 96.0% (12 bytes long): a few saved registers and the order of the loads round the two sticks and the decay differ.
+// 99.4% (4 bytes long): float registers in floatToInt and in the decay of the four ends, whose last two stores are swapped.
 // Spins and flips the rider by the sticks, and brings him round to land when they are let go.
 void cSpinControl::update(const tControlCmd& cmd)
 {
@@ -296,7 +319,7 @@ void cSpinControl::update(const tControlCmd& cmd)
                           (time / (Unknown57B0.getUnknown08() + Unknown57B0.getUnknown4C())) * 0.5f,
                       &sine, &cosine);
         tquat turn(cosine, sine * Unknown40.Vector.X, sine * Unknown40.Vector.Y, sine * Unknown40.Vector.Z);
-        Unknown170 = func_0012F0F8(Unknown170, turn);
+        Unknown170 *= turn;
         func_00112BD8();
     }
     Unknown1D0 += Unknown76C * time;
@@ -405,36 +428,8 @@ void cSpinControl::update(const tControlCmd& cmd)
     cSpinControlState::Unknown14 *= decay;
     cSpinControlState::Unknown24 *= decay;
     cSpinControlState::Unknown20 *= decay;
-    if (cSpinControlState::Unknown18 < 0.0f) {
-        if (-cSpinControlState::Unknown1C < cSpinControlState::Unknown14) {
-            cSpinControlState::Unknown14 = -cSpinControlState::Unknown1C;
-            if (-cSpinControlState::Unknown1C < cSpinControlState::Unknown18) {
-                cSpinControlState::Unknown18 = -cSpinControlState::Unknown1C;
-            }
-        }
-    } else {
-        if (cSpinControlState::Unknown18 < cSpinControlState::Unknown1C) {
-            cSpinControlState::Unknown18 = cSpinControlState::Unknown1C;
-            if (cSpinControlState::Unknown14 < cSpinControlState::Unknown1C) {
-                cSpinControlState::Unknown14 = cSpinControlState::Unknown1C;
-            }
-        }
-    }
-    if (cSpinControlState::Unknown24 < 0.0f) {
-        if (-Unknown28 < cSpinControlState::Unknown20) {
-            cSpinControlState::Unknown20 = -Unknown28;
-            if (-Unknown28 < cSpinControlState::Unknown24) {
-                cSpinControlState::Unknown24 = -Unknown28;
-            }
-        }
-    } else {
-        if (cSpinControlState::Unknown24 < Unknown28) {
-            cSpinControlState::Unknown24 = Unknown28;
-            if (cSpinControlState::Unknown20 < Unknown28) {
-                cSpinControlState::Unknown20 = Unknown28;
-            }
-        }
-    }
+    keepTurning(cSpinControlState::Unknown18, cSpinControlState::Unknown14, cSpinControlState::Unknown1C);
+    keepTurning(cSpinControlState::Unknown24, cSpinControlState::Unknown20, Unknown28);
     Unknown76C = bracket(cSpinControlState::Unknown18, Unknown76C, cSpinControlState::Unknown14);
     Unknown770 = bracket(cSpinControlState::Unknown24, Unknown770, cSpinControlState::Unknown20);
 
@@ -462,7 +457,7 @@ void cSpinControl::update(const tControlCmd& cmd)
         }
         // fall through
     case 1:
-        if (func_00111670(stick.Unknown9, stick.Unknown0)) {
+        if (func_00111670(stick.getUnknown9(), stick.Unknown0)) {
             Unknown1F0.clear();
         }
         break;
@@ -590,8 +585,8 @@ void cUnknown7E0Control::gainFocus(int previous)
 
 INCLUDE_ASM("_Unknown/tu_0013AA78", update__18cUnknown7E0ControlRC11tControlCmd);
 #ifdef SKIP_ASM
-// 92.4% (8 bytes long): retail keeps the command, the two flags and `this` in other saved registers, its two atan2
-// copies and the stick tests branch a little differently, and the clamp of the turn back is laid out another way.
+// 95.5% (20 bytes long): the heading offset is picked in another order, the stick values are read with other registers
+// and branches, and the float registers differ from there on.
 // Holds the rider's pose while the sticks move him, starts a flip or a spin from it and turns him back.
 void cUnknown7E0Control::update(const tControlCmd& cmd)
 {
@@ -631,9 +626,9 @@ void cUnknown7E0Control::update(const tControlCmd& cmd)
     }
 
     bool moving = cmd.NaturalAirCmd.getUnknown14() != 0.0f || cmd.NaturalAirCmd.getUnknown20() != 0.0f;
-    bool free = !func_00111670(stick.Unknown9, stick.Unknown0);
+    bool free = !func_00111670(stick.getUnknown9(), stick.Unknown0);
     if (free) {
-        func_00111AF8(stick.Unknown11, (*reinterpret_cast<const int*>(&cmd) >> 12) & 1);
+        func_00111AF8(stick.getUnknown11(), (*reinterpret_cast<const int*>(&cmd) >> 12) & 1);
         if (tUnknown7E0ControlState::Unknown10) {
             if (moving) {
                 func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x51, 0, 5);
@@ -673,8 +668,8 @@ void cUnknown7E0Control::update(const tControlCmd& cmd)
             if (Unknown1B4) {
                 flip = -flip;
             }
-            Unknown5AE0->Unknown770 = flip;
             Unknown5AE0->Unknown76C = spin;
+            Unknown5AE0->Unknown770 = flip;
             Unknown5AE0->cSpinControl::Unknown50 = 1;
 
             if (Unknown1B4) {
@@ -711,7 +706,7 @@ void cUnknown7E0Control::update(const tControlCmd& cmd)
         func_00218128(step * 0.5f, &sine, &cosine);
         tquat turn(cosine, sine * tUnknown7E0ControlState::Unknown20, sine * tUnknown7E0ControlState::Unknown24,
                    sine * tUnknown7E0ControlState::Unknown28);
-        Unknown170 = func_0012F0F8(Unknown170, turn);
+        Unknown170 *= turn;
         func_00112BD8();
         tUnknown7E0ControlState::Unknown1C -= step;
         Unknown1F0.clear();
