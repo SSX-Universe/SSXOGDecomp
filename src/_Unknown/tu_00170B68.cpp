@@ -1,3 +1,5 @@
+// The movie player ("mpegbuff", "streambuff") and the character select screen (cFE3DCharSelScreen, "CharSel",
+// "3DCharObj", vtable 0x2B08B0). SSX Tricky's fe3dstates_character by role.
 #include "common.h"
 #ifdef SKIP_ASM
 #include "ui/overlaycolours.h"

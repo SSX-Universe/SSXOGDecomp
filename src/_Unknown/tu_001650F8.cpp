@@ -1,3 +1,5 @@
+// Small helper classes (empty destructors, a 0x7C-byte copy); no screen strings or vtables, so what they hold is
+// not known.
 #include "common.h"
 #ifdef SKIP_ASM
 #include "ui/overlaycolours.h"

@@ -1,3 +1,5 @@
+// Three cBxObjNode subclasses (12-slot vtables 0x2AFEA8, 0x2AFF10, 0x2AFF78) and int accessors (not a menu).
+// Evidence: vtables.
 #include "common.h"
 #ifdef SKIP_ASM
 #include "ui/overlaycolours.h"

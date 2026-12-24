@@ -1,9 +1,12 @@
+// The memory card screen: a 26-slot vtable (0x2B0358) over cMCOverlayManager, allocated as "FEMCOverlay". SSX
+// Tricky's fe/fe3dstatemcoverlay (cFEStateMCOverlay) by role and slot order.
 #include "common.h"
 #ifdef SKIP_ASM
 #include "ui/overlaycolours.h"
 #include "render/unknown295e90.h"
 #include "sound/bxaudio.h"
 #include "main/memcard.h"
+#include "fe/fe3dscreen.h"
 #endif
 
 INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016AD28);
@@ -24,14 +27,14 @@ INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016AEF8);
 
 INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016AF18);
 
-INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016AF90__Fv);
+INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016AF90__14cFE3DMCOverlay);
 #ifdef SKIP_ASM
-void func_0016AF90()
+void cFE3DMCOverlay::func_0016AF90()
 {
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016AF98);
+INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016AF98__14cFE3DMCOverlayi);
 
 INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016AFD8);
 

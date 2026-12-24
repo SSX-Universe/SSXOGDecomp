@@ -1,3 +1,5 @@
+// The load screen ("Loading...") and the flipbook screen (trick book, "%2d OF 50 TRICKS COMPLETED"). SSX
+// Tricky's cFE3DStateTrickBook by role.
 #include "common.h"
 #ifdef SKIP_ASM
 #include "ui/overlaycolours.h"

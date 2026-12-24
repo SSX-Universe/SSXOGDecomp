@@ -1,3 +1,5 @@
+// Camera director (not a menu): picks between CamCamera, CamScene, CamAnimation and CamRegion ("replay cam",
+// "chase near", "chase far", "manual target", the riders' names). Evidence: strings, calls.
 #include "common.h"
 
 INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015AA48);

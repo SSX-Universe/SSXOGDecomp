@@ -1,3 +1,4 @@
+// cPS2Device (9-slot vtable 0x2B3358; input, not a menu). Evidence: its constructor's name and vtable.
 #include "common.h"
 
 INCLUDE_ASM("_Unknown/tu_00182A48", __10cPS2Deviceiiii);

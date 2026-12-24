@@ -325,6 +325,9 @@ public:
     void func_00218FA0(int value);
     void func_00218FB0(int numVertices, const tBxVertex* vertices, int unknown);
     void func_001CF308(int textureId, int context); // render/ps2graphicsman's copy of SetTexture
+    // _Unknown/tu_001720C0's copies of the view setters.
+    void func_00176FA0(float fov, float zNear, float zFar);
+    void func_00176FF8(float x, float y, float w, float h);
     // visualfx/snowfall's copies of SetTexture, func_0011ED28, two more forwarders and the snow box draw.
     void func_001C27E8(int textureId, int context);
     void func_001C2808(int value, int value2, float f);

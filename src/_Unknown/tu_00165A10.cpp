@@ -1,3 +1,6 @@
+// The front-end module: loads the front end's fonts and data and makes the screens by name ("FE3DStartScreen"
+// ... "FE3DLoadScreen"). Evidence: strings, the screen factory 0x167648. Role of SSX Tricky's fe/fe3dscene
+// (cFE3D); no code match.
 #include "common.h"
 #ifdef SKIP_ASM
 #include "ui/overlaycolours.h"
