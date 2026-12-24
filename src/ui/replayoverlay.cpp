@@ -95,6 +95,9 @@ int func_0023B924(const void* data, int size);
 }
 void func_00188F68(cGame* game);
 void func_0015F700(int a, int b);
+void func_0015FAE0(float* a, float* b, float* c, float* d, int* rider);
+extern char D_002C5388[];
+extern char D_002C5390[];
 // Descriptive name: the part of a picture's record this unit reads.
 struct tUnknownPicture {
     char Unknown00[0xC];
@@ -131,6 +134,11 @@ static inline void setViewIfLive(cReplay* replay, int view) // descriptive name 
     if (!replay->Loaded) {
         replay->Unknown1C = view;
     }
+}
+// Descriptive name: a text of the application's table.
+static inline const unsigned short* appText(int id)
+{
+    return func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), id);
 }
 static inline cPadDevice* padOf(const void* player)
 {
@@ -605,14 +613,14 @@ void cReplayControlOverlay::func_001B7180(int arg)
         UnknownF8 = 360.0f;
         Target = 0;
     }
-    *reinterpret_cast<int*>(Unknown0FC) = 0;
+    Unknown0FC = 0.0f;
     Unknown42C = 0;
     Unknown428 = 0;
     Unknown3FC = 0;
     Unknown404 = 0;
-    *reinterpret_cast<float*>(Unknown0FC + 4) = 640.0f;
-    *reinterpret_cast<float*>(Unknown0FC + 8) = 640.0f;
-    *reinterpret_cast<float*>(Unknown0FC + 0x10) = 320.0f;
+    Unknown100 = 640.0f;
+    Unknown104 = 640.0f;
+    Unknown10C = 320.0f;
     func_001E2570();
 }
 #endif
@@ -675,9 +683,198 @@ void cReplayControlOverlay::func_001B7178(int arg)
 }
 #endif
 
-INCLUDE_ASM("ui/replayoverlay", func_001E2688);
+INCLUDE_ASM("ui/replayoverlay", func_001B7198__21cReplayControlOverlay);
+#ifdef SKIP_ASM
+// 99.7%: an alignment nop.
+// Draws the panel: its backdrop, the recording's indicator, the buttons' pictures and then the panel's contents.
+void cReplayControlOverlay::func_001B7198()
+{
+    if (Unknown428) {
+        return;
+    }
+    D_00295E90.func_0011ED48(3);
+    D_00295E90.func_0011ECF8(1);
+    D_00295E90.func_0011ED38(0);
+    tARGB shadow(0.35f, 1.0f, 1.0f, 1.0f);
+    tARGB white(1.0f, 1.0f, 1.0f, 1.0f);
+    tARGB red(1.0f, 1.0f, 0.0f, 0.0f);
+    tARGB green(1.0f, 0.0f, 1.0f, 0.0f);
+    tARGB yellow(1.0f, 1.0f, 0.8784314f, 0.13725491f);
+    if (Unknown42C) {
+        shadow = tARGB(0.25f, 0.4f, 0.4f, 0.4f);
+        white = tARGB(0.5f, 0.4f, 0.4f, 0.4f);
+        red = tARGB(1.0f, 0.4f, 0.0f, 0.0f);
+        green = tARGB(1.0f, 0.0f, 0.4f, 0.0f);
+        yellow = tARGB(1.0f, 0.4f, 0.4f, 0.0f);
+    }
+    if (Moving || Target) {
+        D_00295E90.func_0011ED18(0xA);
+        if (Unknown42C) {
+            D_00295E90.func_0011ECD8(-1, 1);
+            D_0028AD30.setColour(0.8f, 0.1f, 0.1f, 0.1f);
+            D_0028AD30.func_0019F6D8(0.0f, 0.0f, 640.0f, 480.0f);
+        } else {
+            D_00295E90.func_0011ECD8(-1, 1);
+            D_0028AD30.setColour(0.7f, 0.1f, 0.1f, 0.1f);
+            D_0028AD30.func_0019F6D8(Unknown0FC, UnknownF0, Unknown104, 480.0f - UnknownF0);
+        }
+        D_00295E90.func_0011ED18(0xB);
+        D_0028AD30.setColour(1.0f, 1.0f, 1.0f, 1.0f);
+        func_001A90B8(this, 0x4E, 0, Unknown0FC, UnknownF0, Unknown104, 480.0f - UnknownF0);
+        D_00295E90.func_0011ED18(0xC);
+        D_00295E90.func_0011ECD8(-1, 1);
+        D_0028AD30.setColour(1.0f, 0.0f, 0.0f, 0.0f);
+        D_0028AD30.func_0019F6D8(Unknown0FC, UnknownF0 - 12.0f, Unknown104, 24.0f);
+    }
+    D_00295E90.func_0011ED18(0xD);
+    if (Unknown430) {
+        D_0028AD30.setColour(1.0f, 0.0f, 0.0f, 0.0f);
+        func_001A90B8(this, 0x52, 0x20, Unknown0FC + Unknown104 - 100.0f, UnknownF0 - 32.0f, 0.5f, 0.5f);
+        if (Unknown400 < 30) {
+            D_0028AD30.func_00176E38(red);
+            func_001A90B8(this, 0x6C, 0x20, Unknown0FC + Unknown104 - 99.0f, UnknownF0 - 32.0f, 0.67f, 0.67f);
+        }
+    }
+    if (!Moving && !(Target == Unknown41C && Unknown438)) {
+        D_0028AD30.func_00176E38(white);
+        func_001A90B8(this, 0x74, 0x20, Unknown0FC + 45.0f, UnknownF0 - 43.0f, 1.0f, 1.0f);
+        D_00295E90.func_0011ED18(0xE);
+        D_0028AD30.func_00176E38(shadow);
+        func_001A90B8(this, 0x60, 0x20, Unknown0FC + 46.0f, UnknownF0 - 43.0f, 1.0f, 1.0f);
+        D_00295E90.func_0011ED18(0xF);
+        if (Target == Unknown41C) {
+            D_0028AD30.func_00176E38(yellow);
+            func_001A90B8(this, 0x71, 0x20, Unknown0FC + 45.0f, UnknownF0 - 18.0f, 1.0f, 1.0f);
+            D_0028AD30.func_00176E38(white);
+            func_001A90B8(this, 0x7B, 0x20, Unknown0FC + 46.0f, UnknownF0 - 33.0f, 1.0f, 1.0f);
+        } else {
+            D_0028AD30.func_00176E38(yellow);
+            func_001A90B8(this, 0x70, 0x20, Unknown0FC + 45.0f, UnknownF0 - 68.0f, 1.0f, 1.0f);
+            D_0028AD30.func_00176E38(white);
+            func_001A90B8(this, 0x7A, 0x20, Unknown0FC + 45.0f, UnknownF0 - 52.0f, 1.0f, 1.0f);
+        }
+    }
+    D_00295E90.func_0011ED18(0xD);
+    if (Unknown438) {
+        func_001E3C80();
+        func_001E3360();
+        func_001E2D58();
+        func_001E4B18();
+    } else {
+        func_001E2D58();
+        func_001E4508();
+    }
+    D_00295E90.func_0011ED38(1);
+}
+#endif
 
-INCLUDE_ASM("ui/replayoverlay", func_001E2D58);
+INCLUDE_ASM("ui/replayoverlay", func_001E2D58__21cReplayControlOverlay);
+#ifdef SKIP_ASM
+// 92.4%: registers, and the settings' rider name is addressed in one step.
+// The panel's texts: the title, the camera's and the rider's names, the message and the prompts.
+void cReplayControlOverlay::func_001E2D58()
+{
+    float alpha = 1.0f;
+    if (Unknown42C) {
+        alpha = 0.5f;
+    }
+    D_00295E90.func_0011ED48(3);
+    tARGB white(1.0f, 1.0f, 1.0f, 1.0f);
+    tARGB yellow(1.0f, 1.0f, 0.8784314f, 0.13725491f);
+    if (Unknown42C) {
+        white = tARGB(0.5f, 0.4f, 0.4f, 0.4f);
+        yellow = tARGB(0.5f, 0.4f, 0.4f, 0.0f);
+    }
+    D_0028AD30.func_00176E38(white);
+    Unknown0EC->func_001A1578(1.2f, 20.0f, 20.0f, Unknown368);
+    if (Moving || Target) {
+        int text;
+        switch (func_0015F828()) {
+        case 1:
+            text = 0xD8;
+            break;
+        case 2:
+            text = 0xD9;
+            break;
+        case 8:
+            text = 0xDA;
+            break;
+        case 5:
+            text = 0xCF;
+            break;
+        case 6:
+            text = 0xD0;
+            break;
+        case 3:
+            text = 0xD1;
+            break;
+        case 7:
+            text = 0xD2;
+            break;
+        case 10:
+            text = -1;
+            break;
+        default:
+            text = 0xD3;
+            break;
+        }
+        D_0028AD30.func_00176E38(white);
+        float x = Unknown0FC + 20.0f;
+        float y = UnknownF0 - 10.0f;
+        if (text == -1) {
+            Unknown0EC->textExtent(D_002C5388, 0, 1.0f);
+            Unknown0EC->text(x, y, D_002C5388);
+        } else {
+            Unknown0EC->textExtent(appText(text), 0, 1.0f);
+            Unknown0EC->text(x, y, appText(text));
+        }
+        float a;
+        float b;
+        float c;
+        float d;
+        int rider = 0;
+        func_0015FAE0(&a, &b, &c, &d, &rider);
+        ASSERT(rider >= 0 && rider < reinterpret_cast<tAIPlayersView*>(D_002852F8.getGame()->Unknown1C)->Unknown8C);
+        const char* name = reinterpret_cast<const char*>(&D_0027A598) + rider * 0x68 + 0x1280;
+        float right = Unknown100 - 36.0f;
+        Unknown0EC->text(right - Unknown0EC->textExtent(name, 0, 1.0f), y, name);
+    }
+    if (Unknown430) {
+        D_0028AD30.setColour(1.0f, 1.0f, 0.0f, 0.0f);
+        D_002852F8.getGame()->TitleFont->func_001A1260(Unknown0FC + Unknown104 - 80.0f, UnknownF0 - 38.0f, D_002C5390);
+    }
+    if (Unknown408 > 0.0f) {
+        D_0028AD30.setColour(Unknown408, 1.0f, 0.0f, 0.0f);
+        float width = Unknown0EC->textExtent(appText(Unknown410), 0, 1.0f);
+        float x = Unknown0FC + (Unknown100 - Unknown0FC) * 0.5f - width * 0.5f;
+        float y = UnknownF0 - 42.0f;
+        Unknown0EC->text(x, y, appText(Unknown410));
+    }
+    if (!Moving) {
+        D_0028AD30.func_00176E38(white);
+        if (Target == Unknown41C) {
+            if (!Unknown438) {
+                float x = Unknown0FC + 70.0f;
+                float y = UnknownF0 - 39.0f;
+                Unknown0EC->func_001A1368(x, y, appText(0xD5));
+            }
+        } else {
+            float x = Unknown0FC + 70.0f;
+            float y = UnknownF0 - 39.0f;
+            Unknown0EC->func_001A1368(x, y, appText(0xD4));
+        }
+    }
+    if (D_002852F8.getGame()->Unknown40->isEndOfPlayback()) {
+        cFont* font = D_002852F8.getGame()->MenuFont;
+        float width = font->textExtent(appText(0xE0), 0, 1.0f);
+        D_0028AD30.setColour(alpha, 1.0f, 1.0f, 1.0f);
+        float x = 320.0f - width * 0.5f;
+        float y = UnknownF0 - 60.0f;
+        font = D_002852F8.getGame()->MenuFont;
+        font->func_001A1368(x, y, appText(0xE0));
+    }
+}
+#endif
 
 INCLUDE_ASM("ui/replayoverlay", func_001E3360__21cReplayControlOverlay);
 #ifdef SKIP_ASM
@@ -728,9 +925,9 @@ void cReplayControlOverlay::func_001E3360()
     float height = func_001A8DF8(this, 0x54)->Unknown0C * 0.85f;
     float y = UnknownF0 * (448.0f / 480.0f) + 68.92308f;
     float half = height * 0.5f - 1.0f;
-    float left = *reinterpret_cast<float*>(Unknown10C) * 0.8f + 15.0f - 179.2f;
+    float left = Unknown10C * 0.8f + 15.0f - 179.2f;
     D_0028AD30.func_00176E38(white);
-    func_001A9CA0(1, *reinterpret_cast<float*>(Unknown10C) * 0.8f - 179.2f, y - height * 0.5f, 358.4f, height);
+    func_001A9CA0(1, Unknown10C * 0.8f - 179.2f, y - height * 0.5f, 358.4f, height);
     D_00295E90.func_0011ECD8(-1, 1);
     D_0028AD30.func_00176E38(green);
     for (i = 0; i < Unknown118.SlotCount; i++) {
@@ -794,7 +991,7 @@ void cReplayControlOverlay::func_001E3360()
         }
     }
     D_0028AD30.func_00176E38(white);
-    func_001A9CA0(2, *reinterpret_cast<float*>(Unknown10C) * 0.8f - 179.2f, y - height * 0.5f, 358.4f, height);
+    func_001A9CA0(2, Unknown10C * 0.8f - 179.2f, y - height * 0.5f, 358.4f, height);
     if (now >= first && !(first + Unknown3F0 < now)) {
         float x = left + (static_cast<float>(now) - static_cast<float>(first)) / Unknown3F0 * 328.4f;
         if (atSlot) {
