@@ -23,7 +23,7 @@ public:
     int func_0019A428(); // moves to the next slot, or returns 0 at the last one
     int func_0019A468(unsigned int tick); // moves to the first slot after the tick, or returns 0
     int func_0019A4B8(unsigned int tick); // moves to the last slot before the tick, or returns 0
-    void func_001955E0(int index); // makes a slot the current one
+    void func_0019A580(int index); // makes a slot the current one
     // Descriptive name: the number of slots. Written in place, cReplayControlOverlay::func_001AB908 is 99.7%.
     int count() const { return Count; }
 

@@ -133,9 +133,9 @@ cReplayFrame* cReplay::allocReplayFrame()
     if (!Unknown04) {
         freeOneReplayFrame();
     }
+    ASSERT(Unknown04 != 0);
     cReplayFrame* frame = Unknown04;
     Unknown04 = frame->Next;
-    frame->Unknown34 = 0;
     frame->Unknown30 = 0;
     frame->Next = 0;
     frame->Prev = 0;
@@ -179,6 +179,7 @@ cReplayFrame* cReplay::func_001937D8(cReplayFrame* frame)
 
 INCLUDE_ASM("_Unknown/tu_00193428", freeOneReplayFrame__7cReplay);
 #ifdef SKIP_ASM
+// 93.8%: SSX Tricky's source, not yet checked against this game's assembly.
 // Frees the next frame that is not in use, going back to the start once (SSX 3's freeOneReplayFrame).
 void cReplay::freeOneReplayFrame()
 {
@@ -204,6 +205,7 @@ void cReplay::freeReplayFrame(cReplayFrame* frame)
         Unknown08 = frame->Prev;
     }
     frame->clearFrame();
+    frame->func_00197F88();
     if (frame->Prev) {
         frame->Prev->Next = frame->Next;
     }
