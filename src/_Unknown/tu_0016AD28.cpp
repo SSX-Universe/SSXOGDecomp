@@ -24,7 +24,11 @@ void func_0016B3D8(cFE3DMCOverlay* overlay, int flags, const unsigned short* a, 
                    const unsigned short* d);
 void func_0016B800(cFE3DMCOverlay* overlay, unsigned short** titles, int count, int selected);
 void func_0016B2D8(cFE3DMCOverlay* overlay);
+void func_0016AFD8(cFE3DMCOverlay* overlay);
+void func_0016B6D0(int x, int y, int width, int height);
 }
+int func_0019A7C0(const unsigned short* text);
+extern float D_00280F28[];
 extern "C" int func_0023B924(const void* data, int size);
 extern char* D_0027BEF4[];
 static inline bool stateIs(int state, int value) { return state == value; }
@@ -145,8 +149,67 @@ void cFE3DMCOverlay::func_0016AF98(int arg)
 #endif
 
 INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016AFD8);
+#ifdef SKIP_ASM
+// Draws the list of saved files to choose from, and what can be pressed.
+extern "C" void func_0016AFD8(cFE3DMCOverlay* overlay)
+{
+    func_0016B2D8(overlay);
+    ASSERT(overlay->Unknown16C->MaxFiles < 9);
+    unsigned short names[8][0x40];
+    for (int i = 0; i < overlay->Unknown16C->MaxFiles; i++) {
+        overlay->func_001D9548(i, names[i]);
+    }
+    unsigned short* titles[8];
+    for (int j = 7; j >= 0; j--) {
+        titles[j] = names[j];
+    }
+    func_0016B800(overlay, titles, overlay->Unknown16C->MaxFiles, overlay->Unknown2C);
+    int flags = overlay->Unknown10 == 0;
+    if (!overlay->Unknown18) {
+        flags |= 2;
+    }
+    if (!overlay->Unknown14) {
+        flags |= 8;
+    }
+    const unsigned short* a = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x7B);
+    const unsigned short* b = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0xB3);
+    const unsigned short* d = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x79);
+    func_0016B3D8(overlay, flags, a, b, 0, d);
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016B110);
+#ifdef SKIP_ASM
+// Draws a line of the memory card screen: white, dimmed or in the highlight's colour.
+extern "C" void func_0016B110(cFE3DMCOverlay* overlay, const unsigned short* text, float x, float y, float w, float h,
+                              int right, int dim, int highlight, float scale, float height)
+{
+    D_00295E90.func_0011ED18(0xC);
+    cUnknown19AA08 box;
+    box.func_0019AE30();
+    box.func_0019AF18(reinterpret_cast<cFont*>(&overlay->Unknown174->Unknown400));
+    box.func_0019AF40(x, y, w, h);
+    box.func_0019B0B8(scale, height);
+    box.func_0019AF58(text);
+    if (right) {
+        box.Unknown1420 = 0;
+        box.Unknown1424 = 1;
+    }
+    box.func_0019B0E0();
+    if (highlight) {
+        tARGB colour = *reinterpret_cast<const tARGB*>(D_00280F28);
+        box.Unknown1430 = colour;
+    } else if (dim) {
+        tARGB colour;
+        colour.A = 0.3f;
+        colour.R = 1.0f;
+        colour.G = 1.0f;
+        colour.B = 1.0f;
+        box.Unknown1430 = colour;
+    }
+    box.func_0019AC28();
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016B2D8);
 #ifdef SKIP_ASM
@@ -169,10 +232,96 @@ extern "C" void func_0016B2D8(cFE3DMCOverlay* overlay)
 #endif
 
 INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016B3D8);
+#ifdef SKIP_ASM
+// Draws the button legend: up to four lines, each dimmed by its bit of `flags`, with its button's model.
+extern "C" void func_0016B3D8(cFE3DMCOverlay* overlay, int flags, const unsigned short* a, const unsigned short* b,
+                              int c, const unsigned short* d)
+{
+    float y = -25.0f;
+    if (b) {
+        overlay->Unknown178->func_0016EAE0(0x359);
+        overlay->Unknown178->func_0016E100(-1);
+        overlay->Unknown178->func_0016F538(-1, t4Vector(0.0f, -256.0f, 70.0f, 0.0f));
+        func_0016B110(overlay, b, 0.0f, y, 182.0f, 25.0f, 1, flags & 1, 0, 1.0f, 1.0f);
+        y = -8.0f;
+    } else {
+        overlay->Unknown178->func_0016EB08(0x359);
+    }
+    flags >>= 1;
+    if (d) {
+        overlay->Unknown178->func_0016EAE0(0x358);
+        overlay->Unknown178->func_0016E100(-1);
+        overlay->Unknown178->func_0016F538(-1, t4Vector(0.0f, -255.0f, 70.0f, 0.0f));
+        func_0016B110(overlay, d, 0.0f, y, 182.0f, 25.0f, 1, flags & 1, 0, 1.0f, 1.0f);
+        y += 17.0f;
+    } else {
+        overlay->Unknown178->func_0016EB08(0x358);
+    }
+    flags >>= 1;
+    if (c) {
+        overlay->Unknown178->func_0016EAE0(0x35B);
+        overlay->Unknown178->func_0016E100(-1);
+        overlay->Unknown178->func_0016F538(-1, t4Vector(0.0f, -257.0f, 70.0f, 0.0f));
+        func_0016B110(overlay, reinterpret_cast<const unsigned short*>(c), 0.0f, y, 182.0f, 25.0f, 1, flags & 1, 0,
+                      1.0f, 1.0f);
+        y += 17.0f;
+    } else {
+        overlay->Unknown178->func_0016EB08(0x35B);
+    }
+    flags >>= 1;
+    if (a) {
+        overlay->Unknown178->func_0016EAE0(0x35A);
+        overlay->Unknown178->func_0016E100(-1);
+        overlay->Unknown178->func_0016F538(-1, t4Vector(0.0f, -180.0f, 70.0f, 0.0f));
+        func_0016B110(overlay, a, 0.0f, y, 182.0f, 25.0f, 1, flags & 1, 0, 1.0f, 1.0f);
+    } else {
+        overlay->Unknown178->func_0016EB08(0x35A);
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016B6D0);
+#ifdef SKIP_ASM
+// Draws the bar behind the chosen line: one pixel rows that get more opaque downwards.
+extern "C" void func_0016B6D0(int x, int y, int width, int height)
+{
+    for (int i = 0; i <= height; i++) {
+        D_0028AD30.Colour.A = i / static_cast<float>(height) * 0.35f + 0.35f;
+        D_0028AD30.Colour.R = 40.0f / 255.0f;
+        D_0028AD30.Colour.G = 75.0f / 255.0f;
+        D_0028AD30.Colour.B = 200.0f / 255.0f;
+        D_0028AD30.func_0019F6D8(x, y + i, width, 1.0f);
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016B800);
+#ifdef SKIP_ASM
+// Draws the titles of the saved files, the chosen one on its bar.
+extern "C" void func_0016B800(cFE3DMCOverlay* overlay, unsigned short** titles, int count, int selected)
+{
+    float y = -40.0f;
+    if (count == 1) {
+        y = -10.0f;
+    }
+    for (int i = 0; i < count; i++) {
+        if (i == selected) {
+            D_00295E90.func_0011ED18(0xB);
+            D_00295E90.func_0011ECD8(-1, 1);
+            D_00295E90.func_0011ED48(3);
+            if (func_0019A7C0(titles[i])) {
+                func_0016B6D0(-130, static_cast<int>(y - 1.0f), 230, 21);
+            }
+            D_00295E90.func_0011ED48(0);
+            D_00295E90.func_0011ED18(0xC);
+            func_0016B110(overlay, titles[i], -130.0f, y, 230.0f, 20.0f, 0, 0, 1, 1.0f, 1.0f);
+        } else {
+            func_0016B110(overlay, titles[i], -130.0f, y, 230.0f, 20.0f, 0, 0, 0, 1.0f, 1.0f);
+        }
+        y += 20.0f;
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016B9A0);
 #ifdef SKIP_ASM
