@@ -346,14 +346,14 @@ void cBoarder::func_0010F278(const t4Vector& normal, int flag)
 
 INCLUDE_ASM("_Unknown/tu_0010E6D8", func_0010F4D8__8cBoarder);
 #ifdef SKIP_ASM
-// 87% (56 bytes short): the saved registers are shared out differently, and retail tests the node's type as a switch
-// would (our switch comes out further off)
+// 85% (8 bytes short): the saved registers are shared out differently, and retail tests the node's type as a switch
+// does (as Tricky's func_00125088 has it; our switch comes out at 63%)
 // What the rider's body runs into: the course's objects without a surface type, and the other boxes of the broad phase
 // that his box overlaps (bodies that roll, and nodes that test for themselves).
 void cBoarder::func_0010F4D8()
 {
-    tIntersectInfo info;
     {
+        tIntersectInfo info;
         cWorldBoarder test(&Unknown470, true);
         test.setUnknown2F0(1);
         float depth = func_0021E828(&D_00299CC8, &test, &info);
@@ -388,30 +388,29 @@ void cBoarder::func_0010F4D8()
             if (reinterpret_cast<bxSphereTree*>(reinterpret_cast<char*>(node) + 0x150)
                     ->IsRiderTreeCollision(&Unknown470, normal, point)) {
                 tRiderFrame hit;
+                hit.Rows[0] = point;
                 hit.Rows[1] = !Unknown150;
-                t4Vector along = !normal;
-                hit.Rows[2] = along;
-                t4Vector arm = point - body->Pose.P;
-                t4Vector bodyVelocity = body->Vel + body->AngVel % arm;
-                t4Vector relative = Unknown150 - bodyVelocity;
-                hit.Unknown30 = along * relative;
+                hit.Rows[2] = !normal;
+                t4Vector& along = reinterpret_cast<t4Vector&>(hit.Rows[2]);
+                hit.Unknown30 = along * (Unknown150 - (body->Vel + body->AngVel % (point - body->Pose.P)));
                 float speed = along * Unknown150;
                 if (speed > 0.0f) {
                     func_00110CB0(hit, along, speed);
                 }
                 if (hit.Unknown30 < 0.0f) {
-                    t4Vector lever = point - body->Pose.P;
-                    t4Vector turn = lever % along;
-                    float impulse = hit.Unknown30 * 1.3f;
-                    t3Vector spin = body->InvMOI * asVector3(turn);
-                    t3Vector moved = spin % asVector3(lever);
-                    float weight = asVector3(along) * moved + body->InvM + 1.0f / func_0010A030();
-                    body->applyImpulse(lever, along * (impulse / weight));
+                    float closing = hit.Unknown30 * 1.3f;
+                    t4Vector arm = point - body->Pose.P;
+                    float impulse =
+                        closing / (along * t4Vector(body->InvMOI * t3Vector(asVector3(arm % along)) % asVector3(arm),
+                                                    0.0f) +
+                                   body->getInvM() + 1.0f / func_0010A030());
+                    body->applyImpulse(arm, impulse * along);
                     reinterpret_cast<cRollerNode*>(node)->func_001261F8(this);
                 }
             }
         } else if (type >= 0 && type < 0x104 && type >= 0x100) {
             if (reinterpret_cast<const tUnitInstance*>(inst)->Unknown0FE == -1) {
+                tIntersectInfo info;
                 cWorldBoarder test(&Unknown470, true);
                 float depth = reinterpret_cast<cControllerNode*>(node)->func_001223C8(&test, &info);
                 if (depth > 0.0f) {
