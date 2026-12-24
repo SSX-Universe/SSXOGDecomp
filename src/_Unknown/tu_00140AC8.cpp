@@ -26,11 +26,11 @@ void cRailSlideMotion::gainFocus(int previous)
 #endif
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00140AC8", loseFocus__16cRailSlideMotioni);
+INCLUDE_ASM("_Unknown/tu_00140AC8", gainFocus__16cRailSlideMotioni);
 #ifdef SKIP_ASM
 // 40.7%: 1 row differs only in constants or offsets, 4 rows differ in registers, 12 rows differ in code (48 bytes
 //   for 72); the control classes and the rider in src/ai/ still have SSX Tricky's layout.
-void cRailSlideMotion::loseFocus(int next)
+void cRailSlideMotion::gainFocus(int previous)
 {
     cBoarder* rider = this;
     rider->Unknown284.set(-0.25f);
@@ -239,7 +239,7 @@ void cRailSlideMotion::readFromReplayFrame(cBxReplayFrame* frame)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00140AC8", _GLOBAL_$I$loseFocus__16cRailSlideMotioni);
+INCLUDE_ASM("_Unknown/tu_00140AC8", _GLOBAL_$I$gainFocus__16cRailSlideMotioni);
 
 
 INCLUDE_ASM("_Unknown/tu_00140AC8", func_00141760__5tquatffff);

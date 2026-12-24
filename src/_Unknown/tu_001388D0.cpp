@@ -854,8 +854,24 @@ void cPrewindControl::loseFocus(int next)
 
 INCLUDE_ASM("_Unknown/tu_001388D0", func_0013A270);
 
-INCLUDE_ASM("_Unknown/tu_001388D0", func_0013A2C8);
+INCLUDE_ASM("_Unknown/tu_001388D0", writeToReplayFrame__15cPrewindControlP14cBxReplayFrame);
+#ifdef SKIP_ASM
+void cPrewindControl::writeToReplayFrame(cBxReplayFrame* frame)
+{
+    cPrewindControlState& state = *this;
+    state.StateMarker = 0xDEADBF12;
+    state.StateSize = sizeof(cPrewindControlState);
+    frame->write(reinterpret_cast<const char*>(&state), sizeof(cPrewindControlState));
+}
+#endif
 
-INCLUDE_ASM("_Unknown/tu_001388D0", func_0013A2F0);
+INCLUDE_ASM("_Unknown/tu_001388D0", readFromReplayFrame__15cPrewindControlP14cBxReplayFrame);
+#ifdef SKIP_ASM
+void cPrewindControl::readFromReplayFrame(cBxReplayFrame* frame)
+{
+    frame->read(reinterpret_cast<char*>(static_cast<cPrewindControlState*>(this)), sizeof(cPrewindControlState));
+    ASSERT(cPrewindControlState::StateSize == sizeof(cPrewindControlState));
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001388D0", func_0013A328);

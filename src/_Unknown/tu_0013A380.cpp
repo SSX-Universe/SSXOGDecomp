@@ -80,38 +80,23 @@ INCLUDE_ASM("_Unknown/tu_0013A380", update__22cGateAnticipateControlRC11tControl
 
 INCLUDE_ASM("_Unknown/tu_0013A380", loseFocus__22cGateAnticipateControli);
 
-INCLUDE_ASM("_Unknown/tu_0013A380", writeToReplayFrame__15cPrewindControlP14cBxReplayFrame);
+INCLUDE_ASM("_Unknown/tu_0013A380", writeToReplayFrame__22cGateAnticipateControlP14cBxReplayFrame);
 #ifdef SKIP_ASM
-// 99.7%: 3 rows differ only in constants or offsets; the control classes and the rider in src/ai/ still have SSX
-//   Tricky's layout.
-void cPrewindControl::writeToReplayFrame(cBxReplayFrame* frame)
+void cGateAnticipateControl::writeToReplayFrame(cBxReplayFrame* frame)
 {
-    cPrewindControlState& state = *this;
-    state.StateMarker = 0xDEADBF12;
-    state.StateSize = sizeof(cPrewindControlState);
-    frame->write(reinterpret_cast<const char*>(&state), sizeof(cPrewindControlState));
+    cGateAnticipateControlState& state = *this;
+    state.StateMarker = 0xDEADBF08;
+    state.StateSize = sizeof(cGateAnticipateControlState);
+    frame->write(reinterpret_cast<const char*>(&state), sizeof(cGateAnticipateControlState));
 }
 #endif
 
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// SSX Tricky's readFromReplayFrame__15cPrewindControlP14cBxReplayFrame (_Unknown/tu_00105A60): no function of this game is paired with it
+INCLUDE_ASM("_Unknown/tu_0013A380", readFromReplayFrame__22cGateAnticipateControlP14cBxReplayFrame);
 #ifdef SKIP_ASM
-void cPrewindControl::readFromReplayFrame(cBxReplayFrame* frame)
+void cGateAnticipateControl::readFromReplayFrame(cBxReplayFrame* frame)
 {
-    cPrewindControlState& state = *this;
-    frame->read(reinterpret_cast<char*>(&state), sizeof(cPrewindControlState));
-}
-#endif
-#endif
-
-INCLUDE_ASM("_Unknown/tu_0013A380", readFromReplayFrame__15cPrewindControlP14cBxReplayFrame);
-#ifdef SKIP_ASM
-// 99.9%: 2 rows differ only in constants or offsets; the control classes and the rider in src/ai/ still have SSX
-//   Tricky's layout.
-void cPrewindControl::readFromReplayFrame(cBxReplayFrame* frame)
-{
-    frame->read(reinterpret_cast<char*>(static_cast<cPrewindControlState*>(this)), sizeof(cPrewindControlState));
-    ASSERT(cPrewindControlState::StateSize == sizeof(cPrewindControlState));
+    frame->read(reinterpret_cast<char*>(static_cast<cGateAnticipateControlState*>(this)), sizeof(cGateAnticipateControlState));
+    ASSERT(cGateAnticipateControlState::StateSize == sizeof(cGateAnticipateControlState));
 }
 #endif
 

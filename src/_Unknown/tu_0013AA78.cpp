@@ -104,16 +104,14 @@ INCLUDE_ASM("_Unknown/tu_0013AA78", update__12cSpinControlRC11tControlCmd);
 
 INCLUDE_ASM("_Unknown/tu_0013AA78", loseFocus__12cSpinControli);
 
-INCLUDE_ASM("_Unknown/tu_0013AA78", writeToReplayFrame__22cGateAnticipateControlP14cBxReplayFrame);
+INCLUDE_ASM("_Unknown/tu_0013AA78", writeToReplayFrame__12cSpinControlP14cBxReplayFrame);
 #ifdef SKIP_ASM
-// 99.7%: 3 rows differ only in constants or offsets; the control classes and the rider in src/ai/ still have SSX
-//   Tricky's layout.
-void cGateAnticipateControl::writeToReplayFrame(cBxReplayFrame* frame)
+void cSpinControl::writeToReplayFrame(cBxReplayFrame* frame)
 {
-    cGateAnticipateControlState& state = *this;
-    state.StateMarker = 0xDEADBF08;
-    state.StateSize = sizeof(cGateAnticipateControlState);
-    frame->write(reinterpret_cast<const char*>(&state), sizeof(cGateAnticipateControlState));
+    cSpinControlState& state = *this;
+    state.StateMarker = 0xDEADBF1A;
+    state.StateSize = sizeof(cSpinControlState);
+    frame->write(reinterpret_cast<const char*>(&state), sizeof(cSpinControlState));
 }
 #endif
 
@@ -168,14 +166,12 @@ void cGateLaunchControl::update(const tControlCmd& cmd)
 #endif
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0013AA78", readFromReplayFrame__22cGateAnticipateControlP14cBxReplayFrame);
+INCLUDE_ASM("_Unknown/tu_0013AA78", readFromReplayFrame__12cSpinControlP14cBxReplayFrame);
 #ifdef SKIP_ASM
-// 99.9%: 2 rows differ only in constants or offsets; the control classes and the rider in src/ai/ still have SSX
-//   Tricky's layout.
-void cGateAnticipateControl::readFromReplayFrame(cBxReplayFrame* frame)
+void cSpinControl::readFromReplayFrame(cBxReplayFrame* frame)
 {
-    frame->read(reinterpret_cast<char*>(static_cast<cGateAnticipateControlState*>(this)), sizeof(cGateAnticipateControlState));
-    ASSERT(cGateAnticipateControlState::StateSize == sizeof(cGateAnticipateControlState));
+    frame->read(reinterpret_cast<char*>(static_cast<cSpinControlState*>(this)), sizeof(cSpinControlState));
+    ASSERT(cSpinControlState::StateSize == sizeof(cSpinControlState));
 }
 #endif
 
