@@ -867,7 +867,8 @@ void cWipeOutRecoverMotion::resolve()
     Unknown160 = ~Unknown150;
     tquat rotation;
     identityRotation(rotation);
-    rotation.prerotateto(t4Vector(0.0f, 0.0f, 1.0f, 0.0f), Unknown2A0);
+    const t4Vector& normal = Unknown2A0;
+    rotation.prerotateto(t4Vector(0.0f, 0.0f, 1.0f, 0.0f), normal);
     t4Vector ahead(0.0f, 1.0f, 0.0f, 0.0f);
     t4Vector facing = Unknown360 - Unknown140;
     facing = !(facing - Unknown2A0 * (facing * Unknown2A0));
