@@ -22,7 +22,7 @@ struct tBackdropPanel {
 struct tBackdropArrow {
     /* 0x00 */ float Unknown00;
     /* 0x04 */ float Unknown04;
-    /* 0x08 */ int Unknown08[3];
+    /* 0x08 */ float Unknown08[3];
 };
 
 // The base of the overlays that slide pictures and texts in. Size 0xEC, vtable D_002B6168.
@@ -32,6 +32,7 @@ public:
     virtual ~cBackdropOverlay() {}
 
     void func_001AA010();
+    void func_001A99C0();
     void func_001AAE20();
     int func_001AAD78(int pad);
 
@@ -247,10 +248,10 @@ public:
 // A line of a menu. Size 0x18.
 struct tPauseMenuItem {
     /* 0x00 */ int Type;
-    /* 0x04 */ int Unknown04;
+    /* 0x04 */ float Unknown04; // the width of what follows the label
     /* 0x08 */ int Value;
     /* 0x0C */ char Unknown0C[0x8];
-    /* 0x14 */ int Unknown14;
+    /* 0x14 */ const unsigned short* Unknown14; // the label
 };
 
 class cPauseMenuOverlay;
@@ -261,7 +262,7 @@ struct tPauseMenu {
     /* 0x04 */ float Unknown04;
     /* 0x08 */ float Unknown08;
     /* 0x0C */ float Unknown0C;
-    /* 0x10 */ int Unknown10;
+    /* 0x10 */ float Unknown10; // where the values are drawn
     /* 0x14 */ int Selected;
     /* 0x18 */ int Count;
     /* 0x1C */ tPauseMenuItem Items[10];
@@ -282,7 +283,9 @@ public:
     virtual void func_001B7188();
     virtual void func_001B7180(int arg);
 
+    void func_001AC838(tPauseMenu* menu); // sizes the menu's box
     void func_001AC988(int index);
+    void func_001ACB18(); // closes the top menu
     void func_001ACE08();
     // Overrides of the memory card dialogue.
     void func_001B6280();
@@ -307,6 +310,7 @@ public:
     virtual void func_001B7180(int arg);
 
     void func_001B09B8();
+    void func_001B0AA8();
     void func_001B6C18();
     void callbackWriteEnd();
     int callbackWriteUpdate(int remaining);

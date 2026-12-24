@@ -67,7 +67,14 @@ struct tOverlayPadView {
 
 // A picture's record (descriptive name). Size 0x20.
 struct tOverlayPicture {
-    char Unknown00[0x20];
+    int Unknown00;
+    int Unknown04; // the texture
+    float Unknown08; // width and height
+    float Unknown0C;
+    float Unknown10; // the texture coordinates: top, left, right, bottom
+    float Unknown14;
+    float Unknown18;
+    float Unknown1C;
 };
 extern tOverlayPicture D_00290050[];
 extern unsigned short D_0028ADB0[][16]; // a line of text for each view
@@ -85,6 +92,7 @@ class cUnknownTextTable;
 const unsigned short* func_00234E80(cUnknownTextTable* table, int id); // the text of a string id
 unsigned short* func_0019A7F8(unsigned short* dest, const unsigned short* src); // copies a 16-bit string
 float func_00218240(float angle);
+int func_0019A7C0(const unsigned short* text); // the length of a 16-bit string
 // Descriptive name: the text of a string id from the application's table.
 static inline const unsigned short* text(int id)
 {
@@ -92,9 +100,11 @@ static inline const unsigned short* text(int id)
 }
 
 extern "C" {
+int func_00154948(char* settings, int track);
+tOverlayPicture* func_001A8DF8(cScreenOverlay* overlay, int index);
 void func_001AAED0(cBackdropOverlay* overlay, int index);
 void func_001AB130(cBackdropOverlay* overlay, int index);
-void func_001AA568(cBackdropOverlay* overlay, void* title, int* texts, int count, int selected, int y);
+void func_001AA568(cBackdropOverlay* overlay, void* title, const unsigned short** texts, int count, int selected, int y);
 void func_001A90B8(cScreenOverlay* overlay, int picture, int flags, float x, float y, float width, float height);
 float func_001A8E10(cScreenOverlay* overlay, int font, int value, int flags, float x, float y, float width, float height,
                    float drop);
@@ -555,6 +565,58 @@ float func_001A8E10(cScreenOverlay* overlay, int value, int flags, float x, floa
 #endif
 
 INCLUDE_ASM("ui/overlayman", func_001A90B8);
+#ifdef SKIP_ASM
+extern "C" void func_001A90B8(cScreenOverlay* overlay, int picture, int flags, float x, float y, float width,
+                             float height)
+{
+    tOverlayPicture* info = func_001A8DF8(overlay, picture);
+    D_00295E90.func_0011ECD8(info->Unknown04, 1);
+    float w = info->Unknown08 * width;
+    float h = info->Unknown0C * height;
+    float top = info->Unknown10;
+    float bottom = info->Unknown1C;
+    float left = info->Unknown14;
+    float right = info->Unknown18;
+    float px = x;
+    float py = y;
+    if (flags & 1) {
+        left = info->Unknown18;
+        right = info->Unknown14;
+    }
+    if (flags & 2) {
+        top = info->Unknown1C;
+        bottom = info->Unknown10;
+    }
+    if (flags & 4) {
+        if (flags & 0x10) {
+            py -= w;
+        } else {
+            py -= h;
+        }
+    }
+    if (flags & 8) {
+        if (flags & 0x10) {
+            px -= h;
+        } else {
+            px -= w;
+        }
+    }
+    if (flags & 0x20) {
+        if (flags & 0x10) {
+            px -= h * 0.5f;
+            py -= w * 0.5f;
+        } else {
+            px -= w * 0.5f;
+            py -= h * 0.5f;
+        }
+    }
+    if (flags & 0x10) {
+        D_0028AD30.func_0019FC90(px, py, w, h, top, left, right, bottom);
+    } else {
+        D_0028AD30.func_0019FB08(px, py, w, h, top, left, right, bottom);
+    }
+}
+#endif
 
 INCLUDE_ASM("ui/overlayman", func_001A9220);
 
@@ -694,7 +756,24 @@ cBackdropOverlay::cBackdropOverlay()
 
 INCLUDE_ASM("ui/overlayman", func_001A9810);
 
-INCLUDE_ASM("ui/overlayman", func_001A99C0);
+INCLUDE_ASM("ui/overlayman", func_001A99C0__16cBackdropOverlay);
+#ifdef SKIP_ASM
+void cBackdropOverlay::func_001A99C0()
+{
+    D_00295E90.func_0011ED18(4);
+    D_00295E90.func_0011ED48(3);
+    D_0028AD30.setColour(0.3f, 1.0f, 1.0f, 1.0f);
+    for (int i = 0; i < 5; i++) {
+        func_001A90B8(this, 0x66, 0x20, Panels[i].Unknown00[0], Panels[i].Unknown00[1], Panels[i].Unknown00[2],
+                      Panels[i].Unknown00[2]);
+    }
+    D_00295E90.func_0011ECD8(-1, 1);
+    for (int j = 0; j < 3; j++) {
+        D_0028AD30.func_0019FE18(Arrows[j].Unknown08[1], Arrows[j].Unknown08[0], Arrows[j].Unknown08[2],
+                                 Arrows[j].Unknown08[0]);
+    }
+}
+#endif
 
 INCLUDE_ASM("ui/overlayman", func_001A9AE0);
 
@@ -1079,7 +1158,33 @@ void cPauseMenuOverlay::func_001B4168()
 }
 #endif
 
-INCLUDE_ASM("ui/overlayman", func_001AC838);
+INCLUDE_ASM("ui/overlayman", func_001AC838__17cPauseMenuOverlayP10tPauseMenu);
+#ifdef SKIP_ASM
+// 98%: the float registers of the two maxima are swapped.
+void cPauseMenuOverlay::func_001AC838(tPauseMenu* menu)
+{
+    cFont* font = D_002852F8.getGame()->MenuFont;
+    float values = 0.0f;
+    float labels = values;
+    for (int i = 0; i < menu->Count; i++) {
+        if (values < menu->Items[i].Unknown04) {
+            values = menu->Items[i].Unknown04;
+        }
+        float width = font->textExtent(menu->Items[i].Unknown14, 0, 1.0f);
+        if (labels < width) {
+            labels = width;
+        }
+    }
+    float line = font->MaxCharHeight + 4.0f;
+    float width = labels + values + 90.0f;
+    float height = menu->Count * line + 90.0f;
+    menu->Unknown10 = values;
+    menu->Unknown00 = width;
+    menu->Unknown04 = height;
+    menu->Unknown08 = 320.0f - width * 0.5f;
+    menu->Unknown0C = 240.0f - height * 0.5f;
+}
+#endif
 
 #ifdef SKIP_ASM
 struct tPauseStack { // the menus open, and their number (descriptive name)
@@ -1118,22 +1223,27 @@ void cPauseMenuOverlay::func_001AC988(int index)
 #endif
 
 INCLUDE_ASM("ui/overlayman", func_001ACB18__17cPauseMenuOverlay);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+#ifdef SKIP_ASM
+// 93%: retail makes the stack's address in $v0 and copies it to $s1.
 void cPauseMenuOverlay::func_001ACB18()
 {
-    tPauseMenuPage* page = Unknown7E0[Unknown7E8];
-    if (page->Unknown130) {
-        (this->*page->Unknown130)(1);
+    tPauseStack* stack = reinterpret_cast<tPauseStack*>(Stack);
+    tPauseMenu* menu = stack->Items[Depth];
+    if (menu->OnClose) {
+        (this->*menu->OnClose)(1);
     }
-    Unknown7E8--;
-    if (Unknown7E8 < 0) {
-        D_00337C58->Unknown730->Unknown38->func_001A32C8(6, -1);
-        if (D_00337C58->Unknown730->Unknown54 != 1) {
-            D_00343050->ResumeAudio();
-            return;
+    if (--Depth < 0) {
+        D_002852F8.getGame()->Unknown38->func_001A32C8(6, -1);
+        if (*reinterpret_cast<int*>(reinterpret_cast<char*>(D_002852F8.getGame()) + 0x44) != 1) {
+            D_002C56E8->ResumeAudio();
         }
     } else {
-        D_00343050->func_00225240();
+        D_002C56E8->func_00206FB8();
+        tPauseMenu* top = stack->Items[Depth];
+        UnknownBC = top->Unknown0C;
+        UnknownC0 = top->Unknown08;
+        UnknownC4 = top->Unknown00;
+        UnknownC8 = top->Unknown04;
     }
 }
 #endif
@@ -1145,7 +1255,7 @@ INCLUDE_ASM("ui/overlayman", func_001ACE08__17cPauseMenuOverlay);
 // Draws the first menu's lines.
 void cPauseMenuOverlay::func_001ACE08()
 {
-    int texts[10];
+    const unsigned short* texts[10];
     tPauseMenu* menu = &Menus[0];
     for (int i = 0; i < menu->Count; i++) {
         texts[i] = menu->Items[i].Unknown14;
@@ -1942,24 +2052,26 @@ void cRaceResultsOverlay::func_001B09B8()
 #endif
 
 INCLUDE_ASM("ui/overlayman", func_001B0AA8__19cRaceResultsOverlay);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// Sets the text for the medal the rider has now against the one before the race (Unknown1C).
+#ifdef SKIP_ASM
 void cRaceResultsOverlay::func_001B0AA8()
 {
-    const unsigned short* better = appText(0x248);
-    const unsigned short* worse = appText(0x246);
-    const unsigned short* best = appText(0x247);
-    const unsigned short* none = appText(0x249);
-    tAIUnknownRoster* roster = D_0032B390.getRoster();
-    int place = D_0032B390.func_00163E28(roster->Unknown320, roster->Unknown31C);
+    const unsigned short* better = text(0x3D);
+    const unsigned short* worse = text(0x3E);
+    const unsigned short* first = text(0x3F);
+    const unsigned short* medal = text(0x40);
+    ASSERT(func_0019A7C0(better) < 0x50);
+    ASSERT(func_0019A7C0(worse) < 0x50);
+    ASSERT(func_0019A7C0(first) < 0x50);
+    ASSERT(func_0019A7C0(medal) < 0x50);
+    int place = func_00154948(D_0027A598, *reinterpret_cast<int*>(D_0027A598 + 0x14EC));
     if (place == 3) {
-        func_0019A7F8(Unknown20, none);
-    } else if (place < Unknown1C) {
-        func_0019A7F8(Unknown20, better);
-    } else if (Unknown1C == 0) {
-        func_0019A7F8(Unknown20, best);
+        func_0019A7F8(reinterpret_cast<unsigned short*>(Unknown1C4 + 0x14), medal);
+    } else if (place < *reinterpret_cast<int*>(Unknown1C4 + 0x10)) {
+        func_0019A7F8(reinterpret_cast<unsigned short*>(Unknown1C4 + 0x14), better);
+    } else if (*reinterpret_cast<int*>(Unknown1C4 + 0x10) == 0) {
+        func_0019A7F8(reinterpret_cast<unsigned short*>(Unknown1C4 + 0x14), first);
     } else {
-        func_0019A7F8(Unknown20, worse);
+        func_0019A7F8(reinterpret_cast<unsigned short*>(Unknown1C4 + 0x14), worse);
     }
 }
 #endif
