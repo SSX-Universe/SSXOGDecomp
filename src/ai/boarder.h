@@ -204,41 +204,48 @@ public:
     void func_0011A020(float first, float second, int index);
     void func_0011B1F8();
     void func_00117170();
-    /* 0x000 */ // vtable pointer (cBoarderCache's)
-    /* 0x010 */ // cBoarderState (0x460 bytes; 16-byte aligned)
-    /* 0x470 */ cBoarderSphereTree Unknown470;
-    /* 0x6E0 */ t4vect Unknown6E0[2]; // the corners the box at 0x700 is set to
-    /* 0x700 */ cBroadPhaseBox Unknown700; // its edges follow Unknown6E0
-    /* 0x788 */ int Unknown788; // the motion type the sound last started with (cBXAudio::BeginRiderSound, Unknown424's value)
-    /* 0x78C */ int Unknown78C; // the same
-    /* 0x790 */ int Unknown790; // the surface type the sound last started with
-    /* 0x794 */ int Unknown794; // the same
-    /* 0x798 */ float Unknown798; // the landing and wipeout sounds take their volume from it
-    /* 0x79C */ cAIUnknown79C Unknown79C;
-    /* 0x46C0 */ cAIUnknown46C0 Unknown46C0;
-    /* 0x4838 */ cAIUnknown4838 Unknown4838;
-    /* 0x4A60 */ t4Matrix Unknown4A60;
-    /* 0x4AA0 */ t4Matrix Unknown4AA0;
-    /* 0x4AE0 */ t4Matrix Unknown4AE0[50];
-    /* 0x5760 */ tAIUnknown5760 Unknown5760;
-    /* 0x57A0 */ cEventPath* Unknown57A0;
-    /* 0x57A4 */ cAIPath* Unknown57A4;
-    /* 0x57A8 */ char Unknown57A8[8];
-    // THIS GAME: the rider is larger from here on. Only two members are checked (object/railmannode): the counts of
-    // the run at 0x83D0 (cTrickTriggerNode reads the int at 0x70 of them, where Tricky's reads
-    // Unknown5820.Unknown74.Unknown7C) and the handler at 0x8584. Tricky's scoring state (cAIUnknown5820 Unknown5820,
-    // at 0x5820 there) is left out until its place here is known; the rest is placeholders.
-    char UnknownPad5750[0x8300 - 0x56E0];
-    /* 0x8300 */ cAirPredictor Unknown57B0; // checked: 0x8300 (cBXAudio::func_001FF988 reads its time in the air at 0x8344)
-    char UnknownPad8370[0x83D0 - 0x8370];
+    // THIS GAME's layout. The comments are offsets in the rider; the member names are SSX Tricky's. "checked": retail
+    // shows the member there (the constructor __8cBoarder, the reset func_001050F0, pairs of identical code).
+    // "unchecked": the place follows from the neighbours only.
+    /* 0x000 */ // vtable pointer (cBoarderCache's), checked
+    /* 0x010 */ // cBoarderState (0x390 bytes, 16-byte aligned), checked
+    /* 0x3A0 */ cBoarderSphereTree Unknown470; // checked
+    /* 0x610 */ t4vect Unknown6E0[2]; // unchecked. the corners the box at 0x630 is set to
+    /* 0x630 */ cBroadPhaseBox Unknown700; // checked. its edges follow Unknown6E0
+    /* 0x6B8 */ int Unknown788; // unchecked. the motion type the sound last started with
+    /* 0x6BC */ int Unknown78C; // unchecked. the same
+    /* 0x6C0 */ int Unknown790; // unchecked. the surface type the sound last started with
+    /* 0x6C4 */ int Unknown794; // unchecked. the same
+    /* 0x6C8 */ float Unknown798; // unchecked. the landing and wipeout sounds take their volume from it
+    /* 0x6CC */ cAIUnknown79C Unknown79C; // checked (place); 0x6588 bytes here, SSX Tricky's 0x3F24 declared
+    char UnknownPad45F0[0x6C54 - 0x6CC - sizeof(cAIUnknown79C)];
+    /* 0x6C54 */ int Unknown6C54[0x11]; // checked (the constructor fills it with -1)
+    /* 0x6C98 */ int Unknown6C98[0x11]; // checked, the same
+    /* 0x6CDC */ char UnknownPad6CDC[0x18]; // unchecked
+    /* 0x6CF4 */ void* Unknown6CF4; // checked. an animation player (func_0014BF30 writes it to the replay)
+    /* 0x6CF8 */ void* Unknown6CF8; // checked. a second one
+    /* 0x6CFC */ cAIUnknown4838 Unknown4838; // checked (place)
+    /* ...... */ cAIUnknown46C0 Unknown46C0; // unchecked: its place here is not known
+    char UnknownPad72A0[0x75B0 - 0x6CFC - sizeof(cAIUnknown4838) - sizeof(cAIUnknown46C0)];
+    /* 0x75B0 */ t4Matrix Unknown4A60; // checked (place)
+    /* 0x75F0 */ t4Matrix Unknown4AA0; // unchecked
+    /* 0x7630 */ t4Matrix Unknown4AE0[50]; // checked
+    /* 0x82B0 */ tAIUnknown5760 Unknown5760; // unchecked
+    /* 0x82F0 */ cEventPath* Unknown57A0; // checked
+    /* 0x82F4 */ cAIPath* Unknown57A4; // checked
+    /* 0x82F8 */ char Unknown57A8[8];
+    /* 0x8300 */ cAirPredictor Unknown57B0; // checked
+    // Tricky's scoring state (cAIUnknown5820 Unknown5820) starts at 0x8370 here and is smaller; it is left as
+    // placeholders but for the counts of the run.
+    char UnknownPad8370[0x83D0 - 0x8300 - sizeof(cAirPredictor)];
     /* 0x83D0 */ tAIUnknown5894 Unknown83D0; // checked
-    char UnknownPad848C[0x8584 - 0x848C];
-    /* 0x8584 */ cBoarderHandler* Unknown5AE0; // checked (cLapBoostNode::update)
-    /* 0x5AE4 */ int Unknown5AE4;
-    /* 0x5AE8 */ int Unknown5AE8;
-    /* 0x5AEC */ int Unknown5AEC;
-    /* 0x5AF0 */ int Unknown5AF0;
-    /* 0x5AF4 */ char Unknown5AF4[0xC];
+    char UnknownPad848C[0x8584 - 0x83D0 - sizeof(tAIUnknown5894)];
+    /* 0x8584 */ cBoarderHandler* Unknown5AE0; // checked
+    /* 0x8588 */ int Unknown5AE4; // unchecked
+    /* 0x858C */ int Unknown5AE8; // unchecked
+    /* 0x8590 */ int Unknown5AEC; // unchecked
+    /* 0x8594 */ int Unknown5AF0; // unchecked
+    /* 0x8598 */ char Unknown5AF4[8];
 };
 
 #endif /* AI_BOARDER_H */

@@ -1936,7 +1936,7 @@ INCLUDE_ASM("sound/bxspeech", func_001F2550__8cBXAudioP8cBoarderf);
 #ifdef SKIP_ASM
 void cBXAudio::func_001F2550(cBoarder* rider, float force)
 {
-    if (rider->Unknown420 < 0 && func_00209480(1)) {
+    if (rider->Unknown418 < 0 && func_00209480(1)) {
         int who = func_001F24D8(rider);
         if (CameraInRange(rider->Unknown140, 20.0f)) {
             func_0018DB98("Boarder: %d in range. force = %f\n", who, force);
@@ -1952,7 +1952,7 @@ INCLUDE_ASM("sound/bxspeech", func_001F2610__8cBXAudioP8cBoarder);
 #ifdef SKIP_ASM
 void cBXAudio::func_001F2610(cBoarder* rider)
 {
-    if (rider->Unknown420 < 0 && func_00209480(1)) {
+    if (rider->Unknown418 < 0 && func_00209480(1)) {
         int who = func_001F24D8(rider);
         if (CameraInRange(rider->Unknown140, 20.0f)) {
             func_00209700(1, static_cast<const t4vect*>(&rider->Unknown140));
@@ -1967,7 +1967,7 @@ INCLUDE_ASM("sound/bxspeech", func_001F26A0__8cBXAudioP8cBoarder);
 #ifdef SKIP_ASM
 void cBXAudio::func_001F26A0(cBoarder* rider)
 {
-    if (rider->Unknown420 < 0 && func_00209480(1)) {
+    if (rider->Unknown418 < 0 && func_00209480(1)) {
         int who = func_001F24D8(rider);
         if (CameraInRange(rider->Unknown140, 20.0f)) {
             func_00209700(1, static_cast<const t4vect*>(&rider->Unknown140));
@@ -1982,7 +1982,7 @@ INCLUDE_ASM("sound/bxspeech", func_001F2730__8cBXAudioP8cBoarder);
 #ifdef SKIP_ASM
 void cBXAudio::func_001F2730(cBoarder* rider)
 {
-    if (rider->Unknown420 < 0 && func_00209480(1)) {
+    if (rider->Unknown418 < 0 && func_00209480(1)) {
         int who = func_001F24D8(rider);
         if (CameraInRange(rider->Unknown140, 20.0f)) {
             func_00209700(1, static_cast<const t4vect*>(&rider->Unknown140));
@@ -1997,7 +1997,7 @@ INCLUDE_ASM("sound/bxspeech", func_001F27C0__8cBXAudioP8cBoarder);
 #ifdef SKIP_ASM
 void cBXAudio::func_001F27C0(cBoarder* rider)
 {
-    if (rider->Unknown420 < 0 && func_00209480(1)) {
+    if (rider->Unknown418 < 0 && func_00209480(1)) {
         int who = func_001F24D8(rider);
         if (CameraInRange(rider->Unknown140, 8.0f)) {
             func_00209700(1, static_cast<const t4vect*>(&rider->Unknown140));

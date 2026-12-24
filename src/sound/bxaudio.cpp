@@ -2092,7 +2092,7 @@ INCLUDE_ASM("sound/bxaudio", func_00202B70__FP8cBoarder);
 #ifdef SKIP_ASM
 int func_00202B70(cBoarder* rider)
 {
-    int value = EA::Math::floatToInt(rider->Unknown164);
+    int value = EA::Math::floatToInt(rider->UnknownE4);
     return value < 0 ? -value : value;
 }
 #endif
