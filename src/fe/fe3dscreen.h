@@ -945,6 +945,9 @@ public:
     /* 0xC98 */ char UnknownC98[0x8];
 
     cFE3DCharFlipbookScreen(struct tFE3DModule* module, int player);
+    virtual int func_0016DC60();
+    virtual void func_0016CF98(int arg);
+    virtual int func_001709F8(int arg);
     virtual ~cFE3DCharFlipbookScreen();
     virtual void func_00170A90();
     void func_0017EF40();
