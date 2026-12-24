@@ -62,16 +62,27 @@ struct tPlayerState {
 // isn't written for this game).
 float func_00218328(float angle); // the cosine
 
-class cPlayer {
+class cPlayer : public cBoarderHandler {
 public:
+    cPlayer(int bucket);
+    virtual ~cPlayer();
+    // The rider himself, the handler's virtual base (descriptive name).
+    cBoarder* Rider() { return this; }
     void func_00134C40(cInput* input);
     void func_001354F0();
     bool func_001355D0(int type, float ahead);
     void func_00135668(const t4Vector& position, const t4Vector& a, const t4Vector& b);
     void func_001356F8(float amount);
-    void update();
-    void writeToReplayFrame(cBxReplayFrame* data);
-    void readFromReplayFrame(cBxReplayFrame* data);
+    virtual void update();
+    virtual void func_0010DC60(tComputerInput* input);
+    virtual void func_00107A40(const t4Vector& position, const t4Vector& a, const t4Vector& b);
+    virtual void func_00107A50(float value);
+    virtual void func_0010DBA0();
+    virtual void func_0010DB98(float value);
+    virtual void func_0010DB90();
+    virtual void func_0010DB88();
+    virtual void writeToReplayFrame(cBxReplayFrame* data);
+    virtual void readFromReplayFrame(cBxReplayFrame* data);
     cUnknown193A78* func_00135928(int index);
     bool func_00135948(int index);
     void func_00135980();
@@ -80,8 +91,6 @@ public:
     void func_001359E0(int value);
     cInput* func_00135A00();
 
-    /* 0x000 */ cBoarder* Rider; // the virtual base
-    /* 0x004 */ char Unknown004[0x890 - 4];
     /* 0x890 */ tPlayerState State;
     /* 0x89C */ int Unknown89C;
     /* 0x8A0 */ cInput* Input;
@@ -92,30 +101,31 @@ public:
 #endif
 
 INCLUDE_ASM("_Unknown/tu_001335A8", __7cPlayerii);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+#ifdef SKIP_ASM
 cPlayer::cPlayer(int bucket) : cBoarderHandler(bucket)
 {
-    ReplayCache = 0;
-    Unknown87C = 0;
-    if (D_00337C58->Unknown730->Unknown40) {
-        ReplayCache = D_00337C58->Unknown730->Unknown40->addCache();
-        Unknown87C = D_00337C58->Unknown730->Unknown40->func_00191A18(D_00337C58->Unknown730->Unknown1C->Unknown7C);
+    if (D_002852F8.getGame()->Unknown40) {
+        ReplayCache = D_002852F8.getGame()->Unknown40->addCache();
+        Snapshots = D_002852F8.getGame()->Unknown40->func_00195E20(D_002852F8.getGame()->Unknown1C->Unknown7C);
+    } else {
+        ReplayCache = 0;
+        Snapshots = 0;
     }
     Unknown41C = tUnknown41C_1;
 }
 #endif
 
 INCLUDE_ASM("_Unknown/tu_001335A8", _$_7cPlayer);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+#ifdef SKIP_ASM
 cPlayer::~cPlayer()
 {
     if (ReplayCache) {
-        D_00337C58->Unknown730->Unknown40->removeCache(ReplayCache);
+        D_002852F8.getGame()->Unknown40->removeCache(static_cast<cReplayCache*>(ReplayCache));
     }
-    if (Unknown87C) {
-        D_00337C58->Unknown730->Unknown40->func_00191AC0(Unknown87C);
+    if (Snapshots) {
+        D_002852F8.getGame()->Unknown40->func_00195EC8(Snapshots);
     }
-    delete Unknown874;
+    delete Rumble;
 }
 #endif
 
@@ -528,8 +538,8 @@ void cPlayer::func_00134C40(cInput* input)
     cInputParserUnknown parser;
 
     Input = input;
-    if (parser.func_00181950(padEntry(Rider)->Unknown58)) {
-        int* row = D_0027E248[padEntry(Rider)->Unknown44][padEntry(Rider)->Unknown2C];
+    if (parser.func_00181950(padEntry(Rider())->Unknown58)) {
+        int* row = D_0027E248[padEntry(Rider())->Unknown44][padEntry(Rider())->Unknown2C];
         for (int i = 0; buttons[i] != 0; i++) {
             func_001816F8(Input, row[i], parser.func_00182000(i), parser.func_00182018(i));
         }
@@ -582,15 +592,15 @@ INCLUDE_ASM("_Unknown/tu_001335A8", func_001354F0__7cPlayer);
 void cPlayer::func_001354F0()
 {
     float value = 1.0f;
-    if (Rider->Unknown100 >= 0) {
-        tAIUnknownSlot* slot = &Rider->Slots[Rider->Unknown100];
-        ASSERT(Rider->Unknown104 < Rider->Unknown108);
-        float ahead = slot->Unknown00 * func_00218328(slot->Unknown04 - Rider->Unknown370 + 3.1415927f);
-        if (ahead < Rider->Unknown104) {
-            value = ((ahead - Rider->Unknown104) / Rider->Unknown104 + value) * 1.1792631f;
+    if (Unknown100 >= 0) {
+        tAIUnknownSlot* slot = &Slots[Unknown100];
+        ASSERT(Unknown104 < Unknown108);
+        float ahead = slot->Unknown00 * func_00218328(slot->Unknown04 - Unknown370 + 3.1415927f);
+        if (ahead < Unknown104) {
+            value = ((ahead - Unknown104) / Unknown104 + value) * 1.1792631f;
         }
     }
-    Rider->func_001099B0(bracket(1.0f, value, 1.1657194f));
+    func_001099B0(bracket(1.0f, value, 1.1657194f));
 }
 #endif
 #if 0 // SSX Tricky's source: does not compile against this game's headers yet
@@ -622,7 +632,7 @@ bool cPlayer::func_001355D0(int type, float ahead)
 {
     tPathEventNode** list;
     int typeMask = 0;
-    int count = Rider->Unknown57A4->getEventsInRange(Rider->Unknown340, Rider->Unknown344 + ahead, &list, &typeMask, 0);
+    int count = Rider()->Unknown57A4->getEventsInRange(Rider()->Unknown340, Rider()->Unknown344 + ahead, &list, &typeMask, 0);
     for (int i = 0; i < count; i++) {
         if (*reinterpret_cast<int*>(list[i]) == type) {
             return true;
@@ -651,7 +661,7 @@ INCLUDE_ASM("_Unknown/tu_001335A8", func_00135668__7cPlayerRC8t4VectorT1T1);
 #ifdef SKIP_ASM
 void cPlayer::func_00135668(const t4Vector& position, const t4Vector& a, const t4Vector& b)
 {
-    Rider->cBoarder::func_00107A40(position, a, b);
+    Rider()->cBoarder::func_00107A40(position, a, b);
     cReplay* replay = getReplay();
     if (!replay || !replay->isPlayback()) {
         Rumble->func_00133250(a, b);
@@ -674,7 +684,7 @@ INCLUDE_ASM("_Unknown/tu_001335A8", update__7cPlayer);
 #ifdef SKIP_ASM
 void cPlayer::update()
 {
-    Rider->cBoarder::update();
+    Rider()->cBoarder::update();
     cReplay* replay = getReplay();
     if (!replay || !replay->isPlayback()) {
         Rumble->func_00133498();
@@ -686,7 +696,7 @@ INCLUDE_ASM("_Unknown/tu_001335A8", writeToReplayFrame__7cPlayerP14cBxReplayFram
 #ifdef SKIP_ASM
 void cPlayer::writeToReplayFrame(cBxReplayFrame* data)
 {
-    reinterpret_cast<cBoarderHandler*>(this)->cBoarderHandler::writeToReplayFrame(data);
+    cBoarderHandler::writeToReplayFrame(data);
     tPlayerState* state = &State;
     state->StateSize = sizeof(tPlayerState);
     state->StateMarker = 0xDEADBF11;
@@ -698,7 +708,7 @@ INCLUDE_ASM("_Unknown/tu_001335A8", readFromReplayFrame__7cPlayerP14cBxReplayFra
 #ifdef SKIP_ASM
 void cPlayer::readFromReplayFrame(cBxReplayFrame* data)
 {
-    reinterpret_cast<cBoarderHandler*>(this)->cBoarderHandler::readFromReplayFrame(data);
+    cBoarderHandler::readFromReplayFrame(data);
     data->read(reinterpret_cast<char*>(&State), sizeof(tPlayerState));
     ASSERT(State.StateSize == sizeof(tPlayerState));
 }
