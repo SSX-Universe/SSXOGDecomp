@@ -287,9 +287,6 @@ public:
     /* 0x8584 */ cBoarderHandler* Unknown5AE0; // checked
     /* 0x8588 */ int Unknown5AE4; // unchecked
     /* 0x858C */ int Unknown5AE8; // unchecked
-    /* 0x8590 */ int Unknown5AEC; // unchecked
-    /* 0x8594 */ int Unknown5AF0; // unchecked
-    /* 0x8598 */ char Unknown5AF4[8];
 };
 
 #endif /* AI_BOARDER_H */
