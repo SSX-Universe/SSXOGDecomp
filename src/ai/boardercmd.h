@@ -30,6 +30,20 @@ union tControlCmd {
         // Bit 3 as an int: retail shifts it out of the word with an arithmetic shift.
         int getUnknown3() const { return (*reinterpret_cast<const int*>(this) >> 3) & 1; }
     } CruiseCmd;
+    // The prewind control's layout in this game (checked: four flags, then three stick values from bit 4).
+    struct {
+        unsigned int Reset : 1;
+        unsigned int Unknown1 : 1;
+        unsigned int Unknown2 : 1;
+        unsigned int Unknown3 : 1;
+        int Unknown4 : 6;
+        int Unknown10 : 6;
+        int Unknown16 : 6;
+        float getUnknown4() const { return Unknown4 / 31.0f; }
+        float getUnknown10() const { return Unknown10 / 31.0f; }
+        float getUnknown16() const { return Unknown16 / 31.0f; }
+        int getUnknown3() const { return (*reinterpret_cast<const int*>(this) >> 3) & 1; }
+    } PrewindCmd;
     struct {
         unsigned int Unknown0 : 1;
         unsigned int Reset : 1;

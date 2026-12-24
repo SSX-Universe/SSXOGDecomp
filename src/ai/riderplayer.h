@@ -8,7 +8,7 @@
 class cBoarder;
 
 // What the rider keeps at 0x170 (unnamed). An enum: retail moves the stores past it.
-enum eRiderUnknown170 { kRiderUnknown170_0 = 0, kRiderUnknown170_7 = 7 };
+enum eRiderUnknown170 { kRiderUnknown170_0 = 0, kRiderUnknown170_5 = 5, kRiderUnknown170_7 = 7 };
 
 // The animation player at 0x6CF4 of the rider, as far as the controls use it (_Unknown/tu_001493F0 declares the
 // whole class).
@@ -45,6 +45,7 @@ struct tUnknown2AC2C0 {
 extern tUnknown2AC2C0 D_002AC2C0[];
 
 extern "C" int func_001486C8(void* clips);
+extern "C" void func_001504A8(cUnknown151980* player);
 void func_0014CD18(int player, int anim, int arg, int layer);
 
 // The rider's functions of the units at 0x1110F0 to 0x112008, unnamed: they are members of cBoarder by their

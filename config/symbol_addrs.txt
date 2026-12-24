@@ -703,6 +703,7 @@ readFromReplayFrame__18cLandNormalControlP14cBxReplayFrame = 0x00139D20; // type
 gainFocus__15cPrewindControli = 0x00139D58; // type:func tricky
 update__15cPrewindControlRC11tControlCmd = 0x00139DD8; // type:func tricky
 loseFocus__15cPrewindControli = 0x0013A228; // type:func tricky
+func_0013A270__15cPrewindControlfiP13tBoarderValuef = 0x0013A270; //type:func
 writeToReplayFrame__15cPrewindControlP14cBxReplayFrame = 0x0013A2C8; //type:func
 readFromReplayFrame__15cPrewindControlP14cBxReplayFrame = 0x0013A2F0; //type:func
 update__18cSitAndWaitControlRC11tControlCmd = 0x0013A380; // type:func tricky

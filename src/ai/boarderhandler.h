@@ -379,6 +379,7 @@ public:
     void func_001033D0();
     void func_00103660();
     void func_00103B88();
+    void func_00138C18();
 };
 
 // 0x650 (control state 4). Size 0x10.
@@ -496,7 +497,7 @@ public:
     void writeToReplayFrame(cBxReplayFrame* frame);
     void readFromReplayFrame(cBxReplayFrame* frame);
     void func_001055F0();
-    void func_00105A60(float target, int flip, tBoarderValue* value, float rate);
+    void func_0013A270(float target, int flip, tBoarderValue* value, float rate); // SSX Tricky's func_00105A60
 };
 
 // 0x720 (control state 15). Size 0x20.

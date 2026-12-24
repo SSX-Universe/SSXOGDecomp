@@ -5,7 +5,15 @@
 #include "ui/overlaycolours.h"
 #include "bx/bxutil.h"
 #include "bxassert.h"
+#include "bx/appman.h"
+#include "main/game.h"
 #include "ai/riderplayer.h"
+
+// The rider count of the AI manager (at 0x8C).
+struct tAIRiderCount {
+    char Unknown00[0x8C];
+    int Unknown8C;
+};
 
 #if 0 // SSX Tricky's source: does not compile against this game's headers yet
 // SSX Tricky's func_00102800__12cSpinControl (_Unknown/tu_00102800): no function of this game is paired with it
@@ -238,11 +246,11 @@ void cCruiseControl::loseFocus(int next)
 #endif
 
 INCLUDE_ASM("_Unknown/tu_001388D0", func_00138C18__14cCruiseControl);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+#ifdef SKIP_ASM
 // Once a second, looks for a rider close behind to turn the head to.
 void cCruiseControl::func_00138C18()
 {
-    if (Unknown46C0.func_0015EEC0(1) != 8) {
+    if (*reinterpret_cast<eRiderUnknown170*>(&Unknown1E0) != kRiderUnknown170_0) {
         cCruiseControlState::Unknown08 = 0.0f;
         return;
     }
@@ -250,102 +258,23 @@ void cCruiseControl::func_00138C18()
     if (cCruiseControlState::Unknown08 < 1.0f) {
         return;
     }
-    for (int i = 0; i < D_00337C58->Unknown730->Unknown1C->Unknown88; i++) {
+    for (int i = 0; i < reinterpret_cast<tAIRiderCount*>(D_002852F8.getGame()->Unknown1C)->Unknown8C; i++) {
         if (i != Unknown460) {
             float angle = minradian(Slots[i].Unknown04 - Unknown1B0);
             if (Slots[i].Unknown00 < 1477.6294f && EA::Math::fAbs(angle) > 2.0943952f) {
-                Unknown46C0.setGraftingMask(Unknown79C.getMask(Unknown79C.Unknown3D3C[0], 3) |
-                    Unknown79C.getMask(Unknown79C.Unknown3D3C[0], 4) | Unknown79C.getMask(Unknown79C.Unknown3D3C[0], 9) |
-                    Unknown79C.getMask(Unknown79C.Unknown3D3C[0], 5));
+                *reinterpret_cast<eRiderUnknown170*>(&Unknown1E0) = kRiderUnknown170_5;
+                reinterpret_cast<cUnknown151980*>(Unknown6CF4)->Unknown14 = 0x238;
                 if ((angle < 0.0f) == Unknown1B4) {
-                    Unknown46C0.func_001514E0(0x210, 0, 5);
+                    func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x43, 0, 5);
                 } else {
-                    Unknown46C0.func_001514E0(0x20F, 0, 5);
+                    func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x42, 0, 5);
                 }
-                Unknown46C0.clearGraftingMask();
+                reinterpret_cast<cUnknown151980*>(Unknown6CF4)->Unknown14 = 0xFFFFFFFF;
                 return;
             }
         }
     }
 }
-#endif
-
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// SSX Tricky's func_00103660__14cCruiseControl (_Unknown/tu_00102FB0): no function of this game is paired with it
-#ifdef SKIP_ASM
-void cCruiseControl::func_00103660()
-{
-    if (Unknown46C0.func_0015EEC0(1) != 8) {
-        Unknown0C = 0.0f;
-        return;
-    }
-    Unknown0C += 1.0f / 60.0f;
-    if (Unknown0C < 1.0253273f) {
-        return;
-    }
-    int chance = func_0023D4D8() % 100;
-    if (chance > 90) {
-        return;
-    }
-    for (int i = 0; i < D_00337C58->Unknown730->Unknown1C->Unknown88; i++) {
-        if (i != Unknown460) {
-            bool isClose = Unknown118 && Unknown120 == i && Unknown124 < 3 && Unknown124 >= 0;
-            if (isClose) {
-                float angle = minradian(Slots[i].Unknown04 - Unknown1B0);
-                if (Slots[i].Unknown00 < 1000.13214f && EA::Math::fAbs(angle) > 1.0471976f) {
-                    Unknown46C0.setGraftingMask(Unknown79C.getMask(Unknown79C.Unknown3D3C[0], 3) |
-                        Unknown79C.getMask(Unknown79C.Unknown3D3C[0], 4) | Unknown79C.getMask(Unknown79C.Unknown3D3C[0], 9) |
-                        Unknown79C.getMask(Unknown79C.Unknown3D3C[0], 10) |
-                        Unknown79C.getMask(Unknown79C.Unknown3D3C[0], 11) |
-                        Unknown79C.getMask(Unknown79C.Unknown3D3C[0], 12) | Unknown79C.getMask(Unknown79C.Unknown3D3C[0], 5) |
-                        Unknown79C.getMask(Unknown79C.Unknown3D3C[0], 6) | Unknown79C.getMask(Unknown79C.Unknown3D3C[0], 7) |
-                        Unknown79C.getMask(Unknown79C.Unknown3D3C[0], 8) | Unknown79C.getMask(Unknown79C.Unknown3D3C[0], 1) |
-                        Unknown79C.getMask(Unknown79C.Unknown3D3C[0], 2));
-                    func_00234F68(D_00343050, this, D_00337C58->Unknown730->func_001814A8(i));
-                    if (EA::Math::fAbs(angle) > 2.3561945f) {
-                        Unknown46C0.func_001514E0(0x211, 0, 5);
-                    } else if ((angle < 0.0f) == Unknown1B4) {
-                        Unknown46C0.func_001514E0(0x213, 0, 5);
-                    } else {
-                        Unknown46C0.func_001514E0(0x212, 0, 5);
-                    }
-                    Unknown46C0.clearGraftingMask();
-                    return;
-                }
-            }
-        }
-    }
-}
-#endif
-#endif
-
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// SSX Tricky's func_00103B88__14cCruiseControl (_Unknown/tu_00102FB0): no function of this game is paired with it
-#ifdef SKIP_ASM
-void cCruiseControl::func_00103B88()
-{
-    if (Unknown46C0.func_0015EEC0(1) == 8) {
-        float lean = EA::Math::fAbs(Unknown214.X);
-        if (lean > 0.5502836f && Unknown214.X * Unknown214.Y > 0.0f && func_0023D4D8() % 96 == 0) {
-            Unknown46C0.setGraftingMask(Unknown79C.getMask(Unknown79C.Unknown3D3C[0], 9) |
-                Unknown79C.getMask(Unknown79C.Unknown3D3C[0], 10) | Unknown79C.getMask(Unknown79C.Unknown3D3C[0], 11) |
-                Unknown79C.getMask(Unknown79C.Unknown3D3C[0], 12) | Unknown79C.getMask(Unknown79C.Unknown3D3C[0], 5) |
-                Unknown79C.getMask(Unknown79C.Unknown3D3C[0], 6) | Unknown79C.getMask(Unknown79C.Unknown3D3C[0], 7) |
-                Unknown79C.getMask(Unknown79C.Unknown3D3C[0], 8));
-            if (Unknown208.X < 0.2f) {
-                if (lean > 0.8000276f) {
-                    Unknown46C0.func_001514E0(0x20B, 0, 5);
-                } else {
-                    Unknown46C0.func_001514E0(0x20A, 0, 5);
-                }
-            } else if (Unknown208.X > 0.9f) {
-                Unknown46C0.func_001514E0(0x209, 0, 5);
-            }
-            Unknown46C0.clearGraftingMask();
-        }
-    }
-}
-#endif
 #endif
 
 INCLUDE_ASM("_Unknown/tu_001388D0", writeToReplayFrame__14cCruiseControlP14cBxReplayFrame);
@@ -774,34 +703,29 @@ void cPrewindControl::gainFocus(int previous)
 
 INCLUDE_ASM("_Unknown/tu_001388D0", update__15cPrewindControlRC11tControlCmd);
 #ifdef SKIP_ASM
-// 56.8%: 14 rows differ only in constants or offsets, 38 rows differ in registers, 20 rows differ in symbols, 120
-//   rows differ in code (1108 bytes for 1104); the control classes and the rider in src/ai/ still have SSX Tricky's layout.
-// 99.6%, see doc/problematic_functions.md
 void cPrewindControl::update(const tControlCmd& cmd)
 {
-    if (Unknown1DC == 0 && (cmd.CruiseCmd.Unknown2 || cPrewindControlState::Unknown08 || Unknown418 >= 0)) {
-        cBoarder* rider = this;
-        rider->Unknown220.RateSlide(0.0f, 2.000505f);
-        rider->Unknown22C.RateSlide(0.0f, 2.000505f);
-        cPrewindControlState::Unknown08 = 1;
-        if (rider->Unknown220.X == 0.0f && rider->Unknown22C.X == 0.0f) {
-            rider->Unknown46C0.func_001514E0(0x1FF, 0, 5);
+    if (cmd.PrewindCmd.Unknown2 || cPrewindControlState::Unknown0C || Unknown418 >= 0) {
+        Unknown220.RateSlide(0.0f, 2.000505f);
+        Unknown22C.RateSlide(0.0f, 2.000505f);
+        cPrewindControlState::Unknown0C = 1;
+        if (Unknown220.X == 0.0f && Unknown22C.X == 0.0f) {
+            func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x34, 0, 5);
             func_0010B330(3);
             return;
         }
-    } else if (!cmd.CruiseCmd.Unknown1) {
-        cBoarder* rider = this;
-        rider->Unknown208.RateSlide(0.0f, 13.333333f);
-        float spin = EA::Math::fAbs(rider->Unknown220.X);
-        float flip = EA::Math::fAbs(rider->Unknown22C.X);
-        rider->Unknown1C8 = rider->Unknown208.X;
+    } else if (cPrewindControlState::Unknown08 ? Unknown208.X == 1.0f : !cmd.PrewindCmd.Unknown1) {
+        Unknown208.RateSlide(0.0f, 13.333333f);
+        float spin = EA::Math::fAbs(Unknown220.X);
+        Unknown1C8 = Unknown208.X;
+        float flip = EA::Math::fAbs(Unknown22C.X);
         if (spin < 0.2f) {
-            tBoarderValue& value = rider->Unknown220;
+            tBoarderValue& value = Unknown220;
             value.clear();
             spin = value.Y;
         }
         if (flip < 0.2f) {
-            tBoarderValue& value = rider->Unknown22C;
+            tBoarderValue& value = Unknown22C;
             value.clear();
             flip = value.Y;
         }
@@ -813,29 +737,23 @@ void cPrewindControl::update(const tControlCmd& cmd)
                 Unknown22C.clear();
             }
         }
-        func_001055F0();
+        func_001504A8(reinterpret_cast<cUnknown151980*>(Unknown6CF4));
         func_0010B330(0xA);
         return;
     } else {
-        func_001099F0(cmd.CruiseCmd.Unknown3, false);
-        func_00126C00(1.0f);
-        float turn = cmd.CruiseCmd.getUnknown17();
-        if (cmd.CruiseCmd.Unknown4) {
-            turn = -cmd.CruiseCmd.getUnknown5();
-        } else {
-            float rate = Unknown1DC ? 4.00101f : 2.000505f;
-            func_00105A60(cmd.CruiseCmd.getUnknown5(), 0, &Unknown220, rate);
-            func_00105A60(cmd.CruiseCmd.getUnknown11(), Unknown1B4 ^ 1, &Unknown22C, rate);
-        }
-        turn = bracket(-0.5f, turn, 0.5f);
+        func_001099F0(cmd.PrewindCmd.getUnknown3(), false);
+        func_001112F8(this, 1.0f);
+        float turn = bracket(-0.5f, cmd.PrewindCmd.getUnknown16(), 0.5f);
         if (Unknown150 * Unknown180 > 0.0f) {
-            func_00126948(turn);
+            func_001110F0(this, turn);
         } else if (turn != 0.0f) {
-            cPrewindControlState::Unknown08 = 1;
+            cPrewindControlState::Unknown0C = 1;
         }
+        func_0013A270(cmd.PrewindCmd.getUnknown4(), 0, &Unknown220, 2.000505f);
+        func_0013A270(cmd.PrewindCmd.getUnknown10(), Unknown1B4 ^ 1, &Unknown22C, 2.000505f);
     }
-    if (cmd.CruiseCmd.Reset || !Unknown290) {
-        Unknown304 = !cmd.CruiseCmd.Reset;
+    if (cmd.PrewindCmd.Reset || !Unknown290) {
+        Unknown304 = !cmd.PrewindCmd.Reset;
         func_00107070(101.46069f);
     }
 }
@@ -853,7 +771,17 @@ void cPrewindControl::loseFocus(int next)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001388D0", func_0013A270);
+INCLUDE_ASM("_Unknown/tu_001388D0", func_0013A270__15cPrewindControlfiP13tBoarderValuef);
+#ifdef SKIP_ASM
+void cPrewindControl::func_0013A270(float target, int flip, tBoarderValue* value, float rate)
+{
+    if (flip) {
+        target = -target;
+    }
+    value->RateSlide(target, rate * EA::Math::fAbs(target - value->X) *
+                                 (Unknown464->Unknown0E[10] * 0.32901537f * (1.0f / 255.0f) + 0.8124317f));
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001388D0", writeToReplayFrame__15cPrewindControlP14cBxReplayFrame);
 #ifdef SKIP_ASM
