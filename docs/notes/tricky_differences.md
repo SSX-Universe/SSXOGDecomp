@@ -494,3 +494,17 @@ these first when a ported function is a near-match.
      slots than Tricky's.
 135. **`port_tricky_unit.py` can carry Tricky's data definitions outside `SKIP_ASM`**, which shifts the link: keep
      them inside until the unit's data is split.
+
+## Added from the HUD and overlay screens (0x1A2650-0x1BD2D0; 2026-12-25)
+
+136. **Units**: `ui/overlayman` (0x1A2650) and `ui/hudoverlay` (0x1B72C0), each with one static initialiser and a
+     delete copy at its tail.
+137. **Overlay layouts** (`src/ui/overlayman.h`, this game's): `cScreenOverlay` is 0x1C bytes with the vtable pointer
+     at 0x18 and 13 slots; `cOverlayMan` is 0x48 bytes with 15 overlays at 0xC (Tricky 19) and is at `cGame` 0x30;
+     `cBackdropOverlay` is 0xEC bytes; `cSaveOverlay` derives from `cMCOverlayManager` with the backdrop as a virtual
+     base. The title and menu fonts are in `cGame` at 0x58 and 0x5C, not in the application.
+138. **Rider data seen from the overlays**: the rider pointer of a view is at `game + view * 0x80 + 0xA4`, its screen
+     fade at rider 0x374. The AI object has a float time at 0x14, its state at 0x24 and an int at 0x438.
+139. **To tidy**: several overlay functions are called through `asm("...")` aliases of member functions
+     (`ui/overlayman.cpp`, `ui/hudoverlay.cpp`, `ui/replayoverlay.cpp`, `tu_00186EC8.cpp`, `tu_0018BFE0.cpp`). They
+     should be member calls (point 110); an alias hides a wrong signature from the checker.

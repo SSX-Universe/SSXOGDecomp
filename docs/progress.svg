@@ -14,21 +14,21 @@
   <text x="24" y="34" class="title">SSX (2000) decompilation progress</text>
   <text x="24" y="54" class="sub">NTSC-U SLUS_200.95 · matching C++ · updated 2026-12-25</text>
   <text x="24" y="76" class="label">Code matching</text>
-  <text x="616" y="76" class="pct" text-anchor="end">22.94%</text>
+  <text x="616" y="76" class="pct" text-anchor="end">23.64%</text>
   <rect x="24" y="86" width="592" height="18" rx="4" class="track"/>
-  <rect x="24" y="86" width="135.8" height="18" rx="4" class="done"/>
-  <rect x="159.8" y="86" width="56.6" height="18" class="partial"/>
-  <text x="24" y="118" class="detail">340,352 of 1,483,352 bytes of .text match · 141,776 have C++ that differs (amber)</text>
+  <rect x="24" y="86" width="140.0" height="18" rx="4" class="done"/>
+  <rect x="164.0" y="86" width="57.7" height="18" class="partial"/>
+  <text x="24" y="118" class="detail">350,704 of 1,483,352 bytes of .text match · 144,496 have C++ that differs (amber)</text>
   <text x="24" y="136" class="label">Code split into source files</text>
-  <text x="616" y="136" class="pct" text-anchor="end">67.55%</text>
+  <text x="616" y="136" class="pct" text-anchor="end">74.95%</text>
   <rect x="24" y="146" width="592" height="18" rx="4" class="track"/>
-  <rect x="24" y="146" width="399.9" height="18" rx="4" class="done"/>
-  <rect x="423.9" y="146" width="0.0" height="18" class="partial"/>
-  <text x="24" y="178" class="detail">1,002,032 of 1,483,352 bytes of .text, in 159 units (libraries included in the total)</text>
+  <rect x="24" y="146" width="443.7" height="18" rx="4" class="done"/>
+  <rect x="467.7" y="146" width="0.0" height="18" class="partial"/>
+  <text x="24" y="178" class="detail">1,111,728 of 1,483,352 bytes of .text, in 161 units (libraries included in the total)</text>
   <text x="24" y="196" class="label">Functions of the split units</text>
   <text x="616" y="196" class="pct" text-anchor="end">56.34%</text>
   <rect x="24" y="206" width="592" height="18" rx="4" class="track"/>
   <rect x="24" y="206" width="333.5" height="18" rx="4" class="done"/>
-  <rect x="357.5" y="206" width="41.8" height="18" class="partial"/>
-  <text x="24" y="238" class="detail">2,523 of 4,478 functions match · 316 have C++ that differs (amber) · 1,639 stubs</text>
+  <rect x="357.5" y="206" width="41.3" height="18" class="partial"/>
+  <text x="24" y="238" class="detail">2,652 of 4,707 functions match · 328 have C++ that differs (amber) · 1,727 stubs</text>
 </svg>

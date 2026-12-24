@@ -186,6 +186,7 @@ public:
     void func_0014BD98();
     // A member, as it reads State, which is in a private base.
     void func_0014C098(cScreenOverlay* overlay);
+    void func_001304E8(cScreenOverlay* overlay); // draws the lesson (_Unknown/tu_0012F290)
     void func_0014C2A8();
     void func_0014C2B8();
     void func_0014D928(int arg); // empty

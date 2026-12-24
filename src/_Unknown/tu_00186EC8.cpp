@@ -42,7 +42,7 @@ struct tUnknown27A598 {
 extern tUnknown27A598 D_0027A598;
 
 extern "C" {
-int func_001A3260(cOverlayMan* overlays); // not named yet, in a unit that is not split
+int func_001A3260(cOverlayMan* overlays) asm("func_001A3260__11cOverlayMan"); // not named yet, in a unit that is not split
 void func_0015F258(cBxCamera* camera);
 }
 
@@ -85,9 +85,9 @@ void func_0015B980(cBxCamera* camera);
 void func_0015DAC8(cBxCamera* camera);
 void func_0015C980();
 void func_00156E40(tUnknown27A598* data);
-void func_001A32E0(cOverlayMan* overlays, int value);
-void func_001A32B0(cOverlayMan* overlays, int id, int value);
-void* func_001A36E8(cOverlayMan* overlays);
+void func_001A32E0(cOverlayMan* overlays, int value) asm("func_001A32E0__11cOverlayMani");
+void func_001A32B0(cOverlayMan* overlays, int id, int value) asm("func_001A32B0__11cOverlayManii");
+void* func_001A36E8(cOverlayMan* overlays) asm("func_001A36E8__11cOverlayMan");
 struct tUnknownReplayOverlay { // ui/replayoverlay
     void func_001E5608(int value);
     void func_001E5998(int port);
@@ -158,7 +158,7 @@ extern "C" {
 cBxCamera* func_0015B6F8(void* camera);
 void func_0015BBE0(cBxCamera* camera, cBoarder* rider);
 void func_001957C8__7cReplay(cReplay* replay);
-int func_001A3210(cOverlayMan* overlays);
+int func_001A3210(cOverlayMan* overlays) asm("func_001A3210__11cOverlayMan");
 int func_00100528(cAI* ai, int pad);
 void func_00184088(cApplication* application);
 void func_001BF350(cGame* game);

@@ -5,6 +5,7 @@
 #include "bx/bxobjnode.h"
 #include "camera/camera.h"
 #include "main/game.h"
+#include "ui/overlayman.h"
 #include "util/menu.h"
 
 // The camera control node (RTTI name in SSX Tricky).
@@ -62,7 +63,6 @@ void func_0015DAC8(void* camera);
 void func_0015F258(void* camera);
 void* func_0015BD28(void* camera); // the rider the camera follows
 void func_0015BBE0(void* camera, void* rider);
-int func_001A3260(void* overlays);
 void func_00160110(void** file); // frees a loaded file
 void func_00160A70(void** file, const char* name);
 }
@@ -169,7 +169,7 @@ INCLUDE_ASM("camera/camcontrol", update__11cCamControl);
 void cCamControl::update()
 {
     func_0015F528();
-    if (D_0028ABE0.isActive() || func_001A3260(D_002852F8.getGame()->Unknown38)) {
+    if (D_0028ABE0.isActive() || D_002852F8.getGame()->Unknown38->func_001A3260()) {
         return;
     }
     if (D_002C473C) {
