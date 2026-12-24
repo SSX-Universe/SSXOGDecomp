@@ -76,7 +76,11 @@ public:
 // The front-end module (the object 0x167648 makes screens for): only the members the screens read.
 struct tFE3DModule {
     /* 0x000 */ int Unknown0; // set to 1 when the front end is to be left
-    /* 0x004 */ char Unknown4[0x468];
+    /* 0x004 */ char Unknown4[0x360];
+    /* 0x364 */ struct tFE3DRider* Unknown364[2];
+    /* 0x36C */ char Unknown36C[0x94];
+    /* 0x400 */ int Unknown400;
+    /* 0x404 */ char Unknown404[0x68];
     /* 0x46C */ int Unknown46C;
     /* 0x470 */ int Unknown470;
     /* 0x474 */ char Unknown474[0x14];
@@ -289,9 +293,14 @@ public:
 // The board the character screens show (vtable 0x2B1670, a cFE3DObject). Descriptive name.
 class cFE3DBoardObject : public cFE3DObject {
 public:
-    /* 0x290 */ char Unknown290[0x38];
+    /* 0x290 */ char Unknown290[0x8];
+    /* 0x298 */ char Unknown298; // the player
+    /* 0x299 */ char Unknown299[0x7];
+    /* 0x2A0 */ int Unknown2A0;
+    /* 0x2A4 */ char Unknown2A4[0x24];
     /* 0x2C8 */ int Unknown2C8;
-    /* 0x2CC */ char Unknown2CC[0x6C];
+    /* 0x2CC */ char Unknown2CC[0x68];
+    /* 0x334 */ class cFE3DScreen* Unknown334;
     /* 0x338 */ int Unknown338;
     /* 0x33C */ int Unknown33C;
     /* 0x340 */ int Unknown340;
@@ -305,6 +314,11 @@ public:
     void func_0017E960();
     void func_0017E970();
     int func_0017E978();
+    virtual ~cFE3DBoardObject();
+    void func_0017B100();
+    int func_0017ABA8();
+    int func_0017AB70();
+    void func_0017BE40();
 //@methods cFE3DBoardObject
 };
 
@@ -480,140 +494,6 @@ public:
     int func_0016F160();
 };
 
-// The screen with the rider beside the menu ("RANKING", vtable 0x2B15B0, 23 slots): the base of the character
-// select, character customise and flipbook screens. Descriptive name.
-class cFE3DRiderScreen : public cFE3DScreen {
-public:
-    /* 0xB50 */ int UnknownB50;
-    /* 0xB54 */ char UnknownB54[0x3C];
-    /* 0xB90 */ int UnknownB90;
-    cFE3DRiderScreen() {}
-    virtual ~cFE3DRiderScreen();
-    virtual void func_0017C4B8();
-    virtual void func_0017E8C0();
-    virtual void func_0017C0E0();
-    int func_0017E8B8();
-    int func_0017E8C8();
-    void func_0017C140(int arg);
-//@methods cFE3DRiderScreen
-};
-
-
-// "FE3DStartScreen" (vtable 0x2B1080, size 0xB60; constructor 0x177940).
-class cFE3DStartScreen : public cFE3DScreen {
-public:
-    /* 0xB50 */ cFE3DMCOverlay* UnknownB50;
-    cFE3DStartScreen(struct tFE3DModule* module);
-    virtual ~cFE3DStartScreen();
-    void func_00177E20();
-//@methods cFE3DStartScreen
-};
-
-// "FE3DModeScreen" (vtable 0x2B0980, size 0xB60; constructor 0x1720C0).
-class cFE3DModeScreen : public cFE3DScreen {
-public:
-    /* 0xB50 */ tFE3DModule* UnknownB50;
-    virtual void func_00170A90();
-    virtual void func_00170AA0();
-    cFE3DModeScreen(struct tFE3DModule* module);
-    virtual ~cFE3DModeScreen();
-//@methods cFE3DModeScreen
-};
-
-// "FE3DOptionScreen" (vtable 0x2B0D08, size 0xB70; constructor 0x172380).
-class cFE3DOptionScreen : public cFE3DScreen {
-public:
-    virtual int func_00170AC8();
-    virtual int func_0016DC60();
-    virtual int func_00170AB8();
-    virtual void func_0016CF38();
-    virtual void func_0016CF98(int arg);
-    virtual void func_00170A90();
-    void func_00172550();
-    void func_00172810();
-    /* 0xB50 */ struct tFE3DModule* UnknownB50;
-    /* 0xB54 */ int UnknownB54;
-    /* 0xB58 */ int UnknownB58;
-    /* 0xB5C */ int UnknownB5C;
-    /* 0xB60 */ cFE3DPopup* UnknownB60; // the popup that is open
-    /* 0xB64 */ char UnknownB64[0xC];
-
-    cFE3DOptionScreen(struct tFE3DModule* module);
-    virtual ~cFE3DOptionScreen();
-//@methods cFE3DOptionScreen
-};
-
-// "cFE3DTrackSelectScreen" (vtable 0x2B1218, size 0xB90; constructor 0x177E90).
-class cFE3DTrackSelectScreen : public cFE3DScreen {
-public:
-    /* 0xB50 */ tFE3DModule* UnknownB50;
-    virtual void func_00170AA0();
-    virtual ~cFE3DTrackSelectScreen();
-    void func_00179618();
-    void func_001787F0();
-    int func_00179998();
-//@methods cFE3DTrackSelectScreen
-};
-
-// "FE3DCharSelScreen" (vtable 0x2B08B0, size 0xBB0; constructor 0x171540).
-class cFE3DCharSelScreen : public cFE3DRiderScreen {
-public:
-    /* 0xBA0 */ char UnknownBA0[0x4];
-    /* 0xBA4 */ cFE3DPopup* UnknownBA4;
-
-    virtual void func_0016CF98(int arg);
-    virtual int func_00170AB0();
-    virtual ~cFE3DCharSelScreen();
-//@methods cFE3DCharSelScreen
-};
-
-// "FE3DCharCustScreen" (vtable 0x2B14B8, size 0xC10; constructor 0x17C8E0).
-class cFE3DCharCustScreen : public cFE3DRiderScreen {
-public:
-    /* 0xBA0 */ char UnknownBA0[0x14];
-    /* 0xBB4 */ int UnknownBB4; // frame numbers, 0x18 after the current one
-    /* 0xBB8 */ int UnknownBB8;
-    /* 0xBBC */ char UnknownBBC[0x8];
-    /* 0xBC4 */ int UnknownBC4;
-
-    virtual int func_00170AC8();
-    virtual ~cFE3DCharCustScreen();
-    void func_0017E878();
-    void func_0017E890();
-//@methods cFE3DCharCustScreen
-};
-
-// "FE3DCharFlipbookScreen" (vtable 0x2B2D38, size 0xCA0; constructor 0x17EC88).
-class cFE3DCharFlipbookScreen : public cFE3DRiderScreen {
-public:
-    virtual ~cFE3DCharFlipbookScreen();
-//@methods cFE3DCharFlipbookScreen
-};
-
-// "FE3DLoadScreen" (vtable 0x2B16D8, size 0xB50; constructor 0x17EA00).
-class cFE3DLoadScreen : public cFE3DScreen {
-public:
-    virtual int func_0016DC60();
-    virtual void func_0016CF38();
-    cFE3DLoadScreen(struct tFE3DModule* module);
-    virtual ~cFE3DLoadScreen();
-//@methods cFE3DLoadScreen
-};
-
-// The player screen (vtable D_002B2E08; constructor 0x180DF0, _Unknown/tu_00180DF0). Its name is one of the
-// allocation names, FE3DPlayerScreen.
-class cFE3DPlayerScreen : public cFE3DScreen {
-public:
-    /* 0xB50 */ tFE3DModule* UnknownB50;
-
-    virtual int func_0016DC60();
-    virtual void func_00170AA0() {}
-    virtual void func_00170A90();
-    cFE3DPlayerScreen(struct tFE3DModule* module);
-    virtual ~cFE3DPlayerScreen();
-//@methods cFE3DPlayerScreen
-};
-
 // A menu item (vtable 0x2B1028, 6 slots, vtable pointer at 0x24, size 0x28; constructor 0x177810). The
 // items with a value add members from 0x28 and are 0x38 bytes. Descriptive name.
 class cFE3DWidget {
@@ -715,8 +595,10 @@ public:
     void func_00177460(int value);
     void func_00177468(int value);
     void func_00177470(int value);
+    cFE3DTextWidget() {}
     cFE3DTextWidget(const char* label, int unknown34);
     cFE3DTextWidget(const char* label, const unsigned short* unknown30);
+    cFE3DTextWidget(const char* label, const unsigned short* text, int* value);
 //@methods cFE3DTextWidget
 };
 class cFE3DToggleWidget : public cFE3DWidget {
@@ -731,6 +613,152 @@ public:
     int func_00177590();
     void func_001775A0(int value);
 //@methods cFE3DToggleWidget
+};
+
+// The screen with the rider beside the menu ("RANKING", vtable 0x2B15B0, 23 slots): the base of the character
+// select, character customise and flipbook screens. Descriptive name.
+class cFE3DRiderScreen : public cFE3DScreen {
+public:
+    /* 0xB50 */ int UnknownB50;
+    /* 0xB54 */ cFE3DTextWidget UnknownB54;
+    /* 0xB8C */ int UnknownB8C;
+    /* 0xB90 */ cFE3DBoardObject* UnknownB90;
+    cFE3DRiderScreen() {}
+    cFE3DRiderScreen(struct tFE3DModule* module);
+    void func_0017C308();
+    virtual ~cFE3DRiderScreen();
+    virtual void func_0017C4B8(int a, int b, int c);
+    virtual void func_0017E8C0(int a, int b);
+    virtual void func_0017C0E0();
+    int func_0017E8B8();
+    cFE3DBoardObject* func_0017E8C8();
+    void func_0017C140(int arg);
+//@methods cFE3DRiderScreen
+};
+
+
+// "FE3DStartScreen" (vtable 0x2B1080, size 0xB60; constructor 0x177940).
+class cFE3DStartScreen : public cFE3DScreen {
+public:
+    /* 0xB50 */ cFE3DMCOverlay* UnknownB50;
+    cFE3DStartScreen(struct tFE3DModule* module);
+    virtual ~cFE3DStartScreen();
+    virtual void func_0016CF98(int arg);
+    virtual void func_00170A90();
+    void func_00177E20();
+//@methods cFE3DStartScreen
+};
+
+// "FE3DModeScreen" (vtable 0x2B0980, size 0xB60; constructor 0x1720C0).
+class cFE3DModeScreen : public cFE3DScreen {
+public:
+    /* 0xB50 */ tFE3DModule* UnknownB50;
+    virtual void func_00170A90();
+    virtual void func_00170AA0();
+    cFE3DModeScreen(struct tFE3DModule* module);
+    virtual ~cFE3DModeScreen();
+//@methods cFE3DModeScreen
+};
+
+// "FE3DOptionScreen" (vtable 0x2B0D08, size 0xB70; constructor 0x172380).
+class cFE3DOptionScreen : public cFE3DScreen {
+public:
+    virtual int func_00170AC8();
+    virtual int func_0016DC60();
+    virtual int func_00170AB8();
+    virtual void func_0016CF38();
+    virtual void func_0016CF98(int arg);
+    virtual void func_00170A90();
+    void func_00172550();
+    void func_00172810();
+    /* 0xB50 */ struct tFE3DModule* UnknownB50;
+    /* 0xB54 */ int UnknownB54;
+    /* 0xB58 */ int UnknownB58;
+    /* 0xB5C */ int UnknownB5C;
+    /* 0xB60 */ cFE3DPopup* UnknownB60; // the popup that is open
+    /* 0xB64 */ char UnknownB64[0xC];
+
+    cFE3DOptionScreen(struct tFE3DModule* module);
+    virtual ~cFE3DOptionScreen();
+//@methods cFE3DOptionScreen
+};
+
+// "cFE3DTrackSelectScreen" (vtable 0x2B1218, size 0xB90; constructor 0x177E90).
+class cFE3DTrackSelectScreen : public cFE3DScreen {
+public:
+    /* 0xB50 */ tFE3DModule* UnknownB50;
+    /* 0xB54 */ char UnknownB54[0x24];
+    /* 0xB78 */ cFE3DWidget* UnknownB78[4];
+    virtual void func_00170AA0();
+    virtual ~cFE3DTrackSelectScreen();
+    void func_00179618();
+    void func_001787F0();
+    int func_00179998();
+//@methods cFE3DTrackSelectScreen
+};
+
+// "FE3DCharSelScreen" (vtable 0x2B08B0, size 0xBB0; constructor 0x171540).
+class cFE3DCharSelScreen : public cFE3DRiderScreen {
+public:
+    /* 0xBA0 */ char UnknownBA0[0x4];
+    /* 0xBA4 */ cFE3DPopup* UnknownBA4;
+
+    virtual void func_0016CF98(int arg);
+    virtual int func_00170AB0();
+    virtual ~cFE3DCharSelScreen();
+//@methods cFE3DCharSelScreen
+};
+
+// "FE3DCharCustScreen" (vtable 0x2B14B8, size 0xC10; constructor 0x17C8E0).
+class cFE3DCharCustScreen : public cFE3DRiderScreen {
+public:
+    /* 0xBA0 */ char UnknownBA0[0x14];
+    /* 0xBB4 */ int UnknownBB4; // frame numbers, 0x18 after the current one
+    /* 0xBB8 */ int UnknownBB8;
+    /* 0xBBC */ char UnknownBBC[0x8];
+    /* 0xBC4 */ int UnknownBC4;
+    /* 0xBC8 */ cFE3DPopup* UnknownBC8;
+    /* 0xBCC */ cFE3DMCOverlay* UnknownBCC;
+    /* 0xBD0 */ int UnknownBD0;
+    /* 0xBD4 */ cFE3DTextWidget UnknownBD4;
+
+    virtual int func_00170AC8();
+    virtual int func_00170AB8();
+    virtual ~cFE3DCharCustScreen();
+    void func_0017E878();
+    void func_0017E890();
+//@methods cFE3DCharCustScreen
+};
+
+// "FE3DCharFlipbookScreen" (vtable 0x2B2D38, size 0xCA0; constructor 0x17EC88).
+class cFE3DCharFlipbookScreen : public cFE3DRiderScreen {
+public:
+    virtual ~cFE3DCharFlipbookScreen();
+//@methods cFE3DCharFlipbookScreen
+};
+
+// "FE3DLoadScreen" (vtable 0x2B16D8, size 0xB50; constructor 0x17EA00).
+class cFE3DLoadScreen : public cFE3DScreen {
+public:
+    virtual int func_0016DC60();
+    virtual void func_0016CF38();
+    cFE3DLoadScreen(struct tFE3DModule* module);
+    virtual ~cFE3DLoadScreen();
+//@methods cFE3DLoadScreen
+};
+
+// The player screen (vtable D_002B2E08; constructor 0x180DF0, _Unknown/tu_00180DF0). Its name is one of the
+// allocation names, FE3DPlayerScreen.
+class cFE3DPlayerScreen : public cFE3DScreen {
+public:
+    /* 0xB50 */ tFE3DModule* UnknownB50;
+
+    virtual int func_0016DC60();
+    virtual void func_00170AA0() {}
+    virtual void func_00170A90();
+    cFE3DPlayerScreen(struct tFE3DModule* module);
+    virtual ~cFE3DPlayerScreen();
+//@methods cFE3DPlayerScreen
 };
 
 // A popup of menu items (vtable 0x2B0EC8, 6 slots, vtable pointer at 0x40; constructor 0x177108).
@@ -814,6 +842,39 @@ public:
     virtual void func_001748C0();
     virtual void func_001748C8(int arg);
 //@methods cFE3DCreditsPopup
+};
+// Popups whose real names aren't known.
+class cFE3DPopup17A710 : public cFE3DPopup {
+public:
+    /* 0x44 */ char Unknown44[0x20];
+    /* 0x64 */ float Unknown64;
+    /* 0x68 */ cFE3DWidget* Unknown68[4];
+    /* 0x78 */ cFE3DSliderWidget* Unknown78;
+    /* 0x7C */ tFE3DModule* Unknown7C;
+    virtual ~cFE3DPopup17A710();
+    void func_0017A9D0();
+//@methods cFE3DPopup17A710
+};
+class cFE3DPopup17E728 : public cFE3DPopup {
+public:
+    /* 0x44 */ int Unknown44;
+    /* 0x48 */ cFE3DTextWidget Unknown48;
+    /* 0x80 */ cFE3DTextWidget Unknown80;
+    /* 0xB8 */ cFE3DTextWidget UnknownB8;
+    /* 0xF0 */ cFE3DTextWidget UnknownF0;
+    virtual ~cFE3DPopup17E728();
+//@methods cFE3DPopup17E728
+};
+class cFE3DPopup17E6A8 : public cFE3DPopup {
+public:
+    /* 0x44 */ int Unknown44;
+    /* 0x48 */ cFE3DTextWidget Unknown48;
+    /* 0x80 */ cFE3DTextWidget Unknown80;
+    /* 0xB8 */ cFE3DTextWidget UnknownB8;
+    /* 0xF0 */ cFE3DTextWidget UnknownF0;
+    /* 0x128 */ cFE3DTextWidget Unknown128;
+    virtual ~cFE3DPopup17E6A8();
+//@methods cFE3DPopup17E6A8
 };
 class cFE3DSavePopup : public cFE3DPopup {
 public:
