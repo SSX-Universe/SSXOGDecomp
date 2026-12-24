@@ -2,8 +2,6 @@
 #ifdef SKIP_ASM
 #include "render/unknown295e90.h"
 extern "C" {
-void func_001C5310(cUnknown2913B0*);
-void func_001CA890(cUnknown2913B0*);
 void func_001E0468(cUnknown2913B0*);
 }
 #include "realmem.h"
@@ -26,11 +24,11 @@ void func_001E06C8(cUnknown295E90*, int textureId, int context)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E0468", func_001E06E8__FP14cUnknown295E90);
+INCLUDE_ASM("_Unknown/tu_001E0468", func_001E06E8__FP14cUnknown295E90ii);
 #ifdef SKIP_ASM
-void func_001E06E8(cUnknown295E90*)
+void func_001E06E8(cUnknown295E90*, int value, int value2)
 {
-    func_001C5310(&D_002913B0);
+    D_002913B0.func_001C5310(value, value2);
 }
 #endif
 

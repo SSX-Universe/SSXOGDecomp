@@ -2,8 +2,6 @@
 #ifdef SKIP_ASM
 #include "render/unknown295e90.h"
 extern "C" {
-void func_001C5310(cUnknown2913B0*);
-void func_001CA890(cUnknown2913B0*);
 }
 #include "realmem.h"
 

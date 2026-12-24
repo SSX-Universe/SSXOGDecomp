@@ -3,9 +3,7 @@
 #include "ui/overlaycolours.h"
 #include "render/unknown295e90.h"
 extern "C" {
-void func_001C5310(cUnknown2913B0*);
 void func_001C51E8(cUnknown2913B0*, int value, int one);
-void func_001CA890(cUnknown2913B0*);
 }
 #endif
 

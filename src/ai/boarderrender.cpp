@@ -2280,11 +2280,11 @@ void cUnknown295E90::func_0011ECF8(int value)
 }
 #endif
 
-INCLUDE_ASM("ai/boarderrender", func_0011ED08);
+INCLUDE_ASM("ai/boarderrender", func_0011ED08__14cUnknown295E90ii);
 #ifdef SKIP_ASM
-void cUnknown295E90::func_0011ED08()
+void cUnknown295E90::func_0011ED08(int value, int value2)
 {
-    D_002913B0.func_001C5310();
+    D_002913B0.func_001C5310(value, value2);
 }
 #endif
 
@@ -2336,11 +2336,12 @@ void cUnknown295E90::func_0011ED68(int numVertices, const tBxVertex* vertices, i
 }
 #endif
 
-INCLUDE_ASM("ai/boarderrender", func_0011ED78);
+INCLUDE_ASM("ai/boarderrender", func_0011ED78__14cUnknown295E90RC8t4VectorRC8t2VectorT2T2RC5tARGB);
 #ifdef SKIP_ASM
-void cUnknown295E90::func_0011ED78()
+void cUnknown295E90::func_0011ED78(const t4Vector& position, const t2Vector& size, const t2Vector& uv0,
+                                     const t2Vector& uv1, const tARGB& colour)
 {
-    D_002913B0.func_001CA890();
+    D_002913B0.func_001CA890(position, size, uv0, uv1, colour);
 }
 #endif
 
