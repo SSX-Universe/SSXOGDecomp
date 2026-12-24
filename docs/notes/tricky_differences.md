@@ -401,3 +401,14 @@ these first when a ported function is a near-match.
      (`src/ai/ai.h` has 0x1C).
 110. **Calling a class's function through a C placeholder** (`func_001FA9F0(audio)`) matches only until the
      function gets its real name. Call it as a member when the class is known.
+
+## Added from the rider and AI range (0x100000-0x122128; 2026-12-24)
+
+111. **Units**: `ai/ai` (0x100130, holds Tricky's `ai/aistate` too), `ai/aiworld` (0x104018), `ai/boarder`
+     (0x104C08-0x10E1D8), the air predictor (0x10E1D8), `ai/boarderrender` (0x115440, holds Tricky's
+     `tu_0012C0E8` particle code too), `ai/computer` (0x11FCB8) and six unnamed ones. 0x100000-0x100130 is
+     startup code.
+112. **`cBoarder` in `src/ai/boarder.h` is still Tricky's layout** and blocks `ai/computer` and `ai/boarder`.
+     Offsets seen: position 0xC0, velocity 0xD0, 0xF0, normal 0x220, 0x260 (Tricky 0x2E0), 0x36C.
+     `src/ai/riderview.h` is a stand-in with the few proven members. `cAIWorld`'s table holds the loaded terrain
+     groups. Most `// NN%:` notes in `ai/boarderrender` and `ai/computer` are shallow.

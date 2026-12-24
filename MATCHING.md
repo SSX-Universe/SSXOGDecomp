@@ -9,11 +9,11 @@ hook runs it on main; by hand: `python3 scripts/matching_report.py`.
 | Target | `SLUS_200.95`, SHA-1 `72d85fcefffc2bcaa1eeacbc02a8965ababb6e92` |
 | Full link | byte-identical |
 | Compiler | `ee-gcc 2.9-ee-991111`, `-O2 -fno-edge-lcm` ([evidence](docs/notes/compiler_versions.md)) |
-| Functions | about 4,800 (the Ghidra server's count; splat labels 6,595 starts, which over-splits) |
-| Split into source files | 2199, in 83 units |
-| With C++ | 1930 |
-| Matching | 1771 |
-| Code matching | 273,256 of 1,483,352 bytes of `.text` (18.42%); 456,136 bytes (30.75%) are split into source files |
+| Functions | about 4,800 (the Ghidra server's count; splat labels 6,597 starts, which over-splits) |
+| Split into source files | 2654, in 95 units |
+| With C++ | 2051 |
+| Matching | 1854 |
+| Code matching | 281,488 of 1,483,352 bytes of `.text` (18.98%); 595,392 bytes (40.14%) are split into source files |
 
 A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%** when it has C++ under
 `#ifdef SKIP_ASM` that still differs (objdiff's score), and a **stub** while it is only an `INCLUDE_ASM` line.
@@ -21,6 +21,18 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 
 | Unit | Functions | With C++ | Matching |
 |---|---|---|---|
+| `ai/ai` | 80 | 0 | 0 |
+| `_Unknown/tu_001037E0` | 6 | 0 | 0 |
+| `ai/aiworld` | 17 | 16 | 14 |
+| `_Unknown/tu_00104978` | 2 | 0 | 0 |
+| `ai/boarder` | 153 | 0 | 0 |
+| `_Unknown/tu_0010E1D8` | 8 | 8 | 8 |
+| `_Unknown/tu_0010E6D8` | 16 | 0 | 0 |
+| `_Unknown/tu_001110F0` | 14 | 0 | 0 |
+| `_Unknown/tu_00111F98` | 16 | 0 | 0 |
+| `ai/boarderrender` | 95 | 62 | 51 |
+| `_Unknown/tu_0011EF20` | 7 | 0 | 0 |
+| `ai/computer` | 41 | 35 | 10 |
 | `object/counternode` | 42 | 42 | 42 |
 | `object/scriptnode` | 13 | 13 | 11 |
 | `object/railmannode` | 194 | 192 | 178 |
@@ -109,6 +121,44 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 
 | Unit | Function | Status |
 |---|---|---|
+| `ai/aiworld` | `update__8cAIWorld` | 75.9% |
+| `ai/aiworld` | `func_00104418__8cAIWorldRC6t4vect` | 77.3% |
+| `ai/boarderrender` | `func_00115AE0__21cAIUnknown3E0PartA320P8cBoarderRC8t4VectorT2T2` | 97.5% |
+| `ai/boarderrender` | `func_00117C40__18cAIUnknown3E0Part0P8cBoarder` | 96.7% |
+| `ai/boarderrender` | `func_001196F0__21cAIUnknown3E0Part1C20RC20tBoarderRenderVectori` | 98.9% |
+| `ai/boarderrender` | `func_0011B050__21cAIUnknown3E0Part8020` | 87.6% |
+| `ai/boarderrender` | `func_0011B0F0__21cAIUnknown3E0Part8020P15cBoarderHandlerRC8t4Vector` | 83.9% |
+| `ai/boarderrender` | `func_0011C400__13cAIUnknown3E4P8cBoarder` | 83.7% |
+| `ai/boarderrender` | `__14cBoarderRenderi` | 79.4% |
+| `ai/boarderrender` | `_$_14cBoarderRender` | 80.1% |
+| `ai/boarderrender` | `func_0011DA60__14cBoarderRender` | 12.5% |
+| `ai/boarderrender` | `func_0011E8A8__14cBoarderRenderP20tBoarderRenderMatrix` | 56.3% |
+| `ai/boarderrender` | `func_0011EB00__14cBoarderRenderP20tBoarderRenderMatrix` | 60.3% |
+| `ai/computer` | `__9cComputerii` | 88.9% |
+| `ai/computer` | `func_0011FED0__9cComputer` | 99.5% |
+| `ai/computer` | `func_0011FEF8__9cComputer` | 89.5% |
+| `ai/computer` | `func_0011FF48__9cComputerP14tComputerInput` | 93.6% |
+| `ai/computer` | `func_001200D0__9cComputerP14tComputerInput` | 87.1% |
+| `ai/computer` | `func_00120270__9cComputerP14tComputerInput` | 62.4% |
+| `ai/computer` | `func_00120410__9cComputerP14tComputerInput` | 87.1% |
+| `ai/computer` | `func_00120508__9cComputerP14tComputerInput` | 97.6% |
+| `ai/computer` | `func_00120610__9cComputerP14tComputerInput` | 99.9% |
+| `ai/computer` | `func_00120C58__9cComputer` | 76.0% |
+| `ai/computer` | `func_00120CF0__9cComputerPfPiT2T2` | 56.8% |
+| `ai/computer` | `func_00120E20__9cComputerPfPi` | 62.2% |
+| `ai/computer` | `func_001211A8__9cComputerPi` | 72.6% |
+| `ai/computer` | `func_00121460__9cComputer` | 96.5% |
+| `ai/computer` | `func_001214E0__9cComputer` | 96.5% |
+| `ai/computer` | `func_00121560__9cComputer` | 98.8% |
+| `ai/computer` | `func_001217D8__9cComputerii` | 99.0% |
+| `ai/computer` | `func_001219D8__9cComputerP14tComputerInput` | 62.7% |
+| `ai/computer` | `func_00121A60__9cComputerP14tComputerInput` | 65.6% |
+| `ai/computer` | `func_00121AE8__9cComputer` | 83.2% |
+| `ai/computer` | `func_00121CB0__9cComputer` | 76.5% |
+| `ai/computer` | `writeToReplayFrame__9cComputerP14cBxReplayFrame` | 95.2% |
+| `ai/computer` | `readFromReplayFrame__9cComputerP14cBxReplayFrame` | 90.5% |
+| `ai/computer` | `_GLOBAL_$I$__9cComputerii` | 20.5% |
+| `ai/computer` | `_$_9cComputer` | 73.1% |
 | `object/scriptnode` | `func_00122F48__11cScriptNode` | 99.3% |
 | `object/scriptnode` | `func_00123098__11cScriptNode` | 97.7% |
 | `object/railmannode` | `update__11cZBoostNode` | 96.4% |
@@ -275,6 +325,461 @@ In address order within each unit. Size is the retail function's, in bytes (with
 
 | Unit | Function | Size | Status |
 |---|---|---|---|
+| `ai/ai` | `func_00100130` | 216 | stub |
+| `ai/ai` | `func_00100208` | 800 | stub |
+| `ai/ai` | `func_00100528` | 72 | stub |
+| `ai/ai` | `func_00100570` | 384 | stub |
+| `ai/ai` | `func_001006F0` | 1088 | stub |
+| `ai/ai` | `func_00100B30` | 136 | stub |
+| `ai/ai` | `func_00100BB8` | 456 | stub |
+| `ai/ai` | `func_00100D80` | 48 | stub |
+| `ai/ai` | `func_00100DB0` | 176 | stub |
+| `ai/ai` | `func_00100E60` | 48 | stub |
+| `ai/ai` | `func_00100E90` | 680 | stub |
+| `ai/ai` | `func_00101138` | 60 | stub |
+| `ai/ai` | `func_00101174` | 16 | stub |
+| `ai/ai` | `func_00101184` | 20 | stub |
+| `ai/ai` | `func_00101198` | 64 | stub |
+| `ai/ai` | `func_001011D8` | 272 | stub |
+| `ai/ai` | `func_001012E8` | 160 | stub |
+| `ai/ai` | `func_00101388` | 48 | stub |
+| `ai/ai` | `func_001013B8` | 96 | stub |
+| `ai/ai` | `func_00101418` | 112 | stub |
+| `ai/ai` | `func_00101488` | 104 | stub |
+| `ai/ai` | `func_001014F0` | 576 | stub |
+| `ai/ai` | `func_00101730` | 232 | stub |
+| `ai/ai` | `func_00101818` | 56 | stub |
+| `ai/ai` | `func_00101850` | 216 | stub |
+| `ai/ai` | `func_00101928` | 1008 | stub |
+| `ai/ai` | `func_00101D18` | 16 | stub |
+| `ai/ai` | `func_00101D28` | 96 | stub |
+| `ai/ai` | `func_00101D88` | 168 | stub |
+| `ai/ai` | `func_00101E30` | 120 | stub |
+| `ai/ai` | `func_00101EA8` | 304 | stub |
+| `ai/ai` | `func_00101FD8` | 192 | stub |
+| `ai/ai` | `func_00102098` | 56 | stub |
+| `ai/ai` | `func_001020D0` | 192 | stub |
+| `ai/ai` | `func_00102190` | 104 | stub |
+| `ai/ai` | `func_001021F8` | 48 | stub |
+| `ai/ai` | `func_00102228` | 88 | stub |
+| `ai/ai` | `func_00102280` | 216 | stub |
+| `ai/ai` | `func_00102358` | 304 | stub |
+| `ai/ai` | `func_00102488` | 8 | stub |
+| `ai/ai` | `func_00102490` | 224 | stub |
+| `ai/ai` | `func_00102570` | 520 | stub |
+| `ai/ai` | `func_00102778` | 336 | stub |
+| `ai/ai` | `func_001028C8` | 16 | stub |
+| `ai/ai` | `func_001028D8` | 16 | stub |
+| `ai/ai` | `func_001028E8` | 16 | stub |
+| `ai/ai` | `func_001028F8` | 16 | stub |
+| `ai/ai` | `func_00102908` | 232 | stub |
+| `ai/ai` | `func_001029F0` | 88 | stub |
+| `ai/ai` | `func_00102A48` | 88 | stub |
+| `ai/ai` | `func_00102AA0` | 88 | stub |
+| `ai/ai` | `func_00102AF8` | 136 | stub |
+| `ai/ai` | `func_00102B80` | 896 | stub |
+| `ai/ai` | `func_00102F00` | 712 | stub |
+| `ai/ai` | `func_001031C8` | 16 | stub |
+| `ai/ai` | `func_001031D8` | 104 | stub |
+| `ai/ai` | `func_00103240` | 144 | stub |
+| `ai/ai` | `func_001032D0` | 192 | stub |
+| `ai/ai` | `func_00103390` | 24 | stub |
+| `ai/ai` | `func_001033A8` | 232 | stub |
+| `ai/ai` | `func_00103490` | 24 | stub |
+| `ai/ai` | `func_001034A8` | 56 | stub |
+| `ai/ai` | `func_001034E0` | 24 | stub |
+| `ai/ai` | `func_001034F8` | 56 | stub |
+| `ai/ai` | `func_00103530` | 24 | stub |
+| `ai/ai` | `func_00103548` | 24 | stub |
+| `ai/ai` | `func_00103560` | 16 | stub |
+| `ai/ai` | `func_00103570` | 16 | stub |
+| `ai/ai` | `func_00103580` | 24 | stub |
+| `ai/ai` | `func_00103598` | 8 | stub |
+| `ai/ai` | `func_001035A0` | 8 | stub |
+| `ai/ai` | `func_001035A8` | 8 | stub |
+| `ai/ai` | `func_001035B0` | 8 | stub |
+| `ai/ai` | `func_001035B8` | 200 | stub |
+| `ai/ai` | `func_00103680` | 104 | stub |
+| `ai/ai` | `func_001036E8` | 8 | stub |
+| `ai/ai` | `func_001036F0` | 16 | stub |
+| `ai/ai` | `func_00103700` | 16 | stub |
+| `ai/ai` | `__builtin_vec_delete` | 104 | stub |
+| `ai/ai` | `__builtin_delete` | 104 | stub |
+| `_Unknown/tu_001037E0` | `func_001037E0` | 8 | stub |
+| `_Unknown/tu_001037E0` | `func_001037E8` | 8 | stub |
+| `_Unknown/tu_001037E0` | `func_001037F0` | 1480 | stub |
+| `_Unknown/tu_001037E0` | `func_00103DB8` | 64 | stub |
+| `_Unknown/tu_001037E0` | `func_00103DF8` | 456 | stub |
+| `_Unknown/tu_001037E0` | `func_00103FC0` | 88 | stub |
+| `ai/aiworld` | `func_00104018__FP8cAIWorld` | 8 | MATCH |
+| `ai/aiworld` | `func_00104020__FP8cAIWorld` | 40 | MATCH |
+| `ai/aiworld` | `func_00104048__FP8cAIWorld` | 8 | MATCH |
+| `ai/aiworld` | `func_00104050__8cAIWorld` | 56 | MATCH |
+| `ai/aiworld` | `update__8cAIWorld` | 392 | 75.9% |
+| `ai/aiworld` | `func_00104210__FP8cAIWorld` | 520 | MATCH |
+| `ai/aiworld` | `func_00104418__8cAIWorldRC6t4vect` | 392 | 77.3% |
+| `ai/aiworld` | `func_001045A0__8cAIWorld` | 56 | MATCH |
+| `ai/aiworld` | `func_001045D8__8cAIWorld` | 168 | MATCH |
+| `ai/aiworld` | `func_00104680__8cAIWorld` | 128 | MATCH |
+| `ai/aiworld` | `func_00104700__8cAIWorldi` | 176 | MATCH |
+| `ai/aiworld` | `writeToReplayFrame__8cAIWorldP14cBxReplayFrame` | 24 | MATCH |
+| `ai/aiworld` | `readFromReplayFrame__8cAIWorldP14cBxReplayFrame` | 256 | MATCH |
+| `ai/aiworld` | `_GLOBAL_$I$func_00104018__FP8cAIWorld` | 88 | stub |
+| `ai/aiworld` | `func_00104920__FP8cAIWorld` | 8 | MATCH |
+| `ai/aiworld` | `_$_8cAIWorld` | 24 | MATCH |
+| `ai/aiworld` | `__8cAIWorldi` | 56 | MATCH |
+| `_Unknown/tu_00104978` | `func_00104978` | 568 | stub |
+| `_Unknown/tu_00104978` | `func_00104BB0` | 88 | stub |
+| `ai/boarder` | `__8cBoarder` | 792 | stub |
+| `ai/boarder` | `_$_8cBoarder` | 136 | stub |
+| `ai/boarder` | `func_00104FA8` | 168 | stub |
+| `ai/boarder` | `func_00105050` | 160 | stub |
+| `ai/boarder` | `func_001050F0` | 1288 | stub |
+| `ai/boarder` | `func_001055F8` | 160 | stub |
+| `ai/boarder` | `func_00105698` | 312 | stub |
+| `ai/boarder` | `func_001057D0` | 88 | stub |
+| `ai/boarder` | `func_00105828` | 72 | stub |
+| `ai/boarder` | `func_00105870` | 2312 | stub |
+| `ai/boarder` | `func_00106178` | 504 | stub |
+| `ai/boarder` | `func_00106370` | 520 | stub |
+| `ai/boarder` | `func_00106578` | 48 | stub |
+| `ai/boarder` | `func_001065A8` | 512 | stub |
+| `ai/boarder` | `func_001067A8` | 696 | stub |
+| `ai/boarder` | `func_00106A60` | 576 | stub |
+| `ai/boarder` | `func_00106CA0` | 976 | stub |
+| `ai/boarder` | `func_00107070__8cBoarderf` | 384 | stub |
+| `ai/boarder` | `func_001071F0` | 344 | stub |
+| `ai/boarder` | `func_00107348` | 192 | stub |
+| `ai/boarder` | `func_00107408` | 912 | stub |
+| `ai/boarder` | `func_00107798` | 680 | stub |
+| `ai/boarder` | `func_00107A40` | 16 | stub |
+| `ai/boarder` | `func_00107A50` | 8 | stub |
+| `ai/boarder` | `func_00107A58` | 16 | stub |
+| `ai/boarder` | `func_00107A68` | 32 | stub |
+| `ai/boarder` | `func_00107A88` | 104 | stub |
+| `ai/boarder` | `func_00107AF0` | 216 | stub |
+| `ai/boarder` | `func_00107BC8` | 152 | stub |
+| `ai/boarder` | `func_00107C60` | 32 | stub |
+| `ai/boarder` | `func_00107C80` | 48 | stub |
+| `ai/boarder` | `func_00107CB0` | 264 | stub |
+| `ai/boarder` | `func_00107DB8` | 128 | stub |
+| `ai/boarder` | `func_00107E38` | 4464 | stub |
+| `ai/boarder` | `func_00108FA8` | 104 | stub |
+| `ai/boarder` | `func_00109010` | 88 | stub |
+| `ai/boarder` | `func_00109068` | 96 | stub |
+| `ai/boarder` | `func_001090C8` | 104 | stub |
+| `ai/boarder` | `func_00109130` | 104 | stub |
+| `ai/boarder` | `func_00109198` | 168 | stub |
+| `ai/boarder` | `func_00109240` | 184 | stub |
+| `ai/boarder` | `func_001092F8` | 240 | stub |
+| `ai/boarder` | `func_001093E8` | 56 | stub |
+| `ai/boarder` | `func_00109420` | 40 | stub |
+| `ai/boarder` | `func_00109448__8cBoarderRC8t4VectorT1iff` | 1384 | stub |
+| `ai/boarder` | `func_001099B0` | 64 | stub |
+| `ai/boarder` | `func_001099F0` | 608 | stub |
+| `ai/boarder` | `func_00109C50` | 112 | stub |
+| `ai/boarder` | `func_00109CC0` | 96 | stub |
+| `ai/boarder` | `func_00109D20` | 8 | stub |
+| `ai/boarder` | `func_00109D28` | 128 | stub |
+| `ai/boarder` | `func_00109DA8` | 648 | stub |
+| `ai/boarder` | `func_0010A030` | 88 | stub |
+| `ai/boarder` | `func_0010A088` | 120 | stub |
+| `ai/boarder` | `func_0010A100` | 80 | stub |
+| `ai/boarder` | `func_0010A150` | 104 | stub |
+| `ai/boarder` | `func_0010A1B8` | 264 | stub |
+| `ai/boarder` | `func_0010A2C0` | 2288 | stub |
+| `ai/boarder` | `func_0010ABB0__8cBoarderi` | 96 | stub |
+| `ai/boarder` | `func_0010AC10__8cBoarderf` | 152 | stub |
+| `ai/boarder` | `func_0010ACA8` | 352 | stub |
+| `ai/boarder` | `func_0010AE08__8cBoarderf` | 112 | stub |
+| `ai/boarder` | `func_0010AE78__8cBoarderf` | 32 | stub |
+| `ai/boarder` | `func_0010AE98__8cBoarderf` | 40 | stub |
+| `ai/boarder` | `func_0010AEC0__8cBoarderf` | 48 | stub |
+| `ai/boarder` | `func_0010AEF0` | 24 | stub |
+| `ai/boarder` | `func_0010AF08` | 40 | stub |
+| `ai/boarder` | `func_0010AF30` | 40 | stub |
+| `ai/boarder` | `func_0010AF58` | 32 | stub |
+| `ai/boarder` | `func_0010AF78` | 8 | stub |
+| `ai/boarder` | `func_0010AF80` | 64 | stub |
+| `ai/boarder` | `func_0010AFC0` | 384 | stub |
+| `ai/boarder` | `func_0010B140` | 176 | stub |
+| `ai/boarder` | `func_0010B1F0` | 88 | stub |
+| `ai/boarder` | `func_0010B248` | 232 | stub |
+| `ai/boarder` | `func_0010B330` | 16 | stub |
+| `ai/boarder` | `func_0010B340` | 16 | stub |
+| `ai/boarder` | `func_0010B350` | 8 | stub |
+| `ai/boarder` | `func_0010B358` | 8 | stub |
+| `ai/boarder` | `func_0010B360` | 4024 | stub |
+| `ai/boarder` | `func_0010C318` | 208 | stub |
+| `ai/boarder` | `func_0010C3E8` | 208 | stub |
+| `ai/boarder` | `func_0010C4B8` | 208 | stub |
+| `ai/boarder` | `func_0010C588` | 208 | stub |
+| `ai/boarder` | `func_0010C658` | 208 | stub |
+| `ai/boarder` | `func_0010C728` | 208 | stub |
+| `ai/boarder` | `func_0010C7F8` | 208 | stub |
+| `ai/boarder` | `func_0010C8C8` | 208 | stub |
+| `ai/boarder` | `func_0010C998` | 208 | stub |
+| `ai/boarder` | `func_0010CA68` | 208 | stub |
+| `ai/boarder` | `func_0010CB38` | 208 | stub |
+| `ai/boarder` | `func_0010CC08` | 208 | stub |
+| `ai/boarder` | `func_0010CCD8` | 208 | stub |
+| `ai/boarder` | `func_0010CDA8` | 208 | stub |
+| `ai/boarder` | `func_0010CE78` | 208 | stub |
+| `ai/boarder` | `func_0010CF48` | 208 | stub |
+| `ai/boarder` | `func_0010D018` | 208 | stub |
+| `ai/boarder` | `func_0010D0E8` | 208 | stub |
+| `ai/boarder` | `func_0010D1B8` | 208 | stub |
+| `ai/boarder` | `func_0010D288` | 208 | stub |
+| `ai/boarder` | `func_0010D358` | 208 | stub |
+| `ai/boarder` | `func_0010D428` | 208 | stub |
+| `ai/boarder` | `func_0010D4F8` | 208 | stub |
+| `ai/boarder` | `func_0010D5C8` | 208 | stub |
+| `ai/boarder` | `func_0010D698` | 208 | stub |
+| `ai/boarder` | `func_0010D768` | 208 | stub |
+| `ai/boarder` | `func_0010D838` | 208 | stub |
+| `ai/boarder` | `func_0010D908` | 208 | stub |
+| `ai/boarder` | `func_0010D9D8` | 208 | stub |
+| `ai/boarder` | `func_0010DAA8` | 136 | stub |
+| `ai/boarder` | `func_0010DB30` | 40 | stub |
+| `ai/boarder` | `func_0010DB58` | 40 | stub |
+| `ai/boarder` | `func_0010DB80` | 8 | stub |
+| `ai/boarder` | `func_0010DB88` | 8 | stub |
+| `ai/boarder` | `func_0010DB90` | 8 | stub |
+| `ai/boarder` | `func_0010DB98` | 8 | stub |
+| `ai/boarder` | `func_0010DBA0` | 8 | stub |
+| `ai/boarder` | `func_0010DBA8` | 120 | stub |
+| `ai/boarder` | `func_0010DC20` | 8 | stub |
+| `ai/boarder` | `func_0010DC28` | 8 | stub |
+| `ai/boarder` | `func_0010DC30` | 16 | stub |
+| `ai/boarder` | `func_0010DC40` | 8 | stub |
+| `ai/boarder` | `func_0010DC48` | 8 | stub |
+| `ai/boarder` | `func_0010DC50` | 8 | stub |
+| `ai/boarder` | `func_0010DC58` | 8 | stub |
+| `ai/boarder` | `func_0010DC60` | 8 | stub |
+| `ai/boarder` | `func_0010DC68` | 16 | stub |
+| `ai/boarder` | `func_0010DC78` | 16 | stub |
+| `ai/boarder` | `func_0010DC88` | 24 | stub |
+| `ai/boarder` | `func_0010DCA0` | 8 | stub |
+| `ai/boarder` | `func_0010DCA8` | 16 | stub |
+| `ai/boarder` | `func_0010DCB8` | 8 | stub |
+| `ai/boarder` | `func_0010DCC0` | 184 | stub |
+| `ai/boarder` | `func_0010DD78` | 8 | stub |
+| `ai/boarder` | `func_0010DD80` | 8 | stub |
+| `ai/boarder` | `func_0010DD88` | 8 | stub |
+| `ai/boarder` | `func_0010DD90` | 8 | stub |
+| `ai/boarder` | `func_0010DD98` | 8 | stub |
+| `ai/boarder` | `func_0010DDA0` | 8 | stub |
+| `ai/boarder` | `func_0010DDA8` | 40 | stub |
+| `ai/boarder` | `func_0010DDD0` | 32 | stub |
+| `ai/boarder` | `func_0010DDF0__14cBroadPhaseBoxP6t4vect` | 8 | stub |
+| `ai/boarder` | `func_0010DDF8` | 32 | stub |
+| `ai/boarder` | `func_0010DE18` | 32 | stub |
+| `ai/boarder` | `func_0010DE38` | 8 | stub |
+| `ai/boarder` | `func_0010DE40` | 8 | stub |
+| `ai/boarder` | `func_0010DE48` | 8 | stub |
+| `ai/boarder` | `func_0010DE50` | 8 | stub |
+| `ai/boarder` | `func_0010DE58` | 672 | stub |
+| `ai/boarder` | `func_0010E0F8` | 80 | stub |
+| `ai/boarder` | `func_0010E148__13tBoarderValuef` | 16 | stub |
+| `ai/boarder` | `func_0010E158` | 24 | stub |
+| `ai/boarder` | `func_0010E170` | 104 | stub |
+| `_Unknown/tu_0010E1D8` | `__13cAirPredictor` | 48 | MATCH |
+| `_Unknown/tu_0010E1D8` | `func_0010E208__13cAirPredictor` | 88 | MATCH |
+| `_Unknown/tu_0010E1D8` | `func_0010E260__13cAirPredictor` | 904 | MATCH |
+| `_Unknown/tu_0010E1D8` | `func_0010E5E8__13cAirPredictor` | 48 | MATCH |
+| `_Unknown/tu_0010E1D8` | `func_0010E618__13cAirPredictor` | 8 | MATCH |
+| `_Unknown/tu_0010E1D8` | `func_0010E620__13cAirPredictorP14cBxReplayFrame` | 40 | MATCH |
+| `_Unknown/tu_0010E1D8` | `func_0010E648__13cAirPredictorP14cBxReplayFrame` | 56 | MATCH |
+| `_Unknown/tu_0010E1D8` | `_GLOBAL_$I$__13cAirPredictor` | 88 | MATCH |
+| `_Unknown/tu_0010E6D8` | `func_0010E6D8` | 1904 | stub |
+| `_Unknown/tu_0010E6D8` | `func_0010EE48` | 1072 | stub |
+| `_Unknown/tu_0010E6D8` | `func_0010F278` | 608 | stub |
+| `_Unknown/tu_0010E6D8` | `func_0010F4D8` | 1880 | stub |
+| `_Unknown/tu_0010E6D8` | `func_0010FC30` | 536 | stub |
+| `_Unknown/tu_0010E6D8` | `func_0010FE48` | 656 | stub |
+| `_Unknown/tu_0010E6D8` | `func_001100D8` | 112 | stub |
+| `_Unknown/tu_0010E6D8` | `func_00110148` | 2040 | stub |
+| `_Unknown/tu_0010E6D8` | `func_00110940` | 880 | stub |
+| `_Unknown/tu_0010E6D8` | `func_00110CB0` | 424 | stub |
+| `_Unknown/tu_0010E6D8` | `func_00110E58` | 80 | stub |
+| `_Unknown/tu_0010E6D8` | `func_00110EA8` | 264 | stub |
+| `_Unknown/tu_0010E6D8` | `func_00110FB0` | 232 | stub |
+| `_Unknown/tu_0010E6D8` | `func_00111098__15cBroadPhasePairP14cBroadPhaseBox` | 32 | stub |
+| `_Unknown/tu_0010E6D8` | `func_001110B8` | 8 | stub |
+| `_Unknown/tu_0010E6D8` | `__ml__FRC8t4Vectorf` | 48 | stub |
+| `_Unknown/tu_001110F0` | `func_001110F0` | 256 | stub |
+| `_Unknown/tu_001110F0` | `func_001111F0` | 88 | stub |
+| `_Unknown/tu_001110F0` | `func_00111248` | 176 | stub |
+| `_Unknown/tu_001110F0` | `func_001112F8` | 104 | stub |
+| `_Unknown/tu_001110F0` | `func_00111360` | 416 | stub |
+| `_Unknown/tu_001110F0` | `func_00111500` | 368 | stub |
+| `_Unknown/tu_001110F0` | `func_00111670` | 1160 | stub |
+| `_Unknown/tu_001110F0` | `func_00111AF8` | 288 | stub |
+| `_Unknown/tu_001110F0` | `func_00111C18` | 280 | stub |
+| `_Unknown/tu_001110F0` | `func_00111D30` | 240 | stub |
+| `_Unknown/tu_001110F0` | `func_00111E20` | 120 | stub |
+| `_Unknown/tu_001110F0` | `func_00111E98` | 160 | stub |
+| `_Unknown/tu_001110F0` | `func_00111F38` | 88 | stub |
+| `_Unknown/tu_001110F0` | `func_00111F90` | 8 | stub |
+| `_Unknown/tu_00111F98` | `func_00111F98` | 112 | stub |
+| `_Unknown/tu_00111F98` | `func_00112008` | 1288 | stub |
+| `_Unknown/tu_00111F98` | `func_00112510` | 216 | stub |
+| `_Unknown/tu_00111F98` | `func_001125E8` | 920 | stub |
+| `_Unknown/tu_00111F98` | `func_00112980` | 104 | stub |
+| `_Unknown/tu_00111F98` | `func_001129E8` | 496 | stub |
+| `_Unknown/tu_00111F98` | `func_00112BD8` | 1128 | stub |
+| `_Unknown/tu_00111F98` | `func_00113040` | 320 | stub |
+| `_Unknown/tu_00111F98` | `func_00113180` | 4336 | stub |
+| `_Unknown/tu_00111F98` | `func_00114270` | 1624 | stub |
+| `_Unknown/tu_00111F98` | `func_001148C8__10tRiderViewfR8t4VectorT2` | 1712 | stub |
+| `_Unknown/tu_00111F98` | `func_00114F78` | 912 | stub |
+| `_Unknown/tu_00111F98` | `func_00115308` | 192 | stub |
+| `_Unknown/tu_00111F98` | `func_001153C8` | 88 | stub |
+| `_Unknown/tu_00111F98` | `func_00115420` | 8 | stub |
+| `_Unknown/tu_00111F98` | `func_00115428` | 24 | stub |
+| `ai/boarderrender` | `__21cAIUnknown3E0PartA320` | 152 | MATCH |
+| `ai/boarderrender` | `func_001154D8__21cAIUnknown3E0PartA320` | 24 | MATCH |
+| `ai/boarderrender` | `func_001154F0__21cAIUnknown3E0PartA320R16tBoardSprayStripfRC8t4VectorT3T3fff` | 768 | stub |
+| `ai/boarderrender` | `func_001157F0__21cAIUnknown3E0PartA320R16tBoardSprayStripfRC8t4VectorT3T3T3fff` | 752 | stub |
+| `ai/boarderrender` | `func_00115AE0__21cAIUnknown3E0PartA320P8cBoarderRC8t4VectorT2T2` | 1256 | 97.5% |
+| `ai/boarderrender` | `func_00115FC8__21cAIUnknown3E0PartA320P8cBoarderf` | 944 | stub |
+| `ai/boarderrender` | `func_00116378__21cAIUnknown3E0PartA320P8cBoarder` | 1320 | stub |
+| `ai/boarderrender` | `func_001168A0__21cAIUnknown3E0PartA320PC16tBoardSprayStripif` | 392 | MATCH |
+| `ai/boarderrender` | `func_00116A28__21cAIUnknown3E0PartA320` | 1584 | stub |
+| `ai/boarderrender` | `__21cAIUnknown3E0Part99B0` | 120 | MATCH |
+| `ai/boarderrender` | `func_001170D0__21cAIUnknown3E0Part99B0` | 56 | MATCH |
+| `ai/boarderrender` | `func_00117108__21cAIUnknown3E0Part99B0P8cBoarderRC8t4VectorT2T2` | 208 | MATCH |
+| `ai/boarderrender` | `func_001171D8__21cAIUnknown3E0Part99B0P8cBoarderf` | 520 | MATCH |
+| `ai/boarderrender` | `func_001173E0__21cAIUnknown3E0Part99B0RC20tBoarderRenderVectorRC8t4VectorT2T2f` | 936 | MATCH |
+| `ai/boarderrender` | `func_00117788__21cAIUnknown3E0Part99B0P8cBoarder` | 456 | stub |
+| `ai/boarderrender` | `func_00117950__21cAIUnknown3E0Part99B0` | 592 | stub |
+| `ai/boarderrender` | `__18cAIUnknown3E0Part0` | 112 | MATCH |
+| `ai/boarderrender` | `_$_18cAIUnknown3E0Part0` | 32 | MATCH |
+| `ai/boarderrender` | `func_00117C30__18cAIUnknown3E0Part0` | 16 | MATCH |
+| `ai/boarderrender` | `func_00117C40__18cAIUnknown3E0Part0P8cBoarder` | 1200 | 96.7% |
+| `ai/boarderrender` | `func_001180F0__18cAIUnknown3E0Part0` | 560 | stub |
+| `ai/boarderrender` | `__21cAIUnknown3E0PartB600` | 112 | MATCH |
+| `ai/boarderrender` | `_$_21cAIUnknown3E0PartB600` | 32 | MATCH |
+| `ai/boarderrender` | `func_001183B0__21cAIUnknown3E0PartB600` | 16 | MATCH |
+| `ai/boarderrender` | `func_001183C0__21cAIUnknown3E0PartB600P8cBoarder` | 1512 | stub |
+| `ai/boarderrender` | `func_001189A8__21cAIUnknown3E0PartB600` | 688 | stub |
+| `ai/boarderrender` | `__21cAIUnknown3E0Part1C20` | 152 | MATCH |
+| `ai/boarderrender` | `func_00118CF0__21cAIUnknown3E0Part1C20` | 24 | MATCH |
+| `ai/boarderrender` | `func_00118D08__21cAIUnknown3E0Part1C20P8cBoarder` | 1888 | stub |
+| `ai/boarderrender` | `func_00119468__21cAIUnknown3E0Part1C20RC8t4VectorT1T1T1ff` | 648 | MATCH |
+| `ai/boarderrender` | `func_001196F0__21cAIUnknown3E0Part1C20RC20tBoarderRenderVectori` | 488 | 98.9% |
+| `ai/boarderrender` | `func_001198D8__21cAIUnknown3E0Part1C20` | 1216 | stub |
+| `ai/boarderrender` | `__21cAIUnknown3E0Part4B60` | 80 | MATCH |
+| `ai/boarderrender` | `func_00119DE8__21cAIUnknown3E0Part4B60` | 80 | MATCH |
+| `ai/boarderrender` | `func_00119E38__21cAIUnknown3E0Part4B60P8cBoarder` | 4216 | stub |
+| `ai/boarderrender` | `func_0011AEB0__21cAIUnknown3E0Part4B60` | 336 | stub |
+| `ai/boarderrender` | `__21cAIUnknown3E0Part8020` | 80 | MATCH |
+| `ai/boarderrender` | `func_0011B050__21cAIUnknown3E0Part8020` | 160 | 87.6% |
+| `ai/boarderrender` | `func_0011B0F0__21cAIUnknown3E0Part8020P15cBoarderHandlerRC8t4Vector` | 144 | 83.9% |
+| `ai/boarderrender` | `func_0011B180__21cAIUnknown3E0Part8020P8cBoarder` | 2992 | stub |
+| `ai/boarderrender` | `func_0011BD30__21cAIUnknown3E0Part8020` | 344 | stub |
+| `ai/boarderrender` | `func_0011BE88__21cAIUnknown3E0Part8020i` | 1128 | stub |
+| `ai/boarderrender` | `__13cAIUnknown3E4` | 136 | MATCH |
+| `ai/boarderrender` | `func_0011C378__13cAIUnknown3E4` | 136 | MATCH |
+| `ai/boarderrender` | `func_0011C400__13cAIUnknown3E4P8cBoarder` | 752 | 83.7% |
+| `ai/boarderrender` | `func_0011C6F0` | 1568 | stub |
+| `ai/boarderrender` | `func_0011CD10__13cAIUnknown3E0P8cBoarder` | 176 | MATCH |
+| `ai/boarderrender` | `func_0011CDC0__13cAIUnknown3E0` | 136 | MATCH |
+| `ai/boarderrender` | `func_0011CE48__13cAIUnknown3E0` | 88 | MATCH |
+| `ai/boarderrender` | `func_0011CEA0__13cAIUnknown3E0P8cBoarderRC8t4VectorT2T2` | 16 | MATCH |
+| `ai/boarderrender` | `func_0011CEB0__13cAIUnknown3E0P8cBoarderf` | 16 | MATCH |
+| `ai/boarderrender` | `__14cBoarderRenderi` | 736 | 79.4% |
+| `ai/boarderrender` | `_$_14cBoarderRender` | 264 | 80.1% |
+| `ai/boarderrender` | `update__14cBoarderRender` | 1976 | stub |
+| `ai/boarderrender` | `func_0011DA60__14cBoarderRender` | 424 | 12.5% |
+| `ai/boarderrender` | `func_0011DC08__14cBoarderRender` | 536 | stub |
+| `ai/boarderrender` | `func_0011DE20__14cBoarderRender` | 328 | stub |
+| `ai/boarderrender` | `func_0011DF68` | 2368 | stub |
+| `ai/boarderrender` | `func_0011E8A8__14cBoarderRenderP20tBoarderRenderMatrix` | 600 | 56.3% |
+| `ai/boarderrender` | `func_0011EB00__14cBoarderRenderP20tBoarderRenderMatrix` | 88 | 60.3% |
+| `ai/boarderrender` | `func_0011EB58__15cBoarderHandlerRC8t4VectorT1T1` | 32 | MATCH |
+| `ai/boarderrender` | `func_0011EB78__15cBoarderHandlerf` | 16 | MATCH |
+| `ai/boarderrender` | `func_0011EB88__FP15cBoarderHandler` | 64 | MATCH |
+| `ai/boarderrender` | `_GLOBAL_$I$__21cAIUnknown3E0PartA320` | 120 | MATCH |
+| `ai/boarderrender` | `_$_13cAIUnknown3E0` | 104 | MATCH |
+| `ai/boarderrender` | `func_0011ECA8` | 16 | stub |
+| `ai/boarderrender` | `func_0011ECB8` | 16 | stub |
+| `ai/boarderrender` | `func_0011ECC8` | 16 | stub |
+| `ai/boarderrender` | `func_0011ECD8__14cUnknown295E90ii` | 32 | MATCH |
+| `ai/boarderrender` | `func_0011ECF8__14cUnknown295E90i` | 16 | MATCH |
+| `ai/boarderrender` | `func_0011ED08` | 16 | stub |
+| `ai/boarderrender` | `func_0011ED18__14cUnknown295E90i` | 16 | MATCH |
+| `ai/boarderrender` | `func_0011ED28__14cUnknown295E90iif` | 16 | MATCH |
+| `ai/boarderrender` | `func_0011ED38__14cUnknown295E90i` | 16 | MATCH |
+| `ai/boarderrender` | `func_0011ED48__14cUnknown295E90i` | 16 | MATCH |
+| `ai/boarderrender` | `func_0011ED58` | 16 | stub |
+| `ai/boarderrender` | `func_0011ED68__14cUnknown295E90iPC9tBxVertexi` | 16 | MATCH |
+| `ai/boarderrender` | `func_0011ED78` | 16 | stub |
+| `ai/boarderrender` | `func_0011ED88__14cUnknown295E90RC16tParticleEmitter` | 16 | MATCH |
+| `ai/boarderrender` | `func_0011ED98__15cBoarderHandleri` | 16 | MATCH |
+| `ai/boarderrender` | `func_0011EDA8__15cBoarderHandleri` | 16 | MATCH |
+| `ai/boarderrender` | `func_0011EDB8__15cBoarderHandler` | 8 | MATCH |
+| `ai/boarderrender` | `func_0011EDC0__15cBoarderHandler` | 8 | MATCH |
+| `ai/boarderrender` | `func_0011EDC8__15cBoarderHandler` | 32 | MATCH |
+| `ai/boarderrender` | `func_0011EDE8__Fv` | 8 | MATCH |
+| `ai/boarderrender` | `func_0011EDF0__Fv` | 8 | MATCH |
+| `ai/boarderrender` | `func_0011EDF8__Fv` | 8 | MATCH |
+| `ai/boarderrender` | `func_0011EE00__Fv` | 8 | MATCH |
+| `ai/boarderrender` | `func_0011EE08__Fv` | 8 | MATCH |
+| `ai/boarderrender` | `func_0011EE10__Fv` | 8 | MATCH |
+| `ai/boarderrender` | `func_0011EE18` | 16 | stub |
+| `ai/boarderrender` | `func_0011EE28` | 48 | stub |
+| `ai/boarderrender` | `__dv__C6t3vectf` | 48 | stub |
+| `ai/boarderrender` | `__ml__C6t3vectRC6t3vect` | 48 | stub |
+| `ai/boarderrender` | `func_0011EEB8` | 104 | stub |
+| `_Unknown/tu_0011EF20` | `func_0011EF20` | 232 | stub |
+| `_Unknown/tu_0011EF20` | `func_0011F008` | 616 | stub |
+| `_Unknown/tu_0011EF20` | `func_0011F270` | 568 | stub |
+| `_Unknown/tu_0011EF20` | `func_0011F4A8` | 376 | stub |
+| `_Unknown/tu_0011EF20` | `func_0011F620` | 800 | stub |
+| `_Unknown/tu_0011EF20` | `func_0011F940` | 800 | stub |
+| `_Unknown/tu_0011EF20` | `func_0011FC60` | 88 | stub |
+| `ai/computer` | `__9cComputerii` | 400 | 88.9% |
+| `ai/computer` | `func_0011FE48__9cComputer` | 136 | MATCH |
+| `ai/computer` | `func_0011FED0__9cComputer` | 40 | 99.5% |
+| `ai/computer` | `func_0011FEF8__9cComputer` | 80 | 89.5% |
+| `ai/computer` | `func_0011FF48__9cComputerP14tComputerInput` | 392 | 93.6% |
+| `ai/computer` | `func_001200D0__9cComputerP14tComputerInput` | 416 | 87.1% |
+| `ai/computer` | `func_00120270__9cComputerP14tComputerInput` | 408 | 62.4% |
+| `ai/computer` | `func_00120408__9cComputerP14tComputerInput` | 8 | MATCH |
+| `ai/computer` | `func_00120410__9cComputerP14tComputerInput` | 248 | 87.1% |
+| `ai/computer` | `func_00120508__9cComputerP14tComputerInput` | 176 | 97.6% |
+| `ai/computer` | `func_001205B8__9cComputerP14tComputerInput` | 88 | MATCH |
+| `ai/computer` | `func_00120610__9cComputerP14tComputerInput` | 424 | 99.9% |
+| `ai/computer` | `func_001207B8` | 576 | stub |
+| `ai/computer` | `func_001209F8` | 608 | stub |
+| `ai/computer` | `func_00120C58__9cComputer` | 152 | 76.0% |
+| `ai/computer` | `func_00120CF0__9cComputerPfPiT2T2` | 304 | 56.8% |
+| `ai/computer` | `func_00120E20__9cComputerPfPi` | 248 | 62.2% |
+| `ai/computer` | `func_00120F18` | 656 | stub |
+| `ai/computer` | `func_001211A8__9cComputerPi` | 584 | 72.6% |
+| `ai/computer` | `func_001213F0` | 112 | stub |
+| `ai/computer` | `func_00121460__9cComputer` | 128 | 96.5% |
+| `ai/computer` | `func_001214E0__9cComputer` | 128 | 96.5% |
+| `ai/computer` | `func_00121560__9cComputer` | 632 | 98.8% |
+| `ai/computer` | `func_001217D8__9cComputerii` | 512 | 99.0% |
+| `ai/computer` | `func_001219D8__9cComputerP14tComputerInput` | 136 | 62.7% |
+| `ai/computer` | `func_00121A60__9cComputerP14tComputerInput` | 136 | 65.6% |
+| `ai/computer` | `func_00121AE8__9cComputer` | 280 | 83.2% |
+| `ai/computer` | `func_00121C00__9cComputer` | 176 | stub |
+| `ai/computer` | `func_00121CB0__9cComputer` | 384 | 76.5% |
+| `ai/computer` | `writeToReplayFrame__9cComputerP14cBxReplayFrame` | 88 | 95.2% |
+| `ai/computer` | `readFromReplayFrame__9cComputerP14cBxReplayFrame` | 112 | 90.5% |
+| `ai/computer` | `_GLOBAL_$I$__9cComputerii` | 88 | 20.5% |
+| `ai/computer` | `func_00121F50__9cComputeri` | 40 | MATCH |
+| `ai/computer` | `_$_9cComputer` | 280 | 73.1% |
+| `ai/computer` | `func_00122090__Fv` | 8 | MATCH |
+| `ai/computer` | `func_00122098__Fv` | 8 | MATCH |
+| `ai/computer` | `func_001220A0__Fv` | 8 | MATCH |
+| `ai/computer` | `func_001220A8__Fv` | 8 | MATCH |
+| `ai/computer` | `func_001220B0__Fv` | 8 | MATCH |
+| `ai/computer` | `func_001220B8__Fv` | 8 | MATCH |
+| `ai/computer` | `func_001220C0` | 104 | stub |
 | `object/counternode` | `__15cControllerNodeiiP15tInstanceRecord` | 88 | MATCH |
 | `object/counternode` | `__15cControllerNodeiP14cBxReplayFrame` | 88 | MATCH |
 | `object/counternode` | `_$_15cControllerNode` | 72 | MATCH |

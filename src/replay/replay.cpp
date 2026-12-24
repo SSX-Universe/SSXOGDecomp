@@ -809,7 +809,7 @@ void cReplay::func_001957C8()
         gBucketMan.purgeBucket(0xD);
         gBucketMan.purgeBucket(4);
         D_002852F8.getGame()->Unknown14->func_00115DF0();
-        func_00115FE8(D_002852F8.getGame()->Unknown14);
+        func_00104210(D_002852F8.getGame()->Unknown14);
         func_001952C8();
         State = 12;
         break;

@@ -239,11 +239,11 @@ public:
     cBoarderRender();
     virtual ~cBoarderRender();
     virtual void update();
-    void func_00135EB8();
-    void func_00136148();
-    void func_00136370();
-    void func_00136C48(tBoarderRenderMatrix* out);
-    void func_00136E38(tBoarderRenderMatrix* out);
+    void func_0011DA60();
+    void func_0011DC08();
+    void func_0011DE20();
+    void func_0011E8A8(tBoarderRenderMatrix* out);
+    void func_0011EB00(tBoarderRenderMatrix* out);
 
     /* 0x000 */ // cBoarder virtual base pointer
     /* 0x004 */ int Unknown004;
@@ -257,9 +257,9 @@ public:
     /* 0x3EC */ int Unknown3EC; // set while the two particle systems below run
     /* 0x3F0 */ int Unknown3F0[2]; // the ids of the two particle systems, by side
     /* 0x3F8 */ int Unknown3F8;
-    /* 0x3FC */ int Unknown3FC;
-    /* 0x400 */ tBoarderRenderVector Unknown400;
-    /* 0x410 */ tBoarderRenderVector Unknown410[3];
+    /* 0x3FC */ tBoarderRenderVector Unknown400;
+    /* 0x40C */ tBoarderRenderVector Unknown410[3];
+    /* 0x43C */ int Unknown3FC; // this game: here (SSX Tricky has it before Unknown400)
     /* 0x440 */ tBoarderRenderVector Unknown440[3];
     /* 0x470 */ tBoarderRenderVector Unknown470;
 };
@@ -611,9 +611,9 @@ public:
     void func_001364D0();
     void func_0011EB58(const t4Vector& position, const t4Vector& a, const t4Vector& b);
     void func_0011EB78(float speed);
-    tBoarderRenderVector* func_00136FF0(int index);
-    tBoarderRenderVector* func_00137000(int index);
-    tBoarderRenderVector* func_00137010();
+    tBoarderRenderVector* func_0011ED98(int index);
+    tBoarderRenderVector* func_0011EDA8(int index);
+    tBoarderRenderVector* func_0011EDB8();
     tBoarderRenderVector* func_0011EDC0();
     void func_0011EDC8();
 };

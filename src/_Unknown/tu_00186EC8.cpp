@@ -1,6 +1,7 @@
 #include "common.h"
 #ifdef SKIP_ASM
 #include "ai/ai.h"
+#include "ai/aiworld.h"
 #include "bx/appman.h"
 #include "bxassert.h"
 #include "main/game.h"
@@ -78,8 +79,6 @@ void func_0015B980(cBxCamera* camera);
 void func_0015DAC8(cBxCamera* camera);
 void func_0015C980();
 void func_0012FDC8(cLessonMan* lessons);
-void func_00104920(cAIWorld* world);
-void func_00104020(cAIWorld* world);
 void func_00156E40(tUnknown27A598* data);
 void func_001A32E0(cOverlayMan* overlays, int value);
 void func_001A32B0(cOverlayMan* overlays, int id, int value);
@@ -199,7 +198,6 @@ void func_00132020(cAIUnknown30* broadPhase, int flags);
 void func_001BFDD8(void* mesh, int flags);
 void func_0021B420__12cAIUnknown24(cAIUnknown24* object);
 void func_0021C648(cAIUnknown2C* object);
-void func_00104048(cAIWorld* world);
 void func_00222170(void* object);
 void func_00146B60(void* object, int value);
 void func_00210780__9cBlockMan(tMemPool* pool); // cBlockMan frees the pool's blocks
