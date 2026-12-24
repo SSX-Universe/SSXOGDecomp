@@ -584,8 +584,8 @@ void cBXAudio::BeginGlide(cBoarder* rider, int surface)
         OPTS_VolControl(&Unknown8B6E4);
         OPTS_Position(&rider->Unknown140);
         OPTS_Callback(reinterpret_cast<tSndPlayCallback>(&cBXAudio::HandleAIGlide));
-        OPTS_Vanish(65.0f);
         OPTS_Ptr(rider);
+        OPTS_Vanish(65.0f);
         OPTS_Radius(65.0f);
         SFX_End();
     }

@@ -604,7 +604,7 @@ void cFE3DWidget::func_00173148(int x, int y, int width, int height)
 
 INCLUDE_ASM("_Unknown/tu_001720C0", func_00173278__11cFE3DWidgetP5cFontiif);
 #ifdef SKIP_ASM
-// 98%: the same code but for the order of a few stores.
+// 98.8%: the same code but for the order of a few stores.
 void cFE3DWidget::func_00173278(cFont* font, int x, int y, float scale)
 {
     tARGB colour;
@@ -631,6 +631,7 @@ void cFE3DWidget::func_00173278(cFont* font, int x, int y, float scale)
     }
     if (UnknownC && Unknown14) {
         D_00295E90.func_0011ED18(0xB);
+        ASSERT(y >= 0);
         D_00295E90.func_0011ECD8(-1, 1);
         D_00295E90.func_0011ED48(3);
         func_00173148(x - 100, y - 1, 200, 19);

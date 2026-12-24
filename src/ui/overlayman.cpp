@@ -2913,6 +2913,7 @@ void cRaceResultsOverlay::func_001B7188()
             D_002852F8.getGame()->Unknown54 = true;
         } else {
             Unknown178 = 0;
+            ASSERT(this);
         }
         func_001D98B8();
         return;
@@ -2926,6 +2927,7 @@ void cRaceResultsOverlay::func_001B7188()
         }
         if (result == 2) {
             Unknown178 = 0;
+            ASSERT(this);
             cResultsOverlay::Selected = 0;
             return;
         }
