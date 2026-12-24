@@ -50,7 +50,7 @@ public:
     unsigned int func_00199C10();
     void func_00199C48(); // empties the record
     void func_00199C98();
-    void func_00199CA0(int player);
+    void func_00199CA0();
     int func_00199CE8(unsigned int tick);
     void func_0019A018(unsigned int tick);
     unsigned int func_0019A310(int index); // an entry's tick
