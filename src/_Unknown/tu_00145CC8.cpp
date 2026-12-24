@@ -270,13 +270,13 @@ extern "C" void func_00149258(tUnknownClipFlags* flags);
 
 INCLUDE_ASM("_Unknown/tu_00145CC8", func_00146560);
 #ifdef SKIP_ASM
-// Makes the pool's 149 state nodes, each built by hand (the class of a node isn't one the compiler sees here).
-// 81.9%: retail keeps the element's two member addresses; the loop is 3 instructions longer there
+// Makes the pool's 150 state nodes, each built by hand (the class of a node isn't one the compiler sees here).
 extern "C" void func_00146560(tUnknownStatePool* self)
 {
-    char* block = new (D_002AC1E8, 0) char[0x95 * 0x240];
+    ASSERT(!self->Nodes);
+    char* block = new (D_002AC1E8, 0) char[0x96 * 0x240];
     char* node = block;
-    for (int n = 0x94; n != -1; n--, node += 0x240) {
+    for (int n = 0x95; n != -1; n--, node += 0x240) {
         *reinterpret_cast<int**>(node + 0x1D0) = D_002BBD98;
         for (int i = 0x15; i != -1; i--) {
         }
