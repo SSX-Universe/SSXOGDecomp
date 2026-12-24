@@ -76,6 +76,7 @@ public:
     virtual void OnUpdate(cAI& ai);
 
     void func_001029F0(cAI& ai);
+    void func_00102908(cAI& ai); // reloads the players' riders
     void func_00102A48(cAI& ai);
     void func_00102AA0(cAI& ai);
     void func_00102AF8(cAI& ai);

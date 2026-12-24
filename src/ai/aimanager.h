@@ -15,7 +15,7 @@ class tUnknown1E9478 {
 public:
     void func_001E9528(int first, int second); // starts loading from the two archives
 };
-class tUnknown1E8970 : public tUnknown1E9478 {
+class tUnknown1E8970 {
 public:
     void func_001E94D0(); // the constructor
     void func_001E8970(char* rider, int flag);
@@ -52,7 +52,6 @@ public:
     void func_00101488();
     void func_001014F0(int arg);
     void func_00102778(); // reads the players' pads for the replay
-    void func_00102908();
     int func_00103390(); // whether the mode is 6
     int func_00103530();
     int func_00103548();
