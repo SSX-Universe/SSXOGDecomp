@@ -12,6 +12,32 @@
 extern "C" void func_001367F8(char* text, const tTrickName* trick);
 extern cBXAudio* D_002C56E8;
 extern float D_002C4308[];
+
+// tTrickNameDef's fields as one 64-bit word, which the writes here take it for (descriptive name).
+struct tTrickNameBits {
+    unsigned long special : 8;
+    unsigned long grab : 8;
+    unsigned long lateGrab : 8;
+    unsigned long spin : 4;
+    unsigned long postSpin : 4;
+    unsigned long monster : 4;
+    unsigned long railSpin : 4;
+    unsigned long flip : 4;
+    unsigned long rail : 4;
+    unsigned long takeoff : 4;
+    unsigned long land : 4;
+    unsigned long reps : 3;
+    unsigned long orient : 3;
+    unsigned long toLate : 2;
+};
+
+// The two words of the sound object (D_002C56E8) a rail changes (descriptive names).
+struct tRiderVoiceState {
+    char Unknown00000[0x8BB38];
+    int Unknown8BB38;
+    int Unknown8BB3C;
+};
+extern "C" void func_00138540(cAIUnknown5820* scoring, const tTrickName* trick);
 #endif
 
 INCLUDE_ASM("_Unknown/tu_001367F8", func_001367F8);
@@ -250,10 +276,355 @@ void cAIUnknown5820::func_00137050(int angle)
 #endif
 
 INCLUDE_ASM("_Unknown/tu_001367F8", func_001370C8__14cAIUnknown5820i);
+#ifdef SKIP_ASM
+// A grab starts: its points by how many the trick already has, and the rate they grow at by the clip.
+void cAIUnknown5820::func_001370C8(int clip)
+{
+    int count;
+    for (count = 0; count < 3; count++) {
+        if (Grabs[count] == 0) {
+            break;
+        }
+    }
+    Unknown34 = 0;
+    Unknown20 += (count + 1) * 0.04229752f;
+    switch (clip) {
+    case 0xB8:
+    case 0xB9:
+    case 0xBA:
+    case 0xBD:
+    case 0xC1:
+    case 0xC7:
+    case 0xC9:
+    case 0xCA:
+    case 0xCB:
+    case 0xCD:
+    case 0xCF:
+    case 0xD8:
+    case 0xDC:
+    case 0xDD:
+    case 0xE6:
+        Unknown28 = 2.0f;
+        break;
+    case 0xD2:
+    case 0xD3:
+    case 0xD4:
+    case 0xD7:
+    case 0xDB:
+    case 0xE1:
+    case 0xE3:
+    case 0xE4:
+    case 0xE5:
+    case 0xE7:
+    case 0xE9:
+        Unknown28 = 4.0f;
+        break;
+    case 0xBB:
+    case 0xD1:
+    case 0xD6:
+    case 0xE8:
+        Unknown28 = 2.5f;
+        break;
+    case 0xD5:
+    case 0xEB:
+        Unknown28 = 5.0f;
+        break;
+    case 0xBC:
+    case 0xCE:
+        Unknown28 = 1.25f;
+        break;
+    case 0xBE:
+    case 0xC2:
+    case 0xC3:
+    case 0xCC:
+        Unknown28 = 1.0f;
+        break;
+    case 0xBF:
+    case 0xC0:
+    case 0xC5:
+    case 0xC6:
+    case 0xC8:
+        Unknown28 = 1.5f;
+        break;
+    case 0xD9:
+    case 0xDA:
+    case 0xDF:
+    case 0xE0:
+    case 0xE2:
+        Unknown28 = 3.0f;
+        break;
+    case 0xC4:
+    case 0xD0:
+        Unknown28 = 1.75f;
+        break;
+    case 0xDE:
+    case 0xEA:
+        Unknown28 = 3.5f;
+        break;
+    default:
+        ASSERT(0);
+        break;
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001367F8", func_001371F0__14cAIUnknown5820i);
+#ifdef SKIP_ASM
+// The rate a grab's points grow at, by the clip.
+void cAIUnknown5820::func_001371F0(int clip)
+{
+    switch (clip) {
+    case 0xB8:
+    case 0xB9:
+    case 0xBA:
+    case 0xBD:
+    case 0xC1:
+    case 0xC7:
+    case 0xC9:
+    case 0xCA:
+    case 0xCB:
+    case 0xCD:
+    case 0xCF:
+    case 0xD8:
+    case 0xDC:
+    case 0xDD:
+    case 0xE6:
+        Unknown28 = 2.0f;
+        break;
+    case 0xD2:
+    case 0xD3:
+    case 0xD4:
+    case 0xD7:
+    case 0xDB:
+    case 0xE1:
+    case 0xE3:
+    case 0xE4:
+    case 0xE5:
+    case 0xE7:
+    case 0xE9:
+        Unknown28 = 4.0f;
+        break;
+    case 0xBB:
+    case 0xD1:
+    case 0xD6:
+    case 0xE8:
+        Unknown28 = 2.5f;
+        break;
+    case 0xD5:
+    case 0xEB:
+        Unknown28 = 5.0f;
+        break;
+    case 0xBC:
+    case 0xCE:
+        Unknown28 = 1.25f;
+        break;
+    case 0xBE:
+    case 0xC2:
+    case 0xC3:
+    case 0xCC:
+        Unknown28 = 1.0f;
+        break;
+    case 0xBF:
+    case 0xC0:
+    case 0xC5:
+    case 0xC6:
+    case 0xC8:
+        Unknown28 = 1.5f;
+        break;
+    case 0xD9:
+    case 0xDA:
+    case 0xDF:
+    case 0xE0:
+    case 0xE2:
+        Unknown28 = 3.0f;
+        break;
+    case 0xC4:
+    case 0xD0:
+        Unknown28 = 1.75f;
+        break;
+    case 0xDE:
+    case 0xEA:
+        Unknown28 = 3.5f;
+        break;
+    default:
+        ASSERT(0);
+        break;
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001367F8", func_001372C8__14cAIUnknown5820i);
+#ifdef SKIP_ASM
+// A grab ends: it goes into the trick, and its time into the run's total.
+void cAIUnknown5820::func_001372C8(int clip)
+{
+    if (Unknown34 >= 0) {
+        int id = 0;
+        switch (clip) {
+        case 0xB8:
+            id = 1;
+            break;
+        case 0xD2:
+            id = 2;
+            break;
+        case 0xB9:
+            id = 3;
+            break;
+        case 0xD3:
+            id = 4;
+            break;
+        case 0xBA:
+            id = 5;
+            break;
+        case 0xD4:
+            id = 6;
+            break;
+        case 0xBB:
+            id = 7;
+            break;
+        case 0xD5:
+            id = 8;
+            break;
+        case 0xD1:
+            id = 9;
+            break;
+        case 0xEB:
+            id = 10;
+            break;
+        case 0xBC:
+            id = 11;
+            break;
+        case 0xD6:
+            id = 12;
+            break;
+        case 0xBD:
+            id = 13;
+            break;
+        case 0xD7:
+            id = 14;
+            break;
+        case 0xBE:
+            id = 15;
+            break;
+        case 0xD8:
+            id = 16;
+            break;
+        case 0xBF:
+            id = 17;
+            break;
+        case 0xD9:
+            id = 18;
+            break;
+        case 0xC0:
+            id = 19;
+            break;
+        case 0xDA:
+            id = 20;
+            break;
+        case 0xC1:
+            id = 21;
+            break;
+        case 0xDB:
+            id = 22;
+            break;
+        case 0xC2:
+            id = 23;
+            break;
+        case 0xDC:
+            id = 24;
+            break;
+        case 0xC3:
+            id = 25;
+            break;
+        case 0xDD:
+            id = 26;
+            break;
+        case 0xC4:
+            id = 27;
+            break;
+        case 0xDE:
+            id = 28;
+            break;
+        case 0xC5:
+            id = 29;
+            break;
+        case 0xDF:
+            id = 30;
+            break;
+        case 0xC6:
+            id = 31;
+            break;
+        case 0xE0:
+            id = 32;
+            break;
+        case 0xC7:
+            id = 33;
+            break;
+        case 0xE1:
+            id = 34;
+            break;
+        case 0xC8:
+            id = 35;
+            break;
+        case 0xE2:
+            id = 36;
+            break;
+        case 0xC9:
+            id = 37;
+            break;
+        case 0xE3:
+            id = 38;
+            break;
+        case 0xCA:
+            id = 39;
+            break;
+        case 0xE4:
+            id = 40;
+            break;
+        case 0xCB:
+            id = 41;
+            break;
+        case 0xE5:
+            id = 42;
+            break;
+        case 0xCE:
+            id = 43;
+            break;
+        case 0xE8:
+            id = 44;
+            break;
+        case 0xCC:
+            id = 45;
+            break;
+        case 0xE6:
+            id = 46;
+            break;
+        case 0xCD:
+            id = 47;
+            break;
+        case 0xE7:
+            id = 48;
+            break;
+        case 0xCF:
+            id = 49;
+            break;
+        case 0xE9:
+            id = 50;
+            break;
+        case 0xD0:
+            id = 51;
+            break;
+        case 0xEA:
+            id = 52;
+            break;
+        }
+        func_00137D98(id);
+        Unknown60[2]++;
+        *reinterpret_cast<float*>(&UnknownAC[1]) += Unknown34 * (1.0f / 60.0f);
+        Unknown34 = -1;
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001367F8", func_001374F0__14cAIUnknown5820i);
 #ifdef SKIP_ASM
@@ -278,6 +649,50 @@ float cAIUnknown5820::func_001374F0(int arg)
 #endif
 
 INCLUDE_ASM("_Unknown/tu_001367F8", func_001375A0__14cAIUnknown5820iiii);
+#ifdef SKIP_ASM
+// A rail starts or ends: the rail left is named and scored, then the new one noted.
+float cAIUnknown5820::func_001375A0(int arg, int a, int b, int c)
+{
+    if (func_00138820()) {
+        tRiderVoiceState* voice = reinterpret_cast<tRiderVoiceState*>(D_002C56E8);
+        voice->Unknown8BB38 = 0;
+        voice->Unknown8BB3C = 1;
+    }
+    float result = 0.0f;
+    if (Unknown1C != 0) {
+        Spin = func_00137D50(Spin);
+        int halves = __builtin_abs(Spin / 180);
+        Unknown60[3]++;
+        *reinterpret_cast<float*>(&UnknownAC[2]) += Unknown38 * (1.0f / 60.0f);
+        tTrickName name;
+        MEM_fill(&name, 0, sizeof(name));
+        reinterpret_cast<tTrickNameBits*>(&name)->rail = a;
+        reinterpret_cast<tTrickNameBits*>(&name)->railSpin = halves;
+        func_00137C30(&name, false);
+        func_00138540(this, &name);
+        result = func_00136A48();
+        int points = func_00136A70();
+        if (points > 0) {
+            func_00137EA0(2, points, 2.5f);
+            UnknownD0 += points;
+            if (UnknownC4 < points) {
+                UnknownC4 = points;
+                *reinterpret_cast<tTrickName*>(UnknownC8) = name;
+            }
+        }
+        func_00137BC0();
+        Multiplier = arg ? 1.3f : 1.0f;
+    }
+    if (Unknown40 < 0) {
+        Unknown40 = 0;
+    }
+    Unknown10 = arg;
+    Unknown14 = b;
+    Unknown1C = a;
+    Unknown18 = c;
+    return result;
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001367F8", func_001377B8__14cAIUnknown5820);
 #ifdef SKIP_ASM
@@ -460,19 +875,18 @@ void cAIUnknown5820::func_00137E78(int type)
 
 INCLUDE_ASM("_Unknown/tu_001367F8", func_00137EA0__14cAIUnknown5820iif);
 #ifdef SKIP_ASM
-// 68.6%: the registers of the first search differ, and retail indexes the messages in the last one.
+// 74.2%: the registers and block order of the first and last searches.
 // Adds a message, in the place of one of its kind or of an old one.
 void cAIUnknown5820::func_00137EA0(int type, int value, float duration)
 {
     int slot = -1;
     if (type == 7 || type == 8) {
-        tScoreMessage* message = Messages;
-        for (int i = 0; i < 10; i++, message++) {
-            if (message->Type == 7) {
+        for (int i = 0; i < 10; i++) {
+            if (Messages[i].Type == 7) {
                 slot = i;
                 break;
             }
-            if (message->Type == 8) {
+            if (Messages[i].Type == 8) {
                 slot = i;
                 break;
             }
@@ -497,11 +911,7 @@ void cAIUnknown5820::func_00137EA0(int type, int value, float duration)
             }
         }
     }
-    tScoreMessage* message = &Messages[slot];
-    message->Type = type;
-    message->Value = value;
-    message->Duration = duration;
-    message->Time = 0.0f;
+    Messages[slot].set(type, value, duration);
 }
 #endif
 
@@ -535,12 +945,14 @@ INCLUDE_ASM("_Unknown/tu_001367F8", func_00138540);
 
 INCLUDE_ASM("_Unknown/tu_001367F8", func_00138820__14cAIUnknown5820);
 #ifdef SKIP_ASM
-// 50.5%: retail reads the rider before the game and tests the sign with `slti`.
+// 50.5%: retail reads the rider before the game and tests the sign with `slti` (the rest is the order of the
+// prologue); behaviour_diff is clean.
 // Whether the rider is the one followed and not in a replayed part.
 bool cAIUnknown5820::func_00138820()
 {
     bool result = false;
-    if (D_002852F8.getGame()->func_001880F0(Rider->Unknown460)) {
+    cBoarder* rider = Rider;
+    if (D_002852F8.getGame()->func_001880F0(rider->Unknown460)) {
         result = Rider->Unknown418 < 0;
     }
     return result;

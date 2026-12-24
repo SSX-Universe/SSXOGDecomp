@@ -127,6 +127,13 @@ struct tTrickName {
 // One of the messages the scoring state shows (descriptive name).
 struct tScoreMessage {
     tScoreMessage() { Type = 0; }
+    void set(int type, int value, float duration) // descriptive name
+    {
+        Type = type;
+        Value = value;
+        Duration = duration;
+        Time = 0.0f;
+    }
     int Type;
     int Value;
     float Duration;
