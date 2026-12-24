@@ -69,7 +69,8 @@ union tComputerInput {
         unsigned int Unknown4 : 1;
         unsigned int Unknown5 : 9;
         int Unknown14 : 6;
-        unsigned int Unknown20 : 12;
+        int Unknown20 : 6;
+        unsigned int Unknown26 : 6;
     } Tuck;
     struct {
         unsigned int Unknown0 : 6;
@@ -138,6 +139,8 @@ public:
     void func_001219D8(tComputerInput* input);
     void func_00121A60(tComputerInput* input);
     void func_00121C00();
+    void func_0011F270(tComputerInput* input);
+    void func_0011F4A8(tComputerInput* input);
     void func_00121CB0();
     virtual void writeToReplayFrame(cBxReplayFrame* data);
     virtual void readFromReplayFrame(cBxReplayFrame* data);
