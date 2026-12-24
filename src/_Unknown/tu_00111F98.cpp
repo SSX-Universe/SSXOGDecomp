@@ -64,6 +64,69 @@ static inline void getChange(const tFlight& flight, tFlight& change)
     change.Velocity = fall + drag;
 }
 
+// Descriptive name: a vector copied component by component.
+static inline void copyParts(t4vect& to, const t4Vector& from)
+{
+    to.Vector.X = from.Vector.X;
+    to.Vector.Y = from.Vector.Y;
+    to.Vector.Z = from.Vector.Z;
+    to.Vector.W = from.Vector.W;
+}
+// SSX 3's t4Matrix::preRotate as this game has it: turns the matrix about its own place, the place copied component
+// by component.
+static inline void preRotate(t4Matrix& matrix, const t4Vector& axis, float angle)
+{
+    t4Matrix old(matrix);
+    ASSERT(axis.w() == 0.0f);
+    t4Vector offset = getMatrixPosition(old);
+    t4Vector origin(0.0f, 0.0f, 0.0f, 1.0f);
+    copyParts(old.Rows[3], origin);
+    matrix.setRotation(axis, angle);
+    copyParts(matrix.Rows[3], offset);
+    matrix *= old;
+}
+// Descriptive name: three angles of a turn each, 0x4000 to a turn, in radians.
+static inline t3Vector turnOf(const short* angles)
+{
+    return t3Vector(angles[0] * 0.00038349521f, angles[1] * 0.00038349521f, angles[2] * 0.00038349521f);
+}
+// Descriptive name: the matrix that turns by three angles, one axis after the other, and moves to a place.
+static inline void setEuler(t4Matrix& matrix, const t3Vector& turn, const t3Vector& place)
+{
+    float sx;
+    float cx;
+    float sy;
+    float cy;
+    float sz;
+    float cz;
+    func_00218128(turn.Vector.X, &sx, &cx);
+    func_00218128(turn.Vector.Y, &sy, &cy);
+    func_00218128(turn.Vector.Z, &sz, &cz);
+    matrix.Rows[0].Vector.X = cy * cz;
+    matrix.Rows[1].Vector.X = sx * sy * cz + cx * sz;
+    matrix.Rows[2].Vector.X = sx * sz - cx * sy * cz;
+    matrix.Rows[3].Vector.X = place.Vector.X;
+    matrix.Rows[0].Vector.Y = -cy * sz;
+    matrix.Rows[1].Vector.Y = cx * cz - sx * sy * sz;
+    matrix.Rows[2].Vector.Y = cx * sy * sz + sx * cz;
+    matrix.Rows[3].Vector.Y = place.Vector.Y;
+    matrix.Rows[0].Vector.Z = sy;
+    matrix.Rows[1].Vector.Z = -sx * cy;
+    matrix.Rows[2].Vector.Z = cx * cy;
+    matrix.Rows[3].Vector.Z = place.Vector.Z;
+    matrix.Rows[0].Vector.W = 0.0f;
+    matrix.Rows[1].Vector.W = 0.0f;
+    matrix.Rows[2].Vector.W = 0.0f;
+    matrix.Rows[3].Vector.W = 1.0f;
+}
+
+// A row of a matrix copied component by component (descriptive name).
+static inline t4Vector axisOf(const t4Matrix& matrix, int row)
+{
+    return t4Vector(matrix.Rows[row].Vector.X, matrix.Rows[row].Vector.Y, matrix.Rows[row].Vector.Z,
+                    matrix.Rows[row].Vector.W);
+}
+
 class cUnknown148998 {
 public:
     void func_00148760(float value);
@@ -249,7 +312,46 @@ void cBoarder::func_00113040()
 
 INCLUDE_ASM("_Unknown/tu_00111F98", func_00113180);
 
-INCLUDE_ASM("_Unknown/tu_00111F98", func_00114270);
+INCLUDE_ASM("_Unknown/tu_00111F98", func_00114270__8cBoarderR8t4Matrix);
+#ifdef SKIP_ASM
+// 66% (184 bytes long): the same steps; retail shares the end of the two turns to the normal, ours keeps both whole,
+// and the angles' sines are scheduled differently
+// Turns a matrix by the root joint of the rider's model (its angles and place), and on the ground leans it to the
+// ground's normal and lifts it by the board's chatter.
+void cBoarder::func_00114270(t4Matrix& matrix)
+{
+    const char* model = reinterpret_cast<const char*>(this);
+    const short* angles = reinterpret_cast<const short*>(model + 0x4754);
+    const float* offset = reinterpret_cast<const float*>(model + 0x497C);
+    float scale = *reinterpret_cast<const float*>(model + 0x498C);
+    t4Matrix rotation;
+    t3Vector place = scale * *reinterpret_cast<const t3Vector*>(offset);
+    t3Vector turn = turnOf(angles);
+    setEuler(rotation, turn, place);
+    matrix *= rotation;
+    if (Unknown424 == MS_Ground) {
+        t4Vector row = axisOf(matrix, 0);
+        t4Vector axis = Unknown2C0 % row;
+        float length = ~axis;
+        if (length > 1e-8f) {
+            axis /= length;
+            if (length > 0.99999f) {
+                length = 0.99999f;
+            }
+            if (Unknown2C0 * row > 0.0f) {
+                preRotate(matrix, axis, -EA::Math::fACos(length));
+            } else {
+                preRotate(matrix, axis, EA::Math::fACos(length));
+            }
+        }
+        if (Unknown1CC > 0.0f) {
+            t4Vector raise = t4Vector(0.0f, 0.0f, 0.0f, 1.0f) + Unknown2A0 * Unknown1CC;
+            ASSERT(raise.w() == 1.0f);
+            matrix.Rows[3] = matrix * raise;
+        }
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00111F98", func_001148C8__8cBoarderfR8t4VectorT2);
 #ifdef SKIP_ASM

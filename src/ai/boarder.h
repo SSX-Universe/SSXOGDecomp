@@ -62,6 +62,7 @@ public:
     bool func_001125E8();
     void func_00112980();
     void func_00113180();
+    void func_00114270(t4Matrix& matrix);
     bool func_00114F78(const t4Vector& normal, float& angle, float& turn);
     void func_001129E8(const t4Vector& axis, float angle);
     void func_00112BD8(); // not written
