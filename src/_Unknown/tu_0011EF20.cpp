@@ -9,6 +9,7 @@
 #include "intersect/worldboarder.h"
 #include "ai/computer.h"
 #include "bxassert.h"
+#include "ui/overlaycolours.h"
 #endif
 
 INCLUDE_ASM("_Unknown/tu_0011EF20", calcTilt__9cComputerRC6t4vect);
@@ -36,4 +37,4 @@ INCLUDE_ASM("_Unknown/tu_0011EF20", func_0011F620);
 
 INCLUDE_ASM("_Unknown/tu_0011EF20", func_0011F940);
 
-INCLUDE_ASM("_Unknown/tu_0011EF20", func_0011FC60);
+INCLUDE_ASM("_Unknown/tu_0011EF20", _GLOBAL_$I$calcTilt__9cComputerRC6t4vect);

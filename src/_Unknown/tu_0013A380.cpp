@@ -174,7 +174,7 @@ void cGateLaunchControl::update(const tControlCmd& cmd)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0013A380", func_0013A9F8);
+INCLUDE_ASM("_Unknown/tu_0013A380", _GLOBAL_$I$update__18cSitAndWaitControlRC11tControlCmd);
 
 
 INCLUDE_ASM("_Unknown/tu_0013A380", gainFocus__18cNaturalAirControli);

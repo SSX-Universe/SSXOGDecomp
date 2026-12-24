@@ -787,7 +787,7 @@ void cWipeOutRecoverMotion::readFromReplayFrame(cBxReplayFrame* frame)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00141778", func_00145BC0);
+INCLUDE_ASM("_Unknown/tu_00141778", _GLOBAL_$I$gainFocus__14cWipeOutMotioni);
 
 
 INCLUDE_ASM("_Unknown/tu_00141778", func_00145C18__10cRigidBodyRC8t4Vector);

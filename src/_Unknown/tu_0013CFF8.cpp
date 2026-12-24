@@ -6,7 +6,7 @@
 #include "bx/appman.h"
 #include "main/game.h"
 #include "ui/overlayman.h"
-#include "ui/overlaycolours.h"
+#include "ui/overlaytextcolours.h"
 #endif
 
 #ifdef SKIP_ASM
@@ -295,4 +295,4 @@ void cResetWaitControl::readFromReplayFrame(cBxReplayFrame* frame)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0013CFF8", func_0013DA58);
+INCLUDE_ASM("_Unknown/tu_0013CFF8", _GLOBAL_$I$func_0013CFF8__18cFinishLineControl);

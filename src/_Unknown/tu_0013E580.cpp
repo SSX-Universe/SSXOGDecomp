@@ -1,7 +1,7 @@
 #include "common.h"
 #ifdef SKIP_ASM
 #include "ai/boarderhandler.h"
-#include "ui/overlaycolours.h"
+#include "ui/overlaytextcolours.h"
 #include "bxassert.h"
 #include "ai/riderplayer.h"
 #endif
@@ -67,4 +67,4 @@ void cWipeOutRecoverControl::loseFocus(int next)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0013E580", func_0013E758);
+INCLUDE_ASM("_Unknown/tu_0013E580", _GLOBAL_$I$gainFocus__15cWipeOutControli);

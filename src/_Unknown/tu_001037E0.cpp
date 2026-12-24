@@ -9,6 +9,7 @@
 #include "intersect/worldboarder.h"
 #include "ai/computer.h"
 #include "bxassert.h"
+#include "ui/overlaycolours.h"
 #endif
 
 INCLUDE_ASM("_Unknown/tu_001037E0", OnUpdate__21cReplayEndRaceHandlerR3cAI);
@@ -39,4 +40,4 @@ void cEndRaceHandler::func_00103DB8(cAI& ai)
 
 INCLUDE_ASM("_Unknown/tu_001037E0", func_00103DF8);
 
-INCLUDE_ASM("_Unknown/tu_001037E0", func_00103FC0);
+INCLUDE_ASM("_Unknown/tu_001037E0", _GLOBAL_$I$OnUpdate__21cReplayEndRaceHandlerR3cAI);

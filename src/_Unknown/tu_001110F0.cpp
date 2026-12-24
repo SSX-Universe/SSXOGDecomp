@@ -9,6 +9,7 @@
 #include "intersect/worldboarder.h"
 #include "ai/computer.h"
 #include "bxassert.h"
+#include "ui/overlaycolours.h"
 
 class cUnknown148998 {
 public:
@@ -334,7 +335,7 @@ void cBoarder::func_00111E98()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001110F0", func_00111F38);
+INCLUDE_ASM("_Unknown/tu_001110F0", _GLOBAL_$I$func_001110F0__8cBoarderf);
 
 INCLUDE_ASM("_Unknown/tu_001110F0", func_00111F90__14cUnknown151980i);
 #ifdef SKIP_ASM
