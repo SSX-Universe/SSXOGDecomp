@@ -4,6 +4,9 @@
 // The animation playback classes of _Unknown/tu_00145CC8 and _Unknown/tu_001493F0 (the real names aren't known).
 // Only what decompiled code uses is declared; the offsets are this game's.
 
+#include "bxassert.h"
+#include "memfill.h"
+
 class cUnknownHandler;
 class cUnknownRider;
 class cBxReplayFrame;
@@ -91,7 +94,10 @@ public:
     bool func_00148D40();
     void func_00147CC8();
 
-    /* 0x000 */ char Unknown000[0x10];
+    void func_001479A0(int frames);
+
+    /* 0x000 */ char Unknown000[0xC];
+    /* 0x00C */ float Unknown0C;
     /* 0x010 */ float Unknown10;
     /* 0x014 */ float Unknown14;
     /* 0x018 */ char Unknown018[0x10];
@@ -130,6 +136,7 @@ public:
     void func_00148A38();
     void func_00148A70(int value);
     void func_00148AA8();
+    void func_00148668(int frames);
 
     cUnknown149138* end() { return reinterpret_cast<cUnknown149138*>(&Unknown000[0x1D4]); }
 
@@ -137,9 +144,43 @@ public:
     /* 0x034 */ cUnknown149138* Head;
 };
 
-// A stack of free items (constructors 0x149218 and 0x149238; vtable pointer at 0x8).
+struct tUnknownClipInfo {
+    /* 0x00 */ int Unknown00;
+    /* 0x04 */ int Unknown04;
+    /* 0x08 */ int Unknown08;
+    /* 0x0C */ unsigned int Unknown0C;
+    /* 0x10 */ char Unknown10[0x1C];
+};
+
+// An entry of the pool of 150 clip states (constructor 0x147610).
+class cUnknown147658 {
+public:
+    cUnknown147658();
+    void func_00147658(int index, int value);
+
+    /* 0x00 */ int Unknown00;
+    /* 0x04 */ int Unknown04;
+    /* 0x08 */ tUnknownClipInfo* Unknown08;
+    /* 0x0C */ int Unknown0C[8];
+    /* 0x2C */ char Unknown2C[0x90];
+    /* 0xBC */ char* UnknownBC;
+};
+
+// A clip object of the other pool: only its second virtual is used (vtable pointer at 0x1D0).
+class cUnknownClipObject {
+public:
+    char Unknown000[0x1D0];
+    virtual void func_00();
+    virtual void func_01();
+};
+
+// A stack of 150 free objects (vtable pointer at 0x8; the objects themselves at 0xC, in the derived classes).
 class cUnknownPool {
 public:
+    cUnknownPool() { Items = 0; }
+
+    void func_00146290();
+    void func_00146348();
     void* func_00146398();
     void func_001463F8(void* item);
     void* func_00146418();
@@ -149,28 +190,118 @@ public:
 
     /* 0x00 */ void** Items;
     /* 0x04 */ void** Top;
-    /* 0x08 */ // vtable pointer
-    char Unknown08[8];
+    virtual void init() = 0;
+    virtual void* getItem(int index) = 0;
+    virtual void purge() = 0;
+    virtual void reset(void* item) = 0;
 };
 
-// The two pools of the object at D_002795B8.
-class cUnknownPools {
+// The pool of clip states ("SkAnmPool").
+class cUnknown149238 : public cUnknownPool {
 public:
+    cUnknown149238();
+    virtual void init();
+    virtual void* getItem(int index);
+    virtual void purge();
+    virtual void reset(void* item);
+
+    /* 0x0C */ cUnknown147658* Objects;
+};
+
+// The pool of the clips that are played ("BdrSeqPool"; 0x240 bytes each).
+class cUnknown149218 : public cUnknownPool {
+public:
+    cUnknown149218();
+    virtual void init();
+    virtual void* getItem(int index);
+    virtual void purge();
+    virtual void reset(void* item);
+
+    /* 0x0C */ char* Objects;
+};
+
+// The big file the anim banks are loaded from: only what is used (vtable pointer at 0x10).
+class cAsyncBigFile {
+public:
+    cAsyncBigFile();
+    ~cAsyncBigFile();
+    int func_002196A0(const char* name, int priority, int unknown, int flags);
+    void func_002193F0(const char* path, int flags);
+    void func_002193F8();
+    void* func_00219AC0(int handle, int flags, const char* name);
+
+    /* 0x00 */ int Unknown00;
+    /* 0x04 */ char Unknown04[0xC];
+    virtual void unknownSlot1();
+    virtual void unknownSlot2();
+    virtual void unknownSlot3();
+    virtual void unknownSlot4();
+    virtual void unknownSlot5();
+    virtual void release(int handle);
+    virtual int isDone(int handle);
+};
+
+struct tUnknownAnimFile {
+    /* 0x0 */ int Type;
+    /* 0x4 */ int ClipOffset;
+    /* 0x8 */ int DataOffset;
+};
+
+// One of the 34 anim banks.
+class tUnknownAnimEntry {
+public:
+    tUnknownAnimEntry()
+    {
+        File = 0;
+        Clips = 0;
+        Data = 0;
+        Handle = -1;
+    }
+    ~tUnknownAnimEntry();
+    char* func_001466F8(int index);
+    void func_00146718(int index, cUnknown147658* state);
+    void func_00146760(const char* name, int flags);
+    void func_001467B0(tUnknownAnimFile* file);
+    void func_001467E0();
+    int func_00146828(cAsyncBigFile* archive);
+    void func_001468D0(cAsyncBigFile* archive, const char* name, int priority);
+
+    /* 0x0 */ tUnknownAnimFile* File;
+    /* 0x4 */ tUnknownClipInfo* Clips;
+    /* 0x8 */ char* Data;
+    /* 0xC */ int Handle;
+};
+
+// The anim banks and the two pools (the object D_002795B8).
+class cUnknown146910 {
+public:
+    cUnknown146910();
+    ~cUnknown146910();
+    int func_00146AC8(int index);
+    int func_00146AF0(int index);
+    void func_00146B60(int unused);
+    void func_00146BF0();
+    void func_00146C20();
+    int func_00146C50();
+    int func_00146D10();
+    int func_00146DF0();
+    int func_00146EC8();
+    int func_00146FB0();
+    void func_00147088();
     void func_001491B8(void* item);
     void func_001491C0(void* item);
 
-    /* 0x000 */ char Unknown000[0x220];
-    /* 0x220 */ cUnknownPool Unknown220;
-    /* 0x230 */ cUnknownPool Unknown230;
+    /* 0x000 */ tUnknownAnimEntry Entries[34];
+    /* 0x220 */ cUnknown149238 PoolA;
+    /* 0x230 */ cUnknown149218 PoolB;
+    /* 0x240 */ int State;
+    /* 0x244 */ cAsyncBigFile Archive;
+    /* 0x258 */ int Loaded[34];
 };
 
-class cUnknown147658 {
-public:
-    void func_00147658(int index, int value);
-
-    /* 0x00 */ char Unknown00[0xC];
-    /* 0x0C */ int Unknown0C[8];
-};
+extern cUnknown146910 D_002795B8;
+extern const char* D_00279898[];
+extern "C" void* func_00237128(const char* name, int flags);
 
 class cUnknown148BD8 {
 public:
@@ -182,5 +313,6 @@ public:
 };
 
 void func_00147138(void* self, int unknown);
+float func_00147CE8(cUnknown149138* state);
 
 #endif /* UNKNOWN_TU_00145CC8_H */

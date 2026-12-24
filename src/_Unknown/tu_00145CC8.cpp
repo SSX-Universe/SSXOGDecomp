@@ -5,71 +5,339 @@
 #include "bxassert.h"
 #include "memfill.h"
 #include "realmem.h"
+#include "ui/overlaycolours.h"
+
+cUnknown146910 D_002795B8;
 #endif
 
 INCLUDE_ASM("_Unknown/tu_00145CC8", func_00145CC8);
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", func_00146290);
+INCLUDE_ASM("_Unknown/tu_00145CC8", func_00146290__12cUnknownPool);
+#ifdef SKIP_ASM
+void cUnknownPool::func_00146290()
+{
+    ASSERT(Items == 0);
+    init();
+    Items = new ("MemPool", 0) void*[150];
+    Top = Items + 149;
+    for (int i = 0; i < 150; i++) {
+        Items[i] = getItem(i);
+    }
+}
+#endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", func_00146348);
+INCLUDE_ASM("_Unknown/tu_00145CC8", func_00146348__12cUnknownPool);
+#ifdef SKIP_ASM
+void cUnknownPool::func_00146348()
+{
+    purge();
+    if (Items != 0) {
+        delete[] Items;
+        Items = 0;
+    }
+    Top = 0;
+}
+#endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", func_00146398);
+INCLUDE_ASM("_Unknown/tu_00145CC8", func_00146398__12cUnknownPool);
+#ifdef SKIP_ASM
+// 99.5%: differs from retail; not analysed
+void* cUnknownPool::func_00146398()
+{
+    ASSERT(Items <= Top);
+    void* item = *Top;
+    reset(item);
+    Top--;
+    return item;
+}
+#endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", func_001463F8);
+INCLUDE_ASM("_Unknown/tu_00145CC8", func_001463F8__12cUnknownPoolPv);
+#ifdef SKIP_ASM
+void cUnknownPool::func_001463F8(void* item)
+{
+    if (item != 0) {
+        *++Top = item;
+    }
+}
+#endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", func_00146418);
+INCLUDE_ASM("_Unknown/tu_00145CC8", func_00146418__12cUnknownPool);
+#ifdef SKIP_ASM
+void* cUnknownPool::func_00146418()
+{
+    return func_00146398();
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00145CC8", func_00146438__12cUnknownPoolPv);
+#ifdef SKIP_ASM
+void cUnknownPool::func_00146438(void* item)
+{
+    func_001463F8(item);
+}
+#endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", func_00146440);
+INCLUDE_ASM("_Unknown/tu_00145CC8", init__14cUnknown149238);
+#ifdef SKIP_ASM
+void cUnknown149238::init()
+{
+    ASSERT(Objects == 0);
+    Objects = new ("SkAnmPool", 0) cUnknown147658[150];
+}
+#endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", func_001464D8);
+INCLUDE_ASM("_Unknown/tu_00145CC8", purge__14cUnknown149238);
+#ifdef SKIP_ASM
+void cUnknown149238::purge()
+{
+    if (Objects != 0) {
+        delete[] Objects;
+        Objects = 0;
+    }
+}
+#endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", func_00146510);
+INCLUDE_ASM("_Unknown/tu_00145CC8", getItem__14cUnknown149238i);
+#ifdef SKIP_ASM
+void* cUnknown149238::getItem(int index)
+{
+    ASSERT(index < 150);
+    return &Objects[index];
+}
+#endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", func_00146528);
+INCLUDE_ASM("_Unknown/tu_00145CC8", reset__14cUnknown149238Pv);
+#ifdef SKIP_ASM
+void cUnknown149238::reset(void* item)
+{
+    MEM_fill(item, 0, sizeof(cUnknown147658));
+}
+#endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", func_00146538);
+INCLUDE_ASM("_Unknown/tu_00145CC8", func_00146538__12cUnknownPool);
+#ifdef SKIP_ASM
+void* cUnknownPool::func_00146538()
+{
+    return func_00146398();
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00145CC8", func_00146558__12cUnknownPoolPv);
+#ifdef SKIP_ASM
+void cUnknownPool::func_00146558(void* item)
+{
+    func_001463F8(item);
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00145CC8", func_00146560);
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", func_00146680);
+INCLUDE_ASM("_Unknown/tu_00145CC8", purge__14cUnknown149218);
+#ifdef SKIP_ASM
+void cUnknown149218::purge()
+{
+    if (Objects != 0) {
+        delete[] Objects;
+        Objects = 0;
+    }
+}
+#endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", func_001466B8);
+INCLUDE_ASM("_Unknown/tu_00145CC8", getItem__14cUnknown149218i);
+#ifdef SKIP_ASM
+void* cUnknown149218::getItem(int index)
+{
+    ASSERT(index < 150);
+    return Objects + index * 0x240;
+}
+#endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", func_001466D0);
+INCLUDE_ASM("_Unknown/tu_00145CC8", reset__14cUnknown149218Pv);
+#ifdef SKIP_ASM
+void cUnknown149218::reset(void* item)
+{
+    static_cast<cUnknownClipObject*>(item)->func_01();
+}
+#endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", func_001466F8);
+INCLUDE_ASM("_Unknown/tu_00145CC8", func_001466F8__17tUnknownAnimEntryi);
+#ifdef SKIP_ASM
+char* tUnknownAnimEntry::func_001466F8(int index)
+{
+    return Data + *reinterpret_cast<int*>(reinterpret_cast<char*>(&Clips[index]) + 0x30);
+}
+#endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", func_00146718);
+INCLUDE_ASM("_Unknown/tu_00145CC8", func_00146718__17tUnknownAnimEntryiP14cUnknown147658);
+#ifdef SKIP_ASM
+// 93.2%: the clip pointer and the data pointer are computed in other registers
+void tUnknownAnimEntry::func_00146718(int index, cUnknown147658* state)
+{
+    tUnknownClipInfo* clip = &Clips[index];
+    ASSERT((clip->Unknown0C >> 15 & 0xF) < 10);
+    char* data = 0;
+    if (clip->Unknown08 != 0) {
+        data = Data + clip->Unknown04;
+    }
+    state->UnknownBC = data;
+    state->Unknown08 = clip;
+}
+#endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", func_00146760);
+INCLUDE_ASM("_Unknown/tu_00145CC8", func_00146760__17tUnknownAnimEntryPCci);
+#ifdef SKIP_ASM
+void tUnknownAnimEntry::func_00146760(const char* name, int flags)
+{
+    if (File == 0) {
+        func_001467B0(static_cast<tUnknownAnimFile*>(func_00237128(name, flags)));
+    }
+}
+#endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", func_001467B0);
+INCLUDE_ASM("_Unknown/tu_00145CC8", func_001467B0__17tUnknownAnimEntryP16tUnknownAnimFile);
+#ifdef SKIP_ASM
+void tUnknownAnimEntry::func_001467B0(tUnknownAnimFile* file)
+{
+    ASSERT(File == 0);
+    File = file;
+    ASSERT(File->Type == 9);
+    Clips = reinterpret_cast<tUnknownClipInfo*>(reinterpret_cast<char*>(file) + file->ClipOffset);
+    Data = reinterpret_cast<char*>(file) + file->DataOffset;
+}
+#endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", func_001467E0);
+INCLUDE_ASM("_Unknown/tu_00145CC8", func_001467E0__17tUnknownAnimEntry);
+#ifdef SKIP_ASM
+void tUnknownAnimEntry::func_001467E0()
+{
+    if (File != 0) {
+        REAL__MEM_free(File);
+    }
+    File = 0;
+    Clips = 0;
+    Data = 0;
+    Handle = -1;
+}
+#endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", func_00146828);
+INCLUDE_ASM("_Unknown/tu_00145CC8", func_00146828__17tUnknownAnimEntryP13cAsyncBigFile);
+#ifdef SKIP_ASM
+// 99.2%: differs from retail; not analysed
+int tUnknownAnimEntry::func_00146828(cAsyncBigFile* archive)
+{
+    if (File != 0) {
+        return 1;
+    }
+    if (archive->isDone(Handle)) {
+        func_001467B0(reinterpret_cast<tUnknownAnimFile*>(archive->func_00219AC0(Handle, 0, "AsyncAnimData")));
+        archive->release(Handle);
+        Handle = -1;
+        return 1;
+    }
+    return 0;
+}
+#endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", func_001468D0);
+INCLUDE_ASM("_Unknown/tu_00145CC8", func_001468D0__17tUnknownAnimEntryP13cAsyncBigFilePCci);
+#ifdef SKIP_ASM
+// 93.4%: the handle assertion and the call's arguments are set up in another order
+void tUnknownAnimEntry::func_001468D0(cAsyncBigFile* archive, const char* name, int priority)
+{
+    ASSERT(Handle == -1);
+    Handle = archive->func_002196A0(name, priority, 0, 0);
+}
+#endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", func_00146910);
+INCLUDE_ASM("_Unknown/tu_00145CC8", __14cUnknown146910);
+#ifdef SKIP_ASM
+// 65.5%: the constructor's loop over the banks and the two pool constructors are laid out differently
+cUnknown146910::cUnknown146910()
+{
+    State = 0;
+    MEM_fill(Loaded, 0, sizeof(Loaded));
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00145CC8", func_001469B8);
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", func_00146AC8);
+INCLUDE_ASM("_Unknown/tu_00145CC8", func_00146AC8__14cUnknown146910i);
+#ifdef SKIP_ASM
+int cUnknown146910::func_00146AC8(int index)
+{
+    Entries[index].func_00146760(D_00279898[index], 0);
+}
+#endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", func_00146AF0);
+INCLUDE_ASM("_Unknown/tu_00145CC8", func_00146AF0__14cUnknown146910i);
+#ifdef SKIP_ASM
+// 99.6%: the operands of one address addition are the other way round
+int cUnknown146910::func_00146AF0(int index)
+{
+    if (Loaded[index] == 0 && Entries[index].File == 0) {
+        Entries[index].func_001468D0(&Archive, D_00279898[index], 0x10);
+        Loaded[index] = 1;
+    }
+}
+#endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", func_00146B60);
+INCLUDE_ASM("_Unknown/tu_00145CC8", func_00146B60__14cUnknown146910i);
+#ifdef SKIP_ASM
+// 91.7%: one address is set up one instruction later
+void cUnknown146910::func_00146B60(int unused)
+{
+    for (int i = 0; i < 34; i++) {
+        Entries[i].func_001467E0();
+        Loaded[i] = 0;
+    }
+    State = 0;
+    if (Archive.Unknown00 != 0) {
+        Archive.func_002193F8();
+    }
+}
+#endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", func_00146BF0);
+INCLUDE_ASM("_Unknown/tu_00145CC8", func_00146BF0__14cUnknown146910);
+#ifdef SKIP_ASM
+void cUnknown146910::func_00146BF0()
+{
+    PoolA.func_00146290();
+    PoolB.func_00146290();
+}
+#endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", func_00146C20);
+INCLUDE_ASM("_Unknown/tu_00145CC8", func_00146C20__14cUnknown146910);
+#ifdef SKIP_ASM
+void cUnknown146910::func_00146C20()
+{
+    PoolA.func_00146348();
+    PoolB.func_00146348();
+}
+#endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", func_00146C50);
+INCLUDE_ASM("_Unknown/tu_00145CC8", func_00146C50__14cUnknown146910);
+#ifdef SKIP_ASM
+int cUnknown146910::func_00146C50()
+{
+    int done = 1;
+    if (State & 0x40) {
+        for (int i = 0; i < 34; i++) {
+            if (Loaded[i] != 0) {
+                if (Entries[i].func_00146828(&Archive)) {
+                    Loaded[i] = 0;
+                } else {
+                    done = 0;
+                }
+            }
+        }
+        if (done) {
+            Archive.func_002193F8();
+            State &= ~0x40;
+        }
+    }
+    return done;
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00145CC8", func_00146D08__Fv);
 #ifdef SKIP_ASM
@@ -78,15 +346,118 @@ void func_00146D08()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", func_00146D10);
+INCLUDE_ASM("_Unknown/tu_00145CC8", func_00146D10__14cUnknown146910);
+#ifdef SKIP_ASM
+// 81.5%: retail keeps the state constant in $s1 from the start; frame stores are in another order
+int cUnknown146910::func_00146D10()
+{
+    if (State != 2) {
+        D_002795B8.func_00146B60(0);
+        State = 2;
+        Archive.func_002193F0("data/char/anm.big", 0x10);
+        State |= 0x40;
+        func_00146AF0(7);
+        func_00146AF0(10);
+        func_00146AF0(13);
+        func_00146AF0(16);
+        func_00146AF0(19);
+        func_00146AF0(23);
+        func_00146AF0(26);
+        return func_00146AF0(29);
+    }
+    return 1;
+}
+#endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", func_00146DF0);
+INCLUDE_ASM("_Unknown/tu_00145CC8", func_00146DF0__14cUnknown146910);
+#ifdef SKIP_ASM
+// 81.1%: as func_00146D10
+int cUnknown146910::func_00146DF0()
+{
+    if (State != 3) {
+        func_00146B60(0);
+        State = 3;
+        Archive.func_002193F0("data/char/anm.big", 0x10);
+        State |= 0x40;
+        func_00146AF0(0);
+        func_00146AF0(4);
+        func_00146AF0(6);
+        func_00146AF0(22);
+        func_00146AF0(32);
+        func_00146AF0(1);
+        func_00146AF0(2);
+        return func_00146AF0(3);
+    }
+    return 1;
+}
+#endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", func_00146EC8);
+INCLUDE_ASM("_Unknown/tu_00145CC8", func_00146EC8__14cUnknown146910);
+#ifdef SKIP_ASM
+// 80.7%: as func_00146D10
+int cUnknown146910::func_00146EC8()
+{
+    if (State != 4) {
+        func_00146B60(0);
+        State = 4;
+        Archive.func_002193F0("data/char/anm.big", 0x10);
+        State |= 0x40;
+        func_00146AF0(0);
+        func_00146AF0(4);
+        func_00146AF0(6);
+        func_00146AF0(22);
+        func_00146AF0(32);
+        func_00146AF0(1);
+        func_00146AF0(2);
+        func_00146AF0(3);
+        return func_00146AF0(33);
+    }
+    return 1;
+}
+#endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", func_00146FB0);
+INCLUDE_ASM("_Unknown/tu_00145CC8", func_00146FB0__14cUnknown146910);
+#ifdef SKIP_ASM
+// 83.6%: as func_00146D10
+int cUnknown146910::func_00146FB0()
+{
+    if (State != 4) {
+        func_00146B60(0);
+        State = 4;
+        Archive.func_002193F0("data/char/anm.big", 0x10);
+        func_00146AC8(0);
+        func_00146AC8(4);
+        func_00146AC8(6);
+        func_00146AC8(22);
+        func_00146AC8(32);
+        func_00146AC8(1);
+        func_00146AC8(2);
+        func_00146AC8(3);
+        return func_00146AC8(33);
+    }
+    return 1;
+}
+#endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", func_00147088);
+INCLUDE_ASM("_Unknown/tu_00145CC8", func_00147088__14cUnknown146910);
+#ifdef SKIP_ASM
+void cUnknown146910::func_00147088()
+{
+    if (State == 3) {
+        return;
+    }
+    func_00146B60(0);
+    State = 3;
+    func_00146AC8(0);
+    func_00146AC8(4);
+    func_00146AC8(6);
+    func_00146AC8(22);
+    func_00146AC8(32);
+    func_00146AC8(1);
+    func_00146AC8(2);
+    func_00146AC8(3);
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00145CC8", func_00147138__FPvi);
 
@@ -100,7 +471,17 @@ void func_00147438(void* self)
 
 INCLUDE_ASM("_Unknown/tu_00145CC8", func_00147440);
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", func_00147610);
+INCLUDE_ASM("_Unknown/tu_00145CC8", __14cUnknown147658);
+#ifdef SKIP_ASM
+cUnknown147658::cUnknown147658()
+{
+    UnknownBC = 0;
+    Unknown08 = 0;
+    Unknown04 = 0;
+    Unknown00 = 0;
+    MEM_fill(Unknown0C, 0, sizeof(Unknown0C));
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00145CC8", func_00147658__14cUnknown147658ii);
 #ifdef SKIP_ASM
@@ -117,7 +498,22 @@ INCLUDE_ASM("_Unknown/tu_00145CC8", func_00147828);
 
 INCLUDE_ASM("_Unknown/tu_00145CC8", func_001478C8);
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", func_001479A0);
+INCLUDE_ASM("_Unknown/tu_00145CC8", func_001479A0__14cUnknown149138i);
+#ifdef SKIP_ASM
+void cUnknown149138::func_001479A0(int frames)
+{
+    float speed = Unknown10;
+    float rate;
+    if (speed < 0.0f) {
+        rate = -speed;
+        Unknown208 = 0;
+    } else {
+        func_00147CC8();
+        rate = speed;
+    }
+    Unknown0C = rate * -30.0f / static_cast<float>(frames * 60);
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00145CC8", func_00147A28);
 
@@ -134,6 +530,20 @@ void cUnknown149138::func_00147CC8()
 #endif
 
 INCLUDE_ASM("_Unknown/tu_00145CC8", func_00147CE8__FP14cUnknown149138);
+#ifdef SKIP_ASM
+// 90.9%: floating-point register use differs
+float func_00147CE8(cUnknown149138* state)
+{
+    float length = static_cast<float>(static_cast<int>(state->Unknown224[0]->Unknown08->Count) - 1);
+    if (length == 0.0f) {
+        length = 1.0f;
+    }
+    if (state->Unknown10 < 0.0f) {
+        return (length - state->Unknown1E8[0]) / length;
+    }
+    return state->Unknown1E8[0] / length;
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00145CC8", func_00147D58);
 
@@ -147,7 +557,16 @@ INCLUDE_ASM("_Unknown/tu_00145CC8", func_00148120);
 
 INCLUDE_ASM("_Unknown/tu_00145CC8", func_001485B0);
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", func_00148668);
+INCLUDE_ASM("_Unknown/tu_00145CC8", func_00148668__14cUnknown148998i);
+#ifdef SKIP_ASM
+void cUnknown148998::func_00148668(int frames)
+{
+    for (cUnknown149138* state = Head; state != end(); state = state->Next) {
+        ASSERT(state->Unknown28 != 0);
+        state->func_001479A0(frames);
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00145CC8", func_001486C8);
 
@@ -244,11 +663,16 @@ void cUnknown148998::func_00148AA8()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", func_00148AD8);
+INCLUDE_ASM("_Unknown/tu_00145CC8", _$_14cUnknown146910);
+#ifdef SKIP_ASM
+cUnknown146910::~cUnknown146910()
+{
+}
+#endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", func_00148B68);
+INCLUDE_ASM("_Unknown/tu_00145CC8", _GLOBAL_$D$D_002795B8);
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", func_00148B78);
+INCLUDE_ASM("_Unknown/tu_00145CC8", _GLOBAL_$I$D_002795B8);
 
 INCLUDE_ASM("_Unknown/tu_00145CC8", func_00148BD8__14cUnknown148BD8ii);
 #ifdef SKIP_ASM
@@ -764,30 +1188,76 @@ void cUnknown149138::func_00149130(cUnknownRider* rider)
 
 INCLUDE_ASM("_Unknown/tu_00145CC8", func_00149138);
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", func_001491B8__13cUnknownPoolsPv);
+INCLUDE_ASM("_Unknown/tu_00145CC8", func_001491B8__14cUnknown146910Pv);
 #ifdef SKIP_ASM
-void cUnknownPools::func_001491B8(void* item)
+void cUnknown146910::func_001491B8(void* item)
 {
-    Unknown230.func_00146558(item);
+    PoolB.func_00146558(item);
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", func_001491C0__13cUnknownPoolsPv);
+INCLUDE_ASM("_Unknown/tu_00145CC8", func_001491C0__14cUnknown146910Pv);
 #ifdef SKIP_ASM
-void cUnknownPools::func_001491C0(void* item)
+void cUnknown146910::func_001491C0(void* item)
 {
-    Unknown220.func_00146438(item);
+    PoolA.func_00146438(item);
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", func_001491C8);
+INCLUDE_ASM("_Unknown/tu_00145CC8", _$_17tUnknownAnimEntry);
+#ifdef SKIP_ASM
+tUnknownAnimEntry::~tUnknownAnimEntry()
+{
+    func_001467E0();
+}
+#endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", func_00149218);
+INCLUDE_ASM("_Unknown/tu_00145CC8", __14cUnknown149218);
+#ifdef SKIP_ASM
+cUnknown149218::cUnknown149218()
+{
+    Top = 0;
+    Objects = 0;
+}
+#endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", func_00149238);
+INCLUDE_ASM("_Unknown/tu_00145CC8", __14cUnknown149238);
+#ifdef SKIP_ASM
+cUnknown149238::cUnknown149238()
+{
+    Top = 0;
+    Objects = 0;
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00145CC8", func_00149258);
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", func_00149320);
+INCLUDE_ASM("_Unknown/tu_00145CC8", func_00149320__FPv);
+#ifdef SKIP_ASM
+// The same code as operator delete, once more.
+void func_00149320(void* block)
+{
+    if (isInPool(&D_00298590, block)) {
+        func_002108C0(&D_00298590, block);
+    } else if (isInPool(&D_0028AC20, block)) {
+        func_002108C0(&D_0028AC20, block);
+    } else {
+        REAL__MEM_free(block);
+    }
+}
+#endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", func_00149388);
+INCLUDE_ASM("_Unknown/tu_00145CC8", func_00149388__FPv);
+#ifdef SKIP_ASM
+// The same code as operator delete[], once more.
+void func_00149388(void* block)
+{
+    if (isInPool(&D_00298590, block)) {
+        func_002108C0(&D_00298590, block);
+    } else if (isInPool(&D_0028AC20, block)) {
+        func_002108C0(&D_0028AC20, block);
+    } else {
+        REAL__MEM_free(block);
+    }
+}
+#endif
