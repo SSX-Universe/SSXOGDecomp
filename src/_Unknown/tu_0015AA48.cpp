@@ -37,6 +37,8 @@ extern "C" int libc__strcmp(const char* a, const char* b);
 float func_0015BEC0(float angle, float centre);
 float func_001624F8(float from, float to, float fromSlope, float toSlope, float amount);
 void func_0015F278(void* camera, int value);
+// The riders a scene is about: the followed one, the other player and the ones placed before and after.
+extern "C" void func_0015E1C8(int* first, int* second, int* before, int* after);
 // Keeps the position within the distance of the aim (tu_00160D98).
 extern "C" void func_00161B68(t3Vector* position, t3Vector aim, float distance);
 static inline t3Vector divided(const t3Vector& v, float by)
@@ -855,20 +857,36 @@ void cBxCamera::func_0015DB48()
 INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015E1C8);
 
 INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015E500__9cBxCameraP15tCamDirectorCue);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+#ifdef SKIP_ASM
+// One of a scene's actors (descriptive names). camera.h's tCamSceneActor is SSX Tricky's, 4 bytes longer.
+struct tCamActor {
+    char Name[16]; // of its animation
+    int Unknown10; // whether the entry is used
+    int Who;       // which rider it is
+    bool Unknown18; // whether the rider is put there first
+    t3vect Position;
+    float Angle;
+};
+
+static inline tCamActor& actorAt(CamScene& scene, int index)
+{
+    return reinterpret_cast<tCamActor*>(scene.Data)[index];
+}
+
+// 76.5%: registers, the frame's layout and the loops' addressing (retail steps a byte offset through the actors).
 // Starts the scene a cue names: finds the riders for its actors and gives each its animation and its place.
 void cBxCamera::func_0015E500(tCamDirectorCue* cue)
 {
     func_0015EA60();
     Unknown210 = 1;
-    Unknown214 = CamScene(cue->Name);
+    Unknown214 = CamScene(reinterpret_cast<const char*>(cue), &D_002C4728, &D_002C4730);
     CamScene& scene = Unknown214;
 
     int first = -1;
     int second = -1;
     int before = -1;
     int after = -1;
-    func_00176720(&first, &second, &before, &after);
+    func_0015E1C8(&first, &second, &before, &after);
 
     int others[8];
     int used[8];
@@ -876,9 +894,9 @@ void cBxCamera::func_0015E500(tCamDirectorCue* cue)
         others[i] = -1;
         used[i] = 0;
     }
-    for (int i = 0; i < 8; i++) {
-        if (scene.Data->Actors[i].Unknown10) {
-            int who = scene.Data->Actors[i].Who;
+    for (int j = 0; j < 8; j++) {
+        if (actorAt(scene, j).Unknown10) {
+            int who = actorAt(scene, j).Who;
             if (who == 0) {
                 used[first] = 1;
             } else if (who == 10 && second != -1) {
@@ -887,48 +905,45 @@ void cBxCamera::func_0015E500(tCamDirectorCue* cue)
                 used[before] = 1;
             } else if (who == 12 && after != -1) {
                 used[after] = 1;
-            } else if (who < 26) {
-                if (who >= 14) {
-                    int found = riderOfCharacter(who - 14);
-                    if (found != -1) {
-                        used[found] = 1;
-                    }
-                }
             }
         }
     }
     int count = 0;
     cAI* ai = D_002852F8.getGame()->Unknown1C;
-    for (int i = 0; i < ai->getNumRiders(); i++) {
-        if (!used[i]) {
-            others[count++] = i;
+    for (int k = 0; k < *reinterpret_cast<int*>(reinterpret_cast<char*>(D_002852F8.getGame()->Unknown1C) + 0x8C); k++) {
+        if (!used[k]) {
+            others[count++] = k;
         }
     }
 
     int next = 0;
-    for (int i = 0; i < 8; i++) {
-        if (scene.Data->Actors[i].Unknown10) {
+    for (int n = 0; n < 8; n++) {
+        if (actorAt(scene, n).Unknown10) {
             int rider = -1;
-            int who = scene.Data->Actors[i].Who;
-            switch (who) {
+            int found;
+            switch (actorAt(scene, n).Who) {
             case 0:
-                if (first != -1) {
-                    rider = first;
+                found = first;
+                if (found != -1) {
+                    rider = found;
                 }
                 break;
             case 10:
-                if (second != -1) {
-                    rider = second;
+                found = second;
+                if (found != -1) {
+                    rider = found;
                 }
                 break;
             case 11:
-                if (before != -1) {
-                    rider = before;
+                found = before;
+                if (found != -1) {
+                    rider = found;
                 }
                 break;
             case 12:
-                if (after != -1) {
-                    rider = after;
+                found = after;
+                if (found != -1) {
+                    rider = found;
                 }
                 break;
             case 13:
@@ -936,54 +951,63 @@ void cBxCamera::func_0015E500(tCamDirectorCue* cue)
                     rider = others[next++];
                 }
                 break;
-            case 14:
-            case 15:
-            case 16:
-            case 17:
-            case 18:
-            case 19:
-            case 20:
-            case 21:
-            case 22:
-            case 23:
-            case 24:
-            case 25:
-                rider = riderOfCharacter(who - 14);
-                break;
             }
             if (rider != -1) {
-                const char* suffix =
-                    D_00336650[D_002852F8.getGame()->func_00189B78(rider)->Unknown464->Unknown38];
+                cBoarder* boarder = D_002852F8.getGame()->func_00189B78(rider);
+                const char* suffix = 0;
+                switch (*reinterpret_cast<int*>(*reinterpret_cast<char**>(reinterpret_cast<char*>(boarder) + 0x394)
+                                                + 0x40)) {
+                case 3:
+                case 11:
+                    suffix = "mac";
+                    break;
+                case 4:
+                case 12:
+                    suffix = "moby";
+                    break;
+                case 1:
+                case 9:
+                    suffix = "kaori";
+                    break;
+                case 7:
+                case 15:
+                    suffix = "elise";
+                    break;
+                case 0:
+                case 8:
+                    suffix = "hiro";
+                    break;
+                case 6:
+                case 14:
+                    suffix = "jp";
+                    break;
+                case 2:
+                case 10:
+                    suffix = "jurgen";
+                    break;
+                case 5:
+                case 13:
+                    suffix = "zoe";
+                    break;
+                }
                 if (suffix) {
-                    Resources[i] = CamAnimation(scene.Data->Actors[i].Name, suffix);
+                    Resources[n] = CamAnimation(actorAt(scene, n).Name, suffix, &D_002C4728, &D_002C4730);
                 } else {
-                    Resources[i] = CamAnimation(scene.Data->Actors[i].Name);
+                    Resources[n] = CamAnimation(actorAt(scene, n).Name, &D_002C4728, &D_002C4730);
                 }
-                t4Vector position;
-                float angle = scene.Data->Actors[i].Angle;
-                if (scene.Data->Actors[i].Unknown1C == 0) {
-                    position = t4Vector(t3Vector(scene.Data->Actors[i].Position.Vector.X,
-                                                 scene.Data->Actors[i].Position.Vector.Y,
-                                                 scene.Data->Actors[i].Position.Vector.Z), 1.0f);
-                } else {
-                    float turn = 0.0f;
-                    if (!scene.func_00172100(i, &position, &turn)) {
-                        position = t4Vector(t3Vector(scene.Data->Actors[i].Position.Vector.X,
-                                                     scene.Data->Actors[i].Position.Vector.Y,
-                                                     scene.Data->Actors[i].Position.Vector.Z), 1.0f);
-                    }
-                    angle = func_0015BEC0(angle + turn, 0.0f);
-                }
-                if (scene.Data->Actors[i].Unknown18) {
+                t4Vector position = t4Vector(
+                    t3Vector(actorAt(scene, n).Position.Vector.X, actorAt(scene, n).Position.Vector.Y, actorAt(scene, n).Position.Vector.Z), 1.0f);
+                float angle = actorAt(scene, n).Angle;
+                if (actorAt(scene, n).Unknown18) {
                     t4Vector still(0.0f, 0.0f, 0.0f, 0.0f);
-                    D_002852F8.getGame()->func_00189B78(rider)->func_0011CAE8(position, still, 1, angle, 0.0f);
+                    D_002852F8.getGame()->func_00189B78(rider)->func_00109448(position, still, 1, angle, 0.0f);
                 }
-                Resources[i].func_00160260(rider, scene.Data->Actors[i].Unknown18 != 0, position, angle);
+                Resources[n].func_00160260(rider, actorAt(scene, n).Unknown18, t4Vector(position), angle);
             } else {
-                Resources[i].Unknown10 = 0;
+                Resources[n].Unknown10 = 0;
             }
         } else {
-            Resources[i].Unknown10 = 0;
+            Resources[n].Unknown10 = 0;
         }
     }
 }
