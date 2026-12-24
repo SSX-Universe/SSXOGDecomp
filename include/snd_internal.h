@@ -210,7 +210,7 @@ void* SNDPLATFORM_memalloc(int size);
 void SNDPLATFORM_memfree(void* mem);
 int SNDPLATFORM_download(const void* src, void* dest, int size);
 int SNDPLATFORM_downloadcomplete(int transfer);
-void SNDPLATFORM_asyncresolvetimbre(SNDIPATCHHEADER* patch, char* mem, int* state);
+int SNDPLATFORM_asyncresolvetimbre(SNDIPATCHHEADER* patch, char* mem, int* state);
 }
 
 #endif /* SND_INTERNAL_H */

@@ -49,10 +49,13 @@ struct SNDHWVOICE {
 struct SNDPLATVOICE {
     /* 0x00 */ signed char left; // the levels its azimuth gives
     /* 0x01 */ signed char right;
-    /* 0x02 */ char Unknown02[0xE];
+    /* 0x02 */ char Unknown02[2];
+    /* 0x04 */ int azimuth[2];
+    /* 0x0C */ int spuaddr;
     /* 0x10 */ unsigned char rendermode; // 8: hardware, 4: software
     /* 0x11 */ unsigned char numchan;
-    /* 0x12 */ char Unknown12[2];
+    /* 0x12 */ signed char prevright;
+    /* 0x13 */ signed char prevleft;
 };
 
 struct SNDSIFDMA {

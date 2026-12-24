@@ -135,15 +135,15 @@ extern "C" void func_0022B060(void)
             before(0xBB);
         }
         SNDSYSI_timerservice(0xBB);
-        if (platstate()->iopbuffer != 0) {
+        if (D_0029AD00.iopbuffer != 0) {
             if (platsettings()->outputrate != 24000) {
-                func_0022F4F8(platstate()->mix, 0x100);
+                func_0022F4F8(D_0029AD00.mix, 0x100);
             } else {
                 // half the samples, each then doubled in place from the end
-                func_0022F4F8(platstate()->mix, 0x80);
+                func_0022F4F8(D_0029AD00.mix, 0x80);
                 for (int ch = 0; ch < 2; ch++) {
-                    short* src = platstate()->mix[ch] + 0x7F;
-                    short* dest = platstate()->mix[ch] + 0xFE;
+                    short* src = D_0029AD00.mix[ch] + 0x7F;
+                    short* dest = D_0029AD00.mix[ch] + 0xFE;
 
                     for (int i = 0x7F; i >= 0; i--) {
                         dest[0] = *src;
@@ -153,9 +153,9 @@ extern "C" void func_0022B060(void)
                     }
                 }
             }
-            platstate()->dma.dest = platstate()->iopbuffer + platstate()->mixhalf * 0x400;
-            func_002649A0(&platstate()->dma, 1);
-            platstate()->mixhalf = platstate()->mixhalf != 0 ? 0 : 1;
+            D_0029AD00.dma.dest = D_0029AD00.iopbuffer + D_0029AD00.mixhalf * 0x400;
+            func_002649A0(&D_0029AD00.dma, 1);
+            D_0029AD00.mixhalf = D_0029AD00.mixhalf != 0 ? 0 : 1;
         }
         void (*after)(void) = *reinterpret_cast<void (**)(void)>(reinterpret_cast<char*>(&D_0029A808) + 0x110);
         if (after != 0) {
@@ -174,8 +174,8 @@ extern "C" int SNDPLATFORM_init(void)
     SNDPLATSETTINGS* s = platsettings();
     int i;
 
-    platstate()->Unknown39C4 = 0x8000;
-    platstate()->Unknown39C2 = 0x141;
+    D_0029AD00.Unknown39C4 = 0x8000;
+    D_0029AD00.Unknown39C2 = 0x141;
     if (D_0029AC94[0] == 0) {
         func_00266A80(0);
         func_00268138();
@@ -200,7 +200,7 @@ extern "C" int SNDPLATFORM_init(void)
         }
         *reinterpret_cast<void**>(reinterpret_cast<char*>(platstate()) + 0x30C) = func_002681C8(0x3000);
         *reinterpret_cast<int*>(reinterpret_cast<char*>(platstate()) + 0x314) = 0;
-        platstate()->Unknown3BCC = func_00246720(5);
+        D_0029AD00.Unknown3BCC = func_00246720(5);
     }
 
     D_0029A808.installed = 1;
@@ -220,7 +220,7 @@ extern "C" int SNDPLATFORM_init(void)
         func_00264470(func_002644D0(), 100);
     }
 
-    func_0022C7A0(static_cast<signed char>(platstate()->Unknown3BD1 | 0x40),
+    func_0022C7A0(static_cast<signed char>(D_0029AD00.Unknown3BD1 | 0x40),
                   *reinterpret_cast<int*>(&D_0029A808.fxbus[0]));
 
     for (i = 0; i < s->numoutputs; i++) {
@@ -242,19 +242,19 @@ extern "C" int SNDPLATFORM_init(void)
             output.Unknown06 = 0;
             func_0022EFC8(&output);
             D_0029FAB8[0] = 0;
-            platstate()->iopbuffer = static_cast<char*>(func_002681C8(0x800));
-            platstate()->dma.size = 0x400;
-            platstate()->dma.attr = 0;
+            D_0029AD00.iopbuffer = static_cast<char*>(func_002681C8(0x800));
+            D_0029AD00.dma.size = 0x400;
+            D_0029AD00.dma.attr = 0;
             buffer = reinterpret_cast<char*>(reinterpret_cast<unsigned int>(D_0029E9F8) & ~0x3F);
-            platstate()->dma.src = reinterpret_cast<void*>(reinterpret_cast<unsigned int>(buffer) | 0x20000000);
-            platstate()->mix[1] =
+            D_0029AD00.dma.src = reinterpret_cast<void*>(reinterpret_cast<unsigned int>(buffer) | 0x20000000);
+            D_0029AD00.mix[1] =
                 reinterpret_cast<short*>(reinterpret_cast<unsigned int>(buffer) | 0x20000000);
-            platstate()->mix[0] =
+            D_0029AD00.mix[0] =
                 reinterpret_cast<short*>(reinterpret_cast<unsigned int>(buffer + 0x200) | 0x20000000);
             func_0022D8C8(buffer, 0x400);
             FlushCache(0);
             D_002D0000.src = buffer;
-            D_002D0000.dest = platstate()->iopbuffer;
+            D_002D0000.dest = D_0029AD00.iopbuffer;
             D_002D0000.size = 0x400;
             D_002D0000.attr = 0;
             id = func_002649A0(&D_002D0000, 1);
@@ -263,7 +263,7 @@ extern "C" int SNDPLATFORM_init(void)
                 }
             }
             D_002D0000.src = buffer;
-            D_002D0000.dest = platstate()->iopbuffer + 0x400;
+            D_002D0000.dest = D_0029AD00.iopbuffer + 0x400;
             D_002D0000.size = 0x400;
             D_002D0000.attr = 0;
             id = func_002649A0(&D_002D0000, 1);
@@ -275,7 +275,7 @@ extern "C" int SNDPLATFORM_init(void)
             func_00246510(1, 0x8010, 0x1081, 0x7FFF);
             if (D_0029AC94[0] == 0) {
                 func_00246510(1, 0x8110, 1, func_0022C620);
-                func_00246510(1, 0x80E0, 1, 0x10, platstate()->iopbuffer, 0x800);
+                func_00246510(1, 0x80E0, 1, 0x10, D_0029AD00.iopbuffer, 0x800);
             }
             break;
         }
@@ -314,19 +314,19 @@ extern "C" void iSNDserve(void)
         D_002D0090[201]++;
         D_0029E9A0[4] = 1;
         func_0022D7D0(reinterpret_cast<void*>(reinterpret_cast<unsigned int>(D_002D0090) | 0x20000000),
-                      platstate(), 0x190);
+                      &D_0029AD00, 0x190);
         func_00266830(0, D_0029E9A0, 0x14, D_002D0090, reinterpret_cast<void*>(D_002D0090[200]), 0x190);
     }
     for (i = 0; i < s->hwvoices; i++) {
-        if (platstate()->hw[i].active != 0) {
+        if (D_0029AD00.hw[i].active != 0) {
             CHANPUB* chan = &D_0029A808.chan[i];
 
-            if (chan->masterchan == -1 && platstate()->Unknown0190[i] == 0 &&
+            if (chan->masterchan == -1 && D_0029AD00.Unknown0190[i] == 0 &&
                 chan->timestamp + 5 < D_0029A808.audiotick) {
-                for (ch = 0; ch < platstate()->voice[i].numchan; ch++) {
+                for (ch = 0; ch < D_0029AD00.voice[i].numchan; ch++) {
                     int voice = D_0029A808.chan[i].voices[ch];
 
-                    platstate()->hw[voice].active = 0;
+                    D_0029AD00.hw[voice].active = 0;
                     SNDVOICEI_free(voice);
                 }
             }
@@ -339,7 +339,7 @@ INCLUDE_ASM("_Unknown/tu_0022B020", SNDPLATFORM_stop);
 #ifdef SKIP_ASM
 extern "C" void SNDPLATFORM_stop(int key)
 {
-    SNDPLATVOICE* plat = &platstate()->voice[key];
+    SNDPLATVOICE* plat = &D_0029AD00.voice[key];
     CHANPUB* chan = &D_0029A808.chan[key];
     int i;
 
@@ -347,7 +347,7 @@ extern "C" void SNDPLATFORM_stop(int key)
         for (i = 0; i < plat->numchan; i++) {
             int voice = chan->voices[i];
 
-            platstate()->hw[voice].active = 0;
+            D_0029AD00.hw[voice].active = 0;
             SNDVOICEI_free(voice);
         }
     } else {
@@ -363,7 +363,7 @@ INCLUDE_ASM("_Unknown/tu_0022B020", SNDPLATFORM_setpitch);
 #ifdef SKIP_ASM
 extern "C" void SNDPLATFORM_setpitch(int key)
 {
-    SNDPLATVOICE* plat = &platstate()->voice[key];
+    SNDPLATVOICE* plat = &D_0029AD00.voice[key];
     CHANPUB* chan = &D_0029A808.chan[key];
     int i;
 
@@ -374,7 +374,7 @@ extern "C" void SNDPLATFORM_setpitch(int key)
             pitch = 0x3FFF;
         }
         for (i = 0; i < plat->numchan; i++) {
-            platstate()->hw[chan->voices[i]].pitch = pitch;
+            D_0029AD00.hw[chan->voices[i]].pitch = pitch;
         }
     } else {
         unsigned long step = (static_cast<unsigned long>(chan->samplerate) << 16) / platsettings()->outputrate;
@@ -392,16 +392,16 @@ INCLUDE_ASM("_Unknown/tu_0022B020", func_0022BD38);
 // Puts a voice into the effect or takes it out, and for a software voice sets how much goes in.
 extern "C" void func_0022BD38(int key)
 {
-    SNDPLATVOICE* plat = &platstate()->voice[key];
+    SNDPLATVOICE* plat = &D_0029AD00.voice[key];
     CHANPUB* chan = &D_0029A808.chan[key];
     int i;
 
     if (plat->rendermode & 8) {
         for (i = 0; i < plat->numchan; i++) {
             if (chan->fxlevel != 0) {
-                platstate()->fxvoices |= 1UL << chan->voices[i];
+                D_0029AD00.fxvoices |= 1UL << chan->voices[i];
             } else {
-                platstate()->fxvoices &= ~(1UL << chan->voices[i]);
+                D_0029AD00.fxvoices &= ~(1UL << chan->voices[i]);
             }
         }
     } else {
@@ -416,7 +416,7 @@ INCLUDE_ASM("_Unknown/tu_0022B020", SNDPLATFORM_setvol);
 #ifdef SKIP_ASM
 extern "C" void SNDPLATFORM_setvol(int key)
 {
-    SNDPLATVOICE* plat = &platstate()->voice[key];
+    SNDPLATVOICE* plat = &D_0029AD00.voice[key];
     CHANPUB* chan = &D_0029A808.chan[key];
     int i;
 
@@ -424,16 +424,16 @@ extern "C" void SNDPLATFORM_setvol(int key)
         for (i = 0; i < plat->numchan; i++) {
             int voice = chan->voices[i];
 
-            platstate()->hw[voice].volleft = platstate()->voice[voice].left * chan->finalvol / 127;
-            platstate()->hw[voice].volright = platstate()->voice[voice].right * chan->finalvol / 127;
+            D_0029AD00.hw[voice].volleft = D_0029AD00.voice[voice].left * chan->finalvol / 127;
+            D_0029AD00.hw[voice].volright = D_0029AD00.voice[voice].right * chan->finalvol / 127;
         }
     } else {
         for (i = 0; i < plat->numchan; i++) {
             int voice = chan->voices[i];
             float levels[2];
 
-            levels[1] = platstate()->voice[voice].right * (1.0f / 127.0f);
-            levels[0] = platstate()->voice[voice].left * (1.0f / 127.0f);
+            levels[1] = D_0029AD00.voice[voice].right * (1.0f / 127.0f);
+            levels[0] = D_0029AD00.voice[voice].left * (1.0f / 127.0f);
             func_0022F8C8(voice - platsettings()->hwvoices, levels, chan->finalvol * (1.0f / 127.0f));
         }
     }
@@ -495,8 +495,8 @@ INCLUDE_ASM("_Unknown/tu_0022B020", SNDPLATFORM_restore);
 #ifdef SKIP_ASM
 extern "C" int SNDPLATFORM_restore(void)
 {
-    if (platstate()->Unknown3BC8 != 0) {
-        platstate()->Unknown3BC8(0x60, 0);
+    if (D_0029AD00.Unknown3BC8 != 0) {
+        D_0029AD00.Unknown3BC8(0x60, 0);
     }
     D_0029A808.installed = 0;
     while (D_0029A808.incritical != 0) {
@@ -505,9 +505,9 @@ extern "C" int SNDPLATFORM_restore(void)
     func_00246510(1, 0x8010, 0xF81, 0);
     func_00246510(1, 0x8010, 0x1081, 0);
     func_0022F1D0();
-    if (platstate()->iopbuffer != 0) {
-        func_00268238(platstate()->iopbuffer);
-        platstate()->iopbuffer = 0;
+    if (D_0029AD00.iopbuffer != 0) {
+        func_00268238(D_0029AD00.iopbuffer);
+        D_0029AD00.iopbuffer = 0;
     }
     return 0;
 }
@@ -532,7 +532,7 @@ INCLUDE_ASM("_Unknown/tu_0022B020", func_0022C2A0);
 #ifdef SKIP_ASM
 extern "C" int func_0022C2A0(int key, int value)
 {
-    SNDPLATVOICE* plat = &platstate()->voice[key];
+    SNDPLATVOICE* plat = &D_0029AD00.voice[key];
 
     if (plat->rendermode & 4) {
         CHANPUB* chan = &D_0029A808.chan[key];
@@ -549,7 +549,7 @@ INCLUDE_ASM("_Unknown/tu_0022B020", func_0022C368);
 #ifdef SKIP_ASM
 extern "C" void func_0022C368(int key, int value)
 {
-    SNDPLATVOICE* plat = &platstate()->voice[key];
+    SNDPLATVOICE* plat = &D_0029AD00.voice[key];
 
     if (plat->rendermode & 4) {
         CHANPUB* chan = &D_0029A808.chan[key];
@@ -566,7 +566,7 @@ INCLUDE_ASM("_Unknown/tu_0022B020", func_0022C428);
 // A frequency for the software voice's filter, as a part of the highest one the output rate allows.
 extern "C" void func_0022C428(int key, int frequency)
 {
-    SNDPLATVOICE* plat = &platstate()->voice[key];
+    SNDPLATVOICE* plat = &D_0029AD00.voice[key];
 
     if (plat->rendermode & 4) {
         float part = frequency * (1.0f / (platsettings()->outputrate * 0.5f));
@@ -583,7 +583,7 @@ INCLUDE_ASM("_Unknown/tu_0022B020", func_0022C520);
 #ifdef SKIP_ASM
 extern "C" void func_0022C520(int key, int value)
 {
-    SNDPLATVOICE* plat = &platstate()->voice[key];
+    SNDPLATVOICE* plat = &D_0029AD00.voice[key];
 
     if (plat->rendermode & 4) {
         CHANPUB* chan = &D_0029A808.chan[key];

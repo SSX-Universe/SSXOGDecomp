@@ -39,7 +39,7 @@ extern "C" int SNDI_fxbuslevel(int flags, int value)
     if (flags & 0x20) {
         D_0029A808.fxbus[bus].Unknown05 = value;
     }
-    result = func_0022C8E0(flags);
+    result = func_0022C8E0(flags, value);
     if (result < 0) {
         return result;
     }
