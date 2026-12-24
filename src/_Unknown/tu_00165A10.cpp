@@ -31,6 +31,7 @@ class cObjUnknown346488;
 extern cObjUnknown346488 D_00299CC8;
 extern cUnknown295E90 D_00295E90;
 void func_00222170(cObjUnknown346488* table);
+extern "C" void func_00131958(cUnknown295E90* graphics, float fov, float zNear, float zFar);
 t3Vector func_00166448(const tDrawMatrix* matrix);
 float func_00166208(float y, float x);
 void func_001662B8(float* angle);
@@ -671,6 +672,36 @@ void func_001687E0(cUnknown295E90* graphics)
 #endif
 
 INCLUDE_ASM("_Unknown/tu_00165A10", func_001687F0);
+#ifdef SKIP_ASM
+// 93%: the prologue's saves and the view pointer's set-up are in another order; two instructions short.
+// Goes back to the view before (a copy of tu_0012F290's func_00131848).
+extern "C" void func_001687F0(cUnknown295E90* graphics)
+{
+    graphics->View--;
+    cUnknown295E90::tView& view = graphics->Views[graphics->View];
+    graphics->func_001319B0(view.X, view.Y, view.W, view.H);
+    if (view.Unknown00 == 0) {
+        func_00131958(graphics, view.Unknown1C, view.Unknown14, view.Unknown18);
+    } else {
+        float left = view.Unknown20;
+        float top = view.Unknown24;
+        float right = view.Unknown28;
+        float bottom = view.Unknown2C;
+        float zNear = view.Unknown14;
+        float zFar = view.Unknown18;
+        cUnknown295E90::tView& current = graphics->Views[graphics->View];
+        current.Unknown00 = 1;
+        current.Unknown20 = left;
+        current.Unknown24 = top;
+        current.Unknown28 = right;
+        current.Unknown2C = bottom;
+        current.Unknown14 = zNear;
+        current.Unknown18 = zFar;
+        D_002913B0.func_001C59C0(current.X, current.Y, current.W, current.H, current.Unknown14, current.Unknown18,
+                                 current.Unknown20, current.Unknown24, current.Unknown28, current.Unknown2C);
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00165A10", func_00168900__14cUnknown295E90fff);
 #ifdef SKIP_ASM

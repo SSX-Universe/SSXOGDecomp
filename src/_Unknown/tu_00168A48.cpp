@@ -10,6 +10,8 @@
 #include "realmem.h"
 #include "render/unknown337fe8.h"
 #include "bx/appman.h"
+#include "render/ps2graphicsman.h"
+#include "object/objunknown346488.h"
 class cObjUnknown346488;
 extern cObjUnknown346488 D_00299CC8;
 struct tInstanceRecord;
@@ -118,8 +120,64 @@ void cFE3DObject::func_001694D0()
 #endif
 
 INCLUDE_ASM("_Unknown/tu_00168A48", func_00169508);
+#ifdef SKIP_ASM
+// Starts the next of the queued animations.
+extern "C" void func_00169508(cFE3DObject* object)
+{
+    if (object->Unknown154) {
+        object->Unknown4C = reinterpret_cast<t4Matrix*>(object->func_00168F18(object->Unknown154Entries[0].Unknown0));
+        object->func_00168F68(0.0f, -1.0f, object->Unknown154Entries[0].Unknown8);
+        int flags = object->Unknown154Entries[0].Unknown4;
+        object->Unknown140 = flags;
+        if (flags & 4) {
+            object->Unknown144 = 1.0f;
+        } else if (flags & 8) {
+            object->Unknown144 = object->Unknown150;
+        }
+        *reinterpret_cast<int*>(&object->Unknown27C[4]) = 1;
+        for (int i = 0; i < object->Unknown154; i++) {
+            object->Unknown154Entries[i] = object->Unknown154Entries[i + 1];
+        }
+        if (--object->Unknown154 != 0) {
+            return;
+        }
+    }
+    *reinterpret_cast<int*>(object->Unknown27C) = 1;
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00168A48", func_001695F0__11cFE3DObjecti);
+#ifdef SKIP_ASM
+// 75%: the two light matrices are copied in another order.
+// Draws the object under the lights given, its own colour in place of the ambient one when it has one.
+void cFE3DObject::func_001695F0(int value)
+{
+    if (Unknown98 & 1) {
+        tLightMats lights = *reinterpret_cast<const tLightMats*>(value);
+        float* ambient = reinterpret_cast<float*>(&lights) + 0x70 / 4;
+        if (UnknownB0) {
+            const float* colour = reinterpret_cast<const float*>(&UnknownA0);
+            ambient[0] = colour[1];
+            ambient[1] = colour[2];
+            ambient[2] = colour[3];
+            ambient[3] = colour[0];
+        }
+        ambient[3] *= Unknown9C;
+        if (Unknown98 & 8) {
+            ambient[3] *= 0.35f;
+        }
+        if (Unknown24C) {
+            func_00169790();
+            func_001E8420(&D_00299CC8, reinterpret_cast<tInstanceRecord*>(&Unknown250[Unknown278]),
+                          reinterpret_cast<const t4Matrix*>(&Unknown50), &lights);
+        } else {
+            func_001E8420(&D_00299CC8,
+                          reinterpret_cast<tInstanceRecord*>(reinterpret_cast<char*>(Unknown4C) + 0xC0),
+                          reinterpret_cast<const t4Matrix*>(&Unknown50), &lights);
+        }
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00168A48", func_00169718__11cFE3DObject);
 #ifdef SKIP_ASM
@@ -342,6 +400,20 @@ void cFE3DList::func_00169E00(int id, int list)
 #endif
 
 INCLUDE_ASM("_Unknown/tu_00168A48", func_00169E50);
+#ifdef SKIP_ASM
+// Draws every object of the list, each in its own layer.
+extern "C" void func_00169E50(cFE3DList* list, int lights)
+{
+    list->func_00169C98();
+    while (list->Current) {
+        int layer = D_002913B0.Unknown14;
+        D_00295E90.func_0011ED18(list->Current[3]);
+        reinterpret_cast<cFE3DObject*>(*list->Current)->func_001695F0(lights);
+        D_00295E90.func_0011ED18(layer);
+        list->func_00169CB8();
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00168A48", func_00169EF8__9cFE3DList);
 #ifdef SKIP_ASM
