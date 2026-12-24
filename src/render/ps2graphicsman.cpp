@@ -621,7 +621,7 @@ void cUnknown2913B0::func_001C4AB0(int src, int dbp, int w, int height, int dbw,
 
 INCLUDE_ASM("render/ps2graphicsman", func_001C4CA0__14cUnknown2913B0);
 #ifdef SKIP_ASM
-// 90%: not examined beyond the first pass.
+// 96.8%: the frame's end; a few loads still in another order.
 // Ends the frame: closes the packet, waits for the other buffer and swaps them.
 void cUnknown2913B0::func_001C4CA0()
 {
@@ -633,6 +633,7 @@ void cUnknown2913B0::func_001C4CA0()
     Unknown290 = Unknown1468;
     Unknown294 = start;
     Unknown284[Unknown290] = 2;
+    ASSERT(Unknown08);
     func_00264600(Unknown2AC);
     func_00264600(Unknown2A8);
     Unknown1468 = Unknown1468 == 0;
