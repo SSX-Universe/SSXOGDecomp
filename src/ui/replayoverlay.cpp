@@ -2,6 +2,7 @@
 #ifdef SKIP_ASM
 #include "render/unknown295e90.h"
 #include "bxassert.h"
+#include "camera/camera.h"
 #include "input/padcache.h"
 #include "bx/appman.h"
 #include "main/game.h"
@@ -91,7 +92,6 @@ extern "C" {
 void func_001D98F0(void* overlay);
 void func_001AA568(void* menu, const unsigned short* title, const unsigned short** lines, int count, int selected, int arg);
 int func_0023B924(const void* data, int size);
-void func_0015BBE0(void* object, int port);
 }
 void func_00188F68(cGame* game);
 void func_0015F700(int a, int b);
@@ -113,7 +113,6 @@ static inline cPadDevice* padOf(const void* player)
 {
     return **reinterpret_cast<cPadDevice** const*>(reinterpret_cast<const char*>(player) + 0x8A0);
 }
-extern "C" int func_0015BD28(void* director);
 unsigned short* func_0019A7F8(unsigned short* dest, const unsigned short* src); // copies a 16-bit string
 class cUnknown18A0E0 {
 public:
@@ -341,7 +340,8 @@ void cReplayOverlay::func_001B7180(int arg)
     reinterpret_cast<int*>(Unknown16C)[0x24 / 4] = 0x110000;
     Unknown28 = 0x12FB88;
     func_001D87A8(0);
-    Port = func_0015BD28(reinterpret_cast<void**>(D_002852F8.getGame())[0xA0 / 4]);
+    Port = reinterpret_cast<int>(
+        reinterpret_cast<cBxCamera**>(D_002852F8.getGame())[0xA0 / 4]->func_0015BD28());
     D_002913B0.Unknown298 = 2;
 }
 #endif
@@ -355,7 +355,7 @@ void cReplayOverlay::func_001B7178(int arg)
     if (!reinterpret_cast<int*>(D_002852F8.getGame()->Unknown40)[0x48 / 4]) {
         D_002852F8.getGame()->func_001036F0();
     }
-    func_0015BBE0(reinterpret_cast<void**>(D_002852F8.getGame())[0xA0 / 4], Port);
+    func_0015BBE0(reinterpret_cast<cBxCamera**>(D_002852F8.getGame())[0xA0 / 4], reinterpret_cast<cBoarder*>(Port));
     D_00291648[0] = 1;
 }
 #endif
