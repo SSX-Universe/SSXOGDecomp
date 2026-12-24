@@ -62,7 +62,9 @@ cBxCamera* func_00189B48(int index);
 struct tBoarderEntry {
     /* 0x00 */ char Unknown00[0x12];
     /* 0x12 */ unsigned char Unknown12;
-    /* 0x13 */ char Unknown13[0xD];
+    /* 0x13 */ char Unknown13[0xA];
+    /* 0x1D */ unsigned char Unknown1D;
+    /* 0x1E */ char Unknown1E[2];
     /* 0x20 */ unsigned char Unknown20;
     /* 0x21 */ char Unknown21[7];
     /* 0x28 */ int Unknown28;
@@ -90,7 +92,18 @@ struct tBoarderCourseData {
 struct tBoarderAI {
     /* 0x00 */ char Unknown00[0x14];
     /* 0x14 */ float Unknown14;
+    /* 0x18 */ int Unknown18;
+    /* 0x1C */ char Unknown1C[0x70];
+    /* 0x8C */ int Unknown8C;
 };
+struct tBoarderPlayer {
+    /* 0x00 */ char Unknown00[0xC];
+    /* 0x0C */ int Unknown0C;
+    /* 0x10 */ char Unknown10[8];
+    /* 0x18 */ float Unknown18;
+};
+void func_0018AC08(const char* format, ...);
+void func_0014CD18(int player, int anim, int arg, int layer);
 struct tUnknown1EE3E8 {
     void func_001EE6C0(char* name);
     void func_001EE430();
@@ -101,6 +114,12 @@ extern "C" {
 void func_0014C020(void* player, float value);
 void func_0014C0F0(void* player);
 void func_0011DF68(cBoarderHandler* handler);
+void func_0014BF30(void* player, cBxReplayFrame* data);
+void func_0014BF88(void* player, cBxReplayFrame* data);
+// The write and read of the control at 0x710 (cPrewindControl): the symbol list has that class's names on the
+// functions of the control at 0x6A0, so these two stay unnamed.
+void func_0013A2C8(cPrewindControl* control, cBxReplayFrame* data);
+void func_0013A2F0(cPrewindControl* control, cBxReplayFrame* data);
 }
 #endif
 
@@ -523,19 +542,26 @@ void cBoarder::update()
 #endif
 
 INCLUDE_ASM("ai/boarder", writeToReplayFrame__15cBoarderHandlerP14cBxReplayFrame);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+#ifdef SKIP_ASM
+// The symbol list has two control functions under other classes' names: the one retail calls on the control at 0x6A0
+// (cGateAnticipateControl) as cPrewindControl's, and the one on the control at 0x750 (cSpinControl) as
+// cGateAnticipateControl's. The casts call them as listed until the control units' names are corrected.
 void cBoarderHandler::writeToReplayFrame(cBxReplayFrame* data)
 {
+    static_cast<cBoarderState&>(*this).StateSize = 0x380;
     cBoarderState& state = *this;
-    state.StateSize = 0x450;
     state.StateMarker = 0xDEADBEF8;
-    data->write(reinterpret_cast<const char*>(&state), 0x450);
-    int version[2];
-    version[0] = 1;
-    data->write(reinterpret_cast<const char*>(version), 8);
-    Unknown46C0.func_00160058(data);
-    Unknown57B0.func_00123F08(data);
-    Unknown5820.func_00157980(data);
+    data->write(reinterpret_cast<const char*>(&state), 0x380);
+    int players[2] = { Unknown6CF4 != 0, Unknown6CF8 != 0 };
+    data->write(reinterpret_cast<const char*>(players), 8);
+    if (Unknown6CF4) {
+        func_0014BF30(Unknown6CF4, data);
+    }
+    if (Unknown6CF8) {
+        func_0014BF30(Unknown6CF8, data);
+    }
+    Unknown57B0.func_0010E620(data);
+    getScoring()->func_00138460(data);
     cAirMotion::writeToReplayFrame(data);
     cGroundMotion::writeToReplayFrame(data);
     cRailSlideMotion::writeToReplayFrame(data);
@@ -544,33 +570,41 @@ void cBoarderHandler::writeToReplayFrame(cBxReplayFrame* data)
     cBumpControl::writeToReplayFrame(data);
     cCruiseControl::writeToReplayFrame(data);
     cFinishLineControl::writeToReplayFrame(data);
-    cGateAnticipateControl::writeToReplayFrame(data);
+    reinterpret_cast<cPrewindControl*>(static_cast<cGateAnticipateControl*>(this))->writeToReplayFrame(data);
     cLandNormalControl::writeToReplayFrame(data);
     cNaturalAirControl::writeToReplayFrame(data);
-    cPrewindControl::writeToReplayFrame(data);
+    func_0013A2C8(static_cast<cPrewindControl*>(this), data);
     cRailSlideControl::writeToReplayFrame(data);
-    cSpinControl::writeToReplayFrame(data);
+    reinterpret_cast<cGateAnticipateControl*>(static_cast<cSpinControl*>(this))->writeToReplayFrame(data);
+    cUnknown7E0Control::writeToReplayFrame(data);
     cResetWaitControl::writeToReplayFrame(data);
     short index[2];
-    index[0] = D_00337FB8.func_00198688(Unknown57A0);
-    index[1] = D_00337FB8.func_001986D8(Unknown57A4);
+    index[0] = D_0028ACF8.func_0019C9A8(Unknown57A0);
+    index[1] = D_0028ACF8.func_0019C9E8(Unknown57A4);
     data->write(reinterpret_cast<const char*>(index), 4);
 }
 #endif
 
 INCLUDE_ASM("ai/boarder", readFromReplayFrame__15cBoarderHandlerP14cBxReplayFrame);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+#ifdef SKIP_ASM
 void cBoarderHandler::readFromReplayFrame(cBxReplayFrame* data)
 {
     cBoarderState& state = *this;
-    data->read(reinterpret_cast<char*>(&state), 0x450);
-    int version[2];
-    data->read(reinterpret_cast<char*>(version), 8);
-    Unknown46C0.func_001600D0(data);
-    Unknown57B0.func_00123F30(data);
-    Unknown5820.func_001579A8(data);
-    tAIUnknownCell& cell = Unknown430;
-    cell.Unknown00 = func_00260CB8(&D_00346488.Resolver.RefMan, cell.Unknown10, cell.Unknown12, cell.Unknown14);
+    data->read(reinterpret_cast<char*>(&state), 0x380);
+    ASSERT(state.StateSize == 0x380);
+    int players[2];
+    data->read(reinterpret_cast<char*>(players), 8);
+    if (players[0]) {
+        ASSERT(Unknown6CF4 != 0);
+        func_0014BF88(Unknown6CF4, data);
+    }
+    if (players[1]) {
+        ASSERT(Unknown6CF8 != 0);
+        func_0014BF88(Unknown6CF8, data);
+    }
+    Unknown57B0.func_0010E648(data);
+    getScoring()->func_00138488(data);
+    Unknown430.func_0010DDD0();
     cAirMotion::readFromReplayFrame(data);
     cGroundMotion::readFromReplayFrame(data);
     cRailSlideMotion::readFromReplayFrame(data);
@@ -579,17 +613,20 @@ void cBoarderHandler::readFromReplayFrame(cBxReplayFrame* data)
     cBumpControl::readFromReplayFrame(data);
     cCruiseControl::readFromReplayFrame(data);
     cFinishLineControl::readFromReplayFrame(data);
-    cGateAnticipateControl::readFromReplayFrame(data);
+    reinterpret_cast<cPrewindControl*>(static_cast<cGateAnticipateControl*>(this))->readFromReplayFrame(data);
     cLandNormalControl::readFromReplayFrame(data);
     cNaturalAirControl::readFromReplayFrame(data);
-    cPrewindControl::readFromReplayFrame(data);
+    func_0013A2F0(static_cast<cPrewindControl*>(this), data);
     cRailSlideControl::readFromReplayFrame(data);
-    cSpinControl::readFromReplayFrame(data);
+    reinterpret_cast<cGateAnticipateControl*>(static_cast<cSpinControl*>(this))->readFromReplayFrame(data);
+    cUnknown7E0Control::readFromReplayFrame(data);
     cResetWaitControl::readFromReplayFrame(data);
     short index[2];
     data->read(reinterpret_cast<char*>(index), 4);
-    Unknown57A0 = &D_00337FB8.TrackPaths[index[0]];
-    Unknown57A4 = &D_00337FB8.AIPaths[index[1]];
+    ASSERT(index[0] >= 0 && index[0] < D_0028ACF8.NumTrackPaths);
+    Unknown57A0 = &D_0028ACF8.TrackPaths[index[0]];
+    ASSERT(index[1] >= 0 && index[1] < D_0028ACF8.NumAIPaths);
+    Unknown57A4 = &D_0028ACF8.AIPaths[index[1]];
 }
 #endif
 
@@ -608,14 +645,14 @@ void cBoarder::func_00106578(cEventPath* first, cAIPath* second)
 #endif
 
 INCLUDE_ASM("ai/boarder", func_001065A8__8cBoarder);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+#ifdef SKIP_ASM
 void cBoarder::func_001065A8()
 {
     Unknown340 = Unknown344;
-    Unknown344 = Unknown57A4->func_00197478(Unknown140, &Unknown350, &Unknown348, &Unknown390);
+    Unknown344 = Unknown57A4->func_0019B848(Unknown140, &Unknown350, &Unknown348, &Unknown390);
     Unknown360 = Unknown57A4->getPathPos(Unknown344 + 800.0f, 0);
     if (Unknown418 < 0) {
-        if (Unknown348 > 500.0f && D_00337C58->Unknown730->Unknown1C->Tick % 60 == 0) {
+        if (Unknown348 > 500.0f && reinterpret_cast<tBoarderAI*>(D_002852F8.getGame()->Unknown1C)->Unknown18 % 60 == 0) {
             func_00106CA0(0);
         } else if (Unknown57A4->getLength() - 200.0f < Unknown344) {
             func_00106CA0(1);
@@ -1389,6 +1426,32 @@ void cBoarder::func_0011AFA8()
 #endif
 
 INCLUDE_ASM("ai/boarder", func_00107AF0__8cBoarderi);
+#ifdef SKIP_ASM
+void cBoarder::func_00107AF0(int flag)
+{
+    if (reinterpret_cast<tBoarderEntry*>(Unknown464)->Unknown28) {
+        tBoarderPlayer* player = reinterpret_cast<tBoarderPlayer*>(Unknown6CF4);
+        float time = 1.0f;
+        float whole = EA::Math::floatToInt(time);
+        if (time < whole) {
+            whole -= time;
+        }
+        Unknown1B4 = 1;
+        player->Unknown0C = 1;
+        player->Unknown18 = 3.1415927f - whole * 6.2831855f;
+    }
+    if (flag) {
+        func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0, 0, 5);
+        Unknown238.set(1.0f);
+        Unknown1C0 = func_0010AF30();
+    } else {
+        func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0xE, 0, 5);
+    }
+    if (Unknown6CF8) {
+        reinterpret_cast<cAIUnknown46C0*>(Unknown6CF8)->func_001512F0(0);
+    }
+}
+#endif
 
 INCLUDE_ASM("ai/boarder", func_00107BC8);
 
@@ -1477,6 +1540,20 @@ cBoarderHandler::cBoarderHandler(short bucket) : cBxSortObjNode(bucket, 0x3EF)
 #endif
 
 INCLUDE_ASM("ai/boarder", func_00107CB0__8cBoarderf);
+#ifdef SKIP_ASM
+void cBoarder::func_00107CB0(float amount)
+{
+    float gain = amount * (reinterpret_cast<tBoarderEntry*>(Unknown464)->Unknown1D * 0.35966223f * (1.0f / 255.0f) + 0.9787758f);
+    if (gain > 0.0f) {
+        func_0010DB98(gain);
+    }
+    if (Unknown1C < 0.85f && Unknown1C + gain >= 1.0f) {
+        D_002C56E8->func_00201318(this);
+    }
+    Unknown1C += gain;
+    Unknown1C = Unknown1C < 0.0f ? 0.0f : (Unknown1C > 1.0f ? 1.0f : Unknown1C);
+}
+#endif
 
 INCLUDE_ASM("ai/boarder", func_00107DB8);
 
@@ -2181,20 +2258,22 @@ int cBoarder::func_0010A150()
 #endif
 
 INCLUDE_ASM("ai/boarder", func_0010A1B8__8cBoarder);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+#ifdef SKIP_ASM
+// retail passes the rider to func_002023F0, which the symbol list has without a parameter.
 void cBoarder::func_0010A1B8()
 {
     if (Unknown418 < 0) {
-        Unknown418 = D_00337C58->Unknown730->Unknown1C->Unknown08 * 100.0f;
-        if ((D_0032DE8C == 3 || D_0032DE8C == 5) && Unknown418 == 0) {
-            Unknown5820.Unknown0C = 1;
+        D_002C56E8->func_002023F0();
+        Unknown418 = EA::Math::floatToInt(reinterpret_cast<tBoarderAI*>(D_002852F8.getGame()->Unknown1C)->Unknown14 * 100.0f);
+        if ((getMode() == 3 || getMode() == 5) && Unknown418 == 0) {
+            getScoring()->Unknown0C = 1;
         }
         if (Unknown38 >= 0) {
-            cGame* game = D_00337C58->Unknown730;
+            cGame* game = D_002852F8.getGame();
             if (game->LessonMan == 0) {
                 cReplay* replay = game->Unknown40;
                 if (!replay || !replay->isPlayback()) {
-                    D_00337C58->Unknown730->Unknown38->func_001A7848(7, Unknown38);
+                    D_002852F8.getGame()->Unknown38->func_001A32B0(7, Unknown38);
                 }
             }
         }
@@ -2298,29 +2377,28 @@ void cBoarder::func_0010AC10(float value)
 #endif
 
 INCLUDE_ASM("ai/boarder", func_0010ACA8__8cBoarderi);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+#ifdef SKIP_ASM
 void cBoarder::func_0010ACA8(int amount)
 {
-    if (D_0032DE8C == 3 || D_0032DE8C == 5) {
+    if (getMode() == 3 || getMode() == 5) {
         if (Unknown418 >= 0) {
-            debug_printf("Check Point past finish\n");
+            func_0018AC08("Check Point past finish\n");
             return;
         }
         Unknown20++;
-        for (int i = 0; i < D_00337C58->Unknown730->Unknown1C->getNumRiders(); i++) {
-            cBoarder* other = D_00337C58->Unknown730->func_001814A8(i);
+        for (int i = 0; i < reinterpret_cast<tBoarderAI*>(D_002852F8.getGame()->Unknown1C)->Unknown8C; i++) {
+            cBoarder* other = D_002852F8.getGame()->func_00189B78(i);
             if (other != this && other->Unknown20 >= Unknown20) {
                 return;
             }
         }
         float value = amount;
-        Unknown5820.func_00155C60(1, value);
-        D_00337C58->Unknown730->Unknown1C->Unknown08 += value;
-    } else if (D_0032DE8C == 2 || D_0032DE8C == 4) {
+        getScoring()->func_00136DC8(1, value);
+        reinterpret_cast<tBoarderAI*>(D_002852F8.getGame()->Unknown1C)->Unknown14 += value;
+    } else if (getMode() == 2 || getMode() == 4) {
         int points = func_0010AFC0();
-        Unknown5820.func_00155C60(0, points);
+        getScoring()->func_00136DC8(0, points);
     }
-    D_00343050->func_00233EE0(this);
 }
 #endif
 
@@ -2616,12 +2694,12 @@ void cBoarder::func_0011F050(cBoarder* other)
 #endif
 
 INCLUDE_ASM("ai/boarder", func_0010AFC0__8cBoarder);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+#ifdef SKIP_ASM
 int cBoarder::func_0010AFC0()
 {
-    int count = D_00337C58->Unknown730->Unknown1C->Unknown88;
+    int count = reinterpret_cast<tBoarderAI*>(D_002852F8.getGame()->Unknown1C)->Unknown8C;
     for (int i = 0; i < count; i++) {
-        cBoarder* other = D_00337C58->Unknown730->func_001814A8(i);
+        cBoarder* other = D_002852F8.getGame()->func_00189B78(i);
         if ((Unknown110 == 0 && other->Unknown110 == 1) || (Unknown110 > 0 && other->Unknown110 == 0)) {
             float target = func_0010AF78();
             float otherRemaining = target - other->func_001055F8();
@@ -3160,7 +3238,7 @@ void cAIUnknown79C::func_00123060(int first, int second)
 #endif
 #endif
 
-INCLUDE_ASM("ai/boarder", func_0010DDD0);
+INCLUDE_ASM("ai/boarder", func_0010DDD0__14tAIUnknownCell);
 
 INCLUDE_ASM("ai/boarder", func_0010DDF0__14cBroadPhaseBoxP6t4vect);
 #ifdef SKIP_ASM

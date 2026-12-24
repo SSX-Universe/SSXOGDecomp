@@ -546,6 +546,8 @@ class cUnknown7E0Control : virtual public cBoarder, public tUnknown7E0ControlSta
 public:
     void gainFocus(int previous);
     void update(const tControlCmd& cmd);
+    void writeToReplayFrame(cBxReplayFrame* frame);
+    void readFromReplayFrame(cBxReplayFrame* frame);
 };
 
 // 0x7E0 (control state 19). Size 0x10.

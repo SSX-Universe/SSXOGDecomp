@@ -373,7 +373,7 @@ void cCruiseControl::readFromReplayFrame(cBxReplayFrame* frame)
 #endif
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001388D0", func_00138DC8);
+INCLUDE_ASM("_Unknown/tu_001388D0", readFromReplayFrame__14cCruiseControlP14cBxReplayFrame);
 
 INCLUDE_ASM("_Unknown/tu_001388D0", gainFocus__19cChangeFakieControli);
 #ifdef SKIP_ASM
@@ -514,7 +514,7 @@ void cBumpControl::readFromReplayFrame(cBxReplayFrame* frame)
 #endif
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001388D0", func_00139270);
+INCLUDE_ASM("_Unknown/tu_001388D0", readFromReplayFrame__12cBumpControlP14cBxReplayFrame);
 
 INCLUDE_ASM("_Unknown/tu_001388D0", update__19cFakieCruiseControlRC11tControlCmd);
 #ifdef SKIP_ASM
@@ -753,7 +753,7 @@ void cLandNormalControl::readFromReplayFrame(cBxReplayFrame* frame)
 #endif
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001388D0", func_00139D20);
+INCLUDE_ASM("_Unknown/tu_001388D0", readFromReplayFrame__18cLandNormalControlP14cBxReplayFrame);
 
 INCLUDE_ASM("_Unknown/tu_001388D0", gainFocus__15cPrewindControli);
 #ifdef SKIP_ASM

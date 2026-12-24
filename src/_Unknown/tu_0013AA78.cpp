@@ -94,9 +94,9 @@ void cGateAnticipateControl::loseFocus(int next)
 
 INCLUDE_ASM("_Unknown/tu_0013AA78", update__18cNaturalAirControlRC11tControlCmd);
 
-INCLUDE_ASM("_Unknown/tu_0013AA78", func_0013ADB8);
+INCLUDE_ASM("_Unknown/tu_0013AA78", writeToReplayFrame__18cNaturalAirControlP14cBxReplayFrame);
 
-INCLUDE_ASM("_Unknown/tu_0013AA78", func_0013ADE0);
+INCLUDE_ASM("_Unknown/tu_0013AA78", readFromReplayFrame__18cNaturalAirControlP14cBxReplayFrame);
 
 INCLUDE_ASM("_Unknown/tu_0013AA78", gainFocus__12cSpinControli);
 
@@ -187,9 +187,9 @@ INCLUDE_ASM("_Unknown/tu_0013AA78", func_0013C838);
 
 INCLUDE_ASM("_Unknown/tu_0013AA78", func_0013CA88);
 
-INCLUDE_ASM("_Unknown/tu_0013AA78", func_0013CB20);
+INCLUDE_ASM("_Unknown/tu_0013AA78", writeToReplayFrame__18cUnknown7E0ControlP14cBxReplayFrame);
 
-INCLUDE_ASM("_Unknown/tu_0013AA78", func_0013CB48);
+INCLUDE_ASM("_Unknown/tu_0013AA78", readFromReplayFrame__18cUnknown7E0ControlP14cBxReplayFrame);
 
 INCLUDE_ASM("_Unknown/tu_0013AA78", func_0013CB80);
 

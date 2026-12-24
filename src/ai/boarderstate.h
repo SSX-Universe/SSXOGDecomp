@@ -53,6 +53,8 @@ public:
     /* 0x12 */ unsigned short Unknown12;
     /* 0x14 */ unsigned short Unknown14;
     /* 0x16 */ char Unknown16[2];
+
+    void func_0010DDD0(); // finds the object again from the three numbers
 };
 
 // Each of these rider values starts with equal X and Z and a zero Y.
