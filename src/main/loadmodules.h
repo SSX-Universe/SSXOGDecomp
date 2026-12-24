@@ -11,6 +11,8 @@
 #include "bx/asyncbigfile.h"
 #include "bx/appman.h"
 #include "shape.h"
+#include "render/bxps2tex.h"
+#include "render/font.h"
 #include "_Unknown/tu_00196128.h"
 #include "_Unknown/tu_001F8C98.h"
 
@@ -171,243 +173,118 @@ extern char D_003463D8[];
 // The sound system object (D_002C56E8).
 extern cBXAudio* D_002C56E8;
 
-// The base of the modules that run while something loads (RTTI cLoadModule, vtable 0x386F40, size 4).
-// cVideoLoadModule derives from it too. Slots 1-3, 5 and 6 are pure virtual.
+// This game's loading screens (main/loadmodules, 0x2167D8-0x217948), written from its assembly. They are not
+// Tricky's: a module here has four virtual functions and draws from the vertical-blank handler while the main
+// thread loads. Only cLoadModule's name is known (Tricky's RTTI); the others are named after their constructors.
+
+class cUnknownTextTable;
+class cLoadModule;
+
+// The module the vertical-blank handler draws, or 0 (0x2C58B4). It is volatile: retail does not move its reads
+// into a delay slot.
+extern cLoadModule* volatile D_002C58B4;
+// Nonzero when the track screen shows its tips (0x2C58B0).
+extern int D_002C58B0;
+
+// The base of the modules that run while something loads (Tricky's RTTI name; vtable 0x2BDA18, size 4).
 class cLoadModule {
 public:
+    cLoadModule();
     virtual ~cLoadModule();
-    virtual void unknownSlot1() = 0;
-    virtual int unknownSlot2() = 0;
-    virtual int unknownSlot3() = 0;
-    virtual void func_00182060(); // empty
-    virtual void unknownSlot5() = 0;
-    virtual void unknownSlot6() = 0;
+    virtual void func_00216B18() = 0; // one frame: called from the handler
+    virtual void func_002168F8(); // called before the module stops; empty here
+
+    void func_00216818(); // starts drawing it
+    void func_00216870(); // stops drawing it
+    static void func_002168C8(); // the handler's call
 
     // vtable pointer at 0x0
 };
 
-// The loading screen with the flake spinner and the base of the other eight (RTTI cFlakeSpinnerLoad, vtable
-// 0x3A5338). Size 0x40C.
-class cFlakeSpinnerLoad : public cLoadModule {
+// The screen with "Loading..." and the bar, and the base of the other three (vtable 0x2BD9F0, size 0x68). Tricky's
+// counterpart is probably cFlakeSpinnerLoad. The handler reads Fade while the main thread waits on it.
+class cUnknown216900 : public cLoadModule {
 public:
-    cFlakeSpinnerLoad();
-    virtual ~cFlakeSpinnerLoad();
-    virtual void unknownSlot1();
-    virtual int unknownSlot2();
-    virtual int unknownSlot3();
-    virtual void func_00182060();
-    virtual void unknownSlot5();
-    virtual void unknownSlot6();
-    virtual void unknownSlot7() = 0;
-    virtual void unknownSlot8() = 0;
-    virtual void unknownSlot9() = 0;
-    virtual int unknownSlot10() = 0;
+    cUnknown216900();
+    virtual ~cUnknown216900();
+    virtual void func_00216B18();
+    virtual void func_002168F8(); // 0x216E50: waits for the screen to fade in
+    virtual void func_00217110() = 0; // draws the background
 
-    void func_00244290(tLoadPicture* pictures, int count); // opens the archive to load the pictures
-    void func_00244330();
-    int func_00245598(); // the track that is loading
-    void func_00244540(tSpinnerSlot* slots, int progress); // draws the ten pictures that show the progress
-    void func_002449F8(tSpinnerSlot* slots); // draws the two bars
-    void func_00244EE8(float x, float value);
-    // Draws a picture on a white panel with a black edge and shadow, and a label. Neither slots nor size is used.
-    void func_002447A8(tSpinnerSlot* slots, int texture, float x, float y, const unsigned short* text, float shade,
-                       float size, int context);
-    void func_00244FC8(tSpinnerSlot* slots); // draws the background
+    void func_00216E88(float angle); // draws the bar
 
-    /* 0x004 */ cUnknown1F8C98* Unknown04;
-    /* 0x008 */ int Unknown08;
-    /* 0x00C */ cFont Font0;
-    /* 0x048 */ cFont Font1;
-    /* 0x084 */ char Unknown84[0x4];
-    /* 0x088 */ float Unknown88;
-    // Volatile: cAppMan::OnVBlankEnd (0x0017C9D8) steps and draws the screen (slots 3, 5 and 6: 0x00244490, 0x002444C0,
-    // 0x00244B20) while the game loads. Retail reads the alpha again after each store, and the constructor (0x00243C78)
-    // and slots 3, 5 and 6 match only with both.
-    /* 0x08C */ volatile float Unknown8C; // alpha of the full-screen quad
-    /* 0x090 */ volatile int Unknown90; // set by slot 3: the quad fades in instead of out
-    /* 0x094 */ tFloat4 Unknown94;
-    /* 0x0A4 */ tFloat4 UnknownA4;
-    /* 0x0B4 */ int UnknownB4;
-    /* 0x0B8 */ tSpinnerSlot Slot;
-    /* 0x0D4 */ cUnknown23BB70 Unknown0D4;
-    /* 0x160 */ int Unknown160;
-    /* 0x164 */ int Unknown164;
-    /* 0x168 */ tLoadPicture* Unknown168; // the one that is loading
-    /* 0x16C */ char* Unknown16C;
-    /* 0x170 */ tLoadPicture* Unknown170;
-    /* 0x174 */ unsigned char Unknown174; // how many pictures
-    /* 0x178 */ cUnknown1F10C0 Unknown178;
+    /* 0x04 */ cFont Font;
+    /* 0x38 */ int Texture; // "blay" of data/textures/hud.ssh
+    /* 0x3C */ float Unknown3C; // goes up by 1/60 a frame
+    /* 0x40 */ volatile float Fade; // 0 to 1
+    /* 0x44 */ int Unknown44; // nonzero: fade in; zero: fade out
+    /* 0x48 */ tARGB Unknown48; // the colour the screen fades from when Unknown44 is zero
+    /* 0x58 */ tARGB Unknown58; // and when it is nonzero
 };
 
-// The first loading screen (RTTI cFirstLoad, vtable 0x3A52D8): the splash picture. Size 0x410.
-class cFirstLoad : public cFlakeSpinnerLoad {
+// The screen with data/textures/load.ssh behind it (vtable 0x2BD9C8, size 0x6C). Probably Tricky's cFirstLoad.
+class cUnknown216FF8 : public cUnknown216900 {
 public:
-    cFirstLoad();
-    virtual ~cFirstLoad();
-    virtual void unknownSlot7();
-    virtual void unknownSlot8();
-    virtual void unknownSlot9();
-    virtual int unknownSlot10();
+    cUnknown216FF8();
+    virtual ~cUnknown216FF8();
+    virtual void func_00217110();
 
-    /* 0x40C */ int Unknown40C;
+    /* 0x68 */ int Background;
 };
 
-// The loading screen of the one-player front end (RTTI c1PFELoad, vtable 0x3A51B8).
-class c1PFELoad : public cFlakeSpinnerLoad {
+// A box of wrapped text (unnamed; its functions are at 0x19AA08-0x19B0B8). Size 0x144C.
+class cUnknown19AA08 {
 public:
-    c1PFELoad();
-    virtual ~c1PFELoad();
-    virtual void func_00182060();
-    virtual void unknownSlot5();
-    virtual void unknownSlot7();
-    virtual void unknownSlot8();
-    virtual void unknownSlot9();
-    virtual int unknownSlot10();
+    cUnknown19AA08();
+    ~cUnknown19AA08();
+    void func_0019AA58(); // draws it
+    void func_0019AEE0(); // empties it
+    void func_0019AF18(cFont* font);
+    void func_0019AF40(float x, float y, float w, float h);
+    void func_0019AF58(const unsigned short* text);
+    void func_0019B0B8(float scaleX, float scaleY);
+    // Descriptive name (an inline of the original, inferred: the track screen's constructor stores the three through
+    // the box's address).
+    void setUnknown1420(int a, int b, int c)
+    {
+        Unknown1424 = b;
+        Unknown1420 = a;
+        Unknown1428 = c;
+    }
 
-    void func_0024A188(); // writes the texts and sets their timings
-
-    /* 0x40C */ cUnknown1F10C0 Unknown40C;
-    /* 0x6A0 */ unsigned short Texts[23][0x1E];
-    /* 0xC04 */ tSpinnerSlot Slots[28]; // the pictures the screen draws
-    /* 0xF14 */ bool UnknownF14; // whether the textures of the pictures are there
+    /* 0x0000 */ char Unknown0000[0x1420];
+    /* 0x1420 */ int Unknown1420;
+    /* 0x1424 */ int Unknown1424;
+    /* 0x1428 */ int Unknown1428;
+    /* 0x142C */ char Unknown142C[0x20];
 };
 
-// The loading screen before a one-player track (RTTI c1PTrackLoad, vtable 0x3A5278).
-class c1PTrackLoad : public cFlakeSpinnerLoad {
+// The screen for a track, with its picture and a tip that changes every four seconds (vtable 0x2BD9A0,
+// size 0x14C8).
+class cUnknown2171B0 : public cUnknown216900 {
 public:
-    c1PTrackLoad();
-    virtual ~c1PTrackLoad();
-    virtual int unknownSlot3();
-    virtual void func_00182060();
-    virtual void unknownSlot5();
-    virtual void unknownSlot7();
-    virtual void unknownSlot8();
-    virtual void unknownSlot9();
-    virtual int unknownSlot10();
+    cUnknown2171B0(int track);
+    virtual ~cUnknown2171B0();
+    virtual void func_00216B18(); // 0x217468
+    virtual void func_002168F8(); // 0x217538: waits for the last tip
+    virtual void func_00217110(); // 0x217570
 
-    void func_00246700(); // writes the texts and sets their timings
-
-    /* 0x40C */ cUnknown1F10C0 Unknown40C;
-    /* 0x6A0 */ unsigned short Texts[19][0x1E];
-    /* 0xB14 */ tSpinnerSlot Slots[28]; // the pictures the screen draws
-    /* 0xE24 */ bool UnknownE24; // whether the textures of the pictures are there
-    /* 0xE28 */ tLoadPicture Pictures[3];
+    /* 0x0068 */ int Track;
+    /* 0x006C */ cUnknown19AA08 Text;
+    /* 0x14B8 */ int Picture; // which of the nine track pictures
+    /* 0x14BC */ int Background;
+    /* 0x14C0 */ volatile float Unknown14C0; // the time the tip has been up
+    /* 0x14C4 */ volatile int Unknown14C4; // the tip
 };
 
-// The loading screen of the two-player front end (RTTI c2PFELoad, vtable 0x3A5158).
-class c2PFELoad : public cFlakeSpinnerLoad {
+// The screen with a rider's picture (vtable 0x2BD978, size 0x6C).
+class cUnknown217618 : public cUnknown216900 {
 public:
-    c2PFELoad();
-    virtual ~c2PFELoad();
-    virtual int unknownSlot3();
-    virtual void func_00182060();
-    virtual void unknownSlot5();
-    virtual void unknownSlot7();
-    virtual void unknownSlot8();
-    virtual void unknownSlot9();
-    virtual int unknownSlot10();
+    cUnknown217618(int rider);
+    virtual ~cUnknown217618();
+    virtual void func_00217110(); // 0x217770
 
-    void func_0024BBD0(); // writes the texts and sets their timings
-
-    /* 0x40C */ cUnknown1F10C0 Unknown40C;
-    /* 0x6A0 */ unsigned short Texts[33][0x1E];
-    /* 0xE5C */ tSpinnerSlot Slots[28]; // the pictures the screen draws
-    /* 0x116C */ bool Unknown116C; // whether the textures of the pictures are there
-    /* 0x1170 */ tLoadPicture Pictures[2];
-};
-
-// The loading screen before a two-player track (RTTI c2PTrackLoad, vtable 0x3A5218).
-class c2PTrackLoad : public cFlakeSpinnerLoad {
-public:
-    c2PTrackLoad();
-    virtual ~c2PTrackLoad();
-    virtual int unknownSlot3();
-    virtual void func_00182060();
-    virtual void unknownSlot5();
-    virtual void unknownSlot7();
-    virtual void unknownSlot8();
-    virtual void unknownSlot9();
-    virtual int unknownSlot10();
-
-    void func_00249250(float x, float y, float w, float h); // a line that fades out to both sides
-    void func_002485F8(); // writes the texts and sets their timings
-
-    /* 0x40C */ bool Unknown40C; // whether the textures of the pictures are there
-    /* 0x410 */ cUnknown1F10C0 Unknown410;
-    /* 0x6A4 */ unsigned short Texts[14][0x1E];
-    /* 0x9EC */ tSpinnerSlot Slots[28]; // the pictures the screen draws
-    /* 0xCFC */ tLoadPicture Pictures[2];
-};
-
-// The loading screen of the front end after quitting a race (RTTI cFELoadFromQuit, vtable 0x3A50F8).
-class cFELoadFromQuit : public cFlakeSpinnerLoad {
-public:
-    cFELoadFromQuit(int value);
-    virtual ~cFELoadFromQuit();
-    virtual void func_00182060();
-    virtual void unknownSlot5();
-    virtual void unknownSlot7();
-    virtual void unknownSlot8();
-    virtual void unknownSlot9();
-    virtual int unknownSlot10();
-
-    void func_0024D1A0(); // writes the texts and sets their timings
-
-    /* 0x40C */ cUnknown1F10C0 Unknown40C;
-    /* 0x6A0 */ unsigned short Texts[1][0x1E];
-    /* 0x6DC */ cUnknown195FF0 Unknown6DC;
-    /* 0x1B4C */ unsigned int Unknown1B4C; // which of the texts from 0xCFF on is shown
-    /* 0x1B50 */ tSpinnerSlot Slots[28]; // the pictures the screen draws
-    /* 0x1E60 */ bool Unknown1E60; // whether the textures of the pictures are there
-    /* 0x1E64 */ int Unknown1E64;
-};
-
-// The loading screen of the trick tutorial (RTTI cTrickTutorialLoad, vtable 0x3A5098).
-class cTrickTutorialLoad : public cFlakeSpinnerLoad {
-public:
-    cTrickTutorialLoad();
-    virtual ~cTrickTutorialLoad();
-    virtual void func_00182060();
-    virtual void unknownSlot5();
-    virtual void unknownSlot7();
-    virtual void unknownSlot8();
-    virtual void unknownSlot9();
-    virtual int unknownSlot10();
-
-    void func_0024E228(); // writes the texts and sets their timings
-
-    /* 0x40C */ cUnknown1F10C0 Unknown40C;
-    /* 0x6A0 */ unsigned short Texts[1][0x1E];
-    /* 0x6DC */ tSpinnerSlot Slots[28]; // the pictures the screen draws
-    /* 0x9EC */ bool Unknown9EC; // whether the textures of the pictures are there
-};
-
-// The loading screen of the rider ranking (RTTI cRiderRankingLoad, vtable 0x3A5038).
-class cRiderRankingLoad : public cFlakeSpinnerLoad {
-public:
-    cRiderRankingLoad();
-    virtual ~cRiderRankingLoad();
-    virtual void func_00182060();
-    virtual void unknownSlot5();
-    virtual void unknownSlot7();
-    virtual void unknownSlot8();
-    virtual void unknownSlot9();
-    virtual int unknownSlot10();
-
-    void func_0024F520(); // writes the texts and sets their timings
-
-    /* 0x40C */ cUnknown1F10C0 Unknown40C;
-    /* 0x6A0 */ unsigned short Text0[20];
-    /* 0x6C8 */ unsigned short Text1[250];
-    /* 0x8BC */ unsigned short Text2[35];
-    /* 0x902 */ unsigned short Text3[35];
-    /* 0x948 */ unsigned short Text4[35];
-    /* 0x98E */ unsigned short Text5[35];
-    /* 0x9D4 */ unsigned short Text6[35];
-    /* 0xA1A */ unsigned short Text7[35];
-    /* 0xA60 */ tSpinnerSlot Slots[28]; // the pictures the screen draws
-    /* 0xD70 */ bool UnknownD70; // whether the textures of the pictures are there
-    /* 0xD74 */ tLoadPicture Pictures[1];
+    /* 0x68 */ int Background;
 };
 
 #endif /* MAIN_LOADMODULES_H */

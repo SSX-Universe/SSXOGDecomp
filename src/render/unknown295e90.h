@@ -18,8 +18,31 @@ struct __attribute__((aligned(8))) tDrawMatrix {
     const t4Matrix& matrix() const { return *reinterpret_cast<const t4Matrix*>(this); }
     void set(const t4Matrix& m) { *this = *reinterpret_cast<const tDrawMatrix*>(&m); }
 
+    // Descriptive name: makes it the identity, column by column as t4Matrix's sixteen-element constructor does.
+    void identity()
+    {
+        M[0][0] = 1.0f;
+        M[1][0] = 0.0f;
+        M[2][0] = 0.0f;
+        M[3][0] = 0.0f;
+        M[0][1] = 0.0f;
+        M[1][1] = 1.0f;
+        M[2][1] = 0.0f;
+        M[3][1] = 0.0f;
+        M[0][2] = 0.0f;
+        M[1][2] = 0.0f;
+        M[2][2] = 1.0f;
+        M[3][2] = 0.0f;
+        M[0][3] = 0.0f;
+        M[1][3] = 0.0f;
+        M[2][3] = 0.0f;
+        M[3][3] = 1.0f;
+    }
+
     float M[4][4];
 };
+
+struct SHAPE;
 
 class cUnknown2913B0 {
 public:
@@ -29,6 +52,25 @@ public:
     void func_001C52E8(int layer);
     void func_001C8688(int numVertices, const tBxVertex* vertices, int unknown); // Tricky's RenderLineStrip
     void func_001C6E60(); // the arguments are not known
+    // What main/loadmodules calls; the arguments are what it passes.
+    int func_001C3A08(); // nonzero once the drawing is taken over by the caller
+    int func_001C3A58(); // and once it is given back
+    void func_001C4CA0();
+    void func_001C4EE8(int value);
+    void func_001C4EF0();
+    void func_001C4F10();
+    void func_001C5198(int value, int one);
+    void func_001C5860(float x, float y, float w, float h);
+    void func_001C59C0(float x, float y, float w, float h, float zNear, float zFar, float left, float top, float right,
+                       float bottom);
+    // Descriptive name (an inline of the original, inferred): the view's matrix; the product is made again when
+    // it is next needed.
+    void setView(const tDrawMatrix& m)
+    {
+        Unknown12E0 = m;
+        Unknown13C0 = 0;
+    }
+
     // Tricky's cPS2GraphicsMan::ComputeNetMatrix, in line in cFont::text.
     void computeNetMatrix()
     {
@@ -42,7 +84,14 @@ public:
     /* 0x0008 */ void* Unknown08; // what func_001D39E8 adds a packet to
     /* 0x000C */ char Unknown0C[0x8];
     /* 0x0014 */ int Unknown14; // the draw layer
-    /* 0x0018 */ char Unknown18[0x12C8];
+    /* 0x0018 */ char Unknown18[0x220];
+    /* 0x0238 */ int Unknown238;
+    /* 0x023C */ char Unknown23C[4];
+    /* 0x0240 */ int Unknown240; // the screen's width and height
+    /* 0x0244 */ int Unknown244;
+    /* 0x0248 */ char Unknown248[0x108C];
+    /* 0x12D4 */ int Unknown12D4;
+    /* 0x12D8 */ char Unknown12D8[8];
     /* 0x12E0 */ tDrawMatrix Unknown12E0; // the view's matrix
     /* 0x1320 */ tDrawMatrix ScreenMatrix; // Tricky's names for this one and the next
     /* 0x1360 */ char Unknown1360[0x20];
@@ -69,10 +118,62 @@ public:
     // render/font's copies of the inline functions that pass on SetTexture and func_0011ED48.
     void func_001A2550(int textureId, int context);
     void func_001A2570(int value);
+    // The functions main/loadmodules calls, each of which passes the call on to the draw state, and that file's
+    // copies of them (0x217810 on).
+    void func_00168730();
+    void func_00168740();
+    void func_00168750(int value);
+    void func_001689A8();
+    void func_0011ECF8(int value);
+    int func_001BE538(SHAPE* shape, const char* name, int unknown); // adds a shape as a texture; returns its id
+    void func_00217810();
+    void func_00217820();
+    void func_00217830(int value);
+    void func_00217840(int textureId, int context);
+    void func_00217860(int value);
+    void func_00217870(int layer);
+    void func_002178D0();
+    void func_001319B0(float x, float y, float w, float h); // sets the view's rectangle
+    void func_00217880(float x, float y, float w, float h); // main/loadmodules's copy of it
+    int func_001BE110(const t4Vector& min, const t4Vector& max); // clips a box, 1 when it is out of view
+    // _Unknown/tu_00218710's copies of SetTexture, func_0011ED48 and the line strip.
+    void func_00218F80(int textureId, int context);
+    void func_00218FA0(int value);
+    void func_00218FB0(int numVertices, const tBxVertex* vertices, int unknown);
+    // Descriptive name (an inline of the original, inferred): a flat view of a rectangle.
+    void setOrtho(float left, float top, float right, float bottom, float zNear, float zFar)
+    {
+        tView& view = Views[View];
+        view.Unknown00 = 1;
+        view.Unknown20 = left;
+        view.Unknown24 = top;
+        view.Unknown28 = right;
+        view.Unknown2C = bottom;
+        view.Unknown14 = zNear;
+        view.Unknown18 = zFar;
+        D_002913B0.func_001C59C0(view.X, view.Y, view.W, view.H, zNear, zFar, left, top, right, bottom);
+    }
     int getDrawLayer() { return D_002913B0.Unknown14; } // descriptive name; Tricky's func_001E9448
 
-    // Nothing of the layout is known. The object is not in small data, so it is larger than 8 bytes.
-    /* 0x00 */ char Unknown00[0x10];
+    // What main/loadmodules reads; nothing else of the layout is known.
+    struct tView { // descriptive name; size 0x30
+        /* 0x00 */ int Unknown00;
+        /* 0x04 */ float X; // the rectangle (descriptive names)
+        /* 0x08 */ float Y;
+        /* 0x0C */ float W;
+        /* 0x10 */ float H;
+        /* 0x14 */ float Unknown14;
+        /* 0x18 */ float Unknown18;
+        /* 0x1C */ char Unknown1C[4];
+        /* 0x20 */ float Unknown20;
+        /* 0x24 */ float Unknown24;
+        /* 0x28 */ float Unknown28;
+        /* 0x2C */ float Unknown2C;
+    };
+    /* 0x000 */ tView Views[4];
+    /* 0x0C0 */ int View; // the one in use
+    /* 0x0C4 */ char Unknown0C4[0x310];
+    /* 0x3D4 */ tDrawMatrix* Unknown3D4; // the matrix being built
 };
 extern cUnknown295E90 D_00295E90;
 

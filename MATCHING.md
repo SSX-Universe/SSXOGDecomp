@@ -10,9 +10,9 @@ Written on 2026-12-24 from `scripts/check_func.py --unit <unit>` for each unit. 
 | Full link | byte-identical |
 | Compiler | `ee-gcc 2.9-ee-991111`, `-O2 -fno-edge-lcm` ([evidence](docs/notes/compiler_versions.md)) |
 | Functions | about 4,800 (the Ghidra server's count; splat labels 6,594 starts, which over-splits) |
-| Split into source files | 1104, in 33 units |
-| With C++ | 1096 |
-| Matching | 1023 |
+| Split into source files | 1211, in 42 units |
+| With C++ | 1201 |
+| Matching | 1125 |
 
 | Unit | Functions | With C++ | Matching |
 |---|---|---|---|
@@ -47,7 +47,16 @@ Written on 2026-12-24 from `scripts/check_func.py --unit <unit>` for each unit. 
 | `_Unknown/tu_00213400` | 5 | 5 | 5 |
 | `util/huffread` | 6 | 6 | 5 |
 | `util/huffwrite` | 13 | 13 | 13 |
+| `render/dmautil` | 10 | 10 | 10 |
+| `main/loadmodules` | 31 | 30 | 29 |
+| `_Unknown/tu_00217948` | 11 | 11 | 11 |
+| `_Unknown/tu_00218710` | 15 | 15 | 15 |
+| `_Unknown/tu_00218FC0` | 2 | 2 | 2 |
 | `bx/asyncbigfile` | 41 | 41 | 39 |
+| `_Unknown/tu_0021A378` | 13 | 13 | 12 |
+| `_Unknown/tu_0021AA98` | 2 | 1 | 1 |
+| `_Unknown/tu_0021B5A8` | 9 | 9 | 8 |
+| `intersect/worldboarder` | 14 | 14 | 14 |
 | `intersect/aifwddiff` | 12 | 12 | 12 |
 
 ## Not matching yet
@@ -125,5 +134,8 @@ Written on 2026-12-24 from `scripts/check_func.py --unit <unit>` for each unit. 
 | `util/bxps2memcard` | `asciiToShiftJIS__FUc` | 94.8% |
 | `util/bxps2memcard` | `shiftJISToAscii__Fi` | 88.1% |
 | `util/huffread` | `HUFF_decompress__FPUcT0` | 100.0% |
+| `main/loadmodules` | `func_00216B18__14cUnknown216900` | 99.2% |
 | `bx/asyncbigfile` | `func_00219390__FiiP13cAsyncBigFile` | 83.3% |
 | `bx/asyncbigfile` | `func_002196A0__13cAsyncBigFilePCciii` | 96.8% |
+| `_Unknown/tu_0021A378` | `func_0021A398__9cMdrModelPCciT1` | 93.9% |
+| `_Unknown/tu_0021B5A8` | `func_0021B718__14cUnknown346480P8t4Vector` | 53.5% |

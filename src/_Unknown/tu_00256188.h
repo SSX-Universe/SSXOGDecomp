@@ -13,8 +13,8 @@ class cUnknown346480 {
 public:
     cUnknown346480() : Channel(0) {}
     ~cUnknown346480();
-    void func_002575B8(); // uploads the VU0 microprogram chain D_0031CAC0
-    void func_00257630(); // uploads the VU0 microprogram chain D_0031D1D0
+    void func_0021B5A8(); // uploads the VU0 microprogram chain D_00277090
+    void func_0021B630(); // uploads the VU0 microprogram chain D_002777A0
     // Loads a patch's four matrices into vf1-vf16 and starts the microprogram at VU0 address 0.
     void func_0021B6B8(const t4Matrix* basis);
     // Copies the 10 x 10 points out of VU0's data memory.

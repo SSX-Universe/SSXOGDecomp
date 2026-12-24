@@ -1,0 +1,464 @@
+// Descriptive file name (the real one isn't known): SSX Tricky's decomp calls its loading screens' file this.
+#include "common.h"
+#include "bxassert.h"
+#include "main/loadmodules.h"
+#include "filesys.h"
+#include "realmem.h"
+#include "render/font.h"
+#include "render/unknown295e90.h"
+#include "render/unknown337fe8.h"
+#include "sound/bxaudio.h"
+
+// The application object as far as this file reads it (bx/appman.h has Tricky's layout).
+struct tLoadApplication {
+    /* 0x0 */ char Unknown0[4];
+    /* 0x4 */ cUnknownTextTable* TextTable;
+};
+
+const unsigned short* func_00234E80(cUnknownTextTable* table, int id); // the text of a string id
+float func_00218328(float x); // the cosine
+SHAPE* func_0023C128(void* file, int index); // a shape of a loaded shape file
+// (unnamed) Asked whether the game was finished: the rider screen then shows data/textures/congrats.ssh.
+class cUnknown27A598;
+extern cUnknown27A598 D_0027A598;
+int func_00154C98(cUnknown27A598* self, int unknown);
+const unsigned short* func_00152CA8(cUnknown27A598* self); // the text the track screen shows when it has no tips
+
+// The pictures of the track screen.
+extern const char* D_002BDB10[9];
+
+// The riders' pictures and the string ids of the track screen's 70 tips.
+extern const char* D_002BD938[8];
+extern int D_002BDB38[70];
+
+INCLUDE_ASM("main/loadmodules", __11cLoadModule);
+#ifdef SKIP_ASM
+cLoadModule::cLoadModule()
+{
+}
+#endif
+
+INCLUDE_ASM("main/loadmodules", _$_11cLoadModule);
+#ifdef SKIP_ASM
+cLoadModule::~cLoadModule()
+{
+}
+#endif
+
+INCLUDE_ASM("main/loadmodules", func_00216818__11cLoadModule);
+#ifdef SKIP_ASM
+void cLoadModule::func_00216818()
+{
+    D_00295E90.func_00168740();
+    while (!D_002913B0.func_001C3A08()) {
+    }
+    ASSERT(D_002C58B4 == 0);
+    D_002C58B4 = this;
+}
+#endif
+
+INCLUDE_ASM("main/loadmodules", func_00216870__11cLoadModule);
+#ifdef SKIP_ASM
+void cLoadModule::func_00216870()
+{
+    func_002168F8();
+    ASSERT(D_002C58B4 == this);
+    D_002C58B4 = 0;
+    while (!D_002913B0.func_001C3A58()) {
+    }
+    D_00295E90.func_00168730();
+}
+#endif
+
+INCLUDE_ASM("main/loadmodules", func_002168C8__11cLoadModule);
+#ifdef SKIP_ASM
+void cLoadModule::func_002168C8()
+{
+    cLoadModule* module = D_002C58B4;
+    if (module != 0) {
+        module->func_00216B18();
+    }
+}
+#endif
+
+INCLUDE_ASM("main/loadmodules", func_002168F8__11cLoadModule);
+#ifdef SKIP_ASM
+void cLoadModule::func_002168F8()
+{
+}
+#endif
+
+// Not written yet. It makes the font, sets Unknown44 to 0, Fade to 1 and the two colours to (1, 0, 0, 0), sets the
+// draw state's clear colour through two calls of func_00258848 (a float to int conversion: 128.0f, whose result is
+// not used, and 0.0f * 255.0f, stored shifted left 16 at the draw state's 0x12D4, with 0x80 at its 0x238), calls
+// func_00168750(0x10), loads "blay" of data/textures/hud.ssh with func_0023BFF0 and func_001BE538, and loads
+// data/fonts/locale.sfn into the font with a scale of 1.25 by 1.
+INCLUDE_ASM("main/loadmodules", __14cUnknown216900);
+
+INCLUDE_ASM("main/loadmodules", _$_14cUnknown216900);
+#ifdef SKIP_ASM
+cUnknown216900::~cUnknown216900()
+{
+    Font.purge();
+}
+#endif
+
+INCLUDE_ASM("main/loadmodules", func_00216B18__14cUnknown216900);
+#ifdef SKIP_ASM
+// 99.2%: the fade's colour pick has its three registers permuted (retail reads Unknown44 into $v0 first and has
+// the two addresses in $v1 and $a0; here the addresses come first). Five ways of writing the pick give this or worse.
+// One frame, from the vertical-blank handler: moves the fade, then draws the background, the text, the bar and the
+// fade over them if the drawing can be taken over.
+void cUnknown216900::func_00216B18()
+{
+    Unknown3C += 1.0f / 60.0f;
+    if (Unknown44 != 0) {
+        Fade += 8.0f / 60.0f;
+        if (Fade > 1.0f) {
+            Fade = 1.0f;
+        }
+    } else {
+        Fade -= 2.0f / 60.0f;
+        if (Fade < 0.0f) {
+            Fade = 0.0f;
+        }
+    }
+    if (D_002913B0.func_001C3A08()) {
+        D_00295E90.func_001319B0(0.0f, 0.0f, D_002913B0.Unknown240, D_002913B0.Unknown244);
+        D_00295E90.setOrtho(0.0f, 0.0f, 640.0f, 480.0f, 0.0f, 1000.0f);
+        D_00295E90.Unknown3D4->identity();
+        D_002913B0.setView(*D_00295E90.Unknown3D4);
+        D_00295E90.func_0011ED18(4);
+        func_00217110();
+        D_00295E90.func_0011ED18(6);
+        tARGB* drawColour = &D_0028AD30.Colour;
+        drawColour->A = 1.0f;
+        drawColour->R = 1.0f;
+        drawColour->G = 1.0f;
+        drawColour->B = 1.0f;
+        Font.func_001A1260(560.0f, 440.0f, "Loading...");
+        func_00216E88(Unknown3C * (EA::Math::kPi / 2.0f));
+        if (Fade > 0.0f) {
+            D_00295E90.func_0011ED18(0x13);
+            D_00295E90.func_0011ECD8(-1, 1);
+            const tARGB* colour = &Unknown48;
+            if (Unknown44 != 0) {
+                colour = &Unknown58;
+            }
+            float alpha = Fade;
+            float r = colour->R;
+            float g = colour->G;
+            float b = colour->B;
+            ASSERT(r <= 1.0f && g <= 1.0f && b <= 1.0f);
+            drawColour->A = alpha;
+            drawColour->R = r;
+            drawColour->G = g;
+            drawColour->B = b;
+            D_0028AD30.func_0019F6D8(0.0f, 0.0f, 640.0f, 480.0f);
+        }
+        D_00295E90.func_001689A8();
+    }
+}
+#endif
+
+INCLUDE_ASM("main/loadmodules", func_002168F8__14cUnknown216900);
+#ifdef SKIP_ASM
+void cUnknown216900::func_002168F8()
+{
+    Unknown44 = 1;
+    while (Fade != 1.0f) {
+    }
+}
+#endif
+
+INCLUDE_ASM("main/loadmodules", func_00216E88__14cUnknown216900f);
+#ifdef SKIP_ASM
+// Draws the picture that turns, as wide as the angle's cosine, over its shadow.
+void cUnknown216900::func_00216E88(float angle)
+{
+    float top = 113.0f / 255.0f;
+    float bottom = 204.0f / 255.0f;
+    float left = 94.0f / 255.0f;
+    float right = 174.0f / 255.0f;
+    D_00295E90.func_0011ECD8(Texture, 1);
+    float w = func_00218328(angle) * 40.5f;
+    float x = 540.0f - w * 0.5f;
+    float h = 45.0f;
+    D_00295E90.func_0011ED18(6);
+    D_0028AD30.setColour(1.0f, 0.0f, 0.0f, 0.0f);
+    D_0028AD30.func_0019FB08(x + 2.0f, 429.5f, w, h, top, left, right, bottom);
+    D_00295E90.func_0011ED18(7);
+    D_0028AD30.setColour(1.0f, 1.0f, 1.0f, 1.0f);
+    D_0028AD30.func_0019FB08(x, 427.5f, w, h, top, left, right, bottom);
+}
+#endif
+
+INCLUDE_ASM("main/loadmodules", __14cUnknown216FF8);
+#ifdef SKIP_ASM
+cUnknown216FF8::cUnknown216FF8()
+{
+    void* file = REAL__loadfileadr_("data/textures/load.ssh", 0);
+    Background = D_00295E90.func_001BE538(func_0023C128(file, 0), "back", 0);
+    REAL__MEM_free(file);
+    Unknown48 = tARGB(1.0f, 0.0f, 0.0f, 0.0f);
+    Unknown58 = tARGB(1.0f, 0.0f, 0.0f, 0.0f);
+    func_00216818();
+}
+#endif
+
+INCLUDE_ASM("main/loadmodules", _$_14cUnknown216FF8);
+#ifdef SKIP_ASM
+cUnknown216FF8::~cUnknown216FF8()
+{
+}
+#endif
+
+INCLUDE_ASM("main/loadmodules", func_00217110__14cUnknown216FF8);
+#ifdef SKIP_ASM
+void cUnknown216FF8::func_00217110()
+{
+    D_00295E90.func_0011ECD8(Background, 1);
+    D_0028AD30.setColour(1.0f, 0.5f, 0.5f, 0.5f);
+    D_00295E90.func_0011ECF8(1);
+    D_0028AD30.func_0019F6D8(0.0f, 0.0f, 640.0f, 480.0f);
+    D_00295E90.func_0011ECF8(0);
+}
+#endif
+
+INCLUDE_ASM("main/loadmodules", __14cUnknown2171B0i);
+#ifdef SKIP_ASM
+cUnknown2171B0::cUnknown2171B0(int track)
+{
+    D_002C56E8->func_001FC6C0();
+    Track = track;
+    switch (track) {
+    case 0:
+    default:
+        Picture = 0;
+        break;
+    case 5:
+        Picture = 1;
+        break;
+    case 4:
+        Picture = 2;
+        break;
+    case 1:
+        Picture = 3;
+        break;
+    case 6:
+        Picture = 4;
+        break;
+    case 8:
+        Picture = 5;
+        break;
+    case 3:
+        Picture = 6;
+        break;
+    case 9:
+        Picture = 7;
+        break;
+    case 10:
+        Picture = 8;
+        break;
+    }
+    ASSERT(static_cast<unsigned int>(Picture) < 9);
+    void* file = REAL__loadfileadr_(D_002BDB10[Picture], 0);
+    Background = D_00295E90.func_001BE538(func_0023C128(file, 0), "back", 0);
+    REAL__MEM_free(file);
+    Text.func_0019AF18(&Font);
+    Text.func_0019AF40(200.0f, 192.0f, 340.0f, 248.0f);
+    Text.setUnknown1420(0, 0, 1);
+    Text.func_0019B0B8(1.25f, 1.25f);
+    if (D_002C58B0 == 0) {
+        Text.func_0019AF58(func_00152CA8(&D_0027A598));
+    } else {
+        Unknown14C0 = 0.0f;
+        Unknown14C4 = 0;
+        Text.func_0019AF58(
+            func_00234E80(reinterpret_cast<tLoadApplication*>(&D_002852F8)->TextTable, D_002BDB38[Unknown14C4]));
+    }
+    Unknown48 = tARGB(1.0f, 0.0f, 0.0f, 0.0f);
+    Unknown58 = tARGB(1.0f, 0.0f, 0.0f, 0.0f);
+    func_00216818();
+}
+#endif
+
+INCLUDE_ASM("main/loadmodules", _$_14cUnknown2171B0);
+#ifdef SKIP_ASM
+cUnknown2171B0::~cUnknown2171B0()
+{
+    D_002C56E8->func_001FC918();
+}
+#endif
+
+INCLUDE_ASM("main/loadmodules", func_00216B18__14cUnknown2171B0);
+#ifdef SKIP_ASM
+void cUnknown2171B0::func_00216B18()
+{
+    cUnknown216900::func_00216B18();
+    if (D_002C58B0 != 0) {
+        Unknown14C0 += 1.0f / 60.0f;
+        if (Unknown14C0 > 4.0f) {
+            Unknown14C0 = 0.0f;
+            Unknown14C4++;
+            if (Unknown14C4 < 70) {
+                Text.func_0019AEE0();
+                Text.func_0019AF58(
+                    func_00234E80(reinterpret_cast<tLoadApplication*>(&D_002852F8)->TextTable, D_002BDB38[Unknown14C4]));
+            }
+        }
+    }
+}
+#endif
+
+INCLUDE_ASM("main/loadmodules", func_002168F8__14cUnknown2171B0);
+#ifdef SKIP_ASM
+void cUnknown2171B0::func_002168F8()
+{
+    if (D_002C58B0 != 0) {
+        while (Unknown14C4 < 70) {
+        }
+    }
+    cUnknown216900::func_002168F8();
+}
+#endif
+
+INCLUDE_ASM("main/loadmodules", func_00217110__14cUnknown2171B0);
+#ifdef SKIP_ASM
+void cUnknown2171B0::func_00217110()
+{
+    D_00295E90.func_0011ECD8(Background, 1);
+    D_00295E90.func_0011ECF8(1);
+    D_0028AD30.setColour(1.0f, 0.5f, 0.5f, 0.5f);
+    D_0028AD30.func_0019F6D8(0.0f, 0.0f, 640.0f, 480.0f);
+    D_00295E90.func_0011ECF8(0);
+    Text.func_0019AA58();
+}
+#endif
+
+INCLUDE_ASM("main/loadmodules", __14cUnknown217618i);
+#ifdef SKIP_ASM
+cUnknown217618::cUnknown217618(int rider)
+{
+    ASSERT(static_cast<unsigned int>(rider) < 8);
+    void* file;
+    if (func_00154C98(&D_0027A598, 0)) {
+        file = REAL__loadfileadr_("data/textures/congrats.ssh", 0);
+    } else {
+        file = REAL__loadfileadr_(D_002BD938[rider], 0);
+    }
+    Background = D_00295E90.func_001BE538(func_0023C128(file, 0), "back", 0);
+    REAL__MEM_free(file);
+    Unknown48 = tARGB(1.0f, 0.0f, 0.0f, 0.0f);
+    Unknown58 = tARGB(1.0f, 1.0f, 1.0f, 1.0f);
+    func_00216818();
+}
+#endif
+
+INCLUDE_ASM("main/loadmodules", _$_14cUnknown217618);
+#ifdef SKIP_ASM
+cUnknown217618::~cUnknown217618()
+{
+}
+#endif
+
+INCLUDE_ASM("main/loadmodules", func_00217110__14cUnknown217618);
+#ifdef SKIP_ASM
+void cUnknown217618::func_00217110()
+{
+    D_00295E90.func_0011ECD8(Background, 1);
+    D_0028AD30.setColour(1.0f, 0.5f, 0.5f, 0.5f);
+    D_00295E90.func_0011ECF8(1);
+    D_0028AD30.func_0019F6D8(0.0f, 0.0f, 640.0f, 480.0f);
+    D_00295E90.func_0011ECF8(0);
+}
+#endif
+
+// This file's copies of the graphics manager's inline functions.
+INCLUDE_ASM("main/loadmodules", func_00217810__14cUnknown295E90);
+#ifdef SKIP_ASM
+void cUnknown295E90::func_00217810()
+{
+    D_002913B0.func_001C4F10();
+}
+#endif
+
+INCLUDE_ASM("main/loadmodules", func_00217820__14cUnknown295E90);
+#ifdef SKIP_ASM
+void cUnknown295E90::func_00217820()
+{
+    D_002913B0.func_001C4EF0();
+}
+#endif
+
+INCLUDE_ASM("main/loadmodules", func_00217830__14cUnknown295E90i);
+#ifdef SKIP_ASM
+void cUnknown295E90::func_00217830(int value)
+{
+    D_002913B0.func_001C4EE8(value);
+}
+#endif
+
+INCLUDE_ASM("main/loadmodules", func_00217840__14cUnknown295E90ii);
+#ifdef SKIP_ASM
+void cUnknown295E90::func_00217840(int textureId, int context)
+{
+    if (textureId < 0) {
+        D_002913B0.func_001C5048(-1, context);
+    } else {
+        D_002913B0.func_001C5048(textureId, context);
+    }
+}
+#endif
+
+INCLUDE_ASM("main/loadmodules", func_00217860__14cUnknown295E90i);
+#ifdef SKIP_ASM
+void cUnknown295E90::func_00217860(int value)
+{
+    D_002913B0.func_001C5198(value, 1);
+}
+#endif
+
+INCLUDE_ASM("main/loadmodules", func_00217870__14cUnknown295E90i);
+#ifdef SKIP_ASM
+void cUnknown295E90::func_00217870(int layer)
+{
+    D_002913B0.func_001C52E8(layer);
+}
+#endif
+
+// The copy of the function that sets the view's rectangle (0x1319B0 is the one called).
+INCLUDE_ASM("main/loadmodules", func_00217880__14cUnknown295E90ffff);
+#ifdef SKIP_ASM
+void cUnknown295E90::func_00217880(float x, float y, float w, float h)
+{
+    Views[View].X = x;
+    Views[View].Y = y;
+    Views[View].W = w;
+    Views[View].H = h;
+    D_002913B0.func_001C5860(x, y, w, h);
+}
+#endif
+
+INCLUDE_ASM("main/loadmodules", func_002178D0__14cUnknown295E90);
+#ifdef SKIP_ASM
+void cUnknown295E90::func_002178D0()
+{
+    D_002913B0.func_001C4CA0();
+}
+#endif
+
+INCLUDE_ASM("main/loadmodules", func_002178E0__FPv);
+#ifdef SKIP_ASM
+// This file's copy of the inline that frees a block: to the pool it came from, or to REAL (operator delete).
+void func_002178E0(void* block)
+{
+    if (isInPool(&D_00298590, block)) {
+        func_002108C0(&D_00298590, block);
+    } else if (isInPool(&D_0028AC20, block)) {
+        func_002108C0(&D_0028AC20, block);
+    } else {
+        REAL__MEM_free(block);
+    }
+}
+#endif

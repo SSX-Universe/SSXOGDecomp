@@ -241,3 +241,28 @@ these first when a ported function is a near-match.
     names in comments; they want one shared header once the names are confirmed. Pads in
     `src/sound/bankmanager.h` and `streamsys.h` stand in for unchecked layouts of units not split yet.
 71. **Not split: 0x208778-0x208850**, seven C callbacks between `sound/soundsys` and `sound/speechsys`.
+
+## Added from the units around bx/asyncbigfile (dmautil, loadmodules, pose/spline maths, worldboarder; 2026-12-24)
+
+72. **Reading an invisible assert**: `lui v0; addiu s0, v0, %lo(sym)` (the high part in another register than
+    the address) in a function with calls means an assert splits the function into blocks. A `lui` of a global
+    before the load of another argument means the address was put in a local first. `t4Matrix * t4Vector` is
+    alignment-asserted at every use (two in one function show as one `andi` with an odd register).
+73. **Volatile globals and members** (read by the vblank handler): the current load module `D_002C58B4`, the
+    loading screens' fade and tip counter. Signs: a dead load not moved into a delay slot, store-then-reload
+    pairs, busy-wait loops.
+74. **Vectors are built member by member, last component first** (`W, Z, Y, X`), not with the four-float
+    constructor. A loop retail ends with `bnez` counts up over a count copied to a local; `i > 0` gives `bgtz`.
+75. **Float-to-int in the trigonometry functions** (`func_00218128` sincos, `func_00218240` sine,
+    `func_00218328` cosine) is the `cvt.w.s / mfc1 / cvt.s.w` inline-asm block Tricky and SSX 3 use; it is the
+    same accepted case as `EA::Math::floatToInt` (point 13), not a new exception.
+76. **Course data**: spline segment links are references resolved on every use by `func_002238B8(man, &ref)`;
+    the spline record is the same record as railmannode's `tRailResource` (to be merged). `cMdrModel` (name
+    from its allocation string) has no Tricky counterpart. A load module has 4 vtable slots (Tricky 7), and the
+    loading screens were written from the assembly.
+77. **Three more one-function files** at 0x21A270-0x21A378 are only overlay-colour static initialisers (as at
+    0x19CA90). Tricky's `tu_00256188` is cut three ways here (0x21AA98, 0x21B428, 0x21B5A8); the first two
+    bounds rest on the change of class alone.
+78. **Tools**: `$gp` is 0x2C8FF0. `scripts/unit_bounds.py` reads function starts from `asm/`, so its sizes are
+    wrong at a unit's edge once the neighbours are split. Splat writes an empty function as `void f(void) {}`
+    in a new `.cpp`, which C++ mangles: turn it back into an `INCLUDE_ASM` line after a split.
