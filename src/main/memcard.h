@@ -36,6 +36,20 @@ public:
     void func_001D93E8();
     void func_001D9488();
     void func_001D9538(int index);
+    void func_001D9548(int slot, unsigned short* title); // the text of a save slot
+    void func_001D9840();
+    void func_001D98B8();
+    void func_001D9D78();
+    void func_001DA170();
+    void func_001DA780();
+    void func_001DAA48();
+    void func_001DAAB0();
+    void func_001DAE38();
+    void func_001DB4D0();
+    void func_001DB5E8();
+    void func_001DBC40();
+    void func_001DBDD0();
+    void func_001DBDF8();
     void func_001D9670(int state);
     void func_001DC0A8(char* data, int size);
     void func_001DC0C8();
@@ -98,7 +112,7 @@ public:
     /* 0x02C */ int Unknown2C;
     /* 0x030 */ int Unknown30; // the depth of the state stack
     /* 0x034 */ int Unknown34;
-    /* 0x038 */ int Unknown38;
+    /* 0x038 */ float Unknown38; // the transfer's progress
     /* 0x03C */ int Unknown3C;
     /* 0x040 */ float Unknown40;
     /* 0x044 */ int Unknown44; // the state
