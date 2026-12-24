@@ -259,7 +259,8 @@ struct tPauseMenuItem {
     /* 0x00 */ int Type;
     /* 0x04 */ float Unknown04; // the width of what follows the label
     /* 0x08 */ int Value;
-    /* 0x0C */ char Unknown0C[0x8];
+    /* 0x0C */ int Max;   // how many values there are
+    /* 0x10 */ int Wraps; // whether the value goes round
     /* 0x14 */ const unsigned short* Unknown14; // the label
 };
 
