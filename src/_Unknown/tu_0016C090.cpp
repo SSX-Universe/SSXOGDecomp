@@ -39,6 +39,11 @@ void func_00170F50(const char* name);
 void func_00170C30();
 float func_00218328(float angle);
 float func_00218240(float angle);
+// In line, so that the constructor's call goes through the vtable.
+static inline void startScreen(cFE3DScreen* screen)
+{
+    screen->func_00170A08();
+}
 #endif
 
 INCLUDE_ASM("_Unknown/tu_0016C090", func_0016C090__FP5cFontiiPCcif);
@@ -98,6 +103,40 @@ int func_0016C390(int number, int bits)
 #endif
 
 INCLUDE_ASM("_Unknown/tu_0016C090", __11cFE3DScreenP11tFE3DModule);
+#ifdef SKIP_ASM
+// 60%: the same calls and stores; retail counts the views up and reads the time twice.
+cFE3DScreen::cFE3DScreen(tFE3DModule* module)
+{
+    Unknown8 = 0.0f;
+    UnknownC = 1.0f;
+    Unknown10 = 0;
+    Unknown14 = 0;
+    Unknown518 = 0;
+    Unknown0 = D_002852F8.Unknown6DC / 60.0f;
+    UnknownB3C = module;
+    Unknown544 = 1;
+    UnknownB28 = 0;
+    UnknownB2C = 0;
+    UnknownB30 = 0;
+    UnknownB14[0] = 0;
+    UnknownB14[1] = 0;
+    UnknownB48 = D_002852F8.Unknown6DC / 60.0f;
+    for (int i = 0; i < 2; i++) {
+        cFE3DModelView* view = &Unknown550[i];
+        view->Unknown18 = 1;
+        view->UnknownCallback0.call(view);
+        view->func_0016AAB0();
+        view->Unknown44 = 1;
+    }
+    for (int j = 0; j < 3; j++) {
+        Unknown520[0][j] = 0;
+        Unknown520[1][j] = 0;
+        Unknown520[2][j] = 0;
+    }
+    UnknownB10 = 1;
+    startScreen(this);
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_0016C090", func_0016C598__11cFE3DScreeni);
 #ifdef SKIP_ASM
@@ -670,6 +709,54 @@ void cFE3DScreen::func_0016EC40(int* ids)
 #endif
 
 INCLUDE_ASM("_Unknown/tu_0016C090", func_0016ECA0__11cFE3DScreenPiii);
+#ifdef SKIP_ASM
+// 88%: the same calls; retail keeps an unused range check of the second mode.
+void cFE3DScreen::func_0016ECA0(int* list, int side, int count)
+{
+    UnknownB14[side] = list;
+    int i = 0;
+    while (count < 0 || count >= i) {
+        int id = func_0016F2A8(i, side);
+        if (id == -1) {
+            break;
+        }
+        if (!func_0016DD60(id)) {
+            int previous = func_0016F2A8(i - 1, side);
+            if (previous == -1) {
+                if (count == previous) {
+                    previous = func_0016F0F8(side);
+                } else {
+                    previous = func_0016F2A8(count, side);
+                }
+            }
+            int next = func_0016F2A8(i + 1, side);
+            if (next == -1) {
+                next = func_0016F2A8(0, side);
+            }
+            func_0016E9C0(id, previous, next, 0, 0, 0, 0, 0, 0, 0, 0);
+        }
+        i++;
+    }
+    int* p = list;
+    while (*p != -1) {
+        p++;
+        int first = 1;
+        while (*p != -1) {
+            if (first) {
+                func_0016E990(*p, 9);
+            } else {
+                func_0016E990(*p, 0xA);
+            }
+            first = 0;
+            p++;
+        }
+        p++;
+    }
+    UnknownB1C = 1;
+    func_0016FE18(*UnknownB14[side], side);
+    func_0016EEC0(*UnknownB14[side], side);
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_0016C090", func_0016EEC0__11cFE3DScreenii);
 #ifdef SKIP_ASM
@@ -1164,6 +1251,67 @@ int cFE3DScreen::func_001703D0(int player)
 INCLUDE_ASM("_Unknown/tu_0016C090", func_00170480__11cFE3DScreeni);
 
 INCLUDE_ASM("_Unknown/tu_0016C090", func_00170590__11cFE3DScreeniii);
+#ifdef SKIP_ASM
+// 22%: the same calls and tests; the loop is laid out another way (retail tests the move first).
+void cFE3DScreen::func_00170590(int buttons, int player, int skip)
+{
+    int current = func_0016F348(player);
+    int first = current;
+    int steps = 0;
+    int next = 0;
+    for (;;) {
+        switch (buttons) {
+        case 8:
+        case 0x100000:
+            next = func_0016DE00(player)->UnknownC4;
+            break;
+        case 4:
+        case 0x80000:
+            next = func_0016DE00(player)->UnknownC8;
+            break;
+        case 1:
+        case 0x20000:
+            next = func_0016DE00(player)->UnknownCC;
+            break;
+        case 2:
+        case 0x40000:
+            next = func_0016DE00(player)->UnknownD0;
+            break;
+        }
+        if (next) {
+            if (next == current) {
+                return;
+            }
+            if (!steps) {
+                D_002C56E8->func_001FAF48();
+            }
+            current = next;
+            func_0016F018(func_0016F348(player), player);
+            func_0016FE18(next, player);
+            func_0016EEC0(func_0016F348(player), player);
+            if (next == first && steps > 0) {
+                return;
+            }
+        }
+        if (!(buttons & 0x18000C)) {
+            if (func_0016DE00(player)->Unknown98 & 8) {
+                buttons = 4;
+            } else if (func_0016DE00(player)->Unknown98 & 0x10) {
+                buttons = 4;
+            }
+        }
+        steps++;
+        if (!(func_0016DE00(player)->Unknown98 & 0x10)) {
+            if (!skip) {
+                return;
+            }
+            if (!(func_0016DE00(player)->Unknown98 & 8)) {
+                return;
+            }
+        }
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_0016C090", func_001707A8__11cFE3DScreenii);
 #ifdef SKIP_ASM
