@@ -41,6 +41,9 @@ void func_001BD888(tLightMats* lights, const t4Vector* ambient, const t4Vector* 
 void func_001CE310(tLightMats* lights, const t4Matrix* transform); // turns the directions into the model's space
 #endif
 
+t4Vector& func_0012F278(t4Vector& a, const t4Vector& b);
+void func_0012F210(void* block);
+
 extern float D_0031D350[8]; // half a sine wave, the bend of a fence's grid
 
 #ifdef SKIP_ASM
@@ -66,7 +69,6 @@ extern cUnknown295E90 D_00295E90;
 
 INCLUDE_ASM("object/railmannode", _$_11cRollerNode);
 #ifdef SKIP_ASM
-// 71%: SSX Tricky's source, not yet checked against this game's assembly.
 cRollerNode::~cRollerNode()
 {
     D_002852F8.getGame()->getBroadPhase()->func_00132160(&Unknown2C0);
@@ -93,7 +95,7 @@ void cRollerNode::updateMOI()
 
 INCLUDE_ASM("object/railmannode", func_00125438__11cRollerNode);
 #ifdef SKIP_ASM
-// 45%: SSX Tricky's source, not yet checked against this game's assembly.
+// 34%: SSX Tricky's source, not yet checked against this game's assembly.
 // The pose of the instance: the body's, moved back by the offset of its centre (SSX 3's getBodyPose).
 tPose cRollerNode::func_00125438()
 {
@@ -117,7 +119,7 @@ void cRollerNode::expire(const bool runscript)
 
 INCLUDE_ASM("object/railmannode", update__11cRollerNode);
 #ifdef SKIP_ASM
-// 70%: SSX Tricky's source, not yet checked against this game's assembly.
+// 89%: SSX Tricky's source, not yet checked against this game's assembly.
 // It tumbles under gravity and drag until its smoothed energy runs low or its last hit is ten seconds ago; then it
 // stops and expires.
 void cRollerNode::update()
@@ -154,7 +156,6 @@ void cRollerNode::update()
 
 INCLUDE_ASM("object/railmannode", func_00125AC0__11cRollerNodeRC8t4Vector);
 #ifdef SKIP_ASM
-// 90%: the order of the loads at the broad phase call, as in __10cBoostNodeiP14cBxReplayFrame, and s0/s1 swapped.
 void cRollerNode::func_00125AC0(const t4Vector& offset)
 {
     func_0012F0D0(offset);
@@ -175,7 +176,7 @@ static inline t4Vector pushOffset(float overlap, const t4Vector& normal)
 
 INCLUDE_ASM("object/railmannode", func_00125B30__11cRollerNode);
 #ifdef SKIP_ASM
-// 73%: SSX Tricky's source, not yet checked against this game's assembly.
+// 89%: SSX Tricky's source, not yet checked against this game's assembly.
 // Pushes the node out of the terrain and the instances it overlaps, damps it and bounces it off them (SSX 3's
 // cRollerModifier::collide).
 void cRollerNode::func_00125B30()
@@ -222,7 +223,6 @@ void cRollerNode::func_00125B30()
 
 INCLUDE_ASM("object/railmannode", func_001260D0__11cRollerNodeP15cControllerNode);
 #ifdef SKIP_ASM
-// 83%: SSX Tricky's source, not yet checked against this game's assembly: retail copies the three vectors of the hit in another order.
 // Bounces off another instance, and tells its node about the hit if it can be set off.
 void cRollerNode::func_001260D0(cControllerNode* node)
 {
@@ -268,7 +268,7 @@ void cRollerNode::func_001261F8(cBoarder* rider)
 
 INCLUDE_ASM("object/railmannode", func_00126378__11cRollerNodeP11cRollerNode);
 #ifdef SKIP_ASM
-// 48%: SSX Tricky's source, not yet checked against this game's assembly.
+// 50%: SSX Tricky's source, not yet checked against this game's assembly.
 // Bounces off another roller node with half of both nodes' elasticity, and sets the other one off.
 void cRollerNode::func_00126378(cRollerNode* other)
 {
@@ -610,7 +610,6 @@ cBoostNode::cBoostNode(const int bucket, const int type, tInstanceRecord* inst, 
 
 INCLUDE_ASM("object/railmannode", __10cBoostNodeiP14cBxReplayFrame);
 #ifdef SKIP_ASM
-// 87%: only the last call's order: retail loads the game and the broad phase, then puts the box in the delay slot; ours puts the broad phase's load there. Same in every function that adds or removes its box; 20 forms of the expression (getters, locals, wrappers) give ours.
 cBoostNode::cBoostNode(const int bucket, cBxReplayFrame* data) : cControllerNode(bucket, data)
 {
     data->read(reinterpret_cast<char*>(static_cast<cBoostNodeState*>(this)), sizeof(cBoostNodeState));
@@ -623,7 +622,6 @@ cBoostNode::cBoostNode(const int bucket, cBxReplayFrame* data) : cControllerNode
 
 INCLUDE_ASM("object/railmannode", _$_10cBoostNode);
 #ifdef SKIP_ASM
-// 63%: SSX Tricky's source, not yet checked against this game's assembly.
 cBoostNode::~cBoostNode()
 {
     D_002852F8.getGame()->getBroadPhase()->func_00132160(&Unknown70);
@@ -733,7 +731,6 @@ cLapBoostNode::cLapBoostNode(const int bucket, tInstanceRecord* inst, tMakeLapBo
 
 INCLUDE_ASM("object/railmannode", __13cLapBoostNodeiP14cBxReplayFrame);
 #ifdef SKIP_ASM
-// 87%: SSX Tricky's source, not yet checked against this game's assembly.
 cLapBoostNode::cLapBoostNode(const int bucket, cBxReplayFrame* data) : cControllerNode(bucket, data)
 {
     data->read(reinterpret_cast<char*>(static_cast<cLapBoostNodeState*>(this)), sizeof(cLapBoostNodeState));
@@ -746,7 +743,6 @@ cLapBoostNode::cLapBoostNode(const int bucket, cBxReplayFrame* data) : cControll
 
 INCLUDE_ASM("object/railmannode", _$_13cLapBoostNode);
 #ifdef SKIP_ASM
-// 63%: SSX Tricky's source, not yet checked against this game's assembly.
 cLapBoostNode::~cLapBoostNode()
 {
     D_002852F8.getGame()->getBroadPhase()->func_00132160(&Unknown70);
@@ -870,7 +866,6 @@ cRandomBoostNode::cRandomBoostNode(const int bucket, cBxReplayFrame* data) : cBo
 
 INCLUDE_ASM("object/railmannode", applyBoost__16cRandomBoostNodeP8cBoarder);
 #ifdef SKIP_ASM
-// 90%: SSX Tricky's source, not yet checked against this game's assembly.
 // Pushes a rider along a direction of its own: one picked at random between the node's two when it first gets here.
 void cRandomBoostNode::applyBoost(cBoarder* rider)
 {
@@ -912,7 +907,6 @@ void cRandomBoostNode::boostStart()
 
 INCLUDE_ASM("object/railmannode", boostEnd__16cRandomBoostNode);
 #ifdef SKIP_ASM
-// 3%: SSX Tricky's source, not yet checked against this game's assembly.
 void cRandomBoostNode::boostEnd()
 {
     if (Time <= 0) {
@@ -939,7 +933,6 @@ void cRandomBoostNode::writeToReplayFrame(cBxReplayFrame* data)
 
 INCLUDE_ASM("object/railmannode", __11cZBoostNodeiP15tInstanceRecordP15tMakeZBoostData);
 #ifdef SKIP_ASM
-// 82%: SSX Tricky's source, not yet checked against this game's assembly.
 cZBoostNode::cZBoostNode(const int bucket, tInstanceRecord* inst, tMakeZBoostData* data) : cControllerNode(bucket, 0x12, inst)
 {
     StateUnknown10 = t4Vector(data->BoostX, data->BoostY, data->BoostZ, 0.0f);
@@ -955,7 +948,6 @@ cZBoostNode::cZBoostNode(const int bucket, tInstanceRecord* inst, tMakeZBoostDat
 
 INCLUDE_ASM("object/railmannode", __11cZBoostNodeiP14cBxReplayFrame);
 #ifdef SKIP_ASM
-// 87%: SSX Tricky's source, not yet checked against this game's assembly.
 cZBoostNode::cZBoostNode(const int bucket, cBxReplayFrame* data) : cControllerNode(bucket, data)
 {
     data->read(reinterpret_cast<char*>(static_cast<cZBoostNodeState*>(this)), sizeof(cZBoostNodeState));
@@ -968,7 +960,6 @@ cZBoostNode::cZBoostNode(const int bucket, cBxReplayFrame* data) : cControllerNo
 
 INCLUDE_ASM("object/railmannode", _$_11cZBoostNode);
 #ifdef SKIP_ASM
-// 63%: SSX Tricky's source, not yet checked against this game's assembly.
 cZBoostNode::~cZBoostNode()
 {
     D_002852F8.getGame()->getBroadPhase()->func_00132160(&Unknown70);
@@ -977,7 +968,7 @@ cZBoostNode::~cZBoostNode()
 
 INCLUDE_ASM("object/railmannode", update__11cZBoostNode);
 #ifdef SKIP_ASM
-// 76%: SSX Tricky's source, not yet checked against this game's assembly.
+// 96%: retail loads 0.0f again inside the first loop; ours keeps it in $f20 across both loops. Loop forms and the pair accessor in line were tried.
 // Lifts the riders that touch it to its height, then pushes them along until they are above it. Expires when nobody
 // is being lifted.
 void cZBoostNode::update()
@@ -1045,6 +1036,7 @@ void cZBoostNode::writeToReplayFrame(cBxReplayFrame* data)
 
 INCLUDE_ASM("object/railmannode", __13cUVScrollNodeiiP15tInstanceRecordP17tMakeUVScrollData);
 #ifdef SKIP_ASM
+// 88%: same instructions; the stores to 0x44, 0x48 and 0x60 and two loads from the data come in another order.
 cUVScrollNode::cUVScrollNode(const int bucket, const int type, tInstanceRecord* inst, tMakeUVScrollData* data)
     : cControllerNode(bucket, type, inst)
 {
@@ -1076,6 +1068,7 @@ cUVScrollNode::cUVScrollNode(const int bucket, cBxReplayFrame* data) : cControll
 
 INCLUDE_ASM("object/railmannode", func_00128870__13cUVScrollNode);
 #ifdef SKIP_ASM
+// 44%: same instructions in another order: retail reads the model's mesh count between the four copies from the data.
 // Takes the scroll and the times from the script data, and the count of the model's meshes.
 void cUVScrollNode::func_00128870()
 {
@@ -1091,6 +1084,7 @@ void cUVScrollNode::func_00128870()
 
 INCLUDE_ASM("object/railmannode", update__13cUVScrollNode);
 #ifdef SKIP_ASM
+// 98%: ours reads the flag at 0x48 once more after the turn-round, and two branches are not the likely form.
 // Scrolls the texture for TimeOn seconds and rests for TimeOff. Types 1 and 2 turn round each time; type 1 also
 // speeds up and slows down.
 void cUVScrollNode::update()
@@ -1156,6 +1150,7 @@ void cUVScrollNode::update()
 
 INCLUDE_ASM("object/railmannode", func_00186DC8__13cUVScrollNode);
 #ifdef SKIP_ASM
+// 75%: the order of the box's corners against the model lookup, and the registers of the loop counters.
 // Draws the instance with its scrolled UVs. Out of view it writes the offsets into the model's packets instead.
 void cUVScrollNode::func_00186DC8()
 {
@@ -1189,6 +1184,7 @@ void cUVScrollNode::func_00186DC8()
 
 INCLUDE_ASM("object/railmannode", func_00128E08__13cUVScrollNodePii);
 #ifdef SKIP_ASM
+// 97%: the loop's copy of the mesh count is in another register ($t0 in retail).
 // Draws the instance with only the listed meshes scrolled (the list is in rising order).
 void cUVScrollNode::func_00128E08(int* meshes, int count)
 {
@@ -1283,6 +1279,7 @@ cTexFlip::cTexFlip()
 
 INCLUDE_ASM("object/railmannode", func_00129170__8cTexFlipP15tInstanceRecordi);
 #ifdef SKIP_ASM
+// 78%: retail walks the model's mesh pointers with a pointer of its own and keeps texIndex on the stack; ours indexes and keeps it in a register.
 // Finds the materials of the instance's model that flip, four at most, and picks the texture.
 void cTexFlip::func_00129170(tInstanceRecord* inst, int texIndex)
 {
@@ -1313,6 +1310,7 @@ void cTexFlip::func_00129170(tInstanceRecord* inst, int texIndex)
 
 INCLUDE_ASM("object/railmannode", func_00129308__8cTexFlipPiT1);
 #ifdef SKIP_ASM
+// 90%: the registers of the loop counter and the count found are swapped.
 // Lists the meshes of the instance's model whose material flips, nine at most.
 void cTexFlip::func_00129308(int* meshes, int* count)
 {
@@ -1354,6 +1352,7 @@ void cTexFlip::func_001293C8(int index)
 
 INCLUDE_ASM("object/railmannode", func_00129498__8cTexFlipPi);
 #ifdef SKIP_ASM
+// 98%: the registers of the first loop's counter and pointer are swapped.
 // Gives the materials the flip's texture; saved gets the textures they had.
 void cTexFlip::func_00129498(int* saved)
 {
@@ -1379,6 +1378,7 @@ void cTexFlip::func_00129510(int* saved)
 
 INCLUDE_ASM("object/railmannode", func_00129548__8cTexFlip);
 #ifdef SKIP_ASM
+// 64%: the manager's address and the box's second corner are set up in another order.
 // Draws the instance with the flip's texture, if it is in view.
 void cTexFlip::func_00129548()
 {
@@ -1412,6 +1412,7 @@ void cTexFlip::func_001295F8()
 
 INCLUDE_ASM("object/railmannode", __12cTexFlipNodeiP15tInstanceRecordP16tMakeTexFlipData);
 #ifdef SKIP_ASM
+// 99%: only the register that holds 0x3F800000 in the random number ($a0 in retail, $a1 in ours).
 cTexFlipNode::cTexFlipNode(const int bucket, tInstanceRecord* inst, tMakeTexFlipData* data)
     : cControllerNode(bucket, 0xB, inst)
 {
@@ -1518,7 +1519,6 @@ void cTexFlipNode::signal(int signal, float arg)
 
 INCLUDE_ASM("object/railmannode", writeToReplayFrame__12cTexFlipNodeP14cBxReplayFrame);
 #ifdef SKIP_ASM
-// 95%: SSX Tricky's source: this game's cTexFlipNodeState is 0x20 bytes (Tricky 0x2C).
 void cTexFlipNode::writeToReplayFrame(cBxReplayFrame* data)
 {
     cControllerNode::writeToReplayFrame(data);
@@ -1531,6 +1531,7 @@ void cTexFlipNode::writeToReplayFrame(cBxReplayFrame* data)
 
 INCLUDE_ASM("object/railmannode", __10cFenceNodeiP15tInstanceRecordP14tMakeFenceDataPC12tCollideInfo);
 #ifdef SKIP_ASM
+// 95%: retail loads the hit's speed in the delay slot of the test of the mesh; ours loads it after the dot product.
 // A hit makes it: the force is the hit's speed along the mesh's normal (or the hit's own normal without a mesh), and
 // both neighbours are set off at once.
 cFenceNode::cFenceNode(const int bucket, tInstanceRecord* inst, tMakeFenceData* data, const tCollideInfo* collide)
@@ -1832,7 +1833,7 @@ void cFenceNode::writeToReplayFrame(cBxReplayFrame* data)
 
 INCLUDE_ASM("object/railmannode", __9cFlagNodeiP15tInstanceRecordP13tMakeFlagData);
 #ifdef SKIP_ASM
-// 28%: SSX Tricky's source, not yet checked against this game's assembly.
+// 35%: SSX Tricky's source. This game's constructor also picks random values where the script gives -1 and scales them by the model (0x12ABB8-0x12AD24): not written yet.
 cFlagNode::cFlagNode(const int bucket, tInstanceRecord* inst, tMakeFlagData* data) : cControllerNode(bucket, 0xD, inst)
 {
     FlagData = data;
@@ -2033,7 +2034,7 @@ void cCrackedNode::writeToReplayFrame(cBxReplayFrame* data)
 
 INCLUDE_ASM("object/railmannode", __13cCrowdBoxNodeiP15tInstanceRecordP17tMakeCrowdBoxData);
 #ifdef SKIP_ASM
-// 46%: SSX Tricky's source, not yet checked against this game's assembly.
+// 46%: SSX Tricky's source: this game's cCrowdBoxNode is another implementation (17 functions) and is not decompiled yet.
 cCrowdBoxNode::cCrowdBoxNode(const int bucket, tInstanceRecord* inst, tMakeCrowdBoxData* data)
     : cControllerNode(bucket, 0x11, inst)
 {
@@ -2047,7 +2048,7 @@ cCrowdBoxNode::cCrowdBoxNode(const int bucket, tInstanceRecord* inst, tMakeCrowd
 
 INCLUDE_ASM("object/railmannode", __13cCrowdBoxNodeiP14cBxReplayFrame);
 #ifdef SKIP_ASM
-// 24%: SSX Tricky's source, not yet checked against this game's assembly.
+// 24%: SSX Tricky's source: this game's cCrowdBoxNode is another implementation (17 functions) and is not decompiled yet.
 cCrowdBoxNode::cCrowdBoxNode(const int bucket, cBxReplayFrame* data) : cControllerNode(bucket, data)
 {
     data->read(reinterpret_cast<char*>(static_cast<cCrowdBoxNodeState*>(this)), sizeof(cCrowdBoxNodeState));
@@ -2060,7 +2061,7 @@ INCLUDE_ASM("object/railmannode", func_0012BA80);
 
 INCLUDE_ASM("object/railmannode", update__13cCrowdBoxNode);
 #ifdef SKIP_ASM
-// 0%: SSX Tricky's source, not yet checked against this game's assembly.
+// 0%: SSX Tricky's source: this game's cCrowdBoxNode is another implementation (17 functions) and is not decompiled yet.
 // Every fifth tick, sets how lively the crowd is by the riders near it, and changes its pictures.
 void cCrowdBoxNode::update()
 {
@@ -2102,7 +2103,7 @@ INCLUDE_ASM("object/railmannode", func_0012C580);
 
 INCLUDE_ASM("object/railmannode", func_00186DC8__13cCrowdBoxNode);
 #ifdef SKIP_ASM
-// 29%: SSX Tricky's source, not yet checked against this game's assembly.
+// 29%: SSX Tricky's source: this game's cCrowdBoxNode is another implementation (17 functions) and is not decompiled yet.
 // Draws the crowd when it is in view.
 void cCrowdBoxNode::func_00186DC8()
 {
@@ -2123,7 +2124,7 @@ INCLUDE_ASM("object/railmannode", func_0012CBC8);
 
 INCLUDE_ASM("object/railmannode", writeToReplayFrame__13cCrowdBoxNodeP14cBxReplayFrame);
 #ifdef SKIP_ASM
-// 24%: SSX Tricky's source, not yet checked against this game's assembly.
+// 24%: SSX Tricky's source: this game's cCrowdBoxNode is another implementation (17 functions) and is not decompiled yet.
 void cCrowdBoxNode::writeToReplayFrame(cBxReplayFrame* data)
 {
     cControllerNode::writeToReplayFrame(data);
@@ -2136,11 +2137,12 @@ void cCrowdBoxNode::writeToReplayFrame(cBxReplayFrame* data)
 
 INCLUDE_ASM("object/railmannode", __20cUVScrollTexFlipNodeiP15tInstanceRecordP24tMakeUVScrollTexFlipData);
 #ifdef SKIP_ASM
+// 98%: the order of the first loads from the data, and the register that holds 0x3F800000 in the random number.
 cUVScrollTexFlipNode::cUVScrollTexFlipNode(const int bucket, tInstanceRecord* inst, tMakeUVScrollTexFlipData* data)
     : cUVScrollNode(bucket, 0x13, inst, data)
 {
-    StateFlipTime = 0;
     StateFlipRate = data->Unknown28 * (1.0f / 60.0f);
+    StateFlipTime = 0;
     if (data->StartId < StateFlipTime) {
         StateFlipTexture = EA::Math::floatToInt(EA::Math::fCeil(frand(StateFlipTime, StateFlipTime + 7.0f)));
     } else {
@@ -2229,7 +2231,6 @@ void cUVScrollTexFlipNode::signal(int signal, float arg)
 
 INCLUDE_ASM("object/railmannode", writeToReplayFrame__20cUVScrollTexFlipNodeP14cBxReplayFrame);
 #ifdef SKIP_ASM
-// 95%: SSX Tricky's source: this game's cUVScrollTexFlipNodeState is 0x18 bytes (Tricky 0x24).
 void cUVScrollTexFlipNode::writeToReplayFrame(cBxReplayFrame* data)
 {
     cUVScrollNode::writeToReplayFrame(data);
@@ -2329,7 +2330,7 @@ cMeshAnimNode::cMeshAnimNode(const int bucket, cBxReplayFrame* data) : cControll
 
 INCLUDE_ASM("object/railmannode", init__13cMeshAnimNode);
 #ifdef SKIP_ASM
-// 63%: SSX Tricky's source, not yet checked against this game's assembly.
+// 65%: SSX Tricky's source, not yet checked against this game's assembly.
 // Gives each mesh a random spin (rate and unit axis) and a velocity: the initial velocity per tick plus a random
 // spread of up to Disperse per second (x and y in either direction).
 void cMeshAnimNode::init()
@@ -2384,27 +2385,25 @@ void cMeshAnimNode::update()
 }
 #endif
 
-INCLUDE_ASM("object/railmannode", func_0012DEA0);
+INCLUDE_ASM("object/railmannode", expire__13cMeshAnimNodeb);
+#ifdef SKIP_ASM
+void cMeshAnimNode::expire(const bool runscript)
+{
+    func_001223F0();
+}
+#endif
 
 INCLUDE_ASM("object/railmannode", loseFocus__13cMeshAnimNode);
 #ifdef SKIP_ASM
-// 0%: SSX Tricky's source, not yet checked against this game's assembly.
 void cMeshAnimNode::loseFocus()
 {
-    if (Type == 1) {
-        Instance->m_iFlags &= 0xFFFF0100;
-        Instance->m_iFlags |= Instance->m_iFlags >> 16;
-        Instance->m_iFlags |= 2;
-        delete this;
-    } else {
-        func_001223F0();
-    }
+    func_001223F0();
 }
 #endif
 
 INCLUDE_ASM("object/railmannode", func_00186DC8__13cMeshAnimNode);
 #ifdef SKIP_ASM
-// 26%: , see doc/problematic_functions.md
+// 23%: SSX Tricky's source, not yet checked against this game's assembly.
 // Draws each mesh at its own place and rotation, lit by the course's lights unless the model has its own.
 void cMeshAnimNode::func_00186DC8()
 {
@@ -2458,7 +2457,6 @@ void cMeshAnimNode::writeToReplayFrame(cBxReplayFrame* data)
 
 INCLUDE_ASM("object/railmannode", __17cTrickTriggerNodeiP15tInstanceRecordP21tMakeTrickTriggerDataP8cBoarder);
 #ifdef SKIP_ASM
-// 86%: cBoarder is SSX Tricky's layout (0x390 and 0x83D0+0x70 here for 0x460 and 0x5910); then the call order of __10cBoostNodeiP14cBxReplayFrame.
 cTrickTriggerNode::cTrickTriggerNode(const int bucket, tInstanceRecord* inst, tMakeTrickTriggerData* data,
                                      cBoarder* rider)
     : cControllerNode(bucket, 0x15, inst)
@@ -2478,7 +2476,6 @@ cTrickTriggerNode::cTrickTriggerNode(const int bucket, tInstanceRecord* inst, tM
 
 INCLUDE_ASM("object/railmannode", __17cTrickTriggerNodeiP14cBxReplayFrame);
 #ifdef SKIP_ASM
-// 86%: the order of the argument loads at the two calls through the application object, as in __10cBoostNodeiP14cBxReplayFrame.
 cTrickTriggerNode::cTrickTriggerNode(const int bucket, cBxReplayFrame* data) : cControllerNode(bucket, data)
 {
     data->read(reinterpret_cast<char*>(static_cast<cTrickTriggerNodeState*>(this)), sizeof(cTrickTriggerNodeState));
@@ -2492,7 +2489,6 @@ cTrickTriggerNode::cTrickTriggerNode(const int bucket, cBxReplayFrame* data) : c
 
 INCLUDE_ASM("object/railmannode", _$_17cTrickTriggerNode);
 #ifdef SKIP_ASM
-// 63%: SSX Tricky's source, not yet checked against this game's assembly.
 cTrickTriggerNode::~cTrickTriggerNode()
 {
     D_002852F8.getGame()->getBroadPhase()->func_00132160(&Unknown50);
@@ -2501,7 +2497,6 @@ cTrickTriggerNode::~cTrickTriggerNode()
 
 INCLUDE_ASM("object/railmannode", update__17cTrickTriggerNode);
 #ifdef SKIP_ASM
-// 90%: SSX Tricky's source: the node type is 0x1A here (0x3EF), the rider state 0x868 (0x82C), cBoarder's offsets differ, and the pair's other box is read inline.
 // Runs the instance's script once the rider has scored enough inside the box, and expires when the rider leaves it.
 void cTrickTriggerNode::update()
 {
@@ -2694,12 +2689,8 @@ INCLUDE_ASM("object/railmannode", _GLOBAL_$I$_$_11cRollerNode);
 
 INCLUDE_ASM("object/railmannode", _$_13cMeshAnimNode);
 #ifdef SKIP_ASM
-// 0%: SSX Tricky's source, not yet checked against this game's assembly.
 cMeshAnimNode::~cMeshAnimNode()
 {
-    if (Unknown6C0) {
-        delete[] Unknown6C0;
-    }
 }
 #endif
 
@@ -2726,7 +2717,6 @@ cCrackedNode::~cCrackedNode()
 
 INCLUDE_ASM("object/railmannode", _$_20cUVScrollTexFlipNode);
 #ifdef SKIP_ASM
-// 96%: only offsets: cUVScrollTexFlipNodeState is 0x18 bytes in this game.
 cUVScrollTexFlipNode::~cUVScrollTexFlipNode()
 {
 }
@@ -2734,7 +2724,6 @@ cUVScrollTexFlipNode::~cUVScrollTexFlipNode()
 
 INCLUDE_ASM("object/railmannode", _$_12cTexFlipNode);
 #ifdef SKIP_ASM
-// 95%: only the flip's offset (0x4C here): cTexFlipNodeState is 0x20 bytes in this game.
 cTexFlipNode::~cTexFlipNode()
 {
 }
@@ -2839,11 +2828,34 @@ void cRollerNode::loseFocus()
 #endif
 
 
-INCLUDE_ASM("object/railmannode", func_0012F0C8);
+INCLUDE_ASM("object/railmannode", func_0012F0C8__14cBroadPhaseBoxP6t4vect);
+#ifdef SKIP_ASM
+// This file's copy of a function in line: gives the box the two corners of an array.
+void cBroadPhaseBox::func_0012F0C8(t4vect* box)
+{
+    func_00132F10(&box[0], &box[1]);
+}
+#endif
 
 INCLUDE_ASM("object/railmannode", func_0012F0D0__10cRigidBodyRC8t4Vector);
+#ifdef SKIP_ASM
+void cRigidBody::func_0012F0D0(const t4Vector& offset)
+{
+    func_0012F1F8(Pose.P, offset);
+}
+#endif
 
-INCLUDE_ASM("object/railmannode", func_0012F0D8);
+INCLUDE_ASM("object/railmannode", func_0012F0D8__15cBroadPhasePairP14cBroadPhaseBox);
+#ifdef SKIP_ASM
+// 98%: retail has the index in $a2, ours in $a1.
+// This file's copy of cBroadPhasePair::func_00111098, which the calls go to.
+int cBroadPhasePair::func_0012F0D8(cBroadPhaseBox* box)
+{
+    int index = Boxes[1] == box;
+    ASSERT(Boxes[index] != 0);
+    return index;
+}
+#endif
 
 INCLUDE_ASM("object/railmannode", func_0012F0F8__FRC5tquatT0);
 #ifdef SKIP_ASM
@@ -2857,7 +2869,6 @@ tquat func_0012F0F8(const tquat& a, const tquat& b)
 
 INCLUDE_ASM("object/railmannode", func_0012F1C8__FRC8t4Vectorf);
 #ifdef SKIP_ASM
-// 75%: SSX Tricky's source, not yet checked against this game's assembly.
 t4Vector func_0012F1C8(const t4Vector& a, float scale)
 {
     return a * scale;
@@ -2865,8 +2876,29 @@ t4Vector func_0012F1C8(const t4Vector& a, float scale)
 #endif
 
 INCLUDE_ASM("object/railmannode", func_0012F1F8__FR8t4VectorRC8t4Vector);
+#ifdef SKIP_ASM
+// Adds a direction to a vector.
+void func_0012F1F8(t4Vector& a, const t4Vector& b)
+{
+    ASSERT(b.w() == 0.0f);
+    func_0012F278(a, b);
+}
+#endif
 
-INCLUDE_ASM("object/railmannode", func_0012F210);
+INCLUDE_ASM("object/railmannode", func_0012F210__FPv);
+#ifdef SKIP_ASM
+// This file's copy of the game's free: back to the pool the block lies in, or to REAL.
+void func_0012F210(void* block)
+{
+    if (isInPool(&D_00298590, block)) {
+        func_002108C0(&D_00298590, block);
+    } else if (isInPool(&D_0028AC20, block)) {
+        func_002108C0(&D_0028AC20, block);
+    } else {
+        REAL__MEM_free(block);
+    }
+}
+#endif
 
 INCLUDE_ASM("object/railmannode", func_0012F278__FR8t4VectorRC8t4Vector);
 #ifdef SKIP_ASM

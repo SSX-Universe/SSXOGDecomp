@@ -30,6 +30,7 @@ struct tBroadPhaseEdge {
 class cBroadPhasePair {
 public:
     int func_00111098(cBroadPhaseBox* box); // 1 if the box is the second one
+    int func_0012F0D8(cBroadPhaseBox* box); // object/railmannode's copy of it
     int getIndex(cBroadPhaseBox* box) { return Boxes[1] == box; }
     // Descriptive name: the pair's other box. Its users in this game check that the box is one of the pair's first.
     cBroadPhaseBox* getOtherChecked(cBroadPhaseBox* box)
@@ -57,6 +58,8 @@ public:
     // Points the six edges at the instance's bounding box min and max.
     void func_00132F40(const t3vect* min, const t3vect* max);
     void func_00123098(t4vect* box); // in ai/boarder
+    void func_0012F0C8(t4vect* box); // object/railmannode's copy: func_00132F10 with the array's two corners
+    void func_00132F10(const t4vect* min, const t4vect* max); // as func_00132F40, from two t4vects (a guess)
     void func_00150848(); // sorts its pairs by the sort index of the other box's node
 
     void setOwner(cBxSortObjNode* node) { Owner = node; }

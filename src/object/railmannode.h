@@ -148,7 +148,7 @@ struct tCollideInfo {
     /* 0x30 */ float Vel;
 };
 
-t4Vector& func_0012F1F8(t4Vector& a, const t4Vector& b); // a += b, out of line
+void func_0012F1F8(t4Vector& a, const t4Vector& b); // a += b for a direction, out of line
 
 inline t4Vector operator-(const t4Vector& a) { return -1.0f * a; } // SSX 3's
 
@@ -858,6 +858,7 @@ public:
     virtual void update();
     virtual void func_00186DC8(); // SSX 3's render
     void loseFocus();
+    void expire(const bool runscript);
     void writeToReplayFrame(cBxReplayFrame* data);
     void init();
 
