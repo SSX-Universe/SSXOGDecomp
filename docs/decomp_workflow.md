@@ -27,15 +27,22 @@ All commands run inside WSL from the repo root, with `. venv/bin/activate`.
 | `scripts/verify_build.sh` | The same, then compares `out/SLUS_200.95` with `disc/SLUS_200.95` and prints `IDENTICAL`. |
 | `python3 scripts/rename_symbol.py <address> <name> ...` | Renames functions in `symbol_addrs.txt` (or adds them) and updates the matching `INCLUDE_ASM` lines in `src/`. |
 | `python3 scripts/sort_symbols.py` | Sorts `config/symbol_addrs.txt` by address (the pre-commit hook checks it). |
-| `python3 scripts/check_func.py <unit> <mangled symbol>` | Rebuilds one unit and diffs one function with objdiff. Prints `MATCH`, or a side-by-side listing with the differing rows marked `!!`. `--unit <unit>` prints one line per decompiled function. |
+| `python3 scripts/check_func.py <unit> <mangled symbol>` | Rebuilds one unit and diffs one function with objdiff. Prints `MATCH`, or a side-by-side listing with the differing rows marked `!!`. `--unit <unit>` prints one line per decompiled function. The rules for `MATCH` are in `scripts/match_rules.py`. |
+| `python3 scripts/matching_report.py [--no-build] [--check]` | Writes `MATCHING.md` (a row per function) and `docs/progress.svg`, judged by the same code as `check_func.py --unit`. The pre-commit hook runs it on main; on `agent/*` branches it doesn't run. |
+| `python3 scripts/progress.py [--units] [--no-build]` | Prints the same totals without writing anything. |
 | `python3 scripts/check_strings.py [unit ...]` | Compares string literals, float constants and member-function pointers of decompiled functions with retail's (objdiff doesn't compare data bytes). |
+| `python3 scripts/match_tricky.py` | Pairs this game's functions with Tricky's by masked code; writes `docs/evidence/og_vs_tricky_exact.tsv`. |
+| `python3 scripts/unit_bounds.py <tricky unit>` | Shows where a Tricky unit's first and last functions fall in this game, to choose a new unit's bounds. |
+| `python3 scripts/align_tricky_unit.py <unit> [--offsets]` | Pairs a split unit's functions with Tricky's by opcode sequence and writes a `--map` file; `--offsets` lists the member offsets that differ. |
+| `python3 scripts/port_tricky_unit.py <unit> [--map FILE]` | Starts a unit from Tricky's source. It rewrites the `.cpp`: run it before any hand edit. |
+| `python3 scripts/names_from_diffs.py <unit> [--apply]` | Names callees and data from the diffs of near-matches. It never puts a mangled name over a C name, and warns about other units that use a symbol it renames (fix those by hand). |
 | `python3 scripts/find_candidates.py [max_insns] [path filter]` | Lists named functions in `src/` that have no C++ yet, smallest first. |
 | `python3 scripts/vtable_slots.py <class\|0xVTABLE>` | Prints a retail vtable's slots in order, named from `symbol_addrs.txt`. |
 | `asm/nonmatchings/<unit>/<symbol>.s` | The retail assembly of a function. Splat writes it only for functions listed in a source file's `INCLUDE_ASM` lines. |
 | `docs/evidence/*.tsv` | Function pairs matched against SSX Tricky and SSX 3: name leads ([name_sources.md](name_sources.md)). |
 
-The scripts in the table were copied from SSX 3 and have not been run in this project yet (there is nothing
-to run them on). Expect to fix paths and assumptions the first time; see [manager_brief.md](manager_brief.md).
+Each script's docstring has its full usage. `check_strings.py`, `rename_symbol.py`, `find_candidates.py` and
+`vtable_slots.py` are SSX 3 copies: if one of their assumptions doesn't hold here, fix the script.
 
 ## Procedure
 

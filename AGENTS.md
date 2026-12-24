@@ -28,7 +28,7 @@ wins, is in [docs/name_sources.md](docs/name_sources.md).
 | `config/lib_symbol_addrs.txt` | The same for prebuilt library code (Sony SDK, libc, libgcc). |
 | `configure.py` | Runs splat and writes `build.ninja`. `-a` builds everything incrementally, `-o` objects only (`obj/target` = retail asm, `obj/current` = your C++) for objdiff, `-c` cleans first. |
 | `asm/` | Splat output (generated, git-ignored). `asm/nonmatchings/<unit>/<func>.s` holds the retail asm of each stub. |
-| `scripts/` | Tools. Most were copied from SSX 3 and have not been run here yet (see the manager brief). |
+| `scripts/` | Build, checking, reporting and naming tools ([docs/decomp_workflow.md](docs/decomp_workflow.md), "Tools"). Some SSX 3 copies are still unused here. |
 | `docs/notes/` | Notes on what functions, globals and objects do. These are leads, not truth. |
 | `docs/evidence/` | Match lists against the other SSX games, used as name leads. |
 | [SSX-Library](https://github.com/GlitcherOG/SSX-Library) | External C# library that reads and writes the SSX games' file formats. Use it to name file-related code: loaders, parsers, chunk and record structs and their fields. Check field order and sizes against the PS2 asm. |
@@ -87,8 +87,8 @@ Either way the `INCLUDE_ASM` line stays, so the linked build keeps matching.
 
 1. Settle the compiler and flags ([docs/notes/compiler_versions.md](docs/notes/compiler_versions.md)). Done for game code, 2026-12-24.
 2. Split `.text` into translation units and mark the prebuilt libraries (Sony SDK, libc, libgcc) as `asm`.
-3. Port the SSX 3 tooling this needs: `matching_report.py` (MATCHING.md and the progress graphic), the task
-   server, the naming scripts.
+3. Port the SSX 3 tooling this needs: the task server and the remaining naming scripts (`matching_report.py`
+   and `progress.py` are ported).
 4. Bring names over from the sources in [docs/name_sources.md](docs/name_sources.md).
 5. Decompile, the SSX 3 way.
 6. Other versions of the game, from the same source tree with `--version`, after NTSC-U.
