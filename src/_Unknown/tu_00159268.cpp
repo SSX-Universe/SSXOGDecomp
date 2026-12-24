@@ -45,6 +45,34 @@ extern tRiderDef D_0027C380[];
 extern tAIUnknownRoster D_0027B810;
 
 
+// A piece of news for the results screens (D_0027E9A8; descriptive names).
+struct tNews {
+    /* 0x0 */ int Player;
+    /* 0x4 */ int Type;
+    /* 0x8 */ int Value;
+};
+extern tNews D_0027E9A8[];
+
+static inline void addNews(int player, int type, int value)
+{
+    int index = D_002C4694++;
+    D_0027E9A8[index].Player = player;
+    D_0027E9A8[index].Type = type;
+    D_0027E9A8[index].Value = value;
+}
+
+// The items a gold medal unlocks, in order (descriptive names).
+struct tUnlockList {
+    int Items[8];
+};
+extern tUnlockList D_002AF8A0;
+
+// The bit sets of what a rider has done (main/gamedata's tRiderDoneSet).
+struct tRiderDoneSet;
+extern "C" int func_00154B78(const tRiderDoneSet* set, int id);
+extern tBoardDef D_0027E0C0[];
+extern tRiderCourseDefs D_0027C920[];
+
 extern tUnknownKey D_0027EC00[][6];
 int func_0015A6B0(tAIUnknown320C* self);
 int func_0015A498(tAIUnknown320C* self);
@@ -341,6 +369,184 @@ int tAIUnknown320C::func_00159938()
 #endif
 
 INCLUDE_ASM("_Unknown/tu_00159268", func_001599D8);
+#ifdef SKIP_ASM
+// Records what the race or heat just won: news entries for the trick goals, the next venue, the outfits, boards and
+// levels that the money reaches, and the mode's unlocks.
+// 75.01%: registers, the news entries' addressing and the venue's outfit byte
+extern "C" void func_001599D8(tAIUnknown320C* self, int before, int after, int medal)
+{
+    ASSERT(after >= before);
+    if (medal != 3) {
+        addNews(self->Slot->Index, 8, medal);
+    }
+    int player;
+    for (player = 0; player < 4; player++) {
+        if (D_0027A598.func_00152EE8(player)) {
+            tRiderCareer* career = D_0027A598.func_00154B40(player);
+            tRiderDoneSet* done = reinterpret_cast<tRiderDoneSet*>(&career->Unknown18);
+            int count = 0;
+            if (func_00154B78(done, 0)) {
+                if (!(career->Unknown60 & 4)) {
+                    addNews(player, 5, 2);
+                }
+                count = 1;
+            }
+            if (func_00154B78(done, 1)) {
+                if (!(career->Unknown60 & 8)) {
+                    addNews(player, 5, 3);
+                }
+                count++;
+            }
+            if (func_00154B78(done, 2)) {
+                count++;
+                if (count == 3 && !career->Unknown2C) {
+                    addNews(player, 9, D_0027A598.func_00154C60(player));
+                }
+            }
+            int value = D_0027A598.func_00154AB0(player);
+            if (value > 0) {
+                addNews(player, 10, value);
+            }
+        }
+    }
+    for (player = 0; player < 4; player++) {
+        if (D_0027A598.func_00152EE8(player)) {
+            tRiderCareer* career = D_0027A598.func_00154B40(player);
+            tRiderDoneSet* done = reinterpret_cast<tRiderDoneSet*>(&career->Unknown18);
+            int count = 0;
+            if (func_00154B78(done, 0)) {
+                if (!(career->Unknown60 & 4)) {
+                    career->Unknown60 |= 4;
+                }
+                count = 1;
+            }
+            if (func_00154B78(done, 1)) {
+                if (!(career->Unknown60 & 8)) {
+                    career->Unknown60 |= 8;
+                }
+                count++;
+            }
+            if (func_00154B78(done, 2)) {
+                count++;
+                if (count == 3) {
+                    career->Unknown2C = 1;
+                }
+            }
+        }
+    }
+    if (before == after) {
+        return;
+    }
+    int rider = self->Slot->Record->Rider;
+    int mode = self->Race->Mode;
+    int track = self->Race->Track;
+    if (mode == 4) {
+        int index;
+        func_00159298(track, &index);
+        if (index < 5) {
+            int next = D_0027E888[index + 1].Track;
+            int* unlocked = reinterpret_cast<int*>(self->Options);
+            if (!((unlocked[0] >> next) & 1)) {
+                unlocked[0] |= 1 << next;
+                addNews(self->Slot->Index, 2, next);
+            }
+            tRiderCareer* career = self->Slot->Career;
+            if (!career->Unknown30[next].C) {
+                career->Unknown30[next].C = 1;
+                addNews(self->Slot->Index, 1, next);
+            }
+        }
+    } else {
+        int index;
+        func_001592E0(track, &index);
+        if (index < 5) {
+            int next = D_0027E918[index + 1].Track;
+            int* unlocked = reinterpret_cast<int*>(self->Options);
+            if (!((unlocked[0] >> next) & 1)) {
+                unlocked[0] |= 1 << next;
+                addNews(self->Slot->Index, 2, next);
+            }
+            tRiderCareer* career = self->Slot->Career;
+            if (!career->Unknown30[next].D) {
+                career->Unknown30[next].D = 1;
+                addNews(self->Slot->Index, 0, next);
+            }
+        }
+    }
+    tRiderSlot* slot = self->Slot;
+    if (!slot->Career->Unknown30[D_0027E888[5].Track].B &&
+        !slot->Career->Unknown30[D_0027E918[5].Track].A) {
+        int* unlocked = reinterpret_cast<int*>(self->Options);
+        if (!((unlocked[0] >> 9) & 1)) {
+            unlocked[0] |= 0x200;
+            addNews(slot->Index, 2, 9);
+            D_002C4690 = 1;
+        }
+    }
+    if (medal == 0) {
+        tUnlockList list = D_002AF8A0;
+        int* unlocked = reinterpret_cast<int*>(self->Options);
+        for (int i = 0; i < 8; i++) {
+            int item = list.Items[i];
+            if (!((unlocked[1] >> item) & 1)) {
+                unlocked[1] |= 1 << item;
+                addNews(slot->Index, 3, item);
+                break;
+            }
+        }
+    }
+    int k;
+    for (k = 0; k < 11; k++) {
+        if (after >= D_0027C920[rider].Courses[k].Unknown00[3]) {
+            tRiderCareer* career = slot->Career;
+            if (!((career->Unknown5C >> k) & 1)) {
+                career->Unknown5C |= 1 << k;
+                addNews(slot->Index, 4, k);
+            }
+        }
+    }
+    for (k = 0; k < 8; k++) {
+        const tBoardDef* board = k != 8 ? &D_0027E0C0[k] : 0;
+        if (before < board->Unknown08 && after >= board->Unknown08) {
+            addNews(slot->Index, 6, k);
+        }
+    }
+    int level = -1;
+    if (after >= 180 && before < 180) {
+        level = 0;
+    }
+    if (after >= 120 && before < 120) {
+        level = 1;
+    }
+    if (after >= 90 && before < 90) {
+        level = 2;
+    }
+    if (after >= 60 && before < 60) {
+        level = 3;
+    }
+    if (after >= 45 && before < 45) {
+        level = 4;
+    }
+    if (after >= 35 && before < 35) {
+        level = 5;
+    }
+    if (after >= 20 && before < 20) {
+        level = 6;
+    }
+    if (after >= 10 && before < 10) {
+        level = 7;
+    }
+    if (after >= 5 && before < 5) {
+        level = 8;
+    }
+    if (after >= 0 && before < 0) {
+        level = 9;
+    }
+    if (level >= 0) {
+        addNews(slot->Index, 7, level);
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00159268", func_0015A390__FP14tAIUnknown320Cii);
 #ifdef SKIP_ASM
