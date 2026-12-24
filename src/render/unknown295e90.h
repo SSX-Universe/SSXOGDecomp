@@ -69,6 +69,11 @@ public:
     // render/font's copies of the inline functions that pass on SetTexture and func_0011ED48.
     void func_001A2550(int textureId, int context);
     void func_001A2570(int value);
+    int func_001BE110(const t4Vector& min, const t4Vector& max); // clips a box, 1 when it is out of view
+    // _Unknown/tu_00218710's copies of SetTexture, func_0011ED48 and the line strip.
+    void func_00218F80(int textureId, int context);
+    void func_00218FA0(int value);
+    void func_00218FB0(int numVertices, const tBxVertex* vertices, int unknown);
     int getDrawLayer() { return D_002913B0.Unknown14; } // descriptive name; Tricky's func_001E9448
 
     // Nothing of the layout is known. The object is not in small data, so it is larger than 8 bytes.

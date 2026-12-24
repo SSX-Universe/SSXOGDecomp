@@ -112,39 +112,31 @@ struct tAIUnknownRef48 {
     };
 };
 struct tAIUnknownRef80;
-// A spline of the course (unnamed).
+// A spline of the course (unnamed). This game's layout, checked against _Unknown/tu_00218710: the first segment is a
+// reference that func_002238B8 turns into a pointer on every use. object/railmannode.h's tRailResource is the same
+// record.
 struct tAIUnknownRef28 {
     /* 0x00 */ t3Vector BoundMin; // descriptive names; the box around the spline
     /* 0x0C */ t3Vector BoundMax;
-    /* 0x18 */ int Unknown18; // flags; bit 0: it can be hit
-    /* 0x1C */ int NumSegments;
-    /* 0x20 */ union {
-        int SegmentIndex; // resolved to a pointer
-        tAIUnknownRef80* Segment;
-    };
-    /* 0x24 */ int Unknown24; // the surface type
-
-    bool isHidden() const { return (Unknown18 & 1) == 0; } // Descriptive name
+    /* 0x18 */ char Unknown18[0xC];
+    /* 0x24 */ unsigned short Unknown24; // flags; bit 0: the rail is on
+    /* 0x26 */ unsigned short Unknown26;
+    /* 0x28 */ int NumSegments;
+    /* 0x2C */ int Segment; // a reference to the first segment
 };
-// One segment of a spline (unnamed).
+// One segment of a spline (unnamed). This game's layout, checked against _Unknown/tu_00218710.
 struct tAIUnknownRef80 {
-    void func_00251390(float distance, t4vect* position, t4vect* direction) const; // the point at a distance
-    int func_00251A98() const; // is its box in view?
+    void func_00218710(float distance, t4vect* position, t4vect* direction) const; // the point at a distance
+    int func_00218F00() const; // is its box in view?
+    int isLast() const { return Unknown5A & 1; } // descriptive names
+    int isFirst() const { return (Unknown5A >> 1) & 1; }
 
     /* 0x00 */ t4Matrix Curve; // descriptive name: the point at t is this * (t^3, t^2, t, 1)
-    /* 0x40 */ t4vect Unknown40; // a cubic from the distance / 100 to the curve's parameter
-    /* 0x50 */ union {
-        int Unknown50; // the index of another segment or -1, resolved to a pointer or 0
-        tAIUnknownRef80* Unknown50Segment;
-    };
-    /* 0x54 */ union {
-        int Unknown54; // the same
-        tAIUnknownRef80* Unknown54Segment;
-    };
-    /* 0x58 */ union {
-        int SplineIndex; // resolved to a pointer
-        tAIUnknownRef28* Spline;
-    };
+    /* 0x40 */ t4vect Unknown40; // a cubic from the distance into the segment to the curve's parameter
+    /* 0x50 */ int Unknown50; // a reference to the segment before
+    /* 0x54 */ int Unknown54; // a reference to the segment after
+    /* 0x58 */ unsigned short Unknown58;
+    /* 0x5A */ unsigned short Unknown5A; // flags; the walks forward and back stop at bits 0 and 1
     /* 0x5C */ t3Vector BoundMin; // descriptive names, from here on; the box around the segment
     /* 0x68 */ t3Vector BoundMax;
     /* 0x74 */ float Length;
