@@ -507,7 +507,7 @@ void cMCOverlayManager::func_001D9D78()
 }
 #endif
 
-INCLUDE_ASM("main/memcard", func_001D9DC8);
+INCLUDE_ASM("main/memcard", func_001D9DC8__17cMCOverlayManager);
 // Not decompiled: (0x3A8 bytes).
 
 INCLUDE_ASM("main/memcard", func_001DA170__17cMCOverlayManager);

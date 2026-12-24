@@ -70,9 +70,12 @@ struct tFE3DModule {
     /* 0x498 */ cFE3DList Unknown498;
     /* 0x4B0 */ char Unknown4B0[0x18];
     /* 0x4C8 */ cFE3DList Unknown4C8;
+    /* 0x4E0 */ char Unknown4E0[0x14];
+    /* 0x4F4 */ int Unknown4F4;
 
     void func_00168600();
     void func_00168038();
+    void func_00168348(int* a, int* b);
     int func_00168268(int player);
     void func_00168290();
     void func_00168320();
@@ -292,7 +295,6 @@ public:
 
     virtual ~cFE3DMCOverlay();
     void func_0016AF90();
-    void func_001D9DC8(); // main/memcard's
     int func_0016AED0();
     void func_0016AEF8();
     void func_0016AF98(int arg);
@@ -378,7 +380,7 @@ public:
     void func_0016CC80();
     int func_0016DD60(int id);
     int func_0016DDD0(int id);
-    void func_0016E990();
+    void func_0016E990(int id, int value);
     void func_0016EA88(int id);
     void func_0016EAB8(int id);
     void func_0016EAE0(int id);
@@ -395,7 +397,9 @@ public:
     void func_00170990();
     void func_00170A10();
     void func_00170A48();
-    void func_0016E858();
+    void func_0016E858(int id, int value);
+    void func_0016ECA0(int* list, int a, int b);
+    void func_00170480(int character);
     int func_0016FF18(int number, int bits);
     int func_00170138(int bits);
 //@methods cFE3DScreen
@@ -514,6 +518,20 @@ public:
     cFE3DLoadScreen(struct tFE3DModule* module);
     virtual ~cFE3DLoadScreen();
 //@methods cFE3DLoadScreen
+};
+
+// The player screen (vtable D_002B2E08; constructor 0x180DF0, _Unknown/tu_00180DF0). Its name is one of the
+// allocation names, FE3DPlayerScreen.
+class cFE3DPlayerScreen : public cFE3DScreen {
+public:
+    /* 0xB50 */ tFE3DModule* UnknownB50;
+
+    virtual int func_0016DC60();
+    virtual void func_00170AA0() {}
+    virtual void func_00170A90();
+    cFE3DPlayerScreen(struct tFE3DModule* module);
+    virtual ~cFE3DPlayerScreen();
+//@methods cFE3DPlayerScreen
 };
 
 // A colour as the front end keeps it: alpha first. Descriptive name.

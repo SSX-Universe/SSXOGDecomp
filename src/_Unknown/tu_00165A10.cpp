@@ -233,7 +233,7 @@ void tFE3DModule::func_00168320()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00165A10", func_00168348);
+INCLUDE_ASM("_Unknown/tu_00165A10", func_00168348__11tFE3DModulePiT1);
 
 INCLUDE_ASM("_Unknown/tu_00165A10", func_00168430__11tFE3DModule);
 #ifdef SKIP_ASM
@@ -286,7 +286,7 @@ INCLUDE_ASM("_Unknown/tu_00165A10", func_00168720__14cUnknown337FE8RC4tRGB);
 
 INCLUDE_ASM("_Unknown/tu_00165A10", func_00168730__14cUnknown295E90);
 #ifdef SKIP_ASM
-void func_00168730(cUnknown295E90* graphics)
+void cUnknown295E90::func_00168730()
 {
     D_002913B0.func_001C4F10();
 }
@@ -294,7 +294,7 @@ void func_00168730(cUnknown295E90* graphics)
 
 INCLUDE_ASM("_Unknown/tu_00165A10", func_00168740__14cUnknown295E90);
 #ifdef SKIP_ASM
-void func_00168740(cUnknown295E90* graphics)
+void cUnknown295E90::func_00168740()
 {
     D_002913B0.func_001C4EF0();
 }
@@ -302,7 +302,7 @@ void func_00168740(cUnknown295E90* graphics)
 
 INCLUDE_ASM("_Unknown/tu_00165A10", func_00168750__14cUnknown295E90i);
 #ifdef SKIP_ASM
-void func_00168750(cUnknown295E90* graphics, int value)
+void cUnknown295E90::func_00168750(int value)
 {
     D_002913B0.func_001C4EE8(value);
 }
@@ -405,7 +405,7 @@ void cUnknown295E90::func_00168958(float x, float y, float w, float h)
 
 INCLUDE_ASM("_Unknown/tu_00165A10", func_001689A8__14cUnknown295E90);
 #ifdef SKIP_ASM
-void func_001689A8(cUnknown295E90* graphics)
+void cUnknown295E90::func_001689A8()
 {
     D_002913B0.func_001C4CA0();
 }
