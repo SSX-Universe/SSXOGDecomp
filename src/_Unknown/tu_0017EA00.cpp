@@ -83,7 +83,7 @@ void cFE3DLoadScreen::func_0016CF38()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0017EA00", func_0017EBA8);
+INCLUDE_ASM("_Unknown/tu_0017EA00", func_0016CF98__15cFE3DLoadScreeni);
 #ifdef SKIP_ASM
 void cFE3DLoadScreen::func_0016CF98(int arg)
 {
@@ -288,7 +288,7 @@ int func_00180BA8()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0017EA00", _GLOBAL_$I$func_0017EC58__FP14cUnknown295E90ii);
+INCLUDE_ASM("_Unknown/tu_0017EA00", _GLOBAL_$I$__15cFE3DLoadScreenP11tFE3DModule);
 
 INCLUDE_ASM("_Unknown/tu_0017EA00", func_00180C08__FP14cUnknown295E90ii);
 #ifdef SKIP_ASM

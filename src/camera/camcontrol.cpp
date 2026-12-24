@@ -237,7 +237,7 @@ void func_0015F830(int mode)
 }
 #endif
 
-INCLUDE_ASM("camera/camcontrol", func_0015FAD8);
+INCLUDE_ASM("camera/camcontrol", func_00186DC8__11cCamControl);
 #ifdef SKIP_ASM
 void cCamControl::func_00186DC8()
 {

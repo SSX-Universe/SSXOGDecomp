@@ -4165,7 +4165,7 @@ INCLUDE_ASM("ui/overlayman", func_001B71C8__19cRaceResultsOverlay);
 
 INCLUDE_ASM("ui/overlayman", _$_19cRaceResultsOverlay);
 
-INCLUDE_ASM("ui/overlayman", func_001B6EA0__15cResultsOverlayi13tResultsAlign);
+INCLUDE_ASM("ui/overlayman", func_001B6EA0__15cResultsOverlayii);
 
 INCLUDE_ASM("ui/overlayman", func_001B6EB8__15cResultsOverlayif);
 

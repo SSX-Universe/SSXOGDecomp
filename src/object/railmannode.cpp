@@ -3241,7 +3241,7 @@ void cEmitterNode::update()
 }
 #endif
 
-INCLUDE_ASM("object/railmannode", func_0012EB38__12cEmitterNode);
+INCLUDE_ASM("object/railmannode", func_00186DC8__12cEmitterNode);
 #ifdef SKIP_ASM
 void cEmitterNode::func_00186DC8()
 {
@@ -3318,7 +3318,7 @@ void cParticleNode::signal(int signal, float arg)
 }
 #endif
 
-INCLUDE_ASM("object/railmannode", func_0012EDD8__13cParticleNode);
+INCLUDE_ASM("object/railmannode", func_00186DC8__13cParticleNode);
 #ifdef SKIP_ASM
 void cParticleNode::func_00186DC8()
 {

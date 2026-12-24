@@ -1036,7 +1036,7 @@ int cFE3DObject::func_0016AA60(int buttons)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_0016AAA0__11cFE3DObject);
+INCLUDE_ASM("_Unknown/tu_00168A48", func_0016AAA0__11cFE3DObjecti);
 #ifdef SKIP_ASM
 int cFE3DObject::func_0016AAA0(int buttons)
 {

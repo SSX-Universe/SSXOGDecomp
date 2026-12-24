@@ -1854,7 +1854,7 @@ int cMCOverlayManager::func_001DC488()
 }
 #endif
 
-INCLUDE_ASM("main/memcard", func_001DC490__17cMCOverlayManager);
+INCLUDE_ASM("main/memcard", func_001DC490__17cMCOverlayManageri);
 #ifdef SKIP_ASM
 int cMCOverlayManager::func_001DC490(int remaining)
 {
@@ -1890,7 +1890,7 @@ void cMCOverlayManager::func_001DC4B0()
 }
 #endif
 
-INCLUDE_ASM("main/memcard", func_001DC4B8__17cMCOverlayManager);
+INCLUDE_ASM("main/memcard", func_001DC4B8__17cMCOverlayManageri);
 #ifdef SKIP_ASM
 int cMCOverlayManager::func_001DC4B8(int remaining)
 {

@@ -286,7 +286,7 @@ int cFE3DCharSelScreen::func_00170AB0()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00170B68", func_00171F08);
+INCLUDE_ASM("_Unknown/tu_00170B68", func_0016F8F8__18cFE3DCharSelScreen);
 #ifdef SKIP_ASM
 void cFE3DCharSelScreen::func_0016F8F8()
 {
@@ -313,7 +313,7 @@ void cFE3DCharSelScreen::func_0016F8F8()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00170B68", _GLOBAL_$I$func_001712C0__FP14cUnknown2913B0i);
+INCLUDE_ASM("_Unknown/tu_00170B68", _GLOBAL_$I$func_00170B68__11tFE3DColourfff);
 
 INCLUDE_ASM("_Unknown/tu_00170B68", func_001720B0__FPCi);
 #ifdef SKIP_ASM

@@ -154,7 +154,7 @@ cFE3DModeScreen::~cFE3DModeScreen()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", func_00172150);
+INCLUDE_ASM("_Unknown/tu_001720C0", func_00170A90__15cFE3DModeScreen);
 #ifdef SKIP_ASM
 void cFE3DModeScreen::func_00170A90()
 {
@@ -249,7 +249,7 @@ cFE3DOptionScreen::~cFE3DOptionScreen()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", func_00172448);
+INCLUDE_ASM("_Unknown/tu_001720C0", func_00170A90__17cFE3DOptionScreen);
 #ifdef SKIP_ASM
 void cFE3DOptionScreen::func_00170A90()
 {
@@ -1456,7 +1456,7 @@ INCLUDE_ASM("_Unknown/tu_001720C0", __10cFE3DPopupP11cFE3DScreeni);
 // The inline constructor above.
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", func_00177158);
+INCLUDE_ASM("_Unknown/tu_001720C0", __15cFE3DListWidgetPCcT1ff);
 
 INCLUDE_ASM("_Unknown/tu_001720C0", _$_15cFE3DListWidget);
 #ifdef SKIP_ASM

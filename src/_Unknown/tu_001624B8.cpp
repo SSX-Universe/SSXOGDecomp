@@ -263,7 +263,7 @@ tCamShot CamPath::func_00162CD0(tCamTarget* targets, int* ended)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001624B8", _GLOBAL_$I$__7CamPathPCc);
+INCLUDE_ASM("_Unknown/tu_001624B8", _GLOBAL_$I$__7CamPathPCcPPvT2);
 
 
 INCLUDE_ASM("_Unknown/tu_001624B8", _$_7CamPath);

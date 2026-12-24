@@ -455,7 +455,7 @@ void tFE3DModule::func_001686C0(int arg)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00165A10", _GLOBAL_$I$func_00167990__Fv);
+INCLUDE_ASM("_Unknown/tu_00165A10", _GLOBAL_$I$func_00165A10__11cFE3DScreenf);
 
 INCLUDE_ASM("_Unknown/tu_00165A10", func_00168720__14cUnknown337FE8RC4tRGB);
 
