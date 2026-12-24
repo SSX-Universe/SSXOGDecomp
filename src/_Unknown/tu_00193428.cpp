@@ -7,13 +7,16 @@
 #include "replay/replay.h"
 #include "replay/frame.h"
 #include "replay/replaycache.h"
+extern "C" void func_00196A58(cReplayCache* cache);
 #endif
 
 INCLUDE_ASM("_Unknown/tu_00193428", init__7cReplay);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// Allocates the frames' blocks and resets the replay (SSX 3's init).
+#ifdef SKIP_ASM
+// 86%: register use differs
+// Gets the replay ready for its first use (SSX 3's init).
 void cReplay::init()
 {
+    Unknown30 = 600;
     Unknown3960 = 0xFFFFFFFF;
     Unknown00 = 0;
     Unknown04 = 0;
@@ -21,32 +24,32 @@ void cReplay::init()
     Unknown1C = 0;
     Unknown395C = 0;
     Unknown3964 = 0;
-    int i;
-    for (i = 0; i < 4; i++) {
-        cReplayCache*& cache = Caches[i];
-        cache = 0;
-        cUnknown193118*& player = Unknown392C[i];
-        player = 0;
+    for (int i = 0; i < 4; i++) {
+        Caches[i] = 0;
+        Unknown392C[i] = 0;
         Unknown394C[i] = 0;
-        for (int j = 0; j < 10; j++) {
+        for (int j = 0; j < 16; j++) {
             Unknown3E68[i][j] = 0;
         }
-    }
-    for (i = 0; i < NoUnknown08; i++) {
-        Unknown3F68[i].initBlock(NoUnknown0C);
     }
     reset();
 }
 #endif
 
 INCLUDE_ASM("_Unknown/tu_00193428", func_001934D0);
+#ifdef SKIP_ASM
+extern "C" void func_001934D0(cReplay* replay, int count)
+{
+    replay->Unknown30 = count * 200;
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00193428", reset__7cReplay);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+#ifdef SKIP_ASM
+// 90%: register use differs
 // Clears the recording and gets ready for a new race (SSX 3's reset).
 void cReplay::reset()
 {
-    frameSync();
     State = 10;
     Unknown3960 = 0xFFFFFFFF;
     Unknown20 = 0;
@@ -77,49 +80,51 @@ void cReplay::reset()
     WriteIndexMax = 0;
     WriteFrame = 0;
     WriteBlockData = 0;
-    WriteBlockDataSize = 0;
-    WriteCmdFrame = 0;
-    Unknown5DAC = 0;
+    WriteCmdBlock = 0;
     WriteCacheSave = 0;
     WriteSaveSize = 0;
     WriteRemaining = 0;
-    int i;
-    cReplayFrame* frame;
-    for (i = 0; i < 4; i++) {
-        cReplayCache*& cache = Caches[i];
-        if (cache) {
-            cache->func_00192750();
+    Unknown5D94 = 0;
+    for (int i = 0; i < 4; i++) {
+        if (Caches[i]) {
+            func_00196A58(Caches[i]);
         }
-        cUnknown193118*& player = Unknown392C[i];
-        if (player) {
-            player->func_001932E8();
+        if (Unknown392C[i]) {
+            Unknown392C[i]->func_001981F8();
         }
         for (int j = 0; j < Unknown394C[i]; j++) {
-            Unknown3E68[i][j]->func_001956C8();
+            cUnknown193A78* slot = Unknown3E68[i][j];
+            slot->func_001987D0();
+            slot->Unknown10 = -1;
+            slot->Unknown04 = 0;
+            slot->Unknown0C = 0;
             Unknown3E68[i][j] = 0;
+            slot->Unknown08 = 0.0f;
+            slot->Unknown00 = 0;
         }
         Unknown394C[i] = 0;
     }
-    for (frame = Unknown00; frame; frame = frame->Next) {
+    for (cReplayFrame* frame = Unknown00; frame; frame = frame->Next) {
         frame->clearFrame();
+        frame->func_00197F88();
     }
     Unknown00 = 0;
     Unknown04 = 0;
-    frame = Unknown3F68;
-    for (i = 0; i < NoUnknown08; i++, frame++) {
-        frame->Prev = 0;
-        frame->Next = Unknown04;
-        Unknown04 = frame;
+    cReplayFrame* free = Unknown3F68;
+    for (int n = 0; n < 128; n++, free++) {
+        free->Prev = 0;
+        free->Next = Unknown04;
+        Unknown04 = free;
     }
-    for (i = 0; i < 4; i++) {
-        Unknown50[i].func_00199C98();
-        Unknown50[i].func_0019A240(0);
+    for (int player = 0; player < 4; player++) {
+        Unknown50[player].func_00199C98();
+        Unknown50[player].func_0019A240(0);
     }
     Unknown3964 = Unknown3968;
-    Unknown3964->Unknown14 = 0;
-    for (int i = 1; i < 10; i++) {
-        Unknown3968[i].Unknown14 = Unknown3964;
-        Unknown3964 = &Unknown3968[i];
+    Unknown3968[0].Unknown0C = 0;
+    for (int k = 1; k < 16; k++) {
+        Unknown3968[k].Unknown0C = Unknown3964;
+        Unknown3964 = &Unknown3968[k];
     }
 }
 #endif
