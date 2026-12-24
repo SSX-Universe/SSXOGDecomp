@@ -102,12 +102,11 @@ script, a doc section, a process), port it; don't design a new one. Read SSX 3's
 
 ## State on 2026-12-24
 
-- **One unit is split: `util/menu`** (0x18DBD0-0x193428, 187 functions). Its C++ is SSX Tricky's
-  `src/util/menu.cpp` (Tricky decomp commit 14b0829) carried over by `scripts/port_tricky_unit.py`; 95 of
-  the 142 functions that have C++ match. Each of the other 47 is marked
-  `// NN%: SSX Tricky's source, not yet checked against this game's assembly.` and still needs real work:
-  the games differ there (for example `cMenu::preRender` here calls a global graphics object directly where
-  Tricky goes through a virtual of `cPS2GraphicsMan`).
+- **One unit is split: `util/menu`** (0x18DBD0-0x193428, 189 functions), started from SSX Tricky's
+  `src/util/menu.cpp` (Tricky decomp commit 14b0829) with `scripts/port_tricky_unit.py` and then corrected
+  against this game's assembly: 187 of 189 match. The two left are `drawBox__FG5tRectG4tRGBi` (98.5%, one
+  instruction two places early) and `render__14cColorMenuItemG5tRect` (99.5%, two registers swapped). What
+  differed from Tricky is in [notes/tricky_differences.md](notes/tricky_differences.md).
 - **The headers that came with it** (`include/*.h`, `src/{_Unknown,bx,input,math,object,render,ui}/*.h`,
   `src/util/menu.h`) are Tricky's, each with a banner saying so. Their layouts, and names with a Tricky
   address in them (`tu_00196128`, `cUnknown337FE8`, `D_00337C58`, `func_001E94xx`), are **not** this game's.

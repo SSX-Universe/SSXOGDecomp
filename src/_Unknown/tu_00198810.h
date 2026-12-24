@@ -82,7 +82,7 @@ public:
     virtual void func_0012A6B8();
     virtual void writeToReplayFrame(cBxReplayFrame* data);
     virtual void signal(int signal, float arg);
-    virtual void func_0012A590(tScriptRider* rider, const tScriptPose* start, const tScriptPose* end);
+    virtual void func_00122C68(tScriptRider* rider, const tScriptPose* start, const tScriptPose* end);
     void func_00198FC0();
     void func_00199030();
     virtual void loseFocus();

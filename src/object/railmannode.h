@@ -200,9 +200,9 @@ public:
     virtual void update();
     virtual void func_0012A6B8(); // SSX 3's render
     virtual void writeToReplayFrame(cBxReplayFrame* data);
-    virtual int func_0012F070();
-    virtual void func_0012F060();
-    virtual void func_0012F058();
+    virtual int func_00122CA0();
+    virtual void func_00122C98();
+    virtual void func_00122C90();
     void expire(const bool runscript);
     virtual void loseFocus();
     // Sends it off with a velocity (nothing in SSX 3 is like it).
@@ -493,7 +493,7 @@ public:
     cUVScrollNode(const int bucket, const int type, tInstanceRecord* inst, tMakeUVScrollData* data);
     cUVScrollNode(const int bucket, cBxReplayFrame* data);
     virtual ~cUVScrollNode();
-    virtual void func_0012A590(tScriptRider* rider, const tScriptPose* start, const tScriptPose* end);
+    virtual void func_00122C68(tScriptRider* rider, const tScriptPose* start, const tScriptPose* end);
     virtual void update();
     void func_001421A8();
     void func_00142220();
@@ -555,7 +555,7 @@ struct tMakeTexFlipData {
 class cTexFlipNode : public cControllerNode, private cTexFlipNodeState {
 public:
     virtual ~cTexFlipNode();
-    virtual void func_0012A590(tScriptRider* rider, const tScriptPose* start, const tScriptPose* end);
+    virtual void func_00122C68(tScriptRider* rider, const tScriptPose* start, const tScriptPose* end);
     cTexFlipNode(const int bucket, tInstanceRecord* inst, tMakeTexFlipData* data);
     cTexFlipNode(const int bucket, cBxReplayFrame* data);
     virtual void update();
@@ -631,7 +631,7 @@ public:
     void neighbourCollide(bool bNext, float force);
     void updateGrid();
     void func_0012A6B8();
-    virtual void func_0012A590(tScriptRider* rider, const tScriptPose* start, const tScriptPose* end);
+    virtual void func_00122C68(tScriptRider* rider, const tScriptPose* start, const tScriptPose* end);
     void setForce(float force);
     void writeToReplayFrame(cBxReplayFrame* data);
 
@@ -706,7 +706,7 @@ public:
     virtual ~cCrackedNode();
     virtual void update();
     virtual void func_0012A6B8(); // SSX 3's render
-    virtual void func_0012A590(tScriptRider* rider, const tScriptPose* start, const tScriptPose* end);
+    virtual void func_00122C68(tScriptRider* rider, const tScriptPose* start, const tScriptPose* end);
     void func_00145808(const tCollideInfo* collide);
     void signal(int signal, float arg);
     void writeToReplayFrame(cBxReplayFrame* data);

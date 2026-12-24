@@ -90,7 +90,7 @@ void cRollerNode::expire(const bool runscript)
     if (runscript && runExpireScript()) {
         return;
     }
-    func_0012F060();
+    func_00122C98();
 }
 #endif
 
@@ -101,7 +101,7 @@ INCLUDE_ASM("object/railmannode", update__11cRollerNode);
 // stops and expires.
 void cRollerNode::update()
 {
-    if (func_0012F070()) {
+    if (func_00122CA0()) {
         return;
     }
     StateUnknown08 = StateUnknown08 * 0.95f + getKineticEnergy() * 0.05f / getM();
@@ -208,7 +208,7 @@ void cRollerNode::func_001260D0(cControllerNode* node)
     tCollideInfo hit;
     cWorldSphTree shape(&Unknown150, true);
     if (node->func_001223C8(&shape, &hit) > 0.0f) {
-        if (node->func_0012F070()) {
+        if (node->func_00122CA0()) {
             tCollideInfo collide;
             collide.Pos = hit.Direct;
             collide.Direct = hit.Reflect;
@@ -228,7 +228,7 @@ INCLUDE_ASM("object/railmannode", func_001261F8__11cRollerNodeP8cBoarder);
 void cRollerNode::func_001261F8(cBoarder* rider)
 {
     ASSERT(Instance != 0);
-    if (func_0012F070()) {
+    if (func_00122CA0()) {
         Life = 0.0f;
         HitFrequency = 0.0f;
         StateUnknown08 = Vel * BodyUnknown50 + AngVel * BodyUnknown60;
@@ -236,7 +236,7 @@ void cRollerNode::func_001261F8(cBoarder* rider)
         if (script != -1) {
             new ("Script", 0x40000000) cScriptNode(3, script, Instance, 0, 0, 0);
         } else {
-            func_0012F058();
+            func_00122C90();
         }
         if (rider) {
             D_002C56E8->func_001FEDD0(rider, Instance);
@@ -953,12 +953,12 @@ void cFenceNode::setupFence()
 }
 #endif
 
-INCLUDE_ASM("object/railmannode", func_0012A590__10cFenceNodeP12tScriptRiderPC11tScriptPoseT2);
+INCLUDE_ASM("object/railmannode", func_00122C68__10cFenceNodeP12tScriptRiderPC11tScriptPoseT2);
 #ifdef SKIP_ASM
 // 99%: the hit is this game's first argument (a1), so the virtual has one argument less here than in SSX Tricky; its real list needs the callers.
 // Something hit the fence: it takes the force and passes it to both neighbours.
 // It gets a rider's hit in the place of the poses.
-void cFenceNode::func_0012A590(tScriptRider* rider, const tScriptPose* start, const tScriptPose* end)
+void cFenceNode::func_00122C68(tScriptRider* rider, const tScriptPose* start, const tScriptPose* end)
 {
     const tCollideInfo* collide = reinterpret_cast<const tCollideInfo*>(start);
     if (ForceMax >= 1.0f) {
@@ -1442,25 +1442,25 @@ INCLUDE_ASM("object/railmannode", func_0012F038);
 
 INCLUDE_ASM("object/railmannode", func_0012F040);
 
-INCLUDE_ASM("object/railmannode", func_0012F058__11cRollerNode);
+INCLUDE_ASM("object/railmannode", func_00122C90__11cRollerNode);
 #ifdef SKIP_ASM
-void cRollerNode::func_0012F058()
+void cRollerNode::func_00122C90()
 {
     StateUnknown80 = 0;
 }
 #endif
 
-INCLUDE_ASM("object/railmannode", func_0012F060__11cRollerNode);
+INCLUDE_ASM("object/railmannode", func_00122C98__11cRollerNode);
 #ifdef SKIP_ASM
-void cRollerNode::func_0012F060()
+void cRollerNode::func_00122C98()
 {
     StateUnknown80 = 1;
 }
 #endif
 
-INCLUDE_ASM("object/railmannode", func_0012F070__11cRollerNode);
+INCLUDE_ASM("object/railmannode", func_00122CA0__11cRollerNode);
 #ifdef SKIP_ASM
-int cRollerNode::func_0012F070()
+int cRollerNode::func_00122CA0()
 {
     return StateUnknown80;
 }

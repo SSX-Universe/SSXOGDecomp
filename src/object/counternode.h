@@ -1,6 +1,8 @@
-// From the SSX Tricky decomp (GlitcherOG/SSXTrickyDecomp, commit 14b0829, 2026-12-24), copied so that
-// util/menu compiles. Layouts, offsets and placeholder names (func_<addr>, D_<addr>, tu_<addr>,
-// Unknown<addr>) are Tricky's: only what a matching function of this game uses has been checked here.
+// From the SSX Tricky decomp (GlitcherOG/SSXTrickyDecomp, commit 14b0829, 2026-12-24), reworked for this game:
+// cControllerNode, cDeadNode, cCounterNode, their vtables and the members of tInstanceRecord, tMakeDeadData and
+// tMakeCounterData that object/counternode uses are checked against its code here. The other records
+// (tScriptRider, tScriptPose, tModelMesh, tModelRecord, the rest of tInstanceRecord) are Tricky's and unchecked.
+// Placeholder names carry this game's addresses.
 #ifndef OBJECT_COUNTERNODE_H
 #define OBJECT_COUNTERNODE_H
 
@@ -18,30 +20,31 @@ class cControllerNode;
 struct tScriptRider;
 struct tCollideInfo;
 
-// A rider the script follows (unnamed; the game's rider list holds them).
+// A rider the script follows (unnamed; the game's rider list holds them). Tricky's layout, not checked here.
 struct tScriptRider {
     /* 0x000 */ char Unknown000[0x460];
     /* 0x460 */ int Index; // written to the replay in place of the pointer
 };
 // The pose a script starts from or ends at (unnamed, 0x40 bytes); one pointer in it is made relative when saved.
-// It is SSX 3's tCollideInfo (position, direction, reflection and speed of a hit).
+// It is SSX 3's tCollideInfo (position, direction, reflection and speed of a hit). Tricky's layout, not checked here.
 struct tScriptPose {
     /* 0x00 */ t4Vector Unknown00; // where a collide emitter starts
     /* 0x10 */ t4Vector Unknown10;
     /* 0x20 */ t4Vector Unknown20; // its direction
-    /* 0x30 */ void* Unknown30; // into D_00299CC8.SphereTrees
+    /* 0x30 */ void* Unknown30;
     /* 0x34 */ char Unknown34[0xC];
 };
 
-// What a script asks for to take an instance out of the world or put it back (SSX 3 name).
+// What a script asks for to take an instance out of the world or put it back (SSX 3 name). Tricky has the
+// type at 0xC.
 struct tMakeDeadData {
-    /* 0x00 */ char Unknown00[0xC];
-    /* 0x0C */ int Type;
+    /* 0x00 */ char Unknown00[0x8];
+    /* 0x08 */ int Type;
 };
 
 struct tMeshQuadRecord;
 
-// One mesh of a model. Size 0x18.
+// One mesh of a model. Size 0x18. Tricky's layout, not checked here.
 struct tModelMesh {
     /* 0x00 */ int Unknown00; // the parent mesh, -1 for none
     /* 0x04 */ tMeshQuadRecord* Data; // 0 for none
@@ -51,7 +54,7 @@ struct tModelMesh {
 };
 
 // A model, as far as the controller nodes use it (the SSX 3 decomp's tModelRecord has a resource ID, then the
-// mesh count, then the mesh table).
+// mesh count, then the mesh table). Tricky's layout, not checked here.
 struct tModelRecord {
     /* 0x0 */ int Unknown0;
     /* 0x4 */ int m_iNumMeshes;
@@ -59,32 +62,32 @@ struct tModelRecord {
         /* 0x8 */ int m_iMeshes; // an offset until the course is resolved
         /* 0x8 */ tModelMesh* m_Meshes;
     };
-    /* 0xC */ tMaterialBlockRecord* UnknownC; // the material block its instances are drawn with (func_00200390)
+    /* 0xC */ tMaterialBlockRecord* UnknownC;
     /* 0x10 */ int Unknown10; // flags; bit 0: a crowd
     /* 0x14 */ float Unknown14; // the length of its animation in 30ths of a second
     /* 0x18 */ t3Vector Unknown18; // the scale of the packed vertices
 };
 
-// A world instance, as far as the controller nodes use it (the SSX 3 decomp's tInstanceRecord; Tricky's is
-// larger and laid out differently).
+// A world instance, as far as the controller nodes use it (the SSX 3 decomp's tInstanceRecord). Checked here:
+// m_iFlags at 0xE8 and m_pActiveNode at 0x100 (Tricky has the node at 0xE4). Everything else is Tricky's
+// layout up to 0xE4 and unknown after the flags.
 struct tInstanceRecord {
     /* 0x00 */ t4Matrix m_fmTransform;
-    /* 0x40 */ t4Matrix Unknown40; // passed to the graphics manager as the model's animation matrices
+    /* 0x40 */ t4Matrix Unknown40;
     /* 0x80 */ char Unknown80[0x40];
     // An ID or offset in the file, a pointer once the course is resolved (a union in SSX 3 too: m_ModelID, m_pModel).
     union {
         /* 0xC0 */ int m_iModel;
         /* 0xC0 */ tModelRecord* m_Model;
     };
-    /* 0xC4 */ tInstanceRecord* UnknownC4; // the previous fence
-    /* 0xC8 */ tInstanceRecord* UnknownC8; // the next fence
-    // This game's layout from here (SSX Tricky has the box at 0xCC and the node at 0xE4): the box is at 0xD0
-    // (object/railmannode's constructors) and the node at 0x100 (0x00122388 stores it there); the flags are at 0xE8
-    // in both. 0xEC to 0xFF are unchecked.
+    /* 0xC4 */ tInstanceRecord* UnknownC4;
+    /* 0xC8 */ tInstanceRecord* UnknownC8;
+    // The box is at 0xD0 here (SSX Tricky: 0xCC): object/railmannode's constructors pass it from there.
     /* 0xCC */ int UnknownCC;
     /* 0xD0 */ t3Vector m_fvMin; // the bounding box
     /* 0xDC */ t3Vector m_fvMax;
     /* 0xE8 */ int m_iFlags;
+    // 0xEC to 0xF7 are SSX Tricky's members, not checked in this game.
     /* 0xEC */ struct tInstanceScripts* UnknownEC;
     union {
         /* 0xF0 */ int m_iMaterialBlock; // the block's number until the course is resolved
@@ -102,33 +105,34 @@ struct tInstanceRecord {
     }
 };
 
-// An object driven by the world's scripts. Size 0x2C.
+// An object driven by the world's scripts. Size 0x2C. Virtual order from the retail vtable (0x002A8C98): slots
+// 12-28 are new, one more than in Tricky (the last).
 class cControllerNode : public cBxSortObjNode {
 public:
     cControllerNode(const int bucket, const int type, tInstanceRecord* inst);
     cControllerNode(const int bucket, cBxReplayFrame* data);
     virtual ~cControllerNode();
     virtual void writeToReplayFrame(cBxReplayFrame* data);
-    // Slot 10, 0x0013B7A8. It returns the instance; the base declares an int.
-    virtual int func_00122C78();
-    // Slots 11-26 are new.
-    virtual int func_0012F070();
-    virtual void func_0012F060();
-    virtual void func_0012F058();
-    virtual int func_00122C88();
-    virtual int func_00122C80();
-    virtual void func_00122C70();
-    virtual void func_0012A590(tScriptRider* rider, const tScriptPose* start, const tScriptPose* end);
-    virtual void func_00122C40(const tCollideInfo* collide, const tCollideInfo* hit); // something rolled into it
-    virtual void func_00122C38();
-    virtual void func_00122C30();
+    virtual int func_00122CA0() { return 0; }  // slot 12
+    virtual void func_00122C98() {}
+    virtual void func_00122C90() {}
+    virtual int func_00122C88() { return 1; }
+    virtual int func_00122C80() { return 0; }
+    // Slot 11 of cBxTypeObjNode. It returns the instance; the base declares an int.
+    virtual int func_00186CC0() { return reinterpret_cast<int>(Instance); }
+    virtual void func_00122C70() {}
+    virtual void func_00122C68(tScriptRider* rider, const tScriptPose* start, const tScriptPose* end) {}
+    // Something rolled into it.
+    virtual void func_00122C40(const tCollideInfo* collide, const tCollideInfo* hit) { func_00122C90(); }
+    virtual void func_00122C38() {}
+    virtual void func_00122C30() {}
     virtual void expire(const bool runscript);
     virtual void loseFocus();
     virtual void signal(int signal, float arg);
-    virtual void func_00122C28(const t4Vector& center, const t3Vector& value);
-    virtual void func_00122C20();
-    virtual struct tAnimObjectBounds* func_00122C18(); // the bounds of an animated object; 0 here
-    void func_0013AAF8(tScriptRider* rider, const tScriptPose* start, const tScriptPose* end);
+    virtual void func_00122C28(const t4Vector& center, const t3Vector& value) {}
+    virtual void func_00122C20() {}
+    virtual struct tAnimObjectBounds* func_00122C18() { return 0; } // the bounds of an animated object; 0 here
+    virtual void func_00122C10() {} // slot 28; Tricky's vtable ends before it
     void func_001223F0();
     void setActiveNode(tInstanceRecord* inst);
     void clearActiveNode(tInstanceRecord* inst);
@@ -138,24 +142,14 @@ public:
     /* 0x28 */ tInstanceRecord* Instance; // the world instance it drives
 };
 
-// Type names from the RTTI strings at 0x36B4B0 and 0x36B498.
+// An instance taken out of the world (Tricky's RTTI name).
 class cDeadNode : public cControllerNode {
 public:
     cDeadNode(tInstanceRecord* inst, int flag);
     virtual ~cDeadNode();
-    virtual void expire(const bool runscript);
-    virtual void loseFocus();
-    virtual void signal(int signal, float arg);
-};
-
-class cRestoreNode : public cControllerNode {
-public:
-    cRestoreNode(tInstanceRecord* inst);
-    cRestoreNode(int bucket, cBxReplayFrame* data);
-    virtual ~cRestoreNode();
-    virtual void expire(const bool runscript);
-    virtual void signal(int signal, float arg);
-    virtual void writeToReplayFrame(cBxReplayFrame* data);
+    virtual void expire(const bool runscript) {}
+    virtual void loseFocus() {}
+    virtual void signal(int signal, float arg) {}
 };
 
 void makeDead(tInstanceRecord* inst, const tMakeDeadData* data);
@@ -165,21 +159,22 @@ class cCounterNodeState : public cReplayRecordHeader {
 public:
     // StateSize is 0x10 and StateMarker 0xDEADBEFE when written.
     /* 0x08 */ short Count;
-    /* 0x0A */ short Counted; // a bit for each signal argument 1-10 that was counted
+    /* 0x0A */ short Counted; // a bit for each signal argument 1-4 that was counted
     /* 0x0C */ int StateUnknown0C; // remaining timeout in ticks
 };
 
+// Tricky has both members 4 bytes further on.
 struct tMakeCounterData {
-    /* 0x00 */ char Unknown00[0xC];
-    /* 0x0C */ int StartCount;
-    /* 0x10 */ float Timeout;
+    /* 0x00 */ char Unknown00[0x8];
+    /* 0x08 */ int StartCount;
+    /* 0x0C */ float Timeout;
 };
 
-// An object that counts the signals it receives. RTTI lists cCounterNodeState before cControllerNode, but the
-// retail layout has the controller node first (vtable pointer at 8) and the state at 0x2C.
+// An object that counts the signals it receives. The controller node comes first (vtable pointer at 8) and the
+// state is at 0x2C.
 class cCounterNode : public cControllerNode, private cCounterNodeState {
 public:
-    virtual ~cCounterNode();
+    virtual ~cCounterNode() {}
     cCounterNode(const int bucket, tInstanceRecord* inst, tMakeCounterData* data);
     virtual void update();
     cCounterNode(const int bucket, cBxReplayFrame* data);

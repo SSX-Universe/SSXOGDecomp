@@ -44,21 +44,23 @@ public:
     int func_0017AB48();
     int func_0017AB50();
 
+    // This game (checked by cMenuSys::func_0018E9A0 and func_0018E9E0 only): the button mask is at 0x0C and the
+    // key at 0x28, four bytes lower than in Tricky (0x10, 0x2C). Which of Tricky's first four members this game
+    // lacks is not known; Tricky's Unknown0C is the one left out here, and the rest is Tricky's order, unchecked.
     /* 0x00 */ int Unknown00;
     /* 0x04 */ int Unknown04;
-    /* 0x08 */ int Unknown08; // set to 1 by the constructor
-    /* 0x0C */ int Unknown0C;
-    /* 0x10 */ int Unknown10;
+    /* 0x08 */ int Unknown08;
+    /* 0x0C */ int Unknown0C; // the buttons held (Tricky: Unknown10)
+    /* 0x10 */ float Unknown10;
     /* 0x14 */ float Unknown14;
     /* 0x18 */ float Unknown18;
     /* 0x1C */ float Unknown1C;
     /* 0x20 */ float Unknown20;
     /* 0x24 */ float Unknown24;
-    /* 0x28 */ float Unknown28;
+    /* 0x28 */ int Unknown28; // the key (Tricky: Unknown2C)
     /* 0x2C */ int Unknown2C;
-    /* 0x30 */ int Unknown30; // -1 after construction
-    /* 0x34 */ int Unknown34;
-    /* 0x38 */ // vtable pointer
+    /* 0x30 */ int Unknown30;
+    /* 0x34 */ // vtable pointer
 };
 
 // The pad state that cPS2Device's slots 6 and 7 save to and load from a buffer (members 0x0C-0x28 of cPadDevice).

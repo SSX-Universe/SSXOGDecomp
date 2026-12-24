@@ -1,11 +1,11 @@
 // From the SSX Tricky decomp (GlitcherOG/SSXTrickyDecomp, commit 14b0829, 2026-12-24), copied so that
-// util/menu compiles. Layouts, offsets and placeholder names (func_<addr>, D_<addr>, tu_<addr>,
-// Unknown<addr>) are Tricky's: only what a matching function of this game uses has been checked here.
+// bx/bxobjnode and object/counternode compile. Checked against this game: the two words are written by
+// every writeToReplayFrame of those units (the type-info function Tricky names the class from doesn't exist here).
 #ifndef REPLAY_RECORDHEADER_H
 #define REPLAY_RECORDHEADER_H
 
-// What every state that a replay frame saves starts with: the base of the *State classes (RTTI name, type-info function
-// 0x15AD18). It has no virtual functions. Size 0x8.
+// What every state that a replay frame saves starts with: the base of the *State classes (Tricky's RTTI name).
+// It has no virtual functions. Size 0x8.
 class cReplayRecordHeader {
 public:
     /* 0x0 */ int StateSize;   // the size of the whole state when written

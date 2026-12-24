@@ -18,20 +18,23 @@ int func_002CDA10(void* data);
 void* REAL__MEM_alloc(const char* name, int size, int flags);
 int REAL__MEM_free(void* block);
 
-// The pool the game's own allocator hands blocks out of (D_00298590, 0x1C0 bytes of its header unknown). Only the
-// start and size of the pool's range are known.
+// A pool the game's own allocator hands blocks out of. Only the start and size of the pool's range are known.
+// This game has two (0x00298590 and 0x0028AC20; Tricky has one, D_00345E48). The header is longer than these
+// two words (Tricky's notes say 0x1C0 bytes): it must be over 8 bytes here, since retail doesn't reach the
+// pools through $gp.
 struct tMemPool {
     /* 0x0 */ int Start;
     /* 0x4 */ int Size;
     /* 0x8 */ char Unknown08[0x1B8]; // the rest of the header; it also keeps this game's pools out of small data
 };
 extern struct tMemPool D_00298590;
+extern struct tMemPool D_0028AC20;
 
-// Allocates from the pool (unnamed in the pool's header; 0x0023D3B0).
+// Allocates from the pool (unnamed in the pool's header; 0x002107C8).
 void* MemPool_Alloc(struct tMemPool* pool, int size, int flags, const char* name, int arg5, int arg6);
 
-// Returns a block to the pool (unnamed; 0x0023D420).
-void func_0023D420(struct tMemPool* pool, void* block);
+// Returns a block to the pool (unnamed).
+void func_002108C0(struct tMemPool* pool, void* block);
 
 #ifdef __cplusplus
 }
@@ -39,6 +42,7 @@ void func_0023D420(struct tMemPool* pool, void* block);
 
 #ifdef __cplusplus
 #include "string.h"
+#include "bxassert.h"
 
 // Whether the block lies in the pool.
 // Descriptive name: isInPool.
@@ -59,6 +63,7 @@ inline void* gameAlloc(unsigned int size, const char* name, int flags, unsigned 
     } else {
         block = REAL__MEM_alloc(name, size, flags & 0x3FFFFFF);
     }
+    ASSERT(block);
     if (block) {
         if (flags & 0x80000000) {
             MEM_fill(block, 0, size);
