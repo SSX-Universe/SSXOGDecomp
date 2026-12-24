@@ -161,7 +161,7 @@ public:
     /* 0x08 */ int Unknown08; // the clip's id, and an index into D_002AC2C0
     /* 0x0C */ int Unknown0C;
     /* 0x10 */ float Unknown10;
-    /* 0x14 */ int Unknown14;
+    /* 0x14 */ unsigned int Unknown14;
     /* 0x18 */ int Unknown18;
     /* 0x1C */ char* Unknown1C;
     /* 0x20 */ cUnknown148998 Unknown20;
@@ -4600,13 +4600,12 @@ extern "C" void func_00150C60(cUnknown151980* player)
 
 INCLUDE_ASM("_Unknown/tu_001493F0", func_00150E28__14cUnknown151980);
 #ifdef SKIP_ASM
-// 91.25%: the last two zero stores are in the other order
 void cUnknown151980::func_00150E28()
 {
     reinterpret_cast<tUnknown1EAC20*>(&Unknown20)->func_001EACF8();
     Unknown08 = 0x1A6;
     Unknown10 = 1.0f;
-    Unknown14 = -1;
+    *reinterpret_cast<unsigned int*>(&Unknown14) = 0xFFFFFFFFU;
     Unknown0C = 0;
     Unknown18 = 0;
 }
@@ -5530,14 +5529,13 @@ bool cUnknown151980::func_00152308()
 
 INCLUDE_ASM("_Unknown/tu_001493F0", func_00152330__14cUnknown151980);
 #ifdef SKIP_ASM
-// 91.15%: as func_00150E28
 void cUnknown151980::func_00152330()
 {
     reinterpret_cast<tUnknown1EAC20*>(&Unknown20)->func_001EACF8();
     Unknown08 = 0x1A6;
     Unknown10 = 1.0f;
-    Unknown14 = -1;
-    Unknown18 = 0;
+    Unknown14 = 0xFFFFFFFF;
     Unknown0C = 0;
+    Unknown18 = 0;
 }
 #endif
