@@ -1,13 +1,11 @@
 #include "common.h"
 #include "render/ps2bezierman.h"
 #include "render/unknown295e90.h"
+#include "render/bxps2tex.h"
 #include "math/eamath.h"
 #include "realmem.h"
 
 #ifdef SKIP_ASM
-// A function of the unit at 0x1CF8B8 (render/bxps2tex): appends a DMA packet to a list.
-extern "C" void func_001D39E8(void* list, unsigned long* start, unsigned long* end, int linked);
-
 // Descriptive names: the entry points of the four patch microprograms, by their byte address in VU1 memory. Each
 // program has its own labels: retail loads the address again for every table, where it is the same.
 extern int Patch4x4_0[] asm("D_0"), Patch4x4_28[] asm("D_28"), Patch4x4_50[] asm("D_50");
@@ -322,7 +320,7 @@ void cPS2BezierMan::DrawPatches()
     int i;
     int texture;
     int lightMap;
-    void* world = D_002913B0.Unknown08;
+    cPS2DrawStateMan* world = D_002913B0.Unknown08;
     unsigned long*& vifPtr = D_002913B0.VifPtr;
     mLists[0].NumPatches = mNum4x4Patches;
     mLists[0].Patches = m4x4Patches;
@@ -373,7 +371,7 @@ void cPS2BezierMan::DrawPatches()
                 packet[3] = 0x6C15800000000000;
                 writePatch(packet, 4, entry, list, program);
                 vifPtr = packet + 18;
-                func_001D39E8(world, packet, packet + 16, 0);
+                world->func_001D39E8(packet, packet + 16, 0);
             }
         }
     }
@@ -401,7 +399,7 @@ void cPS2BezierMan::DrawPatches()
             writeLods(packet, 4, entry);
             writePatch(packet, 6, entry, list, program);
             vifPtr = packet + 20;
-            func_001D39E8(world, packet, packet + 18, 0);
+            world->func_001D39E8(packet, packet + 18, 0);
         }
     }
     D_00295E90.func_0011ED28(0, 2, 0.08f);
@@ -427,7 +425,7 @@ void cPS2BezierMan::func_001D7030()
     unsigned long* packet;
     int texture;
     int lightMap;
-    void* world = D_002913B0.Unknown08;
+    cPS2DrawStateMan* world = D_002913B0.Unknown08;
     if (mNumQueued == 0) {
         return;
     }
@@ -471,7 +469,7 @@ void cPS2BezierMan::func_001D7030()
                     vifPtr = packet + 18;
                     end = packet + 16;
                     D_002913B0.func_001C5148(6, 2);
-                    func_001D39E8(world, packet, end, 0);
+                    world->func_001D39E8(packet, end, 0);
                     D_002913B0.func_001C5148(7, 2);
                     int second = entry->Flag + 2;
                     for (j = 0; j < numHits; j++) {
@@ -496,7 +494,7 @@ void cPS2BezierMan::func_001D7030()
                             D_002913B0.func_001C5048(mQueued[hits[j]].Index, 2);
                             lightMap = static_cast<unsigned short>(mQueued[hits[j]].Index);
                         }
-                        func_001D39E8(world, packet, end, 1);
+                        world->func_001D39E8(packet, end, 1);
                     }
                     list->NumPatches--;
                     if (entry == list->Patches) {
@@ -545,7 +543,7 @@ void cPS2BezierMan::func_001D7030()
                 vifPtr = packet + 20;
                 end = packet + 18;
                 D_002913B0.func_001C5148(6, 2);
-                func_001D39E8(world, packet, end, 0);
+                world->func_001D39E8(packet, end, 0);
                 D_002913B0.func_001C5148(7, 2);
                 int second = entry->Flag + 2;
                 for (j = 0; j < numHits; j++) {
@@ -572,7 +570,7 @@ void cPS2BezierMan::func_001D7030()
                         D_002913B0.func_001C5048(mQueued[hits[j]].Index, 2);
                         lightMap = static_cast<unsigned short>(mQueued[hits[j]].Index);
                     }
-                    func_001D39E8(world, packet, passEnd, 1);
+                    world->func_001D39E8(packet, passEnd, 1);
                 }
                 list->NumPatches--;
                 if (entry == list->Patches) {

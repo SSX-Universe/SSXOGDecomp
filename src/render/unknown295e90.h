@@ -91,6 +91,7 @@ public:
         Unknown13C0 = 0;
     }
 
+    bool func_001CB4E8(); // render/bxps2tex draws one more texture while it is true
     void func_001CB238(int value, int value2); // (5, 0) before a world model is drawn and (0, 0) after
     // Tricky's cPS2GraphicsMan::ComputeNetMatrix, in line in cFont::text.
     void computeNetMatrix()
@@ -101,8 +102,9 @@ public:
         }
     }
 
-    /* 0x0000 */ char Unknown00[0x8];
-    /* 0x0008 */ void* Unknown08; // what func_001D39E8 adds a packet to
+    /* 0x0000 */ class cPS2TexMan* TexMan; // the textures (render/bxps2tex)
+    /* 0x0004 */ char Unknown04[4];
+    /* 0x0008 */ class cPS2DrawStateMan* Unknown08; // the draw states (render/bxps2tex)
     /* 0x000C */ char Unknown0C[0x8];
     /* 0x0014 */ int Unknown14; // the draw layer
     /* 0x0018 */ char Unknown18[0x1F8];
