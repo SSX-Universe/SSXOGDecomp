@@ -2797,14 +2797,19 @@ cBoarderHandler::~cBoarderHandler()
 #endif
 #endif
 
-INCLUDE_ASM("ai/boarder", func_0010B360);
-
-INCLUDE_ASM("ai/boarder", func_0010C318);
+INCLUDE_ASM("ai/boarder", _$_15cBoarderHandler);
+#ifdef SKIP_ASM
+cBoarderHandler::~cBoarderHandler()
+{
+}
+#endif
 
 INCLUDE_ASM("ai/boarder", _$_22cWipeOutRecoverControl);
 
-
 INCLUDE_ASM("ai/boarder", _$_15cWipeOutControl);
+
+
+INCLUDE_ASM("ai/boarder", _$_18cUnknown7E0Control);
 
 
 INCLUDE_ASM("ai/boarder", _$_20cGetupFromSitControl);

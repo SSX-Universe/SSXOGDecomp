@@ -167,7 +167,6 @@ INCLUDE_ASM("_Unknown/tu_001388D0", gainFocus__14cCruiseControli);
 //   src/ai/ still have SSX Tricky's layout.
 void cCruiseControl::gainFocus(int previous)
 {
-    Unknown10 = 0;
     Unknown1DC = 0;
     Unknown0C = 0.0f;
     cCruiseControlState::Unknown08 = 0.0f;

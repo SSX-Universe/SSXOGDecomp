@@ -82,7 +82,7 @@ class cCruiseControlState : public cReplayRecordHeader {
 public:
     /* 0x08 */ float Unknown08; // the seconds since func_001033D0 last had something to do
     /* 0x0C */ float Unknown0C; // the same for func_00103660
-    /* 0x10 */ int Unknown10;
+    /* 0x10 */ // this game: the state is 0x10 bytes; SSX Tricky's int Unknown10 is left out
 };
 
 class cFinishLineControlState : public cReplayRecordHeader {
@@ -125,7 +125,7 @@ public:
 class cPrewindControlState : public cReplayRecordHeader {
 public:
     /* 0x08 */ int Unknown08;
-    /* 0x0C */ char Unknown0C[0x10]; // this game: more than SSX Tricky's (checked: the next control is at 0x730); unknown
+    /* 0x0C */ int Unknown0C; // this game only (checked: the virtual base pointer is at 0x10, func _$_15cPrewindControl)
 };
 
 class cRailSlideControlState : public cReplayRecordHeader {
@@ -538,12 +538,14 @@ public:
 
 // Descriptive name: a control SSX Tricky's handler does not have, at 0x7E0 (control state 18 in this game's switches;
 // its functions are func_0013BDE0, func_0013BE88, func_0013CB20 and func_0013CB48). Checked: its place and size.
-class cUnknown7E0Control : virtual public cBoarder {
+struct tUnknown7E0ControlState {
+    /* 0x00 */ char Unknown00[0x30];
+};
+
+class cUnknown7E0Control : virtual public cBoarder, public tUnknown7E0ControlState {
 public:
     void gainFocus(int previous);
     void update(const tControlCmd& cmd);
-
-    /* 0x00 */ char Unknown00[0x38];
 };
 
 // 0x7E0 (control state 19). Size 0x10.
