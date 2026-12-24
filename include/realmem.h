@@ -36,6 +36,9 @@ void* MemPool_Alloc(struct tMemPool* pool, int size, int flags, const char* name
 // Returns a block to the pool (unnamed).
 void func_002108C0(struct tMemPool* pool, void* block);
 
+// Allocates from the second pool (unnamed; flags 0x0C000000 choose it).
+void* func_00210840(struct tMemPool* pool, int size, int flags, const char* name, int arg5, int arg6);
+
 #ifdef __cplusplus
 }
 #endif
@@ -57,19 +60,22 @@ static inline int isInPool(const tMemPool* pool, const void* block)
 // 0xDEADC0ED for `new[]`), so uninitialised reads show up. Inline, as in retail.
 inline void* gameAlloc(unsigned int size, const char* name, int flags, unsigned int fill)
 {
+    // This game's version: the first pool for bit 0x40000000, the second for either of the bits 0x0C000000.
     void* block;
     if (flags & 0x40000000) {
         block = MemPool_Alloc(&D_00298590, size, flags, name, 0, 0);
+    } else if (flags & 0x0C000000) {
+        block = func_00210840(&D_0028AC20, size, flags, name, 0, 0);
     } else {
         block = REAL__MEM_alloc(name, size, flags & 0x3FFFFFF);
     }
-    ASSERT(block);
-    if (block) {
-        if (flags & 0x80000000) {
-            MEM_fill(block, 0, size);
-        } else {
-            MEM_fill(block, fill, size);
-        }
+    if (block == 0) {
+        // An allocation may only fail when the caller allowed it (the test survives from an assertion).
+        ASSERT(flags & 0x20000000);
+    } else if (flags & 0x80000000) {
+        MEM_fill(block, 0, size);
+    } else {
+        MEM_fill(block, fill, size);
     }
     return block;
 }
