@@ -46,8 +46,9 @@ void func_0023D5C0(cBxReplayFrame* data);
 void func_0015F700(int a, int b);
 void func_0015F830(int value);
 int func_0015F828();
-// Set while the replay keeps more than one camera setting per player (unnamed).
-extern int D_0032CA4C;
+// Set while the replay keeps more than one camera setting per player (unnamed). Retail reaches it by its full
+// address, not through $gp, so it is not declared as a lone int here.
+extern int D_0027AD04[];
 void func_0015C970();
 // The camera's saved offsets and rider.
 void func_0015FAE0(float* a, float* b, float* c, float* d, int* rider);
@@ -163,9 +164,9 @@ void cReplay::purge()
 }
 #endif
 
-INCLUDE_ASM("replay/replay", func_00193C38__7cReplayii);
+INCLUDE_ASM("replay/replay", func_00193C38__7cReplayiii);
 #if 0 // SSX Tricky's source: does not compile against this game's headers yet
-cReplayFrame* cReplay::func_00193C38(int ticks, int arg)
+cReplayFrame* cReplay::func_00193C38(int unknown, int ticks, int arg)
 {
     cReplayFrame* frame = allocReplayFrame();
     if (!Unknown08) {
@@ -1033,7 +1034,7 @@ cUnknown193118* cReplay::func_00195E20(int player)
 {
     for (int i = 0; i < 4; i++) {
         if (Unknown392C[i] == 0) {
-            Unknown392C[i] = new ("PlayerSnapShot", 0x40000000) cUnknown193118(player);
+            Unknown392C[i] = new ("PlayerSnapShot", 0x08000000) cUnknown193118(player);
             return Unknown392C[i];
         }
     }
@@ -1074,7 +1075,7 @@ void cReplay::func_00195F20(cUnknown195440* arg)
 #endif
 
 INCLUDE_ASM("replay/replay", func_00195F68__7cReplayP14cUnknown195440);
-#ifdef SKIP_ASM
+#if 0 // SSX Tricky's source: does not compile against this game's headers yet
 // 93.7%: SSX Tricky's source, not yet checked against this game's assembly.
 void cReplay::func_00195F68(cUnknown195440* arg)
 {
@@ -2376,7 +2377,7 @@ void cReplay::func_00198A88()
     if (!Unknown14) {
         if (!D_002852F8.getGame()->Unknown40->Loaded) {
             func_00196768();
-            Unknown14 = func_00193C38(Unknown24, 1);
+            Unknown14 = func_00193C38(0, Unknown24, 0);
         }
     }
 }
@@ -2820,7 +2821,7 @@ INCLUDE_ASM("replay/replay", func_00199C10__14cUnknown194D18);
 // The tick of the last entry, or 0.
 unsigned int cUnknown194D18::func_00199C10()
 {
-    if (D_0032CA4C && Count > 0) {
+    if (D_0027AD04[0] && Count > 0) {
         return Entries[Count - 1].Tick;
     }
     return 0;
@@ -2931,7 +2932,7 @@ void cUnknown194D18::func_0019A018(unsigned int tick)
     float a, b, c, d;
     int rider;
     func_0015FAE0(&a, &b, &c, &d, &rider);
-    if (D_0032CA4C) {
+    if (D_0027AD04[0]) {
         for (int i = Count - 1; i >= 0; i--) {
             if (!(tick < Entries[i].Tick)) {
                 Entries[i].Mode = func_0015F828();
@@ -2960,7 +2961,7 @@ INCLUDE_ASM("replay/replay", func_0019A140__14cUnknown194D18);
 // Whether there is room for another entry.
 int cUnknown194D18::func_0019A140()
 {
-    if (D_0032CA4C) {
+    if (D_0027AD04[0]) {
         return Count < 0x80;
     }
     return 0;
@@ -2973,7 +2974,7 @@ INCLUDE_ASM("replay/replay", func_0019A168__14cUnknown194D18Ui);
 // Removes the first entry at the tick or after it, except entry 0.
 int cUnknown194D18::func_0019A168(unsigned int tick)
 {
-    if (D_0032CA4C) {
+    if (D_0027AD04[0]) {
         for (int i = 1; i < Count; i++) {
             if (!(Entries[i].Tick < tick)) {
                 for (int j = i; j < Count - 1; j++) {
@@ -2994,7 +2995,7 @@ INCLUDE_ASM("replay/replay", func_0019A240__14cUnknown194D18Ui);
 // Makes the last entry that is not after the tick the current one.
 void cUnknown194D18::func_0019A240(unsigned int tick)
 {
-    if (D_0032CA4C) {
+    if (D_0027AD04[0]) {
         for (int i = Count - 1; i >= 0; i--) {
             if (!(tick < Entries[i].Tick)) {
                 Current = i;
@@ -3010,11 +3011,11 @@ void cUnknown194D18::func_0019A240(unsigned int tick)
 
 INCLUDE_ASM("replay/replay", func_0019A2A8__14cUnknown194D18Ui);
 #ifdef SKIP_ASM
-// 86.1%: SSX Tricky's source, not yet checked against this game's assembly.
+// 90.7%: SSX Tricky's source, not yet checked against this game's assembly.
 // Moves to the next entry once its tick is reached.
 int cUnknown194D18::func_0019A2A8(unsigned int tick)
 {
-    if (D_0032CA4C) {
+    if (D_0027AD04[0]) {
         if (Count <= 0 || Current + 1 >= Count) {
             return 0;
         }
@@ -3029,10 +3030,10 @@ int cUnknown194D18::func_0019A2A8(unsigned int tick)
 
 INCLUDE_ASM("replay/replay", func_0019A310__14cUnknown194D18i);
 #ifdef SKIP_ASM
-// 62.9%: SSX Tricky's source, not yet checked against this game's assembly.
+// 71.4%: SSX Tricky's source, not yet checked against this game's assembly.
 unsigned int cUnknown194D18::func_0019A310(int index)
 {
-    if (D_0032CA4C) {
+    if (D_0027AD04[0]) {
         return Entries[index].Tick;
     }
     return 0;
@@ -3041,12 +3042,12 @@ unsigned int cUnknown194D18::func_0019A310(int index)
 
 INCLUDE_ASM("replay/replay", func_0019A348__14cUnknown194D18);
 #ifdef SKIP_ASM
-// 57.4%: SSX Tricky's source, not yet checked against this game's assembly.
+// 72.1%: SSX Tricky's source, not yet checked against this game's assembly.
 // Gives the current entry's settings to the replay camera.
 void cUnknown194D18::func_0019A348()
 {
     tUnknown194D18Entry* entry = &Default;
-    if (D_0032CA4C) {
+    if (D_0027AD04[0]) {
         entry = &Entries[Current];
     }
     func_0015F830(entry->Mode);
@@ -3137,7 +3138,9 @@ INCLUDE_ASM("replay/replay", func_0019A540__14cUnknown195440);
 // 98.3%: SSX Tricky's source, not yet checked against this game's assembly.
 cReplayFrame* cUnknown195440::func_0019A540()
 {
-    return Slots[Current]->Unknown00;
+    cUnknown193A78* slot = Slots[Current];
+    ASSERT(slot != 0);
+    return slot->Unknown00;
 }
 #endif
 

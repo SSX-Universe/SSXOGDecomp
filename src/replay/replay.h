@@ -179,7 +179,7 @@ public:
     // Deletes the cache (SSX 3's removeCache).
     void removeCache(cReplayCache* cache);
     void func_00196768();
-    cReplayFrame* func_00193C38(int ticks, int arg);
+    cReplayFrame* func_00193C38(int unknown, int ticks, int arg); // three arguments in this game
     void func_00195F68(cUnknown195440* arg);
     void func_00198A88();
     // Adds the block to the running count and checksum of what is saved, and makes it the next to write.
