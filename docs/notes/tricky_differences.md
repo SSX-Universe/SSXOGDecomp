@@ -367,3 +367,12 @@ these first when a ported function is a near-match.
      but take the course data object.
 101. **`check_func.py`'s percentage is not proportional to the number of differing rows.** A source file whose
      includes fail outside `SKIP_ASM` breaks the retail-side build too.
+
+## Added from the split of 0x1CF8B8-0x1DC530 (2026-12-24)
+
+102. **Units**: `render/bxps2tex` (0x1CF8B8), `render/ps2bezierman` (0x1D5D98), `_Unknown/tu_001D7CE8` (particle
+     texture loader), `object/keyframeanim` (0x1D7DA0), `main/memcard` (0x1D86C8). Two bounds are not proven:
+     `func_001D5D98` may be a file of its own, and `tu_001D7CE8` rests on the change of class alone.
+     Tricky's snowfall and player-shadow code pairs with 0x1C0BB8-0x1C2828, before `cPS2IntC`.
+103. **Correction to point 40**: `func_001D7DF0` is the animation frame's `init()`, not its constructor (it ends
+     in a tail call); the class has an inline default constructor that calls it.
