@@ -158,13 +158,13 @@ void cUnknown337FE8::func_0019FC90(float x, float y, float w, float h, float top
     verts[0].V = top;
     verts[0].Unknown08 = 1.0f;
     setVertex(verts[0], t4Vector(x, y, z, 1.0f), r, g, b, a);
-    verts[1].U = right;
     verts[1].V = bottom;
     verts[1].Unknown08 = 1.0f;
     setVertex(verts[1], t4Vector(x2, y, z, 1.0f), r, g, b, a);
     verts[2].U = left;
     verts[2].V = top;
     verts[2].Unknown08 = 1.0f;
+    verts[1].U = right;
     setVertex(verts[2], t4Vector(x, y2, z, 1.0f), r, g, b, a);
     verts[3].U = left;
     verts[3].V = bottom;

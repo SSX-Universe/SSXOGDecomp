@@ -20,7 +20,7 @@ rtl_dumps/perm/best.cpp and its difference from the source is printed. A match s
 scripts/check_func.py, and a mutation that swaps statements or adds an ASSERT still has to be read: it can change
 behaviour. Run from the repo root with the venv active, after `python3 configure.py -c -a`.
 """
-import argparse, difflib, itertools, json, os, re, shlex, subprocess, sys
+import argparse, difflib, itertools, json, os, re, shlex, subprocess, sys, time
 from concurrent.futures import ThreadPoolExecutor
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -643,6 +643,8 @@ class Tester:
         if got != want:
             self.text, self.a, self.b = full
 
+    deadline = None
+
     def test(self, n, block):
         """(matched, percent) of the function with the unit's block replaced, or None if it doesn't compile."""
         stem = os.path.join(self.dir, "v%d" % n)
@@ -683,7 +685,8 @@ class Tester:
     def run(self, variants):
         """variants: list of (name, block). Returns [(score, matched, name, block)] best first."""
         with ThreadPoolExecutor(self.jobs) as ex:
-            res = list(ex.map(lambda a: self.test(a[0], a[1][1]), enumerate(variants)))
+            late = lambda: self.deadline and time.time() > self.deadline
+            res = list(ex.map(lambda a: None if late() else self.test(a[0], a[1][1]), enumerate(variants)))
         out = [(r[1], r[0], n, b) for r, (n, b) in zip(res, variants) if r]
         out.sort(key=lambda x: (not x[1], -x[0]))
         return out, len(variants) - len(out)
@@ -696,6 +699,8 @@ def main():
     ap.add_argument("--file", help="hand-written variants (@{ a @| b @})")
     ap.add_argument("--at", help="permute the function that starts on the line matching this regex (an inline "
                                  "function the symbol is compiled from) instead of the symbol's SKIP_ASM block")
+    ap.add_argument("--time", type=int, help="stop starting new variants after this many seconds and report the best "
+                                             "so far (large units compile slowly)")
     ap.add_argument("--only", help="comma-separated mutators: " + ",".join(MUTATORS))
     ap.add_argument("--depth", type=int, default=1)
     ap.add_argument("--beam", type=int, default=4)
@@ -708,6 +713,8 @@ def main():
     os.chdir(ROOT)
     t = Tester(args.unit, args.symbol, args.jobs, args.at)
 
+    if args.time:
+        t.deadline = time.time() + args.time
     original = t.text, t.a, t.b
     t.prune()
     if args.file:
