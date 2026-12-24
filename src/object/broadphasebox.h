@@ -31,6 +31,7 @@ class cBroadPhasePair {
 public:
     int func_00111098(cBroadPhaseBox* box); // 1 if the box is the second one
     int func_0012F0D8(cBroadPhaseBox* box); // object/railmannode's copy of it
+    int func_00133220(cBroadPhaseBox* box); // _Unknown/tu_00132D30's
     int getIndex(cBroadPhaseBox* box) { return Boxes[1] == box; }
     // Descriptive name: the pair's other box. Its users in this game check that the box is one of the pair's first.
     cBroadPhaseBox* getOtherChecked(cBroadPhaseBox* box)
