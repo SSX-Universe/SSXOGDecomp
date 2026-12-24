@@ -601,6 +601,10 @@ extern int D_0028B1C0[];
 extern const unsigned short* D_002C5210[];
 extern char D_0028AF30[];
 extern const char D_002C50D0[];
+extern void (cPauseMenuOverlay::*D_002C5178)();
+extern void (cPauseMenuOverlay::*D_002C5180)();
+extern void (cPauseMenuOverlay::*D_002C5188)();
+extern "C" int func_001B0298(cRaceResultsOverlay* overlay, tResultsName* rider, int column);
 // A table's five records and whether its scores are times, and one table with a record to name (descriptive names).
 struct tHiScore {
     /* 0x00 */ char Name[0x10];
@@ -1211,6 +1215,65 @@ extern "C" void func_001AA360(cScreenOverlay* overlay, float x, float y, float w
 INCLUDE_ASM("ui/overlayman", func_001AA568);
 
 INCLUDE_ASM("ui/overlayman", func_001AA9D8);
+#ifdef SKIP_ASM
+// 84.7%: 4 bytes shorter; float registers differ
+// Draws a titled list of lines down from y, with a bar and a picture on the one chosen (-1: none).
+extern "C" void func_001AA9D8(cScreenOverlay* overlay, const unsigned short* title, const unsigned short** lines,
+                              int count, int selected, int picture, float x, float y)
+{
+    D_00295E90.func_0011ED48(3);
+    D_00295E90.func_0011ECF8(1);
+    D_0028AD30.setColour(1.0f, 1.0f, 1.0f, 1.0f);
+    cFont* font = D_002852F8.getGame()->MenuFont;
+    int widest = 0;
+    float line = font->MaxCharHeight + 4.0f;
+    if (title) {
+        widest = font->textExtent(title, 0, 1.0f);
+    }
+    float chosen = selected;
+    for (int i = 0; i < count; i++) {
+        int width = font->textExtent(lines[i], 0, 1.0f);
+        if (widest < width) {
+            widest = width;
+        }
+    }
+    int layer = D_002913B0.Unknown14;
+    float width = widest + 90.0f;
+    if (selected >= 0) {
+        float barHeight = font->MaxCharHeight;
+        float barX = x + 28.0f;
+        float barWidth = width - 25.0f;
+        float barY = y + 30.0f + chosen * line;
+        if (title) {
+            barY += 30.0f;
+        }
+        D_00295E90.func_0011ECD8(-1, 1);
+        D_0028AD30.setColour(0.7f, 0.15686275f, 0.29411766f, 0.78431374f);
+        D_0028AD30.func_0019F6D8(barX + 14.0f, barY + -2.0f, barWidth, barHeight);
+        D_00295E90.func_0011ED18(layer + 1);
+        D_0028AD30.setColour(1.0f, 1.0f, 1.0f, 1.0f);
+        func_001A90B8(overlay, picture, 0x20, barX, barY + barHeight * 0.35f, 1.0f, 1.0f);
+    }
+    float middle = x + width * 0.5f;
+    float lineY = y + 30.0f;
+    D_0028AD30.setColour(1.0f, 1.0f, 1.0f, 1.0f);
+    if (title) {
+        int titleWidth = font->textExtent(title, 0, 1.0f);
+        font->func_001A1368(middle - titleWidth * 0.5f, lineY, title);
+        lineY += 30.0f;
+    }
+    float left = x + 45.0f;
+    for (int j = 0; j < count; j++) {
+        D_0028AD30.setColour(1.0f, 1.0f, 1.0f, 1.0f);
+        if (j == selected) {
+            D_0028AD30.setColour(1.0f, 1.0f, 0.8235294f, 0.0f);
+        }
+        font->func_001A1368(left, lineY, lines[j]);
+        lineY += line;
+    }
+    D_00295E90.func_0011ED18(layer);
+}
+#endif
 
 INCLUDE_ASM("ui/overlayman", func_001AAD78__16cBackdropOverlayi);
 #ifdef SKIP_ASM
@@ -1769,7 +1832,80 @@ void cPauseMenuOverlay::func_001ACE70()
 }
 #endif
 
+#ifdef SKIP_ASM
+// Descriptive name: a line of the options menu (0xC and 0x10 are its count and whether it has one).
+static inline void setPauseOption(tPauseMenuItem& item, int type, const unsigned short* label, float width, int count,
+                                  int counted)
+{
+    item.Type = type;
+    item.Unknown14 = label;
+    item.Unknown04 = width;
+    *reinterpret_cast<int*>(item.Unknown0C) = count;
+    *reinterpret_cast<int*>(item.Unknown0C + 4) = counted;
+    item.Value = 0;
+}
+#endif
+
 INCLUDE_ASM("ui/overlayman", func_001AD040__17cPauseMenuOverlay);
+#ifdef SKIP_ASM
+// 67.9%: 40 bytes shorter; retail keeps the lines' addresses and values in other registers
+// Makes the second menu (the options): difficulty-like choice, the music's song and the fixed lines.
+void cPauseMenuOverlay::func_001AD040()
+{
+    cFont* font = D_002852F8.getGame()->MenuFont;
+    const unsigned short* title = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x1C9);
+    const unsigned short* first = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x1CA);
+    const unsigned short* labels[6];
+    labels[0] = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x1CB);
+    labels[1] = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x1CD);
+    labels[2] = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x1CE);
+    labels[3] = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x1CF);
+    labels[4] = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x1D0);
+    labels[5] = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x1D1);
+    tPauseMenu* menu = &Menus[1];
+    menu->Unknown10C = const_cast<unsigned short*>(title);
+    int count = 0;
+    setPauseOption(menu->Items[count], 6, first, 249.0f, 50, 0);
+    count++;
+    int widest = 0;
+    for (int i = 0; i < 3; i++) {
+        int width = font->textExtent(D_0028AEB0[i], 0, 1.0f);
+        if (widest < width) {
+            widest = width;
+        }
+    }
+    setPauseOption(menu->Items[count], 7, labels[0], widest + 10.0f + 35.0f, 3, 1);
+    count++;
+    int songs = D_002C56E8->func_00207178();
+    D_002C56E8->func_002071B8(0);
+    int longest = 0;
+    for (int j = 0; j < songs; j++) {
+        const char* audio = reinterpret_cast<const char*>(D_002C56E8);
+        int width = font->textExtent(audio + *reinterpret_cast<const int*>(audio + 0x35F80) * 32 + 0x35B7C, 0, 1.0f);
+        if (longest < width) {
+            longest = width;
+        }
+        D_002C56E8->func_00207268();
+    }
+    D_002C56E8->func_002071B8(0);
+    setPauseOption(menu->Items[count], 9, labels[1], longest + 10.0f + 35.0f, songs, 1);
+    count++;
+    setPauseOption(menu->Items[count], 10, labels[2], 249.0f, 50, 0);
+    count++;
+    setPauseOption(menu->Items[count], 12, labels[3], 249.0f, 50, 0);
+    count++;
+    setPauseOption(menu->Items[count], 15, labels[4], 249.0f, 50, 0);
+    count++;
+    setPauseOption(menu->Items[count], 11, labels[5], 249.0f, 50, 0);
+    count++;
+    menu->Count = count;
+    menu->Unknown110 = D_002C5178;
+    menu->Unknown118 = D_002C5180;
+    menu->OnSelect = D_002C5188;
+    func_001AC838(menu);
+    ASSERT(menu->Count < 11);
+}
+#endif
 
 INCLUDE_ASM("ui/overlayman", func_001AD3F0);
 
@@ -2615,6 +2751,64 @@ void cRaceResultsOverlay::func_001AFC30()
 INCLUDE_ASM("ui/overlayman", func_001B0298);
 
 INCLUDE_ASM("ui/overlayman", func_001B0688__19cRaceResultsOverlay);
+#ifdef SKIP_ASM
+// 63.8%: 24 bytes longer; the column places are stored in another order
+// Sets the results up: the lines offered, the riders' columns and the table's places.
+void cRaceResultsOverlay::func_001B0688()
+{
+    char* roster = reinterpret_cast<char*>(&D_0027A598) + 0x1278;
+    int i;
+    for (i = 0; i < cResultsOverlay::Unknown04; i++) {
+        D_0028B1C0[i] = -1;
+    }
+    for (i = 0; i < 8; i++) {
+        D_0028B1A0[i] = -1;
+    }
+    addPrompt(2, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x72));
+    addPrompt(1, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x71));
+    addPrompt(3, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x73));
+    func_0019A7F8(D_0028F670, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0xD));
+    func_001AB478(87.0f);
+    if (*reinterpret_cast<int*>(roster) == 1) {
+        D_0028B248[0] = 180.0f;
+        cResultsOverlay::Unknown08 = 3;
+        func_0019A830(reinterpret_cast<unsigned short*>(D_0028B270), roster + 8);
+    } else {
+        D_0028B248[0] = 40.0f;
+        cResultsOverlay::Unknown08 = 7;
+        func_0019A830(reinterpret_cast<unsigned short*>(D_0028B270), roster + 8);
+        func_0019A830(reinterpret_cast<unsigned short*>(D_0028B270) + 0x1000, roster + 0x70);
+    }
+    D_0028AF60[0].Unknown04 = 1;
+    D_0028AF60[1].Unknown04 = 5;
+    cResultsOverlay::Unknown04 = 2;
+    for (i = 0; i < *reinterpret_cast<int*>(roster); i++) {
+        int rows = func_001B0298(this, &D_0028AF60[i], 2);
+        if (cResultsOverlay::Unknown04 < rows) {
+            cResultsOverlay::Unknown04 = rows;
+        }
+    }
+    D_0028B1C0[0] = 0;
+    func_001B6EA0(6, 2);
+    func_001B6EA0(0, 0);
+    func_001B6EB8(0, 0.0f);
+    func_001B6EB8(1, 160.0f);
+    func_001B6EB8(2, 90.0f);
+    func_001B6EB8(3, 40.0f);
+    func_001B6EB8(4, 0.0f);
+    func_001B6EB8(5, 160.0f);
+    func_001B6EB8(6, 90.0f);
+    func_001B6EA0(1, 0);
+    func_001B6EA0(2, 2);
+    func_001B6EA0(3, 1);
+    func_001B6EA0(4, 0);
+    func_001B6EA0(5, 0);
+    D_0028B180[1] = 1;
+    D_0028B180[6] = 1;
+    D_0028B180[2] = 1;
+    D_0028B180[5] = 1;
+}
+#endif
 
 INCLUDE_ASM("ui/overlayman", func_001B09B8__19cRaceResultsOverlay);
 #ifdef SKIP_ASM
