@@ -139,13 +139,15 @@ public:
 struct tUnknownCamera {
     char Unknown000[0xFA0];
 };
-struct tUnknownCamControl {
+class cCamControl {
+public:
+    cCamControl(int count); // camera/camcontrol; only its size is needed here
+
     char Unknown0[0xC];
 };
 
+void func_0015F500(void* control, void* camera);
 extern "C" {
-cCamControl* func_0015F448(void* control, int count);
-void func_0015F500(cCamControl* control, cBxCamera* camera);
 cBxCamera* func_0015B6F8(void* camera);
 void func_0015BBE0(cBxCamera* camera, cBoarder* rider);
 void func_001957C8__7cReplay(cReplay* replay);
@@ -153,7 +155,6 @@ int func_001A3210(cOverlayMan* overlays);
 int func_00100528(cAI* ai, int pad);
 void func_001E5998(void* object, int pad);
 void func_00184088(cApplication* application);
-int func_00182580(cPadCache* pads);
 void func_001BF350(cGame* game);
 void func_001CB670(cUnknown2913B0* state);
 void func_0023E608(int value);
@@ -459,7 +460,7 @@ void cGame::func_00188D40()
         }
     }
     Unknown294 = Unknown298;
-    CamControl = func_0015F448(new ("CamController", 0x80000000) tUnknownCamControl, 9);
+    CamControl = new ("CamController", 0x80000000) cCamControl(9);
     ASSERT(Unknown298 <= 4);
     for (int i = 0; i < Unknown298; i++) {
         Views[i].Unknown10 = func_0015B6F8(new ("Camera", 0x80000000) tUnknownCamera);
@@ -671,7 +672,7 @@ void cGame::func_00189900()
 
     int frames = 0;
     while (!Unknown54) {
-        if (func_00182580(&D_00285290)) {
+        if (D_00285290.GetInputs()) {
             func_00189C70();
             frames++;
         } else if (!Unknown54 && frames) {
