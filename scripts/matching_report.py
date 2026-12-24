@@ -13,6 +13,7 @@ disagree:
   MATCH     the C++ compiles to retail's instructions (scripts/match_rules.py)
   NN.N%     has C++ under `#ifdef SKIP_ASM` that differs; the figure is objdiff's score
   stub      only its INCLUDE_ASM so far
+  MATCH (compiled as <symbol>)   a `// compiled as:` stub (see check_func.py): the code is retail's, the name can't be
 Before diffing, the objects are brought up to date with one `ninja` call over every unit's two objects
 (`--no-build` skips it and trusts what is in obj/). The full link is not run: the "Full link" row compares
 out/SLUS_200.95 with the disc file as they are (scripts/verify_build.sh makes it).
@@ -124,16 +125,17 @@ def link_state():
     return "byte-identical" if sha == TARGET_SHA1 else f"DIFFERS (`out/{TARGET}` is `{sha}`)"
 
 
-def status_text(row):
+def status_text(row, compiled_as=None):
     _, _, status, pct, _ = row
     if status == "match":
-        return "MATCH"
+        return f"MATCH (compiled as `{compiled_as}`)" if compiled_as else "MATCH"
     if status == "stub":
         return "stub"
     return f"{pct:.1f}%"
 
 
-def markdown(by_unit, failed, asm_funcs, asm_bytes, date):
+def markdown(by_unit, failed, asm_funcs, asm_bytes, date, copies):
+    """copies = {unit: {retail name: compiled symbol}}, the `// compiled as:` annotations."""
     t = totals(by_unit)
     cell = lambda name: "`" + name.replace("|", "\\|") + "`"
     L = ["# Matching status", "",
@@ -151,10 +153,13 @@ def markdown(by_unit, failed, asm_funcs, asm_bytes, date):
          f"| Matching | {t['match']} |",
          f"| Code matching | {t['match_bytes']:,} of {TEXT_SIZE:,} bytes of `.text` ({100.0 * t['match_bytes'] / TEXT_SIZE:.2f}%); "
          f"{t['bytes']:,} bytes ({100.0 * t['bytes'] / TEXT_SIZE:.2f}%) are split into source files |",
-         "",
-         "A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%** when it has C++ under",
+         ""]
+    n_copies = sum(1 for u, rows in by_unit.items() for r in rows if r[2] == "match" and r[0] in copies.get(u, {}))
+    L += [f"{n_copies} of the matching functions are compiled under another name (a `// compiled as:` line in the "
+          "source): their code is retail's.", "",
+          "A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%** when it has C++ under",
          "`#ifdef SKIP_ASM` that still differs (objdiff's score), and a **stub** while it is only an `INCLUDE_ASM` line.",
-         "\"With C++\" counts the first two.", ""]
+          "\"With C++\" counts the first two.", ""]
     if failed:
         L += ["**Not diffed** (object missing or objdiff failed): " + ", ".join(cell(u) for u in failed), ""]
     L += ["| Unit | Functions | With C++ | Matching |", "|---|---|---|---|"]
@@ -172,7 +177,7 @@ def markdown(by_unit, failed, asm_funcs, asm_bytes, date):
           "| Unit | Function | Size | Status |", "|---|---|---|---|"]
     for unit, rows in by_unit.items():
         for r in rows:
-            L.append(f"| `{unit}` | {cell(r[0])} | {r[1]} | {status_text(r)} |")
+            L.append(f"| `{unit}` | {cell(r[0])} | {r[1]} | {status_text(r, copies.get(unit, {}).get(r[0]))} |")
     return "\n".join(L) + "\n", t
 
 
@@ -242,7 +247,13 @@ def main():
         sys.exit(f"matching_report: {code:#x} bytes of functions, but .text is only {TEXT_SIZE:#x} bytes; "
                  "data or jump-table labels are being counted as functions")
     date = datetime.date.today().isoformat()
-    text, t = markdown(by_unit, failed, asm_funcs, asm_bytes, date)
+    copies = {u["name"]: check_func.annotations(u)[0] for u in units}
+    for rows in by_unit.values():
+        for r in rows:
+            for w in r[4]:
+                if "compiled as" in w or w.startswith("BAD ANNOTATION"):
+                    print(f"WARNING: {w}", file=sys.stderr)
+    text, t = markdown(by_unit, failed, asm_funcs, asm_bytes, date, copies)
     graphic = svg(t, date)
     if "--check" in sys.argv:
         try:

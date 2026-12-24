@@ -98,9 +98,11 @@ INCLUDE_ASM("_Unknown/tu_001601E0", _GLOBAL_$I$__12CamAnimationPCcPPvT2);
 
 // No C++: this file's copy of ~CamAnimation, whose name another address has, so the compiled one can't be paired with it.
 INCLUDE_ASM("_Unknown/tu_001601E0", func_00160498);
+// compiled as: _$_12CamAnimation
 
 // No C++: this file's copy of ~cOfflineObject, whose name another address has, so the compiled one can't be paired with it.
 INCLUDE_ASM("_Unknown/tu_001601E0", func_001604A0);
+// compiled as: _$_14cOfflineObject
 
 INCLUDE_ASM("_Unknown/tu_001601E0", func_001604C8__FPv);
 #ifdef SKIP_ASM

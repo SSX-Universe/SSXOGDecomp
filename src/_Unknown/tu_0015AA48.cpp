@@ -1266,6 +1266,7 @@ INCLUDE_ASM("_Unknown/tu_0015AA48", _$_8CamScene);
 
 // No C++: this file's copy of ~CamPath, whose name another address has, so the compiled one can't be paired with it.
 INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015F340);
+// compiled as: _$_7CamPath
 
 INCLUDE_ASM("_Unknown/tu_0015AA48", _$_12CamAnimation);
 

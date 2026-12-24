@@ -13,6 +13,7 @@ data and branch targets are left out. Run from the repo root; it builds what is 
 import collections, concurrent.futures, os, re, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import check_func
 import match_rules
 import matching_report
 
@@ -63,7 +64,10 @@ def judge(unit):
     right = {s["name"]: s for s in data.get("right", {}).get("symbols", []) if s.get("kind") == "SYMBOL_FUNCTION"}
     statics = match_rules.local_statics(unit["base_path"])
     out = []
+    ann = check_func.annotations(unit)[0]
     for l in data["left"]["symbols"]:
+        if l["name"] in ann:
+            continue                    # judged (and its differences printed) by check_func.py
         r = right.get(l["name"])
         if l.get("kind") != "SYMBOL_FUNCTION" or not r or not r.get("instructions"):
             continue

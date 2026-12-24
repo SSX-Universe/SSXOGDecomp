@@ -501,6 +501,82 @@ def _same_outside_relocs(a, b):
     return relocated
 
 
+GP = 0x002C8FF0                       # $gp of SLUS_200.95
+GP_REL_SYM = re.compile(r"%gp_rel\(([A-Za-z_$][\w$]*)([+-]0x[0-9a-fA-F]+)?\)")
+
+
+def _copy_row_problem(a, b, smap, hi_syms, mapped, statics):
+    """Why retail's row `a` and the compiled row `b` (of another symbol, same mnemonic and registers already
+    checked) don't certainly use the same address, or None."""
+    a, b = a.strip(), b.strip()
+    ca, cb = CALL_OPERAND.match(a), CALL_OPERAND.match(b)
+    if ca or cb:
+        if a == b or _same_linkonce_call(a, b):
+            return None
+        x, y = (_call_address(ca.group(2)) if ca else None), (_call_address(cb.group(2)) if cb else None)
+        return None if x is not None and x == y else "different call"
+    ma, mb = SYM_OPERAND.search(a), SYM_OPERAND.search(b)
+    if mb and mb.group(2) in (statics or {}):
+        # a file static of the compiled object: every unit's copy has its own address, but one per object
+        if mb.group(2) in smap:
+            return None if _same_static_copy(a, b, smap) else "file static at another address"
+        x = _resolve(ma.group(2), ma.group(3)) if ma else None
+        if x is None:
+            return None if a == b else "file static not placed"
+        x -= int(mb.group(3), 16) if mb.group(3) else 0
+        return None if mapped.setdefault((mb.group(2), mb.group(1)), x) == x else "file static at two addresses"
+    if a == b:
+        return None
+    if ma and mb:
+        if _same_address(a, b):
+            return None
+        y = _resolve(mb.group(2), mb.group(3))
+        if y is None:                                     # no address known for the compiled side's name
+            return None
+        return "different address"
+    if mb:                                                # retail raw against the C++'s symbol
+        if (smap and _same_static_copy(a, b, smap)) or _same_raw_hi(a, b) or _same_raw_lo(a, b) \
+                or _same_raw_lo_mem(a, b, hi_syms):
+            return None
+        return "raw value is not the symbol's address"
+    gp = GP_REL_SYM.search(b)
+    if gp:
+        raw = re.search(r"(-?0x[0-9a-fA-F]+)\(gp\)|\bgp, (-?0x[0-9a-fA-F]+)\b", a)
+        want = _symbol_address(gp.group(1))
+        if raw and want is not None:
+            want += int(gp.group(2), 16) if gp.group(2) else 0
+            if GP + int(raw.group(1) or raw.group(2), 16) != want:
+                return "different $gp address"
+    return None
+
+
+def compare_copy(left, right, statics=None):
+    """compare() for a retail stub against a symbol of ANOTHER name (`// compiled as:`, see check_func.py). The names
+    can't vouch for anything here, so on top of compare()'s row rules every call and every address both sides give
+    must be the same one (compare()'s own handling of unpaired symbols treats two relocated operands as equal).
+    The literal checks are the caller's, as for compare()."""
+    def unpaired(sym):
+        out = dict(sym)
+        out.pop("match_percent", None)
+        out["instructions"] = [{k: v for k, v in r.items() if k != "diff_kind"} for r in sym.get("instructions", [])]
+        return out
+    left, right = unpaired(left), unpaired(right)
+    matched, pct, notes = compare(left, right, statics)
+    lr, rr = rows(left), rows(right)
+    smap = _static_pairs(lr, rr, statics)
+    hi_syms = {m.group(1) for t, _ in rr for m in HI_SYM.finditer(t)}
+    lb, mapped, bad = _branch_offsets(left), {}, []
+    for i, ((a, _), (b, _)) in enumerate(zip(lr, rr)):
+        if lb[i] is None:
+            why = _copy_row_problem(a, b, smap, hi_syms, mapped, statics)
+            if why:
+                bad.append(f"{why} at +0x{i * 4:X}: {a} / {b}")
+    if bad:
+        same = sum(1 for i in range(min(len(lr), len(rr))) if lr[i][0] == rr[i][0])
+        return False, min(99.0 * same / max(len(lr), 1), pct or 99.0), bad
+    return matched, pct, notes
+
+
 def compare(left, right, statics=None):
     """left = retail symbol, right = compiled symbol (objdiff JSON). Returns (matched, percent, notes).
     statics = local_statics(the compiled object), for the rule that places a file static's own copy by the

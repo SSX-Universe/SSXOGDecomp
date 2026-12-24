@@ -398,9 +398,11 @@ INCLUDE_ASM("camera/camcontrol", func_001600D8);
 
 // No C++: this file's copy of ~CamCamera, whose name another address has, so the compiled one can't be paired with it.
 INCLUDE_ASM("camera/camcontrol", func_001600E0);
+// compiled as: _$_9CamCamera
 
 // No C++: this file's copy of ~cOfflineObject, whose name another address has, so the compiled one can't be paired with it.
 INCLUDE_ASM("camera/camcontrol", func_001600E8);
+// compiled as: _$_14cOfflineObject
 
 INCLUDE_ASM("camera/camcontrol", func_00160110);
 #ifdef SKIP_ASM
