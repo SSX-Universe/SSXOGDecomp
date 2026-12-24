@@ -1333,6 +1333,7 @@ func_0015A570__FP14tAIUnknown320CUi = 0x0015A570; // type:func
 func_0015A5A0__FP14tAIUnknown320C = 0x0015A5A0; // type:func
 func_0015A6A8__FP14tAIUnknown320C = 0x0015A6A8; // type:func
 func_0015A6B0__FP14tAIUnknown320C = 0x0015A6B0; // type:func
+_GLOBAL_$I$func_00159268__Fi = 0x0015A9F0; // type:func
 __9cBxCamera = 0x0015B6F8; // type:func
 func_0015B910__9cBxCamera = 0x0015B910; // type:func
 func_0015B980__9cBxCamera = 0x0015B980; // type:func
