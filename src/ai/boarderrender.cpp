@@ -1945,8 +1945,8 @@ cBoarderRender::~cBoarderRender()
 #endif
 
 INCLUDE_ASM("ai/boarderrender", update__14cBoarderRender);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-t3Vector func_00102F80(const t3Vector& v, float scale);
+#ifdef SKIP_ASM
+void func_0018AC08(const char* format, ...);
 
 // Descriptive name: the vector scaled to unit length, or itself when it has none.
 static inline t3vect normalized(const t3vect& v)
@@ -1957,17 +1957,22 @@ static inline t3vect normalized(const t3vect& v)
     }
     return v;
 }
+static inline t4Vector rowOf(const t4Matrix& matrix, int row) // descriptive name: component by component
+{
+    return t4Vector(matrix.Rows[row].Vector.X, matrix.Rows[row].Vector.Y, matrix.Rows[row].Vector.Z,
+                    matrix.Rows[row].Vector.W);
+}
+static inline t3Vector scaled3(const t3Vector& v, float scale)
+{
+    return t3Vector(v.Vector.X * scale, v.Vector.Y * scale, v.Vector.Z * scale);
+}
 
-// 81%, see doc/problematic_functions.md
+// 78.1%: retail copies each bone row through temporaries of its own and keeps the row's address unfolded;
+// behaviour_diff shows only that (the same rows of the same bones).
 // Updates the rider's lighting and effects, and runs the two particle systems at his feet.
 void cBoarderRender::update()
 {
     func_0011DA60();
-    cUnknown205018* part = this->Unknown79C.Unknown3CF8[0];
-    t4Matrix* bones = 0;
-    if (part) {
-        bones = part->Unknown04;
-    }
     Unknown004 = 0;
     if (Unknown13C) {
         if (!Unknown3EC) {
@@ -1990,36 +1995,36 @@ void cBoarderRender::update()
             settings.EndSizeR = 0.0f;
             settings.Damp = 0.9903558f;
             settings.Force = t4Vector(0.0f, 0.0f, -52.315754f, 60.0f) / 60.0f;
-            settings.TextureId = D_00337C58->Unknown30->Textures[20];
+            settings.TextureId = reinterpret_cast<int*>(D_002852F8.getGame()->Unknown7C_)[20];
 
             t3Vector toe0;
             t3Vector foot0;
-            foot0 = getRow(bones[12], 3);
-            toe0 = getRow(bones[11], 3);
+            foot0 = asVector3(rowOf(Unknown4AE0[12], 3));
+            toe0 = asVector3(rowOf(Unknown4AE0[11], 3));
             t3Vector direction0;
             direction0 = normalized(foot0 - toe0);
-            settings.Position = t4Vector(foot0 + func_00102F80(direction0, 3.0679526f), 1.0f);
+            settings.Position = t4Vector(foot0 + scaled3(direction0, 3.0679526f), 1.0f);
             Unknown3F0[0] = D_002852F8.getGame()->ParticleMan->func_001E0A00(&settings);
 
             t3Vector toe1;
             t3Vector foot1;
-            foot1 = getRow(bones[8], 3);
-            toe1 = getRow(bones[7], 3);
+            foot1 = asVector3(rowOf(Unknown4AE0[8], 3));
+            toe1 = asVector3(rowOf(Unknown4AE0[7], 3));
             t3Vector direction1;
             direction1 = normalized(foot1 - toe1);
-            settings.Position = t4Vector(foot1 + func_00102F80(direction1, 3.0679526f), 1.0f);
+            settings.Position = t4Vector(foot1 + scaled3(direction1, 3.0679526f), 1.0f);
             Unknown3F0[1] = D_002852F8.getGame()->ParticleMan->func_001E0A00(&settings);
         }
     } else if (Unknown3EC) {
         Unknown3EC = 0;
-        debug_printf("deleting 0 = %d\n", Unknown3F0[0]);
+        func_0018AC08("deleting 0 = %d\n", Unknown3F0[0]);
         D_002852F8.getGame()->ParticleMan->func_001E0AE8(Unknown3F0[0]);
         Unknown3F0[0] = -1;
-        debug_printf("deleting 1 = %d\n", Unknown3F0[1]);
+        func_0018AC08("deleting 1 = %d\n", Unknown3F0[1]);
         D_002852F8.getGame()->ParticleMan->func_001E0AE8(Unknown3F0[1]);
         Unknown3F0[1] = -1;
     }
-    if (!D_002852F8.getGame()->func_0017F078()) {
+    if (!D_002852F8.getGame()->func_00187CE8()) {
         Unknown3E0->func_0011CD10(this);
         func_0011DC08();
         if (Unknown3EC) {
@@ -2028,8 +2033,8 @@ void cBoarderRender::update()
             }
             t4Vector back0;
             t4Vector front0;
-            front0 = getRow(bones[12], 3);
-            back0 = getRow(bones[11], 3);
+            front0 = rowOf(Unknown4AE0[12], 3);
+            back0 = rowOf(Unknown4AE0[11], 3);
             t4Vector heading0;
             heading0 = !(front0 - back0);
             D_002852F8.getGame()->ParticleMan->func_001E0BB8(
@@ -2037,8 +2042,8 @@ void cBoarderRender::update()
 
             t4Vector back1;
             t4Vector front1;
-            front1 = getRow(bones[8], 3);
-            back1 = getRow(bones[7], 3);
+            front1 = rowOf(Unknown4AE0[8], 3);
+            back1 = rowOf(Unknown4AE0[7], 3);
             t4Vector heading1;
             heading1 = !(front1 - back1);
             D_002852F8.getGame()->ParticleMan->func_001E0BB8(
@@ -2047,9 +2052,6 @@ void cBoarderRender::update()
     }
     if (getUnknown41C(this) == 1) {
         Unknown3E4->func_0011C400(this);
-    }
-    if (getUnknown41C(this) != 1) {
-        Unknown3E8->func_001343D0(this);
     }
 }
 #endif
@@ -2078,27 +2080,30 @@ void cBoarderRender::func_0011DA60()
 #endif
 
 INCLUDE_ASM("ai/boarderrender", func_0011DC08__14cBoarderRender);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+#ifdef SKIP_ASM
+// 86.4%: retail keeps the record's address (this + 0x20) in a register for the colour, the matrix and the count.
+// Records the trails: the board's every third tick while he is fast or boosting, the other one in two controls.
 void cBoarderRender::func_0011DC08()
 {
     if (D_002852F8.getGame()->Unknown1C->Tick % 3 == 0) {
         if (Unknown130 > 0.0f || Unknown134 > 0.0f) {
+            tBoarderRenderRecord& record = Unknown020;
             if (Unknown134 > 0.0f) {
-                Unknown020.Unknown1C8 = tBoarderRenderVector(0.0f, OverlayRed);
+                record.setColour(0.0f, OverlayRed);
             } else if (Unknown130 > 0.66599226f) {
-                Unknown020.Unknown1C8 = tBoarderRenderVector(0.0f, OverlayRed);
+                record.setColour(0.0f, OverlayRed);
             } else if (Unknown130 > 0.333629936f) {
-                Unknown020.Unknown1C8 = tBoarderRenderVector(0.0f, OverlayOrange);
+                record.setColour(0.0f, OverlayOrange);
             } else {
-                Unknown020.Unknown1C8 = tBoarderRenderVector(0.0f, OverlayYellow);
+                record.setColour(0.0f, OverlayYellow);
             }
-            func_0011E8A8(Unknown020.next());
-            Unknown020.add();
+            func_0011E8A8(record.next());
+            record.add();
         } else {
             Unknown020.remove();
         }
     }
-    if (Unknown428 == 16) {
+    if (Unknown428 == 16 || Unknown428 == 19) {
         func_0011EB00(Unknown200.next());
         Unknown200.add();
     } else {
@@ -2108,32 +2113,32 @@ void cBoarderRender::func_0011DC08()
 #endif
 
 INCLUDE_ASM("ai/boarderrender", func_0011DE20__14cBoarderRender);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// 60.1%: not yet analysed
-void func_00250C10(float angle, float* sine, float* cosine);
+#ifdef SKIP_ASM
+void func_00218128(float angle, float* sine, float* cosine);
 
+// 96.9%: the registers of the last two clamps.
 // Picks the rider's two levels of detail from how large he is on the screen.
 void cBoarderRender::func_0011DE20()
 {
-    cPS2GraphicsMan* graphics = D_00337C58->Unknown724;
-    t4Vector position = graphics->GetView() * Unknown140;
+    t4Vector position = D_00295E90.Unknown3D4->matrix() * Unknown140;
     float distance = position.Vector.Z;
     float sine;
     float cosine;
-    func_00250C10(graphics->GetViewportFOV(), &sine, &cosine);
+    func_00218128(D_00295E90.Views[D_00295E90.View].Unknown1C, &sine, &cosine);
     distance *= sine / cosine;
-    distance *= 0.05f;
-    if (distance < 26.020023f) {
+    float size = distance * 0.05f / D_002852F8.getGame()->Unknown6C_;
+    if (size < 26.020023f) {
         Unknown3F8 = 0;
         Unknown3FC = 0;
-    } else if (distance < 45.182713f) {
+    } else if (size < 45.182713f) {
         Unknown3F8 = 1;
         Unknown3FC = 1;
     } else {
+        ASSERT(size < 45.796734f || size < 45.655888f);
         Unknown3F8 = 2;
         Unknown3FC = 1;
     }
-    int last = Unknown79C.Unknown3F1C - 2;
+    int last = Unknown79C.Unknown6610 - 2;
     if (Unknown3F8 > last) {
         Unknown3F8 = last;
     }
