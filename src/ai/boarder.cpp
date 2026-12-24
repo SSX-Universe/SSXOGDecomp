@@ -1,8 +1,8 @@
 #include "common.h"
 
-INCLUDE_ASM("ai/boarder", func_00104C08);
+INCLUDE_ASM("ai/boarder", __8cBoarder);
 
-INCLUDE_ASM("ai/boarder", func_00104F20);
+INCLUDE_ASM("ai/boarder", _$_8cBoarder);
 
 INCLUDE_ASM("ai/boarder", func_00104FA8);
 
@@ -300,7 +300,7 @@ INCLUDE_ASM("ai/boarder", func_0010DE58);
 
 INCLUDE_ASM("ai/boarder", func_0010E0F8);
 
-INCLUDE_ASM("ai/boarder", func_0010E148);
+INCLUDE_ASM("ai/boarder", func_0010E148__13tBoarderValuef);
 
 INCLUDE_ASM("ai/boarder", func_0010E158);
 

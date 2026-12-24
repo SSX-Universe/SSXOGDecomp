@@ -78,8 +78,8 @@ enum tContactStrength {
 struct tBoarderValue {
     // Descriptive name. In line eleven times in update__8cBoarder.
     void update() { X = rateslide(X, Z, Y * (1.0f / 60.0f)); }
-    tBoarderValue() { func_001230E0(0.0f); }
-    void func_001230E0(float value);
+    tBoarderValue() { func_0010E148(0.0f); }
+    void func_0010E148(float value);
     void clear()
     {
         Z = 0.0f;
@@ -98,7 +98,7 @@ struct tBoarderValue {
         Z = target;
         Y = fabsf(target - X) / time;
     }
-    // Descriptive name: func_001230E0 in line, as in function 0x116AB8.
+    // Descriptive name: func_0010E148 in line, as in function 0x116AB8.
     void set(float value)
     {
         Z = value;

@@ -16,7 +16,9 @@ struct tRiderView {
     /* 0x0F0 */ int Unknown0F0;
     /* 0x0F4 */ char Unknown0F4[0x12C];
     /* 0x220 */ t4Vector Normal;
-    /* 0x230 */ char Unknown230[0x13C];
+    /* 0x230 */ char Unknown230[0x30];
+    /* 0x260 */ int Unknown260; // SSX Tricky: Unknown2E0 (nothing sprays while it is 2)
+    /* 0x264 */ char Unknown264[0x108];
     /* 0x36C */ int Unknown36C;
 };
 
