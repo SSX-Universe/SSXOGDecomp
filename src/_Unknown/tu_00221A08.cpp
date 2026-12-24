@@ -1,6 +1,8 @@
 #include "common.h"
 #include "_Unknown/tu_00221A08.h"
 #include "intersect/tree.h"
+#include "intersect/bxtree.h"
+#include "intersect/worldinttypes.h"
 #include "math/eamath.h"
 #include "object/scriptnode.h"
 #include "render/unknown295e90.h"
@@ -14,10 +16,6 @@
 // tu_00260FE0 and tu_00261030 are one file here. Nothing ends a file between 0x221A08 and the tail at 0x223A88,
 // the static initialiser is named after the first function (the constructor at 0x221A08), and the object's
 // destructor calls the tail's copy of cUnknown25EC60's.
-// The loader (0x221B88), the purge (0x222170), the sphere tree loader (0x222288), the function that clips the
-// groups in view (0x223058; it needs cUnknown2913B0::func_001C5B08 in render/unknown295e90.h), func_00223748 and the
-// static initialiser are not written yet.
-
 extern "C" {
 void* func_00237128(const char* name, int flags);                // loads a file whole; Tricky's FILE_loadpack
 void func_0023C150(void* file, int index, char* name);           // Tricky's SHAPE_name
@@ -54,7 +52,24 @@ extern "C" int func_0025B630(char* out, const char* format, ...);
 void func_0018DB98(const char* format, ...); // an empty log function
 extern cPathSys D_0028ACF8;
 extern const char D_002C5980[]; // "TGroups"
-void func_00222288(cObjUnknown346488* table, const char* name);
+// 81.3%: retail reloads the course data's pointer more often; registers
+extern "C" void func_00222288(cObjUnknown346488* table, const char* name);
+extern const char D_002BE100[]; // "SphereTrees"
+extern const char D_002BE110[]; // "Poly Models"
+extern cUnknown2913B0 D_002913B0;
+
+// A script of the .wfx file.
+struct tWorldScriptEntry {
+    /* 0x0 */ int Kind;
+    /* 0x4 */ int Data;
+};
+
+// A model's shapes in the .wfx file.
+struct tWorldShapeEntry {
+    /* 0x0 */ int Data;
+    /* 0x4 */ int Size;
+    /* 0x8 */ int Count;
+};
 
 // The members of an instance that object/counternode.h does not have yet (it has Tricky's there).
 inline short getScriptSet(const tInstanceRecord* inst) { return *reinterpret_cast<const short*>(&inst->UnknownF8[4]); }
@@ -295,6 +310,104 @@ extern "C" void func_00222170(cObjUnknown346488* table)
 #endif
 
 INCLUDE_ASM("_Unknown/tu_00221A08", func_00222288);
+#ifdef SKIP_ASM
+// Loads the collision shapes of the course's models (the .wfx file): sphere trees and polygon meshes.
+// 81.3%: retail reloads the course data's pointer more often; registers
+extern "C" void func_00222288(cObjUnknown346488* table, const char* name)
+{
+    if (func_002368E8(name)) {
+        table->Scripts = static_cast<tWorldScripts*>(func_00237128(name, 0));
+    } else {
+        table->Scripts = 0;
+    }
+    if (!table->Scripts) {
+        return;
+    }
+    if (*reinterpret_cast<float*>(table->Scripts) != 1.01f) {
+        delete[] reinterpret_cast<char*>(table->Scripts);
+        table->Scripts = 0;
+    }
+    if (!table->Scripts) {
+        return;
+    }
+    table->Scripts->Sets = reinterpret_cast<tScriptSet*>(
+        reinterpret_cast<char*>(table->Scripts) + reinterpret_cast<int>(table->Scripts->Sets));
+    table->Scripts->TreeLists = reinterpret_cast<tWorldShapeEntry*>(
+        reinterpret_cast<char*>(table->Scripts) + reinterpret_cast<int>(table->Scripts->TreeLists));
+    table->Scripts->MeshLists = reinterpret_cast<tWorldShapeEntry*>(
+        reinterpret_cast<char*>(table->Scripts) + reinterpret_cast<int>(table->Scripts->MeshLists));
+    table->Scripts->Scripts = reinterpret_cast<tScriptData*>(
+        reinterpret_cast<char*>(table->Scripts) + reinterpret_cast<int>(table->Scripts->Scripts));
+    char* base = reinterpret_cast<char*>(reinterpret_cast<tWorldScriptEntry*>(table->Scripts->Scripts) +
+                                         table->Scripts->NumScripts);
+    for (int s = 0; s < table->Scripts->NumScripts; s++) {
+        reinterpret_cast<tWorldScriptEntry*>(table->Scripts->Scripts)[s].Data += reinterpret_cast<int>(base);
+    }
+    int count = table->Scripts->NumTreeLists;
+    if (count > 0) {
+        table->SphereTrees = new (D_002BE100, 0) tSphereTreeList[count];
+        SphereTreeBufCache cache;
+        cache.initCache(0xA, 4, 2, 5);
+        int treeId = 0;
+        int total = 0;
+        for (int i = 0; i < table->Scripts->NumTreeLists; i++) {
+            total += table->Scripts->TreeLists[i].Count;
+        }
+        table->AllSphereTrees = new (D_002BE100, 0) bxSphereTree[total];
+        int used = 0;
+        for (int i = 0; i < table->Scripts->NumTreeLists; i++) {
+            tWorldShapeEntry* entry = &table->Scripts->TreeLists[i];
+            tSphereTreeList* list = &table->SphereTrees[i];
+            list->Trees = &table->AllSphereTrees[used];
+            list->Count = entry->Count;
+            used += entry->Count;
+            entry->Data += reinterpret_cast<int>(table->Scripts);
+            unsigned char* data = reinterpret_cast<unsigned char*>(entry->Data);
+            for (int j = 0; j < list->Count; j++) {
+                data += list->Trees[j].Load(data, treeId);
+                treeId++;
+            }
+            ASSERT(reinterpret_cast<int>(data) - entry->Data == entry->Size);
+        }
+    }
+
+    int meshCount = table->Scripts->NumMeshLists;
+    if (meshCount > 0) {
+        table->PolyModelMeshes = new (D_002BE110, 0) tPolyModelMeshList[meshCount];
+        int total = 0;
+        for (int i = 0; i < table->Scripts->NumMeshLists; i++) {
+            total += table->Scripts->MeshLists[i].Count;
+        }
+        table->AllPolyModelMeshes = new (D_002BE110, 0) tPolyModelMesh[total];
+        int used = 0;
+        for (int i = 0; i < table->Scripts->NumMeshLists; i++) {
+            tWorldShapeEntry* entry = &table->Scripts->MeshLists[i];
+            tPolyModelMeshList* list = &table->PolyModelMeshes[i];
+            list->Meshes = &table->AllPolyModelMeshes[used];
+            list->Count = entry->Count;
+            used += entry->Count;
+            entry->Data += reinterpret_cast<int>(table->Scripts);
+            int* data = reinterpret_cast<int*>(entry->Data);
+            for (int j = 0; j < list->Count; j++) {
+                tPolyModelMesh* mesh = &list->Meshes[j];
+                int faces = data[0];
+                int vertices = data[1];
+                int extra = data[2];
+                mesh->NumFaces = faces;
+                data += 3;
+                mesh->Face = reinterpret_cast<int(*)[3]>(data);
+                mesh->Unknown04 = vertices;
+                char* next = reinterpret_cast<char*>(data) + faces * 12 + extra;
+                mesh->Vertex = reinterpret_cast<t4Vector*>(next);
+                next += vertices * 16;
+                mesh->Normal = reinterpret_cast<t4Vector*>(next);
+                data = reinterpret_cast<int*>(next + faces * 16);
+            }
+            ASSERT(reinterpret_cast<int>(data) - entry->Data == entry->Size);
+        }
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00221A08", func_002227F8__FP17cObjUnknown346488);
 #ifdef SKIP_ASM
@@ -498,6 +611,42 @@ void func_00222E98(cObjUnknown346488* obj, const t4Vector* position, int count)
 #endif
 
 INCLUDE_ASM("_Unknown/tu_00221A08", func_00223058);
+#ifdef SKIP_ASM
+// Clips the groups in view and their nodes against the view.
+// 81.0%: registers and the vectors' copies
+extern "C" void func_00223058(cObjUnknown346488* table)
+{
+    int i = 0;
+    while (i < 0xA2) {
+        tPS2TGroup* group = table->Unknown050.func_00221A60(i);
+        if (!group) {
+            break;
+        }
+        tGroupHeader* header = group->Header;
+        t4Vector min = t4Vector(header->BBoxMin, 1.0f);
+        t4Vector max = t4Vector(header->BBoxMax, 1.0f);
+        if (D_002913B0.func_001C5B08(min, max) == 1) {
+            group->InView = 0;
+            i++;
+            continue;
+        }
+        group->InView = 1;
+        group->NodesInView = 0;
+        i++;
+        for (int n = 0; n < D_00299CC8.getNumNodes(); n++) {
+            tPS2INode* node = &group->Nodes[n];
+            if (node->isEmpty()) {
+                continue;
+            }
+            t4Vector nodeMin = t4Vector(node->BBoxMin, 1.0f);
+            t4Vector nodeMax = t4Vector(node->BBoxMax, 1.0f);
+            if (D_002913B0.func_001C5B08(nodeMin, nodeMax) != true) {
+                group->NodesInView |= 1 << n;
+            }
+        }
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00221A08", func_00223258__FP17cObjUnknown346488PCc);
 #ifdef SKIP_ASM
@@ -656,6 +805,18 @@ tSphereTreeList* cObjUnknown346488::func_002236E8(tInstanceId id)
 #endif
 
 INCLUDE_ASM("_Unknown/tu_00221A08", func_00223748);
+#ifdef SKIP_ASM
+// 88.6%: the result is always 0 (only the look-up is left of the function)
+extern "C" int func_00223748(cObjUnknown346488* table, tInstanceId id)
+{
+    tPS2TGroup* group = table->getSection(id.Section);
+    int result = 0;
+    if (group) {
+        result = 0;
+    }
+    return result;
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00221A08", func_00223790__FP17cObjUnknown346488iii);
 #ifdef SKIP_ASM
