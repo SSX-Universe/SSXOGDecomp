@@ -38,7 +38,7 @@ void func_0021D410(cObjUnknown346488* table, const t4vect* position, tBoarderRen
 void func_001BD888(tLightMats* lights, const t4Vector* ambient, const t4Vector* direction0, const t4Vector* colour0,
                    const t4Vector* direction1, const t4Vector* colour1, const t4Vector* direction2,
                    const t4Vector* colour2);
-void func_001CE310(tLightMats* lights, const t4Matrix* transform); // turns the directions into the model's space
+void func_001BDA58(tLightMats* lights, const t4Matrix* transform); // turns the directions into the model's space
 #endif
 
 t4Vector& func_0012F278(t4Vector& a, const t4Vector& b);
@@ -78,7 +78,6 @@ cRollerNode::~cRollerNode()
 
 INCLUDE_ASM("object/railmannode", updateMOI__11cRollerNode);
 #ifdef SKIP_ASM
-// 40%: SSX Tricky's source, not yet checked against this game's assembly.
 // The inverse moment of inertia in world space: the body's, turned by its rotation.
 void cRollerNode::updateMOI()
 {
@@ -94,7 +93,7 @@ void cRollerNode::updateMOI()
 
 INCLUDE_ASM("object/railmannode", func_00125438__11cRollerNode);
 #ifdef SKIP_ASM
-// 34%: SSX Tricky's source, not yet checked against this game's assembly.
+// 89%: the same instructions; the loads and registers of the first cross product in tquat::xform come out in another order.
 // The pose of the instance: the body's, moved back by the offset of its centre (SSX 3's getBodyPose).
 tPose cRollerNode::func_00125438()
 {
@@ -118,11 +117,13 @@ void cRollerNode::expire(const bool runscript)
 
 INCLUDE_ASM("object/railmannode", update__11cRollerNode);
 #ifdef SKIP_ASM
-// 89%: SSX Tricky's source, not yet checked against this game's assembly.
 // It tumbles under gravity and drag until its smoothed energy runs low or its last hit is ten seconds ago; then it
 // stops and expires.
 void cRollerNode::update()
 {
+    if (D_002852F8.getGame()->func_00187CE8()) {
+        return;
+    }
     if (func_00122CA0()) {
         return;
     }
@@ -267,6 +268,12 @@ void cRollerNode::func_001261F8(cBoarder* rider)
 
 INCLUDE_ASM("object/railmannode", func_00126378__11cRollerNodeP11cRollerNode);
 #ifdef SKIP_ASM
+// Descriptive name: the dot product of two t3Vectors, in line here (t3Vector's own operator is a real function).
+static inline float dot3(const t3Vector& a, const t3Vector& b)
+{
+    return a.Vector.X * b.Vector.X + a.Vector.Y * b.Vector.Y + a.Vector.Z * b.Vector.Z;
+}
+
 // 50%: SSX Tricky's source, not yet checked against this game's assembly.
 // Bounces off another roller node with half of both nodes' elasticity, and sets the other one off.
 void cRollerNode::func_00126378(cRollerNode* other)
@@ -282,11 +289,12 @@ void cRollerNode::func_00126378(cRollerNode* other)
             t4Vector r = point - Pose.P;
             t4Vector otherR = point - other->Pose.P;
             float elastic = (ContactElastic + other->ContactElastic) * 0.5f;
-            float turn = normal * ((getInvMOI() * (r % normal)) % r);
-            float otherTurn = normal * ((other->getInvMOI() * (otherR % normal)) % otherR);
-            t4Vector force = -(elastic + 1.0f) * vn / (getInvM() + other->getInvM() + turn + otherTurn) * normal;
+            float turn = dot3(asVector3(normal), (getInvMOI() * asVector3(r % normal)) % asVector3(r));
+            float otherTurn =
+                dot3(asVector3(normal), (other->getInvMOI() * asVector3(otherR % normal)) % asVector3(otherR));
+            t4Vector force = normal * (-(elastic + 1.0f) * vn / (getInvM() + other->getInvM() + turn + otherTurn));
             applyImpulse(r, force);
-            other->applyImpulse(otherR, -1.0f * force);
+            other->applyImpulse(otherR, -force);
             other->func_001261F8(0);
         }
     }
@@ -299,7 +307,7 @@ INCLUDE_ASM("object/railmannode", func_00186DC8__11cRollerNode);
 void cRollerNode::func_00186DC8()
 {
     if (Instance->m_iFlags & 4) {
-        if (D_002852F8.Unknown724->func_001E1B10(Unknown2A0, Unknown2B0) == 1) {
+        if (D_00295E90.func_001BE110(Unknown2A0, Unknown2B0) == 1) {
             return;
         }
         tLightMats lights;
@@ -313,8 +321,9 @@ void cRollerNode::func_00186DC8()
                       reinterpret_cast<tBoarderRenderVector*>(directions));
         func_001BD888(&lights, &ambient, &directions[0], &colours[0], &directions[1], &colours[1], &directions[2],
                       &colours[2]);
-        func_001CE310(&lights, &matrix);
-        func_001E8420(&D_00299CC8, Instance, &matrix, &lights);
+        func_001BDA58(&lights, &matrix);
+        // This game passes the instance from its model on (0xC0).
+        func_001E8420(&D_00299CC8, reinterpret_cast<tInstanceRecord*>(&Instance->m_iModel), &matrix, &lights);
     }
 }
 #endif
@@ -1351,16 +1360,14 @@ void cTexFlip::func_001293C8(int index)
 
 INCLUDE_ASM("object/railmannode", func_00129498__8cTexFlipPi);
 #ifdef SKIP_ASM
-// 98%: the registers of the first loop's counter and pointer are swapped.
 // Gives the materials the flip's texture; saved gets the textures they had.
 void cTexFlip::func_00129498(int* saved)
 {
-    int i;
-    for (i = 0; i < NumMaterials; i++) {
+    for (int i = 0; i < NumMaterials; i++) {
         saved[i] = Materials[i]->Texture;
     }
-    for (i = 0; i < NumMaterials; i++) {
-        Materials[i]->Texture = Flips[i]->Textures[TexIndex];
+    for (int j = 0; j < NumMaterials; j++) {
+        Materials[j]->Texture = Flips[j]->Textures[TexIndex];
     }
 }
 #endif

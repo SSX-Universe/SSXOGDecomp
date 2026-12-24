@@ -14,6 +14,20 @@ struct t3Matrix {
     static const t3Matrix Identity; // PSP name
 
     t3Matrix() {}
+    // This game (SSX 2000) copies one element by element where a product starts from a copy
+    // (cRollerNode::updateMOI), and in blocks where one is assigned: the copy constructor is the programmer's.
+    t3Matrix(const t3Matrix& o)
+    {
+        M[0][0] = o.M[0][0];
+        M[0][1] = o.M[0][1];
+        M[0][2] = o.M[0][2];
+        M[1][0] = o.M[1][0];
+        M[1][1] = o.M[1][1];
+        M[1][2] = o.M[1][2];
+        M[2][0] = o.M[2][0];
+        M[2][1] = o.M[2][1];
+        M[2][2] = o.M[2][2];
+    }
     // The nine elements column by column (SSX 3's constructor).
     t3Matrix(float m00, float m10, float m20, float m01, float m11, float m21, float m02, float m12, float m22)
     {
@@ -27,25 +41,12 @@ struct t3Matrix {
         M[1][2] = m12;
         M[2][2] = m22;
     }
-    // The product in the order (a * b) * v = b * (a * v).
-    t3Matrix operator*(const t3Matrix& o) const
-    {
-        t3Matrix r;
-        r.M[0][0] = M[0][0] * o.M[0][0] + M[1][0] * o.M[0][1] + M[2][0] * o.M[0][2];
-        r.M[1][0] = M[0][0] * o.M[1][0] + M[1][0] * o.M[1][1] + M[2][0] * o.M[1][2];
-        r.M[2][0] = M[0][0] * o.M[2][0] + M[1][0] * o.M[2][1] + M[2][0] * o.M[2][2];
-        r.M[0][1] = M[0][1] * o.M[0][0] + M[1][1] * o.M[0][1] + M[2][1] * o.M[0][2];
-        r.M[1][1] = M[0][1] * o.M[1][0] + M[1][1] * o.M[1][1] + M[2][1] * o.M[1][2];
-        r.M[2][1] = M[0][1] * o.M[2][0] + M[1][1] * o.M[2][1] + M[2][1] * o.M[2][2];
-        r.M[0][2] = M[0][2] * o.M[0][0] + M[1][2] * o.M[0][1] + M[2][2] * o.M[0][2];
-        r.M[1][2] = M[0][2] * o.M[1][0] + M[1][2] * o.M[1][1] + M[2][2] * o.M[1][2];
-        r.M[2][2] = M[0][2] * o.M[2][0] + M[1][2] * o.M[2][1] + M[2][2] * o.M[2][2];
-        return r;
-    }
+    // The product in the order (a * b) * v = b * (a * v). In this game it is a copy multiplied in place.
+    inline t3Matrix operator*(const t3Matrix& o) const;
     // Multiplies in place: *this = *this * o (SSX 3's name and body, like the four below).
     t3Matrix& operator*=(const t3Matrix& o)
     {
-        t3Matrix t = *this;
+        t3Matrix t(*this);
         M[0][0] = t.M[0][0] * o.M[0][0] + t.M[1][0] * o.M[0][1] + t.M[2][0] * o.M[0][2];
         M[1][0] = t.M[0][0] * o.M[1][0] + t.M[1][0] * o.M[1][1] + t.M[2][0] * o.M[1][2];
         M[2][0] = t.M[0][0] * o.M[2][0] + t.M[1][0] * o.M[2][1] + t.M[2][0] * o.M[2][2];
@@ -169,6 +170,13 @@ struct t3Matrix {
 
     /* 0x00 */ float M[3][3];
 };
+
+inline t3Matrix t3Matrix::operator*(const t3Matrix& o) const
+{
+    t3Matrix r(*this);
+    r *= o;
+    return r;
+}
 
 // The rotation part of a 4x4 matrix (t4Matrix::as3Matrix in the SSX 3 decomp).
 static inline t3Matrix as3Matrix(const t4Matrix& m)

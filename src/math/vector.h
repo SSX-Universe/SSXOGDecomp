@@ -33,6 +33,14 @@ struct t4Matrix;
 
 struct t3Vector : t3vect {
     t3Vector() {}
+    // This game (SSX 2000) copies one member by member where it returns one by value (cRigidBody::setL in line in
+    // cRollerNode::update), so the copy constructor is the programmer's, as the assignment is.
+    t3Vector(const t3Vector& v)
+    {
+        Vector.X = v.Vector.X;
+        Vector.Y = v.Vector.Y;
+        Vector.Z = v.Vector.Z;
+    }
     t3Vector(float ix, float iy, float iz)
     {
         Vector.X = ix;

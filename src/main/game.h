@@ -175,6 +175,7 @@ public:
     virtual void func_00182068();
     virtual void unknownSlot5();
     virtual int unknownSlot6();
+    int func_00187CE8(); // this game (SSX 2000): cRollerNode::update does nothing while it gives nonzero
     void func_00180A10();
     bool func_0017F1F0(int id); // whether the rider with this id is the one to follow
     void func_00180030(); // makes the cameras

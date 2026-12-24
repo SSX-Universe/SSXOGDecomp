@@ -54,11 +54,12 @@ public:
         BodyUnknown50 = p;
         Vel = p * InvM;
     }
+    // This game's form (cRollerNode::update): the momentum's x, y and z go through a t3Vector.
     void setL(const t4Vector& l)
     {
         BodyUnknown60 = l;
         AngVel = t4Vector(
-            reinterpret_cast<const t3Vector&>(static_cast<const t4Vector&>(InvMOI * BodyUnknown60)), 0.0f);
+            InvMOI * t3Vector(BodyUnknown60.Vector.X, BodyUnknown60.Vector.Y, BodyUnknown60.Vector.Z), 0.0f);
     }
     void setV(const t4Vector& v)
     {
