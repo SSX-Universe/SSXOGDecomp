@@ -31,10 +31,12 @@ public:
     void func_00193040(tRGB colour, float alpha) { func_00177900(alpha, colour.R, colour.G, colour.B); }
     void func_001966E8(float a, float r, float g, float b); // a copy of func_00177900
     // Copies of the two above and of func_00168720 that other files hold; nothing calls them.
-    void func_0018E818(float a, float r, float g, float b);
+    void func_00193398(float a, float r, float g, float b); // util/menu's
     void func_001C0328(float a, float r, float g, float b);
     void func_001D5098(float a, float r, float g, float b);
-    void func_0018E830(float r, float g, float b);
+    void func_001933D8(float r, float g, float b); // util/menu's
+    void func_00168A48(float r, float g, float b); // this game's address of func_00182040 (from util/menu's copy of its caller)
+    void func_00193050(const tRGB& colour); // util/menu's copy of func_00168720
     void func_00184528(const tRGB& colour);
     // The copies of the two functions above that _Unknown/tu_001FF6A0 holds; nothing calls them.
     void func_001FF6C8(tRGB colour, float alpha);
@@ -65,7 +67,8 @@ public:
                        const tVec4F& bottomLeft, const tVec4F& bottomRight, float top, float left, float right, float bottom);
     void func_00193018(const tRect& rect) { func_0019F6D8(rect.X, rect.Y, rect.W, rect.H); }
     // A rectangle with a colour per corner.
-    void func_0019F868(float x, float y, float w, float h, const tARGB& a, const tARGB& b, const tARGB& c, const tARGB& d);
+    // This game passes the colours by value (cColorMenuItem::render copies each one); Tricky passes references.
+    void func_0019F868(float x, float y, float w, float h, tARGB a, tARGB b, tARGB c, tARGB d);
 
     /* 0x00 */ tARGB Colour; // descriptive name
     /* 0x10 */ float Unknown10; // the depth it draws at

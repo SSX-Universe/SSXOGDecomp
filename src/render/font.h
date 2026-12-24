@@ -61,6 +61,9 @@ public:
     void linkFont(const char* data, int advance, int offsetY);
     const tGlyph* findChar(int code) const;
     void downloadTexture(const SHAPE* shape);
+    // This game's text(): pixel coordinates and no scale (checked against util/menu's calls, 0x001A0FC0). The
+    // overloads below are Tricky's and are not checked.
+    void text(int x, int y, const char* str);
     void text(float x, float y, const char* str, float scale);
     void text(float x, float y, const unsigned short* str, float scale);
     void centertext(float x, float y, const char* str, float scale);

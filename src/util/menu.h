@@ -8,6 +8,7 @@
 #pragma interface
 
 #include "common.h"
+#include "bxassert.h"
 #include "render/ps2graphicsman.h"
 
 class cMenu;
@@ -15,14 +16,6 @@ class cMenuItem;
 class cMenuSys;
 class cFont;
 struct tCFMEnumTag;
-
-// This game's build kept its assertions' tests: the failure handler compiled to an empty inline function, and the
-// compiler left the loads and branches of the condition in place (a single dead load for a one-field test).
-// Tricky's build has none of this. Descriptive names; this belongs in a shared header once other units need it.
-inline void assertFailed() {}
-#define ASSERT(cond) \
-    if (!(cond)) \
-        assertFailed()
 
 // Result of cMenuItem::input and cMenu::input.
 enum tMIR {
@@ -474,11 +467,20 @@ public:
     /* 0x38 */ cFont* Font; // descriptive name
 };
 
-inline cFont* cMenuItem::getFont() { return Menu->MenuSys->Font; }
 inline cFont* cMenu::getFont()
 {
     ASSERT(MenuSys);
     return MenuSys->Font;
+}
+
+// The font is read before the menu system pointer is tested: with the test first (as in cMenu::getFont, whose own
+// copy needs it first), the registers of the callers differ.
+inline cFont* cMenuItem::getFont()
+{
+    cMenuSys* menuSys = Menu->MenuSys;
+    cFont* f = menuSys->Font;
+    ASSERT(menuSys);
+    return f;
 }
 
 #endif /* UTIL_MENU_H */
