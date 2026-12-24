@@ -479,13 +479,13 @@ struct tMakeUVScrollData {
 // load the slot again after it has stored one of these (cUVScrollNode's destructor).
 enum tUVScrollDrawn { kUVScrollNotDrawn, kUVScrollDrawn };
 
-// How many UV scroll nodes use a model (unnamed table D_0031D938 of 128 entries; descriptive name). Size 0xC.
+// How many UV scroll nodes use a model (unnamed table D_00295E90 of 128 entries; descriptive name). Size 0xC.
 struct tUVScrollModelUse {
     /* 0x0 */ tModelRecord* Model; // 0 for a free entry
     /* 0x4 */ int Count;
     /* 0x8 */ tUVScrollDrawn Unknown8; // set when the last node of a model goes
 };
-extern tUVScrollModelUse D_0031D938[128];
+extern tUVScrollModelUse D_00295E90[128];
 
 // A node that scrolls UVs (RTTI: cUVScrollNodeState, cControllerNode).
 class cUVScrollNode : public cControllerNode, private cUVScrollNodeState {
@@ -507,7 +507,7 @@ public:
     /* 0x5C */ float TimeOn; // signal 3
     /* 0x60 */ float TimeOff; // signal 4
     /* 0x64 */ int Unknown64; // a count taken over the instance's meshes
-    /* 0x68 */ int Unknown68; // the slot of the instance's model in D_0031D938 (-1 for none)
+    /* 0x68 */ int Unknown68; // the slot of the instance's model in D_00295E90 (-1 for none)
 };
 
 // A flip of texture frames on a world instance (RTTI name; SSX 3's cTexFlipModifier does the same job). The nodes
@@ -520,7 +520,7 @@ public:
     void setupMaterialRecords();
     int getNumTextures() const { return NumTexFlipMaterials; } // SSX 3's name
     void func_00129308(int index);
-    void func_00142DA8();
+    void func_00129548();
 
     /* 0x000 */ tInstanceRecord* Instance;
     /* 0x004 */ int TexIndex;
@@ -667,7 +667,7 @@ public:
     cFlagNode(const int bucket, tInstanceRecord* inst, tMakeFlagData* data);
     cFlagNode(const int bucket, cBxReplayFrame* data);
     void update();
-    void func_00144938();
+    void func_0012AE78();
     void func_00144EC8(); // moves the grid
     void func_00186DC8();
     void writeToReplayFrame(cBxReplayFrame* data);
@@ -742,7 +742,7 @@ extern int D_0031D378[4][16]; // the materials of the four animations
 
 // The materials the crowd is drawn with, one for each block (descriptive name).
 struct tCrowdBoxMaterialBlock {
-    // Descriptive name: inlined in retail; written in place, func_00145E08 is 97.3%.
+    // Descriptive name: inlined in retail; written in place, func_0012BB88 is 97.3%.
     void setMaterial(int i, tMaterialRecord* material) { Materials[i] = material; }
 
     /* 0x00 */ int NumMaterials;
@@ -770,7 +770,7 @@ public:
     cCrowdBoxNode(const int bucket, tInstanceRecord* inst, tMakeCrowdBoxData* data);
     cCrowdBoxNode(const int bucket, cBxReplayFrame* data);
     void func_00145C00();
-    void func_00145E08();
+    void func_0012BB88();
     void func_00186DC8();
     void writeToReplayFrame(cBxReplayFrame* data);
 
