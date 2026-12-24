@@ -6,6 +6,7 @@ extern "C" void MEM_fill(void* dest, unsigned int value, int size);
 
 INCLUDE_ASM("realcore/system/cmn/blkfill", func_0023B8C8);
 #ifdef SKIP_ASM
+// 85.5%: same calls, offsets and constants; registers, instruction order or layout differ
 extern "C" void func_0023B8C8(void* dest, int size, unsigned char value)
 {
     MEM_fill(dest, value | (value << 8) | (value << 16) | (value << 24), size);

@@ -164,7 +164,7 @@ void iSPCH_InitEventQueue(void)
 
 INCLUDE_ASM("lib/spch/spchevnt", iSPCH_FindEventSlot);
 #ifdef SKIP_ASM
-// 92.9%, see doc/problematic_functions.md
+// 90.2%: same calls, offsets and constants; registers, instruction order or layout differ
 int iSPCH_FindEventSlot(unsigned int level, int slot, int flag)
 {
     int result = -1;
@@ -224,7 +224,7 @@ int iSPCH_CheckLastEventIndex(int index)
 
 INCLUDE_ASM("lib/spch/spchevnt", iSPCH_AddEvent);
 #ifdef SKIP_ASM
-// 94.8%, see doc/problematic_functions.md
+// 89.0%: same calls, offsets and constants; registers, instruction order or layout differ
 int iSPCH_AddEvent(int* data)
 {
     int key;
@@ -327,6 +327,7 @@ int iSPCH_EventInFollowGroup(unsigned short id, UnkIdList* list)
 
 INCLUDE_ASM("lib/spch/spchevnt", iSPCH_ChooseEventSearch);
 #ifdef SKIP_ASM
+// 97.9%: same calls, offsets and constants; registers, instruction order or layout differ
 // The best waiting event of a slot (highest level, then newest), only from the follow list when one is given.
 int iSPCH_ChooseEventSearch(UnkIdList* follow, int slot)
 {
@@ -396,6 +397,7 @@ int iSPCH_ChooseEventSearch(UnkIdList* follow, int slot)
 
 INCLUDE_ASM("lib/spch/spchevnt", iSPCH_ChooseEvent);
 #ifdef SKIP_ASM
+// 81.0%: same calls, offsets and constants; registers, instruction order or layout differ
 int iSPCH_ChooseEvent(int slot)
 {
     UnkIdList follow;
@@ -582,7 +584,7 @@ void func_00241170(void)
 
 INCLUDE_ASM("lib/spch/spchevnt", SPCH_Choose);
 #ifdef SKIP_ASM
-// 99.5%, see doc/problematic_functions.md
+// 98.0%: same calls, offsets and constants; registers, instruction order or layout differ
 int SPCH_Choose(int slot)
 {
     int done = 0;

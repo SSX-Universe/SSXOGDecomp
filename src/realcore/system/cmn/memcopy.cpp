@@ -1,102 +1,42 @@
 // Descriptive file name (the real one isn't known).
 #include "common.h"
-
-// Hand-written asm in retail (see doc/evidence/handwritten_asm.tsv). It returns from inside its asm, and GCC would add a
-// return of its own after an inline block, so it is defined here as top-level assembly.
 INCLUDE_ASM("realcore/system/cmn/memcopy", MEM_copy);
 #ifdef SKIP_ASM
-// Copies size bytes, a byte at a time until dest is 16-byte aligned. When src is aligned too, 0x80 bytes a pass and then
-// 8 at a time. Blocks under 18 bytes, and blocks whose src isn't aligned then, go byte by byte. Declared in string.h.
-// The two short loops branch to names set at the end: our assembler fills short loops up with nops when it can tell that
-// the branch goes backward (tools/ee_as_hazards.py), and retail has none here.
-__asm__(".text\n"
-        ".align 2\n"
-        ".globl MEM_copy\n"
-        ".ent MEM_copy\n"
-        "MEM_copy:\n"
-        ".set push\n"
-        ".set noreorder\n"
-        ".set noat\n"
-        "slti $8, $6, 0x12\n"
-        "bnez $8, 5f\n"
-        "andi $8, $4, 0xF\n"
-        "bnez $8, 8f\n"
-        "nop\n"
-        "1:\n"
-        "andi $8, $5, 0xF\n"
-        "bnez $8, 5f\n"
-        "nop\n"
-        "addiu $6, $6, -0x80\n"
-        "bltz $6, 3f\n"
-        "nop\n"
-        "2:\n"
-        "lq $9, 0x0($5)\n"
-        "lq $10, 0x10($5)\n"
-        "lq $11, 0x20($5)\n"
-        "lq $12, 0x30($5)\n"
-        "sq $9, 0x0($4)\n"
-        "sq $10, 0x10($4)\n"
-        "sq $11, 0x20($4)\n"
-        "sq $12, 0x30($4)\n"
-        "lq $9, 0x40($5)\n"
-        "lq $10, 0x50($5)\n"
-        "lq $11, 0x60($5)\n"
-        "lq $12, 0x70($5)\n"
-        "sq $9, 0x40($4)\n"
-        "sq $10, 0x50($4)\n"
-        "sq $11, 0x60($4)\n"
-        "sq $12, 0x70($4)\n"
-        "addiu $6, $6, -0x80\n"
-        "addiu $5, $5, 0x80\n"
-        "bgez $6, 2b\n"
-        "addiu $4, $4, 0x80\n"
-        "3:\n"
-        "addiu $6, $6, 0x78\n"
-        "bltz $6, 4f\n"
-        "nop\n"
-        ".LMEM_copy_loop8:\n"
-        "ld $9, 0x0($5)\n"
-        "addiu $5, $5, 0x8\n"
-        "sd $9, 0x0($4)\n"
-        "addiu $6, $6, -0x8\n"
-        "bgez $6, .LMEM_copy_back8\n"
-        "addiu $4, $4, 0x8\n"
-        "bgez $6, .LMEM_copy_back8\n"
-        "nop\n"
-        "4:\n"
-        "addiu $6, $6, 0x8\n"
-        "5:\n"
-        "addiu $6, $6, -0x1\n"
-        "bltz $6, 7f\n"
-        "nop\n"
-        ".LMEM_copy_loop1:\n"
-        "addiu $6, $6, -0x1\n"
-        "lbu $9, 0x0($5)\n"
-        "addiu $5, $5, 0x1\n"
-        "sb $9, 0x0($4)\n"
-        "bgez $6, .LMEM_copy_back1\n"
-        "addiu $4, $4, 0x1\n"
-        "bgez $6, .LMEM_copy_back1\n"
-        "nop\n"
-        "7:\n"
-        "jr $31\n"
-        "nop\n"
-        "8:\n"
-        "andi $8, $4, 0xF\n"
-        "beqz $8, 1b\n"
-        "nop\n"
-        "addiu $6, $6, -0x1\n"
-        "blez $6, 9f\n"
-        "lbu $9, 0x0($5)\n"
-        "addiu $5, $5, 0x1\n"
-        "sb $9, 0x0($4)\n"
-        "j 8b\n"
-        "addiu $4, $4, 0x1\n"
-        "9:\n"
-        "jr $31\n"
-        "nop\n"
-        ".LMEM_copy_back8 = .LMEM_copy_loop8\n"
-        ".LMEM_copy_back1 = .LMEM_copy_loop1\n"
-        ".set pop\n"
-        ".end MEM_copy\n");
+// 0.0%: the calls and constants and offsets still differ (scripts/behaviour_diff.py)
+// The original is assembly. Copies size bytes forwards: a byte at a time until dest is 16-byte aligned, then, when src
+// is aligned too, 0x80 bytes a pass and 8 at a time. Blocks under 18 bytes, and blocks whose src isn't aligned then,
+// go byte by byte. Declared in string.h.
+extern "C" void MEM_copy(void* dest, const void* src, int size)
+{
+    unsigned char* d = static_cast<unsigned char*>(dest);
+    const unsigned char* s = static_cast<const unsigned char*>(src);
+
+    if (size >= 0x12) {
+        while (reinterpret_cast<unsigned int>(d) & 0xF) {
+            size--;
+            if (size <= 0) {
+                return;
+            }
+            *d++ = *s++;
+        }
+        if ((reinterpret_cast<unsigned int>(s) & 0xF) == 0) {
+            unsigned long* dl = reinterpret_cast<unsigned long*>(d);
+            const unsigned long* sl = reinterpret_cast<const unsigned long*>(s);
+            for (; size >= 0x80; size -= 0x80) {
+                // (retail moves this block with eight 128-bit loads and stores)
+                for (int i = 0; i < 16; i++) {
+                    *dl++ = *sl++;
+                }
+            }
+            for (; size >= 8; size -= 8) {
+                *dl++ = *sl++;
+            }
+            d = reinterpret_cast<unsigned char*>(dl);
+            s = reinterpret_cast<const unsigned char*>(sl);
+        }
+    }
+    while (--size >= 0) {
+        *d++ = *s++;
+    }
+}
 #endif

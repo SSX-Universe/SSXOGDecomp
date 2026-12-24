@@ -69,6 +69,7 @@ void func_0022F7A0(int voice);
 
 INCLUDE_ASM("_Unknown/tu_00233BE8", func_00233BE8);
 #ifdef SKIP_ASM
+// 74.0%: the constants and offsets still differ (scripts/behaviour_diff.py)
 extern "C" void func_00233BE8(void)
 {
     Unknown233BE8Entry* entry = reinterpret_cast<Unknown233BE8Entry*>(D_002A31B8);
@@ -85,6 +86,7 @@ extern "C" void func_00233BE8(void)
 
 INCLUDE_ASM("_Unknown/tu_00233BE8", func_00233C40);
 #ifdef SKIP_ASM
+// 54.1%: the constants still differ (scripts/behaviour_diff.py)
 // The first prime at or above count * scale.
 extern "C" int func_00233C40(int count, float scale)
 {
@@ -110,6 +112,7 @@ extern "C" int func_00233C40(int count, float scale)
 
 INCLUDE_ASM("_Unknown/tu_00233BE8", func_00233CC8);
 #ifdef SKIP_ASM
+// 23.7%: the constants and offsets still differ (scripts/behaviour_diff.py)
 // A comb filter with a low-pass in its feedback, over a delay line read and written downwards.
 extern "C" void func_00233CC8(Unknown233CC8* filter, int count, const int* in, int* out)
 {
@@ -133,6 +136,7 @@ extern "C" void func_00233CC8(Unknown233CC8* filter, int count, const int* in, i
 
 INCLUDE_ASM("_Unknown/tu_00233BE8", func_00233EF8);
 #ifdef SKIP_ASM
+// 0.0%: the constants and offsets still differ (scripts/behaviour_diff.py)
 // Adds source into dest, 16 words at a time, saturating. The original is assembly (the 128-bit paddsw).
 extern "C" void func_00233EF8(int count, const int* source, int* dest)
 {
@@ -171,6 +175,7 @@ extern "C" int func_00233F80(void)
 
 INCLUDE_ASM("_Unknown/tu_00233BE8", func_00233F88);
 #ifdef SKIP_ASM
+// 87.7%: the constants and offsets still differ (scripts/behaviour_diff.py)
 // Starts a sound's voices. header: a 16-bit value, the voice count and another byte.
 extern "C" int func_00233F88(int unused, int slot, int flags, int arg3, int arg4, int arg5, int arg6,
                              const unsigned char* header, int arg8, const int* data)
@@ -213,6 +218,7 @@ extern "C" int func_00234160(void)
 
 INCLUDE_ASM("_Unknown/tu_00233BE8", func_00234168);
 #ifdef SKIP_ASM
+// 96.2%: same calls, offsets and constants; registers, instruction order or layout differ
 // The voice that owns a voice (itself when it has no owner).
 extern "C" int func_00234168(int voice)
 {
@@ -224,6 +230,7 @@ extern "C" int func_00234168(int voice)
 
 INCLUDE_ASM("_Unknown/tu_00233BE8", func_00234198);
 #ifdef SKIP_ASM
+// 96.3%: same calls, offsets and constants; registers, instruction order or layout differ
 // Which of its owner's extra channels a voice is (0 if none).
 extern "C" int func_00234198(int voice)
 {
@@ -252,6 +259,7 @@ extern "C" void func_00234210(void)
 
 INCLUDE_ASM("_Unknown/tu_00233BE8", func_00234218);
 #ifdef SKIP_ASM
+// 94.7%: same calls, offsets and constants; registers, instruction order or layout differ
 // The slot whose stream has this handle, or -1.
 extern "C" int func_00234218(int handle)
 {

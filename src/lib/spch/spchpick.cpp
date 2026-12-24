@@ -67,6 +67,7 @@ extern "C" int func_002412A8(VoxDat* bank)
 
 INCLUDE_ASM("lib/spch/spchpick", iSPCH_MatchSample);
 #ifdef SKIP_ASM
+// 75.8%: same calls, offsets and constants; registers, instruction order or layout differ
 extern "C" int iSPCH_MatchSample(int bank, SampleRequest* sample, VoxPhrase* phrase, int* values)
 {
     int ok = 1;
@@ -102,6 +103,7 @@ extern "C" int iSPCH_MatchSample(int bank, SampleRequest* sample, VoxPhrase* phr
 
 INCLUDE_ASM("lib/spch/spchpick", iSPCH_GetPhraseBank);
 #ifdef SKIP_ASM
+// 73.9%: the constants still differ (scripts/behaviour_diff.py)
 // Which bank (and row) a phrase takes its samples from; -2 marks a bank the event value can't name.
 extern "C" int iSPCH_GetPhraseBank(PhraseKey* key, unsigned int* table, UnkSlotRef* out)
 {
@@ -196,6 +198,7 @@ int iSPCH_CheckTemplateSample(PhrasePickInfo* pick, VOXBANKHDR* bank, int sample
 
 INCLUDE_ASM("lib/spch/spchpick", iSPCH_SampleExists);
 #ifdef SKIP_ASM
+// 94.7%: same calls, offsets and constants; registers, instruction order or layout differ
 int iSPCH_SampleExists(PhrasePickInfo* pick, VOXBANKHDR* bank, int sample)
 {
     int result = 1;
@@ -366,6 +369,7 @@ int func_00241A90(VoxSentence* r, int kind)
 
 INCLUDE_ASM("lib/spch/spchpick", iSPCH_SentenceGetChoices);
 #ifdef SKIP_ASM
+// 90.3%: same calls, offsets and constants; registers, instruction order or layout differ
 // Lists the candidate samples of every phrase of a sentence; 1 when each phrase has some, -1 for a missing bank.
 extern "C" int iSPCH_SentenceGetChoices(SentencePickInfo* q, VoxSentence* sentence, int* values, int settings,
                                         int missed, int mode)
@@ -480,6 +484,7 @@ int iSPCH_ChooseSentenceIteratively(VoxSentence* sentence, SentencePickInfo* q, 
 
 INCLUDE_ASM("lib/spch/spchpick", iSPCH_SentenceMakeChoice);
 #ifdef SKIP_ASM
+// 80.2%: the offsets still differ (scripts/behaviour_diff.py)
 extern "C" int iSPCH_SentenceMakeChoice(SentencePickInfo* q, VoxSentence* sentence, int mode, int limit)
 {
     int result = 0;
@@ -509,6 +514,7 @@ extern "C" int iSPCH_SentenceMakeChoice(SentencePickInfo* q, VoxSentence* senten
 
 INCLUDE_ASM("lib/spch/spchpick", iSPCH_ConstantRuleSet);
 #ifdef SKIP_ASM
+// 81.3%: the offsets still differ (scripts/behaviour_diff.py)
 // Reports the rules that the chosen samples of a sentence set.
 extern "C" void iSPCH_ConstantRuleSet(UnkEventRec* rec, VoxSentence* sentence, int first)
 {
@@ -539,6 +545,7 @@ extern "C" void iSPCH_ConstantRuleSet(UnkEventRec* rec, VoxSentence* sentence, i
 
 INCLUDE_ASM("lib/spch/spchpick", iSPCH_MakeSampleRequests);
 #ifdef SKIP_ASM
+// 99.5%: same calls, offsets and constants; registers, instruction order or layout differ
 // Hands the chosen samples of a sentence to the game; returns their length in percent of the data rate.
 extern "C" int iSPCH_MakeSampleRequests(VoxSentence* sentence, int key, int first)
 {
@@ -662,6 +669,7 @@ int iSPCH_OneChosen(int a)
 
 INCLUDE_ASM("lib/spch/spchpick", iSPCH_PlayChosen);
 #ifdef SKIP_ASM
+// 84.2%: the constants and offsets still differ (scripts/behaviour_diff.py)
 // Plays the sentences saved for a channel; returns the number of phrases.
 extern "C" int iSPCH_PlayChosen(int channel)
 {
@@ -696,6 +704,7 @@ extern "C" int iSPCH_PlayChosen(int channel)
 
 INCLUDE_ASM("lib/spch/spchpick", iSPCH_ChooseSentence);
 #ifdef SKIP_ASM
+// 39.3%: the constants and offsets still differ (scripts/behaviour_diff.py)
 // Chooses a sentence of an event and saves it for its channel; -1 when the event has none.
 extern "C" int iSPCH_ChooseSentence(int* data)
 {

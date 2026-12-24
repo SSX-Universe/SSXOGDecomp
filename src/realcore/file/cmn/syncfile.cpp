@@ -78,6 +78,7 @@ extern "C" void func_00239EA0(int op, int status, void* userdata)
 
 INCLUDE_ASM("realcore/file/cmn/syncfile", FILESYS_opensync);
 #ifdef SKIP_ASM
+// 99.8%: same calls, offsets and constants; registers, instruction order or layout differ
 extern "C" int FILESYS_opensync(const char* name, int mode, int priority, int* handle)
 {
     int result = 0;
@@ -96,6 +97,7 @@ extern "C" int FILESYS_opensync(const char* name, int mode, int priority, int* h
 
 INCLUDE_ASM("realcore/file/cmn/syncfile", FILESYS_readsync);
 #ifdef SKIP_ASM
+// 84.3%: same calls, offsets and constants; registers, instruction order or layout differ
 // Reads size bytes in blocks of at most 0x8000 and waits for the whole transfer; returns the bytes read.
 extern "C" int FILESYS_readsync(int handle, int offset, void* data, int size, int priority)
 {
@@ -126,6 +128,7 @@ extern "C" int FILESYS_readsync(int handle, int offset, void* data, int size, in
 
 INCLUDE_ASM("realcore/file/cmn/syncfile", FILESYS_writesync);
 #ifdef SKIP_ASM
+// 84.3%: same calls, offsets and constants; registers, instruction order or layout differ
 extern "C" int FILESYS_writesync(int handle, int offset, void* data, int size, int priority)
 {
     SYNC_TRANSFER_OP io;
@@ -170,6 +173,7 @@ extern "C" int FILESYS_closesync(int handle, int priority)
 
 INCLUDE_ASM("realcore/file/cmn/syncfile", FILESYS_sizesync);
 #ifdef SKIP_ASM
+// 95.2%: same calls, offsets and constants; registers, instruction order or layout differ
 extern "C" int FILESYS_sizesync(int handle, int priority)
 {
     int result = 0;
@@ -201,6 +205,7 @@ extern "C" int func_0023A230(int a0, int a1, int a2)
 
 INCLUDE_ASM("realcore/file/cmn/syncfile", FILESYS_addbigsync);
 #ifdef SKIP_ASM
+// 99.8%: same calls, offsets and constants; registers, instruction order or layout differ
 extern "C" int FILESYS_addbigsync(const char* name, int a1, int priority, int* handle)
 {
     int result = 0;
@@ -219,6 +224,7 @@ extern "C" int FILESYS_addbigsync(const char* name, int a1, int priority, int* h
 
 INCLUDE_ASM("realcore/file/cmn/syncfile", FILESYS_delbigsync);
 #ifdef SKIP_ASM
+// 95.2%: same calls, offsets and constants; registers, instruction order or layout differ
 extern "C" int FILESYS_delbigsync(int handle, int priority)
 {
     int result = 0;
@@ -249,6 +255,7 @@ extern "C" int FILESYS_existssync(const char* name, int priority)
 
 INCLUDE_ASM("realcore/file/cmn/syncfile", func_0023A3A8);
 #ifdef SKIP_ASM
+// 90.9%: same calls, offsets and constants; registers, instruction order or layout differ
 // Another operation this build leaves out.
 extern "C" int func_0023A3A8(int a0, int a1)
 {

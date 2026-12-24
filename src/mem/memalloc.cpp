@@ -156,6 +156,7 @@ void* _MEM_allocaligna(const char* name, int size, int align, int offset, int fl
 
 INCLUDE_ASM("mem/memalloc", REAL__MEM_free);
 #ifdef SKIP_ASM
+// 86.9%: the constants and offsets still differ (scripts/behaviour_diff.py)
 // Frees a block: joins it with free neighbours and puts it on its class's free list.
 extern "C" int REAL__MEM_free(void* data)
 {

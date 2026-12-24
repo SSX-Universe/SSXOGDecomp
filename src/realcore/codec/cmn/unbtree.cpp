@@ -25,6 +25,7 @@ extern "C" void func_0023F090(unsigned char code)
 
 INCLUDE_ASM("realcore/codec/cmn/unbtree", func_0023F100);
 #ifdef SKIP_ASM
+// 35.7%: the constants and offsets still differ (scripts/behaviour_diff.py)
 // Unpacks byte-pair (BTree) data; returns the unpacked size.
 extern "C" int func_0023F100(const unsigned char* src, unsigned char* dest)
 {

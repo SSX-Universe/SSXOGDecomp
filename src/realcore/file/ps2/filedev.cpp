@@ -47,6 +47,7 @@ extern "C" void func_00237608(const char* path)
 
 INCLUDE_ASM("realcore/file/ps2/filedev", func_00237610);
 #ifdef SKIP_ASM
+// 97.5%: same calls, offsets and constants; registers, instruction order or layout differ
 extern "C" void func_00237610(void)
 {
     func_002385D0();
@@ -55,6 +56,7 @@ extern "C" void func_00237610(void)
 
 INCLUDE_ASM("realcore/file/ps2/filedev", FILEDEV_resolvename);
 #ifdef SKIP_ASM
+// 80.3%: the constants and offsets still differ (scripts/behaviour_diff.py)
 // Turns a file name into a device path ('/' separators) and says which device it is on. A name with a ':' must
 // start with the disc or the host prefix (dropped); another prefix is refused if the disc is the default, or unless
 // its third character is the ':'.
@@ -100,6 +102,7 @@ extern "C" void FILEDEV_resolvename(const char* path, char* out, int* kind)
 
 INCLUDE_ASM("realcore/file/ps2/filedev", FILEDEV_init);
 #ifdef SKIP_ASM
+// 65.1%: same calls, offsets and constants; registers, instruction order or layout differ
 // Starts the read task and picks the device: the host always, the disc too (and first) when names is nonzero.
 extern "C" void FILEDEV_init(int handles, int names)
 {
@@ -117,6 +120,7 @@ extern "C" void FILEDEV_init(int handles, int names)
 
 INCLUDE_ASM("realcore/file/ps2/filedev", FILEDEV_open);
 #ifdef SKIP_ASM
+// 80.8%: the offsets still differ (scripts/behaviour_diff.py)
 // Opens a file on the disc or the host; the handle's top byte is the device.
 extern "C" int FILEDEV_open(const char* path, unsigned int mode, int* handle)
 {
@@ -213,6 +217,7 @@ extern "C" int FILEDEV_write(int fd, void* data, int offset, int size)
 
 INCLUDE_ASM("realcore/file/ps2/filedev", FILEDEV_getsize);
 #ifdef SKIP_ASM
+// 94.4%: same calls, offsets and constants; registers, instruction order or layout differ
 extern "C" int FILEDEV_getsize(int handle)
 {
     int device = handle >> 24;

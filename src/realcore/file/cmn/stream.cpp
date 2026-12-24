@@ -242,6 +242,7 @@ void decbufferusage(STREAMHEADERtag* stream, int size)
 
 INCLUDE_ASM("realcore/file/cmn/stream", queuerequest__FP15STREAMHEADERtagP16REQUESTSTRUCTtag);
 #ifdef SKIP_ASM
+// 89.1%: same calls, offsets and constants; registers, instruction order or layout differ
 // Appends a request to the stream's request list.
 void queuerequest(STREAMHEADERtag* stream, REQUESTSTRUCTtag* req)
 {
@@ -379,6 +380,7 @@ void readcallback(int op, int result, void* data)
 
 INCLUDE_ASM("realcore/file/cmn/stream", startnextrequest__FP15STREAMHEADERtagi);
 #ifdef SKIP_ASM
+// 98.7%: same calls, offsets and constants; registers, instruction order or layout differ
 void startnextrequest(STREAMHEADERtag* stream, int priority)
 {
     REQUESTSTRUCTtag* req = 0;
@@ -423,6 +425,7 @@ void startnextrequest(STREAMHEADERtag* stream, int priority)
 
 INCLUDE_ASM("realcore/file/cmn/stream", restartstream__FP15STREAMHEADERtagi);
 #ifdef SKIP_ASM
+// 69.5%: the constants and offsets still differ (scripts/behaviour_diff.py)
 // Reclaims the released chunks and the requests behind them, then reads the next block. When too little is left at
 // the end of the buffer, the unparsed bytes move back to its start.
 void restartstream(STREAMHEADERtag* stream, int priority)
@@ -498,6 +501,7 @@ void restartstream(STREAMHEADERtag* stream, int priority)
 
 INCLUDE_ASM("realcore/file/cmn/stream", STREAM_create);
 #ifdef SKIP_ASM
+// 99.8%: same calls, offsets and constants; registers, instruction order or layout differ
 // Builds a stream in the caller's buffer: the header, its requests, filters and taps, then the data buffer on a
 // 0x80 boundary. Returns the first tap's handle, or 0 when the arguments are out of range.
 extern "C" int STREAM_create(int requests, int filters, int taps, void* buffer, int bufferSize)
@@ -574,6 +578,7 @@ extern "C" int STREAM_create(int requests, int filters, int taps, void* buffer, 
 
 INCLUDE_ASM("realcore/file/cmn/stream", STREAM_queuefile);
 #ifdef SKIP_ASM
+// 97.0%: same calls, offsets and constants; registers, instruction order or layout differ
 // Queues a file on the stream and starts the stream if it was idle; returns the request's id (0 on failure).
 extern "C" int STREAM_queuefile(int handle, const char* fileName, int offset, int endType)
 {
@@ -611,6 +616,7 @@ extern "C" int STREAM_queuefile(int handle, const char* fileName, int offset, in
 
 INCLUDE_ASM("realcore/file/cmn/stream", STREAM_cancelrequest);
 #ifdef SKIP_ASM
+// 67.2%: the constants still differ (scripts/behaviour_diff.py)
 // Cancels a request. One that is only queued is freed; otherwise it is marked cancelled and the chunks it has
 // already put in the buffer are dropped from every tap.
 extern "C" void STREAM_cancelrequest(int handle, int request)
@@ -680,6 +686,7 @@ extern "C" void STREAM_cancelrequest(int handle, int request)
 
 INCLUDE_ASM("realcore/file/cmn/stream", STREAM_kill);
 #ifdef SKIP_ASM
+// 96.5%: same calls, offsets and constants; registers, instruction order or layout differ
 // Cancels every running request, frees the finished ones and empties the buffer. A stream stopped on a full
 // buffer goes idle.
 extern "C" void STREAM_kill(int handle)
@@ -727,6 +734,7 @@ extern "C" void STREAM_kill(int handle)
 
 INCLUDE_ASM("realcore/file/cmn/stream", STREAM_get);
 #ifdef SKIP_ASM
+// 97.1%: same calls, offsets and constants; registers, instruction order or layout differ
 // Takes the tap's next chunk and moves the tap on to the next one tagged with its number.
 extern "C" unsigned char* STREAM_get(int handle)
 {
@@ -848,6 +856,7 @@ extern "C" int STREAM_overhead(int requests, int filters, int taps)
 
 INCLUDE_ASM("realcore/file/cmn/stream", STREAM_setfilter);
 #ifdef SKIP_ASM
+// 97.4%: same calls, offsets and constants; registers, instruction order or layout differ
 extern "C" void STREAM_setfilter(int handle, int filternum, int mask, int value, int tapnum)
 {
     STREAMHEADERtag* stream;
@@ -888,6 +897,7 @@ extern "C" void STREAM_destroy(int handle)
 
 INCLUDE_ASM("realcore/file/cmn/stream", STREAM_setpriority);
 #ifdef SKIP_ASM
+// 99.2%: same calls, offsets and constants; registers, instruction order or layout differ
 extern "C" void STREAM_setpriority(int handle, int low, int high)
 {
     STREAMHEADERtag* stream;
@@ -965,6 +975,7 @@ extern "C" int STREAM_tapnum(int handle)
 
 INCLUDE_ASM("realcore/file/cmn/stream", STREAM_queuemem);
 #ifdef SKIP_ASM
+// 96.2%: same calls, offsets and constants; registers, instruction order or layout differ
 // Queues chunks already in memory; returns the request's id (0 on failure). A size of 0 is worked out by walking
 // the chunks up to the one of type endType.
 extern "C" int STREAM_queuemem(int handle, void* data, int size, int endType)

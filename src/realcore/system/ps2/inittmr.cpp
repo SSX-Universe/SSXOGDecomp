@@ -22,7 +22,7 @@ extern unsigned short D_002C5994; // timer 1's compare step (uSecTime)
 
 INCLUDE_ASM("realcore/system/ps2/inittmr", REAL__inittimer);
 #ifdef SKIP_ASM
-// Partial (96.0%, SN compiler): only the order and one register of AddIntcHandler's arguments differ.
+// 80.6%: the constants still differ (scripts/behaviour_diff.py)
 // Starts timer 1 interrupting hz times a second (0 means 100) and returns the rate it got.
 int REAL__inittimer(int hz)
 {
@@ -70,6 +70,7 @@ void TIMER_restore(void)
 
 INCLUDE_ASM("realcore/system/ps2/inittmr", tmrint);
 #ifdef SKIP_ASM
+// 18.2%: the calls still differ (scripts/behaviour_diff.py)
 // Timer 1's interrupt handler: moves the compare value on, advances the tick counts and calls the timer clients with
 // the FPU registers saved (retail inlines the save).
 int tmrint(int cause)
@@ -92,7 +93,7 @@ int tmrint(int cause)
 }
 #endif
 
-// The original is assembly: saves the 32 float registers, 8 bytes each. No C++ reaches them.
+// The original is assembly: saves the 32 float registers, 8 bytes each. No C++ without inline assembly reaches them.
 INCLUDE_ASM("realcore/system/ps2/inittmr", func_002353A0);
 
 // The original is assembly: restores what func_002353A0 saved.

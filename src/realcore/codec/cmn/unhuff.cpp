@@ -87,6 +87,7 @@ extern "C" int func_0023F658(const void* data)
 
 INCLUDE_ASM("realcore/codec/cmn/unhuff", func_0023F678);
 #ifdef SKIP_ASM
+// 16.8%: the constants and offsets still differ (scripts/behaviour_diff.py)
 // Unpacks Huffman data into dest and returns the unpacked size. build is nonzero in the usual call: with 0 the
 // tables are not read (they are then whatever the stack holds).
 extern "C" int func_0023F678(const void* source, void* dest, int build)

@@ -136,6 +136,7 @@ extern "C" void func_00235688(REQUESTSTRUCTtag* req)
 
 INCLUDE_ASM("realcore/file/cmn/hlafile", func_002356E0);
 #ifdef SKIP_ASM
+// 86.8%: same calls, offsets and constants; registers, instruction order or layout differ
 // Ends a request's file work: a cancelled request is released (unless its owner is releasing it), otherwise its
 // callback is told.
 extern "C" void func_002356E0(REQUESTSTRUCTtag* req)
@@ -170,6 +171,7 @@ extern "C" void func_00235778(int op, int result, void* data)
 
 INCLUDE_ASM("realcore/file/cmn/hlafile", func_002357A8);
 #ifdef SKIP_ASM
+// 74.1%: same calls, offsets and constants; registers, instruction order or layout differ
 // The file is open: a load into a new buffer asks for the size first, a load at an address starts reading.
 extern "C" void func_002357A8(int op, int result, void* data)
 {
@@ -201,6 +203,7 @@ extern "C" void func_002357A8(int op, int result, void* data)
 
 INCLUDE_ASM("realcore/file/cmn/hlafile", ASYNCFILE_init__Fii);
 #ifdef SKIP_ASM
+// 77.3%: same calls, offsets and constants; registers, instruction order or layout differ
 // Allocates the requests, 256 at most.
 void ASYNCFILE_init(int requests, int memtype)
 {
@@ -260,6 +263,7 @@ void ASYNCFILE_restore(void)
 
 INCLUDE_ASM("realcore/file/cmn/hlafile", ASYNCFILE_load__FPCci);
 #ifdef SKIP_ASM
+// 84.5%: same calls, offsets and constants; registers, instruction order or layout differ
 // Starts a load of a whole file into a new buffer; returns the request's id, or 0.
 int ASYNCFILE_load(const char* name, int memtype)
 {
@@ -287,6 +291,7 @@ int ASYNCFILE_load(const char* name, int memtype)
 
 INCLUDE_ASM("realcore/file/cmn/hlafile", ASYNCFILE_loadat__FPCcPvi);
 #ifdef SKIP_ASM
+// 92.2%: same calls, offsets and constants; registers, instruction order or layout differ
 int ASYNCFILE_loadat(const char* name, void* address, int maxsize)
 {
     REQUESTSTRUCTtag* req = queuefetch(&D_002C5BD8);
@@ -317,6 +322,7 @@ int ASYNCFILE_loadat(const char* name, void* address, int maxsize)
 
 INCLUDE_ASM("realcore/file/cmn/hlafile", ASYNCFILE_read__FiiPvi);
 #ifdef SKIP_ASM
+// 86.5%: same calls, offsets and constants; registers, instruction order or layout differ
 // Reads size bytes at offset from a file that is already open, as a request.
 int ASYNCFILE_read(int handle, int offset, void* data, int size)
 {
@@ -378,6 +384,7 @@ int ASYNCFILE_getstatus(int handle)
 
 INCLUDE_ASM("realcore/file/cmn/hlafile", ASYNCFILE_release__FiPPvPi);
 #ifdef SKIP_ASM
+// 93.8%: the offsets still differ (scripts/behaviour_diff.py)
 // Waits for a request, hands over its buffer and size, and frees the request. Returns 1, or -1 when the handle is
 // unknown or the request was cancelled.
 int ASYNCFILE_release(int handle, void** address, int* size)
@@ -422,6 +429,7 @@ int ASYNCFILE_release(int handle, void** address, int* size)
 
 INCLUDE_ASM("realcore/file/cmn/hlafile", ASYNCFILE_cancel__Fi);
 #ifdef SKIP_ASM
+// 93.7%: same calls, offsets and constants; registers, instruction order or layout differ
 // Cancels a request: stops its file operation, or frees it at once if nothing is running and nobody is releasing
 // it. Returns 1, or -1 when the handle is unknown or already cancelled.
 int ASYNCFILE_cancel(int handle)
@@ -455,6 +463,7 @@ int ASYNCFILE_cancel(int handle)
 
 INCLUDE_ASM("realcore/file/cmn/hlafile", func_002360E8);
 #ifdef SKIP_ASM
+// 81.0%: same calls, offsets and constants; registers, instruction order or layout differ
 // One block of a load has been read: queues the next block of at most 0x8000 bytes, or closes the file after a
 // short block or a cancel.
 extern "C" void func_002360E8(int op, int result, void* data)
@@ -483,6 +492,7 @@ extern "C" void func_002360E8(int op, int result, void* data)
 
 INCLUDE_ASM("realcore/file/cmn/hlafile", func_002361D8);
 #ifdef SKIP_ASM
+// 79.9%: same calls, offsets and constants; registers, instruction order or layout differ
 // The file's size is known: allocates the buffer (readsize held the memory type until now) and starts reading.
 extern "C" void func_002361D8(int op, int result, void* data)
 {
@@ -510,6 +520,7 @@ extern "C" void func_002361D8(int op, int result, void* data)
 
 INCLUDE_ASM("realcore/file/cmn/hlafile", func_002362A8);
 #ifdef SKIP_ASM
+// 78.6%: same calls, offsets and constants; registers, instruction order or layout differ
 // func_002360E8 for a read from a file that stays open: finishes instead of closing.
 extern "C" void func_002362A8(int op, int result, void* data)
 {
@@ -602,6 +613,7 @@ extern "C" int func_00236440(const unsigned char* data, void* dest)
 
 INCLUDE_ASM("realcore/file/cmn/hlafile", REAL__unpacksize_wrapper_);
 #ifdef SKIP_ASM
+// 42.4%: the constants and offsets still differ (scripts/behaviour_diff.py)
 // The unpacked size from the header of packed data, 0 when it is not packed.
 extern "C" int REAL__unpacksize_wrapper_(const unsigned char* data)
 {
@@ -629,6 +641,7 @@ extern "C" int REAL__unpacksize_wrapper_(const unsigned char* data)
 
 INCLUDE_ASM("realcore/file/cmn/hlafile", func_002365E8);
 #ifdef SKIP_ASM
+// 42.4%: the constants and offsets still differ (scripts/behaviour_diff.py)
 // The same as REAL__unpacksize_wrapper_.
 extern "C" int func_002365E8(const unsigned char* data)
 {

@@ -122,6 +122,7 @@ extern "C" int func_00237A40(void)
 
 INCLUDE_ASM("realcore/file/ps2/filesys", FILESYS_priorityop);
 #ifdef SKIP_ASM
+// 86.5%: the offsets still differ (scripts/behaviour_diff.py)
 // Changes a queued operation's priority and moves it to its new place in the queue.
 extern "C" void FILESYS_priorityop(int op, int priority)
 {
@@ -165,6 +166,7 @@ extern "C" void FILESYS_priorityop(int op, int priority)
 
 INCLUDE_ASM("realcore/file/ps2/filesys", func_00237C50);
 #ifdef SKIP_ASM
+// 80.4%: the constants and offsets still differ (scripts/behaviour_diff.py)
 // The added big file's header has been read: reads the rest of a header larger than the block, else links the big
 // file in and finishes the addbig operation.
 extern "C" void func_00237C50(int op, int result, void* userdata)
@@ -210,6 +212,7 @@ extern "C" void func_00237C50(int op, int result, void* userdata)
 
 INCLUDE_ASM("realcore/file/ps2/filesys", func_00237EB8);
 #ifdef SKIP_ASM
+// 75.5%: the constants and offsets still differ (scripts/behaviour_diff.py)
 // The big file of an addbig has been opened: reads its header.
 extern "C" void func_00237EB8(int op, int result, void* userdata)
 {
@@ -244,6 +247,7 @@ extern "C" void func_00237EB8(int op, int result, void* userdata)
 
 INCLUDE_ASM("realcore/file/ps2/filesys", FILESYS_addbig);
 #ifdef SKIP_ASM
+// 96.7%: same calls, offsets and constants; registers, instruction order or layout differ
 // Queues the addition of a big file: opens it and reads its header. One already added just finishes.
 extern "C" int FILESYS_addbig(const char* name, int flags, int priority, void* userdata)
 {
@@ -282,6 +286,7 @@ extern "C" int FILESYS_addbig(const char* name, int flags, int priority, void* u
 
 INCLUDE_ASM("realcore/file/ps2/filesys", FILESYS_delbig);
 #ifdef SKIP_ASM
+// 91.1%: the constants and offsets still differ (scripts/behaviour_diff.py)
 // Queues the removal of an added big file and the close of its own file. Fails with error 1 while one of its
 // members is open.
 extern "C" int FILESYS_delbig(int handle, int priority, void* userdata)
@@ -350,6 +355,7 @@ extern "C" void FILESYS_setminpriority(int priority)
 
 INCLUDE_ASM("realcore/file/ps2/filesys", FILESYS_setcurrentpath);
 #ifdef SKIP_ASM
+// 75.2%: the calls and constants and offsets still differ (scripts/behaviour_diff.py)
 // Sets the current directory. A leading disc or host prefix also selects that device, and nothing changes when
 // that device can't be used. A '/' is added at the end when there is none.
 void FILESYS_setcurrentpath(const char* path)
@@ -389,6 +395,7 @@ extern "C" void FILESYS_getcurrentpath(char* dest)
 
 INCLUDE_ASM("realcore/file/ps2/filesys", iFILESYS_ExecCommand);
 #ifdef SKIP_ASM
+// 99.3%: the constants and offsets still differ (scripts/behaviour_diff.py)
 // Queues command (if not null) by priority, then, unless an operation is running or the system is paused (waitlevel),
 // starts the first queued operation whose priority is within minpriority. Opens and existence checks look the file
 // up on the device and in the added big files as FILESYS_bypassqueuefileinfo does; reads and writes go to the
@@ -535,6 +542,7 @@ void iFILESYS_ExecCommand(FILEOPERATION_def* command)
 
 INCLUDE_ASM("realcore/file/ps2/filesys", func_00238A38);
 #ifdef SKIP_ASM
+// 81.3%: the constants and offsets still differ (scripts/behaviour_diff.py)
 // Reserves a free operation slot and gives it a new count. Hangs when there is none.
 extern "C" FILEOPERATION_def* func_00238A38(void)
 {
@@ -584,6 +592,7 @@ extern "C" void func_00238BC8(HANDLE_def* handle)
 
 INCLUDE_ASM("realcore/file/ps2/filesys", FILESYS_init);
 #ifdef SKIP_ASM
+// 15.7%: same calls, offsets and constants; registers, instruction order or layout differ
 extern "C" int FILESYS_init(int handles, int names, int ops)
 {
     if (D_002A3358.maxfileops != 0) {
@@ -626,6 +635,7 @@ extern "C" int func_00238CA0(int handles, int names, int ops, void* buffer)
 
 INCLUDE_ASM("realcore/file/ps2/filesys", func_00238DB8);
 #ifdef SKIP_ASM
+// 54.9%: same calls, offsets and constants; registers, instruction order or layout differ
 // The bytes the file system needs for its tables.
 extern "C" int func_00238DB8(int handles, int names, int ops)
 {
@@ -720,6 +730,7 @@ int FILESYS_waitop(int op)
 
 INCLUDE_ASM("realcore/file/ps2/filesys", FILESYS_completeop);
 #ifdef SKIP_ASM
+// 3.1%: the constants and offsets still differ (scripts/behaviour_diff.py)
 extern "C" int FILESYS_completeop(int op)
 {
     return finishop(op);
@@ -794,6 +805,7 @@ int FILESYS_close(int handle, int priority, void* userdata)
 
 INCLUDE_ASM("realcore/file/ps2/filesys", FILESYS_read);
 #ifdef SKIP_ASM
+// 88.8%: same calls, offsets and constants; registers, instruction order or layout differ
 extern "C" int FILESYS_read(int handle, int offset, void* data, int size, int priority, void* userdata)
 {
     FILEOPERATION_def* fop = func_00238A38();
@@ -890,6 +902,7 @@ extern "C" int FILESYS_atomic(int (*atom)(int priority, void* data), int unused,
 
 INCLUDE_ASM("realcore/file/ps2/filesys", iFILESYS_CommandCompleteCallback);
 #ifdef SKIP_ASM
+// 89.8%: same calls, offsets and constants; registers, instruction order or layout differ
 // Finishes the running operation: sets its status (1, -2 on failure, -1 if cancelled), calls its callback and,
 // when no completion is still being handled, starts the next operation.
 void iFILESYS_CommandCompleteCallback(int success)
@@ -949,6 +962,7 @@ extern "C" HANDLE_def* func_002396D0(void)
 
 INCLUDE_ASM("realcore/file/ps2/filesys", func_002397B8);
 #ifdef SKIP_ASM
+// 15.1%: the constants and offsets still differ (scripts/behaviour_diff.py)
 // The big file's own file has been closed: finishes the delbig operation.
 extern "C" void func_002397B8(int op, int result, void* userdata)
 {

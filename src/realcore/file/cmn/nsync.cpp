@@ -53,6 +53,7 @@ int func_0018BB30__FPCciPi(const char* name, int mode, int* handle);
 
 INCLUDE_ASM("realcore/file/cmn/nsync", FILE_save);
 #ifdef SKIP_ASM
+// 73.6%: the calls and offsets still differ (scripts/behaviour_diff.py)
 // Writes data to a new file on the host.
 extern "C" int FILE_save(const char* path, const void* data, int size)
 {
@@ -74,6 +75,7 @@ extern "C" int FILE_save(const char* path, const void* data, int size)
 
 INCLUDE_ASM("realcore/file/cmn/nsync", FILE_savez);
 #ifdef SKIP_ASM
+// 73.6%: the calls and offsets still differ (scripts/behaviour_diff.py)
 // The same as FILE_save.
 extern "C" int FILE_savez(const char* path, const void* data, int size)
 {
@@ -111,6 +113,7 @@ extern "C" int filesizeatom(int priority, const char** name)
 
 INCLUDE_ASM("realcore/file/cmn/nsync", loadfileatatom);
 #ifdef SKIP_ASM
+// 98.1%: same calls, offsets and constants; registers, instruction order or layout differ
 // Reads a file into the caller's buffer; returns the bytes read.
 extern "C" int loadfileatatom(int priority, void** request)
 {
@@ -131,6 +134,7 @@ extern "C" int loadfileatatom(int priority, void** request)
 
 INCLUDE_ASM("realcore/file/cmn/nsync", scatterloadatom);
 #ifdef SKIP_ASM
+// 88.7%: the offsets still differ (scripts/behaviour_diff.py)
 // Queues an operation for each of a list of files; 0 when one of them couldn't be queued.
 extern "C" int scatterloadatom(int priority, int* request)
 {
@@ -158,6 +162,7 @@ extern "C" int scatterloadatom(int priority, int* request)
 
 INCLUDE_ASM("realcore/file/cmn/nsync", func_00236FA0);
 #ifdef SKIP_ASM
+// 85.3%: the calls and constants still differ (scripts/behaviour_diff.py)
 // Loads a file into a new block, unpacking it when it is packed.
 extern "C" void* func_00236FA0(const char* name, int flags)
 {
@@ -223,6 +228,7 @@ extern "C" void* func_00237128(const char* name, int flags)
 
 INCLUDE_ASM("realcore/file/cmn/nsync", func_00237148);
 #ifdef SKIP_ASM
+// 82.4%: the calls and constants still differ (scripts/behaviour_diff.py)
 // Loads a file into the caller's buffer, unpacking it when it is packed; returns the bytes copied.
 extern "C" int func_00237148(const char* name, void* dest, int maxsize)
 {
@@ -258,6 +264,7 @@ extern "C" int func_00237148(const char* name, void* dest, int maxsize)
 
 INCLUDE_ASM("realcore/file/cmn/nsync", func_00237278);
 #ifdef SKIP_ASM
+// 82.4%: the calls and constants still differ (scripts/behaviour_diff.py)
 // The same as func_00237148.
 extern "C" int func_00237278(const char* name, void* dest, int maxsize)
 {
@@ -387,6 +394,7 @@ extern "C" int func_00237508(const char* path, const void* data, int size)
 
 INCLUDE_ASM("realcore/file/cmn/nsync", func_00237528);
 #ifdef SKIP_ASM
+// 90.8%: same calls, offsets and constants; registers, instruction order or layout differ
 // Swaps the added big file for the named one (".viv" when it has no extension); returns its name, or 0.
 extern "C" char* func_00237528(const char* name)
 {

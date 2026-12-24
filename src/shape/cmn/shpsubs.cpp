@@ -1,66 +1,44 @@
 #include "common.h"
-
-// Hand-written asm in retail (see doc/evidence/handwritten_asm.tsv). It returns from inside its asm, and GCC would add a
-// return of its own after an inline block, so it is defined here as top-level assembly.
 INCLUDE_ASM("shape/cmn/shpsubs", SHAPE_pointer__FPvi);
 #ifdef SKIP_ASM
-// Returns the shape a directory entry of a shape file points to, or 0 when index is not below the entry count. Its
-// declaration is in shape.h. SSX 3's version (src/shape/cmn/shpsubs.cpp) is the same code.
-__asm__(".text\n"
-        ".align 2\n"
-        ".globl SHAPE_pointer__FPvi\n"
-        ".ent SHAPE_pointer__FPvi\n"
-        "SHAPE_pointer__FPvi:\n"
-        ".set push\n"
-        ".set noreorder\n"
-        ".set noat\n"
-        "lw $9, 0x8($4)\n"
-        "sll $11, $5, 3\n"
-        "sltu $1, $5, $9\n"
-        "beqz $1, 1f\n"
-        "addu $11, $4, $11\n"
-        "lw $2, 0x14($11)\n"
-        "jr $31\n"
-        "addu $2, $4, $2\n"
-        "1:\n"
-        "jr $31\n"
-        "addiu $2, $0, 0\n"
-        ".set pop\n"
-        ".end SHAPE_pointer__FPvi\n");
+// 70.5%: the constants still differ (scripts/behaviour_diff.py)
+// The directory of a shape file, from 0x10: one entry per image.
+struct SHAPEENTRY {
+    /* 0x00 */ char name[4];
+    /* 0x04 */ int offset; // from the start of the file
+};
+struct SHAPEFILE {
+    /* 0x00 */ int id;
+    /* 0x04 */ int size;
+    /* 0x08 */ unsigned int count;
+    /* 0x0C */ int directory;
+    /* 0x10 */ SHAPEENTRY entry[1];
+};
+// The original is assembly. Returns the shape a directory entry points to, or 0 when index is not below the entry count.
+void* SHAPE_pointer(void* file, int index)
+{
+    SHAPEFILE* shapes = static_cast<SHAPEFILE*>(file);
+    if (static_cast<unsigned int>(index) < shapes->count) {
+        return static_cast<char*>(file) + shapes->entry[index].offset;
+    }
+    return 0;
+}
 #endif
-
-// Hand-written asm in retail (see doc/evidence/handwritten_asm.tsv). It returns from inside its asm, and GCC would add a
-// return of its own after an inline block, so it is defined here as top-level assembly.
-
 INCLUDE_ASM("shape/cmn/shpsubs", SHAPE_name);
 #ifdef SKIP_ASM
-// Copies the 4-character name of an image into name (4 zero bytes when index is not below the entry count) and returns
-// name. SSX 3's version is the same code.
-__asm__(".text\n"
-        ".align 2\n"
-        ".globl SHAPE_name\n"
-        ".ent SHAPE_name\n"
-        "SHAPE_name:\n"
-        ".set push\n"
-        ".set noreorder\n"
-        ".set noat\n"
-        "lw $9, 0x8($4)\n"
-        "sll $11, $5, 3\n"
-        "sltu $1, $5, $9\n"
-        "beqz $1, 1f\n"
-        "addu $11, $4, $11\n"
-        "lw $2, 0x10($11)\n"
-        "nop\n"
-        "swr $2, 0x0($6)\n"
-        "swl $2, 0x3($6)\n"
-        "jr $31\n"
-        "daddu $2, $6, $0\n"
-        "1:\n"
-        "addiu $2, $0, 0\n"
-        "swr $2, 0x0($6)\n"
-        "swl $2, 0x3($6)\n"
-        "jr $31\n"
-        "daddu $2, $6, $0\n"
-        ".set pop\n"
-        ".end SHAPE_name\n");
+// 3.4%: the constants and offsets still differ (scripts/behaviour_diff.py)
+// The original is assembly. Copies the 4-character name of an image into name (4 zero bytes when index is not below
+// the entry count) and returns name.
+extern "C" char* SHAPE_name(void* file, int index, char* name)
+{
+    SHAPEFILE* shapes = static_cast<SHAPEFILE*>(file);
+    const char* source = 0;
+    if (static_cast<unsigned int>(index) < shapes->count) {
+        source = shapes->entry[index].name;
+    }
+    for (int i = 0; i < 4; i++) {
+        name[i] = source ? source[i] : 0;
+    }
+    return name;
+}
 #endif

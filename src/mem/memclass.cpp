@@ -10,6 +10,7 @@ extern int D_002C5AC0; // the default memory flags
 
 INCLUDE_ASM("mem/memclass", func_0023AB60);
 #ifdef SKIP_ASM
+// 99.8%: same calls, offsets and constants; registers, instruction order or layout differ
 // The bytes a block of this class takes after its data: the class's extra, and the name when the class keeps names.
 extern "C" int func_0023AB60(const char* name, int flags)
 {
@@ -25,6 +26,7 @@ extern "C" int func_0023AB60(const char* name, int flags)
 
 INCLUDE_ASM("mem/memclass", MEM_initblock);
 #ifdef SKIP_ASM
+// 80.8%: the constants still differ (scripts/behaviour_diff.py)
 // Writes a block's header, end mark and name; returns the length of it all.
 extern "C" int MEM_initblock(MEMBLOCK* block, const char* name, int size, int infosize, int type, MEMBLOCK* prev,
                              MEMBLOCK* next)
@@ -209,7 +211,6 @@ int func_0023B0F0(int classID)
 
 INCLUDE_ASM("mem/memclass", MEM_totalunused);
 #ifdef SKIP_ASM
-// Partial (95.5%, SN compiler): one nop is missing before the final jr ra. SSX 3 gets it with an empty do {} while (0).
 // The total free memory of the default class.
 int MEM_totalunused(void)
 {

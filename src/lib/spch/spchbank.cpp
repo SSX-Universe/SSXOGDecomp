@@ -9,6 +9,7 @@ extern const char D_002BE968[];
 
 INCLUDE_ASM("lib/spch/spchbank", SPCH_InitBankMem);
 #ifdef SKIP_ASM
+// 91.4%: same calls, offsets and constants; registers, instruction order or layout differ
 // Allocates the bank table once. Returns it.
 extern "C" VOXBANKHDR** SPCH_InitBankMem(int count)
 {
@@ -61,6 +62,7 @@ int iSPCH_FindBank(unsigned short id)
 
 INCLUDE_ASM("lib/spch/spchbank", iSPCH_TestSubBankBounds);
 #ifdef SKIP_ASM
+// 83.7%: same calls, offsets and constants; registers, instruction order or layout differ
 int iSPCH_TestSubBankBounds(int index, unsigned int value)
 {
     int result = 0;
@@ -116,7 +118,7 @@ void iSPCHBank_AddToQueue(VOXBANKHDR* slot, int value)
 
 INCLUDE_ASM("lib/spch/spchbank", iSPCHBank_GetSampleTimeInQueue);
 #ifdef SKIP_ASM
-// 96.6%, see doc/problematic_functions.md
+// 96.2%: same calls, offsets and constants; registers, instruction order or layout differ
 int iSPCHBank_GetSampleTimeInQueue(VOXBANKHDR* slot, int value)
 {
     int count = slot->count;
@@ -151,6 +153,7 @@ int iSPCHBank_GetSampleTimeInQueue(VOXBANKHDR* slot, int value)
 
 INCLUDE_ASM("lib/spch/spchbank", iSPCH_SetCycleBits);
 #ifdef SKIP_ASM
+// 84.5%: same calls, offsets and constants; registers, instruction order or layout differ
 // Marks this game's share of a cycled bank's samples as usable.
 void iSPCH_SetCycleBits(VOXBANKHDR* bank)
 {
@@ -180,7 +183,7 @@ void iSPCH_SetCycleBits(VOXBANKHDR* bank)
 
 INCLUDE_ASM("lib/spch/spchbank", SPCH_AddBank);
 #ifdef SKIP_ASM
-// 94.9%, see doc/problematic_functions.md
+// 95.3%: the constants still differ (scripts/behaviour_diff.py)
 // Takes a loaded bank, unless its repeat queue has already been used (its position isn't 0 or an entry isn't 0xFF).
 int SPCH_AddBank(void* header)
 {

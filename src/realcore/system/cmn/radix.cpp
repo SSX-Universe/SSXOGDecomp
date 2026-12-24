@@ -16,6 +16,7 @@ extern "C" void func_0023BD30(const void* src, void* dest, int size)
 
 INCLUDE_ASM("realcore/system/cmn/radix", func_0023BD40);
 #ifdef SKIP_ASM
+// 91.6%: the constants still differ (scripts/behaviour_diff.py)
 // Sorts words by their low 16 bits, highest first, with a radix sort that uses temp.
 extern "C" void func_0023BD40(int count, unsigned int* data, unsigned int* temp)
 {
