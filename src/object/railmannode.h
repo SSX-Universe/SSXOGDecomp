@@ -149,6 +149,7 @@ struct tCollideInfo {
 };
 
 void func_0012F1F8(t4Vector& a, const t4Vector& b); // a += b for a direction, out of line
+tquat func_0012F0F8(const tquat& a, const tquat& b); // this file's copy of the quaternion product
 
 struct tMakeRollerData;
 
@@ -485,7 +486,9 @@ struct tUVScrollPacketWord {
 };
 
 struct tUVScrollMesh {
-    /* 0x00 */ char Unknown00[0x24];
+    /* 0x00 */ t3Vector Min; // its box
+    /* 0x0C */ t3Vector Max;
+    /* 0x18 */ char Unknown18[0xC];
     /* 0x24 */ int Material; // its index in the course's materials
     /* 0x28 */ char Unknown28[0xC];
     /* 0x34 */ tUVScrollPacketWord* Unknown34; // the two doublewords of its packet that hold the UV offset
@@ -493,7 +496,8 @@ struct tUVScrollMesh {
 
 struct tUVScrollModel {
     /* 0x00 */ int NumMeshes;
-    /* 0x04 */ char Unknown04[0xC];
+    /* 0x04 */ int Flags; // cMeshAnimNode draws it with bit 0 off
+    /* 0x08 */ char Unknown08[8];
     /* 0x10 */ float Unknown10; // the fence and the flag divide by it: the scale of the model's points
     /* 0x14 */ char Unknown14[0x10];
     /* 0x24 */ tUVScrollMesh* Meshes[1]; // NumMeshes of them
@@ -929,7 +933,7 @@ struct tMakeMeshAnimData {
     /* 0x28 */ float DisperseZ;
     /* 0x2C */ float VelScale;
 };
-// SSX 3's names, but for the last members.
+// This game's: the meshes fly apart from where the instance stands, sharing four rotations. Size 0x780.
 class cMeshAnimNode : public cControllerNode, private cMeshAnimNodeState {
 public:
     cMeshAnimNode(const int bucket, tInstanceRecord* inst, tMakeMeshAnimData* data, const tCollideInfo* collide,
@@ -943,18 +947,20 @@ public:
     void writeToReplayFrame(cBxReplayFrame* data);
     void init();
 
-    /* 0x038 */ tquat Qrot[24]; // per-mesh rotations
-    /* 0x1C0 */ t4Vector Axis[24];
-    /* 0x340 */ float Angle[24];
-    /* 0x3A0 */ t4Vector Disperse;
-    /* 0x3B0 */ t4Vector InitVel;
-    /* 0x3C0 */ t4Vector Pos[24];
-    /* 0x540 */ t4Vector Vel[24];
-    /* 0x6C0 */ t4Matrix* Unknown6C0; // an array it frees; its first position is where the light is taken
-    /* 0x6C4 */ int Type;
-    /* 0x6C8 */ float Drag;
-    /* 0x6CC */ int Unknown6CC; // whether the meshes still move and draw
-    /* 0x6D0 */ int Unknown6D0; // set once it has been in view; always drawn from then on
+    // SSX 3's names where it has the member.
+    /* 0x038 */ tquat Qrot[4]; // the rotations the meshes share
+    /* 0x080 */ t4Vector Axis[4];
+    /* 0x0C0 */ float Angle[4];
+    /* 0x0D0 */ t4Vector Disperse;
+    /* 0x0E0 */ t4Vector InitVel;
+    /* 0x0F0 */ t4Vector Pos[32]; // how far each mesh has moved
+    /* 0x2F0 */ t4Vector Center[32]; // the middle of each mesh's box, which it turns about (descriptive name)
+    /* 0x4F0 */ t4Vector Vel[32];
+    /* 0x6F0 */ int Rotation[32]; // which of the four rotations each mesh has (descriptive name)
+    /* 0x770 */ int Type;
+    /* 0x774 */ float Drag;
+    /* 0x778 */ int Unknown6CC; // whether the meshes still move and draw
+    /* 0x77C */ int Unknown6D0; // set once it has been in view; always drawn from then on
 };
 
 class cTrickTriggerNodeState : public cReplayRecordHeader { // size 0x20, marker 0xDEADBF20 when written

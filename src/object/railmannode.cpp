@@ -61,6 +61,9 @@ public:
     int func_001BE110(const t4Vector& min, const t4Vector& max); // 1 when the box is out of view
     void func_001BE6D8(tUVScrollModel* model, tWorldMaterial* materials, const tInstanceRecord* inst,
                        const t4Matrix* matrix, int arg, const t2Vector* offsets); // draws a world model
+    // Draws a world model with a rotation and an offset for each mesh.
+    void func_001BED58(tUVScrollModel* model, tWorldMaterial* materials, const t4Vector* position, tLightMats* lights,
+                       t4Matrix** rotations, t4Vector* offsets);
     /* 0x00 */ char Unknown00[0x10];
 };
 extern cUnknown295E90 D_00295E90;
@@ -2827,9 +2830,7 @@ void cUVScrollTexFlipNode::writeToReplayFrame(cBxReplayFrame* data)
 
 INCLUDE_ASM("object/railmannode", __13cMeshAnimNodeiP15tInstanceRecordP17tMakeMeshAnimDataPC12tCollideInfoP15cControllerNode);
 #ifdef SKIP_ASM
-// 0%: SSX Tricky's source, not yet checked against this game's assembly.
-// Sets up the flying pieces of an instance: each mesh starts at its place in the world, with the frames of the
-// animation that drove the instance if there was one, and init picks the spins and velocities.
+// The pieces fly off with the script's velocity, or with the hit's when the script gives none.
 cMeshAnimNode::cMeshAnimNode(const int bucket, tInstanceRecord* inst, tMakeMeshAnimData* data,
                              const tCollideInfo* collide, cControllerNode* parent)
     : cControllerNode(bucket, 0x14, inst)
@@ -2838,95 +2839,59 @@ cMeshAnimNode::cMeshAnimNode(const int bucket, tInstanceRecord* inst, tMakeMeshA
     StateLife = EA::Math::floatToInt(data->Life * 60.0f);
     Drag = data->Drag;
     Unknown6D0 = 0;
-    Unknown6C0 = 0;
-    tModelRecord* model = Instance->m_Model;
-    const tModelMesh* meshes = model->m_Meshes;
-    t4Matrix matrices[24];
-    if (parent && parent->func_00186CA0()) {
-        const tModelMesh* mesh = meshes;
-        cAnimObjectNode* anim = static_cast<cAnimObjectNode*>(parent);
-        int frame = 0;
-        anim->func_0019ADE8();
-        for (int i = 0; i < model->m_iNumMeshes; i++, mesh++) {
-            if (mesh->Unknown10) {
-                int parentMesh = mesh->Unknown00;
-                if (parentMesh != -1) {
-                    matrices[i] = *anim->func_001998D0(frame++) * matrices[parentMesh];
-                } else {
-                    matrices[i] = *anim->func_001998D0(frame++);
-                }
-            } else {
-                if (mesh->Unknown14) {
-                    matrices[i] = *mesh->Unknown14;
-                } else {
-                    matrices[i] = t4Matrix::Identity;
-                }
-                if (mesh->Unknown00 != -1) {
-                    matrices[i] = matrices[i] * matrices[mesh->Unknown00];
-                }
-            }
-        }
-    } else {
-        const tModelMesh* mesh = meshes;
-        for (int i = 0; i < model->m_iNumMeshes; i++, mesh++) {
-            if (mesh->Unknown14) {
-                matrices[i] = *mesh->Unknown14;
-            } else {
-                matrices[i] = t4Matrix::Identity;
-            }
-            if (mesh->Unknown00 != -1) {
-                matrices[i] = matrices[i] * matrices[mesh->Unknown00];
-            }
-        }
-    }
-    for (int i = 0; i < model->m_iNumMeshes; i++) {
-        tPose pose(matrices[i] * Instance->m_fmTransform);
-        Qrot[i] = pose.Q;
-        Pos[i] = pose.P;
-    }
     Disperse = t4Vector(data->DisperseX, data->DisperseY, data->DisperseZ, 0.0f);
     if (data->VelX == 0.0f && data->VelY == 0.0f && data->VelZ == 0.0f) {
         if (collide) {
-            InitVel = EA::Math::fAbs(collide->Vel) * collide->Direct;
+            InitVel = collide->Direct * EA::Math::fAbs(collide->Vel);
         } else {
             InitVel = t4Vector(0.0f, 0.0f, 0.0f, 0.0f);
         }
+        InitVel *= 0.8f;
     } else {
-        InitVel = Instance->m_fmTransform * t4Vector(data->VelX, data->VelY, data->VelZ, 0.0f);
+        InitVel = t4Vector(data->VelX, data->VelY, data->VelZ, 0.0f);
     }
-    InitVel *= data->VelScale;
     Instance->m_iFlags = (Instance->m_iFlags & ~2u) | 4;
+    ASSERT(StateLife != 0);
     init();
 }
 #endif
 
 INCLUDE_ASM("object/railmannode", __13cMeshAnimNodeiP14cBxReplayFrame);
 #ifdef SKIP_ASM
-// 80%: SSX Tricky's source, not yet checked against this game's assembly.
 cMeshAnimNode::cMeshAnimNode(const int bucket, cBxReplayFrame* data) : cControllerNode(bucket, data)
 {
-    cMeshAnimNodeState* state = this;
-    data->read(reinterpret_cast<char*>(state), sizeof(cMeshAnimNodeState));
+    data->read(reinterpret_cast<char*>(static_cast<cMeshAnimNodeState*>(this)), sizeof(cMeshAnimNodeState));
+    ASSERT(cMeshAnimNodeState::StateSize == sizeof(cMeshAnimNodeState));
     Unknown6CC = 0;
-    Unknown6C0 = 0;
 }
 #endif
 
 INCLUDE_ASM("object/railmannode", init__13cMeshAnimNode);
 #ifdef SKIP_ASM
-// 65%: SSX Tricky's source, not yet checked against this game's assembly.
-// Gives each mesh a random spin (rate and unit axis) and a velocity: the initial velocity per tick plus a random
-// spread of up to Disperse per second (x and y in either direction).
+// Gives each mesh one of four rotations, which start as the instance's and get a random spin (rate and unit
+// axis), and a velocity: the initial velocity per tick plus a random spread of up to Disperse per second (x and
+// y in either direction).
 void cMeshAnimNode::init()
 {
-    tModelRecord* model = Instance->m_Model;
     Unknown6CC = 1;
-    for (int i = 0; i < model->m_iNumMeshes; i++) {
+    for (int k = 0; k < 32; k++) {
+        Rotation[k] = BXrand() & 3;
+    }
+    ASSERT((reinterpret_cast<int>(Instance) & 0xF) == 0);
+    tPose pose(Instance->m_fmTransform);
+    for (int i = 0; i < 4; i++) {
+        Qrot[i] = pose.Q;
         Angle[i] = frand(2.0f, 10.0f) * (1.0f / 60.0f);
         Axis[i] = t4Vector(frand(-1.0f, 1.0f), frand(-1.0f, 1.0f), frand(-1.0f, 1.0f), 0.0f);
         Axis[i] = !Axis[i];
     }
-    for (int j = 0; j < model->m_iNumMeshes; j++) {
+    tUVScrollModel* model = getWorldModel(Instance);
+    tUVScrollMesh** meshes = model->Meshes;
+    ASSERT(model->NumMeshes <= 32);
+    for (int j = 0; j < model->NumMeshes; j++, meshes++) {
+        const tUVScrollMesh* mesh = *meshes;
+        Center[j] = t4Vector(mesh->Max + mesh->Min, 0.0f) * 0.5f;
+        Pos[j] = t4Vector(0.0f, 0.0f, 0.0f, 0.0f);
         float vx = frand(0.0f, Disperse.Vector.X) * (1.0f / 60.0f);
         if (BXrand() & 1) {
             vx = -vx;
@@ -2944,26 +2909,33 @@ void cMeshAnimNode::init()
 
 INCLUDE_ASM("object/railmannode", update__13cMeshAnimNode);
 #ifdef SKIP_ASM
-// 66%: SSX Tricky's source, not yet checked against this game's assembly.
-// Counts the life down (expiring at zero), then spins each mesh about its axis and lets it fall.
+// tquat::rotate as this game has it, with this file's copy of the quaternion product (descriptive name).
+static inline void rotateQuat(tquat& q, const t4Vector& axis, float angle)
+{
+    float sine;
+    float cosine;
+    func_00218128(angle * 0.5f, &sine, &cosine);
+    ASSERT(axis.Vector.W == 0.0f);
+    tquat rotation(cosine, sine * axis.Vector.X, sine * axis.Vector.Y, sine * axis.Vector.Z);
+    q = func_0012F0F8(q, rotation);
+}
+
+// Counts the life down (going at zero), then spins the four rotations about their axes and lets the meshes fall.
 void cMeshAnimNode::update()
 {
-    if (StateLife <= 0 || --StateLife <= 0) {
-        if (Type != 1) {
-            expire(true);
-        }
-        Unknown6CC = 0;
+    if (--StateLife <= 0) {
+        func_001223F0();
         return;
     }
     if (Unknown6CC) {
-        tModelRecord* model = Instance->m_Model;
-        for (int i = 0; i < model->m_iNumMeshes; i++) {
-            Qrot[i].rotate(Axis[i], Angle[i]);
+        for (int i = 0; i < 4; i++) {
+            rotateQuat(Qrot[i], Axis[i], Angle[i]);
             Qrot[i].normalize();
         }
-        for (int i = 0; i < model->m_iNumMeshes; i++) {
-            Pos[i] += Vel[i];
-            Vel[i] += t4Vector(0.0f, 0.0f, Drag * (-980.0f * (1.0f / 60.0f)), 0.0f);
+        tUVScrollModel* model = getWorldModel(Instance);
+        for (int j = 0; j < model->NumMeshes; j++) {
+            Pos[j] += Vel[j];
+            Vel[j] += t4Vector(0.0f, 0.0f, Drag * (-980.0f * (1.0f / 60.0f)), 0.0f);
         }
     }
 }
@@ -2987,42 +2959,59 @@ void cMeshAnimNode::loseFocus()
 
 INCLUDE_ASM("object/railmannode", func_00186DC8__13cMeshAnimNode);
 #ifdef SKIP_ASM
-// 23%: SSX Tricky's source, not yet checked against this game's assembly.
-// Draws each mesh at its own place and rotation, lit by the course's lights unless the model has its own.
+// 85%: the stack slots of the loop's vectors and of the lights' vectors, and the order of some loads; the calls and what they are given are retail's.
+// Draws each mesh turned about the middle of its box by its rotation and moved by how far it has flown, lit by
+// the course's lights at the instance.
 void cMeshAnimNode::func_00186DC8()
 {
     if (!Unknown6CC) {
         return;
     }
-    cPS2GraphicsMan* graphics = D_002852F8.Unknown724;
     if (!Unknown6D0) {
-        if (graphics->func_001E1B10(t4Vector(Instance->m_fvMin, 1.0f), t4Vector(Instance->m_fvMax, 1.0f)) == 1) {
+        t4Vector min(Instance->m_fvMin, 1.0f);
+        t4Vector max(Instance->m_fvMax, 1.0f);
+        if (D_00295E90.func_001BE110(min, max) == 1) {
             return;
         }
     }
+    tInstanceRecord* inst = Instance;
     Unknown6D0 = 1;
-    tModelRecord* model = Instance->m_Model;
-    t4Matrix matrices[24];
-    for (int i = 0; i < model->m_iNumMeshes; i++) {
-        Qrot[i].matrix(matrices[i], Pos[i]);
+    const t4Matrix* matrix = &inst->m_fmTransform;
+    ASSERT((reinterpret_cast<int>(inst) & 0xF) == 0);
+    tUVScrollModel* model = getWorldModel(inst);
+    t4Matrix rotations[4];
+    for (int i = 0; i < 4; i++) {
+        Qrot[i].matrix(rotations[i]);
     }
-    if (model->Unknown10 & 2) {
-        graphics->RenderModel(model, Instance->m_MaterialBlock, t4Matrix::Identity, &Instance->Unknown40, matrices, 0);
-    } else {
-        tLightMats lights;
+    t4Matrix* meshRotations[32];
+    t4Vector offsets[32];
+    for (int j = 0; j < model->NumMeshes; j++) {
+        int rotation = Rotation[j];
+        meshRotations[j] = &rotations[rotation];
+        ASSERT((reinterpret_cast<int>(matrix) & 0xF) == 0);
+        t4Vector place = inst->m_fmTransform * Center[j];
+        t4Vector delta = place - Qrot[rotation].xform(Center[j]);
+        offsets[j] = getMatrixPosition(*matrix) + Pos[j] + delta;
+    }
+    {
+        t4Vector ambient;
         t4Vector colours[3];
         t4Vector directions[3];
-        t4Vector ambient;
-        if (Unknown6C0) {
-            t4Vector position = getMatrixPosition(*Unknown6C0);
-            func_0021D410(&D_00299CC8, &position, reinterpret_cast<tBoarderRenderVector*>(&ambient), reinterpret_cast<tBoarderRenderVector*>(colours), reinterpret_cast<tBoarderRenderVector*>(directions));
-        } else {
-            t4Vector position = getMatrixPosition(Instance->m_fmTransform);
-            func_0021D410(&D_00299CC8, &position, reinterpret_cast<tBoarderRenderVector*>(&ambient), reinterpret_cast<tBoarderRenderVector*>(colours), reinterpret_cast<tBoarderRenderVector*>(directions));
-        }
-        func_001BD888(&lights, &ambient, &directions[0], &colours[0], &directions[1], &colours[1], &directions[2], &colours[2]);
-        func_001CE310(&lights, &Instance->m_fmTransform);
-        graphics->RenderModel(model, Instance->m_MaterialBlock, t4Matrix::Identity, &lights.Matrix0, matrices, 0);
+        t4Vector position = getMatrixPosition(inst->m_fmTransform);
+        tLightMats lights;
+        func_0021D410(&D_00299CC8, &position, reinterpret_cast<tBoarderRenderVector*>(&ambient),
+                      reinterpret_cast<tBoarderRenderVector*>(colours),
+                      reinterpret_cast<tBoarderRenderVector*>(directions));
+        func_001BD888(&lights, &ambient, &directions[0], &colours[0], &directions[1], &colours[1], &directions[2],
+                      &colours[2]);
+        func_001BDA58(&lights, &inst->m_fmTransform);
+        D_002913B0.func_001CB238(5, 0);
+        int flags = model->Flags;
+        model->Flags = flags & ~1;
+        position = getMatrixPosition(inst->m_fmTransform);
+        D_00295E90.func_001BED58(model, getWorldMaterials(), &position, &lights, meshRotations, offsets);
+        model->Flags = flags;
+        D_002913B0.func_001CB238(0, 0);
     }
 }
 #endif
