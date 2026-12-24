@@ -277,7 +277,7 @@ public:
     /* 0x395C */ cUnknown193A78* Unknown395C; // the slot being recorded
     /* 0x3960 */ unsigned int Unknown3960; // the tick it was started at
     /* 0x3964 */ cUnknown193A78* Unknown3964; // the free slots
-    /* 0x3968 */ cUnknown193A78 Unknown3968[40];
+    /* 0x3968 */ cUnknown193A78 Unknown3968[64];
     /* 0x3E68 */ cUnknown193A78* Unknown3E68[4][16]; // per player, in tick order
     /* 0x3F68 */ cReplayFrame Unknown3F68[128];
     /* 0x5D68 */ char* WriteBlock; // the 16KB block handed to the memory card (SSX 3 name)

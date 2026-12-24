@@ -48,7 +48,7 @@ struct tReplayFrameSave {
 struct tUnknown193118Save {
     /* 0x00 */ int Marker; // 0x11111114
     /* 0x04 */ int Count;
-    /* 0x08 */ unsigned int Ticks[4]; // of each slot's frame
+    /* 0x08 */ unsigned int Ticks[3]; // of each slot's frame
 };
 
 // A slot as the replay saves it (unnamed; 0x18 bytes in this game).
@@ -80,14 +80,13 @@ public:
     void func_00198810();
     int func_00198840();
 
-    // This game's layout (0x20 bytes; the names are this game's offsets). Tricky's type and second float are
+    // This game's layout (0x14 bytes; the names are this game's offsets). Tricky's type and second float are
     // not here.
     /* 0x00 */ cReplayFrame* Unknown00;
     /* 0x04 */ int Unknown04; // how many ticks the snapshot runs
     /* 0x08 */ float Unknown08;
     /* 0x0C */ cUnknown193A78* Unknown0C; // the next free slot
     /* 0x10 */ int Unknown10; // the owning player
-    /* 0x14 */ char Unknown14Pad[0xC];
 };
 
 // What the replay keeps for each of up to four players (unnamed; the replay holds them at 0x3920): the frame

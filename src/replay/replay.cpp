@@ -64,6 +64,9 @@ public:
     void func_0018A0E0();
 };
 
+class cBxCamera;
+void func_0015DAC8(cBxCamera* camera);
+
 // The buckets a replay frame restores node by node.
 extern const int D_0038AAC0[4];
 void func_00210AB8(cBxReplayFrame* data);
@@ -80,6 +83,7 @@ extern tAIUnknownTable D_0027A598;
 void func_0015C970();
 extern "C" int func_00197110(const cReplayCache* cache);
 extern "C" int func_00197148(const cReplayCache* cache);
+extern char D_002B5090[]; // the name the dead nodes are allocated under
 extern char D_002B5188[];
 extern char D_002B5198[];
 extern char D_002B5168[]; // the name the replay's blocks are allocated under
@@ -464,22 +468,22 @@ void cReplay::saveDeadBucket(cBxReplayFrame* data)
 #endif
 
 INCLUDE_ASM("replay/replay", restoreDeadBucket__7cReplayP14cBxReplayFrame);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+#ifdef SKIP_ASM
 void cReplay::restoreDeadBucket(cBxReplayFrame* data)
 {
     tNumObj numobj;
     data->read(reinterpret_cast<char*>(&numobj), sizeof(numobj));
     for (int i = 0; i < numobj.Count; i++) {
-        int id;
+        tInstanceId id;
         data->read(reinterpret_cast<char*>(&id), sizeof(id));
-        new ("Dead Object", 0x40000000)
-            cDeadNode(reinterpret_cast<tInstanceRecord*>(D_00346488.Resolver.RefMan.func_00254A28(id)), 0);
+        new (D_002B5090, 0x40000000) cDeadNode(func_002237F8(&D_00299CC8, id), 0);
     }
 }
 #endif
 
 INCLUDE_ASM("replay/replay", func_00194DE8__7cReplayi);
 #ifdef SKIP_ASM
+// 94%: register use differs
 // Plays the replay on by one frame; when asked, first restores the frame the playback starts from.
 void cReplay::func_00194DE8(int restart)
 {
@@ -841,6 +845,7 @@ void cReplay::startRace()
 
 INCLUDE_ASM("replay/replay", func_001957C8__7cReplay);
 #ifdef SKIP_ASM
+// 98%: register use differs; func_0015F700 is passed a second value retail leaves unset
 // The replay's step, once a frame.
 void cReplay::func_001957C8()
 {
@@ -1320,6 +1325,7 @@ int cReplay::func_00196500()
 
 INCLUDE_ASM("replay/replay", func_001965B8__7cReplay);
 #ifdef SKIP_ASM
+// 68%: register use differs
 // Starts keeping a slot for the player being watched, from the current tick; whether it did.
 int cReplay::func_001965B8()
 {
@@ -1375,6 +1381,7 @@ void cReplay::func_00196720()
 
 INCLUDE_ASM("replay/replay", func_00196768__7cReplay);
 #ifdef SKIP_ASM
+// 95%: register use differs
 // Ends the slot being recorded, taking in the later slots it now covers.
 void cReplay::func_00196768()
 {
@@ -2452,20 +2459,49 @@ void cUnknown193118::func_001983E8(cReplayFrame* frame)
 #endif
 
 INCLUDE_ASM("replay/replay", func_00198460__14cUnknown193118);
+#ifdef SKIP_ASM
+// 91%: register use differs
+// Keeps the marked slot if it is better than the worst of the three kept, then starts afresh.
+void cUnknown193118::func_00198460()
+{
+    cUnknown193A78* slot = Unknown08;
+    if (slot && slot->Unknown00) {
+        int player = slot->Unknown10;
+        if (slot->Unknown08 > 0.0f) {
+            ASSERT(static_cast<unsigned int>(player) < 4);
+            int worst = 0;
+            for (int i = 0; i < 3; i++) {
+                if (!Unknown0C[i]) {
+                    Unknown0C[i] = slot;
+                    Unknown08 = 0;
+                    return;
+                }
+                if (Unknown0C[i]->Unknown08 < Unknown0C[worst]->Unknown08) {
+                    worst = i;
+                }
+            }
+            if (Unknown0C[worst]->Unknown08 < slot->Unknown08) {
+                Unknown0C[worst]->func_001987D0();
+                D_002852F8.getGame()->Unknown40->func_001963E0(player, Unknown0C[worst]);
+                Unknown0C[worst] = Unknown08;
+                Unknown08 = 0;
+                return;
+            }
+        }
+    }
+    func_001982B8();
+}
+#endif
 
 INCLUDE_ASM("replay/replay", func_00198598__14cUnknown193118P14cUnknown193A78);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+#ifdef SKIP_ASM
 void cUnknown193118::func_00198598(cUnknown193A78* slot)
 {
-    cUnknown193A78** p = Unknown08;
-    int n = 3;
-    do {
-        if (*p == slot) {
-            *p = 0;
+    for (int i = 0; i < 3; i++) {
+        if (Unknown0C[i] == slot) {
+            Unknown0C[i] = 0;
         }
-        n--;
-        p++;
-    } while (n >= 0);
+    }
 }
 #endif
 
@@ -2485,7 +2521,7 @@ int cUnknown193118::func_001985C0()
 #endif
 
 INCLUDE_ASM("replay/replay", func_00198620__14cUnknown193118PPc);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+#ifdef SKIP_ASM
 // Saves what the player holds: a header (marker, how many slots, each slot's frame tick), then each slot.
 void cUnknown193118::func_00198620(char** data)
 {
@@ -2494,24 +2530,23 @@ void cUnknown193118::func_00198620(char** data)
     save.Marker = 0x11111114;
     *data = dest + sizeof(save);
     save.Count = 0;
-    for (int i = 0; i < 4; i++) {
-        cUnknown193A78*& slot = Unknown08[i];
-        if (slot) {
-            save.Ticks[save.Count++] = slot->Unknown00->Unknown38;
+    for (int i = 0; i < 3; i++) {
+        if (Unknown0C[i]) {
+            save.Ticks[save.Count++] = Unknown0C[i]->Unknown00->Unknown38;
         }
     }
     MEM_copy(dest, &save, sizeof(save));
-    for (int i = 0; i < 4; i++) {
-        cUnknown193A78* slot = Unknown08[i];
-        if (slot) {
-            slot->func_00198848(data);
+    for (int j = 0; j < 3; j++) {
+        if (Unknown0C[j]) {
+            Unknown0C[j]->func_00198848(data);
         }
     }
 }
 #endif
 
 INCLUDE_ASM("replay/replay", func_001986F8__14cUnknown193118PPc);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+#ifdef SKIP_ASM
+// 83%: the loads of the loop come in another order
 // Reads what func_00198620 saved.
 bool cUnknown193118::func_001986F8(char** data)
 {
@@ -2519,11 +2554,13 @@ bool cUnknown193118::func_001986F8(char** data)
     tUnknown193118Save save;
     *data = src + sizeof(save);
     MEM_copy(&save, src, sizeof(save));
+    ASSERT(save.Marker == 0x11111114);
     for (int i = 0; i < save.Count; i++) {
-        Unknown08[i] = D_002852F8.getGame()->Unknown40->func_001964A8(Unknown00, save.Ticks[i]);
-        Unknown08[i]->func_00198900(data);
+        ASSERT(static_cast<unsigned int>(Unknown04) < 4);
+        Unknown0C[i] = D_002852F8.getGame()->Unknown40->func_001964A8(Unknown04, save.Ticks[i]);
+        Unknown0C[i]->func_00198900(data);
     }
-    Unknown04 = 0;
+    Unknown08 = 0;
     return true;
 }
 #endif
@@ -2585,45 +2622,47 @@ void cUnknown193A78::func_00198848(char** data)
 #endif
 
 INCLUDE_ASM("replay/replay", func_00198900__14cUnknown193A78PPc);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+#ifdef SKIP_ASM
+// 86%: one load comes a little earlier
 bool cUnknown193A78::func_00198900(char** data)
 {
     char* src = *data;
     tUnknown193A78Save save;
-    *data = src + 0x20;
-    MEM_copy(&save, src, 0x20);
+    *data = src + sizeof(save);
+    MEM_copy(&save, src, sizeof(save));
+    ASSERT(save.Marker == 0x11111115);
     if (save.Index != -1) {
         Unknown00 = D_002852F8.getGame()->Unknown40->func_00195308(save.Index);
     } else {
         Unknown00 = 0;
     }
-    Unknown08 = save.Type;
     Unknown04 = save.Unknown04;
-    Unknown0C = save.Unknown0C;
-    Unknown10 = save.Unknown10;
-    Unknown18 = save.Player;
+    Unknown10 = save.Player;
+    Unknown08 = save.Unknown08;
     return true;
 }
 #endif
 
 INCLUDE_ASM("replay/replay", startAutoReplay__7cReplay);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+#ifdef SKIP_ASM
+// 95%: the camera function is declared with a type here and has no name in retail
 void cReplay::startAutoReplay()
 {
     if (!AutoReplay && State != 9) {
         State = 9;
-        D_00343050->BeginAllRiderSound();
+        func_0015DAC8(reinterpret_cast<cBxCamera**>(D_002852F8.getGame())[0xA0 / 4]);
+        D_002C56E8->BeginAllRiderSound();
     }
 }
 #endif
 
 INCLUDE_ASM("replay/replay", stopAutoReplay__7cReplay);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+#ifdef SKIP_ASM
 void cReplay::stopAutoReplay()
 {
     if (AutoReplay) {
         func_00195FF0();
-        D_00343050->StopAllRiderSounds();
+        D_002C56E8->StopAllRiderSounds();
     }
     State = 13;
 }
@@ -2661,6 +2700,38 @@ void cReplay::func_00198A88()
 #endif
 
 INCLUDE_ASM("replay/replay", func_00198AF0);
+#ifdef SKIP_ASM
+// 93%: the two tables are kept in other registers
+// The bytes a save takes.
+extern "C" int func_00198AF0(cReplay* replay)
+{
+    int size = sizeof(tReplayManSaveHeader);
+    for (int player = 0; player < riderCount(D_002852F8.getGame()); player++) {
+        size += sizeof(cUnknown194D18);
+    }
+    for (cReplayFrame* frame = replay->Unknown00; frame; frame = frame->Next) {
+        if (frame != replay->Unknown14) {
+            size += frame->func_00198008();
+        }
+    }
+    for (int i = 0; i < 4; i++) {
+        if (replay->Caches[i]) {
+            size += func_00197008(replay->Caches[i]);
+        }
+    }
+    for (int owner = 0; owner < 4; owner++) {
+        if (replay->Unknown392C[owner]) {
+            size += replay->Unknown392C[owner]->func_001985C0();
+        }
+        for (int j = 0; j < replay->Unknown394C[owner]; j++) {
+            size += replay->Unknown3968[j].func_00198840();
+        }
+    }
+    size += (size + 0x3FF7) / 0x3FF8 * 8;
+    ASSERT(size <= 0x10FD70);
+    return size;
+}
+#endif
 
 INCLUDE_ASM("replay/replay", initSave__7cReplay);
 #ifdef SKIP_ASM
@@ -2855,6 +2926,49 @@ void cReplay::writeFramesStart()
 #endif
 
 INCLUDE_ASM("replay/replay", writeFrames__7cReplay);
+#ifdef SKIP_ASM
+// 68%: the loads and stores of the header come in another order
+// Gives the writer the next piece of the frames: a block of the current frame, or the next frame's header.
+void cReplay::writeFrames()
+{
+    if (WriteBlockData) {
+        char* block = WriteBlockData;
+        WriteSrcSize = 0x3FC;
+        WriteSrc = block + 4;
+        WriteBlockData = *reinterpret_cast<char**>(block);
+        return;
+    }
+    cReplayFrame* frame = WriteFrame;
+    if (frame) {
+        tReplayFrameSave* save = reinterpret_cast<tReplayFrameSave*>(WriteTmp);
+        save->Marker = 0x11111113;
+        save->Data.Marker = 0x11111111;
+        save->Tick = frame->Unknown38;
+        save->Unknown0C = frame->Unknown30;
+        const int* words = reinterpret_cast<const int*>(frame);
+        int size = words[0x14 / 4];
+        int count = 0;
+        for (tReplayFrameBlock* block = *reinterpret_cast<tReplayFrameBlock* const*>(frame); block;
+             block = block->Next) {
+            count++;
+        }
+        save->Data.Size = size;
+        save->Data.Count = count;
+        save->Data.Offset = words[0xC / 4] - 4 - words[1];
+        WriteSrc = reinterpret_cast<char*>(save);
+        WriteSrcSize = sizeof(tReplayFrameSave);
+        WriteBlockData = *reinterpret_cast<char* const*>(frame);
+        WriteFrame = frame->Next;
+        if (WriteFrame && WriteFrame == Unknown14) {
+            WriteFrame = WriteFrame->Next;
+        }
+        return;
+    }
+    WriteSrc = 0;
+    WriteSrcSize = 0;
+    WriteState++;
+}
+#endif
 
 INCLUDE_ASM("replay/replay", func_00199280__7cReplay);
 #ifdef SKIP_ASM
@@ -3040,21 +3154,60 @@ void cReplay::func_001996B0()
 #endif
 
 INCLUDE_ASM("replay/replay", func_00199700);
+#ifdef SKIP_ASM
+// 83%: register use differs
+// Writes everything but the frames and the input of a save to *data, moving it past them.
+extern "C" void func_00199700(cReplay* replay, char** data)
+{
+    tReplayManSaveHeader* header = reinterpret_cast<tReplayManSaveHeader*>(*data);
+    header->SaveSize = func_00198AF0(replay);
+    header->NumSaveFrames = replay->func_00195598();
+    header->ReplayError = replay->ReplayError;
+    header->SaveFrameTicks = replay->Unknown30;
+    header->RecordTick = replay->Unknown24;
+    header->EndRecordTick = replay->Unknown28;
+    header->Players = riderCount(D_002852F8.getGame());
+    for (int i = 0; i < 4; i++) {
+        header->SlotCounts[i] = replay->Unknown394C[i];
+    }
+    *data = reinterpret_cast<char*>(header + 1);
+    header->Version = 0x12300003;
+    for (int owner = 0; owner < 4; owner++) {
+        for (int j = 0; j < replay->Unknown394C[owner]; j++) {
+            replay->Unknown3E68[owner][j]->func_00198848(data);
+        }
+    }
+    for (int record = 0; record < 4; record++) {
+        if (replay->Unknown392C[record]) {
+            replay->Unknown392C[record]->func_00198620(data);
+        }
+    }
+    header->Unknown00 = 0;
+    int sum = 0;
+    const unsigned char* bytes = reinterpret_cast<const unsigned char*>(header);
+    for (unsigned int k = 0; k < static_cast<unsigned int>(header->SaveSize); k++) {
+        sum += bytes[k];
+    }
+    header->Unknown00 = sum;
+}
+#endif
 
 INCLUDE_ASM("replay/replay", load__7cReplayPPc);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+#ifdef SKIP_ASM
+// 95%: register use differs
 // Loads a saved replay, moving *data past it, and gets ready to play it back. Fails if it was saved with a
-// different number of players.
+// different number of riders.
 bool cReplay::load(char** data)
 {
     tReplayManSaveHeader* header = reinterpret_cast<tReplayManSaveHeader*>(*data);
-    if (header->Players != D_002852F8.getGame()->Unknown1C->Unknown7C) {
+    if (header->Players != riderCount(D_002852F8.getGame())) {
         return false;
     }
+    ASSERT(header->Version == 0x12300003);
     Unknown30 = header->SaveFrameTicks;
-    Loaded = true;
-    ReplayError = header->ReplayError != 0;
+    Loaded = 1;
     Unknown24 = header->RecordTick;
+    ReplayError = header->ReplayError != 0;
     Unknown28 = header->EndRecordTick;
     for (int i = 0; i < 4; i++) {
         Unknown394C[i] = 0;
@@ -3064,49 +3217,53 @@ bool cReplay::load(char** data)
     Unknown1C = header->Player;
     Unknown08 = 0;
     Unknown14 = 0;
-    for (int i = 0; i < D_002852F8.getGame()->Unknown1C->Unknown7C; i++) {
-        MEM_copy(&Unknown50[i], *data, sizeof(cUnknown194D18));
+    for (int player = 0; player < riderCount(D_002852F8.getGame()); player++) {
+        MEM_copy(&Unknown50[player], *data, sizeof(cUnknown194D18));
         *data += sizeof(cUnknown194D18);
     }
-    for (int i = 0; i < header->NumSaveFrames; i++) {
+    for (int saved = 0; saved < header->NumSaveFrames; saved++) {
         cReplayFrame* frame = allocReplayFrame();
         if (Unknown08) {
             Unknown08->Next = frame;
             frame->Prev = Unknown08;
-            Unknown08 = frame;
         } else {
             Unknown00 = frame;
-            Unknown08 = frame;
         }
+        Unknown08 = frame;
         frame->loadFrame(data);
     }
-    for (int i = 0; i < 4; i++) {
-        Unknown394C[i] = 0;
-        while (Unknown394C[i] < header->SlotCounts[i]) {
-            Unknown3E68[i][Unknown394C[i]] = Unknown3964;
-            Unknown3964 = Unknown3964->Unknown14;
-            Unknown3E68[i][Unknown394C[i]]->func_0019A6C0();
-            Unknown3E68[i][Unknown394C[i]]->func_00198900(data);
-            Unknown394C[i]++;
+    for (int owner = 0; owner < 4; owner++) {
+        Unknown394C[owner] = 0;
+        while (Unknown394C[owner] < header->SlotCounts[owner]) {
+            Unknown3E68[owner][Unknown394C[owner]] = Unknown3964;
+            Unknown3964 = Unknown3964->Unknown0C;
+            cUnknown193A78* slot = Unknown3E68[owner][Unknown394C[owner]];
+            slot->Unknown10 = -1;
+            slot->Unknown04 = 0;
+            slot->Unknown0C = 0;
+            slot->Unknown08 = 0.0f;
+            slot->Unknown00 = 0;
+            Unknown3E68[owner][Unknown394C[owner]]->func_00198900(data);
+            Unknown394C[owner]++;
         }
     }
-    for (int i = 0; i < header->Players; i++) {
-        cReplayCache*& cache = Caches[i];
-        if (cache) {
-            cache->load(data);
+    for (int cache = 0; cache < header->Players; cache++) {
+        if (Caches[cache]) {
+            func_00197040(Caches[cache], data);
         }
     }
-    for (int i = 0; i < header->Players; i++) {
-        cUnknown193118*& player = Unknown392C[i];
-        if (player) {
-            player->func_001986F8(data);
+    for (int record = 0; record < header->Players; record++) {
+        if (Unknown392C[record]) {
+            Unknown392C[record]->func_001986F8(data);
         }
     }
-    Unknown3928 = 0;
-    State = 8;
     Unknown20 = 1;
-    for (int i = 0; i < D_002852F8.getGame()->Unknown1C->Unknown88; i++) {
-        D_002852F8.getGame()->func_001814A8(i)->Unknown5AE0->func_00135EB8();
+    State = 8;
+    Unknown3928 = 0;
+    for (int rider = 0; rider < *reinterpret_cast<int*>(reinterpret_cast<char*>(D_002852F8.getGame()->Unknown1C) + 0x8C);
+         rider++) {
+        char* boarder = reinterpret_cast<char*>(D_002852F8.getGame()->func_00189B78(rider));
+        (*reinterpret_cast<cBoarderRender**>(boarder + 0x8584))->func_0011DA60();
     }
     return true;
 }
