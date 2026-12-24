@@ -8,6 +8,7 @@
 // written in isn't known (SSX 3 has no counterpart), so they sit in the header of their unit.
 
 #include "common.h"
+#include "_Unknown/tu_0019AA08.h"
 #include "bx/asyncbigfile.h"
 #include "bx/appman.h"
 #include "shape.h"
@@ -230,33 +231,6 @@ public:
     virtual void func_00217110();
 
     /* 0x68 */ int Background;
-};
-
-// A box of wrapped text (unnamed; its functions are at 0x19AA08-0x19B0B8). Size 0x144C.
-class cUnknown19AA08 {
-public:
-    cUnknown19AA08();
-    ~cUnknown19AA08();
-    void func_0019AA58(); // draws it
-    void func_0019AEE0(); // empties it
-    void func_0019AF18(cFont* font);
-    void func_0019AF40(float x, float y, float w, float h);
-    void func_0019AF58(const unsigned short* text);
-    void func_0019B0B8(float scaleX, float scaleY);
-    // Descriptive name (an inline of the original, inferred: the track screen's constructor stores the three through
-    // the box's address).
-    void setUnknown1420(int a, int b, int c)
-    {
-        Unknown1424 = b;
-        Unknown1420 = a;
-        Unknown1428 = c;
-    }
-
-    /* 0x0000 */ char Unknown0000[0x1420];
-    /* 0x1420 */ int Unknown1420;
-    /* 0x1424 */ int Unknown1424;
-    /* 0x1428 */ int Unknown1428;
-    /* 0x142C */ char Unknown142C[0x20];
 };
 
 // The screen for a track, with its picture and a tip that changes every four seconds (vtable 0x2BD9A0,

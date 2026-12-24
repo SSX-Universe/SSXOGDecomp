@@ -42,6 +42,10 @@ public:
     void func_001FF6C8(tRGB colour, float alpha);
     void func_001FF6D8(float a, float r, float g, float b);
     void func_0014EEE8(const tARGB& colour); // sets the colour
+    void func_00176E38(const tARGB& colour); // this game's address of func_0014EEE8
+    // _Unknown/tu_0019AA08's copies of func_00176E38 and func_00177900.
+    void func_0019B4B8(const tARGB& colour);
+    void func_0019B5A0(float a, float r, float g, float b);
     // The copies of func_0014EEE8 that seven other files hold; nothing calls them.
     void func_00196690(const tARGB& colour);
     void func_001A6AB8(const tARGB& colour);
