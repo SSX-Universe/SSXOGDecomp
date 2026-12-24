@@ -89,3 +89,18 @@ these first when a ported function is a near-match.
 28. **Units are cut differently**: `path/basepath` holds `cPath`, `cEventPath` and `cAIPath` here (Tricky has
     `cAIPath` in `path/aipath`); `FileParser` has no `SkipComment`. Event type numbers differ (the fork is 0x13
     here, 0x1F in Tricky).
+
+## Added from intersect/riderspheretree, the particle emitter and bx/asyncbigfile (2026-12-24)
+
+29. **Unary minus on a vector is `a * -1.0f`** and is what calls `operator*(const t4Vector&, float)` out of
+    line (about fifteen units hold a copy, the first at 0x1110C0). Tricky is the other way round.
+30. **Vector code asserts `w`**: `ASSERT(v.w() == 1.0f)` after position assignments and `== 0.0f` for
+    directions, showing as `lwc1; c.eq.s`. A matrix operand is alignment-asserted (`andi rX, matrix, 0xF`)
+    before the vector operand is built. `ASSERT(index < N)` on a table index shows as a lone `sltiu`; an
+    assert on a call's result as a lone `addiu rX, zero, 1`.
+31. **Each assert ends a basic block**, so even an invisible one changes instruction scheduling, and can stop
+    loop strength reduction (a loop that keeps a `mult` by the element size is missing its asserts).
+32. **Tail accessors are header inlines**: `#pragma interface` in the header plus `#pragma implementation` in
+    the unit emits them.
+33. **`bx/asyncbigfile` is a different implementation**: no lock, no reference counts, 50 requests of 0x58
+    bytes, 8 vtable slots for Tricky's 16. It was written from the assembly, not ported.

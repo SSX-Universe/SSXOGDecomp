@@ -10,9 +10,9 @@ Written on 2026-12-24 from `scripts/check_func.py --unit <unit>` for each unit. 
 | Full link | byte-identical |
 | Compiler | `ee-gcc 2.9-ee-991111`, `-O2 -fno-edge-lcm` ([evidence](docs/notes/compiler_versions.md)) |
 | Functions | about 4,800 (the Ghidra server's count; splat labels 6,594 starts, which over-splits) |
-| Split into source files | 552, in 9 units |
-| With C++ | 522 |
-| Matching | 430 |
+| Split into source files | 639, in 12 units |
+| With C++ | 609 |
+| Matching | 524 |
 
 | Unit | Functions | With C++ | Matching |
 |---|---|---|---|
@@ -41,41 +41,48 @@ Written on 2026-12-24 from `scripts/check_func.py --unit <unit>` for each unit. 
 | `util/huffwrite` | 13 | 13 | 13 |
 | `intersect/aifwddiff` | 12 | 12 | 12 |
 
+| Unit | Functions | With C++ | Matching |
+|---|---|---|---|
+| `object/counternode` | 42 | 42 | 41 |
+| `object/railmannode` | 190 | 158 | 80 |
+| `bx/bxobjnode` | 61 | 61 | 61 |
+| `util/menu` | 187 | 189 | 187 |
+| `path/basepath` | 22 | 22 | 22 |
+| `_Unknown/tu_001DC530` | 26 | 26 | 25 |
+| `sound/fileparser` | 19 | 19 | 19 |
+| `intersect/riderspheretree` | 20 | 20 | 20 |
+| `util/huffread` | 6 | 6 | 5 |
+| `util/huffwrite` | 13 | 13 | 13 |
+| `bx/asyncbigfile` | 41 | 41 | 39 |
+| `intersect/aifwddiff` | 12 | 12 | 12 |
+
 ## Not matching yet
 
 | Unit | Function | Status |
 |---|---|---|
 | `object/counternode` | `_GLOBAL_$I$__15cControllerNodeiiP15tInstanceRecord` | 98.3% |
-| `object/railmannode` | `_$_11cRollerNode` | 71.9% |
 | `object/railmannode` | `updateMOI__11cRollerNode` | 40.6% |
-| `object/railmannode` | `func_00125438__11cRollerNode` | 39.0% |
-| `object/railmannode` | `update__11cRollerNode` | 86.2% |
-| `object/railmannode` | `func_00125AC0__11cRollerNodeRC8t4Vector` | 90.1% |
+| `object/railmannode` | `func_00125438__11cRollerNode` | 46.4% |
+| `object/railmannode` | `update__11cRollerNode` | 89.5% |
 | `object/railmannode` | `func_00125B30__11cRollerNode` | 89.6% |
 | `object/railmannode` | `func_00126378__11cRollerNodeP11cRollerNode` | 50.5% |
-| `object/railmannode` | `func_00186DC8__11cRollerNode` | 85.4% |
+| `object/railmannode` | `func_00186DC8__11cRollerNode` | 93.1% |
 | `object/railmannode` | `__9cRailNodeiP15tInstanceRecordP13tMakeRailData` | 40.4% |
 | `object/railmannode` | `__9cRailNodeiP14cBxReplayFrame` | 60.9% |
 | `object/railmannode` | `_$_9cRailNode` | 33.7% |
 | `object/railmannode` | `func_00127188__9cRailNode` | 43.3% |
 | `object/railmannode` | `func_001271B8__9cRailNode` | 31.7% |
-| `object/railmannode` | `__10cBoostNodeiiP15tInstanceRecordP14tMakeBoostData` | 63.0% |
-| `object/railmannode` | `__10cBoostNodeiP14cBxReplayFrame` | 87.9% |
-| `object/railmannode` | `_$_10cBoostNode` | 63.3% |
+| `object/railmannode` | `__10cBoostNodeiiP15tInstanceRecordP14tMakeBoostData` | 75.5% |
 | `object/railmannode` | `update__10cBoostNode` | 83.5% |
 | `object/railmannode` | `applyBoost__10cBoostNodeP8cBoarder` | 99.9% |
-| `object/railmannode` | `__13cLapBoostNodeiP15tInstanceRecordP17tMakeLapBoostData` | 56.6% |
-| `object/railmannode` | `__13cLapBoostNodeiP14cBxReplayFrame` | 87.9% |
-| `object/railmannode` | `_$_13cLapBoostNode` | 63.3% |
-| `object/railmannode` | `update__13cLapBoostNode` | 37.2% |
+| `object/railmannode` | `__13cLapBoostNodeiP15tInstanceRecordP17tMakeLapBoostData` | 98.6% |
+| `object/railmannode` | `update__13cLapBoostNode` | 45.8% |
 | `object/railmannode` | `expire__13cLapBoostNodeb` | 90.0% |
 | `object/railmannode` | `__16cRandomBoostNodeiP15tInstanceRecordP20tMakeRandomBoostData` | 96.9% |
 | `object/railmannode` | `applyBoost__16cRandomBoostNodeP8cBoarder` | 99.9% |
-| `object/railmannode` | `boostEnd__16cRandomBoostNode` | 3.4% |
-| `object/railmannode` | `__11cZBoostNodeiP15tInstanceRecordP15tMakeZBoostData` | 89.7% |
-| `object/railmannode` | `__11cZBoostNodeiP14cBxReplayFrame` | 87.9% |
-| `object/railmannode` | `_$_11cZBoostNode` | 63.3% |
-| `object/railmannode` | `update__11cZBoostNode` | 81.6% |
+| `object/railmannode` | `boostEnd__16cRandomBoostNode` | 95.3% |
+| `object/railmannode` | `__11cZBoostNodeiP15tInstanceRecordP15tMakeZBoostData` | 96.3% |
+| `object/railmannode` | `update__11cZBoostNode` | 89.8% |
 | `object/railmannode` | `__13cUVScrollNodeiiP15tInstanceRecordP17tMakeUVScrollData` | 76.4% |
 | `object/railmannode` | `__13cUVScrollNodeiP14cBxReplayFrame` | 92.8% |
 | `object/railmannode` | `func_00128870__13cUVScrollNode` | 0.0% |
@@ -86,7 +93,7 @@ Written on 2026-12-24 from `scripts/check_func.py --unit <unit>` for each unit. 
 | `object/railmannode` | `__8cTexFlip` | 87.2% |
 | `object/railmannode` | `func_00129170__8cTexFlipP15tInstanceRecordi` | 8.0% |
 | `object/railmannode` | `func_00129308__8cTexFlipi` | 0.0% |
-| `object/railmannode` | `__12cTexFlipNodeiP15tInstanceRecordP16tMakeTexFlipData` | 81.5% |
+| `object/railmannode` | `__12cTexFlipNodeiP15tInstanceRecordP16tMakeTexFlipData` | 81.6% |
 | `object/railmannode` | `__12cTexFlipNodeiP14cBxReplayFrame` | 96.8% |
 | `object/railmannode` | `update__12cTexFlipNode` | 44.0% |
 | `object/railmannode` | `func_00186DC8__12cTexFlipNode` | 0.0% |
@@ -122,13 +129,11 @@ Written on 2026-12-24 from `scripts/check_func.py --unit <unit>` for each unit. 
 | `object/railmannode` | `writeToReplayFrame__20cUVScrollTexFlipNodeP14cBxReplayFrame` | 95.3% |
 | `object/railmannode` | `__13cMeshAnimNodeiP15tInstanceRecordP17tMakeMeshAnimDataPC12tCollideInfoP15cControllerNode` | 0.0% |
 | `object/railmannode` | `__13cMeshAnimNodeiP14cBxReplayFrame` | 80.4% |
-| `object/railmannode` | `init__13cMeshAnimNode` | 65.4% |
+| `object/railmannode` | `init__13cMeshAnimNode` | 65.6% |
 | `object/railmannode` | `update__13cMeshAnimNode` | 66.0% |
 | `object/railmannode` | `loseFocus__13cMeshAnimNode` | 0.0% |
-| `object/railmannode` | `func_00186DC8__13cMeshAnimNode` | 23.7% |
-| `object/railmannode` | `__17cTrickTriggerNodeiP15tInstanceRecordP21tMakeTrickTriggerDataP8cBoarder` | 86.4% |
-| `object/railmannode` | `__17cTrickTriggerNodeiP14cBxReplayFrame` | 86.5% |
-| `object/railmannode` | `_$_17cTrickTriggerNode` | 63.3% |
+| `object/railmannode` | `func_00186DC8__13cMeshAnimNode` | 22.7% |
+| `object/railmannode` | `__17cTrickTriggerNodeiP15tInstanceRecordP21tMakeTrickTriggerDataP8cBoarder` | 89.2% |
 | `object/railmannode` | `update__17cTrickTriggerNode` | 90.5% |
 | `object/railmannode` | `_GLOBAL_$I$_$_11cRollerNode` | 99.7% |
 | `object/railmannode` | `_$_13cMeshAnimNode` | 0.0% |
@@ -136,4 +141,7 @@ Written on 2026-12-24 from `scripts/check_func.py --unit <unit>` for each unit. 
 | `object/railmannode` | `_$_12cTexFlipNode` | 95.0% |
 | `util/menu` | `drawBox__FG5tRectG4tRGBi` | 98.5% |
 | `util/menu` | `render__14cColorMenuItemG5tRect` | 99.5% |
+| `_Unknown/tu_001DC530` | `calcBoundBox__16tParticleEmitterR9tBoundBox` | 99.9% |
 | `util/huffread` | `HUFF_decompress__FPUcT0` | 100.0% |
+| `bx/asyncbigfile` | `func_00219390__FiiP13cAsyncBigFile` | 83.3% |
+| `bx/asyncbigfile` | `func_002196A0__13cAsyncBigFilePCciii` | 96.8% |
