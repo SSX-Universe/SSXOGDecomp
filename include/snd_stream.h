@@ -137,8 +137,8 @@ int SNDPKTPLAY_create(void (*preleasefunc)(void* frames), void (*pframesfunc)(in
 int SNDPKTPLAY_start(int channel, SNDSAMPLEFORMAT* format, SNDSAMPLEATTR* attr, SNDPLAYOPTS* options);
 int SNDPKTPLAY_submit(int chan, SNDPACKET* packet);
 int SNDPKTPLAY_submitspace(int chan);
-void SNDPKTPLAY_stop(int chan);
-void SNDPKTPLAY_destroy(int chan);
+int SNDPKTPLAY_stop(int chan);
+int SNDPKTPLAY_destroy(int chan);
 int SNDPKTPLAY_framesoutstanding(int chan);
 int SNDPKTPLAY_hardwareframesoutstanding(int chan);
 void SNDI_patchtohdr(void* patch, SNDSAMPLEFORMAT* format, SNDSAMPLEATTR* attr, SNDSAMPLEDESC* desc);

@@ -78,7 +78,7 @@ struct TAGGEDPATCH {
 
 extern "C" {
 int SNDI_gettag(SNDTAGINFO* info);
-void SND_attrsetdef(SNDSAMPLEATTR* attr);
+int SND_attrsetdef(SNDSAMPLEATTR* attr);
 int randrange(int range);
 unsigned int iSNDrandom(void);
 int SNDI_validrendermode(int* index, SNDIPATCHHEADER* patch);

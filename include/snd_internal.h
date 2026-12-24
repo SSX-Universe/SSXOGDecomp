@@ -171,7 +171,7 @@ int SNDSYSI_init(void* heap, int size, int flags);
 int SNDSYS_restore(void);
 void SNDSYS_entercritical(void);
 void SNDSYS_leavecritical(void);
-int SNDSYS_service(void);
+void SNDSYS_service(void);
 void SNDSYSI_100hzserver(void);
 void SNDMEMI_init(void* heap, int size);
 void* SNDMEMI_allocz(int size);
