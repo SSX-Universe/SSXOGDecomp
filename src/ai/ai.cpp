@@ -541,8 +541,6 @@ void cAI::setAIState(tAIState state)
 
 INCLUDE_ASM("ai/ai", forceAIState__3cAI8tAIState);
 #ifdef SKIP_ASM
-// 98.3%: only the handler address and the value differ in two registers of the first case (the rest of the rows are
-// data names).
 void cAI::forceAIState(tAIState state)
 {
     switch (state) {
@@ -597,9 +595,9 @@ void cAI::forceAIState(tAIState state)
         CurrentAIStateHandler = &ReplayEndRaceHandler;
         break;
     default:
-        CurrentAIState = AIS_Null;
         CurrentAIStateHandler = 0;
         AIStateName = 0;
+        CurrentAIState = AIS_Null;
         break;
     }
 }
