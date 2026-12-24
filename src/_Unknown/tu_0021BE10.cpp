@@ -14,11 +14,24 @@
 #include "math/eamath.h"
 #include "math/matrix.h"
 
+extern "C" void func_0021D2D0(float* values, struct tBoarderRenderVector* colours, t4Vector* directions,
+                              const t4Vector* direction, const struct tBoarderRenderVector* colour);
+
 float func_0021E000(cObjUnknown346488* table, cWorldIntersectType* test, tIntersectInfo* info, tIntHint* hint);
 
 struct tBoarderRenderVector {
     float Values[4];
 };
+
+static inline tBoarderRenderVector makeColour(float a, float b, float c, float d)
+{
+    tBoarderRenderVector colour;
+    colour.Values[0] = a;
+    colour.Values[1] = b;
+    colour.Values[2] = c;
+    colour.Values[3] = d;
+    return colour;
+}
 
 // A rail's record as the search reads it.
 struct tRailSpline {
@@ -244,3 +257,135 @@ extern "C" void func_0021D2D0(float* values, tBoarderRenderVector* colours, t4Ve
 #endif
 
 INCLUDE_ASM("_Unknown/tu_0021BE10", func_0021D410__FP17cObjUnknown346488PC6t4vectP20tBoarderRenderVectorT2T2);
+#ifdef SKIP_ASM
+// A light of the course, as this function reads it (descriptive names; SSX Tricky's tAIUnknownRef5C).
+struct tCourseLight {
+    /* 0x00 */ int Type; // 0: from a direction, 1: a spot, 2: from a point, 3: ambient
+    /* 0x04 */ int Unknown04;
+    /* 0x08 */ float Unknown08;
+    /* 0x0C */ t3Vector Colour;
+    /* 0x18 */ t3Vector Direction;
+    /* 0x24 */ t3Vector Position;
+    /* 0x30 */ char Unknown30[0x18];
+    /* 0x48 */ float Cone; // the cosine of a spot's edge
+    /* 0x4C */ int Falloff; // 0: none, 1 to 3: by the distance, its square or its cube
+    /* 0x50 */ float Sharpness; // of a spot
+    /* 0x54 */ char Unknown54[0x4];
+};
+
+static inline t4Vector asVector(const t3Vector& v, float w)
+{
+    t4Vector r;
+    r.Vector.X = v.Vector.X;
+    r.Vector.Y = v.Vector.Y;
+    r.Vector.Z = v.Vector.Z;
+    r.Vector.W = w;
+    return r;
+}
+
+// How much of a light arrives at a distance.
+static inline float lightFalloff(int kind, float distance)
+{
+    switch (kind) {
+    case 1:
+        if (distance < 100.0f) {
+            return 1.0f;
+        }
+        return 100.0f / distance;
+    case 2:
+        if (!(distance < 100.0f)) {
+            return 10000.0f / (distance * distance);
+        }
+        break;
+    case 3:
+        if (!(distance < 100.0f)) {
+            return 1000000.0f / (distance * distance * distance);
+        }
+        break;
+    }
+    return 1.0f;
+}
+
+// The course's light at a point: the ambient colour, and the colours and directions of the three brightest of the
+// node's lights (SSX Tricky's func_0025A160; this game has no tinting lights and a cheaper spot falloff).
+// 73.90%: registers and the vector temporaries
+void func_0021D410(cObjUnknown346488* table, const t4vect* position, tBoarderRenderVector* ambient,
+                   tBoarderRenderVector* colours, tBoarderRenderVector* directions)
+{
+    *ambient = makeColour(1.0f, 0.0f, 0.0f, 0.0f);
+    t4Vector* lightDirections = reinterpret_cast<t4Vector*>(directions);
+    float values[3];
+    for (int i = 0; i < 3; i++) {
+        colours[i] = makeColour(0.0f, 0.0f, 0.0f, 0.0f);
+        lightDirections[i] = t4Vector(1.0f, 0.0f, 0.0f, 0.0f);
+        values[i] = 0.0f;
+    }
+    const t4Vector& point = *static_cast<const t4Vector*>(position);
+    tWorldHeader* header = table->Header;
+    int column = EA::Math::floatToInt((point.Vector.X - header->OriginX + header->GroupSize) / header->GroupSize) - 1;
+    int row = EA::Math::floatToInt((point.Vector.Y - header->OriginY + header->GroupSize) / header->GroupSize) - 1;
+    tPS2TGroup* group = table->getSection(row * header->GroupsWide + column);
+    if (!group) {
+        return;
+    }
+    t4Vector centre(column * header->GroupSize + header->GroupSize / 2 + header->OriginX,
+                    row * header->GroupSize + header->GroupSize / 2 + header->OriginY, 0.0f, 1.0f);
+    t3Vector middle;
+    middle.Vector.X = centre.Vector.X;
+    middle.Vector.Y = centre.Vector.Y;
+    middle.Vector.Z = centre.Vector.Z;
+    const tPS2INode* node = table->func_00223900(group, point.Vector.X - middle.Vector.X,
+                                                 point.Vector.Y - middle.Vector.Y);
+    const tGroupRef* refs = group->Refs + *reinterpret_cast<const short*>(reinterpret_cast<const char*>(node) + 0x14);
+    for (int j = 0; j < *reinterpret_cast<const short*>(reinterpret_cast<const char*>(node) + 0x8); j++, refs++) {
+        tPS2TGroup* lightGroup = table->getSection(refs->Unknown0);
+        if (!lightGroup) {
+            continue;
+        }
+        const tCourseLight* light = &reinterpret_cast<const tCourseLight*>(lightGroup->Unknown14)[refs->Index];
+        switch (light->Type) {
+        case 2: {
+            t4Vector direction = asVector(light->Position, 1.0f) - point;
+            float distance = ~direction;
+            direction /= distance;
+            float intensity = lightFalloff(light->Falloff, distance);
+            tBoarderRenderVector colour = makeColour(0.0f, light->Colour.Vector.X * intensity,
+                                                     light->Colour.Vector.Y * intensity,
+                                                     light->Colour.Vector.Z * intensity);
+            func_0021D2D0(values, colours, lightDirections, &direction, &colour);
+            break;
+        }
+        case 3:
+            ASSERT(light->Falloff != 0 || light->Unknown08 == 0.0f);
+            ambient->Values[1] += light->Colour.Vector.X;
+            ambient->Values[2] += light->Colour.Vector.Y;
+            ambient->Values[3] += light->Colour.Vector.Z;
+            break;
+        case 0: {
+            tBoarderRenderVector colour =
+                makeColour(0.0f, light->Colour.Vector.X, light->Colour.Vector.Y, light->Colour.Vector.Z);
+            t4Vector direction = -asVector(light->Direction, 0.0f);
+            func_0021D2D0(values, colours, lightDirections, &direction, &colour);
+            break;
+        }
+        case 1: {
+            t4Vector direction = asVector(light->Position, 1.0f) - point;
+            float distance = ~direction;
+            direction /= distance;
+            float cosine = -(direction.Vector.X * light->Direction.Vector.X +
+                             direction.Vector.Y * light->Direction.Vector.Y +
+                             direction.Vector.Z * light->Direction.Vector.Z);
+            if (light->Cone < cosine) {
+                float intensity = lightFalloff(light->Falloff, distance);
+                intensity *= cosine / (light->Sharpness + (1.0f - light->Sharpness) * cosine);
+                tBoarderRenderVector colour = makeColour(0.0f, intensity * light->Colour.Vector.X,
+                                                         intensity * light->Colour.Vector.Y,
+                                                         intensity * light->Colour.Vector.Z);
+                func_0021D2D0(values, colours, lightDirections, &direction, &colour);
+            }
+            break;
+        }
+        }
+    }
+}
+#endif
