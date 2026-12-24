@@ -514,8 +514,12 @@ public:
 };
 
 // 0x720 (control state 15). Size 0x20.
+class cRailSlideControl;
+extern "C" void func_0013E220(cRailSlideControl* control, bool side); // turns him a quarter round
+
 class cRailSlideControl : virtual public cBoarder, private cRailSlideControlState {
 public:
+    friend void func_0013E220(cRailSlideControl* control, bool side);
     void gainFocus(int previous);
     void loseFocus(int next);
     void update(const tControlCmd& cmd);
