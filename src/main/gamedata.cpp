@@ -597,6 +597,29 @@ void tAIUnknownTable::func_00154260()
 #endif
 
 INCLUDE_ASM("main/gamedata", func_001543F0__15tAIUnknownTable);
+#ifdef SKIP_ASM
+void tAIUnknownTable::func_001543F0()
+{
+    if (Roster.Track == 10) {
+        Roster.Mode = 6;
+    }
+    func_00156268();
+    int i;
+    for (i = 0; i < Roster.NumPlayers; i++) {
+        Roster.Players[i].Unknown00 = i;
+    }
+    for (; i < 6; i++) {
+        Roster.Players[i].Unknown00 = -1;
+    }
+    func_00154260();
+    for (i = 0; i < 4; i++) {
+        Slots[i].Unknown08 = Slots[i].Index;
+        Slots[i].Saved = Slots[i].Copy;
+    }
+    Roster.Unknown280 = BXrand();
+    Roster.Unknown27C = BXrand();
+}
+#endif
 
 INCLUDE_ASM("main/gamedata", func_00154518__15tAIUnknownTable);
 #ifdef SKIP_ASM
@@ -808,6 +831,45 @@ tRiderCareer* tAIUnknownTable::func_00154B40(int player)
 #endif
 
 INCLUDE_ASM("main/gamedata", func_00154B78);
+#ifdef SKIP_ASM
+// The two bit sets of what a rider has done, 30 bits to a word (descriptive names).
+// 89.31%: registers only, and retail keeps its two multiplies by 50 in another arrangement
+struct tRiderDoneSet {
+    /* 0x00 */ int Rider;
+    /* 0x04 */ int Unknown04[2];
+    /* 0x0C */ int Unknown0C[2];
+};
+
+extern int D_00284E18[]; // per rider: which run of 50 entries of D_00284128 is theirs
+struct tUnknown284128 {
+    /* 0x0 */ int Unknown0;
+    /* 0x4 */ int Unknown4;
+};
+extern tUnknown284128 D_00284128[];
+
+static inline bool isClear(const int* set, int bit)
+{
+    int word = bit > 30;
+    if (word) {
+        bit -= 30;
+    }
+    return !((set[word] >> bit) & 1);
+}
+
+extern "C" int func_00154B78(const tRiderDoneSet* set, int id)
+{
+    int group = D_00284E18[set->Rider];
+    for (int i = group * 50; i < group * 50 + 50; i++) {
+        if (D_00284128[i].Unknown4 == id) {
+            int bit = i % 50;
+            if (isClear(set->Unknown0C, bit) && isClear(set->Unknown04, bit)) {
+                return 0;
+            }
+        }
+    }
+    return 1;
+}
+#endif
 
 INCLUDE_ASM("main/gamedata", func_00154C60__15tAIUnknownTablei);
 #ifdef SKIP_ASM
@@ -1491,8 +1553,79 @@ void tAIUnknownTable::func_00156618()
 #endif
 
 INCLUDE_ASM("main/gamedata", func_00156718__15tAIUnknownTable);
+#ifdef SKIP_ASM
+// As func_00156990, then fills the rest of the race with riders nobody plays.
+// 86.99%: the two loops' registers differ
+void tAIUnknownTable::func_00156718()
+{
+    tRiderCareer* career = 0;
+    int used = 0;
+    int count = 0;
+    for (int i = 0; i < 4; i++) {
+        if (Slots[i].Index >= 0) {
+            int saved = Slots[i].Record->Unknown10;
+            if (count > 0) {
+                for (int j = 0; j < 4; j++) {
+                    if (j != i && Slots[j].Index >= 0 && Slots[j].Record->Rider == Slots[i].Record->Rider &&
+                        Slots[j].Record->Unknown10 == Slots[i].Record->Unknown10) {
+                        Slots[i].Record->Unknown10 = (Slots[j].Record->Unknown10 + 1) % 4;
+                    }
+                }
+            }
+            used |= 1 << Slots[i].Record->Rider;
+            Slots[i].Unknown04 = Unknown0744[Slots[i].Index];
+            career = Slots[i].Career;
+            func_00158808(&Slots[i], &Roster.Players[count]);
+            count++;
+            Slots[i].Record->Unknown10 = saved;
+            if (count > Roster.NumPlayers - 1) {
+                return;
+            }
+        }
+    }
+    for (int k = 0; k < 24; k++) {
+        if (!((used >> D_0027C380[k].Unknown00) & 1)) {
+            if (career) {
+                func_00158C78(&D_0027C380[k], reinterpret_cast<const char*>(&career->Unknown64[k]),
+                              &Roster.Players[count]);
+            } else {
+                func_00158C78(&D_0027C380[k], 0, &Roster.Players[count]);
+            }
+            count++;
+            if (count > Roster.NumPlayers - 1) {
+                break;
+            }
+        }
+    }
+}
+#endif
 
 INCLUDE_ASM("main/gamedata", func_00156990__15tAIUnknownTable);
+#ifdef SKIP_ASM
+// 97.96%: one branch around the inner loop's store is missing
+void tAIUnknownTable::func_00156990()
+{
+    int count = 0;
+    for (int i = 0; i < 4; i++) {
+        if (Slots[i].Index >= 0) {
+            int saved = Slots[i].Record->Unknown10;
+            if (count > 0) {
+                for (int j = 0; j < 4; j++) {
+                    if (j != i && Slots[j].Index >= 0 && Slots[j].Record->Rider == Slots[i].Record->Rider &&
+                        Slots[j].Record->Unknown10 == Slots[i].Record->Unknown10) {
+                        Slots[i].Record->Unknown10 = (Slots[j].Record->Unknown10 + 1) % 4;
+                    }
+                }
+            }
+            Slots[i].Unknown04 = Unknown0744[Slots[i].Index];
+            func_00158808(&Slots[i], &Roster.Players[count]);
+            Slots[i].Record->Unknown10 = saved;
+            count++;
+        }
+    }
+    Roster.NumPlayers = count;
+}
+#endif
 
 INCLUDE_ASM("main/gamedata", func_00156B18__15tAIUnknownTablei);
 #ifdef SKIP_ASM
