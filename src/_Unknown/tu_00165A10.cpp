@@ -241,9 +241,9 @@ void tFE3DModule::func_00168028()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00165A10", func_00168030__Fv);
+INCLUDE_ASM("_Unknown/tu_00165A10", func_00168030__11tFE3DModule);
 #ifdef SKIP_ASM
-void func_00168030()
+void tFE3DModule::func_00168030()
 {
     D_002C56E8->func_001FD340();
 }

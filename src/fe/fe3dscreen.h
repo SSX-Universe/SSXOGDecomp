@@ -141,6 +141,7 @@ struct tFE3DModule {
     void func_00167FD8();
     void func_001686C0(int arg);
     void func_00168020();
+    void func_00168030();
 //@methods tFE3DModule
 };
 
@@ -362,9 +363,11 @@ public:
 // The board the character screens show (vtable 0x2B1670, a cFE3DObject). Descriptive name.
 class cFE3DBoardObject : public cFE3DObject {
 public:
-    /* 0x290 */ char Unknown290[0x8];
+    /* 0x290 */ char Unknown290[0x4];
+    /* 0x294 */ int Unknown294; // the parts' flags
     /* 0x298 */ char Unknown298; // the player
-    /* 0x299 */ char Unknown299[0x7];
+    /* 0x299 */ char Unknown299[0x3];
+    /* 0x29C */ int Unknown29C;
     /* 0x2A0 */ int Unknown2A0;
     /* 0x2A4 */ char Unknown2A4[0x1C];
     /* 0x2C0 */ int Unknown2C0;
@@ -375,6 +378,8 @@ public:
     /* 0x338 */ int Unknown338;
     /* 0x33C */ int Unknown33C;
     /* 0x340 */ int Unknown340;
+    cFE3DBoardObject(class cFE3DScreen* screen, char player);
+    cFE3DBoardObject() {}
     int func_0017E920();
     void func_0017E928();
     void func_0017E938();
@@ -752,6 +757,7 @@ class cFE3DStartScreen : public cFE3DScreen {
 public:
     /* 0xB50 */ cFE3DMCOverlay* UnknownB50;
     cFE3DStartScreen(struct tFE3DModule* module);
+    virtual int func_0016DC60();
     virtual ~cFE3DStartScreen();
     virtual void func_0016CF98(int arg);
     virtual void func_00170A90();
@@ -846,10 +852,13 @@ public:
 // "FE3DCharCustScreen" (vtable 0x2B14B8, size 0xC10; constructor 0x17C8E0).
 class cFE3DCharCustScreen : public cFE3DRiderScreen {
 public:
-    /* 0xBA0 */ char UnknownBA0[0x14];
+    /* 0xBA0 */ char UnknownBA0[0xC];
+    /* 0xBAC */ int UnknownBAC;
+    /* 0xBB0 */ char UnknownBB0[0x4];
     /* 0xBB4 */ int UnknownBB4; // frame numbers, 0x18 after the current one
     /* 0xBB8 */ int UnknownBB8;
-    /* 0xBBC */ char UnknownBBC[0x8];
+    /* 0xBBC */ char UnknownBBC[0x4];
+    /* 0xBC0 */ int UnknownBC0;
     /* 0xBC4 */ int UnknownBC4;
     /* 0xBC8 */ cFE3DPopup* UnknownBC8;
     /* 0xBCC */ cFE3DMCOverlay* UnknownBCC;
@@ -858,6 +867,7 @@ public:
 
     virtual int func_00170AC8();
     virtual int func_00170AB8();
+    virtual void func_00170A90();
     virtual ~cFE3DCharCustScreen();
     void func_0017E878();
     void func_0017E890();

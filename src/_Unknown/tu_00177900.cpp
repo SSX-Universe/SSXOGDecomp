@@ -33,6 +33,7 @@ inline cFE3DTextWidget::cFE3DTextWidget(const char* label, const unsigned short*
 }
 #include "realmem.h"
 #include "main/gametable.h"
+#include "main/memcard.h"
 #include "sound/bxaudio.h"
 extern tAIUnknownTable D_0027A598;
 extern tAIUnknownRoster D_0027B810; // D_0027A598.Roster by its own symbol
@@ -47,6 +48,24 @@ struct tFE3DCourse { // descriptive name
 };
 extern tFE3DCourse D_00283860[8];
 float func_00165B00();
+int func_0016AEF0(const int* object);
+// The parts' flags (_Unknown/tu_001E8970), passed to the loader by value.
+class tPartFlags {
+public:
+    void func_001E93B8();
+    void func_001E9480();
+    int Unknown0;
+};
+extern "C" int func_001E9718(void* loader, cBoarder* rider, int flag, tPartFlags flags);
+extern tRiderDef D_0027C380[];
+extern tRiderCourseDefs D_0027C920[];
+extern int D_002C4920;
+extern int D_00283E88[];
+extern int D_00283EC0[];
+// A colour set up at its first use; descriptive name.
+struct tFE3DColourInit : tFE3DColour {
+    tFE3DColourInit(float a, float r, float g, float b) { set(a, r, g, b); }
+};
 // An item's text by number or as it is, in line (retail has copies of these setters in another file).
 static inline void setTextId(cFE3DWidget* item, int text)
 {
@@ -76,9 +95,11 @@ class tUnknown1E8970 {
 public:
     void func_001E9538(int index);
 };
+class tAIUnknownEntry;
 class cBoarder { // ai/boarder.h
 public:
     void func_00104FA8();
+    void func_00105050(int index, tAIUnknownEntry* entry);
 };
 struct tUnknown17E980 {
     char Unknown0[0x8];
@@ -138,7 +159,40 @@ void cFE3DStartScreen::func_00170A90()
 
 INCLUDE_ASM("_Unknown/tu_00177900", func_00177AA0);
 
-INCLUDE_ASM("_Unknown/tu_00177900", func_00177CD8);
+INCLUDE_ASM("_Unknown/tu_00177900", func_0016DC60__16cFE3DStartScreen);
+#ifdef SKIP_ASM
+int cFE3DStartScreen::func_0016DC60()
+{
+    cFE3DScreen::func_0016DC60();
+    if (UnknownB50) {
+        UnknownB50->func_0016AF18();
+        if (func_0016AEF0(reinterpret_cast<const int*>(UnknownB50))) {
+            UnknownB50->func_001DC310();
+            delete UnknownB50;
+            UnknownB50 = 0;
+            UnknownB3C->func_00168290();
+            func_001707A8(0, -1);
+            return 4;
+        }
+        if (UnknownB50->Unknown180) {
+            UnknownB50->func_001DC310();
+            delete UnknownB50;
+            UnknownB50 = 0;
+        }
+        return 0;
+    }
+    if (func_001703D0(-1) & 0x880) {
+        D_002C56E8->func_001FAEA0();
+        func_00170480(UnknownB3C->Unknown46C);
+        if (func_0016F348(0) == 0x31A) {
+            func_001707A8(2, -1);
+            UnknownB3C->Unknown4F4 = 1;
+            return 4;
+        }
+    }
+    return 0;
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00177900", func_00177E20__16cFE3DStartScreen);
 #ifdef SKIP_ASM
@@ -734,7 +788,7 @@ void cFE3DPopup17A710::func_0017A9D0()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", func_0017AA20);
+INCLUDE_ASM("_Unknown/tu_00177900", __16cFE3DBoardObjectP11cFE3DScreenc);
 
 INCLUDE_ASM("_Unknown/tu_00177900", _$_16cFE3DBoardObject);
 #ifdef SKIP_ASM
@@ -765,6 +819,40 @@ INCLUDE_ASM("_Unknown/tu_00177900", func_0017ABC8);
 INCLUDE_ASM("_Unknown/tu_00177900", func_0017ADA8);
 
 INCLUDE_ASM("_Unknown/tu_00177900", func_0017AF68__16cFE3DBoardObject);
+#ifdef SKIP_ASM
+// 85%: the same calls and stores; registers.
+void cFE3DBoardObject::func_0017AF68()
+{
+    Unknown334->UnknownB3C->func_00168030();
+    tAIUnknownRoster* roster = D_0027A598.getRoster();
+    int* entry = reinterpret_cast<int*>(reinterpret_cast<char*>(roster) + 4);
+    entry[0x50 / 4] = 8;
+    int player = static_cast<signed char>(Unknown298);
+    int rider = D_0027A598.func_00154C60(player);
+    entry[0x28 / 4] = 0;
+    entry[0x2C / 4] = D_0027C920[rider].Courses[Unknown338].Unknown00[2];
+    entry[0x30 / 4] = D_0027A598.func_00155558(player, Unknown338);
+    entry[0x38 / 4] = D_0027A598.func_00155718(player);
+    entry[0x34 / 4] = D_0027A598.func_00155660(player, Unknown33C);
+    entry[0x40 / 4] = D_0027A598.func_00155928(player);
+    entry[0x3C / 4] = D_0027A598.func_00155820(player);
+    rider = D_0027A598.func_00154C60(player);
+    reinterpret_cast<float*>(entry)[0x48 / 4] = *reinterpret_cast<float*>(&D_0027C380[rider].Unknown20);
+    cBoarder* boarder = reinterpret_cast<cBoarder*>(Unknown334->UnknownB3C->Unknown364[static_cast<signed char>(Unknown298)]);
+    if (Unknown340) {
+        Unknown340 = 0;
+        reinterpret_cast<tPartFlags*>(&Unknown294)->func_001E9480();
+        *reinterpret_cast<int*>(reinterpret_cast<char*>(boarder) + 0x6C4C) = 0;
+    } else {
+        reinterpret_cast<tPartFlags*>(&Unknown294)->func_001E93B8();
+        func_0017B100();
+    }
+    boarder->func_00105050(0, reinterpret_cast<tAIUnknownEntry*>(entry));
+    Unknown2A0 = func_001E9718(reinterpret_cast<char*>(Unknown334->UnknownB3C) + 0x40, boarder, 1,
+                               *reinterpret_cast<tPartFlags*>(&Unknown294));
+    Unknown29C = D_002C4920;
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00177900", func_0017B100__16cFE3DBoardObject);
 #ifdef SKIP_ASM
@@ -796,6 +884,39 @@ void cFE3DBoardObject::func_0017BE40()
 #endif
 
 INCLUDE_ASM("_Unknown/tu_00177900", func_0017BE90__16cFE3DBoardObject);
+#ifdef SKIP_ASM
+// 76%: the same calls and tests; the loops are laid out another way.
+void cFE3DBoardObject::func_0017BE90()
+{
+    Unknown338 = D_0027A598.func_00155B30(static_cast<signed char>(Unknown298));
+    Unknown33C = D_0027A598.func_00155AB0(static_cast<signed char>(Unknown298));
+    if (!D_0027A598.func_00154788(static_cast<signed char>(Unknown298), Unknown338)) {
+        int i = 0;
+        while (i < 0xB && !D_0027A598.func_00154788(static_cast<signed char>(Unknown298), i)) {
+            i++;
+        }
+        Unknown338 = i < 0xB ? i : 0;
+    }
+    if (!D_0027A598.func_00154808(static_cast<signed char>(Unknown298), Unknown33C)) {
+        int i = 0;
+        while (i < 4 && !D_0027A598.func_00154808(static_cast<signed char>(Unknown298), i)) {
+            i++;
+        }
+        Unknown33C = i < 4 ? i : 0;
+    }
+    if (static_cast<signed char>(Unknown298) == 1) {
+        int chosen = Unknown33C;
+        if (D_0027A598.func_00154C60(0) == D_0027A598.func_00154C60(1) && chosen == D_0027A598.func_00155AB0(0)) {
+            for (int i = 0; D_0027A598.func_00154808(static_cast<signed char>(Unknown298), i); i++) {
+                if (i != D_0027A598.func_00155AB0(0)) {
+                    Unknown33C = i;
+                    break;
+                }
+            }
+        }
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00177900", __16cFE3DRiderScreenP11tFE3DModule);
 #ifdef SKIP_ASM
@@ -846,6 +967,29 @@ void func_0017C2A8(cFE3DRiderScreen* screen)
 #endif
 
 INCLUDE_ASM("_Unknown/tu_00177900", func_0017C308__16cFE3DRiderScreen);
+#ifdef SKIP_ASM
+// 94%: the same calls; retail stores the text through the item's address.
+void cFE3DRiderScreen::func_0017C308()
+{
+    static tFE3DColourInit normal(1.0f, 2.0f, 0.0f, 0.0f);
+    static tFE3DColourInit chosen(1.0f, 2.0f, 2.0f, 0.0f);
+    UnknownB8C = 9 - D_0027A598.func_00155290(UnknownB3C->Unknown46C);
+    ASSERT(static_cast<unsigned int>(UnknownB8C) < 10);
+    for (int i = 0; i < 10; i++) {
+        int id = D_00283E60[i];
+        if (i != UnknownB8C) {
+            func_0016E100(id);
+            func_0016E340(id, 1.0f);
+            func_0016F7A0(id, normal);
+        } else {
+            func_0016E100(id);
+            func_0016E340(id, 1.5f);
+            func_0016F7A0(id, chosen);
+        }
+    }
+    UnknownB54.Unknown34 = reinterpret_cast<int>(D_0027A598.func_00155178(UnknownB3C->Unknown46C));
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00177900", func_0017C4B8);
 
@@ -861,7 +1005,46 @@ cFE3DCharCustScreen::~cFE3DCharCustScreen()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", func_0017CA88);
+INCLUDE_ASM("_Unknown/tu_00177900", func_00170A90__19cFE3DCharCustScreen);
+#ifdef SKIP_ASM
+// 86%: the same calls and stores; registers.
+void cFE3DCharCustScreen::func_00170A90()
+{
+    func_00170030(1, 0x1D);
+    func_0016ECA0(D_00283E88, UnknownB3C->Unknown46C, -1);
+    UnknownB28 = 0;
+    UnknownB2C = reinterpret_cast<int>(D_00283EC0);
+    func_0016E990(0x13E, 8);
+    func_0016E858(0x141, 8);
+    func_0016E990(0x325, 9);
+    if (UnknownB3C->Unknown46C == 0) {
+        func_0016E858(0x12D, 8);
+        func_0016E990(0x140, 8);
+    } else {
+        func_0016E858(0x12C, 8);
+        func_0016E990(0x13F, 8);
+    }
+    func_0017C0E0();
+    cFE3DBoardObject* board = new ("3DCharObj", 0x10) cFE3DBoardObject(this, static_cast<char>(UnknownB3C->Unknown46C));
+    board->Unknown2C8 = 1;
+    UnknownB90 = board;
+    int rider = D_0027A598.func_00154C60(UnknownB3C->Unknown46C);
+    UnknownBD4.Unknown28 = 0;
+    UnknownBC0 = 0;
+    UnknownBD4.Unknown0 = reinterpret_cast<const char*>(D_0027C920[rider].Courses[UnknownB90->Unknown338].Unknown00[0]);
+    if (D_0027A598.func_00154C98(0)) {
+        UnknownB34 = 1;
+        UnknownBC4 = 1;
+        UnknownBC0 = 1;
+        UnknownB30 = 1;
+        UnknownBAC = 0;
+    } else {
+        UnknownBC4 = 0;
+    }
+    UnknownBD0 = 0;
+    UnknownBCC = 0;
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00177900", func_0017CC58);
 
