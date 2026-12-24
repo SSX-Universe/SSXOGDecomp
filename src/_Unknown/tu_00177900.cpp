@@ -6,9 +6,21 @@
 #include "render/unknown295e90.h"
 #include "render/unknown337fe8.h"
 #include "bx/appman.h"
+#include "bxassert.h"
+extern int D_002C4A00;
 #endif
 
 INCLUDE_ASM("_Unknown/tu_00177900", func_00177900__14cUnknown337FE8ffff);
+#ifdef SKIP_ASM
+void cUnknown337FE8::func_00177900(float a, float r, float g, float b)
+{
+    ASSERT(r <= 1.0f && g <= 1.0f && b <= 1.0f);
+    Colour.A = a;
+    Colour.R = r;
+    Colour.G = g;
+    Colour.B = b;
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00177900", func_00177940);
 
@@ -20,7 +32,15 @@ INCLUDE_ASM("_Unknown/tu_00177900", func_00177AA0);
 
 INCLUDE_ASM("_Unknown/tu_00177900", func_00177CD8);
 
-INCLUDE_ASM("_Unknown/tu_00177900", func_00177E20);
+INCLUDE_ASM("_Unknown/tu_00177900", func_00177E20__16cFE3DStartScreen);
+#ifdef SKIP_ASM
+void cFE3DStartScreen::func_00177E20()
+{
+    if (UnknownB50) {
+        UnknownB50->func_0016AF90();
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00177900", func_00177E40);
 
@@ -36,7 +56,7 @@ INCLUDE_ASM("_Unknown/tu_00177900", func_00178458);
 
 INCLUDE_ASM("_Unknown/tu_00177900", func_001786E8);
 
-INCLUDE_ASM("_Unknown/tu_00177900", func_001787F0);
+INCLUDE_ASM("_Unknown/tu_00177900", func_001787F0__22cFE3DTrackSelectScreen);
 
 INCLUDE_ASM("_Unknown/tu_00177900", func_001789B8);
 
@@ -46,13 +66,29 @@ INCLUDE_ASM("_Unknown/tu_00177900", func_00178D10);
 
 INCLUDE_ASM("_Unknown/tu_00177900", func_00178E70);
 
-INCLUDE_ASM("_Unknown/tu_00177900", func_00179618);
+INCLUDE_ASM("_Unknown/tu_00177900", func_00179618__22cFE3DTrackSelectScreen);
+#ifdef SKIP_ASM
+void cFE3DTrackSelectScreen::func_00179618()
+{
+    cFE3DScreen::func_0016F8F8();
+    func_001787F0();
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00177900", func_00179640);
 
 INCLUDE_ASM("_Unknown/tu_00177900", func_001798B8);
 
-INCLUDE_ASM("_Unknown/tu_00177900", func_00179998);
+INCLUDE_ASM("_Unknown/tu_00177900", func_00179998__22cFE3DTrackSelectScreen);
+#ifdef SKIP_ASM
+int cFE3DTrackSelectScreen::func_00179998()
+{
+    if (D_002C4A00 == 2 && (func_0016DE00(UnknownB50->Unknown46C)->Unknown98 & 8)) {
+        return 1;
+    }
+    return 0;
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00177900", func_00170AA0__22cFE3DTrackSelectScreen);
 #ifdef SKIP_ASM
@@ -145,7 +181,17 @@ INCLUDE_ASM("_Unknown/tu_00177900", func_0017E6A8);
 
 INCLUDE_ASM("_Unknown/tu_00177900", func_0017E728);
 
-INCLUDE_ASM("_Unknown/tu_00177900", func_0017E798);
+INCLUDE_ASM("_Unknown/tu_00177900", func_0017E798__FP14cUnknown295E90ii);
+#ifdef SKIP_ASM
+void func_0017E798(cUnknown295E90* graphics, int textureId, int context)
+{
+    if (textureId < 0) {
+        D_002913B0.func_001C5048(-1, context);
+    } else {
+        D_002913B0.func_001C5048(textureId, context);
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00177900", func_0017E7B8__FP14cUnknown295E90i);
 #ifdef SKIP_ASM
@@ -330,4 +376,14 @@ int cFE3DBoardObject::func_0017E978()
 
 INCLUDE_ASM("_Unknown/tu_00177900", func_0017E980);
 
-INCLUDE_ASM("_Unknown/tu_00177900", func_0017E9C0);
+INCLUDE_ASM("_Unknown/tu_00177900", func_0017E9C0__14cUnknown337FE8ffff);
+#ifdef SKIP_ASM
+void cUnknown337FE8::func_0017E9C0(float a, float r, float g, float b)
+{
+    ASSERT(r <= 1.0f && g <= 1.0f && b <= 1.0f);
+    Colour.A = a;
+    Colour.R = r;
+    Colour.G = g;
+    Colour.B = b;
+}
+#endif

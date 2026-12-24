@@ -11,7 +11,7 @@ extern "C" void MEM_fill(void* dest, int value, int size);
 
 INCLUDE_ASM("_Unknown/tu_00168A48", func_00168A48__14cUnknown337FE8fff);
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_00168A98);
+INCLUDE_ASM("_Unknown/tu_00168A48", __11cFE3DObject);
 
 INCLUDE_ASM("_Unknown/tu_00168A48", func_00168BD8__11cFE3DObject);
 #ifdef SKIP_ASM
@@ -47,13 +47,34 @@ INCLUDE_ASM("_Unknown/tu_00168A48", func_001690F8);
 
 INCLUDE_ASM("_Unknown/tu_00168A48", func_00169348);
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_001694D0);
+INCLUDE_ASM("_Unknown/tu_00168A48", func_001694D0__11cFE3DObject);
+#ifdef SKIP_ASM
+void cFE3DObject::func_001694D0()
+{
+    int value = -1;
+    for (int i = 19; i >= 0; i--) {
+        Unknown154Entries[i].Unknown0 = value;
+    }
+    Unknown154 = 0;
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00168A48", func_00169508);
 
 INCLUDE_ASM("_Unknown/tu_00168A48", func_001695F0);
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_00169718);
+INCLUDE_ASM("_Unknown/tu_00168A48", func_00169718__11cFE3DObject);
+#ifdef SKIP_ASM
+// 89%: retail keeps the flag test in $v1, leaving $v0 for the result.
+int cFE3DObject::func_00169718()
+{
+    int result = 0;
+    if (Unknown140 & 1) {
+        result = Unknown154 == 0;
+    }
+    return result;
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00168A48", func_00169738__9cFE3DList);
 #ifdef SKIP_ASM
@@ -65,7 +86,17 @@ int cFE3DList::func_00169738()
 
 INCLUDE_ASM("_Unknown/tu_00168A48", func_00169740);
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_00169790);
+INCLUDE_ASM("_Unknown/tu_00168A48", func_00169790__11cFE3DObject);
+#ifdef SKIP_ASM
+void cFE3DObject::func_00169790()
+{
+    if (Unknown24C) {
+        if (++Unknown278 >= Unknown24C) {
+            Unknown278 = 0;
+        }
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00168A48", func_001697C0__9cFE3DList);
 #ifdef SKIP_ASM
@@ -81,7 +112,17 @@ void cFE3DList::func_001697C8()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_001697D0);
+INCLUDE_ASM("_Unknown/tu_00168A48", func_001697D0__9cFE3DLink);
+#ifdef SKIP_ASM
+cFE3DLink* cFE3DLink::func_001697D0()
+{
+    Unknown4 = 0;
+    Unknown8 = 1;
+    Unknown0 = 0;
+    UnknownC = 0;
+    return this;
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00168A48", _$_21cFE3DObjectUnknown118);
 
@@ -107,9 +148,25 @@ void cFE3DList::func_00169CA8()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_00169CB8);
+INCLUDE_ASM("_Unknown/tu_00168A48", func_00169CB8__9cFE3DList);
+#ifdef SKIP_ASM
+void cFE3DList::func_00169CB8()
+{
+    if (Current) {
+        Current = reinterpret_cast<int*>(Current[2]);
+    }
+}
+#endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_00169CD8);
+INCLUDE_ASM("_Unknown/tu_00168A48", func_00169CD8__9cFE3DList);
+#ifdef SKIP_ASM
+void cFE3DList::func_00169CD8()
+{
+    if (Current) {
+        Current = reinterpret_cast<int*>(Current[1]);
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00168A48", func_00169CF8__9cFE3DList);
 #ifdef SKIP_ASM
@@ -127,7 +184,7 @@ int cFE3DList::func_00169D10()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_00169D28);
+INCLUDE_ASM("_Unknown/tu_00168A48", func_00169D28__9cFE3DListi);
 
 INCLUDE_ASM("_Unknown/tu_00168A48", func_00169D98);
 
@@ -139,7 +196,14 @@ INCLUDE_ASM("_Unknown/tu_00168A48", func_00169EF8__9cFE3DList);
 
 INCLUDE_ASM("_Unknown/tu_00168A48", func_00169F70__9cFE3DList);
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_0016A198);
+INCLUDE_ASM("_Unknown/tu_00168A48", __14cFE3DModelView);
+#ifdef SKIP_ASM
+cFE3DModelView::cFE3DModelView()
+{
+    Unknown2D0 = 0;
+    func_0016A270();
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00168A48", _$_14cFE3DModelView);
 #ifdef SKIP_ASM
@@ -150,7 +214,19 @@ cFE3DModelView::~cFE3DModelView()
 
 INCLUDE_ASM("_Unknown/tu_00168A48", func_0016A1F0);
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_0016A238);
+INCLUDE_ASM("_Unknown/tu_00168A48", func_0016A238__14cFE3DModelViewi);
+#ifdef SKIP_ASM
+void cFE3DModelView::func_0016A238(int value)
+{
+    for (int i = 0; i < 16; i++) {
+        if (Unknown290[i] == value) {
+            int count = Unknown2D0;
+            Unknown290[i] = 0;
+            Unknown2D0 = count - 1;
+        }
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00168A48", func_0016A270__14cFE3DModelView);
 #ifdef SKIP_ASM
@@ -163,19 +239,59 @@ void cFE3DModelView::func_0016A270()
 
 INCLUDE_ASM("_Unknown/tu_00168A48", func_0016A288);
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_0016A2E8);
+INCLUDE_ASM("_Unknown/tu_00168A48", func_0016A2E8__14cFE3DModelView);
+#ifdef SKIP_ASM
+cFE3DObject* cFE3DModelView::func_0016A2E8()
+{
+    for (int i = 0; i < 16; i++) {
+        cFE3DObject* object = reinterpret_cast<cFE3DObject*>(Unknown290[i]);
+        if (object && object->Unknown18) {
+            return object;
+        }
+    }
+    return 0;
+}
+#endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_0016A328);
+INCLUDE_ASM("_Unknown/tu_00168A48", func_0016A328__14cFE3DModelView);
+#ifdef SKIP_ASM
+int cFE3DModelView::func_0016A328()
+{
+    for (int i = 0; i < 16; i++) {
+        cFE3DObject* object = reinterpret_cast<cFE3DObject*>(Unknown290[i]);
+        if (object && object->Unknown18) {
+            return i;
+        }
+    }
+    return -1;
+}
+#endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_0016A368);
+INCLUDE_ASM("_Unknown/tu_00168A48", func_0016A368__14cFE3DModelView);
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_0016A3F0);
+INCLUDE_ASM("_Unknown/tu_00168A48", func_0016AA60__14cFE3DModelView);
+#ifdef SKIP_ASM
+int cFE3DModelView::func_0016AA60()
+{
+    if (Unknown18) {
+        func_0016A368();
+    }
+    return 0;
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00168A48", func_0016A420);
 
 INCLUDE_ASM("_Unknown/tu_00168A48", func_0016A470);
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_0016A4D0);
+INCLUDE_ASM("_Unknown/tu_00168A48", func_00168E78__14cFE3DModelView);
+#ifdef SKIP_ASM
+void cFE3DModelView::func_00168E78()
+{
+    cFE3DObject::func_00168E78();
+    func_0016A270();
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00168A48", func_0016A4F8__11cFE3DObjecti);
 #ifdef SKIP_ASM
@@ -723,34 +839,60 @@ INCLUDE_ASM("_Unknown/tu_00168A48", func_0016AB88__11cFE3DObjectii);
 #ifdef SKIP_ASM
 void cFE3DObject::func_0016AB88(int a, int b)
 {
-    Unknown10 = a;
-    Unknown14 = b;
+    UnknownCallback10.Unknown0 = a;
+    UnknownCallback10.Func = reinterpret_cast<tCallbackFunc>(b);
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_0016AB98);
+INCLUDE_ASM("_Unknown/tu_00168A48", func_0016AB98__11cFE3DObject);
+#ifdef SKIP_ASM
+void cFE3DObject::func_0016AB98()
+{
+    tCallback* callback = &UnknownCallback10;
+    if (callback->Unknown0 && callback->Func) {
+        callback->Func(this, callback);
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00168A48", func_0016ABD0__11cFE3DObjectii);
 #ifdef SKIP_ASM
 void cFE3DObject::func_0016ABD0(int a, int b)
 {
-    Unknown8 = a;
-    UnknownC = b;
+    UnknownCallback8.Unknown0 = a;
+    UnknownCallback8.Func = reinterpret_cast<tCallbackFunc>(b);
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_0016ABE0);
+INCLUDE_ASM("_Unknown/tu_00168A48", func_0016ABE0__11cFE3DObject);
+#ifdef SKIP_ASM
+void cFE3DObject::func_0016ABE0()
+{
+    tCallback* callback = &UnknownCallback8;
+    if (callback->Unknown0 && callback->Func) {
+        callback->Func(this, callback);
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00168A48", func_0016AC18__11cFE3DObjectii);
 #ifdef SKIP_ASM
 void cFE3DObject::func_0016AC18(int a, int b)
 {
-    Unknown0 = a;
-    Unknown4 = b;
+    UnknownCallback0.Unknown0 = a;
+    UnknownCallback0.Func = reinterpret_cast<tCallbackFunc>(b);
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_0016AC28);
+INCLUDE_ASM("_Unknown/tu_00168A48", func_0016AC28__11cFE3DObject);
+#ifdef SKIP_ASM
+void cFE3DObject::func_0016AC28()
+{
+    if (UnknownCallback0.Unknown0 && UnknownCallback0.Func) {
+        UnknownCallback0.Func(this, &UnknownCallback0);
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00168A48", func_0016AC58__11cFE3DObject);
 #ifdef SKIP_ASM

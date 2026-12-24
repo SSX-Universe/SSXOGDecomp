@@ -119,6 +119,24 @@ void cFE3DWidget::func_001730E0(int index)
 #endif
 
 INCLUDE_ASM("_Unknown/tu_001720C0", func_00173108__FP11cFE3DWidget);
+#ifdef SKIP_ASM
+int func_00173108(cFE3DWidget* item)
+{
+    if (item) {
+        int index = 0;
+        do {
+            if (item->UnknownC) {
+                return index;
+            }
+            if (item->Unknown8) {
+                index++;
+            }
+            item = item->Unknown20;
+        } while (item);
+    }
+    return -1;
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001720C0", func_00173140__11cFE3DWidgeti);
 #ifdef SKIP_ASM
@@ -325,7 +343,20 @@ INCLUDE_ASM("_Unknown/tu_001720C0", func_001769E8);
 
 INCLUDE_ASM("_Unknown/tu_001720C0", func_00176AB8);
 
-INCLUDE_ASM("_Unknown/tu_001720C0", func_00176B80);
+INCLUDE_ASM("_Unknown/tu_001720C0", func_001746E0__17cFE3DCreditsPopupi);
+#ifdef SKIP_ASM
+int cFE3DCreditsPopup::func_001746E0(int buttons)
+{
+    if (buttons & 0x120) {
+        D_002C56E8->func_001FAEA0();
+        return 3;
+    }
+    if (buttons & 0x880) {
+        return 0;
+    }
+    return cFE3DPopup::func_001746E0(buttons);
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001720C0", func_001748C0__17cFE3DCreditsPopup);
 #ifdef SKIP_ASM
@@ -345,7 +376,17 @@ void cFE3DCreditsPopup::func_001748C8(int arg)
 
 INCLUDE_ASM("_Unknown/tu_001720C0", func_00176BD0);
 
-INCLUDE_ASM("_Unknown/tu_001720C0", func_00176DF8);
+INCLUDE_ASM("_Unknown/tu_001720C0", func_00170AC8__17cFE3DOptionScreen);
+#ifdef SKIP_ASM
+// 96%: retail branches with beq on the 0x16F test where we get bne.
+int cFE3DOptionScreen::func_00170AC8()
+{
+    if (UnknownB58 && func_0016F348(reinterpret_cast<tFE3DModule*>(UnknownB50)->Unknown46C) != 0x16F) {
+        return 1;
+    }
+    return 0;
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001720C0", func_00176E38__14cUnknown337FE8RC5tARGB);
 #ifdef SKIP_ASM

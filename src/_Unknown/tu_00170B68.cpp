@@ -99,7 +99,7 @@ INCLUDE_ASM("_Unknown/tu_00170B68", func_00170AB0__18cFE3DCharSelScreen);
 #ifdef SKIP_ASM
 int cFE3DCharSelScreen::func_00170AB0()
 {
-    int flags = reinterpret_cast<cFE3DObject*>(func_0016DE00(UnknownB3C->Unknown46C))->Unknown98 & 8;
+    int flags = func_0016DE00(UnknownB3C->Unknown46C)->Unknown98 & 8;
     return flags != 0;
 }
 #endif

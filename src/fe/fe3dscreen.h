@@ -37,7 +37,7 @@ public:
     /* 0x04 */ void* Tail;
     /* 0x08 */ int Unknown8;
     /* 0x0C */ int UnknownC;
-    /* 0x10 */ int* Current;
+    /* 0x10 */ int* Current; // a node: previous at 4, next at 8
     /* 0x14 */ int* Unknown14[1];
     void func_001697C0();
     void func_001697C8();
@@ -50,6 +50,9 @@ public:
     void func_00169E00();
     void func_00169EF8();
     void func_00169F70();
+    void func_00169CB8();
+    void func_00169CD8();
+    int func_00169D28(int id);
 //@methods cFE3DList
 };
 
@@ -84,6 +87,14 @@ struct tFE3DModule {
 //@methods tFE3DModule
 };
 
+// Four words reset together (func_001697D0). Descriptive name.
+class cFE3DLink {
+public:
+    int Unknown0, Unknown4, Unknown8, UnknownC;
+    cFE3DLink* func_001697D0();
+//@methods cFE3DLink
+};
+
 // A sub-object of cFE3DObject, two elements, with its own destructor (0x1697F0).
 class cFE3DObjectUnknown118 {
 public:
@@ -96,19 +107,24 @@ public:
 // func_00168A98). Descriptive name.
 class cFE3DObject {
 public:
-    /* 0x000 */ int Unknown0;
-    /* 0x004 */ int Unknown4;
-    /* 0x008 */ int Unknown8;
-    /* 0x00C */ int UnknownC;
-    /* 0x010 */ int Unknown10;
-    /* 0x014 */ int Unknown14;
+    // Three callbacks, each a value and a function (set together, called when both are set).
+    struct tCallback;
+    typedef void (*tCallbackFunc)(cFE3DObject* object, tCallback* callback);
+    struct tCallback {
+        int Unknown0;
+        tCallbackFunc Func;
+    };
+    /* 0x000 */ tCallback UnknownCallback0;
+    /* 0x008 */ tCallback UnknownCallback8;
+    /* 0x010 */ tCallback UnknownCallback10;
     /* 0x018 */ int Unknown18;
     /* 0x01C */ char Unknown1C[0x4];
     /* 0x020 */ t4vect Unknown20; // position
     /* 0x030 */ t4vect Unknown30; // rotation
     /* 0x040 */ int Unknown40;
     /* 0x044 */ int Unknown44; // nonzero while it is to be drawn
-    /* 0x048 */ char Unknown48[0x50];
+    /* 0x048 */ int Unknown48;
+    /* 0x04C */ char Unknown4C[0x4C];
     /* 0x098 */ int Unknown98; // flags
     /* 0x09C */ float Unknown9C;
     /* 0x0A0 */ char UnknownA0[0x10];
@@ -130,14 +146,21 @@ public:
     /* 0x148 */ char Unknown148[0x4];
     /* 0x14C */ float Unknown14C;
     /* 0x150 */ float Unknown150;
-    /* 0x154 */ char Unknown154[0x130];
+    /* 0x154 */ int Unknown154;
+    /* 0x158 */ struct tEntry { int Unknown0; int Unknown4; int Unknown8; } Unknown154Entries[20];
+    /* 0x248 */ int Unknown248;
+    /* 0x24C */ int Unknown24C;
+    /* 0x250 */ char Unknown250[0x28];
+    /* 0x278 */ int Unknown278;
+    /* 0x27C */ char Unknown27C[0x8];
 
+    cFE3DObject();
     virtual ~cFE3DObject();
     virtual void func_0016AC58();
     virtual void func_0016AAB0();
     virtual void func_0016AAA8();
     virtual int func_0016AAA0();
-    virtual void func_0016AA60();
+    virtual int func_0016AA60();
     virtual void func_0016A990();
     virtual void func_00168BD8();
     virtual void func_00168E78();
@@ -202,6 +225,12 @@ public:
     void func_0016ABD0(int a, int b);
     void func_0016AC18(int a, int b);
     void func_0016A4F8(int layer);
+    void func_001694D0();
+    int func_00169718();
+    void func_00169790();
+    void func_0016AB98();
+    void func_0016ABE0();
+    void func_0016AC28();
 //@methods cFE3DObject
 };
 
@@ -215,7 +244,7 @@ public:
     cFE3DModelView();
     virtual ~cFE3DModelView();
     virtual void func_0016AC58();
-    virtual void func_0016AA60();
+    virtual int func_0016AA60();
     virtual void func_0016A990();
     virtual void func_00168BD8();
     virtual void func_00168E78();
@@ -223,6 +252,10 @@ public:
     void func_0016A270();
     int func_0016A580();
     int func_0016A588(int index);
+    void func_0016A238(int value);
+    cFE3DObject* func_0016A2E8();
+    int func_0016A328();
+    void func_0016A368();
 //@methods cFE3DModelView
 };
 
@@ -282,9 +315,7 @@ public:
     /* 0x018 */ char Unknown18[0x500];
     /* 0x518 */ int Unknown518;
     /* 0x51C */ int Unknown51C;
-    /* 0x520 */ int Unknown520[3];
-    /* 0x52C */ int Unknown52C[3];
-    /* 0x538 */ int Unknown538[3];
+    /* 0x520 */ int Unknown520[3][3];
     /* 0x544 */ int Unknown544;
     /* 0x548 */ char Unknown548[0x8];
     /* 0x550 */ cFE3DModelView Unknown550[2];
@@ -326,7 +357,7 @@ public:
     void func_0016FD88();
     void func_0016DD50();
     int func_0016DDF0();
-    int func_0016DE00(int index);
+    class cFE3DObject* func_0016DE00(int index);
     int func_001703B8(int index);
     void func_00170900();
     void func_00170908(int frames);
@@ -343,6 +374,30 @@ public:
     void func_00165A10(float now);
     void func_0016C598(int value);
     void func_0016CB78();
+    cFE3DObject* func_0016DD88(int id);
+    void func_0016CC80();
+    int func_0016DD60(int id);
+    int func_0016DDD0(int id);
+    void func_0016E990();
+    void func_0016EA88(int id);
+    void func_0016EAB8(int id);
+    void func_0016EAE0(int id);
+    void func_0016EB08(int id);
+    void func_0016EB88(int id);
+    void func_0016EBB8(int id);
+    int func_0016EB38(int id);
+    int func_0016F2A8(int index);
+    int* func_0016F1C8(int index);
+    int func_0016F348(int index);
+    void func_0016F770(int id, float value);
+    void func_0016F830(int id);
+    void func_001707A8(int screen, int value);
+    void func_00170990();
+    void func_00170A10();
+    void func_00170A48();
+    void func_0016E858();
+    int func_0016FF18(int number, int bits);
+    int func_00170138(int bits);
 //@methods cFE3DScreen
 };
 
@@ -368,8 +423,10 @@ public:
 // "FE3DStartScreen" (vtable 0x2B1080, size 0xB60; constructor 0x177940).
 class cFE3DStartScreen : public cFE3DScreen {
 public:
+    /* 0xB50 */ cFE3DMCOverlay* UnknownB50;
     cFE3DStartScreen(struct tFE3DModule* module);
     virtual ~cFE3DStartScreen();
+    void func_00177E20();
 //@methods cFE3DStartScreen
 };
 
@@ -385,6 +442,7 @@ public:
 // "FE3DOptionScreen" (vtable 0x2B0D08, size 0xB70; constructor 0x172380).
 class cFE3DOptionScreen : public cFE3DScreen {
 public:
+    virtual int func_00170AC8();
     virtual int func_0016DC60();
     virtual int func_00170AB8();
     virtual void func_0016CF38();
@@ -404,8 +462,12 @@ public:
 // "cFE3DTrackSelectScreen" (vtable 0x2B1218, size 0xB90; constructor 0x177E90).
 class cFE3DTrackSelectScreen : public cFE3DScreen {
 public:
+    /* 0xB50 */ tFE3DModule* UnknownB50;
     virtual void func_00170AA0();
     virtual ~cFE3DTrackSelectScreen();
+    void func_00179618();
+    void func_001787F0();
+    int func_00179998();
 //@methods cFE3DTrackSelectScreen
 };
 
@@ -590,7 +652,7 @@ public:
     cFE3DPopup() {}
     cFE3DPopup(class cFE3DScreen* screen, int unknown18);
     virtual ~cFE3DPopup();
-    virtual void func_001746E0(int buttons); // input
+    virtual int func_001746E0(int buttons); // input
     virtual void func_001748C0();            // update
     virtual void func_001748C8(int arg);     // draw
     virtual void func_001770A0();
@@ -627,6 +689,7 @@ public:
 };
 class cFE3DCreditsPopup : public cFE3DPopup {
 public:
+    virtual int func_001746E0(int buttons);
     virtual void func_001748C0();
     virtual void func_001748C8(int arg);
 //@methods cFE3DCreditsPopup
