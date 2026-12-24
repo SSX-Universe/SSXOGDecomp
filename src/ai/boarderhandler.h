@@ -95,8 +95,8 @@ class cResetWaitControlState : public cReplayRecordHeader {
 public:
     /* 0x08 */ float Unknown08; // the seconds waited
     /* 0x0C */ float Unknown0C;
-    /* 0x10 */ float Unknown10;
-    /* 0x14 */ int Unknown14;
+    /* 0x10 */ float Unknown10; // this game: the state is 0x14 bytes (checked: the bucket node is at 0x868)
+    /* 0x14 */ // SSX Tricky's int Unknown14 is left out
 };
 
 class cLessonWaitControlState : public cReplayRecordHeader {
@@ -125,6 +125,7 @@ public:
 class cPrewindControlState : public cReplayRecordHeader {
 public:
     /* 0x08 */ int Unknown08;
+    /* 0x0C */ char Unknown0C[0x10]; // this game: more than SSX Tricky's (checked: the next control is at 0x730); unknown
 };
 
 class cRailSlideControlState : public cReplayRecordHeader {
@@ -154,9 +155,8 @@ public:
     /* 0x54 */ float Unknown54;
     /* 0x58 */ int Unknown58;
     /* 0x5C */ int Unknown5C;
-    /* 0x60 */ int Unknown60;
-    /* 0x64 */ int Unknown64;
-    /* 0x68 */ char Unknown68[8];
+    /* 0x60 */ // this game: the state is 0x10 bytes smaller (checked: the next control is at 0x7C0). SSX Tricky's
+    /* 0x60 */ // int Unknown60; int Unknown64; char Unknown68[8] are left out, which of them is not known
 };
 
 struct tBoarderRenderVector {
@@ -536,6 +536,13 @@ public:
     void update(const tControlCmd& cmd);
 };
 
+// Descriptive name: a control SSX Tricky's handler does not have, at 0x7E0 (control state 18 in this game's switches;
+// its functions are func_0013BDE0, func_0013BE88, func_0013CB20 and func_0013CB48). Checked: its place and size.
+class cUnknown7E0Control : virtual public cBoarder {
+public:
+    /* 0x00 */ char Unknown00[0x38];
+};
+
 // 0x7E0 (control state 19). Size 0x10.
 class cWipeOutControl : virtual public cBoarder {
 public:
@@ -551,15 +558,15 @@ public:
     void update(const tControlCmd& cmd);
 };
 
-// This game's handler has 0x3C bytes more than SSX Tricky's before its bucket node, which is at 0x868 here (the
-// nodes of object/railmannode cast from it); which of the bases grew is not known. Placeholder, descriptive name.
-struct tBoarderHandlerPad {
-    char Unknown00[0x3C];
-};
-
 // The rider's handler (RTTI name; type-info function 0x11F628, vtable 0x3661F0; cPlayer and cComputer derive from it).
-// Its type-info record at 0x3677D8 lists the bases with their offsets; the last one, the bucket node, is at 0x82C.
-// Its counterpart in SSX 3 is cRiderHandler. Size 0x860 without the rider.
+// The bucket node, the last base, is at 0x868 here (the nodes of object/railmannode cast from it).
+// Its counterpart in SSX 3 is cRiderHandler.
+// THIS GAME's offsets of the bases, all checked against the handler's switches (func_00109010-func_001092F8) and its
+// replay functions (func_00106178, func_00106370): cBoarderRender 0x0, cAirMotion 0x480, cGroundMotion 0x4B0,
+// cRailSlideMotion 0x4C0, cStaticMotion 0x4E0, cWipeOutMotion 0x4F0, cWipeOutRecoverMotion 0x5F0, cVoidControl 0x600,
+// then the controls 0x610, 0x630, 0x650, 0x660, 0x670, 0x690, 0x6A0, 0x6C0, 0x6D0, 0x6E0, 0x6F0, 0x700, 0x710, 0x730,
+// 0x750, 0x7C0, 0x7D0, 0x7E0, 0x820, 0x830, 0x840 and 0x850. The offsets in the classes' comments below are SSX
+// Tricky's from 0x720 on. Unchecked: what is inside each class (the control and motion units).
 class cBoarderHandler : virtual public cBoarder,
                         public cBoarderRender,
                         public cAirMotion,
@@ -586,11 +593,11 @@ class cBoarderHandler : virtual public cBoarder,
                         public cSpinControl,
                         public cSitAndWaitControl,
                         public cGetupFromSitControl,
+                        public cUnknown7E0Control,
                         public cWipeOutControl,
                         public cWipeOutRecoverControl,
                         public cLessonWaitControl,
                         public cResetWaitControl,
-                        public tBoarderHandlerPad,
                         public cBxSortObjNode {
 public:
     // The default bucket only serves cPlayer and cComputer until their own constructors are declared.
