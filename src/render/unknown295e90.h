@@ -61,18 +61,37 @@ struct tUnknown2913B0Mode {
 
 // Draws a box of snow (not split yet; a member of cUnknown2913B0).
 
+// The pieces the vertex transforms below take (descriptive names).
+struct tFloat3 {
+    float X, Y, Z;
+};
+struct tVertexColour {
+    float R, G, B, A;
+};
+struct tVertexUV {
+    float U, V;
+};
+
 class cUnknown2913B0 {
 public:
+    // Project vertices into the array at 0x1450; positions of four or three floats, with or without colours
+    // (white without) and texture coordinates.
+    void func_001C5CC8(int count, const t4Vector* positions, const tVertexColour* colours);
+    void func_001C5F30(int count, const t4Vector* positions, const tVertexColour* colours, const tVertexUV* uvs);
+    void func_001C61B8(int count, const t4Vector* positions);
+    void func_001C6428(int count, const tFloat3* positions);
+    void func_001C66B8(int count, const tFloat3* positions, int unused, const tVertexUV* uvs);
+    void func_001C6968(int count, const t4Vector* positions, int unused, const tVertexUV* uvs);
     void func_001C2850(); // starts a frame
     void func_001C3048(); // makes the list of display modes
-    void func_001C3630(int width, int height, int frameFormat, int zFormat, int one, int interlaced, int zero);
+    int func_001C3630(int width, int height, int frameFormat, int zFormat, int one, int interlaced, int zero);
     int IsZFormatCompatible(int frameFormat, int zFormat);
     void func_001C3948(); // the vertical blank
     void func_001C39C8(); // the end of a transfer
     int func_001C3A88(); // the kick thread
     void func_001C3BF0(int a, int b);
     int func_001C4518(int a, int b, int c, int d, int e, int f);
-    int func_001C45E8(int a, int b, int c, int d, int width, int e, int f, int g);
+    void func_001C45E8(int a, int b, int c, int d, int width, int e, int f, int g); // copies within GS memory
     int func_001C4A18(int a, int b, int c, int d, int e);
     void func_001C4AB0(int a, int b, int c, int d, int width, int e, int f, int g);
     void func_001C50B8(); // the default draw state
@@ -87,6 +106,9 @@ public:
     void func_001CB560(int view);
     void func_001CB5F0(); // frees it
     void func_001CB610();
+    void func_001CA2F8(int count, const int* indices); // draws the vertices named
+    void func_001C94B0(int a, int b, int c);           // one triangle, clipped
+    void func_001CA700(int count, const int* indices, int clip);
     void func_001CB6A0(int value, float depth);
     void func_001C2EE8(); // shuts the drawing down
     // What render/unknown295e90's texture functions call; the names of the arguments are SSX 3's where known.
@@ -102,7 +124,7 @@ public:
     void func_001C4F28(unsigned long* start, unsigned long* end, int linked); // queues a DMA packet
     void func_001C51E8(int value, int one);
     void func_001C5310(int value, int value2);
-    void func_001C6BF8();
+    void func_001C6BF8(); // draws the transformed vertices; really takes (count, vertices), see its file
     void func_001E0468(const tParticleEmitter& emitter); // Tricky's RenderParticleEmitter
     void func_001E0598(const tSnowBoxData& data);       // Tricky's RenderSnowBoxFlakes
     void func_001CA890(const t4Vector& position, const t2Vector& size, const t2Vector& uv0, const t2Vector& uv1,
@@ -184,23 +206,32 @@ public:
     /* 0x0210 */ int NumDisplayModes; // descriptive names for these three (the debug menu's resolution list)
     /* 0x0214 */ int DisplayMode;
     /* 0x0218 */ tUnknown2913B0Mode* DisplayModes;
-    /* 0x021C */ char Unknown21C[0x10];
+    /* 0x021C */ int DitherEnable; // set with a 16-bit frame buffer (Tricky's names, here and below)
+    /* 0x0220 */ char Unknown220[0xC];
     /* 0x022C */ unsigned int Unknown22C[4]; // a colour, 128 for 1.0; the last is the alpha
     /* 0x023C */ float Brightness; // descriptive name (the debug menu's "Screen Brightness")
     /* 0x0240 */ int Unknown240; // the screen's width and height
     /* 0x0244 */ int Unknown244;
     /* 0x0248 */ int Unknown248;
     /* 0x024C */ int Unknown24C; // a pixel format
-    /* 0x0250 */ char Unknown250[8];
-    /* 0x0258 */ int Unknown258;
-    /* 0x025C */ char Unknown25C[0x1C];
+    /* 0x0250 */ short Interlace; // these three go to sceGsResetGraph
+    /* 0x0252 */ short FieldMode;
+    /* 0x0254 */ short OutputMode; // 2 is NTSC
+    /* 0x0258 */ int Unknown258; // the frame buffer's width in 64-pixel units
+    /* 0x025C */ int DisplayMagV;
+    /* 0x0260 */ int DisplayMagH;
+    /* 0x0264 */ int FrameBufferPages;
+    /* 0x0268 */ int ZBufferPages;
+    /* 0x026C */ int Unknown26C;
+    /* 0x0270 */ int FrameBufferBase;
+    /* 0x0274 */ int DisplayBufferBase;
     /* 0x0278 */ int Unknown278;
     /* 0x027C */ int Unknown27C;
     /* 0x0280 */ volatile int Unknown280; // the kick thread's state (Tricky's KickState)
     /* 0x0284 */ volatile int Unknown284[2]; // the two DMA buffers' states
-    /* 0x028C */ int Unknown28C;
-    /* 0x0290 */ int Unknown290;
-    /* 0x0294 */ unsigned long* Unknown294;
+    /* 0x028C */ volatile int Unknown28C; // the buffer being sent
+    /* 0x0290 */ volatile int Unknown290; // the buffer queued next
+    /* 0x0294 */ unsigned long* volatile Unknown294; // its packet chain
     /* 0x0298 */ int Unknown298; // set to 1 when a race ends
     /* 0x029C */ int Unknown29C; // vertical blanks since the last flip
     /* 0x02A0 */ int Unknown2A0; // interrupt handler ids
@@ -208,19 +239,20 @@ public:
     /* 0x02A8 */ int Unknown2A8; // semaphores
     /* 0x02AC */ int Unknown2AC;
     /* 0x02B0 */ int Unknown2B0; // the kick thread
-    /* 0x02B4 */ char Unknown2B4[0x1010];
+    /* 0x02B4 */ char Unknown2B4[0x100C];
+    /* 0x12C0 */ int ZBufferPage; // the page the z buffer starts at
     /* 0x12C4 */ int Unknown12C4[4];
     /* 0x12D4 */ int Unknown12D4;
     /* 0x12D8 */ char Unknown12D8[8];
     /* 0x12E0 */ tDrawMatrix Unknown12E0; // the view's matrix
     /* 0x1320 */ tDrawMatrix ScreenMatrix; // Tricky's names for this one and the next
-    /* 0x1360 */ char Unknown1360[0x20];
+    /* 0x1360 */ float Unknown1360[8]; // the screen's least and most, four floats each
     /* 0x1380 */ tDrawMatrix ScreenNetMatrix; // the product of the two
     /* 0x13C0 */ int Unknown13C0; // set once the product is made
     /* 0x13C4 */ int Unknown13C4; // 1 for 16/9 (the debug menu's "Aspect Ratio")
     /* 0x13C8 */ char Unknown13C8[0x88];
     /* 0x1450 */ char* Unknown1450;
-    /* 0x1454 */ char Unknown1454[4];
+    /* 0x1454 */ int Unknown1454; // how many vertices the array at 0x1450 has
     /* 0x1458 */ unsigned long* VifPtr; // where the next packet goes (Tricky's name)
     /* 0x145C */ unsigned long* Unknown145C; // where the frame's packets start
     /* 0x1460 */ char Unknown1460[4];

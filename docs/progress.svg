@@ -14,11 +14,11 @@
   <text x="24" y="34" class="title">SSX (2000) decompilation progress</text>
   <text x="24" y="54" class="sub">NTSC-U SLUS_200.95 · matching C++ · updated 2026-12-25</text>
   <text x="24" y="76" class="label">Code matching</text>
-  <text x="616" y="76" class="pct" text-anchor="end">34.73%</text>
+  <text x="616" y="76" class="pct" text-anchor="end">34.90%</text>
   <rect x="24" y="86" width="592" height="18" rx="4" class="track"/>
-  <rect x="24" y="86" width="205.6" height="18" rx="4" class="done"/>
-  <rect x="229.6" y="86" width="111.9" height="18" class="partial"/>
-  <text x="24" y="118" class="detail">515,232 of 1,483,352 bytes of .text match · 280,424 have C++ that differs (amber)</text>
+  <rect x="24" y="86" width="206.6" height="18" rx="4" class="done"/>
+  <rect x="230.6" y="86" width="115.4" height="18" class="partial"/>
+  <text x="24" y="118" class="detail">517,728 of 1,483,352 bytes of .text match · 289,104 have C++ that differs (amber)</text>
   <text x="24" y="136" class="label">Code split into source files</text>
   <text x="616" y="136" class="pct" text-anchor="end">80.72%</text>
   <rect x="24" y="146" width="592" height="18" rx="4" class="track"/>
@@ -26,9 +26,9 @@
   <rect x="501.8" y="146" width="0.0" height="18" class="partial"/>
   <text x="24" y="178" class="detail">1,197,320 of 1,483,352 bytes of .text, in 168 units (libraries included in the total)</text>
   <text x="24" y="196" class="label">Functions of the split units</text>
-  <text x="616" y="196" class="pct" text-anchor="end">79.63%</text>
+  <text x="616" y="196" class="pct" text-anchor="end">79.68%</text>
   <rect x="24" y="206" width="592" height="18" rx="4" class="track"/>
-  <rect x="24" y="206" width="471.4" height="18" rx="4" class="done"/>
-  <rect x="495.4" y="206" width="55.5" height="18" class="partial"/>
-  <text x="24" y="238" class="detail">4,088 of 5,134 functions match · 481 have C++ that differs (amber) · 565 stubs</text>
+  <rect x="24" y="206" width="471.7" height="18" rx="4" class="done"/>
+  <rect x="495.7" y="206" width="57.2" height="18" class="partial"/>
+  <text x="24" y="238" class="detail">4,091 of 5,134 functions match · 496 have C++ that differs (amber) · 547 stubs</text>
 </svg>

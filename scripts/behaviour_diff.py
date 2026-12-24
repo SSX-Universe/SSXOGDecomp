@@ -8,7 +8,7 @@ Compares, without regard to order or registers, what the two sides do: the funct
 offsets of loads and stores, and the constants used. A call or an offset that only one side has is worth reading
 against the assembly; a function with nothing listed differs only in order, registers or spills. It is a hint, not a
 proof: a different but equal computation is listed too, and two swapped arguments are not. Stack slots, $gp-relative
-data and branch targets are left out. Run from the repo root after a build (`ninja`); --all takes some seconds.
+data and branch targets are left out. Run from the repo root; it builds what is out of date first.
 """
 import collections, concurrent.futures, os, re, sys
 
@@ -91,6 +91,7 @@ def main():
     units = [u for u in matching_report.load_units() if os.path.exists(u.get("base_path") or "")]
     if args:
         units = [u for u in units if u["name"] == args[0]] or sys.exit(f"no unit {args[0]}")
+    matching_report.build_objects(units)      # stale objects would show old results
     known = names()
 
     def show(c):

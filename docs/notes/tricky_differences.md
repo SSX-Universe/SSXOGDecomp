@@ -677,3 +677,13 @@ these first when a ported function is a near-match.
      not inlined, so it can't be used to force argument order.
 182. **Tricky has closer drafts than the pairing shows**: its `func_00125088`, `func_00123FC8`, `func_0012B340` and
      `func_001284E0` are this game's 0x10F4D8, 0x10E6D8, 0x1148C8 and 0x112008. Look by what a function does, too.
+
+## Added from the graphics manager and cameras (2026-12-25)
+
+183. **`func_001C6BF8` takes `(int count, const tClipVertex*)`**, but its forwarders in `ai/boarderrender` and
+     `_Unknown/tu_001E65C0` declare it without arguments; its C++ is under `#if 0` until they are corrected together.
+184. **Tricky's `ApplyDisplayMode`, `UploadImageRows`, `RunDmaKickThread` and `cLineBuilder`** carry over almost
+     unchanged (`func_001C3630`, `func_001C4AB0`, `func_001C3A88`, `func_001CF1A0`). Reaching an array member straight
+     from `this`, not through a local pointer, gives retail's addressing.
+185. **Constructors that only build nested arrays** (`func_001BF130`, `func_001BF248`, the pools in `__14cUnknown146910`)
+     need the member classes defined with their empty or inline constructors, not logic.

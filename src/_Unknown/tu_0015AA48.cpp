@@ -287,20 +287,18 @@ void cBxCamera::func_0015BF40()
 #endif
 
 INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015C650__9cBxCameraPCc);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+#ifdef SKIP_ASM
+// 81.1%: the size matches; retail copies the shot in another order.
 // Works out where a camera wants the view and moves the view.
 void cBxCamera::func_0015C650(const char* name)
 {
-    CamCamera camera(name);
+    CamCamera camera(name, &D_002C4728, &D_002C4730);
     if (!Unknown004) {
-        if (Unknown01C) {
-            return;
-        }
         tCamShot before = Unknown484;
-        UnknownEB4 = camera.func_00160570()->func_00160D98(&Unknown484, UnknownB68, Unknown004, 0);
+        UnknownEB4 = camera.func_00160570()->func_00160D98(&Unknown484, UnknownB68, Unknown004);
         Unknown484.Unknown00 = before.Unknown00 + (Unknown484.Unknown00 - before.Unknown00) * (1.0f - Unknown020);
     } else {
-        camera.func_00160570()->func_00160D98(&Unknown484, UnknownB68, Unknown004, 0);
+        camera.func_00160570()->func_00160D98(&Unknown484, UnknownB68, Unknown004);
     }
     switch (Mode) {
     case 2:
@@ -308,17 +306,10 @@ void cBxCamera::func_0015C650(const char* name)
     case 4:
     case 5:
     case 6:
-        // Retail reads Unknown210 here and does the same either way.
-        if (Unknown210) {
-            camera.func_00160580()->func_00163F68(&Unknown484, UnknownB68, Unknown004, &Unknown010, UnknownEAC, 1,
-                                                  0.0f);
-        } else {
-            camera.func_00160580()->func_00163F68(&Unknown484, UnknownB68, Unknown004, &Unknown010, UnknownEAC, 1,
-                                                  0.0f);
-        }
+        camera.func_00160580()->func_00163F68(&Unknown484, UnknownB68, Unknown004, &Unknown010, UnknownEAC, 1);
         break;
     default:
-        camera.func_00160580()->func_00163F68(&Unknown484, UnknownB68, Unknown004, &Unknown010, UnknownEAC, 0, 0.0f);
+        camera.func_00160580()->func_00163F68(&Unknown484, UnknownB68, Unknown004, &Unknown010, UnknownEAC, 0);
         break;
     }
     func_0015BF40();
@@ -405,32 +396,27 @@ void cBxCamera::func_0015C9D0(const char* name)
 #endif
 
 INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015CA68__9cBxCameraPCcT1f);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// Moves the view from one camera to another; amount goes from 0 to 1. Returns whether it is there.
-int cBxCamera::func_0015CA68(const char* from, const char* to, float amount)
+#ifdef SKIP_ASM
+// 85.1%: retail copies the shots in another order and forms the two statics' addresses differently.
+// Moves the view from one camera to another; amount goes from 0 to 1. 
+void cBxCamera::func_0015CA68(const char* from, const char* to, float amount)
 {
     static tCamShot first = Unknown484;
     static tCamShot second = Unknown484;
     int restart = 0;
-    if (amount <= 0.0f) {
+    if (amount < 0.0001f) {
         first = Unknown484;
         second = Unknown484;
         restart = 1;
     }
-    float time = 0.0f;
-    CamCamera firstCamera(from);
-    firstCamera.func_00160570()->func_00160D98(&first, UnknownB68, Unknown004, &time);
-    firstCamera.func_00160580()->func_00163F68(&first, UnknownB68, Unknown004, &Unknown010, UnknownEAC, 0, time);
-    CamCamera secondCamera(to);
-    secondCamera.func_00160570()->func_00160D98(&second, UnknownB68, restart, &time);
-    secondCamera.func_00160580()->func_00163F68(&second, UnknownB68, restart, &Unknown010, UnknownEAC, 0, time);
-    if (amount >= 1.0f) {
+    CamCamera firstCamera(from, &D_002C4728, &D_002C4730);
+    firstCamera.func_00160570()->func_00160D98(&first, UnknownB68, Unknown004);
+    firstCamera.func_00160580()->func_00163F68(&first, UnknownB68, Unknown004, &Unknown010, UnknownEAC, 0);
+    CamCamera secondCamera(to, &D_002C4728, &D_002C4730);
+    secondCamera.func_00160570()->func_00160D98(&second, UnknownB68, restart);
+    secondCamera.func_00160580()->func_00163F68(&second, UnknownB68, restart, &Unknown010, UnknownEAC, 0);
+    if (0.99999f < amount) {
         Unknown484 = second;
-        Unknown484.Unknown30 = CAMSHOTVALUE_0;
-        func_0015BF40();
-        func_0015C990(secondCamera);
-        Unknown018 = 1;
-        return 1;
     }
     Unknown484.Unknown00 = (second.Unknown00 - first.Unknown00) * amount + first.Unknown00;
     Unknown484.Unknown0C = first.Unknown0C + func_0015BEC0(second.Unknown0C, first.Unknown0C) * amount;
@@ -440,17 +426,16 @@ int cBxCamera::func_0015CA68(const char* from, const char* to, float amount)
     Unknown484.Unknown30 = CAMSHOTVALUE_0;
     func_0015BF40();
     func_0015C990(firstCamera);
-    return 0;
 }
 #endif
 
 INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015D0C0__9cBxCameraPCcT1if);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-int cBxCamera::func_0015D0C0(const char* from, const char* to, int arg, float amount)
+#ifdef SKIP_ASM
+void cBxCamera::func_0015D0C0(const char* from, const char* to, int arg, float amount)
 {
-    CamCamera first(from);
-    CamCamera second(to);
-    CamCamera blend("replay cam");
+    CamCamera first(from, &D_002C4728, &D_002C4730);
+    CamCamera second(to, &D_002C4728, &D_002C4730);
+    CamCamera blend("replay cam", &D_002C4728, &D_002C4730);
     tCamData* firstData = first.func_00160570();
     tCamData* secondData = second.func_00160570();
     tCamData* data = blend.func_00160570();
@@ -476,21 +461,16 @@ int cBxCamera::func_0015D0C0(const char* from, const char* to, int arg, float am
         (secondData->Unknown11C->Unknown0CC - firstData->Unknown11C->Unknown0CC) * amount;
 
     tCamShot shot;
-    data->func_00160D98(&Unknown484, UnknownB68, Unknown004, 0);
-    look->func_00163F68(&Unknown484, UnknownB68, Unknown004, &Unknown010, UnknownEAC, 0, 0.0f);
+    data->func_00160D98(&Unknown484, UnknownB68, Unknown004);
+    look->func_00163F68(&Unknown484, UnknownB68, Unknown004, &Unknown010, UnknownEAC, 0);
     shot = Unknown484;
-    second.func_00160580()->func_00163F68(&shot, UnknownB68, Unknown004, &Unknown010, UnknownEAC, 0, 0.0f);
+    second.func_00160580()->func_00163F68(&shot, UnknownB68, Unknown004, &Unknown010, UnknownEAC, 0);
     Unknown484.Unknown0C += func_0015BEC0(shot.Unknown0C, Unknown484.Unknown0C) * amount;
     Unknown484.Unknown10 += func_0015BEC0(shot.Unknown10, Unknown484.Unknown10) * amount;
     Unknown484.Unknown14 += func_0015BEC0(shot.Unknown14, Unknown484.Unknown14) * amount;
     Unknown484.Unknown18 += (shot.Unknown18 - Unknown484.Unknown18) * amount;
     func_0015BF40();
     func_0015C990(first);
-    if (amount >= 1.0f) {
-        Unknown018 = 1;
-        return 1;
-    }
-    return 0;
 }
 #endif
 
@@ -536,7 +516,8 @@ void cBxCamera::func_0015D600(const char* from, const char* to, float start, flo
 
 INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015D7B8__9cBxCameraPCcfi);
 #ifdef SKIP_ASM
-// 78.0%: the CamPath assignment copies its members in another order; retail calls this unit's own copy of ~CamPath.
+// 77.9%: the CamPath assignment copies its members in another order; retail calls func_0015F340, this file's own
+// copy of ~CamPath (the same code as _$_7CamPath).
 // Follows the camera path of the name.
 void cBxCamera::func_0015D7B8(const char* name, float value, int arg)
 {
@@ -1273,6 +1254,7 @@ int cBxCamera::func_0015F270()
 
 INCLUDE_ASM("_Unknown/tu_0015AA48", _$_9cBxCamera);
 #ifdef SKIP_ASM
+// 99.9%: retail calls func_0015F340, this file's own copy of ~CamPath.
 cBxCamera::~cBxCamera()
 {
 }

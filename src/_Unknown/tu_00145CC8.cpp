@@ -320,7 +320,7 @@ void tUnknownAnimEntry::func_001468D0(cAsyncBigFile* archive, const char* name, 
 
 INCLUDE_ASM("_Unknown/tu_00145CC8", __14cUnknown146910);
 #ifdef SKIP_ASM
-// 65.52%: the member constructors' loops differ
+// 65.5%: retail has the two pools' constructors in line (they store the vtables and zeros); ours calls them.
 cUnknown146910::cUnknown146910()
 {
     State = 0;

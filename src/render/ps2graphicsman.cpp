@@ -22,16 +22,30 @@ void TerminateThread(int thread);
 void DeleteThread(int thread);
 void DeleteSema(int semaphore);
 void func_00264600(int semaphore);
+void func_001CDA20(class cUnknown2913B0* graphics);
+void func_001CDDA8(class cUnknown2913B0* graphics);
 void WaitSema(int semaphore);
 void func_001D3828(cPS2DrawStateMan* states, int* state);
 void func_001D3530(cPS2DrawStateMan* states, tDrawMatrix* matrix);
 void func_002456B8(tDrawMatrix* out, const tDrawMatrix* a, const tDrawMatrix* b);
 int func_0025B630(char* out, const char* format, ...); // sprintf
+void func_00243A00(short resetMode, short interlace, short outputMode, short fieldMode); // sceGsResetGraph
 }
+void func_001712C0(cUnknown2913B0* graphics, int flag); // flips the pages
+void func_002166B0(void* packet, int channel);         // sends a packet by DMA
+
+extern int D_002C5A78; // the screen's width and height
+extern int D_002C5A7C;
 
 int func_001C2F98(int width, int height, int frameFormat, int zFormat);
 
 extern tUnknown2913B0Mode D_002962A8[];
+extern char D_5D8[] asm("D_5D8"); // the VU1 program that draws a strip
+// The object the game has at 0x7C, as far as the untextured draws use it (descriptive).
+struct tDefaultTexture {
+    char Unknown00[0x74];
+    int Texture;
+};
 extern const char D_002B70C0[];
 extern const char D_002B73B0[];
 extern tDrawMatrix* D_00296264[];
@@ -44,6 +58,52 @@ struct tModeNumbers {
     int FrameFormat;
     int ZFormat;
     int Interlaced;
+};
+
+// A transformed vertex in the array at 0x1450 (descriptive names). Size 0x30.
+struct tClipVertex {
+    t4Vector Position; // on the screen; w is 1 / w
+    tVertexColour Colour;
+    float U, V; // divided by w
+    char Unknown28[4];
+    int Code; // the clip outcode
+};
+
+// Descriptive name: the sides of the screen's box a projected point is outside (all flipped for one behind).
+static inline int screenOutCode(const cUnknown2913B0& graphics, const t4Vector& p)
+{
+    const float* bounds = graphics.Unknown1360;
+    int outside = 0;
+    if (p.x() < bounds[0]) {
+        outside = 2;
+    }
+    if (bounds[4] < p.x()) {
+        outside |= 1;
+    }
+    if (p.y() < bounds[1]) {
+        outside |= 8;
+    }
+    if (bounds[5] < p.y()) {
+        outside |= 4;
+    }
+    if (p.w() < 0.0f) {
+        outside ^= 0x2F;
+    } else {
+        if (bounds[2] < p.z()) {
+            outside |= 0x20;
+        }
+        if (p.z() < bounds[6]) {
+            outside |= 0x10;
+        }
+    }
+    return outside;
+}
+
+// A vertex as the strip program takes it (descriptive names). Size 0x30.
+struct tStripVertex {
+    float Position[4];
+    int Colour[4];
+    float UV[4];
 };
 
 // An entry of a view's queue (descriptive names). Size 0x100.
@@ -193,6 +253,99 @@ int cUnknown2913B0::IsZFormatCompatible(int frameFormat, int zFormat)
 #endif
 
 INCLUDE_ASM("render/ps2graphicsman", func_001C3630__14cUnknown2913B0iiiiiii);
+#ifdef SKIP_ASM
+// SSX Tricky's ApplyDisplayMode: sets the display up from a mode's numbers. 0 when the formats don't go together.
+int cUnknown2913B0::func_001C3630(int width, int height, int frameFormat, int zFormat, int one, int interlaced,
+                                  int zero)
+{
+    short resetMode = one;
+    short interlace = interlaced;
+    short fieldMode = zero;
+    if (!IsZFormatCompatible(frameFormat, zFormat)) {
+        return 0;
+    }
+    Unknown248 = frameFormat;
+    Unknown24C = zFormat;
+    Unknown26C = 0;
+    Unknown240 = width;
+    Unknown244 = height;
+    D_002C5A7C = height;
+    D_002C5A78 = width;
+    Interlace = interlace;
+    FieldMode = fieldMode;
+    OutputMode = 2;
+    DisplayMagV = 0;
+    switch (static_cast<unsigned int>(width)) {
+    case 256:
+        DisplayMagH = 9;
+        break;
+    case 320:
+        DisplayMagH = 7;
+        break;
+    case 384:
+        DisplayMagH = 6;
+        break;
+    case 512:
+        DisplayMagH = 4;
+        break;
+    case 640:
+        DisplayMagH = 3;
+        break;
+    }
+    Unknown258 = static_cast<unsigned int>(Unknown240 + 0x3F) >> 6;
+    switch (Unknown248) {
+    case 0x00: // PSMCT32
+    case 0x01: // PSMCT24
+    case 0x30: // PSMZ32
+    case 0x31: // PSMZ24
+        DitherEnable = 0;
+        FrameBufferPages = Unknown258 * (static_cast<unsigned int>(Unknown244 + 0x1F) >> 5);
+        break;
+    case 0x02: // PSMCT16
+    case 0x0A: // PSMCT16S
+    case 0x32: // PSMZ16
+    case 0x3A: // PSMZ16S
+        DitherEnable = 1;
+        FrameBufferPages = Unknown258 * (static_cast<unsigned int>(Unknown244 + 0x3F) >> 6);
+        break;
+    }
+    switch (static_cast<unsigned int>(Unknown24C)) {
+    case 0x30:
+    case 0x31:
+        ZBufferPages = Unknown258 * (static_cast<unsigned int>(Unknown244 + 0x1F) >> 5);
+        break;
+    case 0x32:
+    case 0x3A:
+        ZBufferPages = Unknown258 * (static_cast<unsigned int>(Unknown244 + 0x3F) >> 6);
+        break;
+    }
+    FrameBufferBase = 0;
+    DisplayBufferBase = FrameBufferPages;
+    ZBufferPage = FrameBufferPages * 2;
+    // What is left of the GS memory goes to the textures
+    Unknown12C4[0] = (FrameBufferPages * 2 + ZBufferPages) << 5;
+    Unknown12C4[1] = 0x4000 - Unknown12C4[0];
+    Unknown12C4[2] = 0;
+    if (Unknown248 == 1) {
+        if (Unknown24C == 0x31) {
+            Unknown12C4[3] = FrameBufferPages * 0x60;
+        } else {
+            Unknown12C4[3] = FrameBufferPages * 0x40;
+        }
+    } else {
+        Unknown12C4[3] = 0;
+    }
+    FlushCache(0);
+    *reinterpret_cast<volatile unsigned long*>(0x12001000) = 8; // GS_CSR: clear the VSync interrupt flag
+    while (!(*reinterpret_cast<volatile unsigned long*>(0x12001000) & 8)) {
+    }
+    *reinterpret_cast<volatile unsigned long*>(0x12001000);
+    func_00243A00(resetMode, Interlace, OutputMode, FieldMode);
+    func_001712C0(this, 0);
+    Unknown08->func_001D3518(Unknown24C, ZBufferPage);
+    return 1;
+}
+#endif
 
 INCLUDE_ASM("render/ps2graphicsman", GSInterruptHandler__FiPvT1);
 #ifdef SKIP_ASM
@@ -281,6 +434,41 @@ int func_001C3A68(void* graphics)
 #endif
 
 INCLUDE_ASM("render/ps2graphicsman", func_001C3A88__14cUnknown2913B0);
+#ifdef SKIP_ASM
+// 95%: the registers holding the constants 2 and 3 are swapped.
+// SSX Tricky's RunDmaKickThread.
+int cUnknown2913B0::func_001C3A88()
+{
+    for (;;) {
+        WaitSema(Unknown2A8);
+        WaitSema(Unknown2AC);
+        if (Unknown280 == 5) {
+            ASSERT(Unknown284[Unknown28C] == 3);
+            Unknown284[Unknown28C] = 0;
+            Unknown280 = 0;
+            func_001C3BF0(1, 0);
+        }
+        if (Unknown280 == 0 && Unknown284[Unknown290] == 2) {
+            ASSERT(Unknown28C != Unknown290);
+            ASSERT(Unknown28C < 0 || Unknown284[Unknown28C] == 0);
+            Unknown28C = Unknown290;
+            Unknown284[Unknown28C] = 3;
+            Unknown280 = 1;
+            FlushCache(0);
+            *reinterpret_cast<volatile int*>(0x10009030) = reinterpret_cast<int>(Unknown294); // D1_TADR
+            *reinterpret_cast<volatile int*>(0x10009000) = 0x185;
+        } else if (Unknown280 == 2) {
+            func_001CDA20(this);
+            func_001CDDA8(this);
+            Unknown280 = 3;
+            FlushCache(0);
+            *reinterpret_cast<volatile int*>(0x10009030) = Unknown146C;
+            *reinterpret_cast<volatile int*>(0x10009000) = 0x185;
+        }
+        func_00264600(Unknown2AC);
+    }
+}
+#endif
 
 INCLUDE_ASM("render/ps2graphicsman", func_001C3BF0__14cUnknown2913B0ii);
 
@@ -318,6 +506,37 @@ int cUnknown2913B0::func_001C4518(int a, int b, int c, int d, int e, int f)
 #endif
 
 INCLUDE_ASM("render/ps2graphicsman", func_001C45E8__14cUnknown2913B0iiiiiiii);
+#ifdef SKIP_ASM
+// 47%: the same stores and size; the constants are built in another order and sit in other registers.
+// Copies a rectangle from one place in GS memory to another: both buffers have the width and format given.
+void cUnknown2913B0::func_001C45E8(int src, int dst, int w, int h, int width, int psm, int x, int y)
+{
+    unsigned long* packet = VifPtr;
+    VifPtr = packet + 20;
+    packet[1] = 0;
+    packet[2] = 0;
+    packet[3] = 0x5000000600000000UL;
+    packet[0] = 0x10000008;
+    packet[5] = 0xE;
+    packet[6] = static_cast<unsigned long>(src) | (static_cast<unsigned long>(width >> 6) << 16) |
+                (static_cast<unsigned long>(psm) << 24) | (static_cast<unsigned long>(dst) << 32) |
+                (static_cast<unsigned long>(width >> 6) << 48) | (static_cast<unsigned long>(psm) << 56);
+    packet[4] = 0x1000000000008005UL;
+    packet[7] = 0x50; // BITBLTBUF
+    packet[8] = static_cast<unsigned long>(x) | (static_cast<unsigned long>(y) << 16) |
+                (static_cast<unsigned long>(x) << 32) | (static_cast<unsigned long>(y) << 48);
+    packet[9] = 0x51; // TRXPOS
+    packet[10] = static_cast<unsigned long>(w) | (static_cast<unsigned long>(h) << 32);
+    packet[11] = 0x52; // TRXREG
+    packet[12] = 2;
+    packet[13] = 0x53; // TRXDIR: within GS memory
+    packet[14] = 0;
+    packet[15] = 0x3F; // TEXFLUSH
+    packet[16] = 0;
+    packet[17] = 0x1300000000000000UL;
+    Unknown08->func_001D39E8(packet, packet + 18, 0);
+}
+#endif
 
 INCLUDE_ASM("render/ps2graphicsman", func_001C4720);
 
@@ -332,6 +551,72 @@ int cUnknown2913B0::func_001C4A18(int a, int b, int c, int d, int e)
 #endif
 
 INCLUDE_ASM("render/ps2graphicsman", func_001C4AB0__14cUnknown2913B0iiiiiiii);
+#ifdef SKIP_ASM
+// 99.8%: the operands of one `or` in the last tag are added in the other order.
+// SSX Tricky's UploadImageRows: sends an image to GS memory in strips of as many rows as one transfer takes.
+void cUnknown2913B0::func_001C4AB0(int src, int dbp, int w, int height, int dbw, int psm, int dsax, int dsay)
+{
+    int bpr = 0;
+    unsigned long* packet = reinterpret_cast<unsigned long*>(0x70000000);
+
+    switch (psm) {
+    case 0:
+        bpr = w << 2;
+        break;
+    case 1:
+        bpr = w * 3;
+        break;
+    case 2:
+    case 10:
+        bpr = w << 1;
+        break;
+    case 0x13:
+        bpr = w;
+        break;
+    case 0x14:
+        bpr = w >> 1;
+        break;
+    }
+
+    // Wait for the GIF channel.
+    while (*reinterpret_cast<volatile int*>(0x1000A000) & 0x100) {
+    }
+
+    do {
+        int qwc;
+        int rows = 0x7FFF0 / bpr;
+        if (height < rows) {
+            rows = height;
+        }
+        packet[0] = 0x10000007;
+        packet[1] = 0;
+        packet[2] = 0x1000000000000005UL;
+        packet[3] = 0xE;
+        packet[4] = (static_cast<unsigned long>(dbp) << 32) | (static_cast<unsigned long>(dbw >> 6) << 48) |
+                    (static_cast<unsigned long>(psm) << 56);
+        packet[5] = 0x50; // BITBLTBUF
+        packet[6] = (static_cast<unsigned long>(dsax) << 32) | (static_cast<unsigned long>(dsay) << 48);
+        packet[7] = 0x51; // TRXPOS
+        packet[9] = 0x52; // TRXREG
+        packet[10] = 0;
+        packet[11] = 0x3F; // TEXFLUSH
+        packet[12] = 0;
+        packet[13] = 0x53; // TRXDIR
+        packet[8] = w | (static_cast<unsigned long>(rows) << 32);
+        height -= rows;
+        qwc = (bpr * rows) >> 4;
+        packet[14] = static_cast<unsigned long>(qwc) | (1UL << 15) | (2UL << 58);
+        packet[15] = 0;
+        packet[16] = qwc | ((static_cast<unsigned long>(src) << 32) | (height != 0 ? 3UL << 28 : 0));
+        dsay += rows;
+        packet[17] = 0;
+        packet += 18;
+        src += bpr * rows;
+    } while (height != 0);
+
+    func_002166B0(reinterpret_cast<void*>(0x70000000), 6);
+}
+#endif
 
 INCLUDE_ASM("render/ps2graphicsman", func_001C4CA0__14cUnknown2913B0);
 #ifdef SKIP_ASM
@@ -445,6 +730,36 @@ void cUnknown2913B0::func_001C4F10()
 #endif
 
 INCLUDE_ASM("render/ps2graphicsman", func_001C4F28__14cUnknown2913B0PUlT1i);
+#ifdef SKIP_ASM
+// 72%: the same stores; constants and window fields are loaded in another order.
+// Queues a packet that draws into the whole frame: the frame buffer, the window as the scissor and the screen's
+// centre as the offset. The arguments of the name aren't used.
+void cUnknown2913B0::func_001C4F28(unsigned long* start, unsigned long* end, int linked)
+{
+    unsigned long* packet = VifPtr;
+    packet[2] = 0x1300000000000000UL;
+    packet[0] = 0x10000005;
+    packet[3] = 0x5000000400000000UL;
+    packet[4] = 0x1000000000008003UL;
+    packet[6] = static_cast<unsigned long>(static_cast<unsigned int>(Unknown278)) |
+                (static_cast<unsigned long>(static_cast<unsigned int>(Unknown258)) << 16) |
+                (static_cast<unsigned long>(static_cast<unsigned int>(Unknown248)) << 24);
+    packet[1] = 0;
+    packet[7] = 0x4C; // FRAME_1
+    packet[5] = 0xE;
+    packet[8] = static_cast<unsigned long>(Window.X) |
+                (static_cast<unsigned long>(Window.X + Window.W - 1) << 16) |
+                (static_cast<unsigned long>(Window.Y) << 32) |
+                (static_cast<unsigned long>(Window.Y + Window.H - 1) << 48);
+    packet[9] = 0x40; // SCISSOR_1
+    packet[10] = static_cast<unsigned long>(static_cast<unsigned int>(
+                     (0x800 - (static_cast<unsigned int>(Unknown240) >> 1)) << 4)) |
+                 (static_cast<unsigned long>((0x800 - (static_cast<unsigned int>(Unknown244) >> 1)) << 4) << 32);
+    packet[11] = 0x18; // XYOFFSET_1
+    VifPtr = packet + 14;
+    Unknown08->func_001D39E8(packet, packet + 12, 1);
+}
+#endif
 
 INCLUDE_ASM("render/ps2graphicsman", func_001C5048__14cUnknown2913B0ii);
 #ifdef SKIP_ASM
@@ -644,6 +959,53 @@ void cUnknown2913B0::func_001C5918()
 #endif
 
 INCLUDE_ASM("render/ps2graphicsman", func_001C59C0__14cUnknown2913B0ffffffffff);
+#ifdef SKIP_ASM
+// 97.5%: the order of a few instructions.
+// SSX Tricky's SetViewportOrthographic, the part that makes the screen matrix and the screen's bounds.
+void cUnknown2913B0::func_001C59C0(float x, float y, float w, float h, float zNear, float zFar, float left, float top,
+                                   float right, float bottom)
+{
+    float zMax;
+    if (Unknown24C == 0x31) {
+        zMax = 16777215.0f;
+    } else {
+        zMax = 65535.0f;
+    }
+    float sx = w / right * 16.0f;
+    float sy = h / bottom * 16.0f;
+    float zz = -zMax / (zFar - zNear);
+    int height = Unknown244;
+    int width = Unknown240;
+    float offX = 32768.0f - static_cast<float>(width * 8);
+    float offY = 32768.0f - static_cast<float>(height * 8);
+    float zOffset = -zFar * zz;
+    ScreenMatrix.M[0][0] = sx;
+    ScreenMatrix.M[1][0] = 0.0f;
+    ScreenMatrix.M[2][0] = 0.0f;
+    ScreenMatrix.M[3][0] = x * 16.0f - sx * left + offX;
+    ScreenMatrix.M[0][1] = 0.0f;
+    ScreenMatrix.M[1][1] = sy;
+    ScreenMatrix.M[2][1] = 0.0f;
+    ScreenMatrix.M[3][1] = y * 16.0f - sy * top + offY;
+    ScreenMatrix.M[0][2] = 0.0f;
+    ScreenMatrix.M[1][2] = 0.0f;
+    ScreenMatrix.M[2][2] = zz;
+    ScreenMatrix.M[3][2] = zOffset;
+    ScreenMatrix.M[0][3] = 0.0f;
+    ScreenMatrix.M[1][3] = 0.0f;
+    ScreenMatrix.M[2][3] = 0.0f;
+    ScreenMatrix.M[3][3] = 1.0f;
+    Unknown1360[0] = x * 16.0f + offX;
+    Unknown1360[1] = y * 16.0f + offY;
+    Unknown1360[2] = zz * zNear + zOffset;
+    Unknown1360[3] = 1.0f;
+    Unknown1360[4] = (x + w) * 16.0f + offX;
+    Unknown1360[5] = (y + h) * 16.0f + offY;
+    Unknown1360[6] = zz * zFar + zOffset;
+    Unknown1360[7] = 1.0f;
+    Unknown13C0 = 0;
+}
+#endif
 
 INCLUDE_ASM("render/ps2graphicsman", func_001C5B08__14cUnknown2913B0RC8t4VectorT1);
 #ifdef SKIP_ASM
@@ -686,19 +1048,234 @@ t4Vector cUnknown2913B0::func_001C5C80(const t4Vector& v)
 }
 #endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001C5CC8);
+INCLUDE_ASM("render/ps2graphicsman", func_001C5CC8__14cUnknown2913B0iPC8t4VectorPC13tVertexColour);
+#ifdef SKIP_ASM
+// 84%: the net matrix's temporary is copied through other registers, and the loop keeps other registers.
+void cUnknown2913B0::func_001C5CC8(int count, const t4Vector* positions, const tVertexColour* colours)
+{
+    ASSERT(count < 500);
+    tClipVertex* vertex = reinterpret_cast<tClipVertex*>(Unknown1450);
+    Unknown1454 = count;
+    computeNetMatrix();
+    while (count-- != 0) {
+        t4Vector projected = ScreenNetMatrix.matrix() * *positions;
+        vertex->Position = projected;
+        vertex->Position.w() = 1.0f / vertex->Position.w();
+        vertex->Colour = *colours;
+        vertex->Position.x() *= vertex->Position.w();
+        vertex->Position.y() *= vertex->Position.w();
+        vertex->Code = screenOutCode(*this, vertex->Position);
+        positions++;
+        colours++;
+        vertex++;
+    }
+}
+#endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001C5F30);
+INCLUDE_ASM("render/ps2graphicsman", func_001C5F30__14cUnknown2913B0iPC8t4VectorPC13tVertexColourPC9tVertexUV);
+#ifdef SKIP_ASM
+// 85%: as func_001C5CC8.
+void cUnknown2913B0::func_001C5F30(int count, const t4Vector* positions, const tVertexColour* colours,
+                                  const tVertexUV* uvs)
+{
+    ASSERT(count < 500);
+    tClipVertex* vertex = reinterpret_cast<tClipVertex*>(Unknown1450);
+    Unknown1454 = count;
+    computeNetMatrix();
+    while (count-- != 0) {
+        t4Vector projected = ScreenNetMatrix.matrix() * *positions;
+        vertex->Position = projected;
+        vertex->Position.w() = 1.0f / vertex->Position.w();
+        vertex->Colour = *colours;
+        vertex->Position.x() *= vertex->Position.w();
+        vertex->Position.y() *= vertex->Position.w();
+        vertex->U = uvs->U * vertex->Position.w();
+        vertex->V = uvs->V * vertex->Position.w();
+        vertex->Code = screenOutCode(*this, vertex->Position);
+        positions++;
+        colours++;
+        uvs++;
+        vertex++;
+    }
+}
+#endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001C61B8);
+INCLUDE_ASM("render/ps2graphicsman", func_001C61B8__14cUnknown2913B0iPC8t4Vector);
+#ifdef SKIP_ASM
+// 84%: as func_001C5CC8.
+void cUnknown2913B0::func_001C61B8(int count, const t4Vector* positions)
+{
+    ASSERT(count < 500);
+    tClipVertex* vertex = reinterpret_cast<tClipVertex*>(Unknown1450);
+    Unknown1454 = count;
+    computeNetMatrix();
+    while (count-- != 0) {
+        t4Vector projected = ScreenNetMatrix.matrix() * *positions;
+        vertex->Position = projected;
+        vertex->Position.w() = 1.0f / vertex->Position.w();
+        tVertexColour white;
+        white.R = 1.0f;
+        white.G = 1.0f;
+        white.B = 1.0f;
+        white.A = 1.0f;
+        vertex->Colour = white;
+        vertex->Position.x() *= vertex->Position.w();
+        vertex->Position.y() *= vertex->Position.w();
+        vertex->Code = screenOutCode(*this, vertex->Position);
+        positions++;
+        vertex++;
+    }
+}
+#endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001C6428);
+INCLUDE_ASM("render/ps2graphicsman", func_001C6428__14cUnknown2913B0iPC7tFloat3);
+#ifdef SKIP_ASM
+// 85%: as func_001C5CC8.
+void cUnknown2913B0::func_001C6428(int count, const tFloat3* positions)
+{
+    ASSERT(count < 500);
+    tClipVertex* vertex = reinterpret_cast<tClipVertex*>(Unknown1450);
+    Unknown1454 = count;
+    computeNetMatrix();
+    while (count-- != 0) {
+        t4Vector projected = ScreenNetMatrix.matrix() * t4Vector(positions->X, positions->Y, positions->Z, 1.0f);
+        vertex->Position = projected;
+        vertex->Position.w() = 1.0f / vertex->Position.w();
+        tVertexColour white;
+        white.R = 1.0f;
+        white.G = 1.0f;
+        white.B = 1.0f;
+        white.A = 1.0f;
+        vertex->Colour = white;
+        vertex->Position.x() *= vertex->Position.w();
+        vertex->Position.y() *= vertex->Position.w();
+        vertex->Code = screenOutCode(*this, vertex->Position);
+        positions++;
+        vertex++;
+    }
+}
+#endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001C66B8);
+INCLUDE_ASM("render/ps2graphicsman", func_001C66B8__14cUnknown2913B0iPC7tFloat3iPC9tVertexUV);
+#ifdef SKIP_ASM
+// 85%: as func_001C5CC8.
+void cUnknown2913B0::func_001C66B8(int count, const tFloat3* positions, int unused, const tVertexUV* uvs)
+{
+    ASSERT(count < 500);
+    tClipVertex* vertex = reinterpret_cast<tClipVertex*>(Unknown1450);
+    Unknown1454 = count;
+    computeNetMatrix();
+    while (count-- != 0) {
+        t4Vector projected = ScreenNetMatrix.matrix() * t4Vector(positions->X, positions->Y, positions->Z, 1.0f);
+        vertex->Position = projected;
+        vertex->Position.w() = 1.0f / vertex->Position.w();
+        tVertexColour white;
+        white.R = 1.0f;
+        white.G = 1.0f;
+        white.B = 1.0f;
+        white.A = 1.0f;
+        vertex->Colour = white;
+        vertex->Position.x() *= vertex->Position.w();
+        vertex->Position.y() *= vertex->Position.w();
+        vertex->U = uvs->U * vertex->Position.w();
+        vertex->V = uvs->V * vertex->Position.w();
+        vertex->Code = screenOutCode(*this, vertex->Position);
+        positions++;
+        uvs++;
+        vertex++;
+    }
+}
+#endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001C6968);
+INCLUDE_ASM("render/ps2graphicsman", func_001C6968__14cUnknown2913B0iPC8t4VectoriPC9tVertexUV);
+#ifdef SKIP_ASM
+// 85%: as func_001C5CC8.
+void cUnknown2913B0::func_001C6968(int count, const t4Vector* positions, int unused, const tVertexUV* uvs)
+{
+    ASSERT(count < 500);
+    tClipVertex* vertex = reinterpret_cast<tClipVertex*>(Unknown1450);
+    Unknown1454 = count;
+    computeNetMatrix();
+    while (count-- != 0) {
+        t4Vector projected = ScreenNetMatrix.matrix() * *positions;
+        vertex->Position = projected;
+        vertex->Position.w() = 1.0f / vertex->Position.w();
+        tVertexColour white;
+        white.R = 1.0f;
+        white.G = 1.0f;
+        white.B = 1.0f;
+        white.A = 1.0f;
+        vertex->Colour = white;
+        vertex->Position.x() *= vertex->Position.w();
+        vertex->Position.y() *= vertex->Position.w();
+        vertex->U = uvs->U * vertex->Position.w();
+        vertex->V = uvs->V * vertex->Position.w();
+        vertex->Code = screenOutCode(*this, vertex->Position);
+        positions++;
+        uvs++;
+        vertex++;
+    }
+}
+#endif
 
 INCLUDE_ASM("render/ps2graphicsman", func_001C6BF8__14cUnknown2913B0);
+#if 0 // 68% (the size matches) when built as func_001C6BF8(int count, const tClipVertex* vertices); not built, as the
+      // forwarders in src/ai and _Unknown/tu_001E65C0 still declare it without arguments: correct them together
+// Sends the transformed vertices to VU1 as a strip, in batches that overlap by two.
+void cUnknown2913B0::func_001C6BF8(int count, const tClipVertex* vertices)
+{
+    unsigned long call = static_cast<unsigned long>((reinterpret_cast<unsigned int>(D_5D8) >> 3) | 0x14000000) << 32;
+    D_002913B0.func_001CB238(5, 0);
+    if (!Unknown04) {
+        D_00295E90.func_0011ECD8(
+            reinterpret_cast<tDefaultTexture*>(D_002852F8.getGame()->Unknown7C_)->Texture, 1);
+    }
+    int continued = 0;
+    int offset = 0;
+    while (count) {
+        int n;
+        if (continued) {
+            n = count < 0x48 ? count : 0x47;
+            offset -= 2;
+            count -= n;
+            n += 2;
+        } else {
+            n = count < 0x4A ? count : 0x49;
+            count -= n;
+        }
+        unsigned long* start = VifPtr;
+        *VifPtr++ = (n * 3 + 4) | 0x10000000;
+        *VifPtr++ = 0;
+        *VifPtr++ = 0;
+        *VifPtr++ = static_cast<unsigned long>(((n * 3 + 2) << 16) | 0x6C008000) << 32;
+        *VifPtr++ = static_cast<unsigned long>(n | 0x8000) | (0xC0B9UL << 46);
+        *VifPtr++ = 0x412;
+        *VifPtr++ = static_cast<long>(n) * 3;
+        *VifPtr++ = 0;
+        tStripVertex* out = reinterpret_cast<tStripVertex*>(VifPtr);
+        for (int i = 0; i < n; i++) {
+            const tClipVertex* in = &vertices[offset++];
+            out->Position[0] = in->Position.x();
+            out->Colour[0] = reinterpret_cast<const int*>(&in->Colour)[0];
+            out->Position[1] = in->Position.y();
+            out->Colour[1] = reinterpret_cast<const int*>(&in->Colour)[1];
+            out->Position[2] = in->Position.z();
+            out->Colour[2] = reinterpret_cast<const int*>(&in->Colour)[2];
+            out->Position[3] = in->Position.w();
+            out->Colour[3] = reinterpret_cast<const int*>(&in->Colour)[3];
+            reinterpret_cast<t4vect*>(out->UV)->copyQuad(*reinterpret_cast<const t4vect*>(&in->U));
+            out++;
+        }
+        unsigned long* end = VifPtr + n * 6;
+        end[0] = 0;
+        end[1] = call;
+        VifPtr = end + 4;
+        ASSERT((VifPtr - Unknown145C) <= 0x331F0);
+        Unknown08->func_001D39E8(start, end + 2, 0);
+        continued = 1;
+    }
+}
+#endif
 
 INCLUDE_ASM("render/ps2graphicsman", func_001C6E60__14cUnknown2913B0);
 
@@ -706,17 +1283,145 @@ INCLUDE_ASM("render/ps2graphicsman", func_001C7210);
 
 INCLUDE_ASM("render/ps2graphicsman", func_001C8688__14cUnknown2913B0iPC9tBxVertexi);
 
-INCLUDE_ASM("render/ps2graphicsman", func_001C94B0);
+INCLUDE_ASM("render/ps2graphicsman", func_001C94B0__14cUnknown2913B0iii);
 
-INCLUDE_ASM("render/ps2graphicsman", func_001CA2F8);
+INCLUDE_ASM("render/ps2graphicsman", func_001CA2F8__14cUnknown2913B0iPCi);
 
-INCLUDE_ASM("render/ps2graphicsman", func_001CA700);
+INCLUDE_ASM("render/ps2graphicsman", func_001CA700__14cUnknown2913B0iPCii);
+#ifdef SKIP_ASM
+// 80%: the triangle's indices and codes are read in another order.
+// Draws a strip of the transformed vertices, clipping the triangles that leave the view.
+void cUnknown2913B0::func_001CA700(int count, const int* indices, int clip)
+{
+    if (!clip) {
+        func_001CA2F8(count, indices);
+        return;
+    }
+    int all = -1;
+    int any = 0;
+    for (int i = 0; i < count; i++) {
+        int code = reinterpret_cast<tClipVertex*>(Unknown1450)[indices[i]].Code;
+        all &= code;
+        any |= code;
+    }
+    if (all) {
+        return;
+    }
+    if (!any) {
+        func_001CA2F8(count, indices);
+        return;
+    }
+    for (int j = 0; j < count - 2; j++) {
+        int triangle[3];
+        int odd = j & 1;
+        triangle[0] = indices[j];
+        triangle[1] = indices[j + odd + 1];
+        triangle[2] = indices[j - odd + 2];
+        int first = reinterpret_cast<tClipVertex*>(Unknown1450)[triangle[0]].Code;
+        int second = reinterpret_cast<tClipVertex*>(Unknown1450)[triangle[1]].Code;
+        int third = reinterpret_cast<tClipVertex*>(Unknown1450)[triangle[2]].Code;
+        if (!(first & second & third)) {
+            if (first | second | third) {
+                func_001C94B0(triangle[0], triangle[1], triangle[2]);
+            } else {
+                func_001CA2F8(3, triangle);
+            }
+        }
+    }
+}
+#endif
 
 INCLUDE_ASM("render/ps2graphicsman", func_001CA890__14cUnknown2913B0RC8t4VectorRC8t2VectorT2T2RC5tARGB);
 
 INCLUDE_ASM("render/ps2graphicsman", func_001CAD78);
 
 INCLUDE_ASM("render/ps2graphicsman", func_001CB238__14cUnknown2913B0ii);
+#ifdef SKIP_ASM
+// Sets how what follows is drawn; 8 and 9 take a second value (descriptive account).
+void cUnknown2913B0::func_001CB238(int value, int value2)
+{
+    switch (value) {
+    case 3:
+        if (Unknown18 != 3) {
+            Unknown18 = 3;
+            Unknown1C = 0;
+            func_001D3828(Unknown08, &Unknown0C);
+        }
+        break;
+    case 2:
+        if (Unknown18 != 2) {
+            Unknown18 = 2;
+            Unknown1C = 0;
+            func_001D3828(Unknown08, &Unknown0C);
+        }
+        break;
+    case 1:
+        if (Unknown18 != 1) {
+            Unknown18 = 1;
+            Unknown1C = 0;
+            func_001D3828(Unknown08, &Unknown0C);
+        }
+        break;
+    case 4:
+        if (Unknown18 != 4) {
+            Unknown18 = 4;
+            Unknown1C = 0;
+            func_001D3828(Unknown08, &Unknown0C);
+        }
+        break;
+    case 5:
+        if (Unknown18 != 5) {
+            Unknown18 = 5;
+            Unknown1C = 0;
+            func_001D3828(Unknown08, &Unknown0C);
+        }
+        break;
+    case 6:
+        if (Unknown18 != 6) {
+            Unknown18 = 6;
+            Unknown1C = 0;
+            func_001D3828(Unknown08, &Unknown0C);
+        }
+        break;
+    case 7:
+        if (Unknown18 != 7) {
+            Unknown18 = 7;
+            Unknown1C = 0;
+            func_001D3828(Unknown08, &Unknown0C);
+        }
+        break;
+    case 8:
+        if (Unknown18 != 8) {
+            Unknown18 = 8;
+            Unknown1C = value2;
+            func_001D3828(Unknown08, &Unknown0C);
+        } else if (Unknown1C != value2) {
+            Unknown1C = value2;
+            func_001D3828(Unknown08, &Unknown0C);
+        }
+        break;
+    case 9:
+        if (Unknown18 != 9) {
+            Unknown18 = 9;
+            Unknown1C = value2;
+            func_001D3828(Unknown08, &Unknown0C);
+        } else if (Unknown1C != value2) {
+            Unknown1C = value2;
+            func_001D3828(Unknown08, &Unknown0C);
+        }
+        break;
+    case 0:
+        if (Unknown18 != 0) {
+            Unknown18 = 0;
+            Unknown1C = 0;
+            func_001D3828(Unknown08, &Unknown0C);
+        }
+        break;
+    case 10:
+        break;
+    }
+}
+#endif
 
 INCLUDE_ASM("render/ps2graphicsman", func_001CB3D8__14cUnknown2913B0);
 #ifdef SKIP_ASM
@@ -851,7 +1556,39 @@ INCLUDE_ASM("render/ps2graphicsman", func_001CDDA8);
 
 INCLUDE_ASM("render/ps2graphicsman", func_001CE890);
 
-INCLUDE_ASM("render/ps2graphicsman", func_001CF1A0);
+INCLUDE_ASM("render/ps2graphicsman", _$_12cLineBuilder);
+#ifdef SKIP_ASM
+// 99.9%
+// SSX Tricky's cLineBuilder destructor: writes the open strip's tags and queues the packet.
+cLineBuilder::~cLineBuilder()
+{
+    if (DMATag != 0) {
+        if (CurrentPrim != 0) {
+            // Pad the packet to a quadword, then the open strip's tags (its vertex count in the GIF tag).
+            ASSERT(StripLen >= 2);
+            if (StripLen & 1) {
+                *(*mppPacket)++ = 0;
+            }
+            ASSERT(((*mppPacket - DMATag) & 1) == 0);
+            *CurrentPrim++ = 0x1400000000000001UL;
+            *CurrentPrim++ = 0;
+            *CurrentPrim++ = 0x4A;
+            *CurrentPrim++ = 0;
+            *CurrentPrim++ = static_cast<unsigned long>(StripLen | 0x8000) | 0x3400000000000000UL;
+            *CurrentPrim++ = 0x521;
+        }
+        unsigned long* header = DMATag;
+        unsigned long* end = *mppPacket;
+        *mppPacket += 2;
+        int qwc = (end - header) / 2;
+        header[1] = 0;
+        header[2] = 0;
+        header[3] = static_cast<unsigned long>(static_cast<unsigned int>(qwc - 2) | 0x50000000) << 32;
+        header[0] = (qwc - 1) | 0x10000000;
+        D_002913B0.Unknown08->func_001D39E8(DMATag, end, 0);
+    }
+}
+#endif
 
 INCLUDE_ASM("render/ps2graphicsman", func_001CF308__14cUnknown295E90ii);
 #ifdef SKIP_ASM

@@ -658,7 +658,8 @@ int cUnknown184250::func_001847C8()
 
 INCLUDE_ASM("bx/appman", func_00184848__14cUnknown184250);
 #ifdef SKIP_ASM
-// 75.4%: not worked through; the tint's clamps and the state switch are allocated differently
+// 75.4%: the tint's clamps and the state switch are allocated differently; retail merges the calls of func_001851A8
+// into one, and reaches SaveData's members from the object (checked case by case against the jump table).
 void cUnknown184250::func_00184848()
 {
     Card.Update();
@@ -846,6 +847,8 @@ void cUnknown184250::func_00184848()
             func_001851A8(0xA);
         }
         break;
+    case 20:
+        break;
     }
 }
 #endif
@@ -943,7 +946,7 @@ void cUnknown184250::func_001851A8(int state)
 
 INCLUDE_ASM("bx/appman", func_00185320__14cUnknown184250);
 #ifdef SKIP_ASM
-// 80.1%: not worked through; register and stack slot allocation differ
+// 80.1%: retail keeps Box's address (this + 0xD00) and merges two more calls of func_001855B0.
 void cUnknown184250::func_00185320()
 {
     Box.func_0019AE30();
@@ -1020,6 +1023,8 @@ void cUnknown184250::func_00185320()
             func_0019A8A8(files, func_00185870(0xA3), NumFiles);
         }
         func_001855B0(message, files, func_00185870(0xA7));
+        break;
+    case 20:
         break;
     }
 }

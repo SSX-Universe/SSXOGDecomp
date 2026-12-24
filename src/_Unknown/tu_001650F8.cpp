@@ -208,16 +208,15 @@ INCLUDE_ASM("_Unknown/tu_001650F8", func_001654B0);
 
 INCLUDE_ASM("_Unknown/tu_001650F8", func_00165520__14tUnknown165520);
 #ifdef SKIP_ASM
-// 94%: retail stores the zeros in another order (0x2C before the call returns, then 0, 0x24, 0x28).
 void tUnknown165520::func_00165520()
 {
     if (Unknown0) {
         delete[] Unknown0;
     }
     Unknown2C = 0;
+    Unknown0 = 0;
     Unknown24 = 0;
     Unknown28 = 0;
-    Unknown0 = 0;
 }
 #endif
 

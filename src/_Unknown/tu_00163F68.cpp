@@ -5,7 +5,7 @@
 #endif
 
 // SSX Tricky's tCamLook (the half of a camera that says where it looks). Descriptive file name.
-INCLUDE_ASM("_Unknown/tu_00163F68", func_00163F68__8tCamLookP8tCamShotP10tCamTargetiPfiif);
+INCLUDE_ASM("_Unknown/tu_00163F68", func_00163F68__8tCamLookP8tCamShotP10tCamTargetiPfii);
 #if 0 // SSX Tricky's source: does not compile against this game's headers yet
 // 0%: not ported (retail is 0xB94 bytes, Tricky's 0xDD4).
 float D_00335724; // the last direction to the target in the ground plane
