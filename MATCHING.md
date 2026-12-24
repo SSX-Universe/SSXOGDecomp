@@ -14,7 +14,10 @@ hook runs it on main; by hand: `python3 scripts/matching_report.py`.
 | With C++ | 4995 |
 | Matching | 4373 |
 | Code matching | 604,960 of 1,483,352 bytes of `.text` (40.78%); 1,325,264 bytes (89.34%) are split into source files |
-| Data in C++ | 49,988 of 293,616 bytes of `.data`, `.rodata` and `.sdata` (17.02%), without the 14,208 that only Sony's code uses (`scripts/data_report.py` has the rules) |
+| Data in C++ | 48,852 of 291,824 bytes of `.data`, `.rodata` and `.sdata` (16.74%), without the 16,000 that only Sony's code uses (`scripts/data_report.py` has the rules) |
+| Named functions | 1,643 of 5,769 (28.48%): 1,488 original names, 155 created (`scripts/name_progress.py`) |
+| Named variables | 108 of 840 (12.86%): 99 original names, 9 created (`scripts/name_progress.py`) |
+| Named files | 158 of 285 (55.44%): 143 original names, 15 created (`scripts/name_progress.py`) |
 
 24 of the matching functions are compiled under another name (a `// compiled as:` line in the source): their code is retail's.
 

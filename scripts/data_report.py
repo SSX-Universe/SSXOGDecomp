@@ -7,12 +7,14 @@ Data bar of docs/progress.svg.
 The idea is that of the SSX 3 decomp's scripts/data_inventory.py: the data is not split into units here, so each
 label of splat's assembly is classed and judged by itself.
 
-  sony      only the Sony SDK and C runtime (SONY_ASM) use it: left out of the total
+  sony      only the Sony SDK and C runtime (SONY_ASM) use it, or it is the runtime's own (RUNTIME_DATA): left out of
+            the total
   variable  a global, file static or class static: named, stored to, or read by several units
   literal   data that comes from a function's body: strings, jump tables, vtables, local initialisers
 
   done      a variable that a compiled C++ object defines; or a literal whose users all match and which the C++ writes
             out itself (no object refers to it as an undefined symbol, as code that says `extern ... D_002A5D30` does)
+            A named vtable also has to have retail's size in the object
   partial   a literal the C++ writes out, used by functions that have C++ but don't all match yet
   missing   everything else
 
@@ -34,6 +36,9 @@ SECTIONS = ((0x00277900, 0x2F1B8, ".data"), (0x002A6B00, 0x1A4E0, ".rodata"), (0
 GP = 0x002C8FF0
 TEXT = (0x00100000, 0x0026A258)
 SONY_ASM = "144A00.s"
+# The C runtime's own data that game code reaches: the exception frames crt0 registers, and newlib's _ctype_ table,
+# which isdigit() and its like read.
+RUNTIME_DATA = ((0x002A5D30, 0x002A6328), (0x002C00A0, 0x002C01A8))
 STORES = {"sb", "sh", "sw", "sd", "sq", "swc1", "sdc1", "swl", "swr", "sdl", "sdr", "usw", "ush", "usd", "sqc2"}
 UNNAMED = re.compile(r"(?:D|jtbl)_[0-9A-F]{8}$")
 TOKEN = re.compile(r"[A-Za-z_$.][\w$.]*")
@@ -115,6 +120,7 @@ def mark_sony(rows, by_name):
             break
         cand -= out
     sony = {n for n in cand if by_name[n]["sony"]}
+    sony |= {r["name"] for r in rows if any(lo <= r["addr"] < hi for lo, hi in RUNTIME_DATA)}
     while True:
         more = {n for n in cand - sony if by_name[n]["from_data"] & sony}
         if not more:
@@ -192,6 +198,13 @@ def inventory(by_unit):
         table = r["name"] in undefined or (table and not own)
         if table:
             undefined.add(r["name"])
+    # A vtable with an entry too many or too few isn't retail's, whether or not the constructors that store it match.
+    for r in rows:
+        if r["name"].startswith("_vt"):
+            raw = image[r["addr"] - DELTA:r["addr"] - DELTA + r["size"]].rstrip(b"\0")
+            entries = (len(raw) + 7) // 8 * 8                       # without the closing empty entry and the padding
+            if defined.get(r["name"]) not in (entries, entries + 8, r["size"]):
+                undefined.add(r["name"])
     # Literals: worked out from their users; a literal reached through other data waits for that data's state.
     literals = [r for r in rows if r["cls"] == "literal" and r["name"] not in undefined]
     rank = {"missing": 0, "stub": 0, "partial": 1, "match": 2, "done": 2}
@@ -206,9 +219,9 @@ def inventory(by_unit):
     return rows
 
 
-def progress(by_unit):
-    """{'done', 'partial', 'total', 'sony', 'variables', 'variables_done', 'literals', 'literals_done'} in bytes."""
-    rows = inventory(by_unit)
+def progress(rows):
+    """{'done', 'partial', 'total', 'sony', 'variables', 'variables_done', 'literals', 'literals_done'} in bytes, from
+    inventory()'s rows."""
     size = lambda **want: sum(r["bytes" if "state" in want else "size"] for r in rows
                               if all(r[k] == v for k, v in want.items()))
     t = {"variables": size(cls="variable"), "variables_done": size(cls="variable", state="done"),
@@ -222,11 +235,12 @@ def progress(by_unit):
 def main():
     import matching_report as mr
     by_unit = mr.collect(mr.load_units())[0]
+    rows = inventory(by_unit)
     if "--list" in sys.argv:
-        for r in inventory(by_unit):
+        for r in rows:
             print(f"{r['addr']:08X} {r['size']:6} {r['sec']:7} {r['cls']:8} {r['state']:7} {r['name']}  "
                   f"{','.join(sorted(r['units'])[:3])}")
-    t = progress(by_unit)
+    t = progress(rows)
     print(f"data in C++: {t['done']:,} of {t['total']:,} bytes ({100 * t['done'] / t['total']:.2f}%): variables "
           f"{t['variables_done']:,} of {t['variables']:,}, literals {t['literals_done']:,} of {t['literals']:,} "
           f"({t['partial']:,} more in functions that don't match yet); Sony's, left out: {t['sony']:,}")

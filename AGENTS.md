@@ -92,3 +92,10 @@ Either way the `INCLUDE_ASM` line stays, so the linked build keeps matching.
 4. Bring names over from the sources in [docs/name_sources.md](docs/name_sources.md).
 5. Decompile, the SSX 3 way.
 6. Other versions of the game, from the same source tree with `--version`, after NTSC-U.
+
+## Created names
+
+Mark every name you make up, or the progress graph counts it as an original one: `descriptive` in the comment of its
+`config/symbol_addrs.txt` line, or `# descriptive` after the file's entry in `config/ssx_us.yaml`. A name SSX Tricky's
+decomp marks that way is created here too. Names with `Unknown` in them need no mark. `scripts/name_progress.py` has the
+details.

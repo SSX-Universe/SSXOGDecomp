@@ -37,6 +37,7 @@ from concurrent.futures import ThreadPoolExecutor
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import check_func
 import data_report
+import name_progress
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OBJDIFF = os.path.join(ROOT, "tools", "objdiff", "objdiff-cli")
@@ -135,7 +136,7 @@ def status_text(row, compiled_as=None):
     return f"{pct:.1f}%"
 
 
-def markdown(by_unit, failed, asm_funcs, asm_bytes, date, copies, data):
+def markdown(by_unit, failed, asm_funcs, asm_bytes, date, copies, data, names):
     """copies = {unit: {retail name: compiled symbol}}, the `// compiled as:` annotations."""
     t = totals(by_unit)
     cell = lambda name: "`" + name.replace("|", "\\|") + "`"
@@ -156,7 +157,11 @@ def markdown(by_unit, failed, asm_funcs, asm_bytes, date, copies, data):
          f"{t['bytes']:,} bytes ({100.0 * t['bytes'] / TEXT_SIZE:.2f}%) are split into source files |",
          f"| Data in C++ | {data['done']:,} of {data['total']:,} bytes of `.data`, `.rodata` and `.sdata` "
          f"({100.0 * data['done'] / data['total']:.2f}%), without the {data['sony']:,} that only Sony's code uses "
-         "(`scripts/data_report.py` has the rules) |",
+         "(`scripts/data_report.py` has the rules) |"]
+    L += [f"| Named {what} | {n['named']:,} of {n['total']:,} ({100.0 * n['named'] / n['total']:.2f}%): "
+          f"{n['original']:,} original names, {n['created']:,} created (`scripts/name_progress.py`) |"
+          for what, n in names.items()]
+    L += [
          ""]
     n_copies = sum(1 for u, rows in by_unit.items() for r in rows if r[2] == "match" and r[0] in copies.get(u, {}))
     L += [f"{n_copies} of the matching functions are compiled under another name (a `// compiled as:` line in the "
@@ -185,19 +190,19 @@ def markdown(by_unit, failed, asm_funcs, asm_bytes, date, copies, data):
     return "\n".join(L) + "\n", t
 
 
-def svg(t, date, data):
+def svg(t, date, data, names):
     width, bar_x, bar_w = 640, 24, 592
 
-    def bar(y, label, done, part, whole, detail):
+    def bar(y, label, done, part, whole, detail, cls="partial"):
         whole = whole or 1
         done_w = max(0.0, bar_w * done / whole)
         part_w = max(0.0, bar_w * part / whole)
         return f"""
   <text x="{bar_x}" y="{y}" class="label">{label}</text>
-  <text x="{bar_x + bar_w}" y="{y}" class="pct" text-anchor="end">{100.0 * done / whole:.2f}%</text>
+  <text x="{bar_x + bar_w}" y="{y}" class="pct" text-anchor="end">{100.0 * (done + part * (cls == "created")) / whole:.2f}%</text>
   <rect x="{bar_x}" y="{y + 10}" width="{bar_w}" height="18" rx="4" class="track"/>
   <rect x="{bar_x}" y="{y + 10}" width="{done_w:.1f}" height="18" rx="4" class="done"/>
-  <rect x="{bar_x + done_w:.1f}" y="{y + 10}" width="{part_w:.1f}" height="18" class="partial"/>
+  <rect x="{bar_x + done_w:.1f}" y="{y + 10}" width="{part_w:.1f}" height="18" class="{cls}"/>
   <text x="{bar_x}" y="{y + 42}" class="detail">{detail}</text>"""
 
     bars = (bar(76, "Code matching", t["match_bytes"], t["partial_bytes"], TEXT_SIZE,
@@ -210,8 +215,15 @@ def svg(t, date, data):
                   f"(amber) · {t['stub']:,} stubs")
             + bar(256, "Data in C++", data["done"], data["partial"], data["total"],
                   f"{data['done']:,} of {data['total']:,} bytes: {data['variables_done']:,} of variables, "
-                  f"{data['literals_done']:,} of literals · {data['partial']:,} in functions that differ (amber)"))
-    height = 316
+                  f"{data['literals_done']:,} of literals · {data['partial']:,} in functions that differ (amber)")
+            + '\n  <text x="24" y="330" class="section">Accuracy</text>'
+            + "".join(bar(352 + 60 * i, label, names[key]["original"], names[key]["created"], names[key]["total"],
+                          f"{names[key]['named']:,} of {names[key]['total']:,} {noun} named · {names[key]['original']:,} "
+                          f"original (green) · {names[key]['created']:,} created (blue)", "created")
+                      for i, (label, key, noun) in enumerate((("Function names", "functions", "functions"),
+                                                              ("Variable names", "variables", "variables"),
+                                                              ("File names", "files", "source files")))))
+    height = 540
     return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}">
   <style>
     .bg {{ fill: #0d1117; }}
@@ -223,6 +235,8 @@ def svg(t, date, data):
     .track {{ fill: #21262d; }}
     .done {{ fill: #3fb950; }}
     .partial {{ fill: #d29922; }}
+    .created {{ fill: #388bfd; }}
+    .section {{ font: 600 13px sans-serif; fill: #8b949e; letter-spacing: 1px; }}
   </style>
   <rect width="{width}" height="{height}" rx="10" class="bg"/>
   <text x="24" y="34" class="title">SSX (2000) decompilation progress</text>
@@ -260,9 +274,11 @@ def main():
             for w in r[4]:
                 if "compiled as" in w or w.startswith("BAD ANNOTATION"):
                     print(f"WARNING: {w}", file=sys.stderr)
-    data = data_report.progress(by_unit)
-    text, t = markdown(by_unit, failed, asm_funcs, asm_bytes, date, copies, data)
-    graphic = svg(t, date, data)
+    data_rows = data_report.inventory(by_unit)
+    data = data_report.progress(data_rows)
+    names = name_progress.progress(by_unit, data_rows)
+    text, t = markdown(by_unit, failed, asm_funcs, asm_bytes, date, copies, data, names)
+    graphic = svg(t, date, data, names)
     if "--check" in sys.argv:
         try:
             same = undated(open(OUTPUT, encoding="utf-8").read()) == undated(text)
