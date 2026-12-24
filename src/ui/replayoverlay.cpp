@@ -9,6 +9,8 @@
 #include "replay/replay.h"
 #include "ui/overlays.h"
 #include "ui/replayoverlay.h"
+#include "ui/overlaytextcolours.h"
+#include "render/font.h"
 extern "C" {
 }
 #include "realmem.h"
@@ -74,10 +76,6 @@ void func_00131848(cUnknown295E90* manager);
 struct tUnknownColour {
     float R, G, B, A;
 };
-struct cUnknown337FE8 {
-    void func_00177900(float r, float g, float b, float a);
-    void func_001E6018(const tUnknownColour& colour);
-};
 struct tUnknownGameView { // the members of cGame two functions here set
     char Unknown000[0x294];
     int Unknown294;
@@ -97,15 +95,103 @@ void func_0015BBE0(void* object, int port);
 }
 void func_00188F68(cGame* game);
 void func_0015F700(int a, int b);
+// Descriptive name: the pad of a player (cPlayer's input at 0x8A0 starts with it).
+// Views of the AI manager's players (ai/aimanager.h's cAI, which can't be included here) and of the replay.
+struct tAIPlayersView {
+    char Unknown00[0x80];
+    int NumPlayers;
+    char Unknown84[0xC];
+    const void* Players[4];
+};
+static inline void setViewIfLive(cReplay* replay, int view) // descriptive name (inferred)
+{
+    if (!replay->Loaded) {
+        replay->Unknown1C = view;
+    }
+}
+static inline cPadDevice* padOf(const void* player)
+{
+    return **reinterpret_cast<cPadDevice** const*>(reinterpret_cast<const char*>(player) + 0x8A0);
+}
+extern "C" int func_0015BD28(void* director);
+unsigned short* func_0019A7F8(unsigned short* dest, const unsigned short* src); // copies a 16-bit string
+class cUnknown18A0E0 {
+public:
+    void func_0018A0E0();
+};
 #endif
 
 INCLUDE_ASM("ui/replayoverlay", __21cReplayControlOverlay);
+#ifdef SKIP_ASM
+// 98%: the zero stores after the text's width are in another order
+cReplayControlOverlay::cReplayControlOverlay()
+{
+    reinterpret_cast<cUnknown18A0E0*>(Unknown3A8)->func_0018A0E0();
+    func_0019A7F8(Unknown368, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x9C));
+    Unknown0EC = D_002852F8.getGame()->MenuFont;
+    tRect rect;
+    Unknown0EC->textExtent(Unknown368, &rect, 1.0f);
+    Unknown110 = rect.W;
+    Unknown114 = Unknown0EC->MaxCharHeight;
+    Moving = 0;
+    Unknown414 = -1;
+    Unknown41C = 1;
+    Unknown3F4 = 0;
+    Target = 1;
+    Unknown420 = 0;
+    Unknown424 = 0;
+    Unknown3FC = 0;
+    Unknown400 = 0;
+    Unknown408 = 0;
+    Unknown40C = 0;
+    Unknown410 = 0;
+    Unknown438 = 0;
+}
+#endif
 
 INCLUDE_ASM("ui/replayoverlay", _$_21cReplayControlOverlay);
 
 INCLUDE_ASM("ui/replayoverlay", func_001E15C0);
 
-INCLUDE_ASM("ui/replayoverlay", func_001E2420);
+INCLUDE_ASM("ui/replayoverlay", func_001B7180__21cReplayControlOverlayi);
+#ifdef SKIP_ASM
+// 95%: the order of the float stores and of their constants differs
+void cReplayControlOverlay::func_001B7180(int arg)
+{
+    Unknown414 = 0;
+    Unknown438 = D_0027A598.Unknown076C == 1;
+    for (int i = 0; i < reinterpret_cast<tAIPlayersView*>(D_002852F8.getGame()->Unknown1C)->NumPlayers; i++) {
+        if (padOf(reinterpret_cast<tAIPlayersView*>(D_002852F8.getGame()->Unknown1C)->Players[i]) == D_002C5128) {
+            Unknown414 = i;
+            break;
+        }
+    }
+    setViewIfLive(D_002852F8.getGame()->Unknown40, Unknown414);
+    Unknown414 = D_002852F8.getGame()->Unknown40->Unknown1C;
+    D_002852F8.getGame()->Unknown40->func_00196198(reinterpret_cast<cUnknown1956B0*>(Unknown0FC + 0x1C));
+    D_002852F8.getGame()->Unknown40->Unknown20 = 1;
+    if (Unknown438) {
+        UnknownF4 = 360.0f;
+        UnknownF8 = 80.0f;
+        Unknown41C = 2;
+        Target = 1;
+    } else {
+        Unknown41C = 1;
+        UnknownF4 = 360.0f;
+        UnknownF8 = 360.0f;
+        Target = 0;
+    }
+    *reinterpret_cast<int*>(Unknown0FC) = 0;
+    Unknown42C = 0;
+    Unknown428 = 0;
+    Unknown3FC = 0;
+    Unknown404 = 0;
+    *reinterpret_cast<float*>(Unknown0FC + 4) = 640.0f;
+    *reinterpret_cast<float*>(Unknown0FC + 8) = 640.0f;
+    *reinterpret_cast<float*>(Unknown0FC + 0x10) = 320.0f;
+    func_001E2570();
+}
+#endif
 
 INCLUDE_ASM("ui/replayoverlay", func_001E2570__21cReplayControlOverlay);
 #ifdef SKIP_ASM
@@ -198,6 +284,15 @@ INCLUDE_ASM("ui/replayoverlay", func_001E4508);
 INCLUDE_ASM("ui/replayoverlay", func_001E4B18);
 
 INCLUDE_ASM("ui/replayoverlay", __14cReplayOverlayi);
+#ifdef SKIP_ASM
+cReplayOverlay::cReplayOverlay()
+{
+    State = 5;
+    Unknown188 = -1;
+    Unknown190 = -1;
+    Port = 0;
+}
+#endif
 
 INCLUDE_ASM("ui/replayoverlay", func_001B7188__14cReplayOverlay);
 #ifdef SKIP_ASM
@@ -227,6 +322,29 @@ void cReplayOverlay::func_001B7188()
 #endif
 
 INCLUDE_ASM("ui/replayoverlay", func_001B7180__14cReplayOverlayi);
+#ifdef SKIP_ASM
+// 96%: the two constants and the draw state's address use other registers
+void cReplayOverlay::func_001B7180(int arg)
+{
+    Unknown190 = 0;
+    for (int i = 0; i < reinterpret_cast<tAIPlayersView*>(D_002852F8.getGame()->Unknown1C)->NumPlayers; i++) {
+        if (padOf(reinterpret_cast<tAIPlayersView*>(D_002852F8.getGame()->Unknown1C)->Players[i]) == D_002C5128) {
+            Unknown190 = i;
+            break;
+        }
+    }
+    setViewIfLive(D_002852F8.getGame()->Unknown40, Unknown190);
+    Unknown190 = D_002852F8.getGame()->Unknown40->Unknown1C;
+    D_002852F8.getGame()->Unknown40->func_00198A88();
+    func_001D9840();
+    Unknown188 = -1;
+    Unknown28 = 0x12FB88;
+    reinterpret_cast<int*>(Unknown16C)[0x24 / 4] = 0x110000;
+    func_001D87A8(0);
+    Port = func_0015BD28(reinterpret_cast<void**>(D_002852F8.getGame())[0xA0 / 4]);
+    D_002913B0.Unknown298 = 2;
+}
+#endif
 
 INCLUDE_ASM("ui/replayoverlay", func_001B7178__14cReplayOverlayi);
 #ifdef SKIP_ASM
@@ -287,8 +405,75 @@ void cReplayOverlay::func_001B7198()
 #endif
 
 INCLUDE_ASM("ui/replayoverlay", func_001E5AD8__14cReplayOverlay);
+#ifdef SKIP_ASM
+// Reads the buttons of the replay's menu.
+void cReplayOverlay::func_001E5AD8()
+{
+    int buttons = func_001DC460();
+    if (buttons & 0x80) {
+        func_001A94A0();
+        func_001E5608(3);
+    } else if (buttons & 0x20) {
+        func_001A94A0();
+        func_001E5608(3);
+    } else if (buttons & 0x800) {
+        if (Unknown184 == 0) {
+            func_001A94A8();
+            func_001E5608(0);
+            static_cast<cReplayControlOverlay*>(D_002852F8.getGame()->Unknown38->func_001A3748())->Unknown428 = 1;
+            func_001DC3C8();
+        } else if (Unknown184 == 1) {
+            func_001A94A8();
+            if (D_002852F8.getGame()->Unknown40->Loaded) {
+                func_001E5608(4);
+            } else {
+                func_001E5608(5);
+            }
+        } else {
+            func_001A94A0();
+            func_001E5608(3);
+        }
+    } else if (buttons & 0x20001) {
+        if (Unknown184 == 2) {
+            func_001A9498();
+            Unknown184 = 1;
+        } else if (Unknown184 == 1) {
+            func_001A9498();
+            Unknown184 = 0;
+        }
+    } else if (buttons & 0x40002) {
+        if (Unknown184 == 0) {
+            func_001A9498();
+            Unknown184 = 1;
+        } else if (Unknown184 == 1) {
+            func_001A9498();
+            Unknown184 = 2;
+        }
+    }
+}
+#endif
 
 INCLUDE_ASM("ui/replayoverlay", func_001E5CB8__14cReplayOverlay);
+#ifdef SKIP_ASM
+// Which pad's player answers the question.
+void cReplayOverlay::func_001E5CB8()
+{
+    int found = 0;
+    ASSERT(Unknown190);
+    for (int i = 0; i < D_00285290.NumPads; i++) {
+        if (D_00285290.GetPad(i) == D_002C5128) {
+            found = i;
+            break;
+        }
+    }
+    int answer = func_001AAD78(found);
+    if (answer == 1) {
+        func_001E5608(5);
+    } else if (answer == 2) {
+        func_001E5608(2);
+    }
+}
+#endif
 
 INCLUDE_ASM("ui/replayoverlay", func_001E5D98__14cReplayOverlay);
 #ifdef SKIP_ASM
@@ -348,7 +533,7 @@ void cReplayOverlay::func_001DC4B0()
 }
 #endif
 
-INCLUDE_ASM("ui/replayoverlay", func_001E5F30);
+INCLUDE_ASM("ui/replayoverlay", _GLOBAL_$I$__21cReplayControlOverlay);
 
 INCLUDE_ASM("ui/replayoverlay", func_001E6018__14cUnknown337FE8RC14tUnknownColour);
 #ifdef SKIP_ASM
