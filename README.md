@@ -5,7 +5,9 @@ with the original toolchain, into a byte-identical copy of the game's executable
 (`SLUS_200.95`, SHA-1 `72d85fcefffc2bcaa1eeacbc02a8965ababb6e92`).
 
 **Status: decompiling.** The build splits the retail executable and links it back byte-identical, and the C++ is
-compared with it function by function. Current figures are in [MATCHING.md](MATCHING.md).
+compared with it function by function. Current figures are in [MATCHING.md](MATCHING.md). The project is set up
+the same way as the [SSX 3 decompilation](https://github.com/GlitcherOG/SSX3Decomp), which is the reference for
+layout, tooling, style and process; [docs/manager_brief.md](docs/manager_brief.md) has the state of the work.
 
 The game was written in C++, so the decompiled code is C++ too: classes, member functions, constructors and
 destructors with the original names wherever they can be recovered. This repository contains no game assets and
