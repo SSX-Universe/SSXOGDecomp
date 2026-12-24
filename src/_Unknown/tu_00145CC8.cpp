@@ -1105,8 +1105,9 @@ INCLUDE_ASM("_Unknown/tu_00145CC8", func_00148120);
 extern "C" void func_00148120(cUnknown149138* state, float weight)
 {
     if (state->Unknown20 != 0) {
-        if (static_cast<float>(static_cast<int>(state->Unknown224[0]->Unknown08->Count) - 1)
-            <= state->Unknown1E8[0]) {
+        int end = static_cast<int>(state->Unknown224[0]->Unknown08->Count) - 1;
+        bool done = static_cast<float>(end) <= state->Unknown1E8[0];
+        if (done) {
             for (int i = 0; i < state->Unknown1E4; i++) {
                 state->Unknown1E8[i] = 0.0f;
             }
