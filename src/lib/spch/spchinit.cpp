@@ -1,21 +1,149 @@
 #include "common.h"
 
-INCLUDE_ASM("lib/spch/spchinit", func_00242CB0);
+#ifdef SKIP_ASM
+#include "spch_internal.h"
 
-INCLUDE_ASM("lib/spch/spchinit", func_00242CF8);
+extern "C" {
+void func_00208848(void* block);
+void func_00242EF8(void);
+}
+extern int D_002C5B2C; // SN114LIB_INIT_MAGIC once the library is started
+#endif
 
-INCLUDE_ASM("lib/spch/spchinit", func_00242D40);
+INCLUDE_ASM("lib/spch/spchinit", SPCH_Deinit);
+#ifdef SKIP_ASM
+extern "C" void SPCH_Deinit(void)
+{
+    if (D_002C5B2C == SN114LIB_INIT_MAGIC) {
+        D_002C5B2C = 0;
+        D_002C5B18 = 0;
+        D_002C5B1C = 0;
+        D_002C5B20 = 0;
+        D_002C5B28 = 0;
+        func_00242EF8();
+        iSPCH_InitEventDat();
+    }
+}
+#endif
 
-INCLUDE_ASM("lib/spch/spchinit", func_00242DC0);
+INCLUDE_ASM("lib/spch/spchinit", iSPCH_InitInGame);
+#ifdef SKIP_ASM
+extern "C" void iSPCH_InitInGame(void)
+{
+    for (long i = 0; i < 4; i++) {
+        D_002A4F98[(int)i].id = -1;
+        D_002A4F98[(int)i].value = 0;
+    }
+}
+#endif
+
+INCLUDE_ASM("lib/spch/spchinit", SPCH_GetSampleDataRate);
+#ifdef SKIP_ASM
+int SPCH_GetSampleDataRate(int sampleRate, int sampleBits, unsigned int mode)
+{
+    int size = (sampleRate * sampleBits) / 8;
+
+    switch (mode) {
+    case 0:
+        break;
+    case 1:
+        size = size / 10;
+        break;
+    case 2:
+        size = size * 2 / 7;
+        break;
+    }
+    return size;
+}
+#endif
+
+INCLUDE_ASM("lib/spch/spchinit", SPCH_InitRuleCallbacks);
+#ifdef SKIP_ASM
+extern "C" void SPCH_InitRuleCallbacks(int a, int b)
+{
+    D_002C5B1C = reinterpret_cast<int (*)(int, int, int)>(a);
+    if (D_002C5B2C == SN114LIB_INIT_MAGIC) {
+        D_002C5B20 = reinterpret_cast<void (*)(int, int, int)>(b);
+    }
+}
+#endif
 
 INCLUDE_ASM("lib/spch/spchinit", func_00242DE8);
+#ifdef SKIP_ASM
+extern "C" void func_00242DE8(int callback)
+{
+    if (D_002C5B2C == SN114LIB_INIT_MAGIC) {
+        D_002C5B24 = reinterpret_cast<int (*)(int, int*)>(callback);
+    }
+}
+#endif
 
 INCLUDE_ASM("lib/spch/spchinit", func_00242E08);
+#ifdef SKIP_ASM
+extern "C" void func_00242E08(int callback)
+{
+    if (D_002C5B2C == SN114LIB_INIT_MAGIC) {
+        D_002C5B28 = reinterpret_cast<int (*)(int)>(callback);
+    }
+}
+#endif
 
 INCLUDE_ASM("lib/spch/spchinit", func_00242E28);
+#ifdef SKIP_ASM
+// Starts the bank table once the library is started. 1 when it could be allocated.
+extern "C" int func_00242E28(int count)
+{
+    int result = 0;
 
-INCLUDE_ASM("lib/spch/spchinit", func_00242E70);
+    if (D_002C5B2C == SN114LIB_INIT_MAGIC) {
+        if (SPCH_InitBankMem(count)) {
+            result = 1;
+        }
+    }
+    return result;
+}
+#endif
+
+INCLUDE_ASM("lib/spch/spchinit", SPCH_Init);
+#ifdef SKIP_ASM
+extern "C" int SPCH_Init(int (*sampleRequest)(int), int gameSeed, int sampleDataRate)
+{
+    D_002C5B18 = reinterpret_cast<int (*)(SamplePlayInfo*)>(sampleRequest);
+    D_002C5B40 = sampleDataRate;
+    D_002C5B3C = gameSeed;
+    D_002C5B1C = 0;
+    D_002C5B20 = 0;
+    D_002C5B28 = 0;
+    func_002435F8(gameSeed);
+    iSPCH_InitSentenceChoice();
+    func_00242878(0);
+    D_002C5B44 = 0;
+    iSPCH_InitEventDat();
+    iSPCH_InitInGame();
+    func_00242EE8();
+    iSPCH_InitEventQueue();
+    D_002C5B2C = SN114LIB_INIT_MAGIC;
+    return 1;
+}
+#endif
 
 INCLUDE_ASM("lib/spch/spchinit", func_00242EE8);
+#ifdef SKIP_ASM
+extern "C" void func_00242EE8(void)
+{
+    D_002C5B30 = 0;
+    D_002C5B34 = 0;
+}
+#endif
 
 INCLUDE_ASM("lib/spch/spchinit", func_00242EF8);
+#ifdef SKIP_ASM
+extern "C" void func_00242EF8(void)
+{
+    if (D_002C5B30) {
+        func_00208848(D_002C5B30);
+    }
+    D_002C5B30 = 0;
+    D_002C5B34 = 0;
+}
+#endif

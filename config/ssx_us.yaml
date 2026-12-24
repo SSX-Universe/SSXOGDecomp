@@ -344,7 +344,7 @@ segments:
       - [0x140310, cpp, realcore/codec/cmn/undxt]
       - [0x140658, cpp, realcore/codec/cmn/unhuff]
       - [0x141368, cpp, realcore/system/cmn/callback]
-      - [0x141398, cpp, lib/spch/spchevnt]
+      - [0x141370, cpp, lib/spch/spchevnt]
       - [0x1422a8, cpp, lib/spch/spchpick]
       - [0x143880, cpp, lib/spch/spchrule]
       - [0x143cb0, cpp, lib/spch/spchinit]
