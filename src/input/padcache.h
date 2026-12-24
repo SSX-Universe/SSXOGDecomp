@@ -16,33 +16,53 @@ public:
     cPadDevice();
     virtual ~cPadDevice();
     virtual int func_0017AA68(int button); // whether a button reports pressure
+    int func_00182878(int button); // this game
     virtual float func_0017AA70(int button); // how hard a button is pressed (0 to 1)
+    float func_00182880(int button); // this game
     virtual void func_0017AA58(int on, int frames); // runs the small motor
+    void func_00182868(int on, int frames); // this game
     virtual void func_0017AA60(int frames, float strength); // runs the large motor
+    void func_00182870(int frames, float strength); // this game
     virtual void func_0017AA90(int on); // turns the motors on or off
-    virtual void func_0017AA88(tPadDeviceState* out);
-    virtual void func_0017AA80(tPadDeviceState* in);
+    void func_00182890(int on); // this game
+    // This game has no slots for SSX Tricky's func_0017AA88 and func_0017AA80 (save and load the state).
     virtual int GetInputBufferSize() = 0;
     virtual void Read(void* buffer) = 0;
     virtual void ConvertToBxFormat(void* buffer) = 0;
 
     void func_0017A958();
+    void func_00182798(); // this game
     void func_0017AA98(int value);
     void func_0017AAA0();
+    void func_00182898(); // this game
     void func_0017AAB8(int mask);
+    void func_001828B0(int mask); // this game
     void func_0017AAD0();
+    void func_001828C8(); // this game
     int func_0017AAD8();
+    int func_001828D0(); // this game
     float func_0017AAE0();
+    float func_001828D8(); // this game
     float func_0017AAE8();
+    float func_001828E0(); // this game
     float func_0017AAF0();
+    float func_001828E8(); // this game
     float func_0017AAF8();
+    float func_001828F0(); // this game
     float func_0017AB00();
+    float func_001828F8(); // this game
     float func_0017AB08();
+    float func_00182900(); // this game
     int func_0017AB10();
+    int func_00182908(); // this game
     int func_0017AB28();
+    int func_00182920(); // this game
     int func_0017AB40();
+    int func_00182938(); // this game
     int func_0017AB48();
+    int func_00182940(); // this game
     int func_0017AB50();
+    int func_00182948(); // this game
 
     // This game (checked by cMenuSys::func_0018E9A0 and func_0018E9E0 only): the button mask is at 0x0C and the
     // key at 0x28, four bytes lower than in Tricky (0x10, 0x2C). Which of Tricky's first four members this game
@@ -97,8 +117,8 @@ public:
     virtual void func_0017AA58(int on, int frames);
     virtual void func_0017AA60(int frames, float strength);
     virtual void func_0017AA90(int on);
-    virtual void func_0017AA88(tPadDeviceState* out);
-    virtual void func_0017AA80(tPadDeviceState* in);
+    void func_0017AA88(tPadDeviceState* out);
+    void func_0017AA80(tPadDeviceState* in);
     virtual int GetInputBufferSize();
     virtual void Read(void* buffer);
     virtual void ConvertToBxFormat(void* buffer);
@@ -125,6 +145,7 @@ public:
     /* 0x88 */ int LargeMotorFrames; // descriptive name
     /* 0x8C */ char Unknown8C[0xC0 - 0x8C];
     /* 0xC0 */ char PadDMABuf[0x100]; // SSX 3 name: libpad's buffer for the port
+    char Unknown1BC[4]; // this game: the object is 0x1C0 bytes
 };
 
 // Buffers pad input between frames. Only the members used by decompiled code are declared.
@@ -134,11 +155,14 @@ public:
     void purge();
     void func_0017A658();
     void ReadPads();
+    void ReadPads(int read); // this game
     int GetInputs();
     cPadDevice* GetPad(int pad);
     int func_00182690(int* pad);
     int func_0017A898(int pad);
+    int func_001826E0(int pad); // this game
     void func_0017A8B0();
+    void func_001826F8(); // this game
 
     /* 0x00 */ char* Buffer;
     /* 0x04 */ int InputSize; // bytes of one frame, summed over the pads
