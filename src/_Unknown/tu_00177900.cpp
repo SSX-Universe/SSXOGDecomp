@@ -125,6 +125,30 @@ struct tUnknown17E980 {
     char Unknown8C[0x1A4];
     char Unknown230[0xC];
 };
+inline cFE3DTextWidget::cFE3DTextWidget(const char* label, const unsigned short* unknown30)
+    : cFE3DWidget(label)
+{
+    Unknown30 = reinterpret_cast<int>(unknown30);
+    Unknown28 = 0;
+    Unknown2C = 0;
+    Unknown34 = 0;
+}
+inline cFE3DPopup::cFE3DPopup(class cFE3DScreen* screen, int unknown18)
+{
+    Unknown8 = 1;
+    Unknown10 = screen;
+    Unknown18 = unknown18;
+    Unknown2C = 0xF;
+    Unknown0 = 0;
+    Unknown4 = 0;
+    UnknownC = 0;
+    Unknown14 = 0;
+    Unknown1C = 0;
+    Unknown20 = 0;
+    Unknown24 = 0;
+    Unknown28 = 0;
+    Unknown38 = 0;
+}
 #endif
 
 INCLUDE_ASM("_Unknown/tu_00177900", func_00177900__14cUnknown337FE8ffff);
@@ -450,6 +474,31 @@ void cFE3DTrackSelectScreen::func_001786E8()
 #endif
 
 INCLUDE_ASM("_Unknown/tu_00177900", func_001787F0__22cFE3DTrackSelectScreen);
+#ifdef SKIP_ASM
+// In the two race modes, moves the three rank objects out of the way of the item under the cursor.
+void cFE3DTrackSelectScreen::func_001787F0()
+{
+    if (D_0027B810.Mode == 3 || D_0027B810.Mode == 5) {
+        int id = func_0016F348(0);
+        if (id == 0x18C) {
+            func_0016F5D8(0x1A8, t4Vector(0.0f, -33.0f, 92.0f, 0.0f));
+            func_0016F5D8(0x18C, t4Vector(0.0f, -33.0f, 92.0f, 0.0f));
+            func_0016F5D8(0x189, t4Vector(0.0f, -33.0f, 92.0f, 0.0f));
+        } else {
+            func_0016F538(0x1A8, t4Vector(0.0f, -33.0f, 92.0f, 0.0f));
+            func_0016F538(0x18C, t4Vector(0.0f, -33.0f, 92.0f, 0.0f));
+            func_0016F538(0x189, t4Vector(0.0f, -33.0f, 92.0f, 0.0f));
+        }
+        UnknownB64 = id;
+        UnknownB60 = 1;
+    } else if (UnknownB60) {
+        func_0016F538(0x1A8, t4Vector(0.0f, 0.0f, 0.0f, 0.0f));
+        func_0016F538(0x18C, t4Vector(0.0f, 0.0f, 0.0f, 0.0f));
+        func_0016F538(0x189, t4Vector(0.0f, 0.0f, 0.0f, 0.0f));
+        UnknownB60 = 0;
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00177900", func_00170A90__22cFE3DTrackSelectScreen);
 #ifdef SKIP_ASM
@@ -855,11 +904,27 @@ void cFE3DTrackSelectScreen::func_00170AA0()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", func_001799E0);
+INCLUDE_ASM("_Unknown/tu_00177900", __16cFE3DPopup1799E0P11tFE3DModuleP11cFE3DScreen);
+#ifdef SKIP_ASM
+// 85.1%: the order of the inlined constructors' stores and their registers.
+// The rider's details: four lines of a label and a text.
+cFE3DPopup1799E0::cFE3DPopup1799E0(tFE3DModule* module, cFE3DScreen* screen)
+    : cFE3DPopup(screen, reinterpret_cast<int>(D_002C4A28)), Unknown44(module), Unknown48("NAME:", D_002C4A28),
+      Unknown80("RANKING:", D_002C4A28), UnknownB8("BLOODTYPE:", D_002C4A28), UnknownF0("RIDING STYLE:", D_002C4A28)
+{
+    func_00179C30();
+    cFE3DTextWidget* ranking = &Unknown80;
+    ranking->Unknown2C = reinterpret_cast<int*>(reinterpret_cast<char*>(Unknown44) + 0x400);
+    func_00174C68(&Unknown48);
+    func_00174C68(ranking);
+    func_00174C68(&UnknownB8);
+    func_00174C68(&UnknownF0);
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00177900", func_00179C30);
 
-INCLUDE_ASM("_Unknown/tu_00177900", func_00179D30);
+INCLUDE_ASM("_Unknown/tu_00177900", __16cFE3DPopup179D30P11tFE3DModuleP11cFE3DScreen);
 
 INCLUDE_ASM("_Unknown/tu_00177900", func_0017A0A0);
 
@@ -1403,7 +1468,50 @@ void cFE3DCharCustScreen::func_00170A90()
 
 INCLUDE_ASM("_Unknown/tu_00177900", func_0017CC58);
 
-INCLUDE_ASM("_Unknown/tu_00177900", func_0017D480);
+INCLUDE_ASM("_Unknown/tu_00177900", func_0017D480__19cFE3DCharCustScreen);
+#ifdef SKIP_ASM
+// Descriptive name (an inline of the original, inferred from the order of the loads and stores).
+static inline void placePopup(cFE3DPopup* popup, int x, int y)
+{
+    popup->Unknown2C = 0xF;
+    popup->Unknown24 = x;
+    popup->Unknown28 = y;
+}
+// Opens the popup for the item under the cursor.
+void cFE3DCharCustScreen::func_0017D480()
+{
+    ASSERT(UnknownBC8 == 0);
+    func_0017C308();
+    if (UnknownBC4) {
+        cFE3DPopup17A710* popup = new ("CharCust", 0x80000010) cFE3DPopup17A710(UnknownB3C, this, 0, 0, 0, -0x28, 0xF);
+        UnknownBC8 = popup;
+        popup->Unknown8 = 0;
+        func_0017C2A8(this);
+        return;
+    }
+    switch (func_0016F348(UnknownB3C->Unknown46C)) {
+    case 0x173:
+    case 0x174:
+        UnknownBC8 = new ("CharCust", 0x80000010) cFE3DPopup17A710(UnknownB3C, this, 0, 1, 0, -0x28, 0xF);
+        func_0017C2A8(this);
+        break;
+    case 0x175: {
+        cFE3DPopup* popup = new ("CharCust", 0x80000010) cFE3DPopup1799E0(UnknownB3C, this);
+        placePopup(popup, 0x32, -0x32);
+        UnknownBC8 = popup;
+        func_0017C248(this);
+        break;
+    }
+    case 0x172: {
+        cFE3DPopup* popup = new ("CharCust", 0x80000010) cFE3DPopup179D30(UnknownB3C, this);
+        placePopup(popup, 0x32, -0x32);
+        UnknownBC8 = popup;
+        func_0017C248(this);
+        break;
+    }
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00177900", func_0017D6A8);
 

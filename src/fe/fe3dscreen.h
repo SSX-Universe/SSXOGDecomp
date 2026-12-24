@@ -813,7 +813,7 @@ public:
     /* 0xB54 */ int UnknownB54; // set once the choice is made
     /* 0xB58 */ int UnknownB58; // the menu level before
     /* 0xB5C */ int UnknownB5C;
-    /* 0xB60 */ char UnknownB60[4];
+    /* 0xB60 */ int UnknownB60; // the rank objects are moved
     /* 0xB64 */ int UnknownB64;
     /* 0xB68 */ int UnknownB68; // the cursor in the list
     /* 0xB6C */ int UnknownB6C; // its length
@@ -880,6 +880,7 @@ public:
     void func_0017DEE0(const char* text, int right, int until, float x, float y, float width, float height);
     void func_0017E878();
     void func_0017E890();
+    void func_0017D480();
 //@methods cFE3DCharCustScreen
 };
 
@@ -1057,6 +1058,25 @@ public:
     virtual void func_001748C8(int arg);
     void func_0017A9D0();
 //@methods cFE3DPopup17A710
+};
+// The rider's details and the other popup of the character screen (named after their constructors).
+class cFE3DPopup1799E0 : public cFE3DPopup {
+public:
+    /* 0x44 */ struct tFE3DModule* Unknown44;
+    /* 0x48 */ cFE3DTextWidget Unknown48;
+    /* 0x80 */ cFE3DTextWidget Unknown80;
+    /* 0xB8 */ cFE3DTextWidget UnknownB8;
+    /* 0xF0 */ cFE3DTextWidget UnknownF0;
+    cFE3DPopup1799E0(struct tFE3DModule* module, class cFE3DScreen* screen);
+    virtual ~cFE3DPopup1799E0();
+    void func_00179C30();
+//@methods cFE3DPopup1799E0
+};
+class cFE3DPopup179D30 : public cFE3DPopup {
+public:
+    /* 0x44 */ char Unknown44[0x130];
+    cFE3DPopup179D30(struct tFE3DModule* module, class cFE3DScreen* screen);
+    virtual ~cFE3DPopup179D30();
 };
 class cFE3DPopup17E728 : public cFE3DPopup {
 public:
