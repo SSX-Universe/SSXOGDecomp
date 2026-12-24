@@ -14,19 +14,48 @@
 struct tFramePtrSave {
     /* 0x0 */ int Type;
 };
+// A position in a replay frame's chain of blocks.
+struct tReplayFrameCursor {
+    /* 0x0 */ struct tReplayFrameBlock* Block;
+    /* 0x4 */ char* Data;
+};
+
+// One block of a replay frame's data: the link, then 0x3FC bytes. Size 0x400.
+struct tReplayFrameBlock {
+    /* 0x0 */ tReplayFrameBlock* Next;
+    /* 0x4 */ char Data[0x3FC];
+};
+
 // A replay frame (the SSX 3 decomp's cBxReplayFrame): the node state is written to it and read back.
-// A block of replay data with separate write and read cursors (SSX 3's cReplayFramePtr, without the vtable).
-// Size 0x10. Tricky's layout, not checked here.
+// In this game the data is a chain of 0x400-byte blocks with separate write and read cursors (Tricky has one
+// block). Size 0x28. Layout from this game's functions at 0x197218-0x197C30.
 class cBxReplayFrame {
 public:
     cBxReplayFrame();
     void write(const char* data, int size); // 0x001973F0
     void read(char* data, int size);        // 0x001978A0
+    void func_001979A0(char* data, int size); // reads without moving the read cursor
+    void func_00197218(); // zeroes it
+    void func_00197388(); // puts the read cursor at the start
+    void func_001973A0(); // puts the write cursor at the start, with a first block
+    void func_00197578(cBxReplayFrame* from, int size); // copies size bytes from another frame
+    void func_00197610(const char* data, int size); // writes over what is there, without new blocks
+    void func_00197738(int size); // moves the write cursor on
+    void func_001979E8(int size); // moves the read cursor on
+    int func_00197A98(); // the third word of the record at the read cursor
+    int func_00197B20(); // the room in its blocks
+    bool func_00197B58(char** data, const char* header); // reads a saved frame's blocks
+    tReplayFrameBlock* func_00197248(); // a new block; frees the oldest replay frame if there is no room
+    tReplayFrameBlock* func_00197320(); // a new block
 
-    /* 0x0 */ char* Block;
-    /* 0x4 */ char* WriteData;
-    /* 0x8 */ char* ReadData;
-    /* 0xC */ int Size; // bytes written
+    /* 0x00 */ tReplayFrameBlock* Block; // the first block
+    /* 0x04 */ tReplayFrameBlock* WriteBlock;
+    /* 0x08 */ tReplayFrameBlock* ReadBlock;
+    /* 0x0C */ char* WriteData;
+    /* 0x10 */ char* ReadData;
+    /* 0x14 */ int Size; // bytes written
+    /* 0x18 */ tReplayFrameCursor Cursor18; // the read cursor func_00197A98 keeps
+    /* 0x20 */ tReplayFrameCursor Cursor20;
 };
 
 // The saved state of a node with a type, written to the replay as one block. Size 0xC.

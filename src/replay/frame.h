@@ -14,20 +14,20 @@ class cReplayFrame : public cBxReplayFrame {
 public:
     cReplayFrame()
     {
-        Unknown18 = 0;
-        Unknown1C = 0;
+        Unknown30 = 0;
+        Unknown34 = 0;
     }
     ~cReplayFrame();
     // Reads a saved frame: its header, then its block (SSX 3's loadFrame).
     bool loadFrame(char** d);
 
-    /* 0x10 */ cReplayFrame* Next;
-    /* 0x14 */ cReplayFrame* Prev;
-    /* 0x18 */ int Unknown18;
-    /* 0x1C */ int Unknown1C;
-    /* 0x20 */ unsigned int Unknown20; // the tick the frame starts at
+    /* 0x28 */ cReplayFrame* Next;
+    /* 0x2C */ cReplayFrame* Prev;
+    /* 0x30 */ int Unknown30;
+    /* 0x34 */ int Unknown34;
+    /* 0x38 */ unsigned int Unknown38; // the tick the frame starts at
 
-    unsigned int getFrameStartTick() const { return Unknown20; } // SSX 3 has the same accessor
+    unsigned int getFrameStartTick() const { return Unknown38; } // SSX 3 has the same accessor
 
     // Empties the frame's block and fields (SSX 3's cReplayFrame::clearFrame, older layout).
     void clearFrame();
@@ -70,12 +70,12 @@ public:
     ~cUnknown193A78();
     void func_001956C8();
     void func_00193A78();
-    void func_001956C0();
+    void func_0019A6C0();
     float func_00193AA0(int which);
     void func_00193AD0();
-    void func_00193AD8(int frames);
-    void func_00193B00(char** data);
-    bool func_00193BD0(char** data);
+    void func_00198810(int frames);
+    void func_00198848(char** data);
+    bool func_00198900(char** data);
 
     /* 0x00 */ cReplayFrame* Unknown00;
     /* 0x04 */ int Unknown04;
@@ -92,22 +92,22 @@ class cUnknown193118 {
 public:
     cUnknown193118(int player);
     ~cUnknown193118();
-    void func_00193198();
-    void func_001931D0();
+    void func_00198130();
+    void func_00198168();
     void func_001932E8();
-    void func_001932F0();
-    void func_001932F8();
+    void func_001982B8();
+    void func_001982E0();
     void func_00193370(int value);
     void func_00193448();
     int func_001935D8(cUnknown193A78* slot);
     void func_001937D0();
     int func_001934F0(int which);
-    void func_001938C8(char** data);
-    bool func_001939A0(char** data);
+    void func_00198620(char** data);
+    bool func_001986F8(char** data);
     int func_00193250(int which);
     int func_001932A8(int type);
     // Forgets a frame.
-    void func_001938A0(cUnknown193A78* slot);
+    void func_00198598(cUnknown193A78* slot);
 
     /* 0x00 */ int Unknown00;
     /* 0x04 */ cUnknown193A78* Unknown04;
