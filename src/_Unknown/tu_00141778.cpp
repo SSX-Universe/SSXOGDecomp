@@ -12,6 +12,9 @@
 #include "ui/overlaycolours.h"
 #include "bxassert.h"
 #include "ai/riderplayer.h"
+#include "intersect/bxtree.h"
+#include "_Unknown/tu_00257DC0.h"
+#include "math/matrix3.h"
 
 #ifdef SKIP_ASM
 
@@ -48,6 +51,33 @@ void cWipeOutMotion::gainFocus(int previous)
 }
 #endif
 #endif
+#endif
+
+#ifdef SKIP_ASM
+void func_0020B318(const cBoarderSphereTree* spheres, float& mass, t4Vector& center, float* inertia);
+t4Vector func_00112510(const t4Vector& v, const t4Vector& fallback);
+
+// What a hit is made of here (tCollideInfo's four vectors, position, direction, reflection and speed).
+// Descriptive name: the dot product in line.
+static inline float dot3(const t3Vector& a, const t3Vector& b)
+{
+    return a.Vector.X * b.Vector.X + a.Vector.Y * b.Vector.Y + a.Vector.Z * b.Vector.Z;
+}
+
+struct tWipeOutHit {
+    t4Vector Pos;
+    t4Vector Direct;
+    t4Vector Reflect;
+    float Vel;
+};
+
+// The part of the rider's model object that the body's centre is worked out from (descriptive name).
+struct tRiderRootView {
+    char Unknown0000[0x472C];
+    t3Vector Unknown472C;
+    char Unknown4738[4];
+    float Unknown473C;
+};
 #endif
 
 INCLUDE_ASM("_Unknown/tu_00141778", gainFocus__14cWipeOutMotioni);
@@ -274,17 +304,18 @@ void cWipeOutMotion::loseFocus(int next)
 INCLUDE_ASM("_Unknown/tu_00141778", loseFocus__14cWipeOutMotioni);
 
 INCLUDE_ASM("_Unknown/tu_00141778", func_00142BE8__14cWipeOutMotion);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-void func_00236530(const cBoarderSphereTree* spheres, float& mass, t4Vector& center, float* inertia);
-
+#ifdef SKIP_ASM
+// 97.5%: same size; the inversion's loads and multiplications are ordered differently.
+// Gives the body the rider's mass and inertia, and returns the centre of them.
 t4Vector cWipeOutMotion::func_00142BE8()
 {
     t4Vector centre;
     t3Matrix moi;
     float mass;
-    func_00236530(&Unknown470, mass, centre, moi.M[0]);
+    func_0020B318(&Unknown470, mass, centre, moi.M[0]);
     moi *= 1.2f;
-    t3Matrix inverse = moi;
+    t3Matrix inverse;
+    inverse = moi;
     inverse.invert();
     Unknown70.setM(mass);
     Unknown70.setInvMOI(inverse * 0.8f);
@@ -294,11 +325,12 @@ t4Vector cWipeOutMotion::func_00142BE8()
 #endif
 
 INCLUDE_ASM("_Unknown/tu_00141778", func_00142F28__14cWipeOutMotion);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+#ifdef SKIP_ASM
+// Starts the body off where the rider is, moving as he does, and turns the wipe-out's hit round.
 void cWipeOutMotion::func_00142F28()
 {
     tPose pose;
-    // The centre has a name of its own, as in func_001430F8; with the call in place the function drops to 88.6%.
+    // The centre has a name of its own, as in SSX Tricky.
     t4Vector centre = func_00142BE8();
     pose.Q = Unknown170;
     pose.P = centre;
@@ -446,23 +478,24 @@ void cWipeOutMotion::func_00144090(cBoarder* rider)
 #endif
 
 INCLUDE_ASM("_Unknown/tu_00141778", func_00144098__14cWipeOutMotionP15cControllerNode);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+#ifdef SKIP_ASM
 // The body against an object that a controller node drives.
 void cWipeOutMotion::func_00144098(cControllerNode* node)
 {
     tIntersectInfo info;
     cWorldBoarder world(&Unknown470, true);
-    if (node->func_0013AAD0(&world, &info) > 0.0f) {
+    if (node->func_001223C8(&world, &info) > 0.0f) {
         float speed = Unknown70.pointVelocity(info.Ipos) * info.Inorm;
         if (speed < 0.0f) {
             Unknown70.rigidImpact(0.9f, 0.0f, info.Ipos, info.Inorm);
             if (node->func_00122CA0()) {
-                tCollideInfo collide;
+                tWipeOutHit collide;
                 collide.Pos = info.Ipos;
                 collide.Direct = info.Inorm;
                 collide.Reflect = info.Inorm;
                 collide.Vel = ~Unknown70.Vel;
-                node->func_00122C40(&collide, reinterpret_cast<const tCollideInfo*>(&info));
+                node->func_00122C40(reinterpret_cast<const tCollideInfo*>(&collide),
+                                    reinterpret_cast<const tCollideInfo*>(&info));
             }
         }
     }
@@ -470,7 +503,7 @@ void cWipeOutMotion::func_00144098(cControllerNode* node)
 #endif
 
 INCLUDE_ASM("_Unknown/tu_00141778", func_00144240__14cWipeOutMotionP11cRollerNode);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+#ifdef SKIP_ASM
 // The body against a roller: both bounce off, and the roller is set off.
 void cWipeOutMotion::func_00144240(cRollerNode* roller)
 {
@@ -484,12 +517,12 @@ void cWipeOutMotion::func_00144240(cRollerNode* roller)
         if (speed < 0.0f) {
             t4Vector r1 = point - Unknown70.Pose.P;
             t4Vector r2 = point - roller->Pose.P;
-            float mine2 = direction * ((Unknown70.getInvMOI() * (r1 % direction)) % r1);
-            float its2 = direction * ((roller->getInvMOI() * (r2 % direction)) % r2);
+            float mine2 = dot3(asVector3(direction), (Unknown70.getInvMOI() * asVector3(r1 % direction)) % asVector3(r1));
+            float its2 = dot3(asVector3(direction), (roller->getInvMOI() * asVector3(r2 % direction)) % asVector3(r2));
             t4Vector impulse = speed * -1.5f / (Unknown70.getInvM() + roller->getInvM() + mine2 + its2) * direction;
             Unknown70.applyImpulse(r1, impulse);
-            roller->applyImpulse(r2, -1.0f * impulse);
-            roller->func_0013F448(0);
+            roller->applyImpulse(r2, -impulse);
+            roller->func_001261F8(0);
         }
     }
 }
@@ -579,57 +612,57 @@ void cWipeOutMotion::func_001446B8()
 #endif
 
 INCLUDE_ASM("_Unknown/tu_00141778", func_00144DF0__14cWipeOutMotion);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+#ifdef SKIP_ASM
+// Starts the animation for the way he falls, by which way up he meets the ground.
 void cWipeOutMotion::func_00144DF0()
 {
-    int lying = Unknown46C0.func_0015EEC0(0) == 0x11;
+    bool lying = D_002AC2C0[reinterpret_cast<cUnknown151980*>(Unknown6CF4)->Unknown08].Unknown04 == 0x11;
     float along = Unknown1A0 * Unknown2A0;
-    D_00343050->WipeoutHit(this);
     if (along < -0.7f) {
         if (lying) {
-            Unknown46C0.func_001514E0(0x2E4, 0, 5);
+            func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x81, 0, 5);
         } else {
-            Unknown46C0.func_001514E0(0x2EB, 0, 5);
+            func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x87, 0, 5);
         }
         return;
     }
     if (along > 0.7f) {
         if (lying) {
-            Unknown46C0.func_001514E0(0x2E3, 0, 5);
+            func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x80, 0, 5);
         } else {
-            Unknown46C0.func_001514E0(0x2EA, 0, 5);
+            func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x86, 0, 5);
         }
         return;
     }
     along = Unknown190 * Unknown2A0;
     if (along > 0.7f) {
         if (lying) {
-            Unknown46C0.func_001514E0(0x2E5, 0, 5);
+            func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x82, 0, 5);
         } else {
-            Unknown46C0.func_001514E0(0x2EC, 0, 5);
+            func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x88, 0, 5);
         }
         return;
     }
     if (along < -0.7f) {
         if (lying) {
-            Unknown46C0.func_001514E0(0x2E6, 0, 5);
+            func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x83, 0, 5);
         } else {
-            Unknown46C0.func_001514E0(0x2ED, 0, 5);
+            func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x89, 0, 5);
         }
         return;
     }
     along = Unknown180 * Unknown2A0;
     if (along > 0.0f) {
         if (lying) {
-            Unknown46C0.func_001514E0(0x2E1, 0, 5);
+            func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x7E, 0, 5);
         } else {
-            Unknown46C0.func_001514E0(0x2E8, 0, 5);
+            func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x84, 0, 5);
         }
     } else {
         if (lying) {
-            Unknown46C0.func_001514E0(0x2E2, 0, 5);
+            func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x7F, 0, 5);
         } else {
-            Unknown46C0.func_001514E0(0x2E9, 0, 5);
+            func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x85, 0, 5);
         }
     }
 }
@@ -664,28 +697,30 @@ float cWipeOutMotion::func_00145020(const tAIUnknown24* surface, float depth, fl
 #endif
 
 INCLUDE_ASM("_Unknown/tu_00141778", func_001450F8__14cWipeOutMotion);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+#ifdef SKIP_ASM
 // Looks for the ground under the body, 400 either way along the old normal.
 bool cWipeOutMotion::func_001450F8()
 {
     tIntersectInfo info;
     t4Vector reach = 400.0f * Unknown2A0;
-    t4Vector offset = Unknown170.xform(t4Vector(Unknown79C.Unknown24[Unknown79C.Unknown3D3C[0]].getUnknown108(), 0.0f));
+    const tRiderRootView* root = reinterpret_cast<const tRiderRootView*>(static_cast<cBoarder*>(this));
+    t4Vector offset = Unknown170.xform(t4Vector(root->Unknown473C * root->Unknown472C, 0.0f));
     t4Vector centre = Unknown140 + offset - offset * Unknown2A0 * Unknown2A0;
     cWorldLine line(centre - reach, centre + reach, 0.5f, kIntPrecision_Med);
-    if (func_0025AFF8(&D_00346488, &line, &info, 0) < 0.0f) {
+    if (func_0021E000(&D_00299CC8, &line, &info, 0) < 0.0f) {
         Unknown2A0 = t4Vector(0.0f, 0.0f, 1.0f, 0.0f);
         Unknown320 = !(Unknown1A0 - Unknown1A0 * Unknown2A0 * Unknown2A0);
         Unknown2B0 = Unknown1A0;
-        Unknown2E0 = tUnknown2E0_3;
+        Unknown2E0 = static_cast<tUnknown2E0>(3);
         return false;
     } else {
+        ASSERT(static_cast<unsigned int>(info.Stype) < 0x12);
         Unknown290 = info.Stype;
         Unknown2E0 = info.HitType;
         Unknown2A0 = info.Inorm;
         Unknown320 = !(Unknown1A0 - Unknown1A0 * Unknown2A0 * Unknown2A0);
         Unknown1BC = (Unknown140 - info.Ipos) * Unknown2A0;
-        Unknown2B0 = func_00128A18(Unknown2A0, Unknown1A0);
+        Unknown2B0 = func_00112510(Unknown2A0, Unknown1A0);
         Unknown2D0 = info.Ipos;
         return true;
     }
