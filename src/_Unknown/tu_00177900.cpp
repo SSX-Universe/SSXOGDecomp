@@ -78,6 +78,15 @@ extern tRGB D_002C8080;
 void func_0014C020(void* player, float value);
 void func_0014C0F0(void* player);
 extern cUnknown146910 D_002795B8;
+class tUnknown1EE3E8 {
+public:
+    void func_001EED60(int pass);
+    void func_001EEE30();
+};
+void func_001BD9C0(tLightMats* lights);
+void func_001BD888(tLightMats* lights, const t4Vector* ambient, const t4Vector* direction0, const t4Vector* colour0,
+                   const t4Vector* direction1, const t4Vector* colour1, const t4Vector* direction2,
+                   const t4Vector* colour2);
 extern int D_00283778[];
 extern int D_00283790[];
 extern int D_002837A0[];
@@ -1722,7 +1731,75 @@ void cFE3DRiderScreen::func_0017C308()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", func_0017C4B8);
+INCLUDE_ASM("_Unknown/tu_00177900", func_0017C4B8__16cFE3DRiderScreeniii);
+#ifdef SKIP_ASM
+// Draws the rider (or with `board` its board) lit by one light: dimmed when what is chosen is locked, and not at
+// all then in the pass that `shadow` asks for.
+void cFE3DRiderScreen::func_0017C4B8(int model, int shadow, int board)
+{
+    int locked;
+    float brightness = 1.0f;
+    if (board) {
+        locked = !D_0027A598.func_00154788(UnknownB3C->Unknown46C, UnknownB90->Unknown338);
+    } else if (UnknownB38 == 4) {
+        int player = UnknownB3C->Unknown46C;
+        locked = !D_0027A598.func_00154578(D_0027A598.func_00154C60(player));
+    } else {
+        locked = !D_0027A598.func_00154808(UnknownB3C->Unknown46C, UnknownB90->Unknown33C);
+        if (UnknownB3C->Unknown46C == 1) {
+            int chosen = UnknownB90->Unknown33C;
+            if (D_0027A598.func_00154C60(0) == D_0027A598.func_00154C60(1)) {
+                if (chosen == D_0027A598.func_00155AB0(0)) {
+                    locked = 1;
+                }
+            }
+        }
+    }
+    if (!locked && shadow) {
+        return;
+    }
+    int layer = D_002913B0.Unknown14;
+    float ambient;
+    if (!shadow) {
+        if (locked) {
+            ambient = 0.0f;
+            D_00295E90.func_0011ED48(1);
+            D_00295E90.func_0011ED18(0xC);
+        } else {
+            ambient = 1.0f;
+            D_00295E90.func_0011ED48(0);
+            D_00295E90.func_0011ED18(0xD);
+        }
+    } else {
+        ambient = 0.3f;
+        D_00295E90.func_0011ED48(3);
+        D_00295E90.func_0011ED18(0xD);
+    }
+    float level = brightness * 0.4f;
+    tLightMats lights;
+    t4Vector ambientColour(ambient, level, level, level);
+    t4Vector direction0(0.0f, 0.0f, 0.0f, 0.0f);
+    t4Vector colour0(0.0f, 0.0f, 0.0f, 0.0f);
+    t4Vector direction1(0.707f, -0.707f, 0.0f, 0.0f);
+    t4Vector colour1(0.0f, brightness, brightness, brightness);
+    t4Vector direction2(0.0f, 0.0f, 0.0f, 0.0f);
+    t4Vector colour2(0.0f, 0.0f, 0.0f, 0.0f);
+    func_001BD888(&lights, &ambientColour, &direction0, &colour0, &direction1, &colour1, &direction2, &colour2);
+    D_002913B0.LightMats = *reinterpret_cast<const tDrawLightMats*>(&lights);
+    D_00295E90.func_0011ED28(1, 0, 0.08f);
+    D_00295E90.func_0011ED38(0);
+    tUnknown1EE3E8* mesh = reinterpret_cast<tUnknown1EE3E8*>(reinterpret_cast<char*>(model) + 0x6CC);
+    mesh->func_001EED60(board);
+    if (!board) {
+        mesh->func_001EEE30();
+    }
+    D_00295E90.func_0011ED38(1);
+    D_00295E90.func_0011ED28(2, 0, 0.08f);
+    D_00295E90.func_0011ED18(layer);
+    func_001BD9C0(&lights);
+    D_002913B0.LightMats = *reinterpret_cast<const tDrawLightMats*>(&lights);
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00177900", __19cFE3DCharCustScreenP11tFE3DModulei);
 #ifdef SKIP_ASM

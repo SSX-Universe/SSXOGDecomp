@@ -194,13 +194,14 @@ public:
     /* 0x048 */ int Unknown48;
     /* 0x04C */ t4Matrix* Unknown4C; // the matrix it starts from
     /* 0x050 */ tDrawMatrix Unknown50;  // its matrix
-    /* 0x090 */ char Unknown90[0x8];
+    /* 0x090 */ float Unknown90; // added to the posed matrix's place
+    /* 0x094 */ float Unknown94;
     /* 0x098 */ int Unknown98; // flags
     /* 0x09C */ float Unknown9C;
     /* 0x0A0 */ tFE3DColour UnknownA0; // times 128; used when UnknownB0 is set
     /* 0x0B0 */ int UnknownB0;
     /* 0x0B4 */ float UnknownB4; // the time it was last added to a list
-    /* 0x0B8 */ char UnknownB8[0x4];
+    /* 0x0B8 */ float UnknownB8;
     // Set together by func_0016A908 (and by the screens' func_0016E9C0).
     /* 0x0BC */ int UnknownBC;
     /* 0x0C0 */ int UnknownC0;
@@ -222,7 +223,7 @@ public:
     /* 0x108 */ int Unknown108;
     /* 0x10C */ int Unknown10C;
     /* 0x110 */ float Unknown110;
-    /* 0x114 */ char Unknown114[0x4];
+    /* 0x114 */ class cFE3DList* Unknown114; // the list it was added to
     /* 0x118 */ cFE3DObjectUnknown118 Unknown118;
     /* 0x138 */ char Unknown138[0x4];
     /* 0x13C */ int Unknown13C; // flags
@@ -237,7 +238,8 @@ public:
     /* 0x24C */ int Unknown24C;
     /* 0x250 */ tInstanceId Unknown250[10];
     /* 0x278 */ int Unknown278;
-    /* 0x27C */ char Unknown27C[0x8];
+    /* 0x27C */ int Unknown27C;
+    /* 0x280 */ int Unknown280;
 
     cFE3DObject();
     virtual ~cFE3DObject();
@@ -325,6 +327,7 @@ public:
     int func_00168E88(int id, int value);
     void func_00168F68(float a, float b, float c);
     void func_001695F0(int value);
+    t3Vector func_0016A868();
     int func_00169718();
     void func_00169790();
     void func_0016AB98();

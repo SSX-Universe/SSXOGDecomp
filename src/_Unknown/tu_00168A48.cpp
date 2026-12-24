@@ -15,12 +15,40 @@
 class cObjUnknown346488;
 extern cObjUnknown346488 D_00299CC8;
 struct tInstanceRecord;
-// An animation frame (_Unknown/tu_0019CC48.h): only its empty destructor is here.
-class cUnknown1D7DF0 {
-public:
-    ~cUnknown1D7DF0();
-};
+#include "_Unknown/tu_0019CC48.h"
 tInstanceRecord* func_002237F8(cObjUnknown346488* table, tInstanceId id);
+extern float D_0028AD40[];
+extern "C" void func_00169508(cFE3DObject* object);
+// A list node: an object, the nodes before and after it, and its layer. Descriptive name.
+struct tFE3DListNode {
+    int Object;
+    int Previous;
+    int Next;
+    int Layer;
+    tFE3DListNode()
+    {
+        Next = 0;
+        Previous = 0;
+    }
+};
+// The model record of the instance the object was made from (descriptive names).
+static inline char* modelOf(cFE3DObject* object)
+{
+    return *reinterpret_cast<char**>(reinterpret_cast<char*>(D_00299CC8.SphereTrees)
+                                     + reinterpret_cast<int*>(object->Unknown4C)[0x33] * 8);
+}
+static inline void poseObject(cFE3DObject* object, const cUnknown1D7DF0& frame)
+{
+    ASSERT((reinterpret_cast<int>(object->Unknown4C) & 0xF) == 0);
+    t4Matrix base = *object->Unknown4C;
+    t4Matrix pose = *reinterpret_cast<const t4Matrix*>(&frame.FrameMatrix);
+    t4Matrix result = pose * base;
+    object->Unknown50.set(result);
+}
+static inline t4Vector positionRow(const tDrawMatrix& m)
+{
+    return t4Vector(m.M[3][0], m.M[3][1], m.M[3][2], m.M[3][3]);
+}
 #endif
 
 INCLUDE_ASM("_Unknown/tu_00168A48", func_00168A48__14cUnknown337FE8fff);
@@ -36,6 +64,53 @@ void cUnknown337FE8::func_00168A48(float r, float g, float b)
 #endif
 
 INCLUDE_ASM("_Unknown/tu_00168A48", __11cFE3DObject);
+#ifdef SKIP_ASM
+cFE3DObject::cFE3DObject()
+    : Unknown20(0.0f, 0.0f, 0.0f, 0.0f), Unknown30(0.0f, 0.0f, 0.0f, 0.0f)
+{
+    UnknownA0.set(1.0f, 1.0f, 1.0f, 1.0f);
+    UnknownCallback0.Unknown0 = 0;
+    UnknownCallback0.Func = 0;
+    UnknownCallback8.Unknown0 = 0;
+    UnknownCallback8.Func = 0;
+    UnknownCallback10.Unknown0 = 0;
+    UnknownCallback10.Func = 0;
+    reinterpret_cast<cFE3DLink*>(&Unknown118)->func_001697D0();
+    UnknownD8 = 0;
+    UnknownD4 = 0;
+    UnknownE8 = 0;
+    UnknownE4 = 0;
+    UnknownE0 = 0;
+    UnknownDC = 0;
+    UnknownD0 = 0;
+    UnknownCC = 0;
+    UnknownC8 = 0;
+    UnknownC4 = 0;
+    Unknown13C = 0;
+    Unknown98 = 1;
+    UnknownB0 = 0;
+    Unknown154 = 0;
+    Unknown144 = 1.0f;
+    Unknown9C = 1.0f;
+    UnknownB8 = 1.0f;
+    UnknownF8 = 1.0f;
+    UnknownF4 = 1.0f;
+    UnknownF0 = 1.0f;
+    Unknown140 = 0;
+    Unknown280 = 0;
+    UnknownEC = 0;
+    Unknown108 = 0;
+    Unknown24C = 0;
+    Unknown278 = 0;
+    UnknownB4 = D_002852F8.Unknown6DC;
+    Unknown27C = 1;
+    Unknown110 = 0.0f;
+    Unknown248 = 10;
+    Unknown94 = 0.0f;
+    Unknown90 = 0.0f;
+    func_00168E78();
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00168A48", func_00168BD8__11cFE3DObject);
 #ifdef SKIP_ASM
@@ -47,7 +122,24 @@ void cFE3DObject::func_00168BD8()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_00168C10);
+INCLUDE_ASM("_Unknown/tu_00168A48", func_00168C10__Fv);
+#ifdef SKIP_ASM
+// Pushes the matrix, sets up a flat view of the whole screen and makes the matrix the view's.
+void func_00168C10()
+{
+    float width = D_002913B0.Unknown240;
+    float height = D_002913B0.Unknown244;
+    ASSERT(D_00295E90.Unknown3D0 < 12);
+    D_00295E90.Unknown3D4[1] = D_00295E90.Unknown3D4[0];
+    D_00295E90.Unknown3D4++;
+    D_00295E90.Unknown3D0++;
+    D_00295E90.func_001319B0(0.0f, 0.0f, width, height);
+    D_00295E90.setOrtho(-width * 0.5f, -height * 0.5f, width, height, 0.0f, 100000.0f);
+    D_00295E90.Unknown3D4->identity();
+    D_002913B0.setView(*D_00295E90.Unknown3D4);
+    D_0028AD40[0] = 0.01f;
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00168A48", func_00168E08__Fv);
 #ifdef SKIP_ASM
@@ -102,15 +194,115 @@ int cFE3DObject::func_00168F18(int id)
 #endif
 
 INCLUDE_ASM("_Unknown/tu_00168A48", func_00168F68__11cFE3DObjectfff);
+#ifdef SKIP_ASM
+// Poses the model for a part of its animation: from `start` to `end` (the whole for -1).
+void cFE3DObject::func_00168F68(float start, float end, float speed)
+{
+    char* model = modelOf(this);
+    if (*reinterpret_cast<float*>(model + 0xC) != 0.0f) {
+        UnknownB8 = speed;
+        Unknown144 = start;
+        UnknownB4 = 0.0f;
+        Unknown14C = start;
+        if (end == -1.0f) {
+            Unknown150 = *reinterpret_cast<float*>(model + 0xC) - 0.01f;
+        } else {
+            Unknown150 = end;
+        }
+        cUnknown1D7DF0 frame((*reinterpret_cast<tAnimMesh**>(model + 0x24))->Anim, Unknown144);
+        poseObject(this, frame);
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00168A48", func_001690F8__11cFE3DObjectf);
+#ifdef SKIP_ASM
+// Moves the animation on by `step`, then stops, loops, turns back or starts the next one.
+void cFE3DObject::func_001690F8(float step)
+{
+    char* model = modelOf(this);
+    if (*reinterpret_cast<float*>(model + 0xC) > 0.0f) {
+        if (!Unknown140) {
+            func_00169508(this);
+        }
+        int flags = Unknown140;
+        if (flags & 1) {
+            func_00169508(this);
+        } else if (flags & 2) {
+            UnknownB4 = D_002852F8.Unknown6DC;
+        } else if (flags & 0x10) {
+            Unknown144 += step;
+            if (Unknown150 <= Unknown144) {
+                do {
+                    Unknown144 = Unknown14C;
+                    if (Unknown154) {
+                        func_00169508(this);
+                    }
+                } while (Unknown150 <= Unknown144);
+            }
+        } else if (flags & 0x20) {
+            float time = Unknown144 - step;
+            Unknown144 = time;
+            if (time < Unknown14C) {
+                Unknown144 = time + Unknown150;
+                if (Unknown154) {
+                    func_00169508(this);
+                }
+            }
+        } else if (flags & 0x40) {
+            if (flags & 4) {
+                Unknown144 += step;
+                if (Unknown150 <= Unknown144) {
+                    if (Unknown154) {
+                        Unknown144 = Unknown14C;
+                        func_00169508(this);
+                    } else {
+                        Unknown144 = Unknown150;
+                        Unknown140 = 0x48;
+                    }
+                }
+            } else {
+                Unknown144 -= step;
+                if (Unknown144 <= Unknown14C) {
+                    Unknown144 = Unknown14C;
+                    if (Unknown154) {
+                        func_00169508(this);
+                    }
+                }
+            }
+        } else if (flags & 4) {
+            Unknown144 += step;
+            if (Unknown150 <= Unknown144) {
+                if (Unknown154) {
+                    Unknown144 = Unknown14C;
+                    func_00169508(this);
+                } else {
+                    Unknown144 = Unknown150;
+                    Unknown140 = 1;
+                }
+            }
+        } else if (flags & 8) {
+            Unknown144 -= step;
+            if (Unknown144 <= Unknown14C) {
+                if (Unknown154) {
+                    Unknown144 = Unknown14C;
+                    func_00169508(this);
+                } else {
+                    Unknown144 = Unknown14C;
+                    Unknown140 = 1;
+                }
+            }
+        }
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00168A48", func_00169348__11cFE3DObjectiii);
 #ifdef SKIP_ASM
 // Starts an animation of the object's model, or queues it behind the one playing (20 at most).
 int cFE3DObject::func_00169348(int id, int frames, int type)
 {
-    if (!*reinterpret_cast<int*>(Unknown27C)
+    if (!Unknown27C
         || *reinterpret_cast<float*>(*reinterpret_cast<char**>(
                reinterpret_cast<char*>(D_00299CC8.SphereTrees) + reinterpret_cast<int*>(Unknown4C)[0x33] * 8) + 0xC)
                == 0.0f) {
@@ -186,7 +378,7 @@ extern "C" void func_00169508(cFE3DObject* object)
         } else if (flags & 8) {
             object->Unknown144 = object->Unknown150;
         }
-        *reinterpret_cast<int*>(&object->Unknown27C[4]) = 1;
+        *reinterpret_cast<int*>(reinterpret_cast<char*>(&object->Unknown27C) + 4) = 1;
         for (int i = 0; i < object->Unknown154; i++) {
             object->Unknown154Entries[i] = object->Unknown154Entries[i + 1];
         }
@@ -313,6 +505,42 @@ cFE3DObjectUnknown118::~cFE3DObjectUnknown118()
 #endif
 
 INCLUDE_ASM("_Unknown/tu_00168A48", func_00169840__9cFE3DListP15tInstanceRecordi);
+#ifdef SKIP_ASM
+// Adds a node holding a new object for the instance.
+void cFE3DList::func_00169840(tInstanceRecord* inst, int value)
+{
+    Current = reinterpret_cast<int*>(new ("objlink", 0x80000010) tFE3DListNode);
+    Current[0] = reinterpret_cast<int>(new ("3DObj", 0x80000010) cFE3DObject);
+    Current[2] = 0;
+    reinterpret_cast<cFE3DObject*>(Current[0])->Unknown4C = reinterpret_cast<t4Matrix*>(inst);
+    Current[1] = 0;
+    reinterpret_cast<cFE3DObject*>(Current[0])->Unknown50 = *reinterpret_cast<const tDrawMatrix*>(inst);
+    reinterpret_cast<cFE3DObject*>(Current[0])->Unknown48 = value;
+    reinterpret_cast<cFE3DList*>(Current[0])->func_001697C0();
+    cFE3DObject* object = reinterpret_cast<cFE3DObject*>(Current[0]);
+    object->Unknown114 = this;
+    char* model = modelOf(object);
+    if (*reinterpret_cast<float*>(model + 0xC) != 0.0f) {
+        cUnknown1D7DF0 frame((*reinterpret_cast<tAnimMesh**>(model + 0x24))->Anim, object->Unknown144);
+        poseObject(reinterpret_cast<cFE3DObject*>(Current[0]), frame);
+    } else {
+        ASSERT((reinterpret_cast<int>(object->Unknown4C) & 0xF) == 0);
+        object->Unknown50 = *reinterpret_cast<const tDrawMatrix*>(object->Unknown4C);
+    }
+    if (!Head && !Tail) {
+        Tail = Current;
+        Head = Current;
+        Current[2] = 0;
+        Current[1] = 0;
+    } else {
+        static_cast<int**>(Tail)[2] = Current;
+        Current[2] = 0;
+        Current[1] = reinterpret_cast<int>(Tail);
+        Tail = Current;
+    }
+    Unknown8 = 0;
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00168A48", func_00169B50__9cFE3DListi);
 #ifdef SKIP_ASM
@@ -482,6 +710,26 @@ void cFE3DList::func_00169EF8()
 #endif
 
 INCLUDE_ASM("_Unknown/tu_00168A48", func_00169F70__9cFE3DList);
+#ifdef SKIP_ASM
+// Poses every object of the list at its animation's time.
+void cFE3DList::func_00169F70()
+{
+    func_00169C98();
+    while (Current) {
+        cFE3DObject* object = reinterpret_cast<cFE3DObject*>(Current[0]);
+        char* model = modelOf(object);
+        if (*reinterpret_cast<float*>(model + 0xC) != 0.0f) {
+            cUnknown1D7DF0 frame((*reinterpret_cast<tAnimMesh**>(model + 0x24))->Anim, object->Unknown144);
+            poseObject(reinterpret_cast<cFE3DObject*>(Current[0]), frame);
+            object = reinterpret_cast<cFE3DObject*>(Current[0]);
+            float y = object->Unknown50.M[3][1] + object->Unknown94;
+            object->Unknown50.M[3][2] += object->Unknown90;
+            object->Unknown50.M[3][1] = y;
+        }
+        func_00169CB8();
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00168A48", __14cFE3DModelView);
 #ifdef SKIP_ASM
@@ -1043,7 +1291,15 @@ void cFE3DObject::func_0016A860()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_0016A868);
+INCLUDE_ASM("_Unknown/tu_00168A48", func_0016A868__11cFE3DObject);
+#ifdef SKIP_ASM
+// The object's position: its matrix's last row.
+t3Vector cFE3DObject::func_0016A868()
+{
+    return t3Vector(positionRow(Unknown50).Vector.X, positionRow(Unknown50).Vector.Y,
+                    positionRow(Unknown50).Vector.Z);
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00168A48", func_0016A8E8__11cFE3DObjectiif);
 #ifdef SKIP_ASM
