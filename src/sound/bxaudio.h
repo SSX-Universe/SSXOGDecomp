@@ -52,6 +52,9 @@ class cBXAudio : public cController {
 public:
     cBXAudio(int MaxBanks, int MaxStreams, eSOUNDDEF_MODE audioMode); // 0x0020DB18, not decompiled yet
     ~cBXAudio();
+    // This game's: what the track loading screen (main/loadmodules) calls when it is made and when it goes.
+    void func_001FC6C0();
+    void func_001FC918();
     // Slot 1 of cSoundSys, kept in the primary vtable: sets the mode, remembers it when it was applied.
     virtual eSOUNDMANAGER_SETMODE SetMode(eSOUNDDEF_MODE mode);
     virtual unsigned int SndRand();

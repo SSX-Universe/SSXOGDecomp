@@ -104,7 +104,7 @@ segments:
       - [0x1145d0, cpp, util/huffread]
       - [0x1154f0, cpp, util/huffwrite]
       - [0x117160, cpp, render/dmautil]
-      - [0x1177d8, cpp, _Unknown/tu_002167D8]
+      - [0x1177d8, cpp, main/loadmodules]  # descriptive
       - [0x118948, cpp, _Unknown/tu_00217948]
       - [0x119710, cpp, _Unknown/tu_00218710]
       - [0x119fc0, cpp, _Unknown/tu_00218FC0]
