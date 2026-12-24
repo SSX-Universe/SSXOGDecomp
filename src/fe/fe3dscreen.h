@@ -330,6 +330,7 @@ public:
     void func_0016AB98();
     void func_0016ABE0();
     void func_0016AC28();
+    int func_00169348(int id, int frames, int type);
 //@methods cFE3DObject
 };
 

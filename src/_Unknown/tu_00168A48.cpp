@@ -105,7 +105,59 @@ INCLUDE_ASM("_Unknown/tu_00168A48", func_00168F68__11cFE3DObjectfff);
 
 INCLUDE_ASM("_Unknown/tu_00168A48", func_001690F8__11cFE3DObjectf);
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_00169348);
+INCLUDE_ASM("_Unknown/tu_00168A48", func_00169348__11cFE3DObjectiii);
+#ifdef SKIP_ASM
+// Starts an animation of the object's model, or queues it behind the one playing (20 at most).
+int cFE3DObject::func_00169348(int id, int frames, int type)
+{
+    if (!*reinterpret_cast<int*>(Unknown27C)
+        || *reinterpret_cast<float*>(*reinterpret_cast<char**>(
+               reinterpret_cast<char*>(D_00299CC8.SphereTrees) + reinterpret_cast<int*>(Unknown4C)[0x33] * 8) + 0xC)
+               == 0.0f) {
+        return 0;
+    }
+    int flags;
+    switch (type) {
+    case 0:
+        flags = 1;
+        break;
+    case 2:
+        flags = 8;
+        break;
+    case 3:
+        flags = 0x14;
+        break;
+    case 4:
+        flags = 0x28;
+        break;
+    case 5:
+        flags = 0x44;
+        break;
+    case 6:
+        flags = 0x48;
+        break;
+    default:
+        flags = 4;
+        break;
+    }
+    if (!Unknown140) {
+        Unknown4C = reinterpret_cast<t4Matrix*>(func_00168F18(id));
+        func_00168F68(0.0f, -1.0f, frames);
+        Unknown140 = flags;
+        UnknownB4 = D_002852F8.Unknown6DC;
+        return 1;
+    } else {
+        if (++Unknown154 >= 0x15) {
+            Unknown154 = 0x14;
+            return 0;
+        }
+        Unknown154Entries[Unknown154 - 1].Unknown0 = id;
+        Unknown154Entries[Unknown154 - 1].Unknown8 = frames;
+        Unknown154Entries[Unknown154 - 1].Unknown4 = flags;
+        return 1;
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00168A48", func_001694D0__11cFE3DObject);
 #ifdef SKIP_ASM
