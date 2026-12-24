@@ -55,8 +55,6 @@ void cAirMotion::loseFocus(int next)
 
 INCLUDE_ASM("_Unknown/tu_0013E840", resolve__10cAirMotion);
 #ifdef SKIP_ASM
-// 99.1%: the same size; only where the steep-landing flag's `li` and the speed's store land around the last
-// square root differs.
 // Moves the rider one frame through the air, and lets him land, knock against something or fall.
 void cAirMotion::resolve()
 {
@@ -160,7 +158,8 @@ void cAirMotion::resolve()
                 Unknown150 *= first * -0.260324538f + 1.11358798f;
             }
             Unknown160 = ~Unknown150;
-            func_00107CB0(func_001377D0(getScoring(), 0, fakie, Unknown2A0.Vector.Z < 0.7f));
+            bool steep = Unknown2A0.Vector.Z < 0.7f;
+            func_00107CB0(func_001377D0(getScoring(), 0, fakie, steep));
             Unknown5AE0->func_0011EB78(closing);
         } else {
             tAIUnknownWipeOut wipeOut;

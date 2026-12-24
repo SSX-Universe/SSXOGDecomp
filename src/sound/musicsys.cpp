@@ -40,6 +40,7 @@ extern float D_002C552C; // the music volume scale
 
 INCLUDE_ASM("sound/musicsys", __12cMusicStreamPCcT1P8cMonitorScPfi);
 #ifdef SKIP_ASM
+#include "bxassert.h"
 // Reads the song's section of music.inf and starts the music player on its files.
 cMusicStream::cMusicStream(const char* path, const char* name, cMonitor* monitor, signed char volume, float* volControl,
                            int bank)
@@ -585,7 +586,7 @@ void cMusicSys::func_002072B0()
 
 INCLUDE_ASM("sound/musicsys", MUSIC_LoadLoopBank__9cMusicSys);
 #ifdef SKIP_ASM
-// 96.0%: retail reloads mSongInstance before it shifts the bank index; here the shift comes first.
+
 void cMusicSys::MUSIC_LoadLoopBank()
 {
     cMusicStream* stream = mSongInstance;
@@ -596,6 +597,7 @@ void cMusicSys::MUSIC_LoadLoopBank()
                 return;
             }
             int index = stream->GetRandomBank();
+            ASSERT(mSongInstance);
             char path[0x100];
             func_0025B630(path, "%s%s", mBasePath, mSongInstance->mLoopData[index]);
             ASYNCSYS_QueueLoad(path, bank, mLoopBank, sizeof(mLoopBank));
