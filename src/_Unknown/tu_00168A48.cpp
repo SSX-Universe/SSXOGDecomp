@@ -378,7 +378,7 @@ extern "C" void func_00169508(cFE3DObject* object)
         } else if (flags & 8) {
             object->Unknown144 = object->Unknown150;
         }
-        *reinterpret_cast<int*>(reinterpret_cast<char*>(&object->Unknown27C) + 4) = 1;
+        object->Unknown280 = 1;
         for (int i = 0; i < object->Unknown154; i++) {
             object->Unknown154Entries[i] = object->Unknown154Entries[i + 1];
         }
@@ -386,7 +386,7 @@ extern "C" void func_00169508(cFE3DObject* object)
             return;
         }
     }
-    *reinterpret_cast<int*>(object->Unknown27C) = 1;
+    object->Unknown27C = 1;
 }
 #endif
 

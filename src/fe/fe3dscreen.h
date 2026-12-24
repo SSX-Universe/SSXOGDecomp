@@ -616,6 +616,10 @@ public:
     void func_0016E8B0(int id, int value);
     void func_0016E920(int id, int value);
     int func_0016F160();
+    void func_0016D5D0(const int* list, int x, int y, int width, int height, int dim, float scale, float lineHeight);
+    void func_0016D9A8();
+    void func_0016E5E0(int id, const t4Vector& position);
+    void func_001701F0(int player);
 };
 
 // A menu item (vtable 0x2B1028, 6 slots, vtable pointer at 0x24, size 0x28; constructor 0x177810). The
