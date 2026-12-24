@@ -9,6 +9,7 @@
 #include "intersect/worldboarder.h"
 #include "ai/computer.h"
 #include "bxassert.h"
+#include "math/quat.h"
 #include "ui/overlaycolours.h"
 
 class cUnknown148998 {
@@ -63,10 +64,44 @@ void cBoarder::func_00112980()
 #endif
 
 INCLUDE_ASM("_Unknown/tu_00111F98", func_001129E8__8cBoarderRC8t4Vectorf);
+#ifdef SKIP_ASM
+// Turns the rider's rotation by an angle about a unit axis. The four checks are taken to be a test for a bad number.
+void cBoarder::func_001129E8(const t4Vector& axis, float angle)
+{
+    float sine;
+    float cosine;
+    func_00218128(angle * 0.5f, &sine, &cosine);
+    Unknown170 = multiply(tquat(cosine, sine * axis.Vector.X, sine * axis.Vector.Y, sine * axis.Vector.Z), Unknown170);
+    ASSERT(Unknown170.W > -1e30f && Unknown170.W < 1e30f);
+    ASSERT(Unknown170.X > -1e30f && Unknown170.X < 1e30f);
+    ASSERT(Unknown170.Y > -1e30f && Unknown170.Y < 1e30f);
+    ASSERT(Unknown170.Z > -1e30f && Unknown170.Z < 1e30f);
+    func_00112BD8();
+}
+#endif
 
-INCLUDE_ASM("_Unknown/tu_00111F98", func_00112BD8);
+INCLUDE_ASM("_Unknown/tu_00111F98", func_00112BD8__8cBoarder);
 
-INCLUDE_ASM("_Unknown/tu_00111F98", func_00113040);
+INCLUDE_ASM("_Unknown/tu_00111F98", func_00113040__8cBoarder);
+#ifdef SKIP_ASM
+// Lets the lean's value follow the turn, and leans the up vector towards the ground's normal (descriptive reading).
+void cBoarder::func_00113040()
+{
+    Unknown1D8 = Unknown214.X * 1.0173614f;
+    if (reinterpret_cast<cUnknown151980*>(Unknown6CF4)->Unknown08 == 0x50 || Unknown424 == 3 || Unknown428 == 0xB ||
+        Unknown428 == 2 || Unknown428 == 0x14 || Unknown428 == 0x15 || Unknown428 == 4 || Unknown428 == 5) {
+        Unknown244.RateSlide(0.0f, 66.666664f);
+    } else {
+        float speed = Unknown160 * 0.6944444f;
+        float target = Unknown214.X * -60.0f;
+        if (speed < 1.0f) {
+            target *= speed;
+        }
+        Unknown244.RateSlide(target, 66.666664f);
+    }
+    Unknown2C0 = !(Unknown2C0 + Unknown2A0 * 0.5f);
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00111F98", func_00113180);
 
