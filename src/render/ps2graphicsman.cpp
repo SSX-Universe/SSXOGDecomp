@@ -147,17 +147,18 @@ void cUnknown2913B0::func_001C3048()
 }
 #endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001C3160__14cUnknown2913B0i);
+INCLUDE_ASM("render/ps2graphicsman", func_001C3160);
 #ifdef SKIP_ASM
 // 97%: the mode's stride and the list pointer are in each other's registers.
-void cUnknown2913B0::func_001C3160(int index)
+// A free function: _Unknown/tu_0018BFE0 calls it by its plain name.
+extern "C" void func_001C3160(cUnknown2913B0* graphics, int index)
 {
-    ASSERT(index >= 0 && index < NumDisplayModes);
-    if (DisplayMode != index) {
-        tModeNumbers* mode = reinterpret_cast<tModeNumbers*>(&DisplayModes[index]);
-        func_001C3630(mode->Width, mode->Height, mode->FrameFormat, mode->ZFormat, 0, mode->Interlaced != 0, 0);
-        DisplayMode = index;
-        func_001C4EF0();
+    ASSERT(index >= 0 && index < graphics->NumDisplayModes);
+    if (graphics->DisplayMode != index) {
+        tModeNumbers* mode = reinterpret_cast<tModeNumbers*>(&graphics->DisplayModes[index]);
+        graphics->func_001C3630(mode->Width, mode->Height, mode->FrameFormat, mode->ZFormat, 0, mode->Interlaced != 0, 0);
+        graphics->DisplayMode = index;
+        graphics->func_001C4EF0();
     }
 }
 #endif
@@ -794,16 +795,17 @@ void cUnknown2913B0::func_001CB610()
 }
 #endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001CB670__14cUnknown2913B0);
+INCLUDE_ASM("render/ps2graphicsman", func_001CB670);
 #ifdef SKIP_ASM
 // 81%: retail steps the two pointers in another way.
-void cUnknown2913B0::func_001CB670()
+// A free function: _Unknown/tu_00186EC8 calls it by its plain name.
+extern "C" void func_001CB670(cUnknown2913B0* graphics)
 {
     for (int i = 0; i < 2; i++) {
-        Unknown14B8[0][i] = 0;
-        Unknown14B8[1][i] = 0;
-        Unknown3CD0[0][i][0] = 0;
-        Unknown3CD0[1][i][0] = 0;
+        graphics->Unknown14B8[0][i] = 0;
+        graphics->Unknown14B8[1][i] = 0;
+        graphics->Unknown3CD0[0][i][0] = 0;
+        graphics->Unknown3CD0[1][i][0] = 0;
     }
 }
 #endif

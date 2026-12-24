@@ -64,7 +64,6 @@ public:
     void func_001C5310();
     void func_001C2850(); // starts a frame
     void func_001C3048(); // makes the list of display modes
-    void func_001C3160(int mode); // changes to it
     void func_001C3630(int width, int height, int frameFormat, int zFormat, int one, int interlaced, int zero);
     int IsZFormatCompatible(int frameFormat, int zFormat);
     void func_001C3948(); // the vertical blank
@@ -87,7 +86,6 @@ public:
     void func_001CB560(int view);
     void func_001CB5F0(); // frees it
     void func_001CB610();
-    void func_001CB670();
     void func_001CB6A0(int value, float depth);
     void func_001C2EE8(); // shuts the drawing down
     // What render/unknown295e90's texture functions call; the names of the arguments are SSX 3's where known.
