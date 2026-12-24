@@ -635,3 +635,15 @@ these first when a ported function is a near-match.
      header; the rail slide and spin declare local views of their command bits.
 171. **A register swap between `this` and a pointer** is what is left in several of the largest functions (99%). The
      RTL dumps (`-da`, point 24) are the way to look at those together.
+
+## Added from the large HUD and overlay functions (2026-12-25)
+
+172. **Drawing on the overlays**: text goes through the variadic `cFont` family (`func_001A1368`, `func_001A1470`,
+     `func_001A1578`; calling them matches), wrapped text through `cUnknown19AA08`. A full-screen view is a copy of
+     the view entry, `View++`, `func_001319B0`, then `setOrtho`, under `ASSERT(View < 3)`. The colour object is
+     `D_0028AD30`; the HUD's layout table is `D_0028F6F0[D_002C512C]`.
+173. **Not re-checked line by line**: the large functions of `ui/overlayman` and `ui/hudoverlay` whose note says less
+     than about 80% were written in one or two passes. `func_001B4A78` has a float constant `check_func.py` flags
+     (0.9 in retail, 0.8 here).
+174. **Count stubs from `MATCHING.md`, not from the `.cpp`**: compiler-generated destructors have no C++ of their own
+     but match.
