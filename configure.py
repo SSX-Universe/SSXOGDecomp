@@ -54,15 +54,18 @@ VERSION_DEFINE = f"-DVERSION_{VERSION.upper()}"
 COMMON_INCLUDES = "-Iinclude -Isrc"
 
 # --- Compiler -------------------------------------------------------------------------------------------------
-# NOT CONFIRMED YET. See docs/notes/compiler_versions.md for what is known and how to settle it. Nothing is
-# compiled until the first cpp/c segment is added to the yaml, so the asm-only build doesn't need the compiler.
-CC_DIR = f"{TOOLS_DIR}/cc/ee-991111-01"
+# Settled on 2026-12-24 by matching util/menu: ee-gcc 2.9-ee-991111 with -O2 -fno-edge-lcm and its own `as`.
+# The evidence is in docs/notes/compiler_versions.md. Libraries may need other flags; none is split yet.
+CC_DIR = f"{TOOLS_DIR}/cc/ee-991111"
 CC_EXE = f"{CC_DIR}/bin/ee-gcc"
 CC_NEEDS_WINE = False
-DECOMPME_COMPILER = "ee-gcc2.9-991111-01"
-DRIVER_PATH_FLAG = f"-B{CC_DIR}/lib/gcc-lib/ee/2.9-ee-991111-01/"
+# The assembler of the decompiled code (obj/current): the compiler writes assembly and this `as` assembles it.
+AS_DIR = os.environ.get("SSXOG_AS_DIR", f"{TOOLS_DIR}/cc/ee-991111")
+EE_AS = f"{AS_DIR}/ee/bin/as -O2 -mabi=eabi"
+DECOMPME_COMPILER = "ee-gcc2.9-991111"
+DRIVER_PATH_FLAG = f"-B{CC_DIR}/lib/gcc-lib/ee/2.9-ee-991111/"
 # Default -G (8): the executable has a large .lit4 and .sdata, so game code used small data.
-COMMON_CFLAGS = f"-O2 {VERSION_DEFINE}"
+COMMON_CFLAGS = f"-O2 -fno-edge-lcm {VERSION_DEFINE}"
 # No type-info names were found in the executable, so RTTI is assumed off.
 COMMON_CXXFLAGS = "-fno-exceptions -fno-rtti"
 COMPILE_C_RULE = f"{CC_EXE} -c {COMMON_INCLUDES} {DRIVER_PATH_FLAG} {COMMON_CFLAGS} $in"
@@ -185,9 +188,9 @@ def build_stuff(linker_entries: List[LinkerEntry], objects_only=False, dual_obje
     # INCLUDE_ASM code is assembled with binutils; compiled code (the -DSKIP_ASM objects) keeps the compiler's own
     # assembler, as in SSX 3 (EE GCC's assembler pads short loops and encodes `move` its own way).
     ninja.rule("cc", description="cc $in", command=f"{COMPILE_C_RULE} $cflags -S -o $out.s && {gas} $out.s -o $out && {strip}")
-    ninja.rule("cc_ee_as", description="cc $in", command=f"{COMPILE_C_RULE} $cflags -o $out && {strip}")
+    ninja.rule("cc_ee_as", description="cc $in", command=f"{COMPILE_C_RULE} $cflags -S -o $out.s && {EE_AS} -o $out $out.s && {strip}")
     ninja.rule("cpp", description="cpp $in", command=f"{COMPILE_CXX_RULE} $cflags -S -o $out.s && {gas} $out.s -o $out && {strip}")
-    ninja.rule("cpp_ee_as", description="cpp $in", command=f"{COMPILE_CXX_RULE} $cflags -o $out && {strip}")
+    ninja.rule("cpp_ee_as", description="cpp $in", command=f"{COMPILE_CXX_RULE} $cflags -S -o $out.s && {EE_AS} -o $out $out.s && {strip}")
     ninja.rule("ld", description="link $out", command=f"{cross}ld {ld_args}")
     ninja.rule("copy", description="copy $out", command="cp $in $out")
     ninja.rule("elf", description="elf $out", command=f"{cross}objcopy $in $out -O binary")

@@ -32,8 +32,8 @@ script, a doc section, a process), port it; don't design a new one. Read SSX 3's
 
 ## What was not checked
 
-- **The compiler and its flags** are a starting guess. No function has been decompiled, so nothing proves
-  them. See [notes/compiler_versions.md](notes/compiler_versions.md).
+- **The compiler and its flags** were a starting guess on that date. They were settled on 2026-12-24
+  ([notes/compiler_versions.md](notes/compiler_versions.md)); libraries are still unchecked.
 - **The copied scripts have not been run here.** They assume things about SSX 3 (the yaml layout, `$gp`
   value, `.lit4` handling, unit names). Fix them the first time each is used.
 - `scripts/setup.sh` was written but not run; the compiler in `tools/cc/` on the owner's machine was copied
@@ -64,7 +64,9 @@ script, a doc section, a process), port it; don't design a new one. Read SSX 3's
 
 ## First jobs, in order
 
-1. **Settle the compiler** ([notes/compiler_versions.md](notes/compiler_versions.md)).
+1. **Settle the compiler** ([notes/compiler_versions.md](notes/compiler_versions.md)). *Done 2026-12-24 for
+   game code: `ee-gcc 2.9-ee-991111`, `-O2 -fno-edge-lcm`. The first unit, `util/menu`, is split and
+   ported from Tricky's source; see "State on 2026-12-24" below.*
 2. **Mark the prebuilt libraries.** Find `crt0`, the Sony SDK objects, libc and libgcc in `.text` and give
    them named `asm` segments (`sce/libkernl/...`, `libc/...`, `libgcc/...`), as in SSX 3's yaml. They stay
    assembly, and the progress figures leave them out.
@@ -97,3 +99,27 @@ script, a doc section, a process), port it; don't design a new one. Read SSX 3's
 - **GitHub.** The repository exists only locally. The name used in the docs is `GlitcherOG/SSXOGDecomp`.
 - **Licence.** None was added. SSX 3 has no licence file; the Tricky repository got GPL-3.0.
 - **Other versions.** The PAL executable (`SLES_500.30`) is in `disc_pal/`. SSX 3 added its PAL builds after NTSC-U, with `--version`; the same is assumed here. No Japanese or other build has been looked for.
+
+## State on 2026-12-24
+
+- **One unit is split: `util/menu`** (0x18DBD0-0x193428, 187 functions). Its C++ is SSX Tricky's
+  `src/util/menu.cpp` (Tricky decomp commit 14b0829) carried over by `scripts/port_tricky_unit.py`; 95 of
+  the 142 functions that have C++ match. Each of the other 47 is marked
+  `// NN%: SSX Tricky's source, not yet checked against this game's assembly.` and still needs real work:
+  the games differ there (for example `cMenu::preRender` here calls a global graphics object directly where
+  Tricky goes through a virtual of `cPS2GraphicsMan`).
+- **The headers that came with it** (`include/*.h`, `src/{_Unknown,bx,input,math,object,render,ui}/*.h`,
+  `src/util/menu.h`) are Tricky's, each with a banner saying so. Their layouts, and names with a Tricky
+  address in them (`tu_00196128`, `cUnknown337FE8`, `D_00337C58`, `func_001E94xx`), are **not** this game's.
+  Check a class against this game's code before relying on it, and rename as units are split.
+- **New tools**: `scripts/match_tricky.py` (pairs this game's functions with Tricky's by masked code, writes
+  `docs/evidence/og_vs_tricky_exact.tsv`: 538 pairs, 394 with a Tricky name), `scripts/port_tricky_unit.py`
+  (ports a Tricky unit onto a split unit here) and `scripts/names_from_diffs.py` (names callees and data from
+  the diff of a near-match). Usage is at the top of each.
+- **Next units by Tricky overlap** (pairs in the tsv, this game's address range): `object/railmannode` 42
+  (0x1269B0-0x12F090), `bx/bxobjnode` 26 (0x185FD0-0x186DD8), `object/counternode` 21 (0x122180-0x122CA0),
+  `util/huffwrite` 7 (0x2144F0-0x216038), `util/huffread` 5 (0x214260-0x2144D0). Tricky's unnamed unit
+  `bx/text_002FB538` has 81 pairs but no source yet.
+- **Traps met**: splat only writes the asm of a function that has an `INCLUDE_ASM` line, so a lost stub shows
+  up as an undefined `func_...` at link time; after naming a symbol, rename its stub too and rebuild with
+  `configure.py -c`. `symbol_addrs.txt` tags must be bare words (`tricky`), not `from:tricky`.

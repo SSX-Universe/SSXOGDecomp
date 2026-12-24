@@ -14,7 +14,7 @@ names that aren't known yet, so that guesses look like the rest of the code.
 - **This is the oldest code in the series.** SSX 3's guide notes that older code uses `t` for enums and plain
   PascalCase members, and newer code `e`, `m_` and `b` prefixes. Expect the older styles here, and expect
   classes that were renamed later: for a name that differs between Tricky and SSX 3, Tricky's is the nearer.
-- **Names taken from a later game** get a `from:tricky` or `from:ssx3` tag in `config/symbol_addrs.txt`
+- **Names taken from a later game** get a `tricky` or `ssx3` tag in `config/symbol_addrs.txt`
   (see name_sources.md), next to SSX 3's `descriptive` tag.
 - **The "PSP to PS2" class-name rule** applies only through a chain of matches (this game to Tricky or SSX 3
   to the PSP build); say so in the comment.
@@ -23,9 +23,9 @@ names that aren't known yet, so that guesses look like the rest of the code.
   rule applies once the file is created here; create it the way SSX 3 has it.
 - Rulings dated in the text ("manager ruling, 2026-12-04") were made for SSX 3. They hold here until this
   project's own evidence says otherwise; record any change in this section.
-- The compiler isn't confirmed yet ([notes/compiler_versions.md](notes/compiler_versions.md)), so the
-  compiler-specific rules (`#pragma interface`, float constant folding, implicit destructors) are expected to
-  hold but haven't been seen to.
+- The compiler is settled ([notes/compiler_versions.md](notes/compiler_versions.md)). `#pragma interface`
+  and implicit destructors behave as in SSX 3 (seen in util/menu); float constant folding hasn't been
+  checked.
 
 ## Files
 

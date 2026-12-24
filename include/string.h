@@ -1,0 +1,26 @@
+// From the SSX Tricky decomp (GlitcherOG/SSXTrickyDecomp, commit 14b0829, 2026-12-24), copied so that
+// util/menu compiles. Layouts, offsets and placeholder names (func_<addr>, D_<addr>, tu_<addr>,
+// Unknown<addr>) are Tricky's: only what a matching function of this game uses has been checked here.
+#ifndef STRING_H
+#define STRING_H
+
+// The C library's string functions, under the names the executable's symbols give them (plain C).
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+int stricmp_(const char* a, const char* b);
+char* func_002FD7F0(const char* haystack, const char* needle); // strstr
+int libc__strcmp(const char* a, const char* b);
+char* libc__strcat(char* dest, const char* src);
+char* libc__strcpy_newlib_(char* dest, const char* src);
+void MEM_copy(void* dest, const void* src, unsigned int size); // EA realcore (memcopy), used as memcpy
+char* strncpy(char* dest, const char* src, unsigned int size);
+void MEM_fill(void* dest, unsigned int value, int size); // EA realcore (memfill), used as memset
+void* memset(void* dest, int value, unsigned int size);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif /* STRING_H */

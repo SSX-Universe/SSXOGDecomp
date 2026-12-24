@@ -158,6 +158,7 @@ Before finishing a batch: `scripts/verify_build.sh` must print `IDENTICAL`.
 - **`-fno-exceptions`** is required in SSX 3: without it every C++ object grows a frame table.
 - **Float constants and string literals** aren't compared by objdiff. `check_func.py` and `check_strings.py`
   compare them; write the natural expression (`180.0f / kPi`) and check its bits.
-- **Compiler flags are not confirmed yet** ([notes/compiler_versions.md](notes/compiler_versions.md)). Until
-  they are, a near-match may be a flag problem and not a source problem: settle the flags on a handful of
-  simple functions before spending time on hard ones.
+- **Compiler flags are settled for game code** ([notes/compiler_versions.md](notes/compiler_versions.md)),
+  not for libraries: in library code a near-match may still be a flag problem and not a source problem.
+- **Code ported from SSX Tricky** is marked `// NN%: SSX Tricky's source, not yet checked against this game's
+  assembly.` Treat it as a draft: read this game's assembly, fix the C++, and remove the comment at `MATCH`.

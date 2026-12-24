@@ -1,7 +1,16 @@
 # Compiler and flags: what is known
 
-**Nothing here is confirmed by a matching function yet.** `configure.py` holds a starting guess so the C++
-build path works; settle it before decompiling in earnest.
+**Settled on 2026-12-24 by matching functions**, as far as the game's own C++ goes:
+
+| | |
+|---|---|
+| Compiler | Sony `ee-gcc 2.9-ee-991111` (decomp.me's `ee-gcc2.9-991111`), native Linux, no wine |
+| Assembler | the same build's `as` (`tools/cc/ee-991111/ee/bin/as -O2 -mabi=eabi`) |
+| C flags | `-O2 -fno-edge-lcm`, default `-G8` |
+| C++ flags | the same plus `-fno-exceptions -fno-rtti` |
+
+`configure.py` and `scripts/setup.sh` use this. It is what behaves like the original; whether EA passed
+`-fno-edge-lcm` or had a build without that pass can't be told from the output.
 
 ## Evidence from the executable (checked 2026-12-19)
 
@@ -11,33 +20,69 @@ build path works; settle it before decompiling in earnest.
 - **GCC 2.x vtables.** The data sections hold about 2,700 vtable entries of the 8-byte
   `{short delta, short index, function}` form GCC 2.x uses.
 - **Small data is used.** `.lit4` is 0x2F78 bytes (about 3,000 float constants) and `.sdata` 0x1BD8 bytes, so
-  game code was compiled with the default `-G8`, reaching floats and small globals through `$gp`.
-  SSX Tricky's decomp builds with `-G0`; that does not carry over.
-- **No type-info names.** No GCC type-name strings were found, so the starting flags use `-fno-rtti`.
-  (Tricky has type-info functions; this game appears not to.)
-- **No `.gcc_except_table`**, so `-fno-exceptions`, as in SSX 3.
+  game code was compiled with the default `-G8`, reaching floats and small globals through `$gp`
+  (`$gp` = 0x002C8FF0). SSX Tricky's decomp builds with `-G0`; that does not carry over.
+- **No type-info names** and **no `.gcc_except_table`**: `-fno-rtti -fno-exceptions`.
 
-## Starting configuration
+## Evidence from matching (2026-12-24)
 
-| | |
+### Instruction statistics of the retail `.text`
+
+| Check | Count | Meaning |
+|---|---|---|
+| `div.s` after two `nop`s | 10 of 586 (107 sit in a delay slot) | not `991111-01`, whose compiler always writes the two-`nop` form |
+| `move` encoding | all 26,890 are `daddu` | EE GCC's assembler, as in SSX 3 |
+| `$ra` saved with | `sd` 3,503 times, `sq` once | no 128-bit register saves |
+| `mtc1` followed by `nop` | 1,778 of 5,522 | |
+| `c.cond.s` followed by `nop` | 2,621 of 2,919 | |
+
+### Fourteen small functions written from SSX 3's source
+
+Compared with the retail bytes under each compiler (compilers from the SSX Tricky decomp's `tools/cc`):
+
+| Compiler and flags | Match |
 |---|---|
-| Compiler | `ee-gcc2.9-991111-01` from decomp.me (the one the SSX Tricky decomp uses), native Linux, no wine |
-| C flags | `-O2` |
-| C++ flags | `-O2 -fno-exceptions -fno-rtti` |
+| `990721 -O2` | 13 of 14 |
+| `991111`, `991111-01`, `991111b` `-O2` | 12 of 14 |
+| any of them with `-G0` | two more fail (`$gp`-relative globals), so the default `-G8` is right |
+| `-O1` | 4 of 14 |
+| `-O3`, `-fforce-addr`, `-fomit-frame-pointer` added to `-O2` | no change |
 
-The Tricky decomp's flags are `-O2 -G0 -fno-edge-lcm -fomit-frame-pointer`; try `-fno-edge-lcm` and
-`-fomit-frame-pointer` here too.
+`reset__14cSplashManager` (0x118CF0) fails under every one: the stores come out in another order. Not solved.
 
-## How to settle it
+### util/menu, 127 functions ported from SSX Tricky's source
 
-1. Split a file of small, self-contained functions (accessors, a maths helper).
-2. Write the obvious C++ and compare under each candidate on decomp.me: `ee-gcc2.9-991111`,
-   `ee-gcc2.9-991111a`, `ee-gcc2.9-991111-01`, and `ee-gcc2.96` in case a later compiler was used.
-3. Check the things SSX 3 found to be compiler-specific: how `move` is encoded (`daddu` vs `addu`/`or`),
-   short-loop padding, `$ra` saved with `sd` or `sq`, branch-likely use.
-4. Record the result here, with the functions that prove it, and update `configure.py` and
-   `scripts/setup.sh`.
+Matches before any external symbol was named (so the sets compare fairly):
 
-EA's libraries may have been built with other flags or another compiler build than the game (in SSX 3 most
-are `-G0` and one uses an older compiler). Expect per-library flags; SSX 3's `configure.py` shows how they
-are attached to units.
+| Compiler (`cc1plus`) | Flags | Assembler | Match |
+|---|---|---|---|
+| `990721` | `-O2` | own | 72 |
+| `990721` | `-O2` | `991111` | 72 (same set) |
+| `990721` | `-O2` | `991111-01` | 70 |
+| `991111` | `-O2` | own | 69 |
+| `991111-01` | `-O2` | own | 69 |
+| **`991111`** | **`-O2 -fno-edge-lcm`** | **`991111`** | **76** |
+| `991111-01` | `-O2 -fno-edge-lcm` | `991111` | 74 |
+| `991111-01` | `-O2 -fno-edge-lcm` | own | 73 |
+
+The winning set contains every function `990721` matches, plus `__15cExpandMenuItem`,
+`__15cExpandMenuItemiP9cMenuItem`, `input__12cIntMenuItem` and
+`setEnumTagsNullTerm__13cEnumMenuItemPC11tCFMEnumTag`. Why each loses:
+
+- **`990721`** has no `-fno-edge-lcm` and writes short loops as `bnel` with the first instruction copied
+  into the delay slot; retail has the `991111` form (a plain branch, padded with `nop`s by the assembler).
+- **`991111` without `-fno-edge-lcm`** moves loop-invariant loads differently from retail (the extra miss of
+  the fourteen-function test, `setMinMax__12cIntMenuItemii`, is this).
+- **`991111-01`** writes `div.s` with two `nop`s before it, and its `as` pads differently.
+
+To repeat a row: set `CC_DIR` and the flags in `configure.py`, pick the assembler with
+`SSXOG_AS_DIR=<compiler dir>`, run `python3 configure.py -c -a` and `scripts/check_func.py --unit util/menu`.
+
+## Not checked
+
+- **`ee-gcc2.9-991111b`** (SN's Windows build, needs wine) on util/menu. It tied with `991111` on the
+  fourteen functions.
+- **Libraries.** EA's libraries and Sony's may have other flags or another compiler (in SSX 3 most are `-G0`
+  and one uses an older compiler). Expect per-library flags; SSX 3's `configure.py` shows how they are
+  attached to units. Nothing here has been tried on library code.
+- **`-fforce-addr`**, which SSX 3 uses: no effect on the fourteen functions, not tried on util/menu.

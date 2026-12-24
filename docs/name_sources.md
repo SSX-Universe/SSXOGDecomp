@@ -30,6 +30,11 @@ then Ghidra's BSim). One row per matched pair: `target_addr`, `target_insns`, `r
   more instructions matched an SSX 3 function (17.7%); 296 are high-confidence, and 266 of the SSX 3 sides had
   a real name on that date (120 high-confidence). SSX 3 has gained many names since: **re-run the matcher
   before using the list** (steps are in the Ghidra server's `analysis\crossgame\README.md`).
+- `og_vs_tricky_exact.tsv`: made on 2026-12-24 by `scripts/match_tricky.py` from the two executables and the
+  Tricky decomp's symbol files and yaml (no Ghidra). Columns `og_addr`, `insns`, `tricky_addr`, `tricky_name`,
+  `tricky_unit`, `tier`. Tier `exact` is identical code with addresses masked, six or more instructions,
+  unique on both sides (397 pairs); `neighbour` is a function between two exact pairs in the same order on
+  both sides (141). 394 pairs carry a Tricky name. Re-run it as Tricky gains names.
 - `tricky_vs_og_matches.tsv`: target = SSX Tricky, ref = this game (the file is named target-first). 1,052
   pairs, made without BSim. Tricky matches this game at 15.9%, against 9.8% for SSX 3.
 
@@ -45,7 +50,7 @@ evidence; a descriptive name only once the code shows the purpose, marked `// de
 on a match (not from this executable) gets the game in its comment, so it can be re-checked:
 
 ```
-update__6cRider = 0x00123456; // type:func from:tricky
+update__6cRider = 0x00123456; // type:func tricky
 ```
 
 Remember that names changed between games. A class Tricky calls one thing may have been renamed by SSX 3;

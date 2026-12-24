@@ -1,14 +1,14 @@
 #!/bin/bash
 # Makes the disc directory and downloads the compiler into tools/cc/.
-# The compiler is the starting guess of docs/notes/compiler_versions.md: Sony ee-gcc 2.9-991111-01 as decomp.me
-# publishes it (the build the SSX Tricky decomp uses). It is a native Linux binary, so no wine is needed.
+# The compiler is the one docs/notes/compiler_versions.md settles on: Sony ee-gcc 2.9-991111 as decomp.me
+# publishes it. It is a native Linux binary, so no wine is needed.
 set -e
 
 TOP=$(cd "$(dirname "$0")/.."; pwd)
-CC_VERSION="ee-gcc2.9-991111-01"
+CC_VERSION="ee-gcc2.9-991111"
 CC_URL="https://github.com/decompme/compilers/releases/download/compilers/${CC_VERSION}.tar.xz"
-CC_SHA256="ed684fd98f89d36b0121caab311052089103e3b36241fcef4338cc9ea41c75b8"
-DEST="$TOP/tools/cc/ee-991111-01"
+CC_SHA256="99cb5db603cd985b50fc6851157020ad69489f2227309ccf825bd43ac7bc19dd"
+DEST="$TOP/tools/cc/ee-991111"
 
 echo "Making disc directory"
 mkdir -p "$TOP/disc"

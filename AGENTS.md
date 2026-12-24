@@ -85,7 +85,7 @@ Either way the `INCLUDE_ASM` line stays, so the linked build keeps matching.
 
 ## Roadmap
 
-1. Settle the compiler and flags ([docs/notes/compiler_versions.md](docs/notes/compiler_versions.md)).
+1. Settle the compiler and flags ([docs/notes/compiler_versions.md](docs/notes/compiler_versions.md)). Done for game code, 2026-12-24.
 2. Split `.text` into translation units and mark the prebuilt libraries (Sony SDK, libc, libgcc) as `asm`.
 3. Port the SSX 3 tooling this needs: `matching_report.py` (MATCHING.md and the progress graphic), the task
    server, the naming scripts.
