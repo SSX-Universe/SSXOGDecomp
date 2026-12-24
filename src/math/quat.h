@@ -10,7 +10,7 @@
 #include "math/vector.h"
 
 float func_00250D60(float angle); // the sine
-void func_00250C10(float angle, float* sine, float* cosine);
+void func_00218128(float angle, float* sine, float* cosine);
 t3Vector func_00102F80(const t3Vector& v, float scale);
 
 // tquat itself is in math/vector.h, before the empty constructors; see there.
@@ -143,7 +143,7 @@ inline void tquat::rotate(const t4Vector& axis, float angle)
 {
     float sine;
     float cosine;
-    func_00250C10(angle * 0.5f, &sine, &cosine);
+    func_00218128(angle * 0.5f, &sine, &cosine);
     tquat rotation(cosine, sine * axis.Vector.X, sine * axis.Vector.Y, sine * axis.Vector.Z);
     *this = func_00102E80(*this, rotation);
 }
@@ -151,7 +151,7 @@ inline void tquat::prerotate(const t4Vector& axis, float angle)
 {
     float sine;
     float cosine;
-    func_00250C10(angle * 0.5f, &sine, &cosine);
+    func_00218128(angle * 0.5f, &sine, &cosine);
     *this = func_00102E80(tquat(cosine, sine * axis.Vector.X, sine * axis.Vector.Y, sine * axis.Vector.Z), *this);
 }
 inline t3Vector tquat::xform(const t3Vector& v) const

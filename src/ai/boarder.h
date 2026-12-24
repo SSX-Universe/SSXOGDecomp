@@ -148,7 +148,7 @@ public:
     void func_0010AEC0(float value);
     void func_0011E608(int points);
     cBxCamera* func_0011CA88();
-    void func_0011CAE8(const t4Vector& position, const t4Vector& vector, int flag, float value, float arg);
+    void func_00109448(const t4Vector& position, const t4Vector& vector, int flag, float value, float arg);
     int func_0011D998();
     int func_0011D9E0();
     bool func_0011F488();
