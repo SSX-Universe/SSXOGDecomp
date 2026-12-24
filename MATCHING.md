@@ -10,9 +10,9 @@ Written on 2026-12-24 from `scripts/check_func.py --unit <unit>` for each unit. 
 | Full link | byte-identical |
 | Compiler | `ee-gcc 2.9-ee-991111`, `-O2 -fno-edge-lcm` ([evidence](docs/notes/compiler_versions.md)) |
 | Functions | about 4,800 (the Ghidra server's count; splat labels 6,594 starts, which over-splits) |
-| Split into source files | 724, in 15 units |
-| With C++ | 699 |
-| Matching | 645 |
+| Split into source files | 775, in 19 units |
+| With C++ | 750 |
+| Matching | 696 |
 
 | Unit | Functions | With C++ | Matching |
 |---|---|---|---|
@@ -23,10 +23,14 @@ Written on 2026-12-24 from `scripts/check_func.py --unit <unit>` for each unit. 
 | `util/menu` | 187 | 189 | 187 |
 | `path/basepath` | 22 | 22 | 22 |
 | `_Unknown/tu_0019CC48` | 49 | 45 | 32 |
+| `_Unknown/tu_001CF490` | 9 | 9 | 9 |
 | `_Unknown/tu_001DC530` | 26 | 26 | 25 |
 | `sound/fileparser` | 19 | 19 | 19 |
 | `sound/monitor` | 23 | 23 | 22 |
 | `intersect/riderspheretree` | 20 | 20 | 20 |
+| `intersect/tree` | 28 | 28 | 28 |
+| `intersect/treedef` | 4 | 4 | 4 |
+| `bx/bxutil` | 10 | 10 | 10 |
 | `util/huffread` | 6 | 6 | 5 |
 | `util/huffwrite` | 13 | 13 | 13 |
 | `bx/asyncbigfile` | 41 | 41 | 39 |

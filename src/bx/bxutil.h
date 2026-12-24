@@ -17,19 +17,19 @@ public:
     void seed(unsigned int seed);
     unsigned int random();
     // Save the state to a replay frame and restore it.
-    void func_002401B0(cBxReplayFrame* data);
-    void func_002401C8(cBxReplayFrame* data);
+    void func_00213410(cBxReplayFrame* data);
+    void func_00213428(cBxReplayFrame* data);
 
     /* 0x00 */ unsigned int Seed[6];
 };
 
 extern cRandom BXrandom; // 0x00345E58
-extern cRandom D_00345E70; // SSX 3's AIrandom
+extern cRandom D_002985B8; // SSX 3's AIrandom
 
 void BXsrand(unsigned int seed);
 unsigned int BXrand();
-void func_0023D4C8(unsigned int seed); // seeds the AI stream
-unsigned int func_0023D4D8(); // SSX 3's _AIrand
+void func_002109D0(unsigned int seed); // seeds the AI stream
+unsigned int func_002109E0(); // SSX 3's _AIrand
 float AIfrand(float lo, float hi);
 float AIrangernd(float c, float r);
 // Save the AI stream's state to a replay frame and restore it.

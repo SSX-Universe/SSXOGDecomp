@@ -148,3 +148,18 @@ these first when a ported function is a near-match.
 45. **Open: 0x1243D0-0x124E00** (four functions, `cRollerNode`'s two constructors among them) has no tail
     inlines before `object/railmannode`'s first function, so it probably belongs to that file; it is still
     plain asm.
+
+## Added from intersect/tree, intersect/treedef, bx/bxutil and cPS2IntC (2026-12-24)
+
+46. **The sphere-tree code's assertion is a real call**, `func_0020DCF8(bool)` (empty, in the unsplit
+    bxSphereTree unit at 0x20D720-0x20E450), as Tricky's `func_002391C8` is. `ASSERT` from `bxassert.h` is wrong
+    in those units.
+47. **`func_00210AD8` is a memory dump, not Tricky's empty `debug_printf`** (paired wrongly by order); this
+    game's printf is `func_0018AC08`. `src/ai/ai.h` and `src/render/bxps2tex.h` still declare `debug_printf`.
+48. **Hand-written assembly stays assembly in the source**: the FPU save/restore functions of `cPS2IntC`
+    (`func_001CF5B0`, `func_001CF740`) and `EE_SYNC`/`EE_EI` use inline asm from `include/eeasm.h`, as Tricky
+    and SSX 3 do. That is the only accepted use of inline asm besides the vector copy.
+49. **Reading shapes**: a trailing `b` over one `ld ra` before the epilogue means
+    `if (hit) { ...; return true; } return false;`; a pure s-register swap was fixed by writing `run - 1` twice
+    instead of `run--`. Globals a unit defines sit in `.data` in definition order, and the static initialiser
+    takes its name from the first one defined.
