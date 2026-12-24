@@ -73,7 +73,6 @@ static inline const tAIUnknown24* getSurface(const cAIUnknown24* table, int surf
     ASSERT(static_cast<unsigned int>(surface) < 0x12);
     return &table->Unknown000[surface];
 }
-extern int D_0031D310; // the spheres to test while he gets up
 tquat func_00217F58(const tquat& from, const tquat& to, float amount);
 void func_0010F4D8(cBoarder* rider) asm("func_0010F4D8");
 int func_00110940(cBoarder* rider) asm("func_00110940");
@@ -110,6 +109,16 @@ struct tWipeOutContact {
     int Stype;
     tInstanceId Inst;
 };
+
+extern int D_0031D310;
+// Descriptive name: surfaces 6, 9 and 10 can't be got up on.
+static inline bool isSafeSurface(int type)
+{
+    return type != 6 && type != 9 && type != 0xA;
+}
+
+// Descriptive name.
+static inline bool isClipType(int clip, int type) { return D_002AC2C0[clip].Unknown04 == type; }
 
 struct tWipeOutHit {
     t4Vector Pos;
@@ -152,41 +161,39 @@ void cWipeOutMotion::gainFocus(int previous)
 #endif
 
 INCLUDE_ASM("_Unknown/tu_00141778", resolve__14cWipeOutMotion);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-extern unsigned int D_0031D310; // the spheres to test while he gets up
-
-// Descriptive name: cBoarder::func_0010DB30 in line.
-static inline bool isSafeSurface(int type) { return type != 6 && type != 10; }
-
+#ifdef SKIP_ASM
+// 99.3% (4 bytes long): retail keeps `this` in s0 and the clip's id in s1, ours the other way round, and the address
+// of `side` in a register differs.
 // Lets the rider fall, or slide on his back or belly, until he can get up.
 void cWipeOutMotion::resolve()
 {
     float time = Unknown12C * (1.0f / 60.0f);
-    Unknown0C += time;
-    int animation = Unknown46C0.func_001512F0(0);
-    if (animation == 0x2DC || animation == 0x2DD) {
-        Unknown10 += time;
-        const tAIUnknown24* surface = &D_00337C58->Unknown730->Unknown24->Unknown000[Unknown290];
+    int animation = reinterpret_cast<cUnknown151980*>(Unknown6CF4)->Unknown08;
+    cWipeoutMotionState::Unknown0C += time;
+    if (animation == 0x79 || animation == 0x7A) {
+        cWipeoutMotionState::Unknown10 += time;
+        const tAIUnknown24* surface = getSurface(D_002852F8.getGame()->Unknown24, Unknown290);
         float along = Unknown2A0.Vector.Z * surface->Unknown00;
         t4Vector accel(Unknown2A0.Vector.X * along, Unknown2A0.Vector.Y * along, along - surface->Unknown00, 0.0f);
         Unknown140 += Unknown150 * (1.0f / 60.0f);
         Unknown150 += accel * (1.0f / 60.0f);
         Unknown150 *= 0.98333335f;
         float offset = bracket(-8.333333f, Unknown1BC + Unknown294, 8.333333f);
-        Unknown140 -= offset * Unknown2A0;
+        Unknown140 -= Unknown2A0 * offset;
         Unknown1BC -= offset;
         Unknown150 -= Unknown2A0 * (Unknown150 * Unknown2A0);
+        Unknown160 = ~Unknown150;
         if (!func_001450F8() || Unknown2A0.Vector.Z < 0.3f || !isSafeSurface(Unknown290)) {
-            Unknown46C0.func_001514E0(0x2DE, 0, 5);
+            func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x7B, 0, 5);
             WipeOut.Unknown00 = Unknown140;
             WipeOut.Unknown10 = Unknown2A0;
             WipeOut.Velocity = Unknown2A0;
-            WipeOut.Unknown30 = ~Unknown150;
+            WipeOut.Unknown30 = Unknown160;
             func_00142F28();
         }
         t4Vector side = Unknown2A0 % Unknown180;
-        if (animation == 0x2DD) {
-            side = -1.0f * side;
+        if (animation == 0x7A) {
+            side = -side;
         }
         float sine = ~side;
         if (sine > 0.00001f) {
@@ -194,143 +201,147 @@ void cWipeOutMotion::resolve()
             if (sine > 0.99999f) {
                 sine = 0.99999f;
             }
-            float angle = -EA::Math::fASin(sine) * (1.0f / 12.0f);
-            func_00128E90(side, angle);
+            func_001129E8(side, -EA::Math::fASin(sine) * (1.0f / 12.0f));
         }
-        float slow = Unknown10 * 694.4444f + 833.3333f;
-        slow = slow > 2222.2222f ? 2222.2222f : slow;
-        if (sine < 0.1f && ~Unknown150 < slow && EA::Math::fAbs(Unknown180 * Unknown2A0) > 0.9f && func_00128AE8()) {
+        float slow = cWipeoutMotionState::Unknown10 * 694.4444f + 833.3333f;
+        slow = 2222.2222f < slow ? 2222.2222f : slow;
+        if (sine < 0.1f && Unknown160 < slow && EA::Math::fAbs(Unknown180 * Unknown2A0) > 0.9f && func_001125E8()) {
             func_001446B8();
-        } else {
-            Unknown470.sphMask = D_0031D310;
-            func_00125088();
-            func_00126250();
-            Unknown470.sphMask = 0xFFFFFFFF;
-        }
-        return;
-    }
-    bool damped = true;
-    t4Vector push;
-    float height = (Unknown294 + 10.0f) * 0.5f * (Unknown2A0.Vector.Z < 0.0f ? 0.0f : Unknown2A0.Vector.Z);
-    if (height <= 0.0f) {
-        height = 0.0f;
-    } else {
-        push = height * Unknown2A0;
-        func_001267A0(push);
-    }
-    tIntersectInfo info;
-    func_001430F8(time, &info);
-    if (height > 0.0f) {
-        func_001267A0(-1.0f * push);
-    }
-    bool grounded = func_001450F8();
-    Unknown2E0 = info.HitType;
-    if (info.HitType != tUnknown2E0_3) {
-        if (!grounded || info.Inorm.Vector.Z > Unknown2A0.Vector.Z) {
-            Unknown2A0 = info.Inorm;
-        }
-        if (info.HitType == tUnknown2E0_0 || info.HitType == tUnknown2E0_2) {
-            Unknown290 = info.Stype;
-        } else {
-            Unknown290 = 10;
-        }
-        if ((Unknown10 == 0.0f && animation == 0x2DF) || animation == 0x2DE || animation == 0x2E0) {
-            func_00144DF0();
-            Unknown57B0.func_00123F00();
-        }
-        Unknown08 = 0.0f;
-        Unknown10 += time;
-    } else {
-        if (Unknown08 > 0.1f) {
-            if (animation == 0x2DF) {
-                Unknown46C0.func_001514E0(0x2E0, 0, 5);
-                Unknown57B0.func_00123B10();
-            } else {
-                Unknown57B0.func_00123EC8();
-            }
-            if (Unknown57B0.getUnknown08() > 0.1f && isSafeSurface(Unknown57B0.getUnknown40())) {
-                const t4Vector& landing = Unknown57B0.Unknown20;
-                const t4Vector& normal = Unknown57B0.Unknown30;
-                float facing = Unknown1A0 * normal;
-                if (EA::Math::fAbs(Unknown14) < 0.5f && EA::Math::fAbs(cWipeoutMotionState::Unknown18) < 0.5f) {
-                    t4Vector ahead = !(landing - landing * normal * normal);
-                    float turn = Unknown180 * ahead;
-                    t4Vector torque = time * 250951.34f * Unknown70.getM() * (Unknown1A0 % normal);
-                    if (turn > 0.0f) {
-                        torque += time * 125475.67f * Unknown70.getM() * (Unknown180 % ahead);
-                    } else {
-                        torque += time * -125475.67f * Unknown70.getM() * (Unknown180 % ahead);
-                    }
-                    Unknown70.setL((1.0f - time * 3.3475056f) * Unknown70.getL() + torque);
-                    damped = false;
-                    float spin = ~Unknown70.getW();
-                    if (facing > 0.9f && spin < 4.0f) {
-                        Unknown1F0.clear();
-                        Unknown46C0.func_001514E0(0x224, 0, 5);
-                        func_0011F610(1);
-                        func_0011F608(0xD);
-                        return;
-                    }
-                }
-            }
-            Unknown10 = 0.0f;
-        } else if (!grounded) {
-            Unknown10 = 0.0f;
-        } else {
-            Unknown2E0 = tUnknown2E0_0;
-            Unknown10 += time;
-        }
-        Unknown08 += time;
-    }
-    if (grounded && Unknown10 > 0.25f && isSafeSurface(Unknown290)) {
-        float up = Unknown180 * Unknown2A0;
-        D_00343050->WipeoutSlideStart(this);
-        if (Unknown2A0.Vector.Z > 0.34906584f) {
-            if (up > 0.75f) {
-                Unknown46C0.func_001514E0(0x2DC, 0, 5);
-            } else if (up < -0.75f) {
-                Unknown46C0.func_001514E0(0x2DD, 0, 5);
-            } else {
-                t4Vector torque = Unknown180 % Unknown2A0;
-                torque *= time * (up < 0.0f ? -400000.0f : 400000.0f) * Unknown70.getM();
-                Unknown70.setL(Unknown70.getL() + torque);
-            }
-        }
-    }
-    if (Unknown0C > 0.5f && Unknown10 > 0.1f && isSafeSurface(Unknown290) && ~Unknown70.getW() < 7.0f
-        && Unknown2A0.Vector.Z > 0.34906584f) {
-        t4Vector toPath = !(Unknown360 - Unknown140);
-        if (EA::Math::fAbs(toPath * Unknown180) > 0.8f && Unknown1A0 * Unknown2A0 > 0.85f && func_00128AE8()
-            && isSafeSurface(Unknown290)) {
-            if (Unknown46C0.func_0015EEC0(0) == 0x11) {
-                Unknown46C0.func_001514E0(0x250, 0, 5);
-            } else {
-                Unknown46C0.func_001514E0(0x251, 0, 5);
-            }
-            func_0011F610(2);
-            func_0011F608(3);
             return;
         }
-    }
-    t4Vector torque = time * 75285.4f * Unknown70.getM() * Unknown14 * Unknown190;
-    torque += time * -125475.67f * Unknown70.getM() * cWipeoutMotionState::Unknown18 * Unknown180;
-    if (damped) {
-        Unknown70.setL((1.0f - time * 3.3475056f) * Unknown70.getL() + torque);
+        Unknown470.setSphMask(D_0031D310);
+        func_0010F4D8(this);
+        func_00110940(this);
+        Unknown470.setSphMask(0xFFFFFFFF);
     } else {
-        Unknown70.setL(Unknown70.getL() + torque);
-    }
-    if (Unknown10 >= 3.0f || Unknown0C > 7.0f) {
-        if (Unknown418 >= 0) {
-            if (Unknown180 * Unknown2A0 > 0.0f) {
-                Unknown46C0.func_001514E0(0x2DC, 0, 5);
-            } else {
-                Unknown46C0.func_001514E0(0x2DD, 0, 5);
-            }
-            func_001446B8();
+        bool damped = true;
+        t4Vector push;
+        float height = (Unknown294 + 10.0f) * 0.5f * (Unknown2A0.Vector.Z < 0.0f ? 0.0f : Unknown2A0.Vector.Z);
+        if (height <= 0.0f) {
+            height = 0.0f;
         } else {
+            push = Unknown2A0 * height;
+            func_00110EA8(push);
+        }
+        tIntersectInfo info;
+        func_001430F8(time, &info);
+        if (height > 0.0f) {
+            func_00110EA8(-push);
+        }
+        bool grounded = func_001450F8();
+        Unknown2E0 = info.HitType;
+        if (info.HitType != static_cast<tUnknown2E0>(3)) {
+            if (!grounded || info.Inorm.Vector.Z > Unknown2A0.Vector.Z) {
+                Unknown2A0 = info.Inorm;
+            }
+            ASSERT(static_cast<unsigned int>(info.Stype) < 0x12);
+            if (info.HitType == static_cast<tUnknown2E0>(0) || info.HitType == static_cast<tUnknown2E0>(2)) {
+                Unknown290 = info.Stype;
+            } else {
+                Unknown290 = 0xA;
+            }
+            if ((cWipeoutMotionState::Unknown10 == 0.0f && animation == 0x7C) || animation == 0x7B ||
+                animation == 0x7D) {
+                func_00144DF0();
+                Unknown57B0.func_0010E618();
+            }
+            cWipeoutMotionState::Unknown08 = 0.0f;
+            cWipeoutMotionState::Unknown10 += time;
+        } else {
+            if (cWipeoutMotionState::Unknown08 > 0.1f) {
+                if (animation == 0x7C) {
+                    func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x7D, 0, 5);
+                    Unknown57B0.func_0010E260();
+                } else {
+                    Unknown57B0.func_0010E5E8();
+                }
+                if (Unknown57B0.getUnknown08() > 0.1f && isSafeSurface(Unknown57B0.getUnknown40())) {
+                    cAirPredictor& predictor = Unknown57B0;
+                    const t4Vector& landing = predictor.Unknown20;
+                    const t4Vector& normal = predictor.Unknown30;
+                    float facing = Unknown1A0 * normal;
+                    if (EA::Math::fAbs(cWipeoutMotionState::Unknown14) < 0.5f &&
+                        EA::Math::fAbs(cWipeoutMotionState::Unknown18) < 0.5f) {
+                        t4Vector ahead = !(landing - normal * (landing * normal));
+                        float turn = Unknown180 * ahead;
+                        t4Vector torque = time * 250951.34f * Unknown70.getM() * (Unknown1A0 % normal);
+                        if (turn > 0.0f) {
+                            torque += time * 125475.67f * Unknown70.getM() * (Unknown180 % ahead);
+                        } else {
+                            torque += time * -125475.67f * Unknown70.getM() * (Unknown180 % ahead);
+                        }
+                        Unknown70.setL((1.0f - time * 3.3475056f) * Unknown70.getL() + torque);
+                        damped = false;
+                        float spin = ~Unknown70.getW();
+                        if (facing > 0.9f && spin < 4.0f) {
+                            Unknown1F0.clear();
+                            func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x53, 0, 5);
+                            func_0010B340(1);
+                            func_0010B330(0xD);
+                            return;
+                        }
+                    }
+                }
+                cWipeoutMotionState::Unknown10 = 0.0f;
+            } else if (!grounded) {
+                cWipeoutMotionState::Unknown10 = 0.0f;
+            } else {
+                Unknown2E0 = static_cast<tUnknown2E0>(0);
+                cWipeoutMotionState::Unknown10 += time;
+            }
+            cWipeoutMotionState::Unknown08 += time;
+        }
+        if (grounded && cWipeoutMotionState::Unknown10 > 0.25f && isSafeSurface(Unknown290)) {
+            float up = Unknown180 * Unknown2A0;
+            if (Unknown2A0.Vector.Z > 0.34906584f) {
+                if (up > 0.75f) {
+                    func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x79, 0, 5);
+                } else if (up < -0.75f) {
+                    func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x7A, 0, 5);
+                } else {
+                    t4Vector torque = Unknown180 % Unknown2A0;
+                    torque *= time * (up < 0.0f ? -400000.0f : 400000.0f) * Unknown70.getM();
+                    Unknown70.setL(Unknown70.getL() + torque);
+                }
+            }
+        }
+        if (cWipeoutMotionState::Unknown0C > 0.5f && cWipeoutMotionState::Unknown10 > 0.1f &&
+            isSafeSurface(Unknown290) && ~Unknown70.getW() < 7.0f && Unknown2A0.Vector.Z > 0.34906584f) {
+            t4Vector toPath = !(Unknown360 - Unknown140);
+            if (EA::Math::fAbs(toPath * Unknown180) > 0.8f && Unknown1A0 * Unknown2A0 > 0.85f && func_001125E8() &&
+                isSafeSurface(Unknown290)) {
+                if (isClipType(reinterpret_cast<cUnknown151980*>(Unknown6CF4)->Unknown08, 0x11)) {
+                    func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x90, 0, 5);
+                } else {
+                    func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x91, 0, 5);
+                }
+                func_0010B340(2);
+                func_0010B330(3);
+                return;
+            }
+        }
+        t4Vector torque = time * 75285.4f * Unknown70.getM() * cWipeoutMotionState::Unknown14 * Unknown190;
+        torque += time * -125475.67f * Unknown70.getM() * cWipeoutMotionState::Unknown18 * Unknown180;
+        if (damped) {
+            Unknown70.setL((1.0f - time * 3.3475056f) * Unknown70.getL() + torque);
+        } else {
+            Unknown70.setL(Unknown70.getL() + torque);
+        }
+        if (cWipeoutMotionState::Unknown10 >= 3.0f || cWipeoutMotionState::Unknown0C > 7.0f) {
+            if (Unknown418 >= 0) {
+                if (Unknown180 * Unknown2A0 > 0.0f) {
+                    func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x79, 0, 5);
+                } else {
+                    func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x7A, 0, 5);
+                }
+                func_001446B8();
+                return;
+            }
             Unknown2E4 = 1000000.0f;
         }
     }
+    ASSERT(isClipType(reinterpret_cast<cUnknown151980*>(Unknown6CF4)->Unknown08, 0x12) ||
+           isClipType(reinterpret_cast<cUnknown151980*>(Unknown6CF4)->Unknown08, 0x11));
 }
 #endif
 
