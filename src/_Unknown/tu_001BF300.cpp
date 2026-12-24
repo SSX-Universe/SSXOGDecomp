@@ -162,7 +162,7 @@ cUnknown2B6DB0::~cUnknown2B6DB0()
 
 INCLUDE_ASM("_Unknown/tu_001BF300", func_001BFB38__14cUnknown2B6DB0);
 #ifdef SKIP_ASM
-// 97.6%: the size matches; retail forms the position's address as the view (game + 0x90) plus 0x20.
+
 // Draws the model around the current view.
 void cUnknown2B6DB0::func_001BFB38()
 {
@@ -185,11 +185,10 @@ void cUnknown2B6DB0::func_001BFB38()
     matrix.Rows[3].w() = 1.0f;
     cGame* game = D_002852F8.getGame();
     const float* position = reinterpret_cast<const float*>(&game->Views[game->CurrentView].View.Position);
-    float* row = reinterpret_cast<float*>(&matrix.Rows[3]);
-    row[0] = position[0];
-    row[1] = position[1];
-    row[2] = position[2];
-    row[3] = position[3];
+    reinterpret_cast<float*>(&matrix.Rows[3])[0] = position[0];
+    reinterpret_cast<float*>(&matrix.Rows[3])[1] = position[1];
+    reinterpret_cast<float*>(&matrix.Rows[3])[2] = position[2];
+    reinterpret_cast<float*>(&matrix.Rows[3])[3] = position[3];
     tLightMats lights;
     func_001BD9C0(&lights);
     int layer = D_00295E90.getDrawLayer();
