@@ -108,6 +108,82 @@ struct tUnknown1EE3E8 {
     void func_001EE6C0(char* name);
     void func_001EE430();
 };
+
+#include "render/unknown295e90.h"
+
+// The animation player the rider holds (0x6CF4, 0x6CF8), only as far as the rider uses it: its second virtual.
+class cRiderAnimPlayer {
+public:
+    char Unknown000[0x3D4];
+    virtual void func_1();
+    virtual void func_2();
+};
+
+// The rider's model object at 0x6CC (tUnknown1EE3E8 of _Unknown/tu_001EC068), only what is used here: its first
+// word and its parts, which take the rider's index.
+struct tRiderModelPartBase {
+    int Unknown0;
+    virtual void func_1();
+    virtual void func_2(int index);
+};
+struct tRiderModelPart : public tRiderModelPartBase {
+    char Unknown8[0xC];
+};
+struct tRiderModel {
+    int Index;
+    char Unknown0004[0x6584 - 4];
+    tRiderModelPart* Parts;
+    char Unknown6588[0x6610 - 0x6588];
+    int Count;
+};
+
+// The members of a roster entry that are read here.
+struct tRiderEntryView {
+    char Unknown00[0x1B];
+    unsigned char Unknown1B;
+    char Unknown1C[0x28 - 0x1C];
+    int Unknown28;
+    int Unknown2C;
+};
+
+// What the rider passes to its handler for the rail (func_0010A088), kept at the handler's 0x510.
+struct tRiderFrame {
+    t4vect Rows[3];
+    float Unknown30;
+};
+
+// Four small getters of an unnamed class (slots of the vtables at 0x2A86C8 and 0x2A86F0).
+class cUnknown10DE38 {
+public:
+    int func_0010DE38();
+    int* func_0010DE40();
+    int* func_0010DE48();
+    int* func_0010DE50();
+
+    char Unknown000[0x45C];
+    int Unknown45C;
+    int Unknown460;
+};
+
+// A record the animation code resets (func_0010E0F8).
+struct tUnknown10E0F8 {
+    void func_0010E0F8();
+
+    char Unknown00[8];
+    int Unknown08;
+    int Unknown0C;
+    float Unknown10;
+    int Unknown14;
+    int Unknown18;
+    char Unknown1C[4];
+    char Unknown20[1];
+};
+struct tUnknown1EAC20 {
+    void func_001EACF8();
+};
+extern "C" void func_0015F258(cBxCamera* camera);
+struct tPatchRecord;
+tPatchRecord* func_00223790(cObjUnknown346488* table, int section, int node, int patch);
 extern int D_0027E248[][3][15];
 unsigned int func_002109E0();
 extern "C" {
@@ -209,8 +285,38 @@ void cBoarder::func_00116A88(int flag)
 #endif
 
 INCLUDE_ASM("ai/boarder", func_00104FA8__8cBoarder);
+#ifdef SKIP_ASM
+void cBoarder::func_00104FA8()
+{
+    while (!D_002852F8.Unknown6F4 && !D_002913B0.func_001C3A58()) {
+    }
+    reinterpret_cast<tUnknown1EE3E8*>(&Unknown79C)->func_001EE430();
+    if (Unknown6CF4) {
+        static_cast<cRiderAnimPlayer*>(Unknown6CF4)->func_2();
+        Unknown6CF4 = 0;
+    }
+    if (Unknown6CF8) {
+        static_cast<cRiderAnimPlayer*>(Unknown6CF8)->func_2();
+        Unknown6CF8 = 0;
+    }
+}
+#endif
 
 INCLUDE_ASM("ai/boarder", func_00105050__8cBoarderiP15tAIUnknownEntry);
+#ifdef SKIP_ASM
+void cBoarder::func_00105050(int index, tAIUnknownEntry* entry)
+{
+    tRiderModel* model = reinterpret_cast<tRiderModel*>(&Unknown79C);
+    model->Index = index;
+    Unknown460 = index;
+    Unknown1B8 = reinterpret_cast<tRiderEntryView*>(entry)->Unknown28;
+    Unknown420 = reinterpret_cast<tRiderEntryView*>(entry)->Unknown2C;
+    Unknown464 = entry;
+    for (int i = 0; i < model->Count; i++) {
+        model->Parts[i].func_2(index);
+    }
+}
+#endif
 
 INCLUDE_ASM("ai/boarder", func_001050F0__8cBoarder);
 #if 0 // SSX Tricky's source: does not compile against this game's headers yet
@@ -1092,7 +1198,22 @@ void cBoarder::func_00119220(float height, int avoid)
 #endif
 #endif
 
-INCLUDE_ASM("ai/boarder", func_001071F0);
+INCLUDE_ASM("ai/boarder", func_001071F0__8cBoarderf);
+#ifdef SKIP_ASM
+void cBoarder::func_001071F0(float height)
+{
+    Unknown350 = Unknown57A4->getResetPos(Unknown344);
+    t4Vector direction = Unknown57A4->func_0019BA80(Unknown344);
+    float heading = EA::Math::fATan2(direction.Vector.Y, direction.Vector.X);
+    direction.Vector.X *= 833.33331f;
+    direction.Vector.Y *= 833.33331f;
+    direction.Vector.Z = 0.0f;
+    func_00109448(Unknown350, direction, 0, heading, height);
+    if (Unknown38 >= 0) {
+        func_0015F258(D_002852F8.getGame()->func_00181D40(Unknown38)->Unknown10);
+    }
+}
+#endif
 
 INCLUDE_ASM("ai/boarder", func_00107348__8cBoarderff);
 #ifdef SKIP_ASM
@@ -1459,6 +1580,23 @@ void cBoarder::func_00107AF0(int flag)
 #endif
 
 INCLUDE_ASM("ai/boarder", func_00107BC8__8cBoarderi);
+#ifdef SKIP_ASM
+void cBoarder::func_00107BC8(int arg)
+{
+    if (Unknown6CF4) {
+        static_cast<cRiderAnimPlayer*>(Unknown6CF4)->func_2();
+    }
+    if (Unknown6CF8) {
+        static_cast<cRiderAnimPlayer*>(Unknown6CF8)->func_2();
+    }
+    reinterpret_cast<tRiderEntryView*>(Unknown464)->Unknown28 = 0;
+    func_0010B330(1);
+    func_0010B340(4);
+    if (!arg) {
+        Unknown448 = 0.0f;
+    }
+}
+#endif
 
 INCLUDE_ASM("ai/boarder", func_00107C60__8cBoarder);
 #ifdef SKIP_ASM
@@ -1562,6 +1700,18 @@ void cBoarder::func_00107CB0(float amount)
 #endif
 
 INCLUDE_ASM("ai/boarder", func_00107DB8__8cBoarder);
+#ifdef SKIP_ASM
+void cBoarder::func_00107DB8()
+{
+    if (Unknown418 < 0 && Unknown1C != 0.0f) {
+        Unknown1C -= (reinterpret_cast<tRiderEntryView*>(Unknown464)->Unknown1B * -15.210359f * (1.0f / 255.0f) +
+                      15.483508f) * 0.000005f;
+        if (Unknown1C < 0.0f) {
+            Unknown1C = 0.0f;
+        }
+    }
+}
+#endif
 
 INCLUDE_ASM("ai/boarder", __15cBoarderHandleris);
 
@@ -2235,7 +2385,21 @@ void cBoarder::func_0011D830(const tAIUnknownWipeOut& wipeOut)
 #endif
 #endif
 
-INCLUDE_ASM("ai/boarder", func_0010A088);
+INCLUDE_ASM("ai/boarder", func_0010A088__8cBoarderPC11tRiderFrame);
+#ifdef SKIP_ASM
+void cBoarder::func_0010A088(const tRiderFrame* frame)
+{
+    tRiderFrame* kept = reinterpret_cast<tRiderFrame*>(reinterpret_cast<char*>(Unknown5AE0) + 0x510);
+    kept->Rows[0].copyQuad(frame->Rows[0]);
+    kept->Rows[1].copyQuad(frame->Rows[1]);
+    kept->Rows[2].copyQuad(frame->Rows[2]);
+    kept->Unknown30 = frame->Unknown30;
+    func_0010B330(0x14);
+    func_0010B340(5);
+    D_002C56E8->func_001FE808(this);
+    D_002C56E8->func_001F27C0(this);
+}
+#endif
 
 INCLUDE_ASM("ai/boarder", func_0010A100__8cBoarder);
 #ifdef SKIP_ASM
@@ -3265,6 +3429,13 @@ void cAIUnknown79C::func_00123060(int first, int second)
 #endif
 
 INCLUDE_ASM("ai/boarder", func_0010DDD0__14tAIUnknownCell);
+#ifdef SKIP_ASM
+void tAIUnknownCell::func_0010DDD0()
+{
+    func_00223790(&D_00299CC8, static_cast<unsigned short>(Unknown08), static_cast<unsigned short>(Unknown08 >> 16),
+                  static_cast<unsigned short>(Unknown0C));
+}
+#endif
 
 INCLUDE_ASM("ai/boarder", func_0010DDF0__14cBroadPhaseBoxP6t4vect);
 #ifdef SKIP_ASM
@@ -3280,17 +3451,52 @@ INCLUDE_ASM("ai/boarder", _$_14cAIUnknown5820);
 INCLUDE_ASM("ai/boarder", _$_13cAirPredictor);
 
 
-INCLUDE_ASM("ai/boarder", func_0010DE38);
+INCLUDE_ASM("ai/boarder", func_0010DE38__14cUnknown10DE38);
+#ifdef SKIP_ASM
+int cUnknown10DE38::func_0010DE38()
+{
+    return 0;
+}
+#endif
 
-INCLUDE_ASM("ai/boarder", func_0010DE40);
+INCLUDE_ASM("ai/boarder", func_0010DE40__14cUnknown10DE38);
+#ifdef SKIP_ASM
+int* cUnknown10DE38::func_0010DE40()
+{
+    return &Unknown45C;
+}
+#endif
 
-INCLUDE_ASM("ai/boarder", func_0010DE48);
+INCLUDE_ASM("ai/boarder", func_0010DE48__14cUnknown10DE38);
+#ifdef SKIP_ASM
+int* cUnknown10DE38::func_0010DE48()
+{
+    return &Unknown460;
+}
+#endif
 
-INCLUDE_ASM("ai/boarder", func_0010DE50);
+INCLUDE_ASM("ai/boarder", func_0010DE50__14cUnknown10DE38);
+#ifdef SKIP_ASM
+int* cUnknown10DE38::func_0010DE50()
+{
+    return &Unknown45C;
+}
+#endif
 
 INCLUDE_ASM("ai/boarder", func_0010DE58);
 
-INCLUDE_ASM("ai/boarder", func_0010E0F8);
+INCLUDE_ASM("ai/boarder", func_0010E0F8__14tUnknown10E0F8);
+#ifdef SKIP_ASM
+void tUnknown10E0F8::func_0010E0F8()
+{
+    reinterpret_cast<tUnknown1EAC20*>(Unknown20)->func_001EACF8();
+    Unknown08 = 0x1A6;
+    Unknown10 = 1.0f;
+    Unknown14 = -1;
+    Unknown18 = 0;
+    Unknown0C = 0;
+}
+#endif
 
 INCLUDE_ASM("ai/boarder", func_0010E148__13tBoarderValuef);
 #ifdef SKIP_ASM
@@ -3318,7 +3524,7 @@ tquat func_001230F0(const tquat& a, const tquat& b)
 #endif
 
 INCLUDE_ASM("ai/boarder", func_0010E158__5tquatffff);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+#ifdef SKIP_ASM
 tquat& tquat::func_0010E158(float w, float x, float y, float z)
 {
     W = w;
@@ -3351,14 +3557,14 @@ t3Vector func_00123208(const t3vect& v, float scale)
 #endif
 
 INCLUDE_ASM("ai/boarder", func_0010E170__FPv);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// Frees a block: back to the game's pool when it lies inside it, otherwise to REAL (a copy of operator delete).
+#ifdef SKIP_ASM
+// The unit's copy of operator delete.
 void func_0010E170(void* block)
 {
-    int offset = reinterpret_cast<int>(block) - D_00345E48.Start;
-    int inPool = offset > 0 && offset < D_00345E48.Size;
-    if (inPool) {
-        func_0023D420(&D_00345E48, block);
+    if (isInPool(&D_00298590, block)) {
+        func_002108C0(&D_00298590, block);
+    } else if (isInPool(&D_0028AC20, block)) {
+        func_002108C0(&D_0028AC20, block);
     } else {
         REAL__MEM_free(block);
     }
