@@ -59,7 +59,7 @@ extern cUnknown2913B0 D_002913B0;
 
 class cUnknown295E90 {
 public:
-    int func_001BE110(const t4Vector* min, const t4Vector* max); // 1 when the box is out of view
+    int func_001BE110(const t4Vector& min, const t4Vector& max); // 1 when the box is out of view
     void func_001BE6D8(tUVScrollModel* model, tWorldMaterial* materials, const tInstanceRecord* inst,
                        const t4Matrix* matrix, int arg, const t2Vector* offsets); // draws a world model
     /* 0x00 */ char Unknown00[0x10];
@@ -1163,7 +1163,7 @@ void cUVScrollNode::func_00186DC8()
     cUnknown295E90* graphics = &D_00295E90;
     t4Vector min(inst->m_fvMin, 1.0f);
     t4Vector max(inst->m_fvMax, 1.0f);
-    if (graphics->func_001BE110(&min, &max) == 1) {
+    if (graphics->func_001BE110(min, max) == 1) {
         tUVScrollMesh* mesh = model->Meshes[0];
         for (int i = 0; i < model->NumMeshes; i++) {
             tUVScrollPacketWord* word = mesh->Unknown34;
@@ -1191,7 +1191,7 @@ void cUVScrollNode::func_00128E08(int* meshes, int count)
     {
         t4Vector min(Instance->m_fvMin, 1.0f);
         t4Vector max(Instance->m_fvMax, 1.0f);
-        if (D_00295E90.func_001BE110(&min, &max) == 1) {
+        if (D_00295E90.func_001BE110(min, max) == 1) {
             return;
         }
     }
@@ -1385,7 +1385,7 @@ void cTexFlip::func_00129548()
     {
         t4Vector min(Instance->m_fvMin, 1.0f);
         t4Vector max(Instance->m_fvMax, 1.0f);
-        if (D_00295E90.func_001BE110(&min, &max) == 1) {
+        if (D_00295E90.func_001BE110(min, max) == 1) {
             return;
         }
     }
@@ -2034,97 +2034,544 @@ void cCrackedNode::writeToReplayFrame(cBxReplayFrame* data)
 
 INCLUDE_ASM("object/railmannode", __13cCrowdBoxNodeiP15tInstanceRecordP17tMakeCrowdBoxData);
 #ifdef SKIP_ASM
-// 46%: SSX Tricky's source: this game's cCrowdBoxNode is another implementation (17 functions) and is not decompiled yet.
 cCrowdBoxNode::cCrowdBoxNode(const int bucket, tInstanceRecord* inst, tMakeCrowdBoxData* data)
     : cControllerNode(bucket, 0x11, inst)
 {
-    StateUnknown08 = data->Unknown10;
-    StateUnknown0C = data->Unknown14;
-    StateUnknown10 = 0;
-    func_00145C00();
+    StateActive = 0;
+    StateDepth = data->Depth * 100.0f;
+    func_0012BA80();
     Instance->m_iFlags = (Instance->m_iFlags & ~2u) | 4;
 }
 #endif
 
 INCLUDE_ASM("object/railmannode", __13cCrowdBoxNodeiP14cBxReplayFrame);
 #ifdef SKIP_ASM
-// 24%: SSX Tricky's source: this game's cCrowdBoxNode is another implementation (17 functions) and is not decompiled yet.
 cCrowdBoxNode::cCrowdBoxNode(const int bucket, cBxReplayFrame* data) : cControllerNode(bucket, data)
 {
+    func_0012BA80();
     data->read(reinterpret_cast<char*>(static_cast<cCrowdBoxNodeState*>(this)), sizeof(cCrowdBoxNodeState));
     ASSERT(cCrowdBoxNodeState::StateSize == sizeof(cCrowdBoxNodeState));
-    func_00145C00();
+    for (int i = 0; i < StateNumSingles; i++) {
+        Singles[i] = reinterpret_cast<tMakeCrowdBoxData*>(func_00197D48(data, data));
+    }
+    for (int j = 0; j < StateNumDoubles; j++) {
+        Doubles[j] = reinterpret_cast<tMakeCrowdBoxData*>(func_00197D48(data, data));
+    }
+    for (int k = 0; k < StateNumQuads; k++) {
+        Quads[k] = reinterpret_cast<tMakeCrowdBoxData*>(func_00197D48(data, data));
+    }
+    if (StateActive) {
+        func_0012BCE8();
+    }
 }
 #endif
 
-INCLUDE_ASM("object/railmannode", func_0012BA80);
+INCLUDE_ASM("object/railmannode", func_0012BA80__13cCrowdBoxNode);
+#ifdef SKIP_ASM
+void cCrowdBoxNode::func_0012BA80()
+{
+    MEM_fill(Rows, 0, sizeof(Rows));
+    StateNumSingles = 0;
+    StateNumDoubles = 0;
+    StateNumQuads = 0;
+    StateDetail = 0;
+    DrawCount = 0;
+    MEM_fill(Singles, 0, sizeof(Singles));
+    MEM_fill(Doubles, 0, sizeof(Doubles));
+    MEM_fill(Quads, 0, sizeof(Quads));
+}
+#endif
 
 INCLUDE_ASM("object/railmannode", update__13cCrowdBoxNode);
 #ifdef SKIP_ASM
-// 0%: SSX Tricky's source: this game's cCrowdBoxNode is another implementation (17 functions) and is not decompiled yet.
-// Every fifth tick, sets how lively the crowd is by the riders near it, and changes its pictures.
+// A crowd with no kinds goes; a set-up one moves to its next frames every fifth tick.
 void cCrowdBoxNode::update()
 {
-    if (D_002852F8.getGame()->Unknown1C->Tick % 5 == 0) {
-        StateUnknown10 = 7;
-        if (D_002852F8.getGame()->Unknown1C->CurrentAIState != 1) {
-            StateUnknown10 = 0;
-            for (int i = 0; i < D_002852F8.getGame()->Unknown1C->getNumRiders(); i++) {
-                cBoarder* rider = D_002852F8.getGame()->Unknown1C->Boarders[i];
-                if (rider->Unknown41C == 1) {
-                    if (~(static_cast<t4Vector&>(rider->Unknown140) - getMatrixPosition(Instance->m_fmTransform)) <= 20000.0f) {
-                        StateUnknown10 = (D_002C56E8->func_002213F8(rider->Unknown38) + 4) & 7;
-                    }
-                }
-            }
+    if (StateNumSingles <= 0 && StateNumDoubles <= 0 && StateNumQuads <= 0) {
+        expire(false);
+        return;
+    }
+    if (StateActive) {
+        if (D_002852F8.getGame()->Unknown1C->Tick % 5 == 0) {
+            func_0012BB88();
         }
-        func_0012BB88();
     }
 }
 #endif
 
 INCLUDE_ASM("object/railmannode", func_0012BB88__13cCrowdBoxNode);
-
-INCLUDE_ASM("object/railmannode", func_0012BC60);
-
-INCLUDE_ASM("object/railmannode", func_0012BCE8);
-
-INCLUDE_ASM("object/railmannode", func_0012C008);
-
-INCLUDE_ASM("object/railmannode", func_0012C0B0);
-
-INCLUDE_ASM("object/railmannode", func_0012C290);
-
-INCLUDE_ASM("object/railmannode", func_0012C390);
-
-INCLUDE_ASM("object/railmannode", func_0012C4A8);
-
-INCLUDE_ASM("object/railmannode", func_0012C580);
-
-INCLUDE_ASM("object/railmannode", func_00186DC8__13cCrowdBoxNode);
 #ifdef SKIP_ASM
-// 29%: SSX Tricky's source: this game's cCrowdBoxNode is another implementation (17 functions) and is not decompiled yet.
-// Draws the crowd when it is in view.
-void cCrowdBoxNode::func_00186DC8()
+// Every model of every row goes to its next frame; after the ninth it starts again as a new kind.
+void cCrowdBoxNode::func_0012BB88()
 {
-    cPS2GraphicsMan* graphics = D_002852F8.Unknown724;
-    if (graphics->func_001E1B10(t4Vector(Instance->m_fvMin, 1.0f), t4Vector(Instance->m_fvMax, 1.0f)) != 1) {
-        graphics->RenderModel(Instance->m_Model,
-                              reinterpret_cast<const tMaterialBlockRecord*>(&Materials), Instance->m_fmTransform,
-                              &Instance->Unknown40, 0, 0);
+    tCrowdRow* row = Rows;
+    for (int i = 0; i < 3; i++, row++) {
+        tCrowdBlock* block = row->Blocks;
+        for (int j = 0; j < 4; j += row->Width, block += row->Width) {
+            if (block->Frame == 0) {
+                block->Kind = func_0012C008(row);
+                block->Frame = 1;
+            }
+            block->Frame++;
+            if (block->Frame >= 9) {
+                block->Frame = 0;
+            }
+        }
     }
 }
 #endif
 
-INCLUDE_ASM("object/railmannode", func_0012C788);
+INCLUDE_ASM("object/railmannode", func_0012BC60__13cCrowdBoxNodeP17tMakeCrowdBoxData);
+#ifdef SKIP_ASM
+// Adds a kind of spectator to the list of its type; each list takes four.
+void cCrowdBoxNode::func_0012BC60(tMakeCrowdBoxData* kind)
+{
+    if (kind->Type == 2) {
+        if (StateNumSingles < 4) {
+            Singles[StateNumSingles++] = kind;
+        }
+    } else if (kind->Type == 1) {
+        if (StateNumDoubles < 4) {
+            Doubles[StateNumDoubles++] = kind;
+        }
+    } else {
+        if (StateNumQuads < 4) {
+            Quads[StateNumQuads++] = kind;
+        }
+    }
+}
+#endif
 
-INCLUDE_ASM("object/railmannode", func_0012C968);
+INCLUDE_ASM("object/railmannode", func_0012BCE8__13cCrowdBoxNode);
+#ifdef SKIP_ASM
+// Takes the instance's matrices and lays the rows out along it, then gives every block a random kind, frame and
+// pictures.
+void cCrowdBoxNode::func_0012BCE8()
+{
+    if (StateNumSingles <= 0 && StateNumDoubles <= 0 && StateNumQuads <= 0) {
+        StateActive = 0;
+        return;
+    }
+    tInstanceRecord* inst = Instance;
+    ASSERT((reinterpret_cast<int>(inst) & 0xF) == 0);
+    Transforms[0] = asCrowdMatrix(inst->m_fmTransform);
+    Transforms[0].M[2][0] = -Transforms[0].M[2][0];
+    Transforms[0].M[2][1] = -Transforms[0].M[2][1];
+    Transforms[0].M[1][2] = 1.0f;
+    Transforms[0].M[1][0] = 0.0f;
+    Transforms[0].M[1][1] = 0.0f;
+    Transforms[0].M[0][2] = 0.0f;
+    Transforms[0].M[3][2] = 0.0f;
+    Across = t4Vector(inst->m_fmTransform.Rows[0].Vector.X, inst->m_fmTransform.Rows[0].Vector.Y,
+                      inst->m_fmTransform.Rows[0].Vector.Z, inst->m_fmTransform.Rows[0].Vector.W) * 200.0f;
+    Back = t4Vector(inst->m_fmTransform.Rows[2].Vector.X, inst->m_fmTransform.Rows[2].Vector.Y,
+                    inst->m_fmTransform.Rows[2].Vector.Z, inst->m_fmTransform.Rows[2].Vector.W) * -StateDepth;
+    Origin = getMatrixPosition(inst->m_fmTransform);
+    tInstanceRecord* inst2 = Instance;
+    const tCrowdMatrix* second = &asCrowdMatrix(inst2->Unknown40);
+    ASSERT((reinterpret_cast<int>(second) & 0xF) == 0);
+    Transforms[1] = *second;
+    Transforms[1].M[0][0] = -Transforms[1].M[0][0];
+    Transforms[1].M[1][0] = -Transforms[1].M[1][0];
+    Transforms[1].M[2][0] = -Transforms[1].M[2][0];
+    Transforms[1].M[0][2] = -Transforms[1].M[0][2];
+    Transforms[1].M[1][2] = -Transforms[1].M[1][2];
+    Transforms[1].M[2][2] = -Transforms[1].M[2][2];
+    const tCrowdMatrix* third = reinterpret_cast<const tCrowdMatrix*>(inst2->Unknown80);
+    ASSERT((reinterpret_cast<int>(third) & 0xF) == 0);
+    Transforms[2] = *third;
+    func_0012C0B0(StateDetail);
+    tCrowdRow* row = Rows;
+    for (int i = 0; i < 3; i++, row++) {
+        tCrowdBlock* block = row->Blocks;
+        for (int j = 0; j < 4; j++, block++) {
+            block->Kind = func_0012C008(row);
+            block->Frame = BXrand() % row->NumKinds;
+            block->Texture[0] = BXrand() & 7;
+            block->Texture[1] = BXrand() & 7;
+        }
+    }
+    func_0012BB88();
+    StateActive = 1;
+}
+#endif
 
-INCLUDE_ASM("object/railmannode", func_0012CBC8);
+INCLUDE_ASM("object/railmannode", func_0012C008__13cCrowdBoxNodeP9tCrowdRow);
+#ifdef SKIP_ASM
+// A kind of the row's, by the kinds' chances; the first when none takes the draw.
+int cCrowdBoxNode::func_0012C008(tCrowdRow* row)
+{
+    float draw = frand(0.0f, 1000.0f);
+    for (int i = 0; i < row->NumKinds; i++) {
+        if (draw <= row->Kinds[i]->Chance) {
+            return i;
+        }
+    }
+    return 0;
+}
+#endif
+
+INCLUDE_ASM("object/railmannode", func_0012C0B0__13cCrowdBoxNodei);
+#ifdef SKIP_ASM
+// Picks the type each row is drawn with: the further away, the wider the models. A type the node has no kinds of
+// is replaced by another.
+void cCrowdBoxNode::func_0012C0B0(int detail)
+{
+    int fine = 0;
+    int medium = 1;
+    int coarse = 2;
+    StateDetail = detail;
+    if (StateNumSingles == 0) {
+        fine = 1;
+        if (StateNumDoubles == 0) {
+            fine = 2;
+            medium = 2;
+        }
+    } else if (StateNumDoubles == 0) {
+        medium = 2;
+        if (StateNumQuads == 0) {
+            medium = 0;
+            coarse = 0;
+        }
+    } else if (StateNumQuads == 0) {
+        coarse = medium;
+    }
+    int row0;
+    int row1;
+    int row2;
+    switch (StateDetail) {
+    case 0:
+        row0 = medium;
+        row1 = fine;
+        row2 = fine;
+        break;
+    case 1:
+        row0 = medium;
+        row1 = medium;
+        row2 = fine;
+        break;
+    case 2:
+        row0 = coarse;
+        row1 = medium;
+        row2 = fine;
+        break;
+    case 3:
+        row0 = coarse;
+        row1 = medium;
+        row2 = medium;
+        break;
+    case 4:
+        row0 = coarse;
+        row1 = coarse;
+        row2 = medium;
+        break;
+    case 5:
+    default:
+        row0 = coarse;
+        row1 = coarse;
+        row2 = coarse;
+        break;
+    }
+    if (row0 == 1) {
+        func_0012C390(0);
+    } else if (row0 == 2) {
+        func_0012C4A8(0);
+    } else {
+        func_0012C290(0);
+    }
+    if (row1 == 1) {
+        func_0012C390(1);
+    } else if (row1 == 2) {
+        func_0012C4A8(1);
+    } else {
+        func_0012C290(1);
+    }
+    if (row2 == 1) {
+        func_0012C390(2);
+    } else if (row2 == 2) {
+        func_0012C4A8(2);
+    } else {
+        func_0012C290(2);
+    }
+}
+#endif
+
+INCLUDE_ASM("object/railmannode", func_0012C290__13cCrowdBoxNodei);
+#ifdef SKIP_ASM
+void cCrowdBoxNode::func_0012C290(int rowIndex)
+{
+    tCrowdRow* row = &Rows[rowIndex];
+    if (StateNumSingles != 0) {
+        row->NumModels = 4;
+        row->Width = 1;
+        row->NumKinds = StateNumSingles;
+        row->Kinds = Singles;
+        row->Visible = 1;
+        t4Vector position = Back * static_cast<float>(rowIndex);
+        position -= Across * 1.5f;
+        tCrowdBlock* block = row->Blocks;
+        for (int i = 0; i < 4; i++, block++) {
+            block->Position = Origin + position;
+            position += Across;
+        }
+    } else {
+        row->Visible = 0;
+    }
+}
+#endif
+
+INCLUDE_ASM("object/railmannode", func_0012C390__13cCrowdBoxNodei);
+#ifdef SKIP_ASM
+void cCrowdBoxNode::func_0012C390(int rowIndex)
+{
+    tCrowdRow* row = &Rows[rowIndex];
+    if (StateNumDoubles != 0) {
+        row->Width = 2;
+        row->NumModels = 2;
+        row->NumKinds = StateNumDoubles;
+        row->Kinds = Doubles;
+        row->Visible = 1;
+        t4Vector position = Back * static_cast<float>(rowIndex);
+        position -= Across;
+        tCrowdBlock* block = row->Blocks;
+        for (int i = 0; i < 4; i += 2, block += 2) {
+            block->Position = Origin + position;
+            position += Across * 2.0f;
+            block->Kind %= row->NumKinds;
+        }
+    } else {
+        row->Visible = 0;
+    }
+}
+#endif
+
+INCLUDE_ASM("object/railmannode", func_0012C4A8__13cCrowdBoxNodei);
+#ifdef SKIP_ASM
+void cCrowdBoxNode::func_0012C4A8(int rowIndex)
+{
+    tCrowdRow* row = &Rows[rowIndex];
+    if (StateNumQuads != 0) {
+        row->Width = 4;
+        row->NumModels = 1;
+        row->NumKinds = StateNumQuads;
+        row->Kinds = Quads;
+        row->Visible = 1;
+        t4Vector position = Back * static_cast<float>(rowIndex);
+        tCrowdBlock* block = row->Blocks;
+        for (int i = 0; i < 4; i += 4, block += 4) {
+            block->Position = Origin + position;
+            block->Kind %= row->NumKinds;
+        }
+    } else {
+        row->Visible = 0;
+    }
+}
+#endif
+
+INCLUDE_ASM("object/railmannode", signal__13cCrowdBoxNodeif);
+#ifdef SKIP_ASM
+void cCrowdBoxNode::signal(int signal, float arg)
+{
+    if (signal == 1) {
+        func_0012BCE8();
+    } else {
+        cControllerNode::signal(signal, arg);
+    }
+}
+#endif
+
+INCLUDE_ASM("object/railmannode", func_00186DC8__13cCrowdBoxNode);
+#ifdef SKIP_ASM
+// Draws the rows when the instance is in view. Every sixteenth time it sets the detail by the distance to the
+// camera.
+void cCrowdBoxNode::func_00186DC8()
+{
+    if (!StateActive) {
+        return;
+    }
+    {
+        t4Vector min(Instance->m_fvMin, 1.0f);
+        t4Vector max(Instance->m_fvMax, 1.0f);
+        if (D_00295E90.func_001BE110(min, max) == 1) {
+            return;
+        }
+    }
+    if ((DrawCount++ & 0xF) == 0) {
+        ASSERT((reinterpret_cast<int>(Instance) & 0xF) == 0);
+        t4Vector distance = getMatrixPosition(Instance->m_fmTransform);
+        cGame* game = D_002852F8.getGame();
+        distance -= game->func_00181D28()->View.Position;
+        int detail = EA::Math::floatToInt(~distance * 0.00128f);
+        if (detail > 5) {
+            detail = 5;
+        }
+        if (detail != StateDetail) {
+            func_0012C0B0(detail);
+        }
+    }
+    tCrowdRow* row = Rows;
+    for (int i = 0; i < 3; i++, row++) {
+        if (row->Visible) {
+            if (row->Width == 1) {
+                func_0012C788(row);
+            } else if (row->Width == 2) {
+                func_0012C968(row);
+            } else {
+                func_0012CBC8(row);
+            }
+        }
+    }
+}
+#endif
+
+#ifdef SKIP_ASM
+// Descriptive name: the model a block shows now, that of the instance its kind names for the frame.
+static inline tUVScrollModel* getCrowdModel(const tCrowdRow* row, const tCrowdBlock* block)
+{
+    return getWorldModel(func_002237F8(&D_00299CC8, row->Kinds[block->Kind]->Frames[block->Frame]));
+}
+#endif
+
+INCLUDE_ASM("object/railmannode", func_0012C788__13cCrowdBoxNodeP9tCrowdRow);
+#ifdef SKIP_ASM
+// Draws a row of four models, each with two meshes.
+void cCrowdBoxNode::func_0012C788(tCrowdRow* row)
+{
+    D_002913B0.func_001CB238(5, 0);
+    tCrowdBlock* block = row->Blocks;
+    for (int i = 0; i < 4; i++, block++) {
+        setCrowdPosition(Transforms[0], block->Position);
+        tUVScrollModel* model = getCrowdModel(row, block);
+        ASSERT(model->NumMeshes == 2);
+        tWorldMaterial* material;
+        tTexFlipRecord* flip;
+        tUVScrollMesh* mesh;
+        mesh = model->Meshes[0];
+        material = &getWorldMaterials()[mesh->Material];
+        flip = func_00223350(&D_00299CC8.Resolver.RefMan, material->TexFlip);
+        ASSERT(block->Texture[0] < flip->NumTextures);
+        material->Texture = flip->Textures[block->Texture[0]];
+        mesh = model->Meshes[1];
+        material = &getWorldMaterials()[mesh->Material];
+        flip = func_00223350(&D_00299CC8.Resolver.RefMan, material->TexFlip);
+        ASSERT(block->Texture[1] < flip->NumTextures);
+        material->Texture = flip->Textures[block->Texture[1]];
+        D_00295E90.func_001BE6D8(model, getWorldMaterials(), reinterpret_cast<const tInstanceRecord*>(&Transforms[0]),
+                                 reinterpret_cast<const t4Matrix*>(&Transforms[1]), 0, 0);
+    }
+    D_002913B0.func_001CB238(0, 0);
+}
+#endif
+
+INCLUDE_ASM("object/railmannode", func_0012C968__13cCrowdBoxNodeP9tCrowdRow);
+#ifdef SKIP_ASM
+// Draws a row of two models, each with four meshes: two for each block it covers.
+void cCrowdBoxNode::func_0012C968(tCrowdRow* row)
+{
+    D_002913B0.func_001CB238(5, 0);
+    tCrowdBlock* block = row->Blocks;
+    for (int i = 0; i < 4; i += 2, block++) {
+        setCrowdPosition(Transforms[0], block->Position);
+        tUVScrollModel* model = getCrowdModel(row, block);
+        ASSERT(model->NumMeshes == 4);
+        tWorldMaterial* material;
+        tTexFlipRecord* flip;
+        tUVScrollMesh* mesh;
+        mesh = model->Meshes[0];
+        material = &getWorldMaterials()[mesh->Material];
+        flip = func_00223350(&D_00299CC8.Resolver.RefMan, material->TexFlip);
+        ASSERT(block->Texture[0] < flip->NumTextures);
+        material->Texture = flip->Textures[block->Texture[0]];
+        mesh = model->Meshes[1];
+        material = &getWorldMaterials()[mesh->Material];
+        flip = func_00223350(&D_00299CC8.Resolver.RefMan, material->TexFlip);
+        ASSERT(block->Texture[1] < flip->NumTextures);
+        material->Texture = flip->Textures[block->Texture[1]];
+        block++;
+        mesh = model->Meshes[2];
+        material = &getWorldMaterials()[mesh->Material];
+        flip = func_00223350(&D_00299CC8.Resolver.RefMan, material->TexFlip);
+        ASSERT(block->Texture[0] < flip->NumTextures);
+        material->Texture = flip->Textures[block->Texture[0]];
+        mesh = model->Meshes[3];
+        material = &getWorldMaterials()[mesh->Material];
+        flip = func_00223350(&D_00299CC8.Resolver.RefMan, material->TexFlip);
+        ASSERT(block->Texture[1] < flip->NumTextures);
+        material->Texture = flip->Textures[block->Texture[1]];
+        D_00295E90.func_001BE6D8(model, getWorldMaterials(), reinterpret_cast<const tInstanceRecord*>(&Transforms[0]),
+                                 reinterpret_cast<const t4Matrix*>(&Transforms[1]), 0, 0);
+    }
+    D_002913B0.func_001CB238(0, 0);
+}
+#endif
+
+INCLUDE_ASM("object/railmannode", func_0012CBC8__13cCrowdBoxNodeP9tCrowdRow);
+#ifdef SKIP_ASM
+// Draws a row that is one model of eight meshes.
+void cCrowdBoxNode::func_0012CBC8(tCrowdRow* row)
+{
+    D_002913B0.func_001CB238(5, 0);
+    tCrowdBlock* block = row->Blocks;
+    for (int i = 0; i < 4; i += 4, block++) {
+        setCrowdPosition(Transforms[0], block->Position);
+        tUVScrollModel* model = getCrowdModel(row, block);
+        ASSERT(model->NumMeshes == 8);
+        tWorldMaterial* material;
+        tTexFlipRecord* flip;
+        tUVScrollMesh* mesh;
+        mesh = model->Meshes[0];
+        material = &getWorldMaterials()[mesh->Material];
+        flip = func_00223350(&D_00299CC8.Resolver.RefMan, material->TexFlip);
+        ASSERT(block->Texture[0] < flip->NumTextures);
+        material->Texture = flip->Textures[block->Texture[0]];
+        mesh = model->Meshes[1];
+        material = &getWorldMaterials()[mesh->Material];
+        flip = func_00223350(&D_00299CC8.Resolver.RefMan, material->TexFlip);
+        ASSERT(block->Texture[1] < flip->NumTextures);
+        material->Texture = flip->Textures[block->Texture[1]];
+        block++;
+        mesh = model->Meshes[2];
+        material = &getWorldMaterials()[mesh->Material];
+        flip = func_00223350(&D_00299CC8.Resolver.RefMan, material->TexFlip);
+        ASSERT(block->Texture[0] < flip->NumTextures);
+        material->Texture = flip->Textures[block->Texture[0]];
+        mesh = model->Meshes[3];
+        material = &getWorldMaterials()[mesh->Material];
+        flip = func_00223350(&D_00299CC8.Resolver.RefMan, material->TexFlip);
+        ASSERT(block->Texture[1] < flip->NumTextures);
+        material->Texture = flip->Textures[block->Texture[1]];
+        block++;
+        mesh = model->Meshes[4];
+        material = &getWorldMaterials()[mesh->Material];
+        flip = func_00223350(&D_00299CC8.Resolver.RefMan, material->TexFlip);
+        ASSERT(block->Texture[0] < flip->NumTextures);
+        material->Texture = flip->Textures[block->Texture[0]];
+        mesh = model->Meshes[5];
+        material = &getWorldMaterials()[mesh->Material];
+        flip = func_00223350(&D_00299CC8.Resolver.RefMan, material->TexFlip);
+        ASSERT(block->Texture[1] < flip->NumTextures);
+        material->Texture = flip->Textures[block->Texture[1]];
+        block++;
+        mesh = model->Meshes[6];
+        material = &getWorldMaterials()[mesh->Material];
+        flip = func_00223350(&D_00299CC8.Resolver.RefMan, material->TexFlip);
+        ASSERT(block->Texture[0] < flip->NumTextures);
+        material->Texture = flip->Textures[block->Texture[0]];
+        mesh = model->Meshes[7];
+        material = &getWorldMaterials()[mesh->Material];
+        flip = func_00223350(&D_00299CC8.Resolver.RefMan, material->TexFlip);
+        ASSERT(block->Texture[1] < flip->NumTextures);
+        material->Texture = flip->Textures[block->Texture[1]];
+        D_00295E90.func_001BE6D8(model, getWorldMaterials(), reinterpret_cast<const tInstanceRecord*>(&Transforms[0]),
+                                 reinterpret_cast<const t4Matrix*>(&Transforms[1]), 0, 0);
+    }
+    D_002913B0.func_001CB238(0, 0);
+}
+#endif
 
 INCLUDE_ASM("object/railmannode", writeToReplayFrame__13cCrowdBoxNodeP14cBxReplayFrame);
 #ifdef SKIP_ASM
-// 24%: SSX Tricky's source: this game's cCrowdBoxNode is another implementation (17 functions) and is not decompiled yet.
+// The kinds are written after the state, as the pointers they are.
 void cCrowdBoxNode::writeToReplayFrame(cBxReplayFrame* data)
 {
     cControllerNode::writeToReplayFrame(data);
@@ -2132,6 +2579,15 @@ void cCrowdBoxNode::writeToReplayFrame(cBxReplayFrame* data)
     state->StateSize = sizeof(cCrowdBoxNodeState);
     state->StateMarker = 0xDEADBF00;
     data->write(reinterpret_cast<const char*>(state), sizeof(cCrowdBoxNodeState));
+    for (int i = 0; i < StateNumSingles; i++) {
+        func_00197E68(data, reinterpret_cast<char*>(Singles[i]), data);
+    }
+    for (int j = 0; j < StateNumDoubles; j++) {
+        func_00197E68(data, reinterpret_cast<char*>(Doubles[j]), data);
+    }
+    for (int k = 0; k < StateNumQuads; k++) {
+        func_00197E68(data, reinterpret_cast<char*>(Quads[k]), data);
+    }
 }
 #endif
 

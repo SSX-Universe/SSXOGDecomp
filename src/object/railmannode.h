@@ -786,46 +786,102 @@ public:
     /* 0x2C */ int Life; // timer ticks left; expires at 0
 };
 
-extern unsigned int D_0031D478[8]; // how likely a block pauses, of 256, by the crowd's state
-extern int D_0031D378[4][16]; // the materials of the four animations
+// A world instance as the scripts name it (descriptive name): func_002237F8 looks the index up in a section's
+// instances. Copied whole, unaligned. Size 0x4.
+struct tInstanceId {
+    /* 0x0 */ unsigned short Section;
+    /* 0x2 */ unsigned short Index;
+};
+tInstanceRecord* func_002237F8(cObjUnknown346488* table, tInstanceId ref);
 
-// The materials the crowd is drawn with, one for each block (descriptive name).
-struct tCrowdBoxMaterialBlock {
-    // Descriptive name: inlined in retail; written in place, func_0012BB88 is 97.3%.
-    void setMaterial(int i, tMaterialRecord* material) { Materials[i] = material; }
-
-    /* 0x00 */ int NumMaterials;
-    /* 0x04 */ tMaterialRecord* Materials[16];
+// What a script asks for to make a crowd box node, and what it then adds to one (slot 26): a kind of spectator
+// (descriptive name). The node is made from the depth alone; the kinds it is given carry the rest.
+struct tMakeCrowdBoxData : tMakeNodeData {
+    /* 0x08 */ float Depth; // the distance between the rows, in metres
+    /* 0x0C */ int Type; // 2: one spectator wide, 1: two, anything else: four
+    /* 0x10 */ float Chance; // of 1000, cumulative over the kinds of a type
+    /* 0x14 */ tInstanceId Frames[9]; // the instance whose model is drawn for each frame of the animation
 };
 
-class cCrowdBoxNodeState : public cReplayRecordHeader { // size 0x14, marker 0xDEADBF00 when written
+// One piece of a row of the crowd (descriptive name). Size 0x20.
+struct tCrowdBlock {
+    /* 0x00 */ short Kind; // which of the row's kinds
+    /* 0x02 */ short Frame; // of its animation; a new kind is picked when it is back at 0
+    /* 0x04 */ short Texture[2]; // the picture of each of its two meshes
+    /* 0x10 */ t4Vector Position;
+};
+
+// A row of the crowd (descriptive name). Size 0xA0.
+struct tCrowdRow {
+    /* 0x00 */ short Width; // how many blocks a model covers: 1, 2 or 4
+    /* 0x02 */ short NumModels; // 4 / Width
+    /* 0x04 */ short NumKinds;
+    /* 0x06 */ short Visible;
+    /* 0x10 */ tCrowdBlock Blocks[4];
+    /* 0x90 */ tMakeCrowdBoxData** Kinds;
+};
+
+// The three matrices a world instance starts with, as func_001BE6D8 reads them (descriptive name). They are copied
+// eight bytes at a time, so they are not t4Matrix, which copies by quadwords. Size 0x40.
+struct __attribute__((aligned(16))) tCrowdMatrix {
+    /* 0x00 */ float M[4][4];
+};
+
+// Descriptive names: a t4Matrix read as one, and its position set from a vector, float by float.
+inline const tCrowdMatrix& asCrowdMatrix(const t4Matrix& m) { return reinterpret_cast<const tCrowdMatrix&>(m); }
+inline void setCrowdPosition(tCrowdMatrix& m, const t4Vector& position)
+{
+    m.M[3][0] = position.Vector.X;
+    m.M[3][1] = position.Vector.Y;
+    m.M[3][2] = position.Vector.Z;
+    m.M[3][3] = position.Vector.W;
+}
+
+class cCrowdBoxNodeState : public cReplayRecordHeader { // size 0x24, marker 0xDEADBF00 when written
 public:
-    /* 0x08 */ int StateUnknown08;
-    /* 0x0C */ int StateUnknown0C;
-    /* 0x10 */ int StateUnknown10;
+    /* 0x08 */ int StateNumSingles; // how many kinds of each type it was given
+    /* 0x0C */ int StateNumDoubles;
+    /* 0x10 */ int StateNumQuads;
+    /* 0x14 */ int StateActive; // set by signal 1
+    /* 0x18 */ int StateUnknown18; // not used
+    /* 0x1C */ int StateDetail; // 0 (near) to 5: which type each row is drawn with
+    /* 0x20 */ float StateDepth;
 };
 
-// What a script asks for to make a crowd box node (descriptive name; only two of its values are used so far).
-struct tMakeCrowdBoxData {
-    /* 0x00 */ char Unknown00[0xC];
-    /* 0x0C */ int Unknown10;
-    /* 0x10 */ int Unknown14;
-};
-
+// This game's crowd: three rows of four blocks of spectators in front of an instance, drawn with the models of
+// other instances and animated by swapping them. Nothing of it is SSX Tricky's cCrowdBoxNode. Size 0x360.
 class cCrowdBoxNode : public cControllerNode, private cCrowdBoxNodeState {
 public:
     virtual ~cCrowdBoxNode();
     virtual void update();
     cCrowdBoxNode(const int bucket, tInstanceRecord* inst, tMakeCrowdBoxData* data);
     cCrowdBoxNode(const int bucket, cBxReplayFrame* data);
-    void func_00145C00();
-    void func_0012BB88();
+    void func_0012BA80(); // empties it
+    void func_0012BB88(); // the next frame of every block
+    // Slot 26 of cControllerNode (func_00122C20, declared there without the argument): adds a kind.
+    virtual void func_0012BC60(tMakeCrowdBoxData* kind);
+    void func_0012BCE8(); // sets it up from the instance once the kinds are in
+    int func_0012C008(tCrowdRow* row); // picks a kind at random
+    void func_0012C0B0(int detail); // gives each row its type
+    void func_0012C290(int row); // a row of singles
+    void func_0012C390(int row); // a row of doubles
+    void func_0012C4A8(int row); // a row of quads
+    void signal(int signal, float arg);
     void func_00186DC8();
+    void func_0012C788(tCrowdRow* row); // draws a row of singles
+    void func_0012C968(tCrowdRow* row); // of doubles
+    void func_0012CBC8(tCrowdRow* row); // of quads
     void writeToReplayFrame(cBxReplayFrame* data);
 
-    /* 0x40 */ tCrowdBoxMaterialBlock Materials;
-    /* 0x84 */ int Unknown84[16];
-    /* 0xC4 */ int UnknownC4[16];
+    /* 0x050 */ tCrowdMatrix Transforms[3]; // the instance's three, turned to face the other way
+    /* 0x110 */ tCrowdRow Rows[3];
+    /* 0x2F0 */ tMakeCrowdBoxData* Singles[4];
+    /* 0x300 */ tMakeCrowdBoxData* Doubles[4];
+    /* 0x310 */ tMakeCrowdBoxData* Quads[4];
+    /* 0x320 */ t4Vector Origin;
+    /* 0x330 */ t4Vector Across; // from one block to the next
+    /* 0x340 */ t4Vector Back; // from one row to the next
+    /* 0x350 */ int DrawCount; // the detail is worked out every sixteenth draw
 };
 
 class cMeshAnimNodeState : public cReplayRecordHeader { // size 0xC, marker 0xDEADBF10 when written
