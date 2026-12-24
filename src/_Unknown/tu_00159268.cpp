@@ -12,23 +12,23 @@ INCLUDE_ASM("_Unknown/tu_00159268", func_00159388);
 
 INCLUDE_ASM("_Unknown/tu_00159268", func_001593A0);
 
-INCLUDE_ASM("_Unknown/tu_00159268", func_001593B0);
+INCLUDE_ASM("_Unknown/tu_00159268", __14tAIUnknown320C);
 
-INCLUDE_ASM("_Unknown/tu_00159268", func_001593D8);
+INCLUDE_ASM("_Unknown/tu_00159268", _$_14tAIUnknown320C);
 
-INCLUDE_ASM("_Unknown/tu_00159268", func_001593E0);
+INCLUDE_ASM("_Unknown/tu_00159268", func_001593E0__14tAIUnknown320CP10tRiderSlot);
 
-INCLUDE_ASM("_Unknown/tu_00159268", func_00159410);
+INCLUDE_ASM("_Unknown/tu_00159268", func_00159410__14tAIUnknown320C);
 
-INCLUDE_ASM("_Unknown/tu_00159268", func_00159470);
+INCLUDE_ASM("_Unknown/tu_00159268", func_00159470__14tAIUnknown320C);
 
-INCLUDE_ASM("_Unknown/tu_00159268", func_00159478);
+INCLUDE_ASM("_Unknown/tu_00159268", func_00159478__14tAIUnknown320C);
 
-INCLUDE_ASM("_Unknown/tu_00159268", func_001595E0);
+INCLUDE_ASM("_Unknown/tu_00159268", func_001595E0__14tAIUnknown320C);
 
-INCLUDE_ASM("_Unknown/tu_00159268", func_001595E8);
+INCLUDE_ASM("_Unknown/tu_00159268", func_001595E8__14tAIUnknown320C);
 
-INCLUDE_ASM("_Unknown/tu_00159268", func_00159938);
+INCLUDE_ASM("_Unknown/tu_00159268", func_00159938__14tAIUnknown320C);
 
 INCLUDE_ASM("_Unknown/tu_00159268", func_001599D8);
 

@@ -15,7 +15,7 @@ extern "C" int func_0023B924_(void* data, int size) asm("func_0023B924"); // a c
 class cUnknownTextTable;
 const unsigned short* func_00234E80(cUnknownTextTable* table, int id); // the text of a string id
 unsigned short* func_0019A7F8(unsigned short* dest, const unsigned short* src); // copies a 16-bit string
-extern "C" void func_00152F20(void* settings);
+void func_00152F20(void* settings) asm("func_00152F20__15tAIUnknownTable"); // a member (main/gametable.h)
 extern "C" char* libc__strcpy_newlib_(char* dest, const char* src);
 // The settings object (util/menu and the sound units declare their own parts of it too).
 struct tMemCardSettings {

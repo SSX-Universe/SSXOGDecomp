@@ -84,7 +84,7 @@ void func_001839D0(cApplication* application, int value);
 void func_0015B980(cBxCamera* camera);
 void func_0015DAC8(cBxCamera* camera);
 void func_0015C980();
-void func_00156E40(tUnknown27A598* data);
+void func_00156E40(tUnknown27A598* data) asm("func_00156E40__15tAIUnknownTable");
 void func_001A32E0(cOverlayMan* overlays, int value);
 void func_001A32B0(cOverlayMan* overlays, int id, int value);
 void* func_001A36E8(cOverlayMan* overlays);
