@@ -11,7 +11,7 @@ standard for this project.** Layout, build interface, scripts, style, naming rul
 same here. When something isn't written down in this repository yet, do it the way SSX 3 does it, and port the
 script or the doc section over rather than inventing a different way.
 
-**Status: skeleton.** Nothing is split or decompiled yet. Read [docs/manager_brief.md](docs/manager_brief.md)
+**Status: decompiling.** Current figures are in [MATCHING.md](MATCHING.md). Read [docs/manager_brief.md](docs/manager_brief.md)
 first: it lists what is set up, what was verified, the open decisions and the first jobs.
 
 **To decompile functions, follow [docs/decomp_workflow.md](docs/decomp_workflow.md).** Write code and

@@ -4,17 +4,14 @@ A **matching decompilation** of SSX (2000) for the PlayStation 2, at its very st
 with the original toolchain, into a byte-identical copy of the game's executable. The target is the NTSC-U release
 (`SLUS_200.95`, SHA-1 `72d85fcefffc2bcaa1eeacbc02a8965ababb6e92`).
 
-**Status: skeleton only.** The build splits the retail executable and links it back byte-identical, but no
-function has been split into a source file or decompiled yet. The project is set up the same way as the
-[SSX 3 decompilation](https://github.com/GlitcherOG/SSX3Decomp), which is the reference for layout, tooling,
-style and process. Work here starts after SSX 3; [docs/manager_brief.md](docs/manager_brief.md) says what is
-in place, what was checked and what to do first.
+**Status: decompiling.** The build splits the retail executable and links it back byte-identical, and the C++ is
+compared with it function by function. Current figures are in [MATCHING.md](MATCHING.md).
 
 The game was written in C++, so the decompiled code is C++ too: classes, member functions, constructors and
 destructors with the original names wherever they can be recovered. This repository contains no game assets and
 no original code; you need your own copy of the game to build it.
 
-- Per-function status: [MATCHING.md](MATCHING.md) (empty until the first functions are split)
+- Per-function status: [MATCHING.md](MATCHING.md)
 
 ## How it works
 
