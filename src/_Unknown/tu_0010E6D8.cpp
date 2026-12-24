@@ -44,7 +44,7 @@ struct tUnitEntry {
 };
 extern "C" int func_00150F70(cUnknown151980* self, int kind);
 // The tick of the race, from the AI manager (the game asked with its check).
-static inline int getTick() { return reinterpret_cast<const int*>(D_002852F8.getGame()->Unknown1C)[0x18 / 4]; }
+static inline int getTick() { return reinterpret_cast<const int*>(D_002852F8.getGame()->Unknown14)[0x18 / 4]; }
 // The part of the settings object that the mode is in (D_0027A598 + 0x1278).
 struct tUnitSettings {
     char Unknown000[0x278];
@@ -196,7 +196,7 @@ void cBoarder::func_0010E6D8()
         }
     }
 
-    int count = reinterpret_cast<const int*>(D_002852F8.getGame()->Unknown1C)[0x8C / 4];
+    int count = reinterpret_cast<const int*>(D_002852F8.getGame()->Unknown14)[0x8C / 4];
     for (int i = 0; i < count; i++) {
         if (i == Unknown460) {
             continue;
@@ -734,7 +734,7 @@ void cBoarder::func_00110E58()
 {
     Unknown470.Update();
     Unknown470.GetBoundBox(*reinterpret_cast<tBoundBox*>(Unknown6E0));
-    D_002852F8.getGame()->Unknown30->func_001324E0(&Unknown700);
+    D_002852F8.getGame()->Unknown28->func_001324E0(&Unknown700);
 }
 #endif
 
@@ -754,7 +754,7 @@ void cBoarder::func_00110EA8(const t4Vector& offset)
     Unknown470.ApplyOffset(offset);
     reinterpret_cast<t4Vector*>(Unknown6E0)[0] += offset;
     reinterpret_cast<t4Vector*>(Unknown6E0)[1] += offset;
-    D_002852F8.getGame()->Unknown30->func_001324E0(&Unknown700);
+    D_002852F8.getGame()->Unknown28->func_001324E0(&Unknown700);
 }
 #endif
 

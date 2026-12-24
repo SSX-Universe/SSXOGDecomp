@@ -172,7 +172,7 @@ void cWipeOutMotion::resolve()
     cWipeoutMotionState::Unknown0C += time;
     if (animation == 0x79 || animation == 0x7A) {
         cWipeoutMotionState::Unknown10 += time;
-        const tAIUnknown24* surface = getSurface(D_002852F8.getGame()->Unknown24, Unknown290);
+        const tAIUnknown24* surface = getSurface(D_002852F8.getGame()->Unknown1C, Unknown290);
         float along = Unknown2A0.Vector.Z * surface->Unknown00;
         t4Vector accel(Unknown2A0.Vector.X * along, Unknown2A0.Vector.Y * along, along - surface->Unknown00, 0.0f);
         Unknown140 += Unknown150 * (1.0f / 60.0f);
@@ -848,11 +848,11 @@ static inline tquat& identityRotation(tquat& q)
     return q;
 }
 
-// 97.9%: a store into the first axis and the call's delay slot are in another order.
+// 98.1%: a store into the first axis and the call's delay slot are in another order.
 // Lets the rider slide on the ground while he gets up, and turns him to face down the course.
 void cWipeOutRecoverMotion::resolve()
 {
-    const tAIUnknown24* surface = getSurface(D_002852F8.getGame()->Unknown24, Unknown290);
+    const tAIUnknown24* surface = getSurface(D_002852F8.getGame()->Unknown1C, Unknown290);
     float along = Unknown2A0.Vector.Z * surface->Unknown00;
     t4Vector accel(Unknown2A0.Vector.X * along, Unknown2A0.Vector.Y * along, along - surface->Unknown00, 0.0f);
     Unknown140 += Unknown150 * (1.0f / 60.0f);
@@ -867,7 +867,8 @@ void cWipeOutRecoverMotion::resolve()
     Unknown160 = ~Unknown150;
     tquat rotation;
     identityRotation(rotation);
-    rotation.prerotateto(t4Vector(0.0f, 0.0f, 1.0f, 0.0f), Unknown2A0);
+    const t4Vector& normal = Unknown2A0;
+    rotation.prerotateto(t4Vector(0.0f, 0.0f, 1.0f, 0.0f), normal);
     t4Vector ahead(0.0f, 1.0f, 0.0f, 0.0f);
     t4Vector facing = Unknown360 - Unknown140;
     facing = !(facing - Unknown2A0 * (facing * Unknown2A0));

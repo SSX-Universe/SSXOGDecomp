@@ -968,14 +968,15 @@ void func_0017C2A8(cFE3DRiderScreen* screen)
 
 INCLUDE_ASM("_Unknown/tu_00177900", func_0017C308__16cFE3DRiderScreen);
 #ifdef SKIP_ASM
-// 94%: the same calls; retail stores the text through the item's address.
 void cFE3DRiderScreen::func_0017C308()
 {
     static tFE3DColourInit normal(1.0f, 2.0f, 0.0f, 0.0f);
     static tFE3DColourInit chosen(1.0f, 2.0f, 2.0f, 0.0f);
     UnknownB8C = 9 - D_0027A598.func_00155290(UnknownB3C->Unknown46C);
     ASSERT(static_cast<unsigned int>(UnknownB8C) < 10);
-    for (int i = 0; i < 10; i++) {
+    int i = 0;
+    cFE3DTextWidget& title = UnknownB54;
+    for (; i < 10; i++) {
         int id = D_00283E60[i];
         if (i != UnknownB8C) {
             func_0016E100(id);
@@ -987,7 +988,7 @@ void cFE3DRiderScreen::func_0017C308()
             func_0016F7A0(id, chosen);
         }
     }
-    UnknownB54.Unknown34 = reinterpret_cast<int>(D_0027A598.func_00155178(UnknownB3C->Unknown46C));
+    title.Unknown34 = reinterpret_cast<int>(D_0027A598.func_00155178(UnknownB3C->Unknown46C));
 }
 #endif
 
@@ -1007,7 +1008,7 @@ cFE3DCharCustScreen::~cFE3DCharCustScreen()
 
 INCLUDE_ASM("_Unknown/tu_00177900", func_00170A90__19cFE3DCharCustScreen);
 #ifdef SKIP_ASM
-// 86%: the same calls and stores; registers.
+// 86.2%: the same calls and stores; the order of some and the registers.
 void cFE3DCharCustScreen::func_00170A90()
 {
     func_00170030(1, 0x1D);
@@ -1029,7 +1030,7 @@ void cFE3DCharCustScreen::func_00170A90()
     board->Unknown2C8 = 1;
     UnknownB90 = board;
     int rider = D_0027A598.func_00154C60(UnknownB3C->Unknown46C);
-    UnknownBD4.Unknown28 = 0;
+    UnknownBD4.Unknown4 = 0;
     UnknownBC0 = 0;
     UnknownBD4.Unknown0 = reinterpret_cast<const char*>(D_0027C920[rider].Courses[UnknownB90->Unknown338].Unknown00[0]);
     if (D_0027A598.func_00154C98(0)) {

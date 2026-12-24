@@ -238,10 +238,9 @@ void cFE3DCharSelScreen::func_00171688(int player, cFE3DBoardObject* board)
 
 INCLUDE_ASM("_Unknown/tu_00170B68", func_00171770__18cFE3DCharSelScreeni);
 #ifdef SKIP_ASM
-// 91%: the same calls; register assignment differs.
 int cFE3DCharSelScreen::func_00171770(int id)
 {
-    int result = -1;
+    unsigned int result = 0xFFFFFFFF;
     switch (id) {
     case 0x180:
         result = 3;

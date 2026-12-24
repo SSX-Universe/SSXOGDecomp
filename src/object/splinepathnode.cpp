@@ -204,9 +204,9 @@ INCLUDE_ASM("object/splinepathnode", func_001E7538__15cSplinePathNodeP8t4Vector)
 void cSplinePathNode::func_001E7538(t4Vector* direction)
 {
     ASSERT(NumPoses == 1);
-    tPathRider* last = reinterpret_cast<tPathRiders*>(D_002852F8.getGame()->Unknown1C)->Riders[0];
-    for (int i = 1; i < reinterpret_cast<tPathRiders*>(D_002852F8.getGame()->Unknown1C)->getNumPlayers(); i++) {
-        tPathRider* rider = reinterpret_cast<tPathRiders*>(D_002852F8.getGame()->Unknown1C)->Riders[i];
+    tPathRider* last = reinterpret_cast<tPathRiders*>(D_002852F8.getGame()->Unknown14)->Riders[0];
+    for (int i = 1; i < reinterpret_cast<tPathRiders*>(D_002852F8.getGame()->Unknown14)->getNumPlayers(); i++) {
+        tPathRider* rider = reinterpret_cast<tPathRiders*>(D_002852F8.getGame()->Unknown14)->Riders[i];
         if (rider->Boarder->Unknown9C < last->Boarder->Unknown9C) {
             ASSERT(i >= 0);
             last = rider;

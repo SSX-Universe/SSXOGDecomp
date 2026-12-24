@@ -252,7 +252,7 @@ void cCruiseControl::func_00138C18()
     if (cCruiseControlState::Unknown08 < 1.0f) {
         return;
     }
-    for (int i = 0; i < reinterpret_cast<tAIRiderCount*>(D_002852F8.getGame()->Unknown1C)->Unknown8C; i++) {
+    for (int i = 0; i < reinterpret_cast<tAIRiderCount*>(D_002852F8.getGame()->Unknown14)->Unknown8C; i++) {
         if (i != Unknown460) {
             float angle = minradian(Slots[i].Unknown04 - Unknown1B0);
             if (Slots[i].Unknown00 < 1477.6294f && EA::Math::fAbs(angle) > 2.0943952f) {

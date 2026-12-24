@@ -33,7 +33,7 @@ float* func_0015BBB0(void* camera);
 
 static inline cBoarder* getRider(int i)
 {
-    return D_002852F8.getGame()->Unknown1C->Boarders[i];
+    return D_002852F8.getGame()->Unknown14->Boarders[i];
 }
 
 // Descriptive name.
@@ -97,17 +97,17 @@ void cAIWorld::update()
 {
     D_00299CC8.FwdDiffCache.func_0021DD00();
     int i;
-    for (i = 0; i < D_002852F8.getGame()->Unknown1C->getNumRiders(); i++) {
-        func_00109D28(D_002852F8.getGame()->Unknown1C->Boarders[i]);
+    for (i = 0; i < D_002852F8.getGame()->Unknown14->getNumRiders(); i++) {
+        func_00109D28(D_002852F8.getGame()->Unknown14->Boarders[i]);
     }
-    int count = D_002852F8.getGame()->Unknown1C->getNumRiders();
+    int count = D_002852F8.getGame()->Unknown14->getNumRiders();
     int useCamera = 0;
     int j;
     for (j = 0; j < count; j++) {
         if (getRider(j)->Unknown42C != getRider(j)->Unknown16C) {
             break;
         }
-        if (D_002852F8.getGame()->Unknown1C->CurrentAIState < 2) {
+        if (D_002852F8.getGame()->Unknown14->CurrentAIState < 2) {
             useCamera = 1;
             break;
         }
@@ -135,7 +135,7 @@ INCLUDE_ASM("ai/aiworld", func_00104210__FP8cAIWorld);
 #ifdef SKIP_ASM
 void func_00104210(cAIWorld* world)
 {
-    for (int i = 0; i < D_002852F8.getGame()->Unknown1C->getNumRiders(); i++) {
+    for (int i = 0; i < D_002852F8.getGame()->Unknown14->getNumRiders(); i++) {
         getRider(i)->Unknown42C = -1;
     }
     for (int section = 0; section < D_00299CC8.NumGroups; section++) {

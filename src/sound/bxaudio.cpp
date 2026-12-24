@@ -112,8 +112,8 @@ static inline bool isBelow(int value, int limit)
 
 static inline void makeLower(char* text)
 {
-    for (char* p = text; *p; p++) {
-        *p = toLower(*p);
+    for (int i = 0; text[i]; i++) {
+        text[i] = toLower(text[i]);
     }
 }
 
@@ -122,7 +122,7 @@ static inline void makeLower(char* text)
 static inline cReplay* getReplay()
 {
     cGame* game = D_002852F8.getGame();
-    cReplay* replay = game->Unknown40;
+    cReplay* replay = game->Unknown38;
     ASSERT(game != 0);
     return replay;
 }
@@ -267,10 +267,10 @@ INCLUDE_ASM("sound/bxaudio", GetFocusRider__8cBXAudio);
 #ifdef SKIP_ASM
 cBoarder* cBXAudio::GetFocusRider()
 {
-    for (int i = 0; i < D_002852F8.getGame()->Unknown1C->getNumRiders(); i++) {
+    for (int i = 0; i < D_002852F8.getGame()->Unknown14->getNumRiders(); i++) {
         cGame* game = D_002852F8.getGame();
-        if (game->Unknown40 && game->Unknown40->isPlayback()) {
-            if (game->Unknown40->func_00198A28(game->func_00189B78(i))) {
+        if (game->Unknown38 && game->Unknown38->isPlayback()) {
+            if (game->Unknown38->func_00198A28(game->func_00189B78(i))) {
                 return D_002852F8.getGame()->func_00189B78(i);
             }
         } else if (D_002852F8.getGame()->func_001880F0(i)) {
@@ -332,7 +332,7 @@ void cBXAudio::Update(float time)
     case 5:
         return;
     case 6: {
-        int numRiders = D_002852F8.getGame()->Unknown1C->getNumRiders();
+        int numRiders = D_002852F8.getGame()->Unknown14->getNumRiders();
         if (numRiders >= 2) {
             int level = 99 - (GetFocusRider()->Unknown110 - 1) * 99 / (numRiders - 1);
             level = SNDOPTS_MAX(SNDOPTS_MIN(level, 99), 0);
@@ -618,7 +618,7 @@ INCLUDE_ASM("sound/bxaudio", BeginAllRiderSound__8cBXAudio);
 void cBXAudio::BeginAllRiderSound()
 {
     StopAllRiderSounds();
-    for (int i = 0; i < D_002852F8.getGame()->Unknown1C->getNumRiders(); i++) {
+    for (int i = 0; i < D_002852F8.getGame()->Unknown14->getNumRiders(); i++) {
         BeginRiderSound(D_002852F8.getGame()->func_00189B78(i));
     }
     BeginWind();
@@ -693,7 +693,7 @@ void cBXAudio::func_001F9CB8()
 
 INCLUDE_ASM("sound/bxaudio", func_001FA0C8__8cBXAudio);
 #ifdef SKIP_ASM
-// 98%: the lower-casing loop behind the course name still differs, with the registers round it.
+// 98.6%: a delay slot in the lower-casing loop and the order of the two counts in the skip loops.
 // Starts a course's sound: its speech channels, its banks and its music.
 void cBXAudio::func_001FA0C8()
 {
@@ -1625,7 +1625,6 @@ void cBXAudio::Punch(cBoarder* puncher, cBoarder* victim)
 
 INCLUDE_ASM("sound/bxaudio", func_001FEDD0__8cBXAudioP8cBoarderP15tInstanceRecord);
 #ifdef SKIP_ASM
-// 99.5%: the sound position's address is set up in another register.
 // A rider hits an instance that has a collision sound.
 void cBXAudio::func_001FEDD0(cBoarder* rider, tInstanceRecord* inst)
 {
@@ -1635,8 +1634,7 @@ void cBXAudio::func_001FEDD0(cBoarder* rider, tInstanceRecord* inst)
     if (GetFocusRider() == rider) {
         func_001F2730(rider);
     }
-    const t4Vector* pos = &rider->Unknown140;
-    if (!CameraInRange(*pos, 45.0f)) {
+    if (!CameraInRange(rider->Unknown140, 45.0f)) {
         return;
     }
     if (!PlayHistoryExists(reinterpret_cast<int>(inst))) {
@@ -1645,7 +1643,7 @@ void cBXAudio::func_001FEDD0(cBoarder* rider, tInstanceRecord* inst)
         SFX_Begin(2, inst->UnknownF6 % 1000);
         OPTS_Vol(vol);
         OPTS_VolControl(&Unknown8B6E4);
-        OPTS_Position(pos);
+        OPTS_Position(&rider->Unknown140);
         OPTS_Viewport(GetClosestCamera(rider));
         OPTS_StaticPos();
         OPTS_Vanish(45.0f);

@@ -173,7 +173,7 @@ void func_001514E0(void* player);
 static inline cReplay* getRiderReplay()
 {
     cGame* game = D_002852F8.getGame();
-    cReplay* replay = game->Unknown40;
+    cReplay* replay = game->Unknown38;
     ASSERT(game != 0);
     return replay;
 }
@@ -536,7 +536,7 @@ void cBoarder::func_001050F0()
     func_00109448(position, t4Vector(0.0f, 0.0f, 0.0f, 0.0f), 0, angle, 0.0f);
     this->func_00113180();
 
-    Unknown18 = D_002852F8.getGame()->Unknown78;
+    Unknown18 = D_002852F8.getGame()->Unknown74;
     Unknown1E4 = 0x1A;
     Unknown1E8 = 0;
     Unknown1EC = 0;
@@ -555,7 +555,7 @@ void cBoarder::func_001050F0()
     Unknown1CC = 0.0f;
     Unknown16C = -1;
     Unknown42C = -1;
-    const tAIUnknown24* part = &D_002852F8.getGame()->Unknown24->Unknown000[1];
+    const tAIUnknown24* part = &D_002852F8.getGame()->Unknown1C->Unknown000[1];
     Unknown294 = part->Unknown18;
     Unknown298 = part->Unknown1C;
     tBoarderSettings& settings = *reinterpret_cast<tBoarderSettings*>(reinterpret_cast<char*>(&D_0027A598) + 0x1278);
@@ -773,7 +773,7 @@ void cBoarder::update()
         Unknown268.update();
         Unknown284.update();
 
-        const tAIUnknown24* surface = surfaceOf(D_002852F8.getGame()->Unknown24, Unknown290);
+        const tAIUnknown24* surface = surfaceOf(D_002852F8.getGame()->Unknown1C, Unknown290);
         float target = 0.0f;
         if (Unknown424 == MS_Ground) {
             target = surface->Unknown24;
@@ -831,7 +831,7 @@ void cBoarder::update()
         Unknown388 = 0;
         func_001067A8();
         func_001065A8();
-        float now = D_002852F8.getGame()->Unknown78;
+        float now = D_002852F8.getGame()->Unknown74;
         if (Unknown388 & 0x100000) {
             now = 0.0f;
         }
@@ -859,7 +859,7 @@ void cBoarder::update()
             func_00109DA8();
         }
         cGame* current = D_002852F8.getGame();
-        int state = current->Unknown1C->CurrentAIState;
+        int state = current->Unknown14->CurrentAIState;
         if (state != 1 && state != 5) {
             func_0010E6D8();
         }
@@ -981,7 +981,7 @@ void cBoarder::func_001065A8()
     Unknown344 = Unknown57A4->func_0019B848(Unknown140, &Unknown350, &Unknown348, &Unknown390);
     Unknown360 = Unknown57A4->getPathPos(Unknown344 + 800.0f, 0);
     if (Unknown418 < 0) {
-        if (Unknown348 > 500.0f && reinterpret_cast<tBoarderAI*>(D_002852F8.getGame()->Unknown1C)->Unknown18 % 60 == 0) {
+        if (Unknown348 > 500.0f && reinterpret_cast<tBoarderAI*>(D_002852F8.getGame()->Unknown14)->Unknown18 % 60 == 0) {
             func_00106CA0(0);
         } else if (Unknown57A4->getLength() - 200.0f < Unknown344) {
             func_00106CA0(1);
@@ -1017,7 +1017,7 @@ void cBoarder::func_001067A8()
     }
     if (Unknown418 < 0) {
         cEventPath* previous = Unknown57A0;
-        if (distance > 500.0f && D_002852F8.getGame()->Unknown1C->Tick % 60 == 0) {
+        if (distance > 500.0f && D_002852F8.getGame()->Unknown14->Tick % 60 == 0) {
             func_00106A60(0);
         } else if (Unknown57A0->getLength() - 200.0f < along) {
             func_00106A60(1);
@@ -1646,7 +1646,7 @@ INCLUDE_ASM("ai/boarder", func_00107A88__8cBoarderi);
 #ifdef SKIP_ASM
 void cBoarder::func_00107A88(int flag)
 {
-    D_002852F8.getGame()->Unknown38->func_001A32B0(0, -1);
+    D_002852F8.getGame()->Unknown30->func_001A32B0(0, -1);
     if (flag) {
         func_0010B330(8);
     } else {
@@ -1889,7 +1889,7 @@ cBoarderHandler::cBoarderHandler(short bucket) : cBxSortObjNode(bucket, 0x1A)
     Unknown5AE0 = this;
     Unknown700.setOwner(this);
     Unknown700.func_0010DDF0(Unknown6E0);
-    D_002852F8.getGame()->Unknown30->func_00132090(&Unknown700);
+    D_002852F8.getGame()->Unknown28->func_00132090(&Unknown700);
 }
 #endif
 
@@ -2502,7 +2502,7 @@ void cBoarder::func_00109DA8()
     if (!Unknown6CF8 || Unknown428 == 1) {
         return;
     }
-    if (D_002852F8.getGame()->Unknown1C->Tick % 18 != 0) {
+    if (D_002852F8.getGame()->Unknown14->Tick % 18 != 0) {
         return;
     }
     float speed = Unknown160;
@@ -2625,7 +2625,7 @@ void cBoarder::func_0010A1B8()
 {
     if (Unknown418 < 0) {
         D_002C56E8->func_002023F0(this);
-        int time = EA::Math::floatToInt(reinterpret_cast<tBoarderAI*>(D_002852F8.getGame()->Unknown1C)->Unknown14 * 100.0f);
+        int time = EA::Math::floatToInt(reinterpret_cast<tBoarderAI*>(D_002852F8.getGame()->Unknown14)->Unknown14 * 100.0f);
         Unknown418 = time;
         if ((getMode() == 3 || getMode() == 5) && time == 0) {
             getScoring()->Unknown0C = 1;
@@ -2633,9 +2633,9 @@ void cBoarder::func_0010A1B8()
         if (Unknown38 >= 0) {
             cGame* game = D_002852F8.getGame();
             if (game->LessonMan == 0) {
-                cReplay* replay = game->Unknown40;
+                cReplay* replay = game->Unknown38;
                 if (!replay || !replay->isPlayback()) {
-                    D_002852F8.getGame()->Unknown38->func_001A32B0(7, Unknown38);
+                    D_002852F8.getGame()->Unknown30->func_001A32B0(7, Unknown38);
                 }
             }
         }
@@ -2786,7 +2786,7 @@ void cBoarder::func_0010ACA8(int amount)
             return;
         }
         Unknown20++;
-        for (int i = 0; i < reinterpret_cast<tBoarderAI*>(D_002852F8.getGame()->Unknown1C)->Unknown8C; i++) {
+        for (int i = 0; i < reinterpret_cast<tBoarderAI*>(D_002852F8.getGame()->Unknown14)->Unknown8C; i++) {
             cBoarder* other = D_002852F8.getGame()->func_00189B78(i);
             if (other != this && other->Unknown20 >= Unknown20) {
                 return;
@@ -2794,7 +2794,7 @@ void cBoarder::func_0010ACA8(int amount)
         }
         float value = amount;
         getScoring()->func_00136DC8(1, value);
-        reinterpret_cast<tBoarderAI*>(D_002852F8.getGame()->Unknown1C)->Unknown14 += value;
+        reinterpret_cast<tBoarderAI*>(D_002852F8.getGame()->Unknown14)->Unknown14 += value;
     } else if (getMode() == 2 || getMode() == 4) {
         int points = func_0010AFC0();
         getScoring()->func_00136DC8(0, points);
@@ -2808,7 +2808,7 @@ void cBoarder::func_0010AE08(float value)
 {
     if (getMode() == 3 || getMode() == 5) {
         getScoring()->func_00136D20(value);
-        reinterpret_cast<tBoarderAI*>(D_002852F8.getGame()->Unknown1C)->Unknown14 += value;
+        reinterpret_cast<tBoarderAI*>(D_002852F8.getGame()->Unknown14)->Unknown14 += value;
     }
     D_002C56E8->func_00201FE0(value);
 }
@@ -2900,7 +2900,7 @@ int cBoarder::func_0010AF80()
 {
     int value = Unknown418;
     if (value < 0) {
-        value = EA::Math::floatToInt(reinterpret_cast<tBoarderAI*>(D_002852F8.getGame()->Unknown1C)->Unknown14 * 100.0f);
+        value = EA::Math::floatToInt(reinterpret_cast<tBoarderAI*>(D_002852F8.getGame()->Unknown14)->Unknown14 * 100.0f);
     }
     return value > -1 ? value : 0;
 }
@@ -3097,7 +3097,7 @@ INCLUDE_ASM("ai/boarder", func_0010AFC0__8cBoarder);
 #ifdef SKIP_ASM
 int cBoarder::func_0010AFC0()
 {
-    int count = reinterpret_cast<tBoarderAI*>(D_002852F8.getGame()->Unknown1C)->Unknown8C;
+    int count = reinterpret_cast<tBoarderAI*>(D_002852F8.getGame()->Unknown14)->Unknown8C;
     for (int i = 0; i < count; i++) {
         cBoarder* other = D_002852F8.getGame()->func_00189B78(i);
         if ((Unknown110 == 0 && other->Unknown110 == 1) || (Unknown110 > 0 && other->Unknown110 == 0)) {

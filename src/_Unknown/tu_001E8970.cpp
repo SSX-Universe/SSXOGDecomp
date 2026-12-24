@@ -667,11 +667,10 @@ extern "C" int func_001E9718(tUnknown1E8970* object, cBoarder* boarder, int kind
 
 INCLUDE_ASM("_Unknown/tu_001E8970", func_001E9AE8__14tUnknown1E8970i);
 #ifdef SKIP_ASM
-// 98%: retail loads an unused 2 before the slot's address is made and uses other registers there
 void tUnknown1E8970::func_001E9AE8(int index)
 {
     ASSERT(static_cast<unsigned int>(index) < 8);
-    ASSERT(Slots[index].State);
+    ASSERT(Slots[index].State == 2);
     tUnknown1E9538Slot* slot = &Slots[index];
     char* rider = slot->Data;
     for (int i = 0; i < 3; i++) {

@@ -34,6 +34,13 @@ Goal (user, 2026-12-25): every function gets C++, EA's libraries included. Sony'
   spchrslv, spchsamp; then Sony's libgraph, libdma, libdev, libvu0. What came before nsync is cut off.
 - **Functions**: paired with SSX Tricky's by instruction shape and neighbours (2026-12-25). Speech pairs one to one.
 
+- **All file names in the game** (searched on 2026-12-25 in both the NTSC-U and the PAL executable): 53. Eight are
+  source paths in the text of assertions: `source/sound/bxspeech.cpp` and, under `source/sound/newsound/`, asyncsys,
+  bankmanager, bankmonitor, bxaudio, musicsys, speechsys and streamsys. The other 45 are the objects of the link map
+  above. A name without a unit yet has a one-line placeholder file, `//Known file in project`, as in SSX 3. Its folder is
+  SSX 3's where SSX 3 has the file (addtimer, crc, spchdata); for blkfill, getm, vars and memvars it is a guess from the
+  neighbours. Write the real unit over the placeholder before `configure.py` makes stubs: splat keeps a file that exists.
+
 ## Working rules
 
 - Boundaries between units are proposals where the unit is `_Unknown/` or its functions pair badly with Tricky's. Move a

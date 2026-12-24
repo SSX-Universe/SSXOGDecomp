@@ -16,11 +16,11 @@
   <text x="24" y="34" class="title">SSX (2000) decompilation progress</text>
   <text x="24" y="54" class="sub">NTSC-U SLUS_200.95 · matching C++ · updated 2026-12-25</text>
   <text x="24" y="76" class="label">Code matching</text>
-  <text x="616" y="76" class="pct" text-anchor="end">40.78%</text>
+  <text x="616" y="76" class="pct" text-anchor="end">41.08%</text>
   <rect x="24" y="86" width="592" height="18" rx="4" class="track"/>
-  <rect x="24" y="86" width="241.4" height="18" rx="4" class="done"/>
-  <rect x="265.4" y="86" width="173.9" height="18" class="partial"/>
-  <text x="24" y="118" class="detail">604,960 of 1,483,352 bytes of .text match · 435,832 have C++ that differs (amber)</text>
+  <rect x="24" y="86" width="243.2" height="18" rx="4" class="done"/>
+  <rect x="267.2" y="86" width="172.2" height="18" class="partial"/>
+  <text x="24" y="118" class="detail">609,416 of 1,483,352 bytes of .text match · 431,376 have C++ that differs (amber)</text>
   <text x="24" y="136" class="label">Code split into source files</text>
   <text x="616" y="136" class="pct" text-anchor="end">89.34%</text>
   <rect x="24" y="146" width="592" height="18" rx="4" class="track"/>
@@ -28,17 +28,17 @@
   <rect x="552.9" y="146" width="0.0" height="18" class="partial"/>
   <text x="24" y="178" class="detail">1,325,264 of 1,483,352 bytes of .text, in 285 units (libraries included in the total)</text>
   <text x="24" y="196" class="label">Functions of the split units</text>
-  <text x="616" y="196" class="pct" text-anchor="end">75.80%</text>
+  <text x="616" y="196" class="pct" text-anchor="end">76.03%</text>
   <rect x="24" y="206" width="592" height="18" rx="4" class="track"/>
-  <rect x="24" y="206" width="448.7" height="18" rx="4" class="done"/>
-  <rect x="472.7" y="206" width="63.8" height="18" class="partial"/>
-  <text x="24" y="238" class="detail">4,373 of 5,769 functions match · 622 have C++ that differs (amber) · 774 stubs</text>
+  <rect x="24" y="206" width="450.1" height="18" rx="4" class="done"/>
+  <rect x="474.1" y="206" width="62.5" height="18" class="partial"/>
+  <text x="24" y="238" class="detail">4,386 of 5,769 functions match · 609 have C++ that differs (amber) · 774 stubs</text>
   <text x="24" y="256" class="label">Data in C++</text>
-  <text x="616" y="256" class="pct" text-anchor="end">16.74%</text>
+  <text x="616" y="256" class="pct" text-anchor="end">16.75%</text>
   <rect x="24" y="266" width="592" height="18" rx="4" class="track"/>
-  <rect x="24" y="266" width="99.1" height="18" rx="4" class="done"/>
-  <rect x="123.1" y="266" width="32.7" height="18" class="partial"/>
-  <text x="24" y="298" class="detail">48,852 of 291,824 bytes: 13,764 of variables, 35,088 of literals · 16,119 in functions that differ (amber)</text>
+  <rect x="24" y="266" width="99.2" height="18" rx="4" class="done"/>
+  <rect x="123.2" y="266" width="32.6" height="18" class="partial"/>
+  <text x="24" y="298" class="detail">48,884 of 291,824 bytes: 13,764 of variables, 35,120 of literals · 16,087 in functions that differ (amber)</text>
   <text x="24" y="330" class="section">Accuracy</text>
   <text x="24" y="352" class="label">Function names</text>
   <text x="616" y="352" class="pct" text-anchor="end">28.48%</text>

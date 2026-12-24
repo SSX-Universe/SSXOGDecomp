@@ -22,8 +22,8 @@ INCLUDE_ASM("_Unknown/tu_0013A380", update__18cSitAndWaitControlRC11tControlCmd)
 void cSitAndWaitControl::update(const tControlCmd& cmd)
 {
     cGame* game = D_002852F8.getGame();
-    ASSERT(game->Unknown1C != 0);
-    if (reinterpret_cast<tAIManagerView*>(game->Unknown1C)->CurrentAIState == AIS_Race) {
+    ASSERT(game->Unknown14 != 0);
+    if (reinterpret_cast<tAIManagerView*>(game->Unknown14)->CurrentAIState == AIS_Race) {
         if (Unknown38 >= 0) {
             {
                 cBxCamera* camera = game->func_00181D40(Unknown38)->Unknown10;

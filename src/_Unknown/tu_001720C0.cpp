@@ -338,7 +338,7 @@ void cFE3DOptionScreen::func_00172810()
 
 INCLUDE_ASM("_Unknown/tu_001720C0", func_0016DC60__17cFE3DOptionScreen);
 #ifdef SKIP_ASM
-// 97%: retail tests the popup's answer with a range check first; some store scheduling.
+// 98.7%: some store scheduling.
 int cFE3DOptionScreen::func_0016DC60()
 {
     cFE3DScreen::func_0016DC60();
@@ -369,6 +369,8 @@ int cFE3DOptionScreen::func_0016DC60()
             case 3:
                 delete UnknownB60;
                 UnknownB60 = 0;
+                break;
+            case 2:
                 break;
             }
             if (!UnknownB60) {
@@ -710,11 +712,15 @@ void cFE3DTextWidget::func_00173278(cFont* font, int x, int y, float scale)
 
 INCLUDE_ASM("_Unknown/tu_001720C0", __17cFE3DSliderWidgetPCcPfiii);
 #ifdef SKIP_ASM
-// 91%: the same stores; the order of the colour constants' loads and stores differs.
+// 98.4%: the registers of the last three arguments.
 cFE3DSliderWidget::cFE3DSliderWidget(const char* label, float* value, int a, int b, int c)
     : cFE3DWidget(label)
 {
-    Unknown28 = value ? *reinterpret_cast<int*>(value) : 0;
+    if (value) {
+        *reinterpret_cast<float*>(&Unknown28) = *value;
+    } else {
+        Unknown28 = 0;
+    }
     Unknown3C = 1.0f;
     Unknown40 = 1.0f;
     Unknown44 = 3.0f;
@@ -724,8 +730,8 @@ cFE3DSliderWidget::cFE3DSliderWidget(const char* label, float* value, int a, int
     Unknown48[3].set(0.66f, 176.0f / 255.0f, 210.0f / 255.0f, 1.0f);
     Unknown2C = reinterpret_cast<int*>(value);
     Unknown34 = a;
-    Unknown38 = b;
     Unknown88 = c;
+    Unknown38 = b;
     Unknown30 = 0;
 }
 #endif
@@ -1097,6 +1103,10 @@ struct tAudioLevels {
     char Unknown00000[0x8B6D8];
     float Volume;
 };
+static inline float& levelsVolume(void* audio)
+{
+    return reinterpret_cast<tAudioLevels*>(audio)->Volume;
+}
 #endif
 
 #ifdef SKIP_ASM
@@ -1109,18 +1119,18 @@ int cFE3DAudioPopup::func_001746E0(int buttons)
     int result = cFE3DPopup::func_001746E0(buttons);
     if (buttons & 0x18000C) {
         if (Unknown1C == item) {
-            if (Unknown1C == 0 || D_002C56E8->func_001FB050(Unknown1C + 1) != volume) {
+            if (Unknown1C == 0 || volume != D_002C56E8->func_001FB050(Unknown1C + 1)) {
                 D_002C56E8->func_001FB0E8(Unknown1C + 1);
             }
         }
         if (Unknown1C == 0) {
             D_002C56E8->func_00204108(*reinterpret_cast<int*>(reinterpret_cast<char*>(D_002C56E8) + 0x8B6D4));
         } else if (Unknown1C == 1) {
-            D_002C56E8->func_001FABC8(reinterpret_cast<tAudioLevels*>(D_002C56E8)->Volume);
+            D_002C56E8->func_001FABC8(levelsVolume(D_002C56E8));
         }
     }
     if (result) {
-        D_002C56E8->func_001FABC8(reinterpret_cast<tAudioLevels*>(D_002C56E8)->Volume);
+        D_002C56E8->func_001FABC8(levelsVolume(D_002C56E8));
     }
     return result;
 }

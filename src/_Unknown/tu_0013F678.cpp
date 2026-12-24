@@ -191,7 +191,7 @@ INCLUDE_ASM("_Unknown/tu_0013F678", resolve__13cGroundMotion);
 void cGroundMotion::resolve()
 {
     float time = Unknown12C * (1.0f / 60.0f);
-    const tAIUnknown24* surface = getSurface(D_002852F8.getGame()->Unknown24, Unknown290);
+    const tAIUnknown24* surface = getSurface(D_002852F8.getGame()->Unknown1C, Unknown290);
     float lean = Unknown214.X;
     float slipSpeed = Unknown150 * Unknown320;
     float digSpeed = Unknown150 * Unknown330;

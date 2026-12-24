@@ -96,7 +96,7 @@ INCLUDE_ASM("ui/hudoverlay", __11cHUDOverlay);
 cHUDOverlay::cHUDOverlay()
 {
     func_001B9A78();
-    Unknown594 = D_002852F8.getGame()->Unknown1C->Unknown08;
+    Unknown594 = D_002852F8.getGame()->Unknown14->Unknown08;
     Unknown0F4 = 0;
     Unknown0F8 = 0;
     Unknown0FC = 0;
@@ -381,7 +381,7 @@ void cHUDOverlay::func_001B9A78()
             rider->Unknown098 = 0.0f;
             rider->Unknown088 = 0.0f;
             rider->Unknown0A4 = 0;
-            for (int j = 0; j < D_002852F8.getGame()->Unknown1C->Unknown88; j++) {
+            for (int j = 0; j < D_002852F8.getGame()->Unknown14->Unknown88; j++) {
                 rider->Unknown0A8[j] = 0.0f;
             }
             for (int j = 0; j < 25; j++) {
@@ -428,7 +428,7 @@ INCLUDE_ASM("ui/hudoverlay", func_001B7188__11cHUDOverlay);
 void cHUDOverlay::func_001B7188()
 {
     func_001B9F68();
-    if (D_002852F8.getGame()->Unknown38->func_001A3260()) {
+    if (D_002852F8.getGame()->Unknown30->func_001A3260()) {
         return;
     }
     switch (D_0027A598.getRoster()->Mode) {
@@ -440,7 +440,7 @@ void cHUDOverlay::func_001B7188()
     case 3:
     case 5: {
         int last = EA::Math::floatToInt(Unknown594);
-        int time = EA::Math::floatToInt(D_002852F8.getGame()->Unknown1C->Unknown08);
+        int time = EA::Math::floatToInt(D_002852F8.getGame()->Unknown14->Unknown08);
         if (time >= 1 && time <= 10 && time == last - 1) {
             for (int i = 0; i < 4; i++) {
                 cBoarder* boarder = D_002852F8.getGame()->Views[i].Unknown14;
@@ -456,7 +456,7 @@ void cHUDOverlay::func_001B7188()
         break;
     }
     }
-    Unknown594 = EA::Math::floatToInt(D_002852F8.getGame()->Unknown1C->Unknown08);
+    Unknown594 = EA::Math::floatToInt(D_002852F8.getGame()->Unknown14->Unknown08);
     for (int i = 0; i < 4; i++) {
         cBoarder* boarder = D_002852F8.getGame()->func_00181D40(i)->Unknown14;
         if (boarder) {
@@ -542,7 +542,7 @@ void cHUDOverlay::func_001B7188()
             if (boarder->Unknown418 >= 0) {
                 position = 0.0f;
             }
-            for (int j = 0; j < D_002852F8.getGame()->Unknown1C->Unknown88; j++) {
+            for (int j = 0; j < D_002852F8.getGame()->Unknown14->Unknown88; j++) {
                 float distance = D_002852F8.getGame()->func_00189B78(j)->func_001055F8() - position;
                 rider->Unknown0A8[j] -= (rider->Unknown0A8[j] - distance) / 36.0f;
             }
@@ -593,13 +593,13 @@ INCLUDE_ASM("ui/hudoverlay", func_001B7198__11cHUDOverlay);
 #ifdef SKIP_ASM
 void cHUDOverlay::func_001B7198()
 {
-    if (D_002852F8.getGame()->Unknown38->func_001A36E8()->Flags) {
+    if (D_002852F8.getGame()->Unknown30->func_001A36E8()->Flags) {
         return;
     }
-    if (isHidingScreen(D_002852F8.getGame()->Unknown38->func_001A3790())) {
+    if (isHidingScreen(D_002852F8.getGame()->Unknown30->func_001A3790())) {
         return;
     }
-    if (isHidingScreen(D_002852F8.getGame()->Unknown38->func_001A3760())) {
+    if (isHidingScreen(D_002852F8.getGame()->Unknown30->func_001A3760())) {
         return;
     }
     if (D_002852F8.getGame()->LessonMan && !isLessonRiding(D_002852F8.getGame()->LessonMan)) {
@@ -620,13 +620,13 @@ INCLUDE_ASM("ui/hudoverlay", func_001B7190__11cHUDOverlay);
 #ifdef SKIP_ASM
 void cHUDOverlay::func_001B7190()
 {
-    if (D_002852F8.getGame()->Unknown38->func_001A36E8()->Flags) {
+    if (D_002852F8.getGame()->Unknown30->func_001A36E8()->Flags) {
         return;
     }
-    if (isHidingScreen(D_002852F8.getGame()->Unknown38->func_001A3790())) {
+    if (isHidingScreen(D_002852F8.getGame()->Unknown30->func_001A3790())) {
         return;
     }
-    if (isHidingScreen(D_002852F8.getGame()->Unknown38->func_001A3760())) {
+    if (isHidingScreen(D_002852F8.getGame()->Unknown30->func_001A3760())) {
         return;
     }
     if (D_002852F8.getGame()->LessonMan && !isLessonRiding(D_002852F8.getGame()->LessonMan)) {
@@ -656,7 +656,7 @@ void cHUDOverlay::func_001BAAA8(int index, float top, float left, float width, f
     cBoarder* boarder = D_002852F8.getGame()->Views[index].Unknown14;
     tHUDRider* rider = &Riders[index];
     float alpha;
-    if (D_002852F8.getGame()->Unknown38->func_001A3210() || boarder->Unknown418 >= 0) {
+    if (D_002852F8.getGame()->Unknown30->func_001A3210() || boarder->Unknown418 >= 0) {
         alpha = 0.5f;
     } else {
         alpha = 1.0f;
@@ -827,7 +827,7 @@ void cHUDOverlay::func_001BAAA8(int index, float top, float left, float width, f
             func_001A90B8(this, 0x2A, bar.Unknown08, bar.Unknown00, bar.Unknown04 - 14.0f, bar.Unknown0C,
                           bar.Unknown10);
         }
-        for (int i = 0; i < D_002852F8.getGame()->Unknown1C->Unknown88; i++) {
+        for (int i = 0; i < D_002852F8.getGame()->Unknown14->Unknown88; i++) {
             cBoarder* other = D_002852F8.getGame()->func_00189B78(i);
             if (other != boarder && 0.0f < lapLength) {
                 float distance = rider->Unknown0A8[i] / 20000.0f;
@@ -920,7 +920,7 @@ void cHUDOverlay::func_001BAAA8(int index, float top, float left, float width, f
         }
         D_00295E90.func_0011ED28(1, 2, 0.08f);
     }
-    if (D_002852F8.getGame()->Unknown38->func_001A3260()) {
+    if (D_002852F8.getGame()->Unknown30->func_001A3260()) {
         return;
     }
     if (Unknown0F4 & 0x2000) {
@@ -993,7 +993,7 @@ void cHUDOverlay::func_001BAAA8(int index, float top, float left, float width, f
     }
     if (Unknown0F4 & 0x100000) {
         if (!boarder->func_0010A100() && boarder->Unknown418 < 0) {
-            float time = D_002852F8.getGame()->Unknown1C->Unknown08;
+            float time = D_002852F8.getGame()->Unknown14->Unknown08;
             if (time < 11.0f && 1.0f < time) {
                 const tHUDEntry& entry = hudEntry(34);
                 int seconds = EA::Math::floatToInt(time);
@@ -1021,7 +1021,7 @@ void cHUDOverlay::func_001BBE30(int index, float top, float left, float width, f
     cBoarder* boarder = D_002852F8.getGame()->Views[index].Unknown14;
     tHUDRider* rider = &Riders[index];
     float alpha;
-    if (D_002852F8.getGame()->Unknown38->func_001A3210() || boarder->Unknown418 >= 0) {
+    if (D_002852F8.getGame()->Unknown30->func_001A3210() || boarder->Unknown418 >= 0) {
         alpha = 0.5f;
     } else {
         alpha = 1.0f;
@@ -1034,7 +1034,7 @@ void cHUDOverlay::func_001BBE30(int index, float top, float left, float width, f
         if (boarder->Unknown418 >= 0 && D_002C512C == 1) {
             cBoarder* other = D_002852F8.getGame()->Views[1].Unknown14;
             time = other->func_0010AF80();
-            if (other->Unknown418 < 0 && !D_002852F8.getGame()->Unknown38->func_001A3210()) {
+            if (other->Unknown418 < 0 && !D_002852F8.getGame()->Unknown30->func_001A3210()) {
                 fade = 1.0f;
             }
         }
@@ -1076,7 +1076,7 @@ void cHUDOverlay::func_001BBE30(int index, float top, float left, float width, f
     if ((Unknown0F4 & 0x200200) == 0x200) {
         char count[4];
         count[0] = '/';
-        count[1] = '0' + D_002852F8.getGame()->Unknown1C->Unknown88;
+        count[1] = '0' + D_002852F8.getGame()->Unknown14->Unknown88;
         count[2] = 0;
         const tHUDEntry& entry = hudEntry(3);
         D_0028AD30.setColour(alpha, 1.0f, 1.0f, 1.0f);
@@ -1286,7 +1286,7 @@ void cHUDOverlay::func_001BBE30(int index, float top, float left, float width, f
         }
     }
     if (Unknown0F4 & 0x200000) {
-        if (D_002852F8.getGame()->Unknown1C->Unknown88 == 1) {
+        if (D_002852F8.getGame()->Unknown14->Unknown88 == 1) {
             const tHUDEntry& entry = hudEntry(31);
             char heading[16];
             char name[16];
@@ -1332,7 +1332,7 @@ void cHUDOverlay::func_001BBE30(int index, float top, float left, float width, f
             }
         }
     }
-    cReplay* replay = D_002852F8.getGame()->Unknown40;
+    cReplay* replay = D_002852F8.getGame()->Unknown38;
     if (replay && replay->ReplayError && replay->State == 0 && replay->ShowError > 0) {
         int textWidth = D_002852F8.getGame()->MenuFont->textExtent(
             func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0xDB), 0, 1.0f);

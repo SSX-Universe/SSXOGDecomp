@@ -373,63 +373,62 @@ void cGame::func_00186EC8()
     D_00295E90.func_00168750(0);
     D_00285290.GetPad(0)->func_00182890(options->Rumble[0] != 0);
     D_00285290.GetPad(1)->func_00182890(options->Rumble[1] != 0);
-    Unknown68 = 0;
-    Unknown48 = 0;
+    Unknown54 = 0;
+    Unknown3C = 0;
     DynamicLOD = false;
-    Unknown6C_ = 1.0f;
+    Unknown6C = 1.0f;
     func_002109D0(D_0027B810.Unknown280);
-    Unknown70 = -1.0f;
-    Unknown54 = false;
-    Unknown50 = 0;
+    Unknown64 = -1.0f;
+    Unknown44 = false;
+    Unknown40 = 0;
     reinterpret_cast<cBlockMan*>(&D_00298590)->init(12, D_002B37C0);
     reinterpret_cast<cBlockMan*>(&D_0028AC20)->init(4, D_002B3820);
     gBucketMan.init(14);
     gBucketMan.setsortflag(3);
-    Unknown14 = new ("AIWorld", kZeroFill) cAIWorld(2);
-    Unknown1C = new ("AI", kZeroFill) cAI(7);
+    Unknown0C = new ("AIWorld", kZeroFill) cAIWorld(2);
+    Unknown14 = new ("AI", kZeroFill) cAI(7);
     PreAI = new ("PREAI", kZeroFill) cPreAI(5);
     if (D_0027B810.Mode != 6) {
         tUnknownNewReplay* replay = new ("ReplayMan", kZeroFill) tUnknownNewReplay;
-        Unknown40 = reinterpret_cast<cReplay*>(replay);
-        Unknown40->init();
+        Unknown38 = reinterpret_cast<cReplay*>(replay);
+        Unknown38->init();
     } else {
-        Unknown40 = 0;
+        Unknown38 = 0;
     }
-    Unknown24 = reinterpret_cast<cAIUnknown24*>(new ("SnowCache", kZeroFill) tUnknownNewSnowCache);
-    Unknown24->func_0021AA98();
-    Unknown30 = new ("OverlapMan", kZeroFill) cAIUnknown30;
-    Unknown10 = D_002852F8.Unknown64.func_0018AE70(D_0027B810.Track);
-    Unknown28 = reinterpret_cast<cAIUnknown28*>(new ("WorldConf", kZeroFill) tUnknownNewWorldConf);
-    func_0021BE10(Unknown28);
+    Unknown1C = reinterpret_cast<cAIUnknown24*>(new ("SnowCache", kZeroFill) tUnknownNewSnowCache);
+    Unknown1C->func_0021AA98();
+    Unknown28 = new ("OverlapMan", kZeroFill) cAIUnknown30;
+    Unknown08 = D_002852F8.Unknown64.func_0018AE70(D_0027B810.Track);
+    Unknown20 = reinterpret_cast<cAIUnknown28*>(new ("WorldConf", kZeroFill) tUnknownNewWorldConf);
+    func_0021BE10(Unknown20);
     int course = bracket(0, D_0027A598.getTrack(), 10);
     ASSERT((unsigned int)course < 11);
-    // A course's record is 0x7C bytes in this game (main/game.h's cAIUnknown2C is SSX Tricky's).
-    Unknown2C = reinterpret_cast<cAIUnknown2C*>(reinterpret_cast<char*>(Unknown28) + course * 0x7C);
-    Unknown5C = tRGB(Unknown2C->Unknown48[0] / 255.0f, Unknown2C->Unknown48[1] / 255.0f,
-                     Unknown2C->Unknown48[2] / 255.0f);
-    func_00104018(Unknown14);
-    Unknown1C->func_00100130();
+    Unknown24 = &Unknown20->Configs[course];
+    Unknown48 = tRGB(Unknown24->Unknown48[0] / 255.0f, Unknown24->Unknown48[1] / 255.0f,
+                     Unknown24->Unknown48[2] / 255.0f);
+    func_00104018(Unknown0C);
+    Unknown14->func_00100130();
     Unknown29C = 0;
     func_00188D40();
-    if (Unknown40) {
-        func_001934D0(Unknown40, Unknown1C->Unknown88);
+    if (Unknown38) {
+        func_001934D0(Unknown38, Unknown14->Unknown88);
     }
     cUnknown1D7CE8* loader = new ("EffectsLoader", 0) cUnknown1D7CE8;
-    Unknown7C_ = loader;
+    Unknown7C = loader;
     tUnknownEffectTextures* textures = *reinterpret_cast<tUnknownEffectTextures**>(&D_002913B0);
     textures->Effect[0] = loader->Unknown78[0];
     textures->Effect[1] = loader->Unknown78[1];
     textures->Effect[2] = loader->Unknown78[2];
     PostAI = new ("PostAI", 0) cPostAI(11);
     ParticleMan = new ("PowerFX Particles", 0) cParticleMan(2);
-    if (Unknown1C->Unknown88 < 3) {
-        Unknown74 = frand(0.0f, 1.0f) < Unknown2C->Unknown54;
+    if (Unknown14->Unknown88 < 3) {
+        Unknown70 = frand(0.0f, 1.0f) < Unknown24->Unknown54;
     } else {
-        Unknown74 = false;
+        Unknown70 = false;
     }
     cSnowFallMan* snow = new ("SnowFallMan", 0) cSnowFallMan(2);
-    Unknown78 = frand(0.0f, 1.0f) * 0.15f + 0.05f;
-    snow->func_001C1EF0(Unknown78);
+    Unknown74 = frand(0.0f, 1.0f) * 0.15f + 0.05f;
+    snow->func_001C1EF0(Unknown74);
     float slow = frand(0.0f, 1.0f) + 5.0f;
     snow->func_001C1FD8(slow, 7.0f - frand(0.0f, 1.0f));
     TitleFont = new ("HudFont", 0) cFont;
@@ -440,8 +439,8 @@ void cGame::func_00186EC8()
     MenuFont->ScaleX = 1.25f;
     D_0028ABE0.init();
     D_0028ABE0.Font = TitleFont;
-    D_002852F8.func_00183A08(Unknown10);
-    func_00221B88(&D_00299CC8, Unknown10);
+    D_002852F8.func_00183A08(Unknown08);
+    func_00221B88(&D_00299CC8, Unknown08);
     int patchSet = *reinterpret_cast<int*>(reinterpret_cast<char*>(&D_00299CC8) + 0xAE0);
     if (patchSet >= 0) {
         D_002852F8.Unknown6D8->Unknown020 = 1;
@@ -451,23 +450,23 @@ void cGame::func_00186EC8()
         D_002852F8.Unknown6D8->Unknown024 = 0;
     }
     char name[0x40];
-    libc__strcpy_newlib_(name, func_0018ADA0(&D_002852F8.Unknown64, Unknown10));
+    libc__strcpy_newlib_(name, func_0018ADA0(&D_002852F8.Unknown64, Unknown08));
     for (int i = 0; name[i]; i++) {
         int c = name[i]; // to upper case
         name[i] = static_cast<unsigned int>(c - 'a') < 26 ? c - 0x20 : c;
     }
     D_002C56E8->func_00206A00(name);
     if (D_0027B810.Mode == 6) {
-        LessonMan = new ("LessonMan", 0) cLessonMan(&Unknown1C->Unknown124, 6);
+        LessonMan = new ("LessonMan", 0) cLessonMan(&Unknown14->Unknown124, 6);
     } else {
         LessonMan = 0;
     }
-    Unknown38 = new ("OverlayNode", 0) cOverlayMan(12);
+    Unknown30 = new ("OverlayNode", 0) cOverlayMan(12);
     new ("ModelsNode", 0) cUnknown2B6E00(1);
     new ("SkyNode", 0) cUnknown2B6DB0(0);
     new ("TerrainNode", 0) cUnknown2B6E50(0);
     new ("LensFlares", 0) cUnknown2B6D60(1);
-    Unknown3C = new ("FlexPanelMan", 0) cUnknownGame34(0x28);
+    Unknown34 = new ("FlexPanelMan", 0) cUnknownGame34(0x28);
     func_00187DD8(func_00187DC8());
     func_00187E10(func_00187E00());
     func_001880A0(func_00188090());
@@ -481,11 +480,11 @@ INCLUDE_ASM("_Unknown/tu_00186EC8", _$_5cGame);
 // The end of a race (the counterpart of SSX Tricky's destructor).
 cGame::~cGame()
 {
-    if (Unknown40) {
-        Unknown40->purge();
+    if (Unknown38) {
+        Unknown38->purge();
     }
-    delete reinterpret_cast<cUnknown18A028*>(Unknown40);
-    delete reinterpret_cast<cUnknownWorldBase*>(Unknown38);
+    delete reinterpret_cast<cUnknown18A028*>(Unknown38);
+    delete reinterpret_cast<cUnknownWorldBase*>(Unknown30);
     D_0028AC18[0] = 0;
     TitleFont->purge();
     delete TitleFont;
@@ -494,29 +493,29 @@ cGame::~cGame()
     D_00295E90.func_00168730();
     tRGB black(0.0f, 0.0f, 0.0f);
     setClearColour(&D_002913B0, black);
-    func_00104048(Unknown14);
-    delete reinterpret_cast<cUnknownWorldBase*>(Unknown14);
+    func_00104048(Unknown0C);
+    delete reinterpret_cast<cUnknownWorldBase*>(Unknown0C);
     delete reinterpret_cast<cUnknownWorldBase*>(PreAI);
-    reinterpret_cast<cUnknownAIBase*>(Unknown1C)->purge();
-    delete reinterpret_cast<cUnknownWorldBase*>(Unknown1C);
+    reinterpret_cast<cUnknownAIBase*>(Unknown14)->purge();
+    delete reinterpret_cast<cUnknownWorldBase*>(Unknown14);
     func_00188ED0();
-    func_0021B420__12cAIUnknown24(Unknown24);
-    delete Unknown24;
-    Unknown2C = 0;
-    func_0021C648(reinterpret_cast<cAIUnknown2C*>(Unknown28));
-    delete Unknown28;
-    Unknown28 = 0;
+    func_0021B420__12cAIUnknown24(Unknown1C);
+    delete Unknown1C;
+    Unknown24 = 0;
+    func_0021C648(reinterpret_cast<cAIUnknown2C*>(Unknown20));
+    delete Unknown20;
+    Unknown20 = 0;
     delete reinterpret_cast<cUnknownWorldBase*>(PostAI);
     delete reinterpret_cast<cUnknownWorldBase*>(LessonMan);
     delete reinterpret_cast<cUnknownWorldBase*>(ParticleMan);
     gBucketMan.purge();
     ParticleMan = 0;
     func_00210780__9cBlockMan(&D_00298590);
-    delete Unknown30;
-    delete reinterpret_cast<cUnknown189FD8*>(Unknown7C_);
-    Unknown7C_ = 0;
+    delete Unknown28;
+    delete reinterpret_cast<cUnknown189FD8*>(Unknown7C);
+    Unknown7C = 0;
     func_00222170(&D_00299CC8);
-    delete reinterpret_cast<cUnknownGame34*>(Unknown3C);
+    delete reinterpret_cast<cUnknownGame34*>(Unknown34);
     func_00210780__9cBlockMan(&D_0028AC20);
     D_002913B0.Unknown298 = 1;
     reinterpret_cast<cUnknown146910*>(D_002795B8)->func_00146B60(1);
@@ -528,7 +527,7 @@ INCLUDE_ASM("_Unknown/tu_00186EC8", func_00187CE8__5cGame);
 bool cGame::func_00187CE8()
 {
     bool paused = false;
-    if (Unknown48 || D_0028ABE0.isActive() || (Unknown40 && Unknown40->isPauseAI()) || Unknown38->func_001A3260()) {
+    if (Unknown3C || D_0028ABE0.isActive() || (Unknown38 && Unknown38->isPauseAI()) || Unknown30->func_001A3260()) {
         paused = true;
     }
     return paused;
@@ -540,7 +539,7 @@ INCLUDE_ASM("_Unknown/tu_00186EC8", func_00187D68__5cGame);
 bool cGame::func_00187D68()
 {
     bool paused = false;
-    if (Unknown48 || D_0028ABE0.isActive() || Unknown38->func_001A3260()) {
+    if (Unknown3C || D_0028ABE0.isActive() || Unknown30->func_001A3260()) {
         paused = true;
     }
     return paused;
@@ -616,9 +615,9 @@ INCLUDE_ASM("_Unknown/tu_00186EC8", func_001880F0__5cGamei);
 // Whether the rider with this id is the one to follow (SSX Tricky's func_0017F1F0).
 bool cGame::func_001880F0(int id)
 {
-    if (D_002852F8.getGame()->Unknown40 && D_002852F8.getGame()->Unknown40->isPlayback()) {
-        for (int i = 0; i < D_002852F8.getGame()->Unknown1C->Unknown88; i++) {
-            if (D_002852F8.getGame()->Unknown40->func_00198A28(D_002852F8.getGame()->func_00189B78(i)) &&
+    if (D_002852F8.getGame()->Unknown38 && D_002852F8.getGame()->Unknown38->isPlayback()) {
+        for (int i = 0; i < D_002852F8.getGame()->Unknown14->Unknown88; i++) {
+            if (D_002852F8.getGame()->Unknown38->func_00198A28(D_002852F8.getGame()->func_00189B78(i)) &&
                 reinterpret_cast<tUnknownRider*>(D_002852F8.getGame()->func_00189B78(i))->Unknown390 == id) {
                 return true;
             }
@@ -704,10 +703,10 @@ INCLUDE_ASM("_Unknown/tu_00186EC8", func_00188D40__5cGame);
 // Makes the cameras (SSX Tricky's func_00180030).
 void cGame::func_00188D40()
 {
-    if (Unknown1C->Unknown7C >= 0) {
-        if (Unknown1C->Unknown7C < 2) {
+    if (Unknown14->Unknown7C >= 0) {
+        if (Unknown14->Unknown7C < 2) {
             Unknown298 = 1;
-        } else if (Unknown1C->Unknown7C < 4) {
+        } else if (Unknown14->Unknown7C < 4) {
             Unknown298 = 2;
         }
     }
@@ -717,13 +716,13 @@ void cGame::func_00188D40()
     for (int i = 0; i < Unknown298; i++) {
         Views[i].Unknown10 = new ("Camera", 0x80000000) cBxCamera;
         func_0015F500(CamControl, Views[i].Unknown10);
-        if (i < Unknown1C->Unknown7C) {
-            tUnknownPlayer* player = reinterpret_cast<tUnknownPlayer*>(Unknown1C->Unknown8C[i]);
+        if (i < Unknown14->Unknown7C) {
+            tUnknownPlayer* player = reinterpret_cast<tUnknownPlayer*>(Unknown14->Unknown8C[i]);
             Views[i].Unknown14 = player ? player->Boarder : 0;
-        } else if (i < Unknown1C->Unknown88) {
-            Views[i].Unknown14 = Unknown1C->Boarders[Unknown1C->Unknown88 - i - 1];
+        } else if (i < Unknown14->Unknown88) {
+            Views[i].Unknown14 = Unknown14->Boarders[Unknown14->Unknown88 - i - 1];
         } else {
-            Views[i].Unknown14 = Unknown1C->Boarders[0];
+            Views[i].Unknown14 = Unknown14->Boarders[0];
         }
         reinterpret_cast<tUnknownRiderView*>(Views[i].Unknown14)->Unknown24 = i;
         func_0015BBE0(Views[i].Unknown10, Views[i].Unknown14);
@@ -774,17 +773,17 @@ INCLUDE_ASM("_Unknown/tu_00186EC8", func_001890D0__5cGame);
 // Puts the views back in their order and the cameras on their riders (SSX Tricky's func_00180518).
 void cGame::func_001890D0()
 {
-    if (Unknown68 > 0) {
+    if (Unknown54 > 0) {
         tGameView view = Views[0];
-        Views[0] = Views[Unknown68];
-        Views[Unknown68] = view;
+        Views[0] = Views[Unknown54];
+        Views[Unknown54] = view;
     }
     for (int i = 0; i < Unknown298; i++) {
-        cBoarder* rider = getViewRider(Unknown1C, i);
+        cBoarder* rider = getViewRider(Unknown14, i);
         reinterpret_cast<tUnknownRiderView*>(Views[i].Unknown14)->Unknown24 = i;
         func_0015BBE0(Views[i].Unknown10, rider);
     }
-    Unknown68 = 0;
+    Unknown54 = 0;
 }
 #endif
 
@@ -823,14 +822,14 @@ INCLUDE_ASM("_Unknown/tu_00186EC8", func_00189438__5cGame);
 // Gives the leading rider the first view (SSX Tricky's func_00180848).
 void cGame::func_00189438()
 {
-    Unknown68 = 0;
+    Unknown54 = 0;
     if (Unknown298 >= 2) {
         int leader = func_00189350();
         if (leader > 0) {
-            Unknown68 = leader;
+            Unknown54 = leader;
             tGameView view = Views[0];
-            Views[0] = Views[Unknown68];
-            Views[Unknown68] = view;
+            Views[0] = Views[Unknown54];
+            Views[Unknown54] = view;
         }
     }
 }
@@ -848,14 +847,14 @@ void cGame::func_00189640()
     }
     func_0015DAC8(func_00181D40(0)->Unknown10);
     func_0015C980();
-    if (Unknown40) {
-        Unknown40->reset();
+    if (Unknown38) {
+        Unknown38->reset();
     }
     if (LessonMan) {
         LessonMan->func_0012FDC8();
     }
-    Unknown1C->func_00100B30();
-    func_00104920(Unknown14);
+    Unknown14->func_00100B30();
+    func_00104920(Unknown0C);
     D_002C56E8->func_001FA9F0();
     D_002852F8.func_001839D0(1);
 }
@@ -872,14 +871,14 @@ void cGame::func_00189730()
     }
     func_0015DAC8(func_00181D40(0)->Unknown10);
     func_0015C980();
-    if (Unknown40) {
-        Unknown40->reset();
+    if (Unknown38) {
+        Unknown38->reset();
     }
     if (LessonMan) {
         LessonMan->func_0012FDC8();
     }
-    Unknown1C->func_00100BB8();
-    func_00104920(Unknown14);
+    Unknown14->func_00100BB8();
+    func_00104920(Unknown0C);
     D_002C56E8->func_001FA9F0();
     D_002852F8.func_001839D0(1);
 }
@@ -890,16 +889,16 @@ INCLUDE_ASM("_Unknown/tu_00186EC8", func_00189820__5cGame);
 void cGame::func_00189820()
 {
     DebugMenu->func_0018CF28();
-    Unknown1C->func_001006F0(1, 0);
-    func_00104020(Unknown14);
-    if (Unknown40) {
+    Unknown14->func_001006F0(1, 0);
+    func_00104020(Unknown0C);
+    if (Unknown38) {
         D_0027A598.func_00156E40();
-        if (Unknown40->Loaded) {
+        if (Unknown38->Loaded) {
             D_002C56E8->func_001FCDF0();
             D_002C56E8->PauseAudio();
-            Unknown38->func_001A32E0(D_0027A598.Unknown1668);
-            Unknown38->func_001A32B0(9, -1);
-            Unknown38->func_001A36E8()->func_001E5608(1);
+            Unknown30->func_001A32E0(D_0027A598.Unknown1668);
+            Unknown30->func_001A32B0(9, -1);
+            Unknown30->func_001A36E8()->func_001E5608(1);
             reinterpret_cast<cUnknown146910*>(D_002795B8)->func_00147088();
         }
     }
@@ -917,18 +916,18 @@ void cGame::func_00189900()
     D_002C56E8->func_001FA0C8();
     D_002852F8.func_00184088();
     D_00295E90.func_00168740();
-    setClearColour(&D_002913B0, Unknown5C);
+    setClearColour(&D_002913B0, Unknown48);
     func_00188F68(this);
-    Unknown6C = D_002852F8.Unknown6DC;
+    Unknown60 = D_002852F8.Unknown6DC;
     D_002852F8.func_001839D0(1);
 
     int frames = 0;
-    while (!Unknown54) {
+    while (!Unknown44) {
         if (D_00285290.GetInputs()) {
             func_00189C70();
             frames++;
-        } else if (!Unknown54 && frames) {
-            if (D_002913B0.func_001C3A08() && !Unknown54) {
+        } else if (!Unknown44 && frames) {
+            if (D_002913B0.func_001C3A08() && !Unknown44) {
                 func_001BF350(this);
                 func_0023E608(0);
                 reinterpret_cast<cUnknownAudioBase*>(D_002C56E8)->update(frames / 60.0f);
@@ -962,8 +961,8 @@ INCLUDE_ASM("_Unknown/tu_00186EC8", func_00189B78__5cGamei);
 #ifdef SKIP_ASM
 cBoarder* cGame::func_00189B78(int index)
 {
-    ASSERT(index >= 0 && index < Unknown1C->Unknown88);
-    return Unknown1C->Boarders[index];
+    ASSERT(index >= 0 && index < Unknown14->Unknown88);
+    return Unknown14->Boarders[index];
 }
 #endif
 
@@ -993,40 +992,40 @@ INCLUDE_ASM("_Unknown/tu_00186EC8", func_00189C70__5cGame);
 // One frame (SSX Tricky's func_00181638).
 void cGame::func_00189C70()
 {
-    if (Unknown40) {
-        func_001957C8__7cReplay(Unknown40);
+    if (Unknown38) {
+        func_001957C8__7cReplay(Unknown38);
     }
     func_00189BA8();
     if (D_0028ABE0.isActive()) {
         D_0028ABE0.input();
-    } else if (!Unknown38->func_001A3210() && reinterpret_cast<tUnknownAI*>(Unknown1C)->Unknown24 != 1 &&
-               reinterpret_cast<tUnknownAI*>(Unknown1C)->Unknown24 != 6) {
+    } else if (!Unknown30->func_001A3210() && reinterpret_cast<tUnknownAI*>(Unknown14)->Unknown24 != 1 &&
+               reinterpret_cast<tUnknownAI*>(Unknown14)->Unknown24 != 6) {
         bool found = false;
-        if (!Unknown40 || !Unknown40->Loaded) {
-            for (int i = 0; i < Unknown1C->Unknown7C; i++) {
-                if (!(*reinterpret_cast<tUnknownPlayer*>(Unknown1C->Unknown8C[i])->Unknown8A0)->Unknown04) {
+        if (!Unknown38 || !Unknown38->Loaded) {
+            for (int i = 0; i < Unknown14->Unknown7C; i++) {
+                if (!(*reinterpret_cast<tUnknownPlayer*>(Unknown14->Unknown8C[i])->Unknown8A0)->Unknown04) {
                     found = true;
                 }
             }
         }
         int pad = 0;
-        if (found || (D_00285290.func_00182690(&pad) == 0xD && Unknown1C->func_00100528(pad))) {
-            if (D_002852F8.getGame()->Unknown38->func_001A36E8()->Flags) {
-                D_002852F8.getGame()->Unknown38->func_001A36E8()->func_001E5998(pad);
+        if (found || (D_00285290.func_00182690(&pad) == 0xD && Unknown14->func_00100528(pad))) {
+            if (D_002852F8.getGame()->Unknown30->func_001A36E8()->Flags) {
+                D_002852F8.getGame()->Unknown30->func_001A36E8()->func_001E5998(pad);
             } else {
                 D_0028ABE0.setActivePad(pad);
-                Unknown38->func_001A32E0(pad);
+                Unknown30->func_001A32E0(pad);
                 if (D_0028ABE0.MenuDepth) {
                     D_0028ABE0.activate(1);
                 } else {
-                    Unknown38->func_001A32B0(6, -1);
+                    Unknown30->func_001A32B0(6, -1);
                 }
             }
         }
     }
     gBucketMan.updateBucket(9);
     func_00188270();
-    Unknown50++;
+    Unknown40++;
 }
 #endif
 

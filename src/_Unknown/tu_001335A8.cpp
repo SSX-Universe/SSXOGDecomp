@@ -137,7 +137,7 @@ extern "C" int func_001816B0(cInput* input, int button);
 static inline cReplay* getReplay()
 {
     cGame* game = D_002852F8.getGame();
-    cReplay* replay = game->Unknown40;
+    cReplay* replay = game->Unknown38;
     ASSERT(game != 0);
     return replay;
 }
@@ -196,9 +196,9 @@ INCLUDE_ASM("_Unknown/tu_001335A8", __7cPlayerii);
 #ifdef SKIP_ASM
 cPlayer::cPlayer(int bucket) : cBoarderHandler(bucket)
 {
-    if (D_002852F8.getGame()->Unknown40) {
-        ReplayCache = D_002852F8.getGame()->Unknown40->addCache();
-        Snapshots = D_002852F8.getGame()->Unknown40->func_00195E20(D_002852F8.getGame()->Unknown1C->Unknown7C);
+    if (D_002852F8.getGame()->Unknown38) {
+        ReplayCache = D_002852F8.getGame()->Unknown38->addCache();
+        Snapshots = D_002852F8.getGame()->Unknown38->func_00195E20(D_002852F8.getGame()->Unknown14->Unknown7C);
     } else {
         ReplayCache = 0;
         Snapshots = 0;
@@ -212,10 +212,10 @@ INCLUDE_ASM("_Unknown/tu_001335A8", _$_7cPlayer);
 cPlayer::~cPlayer()
 {
     if (ReplayCache) {
-        D_002852F8.getGame()->Unknown40->removeCache(static_cast<cReplayCache*>(ReplayCache));
+        D_002852F8.getGame()->Unknown38->removeCache(static_cast<cReplayCache*>(ReplayCache));
     }
     if (Snapshots) {
-        D_002852F8.getGame()->Unknown40->func_00195EC8(Snapshots);
+        D_002852F8.getGame()->Unknown38->func_00195EC8(Snapshots);
     }
     delete Rumble;
 }
@@ -235,8 +235,8 @@ void cPlayer::func_00133930(tComputerInput* input)
         int motion = Unknown424;
         record->Control = Unknown428;
         record->Motion = motion;
-    } else if (D_002852F8.getGame()->Unknown38->func_001A3210() &&
-               (!D_002852F8.getGame()->Unknown40 || !D_002852F8.getGame()->Unknown40->AutoReplay)) {
+    } else if (D_002852F8.getGame()->Unknown30->func_001A3210() &&
+               (!D_002852F8.getGame()->Unknown38 || !D_002852F8.getGame()->Unknown38->AutoReplay)) {
         if (Unknown428 == 0x10 || Unknown428 == 0x13) {
             word->Spin.Trick = 0x1A;
         }

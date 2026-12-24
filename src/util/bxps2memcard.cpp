@@ -980,8 +980,8 @@ bool cPS2MemCard::IsFileSlotDisabled(int slot)
 // goes on from the state it was made in.
 INCLUDE_ASM("util/bxps2memcard", Update__11cPS2MemCard);
 #ifdef SKIP_ASM
-// 98.9%: a branch without its delay load at the first test, the order of two zero stores, and retail forms an unused -1
-// before testing func_00235E28's result.
+// 99.2%: a branch without its delay load at the first test, the order of two zero stores and the switch value's
+// register.
 void cPS2MemCard::Update()
 {
     if (!Devices[Device].Formatted) {
@@ -1202,7 +1202,7 @@ void cPS2MemCard::Update()
         D_002C5828 = 0;
         break;
     case 14:
-        if (!Devices[Device].Formatted) {
+        if (!Devices[Unknown5C].Formatted) {
             StartFormat();
             return;
         }
@@ -1221,8 +1221,10 @@ void cPS2MemCard::Update()
             return;
         }
         break;
-    case 33:
-        if (func_00235E28(Unknown48) != 1) {
+    case 33: {
+        int result = func_00235E28(Unknown48);
+        ASSERT(result != -1);
+        if (result != 1) {
             return;
         }
         LoadBuffer = 0;
@@ -1231,6 +1233,7 @@ void cPS2MemCard::Update()
         ASSERT(LoadBuffer);
         SetState(State + 1);
         return;
+    }
     case 30:
     case 34:
     case 37:

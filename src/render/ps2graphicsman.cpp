@@ -1834,7 +1834,7 @@ void cUnknown2913B0::func_001C6BF8(int count, const tBxVertex* vertices)
     D_002913B0.func_001CB238(5, 0);
     if (!Unknown04) {
         D_00295E90.func_0011ECD8(
-            reinterpret_cast<tDefaultTexture*>(D_002852F8.getGame()->Unknown7C_)->Texture, 1);
+            reinterpret_cast<tDefaultTexture*>(D_002852F8.getGame()->Unknown7C)->Texture, 1);
     }
     int continued = 0;
     int offset = 0;
@@ -2814,7 +2814,7 @@ INCLUDE_ASM("render/ps2graphicsman", func_001CB6A0__14cUnknown2913B0if);
 // Queues an entry at a depth for the current view: when its ten are full, over the deepest.
 void cUnknown2913B0::func_001CB6A0(int value, float depth)
 {
-    ASSERT(depth > 0.0f && depth < D_002852F8.Unknown730->Unknown2C->Unknown5C);
+    ASSERT(depth > 0.0f && depth < D_002852F8.Unknown730->Unknown24->Unknown5C);
     int view = Unknown1474;
     ASSERT(static_cast<unsigned int>(view) < 2);
     int& count = Unknown14B8[Unknown1468][view];

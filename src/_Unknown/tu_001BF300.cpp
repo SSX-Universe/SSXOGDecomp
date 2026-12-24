@@ -118,11 +118,11 @@ extern "C" void func_001BF988()
 {
     const t4Vector* position = &D_002852F8.getGame()->Views[D_002852F8.getGame()->CurrentView].View.Position;
     float range = 30000.0f;
-    if (D_002852F8.getGame() || D_002852F8.getGame()->Unknown2C) {
+    if (D_002852F8.getGame() || D_002852F8.getGame()->Unknown24) {
         if (D_002852F8.getGame()->Unknown298 < 2) {
-            range = D_002852F8.getGame()->Unknown2C->Unknown60;
+            range = D_002852F8.getGame()->Unknown24->Unknown60;
         } else {
-            range = D_002852F8.getGame()->Unknown2C->Unknown64;
+            range = D_002852F8.getGame()->Unknown24->Unknown64;
         }
     }
     func_00222E98(&D_00299CC8, position, 4);
@@ -147,7 +147,7 @@ INCLUDE_ASM("_Unknown/tu_001BF300", __14cUnknown2B6DB0i);
 cUnknown2B6DB0::cUnknown2B6DB0(int bucket) : cBxObjNode(bucket)
 {
     char path[0x100];
-    func_0025B630(path, D_002B6D10, func_0018ADA0(&D_002852F8.Unknown64, D_002852F8.getGame()->Unknown10));
+    func_0025B630(path, D_002B6D10, func_0018ADA0(&D_002852F8.Unknown64, D_002852F8.getGame()->Unknown08));
     func_0021A398(path, 1, 0);
 }
 #endif

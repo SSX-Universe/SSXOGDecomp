@@ -270,13 +270,13 @@ extern "C" void func_00149258(tUnknownClipFlags* flags);
 
 INCLUDE_ASM("_Unknown/tu_00145CC8", func_00146560);
 #ifdef SKIP_ASM
-// Makes the pool's 149 state nodes, each built by hand (the class of a node isn't one the compiler sees here).
-// 81.9%: retail keeps the element's two member addresses; the loop is 3 instructions longer there
+// Makes the pool's 150 state nodes, each built by hand (the class of a node isn't one the compiler sees here).
 extern "C" void func_00146560(tUnknownStatePool* self)
 {
-    char* block = new (D_002AC1E8, 0) char[0x95 * 0x240];
+    ASSERT(!self->Nodes);
+    char* block = new (D_002AC1E8, 0) char[0x96 * 0x240];
     char* node = block;
-    for (int n = 0x94; n != -1; n--, node += 0x240) {
+    for (int n = 0x95; n != -1; n--, node += 0x240) {
         *reinterpret_cast<int**>(node + 0x1D0) = D_002BBD98;
         for (int i = 0x15; i != -1; i--) {
         }
@@ -1094,19 +1094,20 @@ INCLUDE_ASM("_Unknown/tu_00145CC8", func_001480E0);
 #ifdef SKIP_ASM
 extern "C" void func_001480E0(cUnknownStateNode* state)
 {
-    state->unknownSlot1();
+    state->init();
     D_002795B8.func_001491B8(state);
 }
 #endif
 
 INCLUDE_ASM("_Unknown/tu_00145CC8", func_00148120);
 #ifdef SKIP_ASM
-// 92%: register use differs in the event tests
+// 96.1%: retail keeps 30.0f in a saved register over the loop.
 extern "C" void func_00148120(cUnknown149138* state, float weight)
 {
     if (state->Unknown20 != 0) {
-        if (static_cast<float>(static_cast<int>(state->Unknown224[0]->Unknown08->Count) - 1)
-            <= state->Unknown1E8[0]) {
+        bool done = static_cast<float>(static_cast<int>(state->Unknown224[0]->Unknown08->Count) - 1)
+                    <= state->Unknown1E8[0];
+        if (done) {
             for (int i = 0; i < state->Unknown1E4; i++) {
                 state->Unknown1E8[i] = 0.0f;
             }
@@ -1162,8 +1163,8 @@ extern "C" void func_00148120(cUnknown149138* state, float weight)
             if (static_cast<float>(state->Unknown208) < next) {
                 state->Unknown1E8[i] = static_cast<float>(state->Unknown208);
             }
-            float end = static_cast<float>(static_cast<int>(state->Unknown224[i]->Unknown08->Count) - 1);
-            if (end < state->Unknown1E8[i]) {
+            int end = static_cast<int>(state->Unknown224[i]->Unknown08->Count) - 1;
+            if (static_cast<float>(end) < state->Unknown1E8[i]) {
                 if (end <= old) {
                     if (state->Unknown20 == 0) {
                         state->Unknown24 = 1;

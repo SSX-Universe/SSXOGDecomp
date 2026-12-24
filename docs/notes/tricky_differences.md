@@ -810,3 +810,11 @@ these first when a ported function is a near-match.
 218. **`main/game.h`: the member called `Unknown2C` sits at 0x24**; retail's word at 0x2C is `LessonMan` (point 187).
 219. **A turn that leaves the rotation alone is its own inline** in the motions' `resolve`; it raised four functions and
      matched one. Two switch cases that do the same are often written out twice; a `?:` in ours is often a nested `if`.
+220. **Tools**: retail's `lui 0xFFFF; ori 0xFFFF` (or `0xFFFE`) means the constant or mask is unsigned (`0xFFFFFFFF`);
+    a signed `-1` gives `addiu -1`. This cured six functions at 91 to 95%.
+221. **Tools**: in `behaviour_diff.py`, a constant or offset that only one side has is worth reading first, also in
+    functions above 95%: four of those were real errors (a memory card tested through the wrong index, a pool one node
+    short, a wrong virtual slot, a wrong label field cleared).
+222. **cGame's members** in `main/game.h` were renamed on 2026-12-25 to their real offsets (the AI manager is `Unknown14`,
+    SnowCache `Unknown1C`, WorldConf `Unknown20`, the broad phase `Unknown28`, the overlay manager `Unknown30`, the
+    replay `Unknown38`). Points 202, 210 and 218 were written with the old names.
