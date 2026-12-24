@@ -2223,6 +2223,146 @@ void cUnknown2913B0::func_001C8688(int numVertices, const tBxVertex* vertices, i
 #endif
 
 INCLUDE_ASM("render/ps2graphicsman", func_001C94B0__14cUnknown2913B0iii);
+#ifdef SKIP_ASM
+// Descriptive name: one pass of the triangle clipper. Cuts the polygon named by in (count corners) by one plane of the
+// view's box into out, making the new vertices at the end of the array; returns out's corner count.
+static inline int clipPolygon(cUnknown2913B0& graphics, int plane, int count, const int* in, int* out)
+{
+    int made = 0;
+    int last = in[count - 1];
+    for (int i = 0; i < count; i++) {
+        int next = in[i];
+        tClipVertex* vertices = reinterpret_cast<tClipVertex*>(graphics.Unknown1450);
+        if (!(vertices[last].Code & plane)) {
+            ASSERT(made < 9);
+            out[made++] = last;
+        }
+        if ((vertices[last].Code ^ vertices[next].Code) & plane) {
+            const tClipVertex& from = vertices[last];
+            const tClipVertex& to = vertices[next];
+            ASSERT(graphics.Unknown1454 < 500);
+            ASSERT(made < 9);
+            out[made] = graphics.Unknown1454;
+            tClipVertex& point = vertices[graphics.Unknown1454++];
+            if (plane & 0x30) {
+                int side = plane == 0x20 ? 0 : 4;
+                float t = (from.Position.w() - graphics.Unknown1360[side + 3]) / (from.Position.w() - to.Position.w());
+                float x = t * (from.Position.x() - to.Position.x());
+                float y = t * (from.Position.y() - to.Position.y());
+                float colour = t * to.Position.w() / graphics.Unknown1360[side + 3];
+                point.Position.x() = from.Position.x() - x;
+                point.Position.y() = from.Position.y() - y;
+                point.Position.z() = graphics.Unknown1360[side + 2];
+                point.Position.w() = graphics.Unknown1360[side + 3];
+                point.U = from.U + t * (to.U - from.U);
+                point.V = from.V + t * (to.V - from.V);
+                point.Colour.G = from.Colour.G + colour * (to.Colour.G - from.Colour.G);
+                point.Colour.B = from.Colour.B + colour * (to.Colour.B - from.Colour.B);
+                point.Colour.A = from.Colour.A + colour * (to.Colour.A - from.Colour.A);
+                point.Colour.R = from.Colour.R + colour * (to.Colour.R - from.Colour.R);
+                vertices[out[made]].Code = 0;
+                if (point.Position.x() < graphics.Unknown1360[0]) {
+                    vertices[out[made]].Code |= 2;
+                }
+                if (graphics.Unknown1360[4] < point.Position.x()) {
+                    vertices[out[made]].Code |= 1;
+                }
+                if (point.Position.y() < graphics.Unknown1360[1]) {
+                    vertices[out[made]].Code |= 8;
+                }
+                if (graphics.Unknown1360[5] < point.Position.y()) {
+                    vertices[out[made]].Code |= 4;
+                }
+            } else if (plane & 0xC) {
+                int side = plane == 8 ? 1 : 5;
+                float t = (from.Position.y() - graphics.Unknown1360[side]) / (from.Position.y() - to.Position.y());
+                float x = t * (from.Position.x() - to.Position.x());
+                float z = t * (from.Position.z() - to.Position.z());
+                float w = t * (from.Position.w() - to.Position.w());
+                point.Position.x() = from.Position.x() - x;
+                point.Position.y() = graphics.Unknown1360[side];
+                point.Position.z() = from.Position.z() - z;
+                point.Position.w() = from.Position.w() - w;
+                point.U = from.U + t * (to.U - from.U);
+                point.V = from.V + t * (to.V - from.V);
+                point.Colour.G = from.Colour.G + t * (to.Colour.G - from.Colour.G);
+                point.Colour.B = from.Colour.B + t * (to.Colour.B - from.Colour.B);
+                point.Colour.A = from.Colour.A + t * (to.Colour.A - from.Colour.A);
+                point.Colour.R = from.Colour.R + t * (to.Colour.R - from.Colour.R);
+                vertices[out[made]].Code = 0;
+                if (point.Position.x() < graphics.Unknown1360[0]) {
+                    vertices[out[made]].Code |= 2;
+                }
+                if (graphics.Unknown1360[4] < point.Position.x()) {
+                    vertices[out[made]].Code |= 1;
+                }
+            } else {
+                int side = plane == 2 ? 0 : 4;
+                float t = (from.Position.x() - graphics.Unknown1360[side]) / (from.Position.x() - to.Position.x());
+                point.Position.x() = graphics.Unknown1360[side];
+                float y = t * (from.Position.y() - to.Position.y());
+                float z = t * (from.Position.z() - to.Position.z());
+                float w = t * (from.Position.w() - to.Position.w());
+                point.Position.y() = from.Position.y() - y;
+                point.Position.z() = from.Position.z() - z;
+                point.Position.w() = from.Position.w() - w;
+                point.U = from.U + t * (to.U - from.U);
+                point.V = from.V + t * (to.V - from.V);
+                point.Colour.G = from.Colour.G + t * (to.Colour.G - from.Colour.G);
+                point.Colour.B = from.Colour.B + t * (to.Colour.B - from.Colour.B);
+                point.Colour.A = from.Colour.A + t * (to.Colour.A - from.Colour.A);
+                point.Colour.R = from.Colour.R + t * (to.Colour.R - from.Colour.R);
+                vertices[out[made]].Code = 0;
+            }
+            made++;
+        }
+        last = next;
+    }
+    return made;
+}
+
+// 93%: retail's frame is 16 bytes larger (it saves one register more) and the loops keep other registers.
+// Draws one triangle of the transformed vertices, cut to the view's box, as a strip.
+void cUnknown2913B0::func_001C94B0(int a, int b, int c)
+{
+    int corners[2][9];
+    int* in = corners[0];
+    int* out = corners[1];
+    in[0] = a;
+    in[1] = b;
+    in[2] = c;
+    int count = 3;
+    tClipVertex* vertices = reinterpret_cast<tClipVertex*>(Unknown1450);
+    int codes = vertices[a].Code | vertices[b].Code | vertices[c].Code;
+#define CLIP_PLANE(plane)                                          \
+    if (codes & plane) {                                           \
+        int made = clipPolygon(*this, plane, count, in, out);      \
+        if (made == 0) {                                           \
+            return;                                                \
+        }                                                          \
+        ASSERT(made >= 3);                                         \
+        int* swap = out;                                           \
+        count = made;                                              \
+        out = in;                                                  \
+        in = swap;                                                 \
+    }
+    CLIP_PLANE(0x20)
+    CLIP_PLANE(0x10)
+    CLIP_PLANE(8)
+    CLIP_PLANE(4)
+    CLIP_PLANE(2)
+    CLIP_PLANE(1)
+#undef CLIP_PLANE
+    for (int i = 0; i < count; i++) {
+        int k = i >> 1;
+        if (i & 1) {
+            k = count - (k + 1);
+        }
+        out[i] = in[count - 1 - k];
+    }
+    func_001CA2F8(count, out);
+}
+#endif
 
 INCLUDE_ASM("render/ps2graphicsman", func_001CA2F8__14cUnknown2913B0iPCi);
 #ifdef SKIP_ASM
