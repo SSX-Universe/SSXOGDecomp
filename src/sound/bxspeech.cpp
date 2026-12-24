@@ -73,6 +73,68 @@ void func_001F0A80(int* p0);
 void func_001F0AD0(int* p0, int* p1);
 }
 
+// The game's settings object (see sound/bxaudio.cpp). The track and the mode are reached through the object at 0x1278
+// in most of this file's functions.
+struct tSpeechGameData1278 {
+    /* 0x000 */ char Unknown000[0x274];
+    /* 0x274 */ int Track;
+    /* 0x278 */ int Mode;
+
+    int getTrack() const { return Track; }
+    int getMode() const { return Mode; }
+};
+struct tAudioGameData {
+    /* 0x0000 */ char Unknown0000[0x1278];
+    /* 0x1278 */ tSpeechGameData1278 Unknown1278;
+    /* 0x14F4 */ char Unknown14F4[0x220];
+    /* 0x1714 */ void* Unknown1714;
+};
+extern tAudioGameData D_0027A598;
+
+// A list the game keeps (unnamed): func_001F2190 sends an event for each kind in it.
+struct tSpeechUnknown27E9A8 {
+    /* 0x0 */ int Unknown00;
+    /* 0x4 */ unsigned int Unknown04; // the kind
+    /* 0x8 */ int Unknown08;
+};
+extern tSpeechUnknown27E9A8 D_0027E9A8[];
+extern int D_002C4694; // how many entries D_0027E9A8 has
+
+// What the rider keeps at 0x394 (ai/boarderstate.h declares it as another type).
+struct tSpeechRiderInfo {
+    /* 0x00 */ char Unknown00[0x4C];
+    /* 0x4C */ unsigned char Unknown4C; // which character the rider is
+};
+
+extern "C" {
+int func_00154078(tAudioGameData* data);
+int func_00159328(void* object, int track);
+void func_001F1460(int* flags, int place, int track, int mode);
+void func_001F1550(int* flags, int place, int track, int mode);
+void func_001F1608(int* flags, int track);
+void func_001F1910(int* flags, int surface, int kind);
+int func_001F24D8(cBoarder* rider);
+int func_001F28D0(int value);
+int func_001F2978(int value);
+}
+void func_0018DB98(const char* format, ...); // a print (unnamed)
+
+// Descriptive name: the speech library's number for the game's language in func_001F2850.
+static inline int getSpeechLanguage()
+{
+    switch (D_002852F8.Unknown10) {
+    case 0:
+        return 1;
+    case 1:
+        return 4;
+    case 2:
+        return 1;
+    case 3:
+        return 1;
+    }
+    return 1;
+}
+
 // Descriptive name: the game's replay. An inline: retail keeps the pointer apart from the game's, as a function's
 // result is.
 static inline cReplay* getReplay()
@@ -765,10 +827,126 @@ void func_001F0AD0(int* p0, int* p1)
 INCLUDE_ASM("sound/bxspeech", func_001F0B28);
 
 INCLUDE_ASM("sound/bxspeech", func_001F1460);
+#ifdef SKIP_ASM
+extern "C" void func_001F1460(int* flags, int place, int track, int mode)
+{
+    switch (mode) {
+    case 2:
+    case 4:
+        switch (place) {
+        case 1:
+            *flags = 2;
+            break;
+        case 2:
+            *flags = 4;
+            break;
+        case 3:
+            if (track == 6) {
+                *flags = 0x10;
+            } else {
+                *flags = 8;
+            }
+            break;
+        default:
+            *flags = 0;
+            break;
+        }
+        if (mode == 4) {
+            *flags |= 0x200;
+        }
+        break;
+    case 3:
+    case 5:
+        *flags = track == 3 ? 0x40 : 0x20;
+        if (mode == 5) {
+            *flags |= 0x400;
+        }
+        break;
+    default:
+        *flags = 0;
+        break;
+    }
+    *flags |= 1;
+}
+#endif
 
 INCLUDE_ASM("sound/bxspeech", func_001F1550);
+#ifdef SKIP_ASM
+extern "C" void func_001F1550(int* flags, int place, int track, int mode)
+{
+    switch (mode) {
+    case 4:
+        switch (place) {
+        case 1:
+            *flags = 0x84;
+            break;
+        case 2:
+            *flags = 0x88;
+            break;
+        case 3:
+            *flags = 0;
+            if (track == 4) {
+                *flags = 0x10;
+            } else if (track != 6) {
+                *flags = 0x100;
+            }
+            break;
+        default:
+            *flags = 0;
+            break;
+        }
+        break;
+    case 5:
+        *flags = 0;
+        if (track == 4) {
+            *flags = 0x40;
+        } else if (track != 3) {
+            *flags = 0x120;
+        }
+        break;
+    default:
+        *flags = 0;
+        return;
+    }
+    *flags |= 0x400;
+}
+#endif
 
 INCLUDE_ASM("sound/bxspeech", func_001F1608);
+#ifdef SKIP_ASM
+extern "C" void func_001F1608(int* flags, int track)
+{
+    switch (track) {
+    case 0:
+        *flags = 1;
+        break;
+    case 1:
+        *flags = 4;
+        break;
+    case 3:
+        *flags = 0x40;
+        break;
+    case 4:
+        *flags = 0x10;
+        break;
+    case 5:
+        *flags = 2;
+        break;
+    case 6:
+        *flags = 0x20;
+        break;
+    case 8:
+        *flags = 8;
+        break;
+    case 9:
+        *flags = 0x80;
+        break;
+    default:
+        *flags = 0;
+        break;
+    }
+}
+#endif
 
 INCLUDE_ASM("sound/bxspeech", func_001F1698__8cBXAudio);
 #ifdef SKIP_ASM
@@ -800,10 +978,143 @@ void cBXAudio::func_001F1708()
 #endif
 
 INCLUDE_ASM("sound/bxspeech", func_001F1760__8cBXAudio);
+#ifdef SKIP_ASM
+void cBXAudio::func_001F1760()
+{
+    cReplay* replay = getReplay();
+    if (replay == 0 || replay->AutoReplay == 0) {
+        int flags;
+        int modeFlags;
+        int trackFlags;
+        int extra;
+        switch (D_0027A598.Unknown1278.Mode) {
+        case 2:
+            modeFlags = 2;
+            extra = 1;
+            break;
+        case 3:
+            modeFlags = 2;
+            extra = 2;
+            break;
+        case 4:
+            modeFlags = 4;
+            extra = 1;
+            break;
+        case 5:
+            modeFlags = 4;
+            extra = 2;
+            break;
+        default:
+            modeFlags = 0;
+            extra = 0;
+            break;
+        }
+        modeFlags |= 1;
+        switch (D_0027A598.Unknown1278.Track) {
+        case 0:
+            trackFlags = 1;
+            break;
+        case 1:
+            trackFlags = 4;
+            break;
+        case 3:
+            trackFlags = 0x40;
+            break;
+        case 4:
+            trackFlags = 0x10;
+            break;
+        case 5:
+            trackFlags = 2;
+            break;
+        case 6:
+            trackFlags = 0x20;
+            break;
+        case 8:
+            trackFlags = 8;
+            break;
+        case 9:
+            trackFlags = 0x80;
+            break;
+        default:
+            trackFlags = 0;
+            break;
+        }
+        int place = func_00154078(&D_0027A598);
+        func_001F1460(&flags, place, D_0027A598.Unknown1278.getTrack(), D_0027A598.Unknown1278.getMode());
+        if (flags & 2) {
+            func_001EFCD0(&modeFlags, &trackFlags, &extra);
+        } else {
+            func_001EFC68(&modeFlags, &extra, &flags);
+        }
+    }
+}
+#endif
 
 INCLUDE_ASM("sound/bxspeech", func_001F1910);
+#ifdef SKIP_ASM
+extern "C" void func_001F1910(int* flags, int surface, int kind)
+{
+    int next = surface + 1;
+    switch (kind) {
+    case 0:
+        *flags = 1;
+        if (next == 6) {
+            *flags = 0x101;
+        }
+        *flags |= 0x400000;
+        break;
+    case 1:
+        *flags = 2;
+        if (next == 1) {
+            *flags = 0x22;
+        }
+        *flags |= 0x400000;
+        break;
+    case 2:
+        *flags = 0x400004;
+        break;
+    case 3:
+        *flags = 8;
+        break;
+    case 4:
+        *flags = 0x2000;
+        break;
+    case 5:
+        *flags = 0x4010;
+        if (next == 1) {
+            *flags = 0x4090;
+        }
+        break;
+    default:
+        *flags = 0;
+        break;
+    }
+}
+#endif
 
-INCLUDE_ASM("sound/bxspeech", func_001F19D0);
+INCLUDE_ASM("sound/bxspeech", func_001F19D0__8cBXAudioP8cBoarderii);
+#ifdef SKIP_ASM
+void cBXAudio::func_001F19D0(cBoarder* rider, int surface, int kind)
+{
+    cReplay* replay = getReplay();
+    if (replay == 0 || replay->AutoReplay == 0) {
+        cGame* game = D_002852F8.Unknown730;
+        if (game->Unknown1C->getNumRiders() >= 2 && rider->Unknown41C == 1) {
+            int flags;
+            int player = 0;
+            if (game->Unknown298 >= 2) {
+                if (game->Views[0].Unknown14 == rider) {
+                    player = 1;
+                } else if (game->Views[1].Unknown14 == rider) {
+                    player = 2;
+                }
+            }
+            func_001F1910(&flags, surface, kind);
+            func_001F04E8(&flags, &player);
+        }
+    }
+}
+#endif
 
 INCLUDE_ASM("sound/bxspeech", func_001F1A90__8cBXAudioP8cBoarder);
 #ifdef SKIP_ASM
@@ -864,10 +1175,52 @@ void cBXAudio::func_001F1BB8()
 #endif
 
 INCLUDE_ASM("sound/bxspeech", func_001F1C00__8cBXAudioP8cBoarder);
+#ifdef SKIP_ASM
+void cBXAudio::func_001F1C00(cBoarder* rider)
+{
+    cReplay* replay = getReplay();
+    if (replay == 0 || replay->AutoReplay == 0) {
+        if (rider->Unknown41C == 1) {
+            SFX_Begin(1, 0x73);
+            OPTS_VolControl(&Unknown8B6E4);
+            SFX_End();
+            int value = 2;
+            func_001F0590(&value);
+        }
+    }
+}
+#endif
 
 INCLUDE_ASM("sound/bxspeech", func_001F1E28__8cBXAudioP8cBoarder);
+#ifdef SKIP_ASM
+void cBXAudio::func_001F1E28(cBoarder* rider)
+{
+    cReplay* replay = getReplay();
+    if (replay == 0 || replay->AutoReplay == 0) {
+        if (rider->Unknown41C == 1) {
+            SFX_Begin(1, 0x72);
+            OPTS_VolControl(&Unknown8B6E4);
+            SFX_End();
+            int value = 1;
+            func_001F05E0(&value);
+        }
+    }
+}
+#endif
 
-INCLUDE_ASM("sound/bxspeech", func_001F2050);
+INCLUDE_ASM("sound/bxspeech", func_001F2050__8cBXAudio);
+#ifdef SKIP_ASM
+void cBXAudio::func_001F2050()
+{
+    cReplay* replay = getReplay();
+    if (replay == 0 || replay->AutoReplay == 0) {
+        int mode = D_0027A598.Unknown1278.Mode;
+        if (mode == 3 || mode == 5) {
+            func_001F0060();
+        }
+    }
+}
+#endif
 
 INCLUDE_ASM("sound/bxspeech", func_001F20A8__8cBXAudio);
 #ifdef SKIP_ASM
@@ -932,25 +1285,253 @@ int func_001F2138()
 }
 #endif
 
-INCLUDE_ASM("sound/bxspeech", func_001F2190);
+INCLUDE_ASM("sound/bxspeech", func_001F2190__8cBXAudio);
+#ifdef SKIP_ASM
+void cBXAudio::func_001F2190()
+{
+    cReplay* replay = getReplay();
+    if (replay == 0 || replay->AutoReplay == 0) {
+        int language = func_001F2138();
+        int mode = D_0027A598.Unknown1278.getMode();
+        switch (mode) {
+        case 4:
+        case 5: {
+            int surface = GetFocusRider()->Unknown110;
+            if (mode == 5) {
+                if (GetFocusRider()->Unknown420 > 0.0f) {
+                    switch (func_00159328(D_0027A598.Unknown1714, D_0027A598.Unknown1278.getTrack())) {
+                    case 0:
+                        surface = 0;
+                        break;
+                    case 1:
+                        surface = 1;
+                        break;
+                    case 2:
+                        surface = 2;
+                        break;
+                    default:
+                        surface = 5;
+                        break;
+                    }
+                } else {
+                    surface = 5;
+                }
+            }
+            int surfaceFlags;
+            int flags;
+            int otherFlags;
+            func_001F1910(&surfaceFlags, surface, surface);
+            int place = func_00154078(&D_0027A598);
+            func_001F1460(&flags, place, D_0027A598.Unknown1278.getTrack(), D_0027A598.Unknown1278.getMode());
+            place = func_00154078(&D_0027A598);
+            func_001F1550(&otherFlags, place, D_0027A598.Unknown1278.getTrack(), D_0027A598.Unknown1278.getMode());
+            if (flags & 0x78) {
+                func_001F0490(&surfaceFlags, &language);
+                func_00209728(0);
+                for (int i = 0; i < D_002C4694; i++) {
+                    int found = 0;
+                    for (int j = 0; j < i; j++) {
+                        unsigned int kind = D_0027E9A8[i].Unknown04;
+                        unsigned int other = D_0027E9A8[j].Unknown04;
+                        if (kind == other || (kind < 3 && other <= 2)) {
+                            found = 1;
+                        }
+                    }
+                    if (!found) {
+                        switch (D_0027E9A8[i].Unknown04) {
+                        case 0:
+                        case 1:
+                        case 2: {
+                            int event = 8;
+                            func_001F03F0(&event, &language);
+                            int trackFlags;
+                            func_001F1608(&trackFlags, D_0027E9A8[i].Unknown08);
+                            func_001F0398(&trackFlags, &language);
+                            break;
+                        }
+                        case 3: {
+                            int event = 0x10;
+                            func_001F03F0(&event, &language);
+                            break;
+                        }
+                        case 4: {
+                            int event = 2;
+                            func_001F03F0(&event, &language);
+                            break;
+                        }
+                        case 5: {
+                            int event = 4;
+                            func_001F03F0(&event, &language);
+                            break;
+                        }
+                        }
+                        func_00209728(0);
+                    }
+                }
+            }
+            if (surface < 3) {
+                func_001F02D8(&otherFlags, &surfaceFlags, &language);
+            } else {
+                func_001F0340(&flags, &language);
+            }
+            func_00209728(0);
+            break;
+        }
+        }
+    }
+}
+#endif
 
 INCLUDE_ASM("sound/bxspeech", func_001F24D8);
+#ifdef SKIP_ASM
+extern "C" int func_001F24D8(cBoarder* rider)
+{
+    switch (reinterpret_cast<tSpeechRiderInfo*>(rider->Unknown464)->Unknown4C) {
+    case 5:
+        return 0x10;
+    case 2:
+        return 0x20;
+    case 8:
+        return 0x40;
+    case 7:
+        return 1;
+    case 1:
+        return 2;
+    case 4:
+        return 8;
+    case 3:
+        return 0x80;
+    case 6:
+        return 4;
+    }
+    return 0x100;
+}
+#endif
 
 INCLUDE_ASM("sound/bxspeech", func_001F2550__8cBXAudioP8cBoarderf);
+#ifdef SKIP_ASM
+void cBXAudio::func_001F2550(cBoarder* rider, float force)
+{
+    if (rider->Unknown420 < 0 && func_00209480(1)) {
+        int who = func_001F24D8(rider);
+        if (CameraInRange(rider->Unknown140, 20.0f)) {
+            func_0018DB98("Boarder: %d in range. force = %f\n", who, force);
+            func_00209700(1, static_cast<const t4vect*>(&rider->Unknown140));
+            func_001F06D8(&who);
+            func_00209728(1);
+        }
+    }
+}
+#endif
 
 INCLUDE_ASM("sound/bxspeech", func_001F2610__8cBXAudioP8cBoarder);
+#ifdef SKIP_ASM
+void cBXAudio::func_001F2610(cBoarder* rider)
+{
+    if (rider->Unknown420 < 0 && func_00209480(1)) {
+        int who = func_001F24D8(rider);
+        if (CameraInRange(rider->Unknown140, 20.0f)) {
+            func_00209700(1, static_cast<const t4vect*>(&rider->Unknown140));
+            func_001F0728(&who);
+            func_00209728(1);
+        }
+    }
+}
+#endif
 
-INCLUDE_ASM("sound/bxspeech", func_001F26A0);
+INCLUDE_ASM("sound/bxspeech", func_001F26A0__8cBXAudioP8cBoarder);
+#ifdef SKIP_ASM
+void cBXAudio::func_001F26A0(cBoarder* rider)
+{
+    if (rider->Unknown420 < 0 && func_00209480(1)) {
+        int who = func_001F24D8(rider);
+        if (CameraInRange(rider->Unknown140, 20.0f)) {
+            func_00209700(1, static_cast<const t4vect*>(&rider->Unknown140));
+            func_001F0778(&who);
+            func_00209728(1);
+        }
+    }
+}
+#endif
 
 INCLUDE_ASM("sound/bxspeech", func_001F2730__8cBXAudioP8cBoarder);
+#ifdef SKIP_ASM
+void cBXAudio::func_001F2730(cBoarder* rider)
+{
+    if (rider->Unknown420 < 0 && func_00209480(1)) {
+        int who = func_001F24D8(rider);
+        if (CameraInRange(rider->Unknown140, 20.0f)) {
+            func_00209700(1, static_cast<const t4vect*>(&rider->Unknown140));
+            func_001F07C8(&who);
+            func_00209728(1);
+        }
+    }
+}
+#endif
 
-INCLUDE_ASM("sound/bxspeech", func_001F27C0);
+INCLUDE_ASM("sound/bxspeech", func_001F27C0__8cBXAudioP8cBoarder);
+#ifdef SKIP_ASM
+void cBXAudio::func_001F27C0(cBoarder* rider)
+{
+    if (rider->Unknown420 < 0 && func_00209480(1)) {
+        int who = func_001F24D8(rider);
+        if (CameraInRange(rider->Unknown140, 8.0f)) {
+            func_00209700(1, static_cast<const t4vect*>(&rider->Unknown140));
+            func_001F0818(&who);
+            func_00209728(1);
+        }
+    }
+}
+#endif
 
-INCLUDE_ASM("sound/bxspeech", func_001F2850);
+INCLUDE_ASM("sound/bxspeech", func_001F2850__8cBXAudioi);
+#ifdef SKIP_ASM
+void cBXAudio::func_001F2850(int speaker)
+{
+    int language = getSpeechLanguage();
+    func_00209700(1, 0);
+    func_001F08B8(speaker, &language);
+    func_00209728(1);
+}
+#endif
 
 INCLUDE_ASM("sound/bxspeech", func_001F28D0);
+#ifdef SKIP_ASM
+extern "C" int func_001F28D0(int value)
+{
+    switch (value) {
+    case 0:
+        return 1;
+    case 1:
+        return 2;
+    case 2:
+        return 4;
+    case 3:
+        return 0x20;
+    }
+    D_002C5778->Unknown_2(0, "0", "source/sound/bxspeech.cpp", 0x4F1);
+    return 0;
+}
+#endif
 
 INCLUDE_ASM("sound/bxspeech", func_001F2978);
+#ifdef SKIP_ASM
+extern "C" int func_001F2978(int value)
+{
+    switch (value) {
+    case 0:
+        return 1;
+    case 1:
+        return 2;
+    case 2:
+        return 4;
+    case 3:
+        return 8;
+    }
+    D_002C5778->Unknown_2(0, "0", "source/sound/bxspeech.cpp", 0x4FF);
+    return 0;
+}
+#endif
 
 INCLUDE_ASM("sound/bxspeech", _GLOBAL_$I$func_001EF838);
 #ifdef SKIP_ASM
@@ -960,3 +1541,10 @@ INCLUDE_ASM("sound/bxspeech", _GLOBAL_$I$func_001EF838);
 #endif
 
 INCLUDE_ASM("sound/bxspeech", func_001F2A78);
+#ifdef SKIP_ASM
+// An empty variadic function: retail saves the float argument registers too, which no compiler tried does
+// (docs/notes/compiler_versions.md).
+extern "C" void func_001F2A78(const char* format, ...)
+{
+}
+#endif

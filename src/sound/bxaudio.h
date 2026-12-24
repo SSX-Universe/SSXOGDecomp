@@ -201,6 +201,13 @@ public:
     void func_001F1B08(cBoarder* rider);
     void func_001F20A8();
     void func_001F20D8();
+    void func_001F19D0(cBoarder* rider, int surface, int kind); // in sound/bxspeech, as the next five
+    void func_001F2050();
+    void func_001F2190();
+    void func_001F26A0(cBoarder* rider);
+    void func_001F27C0(cBoarder* rider);
+    void func_001F2850(int speaker);
+    void func_001F30F0(int kind); // in _Unknown/tu_001F2AB0
 
     // (cSpeechSys ends at 0x8B6C8; the class is aligned to 16 bytes.)
     /* 0x8B6D0 */ bool Unknown8B6D0; // set while the audio is paused
