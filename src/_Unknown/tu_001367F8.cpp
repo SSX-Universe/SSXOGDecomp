@@ -34,6 +34,9 @@ extern int D_00284E18[];
 extern tAIUnknownTable D_0027A598;
 extern tTrickName D_002780B8[];
 int func_0025B630(char* buffer, const char* format, ...);
+// The special tricks by the spin (which way and how far) and the flips; the second table for a steep take-off.
+extern unsigned char D_002790A8[][7][4];
+extern unsigned char D_002792F8[][7][4];
 // What the list of tricks reads of the rider's roster entry (descriptive name).
 struct tScoringRiderEntry {
     char Unknown00[0x54];
@@ -1022,6 +1025,123 @@ void cAIUnknown5820::func_00137EA0(int type, int value, float duration)
 #endif
 
 INCLUDE_ASM("_Unknown/tu_001367F8", func_00137FD0__14cAIUnknown5820P10tTrickNameiii);
+#ifdef SKIP_ASM
+// 95.4%: the registers of the flips and half turns (retail runs the loop on them and puts them back).
+// Names the trick from what was done in the air or on the rail. True when there is something to score.
+int cAIUnknown5820::func_00137FD0(tTrickName* trick, int which, int fakie, int steep)
+{
+    MEM_fill(trick, 0, sizeof(tTrickName));
+    tTrickNameDef* name = reinterpret_cast<tTrickNameDef*>(trick);
+    if (Unknown10) {
+        Spin = -Spin;
+    }
+    if (Unknown1C == 4) {
+        Flip = -Flip;
+    }
+    Spin = func_00137D50(Spin);
+    Flip = func_00137D50(Flip);
+    int flips = __builtin_abs(Flip / 360);
+    int halves = __builtin_abs(Spin / 180);
+    // how many of the flips have a turn and a half of spin of their own
+    int matched = 0;
+    int allFlips = flips;
+    int allHalves = halves;
+    while (flips > 0 && halves >= 3) {
+        flips--;
+        halves -= 3;
+        matched++;
+    }
+    flips = allFlips;
+    halves = allHalves;
+    int column = halves;
+    if (Spin > 0 || halves >= 11) {
+        column = halves + 10;
+    }
+    int row = flips;
+    if (Flip < 0 || flips >= 4) {
+        row = flips + 3;
+    }
+    int grabs;
+    for (grabs = 0; grabs < 3; grabs++) {
+        if (Grabs[grabs] == 0) {
+            break;
+        }
+    }
+    int unknown = 0;
+    if (Unknown1C) {
+        if (Unknown10) {
+            name->takeoff = 3;
+        } else {
+            name->takeoff = 2;
+        }
+    } else if (Unknown10) {
+        name->takeoff = 1;
+    }
+    if (column < 21 && row < 7) {
+        if (Unknown14 && steep) {
+            name->special = D_002792F8[column][row][0];
+        } else {
+            name->special = D_002790A8[column][row][0];
+        }
+    } else {
+        unknown = 1;
+    }
+    if (!name->special) {
+        if (halves > 0) {
+            if (Spin > 0) {
+                name->orient = 2;
+            } else {
+                name->orient = 1;
+            }
+        }
+        if (!flips) {
+            name->spin = halves;
+        }
+        name->reps = flips;
+        if (flips > 0) {
+            if (matched > 0 && matched == flips) {
+                if (Flip > 0) {
+                    name->flip = 4;
+                } else {
+                    name->flip = 3;
+                }
+            } else if (Flip > 0) {
+                name->flip = 1;
+            } else {
+                name->flip = 2;
+            }
+        }
+    }
+    if (flips > 0 && halves != flips * 3 && halves < 11) {
+        name->postSpin = halves;
+    }
+    if (which) {
+        name->land = 3;
+    } else if (!name->special && (!matched || name->postSpin)) {
+        if (fakie && !Unknown10) {
+            name->land = 2;
+        } else if (!halves && !flips && grabs > 0) {
+            name->land = 1;
+        }
+    }
+    if (grabs > 0) {
+        name->grab = Grabs[0];
+        if (grabs >= 2) {
+            name->toLate = 1;
+            if (grabs == 2) {
+                name->lateGrab = Grabs[1];
+            } else {
+                name->lateGrab = 0x35;
+            }
+        }
+    }
+    if (unknown) {
+        MEM_fill(trick, 0, sizeof(tTrickName));
+        name->special = 0x5C;
+    }
+    return flips > 0 || halves > 0 || grabs > 0;
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001367F8", func_00138460__14cAIUnknown5820P14cBxReplayFrame);
 #ifdef SKIP_ASM
