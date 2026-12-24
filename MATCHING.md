@@ -10,9 +10,9 @@ Written on 2026-12-24 from `scripts/check_func.py --unit <unit>` for each unit. 
 | Full link | byte-identical |
 | Compiler | `ee-gcc 2.9-ee-991111`, `-O2 -fno-edge-lcm` ([evidence](docs/notes/compiler_versions.md)) |
 | Functions | about 4,800 (the Ghidra server's count; splat labels 6,594 starts, which over-splits) |
-| Split into source files | 833, in 23 units |
-| With C++ | 809 |
-| Matching | 733 |
+| Split into source files | 919, in 28 units |
+| With C++ | 893 |
+| Matching | 813 |
 
 | Unit | Functions | With C++ | Matching |
 |---|---|---|---|
@@ -23,7 +23,7 @@ Written on 2026-12-24 from `scripts/check_func.py --unit <unit>` for each unit. 
 | `util/menu` | 187 | 189 | 187 |
 | `path/basepath` | 22 | 22 | 22 |
 | `path/pathsys` | 11 | 11 | 10 |
-| `_Unknown/tu_0019CC48` | 48 | 45 | 32 |
+| `_Unknown/tu_0019CC48` | 48 | 45 | 33 |
 | `_Unknown/tu_0019F6B0` | 12 | 12 | 5 |
 | `_Unknown/tu_001A03B0` | 5 | 5 | 5 |
 | `render/font` | 31 | 31 | 17 |
@@ -32,9 +32,14 @@ Written on 2026-12-24 from `scripts/check_func.py --unit <unit>` for each unit. 
 | `sound/fileparser` | 19 | 19 | 19 |
 | `sound/monitor` | 23 | 23 | 22 |
 | `intersect/riderspheretree` | 20 | 20 | 20 |
+| `_Unknown/tu_0020D720` | 4 | 4 | 4 |
+| `intersect/bxtree` | 9 | 9 | 9 |
 | `intersect/tree` | 28 | 28 | 28 |
 | `intersect/treedef` | 4 | 4 | 4 |
+| `bx/blockman` | 8 | 8 | 8 |
 | `bx/bxutil` | 10 | 10 | 10 |
+| `util/bxps2memcard` | 60 | 58 | 53 |
+| `_Unknown/tu_00213400` | 5 | 5 | 5 |
 | `util/huffread` | 6 | 6 | 5 |
 | `util/huffwrite` | 13 | 13 | 13 |
 | `bx/asyncbigfile` | 41 | 41 | 39 |
@@ -86,8 +91,7 @@ Written on 2026-12-24 from `scripts/check_func.py --unit <unit>` for each unit. 
 | `_Unknown/tu_0019CC48` | `func_0019D570__15cAnimObjectNode` | 94.0% |
 | `_Unknown/tu_0019CC48` | `func_00186DC8__15cAnimObjectNode` | 60.0% |
 | `_Unknown/tu_0019CC48` | `func_0019D688__15cAnimObjectNodePC8t4Matrixi` | 29.6% |
-| `_Unknown/tu_0019CC48` | `func_00122C30__15cAnimObjectNode` | 53.7% |
-| `_Unknown/tu_0019CC48` | `func_0019E598__15cAnimObjectNodeRC8t4VectorRC8t3Vector` | 77.5% |
+| `_Unknown/tu_0019CC48` | `func_00122C30__15cAnimObjectNode` | 54.8% |
 | `_Unknown/tu_0019CC48` | `signal__14cAnimComboNodeif` | 91.9% |
 | `_Unknown/tu_0019CC48` | `func_0019D570__14cAnimComboNode` | 97.1% |
 | `_Unknown/tu_0019CC48` | `__16cAnimTexFlipNodeiP15tInstanceRecordP15tAnimObjectDatai` | 99.9% |
@@ -117,6 +121,11 @@ Written on 2026-12-24 from `scripts/check_func.py --unit <unit>` for each unit. 
 | `render/font` | `text__5cFontffPCUsf` | 84.9% |
 | `_Unknown/tu_001DC530` | `calcBoundBox__16tParticleEmitterR9tBoundBox` | 99.9% |
 | `sound/monitor` | `__8cMonitor14eSOUNDDEF_MODE` | 96.1% |
+| `util/bxps2memcard` | `StartGetInfo__11cPS2MemCardi` | 92.5% |
+| `util/bxps2memcard` | `GetStatus__11cPS2MemCardiPUs` | 95.5% |
+| `util/bxps2memcard` | `GetTitleString__11cPS2MemCardiPUs` | 82.0% |
+| `util/bxps2memcard` | `asciiToShiftJIS__FUc` | 94.8% |
+| `util/bxps2memcard` | `shiftJISToAscii__Fi` | 88.1% |
 | `util/huffread` | `HUFF_decompress__FPUcT0` | 100.0% |
 | `bx/asyncbigfile` | `func_00219390__FiiP13cAsyncBigFile` | 83.3% |
 | `bx/asyncbigfile` | `func_002196A0__13cAsyncBigFilePCciii` | 96.8% |

@@ -18,14 +18,14 @@ int func_002CDA10(void* data);
 void* REAL__MEM_alloc(const char* name, int size, int flags);
 int REAL__MEM_free(void* block);
 
-// A pool the game's own allocator hands blocks out of. Only the start and size of the pool's range are known.
-// This game has two (0x00298590 and 0x0028AC20; Tricky has one, D_00345E48). The header is longer than these
-// two words (Tricky's notes say 0x1C0 bytes): it must be over 8 bytes here, since retail doesn't reach the
-// pools through $gp.
+// A pool the game's own allocator hands blocks out of: the data of cBlockMan (bx/blockman.h), declared here for
+// the C callers. This game has two (0x00298590 and 0x0028AC20; Tricky has one, D_00345E48). Size 0x10, so the
+// pools are not reached through $gp.
 struct tMemPool {
     /* 0x0 */ int Start;
     /* 0x4 */ int Size;
-    /* 0x8 */ char Unknown08[0x1B8]; // the rest of the header; it also keeps this game's pools out of small data
+    /* 0x8 */ struct tBlockGroup* Groups;
+    /* 0xC */ int NumGroups;
 };
 extern struct tMemPool D_00298590;
 extern struct tMemPool D_0028AC20;
@@ -74,13 +74,14 @@ inline void* gameAlloc(unsigned int size, const char* name, int flags, unsigned 
     } else {
         block = REAL__MEM_alloc(name, size, flags & 0x3FFFFFF);
     }
-    if (block == 0) {
-        // An allocation may only fail when the caller allowed it (the test survives from an assertion).
-        ASSERT(flags & 0x20000000);
-    } else if (flags & 0x80000000) {
-        MEM_fill(block, 0, size);
-    } else {
-        MEM_fill(block, fill, size);
+    // An allocation may only fail when the caller allowed it (the test survives from an assertion).
+    ASSERT(block != 0 || (flags & 0x20000000));
+    if (block != 0) {
+        if (flags & 0x80000000) {
+            MEM_fill(block, 0, size);
+        } else {
+            MEM_fill(block, fill, size);
+        }
     }
     return block;
 }

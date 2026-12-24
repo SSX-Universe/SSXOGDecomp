@@ -180,3 +180,21 @@ these first when a ported function is a near-match.
     `src/render/unknown295e90.h`; `util/menu.cpp` and `object/railmannode.cpp` still carry their own
     declarations and should switch to it.
 54. **For adjacent zero stores, the last source statement lands first** (in the delay slot).
+
+## Added from intersect/bxtree, bx/blockman, the memory card and cRandom (2026-12-24)
+
+55. **`gameAlloc`'s assertion comes before the fill**: `ASSERT(block != 0 || (flags & 0x20000000));
+    if (block != 0) { fill }`. If a `new[]` call sets `a0` before `a2` where retail has `a2` first, this was it.
+    The pools are `cBlockMan` objects (`src/bx/blockman.h`; `tMemPool` in `include/realmem.h` has its first
+    members). `bx/blockman.cpp` defines the first pool with an asm label for `D_00298590` because `realmem.h`
+    declares it as a plain struct: to be cleaned up by moving `gameAlloc`/`operator new` to a game header.
+56. **`t3Vector` copies go through plain `float*`**, not the `Vector` members: retail interleaves them with
+    neighbouring member copies.
+57. **The delete copy at a unit's tail** (`func_..__FPv`) is in every file that includes the memory header,
+    whether or not it uses `delete`: a reliable end-of-file marker.
+58. **Assert shapes**: `ASSERT(a % b == 0); ASSERT(a / b < n);` gives one `divu` with two `break 7` checks. Two
+    range tests that retail keeps apart mean the second is an inline function; in one `||` expression the
+    compiler merges them.
+59. **The memory card class** (`util/bxps2memcard`, 0x210CE0-0x213400) is an earlier `cPS2MemCard`: no base
+    class, no vtable, 0xC80 bytes, written from the assembly. `src/bx/appman.h` still has Tricky's `cApplication`
+    layout, so that unit declares its own view of the application object.
