@@ -91,11 +91,11 @@ void MONITOR_Callback()
 }
 #endif
 
-INCLUDE_ASM("sound/monitor", __8cMonitor14eSOUNDDEF_MODE);
+INCLUDE_ASM("sound/monitor", __8cMonitorii);
 #ifdef SKIP_ASM
 // 96.1%: $v0 and $v1 are swapped between the address of the members past 0x30000 and the address of the slots.
-cMonitor::cMonitor(eSOUNDDEF_MODE audioMode)
-    : cSndPlayOpts(audioMode), mCounter(0), mLastCounter(0), mReEntryCheck(0)
+cMonitor::cMonitor(int MaxBanks, int numStreams)
+    : cSndPlayOpts(MaxBanks, numStreams), mCounter(0), mLastCounter(0), mReEntryCheck(0)
 {
     D_002C5BC4 = this;
     SNDSYS_add100hzclient(MONITOR_Callback);

@@ -48,7 +48,7 @@ public:
 // Tracks the sounds started through it. Only the members used by decompiled code are declared.
 class cMonitor : public cSndPlayOpts {
 public:
-    cMonitor(eSOUNDDEF_MODE audioMode);
+    cMonitor(int MaxBanks, int numStreams);
     ~cMonitor();
     virtual void MONITOR_Update(); // the vtable's one new slot
     // SSX 3's names.

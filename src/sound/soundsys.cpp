@@ -37,10 +37,10 @@ int func_00208620()
 }
 #endif
 
-INCLUDE_ASM("sound/soundsys", __9cSoundSys14eSOUNDDEF_MODE);
+INCLUDE_ASM("sound/soundsys", __9cSoundSysii);
 #ifdef SKIP_ASM
 // Starts the sound library on the object's own heap.
-cSoundSys::cSoundSys(eSOUNDDEF_MODE mode)
+cSoundSys::cSoundSys(int MaxBanks, int numStreams)
 {
     D_002C5778 = this;
     func_00224CC8();

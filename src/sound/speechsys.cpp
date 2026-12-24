@@ -314,10 +314,10 @@ void cSpeechInstance::Purge()
 }
 #endif
 
-INCLUDE_ASM("sound/speechsys", __10cSpeechSysii14eSOUNDDEF_MODE);
+INCLUDE_ASM("sound/speechsys", __10cSpeechSysii);
 #ifdef SKIP_ASM
-cSpeechSys::cSpeechSys(int MaxBanks, int numStreams, eSOUNDDEF_MODE audioMode)
-    : cMusicSys(MaxBanks, numStreams, audioMode)
+cSpeechSys::cSpeechSys(int MaxBanks, int numStreams)
+    : cMusicSys(MaxBanks, numStreams)
 {
     D_002C5BCC = this;
     for (int i = 1; i >= 0; i--) {

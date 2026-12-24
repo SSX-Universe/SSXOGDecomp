@@ -290,3 +290,28 @@ these first when a ported function is a near-match.
 83. **Open, tu_0019CC48 loop order**: retail's order is what our compiler has after the first scheduling pass;
     the second pass then moves `frame = 0` into the guard's delay slot. Something constrains retail's block
     that the source does not yet have.
+
+## Added from the sound units before sound/fileparser (2026-12-24)
+
+84. **Corrections to points 39 and 70**: there is no `cMidiSys` and no `cCrowdSys` in this game (0x1F32B0 is
+    `cAsyncSys`'s constructor; `sound/controller` runs straight into `sound/fileparser`), and the pads in the
+    sound headers were alignment, not unknown members: `cBankMonitorInstance` holds a `t4vect`, so every class
+    from `cBankMonitor` up is 16-byte aligned.
+85. **The sound class chain** is cSoundSys, cSndPlayOpts, cMonitor, cBankMonitor, cBankManager, cBankSys,
+    cAsyncSys, cStreamSys, cMusicSys, cSpeechSys, cController, cBXAudio. Every constructor takes
+    `(int MaxBanks, int numStreams)` and no audio mode; `SSXAUDIO_Init()` makes `cBXAudio(7, 4)`. Vtable slots:
+    1 destructor, 2 assert handler (empty in cBXAudio), 3 SndRand, 4 MONITOR_Update, 5 BANKMONITOR_Update,
+    6 Calc3DPos, 7 SFX_Play2D, 8 MusicBeatCallback, 9 PlayPositional, 10 cController::Update. No MIDI.
+86. **Matching lessons**: a callee's return type changes the caller's registers (`void` for `int` cost a match);
+    `if (x == 1) flag = 1;` and `flag = (x == 1);` differ once inlined in a loop; a switch needs its "do nothing"
+    cases written out to get retail's compare chain; under `#pragma implementation` every in-class inline gets
+    a copy, so a helper retail has no copy of must be a `static inline` in the `.cpp`; a string used by an
+    inline constructor in a header must stay under `#ifdef SKIP_ASM` or every including unit adds it to
+    `.rodata` and the link shifts.
+87. **Names taken from Tricky on role, not on a code match** (arguments differ here): `ASYNCSYS_QueueLoad`,
+    `ASYNCSYS_CancelCurrent`, `ASYNCSYS_OnBeginAsyncLoad`, `ASYNCSYS_OnEndAsyncLoad`,
+    `cBankInstance::OnEndAsyncLoad`. Each says so in a comment.
+88. **Open**: `sound/bxaudio` (0x1F7420-0x2045F8) is split with 30 of 151 functions written; four of its
+    functions are still named as free functions taking `cBXAudio*` (0x1F1C00, 0x1F1E28, 0x1FE810, 0x1FEAF8) and
+    should become members. `source/sound/bxspeech.cpp` lies before 0x1F32B0 (its static initialiser is at
+    0x1F3258); its start is not found.

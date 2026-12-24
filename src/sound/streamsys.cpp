@@ -302,12 +302,12 @@ int cStreamInstance::Requests()
 }
 #endif
 
-INCLUDE_ASM("sound/streamsys", __10cStreamSysii14eSOUNDDEF_MODE);
+INCLUDE_ASM("sound/streamsys", __10cStreamSysii);
 #ifdef SKIP_ASM
 // 95.8%: retail copies numStreams and shifts it for the array's size before the base constructor's call; here
 // both come after it (two instructions in other places).
-cStreamSys::cStreamSys(int MaxBanks, int numStreams, eSOUNDDEF_MODE audioMode)
-    : cMidiSys(MaxBanks, numStreams, audioMode)
+cStreamSys::cStreamSys(int MaxBanks, int numStreams)
+    : cAsyncSys(MaxBanks, numStreams)
 {
     mNumStreams = numStreams;
     mStreamInstance = new ("StreamArray", 0) cStreamInstance*[numStreams];
