@@ -771,7 +771,7 @@ void func_00130688(cLessonMan* man, cScreenOverlay* overlay)
 
 INCLUDE_ASM("_Unknown/tu_0012F290", func_00130720);
 #ifdef SKIP_ASM
-void func_00130720()
+extern "C" void func_00130720()
 {
 }
 #endif
