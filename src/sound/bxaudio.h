@@ -188,7 +188,7 @@ public:
     void func_001F1BB8(); // in sound/bxspeech
     void func_001F2610(cBoarder* rider); // in sound/bxspeech
     void FreeBoardPrograms(); // an inline (descriptive name)
-    void func_001FCEB8(); // empty
+    void func_001FCEB8(int event); // empty
     void func_00200A18(cBoarder* rider); // empty (Tricky's func_00218E20 by its place)
     void func_00200AA8(int piece); // empty; the display passes the piece of its bar that lit
     void func_002023F0(cBoarder* rider); // empty
