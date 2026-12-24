@@ -122,7 +122,6 @@ public:
     // This game's (_Unknown/tu_001367F8, which declares the class itself).
     float func_00136A48();
     int func_00136A70();
-    char* func_00136B58(int* flags); // the trick's name
     int func_00136AF0();
     void func_00136E58(int count);
     float func_00156DE0(int arg);

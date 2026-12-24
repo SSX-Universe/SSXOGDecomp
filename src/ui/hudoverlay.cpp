@@ -83,6 +83,8 @@ void func_001A90B8(cScreenOverlay* overlay, int picture, int flags, float x, flo
 float func_001A8E10(cScreenOverlay* overlay, int font, int value, int flags, float x, float y, float width,
                     float height, float drop);
 }
+// cAIUnknown5820::func_00136B58 (the trick's name). To be called as a member once ai/riderscore.h declares it.
+extern "C" const char* func_00136B58__14cAIUnknown5820Pi(cAIUnknown5820* scoring, int* flags);
 // Descriptive name: an entry of the layout in use.
 static inline const tHUDEntry& hudEntry(int n)
 {
@@ -1153,7 +1155,7 @@ void cHUDOverlay::func_001BBE30(int index, float top, float left, float width, f
     }
     if (Unknown0F4 & 0x4000) {
         int flags;
-        const char* trick = boarder->getScoring()->func_00136B58(&flags);
+        const char* trick = func_00136B58__14cAIUnknown5820Pi(boarder->getScoring(), &flags);
         tARGB colour(alpha, 1.0f, 221.0f / 255.0f, 0.0f);
         const tHUDEntry& entry = hudEntry(24);
         if (trick) {
