@@ -299,6 +299,9 @@ public:
     void func_001ACC50(); // makes the first menu
     void func_001ACE70(); // the first menu's input
     void func_001AD040();
+    void func_001AD3F0(); // the second menu's input
+    void func_001AD7D0(); // draws the second menu
+    void func_001ADA48(); // the options page
     void func_001ACE08();
     // Overrides of the memory card dialogue.
     void func_001B6280();
