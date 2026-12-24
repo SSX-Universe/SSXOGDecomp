@@ -823,21 +823,22 @@ extern "C" void func_001A90B8(cScreenOverlay* overlay, int picture, int flags, f
 
 INCLUDE_ASM("ui/overlayman", func_001A9220);
 #ifdef SKIP_ASM
-// 94%: the saved registers are set up in another order
+// 97.1%: the saved registers are set up in another order
 extern "C" void func_001A9220(cScreenOverlay* overlay, tPopLine* lines, int flags, float x, float y)
 {
     ASSERT(overlay);
     float height = 0.0f;
-    float width = height;
     float drawX = x;
     float drawY = y;
+    float width = height;
+    tPopLine* line = lines;
     int down = flags & 0x10;
     int type;
     if (flags & 0x2C) {
         int centred = flags & 0x20;
         int above = flags & 4;
         int left = flags & 8;
-        for (tPopLine* line = lines; (type = line->Type) != -1; line++) {
+        for (; (type = line->Type) != -1; line++) {
             if (type == -2) {
                 width += line->Unknown08 * 10.0f;
             } else {
@@ -3907,7 +3908,7 @@ void cSaveOverlay::func_001B5750(const unsigned short* title, const unsigned sho
 
 INCLUDE_ASM("ui/overlayman", func_001B5BD8__12cSaveOverlayPCUs);
 #ifdef SKIP_ASM
-// 91.3%: 4 bytes longer; float registers differ
+// 96.2%: float registers differ
 // Draws a message in a box in the middle of the screen.
 void cSaveOverlay::func_001B5BD8(const unsigned short* message)
 {
@@ -3919,8 +3920,12 @@ void cSaveOverlay::func_001B5BD8(const unsigned short* message)
     }
     if (width < 200.0f) {
         width = 200.0f;
-    } else if (384.0f < width) {
-        width = 512.0f < width ? 384.0f : 320.0f;
+    } else if (width > 384.0f) {
+        if (width > 512.0f) {
+            width = 384.0f;
+        } else {
+            width = 320.0f;
+        }
     }
     float boxWidth = width + 10.0f;
     float left = 320.0f - boxWidth * 0.5f;

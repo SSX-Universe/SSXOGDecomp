@@ -33,10 +33,10 @@ the large units, so it is not exhaustive. The notes are the ones in the source.
 - `sound/bxaudio`, `func_00202518__8cBXAudioP13tAudioEmitter` (1552 bytes), 99.1%. The pointer to the named bank's flag and its name are built in another order
 - `sound/bxaudio`, `func_00203310__FP15tAudioUnknown50P8cBoarderPiT2` (1424 bytes), 99.0%. No note.
 - `bx/appman`, `func_001855B0__14cUnknown184250PCUsT1T1` (704 bytes), 98.9%. 4 bytes shorter
-- `_Unknown/tu_001720C0`, `func_00173278__11cFE3DWidgetP5cFontiif` (584 bytes), 98.8%. The same code but for the order of a few stores.
+- `_Unknown/tu_001720C0`, `func_00173278__11cFE3DWidgetP5cFontiif` (584 bytes), 98.4%. The same code but for the order of a few stores.
 - `object/railmannode`, `update__13cUVScrollNode` (848 bytes), 98.7%. Ours reads the flag at 0x48 once more after the turn-round, and two branches are not the likely form.
 - `sound/sndplayopts`, `__12cSndPlayOptsii` (520 bytes), 98.7%. The same instructions with $v0 and $v1 exchanged from the first read of mInst on (and the vtable's
-- `_Unknown/tu_0015AA48`, `func_0015D600__9cBxCameraPCcT1fffiii` (440 bytes), 98.7%. An instruction of the D0C0 call's set-up is still in another place.
+- `_Unknown/tu_0015AA48`, `func_0015D600__9cBxCameraPCcT1fffiii` (440 bytes), 97.3%. An instruction of the D0C0 call's set-up is still in another place.
 - `ui/replayoverlay`, `func_001E4340` (440 bytes), 98.7%. One instruction longer
 - `_Unknown/tu_001388D0`, `update__12cBumpControlRC11tControlCmd` (368 bytes), 98.7%. The two registers of the clip table index are the other way round.
 - `object/railmannode`, `__20cUVScrollTexFlipNodeiP15tInstanceRecordP24tMakeUVScrollTexFlipData` (344 bytes), 98.7%. Only the register that holds 0x3F800000 in the random number ($a0 in retail, $a1 in ours).

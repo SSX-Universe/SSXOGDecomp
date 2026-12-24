@@ -476,7 +476,7 @@ void cBxCamera::func_0015D0C0(const char* from, const char* to, int arg, float a
 
 INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015D600__9cBxCameraPCcT1fffiii);
 #ifdef SKIP_ASM
-// 98.7%: an instruction of the D0C0 call's set-up is still in another place.
+// 97.3%: an instruction of the D0C0 call's set-up is still in another place.
 // Plays a blend from one camera to another between two times of the script.
 void cBxCamera::func_0015D600(const char* from, const char* to, float start, float time, float end, int type,
                               int flag, int arg)
