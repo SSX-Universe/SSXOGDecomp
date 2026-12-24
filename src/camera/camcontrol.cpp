@@ -1,6 +1,7 @@
 // Descriptive file name (the real one isn't known).
 #include "common.h"
 #ifdef SKIP_ASM
+#include "realmem.h"
 #include "bx/appman.h"
 #include "bx/bxobjnode.h"
 #include "camera/camera.h"
@@ -372,7 +373,12 @@ void func_0015FD58(int command, float scale)
 }
 #endif
 
-INCLUDE_ASM("camera/camcontrol", func_0015FF18);
+INCLUDE_ASM("camera/camcontrol", func_0015FF18__Fv);
+#ifdef SKIP_ASM
+void func_0015FF18()
+{
+}
+#endif
 
 INCLUDE_ASM("camera/camcontrol", _GLOBAL_$D$__11cCamControli);
 
@@ -410,4 +416,17 @@ INCLUDE_ASM("camera/camcontrol", func_001600E8);
 
 INCLUDE_ASM("camera/camcontrol", func_00160110);
 
-INCLUDE_ASM("camera/camcontrol", func_00160118);
+INCLUDE_ASM("camera/camcontrol", func_00160118__FPv);
+#ifdef SKIP_ASM
+// This file's copy of the inline that frees a block: to the pool it came from, or to REAL (operator delete).
+void func_00160118(void* block)
+{
+    if (isInPool(&D_00298590, block)) {
+        func_002108C0(&D_00298590, block);
+    } else if (isInPool(&D_0028AC20, block)) {
+        func_002108C0(&D_0028AC20, block);
+    } else {
+        REAL__MEM_free(block);
+    }
+}
+#endif

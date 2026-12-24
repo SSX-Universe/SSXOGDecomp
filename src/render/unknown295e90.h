@@ -240,6 +240,16 @@ extern cUnknown2913B0 D_002913B0;
 
 class cUnknown295E90 {
 public:
+    // bx/appman's copies of inline forwarders and of the view rectangle's setter.
+    void func_00185D58();
+    void func_00185D68();
+    void func_00185D78(int value);
+    void func_00185D88(int textureId, int context);
+    void func_00185DA8(int layer);
+    void func_00185DB8(int value, int value2, float f);
+    void func_00185DC8(int value);
+    void func_00185DD8(float x, float y, float w, float h);
+    void func_00185E28();
     // ai/boarderrender's copies of inline forwarders (the other files call these).
     void func_0011ECA8(unsigned long* start, unsigned long* end, int linked);
     void func_0011ECB8(int index);

@@ -39,6 +39,7 @@ public:
     void func_00168A48(float r, float g, float b); // this game's address of func_00182040 (from util/menu's copy of its caller)
     void func_00193050(const tRGB& colour); // util/menu's copy of func_00168720
     void func_00184528(const tRGB& colour);
+    void func_00185D48(const tRGB& colour); // bx/appman's copy of func_00168720
     // The copies of the two functions above that _Unknown/tu_001FF6A0 holds; nothing calls them.
     void func_001FF6C8(tRGB colour, float alpha);
     void func_001FF6D8(float a, float r, float g, float b);

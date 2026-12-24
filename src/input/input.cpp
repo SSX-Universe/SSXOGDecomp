@@ -1,4 +1,7 @@
 #include "common.h"
+#ifdef SKIP_ASM
+#include "realmem.h"
+#endif
 #include "input/input.h"
 #include "math/eamath.h"
 #include "filesys.h"
@@ -28,7 +31,12 @@ INCLUDE_ASM("input/input", func_00180E68);
 
 INCLUDE_ASM("input/input", func_00180ED8);
 
-INCLUDE_ASM("input/input", func_001810A8);
+INCLUDE_ASM("input/input", func_001810A8__Fv);
+#ifdef SKIP_ASM
+void func_001810A8()
+{
+}
+#endif
 
 INCLUDE_ASM("input/input", func_001810B0);
 
@@ -400,4 +408,17 @@ int cInput::func_001821A8()
 }
 #endif
 
-INCLUDE_ASM("input/input", func_001821B8);
+INCLUDE_ASM("input/input", func_001821B8__FPv);
+#ifdef SKIP_ASM
+// This file's copy of the inline that frees a block: to the pool it came from, or to REAL (operator delete).
+void func_001821B8(void* block)
+{
+    if (isInPool(&D_00298590, block)) {
+        func_002108C0(&D_00298590, block);
+    } else if (isInPool(&D_0028AC20, block)) {
+        func_002108C0(&D_0028AC20, block);
+    } else {
+        REAL__MEM_free(block);
+    }
+}
+#endif

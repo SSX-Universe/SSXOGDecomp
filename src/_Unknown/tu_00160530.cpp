@@ -1,5 +1,7 @@
 #include "common.h"
 #ifdef SKIP_ASM
+#include "ui/overlaycolours.h"
+#include "realmem.h"
 #include "camera/camera.h"
 
 // The two halves of a camera's record as this game lays them out (descriptive names): each half keeps a pointer
@@ -45,10 +47,23 @@ tCamLook* CamCamera::func_00160580()
 #endif
 
 
-INCLUDE_ASM("_Unknown/tu_00160530", func_00160598);
+INCLUDE_ASM("_Unknown/tu_00160530", _GLOBAL_$I$__9CamCameraPCcPPvT2);
 
 INCLUDE_ASM("_Unknown/tu_00160530", func_001605F0);
 
 INCLUDE_ASM("_Unknown/tu_00160530", func_001605F8);
 
-INCLUDE_ASM("_Unknown/tu_00160530", func_00160620);
+INCLUDE_ASM("_Unknown/tu_00160530", func_00160620__FPv);
+#ifdef SKIP_ASM
+// This file's copy of the inline that frees a block: to the pool it came from, or to REAL (operator delete).
+void func_00160620(void* block)
+{
+    if (isInPool(&D_00298590, block)) {
+        func_002108C0(&D_00298590, block);
+    } else if (isInPool(&D_0028AC20, block)) {
+        func_002108C0(&D_0028AC20, block);
+    } else {
+        REAL__MEM_free(block);
+    }
+}
+#endif

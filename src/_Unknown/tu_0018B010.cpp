@@ -115,11 +115,11 @@ void func_00249410(int mode); // waits for the drive
 int func_00249690();          // the kind of disc
 int func_002497E0();          // the drive's error
 void func_00264600(int semaphore);
-void func_00264610(int semaphore);
-void func_00264620(int semaphore); // waits for it
-int func_002645E0(tSemaParam* param);
-int func_002643E0(tThreadParam* param);
-void func_00264400(int thread, void* arg);
+void iSignalSema(int semaphore);
+void WaitSema(int semaphore); // waits for it
+int CreateSema(tSemaParam* param);
+int CreateThread(tThreadParam* param);
+void StartThread(int thread, void* arg);
 void FlushCache(int operation);
 void func_0025A55C(void* dest, const void* src);
 void* func_002599D8(const void* key, const void* base, int count, int size, tDiscCompare compare); // bsearch
@@ -273,7 +273,7 @@ INCLUDE_ASM("_Unknown/tu_0018B010", func_0018B358__Fi);
 void func_0018B358(int reason)
 {
     if (reason == 1) {
-        func_00264610(D_00285B00.Semaphore);
+        iSignalSema(D_00285B00.Semaphore);
     }
 }
 #endif
@@ -312,7 +312,7 @@ void func_0018B488()
 {
     tDiscRead* read = &D_00285B00.Read;
     for (;;) {
-        func_00264620(D_00285B00.Semaphore);
+        WaitSema(D_00285B00.Semaphore);
         if (func_002497E0()) {
             if (D_00285B00.Timeout > 0) {
                 if (--D_00285B00.Retries > 0) {
@@ -471,7 +471,7 @@ int func_0018B8A8(int unused, int maxFiles, tDiscFile* files, void (*callback)(i
         tSemaParam sema;
         sema.InitCount = 0;
         sema.MaxCount = 0x20;
-        D_00285B00.Semaphore = func_002645E0(&sema);
+        D_00285B00.Semaphore = CreateSema(&sema);
         tThreadParam thread;
         thread.Entry = func_0018B488;
         thread.Stack = D_00286B80;
@@ -479,9 +479,9 @@ int func_0018B8A8(int unused, int maxFiles, tDiscFile* files, void (*callback)(i
         thread.InitPriority = 0xC;
         thread.GpReg = D_002C8FF0;
         thread.Option = 0;
-        int id = func_002643E0(&thread);
+        int id = CreateThread(&thread);
         if (id > 0) {
-            func_00264400(id, 0);
+            StartThread(id, 0);
             func_00247B40(0xB, D_00286380, 0x800);
             func_002479D0(func_0018B358);
             D_00285B00.Buffer = D_00285B80;

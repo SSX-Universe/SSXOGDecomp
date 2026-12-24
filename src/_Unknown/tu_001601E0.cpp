@@ -1,5 +1,7 @@
 #include "common.h"
 #ifdef SKIP_ASM
+#include "ui/overlaycolours.h"
+#include "realmem.h"
 #include "bx/appman.h"
 #include "camera/camera.h"
 #include "main/game.h"
@@ -92,10 +94,23 @@ bool CamAnimation::func_001603D8()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001601E0", func_00160440);
+INCLUDE_ASM("_Unknown/tu_001601E0", _GLOBAL_$I$__12CamAnimationPCcPPvT2);
 
 INCLUDE_ASM("_Unknown/tu_001601E0", func_00160498);
 
 INCLUDE_ASM("_Unknown/tu_001601E0", func_001604A0);
 
-INCLUDE_ASM("_Unknown/tu_001601E0", func_001604C8);
+INCLUDE_ASM("_Unknown/tu_001601E0", func_001604C8__FPv);
+#ifdef SKIP_ASM
+// This file's copy of the inline that frees a block: to the pool it came from, or to REAL (operator delete).
+void func_001604C8(void* block)
+{
+    if (isInPool(&D_00298590, block)) {
+        func_002108C0(&D_00298590, block);
+    } else if (isInPool(&D_0028AC20, block)) {
+        func_002108C0(&D_0028AC20, block);
+    } else {
+        REAL__MEM_free(block);
+    }
+}
+#endif

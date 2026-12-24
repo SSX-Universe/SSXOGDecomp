@@ -339,9 +339,9 @@ int cUnknown146910::func_00146C50()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", func_00146D08__Fv);
+INCLUDE_ASM("_Unknown/tu_00145CC8", func_00146D08__14cUnknown146910);
 #ifdef SKIP_ASM
-void func_00146D08()
+void cUnknown146910::func_00146D08()
 {
 }
 #endif

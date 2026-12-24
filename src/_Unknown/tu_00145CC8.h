@@ -280,6 +280,7 @@ public:
     int func_00146AC8(int index);
     int func_00146AF0(int index);
     void func_00146B60(int unused);
+    void func_00146D08();
     void func_00146BF0();
     void func_00146C20();
     int func_00146C50();
