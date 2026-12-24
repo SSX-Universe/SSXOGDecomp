@@ -182,6 +182,7 @@ void cCruiseControl::gainFocus(int previous)
 
 INCLUDE_ASM("_Unknown/tu_001388D0", update__14cCruiseControlRC11tControlCmd);
 #ifdef SKIP_ASM
+// 99.7%: two registers are swapped where the three values are cleared.
 void cCruiseControl::update(const tControlCmd& cmd)
 {
     int anim = reinterpret_cast<cUnknown151980*>(Unknown6CF4)->Unknown08;
