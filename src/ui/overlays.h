@@ -34,6 +34,7 @@ public:
     void func_001A99C0();
     void func_001A9810();
     void func_001A9AE0(float x, float y, float w, float h); // draws a box
+    void func_001A9CA0(int flags, float x, float y, float width, float height); // a box of pictures
     void func_001AB130(int index); // moves an arrow
     void func_001A9E20(const unsigned short* a, const unsigned short* b, const unsigned short* c, const unsigned short* d,
                        const unsigned short* e);
@@ -317,6 +318,10 @@ public:
     virtual void func_001B7188();
     virtual void func_001B7180(int arg);
 
+    void func_001AEEE8();
+    void func_001AF5F0();
+    void func_001AFC30();
+    void func_001B0688();
     void func_001B09B8();
     void func_001B0AA8();
     void func_001B6C18();

@@ -609,3 +609,14 @@ these first when a ported function is a near-match.
 164. **The camera functions** `func_0015DA00`, `func_0015F100` and `func_0015F170` take `cUnknownDirector*`
      (`_Unknown/tu_0015AA48`); the rider code passes them its `cBxCamera*` through a cast, so the two are probably one
      class.
+
+## Added from the HUD, overlays and memory card, second pass (2026-12-25)
+
+165. **`src/ui/replayoverlay.h`** has the replay's two overlays: `cReplayControlOverlay` (0x43C bytes, a backdrop) and
+     `cReplayOverlay` (0x280 bytes, a `cSaveOverlay`). `ui/replayoverlay.cpp` still calls the destructors of the
+     backdrop and screen overlays through `asm` aliases.
+166. **Assert shapes**: one at the end of a void function stops the last call of a branch becoming a `j`;
+     `bool waiting = ...; ...; ASSERT(waiting);` keeps retail's saved register; a stack pop is
+     `ASSERT(depth > 0); x = stack[--depth];`.
+167. **`check_func.py --unit` can show old figures when the unit no longer compiles**: look for `FAILED` in its output.
+     An anchor text can also match a `#if 0` Tricky draft earlier in the file.

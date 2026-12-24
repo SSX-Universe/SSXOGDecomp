@@ -16,6 +16,7 @@
 #include "ai/boarder.h"
 #include "replay/replay.h"
 #include "ui/overlayman.h"
+#include "ui/replayoverlay.h"
 #include "bx/bxutil.h"
 #include "bxassert.h"
 #include "realmem.h"
@@ -87,10 +88,6 @@ void func_00147438(void* self);
 extern "C" void func_00147440(void* self);
 extern "C" void func_0023E608(int arg);
 
-class tUnknownReplayOverlay {
-public:
-    void func_001E5608(int arg);
-};
 // The settings object's race through a pointer: retail builds the object's address and adds 0x1278 to it.
 static inline tRaceSettingsAll& raceSettings(tAIUnknownTable& table)
 {
@@ -1376,7 +1373,7 @@ void cEndRaceHandler::OnUpdate(cAI& ai)
             overlays->func_001A32C8(1, -1);
             overlays->func_001A32B0(9, -1);
             reinterpret_cast<int*>(overlays->func_001A36E8())[0x188 / 4] = 1;
-            reinterpret_cast<tUnknownReplayOverlay*>(overlays->func_001A36E8())->func_001E5608(1);
+            overlays->func_001A36E8()->func_001E5608(1);
             func_0015DAC8(gameCamera());
             Unknown04 = kEndRaceStep0;
         }

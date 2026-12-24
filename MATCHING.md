@@ -11,9 +11,9 @@ hook runs it on main; by hand: `python3 scripts/matching_report.py`.
 | Compiler | `ee-gcc 2.9-ee-991111`, `-O2 -fno-edge-lcm` ([evidence](docs/notes/compiler_versions.md)) |
 | Functions | about 4,800 (the Ghidra server's count; splat labels 6,595 starts, which over-splits) |
 | Split into source files | 5134, in 168 units |
-| With C++ | 4385 |
-| Matching | 3974 |
-| Code matching | 465,400 of 1,483,352 bytes of `.text` (31.37%); 1,197,320 bytes (80.72%) are split into source files |
+| With C++ | 4415 |
+| Matching | 4003 |
+| Code matching | 474,128 of 1,483,352 bytes of `.text` (31.96%); 1,197,320 bytes (80.72%) are split into source files |
 
 A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%** when it has C++ under
 `#ifdef SKIP_ASM` that still differs (objdiff's score), and a **stub** while it is only an `INCLUDE_ASM` line.
@@ -111,8 +111,8 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `_Unknown/tu_0019F6B0` | 12 | 12 | 5 |
 | `_Unknown/tu_001A03B0` | 5 | 5 | 5 |
 | `render/font` | 31 | 31 | 17 |
-| `ui/overlayman` | 198 | 142 | 127 |
-| `ui/hudoverlay` | 31 | 19 | 19 |
+| `ui/overlayman` | 198 | 151 | 136 |
+| `ui/hudoverlay` | 31 | 28 | 25 |
 | `_Unknown/tu_001BD2D0` | 8 | 7 | 7 |
 | `render/lightman` | 3 | 3 | 2 |
 | `render/unknown295e90` | 15 | 9 | 7 |
@@ -125,11 +125,11 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `render/ps2bezierman` | 18 | 17 | 15 |
 | `_Unknown/tu_001D7CE8` | 1 | 1 | 1 |
 | `object/keyframeanim` | 7 | 7 | 5 |
-| `main/memcard` | 107 | 96 | 91 |
+| `main/memcard` | 107 | 101 | 96 |
 | `_Unknown/tu_001DC530` | 26 | 26 | 25 |
 | `_Unknown/tu_001E0468` | 9 | 9 | 7 |
 | `render/particleman` | 19 | 19 | 15 |
-| `ui/replayoverlay` | 65 | 47 | 40 |
+| `ui/replayoverlay` | 65 | 54 | 49 |
 | `_Unknown/tu_001E65C0` | 12 | 11 | 11 |
 | `object/splinepathnode` | 15 | 14 | 10 |
 | `_Unknown/tu_001E8018` | 5 | 3 | 2 |
@@ -465,21 +465,24 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `render/font` | `func_001A1578__5cFontfffPCUse` | 93.9% |
 | `render/font` | `text__5cFontffPCcf` | 84.9% |
 | `render/font` | `text__5cFontffPCUsf` | 84.9% |
+| `ui/overlayman` | `__11cOverlayMani` | 98.6% |
+| `ui/overlayman` | `func_001A9220` | 93.9% |
+| `ui/overlayman` | `func_001A9CA0__16cBackdropOverlayiffff` | 96.9% |
 | `ui/overlayman` | `func_001AC838__17cPauseMenuOverlayP10tPauseMenu` | 98.4% |
-| `ui/overlayman` | `func_001AC988__17cPauseMenuOverlayi` | 96.8% |
 | `ui/overlayman` | `func_001ACB18__17cPauseMenuOverlay` | 92.9% |
 | `ui/overlayman` | `func_001ACC50__17cPauseMenuOverlay` | 96.2% |
 | `ui/overlayman` | `func_001ACE70__17cPauseMenuOverlay` | 83.7% |
-| `ui/overlayman` | `func_001B7188__17cCountdownOverlay` | 90.5% |
 | `ui/overlayman` | `func_001B7198__17cCountdownOverlay` | 89.9% |
-| `ui/overlayman` | `func_001AE280__17cPopFinishOverlayPC8tPopLinei` | 77.4% |
-| `ui/overlayman` | `func_001AE338__17cPopFinishOverlayPC8tPopLinei` | 99.7% |
+| `ui/overlayman` | `func_001AE280__17cPopFinishOverlayPC8tPopLinei` | 91.3% |
 | `ui/overlayman` | `func_001B7180__17cPopFinishOverlayi` | 76.6% |
-| `ui/overlayman` | `func_001B7190__17cPopFinishOverlay` | 84.4% |
 | `ui/overlayman` | `func_001B7198__17cBlackFadeOverlay` | 88.7% |
+| `ui/overlayman` | `func_001B7180__19cRaceResultsOverlayi` | 98.2% |
 | `ui/overlayman` | `func_001B09B8__19cRaceResultsOverlay` | 82.7% |
 | `ui/overlayman` | `func_001B7180__16cNextRaceOverlayi` | 88.1% |
-| `ui/overlayman` | `func_001B5F50` | 92.9% |
+| `ui/overlayman` | `func_001B5F50` | 95.3% |
+| `ui/hudoverlay` | `__11cHUDOverlay` | 99.3% |
+| `ui/hudoverlay` | `func_001B9A78__11cHUDOverlay` | 97.2% |
+| `ui/hudoverlay` | `func_001B7188__11cHUDOverlay` | 99.6% |
 | `render/lightman` | `func_001BDA58__FP10tLightMatsPC8t4Matrix` | 54.0% |
 | `render/unknown295e90` | `func_001BE3C0__14cUnknown295E90P5SHAPEi` | 69.9% |
 | `render/unknown295e90` | `func_001BE618__14cUnknown295E90P5SHAPET1PCci` | 51.2% |
@@ -517,9 +520,9 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `object/keyframeanim` | `func_001D84B0__14cUnknown1D7DF0PC12tFrameMatrix` | 89.6% |
 | `main/memcard` | `func_001D87E8__17cMCOverlayManageri` | 96.9% |
 | `main/memcard` | `func_001D9548__17cMCOverlayManageriPUs` | 95.6% |
-| `main/memcard` | `func_001DAEE0__17cMCOverlayManager` | 75.9% |
-| `main/memcard` | `func_001DB760__17cMCOverlayManager` | 78.6% |
-| `main/memcard` | `func_001DBCA8__17cMCOverlayManager` | 85.3% |
+| `main/memcard` | `func_001DAEE0__17cMCOverlayManager` | 92.2% |
+| `main/memcard` | `func_001DB760__17cMCOverlayManager` | 86.1% |
+| `main/memcard` | `func_001DBCA8__17cMCOverlayManager` | 97.3% |
 | `_Unknown/tu_001DC530` | `calcBoundBox__16tParticleEmitterR9tBoundBox` | 99.9% |
 | `_Unknown/tu_001E0468` | `func_001E0468__14cUnknown2913B0RC16tParticleEmitter` | 89.9% |
 | `_Unknown/tu_001E0468` | `func_001E0598__14cUnknown2913B0RC12tSnowBoxData` | 89.9% |
@@ -527,13 +530,11 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `render/particleman` | `func_001E0AE8__12cParticleMani` | 87.2% |
 | `render/particleman` | `func_001E0BB8__12cParticleManiRC8t4VectorT2` | 95.2% |
 | `render/particleman` | `func_001E10C8__12cParticleMani` | 96.6% |
-| `ui/replayoverlay` | `func_001E53E0__21tUnknownReplayOverlay` | 93.2% |
-| `ui/replayoverlay` | `func_001E5588__21tUnknownReplayOverlay` | 76.0% |
-| `ui/replayoverlay` | `func_001E5998__21tUnknownReplayOverlayi` | 78.3% |
-| `ui/replayoverlay` | `func_001E5A40__21tUnknownReplayOverlay` | 86.3% |
-| `ui/replayoverlay` | `func_001E5E30__21tUnknownReplayOverlay` | 84.2% |
+| `ui/replayoverlay` | `__21cReplayControlOverlay` | 97.9% |
+| `ui/replayoverlay` | `func_001B7180__21cReplayControlOverlayi` | 95.7% |
+| `ui/replayoverlay` | `func_001B7180__14cReplayOverlayi` | 96.2% |
 | `ui/replayoverlay` | `func_001E61F8__12tUnknownViewffff` | 45.5% |
-| `ui/replayoverlay` | `func_001E6248__Fv` | 83.6% |
+| `ui/replayoverlay` | `func_001DC460__14cReplayOverlay` | 83.6% |
 | `object/splinepathnode` | `__15cSplinePathNodeiP14cBxReplayFrame` | 95.5% |
 | `object/splinepathnode` | `update__15cSplinePathNode` | 94.2% |
 | `object/splinepathnode` | `func_001E7370__15cSplinePathNodeiP8t4Vectorf` | 96.3% |
@@ -3807,9 +3808,9 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `render/font` | `func_001A2570__14cUnknown295E90i` | 16 | MATCH |
 | `render/font` | `func_001A2580__FPv` | 104 | MATCH |
 | `render/font` | `func_001A25E8__FPv` | 104 | MATCH |
-| `ui/overlayman` | `func_001A2650__FiPUs` | 232 | stub |
+| `ui/overlayman` | `func_001A2650__FiPUs` | 232 | MATCH |
 | `ui/overlayman` | `func_001A2738__FPCcffffRC5tARGBi` | 672 | stub |
-| `ui/overlayman` | `__11cOverlayMani` | 1864 | stub |
+| `ui/overlayman` | `__11cOverlayMani` | 1864 | 98.6% |
 | `ui/overlayman` | `_$_11cOverlayMan` | 160 | MATCH |
 | `ui/overlayman` | `func_001A31C0__11cOverlayMan` | 80 | MATCH |
 | `ui/overlayman` | `func_001A3210__11cOverlayMan` | 80 | MATCH |
@@ -3836,7 +3837,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `ui/overlayman` | `func_001A8DF8` | 24 | MATCH |
 | `ui/overlayman` | `func_001A8E10` | 680 | stub |
 | `ui/overlayman` | `func_001A90B8` | 360 | MATCH |
-| `ui/overlayman` | `func_001A9220` | 624 | stub |
+| `ui/overlayman` | `func_001A9220` | 624 | 93.9% |
 | `ui/overlayman` | `func_001A9490__14cScreenOverlay` | 8 | MATCH |
 | `ui/overlayman` | `func_001A9498__14cScreenOverlay` | 8 | MATCH |
 | `ui/overlayman` | `func_001A94A0__14cScreenOverlay` | 8 | MATCH |
@@ -3847,7 +3848,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `ui/overlayman` | `func_001A9810__16cBackdropOverlay` | 432 | MATCH |
 | `ui/overlayman` | `func_001A99C0__16cBackdropOverlay` | 288 | MATCH |
 | `ui/overlayman` | `func_001A9AE0__16cBackdropOverlayffff` | 448 | MATCH |
-| `ui/overlayman` | `func_001A9CA0__16cBackdropOverlayiffff` | 384 | stub |
+| `ui/overlayman` | `func_001A9CA0__16cBackdropOverlayiffff` | 384 | 96.9% |
 | `ui/overlayman` | `func_001A9E20__16cBackdropOverlayPCUsT1T1T1T1` | 496 | stub |
 | `ui/overlayman` | `func_001AA010__16cBackdropOverlay` | 848 | stub |
 | `ui/overlayman` | `func_001AA360` | 520 | stub |
@@ -3870,7 +3871,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `ui/overlayman` | `func_001B7190__17cPauseMenuOverlay` | 176 | MATCH |
 | `ui/overlayman` | `func_001B7188__17cPauseMenuOverlay` | 608 | stub |
 | `ui/overlayman` | `func_001AC838__17cPauseMenuOverlayP10tPauseMenu` | 336 | 98.4% |
-| `ui/overlayman` | `func_001AC988__17cPauseMenuOverlayi` | 400 | 96.8% |
+| `ui/overlayman` | `func_001AC988__17cPauseMenuOverlayi` | 400 | MATCH |
 | `ui/overlayman` | `func_001ACB18__17cPauseMenuOverlay` | 312 | 92.9% |
 | `ui/overlayman` | `func_001ACC50__17cPauseMenuOverlay` | 440 | 96.2% |
 | `ui/overlayman` | `func_001ACE08__17cPauseMenuOverlay` | 104 | MATCH |
@@ -3880,26 +3881,26 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `ui/overlayman` | `func_001AD7D0` | 632 | stub |
 | `ui/overlayman` | `func_001ADA48__17cPauseMenuOverlay` | 1112 | stub |
 | `ui/overlayman` | `func_001B7180__17cCountdownOverlayi` | 96 | MATCH |
-| `ui/overlayman` | `func_001B7188__17cCountdownOverlay` | 240 | 90.5% |
+| `ui/overlayman` | `func_001B7188__17cCountdownOverlay` | 240 | MATCH |
 | `ui/overlayman` | `func_001B7198__17cCountdownOverlay` | 312 | 89.9% |
 | `ui/overlayman` | `func_001B7188__20cPopAsyncLoadOverlay` | 16 | MATCH |
 | `ui/overlayman` | `func_001B7198__20cPopAsyncLoadOverlay` | 256 | MATCH |
 | `ui/overlayman` | `func_001B7190__20cPopAsyncLoadOverlay` | 72 | MATCH |
-| `ui/overlayman` | `func_001AE280__17cPopFinishOverlayPC8tPopLinei` | 184 | 77.4% |
-| `ui/overlayman` | `func_001AE338__17cPopFinishOverlayPC8tPopLinei` | 144 | 99.7% |
+| `ui/overlayman` | `func_001AE280__17cPopFinishOverlayPC8tPopLinei` | 184 | 91.3% |
+| `ui/overlayman` | `func_001AE338__17cPopFinishOverlayPC8tPopLinei` | 144 | MATCH |
 | `ui/overlayman` | `func_001B7180__17cPopFinishOverlayi` | 96 | 76.6% |
 | `ui/overlayman` | `func_001B7188__17cPopFinishOverlay` | 840 | stub |
 | `ui/overlayman` | `func_001B7198__17cPopFinishOverlay` | 424 | MATCH |
-| `ui/overlayman` | `func_001B7190__17cPopFinishOverlay` | 240 | 84.4% |
+| `ui/overlayman` | `func_001B7190__17cPopFinishOverlay` | 240 | MATCH |
 | `ui/overlayman` | `func_001B7198__17cBlackFadeOverlay` | 288 | 88.7% |
-| `ui/overlayman` | `__19cRaceResultsOverlayi` | 472 | stub |
-| `ui/overlayman` | `func_001B7180__19cRaceResultsOverlayi` | 488 | stub |
-| `ui/overlayman` | `func_001AEEE8` | 1800 | stub |
-| `ui/overlayman` | `func_001AF5F0` | 760 | stub |
+| `ui/overlayman` | `__19cRaceResultsOverlayi` | 472 | MATCH |
+| `ui/overlayman` | `func_001B7180__19cRaceResultsOverlayi` | 488 | 98.2% |
+| `ui/overlayman` | `func_001AEEE8__19cRaceResultsOverlay` | 1800 | stub |
+| `ui/overlayman` | `func_001AF5F0__19cRaceResultsOverlay` | 760 | stub |
 | `ui/overlayman` | `func_001AF8E8` | 840 | stub |
 | `ui/overlayman` | `func_001AFC30__19cRaceResultsOverlay` | 1640 | stub |
 | `ui/overlayman` | `func_001B0298` | 1008 | stub |
-| `ui/overlayman` | `func_001B0688` | 816 | stub |
+| `ui/overlayman` | `func_001B0688__19cRaceResultsOverlay` | 816 | stub |
 | `ui/overlayman` | `func_001B09B8__19cRaceResultsOverlay` | 240 | 82.7% |
 | `ui/overlayman` | `func_001B0AA8__19cRaceResultsOverlay` | 352 | MATCH |
 | `ui/overlayman` | `func_001B7198__19cRaceResultsOverlay` | 968 | stub |
@@ -3909,19 +3910,19 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `ui/overlayman` | `func_001B7180__20cViewHiScoresOverlayi` | 944 | stub |
 | `ui/overlayman` | `func_001B7198__20cViewHiScoresOverlay` | 8 | MATCH |
 | `ui/overlayman` | `func_001B7188__20cViewHiScoresOverlay` | 272 | MATCH |
-| `ui/overlayman` | `__16cNextRaceOverlayi` | 432 | stub |
+| `ui/overlayman` | `__16cNextRaceOverlayi` | 432 | MATCH |
 | `ui/overlayman` | `func_001B7180__16cNextRaceOverlayi` | 328 | 88.1% |
 | `ui/overlayman` | `func_001B1F60__16cNextRaceOverlay` | 416 | MATCH |
 | `ui/overlayman` | `func_001B2100__16cNextRaceOverlay` | 800 | stub |
 | `ui/overlayman` | `func_001B7198__16cNextRaceOverlay` | 424 | MATCH |
 | `ui/overlayman` | `func_001B7190__16cNextRaceOverlay` | 640 | stub |
 | `ui/overlayman` | `func_001B7188__16cNextRaceOverlay` | 64 | MATCH |
-| `ui/overlayman` | `__16cUnlockedOverlayi` | 672 | stub |
+| `ui/overlayman` | `__16cUnlockedOverlayi` | 672 | MATCH |
 | `ui/overlayman` | `func_001B7180__16cUnlockedOverlayi` | 1608 | stub |
 | `ui/overlayman` | `func_001B7198__16cUnlockedOverlay` | 264 | MATCH |
 | `ui/overlayman` | `func_001B7190__16cUnlockedOverlay` | 1176 | stub |
 | `ui/overlayman` | `func_001B7188__16cUnlockedOverlay` | 200 | MATCH |
-| `ui/overlayman` | `__21cHiScoreRecordOverlayi` | 504 | stub |
+| `ui/overlayman` | `__21cHiScoreRecordOverlayi` | 504 | MATCH |
 | `ui/overlayman` | `func_001B7180__21cHiScoreRecordOverlayi` | 552 | stub |
 | `ui/overlayman` | `func_001B7198__21cHiScoreRecordOverlay` | 616 | stub |
 | `ui/overlayman` | `func_001B7190__21cHiScoreRecordOverlay` | 776 | stub |
@@ -3944,7 +3945,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `ui/overlayman` | `func_001B5F20` | 16 | MATCH |
 | `ui/overlayman` | `func_001B5F30` | 16 | MATCH |
 | `ui/overlayman` | `func_001B5F40` | 16 | MATCH |
-| `ui/overlayman` | `func_001B5F50` | 272 | 92.9% |
+| `ui/overlayman` | `func_001B5F50` | 272 | 95.3% |
 | `ui/overlayman` | `func_001B6060` | 88 | MATCH |
 | `ui/overlayman` | `func_001B60B8` | 80 | MATCH |
 | `ui/overlayman` | `_$_24cLessonControllerOverlay` | 24 | MATCH |
@@ -4005,20 +4006,20 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `ui/overlayman` | `func_001B7208` | 16 | MATCH |
 | `ui/overlayman` | `func_001B7218__FPv` | 104 | MATCH |
 | `ui/overlayman` | `func_001B7280` | 64 | MATCH |
-| `ui/hudoverlay` | `__11cHUDOverlay` | 10152 | stub |
-| `ui/hudoverlay` | `func_001B9A68__11cHUDOverlayi` | 8 | stub |
-| `ui/hudoverlay` | `func_001B9A70__11cHUDOverlayi` | 8 | stub |
-| `ui/hudoverlay` | `func_001B9A78__11cHUDOverlay` | 1176 | stub |
+| `ui/hudoverlay` | `__11cHUDOverlay` | 10152 | 99.3% |
+| `ui/hudoverlay` | `func_001B7180__11cHUDOverlayi` | 8 | MATCH |
+| `ui/hudoverlay` | `func_001B7178__11cHUDOverlayi` | 8 | MATCH |
+| `ui/hudoverlay` | `func_001B9A78__11cHUDOverlay` | 1176 | 97.2% |
 | `ui/hudoverlay` | `func_001B9F10__11cHUDOverlayfi` | 88 | MATCH |
 | `ui/hudoverlay` | `func_001B9F68__11cHUDOverlay` | 104 | MATCH |
-| `ui/hudoverlay` | `func_001B9FD0__11cHUDOverlay` | 2008 | stub |
-| `ui/hudoverlay` | `func_001BA7A8__11cHUDOverlay` | 376 | stub |
-| `ui/hudoverlay` | `func_001BA920__11cHUDOverlay` | 392 | stub |
+| `ui/hudoverlay` | `func_001B7188__11cHUDOverlay` | 2008 | 99.6% |
+| `ui/hudoverlay` | `func_001B7198__11cHUDOverlay` | 376 | MATCH |
+| `ui/hudoverlay` | `func_001B7190__11cHUDOverlay` | 392 | MATCH |
 | `ui/hudoverlay` | `func_001BAAA8__11cHUDOverlayiffff` | 5000 | stub |
 | `ui/hudoverlay` | `func_001BBE30__11cHUDOverlayiffff` | 4408 | stub |
 | `ui/hudoverlay` | `func_001BCF68__11cHUDOverlayi` | 136 | MATCH |
 | `ui/hudoverlay` | `func_001BCFF0__11cHUDOverlayff` | 144 | MATCH |
-| `ui/hudoverlay` | `_GLOBAL_$I$__11cHUDOverlay` | 232 | stub |
+| `ui/hudoverlay` | `_GLOBAL_$I$__11cHUDOverlay` | 232 | MATCH |
 | `ui/hudoverlay` | `func_001BD168` | 16 | MATCH |
 | `ui/hudoverlay` | `func_001BD178` | 16 | MATCH |
 | `ui/hudoverlay` | `func_001BD188` | 16 | MATCH |
@@ -4026,7 +4027,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `ui/hudoverlay` | `func_001BD1A8` | 8 | MATCH |
 | `ui/hudoverlay` | `func_001BD1B0` | 8 | MATCH |
 | `ui/hudoverlay` | `func_001BD1B8` | 40 | MATCH |
-| `ui/hudoverlay` | `func_001BD1E0` | 24 | stub |
+| `ui/hudoverlay` | `_$_11cHUDOverlay` | 24 | MATCH |
 | `ui/hudoverlay` | `func_001BD1F8` | 8 | MATCH |
 | `ui/hudoverlay` | `func_001BD200` | 16 | MATCH |
 | `ui/hudoverlay` | `func_001BD210` | 16 | MATCH |
@@ -4332,12 +4333,12 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `main/memcard` | `func_001D9D78__17cMCOverlayManager` | 80 | MATCH |
 | `main/memcard` | `func_001D9DC8__17cMCOverlayManager` | 936 | stub |
 | `main/memcard` | `func_001DA170__17cMCOverlayManager` | 40 | MATCH |
-| `main/memcard` | `func_001DA198` | 288 | stub |
+| `main/memcard` | `func_001DA198__17cMCOverlayManager` | 288 | MATCH |
 | `main/memcard` | `func_001DA2B8__17cMCOverlayManager` | 200 | MATCH |
-| `main/memcard` | `func_001DA380__17cMCOverlayManageri` | 536 | stub |
-| `main/memcard` | `func_001DA598` | 488 | stub |
+| `main/memcard` | `func_001DA380__17cMCOverlayManageri` | 536 | MATCH |
+| `main/memcard` | `func_001DA598__17cMCOverlayManager` | 488 | MATCH |
 | `main/memcard` | `func_001DA780__17cMCOverlayManager` | 40 | MATCH |
-| `main/memcard` | `func_001DA7A8` | 416 | stub |
+| `main/memcard` | `func_001DA7A8__17cMCOverlayManager` | 416 | MATCH |
 | `main/memcard` | `func_001DA948__17cMCOverlayManager` | 256 | MATCH |
 | `main/memcard` | `func_001DAA48__17cMCOverlayManager` | 104 | MATCH |
 | `main/memcard` | `func_001DAAB0__17cMCOverlayManager` | 176 | MATCH |
@@ -4346,17 +4347,17 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `main/memcard` | `func_001DACC0__17cMCOverlayManager` | 200 | MATCH |
 | `main/memcard` | `func_001DAD88__17cMCOverlayManager` | 176 | MATCH |
 | `main/memcard` | `func_001DAE38__17cMCOverlayManager` | 168 | MATCH |
-| `main/memcard` | `func_001DAEE0__17cMCOverlayManager` | 312 | 75.9% |
+| `main/memcard` | `func_001DAEE0__17cMCOverlayManager` | 312 | 92.2% |
 | `main/memcard` | `func_001DB018` | 1208 | stub |
 | `main/memcard` | `func_001DB4D0__17cMCOverlayManager` | 104 | MATCH |
 | `main/memcard` | `func_001DB538__17cMCOverlayManager` | 176 | MATCH |
 | `main/memcard` | `func_001DB5E8__17cMCOverlayManager` | 40 | MATCH |
 | `main/memcard` | `func_001DB610__17cMCOverlayManager` | 160 | MATCH |
 | `main/memcard` | `func_001DB6B0__17cMCOverlayManager` | 176 | MATCH |
-| `main/memcard` | `func_001DB760__17cMCOverlayManager` | 352 | 78.6% |
+| `main/memcard` | `func_001DB760__17cMCOverlayManager` | 352 | 86.1% |
 | `main/memcard` | `func_001DB8C0` | 896 | stub |
 | `main/memcard` | `func_001DBC40__17cMCOverlayManager` | 104 | MATCH |
-| `main/memcard` | `func_001DBCA8__17cMCOverlayManager` | 296 | 85.3% |
+| `main/memcard` | `func_001DBCA8__17cMCOverlayManager` | 296 | 97.3% |
 | `main/memcard` | `func_001DBDD0__17cMCOverlayManager` | 40 | MATCH |
 | `main/memcard` | `func_001DBDF8__17cMCOverlayManager` | 104 | MATCH |
 | `main/memcard` | `func_001DBE60__17cMCOverlayManager` | 176 | MATCH |
@@ -4367,7 +4368,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `main/memcard` | `func_001DC110__17cMCOverlayManagerPci` | 32 | MATCH |
 | `main/memcard` | `func_001DC130__17cMCOverlayManager` | 72 | MATCH |
 | `main/memcard` | `func_001DC178__17cMCOverlayManager` | 104 | MATCH |
-| `main/memcard` | `func_001DC1E0` | 232 | stub |
+| `main/memcard` | `_GLOBAL_$I$__17cMCOverlayManager` | 232 | MATCH |
 | `main/memcard` | `func_001DC2C8__17cMCOverlayManager` | 32 | MATCH |
 | `main/memcard` | `func_001DC2E8__17cMCOverlayManager` | 40 | MATCH |
 | `main/memcard` | `func_001DC310__17cMCOverlayManager` | 8 | MATCH |
@@ -4457,37 +4458,37 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `render/particleman` | `func_001E1438__FP14cUnknown295E90i` | 16 | MATCH |
 | `render/particleman` | `func_001E1448__FP14cUnknown295E90RC8t4VectorRC8t2VectorT2T2RC5tARGB` | 16 | MATCH |
 | `render/particleman` | `func_001E1458__FPv` | 104 | MATCH |
-| `ui/replayoverlay` | `func_001E14C0` | 232 | stub |
-| `ui/replayoverlay` | `func_001E15A8__FP12tUnknownDtori` | 24 | MATCH |
+| `ui/replayoverlay` | `__21cReplayControlOverlay` | 232 | 97.9% |
+| `ui/replayoverlay` | `_$_21cReplayControlOverlay` | 24 | stub |
 | `ui/replayoverlay` | `func_001E15C0` | 3680 | stub |
-| `ui/replayoverlay` | `func_001E2420` | 336 | stub |
-| `ui/replayoverlay` | `func_001E2570__14tUnknown1E2570` | 64 | MATCH |
-| `ui/replayoverlay` | `func_001E25B0__21tUnknownReplayOverlay` | 176 | MATCH |
-| `ui/replayoverlay` | `func_001E2660__21tUnknownReplayOverlayi` | 40 | MATCH |
+| `ui/replayoverlay` | `func_001B7180__21cReplayControlOverlayi` | 336 | 95.7% |
+| `ui/replayoverlay` | `func_001E2570__21cReplayControlOverlay` | 64 | MATCH |
+| `ui/replayoverlay` | `func_001E25B0__21cReplayControlOverlay` | 176 | MATCH |
+| `ui/replayoverlay` | `func_001B7178__21cReplayControlOverlayi` | 40 | MATCH |
 | `ui/replayoverlay` | `func_001E2688` | 1744 | stub |
 | `ui/replayoverlay` | `func_001E2D58` | 1544 | stub |
 | `ui/replayoverlay` | `func_001E3360` | 2304 | stub |
-| `ui/replayoverlay` | `func_001E3C60__14tUnknown1E2570i` | 32 | MATCH |
+| `ui/replayoverlay` | `func_001E3C60__21cReplayControlOverlayi` | 32 | MATCH |
 | `ui/replayoverlay` | `func_001E3C80` | 1728 | stub |
 | `ui/replayoverlay` | `func_001E4340` | 440 | stub |
-| `ui/replayoverlay` | `func_001E44F8__21tUnknownReplayOverlay` | 16 | MATCH |
+| `ui/replayoverlay` | `func_001E44F8__21cReplayControlOverlay` | 16 | MATCH |
 | `ui/replayoverlay` | `func_001E4508` | 1552 | stub |
 | `ui/replayoverlay` | `func_001E4B18` | 1936 | stub |
-| `ui/replayoverlay` | `func_001E52A8` | 312 | stub |
-| `ui/replayoverlay` | `func_001E53E0__21tUnknownReplayOverlay` | 160 | 93.2% |
-| `ui/replayoverlay` | `func_001E5480` | 264 | stub |
-| `ui/replayoverlay` | `func_001E5588__21tUnknownReplayOverlay` | 128 | 76.0% |
-| `ui/replayoverlay` | `func_001E5608__21tUnknownReplayOverlayi` | 912 | stub |
-| `ui/replayoverlay` | `func_001E5998__21tUnknownReplayOverlayi` | 168 | 78.3% |
-| `ui/replayoverlay` | `func_001E5A40__21tUnknownReplayOverlay` | 152 | 86.3% |
-| `ui/replayoverlay` | `func_001E5AD8__21tUnknownReplayOverlay` | 480 | stub |
-| `ui/replayoverlay` | `func_001E5CB8__21tUnknownReplayOverlay` | 224 | stub |
-| `ui/replayoverlay` | `func_001E5D98__21tUnknownReplayOverlay` | 152 | MATCH |
-| `ui/replayoverlay` | `func_001E5E30__21tUnknownReplayOverlay` | 104 | 84.2% |
-| `ui/replayoverlay` | `func_001E5E98__21tUnknownReplayOverlayi` | 120 | MATCH |
-| `ui/replayoverlay` | `func_001E5F10__21tUnknownReplayOverlay` | 16 | MATCH |
-| `ui/replayoverlay` | `func_001E5F20__21tUnknownReplayOverlay` | 16 | MATCH |
-| `ui/replayoverlay` | `func_001E5F30` | 232 | stub |
+| `ui/replayoverlay` | `__14cReplayOverlayi` | 312 | MATCH |
+| `ui/replayoverlay` | `func_001B7188__14cReplayOverlay` | 160 | MATCH |
+| `ui/replayoverlay` | `func_001B7180__14cReplayOverlayi` | 264 | 96.2% |
+| `ui/replayoverlay` | `func_001B7178__14cReplayOverlayi` | 128 | MATCH |
+| `ui/replayoverlay` | `func_001E5608__14cReplayOverlayi` | 912 | stub |
+| `ui/replayoverlay` | `func_001E5998__14cReplayOverlayi` | 168 | MATCH |
+| `ui/replayoverlay` | `func_001B7198__14cReplayOverlay` | 152 | MATCH |
+| `ui/replayoverlay` | `func_001E5AD8__14cReplayOverlay` | 480 | MATCH |
+| `ui/replayoverlay` | `func_001E5CB8__14cReplayOverlay` | 224 | MATCH |
+| `ui/replayoverlay` | `func_001E5D98__14cReplayOverlay` | 152 | MATCH |
+| `ui/replayoverlay` | `func_001DC4C0__14cReplayOverlay` | 104 | MATCH |
+| `ui/replayoverlay` | `func_001DC4B8__14cReplayOverlayi` | 120 | MATCH |
+| `ui/replayoverlay` | `func_001DC4A8__14cReplayOverlay` | 16 | MATCH |
+| `ui/replayoverlay` | `func_001DC4B0__14cReplayOverlay` | 16 | MATCH |
+| `ui/replayoverlay` | `_GLOBAL_$I$__21cReplayControlOverlay` | 232 | MATCH |
 | `ui/replayoverlay` | `func_001E6018__14cUnknown337FE8RC14tUnknownColour` | 24 | MATCH |
 | `ui/replayoverlay` | `func_001E6030__FP14cUnknown295E90ii` | 32 | MATCH |
 | `ui/replayoverlay` | `func_001E6050__FP14cUnknown295E90i` | 16 | MATCH |
@@ -4497,17 +4498,17 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `ui/replayoverlay` | `func_001E6090` | 272 | stub |
 | `ui/replayoverlay` | `func_001E61A0__12tUnknownViewfff` | 88 | MATCH |
 | `ui/replayoverlay` | `func_001E61F8__12tUnknownViewffff` | 80 | 45.5% |
-| `ui/replayoverlay` | `func_001E6248__Fv` | 32 | 83.6% |
-| `ui/replayoverlay` | `func_001E6268__21tUnknownReplayOverlay` | 8 | MATCH |
-| `ui/replayoverlay` | `func_001E6270__21tUnknownReplayOverlay` | 8 | MATCH |
-| `ui/replayoverlay` | `func_001E6278__21tUnknownReplayOverlay` | 8 | MATCH |
-| `ui/replayoverlay` | `func_001E6280__14tUnknown1E64B0i` | 8 | MATCH |
-| `ui/replayoverlay` | `func_001E6288__14tUnknown1E64B0` | 8 | MATCH |
-| `ui/replayoverlay` | `func_001E6290` | 456 | stub |
-| `ui/replayoverlay` | `func_001E6458__14tUnknown1E64B0` | 8 | MATCH |
-| `ui/replayoverlay` | `func_001E6460__14tUnknown1E64B0` | 8 | MATCH |
-| `ui/replayoverlay` | `func_001E6468__14tUnknown1E64B0` | 16 | MATCH |
-| `ui/replayoverlay` | `func_001E6478__14tUnknown1E64B0` | 16 | MATCH |
+| `ui/replayoverlay` | `func_001DC460__14cReplayOverlay` | 32 | 83.6% |
+| `ui/replayoverlay` | `func_001DC440__14cReplayOverlay` | 8 | MATCH |
+| `ui/replayoverlay` | `func_001DC448__14cReplayOverlay` | 8 | MATCH |
+| `ui/replayoverlay` | `func_001DC450__14cReplayOverlay` | 8 | MATCH |
+| `ui/replayoverlay` | `func_001E6280__14cReplayOverlayi` | 8 | MATCH |
+| `ui/replayoverlay` | `func_001B71D8__14cReplayOverlay` | 8 | MATCH |
+| `ui/replayoverlay` | `_$_14cReplayOverlay` | 456 | MATCH |
+| `ui/replayoverlay` | `func_001E6458__21cReplayControlOverlay` | 8 | MATCH |
+| `ui/replayoverlay` | `func_001E6460__21cReplayControlOverlay` | 8 | MATCH |
+| `ui/replayoverlay` | `func_001E6468__21cReplayControlOverlay` | 16 | MATCH |
+| `ui/replayoverlay` | `func_001E6478__21cReplayControlOverlay` | 16 | MATCH |
 | `ui/replayoverlay` | `func_001E6488__FP12tUnknownDtori` | 24 | MATCH |
 | `ui/replayoverlay` | `func_001E64A0__14tUnknown1E64B0` | 8 | MATCH |
 | `ui/replayoverlay` | `func_001E64A8__14tUnknown1E64B0` | 8 | MATCH |
@@ -5010,7 +5011,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `sound/bxaudio` | `func_00200780__8cBXAudioP8cBoarder` | 664 | MATCH |
 | `sound/bxaudio` | `func_00200A18__8cBXAudioP8cBoarder` | 8 | MATCH |
 | `sound/bxaudio` | `func_00200A20__8cBXAudioP8cBoarder` | 136 | MATCH |
-| `sound/bxaudio` | `func_00200AA8__8cBXAudio` | 8 | MATCH |
+| `sound/bxaudio` | `func_00200AA8__8cBXAudioi` | 8 | MATCH |
 | `sound/bxaudio` | `func_00200AB0__8cBXAudio` | 496 | MATCH |
 | `sound/bxaudio` | `func_00200CA0__8cBXAudio` | 504 | MATCH |
 | `sound/bxaudio` | `func_00200E98__8cBXAudio` | 496 | MATCH |

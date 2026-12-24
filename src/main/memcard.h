@@ -47,6 +47,9 @@ public:
     void func_001DAAB0();
     void func_001DAE38();
     void func_001DB4D0();
+    void func_001DA198();
+    void func_001DA598();
+    void func_001DA7A8();
     void func_001DA2B8();
     void func_001DA380(int choice);
     void func_001DA948();
