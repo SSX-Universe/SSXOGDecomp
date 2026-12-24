@@ -182,6 +182,9 @@ class cUnknownAnimStarter : public cUnknown151980 {
 public:
     /* ..... */ char UnknownPad[0x3D4 - sizeof(cUnknown151980)];
     virtual void func_00(cUnknown149138* state);
+    virtual void unknownSlot2();
+    virtual int handlerA();
+    virtual int handlerB();
 };
 class cAIUnknown46C0 : public cUnknownAnimStarter {
 public:
@@ -3001,6 +3004,920 @@ int func_0014CD18(int self, int clip, int arg, int priority)
 #endif
 
 INCLUDE_ASM("_Unknown/tu_001493F0", func_0014FDE8);
+#ifdef SKIP_ASM
+// Gives a playing state its two handlers (objects inside the player), by its clip id.
+extern "C" void func_0014FDE8(cUnknown151980* self, cUnknown149138* state)
+{
+    char* base = reinterpret_cast<char*>(self);
+    cUnknownAnimStarter* starter = reinterpret_cast<cUnknownAnimStarter*>(self);
+    switch (state->Unknown1DC) {
+    case 0x0:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x40C);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x458);
+        break;
+    case 0x1:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x408);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x430);
+        break;
+    case 0x2:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x41C);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x434);
+        break;
+    case 0x3:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x41C);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x434);
+        break;
+    case 0x34:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(starter->handlerA());
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x458);
+        break;
+    case 0x35:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x404);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x44C);
+        break;
+    case 0x36:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x41C);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x434);
+        break;
+    case 0x37:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(starter->handlerB());
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x458);
+        break;
+    case 0x38:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x41C);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x434);
+        break;
+    case 0x39:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x41C);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x434);
+        break;
+    case 0x3A:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x41C);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x448);
+        break;
+    case 0x3B:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x41C);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x448);
+        break;
+    case 0x3C:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x41C);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x448);
+        break;
+    case 0x3D:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x41C);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x448);
+        break;
+    case 0x3E:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x41C);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x448);
+        break;
+    case 0x3F:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x41C);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x448);
+        break;
+    case 0x40:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x41C);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x448);
+        break;
+    case 0x41:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x41C);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x448);
+        break;
+    case 0x42:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x41C);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x448);
+        break;
+    case 0x43:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x41C);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x448);
+        break;
+    case 0x44:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x41C);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x448);
+        break;
+    case 0x45:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x41C);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x448);
+        break;
+    case 0x46:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x414);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x458);
+        break;
+    case 0x47:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x420);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x458);
+        break;
+    case 0x48:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x420);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x458);
+        break;
+    case 0x49:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x420);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x458);
+        break;
+    case 0x4A:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x420);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x458);
+        break;
+    case 0x4B:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x420);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x458);
+        break;
+    case 0x4C:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x420);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x458);
+        break;
+    case 0x4D:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x420);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x458);
+        break;
+    case 0x4E:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x420);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x458);
+        break;
+    case 0x4F:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x420);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x458);
+        break;
+    case 0x50:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x41C);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x434);
+        break;
+    case 0x51:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x400);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x458);
+        break;
+    case 0x52:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x3FC);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x458);
+        break;
+    case 0x53:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x41C);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x440);
+        break;
+    case 0x54:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x41C);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x440);
+        break;
+    case 0x55:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x41C);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x43C);
+        break;
+    case 0x56:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x41C);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x43C);
+        break;
+    case 0x57:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x41C);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x43C);
+        break;
+    case 0x58:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x41C);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x43C);
+        break;
+    case 0x59:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x41C);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x43C);
+        break;
+    case 0x5A:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x41C);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x43C);
+        break;
+    case 0x5B:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x41C);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x43C);
+        break;
+    case 0x5C:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x41C);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x43C);
+        break;
+    case 0x6D:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x41C);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x434);
+        break;
+    case 0x6E:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x41C);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x434);
+        break;
+    case 0x6F:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x41C);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x424);
+        break;
+    case 0x70:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x41C);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x434);
+        break;
+    case 0x71:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x41C);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x434);
+        break;
+    case 0x72:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x41C);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x434);
+        break;
+    case 0x73:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x41C);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x434);
+        break;
+    case 0x74:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x41C);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x434);
+        break;
+    case 0x75:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x41C);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x434);
+        break;
+    case 0x76:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x41C);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x434);
+        break;
+    case 0x77:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x41C);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x434);
+        break;
+    case 0x78:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x41C);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x434);
+        break;
+    case 0x7D:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x41C);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x454);
+        break;
+    case 0x7E:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x41C);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x450);
+        break;
+    case 0x7F:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x41C);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x450);
+        break;
+    case 0x80:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x41C);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x450);
+        break;
+    case 0x81:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x41C);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x450);
+        break;
+    case 0x82:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x41C);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x450);
+        break;
+    case 0x83:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x41C);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x450);
+        break;
+    case 0x84:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x41C);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x450);
+        break;
+    case 0x85:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x41C);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x450);
+        break;
+    case 0x86:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x41C);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x450);
+        break;
+    case 0x87:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x41C);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x450);
+        break;
+    case 0x88:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x41C);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x450);
+        break;
+    case 0x89:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x41C);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x450);
+        break;
+    case 0x8A:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x41C);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x434);
+        break;
+    case 0x8B:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x41C);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x434);
+        break;
+    case 0x8C:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x41C);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x434);
+        break;
+    case 0x8D:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x41C);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x434);
+        break;
+    case 0x8E:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x41C);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x434);
+        break;
+    case 0x8F:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x41C);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x434);
+        break;
+    case 0x90:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x41C);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x434);
+        break;
+    case 0x91:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x41C);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x434);
+        break;
+    case 0x92:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x41C);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x424);
+        break;
+    case 0x93:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x41C);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x424);
+        break;
+    case 0x94:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x418);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x458);
+        break;
+    case 0x95:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x418);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x458);
+        break;
+    case 0x96:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x418);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x458);
+        break;
+    case 0x97:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x418);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x458);
+        break;
+    case 0xA0:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x420);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x458);
+        break;
+    case 0xA1:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x420);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x458);
+        break;
+    case 0xA2:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x420);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x458);
+        break;
+    case 0xA3:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x420);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x458);
+        break;
+    case 0xA4:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x420);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x458);
+        break;
+    case 0xA5:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x420);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x458);
+        break;
+    case 0xA6:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x420);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x458);
+        break;
+    case 0xA7:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x420);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x458);
+        break;
+    case 0xA8:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x420);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x458);
+        break;
+    case 0xA9:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x420);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x458);
+        break;
+    case 0xAA:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x420);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x458);
+        break;
+    case 0xAB:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x420);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x458);
+        break;
+    case 0xAC:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x420);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x458);
+        break;
+    case 0xAD:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x420);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x458);
+        break;
+    case 0xAE:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x41C);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x43C);
+        break;
+    case 0xAF:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x41C);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x43C);
+        break;
+    case 0xB0:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x41C);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x43C);
+        break;
+    case 0xB1:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x41C);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x43C);
+        break;
+    case 0xB2:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x41C);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x43C);
+        break;
+    case 0xB3:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x41C);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x43C);
+        break;
+    case 0xB4:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x41C);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x43C);
+        break;
+    case 0xB5:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x41C);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x43C);
+        break;
+    case 0xB6:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x41C);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x43C);
+        break;
+    case 0xB7:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x41C);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x43C);
+        break;
+    case 0xB8:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x41C);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x440);
+        break;
+    case 0xB9:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x41C);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x440);
+        break;
+    case 0xBA:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x41C);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x440);
+        break;
+    case 0xBB:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x41C);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x440);
+        break;
+    case 0xBC:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x41C);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x440);
+        break;
+    case 0xBD:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x41C);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x440);
+        break;
+    case 0xBE:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x41C);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x440);
+        break;
+    case 0xBF:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x41C);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x440);
+        break;
+    case 0xC0:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x41C);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x440);
+        break;
+    case 0xC1:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x41C);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x440);
+        break;
+    case 0xC2:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x41C);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x440);
+        break;
+    case 0xC3:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x41C);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x440);
+        break;
+    case 0xC4:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x41C);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x440);
+        break;
+    case 0xC5:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x41C);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x440);
+        break;
+    case 0xC6:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x41C);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x440);
+        break;
+    case 0xC7:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x41C);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x440);
+        break;
+    case 0xC8:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x41C);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x440);
+        break;
+    case 0xC9:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x41C);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x440);
+        break;
+    case 0xCA:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x41C);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x440);
+        break;
+    case 0xCB:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x41C);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x440);
+        break;
+    case 0xCC:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x41C);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x440);
+        break;
+    case 0xCD:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x41C);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x440);
+        break;
+    case 0xCE:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x41C);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x440);
+        break;
+    case 0xCF:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x41C);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x440);
+        break;
+    case 0xD0:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x41C);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x440);
+        break;
+    case 0xD1:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x41C);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x440);
+        break;
+    case 0xD2:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x41C);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x440);
+        break;
+    case 0xD3:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x41C);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x440);
+        break;
+    case 0xD4:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x41C);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x440);
+        break;
+    case 0xD5:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x41C);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x440);
+        break;
+    case 0xD6:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x41C);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x440);
+        break;
+    case 0xD7:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x41C);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x440);
+        break;
+    case 0xD8:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x41C);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x440);
+        break;
+    case 0xD9:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x41C);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x440);
+        break;
+    case 0xDA:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x41C);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x440);
+        break;
+    case 0xDB:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x41C);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x440);
+        break;
+    case 0xDC:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x41C);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x440);
+        break;
+    case 0xDD:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x41C);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x440);
+        break;
+    case 0xDE:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x41C);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x440);
+        break;
+    case 0xDF:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x41C);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x440);
+        break;
+    case 0xE0:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x41C);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x440);
+        break;
+    case 0xE1:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x41C);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x440);
+        break;
+    case 0xE2:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x41C);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x440);
+        break;
+    case 0xE3:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x41C);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x440);
+        break;
+    case 0xE4:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x41C);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x440);
+        break;
+    case 0xE5:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x41C);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x440);
+        break;
+    case 0xE6:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x41C);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x440);
+        break;
+    case 0xE7:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x41C);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x440);
+        break;
+    case 0xE8:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x41C);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x440);
+        break;
+    case 0xE9:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x41C);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x440);
+        break;
+    case 0xEA:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x41C);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x440);
+        break;
+    case 0xEB:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x41C);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x440);
+        break;
+    case 0x4:
+    case 0x5:
+    case 0x6:
+    case 0x7:
+    case 0x8:
+    case 0x9:
+    case 0xA:
+    case 0xB:
+    case 0xC:
+    case 0xD:
+    case 0xE:
+    case 0xF:
+    case 0x10:
+    case 0x11:
+    case 0x12:
+    case 0x13:
+    case 0x14:
+    case 0x15:
+    case 0x16:
+    case 0x17:
+    case 0x18:
+    case 0x19:
+    case 0x1A:
+    case 0x1B:
+    case 0x1C:
+    case 0x1D:
+    case 0x1E:
+    case 0x1F:
+    case 0x20:
+    case 0x21:
+    case 0x22:
+    case 0x23:
+    case 0x24:
+    case 0x25:
+    case 0x26:
+    case 0x27:
+    case 0x28:
+    case 0x29:
+    case 0x2A:
+    case 0x2B:
+    case 0x2C:
+    case 0x2D:
+    case 0x2E:
+    case 0x2F:
+    case 0x30:
+    case 0x31:
+    case 0x32:
+    case 0x33:
+    case 0x5D:
+    case 0x5E:
+    case 0x5F:
+    case 0x60:
+    case 0x61:
+    case 0x62:
+    case 0x63:
+    case 0x64:
+    case 0x65:
+    case 0x66:
+    case 0x67:
+    case 0x68:
+    case 0x69:
+    case 0x6A:
+    case 0x6B:
+    case 0x6C:
+    case 0x79:
+    case 0x7A:
+    case 0x7B:
+    case 0x7C:
+    case 0x98:
+    case 0x99:
+    case 0x9A:
+    case 0x9B:
+    case 0x9C:
+    case 0x9D:
+    case 0x9E:
+    case 0x9F:
+    case 0xEC:
+    case 0xED:
+    case 0xEE:
+    case 0xEF:
+    case 0xF0:
+    case 0xF1:
+    case 0xF2:
+    case 0xF3:
+    case 0xF4:
+    case 0xF5:
+    case 0xF6:
+    case 0xF7:
+    case 0xF8:
+    case 0xF9:
+    case 0xFA:
+    case 0xFB:
+    case 0xFC:
+    case 0xFD:
+    case 0xFE:
+    case 0xFF:
+    case 0x100:
+    case 0x101:
+    case 0x102:
+    case 0x103:
+    case 0x104:
+    case 0x105:
+    case 0x106:
+    case 0x107:
+    case 0x108:
+    case 0x109:
+    case 0x10A:
+    case 0x10B:
+    case 0x10C:
+    case 0x10D:
+    case 0x10E:
+    case 0x10F:
+    case 0x110:
+    case 0x111:
+    case 0x112:
+    case 0x113:
+    case 0x114:
+    case 0x115:
+    case 0x116:
+    case 0x117:
+    case 0x118:
+    case 0x119:
+    case 0x11A:
+    case 0x11B:
+    case 0x11C:
+    case 0x11D:
+    case 0x11E:
+    case 0x11F:
+    case 0x120:
+    case 0x121:
+    case 0x122:
+    case 0x123:
+    case 0x124:
+    case 0x125:
+    case 0x126:
+    case 0x127:
+    case 0x128:
+    case 0x129:
+    case 0x12A:
+    case 0x12B:
+    case 0x12C:
+    case 0x12D:
+    case 0x12E:
+    case 0x12F:
+    case 0x130:
+    case 0x131:
+    case 0x132:
+    case 0x133:
+    case 0x134:
+    case 0x135:
+    case 0x136:
+    case 0x137:
+    case 0x138:
+    case 0x139:
+    case 0x13A:
+    case 0x13B:
+    case 0x13C:
+    case 0x13D:
+    case 0x13E:
+    case 0x13F:
+    case 0x140:
+    case 0x141:
+    case 0x142:
+    case 0x143:
+    case 0x144:
+    case 0x145:
+    case 0x146:
+    case 0x147:
+    case 0x148:
+    case 0x149:
+    case 0x14A:
+    case 0x14B:
+    case 0x14C:
+    case 0x14D:
+    case 0x14E:
+    case 0x14F:
+    case 0x150:
+    case 0x151:
+    case 0x152:
+    case 0x153:
+    case 0x154:
+    case 0x155:
+    case 0x156:
+    case 0x157:
+    case 0x158:
+    case 0x159:
+    case 0x15A:
+    case 0x15B:
+    case 0x15C:
+    case 0x15D:
+    case 0x15E:
+    case 0x15F:
+    case 0x160:
+    case 0x161:
+    case 0x162:
+    case 0x163:
+    case 0x164:
+    case 0x165:
+    case 0x166:
+    case 0x167:
+    case 0x168:
+    case 0x169:
+    case 0x16A:
+    case 0x16B:
+    case 0x16C:
+    case 0x16D:
+    case 0x16E:
+    case 0x16F:
+    case 0x170:
+    case 0x171:
+    case 0x172:
+    case 0x173:
+    case 0x174:
+    case 0x175:
+    case 0x176:
+    case 0x177:
+    case 0x178:
+    case 0x179:
+    case 0x17A:
+    case 0x17B:
+    case 0x17C:
+    case 0x17D:
+    case 0x17E:
+    case 0x17F:
+    case 0x180:
+    case 0x181:
+    case 0x182:
+    case 0x183:
+    case 0x184:
+    case 0x185:
+    case 0x186:
+    case 0x187:
+    case 0x188:
+    case 0x189:
+    case 0x18A:
+    case 0x18B:
+    case 0x18C:
+    case 0x18D:
+    case 0x18E:
+    case 0x18F:
+    case 0x190:
+    case 0x191:
+    case 0x192:
+    case 0x193:
+    case 0x194:
+    case 0x195:
+    case 0x196:
+    case 0x197:
+    case 0x198:
+    case 0x199:
+    case 0x19A:
+    case 0x19B:
+    case 0x19C:
+    case 0x19D:
+    case 0x19E:
+    case 0x19F:
+    case 0x1A0:
+    case 0x1A1:
+    case 0x1A2:
+    case 0x1A3:
+    case 0x1A4:
+        state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x41C);
+        state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x458);
+        break;
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001493F0", func_001503F8);
 #ifdef SKIP_ASM
