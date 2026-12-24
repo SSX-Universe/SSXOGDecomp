@@ -842,8 +842,9 @@ void cBackdropOverlay::func_001AAE20()
         panel->Unknown0C -= 1.0f / 60.0f;
         func_001AAED0(this, i);
     }
+    int j = 0;
     tBackdropArrow* arrow = Arrows;
-    for (int j = 0; j < 3; j++, arrow++) {
+    for (; j < 3; j++, arrow++) {
         arrow->Unknown04 -= arrow->Unknown00 * (1.0f / 60.0f);
         func_001AB130(this, j);
     }
@@ -1079,25 +1080,31 @@ void cPauseMenuOverlay::func_001B4168()
 
 INCLUDE_ASM("ui/overlayman", func_001AC838);
 
+#ifdef SKIP_ASM
+struct tPauseStack { // the menus open, and their number (descriptive name)
+    tPauseMenu* Items[2];
+};
+#endif
+
 INCLUDE_ASM("ui/overlayman", func_001AC988__17cPauseMenuOverlayi);
 #ifdef SKIP_ASM
-// 96%: retail saves $s0 before $s1 and adds the stack's address first (`addu v0, s1, v0`).
+// 97%: retail saves $s0, $ra and $s3 before $s1 in the prologue.
 void cPauseMenuOverlay::func_001AC988(int index)
 {
-    tPauseMenu** stack = Stack;
+    tPauseStack* stack = reinterpret_cast<tPauseStack*>(Stack);
     if (Depth >= 0) {
-        tPauseMenu* menu = stack[Depth];
+        tPauseMenu* menu = stack->Items[Depth];
         if (menu->OnClose) {
             (this->*menu->OnClose)(0);
         }
     }
     Depth++;
-    stack[Depth] = &Menus[index];
+    stack->Items[Depth] = &Menus[index];
     if (Depth == 0) {
         D_002C56E8->PauseAudio();
         D_002C56E8->func_001FD3C8();
     }
-    tPauseMenu* menu = stack[Depth];
+    tPauseMenu* menu = stack->Items[Depth];
     menu->Selected = 0;
     UnknownBC = menu->Unknown0C;
     UnknownC0 = menu->Unknown08;
@@ -1399,31 +1406,28 @@ void cPauseMenuOverlay::func_001ADA48()
 
 INCLUDE_ASM("ui/overlayman", func_001B7180__17cCountdownOverlayi);
 #ifdef SKIP_ASM
-// 89%: the 1.0f - time subtraction is made before cvt.w.s here, after mfc1 in retail.
 void cCountdownOverlay::func_001B7180(int arg)
 {
     Unknown1C = 90;
     float time = reinterpret_cast<tOverlayAIView*>(D_002852F8.getGame()->Unknown1C)->Time * (1.0f / 60.0f);
-    float left = 1.0f - time;
-    int count = -EA::Math::floatToInt(time);
+    int count = -static_cast<int>(time);
     Unknown20 = count + 1;
-    Unknown24 = left - count;
+    Unknown24 = 1.0f - time - count;
 }
 #endif
 
 INCLUDE_ASM("ui/overlayman", func_001B7188__17cCountdownOverlay);
 #ifdef SKIP_ASM
-// 88%: as func_001B7180 (the subtraction), and retail calls func_001A32C8 where this tail-jumps.
+// 91%: retail calls func_001A32C8 and branches to the end where this tail-jumps.
 void cCountdownOverlay::func_001B7188()
 {
     if (!D_002852F8.getGame()->Unknown38->func_001A3260()) {
         tOverlayAIView* ai = reinterpret_cast<tOverlayAIView*>(D_002852F8.getGame()->Unknown1C);
         if (ai->State == 3) {
             float time = ai->Time * (1.0f / 60.0f);
-            float left = 1.0f - time;
-            int count = -EA::Math::floatToInt(time);
+            int count = -static_cast<int>(time);
             Unknown20 = count + 1;
-            Unknown24 = left - count;
+            Unknown24 = 1.0f - time - count;
         } else if (--Unknown1C < 0) {
             D_002852F8.getGame()->Unknown38->func_001A32C8(4, -1);
         } else {
@@ -3076,6 +3080,7 @@ INCLUDE_ASM("ui/overlayman", func_001B7028__12cSaveOverlay);
 // 84%: retail has the pad in $a0; ours takes $v1.
 int cSaveOverlay::func_001B7028()
 {
+    ASSERT(D_002C5128);
     return reinterpret_cast<tOverlayPadView*>(D_002C5128)->takePressed();
 }
 #endif
