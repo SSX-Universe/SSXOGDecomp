@@ -37,6 +37,14 @@ static inline char* replayPointerBase()
 }
 
 int func_00192D20(cBxReplayFrame* frame);
+extern "C" int func_00198AF0(cReplay* replay); // the bytes a save takes
+extern "C" void func_001032D0(void* postAI);
+
+// Descriptive name: the number of riders (the AI manager's word at 0x80; src/ai/aimanager.h is not yet right).
+static inline int riderCount(cGame* game)
+{
+    return *reinterpret_cast<int*>(reinterpret_cast<char*>(game->Unknown1C) + 0x80);
+}
 
 // The buckets a replay frame restores node by node.
 extern const int D_0038AAC0[4];
@@ -534,7 +542,6 @@ void cReplay::func_00194DE8(int arg)
 
 INCLUDE_ASM("replay/replay", func_00195188__7cReplay);
 #ifdef SKIP_ASM
-// 68.8%: SSX Tricky's source, not yet checked against this game's assembly.
 void cReplay::func_00195188()
 {
     ASSERT(static_cast<unsigned int>(Unknown1C) < 4);
@@ -544,7 +551,6 @@ void cReplay::func_00195188()
 
 INCLUDE_ASM("replay/replay", func_001951A8__7cReplayUi);
 #ifdef SKIP_ASM
-// 71.1%: SSX Tricky's source, not yet checked against this game's assembly.
 int cReplay::func_001951A8(unsigned int tick)
 {
     ASSERT(static_cast<unsigned int>(Unknown1C) < 4);
@@ -554,7 +560,6 @@ int cReplay::func_001951A8(unsigned int tick)
 
 INCLUDE_ASM("replay/replay", func_001951E0__7cReplayUi);
 #ifdef SKIP_ASM
-// 68.8%: SSX Tricky's source, not yet checked against this game's assembly.
 void cReplay::func_001951E0(unsigned int tick)
 {
     ASSERT(static_cast<unsigned int>(Unknown1C) < 4);
@@ -564,7 +569,6 @@ void cReplay::func_001951E0(unsigned int tick)
 
 INCLUDE_ASM("replay/replay", func_00195200__7cReplay);
 #ifdef SKIP_ASM
-// 71.1%: SSX Tricky's source, not yet checked against this game's assembly.
 int cReplay::func_00195200()
 {
     ASSERT(static_cast<unsigned int>(Unknown1C) < 4);
@@ -574,9 +578,9 @@ int cReplay::func_00195200()
 
 INCLUDE_ASM("replay/replay", func_00195238__7cReplayi);
 #ifdef SKIP_ASM
-// 83.5%: SSX Tricky's source, not yet checked against this game's assembly.
 int cReplay::func_00195238(int arg)
 {
+    ASSERT(static_cast<unsigned int>(Unknown1C) < 4);
     if (Unknown50[Unknown1C].func_0019A168(arg)) {
         if (Unknown50[Unknown1C].func_0019A2A8(arg)) {
             func_00195188();
@@ -589,7 +593,6 @@ int cReplay::func_00195238(int arg)
 
 INCLUDE_ASM("replay/replay", func_001952C8__7cReplay);
 #ifdef SKIP_ASM
-// 68.9%: SSX Tricky's source, not yet checked against this game's assembly.
 void cReplay::func_001952C8()
 {
     for (int i = 0; i < 4; i++) {
@@ -727,18 +730,13 @@ int cReplay::func_00195598()
 
 INCLUDE_ASM("replay/replay", func_001955E0__7cReplay);
 #ifdef SKIP_ASM
-// 84.4%: SSX Tricky's source, not yet checked against this game's assembly.
 int cReplay::func_001955E0()
 {
-    cReplayFrame* last = Unknown08;
-    if (!last) {
+    if (!Unknown08) {
         return 0;
     }
     int index = 0;
-    for (cReplayFrame* p = Unknown00; p; p = p->Next) {
-        if (p == last) {
-            break;
-        }
+    for (cReplayFrame* p = Unknown00; p && p != Unknown08; p = p->Next) {
         index++;
     }
     return index;
@@ -792,10 +790,10 @@ void cReplay::func_00195708()
 
 INCLUDE_ASM("replay/replay", endReplay__7cReplay);
 #ifdef SKIP_ASM
-// 87.0%: SSX Tricky's source, not yet checked against this game's assembly.
 void cReplay::endReplay()
 {
     if (!EndReplay && !Loaded) {
+        ASSERT(Unknown14);
         func_00196720();
     }
     EndReplay = 1;
@@ -1052,7 +1050,6 @@ INCLUDE_ASM("replay/replay", func_00195D60);
 
 INCLUDE_ASM("replay/replay", func_00195E20__7cReplayi);
 #ifdef SKIP_ASM
-// 99.4%: SSX Tricky's source, not yet checked against this game's assembly.
 // Makes the record of a player in the first free place, or gives 0 when all four are taken.
 cUnknown193118* cReplay::func_00195E20(int player)
 {
@@ -1118,7 +1115,7 @@ void cReplay::func_00195F68(cUnknown195440* arg)
 
 INCLUDE_ASM("replay/replay", func_00195FF0__7cReplay);
 #ifdef SKIP_ASM
-// 73.1%: SSX Tricky's source, not yet checked against this game's assembly.
+// 85.0%: SSX Tricky's source, not yet checked against this game's assembly.
 void cReplay::func_00195FF0()
 {
     if (AutoReplay) {
@@ -1128,28 +1125,27 @@ void cReplay::func_00195FF0()
     AutoReplay = 0;
     func_00196720();
     if (!Loaded) {
+        ASSERT(State != 0xD);
         Unknown3928 = 0;
-        if (Unknown14) {
-            restoreFrame(Unknown14);
-        }
+        restoreFrame(Unknown14);
         if (EndReplay) {
-            D_002852F8.getGame()->PostAI->func_001147F8();
+            func_001032D0(*reinterpret_cast<void**>(reinterpret_cast<char*>(D_002852F8.getGame()) + 0x18));
             State = 13;
         } else {
-            if (Unknown14) {
-                freeReplayFrame(Unknown14);
-                Unknown14 = 0;
-            }
-            D_002852F8.getGame()->PostAI->func_001147F8();
+            freeReplayFrame(Unknown14);
+            Unknown14 = 0;
+            func_001032D0(*reinterpret_cast<void**>(reinterpret_cast<char*>(D_002852F8.getGame()) + 0x18));
             State = 0;
         }
+    } else {
+        ASSERT(Unknown14);
     }
 }
 #endif
 
 INCLUDE_ASM("replay/replay", addCache__7cReplay);
 #ifdef SKIP_ASM
-// 83.2%: SSX Tricky's source, not yet checked against this game's assembly.
+// 85.9%: SSX Tricky's source, not yet checked against this game's assembly.
 cReplayCache* cReplay::addCache()
 {
     for (int i = 0; i < 4; i++) {
@@ -1280,7 +1276,6 @@ cUnknown193A78* cReplay::func_001964A8(int player, unsigned int ticks)
 
 INCLUDE_ASM("replay/replay", func_00196500__7cReplay);
 #ifdef SKIP_ASM
-// 84.0%: SSX Tricky's source, not yet checked against this game's assembly.
 // Whether the current tick can go into a slot: -1 at the end, 1 inside one the player holds, else whether a slot
 // is left.
 int cReplay::func_00196500()
@@ -1288,6 +1283,7 @@ int cReplay::func_00196500()
     if (Unknown2C == Unknown28) {
         return -1;
     }
+    ASSERT(static_cast<unsigned int>(Unknown1C) < 4);
     int i;
     for (i = 0; i < Unknown394C[Unknown1C]; i++) {
         int ticks = Unknown2C - Unknown3E68[Unknown1C][i]->Unknown00->Unknown38;
@@ -1298,7 +1294,7 @@ int cReplay::func_00196500()
     if (i < Unknown394C[Unknown1C]) {
         return 1;
     }
-    return Unknown394C[Unknown1C] < 10;
+    return Unknown394C[Unknown1C] < 16;
 }
 #endif
 
@@ -2638,7 +2634,6 @@ bool cReplay::func_00198A28(cBoarder* rider)
 
 INCLUDE_ASM("replay/replay", func_00198A88__7cReplay);
 #ifdef SKIP_ASM
-// 93.7%: SSX Tricky's source, not yet checked against this game's assembly.
 void cReplay::func_00198A88()
 {
     Unknown3928 = 0;
@@ -2697,95 +2692,87 @@ void cReplay::writeBuffered()
 
 INCLUDE_ASM("replay/replay", getSaveData__7cReplayPPcRi);
 #ifdef SKIP_ASM
-// 86.6%: SSX Tricky's source, not yet checked against this game's assembly.
+// 92.84%: the loop is entered at its test where retail enters at its top
 bool cReplay::getSaveData(char** data, int& size)
 {
-    if (WriteState == 17) {
+    if (WriteState == 15) {
         return false;
     }
     WriteSize = 0;
-    WriteData = WriteBlock;
+    WriteData = WriteBlock + 8;
     do {
         writeBuffered();
-        if (WriteSize < 0x4000) {
-            switch (WriteState) {
-            case 0:
-                writeHeaderStart();
-                break;
-            case 1:
-                writeHeader();
-                break;
-            case 2:
-                func_001990C0();
-                break;
-            case 3:
-                func_001990F8();
-                break;
-            case 4:
-                writeFramesStart();
-                break;
-            case 5:
-                writeFrames();
-                break;
-            case 6:
-                func_00199280();
-                break;
-            case 7:
-                func_00199298();
-                break;
-            case 8:
-                writeInputStart();
-                break;
-            case 9:
-                writeInput();
-                break;
-            case 10:
-                func_001994C0();
-                break;
-            case 11:
-                func_001994D8();
-                break;
-            case 12:
-                writePadStart();
-                break;
-            case 13:
-                writePad();
-                break;
-            case 14:
-                writeCheckSumStart();
-                break;
-            case 15:
-                writeCheckSum();
-                break;
-            case 16:
-                WriteState++;
-                break;
-            case 17:
-                break;
-            }
-        }
-        if (WriteSize >= 0x4000) {
+        if (WriteSize < 0x3FF8) {
+        switch (WriteState) {
+        case 0:
+            writeHeaderStart();
+            break;
+        case 1:
+            writeHeader();
+            break;
+        case 2:
+            func_001990C0();
+            break;
+        case 3:
+            func_001990F8();
+            break;
+        case 4:
+            writeFramesStart();
+            break;
+        case 5:
+            writeFrames();
+            break;
+        case 6:
+            func_00199280();
+            break;
+        case 7:
+            func_00199298();
+            break;
+        case 8:
+            writeInputStart();
+            break;
+        case 9:
+            writeInput();
+            break;
+        case 10:
+            func_001994C0();
+            break;
+        case 11:
+            func_001994D8();
+            break;
+        case 12:
+            writePadStart();
+            break;
+        case 13:
+            writePad();
+            break;
+        case 14:
+            WriteState++;
+            break;
+        case 15:
             break;
         }
-    } while (WriteState != 17);
-    size = WriteSize;
+        }
+    } while (WriteSize < 0x3FF8 && WriteState != 15);
+    size = WriteSize + 8;
     *data = WriteBlock;
+    reinterpret_cast<int*>(WriteBlock)[1] = WriteSize;
     return true;
 }
 #endif
 
 INCLUDE_ASM("replay/replay", writeHeaderStart__7cReplay);
 #ifdef SKIP_ASM
-// 90.0%: SSX Tricky's source, not yet checked against this game's assembly.
 void cReplay::writeHeaderStart()
 {
     tReplayManSaveHeader* header = reinterpret_cast<tReplayManSaveHeader*>(WriteTmp);
+    header->SaveSize = WriteSaveSize = func_00198AF0(this);
     header->NumSaveFrames = func_00195598();
     header->SaveFrameTicks = Unknown30;
     header->ReplayError = ReplayError;
     header->RecordTick = Unknown24;
     header->EndRecordTick = Unknown28;
-    header->Players = D_002852F8.getGame()->Unknown1C->Unknown7C;
+    header->Players = riderCount(D_002852F8.getGame());
     header->Version = 0x12300003;
     header->Player = Unknown1C;
     for (int i = 0; i < 4; i++) {
@@ -2809,12 +2796,11 @@ void cReplay::writeHeader()
 
 INCLUDE_ASM("replay/replay", func_001990C0__7cReplay);
 #ifdef SKIP_ASM
-// 92.8%: SSX Tricky's source, not yet checked against this game's assembly.
 // Gets ready to save the players' camera records.
 void cReplay::func_001990C0()
 {
     WriteIndex = 0;
-    WriteIndexMax = D_002852F8.getGame()->Unknown1C->Unknown7C;
+    WriteIndexMax = riderCount(D_002852F8.getGame());
     WriteSrc = 0;
     WriteSrcSize = 0;
     WriteState++;
@@ -2824,6 +2810,7 @@ void cReplay::func_001990C0()
 INCLUDE_ASM("replay/replay", func_001990F8__7cReplay);
 #ifdef SKIP_ASM
 // Saves the next player's camera record.
+// 86.65%: the two stores of the queued data and the index are ordered differently
 void cReplay::func_001990F8()
 {
     if (WriteIndex < WriteIndexMax) {
@@ -2867,7 +2854,6 @@ void cReplay::func_00199280()
 
 INCLUDE_ASM("replay/replay", func_00199298__7cReplay);
 #ifdef SKIP_ASM
-// 82.1%: SSX Tricky's source, not yet checked against this game's assembly.
 // Saves the slots every player holds.
 void cReplay::func_00199298()
 {
@@ -2877,7 +2863,10 @@ void cReplay::func_00199298()
             Unknown3E68[i][j]->func_00198848(&data);
         }
     }
-    writeSetup(WriteTmp, data - WriteTmp);
+    int size = data - WriteTmp;
+    ASSERT(size <= 0x3FF8);
+    WriteSrc = WriteTmp;
+    WriteSrcSize = size;
     WriteState++;
 }
 #endif
@@ -3111,7 +3100,6 @@ bool cReplay::load(char** data)
 
 INCLUDE_ASM("replay/replay", func_00199C10__14cUnknown194D18);
 #ifdef SKIP_ASM
-// 92.1%: SSX Tricky's source, not yet checked against this game's assembly.
 // The tick of the last entry, or 0.
 unsigned int cUnknown194D18::func_00199C10()
 {
@@ -3143,7 +3131,7 @@ void cUnknown194D18::func_00199C98()
 
 INCLUDE_ASM("replay/replay", func_00199CA0__14cUnknown194D18);
 #ifdef SKIP_ASM
-// 71.1%: SSX Tricky's source, not yet checked against this game's assembly.
+// 76.9%: SSX Tricky's source, not yet checked against this game's assembly.
 // Starts the record with the replay camera's first settings.
 void cUnknown194D18::func_00199CA0()
 {
@@ -3219,7 +3207,6 @@ int cUnknown194D18::func_00199CE8(unsigned int tick)
 
 INCLUDE_ASM("replay/replay", func_0019A018__14cUnknown194D18Ui);
 #ifdef SKIP_ASM
-// 97.0%: SSX Tricky's source, not yet checked against this game's assembly.
 // Changes the entry in use at the tick to the camera's settings.
 void cUnknown194D18::func_0019A018(unsigned int tick)
 {
@@ -3251,7 +3238,6 @@ void cUnknown194D18::func_0019A018(unsigned int tick)
 
 INCLUDE_ASM("replay/replay", func_0019A140__14cUnknown194D18);
 #ifdef SKIP_ASM
-// 79.0%: SSX Tricky's source, not yet checked against this game's assembly.
 // Whether there is room for another entry.
 int cUnknown194D18::func_0019A140()
 {
@@ -3264,7 +3250,6 @@ int cUnknown194D18::func_0019A140()
 
 INCLUDE_ASM("replay/replay", func_0019A168__14cUnknown194D18Ui);
 #ifdef SKIP_ASM
-// 94.1%: SSX Tricky's source, not yet checked against this game's assembly.
 // Removes the first entry at the tick or after it, except entry 0.
 int cUnknown194D18::func_0019A168(unsigned int tick)
 {
@@ -3285,7 +3270,6 @@ int cUnknown194D18::func_0019A168(unsigned int tick)
 
 INCLUDE_ASM("replay/replay", func_0019A240__14cUnknown194D18Ui);
 #ifdef SKIP_ASM
-// 91.5%: SSX Tricky's source, not yet checked against this game's assembly.
 // Makes the last entry that is not after the tick the current one.
 void cUnknown194D18::func_0019A240(unsigned int tick)
 {
@@ -3324,7 +3308,6 @@ int cUnknown194D18::func_0019A2A8(unsigned int tick)
 
 INCLUDE_ASM("replay/replay", func_0019A310__14cUnknown194D18i);
 #ifdef SKIP_ASM
-// 71.4%: SSX Tricky's source, not yet checked against this game's assembly.
 unsigned int cUnknown194D18::func_0019A310(int index)
 {
     ASSERT(index >= 0 && index < Count);
@@ -3352,7 +3335,6 @@ void cUnknown194D18::func_0019A348()
 
 INCLUDE_ASM("replay/replay", func_0019A3C0__14cUnknown195440);
 #ifdef SKIP_ASM
-// 55.0%: SSX Tricky's source, not yet checked against this game's assembly.
 cUnknown193A78* cUnknown195440::func_0019A3C0()
 {
     ASSERT(Slots[Current]->Unknown00);
@@ -3366,7 +3348,6 @@ INCLUDE_ASM("replay/replay", func_0019A3E0__14cUnknown195440);
 // The tick the current slot's frame starts at.
 unsigned int cUnknown195440::func_0019A3E0()
 {
-    ASSERT(Slots[Current]->Unknown00);
     return Slots[Current]->Unknown00->Unknown38;
 }
 #endif
@@ -3383,9 +3364,10 @@ unsigned int cUnknown195440::func_0019A400()
 
 INCLUDE_ASM("replay/replay", func_0019A428__14cUnknown195440);
 #ifdef SKIP_ASM
-// 68.0%: SSX Tricky's source, not yet checked against this game's assembly.
+// 68.12%: the two returns are laid out the other way round
 int cUnknown195440::func_0019A428()
 {
+    ASSERT(Slots[Current]->Unknown00);
     if (Current >= Count - 1) {
         return 0;
     }
@@ -3432,7 +3414,6 @@ int cUnknown195440::func_0019A4B8(unsigned int tick)
 
 INCLUDE_ASM("replay/replay", func_0019A540__14cUnknown195440);
 #ifdef SKIP_ASM
-// 98.3%: SSX Tricky's source, not yet checked against this game's assembly.
 cReplayFrame* cUnknown195440::func_0019A540()
 {
     cUnknown193A78* slot = Slots[Current];
@@ -3481,10 +3462,9 @@ void cUnknown195440::func_0019A688()
 
 INCLUDE_ASM("replay/replay", func_0019A6A8__14cUnknown1956B0);
 #ifdef SKIP_ASM
-// 74.8%: SSX Tricky's source, not yet checked against this game's assembly.
 void cUnknown1956B0::func_0019A6A8()
 {
-    MEM_fill(this, 0, sizeof(cUnknown1956B0));
+    MEM_fill(this, 0, 0x250);
 }
 #endif
 

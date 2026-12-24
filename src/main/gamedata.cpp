@@ -951,6 +951,7 @@ void tAIUnknownTable::func_00154F60(int player, tAIUnknownStat* stat)
 
 INCLUDE_ASM("main/gamedata", func_00155010__15tAIUnknownTableiiP14tAIUnknownStat);
 #ifdef SKIP_ASM
+// 82.13%: registers and the order of the two multiplies of the course index differ
 void tAIUnknownTable::func_00155010(int player, int course, tAIUnknownStat* stat)
 {
     int index = func_00156B78(player);

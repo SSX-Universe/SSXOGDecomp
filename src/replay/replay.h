@@ -85,18 +85,20 @@ struct tNumObj {
     /* 0x0 */ int Count;
     /* 0x4 */ int Flags;
 };
-// What a saved replay starts with (SSX 3's tReplayManSaveHeader, older layout). Size 0x44.
+// What a saved replay starts with (SSX 3's tReplayManSaveHeader, older layout). Size 0x58.
 struct tReplayManSaveHeader {
-    /* 0x00 */ int Version;
-    /* 0x04 */ int NumSaveFrames;
-    /* 0x08 */ int SaveFrameTicks;
-    /* 0x0C */ int ReplayError;
-    /* 0x10 */ int RecordTick;
-    /* 0x14 */ int EndRecordTick;
-    /* 0x18 */ int Players;
-    /* 0x1C */ int SlotCounts[4]; // how many slots each player holds
-    /* 0x2C */ int Player;
-    /* 0x30 */ char Unknown30[0x14];
+    /* 0x00 */ int Unknown00;
+    /* 0x04 */ int SaveSize;
+    /* 0x08 */ int Version;
+    /* 0x0C */ int NumSaveFrames;
+    /* 0x10 */ int SaveFrameTicks;
+    /* 0x14 */ int ReplayError;
+    /* 0x18 */ int RecordTick;
+    /* 0x1C */ int EndRecordTick;
+    /* 0x20 */ int Players;
+    /* 0x24 */ int SlotCounts[4]; // how many slots each player holds
+    /* 0x34 */ int Player;
+    /* 0x38 */ char Unknown38[0x20];
 };
 // What func_00196198 fills in about the replay (unnamed). Size 0x78.
 class cUnknown1956B0 {

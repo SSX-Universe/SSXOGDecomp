@@ -416,6 +416,7 @@ void cUnknown146910::func_00146D08()
 
 INCLUDE_ASM("_Unknown/tu_00145CC8", func_00146D10__14cUnknown146910);
 #ifdef SKIP_ASM
+// 88.36%: the state constant is loaded before the frame stores are done; retail loads it after the state
 int cUnknown146910::func_00146D10()
 {
     if (State == 2) {
@@ -438,6 +439,7 @@ int cUnknown146910::func_00146D10()
 
 INCLUDE_ASM("_Unknown/tu_00145CC8", func_00146DF0__14cUnknown146910);
 #ifdef SKIP_ASM
+// 87.93%: as func_00146D10
 int cUnknown146910::func_00146DF0()
 {
     if (State == 3) {
@@ -460,6 +462,7 @@ int cUnknown146910::func_00146DF0()
 
 INCLUDE_ASM("_Unknown/tu_00145CC8", func_00146EC8__14cUnknown146910);
 #ifdef SKIP_ASM
+// 87.03%: as func_00146D10
 int cUnknown146910::func_00146EC8()
 {
     if (State == 4) {
@@ -483,6 +486,7 @@ int cUnknown146910::func_00146EC8()
 
 INCLUDE_ASM("_Unknown/tu_00145CC8", func_00146FB0__14cUnknown146910);
 #ifdef SKIP_ASM
+// 83.59%: as func_00146D10
 int cUnknown146910::func_00146FB0()
 {
     if (State != 4) {
@@ -1253,6 +1257,7 @@ float cUnknown149138::func_00149018(int index)
 
 INCLUDE_ASM("_Unknown/tu_00145CC8", func_00149028__14cUnknown149138if);
 #ifdef SKIP_ASM
+// 90.83%: the branch to the store is laid out with one more instruction before it
 void cUnknown149138::func_00149028(int index, float value)
 {
     float* slot = &Unknown1E8[index];
