@@ -12,6 +12,7 @@
 int func_00173108(cFE3DWidget* item);
 #include "render/bxps2tex.h" // tARGB
 #include "main/gametable.h"
+#include "bx/appman.h"
 extern tAIUnknownTable D_0027A598;
 #include "render/font.h"
 struct tFE3DChoice { // descriptive name
@@ -42,6 +43,94 @@ inline cFE3DWidget::cFE3DWidget(const char* label)
     Unknown20 = 0;
     func_00177718();
 }
+inline cFE3DTextWidget::cFE3DTextWidget(const char* label, const unsigned short* unknown30)
+    : cFE3DWidget(label)
+{
+    Unknown30 = reinterpret_cast<int>(unknown30);
+    Unknown28 = 0;
+    Unknown2C = 0;
+    Unknown34 = 0;
+}
+inline cFE3DNumberWidget::cFE3DNumberWidget(const char* label, int* value, int min, int* table)
+    : cFE3DWidget(label)
+{
+    Unknown2C = value;
+    Unknown28 = *value;
+    Unknown30 = min;
+    Unknown34 = reinterpret_cast<int>(table);
+}
+inline cFE3DToggleWidget::cFE3DToggleWidget(const char* label, int* value, int min, int max)
+    : cFE3DWidget(label)
+{
+    Unknown2C = value;
+    Unknown28 = *value;
+    Unknown30 = min;
+    Unknown34 = max;
+}
+inline cFE3DPopup::cFE3DPopup(class cFE3DScreen* screen, int unknown18)
+{
+    Unknown8 = 1;
+    Unknown10 = screen;
+    Unknown18 = unknown18;
+    Unknown2C = 0xF;
+    Unknown0 = 0;
+    Unknown4 = 0;
+    UnknownC = 0;
+    Unknown14 = 0;
+    Unknown1C = 0;
+    Unknown20 = 0;
+    Unknown24 = 0;
+    Unknown28 = 0;
+    Unknown38 = 0;
+}
+inline cFE3DListWidget::cFE3DListWidget(const char* label, const char* text, float a, float b)
+    : cFE3DWidget(label)
+{
+    cFE3DListBase::Unknown0 = D_002852F8.Unknown6DC / 60.0f;
+    Unknown38 = text;
+    Unknown30 = 0;
+    Unknown3C = a;
+    Unknown40 = b;
+    func_001743E0();
+}
+// The popup and item setters, in line (retail has copies of them further down).
+static inline void setSounds(cFE3DWidget* item, int value)
+{
+    item->Unknown1C = value;
+}
+static inline void setFixed(cFE3DWidget* item, int value)
+{
+    item->Unknown10 = value;
+}
+static inline void setStays(cFE3DWidget* item, int value)
+{
+    item->Unknown18 = value;
+}
+static inline void setFont(cFE3DPopup* popup, int font)
+{
+    popup->Unknown14 = font;
+}
+static inline void setTitleY(cFE3DPopup* popup, int y)
+{
+    popup->Unknown28 = y;
+}
+static inline void setBox(cFE3DPopup* popup, int x, int y, int w, int h)
+{
+    popup->Unknown30 = x;
+    popup->Unknown34 = y;
+    popup->Unknown38 = reinterpret_cast<const char*>(w);
+    popup->Unknown3C = h;
+}
+extern int D_002C4990[2];
+extern unsigned short D_002C4930[];
+extern int D_002813D8[];
+extern int D_002813F0[];
+extern char D_00281410[];
+extern int D_0027BC00;
+int func_0016AEF0(const int* object);
+extern "C" int func_00171300(int* out);
+void func_001714A0(int arg);
+float func_00165B00();
 #endif
 
 INCLUDE_ASM("_Unknown/tu_001720C0", __15cFE3DModeScreenP11tFE3DModule);
@@ -181,7 +270,58 @@ void cFE3DOptionScreen::func_00170A90()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", func_00172550);
+INCLUDE_ASM("_Unknown/tu_001720C0", func_00172550__17cFE3DOptionScreen);
+#ifdef SKIP_ASM
+// 93%: the same stores; the tail the cases share is merged differently.
+void cFE3DOptionScreen::func_00172550()
+{
+    cFE3DPopup* popup;
+    switch (func_0016F348(0)) {
+    case 0x16C:
+        popup = new ("AudioPopup", 0x10) cFE3DAudioPopup(this, "Audio Options");
+        setFont(popup, reinterpret_cast<int>(reinterpret_cast<char*>(UnknownB50) + 0x434));
+        setTitleY(popup, -0x46);
+        setBox(popup, -0x96, -0x5A, 0x12C, 0xC8);
+        UnknownB60 = popup;
+        break;
+    case 0x16D:
+        popup = new ("ControllerPopup", 0x10) cFE3DControllerPopup(this, D_002C4930);
+        setFont(popup, reinterpret_cast<int>(reinterpret_cast<char*>(UnknownB50) + 0x400));
+        setTitleY(popup, -0x46);
+        setBox(popup, -0x96, -0x5A, 0x12C, 0xC8);
+        UnknownB60 = popup;
+        break;
+    case 0x16E:
+        popup = new ("GamePopup", 0x10) cFE3DGamePopup(this, D_002C4930);
+        setFont(popup, reinterpret_cast<int>(reinterpret_cast<char*>(UnknownB50) + 0x434));
+        setTitleY(popup, -0x46);
+        setBox(popup, -0x96, -0x5A, 0x12C, 0xC8);
+        UnknownB60 = popup;
+        break;
+    case 0x100:
+        popup = new ("GamePopup", 0x10) cFE3DSavePopup(UnknownB50, this, D_002C4930, &UnknownB54);
+        popup->Unknown14 = reinterpret_cast<int>(reinterpret_cast<char*>(UnknownB50) + 0x434);
+        popup->Unknown24 = -0x42;
+        popup->Unknown28 = -0x36;
+        popup->Unknown30 = -0x96;
+        popup->Unknown34 = -0x5A;
+        popup->Unknown38 = reinterpret_cast<const char*>(0x12C);
+        popup->Unknown3C = 0xC8;
+        UnknownB60 = popup;
+        break;
+    case 0x16F:
+        popup = new ("CreditsPopup", 0x10) cFE3DCreditsPopup(this, D_002C4930, -160.0f, 160.0f);
+        popup->Unknown14 = reinterpret_cast<int>(reinterpret_cast<char*>(UnknownB50) + 0x434);
+        popup->Unknown24 = -0x23;
+        popup->Unknown30 = -0x140;
+        popup->Unknown34 = -0xA0;
+        popup->Unknown3C = 0x140;
+        UnknownB60 = popup;
+        popup->Unknown38 = reinterpret_cast<const char*>(0x140);
+        break;
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001720C0", func_00172810__17cFE3DOptionScreen);
 #ifdef SKIP_ASM
@@ -193,7 +333,122 @@ void cFE3DOptionScreen::func_00172810()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", func_00172860);
+INCLUDE_ASM("_Unknown/tu_001720C0", func_0016DC60__17cFE3DOptionScreen);
+#ifdef SKIP_ASM
+// 97%: retail tests the popup's answer with a range check first; some store scheduling.
+int cFE3DOptionScreen::func_0016DC60()
+{
+    cFE3DScreen::func_0016DC60();
+    int arg;
+    if (func_00171300(&arg)) {
+        func_001714A0(arg);
+        return 0;
+    }
+    if (UnknownB58) {
+        int buttons = func_001703B8(-1);
+        if (UnknownB60) {
+            switch (UnknownB60->func_001746E0(buttons)) {
+            case 4:
+                delete UnknownB60;
+                UnknownB60 = 0;
+                if (UnknownB54) {
+                    if (UnknownB30) {
+                        Unknown8 = D_002852F8.Unknown6DC / 60.0f - Unknown0 - 0.25f;
+                        UnknownB30 = 0;
+                    }
+                    func_0016CE58(0);
+                    UnknownB50->func_00168290();
+                    func_001707A8(0, -1);
+                    UnknownB50->Unknown4F4 = 1;
+                    return 4;
+                }
+                break;
+            case 3:
+                delete UnknownB60;
+                UnknownB60 = 0;
+                break;
+            }
+            if (!UnknownB60) {
+                UnknownB58 = 0;
+                func_00172810();
+                if (UnknownB30) {
+                    Unknown8 = D_002852F8.Unknown6DC / 60.0f - Unknown0 - 0.25f;
+                    UnknownB30 = 0;
+                }
+                func_0016CE58(0);
+                switch (func_0016F348(UnknownB50->Unknown46C)) {
+                case 0x16D: {
+                    cFE3DScreen* screen = UnknownB50->UnknownScreen488;
+                    UnknownB50->Unknown4EC = 3;
+                    screen->UnknownB48 = func_00165B00();
+                }
+                case 0x100:
+                case 0x16C:
+                case 0x16E:
+                    func_00172550();
+                    break;
+                }
+            }
+        }
+        return 0;
+    }
+    int buttons = func_001703D0(-1);
+    if (buttons & 0x18000C) {
+        if (UnknownB60) {
+            delete UnknownB60;
+            UnknownB60 = 0;
+        }
+        switch (func_0016F348(UnknownB50->Unknown46C)) {
+        case 0x100:
+        case 0x16C:
+        case 0x16D:
+        case 0x16E:
+            func_00172550();
+            break;
+        }
+    }
+    if (buttons & 0x880) {
+        D_002C56E8->func_001FAEA0();
+        UnknownB58 = 1;
+        switch (func_0016F348(UnknownB50->Unknown46C)) {
+        case 0x100:
+        case 0x16C:
+        case 0x16E:
+            UnknownB34 = 1;
+            UnknownB30 = 1;
+            break;
+        case 0x16D: {
+            UnknownB60->func_001770A0();
+            cFE3DScreen* screen = UnknownB50->UnknownScreen488;
+            UnknownB50->Unknown4EC = 3;
+            screen->UnknownB48 = func_00165B00();
+            break;
+        }
+        case 0x16F:
+            func_00172550();
+            UnknownB60->func_001770A0();
+            break;
+        default:
+            UnknownB34 = 1;
+            UnknownB30 = 1;
+            func_0016CDA0(0);
+            func_00172550();
+            func_0016F018(func_0016F348(0), 0);
+            break;
+        }
+        func_00170480(UnknownB50->Unknown46C);
+        return 0;
+    }
+    if (buttons & 0x120) {
+        D_002C56E8->func_001FAEA0();
+        if (D_0027A598.func_00152F20() && !UnknownB5C) {
+            D_0027A598.func_00152FC8();
+        }
+        return 3;
+    }
+    return 0;
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001720C0", func_0016CF38__17cFE3DOptionScreen);
 #ifdef SKIP_ASM
@@ -217,9 +472,9 @@ void cFE3DOptionScreen::func_0016CF98(int arg)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", func_0016DC60__17cFE3DOptionScreen);
+INCLUDE_ASM("_Unknown/tu_001720C0", func_00172D48__17cFE3DOptionScreen);
 #ifdef SKIP_ASM
-int cFE3DOptionScreen::func_0016DC60()
+int cFE3DOptionScreen::func_00172D48()
 {
     if (UnknownB60) {
         return UnknownB60->func_001746B0();
@@ -424,9 +679,9 @@ void cFE3DNumberWidget::func_00173140(int buttons)
 
 INCLUDE_ASM("_Unknown/tu_001720C0", func_001741D8);
 
-INCLUDE_ASM("_Unknown/tu_001720C0", func_001743E0__10cFE3DPopup);
+INCLUDE_ASM("_Unknown/tu_001720C0", func_001743E0__15cFE3DListWidget);
 #ifdef SKIP_ASM
-void cFE3DPopup::func_001743E0()
+void cFE3DListWidget::func_001743E0()
 {
     Unknown30 = 0;
     for (int i = 0; Unknown38[i]; i++) {
@@ -497,7 +752,30 @@ void cFE3DPopup::func_00174C68(cFE3DWidget* item)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", func_00174CA8);
+INCLUDE_ASM("_Unknown/tu_001720C0", __15cFE3DAudioPopupP11cFE3DScreenPCc);
+#ifdef SKIP_ASM
+// 89%: the same stores; retail keeps each item's address in a register.
+cFE3DAudioPopup::cFE3DAudioPopup(cFE3DScreen* screen, const char* title)
+    : cFE3DPopup(screen, reinterpret_cast<int>(title)),
+      Unknown44("Speaker", &D_0027A598.Unknown072C, reinterpret_cast<int>("Mono"), reinterpret_cast<int>("Stereo")),
+      Unknown7C("Master", &D_002C56E8->Unknown8B6D8, 0, 0, 0),
+      Unknown108("Speech", &D_002C56E8->Unknown8B6E0, 0, 0, 0),
+      Unknown194("Sound Effects", &D_002C56E8->Unknown8B6E4, 0, 0, 0),
+      Unknown220("Music", &D_002C56E8->Unknown8B6DC, 0, 0, 0),
+      Unknown2AC("Preset", &D_002C56E8->Unknown8B6D4, 6, D_002813D8)
+{
+    setSounds(&Unknown2AC, 0);
+    setSounds(&Unknown7C, 0);
+    setSounds(&Unknown108, 0);
+    setSounds(&Unknown194, 0);
+    setSounds(&Unknown220, 0);
+    func_00174C68(&Unknown2AC);
+    func_00174C68(&Unknown7C);
+    func_00174C68(&Unknown108);
+    func_00174C68(&Unknown194);
+    func_00174C68(&Unknown220);
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001720C0", _$_15cFE3DAudioPopup);
 #ifdef SKIP_ASM
@@ -524,7 +802,32 @@ void cFE3DAudioPopup::func_001748C8(int arg)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", func_00175130);
+INCLUDE_ASM("_Unknown/tu_001720C0", __14cFE3DSavePopupP11tFE3DModuleP11cFE3DScreenPCUsPi);
+#ifdef SKIP_ASM
+// 91%: the same stores; retail keeps each item's address in a register.
+cFE3DSavePopup::cFE3DSavePopup(tFE3DModule* module, cFE3DScreen* screen, const unsigned short* title, int* loaded)
+    : cFE3DPopup(screen, reinterpret_cast<int>(title)),
+      Unknown4C("Save Game/Options", D_002C4930),
+      Unknown84("Load Game/Options", D_002C4930),
+      UnknownBC("Load Replay", D_002C4930)
+{
+    setFixed(&Unknown4C, 1);
+    setStays(&Unknown4C, 0);
+    setFixed(&Unknown84, 1);
+    setStays(&Unknown84, 0);
+    setFixed(&UnknownBC, 1);
+    setStays(&UnknownBC, 0);
+    UnknownF4 = 0;
+    func_00174C68(&Unknown4C);
+    func_00174C68(&Unknown84);
+    func_00174C68(&UnknownBC);
+    Unknown48 = loaded;
+    if (loaded) {
+        *loaded = 0;
+    }
+    Unknown44 = module;
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001720C0", _$_14cFE3DSavePopup);
 #ifdef SKIP_ASM
@@ -536,7 +839,71 @@ cFE3DSavePopup::~cFE3DSavePopup()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", func_001753C8);
+INCLUDE_ASM("_Unknown/tu_001720C0", func_001746E0__14cFE3DSavePopupi);
+#ifdef SKIP_ASM
+// 90%: the same calls; retail reloads the memory card screen pointer twice more.
+int cFE3DSavePopup::func_001746E0(int buttons)
+{
+    if (UnknownF4) {
+        UnknownF4->func_0016AF18();
+        switch (Unknown1C) {
+        case 2:
+            if (func_0016AEF0(reinterpret_cast<const int*>(UnknownF4))) {
+                UnknownF4->func_001DC310();
+                delete UnknownF4;
+                UnknownF4 = 0;
+                if (Unknown48) {
+                    *Unknown48 = 1;
+                }
+                break;
+            }
+        case 0:
+        case 1:
+            if (UnknownF4->Unknown180) {
+                UnknownF4->func_001DC310();
+                delete UnknownF4;
+                UnknownF4 = 0;
+            }
+            break;
+        }
+        if (!UnknownF4) {
+            Unknown10->func_0016E100(0x35A);
+            Unknown10->func_0016EB08(0x35A);
+            Unknown10->func_0016E100(0x359);
+            Unknown10->func_0016E100(0x358);
+            Unknown10->func_0016E100(0x35B);
+            Unknown10->func_0016EAE0(0x35B);
+            Unknown10->Unknown14 = 0;
+            if (Unknown48 && *Unknown48) {
+                return 4;
+            }
+        }
+        return 0;
+    }
+    int result = cFE3DPopup::func_001746E0(buttons);
+    if (buttons & 0x880) {
+        switch (Unknown1C) {
+        case 0:
+            UnknownF4 = new ("FEMCOverlay", 0x10) cFE3DMCOverlay(Unknown44, Unknown10, 1, 1);
+            break;
+        case 1:
+            UnknownF4 = new ("FEMCOverlay", 0x10) cFE3DMCOverlay(Unknown44, Unknown10, 1, 0);
+            break;
+        case 2:
+            if (Unknown10->func_001703B8(1) & 0x880) {
+                D_0027BC00 = 1;
+            } else {
+                D_0027BC00 = 0;
+            }
+            UnknownF4 = new ("FEMCOverlay", 0x10) cFE3DMCOverlay(Unknown44, Unknown10, 0, 0);
+            break;
+        }
+        Unknown10->Unknown14 = 1;
+        return 0;
+    }
+    return result;
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001720C0", func_001748C0__14cFE3DSavePopup);
 #ifdef SKIP_ASM
@@ -573,7 +940,22 @@ int cFE3DSavePopup::func_001746B0()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", func_001756F8);
+INCLUDE_ASM("_Unknown/tu_001720C0", __20cFE3DControllerPopupP11cFE3DScreenPCUs);
+#ifdef SKIP_ASM
+// 71%: the same stores; retail reaches the settings through a base register.
+cFE3DControllerPopup::cFE3DControllerPopup(cFE3DScreen* screen, const unsigned short* title)
+    : cFE3DPopup(screen, reinterpret_cast<int>(title)),
+      Unknown44("Vibration 1P", &D_0027A598.Unknown0730, reinterpret_cast<int>("ON"), reinterpret_cast<int>("OFF")),
+      Unknown7C("Vibration 2P", &D_0027A598.Unknown0734, reinterpret_cast<int>("ON"), reinterpret_cast<int>("OFF")),
+      UnknownB4("Controller 1P", &D_0027A598.Unknown0744[0], 2, D_002C4990),
+      UnknownEC("Controller 2P", &D_0027A598.Unknown0744[1], 2, D_002C4990)
+{
+    func_00174C68(&Unknown44);
+    func_00174C68(&Unknown7C);
+    func_00174C68(&UnknownB4);
+    func_00174C68(&UnknownEC);
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001720C0", func_00175998);
 
@@ -591,7 +973,30 @@ void cFE3DControllerPopup::func_001748C0()
 
 INCLUDE_ASM("_Unknown/tu_001720C0", func_00175C80);
 
-INCLUDE_ASM("_Unknown/tu_001720C0", func_00176108);
+INCLUDE_ASM("_Unknown/tu_001720C0", __14cFE3DGamePopupP11cFE3DScreenPCUs);
+#ifdef SKIP_ASM
+// 67%: the same stores; retail reaches the settings through a base register.
+cFE3DGamePopup::cFE3DGamePopup(cFE3DScreen* screen, const unsigned short* title)
+    : cFE3DPopup(screen, reinterpret_cast<int>(title)),
+      Unknown44("Speed Units", &D_0027A598.Unknown0738, reinterpret_cast<int>("KM/H"), reinterpret_cast<int>("MPH")),
+      Unknown7C("Widescreen", &D_0027A598.Unknown073C, reinterpret_cast<int>("ON"), reinterpret_cast<int>("OFF")),
+      UnknownB4("Split Screen", &D_0027A598.Unknown0740, reinterpret_cast<int>("HORIZONTAL"),
+                reinterpret_cast<int>("VERTICAL")),
+      UnknownEC("Auto Load Options", &D_0027A598.Unknown075C, reinterpret_cast<int>("ON"),
+                reinterpret_cast<int>("OFF")),
+      Unknown124("Replay Mode", &D_0027A598.Unknown076C, reinterpret_cast<int>("ADVANCED"),
+                 reinterpret_cast<int>("NORMAL")),
+      Unknown15C("Max Boarders", &D_0027A598.Unknown0768, 7, D_002813F0),
+      Unknown194("Brightness", &D_0027A598.Unknown0764, 0, 0, 0)
+{
+    func_00174C68(&Unknown44);
+    func_00174C68(&Unknown7C);
+    func_00174C68(&UnknownEC);
+    func_00174C68(&Unknown124);
+    func_00174C68(&Unknown15C);
+    func_00174C68(&Unknown194);
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001720C0", _$_14cFE3DGamePopup);
 #ifdef SKIP_ASM
@@ -619,7 +1024,21 @@ void cFE3DGamePopup::func_001748C8(int arg)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", func_00176858);
+INCLUDE_ASM("_Unknown/tu_001720C0", __17cFE3DCreditsPopupP11cFE3DScreenPCUsff);
+#ifdef SKIP_ASM
+// 88%: the same calls; the time is stored through the popup, not the item.
+cFE3DCreditsPopup::cFE3DCreditsPopup(cFE3DScreen* screen, const unsigned short* title, float a, float b)
+    : cFE3DPopup(screen, reinterpret_cast<int>(title)), Unknown44("Credits", D_00281410, a, b)
+{
+    func_00174C68(&Unknown44);
+    Unknown10->func_0016EB08(0x170);
+    Unknown10->func_0016EAE0(0x165);
+    Unknown10->func_0016EB08(0x319);
+    Unknown10->func_0016EB08(0x318);
+    Unknown10->func_0016EB08(0x362);
+    Unknown10->func_0016EB08(0x363);
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001720C0", func_001769E8);
 
@@ -816,22 +1235,7 @@ cFE3DPopup::~cFE3DPopup()
 
 INCLUDE_ASM("_Unknown/tu_001720C0", __10cFE3DPopupP11cFE3DScreeni);
 #ifdef SKIP_ASM
-cFE3DPopup::cFE3DPopup(class cFE3DScreen* screen, int unknown18)
-{
-    Unknown8 = 1;
-    Unknown10 = screen;
-    Unknown18 = unknown18;
-    Unknown2C = 0xF;
-    Unknown0 = 0;
-    Unknown4 = 0;
-    UnknownC = 0;
-    Unknown14 = 0;
-    Unknown1C = 0;
-    Unknown20 = 0;
-    Unknown24 = 0;
-    Unknown28 = 0;
-    Unknown38 = 0;
-}
+// The inline constructor above.
 #endif
 
 INCLUDE_ASM("_Unknown/tu_001720C0", func_00177158);
@@ -880,15 +1284,7 @@ void cFE3DNumberWidget::func_00177720()
 
 INCLUDE_ASM("_Unknown/tu_001720C0", __17cFE3DNumberWidgetPCcPiiT2);
 #ifdef SKIP_ASM
-// 98%: the min and table arguments swap saved registers and the last three stores come out rotated.
-cFE3DNumberWidget::cFE3DNumberWidget(const char* label, int* value, int min, int* table)
-    : cFE3DWidget(label)
-{
-    Unknown2C = value;
-    Unknown28 = *value;
-    Unknown30 = min;
-    Unknown34 = reinterpret_cast<int>(table);
-}
+// The inline constructor above.
 #endif
 
 INCLUDE_ASM("_Unknown/tu_001720C0", _$_17cFE3DNumberWidget);
@@ -1012,14 +1408,7 @@ cFE3DTextWidget::cFE3DTextWidget(const char* label, int unknown34)
 
 INCLUDE_ASM("_Unknown/tu_001720C0", __15cFE3DTextWidgetPCcPCUs);
 #ifdef SKIP_ASM
-cFE3DTextWidget::cFE3DTextWidget(const char* label, const unsigned short* unknown30)
-    : cFE3DWidget(label)
-{
-    Unknown30 = reinterpret_cast<int>(unknown30);
-    Unknown28 = 0;
-    Unknown2C = 0;
-    Unknown34 = 0;
-}
+// The inline constructor above.
 #endif
 
 INCLUDE_ASM("_Unknown/tu_001720C0", _$_15cFE3DTextWidget);
@@ -1053,15 +1442,7 @@ void cFE3DToggleWidget::func_00177720()
 
 INCLUDE_ASM("_Unknown/tu_001720C0", __17cFE3DToggleWidgetPCcPiii);
 #ifdef SKIP_ASM
-// 98%: the min and max arguments swap saved registers and the last three stores come out rotated.
-cFE3DToggleWidget::cFE3DToggleWidget(const char* label, int* value, int min, int max)
-    : cFE3DWidget(label)
-{
-    Unknown2C = value;
-    Unknown28 = *value;
-    Unknown30 = min;
-    Unknown34 = max;
-}
+// The inline constructor above.
 #endif
 
 INCLUDE_ASM("_Unknown/tu_001720C0", _$_17cFE3DToggleWidget);

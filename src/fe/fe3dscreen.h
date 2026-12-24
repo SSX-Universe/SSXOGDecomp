@@ -638,7 +638,14 @@ public:
 // (also a cFE3DListBase at 0x28: its secondary vtable is D_002B0F00)
 class cFE3DListWidget : public cFE3DWidget, public cFE3DListBase {
 public:
+    /* 0x30 */ int Unknown30; // the number of line breaks in the text
+    /* 0x34 */ int Unknown34;
+    /* 0x38 */ const char* Unknown38; // the text shown
+    /* 0x3C */ float Unknown3C;
+    /* 0x40 */ float Unknown40;
     cFE3DListWidget() {}
+    cFE3DListWidget(const char* label, const char* text, float a, float b);
+    void func_001743E0();
     virtual ~cFE3DListWidget();
     virtual void func_00173140(int buttons);
 //@methods cFE3DListWidget
@@ -765,6 +772,7 @@ public:
     virtual int func_00170AC8();
     virtual int func_0016DC60();
     virtual int func_00170AB8();
+    int func_00172D48();
     virtual void func_0016CF38();
     virtual void func_0016CF98(int arg);
     virtual void func_00170A90();
@@ -950,6 +958,7 @@ public:
     /* 0x194 */ cFE3DSliderWidget Unknown194;
     /* 0x220 */ cFE3DSliderWidget Unknown220;
     /* 0x2AC */ cFE3DNumberWidget Unknown2AC;
+    cFE3DAudioPopup(class cFE3DScreen* screen, const char* title);
     virtual ~cFE3DAudioPopup();
     virtual void func_001748C0();
     virtual void func_001748C8(int arg);
@@ -957,6 +966,11 @@ public:
 };
 class cFE3DControllerPopup : public cFE3DPopup {
 public:
+    /* 0x044 */ cFE3DToggleWidget Unknown44;
+    /* 0x07C */ cFE3DToggleWidget Unknown7C;
+    /* 0x0B4 */ cFE3DNumberWidget UnknownB4;
+    /* 0x0EC */ cFE3DNumberWidget UnknownEC;
+    cFE3DControllerPopup(class cFE3DScreen* screen, const unsigned short* title);
     virtual void func_001748C0();
 //@methods cFE3DControllerPopup
 };
@@ -969,6 +983,7 @@ public:
     /* 0x124 */ cFE3DToggleWidget Unknown124;
     /* 0x15C */ cFE3DNumberWidget Unknown15C;
     /* 0x194 */ cFE3DSliderWidget Unknown194;
+    cFE3DGamePopup(class cFE3DScreen* screen, const unsigned short* title);
     virtual ~cFE3DGamePopup();
     virtual void func_001748C0();
     virtual void func_001748C8(int arg);
@@ -976,6 +991,8 @@ public:
 };
 class cFE3DCreditsPopup : public cFE3DPopup {
 public:
+    /* 0x044 */ cFE3DListWidget Unknown44;
+    cFE3DCreditsPopup(class cFE3DScreen* screen, const unsigned short* title, float a, float b);
     virtual int func_001746E0(int buttons);
     virtual void func_001748C0();
     virtual void func_001748C8(int arg);
@@ -1018,12 +1035,15 @@ public:
 };
 class cFE3DSavePopup : public cFE3DPopup {
 public:
-    /* 0x44 */ char Unknown44[0x8];
+    /* 0x44 */ struct tFE3DModule* Unknown44;
+    /* 0x48 */ int* Unknown48; // set to 1 when something has been loaded
     /* 0x4C */ cFE3DTextWidget Unknown4C;
     /* 0x84 */ cFE3DTextWidget Unknown84;
     /* 0xBC */ cFE3DTextWidget UnknownBC;
     /* 0xF4 */ class cFE3DMCOverlay* UnknownF4; // the memory card screen while one is open
 
+    cFE3DSavePopup(struct tFE3DModule* module, class cFE3DScreen* screen, const unsigned short* title, int* loaded);
+    virtual int func_001746E0(int buttons);
     virtual void func_001748C0();
     virtual void func_001748C8(int arg);
     virtual int func_001746B0();
