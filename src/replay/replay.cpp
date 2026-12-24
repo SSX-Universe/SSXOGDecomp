@@ -717,9 +717,10 @@ cReplayFrame* cReplay::func_00195458(unsigned int ticks)
 
 INCLUDE_ASM("replay/replay", func_001954C8__7cReplayiP12cReplayFrame);
 #ifdef SKIP_ASM
-// 86.4%: SSX Tricky's source, not yet checked against this game's assembly.
+// 86.4%: registers
 int cReplay::func_001954C8(int player, cReplayFrame* frame)
 {
+    ASSERT(static_cast<unsigned int>(player) < 4);
     for (int i = 0; i < Unknown394C[player]; i++) {
         if (Unknown3E68[player][i]->Unknown00 == frame) {
             return 1;
