@@ -37,7 +37,8 @@ extern cPathSys D_0028ACF8;
 
 // The part of the game's settings object (D_0027A598 + 0x1278, D_0027B810 by its own symbol) that the mode is in.
 struct tBoarderSettings {
-    /* 0x000 */ char Unknown000[0x278];
+    /* 0x000 */ char Unknown000[0x274];
+    /* 0x274 */ int Track;
     /* 0x278 */ int Mode;
 };
 extern tBoarderSettings D_0027B810;
@@ -157,6 +158,28 @@ struct tRiderSettingsView {
     tRiderRace Race;
 };
 static inline tRiderRace& riderRace(tBoarderTable& table) { return reinterpret_cast<tRiderSettingsView&>(table).Race; }
+
+// A row of a matrix copied component by component (descriptive name).
+static inline t4Vector axisOf(const t4Matrix& matrix, int row)
+{
+    return t4Vector(matrix.Rows[row].Vector.X, matrix.Rows[row].Vector.Y, matrix.Rows[row].Vector.Z,
+                    matrix.Rows[row].Vector.W);
+}
+
+// Unnamed functions this file calls; the anim player ones take the player alone.
+extern "C" {
+void func_00130E40(cLessonMan* man, int arg);
+void func_00136E58(void* scoring, int count);
+void func_00151390(void* player);
+void func_00151438(void* player);
+void func_00151588(void* player);
+void func_00151630(void* player);
+void func_001516D8(void* player);
+void func_00151780(void* player);
+void func_00151828(void* player);
+}
+void func_001512F0(void* player);
+void func_001514E0(void* player);
 
 // The replay, through an inline that asserts the game after the load.
 static inline cReplay* getRiderReplay()
@@ -805,30 +828,30 @@ void cBoarder::func_001065A8()
 #endif
 
 INCLUDE_ASM("ai/boarder", func_001067A8__8cBoarder);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+#ifdef SKIP_ASM
+// Follows the event path: how far the rider is from its end, the events passed, and whether another path fits.
 void cBoarder::func_001067A8()
 {
-    t4Vector nearest(0.0f, 0.0f, 0.0f, 1.0f);
+    t4Vector nearest;
     float distance;
-    float along = Unknown57A0->func_00197478(Unknown140, &nearest, &distance, &Unknown3B0);
+    int count = 0;
+    float along = Unknown57A0->func_0019B848(Unknown140, &nearest, &distance, &Unknown3B0);
     Unknown374 = Unknown57A0->Unknown38 - along;
     if (Unknown114 > 0) {
-        cEventPath* path = D_00337FB8.func_00197EF0();
+        cEventPath* path = D_0028ACF8.func_0019C4D0();
         if (Unknown374 - Unknown378 > path->Unknown38 * 0.5f) {
             Unknown378 = Unknown374;
         }
     }
     tPathEventNode** events;
-    int count;
     if (Unknown374 < Unknown378) {
         count = Unknown57A0->getEventsInRange(Unknown378, Unknown374, &events, &Unknown388, 0);
+        ASSERT(count < 50);
         Unknown378 = Unknown374;
-    } else {
-        count = Unknown57A0->getEventsInRange(Unknown378, Unknown378, &events, &Unknown388, 0);
     }
     if (Unknown418 < 0) {
         cEventPath* previous = Unknown57A0;
-        if (distance > 500.0f && D_00337C58->Unknown730->Unknown1C->Tick % 60 == 0) {
+        if (distance > 500.0f && D_002852F8.getGame()->Unknown1C->Tick % 60 == 0) {
             func_00106A60(0);
         } else if (Unknown57A0->getLength() - 200.0f < along) {
             func_00106A60(1);
@@ -838,27 +861,17 @@ void cBoarder::func_001067A8()
         if (Unknown57A0 != previous) {
             Unknown388 = 0;
             Unknown3B0.Unknown14 = -1;
-            along = Unknown57A0->func_00197478(Unknown140, &nearest, &distance, &Unknown3B0);
+            along = Unknown57A0->func_0019B848(Unknown140, &nearest, &distance, &Unknown3B0);
             Unknown374 = Unknown57A0->Unknown38 - along;
             if (Unknown374 < Unknown378) {
                 count += Unknown57A0->getEventsInRange(Unknown378, Unknown374, &events, &Unknown388, count);
+                ASSERT(count < 50);
                 Unknown378 = Unknown374;
             }
         }
     }
-    int found = 0;
-    int i;
-    for (i = 0; i < count; i++) {
-        found |= 1 << events[i]->Type;
+    for (int i = 0; i < count; i++) {
         func_00107798(events[i]);
-    }
-    for (i = 0; i < 32; i++) {
-        if (((~found & Unknown384) >> i) & 1) {
-            tPathEventNode event;
-            event.Type = static_cast<tPathEventType>(i);
-            event.Arg = 0;
-            func_00107798(&event);
-        }
     }
 }
 #endif
@@ -1347,96 +1360,74 @@ static inline int isEventOver(int previous, int current, int type)
 #endif
 
 INCLUDE_ASM("ai/boarder", func_00107798__8cBoarderP14tPathEventNode);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+#ifdef SKIP_ASM
+// What a path event does to the rider.
 void cBoarder::func_00107798(tPathEventNode* event)
 {
+    if (D_002852F8.getGame()->LessonMan) {
+        if (event->Type == 0x16) {
+            func_00130E40(D_002852F8.getGame()->LessonMan, event->Arg);
+        }
+        if (event->Type == 0xA) {
+            D_002852F8.getGame()->LessonMan->func_00130E50();
+        }
+        return;
+    }
+    if (event->Type == 0xA && Unknown114 == 0) {
+        func_0010A1B8();
+    }
+    if (event->Type == 0xD && Unknown114 > 0) {
+        func_00136E58(reinterpret_cast<char*>(this) + 0x8370, Unknown114);
+        Unknown114--;
+    }
+    if (event->Type == 0xC && Unknown418 < 0) {
+        func_0010ACA8(event->Arg);
+    }
     if (((Unknown388 & ~Unknown384) >> event->Type) & 1) {
-        if (D_00337C58->Unknown730->LessonMan) {
-            if (event->Type == 0x10) {
-                D_00337C58->Unknown730->LessonMan->func_0014D928(event->Arg);
+        if (event->Type == 0xC) {
+            D_002C56E8->func_001F19D0(this, Unknown10C, Unknown110);
+            Unknown10C = Unknown110;
+        }
+        if (D_002852F8.getGame()->func_001880F0(Unknown460)) {
+            switch (event->Type) {
+            case 1:
+                D_002C56E8->func_00207088(0);
+                break;
+            case 2:
+                D_002C56E8->func_00207088(1);
+                break;
+            case 3:
+                D_002C56E8->func_00207088(2);
+                break;
+            case 4:
+                D_002C56E8->func_00207088(3);
+                break;
+            case 5:
+                D_002C56E8->func_00207088(4);
+                break;
+            case 6:
+                D_002C56E8->func_00207088(5);
+                break;
+            case 7:
+                D_002C56E8->func_00207088(6);
+                break;
+            case 8:
+                D_002C56E8->func_00207088(7);
+                break;
+            case 9:
+                D_002C56E8->func_00207088(8);
+                break;
             }
-            if (event->Type == 0xA) {
-                D_00337C58->Unknown730->LessonMan->func_0014D930();
-            }
-            return;
-        }
-        if (event->Type == 0xA && Unknown114 == 0) {
-            func_0010A1B8();
-        }
-        if (event->Type == 0xD && Unknown114 > 0) {
-            Unknown5820.func_00155CA0(Unknown114);
-            Unknown114--;
-        }
-        if (event->Type == 0xC && Unknown418 < 0) {
-            D_00343050->func_00233EE0(this);
-            func_0010ACA8(event->Arg);
-        }
-        if (isEventNew(Unknown384, Unknown388, event->Type)) {
-            if (event->Type == 0xC) {
-                D_00343050->func_00233EE0(this);
-                D_00343050->func_00233BA0(this, Unknown10C, Unknown110);
-                Unknown10C = Unknown110;
-            }
-            if (D_00337C58->Unknown730->func_0017F1F0(Unknown460)) {
-                switch (event->Type) {
-                case 1:
-                    D_00343050->func_00225318(0);
-                    break;
-                case 9:
-                    D_00343050->func_00225318(9);
-                    break;
-                case 18:
-                    if (Unknown114 == 0) {
-                        D_00343050->func_00225318(10);
-                        D_00343050->func_0021E528(this);
-                    }
-                    break;
-                case 19:
-                    D_00343050->func_00234558(this, 0);
-                    break;
-                case 20:
-                    D_00343050->func_00234558(this, 1);
-                    break;
-                case 21:
-                    D_00343050->func_00234610(this, 0);
-                    break;
-                case 22:
-                    D_00343050->func_00233740(this);
-                    break;
-                case 10:
-                    if (Unknown114 == 0) {
-                        D_00343050->func_00225318(10);
-                    }
-                    break;
+            switch (event->Type) {
+            case 0xB:
+                if (D_0027B810.Track != 4 || Unknown114 == 3) {
+                    D_002C56E8->func_001F30F0(0xB);
                 }
+                break;
+            case 0xA:
+                D_002C56E8->func_001F30F0(0xA);
+                break;
             }
-            if (isEventNew(Unknown384, Unknown388, event->Type)) {
-                D_00343050->func_0021C0A0(this, reinterpret_cast<int*>(&event->Type), 1);
-            }
-        }
-    }
-    if (isEventOver(Unknown384, Unknown388, event->Type)) {
-        D_00343050->func_0021C0A0(this, reinterpret_cast<int*>(&event->Type), 0);
-    }
-    if (event->Type == 0xE) {
-        if (isEventNew(Unknown384, Unknown388, event->Type)) {
-            D_00343050->func_0021D0B0(0);
-        } else if (isEventOver(Unknown384, Unknown388, event->Type)) {
-            D_00343050->func_0021D5C8();
-        }
-    }
-    if (event->Type == 0x17) {
-        if (isEventNew(Unknown384, Unknown388, event->Type)) {
-            D_00343050->func_0021D0B0(1);
-        } else if (isEventOver(Unknown384, Unknown388, event->Type)) {
-            D_00343050->func_0021D5C8();
-        }
-    }
-    if (event->Type == 0x18) {
-        if (isEventNew(Unknown384, Unknown388, event->Type)) {
-            D_00343050->func_0021D0B0(2);
-        } else if (isEventOver(Unknown384, Unknown388, event->Type)) {
-            D_00343050->func_0021D5C8();
         }
     }
 }
@@ -2309,46 +2300,49 @@ void cBoarder::func_00109D28()
 
 INCLUDE_ASM("ai/boarder", func_00109DA8__8cBoarder);
 #ifdef SKIP_ASM
-// 33.3%: SSX Tricky's source, not corrected against this game's assembly.
+// Every 18th tick, picks the second animation player's animation from the velocity along the rider's axes.
 void cBoarder::func_00109DA8()
 {
-    if (Unknown428 == 1) {
+    if (!Unknown6CF8 || Unknown428 == 1) {
         return;
     }
-    int phase = D_00337C58->Unknown730->Unknown1C->Tick % 18;
-    float speed = ~Unknown150;
-    if (phase != 0) {
+    if (D_002852F8.getGame()->Unknown1C->Tick % 18 != 0) {
         return;
     }
-    int id;
+    float speed = Unknown160;
     if (speed < 138.88889f) {
-        id = 0x2F0;
-        if (Unknown464->Unknown3C == 2 || Unknown464->Unknown3C == 0xB) {
-            int current = Unknown46C0.func_001512F0(0);
-            if (current == 0 || current == 0x1FE || current == 0x1FD || current == 0x1FC) {
-                id = 0x2F4;
-            }
-        }
-    } else {
-        float forward = Unknown150 * getRow(Unknown4AA0, 1);
-        if (speed < 833.3333f) {
-            id = forward < 0.0f ? 0x2F1 : 0x2F4;
-        } else {
-            float side = Unknown150 * getRow(Unknown4AA0, 0);
-            float up = Unknown150 * getRow(Unknown4AA0, 2);
-            float sideSize = fabsf(side);
-            float upSize = fabsf(up);
-            if (sideSize < upSize && upSize > 611.1111f) {
-                id = up < 0.0f ? 0x2F8 : 0x2F3;
-            } else if (sideSize > 416.66666f) {
-                id = side < 0.0f ? 0x2F6 : 0x2F7;
-            } else {
-                id = forward < 0.0f ? 0x2F2 : 0x2F5;
-            }
-        }
+        func_001512F0(Unknown6CF8);
+        return;
     }
-    if (id != Unknown46C0.func_001512F0(2)) {
-        Unknown46C0.func_001514E0(id, 0, 5);
+    float forward = Unknown150 * axisOf(Unknown4AA0, 1);
+    if (speed < 833.3333f) {
+        if (forward < 0.0f) {
+            func_00151390(Unknown6CF8);
+        } else {
+            func_00151438(Unknown6CF8);
+        }
+        return;
+    }
+    float side = Unknown150 * axisOf(Unknown4AA0, 0);
+    float up = Unknown150 * axisOf(Unknown4AA0, 2);
+    float sideSize = fabsf(side);
+    float upSize = fabsf(up);
+    if (sideSize < upSize && upSize > 416.66666f) {
+        if (up < 0.0f) {
+            func_00151828(Unknown6CF8);
+        } else {
+            func_00151780(Unknown6CF8);
+        }
+    } else if (upSize < sideSize && sideSize > 416.66666f) {
+        if (side < 0.0f) {
+            func_00151630(Unknown6CF8);
+        } else {
+            func_001516D8(Unknown6CF8);
+        }
+    } else if (forward < 0.0f) {
+        func_001514E0(Unknown6CF8);
+    } else {
+        func_00151588(Unknown6CF8);
     }
 }
 #endif

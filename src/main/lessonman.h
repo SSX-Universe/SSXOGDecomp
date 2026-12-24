@@ -191,6 +191,7 @@ public:
     void func_0014C2B8();
     void func_0014D928(int arg); // empty
     void func_0014D930();
+    void func_00130E50(); // _Unknown/tu_0012F290
     void func_0014D948();
     void func_0014D9C8();
     void func_0014DA38();
