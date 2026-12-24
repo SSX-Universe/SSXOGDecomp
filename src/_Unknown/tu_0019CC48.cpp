@@ -271,7 +271,7 @@ static inline void setIdentity(t4Matrix& matrix)
 
 INCLUDE_ASM("_Unknown/tu_0019CC48", func_0019D688__15cAnimObjectNodePC8t4Matrixi);
 #ifdef SKIP_ASM
-// 87%: register use differs
+// 90%: register use differs
 // Draws an instance with the node's frames as its meshes' matrices, when it is in view (or always when flag is 0).
 void cAnimObjectNode::func_0019D688(const t4Matrix* transform, int flag)
 {
