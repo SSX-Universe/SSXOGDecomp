@@ -3,6 +3,7 @@
 #pragma implementation "railmannode.h"
 #endif
 #include "object/railmannode.h"
+#include "bxassert.h"
 #include "string.h"
 #include <stdio.h>
 #include "filesys_internal.h"
@@ -46,7 +47,7 @@ INCLUDE_ASM("object/railmannode", _$_11cRollerNode);
 #ifdef SKIP_ASM
 cRollerNode::~cRollerNode()
 {
-    D_00337C58->Unknown730->Unknown30->func_00132160(&Unknown2C0);
+    D_002852F8.Unknown730->Unknown30->func_00132160(&Unknown2C0);
     Instance->m_iFlags &= 0xFFFF0100;
     Instance->m_iFlags = Instance->m_iFlags | (Instance->m_iFlags >> 16) | 2;
 }
@@ -82,6 +83,7 @@ INCLUDE_ASM("object/railmannode", expire__11cRollerNodeb);
 #ifdef SKIP_ASM
 void cRollerNode::expire(const bool runscript)
 {
+    BX_ASSERT(Instance != 0);
     if (runscript && runExpireScript()) {
         return;
     }
@@ -120,7 +122,7 @@ void cRollerNode::update()
                  - t4Vector(Unknown150.GetRadius(), Unknown150.GetRadius(), Unknown150.GetRadius(), 0.0f);
     Unknown2B0 = Unknown150.transCenter
                  + t4Vector(Unknown150.GetRadius(), Unknown150.GetRadius(), Unknown150.GetRadius(), 0.0f);
-    D_00337C58->Unknown730->Unknown30->func_001324E0(&Unknown2C0);
+    D_002852F8.Unknown730->Unknown30->func_001324E0(&Unknown2C0);
     func_00125B30();
 }
 #endif
@@ -133,7 +135,7 @@ void cRollerNode::func_00125AC0(const t4Vector& offset)
     Unknown150.func_0020E810(offset);
     Unknown2A0 += offset;
     Unknown2B0 += offset;
-    D_00337C58->Unknown730->Unknown30->func_001324E0(&Unknown2C0);
+    D_002852F8.Unknown730->Unknown30->func_001324E0(&Unknown2C0);
 }
 #endif
 
@@ -229,7 +231,7 @@ void cRollerNode::func_001261F8(cBoarder* rider)
             func_0012F058();
         }
         if (rider) {
-            D_00343050->func_001FEDD0(rider, Instance);
+            D_002C56E8->func_001FEDD0(rider, Instance);
         }
     }
 }
@@ -375,6 +377,7 @@ INCLUDE_ASM("object/railmannode", __10cTimerNodeiP14cBxReplayFrame);
 cTimerNode::cTimerNode(const int bucket, cBxReplayFrame* data) : cControllerNode(bucket, data)
 {
     data->read(reinterpret_cast<char*>(static_cast<cTimerNodeState*>(this)), sizeof(cTimerNodeState));
+    BX_ASSERT(cTimerNodeState::StateSize == sizeof(cTimerNodeState));
 }
 #endif
 
@@ -441,7 +444,7 @@ void cTimerNode::writeToReplayFrame(cBxReplayFrame* data)
     cControllerNode::writeToReplayFrame(data);
     cTimerNodeState* state = this;
     state->StateSize = sizeof(cTimerNodeState);
-    state->StateMarker = 0xDEADBF21;
+    state->StateMarker = 0xDEADBF22;
     data->write(reinterpret_cast<const char*>(state), sizeof(cTimerNodeState));
 }
 #endif
@@ -472,6 +475,7 @@ INCLUDE_ASM("object/railmannode", __9cRailNodeiP14cBxReplayFrame);
 cRailNode::cRailNode(const int bucket, cBxReplayFrame* data) : cControllerNode(bucket, data)
 {
     data->read(reinterpret_cast<char*>(static_cast<cRailNodeState*>(this)), sizeof(cRailNodeState));
+    BX_ASSERT(cRailNodeState::StateSize == sizeof(cRailNodeState));
     if (StateEnable) {
         func_00127188();
     } else {
@@ -587,8 +591,8 @@ cBoostNode::cBoostNode(const int bucket, const int type, tInstanceRecord* inst, 
     Unknown70.setOwner(this);
     MaxSpeed = data->MaxSpeed * 100.0f;
     Drag = data->Drag;
-    Unknown70.func_00150818(&Instance->m_fvMin, &Instance->m_fvMax);
-    D_00337C58->Unknown730->Unknown30->func_0014FA70(&Unknown70);
+    Unknown70.func_00132F40(&Instance->m_fvMin, &Instance->m_fvMax);
+    D_002852F8.Unknown730->Unknown30->func_00132090(&Unknown70);
 }
 #endif
 
@@ -597,9 +601,10 @@ INCLUDE_ASM("object/railmannode", __10cBoostNodeiP14cBxReplayFrame);
 cBoostNode::cBoostNode(const int bucket, cBxReplayFrame* data) : cControllerNode(bucket, data)
 {
     data->read(reinterpret_cast<char*>(static_cast<cBoostNodeState*>(this)), sizeof(cBoostNodeState));
+    BX_ASSERT(cBoostNodeState::StateSize == sizeof(cBoostNodeState));
     Unknown70.setOwner(this);
-    Unknown70.func_00150818(&Instance->m_fvMin, &Instance->m_fvMax);
-    D_00337C58->Unknown730->Unknown30->func_0014FA70(&Unknown70);
+    Unknown70.func_00132F40(&Instance->m_fvMin, &Instance->m_fvMax);
+    D_002852F8.Unknown730->Unknown30->func_00132090(&Unknown70);
 }
 #endif
 
@@ -607,7 +612,7 @@ INCLUDE_ASM("object/railmannode", _$_10cBoostNode);
 #ifdef SKIP_ASM
 cBoostNode::~cBoostNode()
 {
-    D_00337C58->Unknown730->Unknown30->func_00132160(&Unknown70);
+    D_002852F8.Unknown730->Unknown30->func_00132160(&Unknown70);
 }
 #endif
 
@@ -1160,8 +1165,8 @@ cTrickTriggerNode::cTrickTriggerNode(const int bucket, tInstanceRecord* inst, tM
     StateUnknown14 = rider->Unknown460;
     Unknown50.setOwner(this);
     StateUnknown10 = rider->Unknown5820.Unknown74.Unknown7C;
-    Unknown50.func_00150818(&Instance->m_fvMin, &Instance->m_fvMax);
-    D_00337C58->Unknown730->Unknown30->func_0014FA70(&Unknown50);
+    Unknown50.func_00132F40(&Instance->m_fvMin, &Instance->m_fvMax);
+    D_002852F8.Unknown730->Unknown30->func_00132090(&Unknown50);
 }
 #endif
 
@@ -1170,10 +1175,11 @@ INCLUDE_ASM("object/railmannode", __17cTrickTriggerNodeiP14cBxReplayFrame);
 cTrickTriggerNode::cTrickTriggerNode(const int bucket, cBxReplayFrame* data) : cControllerNode(bucket, data)
 {
     data->read(reinterpret_cast<char*>(static_cast<cTrickTriggerNodeState*>(this)), sizeof(cTrickTriggerNodeState));
-    Unknown4C = D_00337C58->Unknown730->func_00189B78(StateUnknown14);
+    BX_ASSERT(cTrickTriggerNodeState::StateSize == sizeof(cTrickTriggerNodeState));
+    Unknown4C = D_002852F8.Unknown730->func_00189B78(StateUnknown14);
     Unknown50.setOwner(this);
-    Unknown50.func_00150818(&Instance->m_fvMin, &Instance->m_fvMax);
-    D_00337C58->Unknown730->Unknown30->func_0014FA70(&Unknown50);
+    Unknown50.func_00132F40(&Instance->m_fvMin, &Instance->m_fvMax);
+    D_002852F8.Unknown730->Unknown30->func_00132090(&Unknown50);
 }
 #endif
 
@@ -1181,7 +1187,7 @@ INCLUDE_ASM("object/railmannode", _$_17cTrickTriggerNode);
 #ifdef SKIP_ASM
 cTrickTriggerNode::~cTrickTriggerNode()
 {
-    D_00337C58->Unknown730->Unknown30->func_00132160(&Unknown50);
+    D_002852F8.Unknown730->Unknown30->func_00132160(&Unknown50);
 }
 #endif
 
@@ -1229,7 +1235,7 @@ void cTrickTriggerNode::writeToReplayFrame(cBxReplayFrame* data)
     cControllerNode::writeToReplayFrame(data);
     cTrickTriggerNodeState* state = this;
     state->StateSize = sizeof(cTrickTriggerNodeState);
-    state->StateMarker = 0xDEADBF20;
+    state->StateMarker = 0xDEADBF21;
     data->write(reinterpret_cast<const char*>(state), sizeof(cTrickTriggerNodeState));
 }
 #endif
@@ -1237,7 +1243,7 @@ void cTrickTriggerNode::writeToReplayFrame(cBxReplayFrame* data)
 INCLUDE_ASM("object/railmannode", __12cEmitterNodeiP15tInstanceRecordP17tMakeParticleData);
 #ifdef SKIP_ASM
 cEmitterNode::cEmitterNode(const int bucket, tInstanceRecord* inst, tMakeParticleData* data)
-    : cBxTypeObjNode(bucket, 0x3EB)
+    : cBxTypeObjNode(bucket, 0x19)
 {
     Unknown18 = inst;
     Unknown1C = data;

@@ -82,9 +82,10 @@ struct tParticleData {
     /* 0xC8 */ int BlendMode;
 };
 
-// The words every script's node data starts with (descriptive name).
+// The words every script's node data starts with (descriptive name). 8 bytes in this game (0xC in SSX Tricky), so
+// every tMake...Data below is 4 bytes lower than Tricky's; checked only where a constructor matches.
 struct tMakeNodeData {
-    /* 0x00 */ char Unknown00[0xC];
+    /* 0x00 */ char Unknown00[8];
 };
 
 // What a script asks for to make a particle or emitter node (descriptive name).
@@ -179,13 +180,13 @@ public:
 
 // What a roller starts with (SSX 3's tAddRollerData has the mass and the elasticity). Size 0x24 or more.
 struct tMakeRollerData {
-    /* 0x00 */ char Unknown00[0xC];
-    /* 0x0C */ float Mass;
-    /* 0x10 */ float Elast;
-    /* 0x14 */ int Unknown14;
-    /* 0x18 */ float VelocityX; // with no velocity the hit sets it off
-    /* 0x1C */ float VelocityY;
-    /* 0x20 */ float VelocityZ;
+    /* 0x00 */ char Unknown00[8];
+    /* 0x08 */ float Mass;
+    /* 0x0C */ float Elast;
+    /* 0x10 */ int Unknown14;
+    /* 0x14 */ float VelocityX; // with no velocity the hit sets it off
+    /* 0x18 */ float VelocityY;
+    /* 0x1C */ float VelocityZ;
 };
 
 // A node that rolls an instance (RTTI: cRollerNodeState, cControllerNode; SSX 3's cRollerModifier is the nearest
@@ -234,8 +235,8 @@ public:
 
 // What a script asks for to make a timer node (descriptive name).
 struct tMakeTimerData : tMakeNodeData {
-    /* 0x0C */ float Unknown0C; // seconds
-    /* 0x10 */ float Unknown10; // seconds
+    /* 0x08 */ float Unknown0C; // seconds
+    /* 0x0C */ float Unknown10; // seconds
 };
 
 // A node that runs two timers (RTTI: cTimerNodeState, cControllerNode).
@@ -261,10 +262,10 @@ public:
 
 // What a script asks for to make a rail node (descriptive name).
 struct tMakeRailData : tMakeNodeData {
-    /* 0x0C */ short Rail;
-    /* 0x0E */ char Unknown0E[2];
-    /* 0x10 */ int Enable;
-    /* 0x14 */ float Time; // seconds
+    /* 0x08 */ short Rail;
+    /* 0x0A */ char Unknown0E[2];
+    /* 0x0C */ int Enable;
+    /* 0x10 */ float Time; // seconds
 };
 
 // A node that switches a rail on or off and expires (RTTI: cRailNodeState, cControllerNode).
@@ -297,14 +298,14 @@ public:
 
 // What a script asks for to make a boost node (SSX 3's tMakeBoostData with the type a short at 0xC).
 struct tMakeBoostData {
-    /* 0x00 */ char Unknown00[0xC];
-    /* 0x0C */ short Type;
-    /* 0x10 */ float BoostTime;
-    /* 0x14 */ float Drag;
-    /* 0x18 */ float MaxSpeed;
-    /* 0x1C */ float BoostX;
-    /* 0x20 */ float BoostY;
-    /* 0x24 */ float BoostZ;
+    /* 0x00 */ char Unknown00[8];
+    /* 0x08 */ short Type;
+    /* 0x0C */ float BoostTime;
+    /* 0x10 */ float Drag;
+    /* 0x14 */ float MaxSpeed;
+    /* 0x18 */ float BoostX;
+    /* 0x1C */ float BoostY;
+    /* 0x20 */ float BoostZ;
 };
 
 // Size 0x100.
@@ -336,11 +337,11 @@ public:
 
 // What a script asks for to make a lap boost node (descriptive name).
 struct tMakeLapBoostData : tMakeNodeData {
-    /* 0x0C */ float Unknown0C;
-    /* 0x10 */ float Unknown10;
-    /* 0x14 */ float X;
-    /* 0x18 */ float Y;
-    /* 0x1C */ float Z;
+    /* 0x08 */ float Unknown0C;
+    /* 0x0C */ float Unknown10;
+    /* 0x10 */ float X;
+    /* 0x14 */ float Y;
+    /* 0x18 */ float Z;
 };
 
 class cLapBoostNode : public cControllerNode, private cLapBoostNodeState {
@@ -369,9 +370,9 @@ public:
 
 // What a script asks for to make a random boost node (a boost node's data and a vector; descriptive name).
 struct tMakeRandomBoostData : tMakeBoostData {
-    /* 0x28 */ float X;
-    /* 0x2C */ float Y;
-    /* 0x30 */ float Z;
+    /* 0x24 */ float X;
+    /* 0x28 */ float Y;
+    /* 0x2C */ float Z;
 };
 
 class cRandomBoostNode : public cBoostNode, private cRandomBoostNodeState {
@@ -401,7 +402,7 @@ public:
 
 // What a script asks for to make a tube-end boost node (descriptive name).
 struct tMakeTubeEndBoostData : tMakeBoostData {
-    /* 0x28 */ float Unknown28[12];
+    /* 0x24 */ float Unknown28[12];
 };
 
 class cTubeEndBoostNode : public cBoostNode, private cTubeEndBoostNodeState {
@@ -430,14 +431,14 @@ public:
 
 // What a script asks for to make a Z boost node (descriptive name; Tricky only).
 struct tMakeZBoostData {
-    /* 0x00 */ char Unknown00[0xC];
-    /* 0x0C */ float Drag;
-    /* 0x10 */ float MaxSpeed;
-    /* 0x14 */ float BoostX;
-    /* 0x18 */ float BoostY;
-    /* 0x1C */ float BoostZ;
-    /* 0x20 */ float Unknown20;
-    /* 0x24 */ float Unknown24;
+    /* 0x00 */ char Unknown00[8];
+    /* 0x08 */ float Drag;
+    /* 0x0C */ float MaxSpeed;
+    /* 0x10 */ float BoostX;
+    /* 0x14 */ float BoostY;
+    /* 0x18 */ float BoostZ;
+    /* 0x1C */ float Unknown20;
+    /* 0x20 */ float Unknown24;
 };
 
 class cZBoostNode : public cControllerNode, private cZBoostNodeState {
@@ -465,13 +466,13 @@ public:
 // What a script asks for to make a UV scroll node (descriptive name; its values are read through the pointer the
 // node keeps at 0x50).
 struct tMakeUVScrollData {
-    /* 0x00 */ char Unknown00[0xC];
-    /* 0x0C */ int Unknown0C;
-    /* 0x10 */ float ScrollU;
-    /* 0x14 */ float ScrollV;
-    /* 0x18 */ float TimeOn;
-    /* 0x1C */ float TimeOff;
-    /* 0x20 */ float Unknown20;
+    /* 0x00 */ char Unknown00[8];
+    /* 0x08 */ int Unknown0C;
+    /* 0x0C */ float ScrollU;
+    /* 0x10 */ float ScrollV;
+    /* 0x14 */ float TimeOn;
+    /* 0x18 */ float TimeOff;
+    /* 0x1C */ float Unknown20;
 };
 
 // Whether a model used by UV scroll nodes was drawn already (descriptive names). An enum and not an int: retail doesn't
@@ -543,12 +544,12 @@ public:
 
 // What a script asks for to make a texture flip node (descriptive name).
 struct tMakeTexFlipData {
-    /* 0x00 */ char Unknown00[0xC];
-    /* 0x0C */ int StartId; // below zero for a random start; -2 for ...
-    /* 0x10 */ int Unknown10;
-    /* 0x14 */ float Unknown14;
-    /* 0x18 */ float Unknown18;
-    /* 0x1C */ int Unknown1C;
+    /* 0x00 */ char Unknown00[8];
+    /* 0x08 */ int StartId; // below zero for a random start; -2 for ...
+    /* 0x0C */ int Unknown10;
+    /* 0x10 */ float Unknown14;
+    /* 0x14 */ float Unknown18;
+    /* 0x18 */ int Unknown1C;
 };
 
 class cTexFlipNode : public cControllerNode, private cTexFlipNodeState {
@@ -581,10 +582,10 @@ public:
 
 // What a script asks for to make one (descriptive name).
 struct tMakeUVScrollTexFlipData : tMakeUVScrollData {
-    /* 0x24 */ int StartId; // below zero for a random start
-    /* 0x28 */ float Unknown28;
-    /* 0x2C */ int Unknown2C;
-    /* 0x30 */ int Unknown30;
+    /* 0x20 */ int StartId; // below zero for a random start
+    /* 0x24 */ float Unknown28;
+    /* 0x28 */ int Unknown2C;
+    /* 0x2C */ int Unknown30;
 };
 
 class cUVScrollTexFlipNode : private cUVScrollTexFlipNodeState, public cUVScrollNode {
@@ -614,8 +615,8 @@ public:
 
 // What a script asks for to make a fence node (SSX 3's tMakeFenceData).
 struct tMakeFenceData : tMakeNodeData {
-    /* 0x0C */ int Type;
-    /* 0x10 */ float Flexibility;
+    /* 0x08 */ int Type;
+    /* 0x0C */ float Flexibility;
 };
 
 class cFenceNode : public cControllerNode, private cFenceNodeState {
@@ -654,10 +655,10 @@ public:
 
 // What a script asks for to make a flag (SSX 3 naming style, as tMakeFenceData).
 struct tMakeFlagData : tMakeNodeData {
-    /* 0x0C */ int Type;
-    /* 0x10 */ float Unknown10; // waves per second; -1 for a random value
-    /* 0x14 */ float Unknown14; // the wave's height; -1 for a random value
-    /* 0x18 */ float Time; // in seconds
+    /* 0x08 */ int Type;
+    /* 0x0C */ float Unknown10; // waves per second; -1 for a random value
+    /* 0x10 */ float Unknown14; // the wave's height; -1 for a random value
+    /* 0x14 */ float Time; // in seconds
 };
 
 class cFlagNode : public cControllerNode, private cFlagNodeState {
@@ -692,8 +693,8 @@ public:
 
 // What a script asks for to make a cracked node (descriptive name).
 struct tMakeCrackedData : tMakeNodeData {
-    /* 0x0C */ float Time; // seconds
-    /* 0x10 */ float Unknown10;
+    /* 0x08 */ float Time; // seconds
+    /* 0x0C */ float Unknown10;
 };
 
 // A node that moves pieces of the world. RTTI lists cCrackedNodeState before cControllerNode, but as in
@@ -717,8 +718,8 @@ public:
 
 // What a script asks for to make a debounce node (SSX 3's tMakeDebounceData; only the time is used so far).
 struct tMakeDebounceData {
-    /* 0x00 */ char Unknown00[0xC];
-    /* 0x0C */ float Time;
+    /* 0x00 */ char Unknown00[8];
+    /* 0x08 */ float Time;
 };
 
 // A node that ignores further collisions for a while (SSX 3 cDebounceNode; Tricky's has no type). Its
@@ -757,9 +758,9 @@ public:
 
 // What a script asks for to make a crowd box node (descriptive name; only two of its values are used so far).
 struct tMakeCrowdBoxData {
-    /* 0x00 */ char Unknown00[0x10];
-    /* 0x10 */ int Unknown10;
-    /* 0x14 */ int Unknown14;
+    /* 0x00 */ char Unknown00[0xC];
+    /* 0x0C */ int Unknown10;
+    /* 0x10 */ int Unknown14;
 };
 
 class cCrowdBoxNode : public cControllerNode, private cCrowdBoxNodeState {
@@ -784,17 +785,17 @@ public:
 };
 // What a script asks for to throw an instance's meshes about (SSX 3 names).
 struct tMakeMeshAnimData {
-    /* 0x00 */ char Unknown00[0xC];
-    /* 0x0C */ int Type;
-    /* 0x10 */ float Drag;
-    /* 0x14 */ float Life; // seconds
-    /* 0x18 */ float VelX;
-    /* 0x1C */ float VelY;
-    /* 0x20 */ float VelZ;
-    /* 0x24 */ float DisperseX;
-    /* 0x28 */ float DisperseY;
-    /* 0x2C */ float DisperseZ;
-    /* 0x30 */ float VelScale;
+    /* 0x00 */ char Unknown00[8];
+    /* 0x08 */ int Type;
+    /* 0x0C */ float Drag;
+    /* 0x10 */ float Life; // seconds
+    /* 0x14 */ float VelX;
+    /* 0x18 */ float VelY;
+    /* 0x1C */ float VelZ;
+    /* 0x20 */ float DisperseX;
+    /* 0x24 */ float DisperseY;
+    /* 0x28 */ float DisperseZ;
+    /* 0x2C */ float VelScale;
 };
 // SSX 3's names, but for the last members.
 class cMeshAnimNode : public cControllerNode, private cMeshAnimNodeState {
@@ -835,9 +836,9 @@ public:
 
 // What a script asks for to make a trick trigger node (descriptive name).
 struct tMakeTrickTriggerData : tMakeNodeData {
-    /* 0x0C */ short Unknown0C;
-    /* 0x10 */ int Unknown10;
-    /* 0x14 */ float Time; // seconds
+    /* 0x08 */ short Unknown0C;
+    /* 0x0C */ int Unknown10;
+    /* 0x10 */ float Time; // seconds
 };
 
 class cTrickTriggerNode : public cControllerNode, public cTrickTriggerNodeState {

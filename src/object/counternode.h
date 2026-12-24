@@ -78,9 +78,12 @@ struct tInstanceRecord {
     };
     /* 0xC4 */ tInstanceRecord* UnknownC4; // the previous fence
     /* 0xC8 */ tInstanceRecord* UnknownC8; // the next fence
-    /* 0xCC */ t3Vector m_fvMin; // the bounding box
-    /* 0xD8 */ t3Vector m_fvMax;
-    /* 0xE4 */ cControllerNode* m_pActiveNode; // the node driving the instance
+    // This game's layout from here (SSX Tricky has the box at 0xCC and the node at 0xE4): the box is at 0xD0
+    // (object/railmannode's constructors) and the node at 0x100 (0x00122388 stores it there); the flags are at 0xE8
+    // in both. 0xEC to 0xFF are unchecked.
+    /* 0xCC */ int UnknownCC;
+    /* 0xD0 */ t3Vector m_fvMin; // the bounding box
+    /* 0xDC */ t3Vector m_fvMax;
     /* 0xE8 */ int m_iFlags;
     /* 0xEC */ struct tInstanceScripts* UnknownEC;
     union {
@@ -88,6 +91,8 @@ struct tInstanceRecord {
         /* 0xF0 */ tMaterialBlockRecord* m_MaterialBlock;
     };
     /* 0xF4 */ struct tInstanceAudio* Audio; // descriptive name: the sound code's record (sound/icepick/worldsound.h)
+    /* 0xF8 */ char UnknownF8[8];
+    /* 0x100 */ cControllerNode* m_pActiveNode; // the node driving the instance
 
     // Descriptive name: where the transform puts the origin.
     t4Vector getPosition() const

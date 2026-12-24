@@ -18,13 +18,14 @@ int func_002CDA10(void* data);
 void* REAL__MEM_alloc(const char* name, int size, int flags);
 int REAL__MEM_free(void* block);
 
-// The pool the game's own allocator hands blocks out of (D_00345E48, 0x1C0 bytes of its header unknown). Only the
+// The pool the game's own allocator hands blocks out of (D_00298590, 0x1C0 bytes of its header unknown). Only the
 // start and size of the pool's range are known.
 struct tMemPool {
     /* 0x0 */ int Start;
     /* 0x4 */ int Size;
+    /* 0x8 */ char Unknown8[8]; // the rest of the header, size unknown; over 8 bytes in all, so not in .sdata
 };
-extern struct tMemPool D_00345E48;
+extern struct tMemPool D_00298590;
 
 // Allocates from the pool (unnamed in the pool's header; 0x0023D3B0).
 void* MemPool_Alloc(struct tMemPool* pool, int size, int flags, const char* name, int arg5, int arg6);
@@ -54,7 +55,7 @@ inline void* gameAlloc(unsigned int size, const char* name, int flags, unsigned 
 {
     void* block;
     if (flags & 0x40000000) {
-        block = MemPool_Alloc(&D_00345E48, size, flags, name, 0, 0);
+        block = MemPool_Alloc(&D_00298590, size, flags, name, 0, 0);
     } else {
         block = REAL__MEM_alloc(name, size, flags & 0x3FFFFFF);
     }

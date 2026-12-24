@@ -168,8 +168,8 @@ int ASYNCFILE_release(int handle, void** out, int* size);
 // The path of the picture archive the loading screens open (data/textures/ps2load.big).
 extern char D_003463D8[];
 
-// The sound system object (D_00343050).
-extern cBXAudio* D_00343050;
+// The sound system object (D_002C56E8).
+extern cBXAudio* D_002C56E8;
 
 // The base of the modules that run while something loads (RTTI cLoadModule, vtable 0x386F40, size 4).
 // cVideoLoadModule derives from it too. Slots 1-3, 5 and 6 are pure virtual.

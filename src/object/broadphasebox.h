@@ -47,7 +47,7 @@ public:
     void func_001506D8(cBroadPhasePair* pair); // adds a pair at the end of its list
     void func_00150740(cBroadPhasePair* pair); // takes a pair out of its list
     // Points the six edges at the instance's bounding box min and max.
-    void func_00150818(const t3vect* min, const t3vect* max);
+    void func_00132F40(const t3vect* min, const t3vect* max);
     void func_00123098(t4vect* box); // in ai/boarder
     void func_00150848(); // sorts its pairs by the sort index of the other box's node
 
@@ -114,7 +114,7 @@ class cAIUnknown30 {
 public:
     cAIUnknown30();
     ~cAIUnknown30();
-    int func_0014FA70(cBroadPhaseBox* box);    // adds a node's box to the list (returns its index)
+    int func_00132090(cBroadPhaseBox* box);    // adds a node's box to the list (returns its index)
     void func_00132160(cBroadPhaseBox* box);   // removes it
     void func_001323F8(cBroadPhasePair* pair); // frees a pair
     cBroadPhasePair* func_00132430();          // makes one, at the end of the active ones

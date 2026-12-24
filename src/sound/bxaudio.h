@@ -388,7 +388,7 @@ public:
 
 void func_00233FF0(cBXAudio* audio, cBoarder* rider);
 
-// Creates the audio system object (D_00343050) in a speaker mode, if it doesn't exist (SSX 3's name).
+// Creates the audio system object (D_002C56E8) in a speaker mode, if it doesn't exist (SSX 3's name).
 void SSXAUDIO_Init(int mode);
 // Deletes the audio system object (SSX 3's name).
 void SSXAUDIO_DeInit();

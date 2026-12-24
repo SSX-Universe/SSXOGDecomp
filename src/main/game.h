@@ -232,14 +232,12 @@ public:
 
     /* 0x0C */ bool Unknown0C;
     /* 0x10 */ int Unknown10; // the course's index
-    /* 0x14 */ cAIWorld* Unknown14;
-    /* 0x18 */ cPreAI* PreAI; // descriptive name
-    /* 0x1C */ cAI* Unknown1C; // the AI manager
-    /* 0x20 */ cPostAI* PostAI; // descriptive name
-    /* 0x24 */ cAIUnknown24* Unknown24;
-    /* 0x28 */ cAIUnknown28* Unknown28;
-    /* 0x2C */ cAIUnknown2C* Unknown2C;
-    /* 0x30 */ cAIUnknown30* Unknown30;
+    // This game: the broad phase is at 0x28 (object/railmannode), 8 bytes lower than in SSX Tricky, whose members
+    // from here are cAIWorld* Unknown14, cPreAI* PreAI, cAI* Unknown1C, cPostAI* PostAI, cAIUnknown24* Unknown24,
+    // cAIUnknown28* Unknown28 and cAIUnknown2C* Unknown2C. Which two this game lacks is not known, so they are bytes
+    // here, and everything after Unknown30 is unchecked.
+    /* 0x14 */ char Unknown14[0x14];
+    /* 0x28 */ cAIUnknown30* Unknown30;
     /* 0x34 */ cLessonMan* LessonMan;
     /* 0x38 */ cOverlayMan* Unknown38;
     /* 0x3C */ void* Unknown3C; // what func_001EA408 makes
