@@ -87,7 +87,6 @@ struct tComputerEntry {
 #include "realmem.h"
 #include "replay/frame.h"
 #include "ui/overlaycolours.h"
-#include "ui/overlaydefaults.h"
 
 // The inputs of the tricks: three tables for each value of a roster entry's Unknown5C, with rows of four values.
 extern int D_00333098[][3][15][4];
@@ -392,20 +391,23 @@ INCLUDE_ASM("ai/computer", func_00120F18__9cComputerPi);
 
 INCLUDE_ASM("ai/computer", func_001211A8__9cComputerPi);
 #ifdef SKIP_ASM
-// 72.7%: not analysed.
 bool cComputer::func_001211A8(int* value)
 {
     if (Unknown890 >= 0) {
-        if (Slots[Unknown890].Unknown00 > 1050.0f || Unknown348 > 600.0f) {
+        if (Slots[Unknown890].Unknown00 > 1050.0f || Unknown348 > 500.0f) {
             Unknown890 = -1;
         }
     }
-    if (Unknown890 < 0 && Unknown348 < 540.0f && D_002852F8.getGame()->Unknown1C->Tick % 12 == 0) {
+    if (Unknown890 < 0 && Unknown348 < 450.0f && D_002852F8.getGame()->Unknown1C->Tick % 12 == 0) {
         float best = 1e10f;
         for (int i = 0; i < D_002852F8.getGame()->Unknown1C->Unknown88; i++) {
             if (i != Unknown460) {
+                cBoarder* other = D_002852F8.getGame()->func_00189B78(i);
+                if (other->Unknown464->Unknown50 == Unknown464->Unknown50 && other->Unknown464->Unknown50 != 8) {
+                    continue;
+                }
                 float distance = Slots[i].Unknown00;
-                if (!(distance > 700.0f)) {
+                if (!(distance > 500.0f)) {
                     int hit = func_001213F0(i);
                     float ahead = func_00218328(minradian(Slots[i].Unknown04 - Unknown1B0));
                     if (hit) {
