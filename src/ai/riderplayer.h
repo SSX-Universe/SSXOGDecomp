@@ -54,7 +54,10 @@ extern "C" {
 void func_001110F0(cBoarder* rider, float turn);
 void func_00111248(cBoarder* rider, float first, float second);
 void func_001112F8(cBoarder* rider, float value);
+void func_00111360(cBoarder* rider, float value);
 void func_00111500(cBoarder* rider);
+void func_00111AF8(cBoarder* rider, int first, int second);
+void func_00111C18(cBoarder* rider);
 void func_00112008(cBoarder* rider, float value);
 void func_001129E8(cBoarder* rider, const t4Vector& axis, float angle);
 }

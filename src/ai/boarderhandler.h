@@ -81,7 +81,7 @@ public:
 class cCruiseControlState : public cReplayRecordHeader {
 public:
     /* 0x08 */ float Unknown08; // the seconds since func_001033D0 last had something to do
-    /* 0x0C */ float Unknown0C; // the same for func_00103660
+    /* 0x0C */ int Unknown0C; // this game: set while a flag of the command holds (checked: cruise update)
     /* 0x10 */ // this game: the state is 0x10 bytes; SSX Tricky's int Unknown10 is left out
 };
 
@@ -490,6 +490,8 @@ public:
     // Descriptive names, after the member: the state is a private base in retail, and the riders' code reads it.
     int getUnknown08() const { return Unknown08; }
     void setUnknown08(int value) { Unknown08 = value; }
+    int getUnknown0C() const { return Unknown0C; }
+    void setUnknown0C(int value) { Unknown0C = value; }
 
     void gainFocus(int previous);
     void loseFocus(int next);

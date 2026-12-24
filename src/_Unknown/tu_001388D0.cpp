@@ -176,58 +176,54 @@ void cCruiseControl::gainFocus(int previous)
 {
     cCruiseControlState::Unknown08 = 0.0f;
     Unknown1DC = 0;
-    Unknown0C = 0.0f;
+    Unknown0C = 0;
 }
 #endif
 
 INCLUDE_ASM("_Unknown/tu_001388D0", update__14cCruiseControlRC11tControlCmd);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+#ifdef SKIP_ASM
+// 99.2%: retail calls the virtual at vtable offset 0x78 (boarder.h has func_0010DBA0(int) there) with no argument.
 void cCruiseControl::update(const tControlCmd& cmd)
 {
-    int id = Unknown46C0.func_001512F0(0);
-    if (Unknown418 >= 0 && id != 0x221) {
+    int anim = reinterpret_cast<cUnknown151980*>(Unknown6CF4)->Unknown08;
+    if (Unknown418 >= 0 && anim != 0x50) {
         func_0010B330(6);
         return;
     }
-    func_001099F0(cmd.CruiseCmd.Unknown3, cmd.CruiseCmd.Unknown4);
-    float crouch = cmd.CruiseCmd.getUnknown11();
-    if (Unknown420 == 2 && Unknown46C0.func_0015EEC0(1) != 8) {
-        crouch = crouch < 0.5f ? crouch : 0.5f;
-    }
-    func_00126948(cmd.CruiseCmd.getUnknown5());
-    func_00126B38(crouch, cmd.CruiseCmd.getUnknown17());
-    if (Unknown10) {
-        Unknown10 = cmd.CruiseCmd.Unknown1 || cmd.CruiseCmd.Unknown2;
+    func_001099F0(cmd.CruiseCmd.getUnknown4(), cmd.CruiseCmd.getUnknown5Flag());
+    func_001110F0(this, cmd.CruiseCmd.getUnknown5());
+    func_00111248(this, cmd.CruiseCmd.getUnknown11(), cmd.CruiseCmd.getUnknown17());
+    func_00111AF8(this, cmd.CruiseCmd.getUnknown6(), cmd.CruiseCmd.getUnknown7());
+    func_00138C18();
+    func_00111C18(this);
+    if (Unknown0C) {
+        Unknown0C = cmd.CruiseCmd.Unknown1 || cmd.CruiseCmd.Unknown2;
     } else if (cmd.CruiseCmd.Unknown1) {
-        Unknown10 = 1;
+        Unknown0C = 1;
     }
     cPrewindControl& prewind = *Unknown5AE0;
-    int unknown = prewind.getUnknown08();
-    if (unknown && !Unknown10) {
-        prewind.setUnknown08(0);
+    int unknown = prewind.getUnknown0C();
+    if (unknown && !Unknown0C) {
+        prewind.setUnknown0C(0);
     }
-    if (id == 0x221) {
-        Unknown268.RateSlide(0.0f, 2.0f);
-    } else {
-        Unknown268.RateSlide(Unknown214.X, 2.0f);
-        if (!unknown && Unknown10) {
-            func_00126C78(0.0f);
-            if (Unknown1FC.X == 0.0f) {
-                func_0010B330(0xE);
-                func_0010DBA0(1);
-                return;
-            }
-        } else if (Unknown208.X > 0.0f && EA::Math::fAbs(Unknown214.X) < 0.2f && Unknown1FC.X == 0.0f &&
-                   ~Unknown150 < 833.3333f) {
-            Unknown46C0.func_001514E0(0x221, 0, 5);
+    if (anim == 0x50) {
+        if (reinterpret_cast<cUnknown151980*>(Unknown6CF4)->func_00150F10()) {
+            func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x34, 0, 5);
+            Unknown214.clear();
+            Unknown208.clear();
+            Unknown1FC.clear();
         }
+    } else if (!unknown && (cmd.CruiseCmd.Unknown3 || Unknown0C)) {
+        func_00111360(this, 0.0f);
+        if (Unknown1FC.X == 0.0f) {
+            Unknown5AE0->setUnknown08(cmd.CruiseCmd.getUnknown3());
+            func_0010B330(0xE);
+            func_0010DBA0(1);
+        }
+    } else if (Unknown160 < 833.3333f && Unknown208.X > 0.0f && EA::Math::fAbs(Unknown214.X) < 0.2f &&
+               Unknown1FC.X == 0.0f) {
+        func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x50, 0, 5);
     }
-    func_00127918(cmd.CruiseCmd.getUnknown23(), cmd.CruiseCmd.getUnknown25());
-    func_00128150();
-    func_00127E80();
-    func_00103660();
-    func_00138C18();
-    func_00103B88();
     if (cmd.CruiseCmd.Reset || !Unknown290) {
         Unknown304 = !cmd.CruiseCmd.Reset;
         func_00107070(101.46069f);
