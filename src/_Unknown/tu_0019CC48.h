@@ -62,16 +62,25 @@ struct __attribute__((aligned(8))) tFrameMatrix {
     float M[4][4];
 };
 
+struct tAnimFrameChannel;
+struct tAnimFrameSegment;
+
 class cUnknown1D7DF0 {
 public:
-    cUnknown1D7DF0();
+    cUnknown1D7DF0() { init(); }
+    cUnknown1D7DF0(const tAnimRecord* record, float time);
     ~cUnknown1D7DF0(); // inline in retail: every file that deletes frames has a copy (0x0016A558 is the first)
+    void init(); // clears the segment numbers
     void func_001D7E00(const tAnimRecord* record, float time); // moves it to a time of the animation
     void func_001D84B0(const tFrameMatrix* matrix);
+    tAnimFrameSegment* func_001D8598(int& seg, const tAnimFrameChannel* channel, float time);
     void func_001D8668(cBxReplayFrame* data); // writes it
     void func_001D8690(cBxReplayFrame* data); // reads it
 
-    /* 0x00 */ char Unknown00[0x30];
+    /* 0x00 */ int StateSize; // the replay record's header
+    /* 0x04 */ int StateMarker;
+    /* 0x08 */ int Seg[9]; // each present channel's current segment
+    /* 0x2C */ char Unknown2C[0x4];
     /* 0x30 */ tFrameMatrix FrameMatrix;
 };
 
