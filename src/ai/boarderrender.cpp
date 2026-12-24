@@ -4,7 +4,6 @@
 #include "bxassert.h"
 #ifdef SKIP_ASM
 #include "render/unknown295e90.h"
-extern "C" void func_001E0468(cUnknown2913B0* state, const class tParticleEmitter& emitter);
 #endif
 #ifdef SKIP_ASM
 #include "ai/boardspray.h"
@@ -2349,7 +2348,7 @@ INCLUDE_ASM("ai/boarderrender", func_0011ED88__14cUnknown295E90RC16tParticleEmit
 #ifdef SKIP_ASM
 void cUnknown295E90::func_0011ED88(const tParticleEmitter& emitter)
 {
-    func_001E0468(&D_002913B0, emitter);
+    D_002913B0.func_001E0468(emitter);
 }
 #endif
 

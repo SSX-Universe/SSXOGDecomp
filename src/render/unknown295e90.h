@@ -12,6 +12,8 @@
 #include "render/ps2graphicsman.h" // tBxVertex, tLightMats
 
 struct tARGB;
+class tParticleEmitter;
+struct tSnowBoxData;
 struct tInstanceRecord; // object/counternode.h
 struct tUVScrollModel;  // object/railmannode.h: a world model
 struct tWorldMaterial;  // object/railmannode.h
@@ -64,6 +66,8 @@ public:
     void func_001C51E8(int value, int one);
     void func_001C5310(int value, int value2);
     void func_001C6BF8();
+    void func_001E0468(const tParticleEmitter& emitter); // Tricky's RenderParticleEmitter
+    void func_001E0598(const tSnowBoxData& data);       // Tricky's RenderSnowBoxFlakes
     void func_001CA890(const t4Vector& position, const t2Vector& size, const t2Vector& uv0, const t2Vector& uv1,
                        const tARGB& colour);
     void func_001C5048(int textureId, int context);
