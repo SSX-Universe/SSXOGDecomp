@@ -16,7 +16,7 @@ class cBxReplayFrame;
 
 // The prediction of a rider's landing, at 0x57B0 of the rider (its size isn't known, 0x70 bytes reach the next one).
 // SSX 3's name: the members and the calls are the same, but Tricky does its startLaunchIntoAir and simStep in one
-// function, func_00123B10. Base from the size and marker in its first 8 bytes and its replay functions; retail has no
+// function, func_0010E260. Base from the size and marker in its first 8 bytes and its replay functions; retail has no
 // type info for this class.
 class cAirPredictor : public cReplayRecordHeader {
 public:
@@ -32,12 +32,12 @@ public:
     float getUnknown08() const { return Unknown08; }
     int getUnknown40() const { return Unknown40; }
     float getUnknown44() const { return Unknown44; } // in line in cBXAudio::func_001FF988, through a pointer too
-    void func_00123AB8();
-    void func_00123B10();
-    void func_00123EC8();
-    void func_00123F00();
-    void func_00123F08(cBxReplayFrame* frame);
-    void func_00123F30(cBxReplayFrame* frame);
+    void func_0010E208();
+    void func_0010E260();
+    void func_0010E5E8();
+    void func_0010E618();
+    void func_0010E620(cBxReplayFrame* frame);
+    void func_0010E648(cBxReplayFrame* frame);
 
     /* 0x08 */ float Unknown08; // the time until he lands; read by the audio (cBXAudio::GetCrowdTrickLevel)
     /* 0x10 */ t4Vector Unknown10; // where he lands

@@ -20,7 +20,7 @@ INCLUDE_ASM("_Unknown/tu_00111F98", func_00113180);
 
 INCLUDE_ASM("_Unknown/tu_00111F98", func_00114270);
 
-INCLUDE_ASM("_Unknown/tu_00111F98", func_001148C8);
+INCLUDE_ASM("_Unknown/tu_00111F98", func_001148C8__10tRiderViewfR8t4VectorT2);
 
 INCLUDE_ASM("_Unknown/tu_00111F98", func_00114F78);
 

@@ -8,21 +8,12 @@
 #include "bx/appman.h"
 #include "math/eamath.h"
 #include "object/counternode.h"
+#include "ai/riderview.h"
 #ifdef SKIP_ASM
 #include "main/game.h"
 #include "ai/ai.h"
 #endif
 #include "intersect/aifwddiff.h"
-
-// Descriptive name: what this file reads of a rider. src/ai/boarder.h still has SSX Tricky's layout.
-struct tRiderView {
-    /* 0x000 */ char Unknown000[0xC0];
-    /* 0x0C0 */ t4vect Position;
-    /* 0x0D0 */ char Unknown0D0[0x20];
-    /* 0x0F0 */ int Unknown0F0;
-    /* 0x0F4 */ char Unknown0F4[0x278];
-    /* 0x36C */ int Unknown36C;
-};
 
 // Descriptive name: a model of the course.
 struct tWorldModelView {
