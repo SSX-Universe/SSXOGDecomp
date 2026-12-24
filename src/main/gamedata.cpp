@@ -1679,6 +1679,6 @@ void tAIUnknownTable::func_001571E8()
 }
 #endif
 
-INCLUDE_ASM("main/gamedata", _GLOBAL_$D$func_00152380__FPC14cUnknown161720T0);
+INCLUDE_ASM("main/gamedata", _GLOBAL_$D$D_0027A598);
 
-INCLUDE_ASM("main/gamedata", _GLOBAL_$I$func_00152380__FPC14cUnknown161720T0);
+INCLUDE_ASM("main/gamedata", _GLOBAL_$I$D_0027A598);
