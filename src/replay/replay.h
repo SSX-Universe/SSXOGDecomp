@@ -119,7 +119,7 @@ public:
     void frameSync();
     void purge();
     cReplayFrame* allocReplayFrame();
-    void func_00193D88(cReplayFrame* frame, int ticks, int purge);
+    void func_00193D88(cReplayFrame* frame, int unused, int ticks);
     void func_001957C8();
     void func_00191778(int all);
     void func_00195B78();
@@ -127,6 +127,7 @@ public:
     void func_00196198(cUnknown1956B0* info);
     int func_00196500();
     int func_001965B8();
+    int func_00195D60();
     int func_001968C0();
     bool func_00198A28(cBoarder* rider);
     // Fills the write block with the next part of the saved replay; false once all of it has been given (SSX 3
@@ -182,7 +183,7 @@ public:
     void removeCache(cReplayCache* cache);
     void func_00196768();
     cReplayFrame* func_00193C38(int unknown, int ticks, int arg); // three arguments in this game
-    void func_00195F68(cUnknown195440* arg);
+    void func_00195F68(int unused, cUnknown195440* list);
     void func_00198A88();
     // Adds the block to the running count and checksum of what is saved, and makes it the next to write.
     // Restores the objects saved in a bucket from the frame (SSX 3's restoreBucket takes its arguments the other
@@ -276,7 +277,7 @@ public:
     /* 0x395C */ cUnknown193A78* Unknown395C; // the slot being recorded
     /* 0x3960 */ unsigned int Unknown3960; // the tick it was started at
     /* 0x3964 */ cUnknown193A78* Unknown3964; // the free slots
-    /* 0x3968 */ cUnknown193A78 Unknown3968[40];
+    /* 0x3968 */ cUnknown193A78 Unknown3968[64];
     /* 0x3E68 */ cUnknown193A78* Unknown3E68[4][16]; // per player, in tick order
     /* 0x3F68 */ cReplayFrame Unknown3F68[128];
     /* 0x5D68 */ char* WriteBlock; // the 16KB block handed to the memory card (SSX 3 name)

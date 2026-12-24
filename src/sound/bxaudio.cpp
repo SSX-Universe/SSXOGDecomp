@@ -1322,9 +1322,9 @@ void cBXAudio::func_001FCDF0()
 }
 #endif
 
-INCLUDE_ASM("sound/bxaudio", func_001FCEB8__8cBXAudio);
+INCLUDE_ASM("sound/bxaudio", func_001FCEB8__8cBXAudioi);
 #ifdef SKIP_ASM
-void cBXAudio::func_001FCEB8()
+void cBXAudio::func_001FCEB8(int event)
 {
 }
 #endif

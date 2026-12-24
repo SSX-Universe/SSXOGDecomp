@@ -245,39 +245,53 @@ void cAnimObjectNode::func_00186DC8()
 }
 #endif
 
+#ifdef SKIP_ASM
+// The identity matrix, written out column by column.
+static inline void setIdentity(t4Matrix& matrix)
+{
+    float* m = reinterpret_cast<float*>(&matrix);
+    m[0] = 1.0f;
+    m[4] = 0.0f;
+    m[8] = 0.0f;
+    m[12] = 0.0f;
+    m[1] = 0.0f;
+    m[5] = 1.0f;
+    m[9] = 0.0f;
+    m[13] = 0.0f;
+    m[2] = 0.0f;
+    m[6] = 0.0f;
+    m[10] = 1.0f;
+    m[14] = 0.0f;
+    m[3] = 0.0f;
+    m[7] = 0.0f;
+    m[11] = 0.0f;
+    m[15] = 1.0f;
+}
+#endif
+
 INCLUDE_ASM("_Unknown/tu_0019CC48", func_0019D688__15cAnimObjectNodePC8t4Matrixi);
 #ifdef SKIP_ASM
-// 44.4%: the matrix loop is still SSX Tricky's (retail's frame is 0x11C0; its meshes and frames differ); the draw calls follow this game's assembly.
+// 90%: register use differs
 // Draws an instance with the node's frames as its meshes' matrices, when it is in view (or always when flag is 0).
 void cAnimObjectNode::func_0019D688(const t4Matrix* transform, int flag)
 {
     if (flag && !func_0019F2E8()) {
         return;
     }
-    tModelRecord* model = Instance->m_Model;
-    tModelMesh* mesh = model->m_Meshes;
-    t4Matrix matrices[24];
+    tAnimModel* model = getModel(Instance->UnknownCC);
+    t4Matrix matrices[64];
+    ASSERT(model->NumMeshes <= 64);
     int frame = 0;
-    for (int i = 0; i < model->m_iNumMeshes; i++, mesh++) {
-        if (mesh->Unknown10) {
-            int parent = mesh->Unknown00;
-            if (parent != -1) {
-                matrices[i] = *reinterpret_cast<t4Matrix*>(func_0019E140(frame++)) * matrices[parent];
-            } else {
-                matrices[i] = *reinterpret_cast<t4Matrix*>(func_0019E140(frame++));
-            }
+    for (int i = 0; i < model->NumMeshes; i++) {
+        if (model->Meshes[i]->Anim) {
+            *reinterpret_cast<tFrameMatrix*>(&matrices[i]) = *func_0019E140(frame++);
         } else {
-            int parent = mesh->Unknown00;
-            if (parent != -1) {
-                matrices[i] = *mesh->Unknown14 * matrices[parent];
-            } else {
-                matrices[i] = *mesh->Unknown14;
-            }
+            setIdentity(matrices[i]);
         }
     }
     // The models' materials (the word at 0x20 of the table).
     tWorldMaterial* materials = *reinterpret_cast<tWorldMaterial**>(reinterpret_cast<char*>(&D_00299CC8) + 0x20);
-    if (func_00122C80() || (model->Unknown10 & 2)) {
+    if (!func_00122C80()) {
         D_002913B0.func_001CB238(5, 0);
         D_00295E90.func_0011ED28(0, 2, 0.01f);
         D_00295E90.func_001BE6D8(reinterpret_cast<tUVScrollModel*>(model), materials,
@@ -366,7 +380,7 @@ void cAnimObjectNode::writeToReplayFrame(cBxReplayFrame* data)
 
 INCLUDE_ASM("_Unknown/tu_0019CC48", func_00122C30__15cAnimObjectNode);
 #ifdef SKIP_ASM
-// 53.7%: SSX Tricky's source, not yet checked against this game's assembly.
+// 55%: retail copies the vectors member by member and asserts the matrix's alignment three times; the calls match
 // Makes the bounds: a cube around the instance that holds it whichever way it is turned.
 void cAnimObjectNode::func_00122C30()
 {
@@ -398,7 +412,7 @@ void cAnimObjectNode::func_00122C30()
     Bounds->Min = Instance->getPosition() + t4Vector(-extent, -extent, -extent, 0.0f);
     Bounds->Max = Instance->getPosition() + t4Vector(extent, extent, extent, 0.0f);
     Bounds->Box.setOwner(this);
-    func_001507E8(&Bounds->Box, &Bounds->Min, &Bounds->Max);
+    Bounds->Box.func_00132F10(&Bounds->Min, &Bounds->Max);
     D_002852F8.getGame()->getBroadPhase()->func_00132090(&Bounds->Box);
     Instance->m_iFlags &= ~0x60u;
 }

@@ -582,9 +582,10 @@ these first when a ported function is a near-match.
 155. **Replay**: a save has a 0x58-byte header; `cReplayCache` is a linked list of blocks of 200 commands and 200 run
      lengths (0x3EC bytes). `D_0027AD04` is the game-data table's `Unknown076C`.
 156. **`gameAlloc`'s fill value tells the source form**: 0xDEADC0DE is `operator new`, 0xDEADC0ED is `new T[]`.
-157. **The animation player**: `cUnknown151980` (`_Unknown/tu_001493F0`) and `cAIUnknown46C0` (`src/ai/ai.h`) look like
-     one class with its vtable pointer at 0x3D4. `func_001512F0` and `func_001514E0` take only the player.
-     `func_0015F700`'s `(int, int)` is doubtful: some callers set one argument.
+157. **The animation player**: `cUnknown151980` (`_Unknown/tu_001493F0`) and `cAIUnknown46C0` (`src/ai/ai.h`) are one
+     class. Its constructor is `func_00151170`: the clip list at 0x20 (0x3B4 bytes), vtable pointers at 0x3D4, 0x3DC,
+     0x3E0 and 0x3E4, the character's row at 0x3D8. The two declarations are still to be made one. `func_001512F0` and
+     `func_001514E0` take only the player. `func_0015F700`'s second value is left unset by some callers.
 
 ## Added from the rider's motions and controls, second pass (2026-12-25)
 
@@ -704,3 +705,13 @@ these first when a ported function is a near-match.
      and the two after it are 4 lower too.
 189. **Tricky's particle drafts** nearly match once `cPS2GraphicsMan` calls become `D_00295E90.func_0011EDxx` and
      `func_00250C10` becomes `func_00218128`. There is no `cAIUnknown3E8` in `cBoarderRender` here.
+
+## Added from animation and the replay, large functions (2026-12-25)
+
+190. **A very large switch can be generated** by reading the jump table and the case blocks (the 12496-byte
+     `func_0014CD18` matches that way): keep each description as its own symbol and write `&player->member` at each
+     call, not in a local. Cases whose bodies come in another order in retail were written in that order.
+191. **Clearing many bitfields** matches as direct statements; through an inline member function each word is reloaded
+     after every store.
+192. **Replay sizes**: `cUnknown193A78` is 0x14 bytes, a player's save has 3 ticks. `func_001FCEB8` (`cBXAudio`) takes
+     an `int`.
