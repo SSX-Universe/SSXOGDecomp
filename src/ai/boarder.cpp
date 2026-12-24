@@ -667,7 +667,64 @@ static inline t4Vector getZAxis(const t4Matrix& matrix)
 }
 #endif
 
+#ifdef SKIP_ASM
+extern "C" void* func_0010DE58(struct tUnknown10DE58* self);
+extern "C" void* func_00151170(char* self, int character);
+extern int D_002A86D8[], D_002A86B0[], D_002AEB78[], D_002AEB68[], D_002AEB88[];
+// Stand-in for the player's vtable, at 0x3D4 (ai/riderplayer.h clashes with this file's own declarations).
+struct tPlayerSlots {
+    char Unknown000[0x3D4];
+    virtual void func_slot0();
+    virtual void func_slot1();
+};
+#endif
+
 INCLUDE_ASM("ai/boarder", func_00105698);
+#ifdef SKIP_ASM
+// Makes the rider's animation player (the computer's and the player's differ in their vtables), and a second one for
+// some boards.
+extern "C" void func_00105698(cBoarder* rider)
+{
+    if (rider->Unknown6CF4) {
+        return;
+    }
+    ASSERT(!rider->Unknown6CF8);
+    if (rider->Unknown420 == 2) {
+        char* object = reinterpret_cast<char*>(rider) + 0x6D5C;
+        func_0010DE58(reinterpret_cast<tUnknown10DE58*>(object));
+        *reinterpret_cast<const void**>(object + 0x3D4) = D_002A86D8;
+        *reinterpret_cast<const void**>(reinterpret_cast<char*>(rider) + 0x71B8) = D_002AEB78;
+        *reinterpret_cast<const void**>(reinterpret_cast<char*>(rider) + 0x71BC) = D_002AEB68;
+        rider->Unknown6CF4 = object;
+    } else {
+        char* object = reinterpret_cast<char*>(rider) + 0x6D5C;
+        func_0010DE58(reinterpret_cast<tUnknown10DE58*>(object));
+        *reinterpret_cast<const void**>(object + 0x3D4) = D_002A86B0;
+        *reinterpret_cast<const void**>(reinterpret_cast<char*>(rider) + 0x71B8) = D_002AEB88;
+        rider->Unknown6CF4 = object;
+    }
+    char* player = static_cast<char*>(rider->Unknown6CF4);
+    char* state = player + 0x20;
+    tPlayerSlots* first = reinterpret_cast<tPlayerSlots*>(player);
+    *reinterpret_cast<cBoarder**>(state + 0x3A8) = rider;
+    *reinterpret_cast<tPlayerSlots**>(state + 0x3AC) = first;
+    *reinterpret_cast<cBoarder**>(player + 0x1C) = rider;
+    first->func_slot1();
+
+    int kind = rider->Unknown464->Unknown40;
+    if (kind == 7 || kind == 1 || kind == 5 || kind == 0xF || kind == 9 || kind == 0xD) {
+        char* second = static_cast<char*>(func_00151170(reinterpret_cast<char*>(rider) + 0x71C0,
+                                                        rider->Unknown464->Unknown40));
+        char* secondState = second + 0x20;
+        tPlayerSlots* other = reinterpret_cast<tPlayerSlots*>(second);
+        *reinterpret_cast<cBoarder**>(secondState + 0x3A8) = rider;
+        *reinterpret_cast<tPlayerSlots**>(secondState + 0x3AC) = other;
+        rider->Unknown6CF8 = other;
+        *reinterpret_cast<cBoarder**>(second + 0x1C) = rider;
+        other->func_slot1();
+    }
+}
+#endif
 
 INCLUDE_ASM("ai/boarder", func_001057D0__8cBoarder);
 #ifdef SKIP_ASM
