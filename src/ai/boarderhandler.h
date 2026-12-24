@@ -544,8 +544,15 @@ public:
 
 // Descriptive name: a control SSX Tricky's handler does not have, at 0x7E0 (control state 18 in this game's switches;
 // its functions are func_0013BDE0, func_0013BE88, func_0013CB20 and func_0013CB48). Checked: its place and size.
-struct tUnknown7E0ControlState {
-    /* 0x00 */ char Unknown00[0x30];
+struct tUnknown7E0ControlState : public cReplayRecordHeader {
+    /* 0x08 */ float Unknown08;
+    /* 0x0C */ float Unknown0C;
+    /* 0x10 */ int Unknown10;
+    /* 0x14 */ float Unknown14;
+    /* 0x18 */ int Unknown18;
+    /* 0x1C */ float Unknown1C;
+    /* 0x20 */ float Unknown20;
+    /* 0x24 */ char Unknown24[0xC];
 };
 
 class cUnknown7E0Control : virtual public cBoarder, public tUnknown7E0ControlState {
@@ -554,6 +561,7 @@ public:
     void update(const tControlCmd& cmd);
     void writeToReplayFrame(cBxReplayFrame* frame);
     void readFromReplayFrame(cBxReplayFrame* frame);
+    void func_0013CA88(float input, float rate, float& direction, tBoarderValue& value);
 };
 
 // 0x7E0 (control state 19). Size 0x10.

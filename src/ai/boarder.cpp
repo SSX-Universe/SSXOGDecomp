@@ -2518,7 +2518,7 @@ void cBoarder::func_0011DB00(t4Vector& axis, float& angle)
 #endif
 #endif
 
-INCLUDE_ASM("ai/boarder", func_0010A2C0);
+INCLUDE_ASM("ai/boarder", func_0010A2C0__8cBoarderPfT1);
 
 INCLUDE_ASM("ai/boarder", func_0010ABB0__8cBoarderi);
 #ifdef SKIP_ASM

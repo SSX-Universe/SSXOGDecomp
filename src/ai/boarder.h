@@ -99,6 +99,7 @@ public:
     virtual void func_0010DB90(); // slot 0x88: no argument
     virtual void func_0010DB88();
     virtual void func_0010DB80();
+    void func_0010A2C0(float* first, float* second); // not written
     void func_00117180();
     void func_00117190();
     bool func_0010DB30(int type);

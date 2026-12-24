@@ -3,6 +3,7 @@
 #include "ai/boarderhandler.h"
 #include "ui/overlaycolours.h"
 #include "sound/soundsys.h"
+#include "math/quat.h"
 #include "bxassert.h"
 
 #if 0 // SSX Tricky's source: does not compile against this game's headers yet
@@ -95,8 +96,24 @@ void cGateAnticipateControl::loseFocus(int next)
 INCLUDE_ASM("_Unknown/tu_0013AA78", update__18cNaturalAirControlRC11tControlCmd);
 
 INCLUDE_ASM("_Unknown/tu_0013AA78", writeToReplayFrame__18cNaturalAirControlP14cBxReplayFrame);
+#ifdef SKIP_ASM
+void cNaturalAirControl::writeToReplayFrame(cBxReplayFrame* frame)
+{
+    cNaturalAirControlState& state = *this;
+    state.StateMarker = 0xDEADBF0F;
+    state.StateSize = sizeof(cNaturalAirControlState);
+    frame->write(reinterpret_cast<const char*>(&state), sizeof(cNaturalAirControlState));
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_0013AA78", readFromReplayFrame__18cNaturalAirControlP14cBxReplayFrame);
+#ifdef SKIP_ASM
+void cNaturalAirControl::readFromReplayFrame(cBxReplayFrame* frame)
+{
+    frame->read(reinterpret_cast<char*>(static_cast<cNaturalAirControlState*>(this)), sizeof(cNaturalAirControlState));
+    ASSERT(cNaturalAirControlState::StateSize == sizeof(cNaturalAirControlState));
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_0013AA78", gainFocus__12cSpinControli);
 
@@ -176,16 +193,66 @@ void cSpinControl::readFromReplayFrame(cBxReplayFrame* frame)
 #endif
 
 INCLUDE_ASM("_Unknown/tu_0013AA78", gainFocus__18cUnknown7E0Controli);
+#ifdef SKIP_ASM
+void cUnknown7E0Control::gainFocus(int previous)
+{
+    tUnknown7E0ControlState::Unknown08 = 0.0f;
+    tUnknown7E0ControlState::Unknown10 = 1;
+    tUnknown7E0ControlState::Unknown0C = 0.0f;
+    tUnknown7E0ControlState::Unknown14 = 0.0f;
+    tUnknown7E0ControlState::Unknown18 = tUnknown7E0ControlState::Unknown08 < Unknown150 * Unknown180 || Unknown1A0.Vector.Z < tUnknown7E0ControlState::Unknown08;
+    Unknown250.clear();
+    Unknown25C.clear();
+    func_0010A2C0(&this->tUnknown7E0ControlState::Unknown20, &this->tUnknown7E0ControlState::Unknown1C);
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_0013AA78", update__18cUnknown7E0ControlRC11tControlCmd);
 
 INCLUDE_ASM("_Unknown/tu_0013AA78", func_0013C838);
 
-INCLUDE_ASM("_Unknown/tu_0013AA78", func_0013CA88);
+INCLUDE_ASM("_Unknown/tu_0013AA78", func_0013CA88__18cUnknown7E0ControlffRfR13tBoarderValue);
+#ifdef SKIP_ASM
+void cUnknown7E0Control::func_0013CA88(float input, float rate, float& direction, tBoarderValue& value)
+{
+    float current = direction;
+    if (input * current > 0.0f) {
+        value.Z = current;
+        value.Y = rate;
+    } else if (input * current < 0.0f) {
+        value.Z = 0.0f;
+        value.Y = rate;
+        direction = value.X;
+    } else if (input < 0.0f) {
+        direction = -1.0f;
+    } else if (0.0f < input) {
+        direction = 1.0f;
+    } else {
+        value.Y = 0.0f;
+        value.Z = value.X;
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_0013AA78", writeToReplayFrame__18cUnknown7E0ControlP14cBxReplayFrame);
+#ifdef SKIP_ASM
+void cUnknown7E0Control::writeToReplayFrame(cBxReplayFrame* frame)
+{
+    tUnknown7E0ControlState& state = *this;
+    state.StateMarker = 0xDEADBF1F;
+    state.StateSize = sizeof(tUnknown7E0ControlState);
+    frame->write(reinterpret_cast<const char*>(&state), sizeof(tUnknown7E0ControlState));
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_0013AA78", readFromReplayFrame__18cUnknown7E0ControlP14cBxReplayFrame);
+#ifdef SKIP_ASM
+void cUnknown7E0Control::readFromReplayFrame(cBxReplayFrame* frame)
+{
+    frame->read(reinterpret_cast<char*>(static_cast<tUnknown7E0ControlState*>(this)), sizeof(tUnknown7E0ControlState));
+    ASSERT(tUnknown7E0ControlState::StateSize == sizeof(tUnknown7E0ControlState));
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_0013AA78", func_0013CB80);
 
@@ -245,3 +312,10 @@ void cGate2BaseControl::gainFocus(int previous)
 #endif
 
 INCLUDE_ASM("_Unknown/tu_0013AA78", func_0013CBD8);
+#ifdef SKIP_ASM
+// The quaternion product, out of line (a header inline's copy).
+extern "C" tquat func_0013CBD8(const tquat& a, const tquat& b)
+{
+    return multiply(a, b);
+}
+#endif
