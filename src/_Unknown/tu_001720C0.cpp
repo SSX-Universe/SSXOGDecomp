@@ -191,8 +191,9 @@ void cFE3DModeScreen::func_00170A90()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", func_001721D8);
+INCLUDE_ASM("_Unknown/tu_001720C0", func_0016DC60__15cFE3DModeScreen);
 #ifdef SKIP_ASM
+// 97.3%: register choice
 int cFE3DModeScreen::func_0016DC60()
 {
     cFE3DScreen::func_0016DC60();

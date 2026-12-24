@@ -224,8 +224,9 @@ cFE3DStartScreen::~cFE3DStartScreen()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", func_001779F0);
+INCLUDE_ASM("_Unknown/tu_00177900", func_00170A90__16cFE3DStartScreen);
 #ifdef SKIP_ASM
+// 95.5%: register choice and order
 void cFE3DStartScreen::func_00170A90()
 {
     func_0016FF58();
@@ -2604,8 +2605,9 @@ void cFE3DCharCustScreen::func_0016CF98(int arg)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", func_0017E3C0);
+INCLUDE_ASM("_Unknown/tu_00177900", func_00170AB8__19cFE3DCharCustScreen);
 #ifdef SKIP_ASM
+// 92.6%: the layout of the returns
 int cFE3DCharCustScreen::func_00170AB8()
 {
     if (UnknownBD0 == 3) {
