@@ -12,7 +12,7 @@ INCLUDE_ASM("render/unknown295e90", func_001BE618);
 
 INCLUDE_ASM("render/unknown295e90", func_001BE688__14cUnknown295E90PviiiiPCcT1ii);
 
-INCLUDE_ASM("render/unknown295e90", func_001BE6B8);
+INCLUDE_ASM("render/unknown295e90", func_001BE6B8__14cUnknown295E90iii);
 
 INCLUDE_ASM("render/unknown295e90", func_001BE6D8__14cUnknown295E90P14tUVScrollModelP14tWorldMaterialPC15tInstanceRecordPC8t4MatrixiPC8t2Vector);
 

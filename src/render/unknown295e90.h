@@ -14,6 +14,7 @@
 struct tInstanceRecord; // object/counternode.h
 struct tUVScrollModel;  // object/railmannode.h: a world model
 struct tWorldMaterial;  // object/railmannode.h
+struct tSnowBoxData;    // visualfx/snowfall
 
 // The draw state's matrices are copied with eight ld/sd pairs, as a plain structure is, where t4Matrix's own
 // assignment copies its rows with lq/sq. Descriptive name; the animation frames' tFrameMatrix
@@ -53,6 +54,9 @@ struct SHAPE;
 struct tUnknown2913B0Mode {
     /* 0x00 */ char Name[0x94];
 };
+
+// Draws a box of snow (not split yet; a member of cUnknown2913B0).
+extern "C" void func_001E0598(class cUnknown2913B0* graphics, const tSnowBoxData& box);
 
 class cUnknown2913B0 {
 public:
@@ -155,6 +159,8 @@ public:
     // Tricky's AddTexture; returns the texture's id.
     int func_001BE688(void* pixels, int width, int height, int unknown, int bits, const char* name, void* palette,
                       int one, int type);
+    // Tricky's AddLockedFrameTexture; returns the texture's id.
+    int func_001BE6B8(int width, int height, int one);
     int func_001BE110(const t4Vector& min, const t4Vector& max); // 1 when the box is out of view; Tricky's func_001E1B10
     // Draws a world model.
     void func_001BE6D8(tUVScrollModel* model, tWorldMaterial* materials, const tInstanceRecord* inst,
@@ -199,6 +205,12 @@ public:
     void func_00218F80(int textureId, int context);
     void func_00218FA0(int value);
     void func_00218FB0(int numVertices, const tBxVertex* vertices, int unknown);
+    // visualfx/snowfall's copies of SetTexture, func_0011ED28, two more forwarders and the snow box draw.
+    void func_001C27E8(int textureId, int context);
+    void func_001C2808(int value, int value2, float f);
+    void func_001C2818(int value);
+    void func_001C2828(int value);
+    void func_001C2838(const tSnowBoxData& box);
     // Descriptive name (an inline of the original, inferred): a flat view of a rectangle.
     void setOrtho(float left, float top, float right, float bottom, float zNear, float zFar)
     {
