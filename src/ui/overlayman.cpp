@@ -294,7 +294,6 @@ void func_001A2738(const char* text, float x, float y, float width, float scale,
 
 INCLUDE_ASM("ui/overlayman", __11cOverlayMani);
 #ifdef SKIP_ASM
-// 99.2%: other registers for the warm-up file and its three textures, and one address pair in the other order
 cOverlayMan::cOverlayMan(int bucket) : cBxObjNode(bucket)
 {
     Items[0] = new ("Overlays", 0) cHUDOverlay;
@@ -328,6 +327,7 @@ cOverlayMan::cOverlayMan(int bucket) : cBxObjNode(bucket)
     Items[14] = new ("Overlays", 0) cLessonControllerOverlay;
     Items[14]->SetUnknown04(false, false);
     void* file = func_00237408("data/textures/hud.ssh", 0x10);
+    ASSERT(file);
     int numb = D_00295E90.func_001BE538(func_0023BFF0(file, "numb"), "numb", 0);
     int num2 = D_00295E90.func_001BE538(func_0023BFF0(file, "num2"), "num2", 0);
     int blay = D_00295E90.func_001BE538(func_0023BFF0(file, "blay"), "blay", 0);
