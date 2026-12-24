@@ -793,7 +793,7 @@ INCLUDE_ASM("_Unknown/tu_001493F0", func_00150EE0__14cUnknown151980);
 #ifdef SKIP_ASM
 int cUnknown151980::func_00150EE0()
 {
-    return Unknown20.func_00148998(Unknown08)->Unknown218 >> 1 & 1;
+    return Unknown20.func_00148998(Unknown08)->words()[1] >> 1 & 1;
 }
 #endif
 
@@ -814,23 +814,23 @@ extern "C" int func_00150F70(cUnknown151980* self, int kind)
     switch (kind) {
     case 1: {
         cUnknown149138* state = self->Unknown20.func_00148998(self->Unknown08);
-        return state ? (state->Unknown218 >> 3) & 1 : 1;
+        return state ? (state->words()[1] >> 3) & 1 : 1;
     }
     case 2: {
         cUnknown149138* state = self->Unknown20.func_00148998(self->Unknown08);
-        return state ? (state->Unknown218 >> 4) & 1 : 1;
+        return state ? (state->words()[1] >> 4) & 1 : 1;
     }
     case 3: {
         cUnknown149138* state = self->Unknown20.func_00148998(self->Unknown08);
-        return state ? (state->Unknown218 >> 5) & 1 : 1;
+        return state ? (state->words()[1] >> 5) & 1 : 1;
     }
     case 4: {
         cUnknown149138* state = self->Unknown20.func_00148998(self->Unknown08);
-        return state ? (state->Unknown218 >> 6) & 1 : 1;
+        return state ? (state->words()[1] >> 6) & 1 : 1;
     }
     case 7: {
         cUnknown149138* state = self->Unknown20.func_00148998(self->Unknown08);
-        return state ? (state->Unknown218 >> 1) & 1 : 1;
+        return state ? (state->words()[1] >> 1) & 1 : 1;
     }
     case 5:
     case 6:
@@ -848,23 +848,23 @@ extern "C" int func_00151070(cUnknown151980* self, int kind)
     switch (kind) {
     case 1: {
         cUnknown149138* state = self->Unknown20.func_00148998(self->Unknown08);
-        return state ? (state->Unknown214 >> 3) & 1 : 1;
+        return state ? (state->words()[0] >> 3) & 1 : 1;
     }
     case 2: {
         cUnknown149138* state = self->Unknown20.func_00148998(self->Unknown08);
-        return state ? (state->Unknown214 >> 4) & 1 : 1;
+        return state ? (state->words()[0] >> 4) & 1 : 1;
     }
     case 3: {
         cUnknown149138* state = self->Unknown20.func_00148998(self->Unknown08);
-        return state ? (state->Unknown214 >> 5) & 1 : 1;
+        return state ? (state->words()[0] >> 5) & 1 : 1;
     }
     case 4: {
         cUnknown149138* state = self->Unknown20.func_00148998(self->Unknown08);
-        return state ? (state->Unknown214 >> 6) & 1 : 1;
+        return state ? (state->words()[0] >> 6) & 1 : 1;
     }
     case 7: {
         cUnknown149138* state = self->Unknown20.func_00148998(self->Unknown08);
-        return state ? (state->Unknown214 >> 1) & 1 : 1;
+        return state ? (state->words()[0] >> 1) & 1 : 1;
     }
     case 5:
     case 6:
@@ -1122,7 +1122,7 @@ int cUnknown151980::func_00151980()
     if (state == 0) {
         return 1;
     }
-    return state->Unknown214 >> 14 & 1;
+    return state->words()[0] >> 14 & 1;
 }
 #endif
 
@@ -1134,7 +1134,7 @@ int cUnknown151980::func_001519B8()
     if (state == 0) {
         return 1;
     }
-    return state->Unknown218 >> 14 & 1;
+    return state->words()[1] >> 14 & 1;
 }
 #endif
 
@@ -1146,7 +1146,7 @@ int cUnknown151980::func_001519F0()
     if (state == 0) {
         return 1;
     }
-    return state->Unknown214 >> 13 & 1;
+    return state->words()[0] >> 13 & 1;
 }
 #endif
 
@@ -1158,7 +1158,7 @@ int cUnknown151980::func_00151A28()
     if (state == 0) {
         return 1;
     }
-    return state->Unknown218 >> 13 & 1;
+    return state->words()[1] >> 13 & 1;
 }
 #endif
 
@@ -1170,7 +1170,7 @@ int cUnknown151980::func_00151A60()
     if (state == 0) {
         return 1;
     }
-    return state->Unknown214 >> 12 & 1;
+    return state->words()[0] >> 12 & 1;
 }
 #endif
 
@@ -1182,7 +1182,7 @@ int cUnknown151980::func_00151A98()
     if (state == 0) {
         return 1;
     }
-    return state->Unknown218 >> 12 & 1;
+    return state->words()[1] >> 12 & 1;
 }
 #endif
 
@@ -1194,7 +1194,7 @@ int cUnknown151980::func_00151AD0()
     if (state == 0) {
         return 1;
     }
-    return state->Unknown214 >> 11 & 1;
+    return state->words()[0] >> 11 & 1;
 }
 #endif
 
@@ -1206,7 +1206,7 @@ int cUnknown151980::func_00151B08()
     if (state == 0) {
         return 1;
     }
-    return state->Unknown218 >> 11 & 1;
+    return state->words()[1] >> 11 & 1;
 }
 #endif
 
@@ -1218,7 +1218,7 @@ int cUnknown151980::func_00151B40()
     if (state == 0) {
         return 1;
     }
-    return state->Unknown214 >> 10 & 1;
+    return state->words()[0] >> 10 & 1;
 }
 #endif
 
@@ -1230,7 +1230,7 @@ int cUnknown151980::func_00151B78()
     if (state == 0) {
         return 1;
     }
-    return state->Unknown218 >> 10 & 1;
+    return state->words()[1] >> 10 & 1;
 }
 #endif
 
@@ -1242,7 +1242,7 @@ int cUnknown151980::func_00151BB0()
     if (state == 0) {
         return 1;
     }
-    return state->Unknown214 >> 9 & 1;
+    return state->words()[0] >> 9 & 1;
 }
 #endif
 
@@ -1254,7 +1254,7 @@ int cUnknown151980::func_00151BE8()
     if (state == 0) {
         return 1;
     }
-    return state->Unknown218 >> 9 & 1;
+    return state->words()[1] >> 9 & 1;
 }
 #endif
 
@@ -1266,7 +1266,7 @@ int cUnknown151980::func_00151C20()
     if (state == 0) {
         return 1;
     }
-    return state->Unknown214 >> 8 & 1;
+    return state->words()[0] >> 8 & 1;
 }
 #endif
 
@@ -1278,7 +1278,7 @@ int cUnknown151980::func_00151C58()
     if (state == 0) {
         return 1;
     }
-    return state->Unknown218 >> 8 & 1;
+    return state->words()[1] >> 8 & 1;
 }
 #endif
 
@@ -1290,7 +1290,7 @@ int cUnknown151980::func_00151C90()
     if (state == 0) {
         return 1;
     }
-    return (state->Unknown214 & 0x80) != 0;
+    return (state->words()[0] & 0x80) != 0;
 }
 #endif
 
@@ -1302,7 +1302,7 @@ int cUnknown151980::func_00151CC8()
     if (state == 0) {
         return 1;
     }
-    return (state->Unknown218 & 0x80) != 0;
+    return (state->words()[1] & 0x80) != 0;
 }
 #endif
 
@@ -1314,7 +1314,7 @@ int cUnknown151980::func_00151D00()
     if (state == 0) {
         return 1;
     }
-    return state->Unknown214 >> 6 & 1;
+    return state->words()[0] >> 6 & 1;
 }
 #endif
 
@@ -1326,7 +1326,7 @@ int cUnknown151980::func_00151D38()
     if (state == 0) {
         return 1;
     }
-    return state->Unknown218 >> 6 & 1;
+    return state->words()[1] >> 6 & 1;
 }
 #endif
 
@@ -1338,7 +1338,7 @@ int cUnknown151980::func_00151D70()
     if (state == 0) {
         return 1;
     }
-    return state->Unknown214 >> 5 & 1;
+    return state->words()[0] >> 5 & 1;
 }
 #endif
 
@@ -1350,7 +1350,7 @@ int cUnknown151980::func_00151DA8()
     if (state == 0) {
         return 1;
     }
-    return state->Unknown218 >> 5 & 1;
+    return state->words()[1] >> 5 & 1;
 }
 #endif
 
@@ -1362,7 +1362,7 @@ int cUnknown151980::func_00151DE0()
     if (state == 0) {
         return 1;
     }
-    return state->Unknown214 >> 4 & 1;
+    return state->words()[0] >> 4 & 1;
 }
 #endif
 
@@ -1374,7 +1374,7 @@ int cUnknown151980::func_00151E18()
     if (state == 0) {
         return 1;
     }
-    return state->Unknown218 >> 4 & 1;
+    return state->words()[1] >> 4 & 1;
 }
 #endif
 
@@ -1386,7 +1386,7 @@ int cUnknown151980::func_00151E50()
     if (state == 0) {
         return 1;
     }
-    return state->Unknown214 >> 3 & 1;
+    return state->words()[0] >> 3 & 1;
 }
 #endif
 
@@ -1398,7 +1398,7 @@ int cUnknown151980::func_00151E88()
     if (state == 0) {
         return 1;
     }
-    return state->Unknown218 >> 3 & 1;
+    return state->words()[1] >> 3 & 1;
 }
 #endif
 
@@ -1410,7 +1410,7 @@ int cUnknown151980::func_00151EC0()
     if (state == 0) {
         return 1;
     }
-    return state->Unknown214 >> 2 & 1;
+    return state->words()[0] >> 2 & 1;
 }
 #endif
 
@@ -1422,7 +1422,7 @@ int cUnknown151980::func_00151EF8()
     if (state == 0) {
         return 1;
     }
-    return state->Unknown218 >> 2 & 1;
+    return state->words()[1] >> 2 & 1;
 }
 #endif
 
@@ -1434,7 +1434,7 @@ int cUnknown151980::func_00151F30()
     if (state == 0) {
         return 1;
     }
-    return state->Unknown214 >> 1 & 1;
+    return state->words()[0] >> 1 & 1;
 }
 #endif
 
@@ -1446,7 +1446,7 @@ int cUnknown151980::func_00151F68()
     if (state == 0) {
         return 1;
     }
-    return state->Unknown218 >> 1 & 1;
+    return state->words()[1] >> 1 & 1;
 }
 #endif
 
@@ -1458,7 +1458,7 @@ int cUnknown151980::func_00151FA0()
     if (state == 0) {
         return 1;
     }
-    return state->Unknown214 & 1;
+    return state->words()[0] & 1;
 }
 #endif
 
@@ -1470,7 +1470,7 @@ int cUnknown151980::func_00151FD8()
     if (state == 0) {
         return 1;
     }
-    return state->Unknown218 & 1;
+    return state->words()[1] & 1;
 }
 #endif
 

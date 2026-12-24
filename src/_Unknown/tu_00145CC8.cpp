@@ -1015,6 +1015,13 @@ extern "C" void func_00147F08(cUnknown149138* state)
 #endif
 
 INCLUDE_ASM("_Unknown/tu_00145CC8", func_001480E0);
+#ifdef SKIP_ASM
+extern "C" void func_001480E0(cUnknownStateNode* state)
+{
+    state->unknownSlot1();
+    D_002795B8.func_001491B8(state);
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00145CC8", func_00148120);
 #ifdef SKIP_ASM
