@@ -11,6 +11,7 @@
 #include "replay/replay.h"
 #include "sound/fileparser.h"
 #include "sound/bxaudio.h"
+#include "util/debugmenu.h"
 
 // The sound library (unnamed here). By their use func_00228460 is Tricky's SNDmastervol and func_0022ABF0 its
 // SNDpitchbend.
@@ -95,7 +96,6 @@ struct tAudioUnknown2044C8 {
     /* 0x4 */ char* Unknown04;
 };
 
-extern "C" void func_0018D378(void* object);
 
 // Descriptive names: makes a string lower case.
 static inline char toLower(char c)
@@ -733,7 +733,7 @@ void cBXAudio::func_001FA0C8()
         length++;
     }
     func_00206A00(course);
-    func_0018D378(reinterpret_cast<char*>(D_002852F8.getGame()->DebugMenu) + 0x1230);
+    D_002852F8.getGame()->DebugMenu->SoundMenu.func_0018D378();
     courseNumber = reinterpret_cast<tAudioGameCourse*>(D_002852F8.getGame())->Unknown08;
     libc__strcpy_newlib_(course, func_0018ADA0(&D_002852F8.Unknown64, courseNumber));
     makeLower(course + length);

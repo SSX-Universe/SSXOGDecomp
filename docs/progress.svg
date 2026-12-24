@@ -12,23 +12,23 @@
   </style>
   <rect width="640" height="256" rx="10" class="bg"/>
   <text x="24" y="34" class="title">SSX (2000) decompilation progress</text>
-  <text x="24" y="54" class="sub">NTSC-U SLUS_200.95 · matching C++ · updated 2026-12-24</text>
+  <text x="24" y="54" class="sub">NTSC-U SLUS_200.95 · matching C++ · updated 2026-12-25</text>
   <text x="24" y="76" class="label">Code matching</text>
-  <text x="616" y="76" class="pct" text-anchor="end">20.63%</text>
+  <text x="616" y="76" class="pct" text-anchor="end">21.27%</text>
   <rect x="24" y="86" width="592" height="18" rx="4" class="track"/>
-  <rect x="24" y="86" width="122.1" height="18" rx="4" class="done"/>
-  <rect x="146.1" y="86" width="45.6" height="18" class="partial"/>
-  <text x="24" y="118" class="detail">306,024 of 1,483,352 bytes of .text match · 114,312 have C++ that differs (amber)</text>
+  <rect x="24" y="86" width="125.9" height="18" rx="4" class="done"/>
+  <rect x="149.9" y="86" width="49.6" height="18" class="partial"/>
+  <text x="24" y="118" class="detail">315,520 of 1,483,352 bytes of .text match · 124,256 have C++ that differs (amber)</text>
   <text x="24" y="136" class="label">Code split into source files</text>
-  <text x="616" y="136" class="pct" text-anchor="end">44.35%</text>
+  <text x="616" y="136" class="pct" text-anchor="end">50.60%</text>
   <rect x="24" y="146" width="592" height="18" rx="4" class="track"/>
-  <rect x="24" y="146" width="262.5" height="18" rx="4" class="done"/>
-  <rect x="286.5" y="146" width="0.0" height="18" class="partial"/>
-  <text x="24" y="178" class="detail">657,808 of 1,483,352 bytes of .text, in 106 units (libraries included in the total)</text>
+  <rect x="24" y="146" width="299.5" height="18" rx="4" class="done"/>
+  <rect x="323.5" y="146" width="0.0" height="18" class="partial"/>
+  <text x="24" y="178" class="detail">750,536 of 1,483,352 bytes of .text, in 124 units (libraries included in the total)</text>
   <text x="24" y="196" class="label">Functions of the split units</text>
-  <text x="616" y="196" class="pct" text-anchor="end">73.25%</text>
+  <text x="616" y="196" class="pct" text-anchor="end">68.38%</text>
   <rect x="24" y="206" width="592" height="18" rx="4" class="track"/>
-  <rect x="24" y="206" width="433.6" height="18" rx="4" class="done"/>
-  <rect x="457.6" y="206" width="46.5" height="18" class="partial"/>
-  <text x="24" y="238" class="detail">2,155 of 2,942 functions match · 231 have C++ that differs (amber) · 556 stubs</text>
+  <rect x="24" y="206" width="404.8" height="18" rx="4" class="done"/>
+  <rect x="428.8" y="206" width="48.2" height="18" class="partial"/>
+  <text x="24" y="238" class="detail">2,260 of 3,305 functions match · 269 have C++ that differs (amber) · 776 stubs</text>
 </svg>

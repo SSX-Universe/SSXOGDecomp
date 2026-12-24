@@ -1,0 +1,251 @@
+#include "common.h"
+#ifdef SKIP_ASM
+#include "ai/boarderhandler.h"
+#include "ui/overlaycolours.h"
+#include "sound/soundsys.h"
+#include "bxassert.h"
+
+#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+// SSX Tricky's update__17cGate2BaseControlRC11tControlCmd (_Unknown/tu_00105DC0): no function of this game is paired with it
+#ifdef SKIP_ASM
+void cGate2BaseControl::update(const tControlCmd& cmd)
+{
+    func_0011D038(cmd.CruiseCmd.Unknown3, cmd.CruiseCmd.Unknown4);
+    func_00126948(cmd.CruiseCmd.getUnknown5());
+    func_00127918(cmd.CruiseCmd.getUnknown23(), cmd.CruiseCmd.getUnknown25());
+    if (cmd.CruiseCmd.Reset || !Unknown290) {
+        Unknown304 = !cmd.CruiseCmd.Reset;
+        func_00118F10(101.46069f);
+    } else if (Unknown46C0.func_0015FDD0(0) != 0x1FD) {
+        func_0011F610(2);
+        func_0011F608(3);
+    }
+}
+#endif
+#endif
+
+#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+// SSX Tricky's gainFocus__22cGateAnticipateControli (_Unknown/tu_00105DC0): no function of this game is paired with it
+#ifdef SKIP_ASM
+void cGateAnticipateControl::gainFocus(int previous)
+{
+    HeldAtExtremeSec = 0.0f;
+    CurThrustMin = 0.0f;
+    CurThrustMax = 0.0f;
+}
+#endif
+#endif
+
+#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+// SSX Tricky's update__22cGateAnticipateControlRC11tControlCmd (_Unknown/tu_00105DC0): no function of this game is paired with it
+#ifdef SKIP_ASM
+// Rocks back and forth in the gate with the stick, and keeps the last two ends (SSX 3's cGateControl::doGateRock).
+void cGateAnticipateControl::update(const tControlCmd& cmd)
+{
+    float previous = Unknown238.X;
+    float highest = Unknown46C0.func_0015FDE0(1, 0);
+    float target;
+    if (cmd.GateCmd.getUnknown0() > 0.0f) {
+        target = highest;
+    } else if (cmd.GateCmd.getUnknown0() < 0.0f) {
+        target = 0.0f;
+    } else {
+        target = highest * 0.5f;
+    }
+    Unknown1C0 = func_0011E9D8();
+    cBoarder* rider = this;
+    float rate = (rider->Unknown464->Unknown0E[7] * 0.71808594f * (1.0f / 255.0f) + 0.4875571f) * 4.437673f;
+    float difference = EA::Math::fAbs(target - rider->Unknown238.X);
+    rider->Unknown238.RateSlide(target, rate * (difference < 0.2146618f ? 0.2146618f : difference));
+    rider->Unknown238.update();
+    float current = rider->Unknown238.X;
+    if (previous == current) {
+        HeldAtExtremeSec += 1.0f / 60.0f;
+    } else {
+        HeldAtExtremeSec = 0.0f;
+        if (previous < current) {
+            CurThrustMax = current;
+        } else {
+            CurThrustMin = current;
+        }
+    }
+}
+#endif
+#endif
+
+#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+// SSX Tricky's loseFocus__22cGateAnticipateControli (_Unknown/tu_00105DC0): no function of this game is paired with it
+#ifdef SKIP_ASM
+void cGateAnticipateControl::loseFocus(int next)
+{
+    cBoarder* rider = this;
+    rider->Unknown1C8 = 555.55554f;
+    if (rider->Unknown238.Z < 0.5f && HeldAtExtremeSec < 1.0f / 150.0f) {
+        rider->Unknown1C8 = (CurThrustMax - CurThrustMin) * 2024.8037f * (1.0f - rider->Unknown238.X) /
+            (HeldAtExtremeSec + 1.0f);
+        if (rider->Unknown1C8 < 555.55554f) {
+            rider->Unknown1C8 = 555.55554f;
+        }
+    }
+}
+#endif
+#endif
+#endif
+
+INCLUDE_ASM("_Unknown/tu_0013AA78", func_0013AA78);
+
+INCLUDE_ASM("_Unknown/tu_0013AA78", func_0013ADB8);
+
+INCLUDE_ASM("_Unknown/tu_0013AA78", func_0013ADE0);
+
+INCLUDE_ASM("_Unknown/tu_0013AA78", func_0013AE18);
+
+INCLUDE_ASM("_Unknown/tu_0013AA78", func_0013AFF8);
+
+INCLUDE_ASM("_Unknown/tu_0013AA78", func_0013B9D0);
+
+INCLUDE_ASM("_Unknown/tu_0013AA78", writeToReplayFrame__22cGateAnticipateControlP14cBxReplayFrame);
+#ifdef SKIP_ASM
+// 99.7%: 3 rows differ only in constants or offsets; the control classes and the rider in src/ai/ still have SSX
+//   Tricky's layout.
+void cGateAnticipateControl::writeToReplayFrame(cBxReplayFrame* frame)
+{
+    cGateAnticipateControlState& state = *this;
+    state.StateMarker = 0xDEADBF08;
+    state.StateSize = sizeof(cGateAnticipateControlState);
+    frame->write(reinterpret_cast<const char*>(&state), sizeof(cGateAnticipateControlState));
+}
+#endif
+
+#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+// SSX Tricky's readFromReplayFrame__22cGateAnticipateControlP14cBxReplayFrame (_Unknown/tu_00105DC0): no function of this game is paired with it
+#ifdef SKIP_ASM
+void cGateAnticipateControl::readFromReplayFrame(cBxReplayFrame* frame)
+{
+    cGateAnticipateControlState& state = *this;
+    frame->read(reinterpret_cast<char*>(&state), sizeof(cGateAnticipateControlState));
+}
+#endif
+#endif
+
+#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+// SSX Tricky's gainFocus__18cGateLaunchControli (_Unknown/tu_00105DC0): no function of this game is paired with it
+#ifdef SKIP_ASM
+void cGateLaunchControl::gainFocus(int previous)
+{
+    Unknown238.RateSlide(1.0f, (Unknown464->Unknown0E[7] * 0.71808594f * (1.0f / 255.0f) + 0.4875571f) * 4.437673f * 0.2146618f);
+}
+#endif
+#endif
+
+#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+// SSX Tricky's update__18cGateLaunchControlRC11tControlCmd (_Unknown/tu_00105DC0): no function of this game is paired with it
+#ifdef SKIP_ASM
+// 98.8%, see doc/problematic_functions.md
+void cGateLaunchControl::update(const tControlCmd& cmd)
+{
+    Unknown238.update();
+    cBoarder* rider = this;
+    if (~Unknown150 == 0.0f) {
+        if (rider->Unknown46C0.func_0015FDE0(2, 0) <= rider->Unknown238.X) {
+            cBoarder* mover = this;
+            mover->Unknown150 = mover->Unknown180 *
+                ((mover->Unknown464->Unknown0E[7] * 0.71808594f * (1.0f / 255.0f) + 0.4875571f) * mover->Unknown1C8);
+            func_0011F610(2);
+        }
+        rider = this;
+    }
+    if (rider->Unknown238.X == 1.0f) {
+        if (rider->Unknown424 != 2) {
+            rider->func_0011F610(2);
+            rider = this;
+        }
+        rider->Unknown46C0.func_0015FCF8(0x1FD, 0, 5);
+        func_0011F608(7);
+    }
+    Unknown1C0 = func_0011E9D8();
+}
+#endif
+#endif
+
+INCLUDE_ASM("_Unknown/tu_0013AA78", readFromReplayFrame__22cGateAnticipateControlP14cBxReplayFrame);
+#ifdef SKIP_ASM
+// 99.9%: 2 rows differ only in constants or offsets; the control classes and the rider in src/ai/ still have SSX
+//   Tricky's layout.
+void cGateAnticipateControl::readFromReplayFrame(cBxReplayFrame* frame)
+{
+    frame->read(reinterpret_cast<char*>(static_cast<cGateAnticipateControlState*>(this)), sizeof(cGateAnticipateControlState));
+    ASSERT(cGateAnticipateControlState::StateSize == sizeof(cGateAnticipateControlState));
+}
+#endif
+
+INCLUDE_ASM("_Unknown/tu_0013AA78", func_0013BDE0);
+
+INCLUDE_ASM("_Unknown/tu_0013AA78", func_0013BE88);
+
+INCLUDE_ASM("_Unknown/tu_0013AA78", func_0013C838);
+
+INCLUDE_ASM("_Unknown/tu_0013AA78", func_0013CA88);
+
+INCLUDE_ASM("_Unknown/tu_0013AA78", func_0013CB20);
+
+INCLUDE_ASM("_Unknown/tu_0013AA78", func_0013CB48);
+
+INCLUDE_ASM("_Unknown/tu_0013AA78", func_0013CB80);
+
+
+#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+// SSX Tricky's update__18cSitAndWaitControlRC11tControlCmd (_Unknown/tu_00105BC0): no function of this game is paired with it
+#ifdef SKIP_ASM
+void cSitAndWaitControl::update(const tControlCmd& cmd)
+{
+    cGame* game = D_00337C58->Unknown730;
+    if (game->Unknown1C->CurrentAIState == 4) {
+        if (Unknown38 >= 0) {
+            (game->Views + Unknown38)->Unknown10->func_00175DE0("RaceStarted2", 0);
+        }
+        Unknown46C0.func_0015FCF8(0x1FE, 0, 5);
+        func_0011F610(6);
+        func_0011F608(0x12);
+    }
+}
+#endif
+#endif
+
+#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+// SSX Tricky's update__20cGetupFromSitControlRC11tControlCmd (_Unknown/tu_00105BC0): no function of this game is paired with it
+#ifdef SKIP_ASM
+void cGetupFromSitControl::update(const tControlCmd& cmd)
+{
+    int id = Unknown46C0.func_0015FDD0(0);
+    if (id == 0x1FF || id == 0x221 || Unknown46C0.func_0015FF40(0)) {
+        if (id != 0x221) {
+            Unknown46C0.func_0015FCF8(0x221, 0, 5);
+        }
+        func_0011F608(3);
+        func_0011F610(2);
+        cBoarder* rider = this;
+        rider->Unknown150 += rider->Unknown180 * 416.66666f;
+    } else {
+        Unknown150 = t4Vector(0.0f, 0.0f, 0.0f, 0.0f);
+    }
+    cBoarder* rider = this;
+    rider->Unknown208.clear();
+    rider->Unknown1FC.clear();
+}
+#endif
+#endif
+
+#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+// SSX Tricky's gainFocus__17cGate2BaseControli (_Unknown/tu_00105BC0): no function of this game is paired with it
+#ifdef SKIP_ASM
+void cGate2BaseControl::gainFocus(int previous)
+{
+    if (Unknown38 >= 0) {
+        (D_00337C58->Unknown730->Views + Unknown38)->Unknown10->func_00175DE0("RaceStarted", 0);
+    }
+}
+#endif
+#endif
+
+INCLUDE_ASM("_Unknown/tu_0013AA78", func_0013CBD8);

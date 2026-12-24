@@ -191,6 +191,7 @@ public:
     bool func_001A77F8();
     void func_001A7848(int index, int arg);
     void func_001A7860(int index, int arg);
+    void func_001A32C8(int message, int player); // this game's address of the call a rider control makes
     void func_001A7878(int pad);
     void func_001A7B30();
     void func_001A7B88();

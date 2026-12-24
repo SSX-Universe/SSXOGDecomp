@@ -442,3 +442,17 @@ these first when a ported function is a near-match.
      before a call, has an `ASSERT(pointer)` in front.
 120. **To tidy**: `main/memcard.cpp` reaches `func_0019A998` (as `loadString`) and `func_0023B924` through asm-label
      aliases. It passes `func_0019A998` one argument, so that function's second `int` (`__Fii`) is in doubt.
+
+## Added from the broad phase, rigid bodies and rider motion (0x12F290-0x145CC8; 2026-12-25)
+
+121. **Units**: eighteen, all named by address (`config/ssx_us.yaml`): lesson manager 0x12F290, broad phase
+     0x131BD0, human player 0x1335A8, rigid body 0x135AC0, trick naming 0x1367F8, rider controls 0x1388D0-0x13E840,
+     motions 0x13E840-0x145CC8. The static-initialiser table at 0x277948 helped place the file boundaries.
+122. **The control and motion classes** in `src/ai/boarderhandler.h` and `boarderstate.h` are still Tricky's
+     layout, as `cBoarder` is (point 112): that blocks most of these units. Known here: `cCruiseControlState` 0x10
+     bytes, `cResetWaitControlState` 0x14; rider index 0x24, speed 0xE0, floats at 0x370 and 0x374, voice handle
+     0x6CF4; the player handler's saved state 0x890, input 0x8A0, rumble 0x8A4, replay cache 0x8A8.
+123. **Asserts seen**: `ASSERT(a != b)` alone turned a 72% index lookup into a match; an assert inside a loop
+     condition stops a load being hoisted; the broad-phase code asserts "box is in this pair" at each use, at the
+     call site. The pad rumble's float-to-int is a plain cast. Wipeout replay markers are Tricky's plus 1 too.
+124. **After merging a branch that named functions**, run `scripts/stale_placeholders.py` (point 110).

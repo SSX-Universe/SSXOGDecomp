@@ -169,7 +169,7 @@ public:
     virtual void update();
     virtual void func_0017DF00();
 
-    void func_0014B5A8();
+    void func_0012FDC8(); // Tricky's func_0014B5A8
     int func_0014D6E0();
     void func_0014D5E0(int arg);
     void func_0014D7D0();

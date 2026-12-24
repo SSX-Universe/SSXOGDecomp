@@ -5,6 +5,8 @@
 #include "bx/appman.h"
 #include "bxassert.h"
 #include "main/game.h"
+#include "object/broadphasebox.h"
+#include "main/lessonman.h"
 #include "math/vector.h"
 #include "object/objunknown346488.h"
 #include "realmem.h"
@@ -78,7 +80,6 @@ void func_001839D0(cApplication* application, int value);
 void func_0015B980(cBxCamera* camera);
 void func_0015DAC8(cBxCamera* camera);
 void func_0015C980();
-void func_0012FDC8(cLessonMan* lessons);
 void func_00156E40(tUnknown27A598* data);
 void func_001A32E0(cOverlayMan* overlays, int value);
 void func_001A32B0(cOverlayMan* overlays, int id, int value);
@@ -194,7 +195,6 @@ static inline cBoarder* getViewRider(cAI* ai, int view)
 
 extern "C" {
 // Deleting destructors in units that are not split.
-void func_00132020(cAIUnknown30* broadPhase, int flags);
 void func_001BFDD8(void* mesh, int flags);
 void func_0021B420__12cAIUnknown24(cAIUnknown24* object);
 void func_0021C648(cAIUnknown2C* object);
@@ -306,9 +306,7 @@ cGame::~cGame()
     gBucketMan.purge();
     ParticleMan = 0;
     func_00210780__9cBlockMan(&D_00298590);
-    if (Unknown30) {
-        func_00132020(Unknown30, 3);
-    }
+    delete Unknown30;
     delete reinterpret_cast<cUnknown189FD8*>(Unknown7C_);
     Unknown7C_ = 0;
     func_00222170(&D_00299CC8);
@@ -601,7 +599,7 @@ void cGame::func_00189640()
         Unknown40->reset();
     }
     if (LessonMan) {
-        func_0012FDC8(LessonMan);
+        LessonMan->func_0012FDC8();
     }
     Unknown1C->func_001114D0();
     func_00104920(Unknown14);
@@ -625,7 +623,7 @@ void cGame::func_00189730()
         Unknown40->reset();
     }
     if (LessonMan) {
-        func_0012FDC8(LessonMan);
+        LessonMan->func_0012FDC8();
     }
     Unknown1C->func_00111560();
     func_00104920(Unknown14);
