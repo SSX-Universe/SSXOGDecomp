@@ -1,15 +1,77 @@
+// Three cBxObjNode subclasses (12-slot vtables 0x2AFEA8, 0x2AFF10, 0x2AFF78) and int accessors (not a menu).
+// Evidence: vtables.
 #include "common.h"
 #ifdef SKIP_ASM
 #include "ui/overlaycolours.h"
+#include "bx/bxobjnode.h"
+// What the nodes are given.
+struct cUnknown164Target {
+    /* 0x00 */ char Unknown0[0x40];
+    /* 0x40 */ int Unknown40;
+    /* 0x44 */ char Unknown44[0x8];
+    /* 0x4C */ int Unknown4C;
+};
+// Three node classes (vtables 0x2AFF78, 0x2AFEA8 and 0x2AFF10, 12 slots).
+class cUnknown164BD0 : public cBxObjNode {
+public:
+    /* 0x0C */ cUnknown164Target* UnknownC;
+    /* 0x10 */ int Unknown10; // a countdown
+
+    cUnknown164BD0(int bucket);
+    virtual ~cUnknown164BD0();
+    virtual int func_00164C50(cUnknown164Target* target);
+    virtual void func_00164C88();
+    virtual void func_00164DA8();
+    int func_00164D80();
+};
+class cUnknown164E60 : public cUnknown164BD0 {
+public:
+    cUnknown164E60(int bucket);
+    virtual ~cUnknown164E60();
+};
+class cUnknown164F60 : public cUnknown164BD0 {
+public:
+    cUnknown164F60(int bucket);
+    virtual ~cUnknown164F60();
+};
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00164BD0", func_00164BD0);
+INCLUDE_ASM("_Unknown/tu_00164BD0", __14cUnknown164BD0i);
+#ifdef SKIP_ASM
+cUnknown164BD0::cUnknown164BD0(int bucket)
+    : cBxObjNode(bucket)
+{
+    UnknownC = 0;
+}
+#endif
 
-INCLUDE_ASM("_Unknown/tu_00164BD0", func_00164C08);
+INCLUDE_ASM("_Unknown/tu_00164BD0", _$_14cUnknown164BD0);
+#ifdef SKIP_ASM
+cUnknown164BD0::~cUnknown164BD0()
+{
+    func_00164C88();
+}
+#endif
 
-INCLUDE_ASM("_Unknown/tu_00164BD0", func_00164C50);
+INCLUDE_ASM("_Unknown/tu_00164BD0", func_00164C50__14cUnknown164BD0P17cUnknown164Target);
+#ifdef SKIP_ASM
+int cUnknown164BD0::func_00164C50(cUnknown164Target* target)
+{
+    if (!target) {
+        return 0;
+    }
+    int count = target->Unknown4C;
+    UnknownC = target;
+    target->Unknown40 |= 2;
+    Unknown10 = count;
+    if (count <= 0) {
+        Unknown10 = 100;
+    }
+    return 1;
+}
+#endif
 
-INCLUDE_ASM("_Unknown/tu_00164BD0", func_00164C88);
+INCLUDE_ASM("_Unknown/tu_00164BD0", func_00164C88__14cUnknown164BD0);
 
 INCLUDE_ASM("_Unknown/tu_00164BD0", func_00164CF0);
 
@@ -20,19 +82,53 @@ void func_00164D78()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00164BD0", func_00164D80);
+INCLUDE_ASM("_Unknown/tu_00164BD0", func_00164D80__14cUnknown164BD0);
+#ifdef SKIP_ASM
+int cUnknown164BD0::func_00164D80()
+{
+    if (--Unknown10 < 0) {
+        Unknown10 = 0;
+        return 0;
+    }
+    return 1;
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00164BD0", func_00164DA8);
 
-INCLUDE_ASM("_Unknown/tu_00164BD0", func_00164E60);
+INCLUDE_ASM("_Unknown/tu_00164BD0", __14cUnknown164E60i);
+#ifdef SKIP_ASM
+cUnknown164E60::cUnknown164E60(int bucket)
+    : cUnknown164BD0(bucket)
+{
+}
+#endif
 
-INCLUDE_ASM("_Unknown/tu_00164BD0", func_00164E98);
+INCLUDE_ASM("_Unknown/tu_00164BD0", _$_14cUnknown164E60);
+#ifdef SKIP_ASM
+cUnknown164E60::~cUnknown164E60()
+{
+    func_00164C88();
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00164BD0", func_00164EE0);
 
-INCLUDE_ASM("_Unknown/tu_00164BD0", func_00164F60);
+INCLUDE_ASM("_Unknown/tu_00164BD0", __14cUnknown164F60i);
+#ifdef SKIP_ASM
+cUnknown164F60::cUnknown164F60(int bucket)
+    : cUnknown164BD0(bucket)
+{
+}
+#endif
 
-INCLUDE_ASM("_Unknown/tu_00164BD0", func_00164F98);
+INCLUDE_ASM("_Unknown/tu_00164BD0", _$_14cUnknown164F60);
+#ifdef SKIP_ASM
+cUnknown164F60::~cUnknown164F60()
+{
+    func_00164C88();
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00164BD0", func_00164FE0);
 
