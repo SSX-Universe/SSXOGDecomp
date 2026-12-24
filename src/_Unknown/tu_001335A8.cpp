@@ -937,7 +937,7 @@ void func_00135A30()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001335A8", func_00135A38);
+INCLUDE_ASM("_Unknown/tu_001335A8", _$_19cInputParserUnknown);
 
 INCLUDE_ASM("_Unknown/tu_001335A8", func_00135A58__FPv);
 #ifdef SKIP_ASM

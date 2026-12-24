@@ -139,11 +139,18 @@ int CamRegion::func_00163C68(tCamTarget* targets, tCamTarget* others, int kind)
 
 INCLUDE_ASM("_Unknown/tu_00163428", _GLOBAL_$I$__9CamRegionPCcPPvT2);
 
-INCLUDE_ASM("_Unknown/tu_00163428", func_00163D70);
+INCLUDE_ASM("_Unknown/tu_00163428", _$_9CamRegion);
 
 INCLUDE_ASM("_Unknown/tu_00163428", func_00163D78);
 
 INCLUDE_ASM("_Unknown/tu_00163428", func_00163DA0);
+#ifdef SKIP_ASM
+// This file's out-of-line copy of the dot product of two vectors.
+extern "C" float func_00163DA0(const float* a, const float* b)
+{
+    return a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00163428", func_00163DD0__FPv);
 #ifdef SKIP_ASM

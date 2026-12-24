@@ -276,6 +276,13 @@ INCLUDE_ASM("_Unknown/tu_001624B8", func_00163368);
 
 
 INCLUDE_ASM("_Unknown/tu_001624B8", func_00163390);
+#ifdef SKIP_ASM
+// This file's out-of-line copy of the dot product of two vectors.
+extern "C" float func_00163390(const float* a, const float* b)
+{
+    return a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001624B8", func_001633C0__FPv);
 #ifdef SKIP_ASM

@@ -400,6 +400,12 @@ INCLUDE_ASM("camera/camcontrol", func_001600E0);
 INCLUDE_ASM("camera/camcontrol", func_001600E8);
 
 INCLUDE_ASM("camera/camcontrol", func_00160110);
+#ifdef SKIP_ASM
+void func_00160110(void** file)
+{
+    delete static_cast<char*>(*file);
+}
+#endif
 
 INCLUDE_ASM("camera/camcontrol", func_00160118__FPv);
 #ifdef SKIP_ASM

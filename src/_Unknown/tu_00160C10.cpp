@@ -25,7 +25,7 @@ CamDirector::CamDirector(const char* name, void** file, void** fallback)
 
 INCLUDE_ASM("_Unknown/tu_00160C10", _GLOBAL_$I$__11CamDirectorPCcPPvT2);
 
-INCLUDE_ASM("_Unknown/tu_00160C10", func_00160CA8);
+INCLUDE_ASM("_Unknown/tu_00160C10", _$_11CamDirector);
 
 INCLUDE_ASM("_Unknown/tu_00160C10", func_00160CB0);
 

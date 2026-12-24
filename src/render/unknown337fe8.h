@@ -14,7 +14,7 @@ class cUnknown337FE8 {
 public:
     cUnknown337FE8(); // white
     void func_00182040(float r, float g, float b); // the colour, with an alpha of 1
-    void func_00168720(const tRGB& colour) { func_00182040(colour.R, colour.G, colour.B); }
+    void func_00168720(const tRGB& colour); // _Unknown/tu_00165A10
     void func_00177900(float a, float r, float g, float b);
     // Descriptive name: sets the colour from its channels. Retail stores a 0.0f channel from a float register
     // (func_001D22C8__12cSaveOverlay); a plain assignment of 0.0f stores $zero.
