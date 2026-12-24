@@ -5,6 +5,7 @@
 #include "sound/bxaudio.h"
 #include "ui/overlaycolours.h"
 #include "bxassert.h"
+#include "ai/riderplayer.h"
 
 extern float D_0031D304;
 void func_00250C10(float angle, float* sine, float* cosine);
@@ -35,18 +36,16 @@ float cGroundMotion::getSnowForce(const tAIUnknown24* surface, float depth, floa
 {
     float force;
     if (depth > 0.0f) {
-        force = -(surface->Unknown00 / D_0031D304) * depth;
+        force = -(surface->Unknown00 / 30.0f) * depth;
         if (depthSpeed > 0.0f) {
-            force += -surface->Unknown24 * depthSpeed;
+            force += -surface->Unknown20 * depthSpeed;
         }
     } else if (depth > -Unknown294) {
         force = -surface->Unknown00 * depth / Unknown294;
-        force += -surface->Unknown24 * depthSpeed;
+        force += -surface->Unknown20 * depthSpeed;
     } else {
-        float lowest = -Unknown298;
-        lowest = lowest < depth ? depth : lowest;
-        force = surface->Unknown00 * (1.0f - (lowest + Unknown294) * 2.0f / (Unknown298 - Unknown294));
-        force += -surface->Unknown24 * depthSpeed;
+        float lowest = -Unknown298 < depth ? depth : -Unknown298;        force = surface->Unknown00 * (1.0f - (lowest + Unknown294) * 2.0f / (Unknown298 - Unknown294));
+        force += -surface->Unknown20 * depthSpeed;
     }
     return force;
 }
@@ -62,75 +61,74 @@ static inline float least(float a, float b)
 #endif
 
 INCLUDE_ASM("_Unknown/tu_0013F678", getBoostForce__13cGroundMotionPC12tAIUnknown24);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// 99.9%, see doc/problematic_functions.md
-// The forward push from boosting and from the surface's own boost, weaker when the rider faces away from the path.
+#ifdef SKIP_ASM
+// 86.8%: retail subtracts the angle wrap in other registers and lays the two minimum tests out the other way.
+// The push of the rider's boost and of his carving, towards the speed the surface lets him reach.
 float cGroundMotion::getBoostForce(const tAIUnknown24* surface)
 {
-    if (Unknown1FC.X > 0.0f) {
+    if (Unknown1FC.X > 0.0f || Unknown428 == 0xB || Unknown428 == 0xC) {
         return 0.0f;
     }
-    float force = 0.0f;
-    float angle = EA::Math::fAbs(minradian(Unknown1B0 - Unknown370));
-    float pathFactor = (1.0471976f - angle) / 0.5235988f;
-    pathFactor = least(pathFactor, 1.0f);
-    float boost = Unknown130;
+    if (Unknown150 * Unknown180 < 0.0f) {
+        return 0.0f;
+    }
+    float boost = 0.0f;
+    float angle = Unknown1B0 - Unknown370;
+    float aim = (1.0471976f - EA::Math::fAbs(angle - EA::Math::fFloor(angle * 0.15915494f + 0.5f) * 6.2831855f)) / 0.52359879f;
+    aim = aim < 1.0f ? aim : 1.0f;
+    float drive = Unknown130;
     if (Unknown134 > 0.0f) {
-        float minimum = pathFactor * 5.5f;
-        if (boost < minimum) {
-            boost = minimum;
+        float least = aim * 5.5f;
+        drive = drive < least ? least : drive;
+    }
+    if (drive > 0.0f) {
+        float turn = 0.08823055f - EA::Math::fAbs(Unknown214.X);
+        if (turn > 0.0f) {
+            drive *= turn;
+            boost += drive *
+                     (Unknown320.Vector.Z < 0.0f ? 2300.334f : Unknown320.Vector.Z * 1053.4484f + 2300.334f);
         }
     }
-    if (boost > 0.0f) {
-        float edge = 0.07983315f - EA::Math::fAbs(Unknown214.X);
-        if (edge > 0.0f) {
-            force += boost * edge *
-                     (Unknown320.Vector.Z < 0.0f ? 2350.3096f : Unknown320.Vector.Z * 1053.4484f + 2350.3096f);
+    float room = surface->Unknown28 * 27.777777f - Unknown160;
+    room = room < 1111.1111f ? room : 1111.1111f;
+    if (room > 0.0f) {
+        float push = 0.0f;
+        float carve = Unknown464->Unknown0E[0] * 0.27690744f * (1.0f / 255.0f) + 0.7380923f;
+        float board = push;
+        if (0.0f <= aim) {
+            board = aim * carve * room + push;
         }
+        if (reinterpret_cast<cUnknown151980*>(Unknown6CF4)->Unknown08 == 0x50) {
+            push += carve * 0.2f * room;
+        }
+        boost += push < board ? board : push;
     }
-    float accel = surface->Unknown2C * 27.777777f - ~Unknown150;
-    accel = least(accel, 1111.1111f);
-    if (accel > 0.0f) {
-        float attribute = Unknown420 == 2 ? Unknown464->Unknown0E[0] * 0.3049984f * (1.0f / 255.0f) + 1.2049915f
-                                          : Unknown464->Unknown0E[0] * 0.27690744f * (1.0f / 255.0f) + 0.7380923f;
-        float along = 0.0f;
-        float start = 0.0f;
-        if (pathFactor >= 0.0f) {
-            along += pathFactor * attribute * accel;
-        }
-        if (Unknown46C0.func_001512F0(0) == 0x221) {
-            start += attribute * 0.2f * accel;
-        }
-        force += start < along ? along : start;
-    }
-    return surface->Unknown30 * force;
+    return surface->Unknown2C * boost;
 }
 #endif
 
 INCLUDE_ASM("_Unknown/tu_0013F678", getSlipForce__13cGroundMotionPC12tAIUnknown24ff);
 #ifdef SKIP_ASM
-// 60.0%: 1 row differs only in constants or offsets, 36 rows differ in registers, 12 rows differ in symbols, 37
-//   rows differ in code (452 bytes for 400); not yet worked over with this game's layouts.
 // The friction against slipping at slipSpeed.
 float cGroundMotion::getSlipForce(const tAIUnknown24* surface, float slipSpeed, float grip)
 {
     grip = grip < 1.0f ? 1.0f : grip;
     float speed = EA::Math::fAbs(slipSpeed) * 0.001f;
     float fast = Unknown464->Unknown0E[11] * -0.29035342f * (1.0f / 255.0f) + 1.2848105f;
+    float slow = Unknown464->Unknown0E[0] * -0.30845523f * (1.0f / 255.0f) + 1.0649822f;
     float brake = Unknown464->Unknown0E[3] * 0.9181778f * (1.0f / 255.0f) + 0.6150995f;
-    float slow = Unknown420 == 2 ? Unknown464->Unknown0E[0] * -0.30197912f * (1.0f / 255.0f) + 0.70764244f
-                                 : Unknown464->Unknown0E[0] * -0.30845523f * (1.0f / 255.0f) + 1.0649822f;
-    if (Unknown1B4 != Unknown464->Unknown40 && Unknown420 != 1) {
+    // The entry's word at 0x28 (which foot is forward) is Unknown20[2] in main/gamedata.h.
+    if (Unknown1B4 != *reinterpret_cast<const int*>(&Unknown464->Unknown20[2]) && Unknown420 != 1) {
         float scale = Unknown420 == 0 ? 0.84998363f : 0.69987833f;
         fast *= scale;
         slow *= scale;
         brake *= scale;
     }
-    float c = grip * surface->Unknown0C * fast;
-    float b = grip * surface->Unknown08;
+    float braking = (Unknown130 + 1.0f) * 1.7513076f * Unknown1FC.X * Unknown1FC.X * brake;
     float a = grip * surface->Unknown04 * slow;
-    float braking = (Unknown130 * 1.2153687f + 1.0f) * 1.7513076f * Unknown1FC.X * Unknown1FC.X * brake;
+    float c = grip * surface->Unknown0C * fast;
     float crouch = (1.0f - Unknown208.X) * 0.10572864f;
+    float b = grip * surface->Unknown08;
     float powder = 1.0f;
     if (Unknown290 == 3 || Unknown290 == 4) {
         powder = 0.5f - Unknown1BC / Unknown298;
@@ -141,8 +139,6 @@ float cGroundMotion::getSlipForce(const tAIUnknown24* surface, float slipSpeed, 
 
 INCLUDE_ASM("_Unknown/tu_0013F678", getDigForce__13cGroundMotionPC12tAIUnknown24fff);
 #ifdef SKIP_ASM
-// 93.5%: 2 rows differ only in constants or offsets, 9 rows differ in registers, 16 rows differ in symbols, 5 rows
-//   differ in code; not yet worked over with this game's layouts.
 // The sideways push of a dug-in edge, by the forward speed and the lean.
 float cGroundMotion::getDigForce(const tAIUnknown24* surface, float speed, float slipSpeed, float lean)
 {
@@ -158,12 +154,12 @@ float cGroundMotion::getDigForce(const tAIUnknown24* surface, float speed, float
     speed *= edge < 1.0f ? 1.0f : edge;
     float attribute = Unknown464->Unknown0E[5] * 1.1412175f * (1.0f / 255.0f) + 0.001f;
     speed *= -surface->Unknown10;
-    if (Unknown1B4 != Unknown464->Unknown40 && Unknown420 != 1) {
+    if (Unknown1B4 != *reinterpret_cast<const int*>(&Unknown464->Unknown20[2]) && Unknown420 != 1) {
         attribute *= Unknown420 == 0 ? 0.84998363f : 0.69987833f;
     }
     speed *= attribute;
     if (Unknown130 > 0.0f) {
-        speed *= 1.0f / (Unknown130 * 3.4999945f + 1.0f);
+        speed *= 1.0f / (Unknown130 * 0.0f + 1.0f);
     }
     return speed;
 }
