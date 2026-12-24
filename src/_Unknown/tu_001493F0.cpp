@@ -9,8 +9,24 @@
 class cUnknown1EAC20Base;
 
 // The member of tUnknown1EAC20 the state changes call (defined in an unsplit unit).
+class tUnknown1EAAF0 {
+public:
+    void func_001EAAF0();
+};
+
+// What a state's two handlers are (descriptive names).
+class tUnknownStateHandler {
+public:
+    virtual void update(cUnknown149138* state);
+};
+class tUnknownStateEnd {
+public:
+    virtual int next(cUnknown149138* state, cUnknown148998* list, int clip);
+};
+
 class tUnknown1EAC20 {
 public:
+    bool func_001EAC78();
     cUnknown149138* func_001EAC38(int index);
     void func_001EACB0(tUnknown1EAC20* other);
     void func_001EACF8();
@@ -178,6 +194,8 @@ struct tUnknownStartRow {
 extern tUnknownStartRow D_0027A528[];
 extern int D_002AEC68[3]; // what a clip's description starts as
 extern int D_002AD6C0[];
+extern int D_002AD6D0[][3];
+extern int D_002AD6E8[][2];
 extern int D_002AD700[];
 extern unsigned short D_00279920[][3];
 extern "C" void MEM_copy(void* dest, const void* src, unsigned int size);
@@ -188,6 +206,7 @@ extern "C" void func_001487C8(void* states, cBxReplayFrame* frame);
 extern "C" void func_00148848(void* states, cBxReplayFrame* frame);
 int func_00149E40(int a, int b, int c, int d, int e, int f, int g);
 unsigned int func_002109E0(); // a random number
+extern "C" void func_0014CB38(cUnknown151980* self);
 #endif
 
 INCLUDE_ASM("_Unknown/tu_001493F0", func_001493F0__Fiiiiiii);
@@ -213,6 +232,26 @@ int func_00149868(int a, int b, int c, int d, int e, int f, int g)
 #endif
 
 INCLUDE_ASM("_Unknown/tu_001493F0", func_001498D8);
+#ifdef SKIP_ASM
+extern "C" int func_001498D8(int a, cUnknown149138* state, cUnknown148998* list, int d, int e, int f, int g)
+{
+    float frame = 0.0f;
+    cUnknown149138* current = list->func_00148998(0);
+    if (current) {
+        frame = current->Unknown1E8[0];
+        reinterpret_cast<tUnknown1EAC20*>(list)->func_001EACB0(reinterpret_cast<tUnknown1EAC20*>(current));
+    }
+    func_001493F0(a, reinterpret_cast<int>(state), reinterpret_cast<int>(list), d, e, f, g);
+    func_001478C8(state, 0, 0x3A);
+    state->Unknown1E4 = 1;
+    if (frame < 0.0f) {
+        state->Unknown1E8[0] = 0.0f;
+    } else {
+        state->Unknown1E8[0] = frame;
+    }
+    return func_00149630(a, reinterpret_cast<int>(state), reinterpret_cast<int>(list), d, g, 1);
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001493F0", func_001499E0);
 #ifdef SKIP_ASM
@@ -228,8 +267,39 @@ extern "C" int func_001499E0(int a, cUnknown149138* state, int c, int d, int e, 
 #endif
 
 INCLUDE_ASM("_Unknown/tu_001493F0", func_00149A90);
+#ifdef SKIP_ASM
+// 98.41%: register choice only
+extern "C" int func_00149A90(int a, cUnknown149138* state, int c, int d, int e, int f, int g)
+{
+    func_001493F0(a, reinterpret_cast<int>(state), c, d, e, f, g);
+    int choice = func_002109E0() % 2;
+    state->Unknown21C = choice;
+    if (d == 0x3C) {
+        func_001478C8(state, 0, D_002AD6D0[choice][0]);
+    } else if (d == 0x3D) {
+        func_001478C8(state, 0, D_002AD6D0[choice][1]);
+    } else {
+        func_001478C8(state, 0, D_002AD6D0[choice][2]);
+    }
+    return func_00149630(a, reinterpret_cast<int>(state), c, d, g, 1);
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001493F0", func_00149B98);
+#ifdef SKIP_ASM
+extern "C" int func_00149B98(int a, cUnknown149138* state, int c, int d, int e, int f, int g)
+{
+    func_001493F0(a, reinterpret_cast<int>(state), c, d, e, f, g);
+    int choice = func_002109E0() % 3;
+    state->Unknown21C = choice;
+    if (d == 0x3A) {
+        func_001478C8(state, 0, D_002AD6E8[choice][0]);
+    } else {
+        func_001478C8(state, 0, D_002AD6E8[choice][1]);
+    }
+    return func_00149630(a, reinterpret_cast<int>(state), c, d, g, 1);
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001493F0", func_00149C78);
 #ifdef SKIP_ASM
@@ -499,13 +569,14 @@ extern "C" int func_0014BD68(void* self, cUnknown149138* state, tUnknown1EAC20* 
 
 INCLUDE_ASM("_Unknown/tu_001493F0", func_0014BE28__FPvP14cUnknown149138P14tUnknown1EAC20);
 #ifdef SKIP_ASM
-// 68.7%: retail branches to choose the sound and keeps the state in $a1; ours uses a conditional move
 int func_0014BE28(void* self, cUnknown149138* state, tUnknown1EAC20* from)
 {
     tUnknownRiderView* rider = reinterpret_cast<tUnknownRiderView*>(state->Unknown220);
     from->func_001EACB0(reinterpret_cast<tUnknown1EAC20*>(state));
-    int sound = *reinterpret_cast<int*>(reinterpret_cast<char*>(rider) + 0x344) == 2 ? 0x37 : 0x34;
-    return func_0014CD18(rider->Voice, sound, 0, 5);
+    if (*reinterpret_cast<int*>(reinterpret_cast<char*>(rider) + 0x344) == 2) {
+        return func_0014CD18(rider->Voice, 0x37, 0, 5);
+    }
+    return func_0014CD18(rider->Voice, 0x34, 0, 5);
 }
 #endif
 
@@ -582,8 +653,60 @@ extern "C" cUnknown149138* func_0014BFE0(cUnknown151980* self)
 #endif
 
 INCLUDE_ASM("_Unknown/tu_001493F0", func_0014C020);
+#ifdef SKIP_ASM
+extern "C" void func_0014C020(cUnknown151980* self, float delta)
+{
+    cUnknown148998* list = &self->Unknown20;
+    if (reinterpret_cast<tUnknown1EAC20*>(list)->func_001EAC78()) {
+        cUnknown149138* end = self->Unknown20.end();
+        for (cUnknown149138* state = list->Head; state != end; state = state->Next) {
+            if (state->Unknown200) {
+                tUnknownStateHandler* handler = reinterpret_cast<tUnknownStateHandler*>(state->Unknown238);
+                if (handler) {
+                    handler->update(state);
+                }
+            } else {
+                func_00148120(state, delta);
+            }
+            reinterpret_cast<tUnknown1EAAF0*>(state)->func_001EAAF0();
+        }
+        func_0014CB38(self);
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001493F0", func_0014C0F0);
+#ifdef SKIP_ASM
+// 84.29%: the constant 0x1A6 is hoisted out of the loop, which retail does not do
+extern "C" void func_0014C0F0(cUnknown151980* self)
+{
+    cUnknown148998* list = &self->Unknown20;
+    if (reinterpret_cast<tUnknown1EAC20*>(list)->func_001EAC78()) {
+        cUnknown149138* found[10];
+        int count = 0;
+        cUnknown149138* end = self->Unknown20.end();
+        for (cUnknown149138* state = list->Head; state != end; state = state->Next) {
+            if (*reinterpret_cast<int*>(reinterpret_cast<char*>(state) + 0x24)) {
+                found[count++] = state;
+            }
+        }
+        for (int i = 0; i < count; i++) {
+            cUnknown149138* state = found[i];
+            if (state->Unknown210) {
+                tUnknownStateEnd* handler = reinterpret_cast<tUnknownStateEnd*>(state->Unknown23C);
+                if (handler) {
+                    self->Unknown08 = handler->next(state, &self->Unknown20, self->Unknown08);
+                } else {
+                    self->Unknown08 = 0x1A6;
+                }
+            } else {
+                reinterpret_cast<tUnknown1EAC20*>(&self->Unknown20)
+                    ->func_001EACB0(reinterpret_cast<tUnknown1EAC20*>(state));
+            }
+        }
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001493F0", func_0014C1D0);
 
@@ -613,15 +736,17 @@ cUnknown149138* func_00150440(cUnknown151980* self, int id)
 
 INCLUDE_ASM("_Unknown/tu_001493F0", func_00150460__FP14cUnknown151980);
 #ifdef SKIP_ASM
-int func_00150460(cUnknown151980* self)
+void func_00150460(cUnknown151980* self)
 {
     switch (*reinterpret_cast<int*>(self->Unknown1C + 0x16C)) {
-    case 3:
-        return func_0014CD18(reinterpret_cast<int>(self), 0xAE, 0, 5);
     case 4:
-        return func_0014CD18(reinterpret_cast<int>(self), 0xAF, 0, 5);
+        func_0014CD18(reinterpret_cast<int>(self), 0xAF, 0, 5);
+        break;
+    case 3:
+        func_0014CD18(reinterpret_cast<int>(self), 0xAE, 0, 5);
+        break;
     default:
-        return func_0014CD18(reinterpret_cast<int>(self), 0x52, 0, 5);
+        func_0014CD18(reinterpret_cast<int>(self), 0x52, 0, 5);
     }
 }
 #endif
@@ -636,14 +761,15 @@ INCLUDE_ASM("_Unknown/tu_001493F0", func_00150C60);
 
 INCLUDE_ASM("_Unknown/tu_001493F0", func_00150E28__14cUnknown151980);
 #ifdef SKIP_ASM
+// 91.25%: the last two zero stores are in the other order
 void cUnknown151980::func_00150E28()
 {
     reinterpret_cast<tUnknown1EAC20*>(&Unknown20)->func_001EACF8();
     Unknown08 = 0x1A6;
     Unknown10 = 1.0f;
     Unknown14 = -1;
-    Unknown18 = 0;
     Unknown0C = 0;
+    Unknown18 = 0;
 }
 #endif
 
@@ -681,8 +807,72 @@ int cUnknown151980::func_00150F10()
 #endif
 
 INCLUDE_ASM("_Unknown/tu_001493F0", func_00150F70);
+#ifdef SKIP_ASM
+// 92.66%: only the first case's branch is laid out the other way round
+extern "C" int func_00150F70(cUnknown151980* self, int kind)
+{
+    switch (kind) {
+    case 1: {
+        cUnknown149138* state = self->Unknown20.func_00148998(self->Unknown08);
+        return state ? (state->Unknown218 >> 3) & 1 : 1;
+    }
+    case 2: {
+        cUnknown149138* state = self->Unknown20.func_00148998(self->Unknown08);
+        return state ? (state->Unknown218 >> 4) & 1 : 1;
+    }
+    case 3: {
+        cUnknown149138* state = self->Unknown20.func_00148998(self->Unknown08);
+        return state ? (state->Unknown218 >> 5) & 1 : 1;
+    }
+    case 4: {
+        cUnknown149138* state = self->Unknown20.func_00148998(self->Unknown08);
+        return state ? (state->Unknown218 >> 6) & 1 : 1;
+    }
+    case 7: {
+        cUnknown149138* state = self->Unknown20.func_00148998(self->Unknown08);
+        return state ? (state->Unknown218 >> 1) & 1 : 1;
+    }
+    case 5:
+    case 6:
+        return 0;
+    }
+    return 0;
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001493F0", func_00151070);
+#ifdef SKIP_ASM
+// 92.66%: as func_00150F70
+extern "C" int func_00151070(cUnknown151980* self, int kind)
+{
+    switch (kind) {
+    case 1: {
+        cUnknown149138* state = self->Unknown20.func_00148998(self->Unknown08);
+        return state ? (state->Unknown214 >> 3) & 1 : 1;
+    }
+    case 2: {
+        cUnknown149138* state = self->Unknown20.func_00148998(self->Unknown08);
+        return state ? (state->Unknown214 >> 4) & 1 : 1;
+    }
+    case 3: {
+        cUnknown149138* state = self->Unknown20.func_00148998(self->Unknown08);
+        return state ? (state->Unknown214 >> 5) & 1 : 1;
+    }
+    case 4: {
+        cUnknown149138* state = self->Unknown20.func_00148998(self->Unknown08);
+        return state ? (state->Unknown214 >> 6) & 1 : 1;
+    }
+    case 7: {
+        cUnknown149138* state = self->Unknown20.func_00148998(self->Unknown08);
+        return state ? (state->Unknown214 >> 1) & 1 : 1;
+    }
+    case 5:
+    case 6:
+        return 0;
+    }
+    return 0;
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001493F0", func_00151170);
 
@@ -1442,6 +1632,7 @@ bool cUnknown151980::func_00152308()
 
 INCLUDE_ASM("_Unknown/tu_001493F0", func_00152330__14cUnknown151980);
 #ifdef SKIP_ASM
+// 91.15%: as func_00150E28
 void cUnknown151980::func_00152330()
 {
     reinterpret_cast<tUnknown1EAC20*>(&Unknown20)->func_001EACF8();
