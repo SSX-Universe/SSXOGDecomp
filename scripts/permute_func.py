@@ -7,6 +7,10 @@
     scripts/permute_func.py <unit> <symbol> --at "inline cFoo::cFoo" change that function instead
     scripts/permute_func.py <unit> <symbol> --file variants.cpp     hand-written alternatives instead
 
+The mutators that have found matches: assert (an invisible assertion, most often at the end of the function or on
+`this` or a member just before a call), args (a call's argument, often a comparison or a value computed by another
+call, bound to a local first), compound, swap/move (stores), inline and extract (a local against the expression).
+
 A variants file holds the whole C++ of the function's `#ifdef SKIP_ASM` block, with alternatives written as
 `@{ first @| second @}` (nesting allowed); every combination is compiled (first 2000).
 
@@ -49,7 +53,7 @@ def find_block(text, symbol):
     m = re.search(r'^INCLUDE_ASM\("[^"]*",\s*%s\s*[,)][^\n]*\n' % re.escape(symbol), text, re.M)
     if not m:
         sys.exit("no INCLUDE_ASM line for " + symbol)
-    o = re.compile(r"\s*#ifdef SKIP_ASM[^\n]*\n").match(text, m.end())
+    o = re.compile(r"(?:\s|//[^\n]*\n)*#ifdef SKIP_ASM[^\n]*\n").match(text, m.end())
     if not o:
         sys.exit("no #ifdef SKIP_ASM block right after the INCLUDE_ASM of " + symbol)
     depth = 1
@@ -472,7 +476,104 @@ def mut_expr(f, body):
             yield "declare %s first" % m.group(2), edit(body, p, fn2)
 
 
-MUTATORS = {"swap": mut_swap, "move": mut_move, "assert": mut_assert, "inline": mut_inline,
+def calls_in(text):
+    """(start, end, [(a, b) argument spans]) of every call in a statement."""
+    for m in re.finditer(r"(?<![\w])([A-Za-z_][\w:]*)\(", text):
+        if m.group(1) in ("if", "while", "for", "switch", "sizeof", "static_cast", "reinterpret_cast", "return"):
+            continue
+        o = m.end() - 1
+        try:
+            end = match_close(text, o)
+        except (ValueError, IndexError):
+            continue
+        spans, i, a = [], o + 1, o + 1
+        while i < end - 1:
+            if text[i] in "([{":
+                i = match_close(text, i)
+                continue
+            if text[i] == ",":
+                spans.append((a, i))
+                a = i + 1
+            i += 1
+        spans.append((a, end - 1))
+        yield m.start(), end, spans
+
+
+def mut_args(f, body):
+    """A call's argument in a local bound just before the statement: changes what is computed before what (an address
+    or a comparison computed before a nested call is otherwise held in a saved register)."""
+    for p, i, st in all_stmts(body):
+        if st.kind not in ("simple", "if") or not st.head:
+            continue
+        if any(s.kind == "label" for s in get(body, p)) and DECL.match(st.head):
+            continue
+        for _, _, spans in calls_in(st.head):
+            for a, b in spans:
+                arg = st.head[a:b].strip()
+                if re.match(r"^&?[\w.>\-]*$", arg):
+                    continue
+                new = st.head[:a] + (" tmp" if st.head[a] == " " else "tmp") + st.head[b:]
+
+                def fn(x, i=i, new=new, arg=arg):
+                    x[i:i + 1] = [S("simple", "__typeof__(%s) tmp = %s;" % (arg, arg)), S(x[i].kind, new, x[i].bodies)]
+                    if any(s.kind == "label" for s in x):
+                        x[i:i + 2] = [S("block", "", [x[i:i + 2]])]
+                    return x
+                yield "local for argument %s" % arg[:50], edit(body, p, fn)
+
+
+def mut_cond(f, body):
+    """A test's value in a bool local first: `if (x == 1)` as `bool tmp = x == 1; if (tmp)`."""
+    for p, i, st in all_stmts(body):
+        if st.kind != "if" or st.head == "tmp" or any(s.kind == "label" for s in get(body, p)):
+            continue
+        m = re.match(r"^([\w.>\-\[\]()]+) (==|!=|<|>|<=|>=) ([\w.>\-]+)$", st.head)
+        if not m:
+            continue
+
+        def fn(x, i=i):
+            x[i:i + 1] = [S("simple", "bool tmp = %s;" % x[i].head), S("if", "tmp", x[i].bodies)]
+            return x
+        yield "bool local for if (%s)" % st.head[:40], edit(body, p, fn)
+
+
+def mut_compound(f, body):
+    """`x = (x + a) * k;` as two compound assignments, `x = x + a;` as one, and back; a ternary argument as two
+    calls in an if."""
+    for p, i, st in all_stmts(body):
+        if st.kind != "simple":
+            continue
+
+        def put(new, i=i, p=p):
+            def fn(x):
+                x[i:i + 1] = [S("simple", t) for t in new]
+                return x
+            return edit(body, p, fn)
+        m = re.match(r"^([\w.>\-\[\]]+) = \((.*)\) ([*/+\-]) ([\w.]+);$", st.head)
+        if m:
+            v, inner, op, k = m.groups()
+            for pat in (r"^%s ([+\-*/]) (.*)$" % re.escape(v), r"^(.*) ([+*]) %s$" % re.escape(v)):
+                q = re.match(pat, inner)
+                if q:
+                    o, rest = (q.group(1), q.group(2)) if pat.startswith("^" + re.escape(v)) else (q.group(2), q.group(1))
+                    yield "split compound %s" % v, put(["%s %s= %s;" % (v, o, rest), "%s %s= %s;" % (v, op, k)])
+                    yield "split compound, assign %s" % v, put(["%s %s= %s;" % (v, o, rest), "%s = %s %s %s;" % (v, v, op, k)])
+        m = re.match(r"^([\w.>\-\[\]]+) ([+\-*/])= (.*);$", st.head)
+        if m:
+            yield "expand %s=" % m.group(2), put(["%s = %s %s (%s);" % (m.group(1), m.group(1), m.group(2), m.group(3))])
+        m = re.match(r"^([\w.>\-\[\]]+) = \1 ([+\-*/]) (.*);$", st.head)
+        if m:
+            yield "compound %s" % m.group(1), put(["%s %s= %s;" % m.groups()])
+        m = re.match(r"^(.*)\(([^?()]*(?:\([^()]*\))?[^?()]*) \? ([^:?()]+) : ([^:?()]+)\);$", st.head)
+        if m and "=" not in m.group(1):
+            def fn(x, i=i, m=m):
+                x[i] = S("if", m.group(2), [[S("simple", "%s(%s);" % (m.group(1), m.group(3)))],
+                                             [S("simple", "%s(%s);" % (m.group(1), m.group(4)))]])
+                return x
+            yield "if for ternary argument %s" % st.head[:40], edit(body, p, fn)
+
+
+MUTATORS = {"cond": mut_cond, "args": mut_args, "compound": mut_compound, "swap": mut_swap, "move": mut_move, "assert": mut_assert, "inline": mut_inline,
             "extract": mut_extract, "if": mut_if, "loop": mut_loop, "expr": mut_expr}
 
 
