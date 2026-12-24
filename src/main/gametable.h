@@ -16,6 +16,12 @@ public:
 };
 
 // The sub-object at 0x1648 (SSX Tricky's tAIUnknown320C; defined in _Unknown/tu_00159268).
+// Six places, then six times (hundredths, as drawn for the riders nobody plays).
+struct tHeatResults {
+    /* 0x00 */ int Places[6];
+    /* 0x18 */ int Times[6];
+};
+
 class tAIUnknown320C : public cUnknown1572D0 {
 public:
     tAIUnknown320C();
@@ -28,7 +34,12 @@ public:
     void func_001595E8();
     int func_00159938();
 
-    /* 0x04 */ char Unknown04[0x18];
+    /* 0x04 */ struct tTableOptions* Options; // the table's 0x4
+    /* 0x08 */ struct tAIUnknownRoster* Race;
+    /* 0x0C */ struct tHeatResults* Results; // the table's 0x1674
+    /* 0x10 */ struct tRiderSlot* Slot;
+    /* 0x14 */ int Heat;
+    /* 0x18 */ float Unknown18;
 };
 
 // A rider's record (0x18 bytes): eight of them in the options, and two copies in each player slot.
@@ -114,7 +125,9 @@ struct tRacePlayer {
     /* 0x04 */ char Name[0x4C];
     /* 0x50 */ int Unknown50;
     /* 0x54 */ signed char Rider;
-    /* 0x55 */ char Unknown55[0x13];
+    /* 0x55 */ char Unknown55[7];
+    /* 0x5C */ float Unknown5C;
+    /* 0x60 */ char Unknown60[8];
 };
 
 // The part of the table from 0x1278, D_0027B810 by its own symbol (0x290 bytes: the replay saves it as one
@@ -202,7 +215,8 @@ struct tAIUnknownStat {
 struct tTableOptions {
     /* 0x000 */ char Unknown000[0x73C];
     /* 0x73C */ int Unknown73C; // the table's Unknown0740
-    /* 0x740 */ char Unknown740[0x1C];
+    /* 0x740 */ int Unknown740[4];
+    /* 0x750 */ char Unknown750[0xC];
     /* 0x75C */ int Unknown75C; // the table's Unknown0760
     /* 0x760 */ float Unknown760; // the table's Unknown0764
 };
