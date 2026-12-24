@@ -27,7 +27,13 @@ void func_001D3828(cPS2DrawStateMan* states, int* state);
 void func_001D3530(cPS2DrawStateMan* states, tDrawMatrix* matrix);
 void func_002456B8(tDrawMatrix* out, const tDrawMatrix* a, const tDrawMatrix* b);
 int func_0025B630(char* out, const char* format, ...); // sprintf
+void func_00243A00(short resetMode, short interlace, short outputMode, short fieldMode); // sceGsResetGraph
 }
+void func_001712C0(cUnknown2913B0* graphics, int flag); // flips the pages
+void func_002166B0(void* packet, int channel);         // sends a packet by DMA
+
+extern int D_002C5A78; // the screen's width and height
+extern int D_002C5A7C;
 
 int func_001C2F98(int width, int height, int frameFormat, int zFormat);
 
@@ -193,6 +199,99 @@ int cUnknown2913B0::IsZFormatCompatible(int frameFormat, int zFormat)
 #endif
 
 INCLUDE_ASM("render/ps2graphicsman", func_001C3630__14cUnknown2913B0iiiiiii);
+#ifdef SKIP_ASM
+// SSX Tricky's ApplyDisplayMode: sets the display up from a mode's numbers. 0 when the formats don't go together.
+int cUnknown2913B0::func_001C3630(int width, int height, int frameFormat, int zFormat, int one, int interlaced,
+                                  int zero)
+{
+    short resetMode = one;
+    short interlace = interlaced;
+    short fieldMode = zero;
+    if (!IsZFormatCompatible(frameFormat, zFormat)) {
+        return 0;
+    }
+    Unknown248 = frameFormat;
+    Unknown24C = zFormat;
+    Unknown26C = 0;
+    Unknown240 = width;
+    Unknown244 = height;
+    D_002C5A7C = height;
+    D_002C5A78 = width;
+    Interlace = interlace;
+    FieldMode = fieldMode;
+    OutputMode = 2;
+    DisplayMagV = 0;
+    switch (static_cast<unsigned int>(width)) {
+    case 256:
+        DisplayMagH = 9;
+        break;
+    case 320:
+        DisplayMagH = 7;
+        break;
+    case 384:
+        DisplayMagH = 6;
+        break;
+    case 512:
+        DisplayMagH = 4;
+        break;
+    case 640:
+        DisplayMagH = 3;
+        break;
+    }
+    Unknown258 = static_cast<unsigned int>(Unknown240 + 0x3F) >> 6;
+    switch (Unknown248) {
+    case 0x00: // PSMCT32
+    case 0x01: // PSMCT24
+    case 0x30: // PSMZ32
+    case 0x31: // PSMZ24
+        DitherEnable = 0;
+        FrameBufferPages = Unknown258 * (static_cast<unsigned int>(Unknown244 + 0x1F) >> 5);
+        break;
+    case 0x02: // PSMCT16
+    case 0x0A: // PSMCT16S
+    case 0x32: // PSMZ16
+    case 0x3A: // PSMZ16S
+        DitherEnable = 1;
+        FrameBufferPages = Unknown258 * (static_cast<unsigned int>(Unknown244 + 0x3F) >> 6);
+        break;
+    }
+    switch (static_cast<unsigned int>(Unknown24C)) {
+    case 0x30:
+    case 0x31:
+        ZBufferPages = Unknown258 * (static_cast<unsigned int>(Unknown244 + 0x1F) >> 5);
+        break;
+    case 0x32:
+    case 0x3A:
+        ZBufferPages = Unknown258 * (static_cast<unsigned int>(Unknown244 + 0x3F) >> 6);
+        break;
+    }
+    FrameBufferBase = 0;
+    DisplayBufferBase = FrameBufferPages;
+    ZBufferPage = FrameBufferPages * 2;
+    // What is left of the GS memory goes to the textures
+    Unknown12C4[0] = (FrameBufferPages * 2 + ZBufferPages) << 5;
+    Unknown12C4[1] = 0x4000 - Unknown12C4[0];
+    Unknown12C4[2] = 0;
+    if (Unknown248 == 1) {
+        if (Unknown24C == 0x31) {
+            Unknown12C4[3] = FrameBufferPages * 0x60;
+        } else {
+            Unknown12C4[3] = FrameBufferPages * 0x40;
+        }
+    } else {
+        Unknown12C4[3] = 0;
+    }
+    FlushCache(0);
+    *reinterpret_cast<volatile unsigned long*>(0x12001000) = 8; // GS_CSR: clear the VSync interrupt flag
+    while (!(*reinterpret_cast<volatile unsigned long*>(0x12001000) & 8)) {
+    }
+    *reinterpret_cast<volatile unsigned long*>(0x12001000);
+    func_00243A00(resetMode, Interlace, OutputMode, FieldMode);
+    func_001712C0(this, 0);
+    Unknown08->func_001D3518(Unknown24C, ZBufferPage);
+    return 1;
+}
+#endif
 
 INCLUDE_ASM("render/ps2graphicsman", GSInterruptHandler__FiPvT1);
 #ifdef SKIP_ASM
@@ -318,6 +417,37 @@ int cUnknown2913B0::func_001C4518(int a, int b, int c, int d, int e, int f)
 #endif
 
 INCLUDE_ASM("render/ps2graphicsman", func_001C45E8__14cUnknown2913B0iiiiiiii);
+#ifdef SKIP_ASM
+// 47%: the same stores and size; the constants are built in another order and sit in other registers.
+// Copies a rectangle from one place in GS memory to another: both buffers have the width and format given.
+void cUnknown2913B0::func_001C45E8(int src, int dst, int w, int h, int width, int psm, int x, int y)
+{
+    unsigned long* packet = VifPtr;
+    VifPtr = packet + 20;
+    packet[1] = 0;
+    packet[2] = 0;
+    packet[3] = 0x5000000600000000UL;
+    packet[0] = 0x10000008;
+    packet[5] = 0xE;
+    packet[6] = static_cast<unsigned long>(src) | (static_cast<unsigned long>(width >> 6) << 16) |
+                (static_cast<unsigned long>(psm) << 24) | (static_cast<unsigned long>(dst) << 32) |
+                (static_cast<unsigned long>(width >> 6) << 48) | (static_cast<unsigned long>(psm) << 56);
+    packet[4] = 0x1000000000008005UL;
+    packet[7] = 0x50; // BITBLTBUF
+    packet[8] = static_cast<unsigned long>(x) | (static_cast<unsigned long>(y) << 16) |
+                (static_cast<unsigned long>(x) << 32) | (static_cast<unsigned long>(y) << 48);
+    packet[9] = 0x51; // TRXPOS
+    packet[10] = static_cast<unsigned long>(w) | (static_cast<unsigned long>(h) << 32);
+    packet[11] = 0x52; // TRXREG
+    packet[12] = 2;
+    packet[13] = 0x53; // TRXDIR: within GS memory
+    packet[14] = 0;
+    packet[15] = 0x3F; // TEXFLUSH
+    packet[16] = 0;
+    packet[17] = 0x1300000000000000UL;
+    Unknown08->func_001D39E8(packet, packet + 18, 0);
+}
+#endif
 
 INCLUDE_ASM("render/ps2graphicsman", func_001C4720);
 
@@ -332,6 +462,72 @@ int cUnknown2913B0::func_001C4A18(int a, int b, int c, int d, int e)
 #endif
 
 INCLUDE_ASM("render/ps2graphicsman", func_001C4AB0__14cUnknown2913B0iiiiiiii);
+#ifdef SKIP_ASM
+// 99.8%: the operands of one `or` in the last tag are added in the other order.
+// SSX Tricky's UploadImageRows: sends an image to GS memory in strips of as many rows as one transfer takes.
+void cUnknown2913B0::func_001C4AB0(int src, int dbp, int w, int height, int dbw, int psm, int dsax, int dsay)
+{
+    int bpr = 0;
+    unsigned long* packet = reinterpret_cast<unsigned long*>(0x70000000);
+
+    switch (psm) {
+    case 0:
+        bpr = w << 2;
+        break;
+    case 1:
+        bpr = w * 3;
+        break;
+    case 2:
+    case 10:
+        bpr = w << 1;
+        break;
+    case 0x13:
+        bpr = w;
+        break;
+    case 0x14:
+        bpr = w >> 1;
+        break;
+    }
+
+    // Wait for the GIF channel.
+    while (*reinterpret_cast<volatile int*>(0x1000A000) & 0x100) {
+    }
+
+    do {
+        int qwc;
+        int rows = 0x7FFF0 / bpr;
+        if (height < rows) {
+            rows = height;
+        }
+        packet[0] = 0x10000007;
+        packet[1] = 0;
+        packet[2] = 0x1000000000000005UL;
+        packet[3] = 0xE;
+        packet[4] = (static_cast<unsigned long>(dbp) << 32) | (static_cast<unsigned long>(dbw >> 6) << 48) |
+                    (static_cast<unsigned long>(psm) << 56);
+        packet[5] = 0x50; // BITBLTBUF
+        packet[6] = (static_cast<unsigned long>(dsax) << 32) | (static_cast<unsigned long>(dsay) << 48);
+        packet[7] = 0x51; // TRXPOS
+        packet[9] = 0x52; // TRXREG
+        packet[10] = 0;
+        packet[11] = 0x3F; // TEXFLUSH
+        packet[12] = 0;
+        packet[13] = 0x53; // TRXDIR
+        packet[8] = w | (static_cast<unsigned long>(rows) << 32);
+        height -= rows;
+        qwc = (bpr * rows) >> 4;
+        packet[14] = static_cast<unsigned long>(qwc) | (1UL << 15) | (2UL << 58);
+        packet[15] = 0;
+        packet[16] = qwc | ((static_cast<unsigned long>(src) << 32) | (height != 0 ? 3UL << 28 : 0));
+        dsay += rows;
+        packet[17] = 0;
+        packet += 18;
+        src += bpr * rows;
+    } while (height != 0);
+
+    func_002166B0(reinterpret_cast<void*>(0x70000000), 6);
+}
+#endif
 
 INCLUDE_ASM("render/ps2graphicsman", func_001C4CA0__14cUnknown2913B0);
 #ifdef SKIP_ASM

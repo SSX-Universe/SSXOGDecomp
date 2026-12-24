@@ -65,14 +65,14 @@ class cUnknown2913B0 {
 public:
     void func_001C2850(); // starts a frame
     void func_001C3048(); // makes the list of display modes
-    void func_001C3630(int width, int height, int frameFormat, int zFormat, int one, int interlaced, int zero);
+    int func_001C3630(int width, int height, int frameFormat, int zFormat, int one, int interlaced, int zero);
     int IsZFormatCompatible(int frameFormat, int zFormat);
     void func_001C3948(); // the vertical blank
     void func_001C39C8(); // the end of a transfer
     int func_001C3A88(); // the kick thread
     void func_001C3BF0(int a, int b);
     int func_001C4518(int a, int b, int c, int d, int e, int f);
-    int func_001C45E8(int a, int b, int c, int d, int width, int e, int f, int g);
+    void func_001C45E8(int a, int b, int c, int d, int width, int e, int f, int g); // copies within GS memory
     int func_001C4A18(int a, int b, int c, int d, int e);
     void func_001C4AB0(int a, int b, int c, int d, int width, int e, int f, int g);
     void func_001C50B8(); // the default draw state
@@ -185,16 +185,25 @@ public:
     /* 0x0210 */ int NumDisplayModes; // descriptive names for these three (the debug menu's resolution list)
     /* 0x0214 */ int DisplayMode;
     /* 0x0218 */ tUnknown2913B0Mode* DisplayModes;
-    /* 0x021C */ char Unknown21C[0x10];
+    /* 0x021C */ int DitherEnable; // set with a 16-bit frame buffer (Tricky's names, here and below)
+    /* 0x0220 */ char Unknown220[0xC];
     /* 0x022C */ unsigned int Unknown22C[4]; // a colour, 128 for 1.0; the last is the alpha
     /* 0x023C */ float Brightness; // descriptive name (the debug menu's "Screen Brightness")
     /* 0x0240 */ int Unknown240; // the screen's width and height
     /* 0x0244 */ int Unknown244;
     /* 0x0248 */ int Unknown248;
     /* 0x024C */ int Unknown24C; // a pixel format
-    /* 0x0250 */ char Unknown250[8];
-    /* 0x0258 */ int Unknown258;
-    /* 0x025C */ char Unknown25C[0x1C];
+    /* 0x0250 */ short Interlace; // these three go to sceGsResetGraph
+    /* 0x0252 */ short FieldMode;
+    /* 0x0254 */ short OutputMode; // 2 is NTSC
+    /* 0x0258 */ int Unknown258; // the frame buffer's width in 64-pixel units
+    /* 0x025C */ int DisplayMagV;
+    /* 0x0260 */ int DisplayMagH;
+    /* 0x0264 */ int FrameBufferPages;
+    /* 0x0268 */ int ZBufferPages;
+    /* 0x026C */ int Unknown26C;
+    /* 0x0270 */ int FrameBufferBase;
+    /* 0x0274 */ int DisplayBufferBase;
     /* 0x0278 */ int Unknown278;
     /* 0x027C */ int Unknown27C;
     /* 0x0280 */ volatile int Unknown280; // the kick thread's state (Tricky's KickState)
@@ -209,7 +218,8 @@ public:
     /* 0x02A8 */ int Unknown2A8; // semaphores
     /* 0x02AC */ int Unknown2AC;
     /* 0x02B0 */ int Unknown2B0; // the kick thread
-    /* 0x02B4 */ char Unknown2B4[0x1010];
+    /* 0x02B4 */ char Unknown2B4[0x100C];
+    /* 0x12C0 */ int ZBufferPage; // the page the z buffer starts at
     /* 0x12C4 */ int Unknown12C4[4];
     /* 0x12D4 */ int Unknown12D4;
     /* 0x12D8 */ char Unknown12D8[8];
