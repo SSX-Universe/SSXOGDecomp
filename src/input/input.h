@@ -9,6 +9,8 @@
 
 // Reads one pad through tables of button masks, set up from a text file. The vtable pointer sits at the end
 // (0x270, GCC 2.x layout; the object is 0x274 bytes). Only the members used by decompiled code are declared.
+// This game: 48 button entries (Tricky: 41), so the axes are at 0x184; the parser has 21, 15 and 15 pairs.
+// The offsets in the comments below are Tricky's.
 class cInput {
 public:
     // One of the 16 entries at 0x14C (descriptive name).
@@ -18,10 +20,10 @@ public:
     };
 
     // Virtual slots in the order of the retail vtable; each takes an index into the tables.
-    virtual bool func_00179860(int index);
-    virtual bool func_00179890(int index);
-    virtual bool func_001798C8(int index);
-    virtual bool func_00179900(int index);
+    virtual bool func_00181730(int index);
+    virtual bool func_00181760(int index);
+    virtual bool func_00181798(int index);
+    virtual bool func_001817D0(int index);
 
     void func_00179238(cPadDevice* pad);
     bool func_00179758(int index);
@@ -29,7 +31,7 @@ public:
     int func_00179780(int index);
     int func_001797D0(int index);
     float func_001797F8(int index);
-    float func_00179940(int index);
+    float func_00181810(int index);
     void func_00179818(int index, unsigned int value, int others);
     void func_00179838(int index, int flags, int inverted);
     void func_00179850(int index, int value);
@@ -37,15 +39,15 @@ public:
     void func_0017A2F8(unsigned int* values, int* masks, tAxis* axes); // the reverse
     int func_0017A358(int index);
     unsigned int func_0017A368(int index);
-    cPadDevice* func_0017A378();
-    void func_0017A380();
-    int func_0017A390();
+    cPadDevice* func_00182190();
+    void func_00182198();
+    int func_001821A8();
 
     /* 0x000 */ cPadDevice* Pad;
-    /* 0x004 */ unsigned int Values[41]; // -1: unused
-    /* 0x0A8 */ int Masks[41];
+    /* 0x004 */ unsigned int Values[48]; // -1: unused
+    /* 0x0A8 */ int Masks[48];
     /* 0x14C */ tAxis Axes[16];
-    /* 0x1CC */ int Unknown1CC[41];
+    /* 0x1CC */ int Unknown1CC[48];
     /* 0x270 */ // vtable pointer
 };
 
@@ -62,31 +64,31 @@ public:
     cInputParserUnknown() : NumA(0), NumB(0), NumC(0) {}
     ~cInputParserUnknown() {}
 
-    int func_00179A88(int index); // reads a button map file
-    int func_00179E60(const char* names);
-    void func_00179FB0(const char* first, const char* second);
-    int func_0017A018(int index);
-    int func_0017A028(int index);
-    void func_0017A038(const char* first, const char* second);
-    void func_0017A0A0(const char* first, const char* second);
-    int func_0017A108(int index);
-    int func_0017A118(int index);
-    int func_0017A128(int index);
-    int func_0017A138(int index);
-    int func_0017A148();
-    int func_00179D98(const char* name);
-    int func_0017A1A8();
-    int func_0017A208();
-    void func_00179B18(); // parses its text
+    int func_00181950(int index); // reads a button map file
+    int func_00181D28(const char* names);
+    void func_00181E38(const char* first, const char* second);
+    int func_00181EB0(int index);
+    int func_00181EC8(int index);
+    void func_00181EE0(const char* first, const char* second);
+    void func_00181F58(const char* first, const char* second);
+    int func_00181FD0(int index);
+    int func_00181FE8(int index);
+    int func_00182000(int index);
+    int func_00182018(int index);
+    int func_00182030();
+    int func_00181C60(const char* name);
+    int func_001820A0();
+    int func_00182100();
+    void func_001819E0(); // parses its text
 
     /* 0x00 */ const char* Text;
     /* 0x04 */ int Remaining; // characters left in Text
     /* 0x08 */ int NumA;
     /* 0x0C */ int NumB;
     /* 0x10 */ int NumC;
-    /* 0x14 */ tInputPair A[14];
+    /* 0x14 */ tInputPair A[21];
     /* 0x84 */ tInputPair B[15];
-    /* 0xFC */ tInputPair C[16];
+    /* 0xFC */ tInputPair C[15];
 };
 
 #endif /* INPUT_INPUT_H */
