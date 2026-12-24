@@ -68,6 +68,7 @@ cAnimObjectNode& func_00186198(cControllerNode& node);
 // func_00122C18, which here takes the matrix).
 class cNodeTransform {
 public:
+    char Unknown00[0x8]; // the node's members; its table pointer is at 0x8
     virtual void s1(); virtual void s2(); virtual void s3(); virtual void s4(); virtual void s5(); virtual void s6();
     virtual void s7(); virtual void s8(); virtual void s9(); virtual void s10(); virtual void s11(); virtual void s12();
     virtual void s13(); virtual void s14(); virtual void s15(); virtual void s16(); virtual void s17();
@@ -240,26 +241,39 @@ float func_0021E828(cObjUnknown346488* table, cWorldIntersectType* test, tInters
 
 INCLUDE_ASM("_Unknown/tu_0021E000", func_0021ED18__FP17cObjUnknown346488P19cWorldIntersectTypeP14tIntersectInfoP15tInstanceRecord);
 #ifdef SKIP_ASM
+// A matrix copied in eights (ld/sd), as the world matrix of the test below is (descriptive name).
+struct __attribute__((aligned(8))) tMatrixBy8 {
+    float M[4][4];
+};
+
+// Stores a product in the world matrix (descriptive name).
+static inline void setWorld(tMatrixBy8& world, const t4Matrix& product)
+{
+    t4Matrix copy = product;
+    world = *reinterpret_cast<const tMatrixBy8*>(&copy);
+}
+
 // The nearest hit on one instance's model, mesh by mesh (Tricky's func_0025BF48). The model is this game's.
-// 57%: retail copies each matrix several times through the stack (ld/sd, lq/sq) where ours copies it once
+// 61%: retail makes three more lq/sq matrix and vector copies through the stack than ours, and keeps &model->Meshes
 float func_0021ED18(cObjUnknown346488* table, cWorldIntersectType* test, tIntersectInfo* info, tInstanceRecord* inst)
 {
     int method = *reinterpret_cast<const short*>(&inst->m_iMaterialBlock);
     if (method != 3 && method != 1 && method != 2) {
         return -1.0f;
     }
+    ASSERT((reinterpret_cast<unsigned int>(inst) & 0xF) == 0);
     tCourseModel* model = *reinterpret_cast<tCourseModel**>(table->Unknown018 + inst->UnknownCC * 8);
     const t4Matrix* root = &inst->m_fmTransform;
     float ideal = test->GetIdealParam();
     float best = 1.0e20f;
-    t4Matrix world;
+    tMatrixBy8 world;
     t4Matrix inverse;
     t4Vector point;
     t4Vector normal;
     float t;
     if (model->Unknown0C == 0.0f) {
-        world = *root;
-        inverse = world;
+        world = *reinterpret_cast<const tMatrixBy8*>(root);
+        inverse = *reinterpret_cast<const t4Matrix*>(&world);
         invertRigid(inverse);
         test->Transform(inverse);
     }
@@ -271,22 +285,23 @@ float func_0021ED18(cObjUnknown346488* table, cWorldIntersectType* test, tInters
                 cControllerNode* node = inst->m_pActiveNode;
                 if (node && ((*reinterpret_cast<int*>(reinterpret_cast<char*>(node) + 0x14) >> 8) & 1)) {
                     if (node->func_00122C80()) {
-                        static_cast<cNodeTransform*>(static_cast<void*>(node))->getTransform(world);
+                        static_cast<cNodeTransform*>(static_cast<void*>(inst->m_pActiveNode))->getTransform(inverse);
                         t4Matrix* anim = func_00186198(*inst->m_pActiveNode).func_0019E140(frame++);
-                        world = *anim * world;
+                        setWorld(world, *anim * inverse);
                     } else {
                         t4Matrix* anim = func_00186198(*inst->m_pActiveNode).func_0019E140(frame++);
-                        world = *anim * *root;
+                        setWorld(world, *anim * *root);
                     }
                 } else {
                     t4Matrix* anim = reinterpret_cast<t4Matrix*>(
                         func_0021A900(reinterpret_cast<tMdrModelFile*>(model), frame++));
-                    world = *anim * *root;
+                    ASSERT((reinterpret_cast<unsigned int>(anim) & 0xF) == 0);
+                    setWorld(world, *anim * *root);
                 }
             } else {
-                world = *root;
+                world = *reinterpret_cast<const tMatrixBy8*>(root);
             }
-            inverse = world;
+            inverse = *reinterpret_cast<const t4Matrix*>(&world);
             invertRigid(inverse);
             if (i != 0) {
                 test->UnTransform();
@@ -309,8 +324,12 @@ float func_0021ED18(cObjUnknown346488* table, cWorldIntersectType* test, tInters
         if (hit) {
             ASSERT(t >= 0.0f);
             if (EA::Math::fAbs(t - ideal) < EA::Math::fAbs(best - ideal)) {
-                info->Ipos = world * point;
-                info->Inorm = world * normal;
+                t4Vector hitPoint;
+                hitPoint = *reinterpret_cast<const t4Matrix*>(&world) * point;
+                info->Ipos = hitPoint;
+                t4Vector hitNormal;
+                hitNormal = *reinterpret_cast<const t4Matrix*>(&world) * normal;
+                info->Inorm = hitNormal;
                 if (getSurfaceType(inst) != -1) {
                     if (model->Unknown0C == 0.0f) {
                         info->HitType = tUnknown2E0_0;
