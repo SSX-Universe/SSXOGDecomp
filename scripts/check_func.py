@@ -114,29 +114,50 @@ def main():
     sys.exit(1)
 
 
-def check_unit(data, unit):
-    """Prints every function the C++ defines that also exists in the retail object. Returns the exit status."""
-    right = {s["name"]: s for s in data["right"]["symbols"] if s.get("kind") == "SYMBOL_FUNCTION"}
-    secs = check_strings.sections(unit["base_path"])
-    obj = check_pmfs.Obj(unit["base_path"])
-    retail = open(check_strings.ELF, "rb").read()
-    total = matched_count = 0
+NOT_A_FUNCTION = re.compile(r"^(D_[0-9A-F]{8}|jtbl_[0-9A-F]{8}|lit_|\.?L[0-9A-F]{8}$)")
+
+
+def judge_unit(data, unit):
+    """Every function of the retail object, judged: a list of (name, size in bytes, status, percent, warnings).
+    status is "match", "partial" (the C++ defines it and it differs) or "stub" (only its INCLUDE_ASM so far).
+    One set of rules for `check_func.py --unit` and scripts/matching_report.py."""
+    right = {s["name"]: s for s in data.get("right", {}).get("symbols", []) if s.get("kind") == "SYMBOL_FUNCTION"}
+    have_base = bool(unit.get("base_path")) and os.path.exists(unit["base_path"])
+    secs = check_strings.sections(unit["base_path"]) if have_base else None
+    obj = check_pmfs.Obj(unit["base_path"]) if have_base else None
+    retail = open(check_strings.ELF, "rb").read() if have_base else None
+    out = []
     for left in data["left"]["symbols"]:
-        if left.get("kind") != "SYMBOL_FUNCTION" or left["name"] not in right:
+        if left.get("kind") != "SYMBOL_FUNCTION" or NOT_A_FUNCTION.match(left["name"]):
             continue
-        r = right[left["name"]]
-        if not r.get("instructions"):
+        size = int(left.get("size") or 0)
+        r = right.get(left["name"])
+        if r is None or not r.get("instructions"):
+            out.append((left["name"], size, "stub", None, []))
             continue
-        total += 1
         matched, pct, _ = match_rules.compare(left, r)
+        warnings = []
         if matched and check_strings.wrong_literals(left, r, secs, retail):
             matched = False
-            print(f"WRONG STRING LITERAL in {left['name']} (see check_strings.py)")
+            warnings.append(f"WRONG STRING LITERAL in {left['name']} (see check_strings.py)")
         if matched and check_pmfs.wrong_pmfs(left, r, obj, retail):
             matched = False
-            print(f"WRONG MEMBER FUNCTION POINTER in {left['name']} (see check_pmfs.py)")
-        matched_count += matched
-        print(f"{'MATCH ' if matched else f'{pct:5.1f}%'}  {left['name']}")
+            warnings.append(f"WRONG MEMBER FUNCTION POINTER in {left['name']} (see check_pmfs.py)")
+        out.append((left["name"], size, "match" if matched else "partial", pct, warnings))
+    return out
+
+
+def check_unit(data, unit):
+    """Prints every function the C++ defines that also exists in the retail object. Returns the exit status."""
+    total = matched_count = 0
+    for name, _, status, pct, warnings in judge_unit(data, unit):
+        if status == "stub":
+            continue
+        total += 1
+        for w in warnings:
+            print(w)
+        matched_count += status == "match"
+        print(f"{'MATCH ' if status == 'match' else f'{pct:5.1f}%'}  {name}")
     print(f"{matched_count} of {total} decompiled functions match")
     return 0 if matched_count == total else 1
 

@@ -1,0 +1,274 @@
+#!/usr/bin/env python3
+"""Writes MATCHING.md (the status of every split function) and docs/progress.svg (the progress graphic).
+
+    python3 scripts/matching_report.py [--no-build] [--check] [--quiet]
+
+Run from the repo root with the venv active, after `python3 configure.py -c -a` (objdiff.json and build.ninja must
+exist). Ported from the SSX 3 decomp's scripts/matching_report.py, without that project's data, name and file
+figures (this game has no data split yet).
+
+Every unit that has a source file is diffed with objdiff (obj/target against obj/current) and every function of
+the retail object is judged by check_func.judge_unit, the code behind `check_func.py --unit`, so the two can't
+disagree:
+  MATCH     the C++ compiles to retail's instructions (scripts/match_rules.py)
+  NN.N%     has C++ under `#ifdef SKIP_ASM` that differs; the figure is objdiff's score
+  stub      only its INCLUDE_ASM so far
+Before diffing, the objects are brought up to date with one `ninja` call over every unit's two objects
+(`--no-build` skips it and trusts what is in obj/). The full link is not run: the "Full link" row compares
+out/SLUS_200.95 with the disc file as they are (scripts/verify_build.sh makes it).
+
+  --check   write nothing; exit 1 if MATCHING.md would change (apart from its date)
+  --quiet   only the summary line
+
+The pre-commit hook (scripts/hooks/pre-commit) runs this on main for commits that touch src/, include/ or config/.
+A whole report takes a few seconds, so it always covers every unit.
+"""
+import datetime
+import hashlib
+import json
+import os
+import re
+import subprocess
+import sys
+import tempfile
+from concurrent.futures import ThreadPoolExecutor
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import check_func
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+OBJDIFF = os.path.join(ROOT, "tools", "objdiff", "objdiff-cli")
+OUTPUT = os.path.join(ROOT, "MATCHING.md")
+GRAPHIC = os.path.join(ROOT, "docs", "progress.svg")
+TARGET = "SLUS_200.95"
+TARGET_SHA1 = "72d85fcefffc2bcaa1eeacbc02a8965ababb6e92"
+TEXT_SIZE = 0x16A258                # .text of SLUS_200.95 (readelf -S), 0x00100000-0x0026A258
+GHIDRA_FUNCTIONS = "about 4,800"    # the Ghidra server's count for the whole of .text
+
+
+def load_units():
+    return json.load(open(os.path.join(ROOT, "objdiff.json")))["units"]
+
+
+def build_objects(units):
+    """One ninja call for both objects of every unit that has a source file."""
+    paths = []
+    for u in units:
+        if u.get("base_path"):
+            paths += [u["target_path"], u["base_path"]]
+    res = subprocess.run(["ninja"] + paths, cwd=ROOT, capture_output=True, text=True)
+    if res.returncode != 0:
+        print(res.stdout[-6000:], res.stderr[-3000:], file=sys.stderr)
+        sys.exit("matching_report: ninja failed; fix the build (or pass --no-build to report on the objects as they are)")
+
+
+def diff_unit(unit):
+    """objdiff's JSON for one unit, or None (object missing, objdiff failed)."""
+    if not os.path.exists(os.path.join(ROOT, unit["target_path"])):
+        return None
+    if unit.get("base_path") and not os.path.exists(os.path.join(ROOT, unit["base_path"])):
+        return None
+    fd, out = tempfile.mkstemp(suffix=".json")
+    os.close(fd)
+    try:
+        cmd = [OBJDIFF, "diff", "-1", unit["target_path"]]
+        if unit.get("base_path"):
+            cmd += ["-2", unit["base_path"]]
+        res = subprocess.run(cmd + ["-o", out, "--format", "json"], cwd=ROOT, capture_output=True, text=True)
+        if res.returncode != 0:
+            return None
+        return json.load(open(out))
+    except (OSError, ValueError):
+        return None
+    finally:
+        if os.path.exists(out):
+            os.unlink(out)
+
+
+def collect(units):
+    """({unit: [(name, size, status, percent, warnings)]} for the units with a source file, in objdiff.json's order,
+    [units that could not be diffed], functions and bytes of the asm segments that have no source file)."""
+    os.chdir(ROOT)                  # check_func's helpers open the unit's objects by relative path
+    code_units = [u for u in units if not u["name"].startswith("data/")]
+    with ThreadPoolExecutor(max_workers=os.cpu_count() or 4) as pool:
+        diffs = list(pool.map(diff_unit, code_units))
+    by_unit, failed, asm_funcs, asm_bytes = {}, [], 0, 0
+    for u, data in zip(code_units, diffs):
+        if data is None:
+            failed.append(u["name"])
+            continue
+        rows = check_func.judge_unit(data, u)
+        if u.get("base_path"):
+            by_unit[u["name"]] = rows
+        else:
+            asm_funcs += len(rows)
+            asm_bytes += sum(r[1] for r in rows)
+    return by_unit, failed, asm_funcs, asm_bytes
+
+
+def totals(by_unit):
+    rows = [r for rs in by_unit.values() for r in rs]
+    t = {"units": len(by_unit), "functions": len(rows), "bytes": sum(r[1] for r in rows)}
+    for key, statuses in (("match", ("match",)), ("partial", ("partial",)), ("stub", ("stub",)),
+                          ("cxx", ("match", "partial"))):
+        t[key] = sum(1 for r in rows if r[2] in statuses)
+        t[key + "_bytes"] = sum(r[1] for r in rows if r[2] in statuses)
+    return t
+
+
+def link_state():
+    out = os.path.join(ROOT, "out", TARGET)
+    if not os.path.exists(out):
+        return "not built (run `scripts/verify_build.sh`)"
+    sha = hashlib.sha1(open(out, "rb").read()).hexdigest()
+    return "byte-identical" if sha == TARGET_SHA1 else f"DIFFERS (`out/{TARGET}` is `{sha}`)"
+
+
+def status_text(row):
+    _, _, status, pct, _ = row
+    if status == "match":
+        return "MATCH"
+    if status == "stub":
+        return "stub"
+    return f"{pct:.1f}%"
+
+
+def markdown(by_unit, failed, asm_funcs, asm_bytes, date):
+    t = totals(by_unit)
+    cell = lambda name: "`" + name.replace("|", "\\|") + "`"
+    L = ["# Matching status", "",
+         f"Written on {date} by `scripts/matching_report.py`, which judges every function with the rules of",
+         "`scripts/check_func.py --unit <unit>` and also writes [docs/progress.svg](docs/progress.svg). The pre-commit",
+         "hook runs it on main; by hand: `python3 scripts/matching_report.py`.", "",
+         "| | |", "|---|---|",
+         f"| Target | `{TARGET}`, SHA-1 `{TARGET_SHA1}` |",
+         f"| Full link | {link_state()} |",
+         "| Compiler | `ee-gcc 2.9-ee-991111`, `-O2 -fno-edge-lcm` ([evidence](docs/notes/compiler_versions.md)) |",
+         f"| Functions | {GHIDRA_FUNCTIONS} (the Ghidra server's count; splat labels {t['functions'] + asm_funcs:,} "
+         "starts, which over-splits) |",
+         f"| Split into source files | {t['functions']}, in {t['units']} units |",
+         f"| With C++ | {t['cxx']} |",
+         f"| Matching | {t['match']} |",
+         f"| Code matching | {t['match_bytes']:,} of {TEXT_SIZE:,} bytes of `.text` ({100.0 * t['match_bytes'] / TEXT_SIZE:.2f}%); "
+         f"{t['bytes']:,} bytes ({100.0 * t['bytes'] / TEXT_SIZE:.2f}%) are split into source files |",
+         "",
+         "A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%** when it has C++ under",
+         "`#ifdef SKIP_ASM` that still differs (objdiff's score), and a **stub** while it is only an `INCLUDE_ASM` line.",
+         "\"With C++\" counts the first two.", ""]
+    if failed:
+        L += ["**Not diffed** (object missing or objdiff failed): " + ", ".join(cell(u) for u in failed), ""]
+    L += ["| Unit | Functions | With C++ | Matching |", "|---|---|---|---|"]
+    for unit, rows in by_unit.items():
+        n_cxx = sum(1 for r in rows if r[2] != "stub")
+        n_match = sum(1 for r in rows if r[2] == "match")
+        L.append(f"| `{unit}` | {len(rows)} | {n_cxx} | {n_match} |")
+    L += ["", "## Not matching yet", "", "| Unit | Function | Status |", "|---|---|---|"]
+    for unit, rows in by_unit.items():
+        for r in rows:
+            if r[2] == "partial":
+                L.append(f"| `{unit}` | {cell(r[0])} | {status_text(r)} |")
+    L += ["", "## Every function", "",
+          "In address order within each unit. Size is the retail function's, in bytes (with its alignment padding).", "",
+          "| Unit | Function | Size | Status |", "|---|---|---|---|"]
+    for unit, rows in by_unit.items():
+        for r in rows:
+            L.append(f"| `{unit}` | {cell(r[0])} | {r[1]} | {status_text(r)} |")
+    return "\n".join(L) + "\n", t
+
+
+def svg(t, date):
+    width, bar_x, bar_w = 640, 24, 592
+
+    def bar(y, label, done, part, whole, detail):
+        whole = whole or 1
+        done_w = max(0.0, bar_w * done / whole)
+        part_w = max(0.0, bar_w * part / whole)
+        return f"""
+  <text x="{bar_x}" y="{y}" class="label">{label}</text>
+  <text x="{bar_x + bar_w}" y="{y}" class="pct" text-anchor="end">{100.0 * done / whole:.2f}%</text>
+  <rect x="{bar_x}" y="{y + 10}" width="{bar_w}" height="18" rx="4" class="track"/>
+  <rect x="{bar_x}" y="{y + 10}" width="{done_w:.1f}" height="18" rx="4" class="done"/>
+  <rect x="{bar_x + done_w:.1f}" y="{y + 10}" width="{part_w:.1f}" height="18" class="partial"/>
+  <text x="{bar_x}" y="{y + 42}" class="detail">{detail}</text>"""
+
+    bars = (bar(76, "Code matching", t["match_bytes"], t["partial_bytes"], TEXT_SIZE,
+                f"{t['match_bytes']:,} of {TEXT_SIZE:,} bytes of .text match · {t['partial_bytes']:,} have C++ that "
+                "differs (amber)")
+            + bar(136, "Code split into source files", t["bytes"], 0, TEXT_SIZE,
+                  f"{t['bytes']:,} of {TEXT_SIZE:,} bytes of .text, in {t['units']} units (libraries included in the total)")
+            + bar(196, "Functions of the split units", t["match"], t["partial"], t["functions"],
+                  f"{t['match']:,} of {t['functions']:,} functions match · {t['partial']:,} have C++ that differs "
+                  f"(amber) · {t['stub']:,} stubs"))
+    height = 256
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}">
+  <style>
+    .bg {{ fill: #0d1117; }}
+    .title {{ font: 600 18px sans-serif; fill: #e6edf3; }}
+    .sub {{ font: 12px sans-serif; fill: #8b949e; }}
+    .label {{ font: 600 14px sans-serif; fill: #e6edf3; }}
+    .pct {{ font: 600 14px sans-serif; fill: #3fb950; }}
+    .detail {{ font: 12px sans-serif; fill: #8b949e; }}
+    .track {{ fill: #21262d; }}
+    .done {{ fill: #3fb950; }}
+    .partial {{ fill: #d29922; }}
+  </style>
+  <rect width="{width}" height="{height}" rx="10" class="bg"/>
+  <text x="24" y="34" class="title">SSX (2000) decompilation progress</text>
+  <text x="24" y="54" class="sub">NTSC-U {TARGET} · matching C++ · updated {date}</text>{bars}
+</svg>
+"""
+
+
+def summary_line(t):
+    return (f"{t['match']} matching, {t['partial']} with C++ that differs, {t['stub']} stubs "
+            f"({t['functions']} functions in {t['units']} units)")
+
+
+def undated(text):
+    return re.sub(r"(Written on|updated) \d{4}-\d\d-\d\d", r"\1 DATE", text)
+
+
+def main():
+    if not os.path.exists(os.path.join(ROOT, "objdiff.json")) or not os.path.exists(os.path.join(ROOT, "build.ninja")):
+        sys.exit("matching_report: objdiff.json or build.ninja not found; run `python3 configure.py -c -a` first")
+    units = load_units()
+    if "--no-build" not in sys.argv:
+        build_objects(units)
+    by_unit, failed, asm_funcs, asm_bytes = collect(units)
+    if not by_unit:
+        sys.exit("matching_report: no unit could be diffed (are obj/target and obj/current built?)")
+    code = sum(r[1] for rs in by_unit.values() for r in rs) + asm_bytes
+    if code > TEXT_SIZE:
+        sys.exit(f"matching_report: {code:#x} bytes of functions, but .text is only {TEXT_SIZE:#x} bytes; "
+                 "data or jump-table labels are being counted as functions")
+    date = datetime.date.today().isoformat()
+    text, t = markdown(by_unit, failed, asm_funcs, asm_bytes, date)
+    graphic = svg(t, date)
+    if "--check" in sys.argv:
+        try:
+            same = undated(open(OUTPUT, encoding="utf-8").read()) == undated(text)
+        except OSError:
+            same = False
+        print(summary_line(t) + ("; MATCHING.md is up to date" if same else "; MATCHING.md is OUT OF DATE"))
+        sys.exit(0 if same else 1)
+    # Keep the date of a report whose content is unchanged, so a commit that changes no status leaves the files alone.
+    for path, new in ((OUTPUT, text), (GRAPHIC, graphic)):
+        try:
+            old = open(path, encoding="utf-8").read()
+        except OSError:
+            old = None
+        if old is None or undated(old) != undated(new):
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            with open(path, "w", encoding="utf-8", newline="\n") as f:
+                f.write(new)
+            if "--quiet" not in sys.argv:
+                print(f"wrote {os.path.relpath(path, ROOT)}")
+        elif "--quiet" not in sys.argv:
+            print(f"{os.path.relpath(path, ROOT)} unchanged")
+    for name in failed:
+        print(f"WARNING: {name} could not be diffed and is not in the report", file=sys.stderr)
+    print(summary_line(t))
+
+
+if __name__ == "__main__":
+    main()
