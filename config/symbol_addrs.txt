@@ -2335,6 +2335,7 @@ func_00189B78__5cGamei = 0x00189B78; // type:func tricky
 func_00189BA8__5cGame = 0x00189BA8; //type:func
 func_00189C70__5cGame = 0x00189C70; //type:func
 func_00189E40__Fv = 0x00189E40; //type:func
+_GLOBAL_$I$func_00186EC8__5cGame = 0x00189EF0; // type:func
 _$_14cUnknown189FD8 = 0x00189FD8; //type:func
 func_00189FF8__14cUnknown295E90 = 0x00189FF8; //type:func
 func_0018A008__14cUnknown295E90 = 0x0018A008; //type:func
