@@ -1,3 +1,3 @@
 #include "common.h"
 
-INCLUDE_ASM("snd/cmn/sautovol", func_00228528);
+INCLUDE_ASM("snd/cmn/sautovol", SNDautovol);

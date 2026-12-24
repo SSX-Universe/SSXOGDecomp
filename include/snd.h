@@ -85,7 +85,7 @@ int SNDSTRM_setazimuth(int stream, int azimuth, int elevation);
 int SNDSTRM_pitchmult(int stream, int pitch);
 int SNDSTRM_setgreedylevel(int stream, int value);
 // Queues a request that the file stream already has.
-int SNDSTRM_queuerequestid(int stream, int holdtime, int id);
+int SNDSTRM_queuerequestid(int stream, int holdtime, long id);
 // Creates a stream that takes its data from a file stream's tap.
 int SNDSTRM_createtap(int tap, SNDPLAYOPTS* opts, int requests, int packets, void* buffer, int size);
 int SNDSTRM_overheadtap(int requests, int packets); // what a stream needs without a file stream

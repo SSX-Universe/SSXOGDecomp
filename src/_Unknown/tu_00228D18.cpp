@@ -26,7 +26,7 @@ INCLUDE_ASM("_Unknown/tu_00228D18", SNDBANKI_playpatch);
 
 INCLUDE_ASM("_Unknown/tu_00228D18", func_0022A3D8);
 
-INCLUDE_ASM("_Unknown/tu_00228D18", func_0022A448);
+INCLUDE_ASM("_Unknown/tu_00228D18", SNDI_patchtohdr);
 
 INCLUDE_ASM("_Unknown/tu_00228D18", func_0022A770);
 
