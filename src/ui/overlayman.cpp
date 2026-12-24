@@ -26,6 +26,7 @@
 #include "_Unknown/tu_0019AA08.h"
 #include "bx/bxutil.h"
 #include "main/gametable.h"
+#include <string.h>
 
 extern tAIUnknownTable D_0027A598;
 
@@ -152,7 +153,7 @@ void func_001A9220(cScreenOverlay* overlay, tPopLine* lines, int flags, float x,
 void func_001AAED0(cBackdropOverlay* overlay, int index);
 void func_001AA568(cBackdropOverlay* overlay, void* title, const unsigned short** texts, int count, int selected, int y);
 void func_001A90B8(cScreenOverlay* overlay, int picture, int flags, float x, float y, float width, float height);
-float func_001A8E10(cScreenOverlay* overlay, int font, int value, int flags, float x, float y, float width, float height,
+void func_001A8E10(cScreenOverlay* overlay, int font, int value, int flags, float x, float y, float width, float height,
                    float drop);
 }
 
@@ -184,6 +185,14 @@ static inline bool IsActive04(const cScreenOverlay* overlay) { return overlay->F
 static inline bool IsActive08(const cScreenOverlay* overlay) { return overlay->Flags && overlay->Unknown08; }
 // Descriptive name: a member of an overlay whose layout is not declared yet, by its offset.
 #define FIELD(type, offset) (*reinterpret_cast<type*>(reinterpret_cast<char*>(this) + (offset)))
+// A digit of a number drawn out of pictures (descriptive name).
+struct tDigitShape {
+    /* 0x0 */ int Picture;
+    /* 0x4 */ float Width;
+    /* 0x8 */ float Height;
+};
+extern tDigitShape D_0028FF60[10];
+extern tDigitShape D_0028FFD8[10];
 #endif
 
 INCLUDE_ASM("ui/overlayman", func_001A2650__FiPUs);
@@ -208,25 +217,30 @@ void func_001A2650(int time, unsigned short* out)
 #endif
 
 INCLUDE_ASM("ui/overlayman", func_001A2738__FPCcffffRC5tARGBi);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// 87.8%, see doc/problematic_functions.md
-// Draws a text in lines of at most width, broken at the spaces and centred on x. Flag 1: a text that fits in one
-// line is centred too; flag 2: y is the bottom of the text.
+#ifdef SKIP_ASM
+// 86.9%: 28 bytes longer, in the loop that looks for the next space
+// Draws a text in lines of at most width, broken at the spaces and centred on x, in the title font (flag 4: the
+// menu font). Flag 1: a text that fits in one line is centred too; flag 2: y is the bottom of the text.
 void func_001A2738(const char* text, float x, float y, float width, float scale, const tARGB& colour, int flags)
 {
-    cFont* font = D_00337C58->Unknown60;
-    D_00337FE8.func_0014EEE8(colour);
+    cFont* font;
+    if (flags & 4) {
+        font = D_002852F8.getGame()->MenuFont;
+    } else {
+        font = D_002852F8.getGame()->TitleFont;
+    }
+    D_0028AD30.func_00176E38(colour);
     float textWidth = font->textExtent(text, 0, scale);
     if (textWidth <= width) {
         if (flags & 1) {
             x -= textWidth * 0.5f;
         }
-        font->func_0019D3F0(scale, x, y, text);
+        font->func_001A1470(scale, x, y, text);
         return;
     }
     char* ends[12];
     char buffer[112];
-    libc__strcpy_newlib_(buffer, text);
+    strcpy(buffer, text);
     char* current = buffer;
     char* line = buffer;
     char* space = buffer;
@@ -234,10 +248,7 @@ void func_001A2738(const char* text, float x, float y, float width, float scale,
     float height = 0.0f;
     float lineHeight = font->MaxCharHeight * scale + 4.0f;
     while (true) {
-        while (true) {
-            if (*current == ' ' || *current == 0) {
-                break;
-            }
+        while (*current != ' ' && *current != 0) {
             current++;
         }
         float lineWidth;
@@ -248,12 +259,13 @@ void func_001A2738(const char* text, float x, float y, float width, float scale,
             lineWidth = font->textExtent(line, 0, scale);
             *current = ' ';
         }
-        if (lineWidth > width) {
+        if (width < lineWidth) {
             height += lineHeight;
             *end = space;
             line = space + 1;
             end++;
         }
+        space = current;
         if (*current == 0) {
             *end = current;
             if (flags & 2) {
@@ -261,7 +273,6 @@ void func_001A2738(const char* text, float x, float y, float width, float scale,
             }
             break;
         }
-        space = current;
         current++;
     }
     line = buffer;
@@ -269,7 +280,7 @@ void func_001A2738(const char* text, float x, float y, float width, float scale,
     while (true) {
         **end = 0;
         float lineWidth = font->textExtent(line, 0, scale);
-        font->func_0019D3F0(scale, x - lineWidth * 0.5f, y, line);
+        font->func_001A1470(scale, x - lineWidth * 0.5f, y, line);
         if (*end == current) {
             break;
         }
@@ -414,7 +425,43 @@ void cOverlayMan::func_001A32E0(int pad)
 }
 #endif
 
+#ifdef SKIP_ASM
+extern "C" void func_001A3950(cScreenOverlay* overlay);
+extern "C" void func_001A3B38(cScreenOverlay* overlay);
+extern "C" void func_00131848(cUnknown295E90* manager);
+#endif
+
 INCLUDE_ASM("ui/overlayman", func_001A3308);
+#ifdef SKIP_ASM
+// Draws every overlay over the screen: the first layers, then the second ones.
+extern "C" void func_001A3308(cOverlayMan* manager)
+{
+    int layer = D_002913B0.Unknown14;
+    cUnknown295E90& graphics = D_00295E90;
+    ASSERT(graphics.View < 3);
+    graphics.Views[graphics.View + 1] = graphics.Views[graphics.View];
+    graphics.View++;
+    graphics.setOrtho(0.0f, 0.0f, 640.0f, 480.0f, 0.0f, 1000.0f);
+    graphics.Unknown3D4->identity();
+    D_002913B0.setView(*graphics.Unknown3D4);
+    D_00295E90.func_0011ED48(0);
+    D_0028AD30.Unknown10 = 0.15f;
+    D_00295E90.func_0011ED38(1);
+    D_00295E90.func_0011ED28(2, 2, 0.08f);
+    for (int i = 0; i < 15; i++) {
+        D_00295E90.func_0011ED18(4);
+        func_001A3950(manager->Items[i]);
+    }
+    for (int j = 0; j < 15; j++) {
+        D_00295E90.func_0011ED18(9);
+        func_001A3B38(manager->Items[j]);
+    }
+    func_00131848(&D_00295E90);
+    D_00295E90.func_0011ED28(1, 2, 0.08f);
+    D_00295E90.func_0011ED38(0);
+    D_00295E90.func_0011ED18(layer);
+}
+#endif
 
 INCLUDE_ASM("ui/overlayman", update__11cOverlayMan);
 #ifdef SKIP_ASM
@@ -543,8 +590,106 @@ void cScreenOverlay::func_001A3880(int arg)
 #endif
 
 INCLUDE_ASM("ui/overlayman", func_001A3950);
+#ifdef SKIP_ASM
+extern "C" void func_00131848(cUnknown295E90* manager); // goes back to the view before
+extern "C" void func_001D98F0(void* overlay); // the card dialogue's update
+extern "C" void func_001AA360(cScreenOverlay* overlay, float x, float y, float width, float height);
+void func_0019A8A8(unsigned short* dest, const unsigned short* format, ...);
+extern unsigned short D_0028F670[];
+extern int D_0028B1A0[];
+extern int D_0028B1C0[];
+extern const unsigned short* D_002C5210[];
+extern char D_0028AF30[];
+extern const char D_002C50D0[];
+extern void (cPauseMenuOverlay::*D_002C5178)();
+extern void (cPauseMenuOverlay::*D_002C5180)();
+extern void (cPauseMenuOverlay::*D_002C5188)();
+extern "C" int func_001B0298(cRaceResultsOverlay* overlay, tResultsName* rider, int column);
+// A table's five records and whether its scores are times, and one table with a record to name (descriptive names).
+struct tHiScore {
+    /* 0x00 */ char Name[0x10];
+    /* 0x10 */ int Character;
+    /* 0x14 */ int Score;
+};
+struct tHiScoreView {
+    char Unknown00[0x7C];
+    int IsTime;
+};
+struct tNewRecord {
+    /* 0x0 */ int Index;
+    /* 0x4 */ int Unknown4;
+    /* 0x8 */ tHiScore* Records;
+    /* 0xC */ tHiScore* New;
+};
+extern tNewRecord D_0027C330[];
+extern char D_0027C380[];
+extern unsigned short D_0028F3F0[];
+int func_0019A7C0(const unsigned short* text);
+extern const char D_002C51A0[], D_002C51A8[], D_002C51B0[], D_002C51B8[], D_002C51C0[], D_002C51C8[], D_002C51D0[],
+    D_002C51D8[], D_002C51E0[], D_002C51E8[], D_002C51F0[];
+extern int D_0028AD68[];
+const unsigned short* func_0019A998(int id);
+extern int D_0027BC0C[];
+extern unsigned short D_0028BA70[];
+extern unsigned short D_0028C270[];
+extern unsigned short D_0028CA70[];
+// Descriptive name (an inline of the original, inferred): a flat 640 by 480 view over the whole screen.
+static inline void pushScreenView(cUnknown295E90& graphics)
+{
+    ASSERT(graphics.View < 3);
+    graphics.Views[graphics.View + 1] = graphics.Views[graphics.View];
+    graphics.View++;
+    float origin = 0.0f;
+    graphics.func_001319B0(origin, origin, D_002913B0.Unknown240, D_002913B0.Unknown244);
+    graphics.setOrtho(origin, origin, 640.0f, 480.0f, origin, 1000.0f);
+}
+// 81.0%: retail keeps the 0.0f in a saved register and takes the view's address into other registers
+// Draws an overlay: over the whole screen, after the last view, when all of its requests are set; otherwise in the
+// view its requests name.
+extern "C" void func_001A3950(cScreenOverlay* overlay)
+{
+    int flags = overlay->Flags;
+    if (flags == 0) {
+        return;
+    }
+    cGame* game = D_002852F8.getGame();
+    int view = game->CurrentView;
+    if (flags == 0xFFFFFFFFu) {
+        if (view == game->Unknown298 - 1) {
+            pushScreenView(D_00295E90);
+            overlay->func_001B7198();
+            func_00131848(&D_00295E90);
+        }
+    } else if (flags >> view & 1) {
+        overlay->func_001B7198();
+    }
+}
+#endif
 
 INCLUDE_ASM("ui/overlayman", func_001A3B38);
+#ifdef SKIP_ASM
+// 81.0%: as func_001A3950
+// Draws the second layer of an overlay: over the whole screen, after the last view, when all of its requests are set; otherwise in the
+// view its requests name.
+extern "C" void func_001A3B38(cScreenOverlay* overlay)
+{
+    int flags = overlay->Flags;
+    if (flags == 0) {
+        return;
+    }
+    cGame* game = D_002852F8.getGame();
+    int view = game->CurrentView;
+    if (flags == 0xFFFFFFFFu) {
+        if (view == game->Unknown298 - 1) {
+            pushScreenView(D_00295E90);
+            overlay->func_001B7190();
+            func_00131848(&D_00295E90);
+        }
+    } else if (flags >> view & 1) {
+        overlay->func_001B7190();
+    }
+}
+#endif
 
 INCLUDE_ASM("ui/overlayman", func_001A3D20);
 
@@ -557,76 +702,69 @@ extern "C" tOverlayPicture* func_001A8DF8(cScreenOverlay* overlay, int index)
 #endif
 
 INCLUDE_ASM("ui/overlayman", func_001A8E10);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// Draws a number and returns its width. Flags: 8 right-aligned, 4 above y, 0x20 centred on x, 0x40 centred on y;
-// 0x80 draws the digits one by one in cells of the same width, each falling from its own height (drop 0: in place).
-float func_001A8E10(cScreenOverlay* overlay, int value, int flags, float x, float y, float scale, float drop)
+#ifdef SKIP_ASM
+// 83.3%: the same size; the saved registers are given out differently
+// Draws a number out of pictures and returns nothing of it here: font picks one of two sets of digits. Flags: 8
+// right-aligned, 4 above y, 0x20 centred, 0x40 the digits in cells of the same width; drop lets each digit fall from
+// its own height.
+extern "C" void func_001A8E10(cScreenOverlay* overlay, int font, int value, int flags, float x, float y, float width,
+                              float height, float drop)
 {
-    float width = 0.0f;
-    float height = 0.0f;
-    float digitWidth = 0.0f;
+    float total = 0.0f;
+    float maxHeight = 0.0f;
+    float maxWidth = 0.0f;
+    const tDigitShape* shapes = font ? D_0028FFD8 : D_0028FF60;
     int count = 0;
     int digits[12];
-    tRect extent;
-    char text[16];
-    char number[16];
-    extent.W = 0;
-    extent.H = 0;
-    if (flags & 0x80) {
-        do {
-            int digit = value % 10;
-            value /= 10;
-            sprintf(text, "%d", digit);
-            overlay->Unknown08->textExtent(text, &extent, scale);
-            if (digitWidth < extent.W) {
-                digitWidth = extent.W;
-            }
-            if (height < extent.H) {
-                height = extent.H;
-            }
-            digits[count] = digit;
-            count++;
-        } while (value > 0);
-        width = count * digitWidth;
-    } else {
-        sprintf(number, "%d", value);
-        overlay->Unknown08->textExtent(number, &extent, scale);
-        width = extent.W;
-        height = extent.H;
+    do {
+        int digit = value % 10;
+        value /= 10;
+        const tDigitShape* shape = &shapes[digit];
+        if (maxWidth < shape->Width) {
+            maxWidth = shape->Width;
+        }
+        if (maxHeight < shape->Height) {
+            maxHeight = shape->Height;
+        }
+        total += shape->Width;
+        digits[count] = digit;
+        count++;
+        ASSERT(count < 11);
+    } while (value > 0);
+    if (flags & 0x40) {
+        total = count * maxWidth;
+        maxWidth *= width;
     }
-    if (flags & 0x60) {
-        if (flags & 0x20) {
-            x -= width * 0.5f;
-        }
-        if (flags & 0x40) {
-            y -= height * 0.5f;
-        }
+    total *= width;
+    maxHeight *= height;
+    if (flags & 0x20) {
+        y -= maxHeight * 0.5f;
+        x -= total * 0.5f;
     } else {
         if (flags & 8) {
-            x -= width;
+            x -= total;
         }
         if (flags & 4) {
-            y -= height;
+            y -= maxHeight;
         }
     }
-    if (flags & 0x80) {
-        for (int i = 0; i < count; i++) {
-            int digit = digits[count - i - 1];
-            float distance = (i ^ digit) + 2.0f;
-            if (distance > 4.0f) {
-                distance *= 0.5f;
-            }
-            float top = y + distance * 200.0f * drop;
-            sprintf(text, "%d", digit);
-            float textWidth = overlay->Unknown08->textExtent(text, 0, scale);
-            overlay->Unknown08->func_0019D3F0(scale, x + (digitWidth - textWidth) * 0.5f, top, text);
-            x += digitWidth;
+    for (int i = 0; i < count; i++) {
+        int digit = digits[count - 1 - i];
+        const tDigitShape* shape = &shapes[digit];
+        float fall = static_cast<float>(i ^ digit) + 2.0f;
+        float shapeWidth = width * shape->Width;
+        if (4.0f < fall) {
+            fall *= 0.5f;
         }
-    } else {
-        sprintf(text, "%d", value);
-        overlay->Unknown08->func_0019D3F0(scale, x, y, text);
+        float digitY = y + fall * 200.0f * drop;
+        if (flags & 0x40) {
+            func_001A90B8(overlay, shape->Picture, 0, x + (maxWidth - shapeWidth) * 0.5f, digitY, width, height);
+            x += maxWidth;
+        } else {
+            func_001A90B8(overlay, shape->Picture, 0, x, digitY, width, height);
+            x += shapeWidth;
+        }
     }
-    return width;
 }
 #endif
 
@@ -965,94 +1103,177 @@ void cBackdropOverlay::func_001A9CA0(int flags, float x, float y, float width, f
 #endif
 
 INCLUDE_ASM("ui/overlayman", func_001A9E20__16cBackdropOverlayPCUsT1T1T1T1);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+#ifdef SKIP_ASM
+// 91.9%: 8 bytes shorter, in the sum of the answers' widths
 // Opens the dialogue and measures it.
-void cBackdropOverlay::func_001A9E20(const unsigned short* line0, const unsigned short* line1, const unsigned short* prompt0,
-                                     const unsigned short* prompt1, const unsigned short* prompt2)
+void cBackdropOverlay::func_001A9E20(const unsigned short* line0, const unsigned short* line1,
+                                     const unsigned short* prompt0, const unsigned short* prompt1,
+                                     const unsigned short* prompt2)
 {
-    Unknown328[0] = line0;
-    Unknown328[1] = line1;
-    Unknown330 = prompt0;
-    Unknown334 = prompt2;
-    Unknown338 = prompt1;
-    int width0 = line0 != 0 ? Unknown04->textExtent(line0, 0, 1.0f) : 0;
-    int width1 = line1 != 0 ? Unknown04->textExtent(line1, 0, 1.0f) : 0;
-    int prompts = prompt0 != 0 ? Unknown04->textExtent(prompt0, 0, 1.0f) + 40 : 0;
-    prompts += prompt1 != 0 ? Unknown04->textExtent(prompt1, 0, 1.0f) + 40 : 0;
-    int total = prompts + (prompt2 != 0 ? Unknown04->textExtent(prompt2, 0, 1.0f) + 40 : 0);
+    cFont* font = D_002852F8.getGame()->MenuFont;
+    UnknownCC = reinterpret_cast<int>(line0);
+    UnknownD0 = reinterpret_cast<int>(line1);
+    UnknownD4 = reinterpret_cast<int>(prompt0);
+    UnknownD8 = reinterpret_cast<int>(prompt2);
+    UnknownDC = reinterpret_cast<int>(prompt1);
+    int width0 = line0 ? font->textExtent(line0, 0, 1.0f) : 0;
+    int width1 = line1 ? font->textExtent(line1, 0, 1.0f) : 0;
+    int prompts = prompt0 ? font->textExtent(prompt0, 0, 1.0f) + 40 : 0;
+    if (prompt1) {
+        prompts = prompts + 40 + font->textExtent(prompt1, 0, 1.0f);
+    }
+    int total = prompt2 ? prompts + 40 + font->textExtent(prompt2, 0, 1.0f) : prompts;
     int width = width1 < width0 ? width0 : width1;
-    if (total >= width) {
+    if (!(total < width)) {
         width = total;
     }
-    Unknown33C = width + 0.0f + 0.0f;
-    Unknown340 = 70.0f;
-    if (line0 != 0) {
-        Unknown340 = 100.0f;
+    float margin = 0.0f;
+    UnknownE4 = 70.0f;
+    UnknownE0 = width + margin + margin;
+    if (line0) {
+        UnknownE4 = 100.0f;
     }
-    if (line1 != 0) {
-        Unknown340 += 30.0f;
+    if (line1) {
+        UnknownE4 += 30.0f;
     }
-    Unknown344 = (Unknown33C - total) * 0.5f;
+    UnknownE8 = (UnknownE0 - total) * 0.5f;
 }
 #endif
 
 INCLUDE_ASM("ui/overlayman", func_001AA010__16cBackdropOverlay);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+#ifdef SKIP_ASM
+// 96.5%: the same size; a few registers
+// Draws the dialogue: its box, up to two lines of text and the answers, each with its button.
 void cBackdropOverlay::func_001AA010()
 {
-    cPS2GraphicsMan* graphics = D_00337C58->Unknown724;
-    graphics->func_001E9418(3);
-    graphics->func_001E9338(1, 0);
-    int layer = graphics->func_001E9448();
-    graphics->func_001E9458(0x12);
-    float left = 320.0f - Unknown33C * 0.5f;
-    float top = 240.0f - Unknown340 * 0.5f;
-    func_001A9BB8(165.0f, 0x11);
-    graphics->func_001E9458(0x13);
-    D_00337FE8.Colour.A = 1.0f;
-    D_00337FE8.Colour.R = 1.0f;
-    D_00337FE8.Colour.G = 1.0f;
-    D_00337FE8.Colour.B = 1.0f;
+    D_00295E90.func_0011ED48(3);
+    D_00295E90.func_0011ECF8(1);
+    int layer = D_002913B0.Unknown14;
+    D_00295E90.func_0011ED18(0x12);
+    float left = 320.0f - UnknownE0 * 0.5f;
+    float top = 240.0f - UnknownE4 * 0.5f;
+    func_001AA360(this, left, top, UnknownE0, UnknownE4);
+    D_00295E90.func_0011ED18(0x13);
+    D_0028AD30.setColour(1.0f, 1.0f, 1.0f, 1.0f);
     float y = top + 20.0f;
-    for (int i = 0; i < 2; i++) {
-        if (!Unknown328[i]) {
-            break;
-        }
-        float width = Unknown04->textExtent(Unknown328[i], 0, 1.0f);
-        Unknown04->func_0019D568(1.0f, left + (Unknown33C - width) * 0.5f, y, Unknown328[i]);
+    cFont* font = D_002852F8.getGame()->MenuFont;
+    const unsigned short** lines = reinterpret_cast<const unsigned short**>(&UnknownCC);
+    for (int i = 0; i < 2 && lines[i]; i++) {
+        int width = font->textExtent(lines[i], 0, 1.0f);
+        font->func_001A1368(left + (UnknownE0 - width) * 0.5f, y, lines[i]);
         y += 30.0f;
     }
-    float x = left + Unknown344;
-    if (Unknown330) {
-        func_001C0068(0x74, x, y, 0, 1.0f, 1.0f);
+    float x = left + UnknownE8;
+    if (UnknownD4) {
+        func_001A90B8(this, 0x58, 0, x, y, 1.0f, 1.0f);
         x += 23.0f;
-        Unknown04->func_0019D568(1.0f, x, y + 2.0f, Unknown330);
-        x += Unknown04->textExtent(Unknown330, 0, 1.0f) + 40.0f - 23.0f;
+        font->func_001A1368(x, y + 2.0f, reinterpret_cast<const unsigned short*>(UnknownD4));
+        int width = font->textExtent(reinterpret_cast<const unsigned short*>(UnknownD4), 0, 1.0f);
+        x += width + 40.0f - 23.0f;
     }
-    if (Unknown338) {
-        func_001C0068(0x72, x, y, 0, 1.0f, 1.0f);
+    if (UnknownDC) {
+        func_001A90B8(this, 0x56, 0, x, y, 1.0f, 1.0f);
         x += 23.0f;
-        Unknown04->func_0019D568(1.0f, x, y + 2.0f, Unknown338);
-        x += Unknown04->textExtent(Unknown338, 0, 1.0f) + 40.0f - 23.0f;
+        font->func_001A1368(x, y + 2.0f, reinterpret_cast<const unsigned short*>(UnknownDC));
+        int width = font->textExtent(reinterpret_cast<const unsigned short*>(UnknownDC), 0, 1.0f);
+        x += width + 40.0f - 23.0f;
     }
-    if (Unknown334) {
-        func_001C0068(0x73, x, y, 0, 1.0f, 1.0f);
-        Unknown04->func_0019D568(1.0f, x + 23.0f, y + 2.0f, Unknown334);
-        Unknown04->textExtent(Unknown334, 0, 1.0f);
+    if (UnknownD8) {
+        func_001A90B8(this, 0x57, 0, x, y, 1.0f, 1.0f);
+        font->func_001A1368(x + 23.0f, y + 2.0f, reinterpret_cast<const unsigned short*>(UnknownD8));
+        font->textExtent(reinterpret_cast<const unsigned short*>(UnknownD8), 0, 1.0f);
     }
-    graphics->func_001E9458(layer);
-}
-
-void cBackdropOverlay::func_001B7188(int arg)
-{
+    D_00295E90.func_0011ED18(layer);
 }
 #endif
 
 INCLUDE_ASM("ui/overlayman", func_001AA360);
+#ifdef SKIP_ASM
+// Draws a box out of pictures: its two ends from the top, middle and bottom pieces, and the inside stretched.
+extern "C" void func_001AA360(cScreenOverlay* overlay, float x, float y, float width, float height)
+{
+    float right = x + width;
+    float bottom = y + height;
+    D_00295E90.func_0011ED48(3);
+    D_00295E90.func_0011ECF8(1);
+    D_0028AD30.setColour(1.0f, 1.0f, 1.0f, 1.0f);
+    D_00295E90.func_0011ED38(0);
+    tOverlayPicture* top = func_001A8DF8(overlay, 0x50);
+    tOverlayPicture* end = func_001A8DF8(overlay, 0x51);
+    float middle = height - top->Unknown0C - end->Unknown0C;
+    func_001A90B8(overlay, 0x50, 8, x, y, 1.0f, 1.0f);
+    func_001A90B8(overlay, 0x4F, 8, x, y + top->Unknown0C, 1.0f, middle);
+    func_001A90B8(overlay, 0x51, 8, x, bottom - end->Unknown0C, 1.0f, 1.0f);
+    func_001A90B8(overlay, 0x50, 7, right, bottom, 1.0f, 1.0f);
+    func_001A90B8(overlay, 0x4F, 1, right, y + end->Unknown0C, 1.0f, middle);
+    func_001A90B8(overlay, 0x51, 7, right, y + end->Unknown0C, 1.0f, 1.0f);
+    func_001A90B8(overlay, 0x4E, 0, x, y, width, height);
+    D_00295E90.func_0011ED38(1);
+}
+#endif
 
 INCLUDE_ASM("ui/overlayman", func_001AA568);
 
 INCLUDE_ASM("ui/overlayman", func_001AA9D8);
+#ifdef SKIP_ASM
+// 84.7%: 4 bytes shorter; float registers differ
+// Draws a titled list of lines down from y, with a bar and a picture on the one chosen (-1: none).
+extern "C" void func_001AA9D8(cScreenOverlay* overlay, const unsigned short* title, const unsigned short** lines,
+                              int count, int selected, int picture, float x, float y)
+{
+    D_00295E90.func_0011ED48(3);
+    D_00295E90.func_0011ECF8(1);
+    D_0028AD30.setColour(1.0f, 1.0f, 1.0f, 1.0f);
+    cFont* font = D_002852F8.getGame()->MenuFont;
+    int widest = 0;
+    float line = font->MaxCharHeight + 4.0f;
+    if (title) {
+        widest = font->textExtent(title, 0, 1.0f);
+    }
+    float chosen = selected;
+    for (int i = 0; i < count; i++) {
+        int width = font->textExtent(lines[i], 0, 1.0f);
+        if (widest < width) {
+            widest = width;
+        }
+    }
+    int layer = D_002913B0.Unknown14;
+    float width = widest + 90.0f;
+    if (selected >= 0) {
+        float barHeight = font->MaxCharHeight;
+        float barX = x + 28.0f;
+        float barWidth = width - 25.0f;
+        float barY = y + 30.0f + chosen * line;
+        if (title) {
+            barY += 30.0f;
+        }
+        D_00295E90.func_0011ECD8(-1, 1);
+        D_0028AD30.setColour(0.7f, 0.15686275f, 0.29411766f, 0.78431374f);
+        D_0028AD30.func_0019F6D8(barX + 14.0f, barY + -2.0f, barWidth, barHeight);
+        D_00295E90.func_0011ED18(layer + 1);
+        D_0028AD30.setColour(1.0f, 1.0f, 1.0f, 1.0f);
+        func_001A90B8(overlay, picture, 0x20, barX, barY + barHeight * 0.35f, 1.0f, 1.0f);
+    }
+    float middle = x + width * 0.5f;
+    float lineY = y + 30.0f;
+    D_0028AD30.setColour(1.0f, 1.0f, 1.0f, 1.0f);
+    if (title) {
+        int titleWidth = font->textExtent(title, 0, 1.0f);
+        font->func_001A1368(middle - titleWidth * 0.5f, lineY, title);
+        lineY += 30.0f;
+    }
+    float left = x + 45.0f;
+    for (int j = 0; j < count; j++) {
+        D_0028AD30.setColour(1.0f, 1.0f, 1.0f, 1.0f);
+        if (j == selected) {
+            D_0028AD30.setColour(1.0f, 1.0f, 0.8235294f, 0.0f);
+        }
+        font->func_001A1368(left, lineY, lines[j]);
+        lineY += line;
+    }
+    D_00295E90.func_0011ED18(layer);
+}
+#endif
 
 INCLUDE_ASM("ui/overlayman", func_001AAD78__16cBackdropOverlayi);
 #ifdef SKIP_ASM
@@ -1099,6 +1320,32 @@ void cBackdropOverlay::func_001AAE20()
 #endif
 
 INCLUDE_ASM("ui/overlayman", func_001AAED0);
+#ifdef SKIP_ASM
+// Fades one of the backdrop's five pictures in and out; a new one is placed inside the dialogue when it has faded or
+// left it (retail tests the lower edge with x).
+void func_001AAED0(cBackdropOverlay* overlay, int index)
+{
+    tBackdropPanel* panel = &overlay->Panels[index];
+    if (panel->Unknown0C <= 0.0f || panel->Unknown00[0] < overlay->UnknownC0 + 35.0f
+        || overlay->UnknownC0 + overlay->UnknownC4 - 35.0f < panel->Unknown00[0]
+        || panel->Unknown00[1] < overlay->UnknownBC + 35.0f
+        || overlay->UnknownBC + overlay->UnknownC8 - 35.0f < panel->Unknown00[0]) {
+        float life = 2.0f - static_cast<float>(BXrand() % 100) * 0.01f;
+        *reinterpret_cast<float*>(&panel->Unknown10) = life;
+        panel->Unknown0C = life;
+        panel->Unknown00[0] = overlay->UnknownC0 + 35.0f
+            + static_cast<float>(BXrand() % static_cast<int>(overlay->UnknownC4 - 70.0f));
+        panel->Unknown00[1] = overlay->UnknownBC + 35.0f
+            + static_cast<float>(BXrand() % static_cast<int>(overlay->UnknownC8 - 70.0f));
+    }
+    float life = *reinterpret_cast<float*>(&panel->Unknown10);
+    if (panel->Unknown0C < life * 0.5f) {
+        panel->Unknown00[2] = panel->Unknown0C;
+    } else {
+        panel->Unknown00[2] = life - panel->Unknown0C;
+    }
+}
+#endif
 
 INCLUDE_ASM("ui/overlayman", func_001AB130__16cBackdropOverlayi);
 #ifdef SKIP_ASM
@@ -1165,6 +1412,46 @@ void cResultsOverlay::func_001AB4F8()
 #endif
 
 INCLUDE_ASM("ui/overlayman", func_001AB548__15cResultsOverlay);
+#ifdef SKIP_ASM
+// 85.7%: 12 bytes longer; float registers differ
+// Draws what every result screen has: the course's picture, the rule under the heading, and the lines offered with a
+// bar and an arrow on the one chosen.
+void cResultsOverlay::func_001AB548()
+{
+    cBackdropOverlay* backdrop = this;
+    func_001A9810();
+    D_00295E90.func_0011ED18(5);
+    D_0028AD30.setColour(1.0f, 1.0f, 1.0f, 0);
+    func_001A90B8(backdrop, D_0028AD68[D_0027B810[0x9D]], 4, 40.0f, 70.0f, 1.0f, 1.0f);
+    D_0028AD30.setColour(1.0f, 1.0f, 1.0f, 1.0f);
+    D_00295E90.func_0011ECD8(-1, 1);
+    D_00295E90.func_0011ED48(3);
+    D_0028AD30.setColour(1.0f, 1.0f, 1.0f, 1.0f);
+    D_0028AD30.func_0019F6D8(100.0f, 78.5f, 500.0f, 3.0f);
+    func_001A90B8(backdrop, 0x6C, 0x20, 100.0f, 80.0f, 0.5f, 0.5f);
+    cFont* font = D_002852F8.getGame()->MenuFont;
+    D_00295E90.func_0011ED18(6);
+    float line = font->MaxCharHeight;
+    float spacing = line + 4.0f;
+    if (NumPrompts > 0 && Selected >= 0) {
+        int widest = 0;
+        for (int i = 0; i < NumPrompts; i++) {
+            int width = font->textExtent(Prompts[i].Text, 0, 1.0f);
+            if (widest < width) {
+                widest = width;
+            }
+        }
+        float left = 615.0f - widest - 20.0f;
+        float top = 450.0f - spacing * (NumPrompts - Selected - 1);
+        float width = 640.0f - left;
+        D_00295E90.func_0011ECD8(-1, 1);
+        D_0028AD30.setColour(0.7f, 0.15686275f, 0.29411766f, 0.78431374f);
+        D_0028AD30.func_0019F6D8(left + 14.0f, top + -2.0f, width, line);
+        D_0028AD30.setColour(1.0f, 1.0f, 1.0f, 1.0f);
+        func_001A90B8(backdrop, 0x58, 0x20, left, top + line * 0.35f, 1.0f, 1.0f);
+    }
+}
+#endif
 
 INCLUDE_ASM("ui/overlayman", func_001AB870);
 #ifdef SKIP_ASM
@@ -1253,6 +1540,36 @@ void cPauseMenuOverlay::func_001B7180(int arg)
 #endif
 
 INCLUDE_ASM("ui/overlayman", func_001B7198__17cPauseMenuOverlay);
+#ifdef SKIP_ASM
+// 97.6%: 4 bytes shorter
+// Draws the pause screen: the progress overlay, the memory card's dialogue, or the menu on top with its title.
+void cPauseMenuOverlay::func_001B7198()
+{
+    tPauseMenu* menu = Stack[Depth];
+    if (UnknownCC) {
+        func_001AA010();
+        return;
+    }
+    func_001A99C0();
+    if (Unknown178 == 2) {
+        func_001A9810();
+        return;
+    }
+    D_00295E90.func_0011ED18(0xC);
+    if (menu->Unknown118) {
+        (this->*menu->Unknown118)();
+    }
+    const unsigned short* title = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x1C8);
+    cFont* font = D_002852F8.getGame()->MenuFont;
+    float fontHeight = font->MaxCharHeight;
+    float y = UnknownBC + UnknownC8 - fontHeight - 5.0f;
+    float x = UnknownC0 + 28.0f;
+    D_00295E90.func_0011ED18(0xE);
+    D_0028AD30.setColour(1.0f, 1.0f, 1.0f, 1.0f);
+    func_001A90B8(this, 0x57, 0x20, x, y + fontHeight * 0.35f, 1.0f, 1.0f);
+    font->func_001A1368(UnknownC0 + 45.0f, y, title);
+}
+#endif
 
 INCLUDE_ASM("ui/overlayman", func_001B7190__17cPauseMenuOverlay);
 #ifdef SKIP_ASM
@@ -1272,71 +1589,65 @@ void cPauseMenuOverlay::func_001B7190()
 #endif
 
 INCLUDE_ASM("ui/overlayman", func_001B7188__17cPauseMenuOverlay);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-void cPauseMenuOverlay::func_001B4168()
+#ifdef SKIP_ASM
+// 96.6%: 4 bytes shorter
+// The pause screen's update: the save in progress, the dialogue's answer, or the menu on top.
+void cPauseMenuOverlay::func_001B7188()
 {
-    cBackdropOverlay::func_001B4168();
-    if (Unknown430 == 2) {
-        update();
-        if (isManagerDone()) {
-            if (isManagerSaved()) {
-                D_0032B390.Unknown3704 = true;
-                D_0032B390.func_00161A98();
-                D_0032B390.func_00161840();
-                D_0032B390.Unknown3260 = 2;
-                D_00337C58->Unknown730->Unknown54 = 1;
+    func_001AAE20();
+    if (Unknown178 == 2) {
+        func_001D98F0(static_cast<cMCOverlayManager*>(this));
+        if (Unknown44 == 1) {
+            if (Unknown1C) {
+                D_0027A598.func_00152FC8();
             }
-            Unknown430 = 0;
-            ManagerLoseState();
-            return;
+            Unknown178 = 0;
+            func_001D98B8();
         }
-    } else if (Unknown328[0] != 0) {
+        return;
+    }
+    if (UnknownCC) {
         int result = func_001AAD78(-1);
         if (result == 0) {
             return;
         }
-        if (result == 3 && Unknown430 != 1) {
+        if (result == 3 && Unknown178 != 1) {
             return;
         }
         if (result == 2) {
-            Unknown430 = 0;
+            Unknown178 = 0;
             return;
         }
-        if (result == 1 && Unknown430 == 1) {
-            Unknown430 = 2;
+        if (result == 1 && Unknown178 == result) {
+            Unknown178 = 2;
             for (int i = 0; i < 4; i++) {
-                D_0032B390.func_00165400(D_0032B390.func_00166580(i));
+                D_0027A598.func_001560D8(i);
             }
-            Unknown434 = 0x1C4;
-            ManagerGainState();
-            writeSetSize(0x27D4);
-            writeSetFileType(1);
-            ManagerStart();
+            Unknown17C = 0xB1;
+            func_001D9840();
+            *reinterpret_cast<int*>(reinterpret_cast<char*>(Unknown16C) + 0x24) = 0x1274;
+            Unknown28 = 0x20DFC;
+            func_001D87A8(1);
+            func_001D98F0(static_cast<cMCOverlayManager*>(this));
+            func_001DC3C8();
             return;
         }
-        if (Unknown7EC != 0) {
-            D_0032B390.Unknown3704 = true;
-            D_0032B390.func_00161A98();
-            D_0032B390.func_00161840();
-            D_0032B390.Unknown3260 = 2;
-            D_00337C58->Unknown730->Unknown54 = 1;
+        if (Unknown3FC) {
+            D_0027A598.func_00152FC8();
+            D_0027A598.func_00152DF8();
+            D_002852F8.getGame()->Unknown54 = true;
         } else {
             for (int i = 0; i < 4; i++) {
-                D_0032B390.func_00165400(D_0032B390.func_00166580(i));
+                D_0027A598.func_001560D8(i);
             }
-            if (D_00337C58->Unknown730->LessonMan != 0) {
-                D_00337C58->Unknown730->LessonMan->func_0014B638();
-            } else {
-                D_00337C58->Unknown730->func_00180A10();
-            }
+            D_002852F8.getGame()->func_00189640();
         }
         func_001ACB18();
         return;
-    } else {
-        tPauseMenuPage* page = Unknown7E0[Unknown7E8];
-        if (page->Unknown110) {
-            (this->*page->Unknown110)();
-        }
+    }
+    tPauseMenu* menu = Stack[Depth];
+    if (menu->Unknown110) {
+        (this->*menu->Unknown110)();
     }
 }
 #endif
@@ -1521,11 +1832,123 @@ void cPauseMenuOverlay::func_001ACE70()
 }
 #endif
 
+#ifdef SKIP_ASM
+// Descriptive name: a line of the options menu (0xC and 0x10 are its count and whether it has one).
+static inline void setPauseOption(tPauseMenuItem& item, int type, const unsigned short* label, float width, int count,
+                                  int counted)
+{
+    item.Type = type;
+    item.Unknown14 = label;
+    item.Unknown04 = width;
+    *reinterpret_cast<int*>(item.Unknown0C) = count;
+    *reinterpret_cast<int*>(item.Unknown0C + 4) = counted;
+    item.Value = 0;
+}
+#endif
+
 INCLUDE_ASM("ui/overlayman", func_001AD040__17cPauseMenuOverlay);
+#ifdef SKIP_ASM
+// 67.9%: 40 bytes shorter; retail keeps the lines' addresses and values in other registers
+// Makes the second menu (the options): difficulty-like choice, the music's song and the fixed lines.
+void cPauseMenuOverlay::func_001AD040()
+{
+    cFont* font = D_002852F8.getGame()->MenuFont;
+    const unsigned short* title = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x1C9);
+    const unsigned short* first = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x1CA);
+    const unsigned short* labels[6];
+    labels[0] = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x1CB);
+    labels[1] = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x1CD);
+    labels[2] = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x1CE);
+    labels[3] = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x1CF);
+    labels[4] = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x1D0);
+    labels[5] = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x1D1);
+    tPauseMenu* menu = &Menus[1];
+    menu->Unknown10C = const_cast<unsigned short*>(title);
+    int count = 0;
+    setPauseOption(menu->Items[count], 6, first, 249.0f, 50, 0);
+    count++;
+    int widest = 0;
+    for (int i = 0; i < 3; i++) {
+        int width = font->textExtent(D_0028AEB0[i], 0, 1.0f);
+        if (widest < width) {
+            widest = width;
+        }
+    }
+    setPauseOption(menu->Items[count], 7, labels[0], widest + 10.0f + 35.0f, 3, 1);
+    count++;
+    int songs = D_002C56E8->func_00207178();
+    D_002C56E8->func_002071B8(0);
+    int longest = 0;
+    for (int j = 0; j < songs; j++) {
+        const char* audio = reinterpret_cast<const char*>(D_002C56E8);
+        int width = font->textExtent(audio + *reinterpret_cast<const int*>(audio + 0x35F80) * 32 + 0x35B7C, 0, 1.0f);
+        if (longest < width) {
+            longest = width;
+        }
+        D_002C56E8->func_00207268();
+    }
+    D_002C56E8->func_002071B8(0);
+    setPauseOption(menu->Items[count], 9, labels[1], longest + 10.0f + 35.0f, songs, 1);
+    count++;
+    setPauseOption(menu->Items[count], 10, labels[2], 249.0f, 50, 0);
+    count++;
+    setPauseOption(menu->Items[count], 12, labels[3], 249.0f, 50, 0);
+    count++;
+    setPauseOption(menu->Items[count], 15, labels[4], 249.0f, 50, 0);
+    count++;
+    setPauseOption(menu->Items[count], 11, labels[5], 249.0f, 50, 0);
+    count++;
+    menu->Count = count;
+    menu->Unknown110 = D_002C5178;
+    menu->Unknown118 = D_002C5180;
+    menu->OnSelect = D_002C5188;
+    func_001AC838(menu);
+    ASSERT(menu->Count < 11);
+}
+#endif
 
 INCLUDE_ASM("ui/overlayman", func_001AD3F0);
 
 INCLUDE_ASM("ui/overlayman", func_001AD7D0);
+#ifdef SKIP_ASM
+// 74.9%: 4 bytes longer; the saved registers are given out differently
+// Draws the pause screen's second menu: its title, then each line with its value, the chosen one highlighted.
+extern "C" void func_001AD7D0(cPauseMenuOverlay* overlay)
+{
+    tPauseMenu* menu = &overlay->Menus[1];
+    cFont* font = D_002852F8.getGame()->MenuFont;
+    D_00295E90.func_0011ED18(0xE);
+    float line = font->MaxCharHeight + 4.0f;
+    const unsigned short* title = reinterpret_cast<const unsigned short*>(menu->Unknown10C);
+    int titleWidth = font->textExtent(title, 0, 1.0f);
+    float x = menu->Unknown08 + menu->Unknown00 * 0.5f - titleWidth * 0.5f;
+    float y = menu->Unknown0C + 30.0f;
+    D_0028AD30.setColour(1.0f, 1.0f, 1.0f, 1.0f);
+    font->func_001A1368(x, y, title);
+    y += 30.0f;
+    float valueX = menu->Unknown08 + menu->Unknown00 - menu->Unknown10 + 10.0f;
+    for (int i = 0; i < menu->Count; i++) {
+        tPauseMenuItem* item = &menu->Items[i];
+        D_0028AD30.setColour(1.0f, 1.0f, 1.0f, 1.0f);
+        if (i == menu->Selected) {
+            D_0028AD30.setColour(1.0f, 1.0f, 0.8235294f, 0.0f);
+        }
+        font->func_001A1368(menu->Unknown08 + 45.0f, y, item->Unknown14);
+        switch (item->Type) {
+        case 7:
+            font->func_001A1368(valueX, y, D_0028AEB0[item->Value]);
+            break;
+        case 9: {
+            const char* audio = reinterpret_cast<const char*>(D_002C56E8);
+            font->func_001A1470(1.0f, valueX, y,
+                                audio + *reinterpret_cast<const int*>(audio + 0x35F80) * 32 + 0x35B7C);
+            break;
+        }
+        }
+        y += line;
+    }
+}
+#endif
 
 INCLUDE_ASM("ui/overlayman", func_001ADA48__17cPauseMenuOverlay);
 #if 0 // SSX Tricky's source: does not compile against this game's headers yet
@@ -2098,8 +2521,102 @@ void cRaceResultsOverlay::func_001B7180(int arg)
 INCLUDE_ASM("ui/overlayman", func_001AEEE8__19cRaceResultsOverlay);
 
 INCLUDE_ASM("ui/overlayman", func_001AF5F0__19cRaceResultsOverlay);
+#ifdef SKIP_ASM
+// 63.4%: 32 bytes longer; the offered lines and the riders' loop take other registers
+// Sets the result screen up: the columns, the lines offered, the headings and each rider's cells.
+void cRaceResultsOverlay::func_001AF5F0()
+{
+    func_001AB478(125.0f);
+    D_0028B248[0] = 110.0f;
+    D_0028B160[0] = 0;
+    D_0028B160[3] = 2;
+    D_0028B160[1] = 1;
+    D_0028B160[2] = 1;
+    D_0028B248[4] = 540.0f;
+    D_0028B248[1] = 180.0f;
+    D_0028B248[2] = 360.0f;
+    D_0028B248[3] = 450.0f;
+    addPrompt(2, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x72));
+    addPrompt(1, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x71));
+    addPrompt(3, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x73));
+    func_0019A7F8(D_0028F670, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x10));
+    unsigned short* heading = reinterpret_cast<unsigned short*>(D_0028F270);
+    func_0019A7F8(heading, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x11));
+    func_0019A7F8(heading + 0x40, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x12));
+    func_0019A7F8(heading + 0x80, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x17));
+    func_0019A7F8(heading + 0xC0, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x18));
+    cResultsOverlay::Unknown08 = 4;
+    int* roster = reinterpret_cast<int*>(reinterpret_cast<char*>(&D_0027A598) + 0x1278);
+    cResultsOverlay::Unknown04 = *roster;
+    for (int i = 0; i < *roster; i++) {
+        int place = D_0027BC0C[i];
+        const char* result = reinterpret_cast<const char*>(D_0027BC0C) + place * 0x74 + 0x30;
+        func_0019A8F0(reinterpret_cast<unsigned short*>(D_0028B270) + i * 0x40, "%d", i + 1);
+        func_0019A830(D_0028BA70 + i * 0x40, reinterpret_cast<char*>(roster) + place * 0x68 + 8);
+        func_0019A8F0(D_0028C270 + i * 0x40, "%d", *reinterpret_cast<const int*>(result + 0x44));
+        func_0019A8F0(D_0028CA70 + i * 0x40, "%d", *reinterpret_cast<const int*>(result + 0x48));
+        signed char pad = reinterpret_cast<signed char*>(roster)[place * 0x68 + 0x58];
+        D_0028B1C0[i] = pad != -1 ? 0 : -1;
+    }
+}
+#endif
 
 INCLUDE_ASM("ui/overlayman", func_001AF8E8);
+#ifdef SKIP_ASM
+// 63.9%: 56 bytes shorter: retail works out each cell's address in another way
+// Writes a rider's statistics into two columns of the table, from the row given; gives the next free row. The first
+// heading says whether the rider is among those of D_0027C330.
+extern "C" int func_001AF8E8(cScreenOverlay* overlay, const int* record, int row)
+{
+    int first = row;
+    int column = record[1];
+    char* entry = reinterpret_cast<char*>(&D_0027A598) + record[0] * 0x74;
+    const int* stats = reinterpret_cast<const int*>(entry + 0x16A4);
+    bool found = false;
+    for (int i = 0; D_0027C330[i].Index >= 0; i++) {
+        if (D_0027C330[i].Index == record[0]) {
+            found = true;
+            break;
+        }
+    }
+    char* table = reinterpret_cast<char*>(D_0028B270);
+    char* labels = table + column * 0x800;
+    if (!found) {
+        func_0019A7F8(reinterpret_cast<unsigned short*>(labels + row * 0x80), func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x2C));
+    } else {
+        func_0019A7F8(reinterpret_cast<unsigned short*>(labels + row * 0x80), func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x69));
+    }
+    row++;
+    func_0019A830(reinterpret_cast<unsigned short*>(labels + row * 0x80), D_002C50D0);
+    row++;
+    func_0019A7F8(reinterpret_cast<unsigned short*>(labels + row * 0x80), func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x2E));
+    row++;
+    char* values = table + (column + 2) * 0x800;
+    func_0019A7F8(reinterpret_cast<unsigned short*>(labels + row * 0x80), func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x2F));
+    row++;
+    func_0019A7F8(reinterpret_cast<unsigned short*>(labels + row * 0x80), func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x30));
+    row++;
+    func_0019A7F8(reinterpret_cast<unsigned short*>(labels + row * 0x80), func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x31));
+    row++;
+    func_0019A7F8(reinterpret_cast<unsigned short*>(labels + row * 0x80), func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x2D));
+    row = first;
+    func_0019A8F0(reinterpret_cast<unsigned short*>(values + row * 0x80), "%d", stats[0x70 / 4]);
+    row++;
+    func_0019A830(reinterpret_cast<unsigned short*>(values + row * 0x80), D_002C50D0);
+    row++;
+    func_0019A8F0(reinterpret_cast<unsigned short*>(values + row * 0x80), "%d", stats[0] / 180);
+    row++;
+    func_0019A8F0(reinterpret_cast<unsigned short*>(values + row * 0x80), "%d", stats[1] / 360);
+    row++;
+    func_0019A8F0(reinterpret_cast<unsigned short*>(values + row * 0x80), "%d", stats[2]);
+    row++;
+    func_0019A8F0(reinterpret_cast<unsigned short*>(values + row * 0x80), "%d", stats[3]);
+    row++;
+    func_001A2650(static_cast<int>(*reinterpret_cast<const float*>(entry + 0x16A4 + 0x58) * 100.0f),
+                  reinterpret_cast<unsigned short*>(values + row * 0x80));
+    return row + 1;
+}
+#endif
 
 INCLUDE_ASM("ui/overlayman", func_001AFC30__19cRaceResultsOverlay);
 #if 0 // SSX Tricky's source: does not compile against this game's headers yet
@@ -2234,6 +2751,64 @@ void cRaceResultsOverlay::func_001AFC30()
 INCLUDE_ASM("ui/overlayman", func_001B0298);
 
 INCLUDE_ASM("ui/overlayman", func_001B0688__19cRaceResultsOverlay);
+#ifdef SKIP_ASM
+// 63.8%: 24 bytes longer; the column places are stored in another order
+// Sets the results up: the lines offered, the riders' columns and the table's places.
+void cRaceResultsOverlay::func_001B0688()
+{
+    char* roster = reinterpret_cast<char*>(&D_0027A598) + 0x1278;
+    int i;
+    for (i = 0; i < cResultsOverlay::Unknown04; i++) {
+        D_0028B1C0[i] = -1;
+    }
+    for (i = 0; i < 8; i++) {
+        D_0028B1A0[i] = -1;
+    }
+    addPrompt(2, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x72));
+    addPrompt(1, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x71));
+    addPrompt(3, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x73));
+    func_0019A7F8(D_0028F670, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0xD));
+    func_001AB478(87.0f);
+    if (*reinterpret_cast<int*>(roster) == 1) {
+        D_0028B248[0] = 180.0f;
+        cResultsOverlay::Unknown08 = 3;
+        func_0019A830(reinterpret_cast<unsigned short*>(D_0028B270), roster + 8);
+    } else {
+        D_0028B248[0] = 40.0f;
+        cResultsOverlay::Unknown08 = 7;
+        func_0019A830(reinterpret_cast<unsigned short*>(D_0028B270), roster + 8);
+        func_0019A830(reinterpret_cast<unsigned short*>(D_0028B270) + 0x1000, roster + 0x70);
+    }
+    D_0028AF60[0].Unknown04 = 1;
+    D_0028AF60[1].Unknown04 = 5;
+    cResultsOverlay::Unknown04 = 2;
+    for (i = 0; i < *reinterpret_cast<int*>(roster); i++) {
+        int rows = func_001B0298(this, &D_0028AF60[i], 2);
+        if (cResultsOverlay::Unknown04 < rows) {
+            cResultsOverlay::Unknown04 = rows;
+        }
+    }
+    D_0028B1C0[0] = 0;
+    func_001B6EA0(6, 2);
+    func_001B6EA0(0, 0);
+    func_001B6EB8(0, 0.0f);
+    func_001B6EB8(1, 160.0f);
+    func_001B6EB8(2, 90.0f);
+    func_001B6EB8(3, 40.0f);
+    func_001B6EB8(4, 0.0f);
+    func_001B6EB8(5, 160.0f);
+    func_001B6EB8(6, 90.0f);
+    func_001B6EA0(1, 0);
+    func_001B6EA0(2, 2);
+    func_001B6EA0(3, 1);
+    func_001B6EA0(4, 0);
+    func_001B6EA0(5, 0);
+    D_0028B180[1] = 1;
+    D_0028B180[6] = 1;
+    D_0028B180[2] = 1;
+    D_0028B180[5] = 1;
+}
+#endif
 
 INCLUDE_ASM("ui/overlayman", func_001B09B8__19cRaceResultsOverlay);
 #ifdef SKIP_ASM
@@ -2286,46 +2861,97 @@ void cRaceResultsOverlay::func_001B0AA8()
 INCLUDE_ASM("ui/overlayman", func_001B7198__19cRaceResultsOverlay);
 
 INCLUDE_ASM("ui/overlayman", func_001B0FD0__19cRaceResultsOverlayP13tResultsRideriffff);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+#ifdef SKIP_ASM
+// 99.2%: 4 bytes shorter
+// Draws a rider's name under a heading, in a box: align 0 left, 1 centred on x, otherwise right.
 void cRaceResultsOverlay::func_001B0FD0(tResultsRider* rider, int align, float x, float y, float width, float height)
 {
-    cUnknown195FF0 text;
-    const unsigned short* title = appText(0x1F9);
-    text.func_00196028(cScreenOverlay::Unknown04);
-    text.func_00195EE8();
-    text.func_001961F0(0.83f, 0.83f);
-    if (D_00337C58->Unknown58 == kLanguageGerman && cResultsOverlay::Unknown48) {
-        text.func_001961F0(0.747f, 0.747f);
-    }
+    cUnknown19AA08 text;
+    const unsigned short* title = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x32);
+    cFont* font = D_002852F8.getGame()->MenuFont;
+    text.func_0019AF18(font);
+    text.func_0019AE30();
+    text.func_0019B0B8(1.0f, 1.0f);
     float left;
-    float titleLeft;
-    if (align != 0) {
-        if (align != 1) {
-            titleLeft = x + width - cScreenOverlay::Unknown08->textExtent(title, 0, 0.66f);
-            left = x;
-            text.setAlign(2);
-        }
-    } else {
+    float titleX;
+    switch (align) {
+    default: {
+        int titleWidth = font->textExtent(title, 0, 1.2f);
         left = x;
-        text.setAlign(0);
-        titleLeft = left;
+        text.Unknown1424 = 1;
+        text.Unknown1420 = 0;
+        titleX = x + width - titleWidth;
+        break;
     }
-    float top = y + cScreenOverlay::Unknown08->MaxCharHeight * 0.66f + 6.0f;
-    D_00337FE8.func_0014EEE8(tARGB(1.0f, 0.953f, 0.729f, 0.106f));
-    D_00337FE8.scaleAlpha(cBackdropOverlay::Unknown70);
-    if (UnknownC8 && D_0032B390.Roster.Count == 1) {
-        cScreenOverlay::Unknown08->func_0019D568(0.66f, titleLeft - 25.0f, y, title);
-    } else {
-        cScreenOverlay::Unknown08->func_0019D568(0.66f, titleLeft, y, title);
+    case 0:
+        left = x;
+        text.Unknown1420 = 0;
+        titleX = left;
+        text.Unknown1424 = 0;
+        break;
+    case 1: {
+        int titleWidth = font->textExtent(title, 0, 1.2f);
+        text.Unknown1420 = align;
+        text.Unknown1424 = 0;
+        left = x - width * 0.5f;
+        titleX = x - titleWidth / 2;
+        break;
     }
-    text.func_00196070(left, top, width, height);
-    text.func_00196128(rider->Unknown08);
-    text.func_00196218(0);
-    text.func_001957D8(-1, 0);
+    }
+    float line = font->MaxCharHeight * 1.2f + -3.0f;
+    height -= line;
+    float top = y + line;
+    ASSERT(height > 0.0f);
+    D_0028AD30.setColour(1.0f, 1.0f, 1.0f, 0.0f);
+    font->func_001A1578(1.2f, titleX, y, title);
+    text.func_0019AF40(left, top, width, height);
+    text.func_0019B000(reinterpret_cast<const char*>(rider) + 8);
+    text.func_0019B0E0();
+    text.func_0019AA58();
 }
 #endif
 
 INCLUDE_ASM("ui/overlayman", func_001B7190__19cRaceResultsOverlay);
+#ifdef SKIP_ASM
+// 89.1%: the same size; the float arguments of the two calls are loaded in another order
+// Draws the race results: the card's dialogue, or the result screen with the riders' names and the event's title.
+void cRaceResultsOverlay::func_001B7190()
+{
+    if (UnknownCC) {
+        return;
+    }
+    if (Unknown178 == 2) {
+        func_001D9DC8();
+        return;
+    }
+    cResultsOverlay::func_001B7190();
+    D_0028AD30.setColour(1.0f, 1.0f, 1.0f, 1.0f);
+    cFont* font = D_002852F8.getGame()->MenuFont;
+    char* members = reinterpret_cast<char*>(this);
+    if (*reinterpret_cast<int*>(members + 0x280)) {
+        if (D_0027B810[0] == 1) {
+            func_001B0FD0(reinterpret_cast<tResultsRider*>(D_0028AF60), 1, 320.0f, 320.0f, 400.0f, 90.0f);
+        } else {
+            func_001B0FD0(reinterpret_cast<tResultsRider*>(D_0028AF60), 2, 135.0f, 355.0f, 160.0f, 90.0f);
+            func_001B0FD0(reinterpret_cast<tResultsRider*>(D_0028AF60 + 1), 0, 325.0f, 355.0f, 160.0f, 90.0f);
+        }
+    }
+    if (*reinterpret_cast<unsigned short*>(members + 0x1D8)) {
+        cUnknown19AA08 text;
+        text.func_0019AF18(font);
+        text.func_0019AE30();
+        text.Unknown1430 = tARGB(1.0f, 1.0f, 1.0f, 0.0f);
+        text.func_0019B0B8(1.3f, 1.3f);
+        text.Unknown1420 = 1;
+        text.Unknown1424 = 0;
+        text.func_0019AF40(*reinterpret_cast<float*>(members + 0x1D0) - 150.0f,
+                           *reinterpret_cast<float*>(members + 0x1CC), 300.0f, 60.0f);
+        text.func_0019AF58(reinterpret_cast<unsigned short*>(members + 0x1D8));
+        text.func_0019B0E0();
+        text.func_0019AA58();
+    }
+}
+#endif
 
 INCLUDE_ASM("ui/overlayman", func_001B7188__19cRaceResultsOverlay);
 #if 0 // SSX Tricky's source: does not compile against this game's headers yet
@@ -2643,87 +3269,78 @@ void cNextRaceOverlay::func_001B1F60()
 #endif
 
 INCLUDE_ASM("ui/overlayman", func_001B2100__16cNextRaceOverlay);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+#ifdef SKIP_ASM
+// 78.2%: 4 bytes shorter; retail keeps the settings' addresses in saved registers
+// Sets the screen up: the heading, the event's description and its three goals.
 void cNextRaceOverlay::func_001B2100()
 {
-    const char* points[3];
-    char text[0x10];
-    tTrickyRoster* roster = D_0032B390.getRoster();
-    func_001B6EE8(0, 131.0f);
-    func_001B6EE8(1, 410.0f);
-    cResultsOverlay::Unknown08 = 1;
-    cResultsOverlay::Unknown04 = 0;
-    tAIUnknownCourseEntry* entry = D_0032B390.func_00163468(1, roster->Unknown31C)->Entries;
-    func_0017CE38(Unknown054, appText(0xE3F), entry->Unknown10);
-    Unknown1D8 = 1;
-    Unknown1DC = 50.0f;
-    if (roster->Unknown320 == 3) {
-        func_001BFB10(appText(0xE67));
-        if (D_0032B390.Roster.Count == 1) {
-            Unknown114 = appText(0x1C6);
+    D_0028B248[0] = 110.0f;
+    D_0028B248[1] = 410.0f;
+    Unknown08 = 1;
+    Unknown04 = 0;
+    char* settings = reinterpret_cast<char*>(&D_0027A598);
+    char* roster = settings + 0x1278;
+    char* members = reinterpret_cast<char*>(this);
+    const char* row = reinterpret_cast<const char*>(
+        D_0027A598.func_00153F58(1, *reinterpret_cast<int*>(roster + 0x274)));
+    unsigned short* heading = reinterpret_cast<unsigned short*>(members + 0x44);
+    func_0019A8A8(heading, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x4F), *reinterpret_cast<const int*>(row + 0x14));
+    int width = D_002852F8.getGame()->MenuFont->textExtent(heading, 0, 1.1f);
+    *reinterpret_cast<float*>(members + 0x1D0) = 100.0f;
+    Unknown1CC = 1;
+    *reinterpret_cast<float*>(members + 0x104) = 320.0f - width * 0.5f;
+    const unsigned short* description;
+    if (*reinterpret_cast<int*>(roster + 0x278) == 3) {
+        func_0019A7F8(D_0028F670, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x5C));
+        if (*reinterpret_cast<int*>(settings + 0x1278) == 1) {
+            description = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x54);
         } else {
-            Unknown114 = appText(0x1C7);
-            Unknown1D8 = 0;
-            Unknown1DC = 148.0f;
+            description = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x53);
+            *reinterpret_cast<float*>(members + 0x1D0) = 190.0f;
+            Unknown1CC = 0;
         }
     } else {
-        func_001BFB10(appText(0xE6E));
-        Unknown114 = appText(0x1D4);
+        func_0019A7F8(D_0028F670, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x5B));
+        description = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x58);
     }
-    tTrickyRoster* roster2 = D_0032B390.getRoster();
-    int course = roster2->Unknown31C;
-    const unsigned short* format = appText(0x185);
-    if (roster2->Unknown320 == 3 && roster2->Unknown31C == 6) {
-        sprintf(text, "%d", 800000);
-        func_0017CE38(Unknown118[0], format, text);
-        sprintf(text, "%d", 500000);
-        func_0017CE38(Unknown118[1], format, text);
-        sprintf(text, "%d", 250000);
-        func_0017CE38(Unknown118[2], format, text);
-    } else {
-        if (course == 0) {
-            points[0] = "55000";
-            points[1] = "40000";
-            points[2] = "25000";
-        }
-        if (course == 1) {
-            points[0] = "95000";
-            points[1] = "65000";
-            points[2] = "35000";
-        }
-        if (course == 2) {
-            points[0] = "225000";
-            points[1] = "150000";
-            points[2] = "75000";
-        }
-        if (course == 3) {
-            points[0] = "225000";
-            points[1] = "150000";
-            points[2] = "75000";
-        }
-        if (course == 4) {
-            points[0] = "275000";
-            points[1] = "175000";
-            points[2] = "125000";
-        }
-        if (course == 8) {
-            points[0] = "350000";
-            points[1] = "225000";
-            points[2] = "100000";
-        }
-        if (course == 5) {
-            points[0] = "175000";
-            points[1] = "115000";
-            points[2] = "75000";
-        }
-        if (course == 11) {
-            points[0] = "500000";
-            points[1] = "300000";
-            points[2] = "150000";
-        }
-        for (int i = 0; i < 3; i++) {
-            func_0017CE38(Unknown118[i], format, points[i]);
-        }
+    *reinterpret_cast<const unsigned short**>(members + 0x108) = description;
+    const unsigned short* format = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x59);
+    int event = *reinterpret_cast<int*>(settings + 0x14EC);
+    const char* goals[3];
+    if (event == 0) {
+        goals[0] = D_002C51A0;
+        goals[1] = D_002C51A8;
+        goals[2] = D_002C51B0;
+    }
+    if (event == 5) {
+        goals[0] = D_002C51B8;
+        goals[1] = D_002C51A0;
+        goals[2] = D_002C51A8;
+    }
+    if (event == 8) {
+        goals[0] = D_002C51C0;
+        goals[1] = D_002C51C8;
+        goals[2] = D_002C51D0;
+    }
+    if (event == 1) {
+        goals[0] = D_002C51C0;
+        goals[1] = D_002C51C8;
+        goals[2] = D_002C51D8;
+    }
+    if (event == 4) {
+        goals[0] = D_002C51E0;
+        goals[1] = D_002C51E8;
+        goals[2] = D_002C51A8;
+    }
+    if (event == 3) {
+        goals[0] = D_002C51B8;
+        goals[1] = D_002C51A0;
+        goals[2] = D_002C51F0;
+    }
+    unsigned short* out = reinterpret_cast<unsigned short*>(members + 0x10C);
+    for (int i = 0; i < 3; i++) {
+        func_0019A8A8(out, format, goals[i]);
+        out += 0x20;
     }
 }
 #endif
@@ -2754,6 +3371,48 @@ void cNextRaceOverlay::func_001B7198()
 #endif
 
 INCLUDE_ASM("ui/overlayman", func_001B7190__16cNextRaceOverlay);
+#ifdef SKIP_ASM
+// Draws the next race screen: the rider's name, the event's description, the goals by the mode and the riders.
+void cNextRaceOverlay::func_001B7190()
+{
+    cResultsOverlay::func_001B7190();
+    cFont* font = D_002852F8.getGame()->MenuFont;
+    char* members = reinterpret_cast<char*>(this);
+    if (*reinterpret_cast<unsigned short*>(members + 0x44)) {
+        D_0028AD30.setColour(1.0f, 1.0f, 1.0f, 1.0f);
+        font->func_001A1578(1.1f, *reinterpret_cast<float*>(members + 0x104), 125.0f,
+                            reinterpret_cast<unsigned short*>(members + 0x44));
+    }
+    cUnknown19AA08 text;
+    text.func_0019AF18(font);
+    text.func_0019AE30();
+    text.func_0019B0B8(1.0f, 1.0f);
+    text.Unknown1430 = tARGB(1.0f, 1.0f, 1.0f, 1.0f);
+    text.func_0019AF40(100.0f, 350.0f, 440.0f, 100.0f);
+    text.func_0019AF58(*reinterpret_cast<unsigned short**>(members + 0x108));
+    text.func_0019B0E0();
+    text.func_0019AC28();
+    int mode = D_0027B810[0x9E];
+    if (mode == 5 || mode == 3) {
+        const unsigned short* first = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x47);
+        const unsigned short* second = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x48);
+        const unsigned short* third = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x49);
+        D_0028AD30.setColour(1.0f, 1.0f, 1.0f, 1.0f);
+        float x = *reinterpret_cast<float*>(members + 0x1D0) + 60.0f;
+        font->func_001A1368(x, 182.0f, first);
+        font->func_001A1368(x, 252.0f, second);
+        font->func_001A1368(x, 322.0f, third);
+    }
+    if (Unknown1CC) {
+        D_0028AD30.setColour(1.0f, 1.0f, 1.0f, 1.0f);
+        float y = 210.0f;
+        for (int i = 0; i < 3; i++) {
+            font->func_001A1368(445.0f, y, reinterpret_cast<unsigned short*>(members + 0x10C) + i * 0x20);
+            y += 40.0f;
+        }
+    }
+}
+#endif
 
 INCLUDE_ASM("ui/overlayman", func_001B7188__16cNextRaceOverlay);
 #ifdef SKIP_ASM
@@ -2849,66 +3508,147 @@ cHiScoreRecordOverlay::cHiScoreRecordOverlay()
 #endif
 
 INCLUDE_ASM("ui/overlayman", func_001B7180__21cHiScoreRecordOverlayi);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// 99.6%, see doc/problematic_functions.md
-void cHiScoreRecordOverlay::func_001B7188(int arg)
+#ifdef SKIP_ASM
+// 77.4%: the same size; the column places are stored in another order and the registers differ
+// Sets the screen up: the columns, the colours of the cells, the title by the event and the three headings.
+void cHiScoreRecordOverlay::func_001B7180(int arg)
 {
-    cBackdropOverlay::func_001B7188(arg);
     func_001AB4F8();
-    func_001AB478(static_cast<tOverlayPicture*>(func_001C0020(0x37))->Unknown08 + 10.0f + 7.0f + 23.0f + 39.0f, 3.0f);
-    D_003384D0[0] = kResultsAlignLeft;
-    D_00338598[0] = 131.0f;
-    D_003384D0[1] = kResultsAlignLeft;
-    D_00338598[1] = 214.0f;
-    D_003384D0[2] = kResultsAlignLeft;
-    D_00338598[2] = 342.0f;
-    D_003384D0[3] = kResultsAlignRight;
-    D_00338598[3] = 415.0f;
-    D_00338598[4] = 505.0f;
-    cResultsOverlay::Unknown08 = 4;
-    Unknown114 = true;
-    cResultsOverlay::Unknown38 = 0;
-    cResultsOverlay::Unknown34 = 0;
+    func_001AB478(125.0f);
+    func_001B6EA0(4, 2);
+    D_0028B248[0] = 110.0f;
+    func_001B6EA0(0, 0);
+    D_0028B248[4] = 545.0f;
+    D_0028B248[1] = 140.0f;
+    D_0028B248[2] = 335.0f;
+    D_0028B248[3] = 455.0f;
+    func_001B6EA0(3, 1);
+    Unknown08 = 4;
+    func_001B6EA0(1, 0);
+    func_001B6EA0(2, 1);
+    Selected = 0;
+    NumPrompts = 0;
+    *reinterpret_cast<int*>(reinterpret_cast<char*>(this) + 0x108) = 0;
     for (int i = 0; i < 16; i++) {
-        D_00338510[i] = kResultsColourNone;
+        D_0028B1C0[i] = -1;
     }
-    for (int i = 0; i < 8; i++) {
-        D_003384F0[i] = kResultsColourNone;
+    for (int j = 0; j < 8; j++) {
+        D_0028B1A0[j] = -1;
     }
-    MEM_fill(Unknown064, 0, 0xB);
-    tAIUnknownCoursePart* part = 0;
-    switch (D_0032B390.Roster.Unknown320) {
+    MEM_fill(reinterpret_cast<char*>(this) + 0x54, 0, 0xB);
+    switch (*reinterpret_cast<int*>(reinterpret_cast<char*>(&D_0027A598) + 0x14F0)) {
     case 3:
     case 5:
-        part = D_0032B390.func_00163468(1, D_0032B390.Roster.Unknown31C);
-        func_0017CE38(D_0033C9C0, D_003384C0[1], part->Count);
+        func_0019A8A8(D_0028F670, D_002C5210[1], 5);
         break;
     case 2:
     case 4:
-    case 9:
-        part = D_0032B390.func_00163468(0, D_0032B390.Roster.Unknown31C);
-        func_0017CE38(D_0033C9C0, D_003384C0[0], part->Count);
-        break;
-    case 7:
-        part = D_0032B390.func_00163468(2, D_0032B390.Roster.Unknown31C);
-        func_0019A7F8(D_0033C9C0, appText(0xEA1));
+    case 8:
+        func_0019A8A8(D_0028F670, D_002C5210[0], 5);
         break;
     }
-    cResultsOverlay::Unknown04 = part->Count;
-    if (D_0032B390.Roster.Unknown320 != 7) {
-        func_001BFAB0(0, appText(0xE5F));
-        func_001BFAB0(1, appText(0xE5D));
-        func_001BFAB0(2, appText(0x1CD));
-        func_001BFAB0(3, appText(0xE5E));
-    }
-    Unknown110 = 0;
+    unsigned short* heading = reinterpret_cast<unsigned short*>(D_0028F270);
+    func_0019A830(heading, D_002C50D0);
+    func_0019A7F8(heading + 0x40, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x12));
+    func_0019A7F8(heading + 0x80, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x44));
+    func_0019A7F8(heading + 0xC0, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x15));
+    *reinterpret_cast<int*>(reinterpret_cast<char*>(this) + 0x100) = 0;
+    Unknown04 = 5;
+    *reinterpret_cast<int*>(reinterpret_cast<char*>(this) + 0x104) = -1;
     func_001B4580();
 }
 #endif
 
 INCLUDE_ASM("ui/overlayman", func_001B7198__21cHiScoreRecordOverlay);
+#ifdef SKIP_ASM
+// 81.7%: 4 bytes longer; float registers and the order of the cursor's arguments differ
+// Draws the record screen: the table, the box under it with the buttons or the name being typed, and the cursor on
+// the letter chosen.
+void cHiScoreRecordOverlay::func_001B7198()
+{
+    cBackdropOverlay* backdrop = this;
+    func_001AB548();
+    D_00295E90.func_0011ED48(3);
+    func_001AA360(backdrop, 110.0f, 300.0f, 430.0f, 100.0f);
+    D_00295E90.func_0011ED18(7);
+    if (*reinterpret_cast<int*>(reinterpret_cast<char*>(D_002852F8.getGame()->Unknown1C) + 0x438) == 0) {
+        func_001A90B8(backdrop, 0x58, 0, 540.0f, 430.0f, 1.0f, 1.0f);
+        func_001A90B8(backdrop, 0x57, 0, 540.0f, 450.0f, 1.0f, 1.0f);
+    }
+    if (Unknown3C) {
+        char* members = reinterpret_cast<char*>(this);
+        cFont* font = D_002852F8.getGame()->TitleFont;
+        char letter[2];
+        letter[0] = D_0028AF30[*reinterpret_cast<int*>(members + 0x48) * 14 + *reinterpret_cast<int*>(members + 0x4C)];
+        letter[1] = 0;
+        font->textExtent(letter, 0, 1.0f);
+        float x = *reinterpret_cast<int*>(members + 0x4C) * 35.0f + 99.0f;
+        float y = *reinterpret_cast<int*>(members + 0x48) * 20.0f + 329.0f;
+        D_0028AD30.setColour(1.0f, 0.7f, 0.3f, 0.3f);
+        func_001A90B8(backdrop, 0x6C, 0x20, x, y, 1.25f, 1.25f);
+        char* name = members + 0x54;
+        int length = strlen(name);
+        name[length] = '.';
+        name[length + 1] = 0;
+        int width = font->textExtent(name, 0, 1.0f);
+        name[length] = 0;
+        D_0028AD30.setColour(1.0f, 1.0f, 1.0f, 1.0f);
+        func_001A90B8(backdrop, 0x5C, 1, D_0028B248[1] + width, *reinterpret_cast<float*>(members + 0x44), 1.0f, 0.8f);
+    }
+}
+#endif
 
 INCLUDE_ASM("ui/overlayman", func_001B7190__21cHiScoreRecordOverlay);
+#ifdef SKIP_ASM
+// 79.4%: 4 bytes shorter; the two loops over the letters are laid out differently
+// Draws the letters to choose from, the two buttons' names, the name typed so far under the table and the title.
+void cHiScoreRecordOverlay::func_001B7190()
+{
+    cResultsOverlay::func_001B7190();
+    cFont* font = D_002852F8.getGame()->TitleFont;
+    cFont* menuFont = D_002852F8.getGame()->MenuFont;
+    char letter[2];
+    memset(letter, 0, 2);
+    D_0028AD30.setColour(1.0f, 1.0f, 1.0f, 1.0f);
+    char* members = reinterpret_cast<char*>(this);
+    const unsigned short* title = reinterpret_cast<unsigned short*>(members + 0x60);
+    float y = 320.0f;
+    for (int row = 0; row < 3; row++) {
+        float x = 97.0f;
+        for (int column = 0; column < 14; column++) {
+            letter[0] = D_0028AF30[row * 14 + column];
+            if (!letter[0]) {
+                break;
+            }
+            if (letter[0] == 'e') {
+                char mark[4];
+                tRect rect;
+                strcpy(mark, "END");
+                font->textExtent("END", &rect, 1.0f);
+                font->func_001A1260(x - static_cast<int>(rect.W) / 2, y - 7.0f, "END");
+            } else {
+                font->func_001A2390(letter, x, y, 1.0f);
+            }
+            x += 35.0f;
+        }
+        y += 20.0f;
+    }
+    if (*reinterpret_cast<int*>(reinterpret_cast<char*>(D_002852F8.getGame()->Unknown1C) + 0x438) == 0) {
+        float buttonY = 432.0f;
+        for (int i = 0; i < 2; i++) {
+            menuFont->func_001A1368(570.0f, buttonY, D_002C5208[i]);
+            buttonY += 20.0f;
+        }
+    }
+    if (members[0x54]) {
+        D_0028AD30.setColour(1.0f, 1.0f, 0.8235294f, 0);
+        font->func_001A1260(D_0028B248[1], *reinterpret_cast<float*>(members + 0x44), members + 0x54);
+    }
+    D_0028AD30.setColour(1.0f, 1.0f, 1.0f, 1.0f);
+    int width = menuFont->textExtent(title, 0, 1.0f);
+    menuFont->func_001A1368(320.0f - width / 2, 265.0f, title);
+}
+#endif
 
 INCLUDE_ASM("ui/overlayman", func_001B7188__21cHiScoreRecordOverlay);
 #if 0 // SSX Tricky's source: does not compile against this game's headers yet
@@ -3001,64 +3741,68 @@ void cHiScoreRecordOverlay::func_001B4168()
 #endif
 
 INCLUDE_ASM("ui/overlayman", func_001B4580__21cHiScoreRecordOverlay);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// 90.4%, see doc/problematic_functions.md
+#ifdef SKIP_ASM
+// 78.6%: 12 bytes shorter; the loop's addresses are kept in other registers
+// Shows the next table with a record to name: stores the name typed for the one before, then fills the five rows.
+// Gives 0 when there are no more.
 int cHiScoreRecordOverlay::func_001B4580()
 {
-    tHiScoreRecord* record = &D_0032ECA0[Unknown110];
-    tAIUnknownCoursePart* part = record->Unknown08;
-    tTrickyTable* table = &D_0032B390;
-    if (Unknown110 > 0) {
-        const char* name = table->func_00164968(D_00337C58->Unknown730->Unknown38->Unknown0C, Unknown064);
-        libc__strcpy_newlib_(Unknown064, name);
-        libc__strcpy_newlib_(D_0032ECA0[Unknown110 - 1].Unknown0C->Unknown00, name);
+    char* members = reinterpret_cast<char*>(this);
+    int table = *reinterpret_cast<int*>(members + 0x100);
+    tNewRecord* entry = &D_0027C330[table];
+    tHiScore* records = entry->Records;
+    if (table > 0) {
+        char* name = members + 0x54;
+        const char* stored = D_0027A598.func_001553A8(*reinterpret_cast<int*>(members + 0x104), name);
+        strcpy(name, stored);
+        strcpy(D_0027C330[*reinterpret_cast<int*>(members + 0x100) - 1].New->Name, stored);
     }
-    int mode = table->Roster.Unknown320;
-    if (record->Unknown00 < 0) {
+    if (entry->Index < 0) {
         return 0;
     }
-    MEM_fill(D_003385C0, 0, sizeof(D_003385C0));
-    D_00337C58->Unknown730->Unknown38->func_001A32E0(record->Unknown00);
-    for (int i = 0; i < record->Unknown08->Count; i++) {
-        tAIUnknownCourseEntry* entry = &part->Entries[i];
-        func_001BFA08(0, i, i + 1);
-        if (entry == record->Unknown0C) {
-            D_00338510[i] = kResultsColourWhite;
-            Unknown054 = D_00338550[i];
-            D_00343050->func_00232240(i);
-            if (Unknown114) {
-                libc__strcpy_newlib_(Unknown064, entry->Unknown00);
-                func_0017CE38(Unknown070, appText(0x114), Unknown064);
+    MEM_fill(D_0028B270, 0, 0x4000);
+    MEM_fill(D_0028B180, 0, 0x20);
+    int changed = *reinterpret_cast<int*>(members + 0x104) != entry->Index;
+    if (changed) {
+        *reinterpret_cast<int*>(members + 0x108) = 1;
+    }
+    *reinterpret_cast<int*>(members + 0x104) = entry->Index;
+    char* typed = members + 0x54;
+    for (int i = 0; i < 5; i++) {
+        tHiScore* record = &records[i];
+        func_0019A8F0(reinterpret_cast<unsigned short*>(D_0028B270) + i * 0x40, "%d", i + 1);
+        if (record == entry->New) {
+            D_0028B1C0[i] = 0;
+            *reinterpret_cast<float*>(members + 0x44) = D_0028B200[i];
+            if (changed) {
+                strcpy(typed, record->Name);
+                const unsigned short* title = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x4D);
+                unsigned int length = func_0019A7C0(title) + strlen(typed) + 1;
+                ASSERT(length < 0x50);
+                func_0019A8A8(reinterpret_cast<unsigned short*>(members + 0x60), title, typed);
             }
         } else {
-            D_00338510[i] = kResultsColourNone;
-            func_001BFA50(1, i, entry->Unknown00);
+            D_0028B1C0[i] = -1;
+            func_0019A830(D_0028BA70 + i * 0x40, record->Name);
         }
-        func_001BFA50(2, i, (D_00331EA8 + entry->Unknown0C)->Unknown04);
-        if (record->Unknown08->Unknown6C) {
-            func_001A2650(entry->Unknown10, D_003385C0[3][i]);
+        func_0019A830(D_0028C270 + i * 0x40,
+                      *reinterpret_cast<const char**>(D_0027C380 + record->Character * 0x3C + 4));
+        if (reinterpret_cast<tHiScoreView*>(entry->Records)->IsTime) {
+            func_001A2650(record->Score, D_0028CA70 + i * 0x40);
         } else {
-            func_001BFA08(3, i, entry->Unknown10);
-        }
-        if (mode == 7) {
-            func_001BFA50(0, i, "");
-            func_001BFA50(1, i, "");
-            func_001BFA50(2, i, "");
-            func_001BFA50(3, i, "");
+            func_0019A8F0(D_0028CA70 + i * 0x40, "%d", record->Score);
         }
     }
-    if (record->Unknown08->Unknown6C) {
-        func_001BFAB0(3, appText(0xE61));
+    if (reinterpret_cast<tHiScoreView*>(entry->Records)->IsTime) {
+        func_0019A7F8(D_0028F3F0, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x14));
     } else {
-        func_001BFAB0(3, appText(0xE5E));
+        func_0019A7F8(D_0028F3F0, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x15));
     }
-    if (mode == 7) {
-        func_001BFAC8(3, "");
-    }
-    Unknown058 = 2;
-    Unknown05C = 0xD;
-    Unknown060 = func_0025BCF8(Unknown064);
-    Unknown110++;
+    *reinterpret_cast<int*>(members + 0x48) = 2;
+    int length = strlen(typed);
+    *reinterpret_cast<int*>(members + 0x4C) = 0xD;
+    *reinterpret_cast<int*>(members + 0x50) = length;
+    (*reinterpret_cast<int*>(members + 0x100))++;
     return 1;
 }
 #endif
@@ -3099,6 +3843,47 @@ void cSaveOverlay::func_001B49D0(const tARGB& colour, float x, float y, float w,
 #endif
 
 INCLUDE_ASM("ui/overlayman", func_001B4A78);
+#ifdef SKIP_ASM
+// 60.9%: 32 bytes shorter: retail builds the bar's divisions and colours in another order
+// Draws the box shown while the memory card is written: the message, a bar of fifteen divisions filled to the
+// progress, and whatever the dialogue draws over it.
+extern "C" void func_001B4A78(cSaveOverlay* overlay)
+{
+    cBackdropOverlay* backdrop = overlay;
+    D_00295E90.func_0011ED48(3);
+    D_00295E90.func_0011ECD8(-1, 1);
+    D_00295E90.func_0011ED18(0x10);
+    D_0028AD30.setColour(1.0f, 1.0f, 1.0f, 1.0f);
+    backdrop->func_001A9AE0(96.0f, 120.0f, 448.0f, 120.0f);
+    tOverlayPicture* picture = func_001A8DF8(backdrop, 0x54);
+    float height = picture->Unknown0C * 0.8f;
+    D_00295E90.func_0011ED18(0x11);
+    D_0028AD30.setColour(1.0f, 1.0f, 1.0f, 1.0f);
+    backdrop->func_001A9CA0(1, 136.0f, 180.0f, 348.0f, height);
+    cFont* font = D_002852F8.getGame()->MenuFont;
+    unsigned short text[256];
+    func_0019A8A8(text, func_0019A998(0x75), reinterpret_cast<char*>(overlay) + 0xE8);
+    float bottom = height + 180.0f;
+    float width = font->textExtent(text, 0, 1.0f);
+    D_0028AD30.setColour(1.0f, 1.0f, 1.0f, 1.0f);
+    font->func_001A1368(320.0f - width * 0.5f, 147.0f, text);
+    D_00295E90.func_0011ECD8(-1, 1);
+    D_0028AD30.setColour(1.0f, 0.0f, 0.0f, 0.0f);
+    float x = 159.2f;
+    for (int i = 0; i < 14; i++) {
+        D_0028AD30.func_0019FE18(x, 180.0f + 0.5f, x, bottom - 1.0f);
+        x += 23.2f;
+    }
+    float progress = overlay->Unknown38;
+    if (0.0f < progress) {
+        D_0028AD30.setColour(0.8f, 0.0f, 0.9f, 0.0f);
+        backdrop->func_001A9CA0(1, 136.0f - 1.0f, 180.0f, 23.2f * 14.0f * progress + 23.2f, height);
+    }
+    D_0028AD30.setColour(1.0f, 1.0f, 1.0f, 1.0f);
+    backdrop->func_001A9CA0(2, 136.0f, 180.0f - 0.5f, 348.0f, height);
+    overlay->func_001DC450();
+}
+#endif
 
 INCLUDE_ASM("ui/overlayman", func_001B4D90__12cSaveOverlay);
 #ifdef SKIP_ASM
@@ -3202,43 +3987,38 @@ void cSaveOverlay::func_001B5750(const unsigned short* title, const unsigned sho
 #endif
 
 INCLUDE_ASM("ui/overlayman", func_001B5BD8__12cSaveOverlayPCUs);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+#ifdef SKIP_ASM
+// 91.3%: 4 bytes longer; float registers differ
+// Draws a message in a box in the middle of the screen.
 void cSaveOverlay::func_001B5BD8(const unsigned short* message)
 {
+    D_00295E90.func_0011ED18(0x12);
+    cFont* font = D_002852F8.getGame()->MenuFont;
     float width = 0.0f;
-    func_001A9BB8(300.0f, 0x10);
-    D_00337C58->Unknown724->func_001E9458(0x12);
-    cFont* font = D_00337C58->Unknown60;
     if (message) {
         width += font->textExtent(message, 0, 1.0f);
     }
     if (width < 200.0f) {
         width = 200.0f;
-    } else if (width > 384.0f) {
-        if (width > 512.0f) {
-            width = 384.0f;
-        } else {
-            width = 320.0f;
-        }
+    } else if (384.0f < width) {
+        width = 512.0f < width ? 384.0f : 320.0f;
     }
-    float height = font->MaxCharHeight;
     float boxWidth = width + 10.0f;
-    float top = static_cast<int>(240.0f - height * 0.5f);
     float left = 320.0f - boxWidth * 0.5f;
-    cUnknown195FF0 text;
-    text.func_00196028(font);
-    text.func_00196070(left, top, boxWidth, height);
-    text.setAlign(1);
+    float top = 180.0f;
+    cUnknown19AA08 text;
+    text.func_0019AF18(font);
+    text.func_0019AF40(left, top, boxWidth, 120.0f);
+    text.Unknown1420 = 1;
+    text.Unknown1424 = 0;
     if (message) {
-        text.func_00196088(message);
-        text.func_001961E8(text.Unknown14 + 4.0f);
+        text.func_0019AF58(message);
     }
-    text.func_001964A0();
-    D_00337FE8.Colour.A = 1.0f;
-    D_00337FE8.Colour.R = 1.0f;
-    D_00337FE8.Colour.G = 1.0f;
-    D_00337FE8.Colour.B = 1.0f;
-    text.func_001957D8(-1, 0);
+    int lines = text.func_0019B358();
+    float lineHeight = font->MaxCharHeight;
+    D_0028AD30.setColour(1.0f, 1.0f, 1.0f, 1.0f);
+    func_001A9AE0(left - 30.0f, top - lineHeight * 1.5f, boxWidth + 60.0f, (lines + 3.0f) * lineHeight);
+    text.func_0019AA58();
 }
 #endif
 

@@ -15,16 +15,13 @@ class cPadDevice {
 public:
     cPadDevice();
     virtual ~cPadDevice();
-    virtual int func_0017AA68(int button); // whether a button reports pressure
-    int func_00182878(int button); // this game
-    virtual float func_0017AA70(int button); // how hard a button is pressed (0 to 1)
-    float func_00182880(int button); // this game
+    virtual int func_00182878(int button); // whether a button reports pressure
+    virtual float func_00182880(int button); // how hard a button is pressed (0 to 1)
     virtual void func_0017AA58(int on, int frames); // runs the small motor
     void func_00182868(int on, int frames); // this game
     virtual void func_0017AA60(int frames, float strength); // runs the large motor
     void func_00182870(int frames, float strength); // this game
-    virtual void func_0017AA90(int on); // turns the motors on or off
-    void func_00182890(int on); // this game
+    virtual void func_00182890(int on); // turns the motors on or off
     // This game has no slots for SSX Tricky's func_0017AA88 and func_0017AA80 (save and load the state).
     virtual int GetInputBufferSize() = 0;
     virtual void Read(void* buffer) = 0;
@@ -112,40 +109,39 @@ class cPS2Device : public cPadDevice {
 public:
     cPS2Device(int port, int slot, int a, int b);
     virtual ~cPS2Device();
-    virtual int func_0017AA68(int button);
-    virtual float func_0017AA70(int button);
+    virtual int func_00182878(int button);
+    virtual float func_00182880(int button);
     virtual void func_0017AA58(int on, int frames);
+    void func_00182868(int on, int frames); // this game's body of the override above
     virtual void func_0017AA60(int frames, float strength);
-    virtual void func_0017AA90(int on);
-    void func_0017AA88(tPadDeviceState* out);
-    void func_0017AA80(tPadDeviceState* in);
+    void func_00182870(int frames, float strength); // this game's body of the override above
+    virtual void func_00182890(int on);
     virtual int GetInputBufferSize();
     virtual void Read(void* buffer);
     virtual void ConvertToBxFormat(void* buffer);
 
     void PadReadImpl(void* buffer);
 
-    /* 0x3C */ int Port;
-    /* 0x40 */ int Slot;
-    /* 0x44 */ int Unknown44;
-    /* 0x48 */ int Unknown48; // 1 after construction; the motor setters do nothing while it is 0
-    /* 0x4C */ int Unknown4C; // the buttons report pressure
-    /* 0x50 */ int Unknown50; // a DualShock 2
-    /* 0x54 */ int Unknown54; // the motors are set up
+    /* 0x38 */ int Port;
+    /* 0x3C */ int Slot;
+    /* 0x40 */ int Unknown40;
+    /* 0x44 */ int Unknown44; // 1 after construction; the motor setters do nothing while it is 0
+    /* 0x48 */ int Unknown48; // the buttons report pressure
+    /* 0x4C */ int Unknown4C; // a DualShock 2
+    /* 0x50 */ int Unknown50; // the motors are set up
+    /* 0x54 */ int Unknown54;
     /* 0x58 */ int Unknown58;
-    /* 0x5C */ int Unknown5C;
-    /* 0x60 */ int State; // descriptive name: the setup state machine's state (0 = port closed)
-    /* 0x64 */ int Unknown64; // reads since the last request was done
-    /* 0x68 */ unsigned char Buttons[0x10]; // descriptive name: one byte per button
-    /* 0x78 */ unsigned char SmallMotor; // descriptive name
-    /* 0x79 */ unsigned char LargeMotor; // descriptive name
-    /* 0x7A */ char Unknown7A[6];
-    /* 0x80 */ int MotorsChanged; // descriptive name: the motor bytes need sending to the pad
-    /* 0x84 */ int SmallMotorFrames; // descriptive name: frames the small motor runs for (-1 forever)
-    /* 0x88 */ int LargeMotorFrames; // descriptive name
-    /* 0x8C */ char Unknown8C[0xC0 - 0x8C];
+    /* 0x5C */ int State; // descriptive name: the setup state machine's state (0 = port closed)
+    /* 0x60 */ int Unknown60; // reads since the last request was done
+    /* 0x64 */ unsigned char Buttons[0x10]; // descriptive name: one byte per button
+    /* 0x74 */ unsigned char SmallMotor; // descriptive name
+    /* 0x75 */ unsigned char LargeMotor; // descriptive name
+    /* 0x76 */ char Unknown76[6];
+    /* 0x7C */ int MotorsChanged; // descriptive name: the motor bytes need sending to the pad
+    /* 0x80 */ int SmallMotorFrames; // descriptive name: frames the small motor runs for (-1 forever)
+    /* 0x84 */ int LargeMotorFrames; // descriptive name
+    /* 0x88 */ char Unknown88[0xC0 - 0x88];
     /* 0xC0 */ char PadDMABuf[0x100]; // SSX 3 name: libpad's buffer for the port
-    char Unknown1BC[4]; // this game: the object is 0x1C0 bytes
 };
 
 // Buffers pad input between frames. Only the members used by decompiled code are declared.

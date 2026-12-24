@@ -1412,7 +1412,7 @@ void cPS2DrawStateMan::func_001D3138()
 #endif
 
 INCLUDE_ASM("render/bxps2tex", func_001D32B8__16cPS2DrawStateMani);
-// 98.3%: retail stores the new node's members in another order
+// 99.6%: two loads of the current state come out the other way round
 #ifdef SKIP_ASM
 // Makes the draw state node of the current state current: one already queued with the current textures, or a new one.
 // A linked node (linked != 0) hangs off the last node instead of being sorted on its own.
@@ -1438,12 +1438,12 @@ void cPS2DrawStateMan::func_001D32B8(int linked)
     CurrentTexState->DrawStates = added;
     added->State = Current;
     added->Unknown44 = CurrentUnknown1C;
-    added->Unknown5C = linked;
     added->Unknown60 = 0;
     added->TexState = CurrentTexState;
     added->Unknown48 = CurrentUnknown20;
     added->Unknown54 = 0;
     added->Unknown58 = 0;
+    added->Unknown5C = linked;
     CurrentDrawState = added;
     CurrentStateValid = true;
     if (linked && last) {

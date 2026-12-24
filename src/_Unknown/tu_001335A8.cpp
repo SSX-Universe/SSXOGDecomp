@@ -41,8 +41,6 @@ static inline const tPadEntryView* padEntry(const cBoarder* rider)
 {
     return reinterpret_cast<const tPadEntryView*>(rider->Unknown464);
 }
-extern "C" void func_001816F8(cInput* input, int button, int value, int others);
-extern "C" void func_00181718(cInput* input, int axis, int flags, int inverted);
 extern int D_0027E248[][3][15]; // the button rows, by board kind and control layout
 
 // The frame's input word as the control states pack it (this game's layout), and the record of it that a rider who
@@ -643,44 +641,44 @@ void cPlayer::func_00134C40(cInput* input)
     if (parser.func_00181950(padEntry(Rider())->Unknown58)) {
         int* row = D_0027E248[padEntry(Rider())->Unknown44][padEntry(Rider())->Unknown2C];
         for (int i = 0; buttons[i] != 0; i++) {
-            func_001816F8(Input, row[i], parser.func_00182000(i), parser.func_00182018(i));
+            Input->func_001816F8(row[i], parser.func_00182000(i), parser.func_00182018(i));
         }
-        func_001816F8(Input, 27, parser.func_00181EB0(0), parser.func_00181EC8(0));
-        func_001816F8(Input, 28, parser.func_00181EB0(1), parser.func_00181EC8(1));
-        func_001816F8(Input, 29, parser.func_00181EB0(2), parser.func_00181EC8(2));
-        func_001816F8(Input, 30, parser.func_00181EB0(3), parser.func_00181EC8(3));
-        func_001816F8(Input, 31, parser.func_00181EB0(4), parser.func_00181EC8(4));
-        func_001816F8(Input, 32, parser.func_00181EB0(5), parser.func_00181EC8(5));
-        func_001816F8(Input, 33, parser.func_00181EB0(6), parser.func_00181EC8(6));
-        func_001816F8(Input, 34, parser.func_00181EB0(7), parser.func_00181EC8(7));
-        func_001816F8(Input, 35, parser.func_00181EB0(8), parser.func_00181EC8(8));
-        func_001816F8(Input, 36, parser.func_00181EB0(9), parser.func_00181EC8(9));
-        func_001816F8(Input, 37, parser.func_00181EB0(10), parser.func_00181EC8(10));
-        func_001816F8(Input, 38, parser.func_00181EB0(11), parser.func_00181EC8(11));
-        func_001816F8(Input, 39, parser.func_00181EB0(12), parser.func_00181EC8(12));
-        func_001816F8(Input, 40, parser.func_00181EB0(13), parser.func_00181EC8(13));
-        func_001816F8(Input, 41, parser.func_00181EB0(14), parser.func_00181EC8(14));
-        func_001816F8(Input, 42, parser.func_00181EB0(15), parser.func_00181EC8(15));
-        func_001816F8(Input, 43, parser.func_00181EB0(16), parser.func_00181EC8(16));
-        func_001816F8(Input, 44, parser.func_00181EB0(17), parser.func_00181EC8(17));
-        func_001816F8(Input, 45, parser.func_00181EB0(18), parser.func_00181EC8(18));
-        func_001816F8(Input, 46, parser.func_00181EB0(19), parser.func_00181EC8(19));
-        func_001816F8(Input, 47, parser.func_00181EB0(20), parser.func_00181EC8(20));
-        func_00181718(Input, 0, parser.func_00181FD0(0), parser.func_00181FE8(0));
-        func_00181718(Input, 1, parser.func_00181FD0(1), parser.func_00181FE8(1));
-        func_00181718(Input, 2, parser.func_00181FD0(2), parser.func_00181FE8(2));
-        func_00181718(Input, 3, parser.func_00181FD0(3), parser.func_00181FE8(3));
-        func_00181718(Input, 4, parser.func_00181FD0(4), parser.func_00181FE8(4));
-        func_00181718(Input, 5, parser.func_00181FD0(5), parser.func_00181FE8(5));
-        func_00181718(Input, 6, parser.func_00181FD0(6), parser.func_00181FE8(6));
-        func_00181718(Input, 7, parser.func_00181FD0(7), parser.func_00181FE8(7));
-        func_00181718(Input, 8, parser.func_00181FD0(8), parser.func_00181FE8(8));
-        func_00181718(Input, 9, parser.func_00181FD0(9), parser.func_00181FE8(9));
-        func_00181718(Input, 10, parser.func_00181FD0(10), parser.func_00181FE8(10));
-        func_00181718(Input, 11, parser.func_00181FD0(11), parser.func_00181FE8(11));
-        func_00181718(Input, 12, parser.func_00181FD0(12), parser.func_00181FE8(12));
-        func_00181718(Input, 13, parser.func_00181FD0(13), parser.func_00181FE8(13));
-        func_00181718(Input, 14, parser.func_00181FD0(14), parser.func_00181FE8(14));
+        Input->func_001816F8(27, parser.func_00181EB0(0), parser.func_00181EC8(0));
+        Input->func_001816F8(28, parser.func_00181EB0(1), parser.func_00181EC8(1));
+        Input->func_001816F8(29, parser.func_00181EB0(2), parser.func_00181EC8(2));
+        Input->func_001816F8(30, parser.func_00181EB0(3), parser.func_00181EC8(3));
+        Input->func_001816F8(31, parser.func_00181EB0(4), parser.func_00181EC8(4));
+        Input->func_001816F8(32, parser.func_00181EB0(5), parser.func_00181EC8(5));
+        Input->func_001816F8(33, parser.func_00181EB0(6), parser.func_00181EC8(6));
+        Input->func_001816F8(34, parser.func_00181EB0(7), parser.func_00181EC8(7));
+        Input->func_001816F8(35, parser.func_00181EB0(8), parser.func_00181EC8(8));
+        Input->func_001816F8(36, parser.func_00181EB0(9), parser.func_00181EC8(9));
+        Input->func_001816F8(37, parser.func_00181EB0(10), parser.func_00181EC8(10));
+        Input->func_001816F8(38, parser.func_00181EB0(11), parser.func_00181EC8(11));
+        Input->func_001816F8(39, parser.func_00181EB0(12), parser.func_00181EC8(12));
+        Input->func_001816F8(40, parser.func_00181EB0(13), parser.func_00181EC8(13));
+        Input->func_001816F8(41, parser.func_00181EB0(14), parser.func_00181EC8(14));
+        Input->func_001816F8(42, parser.func_00181EB0(15), parser.func_00181EC8(15));
+        Input->func_001816F8(43, parser.func_00181EB0(16), parser.func_00181EC8(16));
+        Input->func_001816F8(44, parser.func_00181EB0(17), parser.func_00181EC8(17));
+        Input->func_001816F8(45, parser.func_00181EB0(18), parser.func_00181EC8(18));
+        Input->func_001816F8(46, parser.func_00181EB0(19), parser.func_00181EC8(19));
+        Input->func_001816F8(47, parser.func_00181EB0(20), parser.func_00181EC8(20));
+        Input->func_00181718(0, parser.func_00181FD0(0), parser.func_00181FE8(0));
+        Input->func_00181718(1, parser.func_00181FD0(1), parser.func_00181FE8(1));
+        Input->func_00181718(2, parser.func_00181FD0(2), parser.func_00181FE8(2));
+        Input->func_00181718(3, parser.func_00181FD0(3), parser.func_00181FE8(3));
+        Input->func_00181718(4, parser.func_00181FD0(4), parser.func_00181FE8(4));
+        Input->func_00181718(5, parser.func_00181FD0(5), parser.func_00181FE8(5));
+        Input->func_00181718(6, parser.func_00181FD0(6), parser.func_00181FE8(6));
+        Input->func_00181718(7, parser.func_00181FD0(7), parser.func_00181FE8(7));
+        Input->func_00181718(8, parser.func_00181FD0(8), parser.func_00181FE8(8));
+        Input->func_00181718(9, parser.func_00181FD0(9), parser.func_00181FE8(9));
+        Input->func_00181718(10, parser.func_00181FD0(10), parser.func_00181FE8(10));
+        Input->func_00181718(11, parser.func_00181FD0(11), parser.func_00181FE8(11));
+        Input->func_00181718(12, parser.func_00181FD0(12), parser.func_00181FE8(12));
+        Input->func_00181718(13, parser.func_00181FD0(13), parser.func_00181FE8(13));
+        Input->func_00181718(14, parser.func_00181FD0(14), parser.func_00181FE8(14));
     }
     ASSERT(Rumble == 0);
     Rumble = new ("Vibration", 0) cUnknown133240(Input->Pad);

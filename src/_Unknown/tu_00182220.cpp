@@ -346,7 +346,33 @@ cPadDevice::~cPadDevice()
 #endif
 
 
-INCLUDE_ASM("_Unknown/tu_00182220", func_00182978);
+INCLUDE_ASM("_Unknown/tu_00182220", func_00182978__FPv);
+#ifdef SKIP_ASM
+// This file's copy of the inline that frees a block: to the pool it came from, or to REAL (operator delete).
+void func_00182978(void* block)
+{
+    if (isInPool(&D_00298590, block)) {
+        func_002108C0(&D_00298590, block);
+    } else if (isInPool(&D_0028AC20, block)) {
+        func_002108C0(&D_0028AC20, block);
+    } else {
+        REAL__MEM_free(block);
+    }
+}
+#endif
 
 
-INCLUDE_ASM("_Unknown/tu_00182220", func_001829E0);
+INCLUDE_ASM("_Unknown/tu_00182220", func_001829E0__FPv);
+#ifdef SKIP_ASM
+// This file's copy of the inline that frees a block: to the pool it came from, or to REAL (operator delete).
+void func_001829E0(void* block)
+{
+    if (isInPool(&D_00298590, block)) {
+        func_002108C0(&D_00298590, block);
+    } else if (isInPool(&D_0028AC20, block)) {
+        func_002108C0(&D_0028AC20, block);
+    } else {
+        REAL__MEM_free(block);
+    }
+}
+#endif

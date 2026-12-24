@@ -128,6 +128,7 @@ public:
     float func_00136C30();
     int func_00136A70();
     int func_00136AF0();
+    char* func_00136B58(int* flags);
     void func_00136E58(int count);
     float func_00156DE0(int arg);
     void func_00155CC8();

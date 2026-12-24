@@ -2239,13 +2239,13 @@ void cUnknown295E90::func_0011ECA8(unsigned long* start, unsigned long* end, int
 }
 #endif
 
-INCLUDE_ASM("ai/boarderrender", func_0011ECB8__14cUnknown295E90i);
+INCLUDE_ASM("ai/boarderrender", func_0011ECB8__14cUnknown295E90iRC5tARGB);
 #ifdef SKIP_ASM
 // 98.8%: the assertion's compare is one instruction apart.
-void cUnknown295E90::func_0011ECB8(int index)
+void cUnknown295E90::func_0011ECB8(int textureId, const tARGB& colour)
 {
-    ASSERT(index < 2000);
-    D_002913B0.func_001C4DD8(index);
+    ASSERT(textureId < 2000);
+    D_002913B0.func_001C4DD8(textureId, colour);
 }
 #endif
 

@@ -2,6 +2,8 @@
 #ifdef SKIP_ASM
 #include "bx/appman.h"
 #include "bx/bxobjnode.h"
+#include "ui/overlaycolours.h"
+#include "ui/overlaytextcolours.h"
 #include "main/game.h"
 #include "math/matrix.h"
 #include "math/vector.h"
@@ -296,7 +298,7 @@ void tFenceMesh::func_001C06F0(const tInstanceRecord* inst, const t4Matrix* matr
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001BF300", func_001C0748);
+INCLUDE_ASM("_Unknown/tu_001BF300", _GLOBAL_$I$func_001BF300);
 
 INCLUDE_ASM("_Unknown/tu_001BF300", func_001C0830__FP14cUnknown337FE8RC8t3Vector);
 #ifdef SKIP_ASM

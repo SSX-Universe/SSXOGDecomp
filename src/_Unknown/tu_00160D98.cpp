@@ -2,6 +2,7 @@
 #include "common.h"
 
 #ifdef SKIP_ASM
+#include "ui/overlaycolours.h"
 struct tUnknown162448Data {
     char Unknown0[0x38];
     float Unknown38;
@@ -33,4 +34,4 @@ void cUnknown162448::func_00162448(float a, float b, float c)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00160D98", func_00162460);
+INCLUDE_ASM("_Unknown/tu_00160D98", _GLOBAL_$I$func_00162448__14cUnknown162448fff);
