@@ -1008,7 +1008,7 @@ cFE3DCharCustScreen::~cFE3DCharCustScreen()
 
 INCLUDE_ASM("_Unknown/tu_00177900", func_00170A90__19cFE3DCharCustScreen);
 #ifdef SKIP_ASM
-// 86%: the same calls and stores; registers.
+// 86.2%: the same calls and stores; the order of some and the registers.
 void cFE3DCharCustScreen::func_00170A90()
 {
     func_00170030(1, 0x1D);
@@ -1030,7 +1030,7 @@ void cFE3DCharCustScreen::func_00170A90()
     board->Unknown2C8 = 1;
     UnknownB90 = board;
     int rider = D_0027A598.func_00154C60(UnknownB3C->Unknown46C);
-    UnknownBD4.Unknown28 = 0;
+    UnknownBD4.Unknown4 = 0;
     UnknownBC0 = 0;
     UnknownBD4.Unknown0 = reinterpret_cast<const char*>(D_0027C920[rider].Courses[UnknownB90->Unknown338].Unknown00[0]);
     if (D_0027A598.func_00154C98(0)) {
