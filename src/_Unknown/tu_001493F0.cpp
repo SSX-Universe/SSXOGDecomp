@@ -17,6 +17,7 @@ class cUnknown1EAC20Base;
 class tUnknown1EAAF0 {
 public:
     void func_001EAAF0();
+    void func_001EADD0();
 };
 
 // What a state's two handlers are (descriptive names).
@@ -35,6 +36,7 @@ public:
     cUnknown149138* func_001EAC38(int index);
     void func_001EACB0(tUnknown1EAC20* other);
     void func_001EACF8();
+    void func_001EAC20();
 };
 
 // What the clip's rider has at 0x6CF4: its voice.
@@ -4412,7 +4414,62 @@ extern "C" int func_00151070(cUnknown151980* self, int kind)
 }
 #endif
 
+#ifdef SKIP_ASM
+struct tUnknown10E0F8 {
+    void func_0010E0F8();
+};
+extern int D_002A8700[], D_002BBD98[], D_002AE9C0[], D_002AEBC8[], D_002AEB08[], D_002AEA18[];
+extern char D_002AC220[];
+#endif
+
 INCLUDE_ASM("_Unknown/tu_001493F0", func_00151170);
+#ifdef SKIP_ASM
+// The animation player's constructor (cUnknown151980, cAIUnknown46C0 in src/ai): the two clip lists, the reset, the
+// vtables and the character's row.
+// 94.1%: one register and instruction in the vtables' set-up
+extern "C" void* func_00151170(char* self, int character)
+{
+    *reinterpret_cast<int**>(self + 0x3D4) = D_002A8700;
+    char* first = self + 0x20;
+    *reinterpret_cast<int**>(first + 0x1D0) = D_002BBD98;
+    for (int i = 0x15; i != -1; i--) {
+    }
+    reinterpret_cast<tUnknown1EAAF0*>(first)->func_001EADD0();
+    char* second = first + 0x1D4;
+    *reinterpret_cast<int**>(second + 0x1D0) = D_002BBD98;
+    for (int j = 0x15; j != -1; j--) {
+    }
+    reinterpret_cast<tUnknown1EAAF0*>(second)->func_001EADD0();
+    reinterpret_cast<tUnknown1EAC20*>(first)->func_001EAC20();
+    int* state = reinterpret_cast<int*>(first);
+    state[0x3AC / 4] = 0;
+    state[0x3A8 / 4] = 0;
+    state[0x3B0 / 4] = reinterpret_cast<int>(D_002AC220);
+    reinterpret_cast<tUnknown10E0F8*>(self)->func_0010E0F8();
+    *reinterpret_cast<int**>(self + 0x3D4) = D_002AE9C0;
+    *reinterpret_cast<int**>(self + 0x3DC) = D_002AEBC8;
+    *reinterpret_cast<int**>(self + 0x3E0) = D_002AEB08;
+    *reinterpret_cast<int**>(self + 0x3E4) = D_002AEA18;
+    switch (character) {
+    case 1:
+    case 9:
+        *reinterpret_cast<int*>(self + 0x3D8) = 1;
+        break;
+    case 5:
+    case 13:
+        *reinterpret_cast<int*>(self + 0x3D8) = 2;
+        break;
+    case 7:
+    case 15:
+        *reinterpret_cast<int*>(self + 0x3D8) = 0;
+        break;
+    default:
+        *reinterpret_cast<int*>(self + 0x3D8) = -1;
+        break;
+    }
+    return self;
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001493F0", func_001512D8__14cUnknown151928P16tUnknownPointers);
 #ifdef SKIP_ASM

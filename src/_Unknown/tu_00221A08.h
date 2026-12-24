@@ -101,7 +101,10 @@ struct tWorldScripts {
     /* 0x00 */ char Unknown00[8];
     /* 0x08 */ int NumSets;
     /* 0x0C */ tScriptSet* Sets;
-    /* 0x10 */ char Unknown10[0x10];
+    /* 0x10 */ int NumTreeLists;
+    /* 0x14 */ struct tWorldShapeEntry* TreeLists;
+    /* 0x18 */ int NumMeshLists;
+    /* 0x1C */ struct tWorldShapeEntry* MeshLists;
     /* 0x20 */ int NumScripts;
     /* 0x24 */ tScriptData* Scripts; // 8 bytes each
 };
@@ -122,6 +125,7 @@ struct tWorldTexFlip {
 
 // The collision trees of one model (unnamed). Size 0x8.
 struct tSphereTreeList {
+    tSphereTreeList() : Trees(0), Count(0) {}
     ~tSphereTreeList();
 
     /* 0x0 */ bxSphereTree* Trees;
@@ -130,6 +134,7 @@ struct tSphereTreeList {
 
 // The collision meshes of one model (unnamed). Size 0x8.
 struct tPolyModelMeshList {
+    tPolyModelMeshList() : Meshes(0), Count(0) {}
     ~tPolyModelMeshList();
 
     /* 0x0 */ tPolyModelMesh* Meshes;
@@ -219,6 +224,7 @@ public:
     /* 0xADC */ int UnknownADC;
     /* 0xAE0 */ int UnknownAE0; // the first texture of the second shape file
     /* 0xAE4 */ int NumGroups;
+    /* 0xAE8 */ struct tUnknown165520* SoundBoxes;
 };
 extern cObjUnknown346488 D_00299CC8;
 

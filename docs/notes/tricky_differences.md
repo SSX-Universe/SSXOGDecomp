@@ -727,3 +727,14 @@ these first when a ported function is a near-match.
      name and stays a stub without any error. Compare a unit's stub list with what you wrote.
 196. **`func_001C6BF8`** is `(int count, const tBxVertex*)`; point 183 is corrected. Tricky's `SetViewportPerspective` is
      `func_001C5358`. Tricky's source is the best lead for drawing code even where nothing was paired.
+
+## Added from game data, world loading and the replay's objects (2026-12-25)
+
+197. **To clean up: constructors called through `asm` aliases.** `restoreObject` in `replay/replay.cpp` matches, but it
+     calls each node class's constructor by alias on memory it allocates; the original wrote `new cXNode(bucket,
+     data)`. The same goes for every other alias of a C++ function: the bytes are right, the source isn't. Include the
+     class headers and write the real expression.
+198. **`cUnknown1956B0`** (replay): 128 frame ticks, the slot count at 0x208, 16 slots, the last pointer at 0x24C.
+     `tIntersectInfo::Inst` (0x38) is a `tInstanceId`; `_Unknown/tu_00257DC0.h` still says a pointer. The controller
+     node's slot `func_00122C18` takes a matrix to fill. `MEM_copy` returns its destination (`include/string.h` says
+     `void`).

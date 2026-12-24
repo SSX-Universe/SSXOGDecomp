@@ -107,10 +107,10 @@ public:
 
     /* 0x00 */ int FrameCount;
     /* 0x04 */ unsigned int Unknown04; // the replay's Unknown30
-    /* 0x08 */ unsigned int FrameTicks[16]; // the tick each frame starts at
-    /* 0x48 */ int SlotCount;
-    /* 0x4C */ cUnknown193A78* Slots[10];
-    /* 0x74 */ cUnknown194D18* Unknown74;
+    /* 0x008 */ unsigned int FrameTicks[128]; // the tick each frame starts at
+    /* 0x208 */ int SlotCount;
+    /* 0x20C */ cUnknown193A78* Slots[16];
+    /* 0x24C */ cUnknown194D18* Unknown74;
 };
 class cReplay {
 public:

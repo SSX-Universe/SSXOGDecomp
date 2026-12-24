@@ -26,6 +26,8 @@ struct tUnknown27DDC0 {
 extern tTip D_0027BFE8[70];
 extern tUnknown27DDC0 D_0027DDC0[][4];
 extern cBXAudio* D_002C56E8;
+extern "C" int func_0025B630(char* out, const char* format, ...);
+tCourseEntry* func_00156F00(struct tCoursePart* part, int value, const struct tCourseEntry* source);
 extern int D_002C4680;
 int func_0023B924(const void* data, int size);
 int func_0025BCF8(const char* text);
@@ -457,6 +459,254 @@ void tAIUnknownTable::func_00152FC8()
 #endif
 
 INCLUDE_ASM("main/gamedata", func_00153020__15tAIUnknownTable);
+#ifdef SKIP_ASM
+// 99.2%: the pointers of the slot loop are set up in another order, and one nop
+void tAIUnknownTable::func_00153020()
+{
+    MEM_fill(&Unknown0004, 0, 0x1274);
+    Unknown072C = 0;
+    Unknown0730 = 1;
+    Unknown0734 = 1;
+    Unknown0738 = 1;
+    Unknown073C = 0;
+    Unknown0740 = 0;
+    Unknown0754 = 0;
+    Unknown0758 = 0;
+    Unknown075C = 1;
+    Unknown0760 = 0;
+    Unknown0764 = 0.5f;
+    Unknown0768 = 6;
+    Unknown076C = 0;
+    for (int i = 0; i < 4; i++) {
+        Unknown0744[i] = 0;
+        func_0025B630(Names[i], "PLAYER%d", i + 1);
+    }
+    for (int j = 0; j < 4; j++) {
+        Slots[j].Index = -1;
+        Slots[j].Unknown08 = -1;
+        Slots[j].Name = 0;
+        Slots[j].Record = 0;
+        Slots[j].Career = 0;
+        Slots[j].Unknown04 = 0;
+    }
+    for (int k = 0; k < 8; k++) {
+        func_00156B88(k);
+    }
+    for (int c = 0; c < 11; c++) {
+        Courses[c].A.func_00156E90(0, 1);
+        Courses[c].B.func_00156E90(1, 0);
+    }
+    Courses[0].A.Entries[0].Value = 12000;
+    Courses[0].B.Entries[0].Value = 100000;
+    strcpy(Courses[0].A.Entries[0].Name, "KAHN");
+    strcpy(Courses[0].B.Entries[0].Name, "KAHN");
+    Courses[0].A.Entries[1].Value = 13000;
+    Courses[0].B.Entries[1].Value = 70000;
+    strcpy(Courses[0].A.Entries[1].Name, "JUANCHO");
+    strcpy(Courses[0].B.Entries[1].Name, "JUANCHO");
+    Courses[0].A.Entries[2].Value = 15000;
+    Courses[0].B.Entries[2].Value = 50000;
+    strcpy(Courses[0].A.Entries[2].Name, "TRIANIM");
+    strcpy(Courses[0].B.Entries[2].Name, "TRIANIM");
+    Courses[0].A.Entries[3].Value = 19000;
+    Courses[0].B.Entries[3].Value = 30000;
+    strcpy(Courses[0].A.Entries[3].Name, "I Z M");
+    strcpy(Courses[0].B.Entries[3].Name, "I Z M");
+    Courses[0].A.Entries[4].Value = 21000;
+    Courses[0].B.Entries[4].Value = 10000;
+    strcpy(Courses[0].A.Entries[4].Name, "POUTINE");
+    strcpy(Courses[0].B.Entries[4].Name, "POUTINE");
+    Courses[1].A.Entries[0].Value = 20000;
+    Courses[1].B.Entries[0].Value = 120000;
+    strcpy(Courses[1].A.Entries[0].Name, "HAMMER");
+    strcpy(Courses[1].B.Entries[0].Name, "HAMMER");
+    Courses[1].A.Entries[1].Value = 21500;
+    Courses[1].B.Entries[1].Value = 80000;
+    strcpy(Courses[1].A.Entries[1].Name, "JUNGLEMAN");
+    strcpy(Courses[1].B.Entries[1].Name, "JUNGLEMAN");
+    Courses[1].A.Entries[2].Value = 23000;
+    Courses[1].B.Entries[2].Value = 60000;
+    strcpy(Courses[1].A.Entries[2].Name, "ASH");
+    strcpy(Courses[1].B.Entries[2].Name, "ASH");
+    Courses[1].A.Entries[3].Value = 25000;
+    Courses[1].B.Entries[3].Value = 30000;
+    strcpy(Courses[1].A.Entries[3].Name, "YAKIMO");
+    strcpy(Courses[1].B.Entries[3].Name, "YAKIMO");
+    Courses[1].A.Entries[4].Value = 27000;
+    Courses[1].B.Entries[4].Value = 15000;
+    strcpy(Courses[1].A.Entries[4].Name, "T-REV");
+    strcpy(Courses[1].B.Entries[4].Name, "T-REV");
+    Courses[2].A.Entries[0].Value = 18000;
+    Courses[2].B.Entries[0].Value = 200000;
+    strcpy(Courses[2].A.Entries[0].Name, "MAXNAMLEN");
+    strcpy(Courses[2].B.Entries[0].Name, "MAXNAMLEN");
+    Courses[2].A.Entries[1].Value = 19000;
+    Courses[2].B.Entries[1].Value = 190000;
+    strcpy(Courses[2].A.Entries[1].Name, "MAXNAMLEN");
+    strcpy(Courses[2].B.Entries[1].Name, "MAXNAMLEN");
+    Courses[2].A.Entries[2].Value = 20000;
+    Courses[2].B.Entries[2].Value = 180000;
+    strcpy(Courses[2].A.Entries[2].Name, "MAXNAMLEN");
+    strcpy(Courses[2].B.Entries[2].Name, "MAXNAMLEN");
+    Courses[2].A.Entries[3].Value = 21000;
+    Courses[2].B.Entries[3].Value = 170000;
+    strcpy(Courses[2].A.Entries[3].Name, "MAXNAMLEN");
+    strcpy(Courses[2].B.Entries[3].Name, "MAXNAMLEN");
+    Courses[2].A.Entries[4].Value = 22000;
+    Courses[2].B.Entries[4].Value = 160000;
+    strcpy(Courses[2].A.Entries[4].Name, "MAXNAMLEN");
+    strcpy(Courses[2].B.Entries[4].Name, "MAXNAMLEN");
+    Courses[3].A.Entries[0].Value = 7500;
+    Courses[3].B.Entries[0].Value = 200000;
+    strcpy(Courses[3].A.Entries[0].Name, "PIPEDRAGN");
+    strcpy(Courses[3].B.Entries[0].Name, "PIPEDRAGN");
+    Courses[3].A.Entries[1].Value = 9000;
+    Courses[3].B.Entries[1].Value = 166000;
+    strcpy(Courses[3].A.Entries[1].Name, "SPINATACK");
+    strcpy(Courses[3].B.Entries[1].Name, "SPINATACK");
+    Courses[3].A.Entries[2].Value = 10000;
+    Courses[3].B.Entries[2].Value = 111000;
+    strcpy(Courses[3].A.Entries[2].Name, "TAZ");
+    strcpy(Courses[3].B.Entries[2].Name, "TAZ");
+    Courses[3].A.Entries[3].Value = 11000;
+    Courses[3].B.Entries[3].Value = 99000;
+    strcpy(Courses[3].A.Entries[3].Name, "J J F");
+    strcpy(Courses[3].B.Entries[3].Name, "J J F");
+    Courses[3].A.Entries[4].Value = 12000;
+    Courses[3].B.Entries[4].Value = 55000;
+    strcpy(Courses[3].A.Entries[4].Name, "MIXMASTER");
+    strcpy(Courses[3].B.Entries[4].Name, "MIXMASTER");
+    Courses[4].A.Entries[0].Value = 20000;
+    Courses[4].B.Entries[0].Value = 200000;
+    strcpy(Courses[4].A.Entries[0].Name, "COWBOY");
+    strcpy(Courses[4].B.Entries[0].Name, "COWBOY");
+    Courses[4].A.Entries[1].Value = 21500;
+    Courses[4].B.Entries[1].Value = 150000;
+    strcpy(Courses[4].A.Entries[1].Name, "AGENT 84");
+    strcpy(Courses[4].B.Entries[1].Name, "AGENT 84");
+    Courses[4].A.Entries[2].Value = 23000;
+    Courses[4].B.Entries[2].Value = 130000;
+    strcpy(Courses[4].A.Entries[2].Name, "THE WORM");
+    strcpy(Courses[4].B.Entries[2].Name, "THE WORM");
+    Courses[4].A.Entries[3].Value = 25500;
+    Courses[4].B.Entries[3].Value = 90000;
+    strcpy(Courses[4].A.Entries[3].Name, "ACIDBURN");
+    strcpy(Courses[4].B.Entries[3].Name, "ACIDBURN");
+    Courses[4].A.Entries[4].Value = 27500;
+    Courses[4].B.Entries[4].Value = 60000;
+    strcpy(Courses[4].A.Entries[4].Name, "LOVE");
+    strcpy(Courses[4].B.Entries[4].Name, "LOVE");
+    Courses[5].A.Entries[0].Value = 26000;
+    Courses[5].B.Entries[0].Value = 100000;
+    strcpy(Courses[5].A.Entries[0].Name, "CAPTAIN");
+    strcpy(Courses[5].B.Entries[0].Name, "CAPTAIN");
+    Courses[5].A.Entries[1].Value = 28000;
+    Courses[5].B.Entries[1].Value = 75000;
+    strcpy(Courses[5].A.Entries[1].Name, "TAZ");
+    strcpy(Courses[5].B.Entries[1].Name, "TAZ");
+    Courses[5].A.Entries[2].Value = 30000;
+    Courses[5].B.Entries[2].Value = 50000;
+    strcpy(Courses[5].A.Entries[2].Name, "PRETTYBOY");
+    strcpy(Courses[5].B.Entries[2].Name, "PRETTYBOY");
+    Courses[5].A.Entries[3].Value = 33000;
+    Courses[5].B.Entries[3].Value = 30000;
+    strcpy(Courses[5].A.Entries[3].Name, "JUANCHO");
+    strcpy(Courses[5].B.Entries[3].Name, "JUANCHO");
+    Courses[5].A.Entries[4].Value = 36000;
+    Courses[5].B.Entries[4].Value = 10000;
+    strcpy(Courses[5].A.Entries[4].Name, "AIONIC");
+    strcpy(Courses[5].B.Entries[4].Name, "AIONIC");
+    Courses[6].A.Entries[0].Value = 12000;
+    Courses[6].B.Entries[0].Value = 200000;
+    strcpy(Courses[6].A.Entries[0].Name, "SCARFACE");
+    strcpy(Courses[6].B.Entries[0].Name, "SCARFACE");
+    Courses[6].A.Entries[1].Value = 16000;
+    Courses[6].B.Entries[1].Value = 160000;
+    strcpy(Courses[6].A.Entries[1].Name, "RACERX");
+    strcpy(Courses[6].B.Entries[1].Name, "RACERX");
+    Courses[6].A.Entries[2].Value = 20000;
+    Courses[6].B.Entries[2].Value = 120000;
+    strcpy(Courses[6].A.Entries[2].Name, "J MONTOYA");
+    strcpy(Courses[6].B.Entries[2].Name, "J MONTOYA");
+    Courses[6].A.Entries[3].Value = 25000;
+    Courses[6].B.Entries[3].Value = 80000;
+    strcpy(Courses[6].A.Entries[3].Name, "SLINKY");
+    strcpy(Courses[6].B.Entries[3].Name, "SLINKY");
+    Courses[6].A.Entries[4].Value = 28000;
+    Courses[6].B.Entries[4].Value = 40000;
+    strcpy(Courses[6].A.Entries[4].Name, "SPUD");
+    strcpy(Courses[6].B.Entries[4].Name, "SPUD");
+    Courses[7].A.Entries[0].Value = 18000;
+    Courses[7].B.Entries[0].Value = 200000;
+    strcpy(Courses[7].A.Entries[0].Name, "MAXNAMLEN");
+    strcpy(Courses[7].B.Entries[0].Name, "MAXNAMLEN");
+    Courses[7].A.Entries[1].Value = 19000;
+    Courses[7].B.Entries[1].Value = 190000;
+    strcpy(Courses[7].A.Entries[1].Name, "MAXNAMLEN");
+    strcpy(Courses[7].B.Entries[1].Name, "MAXNAMLEN");
+    Courses[7].A.Entries[2].Value = 20000;
+    Courses[7].B.Entries[2].Value = 180000;
+    strcpy(Courses[7].A.Entries[2].Name, "MAXNAMLEN");
+    strcpy(Courses[7].B.Entries[2].Name, "MAXNAMLEN");
+    Courses[7].A.Entries[3].Value = 21000;
+    Courses[7].B.Entries[3].Value = 170000;
+    strcpy(Courses[7].A.Entries[3].Name, "MAXNAMLEN");
+    strcpy(Courses[7].B.Entries[3].Name, "MAXNAMLEN");
+    Courses[7].A.Entries[4].Value = 22000;
+    Courses[7].B.Entries[4].Value = 160000;
+    strcpy(Courses[7].A.Entries[4].Name, "MAXNAMLEN");
+    strcpy(Courses[7].B.Entries[4].Name, "MAXNAMLEN");
+    Courses[8].A.Entries[0].Value = 18000;
+    Courses[8].B.Entries[0].Value = 200000;
+    strcpy(Courses[8].A.Entries[0].Name, "QUANTUM");
+    strcpy(Courses[8].B.Entries[0].Name, "QUANTUM");
+    Courses[8].A.Entries[1].Value = 20000;
+    Courses[8].B.Entries[1].Value = 150000;
+    strcpy(Courses[8].A.Entries[1].Name, "NIMBUS");
+    strcpy(Courses[8].B.Entries[1].Name, "NIMBUS");
+    Courses[8].A.Entries[2].Value = 22000;
+    Courses[8].B.Entries[2].Value = 120000;
+    strcpy(Courses[8].A.Entries[2].Name, "WHATEVER");
+    strcpy(Courses[8].B.Entries[2].Name, "WHATEVER");
+    Courses[8].A.Entries[3].Value = 24000;
+    Courses[8].B.Entries[3].Value = 75000;
+    strcpy(Courses[8].A.Entries[3].Name, "EASE2");
+    strcpy(Courses[8].B.Entries[3].Name, "EASE2");
+    Courses[8].A.Entries[4].Value = 30000;
+    Courses[8].B.Entries[4].Value = 50000;
+    strcpy(Courses[8].A.Entries[4].Name, "WHARLGOUL");
+    strcpy(Courses[8].B.Entries[4].Name, "WHARLGOUL");
+    Courses[9].A.Entries[0].Value = 30000;
+    Courses[9].B.Entries[0].Value = 200000;
+    strcpy(Courses[9].A.Entries[0].Name, "PRETTYBOY");
+    strcpy(Courses[9].B.Entries[0].Name, "PRETTYBOY");
+    Courses[9].A.Entries[1].Value = 39000;
+    Courses[9].B.Entries[1].Value = 160000;
+    strcpy(Courses[9].A.Entries[1].Name, "JESTER");
+    strcpy(Courses[9].B.Entries[1].Name, "JESTER");
+    Courses[9].A.Entries[2].Value = 43000;
+    Courses[9].B.Entries[2].Value = 140000;
+    strcpy(Courses[9].A.Entries[2].Name, "SILVERSRF");
+    strcpy(Courses[9].B.Entries[2].Name, "SILVERSRF");
+    Courses[9].A.Entries[3].Value = 44000;
+    Courses[9].B.Entries[3].Value = 120000;
+    strcpy(Courses[9].A.Entries[3].Name, "SICKBOY");
+    strcpy(Courses[9].B.Entries[3].Name, "SICKBOY");
+    Courses[9].A.Entries[4].Value = 45500;
+    Courses[9].B.Entries[4].Value = 100000;
+    strcpy(Courses[9].A.Entries[4].Name, "NEOPOLITN");
+    strcpy(Courses[9].B.Entries[4].Name, "NEOPOLITN");
+    Unknown0004 = 0x421;
+    Unknown0008 = 0x9A;
+    Unknown195C = 0;
+    Unknown1670 = 2;
+    func_00152F20();
+    func_00152FC8();
+    Roster.Unknown28C = 0;
+    func_00152440();
+    func_001571E8();
+}
+#endif
 
 INCLUDE_ASM("main/gamedata", func_00153F58__15tAIUnknownTableii);
 #ifdef SKIP_ASM
@@ -1375,6 +1625,96 @@ void tAIUnknownTable::func_00155CE8(int player, int value)
 #endif
 
 INCLUDE_ASM("main/gamedata", func_00155D30__15tAIUnknownTable);
+#ifdef SKIP_ASM
+// The new best-list entries of the race just run, noted for the overlay.
+struct tNewRecord {
+    /* 0x0 */ int Index; // the rider, -1 when unused
+    /* 0x4 */ int Unknown4; // set for the lists of the second kind
+    /* 0x8 */ tCoursePart* Records;
+    /* 0xC */ tCourseEntry* New;
+};
+extern tNewRecord D_0027C330[5];
+
+// 82.9%: registers and the frame; 8 bytes longer
+void tAIUnknownTable::func_00155D30()
+{
+    if (getMode() == 3 || getMode() == 5) {
+        for (int i = 0; i < Roster.Count; i++) {
+            if (Roster.Players[i].Rider >= 0) {
+                if (*reinterpret_cast<int*>(reinterpret_cast<char*>(D_002852F8.getGame()->func_00189B78(i)) + 0x348) <= 0) {
+                    func_001560D8(Roster.Players[i].Rider);
+                }
+            }
+        }
+    }
+    Unknown1648.func_001595E8();
+    for (int slot = 0; slot < 4; slot++) {
+        for (int j = 0; j < 2; j++) {
+            if (Slots[slot].Unknown10[j]) {
+                Unknown1664 = 1;
+            }
+            Slots[slot].Unknown10[j] = 0;
+        }
+    }
+    int track = Roster.Track;
+    int mode = Roster.Mode;
+    for (int k = 0; k < 5; k++) {
+        D_0027C330[k].Index = -1;
+    }
+    tCourseRecords* records = &Courses[track];
+    int count = 0;
+    switch (mode) {
+    case 3:
+    case 5:
+        for (int i = 0; i < Roster.Count; i++) {
+            int place = Unknown1674[i];
+            tRacePlayer* player = &Roster.Players[place];
+            if (player->Rider >= 0) {
+                int index = func_00156B78(player->Rider);
+                tCoursePart* part = &records->B;
+                tCourseEntry entry;
+                libc__strcpy_newlib_(entry.Name, func_00155370(player->Rider));
+                entry.Unknown0C = player->Unknown50;
+                entry.Unknown10 = Slots[index].Record->Rider;
+                tCourseEntry* added = func_00156F00(part, Unknown1714[place * 29], &entry);
+                if (added) {
+                    D_0027C330[count].Index = player->Rider;
+                    D_0027C330[count].New = added;
+                    D_0027C330[count].Records = part;
+                    D_0027C330[count].Unknown4 = 1;
+                    count++;
+                }
+            }
+        }
+        break;
+    case 2:
+    case 4:
+        for (int i = 0; i < Roster.Count; i++) {
+            int place = Unknown1674[i];
+            tRacePlayer* player = &Roster.Players[place];
+            if (player->Rider >= 0) {
+                int index = func_00156B78(player->Rider);
+                tCourseEntry entry;
+                libc__strcpy_newlib_(entry.Name, func_00155370(player->Rider));
+                entry.Unknown0C = player->Unknown50;
+                entry.Unknown10 = Slots[index].Record->Rider;
+                tCourseEntry* added = func_00156F00(&records->A, Unknown168C[place], &entry);
+                if (added) {
+                    D_0027C330[count].Index = player->Rider;
+                    D_0027C330[count].New = added;
+                    D_0027C330[count].Unknown4 = 0;
+                    D_0027C330[count].Records = &records->A;
+                    count++;
+                }
+            }
+        }
+        break;
+    }
+    if (count > 0) {
+        Unknown1664 = 1;
+    }
+}
+#endif
 
 INCLUDE_ASM("main/gamedata", func_001560D8__15tAIUnknownTablei);
 #ifdef SKIP_ASM
@@ -1556,9 +1896,10 @@ void tAIUnknownTable::func_00156618()
 INCLUDE_ASM("main/gamedata", func_00156718__15tAIUnknownTable);
 #ifdef SKIP_ASM
 // As func_00156990, then fills the rest of the race with riders nobody plays.
-// 86.99%: the two loops' registers differ
+// 95.2%: the two loops' registers differ
 void tAIUnknownTable::func_00156718()
 {
+    ASSERT(Roster.NumPlayers);
     tRiderCareer* career = 0;
     int used = 0;
     int count = 0;
@@ -1716,11 +2057,12 @@ void tAIUnknownTable::func_00156DE8()
 
 INCLUDE_ASM("main/gamedata", func_00156E18__15tAIUnknownTable);
 #ifdef SKIP_ASM
-// 31.80%: retail keeps a frame and `jal`s MEM_copy; ours makes a tail jump (ASSERT(0) and a pointer return type do not stop it)
+// The copy's result is returned (else the call would be a tail jump): string.h declares MEM_copy void.
+extern "C" void* func_copy(void* to, const void* from, int size) asm("MEM_copy");
+
 void* tAIUnknownTable::func_00156E18()
 {
-    MEM_copy(&Roster, Unknown195C, 0x290);
-    ASSERT(0);
+    return func_copy(&Roster, Unknown195C, 0x290);
 }
 #endif
 
