@@ -8,6 +8,75 @@
 #include "ui/overlaycolours.h"
 
 cUnknown146910 D_002795B8;
+
+#include "bx/bxobjnode.h"
+
+class cBxReplayFrame;
+
+// A playing state seen through its vtable (at 0x1D0; descriptive names), and the list it is linked into.
+class cUnknownStateNode {
+public:
+    /* 0x000 */ char Unknown000[0x30];
+    /* 0x030 */ cUnknownStateNode* Unknown30;
+    /* 0x034 */ cUnknownStateNode* Unknown34;
+    /* 0x038 */ char Unknown038[0x198];
+    virtual void unknownSlot1();
+    virtual void init();
+    virtual void save(cBxReplayFrame* frame);
+    virtual void load(cBxReplayFrame* frame);
+};
+
+class cUnknownStatePreparer {
+public:
+    char Unknown000[0x3D4];
+    virtual void func_00(cUnknown149138* state);
+};
+
+// The list of a player's states as its virtual (vtable at 0x3B0) makes new ones.
+class cUnknownStateList {
+public:
+    /* 0x000 */ char Unknown000[0x30];
+    /* 0x030 */ cUnknownStateNode* Unknown30;
+    /* 0x034 */ cUnknownStateNode* Unknown34;
+    /* 0x038 */ char Unknown038[0x370];
+    /* 0x3A8 */ int Unknown3A8;
+    /* 0x3AC */ cUnknownStatePreparer* Unknown3AC;
+    virtual cUnknownStateNode* newState();
+};
+
+class tUnknownStateHandler {
+public:
+    virtual void update(cUnknown149138* state);
+};
+class tUnknownStateEnd {
+public:
+    virtual int next(cUnknown149138* state, cUnknown148998* list, int clip);
+};
+
+class tUnknown1EAC20 {
+public:
+    int func_001EAC78();
+    void func_001EACB0(tUnknown1EAC20* other);
+    void func_001EABB8(tUnknown1EAC20* other);
+};
+
+// A clip's state and the states it blends from: the clip's header word holds their count.
+struct tUnknownClipNode {
+    /* 0x00 */ char Unknown00[0xC];
+    /* 0x0C */ unsigned int Unknown0C0 : 15;
+    /* 0x0D */ unsigned int Children : 4;
+};
+class cUnknownClipNode {
+public:
+    /* 0x00 */ char Unknown00[8];
+    /* 0x08 */ tUnknownClipNode* Clip;
+    /* 0x0C */ cUnknownClipNode* Child[1];
+};
+
+extern "C" cUnknown149138* func_0014BFE0(void* self);
+extern "C" void func_00147A28(cUnknown149138* state, int frames);
+extern "C" void func_00147828(cUnknownClipNode* self);
+extern "C" int func_00147B18(cUnknown149138* state);
 #endif
 
 INCLUDE_ASM("_Unknown/tu_00145CC8", func_00145CC8);
@@ -41,10 +110,10 @@ void cUnknownPool::func_00146348()
 
 INCLUDE_ASM("_Unknown/tu_00145CC8", func_00146398__12cUnknownPool);
 #ifdef SKIP_ASM
-// 99.5%: differs from retail; not analysed
+// 99.50%: the two loads of the assert are in the other order
 void* cUnknownPool::func_00146398()
 {
-    ASSERT(Items <= Top);
+    ASSERT(Top >= Items);
     void* item = *Top;
     reset(item);
     Top--;
@@ -171,7 +240,7 @@ char* tUnknownAnimEntry::func_001466F8(int index)
 
 INCLUDE_ASM("_Unknown/tu_00145CC8", func_00146718__17tUnknownAnimEntryiP14cUnknown147658);
 #ifdef SKIP_ASM
-// 93.2%: the clip pointer and the data pointer are computed in other registers
+// 93.22%: register use differs
 void tUnknownAnimEntry::func_00146718(int index, cUnknown147658* state)
 {
     tUnknownClipInfo* clip = &Clips[index];
@@ -223,12 +292,12 @@ void tUnknownAnimEntry::func_001467E0()
 
 INCLUDE_ASM("_Unknown/tu_00145CC8", func_00146828__17tUnknownAnimEntryP13cAsyncBigFile);
 #ifdef SKIP_ASM
-// 99.2%: differs from retail; not analysed
 int tUnknownAnimEntry::func_00146828(cAsyncBigFile* archive)
 {
     if (File != 0) {
         return 1;
     }
+    ASSERT(Handle >= 0);
     if (archive->isDone(Handle)) {
         func_001467B0(reinterpret_cast<tUnknownAnimFile*>(archive->func_00219AC0(Handle, 0, "AsyncAnimData")));
         archive->release(Handle);
@@ -241,7 +310,7 @@ int tUnknownAnimEntry::func_00146828(cAsyncBigFile* archive)
 
 INCLUDE_ASM("_Unknown/tu_00145CC8", func_001468D0__17tUnknownAnimEntryP13cAsyncBigFilePCci);
 #ifdef SKIP_ASM
-// 93.4%: the handle assertion and the call's arguments are set up in another order
+// 93.44%: register use differs
 void tUnknownAnimEntry::func_001468D0(cAsyncBigFile* archive, const char* name, int priority)
 {
     ASSERT(Handle == -1);
@@ -251,7 +320,7 @@ void tUnknownAnimEntry::func_001468D0(cAsyncBigFile* archive, const char* name, 
 
 INCLUDE_ASM("_Unknown/tu_00145CC8", __14cUnknown146910);
 #ifdef SKIP_ASM
-// 65.5%: the constructor's loop over the banks and the two pool constructors are laid out differently
+// 65.52%: the member constructors' loops differ
 cUnknown146910::cUnknown146910()
 {
     State = 0;
@@ -271,11 +340,10 @@ int cUnknown146910::func_00146AC8(int index)
 
 INCLUDE_ASM("_Unknown/tu_00145CC8", func_00146AF0__14cUnknown146910i);
 #ifdef SKIP_ASM
-// 99.6%: the operands of one address addition are the other way round
 int cUnknown146910::func_00146AF0(int index)
 {
-    if (Loaded[index] == 0 && Entries[index].File == 0) {
-        Entries[index].func_001468D0(&Archive, D_00279898[index], 0x10);
+    if (Loaded[index] == 0 && (index + Entries)->File == 0) {
+        (index + Entries)->func_001468D0(&Archive, D_00279898[index], 0x10);
         Loaded[index] = 1;
     }
 }
@@ -283,7 +351,7 @@ int cUnknown146910::func_00146AF0(int index)
 
 INCLUDE_ASM("_Unknown/tu_00145CC8", func_00146B60__14cUnknown146910i);
 #ifdef SKIP_ASM
-// 91.7%: one address is set up one instruction later
+// 91.67%: register use differs
 void cUnknown146910::func_00146B60(int unused)
 {
     for (int i = 0; i < 34; i++) {
@@ -348,77 +416,73 @@ void cUnknown146910::func_00146D08()
 
 INCLUDE_ASM("_Unknown/tu_00145CC8", func_00146D10__14cUnknown146910);
 #ifdef SKIP_ASM
-// 81.5%: retail keeps the state constant in $s1 from the start; frame stores are in another order
 int cUnknown146910::func_00146D10()
 {
-    if (State != 2) {
-        D_002795B8.func_00146B60(0);
-        State = 2;
-        Archive.func_002193F0("data/char/anm.big", 0x10);
-        State |= 0x40;
-        func_00146AF0(7);
-        func_00146AF0(10);
-        func_00146AF0(13);
-        func_00146AF0(16);
-        func_00146AF0(19);
-        func_00146AF0(23);
-        func_00146AF0(26);
-        return func_00146AF0(29);
+    if (State == 2) {
+        return 1;
     }
-    return 1;
+    D_002795B8.func_00146B60(0);
+    State = 2;
+    Archive.func_002193F0("data/char/anm.big", 0x10);
+    State |= 0x40;
+    func_00146AF0(7);
+    func_00146AF0(10);
+    func_00146AF0(13);
+    func_00146AF0(16);
+    func_00146AF0(19);
+    func_00146AF0(23);
+    func_00146AF0(26);
+    func_00146AF0(29);
 }
 #endif
 
 INCLUDE_ASM("_Unknown/tu_00145CC8", func_00146DF0__14cUnknown146910);
 #ifdef SKIP_ASM
-// 81.1%: as func_00146D10
 int cUnknown146910::func_00146DF0()
 {
-    if (State != 3) {
-        func_00146B60(0);
-        State = 3;
-        Archive.func_002193F0("data/char/anm.big", 0x10);
-        State |= 0x40;
-        func_00146AF0(0);
-        func_00146AF0(4);
-        func_00146AF0(6);
-        func_00146AF0(22);
-        func_00146AF0(32);
-        func_00146AF0(1);
-        func_00146AF0(2);
-        return func_00146AF0(3);
+    if (State == 3) {
+        return 1;
     }
-    return 1;
+    func_00146B60(0);
+    State = 3;
+    Archive.func_002193F0("data/char/anm.big", 0x10);
+    State |= 0x40;
+    func_00146AF0(0);
+    func_00146AF0(4);
+    func_00146AF0(6);
+    func_00146AF0(22);
+    func_00146AF0(32);
+    func_00146AF0(1);
+    func_00146AF0(2);
+    func_00146AF0(3);
 }
 #endif
 
 INCLUDE_ASM("_Unknown/tu_00145CC8", func_00146EC8__14cUnknown146910);
 #ifdef SKIP_ASM
-// 80.7%: as func_00146D10
 int cUnknown146910::func_00146EC8()
 {
-    if (State != 4) {
-        func_00146B60(0);
-        State = 4;
-        Archive.func_002193F0("data/char/anm.big", 0x10);
-        State |= 0x40;
-        func_00146AF0(0);
-        func_00146AF0(4);
-        func_00146AF0(6);
-        func_00146AF0(22);
-        func_00146AF0(32);
-        func_00146AF0(1);
-        func_00146AF0(2);
-        func_00146AF0(3);
-        return func_00146AF0(33);
+    if (State == 4) {
+        return 1;
     }
-    return 1;
+    func_00146B60(0);
+    State = 4;
+    Archive.func_002193F0("data/char/anm.big", 0x10);
+    State |= 0x40;
+    func_00146AF0(0);
+    func_00146AF0(4);
+    func_00146AF0(6);
+    func_00146AF0(22);
+    func_00146AF0(32);
+    func_00146AF0(1);
+    func_00146AF0(2);
+    func_00146AF0(3);
+    func_00146AF0(33);
 }
 #endif
 
 INCLUDE_ASM("_Unknown/tu_00145CC8", func_00146FB0__14cUnknown146910);
 #ifdef SKIP_ASM
-// 83.6%: as func_00146D10
 int cUnknown146910::func_00146FB0()
 {
     if (State != 4) {
@@ -495,6 +559,20 @@ void cUnknown147658::func_00147658(int index, int value)
 INCLUDE_ASM("_Unknown/tu_00145CC8", func_00147670);
 
 INCLUDE_ASM("_Unknown/tu_00145CC8", func_00147828);
+#ifdef SKIP_ASM
+// Frees a clip state and, first, the states its clip blends from.
+extern "C" void func_00147828(cUnknownClipNode* self)
+{
+    if (self->Clip) {
+        for (unsigned int i = 0; i < self->Clip->Children; i++) {
+            if (self->Child[i]) {
+                func_00147828(self->Child[i]);
+            }
+        }
+    }
+    D_002795B8.func_001491C0(self);
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00145CC8", func_001478C8);
 
@@ -531,17 +609,17 @@ void cUnknown149138::func_00147CC8()
 
 INCLUDE_ASM("_Unknown/tu_00145CC8", func_00147CE8__FP14cUnknown149138);
 #ifdef SKIP_ASM
-// 90.9%: floating-point register use differs
 float func_00147CE8(cUnknown149138* state)
 {
+    float frame = state->Unknown1E8[0];
     float length = static_cast<float>(static_cast<int>(state->Unknown224[0]->Unknown08->Count) - 1);
     if (length == 0.0f) {
         length = 1.0f;
     }
     if (state->Unknown10 < 0.0f) {
-        return (length - state->Unknown1E8[0]) / length;
+        return (length - frame) / length;
     }
-    return state->Unknown1E8[0] / length;
+    return frame / length;
 }
 #endif
 
@@ -556,6 +634,22 @@ INCLUDE_ASM("_Unknown/tu_00145CC8", func_001480E0);
 INCLUDE_ASM("_Unknown/tu_00145CC8", func_00148120);
 
 INCLUDE_ASM("_Unknown/tu_00145CC8", func_001485B0);
+#ifdef SKIP_ASM
+extern "C" int func_001485B0(cUnknown148998* self)
+{
+    int frames = 1000;
+    for (cUnknown149138* state = self->Head; state != self->end(); state = state->Next) {
+        ASSERT(state->Unknown28);
+        if (state->Unknown200 == 0 && state->Unknown1E0 != 6) {
+            frames = func_00147B18(state) <= frames ? func_00147B18(state) : frames;
+        }
+        if (frames < 0) {
+            return -1;
+        }
+    }
+    return frames != 1000 ? frames : 3;
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00145CC8", func_00148668__14cUnknown148998i);
 #ifdef SKIP_ASM
@@ -569,6 +663,24 @@ void cUnknown148998::func_00148668(int frames)
 #endif
 
 INCLUDE_ASM("_Unknown/tu_00145CC8", func_001486C8);
+#ifdef SKIP_ASM
+extern "C" int func_001486C8(cUnknown148998* self)
+{
+    int clip = 0x1A6;
+    for (cUnknown149138* state = self->Head; state != self->end();) {
+        cUnknown149138* current = state;
+        ASSERT(current->Unknown28);
+        if (current->Unknown1E0 == 6) {
+            state = state->Next;
+            reinterpret_cast<tUnknown1EAC20*>(self)->func_001EACB0(reinterpret_cast<tUnknown1EAC20*>(current));
+        } else {
+            clip = current->Unknown1DC;
+            state = state->Next;
+        }
+    }
+    return clip;
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00145CC8", func_00148760__14cUnknown148998f);
 #ifdef SKIP_ASM
@@ -593,10 +705,51 @@ void cUnknown148998::func_00148798(int value)
 #endif
 
 INCLUDE_ASM("_Unknown/tu_00145CC8", func_001487C8);
+#ifdef SKIP_ASM
+extern "C" void func_001487C8(cUnknown148998* self, cBxReplayFrame* frame)
+{
+    int count = reinterpret_cast<tUnknown1EAC20*>(self)->func_001EAC78();
+    frame->write(reinterpret_cast<const char*>(&count), sizeof(count));
+    cUnknownStateNode* end = reinterpret_cast<cUnknownStateNode*>(self);
+    for (cUnknownStateNode* state = *reinterpret_cast<cUnknownStateNode**>(reinterpret_cast<char*>(self) + 0x204);
+         state != end; state = state->Unknown30) {
+        state->save(frame);
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00145CC8", func_00148848);
+#ifdef SKIP_ASM
+extern "C" void func_00148848(cUnknownStateList* self, cBxReplayFrame* frame)
+{
+    int count;
+    frame->read(reinterpret_cast<char*>(&count), sizeof(count));
+    for (int i = 0; i < count; i++) {
+        cUnknownStateNode* state = self->newState();
+        state->load(frame);
+        self->Unknown3AC->func_00(reinterpret_cast<cUnknown149138*>(state));
+        state->Unknown30 = reinterpret_cast<cUnknownStateNode*>(self);
+        state->Unknown34 = self->Unknown34;
+        self->Unknown34->Unknown30 = state;
+        self->Unknown34 = state;
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00145CC8", func_00148918);
+#ifdef SKIP_ASM
+extern "C" void func_00148918(cUnknown148998* self, cUnknown149138* state, int frames)
+{
+    tUnknown1EAC20* list = reinterpret_cast<tUnknown1EAC20*>(self);
+    if (list->func_001EAC78() > 0 && frames > 0) {
+        self->func_00148668(frames);
+        func_00147A28(state, frames);
+    } else {
+        *reinterpret_cast<float*>(reinterpret_cast<char*>(state) + 0x8) = 1.0f;
+    }
+    list->func_001EABB8(reinterpret_cast<tUnknown1EAC20*>(state));
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00145CC8", func_00148998__14cUnknown148998i);
 #ifdef SKIP_ASM
@@ -627,6 +780,12 @@ cUnknown149138* cUnknown148998::func_001489D8(int id)
 #endif
 
 INCLUDE_ASM("_Unknown/tu_00145CC8", func_00148A18);
+#ifdef SKIP_ASM
+extern "C" cUnknown149138* func_00148A18(cUnknownStateList* self)
+{
+    return func_0014BFE0(self->Unknown3AC);
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00145CC8", func_00148A38__14cUnknown148998);
 #ifdef SKIP_ASM
@@ -686,8 +845,27 @@ void cUnknown148BD8::func_00148BD8(int first, int second)
 INCLUDE_ASM("_Unknown/tu_00145CC8", func_00148BE8);
 
 INCLUDE_ASM("_Unknown/tu_00145CC8", func_00148CA8);
+#ifdef SKIP_ASM
+extern "C" int func_00148CA8(cUnknown149138* self, cUnknown148998* list, int clip)
+{
+    tUnknownStateEnd* handler = reinterpret_cast<tUnknownStateEnd*>(self->Unknown23C);
+    if (handler) {
+        return handler->next(self, list, clip);
+    }
+    return 0x1A6;
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00145CC8", func_00148CF8);
+#ifdef SKIP_ASM
+extern "C" void func_00148CF8(cUnknown149138* self)
+{
+    tUnknownStateHandler* handler = reinterpret_cast<tUnknownStateHandler*>(self->Unknown238);
+    if (handler) {
+        handler->update(self);
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00145CC8", func_00148D30__14cUnknown149138P15cUnknownHandler);
 #ifdef SKIP_ASM
@@ -1075,7 +1253,6 @@ float cUnknown149138::func_00149018(int index)
 
 INCLUDE_ASM("_Unknown/tu_00145CC8", func_00149028__14cUnknown149138if);
 #ifdef SKIP_ASM
-// 90.8%: the branch to the store is laid out with one more instruction before it
 void cUnknown149138::func_00149028(int index, float value)
 {
     float* slot = &Unknown1E8[index];
@@ -1169,6 +1346,14 @@ cUnknownClip* cUnknown149138::func_001490C0(int index)
 #endif
 
 INCLUDE_ASM("_Unknown/tu_00145CC8", func_001490D0);
+#ifdef SKIP_ASM
+extern "C" void func_001490D0(cUnknownStateNode* self)
+{
+    MEM_fill(reinterpret_cast<char*>(self) + 0x224, 0, 0xC);
+    MEM_fill(reinterpret_cast<char*>(self) + 0x230, 0xFFFFFFFF, 6);
+    self->init();
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00145CC8", func_00149128__14cUnknown149138);
 #ifdef SKIP_ASM
