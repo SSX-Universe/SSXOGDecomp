@@ -23,8 +23,13 @@ void func_0023C150(void* file, int index, char* name);           // Tricky's SHA
 }
 void* func_0023C128(void* file, int index); // Tricky's SHAPE_pointer
 
-// The game mode (the member at 0x278 of the object at 0x27B810): 3 and 5 are the modes with gems.
-extern int D_0027BA88;
+// The object at 0x27B810 (unnamed; Tricky reads the same member of its AI manager's roster): only the game mode,
+// of which 3 and 5 are the modes with gems.
+struct tUnknown27B810 {
+    /* 0x000 */ char Unknown000[0x278];
+    /* 0x278 */ int Mode;
+};
+extern tUnknown27B810 D_0027B810;
 
 // The members of an instance that object/counternode.h does not have yet (it has Tricky's there).
 inline short getScriptSet(const tInstanceRecord* inst) { return *reinterpret_cast<const short*>(&inst->UnknownF8[4]); }
@@ -63,8 +68,7 @@ INCLUDE_ASM("_Unknown/tu_00221A08", func_00221A78__14cUnknown25EC60P10tPS2TGroup
 void cUnknown25EC60::func_00221A78(tPS2TGroup* group)
 {
     ASSERT(Count >= 0 && Count < 0xA2);
-    Groups[Count] = group;
-    Count++;
+    Groups[Count++] = group;
 }
 #endif
 
@@ -138,15 +142,16 @@ INCLUDE_ASM("_Unknown/tu_00221A08", func_00222970__FP17cObjUnknown346488P15tInst
 int func_00222970(cObjUnknown346488* table, tInstanceRecord* inst, int kind)
 {
     tWorldScripts* scripts = table->Scripts;
-    if (scripts != 0) {
-        int set = getScriptSet(inst);
-        if (set >= 0) {
-            ASSERT(set < scripts->NumSets);
-            ASSERT(kind >= 0 && kind < 8);
-            return scripts->Sets[set][kind];
-        }
+    if (scripts == 0) {
+        return -1;
     }
-    return -1;
+    int set = getScriptSet(inst);
+    if (set < 0) {
+        return -1;
+    }
+    ASSERT(set < scripts->NumSets);
+    ASSERT(kind >= 0 && kind < 8);
+    return scripts->Sets[set].Scripts[kind];
 }
 #endif
 
@@ -178,12 +183,13 @@ INCLUDE_ASM("_Unknown/tu_00221A08", func_00222C40__FP17cObjUnknown346488P10tPS2T
 // Marks the group's instances (Tricky's func_00260060).
 void func_00222C40(cObjUnknown346488* table, tPS2TGroup* group)
 {
-    for (int i = 0; i < table->Header->NodesWide * table->Header->NodesWide; i++) {
+    for (int i = 0; i < table->getNumNodes(); i++) {
         tPS2INode* node = &group->Nodes[i];
+        ASSERT(node != 0);
         if (node->NumModelsAndGems) {
             tGroupRef* ref = &group->Refs[node->FirstModel];
             int count = node->NumModels;
-            if (D_0027BA88 == 3 || D_0027BA88 == 5) {
+            if (D_0027B810.Mode == 3 || D_0027B810.Mode == 5) {
                 count = node->NumModelsAndGems;
             }
             for (int j = 0; j < count; j++, ref++) {
@@ -291,6 +297,7 @@ int func_00223450(cObjUnknown346488* table, const char* name)
         return -1;
     }
     SHAPEFILE* file = static_cast<SHAPEFILE*>(func_00237128(name, 0x10));
+    ASSERT(file != 0);
     int first = -1;
     for (int i = 0; i < file->num; i++) {
         char shapeName[5];
@@ -318,8 +325,11 @@ tPS2INode* cObjUnknown346488::func_00223530(const t4Vector& position, int* x, in
         return 0;
     }
     int nodeSize = header->GroupSize / header->NodesWide;
-    *x = static_cast<int>((position.Vector.X - header->OriginX) / nodeSize);
-    *y = static_cast<int>((position.Vector.Y - header->OriginY) / nodeSize);
+    float dy = position.Vector.Y - header->OriginY;
+    float originX = header->OriginX;
+    float dx = position.Vector.X - originX;
+    *x = static_cast<int>(dx / nodeSize);
+    *y = static_cast<int>(dy / nodeSize);
     return func_002235B8(*x, *y);
 }
 #endif
@@ -335,12 +345,9 @@ tPS2INode* cObjUnknown346488::func_002235B8(int x, int y)
     int groupX = x / Header->NodesWide;
     int groupY = y / Header->NodesWide;
     int index = groupY * Header->GroupsWide + groupX;
-    ASSERT(index >= 0 && index < NumGroups);
-    tPS2TGroup* group = isGroupMissing(index) ? 0 : Groups[index].Group;
-    if (!group) {
-        return 0;
-    }
-    return &group->Nodes[(y - groupY * Header->NodesWide) * Header->NodesWide + (x - groupX * Header->NodesWide)];
+    tPS2TGroup* group = findGroup(index);
+    return group ? &(&group->Nodes[(y - groupY * Header->NodesWide) * Header->NodesWide])[x - groupX * Header->NodesWide]
+                 : 0;
 }
 #endif
 
@@ -349,7 +356,8 @@ INCLUDE_ASM("_Unknown/tu_00221A08", func_002236E8__17cObjUnknown346488G11tInstan
 // The collision trees of an instance's model.
 tSphereTreeList* cObjUnknown346488::func_002236E8(tInstanceId id)
 {
-    return &SphereTrees[getTreeList(func_002237F8(&D_00299CC8, id))];
+    tInstanceRecord* inst = func_002237F8(&D_00299CC8, id);
+    return &SphereTrees[getTreeList(inst)];
 }
 #endif
 
@@ -365,8 +373,8 @@ tPatchRecord* func_00223790(cObjUnknown346488* table, int section, int node, int
     }
     tPS2TGroup* group = table->Groups[section].Group;
     tPS2INode* inode = &group->Nodes[node];
-    return reinterpret_cast<tPatchRecord*>(reinterpret_cast<char*>(group->Patches) +
-                                           group->Refs[inode->FirstPatch + patch].Index * 0x1C0);
+    tGroupRef* refs = &group->Refs[inode->FirstPatch];
+    return &group->Patches[refs[patch].Index];
 }
 #endif
 
@@ -417,7 +425,8 @@ tPS2INode* cObjUnknown346488::func_00223900(const tPS2TGroup* group, float x, fl
                            Header->NodesWide - 1);
     int row = clampCell(static_cast<int>(Header->NodesWide * (y + Header->GroupSize / 2) / Header->GroupSize), 0,
                         Header->NodesWide - 1);
-    return &group->Nodes[row * Header->NodesWide + column];
+    tPS2INode* nodes = &group->Nodes[row * Header->NodesWide];
+    return &nodes[column];
 }
 #endif
 

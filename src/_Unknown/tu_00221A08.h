@@ -95,12 +95,17 @@ struct tWorldGroupEntry {
     /* 0x4 */ int Unknown4;
 };
 
+// The scripts of an instance, by kind (descriptive name). Size 0x1C.
+struct tScriptSet {
+    /* 0x0 */ int Scripts[7];
+};
+
 // The scripts of a course as this game's code reads them (descriptive name; object/scriptnode.h still has Tricky's
 // tCourseScripts).
 struct tWorldScripts {
     /* 0x00 */ char Unknown00[8];
     /* 0x08 */ int NumSets;
-    /* 0x0C */ int (*Sets)[7]; // the scripts of an instance, by kind
+    /* 0x0C */ tScriptSet* Sets;
     /* 0x10 */ char Unknown10[0x10];
     /* 0x20 */ int NumScripts;
     /* 0x24 */ tScriptData* Scripts; // 8 bytes each
@@ -155,17 +160,24 @@ public:
     cObjUnknown346488();
     ~cObjUnknown346488();
 
-    // Whether a group of the table is not loaded. Inline: each file has its copy (func_0021F730 is the first).
-    bool isGroupMissing(int index)
+    // The nodes of a group. An inline function with an assertion: retail's loops over the nodes jump to their test,
+    // which the compiler does when the test holds a label and so cannot be copied in front of the loop.
+    int getNumNodes() const
     {
         ASSERT(Header != 0);
-        return Groups[index].Group == 0;
+        return Header->NodesWide * Header->NodesWide;
     }
     // A group by its number in the table, or null (inline in every user).
     tPS2TGroup* getGroup(int index)
     {
         ASSERT(index >= 0 && index < NumGroups);
         return Groups[index].Group;
+    }
+    // A group of the grid, or null while it is not loaded.
+    tPS2TGroup* findGroup(int index)
+    {
+        ASSERT(index >= 0 && index < NumGroups);
+        return func_0021F730(index) ? 0 : Groups[index].Group;
     }
     // The same for a number from the course's data, where 0xFFFF is none.
     tPS2TGroup* getSection(int section)
@@ -176,8 +188,10 @@ public:
         return getGroup(section);
     }
 
-    bool func_0021F730(int index); // _Unknown/tu_0021E000's copy of isGroupMissing
-    bool func_00223A88(int index); // _Unknown/tu_00221A08's
+    // Whether a group of the table is not loaded. A header function that retail does not inline: each file that
+    // uses it has a copy, and the calls go to the first, _Unknown/tu_0021E000's.
+    bool func_0021F730(int index);
+    bool func_00223A88(int index); // _Unknown/tu_00221A08's copy
     // Looks the patch up in FwdDiffCache (an inline wrapper: intersect/worldinttypes has the copy).
     void func_00220608(const tPatchRecord* patch, tAIFwdDiff** diff);
     // The node of the grid the point is in, or 0; x and y are set to its cell, counted over the whole course.
