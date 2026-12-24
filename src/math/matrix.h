@@ -376,12 +376,12 @@ inline void t4Matrix::preRotate(const t4Vector& axis, float angle)
     *this *= old;
 }
 
-// Descriptive name: a transform's position. An inline of the original, inferred: by value through a local, which is why
-// func_00199320 and cBoarderSphereTree::Update store the copy twice (Update is at 91% with the row copied directly).
+// Descriptive name: a transform's position, by value. An inline of the original, inferred. In this game it builds the
+// vector from the row's four floats (cBoarderSphereTree::Update loads and stores them one by one); Tricky's copies the
+// row through a local.
 inline t4Vector getMatrixPosition(const t4Matrix& m)
 {
-    t4Vector position = m.Rows[3];
-    return position;
+    return t4Vector(m.Rows[3].Vector.X, m.Rows[3].Vector.Y, m.Rows[3].Vector.Z, m.Rows[3].Vector.W);
 }
 
 #endif /* MATH_MATRIX_H */

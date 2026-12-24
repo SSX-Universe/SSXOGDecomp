@@ -70,6 +70,12 @@ segments:
       - [0x87ec8, asm]
       - [0x8ebd0, cpp, util/menu]
       - [0x94428, asm]
+      - [0xdd530, cpp, _Unknown/tu_001DC530]
+      - [0xe1468, asm]
+      - [0x10bac0, cpp, intersect/riderspheretree]
+      - [0x10e720, asm]
+      - [0x11a1a8, cpp, bx/asyncbigfile]  # descriptive
+      - [0x11b270, asm]
 
       # --- .vutext (VU microprograms; raw bytes)
       - [0x16b260, textbin, vutext]
