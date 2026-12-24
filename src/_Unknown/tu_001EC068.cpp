@@ -184,11 +184,11 @@ struct tUnknown1EAC20 {
     void func_001EA750();
     void func_001EAC20();
 };
+void func_001EAE80(int pool);
 extern "C" {
 void func_001EB468(void*, void*);
 int func_001EB548(void*, void*);
 void func_001EBF28(tUnknown1EF560*, int);
-void func_001EAE80(int pool);
 void func_001EC180(tUnknown1EF560* item, int arg);
 void func_001EBD88(tUnknown1EF560Owner*);
 void func_001EC4D8(tUnknown1EF560*, int);
@@ -210,14 +210,14 @@ void tUnknown1EC068::func_001EC068(void* arg)
 
 INCLUDE_ASM("_Unknown/tu_001EC068", func_001EC0D8__14tUnknown1EC068Pv);
 #ifdef SKIP_ASM
-// 98%: a few instructions differ in the entry loop
 void tUnknown1EC068::func_001EC0D8(void* arg)
 {
-    tUnknown1EC068Entry* entry = Entries;
-    for (int i = 0; i < Header->Unknown28; i++, entry++) {
-        entry->Unknown04 = func_001EB548(arg, &Records[entry->Unknown04]);
-        if (entry->Unknown08 >= 0) {
-            entry->Unknown08 = func_001EB548(arg, &Records[entry->Unknown08]);
+    tUnknown1EC068Entry* entries = Entries;
+    for (int i = 0; i < Header->Unknown28; i++) {
+        tUnknown1EC068Entry& entry = entries[i];
+        entry.Unknown04 = func_001EB548(arg, &Records[entry.Unknown04]);
+        if (entry.Unknown08 >= 0) {
+            entry.Unknown08 = func_001EB548(arg, &Records[entry.Unknown08]);
         }
     }
 }
@@ -400,7 +400,7 @@ tUnknown1EE3E8::~tUnknown1EE3E8()
 
 INCLUDE_ASM("_Unknown/tu_001EC068", func_001EE430__14tUnknown1EE3E8);
 #ifdef SKIP_ASM
-// 51%: retail keeps the object in a0 and loads the pool into v0 first, ours the other way round
+// 52%: retail keeps the object in a0 and loads the pool into v0 first, ours the other way round
 // Empties it and resets its pool (Unknown00 is the pool's number).
 void tUnknown1EE3E8::func_001EE430()
 {
@@ -507,30 +507,31 @@ void tUnknown1EE3E8::func_001EE750(int index, int slot)
 
 INCLUDE_ASM("_Unknown/tu_001EC068", func_001EE798__14tUnknown1EE3E8i);
 #ifdef SKIP_ASM
-// 69%: retail loads the count before the assertion's test, ours after
+// Empties the slot the current owner keeps for it.
 void tUnknown1EE3E8::func_001EE798(int slot)
 {
-    int count = Unknown6610;
+    int index = Unknown6610 - 1;
+    ASSERT(index >= 0);
     ASSERT(slot < 17);
     int value = Unknown65CC[slot];
     if (value >= 0) {
-        Unknown6584[count - 1].func_001EE0D8(value);
+        Unknown6584[index].func_001EE0D8(value);
     }
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", func_001EE7D8);
+INCLUDE_ASM("_Unknown/tu_001EC068", func_001EE7D8__14tUnknown1EE3E8Pc);
 
 INCLUDE_ASM("_Unknown/tu_001EC068", func_001EE960);
 
 INCLUDE_ASM("_Unknown/tu_001EC068", func_001EEAB0__14tUnknown1EE3E8i);
 #ifdef SKIP_ASM
-// 58%: retail clamps the index in place and tail-calls with another register order
 void tUnknown1EE3E8::func_001EEAB0(int index)
 {
     func_001EE7D8(Unknown6618);
     if (index >= Unknown6610) {
         index = Unknown6610 - 1;
+        ASSERT(index >= 0);
     }
     Unknown6584[index].func_001EE058();
 }
@@ -598,10 +599,10 @@ void tUnknown1EE3E8::func_001EF0A8(int arg)
 
 INCLUDE_ASM("_Unknown/tu_001EC068", func_001EF0B0__14tUnknown1EE3E8i);
 #ifdef SKIP_ASM
-// 68%: retail reloads the first owner in the loop branch, ours keeps it
-void tUnknown1EE3E8::func_001EF0B0(int arg)
+void tUnknown1EE3E8::func_001EF0B0(int i)
 {
-    for (int i = 0; i < Unknown6584->Count; i++) {
+    for (; i < Unknown6584->Count; i++) {
+        ASSERT(i < Unknown6584->Count);
         Unknown6584->func_001EE398(i);
     }
 }
@@ -618,14 +619,15 @@ void tUnknown1EF140::func_001EF108(const char* name)
 
 INCLUDE_ASM("_Unknown/tu_001EC068", func_001EF140__14tUnknown1EF140Pc);
 #ifdef SKIP_ASM
-// 79%: retail loads the short offset first and stores 0x8 then 0xC, ours the int offset first
+// ASSERT(*reinterpret_cast<int*>(data) == 3); ASSERT(header); reinterpret_cast<char*>(header) + header->First
 void tUnknown1EF140::func_001EF140(char* data)
 {
     ASSERT(*reinterpret_cast<int*>(data) == 3);
-    Unknown04 = data;
     tUnknown1EF140Header* header = reinterpret_cast<tUnknown1EF140Header*>(data);
-    Unknown08 = data + header->First;
-    Unknown0C = data + header->Second;
+    Unknown04 = data;
+    ASSERT(header);
+    Unknown08 = reinterpret_cast<char*>(header) + header->First;
+    Unknown0C = reinterpret_cast<char*>(header) + header->Second;
 }
 #endif
 

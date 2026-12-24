@@ -1361,6 +1361,7 @@ func_001EE6C0__14tUnknown1EE3E8Pc = 0x001EE6C0; //type:func
 func_001EE738__14tUnknown1EE3E8Pvii = 0x001EE738; //type:func
 func_001EE750__14tUnknown1EE3E8ii = 0x001EE750; //type:func
 func_001EE798__14tUnknown1EE3E8i = 0x001EE798; //type:func
+func_001EE7D8__14tUnknown1EE3E8Pc = 0x001EE7D8; //type:func
 func_001EEAB0__14tUnknown1EE3E8i = 0x001EEAB0; //type:func
 func_001EEE30__14tUnknown1EE3E8 = 0x001EEE30; //type:func
 func_001EEF48__14tUnknown1EE3E8i = 0x001EEF48; //type:func
