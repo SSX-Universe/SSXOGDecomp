@@ -70,9 +70,11 @@ these first when a ported function is a near-match.
 23. **`cGame`**: the AI manager is at 0x14 and the broad phase at 0x28; members from `Unknown1C` on are 8 lower
     than Tricky's. **`cBoarder` is still Tricky's layout** in `src/ai/boarder.h` and is known to be wrong
     (0xD0 here for Tricky's 0x150, 0x390 for 0x460).
-24. **Unsolved: broad-phase call order.** Retail loads the game, then the broad phase, and puts the box
-    argument in the delay slot; our code puts the broad-phase load there. About 20 source forms give the
-    same wrong order. It blocks every constructor and destructor that adds or removes its box.
+24. **Broad-phase call order (solved).** `cApplication::getGame()` in `src/bx/appman.h` asserts its pointer
+    (`ASSERT(Unknown730 != 0)`). The empty assert function leaves a `(use)` insn in the RTL, so the branch
+    survives until after scheduling and splits the block; the game load and the broad-phase load then schedule
+    separately and the box argument lands in the delay slot, as in retail. Found from the RTL dumps (`-da`):
+    use them when instruction order will not come right.
 
 ## Added from sound/fileparser, intersect/aifwddiff and path/basepath (2026-12-24)
 
@@ -104,3 +106,24 @@ these first when a ported function is a near-match.
     the unit emits them.
 33. **`bx/asyncbigfile` is a different implementation**: no lock, no reference counts, 50 requests of 0x58
     bytes, 8 vtable slots for Tricky's 16. It was written from the assembly, not ported.
+
+## Added from the second pass over object/railmannode (2026-12-24)
+
+34. **`ASSERT(pointer)` on a parameter that is not otherwise tested** fixes swapped s-registers; try it first.
+    A wrapper that ends in a call is not inlined, so "assert, then call" is written out at the call site with
+    the operands bound to locals first.
+35. **World models are not Tricky's `tModelRecord`.** An instance holds a model index at 0xCC; the model table
+    is at 0x18 of `D_00299CC8` (8-byte entries) and the materials at 0x20 (12-byte entries, texture short at 4,
+    flip id short at 6); a model has its mesh count at 0 and mesh pointers from 0x24.
+    `src/object/objunknown346488.h` still has Tricky's names for these members.
+36. **Drawing goes through `D_00295E90`**: `func_001BE110(min, max)` returns 1 when culled and
+    `func_001BE6D8(model, materials, inst, &inst->Unknown40, 0, uvOffsets)` draws, bracketed by
+    `D_002913B0.func_001CB238(5, 0)` and `(0, 0)`. `cUnknown295E90` and `cUnknown2913B0` are declared in both
+    `util/menu.cpp` and `object/railmannode.cpp` and belong in one header.
+37. **`cBoarder` offsets checked so far** (`src/ai/boarder.h`, `boarderstate.h`): 0xC0 position, 0xD0 velocity,
+    0xE0 speed, 0x34C motion state, 0x390 index, 0x3A0 sphere tree, 0x8584 handler, run counts at 0x83D0. The
+    handler's bucket node is at 0x868 and the rider node type is 0x1A (Tricky 0x3EF). The AI manager has the
+    rider count at 0x8C and the riders at 0xC8. Everything else in those headers is still Tricky's.
+38. **Many node classes are different code here**, not shifted Tricky code: `cRailNode`, `cUVScrollNode`
+    (0x64), `cTexFlip` (0x30), `cTexFlipNode` (0x7C), `cUVScrollTexFlipNode` (0xD4), `cFenceNode` (0x370, another
+    mesh type), `cCrowdBoxNode`. Write them from the assembly.
