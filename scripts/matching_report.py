@@ -36,6 +36,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import check_func
+import data_report
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OBJDIFF = os.path.join(ROOT, "tools", "objdiff", "objdiff-cli")
@@ -134,7 +135,7 @@ def status_text(row, compiled_as=None):
     return f"{pct:.1f}%"
 
 
-def markdown(by_unit, failed, asm_funcs, asm_bytes, date, copies):
+def markdown(by_unit, failed, asm_funcs, asm_bytes, date, copies, data):
     """copies = {unit: {retail name: compiled symbol}}, the `// compiled as:` annotations."""
     t = totals(by_unit)
     cell = lambda name: "`" + name.replace("|", "\\|") + "`"
@@ -153,6 +154,9 @@ def markdown(by_unit, failed, asm_funcs, asm_bytes, date, copies):
          f"| Matching | {t['match']} |",
          f"| Code matching | {t['match_bytes']:,} of {TEXT_SIZE:,} bytes of `.text` ({100.0 * t['match_bytes'] / TEXT_SIZE:.2f}%); "
          f"{t['bytes']:,} bytes ({100.0 * t['bytes'] / TEXT_SIZE:.2f}%) are split into source files |",
+         f"| Data in C++ | {data['done']:,} of {data['total']:,} bytes of `.data`, `.rodata` and `.sdata` "
+         f"({100.0 * data['done'] / data['total']:.2f}%), without the {data['sony']:,} that only Sony's code uses "
+         "(`scripts/data_report.py` has the rules) |",
          ""]
     n_copies = sum(1 for u, rows in by_unit.items() for r in rows if r[2] == "match" and r[0] in copies.get(u, {}))
     L += [f"{n_copies} of the matching functions are compiled under another name (a `// compiled as:` line in the "
@@ -181,7 +185,7 @@ def markdown(by_unit, failed, asm_funcs, asm_bytes, date, copies):
     return "\n".join(L) + "\n", t
 
 
-def svg(t, date):
+def svg(t, date, data):
     width, bar_x, bar_w = 640, 24, 592
 
     def bar(y, label, done, part, whole, detail):
@@ -203,8 +207,11 @@ def svg(t, date):
                   f"{t['bytes']:,} of {TEXT_SIZE:,} bytes of .text, in {t['units']} units (libraries included in the total)")
             + bar(196, "Functions of the split units", t["match"], t["partial"], t["functions"],
                   f"{t['match']:,} of {t['functions']:,} functions match · {t['partial']:,} have C++ that differs "
-                  f"(amber) · {t['stub']:,} stubs"))
-    height = 256
+                  f"(amber) · {t['stub']:,} stubs")
+            + bar(256, "Data in C++", data["done"], data["partial"], data["total"],
+                  f"{data['done']:,} of {data['total']:,} bytes: {data['variables_done']:,} of variables, "
+                  f"{data['literals_done']:,} of literals · {data['partial']:,} in functions that differ (amber)"))
+    height = 316
     return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}">
   <style>
     .bg {{ fill: #0d1117; }}
@@ -253,8 +260,9 @@ def main():
             for w in r[4]:
                 if "compiled as" in w or w.startswith("BAD ANNOTATION"):
                     print(f"WARNING: {w}", file=sys.stderr)
-    text, t = markdown(by_unit, failed, asm_funcs, asm_bytes, date, copies)
-    graphic = svg(t, date)
+    data = data_report.progress(by_unit)
+    text, t = markdown(by_unit, failed, asm_funcs, asm_bytes, date, copies, data)
+    graphic = svg(t, date, data)
     if "--check" in sys.argv:
         try:
             same = undated(open(OUTPUT, encoding="utf-8").read()) == undated(text)

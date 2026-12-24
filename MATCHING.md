@@ -14,6 +14,7 @@ hook runs it on main; by hand: `python3 scripts/matching_report.py`.
 | With C++ | 4987 |
 | Matching | 4367 |
 | Code matching | 604,032 of 1,483,352 bytes of `.text` (40.72%); 1,325,264 bytes (89.34%) are split into source files |
+| Data in C++ | 43,792 of 293,616 bytes of `.data`, `.rodata` and `.sdata` (14.91%), without the 14,208 that only Sony's code uses (`scripts/data_report.py` has the rules) |
 
 24 of the matching functions are compiled under another name (a `// compiled as:` line in the source): their code is retail's.
 

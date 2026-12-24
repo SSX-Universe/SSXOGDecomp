@@ -1,0 +1,237 @@
+#!/usr/bin/env python3
+"""How much of the initialised data (.data, .rodata, .sdata) the C++ sources hold. Used by matching_report.py for the
+Data bar of docs/progress.svg.
+
+    python3 scripts/data_report.py [--list]     summary; --list prints one line per label
+
+The idea is that of the SSX 3 decomp's scripts/data_inventory.py: the data is not split into units here, so each
+label of splat's assembly is classed and judged by itself.
+
+  sony      only the Sony SDK and C runtime (SONY_ASM) use it: left out of the total
+  variable  a global, file static or class static: named, stored to, or read by several units
+  literal   data that comes from a function's body: strings, jump tables, vtables, local initialisers
+
+  done      a variable that a compiled C++ object defines; or a literal whose users all match and which the C++ writes
+            out itself (no object refers to it as an undefined symbol, as code that says `extern ... D_002A5D30` does)
+  partial   a literal the C++ writes out, used by functions that have C++ but don't all match yet
+  missing   everything else
+
+Left out: .lit4 (the compiler makes it from the functions' float constants) and the VU programs. A definition counts
+by name; its bytes are not compared with retail's. Needs asm/ (configure.py) and the objects in obj/current.
+"""
+import bisect
+import glob
+import os
+import re
+import subprocess
+import sys
+from collections import defaultdict
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ELF = os.path.join(ROOT, "disc", "SLUS_200.95")
+DELTA = 0xFF000                                         # address - file offset
+SECTIONS = ((0x00277900, 0x2F1B8, ".data"), (0x002A6B00, 0x1A4E0, ".rodata"), (0x002C3F80, 0x1BD8, ".sdata"))
+GP = 0x002C8FF0
+TEXT = (0x00100000, 0x0026A258)
+SONY_ASM = "144A00.s"
+STORES = {"sb", "sh", "sw", "sd", "sq", "swc1", "sdc1", "swl", "swr", "sdl", "sdr", "usw", "ush", "usd", "sqc2"}
+UNNAMED = re.compile(r"(?:D|jtbl)_[0-9A-F]{8}$")
+TOKEN = re.compile(r"[A-Za-z_$.][\w$.]*")
+GPREL = re.compile(r"(-?0x[0-9A-Fa-f]+|-?\d+)\(\$gp\)")
+
+
+def read_labels():
+    """Every label of the counted sections, in address order, with the data labels each one points at."""
+    rows, points = [], []
+    for path in sorted(glob.glob(os.path.join(ROOT, "asm", "data", "*.s"))):
+        cur = None
+        for line in open(path, errors="ignore"):
+            if line.startswith("dlabel"):
+                cur = {"name": line.split()[1], "addr": None}
+                continue
+            m = re.match(r"\s*/\* [0-9A-F]+ ([0-9A-F]{8}) [0-9A-F]* ?\*/(.*)", line)
+            if not m or cur is None:
+                continue
+            if cur["addr"] is None:
+                cur["addr"] = int(m[1], 16)
+                sec = next(((s + n, name) for s, n, name in SECTIONS if s <= cur["addr"] < s + n), None)
+                if sec is None:
+                    cur = None
+                    continue
+                cur["end"], cur["sec"] = sec
+                rows.append(cur)
+            if ".word" in m[2]:
+                points += [(cur["name"], t) for t in TOKEN.findall(m[2])]
+    rows.sort(key=lambda r: r["addr"])
+    for r, nxt in zip(rows, rows[1:] + [None]):
+        r["size"] = (min(nxt["addr"], r["end"]) if nxt else r["end"]) - r["addr"]
+        r.update(units=set(), funcs=set(), sony=False, stored=False, from_data=set())
+    return rows, points
+
+
+def read_references(rows, points):
+    by_name = {r["name"]: r for r in rows}
+    starts = [r["addr"] for r in rows]
+
+    def at(addr):
+        i = bisect.bisect_right(starts, addr) - 1
+        return rows[i] if i >= 0 and addr < rows[i]["addr"] + rows[i]["size"] else None
+
+    top = os.path.join(ROOT, "asm", "nonmatchings")
+    files = [(p, os.path.relpath(os.path.dirname(p), top)) for p in glob.glob(os.path.join(top, "**", "*.s"), recursive=True)]
+    files.append((os.path.join(ROOT, "asm", SONY_ASM), None))
+    for path, unit in files:
+        func = os.path.basename(path)[:-2]
+        if func in by_name:                             # a data label's own file
+            continue
+        for line in open(path, errors="ignore"):
+            if "*/" not in line:
+                continue
+            body = line.split("*/")[-1]
+            hits = [by_name[t] for t in TOKEN.findall(body) if t in by_name]
+            g = GPREL.search(body)
+            if g and at(GP + int(g[1], 0)):
+                hits.append(at(GP + int(g[1], 0)))
+            for r in hits:
+                if unit is None:
+                    r["sony"] = True
+                else:
+                    r["units"].add(unit)
+                    r["funcs"].add((unit, func))
+                if body.split()[0] in STORES:
+                    r["stored"] = True
+    for src, dst in points:
+        if dst in by_name and dst != src:
+            by_name[dst]["from_data"].add(src)
+    return by_name
+
+
+def mark_sony(rows, by_name):
+    """Labels that only Sony's code reaches, directly or through other such data."""
+    cand = {r["name"] for r in rows if not r["units"]}
+    while True:
+        out = {n for n in cand if any(s not in cand for s in by_name[n]["from_data"])}
+        if not out:
+            break
+        cand -= out
+    sony = {n for n in cand if by_name[n]["sony"]}
+    while True:
+        more = {n for n in cand - sony if by_name[n]["from_data"] & sony}
+        if not more:
+            break
+        sony |= more
+    # An unreferenced label (a version stamp, padding) belongs with its nearest referenced neighbours.
+    used = lambda r: bool(r["units"] or r["sony"] or r["from_data"])
+    for sec in {r["sec"] for r in rows}:
+        part = [r for r in rows if r["sec"] == sec]
+        for i, r in enumerate(part):
+            if not used(r):
+                near = [next((x for x in part[i - 1::-1] if used(x)), None) if i else None,
+                        next((x for x in part[i + 1:] if used(x)), None)]
+                near = [x for x in near if x]
+                if near and all(x["name"] in sony for x in near):
+                    sony.add(r["name"])
+    return sony
+
+
+def object_symbols():
+    """({name: size} of the data C++ objects define, names they use without defining)."""
+    objs = glob.glob(os.path.join(ROOT, "obj", "current", "**", "*.o"), recursive=True)
+    defined, undefined = {}, set()
+    out = subprocess.run(["mips-linux-gnu-nm", "-S"] + objs, capture_output=True, text=True, check=True).stdout
+    for line in out.splitlines():
+        p = line.split()
+        if len(p) == 2 and p[0] == "U":
+            undefined.add(p[1])
+        elif len(p) == 4 and p[2] in "DdRrGgSsBbCVv":
+            defined[p[3]] = max(defined.get(p[3], 0), int(p[1], 16))
+    return defined, undefined - set(defined)
+
+
+def is_text(raw):
+    text = raw.split(b"\0")[0]
+    return bool(text) and len(text) < len(raw) and all(32 <= c < 127 or c in (9, 10, 13) for c in text)
+
+
+def is_literal(r, image):
+    raw = image[r["addr"] - DELTA:r["addr"] - DELTA + r["size"]]
+    n = r["name"]
+    if n.startswith(("_vt$", "_vt.", "__ti", "__tf", "jtbl_")):
+        return True
+    if not UNNAMED.match(n):
+        return False
+    if is_text(raw):
+        return True
+    if r["size"] in (7, 8) and raw[:4] == b"\0\0\xff\xff":      # a pointer-to-member constant {0, -1, function}
+        return True
+    if r["size"] >= 16 and not any(raw[2:8]) and not any(raw[10:12]) \
+            and TEXT[0] <= int.from_bytes(raw[12:16], "little") < TEXT[1]:                 # an unnamed vtable
+        return True
+    # Other unnamed .data is a table some source file has to define, whoever reads it.
+    return r["sec"] != ".data" and not r["stored"] and len(r["units"]) == 1 and (
+        r["sec"] == ".sdata" or r["size"] <= 16 or len(r["funcs"]) == 1)
+
+
+def inventory(by_unit):
+    """by_unit = {unit: [(function, size, status, ...)]} from matching_report.collect()."""
+    status = {(u, row[0]): row[2] for u, rows in by_unit.items() for row in rows}
+    image = open(ELF, "rb").read()
+    rows, points = read_labels()
+    by_name = read_references(rows, points)
+    sony = mark_sony(rows, by_name)
+    defined, undefined = object_symbols()
+    table = False                                       # inside a .rodata table the C++ only declares
+    for r in rows:
+        r["cls"] = "sony" if r["name"] in sony else "literal" if is_literal(r, image) else "variable"
+        r["state"] = "done" if r["cls"] == "variable" and r["name"] in defined else "missing"
+        r["bytes"] = min(r["size"], defined[r["name"]]) if r["state"] == "done" else r["size"]
+        # Splat labels the middle of a table too (code reading element [1] first); such a label is no more written out
+        # than the table it belongs to.
+        own = r["name"].startswith(("_vt", "jtbl_")) or r["sec"] != ".rodata" or r["from_data"] \
+            or is_text(image[r["addr"] - DELTA:r["addr"] - DELTA + r["size"]])
+        table = r["name"] in undefined or (table and not own)
+        if table:
+            undefined.add(r["name"])
+    # Literals: worked out from their users; a literal reached through other data waits for that data's state.
+    literals = [r for r in rows if r["cls"] == "literal" and r["name"] not in undefined]
+    rank = {"missing": 0, "stub": 0, "partial": 1, "match": 2, "done": 2}
+    changed = True
+    while changed:
+        changed = False
+        for r in literals:
+            users = [rank[status.get(f, "stub")] for f in r["funcs"]] + [rank[by_name[s]["state"]] for s in r["from_data"]]
+            new = ("missing", "partial", "done")[min(users)] if users else "missing"
+            if new != r["state"]:
+                r["state"], changed = new, True
+    return rows
+
+
+def progress(by_unit):
+    """{'done', 'partial', 'total', 'sony', 'variables', 'variables_done', 'literals', 'literals_done'} in bytes."""
+    rows = inventory(by_unit)
+    size = lambda **want: sum(r["bytes" if "state" in want else "size"] for r in rows
+                              if all(r[k] == v for k, v in want.items()))
+    t = {"variables": size(cls="variable"), "variables_done": size(cls="variable", state="done"),
+         "literals": size(cls="literal"), "literals_done": size(cls="literal", state="done"),
+         "partial": size(cls="literal", state="partial"), "sony": size(cls="sony")}
+    t["done"] = t["variables_done"] + t["literals_done"]
+    t["total"] = t["variables"] + t["literals"]
+    return t
+
+
+def main():
+    import matching_report as mr
+    by_unit = mr.collect(mr.load_units())[0]
+    if "--list" in sys.argv:
+        for r in inventory(by_unit):
+            print(f"{r['addr']:08X} {r['size']:6} {r['sec']:7} {r['cls']:8} {r['state']:7} {r['name']}  "
+                  f"{','.join(sorted(r['units'])[:3])}")
+    t = progress(by_unit)
+    print(f"data in C++: {t['done']:,} of {t['total']:,} bytes ({100 * t['done'] / t['total']:.2f}%): variables "
+          f"{t['variables_done']:,} of {t['variables']:,}, literals {t['literals_done']:,} of {t['literals']:,} "
+          f"({t['partial']:,} more in functions that don't match yet); Sony's, left out: {t['sony']:,}")
+
+
+if __name__ == "__main__":
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    main()
