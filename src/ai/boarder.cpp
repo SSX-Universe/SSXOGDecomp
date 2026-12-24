@@ -16,14 +16,6 @@
 #include "_Unknown/tu_00257DC0.h"
 #include "intersect/worldline.h"
 #include "object/objunknown346488.h"
-#ifdef SKIP_ASM
-#include "ui/overlaycolours.h"
-static tRGB BoarderMagenta = tRGB(1.0f, 0.0f, 1.0f); // descriptive names; nothing in the file uses these four
-static tRGB BoarderPurple = tRGB(0.5f, 0.0f, 0.5f);
-static tRGB BoarderBlue = tRGB(0.0f, 0.0f, 1.0f);
-static tRGB BoarderNavy = tRGB(0.0f, 0.0f, 0.5f);
-#include "ui/overlaydefaults.h"
-#endif
 
 #ifdef SKIP_ASM
 #include "bx/appman.h"
@@ -361,6 +353,22 @@ void* func_00260CB8(cAIUnknownRefMan* man, int group, int node, int patch);
 // Unnamed functions of the rider's controls and handlers: they write and read what they keep at the address
 // they are given to a replay frame.
 // The controls' own functions the handler dispatches to by state, with the control object they work on.
+
+#ifdef SKIP_ASM
+// The unit's constant colours (nothing decompiled draws with them); the static initialiser at 0x10B248 fills them.
+// 64.1%: the order and registers of the stores; the same values go to the same places.
+tARGB D_002C5F00[4] = {
+    tARGB(0.8f, 0.61960787f, 0.0f, 0.0f),
+    tARGB(0.8f, 0.61960787f, 0.61960787f, 0.0f),
+    tARGB(0.8f, 0.0f, 0.61960787f, 0.0f),
+    tARGB(0.8f, 0.61960787f, 0.0f, 0.61960787f),
+};
+tARGB D_002C5F40(1.0f, 1.0f, 1.0f, 1.0f);
+tARGB D_002C5F50(1.0f, 1.0f, 1.0f, 1.0f);
+tRGB D_002C5F60(1.0f, 0.9645f, 0.0f);
+tRGB D_002C5F70(1.0f, 0.4746f, 0.0f);
+tRGB D_002C5F80(1.0f, 0.0758f, 0.002f);
+#endif
 
 INCLUDE_ASM("ai/boarder", __8cBoarder);
 #ifdef SKIP_ASM
@@ -3166,7 +3174,7 @@ bool cBoarder::func_0011F488()
 #endif
 #endif
 
-INCLUDE_ASM("ai/boarder", func_0010B248);
+INCLUDE_ASM("ai/boarder", _GLOBAL_$I$D_002C5F00);
 
 INCLUDE_ASM("ai/boarder", func_0010B330__8cBoarderi);
 #ifdef SKIP_ASM

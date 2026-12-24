@@ -170,6 +170,7 @@ func_0010AF80__8cBoarder = 0x0010AF80; // type:func tricky
 func_0010AFC0__8cBoarder = 0x0010AFC0; // type:func tricky
 func_0010B140__8cBoarder = 0x0010B140; // type:func tricky
 func_0010B1F0__8cBoarder = 0x0010B1F0; // type:func tricky
+_GLOBAL_$I$D_002C5F00 = 0x0010B248; // type:func
 func_0010B330__8cBoarderi = 0x0010B330; // type:func tricky
 func_0010B340__8cBoarderi = 0x0010B340; // type:func tricky
 update__15cBoarderHandler = 0x0010B350; // type:func tricky
