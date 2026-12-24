@@ -7,6 +7,9 @@
 #include "realtimer.h"
 
 extern void (*D_002A4750[8])(void);
+int tmrint(int cause);
+extern "C" void func_002353A0(unsigned long* registers); // saves the FPU registers
+extern "C" void func_00235528(unsigned long* registers); // restores them
 
 // EE timer 1.
 #define T1_COUNT (*reinterpret_cast<volatile int*>(0x10000800))
@@ -52,4 +55,45 @@ int REAL__inittimer(int hz)
 }
 #endif
 
-INCLUDE_ASM("realcore/system/ps2/inittmr", func_00235020);
+INCLUDE_ASM("realcore/system/ps2/inittmr", TIMER_restore);
+#ifdef SKIP_ASM
+void TIMER_restore(void)
+{
+    if (D_002C5990 != 0) {
+        D_002C5990 = 0;
+        T1_MODE = 0;
+        DisableIntc(10);
+        RemoveIntcHandler(10, reinterpret_cast<int>(tmrint));
+    }
+}
+#endif
+
+INCLUDE_ASM("realcore/system/ps2/inittmr", tmrint);
+#ifdef SKIP_ASM
+// Timer 1's interrupt handler: moves the compare value on, advances the tick counts and calls the timer clients with
+// the FPU registers saved (retail inlines the save).
+int tmrint(int cause)
+{
+    unsigned long registers[32];
+    int i;
+    func_002353A0(registers);
+    T1_COMP = D_002C5994 + T1_COMP - T1_COUNT;
+    T1_COUNT = 0;
+    T1_MODE |= 0x400;
+    D_002C5A9C++;
+    D_002C5AA0++;
+    for (i = 0; i < 8; i++) {
+        if (D_002A4750[i] != 0) {
+            D_002A4750[i]();
+        }
+    }
+    func_00235528(registers);
+    return 0;
+}
+#endif
+
+// The original is assembly: saves the 32 float registers, 8 bytes each. No C++ reaches them.
+INCLUDE_ASM("realcore/system/ps2/inittmr", func_002353A0);
+
+// The original is assembly: restores what func_002353A0 saved.
+INCLUDE_ASM("realcore/system/ps2/inittmr", func_00235528);

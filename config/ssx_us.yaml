@@ -310,7 +310,6 @@ segments:
       - [0x1354e8, cpp, realcore/std/cmn/ustrspf]
       - [0x135dc0, cpp, realcore/std/cmn/locale]
       - [0x135f08, cpp, realcore/system/ps2/inittmr]
-      - [0x136070, cpp, _Unknown/tu_00235070]
       - [0x136630, cpp, realcore/file/cmn/hlafile]
       - [0x1376c0, cpp, realcore/file/cmn/hlsfile]
       - [0x137c58, cpp, realcore/file/cmn/nsync]

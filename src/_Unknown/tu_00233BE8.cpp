@@ -1,28 +1,265 @@
 #include "common.h"
 
+#ifdef SKIP_ASM
+// Sound-side helpers of an unidentified file. Placeholder layouts.
+struct Unknown233BE8Entry {
+    int unused00[3];
+    void* block; // 0x0C
+    int unused10[5];
+};
+extern char D_002A31B8[];
+
+// The delay line of func_00233CC8.
+struct Unknown233CC8 {
+    /* 0x00 */ int writepos;
+    /* 0x04 */ int readpos;
+    /* 0x08 */ int unused08;
+    /* 0x0C */ int* buffer;
+    /* 0x10 */ int feedback;  // of 128
+    /* 0x14 */ int feedin;    // of 128
+    /* 0x18 */ int lowpass;
+    /* 0x1C */ int lowpassA;
+    /* 0x20 */ int lowpassB;
+};
+
+// A voice record of the sound state (0x6C bytes).
+struct UnknownSoundVoice {
+    /* 0x00 */ int unused00;
+    /* 0x04 */ short ids[4];
+    /* 0x0C */ int unknown0C;
+    /* 0x10 */ int unused10;
+    /* 0x14 */ unsigned short unknown14;
+    /* 0x16 */ short unused16;
+    /* 0x18 */ short master; // the voice this one belongs to, or -1
+    /* 0x1A */ char unused1A[0x52];
+};
+
+struct UnknownSoundState {
+    /* 0x00 */ char unused00[0x22];
+    /* 0x22 */ unsigned char base;
+    /* 0x23 */ char unused23[0xC5];
+    /* 0xE8 */ UnknownSoundVoice* voices;
+};
+extern UnknownSoundState D_0029A808;
+
+struct UnknownSoundChannel {
+    /* 0x00 */ char unused00[0x10];
+    /* 0x10 */ unsigned char flags;
+    /* 0x11 */ unsigned char count;
+    /* 0x12 */ char unused12[2];
+};
+extern UnknownSoundChannel D_0029E080[];
+extern void** D_002A1B10[8];
+
+extern "C" {
+void func_002253D0(void* block);
+int func_00229330(void* stream);
+void func_0022BBC8(int voice);
+void func_0022CA48(int voice);
+void func_0022BD38(int voice, int arg1);
+void func_0022C2A0(int voice, int arg1);
+void func_0022C368(int voice, int arg1);
+void func_0022C428(int voice, int arg1);
+void func_0022C520(int voice, int arg1);
+void func_0022F5D0(int voice, int arg1, int arg2, int arg3, int arg4, int arg5, int arg6, int arg7, int arg8,
+                   int arg9);
+void func_0022F7A0(int voice);
+}
+#endif
+
 INCLUDE_ASM("_Unknown/tu_00233BE8", func_00233BE8);
+#ifdef SKIP_ASM
+extern "C" void func_00233BE8(void)
+{
+    Unknown233BE8Entry* entry = reinterpret_cast<Unknown233BE8Entry*>(D_002A31B8);
+
+    for (int i = 10; i >= 0; i--, entry++) {
+        void* block = entry->block;
+        if (block != 0) {
+            entry->block = 0;
+            func_002253D0(block);
+        }
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00233BE8", func_00233C40);
+#ifdef SKIP_ASM
+// The first prime at or above count * scale.
+extern "C" int func_00233C40(int count, float scale)
+{
+    int n = static_cast<int>(scale * static_cast<float>(count));
+
+    for (;;) {
+        int divisor = 2;
+        if (n >= 2) {
+            if (n % divisor != 0) {
+                divisor++;
+                while (n >= divisor && n % divisor != 0) {
+                    divisor++;
+                }
+            }
+        }
+        if (divisor == n) {
+            return n;
+        }
+        n++;
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00233BE8", func_00233CC8);
+#ifdef SKIP_ASM
+// A comb filter with a low-pass in its feedback, over a delay line read and written downwards.
+extern "C" void func_00233CC8(Unknown233CC8* filter, int count, const int* in, int* out)
+{
+    int* write = filter->buffer + filter->writepos;
+    int* read = filter->buffer + filter->readpos;
+    int state = filter->lowpass;
+
+    for (int i = 0; i < count; i++) {
+        read--;
+        write--;
+        int sample = in[i];
+        int delayed = ((filter->feedin * sample) >> 7) + *read;
+        int next = ((delayed * filter->feedback) >> 7) + sample;
+        out[i] = delayed;
+        state = (filter->lowpassB * next + state * filter->lowpassA) >> 7;
+        *write = state;
+    }
+    filter->lowpass = state;
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00233BE8", func_00233EF8);
+#ifdef SKIP_ASM
+// Adds source into dest, 16 words at a time, saturating. The original is assembly (the 128-bit paddsw).
+extern "C" void func_00233EF8(int count, const int* source, int* dest)
+{
+    do {
+        for (int i = 0; i < 16; i++) {
+            long long sum = static_cast<long long>(source[i]) + dest[i];
+            if (sum > 0x7FFFFFFFLL) {
+                sum = 0x7FFFFFFFLL;
+            } else if (sum < -0x80000000LL) {
+                sum = -0x80000000LL;
+            }
+            dest[i] = sum;
+        }
+        count -= 0x10;
+        source += 16;
+        dest += 16;
+    } while (count > 0);
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00233BE8", func_00233F78);
+#ifdef SKIP_ASM
+extern "C" int func_00233F78(void)
+{
+    return 0;
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00233BE8", func_00233F80);
+#ifdef SKIP_ASM
+extern "C" int func_00233F80(void)
+{
+    return 0;
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00233BE8", func_00233F88);
+#ifdef SKIP_ASM
+// Starts a sound's voices. header: a 16-bit value, the voice count and another byte.
+extern "C" int func_00233F88(int unused, int slot, int flags, int arg3, int arg4, int arg5, int arg6,
+                             const unsigned char* header, int arg8, const int* data)
+{
+    UnknownSoundVoice* voice = &D_0029A808.voices[slot];
+    UnknownSoundChannel* channel = &D_0029E080[slot];
+    int i;
+
+    voice->unknown14 = *reinterpret_cast<const unsigned short*>(header);
+    voice->unknown0C = 0;
+    channel->flags = flags;
+    channel->count = header[2];
+    if (!(channel->flags & 8) && (channel->flags & 4)) {
+        for (i = 0; i < channel->count; i++) {
+            func_0022F5D0(voice->ids[i] - D_0029A808.base, header[3], 0, 0, data[i], channel->count,
+                          voice->unknown0C, -1, -1, i);
+        }
+        func_0022BBC8(voice->ids[0]);
+        func_0022CA48(voice->ids[0]);
+        func_0022BD38(voice->ids[0], 0);
+        func_0022C2A0(voice->ids[0], arg3);
+        func_0022C368(voice->ids[0], arg4);
+        func_0022C428(voice->ids[0], arg5);
+        func_0022C520(voice->ids[0], arg6);
+        for (i = 0; i < channel->count; i++) {
+            func_0022F7A0(voice->ids[i] - D_0029A808.base);
+        }
+    }
+    return 0;
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00233BE8", func_00234160);
+#ifdef SKIP_ASM
+extern "C" int func_00234160(void)
+{
+    return 0;
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00233BE8", func_00234168);
+#ifdef SKIP_ASM
+// The voice that owns a voice (itself when it has no owner).
+extern "C" int func_00234168(int voice)
+{
+    int index = voice + D_0029A808.base;
+    int master = D_0029A808.voices[index].master;
+    return master == -1 ? index : master;
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00233BE8", func_00234198);
+#ifdef SKIP_ASM
+// Which of its owner's extra channels a voice is (0 if none).
+extern "C" int func_00234198(int voice)
+{
+    int index = voice + D_0029A808.base;
+    int master = D_0029A808.voices[index].master;
+
+    if (master == -1) {
+        return 0;
+    }
+    UnknownSoundVoice* owner = &D_0029A808.voices[master];
+    for (int i = 1; i < 2; i++) {
+        if (owner->ids[i] == index) {
+            return i;
+        }
+    }
+    return 0;
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00233BE8", func_00234210);
 #ifdef SKIP_ASM
-extern "C" void func_00234210() {}
+extern "C" void func_00234210(void)
+{
+}
 #endif
 
 INCLUDE_ASM("_Unknown/tu_00233BE8", func_00234218);
+#ifdef SKIP_ASM
+// The slot whose stream has this handle, or -1.
+extern "C" int func_00234218(int handle)
+{
+    for (int i = 0; i < 8; i++) {
+        if (D_002A1B10[i] != 0 && func_00229330(*D_002A1B10[i]) == handle) {
+            return i;
+        }
+    }
+    return -1;
+}
+#endif
