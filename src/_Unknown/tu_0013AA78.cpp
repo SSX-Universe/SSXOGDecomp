@@ -12,6 +12,26 @@
 
 #ifdef SKIP_ASM
 void func_00150460(cUnknown151980* player);
+tquat func_0012F0F8(const tquat& a, const tquat& b); // the quaternion product, out of line
+
+// The part of the rider's model object that his middle is worked out from (descriptive name).
+struct tRiderRootView {
+    char Unknown0000[0x472C];
+    t3Vector Unknown472C;
+    char Unknown4738[4];
+    float Unknown473C;
+};
+
+// The inverse rotation in line, the form this game's tquat::xform has (math/quat.h's invxform calls out of line).
+static inline t4Vector unrotate(const tquat& q, const t4Vector& v)
+{
+    ASSERT(v.Vector.W == 0.0f);
+    const t3Vector& axis = q.imaginary();
+    const t3Vector& p = reinterpret_cast<const t3Vector&>(v);
+    t3Vector cross = axis % p;
+    t3Vector cross2 = axis % cross;
+    return t4Vector(p - (q.W + q.W) * cross + 2.0f * cross2, 0.0f);
+}
 #endif
 
 #if 0 // SSX Tricky's source: does not compile against this game's headers yet
@@ -221,6 +241,31 @@ void cSpinControl::gainFocus(int previous)
 INCLUDE_ASM("_Unknown/tu_0013AA78", update__12cSpinControlRC11tControlCmd);
 
 INCLUDE_ASM("_Unknown/tu_0013AA78", loseFocus__12cSpinControli);
+#ifdef SKIP_ASM
+// 96.3% (8 bytes long): the two quaternion temporaries are placed and copied in another order.
+// Takes the spin and the flip into the rider's rotation, and moves him so that he turns about his middle.
+void cSpinControl::loseFocus(int next)
+{
+    if (Unknown1D0 == 0.0f && Unknown1D4 == 0.0f) {
+        return;
+    }
+    float sine;
+    float cosine;
+    func_00218128(Unknown1D0 * -0.5f, &sine, &cosine);
+    tquat rotation(cosine, 0.0f, 0.0f, sine);
+    func_00218128(Unknown1D4 * -0.5f, &sine, &cosine);
+    tquat flip(cosine, sine, 0.0f, 0.0f);
+    rotation = func_0012F0F8(rotation, flip);
+    Unknown170 = func_0012F0F8(Unknown170, rotation);
+    func_00112BD8();
+    const tRiderRootView* root = reinterpret_cast<const tRiderRootView*>(static_cast<cBoarder*>(this));
+    t3Vector middle = root->Unknown473C * root->Unknown472C;
+    t4Vector pivot(0.0f, 0.0f, middle.Vector.Z, 0.0f);
+    Unknown140 += Unknown170.xform(unrotate(rotation, pivot) - pivot);
+    Unknown1D0 = 0.0f;
+    Unknown1D4 = 0.0f;
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_0013AA78", writeToReplayFrame__12cSpinControlP14cBxReplayFrame);
 #ifdef SKIP_ASM
