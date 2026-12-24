@@ -468,7 +468,9 @@ extern char D_003CE820[0x2000];      // room for the block sizes and the blocks
 extern tPS2TexSlot D_003D0820[80]; // the slot list
 
 INCLUDE_ASM("render/bxps2tex", func_001D0DF8__10cPS2TexManiiii);
-// Not decompiled: divides the GS memory among the textures (0x13D8 bytes; SSX Tricky's draft below).
+// Not decompiled: divides the GS memory among the textures (0x13D8 bytes; SSX Tricky's draft below). The draft compiles
+// after renaming a few calls and members (75%), but this game has no swizzle pass at the end and sets the textures'
+// filter settings by another switch on the entry's Unknown48 (0 and 2: Settings[0]; 1: Settings[2]; 3: none).
 #if 0 // SSX Tricky's source: does not compile against this game's headers yet
 // Divides the GS memory from a, b blocks long, up among the textures, and uploads the locked ones. c is the start of
 // the 32 bit buffers whose high 8 bits hold 8 bit textures and d their size.
