@@ -136,7 +136,7 @@ INCLUDE_ASM("_Unknown/tu_00165A10", func_00165F18__14cUnknown165B58);
 
 INCLUDE_ASM("_Unknown/tu_00165A10", func_00166208__Fff);
 #ifdef SKIP_ASM
-// 97%: retail keeps y and the zero in each other's saved registers and divides the saved copy of y.
+// 96%: retail keeps y and the zero in each other's saved registers and divides the saved copy of y.
 // The angle of (x, y): an arc tangent over all four quarters.
 // The angle of (x, y): an arc tangent over all four quarters.
 float func_00166208(float y, float x)

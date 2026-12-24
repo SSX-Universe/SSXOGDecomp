@@ -2155,6 +2155,8 @@ inline void cLineBuilder::BeginStrip(const tBxVertex& vertex, const t4Vector& po
     *mppPacket += 6;
     AddVertex(vertex, pos);
 }
+// 68%: the packet words are stored through other registers and offsets (the line builder's packet pointer), and the
+// vertex positions are copied with lq/sq in retail.
 // Draws a line strip through the vertices' positions, clipped to the bounds ScreenMin to ScreenMax: a segment inside
 // continues the open strip, one entering or leaving is clipped, and one crossing the bounds with both ends outside is
 // drawn as a strip of its own. The last argument is unused.
