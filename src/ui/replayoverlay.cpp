@@ -116,13 +116,13 @@ extern tUnknownPad* D_002C5128;
 extern void* D_002B7D20[];
 extern void* D_002B6168[];
 extern "C" {
-void func_001B7158(void* object, int flags);
-void func_001B71E0(void* object, int flags);
+void func_001B7158(void* object, int flags) asm("_$_16cBackdropOverlay");
+void func_001B71E0(void* object, int flags) asm("_$_14cScreenOverlay");
 void func_00131848(cUnknown295E90* manager);
 void func_001C5358(cUnknown2913B0* state, float x, float y, float w, float h, float zNear, float zFar, float fov);
-void func_001A9498(void* menu);
-void func_001A94A0(void* menu);
-void func_001A94A8(void* menu);
+void func_001A9498(void* menu) asm("func_001A9498__14cScreenOverlay");
+void func_001A94A0(void* menu) asm("func_001A94A0__14cScreenOverlay");
+void func_001A94A8(void* menu) asm("func_001A94A8__14cScreenOverlay");
 }
 struct tUnknownColour {
     float R, G, B, A;
@@ -145,7 +145,7 @@ extern "C" {
 void func_001D98F0(void* overlay);
 void func_001A9810(void* menu);
 void func_001D9DC8(void* overlay);
-void func_001AA010(void* menu);
+void func_001AA010(void* menu) asm("func_001AA010__16cBackdropOverlay");
 void func_001AA568(void* menu, const unsigned short* title, const unsigned short** lines, int count, int selected, int arg);
 int func_0023B924(const void* data, int size);
 void func_001036F0(void* application);

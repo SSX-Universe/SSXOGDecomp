@@ -1,13 +1,12 @@
-// From the SSX Tricky decomp (GlitcherOG/SSXTrickyDecomp, commit 14b0829, 2026-12-24), copied so that
-// util/menu compiles. Layouts, offsets and placeholder names (func_<addr>, D_<addr>, tu_<addr>,
-// Unknown<addr>) are Tricky's: only what a matching function of this game uses has been checked here.
+// The in-game screen overlays (SSX Tricky's RTTI names) and the manager that owns them. The class and member names
+// follow the SSX Tricky decomp (GlitcherOG/SSXTrickyDecomp, src/ui/overlayman.h); the layouts and the virtual slot
+// order are this game's, read from retail (vtable D_002B6228 and cOverlayMan's constructor at 0x1A29D8). Placeholder
+// names (func_<addr>, Unknown<offset>) use this game's addresses and offsets.
+// Inline functions have out-of-line copies in the unit `ui/overlayman` (#pragma implementation in the .cpp): retail
+// has them at 0x1B7170-0x1B71E0, in the reverse of the declaration order.
 #ifndef UI_OVERLAYMAN_H
 #define UI_OVERLAYMAN_H
 
-// The in-game screen overlays (RTTI names) and the manager that owns them. This is the header of the unit
-// `ui/overlayman` (the file's real name is unknown; SSX 3 has no such classes).
-// Inline functions have out-of-line copies in that unit (#pragma implementation in the .cpp): retail has them at
-// 0x1C0018-0x1C01E8, the destructor last, in the reverse of the declaration order.
 #pragma interface
 
 #include "bx/bxobjnode.h"
@@ -19,197 +18,78 @@ class cReplayOverlay;
 class cPauseMenuOverlay;
 class cRaceResultsOverlay;
 class cPopFinishOverlay;
-class cPointDistributionOverlay;
-class cSelectNextEventOverlay;
-class cSelectNextVenueOverlay;
-class cNextRaceOverlay;
-class cHelpRaceOverlay;
-extern cPadDevice* D_003381E0; // the pad of the overlay that read the input last
-void func_0014EED0(void* record, float a, float b, int arg, float c, float d);
+extern cPadDevice* D_002C5128; // the pad of the overlay that read the input last
 
-// Descriptive name: what func_001C0020 returns, a picture of the application's 0x728 member.
-struct tOverlayPicture {
-    /* 0x00 */ int Unknown00;
-    /* 0x04 */ float Unknown04; // its width
-    /* 0x08 */ float Unknown08; // its height
-};
-
-// The base of the overlays. Size 0x2C: the data, then a vtable pointer at 0x28. Flags has a bit per kind of
-// request (func_001A7DB8 sets the bit of its argument and func_001A7E70 clears it; -1 is every bit).
+// The base of the overlays. Size 0x1C: the data, then a vtable pointer at 0x18. Flags has a bit per kind of request
+// (func_001A37C0 sets the bit of its argument and func_001A3880 clears it; -1 is every bit).
 class cScreenOverlay {
 public:
-    cScreenOverlay();
+    cScreenOverlay() { Flags = 0; }
     virtual ~cScreenOverlay() {}
     // Each of these is overridden by one class only, which returns itself.
-    virtual cReplayOverlay* func_001C01E0() { return 0; }
-    virtual cPauseMenuOverlay* func_001C01D8() { return 0; }
-    virtual cRaceResultsOverlay* func_001C01D0() { return 0; }
-    virtual cPopFinishOverlay* func_001C01C8() { return 0; }
-    virtual cPointDistributionOverlay* func_001C01C0() { return 0; }
-    virtual cSelectNextEventOverlay* func_001C01B8() { return 0; }
-    virtual cSelectNextVenueOverlay* func_001C01B0() { return 0; }
-    virtual cNextRaceOverlay* func_001C01A8() { return 0; }
-    virtual cHelpRaceOverlay* func_001C01A0() { return 0; }
-    virtual void func_001C0190() { Unknown24 = Flags; }
-    virtual void func_001C0180() { Flags = Unknown24; }
-    void func_001C0148() // calls the update of an overlay with Flags set
+    virtual cReplayOverlay* func_001B71D8() { return 0; }
+    virtual cPauseMenuOverlay* func_001B71D0() { return 0; }
+    virtual cRaceResultsOverlay* func_001B71C8() { return 0; }
+    virtual cPopFinishOverlay* func_001B71C0() { return 0; }
+    virtual void func_001B71B0() { Unknown14 = Flags; }
+    virtual void func_001B71A0() { Flags = Unknown14; }
+    virtual void func_001B7198() {} // draws
+    virtual void func_001B7190() {}
+    virtual void func_001B7188() {} // the update
+    virtual void func_001B7180(int arg) {}
+    virtual void func_001B7178(int arg) {}
+    virtual bool func_001B7170() { return false; }
+
+    void SetUnknown04(bool a, bool b) // descriptive name (inline in the manager's constructor)
     {
-        if (Flags) {
-            func_001AB908();
-        }
+        Unknown04 = a;
+        Unknown08 = b;
     }
-    void func_001C0138(cPadDevice* pad) { D_003381E0 = pad; }
-    void func_001C0128(bool a, bool b)
-    {
-        Unknown10 = a;
-        Unknown14 = b;
-    }
-    bool func_001C0108() const { return Flags && Unknown10; }
-    bool func_001C00E8() const { return Flags && Unknown14; }
-    bool func_001C00D8() const { return Flags != 0; }
-    // Runs func_0014EED0 on a record of the application's 0x728 member.
-    void func_001C0068(int index, float a, float b, int arg, float c, float d)
-    {
-        func_0014EED0(func_001C0020(index), a, b, arg, c, d);
-    }
-    virtual void func_001C0060() {}
-    virtual void func_001C0058() {}
-    virtual void func_001AB908();
-    virtual void func_001C0050(int arg) {}
-    virtual void func_001C0048(int arg) {}
-    virtual bool func_001C0040() { return false; }
-    void* func_001C0020(int index) { return func_001F9E50(Unknown00, index); }
-    int func_001C0018() const { return Unknown18; }
+    void func_001C0068(int index, float a, float b, int arg, float c, float d); // not found in this game yet
+    void func_001A37C0(int arg);
+    void func_001A3880(int arg);
+    int func_001A94B0(int pad);
+    int func_001A95B0(int pad);
+    void func_001A9490();
+    void func_001A9498();
+    void func_001A94A0();
+    void func_001A94A8();
 
-    void func_001A8628();
-    void func_001A8638();
-    void func_001A8648();
-    void func_001A8658();
-    void func_001A8668();
-    void func_001A8678();
-    int func_001A8688(int pad);
-    int func_001A87A0(int pad);
-    void func_001A7DB8(int arg);
-    void func_001A7E70(int arg);
-    void func_001A7F40(); // draws the overlay (slot 12) for the current view
-    void func_001A8110(); // the same for slot 13
-
-    /* 0x00 */ void* Unknown00; // the application's 0x728
-    /* 0x04 */ cFont* Unknown04; // the application's menu font
-    /* 0x08 */ cFont* Unknown08; // the application's title font
-    /* 0x0C */ int Flags;
-    /* 0x10 */ bool Unknown10;
-    /* 0x14 */ bool Unknown14;
-    /* 0x18 */ int Unknown18;
-    /* 0x1C */ int Unknown1C;
-    /* 0x20 */ int Unknown20;
-    /* 0x24 */ int Unknown24; // Flags saved by func_001C0190
-    /* 0x28 */ // vtable pointer
+    /* 0x00 */ int Flags;
+    /* 0x04 */ bool Unknown04;
+    /* 0x08 */ bool Unknown08;
+    /* 0x0C */ int Unknown0C; // how long the buttons have been held
+    /* 0x10 */ int Unknown10; // the buttons held
+    /* 0x14 */ int Unknown14; // Flags saved by func_001B71B0
+    /* 0x18 */ // vtable pointer
 };
 
-// Fades the screen to black. Size 0x2C.
-class cBlackFadeOverlay : public cScreenOverlay {
-public:
-    cBlackFadeOverlay() {}
-    virtual ~cBlackFadeOverlay() {}
-    virtual void func_001C0060();
-};
-
-// The countdown before a race. Size 0x38.
-class cCountdownOverlay : public cScreenOverlay {
-public:
-    cCountdownOverlay() {}
-    virtual ~cCountdownOverlay() {}
-    virtual void func_001C0060();
-    virtual void func_001AB908();
-    virtual void func_001C0050(int arg);
-
-    /* 0x2C */ int Unknown2C;
-    /* 0x30 */ int Unknown30;
-    /* 0x34 */ float Unknown34;
-};
-
-// Size 0x30.
-class cPopAsyncLoadOverlay : public cScreenOverlay {
-public:
-    cPopAsyncLoadOverlay() {}
-    virtual ~cPopAsyncLoadOverlay() {}
-    virtual void func_001C0060();
-    virtual void func_001C0058() {}
-    virtual void func_001AB908();
-    virtual void func_001C0050(int arg) { Unknown2C = 0; }
-
-    /* 0x2C */ int Unknown2C;
-};
-
-// One of the two entries of cPopFinishOverlay. Size 0x3C.
-class tPopFinishEntry {
-public:
-    /* 0x00 */ bool Unknown00;
-    /* 0x04 */ int Unknown04; // frames until the entry fills in its text
-    /* 0x08 */ bool Unknown08; // it is waiting to
-    /* 0x0C */ bool Unknown0C;
-    /* 0x10 */ int Unknown10; // the picture, -1 for none
-    /* 0x14 */ char Unknown14[2]; // the place as a character
-    /* 0x16 */ unsigned short Unknown16[0x11];
-    /* 0x38 */ float Unknown38; // its alpha
-};
-
-extern int D_003CE368[]; // per view: a score
-
-// Size 0xA4.
-class cPopFinishOverlay : public cScreenOverlay {
-public:
-    cPopFinishOverlay() {}
-    virtual ~cPopFinishOverlay() {}
-    virtual cPopFinishOverlay* func_001C01C8() { return this; }
-    virtual void func_001C0060();
-    virtual void func_001C0058();
-    virtual void func_001AB908();
-    virtual void func_001C0050(int arg);
-    virtual void func_001C0048(int arg);
-    virtual bool func_001C0040() { return true; }
-
-    /* 0x2C */ tPopFinishEntry Entries[2];
-};
-
-// Keeps 19 overlays (the retail constructor, 0x700 bytes, makes them in this order: the HUD, ..., the
-// countdown at 4, the pop-finish at 7, the pop-async-load at 8, the lesson at 10, the black fade at 12, the
-// lesson controller at 14, ...).
-// The game holds it at 0x38 of the object the application keeps at 0x730. Size 0x5C.
+// Keeps 15 overlays. The game holds it at 0x30 of cGame. Size 0x48.
 class cOverlayMan : public cBxObjNode {
 public:
     cOverlayMan(int bucket);
     virtual ~cOverlayMan();
     virtual void update();
-    virtual void func_0012A6B8();
+    virtual void func_00186DC8();
 
-    void func_001C0250(int value);
-    int func_001C0258();
-    void func_001A7758();
-    bool func_001A77A8();
-    bool func_001A77F8();
-    void func_001A7848(int index, int arg);
-    void func_001A7860(int index, int arg);
-    void func_001A32C8(int message, int player); // this game's address of the call a rider control makes
-    void func_001A7878(int pad);
-    void func_001A7B30();
-    void func_001A7B88();
-    cReplayOverlay* func_001A7BE0();
-    cPopFinishOverlay* func_001A7C10();
-    cScreenOverlay* func_001A7C40();
-    cScreenOverlay* func_001A7C48();
-    cScreenOverlay* func_001A7C50();
-    cPauseMenuOverlay* func_001A7C58();
-    cRaceResultsOverlay* func_001A7C88();
-    cPointDistributionOverlay* func_001A7CB8();
-    cSelectNextEventOverlay* func_001A7CE8();
-    cNextRaceOverlay* func_001A7D18();
-    cSelectNextVenueOverlay* func_001A7D48();
+    void func_001A31C0();
+    bool func_001A3210();
+    bool func_001A3260();
+    void func_001A32B0(int index, int arg);
+    void func_001A32C8(int index, int arg);
+    void func_001A32E0(int pad);
+    void func_001A3638();
+    void func_001A3690();
+    cReplayOverlay* func_001A36E8();
+    cPopFinishOverlay* func_001A3718();
+    cScreenOverlay* func_001A3748();
+    cScreenOverlay* func_001A3750();
+    cScreenOverlay* func_001A3758();
+    cPauseMenuOverlay* func_001A3760();
+    cRaceResultsOverlay* func_001A3790();
 
     /* 0x08 */ // vtable pointer
-    /* 0x0C */ int Unknown0C;
-    /* 0x10 */ cScreenOverlay* Items[19];
+    /* 0x0C */ cScreenOverlay* Items[15];
 };
 
 #endif /* UI_OVERLAYMAN_H */

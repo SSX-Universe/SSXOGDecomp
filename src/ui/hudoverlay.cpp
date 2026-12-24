@@ -1,51 +1,16 @@
-// Descriptive file name (the real one isn't known).
+// The in-race display (SSX Tricky's unit ui/hudoverlay). Drafts under `#if 0` are SSX Tricky's source, to be
+// rewritten against this game's layouts.
 #include "common.h"
 
 #ifdef SKIP_ASM
-#include "stdio.h"
-#include "render/bxps2tex.h"
 #include "ui/hudoverlay.h"
-
-#include "ai/ai.h"
-#include "ai/player.h"
-#include "main/gamedata.h"
-#include "main/lessonman.h"
+#include "bx/appman.h"
 #include "math/eamath.h"
-#include "path/pathsys.h"
-#include "render/font.h"
-#include "render/ps2graphicsman.h"
-#include "replay/replay.h"
-#include "sound/bxaudio.h"
-#include "ui/overlayman_callees.h"
-#include "ui/overlayrecord.h"
-#include "ui/replayoverlay.h"
-#include "ui/resultsoverlay.h"
-#include "ui/saveoverlay.h"
+#include "main/game.h"
+#include "render/unknown295e90.h"
+#include "realmem.h"
 
-extern tHUDScale D_00338008[14];
-extern int D_003381E4;
-extern int D_0032DE98;
-extern int D_0032CA10;
-extern tHUDTable D_0033CA40[];
-extern tHUDLetter D_00338198[6];
-extern tScoreColour D_00338120[6];
-
-void func_001A6BA0(int time, unsigned short* out);
-void func_001A6C90(int time, unsigned short* out);
-int func_0019E7A0(int points, tARGB* colour); // the colour for a score and its index
-char* func_0017CCF8(char* dest, const unsigned short* src); // narrows a string
-void func_001FC178(void* record, float a, float b, float c, float d, int arg);
-
-inline tHUDEntry* cHUDOverlay::getEntry(int index)
-{
-    return &D_0033CA40[D_003381E4].Entries[index];
-}
-
-inline cFont* cHUDOverlay::getFont()
-{
-    return D_002852F8.func_0017C2E8();
-}
-
+float func_00218240(float angle);
 #endif
 
 INCLUDE_ASM("ui/hudoverlay", __11cHUDOverlay);
@@ -320,16 +285,16 @@ cHUDOverlay::cHUDOverlay()
 #endif
 
 INCLUDE_ASM("ui/hudoverlay", func_001B9A68__11cHUDOverlayi);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-void cHUDOverlay::func_001B9A68(int arg)
+#ifdef SKIP_ASM
+void cHUDOverlay::func_001B7180(int arg)
 {
     func_001B9A78();
 }
 #endif
 
 INCLUDE_ASM("ui/hudoverlay", func_001B9A70__11cHUDOverlayi);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-void cHUDOverlay::func_001B9A70(int arg)
+#ifdef SKIP_ASM
+void cHUDOverlay::func_001B7178(int arg)
 {
     func_001B9A78();
 }
@@ -436,7 +401,7 @@ void cHUDOverlay::func_001B9A78()
 #endif
 
 INCLUDE_ASM("ui/hudoverlay", func_001B9F10__11cHUDOverlayfi);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+#ifdef SKIP_ASM
 bool cHUDOverlay::func_001B9F10(float position, int type)
 {
     for (int i = 0; i < 25; i++) {
@@ -452,15 +417,15 @@ bool cHUDOverlay::func_001B9F10(float position, int type)
 #endif
 
 INCLUDE_ASM("ui/hudoverlay", func_001B9F68__11cHUDOverlay);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+#ifdef SKIP_ASM
 void cHUDOverlay::func_001B9F68()
 {
-    if (func_0017F158(D_00337C58->Unknown730) == 0) {
-        Unknown104 = Unknown10C;
-    } else if (func_0017F158(D_00337C58->Unknown730) == 1) {
-        Unknown104 = Unknown108;
+    if (D_002852F8.getGame()->func_00187DC8() == 0) {
+        Unknown0F4 = Unknown0FC;
+    } else if (D_002852F8.getGame()->func_00187DC8() == 1) {
+        Unknown0F4 = Unknown0F8;
     } else {
-        Unknown104 = Unknown110;
+        Unknown0F4 = Unknown100;
     }
 }
 #endif
@@ -1634,19 +1599,19 @@ void cHUDOverlay::func_001BBE30(int index, float top, float left, float width, f
 #endif
 
 INCLUDE_ASM("ui/hudoverlay", func_001BCF68__11cHUDOverlayi);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+#ifdef SKIP_ASM
 void cHUDOverlay::func_001BCF68(int index)
 {
-    switch (D_00337C58->Unknown730->Unknown298) {
+    switch (D_002852F8.getGame()->Unknown298) {
     case 1:
-        D_003381E4 = 0;
+        D_002C512C = 0;
         break;
     case 2:
-        if (!D_00337C58->Unknown730->func_0017F190()) {
+        if (!D_002852F8.getGame()->func_00188090()) {
             if (index == 0) {
-                D_003381E4 = 1;
+                D_002C512C = 1;
             } else if (index == 1) {
-                D_003381E4 = 2;
+                D_002C512C = 2;
             }
         }
         break;
@@ -1655,7 +1620,7 @@ void cHUDOverlay::func_001BCF68(int index)
 #endif
 
 INCLUDE_ASM("ui/hudoverlay", func_001BCFF0__11cHUDOverlayff);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+#ifdef SKIP_ASM
 float cHUDOverlay::func_001BCFF0(float time, float scale)
 {
     if (time > 0.25f) {
@@ -1666,42 +1631,143 @@ float cHUDOverlay::func_001BCFF0(float time, float scale)
     if (size < 0.05f) {
         return 0.0f;
     }
-    return func_00250D60(angle) * size * scale;
+    return func_00218240(angle) * size * scale;
 }
 #endif
 
 INCLUDE_ASM("ui/hudoverlay", _GLOBAL_$I$__11cHUDOverlay);
 
 INCLUDE_ASM("ui/hudoverlay", func_001BD168);
+#ifdef SKIP_ASM
+// This file's copy of one of cUnknown295E90's inline forwarders.
+extern "C" void func_001BD168(cUnknown295E90* graphics, int value)
+{
+    D_002913B0.func_001C5198(value, 1);
+}
+#endif
 
 INCLUDE_ASM("ui/hudoverlay", func_001BD178);
+#ifdef SKIP_ASM
+extern "C" void func_001BD178(cUnknown295E90* graphics, int layer)
+{
+    D_002913B0.func_001C52E8(layer);
+}
+#endif
 
 INCLUDE_ASM("ui/hudoverlay", func_001BD188);
+#ifdef SKIP_ASM
+extern "C" void func_001BD188(cUnknown295E90* graphics, int value, int value2, float f)
+{
+    D_002913B0.func_001C5238(value, value2, f, 1);
+}
+#endif
 
 INCLUDE_ASM("ui/hudoverlay", func_001BD198);
+#ifdef SKIP_ASM
+// This file's copy of one of cUnknown295E90's inline forwarders.
+extern "C" void func_001BD198(cUnknown295E90* graphics, int value)
+{
+    D_002913B0.func_001C5148(value, 1);
+}
+#endif
 
 INCLUDE_ASM("ui/hudoverlay", func_001BD1A8);
+#ifdef SKIP_ASM
+// The layout in use: set and read (header inlines of the original).
+extern "C" void func_001BD1A8(cHUDOverlay* hud, int layout)
+{
+    D_002C512C = layout;
+}
+#endif
 
 INCLUDE_ASM("ui/hudoverlay", func_001BD1B0);
+#ifdef SKIP_ASM
+extern "C" int func_001BD1B0(cHUDOverlay* hud)
+{
+    return D_002C512C;
+}
+#endif
 
 INCLUDE_ASM("ui/hudoverlay", func_001BD1B8);
+#ifdef SKIP_ASM
+extern "C" tHUDEntry* func_001BD1B8(cHUDOverlay* hud, int index)
+{
+    return &D_0028F6F0[D_002C512C].Entries[index];
+}
+#endif
 
 INCLUDE_ASM("ui/hudoverlay", func_001BD1E0);
 
 INCLUDE_ASM("ui/hudoverlay", func_001BD1F8);
+#ifdef SKIP_ASM
+extern "C" int func_001BD1F8(cScreenOverlay* overlay)
+{
+    return 0;
+}
+#endif
 
 INCLUDE_ASM("ui/hudoverlay", func_001BD200);
+#ifdef SKIP_ASM
+// This file's copies of cScreenOverlay's inline virtuals.
+extern "C" void func_001BD200(cScreenOverlay* overlay)
+{
+    overlay->Flags = overlay->Unknown14;
+}
+#endif
 
 INCLUDE_ASM("ui/hudoverlay", func_001BD210);
+#ifdef SKIP_ASM
+extern "C" void func_001BD210(cScreenOverlay* overlay)
+{
+    overlay->Unknown14 = overlay->Flags;
+}
+#endif
 
 INCLUDE_ASM("ui/hudoverlay", func_001BD220);
+#ifdef SKIP_ASM
+extern "C" int func_001BD220(cScreenOverlay* overlay)
+{
+    return 0;
+}
+#endif
 
 INCLUDE_ASM("ui/hudoverlay", func_001BD228);
+#ifdef SKIP_ASM
+extern "C" int func_001BD228(cScreenOverlay* overlay)
+{
+    return 0;
+}
+#endif
 
 INCLUDE_ASM("ui/hudoverlay", func_001BD230);
+#ifdef SKIP_ASM
+extern "C" int func_001BD230(cScreenOverlay* overlay)
+{
+    return 0;
+}
+#endif
 
 INCLUDE_ASM("ui/hudoverlay", func_001BD238);
+#ifdef SKIP_ASM
+extern "C" int func_001BD238(cScreenOverlay* overlay)
+{
+    return 0;
+}
+#endif
 
 INCLUDE_ASM("ui/hudoverlay", func_001BD240);
 
 INCLUDE_ASM("ui/hudoverlay", func_001BD268);
+#ifdef SKIP_ASM
+// This file's copy of the inline that frees a block: to the pool it came from, or to REAL (operator delete[]).
+extern "C" void func_001BD268(void* block)
+{
+    if (isInPool(&D_00298590, block)) {
+        func_002108C0(&D_00298590, block);
+    } else if (isInPool(&D_0028AC20, block)) {
+        func_002108C0(&D_0028AC20, block);
+    } else {
+        REAL__MEM_free(block);
+    }
+}
+#endif
