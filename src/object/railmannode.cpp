@@ -1531,25 +1531,21 @@ void cTexFlipNode::writeToReplayFrame(cBxReplayFrame* data)
 
 INCLUDE_ASM("object/railmannode", __10cFenceNodeiP15tInstanceRecordP14tMakeFenceDataPC12tCollideInfo);
 #ifdef SKIP_ASM
-// 45%: SSX Tricky's source, not yet checked against this game's assembly.
-// A fence that something hit.
+// A hit makes it: the force is the hit's speed along the mesh's normal (or the hit's own normal without a mesh), and
+// both neighbours are set off at once.
 cFenceNode::cFenceNode(const int bucket, tInstanceRecord* inst, tMakeFenceData* data, const tCollideInfo* collide)
     : cControllerNode(bucket, 0xC, inst)
 {
     FenceData = data;
-    setupFence();
-    float force = 0.0f;
-    NextPropTime = 0;
-    PrevPropTime = 0;
+    updateGrid();
+    float along;
+    float speed = collide->Vel;
     if (GridMesh) {
-        t4Vector axis = !(Instance->m_fmTransform * t4Vector(1.0f, 0.0f, 0.0f, 0.0f));
-        force = axis * collide->Direct;
-        force *= EA::Math::fAbs(collide->Vel) * 0.001f;
+        along = GridMesh->Unknown40 * collide->Direct;
     } else {
-        force = collide->Reflect * collide->Direct;
-        force *= EA::Math::fAbs(collide->Vel) * 0.001f;
+        along = collide->Reflect * collide->Direct;
     }
-    setForce(force);
+    setForce(along * (EA::Math::fAbs(speed) * 0.001f));
     if (NextInstance) {
         makeNeighbour(NextInstance, true);
     }
@@ -1561,12 +1557,11 @@ cFenceNode::cFenceNode(const int bucket, tInstanceRecord* inst, tMakeFenceData* 
 
 INCLUDE_ASM("object/railmannode", __10cFenceNodeiP15tInstanceRecordP14tMakeFenceDatabf);
 #ifdef SKIP_ASM
-// 81%: SSX Tricky's source, not yet checked against this game's assembly.
 cFenceNode::cFenceNode(const int bucket, tInstanceRecord* inst, tMakeFenceData* data, bool next, float force)
     : cControllerNode(bucket, 0xC, inst)
 {
     FenceData = data;
-    setupFence();
+    updateGrid();
     setForce(force);
     NextPropTime = 4;
     PrevPropTime = 4;
@@ -1575,28 +1570,59 @@ cFenceNode::cFenceNode(const int bucket, tInstanceRecord* inst, tMakeFenceData* 
 
 INCLUDE_ASM("object/railmannode", _$_10cFenceNode);
 #ifdef SKIP_ASM
-// 77%: SSX Tricky's source, not yet checked against this game's assembly.
 cFenceNode::~cFenceNode()
 {
     if (GridMesh) {
-        D_002852F8.Unknown724->DeleteGridMesh(GridMesh);
+        reinterpret_cast<cUnknownGame34*>(D_002852F8.getGame()->Unknown3C)->func_001BFED8(GridMesh);
     }
 }
 #endif
 
 INCLUDE_ASM("object/railmannode", __10cFenceNodeiP14cBxReplayFrame);
 #ifdef SKIP_ASM
-// 74%: SSX Tricky's source, not yet checked against this game's assembly.
 cFenceNode::cFenceNode(const int bucket, cBxReplayFrame* data) : cControllerNode(bucket, data)
 {
     cFenceNodeState* state = this;
     FenceData = reinterpret_cast<tMakeFenceData*>(func_00197D80(data, data));
-    setupFence();
+    updateGrid();
     data->read(reinterpret_cast<char*>(state), sizeof(cFenceNodeState));
+    ASSERT(cFenceNodeState::StateSize == sizeof(cFenceNodeState));
+    NextPropTime = 4;
+    PrevPropTime = 4;
 }
 #endif
 
 INCLUDE_ASM("object/railmannode", makeNeighbour__10cFenceNodeP15tInstanceRecordb);
+#ifdef SKIP_ASM
+// Passes half the force on to a neighbour: to its fence node if it has one, or to a new one.
+void cFenceNode::makeNeighbour(tInstanceRecord* pInst, bool bNext)
+{
+    if (pInst) {
+        float force;
+        if (ForceStep < 0.0f) {
+            force = ForceMax * 0.5f;
+        } else {
+            force = ForceMax * -0.5f;
+        }
+        cControllerNode* node = pInst->m_pActiveNode;
+        if (node) {
+            if (isNodeType(node, 0xC) && EA::Math::fAbs(force) >= 0.25f) {
+                if (bNext) {
+                    if (NextInstance && NextInstance->m_pActiveNode) {
+                        static_cast<cFenceNode*>(NextInstance->m_pActiveNode)->neighbourCollide(bNext, force);
+                    }
+                } else {
+                    if (PrevInstance && PrevInstance->m_pActiveNode) {
+                        static_cast<cFenceNode*>(PrevInstance->m_pActiveNode)->neighbourCollide(false, force);
+                    }
+                }
+            }
+        } else {
+            new ("Fence", 0x40000000) cFenceNode(3, pInst, FenceData, bNext, force);
+        }
+    }
+}
+#endif
 
 INCLUDE_ASM("object/railmannode", neighbourCollide__10cFenceNodebf);
 #ifdef SKIP_ASM
@@ -1617,7 +1643,6 @@ void cFenceNode::neighbourCollide(bool bNext, float force)
 
 INCLUDE_ASM("object/railmannode", update__10cFenceNode);
 #ifdef SKIP_ASM
-// 6%: SSX Tricky's source, not yet checked against this game's assembly.
 void cFenceNode::update()
 {
     if (NextPropTime > 0 && --NextPropTime == 0) {
@@ -1627,7 +1652,7 @@ void cFenceNode::update()
         makeNeighbour(PrevInstance, false);
     }
     Force += ForceStep;
-    if (ForceMax < 0.01f && __builtin_fabsf(Force) < 0.01f) {
+    if (ForceMax < 0.01f && EA::Math::fAbs(Force) < 0.01f) {
         expire(true);
         return;
     }
@@ -1644,13 +1669,12 @@ void cFenceNode::update()
             ForceStep = ForceMax * 0.1f;
         }
     }
-    updateGrid();
 }
 #endif
 
 INCLUDE_ASM("object/railmannode", updateGrid__10cFenceNode);
-#ifdef SKIP_ASM
-// 0%: SSX Tricky's source, not yet checked against this game's assembly.
+// Not decompiled for this game yet. This is SSX Tricky's source, kept for reference: this game's fence and flag have another layout and draw through another mesh type.
+#if 0
 // Bends the grid into a half sine wave across its eight columns, scaled by the force and the fence's flexibility.
 // A type 1 fence moves both rows; any other moves only the first (the second stays fixed).
 void cFenceNode::updateGrid()
@@ -1686,8 +1710,8 @@ void cFenceNode::updateGrid()
 #endif
 
 INCLUDE_ASM("object/railmannode", setupFence__10cFenceNode);
-#ifdef SKIP_ASM
-// 0%: SSX Tricky's source, not yet checked against this game's assembly.
+// Not decompiled for this game yet. This is SSX Tricky's source, kept for reference: this game's fence and flag have another layout and draw through another mesh type.
+#if 0
 // Builds the fence's 8 by 2 grid from the instance's first quad.
 void cFenceNode::setupFence()
 {
@@ -1776,8 +1800,8 @@ void cFenceNode::setForce(float force)
 #endif
 
 INCLUDE_ASM("object/railmannode", func_00186DC8__10cFenceNode);
-#ifdef SKIP_ASM
-// 4%: SSX Tricky's source, not yet checked against this game's assembly.
+// Not decompiled for this game yet. This is SSX Tricky's source, kept for reference: this game's fence and flag have another layout and draw through another mesh type.
+#if 0
 void cFenceNode::func_00186DC8()
 {
     if (D_002852F8.Unknown724->func_001E1B10(t4Vector(Instance->m_fvMin, 1.0f), t4Vector(Instance->m_fvMax, 1.0f)) == 1) {
@@ -1818,23 +1842,22 @@ cFlagNode::cFlagNode(const int bucket, tInstanceRecord* inst, tMakeFlagData* dat
 
 INCLUDE_ASM("object/railmannode", __9cFlagNodeiP14cBxReplayFrame);
 #ifdef SKIP_ASM
-// 83%: SSX Tricky's source, not yet checked against this game's assembly.
 cFlagNode::cFlagNode(const int bucket, cBxReplayFrame* data) : cControllerNode(bucket, data)
 {
+    cFlagNodeState* state = this;
     FlagData = reinterpret_cast<tMakeFlagData*>(func_00197D80(data, data));
     func_0012AE78();
-    data->read(reinterpret_cast<char*>(static_cast<cFlagNodeState*>(this)), sizeof(cFlagNodeState));
+    data->read(reinterpret_cast<char*>(state), sizeof(cFlagNodeState));
     ASSERT(cFlagNodeState::StateSize == sizeof(cFlagNodeState));
 }
 #endif
 
 INCLUDE_ASM("object/railmannode", _$_9cFlagNode);
 #ifdef SKIP_ASM
-// 77%: SSX Tricky's source, not yet checked against this game's assembly.
 cFlagNode::~cFlagNode()
 {
     if (GridMesh) {
-        D_002852F8.Unknown724->DeleteGridMesh(GridMesh);
+        reinterpret_cast<cUnknownGame34*>(D_002852F8.getGame()->Unknown3C)->func_001BFED8(GridMesh);
     }
 }
 #endif
@@ -1843,7 +1866,6 @@ INCLUDE_ASM("object/railmannode", func_0012AE78__9cFlagNode);
 
 INCLUDE_ASM("object/railmannode", update__9cFlagNode);
 #ifdef SKIP_ASM
-// 37%: SSX Tricky's source, not yet checked against this game's assembly.
 void cFlagNode::update()
 {
     if (StateUnknown08 > 0) {
@@ -1852,11 +1874,10 @@ void cFlagNode::update()
             return;
         }
     }
-    Unknown44 += Unknown3C;
-    if (Unknown44 >= 1.0f) {
-        Unknown44 -= 1.0f;
+    StateUnknown44 += Unknown3C;
+    if (StateUnknown44 >= 1.0f) {
+        StateUnknown44 -= 1.0f;
     }
-    func_00144EC8();
 }
 #endif
 
@@ -1864,7 +1885,6 @@ INCLUDE_ASM("object/railmannode", func_0012AFE0);
 
 INCLUDE_ASM("object/railmannode", writeToReplayFrame__9cFlagNodeP14cBxReplayFrame);
 #ifdef SKIP_ASM
-// 96%: SSX Tricky's source: this game's cFlagNodeState is 0x14 bytes (Tricky 0xC).
 void cFlagNode::writeToReplayFrame(cBxReplayFrame* data)
 {
     cControllerNode::writeToReplayFrame(data);

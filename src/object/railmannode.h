@@ -653,6 +653,19 @@ struct tMakeFenceData : tMakeNodeData {
     /* 0x0C */ float Flexibility;
 };
 
+// What a fence or a flag draws in this game (unnamed; freed with func_001BFED8 of the object at 0x34 of the game).
+// Only the vector the fence's constructor reads is known.
+struct tFenceMesh {
+    /* 0x00 */ char Unknown00[0x40];
+    /* 0x40 */ t4Vector Unknown40; // a hit's direction is dotted with it: the mesh's normal
+};
+
+// The object at 0x34 of the game that owns those meshes (unnamed; cGame::Unknown3C in src/main/game.h, a void pointer there).
+class cUnknownGame34 {
+public:
+    void func_001BFED8(tFenceMesh* mesh); // frees one
+};
+
 class cFenceNode : public cControllerNode, private cFenceNodeState {
 public:
     virtual ~cFenceNode();
@@ -672,19 +685,24 @@ public:
     /* 0x48 */ int Type; // from the script data
     /* 0x4C */ float Flexibility;
     /* 0x50 */ tMakeFenceData* FenceData;
-    /* 0x54 */ cGridMesh* GridMesh;
-    /* 0x58 */ t3Vector Unknown58[16]; // the grid's vertices (SSX 3's Verts)
-    /* 0x118 */ t2Vector Unknown118[16]; // the grid's texture coordinates
-    /* 0x198 */ t3Vector Unknown198; // the grid's normal
-    /* 0x1A4 */ t3Vector Unknown1A4; // the scale it is drawn with
-    /* 0x1B0 */ tInstanceRecord* NextInstance;
-    /* 0x1B4 */ tInstanceRecord* PrevInstance;
+    /* 0x54 */ tFenceMesh* GridMesh;
+    // This game: three arrays of 16 (the constructors run an empty constructor over each) fill 0x58 to 0x258; their
+    // types are a guess by size until setupFence (0x12A310), updateGrid (0x12A498) and the draw function are done.
+    /* 0x58 */ t3Vector Unknown58[16];
+    /* 0x118 */ t3Vector Unknown118[16];
+    /* 0x1D8 */ t2Vector Unknown1D8[16];
+    /* 0x258 */ char Unknown258[8];
+    /* 0x260 */ tInstanceRecord* NextInstance;
+    /* 0x264 */ tInstanceRecord* PrevInstance;
+    /* 0x268 */ char Unknown268[0x108]; // the node is 0x370 bytes (makeNeighbour allocates it)
 };
 
-// A flag node's saved state. Size 0xC.
-class cFlagNodeState : public cReplayRecordHeader { // size 0xC, marker 0xDEADBF04 when written
+// A flag node's saved state. Size 0x14.
+class cFlagNodeState : public cReplayRecordHeader { // size 0x14, marker 0xDEADBF04 when written
 public:
-    /* 0x08 */ int StateUnknown08;
+    /* 0x08 */ int StateUnknown34; // not read by what is decompiled
+    /* 0x0C */ float StateUnknown44; // goes up by Unknown3C every update and wraps at 1
+    /* 0x10 */ int StateUnknown08; // timer ticks until it expires
 };
 
 // What a script asks for to make a flag (SSX 3 naming style, as tMakeFenceData).
@@ -706,15 +724,14 @@ public:
     void func_00186DC8();
     void writeToReplayFrame(cBxReplayFrame* data);
 
-    /* 0x38 */ int Unknown38; // from the script data: 0 when the first column is the fixed one
-    /* 0x3C */ float Unknown3C; // added to 0x44 every update
-    /* 0x40 */ float Unknown40;
-    /* 0x44 */ float Unknown44; // wraps at 1
+    /* 0x40 */ int Unknown38; // not read by what is decompiled
+    /* 0x44 */ float Unknown3C; // added to the state's phase every update
     /* 0x48 */ tMakeFlagData* FlagData;
-    /* 0x4C */ cGridMesh* GridMesh;
-    /* 0x50 */ t3Vector Unknown50[16]; // the grid's vertices
-    /* 0x110 */ t2Vector Unknown110[16]; // the grid's texture coordinates
-    /* 0x190 */ t3Vector Unknown190; // the scale it is drawn with
+    /* 0x4C */ tFenceMesh* GridMesh;
+    // Three arrays of 16, as in cFenceNode: the types are a guess by size until func_0012AE78 and func_0012AFE0 are done.
+    /* 0x50 */ t3Vector Unknown50[16];
+    /* 0x110 */ t3Vector Unknown110[16];
+    /* 0x1D0 */ t2Vector Unknown1D0[16];
 };
 
 // A cracked node's saved state, written to the replay as one block. Size 0x14.

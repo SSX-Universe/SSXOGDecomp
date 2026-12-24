@@ -528,6 +528,7 @@ textExtent__C5cFontPCcP5tRectf = 0x001A0840; // type:func tricky
 text__5cFontiiPCc = 0x001A0FC0; // type:func tricky
 func_001BE110__14cUnknown295E90PC8t4VectorT1 = 0x001BE110; // type:func tricky
 func_001BE6D8__14cUnknown295E90P14tUVScrollModelP14tWorldMaterialPC15tInstanceRecordPC8t4MatrixiPC8t2Vector = 0x001BE6D8; // type:func tricky
+func_001BFED8__14cUnknownGame34P10tFenceMesh = 0x001BFED8; // type:func tricky
 func_001C5048__14cUnknown2913B0ii = 0x001C5048; // type:func
 func_001C5148__14cUnknown2913B0ii = 0x001C5148; // type:func
 func_001C5238__14cUnknown2913B0iifi = 0x001C5238; // type:func
