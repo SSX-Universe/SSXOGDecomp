@@ -143,7 +143,7 @@ void cAirMotion::resolve()
         Unknown470.sphMask = 0xFFFFFFFF;
     } else {
         Unknown57B0.func_00123F00();
-        Unknown5AE0->cLandNormalControl::func_001049A0(closing);
+        Unknown5AE0->cLandNormalControl::func_001398A0(closing);
         // The factor is 0xBA3CBE63, one step from -0.00072 (-1 over 50 km/h in cm/s), which gives 0xBA3CBE62.
         func_0011A7A0(closing * -0.00072000007f);
         if (Unknown46C0.func_0015EEC0(1) == 0x1A) {

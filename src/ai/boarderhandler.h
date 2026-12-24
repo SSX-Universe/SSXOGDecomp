@@ -471,7 +471,7 @@ public:
     void update(const tControlCmd& cmd);
     void writeToReplayFrame(cBxReplayFrame* frame);
     void readFromReplayFrame(cBxReplayFrame* frame);
-    void func_001049A0(float speed);
+    void func_001398A0(float speed); // SSX Tricky's func_001049A0
 };
 
 // 0x700 (control state 13). Size 0x10.

@@ -5,6 +5,7 @@
 #include "ui/overlaycolours.h"
 #include "bx/bxutil.h"
 #include "bxassert.h"
+#include "ai/riderplayer.h"
 
 #if 0 // SSX Tricky's source: does not compile against this game's headers yet
 // SSX Tricky's func_00102800__12cSpinControl (_Unknown/tu_00102800): no function of this game is paired with it
@@ -163,13 +164,11 @@ t3Vector func_00102F80(const t3Vector& v, float scale)
 
 INCLUDE_ASM("_Unknown/tu_001388D0", gainFocus__14cCruiseControli);
 #ifdef SKIP_ASM
-// 66.2%: 3 rows differ only in constants or offsets, 2 rows differ in code; the control classes and the rider in
-//   src/ai/ still have SSX Tricky's layout.
 void cCruiseControl::gainFocus(int previous)
 {
+    cCruiseControlState::Unknown08 = 0.0f;
     Unknown1DC = 0;
     Unknown0C = 0.0f;
-    cCruiseControlState::Unknown08 = 0.0f;
 }
 #endif
 
@@ -374,55 +373,52 @@ void cCruiseControl::readFromReplayFrame(cBxReplayFrame* frame)
 #endif
 
 INCLUDE_ASM("_Unknown/tu_001388D0", readFromReplayFrame__14cCruiseControlP14cBxReplayFrame);
+#ifdef SKIP_ASM
+void cCruiseControl::readFromReplayFrame(cBxReplayFrame* frame)
+{
+    frame->read(reinterpret_cast<char*>(static_cast<cCruiseControlState*>(this)), sizeof(cCruiseControlState));
+    ASSERT(cCruiseControlState::StateSize == sizeof(cCruiseControlState));
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001388D0", gainFocus__19cChangeFakieControli);
 #ifdef SKIP_ASM
-// 67.6%: 5 rows differ only in constants or offsets, 16 rows differ in registers, 7 rows differ in symbols, 24
-//   rows differ in code (352 bytes for 296); the control classes and the rider in src/ai/ still have SSX Tricky's layout.
 void cChangeFakieControl::gainFocus(int previous)
 {
     Unknown1B4 ^= 1;
-    func_00128E90(Unknown1A0, 3.1415927f);
-    Unknown46C0.func_0015EEF8(3.1415927f);
-    cBoarder* rider = this;
-    int isFakie = rider->Unknown1B4;
-    float heading = isFakie ? 3.1415927f : 0.0f;
-    cAIUnknown46C0* animation = &rider->Unknown46C0;
-    animation->setHeadingOffset(heading);
-    rider->Unknown214.X = -rider->Unknown214.X;
-    rider->Unknown244.X = -rider->Unknown244.X;
-    rider->Unknown268.RateSlide(0.0f, 2.0f);
-    if (rider->Unknown420 == 2) {
-        if (isFakie != rider->Unknown464->Unknown40) {
-            animation->func_001514E0(0x200, 0, 5);
+    func_001129E8(this, Unknown1A0, 3.1415927f);
+    reinterpret_cast<cUnknown151980*>(Unknown6CF4)->setHeadingOffset(Unknown1B4 ? 3.1415927f : 0.0f);
+    cUnknown151980* player = reinterpret_cast<cUnknown151980*>(Unknown6CF4);
+    if (Unknown420 == 2) {
+        if (Unknown1B4 != reinterpret_cast<tRiderEntryView*>(Unknown464)->Unknown28) {
+            func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x35, 0, 5);
         } else {
-            animation->func_001514E0(0x1FF, 0, 5);
+            func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x34, 0, 5);
         }
     } else {
-        animation->Unknown014 = isFakie;
-        animation->func_001514E0(0x200, 0, 5);
+        player->Unknown0C = Unknown1B4 != 0;
+        func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x35, 0, 5);
     }
 }
 #endif
 
 INCLUDE_ASM("_Unknown/tu_001388D0", update__19cChangeFakieControlRC11tControlCmd);
 #ifdef SKIP_ASM
-// 84.2%: 5 rows differ only in constants or offsets, 6 rows differ in registers, 7 rows differ in symbols, 13 rows
-//   differ in code (312 bytes for 320); the control classes and the rider in src/ai/ still have SSX Tricky's layout.
 void cChangeFakieControl::update(const tControlCmd& cmd)
 {
-    int id = Unknown46C0.func_001512F0(0);
-    if (id == 0x202) {
+    int anim = reinterpret_cast<cUnknown151980*>(Unknown6CF4)->Unknown08;
+    if (anim == 0x37) {
         func_0010B330(5);
-    } else if (id == 0x1FF || id == 0x221) {
-        if (cmd.CruiseCmd.Unknown2) {
+    } else if (anim == 0x34 || anim == 0x50) {
+        if (cmd.CruiseCmd.Unknown2 || cmd.CruiseCmd.Unknown3) {
+            Unknown5AE0->setUnknown08(cmd.CruiseCmd.getUnknown3());
             func_0010B330(0xE);
         } else {
             func_0010B330(3);
         }
     }
-    func_00126948(cmd.CruiseCmd.getUnknown5());
-    func_00126C00(cmd.CruiseCmd.getUnknown11());
+    func_001110F0(this, cmd.CruiseCmd.getUnknown5());
+    func_001112F8(this, cmd.CruiseCmd.getUnknown11());
     if (cmd.CruiseCmd.Reset || !Unknown290) {
         Unknown304 = !cmd.CruiseCmd.Reset;
         func_00107070(101.46069f);
@@ -432,41 +428,34 @@ void cChangeFakieControl::update(const tControlCmd& cmd)
 
 INCLUDE_ASM("_Unknown/tu_001388D0", loseFocus__19cChangeFakieControli);
 #ifdef SKIP_ASM
-// 58.9%: 1 row differs only in constants or offsets, 2 rows differ in registers, 4 rows differ in code (24 bytes
-//   for 40); the control classes and the rider in src/ai/ still have SSX Tricky's layout.
 void cChangeFakieControl::loseFocus(int next)
 {
-    cBoarder* rider = this;
-    rider->Unknown1FC.clear();
+    Unknown214.clear();
+    Unknown1FC.clear();
 }
-#endif
-
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// SSX Tricky's gainFocus__12cBumpControli (_Unknown/tu_00102FB0): no function of this game is paired with it
-#ifdef SKIP_ASM
-void cBumpControl::gainFocus(int previous)
-{
-    Unknown268.RateSlide(0.0f, 2.0f);
-}
-#endif
 #endif
 
 INCLUDE_ASM("_Unknown/tu_001388D0", gainFocus__12cBumpControli);
+#ifdef SKIP_ASM
+void cBumpControl::gainFocus(int previous)
+{
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001388D0", update__12cBumpControlRC11tControlCmd);
 #ifdef SKIP_ASM
-// 44.0%: 6 rows differ only in constants or offsets, 10 rows differ in registers, 9 rows differ in symbols, 51
-//   rows differ in code (464 bytes for 368); the control classes and the rider in src/ai/ still have SSX Tricky's layout.
+// 98.7%: the two registers of the clip table index are the other way round.
 void cBumpControl::update(const tControlCmd& cmd)
 {
-    func_00126948(cmd.CruiseCmd.getUnknown5());
-    func_00126B38(0.0f, cmd.CruiseCmd.getUnknown17());
-    func_00127918(cmd.CruiseCmd.getUnknown23(), cmd.CruiseCmd.getUnknown25());
-    if (Unknown46C0.func_0015EEC0(0) == 1) {
-        float angle = cBumpControlState::Unknown08 * Unknown46C0.func_0015FE70(0);
-        func_00128E90(Unknown1A0, Unknown0C - angle);
+    func_001110F0(this, cmd.CruiseCmd.getUnknown5());
+    func_00111248(this, 0.0f, cmd.CruiseCmd.getUnknown17());
+    cUnknown151980* player = reinterpret_cast<cUnknown151980*>(Unknown6CF4);
+    if ((D_002AC2C0 + player->Unknown08)->isTurn()) {
+        float angle = cBumpControlState::Unknown08 * player->func_00150E78();
+        func_001129E8(this, Unknown1A0, Unknown0C - angle);
         Unknown0C = angle;
-    } else if (cmd.CruiseCmd.Unknown2) {
+    } else if (cmd.CruiseCmd.Unknown2 || cmd.CruiseCmd.Unknown3) {
+        Unknown5AE0->setUnknown08(cmd.CruiseCmd.getUnknown3());
         func_0010B330(0xE);
     } else {
         func_0010B330(3);
@@ -480,13 +469,11 @@ void cBumpControl::update(const tControlCmd& cmd)
 
 INCLUDE_ASM("_Unknown/tu_001388D0", loseFocus__12cBumpControli);
 #ifdef SKIP_ASM
-// 73.9%: 2 rows differ only in constants or offsets, 3 rows differ in registers, 4 rows differ in code (48 bytes
-//   for 64); the control classes and the rider in src/ai/ still have SSX Tricky's layout.
 void cBumpControl::loseFocus(int next)
 {
-    cBoarder* rider = this;
-    rider->Unknown208.clear();
-    rider->Unknown1FC.clear();
+    Unknown214.clear();
+    Unknown208.clear();
+    Unknown1FC.clear();
     cBumpControlState::Unknown08 = 0.0f;
     Unknown0C = 0.0f;
 }
@@ -515,39 +502,51 @@ void cBumpControl::readFromReplayFrame(cBxReplayFrame* frame)
 #endif
 
 INCLUDE_ASM("_Unknown/tu_001388D0", readFromReplayFrame__12cBumpControlP14cBxReplayFrame);
+#ifdef SKIP_ASM
+void cBumpControl::readFromReplayFrame(cBxReplayFrame* frame)
+{
+    frame->read(reinterpret_cast<char*>(static_cast<cBumpControlState*>(this)), sizeof(cBumpControlState));
+    ASSERT(cBumpControlState::StateSize == sizeof(cBumpControlState));
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001388D0", update__19cFakieCruiseControlRC11tControlCmd);
 #ifdef SKIP_ASM
-// 65.9%: 12 rows differ only in constants or offsets, 22 rows differ in registers, 9 rows differ in symbols, 57
-//   rows differ in code (604 bytes for 648); the control classes and the rider in src/ai/ still have SSX Tricky's layout.
-// 96.8%, see doc/problematic_functions.md
 void cFakieCruiseControl::update(const tControlCmd& cmd)
 {
-    int id = Unknown46C0.func_001512F0(0);
-    if (id == 0x203 || id == 0x204) {
-        Unknown150 *= 0.99f;
-    } else if (id == 0x202) {
+    cUnknown151980* player = reinterpret_cast<cUnknown151980*>(Unknown6CF4);
+    int anim = player->Unknown08;
+    if (anim == 0x38 || anim == 0x39) {
+        Unknown150 *= 0.98f;
+        Unknown160 *= 0.98f;
+    } else if (anim == 0x37) {
         float turn = cmd.CruiseCmd.getUnknown5();
         if (Unknown418 >= 0) {
             turn = 1.0f;
         }
         if (EA::Math::fAbs(turn) > 0.5f || Unknown180 * Unknown150 < 0.0f) {
-            Unknown1B4 ^= 1;
-            Unknown46C0.setHeadingOffset(Unknown1B4 ? 3.1415927f : 0.0f);
-            Unknown46C0.setUnknown014(Unknown1B4);
-            if (Unknown464->Unknown40) {
+            if (Unknown1B4) {
+                Unknown1B4 = 0;
+                player->setHeadingOffset(0.0f);
+                player->Unknown0C = 0;
+            } else {
+                Unknown1B4 = 1;
+                player->setHeadingOffset(3.1415927f);
+                player->Unknown0C = 1;
+            }
+            if (reinterpret_cast<tRiderEntryView*>(Unknown464)->Unknown28) {
                 turn = -turn;
             }
             if (turn > 0.5f) {
-                Unknown46C0.func_001514E0(0x203, 0, 5);
+                func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x38, 0, 5);
             } else if (turn < -0.5f) {
-                Unknown46C0.func_001514E0(0x204, 0, 5);
+                func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x39, 0, 5);
             } else {
-                func_00128E90(Unknown1A0, 3.1415927f);
-                Unknown46C0.func_001514E0(0x201, 0, 5);
+                func_001129E8(this, Unknown1A0, 3.1415927f);
+                func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x36, 0, 5);
             }
         }
-    } else if (id == 0x1FF || id == 0x221) {
+    } else if (anim == 0x34 || anim == 0x50) {
         func_0010B330(3);
     }
     if (cmd.CruiseCmd.Reset || !Unknown290) {
@@ -559,28 +558,24 @@ void cFakieCruiseControl::update(const tControlCmd& cmd)
 
 INCLUDE_ASM("_Unknown/tu_001388D0", loseFocus__19cFakieCruiseControli);
 #ifdef SKIP_ASM
-// 70.2%: 2 rows differ only in constants or offsets, 3 rows differ in registers, 4 rows differ in code (40 bytes
-//   for 56); the control classes and the rider in src/ai/ still have SSX Tricky's layout.
 void cFakieCruiseControl::loseFocus(int next)
 {
-    cBoarder* rider = this;
-    rider->Unknown1FC.clear();
-    rider->Unknown208.clear();
+    Unknown214.clear();
+    Unknown1FC.clear();
+    Unknown208.clear();
 }
 #endif
 
 INCLUDE_ASM("_Unknown/tu_001388D0", update__12cJumpControlRC11tControlCmd);
 #ifdef SKIP_ASM
-// 99.4%: 1 row differs only in constants or offsets, 7 rows differ in symbols; the control classes and the rider in
-//   src/ai/ still have SSX Tricky's layout.
 void cJumpControl::update(const tControlCmd& cmd)
 {
     if (Unknown208.X == 0.0f) {
-        func_001284E0(630.8786f);
+        func_00112008(this, 630.8786f);
         func_0010B340(1);
-        func_00126E30();
+        func_00111500(this);
     } else {
-        func_00126948(0.0f);
+        func_001110F0(this, 0.0f);
     }
     if (cmd.CruiseCmd.Reset || !Unknown290) {
         Unknown304 = !cmd.CruiseCmd.Reset;
@@ -605,40 +600,44 @@ void cLandHardControl::gainFocus(int previous)
 
 INCLUDE_ASM("_Unknown/tu_001388D0", loseFocus__16cLandHardControli);
 #ifdef SKIP_ASM
-// 96.1%: 8 rows differ only in constants or offsets, 1 row differs in code (108 bytes for 112); the control classes
-//   and the rider in src/ai/ still have SSX Tricky's layout.
+// 96%: retail calls the virtual at vtable offset 0x88 (boarder.h has func_0010DB80 at 0x98) with no argument.
 void cLandHardControl::loseFocus(int next)
 {
     func_0010DB80();
-    cBoarder* rider = this;
-    rider->Unknown208.clear();
-    rider->Unknown1FC.clear();
-    rider->Unknown268.clear();
+    Unknown214.clear();
+    Unknown208.clear();
+    Unknown1FC.clear();
 }
 #endif
 
 INCLUDE_ASM("_Unknown/tu_001388D0", update__16cLandHardControlRC11tControlCmd);
 #ifdef SKIP_ASM
-// 68.5%: 14 rows differ only in constants or offsets, 25 rows differ in registers, 8 rows differ in symbols, 39
-//   rows differ in code (404 bytes for 512); the control classes and the rider in src/ai/ still have SSX Tricky's layout.
 void cLandHardControl::update(const tControlCmd& cmd)
 {
-    int id = Unknown46C0.func_001512F0(0);
-    if (id == 0x1FF) {
-        if (cmd.CruiseCmd.Unknown2) {
+    cUnknown151980* player = reinterpret_cast<cUnknown151980*>(Unknown6CF4);
+    int anim = player->Unknown08;
+    if (anim == 0x34) {
+        if (cmd.CruiseCmd.Unknown2 || cmd.CruiseCmd.Unknown3) {
+            Unknown5AE0->setUnknown08(cmd.CruiseCmd.getUnknown3());
             func_0010B330(0xE);
         } else {
             func_0010B330(3);
         }
-    } else if (id == 0x202) {
+    } else if (anim == 0x37) {
         func_0010B330(5);
+    } else if (player->func_00150F10()) {
+        if (anim == 0x6F) {
+            func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x37, 0, 5);
+        } else {
+            func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x34, 0, 5);
+        }
     }
     if (Unknown150 * Unknown180 < 0.0f) {
-        func_00126948(-cmd.CruiseCmd.getUnknown5());
+        func_001110F0(this, -cmd.CruiseCmd.getUnknown5());
     } else {
-        func_00126948(cmd.CruiseCmd.getUnknown5());
+        func_001110F0(this, cmd.CruiseCmd.getUnknown5());
     }
-    func_00126B38(0.0f, cmd.CruiseCmd.getUnknown17());
+    func_00111248(this, 0.0f, cmd.CruiseCmd.getUnknown17());
     if (cmd.CruiseCmd.Reset || !Unknown290) {
         Unknown304 = !cmd.CruiseCmd.Reset;
         func_00107070(101.46069f);
@@ -647,7 +646,7 @@ void cLandHardControl::update(const tControlCmd& cmd)
 #endif
 
 INCLUDE_ASM("_Unknown/tu_001388D0", func_001398A0__18cLandNormalControlf);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+#ifdef SKIP_ASM
 void cLandNormalControl::func_001398A0(float speed)
 {
     speed *= -0.00045000002f;
@@ -658,42 +657,40 @@ void cLandNormalControl::func_001398A0(float speed)
 
 INCLUDE_ASM("_Unknown/tu_001388D0", gainFocus__18cLandNormalControli);
 #ifdef SKIP_ASM
-// 0.0%: 9 rows differ only in constants or offsets, 23 rows differ in registers, 4 rows differ in symbols, 177
-//   rows differ in code (1084 bytes for 528); the control classes and the rider in src/ai/ still have SSX Tricky's layout.
 void cLandNormalControl::gainFocus(int previous)
 {
     if (cLandNormalControlState::Unknown08 > 0.25f) {
-        Unknown46C0.setGraftingMask(Unknown79C.getMask(Unknown79C.Unknown3D3C[0], 3) |
-            Unknown79C.getMask(Unknown79C.Unknown3D3C[0], 4) | Unknown79C.getMask(Unknown79C.Unknown3D3C[0], 9) |
-            Unknown79C.getMask(Unknown79C.Unknown3D3C[0], 10) | Unknown79C.getMask(Unknown79C.Unknown3D3C[0], 11) |
-            Unknown79C.getMask(Unknown79C.Unknown3D3C[0], 12) | Unknown79C.getMask(Unknown79C.Unknown3D3C[0], 5) |
-            Unknown79C.getMask(Unknown79C.Unknown3D3C[0], 6) | Unknown79C.getMask(Unknown79C.Unknown3D3C[0], 7) |
-            Unknown79C.getMask(Unknown79C.Unknown3D3C[0], 8) | Unknown79C.getMask(Unknown79C.Unknown3D3C[0], 1) |
-            Unknown79C.getMask(Unknown79C.Unknown3D3C[0], 2));
-        t4Vector direction = !Unknown150;
-        direction = !(direction - direction * Unknown1A0 * Unknown1A0);
+        // The word at 0x170 (boarderstate.h has it as the float Unknown1E0) holds an enum.
+        if (*reinterpret_cast<eRiderUnknown170*>(&Unknown1E0) != 0) {
+            cUnknown151980* player = reinterpret_cast<cUnknown151980*>(Unknown6CF4);
+            player->Unknown08 = func_001486C8(player->Unknown20);
+        }
+        unsigned int mask = 0x1FFE;
+        *reinterpret_cast<eRiderUnknown170*>(&Unknown1E0) = kRiderUnknown170_7;
+        reinterpret_cast<cUnknown151980*>(Unknown6CF4)->Unknown14 = mask;
+        t4Vector direction = Unknown150 * (1.0f / Unknown160);
+        direction = !(direction - Unknown1A0 * (direction * Unknown1A0));
         if (EA::Math::fAbs(Unknown180 * direction) > 0.866f) {
-            Unknown46C0.func_001514E0(0x20C, 0, 5);
+            func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x3F, 0, 5);
         } else {
             float side = Unknown190 * direction;
             if (Unknown1B4) {
                 side = -side;
             }
             if (side > 0.0f) {
-                Unknown46C0.func_001514E0(0x20D, 0, 5);
+                func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x40, 0, 5);
             } else {
-                Unknown46C0.func_001514E0(0x20E, 0, 5);
+                func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x41, 0, 5);
             }
         }
-        Unknown46C0.clearGraftingMask();
+        reinterpret_cast<cUnknown151980*>(Unknown6CF4)->Unknown14 = 0xFFFFFFFF;
     }
 }
 #endif
 
 INCLUDE_ASM("_Unknown/tu_001388D0", loseFocus__18cLandNormalControli);
 #ifdef SKIP_ASM
-// 91.5%: 2 rows differ only in constants or offsets, 1 row differs in code (44 bytes for 48); the control classes
-//   and the rider in src/ai/ still have SSX Tricky's layout.
+// 91%: retail calls the virtual at vtable offset 0x88 (boarder.h has func_0010DB80 at 0x98) with no argument.
 void cLandNormalControl::loseFocus(int next)
 {
     func_0010DB80();
@@ -702,22 +699,21 @@ void cLandNormalControl::loseFocus(int next)
 
 INCLUDE_ASM("_Unknown/tu_001388D0", update__18cLandNormalControlRC11tControlCmd);
 #ifdef SKIP_ASM
-// 93.3%: 5 rows differ only in constants or offsets, 2 rows differ in registers, 6 rows differ in symbols, 8 rows
-//   differ in code (432 bytes for 456); the control classes and the rider in src/ai/ still have SSX Tricky's layout.
 void cLandNormalControl::update(const tControlCmd& cmd)
 {
     if (cLandNormalControlState::Unknown08 <= Unknown208.X) {
-        if (cmd.CruiseCmd.Unknown2) {
+        if (cmd.CruiseCmd.Unknown2 || cmd.CruiseCmd.Unknown3) {
+            Unknown5AE0->setUnknown08(cmd.CruiseCmd.getUnknown3());
             func_0010B330(0xE);
         } else {
             func_0010B330(3);
         }
     }
-    if (!cmd.CruiseCmd.Unknown2) {
+    if (!(cmd.CruiseCmd.Unknown2 || cmd.CruiseCmd.Unknown3)) {
         if (Unknown150 * Unknown180 < 0.0f) {
-            func_00126948(-cmd.CruiseCmd.getUnknown5());
+            func_001110F0(this, -cmd.CruiseCmd.getUnknown5());
         } else {
-            func_00126948(cmd.CruiseCmd.getUnknown5());
+            func_001110F0(this, cmd.CruiseCmd.getUnknown5());
         }
     }
     if (Unknown1FC.X == 0.0f) {
@@ -754,20 +750,25 @@ void cLandNormalControl::readFromReplayFrame(cBxReplayFrame* frame)
 #endif
 
 INCLUDE_ASM("_Unknown/tu_001388D0", readFromReplayFrame__18cLandNormalControlP14cBxReplayFrame);
+#ifdef SKIP_ASM
+void cLandNormalControl::readFromReplayFrame(cBxReplayFrame* frame)
+{
+    frame->read(reinterpret_cast<char*>(static_cast<cLandNormalControlState*>(this)), sizeof(cLandNormalControlState));
+    ASSERT(cLandNormalControlState::StateSize == sizeof(cLandNormalControlState));
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001388D0", gainFocus__15cPrewindControli);
 #ifdef SKIP_ASM
-// 58.4%: 6 rows differ only in constants or offsets, 8 rows differ in registers, 3 rows differ in symbols, 13 rows
-//   differ in code (112 bytes for 128); the control classes and the rider in src/ai/ still have SSX Tricky's layout.
 void cPrewindControl::gainFocus(int previous)
 {
-    cBoarder* rider = this;
-    rider->Unknown214.RateSlide(0.0f, 6.6666665f);
-    rider->Unknown268.RateSlide(0.0f, 6.6666665f);
-    rider->Unknown1FC.RateSlide(0.0f, 6.6666665f);
-    rider->Unknown46C0.func_0015F050();
-    Unknown46C0.func_001514E0(0x217, 0, 5);
-    cPrewindControlState::Unknown08 = 0;
+    Unknown214.RateSlide(0.0f, 6.6666665f);
+    Unknown1FC.clear();
+    cUnknown151980* player = reinterpret_cast<cUnknown151980*>(Unknown6CF4);
+    player->Unknown08 = func_001486C8(player->Unknown20);
+    *reinterpret_cast<eRiderUnknown170*>(&Unknown1E0) = kRiderUnknown170_0;
+    func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x46, 0, 5);
+    cPrewindControlState::Unknown0C = 0;
 }
 #endif
 

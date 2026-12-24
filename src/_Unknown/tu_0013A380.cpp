@@ -7,18 +7,8 @@
 #include "main/game.h"
 #include "ui/overlaycolours.h"
 #include "bxassert.h"
+#include "ai/riderplayer.h"
 
-// The animation player at 0x6CF4 of the rider (_Unknown/tu_001493F0).
-class cUnknown151980 {
-public:
-    int func_00150F10();
-
-    /* 0x00 */ int Unknown00;
-    /* 0x04 */ int Unknown04;
-    /* 0x08 */ int Unknown08; // the clip's id
-};
-
-void func_0014CD18(int player, int anim, int arg, int layer);
 // The camera's function that starts a script by name (cBxCamera's; camera/ has it unnamed).
 extern "C" void func_0015DA00(cBxCamera* camera, const char* name);
 
