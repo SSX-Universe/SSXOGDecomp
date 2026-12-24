@@ -4,7 +4,7 @@
 #include "snd_internal.h"
 #include "string.h"
 
-// The sound library's software mixer (snd/mix). This game's version mixes in floating point.
+// The sound library's software mixer (snd/mix): 32-bit mix buffers, gains in floating point.
 
 // A filter in a voice's chain; the unpacker, the resampler and the effects all start with one. Lower priorities come
 // first.
@@ -58,7 +58,7 @@ struct UNPACKINITPARAMS {
     /* 0x20 */ int (*unpackgetframe)(void* state); // filled in by the unpacker
 };
 
-typedef void (*SNDMIXFN)(int frames, const short* src, float* dest, float gain);
+typedef void (*SNDMIXFN)(int frames, const short* src, int* dest, float gain);
 
 struct SNDMIXSTATE {
     /* 0x000 */ MIXCONFIG mc;
@@ -71,7 +71,7 @@ struct SNDMIXSTATE {
     /* 0x0DC */ void* punalignedtempbuf[2];
     /* 0x0E4 */ short* ptempbuf[2];
     /* 0x0EC */ void* punalignedmixbuf[4];
-    /* 0x0FC */ float* pmixbuf[4];
+    /* 0x0FC */ int* pmixbuf[4]; // samples with 7 bits below the point
     /* 0x10C */ char Unknown10C[0x60];
     /* 0x16C */ SNDMIXVOICE* smv;
     /* 0x170 */ SNDMIXFN mix;
@@ -81,7 +81,7 @@ extern SNDMIXSTATE D_002A1B30;
 
 // The software effect's send buffer: 256 frames of floats, then how many slices it has gone without input.
 struct SNDFXSEND {
-    /* 0x000 */ float bus[3][256];
+    /* 0x000 */ int bus[3][256];
     /* 0xC00 */ volatile int idle;
 };
 
@@ -102,7 +102,7 @@ void SFILTER_remove(SFILTERNODE** head, SFILTERNODE* node);
 void func_002300E8(void);
 void func_00230130(void);
 void func_00230240(void);
-void func_00232B64(int frames, const float* src, short* dest);
+void func_00232B64(int frames, const int* src, short* dest);
 void func_00232BE8(SFILTERNODE* node);
 void func_00232C08(SFILTERNODE* node, float cutoff);
 void func_00232F68(SFILTERNODE* node);
@@ -111,7 +111,7 @@ void func_00233260(SFILTERNODE* node);
 void func_00233270(SFILTERNODE* node, int level);
 void func_00233790(SFILTERNODE* node, int cpu, int highquality);
 void func_00233800(SFILTERNODE* node, int pitch);
-void func_00233820(int frames, const short* src, float* dest, float gain);
+void func_00233820(int frames, const short* src, int* dest, float gain);
 }
 
 #endif /* SND_MIX_H */

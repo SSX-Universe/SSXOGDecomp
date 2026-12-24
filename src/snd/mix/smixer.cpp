@@ -15,8 +15,8 @@ extern int D_002A3348[3];         // the delay lines of each stage
 extern SNDFXDELAY D_002A31B8[];
 
 extern "C" {
-void func_00233CC8(SNDFXDELAY* delay, int frames, const float* src, float* dest);
-void func_00233EF8(int frames, const float* src, float* dest); // adds
+void func_00233CC8(SNDFXDELAY* delay, int frames, const int* src, int* dest);
+void func_00233EF8(int frames, const int* src, int* dest); // adds
 }
 #endif
 
@@ -76,7 +76,7 @@ extern "C" void MIX_create(MIXCONFIG* pmc)
     }
     for (i = 0; i < D_002A1B30.mc.numoutputs; i++) {
         D_002A1B30.punalignedmixbuf[i] = SNDMEMI_allocz(0x440);
-        D_002A1B30.pmixbuf[i] = static_cast<float*>(D_002A1B30.punalignedmixbuf[i]);
+        D_002A1B30.pmixbuf[i] = static_cast<int*>(D_002A1B30.punalignedmixbuf[i]);
         while (reinterpret_cast<unsigned int>(D_002A1B30.pmixbuf[i]) & 0x3F) {
             D_002A1B30.pmixbuf[i]++;
         }
@@ -365,8 +365,8 @@ INCLUDE_ASM("snd/mix/smixer", func_0022F9E0);
 // without input it does nothing.
 extern "C" void func_0022F9E0(int frames)
 {
-    float* src = D_002A1CC0.bus[0];
-    float* dest = D_002A1CC0.bus[0];
+    int* src = D_002A1CC0.bus[0];
+    int* dest = D_002A1CC0.bus[0];
     int stage;
     int i;
     int line = 0;

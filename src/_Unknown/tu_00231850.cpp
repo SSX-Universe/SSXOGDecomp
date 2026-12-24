@@ -1,9 +1,251 @@
 #include "common.h"
 
+#ifdef SKIP_ASM
+#include "snd_unpack.h"
+
+// The MicroTalk speech decoder.
+
+// The decoder's state: the bit reader, the stream's settings, the filter and the last frames.
+struct UTALKSTATE {
+    /* 0x000 */ const unsigned char* dataptr;
+    /* 0x004 */ unsigned int shiftreg;
+    /* 0x008 */ int bitcount;
+    /* 0x00C */ int voicingthreshold;
+    /* 0x010 */ float stepval[64]; // the fixed-gain table
+    /* 0x110 */ float coeff[12];   // the reflection coefficients
+    /* 0x140 */ float output[12];  // the synthesis filter's history
+    /* 0x170 */ float history[324];
+    /* 0x680 */ float data[432]; // the decoded frame
+};
+
+struct DECODETABLEENTRY {
+    /* 0x0 */ int next;    // the table the next code is looked up in
+    /* 0x4 */ int bits;    // the bits the code used
+    /* 0x8 */ float value; // the sample it stands for
+};
+
+extern unsigned int D_002A2D30[9];      // the bit masks by count
+extern float D_002A2D58[64];            // the reflection coefficient values
+extern unsigned char D_002A2E58[2][256]; // the code for the next 8 bits, by table
+extern DECODETABLEENTRY D_002A3058[29];
+
+extern "C" {
+void func_00231850(UTALKSTATE* state, int voiced, float* sample, int stride);
+void func_00231BC8(const float* ref, float* lpc);
+void func_00232660(int count, const float* lpc, float* history, float* data);
+}
+
+// Reads count bits, refilling a byte when fewer than 8 are left.
+static inline unsigned int getbits(UTALKSTATE* state, int count)
+{
+    unsigned int result = state->shiftreg & D_002A2D30[count];
+
+    state->shiftreg >>= count;
+    state->bitcount -= count;
+    if (state->bitcount < 8) {
+        state->shiftreg |= *state->dataptr++ << state->bitcount;
+        state->bitcount += 8;
+    }
+    return result;
+}
+
+static inline void discardbits(UTALKSTATE* state, int count)
+{
+    state->shiftreg >>= count;
+    state->bitcount -= count;
+    if (state->bitcount < 8) {
+        state->shiftreg |= *state->dataptr++ << state->bitcount;
+        state->bitcount += 8;
+    }
+}
+
+// A symmetric six-tap smoothing filter run in place over every other sample (54 outputs).
+static inline void interpolate(float* sample)
+{
+    for (int i = 0x6A; i >= 0; i -= 2) {
+        sample[0] = (sample[-1] + sample[1]) * 0.597385943f + (sample[-3] + sample[3]) * -0.114591561f +
+                    (sample[-5] + sample[5]) * 0.0180326793f;
+        sample += 2;
+    }
+}
+#endif
+
 INCLUDE_ASM("_Unknown/tu_00231850", func_00231850);
+#ifdef SKIP_ASM
+// Decodes one subframe's excitation, 108 samples or every other one of them. Voiced frames use the variable-length
+// code: symbols 4 and up are values, 2-3 a run of zeros, 0-1 an escape. Unvoiced frames use 2-bit codes.
+extern "C" void func_00231850(UTALKSTATE* state, int voiced, float* sample, int stride)
+{
+    int table;
+    int index;
+    int code;
+    int run;
+    int i;
+
+    if (voiced != 0) {
+        table = 0;
+        index = 0;
+        do {
+            code = D_002A2E58[table][state->shiftreg & 0xFF];
+            table = D_002A3058[code].next;
+            discardbits(state, D_002A3058[code].bits);
+            if (code >= 4) {
+                sample[index] = D_002A3058[code].value;
+                index += stride;
+            } else if (code >= 2) {
+                run = getbits(state, 6) + 7;
+                if (index + run * stride > 108) {
+                    run = (108 - index) / stride;
+                }
+                for (i = 0; i < run; i++) {
+                    sample[index] = 0.0f;
+                    index += stride;
+                }
+            } else {
+                i = 7;
+                while (getbits(state, 1) == 1) {
+                    i++;
+                }
+                if (getbits(state, 1) == 1) {
+                    sample[index] = static_cast<float>(i);
+                } else {
+                    sample[index] = static_cast<float>(-i);
+                }
+                index += stride;
+            }
+        } while (index < 108);
+    } else {
+        for (i = 0; i < 108; i += stride) {
+            index = state->shiftreg & 3;
+            if (index == 1) {
+                sample[i] = -2.0f;
+                discardbits(state, 2);
+            } else if (index == 3) {
+                sample[i] = 2.0f;
+                discardbits(state, 2);
+            } else {
+                sample[i] = 0.0f;
+                discardbits(state, 1);
+            }
+        }
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00231850", func_00231BC8);
+#ifdef SKIP_ASM
+// The 12 reflection coefficients into the synthesis filter's (lattice to direct form, through the impulse response).
+extern "C" void func_00231BC8(const float* ref, float* lpc)
+{
+    float u[12];
+    float y[12];
+    int i;
+    int j;
+    float s;
+
+    for (j = 10; j >= 0; j--) {
+        u[j + 1] = ref[j];
+    }
+    u[0] = 1.0f;
+    for (i = 0; i < 12; i++) {
+        s = -ref[11] * u[11];
+        for (j = 10; j >= 0; j--) {
+            s -= ref[j] * u[j];
+            u[j + 1] = ref[j] * s + u[j];
+        }
+        u[0] = s;
+        y[i] = s;
+        for (j = 0; j < i; j++) {
+            s -= lpc[j] * y[i - j - 1];
+        }
+        lpc[i] = s;
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00231850", func_00231CE0);
+#ifdef SKIP_ASM
+// Starts the decoder on new data: the bit reader, the voicing threshold, the fixed-gain table and a clear filter.
+extern "C" void func_00231CE0(const void* data, MUTDECODER* decoder)
+{
+    UTALKSTATE* state = reinterpret_cast<UTALKSTATE*>(decoder);
+    const unsigned char* bytes = static_cast<const unsigned char*>(data);
+    int i;
+
+    state->shiftreg = *bytes;
+    state->bitcount = 8;
+    state->dataptr = bytes + 1;
+    getbits(state, 1);
+    state->voicingthreshold = 0x20 - getbits(state, 4);
+    state->stepval[0] = static_cast<float>(getbits(state, 4) + 1) * 8.0f;
+    float step = static_cast<float>(getbits(state, 6)) * 0.001f + 1.04f;
+    for (i = 1; i < 64; i++) {
+        state->stepval[i] = state->stepval[i - 1] * step;
+    }
+    for (i = 0; i < 12; i++) {
+        state->coeff[i] = 0;
+        state->output[i] = 0;
+    }
+    for (i = 323; i >= 0; i--) {
+        state->history[i] = 0;
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00231850", func_00231EF8);
+#ifdef SKIP_ASM
+// Decodes one frame (432 samples) in 4 subframes.
+extern "C" void func_00231EF8(MUTDECODER* decoder, int flags)
+{
+    UTALKSTATE* state = reinterpret_cast<UTALKSTATE*>(decoder);
+    float sample[118];
+    float delta[12];
+    float lpc[12];
+    int i;
+    int j;
+
+    int first = getbits(state, 6);
+    delta[0] = (D_002A2D58[first] - state->coeff[0]) * 0.25f;
+    int voiced = first < state->voicingthreshold;
+    for (j = 1; j < 4; j++) {
+        delta[j] = (D_002A2D58[getbits(state, 6)] - state->coeff[j]) * 0.25f;
+    }
+    for (j = 4; j < 12; j++) {
+        delta[j] = (D_002A2D58[getbits(state, 5) + 16] - state->coeff[j]) * 0.25f;
+    }
+    for (i = 0; i < 4; i++) {
+        int offset = (i + 2) * 108 - getbits(state, 8);
+        float hgain = static_cast<float>(getbits(state, 4)) * 0.06666667f;
+        float sgain = state->stepval[getbits(state, 6)];
+        int imaging = getbits(state, 1);
+        int subwin = getbits(state, 1);
+
+        func_00231850(state, voiced, &sample[5 + imaging], 2);
+        if (subwin) {
+            for (j = 0; j < 108; j += 2) {
+                sample[j + 6 - imaging] = 0.0f;
+            }
+        } else {
+            for (j = 0; j < 5; j++) {
+                sample[j] = 0.0f;
+            }
+            for (j = 113; j < 118; j++) {
+                sample[j] = 0.0f;
+            }
+            interpolate(sample + 6 - imaging);
+            sgain *= 0.5;
+        }
+        for (j = 0; j < 108; j++) {
+            state->data[i * 108 + j] = hgain * state->history[offset + j] + sgain * sample[5 + j];
+        }
+    }
+    func_0022D7D0(state->history, &state->data[108], sizeof(state->history));
+    for (i = 0; i < 4; i++) {
+        for (j = 0; j < 12; j++) {
+            state->coeff[j] += delta[j];
+        }
+        func_00231BC8(state->coeff, lpc);
+        func_00232660(i < 3 ? 1 : 33, lpc, state->output, &state->data[i * 12]);
+    }
+}
+#endif
