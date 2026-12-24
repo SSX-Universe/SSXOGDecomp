@@ -220,7 +220,7 @@ void cAIUnknown3E0PartA320::func_001154D8()
 #endif
 
 INCLUDE_ASM("ai/boarderrender", func_001154F0__21cAIUnknown3E0PartA320R16tBoardSprayStripfRC8t4VectorT3T3fff);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+#ifdef SKIP_ASM
 // Shapes a strip as an arch of a jittered radius, leaning along the velocity.
 void cAIUnknown3E0PartA320::func_001154F0(tBoardSprayStrip& strip, float size, const t4Vector& velocity, const t4Vector& side, const t4Vector& up, float jitter, float alpha, float along)
 {
@@ -236,7 +236,7 @@ void cAIUnknown3E0PartA320::func_001154F0(tBoardSprayStrip& strip, float size, c
         float angle = (i * 2) * EA::Math::kPi / (strip.Unknown3B4 - 1.0f);
         float wave = fabsf(minradian(angle) / EA::Math::kPi) * 2.0f - 1.0f;
         float sine, cosine;
-        func_00250C10(angle, &sine, &cosine);
+        func_00218128(angle, &sine, &cosine);
         t4Vector offset = cosine * side + sine * up;
         float radius = (1.0f - jitter * wave) * scale * size;
         strip.Unknown000[i] = t4Vector(0.0f, 0.0f, 0.0f, 0.0f);
@@ -250,9 +250,8 @@ void cAIUnknown3E0PartA320::func_001154F0(tBoardSprayStrip& strip, float size, c
 #endif
 
 INCLUDE_ASM("ai/boarderrender", func_001157F0__21cAIUnknown3E0PartA320R16tBoardSprayStripfRC8t4VectorT3T3T3fff);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+#ifdef SKIP_ASM
 // Shapes a strip as a fan, tapering to its two ends.
-// Partial, 97.9% (doc/problematic_functions.md).
 void cAIUnknown3E0PartA320::func_001157F0(tBoardSprayStrip& strip, float size, const t4Vector& lean, const t4Vector& side,
                                           const t4Vector& up, const t4Vector& across, float width,
                                           float alpha, float along)
@@ -270,7 +269,7 @@ void cAIUnknown3E0PartA320::func_001157F0(tBoardSprayStrip& strip, float size, c
         float place = i / (strip.Unknown3B4 - 1.0f) * 2.0f - 1.0f; // from -1 to 1
         float square = place * place;
         float sine, cosine;
-        func_00250C10(place * spread, &sine, &cosine);
+        func_00218128(place * spread, &sine, &cosine);
         float taper = 1.0f - square * square;
         t4Vector offset = cosine * side + sine * up;
         float radius = scale * size * taper;
@@ -820,7 +819,8 @@ void cAIUnknown3E0PartB600::func_001183B0()
 #endif
 
 INCLUDE_ASM("ai/boarderrender", func_001183C0__21cAIUnknown3E0PartB600P8cBoarder);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+#ifdef SKIP_ASM
+// 95.1%: registers; retail reads the speed (Unknown160) once more than ours.
 // Ages the particles and, on powder, adds some along the board, more the faster the rider goes.
 void cAIUnknown3E0PartB600::func_001183C0(cBoarder* boarder)
 {
@@ -850,7 +850,7 @@ void cAIUnknown3E0PartB600::func_001183C0(cBoarder* boarder)
         (boarder->Unknown290 != 3 && boarder->Unknown290 != 4)) {
         return;
     }
-    float speed = ~boarder->Unknown150;
+    float speed = boarder->Unknown160;
     int count = static_cast<int>(speed / 1270.69507f + 0.5f);
     if (count <= 0) {
         count = 1;
@@ -937,18 +937,18 @@ void cAIUnknown3E0Part1C20::func_00118CF0()
 #endif
 
 INCLUDE_ASM("ai/boarderrender", func_00118D08__21cAIUnknown3E0Part1C20P8cBoarder);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+#ifdef SKIP_ASM
 // Descriptive name: the vector, pointing the other way when flip is set.
 static inline t4Vector flipped(const t4Vector& v, int flip)
 {
     if (flip) {
-        return -1.0f * v;
+        return -v;
     }
     return v;
 }
 
+// 88%: registers, spill slots and the order the flipped axis is made in.
 // Moves the trail's particles and adds to it while the rider carves through the snow.
-// Partial, 93.7% (doc/problematic_functions.md).
 void cAIUnknown3E0Part1C20::func_00118D08(cBoarder* boarder)
 {
     for (int i = 0; i < Unknown0050; i++) {
@@ -970,18 +970,19 @@ void cAIUnknown3E0Part1C20::func_00118D08(cBoarder* boarder)
     if (boarder->Unknown1B4) {
         lean = -lean;
     }
-    t4Vector axis = getRow(boarder->Unknown4A60, 0);
+    const t4Matrix& board = boarder->Unknown4A60;
+    t4Vector axis(board.Rows[0].Vector.X, board.Rows[0].Vector.Y, board.Rows[0].Vector.Z, board.Rows[0].Vector.W);
     t4Vector position = boarder->Unknown2D0;
-    const tAIUnknown24* surface = &D_002852F8.getGame()->Unknown24->Unknown000[boarder->Unknown290];
-    t4Vector edge = !((axis % boarder->Unknown2A0) + (lean > 0.0f ? surface->Unknown5C : -surface->Unknown5C) * boarder->Unknown2A0);
-    float speed = ~boarder->Unknown150; // the rider's speed; named: the match needs it
-    float push = surface->Unknown60 * speed * lean;
-    float amount = maxFloat(surface->Unknown58 * (fabsf(lean) - 0.2f), 0.0f);
+    const tAIUnknown24* surface = surfaceAt(D_002852F8.getGame()->Unknown24, boarder->Unknown290);
+    t4Vector edge = !((axis % boarder->Unknown2A0) + (lean > 0.0f ? surface->Unknown58 : -surface->Unknown58) * boarder->Unknown2A0);
+    float speed = boarder->Unknown160;
+    float push = surface->Unknown5C * speed * lean;
+    float amount = maxFloat(surface->Unknown54 * (fabsf(lean) - 0.2f), 0.0f);
     if (Unknown0000) {
         if (Unknown0034 != 0.0f && (push < 0.0f) != (Unknown0034 < 0.0f)) {
             Unknown0000 = 0;
             func_00119468(position, flipped(axis, boarder->Unknown1B4), Unknown0040, boarder->Unknown150,
-                          Unknown0034 * Unknown0030 + Unknown0034, 0.0f);
+                          Unknown0034 * (Unknown0030 + 1.0f), 0.0f);
         } else {
             Unknown0034 = push * (1.0f / 30.0f) + Unknown0034 * (29.0f / 30.0f);
             Unknown0040 = !(edge * (1.0f / 6.0f) + (5.0f / 6.0f) * Unknown0040);
@@ -1062,20 +1063,18 @@ void cAIUnknown3E0Part1C20::func_001196F0(const tBoarderRenderVector& colour, in
 #endif
 
 INCLUDE_ASM("ai/boarderrender", func_001198D8__21cAIUnknown3E0Part1C20);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// 69.0%: the drawing differs widely from SSX Tricky's
+#ifdef SKIP_ASM
+// 98.8%: registers.
 // Draws the trail: a fan from the board to the newest particle, then three bands along the older ones.
-// Partial, 97.1% (doc/problematic_functions.md).
 void cAIUnknown3E0Part1C20::func_001198D8()
 {
     if (Unknown0050 != 0) {
-        cPS2GraphicsMan* graphics = D_00337C58->Unknown724;
-        graphics->SetTexture(D_00337C58->Unknown30->Textures[3], 0);
-        graphics->func_001E9338(0, 0);
-        graphics->func_001E9418(5);
-        graphics->func_001E94E8(1);
-        graphics->func_001E9478(0, 0, 0.08f);
-        graphics->func_001E93E8(2, 0);
+        D_00295E90.func_0011ECD8(reinterpret_cast<int*>(D_002852F8.getGame()->Unknown7C_)[3], 1);
+        D_00295E90.func_0011ECF8(0);
+        D_00295E90.func_0011ED48(5);
+        D_00295E90.func_0011ED38(1);
+        D_00295E90.func_0011ED28(0, 0, 0.08f);
+        D_00295E90.func_0011ED08(2, 0);
         const tBoardSprayParticle1C20& newest = Unknown0060[Unknown0054];
         float fade = (0.9f - newest.Unknown94) * (1.0f / 0.9f); // the share of its life the newest has left
         // the newest particle's colour as the GS takes it
@@ -1105,7 +1104,7 @@ void cAIUnknown3E0Part1C20::func_001198D8()
             fan[count].Position = newest.Unknown00[i];
             count++;
         }
-        graphics->DrawMenuStrip(count, fan, 0);
+        D_00295E90.func_0011ED58(count, fan, 0);
         tBxVertex vertices[150];
         for (int band = 1; band < 4; band++) {
             int count = 0;
@@ -1137,19 +1136,19 @@ void cAIUnknown3E0Part1C20::func_001198D8()
                 count++;
                 if (particle->Unknown9C) {
                     if (count >= 3) {
-                        graphics->DrawMenuStrip(count, vertices, 0);
+                        D_00295E90.func_0011ED58(count, vertices, 0);
                     }
                     count = 0;
                 }
             }
             if (count >= 3) {
-                graphics->DrawMenuStrip(count, vertices, 0);
+                D_00295E90.func_0011ED58(count, vertices, 0);
             }
         }
-        graphics->func_001E94E8(0);
-        graphics->func_001E9478(0, 2, 0.08f);
-        graphics->func_001E93E8(0, 0);
-        graphics->func_001E9418(3);
+        D_00295E90.func_0011ED38(0);
+        D_00295E90.func_0011ED28(0, 2, 0.08f);
+        D_00295E90.func_0011ED08(0, 0);
+        D_00295E90.func_0011ED48(3);
     }
 }
 #endif
