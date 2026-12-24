@@ -129,7 +129,7 @@ public:
     void func_001C4F28(unsigned long* start, unsigned long* end, int linked); // queues a DMA packet
     void func_001C51E8(int value, int one);
     void func_001C5310(int value, int value2);
-    void func_001C6BF8(); // draws the transformed vertices; really takes (count, vertices), see its file
+    void func_001C6BF8(int count, const tBxVertex* vertices); // draws the transformed vertices
     void func_001E0468(const tParticleEmitter& emitter); // Tricky's RenderParticleEmitter
     void func_001E0598(const tSnowBoxData& data);       // Tricky's RenderSnowBoxFlakes
     void func_001CA890(const t4Vector& position, const t2Vector& size, const t2Vector& uv0, const t2Vector& uv1,

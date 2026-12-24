@@ -1218,13 +1218,14 @@ void cUnknown2913B0::func_001C6968(int count, const t4Vector* positions, int unu
 }
 #endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001C6BF8__14cUnknown2913B0);
-#if 0 // 68% (the size matches) when built as func_001C6BF8(int count, const tClipVertex* vertices); not built, as the
-      // forwarders in src/ai and _Unknown/tu_001E65C0 still declare it without arguments: correct them together
-// Sends the transformed vertices to VU1 as a strip, in batches that overlap by two.
-void cUnknown2913B0::func_001C6BF8(int count, const tClipVertex* vertices)
+INCLUDE_ASM("render/ps2graphicsman", func_001C6BF8__14cUnknown2913B0iPC9tBxVertex);
+#ifdef SKIP_ASM
+// 78.2%: the same size and the same stores; the packet words' parts are worked out in another order and in other
+// registers
+// Sends the vertices to VU1 as a strip, in batches that overlap by two.
+void cUnknown2913B0::func_001C6BF8(int count, const tBxVertex* vertices)
 {
-    unsigned long call = static_cast<unsigned long>((reinterpret_cast<unsigned int>(D_5D8) >> 3) | 0x14000000) << 32;
+    unsigned int program = reinterpret_cast<unsigned int>(D_5D8) >> 3;
     D_002913B0.func_001CB238(5, 0);
     if (!Unknown04) {
         D_00295E90.func_0011ECD8(
@@ -1254,21 +1255,22 @@ void cUnknown2913B0::func_001C6BF8(int count, const tClipVertex* vertices)
         *VifPtr++ = 0;
         tStripVertex* out = reinterpret_cast<tStripVertex*>(VifPtr);
         for (int i = 0; i < n; i++) {
-            const tClipVertex* in = &vertices[offset++];
-            out->Position[0] = in->Position.x();
-            out->Colour[0] = reinterpret_cast<const int*>(&in->Colour)[0];
-            out->Position[1] = in->Position.y();
-            out->Colour[1] = reinterpret_cast<const int*>(&in->Colour)[1];
-            out->Position[2] = in->Position.z();
-            out->Colour[2] = reinterpret_cast<const int*>(&in->Colour)[2];
-            out->Position[3] = in->Position.w();
-            out->Colour[3] = reinterpret_cast<const int*>(&in->Colour)[3];
-            reinterpret_cast<t4vect*>(out->UV)->copyQuad(*reinterpret_cast<const t4vect*>(&in->U));
+            const float* texture = reinterpret_cast<const float*>(&vertices[offset++]);
+            const int* colour = reinterpret_cast<const int*>(texture + 4);
+            out->Position[0] = texture[0];
+            out->Colour[0] = colour[0];
+            out->Position[1] = texture[1];
+            out->Colour[1] = colour[1];
+            out->Position[2] = texture[2];
+            out->Colour[2] = colour[2];
+            out->Position[3] = texture[3];
+            out->Colour[3] = colour[3];
+            reinterpret_cast<t4vect*>(out->UV)->copyQuad(*reinterpret_cast<const t4vect*>(texture + 8));
             out++;
         }
         unsigned long* end = VifPtr + n * 6;
         end[0] = 0;
-        end[1] = call;
+        end[1] = static_cast<unsigned long>(program | 0x14000000) << 32;
         VifPtr = end + 4;
         ASSERT((VifPtr - Unknown145C) <= 0x331F0);
         Unknown08->func_001D39E8(start, end + 2, 0);

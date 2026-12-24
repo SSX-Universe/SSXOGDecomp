@@ -743,27 +743,25 @@ void cWipeOutMotion::func_00144DF0()
 #endif
 
 INCLUDE_ASM("_Unknown/tu_00141778", func_00145020__14cWipeOutMotionPC12tAIUnknown24ff);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-extern float D_0031D304;
-
+#ifdef SKIP_ASM
 // The snow's push on the body at a depth, like cGroundMotion::getSnowForce.
 float cWipeOutMotion::func_00145020(const tAIUnknown24* surface, float depth, float depthSpeed)
 {
     float force;
     if (depth > 0.0f) {
-        force = -(surface->Unknown00 / D_0031D304) * depth;
+        force = -(surface->Unknown00 / 30.0f) * depth;
         if (depthSpeed > 0.0f) {
-            force += -surface->Unknown24 * depthSpeed;
+            force += -surface->Unknown20 * depthSpeed;
         }
     } else if (depth > -Unknown294) {
         force = -surface->Unknown00 * depth / Unknown294;
-        force += -surface->Unknown24 * depthSpeed;
+        force += -surface->Unknown20 * depthSpeed;
     } else {
         force = surface->Unknown00 * (1.0f - (depth + Unknown294) / (Unknown298 - Unknown294));
         if (depthSpeed < 0.0f) {
             force += -depthSpeed * 60.0f;
         } else {
-            force += -surface->Unknown24 * depthSpeed;
+            force += -surface->Unknown20 * depthSpeed;
         }
     }
     return force;
