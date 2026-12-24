@@ -1,29 +1,294 @@
 #include "common.h"
+#ifdef SKIP_ASM
+#include "_Unknown/tu_00256188.h"
+#include "bx/appman.h"
+#include "render/unknown295e90.h"
 
-INCLUDE_ASM("_Unknown/tu_0018A278", func_0018A278);
+// The program's start on the PlayStation 2 (SSX Tricky's bx/ps2main): the stack and heap check, the loading of
+// the I/O processor's modules, the set-up of the libraries, and main. The execution manager is not in this file.
 
-INCLUDE_ASM("_Unknown/tu_0018A278", func_0018A280);
+struct tUnknownClock { // the disc drive library's clock (sceCdCLOCK)
+    unsigned char Status;
+    unsigned char Second;
+    unsigned char Minute;
+    unsigned char Hour;
+    unsigned char Pad;
+    unsigned char Day;
+    unsigned char Month;
+    unsigned char Year;
+};
 
-INCLUDE_ASM("_Unknown/tu_0018A278", func_0018A308);
+// The bounds of the space before the heap and of the stack, filled with a marker.
+extern unsigned int* D_002C5BAC;
+extern unsigned int* D_002C5BB0;
+extern unsigned int* D_002C5BB4;
+extern unsigned int* D_002C5BB8;
+extern void (*D_002C5ACC)(const char* format, ...); // the library's abort handler
+extern int D_002C5A50;
 
+void func_0018AC08(const char* format, ...); // the file's printing function, empty here
+void func_0018A548(const char* format, ...);
+void func_0018A858(unsigned int colour); // empty here (descriptive: it marks each step with a colour)
+void func_0018A278(int argc, char** argv);
+void func_0018A648();
+void func_0018A7E8(char* path);
+void func_0018A828();
+void func_0018A860();
+void BXsrand(unsigned int seed);
+void SSXAUDIO_Init();
+void SSXAUDIO_DeInit();
+
+extern "C" {
+// Not named yet, in units that are not split.
+void func_00183A68(cApplication* application, char* path);
+void func_00183D88(cApplication* application);
+void func_00183C98(cApplication* application);
+void func_001BD2F8(cUnknown295E90* graphics);
+void func_001BD318(cUnknown295E90* graphics);
+void func_00234F08(int rate);
+void func_00235990();
+void func_002358B0(int a, int b);
+void func_00237608(const char* path); // the file system's current path
+void func_00238C18(int a, int b, int c);
+void func_0023B2A0(void* start, int size); // the heap
+void func_0023E4E0();
+void func_0023E608(int value);
+void func_0023EA98(int value);
+void* func_00243F08(int value); // the registers of a DMA channel
+void func_002469C8(int value);
+void func_00249218(int value);
+void func_00249C18(tUnknownClock* clock);
+void func_00250FD8();
+int func_002645C0(); // the end of the heap's memory
+void func_00266A80(int value);
+void func_00267A60();
+int func_00268630(const char* path, int length, const char* arguments); // loads a module
+int func_00268AB0(); // whether the processor has restarted
+int func_00268AF8(const char* path); // restarts it with an image
+void* func_00259AC0(int size); // the C library's malloc
+void func_00259AE8(void* block); // and free
+}
+#endif
+
+INCLUDE_ASM("_Unknown/tu_0018A278", func_0018A278__FiPPc);
+#ifdef SKIP_ASM
+void func_0018A278(int argc, char** argv)
+{
+}
+#endif
+
+INCLUDE_ASM("_Unknown/tu_0018A278", func_0018A280__FPUiT0T0);
+#ifdef SKIP_ASM
+// Fills the space before the heap and the stack below this frame with a marker, for func_0018A308 to measure.
+void func_0018A280(unsigned int* preHeapEnd, unsigned int* preHeapStart, unsigned int* stackBase)
+{
+    unsigned int here[4];
+    D_002C5BAC = preHeapEnd;
+    D_002C5BB0 = preHeapStart;
+    D_002C5BB4 = stackBase;
+    D_002C5BB8 = reinterpret_cast<unsigned int*>(reinterpret_cast<unsigned int>(here) | 0xFFFF);
+    for (unsigned int* p = preHeapStart; p < preHeapEnd; p++) {
+        *p = 0xDEAFC0ED;
+    }
+    for (unsigned int* q = stackBase; q < here - 0x100; q++) {
+        *q = 0xDEAFC0ED;
+    }
+}
+#endif
+
+INCLUDE_ASM("_Unknown/tu_0018A278", func_0018A308__Fv);
+#ifdef SKIP_ASM
+// Reports how much of both was used.
+void func_0018A308()
+{
+    if (!D_002C5BAC) {
+        return;
+    }
+    unsigned int* p = D_002C5BAC - 1;
+    for (; p >= D_002C5BB0; p--) {
+        if (*p != 0xDEAFC0ED) {
+            break;
+        }
+    }
+    func_0018AC08("Pre heap space used: %d\n", p - D_002C5BB0);
+    p = D_002C5BB4;
+    while (*p == 0xDEAFC0ED) {
+        p++;
+    }
+    func_0018AC08("Post heap space used: %d\n", D_002C5BB8 - p);
+}
+#endif
+
+// The abort handlers and the printing functions are variadic, which cannot match yet (docs/notes/
+// tricky_differences.md, point 50), so they have no C++.
 INCLUDE_ASM("_Unknown/tu_0018A278", func_0018A3E8);
 
 INCLUDE_ASM("_Unknown/tu_0018A278", func_0018A4F8);
 
-INCLUDE_ASM("_Unknown/tu_0018A278", func_0018A540);
+INCLUDE_ASM("_Unknown/tu_0018A278", func_0018A540__Fv);
+#ifdef SKIP_ASM
+int func_0018A540()
+{
+    return 0;
+}
+#endif
 
-INCLUDE_ASM("_Unknown/tu_0018A278", func_0018A548);
+INCLUDE_ASM("_Unknown/tu_0018A278", func_0018A548__FPCce);
 
-INCLUDE_ASM("_Unknown/tu_0018A278", func_0018A648);
+INCLUDE_ASM("_Unknown/tu_0018A278", func_0018A648__Fv);
+#ifdef SKIP_ASM
+// Sets up the libraries (SSX Tricky's bxInit).
+void func_0018A648()
+{
+    func_0018A858(0x808000);
+    D_002C5ACC = func_0018A548;
+    func_0018A858(0x808080);
+    func_0023EA98(0);
+    func_0018A858(0x8000);
 
-INCLUDE_ASM("_Unknown/tu_0018A278", func_0018A7E8);
+    // The heap starts 0x800 bytes above where malloc's own begins.
+    void* mallocHeap = func_00259AC0(0x400);
+    func_00259AE8(mallocHeap);
+    int heapStart = ((reinterpret_cast<int>(mallocHeap) + 0x3F) & -0x40) + 0x800;
+    int heapSize = func_002645C0() - heapStart;
+    func_0018AC08("Memory start/size: %p/%d\n", heapStart, heapSize);
+    int heapEnd = heapStart + heapSize;
+    for (unsigned int* p = reinterpret_cast<unsigned int*>(heapStart); p < reinterpret_cast<unsigned int*>(heapEnd);
+         p++) {
+        *p = 0xDEAFC0DE;
+    }
+    func_0023B2A0(reinterpret_cast<void*>(heapStart), heapSize);
+    func_0018A280(reinterpret_cast<unsigned int*>(heapStart), static_cast<unsigned int*>(mallocHeap),
+                  reinterpret_cast<unsigned int*>(heapStart + heapSize));
+    func_0018A858(0x20);
+    func_00234F08(0x3C);
+    func_0018A858(0x2000);
+    D_002C5A50 = 0;
+    func_00238C18(0x30, 0, 0x20);
+    func_00237608("cd:");
+    func_0018A858(0x200000);
+    func_0018AC08("REAL file system initialised\n");
+    func_002358B0(0x10, 0);
+    func_0018A858(0x200020);
+    D_002C5938.Channel = func_00243F08(0);
+    D_002C5938.func_0021B5A8();
+    func_0018A858(0x2020);
+    func_001BD2F8(&D_00295E90);
+    func_0018AC08("Renderer initialised\n");
+    func_0023E608(0);
+    SSXAUDIO_Init();
+    func_0018AC08("audio initialised\n");
+}
+#endif
 
-INCLUDE_ASM("_Unknown/tu_0018A278", func_0018A828);
+INCLUDE_ASM("_Unknown/tu_0018A278", func_0018A7E8__FPc);
+#ifdef SKIP_ASM
+// Runs the application.
+void func_0018A7E8(char* path)
+{
+    func_00183A68(&D_002852F8, path);
+    func_00183D88(&D_002852F8);
+    func_00183C98(&D_002852F8);
+}
+#endif
 
-INCLUDE_ASM("_Unknown/tu_0018A278", func_0018A858);
+INCLUDE_ASM("_Unknown/tu_0018A278", func_0018A828__Fv);
+#ifdef SKIP_ASM
+void func_0018A828()
+{
+    func_00235990();
+    func_001BD318(&D_00295E90);
+    SSXAUDIO_DeInit();
+    func_0023E4E0();
+}
+#endif
 
-INCLUDE_ASM("_Unknown/tu_0018A278", func_0018A860);
+INCLUDE_ASM("_Unknown/tu_0018A278", func_0018A858__FUi);
+#ifdef SKIP_ASM
+void func_0018A858(unsigned int colour)
+{
+}
+#endif
 
-INCLUDE_ASM("_Unknown/tu_0018A278", func_0018AB98);
+INCLUDE_ASM("_Unknown/tu_0018A278", func_0018A860__Fv);
+#ifdef SKIP_ASM
+// Restarts the I/O processor and loads its modules, seeds the random numbers from the clock (the first half of
+// SSX Tricky's bxInit).
+void func_0018A860()
+{
+    func_0018A858(0xFF);
+    func_00266A80(0);
+    func_0018A858(0x80FF80);
+    func_00249218(0);
+    func_0018A858(0x80FFFF);
+    func_0018AC08("Rebooting IOP: IOPRP16.IMG\n");
+    while (!func_00268AF8("cdrom0:\\DATA\\MODULES\\IOPRP16.IMG;1")) {
+    }
+    func_0018A858(0x80FF80);
+    while (!func_00268AB0()) {
+    }
+    func_0018A858(0xFF80FF);
+    func_0018AC08("Done rebooting IOP.\n");
+    func_00266A80(0);
+    func_0018A858(0xFF00);
+    func_00249218(0);
+    func_00267A60();
+    func_0018A858(0xFF00FF);
+    func_0018AC08("Loading SIO2MAN.IRX\n");
+    while (func_00268630("cdrom0:\\DATA\\MODULES\\SIO2MAN.IRX;1", 0, 0) < 0) {
+    }
+    func_0018A858(0xFFFF00);
+    func_0018AC08("Loading PADMAN.IRX\n");
+    while (func_00268630("cdrom0:\\DATA\\MODULES\\PADMAN.IRX;1", 0, 0) < 0) {
+    }
+    func_0018A858(0xFF0000);
+    func_0018AC08("Loading LIBSD.IRX\n");
+    while (func_00268630("cdrom0:\\DATA\\MODULES\\LIBSD.IRX;1", 0, 0) < 0) {
+    }
+    func_0018A858(0x80);
+    func_0018AC08("Loading SDRDRV.IRX\n");
+    while (func_00268630("cdrom0:\\DATA\\MODULES\\SDRDRV.IRX;1", 0, 0) < 0) {
+    }
+    func_0018A858(0x8000);
+    func_0018AC08("Loading SNDDRV.IRX\n");
+    while (func_00268630("cdrom0:\\DATA\\MODULES\\SNDDRV.IRX;1", 0, 0) < 0) {
+    }
+    func_0018A858(0x8080);
+    func_0018AC08("Loading MCMAN.IRX\n");
+    while (func_00268630("cdrom0:\\DATA\\MODULES\\MCMAN.IRX;1", 0, 0) < 0) {
+    }
+    func_0018A858(0x808080);
+    func_0018AC08("Loading MCSERV.IRX\n");
+    while (func_00268630("cdrom0:\\DATA\\MODULES\\MCSERV.IRX;1", 0, 0) < 0) {
+    }
+    func_0018A858(0x1060C0);
+    func_00250FD8();
+    func_0018A858(0x800000);
+    func_002469C8(0);
+    func_0018A858(0x8020F0);
+
+    tUnknownClock clock;
+    func_00249C18(&clock);
+    BXsrand(reinterpret_cast<unsigned int*>(&clock)[0] ^ (reinterpret_cast<unsigned int*>(&clock)[1] << 3));
+    func_0018AC08("Execution time: %02d/%02d/%02d %02d:%02d:%02d\n", (clock.Day & 0xF) + (clock.Day >> 4) * 10,
+                  (clock.Month & 0xF) + (clock.Month >> 4) * 10, (clock.Year & 0xF) + (clock.Year >> 4) * 10,
+                  (clock.Hour & 0xF) + (clock.Hour >> 4) * 10, (clock.Minute & 0xF) + (clock.Minute >> 4) * 10,
+                  (clock.Second & 0xF) + (clock.Second >> 4) * 10);
+}
+#endif
+
+INCLUDE_ASM("_Unknown/tu_0018A278", main);
+#ifdef SKIP_ASM
+int main(int argc, char** argv)
+{
+    func_0018A858(0x2080FF);
+    func_0018A860();
+    func_0018A278(argc, argv);
+    func_0018A648();
+    func_0018A7E8(argv[0]);
+    func_0018A828();
+    return 0;
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_0018A278", func_0018AC08__FPCce);
