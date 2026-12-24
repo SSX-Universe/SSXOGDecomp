@@ -1,8 +1,7 @@
 // From the SSX Tricky decomp (GlitcherOG/SSXTrickyDecomp, commit 14b0829, 2026-12-24; its _Unknown/tu_00198810.h),
 // reworked for this game: the classes' virtual functions follow this game's vtables (0x002B5598 cAnimObjectNode,
 // 0x002B54A0 cAnimDeltaNode, 0x002B53A8 cAnimComboNode, 0x002B52B0 cAnimTexFlipNode) and placeholder names carry
-// this game's addresses. _Unknown/tu_00198810.h is the unreworked copy that object/railmannode still includes:
-// don't include both.
+// this game's addresses. object/railmannode includes it too.
 #ifndef UNKNOWN_TU_0019CC48_H
 #define UNKNOWN_TU_0019CC48_H
 
