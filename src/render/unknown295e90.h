@@ -201,13 +201,18 @@ public:
     /* 0x0060 */ tDrawMatrix Unknown60;
     /* 0x00A0 */ tDrawMatrix UnknownA0;
     /* 0x00E0 */ tDrawMatrix UnknownE0;
-    /* 0x0120 */ char Unknown120[0x20];
+    /* 0x0120 */ t4Vector GuardBandScale; // Tricky's names, this one and the next
+    /* 0x0130 */ t4Vector GuardBandOffset;
     /* 0x0140 */ tDrawMatrix Unknown140;
     /* 0x0180 */ tDrawMatrix Unknown180; // the matrix points are projected with
     /* 0x01C0 */ t4Vector ScreenScale; // Tricky's names for these two
     /* 0x01D0 */ t4Vector ScreenOffset;
     /* 0x01E0 */ tWindowRect Window;
-    /* 0x01E8 */ char Unknown1E8[0x28];
+    /* 0x01E8 */ float FOV; // Tricky's names, from here to 0x20C
+    /* 0x01EC */ float FarZ;
+    /* 0x01F0 */ float SortZRange;
+    /* 0x01F4 */ char Unknown1F4[0xC];
+    /* 0x0200 */ t4Vector SortZScale;
     /* 0x0210 */ int NumDisplayModes; // descriptive names for these three (the debug menu's resolution list)
     /* 0x0214 */ int DisplayMode;
     /* 0x0218 */ tUnknown2913B0Mode* DisplayModes;
