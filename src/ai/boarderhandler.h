@@ -101,7 +101,7 @@ public:
 
 class cLessonWaitControlState : public cReplayRecordHeader {
 public:
-    /* 0x08 */ int Unknown08;
+    /* 0x08 */ float Unknown08; // checked: the seconds update counts up
 };
 
 class cGateAnticipateControlState : public cReplayRecordHeader {
