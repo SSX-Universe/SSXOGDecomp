@@ -1094,7 +1094,7 @@ INCLUDE_ASM("_Unknown/tu_00145CC8", func_001480E0);
 #ifdef SKIP_ASM
 extern "C" void func_001480E0(cUnknownStateNode* state)
 {
-    state->unknownSlot1();
+    state->init();
     D_002795B8.func_001491B8(state);
 }
 #endif

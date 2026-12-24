@@ -848,7 +848,7 @@ static inline tquat& identityRotation(tquat& q)
     return q;
 }
 
-// 97.9%: a store into the first axis and the call's delay slot are in another order.
+// 98.1%: a store into the first axis and the call's delay slot are in another order.
 // Lets the rider slide on the ground while he gets up, and turns him to face down the course.
 void cWipeOutRecoverMotion::resolve()
 {
