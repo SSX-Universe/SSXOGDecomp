@@ -7,28 +7,6 @@
 #include "bx/bxutil.h"
 #include "ssort.h"
 
-// The part of the table from 0x1278 (D_0027B810): the race being set up.
-struct tRace {
-    /* 0x000 */ int NumPlayers;
-    /* 0x004 */ tRacePlayer Players[6];
-    /* 0x274 */ int Track;
-    /* 0x278 */ int Mode;
-    /* 0x27C */ int Unknown27C;
-    /* 0x280 */ int Unknown280;
-    /* 0x284 */ int Unknown284;
-};
-
-// The members of tAIUnknown320C, as it uses them (main/gametable.h declares it as a block).
-struct tRaceSetup {
-    /* 0x00 */ int Unknown00;
-    /* 0x04 */ int* Options; // the table's 0x4
-    /* 0x08 */ tRace* Race;
-    /* 0x0C */ int* Results; // the table's 0x1674
-    /* 0x10 */ tRiderSlot* Slot;
-    /* 0x14 */ int Heat;
-    /* 0x18 */ float Unknown18;
-};
-
 // An entry of the two lists of six heats.
 struct tHeatDef {
     /* 0x00 */ int Track;
@@ -46,31 +24,45 @@ extern tAIUnknownTable D_0027A598;
 extern tHeatDef D_0027E888[6];
 extern tHeatDef D_0027E918[6];
 extern int D_002C4690;
-extern tRace D_0027B810;
+extern "C" void func_0025A770(void* base, int count, int size, int (*compare)(const void*, const void*));
 
-int func_00154078(tAIUnknownTable* table) asm("func_00154078");
+// Descriptive name: the outfit a heat count earns.
+struct tOutfitStep {
+    /* 0x0 */ unsigned short Outfit;
+    /* 0x4 */ int Unknown04;
+    /* 0x8 */ int Threshold;
+};
+extern tOutfitStep* D_0027E848[8];
+extern tRiderDef D_0027C380[];
+extern tAIUnknownRoster D_0027B810;
+
 
 extern tUnknownKey D_0027EC00[][6];
-void func_0015A6B0(tAIUnknown320C* self);
+int func_0015A6B0(tAIUnknown320C* self);
 int func_0015A498(tAIUnknown320C* self);
 void func_0015A5A0(tAIUnknown320C* self);
 void func_0015A6A8(tAIUnknown320C* self);
+void func_0015A460(tAIUnknown320C* self);
 unsigned int func_0015A570(tAIUnknown320C* self, unsigned int heat);
 int func_0015A390(tAIUnknown320C* self, int player, int rider);
 
-#define SETUP reinterpret_cast<tRaceSetup*>(this)
 #endif
 
 INCLUDE_ASM("_Unknown/tu_00159268", func_00159268__Fi);
 #ifdef SKIP_ASM
-// 46.1%: retail copies the argument to $a1 and keeps a second constant live; ours does not
-int func_00159268(int level)
+// 72.75%: retail keeps the argument in $a1 and builds the result with other registers
+static inline int heatGroup(int level, int low, int high)
 {
     int result = 4;
-    if (level >= 2) {
-        result = level > 3 ? 6 : 5;
+    if (level >= low) {
+        result = level > high ? 6 : 5;
     }
     return result;
+}
+
+int func_00159268(int level)
+{
+    return heatGroup(level, 2, 3);
 }
 #endif
 
@@ -151,15 +143,15 @@ tAIUnknown320C::~tAIUnknown320C()
 
 INCLUDE_ASM("_Unknown/tu_00159268", func_001593E0__14tAIUnknown320CP10tRiderSlot);
 #ifdef SKIP_ASM
-// 89.8%: retail adds the offsets to the table's address; ours folds the first into the address
+// 89.75%: retail adds the offsets to the table's address; ours folds the first into the address
 void tAIUnknown320C::func_001593E0(tRiderSlot* slot)
 {
-    SETUP->Slot = slot;
-    SETUP->Heat = 0;
+    Slot = slot;
+    Heat = 0;
     tAIUnknownTable* table = &D_0027A598;
-    SETUP->Options = &table->Unknown0004;
-    SETUP->Race = reinterpret_cast<tRace*>(&table->NumPlayers);
-    SETUP->Results = table->Unknown1674;
+    Options = table->getOptions();
+    Race = &table->Roster;
+    Results = reinterpret_cast<tHeatResults*>(table->Unknown1674);
 }
 #endif
 
@@ -168,12 +160,12 @@ INCLUDE_ASM("_Unknown/tu_00159268", func_00159410__14tAIUnknown320C);
 int tAIUnknown320C::func_00159410()
 {
     int index;
-    if (SETUP->Race->Mode == 4) {
-        func_00159298(SETUP->Race->Track, &index);
+    if (Race->Mode == 4) {
+        func_00159298(Race->Track, &index);
         return index == 5;
     }
-    if (SETUP->Race->Mode == 5) {
-        func_001592E0(SETUP->Race->Track, &index);
+    if (Race->Mode == 5) {
+        func_001592E0(Race->Track, &index);
         return index == 5;
     }
     return 0;
@@ -189,12 +181,46 @@ int tAIUnknown320C::func_00159470()
 #endif
 
 INCLUDE_ASM("_Unknown/tu_00159268", func_00159478__14tAIUnknown320C);
+#ifdef SKIP_ASM
+// 97.61%: the constant 4 of the mode test is loaded later than retail loads it
+void tAIUnknown320C::func_00159478()
+{
+    Unknown18 = 0.0f;
+    if (Race->Mode == 4) {
+        if (static_cast<unsigned int>(Heat) < 0x18) {
+            tUnknownKey* keys = D_0027EC00[0];
+            keys[0].Unknown0 = -1;
+            keys[0].Unknown4 = BXrand();
+            int rider = 0;
+            for (int i = 1; i < 0x18; i++) {
+                if (D_0027C380[rider].Unknown00 == Slot->Record->Rider) {
+                    rider++;
+                }
+                keys[i].Unknown0 = rider;
+                keys[i].Unknown4 = BXrand();
+                rider++;
+            }
+            func_0025A770(D_0027EC00, 0x18, sizeof(tUnknownKey),
+                          reinterpret_cast<int (*)(const void*, const void*)>(func_001593A0));
+            Heat = 0x18;
+        }
+        while (!func_0015A498(this)) {
+            func_0015A5A0(this);
+            func_0015A6B0(this);
+            Heat++;
+            ASSERT(static_cast<unsigned int>(Heat) < 0x20);
+        }
+    } else {
+        func_0015A460(this);
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00159268", func_001595E0__14tAIUnknown320C);
 #ifdef SKIP_ASM
 void tAIUnknown320C::func_001595E0()
 {
-    SETUP->Heat = 0;
+    Heat = 0;
 }
 #endif
 
@@ -202,24 +228,23 @@ INCLUDE_ASM("_Unknown/tu_00159268", func_001595E8__14tAIUnknown320C);
 
 INCLUDE_ASM("_Unknown/tu_00159268", func_00159938__14tAIUnknown320C);
 #ifdef SKIP_ASM
-// 95.8%: the heat counter is kept in another register
 int tAIUnknown320C::func_00159938()
 {
-    if (SETUP->Race->Mode == 4) {
+    if (Race->Mode == 4) {
         func_0015A6B0(this);
-        if (++SETUP->Heat, static_cast<unsigned int>(SETUP->Heat) < 0x1F) {
+        if (++Heat, static_cast<unsigned int>(Heat) < 0x1F) {
             do {
                 if (func_0015A498(this)) {
                     return 4;
                 }
                 func_0015A5A0(this);
                 func_0015A6B0(this);
-            } while (++SETUP->Heat, static_cast<unsigned int>(SETUP->Heat) < 0x1F);
+            } while (++Heat, static_cast<unsigned int>(Heat) < 0x1F);
         }
     } else {
         func_0015A6A8(this);
     }
-    SETUP->Heat = 0;
+    Heat = 0;
     return 8;
 }
 #endif
@@ -227,32 +252,49 @@ int tAIUnknown320C::func_00159938()
 INCLUDE_ASM("_Unknown/tu_00159268", func_001599D8);
 
 INCLUDE_ASM("_Unknown/tu_00159268", func_0015A390__FP14tAIUnknown320Cii);
+#ifdef SKIP_ASM
+// Fills one player of the race: from the player's slot when there is no rider given.
+int func_0015A390(tAIUnknown320C* self, int player, int rider)
+{
+    ASSERT(player < 6);
+    if (rider < 0) {
+        tRiderSlot* slot = self->Slot;
+        slot->Unknown04 = self->Options->Unknown740[slot->Index];
+        reinterpret_cast<tAIUnknownTable*>(self)->func_00158808(slot, &self->Race->Players[player]);
+        self->Race->Players[player].Unknown5C = self->Unknown18;
+        return 1;
+    }
+    reinterpret_cast<tAIUnknownTable*>(self)->func_00158C78(
+        &D_0027C380[rider], reinterpret_cast<const char*>(&self->Slot->Career->Unknown64[rider]),
+        &self->Race->Players[player]);
+    return 0;
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00159268", func_0015A460__FP14tAIUnknown320C);
 #ifdef SKIP_ASM
-// 96.8%: two registers are swapped
+// 77.86%: the loads of the race, the slot and the options are ordered differently
 void func_0015A460(tAIUnknown320C* self)
 {
-    reinterpret_cast<tRaceSetup*>(self)->Race->NumPlayers = 1;
-    tRacePlayer* player = reinterpret_cast<tRaceSetup*>(self)->Race->Players;
-    tRiderSlot* slot = reinterpret_cast<tRaceSetup*>(self)->Slot;
-    slot->Unknown04 = reinterpret_cast<tRaceSetup*>(self)->Options[0x740 / 4 + slot->Index];
+    tRiderSlot* slot = self->Slot;
+    tRacePlayer* player = self->Race->Players;
+    self->Race->NumPlayers = 1;
+    slot->Unknown04 = self->Options->Unknown740[slot->Index];
     reinterpret_cast<tAIUnknownTable*>(self)->func_00158808(slot, player);
 }
 #endif
 
 INCLUDE_ASM("_Unknown/tu_00159268", func_0015A498__FP14tAIUnknown320C);
 #ifdef SKIP_ASM
-// 64.2%: the key row's address and the call for the heat are ordered differently
+// 64.22%: the key row's address and the call for the heat are ordered differently
 int func_0015A498(tAIUnknown320C* self)
 {
-    tRaceSetup* setup = reinterpret_cast<tRaceSetup*>(self);
     int result = 0;
-    setup->Race->NumPlayers = 6;
-    tUnknownKey* keys = D_0027EC00[func_0015A570(self, setup->Heat)];
+    self->Race->NumPlayers = 6;
+    tUnknownKey* keys = D_0027EC00[func_0015A570(self, self->Heat)];
     int index;
-    func_00159298(setup->Race->Track, &index);
-    setup->Race->Unknown284 = setup->Heat - 0x18 + (index << 16);
+    func_00159298(self->Race->Track, &index);
+    self->Race->Unknown284 = self->Heat - 0x18 + (index << 16);
     for (int i = 0; i < 6; i++) {
         if (func_0015A390(self, i, keys[i].Unknown0)) {
             result = 1;
@@ -264,7 +306,7 @@ int func_0015A498(tAIUnknown320C* self)
 
 INCLUDE_ASM("_Unknown/tu_00159268", func_0015A570__FP14tAIUnknown320CUi);
 #ifdef SKIP_ASM
-// 71.1%: the last choice is laid out with another branch
+// 71.08%: the last choice is laid out with another branch
 unsigned int func_0015A570(tAIUnknown320C* self, unsigned int heat)
 {
     ASSERT(heat >= 0x18);
@@ -279,23 +321,21 @@ unsigned int func_0015A570(tAIUnknown320C* self, unsigned int heat)
 
 INCLUDE_ASM("_Unknown/tu_00159268", func_0015A5A0__FP14tAIUnknown320C);
 #ifdef SKIP_ASM
-// 99.7%: ours has a smaller or larger local array, and one operand order differs
 void func_0015A5A0(tAIUnknown320C* self)
 {
-    tRaceSetup* setup = reinterpret_cast<tRaceSetup*>(self);
     int order[8];
     int i;
-    for (i = 0; i < setup->Race->NumPlayers; i++) {
+    for (i = 0; i < self->Race->NumPlayers; i++) {
         int time = BXrand() % 4500u;
         if (BXrand() & 1) {
             time = -time;
         }
-        setup->Results[6 + i] = time + 30000;
+        self->Results->Times[i] = time + 30000;
         order[i] = i;
     }
-    SORT_shell(setup->Race->NumPlayers, &setup->Results[6], order);
-    for (i = 0; i < setup->Race->NumPlayers; i++) {
-        setup->Results[i] = order[i];
+    SORT_shell(self->Race->NumPlayers, self->Results->Times, order);
+    for (i = 0; i < self->Race->NumPlayers; i++) {
+        self->Results->Places[i] = order[i];
     }
 }
 #endif
@@ -308,7 +348,76 @@ void func_0015A6A8(tAIUnknown320C* self)
 #endif
 
 INCLUDE_ASM("_Unknown/tu_00159268", func_0015A6B0__FP14tAIUnknown320C);
+#ifdef SKIP_ASM
+// Puts the heat's finishing order into its keys and sorts them for the next one; returns 0 after the last heat.
+// 75.11%: register use in the loop over the places and the swap differ
+int func_0015A6B0(tAIUnknown320C* self)
+{
+    ASSERT(self->Race->Mode == 4);
+    int heat = self->Heat;
+    ASSERT(static_cast<unsigned int>(heat) >= 0x18);
+    ASSERT(self->Race->NumPlayers == 6);
+    int result = 1;
+    int row = func_0015A570(self, heat);
+    heat -= 0x18;
+    for (int i = 0; i < 6; i++) {
+        D_0027EC00[row][self->Results->Places[i]].Unknown4 = i;
+        if (D_0027EC00[row][self->Results->Places[i]].Unknown0 < 0) {
+            if (i == 0) {
+                self->Unknown18 = -1.0f;
+            } else if (i == 1) {
+                self->Unknown18 = -2.0f;
+            } else if (i == 2) {
+                self->Unknown18 = -3.0f;
+            } else {
+                result = 0;
+            }
+        }
+    }
+    int (*compare)(const void*, const void*) = reinterpret_cast<int (*)(const void*, const void*)>(func_001593A0);
+    if (heat == 3) {
+        func_0025A770(D_0027EC00, 12, sizeof(tUnknownKey), compare);
+        func_0025A770(&D_0027EC00[2][0], 12, sizeof(tUnknownKey), compare);
+        for (int j = 0; j < 6; j++) {
+            tUnknownKey key = D_0027EC00[1][j];
+            D_0027EC00[1][j] = D_0027EC00[2][j];
+            D_0027EC00[2][j] = key;
+        }
+    } else if (heat == 5) {
+        func_0025A770(D_0027EC00, 12, sizeof(tUnknownKey), compare);
+    } else if (heat == 6) {
+        func_0025A770(D_0027EC00, 6, sizeof(tUnknownKey), compare);
+        result = 0;
+    }
+    return result;
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00159268", func_0015A890);
+#ifdef SKIP_ASM
+// 87.32%: retail reads the outfit before storing the new count, and compares it unsigned
+extern "C" void func_0015A890(tAIUnknown320C* self, int amount)
+{
+    for (int i = 0; i < 0x18; i++) {
+        tRiderShorts* counts = &self->Slot->Career->Unknown64[i];
+        counts->B += amount;
+        if (self->Slot->Career->Unknown64[i].A == 8 && i >= 8) {
+            if (counts->B >= D_0027E848[0]->Threshold) {
+                int n = 1;
+                if (counts->B >= D_0027E848[1]->Threshold) {
+                    for (n = 2; n < 8; n++) {
+                        if (counts->B < D_0027E848[n]->Threshold) {
+                            break;
+                        }
+                    }
+                }
+                if (n == 8 || BXrand() % static_cast<unsigned int>(n) != 0) {
+                    counts->A = D_0027E848[n - 1]->Outfit;
+                }
+            }
+        }
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00159268", func_0015A9F0);

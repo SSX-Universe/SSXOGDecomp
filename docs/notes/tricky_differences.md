@@ -516,10 +516,10 @@ these first when a ported function is a near-match.
      `cUnknown151980`), `main/gamedata` (0x152380, the table of settings and records at `D_0027A598`),
      `_Unknown/tu_00157290` (its defaults), `_Unknown/tu_00159268` (race set-up) and `_Unknown/tu_00208778` (sound
      callbacks).
-141. **To tidy**: the game-data table is `tAIUnknownTable` in `src/main/gamedata.h` and again in
-     `src/main/gametable.h`, and other units still see it as `tUnknown27A598`/`cUnknown27A598` and call its members
-     through `asm` aliases. It wants one name and one header. `func_0014CD18`'s first argument is the rider's
-     animation player (rider 0x6CF4), declared `int`.
+141. **The game-data table** is `tAIUnknownTable` in `src/main/gametable.h` (this game's layout). The Tricky leftovers in
+     `gamedata.h` are `tTrickyTable`, `tTrickyRoster` and `tTricky320C`, read by a few drafts through `D_0032B390`.
+     Still to convert: the local views in `src/ai/boarder.cpp`, `src/ai/computer.cpp` and `src/bx/appman.cpp`, and the
+     union aliases in `tAIUnknownRoster` that exist only for `src/ai`.
 
 ## The rider's layout (2026-12-25; replaces points 112 and 122 where they differ)
 
@@ -575,3 +575,12 @@ these first when a ported function is a near-match.
      at 0x170 is an `int`. Vtable slots 0x78 and 0x88 take no argument.
 154. **To check in `src/input/input.h`**: the controller the AI allocates is 0x200 bytes with its vtable pointer at
      0x1FC, but `cInput` compiles to 0x2C8. The settings' riders are 0x68 bytes each with the pad number at 0x54.
+
+## Added from the replay, animation and game data (2026-12-25)
+
+155. **Replay**: a save has a 0x58-byte header; `cReplayCache` is a linked list of blocks of 200 commands and 200 run
+     lengths (0x3EC bytes). `D_0027AD04` is the game-data table's `Unknown076C`.
+156. **`gameAlloc`'s fill value tells the source form**: 0xDEADC0DE is `operator new`, 0xDEADC0ED is `new T[]`.
+157. **The animation player**: `cUnknown151980` (`_Unknown/tu_001493F0`) and `cAIUnknown46C0` (`src/ai/ai.h`) look like
+     one class with its vtable pointer at 0x3D4. `func_001512F0` and `func_001514E0` take only the player.
+     `func_0015F700`'s `(int, int)` is doubtful: some callers set one argument.

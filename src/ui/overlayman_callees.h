@@ -14,7 +14,7 @@
 class cUnknownTextTable;
 
 class cScreenOverlay;
-class tAIUnknownTable;
+class tTrickyTable;
 class cLessonMan;
 class cGame;
 class cBXAudio;

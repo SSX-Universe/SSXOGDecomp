@@ -24,18 +24,8 @@ int func_0025B630(char* out, const char* format, ...); // libc's sprintf
 void* func_0025A55C(void* dest, const void* src, int size); // libc's memcpy by its use
 }
 
-// The game's settings object (Tricky's D_0032B390; src/main/gamedata.h still has Tricky's layout of it, so this
-// unit declares the two members it reads).
-struct tAudioGameData {
-    /* 0x0000 */ char Unknown0000[0x72C];
-    /* 0x072C */ int Unknown72C; // set when sounds are not to be placed around the listener
-    /* 0x0730 */ char Unknown0730[0xDBC];
-    /* 0x14EC */ int Track; // the current track (Tricky's D_0032DE88)
-    /* 0x14F0 */ int Mode; // the current mode (Tricky's D_0032DE8C)
-
-    int getMode() const { return Mode; } // an inline, as retail reaches the mode through the object's address
-};
-extern tAudioGameData D_0027A598;
+#include "main/gametable.h"
+extern tAIUnknownTable D_0027A598;
 
 extern float D_002C5528;
 extern float D_002C552C;
@@ -250,7 +240,7 @@ float cBXAudio::Calc3DPos(const cBankMonitorInstance* instance, SNDPLAYOPTS* opt
     pos.Vector.Z += -100.0f;
     pos.Vector.Y += 25.0f;
     pos *= 0.01f;
-    if (D_0027A598.Unknown72C) {
+    if (D_0027A598.Unknown072C) {
         opts->azimuth = 0;
         opts->elevation = 0;
     } else {
@@ -314,7 +304,7 @@ void cBXAudio::Update(float time)
         }
         if (STREAM_Requests(2) < 2) {
             int track = (SndRand() & 0x7FFF) * 8 / 0x7FFF + 8;
-            if (D_0027A598.Track == 9) {
+            if (D_0027A598.Roster.Track == 9) {
                 track = UnknownA421C++;
                 if (UnknownA421C >= 16) {
                     UnknownA421C = 0;
@@ -330,7 +320,7 @@ void cBXAudio::Update(float time)
         }
         if (STREAM_Requests(2) < 2) {
             int track = (SndRand() & 0x7FFF) * 8 / 0x7FFF + 8;
-            if (D_0027A598.Track == 9) {
+            if (D_0027A598.Roster.Track == 9) {
                 track = UnknownA421C++;
                 if (UnknownA421C >= 16) {
                     UnknownA421C = 0;
@@ -347,7 +337,7 @@ void cBXAudio::Update(float time)
             int level = 99 - (GetFocusRider()->Unknown110 - 1) * 99 / (numRiders - 1);
             level = SNDOPTS_MAX(SNDOPTS_MIN(level, 99), 0);
             func_002070D8(level);
-        } else if (D_0027A598.Track != 10) {
+        } else if (D_0027A598.Roster.Track != 10) {
             float speed = GetFocusRider()->Unknown1C * 1.5f;
             float level = SNDOPTS_FMAX(SNDOPTS_MIN(speed, 1.0f), 0.0f);
             func_002070D8(EA::Math::floatToInt(level * 99.0f));
@@ -719,7 +709,7 @@ void cBXAudio::func_001FA0C8()
         *p = toUpper(*p);
     }
     func_00209530(0, 0, speaker, &Unknown8B6E0, 2);
-    if (D_0027A598.Track >= 0 && isBelow(D_0027A598.Track, 9)) {
+    if (D_0027A598.Roster.Track >= 0 && isBelow(D_0027A598.Roster.Track, 9)) {
         func_00209630(0, "AMATEUR");
     }
     func_001F9CB8();
@@ -1269,7 +1259,7 @@ void cBXAudio::func_001FC990(int flag)
     STREAM_Create(2, &Unknown8B6DC, 0x10, 0x20000);
     STREAM_SetBigFile(2, path);
     UnknownA421C = 0;
-    if (D_0027A598.Track != 9) {
+    if (D_0027A598.Roster.Track != 9) {
         if (flag == 0) {
             int first = (SndRand() & 0x7FFF) * 3 / 0x7FFF;
             int second = (SndRand() & 0x7FFF) * (5 - first) / 0x7FFF + first + 1;
@@ -1317,7 +1307,7 @@ void cBXAudio::func_001FCDF0()
     func_001F8B30(6);
     StopAllRiderSounds();
     func_001FCD40();
-    if (D_0027A598.Mode == 6) {
+    if (D_0027A598.Roster.Mode == 6) {
         func_002070D8(BXrand() % 100);
     } else {
         if (ReplayMode()) {

@@ -6,6 +6,7 @@
 #include "bx/appman.h"
 
 #ifdef SKIP_ASM
+#include "main/gametable.h"
 // The text of a string id (the second argument is not set at these calls).
 unsigned short* func_0019A998(int id); // the text of a string id
 void func_0019A8A8(unsigned short* dest, const unsigned short* format, ...);
@@ -15,25 +16,15 @@ extern "C" int func_0023B924(const void* data, int size); // a checksum of the b
 class cUnknownTextTable;
 const unsigned short* func_00234E80(cUnknownTextTable* table, int id); // the text of a string id
 unsigned short* func_0019A7F8(unsigned short* dest, const unsigned short* src); // copies a 16-bit string
-void func_00152F20(void* settings) asm("func_00152F20__15tAIUnknownTable"); // a member (main/gametable.h)
 extern "C" char* libc__strcpy_newlib_(char* dest, const char* src);
-// The settings object (util/menu and the sound units declare their own parts of it too).
-struct tMemCardSettings {
-    char Unknown0000[0x4];
-    char Unknown0004[0x1274]; // what the save holds
-};
 // What the save holds: its last two words mark and check it.
 struct tMemCardSettingsBlock {
     char Unknown0000[0x126C];
     int Checksum;
     int Magic;
 };
-extern tMemCardSettings D_0027A598;
-struct tMemCardTrack {
-    char Unknown000[0x274];
-    int Unknown274; // the track
-};
-extern tMemCardTrack D_0027B810;
+extern tAIUnknownTable D_0027A598;
+extern tAIUnknownRoster D_0027B810;
 struct tMemCardTrackName {
     char Unknown00[8];
     const char* Unknown08;
@@ -98,7 +89,7 @@ void cMCOverlayManager::func_001D87E8(int slot)
     char title[0x40];
     if (Unknown00 == 0) {
         char name[0x10];
-        libc__strcpy_newlib_(name, D_0027E140[D_0027B810.Unknown274].Unknown08);
+        libc__strcpy_newlib_(name, D_0027E140[D_0027B810.Track].Unknown08);
         func_0025B630(title, "SSX Replay%d %s", slot + 1, name);
     } else {
         strcpy(title, "SSX Game/Options");
@@ -999,8 +990,8 @@ INCLUDE_ASM("main/memcard", func_001DC178__17cMCOverlayManager);
 #ifdef SKIP_ASM
 void cMCOverlayManager::func_001DC178()
 {
-    func_00152F20(&D_0027A598);
-    tMemCardSettingsBlock* block = reinterpret_cast<tMemCardSettingsBlock*>(D_0027A598.Unknown0004);
+    D_0027A598.func_00152F20();
+    tMemCardSettingsBlock* block = reinterpret_cast<tMemCardSettingsBlock*>(&D_0027A598.Unknown0004);
     block->Checksum = 0;
     block->Magic = 0x12300003;
     block->Checksum = func_0023B924(block, 0x1274);

@@ -16,8 +16,8 @@
 
 extern cMenuSys D_0028ABE0;
 extern char D_0028ABC0[]; // the caption of the debug menu's second line
-struct tUnknown27A598;
-extern tUnknown27A598 D_0027A598; // the game's data (SSX Tricky's D_0032B390)
+#include "main/gametable.h"
+extern tAIUnknownTable D_0027A598;
 
 void func_0018DB98(const char* format, ...); // an empty log function; this file's copy
 void func_00188F68(cGame* game);
@@ -29,7 +29,6 @@ extern "C" {
 int func_0025B630(char* out, const char* format, ...); // sprintf
 // Not named yet, in units that are not split.
 void func_001C3160(cUnknown2913B0* state, int mode); // sets the display mode
-void func_00152DF8(tUnknown27A598* data) asm("func_00152DF8__15tAIUnknownTable");
 }
 
 static const tCFMEnumTag StereoModeNames[] = { // descriptive name
@@ -320,7 +319,7 @@ tMIR cDebugMenu::onCommand(cMenuItem* item, int command)
     switch (item->ID) {
     case 0:
         D_002852F8.getGame()->Unknown54 = true;
-        func_00152DF8(&D_0027A598);
+        D_0027A598.func_00152DF8();
         return MIR_PopMenu;
     case 1:
         D_002852F8.getGame()->func_00189640();

@@ -77,21 +77,8 @@ void func_001F0AD0(int* p0, int* p1);
 
 // The game's settings object (see sound/bxaudio.cpp). The track and the mode are reached through the object at 0x1278
 // in most of this file's functions.
-struct tSpeechGameData1278 {
-    /* 0x000 */ char Unknown000[0x274];
-    /* 0x274 */ int Track;
-    /* 0x278 */ int Mode;
-
-    int getTrack() const { return Track; }
-    int getMode() const { return Mode; }
-};
-struct tAudioGameData {
-    /* 0x0000 */ char Unknown0000[0x1278];
-    /* 0x1278 */ tSpeechGameData1278 Unknown1278;
-    /* 0x14F4 */ char Unknown14F4[0x220];
-    /* 0x1714 */ void* Unknown1714;
-};
-extern tAudioGameData D_0027A598;
+#include "main/gametable.h"
+extern tAIUnknownTable D_0027A598;
 
 // A list the game keeps (unnamed): func_001F2190 sends an event for each kind in it.
 struct tSpeechUnknown27E9A8 {
@@ -109,7 +96,6 @@ struct tSpeechRiderInfo {
 };
 
 extern "C" {
-int func_00154078(tAudioGameData* data);
 void func_001F1460(int* flags, int place, int track, int mode);
 void func_001F1550(int* flags, int place, int track, int mode);
 void func_001F1608(int* flags, int track);
@@ -1501,7 +1487,7 @@ void cBXAudio::func_001F1760()
         int modeFlags;
         int trackFlags;
         int extra;
-        switch (D_0027A598.Unknown1278.Mode) {
+        switch (D_0027A598.Roster.Mode) {
         case 2:
             modeFlags = 2;
             extra = 1;
@@ -1524,7 +1510,7 @@ void cBXAudio::func_001F1760()
             break;
         }
         modeFlags |= 1;
-        switch (D_0027A598.Unknown1278.Track) {
+        switch (D_0027A598.Roster.Track) {
         case 0:
             trackFlags = 1;
             break;
@@ -1554,7 +1540,7 @@ void cBXAudio::func_001F1760()
             break;
         }
         int place = func_00154078(&D_0027A598);
-        func_001F1460(&flags, place, D_0027A598.Unknown1278.getTrack(), D_0027A598.Unknown1278.getMode());
+        func_001F1460(&flags, place, D_0027A598.Roster.getTrack(), D_0027A598.Roster.getMode());
         if (flags & 2) {
             func_001EFCD0(&modeFlags, &trackFlags, &extra);
         } else {
@@ -1733,7 +1719,7 @@ void cBXAudio::func_001F2050()
     if (replay != 0 && replay->AutoReplay != 0) {
         return;
     }
-    if (D_0027A598.Unknown1278.Mode == 3 || D_0027A598.Unknown1278.Mode == 5) {
+    if (D_0027A598.Roster.Mode == 3 || D_0027A598.Roster.Mode == 5) {
         func_001F0060();
     }
 }
@@ -1806,9 +1792,9 @@ INCLUDE_ASM("sound/bxspeech", func_001F2190__8cBXAudio);
 #ifdef SKIP_ASM
 // 80%: the saved registers are given out in another order
 // Descriptive name. An inline: retail forms the object's address and then the part's.
-static inline tSpeechGameData1278& getCourse(tAudioGameData& data)
+static inline tAIUnknownRoster& getCourse(tAIUnknownTable& data)
 {
-    return data.Unknown1278;
+    return data.Roster;
 }
 
 void cBXAudio::func_001F2190()
@@ -1823,7 +1809,7 @@ void cBXAudio::func_001F2190()
             int surface = GetFocusRider()->Unknown110;
             if (mode == 5) {
                 if (GetFocusRider()->Unknown420 > 0.0f) {
-                    switch (func_00159328(reinterpret_cast<int>(D_0027A598.Unknown1714), getCourse(D_0027A598).getTrack())) {
+                    switch (func_00159328(D_0027A598.Unknown1714[0], getCourse(D_0027A598).getTrack())) {
                     case 0:
                         surface = 0;
                         break;

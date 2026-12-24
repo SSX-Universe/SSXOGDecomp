@@ -19,12 +19,12 @@ public:
 
 // One course's entry in the table at D_003880C0 (0x30 bytes, ended by an entry whose Count is -1): the ids of
 // the files it loads.
-struct tCourseEntry {
+struct tCourseFiles {
     /* 0x00 */ int Id;
     /* 0x04 */ int Count;
     /* 0x08 */ int Files[10];
 };
-extern const tCourseEntry D_003880C0[];
+extern const tCourseFiles D_003880C0[];
 
 // The global at D_00337CE8 (unnamed class): ten resolvers and the slots of the files loaded into them.
 class cCourseResolveUnknown {
@@ -33,7 +33,7 @@ public:
     cCourseResolveUnknown()
     {
         NumCourses = 0;
-        for (const tCourseEntry* entry = D_003880C0; entry->Count != -1; entry++) {
+        for (const tCourseFiles* entry = D_003880C0; entry->Count != -1; entry++) {
             NumCourses++;
         }
         for (int i = 0; i < 12; i++) {

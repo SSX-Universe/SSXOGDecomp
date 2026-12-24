@@ -106,7 +106,7 @@ struct tNextRaceSettings {
     char Unknown278[0x278 - 8 - 6 * 0x68];
     int Mode;
 };
-extern char D_0027A598[];
+extern tAIUnknownTable D_0027A598;
 
 class cUnknownTextTable;
 const unsigned short* func_00234E80(cUnknownTextTable* table, int id); // the text of a string id
@@ -120,11 +120,8 @@ static inline const unsigned short* text(int id)
 }
 
 extern "C" {
-int func_00154948(char* settings, int track) asm("func_00154948__15tAIUnknownTablei"); // point 141
 tOverlayPicture* func_001A8DF8(cScreenOverlay* overlay, int index);
 void func_001A9220(cScreenOverlay* overlay, tPopLine* lines, int flags, float x, float y);
-int func_00154078(char* settings);
-int func_00152F20(char* settings) asm("func_00152F20__15tAIUnknownTable"); // point 141
 void func_001AAED0(cBackdropOverlay* overlay, int index);
 void func_001AA568(cBackdropOverlay* overlay, void* title, const unsigned short** texts, int count, int selected, int y);
 void func_001A90B8(cScreenOverlay* overlay, int picture, int flags, float x, float y, float width, float height);
@@ -139,10 +136,6 @@ static inline bool isReplayShown(const cReplay* replay)
     return state && state < 10;
 }
 
-static inline int settingsTrack(const char* settings) // descriptive name
-{
-    return *reinterpret_cast<const int*>(settings + 0x14F0);
-}
 
 static inline tNextRaceSettings& nextRaceSettings(char* settings) // descriptive name
 {
@@ -1411,7 +1404,7 @@ void cPauseMenuOverlay::func_001ACE70()
             break;
         case 4:
             Unknown3FC = true;
-            if (func_00152F20(D_0027A598)) {
+            if (D_0027A598.func_00152F20()) {
                 Unknown178 = 1;
                 func_001A9E20(D_002C5228, 0, D_002C5224, D_002C5220, D_002C521C);
             } else {
@@ -1783,7 +1776,7 @@ void cPopFinishOverlay::func_001B4168()
                     int score = boarder->Unknown5820.Unknown74.Unknown7C;
                     if (!(static_cast<float>(boarder->Unknown418) <= 0.0f)) {
                         func_0017CE70(Entries[i].Unknown16, "%d", score);
-                        const tAIUnknownRoster* roster = D_0032B390.getRoster();
+                        const tTrickyRoster* roster = D_0032B390.getRoster();
                         if (roster->Count < 2) {
                             switch (func_0016BAA8(score, roster->Unknown31C)) {
                             case 0:
@@ -2020,7 +2013,7 @@ INCLUDE_ASM("ui/overlayman", func_001AFC30__19cRaceResultsOverlay);
 // 85.1%, see doc/problematic_functions.md
 void cRaceResultsOverlay::func_001AFC30()
 {
-    tAIUnknownRoster* roster = D_0032B390.getRoster();
+    tTrickyRoster* roster = D_0032B390.getRoster();
     cResultsOverlay::Unknown44 = 0;
     UnknownC8 = true;
     Unknown14 = 363.0f;
@@ -2184,7 +2177,7 @@ void cRaceResultsOverlay::func_001B0AA8()
     ASSERT(func_0019A7C0(worse) < 0x50);
     ASSERT(func_0019A7C0(first) < 0x50);
     ASSERT(func_0019A7C0(medal) < 0x50);
-    int place = func_00154948(D_0027A598, *reinterpret_cast<int*>(D_0027A598 + 0x14EC));
+    int place = D_0027A598.func_00154948(D_0027A598.Roster.Track);
     if (place == 3) {
         func_0019A7F8(reinterpret_cast<unsigned short*>(Unknown1C4 + 0x14), medal);
     } else if (place < *reinterpret_cast<int*>(Unknown1C4 + 0x10)) {
@@ -2395,7 +2388,7 @@ void cViewHiScoresOverlay::func_001B7188(int arg)
     for (int i = 0; i < 8; i++) {
         D_003384F0[i] = kResultsColourNone;
     }
-    tAIUnknownRoster* roster = D_0032B390.getRoster();
+    tTrickyRoster* roster = D_0032B390.getRoster();
     if (roster->Unknown320 != 7) {
         func_001BFAB0(0, appText(0xE5F));
         func_001BFAB0(1, appText(0xE5D));
@@ -2512,7 +2505,7 @@ void cNextRaceOverlay::func_001B7180(int arg)
         D_0028B1A0[j] = -1;
     }
     Unknown1CC = 0;
-    switch (settingsTrack(D_0027A598)) {
+    switch (D_0027A598.getMode()) {
     case 2:
     case 4:
     case 8:
@@ -2533,7 +2526,7 @@ INCLUDE_ASM("ui/overlayman", func_001B1F60__16cNextRaceOverlay);
 #ifdef SKIP_ASM
 void cNextRaceOverlay::func_001B1F60()
 {
-    char* all = D_0027A598;
+    char* all = reinterpret_cast<char*>(&D_0027A598);
     tNextRaceSettings& settings = nextRaceSettings(all);
     *reinterpret_cast<float*>(Unknown44 + 0xC0) = 320.0f;
     *reinterpret_cast<unsigned short*>(Unknown44) = 0;
@@ -2541,7 +2534,7 @@ void cNextRaceOverlay::func_001B1F60()
         func_0019A7F8(D_0028F670, text(0x4E));
         *reinterpret_cast<const unsigned short**>(Unknown44 + 0xC4) = text(0x52);
     } else {
-        int event = func_00154078(all);
+        int event = func_00154078(reinterpret_cast<tAIUnknownTable*>(all));
         func_0019A7F8(D_0028F670, D_0028AF20[event]);
         *reinterpret_cast<const unsigned short**>(Unknown44 + 0xC4) = text(D_002B6440[event]);
     }
@@ -2560,7 +2553,7 @@ void cNextRaceOverlay::func_001B2100()
 {
     const char* points[3];
     char text[0x10];
-    tAIUnknownRoster* roster = D_0032B390.getRoster();
+    tTrickyRoster* roster = D_0032B390.getRoster();
     func_001B6EE8(0, 131.0f);
     func_001B6EE8(1, 410.0f);
     cResultsOverlay::Unknown08 = 1;
@@ -2582,7 +2575,7 @@ void cNextRaceOverlay::func_001B2100()
         func_001BFB10(appText(0xE6E));
         Unknown114 = appText(0x1D4);
     }
-    tAIUnknownRoster* roster2 = D_0032B390.getRoster();
+    tTrickyRoster* roster2 = D_0032B390.getRoster();
     int course = roster2->Unknown31C;
     const unsigned short* format = appText(0x185);
     if (roster2->Unknown320 == 3 && roster2->Unknown31C == 6) {
@@ -2891,7 +2884,7 @@ int cHiScoreRecordOverlay::func_001B4580()
 {
     tHiScoreRecord* record = &D_0032ECA0[Unknown110];
     tAIUnknownCoursePart* part = record->Unknown08;
-    tAIUnknownTable* table = &D_0032B390;
+    tTrickyTable* table = &D_0032B390;
     if (Unknown110 > 0) {
         const char* name = table->func_00164968(D_00337C58->Unknown730->Unknown38->Unknown0C, Unknown064);
         libc__strcpy_newlib_(Unknown064, name);

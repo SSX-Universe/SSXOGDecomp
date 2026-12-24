@@ -50,7 +50,7 @@ public:
     unsigned int func_00199C10();
     void func_00199C48(); // empties the record
     void func_00199C98();
-    void func_00199CA0(int player);
+    void func_00199CA0();
     int func_00199CE8(unsigned int tick);
     void func_0019A018(unsigned int tick);
     unsigned int func_0019A310(int index); // an entry's tick
@@ -85,18 +85,20 @@ struct tNumObj {
     /* 0x0 */ int Count;
     /* 0x4 */ int Flags;
 };
-// What a saved replay starts with (SSX 3's tReplayManSaveHeader, older layout). Size 0x44.
+// What a saved replay starts with (SSX 3's tReplayManSaveHeader, older layout). Size 0x58.
 struct tReplayManSaveHeader {
-    /* 0x00 */ int Version;
-    /* 0x04 */ int NumSaveFrames;
-    /* 0x08 */ int SaveFrameTicks;
-    /* 0x0C */ int ReplayError;
-    /* 0x10 */ int RecordTick;
-    /* 0x14 */ int EndRecordTick;
-    /* 0x18 */ int Players;
-    /* 0x1C */ int SlotCounts[4]; // how many slots each player holds
-    /* 0x2C */ int Player;
-    /* 0x30 */ char Unknown30[0x14];
+    /* 0x00 */ int Unknown00;
+    /* 0x04 */ int SaveSize;
+    /* 0x08 */ int Version;
+    /* 0x0C */ int NumSaveFrames;
+    /* 0x10 */ int SaveFrameTicks;
+    /* 0x14 */ int ReplayError;
+    /* 0x18 */ int RecordTick;
+    /* 0x1C */ int EndRecordTick;
+    /* 0x20 */ int Players;
+    /* 0x24 */ int SlotCounts[4]; // how many slots each player holds
+    /* 0x34 */ int Player;
+    /* 0x38 */ char Unknown38[0x20];
 };
 // What func_00196198 fills in about the replay (unnamed). Size 0x78.
 class cUnknown1956B0 {
@@ -283,7 +285,7 @@ public:
     /* 0x5D74 */ char* WriteSrc; // the data being saved (SSX 3 name)
     /* 0x5D78 */ int WriteSrcSize;
     /* 0x5D7C */ int WriteState;
-    // From here on the offsets are not checked (Tricky's order, without its checksum).
+    // Without Tricky's checksum; checked where the save functions use them.
     /* 0x5D80 */ int WriteSize; // bytes in the write block so far (SSX 3 name)
     /* 0x5D84 */ int WriteIndex;
     /* 0x5D88 */ int WriteIndexMax;
@@ -292,14 +294,8 @@ public:
     /* 0x5D94 */ int Unknown5D94;
     /* 0x5D98 */ cReplayFrame* WriteFrame; // the next frame to save (SSX 3 name)
     /* 0x5D9C */ char* WriteBlockData; // the frame block to save next (SSX 3 name)
-    /* 0x5DA0 */ int WriteBlockDataSize;
-    /* 0x5DA4 */ tControlCmd* WriteCmdFrame; // the commands to save next (SSX 3 name)
-    /* 0x5DA8 */ int WriteCmdFrameSize; // SSX 3 name
-    /* 0x5DAC */ unsigned char* Unknown5DAC; // the commands' run lengths to save next
-    /* 0x5DB0 */ int Unknown5DB0; // their size
-    /* 0x5DB4 */ tReplayCacheSave* WriteCacheSave; // the cache header to save next (SSX 3 name)
-    /* 0x5DB8 */ tWriteCheckSum WriteCheckSum; // not placed: Tricky has it at 0x40B8
-    /* 0x5DC0 */ int Unknown3920[3]; // not placed: Tricky's Unknown3940, how many slots of each type a player may hold
+    /* 0x5DA0 */ struct tReplayCmdBlock* WriteCmdBlock; // the commands to save next
+    /* 0x5DA4 */ tReplayCacheSave* WriteCacheSave; // the cache header to save next (SSX 3 name)
 };
 
 #endif /* REPLAY_REPLAY_H */

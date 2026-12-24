@@ -118,7 +118,7 @@ public:
     /* 0x210 */ int Unknown210;
     /* 0x214 */ int Unknown214;
     /* 0x218 */ int Unknown218;
-    /* 0x21C */ char Unknown21C[4];
+    /* 0x21C */ int Unknown21C; // which of a state's variants was picked
     /* 0x220 */ cUnknownRider* Unknown220;
     /* 0x224 */ cUnknownClip* Unknown224[3];
     /* 0x230 */ char Unknown230[8];
