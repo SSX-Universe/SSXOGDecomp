@@ -412,3 +412,17 @@ these first when a ported function is a near-match.
      Offsets seen: position 0xC0, velocity 0xD0, 0xF0, normal 0x220, 0x260 (Tricky 0x2E0), 0x36C.
      `src/ai/riderview.h` is a stand-in with the few proven members. `cAIWorld`'s table holds the loaded terrain
      groups. Most `// NN%:` notes in `ai/boarderrender` and `ai/computer` are shallow.
+
+## Added from particles, the replay overlay and spline nodes (0x1E0468-0x1EF838; 2026-12-24)
+
+113. **Units**: eleven, from `_Unknown/tu_001E0468` to `_Unknown/tu_001EC068` (`config/ssx_us.yaml`). The cuts at
+     0x1EAE80, 0x1EB0E0 and 0x1EC068 rest on class grouping and Tricky's order alone, so 0x1E9D98-0x1EF838 may be
+     fewer files; 0x1E65C0/0x1E6B68 rests on a tail of inline accessors.
+114. **Particles**: the pool is 500 particles (Tricky 250). **`cSplinePathNode`** is 0xB0 bytes, type 0x18
+     (Tricky 0x3EA), replay marker 0xDEADBF1D, with the path index a `ushort` at 0xA of its script data; its box is
+     not made into a cube and it has no colours of its own. The classes from 0x1EC068 on share a base of one word
+     followed by the vtable pointer (vtable `D_002BBEC8`, destructor 0x1EF740).
+115. **To correct in `src/render/unknown295e90.h`**: `func_0011ED08` takes `(int, int)` and `func_0011ED78`
+     `(const t4Vector&, const t2Vector&, const t2Vector&, const t2Vector&, const tARGB&)` (their callers in
+     `render/particleman` show it); both are declared without arguments, and their symbols are not mangled yet.
+     A forwarder's own code can't show its arguments, because they pass straight through.

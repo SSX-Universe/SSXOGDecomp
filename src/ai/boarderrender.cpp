@@ -2017,10 +2017,10 @@ void cBoarderRender::update()
     } else if (Unknown3EC) {
         Unknown3EC = 0;
         debug_printf("deleting 0 = %d\n", Unknown3F0[0]);
-        D_002852F8.getGame()->ParticleMan->func_001D9138(Unknown3F0[0]);
+        D_002852F8.getGame()->ParticleMan->func_001E0AE8(Unknown3F0[0]);
         Unknown3F0[0] = -1;
         debug_printf("deleting 1 = %d\n", Unknown3F0[1]);
-        D_002852F8.getGame()->ParticleMan->func_001D9138(Unknown3F0[1]);
+        D_002852F8.getGame()->ParticleMan->func_001E0AE8(Unknown3F0[1]);
         Unknown3F0[1] = -1;
     }
     if (!D_002852F8.getGame()->func_0017F078()) {
@@ -2028,7 +2028,7 @@ void cBoarderRender::update()
         func_0011DC08();
         if (Unknown3EC) {
             for (int i = 0; i < 2; i++) {
-                D_002852F8.getGame()->ParticleMan->func_001D9108(Unknown3F0[i])->Brightness = Unknown00C.X;
+                D_002852F8.getGame()->ParticleMan->func_001E0AA8(Unknown3F0[i])->Brightness = Unknown00C.X;
             }
             t4Vector back0;
             t4Vector front0;
@@ -2036,7 +2036,7 @@ void cBoarderRender::update()
             back0 = getRow(bones[11], 3);
             t4Vector heading0;
             heading0 = !(front0 - back0);
-            D_002852F8.getGame()->ParticleMan->func_001D9208(
+            D_002852F8.getGame()->ParticleMan->func_001E0BB8(
                 Unknown3F0[0], front0 + 3.0679526f * heading0, Unknown150 * (1.0f / 60.0f));
 
             t4Vector back1;
@@ -2045,7 +2045,7 @@ void cBoarderRender::update()
             back1 = getRow(bones[7], 3);
             t4Vector heading1;
             heading1 = !(front1 - back1);
-            D_002852F8.getGame()->ParticleMan->func_001D9208(
+            D_002852F8.getGame()->ParticleMan->func_001E0BB8(
                 Unknown3F0[1], front1 + 3.0679526f * heading1, Unknown150 * (1.0f / 60.0f));
         }
     }

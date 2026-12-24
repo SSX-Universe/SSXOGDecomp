@@ -1,0 +1,911 @@
+#include "common.h"
+#ifdef SKIP_ASM
+#include "bxassert.h"
+#include "string.h"
+
+// Placeholder classes: only the members these functions use. Descriptive names throughout.
+// The base of the classes here: its vtable pointer follows one word (D_002BBEC8 is its vtable).
+struct tUnknown1EF740 {
+    tUnknown1EF740() { Unknown00 = 0; }
+    virtual ~tUnknown1EF740();
+    int Unknown00;
+};
+struct tUnknown1EF560Owner;
+struct tUnknown1EE3E8;
+// An item of tUnknown1EF560Owner. Its virtual functions are known only by their place in the table.
+// The data an item points to (descriptive names).
+struct tUnknown1EDF00Data {
+    char Unknown00[0x2A];
+    short Unknown2A;
+    signed char Id;
+    char Unknown2D[3];
+    int Unknown30;
+};
+struct tUnknown1EF560Base {
+    int Unknown00;
+    virtual void unknownSlot1();
+    virtual void unknownSlot2();
+    virtual void unknownSlot3(int arg);
+    virtual void unknownSlot4(int arg);
+    virtual void unknownSlot5(int arg);
+    virtual void unknownSlot6(tUnknown1EF560Owner* owner);
+    virtual void unknownSlot7(tUnknown1EF560Owner* owner);
+    virtual void unknownSlot8(tUnknown1EF560Owner* owner, int arg);
+    virtual void unknownSlot9(tUnknown1EF560Owner* owner);
+};
+struct tUnknown1EF560 : tUnknown1EF560Base {
+    char Unknown08[0x8];
+    char* Unknown10;
+    char Unknown14[4];
+    tUnknown1EDF00Data* Data; // 0x18
+    char Unknown1C[0x18];
+};
+struct tUnknown1EF560Owner : tUnknown1EF740 {
+    tUnknown1EF560Owner();
+    virtual ~tUnknown1EF560Owner();
+    virtual void unknownSlot2(int arg);
+    virtual void unknownSlot3(int arg);
+    virtual void unknownSlot4(int arg);
+    virtual void unknownSlot5(int index, char* list);
+    void func_001EDB88();
+    void func_001EDE60(int index, int arg);
+    tUnknown1EF560* func_001EDFC0(int id);
+    void func_001EE008(int index);
+    void func_001EE128(int arg);
+    void func_001EE1B8(int arg);
+    void func_001EE228(int arg);
+    void func_001EE2B0(int arg);
+    void func_001EDEB0(char* data);
+    void func_001EE058();
+    void func_001EE0D8(int index);
+    void func_001EE398(int index);
+    void func_001EE338(int index, int arg);
+    void func_001EE390(int arg);
+    tUnknown1EF560* func_001EF560(int index);
+    int func_001EF590();
+    tUnknown1EF560* func_001EF598(int index);
+    void func_001EF640(int* value);
+    void func_001EF690(int* value);
+    void func_001EF698();
+    int func_001EF6A8();
+    void func_001EF6B0(int value);
+    int func_001EF6B8();
+    void func_001EF738(int value);
+    int Count;                // 0x8
+    tUnknown1EF560* Items;    // 0xC
+    int* Unknown10;
+};
+struct tUnknown1EF668 {
+    int func_001EF668();
+    int func_001EF680();
+    char Unknown00[0x18];
+    tUnknown1EDF00Data* Unknown18;
+};
+struct tUnknown1EE3E8 : tUnknown1EF740 {
+    virtual ~tUnknown1EE3E8();
+    void func_001EE430();
+    tUnknown1EF560Owner* func_001EE6A0(int index);
+    void func_001EE738(void* dest, int unused, int index);
+    void func_001EE750(int index, int slot);
+    void func_001EE798(int slot);
+    void func_001EEE30();
+    void func_001EE480();
+    void func_001EE6C0(char* data);
+    void func_001EE7D8(char* data);
+    void func_001EEAB0(int index);
+    void func_001EF0B0(int arg);
+    void func_001EF2F8(int pool);
+    void func_001EEF48(int arg);
+    void func_001EEFD0(int arg);
+    void func_001EF088(int arg);
+    void func_001EF098(int arg);
+    void func_001EF0A8(int arg);
+    char* func_001EF238();
+    int func_001EF240();
+    void func_001EF248(int value);
+    int func_001EF250();
+    int func_001EF258();
+    int func_001EF268(int index);
+    int func_001EF280(int index);
+    void func_001EF298(int a, int b);
+    void func_001EF2C0();
+    void func_001EF2C8();
+    int func_001EF2D8();
+    char* func_001EF2E0(int index);
+    void func_001EE548();
+    void func_001EE588();
+    char Unknown0008[0x3E28];
+    char Unknown3E30[17][0x250]; // 0x3E30
+    int Unknown6580;
+    tUnknown1EF560Owner* Unknown6584;
+    int Unknown6588[17];
+    int Unknown65CC[17];
+    int Unknown6610;
+    int Unknown6614;
+    char* Unknown6618;
+};
+struct tUnknown1EE430 {
+    void func_001EE450(int index, void* node);
+    void func_001EE468(int index);
+    char Unknown00[0x8];
+    char Unknown08[1][0x3A8];
+};
+// Another class with the same base (D_002BBE78 is its vtable).
+struct tUnknown1EF6C0 : tUnknown1EF740 {
+    tUnknown1EF6C0();
+    virtual ~tUnknown1EF6C0();
+    int Unknown08;
+    int Unknown0C;
+    int Unknown10;
+    char* Unknown14;
+};
+// An item's header and the entries the class below walks (descriptive names).
+struct tUnknown1EC068Header {
+    char Unknown00[0x28];
+    short Unknown28;
+    char Unknown2A[4];
+    signed char Unknown2E;
+};
+struct tUnknown1EC068Entry {
+    int Unknown00;
+    int Unknown04;
+    int Unknown08;
+    char Unknown0C[0x10];
+};
+struct tUnknown1EC068Record {
+    char Unknown00[0x10];
+};
+struct tUnknown1EC068 {
+    void func_001EC068(void* arg);
+    void func_001EC0D8(void* arg);
+    char Unknown00[0x18];
+    tUnknown1EC068Header* Header; // 0x18
+    char Unknown1C[4];
+    tUnknown1EC068Record* Records; // 0x20
+    char Unknown24[8];
+    tUnknown1EC068Entry* Entries; // 0x2C
+};
+struct tUnknown1EF140Header {
+    int Version;
+    short Unknown04;
+    short First;
+    int Second;
+};
+struct tUnknown1EF140 {
+    void func_001EF108(const char* name);
+    void func_001EF140(char* data);
+    int Unknown00;
+    char* Unknown04;
+    char* Unknown08;
+    char* Unknown0C;
+};
+struct tUnknown1EAC20 {
+    void func_001EABB8(tUnknown1EAC20* node);
+    void func_001EA750();
+    void func_001EAC20();
+};
+extern "C" {
+void func_001EB468(void*, void*);
+int func_001EB548(void*, void*);
+void func_001EBF28(tUnknown1EF560*, int);
+void func_001EAE80(int pool);
+void func_001EC180(tUnknown1EF560* item, int arg);
+void func_001EBD88(tUnknown1EF560Owner*);
+void func_001EC4D8(tUnknown1EF560*, int);
+void func_001EA768(void*);
+int func_00237128(const char*, int);
+}
+#include "realmem.h"
+#endif
+
+INCLUDE_ASM("_Unknown/tu_001EC068", func_001EC068__14tUnknown1EC068Pv);
+#ifdef SKIP_ASM
+void tUnknown1EC068::func_001EC068(void* arg)
+{
+    for (int i = 0; i < Header->Unknown2E; i++) {
+        func_001EB468(arg, &Records[i]);
+    }
+}
+#endif
+
+INCLUDE_ASM("_Unknown/tu_001EC068", func_001EC0D8__14tUnknown1EC068Pv);
+#ifdef SKIP_ASM
+// 98%: a few instructions differ in the entry loop
+void tUnknown1EC068::func_001EC0D8(void* arg)
+{
+    tUnknown1EC068Entry* entry = Entries;
+    for (int i = 0; i < Header->Unknown28; i++, entry++) {
+        entry->Unknown04 = func_001EB548(arg, &Records[entry->Unknown04]);
+        if (entry->Unknown08 >= 0) {
+            entry->Unknown08 = func_001EB548(arg, &Records[entry->Unknown08]);
+        }
+    }
+}
+#endif
+
+INCLUDE_ASM("_Unknown/tu_001EC068", func_001EC180);
+
+INCLUDE_ASM("_Unknown/tu_001EC068", func_001EC448);
+
+INCLUDE_ASM("_Unknown/tu_001EC068", func_001EC4D8);
+
+INCLUDE_ASM("_Unknown/tu_001EC068", func_001EC9F8);
+
+INCLUDE_ASM("_Unknown/tu_001EC068", func_001ED7E8);
+
+INCLUDE_ASM("_Unknown/tu_001EC068", func_001EDB88__19tUnknown1EF560Owner);
+#ifdef SKIP_ASM
+void tUnknown1EF560Owner::func_001EDB88()
+{
+    if (!Items) {
+        func_001EBD88(this);
+    }
+}
+#endif
+
+INCLUDE_ASM("_Unknown/tu_001EC068", func_001EDBA8);
+
+INCLUDE_ASM("_Unknown/tu_001EC068", func_001EDD38);
+
+INCLUDE_ASM("_Unknown/tu_001EC068", _$_19tUnknown1EF560Owner);
+#ifdef SKIP_ASM
+tUnknown1EF560Owner::~tUnknown1EF560Owner()
+{
+    Items = 0;
+}
+#endif
+
+INCLUDE_ASM("_Unknown/tu_001EC068", func_001EDE60__19tUnknown1EF560Ownerii);
+#ifdef SKIP_ASM
+void tUnknown1EF560Owner::func_001EDE60(int index, int arg)
+{
+    if (index < Count) {
+        Items[index].unknownSlot5(arg);
+    }
+}
+#endif
+
+INCLUDE_ASM("_Unknown/tu_001EC068", func_001EDEB0__19tUnknown1EF560OwnerPc);
+#ifdef SKIP_ASM
+// Gives each item its part of the data.
+void tUnknown1EF560Owner::func_001EDEB0(char* data)
+{
+    for (int i = 0; i < Count; i++) {
+        Items[i].Unknown10 = data;
+        data += (Items[i].Data->Unknown2A + Items[i].Data->Unknown30) << 6;
+    }
+}
+#endif
+
+INCLUDE_ASM("_Unknown/tu_001EC068", func_001EDEF0);
+
+INCLUDE_ASM("_Unknown/tu_001EC068", func_001EDFC0__19tUnknown1EF560Owneri);
+#ifdef SKIP_ASM
+tUnknown1EF560* tUnknown1EF560Owner::func_001EDFC0(int id)
+{
+    for (int i = 0; i < Count; i++) {
+        if (Items[i].Data->Id == id) {
+            return &Items[i];
+        }
+    }
+    return 0;
+}
+#endif
+
+INCLUDE_ASM("_Unknown/tu_001EC068", func_001EE008__19tUnknown1EF560Owneri);
+#ifdef SKIP_ASM
+void tUnknown1EF560Owner::func_001EE008(int index)
+{
+    if (index < Count) {
+        Items[index].unknownSlot6(this);
+    }
+}
+#endif
+
+INCLUDE_ASM("_Unknown/tu_001EC068", func_001EE058__19tUnknown1EF560Owner);
+#ifdef SKIP_ASM
+void tUnknown1EF560Owner::func_001EE058()
+{
+    for (int i = 0; i < Count; i++) {
+        Items[i].unknownSlot6(this);
+    }
+}
+#endif
+
+INCLUDE_ASM("_Unknown/tu_001EC068", func_001EE0D8__19tUnknown1EF560Owneri);
+#ifdef SKIP_ASM
+void tUnknown1EF560Owner::func_001EE0D8(int index)
+{
+    if (index < Count) {
+        Items[index].unknownSlot7(this);
+    }
+}
+#endif
+
+INCLUDE_ASM("_Unknown/tu_001EC068", func_001EE128__19tUnknown1EF560Owneri);
+#ifdef SKIP_ASM
+void tUnknown1EF560Owner::func_001EE128(int arg)
+{
+    for (int i = 0; i < Count; i++) {
+        Items[i].unknownSlot8(this, arg);
+    }
+}
+#endif
+
+INCLUDE_ASM("_Unknown/tu_001EC068", func_001EE1B8__19tUnknown1EF560Owneri);
+#ifdef SKIP_ASM
+void tUnknown1EF560Owner::func_001EE1B8(int arg)
+{
+    for (int i = 0; i < Count; i++) {
+        func_001EBF28(&Items[i], arg);
+    }
+}
+#endif
+
+INCLUDE_ASM("_Unknown/tu_001EC068", func_001EE228__19tUnknown1EF560Owneri);
+#ifdef SKIP_ASM
+void tUnknown1EF560Owner::func_001EE228(int arg)
+{
+    for (int i = 0; i < Count; i++) {
+        Items[i].unknownSlot3(arg);
+    }
+}
+#endif
+
+INCLUDE_ASM("_Unknown/tu_001EC068", func_001EE2B0__19tUnknown1EF560Owneri);
+#ifdef SKIP_ASM
+void tUnknown1EF560Owner::func_001EE2B0(int arg)
+{
+    for (int i = 0; i < Count; i++) {
+        Items[i].unknownSlot4(arg);
+    }
+}
+#endif
+
+INCLUDE_ASM("_Unknown/tu_001EC068", func_001EE338__19tUnknown1EF560Ownerii);
+#ifdef SKIP_ASM
+void tUnknown1EF560Owner::func_001EE338(int index, int arg)
+{
+    func_001EC180(&Items[index], -1);
+}
+#endif
+
+INCLUDE_ASM("_Unknown/tu_001EC068", func_001EE350);
+
+INCLUDE_ASM("_Unknown/tu_001EC068", func_001EE390__19tUnknown1EF560Owneri);
+#ifdef SKIP_ASM
+void tUnknown1EF560Owner::func_001EE390(int arg)
+{
+    func_001EC4D8(Items, arg);
+}
+#endif
+
+INCLUDE_ASM("_Unknown/tu_001EC068", func_001EE398__19tUnknown1EF560Owneri);
+#ifdef SKIP_ASM
+void tUnknown1EF560Owner::func_001EE398(int index)
+{
+    if (index < Count) {
+        Items[index].unknownSlot9(this);
+    }
+}
+#endif
+
+INCLUDE_ASM("_Unknown/tu_001EC068", _$_14tUnknown1EE3E8);
+#ifdef SKIP_ASM
+tUnknown1EE3E8::~tUnknown1EE3E8()
+{
+    func_001EE430();
+}
+#endif
+
+INCLUDE_ASM("_Unknown/tu_001EC068", func_001EE430__14tUnknown1EE3E8);
+#ifdef SKIP_ASM
+// 51%: retail keeps the object in a0 and loads the pool into v0 first, ours the other way round
+// Empties it and resets its pool (Unknown00 is the pool's number).
+void tUnknown1EE3E8::func_001EE430()
+{
+    int pool = Unknown00;
+    Unknown6584 = 0;
+    Unknown6610 = 0;
+    Unknown6614 = 0;
+    Unknown6580 = 0;
+    func_001EAE80(pool);
+}
+#endif
+
+INCLUDE_ASM("_Unknown/tu_001EC068", func_001EE450__14tUnknown1EE430iPv);
+#ifdef SKIP_ASM
+void tUnknown1EE430::func_001EE450(int index, void* node)
+{
+    reinterpret_cast<tUnknown1EAC20*>(Unknown08[index])->func_001EABB8(reinterpret_cast<tUnknown1EAC20*>(node));
+}
+#endif
+
+INCLUDE_ASM("_Unknown/tu_001EC068", func_001EE468__14tUnknown1EE430i);
+#ifdef SKIP_ASM
+void tUnknown1EE430::func_001EE468(int index)
+{
+    reinterpret_cast<tUnknown1EAC20*>(Unknown08[index])->func_001EAC20();
+}
+#endif
+
+INCLUDE_ASM("_Unknown/tu_001EC068", func_001EE480__14tUnknown1EE3E8);
+#ifdef SKIP_ASM
+void tUnknown1EE3E8::func_001EE480()
+{
+    for (int j = 0; j < 5; j++) {
+        for (int i = 0; i < Unknown6610; i++) {
+            Unknown6584[i].unknownSlot5(j, Unknown3E30[j]);
+        }
+    }
+}
+#endif
+
+INCLUDE_ASM("_Unknown/tu_001EC068", func_001EE548__14tUnknown1EE3E8);
+#ifdef SKIP_ASM
+void tUnknown1EE3E8::func_001EE548()
+{
+    for (int i = 0; i < 17; i++) {
+        reinterpret_cast<tUnknown1EAC20*>(Unknown3E30[i])->func_001EA750();
+    }
+}
+#endif
+
+INCLUDE_ASM("_Unknown/tu_001EC068", func_001EE588__14tUnknown1EE3E8);
+#ifdef SKIP_ASM
+void tUnknown1EE3E8::func_001EE588()
+{
+    for (int i = 0; i < 17; i++) {
+        func_001EA768(Unknown3E30[i]);
+    }
+}
+#endif
+
+INCLUDE_ASM("_Unknown/tu_001EC068", func_001EE5C8);
+
+INCLUDE_ASM("_Unknown/tu_001EC068", func_001EE6A0__14tUnknown1EE3E8i);
+#ifdef SKIP_ASM
+tUnknown1EF560Owner* tUnknown1EE3E8::func_001EE6A0(int index)
+{
+    ASSERT(index < Unknown6610);
+    return &Unknown6584[index];
+}
+#endif
+
+INCLUDE_ASM("_Unknown/tu_001EC068", func_001EE6C0__14tUnknown1EE3E8Pc);
+#ifdef SKIP_ASM
+void tUnknown1EE3E8::func_001EE6C0(char* data)
+{
+    Unknown6618 = data;
+    for (int i = 0; i < Unknown6610; i++) {
+        Unknown6584[i].func_001EDEB0(data);
+    }
+}
+#endif
+
+INCLUDE_ASM("_Unknown/tu_001EC068", func_001EE738__14tUnknown1EE3E8Pvii);
+#ifdef SKIP_ASM
+void tUnknown1EE3E8::func_001EE738(void* dest, int unused, int index)
+{
+    MEM_copy(dest, Unknown6618 + index * 0x40, 0x40);
+}
+#endif
+
+INCLUDE_ASM("_Unknown/tu_001EC068", func_001EE750__14tUnknown1EE3E8ii);
+#ifdef SKIP_ASM
+void tUnknown1EE3E8::func_001EE750(int index, int slot)
+{
+    if (index < Unknown6610) {
+        ASSERT(slot < 17);
+        int value = Unknown65CC[slot];
+        if (value >= 0) {
+            Unknown6584[index].func_001EE008(value);
+        }
+    }
+}
+#endif
+
+INCLUDE_ASM("_Unknown/tu_001EC068", func_001EE798__14tUnknown1EE3E8i);
+#ifdef SKIP_ASM
+// 69%: retail loads the count before the assertion's test, ours after
+void tUnknown1EE3E8::func_001EE798(int slot)
+{
+    int count = Unknown6610;
+    ASSERT(slot < 17);
+    int value = Unknown65CC[slot];
+    if (value >= 0) {
+        Unknown6584[count - 1].func_001EE0D8(value);
+    }
+}
+#endif
+
+INCLUDE_ASM("_Unknown/tu_001EC068", func_001EE7D8);
+
+INCLUDE_ASM("_Unknown/tu_001EC068", func_001EE960);
+
+INCLUDE_ASM("_Unknown/tu_001EC068", func_001EEAB0__14tUnknown1EE3E8i);
+#ifdef SKIP_ASM
+// 58%: retail clamps the index in place and tail-calls with another register order
+void tUnknown1EE3E8::func_001EEAB0(int index)
+{
+    func_001EE7D8(Unknown6618);
+    if (index >= Unknown6610) {
+        index = Unknown6610 - 1;
+    }
+    Unknown6584[index].func_001EE058();
+}
+#endif
+
+INCLUDE_ASM("_Unknown/tu_001EC068", func_001EEB08);
+
+INCLUDE_ASM("_Unknown/tu_001EC068", func_001EED60);
+
+INCLUDE_ASM("_Unknown/tu_001EC068", func_001EEE30__14tUnknown1EE3E8);
+#ifdef SKIP_ASM
+void tUnknown1EE3E8::func_001EEE30()
+{
+    Unknown6584->func_001EE128(reinterpret_cast<int>(this));
+}
+#endif
+
+INCLUDE_ASM("_Unknown/tu_001EC068", func_001EEE40);
+
+INCLUDE_ASM("_Unknown/tu_001EC068", func_001EEF48__14tUnknown1EE3E8i);
+#ifdef SKIP_ASM
+void tUnknown1EE3E8::func_001EEF48(int arg)
+{
+    for (int i = 0; i < Unknown6610; i++) {
+        Unknown6584[i].unknownSlot3(arg);
+    }
+}
+#endif
+
+INCLUDE_ASM("_Unknown/tu_001EC068", func_001EEFD0__14tUnknown1EE3E8i);
+#ifdef SKIP_ASM
+void tUnknown1EE3E8::func_001EEFD0(int arg)
+{
+    for (int i = 0; i < Unknown6610; i++) {
+        Unknown6584[i].unknownSlot4(arg);
+    }
+}
+#endif
+
+INCLUDE_ASM("_Unknown/tu_001EC068", func_001EF058);
+
+INCLUDE_ASM("_Unknown/tu_001EC068", func_001EF088__14tUnknown1EE3E8i);
+#ifdef SKIP_ASM
+void tUnknown1EE3E8::func_001EF088(int arg)
+{
+    Unknown6584->func_001EE338(1, arg);
+}
+#endif
+
+INCLUDE_ASM("_Unknown/tu_001EC068", func_001EF098__14tUnknown1EE3E8i);
+#ifdef SKIP_ASM
+void tUnknown1EE3E8::func_001EF098(int arg)
+{
+    Unknown6584->func_001EE338(0, arg);
+}
+#endif
+
+INCLUDE_ASM("_Unknown/tu_001EC068", func_001EF0A8__14tUnknown1EE3E8i);
+#ifdef SKIP_ASM
+void tUnknown1EE3E8::func_001EF0A8(int arg)
+{
+    Unknown6584->func_001EE390(arg);
+}
+#endif
+
+INCLUDE_ASM("_Unknown/tu_001EC068", func_001EF0B0__14tUnknown1EE3E8i);
+#ifdef SKIP_ASM
+// 68%: retail reloads the first owner in the loop branch, ours keeps it
+void tUnknown1EE3E8::func_001EF0B0(int arg)
+{
+    for (int i = 0; i < Unknown6584->Count; i++) {
+        Unknown6584->func_001EE398(i);
+    }
+}
+#endif
+
+INCLUDE_ASM("_Unknown/tu_001EC068", func_001EF108__14tUnknown1EF140PCc);
+#ifdef SKIP_ASM
+void tUnknown1EF140::func_001EF108(const char* name)
+{
+    Unknown00 = func_00237128(name, 0);
+    func_001EF140(reinterpret_cast<char*>(Unknown00));
+}
+#endif
+
+INCLUDE_ASM("_Unknown/tu_001EC068", func_001EF140__14tUnknown1EF140Pc);
+#ifdef SKIP_ASM
+// 79%: retail loads the short offset first and stores 0x8 then 0xC, ours the int offset first
+void tUnknown1EF140::func_001EF140(char* data)
+{
+    ASSERT(*reinterpret_cast<int*>(data) == 3);
+    Unknown04 = data;
+    tUnknown1EF140Header* header = reinterpret_cast<tUnknown1EF140Header*>(data);
+    Unknown08 = data + header->First;
+    Unknown0C = data + header->Second;
+}
+#endif
+
+INCLUDE_ASM("_Unknown/tu_001EC068", func_001EF168);
+
+INCLUDE_ASM("_Unknown/tu_001EC068", func_001EF238__14tUnknown1EE3E8);
+#ifdef SKIP_ASM
+char* tUnknown1EE3E8::func_001EF238()
+{
+    return Unknown6618;
+}
+#endif
+
+INCLUDE_ASM("_Unknown/tu_001EC068", func_001EF240__14tUnknown1EE3E8);
+#ifdef SKIP_ASM
+int tUnknown1EE3E8::func_001EF240()
+{
+    return Unknown6610;
+}
+#endif
+
+INCLUDE_ASM("_Unknown/tu_001EC068", func_001EF248__14tUnknown1EE3E8i);
+#ifdef SKIP_ASM
+void tUnknown1EE3E8::func_001EF248(int value)
+{
+    Unknown6614 = value;
+}
+#endif
+
+INCLUDE_ASM("_Unknown/tu_001EC068", func_001EF250__14tUnknown1EE3E8);
+#ifdef SKIP_ASM
+int tUnknown1EE3E8::func_001EF250()
+{
+    return Unknown6614;
+}
+#endif
+
+INCLUDE_ASM("_Unknown/tu_001EC068", func_001EF258__14tUnknown1EE3E8);
+#ifdef SKIP_ASM
+int tUnknown1EE3E8::func_001EF258()
+{
+    return Unknown6584->Count;
+}
+#endif
+
+INCLUDE_ASM("_Unknown/tu_001EC068", func_001EF268__14tUnknown1EE3E8i);
+#ifdef SKIP_ASM
+int tUnknown1EE3E8::func_001EF268(int index)
+{
+    ASSERT(index < 17);
+    return Unknown65CC[index];
+}
+#endif
+
+INCLUDE_ASM("_Unknown/tu_001EC068", func_001EF280__14tUnknown1EE3E8i);
+#ifdef SKIP_ASM
+int tUnknown1EE3E8::func_001EF280(int index)
+{
+    ASSERT(index < Unknown6614);
+    return Unknown6588[index];
+}
+#endif
+
+INCLUDE_ASM("_Unknown/tu_001EC068", func_001EF298__14tUnknown1EE3E8ii);
+#ifdef SKIP_ASM
+void tUnknown1EE3E8::func_001EF298(int a, int b)
+{
+    ASSERT(a < 17);
+    ASSERT(b < 17);
+    Unknown6588[a] = b;
+    Unknown65CC[b] = a;
+}
+#endif
+
+INCLUDE_ASM("_Unknown/tu_001EC068", func_001EF2C0__14tUnknown1EE3E8);
+#ifdef SKIP_ASM
+void tUnknown1EE3E8::func_001EF2C0()
+{
+    Unknown6580 = 0;
+}
+#endif
+
+INCLUDE_ASM("_Unknown/tu_001EC068", func_001EF2C8__14tUnknown1EE3E8);
+#ifdef SKIP_ASM
+void tUnknown1EE3E8::func_001EF2C8()
+{
+    ASSERT(Unknown6580 == 0);
+    Unknown6580 = 1;
+}
+#endif
+
+INCLUDE_ASM("_Unknown/tu_001EC068", func_001EF2D8__14tUnknown1EE3E8);
+#ifdef SKIP_ASM
+int tUnknown1EE3E8::func_001EF2D8()
+{
+    return Unknown6580;
+}
+#endif
+
+INCLUDE_ASM("_Unknown/tu_001EC068", func_001EF2E0__14tUnknown1EE3E8i);
+#ifdef SKIP_ASM
+char* tUnknown1EE3E8::func_001EF2E0(int index)
+{
+    return Unknown3E30[index];
+}
+#endif
+
+INCLUDE_ASM("_Unknown/tu_001EC068", func_001EF2F8__14tUnknown1EE3E8i);
+#ifdef SKIP_ASM
+void tUnknown1EE3E8::func_001EF2F8(int pool)
+{
+    Unknown00 = pool;
+    for (int i = 0; i < Unknown6610; i++) {
+        Unknown6584[i].unknownSlot2(pool);
+    }
+}
+#endif
+
+INCLUDE_ASM("_Unknown/tu_001EC068", func_001EF380);
+
+INCLUDE_ASM("_Unknown/tu_001EC068", func_001EF560__19tUnknown1EF560Owneri);
+#ifdef SKIP_ASM
+tUnknown1EF560* tUnknown1EF560Owner::func_001EF560(int index)
+{
+    ASSERT(index < 17);
+    return &Items[Unknown10[index]];
+}
+#endif
+
+INCLUDE_ASM("_Unknown/tu_001EC068", func_001EF590__19tUnknown1EF560Owner);
+#ifdef SKIP_ASM
+int tUnknown1EF560Owner::func_001EF590()
+{
+    return Count;
+}
+#endif
+
+INCLUDE_ASM("_Unknown/tu_001EC068", func_001EF598__19tUnknown1EF560Owneri);
+#ifdef SKIP_ASM
+tUnknown1EF560* tUnknown1EF560Owner::func_001EF598(int index)
+{
+    ASSERT(index < Count);
+    return &Items[index];
+}
+#endif
+
+INCLUDE_ASM("_Unknown/tu_001EC068", func_001EF5B8);
+
+INCLUDE_ASM("_Unknown/tu_001EC068", func_001EF640__19tUnknown1EF560OwnerPi);
+#ifdef SKIP_ASM
+void tUnknown1EF560Owner::func_001EF640(int* value)
+{
+    Unknown10 = value;
+}
+#endif
+
+INCLUDE_ASM("_Unknown/tu_001EC068", __19tUnknown1EF560Owner);
+#ifdef SKIP_ASM
+tUnknown1EF560Owner::tUnknown1EF560Owner()
+{
+    Count = 0;
+    Items = 0;
+}
+#endif
+
+INCLUDE_ASM("_Unknown/tu_001EC068", func_001EF668__14tUnknown1EF668);
+#ifdef SKIP_ASM
+int tUnknown1EF668::func_001EF668()
+{
+    return Unknown18->Unknown2A + Unknown18->Unknown30;
+}
+#endif
+
+INCLUDE_ASM("_Unknown/tu_001EC068", func_001EF680__14tUnknown1EF668);
+#ifdef SKIP_ASM
+int tUnknown1EF668::func_001EF680()
+{
+    return Unknown18->Unknown2A;
+}
+#endif
+
+INCLUDE_ASM("_Unknown/tu_001EC068", func_001EF690__19tUnknown1EF560OwnerPi);
+#ifdef SKIP_ASM
+void tUnknown1EF560Owner::func_001EF690(int* value)
+{
+    Unknown10 = value;
+}
+#endif
+
+INCLUDE_ASM("_Unknown/tu_001EC068", func_001EF698__19tUnknown1EF560Owner);
+#ifdef SKIP_ASM
+void tUnknown1EF560Owner::func_001EF698()
+{
+    Items = reinterpret_cast<tUnknown1EF560*>(1);
+}
+#endif
+
+INCLUDE_ASM("_Unknown/tu_001EC068", func_001EF6A8__19tUnknown1EF560Owner);
+#ifdef SKIP_ASM
+int tUnknown1EF560Owner::func_001EF6A8()
+{
+    return reinterpret_cast<int>(Items);
+}
+#endif
+
+INCLUDE_ASM("_Unknown/tu_001EC068", func_001EF6B0__19tUnknown1EF560Owneri);
+#ifdef SKIP_ASM
+void tUnknown1EF560Owner::func_001EF6B0(int value)
+{
+    Count = value;
+}
+#endif
+
+INCLUDE_ASM("_Unknown/tu_001EC068", func_001EF6B8__19tUnknown1EF560Owner);
+#ifdef SKIP_ASM
+int tUnknown1EF560Owner::func_001EF6B8()
+{
+    return Count;
+}
+#endif
+
+INCLUDE_ASM("_Unknown/tu_001EC068", _$_14tUnknown1EF6C0);
+#ifdef SKIP_ASM
+tUnknown1EF6C0::~tUnknown1EF6C0()
+{
+    delete[] Unknown14;
+}
+#endif
+
+INCLUDE_ASM("_Unknown/tu_001EC068", __14tUnknown1EF6C0);
+#ifdef SKIP_ASM
+tUnknown1EF6C0::tUnknown1EF6C0()
+{
+    Unknown08 = 0;
+    Unknown0C = 0;
+    Unknown14 = 0;
+}
+#endif
+
+INCLUDE_ASM("_Unknown/tu_001EC068", func_001EF738__19tUnknown1EF560Owneri);
+#ifdef SKIP_ASM
+void tUnknown1EF560Owner::func_001EF738(int value)
+{
+    Unknown00 = value;
+}
+#endif
+
+INCLUDE_ASM("_Unknown/tu_001EC068", _$_14tUnknown1EF740);
+#ifdef SKIP_ASM
+tUnknown1EF740::~tUnknown1EF740()
+{
+}
+#endif
+
+INCLUDE_ASM("_Unknown/tu_001EC068", func_001EF768__FPv);
+#ifdef SKIP_ASM
+// This file's copy of the inline that frees a block: to the pool it came from, or to REAL (operator delete).
+void func_001EF768(void* block)
+{
+    if (isInPool(&D_00298590, block)) {
+        func_002108C0(&D_00298590, block);
+    } else if (isInPool(&D_0028AC20, block)) {
+        func_002108C0(&D_0028AC20, block);
+    } else {
+        REAL__MEM_free(block);
+    }
+}
+#endif
+
+INCLUDE_ASM("_Unknown/tu_001EC068", func_001EF7D0__FPv);
+#ifdef SKIP_ASM
+// This file's copy of the inline that frees a block: to the pool it came from, or to REAL (operator delete[]).
+void func_001EF7D0(void* block)
+{
+    if (isInPool(&D_00298590, block)) {
+        func_002108C0(&D_00298590, block);
+    } else if (isInPool(&D_0028AC20, block)) {
+        func_002108C0(&D_0028AC20, block);
+    } else {
+        REAL__MEM_free(block);
+    }
+}
+#endif

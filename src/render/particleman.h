@@ -1,6 +1,4 @@
-// From the SSX Tricky decomp (GlitcherOG/SSXTrickyDecomp, commit 14b0829, 2026-12-24), copied so that
-// ai/boarderrender compiles. Layouts, offsets and placeholder names (func_<addr>, D_<addr>, tu_<addr>,
-// Unknown<addr>) are Tricky's: only what a matching function of this game uses has been checked here.
+// From the SSX Tricky decomp (GlitcherOG/SSXTrickyDecomp, commit 14b0829), reworked for this game.
 #ifndef RENDER_PARTICLEMAN_H
 #define RENDER_PARTICLEMAN_H
 
@@ -8,7 +6,7 @@
 #include "math/vector.h"
 
 // The allocation labelled "dynamic particles" holds 250 linked records of 0x80 bytes.
-// Descriptive names, the members' too, from what func_001D9208 does with them.
+// Descriptive names, the members' too, from what func_001E0BB8 does with them.
 struct tDynamicParticle {
     /* 0x00 */ tDynamicParticle* Prev;
     /* 0x04 */ tDynamicParticle* Next;
@@ -60,15 +58,15 @@ class cParticleMan : public cBxObjNode {
 public:
     cParticleMan(int bucket);
     virtual ~cParticleMan();
-    tDynamicParticle* func_001D8FD8();
-    int func_001D9018(tDynamicParticle* particle);
-    int func_001D9060(const tParticleSettings* settings);
-    tParticleSettings* func_001D9108(int index);
-    int func_001D9138(int index);
-    int func_001D9208(int index, const t4Vector& position, const t4Vector& velocity);
-    int func_001D9700(int index);
+    tDynamicParticle* func_001E0968();
+    int func_001E09B0(tDynamicParticle* particle);
+    int func_001E0A00(const tParticleSettings* settings);
+    tParticleSettings* func_001E0AA8(int index);
+    int func_001E0AE8(int index);
+    int func_001E0BB8(int index, const t4Vector& position, const t4Vector& velocity);
+    int func_001E10C8(int index);
     virtual void update(); // slot 1 of retail's table (0x00392D30)
-    virtual void func_0017DF00();
+    virtual void func_00186DC8();
 
     /* 0x00C */ int ActiveSlots;
     /* 0x010 */ tParticleSlot Slots[12];
