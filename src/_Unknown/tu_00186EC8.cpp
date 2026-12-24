@@ -1,5 +1,6 @@
 #include "common.h"
 #ifdef SKIP_ASM
+#include "camera/camera.h"
 #include "ai/ai.h"
 #include "ai/aiworld.h"
 #include "bx/appman.h"
@@ -70,7 +71,6 @@ public:
 };
 extern "C" {
 // Not named yet, in units that are not split.
-void func_0015B980(cBxCamera* camera);
 void func_0015DAC8(cBxCamera* camera);
 void func_0015C980();
 }
@@ -127,7 +127,6 @@ public:
 
 void func_0015F500(void* control, void* camera);
 extern "C" {
-cBxCamera* func_0015B6F8(void* camera);
 void func_0015BBE0(cBxCamera* camera, cBoarder* rider);
 void func_001957C8__7cReplay(cReplay* replay);
 void func_001BF350(cGame* game);
@@ -434,7 +433,7 @@ void cGame::func_00188D40()
     CamControl = new ("CamController", 0x80000000) cCamControl(9);
     ASSERT(Unknown298 <= 4);
     for (int i = 0; i < Unknown298; i++) {
-        Views[i].Unknown10 = func_0015B6F8(new ("Camera", 0x80000000) tUnknownCamera);
+        Views[i].Unknown10 = new ("Camera", 0x80000000) cBxCamera;
         func_0015F500(CamControl, Views[i].Unknown10);
         if (i < Unknown1C->Unknown7C) {
             tUnknownPlayer* player = reinterpret_cast<tUnknownPlayer*>(Unknown1C->Unknown8C[i]);
@@ -563,7 +562,7 @@ void cGame::func_00189640()
     D_002852F8.func_001839D0(0);
     func_001890D0();
     for (int i = 0; i < Unknown294; i++) {
-        func_0015B980(func_00181D40(i)->Unknown10);
+        func_00181D40(i)->Unknown10->func_0015B980();
     }
     func_0015DAC8(func_00181D40(0)->Unknown10);
     func_0015C980();
@@ -587,7 +586,7 @@ void cGame::func_00189730()
     D_002852F8.func_001839D0(0);
     func_001890D0();
     for (int i = 0; i < Unknown294; i++) {
-        func_0015B980(func_00181D40(i)->Unknown10);
+        func_00181D40(i)->Unknown10->func_0015B980();
     }
     func_0015DAC8(func_00181D40(0)->Unknown10);
     func_0015C980();

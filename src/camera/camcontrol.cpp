@@ -18,14 +18,6 @@ public:
     virtual void func_00186DC8(); // empty
 };
 
-// The camera as update() calls it through a player's pointer: its vtable pointer is at 0xF9C.
-class tCamCameraView {
-public:
-    char Unknown000[0xF9C];
-    virtual ~tCamCameraView();
-    virtual void func_0015EBE8(); // a frame
-};
-
 // The AI manager's rider count, as the camera uses it.
 struct tCamRidersView {
     /* 0x00 */ char Unknown00[0x8C];
@@ -51,19 +43,12 @@ extern int D_002C4738; // the rider it follows
 extern int D_002C473C; // whether it is the only camera
 extern int D_002C4740; // whether the camera files are still to be loaded
 extern int D_002C4744; // the players' cameras
-extern tCamCameraView* D_00280E40[];
-extern char D_0027FEA0[]; // the replay camera (a cBxCamera)
+extern cBxCamera* D_00280E40[];
+extern cBxCamera D_0027FEA0; // the replay camera
 extern char D_0027B810[];
 extern cMenuSys D_0028ABE0;
 
 extern "C" {
-void func_0015B980(void* camera);
-void func_0015EBE8(void* camera);
-void func_0015F150(void* camera, int mode);
-void func_0015DAC8(void* camera);
-extern "C" void func_0015F258(void* camera);
-void* func_0015BD28(void* camera); // the rider the camera follows
-void func_0015BBE0(void* camera, void* rider);
 void func_00160110(void** file); // frees a loaded file
 void func_00160A70(void** file, const char* name);
 }
@@ -80,7 +65,7 @@ INCLUDE_ASM("camera/camcontrol", __11cCamControli);
 #ifdef SKIP_ASM
 cCamControl::cCamControl(int bucket) : cBxObjNode(bucket)
 {
-    func_0015B980(D_0027FEA0);
+    D_0027FEA0.func_0015B980();
     D_002C4744 = 0;
     D_002C4740 = 1;
     func_0015F528();
@@ -105,7 +90,7 @@ void func_0015F500(void*, void* object)
 {
     int n = D_002C4744;
     D_002C4744 = n + 1;
-    D_00280E40[n] = static_cast<tCamCameraView*>(object);
+    D_00280E40[n] = static_cast<cBxCamera*>(object);
 }
 #endif
 
@@ -174,7 +159,7 @@ void cCamControl::update()
         return;
     }
     if (D_002C473C) {
-        func_0015EBE8(D_0027FEA0);
+        D_0027FEA0.cBxCamera::func_0015EBE8();
     } else {
         for (int i = 0; i < D_002C4744; i++) {
             D_00280E40[i]->func_0015EBE8();
@@ -189,13 +174,13 @@ INCLUDE_ASM("camera/camcontrol", func_0015F700__Fii);
 void func_0015F700(int on, int player)
 {
     D_002C473C = on;
-    func_0015B980(D_0027FEA0);
+    D_0027FEA0.func_0015B980();
     D_002C4738 = 0;
     if (on) {
         int followed = 0;
         for (int i = 0; i < riderCount(); i++) {
             cBoarder* rider = D_002852F8.getGame()->func_00189B78(i);
-            if (rider == func_0015BD28(D_00280E40[0])) {
+            if (rider == D_00280E40[0]->func_0015BD28()) {
                 followed = i;
             }
         }
@@ -236,8 +221,8 @@ void func_0015F830(int mode)
         mode = 7;
     }
     D_002C4734 = mode;
-    func_0015F150(D_0027FEA0, mode);
-    func_0015DAC8(D_0027FEA0);
+    D_0027FEA0.func_0015F150(mode);
+    func_0015DAC8(&D_0027FEA0);
     const char* name = "replay start";
     for (int i = 0; D_0027FC60[i].Mode != 13; i++) {
         if (D_0027FC60[i].Mode == mode) {
@@ -248,7 +233,7 @@ void func_0015F830(int mode)
     CamCamera to("replay cam", &D_002C4728, &D_002C4730);
     *to.func_00160570() = *from.func_00160570();
     *to.func_00160580() = *from.func_00160580();
-    func_0015F258(D_0027FEA0);
+    func_0015F258(&D_0027FEA0);
 }
 #endif
 
@@ -304,10 +289,10 @@ void func_0015FBA0(float a, float b, float c, float d, int rider, int update)
     data->Unknown11C->Unknown100 = b;
     data->Unknown11C->Unknown0CC = c;
     look->Unknown44->Unknown20 = d;
-    func_0015BBE0(D_0027FEA0, D_002852F8.getGame()->func_00189B78(rider));
+    func_0015BBE0(&D_0027FEA0, D_002852F8.getGame()->func_00189B78(rider));
     D_002C4738 = rider;
     if (update) {
-        func_0015F258(D_0027FEA0);
+        func_0015F258(&D_0027FEA0);
     }
 }
 #endif
@@ -356,7 +341,7 @@ void func_0015FD58(int command, float scale)
         if (rider >= riderCount()) {
             rider = 0;
         }
-        func_0015F258(D_0027FEA0);
+        func_0015F258(&D_0027FEA0);
         func_0015F258(D_00280E40[0]);
         break;
     case 5:
@@ -364,7 +349,7 @@ void func_0015FD58(int command, float scale)
         if (rider < 0) {
             rider = riderCount() - 1;
         }
-        func_0015F258(D_0027FEA0);
+        func_0015F258(&D_0027FEA0);
         func_0015F258(D_00280E40[0]);
         break;
     }
@@ -396,7 +381,7 @@ INCLUDE_ASM("camera/camcontrol", func_001600C0__Fv);
 #ifdef SKIP_ASM
 void* func_001600C0()
 {
-    return D_0027FEA0;
+    return &D_0027FEA0;
 }
 #endif
 

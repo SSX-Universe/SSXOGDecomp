@@ -1,127 +1,362 @@
-// Camera director (not a menu): picks between CamCamera, CamScene, CamAnimation and CamRegion ("replay cam",
-// "chase near", "chase far", "manual target", the riders' names). Evidence: strings, calls.
+// The camera director: cBxCamera, which picks between CamCamera, CamScene, CamAnimation and CamRegion (SSX
+// Tricky's _Unknown/tu_001731F8 and tu_00175450). Evidence: strings, calls, the opcode pairing.
 #include "common.h"
 
 #ifdef SKIP_ASM
-struct cUnknown15BBD8 {
-    char* func_0015BBD8();
-};
-struct cUnknown15BD28 {
-    char Unknown0[0xA4C];
-    int UnknownA4C;
-};
-#include "realmem.h"
-#include "string.h"
-#include "sound/bxaudio.h"
+#include "ai/ai.h"
+#include "ai/aimanager.h"
+#include "ai/boarder.h"
+#include "bx/appman.h"
 #include "camera/camera.h"
+#include "main/game.h"
+#include "main/gametable.h"
+#include "path/pathsys.h"
+#include "realmem.h"
+#include "sound/bxaudio.h"
+#include "string.h"
+
 extern cBXAudio* D_002C56E8;
-// The camera director as these functions see it (descriptive name); its animations are 0x40 apart.
-struct cUnknownDirector {
-    int Unknown00, Unknown04, Unknown08;
-    char Unknown0C[4];
-    int Unknown10, Unknown14;
-    char Unknown18[0x10];
-    int Unknown28, Unknown2C;
-    char Unknown30[8];
-    int Unknown38, Unknown3C;
-    char Unknown40[0x10];
-    int Unknown50;
-    char Unknown54[0x180];
-    int Unknown1D4;
-    char Unknown1D8[0x28];
-    int Unknown200;
-    char Unknown204[0xC];
-    struct tSlot { // a CamAnimation
-        char Unknown00[0x10];
-        int Unknown10;
-        char Unknown14[0x2C];
-    } Unknown210[8];
-    int Unknown410, Unknown414, Unknown418;
-};
-extern int D_002C473C;
-extern char D_0027FEA0[];
-extern char D_0027ECC0[];
-void func_0015C9D0(cUnknownDirector* director);
-void func_0015D890(cUnknownDirector* director);
-void func_0015DA98(cUnknownDirector* director, const char* name);
-void func_0015EA60(cUnknownDirector* director);
-extern "C" void func_0015F258(cUnknownDirector* director);
-void func_0015F278(void* camera, int value);
-extern "C" void func_0015F150(struct cUnknown15F150* camera, int value);
+extern cPathSys D_0028ACF8;
+extern cBxCamera D_0027FEA0; // the replay camera
+extern cBxCamera D_0027ECC0; // the file's own camera
+extern tAIUnknownTable D_0027A598;
+extern void* D_002C4728; // the loaded camera files: the track's and the common one
+extern void* D_002C4730;
+extern int D_002C473C; // whether the replay camera is the only one
 extern int D_002C46B4;
 extern int D_002C46B8;
-extern int D_002C46C0;
-struct cUnknown15F150 {
-    int Unknown0, Unknown4;
-    char Unknown8[0x410];
-    int Unknown418;
-    int func_0015F270();
+extern float D_002C46BC;
+extern float D_002C46C0;
+
+// The camera director as _Unknown/tu_0013A380 declares what func_0015DA00 takes: it is the camera.
+class cUnknownDirector;
+void func_0015DA00(cUnknownDirector* director, const char* name);
+
+// The C library's string functions under the names retail's symbols have.
+extern "C" char* libc__strcpy_newlib_(char* out, const char* text);
+extern "C" int libc__strcmp(const char* a, const char* b);
+
+float func_0015BEC0(float angle, float centre);
+float func_001624F8(float from, float to, float fromSlope, float toSlope, float amount);
+void func_0015F278(void* camera, int value);
+
+// An animation player as func_0015EA60 sees it: its vtable pointer is at 0x3D4.
+class tCamAnimPlayerView {
+public:
+    char Unknown000[0x3D4];
+    virtual ~tCamAnimPlayerView();
+    virtual void func_0015EE30(); // descriptive: resets it
 };
-struct cUnknown15F250 {
-    char Unknown0[0x30];
-    int Unknown30;
-    int func_0015F250();
-};
+// The number of riders of the race, through the settings object.
+static inline int& raceCount(tAIUnknownTable& table)
+{
+    return *reinterpret_cast<int*>(reinterpret_cast<char*>(&table) + 0x1278);
+}
 #endif
 
 INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015AA48);
 
-INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015B6F8);
+INCLUDE_ASM("_Unknown/tu_0015AA48", __9cBxCamera);
+#ifdef SKIP_ASM
+// 96.0%: retail stores the three zeros of the two shots in another order.
+cBxCamera::cBxCamera()
+{
+    D_002C46B4 = 0;
+    D_002C46B8 = 0;
+    D_002C46BC = 0.0f;
+    D_002C46C0 = 0.0f;
+    func_0015B980();
+}
+#endif
 
-INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015B910);
+INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015B910__9cBxCamera);
+#ifdef SKIP_ASM
+// Puts the view at the start of the course's first event path.
+void cBxCamera::func_0015B910()
+{
+    Unknown42C.Unknown00 = t4Vector(D_0028ACF8.func_0019C4D0()->Start, 1.0f);
+}
+#endif
 
-INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015B980);
+INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015B980__9cBxCamera);
+#ifdef SKIP_ASM
+// Resets the camera.
+void cBxCamera::func_0015B980()
+{
+    func_0015F150(4);
+    Unknown020 = 0.0f;
+    Unknown004 = 1;
+    Unknown008 = 1;
+    PreviousMode = 4;
+    Unknown00C = 0;
+    UnknownEA8 = 0;
+    UnknownEB0 = 0;
+    Unknown034 = 0;
+    Unknown038 = 0;
+    Unknown03C = 0;
+    Unknown1E4 = 0;
+    Unknown210 = 0;
+    Unknown420 = 0;
+    UnknownEB4 = 0;
+    Unknown048 = 0;
+    UnknownEAC = 0;
+    Unknown42C.Unknown00.Vector.X = 0.0f;
+    Unknown42C.Unknown00.Vector.Y = 0.0f;
+    Unknown42C.Unknown00.Vector.Z = 0.0f;
+    Unknown42C.Unknown0C = 0.0f;
+    Unknown42C.Unknown14 = 0.0f;
+    Unknown42C.Unknown10 = 0.0f;
+    Unknown42C.Unknown18 = 1.5f;
+    Unknown42C.Unknown4C = 0.0f;
+    Unknown42C.Unknown50 = 0.0f;
+    Unknown484 = Unknown42C;
+    for (int i = 0; i < 16; i++) {
+        Unknown4CC[i] = Unknown42C;
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015BBB0__FPc);
 #ifdef SKIP_ASM
-// 52%: the same loop; retail keeps the flag and the address in other registers.
+// 52.4%: the same loop; retail keeps the flag and the address in other registers.
 char* func_0015BBB0(char* camera)
 {
     while (D_002C473C) {
-        if (camera == D_0027FEA0) {
+        if (camera == reinterpret_cast<char*>(&D_0027FEA0)) {
             break;
         }
-        camera = D_0027FEA0;
+        camera = reinterpret_cast<char*>(&D_0027FEA0);
     }
     return camera + 0x41C;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015BBD8__14cUnknown15BBD8);
+INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015BBD8__9cBxCamera);
 #ifdef SKIP_ASM
-char* cUnknown15BBD8::func_0015BBD8()
+const tCamShot* cBxCamera::func_0015BBD8()
 {
-    return reinterpret_cast<char*>(this) + 0x41C;
+    return &Unknown42C;
 }
 #endif
 
 INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015BBE0);
-
-INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015BCA8);
-
-INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015BD28);
 #ifdef SKIP_ASM
-extern "C" int func_0015BD28(cUnknown15BD28* camera)
+// 93.9%: retail forms the game object's address and the targets' offsets in other registers.
+// Makes the rider the camera's first target and the others the targets after it.
+extern "C" void func_0015BBE0(cBxCamera* camera, cBoarder* rider)
 {
-    return camera->UnknownA4C;
+    if (camera != &D_0027FEA0) {
+        func_0015BBE0(&D_0027FEA0, rider);
+    }
+    camera->Unknown4E8[0].Boarder = rider;
+    int count = 0;
+    for (int i = 0; i < D_002852F8.getGame()->Unknown1C->getNumRiders(); i++) {
+        if (D_002852F8.getGame()->func_00189B78(i) != camera->Unknown4E8[0].Boarder) {
+            count++;
+            camera->Unknown4E8[count].Boarder = D_002852F8.getGame()->func_00189B78(i);
+        }
+    }
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015BD30);
+INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015BCA8__9cBxCamerai);
+#ifdef SKIP_ASM
+// The index of a target's rider.
+int cBxCamera::func_0015BCA8(int target)
+{
+    const tCamTarget& entry = Unknown4E8[target]; // looked up once, before the search: the match needs it
+    for (int i = 0; i < D_002852F8.getGame()->Unknown1C->getNumRiders(); i++) {
+        if (entry.Boarder == D_002852F8.getGame()->func_00189B78(i)) {
+            return i;
+        }
+    }
+    return 0;
+}
+#endif
+
+INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015BD28__9cBxCamera);
+#ifdef SKIP_ASM
+cBoarder* cBxCamera::func_0015BD28()
+{
+    return Unknown4E8[0].Boarder;
+}
+#endif
+
+INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015BD30__9cBxCamera);
+#ifdef SKIP_ASM
+// 91.3%: the copies of the targets load and store their members in another order.
+// Keeps the targets of the last frame and brings them up to date.
+void cBxCamera::func_0015BD30()
+{
+    int i;
+    for (i = 0; i < 14; i++) {
+        Unknown828[i] = Unknown4E8[i];
+    }
+    UnknownEA8 = 1;
+    for (i = 0; i < D_002852F8.getGame()->Unknown1C->getNumRiders(); i++) {
+        Unknown4E8[i].func_0015AA48(Unknown004);
+    }
+    if (Unknown4E8[0].Boarder) {
+        Unknown4E8[8].Boarder = Unknown4E8[0].Boarder;
+        Unknown4E8[8].Position = *reinterpret_cast<t3Vector*>(reinterpret_cast<char*>(Unknown4E8[0].Boarder) + 0x8310);
+    }
+    if (Unknown00C < 2) {
+        for (i = 0; i < 14; i++) {
+            UnknownB68[i] = Unknown4E8[i];
+        }
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015BEC0__Fff);
+#ifdef SKIP_ASM
+// The angle from centre to angle, between -pi and pi.
+float func_0015BEC0(float angle, float centre)
+{
+    float turn = angle - centre;
+    while (turn > 3.1415927f) {
+        turn -= 6.2831855f;
+    }
+    while (turn < -3.1415927f) {
+        turn += 6.2831855f;
+    }
+    return turn;
+}
+#endif
 
-INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015BF40);
+INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015BF40__9cBxCamera);
+#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+// Moves the view (Unknown42C) towards where the camera wants it (Unknown484), or puts it there.
+void cBxCamera::func_0015BF40()
+{
+    Unknown01C = 1;
+    t3Vector target = Unknown484.Unknown00;
+    if (Unknown00C < 3) {
+        Unknown42C.Unknown34 = CAMSHOTVALUE_0;
+    }
+    if (!Unknown004 && !Unknown484.Unknown54) {
+        if (!Unknown018 || (Unknown484.Unknown38 && Unknown484.Unknown3C > 0)) {
+            Unknown4DC = mixed(Unknown4DC, Unknown484.Unknown00, 0.2f);
+            target = Unknown4DC;
+        } else {
+            Unknown4DC = Unknown484.Unknown00;
+        }
+        float frames = Unknown484.Unknown48;
+        if (frames < 50.0f && Unknown020 > 0.0f) {
+            frames = Unknown020 * 20.0f + 10.0f;
+        }
+        if (Unknown00C < 3) {
+            Unknown42C.Unknown00 += divided(target - Unknown42C.Unknown00, 1.0f);
+        }
+        if (Unknown484.Unknown30) {
+            if (Unknown020 > 0.0f) {
+                func_0016FB08(&Unknown42C.Unknown00, &Unknown484.Unknown24, 50.0f);
+            }
+            if (func_0015BEC0(Unknown484.Unknown0C, Unknown484.Unknown4C) < 0.0f) {
+                Unknown484.Unknown0C = func_0015BEC0(Unknown484.Unknown0C + 3.1415927f, 0.0f);
+                Unknown484.Unknown10 = func_0015BEC0(3.1415927f, Unknown484.Unknown10);
+            }
+        }
+        if (Unknown00C == 3) {
+            Unknown484 = Unknown42C;
+        }
+        Unknown42C.Unknown0C += func_0015BEC0(Unknown484.Unknown0C, Unknown42C.Unknown0C) / frames;
+        Unknown42C.Unknown10 += func_0015BEC0(Unknown484.Unknown10, Unknown42C.Unknown10) / frames;
+        Unknown42C.Unknown14 += func_0015BEC0(Unknown484.Unknown14, Unknown42C.Unknown14) / 25.0f;
+        Unknown42C.Unknown18 += (Unknown484.Unknown18 - Unknown42C.Unknown18) / frames;
+    } else {
+        Unknown484.Unknown54 = CAMSHOTVALUE_0;
+        if (Unknown484.Unknown30) {
+            if (func_0015BEC0(Unknown484.Unknown0C, Unknown484.Unknown4C) < 0.0f) {
+                Unknown484.Unknown0C = func_0015BEC0(Unknown484.Unknown0C + 3.1415927f, 0.0f);
+                Unknown484.Unknown10 = func_0015BEC0(3.1415927f, Unknown484.Unknown10);
+            }
+        }
+        if (Unknown00C == 3) {
+            Unknown484 = Unknown42C;
+        }
+        Unknown42C = Unknown484;
+        Unknown4DC = Unknown484.Unknown00;
+        if (Unknown484.Unknown30 && Unknown020 > 0.0f) {
+            func_0016FB08(&Unknown42C.Unknown00, &Unknown484.Unknown24, 50.0f);
+        }
+        Unknown010 = 500.0f;
+    }
+    if (!Unknown008) {
+        Unknown004 = 0;
+    }
+    Unknown008 = 0;
+    Unknown018 = 0;
+}
+#endif
 
-INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015C650);
+INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015C650__9cBxCameraPCc);
+#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+// Works out where a camera wants the view and moves the view.
+void cBxCamera::func_0015C650(const char* name)
+{
+    CamCamera camera(name);
+    if (!Unknown004) {
+        if (Unknown01C) {
+            return;
+        }
+        tCamShot before = Unknown484;
+        UnknownEB4 = camera.func_00160570()->func_00160D98(&Unknown484, UnknownB68, Unknown004, 0);
+        Unknown484.Unknown00 = before.Unknown00 + (Unknown484.Unknown00 - before.Unknown00) * (1.0f - Unknown020);
+    } else {
+        camera.func_00160570()->func_00160D98(&Unknown484, UnknownB68, Unknown004, 0);
+    }
+    switch (Mode) {
+    case 2:
+    case 3:
+    case 4:
+    case 5:
+    case 6:
+        // Retail reads Unknown210 here and does the same either way.
+        if (Unknown210) {
+            camera.func_00160580()->func_00163F68(&Unknown484, UnknownB68, Unknown004, &Unknown010, UnknownEAC, 1,
+                                                  0.0f);
+        } else {
+            camera.func_00160580()->func_00163F68(&Unknown484, UnknownB68, Unknown004, &Unknown010, UnknownEAC, 1,
+                                                  0.0f);
+        }
+        break;
+    default:
+        camera.func_00160580()->func_00163F68(&Unknown484, UnknownB68, Unknown004, &Unknown010, UnknownEAC, 0, 0.0f);
+        break;
+    }
+    func_0015BF40();
+}
+#endif
 
-INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015C8C0);
+INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015C8C0__9cBxCamera);
+#ifdef SKIP_ASM
+void cBxCamera::func_0015C8C0()
+{
+    if (D_002C46B8) {
+        Unknown42C.Unknown20 = func_001624F8(0.7f, 0.0f, 1.6f, 0.0f, D_002C46BC / 0.6f);
+        if (Unknown42C.Unknown20 > 0.99f) {
+            Unknown42C.Unknown20 = 0.99f;
+        }
+        D_002C46BC += 1.0f / 60.0f;
+        if (D_002C46BC >= 0.6f) {
+            D_002C46B8 = 0;
+        }
+    } else {
+        Unknown42C.Unknown20 = 0.0f;
+    }
+    if (D_002C46B4 > 0) {
+        D_002C46B4--;
+        Unknown42C.Unknown20 = 1.0f;
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015C970__Fv);
 #ifdef SKIP_ASM
 void func_0015C970()
 {
-    D_002C46C0 = 0;
+    D_002C46BC = 0.0f;
     D_002C46B8 = 1;
 }
 #endif
@@ -134,137 +369,867 @@ extern "C" void func_0015C980()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015C990);
-
-INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015C9A8__FP16cUnknownDirector);
+INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015C990__9cBxCameraR9CamCamera);
 #ifdef SKIP_ASM
-void func_0015C9A8(cUnknownDirector* director)
+void cBxCamera::func_0015C990(CamCamera& camera)
 {
-    if (!director->Unknown28 && !director->Unknown1D4) {
-        func_0015C9D0(director);
+    Unknown42C.Unknown1C = camera.Data->Unknown168;
+    func_0015C8C0();
+}
+#endif
+
+INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015C9A8__9cBxCameraPCc);
+#ifdef SKIP_ASM
+void cBxCamera::func_0015C9A8(const char* name)
+{
+    if (!Unknown034 && !Unknown1E4) {
+        func_0015C9D0(name);
     }
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015C9D0__FP16cUnknownDirector);
-
-INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015CA68);
-
-INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015D0C0);
-
-INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015D600);
-
-INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015D7B8);
-
-INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015D890__FP16cUnknownDirector);
+INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015C9D0__9cBxCameraPCc);
 #ifdef SKIP_ASM
-void func_0015D890(cUnknownDirector* director)
+// Cuts to the camera of the name.
+void cBxCamera::func_0015C9D0(const char* name)
 {
-    if (director->Unknown1D4 == 1) {
-        func_0015F258(director);
+    libc__strcpy_newlib_(Name, name);
+    CamCamera camera(name, &D_002C4728, &D_002C4730);
+    if (camera.Data->Unknown170) {
+        Unknown00C++;
+        if (Unknown00C >= 3) {
+            Unknown00C = 2;
+        }
+    } else {
+        Unknown00C = 0;
     }
-    director->Unknown1D4 = 0;
+    func_0015C650(name);
+    func_0015C990(camera);
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015D8D0);
+INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015CA68__9cBxCameraPCcT1f);
+#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+// Moves the view from one camera to another; amount goes from 0 to 1. Returns whether it is there.
+int cBxCamera::func_0015CA68(const char* from, const char* to, float amount)
+{
+    static tCamShot first = Unknown484;
+    static tCamShot second = Unknown484;
+    int restart = 0;
+    if (amount <= 0.0f) {
+        first = Unknown484;
+        second = Unknown484;
+        restart = 1;
+    }
+    float time = 0.0f;
+    CamCamera firstCamera(from);
+    firstCamera.func_00160570()->func_00160D98(&first, UnknownB68, Unknown004, &time);
+    firstCamera.func_00160580()->func_00163F68(&first, UnknownB68, Unknown004, &Unknown010, UnknownEAC, 0, time);
+    CamCamera secondCamera(to);
+    secondCamera.func_00160570()->func_00160D98(&second, UnknownB68, restart, &time);
+    secondCamera.func_00160580()->func_00163F68(&second, UnknownB68, restart, &Unknown010, UnknownEAC, 0, time);
+    if (amount >= 1.0f) {
+        Unknown484 = second;
+        Unknown484.Unknown30 = CAMSHOTVALUE_0;
+        func_0015BF40();
+        func_0015C990(secondCamera);
+        Unknown018 = 1;
+        return 1;
+    }
+    Unknown484.Unknown00 = (second.Unknown00 - first.Unknown00) * amount + first.Unknown00;
+    Unknown484.Unknown0C = first.Unknown0C + func_0015BEC0(second.Unknown0C, first.Unknown0C) * amount;
+    Unknown484.Unknown10 = first.Unknown10 + func_0015BEC0(second.Unknown10, first.Unknown10) * amount;
+    Unknown484.Unknown14 = first.Unknown14 + func_0015BEC0(second.Unknown14, first.Unknown14) * amount;
+    Unknown484.Unknown18 = first.Unknown18 + (second.Unknown18 - first.Unknown18) * amount;
+    Unknown484.Unknown30 = CAMSHOTVALUE_0;
+    func_0015BF40();
+    func_0015C990(firstCamera);
+    return 0;
+}
+#endif
+
+INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015D0C0__9cBxCameraPCcT1if);
+#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+int cBxCamera::func_0015D0C0(const char* from, const char* to, int arg, float amount)
+{
+    CamCamera first(from);
+    CamCamera second(to);
+    CamCamera blend("replay cam");
+    tCamData* firstData = first.func_00160570();
+    tCamData* secondData = second.func_00160570();
+    tCamData* data = blend.func_00160570();
+    tCamLook* look = blend.func_00160580();
+
+    *data->Unknown11C = *firstData->Unknown11C;
+    *look->Unknown44 = *first.func_00160580()->Unknown44;
+
+    float turn = func_0015BEC0(secondData->Unknown11C->Unknown0DC, firstData->Unknown11C->Unknown0DC);
+    if (arg) {
+        if (turn < 0.0f) {
+            turn += 6.2831855f;
+        } else {
+            turn += -6.2831855f;
+        }
+    }
+    turn = firstData->Unknown11C->Unknown0DC + turn * amount;
+    data->Unknown11C->Unknown0DC = turn;
+    float angle = firstData->Unknown11C->Unknown100;
+    data->Unknown11C->Unknown100 = angle + func_0015BEC0(secondData->Unknown11C->Unknown100, angle) * amount;
+    data->Unknown11C->Unknown0CC =
+        firstData->Unknown11C->Unknown0CC +
+        (secondData->Unknown11C->Unknown0CC - firstData->Unknown11C->Unknown0CC) * amount;
+
+    tCamShot shot;
+    data->func_00160D98(&Unknown484, UnknownB68, Unknown004, 0);
+    look->func_00163F68(&Unknown484, UnknownB68, Unknown004, &Unknown010, UnknownEAC, 0, 0.0f);
+    shot = Unknown484;
+    second.func_00160580()->func_00163F68(&shot, UnknownB68, Unknown004, &Unknown010, UnknownEAC, 0, 0.0f);
+    Unknown484.Unknown0C += func_0015BEC0(shot.Unknown0C, Unknown484.Unknown0C) * amount;
+    Unknown484.Unknown10 += func_0015BEC0(shot.Unknown10, Unknown484.Unknown10) * amount;
+    Unknown484.Unknown14 += func_0015BEC0(shot.Unknown14, Unknown484.Unknown14) * amount;
+    Unknown484.Unknown18 += (shot.Unknown18 - Unknown484.Unknown18) * amount;
+    func_0015BF40();
+    func_0015C990(first);
+    if (amount >= 1.0f) {
+        Unknown018 = 1;
+        return 1;
+    }
+    return 0;
+}
+#endif
+
+INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015D600__9cBxCameraPCcT1fffiii);
+#ifdef SKIP_ASM
+// 97.3%: retail moves the last int argument into $a3 before the other arguments of the D0C0 call.
+// Plays a blend from one camera to another between two times of the script.
+void cBxCamera::func_0015D600(const char* from, const char* to, float start, float time, float end, int type,
+                              int flag, int arg)
+{
+    if (time < start) {
+        time = start;
+    } else if (end < time) {
+        time = end;
+    }
+    float amount = (time - start) / (end - start);
+    switch (type) {
+    case 0:
+        break;
+    case 1:
+        amount = func_001624F8(0.0f, 1.0f, 0.0f, 1.0f, amount);
+        break;
+    case 2:
+        amount = func_001624F8(0.0f, 1.0f, 0.0f, 0.0f, amount);
+        break;
+    case 3:
+        amount = func_001624F8(0.0f, 1.0f, 1.0f, 0.0f, amount);
+        break;
+    }
+    if (1.0f < amount) {
+        amount = 1.0f;
+    }
+    if (flag) {
+        func_0015D0C0(from, to, arg, amount);
+    } else {
+        func_0015CA68(from, to, amount);
+    }
+    if (end <= time) {
+        libc__strcpy_newlib_(Name, to);
+    }
+}
+#endif
+
+INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015D7B8__9cBxCameraPCcfi);
+#ifdef SKIP_ASM
+// 78.0%: the CamPath assignment copies its members in another order; retail calls this unit's own copy of ~CamPath.
+// Follows the camera path of the name.
+void cBxCamera::func_0015D7B8(const char* name, float value, int arg)
+{
+    Unknown1E4 = 1;
+    CamPath path(name, &D_002C4728, &D_002C4730);
+    Unknown1E8 = path;
+    Unknown1E8.func_00162558(Unknown4E8);
+    Unknown1E8.Unknown20 = arg;
+    Unknown1E8.Unknown1C = value;
+}
+#endif
+
+INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015D890__9cBxCamera);
+#ifdef SKIP_ASM
+void cBxCamera::func_0015D890()
+{
+    if (Unknown1E4 == 1) {
+        func_0015F258(this);
+    }
+    Unknown1E4 = 0;
+}
+#endif
+
+INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015D8D0__9cBxCamera);
+#ifdef SKIP_ASM
+// A frame of the camera path.
+void cBxCamera::func_0015D8D0()
+{
+    if (Unknown1E4 == 1) {
+        Unknown004 = 1;
+        int ended = 0;
+        Unknown484 = Unknown1E8.func_00162CD0(Unknown4E8, &ended);
+        func_0015BF40();
+        func_0015C8C0();
+        if (ended) {
+            func_0015D890();
+        }
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015DA00__FP16cUnknownDirectorPCc);
 #ifdef SKIP_ASM
-// 82%: the same stores; their order around the calls differs.
+// Starts the camera script of the name.
 void func_0015DA00(cUnknownDirector* director, const char* name)
 {
-    func_0015D890(director);
-    func_0015EA60(director);
-    director->Unknown08 = 0;
-    director->Unknown14 = 0;
-    director->Unknown2C = 0;
-    director->Unknown410 = 0;
-    func_0015DA98(director, name);
-    director->Unknown28 = 1;
-    director->Unknown38 = 0;
+    cBxCamera* camera = reinterpret_cast<cBxCamera*>(director);
+    camera->func_0015D890();
+    camera->func_0015EA60();
+    camera->Unknown00C = 0;
+    camera->Unknown020 = 0.0f;
+    camera->Unknown038 = 0;
+    camera->Unknown420 = 0;
+    camera->Unknown034 = 1;
+    camera->func_0015DA98(name);
+    camera->Unknown048 = 0;
 }
 #endif
 
 INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015DA60);
-
-INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015DA98__FP16cUnknownDirectorPCc);
 #ifdef SKIP_ASM
-// 99%: the same code; the library's strcpy has another symbol name in retail.
-void func_0015DA98(cUnknownDirector* director, const char* name)
+extern "C" int func_0015DA60(cBxCamera* camera)
 {
-    director->Unknown3C = 0;
-    strcpy(director->Unknown40, name);
-    director->Unknown50 = 0;
+    if (camera->Unknown034 == 1 && camera->Unknown03C == 1 && camera->Unknown040 == 1) {
+        return 0;
+    }
+    return camera->Unknown034;
+}
+#endif
+
+INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015DA98__9cBxCameraPCc);
+#ifdef SKIP_ASM
+void cBxCamera::func_0015DA98(const char* name)
+{
+    Unknown04C.Time = 0.0f;
+    libc__strcpy_newlib_(Unknown04C.Name, name);
+    Unknown04C.Index = 0;
 }
 #endif
 
 INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015DAC8);
-
-INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015DB48);
-
-INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015E1C8);
-
-INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015E500);
-
-INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015EA60__FP16cUnknownDirector);
-
-INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015EB90__FP16cUnknownDirector);
 #ifdef SKIP_ASM
-// 73%: the same loop; the animation's address is formed differently.
-void func_0015EB90(cUnknownDirector* director)
+// Ends the camera script.
+extern "C" void func_0015DAC8(cBxCamera* camera)
 {
-    if (director->Unknown200) {
-        for (int i = 0; i < 8; i++) {
-            if (director->Unknown210[i].Unknown10) {
-                reinterpret_cast<CamAnimation*>(&director->Unknown210[i])->func_001602F0();
+    if (camera->Unknown034 == 1) {
+        if (libc__strcmp(camera->Name, "chase near") || camera->Mode != 4) {
+            func_0015F258(camera);
+        }
+    }
+    camera->func_0015EA60();
+    camera->func_0015D890();
+    camera->UnknownEB0 = 0;
+    camera->Unknown034 = 0;
+    camera->Unknown038 = 0;
+    camera->Unknown03C = 0;
+    camera->Unknown420 = 0;
+}
+#endif
+
+INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015DB48__9cBxCamera);
+#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+// Moves the camera's script on by a frame and does what its cues say. A script that has ended goes back to the one that
+// called it.
+void cBxCamera::func_0015DB48()
+{
+    float time = Unknown04C.Time;
+    int& index = Unknown04C.Index;
+    tCamProgress& current = Unknown04C;
+    Unknown03C = 0;
+    if (Unknown034 != 1 || Unknown1E4) {
+        return;
+    }
+    current.Time = time + 1.0f / 60.0f;
+    CamDirector director(Unknown04C.Name);
+    if (!director.Data) {
+        func_0015DAC8(1);
+        return;
+    }
+    bool moved = false;
+    while (director.Data->Cues[index].Start < current.Time) {
+        int done = 0;
+        if (Unknown044) {
+            done = func_00230FF8(D_002C56E8) != 0;
+            if (done) {
+                Unknown044 = 0;
+            }
+        }
+        if (!done) {
+            switch (director.Data->Cues[index].Type) {
+            case 0:
+                if (moved || (index == 0 && time == 0.0f)) {
+                    if (strcmp(Name, director.Data->Cues[index].Name) != 0) {
+                        func_0015F258();
+                    }
+                }
+                func_0015C9D0(director.Data->Cues[index].Name);
+                break;
+            case 1:
+            case 0x1C:
+                done = func_0015D600(Name, director.Data->Cues[index].Name, director.Data->Cues[index].Start,
+                                     current.Time,
+                                     director.Data->Cues[index].End, director.Data->Cues[index].Unknown14, 0, 0);
+                break;
+            case 2:
+                done = func_0015D600(Name, director.Data->Cues[index].Name, director.Data->Cues[index].Start,
+                                     current.Time,
+                                     director.Data->Cues[index].End, director.Data->Cues[index].Unknown14, 1, 0);
+                break;
+            case 3:
+                done = func_0015D600(Name, director.Data->Cues[index].Name, director.Data->Cues[index].Start,
+                                     current.Time,
+                                     director.Data->Cues[index].End, director.Data->Cues[index].Unknown14, 1, 1);
+                break;
+            case 4:
+                if (moved || (index == 0 && time == 0.0f)) {
+                    func_0015D7B8(director.Data->Cues[index].Name, director.Data->Cues[index].Unknown18,
+                                  director.Data->Cues[index].Unknown14);
+                    return;
+                }
+                break;
+            case 5:
+                func_0015F150(4);
+                break;
+            case 6:
+                func_0015F150(5);
+                break;
+            case 0xA:
+                if (BXrand() % 100 < fabsf(director.Data->Cues[index].Unknown1C)) {
+                    func_0015DA98(director.Data->Cues[index].Name);
+                    func_0015DB48();
+                    return;
+                }
+                break;
+            case 0xB:
+                if (Unknown048 < 16) {
+                    Unknown064[Unknown048++] = Unknown04C;
+                    func_0015DA98(director.Data->Cues[index].Name);
+                    func_0015DB48();
+                    return;
+                }
+                func_0015DAC8(1);
+                return;
+            case 7:
+                Unknown03C = 1;
+                Unknown040 = 1;
+                func_0015C9D0(Name);
+                return;
+            case 8:
+                Unknown038 = 1;
+                break;
+            case 9:
+                Unknown038 = 0;
+                break;
+            case 0xD:
+                func_0015F258();
+                break;
+            case 0xE:
+                func_0015E500(&director.Data->Cues[index]);
+                break;
+            case 0xF:
+                func_0015EA60();
+                break;
+            case 0xC:
+                if (!Unknown038) {
+                    func_0015C9D0(Name);
+                }
+                break;
+            case 0x18:
+                UnknownEAC = 1;
+                break;
+            case 0x19:
+                UnknownEAC = 0;
+                break;
+            case 0x20:
+                Unknown034 = 0;
+                func_0015DAC8(1);
+                return;
+            case 0x1E:
+                UnknownEB0 = 1;
+                break;
+            case 0x1F:
+                if (!Resources[0].func_0016DB88()) {
+                    Unknown040 = 0;
+                    Unknown03C = 1;
+                    func_0015C9D0(Name);
+                    return;
+                }
+                break;
+            case 0x1B:
+                if (Unknown4E8[0].Boarder && !Unknown4E8[0].Boarder->Unknown114) {
+                    func_0015DAC8(1);
+                    return;
+                }
+                break;
+            case 0x11:
+                D_002C56E8->func_00214E08();
+                break;
+            case 0x12:
+                D_002C56E8->func_00214E00();
+                break;
+            case 0x16:
+                Unknown424 = director.Data->Cues[index].Unknown1C;
+                Unknown420 = 1;
+                break;
+            case 0x17:
+                D_002C46B8 = 1;
+                D_002C46C0 = 0.5f;
+                D_002C46BC = 0.0f;
+                break;
+            case 0x21:
+                if (!func_002312B0(D_002C56E8)) {
+                    func_00230EE0(D_002C56E8, director.Data->Cues[index].Unknown28);
+                }
+                break;
+            case 0x22:
+                D_002C56E8->func_00231318();
+                break;
+            case 0x28:
+                Unknown044 = 1;
+                break;
+            case 0x29:
+                func_002310C8(D_002C56E8, Unknown4E8[0].Boarder, 0);
+                break;
+            case 0x2A:
+                func_002310C8(D_002C56E8, Unknown4E8[0].Boarder, 2);
+                break;
+            case 0x2B:
+                func_002310C8(D_002C56E8, Unknown4E8[0].Boarder, 1);
+                break;
+            case 0x25: {
+                char name[32];
+                sprintf(name, "CameraScript_%d", director.Data->Cues[index].Unknown28);
+                func_0013BAD8(name);
+                break;
+            }
+            case 0x26:
+                D_002852F8.getGame()->Unknown4C = 1;
+                break;
+            case 0x27:
+                D_002852F8.getGame()->Unknown4C = 0;
+                break;
+            case 0x10:
+            case 0x13:
+            case 0x14:
+            case 0x15:
+            case 0x1A:
+            case 0x1D:
+            case 0x23:
+            case 0x24:
+            case 0x2C:
+                break;
+            }
+        }
+        if (director.Data->Cues[index].End <= current.Time) {
+            done = 1;
+        }
+        if (!done) {
+            break;
+        }
+        if (Unknown00C == 3) {
+            Unknown00C = 0;
+        }
+        if (index < director.Data->Count - 1) {
+            moved = true;
+            index++;
+        } else {
+            for (;;) {
+                if (Unknown048 == 0) {
+                    func_0015DAC8(0);
+                    return;
+                }
+                Unknown04C = Unknown064[Unknown048 - 1];
+                Unknown048--;
+                CamDirector caller(Unknown04C.Name);
+                int last = index++;
+                if (last < caller.Data->Count - 1) {
+                    func_0015DB48();
+                    return;
+                }
             }
         }
     }
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015EBE8);
+INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015E1C8);
 
-INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015F100__FP16cUnknownDirector);
-#ifdef SKIP_ASM
-void func_0015F100(cUnknownDirector* director)
+INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015E500__9cBxCameraP15tCamDirectorCue);
+#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+// Starts the scene a cue names: finds the riders for its actors and gives each its animation and its place.
+void cBxCamera::func_0015E500(tCamDirectorCue* cue)
 {
-    if (!director->Unknown28 && director->Unknown418 != 1) {
-        if (++director->Unknown418 >= 7) {
-            director->Unknown418 = 2;
+    func_0015EA60();
+    Unknown210 = 1;
+    Unknown214 = CamScene(cue->Name);
+    CamScene& scene = Unknown214;
+
+    int first = -1;
+    int second = -1;
+    int before = -1;
+    int after = -1;
+    func_00176720(&first, &second, &before, &after);
+
+    int others[8];
+    int used[8];
+    for (int i = 0; i < 8; i++) {
+        others[i] = -1;
+        used[i] = 0;
+    }
+    for (int i = 0; i < 8; i++) {
+        if (scene.Data->Actors[i].Unknown10) {
+            int who = scene.Data->Actors[i].Who;
+            if (who == 0) {
+                used[first] = 1;
+            } else if (who == 10 && second != -1) {
+                used[second] = 1;
+            } else if (who == 11 && before != -1) {
+                used[before] = 1;
+            } else if (who == 12 && after != -1) {
+                used[after] = 1;
+            } else if (who < 26) {
+                if (who >= 14) {
+                    int found = riderOfCharacter(who - 14);
+                    if (found != -1) {
+                        used[found] = 1;
+                    }
+                }
+            }
         }
-        if (director->Unknown418 == 3) {
-            director->Unknown418 = 4;
+    }
+    int count = 0;
+    cAI* ai = D_002852F8.getGame()->Unknown1C;
+    for (int i = 0; i < ai->getNumRiders(); i++) {
+        if (!used[i]) {
+            others[count++] = i;
         }
-        director->Unknown00 = 1;
+    }
+
+    int next = 0;
+    for (int i = 0; i < 8; i++) {
+        if (scene.Data->Actors[i].Unknown10) {
+            int rider = -1;
+            int who = scene.Data->Actors[i].Who;
+            switch (who) {
+            case 0:
+                if (first != -1) {
+                    rider = first;
+                }
+                break;
+            case 10:
+                if (second != -1) {
+                    rider = second;
+                }
+                break;
+            case 11:
+                if (before != -1) {
+                    rider = before;
+                }
+                break;
+            case 12:
+                if (after != -1) {
+                    rider = after;
+                }
+                break;
+            case 13:
+                if (others[next] != -1) {
+                    rider = others[next++];
+                }
+                break;
+            case 14:
+            case 15:
+            case 16:
+            case 17:
+            case 18:
+            case 19:
+            case 20:
+            case 21:
+            case 22:
+            case 23:
+            case 24:
+            case 25:
+                rider = riderOfCharacter(who - 14);
+                break;
+            }
+            if (rider != -1) {
+                const char* suffix =
+                    D_00336650[D_002852F8.getGame()->func_00189B78(rider)->Unknown464->Unknown38];
+                if (suffix) {
+                    Resources[i] = CamAnimation(scene.Data->Actors[i].Name, suffix);
+                } else {
+                    Resources[i] = CamAnimation(scene.Data->Actors[i].Name);
+                }
+                t4Vector position;
+                float angle = scene.Data->Actors[i].Angle;
+                if (scene.Data->Actors[i].Unknown1C == 0) {
+                    position = t4Vector(t3Vector(scene.Data->Actors[i].Position.Vector.X,
+                                                 scene.Data->Actors[i].Position.Vector.Y,
+                                                 scene.Data->Actors[i].Position.Vector.Z), 1.0f);
+                } else {
+                    float turn = 0.0f;
+                    if (!scene.func_00172100(i, &position, &turn)) {
+                        position = t4Vector(t3Vector(scene.Data->Actors[i].Position.Vector.X,
+                                                     scene.Data->Actors[i].Position.Vector.Y,
+                                                     scene.Data->Actors[i].Position.Vector.Z), 1.0f);
+                    }
+                    angle = func_0015BEC0(angle + turn, 0.0f);
+                }
+                if (scene.Data->Actors[i].Unknown18) {
+                    t4Vector still(0.0f, 0.0f, 0.0f, 0.0f);
+                    D_002852F8.getGame()->func_00189B78(rider)->func_0011CAE8(position, still, 1, angle, 0.0f);
+                }
+                Resources[i].func_00160260(rider, scene.Data->Actors[i].Unknown18 != 0, position, angle);
+            } else {
+                Resources[i].Unknown10 = 0;
+            }
+        } else {
+            Resources[i].Unknown10 = 0;
+        }
     }
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015F150);
+INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015EA60__9cBxCamera);
 #ifdef SKIP_ASM
-extern "C" void func_0015F150(cUnknown15F150* camera, int value)
+// 92.5%: the loop over the animations keeps the offset and the address in other registers.
+// Ends a camera scene: takes its animations off the riders.
+void cBxCamera::func_0015EA60()
 {
-    if (value != camera->Unknown418) {
-        camera->Unknown0 = 1;
-        camera->Unknown4 = 1;
+    if (Unknown210) {
+        for (int i = 0; i < 8; i++) {
+            if (Resources[i].Unknown10) {
+                for (int j = 0; j < raceCount(D_0027A598); j++) {
+                    cBoarder* rider = D_002852F8.getGame()->func_00189B78(j);
+                    if (rider->Unknown6CF4) {
+                        static_cast<tCamAnimPlayerView*>(rider->Unknown6CF4)->func_0015EE30();
+                    }
+                    if (rider->Unknown6CF8) {
+                        static_cast<tCamAnimPlayerView*>(rider->Unknown6CF8)->func_0015EE30();
+                    }
+                }
+                Resources[i].Unknown10 = 0;
+            }
+        }
+        Unknown210 = 0;
     }
-    camera->Unknown418 = value;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015F170__FP16cUnknownDirectori);
+INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015EB90__9cBxCamera);
 #ifdef SKIP_ASM
-void func_0015F170(cUnknownDirector* director, int value)
+// 73.3%: the same loop; the animation's address is formed differently.
+void cBxCamera::func_0015EB90()
 {
-    if (!director->Unknown28 && !D_002C473C) {
-        if (value == 1 && director->Unknown418 != value) {
-            director->Unknown10 = director->Unknown418;
-            director->Unknown14 = 0;
-            func_0015F150(reinterpret_cast<cUnknown15F150*>(director), 1);
-        } else if (!value && director->Unknown418 == 1) {
-            func_0015F150(reinterpret_cast<cUnknown15F150*>(director), director->Unknown10);
+    if (Unknown210) {
+        for (int i = 0; i < 8; i++) {
+            if (Resources[i].Unknown10) {
+                Resources[i].func_001602F0();
+            }
+        }
+    }
+}
+#endif
+
+INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015EBE8__9cBxCamera);
+#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+// A camera for a mode of the camera.
+struct tCamModeName {
+    int Mode;
+    const char* Name;
+};
+extern tCamModeName D_00336608[]; // ends with mode 13
+extern cBxCamera* D_003365F0;
+
+void* func_0016E408(void** file, int kind);              // the file's first record of the kind
+void* func_0016E468(void** file, void* record, int kind); // the one after it
+
+void cBxCamera::func_0015EBE8()
+{
+    int i = 0;
+    func_0015BD30();
+    if (UnknownEA8 == 1 && !UnknownEB0) {
+        int single = D_002C473C;
+        do {
+            void** file;
+            if (i == 0) {
+                file = &D_00336688;
+            } else if (i == 1) {
+                file = &D_00336690;
+            } else {
+                file = &D_00336698;
+            }
+            i++;
+            tCamRegionData* data = static_cast<tCamRegionData*>(func_0016E408(file, 4));
+            while (data) {
+                CamRegion region(data);
+                if ((!single && region.Data->Unknown164 != 0) ||
+                    (single == 1 && Mode == 7 && region.Data->Unknown168 != 0)) {
+                    int skip = 0;
+                    cBoarder* boarder = Unknown4E8[region.Data->Unknown154].Boarder;
+                    if (boarder) {
+                        if (region.Data->Unknown16C && boarder->Unknown418 < 0) {
+                            skip = 1;
+                        }
+                        if (region.Data->Unknown170 && !boarder->Unknown114) {
+                            skip = 1;
+                        }
+                        if (region.Data->Unknown172 && !boarder->func_0011F488()) {
+                            skip = 1;
+                        }
+                    }
+                    if (!skip) {
+                        if (region.Data->Unknown15C && region.func_00163C68(Unknown4E8, Unknown828, 0)) {
+                            func_0015DA00(region.Data->Unknown120, 1);
+                            break;
+                        }
+                        if (region.Data->Unknown158 && region.func_00163C68(Unknown4E8, Unknown828, 1)) {
+                            func_0015DA00(region.Data->Unknown12F, 1);
+                            break;
+                        }
+                        if (region.Data->Unknown160 && !func_0015DA60() &&
+                            region.func_00163C68(Unknown4E8, Unknown828, 2)) {
+                            if (!Unknown034 || strcmp(region.Data->Unknown13E, Unknown04C.Name)) {
+                                func_0015DA00(region.Data->Unknown13E, 1);
+                            }
+                            break;
+                        }
+                    }
+                }
+                data = static_cast<tCamRegionData*>(func_0016E468(file, data, 4));
+            }
+        } while (i < 3);
+    }
+
+    Unknown010 += 1.0f / 60.0f;
+    int running = Unknown034;
+    cReplay* replay = D_002852F8.getGame()->Unknown40;
+    Unknown01C = 0;
+    if (!replay || (replay->State != 3 && !replay->isEndOfPlayback()) || Unknown004) {
+        func_0015DB48();
+        func_0015D8D0();
+        func_0015EB90();
+    } else {
+        func_0015C8C0();
+    }
+    if (running && Unknown01C) {
+        return;
+    }
+
+    int mode = Mode;
+    if (mode != 1 && !D_002C473C && Unknown4E8[0].Boarder && Unknown4E8[0].Boarder->Unknown428 != 18) {
+        if (!UnknownEB4 && (Unknown4E8[0].Boarder->getUnknown424() == 5 ||
+                            Unknown4E8[0].Boarder->getUnknown424() == 6)) {
+            Unknown020 += 0.029166667f;
+            if (Unknown020 > 0.98f) {
+                Unknown020 = 0.98f;
+            }
+        } else if (Unknown020 > 0.0f) {
+            Unknown020 -= 0.003f;
+            if (Unknown020 < 0.0f) {
+                Unknown020 = 0.0f;
+            }
+        }
+    }
+    if (Unknown4E8[0].Boarder->getUnknown424() != 5 && Unknown4E8[0].Boarder->getUnknown424() != 6) {
+        UnknownEB4 = 0;
+    }
+
+    const char* name = "replay cam";
+    if (!D_002C473C) {
+        for (int i = 0; D_00336608[i].Mode != 13; i++) {
+            if (D_00336608[i].Mode == mode) {
+                name = D_00336608[i].Name;
+            }
+        }
+    }
+    switch (mode) {
+    case 1:
+    case 2:
+    case 3:
+    case 4:
+    case 5:
+    case 6:
+        func_0015C9A8(name);
+        break;
+    case 10: {
+        {
+        const tCamShot* shot = D_003365F0->func_0015BBB0();
+        CamCamera camera("manual target");
+        tCamData* data = camera.func_00160570();
+        tCamLook* look = camera.func_00160580();
+        data->func_001703A0(shot->Unknown00.Vector.X, shot->Unknown00.Vector.Y, shot->Unknown00.Vector.Z);
+        look->func_00164B00(0.0f, 0.0f, 0.0f, shot->Unknown18);
+        }
+        func_0015C9A8("manual target");
+        break;
+    }
+    case 8:
+        func_0015C9A8("replay cam");
+        break;
+    case 7:
+    case 9:
+    default:
+        func_0015C9A8("chase far");
+        break;
+    }
+}
+#endif
+
+INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015F100__9cBxCamera);
+#ifdef SKIP_ASM
+// Changes to the next camera mode.
+void cBxCamera::func_0015F100()
+{
+    if (!Unknown034 && Mode != 1) {
+        if (++Mode >= 7) {
+            Mode = 2;
+        }
+        if (Mode == 3) {
+            Mode = 4;
+        }
+        Unknown004 = 1;
+    }
+}
+#endif
+
+INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015F150__9cBxCamerai);
+#ifdef SKIP_ASM
+void cBxCamera::func_0015F150(int mode)
+{
+    if (mode != Mode) {
+        Unknown004 = 1;
+        Unknown008 = 1;
+    }
+    Mode = mode;
+}
+#endif
+
+INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015F170__9cBxCamerai);
+#ifdef SKIP_ASM
+void cBxCamera::func_0015F170(int back)
+{
+    if (!Unknown034 && !D_002C473C) {
+        if (back == 1 && Mode != back) {
+            PreviousMode = Mode;
+            Unknown020 = 0.0f;
+            func_0015F150(1);
+        } else if (!back && Mode == 1) {
+            func_0015F150(PreviousMode);
         }
     }
 }
@@ -272,6 +1237,7 @@ void func_0015F170(cUnknownDirector* director, int value)
 
 INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015F1D0__Fv);
 #ifdef SKIP_ASM
+// 98.8%: retail jumps to ~cBxCamera by its name; a static destructor would, a written call cannot.
 void func_0015F1D0()
 {
     func_0015F278(&D_0027ECC0, 2);
@@ -284,51 +1250,73 @@ INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015F240);
 
 INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015F248);
 
-INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015F250__14cUnknown15F250);
+INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015F250__9cBxCamera);
 #ifdef SKIP_ASM
-int cUnknown15F250::func_0015F250()
+int cBxCamera::func_0015F250()
 {
-    return Unknown30;
+    return Unknown03C;
 }
 #endif
 
 INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015F258);
 #ifdef SKIP_ASM
-// 99%: the same code; the two stores come out in another order.
-extern "C" void func_0015F258(cUnknownDirector* director)
+extern "C" void func_0015F258(cBxCamera* camera)
 {
-    director->Unknown04 = 1;
-    director->Unknown00 = 1;
+    camera->Unknown004 = 1;
+    camera->Unknown008 = 1;
     D_002C56E8->BANKMONITOR_CameraChange();
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015F270__14cUnknown15F150);
+INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015F270__9cBxCamera);
 #ifdef SKIP_ASM
-int cUnknown15F150::func_0015F270()
+int cBxCamera::func_0015F270()
 {
-    return Unknown418;
+    return Mode;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015F278__FPvi);
+INCLUDE_ASM("_Unknown/tu_0015AA48", _$_9cBxCamera);
+#ifdef SKIP_ASM
+cBxCamera::~cBxCamera()
+{
+}
+#endif
 
-INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015F338);
+INCLUDE_ASM("_Unknown/tu_0015AA48", _$_8CamScene);
 
 INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015F340);
 
-INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015F348);
+INCLUDE_ASM("_Unknown/tu_0015AA48", _$_12CamAnimation);
 
 INCLUDE_ASM("_Unknown/tu_0015AA48", _$_9CamCamera);
 
 INCLUDE_ASM("_Unknown/tu_0015AA48", _$_14cOfflineObject);
 
 INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015F380);
+#ifdef SKIP_ASM
+// 14%: retail returns the t3Vector through $a0 with the scale in $f12; this is only the arithmetic.
+// This file's copy of a vector divided by a number.
+extern "C" void func_0015F380(t3Vector* out, const t3Vector* v, float scale)
+{
+    out->Vector.Z = v->Vector.Z / scale;
+    out->Vector.X = v->Vector.X / scale;
+    out->Vector.Y = v->Vector.Y / scale;
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015F3B0);
+#ifdef SKIP_ASM
+// This file's copy of the dot product.
+extern "C" float func_0015F3B0(const t3Vector* a, const t3Vector* b)
+{
+    return a->Vector.X * b->Vector.X + a->Vector.Y * b->Vector.Y + a->Vector.Z * b->Vector.Z;
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015F3E0__FPv);
 #ifdef SKIP_ASM
+// This file's copy of the inline that frees a block: to the pool it came from, or to REAL (operator delete).
 void func_0015F3E0(void* block)
 {
     if (isInPool(&D_00298590, block)) {

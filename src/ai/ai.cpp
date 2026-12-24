@@ -146,8 +146,6 @@ void func_0015DA00(cUnknownDirector* camera, const char* name);
 extern "C" int func_0015DA60(cBxCamera* camera);
 extern "C" void func_0015DAC8(cBxCamera* camera);
 extern "C" void func_0015C980();
-void func_0015F100(cUnknownDirector* camera);
-void func_0015F170(cUnknownDirector* camera, int arg);
 extern "C" void func_00152DF8__15tAIUnknownTable(tAIUnknownTable* table);
 extern "C" int func_0023B170();
 extern "C" int func_0023B070();
@@ -1159,12 +1157,12 @@ void cAI::func_00102778()
         cPlayer* player = Unknown8C[i];
         if (func_00181688(player->Unknown870, 0x20)) {
             D_002C56E8->func_001FC4C0();
-            func_0015F100(reinterpret_cast<cUnknownDirector*>(player->func_001093E8()));
+            player->func_001093E8()->func_0015F100();
         } else if (UnknownE4[i] && func_00181638(player->Unknown870, 0x21)) {
-            func_0015F170(reinterpret_cast<cUnknownDirector*>(player->func_001093E8()), 1);
+            player->func_001093E8()->func_0015F170(1);
         } else {
             UnknownE4[i] = func_00181688(player->Unknown870, 0x21);
-            func_0015F170(reinterpret_cast<cUnknownDirector*>(player->func_001093E8()), 0);
+            player->func_001093E8()->func_0015F170(0);
         }
     }
 }

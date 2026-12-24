@@ -97,6 +97,8 @@ public:
     int func_001C4EC8(int textureId); // and height
     // What ai/boarderrender's copies of the inline forwarders call.
     void func_001C4D88(int index);
+    void func_001C4DD8(int textureId, const tARGB& colour); // clears a frame texture to a colour
+    // The same function as ai/boarderrender's forwarder still declares it (its arguments pass straight through).
     void func_001C4DD8(int index);
     void func_001C4F28(unsigned long* start, unsigned long* end, int linked); // queues a DMA packet
     void func_001C51E8(int value, int one);
@@ -184,8 +186,7 @@ public:
     /* 0x0214 */ int DisplayMode;
     /* 0x0218 */ tUnknown2913B0Mode* DisplayModes;
     /* 0x021C */ char Unknown21C[0x10];
-    /* 0x022C */ unsigned int Unknown22C[3]; // a colour, 128 for 1.0
-    /* 0x0238 */ int Unknown238;
+    /* 0x022C */ unsigned int Unknown22C[4]; // a colour, 128 for 1.0; the last is the alpha
     /* 0x023C */ float Brightness; // descriptive name (the debug menu's "Screen Brightness")
     /* 0x0240 */ int Unknown240; // the screen's width and height
     /* 0x0244 */ int Unknown244;

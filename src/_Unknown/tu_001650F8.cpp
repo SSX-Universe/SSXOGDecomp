@@ -5,7 +5,26 @@
 #include "ui/overlaycolours.h"
 #include "realmem.h"
 #include "string.h"
+#include "math/eamath.h"
+#include "math/vector.h"
+
+// A volume of space (unnamed): a box, a ball or an upright cylinder, by Type.
+struct cUnknownVolume {
+    /* 0x00 */ float Centre[3];
+    /* 0x0C */ float Min[3];
+    /* 0x18 */ float Max[3];
+    /* 0x24 */ int Unknown24;
+    /* 0x28 */ float Radius;
+    /* 0x2C */ int Unknown2C;
+    /* 0x30 */ int Type;
+};
 unsigned int func_0025BCF8(const char* string);
+extern "C" {
+int func_001651C8(const cUnknownVolume* volume, const float* point);
+int func_00165260(const cUnknownVolume* volume, const float* point);
+int func_001652F0(const cUnknownVolume* volume, const float* point);
+float func_00165330(const cUnknownVolume* volume, const float* point);
+}
 struct tUnknown1650F8 {
     tUnknown1650F8();
     void func_00165140();
@@ -64,14 +83,84 @@ void func_00165148(void* dest, const void* source)
 #endif
 
 INCLUDE_ASM("_Unknown/tu_001650F8", func_00165150);
+#ifdef SKIP_ASM
+// Whether the point is inside the volume.
+extern "C" int func_00165150(const cUnknownVolume* volume, const float* point)
+{
+    switch (volume->Type) {
+    case 0:
+        return func_001651C8(volume, point);
+    case 1:
+        return func_001652F0(volume, point);
+    case 2:
+        return func_00165260(volume, point);
+    }
+    return 0;
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001650F8", func_001651C8);
+#ifdef SKIP_ASM
+extern "C" int func_001651C8(const cUnknownVolume* volume, const float* point)
+{
+    const float* min = volume->Min;
+    const float* max = volume->Max;
+    if (point[0] < min[0] || max[0] < point[0]) {
+        return 0;
+    }
+    if (point[1] < min[1] || max[1] < point[1]) {
+        return 0;
+    }
+    if (point[2] < min[2] || max[2] < point[2]) {
+        return 0;
+    }
+    return 1;
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001650F8", func_00165260);
+#ifdef SKIP_ASM
+// 94.0%: the differences of the centre are stored in another order.
+extern "C" int func_00165260(const cUnknownVolume* volume, const float* point)
+{
+    float z = point[2];
+    if (z < volume->Min[2] || volume->Max[2] < z) {
+        return 0;
+    }
+    float d[3];
+    d[0] = point[0] - volume->Centre[0];
+    d[1] = point[1] - volume->Centre[1];
+    d[2] = z - volume->Centre[2];
+    if (volume->Radius * volume->Radius < d[0] * d[0] + d[1] * d[1]) {
+        return 0;
+    }
+    return 1;
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001650F8", func_001652F0);
+#ifdef SKIP_ASM
+extern "C" int func_001652F0(const cUnknownVolume* volume, const float* point)
+{
+    if (volume->Radius < func_00165330(volume, point)) {
+        return 0;
+    }
+    return 1;
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001650F8", func_00165330);
+#ifdef SKIP_ASM
+// How far the point is from the centre.
+extern "C" float func_00165330(const cUnknownVolume* volume, const float* point)
+{
+    t3vect d;
+    d.Vector.X = point[0] - volume->Centre[0];
+    d.Vector.Y = point[1] - volume->Centre[1];
+    d.Vector.Z = point[2] - volume->Centre[2];
+    return EA::Math::fSqrt(d * d);
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001650F8", func_00165390__FPv);
 #ifdef SKIP_ASM
@@ -126,9 +215,9 @@ void tUnknown165520::func_00165520()
         delete[] Unknown0;
     }
     Unknown2C = 0;
-    Unknown0 = 0;
     Unknown24 = 0;
     Unknown28 = 0;
+    Unknown0 = 0;
 }
 #endif
 

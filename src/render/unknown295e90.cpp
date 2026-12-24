@@ -1,5 +1,6 @@
 #include "common.h"
 #ifdef SKIP_ASM
+#include "math/matrix.h"
 #include "math/vector.h"
 #include "realmem.h"
 #include "render/bxps2tex.h"
@@ -16,6 +17,56 @@ int func_001859F8(const unsigned char* source, char* dest, int unpack); // bx/ap
 INCLUDE_ASM("render/unknown295e90", func_001BDB68__14cUnknown295E90RC8t4VectorfRC5tARGBi);
 
 INCLUDE_ASM("render/unknown295e90", func_001BE110__14cUnknown295E90RC8t4VectorT1);
+#ifdef SKIP_ASM
+// 86.5%: retail keeps the two matrices' addresses in other saved registers.
+// Which way the box is out of the view: 1 when every corner is outside the same side, 2 when some corner is
+// outside, 0 when the box is inside.
+int cUnknown295E90::func_001BE110(const t4Vector& min, const t4Vector& max)
+{
+    int all = -1;
+    int any = 0;
+    for (int i = 0; i < 8; i++) {
+        t4Vector corner(i & 1 ? min.x() : max.x(), i & 2 ? min.y() : max.y(), i & 4 ? min.z() : max.z(), 1.0f);
+        D_002913B0.computeNetMatrix();
+        t4Vector projected = D_002913B0.ScreenNetMatrix.matrix() * corner;
+        float inverseW = 1.0f / projected.w();
+        projected.x() *= inverseW;
+        projected.y() *= inverseW;
+        projected.w() = inverseW;
+        const float* high = reinterpret_cast<const float*>(D_002913B0.Unknown1360);
+        const float* low = high + 4;
+        int outside = 0;
+        if (projected.x() < high[0]) {
+            outside = 2;
+        }
+        if (low[0] < projected.x()) {
+            outside |= 1;
+        }
+        if (projected.y() < high[1]) {
+            outside |= 8;
+        }
+        if (low[1] < projected.y()) {
+            outside |= 4;
+        }
+        if (projected.w() < 0.0f) {
+            outside ^= 0x2F;
+        } else {
+            if (high[2] < projected.z()) {
+                outside |= 0x20;
+            }
+            if (projected.z() < low[2]) {
+                outside |= 0x10;
+            }
+        }
+        all &= outside;
+        any |= outside;
+    }
+    if (all) {
+        return 1;
+    }
+    return any ? 2 : 0;
+}
+#endif
 
 INCLUDE_ASM("render/unknown295e90", func_001BE3C0__14cUnknown295E90P5SHAPEi);
 #ifdef SKIP_ASM

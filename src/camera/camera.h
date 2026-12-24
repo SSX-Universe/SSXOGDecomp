@@ -77,6 +77,7 @@ struct tCamTarget {
 
     void func_001731F8();
     void func_00173270(int restart);
+    void func_0015AA48(int restart); // this game's func_00173270
 
     /* 0x00 */ cBoarder* Boarder;
     /* 0x04 */ float Speed; // descriptive names
@@ -273,93 +274,87 @@ struct tCamProgress {
     /* 0x04 */ char Name[16];
     /* 0x14 */ int Index;
 };
-// The camera in each player view. Its destructor installs the cBxCamera vtable at 0xEB8.
+// The camera in each player view (_Unknown/tu_0015AA48), 0xFA0 bytes here; the vtable pointer is at 0xF9C. The camera
+// director of that unit and this class are one. Members named after an offset keep SSX Tricky's offsets; the
+// comments give this game's. This game has no choice of player (Tricky's Unknown000), no Unknown018, Unknown01C
+// pair and one member fewer before the list; its targets are 14 to a list (Tricky: 26) and it keeps 16 shots.
 class cBxCamera {
 public:
     cBxCamera();
     virtual ~cBxCamera();
-    virtual void func_00177078();
-    void func_00173C50(cBoarder* rider);
-    void setCharacterTarget(int index); // descriptive name; inline in _Unknown/tu_001731F8
-    cBoarder* func_00174008(); // the rider func_00173C50 set
-    void func_00175C70();
-    void func_00175E88(const char* name);
-    void func_00175EB8(int arg);
-    void func_00174C98(const char* name);
-    void func_00175F50();
-    void func_00176850(tCamDirectorCue* cue);
-    void func_00176F38();
-    void func_00177020();
-    int func_00177DA8();
-    int func_00177DD0();
-    void func_00175DE0(const char* name, int arg);
-    int func_00175E50();
-    void func_001739F0();
-    void func_00173A60();
-    void func_00173A88();
-    void func_00173A98();
-    const tCamShot* func_00173C18(); // the shot at 0x42C, of the camera at 0x3368B0 when D_00337774 is set
-    const tCamShot* func_00173C48();
-    int func_00173E08(); // 0 to 3 from Unknown428
-    void func_00173E70(int back);
-    void func_00173EB0(int value);
-    void func_00173EB8();
-    int func_00173F60(int target);
-    void func_00177DB0();
-    void func_001776D0(int mode);
-    void func_001776F0(int value);
-    void func_00174010();
-    void func_00174238();
-    void func_00174888(const char* name);
-    void func_00174B38();
-    void func_00174C58(CamCamera& camera);
-    void func_00174C70(const char* name);
-    int func_00174D28(const char* from, const char* to, float amount);
-    int func_00175450(const char* from, const char* to, int arg, float amount);
-    int func_00175A08(const char* from, const char* to, float start, float time, float end, int type, int flag, int arg);
-    void func_00175BA0(const char* name, float value, int arg);
-    void func_00175CB0();
-    void func_00177640(int back);
-    void func_00177758(float first, float second);
+    virtual void func_0015EBE8(); // a frame
+    void func_0015B910();
+    void func_0015B980();
+    int func_0015BCA8(int target);
+    cBoarder* func_0015BD28();
+    void func_0015BD30();
+    void func_0015BF40();
+    void func_0015C650(const char* name);
+    void func_0015C8C0();
+    void func_0015C990(CamCamera& camera);
+    void func_0015C9A8(const char* name);
+    void func_0015C9D0(const char* name);
+    int func_0015CA68(const char* from, const char* to, float amount);
+    int func_0015D0C0(const char* from, const char* to, int arg, float amount);
+    void func_0015D600(const char* from, const char* to, float start, float time, float end, int type, int flag, int arg);
+    void func_0015D7B8(const char* name, float value, int arg);
+    void func_0015D890();
+    void func_0015D8D0();
+    void func_0015DA98(const char* name);
+    void func_0015DB48();
+    void func_0015E500(tCamDirectorCue* cue);
+    void func_0015EA60();
+    void func_0015EB90();
+    void func_0015F100();
+    void func_0015F150(int mode);
+    void func_0015F170(int back);
+    const tCamShot* func_0015BBD8();
+    int func_0015F250();
+    int func_0015F270();
 
-    /* 0x000 */ int Unknown000; // the player's choice, 0 to 3
-    /* 0x004 */ int Unknown004;
-    /* 0x008 */ int Unknown008;
-    /* 0x00C */ int Unknown00C;
-    /* 0x010 */ float Unknown010;
-    /* 0x014 */ int PreviousMode;
-    /* 0x018 */ int Unknown018;
-    /* 0x01C */ int Unknown01C;
-    /* 0x020 */ float Unknown020;
-    /* 0x024 */ char Name[16];
-    /* 0x034 */ int Unknown034;
-    /* 0x038 */ int Unknown038;
-    /* 0x03C */ int Unknown03C;
-    /* 0x040 */ int Unknown040;
-    /* 0x044 */ int Unknown044;
-    /* 0x048 */ int Unknown048;
-    /* 0x04C */ tCamProgress Unknown04C;
-    /* 0x064 */ tCamProgress Unknown064[16]; // the ones to return to; Unknown048 is their count
-    /* 0x1E4 */ int Unknown1E4;
-    /* 0x1E8 */ CamPath Unknown1E8;
-    /* 0x210 */ int Unknown210;
-    /* 0x214 */ CamScene Unknown214;
-    /* 0x21C */ int Unknown21C; // keeps SSX Tricky's offsets of the members below
-    /* 0x220 */ CamAnimation Resources[8];
-    /* 0x420 */ int Unknown420;
-    /* 0x424 */ float Unknown424;
-    /* 0x428 */ int Mode;
-    /* 0x42C */ tCamShot Unknown42C;
-    /* 0x484 */ tCamShot Unknown484;
-    /* 0x4DC */ t3Vector Unknown4DC;
-    /* 0x4E8 */ tCamTarget Unknown4E8[26];
-    /* 0x828 */ tCamTarget Unknown828[26];
-    /* 0xB68 */ tCamTarget UnknownB68[26];
-    /* 0xEA8 */ int UnknownEA8;
-    /* 0xEAC */ int UnknownEAC;
-    /* 0xEB0 */ int UnknownEB0;
-    /* 0xEB4 */ int UnknownEB4;
-    /* 0xEB8 */ // vtable pointer
+    /* 0x000 */ int Unknown004;
+    /* 0x004 */ int Unknown008;
+    /* 0x008 */ int Unknown00C;
+    /* 0x00C */ float Unknown010;
+    /* 0x010 */ int PreviousMode;
+    /* 0x014 */ float Unknown020;
+    /* 0x018 */ char Name[16];
+    /* 0x028 */ int Unknown034;
+    /* 0x02C */ int Unknown038;
+    /* 0x030 */ int Unknown03C;
+    /* 0x034 */ int Unknown040;
+    /* 0x038 */ int Unknown048;
+    /* 0x03C */ tCamProgress Unknown04C;
+    /* 0x054 */ tCamProgress Unknown064[16]; // the ones to return to; Unknown048 is their count
+    /* 0x1D4 */ int Unknown1E4;
+    /* 0x1D8 */ CamPath Unknown1E8;
+    /* 0x200 */ int Unknown210;
+    /* 0x204 */ CamScene Unknown214;
+    /* 0x20C */ int Unknown21C;
+    /* 0x210 */ CamAnimation Resources[8];
+    /* 0x410 */ int Unknown420;
+    /* 0x414 */ float Unknown424;
+    /* 0x418 */ int Mode;
+    /* 0x41C */ tCamShot Unknown42C;
+    /* 0x474 */ tCamShot Unknown484;
+    /* 0x4CC */ tCamShot Unknown4CC[16]; // this game
+    /* 0xA4C */ tCamTarget Unknown4E8[14];
+    /* 0xC0C */ tCamTarget Unknown828[14];
+    /* 0xDCC */ tCamTarget UnknownB68[14];
+    /* 0xF8C */ int UnknownEA8;
+    /* 0xF90 */ int UnknownEAC;
+    /* 0xF94 */ int UnknownEB0;
+    /* 0xF98 */ int UnknownEB4;
+    /* 0xF9C */ // vtable pointer
 };
+
+// The camera's functions that the rider and AI code calls by name.
+extern "C" {
+void func_0015F258(cBxCamera* camera);
+int func_0015DA60(cBxCamera* camera);
+void func_0015DAC8(cBxCamera* camera);
+void func_0015BBE0(cBxCamera* camera, cBoarder* rider);
+void func_0015C980();
+}
 
 #endif /* CAMERA_CAMERA_H */
