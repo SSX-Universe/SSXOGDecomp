@@ -14,6 +14,7 @@ extern "C" void func_0023BD40(int count, int* keys, int* temp);
 // The game's printf.
 void func_0018AC08(const char* format, ...);
 extern "C" char* func_0025C0C8(char* dest, const char* src, int count); // strncpy
+extern "C" float func_00252420(float x); // the natural logarithm
 extern "C" int func_0025BF10(const char* a, const char* b, int length);             // strncmp
 
 // Descriptive name: the power of two a texture size is, or -1 (only sizes up to 512 are valid).
@@ -58,7 +59,65 @@ void cPS2TexMan::Init()
 #endif
 
 INCLUDE_ASM("render/bxps2tex", func_001CF988__10cPS2TexMan);
-// Not decompiled: sets the texture filter bias from the course (0x228 bytes).
+#ifdef SKIP_ASM
+// The course's texture filter settings as read here (descriptive names): a number and L for one view, then for more.
+struct tCourseFilter {
+    char Unknown00[0x68];
+    int Unknown68;
+    float Unknown6C;
+    int Unknown70;
+    float Unknown74;
+    int Unknown78;
+};
+
+// TEX1's K is -log2 of the number, shifted by L, with four fraction bits.
+void cPS2TexMan::func_001CF988()
+{
+    cGame* game = D_002852F8.Unknown730;
+    tCourseFilter* course;
+    float bias;
+    if (game && (course = *reinterpret_cast<tCourseFilter**>(reinterpret_cast<char*>(game) + 0x24)) != 0 &&
+        course->Unknown68) {
+        if (game->Unknown298 == 1) {
+            Settings[0].Unknown00 = 0;
+            Settings[0].Unknown04 = course->Unknown70;
+            bias = -(func_00252420(course->Unknown6C) / 0.6931472f * (1 << Settings[0].Unknown04));
+            Settings[0].Unknown08 = EA::Math::floatToInt(bias * 16.0f);
+            Settings[1].Unknown00 = 0;
+            Settings[1].Unknown04 = course->Unknown70;
+            bias = -(func_00252420(course->Unknown6C) / 0.6931472f * (1 << Settings[0].Unknown04));
+            Settings[1].Unknown08 = EA::Math::floatToInt(bias * 16.0f);
+            Settings[2].Unknown00 = 0;
+            Settings[2].Unknown04 = course->Unknown70;
+            bias = -(func_00252420(course->Unknown6C) / 0.6931472f * (1 << Settings[2].Unknown04));
+            Settings[2].Unknown08 = EA::Math::floatToInt(bias * 16.0f);
+        } else {
+            Settings[0].Unknown00 = 0;
+            Settings[0].Unknown04 = course->Unknown78;
+            bias = -(func_00252420(course->Unknown74) / 0.6931472f * (1 << Settings[0].Unknown04));
+            Settings[0].Unknown08 = EA::Math::floatToInt(bias * 16.0f);
+            Settings[1].Unknown00 = 0;
+            Settings[1].Unknown04 = course->Unknown78;
+            bias = -(func_00252420(course->Unknown74) / 0.6931472f * (1 << Settings[0].Unknown04));
+            Settings[1].Unknown08 = EA::Math::floatToInt(bias * 16.0f);
+            Settings[2].Unknown00 = 0;
+            Settings[2].Unknown04 = course->Unknown78;
+            bias = -(func_00252420(course->Unknown74) / 0.6931472f * (1 << Settings[2].Unknown04));
+            Settings[2].Unknown08 = EA::Math::floatToInt(bias * 16.0f);
+        }
+    } else {
+        Settings[0].Unknown00 = 1;
+        Settings[0].Unknown04 = 0;
+        Settings[0].Unknown08 = 0;
+        Settings[1].Unknown00 = 1;
+        Settings[1].Unknown04 = 0;
+        Settings[1].Unknown08 = 0;
+        Settings[2].Unknown00 = 1;
+        Settings[2].Unknown04 = 0;
+        Settings[2].Unknown08 = 0;
+    }
+}
+#endif
 
 INCLUDE_ASM("render/bxps2tex", Purge__10cPS2TexMan);
 #ifdef SKIP_ASM
@@ -1475,8 +1534,26 @@ void cPS2DrawStateMan::func_001D3518(int a, int b)
 }
 #endif
 
-INCLUDE_ASM("render/bxps2tex", func_001D3530);
-// Not decompiled: this game only (0x214 bytes).
+INCLUDE_ASM("render/bxps2tex", func_001D3530__16cPS2DrawStateManRC15tDeferViewState);
+#ifdef SKIP_ASM
+// Keeps a copy of a view's matrices for the draw calls that follow.
+void cPS2DrawStateMan::func_001D3530(const tDeferViewState& view)
+{
+    ASSERT(NumViewStates < 8);
+    ViewStates[NumViewStates].World = view.World;
+    ViewStates[NumViewStates].View = view.View;
+    ViewStates[NumViewStates].WorldView = view.WorldView;
+    ViewStates[NumViewStates].GuardScale = view.GuardScale;
+    ViewStates[NumViewStates].GuardOffset = view.GuardOffset;
+    ViewStates[NumViewStates].ViewProj = view.ViewProj;
+    ViewStates[NumViewStates].WorldClip = view.WorldClip;
+    ViewStates[NumViewStates].ScreenScale = view.ScreenScale;
+    ViewStates[NumViewStates].ScreenOffset = view.ScreenOffset;
+    CurrentStateValid = false;
+    CurrentUnknown1C = NumViewStates;
+    NumViewStates++;
+}
+#endif
 
 INCLUDE_ASM("render/bxps2tex", func_001D3748__16cPS2DrawStateManPC11tWindowRect);
 #ifdef SKIP_ASM
@@ -1509,8 +1586,81 @@ void cPS2DrawStateMan::func_001D37B0(int textureA, int textureB)
 }
 #endif
 
-INCLUDE_ASM("render/bxps2tex", func_001D3828);
-// Not decompiled: this game only (0x1B8 bytes).
+INCLUDE_ASM("render/bxps2tex", func_001D3828__16cPS2DrawStateManRC12tRenderState);
+#ifdef SKIP_ASM
+// Takes over a whole draw state; a difference means the draw state node has to be looked up again.
+void cPS2DrawStateMan::func_001D3828(const tRenderState& state)
+{
+    if (state.Unknown00 != Current.Unknown00) {
+        Current.Unknown00 = state.Unknown00;
+        CurrentStateValid = false;
+    }
+    if (state.Unknown04 != Current.Unknown04) {
+        Current.Unknown04 = state.Unknown04;
+        CurrentStateValid = false;
+    }
+    if (state.Unknown08 != Current.Unknown08) {
+        Current.Unknown08 = state.Unknown08;
+        CurrentStateValid = false;
+    }
+    if (state.Unknown0C != Current.Unknown0C) {
+        Current.Unknown0C = state.Unknown0C;
+        CurrentStateValid = false;
+    }
+    if (state.Unknown10 != Current.Unknown10) {
+        Current.Unknown10 = state.Unknown10;
+        CurrentStateValid = false;
+    }
+    if (state.Unknown18 != Current.Unknown18) {
+        Current.Unknown18 = state.Unknown18;
+        CurrentStateValid = false;
+    }
+    if (state.Unknown14 != Current.Unknown14) {
+        Current.Unknown14 = state.Unknown14;
+        CurrentStateValid = false;
+    }
+    if (state.Unknown1C != Current.Unknown1C) {
+        Current.Unknown1C = state.Unknown1C;
+        CurrentStateValid = false;
+    }
+    if (state.Unknown20 != Current.Unknown20) {
+        Current.Unknown20 = state.Unknown20;
+        CurrentStateValid = false;
+    }
+    if (state.Unknown24 != Current.Unknown24) {
+        Current.Unknown24 = state.Unknown24;
+        CurrentStateValid = false;
+    }
+    if (state.Unknown28 != Current.Unknown28) {
+        Current.Unknown28 = state.Unknown28;
+        CurrentStateValid = false;
+    }
+    if (state.Unknown30 != Current.Unknown30) {
+        Current.Unknown30 = state.Unknown30;
+        CurrentStateValid = false;
+    }
+    if (state.Unknown2C != Current.Unknown2C) {
+        Current.Unknown2C = state.Unknown2C;
+        CurrentStateValid = false;
+    }
+    if (state.Unknown34 != Current.Unknown34) {
+        Current.Unknown34 = state.Unknown34;
+        CurrentStateValid = false;
+    }
+    if (state.Unknown38 != Current.Unknown38) {
+        Current.Unknown38 = state.Unknown38;
+        CurrentStateValid = false;
+    }
+    if (state.Unknown3C != Current.Unknown3C) {
+        Current.Unknown3C = state.Unknown3C;
+        CurrentStateValid = false;
+    }
+    if (state.Unknown40 != Current.Unknown40) {
+        Current.Unknown40 = state.Unknown40;
+        CurrentStateValid = false;
+    }
+}
+#endif
 
 INCLUDE_ASM("render/bxps2tex", func_001D39E8__16cPS2DrawStateManPUlT1i);
 #ifdef SKIP_ASM
