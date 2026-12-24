@@ -2440,9 +2440,9 @@ INCLUDE_ASM("ai/boarderrender", func_0011EE18__13tBoarderValuef);
 #ifdef SKIP_ASM
 void tBoarderValue::func_0011EE18(float value)
 {
-    X = value;
     Y = 0.0f;
     Z = value;
+    X = value;
 }
 #endif
 
