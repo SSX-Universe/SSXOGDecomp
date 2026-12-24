@@ -1623,6 +1623,7 @@ void cBXAudio::Punch(cBoarder* puncher, cBoarder* victim)
 
 INCLUDE_ASM("sound/bxaudio", func_001FEDD0__8cBXAudioP8cBoarderP15tInstanceRecord);
 #ifdef SKIP_ASM
+// 99.5%: the sound position's address is set up in another register.
 // A rider hits an instance that has a collision sound.
 void cBXAudio::func_001FEDD0(cBoarder* rider, tInstanceRecord* inst)
 {
@@ -1651,8 +1652,9 @@ void cBXAudio::func_001FEDD0(cBoarder* rider, tInstanceRecord* inst)
         }
         int handle = SFX_End();
         // A sound numbered from 1000 is kept for ten more seconds and stopped then.
-        PlayHistoryAdd(reinterpret_cast<int>(inst), handle, inst->UnknownF6 < 1000 ? mCounter + 50 : mCounter + 1050,
-                       !(inst->UnknownF6 < 1000));
+        bool isShort = inst->UnknownF6 < 1000;
+        int counter = mCounter;
+        PlayHistoryAdd(reinterpret_cast<int>(inst), handle, !isShort ? counter + 1050 : counter + 50, !isShort);
     }
 }
 #endif
