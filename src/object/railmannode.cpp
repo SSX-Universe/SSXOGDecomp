@@ -1056,7 +1056,6 @@ cZBoostNode::~cZBoostNode()
 
 INCLUDE_ASM("object/railmannode", update__11cZBoostNode);
 #ifdef SKIP_ASM
-// 96%: retail loads 0.0f again inside the first loop; ours keeps it in $f20 across both loops. Loop forms and the pair accessor in line were tried.
 // Lifts the riders that touch it to its height, then pushes them along until they are above it. Expires when nobody
 // is being lifted.
 void cZBoostNode::update()
@@ -1076,6 +1075,7 @@ void cZBoostNode::update()
             }
         }
         pair = pair->Next[pair->func_00111098(&Unknown70)];
+        ASSERT(this);
     }
     for (int i = 0; i < D_002852F8.getGame()->Unknown1C->getNumRiders(); i++) {
         if (StateUnknown34[i]) {
