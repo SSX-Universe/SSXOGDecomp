@@ -44,7 +44,10 @@ static inline float arcTangent(float y, float x)
         if (y == 0.0f) {
             return y;
         }
-        return 0.0f <= y ? 1.57079637f : -1.57079637f;
+        if (0.0f <= y) {
+            return 1.57079637f;
+        }
+        return -1.57079637f;
     }
     float angle = EA::Math::fATan(y / x);
     if (x < 0.0f) {
@@ -206,7 +209,6 @@ void cEndRaceHandler::func_00103DB8(cAI& ai)
 
 INCLUDE_ASM("_Unknown/tu_001037E0", func_00103DF8);
 #ifdef SKIP_ASM
-// 98.3%: the same size; only the registers round rider j's slot and the two cases of a right angle differ.
 // Works out, for each pair of riders, how far apart they are on the ground and the direction from each to the other.
 extern "C" void func_00103DF8(cRaceHandler* handler, cAI& ai)
 {

@@ -38,7 +38,10 @@ static inline float arcTangent(float y, float x)
         if (y == 0.0f) {
             return y;
         }
-        return 0.0f <= y ? 1.57079637f : -1.57079637f;
+        if (0.0f <= y) {
+            return 1.57079637f;
+        }
+        return -1.57079637f;
     }
     float angle = EA::Math::fATan(y / x);
     if (x < 0.0f) {
