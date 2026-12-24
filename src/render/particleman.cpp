@@ -40,7 +40,7 @@ struct tParticleGame {
 };
 extern "C" {
 void func_0011ED08(cUnknown295E90*, int value, int value2);
-void func_0011ED38(cUnknown295E90*, int value);
+void func_0011ED38(cUnknown295E90*, int value) asm("func_0011ED38__14cUnknown295E90i");
 void func_0011ED78(cUnknown295E90*, const t4Vector& position, const t2Vector& size, const t2Vector& uv0,
                    const t2Vector& uv1, const tARGB& colour);
 }
@@ -55,17 +55,17 @@ cParticleMan::cParticleMan(int bucket) : cBxObjNode(bucket)
     for (i = 11; i >= 0; i--) {
         Slots[i].Active = 0;
     }
-    tDynamicParticle* pool = new ("dynamic particles", 0) tDynamicParticle[250];
+    tDynamicParticle* pool = new ("dynamic particles", 0) tDynamicParticle[500];
     Pool = pool;
-    FreeCount = 250;
+    FreeCount = 500;
     FreeList = pool;
     UsedCount = 0;
     pool[0].Prev = 0;
-    for (i = 0; i < 249; i++) {
+    for (i = 0; i < 499; i++) {
         pool[i].Next = &pool[i + 1];
         pool[i + 1].Prev = &pool[i];
     }
-    pool[249].Next = 0;
+    pool[499].Next = 0;
 }
 #endif
 
@@ -73,8 +73,9 @@ INCLUDE_ASM("render/particleman", _$_12cParticleMan);
 #ifdef SKIP_ASM
 cParticleMan::~cParticleMan()
 {
-    tDynamicParticle* pool = Pool;
+    ASSERT(FreeCount + UsedCount == 500);
     ActiveSlots = 0;
+    tDynamicParticle* pool = Pool;
     int i;
     for (i = 11; i >= 0; i--) {
         Slots[i].Active = 0;
@@ -90,8 +91,7 @@ INCLUDE_ASM("render/particleman", func_001E0968__12cParticleMan);
 #ifdef SKIP_ASM
 tDynamicParticle* cParticleMan::func_001E0968()
 {
-    int count = FreeCount;
-    if (!count) {
+    if (!FreeCount) {
         return 0;
     }
     tDynamicParticle* particle = FreeList;
@@ -99,7 +99,7 @@ tDynamicParticle* cParticleMan::func_001E0968()
     if (FreeList != 0) {
         FreeList->Prev = 0;
     }
-    FreeCount = count - 1;
+    FreeCount--;
     UsedCount++;
     return particle;
 }
@@ -109,6 +109,7 @@ INCLUDE_ASM("render/particleman", func_001E09B0__12cParticleManP16tDynamicPartic
 #ifdef SKIP_ASM
 int cParticleMan::func_001E09B0(tDynamicParticle* particle)
 {
+    ASSERT(FreeCount < 500);
     if (FreeList) {
         particle->Next = FreeList;
         FreeList->Prev = particle;
@@ -150,8 +151,11 @@ int cParticleMan::func_001E0A00(const tParticleSettings* settings)
 
 INCLUDE_ASM("render/particleman", func_001E0AA8__12cParticleMani);
 #ifdef SKIP_ASM
+// 59%: retail computes the slot and reads ActiveSlots before the range test
 tParticleSettings* cParticleMan::func_001E0AA8(int index)
 {
+    ASSERT(ActiveSlots);
+    ASSERT(static_cast<unsigned int>(index) < 12);
     // Retail accepts 12 here, although func_001E0A00 only allocates indices 0 through 11.
     if (index < 0 || index > 12 || !Slots[index].Active) {
         return 0;
@@ -162,12 +166,16 @@ tParticleSettings* cParticleMan::func_001E0AA8(int index)
 
 INCLUDE_ASM("render/particleman", func_001E0AE8__12cParticleMani);
 #ifdef SKIP_ASM
+// 80%: retail computes the slot before the ActiveSlots test
 int cParticleMan::func_001E0AE8(int index)
 {
-    if (!ActiveSlots) {
+    int active = ActiveSlots;
+    ASSERT(static_cast<unsigned int>(index) < 12);
+    tParticleSlot* slot = &Slots[index];
+    if (!active) {
         return 0;
     }
-    if (!Slots[index].Active) {
+    if (!slot->Active) {
         return 1;
     }
     if (Slots[index].Count) {
@@ -175,11 +183,10 @@ int cParticleMan::func_001E0AE8(int index)
         while (particle) {
             tDynamicParticle* next = particle->Next;
             func_001E09B0(particle);
-            Slots[index].Count--;
             particle = next;
         }
-        Slots[index].Head = 0;
         Slots[index].Count = 0;
+        Slots[index].Head = 0;
     }
     ActiveSlots--;
     Slots[index].Active = 0;
@@ -189,9 +196,11 @@ int cParticleMan::func_001E0AE8(int index)
 
 INCLUDE_ASM("render/particleman", func_001E0BB8__12cParticleManiRC8t4VectorT2);
 #ifdef SKIP_ASM
+// 95%: retail computes the slot and reads ActiveSlots before the range test
 // Moves an emitter to position, moves its particles on a tick, removes those whose time is up and makes new ones.
 int cParticleMan::func_001E0BB8(int index, const t4Vector& position, const t4Vector& velocity)
 {
+    ASSERT(index < 12);
     if (!ActiveSlots || !Slots[index].Active) {
         return 0;
     }
@@ -199,9 +208,9 @@ int cParticleMan::func_001E0BB8(int index, const t4Vector& position, const t4Vec
     tParticleSettings* settings = &slot->Settings;
     slot->Settings.LastPosition = slot->Settings.Position;
     slot->Settings.Position = position;
-    slot->Settings.Position.Vector.W = 1.0f;
+    settings->Position.Vector.W = 1.0f;
     slot->Settings.Velocity = velocity + 0.14930607f * (position - slot->Settings.LastPosition - velocity);
-    slot->Settings.Velocity.Vector.W = 1.0f;
+    settings->Velocity.Vector.W = 1.0f;
     tDynamicParticle* particle = slot->Head;
     while (particle) {
         if (particle->Life == 0) {
@@ -271,6 +280,7 @@ int cParticleMan::func_001E0BB8(int index, const t4Vector& position, const t4Vec
 
 INCLUDE_ASM("render/particleman", func_001E10C8__12cParticleMani);
 #ifdef SKIP_ASM
+// 97%: retail computes the slot and reads ActiveSlots before the range test
 // Draws an emitter: a glow at its position, then its particles.
 int cParticleMan::func_001E10C8(int index)
 {
