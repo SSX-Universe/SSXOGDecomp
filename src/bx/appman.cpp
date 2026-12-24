@@ -750,7 +750,7 @@ void cUnknown184250::func_00184848()
                     func_001851A8(0xD);
                     return;
                 }
-                MEM_copy(D_0027A598.Unknown004, data, sizeof(SaveData));
+                MEM_copy(&D_0027A598.Unknown0004, data, sizeof(SaveData));
                 D_0027A598.func_00152FC8();
                 tRGB loaded;
                 getTint(loaded);
