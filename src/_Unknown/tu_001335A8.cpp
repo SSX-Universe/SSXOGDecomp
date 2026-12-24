@@ -11,15 +11,36 @@
 #include "ui/overlaycolours.h"
 
 // The pad rumble (_Unknown/tu_00132D30).
+#include "input/input.h"
+
 class cUnknown133240 {
 public:
+    cUnknown133240(cPadDevice* pad);
+
+    char Unknown00[8];
     void func_00133250(const t4Vector& velocity, const t4Vector& normal);
     void func_00133388(float amount);
     void func_00133498();
 };
 
 class cBoarder;
-class cInput;
+
+// The words of the rider's roster entry that pick his buttons (descriptive name).
+struct tPadEntryView {
+    char Unknown00[0x2C];
+    int Unknown2C;
+    char Unknown30[0x14];
+    int Unknown44;
+    char Unknown48[0x10];
+    int Unknown58;
+};
+static inline const tPadEntryView* padEntry(const cBoarder* rider)
+{
+    return reinterpret_cast<const tPadEntryView*>(rider->Unknown464);
+}
+extern "C" void func_001816F8(cInput* input, int button, int value, int others);
+extern "C" void func_00181718(cInput* input, int axis, int flags, int inverted);
+extern int D_0027E248[][3][15]; // the button rows, by board kind and control layout
 
 // The replay, asked through the game with its check.
 static inline cReplay* getReplay()
@@ -43,6 +64,7 @@ float func_00218328(float angle); // the cosine
 
 class cPlayer {
 public:
+    void func_00134C40(cInput* input);
     void func_001354F0();
     bool func_001355D0(int type, float ahead);
     void func_00135668(const t4Vector& position, const t4Vector& a, const t4Vector& b);
@@ -495,7 +517,9 @@ void cPlayer::func_00133930(tComputerInput* input)
 #endif
 
 INCLUDE_ASM("_Unknown/tu_001335A8", func_00134C40__7cPlayerP6cInput);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+#ifdef SKIP_ASM
+// 99.4% (12 bytes long): the parser's destructor is this file's copy func_00135A38 in retail; the empty inline one of
+// input/input.h comes out as a call by its own name.
 // Sets up the player's pad from a button map file, and the rumble with it.
 void cPlayer::func_00134C40(cInput* input)
 {
@@ -503,62 +527,51 @@ void cPlayer::func_00134C40(cInput* input)
                       0x600, 0x1400, 0x2600, 0x3400, 0x1600, 0x3200, 0x3600, 0 };
     cInputParserUnknown parser;
 
-    Unknown870 = input;
-    if (parser.func_00181950(Unknown464->Unknown6C)) {
-        int (*row)[4] = D_00333098[Unknown464->Unknown5C][Unknown464->Unknown44];
+    Input = input;
+    if (parser.func_00181950(padEntry(Rider)->Unknown58)) {
+        int* row = D_0027E248[padEntry(Rider)->Unknown44][padEntry(Rider)->Unknown2C];
         for (int i = 0; buttons[i] != 0; i++) {
-            Unknown870->func_00179818(row[i][0], parser.func_0017A128(i), parser.func_0017A138(i));
+            func_001816F8(Input, row[i], parser.func_00182000(i), parser.func_00182018(i));
         }
-        Unknown870->func_00179818(27, parser.func_0017A018(0), parser.func_0017A028(0));
-        Unknown870->func_00179818(28, parser.func_0017A018(1), parser.func_0017A028(1));
-        Unknown870->func_00179818(29, parser.func_0017A018(2), parser.func_0017A028(2));
-        Unknown870->func_00179818(30, parser.func_0017A018(3), parser.func_0017A028(3));
-        Unknown870->func_00179818(31, parser.func_0017A018(4), parser.func_0017A028(4));
-        Unknown870->func_00179818(32, parser.func_0017A018(5), parser.func_0017A028(5));
-        Unknown870->func_00179818(33, parser.func_0017A018(6), parser.func_0017A028(6));
-        Unknown870->func_00179818(34, parser.func_0017A018(7), parser.func_0017A028(7));
-        Unknown870->func_00179818(35, parser.func_0017A018(8), parser.func_0017A028(8));
-        Unknown870->func_00179818(36, parser.func_0017A018(9), parser.func_0017A028(9));
-        Unknown870->func_00179818(37, parser.func_0017A018(10), parser.func_0017A028(10));
-        Unknown870->func_00179818(38, parser.func_0017A018(11), parser.func_0017A028(11));
-        Unknown870->func_00179818(39, parser.func_0017A018(12), parser.func_0017A028(12));
-        Unknown870->func_00179818(40, parser.func_0017A018(13), parser.func_0017A028(13));
-        Unknown870->func_00179838(0, parser.func_0017A108(0), parser.func_0017A118(0));
-        Unknown870->func_00179838(1, parser.func_0017A108(1), parser.func_0017A118(1));
-        Unknown870->func_00179838(2, parser.func_0017A108(2), parser.func_0017A118(2));
-        Unknown870->func_00179838(3, parser.func_0017A108(3), parser.func_0017A118(3));
-        Unknown870->func_00179838(4, parser.func_0017A108(4), parser.func_0017A118(4));
-        Unknown870->func_00179838(5, parser.func_0017A108(5), parser.func_0017A118(5));
-        Unknown870->func_00179838(6, parser.func_0017A108(6), parser.func_0017A118(6));
-        Unknown870->func_00179838(7, parser.func_0017A108(7), parser.func_0017A118(7));
-        Unknown870->func_00179838(8, parser.func_0017A108(8), parser.func_0017A118(8));
-        Unknown870->func_00179838(9, parser.func_0017A108(9), parser.func_0017A118(9));
-        Unknown870->func_00179838(10, parser.func_0017A108(10), parser.func_0017A118(10));
-        Unknown870->func_00179838(11, parser.func_0017A108(11), parser.func_0017A118(11));
-        Unknown870->func_00179838(12, parser.func_0017A108(12), parser.func_0017A118(12));
-        Unknown870->func_00179838(13, parser.func_0017A108(13), parser.func_0017A118(13));
-        Unknown870->func_00179838(14, parser.func_0017A108(14), parser.func_0017A118(14));
-        Unknown870->func_00179838(15, parser.func_0017A108(15), parser.func_0017A118(15));
-        row = D_00333098[Unknown464->Unknown5C][riderBoard(Unknown464->Unknown38, 0).Unknown08];
-        for (int j = 0; buttons[j] != 0; j++) {
-            Unknown870->func_00179850(row[j][0], parser.func_0017A128(j));
-        }
-        Unknown870->func_00179850(27, parser.func_0017A018(0));
-        Unknown870->func_00179850(28, parser.func_0017A018(1));
-        Unknown870->func_00179850(29, parser.func_0017A018(2));
-        Unknown870->func_00179850(30, parser.func_0017A018(3));
-        Unknown870->func_00179850(31, parser.func_0017A018(4));
-        Unknown870->func_00179850(32, parser.func_0017A018(5));
-        Unknown870->func_00179850(33, parser.func_0017A018(6));
-        Unknown870->func_00179850(34, parser.func_0017A018(7));
-        Unknown870->func_00179850(35, parser.func_0017A018(8));
-        Unknown870->func_00179850(36, parser.func_0017A018(9));
-        Unknown870->func_00179850(37, parser.func_0017A018(10));
-        Unknown870->func_00179850(38, parser.func_0017A018(11));
-        Unknown870->func_00179850(39, parser.func_0017A018(12));
-        Unknown870->func_00179850(40, parser.func_0017A018(13));
+        func_001816F8(Input, 27, parser.func_00181EB0(0), parser.func_00181EC8(0));
+        func_001816F8(Input, 28, parser.func_00181EB0(1), parser.func_00181EC8(1));
+        func_001816F8(Input, 29, parser.func_00181EB0(2), parser.func_00181EC8(2));
+        func_001816F8(Input, 30, parser.func_00181EB0(3), parser.func_00181EC8(3));
+        func_001816F8(Input, 31, parser.func_00181EB0(4), parser.func_00181EC8(4));
+        func_001816F8(Input, 32, parser.func_00181EB0(5), parser.func_00181EC8(5));
+        func_001816F8(Input, 33, parser.func_00181EB0(6), parser.func_00181EC8(6));
+        func_001816F8(Input, 34, parser.func_00181EB0(7), parser.func_00181EC8(7));
+        func_001816F8(Input, 35, parser.func_00181EB0(8), parser.func_00181EC8(8));
+        func_001816F8(Input, 36, parser.func_00181EB0(9), parser.func_00181EC8(9));
+        func_001816F8(Input, 37, parser.func_00181EB0(10), parser.func_00181EC8(10));
+        func_001816F8(Input, 38, parser.func_00181EB0(11), parser.func_00181EC8(11));
+        func_001816F8(Input, 39, parser.func_00181EB0(12), parser.func_00181EC8(12));
+        func_001816F8(Input, 40, parser.func_00181EB0(13), parser.func_00181EC8(13));
+        func_001816F8(Input, 41, parser.func_00181EB0(14), parser.func_00181EC8(14));
+        func_001816F8(Input, 42, parser.func_00181EB0(15), parser.func_00181EC8(15));
+        func_001816F8(Input, 43, parser.func_00181EB0(16), parser.func_00181EC8(16));
+        func_001816F8(Input, 44, parser.func_00181EB0(17), parser.func_00181EC8(17));
+        func_001816F8(Input, 45, parser.func_00181EB0(18), parser.func_00181EC8(18));
+        func_001816F8(Input, 46, parser.func_00181EB0(19), parser.func_00181EC8(19));
+        func_001816F8(Input, 47, parser.func_00181EB0(20), parser.func_00181EC8(20));
+        func_00181718(Input, 0, parser.func_00181FD0(0), parser.func_00181FE8(0));
+        func_00181718(Input, 1, parser.func_00181FD0(1), parser.func_00181FE8(1));
+        func_00181718(Input, 2, parser.func_00181FD0(2), parser.func_00181FE8(2));
+        func_00181718(Input, 3, parser.func_00181FD0(3), parser.func_00181FE8(3));
+        func_00181718(Input, 4, parser.func_00181FD0(4), parser.func_00181FE8(4));
+        func_00181718(Input, 5, parser.func_00181FD0(5), parser.func_00181FE8(5));
+        func_00181718(Input, 6, parser.func_00181FD0(6), parser.func_00181FE8(6));
+        func_00181718(Input, 7, parser.func_00181FD0(7), parser.func_00181FE8(7));
+        func_00181718(Input, 8, parser.func_00181FD0(8), parser.func_00181FE8(8));
+        func_00181718(Input, 9, parser.func_00181FD0(9), parser.func_00181FE8(9));
+        func_00181718(Input, 10, parser.func_00181FD0(10), parser.func_00181FE8(10));
+        func_00181718(Input, 11, parser.func_00181FD0(11), parser.func_00181FE8(11));
+        func_00181718(Input, 12, parser.func_00181FD0(12), parser.func_00181FE8(12));
+        func_00181718(Input, 13, parser.func_00181FD0(13), parser.func_00181FE8(13));
+        func_00181718(Input, 14, parser.func_00181FD0(14), parser.func_00181FE8(14));
     }
-    Unknown874 = new ("Vibration", 0) cUnknown150A70(Unknown870->Pad);
+    ASSERT(Rumble == 0);
+    Rumble = new ("Vibration", 0) cUnknown133240(Input->Pad);
 }
 #endif
 
