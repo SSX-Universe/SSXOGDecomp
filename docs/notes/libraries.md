@@ -1,0 +1,46 @@
+# EA's libraries: 0x224638 to 0x243A00
+
+Goal (user, 2026-12-25): every function gets C++, EA's libraries included. Sony's SDK and the C runtime
+(0x243A00 to the end of `.text`) stay assembly.
+
+| Range | Library | Compiler of the decompiled code |
+|---|---|---|
+| 0x224638-0x233BE8 | sound (`snd/`) and its mixer | `ee-gcc 2.9-ee-991111 -O2` |
+| 0x233BE8-0x240398 | REAL (`librealz.a`): files, memory, system, strings, shapes, unpackers | the same |
+| 0x240398-0x243A00 | speech (`spp2z341.a`) | `ee-gcc 2.9-ee-990721 -O2`, its own `as` |
+
+`configure.py` sets this per unit (`LIBRARY_RANGE`, `SPEECH_PREFIX`). `ee-990721` comes from the Tricky project's
+`tools/cc` (see its README) and, like every compiler, is not committed.
+
+## Evidence
+
+- **Compiler**: Tricky's library sources built with each compiler and compared with this game's functions
+  (exact matches of the functions paired by shape, before any porting):
+
+  | Group | 991111 `-O2` | with `-fno-edge-lcm` | 990721 `-O2` |
+  |---|---|---|---|
+  | realcore | 30 of 41 | 27 | 27 |
+  | mem | 9 of 14 | 9 | 9 |
+  | snd | 15 of 36 | 13 | 13 |
+  | lib/spch | 21 of 101 | 27 | 31 |
+
+  `-G0`, `-O1` and `-fno-strength-reduce` are all worse. Tricky's own libraries were built with SN's compiler, which saves
+  `$ra` with `sq`; this game's are not.
+- **File names and order**: the ELF's padding (file offset 0x54 to 0x1000) holds a scrap of the original link map, with
+  the `.mdebug` sections of `libs/librealz.a` in link order: nsync, filedev, filesys, locatbig, syncfile, galloc,
+  memalloc, memclass, meminit, memstd, memvars, memvalid, blkfill, crc, getm, memcopy, memfill, memmove, radix, ssort,
+  validadr, locatshp, shpsubs, stream, vsprintf, exit, nullfunc, systask, threads, vars, addtimer, timer, unbtree,
+  undxt, unhuff, callback; then `libs/spp2z341.a`: spchevnt, spchpick, spchdata, spchrule, spchinit, spchbank, spchrand,
+  spchrslv, spchsamp; then Sony's libgraph, libdma, libdev, libvu0. What came before nsync is cut off.
+- **Functions**: paired with SSX Tricky's by instruction shape and neighbours (2026-12-25). Speech pairs one to one.
+
+## Working rules
+
+- Boundaries between units are proposals where the unit is `_Unknown/` or its functions pair badly with Tricky's. Move a
+  boundary in `config/ssx_us.yaml` when the code shows another one.
+- These libraries were C. A function of C linkage keeps its plain name: write it `extern "C"`, or it won't pair.
+  `snd/cmn/smath64` matches only as C in Tricky.
+- Tricky marks some of these functions as hand-written assembly (mixer loops, unpackers, `MEM_copy`, some shape
+  functions). Such a function still gets C++ that does the same, as a near-match, with a note that the original is
+  assembly; it can't match.
+- No assertions are expected here: those belong to the game's build.

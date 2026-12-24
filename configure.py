@@ -55,7 +55,7 @@ COMMON_INCLUDES = "-Iinclude -Isrc"
 
 # --- Compiler -------------------------------------------------------------------------------------------------
 # Settled on 2026-12-24 by matching util/menu: ee-gcc 2.9-ee-991111 with -O2 -fno-edge-lcm and its own `as`.
-# The evidence is in docs/notes/compiler_versions.md. Libraries may need other flags; none is split yet.
+# The evidence is in docs/notes/compiler_versions.md. EA's libraries: LIBRARY_GROUPS below.
 CC_DIR = f"{TOOLS_DIR}/cc/ee-991111"
 CC_EXE = f"{CC_DIR}/bin/ee-gcc"
 CC_NEEDS_WINE = False
@@ -70,6 +70,17 @@ COMMON_CFLAGS = f"-O2 -fno-edge-lcm {VERSION_DEFINE}"
 COMMON_CXXFLAGS = "-fno-exceptions -fno-rtti"
 COMPILE_C_RULE = f"{CC_EXE} -c {COMMON_INCLUDES} {DRIVER_PATH_FLAG} {COMMON_CFLAGS} $in"
 COMPILE_CXX_RULE = f"{CC_EXE} -xc++ -c {COMMON_INCLUDES} {DRIVER_PATH_FLAG} {COMMON_CFLAGS} {COMMON_CXXFLAGS} $in"
+
+# EA's libraries (measured 2026-12-25, docs/notes/libraries.md): sound and REAL with the game's compiler and plain -O2
+# (the later -fedge-lcm undoes the game's flag), speech with ee-gcc 2.9-ee-990721 and its own `as`. Only the decompiled
+# code (obj/current) is affected.
+LIBRARY_RANGE = (0x125638, 0x144A00)
+SPEECH_PREFIX = "lib/spch/"
+LIBRARY_CFLAGS = "-fedge-lcm"
+SPEECH_DIR = f"{TOOLS_DIR}/cc/ee-990721"
+SPEECH_AS = f"{SPEECH_DIR}/ee/bin/as -O2 -mabi=eabi"
+SPEECH_RULE = (f"{SPEECH_DIR}/bin/ee-gcc -xc++ -c {COMMON_INCLUDES} -B{SPEECH_DIR}/lib/gcc-lib/ee/2.9-ee-990721/ -O2 "
+               f"{VERSION_DEFINE} {COMMON_CXXFLAGS} $in")
 
 WINE = "wine"
 # One wine prefix per checkout (see SSX 3's configure.py): used only if ~/.wine-pool/<dir> exists.
@@ -197,6 +208,7 @@ def build_stuff(linker_entries: List[LinkerEntry], objects_only=False, dual_obje
     ninja.rule("cc_ee_as", description="cc $in", command=f"{COMPILE_C_RULE} $cflags -S -o $out.s && {EE_AS} -o $out $out.s && {strip}")
     ninja.rule("cpp", description="cpp $in", command=f"{COMPILE_CXX_RULE} $cflags -S -o $out.s && {gas} $out.s -o $out && {strip}")
     ninja.rule("cpp_ee_as", description="cpp $in", command=f"{COMPILE_CXX_RULE} $cflags -S -o $out.s && {EE_AS} -o $out $out.s && {strip}")
+    ninja.rule("cpp_speech", description="cpp $in", command=f"{SPEECH_RULE} $cflags -S -o $out.s && {SPEECH_AS} -o $out $out.s && {strip}")
     ninja.rule("ld", description="link $out", command=f"{cross}ld {ld_args}")
     ninja.rule("copy", description="copy $out", command="cp $in $out")
     ninja.rule("elf", description="elf $out", command=f"{cross}objcopy $in $out -O binary")
@@ -250,8 +262,13 @@ def build_stuff(linker_entries: List[LinkerEntry], objects_only=False, dual_obje
         if dual_objects:
             t = build(entry.object_path, entry.src_paths, target_rule, out_dir=f"{BUILD_DIR}obj/target", collect=True)
             if current_rule:
+                cflags = "-DSKIP_ASM"
+                if unit_name(Path(entry.src_paths[0])).startswith(SPEECH_PREFIX):
+                    current_rule = "cpp_speech"
+                elif LIBRARY_RANGE[0] <= (seg.rom_start or 0) < LIBRARY_RANGE[1]:
+                    cflags += " " + LIBRARY_CFLAGS
                 build(entry.object_path, entry.src_paths, current_rule, out_dir=f"{BUILD_DIR}obj/current",
-                      cflags="-DSKIP_ASM")
+                      cflags=cflags)
             if link_too:
                 link_copy(entry, t)
         else:
