@@ -106,7 +106,7 @@ struct tCamLookValues {
 // The second part of a camera's data, at 0x120 of it (unnamed).
 struct tCamLook {
     void func_00163F68(tCamShot* shot, tCamTarget* targets, int arg2, float* arg3, int arg4, int arg5, float arg6);
-    void func_001730C0(float x, float y, float z, float value);
+    void func_00164B00(float x, float y, float z, float value); // SSX Tricky's func_001730C0
     void func_001730D8();
 
     /* 0x00 */ tCamLookValues Unknown00;
