@@ -355,6 +355,8 @@ void cBoarder::func_00104FA8()
 
 INCLUDE_ASM("ai/boarder", func_00105050__8cBoarderiP15tAIUnknownEntry);
 #ifdef SKIP_ASM
+// 84.5%: the stores of the entry's two words and of the entry pointer are in another order, and the loop count is
+// loaded earlier.
 void cBoarder::func_00105050(int index, tAIUnknownEntry* entry)
 {
     tRiderModel* model = reinterpret_cast<tRiderModel*>(&Unknown79C);
@@ -1273,7 +1275,7 @@ void cBoarder::func_00119C90(float first, float second, int third)
 
 INCLUDE_ASM("ai/boarder", func_00107408__8cBoarderffi);
 #ifdef SKIP_ASM
-// Puts the rider at a distance along the course, on the AI path nearest there.
+// 97.6%: the arguments of the call that places the rider are set up in another order.
 void cBoarder::func_00107408(float first, float second, int third)
 {
     t4Vector position;
@@ -2191,7 +2193,7 @@ void cBoarder::func_001099B0(float value)
 
 INCLUDE_ASM("ai/boarder", func_001099F0__8cBoarderbb);
 #ifdef SKIP_ASM
-// The boost: with first, it burns what is left in Unknown1C, in three strengths.
+// 99.7%: the first replay test holds the replay in v0, retail in v1.
 void cBoarder::func_001099F0(bool first, bool second)
 {
     float limit;
@@ -2310,7 +2312,8 @@ void cBoarder::func_00109D28()
 
 INCLUDE_ASM("ai/boarder", func_00109DA8__8cBoarder);
 #ifdef SKIP_ASM
-// Every 18th tick, picks the second animation player's animation from the velocity along the rider's axes.
+// 95.7%: retail keeps the matrix's address in v1 and copies the rows from it; here the row's address is formed
+// separately.
 void cBoarder::func_00109DA8()
 {
     if (!Unknown6CF8 || Unknown428 == 1) {
@@ -2434,7 +2437,7 @@ int cBoarder::func_0010A150()
 
 INCLUDE_ASM("ai/boarder", func_0010A1B8__8cBoarder);
 #ifdef SKIP_ASM
-// 80.1%: the store of the time and the load of the mode are in another order.
+// 82.4%: the store of the time and the load of the mode are in another order.
 void cBoarder::func_0010A1B8()
 {
     if (Unknown418 < 0) {
