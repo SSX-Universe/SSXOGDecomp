@@ -168,6 +168,7 @@ class cGame : private cGameState, public cGameModule {
 public:
     cAIUnknown30* getBroadPhase() { return Unknown30; } // descriptive name
     cGame();
+    int func_00187CE8(); // nonzero while the nodes must not update (the menu system is active, ...)
     virtual ~cGame();
     virtual void Init(); // from the name cGame__Init
     virtual int unknownSlot2();
