@@ -1,0 +1,201 @@
+// From the SSX Tricky decomp (GlitcherOG/SSXTrickyDecomp, commit 14b0829, 2026-12-24), copied so that
+// util/menu compiles. Layouts, offsets and placeholder names (func_<addr>, D_<addr>, tu_<addr>,
+// Unknown<addr>) are Tricky's: only what a matching function of this game uses has been checked here.
+// Descriptive file name (the real one isn't known).
+#ifndef AI_RIDERSCORE_H
+#define AI_RIDERSCORE_H
+
+#include "ai/trickname.h"
+#include "replay/recordheader.h"
+
+class cBoarder;
+class cBxReplayFrame;
+
+// The rider's crowd and score members. They have a header of their own because ai/ai.h is an interface header: the
+// destructors of these two are emitted by the unit that uses them, ai/boarder, after its constructor.
+
+// The prediction of a rider's landing, at 0x57B0 of the rider (its size isn't known, 0x70 bytes reach the next one).
+// SSX 3's name: the members and the calls are the same, but Tricky does its startLaunchIntoAir and simStep in one
+// function, func_00123B10. Base from the size and marker in its first 8 bytes and its replay functions; retail has no
+// type info for this class.
+class cAirPredictor : public cReplayRecordHeader {
+public:
+    cAirPredictor();
+    ~cAirPredictor() {}
+    // Descriptive name. In line in the rider's constructor (__8cBoarder), which stores through a pointer to this
+    // object kept in a register: a direct store to the rider's member doesn't give that.
+    void setRider(cBoarder* rider) { Unknown60 = rider; }
+    // Descriptive name: a copy, as cBxCamera::func_00174010 has in line.
+    t3Vector getUnknown10() const { return asVector3(Unknown10); }
+    // In line in resolve__14cWipeOutMotion, which reaches the two through a pointer to this object, and the members
+    // after them directly.
+    float getUnknown08() const { return Unknown08; }
+    int getUnknown40() const { return Unknown40; }
+    void func_00123AB8();
+    void func_00123B10();
+    void func_00123EC8();
+    void func_00123F00();
+    void func_00123F08(cBxReplayFrame* frame);
+    void func_00123F30(cBxReplayFrame* frame);
+
+    /* 0x08 */ float Unknown08; // the time until he lands; read by the audio (cBXAudio::GetCrowdTrickLevel)
+    /* 0x10 */ t4Vector Unknown10; // where he lands
+    /* 0x20 */ t4Vector Unknown20; // his velocity then; compared with where he faces
+    /* 0x30 */ t4Vector Unknown30; // a direction: the rider's normal is this, tipped up (func_0011DB00)
+    /* 0x40 */ int Unknown40;      // a type
+    /* 0x44 */ float Unknown44; // the audio reads it at the rider's 0x57F4 (func_002174F8)
+    /* 0x48 */ float Unknown48;
+    /* 0x4C */ float Unknown4C; // the audio fades the music over it and Unknown50 (func_0021B828)
+    /* 0x50 */ float Unknown50;
+    /* 0x54 */ char Unknown54[0xC];
+    /* 0x60 */ cBoarder* Unknown60; // the rider
+    /* 0x64 */ char Unknown64[0xC];
+};
+// descriptive name
+struct tRiderScoreEvent {
+    tRiderScoreEvent() { Type = 0; }
+    int getType() const { return Type; } // descriptive name; as a plain member the HUD's two tests of it are merged
+    int getValue() const { return Value; } // descriptive name
+    // Descriptive names. In line in func_00157330, which computes the event's address as for a member's call.
+    float getProgress() const { return Time / Duration; }
+    void set(int type, int value, int arg, float duration)
+    {
+        Type = type;
+        Value = value;
+        Duration = duration;
+        Time = 0.0f;
+        Unknown10 = arg;
+    }
+
+    /* 0x00 */ int Type;
+    /* 0x04 */ int Value; // descriptive name: what the HUD shows, mostly points
+    /* 0x08 */ float Duration; // descriptive names: the HUD shakes by Time / Duration
+    /* 0x0C */ float Time;
+    /* 0x10 */ int Unknown10; // points; they pick the colour the HUD draws a landed score in
+};
+
+// The counts of a rider's run (unnamed): the part at 0x74 of cAIUnknown5820, cleared in one go.
+struct tAIUnknown5894 {
+    /* 0x00 */ int Unknown00; // the total of Angle30
+    /* 0x04 */ int Unknown04; // the total of Angle34
+    /* 0x08 */ int Unknown08;
+    /* 0x0C */ int Unknown0C;
+    /* 0x10 */ int Unknown10;
+    /* 0x14 */ int Unknown14;
+    /* 0x18 */ int Unknown18;
+    /* 0x1C */ int Unknown1C;
+    /* 0x20 */ int AwardPoints;
+    /* 0x24 */ int Awards500;
+    /* 0x28 */ int Awards2000;
+    /* 0x2C */ int Awards5000;
+    /* 0x30 */ int Unknown30;
+    /* 0x34 */ int Unknown34;
+    /* 0x38 */ int Unknown38;
+    /* 0x3C */ int Unknown3C;
+    /* 0x40 */ int Unknown40;
+    /* 0x44 */ int Unknown44;
+    /* 0x48 */ int Unknown48;
+    /* 0x4C */ int Unknown4C;
+    /* 0x50 */ float Unknown50; // seconds
+    /* 0x54 */ float Unknown54;
+    /* 0x58 */ float Unknown58;
+    /* 0x5C */ float Unknown5C; // the longest of the times added to Unknown50
+    /* 0x60 */ float Unknown60;
+    /* 0x64 */ float Unknown64;
+    /* 0x68 */ float Unknown68;
+    /* 0x6C */ float Unknown6C;
+    /* 0x70 */ int Unknown70;
+    /* 0x74 */ tTrickNameDef Unknown74; // the trick Unknown70 was scored by
+    /* 0x7C */ int Unknown7C;
+    /* 0x80 */ int Unknown80;
+    /* 0x84 */ int Unknown84[6]; // tricks by the level of their points (func_0019E7A0)
+    /* 0x9C */ char Unknown9C[0x20];
+};
+
+// Scoring state at rider offset 0x5820. Replay frames store the first 0x24C bytes.
+class cAIUnknown5820 {
+public:
+    cAIUnknown5820();
+    ~cAIUnknown5820() {}
+    float func_00156DE0(int arg);
+    void func_00155CC8();
+    int func_00156968(float seconds);
+    float func_001569B0(int rail, int arg2, int arg3);
+    void func_00157308(int type);
+    bool func_00157C18(const tTrickNameDef* a, const tTrickNameDef* b);
+    void func_00155D98();
+    float func_00155410();
+    int func_00155440();
+    int func_001554C0();
+    char* func_00155538(int* flag);
+    int func_00155588();
+    void func_00155A20();
+    void func_00156E80();
+    float func_00155AA8();
+    void setUnknown24C(cBoarder* rider) { Unknown24C = rider; } // descriptive name
+    float func_00155B10(int points);
+    void func_00155BB8(float arg);
+    void func_00157980(cBxReplayFrame* frame);
+    void func_001579A8(cBxReplayFrame* frame);
+    void func_00155CD0(float arg);
+    void func_00155C60(int flag, float value);
+    void func_00155CA0(int value);
+    void func_00155DC8(float value);
+    void func_00155E00(int angle);
+    void func_00155E68(int angle);
+    void func_00155EE8(int type);
+    void func_00156050(int type);
+    void func_00156148(int type, float value);
+    float func_00156568(int type);
+    float func_00156618(int arg1, int rail, int arg3, int arg4);
+    void func_00156898();
+    int func_00156900(int points);
+    // Descriptive name: the HUD's loops keep the address of the scoring state, as an inline accessor makes them do.
+    const tRiderScoreEvent& getEvent(int index) const { return Events[index]; }
+    int func_001568B0(int count);
+    void func_00157008();
+    int func_00137D50(int angle);
+    void func_00157088(const tTrickNameDef* trick, int arg);
+    int func_00157268(const tTrickNameDef* trick);
+    int func_00157490(tTrickNameDef* trick, int arg2, int type, int arg4);
+    int func_00157C50();
+    const char* func_00157978();
+    void func_001579E0(const tTrickNameDef* trick);
+    void func_001571E0(int type);
+    void func_00157330(int type, int value, int arg, float duration);
+
+    /* 0x000 */ int StateSize;
+    /* 0x004 */ int StateMarker;
+    /* 0x008 */ int Unknown08;
+    /* 0x00C */ bool Unknown0C;
+    /* 0x010 */ int Unknown10;
+    /* 0x014 */ int Unknown14;
+    /* 0x018 */ int Unknown18;
+    /* 0x01C */ int Unknown1C;
+    /* 0x020 */ int Unknown20;
+    /* 0x024 */ float Score;
+    /* 0x028 */ float Multiplier;
+    /* 0x02C */ float Unknown2C;
+    /* 0x030 */ int Angle30;
+    /* 0x034 */ int Angle34;
+    /* 0x038 */ int Unknown38;
+    /* 0x03C */ int Unknown3C;
+    /* 0x040 */ int Unknown40;
+    /* 0x044 */ int Unknown44;
+    /* 0x048 */ int Best48;
+    /* 0x04C */ int Best4C;
+    /* 0x050 */ float Unknown50;
+    /* 0x054 */ float Unknown54;
+    /* 0x058 */ int Unknown58;
+    /* 0x05C */ int Unknown5C;
+    /* 0x060 */ int Unknown60[3];
+    /* 0x06C */ tTrickNameDef Unknown6C; // the last trick named
+    /* 0x074 */ tAIUnknown5894 Unknown74;
+    /* 0x130 */ tTrickNameDef Unknown130[5]; // the last tricks
+    /* 0x158 */ int Unknown158; // the next of them to replace
+    /* 0x15C */ tRiderScoreEvent Events[12];
+    /* 0x24C */ cBoarder* Unknown24C; // the rider
+    /* 0x250 */ char Unknown250[0x70]; // the name of the last trick
+};
+
+#endif /* AI_RIDERSCORE_H */

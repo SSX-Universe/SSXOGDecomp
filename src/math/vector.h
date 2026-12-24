@@ -137,9 +137,11 @@ struct __attribute__((aligned(16))) t4vect {
     // just stored is loaded again for the next assignment (`sq v0, 0x10(a1); lq v1, 0x10(a1); sq v1, 0x0(a1)` in
     // cBoarderSphereTree::GetBoundBox), and the copy takes a scratch register of its own, which plain `Quad = v.Quad`
     // (Tricky's and SSX 3's form) never gives. So it was inline assembly, like the VU0 operators below.
+    // The scratch is one register wide: a 128-bit one gets first pick of the registers inside loops, ahead of the
+    // operators' own scratch registers, and retail's does not (cBoarderSphereTree::IsTriCollision).
     t4vect& operator=(const t4vect& v)
     {
-        int quad; // one register wide: a 128-bit scratch gets first pick of the registers in loops, and retail's does not
+        int quad;
         asm("lq %1, %2\n"
             "sq %1, %0"
             : "=m"(*this), "=&r"(quad)
@@ -155,7 +157,7 @@ struct __attribute__((aligned(16))) t4Vector : t4vect {
     // cBoarderSphereTree::Update's `direction * 70.0f`, where `Quad = v.Quad` takes v0 and gives the bits v1).
     t4Vector(const t4Vector& v)
     {
-        int quad; // one register wide: a 128-bit scratch gets first pick of the registers in loops, and retail's does not
+        int quad;
         asm("lq %1, %2\n"
             "sq %1, %0"
             : "=m"(*this), "=&r"(quad)
@@ -274,11 +276,10 @@ inline t3Vector& t3Vector::operator=(const t4Vector& v)
 }
 
 inline t4Vector operator*(const t4Vector& a, float scale);
-// The vector reversed. Defined before the operator it uses, so GCC keeps a real call to that one: this game has an
-// out-of-line copy of operator*(const t4Vector&, float) in about fifteen units (the first at 0x1110C0), called with
-// -1.0f (cBoarderSphereTree::Is2SidedTriCollision), while `vector * float` and `float * vector` are in line everywhere
-// (in Tricky it is `float * vector` that sits before the operator and makes the calls).
-inline t4Vector operator-(const t4Vector& a) { return a * -1.0f; }
+// Every component times scale. Defined before the operator it uses, so GCC keeps a real call to that one: retail has an
+// out-of-line copy of operator*(const t4Vector&, float) in 34 units (the first at 0x102F50), while `vector * float` itself
+// is inline everywhere.
+inline t4Vector operator*(float scale, const t4Vector& a) { return a * scale; }
 
 // EA's VU0 vector operators, inline asm in the original (the bodies are SSX 3's). Retail writes the result of the
 // compound forms straight back to the left operand and the result of the others to a temporary. SSX 3's have a
@@ -356,9 +357,6 @@ inline t4Vector operator*(const t4Vector& a, float scale)
         : "o"(a), "f"(scale));
     return result;
 }
-
-// Every component times scale.
-inline t4Vector operator*(float scale, const t4Vector& a) { return a * scale; }
 
 inline t4Vector operator/(const t4Vector& a, float divisor)
 {

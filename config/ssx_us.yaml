@@ -66,6 +66,8 @@ segments:
       - [0x1000, asm]
       - [0x23128, cpp, object/counternode]
       - [0x23ca8, asm]
+      - [0x25e00, cpp, object/railmannode]
+      - [0x30290, asm]
       - [0x86ef0, cpp, bx/bxobjnode]
       - [0x87ec8, asm]
       - [0x8ebd0, cpp, util/menu]
@@ -74,6 +76,9 @@ segments:
       - [0xe1468, asm]
       - [0x10bac0, cpp, intersect/riderspheretree]
       - [0x10e720, asm]
+      - [0x1145d0, cpp, util/huffread]
+      - [0x1154f0, cpp, util/huffwrite]
+      - [0x117160, asm]
       - [0x11a1a8, cpp, bx/asyncbigfile]  # descriptive
       - [0x11b270, asm]
 

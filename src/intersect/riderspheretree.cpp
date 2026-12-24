@@ -188,7 +188,7 @@ void func_0020B318(const cBoarderSphereTree* spheres, float& mass, t4Vector& cen
     MEM_fill(inertia, 0, 9 * sizeof(float));
     for (int i = 0; i < spheres->Count; i++) {
         mass += D_002BD400[i];
-        center += D_002BD400[i] * spheres->Spheres[i].Center;
+        center += spheres->Spheres[i].Center * D_002BD400[i];
     }
     center /= mass;
     for (int i = 0; i < spheres->Count; i++) {
@@ -475,7 +475,7 @@ bool cBoarderSphereTree::Is2SidedTriCollision(const t4Vector& a, const t4Vector&
     }
     if (dist < 0.0f) {
         dist = -dist;
-        flipped = -flipped;
+        flipped = -1.0f * flipped;
     }
     t4Vector point = boundCen - flipped * dist;
     if (!SphereTouchesTri(boundCen, radius, a, b, c, point)) {
@@ -519,7 +519,7 @@ bool cBoarderSphereTree::IsBoxCollision(const t3Vector& bMin, const t3Vector& bM
         return false;
     }
     if (sphMask == 0) {
-        overlap = depth * normal;
+        overlap = normal * depth;
         ipos = position;
         return true;
     }
@@ -529,7 +529,7 @@ bool cBoarderSphereTree::IsBoxCollision(const t3Vector& bMin, const t3Vector& bM
             continue;
         }
         if (gIsBoxSphereInt(bMin, bMax, boundCen, boundRad, position, normal, depth) && depth > best) {
-            overlap = depth * normal;
+            overlap = normal * depth;
             ipos = position;
             best = depth;
         }

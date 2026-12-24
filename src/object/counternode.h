@@ -82,11 +82,19 @@ struct tInstanceRecord {
     };
     /* 0xC4 */ tInstanceRecord* UnknownC4;
     /* 0xC8 */ tInstanceRecord* UnknownC8;
-    /* 0xCC */ t3Vector m_fvMin; // the bounding box
-    /* 0xD8 */ t3Vector m_fvMax;
-    /* 0xE4 */ int UnknownE4;
+    // The box is at 0xD0 here (SSX Tricky: 0xCC): object/railmannode's constructors pass it from there.
+    /* 0xCC */ int UnknownCC;
+    /* 0xD0 */ t3Vector m_fvMin; // the bounding box
+    /* 0xDC */ t3Vector m_fvMax;
     /* 0xE8 */ int m_iFlags;
-    /* 0xEC */ char UnknownEC[0x14];
+    // 0xEC to 0xF7 are SSX Tricky's members, not checked in this game.
+    /* 0xEC */ struct tInstanceScripts* UnknownEC;
+    union {
+        /* 0xF0 */ int m_iMaterialBlock; // the block's number until the course is resolved
+        /* 0xF0 */ tMaterialBlockRecord* m_MaterialBlock;
+    };
+    /* 0xF4 */ struct tInstanceAudio* Audio; // descriptive name: the sound code's record (sound/icepick/worldsound.h)
+    /* 0xF8 */ char UnknownF8[8];
     /* 0x100 */ cControllerNode* m_pActiveNode; // the node driving the instance
 
     // Descriptive name: where the transform puts the origin.
