@@ -67,7 +67,9 @@ public:
     {
         int inUse = 0;
         if (BANK_Used(Bank)) {
-            inUse = SNDbankinuse(BANK_Handle(Bank)) == 1;
+            if (SNDbankinuse(BANK_Handle(Bank)) == 1) {
+                inUse = 1;
+            }
         }
         return inUse;
     }

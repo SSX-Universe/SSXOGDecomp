@@ -12,8 +12,8 @@ extern "C" {
 int func_00235B58(const char* name, void* buffer, int size);
 int func_00235E28(int handle);
 }
-void ASYNCFILE_cancel(int handle);
-void ASYNCFILE_release(int handle, void** address, int* size);
+int ASYNCFILE_cancel(int handle);
+int ASYNCFILE_release(int handle, void** out, int* size);
 
 // A block for asynchronous loads, allocated by func_001F34D8 (unnamed).
 extern void* D_002C5BBC;
@@ -36,9 +36,9 @@ cAsyncSys::~cAsyncSys()
 
 INCLUDE_ASM("sound/asyncsys", func_001F34D8__Fi);
 #ifdef SKIP_ASM
-void func_001F34D8(int size)
+void* func_001F34D8(int size)
 {
-    D_002C5BBC = REAL__MEM_alloc("AsyncData", size, 0x10);
+    return D_002C5BBC = REAL__MEM_alloc("AsyncData", size, 0x10);
 }
 #endif
 
@@ -94,7 +94,8 @@ void cAsyncSys::ASYNCSYS_CancelCurrent()
 {
     if (mBusy) {
         ASYNCFILE_cancel(mHandle);
-        BANK_UnLoad(mBankID.Pop());
+        int bankID = mBankID.Pop();
+        BANK_UnLoad(bankID);
         mFilenameIndex.Pop();
         mBufferPtr.Pop();
         mBufferSize.Pop();
@@ -114,7 +115,8 @@ void cAsyncSys::ASYNCSYS_Cancel(int bankID)
         BANK_UnLoad(bankID);
         mBusy = 0;
     }
-    for (int i = mBankID.Used(); i > 0; i--) {
+    int count = mBankID.Used();
+    for (int i = 0; i < count; i++) {
         int id = mBankID.Pop();
         if (id == bankID) {
             mFilenameIndex.Pop();
@@ -139,28 +141,32 @@ INCLUDE_ASM("sound/asyncsys", ASYNCSYS_Update__9cAsyncSys);
 void cAsyncSys::ASYNCSYS_Update()
 {
     if (mBusy) {
-        int status = func_00235E28(mHandle);
-        if (status != 0) {
-            if (status > 0 && status == 1) {
-                void* Address = 0;
-                int Size = 0;
-                ASYNCFILE_release(mHandle, &Address, &Size);
-                D_002C5778->Unknown_2(Address && Size, "Address && Size", "source/sound/newsound/asyncsys.cpp", 158);
-                D_002C5778->Unknown_2(Size <= mBufferSize.Peek(), "Size <= mBufferSize.Peek()",
-                                      "source/sound/newsound/asyncsys.cpp", 159);
-                if (Address && Size) {
-                    ASYNCSYS_OnEndAsyncLoad(mBankID.Pop(), Address, Size);
-                } else {
-                    BANK_UnLoad(mBankID.Pop());
-                }
-                mFilenameIndex.Pop();
-                mBufferPtr.Pop();
-                mBufferSize.Pop();
-                mBusy = 0;
-                ASYNCSYS_StartLoad();
+        switch (func_00235E28(mHandle)) {
+        case 0: // still loading
+            break;
+        case 1: {
+            void* Address = 0;
+            int Size = 0;
+            ASYNCFILE_release(mHandle, &Address, &Size);
+            D_002C5778->Unknown_2(Address && Size, "Address && Size", "source/sound/newsound/asyncsys.cpp", 158);
+            D_002C5778->Unknown_2(Size <= mBufferSize.Peek(), "Size <= mBufferSize.Peek()",
+                                  "source/sound/newsound/asyncsys.cpp", 159);
+            if (Address && Size) {
+                ASYNCSYS_OnEndAsyncLoad(mBankID.Pop(), Address, Size);
             } else {
-                ASYNCSYS_CancelCurrent();
+                BANK_UnLoad(mBankID.Pop());
             }
+            mFilenameIndex.Pop();
+            mBufferPtr.Pop();
+            mBufferSize.Pop();
+            mBusy = 0;
+            ASYNCSYS_StartLoad();
+            break;
+        }
+        case -1: // failed
+        default:
+            ASYNCSYS_CancelCurrent();
+            break;
         }
     }
 }

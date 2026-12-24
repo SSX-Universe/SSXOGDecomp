@@ -106,6 +106,8 @@ INCLUDE_ASM("sound/bankmanager", Unload__13cBankInstance);
 void cBankInstance::Unload()
 {
     switch (mBankStatus) {
+    case EMPTY:
+        break;
     case USED:
         mBankStatus = EMPTY;
         func_00225790(mBankHandle);
@@ -185,12 +187,18 @@ void cBankManager::BANK_UnLoad(int Bank)
 
 INCLUDE_ASM("sound/bankmanager", func_001F4B60__12cBankManager);
 #ifdef SKIP_ASM
+// Whether a bank's checksum is still what it was at load. Descriptive name: an inline of this file (retail has no
+// copy of it; a member of the class would get one from #pragma implementation).
+static inline int BankValid(cBankInstance* bank)
+{
+    return bank->mChecksum == bank->func_001F44F8();
+}
+
 void cBankManager::func_001F4B60()
 {
     for (int i = 0; i < mMaxBanks; i++) {
         if (BANK_InUse(i)) {
-            cBankInstance* bank = &mBank[i];
-            bool bankvalid = bank->mChecksum == bank->func_001F44F8();
+            int bankvalid = BankValid(&mBank[i]);
             if (!bankvalid) {
                 D_002C5778->Unknown_2(bankvalid, "bankvalid", "source/sound/newsound/bankmanager.cpp", 175);
             }

@@ -57,11 +57,13 @@ int cBankSys::SFX_End()
     int inst = mInst;
     // A sound with a radius is started by its monitor instance once the listener is inside it.
     if (OPTS_GetRadius() == 0.0f) {
-        handle = func_00225BB0(BANK_Handle(mBank[inst]), mPatch[inst], OPTS_Current());
+        int bankHandle = BANK_Handle(mBank[inst]);
+        handle = func_00225BB0(bankHandle, mPatch[inst], OPTS_Current());
     }
     cBankMonitorInstance* monitor = BANKMONITOR_Create(handle, baseVol, MONITOR_BANK);
     if (monitor) {
-        monitor->SetBank(BANK_Handle(mBank[inst]), mPatch[inst]);
+        int bankHandle = BANK_Handle(mBank[inst]);
+        monitor->SetBank(bankHandle, mPatch[inst]);
     }
     cDelayOpts* delay = OPTS_GetDelay();
     int delayTime = 0;

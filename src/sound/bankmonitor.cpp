@@ -52,7 +52,10 @@ bool cBankMonitorInstance::DonePlaying()
     case MONITOR_STREAM: {
         SNDREQUESTSTATUS status;
         if (SNDSTRM_requeststatus(mHandle, &status) >= 0) {
-            return status.state == 3;
+            if (status.state == 3) {
+                return true;
+            }
+            return false;
         }
         return true;
     }
@@ -104,7 +107,8 @@ INCLUDE_ASM("sound/bankmonitor", ExpScale__Fiff);
 // Volume at a distance (given squared): a squared fall-off that reaches 0 at vanish.
 int ExpScale(int Vol, float DistSq, float Vanish)
 {
-    float Dist = EA::Math::fSqrt(DistSq) - 0.5f;
+    float Dist = EA::Math::fSqrt(DistSq);
+    Dist -= 0.5f;
     if (Dist < 0.0f) {
         Dist = 0.0f;
     }
@@ -201,23 +205,21 @@ INCLUDE_ASM("sound/bankmonitor", VolUpdate__20cBankMonitorInstancei);
 // Sends the new volume; a volume of -1 stops the sound instead.
 void cBankMonitorInstance::VolUpdate(int Vol)
 {
-    int requested = Vol;
-    Vol = Vol < 128 ? Vol : 127;
-    Vol = Vol > -1 ? Vol : 0;
+    int vol = (Vol <? 127) >? 0;
     switch (mMonitorType) {
     case MONITOR_BANK:
-        Vol = (int)(D_002C5528 * Vol);
-        if (requested == -1) {
+        vol = (int)(D_002C5528 * vol);
+        if (Vol == -1) {
             func_00228918(mHandle);
         } else {
-            func_00228610(mHandle, Vol);
+            func_00228610(mHandle, vol);
         }
         break;
     case MONITOR_STREAM:
-        if (requested == -1) {
+        if (Vol == -1) {
             mStream->Purge();
         } else {
-            mStream->SetBaseVolume(Vol);
+            mStream->SetBaseVolume(vol);
         }
         break;
     }
@@ -409,10 +411,10 @@ cBankMonitorInstance* cBankMonitor::BANKMONITOR_Create(int Handle, int Vol, eMon
     if (index >= 0) {
         instance = &mBankMonitorInstance[index];
         instance->Reset();
-        instance->SetHandle(Handle);
-        instance->SetBaseVol(Vol);
         instance->SetType(Type);
+        instance->SetHandle(Handle);
         instance->SetVolControl(OPTS_GetVolControl());
+        instance->SetBaseVol(Vol);
         instance->SetPosition(static_cast<const t4vect*>(OPTS_GetPos()));
         instance->SetCallback(OPTS_GetCallback());
         instance->SetPtr(OPTS_GetPtr());
@@ -506,9 +508,9 @@ INCLUDE_ASM("sound/bankmonitor", BANKMONITOR_GetHandle__12cBankMonitori);
 cBankMonitorInstance* cBankMonitor::BANKMONITOR_GetHandle(int Handle)
 {
     for (int i = 0; i < 64; i++) {
-        if (!mBankMonitorInstance[i].IsFree() && mBankMonitorInstance[i].mMonitorType == MONITOR_BANK &&
-            mBankMonitorInstance[i].mHandle == Handle) {
-            return &mBankMonitorInstance[i];
+        cBankMonitorInstance* instance = &mBankMonitorInstance[i];
+        if (!instance->IsFree() && instance->mMonitorType == MONITOR_BANK && instance->mHandle == Handle) {
+            return instance;
         }
     }
     return 0;
@@ -532,7 +534,8 @@ int cBankMonitor::BANKMONITOR_Active()
 {
     int count = 0;
     for (int i = 0; i < 64; i++) {
-        if (!mBankMonitorInstance[i].IsFree() && mBankMonitorInstance[i].mActive) {
+        cBankMonitorInstance* instance = &mBankMonitorInstance[i];
+        if (!instance->IsFree() && instance->mActive) {
             count++;
         }
     }
