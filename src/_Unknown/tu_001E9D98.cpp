@@ -604,11 +604,11 @@ void tUnknown1EAC20::func_001EADB0(tUnknown1EAC20* node)
 
 INCLUDE_ASM("_Unknown/tu_001E9D98", func_001EADD0__14tUnknown1EAAF0);
 #ifdef SKIP_ASM
-// 63%: retail builds 0xFFFFFFFF with lui/ori and stores 0x8 last, in the delay slot
+// 80%: retail stores 0x8 last, in the delay slot.
 void tUnknown1EAAF0::func_001EADD0()
 {
     Unknown20 = 0;
-    Unknown18 = -1;
+    *reinterpret_cast<unsigned int*>(&Unknown18) = 0xFFFFFFFF;
     Unknown10 = 1.0f;
     Unknown24 = 0;
     Unknown28 = 0;
