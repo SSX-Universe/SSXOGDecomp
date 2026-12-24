@@ -296,6 +296,13 @@ INCLUDE_ASM("_Unknown/tu_0013E840", _GLOBAL_$I$gainFocus__10cAirMotioni);
 INCLUDE_ASM("_Unknown/tu_0013E840", func_0013F628);
 
 INCLUDE_ASM("_Unknown/tu_0013E840", func_0013F630);
+#ifdef SKIP_ASM
+// A header inline's copy, out of line.
+extern "C" t4Vector func_0013F630(const t4Vector& a, float scale)
+{
+    return a * scale;
+}
+#endif
 
 
 INCLUDE_ASM("_Unknown/tu_0013E840", gainFocus__13cGroundMotioni);

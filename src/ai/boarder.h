@@ -62,6 +62,8 @@ public:
     void func_001125E8();
     void func_00112980();
     void func_001129E8(const t4Vector& axis, float angle);
+    void func_00112BD8(); // not written
+    void func_00113040();
     void func_00115308();
     void func_001148C8(float time, t4Vector& position, t4Vector& velocity); // moves them on by a time
     void placeOnPath(float height);
@@ -99,6 +101,7 @@ public:
     virtual void func_0010DB90(); // slot 0x88: no argument
     virtual void func_0010DB88();
     virtual void func_0010DB80();
+    void func_0010A2C0(float* first, float* second); // not written
     void func_00117180();
     void func_00117190();
     bool func_0010DB30(int type);

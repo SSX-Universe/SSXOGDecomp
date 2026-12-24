@@ -584,3 +584,16 @@ these first when a ported function is a near-match.
 157. **The animation player**: `cUnknown151980` (`_Unknown/tu_001493F0`) and `cAIUnknown46C0` (`src/ai/ai.h`) look like
      one class with its vtable pointer at 0x3D4. `func_001512F0` and `func_001514E0` take only the player.
      `func_0015F700`'s `(int, int)` is doubtful: some callers set one argument.
+
+## Added from the rider's motions and controls, second pass (2026-12-25)
+
+158. **A small function near a unit's tail**: 0x58 bytes is usually the static initialiser of `ui/overlaycolours.h`'s
+     colours, 0xE4 bytes one that also includes `ui/overlaytextcolours.h`. Include the header and name the stub
+     `_GLOBAL_$I$<the unit's first function>`; it matches once that first function has C++.
+159. **Shapes that matched**: out-of-line vector, quaternion and pair copies as small `extern "C"` functions whose body
+     is the inline operation (`multiply(a, b)` of `math/quat.h` for the quaternion product); a clamp as a
+     `static inline` `value < low ? low : (high < value ? high : value)`; `xori` then `beqz` from storing
+     `a != 3 && a != 4` in a `bool` first.
+160. **Members**: ground motion compares the roster's word at 0x28 (which foot is forward) with the rider's
+     `Unknown1B4`; `tAIUnknown24`'s snow damping is at 0x20, not 0x24 as `main/game.h` says. Vtable slot 0x88 is
+     `func_0010DB90()`.

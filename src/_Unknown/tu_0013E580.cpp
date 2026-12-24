@@ -1,17 +1,16 @@
 #include "common.h"
 #ifdef SKIP_ASM
 #include "ai/boarderhandler.h"
-#include "ui/overlaycolours.h"
+#include "ui/overlaytextcolours.h"
 #include "bxassert.h"
 #include "ai/riderplayer.h"
 #endif
 
 INCLUDE_ASM("_Unknown/tu_0013E580", gainFocus__15cWipeOutControli);
 #ifdef SKIP_ASM
-// 91.5%: retail calls the virtual at vtable offset 0x88 (boarder.h has func_0010DB80 at 0x98) with no argument.
 void cWipeOutControl::gainFocus(int previous)
 {
-    func_0010DB80();
+    func_0010DB90();
 }
 #endif
 
@@ -68,4 +67,4 @@ void cWipeOutRecoverControl::loseFocus(int next)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0013E580", func_0013E758);
+INCLUDE_ASM("_Unknown/tu_0013E580", _GLOBAL_$I$gainFocus__15cWipeOutControli);
