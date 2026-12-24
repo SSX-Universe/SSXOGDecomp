@@ -141,10 +141,13 @@ public:
     int AddTexture(const char* data, unsigned int width, unsigned int height, unsigned int mipLevels, int texelFormat,
                    const char* name, const char* clut, int clutFormat, eGMTexLockType lockType);
 
-    /* 0x00 */ int Unknown00;
-    /* 0x04 */ int Unknown04;
-    /* 0x08 */ int Unknown08;
-    /* 0x0C */ char Unknown0C[0x18];
+    // Three texture settings, picked by the first letters of a name (AddTexture): [0] is the one the
+    // course's filter bias goes to.
+    /* 0x00 */ struct tSettings {
+        int Unknown00;
+        int Unknown04;
+        int Unknown08;
+    } Settings[3];
     /* 0x24 */ int NumTextures;
     /* 0x28 */ tPS2TexEntry* Textures; // one entry per texture id, 2000 of them
     /* 0x2C */ int Unknown14;

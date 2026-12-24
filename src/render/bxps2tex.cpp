@@ -14,6 +14,7 @@ extern "C" void func_0023BD40(int count, int* keys, int* temp);
 // The game's printf.
 void func_0018AC08(const char* format, ...);
 extern "C" char* func_0025C0C8(char* dest, const char* src, int count); // strncpy
+extern "C" int func_0025BF10(const char* a, const char* b, int length);             // strncmp
 
 // Descriptive name: the power of two a texture size is, or -1 (only sizes up to 512 are valid).
 static inline int sizeLog2(int size)
@@ -87,68 +88,49 @@ void cPS2TexMan::Purge()
 #endif
 
 INCLUDE_ASM("render/bxps2tex", AddTexture__10cPS2TexManPCcUiUiUiiT1T1i14eGMTexLockType);
-// Not decompiled: SSX Tricky's draft below does not fit this game's arguments.
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// Descriptive name: the power of two a texture size is, or -1 (only sizes up to 512 are valid).
-static inline int sizeLog2(int size)
+#ifdef SKIP_ASM
+static inline bool isMipCount(int count)
 {
-    for (int i = 0, bit = 1; i < 10; i++, bit <<= 1) {
-        if (size == bit) {
-            return i;
-        }
-    }
-    return -1;
+    return count < 3;
 }
 
+// Which of the three settings pairs and which kind of texture a name gets goes by its first letters.
 int cPS2TexMan::AddTexture(const char* data, unsigned int width, unsigned int height, unsigned int mipLevels,
                            int texelFormat, const char* name, const char* clut, int clutFormat, eGMTexLockType lockType)
 {
-    int lcm = 1;
+    ASSERT(mipLevels == 0 || isMipCount(mipLevels));
     int l = 0;
-    eGMTexLockType kind = GM_TEXTYPE_LOCKED8H;
     int k = 0;
-    if (func_0025BF10(name, "wrld", 4) == 0) {
-        kind = GM_TEXTYPE_DYNAMIC;
-        lcm = Unknown00;
-        l = Unknown04;
-        k = Unknown08;
-    } else if (func_0025BF10(name, "plr", 3) == 0) {
+    int lcm = 1;
+    eGMTexLockType kind = GM_TEXTYPE_WINDOW;
+    if (func_0025BF10(name, "bez", 3) == 0 || func_0025BF10(name, "lmap", 4) == 0) {
         kind = GM_TEXTYPE_LOCKED;
-        lcm = Unknown00;
-        l = Unknown04;
-        k = Unknown08;
+        lcm = Settings[2].Unknown00;
+        l = Settings[2].Unknown04;
+        k = Settings[2].Unknown08;
+    } else if (func_0025BF10(name, "obj", 3) == 0) {
+        kind = GM_TEXTYPE_DYNAMIC;
+        lcm = Settings[0].Unknown00;
+        l = Settings[0].Unknown04;
+        k = Settings[0].Unknown08;
+    } else if (func_0025BF10(name, "plr", 3) == 0) {
+        kind = GM_TEXTYPE_LOCKED8H;
+        lcm = Settings[1].Unknown00;
+        l = Settings[1].Unknown04;
+        k = Settings[1].Unknown08;
     }
+    ASSERT(lockType != GM_TEXTYPE_WINDOW);
     if (lockType) {
         NumLockedTextures++;
     }
+    ASSERT(LoadTextures);
     switch (texelFormat) {
-    case 0: {
-        strncpy(LoadTextures[NumLoadTextures].Name, name, 8);
-        LoadTextures[NumLoadTextures].Width = width;
-        LoadTextures[NumLoadTextures].WidthLog2 = sizeLog2(width);
-        LoadTextures[NumLoadTextures].Height = height;
-        LoadTextures[NumLoadTextures].HeightLog2 = sizeLog2(height);
-        int size = width * height * 4;
-        int pages = (size + 0xFF) / 256;
-        LoadTextures[NumLoadTextures].TexelFormat = 0;
-        LoadTextures[NumLoadTextures].Unknown48 = kind;
-        LoadTextures[NumLoadTextures].Unknown4C = lcm;
-        LoadTextures[NumLoadTextures].Unknown50 = l;
-        LoadTextures[NumLoadTextures].Unknown54 = k;
-        LoadTextures[NumLoadTextures].Unknown00 = lockType;
-        LoadTextures[NumLoadTextures].Unknown40 = 0;
-        LoadTextures[NumLoadTextures].Unknown44 = GM_TEXTYPE_WINDOW;
-        LoadTextures[NumLoadTextures].Unknown0C = pages;
-        LoadTextures[NumLoadTextures].Unknown28 = new (name, Unknown18) char[size + 0x7F];
-        LoadTextures[NumLoadTextures].Data = reinterpret_cast<char*>(
-            (reinterpret_cast<unsigned int>(LoadTextures[NumLoadTextures].Unknown28) + 0x7F) & ~0x7F);
-        MEM_copy(LoadTextures[NumLoadTextures].Data, data, size);
-        LoadTextures[NumLoadTextures].Unknown34 = 0;
-        LoadTextures[NumLoadTextures].Palette = 0;
+    case 0:
         break;
-    }
-    case 2: {
-        strncpy(LoadTextures[NumLoadTextures].Name, name, 8);
+    case 2:
+        break;
+    case 1: {
+        func_0025C0C8(LoadTextures[NumLoadTextures].Name, name, 8);
         LoadTextures[NumLoadTextures].Width = width;
         LoadTextures[NumLoadTextures].WidthLog2 = sizeLog2(width);
         LoadTextures[NumLoadTextures].Height = height;
@@ -172,28 +154,53 @@ int cPS2TexMan::AddTexture(const char* data, unsigned int width, unsigned int he
         LoadTextures[NumLoadTextures].Palette = 0;
         break;
     }
+    case 3: {
+        func_0025C0C8(LoadTextures[NumLoadTextures].Name, name, 8);
+        LoadTextures[NumLoadTextures].Width = width;
+        LoadTextures[NumLoadTextures].WidthLog2 = sizeLog2(width);
+        LoadTextures[NumLoadTextures].Height = height;
+        LoadTextures[NumLoadTextures].HeightLog2 = sizeLog2(height);
+        int size = width * height * 4;
+        int pages = (size + 0xFF) / 256;
+        LoadTextures[NumLoadTextures].TexelFormat = 0;
+        LoadTextures[NumLoadTextures].Unknown48 = kind;
+        LoadTextures[NumLoadTextures].Unknown4C = lcm;
+        LoadTextures[NumLoadTextures].Unknown50 = l;
+        LoadTextures[NumLoadTextures].Unknown54 = k;
+        LoadTextures[NumLoadTextures].Unknown00 = lockType;
+        LoadTextures[NumLoadTextures].Unknown40 = 0;
+        LoadTextures[NumLoadTextures].Unknown44 = GM_TEXTYPE_WINDOW;
+        LoadTextures[NumLoadTextures].Unknown0C = pages;
+        LoadTextures[NumLoadTextures].Unknown28 = new (name, Unknown18) char[size + 0x7F];
+        LoadTextures[NumLoadTextures].Data = reinterpret_cast<char*>(
+            (reinterpret_cast<unsigned int>(LoadTextures[NumLoadTextures].Unknown28) + 0x7F) & ~0x7F);
+        MEM_copy(LoadTextures[NumLoadTextures].Data, data, size);
+        LoadTextures[NumLoadTextures].Unknown34 = 0;
+        LoadTextures[NumLoadTextures].Palette = 0;
+        break;
+    }
     case 4:
         if (clutFormat == 1) {
-            strncpy(LoadTextures[NumLoadTextures].Name, name, 8);
-            LoadTextures[NumLoadTextures].Width = width;
-            LoadTextures[NumLoadTextures].WidthLog2 = sizeLog2(width);
-            LoadTextures[NumLoadTextures].Height = height;
-            LoadTextures[NumLoadTextures].HeightLog2 = sizeLog2(height);
-            int size = width * height;
-            int pages = (size + 0xFF) / 256;
-            LoadTextures[NumLoadTextures].TexelFormat = 0x13;
-            LoadTextures[NumLoadTextures].Unknown48 = kind;
-            LoadTextures[NumLoadTextures].Unknown4C = lcm;
-            LoadTextures[NumLoadTextures].Unknown50 = l;
-            LoadTextures[NumLoadTextures].Unknown54 = k;
-            LoadTextures[NumLoadTextures].Unknown00 = lockType;
-            LoadTextures[NumLoadTextures].Unknown40 = 0;
-            LoadTextures[NumLoadTextures].Unknown44 = GM_TEXTYPE_WINDOW;
-                LoadTextures[NumLoadTextures].Unknown0C = pages;
-            LoadTextures[NumLoadTextures].Unknown28 = new (name, Unknown18) char[size + 0x7F];
-            LoadTextures[NumLoadTextures].Data = reinterpret_cast<char*>(
-                (reinterpret_cast<unsigned int>(LoadTextures[NumLoadTextures].Unknown28) + 0x7F) & ~0x7F);
-            MEM_copy(LoadTextures[NumLoadTextures].Data, data, size);
+        func_0025C0C8(LoadTextures[NumLoadTextures].Name, name, 8);
+        LoadTextures[NumLoadTextures].Width = width;
+        LoadTextures[NumLoadTextures].WidthLog2 = sizeLog2(width);
+        LoadTextures[NumLoadTextures].Height = height;
+        LoadTextures[NumLoadTextures].HeightLog2 = sizeLog2(height);
+        int size = width * height;
+        int pages = (size + 0xFF) / 256;
+        LoadTextures[NumLoadTextures].TexelFormat = 0x13;
+        LoadTextures[NumLoadTextures].Unknown48 = kind;
+        LoadTextures[NumLoadTextures].Unknown4C = lcm;
+        LoadTextures[NumLoadTextures].Unknown50 = l;
+        LoadTextures[NumLoadTextures].Unknown54 = k;
+        LoadTextures[NumLoadTextures].Unknown00 = lockType;
+        LoadTextures[NumLoadTextures].Unknown40 = 0;
+        LoadTextures[NumLoadTextures].Unknown44 = GM_TEXTYPE_WINDOW;
+        LoadTextures[NumLoadTextures].Unknown0C = pages;
+        LoadTextures[NumLoadTextures].Unknown28 = new (name, Unknown18) char[size + 0x7F];
+        LoadTextures[NumLoadTextures].Data = reinterpret_cast<char*>(
+            (reinterpret_cast<unsigned int>(LoadTextures[NumLoadTextures].Unknown28) + 0x7F) & ~0x7F);
+        MEM_copy(LoadTextures[NumLoadTextures].Data, data, size);
             LoadTextures[NumLoadTextures].Unknown34 = new (name, Unknown18) char[0x47F];
             LoadTextures[NumLoadTextures].Palette = reinterpret_cast<char*>(
                 (reinterpret_cast<unsigned int>(LoadTextures[NumLoadTextures].Unknown34) + 0x7F) & ~0x7F);
@@ -211,9 +218,7 @@ int cPS2TexMan::AddTexture(const char* data, unsigned int width, unsigned int he
         }
         break;
     }
-    int id = NumLoadTextures;
-    NumLoadTextures = id + 1;
-    return id;
+    return NumLoadTextures++;
 }
 #endif
 
