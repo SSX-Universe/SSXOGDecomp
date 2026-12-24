@@ -20,16 +20,17 @@ enum tIntPrecision {
     kIntPrecision_High = 2,
 };
 
-// A remembered patch for the next intersection test (SSX 3 name; Tricky's has three more members). Size 0x18.
+// A remembered patch for the next intersection test (SSX 3 name; this game's layout, from
+// cWorldIntersectType::IsPatchInt). Size 0x18.
 struct tIntHint {
     void Clear()
     {
         mPatch = 0;
         mU = 0;
         mV = 0;
-        Unknown10 = 0xFFFF;
-        Unknown12 = 0xFFFF;
-        Unknown14 = 0xFFFF;
+        Unknown08 = 0xFFFF;
+        Unknown0A = 0xFFFF;
+        Unknown0C = 0xFFFF;
         mFirstTri = false;
         mPrecision = kIntPrecision_Low;
     }
@@ -37,20 +38,22 @@ struct tIntHint {
     /* 0x00 */ const tPatchRecord* mPatch;
     /* 0x04 */ unsigned short mU;
     /* 0x06 */ unsigned short mV;
-    /* 0x08 */ bool mFirstTri;
-    /* 0x0C */ tIntPrecision mPrecision;
-    /* 0x10 */ unsigned short Unknown10;
-    /* 0x12 */ unsigned short Unknown12;
-    /* 0x14 */ unsigned short Unknown14;
+    /* 0x08 */ unsigned short Unknown08;
+    /* 0x0A */ unsigned short Unknown0A;
+    /* 0x0C */ unsigned short Unknown0C;
+    /* 0x10 */ bool mFirstTri;
+    /* 0x14 */ tIntPrecision mPrecision;
 };
 
-// A polygon collision mesh (SSX 3 name; Tricky's layout: int face indices, no bound boxes). Size 0x14.
+// A polygon collision mesh (SSX 3 name; this game's layout, from cWorldIntersectType::IsMeshInt: int face
+// indices, no bound boxes).
 struct tPolyModelMesh {
     /* 0x00 */ int NumFaces;
     /* 0x04 */ int Unknown04;
-    /* 0x08 */ int (*Face)[3]; // three vertex indices per face
-    /* 0x0C */ t4Vector* Vertex;
-    /* 0x10 */ t4Vector* Normal;
+    /* 0x08 */ int Unknown08;
+    /* 0x0C */ int (*Face)[3]; // three vertex indices per face
+    /* 0x10 */ t4Vector* Vertex;
+    /* 0x14 */ t4Vector* Normal;
 };
 
 // The base of a world object's intersection shape (names from the SSX 3 decomp's PSP build). Size 0x50: the vtable
@@ -72,13 +75,13 @@ public:
     // Intersects the box bMin-bMax (SSX 3 name; Tricky's has the same three outputs as IsSphTreeInt).
     virtual bool IsBoxInt(const t3Vector& bMin, const t3Vector& bMax, t4Vector* point, t4Vector* hitNormal,
                           float* param) const = 0;
-    // Intersects the test with a patch's cached triangles, trying the hint's cell first (SSX 3 name; Tricky's is a
-    // virtual and does not return the (u, v) of the hit).
-    virtual bool IsPatchInt(const tPatchRecord* patch, tAIFwdDiff* diff, t4Vector& point, t4Vector& normal, float& t,
-                            tIntHint* hint);
     // Refines a hit on a patch from its (u, v) (SSX 3 name; Tricky's takes u and v by value).
     virtual void IntersectSubPatch(const tPatchRecord* patch, float u, float v, t4Vector& point, t4Vector& normal,
                                    float& t) const;
+
+    // Intersects the test with a patch's cached triangles, trying the hint's cell first (SSX 3 name). Not virtual
+    // in this game, and it looks the patch's forward differences up itself.
+    bool IsPatchInt(const tPatchRecord* patch, t4Vector& point, t4Vector& normal, float& t, tIntHint* hint);
 
     // True when the shape's box overlaps the box bMin-bMax.
     bool IsInBox(const t3Vector& bMin, const t3Vector& bMax) const

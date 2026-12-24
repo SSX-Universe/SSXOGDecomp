@@ -9,11 +9,14 @@
 
 #include "math/matrix.h"
 
-// A terrain patch (SSX 3 name), from Tricky's intersect/worldline.h: only the member this file uses, the x control
-// row multiplied by the bicubic basis. It moves to that header when intersect/worldline is split.
+// A terrain patch (SSX 3 name), from Tricky's intersect/worldline.h: the x, y, z and w control rows multiplied by the
+// bicubic basis (SSX 3 names), at the same offsets in this game (cWorldLine::IntersectSubPatch).
 struct tPatchRecord {
     /* 0x000 */ char Unknown00[0x50];
     /* 0x050 */ t4Matrix m_fBm0;
+    /* 0x090 */ t4Matrix m_fBm1;
+    /* 0x0D0 */ t4Matrix m_fBm2;
+    /* 0x110 */ t4Matrix m_fBm3;
 };
 
 // One cell of the AI's forward-difference cache (SSX 3 name and layout). Size 0x40.

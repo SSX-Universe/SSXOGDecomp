@@ -1,0 +1,91 @@
+#include "common.h"
+
+INCLUDE_ASM("_Unknown/tu_00221A08", func_00221A08);
+
+INCLUDE_ASM("_Unknown/tu_00221A08", func_00221A30);
+
+INCLUDE_ASM("_Unknown/tu_00221A08", func_00221A60);
+
+INCLUDE_ASM("_Unknown/tu_00221A08", func_00221A78);
+
+INCLUDE_ASM("_Unknown/tu_00221A08", func_00221A98);
+
+INCLUDE_ASM("_Unknown/tu_00221A08", func_00221B28);
+
+INCLUDE_ASM("_Unknown/tu_00221A08", func_00221B88);
+
+INCLUDE_ASM("_Unknown/tu_00221A08", func_00222170);
+
+INCLUDE_ASM("_Unknown/tu_00221A08", func_00222288);
+
+INCLUDE_ASM("_Unknown/tu_00221A08", func_002227F8);
+
+INCLUDE_ASM("_Unknown/tu_00221A08", func_00222970__FP17cObjUnknown346488P15tInstanceRecordi);
+
+INCLUDE_ASM("_Unknown/tu_00221A08", func_002229B8__FP17cObjUnknown346488i);
+
+INCLUDE_ASM("_Unknown/tu_00221A08", func_002229E8);
+
+INCLUDE_ASM("_Unknown/tu_00221A08", func_00222A90);
+
+INCLUDE_ASM("_Unknown/tu_00221A08", func_00222C40);
+
+INCLUDE_ASM("_Unknown/tu_00221A08", func_00222D00);
+
+INCLUDE_ASM("_Unknown/tu_00221A08", func_00222E98);
+
+INCLUDE_ASM("_Unknown/tu_00221A08", func_00223058);
+
+INCLUDE_ASM("_Unknown/tu_00221A08", func_00223258);
+
+INCLUDE_ASM("_Unknown/tu_00221A08", func_00223320);
+
+INCLUDE_ASM("_Unknown/tu_00221A08", func_00223348);
+
+INCLUDE_ASM("_Unknown/tu_00221A08", func_00223350__FP16cAIUnknownRefMani);
+
+INCLUDE_ASM("_Unknown/tu_00221A08", func_00223368__FP16cAIUnknownRefMani);
+
+INCLUDE_ASM("_Unknown/tu_00221A08", func_00223380__FP17cObjUnknown346488PCc);
+
+INCLUDE_ASM("_Unknown/tu_00221A08", func_00223450);
+
+INCLUDE_ASM("_Unknown/tu_00221A08", func_00223530);
+
+INCLUDE_ASM("_Unknown/tu_00221A08", func_002235B8);
+
+INCLUDE_ASM("_Unknown/tu_00221A08", func_002236E8);
+
+INCLUDE_ASM("_Unknown/tu_00221A08", func_00223748);
+
+INCLUDE_ASM("_Unknown/tu_00221A08", func_00223790);
+
+INCLUDE_ASM("_Unknown/tu_00221A08", func_002237F8__FP17cObjUnknown346488G11tInstanceId);
+
+INCLUDE_ASM("_Unknown/tu_00221A08", func_00223870);
+
+INCLUDE_ASM("_Unknown/tu_00221A08", func_002238B8__FP16cAIUnknownRefManPi);
+
+INCLUDE_ASM("_Unknown/tu_00221A08", func_00223900);
+
+INCLUDE_ASM("_Unknown/tu_00221A08", func_00223A18);
+
+INCLUDE_ASM("_Unknown/tu_00221A08", func_00223A28);
+
+INCLUDE_ASM("_Unknown/tu_00221A08", func_00223A88);
+
+INCLUDE_ASM("_Unknown/tu_00221A08", func_00223AA8);
+
+INCLUDE_ASM("_Unknown/tu_00221A08", func_00223AB0);
+
+INCLUDE_ASM("_Unknown/tu_00221A08", func_00223AB8);
+
+INCLUDE_ASM("_Unknown/tu_00221A08", func_00223AD8);
+
+INCLUDE_ASM("_Unknown/tu_00221A08", func_00223AF8);
+
+INCLUDE_ASM("_Unknown/tu_00221A08", func_00223B18);
+
+INCLUDE_ASM("_Unknown/tu_00221A08", func_00223B40);
+
+INCLUDE_ASM("_Unknown/tu_00221A08", func_00223BA8);
