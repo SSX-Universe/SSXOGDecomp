@@ -119,7 +119,7 @@ public:
     void frameSync();
     void purge();
     cReplayFrame* allocReplayFrame();
-    void func_00193D88(cReplayFrame* frame, int ticks, int purge);
+    void func_00193D88(cReplayFrame* frame, int unused, int ticks);
     void func_001957C8();
     void func_00191778(int all);
     void func_00195B78();

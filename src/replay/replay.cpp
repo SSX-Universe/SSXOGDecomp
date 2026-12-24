@@ -47,6 +47,8 @@ static inline int riderCount(cGame* game)
 
 // The buckets a replay frame restores node by node.
 extern const int D_0038AAC0[4];
+void func_00210AB8(cBxReplayFrame* data);
+void func_00210AC8(cBxReplayFrame* data);
 
 void func_0023D5B0(cBxReplayFrame* data);
 void func_0023D5C0(cBxReplayFrame* data);
@@ -161,87 +163,95 @@ void cReplay::func_00193A88()
 #endif
 
 INCLUDE_ASM("replay/replay", purge__7cReplay);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+#ifdef SKIP_ASM
+// 90.6%: the table of the players' records is kept in another register
 // Empties the replay: the players' slots, then the blocks of its frames.
 void cReplay::purge()
 {
-    int i;
-    for (i = 0; i < 4; i++) {
-        cUnknown193118*& record = Unknown392C[i];
+    for (int i = 0; i < 4; i++) {
+        cUnknown193118* record = Unknown392C[i];
         if (record) {
             record->func_00198168();
         }
         for (int j = 0; j < Unknown394C[i]; j++) {
-            Unknown3E68[i][j]->func_00193AD0();
+            Unknown3E68[i][j]->func_001987D0();
         }
         Unknown394C[i] = 0;
     }
-    for (i = 0; i < NoUnknown08; i++) {
-        Unknown3F68[i].purgeBlock();
+    for (cReplayFrame* frame = Unknown00; frame; frame = frame->Next) {
+        frame->clearFrame();
     }
     Unknown00 = 0;
 }
 #endif
 
 INCLUDE_ASM("replay/replay", func_00193C38__7cReplayiii);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-cReplayFrame* cReplay::func_00193C38(int unknown, int ticks, int arg)
+#ifdef SKIP_ASM
+// 95%: register use differs
+// Saves a new frame, after the last or (when asked) in tick order; 0 once the replay has failed.
+cReplayFrame* cReplay::func_00193C38(int insert, int ticks, int arg)
 {
-    cReplayFrame* frame = allocReplayFrame();
-    if (!Unknown08) {
-        Unknown00 = frame;
-    } else {
-        cReplayFrame* p;
-        for (p = Unknown00; p->Next; p = p->Next) {
-            if (ticks < p->Next->Unknown38) {
-                break;
+    if (!ReplayError || arg) {
+        cReplayFrame* frame = allocReplayFrame();
+        if (insert) {
+            ASSERT(Unknown08);
+            cReplayFrame* p;
+            for (p = Unknown00; p->Next; p = p->Next) {
+                if (static_cast<unsigned int>(ticks) < p->Next->Unknown38) {
+                    break;
+                }
             }
+            if (p->Next) {
+                p->Next->Prev = frame;
+            }
+            frame->Next = p->Next;
+            p->Next = frame;
+            frame->Prev = p;
+            if (!frame->Next) {
+                Unknown08 = frame;
+            }
+        } else {
+            if (Unknown08) {
+                Unknown08->Next = frame;
+                frame->Prev = Unknown08;
+            } else {
+                ASSERT(!Unknown00);
+                Unknown00 = frame;
+            }
+            Unknown08 = frame;
         }
-        if (p->Next) {
-            p->Next->Prev = frame;
+        func_00193D88(frame, insert, ticks);
+        if (insert) {
+            frame->Unknown30 = 1;
         }
-        frame->Next = p->Next;
-        p->Next = frame;
-        frame->Prev = p;
+        D_002852F8.getGame()->Unknown30->func_00132490();
+        D_002852F8.getGame()->Unknown30->func_00132A98();
+        return frame;
     }
-    func_00193D88(frame, ticks, arg);
-    D_002852F8.getGame()->Unknown30->func_0014FE18();
+    D_002852F8.getGame()->Unknown30->func_00132490();
     D_002852F8.getGame()->Unknown30->func_00132A98();
-    if (NoUnknown58) {
-        freeReplayFrame(frame);
-        return 0;
-    }
-    if (!frame->Next) {
-        Unknown08 = frame;
-    }
-    return frame;
+    return 0;
 }
 #endif
 
 INCLUDE_ASM("replay/replay", func_00193D88__7cReplayP12cReplayFrameii);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+#ifdef SKIP_ASM
 // Writes the game's state into the frame's block (SSX 3's saveFrame, older layout).
-void cReplay::func_00193D88(cReplayFrame* frame, int ticks, int purge)
+void cReplay::func_00193D88(cReplayFrame* frame, int unused, int ticks)
 {
-    NoUnknown58 = 0;
-    frame->writeRewind();
-    func_0023D5B0(frame);
+    frame->Unknown34 = 1;
+    frame->func_0019A6C0();
+    func_00210AB8(frame);
     frame->Unknown38 = ticks;
     for (int i = 0; i < 4; i++) {
         for (cBxObjNode* node = gBucketMan.first(D_0038AAC0[i]); node; node = gBucketMan.next(node, D_0038AAC0[i])) {
             node->writeToReplayFrame(frame);
         }
     }
-    if (purge) {
-        gBucketMan.purgeBucket(3);
-        gBucketMan.purgeBucket(4);
-    }
     saveBucket(frame, 3);
     saveBucket(frame, 4);
     saveDeadBucket(frame);
-    if (!NoUnknown58) {
-        frame->putFrameBlock(false);
-    }
+    frame->Unknown34 = 0;
 }
 #endif
 
@@ -276,16 +286,15 @@ void cReplay::saveBucket(cBxReplayFrame* data, int bucket)
 #endif
 
 INCLUDE_ASM("replay/replay", restoreFrame__7cReplayP14cBxReplayFrame);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+#ifdef SKIP_ASM
 // Puts the game back to the state the frame's block holds (SSX 3's restoreFrame).
 void cReplay::restoreFrame(cBxReplayFrame* data)
 {
-    data->getFrameBlock(true);
     gBucketMan.purgeBucket(3);
     gBucketMan.purgeBucket(0xD);
     gBucketMan.purgeBucket(4);
-    data->readRewind();
-    func_0023D5C0(data);
+    data->func_0019A6B8();
+    func_00210AC8(data);
     for (int i = 0; i < 4; i++) {
         for (cBxObjNode* node = gBucketMan.first(D_0038AAC0[i]); node; node = gBucketMan.next(node, D_0038AAC0[i])) {
             node->readFromReplayFrame(data);
@@ -414,7 +423,7 @@ void cReplay::restoreObject(cBxReplayFrame* data, int bucket)
 #endif
 
 INCLUDE_ASM("replay/replay", saveDeadBucket__7cReplayP14cBxReplayFrame);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+#ifdef SKIP_ASM
 void cReplay::saveDeadBucket(cBxReplayFrame* data)
 {
     tNumObj numobj;
@@ -426,10 +435,10 @@ void cReplay::saveDeadBucket(cBxReplayFrame* data)
     data->write(reinterpret_cast<const char*>(&numobj), sizeof(numobj));
     if (numobj.Count > 0) {
         for (node = gBucketMan.first(0xD); node; node = gBucketMan.next(node, 0xD)) {
-            // Slot 10 gives the instance a controller node drives.
-            int id = reinterpret_cast<cAIUnknownRefItem*>(static_cast<cBxTypeObjNode*>(node)->func_0017DD98())
-                - D_00346488.Resolver.RefMan.Header->Items;
-            data->write(reinterpret_cast<const char*>(&id), sizeof(id));
+            // Slot 11 gives the instance a controller node drives; its id is at 0xC0.
+            const char* instance =
+                reinterpret_cast<const char*>(static_cast<cBxTypeObjNode*>(node)->func_00186CC0());
+            data->write(instance + 0xC0, 4);
         }
     }
 }
@@ -1144,12 +1153,11 @@ void cReplay::func_00195FF0()
 
 INCLUDE_ASM("replay/replay", addCache__7cReplay);
 #ifdef SKIP_ASM
-// 85.9%: SSX Tricky's source, not yet checked against this game's assembly.
 cReplayCache* cReplay::addCache()
 {
     for (int i = 0; i < 4; i++) {
         if (Caches[i] == 0) {
-            Caches[i] = new ("ReplayCache", 0) cReplayCache;
+            Caches[i] = new ("ReplayCache", 0x08000000) cReplayCache;
             return Caches[i];
         }
     }
@@ -1201,59 +1209,58 @@ void cReplay::func_00196198(cUnknown1956B0* info)
 #endif
 
 INCLUDE_ASM("replay/replay", func_001962B0__7cReplayUii);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// Takes a free slot for the player and puts it in tick order; 0 when the player holds ten already, or one of them
-// is at the tick.
+#ifdef SKIP_ASM
+// 91%: register use differs
+// Takes a free slot for the player and puts it in tick order; 0 when the player holds sixteen already.
 cUnknown193A78* cReplay::func_001962B0(unsigned int tick, int player)
 {
-    if (Unknown394C[player] >= 10) {
+    ASSERT(static_cast<unsigned int>(player) < 4);
+    if (Unknown394C[player] >= 16) {
         return 0;
     }
     for (int i = 0; i < Unknown394C[player]; i++) {
-        if (Unknown3E68[player][i]->Unknown00->Unknown38 == tick) {
-            return 0;
-        }
         if (Unknown3E68[player][i]->Unknown00->Unknown38 >= tick) {
             cUnknown193A78* slot = Unknown3964;
-            Unknown3964 = slot->Unknown14;
-            slot->func_0019A6C0();
-            slot->Unknown18 = player;
+            slot->Unknown10 = player;
+            slot->Unknown04 = 0;
+            Unknown3964 = slot->Unknown0C;
+            slot->Unknown08 = 0.0f;
+            slot->Unknown00 = 0;
+            slot->Unknown0C = 0;
             for (int j = Unknown394C[player] - 1; j >= i; j--) {
                 Unknown3E68[player][j + 1] = Unknown3E68[player][j];
             }
-            Unknown394C[player]++;
             Unknown3E68[player][i] = slot;
+            Unknown394C[player]++;
             return slot;
         }
     }
     cUnknown193A78* slot = Unknown3964;
-    Unknown3964 = slot->Unknown14;
-    slot->func_0019A6C0();
-    slot->Unknown18 = player;
+    slot->Unknown10 = player;
+    slot->Unknown04 = 0;
+    Unknown3964 = slot->Unknown0C;
+    slot->Unknown0C = 0;
     Unknown3E68[player][Unknown394C[player]++] = slot;
+    slot->Unknown08 = 0.0f;
+    slot->Unknown00 = 0;
     return slot;
 }
 #endif
 
 INCLUDE_ASM("replay/replay", func_001963E0__7cReplayiP14cUnknown193A78);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+#ifdef SKIP_ASM
 // Gives a player's slot back to the free ones.
 void cReplay::func_001963E0(int player, cUnknown193A78* slot)
 {
-    if (slot->Unknown00) {
-        slot->Unknown00->Unknown30--;
-        D_002852F8.getGame()->Unknown40->func_00191728(slot->Unknown00);
-    }
-    slot->func_00193AD0();
     for (int i = 0; i < Unknown394C[player]; i++) {
         if (slot == Unknown3E68[player][i]) {
-            slot->Unknown14 = Unknown3964;
+            slot->Unknown0C = Unknown3964;
             Unknown3964 = slot;
             for (int j = i; j < Unknown394C[player] - 1; j++) {
                 Unknown3E68[player][j] = Unknown3E68[player][j + 1];
             }
             Unknown394C[player]--;
-            break;
+            return;
         }
     }
 }
@@ -1392,18 +1399,17 @@ void cReplay::func_00196768()
 
 INCLUDE_ASM("replay/replay", func_001968C0__7cReplay);
 #ifdef SKIP_ASM
-// 77.6%: SSX Tricky's source, not yet checked against this game's assembly.
+// 90%: register use differs
 // Gives up the slot that covers the current tick; whether there was one.
 int cReplay::func_001968C0()
 {
+    ASSERT(static_cast<unsigned int>(Unknown1C) < 4);
     for (int i = 0; i < Unknown394C[Unknown1C]; i++) {
         cUnknown193A78* slot = Unknown3E68[Unknown1C][i];
         int ticks = Unknown2C - slot->Unknown00->Unknown38;
         if (slot->Unknown04 >= ticks) {
-            cUnknown193118*& record = Unknown392C[Unknown1C];
-            if (record) {
-                record->func_00198598(slot);
-            }
+            Unknown392C[Unknown1C]->func_00198598(slot);
+            Unknown3E68[Unknown1C][i]->func_001987D0();
             func_001963E0(Unknown1C, Unknown3E68[Unknown1C][i]);
             return 1;
         }
