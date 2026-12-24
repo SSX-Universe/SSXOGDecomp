@@ -542,17 +542,16 @@ int cBXAudio::GetClosestCamera(t4vect* Pos)
 
 INCLUDE_ASM("sound/bxaudio", GetClosestCamera__8cBXAudioPC8cBoarder);
 #ifdef SKIP_ASM
+// 83%: retail leaves this in $a0 and reads the number of views through $v0
 int cBXAudio::GetClosestCamera(const cBoarder* rider)
 {
-    int view;
     if (rider->Unknown41C == 1) {
-        view = rider->Unknown38;
-    } else if (D_002852F8.Unknown730->Unknown298 == 1) {
-        view = 0;
-    } else {
-        view = GetClosestCamera(const_cast<t4vect*>(static_cast<const t4vect*>(&rider->Unknown140)));
+        return rider->Unknown38;
     }
-    return view;
+    if (D_002852F8.getGame()->Unknown298 != 1) {
+        return GetClosestCamera(const_cast<t4vect*>(static_cast<const t4vect*>(&rider->Unknown140)));
+    }
+    return 0;
 }
 #endif
 
