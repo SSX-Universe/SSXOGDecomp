@@ -77,6 +77,7 @@ struct tBoarderValue {
     }
     tBoarderValue() { func_0010E148(0.0f); }
     void func_0010E148(float value);
+    void func_0011EE18(float value); // the same (ai/boarderrender)
     void clear()
     {
         Z = 0.0f;
@@ -160,8 +161,8 @@ public:
     /* 0x0E8 */ float Unknown164; // checked
     /* 0x0EC */ float Unknown168; // checked
     /* 0x0F0 */ int Unknown16C; // checked
-    /* 0x0F4 */ char UnknownPad0F4[0xC]; // unchecked
-    /* 0x100 */ tquat Unknown170; // unchecked. the rotation
+    /* 0x0F4 */ tquat Unknown170; // the rotation (func_00112980)
+    /* 0x104 */ char UnknownPad104[0xC];
     /* 0x110 */ t4Vector Unknown180; // checked
     /* 0x120 */ t4Vector Unknown190; // checked
     /* 0x130 */ t4Vector Unknown1A0; // checked
@@ -177,7 +178,7 @@ public:
     /* 0x164 */ float Unknown1D4; // unchecked. the flip's
     /* 0x168 */ float Unknown1D8; // checked. how far the rider leans, in radians
     /* 0x16C */ int Unknown1DC; // checked
-    /* 0x170 */ float Unknown1E0; // checked. the direction func_00127918 was given
+    /* 0x170 */ int Unknown1E0; // checked. the direction func_00127918 was given
     /* 0x174 */ int Unknown1E4; // checked
     /* 0x178 */ int Unknown1E8; // checked
     /* 0x17C */ int Unknown1EC; // checked

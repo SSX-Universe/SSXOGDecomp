@@ -4,6 +4,7 @@
 #endif
 #ifdef SKIP_ASM
 #include "ai/computer.h"
+#include "bxassert.h"
 #include "ai/ai.h"
 #include "string.h"
 #include "main/gamedata.h"
@@ -42,7 +43,31 @@ static inline float clamp(float value, float low, float high)
     return value < low ? low : (value > high ? high : value);
 }
 
-extern int D_0032DEA4;
+extern int D_0027BA9C[]; // not small data
+
+// The race that is set up: the part of the game's settings object (D_0027A598) from 0x1278.
+struct tComputerRace {
+    char Unknown000[0x278];
+    int Mode;
+    char Unknown27C[8];
+    int Round; // the heat in the upper half
+    char Unknown288[4];
+    int Difficulty;
+};
+struct tComputerSettingsView {
+    char Unknown0000[0x1278];
+    tComputerRace Race;
+};
+static inline tComputerRace& computerRace(tAIUnknownTable& table)
+{
+    return reinterpret_cast<tComputerSettingsView&>(table).Race;
+}
+
+// The byte of a rider's roster entry that is read here.
+struct tComputerEntry {
+    char Unknown00[0x1C];
+    unsigned char Unknown1C;
+};
 #endif
 
 // ---- from SSX Tricky's src/ai/player.cpp ----
@@ -113,7 +138,7 @@ INCLUDE_ASM("ai/computer", func_0011FEF8__9cComputer);
 // 89.5%: not analysed.
 float cComputer::func_0011FEF8()
 {
-    if (!D_0032DEA4) {
+    if (!D_0027BA9C[0]) {
         return 0.0f;
     }
     if (Unknown86C != 1.0f) {
@@ -186,7 +211,6 @@ void cComputer::func_0011FF48(tComputerInput* input)
 INCLUDE_ASM("ai/computer", func_001200D0__9cComputerP14tComputerInput);
 #ifdef SKIP_ASM
 // 87.1%: not analysed.
-// Leans one way before the start, the other for the second half of the countdown, then away from the last side.
 void cComputer::func_001200D0(tComputerInput* input)
 {
     float left = -D_002852F8.getGame()->Unknown1C->Unknown08;
@@ -219,18 +243,18 @@ void cComputer::func_00120270(tComputerInput* input)
     int count = Unknown57A4->getEventsInRange(Unknown340, Unknown344 + 50.0f, &events, &mask, 0);
     for (int i = 0; i < count; i++) {
         if (events[i]->Type == 14) {
-            if (mask & 0x2000000) {
-                if (~static_cast<t4Vector&>(Unknown150) < Unknown868 - 138.88889f) {
-                    input->Air.Unknown3 = 1;
+            if (mask & 0x4000) {
+                if (Unknown160 < Unknown868 - 138.88889f) {
+                    input->Steer.Unknown3 = 1;
                 }
-                input->Air.Unknown1 = 1;
+                input->Steer.Unknown1 = 1;
             }
             break;
         }
     }
-    input->Air.Unknown17 = static_cast<int>(calcTurn(Unknown360) * 31.0f);
-    input->Air.Unknown5 = static_cast<int>(Unknown888 * 31.0f);
-    input->Air.Unknown11 = static_cast<int>(Unknown88C * 31.0f);
+    input->Steer.Unknown16 = static_cast<int>(calcTurn(Unknown360) * 31.0f);
+    input->Steer.Unknown4 = static_cast<int>(Unknown888 * 31.0f);
+    input->Steer.Unknown10 = static_cast<int>(Unknown88C * 31.0f);
 }
 #endif
 
@@ -249,11 +273,8 @@ void cComputer::func_00120410(tComputerInput* input)
     input->Ground.Unknown0 = func_00121560();
     int value;
     if (func_00120F18(&value)) {
-        if (value) {
-            input->setAttack(3);
-        } else {
-            input->setAttack(1);
-        }
+        input->Attack.Unknown7 = value;
+        input->Attack.Unknown6 = value ^ 1;
     }
     (this->*CurrentHandler)(input);
 }
@@ -333,7 +354,7 @@ int cComputer::func_00120C58()
 
 INCLUDE_ASM("ai/computer", func_00120CF0__9cComputerPfPiT2T2);
 #ifdef SKIP_ASM
-// 98.7%: a float constant load and one alignment nop differ; not analysed further.
+// 98.7%: not analysed.
 bool cComputer::func_00120CF0(float* angle, int* passed, int* left, int* right)
 {
     tPathEventNode** events;
@@ -376,7 +397,6 @@ INCLUDE_ASM("ai/computer", func_00120F18__9cComputerPi);
 INCLUDE_ASM("ai/computer", func_001211A8__9cComputerPi);
 #ifdef SKIP_ASM
 // 72.7%: not analysed.
-// Keeps or picks the rider to go for: the nearest one, with those behind counted as further away.
 bool cComputer::func_001211A8(int* value)
 {
     if (Unknown890 >= 0) {
@@ -411,6 +431,19 @@ bool cComputer::func_001211A8(int* value)
 #endif
 
 INCLUDE_ASM("ai/computer", func_001213F0__9cComputeri);
+#ifdef SKIP_ASM
+bool cComputer::func_001213F0(int index)
+{
+    if (D_0027B810.Mode == 0) {
+        return true;
+    }
+    if (Slots[index].Unknown0C > reinterpret_cast<tComputerEntry*>(Unknown464)->Unknown1C * 0.0f) {
+        Slots[index].Unknown0C = 0;
+        return true;
+    }
+    return false;
+}
+#endif
 
 INCLUDE_ASM("ai/computer", func_00121460__9cComputer);
 #ifdef SKIP_ASM
@@ -538,10 +571,10 @@ void cComputer::func_001219D8(tComputerInput* input)
     } else {
         scale = Unknown86C / 2.211699f;
     }
-    if (~static_cast<t4Vector&>(Unknown150) < 833.3333f) {
+    if (Unknown160 < 833.3333f) {
         scale = 1.0f;
     }
-    input->Air.Unknown11 = static_cast<int>(scale * 31.0f);
+    input->Tuck.Unknown14 = static_cast<int>(scale * 31.0f);
 }
 #endif
 
@@ -556,11 +589,11 @@ void cComputer::func_00121A60(tComputerInput* input)
     } else {
         scale = Unknown86C / 2.211699f;
     }
-    if (~static_cast<t4Vector&>(Unknown150) < 833.3333f) {
+    if (Unknown160 < 833.3333f) {
         scale = 1.0f;
     }
-    input->Air.Unknown11 = static_cast<int>(scale * 31.0f);
-    input->Air.Unknown3 = 1;
+    input->Tuck.Unknown14 = static_cast<int>(scale * 31.0f);
+    input->Tuck.Unknown4 = 1;
 }
 #endif
 
@@ -574,6 +607,7 @@ float cComputer::func_00121AE8()
     if (index < 0) {
         return 1.0f;
     }
+    ASSERT(Unknown104 < Unknown108);
     tAIUnknownSlot* slot = &Slots[index];
     float ahead = -slot->Unknown00 * func_00218328(slot->Unknown04 - Unknown370);
     float speed;
@@ -585,12 +619,13 @@ float cComputer::func_00121AE8()
     } else {
         speed = 1.0f;
     }
-    return clamp(speed, 0.70005476f, 1.5022597f);
+    return clamp(speed, 0.7592164f, 1.1961861f);
 }
 #endif
 
 INCLUDE_ASM("ai/computer", func_00121C00__9cComputer);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+#ifdef SKIP_ASM
+// 95.0%: the closing assertions' compares and the epilogue are arranged differently.
 void cComputer::func_00121C00()
 {
     cGame* game = D_002852F8.getGame();
@@ -598,38 +633,38 @@ void cComputer::func_00121C00()
         int index = Unknown100;
         if (index < 0) {
             Unknown86C = Unknown870;
-        } else if (game->func_001814A8(index)->Unknown110 < Unknown110) {
+        } else if (game->func_00189B78(index)->Unknown110 < Unknown110) {
             Unknown86C = Unknown870;
         } else {
             Unknown86C = Unknown874;
         }
     }
+    ASSERT(Unknown86C > 0.0f);
+    ASSERT(Unknown86C <= 1.0f);
 }
 #endif
 
 INCLUDE_ASM("ai/computer", func_00121CB0__9cComputer);
 #ifdef SKIP_ASM
-// 76.6%: not analysed.
 // The rider's two skill factors for the mode, the round and the difficulty.
 void cComputer::func_00121CB0()
 {
-    tAIUnknownRoster* roster = D_0027A598.getRoster();
-    if (roster->Unknown320 == 4) {
-        int round = roster->Unknown330 & 0xFFFF;
-        unsigned int heat = static_cast<unsigned int>(roster->Unknown330) >> 16;
-        if (round == 0) {
+    tComputerRace& race = computerRace(D_0027A598);
+    if (race.Mode == 4) {
+        int round = race.Round & 0xFFFF;
+        unsigned int heat = static_cast<unsigned int>(race.Round) >> 16;
+        if (round < 4) {
             Unknown874 = 0.40481392f;
             Unknown870 = 0.75485283f;
-        } else if (round == 1) {
+        } else if (round < 6) {
             Unknown874 = 0.7084023f;
             Unknown870 = 0.9092155f;
         } else {
-            Unknown874 = 0.95130837f;
+            Unknown874 = 1.0f;
             Unknown870 = 1.0f;
         }
         float scale = 1.0f;
-        // Retail has all eight cases, with the same value: its jump table has eight equal entries, and with the labels
-        // stacked on one body the compiler makes no table.
+        // Retail's jump table has six equal entries: the cases are written out.
         switch (heat) {
         case 0:
             scale = 1.0f;
@@ -649,24 +684,18 @@ void cComputer::func_00121CB0()
         case 5:
             scale = 1.0f;
             break;
-        case 6:
-            scale = 1.0f;
-            break;
-        case 7:
-            scale = 1.0f;
-            break;
         }
         Unknown874 *= scale;
         Unknown870 *= scale;
-    } else if (roster->Unknown320 == 2) {
-        if (roster->Unknown338 == 0) {
+    } else if (race.Mode == 2) {
+        if (race.Difficulty == 0) {
             Unknown874 = 0.27413622f;
             Unknown870 = 0.6069216f;
-        } else if (roster->Unknown338 == 1) {
-            Unknown874 = 0.65664715f;
-            Unknown870 = 0.87232536f;
+        } else if (race.Difficulty == 1) {
+            Unknown874 = 0.60664713f;
+            Unknown870 = 0.8423254f;
         } else {
-            Unknown874 = 0.94908917f;
+            Unknown874 = 1.0f;
             Unknown870 = 1.0f;
         }
     } else {
@@ -679,6 +708,8 @@ void cComputer::func_00121CB0()
     if (Unknown870 > 1.0f) {
         Unknown870 = 1.0f;
     }
+    ASSERT(Unknown874 > 0.0f);
+    ASSERT(Unknown870 > 0.0f);
 }
 #endif
 
@@ -696,7 +727,7 @@ void cComputer::writeToReplayFrame(cBxReplayFrame* data)
 
 INCLUDE_ASM("ai/computer", readFromReplayFrame__9cComputerP14cBxReplayFrame);
 #ifdef SKIP_ASM
-// 91.0%: not analysed.
+// 91.0%: this and the frame are in each other's saved registers.
 void cComputer::readFromReplayFrame(cBxReplayFrame* data)
 {
     cBoarderHandler::readFromReplayFrame(data);
@@ -765,3 +796,16 @@ void func_001220B8()
 #endif
 
 INCLUDE_ASM("ai/computer", func_001220C0);
+#ifdef SKIP_ASM
+// The unit's copy of operator delete.
+void func_001220C0(void* block)
+{
+    if (isInPool(&D_00298590, block)) {
+        func_002108C0(&D_00298590, block);
+    } else if (isInPool(&D_0028AC20, block)) {
+        func_002108C0(&D_0028AC20, block);
+    } else {
+        REAL__MEM_free(block);
+    }
+}
+#endif

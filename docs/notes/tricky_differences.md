@@ -560,8 +560,18 @@ these first when a ported function is a near-match.
 150. **The rider's commands** (`src/ai/boardercmd.h`): cruise has 8 flag bits before the sticks, prewind three sticks
      from bit 4, wipe-out two sticks from bit 1. The controls read a single bit with an arithmetic shift,
      `(*(const int*)cmd >> n) & 1`, not an unsigned bitfield. `tBoarderValue::update` has `ASSERT(Y >= 0.0f)`.
-151. **Still to correct**: virtual calls at vtable offsets 0x78 and 0x88 pass no argument (`boarder.h` declares some);
-     the rider word at 0x170 is an int or enum; the roster entry has a word at 0x28 (which foot is forward) where
-     `gamedata.h` has `Unknown20[2]`; `riderscore.h` needs this game's `cAIUnknown5820`, now declared inside
-     `_Unknown/tu_001367F8.cpp`; `src/main/lessonman.h` is Tricky's layout. The functions at 0x1110F0-0x112008 are
-     `cBoarder` members.
+151. **Still to correct**: the roster entry has a word at 0x28 (which foot is forward) where `gamedata.h` has
+     `Unknown20[2]`; `riderscore.h` needs this game's `cAIUnknown5820`, now declared inside
+     `_Unknown/tu_001367F8.cpp`; `src/main/lessonman.h` is Tricky's layout.
+
+## Added from ai/ai and the rest of the rider (2026-12-25)
+
+152. **`cAI`** (`src/ai/ai.h`, `aimanager.h`, `aistatehandler.h`: this game's layout) has no lesson-selection state, so
+     its states run 1 to 10; the handlers are at 0x2C-0x63 and the race state at 0x24. 0x101388 is
+     `writeToReplayFrame` and 0x1013B8 `readFromReplayFrame`. Two "functions" at 0x101174 and 0x101184 were
+     jump-table targets inside `func_00101138`.
+153. **Rider members identified, not retyped**: 0x6CC is the model object (`tUnknown1EE3E8`, up to 0x6CF4), 0x6CFC a
+     `tUnknown1EB0C0`, 0x8370 the scoring state made by `func_001369E0`. The state's rotation is at 0xF4 and the word
+     at 0x170 is an `int`. Vtable slots 0x78 and 0x88 take no argument.
+154. **To check in `src/input/input.h`**: the controller the AI allocates is 0x200 bytes with its vtable pointer at
+     0x1FC, but `cInput` compiles to 0x2C8. The settings' riders are 0x68 bytes each with the pad number at 0x54.

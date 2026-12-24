@@ -57,8 +57,6 @@ void func_0012F628(void* object);
 void func_0014C020(void* player, float value);
 void func_0014C0F0(void* player);
 int func_0015DA60(void* camera);
-void func_001014F0(cAI& ai, int arg);
-void func_001011D8(cAI& ai, int arg);
 void func_0015F258(void* camera);
 }
 int func_0019A998(int id);
@@ -1499,11 +1497,11 @@ INCLUDE_ASM("_Unknown/tu_0012F290", OnUpdate__18cLoadLessonHandlerR3cAI);
 #ifdef SKIP_ASM
 void cLoadLessonHandler::OnUpdate(cAI& ai)
 {
-    func_001014F0(ai, 0);
+    ai.func_001014F0(0);
     if (*reinterpret_cast<int*>(reinterpret_cast<char*>(&ai) + 0x438) == 0) {
         D_002852F8.getGame()->LessonMan->func_00130DB8();
         D_002852F8.getGame()->LessonMan->func_0012FF48(2);
-        func_001011D8(ai, 7);
+        ai.forceAIState(static_cast<tAIState>(7));
     }
 }
 #endif

@@ -264,7 +264,7 @@ INCLUDE_ASM("_Unknown/tu_0018BFE0", onCommand__16cGameOptionsMenuP9cMenuItemi);
 tMIR cGameOptionsMenu::onCommand(cMenuItem* item, int command)
 {
     if (item->ID == 2) {
-        D_002852F8.getGame()->Unknown1C->func_00111738(EndRank - 1);
+        D_002852F8.getGame()->Unknown1C->func_00100DB0(EndRank - 1);
         return MIR_ExitMenu;
     }
     return MIR_Null;

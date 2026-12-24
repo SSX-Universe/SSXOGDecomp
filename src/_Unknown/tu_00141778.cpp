@@ -719,7 +719,7 @@ INCLUDE_ASM("_Unknown/tu_00141778", gainFocus__21cWipeOutRecoverMotioni);
 #ifdef SKIP_ASM
 void cWipeOutRecoverMotion::gainFocus(int previous)
 {
-    func_001125E8(this);
+    func_001125E8();
     cWipeOutRecoverMotionState::Unknown08 = 0;
 }
 #endif
@@ -728,7 +728,7 @@ INCLUDE_ASM("_Unknown/tu_00141778", loseFocus__21cWipeOutRecoverMotioni);
 #ifdef SKIP_ASM
 void cWipeOutRecoverMotion::loseFocus(int next)
 {
-    func_001125E8(this);
+    func_001125E8();
     cWipeOutRecoverMotionState::Unknown08 = 0;
 }
 #endif

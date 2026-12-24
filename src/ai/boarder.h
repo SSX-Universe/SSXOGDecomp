@@ -37,6 +37,35 @@ struct tAIUnknown5760 {
 
 class cBoarder : public cBoarderCache, public cBoarderState {
 public:
+    void func_00104FA8();
+    void func_00105050(int index, class tAIUnknownEntry* entry);
+    void func_00107BC8(int arg);
+    void func_00107DB8();
+    void func_001071F0(float height); // back to the AI path
+    // The functions of the units at 0x1100D8-0x115308.
+    void func_001100D8(const t4Vector& direction);
+    void func_00110E58();
+    void func_00110EA8(const t4Vector& offset);
+    void func_001110F0(float turn);
+    void func_001111F0(float turn);
+    void func_00111248(float first, float second);
+    void func_001112F8(float value);
+    void func_00111360(float value);
+    void func_00111500();
+    void func_00111AF8(int first, int second);
+    void func_00111C18();
+    void func_00111D30();
+    void func_00111E20();
+    void func_00111E98();
+    void func_00111F98();
+    void func_00112008(float value);
+    void func_001125E8();
+    void func_00112980();
+    void func_001129E8(const t4Vector& axis, float angle);
+    void func_00115308();
+    void func_001148C8(float time, t4Vector& position, t4Vector& velocity); // moves them on by a time
+    void placeOnPath(float height);
+    void func_0010A088(const struct tRiderFrame* frame);
     // Descriptive name: the point a distance ahead of the rider, the way he moves. In line in functions 0x118610 and 0x118830:
     // written in place, they drop to 83.9% and 97.6%.
     t4Vector getAhead(float distance) const { return Unknown140 + distance * !Unknown150; }
@@ -65,9 +94,9 @@ public:
     virtual void func_00107A40(const t4Vector& position, const t4Vector& a, const t4Vector& b);
     virtual void func_00107A50(float value);
     virtual float func_0010DC30();
-    virtual void func_0010DBA0(int value);
+    virtual void func_0010DBA0(); // slot 0x78: no argument
     virtual void func_0010DB98(float value);
-    virtual void func_0010DB90(float value);
+    virtual void func_0010DB90(); // slot 0x88: no argument
     virtual void func_0010DB88();
     virtual void func_0010DB80();
     void func_00117180();
@@ -122,7 +151,6 @@ public:
     int func_00122D38();
     void func_00122D40(int value);
     void func_0010DB88(int value);
-    int func_0010DB90();
     int func_0010DC20();
     void func_0010DC28(int value);
     int func_0010DC40();

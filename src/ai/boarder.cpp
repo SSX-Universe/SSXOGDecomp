@@ -37,7 +37,8 @@ extern cPathSys D_0028ACF8;
 
 // The part of the game's settings object (D_0027A598 + 0x1278, D_0027B810 by its own symbol) that the mode is in.
 struct tBoarderSettings {
-    /* 0x000 */ char Unknown000[0x278];
+    /* 0x000 */ char Unknown000[0x274];
+    /* 0x274 */ int Track;
     /* 0x278 */ int Mode;
 };
 extern tBoarderSettings D_0027B810;
@@ -108,6 +109,131 @@ struct tUnknown1EE3E8 {
     void func_001EE6C0(char* name);
     void func_001EE430();
 };
+
+#include "render/unknown295e90.h"
+
+// The animation player the rider holds (0x6CF4, 0x6CF8), only as far as the rider uses it: its second virtual.
+class cRiderAnimPlayer {
+public:
+    char Unknown000[0x3D4];
+    virtual void func_1();
+    virtual void func_2();
+};
+
+// The rider's model object at 0x6CC (tUnknown1EE3E8 of _Unknown/tu_001EC068), only what is used here: its first
+// word and its parts, which take the rider's index.
+struct tRiderModelPartBase {
+    int Unknown0;
+    virtual void func_1();
+    virtual void func_2(int index);
+};
+struct tRiderModelPart : public tRiderModelPartBase {
+    char Unknown8[0xC];
+};
+struct tRiderModel {
+    int Index;
+    char Unknown0004[0x6584 - 4];
+    tRiderModelPart* Parts;
+    char Unknown6588[0x6610 - 0x6588];
+    int Count;
+};
+
+// The members of a roster entry that are read here.
+struct tRiderEntryView {
+    char Unknown00[0x1B];
+    unsigned char Unknown1B;
+    char Unknown1C[0x28 - 0x1C];
+    int Unknown28;
+    int Unknown2C;
+};
+
+// The race that is set up: the part of the game's settings object (D_0027A598) from 0x1278.
+struct tRiderRace {
+    int Count;
+    char Unknown004[0x274];
+    int Mode;
+};
+struct tRiderSettingsView {
+    char Unknown0000[0x1278];
+    tRiderRace Race;
+};
+static inline tRiderRace& riderRace(tBoarderTable& table) { return reinterpret_cast<tRiderSettingsView&>(table).Race; }
+
+// A row of a matrix copied component by component (descriptive name).
+static inline t4Vector axisOf(const t4Matrix& matrix, int row)
+{
+    return t4Vector(matrix.Rows[row].Vector.X, matrix.Rows[row].Vector.Y, matrix.Rows[row].Vector.Z,
+                    matrix.Rows[row].Vector.W);
+}
+
+// Unnamed functions this file calls; the anim player ones take the player alone.
+extern "C" {
+void func_00130E40(cLessonMan* man, int arg);
+void func_00151390(void* player);
+void func_00151438(void* player);
+void func_00151588(void* player);
+void func_00151630(void* player);
+void func_001516D8(void* player);
+void func_00151780(void* player);
+void func_00151828(void* player);
+}
+void func_001512F0(void* player);
+void func_001514E0(void* player);
+
+// The replay, through an inline that asserts the game after the load.
+static inline cReplay* getRiderReplay()
+{
+    cGame* game = D_002852F8.getGame();
+    cReplay* replay = game->Unknown40;
+    ASSERT(game != 0);
+    return replay;
+}
+
+// The members of the handler's reset-wait control (at 0x850) that the rider sets.
+struct tRiderResetWait {
+    char Unknown00[0xC];
+    float Unknown0C;
+    float Unknown10;
+};
+
+// What the rider passes to its handler for the rail (func_0010A088), kept at the handler's 0x510.
+struct tRiderFrame {
+    t4vect Rows[3];
+    float Unknown30;
+};
+
+// Four small getters of an unnamed class (slots of the vtables at 0x2A86C8 and 0x2A86F0).
+class cUnknown10DE38 {
+public:
+    int func_0010DE38();
+    int* func_0010DE40();
+    int* func_0010DE48();
+    int* func_0010DE50();
+
+    char Unknown000[0x45C];
+    int Unknown45C;
+    int Unknown460;
+};
+
+// A record the animation code resets (func_0010E0F8).
+struct tUnknown10E0F8 {
+    void func_0010E0F8();
+
+    char Unknown00[8];
+    int Unknown08;
+    int Unknown0C;
+    float Unknown10;
+    unsigned int Unknown14;
+    int Unknown18;
+    char Unknown1C[4];
+    char Unknown20[1];
+};
+struct tUnknown1EAC20 {
+    void func_001EACF8();
+};
+extern "C" void func_0015F258(cBxCamera* camera);
+struct tPatchRecord;
+tPatchRecord* func_00223790(cObjUnknown346488* table, int section, int node, int patch);
 extern int D_0027E248[][3][15];
 unsigned int func_002109E0();
 extern "C" {
@@ -204,9 +330,43 @@ void cBoarder::func_00116A88(int flag)
 #endif
 #endif
 
-INCLUDE_ASM("ai/boarder", func_00104FA8);
+INCLUDE_ASM("ai/boarder", func_00104FA8__8cBoarder);
+#ifdef SKIP_ASM
+void cBoarder::func_00104FA8()
+{
+    while (!D_002852F8.Unknown6F4 && !D_002913B0.func_001C3A58()) {
+    }
+    reinterpret_cast<tUnknown1EE3E8*>(&Unknown79C)->func_001EE430();
+    if (Unknown6CF4) {
+        static_cast<cRiderAnimPlayer*>(Unknown6CF4)->func_2();
+        Unknown6CF4 = 0;
+    }
+    if (Unknown6CF8) {
+        static_cast<cRiderAnimPlayer*>(Unknown6CF8)->func_2();
+        Unknown6CF8 = 0;
+    }
+}
+#endif
 
-INCLUDE_ASM("ai/boarder", func_00105050);
+INCLUDE_ASM("ai/boarder", func_00105050__8cBoarderiP15tAIUnknownEntry);
+#ifdef SKIP_ASM
+// 84.5%: the stores of the entry's two words and of the entry pointer are in another order, and the loop count is
+// loaded earlier.
+void cBoarder::func_00105050(int index, tAIUnknownEntry* entry)
+{
+    tRiderModel* model = reinterpret_cast<tRiderModel*>(&Unknown79C);
+    model->Index = index;
+    Unknown460 = index;
+    Unknown464 = entry;
+    int first = reinterpret_cast<tRiderEntryView*>(entry)->Unknown28;
+    int second = reinterpret_cast<tRiderEntryView*>(entry)->Unknown2C;
+    Unknown420 = second;
+    Unknown1B8 = first;
+    for (int i = 0; i < model->Count; i++) {
+        model->Parts[i].func_2(index);
+    }
+}
+#endif
 
 INCLUDE_ASM("ai/boarder", func_001050F0__8cBoarder);
 #if 0 // SSX Tricky's source: does not compile against this game's headers yet
@@ -665,30 +825,30 @@ void cBoarder::func_001065A8()
 #endif
 
 INCLUDE_ASM("ai/boarder", func_001067A8__8cBoarder);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+#ifdef SKIP_ASM
+// Follows the event path: how far the rider is from its end, the events passed, and whether another path fits.
 void cBoarder::func_001067A8()
 {
-    t4Vector nearest(0.0f, 0.0f, 0.0f, 1.0f);
+    t4Vector nearest;
     float distance;
-    float along = Unknown57A0->func_00197478(Unknown140, &nearest, &distance, &Unknown3B0);
+    int count = 0;
+    float along = Unknown57A0->func_0019B848(Unknown140, &nearest, &distance, &Unknown3B0);
     Unknown374 = Unknown57A0->Unknown38 - along;
     if (Unknown114 > 0) {
-        cEventPath* path = D_00337FB8.func_00197EF0();
+        cEventPath* path = D_0028ACF8.func_0019C4D0();
         if (Unknown374 - Unknown378 > path->Unknown38 * 0.5f) {
             Unknown378 = Unknown374;
         }
     }
     tPathEventNode** events;
-    int count;
     if (Unknown374 < Unknown378) {
         count = Unknown57A0->getEventsInRange(Unknown378, Unknown374, &events, &Unknown388, 0);
+        ASSERT(count < 50);
         Unknown378 = Unknown374;
-    } else {
-        count = Unknown57A0->getEventsInRange(Unknown378, Unknown378, &events, &Unknown388, 0);
     }
     if (Unknown418 < 0) {
         cEventPath* previous = Unknown57A0;
-        if (distance > 500.0f && D_00337C58->Unknown730->Unknown1C->Tick % 60 == 0) {
+        if (distance > 500.0f && D_002852F8.getGame()->Unknown1C->Tick % 60 == 0) {
             func_00106A60(0);
         } else if (Unknown57A0->getLength() - 200.0f < along) {
             func_00106A60(1);
@@ -698,48 +858,38 @@ void cBoarder::func_001067A8()
         if (Unknown57A0 != previous) {
             Unknown388 = 0;
             Unknown3B0.Unknown14 = -1;
-            along = Unknown57A0->func_00197478(Unknown140, &nearest, &distance, &Unknown3B0);
+            along = Unknown57A0->func_0019B848(Unknown140, &nearest, &distance, &Unknown3B0);
             Unknown374 = Unknown57A0->Unknown38 - along;
             if (Unknown374 < Unknown378) {
                 count += Unknown57A0->getEventsInRange(Unknown378, Unknown374, &events, &Unknown388, count);
+                ASSERT(count < 50);
                 Unknown378 = Unknown374;
             }
         }
     }
-    int found = 0;
-    int i;
-    for (i = 0; i < count; i++) {
-        found |= 1 << events[i]->Type;
+    for (int i = 0; i < count; i++) {
         func_00107798(events[i]);
-    }
-    for (i = 0; i < 32; i++) {
-        if (((~found & Unknown384) >> i) & 1) {
-            tPathEventNode event;
-            event.Type = static_cast<tPathEventType>(i);
-            event.Arg = 0;
-            func_00107798(&event);
-        }
     }
 }
 #endif
 
 INCLUDE_ASM("ai/boarder", func_00106A60__8cBoarderi);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+#ifdef SKIP_ASM
 // Picks the event path that fits where the rider is and where he is heading. With leave set, he must change paths.
 void cBoarder::func_00106A60(int leave)
 {
-    t4Vector position = getAhead(800.0f);
+    t4Vector position = Unknown140 + 800.0f * !Unknown150;
     cEventPath* paths[3];
     t4Vector nearest;
     float distance;
     float best = 1e37f;
     cEventPath* found = Unknown57A0;
-    int count = D_00337FB8.func_00198110(position, paths, 3);
+    int count = D_0028ACF8.func_0019C680(position, paths, 3);
     for (int i = 0; i < count; i++) {
         if (leave && paths[i] == Unknown57A0) {
             continue;
         }
-        float along = paths[i]->func_00197250(position, &nearest, &distance);
+        float along = paths[i]->func_0019B688(position, &nearest, &distance);
         if (paths[i] == Unknown57A0 && fabsf(paths[i]->Unknown38 - Unknown374 - along) > 1600.0f) {
             Unknown3B0.Unknown14 = -1;
         }
@@ -756,12 +906,12 @@ void cBoarder::func_00106A60(int leave)
 #endif
 
 INCLUDE_ASM("ai/boarder", func_00106CA0__8cBoarderi);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+#ifdef SKIP_ASM
 // Picks the AI path that fits where the rider is and where he is heading. With leave set, he must change paths. A computer
-// rider also looks at the paths' attributes: he wants 0, 50 or 100, by the race and how he is doing.
+// rider also looks at the paths' first data word: he wants 0, 50 or 100, by the race and how he is doing.
 void cBoarder::func_00106CA0(int leave)
 {
-    t4Vector position = getAhead(800.0f);
+    t4Vector position = Unknown140 + 800.0f * !Unknown150;
     cAIPath* paths[6];
     t4Vector nearest;
     float distance;
@@ -789,17 +939,17 @@ void cBoarder::func_00106CA0(int leave)
             }
         }
         float skill = func_0010DC30();
-        unsigned int chance = func_0023D4D8() % 100;
+        unsigned int chance = func_002109E0() % 100;
         if (chance > static_cast<unsigned int>(skill * 100.0f)) {
             wanted = 50;
         }
     }
-    int count = D_00337FB8.func_00197F28(position, paths, 6, 0);
+    int count = D_0028ACF8.func_0019C4F0(position, paths, 6);
     for (int i = 0; i < count; i++) {
         if (paths[i] == Unknown57A4 && leave) {
             continue;
         }
-        float along = paths[i]->func_00197250(position, &nearest, &distance);
+        float along = paths[i]->func_0019B688(position, &nearest, &distance);
         if (along > paths[i]->getLength() - 200.0f) {
             continue;
         }
@@ -807,11 +957,12 @@ void cBoarder::func_00106CA0(int leave)
         t4Vector away = Unknown140 - nearest;
         float total = away * away + ahead * ahead;
         if (Unknown41C == 0) {
-            int difference = paths[i]->PathAttributes - wanted;
+            int difference = paths[i]->Unknown38 - wanted;
             if (difference < 0) {
                 difference = -difference;
             }
-            total -= (100 - difference) * 23187.357f;
+            difference = 100 - difference;
+            total -= difference * 23187.357f;
         }
         if (total < best) {
             found = paths[i];
@@ -822,9 +973,9 @@ void cBoarder::func_00106CA0(int leave)
         }
     }
     if (found) {
-        Unknown57A4 = found;
         Unknown390.Unknown14 = -1;
-        Unknown344 = found->func_00197478(Unknown140, &Unknown350, &Unknown348, &Unknown390);
+        Unknown57A4 = found;
+        Unknown344 = found->func_0019B848(Unknown140, &Unknown350, &Unknown348, &Unknown390);
         Unknown360 = Unknown57A4->getPathPos(Unknown344 + 800.0f, 0);
         Unknown340 = Unknown344;
     }
@@ -880,57 +1031,29 @@ void cBoarder::func_00118C08(float ahead)
 #endif
 
 INCLUDE_ASM("ai/boarder", func_00107070__8cBoarderf);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// 99.28%, see doc/problematic_functions.md
-// Puts the rider back on his path, near the others when he is far behind.
+#ifdef SKIP_ASM
+// Puts the rider back on his path: with no other mode and others in the race, near them.
 void cBoarder::func_00107070(float time)
 {
-    if (Unknown418 >= 0 || !func_00196858(Unknown57A4, Unknown344)) {
+    if (Unknown418 >= 0 || !Unknown57A4->func_0019C170(Unknown344)) {
+        return;
+    }
+    tRiderRace& race = riderRace(D_0027A598);
+    if (race.Mode == 0 && race.Count >= 2) {
+        float sum = -Unknown374;
+        for (int i = 0; i < race.Count; i++) {
+            sum += D_002852F8.getGame()->func_00189B78(i)->Unknown374;
+        }
+        func_00107348(sum / (race.Count - 1), time);
         return;
     }
     if (Unknown41C == 1) {
-        D_00343050->func_00218EB0(this);
+        D_002C56E8->func_00200CA0();
     }
-    tAIUnknownRoster* roster = D_0027A598.getRoster();
-    if (roster->Unknown320 == 0) {
-        if (D_0027A598.Roster.Count >= 2) {
-            float sum = -Unknown374;
-            for (int i = 0; i < roster->Count; i++) {
-                sum += D_00337C58->Unknown730->func_001814A8(i)->Unknown374;
-            }
-            func_00107348(sum / (roster->Count - 1), time);
-            return;
-        }
-    } else if (D_0027A598.Roster.Count >= 2 && Unknown374 > 10000.0f && roster->Unknown31C != 8 &&
-               (roster->Unknown320 == 2 || roster->Unknown320 == 7 || roster->Unknown320 == 4)) {
-        int place = Unknown110 >= roster->Count - 1 ? Unknown110 - 1 : Unknown110 + 1;
-        float speed = 0.0f;
-        int i = 0;
-        if (roster->Count > 0) {
-            do {
-                cBoarder* other = D_00337C58->Unknown730->func_001814A8(i);
-                if (D_00337C58->Unknown730->func_001814A8(i)->Unknown110 == place) {
-                    speed = ~other->Unknown150;
-                    break;
-                }
-                i++;
-            } while (i < roster->Count);
-        }
-        if (Unknown464->Unknown65 < 0) {
-            speed = 0.0f;
-        }
-        Unknown5AE0->cResetWaitControlState::Unknown0C = time;
-        Unknown5AE0->cResetWaitControlState::Unknown14 = -1;
-        Unknown5AE0->cResetWaitControlState::Unknown10 = speed * 0.8003195f;
-        func_0010B340(4);
-        func_0010B330(22);
-        return;
-    }
-    Unknown5AE0->cResetWaitControlState::Unknown0C = time;
-    Unknown5AE0->cResetWaitControlState::Unknown14 = -1;
-    Unknown5AE0->cResetWaitControlState::Unknown10 = 0.0f;
+    reinterpret_cast<tRiderResetWait*>(reinterpret_cast<char*>(Unknown5AE0) + 0x850)->Unknown10 = -1.0f;
+    reinterpret_cast<tRiderResetWait*>(reinterpret_cast<char*>(Unknown5AE0) + 0x850)->Unknown0C = time;
     func_0010B340(4);
-    func_0010B330(22);
+    func_0010B330(0x17);
 }
 #endif
 
@@ -1088,7 +1211,30 @@ void cBoarder::func_00119220(float height, int avoid)
 #endif
 #endif
 
-INCLUDE_ASM("ai/boarder", func_001071F0);
+#ifdef SKIP_ASM
+// Descriptive name: stands the rider where Unknown350 is, facing along the AI path.
+inline void cBoarder::placeOnPath(float height)
+{
+    t4Vector direction = Unknown57A4->func_0019BA80(Unknown344);
+    float heading = EA::Math::fATan2(direction.Vector.Y, direction.Vector.X);
+    direction.Vector.X *= 833.33331f;
+    direction.Vector.Y *= 833.33331f;
+    direction.Vector.Z = 0.0f;
+    func_00109448(Unknown350, direction, 0, heading, height);
+    if (Unknown38 >= 0) {
+        func_0015F258(D_002852F8.getGame()->func_00181D40(Unknown38)->Unknown10);
+    }
+}
+#endif
+
+INCLUDE_ASM("ai/boarder", func_001071F0__8cBoarderf);
+#ifdef SKIP_ASM
+void cBoarder::func_001071F0(float height)
+{
+    Unknown350 = Unknown57A4->getResetPos(Unknown344);
+    placeOnPath(height);
+}
+#endif
 
 INCLUDE_ASM("ai/boarder", func_00107348__8cBoarderff);
 #ifdef SKIP_ASM
@@ -1123,18 +1269,19 @@ void cBoarder::func_00119C90(float first, float second, int third)
 #endif
 
 INCLUDE_ASM("ai/boarder", func_00107408__8cBoarderffi);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+#ifdef SKIP_ASM
+// 97.6%: the arguments of the call that places the rider are set up in another order.
 void cBoarder::func_00107408(float first, float second, int third)
 {
     t4Vector position;
-    Unknown57A0 = D_00337FB8.func_001982D0(&position, first);
+    Unknown57A0 = D_0028ACF8.func_0019C810(&position, first);
     float best = 1e37f;
     cAIPath* paths[6];
-    int count = D_00337FB8.func_00197F08(position, paths, 6);
+    int count = D_0028ACF8.func_0019C4F0(position, paths, 6);
     t4Vector nearest;
     float distance;
     for (int i = 0; i < count; i++) {
-        float along = paths[i]->func_00197250(position, &nearest, &distance);
+        float along = paths[i]->func_0019B688(position, &nearest, &distance);
         if (distance < best) {
             best = distance;
             Unknown57A4 = paths[i];
@@ -1149,15 +1296,15 @@ void cBoarder::func_00107408(float first, float second, int third)
     Unknown370 = EA::Math::fATan2(Unknown360.Vector.Y - Unknown350.Vector.Y, Unknown360.Vector.X - Unknown350.Vector.X);
     Unknown3B0.Unknown14 = -1;
     Unknown390.Unknown14 = -1;
-    Unknown374 = Unknown57A0->Unknown38 - Unknown57A0->func_00197478(Unknown350, &nearest, &distance, &Unknown3B0);
+    Unknown374 = Unknown57A0->Unknown38 - Unknown57A0->func_0019B848(Unknown350, &nearest, &distance, &Unknown3B0);
     if (Unknown114 > 0) {
-        float length = D_00337FB8.func_00197EF0()->Unknown38;
+        float length = D_0028ACF8.func_0019C4D0()->Unknown38;
         float ahead = Unknown374 - Unknown378;
         if (ahead < 0.0f || ahead > length * 0.5f) {
             Unknown378 = Unknown374;
         }
     }
-    func_00119220(second, third);
+    placeOnPath(second);
 }
 #endif
 
@@ -1220,96 +1367,74 @@ static inline int isEventOver(int previous, int current, int type)
 #endif
 
 INCLUDE_ASM("ai/boarder", func_00107798__8cBoarderP14tPathEventNode);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+#ifdef SKIP_ASM
+// What a path event does to the rider.
 void cBoarder::func_00107798(tPathEventNode* event)
 {
+    if (D_002852F8.getGame()->LessonMan) {
+        if (event->Type == 0x16) {
+            func_00130E40(D_002852F8.getGame()->LessonMan, event->Arg);
+        }
+        if (event->Type == 0xA) {
+            D_002852F8.getGame()->LessonMan->func_00130E50();
+        }
+        return;
+    }
+    if (event->Type == 0xA && Unknown114 == 0) {
+        func_0010A1B8();
+    }
+    if (event->Type == 0xD && Unknown114 > 0) {
+        getScoring()->func_00136E58(Unknown114);
+        Unknown114--;
+    }
+    if (event->Type == 0xC && Unknown418 < 0) {
+        func_0010ACA8(event->Arg);
+    }
     if (((Unknown388 & ~Unknown384) >> event->Type) & 1) {
-        if (D_00337C58->Unknown730->LessonMan) {
-            if (event->Type == 0x10) {
-                D_00337C58->Unknown730->LessonMan->func_0014D928(event->Arg);
+        if (event->Type == 0xC) {
+            D_002C56E8->func_001F19D0(this, Unknown10C, Unknown110);
+            Unknown10C = Unknown110;
+        }
+        if (D_002852F8.getGame()->func_001880F0(Unknown460)) {
+            switch (event->Type) {
+            case 1:
+                D_002C56E8->func_00207088(0);
+                break;
+            case 2:
+                D_002C56E8->func_00207088(1);
+                break;
+            case 3:
+                D_002C56E8->func_00207088(2);
+                break;
+            case 4:
+                D_002C56E8->func_00207088(3);
+                break;
+            case 5:
+                D_002C56E8->func_00207088(4);
+                break;
+            case 6:
+                D_002C56E8->func_00207088(5);
+                break;
+            case 7:
+                D_002C56E8->func_00207088(6);
+                break;
+            case 8:
+                D_002C56E8->func_00207088(7);
+                break;
+            case 9:
+                D_002C56E8->func_00207088(8);
+                break;
             }
-            if (event->Type == 0xA) {
-                D_00337C58->Unknown730->LessonMan->func_0014D930();
-            }
-            return;
-        }
-        if (event->Type == 0xA && Unknown114 == 0) {
-            func_0010A1B8();
-        }
-        if (event->Type == 0xD && Unknown114 > 0) {
-            Unknown5820.func_00155CA0(Unknown114);
-            Unknown114--;
-        }
-        if (event->Type == 0xC && Unknown418 < 0) {
-            D_00343050->func_00233EE0(this);
-            func_0010ACA8(event->Arg);
-        }
-        if (isEventNew(Unknown384, Unknown388, event->Type)) {
-            if (event->Type == 0xC) {
-                D_00343050->func_00233EE0(this);
-                D_00343050->func_00233BA0(this, Unknown10C, Unknown110);
-                Unknown10C = Unknown110;
-            }
-            if (D_00337C58->Unknown730->func_0017F1F0(Unknown460)) {
-                switch (event->Type) {
-                case 1:
-                    D_00343050->func_00225318(0);
-                    break;
-                case 9:
-                    D_00343050->func_00225318(9);
-                    break;
-                case 18:
-                    if (Unknown114 == 0) {
-                        D_00343050->func_00225318(10);
-                        D_00343050->func_0021E528(this);
-                    }
-                    break;
-                case 19:
-                    D_00343050->func_00234558(this, 0);
-                    break;
-                case 20:
-                    D_00343050->func_00234558(this, 1);
-                    break;
-                case 21:
-                    D_00343050->func_00234610(this, 0);
-                    break;
-                case 22:
-                    D_00343050->func_00233740(this);
-                    break;
-                case 10:
-                    if (Unknown114 == 0) {
-                        D_00343050->func_00225318(10);
-                    }
-                    break;
+            switch (event->Type) {
+            case 0xB:
+                if (D_0027B810.Track != 4 || Unknown114 == 3) {
+                    D_002C56E8->func_001F30F0(0xB);
                 }
+                break;
+            case 0xA:
+                D_002C56E8->func_001F30F0(0xA);
+                break;
             }
-            if (isEventNew(Unknown384, Unknown388, event->Type)) {
-                D_00343050->func_0021C0A0(this, reinterpret_cast<int*>(&event->Type), 1);
-            }
-        }
-    }
-    if (isEventOver(Unknown384, Unknown388, event->Type)) {
-        D_00343050->func_0021C0A0(this, reinterpret_cast<int*>(&event->Type), 0);
-    }
-    if (event->Type == 0xE) {
-        if (isEventNew(Unknown384, Unknown388, event->Type)) {
-            D_00343050->func_0021D0B0(0);
-        } else if (isEventOver(Unknown384, Unknown388, event->Type)) {
-            D_00343050->func_0021D5C8();
-        }
-    }
-    if (event->Type == 0x17) {
-        if (isEventNew(Unknown384, Unknown388, event->Type)) {
-            D_00343050->func_0021D0B0(1);
-        } else if (isEventOver(Unknown384, Unknown388, event->Type)) {
-            D_00343050->func_0021D5C8();
-        }
-    }
-    if (event->Type == 0x18) {
-        if (isEventNew(Unknown384, Unknown388, event->Type)) {
-            D_00343050->func_0021D0B0(2);
-        } else if (isEventOver(Unknown384, Unknown388, event->Type)) {
-            D_00343050->func_0021D5C8();
         }
     }
 }
@@ -1454,7 +1579,24 @@ void cBoarder::func_00107AF0(int flag)
 }
 #endif
 
-INCLUDE_ASM("ai/boarder", func_00107BC8);
+INCLUDE_ASM("ai/boarder", func_00107BC8__8cBoarderi);
+#ifdef SKIP_ASM
+void cBoarder::func_00107BC8(int arg)
+{
+    if (Unknown6CF4) {
+        static_cast<cRiderAnimPlayer*>(Unknown6CF4)->func_2();
+    }
+    if (Unknown6CF8) {
+        static_cast<cRiderAnimPlayer*>(Unknown6CF8)->func_2();
+    }
+    reinterpret_cast<tRiderEntryView*>(Unknown464)->Unknown28 = 0;
+    func_0010B330(1);
+    func_0010B340(4);
+    if (!arg) {
+        Unknown448 = 0.0f;
+    }
+}
+#endif
 
 INCLUDE_ASM("ai/boarder", func_00107C60__8cBoarder);
 #ifdef SKIP_ASM
@@ -1557,7 +1699,19 @@ void cBoarder::func_00107CB0(float amount)
 }
 #endif
 
-INCLUDE_ASM("ai/boarder", func_00107DB8);
+INCLUDE_ASM("ai/boarder", func_00107DB8__8cBoarder);
+#ifdef SKIP_ASM
+void cBoarder::func_00107DB8()
+{
+    if (Unknown418 < 0 && Unknown1C != 0.0f) {
+        Unknown1C -= (reinterpret_cast<tRiderEntryView*>(Unknown464)->Unknown1B * -15.210359f * (1.0f / 255.0f) +
+                      15.483508f) * 0.000005f;
+        if (Unknown1C < 0.0f) {
+            Unknown1C = 0.0f;
+        }
+    }
+}
+#endif
 
 INCLUDE_ASM("ai/boarder", __15cBoarderHandleris);
 
@@ -2031,20 +2185,21 @@ void cBoarder::func_001099B0(float value)
 #endif
 
 INCLUDE_ASM("ai/boarder", func_001099F0__8cBoarderbb);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+#ifdef SKIP_ASM
+// 99.7%: the first replay test holds the replay in v0, retail in v1.
 void cBoarder::func_001099F0(bool first, bool second)
 {
     float limit;
     if (first && Unknown1C > 0.0f) {
         if (Unknown130 == 0.0f) {
-            cReplay* replay = D_00337C58->Unknown730->Unknown40;
+            cReplay* replay = getRiderReplay();
             if (!replay || !replay->isPlayback()) {
-                D_00343050->func_002192A8(this, second);
+                D_002C56E8->func_00201448(this, second);
             }
             if (second) {
                 limit = Unknown1C > 0.66599226f ? 0.7499248f : (Unknown1C > 0.33362994f ? 0.55031186f : 0.6500709f);
-                Unknown250.RateSlide(limit, 2.1442268f);
-                Unknown25C.set(1.0f);
+                Unknown268.RateSlide(limit, 2.1442268f);
+                Unknown284.set(1.0f);
             }
         }
         if (Unknown1C > 0.66599226f) {
@@ -2054,31 +2209,29 @@ void cBoarder::func_001099F0(bool first, bool second)
             Unknown130 = 0.6013535f;
             limit = 0.55031186f;
         } else {
-            Unknown130 = 0.2500284f;
+            Unknown130 = 0.2215446f;
             limit = 0.6500709f;
         }
-        if (!func_0011F430()) {
-            Unknown1C -= 0.0007501507f;
-        }
-        if (limit <= Unknown250.X) {
-            if (Unknown25C.X == 1.0f) {
-                Unknown25C.TimeSlide(0.0f, 0.06430332f);
-            } else if (Unknown25C.X <= 0.0f) {
-                Unknown250.RateSlide(0.0f, 1.5258708f);
+        Unknown1C -= 0.00061265856f;
+        if (limit <= Unknown268.X) {
+            if (Unknown284.X == 1.0f) {
+                Unknown284.TimeSlide(0.0f, 0.06430332f);
+            } else if (Unknown284.X <= 0.0f) {
+                Unknown268.RateSlide(0.0f, 1.5258708f);
             }
         }
     } else {
-        cReplay* replay = D_00337C58->Unknown730->Unknown40;
+        cReplay* replay = D_002852F8.getGame()->Unknown40;
         if (!replay || !replay->isPlayback()) {
             if (first && second) {
-                D_00343050->func_002197D8(this);
+                D_002C56E8->func_00201948(this);
             }
             if (Unknown130 > 0.0f) {
-                D_00343050->func_00219760(this);
+                D_002C56E8->func_00201890(this);
             }
         }
         Unknown130 = 0.0f;
-        Unknown250.RateSlide(0.0f, 1.5258708f);
+        Unknown268.RateSlide(0.0f, 1.5258708f);
     }
 }
 #endif
@@ -2152,46 +2305,50 @@ void cBoarder::func_00109D28()
 
 INCLUDE_ASM("ai/boarder", func_00109DA8__8cBoarder);
 #ifdef SKIP_ASM
-// 33.3%: SSX Tricky's source, not corrected against this game's assembly.
+// 95.7%: retail keeps the matrix's address in v1 and copies the rows from it; here the row's address is formed
+// separately.
 void cBoarder::func_00109DA8()
 {
-    if (Unknown428 == 1) {
+    if (!Unknown6CF8 || Unknown428 == 1) {
         return;
     }
-    int phase = D_00337C58->Unknown730->Unknown1C->Tick % 18;
-    float speed = ~Unknown150;
-    if (phase != 0) {
+    if (D_002852F8.getGame()->Unknown1C->Tick % 18 != 0) {
         return;
     }
-    int id;
+    float speed = Unknown160;
     if (speed < 138.88889f) {
-        id = 0x2F0;
-        if (Unknown464->Unknown3C == 2 || Unknown464->Unknown3C == 0xB) {
-            int current = Unknown46C0.func_001512F0(0);
-            if (current == 0 || current == 0x1FE || current == 0x1FD || current == 0x1FC) {
-                id = 0x2F4;
-            }
-        }
-    } else {
-        float forward = Unknown150 * getRow(Unknown4AA0, 1);
-        if (speed < 833.3333f) {
-            id = forward < 0.0f ? 0x2F1 : 0x2F4;
-        } else {
-            float side = Unknown150 * getRow(Unknown4AA0, 0);
-            float up = Unknown150 * getRow(Unknown4AA0, 2);
-            float sideSize = fabsf(side);
-            float upSize = fabsf(up);
-            if (sideSize < upSize && upSize > 611.1111f) {
-                id = up < 0.0f ? 0x2F8 : 0x2F3;
-            } else if (sideSize > 416.66666f) {
-                id = side < 0.0f ? 0x2F6 : 0x2F7;
-            } else {
-                id = forward < 0.0f ? 0x2F2 : 0x2F5;
-            }
-        }
+        func_001512F0(Unknown6CF8);
+        return;
     }
-    if (id != Unknown46C0.func_001512F0(2)) {
-        Unknown46C0.func_001514E0(id, 0, 5);
+    float forward = Unknown150 * axisOf(Unknown4AA0, 1);
+    if (speed < 833.3333f) {
+        if (forward < 0.0f) {
+            func_00151390(Unknown6CF8);
+        } else {
+            func_00151438(Unknown6CF8);
+        }
+        return;
+    }
+    float side = Unknown150 * axisOf(Unknown4AA0, 0);
+    float up = Unknown150 * axisOf(Unknown4AA0, 2);
+    float sideSize = fabsf(side);
+    float upSize = fabsf(up);
+    if (sideSize < upSize && upSize > 416.66666f) {
+        if (up < 0.0f) {
+            func_00151828(Unknown6CF8);
+        } else {
+            func_00151780(Unknown6CF8);
+        }
+    } else if (upSize < sideSize && sideSize > 416.66666f) {
+        if (side < 0.0f) {
+            func_00151630(Unknown6CF8);
+        } else {
+            func_001516D8(Unknown6CF8);
+        }
+    } else if (forward < 0.0f) {
+        func_001514E0(Unknown6CF8);
+    } else {
+        func_00151588(Unknown6CF8);
     }
 }
 #endif
@@ -2222,14 +2379,28 @@ void cBoarder::func_0011D830(const tAIUnknownWipeOut& wipeOut)
     Unknown5AE0->cWipeoutMotionState::WipeOut = wipeOut;
     func_0010B330(0x13);
     func_0010B340(5);
-    func_0010DBA0(2);
+    func_0010DBA0();
     func_0010DB98(~wipeOut.Velocity);
     tricks->Unknown44 = -1;
 }
 #endif
 #endif
 
-INCLUDE_ASM("ai/boarder", func_0010A088);
+INCLUDE_ASM("ai/boarder", func_0010A088__8cBoarderPC11tRiderFrame);
+#ifdef SKIP_ASM
+void cBoarder::func_0010A088(const tRiderFrame* frame)
+{
+    tRiderFrame* kept = reinterpret_cast<tRiderFrame*>(reinterpret_cast<char*>(Unknown5AE0) + 0x510);
+    kept->Rows[0].copyQuad(frame->Rows[0]);
+    kept->Rows[1].copyQuad(frame->Rows[1]);
+    kept->Rows[2].copyQuad(frame->Rows[2]);
+    kept->Unknown30 = frame->Unknown30;
+    func_0010B330(0x14);
+    func_0010B340(5);
+    D_002C56E8->func_001FE808(this);
+    D_002C56E8->func_001F27C0(this);
+}
+#endif
 
 INCLUDE_ASM("ai/boarder", func_0010A100__8cBoarder);
 #ifdef SKIP_ASM
@@ -2259,12 +2430,14 @@ int cBoarder::func_0010A150()
 
 INCLUDE_ASM("ai/boarder", func_0010A1B8__8cBoarder);
 #ifdef SKIP_ASM
+// 82.4%: the store of the time and the load of the mode are in another order.
 void cBoarder::func_0010A1B8()
 {
     if (Unknown418 < 0) {
         D_002C56E8->func_002023F0(this);
-        Unknown418 = EA::Math::floatToInt(reinterpret_cast<tBoarderAI*>(D_002852F8.getGame()->Unknown1C)->Unknown14 * 100.0f);
-        if ((getMode() == 3 || getMode() == 5) && Unknown418 == 0) {
+        int time = EA::Math::floatToInt(reinterpret_cast<tBoarderAI*>(D_002852F8.getGame()->Unknown1C)->Unknown14 * 100.0f);
+        Unknown418 = time;
+        if ((getMode() == 3 || getMode() == 5) && time == 0) {
             getScoring()->Unknown0C = 1;
         }
         if (Unknown38 >= 0) {
@@ -3049,7 +3222,7 @@ void cBoarder::func_0010DB88(int)
 
 INCLUDE_ASM("ai/boarder", func_0010DB90__8cBoarder);
 #ifdef SKIP_ASM
-void cBoarder::func_0010DB90(float)
+void cBoarder::func_0010DB90()
 {
 }
 #endif
@@ -3061,9 +3234,9 @@ void cBoarder::func_0010DB98(float)
 }
 #endif
 
-INCLUDE_ASM("ai/boarder", func_0010DBA0__8cBoarderi);
+INCLUDE_ASM("ai/boarder", func_0010DBA0__8cBoarder);
 #ifdef SKIP_ASM
-void cBoarder::func_0010DBA0(int)
+void cBoarder::func_0010DBA0()
 {
 }
 #endif
@@ -3258,6 +3431,13 @@ void cAIUnknown79C::func_00123060(int first, int second)
 #endif
 
 INCLUDE_ASM("ai/boarder", func_0010DDD0__14tAIUnknownCell);
+#ifdef SKIP_ASM
+void tAIUnknownCell::func_0010DDD0()
+{
+    func_00223790(&D_00299CC8, static_cast<unsigned short>(Unknown08), static_cast<unsigned short>(Unknown08 >> 16),
+                  static_cast<unsigned short>(Unknown0C));
+}
+#endif
 
 INCLUDE_ASM("ai/boarder", func_0010DDF0__14cBroadPhaseBoxP6t4vect);
 #ifdef SKIP_ASM
@@ -3273,17 +3453,52 @@ INCLUDE_ASM("ai/boarder", _$_14cAIUnknown5820);
 INCLUDE_ASM("ai/boarder", _$_13cAirPredictor);
 
 
-INCLUDE_ASM("ai/boarder", func_0010DE38);
+INCLUDE_ASM("ai/boarder", func_0010DE38__14cUnknown10DE38);
+#ifdef SKIP_ASM
+int cUnknown10DE38::func_0010DE38()
+{
+    return 0;
+}
+#endif
 
-INCLUDE_ASM("ai/boarder", func_0010DE40);
+INCLUDE_ASM("ai/boarder", func_0010DE40__14cUnknown10DE38);
+#ifdef SKIP_ASM
+int* cUnknown10DE38::func_0010DE40()
+{
+    return &Unknown45C;
+}
+#endif
 
-INCLUDE_ASM("ai/boarder", func_0010DE48);
+INCLUDE_ASM("ai/boarder", func_0010DE48__14cUnknown10DE38);
+#ifdef SKIP_ASM
+int* cUnknown10DE38::func_0010DE48()
+{
+    return &Unknown460;
+}
+#endif
 
-INCLUDE_ASM("ai/boarder", func_0010DE50);
+INCLUDE_ASM("ai/boarder", func_0010DE50__14cUnknown10DE38);
+#ifdef SKIP_ASM
+int* cUnknown10DE38::func_0010DE50()
+{
+    return &Unknown45C;
+}
+#endif
 
 INCLUDE_ASM("ai/boarder", func_0010DE58);
 
-INCLUDE_ASM("ai/boarder", func_0010E0F8);
+INCLUDE_ASM("ai/boarder", func_0010E0F8__14tUnknown10E0F8);
+#ifdef SKIP_ASM
+void tUnknown10E0F8::func_0010E0F8()
+{
+    reinterpret_cast<tUnknown1EAC20*>(Unknown20)->func_001EACF8();
+    Unknown08 = 0x1A6;
+    Unknown10 = 1.0f;
+    Unknown14 = 0xFFFFFFFF;
+    Unknown0C = 0;
+    Unknown18 = 0;
+}
+#endif
 
 INCLUDE_ASM("ai/boarder", func_0010E148__13tBoarderValuef);
 #ifdef SKIP_ASM
@@ -3311,7 +3526,7 @@ tquat func_001230F0(const tquat& a, const tquat& b)
 #endif
 
 INCLUDE_ASM("ai/boarder", func_0010E158__5tquatffff);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+#ifdef SKIP_ASM
 tquat& tquat::func_0010E158(float w, float x, float y, float z)
 {
     W = w;
@@ -3344,14 +3559,14 @@ t3Vector func_00123208(const t3vect& v, float scale)
 #endif
 
 INCLUDE_ASM("ai/boarder", func_0010E170__FPv);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// Frees a block: back to the game's pool when it lies inside it, otherwise to REAL (a copy of operator delete).
+#ifdef SKIP_ASM
+// The unit's copy of operator delete.
 void func_0010E170(void* block)
 {
-    int offset = reinterpret_cast<int>(block) - D_00345E48.Start;
-    int inPool = offset > 0 && offset < D_00345E48.Size;
-    if (inPool) {
-        func_0023D420(&D_00345E48, block);
+    if (isInPool(&D_00298590, block)) {
+        func_002108C0(&D_00298590, block);
+    } else if (isInPool(&D_0028AC20, block)) {
+        func_002108C0(&D_0028AC20, block);
     } else {
         REAL__MEM_free(block);
     }

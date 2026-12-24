@@ -445,7 +445,7 @@ void cUnknown2913B0::func_001C4F10()
 }
 #endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001C4F28);
+INCLUDE_ASM("render/ps2graphicsman", func_001C4F28__14cUnknown2913B0PUlT1i);
 
 INCLUDE_ASM("render/ps2graphicsman", func_001C5048__14cUnknown2913B0ii);
 #ifdef SKIP_ASM
@@ -699,7 +699,7 @@ INCLUDE_ASM("render/ps2graphicsman", func_001C66B8);
 
 INCLUDE_ASM("render/ps2graphicsman", func_001C6968);
 
-INCLUDE_ASM("render/ps2graphicsman", func_001C6BF8);
+INCLUDE_ASM("render/ps2graphicsman", func_001C6BF8__14cUnknown2913B0);
 
 INCLUDE_ASM("render/ps2graphicsman", func_001C6E60__14cUnknown2913B0);
 

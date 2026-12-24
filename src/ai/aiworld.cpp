@@ -8,7 +8,6 @@
 #include "bx/appman.h"
 #include "math/eamath.h"
 #include "object/counternode.h"
-#include "ai/riderview.h"
 #ifdef SKIP_ASM
 #include "main/game.h"
 #include "ai/ai.h"
@@ -32,9 +31,9 @@ void func_00222A90(cObjUnknown346488* table, tPS2TGroup* group);
 void func_00222D00(cObjUnknown346488* table, tPS2TGroup* group);
 float* func_0015BBB0(void* camera);
 
-static inline tRiderView* getRider(int i)
+static inline cBoarder* getRider(int i)
 {
-    return reinterpret_cast<tRiderView*>(D_002852F8.getGame()->Unknown1C->Boarders[i]);
+    return D_002852F8.getGame()->Unknown1C->Boarders[i];
 }
 
 // Descriptive name.
@@ -105,7 +104,7 @@ void cAIWorld::update()
     int useCamera = 0;
     int j;
     for (j = 0; j < count; j++) {
-        if (getRider(j)->Unknown36C != getRider(j)->Unknown0F0) {
+        if (getRider(j)->Unknown42C != getRider(j)->Unknown16C) {
             break;
         }
         if (D_002852F8.getGame()->Unknown1C->CurrentAIState < 2) {
@@ -116,7 +115,7 @@ void cAIWorld::update()
     if (j < count) {
         func_001045A0();
         for (i = 0; i < count; i++) {
-            func_00104418(getRider(i)->Position);
+            func_00104418(getRider(i)->Unknown140);
         }
         if (useCamera) {
             float* position = func_0015BBB0(D_002852F8.getGame()->Views[0].Unknown10);
@@ -137,7 +136,7 @@ INCLUDE_ASM("ai/aiworld", func_00104210__FP8cAIWorld);
 void func_00104210(cAIWorld* world)
 {
     for (int i = 0; i < D_002852F8.getGame()->Unknown1C->getNumRiders(); i++) {
-        getRider(i)->Unknown36C = -1;
+        getRider(i)->Unknown42C = -1;
     }
     for (int section = 0; section < D_00299CC8.NumGroups; section++) {
         tPS2TGroup* group = D_00299CC8.getSection(section);

@@ -158,7 +158,6 @@ extern "C" {
 cBxCamera* func_0015B6F8(void* camera);
 void func_0015BBE0(cBxCamera* camera, cBoarder* rider);
 void func_001957C8__7cReplay(cReplay* replay);
-int func_00100528(cAI* ai, int pad);
 void func_001BF350(cGame* game);
 void func_001CB670(cUnknown2913B0* state);
 void func_0023E608(int value);
@@ -189,7 +188,7 @@ static inline void setClearColour(cUnknown2913B0* state, tRGB colour)
 static inline cBoarder* getViewRider(cAI* ai, int view)
 {
     cBoarder* rider = ai->Boarders[0];
-    if (view < ai->Unknown80) {
+    if (view < ai->Unknown7C) {
         tUnknownPlayer* player = reinterpret_cast<tUnknownPlayer*>(ai->Unknown8C[view]);
         rider = player ? player->Boarder : 0;
     } else if (view < ai->Unknown88) {
@@ -452,10 +451,10 @@ INCLUDE_ASM("_Unknown/tu_00186EC8", func_00188D40__5cGame);
 // Makes the cameras (SSX Tricky's func_00180030).
 void cGame::func_00188D40()
 {
-    if (Unknown1C->Unknown80 >= 0) {
-        if (Unknown1C->Unknown80 < 2) {
+    if (Unknown1C->Unknown7C >= 0) {
+        if (Unknown1C->Unknown7C < 2) {
             Unknown298 = 1;
-        } else if (Unknown1C->Unknown80 < 4) {
+        } else if (Unknown1C->Unknown7C < 4) {
             Unknown298 = 2;
         }
     }
@@ -465,7 +464,7 @@ void cGame::func_00188D40()
     for (int i = 0; i < Unknown298; i++) {
         Views[i].Unknown10 = func_0015B6F8(new ("Camera", 0x80000000) tUnknownCamera);
         func_0015F500(CamControl, Views[i].Unknown10);
-        if (i < Unknown1C->Unknown80) {
+        if (i < Unknown1C->Unknown7C) {
             tUnknownPlayer* player = reinterpret_cast<tUnknownPlayer*>(Unknown1C->Unknown8C[i]);
             Views[i].Unknown14 = player ? player->Boarder : 0;
         } else if (i < Unknown1C->Unknown88) {
@@ -602,7 +601,7 @@ void cGame::func_00189640()
     if (LessonMan) {
         LessonMan->func_0012FDC8();
     }
-    Unknown1C->func_001114D0();
+    Unknown1C->func_00100B30();
     func_00104920(Unknown14);
     D_002C56E8->func_001FA9F0();
     D_002852F8.func_001839D0(1);
@@ -626,7 +625,7 @@ void cGame::func_00189730()
     if (LessonMan) {
         LessonMan->func_0012FDC8();
     }
-    Unknown1C->func_00111560();
+    Unknown1C->func_00100BB8();
     func_00104920(Unknown14);
     D_002C56E8->func_001FA9F0();
     D_002852F8.func_001839D0(1);
@@ -638,7 +637,7 @@ INCLUDE_ASM("_Unknown/tu_00186EC8", func_00189820__5cGame);
 void cGame::func_00189820()
 {
     DebugMenu->func_0018CF28();
-    Unknown1C->func_00111108(1, 0);
+    Unknown1C->func_001006F0(1, 0);
     func_00104020(Unknown14);
     if (Unknown40) {
         func_00156E40(&D_0027A598);
@@ -751,14 +750,14 @@ void cGame::func_00189C70()
                reinterpret_cast<tUnknownAI*>(Unknown1C)->Unknown24 != 6) {
         bool found = false;
         if (!Unknown40 || !Unknown40->Loaded) {
-            for (int i = 0; i < Unknown1C->Unknown80; i++) {
+            for (int i = 0; i < Unknown1C->Unknown7C; i++) {
                 if (!(*reinterpret_cast<tUnknownPlayer*>(Unknown1C->Unknown8C[i])->Unknown8A0)->Unknown04) {
                     found = true;
                 }
             }
         }
         int pad = 0;
-        if (found || (D_00285290.func_00182690(&pad) == 0xD && func_00100528(Unknown1C, pad))) {
+        if (found || (D_00285290.func_00182690(&pad) == 0xD && Unknown1C->func_00100528(pad))) {
             if (*reinterpret_cast<tUnknownOverlayFlags*>(D_002852F8.getGame()->Unknown38->func_001A36E8())->Unknown174) {
                 reinterpret_cast<tUnknownReplayOverlay*>(D_002852F8.getGame()->Unknown38->func_001A36E8())->func_001E5998(pad);
             } else {

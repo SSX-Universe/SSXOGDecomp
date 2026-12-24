@@ -191,11 +191,11 @@ void cCruiseControl::update(const tControlCmd& cmd)
         return;
     }
     func_001099F0(cmd.CruiseCmd.getUnknown4(), cmd.CruiseCmd.getUnknown5Flag());
-    func_001110F0(this, cmd.CruiseCmd.getUnknown5());
-    func_00111248(this, cmd.CruiseCmd.getUnknown11(), cmd.CruiseCmd.getUnknown17());
-    func_00111AF8(this, cmd.CruiseCmd.getUnknown6(), cmd.CruiseCmd.getUnknown7());
+    func_001110F0(cmd.CruiseCmd.getUnknown5());
+    func_00111248(cmd.CruiseCmd.getUnknown11(), cmd.CruiseCmd.getUnknown17());
+    func_00111AF8(cmd.CruiseCmd.getUnknown6(), cmd.CruiseCmd.getUnknown7());
     func_00138C18();
-    func_00111C18(this);
+    func_00111C18();
     if (Unknown0C) {
         Unknown0C = cmd.CruiseCmd.Unknown1 || cmd.CruiseCmd.Unknown2;
     } else if (cmd.CruiseCmd.Unknown1) {
@@ -214,11 +214,11 @@ void cCruiseControl::update(const tControlCmd& cmd)
             Unknown1FC.clear();
         }
     } else if (!unknown && (cmd.CruiseCmd.Unknown3 || Unknown0C)) {
-        func_00111360(this, 0.0f);
+        func_00111360(0.0f);
         if (Unknown1FC.X == 0.0f) {
             Unknown5AE0->setUnknown08(cmd.CruiseCmd.getUnknown3());
             func_0010B330(0xE);
-            func_0010DBA0(1);
+            func_0010DBA0();
         }
     } else if (Unknown160 < 833.3333f && Unknown208.X > 0.0f && EA::Math::fAbs(Unknown214.X) < 0.2f &&
                Unknown1FC.X == 0.0f) {
@@ -307,7 +307,7 @@ INCLUDE_ASM("_Unknown/tu_001388D0", gainFocus__19cChangeFakieControli);
 void cChangeFakieControl::gainFocus(int previous)
 {
     Unknown1B4 ^= 1;
-    func_001129E8(this, Unknown1A0, 3.1415927f);
+    func_001129E8(Unknown1A0, 3.1415927f);
     reinterpret_cast<cUnknown151980*>(Unknown6CF4)->setHeadingOffset(Unknown1B4 ? 3.1415927f : 0.0f);
     cUnknown151980* player = reinterpret_cast<cUnknown151980*>(Unknown6CF4);
     if (Unknown420 == 2) {
@@ -338,8 +338,8 @@ void cChangeFakieControl::update(const tControlCmd& cmd)
             func_0010B330(3);
         }
     }
-    func_001110F0(this, cmd.CruiseCmd.getUnknown5());
-    func_001112F8(this, cmd.CruiseCmd.getUnknown11());
+    func_001110F0(cmd.CruiseCmd.getUnknown5());
+    func_001112F8(cmd.CruiseCmd.getUnknown11());
     if (cmd.CruiseCmd.Reset || !Unknown290) {
         Unknown304 = !cmd.CruiseCmd.Reset;
         func_00107070(101.46069f);
@@ -368,12 +368,12 @@ INCLUDE_ASM("_Unknown/tu_001388D0", update__12cBumpControlRC11tControlCmd);
 // 98.7%: the two registers of the clip table index are the other way round.
 void cBumpControl::update(const tControlCmd& cmd)
 {
-    func_001110F0(this, cmd.CruiseCmd.getUnknown5());
-    func_00111248(this, 0.0f, cmd.CruiseCmd.getUnknown17());
+    func_001110F0(cmd.CruiseCmd.getUnknown5());
+    func_00111248(0.0f, cmd.CruiseCmd.getUnknown17());
     cUnknown151980* player = reinterpret_cast<cUnknown151980*>(Unknown6CF4);
     if ((D_002AC2C0 + player->Unknown08)->isTurn()) {
         float angle = cBumpControlState::Unknown08 * player->func_00150E78();
-        func_001129E8(this, Unknown1A0, Unknown0C - angle);
+        func_001129E8(Unknown1A0, Unknown0C - angle);
         Unknown0C = angle;
     } else if (cmd.CruiseCmd.Unknown2 || cmd.CruiseCmd.Unknown3) {
         Unknown5AE0->setUnknown08(cmd.CruiseCmd.getUnknown3());
@@ -463,7 +463,7 @@ void cFakieCruiseControl::update(const tControlCmd& cmd)
             } else if (turn < -0.5f) {
                 func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x39, 0, 5);
             } else {
-                func_001129E8(this, Unknown1A0, 3.1415927f);
+                func_001129E8(Unknown1A0, 3.1415927f);
                 func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x36, 0, 5);
             }
         }
@@ -492,11 +492,11 @@ INCLUDE_ASM("_Unknown/tu_001388D0", update__12cJumpControlRC11tControlCmd);
 void cJumpControl::update(const tControlCmd& cmd)
 {
     if (Unknown208.X == 0.0f) {
-        func_00112008(this, 630.8786f);
+        func_00112008(630.8786f);
         func_0010B340(1);
-        func_00111500(this);
+        func_00111500();
     } else {
-        func_001110F0(this, 0.0f);
+        func_001110F0(0.0f);
     }
     if (cmd.CruiseCmd.Reset || !Unknown290) {
         Unknown304 = !cmd.CruiseCmd.Reset;
@@ -554,11 +554,11 @@ void cLandHardControl::update(const tControlCmd& cmd)
         }
     }
     if (Unknown150 * Unknown180 < 0.0f) {
-        func_001110F0(this, -cmd.CruiseCmd.getUnknown5());
+        func_001110F0(-cmd.CruiseCmd.getUnknown5());
     } else {
-        func_001110F0(this, cmd.CruiseCmd.getUnknown5());
+        func_001110F0(cmd.CruiseCmd.getUnknown5());
     }
-    func_00111248(this, 0.0f, cmd.CruiseCmd.getUnknown17());
+    func_00111248(0.0f, cmd.CruiseCmd.getUnknown17());
     if (cmd.CruiseCmd.Reset || !Unknown290) {
         Unknown304 = !cmd.CruiseCmd.Reset;
         func_00107070(101.46069f);
@@ -632,9 +632,9 @@ void cLandNormalControl::update(const tControlCmd& cmd)
     }
     if (!(cmd.CruiseCmd.Unknown2 || cmd.CruiseCmd.Unknown3)) {
         if (Unknown150 * Unknown180 < 0.0f) {
-            func_001110F0(this, -cmd.CruiseCmd.getUnknown5());
+            func_001110F0(-cmd.CruiseCmd.getUnknown5());
         } else {
-            func_001110F0(this, cmd.CruiseCmd.getUnknown5());
+            func_001110F0(cmd.CruiseCmd.getUnknown5());
         }
     }
     if (Unknown1FC.X == 0.0f) {
@@ -734,10 +734,10 @@ void cPrewindControl::update(const tControlCmd& cmd)
         return;
     } else {
         func_001099F0(cmd.PrewindCmd.getUnknown3(), false);
-        func_001112F8(this, 1.0f);
+        func_001112F8(1.0f);
         float turn = bracket(-0.5f, cmd.PrewindCmd.getUnknown16(), 0.5f);
         if (Unknown150 * Unknown180 > 0.0f) {
-            func_001110F0(this, turn);
+            func_001110F0(turn);
         } else if (turn != 0.0f) {
             cPrewindControlState::Unknown0C = 1;
         }

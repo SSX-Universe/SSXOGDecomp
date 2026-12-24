@@ -33,7 +33,6 @@ extern int D_0028B180[];
 extern cUnknown337FE8 D_0028AD30;
 
 extern "C" {
-int func_00100528(void* ai, int rider);
 void func_00104978(cBoarder* boarder);
 void func_00130688(cLessonMan* man, cScreenOverlay* overlay);
 void func_00131958(cUnknown295E90* graphics, float a, float b, float c);
@@ -697,7 +696,7 @@ int cScreenOverlay::func_001A94B0(int pad)
 {
     if (pad < 0) {
         for (int i = 0; i < D_00285290.NumPads; i++) {
-            if (func_00100528(D_002852F8.getGame()->Unknown1C, i) && D_00285290.func_001826E0(i)) {
+            if (D_002852F8.getGame()->Unknown1C->func_00100528(i) && D_00285290.func_001826E0(i)) {
                 pad = i;
                 break;
             }
@@ -729,7 +728,7 @@ int cScreenOverlay::func_001A95B0(int pad)
         int i = 0;
         if (D_00285290.NumPads > 0) {
             do {
-                if (func_00100528(D_002852F8.getGame()->Unknown1C, i)) {
+                if (D_002852F8.getGame()->Unknown1C->func_00100528(i)) {
                     buttons = reinterpret_cast<tOverlayPadView*>(D_00285290.GetPad(i))->Buttons;
                     if (buttons != 0) {
                         pad = i;

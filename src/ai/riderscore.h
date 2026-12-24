@@ -119,6 +119,7 @@ class cAIUnknown5820 {
 public:
     cAIUnknown5820();
     ~cAIUnknown5820() {}
+    void func_00136E58(int count);
     float func_00156DE0(int arg);
     void func_00155CC8();
     int func_00156968(float seconds);

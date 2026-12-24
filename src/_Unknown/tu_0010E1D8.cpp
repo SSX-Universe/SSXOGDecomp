@@ -6,13 +6,12 @@
 #include "intersect/worldline.h"
 #include "_Unknown/tu_00221A08.h"
 #include "ai/riderscore.h"
-#include "ai/riderview.h"
 #ifdef SKIP_ASM
 #include "ui/overlaycolours.h"
 #endif
 
 // Descriptive name: the rider of the prediction with this game's layout.
-#define rider() (reinterpret_cast<tRiderView*>(Unknown60))
+#define rider() (reinterpret_cast<cBoarder*>(Unknown60))
 
 INCLUDE_ASM("_Unknown/tu_0010E1D8", __13cAirPredictor);
 #ifdef SKIP_ASM
@@ -48,15 +47,15 @@ void cAirPredictor::func_0010E260()
     t4Vector velocity;
     func_0010E208();
     float time = 0.0f;
-    if (rider()->Velocity.Vector.Z > 0.0f) {
+    if (rider()->Unknown150.Vector.Z > 0.0f) {
         float low = 0.0f;
         float high = 4.0f;
         int i = 0;
         time = 2.0f;
         float range;
         do {
-            position = rider()->Position;
-            velocity = rider()->Velocity;
+            position = rider()->Unknown140;
+            velocity = rider()->Unknown150;
             rider()->func_001148C8(time, position, velocity);
             if (velocity.Vector.Z >= 0.0f) {
                 low = time;
@@ -74,8 +73,8 @@ void cAirPredictor::func_0010E260()
     }
 
     float step = 8.0f / 60.0f;
-    position = rider()->Position;
-    velocity = rider()->Velocity;
+    position = rider()->Unknown140;
+    velocity = rider()->Unknown150;
     Unknown08 = step;
     rider()->func_001148C8(step, position, velocity);
     t4Vector lastPosition = position;
@@ -110,9 +109,9 @@ void cAirPredictor::func_0010E260()
         scale *= 1.25f;
     }
     Unknown08 = 0.0f;
-    Unknown10 = rider()->Position;
-    Unknown20 = rider()->Velocity;
-    Unknown30 = rider()->Normal;
+    Unknown10 = rider()->Unknown140;
+    Unknown20 = rider()->Unknown150;
+    Unknown30 = rider()->Unknown2A0;
     Unknown40 = -1;
     Unknown50 = 0.0f;
     Unknown44 = 0.0f;

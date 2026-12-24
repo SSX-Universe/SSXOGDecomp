@@ -16,6 +16,9 @@ class cUnknown151980 {
 public:
     int func_00150F10(); // whether the clip has ended
     float func_00150E78();
+    void func_001110B8(float value); // passed on to the clip mixer at 0x20
+    void func_00111F90(int value);
+    void func_00115420(float value);
     void setHeadingOffset(float angle) { Unknown18 = minradian(angle); } // descriptive name
 
     /* 0x00 */ int Unknown00;
@@ -50,20 +53,5 @@ extern tUnknown2AC2C0 D_002AC2C0[];
 extern "C" int func_001486C8(void* clips);
 extern "C" void func_001504A8(cUnknown151980* player);
 void func_0014CD18(int player, int anim, int arg, int layer);
-
-// The rider's functions of the units at 0x1110F0 to 0x112008, unnamed: they are members of cBoarder by their
-// first argument.
-extern "C" {
-void func_001110F0(cBoarder* rider, float turn);
-void func_00111248(cBoarder* rider, float first, float second);
-void func_001125E8(cBoarder* rider);
-void func_001112F8(cBoarder* rider, float value);
-void func_00111360(cBoarder* rider, float value);
-void func_00111500(cBoarder* rider);
-void func_00111AF8(cBoarder* rider, int first, int second);
-void func_00111C18(cBoarder* rider);
-void func_00112008(cBoarder* rider, float value);
-void func_001129E8(cBoarder* rider, const t4Vector& axis, float angle);
-}
 
 #endif

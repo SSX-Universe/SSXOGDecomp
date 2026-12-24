@@ -2,7 +2,6 @@
 #ifdef SKIP_ASM
 #include "render/unknown295e90.h"
 extern "C" {
-void func_001C6BF8(cUnknown2913B0*);
 }
 #include "bxassert.h"
 // Four floats: a level, then three that are at most one (descriptive name).
@@ -110,6 +109,6 @@ INCLUDE_ASM("_Unknown/tu_001E65C0", func_001E6B58__FP14cUnknown295E90);
 #ifdef SKIP_ASM
 void func_001E6B58(cUnknown295E90*)
 {
-    func_001C6BF8(&D_002913B0);
+    D_002913B0.func_001C6BF8();
 }
 #endif
