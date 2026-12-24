@@ -551,6 +551,12 @@ public:
     void update(const tControlCmd& cmd);
 };
 
+// This game's handler has 0x3C bytes more than SSX Tricky's before its bucket node, which is at 0x868 here (the
+// nodes of object/railmannode cast from it); which of the bases grew is not known. Placeholder, descriptive name.
+struct tBoarderHandlerPad {
+    char Unknown00[0x3C];
+};
+
 // The rider's handler (RTTI name; type-info function 0x11F628, vtable 0x3661F0; cPlayer and cComputer derive from it).
 // Its type-info record at 0x3677D8 lists the bases with their offsets; the last one, the bucket node, is at 0x82C.
 // Its counterpart in SSX 3 is cRiderHandler. Size 0x860 without the rider.
@@ -584,6 +590,7 @@ class cBoarderHandler : virtual public cBoarder,
                         public cWipeOutRecoverControl,
                         public cLessonWaitControl,
                         public cResetWaitControl,
+                        public tBoarderHandlerPad,
                         public cBxSortObjNode {
 public:
     // The default bucket only serves cPlayer and cComputer until their own constructors are declared.
