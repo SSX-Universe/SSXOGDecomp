@@ -2137,7 +2137,7 @@ void cCrowdBoxNode::writeToReplayFrame(cBxReplayFrame* data)
 
 INCLUDE_ASM("object/railmannode", __20cUVScrollTexFlipNodeiP15tInstanceRecordP24tMakeUVScrollTexFlipData);
 #ifdef SKIP_ASM
-// 98%: the order of the first loads from the data, and the register that holds 0x3F800000 in the random number.
+// 98%: only the register that holds 0x3F800000 in the random number ($a0 in retail, $a1 in ours).
 cUVScrollTexFlipNode::cUVScrollTexFlipNode(const int bucket, tInstanceRecord* inst, tMakeUVScrollTexFlipData* data)
     : cUVScrollNode(bucket, 0x13, inst, data)
 {
