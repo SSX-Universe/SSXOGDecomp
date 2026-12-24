@@ -17,17 +17,52 @@
 #include "ui/overlaytextcolours.h"
 #include "ui/replayoverlay.h"
 #include "main/lessonman.h"
+#include "sound/bxaudio.h"
+
+extern cBXAudio* D_002C56E8;
 
 extern tAIUnknownTable D_0027A598;
 extern cPathSys D_0028ACF8;
 // The layouts of the marker bar's 14 pieces; only the first member is read here.
 struct tHUDPieceLayout {
     float Unknown00;
-    char Unknown04[0x10];
+    float Unknown04;
+    char Unknown08[0xC];
 };
 extern tHUDPieceLayout D_00291290[];
 
 float func_00218240(float angle);
+
+// Three of the scoring state's functions (_Unknown/tu_001367F8) that ai/riderscore.h doesn't declare yet (it has SSX
+// Tricky's list): to become member calls when it does.
+float scoreUnknown136A48(cAIUnknown5820* score) asm("func_00136A48__14cAIUnknown5820");
+int scoreUnknown136A70(cAIUnknown5820* score) asm("func_00136A70__14cAIUnknown5820");
+int scoreUnknown136AF0(cAIUnknown5820* score) asm("func_00136AF0__14cAIUnknown5820");
+// The run's counts inside the scoring state, 0x60 into it (descriptive).
+struct tHUDRunCounts {
+    char Unknown00[0x70];
+    int Unknown70;
+};
+// One of the scoring state's ten events (at 0x100 of it; descriptive names).
+struct tHUDScoreEvent {
+    /* 0x0 */ int Type;
+    /* 0x4 */ int Unknown4;
+    /* 0x8 */ float Duration;
+    /* 0xC */ float Time;
+
+    int getType() const { return Type; }
+};
+// Descriptive names (header inlines of the original, inferred).
+static inline int slideTo(int current, int target, int rate)
+{
+    if (target + rate < current) {
+        return current - rate;
+    }
+    if (current < target - rate) {
+        return current + rate;
+    }
+    return target;
+}
 // Descriptive names (inlines of the original, inferred from the xori tests): the screen of a save overlay that
 // hides the display, and whether the lesson is in its riding state (the word at 0xC of cLessonMan).
 static inline bool isHidingScreen(const cSaveOverlay* overlay)
@@ -42,6 +77,7 @@ static inline bool isLessonRiding(const cLessonMan* man)
 
 INCLUDE_ASM("ui/hudoverlay", __11cHUDOverlay);
 #ifdef SKIP_ASM
+// 99%: retail loads the track before it stores Unknown0FC (and keeps the NumPlayers load out of the delay slot)
 cHUDOverlay::cHUDOverlay()
 {
     func_001B9A78();
@@ -247,6 +283,7 @@ void cHUDOverlay::func_001B7178(int arg)
 
 INCLUDE_ASM("ui/hudoverlay", func_001B9A78__11cHUDOverlay);
 #ifdef SKIP_ASM
+// 97%: retail forms D_0028ACF8's address again where ours keeps it, and swaps two argument registers for it
 void cHUDOverlay::func_001B9A78()
 {
     NumMarkers = 0;
@@ -370,106 +407,104 @@ void cHUDOverlay::func_001B9F68()
 #endif
 
 INCLUDE_ASM("ui/hudoverlay", func_001B7188__11cHUDOverlay);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// 99.55%, see doc/problematic_functions.md
-void cHUDOverlay::func_001B9FD0()
+#ifdef SKIP_ASM
+// 99%: register order in the first loop's address, the two loads of the event-type test, and one score copy
+void cHUDOverlay::func_001B7188()
 {
     func_001B9F68();
-    if (D_00337C58->Unknown730->Unknown38->func_001A77F8()) {
-        cScreenOverlay::func_001B9FD0();
+    if (D_002852F8.getGame()->Unknown38->func_001A3260()) {
         return;
     }
-    switch (D_0032DE8C) {
+    switch (D_0027A598.getRoster()->Mode) {
     case 1:
     case 2:
     case 4:
     case 6:
-    case 7:
         break;
     case 3:
     case 5: {
-        int last = EA::Math::floatToInt(Unknown614);
-        int time = EA::Math::floatToInt(D_00337C58->Unknown730->Unknown1C->Unknown08);
+        int last = EA::Math::floatToInt(Unknown594);
+        int time = EA::Math::floatToInt(D_002852F8.getGame()->Unknown1C->Unknown08);
         if (time >= 1 && time <= 10 && time == last - 1) {
-            int i = 0;
-            do {
-                cBoarder* boarder = (&D_00337C58->Unknown730->Views[i])->Unknown14;
+            for (int i = 0; i < 4; i++) {
+                cBoarder* boarder = D_002852F8.getGame()->Views[i].Unknown14;
                 if (boarder && boarder->Unknown418 < 0) {
                     if (time == 10) {
-                        func_00233FF0(D_00343050, boarder);
+                        D_002C56E8->func_001F20A8();
                     }
-                    D_00343050->func_00216930();
+                    D_002C56E8->func_001FEB30();
                     break;
                 }
-                i++;
-            } while (i < 4);
+            }
         }
         break;
     }
     }
-    Unknown614 = EA::Math::floatToInt(D_00337C58->Unknown730->Unknown1C->Unknown08);
+    Unknown594 = EA::Math::floatToInt(D_002852F8.getGame()->Unknown1C->Unknown08);
     for (int i = 0; i < 4; i++) {
-        cBoarder* boarder = (&D_00337C58->Unknown730->Views[i])->Unknown14;
+        cBoarder* boarder = D_002852F8.getGame()->func_00181D40(i)->Unknown14;
         if (boarder) {
             tHUDRider* rider = &Riders[i];
             int state = boarder->Unknown428;
             rider->Unknown09C = (rider->Unknown09C + 1) % 54;
             rider->Unknown0A0 = 0;
-            rider->Unknown0A4 = false;
-            if (state == 0x13 || boarder->Unknown290 == 0) {
+            rider->Unknown0A4 = 0;
+            if (state == 0x14 || boarder->Unknown290 == 0) {
                 if (rider->Unknown09C >= 0x13) {
                     rider->Unknown0A0 = 1;
                 }
             } else {
                 rider->Unknown09C = 0;
             }
-            cAIUnknown5820& score = boarder->Unknown5820;
-            int points = score.func_00155440();
+            int points = scoreUnknown136A70(boarder->getScoring());
             if (points > 0 && points >= rider->Unknown004) {
                 float previous = rider->Unknown004;
-                rider->Unknown004 = rateslide(rider->Unknown004, points, 50);
-                rider->Unknown008 = score.func_001554C0();
-                if (Unknown104 & 0x10000) {
+                rider->Unknown004 = slideTo(rider->Unknown004, points, 50);
+                rider->Unknown008 = scoreUnknown136AF0(boarder->getScoring());
+                if (Unknown0F4 & 0x2000) {
                     if (rider->Unknown004 % 100 < EA::Math::floatToInt(previous) % 100) {
-                        D_00343050->func_0021A210();
+                        D_002C56E8->func_00202200();
                     }
                 }
             } else {
                 rider->Unknown004 = 0;
                 rider->Unknown008 = 0;
             }
-            rider->Unknown07C = rateslide(rider->Unknown07C, boarder->Unknown1C, 0.3f * (1.0f / 60.0f));
-            rider->Unknown080 = rateslide(rider->Unknown080, score.func_00155410(), 0.3f * (1.0f / 60.0f));
-            if (D_0032B390.getRoster()->getMode() == 6 && D_00337C58->Unknown730->LessonMan->func_0014EF00()) {
-                rider->Unknown07C = boarder->Unknown1C;
-                if (boarder->Unknown24 >= 20.0f) {
-                    for (int j = 0; j < 14; j++) {
-                        rider->Unknown00C[j].Unknown4 = 1;
-                        rider->Unknown00C[j].Unknown0 = D_00338008[j].Unknown04;
-                    }
-                }
+            float shown = rateslide(rider->Unknown07C, boarder->Unknown1C, 0.3f * (1.0f / 60.0f));
+            if ((rider->Unknown07C < 1.0f / 3.0f && shown >= 1.0f / 3.0f)
+                || (rider->Unknown07C < 2.0f / 3.0f && shown >= 2.0f / 3.0f)
+                || (rider->Unknown07C < 1.0f && shown >= 1.0f)) {
+                D_002C56E8->func_00200AB0();
             }
+            rider->Unknown07C = shown;
+            rider->Unknown080 = rateslide(rider->Unknown080, scoreUnknown136A48(boarder->getScoring()),
+                                        0.3f * (1.0f / 60.0f));
             float first = rider->Unknown07C;
             float second = rider->Unknown080;
             for (int j = 0; j < 14; j++) {
                 float part;
                 if (first > 0.0f) {
-                    rider->Unknown00C[j].Unknown4 = 1;
+                    if (!rider->Pieces[j].Unknown4) {
+                        D_002C56E8->func_00200AA8(j);
+                    }
+                    rider->Pieces[j].Unknown4 = 1;
                     part = first / (1.0f / 14.0f);
                 } else {
-                    rider->Unknown00C[j].Unknown4 = 0;
+                    rider->Pieces[j].Unknown4 = 0;
                     part = (second + first) / (1.0f / 14.0f);
                 }
                 part = bracket(0.0f, part, 1.0f);
-                rider->Unknown00C[j].Unknown0 = part * D_00338008[j].Unknown04 + (1.0f - part) * D_00338008[j].Unknown00;
+                rider->Pieces[j].Unknown0 = part * D_00291290[j].Unknown04 + (1.0f - part) * D_00291290[j].Unknown00;
                 first -= 1.0f / 14.0f;
             }
             rider->Unknown084 = 1.0f;
             rider->Unknown088 = 0.0f;
-            for (int j = 0; j < 12; j++) {
-                const tRiderScoreEvent& event = score.Events[j];
+            const tHUDScoreEvent* events =
+                reinterpret_cast<const tHUDScoreEvent*>(reinterpret_cast<const char*>(boarder) + 0x8470);
+            for (int j = 0; j < 10; j++) {
+                const tHUDScoreEvent& event = events[j];
                 if (event.getType() == 2 || event.getType() == 3) {
-                    rider->Unknown084 = func_001BCFF0(event.Time / event.Duration, 1.4f) + 1.0f;
+                    rider->Unknown084 = func_001BCFF0(event.Time / event.Duration, 0.6f) + 1.0f;
                     rider->Unknown088 = event.Time / event.Duration;
                 }
             }
@@ -479,21 +514,21 @@ void cHUDOverlay::func_001B9FD0()
                     rider->Unknown090 = 0.0f;
                 }
             }
-            if (~static_cast<const t4Vector&>(boarder->Unknown150) >= 3319.4443f) {
+            if (boarder->Unknown160 >= 3319.4443f) {
                 if (!rider->Unknown08C) {
                     rider->Unknown090 = 1.0f / 120.0f;
-                    rider->Unknown08C = true;
+                    rider->Unknown08C = 1;
                 }
             } else {
-                rider->Unknown08C = false;
+                rider->Unknown08C = 0;
             }
             float position = boarder->func_001055F8();
             if (boarder->Unknown418 >= 0) {
                 position = 0.0f;
             }
-            for (int j = 0; j < D_00337C58->Unknown730->Unknown1C->getNumRiders(); j++) {
-                float distance = D_00337C58->Unknown730->func_001814A8(j)->func_001055F8() - position;
-                rider->Unknown0C4[j] -= (rider->Unknown0C4[j] - distance) / 36.0f;
+            for (int j = 0; j < D_002852F8.getGame()->Unknown1C->Unknown88; j++) {
+                float distance = D_002852F8.getGame()->func_00189B78(j)->func_001055F8() - position;
+                rider->Unknown0A8[j] -= (rider->Unknown0A8[j] - distance) / 36.0f;
             }
             for (int j = 0; j < NumMarkers; j++) {
                 float distance = MarkerPositions[j] - position;
@@ -508,23 +543,26 @@ void cHUDOverlay::func_001B9FD0()
             } else {
                 rider->Unknown000 = 0.0f;
             }
-            if (boarder->Unknown1B4 != boarder->Unknown464->Unknown40) {
-                rider->Unknown0A4 = true;
+            if (reinterpret_cast<const int*>(boarder->Unknown464)[0x28 / 4] != boarder->Unknown1B4) {
+                rider->Unknown0A4 = 1;
             }
-            if (D_0032B390.getRoster()->getMode() == 3 || D_0032B390.getRoster()->getMode() == 5) {
+            if (D_0027A598.getRoster()->Mode == 3 || D_0027A598.getRoster()->Mode == 5) {
+                const tHUDRunCounts* counts = reinterpret_cast<const tHUDRunCounts*>(
+                    reinterpret_cast<const char*>(boarder->getScoring()) + 0x60);
                 if (rider->Unknown098 > 0.0f) {
                     rider->Unknown098 += 1.0f / 120.0f;
                     if (rider->Unknown098 > 1.0f) {
                         rider->Unknown098 = 0.0f;
                     }
                 } else {
-                    if (boarder->Unknown5820.Unknown74.Unknown7C >= Unknown0F8[0] && rider->Unknown094 == 2) {
+                    int score = counts->Unknown70;
+                    if (score >= static_cast<int>(Unknown0E8[0]) && rider->Unknown094 == 2) {
                         rider->Unknown094 = 3;
                         rider->Unknown098 += 1.0f / 120.0f;
-                    } else if (boarder->Unknown5820.Unknown74.Unknown7C >= Unknown0F8[1] && rider->Unknown094 == 1) {
+                    } else if (score >= static_cast<int>(Unknown0E8[1]) && rider->Unknown094 == 1) {
                         rider->Unknown094 = 2;
                         rider->Unknown098 += 1.0f / 120.0f;
-                    } else if (boarder->Unknown5820.Unknown74.Unknown7C >= Unknown0F8[2] && rider->Unknown094 == 0) {
+                    } else if (score >= static_cast<int>(Unknown0E8[2]) && rider->Unknown094 == 0) {
                         rider->Unknown094 = 1;
                         rider->Unknown098 += 1.0f / 120.0f;
                     }

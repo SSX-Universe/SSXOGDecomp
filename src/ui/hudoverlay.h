@@ -26,7 +26,8 @@ struct tHUDPiece {
 // What the display keeps for each rider. Size 0x124.
 struct tHUDRider {
     /* 0x000 */ float Unknown000;
-    /* 0x004 */ char Unknown004[8];
+    /* 0x004 */ int Unknown004; // the score shown
+    /* 0x008 */ int Unknown008;
     /* 0x00C */ tHUDPiece Pieces[14];
     /* 0x07C */ float Unknown07C;
     /* 0x080 */ float Unknown080;
