@@ -220,3 +220,24 @@ these first when a ported function is a near-match.
     bytes, 32 meshes) are this game's own classes, written from the assembly.
 65. **`check_func.py` can flag `D_00299CE0` against `D_00299CC8+0x18`**; `D_00299CC8` has `size:0xAE8` in
     `config/symbol_addrs.txt` now, so rebuild with `configure.py -c -a` if a listing still shows the bare name.
+
+## Added from the sound units (musicsys, sndplayopts, soundsys, speechsys, streamsys; 2026-12-24)
+
+66. **Sound code has real assertions**: a virtual call, slot 2 of `cSoundSys`, as
+    `D_002C5778->Unknown_2(cond, "text", "source/sound/newsound/<file>.cpp", line)`. `ASSERT` from `bxassert.h`
+    is not used in these units. The test text gives original names (`FILE_size`, `MAXMPFSIZE`, `mBigHeader`,
+    `mHeader`, `MAXSPCHBANKS`, `SNDMAXPATHLEN`, `Channel`).
+67. **A member's type matters for scheduling**: `bool` is four bytes, and under strict aliasing `int` loads can
+    move above `bool` stores but not above `int` stores. Try the member's type when loads will not hoist over
+    stores (`cSndPlayOpts::mPosStatic` as `bool[4]` took `OPTS_Reset` from 73% to a match).
+68. **A wrapper is a tail call only when it returns nothing**: `return f(x);` keeps its frame and `jal`; `f(x);`
+    in a void function becomes `j f`. That gives a wrapper's return type.
+69. **`names_from_diffs.py --apply` can give a libc function a C++-mangled name** when the unit declares it
+    without `extern "C"` (it cost util/menu and render/font matches until fixed). Run `check_func.py --unit` on
+    the other users of a callee after applying.
+70. **No `cPS2SoundManager`/`cSoundManager`, no critical sections, no PathFinder glue** in this game's sound
+    code. `cSoundSys`'s constructor starts the sound library on the 0x32000-byte heap the object begins with.
+    The sound-library callees are `func_<addr>` under `extern "C"` in each `.cpp` with their likely Tricky
+    names in comments; they want one shared header once the names are confirmed. Pads in
+    `src/sound/bankmanager.h` and `streamsys.h` stand in for unchecked layouts of units not split yet.
+71. **Not split: 0x208778-0x208850**, seven C callbacks between `sound/soundsys` and `sound/speechsys`.

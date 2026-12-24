@@ -50,8 +50,8 @@ public:
     /* 0x10 */ char* mpMainMemData;
     /* 0x14 */ int mMainMemDataSize;
     /* 0x18 */ cBankInstance* mpNext;
-    /* 0x1C */ cBankInstance* mpPrev;
-    /* 0x20 */ char mBankFilename[64];
+    // This game's instance is 0x1C bytes (sound/musicsys indexes the table by that); Tricky's goes on with
+    // mpPrev and a 64-byte file name. Only mBankStatus is checked here.
 };
 
 // The sound banks. Only the members used by decompiled code are declared.
@@ -61,9 +61,10 @@ public:
     ~cBankManager();
     void BANK_ShareBank(int Bank, int otherBank);
     void BANK_UnshareBank(int Bank);
-    virtual void ASYNCSYS_OnBeginAsyncLoad(int userHandle);
-    virtual void* ASYNCSYS_OnAsyncMainMemAlloc(int userHandle, int size, int memflags);
-    virtual void ASYNCSYS_OnEndAsyncLoad(int userHandle, int soundHandle, eAsyncSysEndState endState, char* pFilename,
+    // Not virtual in this game (see cAsyncSys).
+    void ASYNCSYS_OnBeginAsyncLoad(int userHandle);
+    void* ASYNCSYS_OnAsyncMainMemAlloc(int userHandle, int size, int memflags);
+    void ASYNCSYS_OnEndAsyncLoad(int userHandle, int soundHandle, eAsyncSysEndState endState, char* pFilename,
                                          void* pBuffer, int dataSize);
     void BANK_AllocMem(int Bank, int mainMemSize, int soundMemSize, int memflags);
     void BANK_UnLoad(int Bank);
@@ -75,14 +76,13 @@ public:
     int BANK_Loading(int Bank) { return mBank[Bank].mBankStatus == LOADING; } // SSX 3's PSP name; inline
     // Whether a sound of the loaded bank is still playing (SSX 3's PSP name; inline). It comes before BANK_Handle, as
     // in SSX 3: retail calls BANK_Handle from it instead of inlining it.
+    // This game's version has no critical section around it (checked in sound/musicsys).
     int BANK_InUse(int Bank)
     {
-        SNDSYS_entercritical();
         int inUse = 0;
         if (BANK_Used(Bank)) {
             inUse = SNDbankinuse(BANK_Handle(Bank)) == 1;
         }
-        SNDSYS_leavecritical();
         return inUse;
     }
     // The bank's handle, or -1 while it isn't loaded (inline: retail's copy follows sound/bankmanager).
@@ -93,9 +93,16 @@ public:
         }
         return -1;
     }
+    // Members of this game that sound/musicsys calls (unnamed; the class is a guess from Tricky's calls in the
+    // same places: BANK_AsyncLoad, here with a buffer and its size, and a call the song's destructor makes).
+    void func_001F3640(char* pFilename, int Bank, void* buffer, int size);
+    void func_001F4AE8(int Bank);
 
-    /* 0xA38 */ int mMaxBanks;
-    /* 0xA3C */ cBankInstance* mBank;
+    // Tricky's members of the classes between cMonitor and here end 0x26A8 bytes short of this game's
+    // (0x32B18 for 0x351C0): the layouts of cBankMonitor and cAsyncSys are not checked yet.
+    char Unknown32B18[0x26A8];
+    /* 0x351C0 */ int mMaxBanks;
+    /* 0x351C4 */ cBankInstance* mBank;
 };
 
 // The one bank manager (set by its constructor).

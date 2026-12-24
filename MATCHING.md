@@ -10,9 +10,9 @@ Written on 2026-12-24 from `scripts/check_func.py --unit <unit>` for each unit. 
 | Full link | byte-identical |
 | Compiler | `ee-gcc 2.9-ee-991111`, `-O2 -fno-edge-lcm` ([evidence](docs/notes/compiler_versions.md)) |
 | Functions | about 4,800 (the Ghidra server's count; splat labels 6,594 starts, which over-splits) |
-| Split into source files | 919, in 28 units |
-| With C++ | 911 |
-| Matching | 847 |
+| Split into source files | 1104, in 33 units |
+| With C++ | 1096 |
+| Matching | 1023 |
 
 | Unit | Functions | With C++ | Matching |
 |---|---|---|---|
@@ -31,6 +31,11 @@ Written on 2026-12-24 from `scripts/check_func.py --unit <unit>` for each unit. 
 | `_Unknown/tu_001DC530` | 26 | 26 | 25 |
 | `sound/fileparser` | 19 | 19 | 19 |
 | `sound/monitor` | 23 | 23 | 22 |
+| `sound/musicsys` | 59 | 59 | 57 |
+| `sound/sndplayopts` | 44 | 44 | 43 |
+| `sound/soundsys` | 4 | 4 | 4 |
+| `sound/speechsys` | 32 | 32 | 28 |
+| `sound/streamsys` | 46 | 46 | 44 |
 | `intersect/riderspheretree` | 20 | 20 | 20 |
 | `_Unknown/tu_0020D720` | 4 | 4 | 4 |
 | `intersect/bxtree` | 9 | 9 | 9 |
@@ -105,6 +110,15 @@ Written on 2026-12-24 from `scripts/check_func.py --unit <unit>` for each unit. 
 | `render/font` | `text__5cFontffPCUsf` | 84.9% |
 | `_Unknown/tu_001DC530` | `calcBoundBox__16tParticleEmitterR9tBoundBox` | 99.9% |
 | `sound/monitor` | `__8cMonitor14eSOUNDDEF_MODE` | 96.1% |
+| `sound/musicsys` | `__9cMusicSysii14eSOUNDDEF_MODE` | 98.6% |
+| `sound/musicsys` | `MUSIC_LoadLoopBank__9cMusicSys` | 96.0% |
+| `sound/sndplayopts` | `__12cSndPlayOpts14eSOUNDDEF_MODE` | 95.7% |
+| `sound/speechsys` | `func_00208850__FPce` | 71.4% |
+| `sound/speechsys` | `func_00208888__FPce` | 76.7% |
+| `sound/speechsys` | `LoadConfig__15cSpeechInstanceiPCc` | 98.5% |
+| `sound/speechsys` | `func_00209090__15cSpeechInstanceP13tSpeechSample` | 98.8% |
+| `sound/streamsys` | `func_002097F0__FPce` | 71.4% |
+| `sound/streamsys` | `__10cStreamSysii14eSOUNDDEF_MODE` | 95.8% |
 | `util/bxps2memcard` | `StartGetInfo__11cPS2MemCardi` | 92.5% |
 | `util/bxps2memcard` | `GetStatus__11cPS2MemCardiPUs` | 95.5% |
 | `util/bxps2memcard` | `GetTitleString__11cPS2MemCardiPUs` | 82.0% |

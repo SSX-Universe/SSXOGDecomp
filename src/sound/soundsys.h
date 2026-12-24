@@ -41,21 +41,22 @@ public:
 // The base of every sound system class. In this game it holds 0x32000 bytes of data and the vtable pointer
 // sits after them, at 0x32000 (checked in sound/monitor; Tricky has one pointer and the vtable pointer at 0x4).
 // The vtable has three slots here, the destructor and two that are pure in cMonitor's vtable (0x002BCF68):
-// Tricky's SetMode has no slot.
+// Tricky's SetMode has no slot. There is no cSoundManager in this game: the constructor starts the sound
+// library itself, on the 0x32000 bytes the object begins with.
 class cSoundSys {
 public:
     cSoundSys(eSOUNDDEF_MODE mode);
     virtual ~cSoundSys();
-    virtual void Unknown_2() = 0;
+    // The assertion handler: sound/musicsys calls it with the test's result, its text
+    // ("FILE_size(filename) <= MAXMPFSIZE"), the source file and the line. (Unnamed.)
+    virtual void Unknown_2(int passed, const char* test, const char* file, int line) = 0;
     virtual unsigned int SndRand() = 0;
-    cSoundManager* GetSoundManager(); // SSX 3's name (inline there)
 
-    /* 0x00000 */ cSoundManager* pManager; // Tricky's member; not checked in this game
-    /* 0x00004 */ char Unknown04[0x31FFC];
+    /* 0x00000 */ char mHeap[0x32000]; // the sound library's heap (descriptive name)
     /* 0x32000 */ // vtable pointer
 };
 
 // The one cSoundSys (set by its constructor).
-extern cSoundSys* D_003436F8;
+extern cSoundSys* D_002C5778;
 
 #endif /* SOUND_SOUNDSYS_H */

@@ -18,7 +18,9 @@ struct tMidiBank {
 // declared.
 class cMidiSys : public cBankSys {
 public:
-    cMidiSys(int MaxBanks, eSOUNDDEF_MODE audioMode);
+    // Three arguments in this game (cStreamSys's constructor passes its own three on unchanged); what the
+    // second is to this class is not checked.
+    cMidiSys(int MaxBanks, int numStreams, eSOUNDDEF_MODE audioMode);
     ~cMidiSys();
     void MIDI_Open(int bank, char* data); // sets up a MIDI file to play on the bank (SSX 3's name)
     // A monitor callback: plays the sequence in the instance (bank in mData1, data in mData2) again at the volume in
