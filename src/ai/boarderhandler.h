@@ -653,6 +653,7 @@ public:
     virtual void writeToReplayFrame(cBxReplayFrame* data);
     virtual void readFromReplayFrame(cBxReplayFrame* data);
     void func_00108FA8(int state);
+    void func_0011DF68(); // draws the rider (ai/boarderrender)
     void func_00109130(int state);
     void func_00109010(int next);
     void func_00109068(int previous);

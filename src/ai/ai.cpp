@@ -137,7 +137,6 @@ void func_001E9510(tUnknown1E8970* loader, int flags);
 extern "C" void func_001E9070(tUnknown1E8970* loader, cBoarder* rider, int flag, tPartFlags flags);
 void func_0018AC08(const char* format, ...);
 extern "C" void func_00103DF8(cRaceHandler* handler, cAI& ai);
-extern "C" void func_00113180(cBoarder* rider);
 extern "C" void func_0014CB38(void* player);
 extern "C" int func_00154078(tAIUnknownTable* table);
 int func_00159328(int arg, int track);
@@ -1491,7 +1490,7 @@ void cPostAI::update()
         cBoarder* boarder = D_002852F8.getGame()->func_00189B78(i);
         boarder->func_001057D0();
         if (isRiderLoaded(boarder)) {
-            func_00113180(boarder);
+            boarder->func_00113180();
         }
         boarder->func_00110E58();
         boarder->Unknown42C = boarder->Unknown16C;
@@ -1515,7 +1514,7 @@ void cPostAI::func_001032D0()
             }
         }
         if (isRiderLoaded(boarder)) {
-            func_00113180(boarder);
+            boarder->func_00113180();
         }
         boarder->func_00110E58();
         boarder->Unknown42C = boarder->Unknown16C;

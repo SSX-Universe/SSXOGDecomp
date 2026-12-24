@@ -1193,12 +1193,12 @@ void cUnknown2913B0::func_001C4F10()
 }
 #endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001C4F28__14cUnknown2913B0PUlT1i);
+INCLUDE_ASM("render/ps2graphicsman", func_001C4F28__14cUnknown2913B0);
 #ifdef SKIP_ASM
 // 72%: the same stores; constants and window fields are loaded in another order.
 // Queues a packet that draws into the whole frame: the frame buffer, the window as the scissor and the screen's
-// centre as the offset. The arguments of the name aren't used.
-void cUnknown2913B0::func_001C4F28(unsigned long* start, unsigned long* end, int linked)
+// centre as the offset.
+void cUnknown2913B0::func_001C4F28()
 {
     unsigned long* packet = VifPtr;
     packet[2] = 0x1300000000000000UL;
@@ -2157,6 +2157,9 @@ inline void cLineBuilder::BeginStrip(const tBxVertex& vertex, const t4Vector& po
 }
 // 68%: the packet words are stored through other registers and offsets (the line builder's packet pointer), and the
 // vertex positions are copied with lq/sq in retail.
+// behaviour_diff: retail keeps all seven copies of the vertex writer (21 conversions to int), ours merges the tails of
+// three of them, which accounts for the store offsets, cursor steps and shifts listed; retail also copies the net
+// matrix through a second one. The same words go to the same places.
 // Draws a line strip through the vertices' positions, clipped to the bounds ScreenMin to ScreenMax: a segment inside
 // continues the open strip, one entering or leaving is clipped, and one crossing the bounds with both ends outside is
 // drawn as a strip of its own. The last argument is unused.
@@ -2324,6 +2327,8 @@ static inline int clipPolygon(cUnknown2913B0& graphics, int plane, int count, co
 }
 
 // 93%: retail's frame is 16 bytes larger (it saves one register more) and the loops keep other registers.
+// behaviour_diff: retail loads a new point's y once more for the second test of it, writes !(code & 1) as xori/andi
+// (ours branches the other way) and takes count - (k + 1) where ours takes (count - 1) - k.
 // Draws one triangle of the transformed vertices, cut to the view's box, as a strip.
 void cUnknown2913B0::func_001C94B0(int a, int b, int c)
 {
@@ -2748,7 +2753,7 @@ bool cUnknown2913B0::func_001CB4E8()
     bool result = false;
     if (D_002852F8.Unknown730) {
         for (int i = 0; i < 2; i++) {
-            if (Unknown14B8[Unknown1468][i] > 0 || *Unknown3CD0[Unknown1468][i]) {
+            if (Unknown14B8[Unknown1468][i] > 0 || Unknown3CD0[Unknown1468][i].Count) {
                 result = true;
                 break;
             }
@@ -2783,7 +2788,7 @@ void cUnknown2913B0::func_001CB610()
 {
     for (int i = 0; i < 2; i++) {
         Unknown14B8[Unknown1468][i] = 0;
-        Unknown3CD0[Unknown1468][i][0] = 0;
+        Unknown3CD0[Unknown1468][i].Count = 0;
     }
 }
 #endif
@@ -2797,8 +2802,8 @@ extern "C" void func_001CB670(cUnknown2913B0* graphics)
     for (int i = 0; i < 2; i++) {
         graphics->Unknown14B8[0][i] = 0;
         graphics->Unknown14B8[1][i] = 0;
-        graphics->Unknown3CD0[0][i][0] = 0;
-        graphics->Unknown3CD0[1][i][0] = 0;
+        graphics->Unknown3CD0[0][i].Count = 0;
+        graphics->Unknown3CD0[1][i].Count = 0;
     }
 }
 #endif
@@ -2813,7 +2818,7 @@ void cUnknown2913B0::func_001CB6A0(int value, float depth)
     int view = Unknown1474;
     ASSERT(static_cast<unsigned int>(view) < 2);
     int& count = Unknown14B8[Unknown1468][view];
-    tDepthEntry* entries = reinterpret_cast<tDepthEntry*>(Unknown14D0 + Unknown1468 * 0x1400 + view * 0xA00);
+    tDepthEntry* entries = reinterpret_cast<tDepthEntry*>(reinterpret_cast<char*>(Unknown14D0) + Unknown1468 * 0x1400 + view * 0xA00);
     tDepthEntry* entry;
     if (count < 10) {
         entry = &entries[count++];

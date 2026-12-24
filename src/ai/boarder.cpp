@@ -16,14 +16,6 @@
 #include "_Unknown/tu_00257DC0.h"
 #include "intersect/worldline.h"
 #include "object/objunknown346488.h"
-#ifdef SKIP_ASM
-#include "ui/overlaycolours.h"
-static tRGB BoarderMagenta = tRGB(1.0f, 0.0f, 1.0f); // descriptive names; nothing in the file uses these four
-static tRGB BoarderPurple = tRGB(0.5f, 0.0f, 0.5f);
-static tRGB BoarderBlue = tRGB(0.0f, 0.0f, 1.0f);
-static tRGB BoarderNavy = tRGB(0.0f, 0.0f, 0.5f);
-#include "ui/overlaydefaults.h"
-#endif
 
 #ifdef SKIP_ASM
 #include "bx/appman.h"
@@ -344,7 +336,6 @@ extern "C" void func_00104978(cBoarder* rider);
 extern "C" {
 void func_0014C020(void* player, float value);
 void func_0014C0F0(void* player);
-void func_0011DF68(cBoarderHandler* handler);
 void func_0014BF30(void* player, cBxReplayFrame* data);
 void func_0014BF88(void* player, cBxReplayFrame* data);
 }
@@ -362,6 +353,22 @@ void* func_00260CB8(cAIUnknownRefMan* man, int group, int node, int patch);
 // Unnamed functions of the rider's controls and handlers: they write and read what they keep at the address
 // they are given to a replay frame.
 // The controls' own functions the handler dispatches to by state, with the control object they work on.
+
+#ifdef SKIP_ASM
+// The unit's constant colours (nothing decompiled draws with them); the static initialiser at 0x10B248 fills them.
+// 64.1%: the order and registers of the stores; the same values go to the same places.
+tARGB D_002C5F00[4] = {
+    tARGB(0.8f, 0.61960787f, 0.0f, 0.0f),
+    tARGB(0.8f, 0.61960787f, 0.61960787f, 0.0f),
+    tARGB(0.8f, 0.0f, 0.61960787f, 0.0f),
+    tARGB(0.8f, 0.61960787f, 0.0f, 0.61960787f),
+};
+tARGB D_002C5F40(1.0f, 1.0f, 1.0f, 1.0f);
+tARGB D_002C5F50(1.0f, 1.0f, 1.0f, 1.0f);
+tRGB D_002C5F60(1.0f, 0.9645f, 0.0f);
+tRGB D_002C5F70(1.0f, 0.4746f, 0.0f);
+tRGB D_002C5F80(1.0f, 0.0758f, 0.002f);
+#endif
 
 INCLUDE_ASM("ai/boarder", __8cBoarder);
 #ifdef SKIP_ASM
@@ -527,7 +534,7 @@ void cBoarder::func_001050F0()
     t4Vector position = t4Vector(Unknown57A4->Start, 1.0f) +
                         func_0010AF58() * direction;
     func_00109448(position, t4Vector(0.0f, 0.0f, 0.0f, 0.0f), 0, angle, 0.0f);
-    func_00113180();
+    this->func_00113180();
 
     Unknown18 = D_002852F8.getGame()->Unknown78;
     Unknown1E4 = 0x1A;
@@ -660,7 +667,64 @@ static inline t4Vector getZAxis(const t4Matrix& matrix)
 }
 #endif
 
+#ifdef SKIP_ASM
+extern "C" void* func_0010DE58(struct tUnknown10DE58* self);
+extern "C" void* func_00151170(char* self, int character);
+extern int D_002A86D8[], D_002A86B0[], D_002AEB78[], D_002AEB68[], D_002AEB88[];
+// Stand-in for the player's vtable, at 0x3D4 (ai/riderplayer.h clashes with this file's own declarations).
+struct tPlayerSlots {
+    char Unknown000[0x3D4];
+    virtual void func_slot0();
+    virtual void func_slot1();
+};
+#endif
+
 INCLUDE_ASM("ai/boarder", func_00105698);
+#ifdef SKIP_ASM
+// Makes the rider's animation player (the computer's and the player's differ in their vtables), and a second one for
+// some boards.
+extern "C" void func_00105698(cBoarder* rider)
+{
+    if (rider->Unknown6CF4) {
+        return;
+    }
+    ASSERT(!rider->Unknown6CF8);
+    if (rider->Unknown420 == 2) {
+        char* object = reinterpret_cast<char*>(rider) + 0x6D5C;
+        func_0010DE58(reinterpret_cast<tUnknown10DE58*>(object));
+        *reinterpret_cast<const void**>(object + 0x3D4) = D_002A86D8;
+        *reinterpret_cast<const void**>(reinterpret_cast<char*>(rider) + 0x71B8) = D_002AEB78;
+        *reinterpret_cast<const void**>(reinterpret_cast<char*>(rider) + 0x71BC) = D_002AEB68;
+        rider->Unknown6CF4 = object;
+    } else {
+        char* object = reinterpret_cast<char*>(rider) + 0x6D5C;
+        func_0010DE58(reinterpret_cast<tUnknown10DE58*>(object));
+        *reinterpret_cast<const void**>(object + 0x3D4) = D_002A86B0;
+        *reinterpret_cast<const void**>(reinterpret_cast<char*>(rider) + 0x71B8) = D_002AEB88;
+        rider->Unknown6CF4 = object;
+    }
+    char* player = static_cast<char*>(rider->Unknown6CF4);
+    char* state = player + 0x20;
+    tPlayerSlots* first = reinterpret_cast<tPlayerSlots*>(player);
+    *reinterpret_cast<cBoarder**>(state + 0x3A8) = rider;
+    *reinterpret_cast<tPlayerSlots**>(state + 0x3AC) = first;
+    *reinterpret_cast<cBoarder**>(player + 0x1C) = rider;
+    first->func_slot1();
+
+    int kind = rider->Unknown464->Unknown40;
+    if (kind == 7 || kind == 1 || kind == 5 || kind == 0xF || kind == 9 || kind == 0xD) {
+        char* second = static_cast<char*>(func_00151170(reinterpret_cast<char*>(rider) + 0x71C0,
+                                                        rider->Unknown464->Unknown40));
+        char* secondState = second + 0x20;
+        tPlayerSlots* other = reinterpret_cast<tPlayerSlots*>(second);
+        *reinterpret_cast<cBoarder**>(secondState + 0x3A8) = rider;
+        *reinterpret_cast<tPlayerSlots**>(secondState + 0x3AC) = other;
+        rider->Unknown6CF8 = other;
+        *reinterpret_cast<cBoarder**>(second + 0x1C) = rider;
+        other->func_slot1();
+    }
+}
+#endif
 
 INCLUDE_ASM("ai/boarder", func_001057D0__8cBoarder);
 #ifdef SKIP_ASM
@@ -3167,7 +3231,7 @@ bool cBoarder::func_0011F488()
 #endif
 #endif
 
-INCLUDE_ASM("ai/boarder", func_0010B248);
+INCLUDE_ASM("ai/boarder", _GLOBAL_$I$D_002C5F00);
 
 INCLUDE_ASM("ai/boarder", func_0010B330__8cBoarderi);
 #ifdef SKIP_ASM
@@ -3198,7 +3262,7 @@ INCLUDE_ASM("ai/boarder", func_0010B358__15cBoarderHandler);
 #ifdef SKIP_ASM
 void cBoarderHandler::func_0010B358()
 {
-    func_0011DF68(this);
+    func_0011DF68();
 }
 #endif
 

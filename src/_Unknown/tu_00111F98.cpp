@@ -26,6 +26,8 @@ struct tUnitEntry {
     int Unknown28;
     char Unknown2C[0x1C];
     float Unknown48;
+    char Unknown4C[0x14];
+    int Unknown60;
 };
 t4Vector func_00112510(const t4Vector& v, const t4Vector& fallback);
 extern "C" int func_00150F70(cUnknown151980* self, int kind);
@@ -84,6 +86,22 @@ static inline void preRotate(t4Matrix& matrix, const t4Vector& axis, float angle
     matrix.setRotation(axis, angle);
     copyParts(matrix.Rows[3], offset);
     matrix *= old;
+}
+// The operator* of math/matrix.h writing straight into its destination: retail has no copy after the product.
+static inline void multiplyInto(t4vect& result, const t4Matrix& m, const t4Vector& v)
+{
+    asm("lqc2 $vf4, 0x0(%1)\n"
+        "lqc2 $vf5, 0x10(%1)\n"
+        "lqc2 $vf6, 0x20(%1)\n"
+        "lqc2 $vf7, 0x30(%1)\n"
+        "lqc2 $vf8, %2\n"
+        "vmulax.xyzw ACC, $vf4, $vf8x\n"
+        "vmadday.xyzw ACC, $vf5, $vf8y\n"
+        "vmaddaz.xyzw ACC, $vf6, $vf8z\n"
+        "vmaddw.xyzw $vf12, $vf7, $vf8w\n"
+        "sqc2 $vf12, %0"
+        : "=m"(result)
+        : "r"(&m), "o"(v));
 }
 // Descriptive name: three angles of a turn each, 0x4000 to a turn, in radians.
 static inline t3Vector turnOf(const short* angles)
@@ -317,17 +335,137 @@ void cBoarder::func_00113040()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00111F98", func_00113180);
-
-INCLUDE_ASM("_Unknown/tu_00111F98", func_00114270__8cBoarderR8t4Matrix);
+INCLUDE_ASM("_Unknown/tu_00111F98", func_00113180__8cBoarder);
 #ifdef SKIP_ASM
-// 66% (184 bytes long): the same steps; retail shares the end of the two turns to the normal, ours keeps both whole,
-// and the angles' sines are scheduled differently
+// 72.6%: a larger frame (0x190 for 0x170), registers, and retail addresses the rotation matrices and row 0 of the
+// board matrix through other registers; behaviour_diff lists only those.
+// Builds the rider's matrix from his rotation and place, with the spin and flip about the model's middle, keeps the
+// board's copy of it, poses the model and finds the board's four corners (descriptive reading).
+void cBoarder::func_00113180()
+{
+    t4Matrix& body = Unknown4AA0;
+    Unknown170.matrix(body);
+    t4Vector position = Unknown140 + Unknown2C0 * Unknown308 +
+                        Unknown330 * (reinterpret_cast<const tUnitEntry*>(Unknown464)->Unknown48 * Unknown244.X);
+    body.Rows[3].Vector.X = position.Vector.X;
+    body.Rows[3].Vector.Y = position.Vector.Y;
+    body.Rows[3].Vector.Z = position.Vector.Z;
+    body.Rows[3].Vector.W = position.Vector.W;
+    ASSERT(body.Rows[0].Vector.X > -1e30f && body.Rows[0].Vector.X < 1e30f);
+    if (Unknown1D0 != 0.0f || Unknown1D4 != 0.0f) {
+        const tRiderModelPose* pose = &Unknown79C.Unknown3E30[0];
+        const t3Vector* offset = reinterpret_cast<const t3Vector*>(reinterpret_cast<const char*>(pose) + 0x230);
+        float height = pose->Unknown240.x * offset->Vector.Z;
+        multiplyInto(body.Rows[3], body, t4Vector(0.0f, 0.0f, height, 1.0f));
+        body.rotate(t4Vector(0.0f, 0.0f, 1.0f, 0.0f), Unknown1D0);
+        body.rotate(t4Vector(1.0f, 0.0f, 0.0f, 0.0f), Unknown1D4);
+        multiplyInto(body.Rows[3], body, t4Vector(0.0f, 0.0f, -height, 1.0f));
+    }
+
+    const tRiderModelPose* pose = &Unknown79C.Unknown3E30[0];
+    const t3Vector* offset = reinterpret_cast<const t3Vector*>(reinterpret_cast<const char*>(pose) + 0x230);
+    t3Vector scaledOffset = pose->Unknown240.x * *offset;
+    t4Vector place(scaledOffset, 1.0f);
+    t4Matrix& board = Unknown4A60;
+    *reinterpret_cast<tViewMatrix*>(&Unknown4A60) = *reinterpret_cast<const tViewMatrix*>(&Unknown4AA0);
+    func_00114270(board, Unknown30C);
+    if (reinterpret_cast<const tUnitEntry*>(Unknown464)->Unknown60) {
+        t4Vector where = Unknown4AA0 * place;
+        body.rotate(t4Vector(0.0f, 0.0f, 1.0f, 0.0f), -Unknown168);
+        t4Vector turned = Unknown4AA0 * place;
+        t4Vector moved = getMatrixPosition(body) + where - turned;
+        body.Rows[3].Vector.X = moved.Vector.X;
+        body.Rows[3].Vector.Y = moved.Vector.Y;
+        body.Rows[3].Vector.Z = moved.Vector.Z;
+        body.Rows[3].Vector.W = moved.Vector.W;
+    }
+
+    cUnknown151980* player = reinterpret_cast<cUnknown151980*>(Unknown6CF4);
+    if (player) {
+        if (!(Unknown428 == 1 && player->Unknown08) && player->Unknown08 != 0xD1 && player->Unknown08 != 0xEB &&
+            Unknown428 != 6) {
+            if (Unknown424 == 2 || Unknown424 == 4) {
+                place += Unknown2C0 * Unknown1C0 * reinterpret_cast<const tUnitEntry*>(Unknown464)->Unknown48;
+            }
+            ASSERT(place.w() == 1.0f);
+            multiplyInto(body.Rows[3], body, place);
+            Unknown79C.func_001EF088(reinterpret_cast<int>(&board));
+            if (reinterpret_cast<const tUnitEntry*>(Unknown464)->Unknown60) {
+                if (static_cast<unsigned int>(Unknown424 - 2) < 2) {
+                    float sine;
+                    float cosine;
+                    func_00218128(Unknown164 * (-0.007853982f / reinterpret_cast<const tUnitEntry*>(Unknown464)->Unknown48),
+                                  &sine, &cosine);
+                    t4Vector base = Unknown140 - getMatrixPosition(body);
+                    base = getMatrixPosition(body) + Unknown1A0 * (base * Unknown1A0);
+                    float scale = reinterpret_cast<const tUnitEntry*>(Unknown464)->Unknown48;
+                    float up = scale * 25.0f;
+                    float ahead = scale * 15.0f;
+                    float out = scale * 60.0f;
+                    t4Vector first = base + Unknown190 * ahead + Unknown180 * (out * bracket(-0.8f, cosine, 0.8f)) +
+                                     Unknown1A0 * (up * (sine < 0.1f ? 0.1f : sine));
+                    t4Vector second = base - Unknown190 * ahead - Unknown180 * (out * bracket(-0.8f, cosine, 0.8f)) -
+                                      Unknown1A0 * (up * (0.1f < sine ? 0.1f : sine));
+                    Unknown79C.func_001EF0A8(&body, &first, &second);
+                } else {
+                    Unknown79C.func_001EF098(reinterpret_cast<int>(&body));
+                }
+                Unknown4AE0[4].rotate(t4Vector(1.0f, 0.0f, 0.0f, 0.0f), Unknown168);
+            } else {
+                t4Vector first = Unknown79C.func_001EF058(1, 1, &board);
+                t4Vector second = Unknown79C.func_001EF058(1, 0, &board);
+                Unknown79C.func_001EF0A8(&body, &first, &second);
+            }
+        } else {
+            ASSERT(place.w() == 1.0f);
+            multiplyInto(body.Rows[3], body, place);
+            Unknown79C.func_001EF098(reinterpret_cast<int>(&body));
+            Unknown79C.func_001EF088(reinterpret_cast<int>(&board));
+        }
+
+        t4Vector centre = getMatrixPosition(board);
+        float front;
+        float back;
+        float side;
+        if (Unknown420 == 0) {
+            front = 96.09368f;
+            back = 98.02858f;
+            side = 16.22651f;
+        } else if (Unknown420 == 1) {
+            front = 84.922966f;
+            back = 84.07263f;
+            side = 16.232784f;
+        } else {
+            front = 114.15547f;
+            back = 124.23839f;
+            side = 15.998993f;
+        }
+        const tUnitEntry* entry = reinterpret_cast<const tUnitEntry*>(Unknown464);
+        if (entry->Unknown28) {
+            float swapped = front;
+            front = back;
+            back = swapped;
+        }
+        t4Vector nose = centre + axisOf(board, 0) * (front * entry->Unknown48);
+        t4Vector tail = centre - axisOf(board, 0) * (back * entry->Unknown48);
+        t4Vector across = axisOf(board, 2) * (side * entry->Unknown48);
+        Unknown5760.Rows[0] = nose + across;
+        Unknown5760.Rows[1] = nose - across;
+        Unknown5760.Rows[2] = tail + across;
+        Unknown5760.Rows[3] = tail - across;
+    }
+}
+#endif
+
+INCLUDE_ASM("_Unknown/tu_00111F98", func_00114270__8cBoarderR8t4Matrixf);
+#ifdef SKIP_ASM
+// 66.4% (168 bytes long): retail shares the end of the two turns to the normal, ours keeps both whole, and the angles'
+// sines are scheduled differently.
 // Turns a matrix by the root joint of the rider's model (its angles and place), and on the ground leans it to the
 // ground's normal and lifts it by the board's chatter.
-// behaviour_diff: retail copies the vectors with sq/sqc2 where ours stores the four floats; the same values go to
-// the same places.
-void cBoarder::func_00114270(t4Matrix& matrix)
+// behaviour_diff: the second copy of the rotation's stores (retail has one), and retail copies the old matrix through
+// a register; the same values go to the same places.
+void cBoarder::func_00114270(t4Matrix& matrix, float)
 {
     const char* model = reinterpret_cast<const char*>(this);
     const short* angles = reinterpret_cast<const short*>(model + 0x4754);
@@ -356,7 +494,7 @@ void cBoarder::func_00114270(t4Matrix& matrix)
         if (Unknown1CC > 0.0f) {
             t4Vector raise = t4Vector(0.0f, 0.0f, 0.0f, 1.0f) + Unknown2A0 * Unknown1CC;
             ASSERT(raise.w() == 1.0f);
-            matrix.Rows[3] = matrix * raise;
+            multiplyInto(matrix.Rows[3], matrix, raise);
         }
     }
 }
