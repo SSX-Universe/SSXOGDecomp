@@ -8,6 +8,7 @@
 #include "main/memcard.h"
 #include "replay/replay.h"
 #include "ui/overlays.h"
+#include "ui/replayoverlay.h"
 extern "C" {
 }
 #include "realmem.h"
@@ -16,18 +17,12 @@ extern "C" {
 struct tUnknown1E64B0 {
     void func_001E64B0();
     void func_001E64C0();
-    void func_001E6458();
-    void func_001E6460();
-    void func_001E6468();
-    void func_001E6478();
     int func_001E64A0();
     void func_001E64A8();
     int func_001E64D0();
     int func_001E64D8();
     int func_001E64E0();
     int func_001E64E8();
-    void func_001E6280(int value);
-    tUnknown1E64B0* func_001E6288();
     void func_001E6518();
     int Unknown00;
     int Unknown04;
@@ -38,58 +33,6 @@ struct tUnknown1E64B0 {
     char Unknown18C[0x29C];
     int Unknown428;
     int Unknown42C;
-};
-struct tUnknown1E2570 {
-    void func_001E2570();
-    void func_001E3C60(int value);
-    char Unknown000[0xF0];
-    float UnknownF0;
-    float UnknownF4;
-    float UnknownF8;
-    char Unknown0FC[0x30C];
-    float Unknown408;
-    int Unknown40C;
-    int Unknown410;
-    int Unknown414;
-    int Unknown418;
-};
-// The overlay itself (SSX Tricky's cReplayOverlay, unchecked): what these functions read (descriptive names).
-struct tUnknownReplayOverlay {
-    void func_001E2660(int arg);
-    void func_001E25B0();
-    void func_001E44F8();
-    void func_001E5F10();
-    void func_001E5F20();
-    void func_001E6268();
-    void func_001E6270();
-    void func_001E6278();
-    void func_001E53E0();
-    void func_001E5A40();
-    void func_001E5998(int port);
-    void func_001E5608(int arg);
-    void func_001E5AD8();
-    void func_001E5CB8();
-    void func_001E5D98();
-    void func_001E5E30();
-    int func_001E5E98(int arg);
-    void func_001E5588();
-    char Unknown000[0x44];
-    bool Unknown044;
-    char Unknown048[0xA8];
-    float UnknownF0;
-    float UnknownF4;
-    float UnknownF8;
-    char Unknown0FC[0x78];
-    cBackdropOverlay* Menu; // 0x174
-    char Unknown178[0x8];
-    int State; // 0x180
-    int Unknown184;
-    int Unknown188;
-    int Port; // 0x18C
-    char Unknown190[0x288];
-    int Target; // 0x418
-    char Unknown41C[0x18];
-    int Moving; // 0x434
 };
 struct tUnknownView {
     void func_001E61A0(float x, float y, float z);
@@ -112,6 +55,14 @@ struct tUnknownPad { // what D_002C5128 points to
     int Now;
     char Unknown10[0x18];
     int Unknown28;
+
+    int takePressed() // descriptive name (an inline of the original, inferred)
+    {
+        int held = Held;
+        int now = Now;
+        Unknown28 = 0;
+        return now & ~held;
+    }
 };
 extern void* D_002B7D20[];
 extern void* D_002B6168[];
@@ -137,7 +88,7 @@ const unsigned short* func_00234E80(cUnknownTextTable* table, int id);
 extern cPadCache D_00285290;
 #include "main/gametable.h"
 extern tAIUnknownTable D_0027A598;
-extern int D_00291648;
+extern int D_00291648[];
 extern "C" {
 void func_001D98F0(void* overlay);
 void func_001AA568(void* menu, const unsigned short* title, const unsigned short** lines, int count, int selected, int arg);
@@ -150,26 +101,19 @@ void func_0015F700(int a, int b);
 
 INCLUDE_ASM("ui/replayoverlay", __21cReplayControlOverlay);
 
-INCLUDE_ASM("ui/replayoverlay", func_001E15A8__FP12tUnknownDtori);
-#ifdef SKIP_ASM
-void func_001E15A8(tUnknownDtor* object, int flags)
-{
-    object->VTable = D_002B7D20;
-    func_001B7158(object, flags);
-}
-#endif
+INCLUDE_ASM("ui/replayoverlay", _$_21cReplayControlOverlay);
 
 INCLUDE_ASM("ui/replayoverlay", func_001E15C0);
 
 INCLUDE_ASM("ui/replayoverlay", func_001E2420);
 
-INCLUDE_ASM("ui/replayoverlay", func_001E2570__14tUnknown1E2570);
+INCLUDE_ASM("ui/replayoverlay", func_001E2570__21cReplayControlOverlay);
 #ifdef SKIP_ASM
-void tUnknown1E2570::func_001E2570()
+void cReplayControlOverlay::func_001E2570()
 {
-    if (Unknown418 == 2) {
+    if (Target == 2) {
         UnknownF0 = UnknownF8;
-    } else if (Unknown418 == 1) {
+    } else if (Target == 1) {
         UnknownF0 = UnknownF4;
     } else {
         UnknownF0 = 480.0f;
@@ -177,10 +121,9 @@ void tUnknown1E2570::func_001E2570()
 }
 #endif
 
-INCLUDE_ASM("ui/replayoverlay", func_001E25B0__21tUnknownReplayOverlay);
+INCLUDE_ASM("ui/replayoverlay", func_001E25B0__21cReplayControlOverlay);
 #ifdef SKIP_ASM
-// Tricky's func_001EC728: slides the panel towards its target height.
-void tUnknownReplayOverlay::func_001E25B0()
+void cReplayControlOverlay::func_001E25B0()
 {
     float current = UnknownF0;
     Moving = 0;
@@ -212,9 +155,9 @@ void tUnknownReplayOverlay::func_001E25B0()
 }
 #endif
 
-INCLUDE_ASM("ui/replayoverlay", func_001E2660__21tUnknownReplayOverlayi);
+INCLUDE_ASM("ui/replayoverlay", func_001B7178__21cReplayControlOverlayi);
 #ifdef SKIP_ASM
-void tUnknownReplayOverlay::func_001E2660(int arg)
+void cReplayControlOverlay::func_001B7178(int arg)
 {
     if (!D_002852F8.getGame()->Unknown40->Loaded) {
         func_0015F700(0, arg);
@@ -228,9 +171,9 @@ INCLUDE_ASM("ui/replayoverlay", func_001E2D58);
 
 INCLUDE_ASM("ui/replayoverlay", func_001E3360);
 
-INCLUDE_ASM("ui/replayoverlay", func_001E3C60__14tUnknown1E2570i);
+INCLUDE_ASM("ui/replayoverlay", func_001E3C60__21cReplayControlOverlayi);
 #ifdef SKIP_ASM
-void tUnknown1E2570::func_001E3C60(int value)
+void cReplayControlOverlay::func_001E3C60(int value)
 {
     Unknown408 = 1.0f;
     Unknown410 = value;
@@ -242,9 +185,9 @@ INCLUDE_ASM("ui/replayoverlay", func_001E3C80);
 
 INCLUDE_ASM("ui/replayoverlay", func_001E4340);
 
-INCLUDE_ASM("ui/replayoverlay", func_001E44F8__21tUnknownReplayOverlay);
+INCLUDE_ASM("ui/replayoverlay", func_001E44F8__21cReplayControlOverlay);
 #ifdef SKIP_ASM
-void tUnknownReplayOverlay::func_001E44F8()
+void cReplayControlOverlay::func_001E44F8()
 {
     func_00131848(&D_00295E90);
 }
@@ -256,15 +199,14 @@ INCLUDE_ASM("ui/replayoverlay", func_001E4B18);
 
 INCLUDE_ASM("ui/replayoverlay", __14cReplayOverlayi);
 
-INCLUDE_ASM("ui/replayoverlay", func_001E53E0__21tUnknownReplayOverlay);
+INCLUDE_ASM("ui/replayoverlay", func_001B7188__14cReplayOverlay);
 #ifdef SKIP_ASM
-// 93%: retail tests the flag with xori
-void tUnknownReplayOverlay::func_001E53E0()
+void cReplayOverlay::func_001B7188()
 {
     switch (State) {
     case 0:
         func_001D98F0(this);
-        if (Unknown044) {
+        if (isUnknown44()) {
             func_001E5608(2);
         }
         break;
@@ -284,62 +226,59 @@ void tUnknownReplayOverlay::func_001E53E0()
 }
 #endif
 
-INCLUDE_ASM("ui/replayoverlay", func_001E5480);
+INCLUDE_ASM("ui/replayoverlay", func_001B7180__14cReplayOverlayi);
 
-INCLUDE_ASM("ui/replayoverlay", func_001E5588__21tUnknownReplayOverlay);
+INCLUDE_ASM("ui/replayoverlay", func_001B7178__14cReplayOverlayi);
 #ifdef SKIP_ASM
-// 69%: the same calls; retail keeps the high half of the application's address in s1 across them
-void tUnknownReplayOverlay::func_001E5588()
+void cReplayOverlay::func_001B7178(int arg)
 {
-    reinterpret_cast<cMCOverlayManager*>(this)->func_001D98B8();
-    if (!reinterpret_cast<int*>(D_002852F8.Unknown730->Unknown40)[0x48 / 4]) {
-        D_002852F8.Unknown730->func_001036F0();
+    ASSERT(Port);
+    func_001D98B8();
+    if (!reinterpret_cast<int*>(D_002852F8.getGame()->Unknown40)[0x48 / 4]) {
+        D_002852F8.getGame()->func_001036F0();
     }
-    func_0015BBE0(reinterpret_cast<void**>(D_002852F8.Unknown730)[0xA0 / 4], Port);
-    D_00291648 = 1;
+    func_0015BBE0(reinterpret_cast<void**>(D_002852F8.getGame())[0xA0 / 4], Port);
+    D_00291648[0] = 1;
 }
 #endif
 
-INCLUDE_ASM("ui/replayoverlay", func_001E5608__21tUnknownReplayOverlayi);
+INCLUDE_ASM("ui/replayoverlay", func_001E5608__14cReplayOverlayi);
 
-INCLUDE_ASM("ui/replayoverlay", func_001E5998__21tUnknownReplayOverlayi);
+INCLUDE_ASM("ui/replayoverlay", func_001E5998__14cReplayOverlayi);
 #ifdef SKIP_ASM
-// 78%: the pad test's branches and registers differ
-void tUnknownReplayOverlay::func_001E5998(int port)
+void cReplayOverlay::func_001E5998(int port)
 {
     if (State == 1) {
+        ASSERT(D_002C5128);
         ASSERT(D_00285290.GetPad(port));
-        if (reinterpret_cast<tUnknownPad*>(D_002C5128)->Unknown04) {
-            if (reinterpret_cast<tUnknownPad*>(D_00285290.GetPad(port)) != reinterpret_cast<tUnknownPad*>(D_002C5128)) {
-                return;
-            }
+        if (!reinterpret_cast<tUnknownPad*>(D_002C5128)->Unknown04
+            || reinterpret_cast<tUnknownPad*>(D_00285290.GetPad(port)) == reinterpret_cast<tUnknownPad*>(D_002C5128)) {
+            func_001A94A8();
+            func_001E5608(2);
         }
-        Menu->func_001A94A8();
-        func_001E5608(2);
     }
 }
 #endif
 
-INCLUDE_ASM("ui/replayoverlay", func_001E5A40__21tUnknownReplayOverlay);
+INCLUDE_ASM("ui/replayoverlay", func_001B7198__14cReplayOverlay);
 #ifdef SKIP_ASM
-// 86%: the case bodies are laid out in another order
-void tUnknownReplayOverlay::func_001E5A40()
+void cReplayOverlay::func_001B7198()
 {
     switch (State) {
-    case 0:
-        Menu->func_001A9810();
-        func_001D9DC8(reinterpret_cast<cSaveOverlay*>(this));
-        break;
-    case 1:
-        break;
     case 2:
         func_001E5D98();
+        break;
+    case 0:
+        func_001A9810();
+        func_001D9DC8(this);
+        break;
+    case 1:
         break;
     case 3:
         break;
     case 4:
-        Menu->func_001A9810();
-        Menu->func_001AA010();
+        func_001A9810();
+        func_001AA010();
         break;
     case 5:
         break;
@@ -347,13 +286,13 @@ void tUnknownReplayOverlay::func_001E5A40()
 }
 #endif
 
-INCLUDE_ASM("ui/replayoverlay", func_001E5AD8__21tUnknownReplayOverlay);
+INCLUDE_ASM("ui/replayoverlay", func_001E5AD8__14cReplayOverlay);
 
-INCLUDE_ASM("ui/replayoverlay", func_001E5CB8__21tUnknownReplayOverlay);
+INCLUDE_ASM("ui/replayoverlay", func_001E5CB8__14cReplayOverlay);
 
-INCLUDE_ASM("ui/replayoverlay", func_001E5D98__21tUnknownReplayOverlay);
+INCLUDE_ASM("ui/replayoverlay", func_001E5D98__14cReplayOverlay);
 #ifdef SKIP_ASM
-void tUnknownReplayOverlay::func_001E5D98()
+void cReplayOverlay::func_001E5D98()
 {
     D_00295E90.func_0011ED18(0x12);
     const unsigned short* lines[3];
@@ -361,50 +300,49 @@ void tUnknownReplayOverlay::func_001E5D98()
     lines[1] = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0xBA);
     lines[2] = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x1D3);
     const unsigned short* title = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0xB9);
-    func_001AA568(Menu, title, lines, 3, Unknown184, 0x58);
+    func_001AA568(static_cast<cBackdropOverlay*>(this), title, lines, 3, Unknown184, 0x58);
 }
 #endif
 
-INCLUDE_ASM("ui/replayoverlay", func_001E5E30__21tUnknownReplayOverlay);
+INCLUDE_ASM("ui/replayoverlay", func_001DC4C0__14cReplayOverlay);
 #ifdef SKIP_ASM
-// 84%: the same calls; the settings' address is made otherwise
-void tUnknownReplayOverlay::func_001E5E30()
+void cReplayOverlay::func_001DC4C0()
 {
-    char* settings = reinterpret_cast<char*>(&D_0027A598.Roster);
+    char* settings = reinterpret_cast<char*>(D_0027A598.getRoster());
     *reinterpret_cast<int*>(settings + 0x288) = 0;
     *reinterpret_cast<int*>(settings + 0x288) = func_0023B924(settings, 0x290);
-    reinterpret_cast<cMCOverlayManager*>(this)->func_001DC0A8(reinterpret_cast<char*>(settings), 0x290);
+    func_001DC0A8(reinterpret_cast<char*>(settings), 0x290);
     D_002852F8.getGame()->Unknown40->initSave();
 }
 #endif
 
-INCLUDE_ASM("ui/replayoverlay", func_001E5E98__21tUnknownReplayOverlayi);
+INCLUDE_ASM("ui/replayoverlay", func_001DC4B8__14cReplayOverlayi);
 #ifdef SKIP_ASM
-int tUnknownReplayOverlay::func_001E5E98(int arg)
+int cReplayOverlay::func_001DC4B8(int remaining)
 {
-    int size = arg;
+    int size = remaining;
     char* buffer = 0;
     if (D_002852F8.getGame()->Unknown40->getSaveData(&buffer, size)) {
         *reinterpret_cast<int*>(buffer) = 0;
         *reinterpret_cast<int*>(buffer) = func_0023B924(buffer, size);
-        reinterpret_cast<cMCOverlayManager*>(this)->func_001DC0A8(reinterpret_cast<char*>(buffer), size);
+        func_001DC0A8(reinterpret_cast<char*>(buffer), size);
         return 1;
     }
     return 0;
 }
 #endif
 
-INCLUDE_ASM("ui/replayoverlay", func_001E5F10__21tUnknownReplayOverlay);
+INCLUDE_ASM("ui/replayoverlay", func_001DC4A8__14cReplayOverlay);
 #ifdef SKIP_ASM
-void tUnknownReplayOverlay::func_001E5F10()
+void cReplayOverlay::func_001DC4A8()
 {
     D_002852F8.getGame()->Unknown40->func_00199660();
 }
 #endif
 
-INCLUDE_ASM("ui/replayoverlay", func_001E5F20__21tUnknownReplayOverlay);
+INCLUDE_ASM("ui/replayoverlay", func_001DC4B0__14cReplayOverlay);
 #ifdef SKIP_ASM
-void tUnknownReplayOverlay::func_001E5F20()
+void cReplayOverlay::func_001DC4B0()
 {
     D_002852F8.getGame()->Unknown40->func_001996B0();
 }
@@ -494,88 +432,78 @@ void tUnknownView::func_001E61F8(float x, float y, float w, float h)
 }
 #endif
 
-INCLUDE_ASM("ui/replayoverlay", func_001E6248__Fv);
+INCLUDE_ASM("ui/replayoverlay", func_001DC460__14cReplayOverlay);
 #ifdef SKIP_ASM
-// 84%: other registers for the pad
-int func_001E6248()
+// 84%: retail keeps the pad in $a0 where this uses $v1
+int cReplayOverlay::func_001DC460()
 {
-    tUnknownPad* pad = reinterpret_cast<tUnknownPad*>(D_002C5128);
-    int held = pad->Held;
-    int now = pad->Now;
-    pad->Unknown28 = 0;
-    return now & ~held;
+    return reinterpret_cast<tUnknownPad*>(D_002C5128)->takePressed();
 }
 #endif
 
-INCLUDE_ASM("ui/replayoverlay", func_001E6268__21tUnknownReplayOverlay);
+INCLUDE_ASM("ui/replayoverlay", func_001DC440__14cReplayOverlay);
 #ifdef SKIP_ASM
-void tUnknownReplayOverlay::func_001E6268()
+void cReplayOverlay::func_001DC440()
 {
-    Menu->func_001A9498();
+    func_001A9498();
 }
 #endif
 
-INCLUDE_ASM("ui/replayoverlay", func_001E6270__21tUnknownReplayOverlay);
+INCLUDE_ASM("ui/replayoverlay", func_001DC448__14cReplayOverlay);
 #ifdef SKIP_ASM
-void tUnknownReplayOverlay::func_001E6270()
+void cReplayOverlay::func_001DC448()
 {
-    Menu->func_001A94A0();
+    func_001A94A0();
 }
 #endif
 
-INCLUDE_ASM("ui/replayoverlay", func_001E6278__21tUnknownReplayOverlay);
+INCLUDE_ASM("ui/replayoverlay", func_001DC450__14cReplayOverlay);
 #ifdef SKIP_ASM
-void tUnknownReplayOverlay::func_001E6278()
+void cReplayOverlay::func_001DC450()
 {
-    Menu->func_001A94A8();
+    func_001A94A8();
 }
 #endif
 
-INCLUDE_ASM("ui/replayoverlay", func_001E6280__14tUnknown1E64B0i);
+INCLUDE_ASM("ui/replayoverlay", func_001E6280__14cReplayOverlayi);
 #ifdef SKIP_ASM
-void tUnknown1E64B0::func_001E6280(int value)
+void cReplayOverlay::func_001E6280(int value)
 {
     Unknown188 = value;
 }
 #endif
 
-INCLUDE_ASM("ui/replayoverlay", func_001E6288__14tUnknown1E64B0);
-#ifdef SKIP_ASM
-tUnknown1E64B0* tUnknown1E64B0::func_001E6288()
-{
-    return this;
-}
-#endif
+INCLUDE_ASM("ui/replayoverlay", func_001B71D8__14cReplayOverlay);
 
-INCLUDE_ASM("ui/replayoverlay", func_001E6290);
+INCLUDE_ASM("ui/replayoverlay", _$_14cReplayOverlay);
 
-INCLUDE_ASM("ui/replayoverlay", func_001E6458__14tUnknown1E64B0);
+INCLUDE_ASM("ui/replayoverlay", func_001E6458__21cReplayControlOverlay);
 #ifdef SKIP_ASM
-void tUnknown1E64B0::func_001E6458()
+void cReplayControlOverlay::func_001E6458()
 {
     Unknown428 = 0;
 }
 #endif
 
-INCLUDE_ASM("ui/replayoverlay", func_001E6460__14tUnknown1E64B0);
+INCLUDE_ASM("ui/replayoverlay", func_001E6460__21cReplayControlOverlay);
 #ifdef SKIP_ASM
-void tUnknown1E64B0::func_001E6460()
+void cReplayControlOverlay::func_001E6460()
 {
     Unknown42C = 0;
 }
 #endif
 
-INCLUDE_ASM("ui/replayoverlay", func_001E6468__14tUnknown1E64B0);
+INCLUDE_ASM("ui/replayoverlay", func_001E6468__21cReplayControlOverlay);
 #ifdef SKIP_ASM
-void tUnknown1E64B0::func_001E6468()
+void cReplayControlOverlay::func_001E6468()
 {
     Unknown428 = 1;
 }
 #endif
 
-INCLUDE_ASM("ui/replayoverlay", func_001E6478__14tUnknown1E64B0);
+INCLUDE_ASM("ui/replayoverlay", func_001E6478__21cReplayControlOverlay);
 #ifdef SKIP_ASM
-void tUnknown1E64B0::func_001E6478()
+void cReplayControlOverlay::func_001E6478()
 {
     Unknown42C = 1;
 }

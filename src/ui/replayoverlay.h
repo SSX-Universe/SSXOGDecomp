@@ -22,6 +22,11 @@ public:
     void func_001E25B0(); // slides the panel towards its target
     void func_001E3C60(int value);
     void func_001E44F8();
+    // In line in the original; the unit's tail holds the copies.
+    void func_001E6458();
+    void func_001E6460();
+    void func_001E6468();
+    void func_001E6478();
 
     /* 0x0EC */ cFont* Unknown0EC;
     /* 0x0F0 */ float UnknownF0; // the panel's height, and the heights it has
@@ -74,7 +79,10 @@ public:
     virtual void func_001DC440();
 
     void func_001E5608(int state);
+    void func_001E6280(int value); // in line in the original
     void func_001E5998(int port);
+    // Descriptive name (an inline of the original, inferred from the xori test).
+    bool isUnknown44() const { return Unknown44 == 1; }
     void func_001E5AD8();
     void func_001E5CB8();
     void func_001E5D98();

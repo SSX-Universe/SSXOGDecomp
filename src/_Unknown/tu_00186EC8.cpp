@@ -5,6 +5,7 @@
 #include "bx/appman.h"
 #include "bxassert.h"
 #include "ui/overlayman.h"
+#include "ui/replayoverlay.h"
 #include "main/game.h"
 #include "object/broadphasebox.h"
 #include "main/lessonman.h"
@@ -72,10 +73,6 @@ extern "C" {
 void func_0015B980(cBxCamera* camera);
 void func_0015DAC8(cBxCamera* camera);
 void func_0015C980();
-struct tUnknownReplayOverlay { // ui/replayoverlay
-    void func_001E5608(int value);
-    void func_001E5998(int port);
-};
 }
 extern tAIUnknownRoster D_0027B810;
 extern char D_002795B8[];
@@ -101,10 +98,6 @@ struct tUnknownPlayer {
 struct tUnknownRiderView {
     char Unknown00[0x24];
     int Unknown24; // which view follows him
-};
-struct tUnknownOverlayFlags {
-    char Unknown000[0x174];
-    int* Unknown174;
 };
 // The audio object, as far as its virtual table goes (the pointer is at 0x32000).
 class cUnknownAudioBase {
@@ -625,7 +618,7 @@ void cGame::func_00189820()
             D_002C56E8->PauseAudio();
             Unknown38->func_001A32E0(D_0027A598.Unknown1668);
             Unknown38->func_001A32B0(9, -1);
-            reinterpret_cast<tUnknownReplayOverlay*>(Unknown38->func_001A36E8())->func_001E5608(1);
+            Unknown38->func_001A36E8()->func_001E5608(1);
             reinterpret_cast<cUnknown146910*>(D_002795B8)->func_00147088();
         }
     }
@@ -737,8 +730,8 @@ void cGame::func_00189C70()
         }
         int pad = 0;
         if (found || (D_00285290.func_00182690(&pad) == 0xD && Unknown1C->func_00100528(pad))) {
-            if (*reinterpret_cast<tUnknownOverlayFlags*>(D_002852F8.getGame()->Unknown38->func_001A36E8())->Unknown174) {
-                reinterpret_cast<tUnknownReplayOverlay*>(D_002852F8.getGame()->Unknown38->func_001A36E8())->func_001E5998(pad);
+            if (D_002852F8.getGame()->Unknown38->func_001A36E8()->Flags) {
+                D_002852F8.getGame()->Unknown38->func_001A36E8()->func_001E5998(pad);
             } else {
                 D_0028ABE0.setActivePad(pad);
                 Unknown38->func_001A32E0(pad);

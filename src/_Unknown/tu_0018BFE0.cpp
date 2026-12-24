@@ -9,6 +9,7 @@
 #include "replay/replay.h"
 #include "sound/bxaudio.h"
 #include "ui/overlayman.h"
+#include "ui/replayoverlay.h"
 #include "ui/overlaytextcolours.h"
 
 // This game's debug menus. SSX Tricky's _Unknown/tu_00186BB0 has the same six classes, but most of their members
@@ -21,9 +22,6 @@ extern tAIUnknownTable D_0027A598;
 
 void func_0018DB98(const char* format, ...); // an empty log function; this file's copy
 void func_00188F68(cGame* game);
-struct tUnknownReplayOverlay { // ui/replayoverlay
-    void func_001E5608(int value);
-};
 
 extern "C" {
 int func_0025B630(char* out, const char* format, ...); // sprintf
@@ -327,7 +325,7 @@ tMIR cDebugMenu::onCommand(cMenuItem* item, int command)
     case 2:
         D_0028ABE0.activate(0);
         D_002852F8.getGame()->Unknown38->func_001A32B0(9, -1);
-        reinterpret_cast<tUnknownReplayOverlay*>(D_002852F8.getGame()->Unknown38->func_001A36E8())->func_001E5608(1);
+        D_002852F8.getGame()->Unknown38->func_001A36E8()->func_001E5608(1);
         return MIR_Null;
     }
     return MIR_Null;
