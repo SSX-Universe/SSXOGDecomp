@@ -1,0 +1,85 @@
+#include "common.h"
+
+INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016AD28);
+
+INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016AE80);
+
+INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016AED0);
+
+INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016AEF0);
+
+INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016AEF8);
+
+INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016AF18);
+
+INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016AF90);
+
+INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016AF98);
+
+INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016AFD8);
+
+INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016B110);
+
+INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016B2D8);
+
+INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016B3D8);
+
+INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016B6D0);
+
+INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016B800);
+
+INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016B9A0);
+
+INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016BAB0);
+
+INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016BBB8);
+
+INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016BC88);
+
+INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016BC90);
+
+INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016BCC0);
+
+INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016BCC8);
+
+INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016BCE8);
+
+INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016BD88);
+
+INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016BE70);
+
+INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016BF18);
+
+INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016BF38);
+
+INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016BF60);
+
+INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016BF68);
+
+INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016BF80);
+
+INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016BFA8);
+
+INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016BFB0);
+
+INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016BFB8);
+
+INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016BFC0);
+
+INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016BFC8);
+
+INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016C020);
+
+INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016C028);
+
+INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016C030);
+
+INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016C038);
+
+INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016C040);
+
+INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016C050);
+
+INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016C070);
+
+INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016C080);
