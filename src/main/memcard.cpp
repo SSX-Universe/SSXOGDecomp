@@ -692,7 +692,7 @@ void cMCOverlayManager::func_001DAE38()
 #endif
 
 INCLUDE_ASM("main/memcard", func_001DAEE0__17cMCOverlayManager);
-// 75.9%: retail keeps the waiting flag in a saved register and makes real calls where ours tail-calls
+// 92%: retail tail-jumps to func_001DC0C8 where this calls it
 #ifdef SKIP_ASM
 void cMCOverlayManager::func_001DAEE0()
 {
@@ -700,19 +700,24 @@ void cMCOverlayManager::func_001DAEE0()
     if (Unknown16C->GetResult(Unknown16C->Device) != 0) {
         func_001D9670(0x12);
         func_001DC4A8();
-    } else if (Unknown16C->IsWriteWaiting() == true) {
-        if (Unknown20 < Unknown28) {
-            if (!func_001DC4B8(Unknown28 - Unknown20)) {
-                func_001DC0C8();
+    } else {
+        bool waiting = Unknown16C->IsWriteWaiting();
+        if (waiting == true) {
+            if (Unknown20 < Unknown28) {
+                if (!func_001DC4B8(Unknown28 - Unknown20)) {
+                    func_001DC0C8();
+                }
+            } else {
+                func_001DC398();
+                func_001DC4B0();
+                func_001D9670(0x10);
             }
-        } else {
-            func_001DC398();
-            func_001DC4B0();
-            func_001D9670(0x10);
+        } else if (Unknown16C->GetResult(Unknown16C->Device) != 0) {
+            waiting = false;
+            func_001DC4A8();
+            func_001D9670(0x12);
         }
-    } else if (Unknown16C->GetResult(Unknown16C->Device) != 0) {
-        func_001DC4A8();
-        func_001D9670(0x12);
+        ASSERT(waiting);
     }
 }
 #endif
@@ -795,7 +800,7 @@ void cMCOverlayManager::func_001DB6B0()
 #endif
 
 INCLUDE_ASM("main/memcard", func_001DB760__17cMCOverlayManager);
-// 78.6%: as func_001DAEE0
+// 86%: retail tail-jumps to func_001DC130 twice where this calls it
 #ifdef SKIP_ASM
 void cMCOverlayManager::func_001DB760()
 {
@@ -803,20 +808,25 @@ void cMCOverlayManager::func_001DB760()
     if (Unknown16C->GetResult(Unknown16C->Device) != 0) {
         func_001D9670(0x20);
         func_001DC480();
-    } else if (Unknown16C->IsReadWaiting() == true) {
-        if (Unknown24 < Unknown28) {
-            if (!func_001DC490(Unknown28 - Unknown24)) {
+    } else {
+        bool waiting = Unknown16C->IsReadWaiting();
+        if (waiting == true) {
+            if (Unknown24 < Unknown28) {
+                if (!func_001DC490(Unknown28 - Unknown24)) {
+                    func_001DC130();
+                }
+            } else if (!func_001DC488()) {
                 func_001DC130();
+            } else {
+                func_001DC338();
+                func_001D9670(0x1D);
             }
-        } else if (!func_001DC488()) {
-            func_001DC130();
-        } else {
-            func_001DC338();
-            func_001D9670(0x1D);
+        } else if (Unknown16C->GetResult(Unknown16C->Device) != 0) {
+            waiting = false;
+            func_001DC480();
+            func_001D9670(0x20);
         }
-    } else if (Unknown16C->GetResult(Unknown16C->Device) != 0) {
-        func_001DC480();
-        func_001D9670(0x20);
+        ASSERT(waiting);
     }
 }
 #endif
