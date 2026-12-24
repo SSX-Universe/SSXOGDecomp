@@ -993,28 +993,25 @@ void cMCOverlayManager::func_001DBC40()
 #endif
 
 INCLUDE_ASM("main/memcard", func_001DBCA8__17cMCOverlayManager);
-// 85.3%: the state stack's pop is scheduled differently
+// 97%: in the first pop retail stores the new depth one instruction later
 #ifdef SKIP_ASM
 void cMCOverlayManager::func_001DBCA8()
 {
     if (Unknown16C->GetResult(Unknown16C->Device) != 0) {
         func_001DC460();
-        Unknown30--;
-        ASSERT(Unknown30 >= 0);
-        Unknown44 = Unknown12C[Unknown30];
+        ASSERT(Unknown30 > 0);
+        Unknown44 = Unknown12C[--Unknown30];
         func_001D9670(0x19);
     } else if (!Unknown16C->IsBusy()) {
         int buttons = func_001DC460();
         if (buttons & 0x20) {
             func_001DC448();
-            Unknown30--;
-            ASSERT(Unknown30 >= 0);
-            Unknown44 = Unknown12C[Unknown30];
+            ASSERT(Unknown30 > 0);
+            Unknown44 = Unknown12C[--Unknown30];
         } else if (buttons & 0x800) {
             func_001DC450();
-            Unknown30--;
-            ASSERT(Unknown30 >= 0);
-            Unknown44 = Unknown12C[Unknown30];
+            ASSERT(Unknown30 > 0);
+            Unknown44 = Unknown12C[--Unknown30];
             func_001D9670(0x16);
         }
         ASSERT(0);
