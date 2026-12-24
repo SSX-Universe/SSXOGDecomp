@@ -251,10 +251,16 @@ bool cBoarder::func_001125E8()
 
 INCLUDE_ASM("_Unknown/tu_00111F98", func_00112980__8cBoarder);
 #ifdef SKIP_ASM
-// 44.9%: retail builds the constants again for the axis instead of keeping them over the call.
+// Descriptive name: makes it no rotation; in line, as math/quat.h's identity() is with the other copy.
+static inline tquat& identityRotation(tquat& q)
+{
+    q.func_0010E158(1.0f, 0.0f, 0.0f, 0.0f);
+    return q;
+}
+
 void cBoarder::func_00112980()
 {
-    Unknown170.func_0010E158(1.0f, 0.0f, 0.0f, 0.0f);
+    identityRotation(Unknown170);
     func_001129E8(t4Vector(0.0f, 0.0f, 1.0f, 0.0f), -1.5707964f);
 }
 #endif

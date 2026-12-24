@@ -126,7 +126,7 @@ extern unsigned short D_002C4930[];
 extern int D_002813D8[];
 extern int D_002813F0[];
 extern char D_00281410[];
-extern int D_0027BC00;
+extern int D_0027BC00[];
 int func_0016AEF0(const int* object);
 extern "C" int func_00171300(int* out);
 void func_001714A0(int arg);
@@ -616,7 +616,7 @@ void cFE3DWidget::func_00173148(int x, int y, int width, int height)
 
 INCLUDE_ASM("_Unknown/tu_001720C0", func_00173278__11cFE3DWidgetP5cFontiif);
 #ifdef SKIP_ASM
-// 98.8%: the same code but for the order of a few stores.
+// 98.4%: the same code but for the order of a few stores.
 void cFE3DWidget::func_00173278(cFont* font, int x, int y, float scale)
 {
     tARGB colour;
@@ -1183,7 +1183,7 @@ cFE3DSavePopup::~cFE3DSavePopup()
 
 INCLUDE_ASM("_Unknown/tu_001720C0", func_001746E0__14cFE3DSavePopupi);
 #ifdef SKIP_ASM
-// 90%: the same calls; retail reloads the memory card screen pointer twice more.
+// 97.1%: retail tests the flag and returns 4 with the other branch sense.
 int cFE3DSavePopup::func_001746E0(int buttons)
 {
     if (UnknownF4) {
@@ -1200,6 +1200,12 @@ int cFE3DSavePopup::func_001746E0(int buttons)
                 break;
             }
         case 0:
+            if (UnknownF4->Unknown180) {
+                UnknownF4->func_001DC310();
+                delete UnknownF4;
+                UnknownF4 = 0;
+            }
+            break;
         case 1:
             if (UnknownF4->Unknown180) {
                 UnknownF4->func_001DC310();
@@ -1233,9 +1239,9 @@ int cFE3DSavePopup::func_001746E0(int buttons)
             break;
         case 2:
             if (Unknown10->func_001703B8(1) & 0x880) {
-                D_0027BC00 = 1;
+                D_0027BC00[0] = 1;
             } else {
-                D_0027BC00 = 0;
+                D_0027BC00[0] = 0;
             }
             UnknownF4 = new ("FEMCOverlay", 0x10) cFE3DMCOverlay(Unknown44, Unknown10, 0, 0);
             break;

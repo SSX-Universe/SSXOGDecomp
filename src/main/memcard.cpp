@@ -1142,7 +1142,6 @@ void cMCOverlayManager::func_001DAE38()
 #endif
 
 INCLUDE_ASM("main/memcard", func_001DAEE0__17cMCOverlayManager);
-// 92%: retail tail-jumps to func_001DC0C8 where this calls it
 #ifdef SKIP_ASM
 void cMCOverlayManager::func_001DAEE0()
 {
@@ -1156,6 +1155,7 @@ void cMCOverlayManager::func_001DAEE0()
             if (Unknown20 < Unknown28) {
                 if (!func_001DC4B8(Unknown28 - Unknown20)) {
                     func_001DC0C8();
+                    return;
                 }
             } else {
                 func_001DC398();
@@ -1350,7 +1350,6 @@ void cMCOverlayManager::func_001DB6B0()
 #endif
 
 INCLUDE_ASM("main/memcard", func_001DB760__17cMCOverlayManager);
-// 86%: retail tail-jumps to func_001DC130 twice where this calls it
 #ifdef SKIP_ASM
 void cMCOverlayManager::func_001DB760()
 {
@@ -1364,9 +1363,11 @@ void cMCOverlayManager::func_001DB760()
             if (Unknown24 < Unknown28) {
                 if (!func_001DC490(Unknown28 - Unknown24)) {
                     func_001DC130();
+                    return;
                 }
             } else if (!func_001DC488()) {
                 func_001DC130();
+                return;
             } else {
                 func_001DC338();
                 func_001D9670(0x1D);

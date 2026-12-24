@@ -91,7 +91,7 @@ struct tAudioUnknown2044C8 {
 static inline char toLower(char c)
 {
     if (c >= 'A' && c <= 'Z') {
-        c += 0x20;
+        return c + 0x20;
     }
     return c;
 }
@@ -99,7 +99,7 @@ static inline char toLower(char c)
 static inline char toUpper(char c)
 {
     if (c >= 'a' && c <= 'z') {
-        c -= 0x20;
+        return c - 0x20;
     }
     return c;
 }
@@ -330,9 +330,9 @@ void cBXAudio::Update(float time)
         }
         return;
     case 5:
-        break;
+        return;
     case 6: {
-        int numRiders = D_002852F8.Unknown730->Unknown1C->getNumRiders();
+        int numRiders = D_002852F8.getGame()->Unknown1C->getNumRiders();
         if (numRiders >= 2) {
             int level = 99 - (GetFocusRider()->Unknown110 - 1) * 99 / (numRiders - 1);
             level = SNDOPTS_MAX(SNDOPTS_MIN(level, 99), 0);
@@ -342,10 +342,12 @@ void cBXAudio::Update(float time)
             float level = SNDOPTS_FMAX(SNDOPTS_MIN(speed, 1.0f), 0.0f);
             func_002070D8(EA::Math::floatToInt(level * 99.0f));
         }
-        PlayHistoryUpdate();
         break;
     }
+    default:
+        return;
     }
+    PlayHistoryUpdate();
 }
 #endif
 
@@ -691,7 +693,7 @@ void cBXAudio::func_001F9CB8()
 
 INCLUDE_ASM("sound/bxaudio", func_001FA0C8__8cBXAudio);
 #ifdef SKIP_ASM
-// 95%: the upper- and lower-casing loops are compiled another way (retail stores the value without extending it)
+// 98%: the lower-casing loop behind the course name still differs, with the registers round it.
 // Starts a course's sound: its speech channels, its banks and its music.
 void cBXAudio::func_001FA0C8()
 {
@@ -791,7 +793,7 @@ void cBXAudio::func_001FA0C8()
     ResumeAudio();
     func_001FC918();
     if (D_0027A598.getMode() == 6) {
-        cBoarder* rider = reinterpret_cast<tAudioUnknownGame2C*>(D_002852F8.getGame()->Unknown2C)->Unknown40;
+        cBoarder* rider = reinterpret_cast<tAudioUnknownGame2C*>(D_002852F8.getGame()->LessonMan)->Unknown40;
         switch (reinterpret_cast<tAudioRiderCharacter*>(rider->Unknown464)->Unknown24) {
         default:
         case 3:
@@ -1228,7 +1230,7 @@ void cBXAudio::func_001FC950()
 
 INCLUDE_ASM("sound/bxaudio", func_001FC990__8cBXAudioi);
 #ifdef SKIP_ASM
-// 94%: the address of the course list and the lower-casing loops come out in another order
+// 97.6%: the lower-casing loops come out in another order.
 // Starts the music: the song's bank named for the course, a stream for it and the first tracks.
 void cBXAudio::func_001FC990(int flag)
 {
@@ -1258,8 +1260,9 @@ void cBXAudio::func_001FC990(int flag)
     BXAUDIO_ASSERT(SongFileFound, 0x7D1);
     STREAM_Create(2, &Unknown8B6DC, 0x10, 0x20000);
     STREAM_SetBigFile(2, path);
+    int track = D_0027A598.Roster.Track;
     UnknownA421C = 0;
-    if (D_0027A598.Roster.Track != 9) {
+    if (track != 9) {
         if (flag == 0) {
             int first = (SndRand() & 0x7FFF) * 3 / 0x7FFF;
             int second = (SndRand() & 0x7FFF) * (5 - first) / 0x7FFF + first + 1;
@@ -1622,6 +1625,7 @@ void cBXAudio::Punch(cBoarder* puncher, cBoarder* victim)
 
 INCLUDE_ASM("sound/bxaudio", func_001FEDD0__8cBXAudioP8cBoarderP15tInstanceRecord);
 #ifdef SKIP_ASM
+// 99.5%: the sound position's address is set up in another register.
 // A rider hits an instance that has a collision sound.
 void cBXAudio::func_001FEDD0(cBoarder* rider, tInstanceRecord* inst)
 {
@@ -1650,8 +1654,9 @@ void cBXAudio::func_001FEDD0(cBoarder* rider, tInstanceRecord* inst)
         }
         int handle = SFX_End();
         // A sound numbered from 1000 is kept for ten more seconds and stopped then.
-        PlayHistoryAdd(reinterpret_cast<int>(inst), handle, inst->UnknownF6 < 1000 ? mCounter + 50 : mCounter + 1050,
-                       !(inst->UnknownF6 < 1000));
+        bool isShort = inst->UnknownF6 < 1000;
+        int counter = mCounter;
+        PlayHistoryAdd(reinterpret_cast<int>(inst), handle, !isShort ? counter + 1050 : counter + 50, !isShort);
     }
 }
 #endif

@@ -271,7 +271,7 @@ static inline void setIdentity(t4Matrix& matrix)
 
 INCLUDE_ASM("_Unknown/tu_0019CC48", func_0019D688__15cAnimObjectNodePC8t4Matrixi);
 #ifdef SKIP_ASM
-// 90%: register use differs
+// 98.2%: register use differs
 // Draws an instance with the node's frames as its meshes' matrices, when it is in view (or always when flag is 0).
 void cAnimObjectNode::func_0019D688(const t4Matrix* transform, int flag)
 {
@@ -289,12 +289,10 @@ void cAnimObjectNode::func_0019D688(const t4Matrix* transform, int flag)
             setIdentity(matrices[i]);
         }
     }
-    // The models' materials (the word at 0x20 of the table).
-    tWorldMaterial* materials = *reinterpret_cast<tWorldMaterial**>(reinterpret_cast<char*>(&D_00299CC8) + 0x20);
     if (!func_00122C80()) {
         D_002913B0.func_001CB238(5, 0);
         D_00295E90.func_0011ED28(0, 2, 0.01f);
-        D_00295E90.func_001BE6D8(reinterpret_cast<tUVScrollModel*>(model), materials,
+        D_00295E90.func_001BE6D8(reinterpret_cast<tUVScrollModel*>(model), getWorldMaterials(),
                                  reinterpret_cast<const tInstanceRecord*>(transform),
                                  reinterpret_cast<const t4Matrix*>(&Instance->Unknown40),
                                  reinterpret_cast<int>(matrices), 0);
@@ -314,7 +312,7 @@ void cAnimObjectNode::func_0019D688(const t4Matrix* transform, int flag)
         func_001BDA58(&lights, transform);
         D_002913B0.func_001CB238(5, 0);
         D_00295E90.func_0011ED28(0, 2, 0.01f);
-        D_00295E90.func_001BE6D8(reinterpret_cast<tUVScrollModel*>(model), materials,
+        D_00295E90.func_001BE6D8(reinterpret_cast<tUVScrollModel*>(model), getWorldMaterials(),
                                  reinterpret_cast<const tInstanceRecord*>(transform), &lights.Matrix0,
                                  reinterpret_cast<int>(matrices), 0);
         D_002913B0.func_001CB238(0, 0);

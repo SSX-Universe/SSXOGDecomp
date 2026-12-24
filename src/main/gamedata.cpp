@@ -1896,7 +1896,7 @@ void tAIUnknownTable::func_00156618()
 INCLUDE_ASM("main/gamedata", func_00156718__15tAIUnknownTable);
 #ifdef SKIP_ASM
 // As func_00156990, then fills the rest of the race with riders nobody plays.
-// 95.2%: the two loops' registers differ
+// 96.5%: the two loops' registers differ
 void tAIUnknownTable::func_00156718()
 {
     ASSERT(Roster.NumPlayers);
@@ -1915,8 +1915,8 @@ void tAIUnknownTable::func_00156718()
                 }
             }
             used |= 1 << Slots[i].Record->Rider;
-            Slots[i].Unknown04 = Unknown0744[Slots[i].Index];
             career = Slots[i].Career;
+            Slots[i].Unknown04 = Unknown0744[Slots[i].Index];
             func_00158808(&Slots[i], &Roster.Players[count]);
             count++;
             Slots[i].Record->Unknown10 = saved;

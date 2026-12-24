@@ -28,6 +28,15 @@ struct tScoreView {
     char Unknown4C[0x24];
     int Unknown70;
 };
+// Descriptive names: the part of a rider from 0x8370, with the scoring words at 0x60 of it.
+struct tRiderScoreState {
+    char Unknown00[0x60];
+    tScoreView View;
+};
+static inline const tRiderScoreState* getScoreState(const cBoarder* rider)
+{
+    return reinterpret_cast<const tRiderScoreState*>(reinterpret_cast<const char*>(rider) + 0x8370);
+}
 extern tRaceSettingsView D_0027B810;
 extern cPathSys D_0028ACF8;
 extern "C" void SORT_shell(int count, int* keys, int* order);
@@ -77,8 +86,8 @@ void cReplayEndRaceHandler::OnGainState(cAI& ai)
 
 INCLUDE_ASM("_Unknown/tu_001037E0", func_001037F0);
 #ifdef SKIP_ASM
-// 91.4% (8 bytes long): the score switch keeps the constant in another saved register and counts in other registers;
-// the rest is the same shape.
+// 91.6% (8 bytes long): retail leaves 0x7FFFFFFF inside the score loop where ours takes it out into a saved
+// register; the rest is the same shape.
 // Every sixth tick: ranks the riders by the race's mode, and tells each computer rider whom to race and how far from
 // him to stay.
 extern "C" void func_001037F0(cRaceHandler* handler, cAI& ai)
@@ -91,8 +100,7 @@ extern "C" void func_001037F0(cRaceHandler* handler, cAI& ai)
     int mode = D_0027B810.Mode;
     for (int i = 0; i < ai.Unknown88; i++) {
         order[i] = i;
-        const tScoreView* score =
-            reinterpret_cast<const tScoreView*>(reinterpret_cast<const char*>(ai.Boarders[i]) + 0x8370 + 0x60);
+        const tScoreView* score = &getScoreState(ai.Boarders[i])->View;
         switch (mode) {
         case 0:
             keys[i] = score->Unknown44 - score->Unknown48;

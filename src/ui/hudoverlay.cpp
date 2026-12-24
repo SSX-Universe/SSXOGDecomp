@@ -646,7 +646,7 @@ void cHUDOverlay::func_001B7190()
 
 INCLUDE_ASM("ui/hudoverlay", func_001BAAA8__11cHUDOverlayiffff);
 #ifdef SKIP_ASM
-// 92.1%: a few values are computed or loaded in another order, and the float registers for width/640 and
+// 92.5%: a few values are computed or loaded in another order, and the float registers for width/640 and
 // height/480 are swapped
 // The HUD's first layer: one view's shapes. The place, the medal won, the boost meter (its pieces, the rider's
 // labels and the lit bars), the rider's icon, the progress bar with the other riders and the markers, and the
@@ -896,12 +896,12 @@ void cHUDOverlay::func_001BAAA8(int index, float top, float left, float width, f
                     func_001A90B8(this, shape, 0, bar.Unknown00, bar.Unknown04 + offset, bar.Unknown0C,
                                   bar.Unknown10);
                     break;
-                case 1:
-                    func_001A90B8(this, shape, 8, bar.Unknown00, bar.Unknown04 + offset, bar.Unknown0C,
-                                  bar.Unknown10);
-                    break;
                 case 2:
                     func_001A90B8(this, shape, 0, bar.Unknown00, bar.Unknown04 + offset, bar.Unknown0C,
+                                  bar.Unknown10);
+                    break;
+                case 1:
+                    func_001A90B8(this, shape, 8, bar.Unknown00, bar.Unknown04 + offset, bar.Unknown0C,
                                   bar.Unknown10);
                     break;
                 }

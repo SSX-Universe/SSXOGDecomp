@@ -209,7 +209,7 @@ these first when a ported function is a near-match.
     separate counter per loop, or a pointer stepped inside the body each fixed otherwise identical code. For
     several stores to one struct, try the statement permutations.
 62. **A 4-byte `{ushort section; ushort index}` id passed by value** shows as `lwl/lwr`, `swl/swr`, then `and`
-    with 0xFFFF0000: that is the compiler's by-value pass. `func_002237F8(&D_00299CC8, id)` gives the instance.
+    with 0xFFFFFFFF, zero-extended (point 216): that is the compiler's by-value pass. `func_002237F8(&D_00299CC8, id)` gives the instance.
     `tInstanceRecord::UnknownC4/C8` are such ids here, not pointers (`src/object/counternode.h` still says
     pointers).
 63. **Open in `src/object/counternode.h`**: `cControllerNode::func_00122C20` (slot 26) takes one script-data
@@ -675,7 +675,7 @@ these first when a ported function is a near-match.
 180. **Name the vtables** (`_vt$...` in `config/symbol_addrs.txt`): a constructor or destructor that stores `D_002A...`
      vtables can't match until they are named. Naming 31 made the 4464-byte handler constructor match.
 181. **Reading shapes**: an empty countdown loop before vtable stores is a member array with an empty inline
-     constructor; an instance compared with 0xFFFF0000 is a `tInstanceId`; an inline wrapper that ends in a call is
+     constructor; an instance compared with 0xFFFFFFFF is a `tInstanceId`; an inline wrapper that ends in a call is
      not inlined, so it can't be used to force argument order.
 182. **Tricky has closer drafts than the pairing shows**: its `func_00125088`, `func_00123FC8`, `func_0012B340` and
      `func_001284E0` are this game's 0x10F4D8, 0x10E6D8, 0x1148C8 and 0x112008. Look by what a function does, too.
@@ -799,3 +799,14 @@ these first when a ported function is a near-match.
 214. **`func_001D0DF8`** has no join or swizzle pass, 64 slots (Tricky 80) and two debug dumps of the buckets.
 215. **A grey made from one float** (open): `func_00170BB8`, `func_00170C30` and `func_001C2850` store three zeros, load the
      first back, copy it to three fields and call `fptoui` once. `main/loadmodules`' constructor does the like.
+
+## Added from the second pass over near-matches (2026-12-25)
+
+216. **"No instance" is an id of 0xFFFFFFFF.** Retail makes the constant with `dsrl32` of all ones, which is a
+     zero-extended word; it was once read as 0xFFFF0000, which is the mask of an instance's upper flags and nothing else.
+217. **A missed tail jump** (`j` in retail, `jal` in ours): write `return;` after the call. Where only one case of a
+     switch reaches the `j`, put the call after the switch and let the other cases return. To find them, compare the
+     number of `jal` in `obj/current` with retail's.
+218. **`main/game.h`: the member called `Unknown2C` sits at 0x24**; retail's word at 0x2C is `LessonMan` (point 187).
+219. **A turn that leaves the rotation alone is its own inline** in the motions' `resolve`; it raised four functions and
+     matched one. Two switch cases that do the same are often written out twice; a `?:` in ours is often a nested `if`.
