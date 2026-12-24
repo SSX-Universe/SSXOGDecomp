@@ -40,6 +40,12 @@ extern int D_002C5A7C;
 int func_001C2F98(int width, int height, int frameFormat, int zFormat);
 
 extern tUnknown2913B0Mode D_002962A8[];
+extern char D_5D8[] asm("D_5D8"); // the VU1 program that draws a strip
+// The object the game has at 0x7C, as far as the untextured draws use it (descriptive).
+struct tDefaultTexture {
+    char Unknown00[0x74];
+    int Texture;
+};
 extern const char D_002B70C0[];
 extern const char D_002B73B0[];
 extern tDrawMatrix* D_00296264[];
@@ -91,6 +97,13 @@ static inline int screenOutCode(const float* bounds, const t4Vector& p)
     }
     return outside;
 }
+
+// A vertex as the strip program takes it (descriptive names). Size 0x30.
+struct tStripVertex {
+    float Position[4];
+    int Colour[4];
+    float UV[4];
+};
 
 // An entry of a view's queue (descriptive names). Size 0x100.
 struct tDepthEntry {
@@ -1205,7 +1218,64 @@ void cUnknown2913B0::func_001C6968(int count, const t4Vector* positions, int unu
 }
 #endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001C6BF8__14cUnknown2913B0);
+INCLUDE_ASM("render/ps2graphicsman", func_001C6BF8__14cUnknown2913B0iPC11tClipVertex);
+#ifdef SKIP_ASM
+// 68%: the size matches; the registers and the order of the packet's first words differ.
+// Sends the transformed vertices to VU1 as a strip, in batches that overlap by two.
+void cUnknown2913B0::func_001C6BF8(int count, const tClipVertex* vertices)
+{
+    unsigned long call = static_cast<unsigned long>((reinterpret_cast<unsigned int>(D_5D8) >> 3) | 0x14000000) << 32;
+    D_002913B0.func_001CB238(5, 0);
+    if (!Unknown04) {
+        D_00295E90.func_0011ECD8(
+            reinterpret_cast<tDefaultTexture*>(D_002852F8.getGame()->Unknown7C_)->Texture, 1);
+    }
+    int continued = 0;
+    int offset = 0;
+    while (count) {
+        int n;
+        if (continued) {
+            n = count < 0x48 ? count : 0x47;
+            offset -= 2;
+            count -= n;
+            n += 2;
+        } else {
+            n = count < 0x4A ? count : 0x49;
+            count -= n;
+        }
+        unsigned long* start = VifPtr;
+        *VifPtr++ = (n * 3 + 4) | 0x10000000;
+        *VifPtr++ = 0;
+        *VifPtr++ = 0;
+        *VifPtr++ = static_cast<unsigned long>(((n * 3 + 2) << 16) | 0x6C008000) << 32;
+        *VifPtr++ = static_cast<unsigned long>(n | 0x8000) | (0xC0B9UL << 46);
+        *VifPtr++ = 0x412;
+        *VifPtr++ = static_cast<long>(n) * 3;
+        *VifPtr++ = 0;
+        tStripVertex* out = reinterpret_cast<tStripVertex*>(VifPtr);
+        for (int i = 0; i < n; i++) {
+            const tClipVertex* in = &vertices[offset++];
+            out->Position[0] = in->Position.x();
+            out->Colour[0] = reinterpret_cast<const int*>(&in->Colour)[0];
+            out->Position[1] = in->Position.y();
+            out->Colour[1] = reinterpret_cast<const int*>(&in->Colour)[1];
+            out->Position[2] = in->Position.z();
+            out->Colour[2] = reinterpret_cast<const int*>(&in->Colour)[2];
+            out->Position[3] = in->Position.w();
+            out->Colour[3] = reinterpret_cast<const int*>(&in->Colour)[3];
+            reinterpret_cast<t4vect*>(out->UV)->copyQuad(*reinterpret_cast<const t4vect*>(&in->U));
+            out++;
+        }
+        unsigned long* end = VifPtr + n * 6;
+        end[0] = 0;
+        end[1] = call;
+        VifPtr = end + 4;
+        ASSERT((VifPtr - Unknown145C) <= 0x331F0);
+        Unknown08->func_001D39E8(start, end + 2, 0);
+        continued = 1;
+    }
+}
+#endif
 
 INCLUDE_ASM("render/ps2graphicsman", func_001C6E60__14cUnknown2913B0);
 
