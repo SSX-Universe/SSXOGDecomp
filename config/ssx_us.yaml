@@ -72,9 +72,15 @@ segments:
       - [0x87ec8, asm]
       - [0x8ebd0, cpp, util/menu]
       - [0x94428, asm]
+      - [0x9c5e0, cpp, path/basepath]
+      - [0x9d230, asm]
+      - [0x105960, cpp, sound/fileparser]
+      - [0x1063c0, asm]
       - [0x1145d0, cpp, util/huffread]
       - [0x1154f0, cpp, util/huffwrite]
       - [0x117160, asm]
+      - [0x11eb38, cpp, intersect/aifwddiff]
+      - [0x11f000, asm]
 
       # --- .vutext (VU microprograms; raw bytes)
       - [0x16b260, textbin, vutext]

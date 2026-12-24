@@ -18,12 +18,13 @@ public:
     // Loads a patch's four matrices into vf1-vf16 and starts the microprogram at VU0 address 0.
     void func_0021B6B8(const t4Matrix* basis);
     // Copies the 10 x 10 points out of VU0's data memory.
-    void func_00257708(t4Vector* dest);
+    void func_0021B718(t4Vector* dest);
     // Reads vi1, which waits for the running microprogram to finish.
-    int func_00257780();
+    int func_0021B7D8();
 
     /* 0x0 */ void* Channel; // descriptive name: the registers of DMA channel 0 (VIF0)
 };
 extern cUnknown346480 D_00346480;
+extern cUnknown346480 D_002C5938; // this game's (SSX 2000) object, in small data
 
 #endif /* UNKNOWN_TU_00256188_H */
