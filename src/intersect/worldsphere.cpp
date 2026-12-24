@@ -1,6 +1,7 @@
 #include "common.h"
 #include "intersect/worldsphere.h"
 #include "intersect/tree.h"
+#include "math/eamath.h"
 
 bool gIsPointInsideTri(const t4Vector& a, const t4Vector& b, const t4Vector& c, const t4Vector& point, float tolerance);
 bool gIsBoxSphereInt(const t3Vector& bMin, const t3Vector& bMax, const t4Vector& cen, float rad, t4Vector& ipos,
@@ -54,10 +55,8 @@ INCLUDE_ASM("intersect/worldsphere", IsTriInt__C12cWorldSphereRC8t4VectorT1T1T1R
 bool cWorldSphere::IsTriInt(const t4Vector& p0, const t4Vector& p1, const t4Vector& p2,
                             const t4Vector& normal, t4Vector& point, t4Vector& hitNormal, float& param) const
 {
-    // 96%: retail loads rad before the dot product (after the copy of cen - p0), this loads it after. Tried: the
-    // operands swapped, a local for cen - p0 (grows the frame), a local for rad.
     float dist = normal * (cen - p0);
-    if (__builtin_fabsf(dist) < rad) {
+    if (EA::Math::fAbs(dist) < rad) {
         point = cen - normal * dist;
         if (gIsPointInsideTri(p0, p1, p2, point, 0.0001f)) {
             hitNormal = normal;

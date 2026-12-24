@@ -1,5 +1,6 @@
 #include "common.h"
 #include "intersect/worldline.h"
+#include "math/eamath.h"
 #include "math/matrix3.h"
 #include "bxassert.h"
 
@@ -53,7 +54,7 @@ bool cWorldLine::IsTriInt(const t4Vector& v0, const t4Vector& v1, const t4Vector
                           const t4Vector& normal, t4Vector& point, t4Vector& hitNormal, float& param) const
 {
     float approach = dp * normal;
-    if (__builtin_fabsf(approach) < 1.0e-10f) {
+    if (EA::Math::fAbs(approach) < 1.0e-10f) {
         return false;
     }
     param = ((v0 - p0) * normal) / approach;
@@ -101,7 +102,7 @@ bool cWorldLine::IsBoxInt(const t3Vector& bMin, const t3Vector& bMax, t4Vector* 
     float tmin = -1.0f;
     float tmax = 2.0f;
     for (int i = 0; i < 3; i++, pMin++, pMax++, pdp++, pp0++) {
-        if (__builtin_fabsf(*pdp) > 1.0e-10f) {
+        if (EA::Math::fAbs(*pdp) > 1.0e-10f) {
             float t0 = (*pMin - *pp0) / *pdp;
             float t1 = (*pMax - *pp0) / *pdp;
             int m = i * 2;
@@ -131,12 +132,12 @@ bool cWorldLine::IsBoxInt(const t3Vector& bMin, const t3Vector& bMax, t4Vector* 
         }
     }
     // Built on the first call here (Tricky's table is constant data).
-    static t4Vector norms[6] = {
+    static const t4Vector norms[6] = {
         t4Vector(-1.0f, 0.0f, 0.0f, 0.0f), t4Vector(1.0f, 0.0f, 0.0f, 0.0f), t4Vector(0.0f, -1.0f, 0.0f, 0.0f),
         t4Vector(0.0f, 1.0f, 0.0f, 0.0f),  t4Vector(0.0f, 0.0f, -1.0f, 0.0f), t4Vector(0.0f, 0.0f, 1.0f, 0.0f),
     };
     if (tmin >= 0.0f &&
-        (tmax > 1.0f || __builtin_fabsf(tmax - idealParam) < __builtin_fabsf(tmin - idealParam))) {
+        (tmax > 1.0f || EA::Math::fAbs(tmax - idealParam) < EA::Math::fAbs(tmin - idealParam))) {
         *hitNormal = norms[nmin];
         *point = p0 + tmin * dp;
         *param = tmin;
