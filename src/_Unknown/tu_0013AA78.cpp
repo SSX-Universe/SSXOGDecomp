@@ -475,7 +475,7 @@ void cSpinControl::update(const tControlCmd& cmd)
 
 INCLUDE_ASM("_Unknown/tu_0013AA78", loseFocus__12cSpinControli);
 #ifdef SKIP_ASM
-// 97.2%: the two quaternion temporaries are placed and copied in another order.
+// 98.3%: the two quaternion temporaries are placed and copied in another order.
 // Takes the spin and the flip into the rider's rotation, and moves him so that he turns about his middle.
 void cSpinControl::loseFocus(int next)
 {
@@ -491,6 +491,7 @@ void cSpinControl::loseFocus(int next)
     tquat combined = func_0012F0F8(rotation, flip);
     rotation = combined;
     Unknown170 = func_0012F0F8(Unknown170, rotation);
+    ASSERT(this);
     func_00112BD8();
     const tRiderRootView* root = reinterpret_cast<const tRiderRootView*>(static_cast<cBoarder*>(this));
     t3Vector middle = root->Unknown473C * root->Unknown472C;

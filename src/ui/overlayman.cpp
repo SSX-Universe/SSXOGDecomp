@@ -2421,10 +2421,10 @@ void cRaceResultsOverlay::func_001B7180(int arg)
     FIELD(int, 0x1C4) = D_0027A598.func_00152EC8();
     FIELD(int, 0x1D4) = 3;
     FIELD(float, 0x1CC) = 224.0f;
-    FIELD(float, 0x1D0) = 320.0f;
     FIELD(int, 0x280) = 0;
     FIELD(int, 0x27C) = 0;
     FIELD(float, 0x284) = 320.0f;
+    FIELD(float, 0x1D0) = 320.0f;
     for (i = 0; i < 16; i++) {
         D_0028B1C0[i] = -1;
     }
