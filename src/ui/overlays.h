@@ -34,6 +34,10 @@ public:
     void func_001AA010();
     void func_001A99C0();
     void func_001A9810();
+    void func_001A9AE0(float x, float y, float w, float h); // draws a box
+    void func_001AB130(int index); // moves an arrow
+    void func_001A9E20(const unsigned short* a, const unsigned short* b, const unsigned short* c, const unsigned short* d,
+                       const unsigned short* e);
     void func_001AAE20();
     int func_001AAD78(int pad);
 
@@ -268,7 +272,8 @@ struct tPauseMenu {
     /* 0x18 */ int Count;
     /* 0x1C */ tPauseMenuItem Items[10];
     /* 0x10C */ void* Unknown10C;
-    /* 0x110 */ char Unknown110[0x10];
+    /* 0x110 */ void (cPauseMenuOverlay::*Unknown110)(); // reads the input
+    /* 0x118 */ void (cPauseMenuOverlay::*Unknown118)(); // draws
     /* 0x120 */ void (cPauseMenuOverlay::*OnSelect)();
     /* 0x128 */ void (cPauseMenuOverlay::*OnOpen)();
     /* 0x130 */ void (cPauseMenuOverlay::*OnClose)(int);
@@ -287,6 +292,9 @@ public:
     void func_001AC838(tPauseMenu* menu); // sizes the menu's box
     void func_001AC988(int index);
     void func_001ACB18(); // closes the top menu
+    void func_001ACC50(); // makes the first menu
+    void func_001ACE70(); // the first menu's input
+    void func_001AD040();
     void func_001ACE08();
     // Overrides of the memory card dialogue.
     void func_001B6280();
