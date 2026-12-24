@@ -49,6 +49,11 @@ struct __attribute__((aligned(8))) tDrawMatrix {
 
 struct SHAPE;
 
+// A display mode of the draw state's list (0x94 bytes); it starts with its name.
+struct tUnknown2913B0Mode {
+    /* 0x00 */ char Name[0x94];
+};
+
 class cUnknown2913B0 {
 public:
     void func_001C5048(int textureId, int context);
@@ -90,9 +95,14 @@ public:
     /* 0x0008 */ void* Unknown08; // what func_001D39E8 adds a packet to
     /* 0x000C */ char Unknown0C[0x8];
     /* 0x0014 */ int Unknown14; // the draw layer
-    /* 0x0018 */ char Unknown18[0x220];
+    /* 0x0018 */ char Unknown18[0x1F8];
+    /* 0x0210 */ int NumDisplayModes; // descriptive names for these three (the debug menu's resolution list)
+    /* 0x0214 */ int DisplayMode;
+    /* 0x0218 */ tUnknown2913B0Mode* DisplayModes;
+    /* 0x021C */ char Unknown21C[0x10];
+    /* 0x022C */ unsigned int Unknown22C[3]; // a colour, 128 for 1.0
     /* 0x0238 */ int Unknown238;
-    /* 0x023C */ char Unknown23C[4];
+    /* 0x023C */ float Brightness; // descriptive name (the debug menu's "Screen Brightness")
     /* 0x0240 */ int Unknown240; // the screen's width and height
     /* 0x0244 */ int Unknown244;
     /* 0x0248 */ char Unknown248[0x108C];
@@ -103,7 +113,8 @@ public:
     /* 0x1360 */ char Unknown1360[0x20];
     /* 0x1380 */ tDrawMatrix ScreenNetMatrix; // the product of the two
     /* 0x13C0 */ int Unknown13C0; // set once the product is made
-    /* 0x13C4 */ char Unknown13C4[0x94];
+    /* 0x13C4 */ int Unknown13C4; // 1 for 16/9 (the debug menu's "Aspect Ratio")
+    /* 0x13C8 */ char Unknown13C8[0x90];
     /* 0x1458 */ unsigned long* VifPtr; // where the next packet goes (Tricky's name)
 };
 extern cUnknown2913B0 D_002913B0;

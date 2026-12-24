@@ -143,7 +143,7 @@ struct tAIUnknown24 {
     /* 0x60 */ float Unknown60;
 };
 
-// The running game (RTTI cGame: cGameState at 0, cGameModule at 8). Size 0x2B0.
+// The running game. In SSX Tricky it is cGameState at 0 and cGameModule at 8 (RTTI); this game's has no vtable.
 // Two of its objects (unnamed): "SnowCache" at 0x24 and "WorldConf" at 0x28.
 class cAIUnknown24 {
 public:
@@ -164,18 +164,15 @@ public:
 class cCamControl;
 class cDebugMenu;
 
-class cGame : private cGameState, public cGameModule {
+class cGame : public cGameState {
 public:
     cAIUnknown30* getBroadPhase() { return Unknown30; } // descriptive name
-    cGame();
+    // This game's functions (_Unknown/tu_00186EC8). The class has no virtual functions and no constructor here.
+    void func_00186EC8(); // SSX Tricky's Init
+    void func_00187A38(); // the counterpart of SSX Tricky's destructor
+    void func_00187E10(float brightness);
+    void func_00189640(); // restarts the race (SSX Tricky's func_00180A10)
     int func_00187CE8(); // nonzero while the nodes must not update (the menu system is active, ...)
-    virtual ~cGame();
-    virtual void Init(); // from the name cGame__Init
-    virtual int unknownSlot2();
-    virtual int unknownSlot3();
-    virtual void func_00182068();
-    virtual void unknownSlot5();
-    virtual int unknownSlot6();
     void func_00180A10();
     bool func_0017F1F0(int id); // whether the rider with this id is the one to follow
     void func_00180030(); // makes the cameras
@@ -232,42 +229,45 @@ public:
     void func_00181DD0(int value);
     int func_00181DD8();
 
-    /* 0x0C */ bool Unknown0C;
-    /* 0x10 */ int Unknown10; // the course's index
-    // This game: the members from the AI manager on are 8 bytes lower than in SSX Tricky (the AI manager is read at
-    // 0x14 and the broad phase at 0x28 by object/railmannode), so Tricky's cAIWorld* Unknown14 and cPreAI* PreAI are
-    // not here (or sit elsewhere). The members keep their Tricky names; only Unknown1C and Unknown30 are checked.
+    // This game's layout, read from func_00186EC8 (SSX Tricky's Init) and the debug menus. The members keep the
+    // names they have in SSX Tricky's class, where their offsets are in the names; this game has no vtable
+    // pointer, no bool at 0x0C and no video stream manager, and keeps its two fonts here.
+    /* 0x08 */ int Unknown10; // the course's index
+    /* 0x0C */ cAIWorld* Unknown14;
+    /* 0x10 */ cPreAI* PreAI; // descriptive name
     /* 0x14 */ cAI* Unknown1C; // the AI manager
     /* 0x18 */ cPostAI* PostAI; // descriptive name
     /* 0x1C */ cAIUnknown24* Unknown24;
     /* 0x20 */ cAIUnknown28* Unknown28;
     /* 0x24 */ cAIUnknown2C* Unknown2C;
     /* 0x28 */ cAIUnknown30* Unknown30;
-    /* 0x34 */ cLessonMan* LessonMan;
-    /* 0x38 */ cOverlayMan* Unknown38;
-    /* 0x3C */ void* Unknown3C; // what func_001EA408 makes
-    /* 0x40 */ cReplay* Unknown40; // the replay
-    /* 0x44 */ cVideoStreamMan* VideoStreamMan; // descriptive name: plays the movies (RTTI of its vtable)
-    /* 0x48 */ int Unknown48;
-    /* 0x4C */ int Unknown4C;
-    /* 0x50 */ int Unknown50;
-    /* 0x54 */ bool Unknown54;
-    /* 0x58 */ int Unknown58; // set once the loading screen has been made
-    /* 0x5C */ tRGB Unknown5C; // the colour the screen is cleared to
-    /* 0x68 */ int Unknown68; // the view func_00180848 swapped with the first
-    /* 0x6C */ int Unknown6C;
-    /* 0x70 */ float Unknown70;
-    /* 0x74 */ bool Unknown74; // whether snow falls (the debug menu)
-    /* 0x78 */ float Unknown78;
-    /* 0x7C */ char Unknown7C[4];
+    /* 0x2C */ cLessonMan* LessonMan;
+    /* 0x30 */ cOverlayMan* Unknown38;
+    /* 0x34 */ void* Unknown3C; // the fence and flag mesh object (what func_001BFCA0 makes)
+    /* 0x38 */ cReplay* Unknown40; // the replay
+    /* 0x3C */ int Unknown48; // set while the debug menu's "AI Paused" is on
+    /* 0x40 */ int Unknown50;
+    /* 0x44 */ bool Unknown54; // set to leave the race
+    /* 0x48 */ tRGB Unknown5C; // the colour the screen is cleared to
+    /* 0x54 */ int Unknown58;
+    /* 0x58 */ cFont* TitleFont; // descriptive names: data/fonts/title.sfn and menu.sfn (in the application in
+    /* 0x5C */ cFont* MenuFont;  // SSX Tricky)
+    /* 0x60 */ int Unknown68;
+    /* 0x64 */ float Unknown70;
+    /* 0x68 */ bool DynamicLOD; // descriptive name, from the debug menu's caption (this game only)
+    /* 0x6C */ float Unknown6C_; // this game only; 1.0 when a race starts
+    /* 0x70 */ bool Unknown74; // whether snow falls (the debug menu)
+    /* 0x74 */ float Unknown78;
+    /* 0x78 */ char Unknown7C[4];
+    /* 0x7C */ void* Unknown7C_; // this game only: a 0x88-byte object (func_001D7CE8)
     /* 0x80 */ cParticleMan* ParticleMan;
     /* 0x84 */ cCamControl* CamControl; // descriptive name
     /* 0x88 */ char Unknown88[8];
     /* 0x90 */ tGameView Views[4];
     /* 0x290 */ int CurrentView;
     /* 0x294 */ int Unknown294;
-    /* 0x298 */ int Unknown298;
-    /* 0x29C */ int Unknown29C;
+    /* 0x298 */ int Unknown298; // how many views are in use
+    /* 0x29C */ int Unknown29C; // the split screen's direction (the debug menu)
     /* 0x2A0 */ cDebugMenu* DebugMenu; // descriptive name
 };
 

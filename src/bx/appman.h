@@ -14,6 +14,22 @@
 
 class cPS2GraphicsMan;
 class cAIUnknown72C;
+
+// What the application points to at 0x6D8 (unnamed; this game only): the settings the debug menu's "Bezier
+// Options" change. Only what decompiled code uses is declared.
+class cUnknown6D8 {
+public:
+    /* 0x000 */ char Unknown000[0x10];
+    /* 0x010 */ float NearLOD; // descriptive names, from the debug menu's captions
+    /* 0x014 */ float FarLOD;
+    /* 0x018 */ float FarDist;
+    /* 0x01C */ bool WireMode;
+    /* 0x020 */ int Unknown020;
+    /* 0x024 */ int Unknown024;
+    /* 0x028 */ bool Tesselate;
+    /* 0x02C */ char Unknown02C[0x590];
+    /* 0x5BC */ int Unknown5BC;
+};
 class cGame;
 class cFE3D;
 class cLoadModule;
@@ -121,12 +137,8 @@ enum tLanguage {
 
 // The application (the object D_00337C58 points to): cAppMan plus the game's systems. Size 0x7CC; only the
 // members used by decompiled code are declared. Its data members start after cAppMan's vtable pointer.
-class cApplication : public cAppMan {
+class cApplication {
 public:
-    cApplication(cExecutionMan* executionMan);
-    virtual void Init(int argc, char** argv);
-    virtual void Purge();
-    virtual cGameModule* CreateModule();
     void InitOnce();
     void AlsoInitLocale_(int language);
     void func_0017B848(int index);
@@ -166,36 +178,24 @@ public:
     void func_0017B980(float value);
     void InitLocale();
 
-    /* 0x030 */ cUnknown1CAEF8* Unknown30;
-    /* 0x034 */ int Unknown34; // the open archives: data/char/anm.big
-    /* 0x038 */ int Unknown38; // data/char/mdlps2.big
-    /* 0x03C */ int Unknown3C; // data/char/brdps2.big
-    /* 0x040 */ int Unknown40; // data/char/texps2.big
-    /* 0x044 */ int Unknown44; // data/audio/audio.big
-    /* 0x048 */ int Unknown48; // data/audio/music.big
-    /* 0x04C */ int Unknown4C; // data/audio/speech.big
-    /* 0x050 */ void* Unknown50; // a buffer the locale file is read into (the text table, a cUnknownTextTable)
-    // 0x054: its size, below
-    /* 0x054 */ int Unknown54;
-    /* 0x058 */ tLanguage Unknown58; // the language
-    /* 0x05C */ cFont* Unknown5C; // the title font
-    /* 0x060 */ cFont* Unknown60; // the menu font
-    // This game: the object is 0x44 bytes shorter than SSX Tricky's from here to the pointers below, which keep their
-    // Tricky names (the game pointer is at 0x6EC: object/railmannode's constructors read it there). Tricky has the
-    // model name list here (cAIUnknown64, 0x634 bytes) and a big file's record at 0x698 (cUnknown23BB70, 0x8C
-    // bytes); which is smaller in this game is not known, so both are bytes until this game's constructor is read.
-    /* 0x064 */ char Unknown64[0x67C];
-    /* 0x6E0 */ cPS2GraphicsMan* Unknown724;
+    // This game's layout (the object is global, D_002852F8, 0x788 bytes). It has none of cAppMan's members and no
+    // vtable pointer: the language is at 0x10 (util/menu reads it as D_00285308), the model name list at 0x14, the
+    // big file's record at 0x64C and the running game at 0x6EC. The members keep SSX Tricky's names where they
+    // have a counterpart there.
+    /* 0x000 */ int Unknown000;
+    /* 0x004 */ void* Unknown50; // the text table (a cUnknownTextTable)
+    /* 0x008 */ int Unknown54;
+    /* 0x00C */ int Unknown00C;
+    /* 0x010 */ tLanguage Unknown58; // the language
+    /* 0x014 */ cAIUnknown64 Unknown64; // the list of the models' names
+    /* 0x64C */ cUnknown23BB70 Unknown698; // a big file's record
+    /* 0x6D8 */ cUnknown6D8* Unknown6D8; // the patch renderer's settings (this game only)
+    /* 0x6DC */ int Unknown6DC;
+    /* 0x6E0 */ float Unknown6E0; // the debug menu's "Game Rate" (this game only)
     /* 0x6E4 */ cUnknown1F8C98* Unknown728;
     /* 0x6E8 */ cAIUnknown72C* Unknown72C;
     /* 0x6EC */ cGame* Unknown730; // the running game
-    /* 0x734 */ cFE3D* Unknown734; // the front end's 3D module
-    /* 0x738 */ int Unknown738;
-    /* 0x73C */ int Unknown73C; // which module CreateModule makes next
-    /* 0x740 */ char Unknown740[0x80]; // the build's date and time
-    /* 0x7C0 */ int Unknown7C0;
-    /* 0x7C4 */ int Unknown7C4;
-    /* 0x7C8 */ int Unknown7C8;
+    /* 0x6F0 */ char Unknown6F0[0x98];
 };
 
 // The application object: the one running (cAppMan's constructor stores its this).
@@ -205,7 +205,6 @@ extern cApplication* D_00337C58;
 extern cApplication D_002852F8;
 
 // As in SSX 3 (bx/appman.h), where it returns TheAppMan. cAppMan's constructor stores this in D_00337C58 the same way.
-inline cAppMan* cAppMan::getAppMan() { return D_00337C58; }
 
 // Record `index` (0x1C bytes each, from base + 8) of the application's member at 0x728 (unnamed); a
 // negative index gives a fixed default record.
