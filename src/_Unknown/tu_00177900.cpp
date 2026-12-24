@@ -48,6 +48,14 @@ struct tFE3DCourse { // descriptive name
 };
 extern tFE3DCourse D_00283860[8];
 float func_00165B00();
+bool func_00165A30(float x, float length, float rate);
+void func_00165A98(float* value, float* period);
+void func_00165AB0(float value, float period);
+void func_00165AC0(float delta, float period);
+float func_00165B08(float a, float b);
+float func_00218240(float angle);
+void func_0014CD18(int player, int clip, int a, int b);
+unsigned int BXrand();
 int func_0016AEF0(const int* object);
 // The parts' flags (_Unknown/tu_001E8970), passed to the loader by value.
 class tPartFlags {
@@ -157,7 +165,50 @@ void cFE3DStartScreen::func_00170A90()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", func_00177AA0);
+INCLUDE_ASM("_Unknown/tu_00177900", func_0016F8F8__16cFE3DStartScreen);
+#ifdef SKIP_ASM
+// 95.6%: how the vectors are built.
+// The start screen's update: two of its objects slide in during the first second, and a six second cycle runs.
+void cFE3DStartScreen::func_0016F8F8()
+{
+    cFE3DScreen::func_0016F8F8();
+    if (func_00165A30(0.0f, 1.0f, 1.0f)) {
+        float value;
+        float period;
+        func_00165A98(&value, &period);
+        func_00165AC0(0.0f, 1.0f);
+        func_0016F538(0x103, t4Vector(func_00165B08(800.0f, 0.0f), 0.0f, 0.0f, 0.0f));
+        func_0016F538(0x102, t4Vector(func_00165B08(800.0f, 0.0f), 0.0f, 0.0f, 0.0f));
+        func_00165AB0(value, period);
+    } else {
+        func_0016F538(0x103, t4Vector(0.0f, 0.0f, 0.0f, 0.0f));
+        func_0016F538(0x102, t4Vector(0.0f, 0.0f, 0.0f, 0.0f));
+    }
+    if (func_00165A30(1.0f, 6.0f, 0.0f)) {
+        float value;
+        float period;
+        func_00165A98(&value, &period);
+        func_00165AC0(1.0f, 6.0f);
+        if (func_00165A30(0.0f, 3.0f, 1.0f)) {
+            float value;
+            float period;
+            func_00165A98(&value, &period);
+            func_00165AC0(0.0f, 3.0f);
+            func_00218240(func_00165B08(0.0f, 6.2831855f) * 0.25f);
+            func_00165AB0(value, period);
+        }
+        if (func_00165A30(3.0f, 3.0f, 1.0f)) {
+            float value;
+            float period;
+            func_00165A98(&value, &period);
+            func_00165AC0(3.0f, 3.0f);
+            func_00218240(func_00165B08(0.0f, 6.2831855f) * 0.25f);
+            func_00165AB0(value, period);
+        }
+        func_00165AB0(value, period);
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00177900", func_0016DC60__16cFE3DStartScreen);
 #ifdef SKIP_ASM
@@ -814,9 +865,222 @@ int cFE3DBoardObject::func_0017ABA8()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", func_0017ABC8);
+INCLUDE_ASM("_Unknown/tu_00177900", func_0017ABC8__16cFE3DBoardObject);
+#ifdef SKIP_ASM
+// Plays the rider's clip for the board object's state, by the module's choice for the player.
+void cFE3DBoardObject::func_0017ABC8()
+{
+    tFE3DRider* rider = Unknown334->UnknownB3C->Unknown364[Unknown298];
+    if (!rider->Unknown6CF4 && !rider->Unknown6C4C) {
+        return;
+    }
+    int state = Unknown290;
+    int clip;
+    switch (Unknown334->UnknownB3C->func_00168268(Unknown298)) {
+    case 6:
+        switch (state) {
+        case 0:
+            clip = 0x135;
+            break;
+        case 1:
+            clip = 0x136;
+            break;
+        default:
+            clip = 0x137;
+            break;
+        }
+        break;
+    case 7:
+        switch (state) {
+        case 0:
+            clip = 0x115;
+            break;
+        case 1:
+            clip = 0x116;
+            break;
+        default:
+            clip = 0x117;
+            break;
+        }
+        break;
+    case 0:
+        switch (state) {
+        case 0:
+            clip = 0x125;
+            break;
+        case 1:
+            clip = 0x126;
+            break;
+        default:
+            clip = 0x127;
+            break;
+        }
+        break;
+    case 2:
+        switch (state) {
+        case 0:
+            clip = 0x145;
+            break;
+        case 1:
+            clip = 0x146;
+            break;
+        default:
+            clip = 0x147;
+            break;
+        }
+        break;
+    case 1:
+        switch (state) {
+        case 0:
+            clip = 0x153;
+            break;
+        case 1:
+            clip = 0x154;
+            break;
+        default:
+            clip = 0x155;
+            break;
+        }
+        break;
+    case 3:
+        switch (state) {
+        case 0:
+            clip = 0x165;
+            break;
+        case 1:
+            clip = 0x164;
+            break;
+        default:
+            clip = 0x163;
+            break;
+        }
+        break;
+    case 4:
+        switch (state) {
+        case 0:
+            clip = 0x172;
+            break;
+        case 1:
+            clip = 0x171;
+            break;
+        default:
+            clip = 0x173;
+            break;
+        }
+        break;
+    default:
+        switch (state) {
+        case 0:
+            clip = 0x182;
+            break;
+        case 1:
+            clip = 0x183;
+            break;
+        default:
+            clip = 0x181;
+            break;
+        }
+        break;
+    }
+    func_0014CD18(reinterpret_cast<int>(rider->Unknown6CF4), clip, 0, 5);
+}
+#endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", func_0017ADA8);
+INCLUDE_ASM("_Unknown/tu_00177900", func_0017ADA8__16cFE3DBoardObject);
+#ifdef SKIP_ASM
+// The same with one of three clips picked at random (the first one unless the screen's state is 5).
+void cFE3DBoardObject::func_0017ADA8()
+{
+    tFE3DRider* rider = Unknown334->UnknownB3C->Unknown364[Unknown298];
+    if (!rider->Unknown6CF4 && !rider->Unknown6C4C) {
+        return;
+    }
+    int state = 0;
+    unsigned int random = BXrand() % 3;
+    if (Unknown334->UnknownB38 != 5) {
+        state = random;
+    }
+    Unknown290 = state;
+    int clip;
+    switch (Unknown334->UnknownB3C->func_00168268(Unknown298)) {
+    case 6:
+        switch (state) {
+        case 0:
+            clip = 0x138;
+            break;
+        case 1:
+            clip = 0x139;
+            break;
+        default:
+            clip = 0x13A;
+            break;
+        }
+        break;
+    case 7:
+        switch (state) {
+        case 0:
+            clip = 0x118;
+            break;
+        case 1:
+            clip = 0x119;
+            break;
+        default:
+            clip = 0x11A;
+            break;
+        }
+        break;
+    case 0:
+        switch (state) {
+        case 0:
+            clip = 0x128;
+            break;
+        case 1:
+            clip = 0x129;
+            break;
+        default:
+            clip = 0x12A;
+            break;
+        }
+        break;
+    case 2:
+        clip = 0x148;
+        break;
+    case 1:
+        clip = 0x156;
+        break;
+    case 3:
+        clip = 0x166;
+        break;
+    case 4:
+        switch (state) {
+        case 0:
+            clip = 0x175;
+            break;
+        case 1:
+            clip = 0x174;
+            break;
+        default:
+            clip = 0x176;
+            break;
+        }
+        break;
+    default:
+        switch (state) {
+        case 0:
+            clip = 0x185;
+            break;
+        case 1:
+            clip = 0x186;
+            break;
+        default:
+            clip = 0x184;
+            break;
+        }
+        break;
+    }
+    func_0014CD18(reinterpret_cast<int>(rider->Unknown6CF4), clip, 0, 5);
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00177900", func_0017AF68__16cFE3DBoardObject);
 #ifdef SKIP_ASM

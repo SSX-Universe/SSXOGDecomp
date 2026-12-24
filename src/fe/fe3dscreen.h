@@ -365,7 +365,7 @@ public:
 // The board the character screens show (vtable 0x2B1670, a cFE3DObject). Descriptive name.
 class cFE3DBoardObject : public cFE3DObject {
 public:
-    /* 0x290 */ char Unknown290[0x4];
+    /* 0x290 */ int Unknown290; // which of three clips
     /* 0x294 */ int Unknown294; // the parts' flags
     /* 0x298 */ char Unknown298; // the player
     /* 0x299 */ char Unknown299[0x3];
@@ -399,6 +399,8 @@ public:
     int func_0017ABA8();
     int func_0017AB70();
     void func_0017BE40();
+    void func_0017ABC8();
+    void func_0017ADA8();
 //@methods cFE3DBoardObject
 };
 
@@ -764,6 +766,7 @@ public:
     virtual void func_0016CF98(int arg);
     virtual void func_00170A90();
     void func_00177E20();
+    virtual void func_0016F8F8();
 //@methods cFE3DStartScreen
 };
 
