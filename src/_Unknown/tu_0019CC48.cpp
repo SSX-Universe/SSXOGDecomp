@@ -813,7 +813,3 @@ void func_0019F648(void* block)
     }
 }
 #endif
-
-// Not decompiled: an inline constructor (sets 1.0f at 0x0, 0x4, 0x8 and 0xC and 0.01f at 0x10 and returns the
-// object); nothing in this file calls it.
-INCLUDE_ASM("_Unknown/tu_0019CC48", func_0019F6B0);
