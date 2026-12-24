@@ -63,7 +63,7 @@ public:
     void func_00169CA8();
     int func_00169CF8();
     int func_00169D10();
-    int func_00169B50(int id, int value);
+    int func_00169B50(int id);
     void func_00169840(struct tInstanceRecord* inst, int value);
     int* func_00169D98();
     void func_00169BE8();

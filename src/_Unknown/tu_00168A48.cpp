@@ -193,19 +193,19 @@ INCLUDE_ASM("_Unknown/tu_00168A48", _$_21cFE3DObjectUnknown118);
 
 INCLUDE_ASM("_Unknown/tu_00168A48", func_00169840);
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_00169B50__9cFE3DListii);
+INCLUDE_ASM("_Unknown/tu_00168A48", func_00169B50__9cFE3DListi);
 #ifdef SKIP_ASM
-int cFE3DList::func_00169B50(int id, int value)
+int cFE3DList::func_00169B50(int id)
 {
     tInstanceId ref;
     ref.Section = (id & 0xFFFFFFF) >> 8;
     ref.Index = id & 0xFF;
     tInstanceRecord* inst = func_002237F8(&D_00299CC8, ref);
-    if (inst) {
-        func_00169840(inst, value);
-        return 0;
+    if (!inst) {
+        return 1;
     }
-    return 1;
+    func_00169840(inst, id);
+    return 0;
 }
 #endif
 
