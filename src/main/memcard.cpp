@@ -866,8 +866,108 @@ void cMCOverlayManager::func_001DAEE0()
 }
 #endif
 
-INCLUDE_ASM("main/memcard", func_001DB018);
-// Not decompiled: (0x4B8 bytes).
+INCLUDE_ASM("main/memcard", func_001DB018__17cMCOverlayManager);
+#ifdef SKIP_ASM
+// The slot screen's update: follows the card's state, then the buttons (save, load, the card and the slot chosen).
+void cMCOverlayManager::func_001DB018()
+{
+    if (Unknown16C->IsBusy()) {
+        return;
+    }
+    int buttons = func_001DC460();
+    if (!Unknown16C->func_00212088()) {
+        func_001D9670(2);
+        return;
+    }
+    if (Unknown16C->Unknown58 != 0 && !Unknown16C->IsAvailable(Unknown16C->Device)) {
+        Unknown16C->func_00210F40(Unknown16C->Device < 1u);
+        func_001D9670(6);
+        return;
+    }
+    if (Unknown16C->IsInvalid(Unknown16C->Device)) {
+        func_001D9670(5);
+        return;
+    }
+    if (Unknown08 && Unknown16C->IsFormatted(Unknown16C->Device)) {
+        func_001D9670(7);
+        return;
+    }
+    if (!Unknown16C->GetNumFiles() && Unknown16C->IsFormatted(Unknown16C->Device)) {
+        int size = cPS2MemCard::SpaceRequired(Unknown16C->SaveDataSize);
+        if (Unknown16C->GetFreeSpace(Unknown16C->Device) < size) {
+            func_001D9670(0x14);
+            return;
+        }
+    }
+    if (buttons & 0x20) {
+        func_001DC448();
+        func_001D9670(1);
+    } else if (buttons & 0x800) {
+        if (!Unknown16C->func_00211E80(Unknown16C->Device) && Unknown0C) {
+            func_001DC450();
+            if (Unknown16C->IsFormatted(Unknown16C->Device)) {
+                if (!Unknown16C->HasFileName(Unknown2C)) {
+                    int size = cPS2MemCard::SpaceRequired(Unknown16C->SaveDataSize);
+                    if (Unknown16C->GetFreeSpace(Unknown16C->Device) < size) {
+                        func_001D9670(0x13);
+                        return;
+                    }
+                }
+                if (Unknown16C->HasFileName(Unknown2C)) {
+                    Unknown16C->GetTitleString(Unknown2C, Unknown0E8);
+                    func_001D9670(0xA);
+                } else {
+                    func_001D9670(0xE);
+                }
+            } else {
+                func_001D9670(0xB);
+            }
+        }
+    } else if (buttons & 0x40) {
+        if (!Unknown16C->func_00211E80(Unknown16C->Device) && Unknown14) {
+            func_001DC450();
+            Unknown16C->GetTitleString(Unknown2C, Unknown0E8);
+            func_001D9670(0x15);
+        }
+    } else if (buttons & 0x100008) {
+        func_001DC418();
+        if (Unknown16C->Device > 0) {
+            int device = Unknown16C->Device - 1;
+            if (Unknown16C->IsAvailable(device)) {
+                Unknown16C->func_00210F40(device);
+                if (Unknown16C->IsFormatted(Unknown16C->Device)) {
+                    func_001D9670(7);
+                }
+            }
+        }
+    } else if (buttons & 0x80004) {
+        func_001DC418();
+        if (Unknown16C->Device <= 0) {
+            int device = Unknown16C->Device + 1;
+            if (Unknown16C->IsAvailable(device)) {
+                Unknown16C->func_00210F40(device);
+                if (Unknown16C->IsFormatted(Unknown16C->Device)) {
+                    func_001D9670(7);
+                }
+            }
+        }
+    } else if (buttons & 0x20001) {
+        if (Unknown2C > 0) {
+            func_001DC440();
+            Unknown2C--;
+        } else {
+            func_001DC3F0();
+        }
+    } else if (buttons & 0x40002) {
+        if (Unknown2C < Unknown16C->MaxFiles - 1) {
+            func_001DC440();
+            Unknown2C++;
+        } else {
+            func_001DC3F0();
+        }
+    }
+}
+#endif
 
 INCLUDE_ASM("main/memcard", func_001DB4D0__17cMCOverlayManager);
 #ifdef SKIP_ASM

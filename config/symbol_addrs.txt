@@ -3292,6 +3292,7 @@ func_001DACC0__17cMCOverlayManager = 0x001DACC0; // type:func
 func_001DAD88__17cMCOverlayManager = 0x001DAD88; // type:func
 func_001DAE38__17cMCOverlayManager = 0x001DAE38; // type:func
 func_001DAEE0__17cMCOverlayManager = 0x001DAEE0; // type:func
+func_001DB018__17cMCOverlayManager = 0x001DB018; // type:func
 func_001DB4D0__17cMCOverlayManager = 0x001DB4D0; // type:func
 func_001DB538__17cMCOverlayManager = 0x001DB538; // type:func
 func_001DB5E8__17cMCOverlayManager = 0x001DB5E8; // type:func

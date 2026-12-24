@@ -58,6 +58,8 @@ public:
     void func_001DACC0();
     void func_001DAD88();
     void func_001DAEE0();
+    void func_001DB018();
+    void func_001DB8C0();
     void func_001DB538();
     void func_001DB6B0();
     void func_001DB760();
