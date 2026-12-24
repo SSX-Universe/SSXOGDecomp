@@ -61,6 +61,7 @@ public:
     void func_00112008(float value);
     bool func_001125E8();
     void func_00112980();
+    void func_00113180();
     void func_001129E8(const t4Vector& axis, float angle);
     void func_00112BD8(); // not written
     void func_00113040();

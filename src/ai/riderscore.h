@@ -122,6 +122,8 @@ public:
     ~cAIUnknown5820() {}
     // This game's (_Unknown/tu_001367F8, which declares the class itself).
     float func_00136A48();
+    void func_00136BA8();
+    float func_00136C30();
     int func_00136A70();
     int func_00136AF0();
     void func_00136E58(int count);
