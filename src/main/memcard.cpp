@@ -493,6 +493,7 @@ void cMCOverlayManager::func_001D98B8()
 #endif
 
 INCLUDE_ASM("main/memcard", func_001D98F0);
+// Not decompiled: the load and save screen's main update (0x484 bytes).
 
 INCLUDE_ASM("main/memcard", func_001D9D78__17cMCOverlayManager);
 #ifdef SKIP_ASM
@@ -507,6 +508,7 @@ void cMCOverlayManager::func_001D9D78()
 #endif
 
 INCLUDE_ASM("main/memcard", func_001D9DC8);
+// Not decompiled: (0x3A8 bytes).
 
 INCLUDE_ASM("main/memcard", func_001DA170__17cMCOverlayManager);
 #ifdef SKIP_ASM
@@ -519,12 +521,32 @@ void cMCOverlayManager::func_001DA170()
 #endif
 
 INCLUDE_ASM("main/memcard", func_001DA198);
+// Not decompiled: (0x11C bytes).
 
-INCLUDE_ASM("main/memcard", func_001DA2B8);
+INCLUDE_ASM("main/memcard", func_001DA2B8__17cMCOverlayManager);
+#ifdef SKIP_ASM
+void cMCOverlayManager::func_001DA2B8()
+{
+    if (!Unknown16C->IsBusy()) {
+        int buttons = func_001DC460();
+        if (buttons & 0x20) {
+            func_001DC448();
+            func_001D9670(1);
+        } else if (buttons & 0x800) {
+            func_001DC450();
+            func_001D9670(2);
+        } else {
+            func_001DA380(1);
+        }
+    }
+}
+#endif
 
-INCLUDE_ASM("main/memcard", func_001DA380);
+INCLUDE_ASM("main/memcard", func_001DA380__17cMCOverlayManageri);
+// Not decompiled: (0x218 bytes).
 
 INCLUDE_ASM("main/memcard", func_001DA598);
+// Not decompiled: (0x1E8 bytes).
 
 INCLUDE_ASM("main/memcard", func_001DA780__17cMCOverlayManager);
 #ifdef SKIP_ASM
@@ -537,8 +559,28 @@ void cMCOverlayManager::func_001DA780()
 #endif
 
 INCLUDE_ASM("main/memcard", func_001DA7A8);
+// Not decompiled: (0x19C bytes).
 
-INCLUDE_ASM("main/memcard", func_001DA948);
+INCLUDE_ASM("main/memcard", func_001DA948__17cMCOverlayManager);
+#ifdef SKIP_ASM
+void cMCOverlayManager::func_001DA948()
+{
+    if (Unknown16C->GetResult(Unknown16C->Device) != 0 && Unknown16C->GetResult(Unknown16C->Device) != -2) {
+        func_001DC460();
+        func_001D9670(0xD);
+    } else if (!Unknown16C->IsBusy()) {
+        int buttons = func_001DC460();
+        if (buttons & 0x800) {
+            func_001DC448();
+            func_001D9670(8);
+        } else if (buttons & 0x20) {
+            func_001DC450();
+            func_001D9670(0xC);
+        }
+        ASSERT(0);
+    }
+}
+#endif
 
 INCLUDE_ASM("main/memcard", func_001DAA48__17cMCOverlayManager);
 #ifdef SKIP_ASM
@@ -571,13 +613,75 @@ void cMCOverlayManager::func_001DAAB0()
 }
 #endif
 
-INCLUDE_ASM("main/memcard", func_001DAB60);
+INCLUDE_ASM("main/memcard", func_001DAB60__17cMCOverlayManager);
+#ifdef SKIP_ASM
+void cMCOverlayManager::func_001DAB60()
+{
+    if (!Unknown16C->IsBusy()) {
+        int buttons = func_001DC460();
+        if (buttons & 0x80) {
+            func_001DC450();
+            func_001D9670(7);
+        } else if (buttons & 0x800) {
+            func_001DC450();
+            func_001D9670(7);
+        }
+    }
+}
+#endif
 
-INCLUDE_ASM("main/memcard", func_001DAC10);
+INCLUDE_ASM("main/memcard", func_001DAC10__17cMCOverlayManager);
+#ifdef SKIP_ASM
+void cMCOverlayManager::func_001DAC10()
+{
+    if (!Unknown16C->IsBusy()) {
+        int buttons = func_001DC460();
+        if (buttons & 0x80) {
+            func_001DC450();
+            func_001D9670(8);
+        } else if (buttons & 0x800) {
+            func_001DC450();
+            func_001D9670(8);
+        }
+    }
+}
+#endif
 
-INCLUDE_ASM("main/memcard", func_001DACC0);
+INCLUDE_ASM("main/memcard", func_001DACC0__17cMCOverlayManager);
+#ifdef SKIP_ASM
+void cMCOverlayManager::func_001DACC0()
+{
+    if (!Unknown16C->IsBusy()) {
+        int buttons = func_001DC460();
+        if (buttons & 0x800) {
+            func_001DC450();
+            func_001D9670(2);
+        } else if (buttons & 0x20) {
+            func_001DC448();
+            func_001D9670(1);
+        } else {
+            func_001DA380(0);
+        }
+    }
+}
+#endif
 
-INCLUDE_ASM("main/memcard", func_001DAD88);
+INCLUDE_ASM("main/memcard", func_001DAD88__17cMCOverlayManager);
+#ifdef SKIP_ASM
+void cMCOverlayManager::func_001DAD88()
+{
+    if (!Unknown16C->IsBusy()) {
+        int buttons = func_001DC460();
+        if (buttons & 0x80) {
+            func_001DC450();
+            func_001D9670(1);
+        } else if (buttons & 0x800) {
+            func_001DC450();
+            func_001D9670(1);
+        }
+    }
+}
+#endif
 
 INCLUDE_ASM("main/memcard", func_001DAE38__17cMCOverlayManager);
 #ifdef SKIP_ASM
@@ -596,9 +700,34 @@ void cMCOverlayManager::func_001DAE38()
 }
 #endif
 
-INCLUDE_ASM("main/memcard", func_001DAEE0);
+INCLUDE_ASM("main/memcard", func_001DAEE0__17cMCOverlayManager);
+// 75.9%: retail keeps the waiting flag in a saved register and makes real calls where ours tail-calls
+#ifdef SKIP_ASM
+void cMCOverlayManager::func_001DAEE0()
+{
+    Unknown38 = static_cast<float>(Unknown16C->Unknown28) / static_cast<float>(Unknown28);
+    if (Unknown16C->GetResult(Unknown16C->Device) != 0) {
+        func_001D9670(0x12);
+        func_001DC4A8();
+    } else if (Unknown16C->IsWriteWaiting() == true) {
+        if (Unknown20 < Unknown28) {
+            if (!func_001DC4B8(Unknown28 - Unknown20)) {
+                func_001DC0C8();
+            }
+        } else {
+            func_001DC398();
+            func_001DC4B0();
+            func_001D9670(0x10);
+        }
+    } else if (Unknown16C->GetResult(Unknown16C->Device) != 0) {
+        func_001DC4A8();
+        func_001D9670(0x12);
+    }
+}
+#endif
 
 INCLUDE_ASM("main/memcard", func_001DB018);
+// Not decompiled: (0x4B8 bytes).
 
 INCLUDE_ASM("main/memcard", func_001DB4D0__17cMCOverlayManager);
 #ifdef SKIP_ASM
@@ -614,7 +743,22 @@ void cMCOverlayManager::func_001DB4D0()
 }
 #endif
 
-INCLUDE_ASM("main/memcard", func_001DB538);
+INCLUDE_ASM("main/memcard", func_001DB538__17cMCOverlayManager);
+#ifdef SKIP_ASM
+void cMCOverlayManager::func_001DB538()
+{
+    if (!Unknown16C->IsBusy()) {
+        int buttons = func_001DC460();
+        if (buttons & 0x80) {
+            func_001DC450();
+            func_001D9670(7);
+        } else if (buttons & 0x800) {
+            func_001DC450();
+            func_001D9670(7);
+        }
+    }
+}
+#endif
 
 INCLUDE_ASM("main/memcard", func_001DB5E8__17cMCOverlayManager);
 #ifdef SKIP_ASM
@@ -626,13 +770,68 @@ void cMCOverlayManager::func_001DB5E8()
 }
 #endif
 
-INCLUDE_ASM("main/memcard", func_001DB610);
+INCLUDE_ASM("main/memcard", func_001DB610__17cMCOverlayManager);
+#ifdef SKIP_ASM
+void cMCOverlayManager::func_001DB610()
+{
+    int buttons = func_001DC460();
+    if (buttons & 0x80) {
+        func_001DC450();
+        func_001D9670(1);
+    } else if (buttons & 0x800) {
+        func_001DC450();
+        func_001D9670(1);
+    }
+}
+#endif
 
-INCLUDE_ASM("main/memcard", func_001DB6B0);
+INCLUDE_ASM("main/memcard", func_001DB6B0__17cMCOverlayManager);
+#ifdef SKIP_ASM
+void cMCOverlayManager::func_001DB6B0()
+{
+    if (Unknown16C->IsReadWaiting() == true) {
+        if (Unknown16C->GetResult(Unknown16C->Device) != 0) {
+            func_001D9670(0x20);
+            func_001DC480();
+        } else {
+            func_001D9670(0x1C);
+        }
+    } else if (Unknown16C->GetResult(Unknown16C->Device) != 0) {
+        func_001D9670(0x20);
+        func_001DC480();
+    }
+}
+#endif
 
-INCLUDE_ASM("main/memcard", func_001DB760);
+INCLUDE_ASM("main/memcard", func_001DB760__17cMCOverlayManager);
+// 78.6%: as func_001DAEE0
+#ifdef SKIP_ASM
+void cMCOverlayManager::func_001DB760()
+{
+    Unknown38 = static_cast<float>(Unknown16C->GetDataSize()) / static_cast<float>(Unknown28);
+    if (Unknown16C->GetResult(Unknown16C->Device) != 0) {
+        func_001D9670(0x20);
+        func_001DC480();
+    } else if (Unknown16C->IsReadWaiting() == true) {
+        if (Unknown24 < Unknown28) {
+            if (!func_001DC490(Unknown28 - Unknown24)) {
+                func_001DC130();
+            }
+        } else if (!func_001DC488()) {
+            func_001DC130();
+        } else {
+            func_001DC338();
+            func_001D9670(0x1D);
+        }
+    } else if (Unknown16C->GetResult(Unknown16C->Device) != 0) {
+        func_001DC480();
+        func_001D9670(0x20);
+    }
+}
+#endif
 
 INCLUDE_ASM("main/memcard", func_001DB8C0);
+// Not decompiled: (0x380 bytes).
 
 INCLUDE_ASM("main/memcard", func_001DBC40__17cMCOverlayManager);
 #ifdef SKIP_ASM
@@ -648,7 +847,35 @@ void cMCOverlayManager::func_001DBC40()
 }
 #endif
 
-INCLUDE_ASM("main/memcard", func_001DBCA8);
+INCLUDE_ASM("main/memcard", func_001DBCA8__17cMCOverlayManager);
+// 85.3%: the state stack's pop is scheduled differently
+#ifdef SKIP_ASM
+void cMCOverlayManager::func_001DBCA8()
+{
+    if (Unknown16C->GetResult(Unknown16C->Device) != 0) {
+        func_001DC460();
+        Unknown30--;
+        ASSERT(Unknown30 >= 0);
+        Unknown44 = Unknown12C[Unknown30];
+        func_001D9670(0x19);
+    } else if (!Unknown16C->IsBusy()) {
+        int buttons = func_001DC460();
+        if (buttons & 0x20) {
+            func_001DC448();
+            Unknown30--;
+            ASSERT(Unknown30 >= 0);
+            Unknown44 = Unknown12C[Unknown30];
+        } else if (buttons & 0x800) {
+            func_001DC450();
+            Unknown30--;
+            ASSERT(Unknown30 >= 0);
+            Unknown44 = Unknown12C[Unknown30];
+            func_001D9670(0x16);
+        }
+        ASSERT(0);
+    }
+}
+#endif
 
 INCLUDE_ASM("main/memcard", func_001DBDD0__17cMCOverlayManager);
 #ifdef SKIP_ASM
@@ -674,11 +901,60 @@ void cMCOverlayManager::func_001DBDF8()
 }
 #endif
 
-INCLUDE_ASM("main/memcard", func_001DBE60);
+INCLUDE_ASM("main/memcard", func_001DBE60__17cMCOverlayManager);
+#ifdef SKIP_ASM
+void cMCOverlayManager::func_001DBE60()
+{
+    if (!Unknown16C->IsBusy()) {
+        int buttons = func_001DC460();
+        if (buttons & 0x80) {
+            func_001DC450();
+            func_001D9670(7);
+        } else if (buttons & 0x800) {
+            func_001DC450();
+            func_001D9670(7);
+        }
+    }
+}
+#endif
 
-INCLUDE_ASM("main/memcard", func_001DBF10);
+INCLUDE_ASM("main/memcard", func_001DBF10__17cMCOverlayManager);
+#ifdef SKIP_ASM
+void cMCOverlayManager::func_001DBF10()
+{
+    if (!Unknown16C->IsBusy()) {
+        int buttons = func_001DC460();
+        if (buttons & 0x80) {
+            func_001DC450();
+            func_001D9670(7);
+        } else if (buttons & 0x800) {
+            func_001DC450();
+            func_001D9670(7);
+        }
+    }
+}
+#endif
 
-INCLUDE_ASM("main/memcard", func_001DBFC0);
+INCLUDE_ASM("main/memcard", func_001DBFC0__17cMCOverlayManager);
+#ifdef SKIP_ASM
+void cMCOverlayManager::func_001DBFC0()
+{
+    if (Unknown16C->GetResult(Unknown16C->Device) != 0) {
+        func_001DC460();
+        func_001D9670(0x12);
+    } else if (!Unknown16C->IsBusy()) {
+        int buttons = func_001DC460();
+        if (buttons & 0x20) {
+            func_001DC448();
+            func_001D9670(8);
+        } else if (buttons & 0x800) {
+            func_001DC450();
+            func_001D9670(0xE);
+        }
+        ASSERT(0);
+    }
+}
+#endif
 
 INCLUDE_ASM("main/memcard", func_001DC0A8__17cMCOverlayManagerPci);
 #ifdef SKIP_ASM
@@ -733,6 +1009,7 @@ void cMCOverlayManager::func_001DC178()
 #endif
 
 INCLUDE_ASM("main/memcard", func_001DC1E0);
+// Not decompiled: a static initialiser of the overlay colours.
 
 INCLUDE_ASM("main/memcard", func_001DC2C8__17cMCOverlayManager);
 #ifdef SKIP_ASM
@@ -952,7 +1229,7 @@ int cMCOverlayManager::func_001DC488()
 
 INCLUDE_ASM("main/memcard", func_001DC490__17cMCOverlayManager);
 #ifdef SKIP_ASM
-int cMCOverlayManager::func_001DC490()
+int cMCOverlayManager::func_001DC490(int remaining)
 {
     return 0;
 }
@@ -988,7 +1265,7 @@ void cMCOverlayManager::func_001DC4B0()
 
 INCLUDE_ASM("main/memcard", func_001DC4B8__17cMCOverlayManager);
 #ifdef SKIP_ASM
-int cMCOverlayManager::func_001DC4B8()
+int cMCOverlayManager::func_001DC4B8(int remaining)
 {
     return 0;
 }

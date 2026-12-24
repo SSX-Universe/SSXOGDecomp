@@ -46,6 +46,21 @@ public:
     void func_001DAAB0();
     void func_001DAE38();
     void func_001DB4D0();
+    void func_001DA2B8();
+    void func_001DA380(int choice);
+    void func_001DA948();
+    void func_001DAB60();
+    void func_001DAC10();
+    void func_001DACC0();
+    void func_001DAD88();
+    void func_001DAEE0();
+    void func_001DB538();
+    void func_001DB6B0();
+    void func_001DB760();
+    void func_001DBCA8();
+    void func_001DBE60();
+    void func_001DBF10();
+    void func_001DBFC0();
     void func_001DB5E8();
     void func_001DBC40();
     void func_001DBDD0();
@@ -71,12 +86,12 @@ public:
 
     virtual ~cMCOverlayManager();
     virtual void func_001DC4C0();
-    virtual int func_001DC4B8();
+    virtual int func_001DC4B8(int remaining); // writes the next part
     virtual void func_001DC4B0();
     virtual void func_001DC4A8(); // the write failed
     virtual void func_001DC4A0();
     virtual void func_001DC498();
-    virtual int func_001DC490();
+    virtual int func_001DC490(int remaining); // reads the next part
     virtual int func_001DC488();
     virtual void func_001DC480(); // the read failed
     // Shows a question with up to two answers.
