@@ -3,14 +3,52 @@
 // classes.
 #include "common.h"
 #ifdef SKIP_ASM
+#include "realmem.h"
+#include "bxassert.h"
 #include "fe/fe3dscreen.h"
 #include "render/unknown295e90.h"
 #include "render/unknown337fe8.h"
 #include "sound/bxaudio.h"
 int func_00173108(cFE3DWidget* item);
+#include "render/bxps2tex.h" // tARGB
+#include "main/gametable.h"
+extern tAIUnknownTable D_0027A598;
+extern cBXAudio* D_002C56E8;
+extern cUnknown337FE8 D_0028AD30;
+extern cUnknown295E90 D_00295E90;
+extern int D_002810E8[];
+extern int D_00281128[];
+extern int D_00281148[];
+extern int D_00281170[];
+extern int D_002811B0[];
+void func_0016C090(cFont* font, int x, int y, const char* text, int align, float scale);
+void func_0016C210(cFont* font, int x, int y, const unsigned short* text, int align, float scale);
+inline cFE3DWidget::cFE3DWidget(const char* label)
+{
+    Unknown0 = label;
+    Unknown4 = 0;
+    Unknown8 = 1;
+    UnknownC = 0;
+    Unknown10 = 1;
+    Unknown14 = 0;
+    Unknown18 = 1;
+    Unknown1C = 1;
+    Unknown20 = 0;
+    func_00177718();
+}
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", func_001720C0);
+INCLUDE_ASM("_Unknown/tu_001720C0", __15cFE3DModeScreenP11tFE3DModule);
+#ifdef SKIP_ASM
+cFE3DModeScreen::cFE3DModeScreen(tFE3DModule* module)
+    : cFE3DScreen(module)
+{
+    UnknownB50 = module;
+    UnknownB38 = 2;
+    D_0027A598.func_00154218(1);
+    D_0027A598.Unknown166C = 2;
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001720C0", _$_15cFE3DModeScreen);
 #ifdef SKIP_ASM
@@ -20,6 +58,18 @@ cFE3DModeScreen::~cFE3DModeScreen()
 #endif
 
 INCLUDE_ASM("_Unknown/tu_001720C0", func_00172150);
+#ifdef SKIP_ASM
+void cFE3DModeScreen::func_00170A90()
+{
+    func_00170030(1, 6);
+    func_0016E858(0x1A1, 8);
+    func_0016E858(0x1A0, 8);
+    func_0016ECA0(D_002810E8, 0, -1);
+    UnknownB28 = reinterpret_cast<int>(D_00281128);
+    UnknownB2C = reinterpret_cast<int>(D_00281148);
+    func_0016E990(0x19B, 0xC);
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001720C0", func_001721D8);
 
@@ -30,7 +80,19 @@ void cFE3DModeScreen::func_00170AA0()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", func_00172380);
+INCLUDE_ASM("_Unknown/tu_001720C0", __17cFE3DOptionScreenP11tFE3DModule);
+#ifdef SKIP_ASM
+cFE3DOptionScreen::cFE3DOptionScreen(tFE3DModule* module)
+    : cFE3DScreen(module)
+{
+    UnknownB50 = module;
+    UnknownB38 = 7;
+    UnknownB58 = 0;
+    UnknownB60 = 0;
+    UnknownB54 = 0;
+    UnknownB5C = D_0027A598.func_00152F20();
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001720C0", _$_17cFE3DOptionScreen);
 #ifdef SKIP_ASM
@@ -41,10 +103,39 @@ cFE3DOptionScreen::~cFE3DOptionScreen()
 #endif
 
 INCLUDE_ASM("_Unknown/tu_001720C0", func_00172448);
+#ifdef SKIP_ASM
+void cFE3DOptionScreen::func_00170A90()
+{
+    func_00170030(1, 0x1F);
+    func_0016ECA0(D_00281170, 0, -1);
+    UnknownB28 = 0;
+    UnknownB2C = reinterpret_cast<int>(D_002811B0);
+    func_0016E858(0x170, 8);
+    func_0016E990(0x164, 8);
+    func_0016E990(0x165, 8);
+    func_0016E990(0x16B, 4);
+    func_0016E990(0x16A, 4);
+    func_0016E990(0x34C, 4);
+    func_0016E990(0x34D, 4);
+    func_0016E990(0x361, 7);
+    func_0016E990(0x360, 7);
+    func_0016E990(0x1AF, 7);
+    func_0016E990(0x1AE, 7);
+    func_00172550();
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001720C0", func_00172550);
 
-INCLUDE_ASM("_Unknown/tu_001720C0", func_00172810);
+INCLUDE_ASM("_Unknown/tu_001720C0", func_00172810__17cFE3DOptionScreen);
+#ifdef SKIP_ASM
+void cFE3DOptionScreen::func_00172810()
+{
+    func_0016EEC0(func_0016F348(0), 0);
+    func_0016EAE0(0x319);
+    func_0016EAE0(0x318);
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001720C0", func_00172860);
 
@@ -92,13 +183,53 @@ int cFE3DOptionScreen::func_00170AB8()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", func_00172DD0);
+INCLUDE_ASM("_Unknown/tu_001720C0", func_00172DD0__11cFE3DWidgetP5cFontiiPCcif);
+#ifdef SKIP_ASM
+void cFE3DWidget::func_00172DD0(cFont* font, int x, int y, const char* text, int align, float scale)
+{
+    tARGB colour(1.0f, 1.0f, 1.0f, 1.0f);
+    func_00172E10(font, x, y, colour, text, align, scale);
+}
+#endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", func_00172E10);
+INCLUDE_ASM("_Unknown/tu_001720C0", func_00172E10__11cFE3DWidgetP5cFontiiRC5tARGBPCcif);
+#ifdef SKIP_ASM
+// 87%: the same calls; the saved registers are given to the arguments in another order (ASSERT(font) took it from 72%).
+void cFE3DWidget::func_00172E10(cFont* font, int x, int y, const tARGB& colour, const char* text, int align,
+                                float scale)
+{
+    ASSERT(font);
+    D_00295E90.func_0011ED18(0xC);
+    D_0028AD30.setColour(colour.A, 0.0f, 0.0f, 0.0f);
+    func_0016C090(font, x + 2, y + 2, text, align, scale);
+    D_0028AD30.func_00176E38(colour);
+    func_0016C090(font, x, y, text, align, scale);
+}
+#endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", func_00172EF0);
+INCLUDE_ASM("_Unknown/tu_001720C0", func_00172EF0__11cFE3DWidgetP5cFontiiPCUsif);
+#ifdef SKIP_ASM
+void cFE3DWidget::func_00172EF0(cFont* font, int x, int y, const unsigned short* text, int align, float scale)
+{
+    tARGB colour(1.0f, 1.0f, 1.0f, 1.0f);
+    func_00172F30(font, x, y, colour, text, align, scale);
+}
+#endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", func_00172F30);
+INCLUDE_ASM("_Unknown/tu_001720C0", func_00172F30__11cFE3DWidgetP5cFontiiRC5tARGBPCUsif);
+#ifdef SKIP_ASM
+// 87%: the same calls; the saved registers are given to the arguments in another order (ASSERT(font) took it from 72%).
+void cFE3DWidget::func_00172F30(cFont* font, int x, int y, const tARGB& colour, const unsigned short* text,
+                                int align, float scale)
+{
+    ASSERT(font);
+    D_00295E90.func_0011ED18(0xC);
+    D_0028AD30.setColour(colour.A, 0.0f, 0.0f, 0.0f);
+    func_0016C210(font, x + 2, y + 2, text, align, scale);
+    D_0028AD30.func_00176E38(colour);
+    func_0016C210(font, x, y, text, align, scale);
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001720C0", func_00173010);
 
@@ -173,10 +304,44 @@ INCLUDE_ASM("_Unknown/tu_001720C0", func_00173B30);
 INCLUDE_ASM("_Unknown/tu_001720C0", func_00173BD8);
 
 INCLUDE_ASM("_Unknown/tu_001720C0", func_00174100);
+#ifdef SKIP_ASM
+void cFE3DNumberWidget::func_00173140(int buttons)
+{
+    if (Unknown2C) {
+        if (Unknown1C && (buttons & 0x18000C)) {
+            D_002C56E8->func_001FAFE0();
+        }
+        do {
+            if (buttons & 0x100008) {
+                if (--*Unknown2C < 0) {
+                    *Unknown2C = Unknown30 - 1;
+                }
+            }
+            if (buttons & 0x80004) {
+                (*Unknown2C)++;
+                if (*Unknown2C >= Unknown30) {
+                    *Unknown2C = 0;
+                }
+            }
+        } while (!reinterpret_cast<int*>(Unknown34)[*Unknown2C]);
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001720C0", func_001741D8);
 
-INCLUDE_ASM("_Unknown/tu_001720C0", func_001743E0);
+INCLUDE_ASM("_Unknown/tu_001720C0", func_001743E0__10cFE3DPopup);
+#ifdef SKIP_ASM
+void cFE3DPopup::func_001743E0()
+{
+    Unknown30 = 0;
+    for (int i = 0; Unknown38[i]; i++) {
+        if (Unknown38[i] == '\n') {
+            Unknown30++;
+        }
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001720C0", func_00173140__15cFE3DListWidgeti);
 #ifdef SKIP_ASM
@@ -218,7 +383,12 @@ INCLUDE_ASM("_Unknown/tu_001720C0", func_00174B40);
 
 INCLUDE_ASM("_Unknown/tu_001720C0", func_00174C20);
 
-INCLUDE_ASM("_Unknown/tu_001720C0", func_00174C60);
+INCLUDE_ASM("_Unknown/tu_001720C0", func_00174C60__Fv);
+#ifdef SKIP_ASM
+void func_00174C60()
+{
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001720C0", func_00174C68__10cFE3DPopupP11cFE3DWidget);
 #ifdef SKIP_ASM
@@ -235,7 +405,12 @@ void cFE3DPopup::func_00174C68(cFE3DWidget* item)
 
 INCLUDE_ASM("_Unknown/tu_001720C0", func_00174CA8);
 
-INCLUDE_ASM("_Unknown/tu_001720C0", func_00174F78);
+INCLUDE_ASM("_Unknown/tu_001720C0", _$_15cFE3DAudioPopup);
+#ifdef SKIP_ASM
+cFE3DAudioPopup::~cFE3DAudioPopup()
+{
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001720C0", func_00175000);
 
@@ -257,7 +432,15 @@ void cFE3DAudioPopup::func_001748C8(int arg)
 
 INCLUDE_ASM("_Unknown/tu_001720C0", func_00175130);
 
-INCLUDE_ASM("_Unknown/tu_001720C0", func_00175340);
+INCLUDE_ASM("_Unknown/tu_001720C0", _$_14cFE3DSavePopup);
+#ifdef SKIP_ASM
+// 99%: the same code; check_func pairs the vtable and one branch differently.
+cFE3DSavePopup::~cFE3DSavePopup()
+{
+    delete UnknownF4;
+    UnknownF4 = 0;
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001720C0", func_001753C8);
 
@@ -316,7 +499,12 @@ INCLUDE_ASM("_Unknown/tu_001720C0", func_00175C80);
 
 INCLUDE_ASM("_Unknown/tu_001720C0", func_00176108);
 
-INCLUDE_ASM("_Unknown/tu_001720C0", func_00176540);
+INCLUDE_ASM("_Unknown/tu_001720C0", _$_14cFE3DGamePopup);
+#ifdef SKIP_ASM
+cFE3DGamePopup::~cFE3DGamePopup()
+{
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001720C0", func_001765D8);
 
@@ -480,7 +668,7 @@ void cFE3DPopup::func_00177068(int a, int b, int c, int d)
 {
     Unknown30 = a;
     Unknown34 = b;
-    Unknown38 = c;
+    Unknown38 = reinterpret_cast<const char*>(c);
     Unknown3C = d;
 }
 #endif
@@ -554,7 +742,12 @@ cFE3DPopup::cFE3DPopup(class cFE3DScreen* screen, int unknown18)
 
 INCLUDE_ASM("_Unknown/tu_001720C0", func_00177158);
 
-INCLUDE_ASM("_Unknown/tu_001720C0", func_00177228);
+INCLUDE_ASM("_Unknown/tu_001720C0", _$_15cFE3DListWidget);
+#ifdef SKIP_ASM
+cFE3DListWidget::~cFE3DListWidget()
+{
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001720C0", func_00177280__17cFE3DNumberWidgeti);
 #ifdef SKIP_ASM
@@ -591,7 +784,18 @@ void cFE3DNumberWidget::func_00177720()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", func_001772E8);
+INCLUDE_ASM("_Unknown/tu_001720C0", __17cFE3DNumberWidgetPCcPiiT2);
+#ifdef SKIP_ASM
+// 98%: the min and table arguments swap saved registers and the last three stores come out rotated.
+cFE3DNumberWidget::cFE3DNumberWidget(const char* label, int* value, int min, int* table)
+    : cFE3DWidget(label)
+{
+    Unknown2C = value;
+    Unknown28 = *value;
+    Unknown30 = min;
+    Unknown34 = reinterpret_cast<int>(table);
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001720C0", _$_17cFE3DNumberWidget);
 
@@ -700,9 +904,29 @@ void cFE3DTextWidget::func_00177470(int value)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", func_00177478);
+INCLUDE_ASM("_Unknown/tu_001720C0", __15cFE3DTextWidgetPCci);
+#ifdef SKIP_ASM
+cFE3DTextWidget::cFE3DTextWidget(const char* label, int unknown34)
+    : cFE3DWidget(label)
+{
+    Unknown34 = unknown34;
+    Unknown28 = 0;
+    Unknown2C = 0;
+    Unknown30 = 0;
+}
+#endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", func_00177500);
+INCLUDE_ASM("_Unknown/tu_001720C0", __15cFE3DTextWidgetPCcPCUs);
+#ifdef SKIP_ASM
+cFE3DTextWidget::cFE3DTextWidget(const char* label, const unsigned short* unknown30)
+    : cFE3DWidget(label)
+{
+    Unknown30 = reinterpret_cast<int>(unknown30);
+    Unknown28 = 0;
+    Unknown2C = 0;
+    Unknown34 = 0;
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001720C0", _$_15cFE3DTextWidget);
 
@@ -733,7 +957,18 @@ void cFE3DToggleWidget::func_00177720()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", func_001775F0);
+INCLUDE_ASM("_Unknown/tu_001720C0", __17cFE3DToggleWidgetPCcPiii);
+#ifdef SKIP_ASM
+// 98%: the min and max arguments swap saved registers and the last three stores come out rotated.
+cFE3DToggleWidget::cFE3DToggleWidget(const char* label, int* value, int min, int max)
+    : cFE3DWidget(label)
+{
+    Unknown2C = value;
+    Unknown28 = *value;
+    Unknown30 = min;
+    Unknown34 = max;
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001720C0", _$_17cFE3DToggleWidget);
 
@@ -867,14 +1102,12 @@ cFE3DWidget::~cFE3DWidget()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", func_001777B0);
-
-INCLUDE_ASM("_Unknown/tu_001720C0", __11cFE3DWidgetPCc);
+INCLUDE_ASM("_Unknown/tu_001720C0", __11cFE3DWidgeti);
 #ifdef SKIP_ASM
-cFE3DWidget::cFE3DWidget(const char* label)
+cFE3DWidget::cFE3DWidget(int id)
 {
-    Unknown0 = label;
-    Unknown4 = 0;
+    Unknown0 = 0;
+    Unknown4 = id;
     Unknown8 = 1;
     UnknownC = 0;
     Unknown10 = 1;
@@ -886,6 +1119,23 @@ cFE3DWidget::cFE3DWidget(const char* label)
 }
 #endif
 
+INCLUDE_ASM("_Unknown/tu_001720C0", __11cFE3DWidgetPCc);
+#ifdef SKIP_ASM
+// The inline constructor above (emitted at the file\'s tail).
+#endif
+
 INCLUDE_ASM("_Unknown/tu_001720C0", func_00177870);
 
-INCLUDE_ASM("_Unknown/tu_001720C0", func_00177898);
+INCLUDE_ASM("_Unknown/tu_001720C0", func_00177898__FPv);
+#ifdef SKIP_ASM
+void func_00177898(void* block)
+{
+    if (isInPool(&D_00298590, block)) {
+        func_002108C0(&D_00298590, block);
+    } else if (isInPool(&D_0028AC20, block)) {
+        func_002108C0(&D_0028AC20, block);
+    } else {
+        REAL__MEM_free(block);
+    }
+}
+#endif
