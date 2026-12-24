@@ -370,6 +370,8 @@ void cComputer::func_00120610(tComputerInput* input)
 INCLUDE_ASM("ai/computer", func_001207B8__9cComputerP14tComputerInput);
 #ifdef SKIP_ASM
 // 79.7% (4 bytes short): the two skill-time blocks are laid out differently.
+// behaviour_diff: retail reaches the landing point as 0x30 from the address of Unknown57B0 (ours folds the sum), and
+// ours loads 0x1A once more.
 // The buttons in the air: the trick held, a hit at a rider alongside, and turning to the landing.
 void cComputer::func_001207B8(tComputerInput* input)
 {
@@ -503,6 +505,7 @@ INCLUDE_ASM("ai/computer", func_00120F18__9cComputerPi);
 #ifdef SKIP_ASM
 // 80.0% (16 bytes long): retail reads the game through %lo(D_002852F8+0x6EC) and keeps no address of the application;
 // float registers differ too.
+// behaviour_diff: ours strength-reduces the walk of Slots and tests the loop twice; retail indexes the rider each time.
 // Looks for a rider beside this one to hit: returns whether there is one, and which side it is on.
 bool cComputer::func_00120F18(int* side)
 {
