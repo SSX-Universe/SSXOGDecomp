@@ -2615,6 +2615,44 @@ void cBoarder::func_0011DB00(t4Vector& axis, float& angle)
 #endif
 
 INCLUDE_ASM("ai/boarder", func_0010A2C0__8cBoarderPfT1);
+#ifdef SKIP_ASM
+// 90%: retail keeps this in s4 and the angle's address in s3 (the other way round here), and builds the first
+// temporary vectors with its zeros and ones in other registers, which moves the frame's later rows.
+// The turn still needed to come down the way the air predictor expects: its axis (a t4Vector, four floats) and its
+// angle, 0 when there is no landing or the turn is more than the ground's steepness allows.
+void cBoarder::func_0010A2C0(float* first, float* second)
+{
+    ASSERT(Unknown424 == MS_Air);
+    bool usable = Unknown57B0.getUnknown40() != 6 && Unknown57B0.getUnknown40() != 9 && Unknown57B0.getUnknown40() != 10;
+    if (usable) {
+        cAirPredictor* predictor = &Unknown57B0;
+        t4Vector up = !(predictor->Unknown30 + t4Vector(0.0f, 0.0f, predictor->Unknown30.Vector.Z * 0.5f, 0.0f));
+        tquat rotation;
+        rotation.func_0010E158(1.0f, 0.0f, 0.0f, 0.0f);
+        rotation.prerotateto(t4Vector(0.0f, 0.0f, 1.0f, 0.0f), up);
+        t4Vector forward = rotation.xform(t4Vector(0.0f, 1.0f, 0.0f, 0.0f));
+        tquat other = rotation;
+        rotation.prerotateto(forward, !(predictor->Unknown20 - up * (predictor->Unknown20 * up)));
+        rotation = multiply(Unknown170.invert(), rotation);
+        rotation.getAngleAxis(*second, *reinterpret_cast<t4Vector*>(first));
+        if (Unknown420 != 2) {
+            other.prerotateto(forward, !(up * (predictor->Unknown20 * up) - predictor->Unknown20));
+            other = multiply(Unknown170.invert(), other);
+            float angle;
+            t4Vector axis;
+            other.getAngleAxis(angle, axis);
+            if (EA::Math::fAbs(minradian(angle)) < EA::Math::fAbs(minradian(*second))) {
+                *second = angle;
+                *reinterpret_cast<t4Vector*>(first) = axis;
+            }
+        }
+        if (!(up.Vector.Z * 2.0943951f < EA::Math::fAbs(*second))) {
+            return;
+        }
+    }
+    *second = 0.0f;
+}
+#endif
 
 INCLUDE_ASM("ai/boarder", func_0010ABB0__8cBoarderi);
 #ifdef SKIP_ASM
