@@ -143,6 +143,7 @@ INCLUDE_ASM("_Unknown/tu_00163428", _$_9CamRegion);
 
 // No C++: this file's copy of ~cOfflineObject, whose name another address has, so the compiled one can't be paired with it.
 INCLUDE_ASM("_Unknown/tu_00163428", func_00163D78);
+// compiled as: _$_14cOfflineObject
 
 INCLUDE_ASM("_Unknown/tu_00163428", func_00163DA0);
 #ifdef SKIP_ASM

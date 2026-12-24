@@ -271,10 +271,12 @@ INCLUDE_ASM("_Unknown/tu_001624B8", _$_7CamPath);
 
 // No C++: this file's copy of ~CamCamera, whose name another address has, so the compiled one can't be paired with it.
 INCLUDE_ASM("_Unknown/tu_001624B8", func_00163360);
+// compiled as: _$_9CamCamera
 
 
 // No C++: this file's copy of ~cOfflineObject, whose name another address has, so the compiled one can't be paired with it.
 INCLUDE_ASM("_Unknown/tu_001624B8", func_00163368);
+// compiled as: _$_14cOfflineObject
 
 
 INCLUDE_ASM("_Unknown/tu_001624B8", func_00163390);

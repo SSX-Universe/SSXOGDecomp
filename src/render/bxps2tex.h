@@ -170,8 +170,7 @@ public:
     /* 0x84 */ tPS2TexSlot* Slots;
     /* 0x88 */ int Unknown70;
     /* 0x8C */ int Unknown74;
-    /* 0x90 */ int Unknown78;
-};
+}; // 0x90 bytes, by cPS2GraphicsMan::Init's allocation
 
 // descriptive name: one pair of textures with the draw states used with it (0x10 bytes).
 struct tTexStateNode {

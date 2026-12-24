@@ -120,6 +120,7 @@ struct tFE3DModule {
 
     void func_00168600();
     void func_00168038();
+    void func_00168070(int event);
     void func_00168348(int* a, int* b);
     int func_00168268(int player);
     void func_00168290();
@@ -994,6 +995,7 @@ public:
     virtual void func_001748C0();
     virtual void func_001748C8(int arg);
 //@methods cFE3DAudioPopup
+    virtual int func_001746E0(int buttons);
 };
 class cFE3DControllerPopup : public cFE3DPopup {
 public:
@@ -1004,6 +1006,7 @@ public:
     cFE3DControllerPopup(class cFE3DScreen* screen, const unsigned short* title);
     virtual void func_001748C0();
 //@methods cFE3DControllerPopup
+    virtual ~cFE3DControllerPopup();
 };
 class cFE3DGamePopup : public cFE3DPopup {
 public:
@@ -1028,6 +1031,7 @@ public:
     virtual void func_001748C0();
     virtual void func_001748C8(int arg);
 //@methods cFE3DCreditsPopup
+    virtual ~cFE3DCreditsPopup();
 };
 // Popups whose real names aren't known.
 class cFE3DPopup17A710 : public cFE3DPopup {

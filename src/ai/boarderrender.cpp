@@ -2409,7 +2409,7 @@ INCLUDE_ASM("ai/boarderrender", func_0011ED68__14cUnknown295E90iPC9tBxVertexi);
 #ifdef SKIP_ASM
 void cUnknown295E90::func_0011ED68(int numVertices, const tBxVertex* vertices, int unknown)
 {
-    D_002913B0.func_001C6E60();
+    D_002913B0.func_001C6E60(numVertices, vertices);
 }
 #endif
 

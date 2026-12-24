@@ -133,6 +133,7 @@ void func_001714A0(int arg);
 float func_00165B00();
 extern "C" void func_00131848(cUnknown295E90* manager); // goes back to the view before
 extern float D_00280F28[];
+extern "C" void func_00131958(cUnknown295E90* graphics, float fov, float zNear, float zFar);
 #endif
 
 INCLUDE_ASM("_Unknown/tu_001720C0", __15cFE3DModeScreenP11tFE3DModule);
@@ -545,6 +546,17 @@ void cFE3DWidget::func_00172F30(cFont* font, int x, int y, const tARGB& colour, 
 #endif
 
 INCLUDE_ASM("_Unknown/tu_001720C0", func_00173010);
+#ifdef SKIP_ASM
+// Fills a rectangle in the colour given.
+extern "C" void func_00173010(void* self, int x, int y, int w, int h, const tARGB& colour)
+{
+    D_00295E90.func_0011ED18(0xC);
+    D_00295E90.func_0011ED48(3);
+    D_00295E90.func_0011ECD8(-1, 1);
+    D_0028AD30.func_00176E38(colour);
+    D_0028AD30.func_0019F6D8(x, y, w, h);
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001720C0", func_001730E0__11cFE3DWidgeti);
 #ifdef SKIP_ASM
@@ -774,6 +786,28 @@ INCLUDE_ASM("_Unknown/tu_001720C0", func_00173BD8);
 
 INCLUDE_ASM("_Unknown/tu_001720C0", func_00174100);
 #ifdef SKIP_ASM
+// 89%: the masks are loaded and the pointer copied in another order.
+// Steps the number to the one before or after it that its table allows.
+extern "C" void func_00174100(cFE3DNumberWidget* widget, int buttons)
+{
+    if (widget->Unknown2C) {
+        if (widget->Unknown1C && (buttons & 0x18000C)) {
+            D_002C56E8->func_001FAFE0();
+        }
+        int* value = widget->Unknown2C;
+        const int* allowed = reinterpret_cast<const int*>(widget->Unknown34);
+        do {
+            if ((buttons & 0x100008) && --*value < 0) {
+                *value = widget->Unknown30 - 1;
+            }
+            if ((buttons & 0x80004) && ++*value >= widget->Unknown30) {
+                *value = 0;
+            }
+        } while (!allowed[*value]);
+    }
+}
+#endif
+#ifdef SKIP_ASM
 void cFE3DNumberWidget::func_00173140(int buttons)
 {
     if (Unknown2C) {
@@ -945,34 +979,62 @@ void cFE3DPopup::func_001748C8(int arg)
 INCLUDE_ASM("_Unknown/tu_001720C0", func_00174A20);
 #ifdef SKIP_ASM
 // func_00174A60 with white.
-extern "C" void func_00174A60(void*, int, int, float*, int, int);
-extern "C" void func_00174A20(void* self, int x, int y, int arg3, int arg4)
+extern "C" void func_00174A60(void* widget, int x, int y, const tARGB& colour, const char* text, int align, float scale);
+extern "C" void func_00174A20(void* self, int x, int y, const char* text, int align, float scale)
 {
     float colour[4];
     colour[0] = 1.0f;
     colour[1] = 1.0f;
     colour[2] = 1.0f;
     colour[3] = 1.0f;
-    func_00174A60(self, x, y, colour, arg3, arg4);
+    func_00174A60(self, x, y, *reinterpret_cast<const tARGB*>(colour), text, align, scale);
 }
 #endif
 
 INCLUDE_ASM("_Unknown/tu_001720C0", func_00174A60);
+#ifdef SKIP_ASM
+// 89%: x and y are kept in each other's registers.
+// Draws the text with a black shadow two pixels down and to the right.
+extern "C" void func_00174A60(void* widget, int x, int y, const tARGB& colour, const char* text, int align,
+                              float scale)
+{
+    D_00295E90.func_0011ED18(0xC);
+    D_0028AD30.setColour(colour.A, 0.0f, 0.0f, 0.0f);
+    cFont* font = *reinterpret_cast<cFont**>(reinterpret_cast<char*>(widget) + 0x14);
+    func_0016C090(font, x + 2, y + 2, text, align, scale);
+    D_0028AD30.func_00176E38(colour);
+    func_0016C090(*reinterpret_cast<cFont**>(reinterpret_cast<char*>(widget) + 0x14), x, y, text, align, scale);
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001720C0", func_00174B40);
+#ifdef SKIP_ASM
+// 89%: x and y are kept in each other's registers.
+// Draws the text with a black shadow two pixels down and to the right.
+extern "C" void func_00174B40(void* widget, int x, int y, const tARGB& colour, const unsigned short* text, int align,
+                              float scale)
+{
+    D_00295E90.func_0011ED18(0xC);
+    D_0028AD30.setColour(colour.A, 0.0f, 0.0f, 0.0f);
+    cFont* font = *reinterpret_cast<cFont**>(reinterpret_cast<char*>(widget) + 0x14);
+    func_0016C210(font, x + 2, y + 2, text, align, scale);
+    D_0028AD30.func_00176E38(colour);
+    func_0016C210(*reinterpret_cast<cFont**>(reinterpret_cast<char*>(widget) + 0x14), x, y, text, align, scale);
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001720C0", func_00174C20);
 #ifdef SKIP_ASM
 // func_00174B40 with white.
-extern "C" void func_00174B40(void*, int, int, float*, int, int);
-extern "C" void func_00174C20(void* self, int x, int y, int arg3, int arg4)
+extern "C" void func_00174B40(void* widget, int x, int y, const tARGB& colour, const unsigned short* text, int align, float scale);
+extern "C" void func_00174C20(void* self, int x, int y, const unsigned short* text, int align, float scale)
 {
     float colour[4];
     colour[0] = 1.0f;
     colour[1] = 1.0f;
     colour[2] = 1.0f;
     colour[3] = 1.0f;
-    func_00174B40(self, x, y, colour, arg3, arg4);
+    func_00174B40(self, x, y, *reinterpret_cast<const tARGB*>(colour), text, align, scale);
 }
 #endif
 
@@ -1028,7 +1090,41 @@ cFE3DAudioPopup::~cFE3DAudioPopup()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", func_00175000);
+INCLUDE_ASM("_Unknown/tu_001720C0", func_001746E0__15cFE3DAudioPopupi);
+#ifdef SKIP_ASM
+// The sound object, as far as this popup reads it (a descriptive name).
+struct tAudioLevels {
+    char Unknown00000[0x8B6D8];
+    float Volume;
+};
+#endif
+
+#ifdef SKIP_ASM
+// 99%: one compare has its operands in the other order.
+// The sound popup's input: says the new setting's level and applies it.
+int cFE3DAudioPopup::func_001746E0(int buttons)
+{
+    int item = Unknown1C;
+    float volume = D_002C56E8->func_001FB050(item);
+    int result = cFE3DPopup::func_001746E0(buttons);
+    if (buttons & 0x18000C) {
+        if (Unknown1C == item) {
+            if (Unknown1C == 0 || D_002C56E8->func_001FB050(Unknown1C + 1) != volume) {
+                D_002C56E8->func_001FB0E8(Unknown1C + 1);
+            }
+        }
+        if (Unknown1C == 0) {
+            D_002C56E8->func_00204108(*reinterpret_cast<int*>(reinterpret_cast<char*>(D_002C56E8) + 0x8B6D4));
+        } else if (Unknown1C == 1) {
+            D_002C56E8->func_001FABC8(reinterpret_cast<tAudioLevels*>(D_002C56E8)->Volume);
+        }
+    }
+    if (result) {
+        D_002C56E8->func_001FABC8(reinterpret_cast<tAudioLevels*>(D_002C56E8)->Volume);
+    }
+    return result;
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001720C0", func_001748C0__15cFE3DAudioPopup);
 #ifdef SKIP_ASM
@@ -1203,9 +1299,42 @@ cFE3DControllerPopup::cFE3DControllerPopup(cFE3DScreen* screen, const unsigned s
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", func_00175998);
+INCLUDE_ASM("_Unknown/tu_001720C0", _$_20cFE3DControllerPopup);
+#ifdef SKIP_ASM
+// The items are destroyed after the screen has its own entries back.
+cFE3DControllerPopup::~cFE3DControllerPopup()
+{
+    Unknown10->func_0016EB08(0x16B);
+    Unknown10->func_0016EB08(0x16A);
+    Unknown10->func_0016EB08(0x34C);
+    Unknown10->func_0016EB08(0x34D);
+    Unknown10->func_0016CE58(0);
+    Unknown10->func_0016EAE0(0x319);
+    Unknown10->func_0016EAE0(0x318);
+    Unknown10->func_0016EAE0(0x170);
+    Unknown10->func_0016EB08(0x164);
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001720C0", func_00175A78);
+#ifdef SKIP_ASM
+// Puts the screen's entries away and takes the popup's place.
+extern "C" void func_00175A78(cFE3DControllerPopup* popup)
+{
+    popup->Unknown24 = -0x8A;
+    popup->Unknown28 = -0xC0;
+    popup->Unknown10->func_0016EAE0(0x16B);
+    popup->Unknown10->func_0016EAE0(0x16A);
+    popup->Unknown10->func_0016EAE0(0x34C);
+    popup->Unknown10->func_0016EAE0(0x34D);
+    popup->Unknown10->func_0016CDA0(0);
+    popup->Unknown10->func_0016EB08(0x319);
+    popup->Unknown10->func_0016EB08(0x318);
+    popup->Unknown10->func_0016F018(popup->Unknown10->func_0016F348(0), 0);
+    popup->Unknown10->func_0016EB08(0x170);
+    popup->Unknown10->func_0016EAE0(0x164);
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001720C0", func_00175B30);
 
@@ -1286,9 +1415,44 @@ cFE3DCreditsPopup::cFE3DCreditsPopup(cFE3DScreen* screen, const unsigned short* 
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", func_001769E8);
+INCLUDE_ASM("_Unknown/tu_001720C0", _$_17cFE3DCreditsPopup);
+#ifdef SKIP_ASM
+cFE3DCreditsPopup::~cFE3DCreditsPopup()
+{
+    Unknown10->func_0016EB08(0x361);
+    Unknown10->func_0016EB08(0x360);
+    Unknown10->func_0016EB08(0x1AF);
+    Unknown10->func_0016EB08(0x1AE);
+    Unknown10->func_0016EAE0(0x362);
+    Unknown10->func_0016EAE0(0x363);
+    Unknown10->func_0016EAE0(0x170);
+    Unknown10->func_0016EB08(0x165);
+    cFE3DScreen* screen = Unknown10->UnknownB3C->UnknownScreen488;
+    Unknown10->UnknownB3C->Unknown4EC = 3;
+    screen->UnknownB48 = func_00165B00();
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001720C0", func_00176AB8);
+#ifdef SKIP_ASM
+// Puts the screen's entries away for the credits.
+extern "C" void func_00176AB8(cFE3DCreditsPopup* popup)
+{
+    popup->Unknown10->func_0016EAE0(0x361);
+    popup->Unknown10->func_0016EAE0(0x360);
+    popup->Unknown10->func_0016EAE0(0x1AF);
+    popup->Unknown10->func_0016EAE0(0x1AE);
+    popup->Unknown10->func_0016EB08(0x362);
+    popup->Unknown10->func_0016EB08(0x363);
+    popup->Unknown10->func_0016EB08(0x170);
+    popup->Unknown10->func_0016EAE0(0x165);
+    popup->Unknown10->func_0016CDA0(0);
+    popup->Unknown10->func_0016F018(popup->Unknown10->func_0016F348(0), 0);
+    cFE3DScreen* screen = popup->Unknown10->UnknownB3C->UnknownScreen488;
+    popup->Unknown10->UnknownB3C->Unknown4EC = 3;
+    screen->UnknownB48 = func_00165B00();
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001720C0", func_001746E0__17cFE3DCreditsPopupi);
 #ifdef SKIP_ASM
@@ -1372,6 +1536,36 @@ void func_00176E80(cUnknown295E90* graphics, int value)
 #endif
 
 INCLUDE_ASM("_Unknown/tu_001720C0", func_00176E90);
+#ifdef SKIP_ASM
+// 93%: the same as tu_00165A10's func_001687F0.
+// Goes back to the view before (a copy of tu_0012F290's func_00131848).
+extern "C" void func_00176E90(cUnknown295E90* graphics)
+{
+    graphics->View--;
+    cUnknown295E90::tView& view = graphics->Views[graphics->View];
+    graphics->func_001319B0(view.X, view.Y, view.W, view.H);
+    if (view.Unknown00 == 0) {
+        func_00131958(graphics, view.Unknown1C, view.Unknown14, view.Unknown18);
+    } else {
+        float left = view.Unknown20;
+        float top = view.Unknown24;
+        float right = view.Unknown28;
+        float bottom = view.Unknown2C;
+        float zNear = view.Unknown14;
+        float zFar = view.Unknown18;
+        cUnknown295E90::tView& current = graphics->Views[graphics->View];
+        current.Unknown00 = 1;
+        current.Unknown20 = left;
+        current.Unknown24 = top;
+        current.Unknown28 = right;
+        current.Unknown2C = bottom;
+        current.Unknown14 = zNear;
+        current.Unknown18 = zFar;
+        D_002913B0.func_001C59C0(current.X, current.Y, current.W, current.H, current.Unknown14, current.Unknown18,
+                                 current.Unknown20, current.Unknown24, current.Unknown28, current.Unknown2C);
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001720C0", func_00176FA0__14cUnknown295E90fff);
 #ifdef SKIP_ASM

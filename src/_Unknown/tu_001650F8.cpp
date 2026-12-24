@@ -39,11 +39,41 @@ struct tUnknown1656F8 {
     int func_001656F8(const char* name);
     const char* func_00165750();
 };
+// What the world keeps as its sound boxes (descriptive account): a loaded file and its numbers.
+// The course data, as far as the grid's look-up reads it (descriptive names).
+struct tCourseGrid {
+    char Unknown00[0xC];
+    float MinX, MinY;
+    char Unknown14[0x10];
+    int CellSize;
+};
+extern tCourseGrid* D_00299CC8[]; // the first word of the course data object
+int func_001654A8(const int* object);
+extern "C" void func_00165568(struct tUnknown165520* boxes, void* data);
+extern "C" int func_002368E8(const char* name);
+extern "C" void* func_00237128(const char* name, int flags);
 struct tUnknown165520 {
-    char* Unknown0;
-    char Unknown4[0x20];
-    int Unknown24, Unknown28, Unknown2C;
+    /* 0x00 */ char* Unknown0;
+    /* 0x04 */ float Unknown4;
+    /* 0x08 */ t3Vector Unknown8;
+    /* 0x14 */ int Unknown14, Unknown18, Unknown1C, Unknown20;
+    /* 0x24 */ int Unknown24, Unknown28, Unknown2C;
+    tUnknown165520();
+    ~tUnknown165520();
     void func_00165520();
+    int func_001657E8(int x, int y); // the address of a cell of the course's grid
+
+    // Descriptive name, inferred: what both the constructor and the destructor do first.
+    void reset()
+    {
+        Unknown4 = 0.01f;
+        Unknown8 = t3Vector(0.0f, 0.0f, 0.0f);
+        Unknown0 = 0;
+        Unknown14 = 0;
+        Unknown18 = 0;
+        Unknown1C = 0;
+        Unknown20 = 0;
+    }
 };
 #endif
 
@@ -192,9 +222,26 @@ void tUnknown1653B8::func_001653B8()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001650F8", func_001653C8);
+INCLUDE_ASM("_Unknown/tu_001650F8", __14tUnknown165520);
+#ifdef SKIP_ASM
+// 86%: the zero vector is stored in another order.
+tUnknown165520::tUnknown165520()
+{
+    reset();
+    Unknown24 = 0;
+    Unknown28 = 0;
+    Unknown2C = 0;
+}
+#endif
 
-INCLUDE_ASM("_Unknown/tu_001650F8", func_00165420);
+INCLUDE_ASM("_Unknown/tu_001650F8", _$_14tUnknown165520);
+#ifdef SKIP_ASM
+tUnknown165520::~tUnknown165520()
+{
+    reset();
+    func_00165520();
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001650F8", func_001654A8__FPCi);
 #ifdef SKIP_ASM
@@ -205,6 +252,19 @@ int func_001654A8(const int* object)
 #endif
 
 INCLUDE_ASM("_Unknown/tu_001650F8", func_001654B0);
+#ifdef SKIP_ASM
+// Loads the boxes' file when there is one and takes it over.
+extern "C" int func_001654B0(tUnknown165520* boxes, const char* name)
+{
+    float* data = 0;
+    if (func_002368E8(name)) {
+        data = static_cast<float*>(func_00237128(name, 0));
+        ASSERT(data[1] == 0.01f); // the file's version
+    }
+    func_00165568(boxes, data);
+    return 1;
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001650F8", func_00165520__14tUnknown165520);
 #ifdef SKIP_ASM
@@ -247,8 +307,29 @@ const char* tUnknown1656F8::func_00165750()
 #endif
 
 INCLUDE_ASM("_Unknown/tu_001650F8", func_00165780);
+#ifdef SKIP_ASM
+// 90%: the position is read through a copy of the pointer.
+// The cell of the course's grid under the position.
+extern "C" int func_00165780(tUnknown165520* boxes, const float* position)
+{
+    const tCourseGrid* course = D_00299CC8[0];
+    float px = position[0];
+    float py = position[1];
+    float size = static_cast<float>(course->CellSize);
+    int x = EA::Math::floatToInt((px - course->MinX + size) / size) - 1;
+    int y = EA::Math::floatToInt((py - course->MinY + size) / size) - 1;
+    return boxes->func_001657E8(x, y);
+}
+#endif
 
-INCLUDE_ASM("_Unknown/tu_001650F8", func_001657E8);
+INCLUDE_ASM("_Unknown/tu_001650F8", func_001657E8__14tUnknown165520ii);
+#ifdef SKIP_ASM
+// 59%: retail also passes the course's two words at 0x28 and 0x2C (or zeros) to func_001654A8, which ignores them.
+int tUnknown165520::func_001657E8(int x, int y)
+{
+    return func_001654A8(reinterpret_cast<const int*>(this)) + (y * Unknown1C + x) * 0xC;
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001650F8", _GLOBAL_$I$__14tUnknown1650F8);
 

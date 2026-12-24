@@ -15,6 +15,13 @@ extern int D_002C7F88[12];
 #include "bx/appman.h"
 #include "_Unknown/tu_00145CC8.h"
 extern tAIUnknownTable D_0027A598;
+#include "render/ps2graphicsman.h"
+extern int D_002C5BA8; // the display mode the movie screen replaces
+extern "C" void func_001C3160(cUnknown2913B0* graphics, int index);
+static inline void setClearColour(tRGB colour)
+{
+    D_002913B0.Unknown12D4 = static_cast<unsigned int>(colour.B * 255.0f) << 16;
+}
 extern cPadCache D_00285290;
 extern int D_002C5BA4;
 extern int D_002C48B0;
@@ -53,8 +60,29 @@ void tFE3DColour::func_00170B68(float r, float g, float b)
 #endif
 
 INCLUDE_ASM("_Unknown/tu_00170B68", func_00170BB8__Fv);
+#ifdef SKIP_ASM
+// 48%: retail builds the black colour on the stack and converts it with fptoui; ours folds it away.
+// Clears to black with the filter off, keeping the display mode the movie replaces.
+void func_00170BB8()
+{
+    setClearColour(tRGB(0.0f, 0.0f, 0.0f));
+    D_002913B0.Unknown228 = 0;
+    D_002C5BA8 = *reinterpret_cast<int*>(reinterpret_cast<char*>(&D_002913B0) + 0x214);
+    func_001C3160(&D_002913B0, 2);
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00170B68", func_00170C30__Fv);
+#ifdef SKIP_ASM
+// 27%: as above, the colour's conversion is folded away.
+// The other way: black, the filter back on and the display mode restored.
+void func_00170C30()
+{
+    setClearColour(tRGB(0.0f, 0.0f, 0.0f));
+    D_002913B0.Unknown228 = 1;
+    func_001C3160(&D_002913B0, D_002C5BA8);
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00170B68", func_00170CA0__Fv);
 #ifdef SKIP_ASM
@@ -249,6 +277,29 @@ INCLUDE_ASM("_Unknown/tu_00170B68", func_001717E8);
 INCLUDE_ASM("_Unknown/tu_00170B68", func_00171AF8);
 
 INCLUDE_ASM("_Unknown/tu_00170B68", func_00171DC0);
+#ifdef SKIP_ASM
+// Updates the screen; while the gallery's banks are loading, keeps the model views' poses going.
+extern "C" void func_00171DC0(cFE3DCharSelScreen* screen)
+{
+    screen->cFE3DScreen::func_0016CF38();
+    if (D_002795B8.func_00146C50()) {
+        cFE3DModelView* view = *reinterpret_cast<cFE3DModelView**>(reinterpret_cast<char*>(screen) + 0xB90);
+        if (view) {
+            int i = 1;
+            do {
+                if (i == 2) {
+                    *reinterpret_cast<int*>(reinterpret_cast<char*>(view) + 0x2C0) = 1;
+                } else {
+                    *reinterpret_cast<int*>(reinterpret_cast<char*>(view) + 0x2C0) = 0;
+                }
+                view->func_00168BD8();
+                *reinterpret_cast<int*>(reinterpret_cast<char*>(view) + 0x2C0) = 0;
+            } while (i++ < 2);
+        }
+    }
+    screen->UnknownBA4->func_001748C0();
+}
+#endif
 #ifdef SKIP_ASM
 void cFE3DCharSelScreen::func_0016CF38()
 {

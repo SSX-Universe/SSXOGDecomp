@@ -31,7 +31,14 @@ class cObjUnknown346488;
 extern cObjUnknown346488 D_00299CC8;
 extern cUnknown295E90 D_00295E90;
 extern "C" void func_00222170(cObjUnknown346488* table);
+extern "C" void func_00131958(cUnknown295E90* graphics, float fov, float zNear, float zFar);
 t3Vector func_00166448(const tDrawMatrix* matrix);
+float func_00166208(float y, float x);
+void func_001662B8(float* angle);
+t3Vector func_00166368(float* angles);
+float func_00218328(float angle);
+extern "C" int func_00228A10(int handle);
+extern "C" void func_00228528(int handle, int volume, int flags);
 extern "C" float fmodf(float x, float y);
 #endif
 
@@ -127,15 +134,107 @@ INCLUDE_ASM("_Unknown/tu_00165A10", _$_14cUnknown165B58);
 
 INCLUDE_ASM("_Unknown/tu_00165A10", func_00165F18__14cUnknown165B58);
 
-INCLUDE_ASM("_Unknown/tu_00165A10", func_00166208);
+INCLUDE_ASM("_Unknown/tu_00165A10", func_00166208__Fff);
+#ifdef SKIP_ASM
+// The angle of (x, y): an arc tangent over all four quarters.
+float func_00166208(float y, float x)
+{
+    if (x == 0.0f) {
+        if (y == 0.0f) {
+            return y;
+        }
+        if (y < 0.0f) {
+            return -1.5707964f;
+        }
+        return 1.5707964f;
+    }
+    float angle = EA::Math::fATan(y / x);
+    if (x < 0.0f) {
+        if (0.0f < y) {
+            angle += 3.1415927f;
+        } else {
+            angle -= 3.1415927f;
+        }
+    }
+    return angle;
+}
+#endif
 
-INCLUDE_ASM("_Unknown/tu_00165A10", func_001662B8);
+INCLUDE_ASM("_Unknown/tu_00165A10", func_001662B8__FPf);
+#ifdef SKIP_ASM
+// Wraps the angle into -pi..pi, in place.
+void func_001662B8(float* angle)
+{
+    float a = *angle;
+    if (3.1415927f <= a) {
+        *angle = a - EA::Math::floatToInt((a + 3.1415927f) * 0.5f / 3.1415927f) * 6.2831855f;
+    } else if (a < -3.1415927f) {
+        *angle = a + EA::Math::floatToInt((3.1415927f - a) * 0.5f / 3.1415927f) * 6.2831855f;
+    }
+}
+#endif
 
-INCLUDE_ASM("_Unknown/tu_00165A10", func_00166368);
+INCLUDE_ASM("_Unknown/tu_00165A10", func_00166368__FPf);
+#ifdef SKIP_ASM
+// The same rotation with its second angle brought within a quarter turn.
+t3Vector func_00166368(float* angles)
+{
+    func_001662B8(&angles[1]);
+    float y = angles[1];
+    if (1.5707964f <= y) {
+        angles[1] = 3.1415927f - y;
+        angles[0] += 3.1415927f;
+        angles[2] += 3.1415927f;
+    } else if (y < -1.5707964f) {
+        angles[0] += 3.1415927f;
+        angles[2] += 3.1415927f;
+        angles[1] = -y - 3.1415927f;
+    }
+    func_001662B8(&angles[0]);
+    func_001662B8(&angles[2]);
+    return t3Vector(angles[0], angles[1], angles[2]);
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00165A10", func_00166448__FPC11tDrawMatrix);
+#ifdef SKIP_ASM
+// The matrix's rotation as three angles.
+t3Vector func_00166448(const tDrawMatrix* matrix)
+{
+    const float* m = reinterpret_cast<const float*>(matrix);
+    float angles[3];
+    angles[2] = func_00166208(m[1], -m[0]);
+    float c = func_00218328(angles[2]);
+    float y = func_00166208(m[2], c * m[0]);
+    if (c < 0.0f) {
+        angles[1] = y + 3.1415927f;
+    } else {
+        angles[1] = y + 0.0f;
+    }
+    angles[0] = func_00166208(m[6], -m[10]);
+    return func_00166368(angles);
+}
+#endif
 
-INCLUDE_ASM("_Unknown/tu_00165A10", func_00166510);
+INCLUDE_ASM("_Unknown/tu_00165A10", func_00166510__FPC11tDrawMatrix);
+#ifdef SKIP_ASM
+// The same, taking the rotation's axes in another order.
+t3Vector func_00166510(const tDrawMatrix* matrix)
+{
+    const float* m = reinterpret_cast<const float*>(matrix);
+    float angles[3];
+    angles[2] = func_00166208(m[4], m[0]);
+    float c = func_00218328(angles[2]);
+    float y = func_00166208(-c * m[8], m[0]);
+    if (c < 0.0f) {
+        angles[1] = y + 3.1415927f;
+    } else {
+        angles[1] = y + 0.0f;
+    }
+    angles[0] = func_00166208(m[9], m[10]);
+    return func_00166368(angles);
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00165A10", func_001665D0);
 
@@ -257,7 +356,22 @@ void tFE3DModule::func_00168038()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00165A10", func_00168070);
+INCLUDE_ASM("_Unknown/tu_00165A10", func_00168070__11tFE3DModulei);
+#ifdef SKIP_ASM
+// Starts the front end's sound for one of its events, unless it is still playing.
+void tFE3DModule::func_00168070(int event)
+{
+    if (static_cast<unsigned int>(event) < 4 || event == 0x10 || event == 0x11) {
+        int handle = Unknown360;
+        if (handle != -1 && !func_00228A10(handle)) {
+            func_00228528(Unknown360, 0x64, -1);
+            Unknown360 = -1;
+        } else {
+            D_002C56E8->SFX_Play2D(0, event);
+        }
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00165A10", func_00168120__Fv);
 #ifdef SKIP_ASM
@@ -558,6 +672,36 @@ void func_001687E0(cUnknown295E90* graphics)
 #endif
 
 INCLUDE_ASM("_Unknown/tu_00165A10", func_001687F0);
+#ifdef SKIP_ASM
+// 93%: the prologue's saves and the view pointer's set-up are in another order; two instructions short.
+// Goes back to the view before (a copy of tu_0012F290's func_00131848).
+extern "C" void func_001687F0(cUnknown295E90* graphics)
+{
+    graphics->View--;
+    cUnknown295E90::tView& view = graphics->Views[graphics->View];
+    graphics->func_001319B0(view.X, view.Y, view.W, view.H);
+    if (view.Unknown00 == 0) {
+        func_00131958(graphics, view.Unknown1C, view.Unknown14, view.Unknown18);
+    } else {
+        float left = view.Unknown20;
+        float top = view.Unknown24;
+        float right = view.Unknown28;
+        float bottom = view.Unknown2C;
+        float zNear = view.Unknown14;
+        float zFar = view.Unknown18;
+        cUnknown295E90::tView& current = graphics->Views[graphics->View];
+        current.Unknown00 = 1;
+        current.Unknown20 = left;
+        current.Unknown24 = top;
+        current.Unknown28 = right;
+        current.Unknown2C = bottom;
+        current.Unknown14 = zNear;
+        current.Unknown18 = zFar;
+        D_002913B0.func_001C59C0(current.X, current.Y, current.W, current.H, current.Unknown14, current.Unknown18,
+                                 current.Unknown20, current.Unknown24, current.Unknown28, current.Unknown2C);
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00165A10", func_00168900__14cUnknown295E90fff);
 #ifdef SKIP_ASM

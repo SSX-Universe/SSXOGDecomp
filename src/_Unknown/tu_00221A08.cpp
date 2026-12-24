@@ -35,12 +35,12 @@ public:
 
 // The sound boxes of the course (_Unknown/tu_001650F8).
 struct tUnknown165520 {
+    tUnknown165520();
+    ~tUnknown165520();
     void func_00165520();
     /* 0x00 */ char Unknown00[0x70];
 };
 extern "C" {
-tUnknown165520* func_001653C8(tUnknown165520* self);
-void func_00165420(tUnknown165520* self, int flags);
 void func_001654B0(tUnknown165520* self, const char* path);
 int func_002370D0(const char* path);                          // the size of a file in a big file
 int func_00236908(const char* path);                          // the size of a file
@@ -263,7 +263,7 @@ extern "C" void func_00221B88(cObjUnknown346488* table, int course)
     func_00222288(table, wfx);
     if (!D_002852F8.Unknown6F0) {
         D_0028ACF8.loadPaths(aip);
-        tUnknown165520* boxes = func_001653C8(new ("SoundBoxes", 0x80000000) tUnknown165520);
+        tUnknown165520* boxes = new ("SoundBoxes", 0x80000000) tUnknown165520;
         table->SoundBoxes = boxes;
         func_001654B0(boxes, wds);
     }
@@ -281,9 +281,7 @@ extern "C" void func_00222170(cObjUnknown346488* table)
     if (!D_002852F8.Unknown6F0) {
         D_0028ACF8.purgePaths();
         table->SoundBoxes->func_00165520();
-        if (table->SoundBoxes) {
-            func_00165420(table->SoundBoxes, 3);
-        }
+        delete table->SoundBoxes;
         table->SoundBoxes = 0;
     }
     char* header = reinterpret_cast<char*>(table->Header);

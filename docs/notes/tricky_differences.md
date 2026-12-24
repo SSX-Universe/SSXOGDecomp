@@ -768,3 +768,13 @@ these first when a ported function is a near-match.
 205. **`scripts/permute_func.py`** searches those forms outside the build. Don't run `verify_build.sh` beside it (it
      rewrites `build.ninja`). A found assertion is only as good as its reading: keep it if a programmer would have
      written it there (`this`, a pointer used next) and the function matches; never keep an odd one in a near-match.
+
+## Added from the checker change and the graphics manager (2026-12-25)
+
+206. **`// compiled as: <symbol>`** on the line after a stub (rules in `scripts/check_func.py`): for a destructor copy, or
+     the static initialiser of a file with nothing else, whose name can't be right (point 200). A file without a global
+     gets a random name at each compile: write `_GLOBAL_$I$*`. 24 functions use it; MATCHING.md marks and counts them.
+207. **A written function whose stub kept its bare name counts as a stub.** `scripts/name_written_stubs.py` finds and
+     renames them. Quote the report's status, not a comparison made against another name.
+208. **The graphics manager is `cUnknown2913B0`** (`D_002913B0`). The flip is Tricky's `FlipDisplayBuffers` without the TV
+     format bars; the structure is Tricky's, the offsets and constants are not.
