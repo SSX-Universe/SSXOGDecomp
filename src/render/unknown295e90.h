@@ -70,6 +70,8 @@ public:
     void func_001C52E8(int layer);
     void func_001C8688(int numVertices, const tBxVertex* vertices, int unknown); // Tricky's RenderLineStrip
     void func_001C6E60(); // the arguments are not known
+    // 1 when the box is out of view of the matrix (render/ps2bezierman).
+    int func_001C5B68(const t4Vector& min, const t4Vector& max, const tDrawMatrix& matrix);
     // What main/loadmodules calls; the arguments are what it passes.
     int func_001C3A08(); // nonzero once the drawing is taken over by the caller
     int func_001C3A58(); // and once it is given back
@@ -169,6 +171,8 @@ public:
     void func_0018A018(int value);
     // _Unknown/tu_0019CC48's copy of the inline func_0011ED28.
     void func_0019F5D0(int value, int value2, float f);
+    // render/ps2bezierman's copy of the inline func_0011ED28.
+    void func_001D7BD8(int value, int value2, float f);
     // render/font's copies of the inline functions that pass on SetTexture and func_0011ED48.
     void func_001A2550(int textureId, int context);
     void func_001A2570(int value);
