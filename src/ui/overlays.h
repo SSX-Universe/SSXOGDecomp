@@ -244,6 +244,7 @@ public:
 
     int func_001B7028(); // the buttons pressed on the last pad that was read
     bool func_001B7048();
+    void func_001B5BD8(const unsigned short* message); // draws it in a box
     void func_001B49D0(const tARGB& colour, float x, float y, float w, float h); // draws a rectangle
     void func_001B4D90();
     void func_001B7058(int arg);
@@ -310,6 +311,8 @@ public:
     /* 0x3FC */ bool Unknown3FC;
 };
 
+struct tResultsRider; // a rider's line of the race results
+
 class cRaceResultsOverlay : public cSaveOverlay, public cResultsOverlay {
 public:
     cRaceResultsOverlay();
@@ -321,6 +324,7 @@ public:
     virtual void func_001B7180(int arg);
 
     void func_001AEEE8();
+    void func_001B0FD0(tResultsRider* rider, int align, float x, float y, float width, float height);
     void func_001AF5F0();
     void func_001AFC30();
     void func_001B0688();

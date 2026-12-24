@@ -556,6 +556,7 @@ void cScreenOverlay::func_001A3880(int arg)
 INCLUDE_ASM("ui/overlayman", func_001A3950);
 #ifdef SKIP_ASM
 extern "C" void func_00131848(cUnknown295E90* manager); // goes back to the view before
+extern "C" void func_001D98F0(void* overlay); // the card dialogue's update
 // Descriptive name (an inline of the original, inferred): a flat 640 by 480 view over the whole screen.
 static inline void pushScreenView(cUnknown295E90& graphics)
 {
@@ -1418,71 +1419,65 @@ void cPauseMenuOverlay::func_001B7190()
 #endif
 
 INCLUDE_ASM("ui/overlayman", func_001B7188__17cPauseMenuOverlay);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-void cPauseMenuOverlay::func_001B4168()
+#ifdef SKIP_ASM
+// 96.6%: 4 bytes shorter
+// The pause screen's update: the save in progress, the dialogue's answer, or the menu on top.
+void cPauseMenuOverlay::func_001B7188()
 {
-    cBackdropOverlay::func_001B4168();
-    if (Unknown430 == 2) {
-        update();
-        if (isManagerDone()) {
-            if (isManagerSaved()) {
-                D_0032B390.Unknown3704 = true;
-                D_0032B390.func_00161A98();
-                D_0032B390.func_00161840();
-                D_0032B390.Unknown3260 = 2;
-                D_00337C58->Unknown730->Unknown54 = 1;
+    func_001AAE20();
+    if (Unknown178 == 2) {
+        func_001D98F0(static_cast<cMCOverlayManager*>(this));
+        if (Unknown44 == 1) {
+            if (Unknown1C) {
+                D_0027A598.func_00152FC8();
             }
-            Unknown430 = 0;
-            ManagerLoseState();
-            return;
+            Unknown178 = 0;
+            func_001D98B8();
         }
-    } else if (Unknown328[0] != 0) {
+        return;
+    }
+    if (UnknownCC) {
         int result = func_001AAD78(-1);
         if (result == 0) {
             return;
         }
-        if (result == 3 && Unknown430 != 1) {
+        if (result == 3 && Unknown178 != 1) {
             return;
         }
         if (result == 2) {
-            Unknown430 = 0;
+            Unknown178 = 0;
             return;
         }
-        if (result == 1 && Unknown430 == 1) {
-            Unknown430 = 2;
+        if (result == 1 && Unknown178 == result) {
+            Unknown178 = 2;
             for (int i = 0; i < 4; i++) {
-                D_0032B390.func_00165400(D_0032B390.func_00166580(i));
+                D_0027A598.func_001560D8(i);
             }
-            Unknown434 = 0x1C4;
-            ManagerGainState();
-            writeSetSize(0x27D4);
-            writeSetFileType(1);
-            ManagerStart();
+            Unknown17C = 0xB1;
+            func_001D9840();
+            *reinterpret_cast<int*>(reinterpret_cast<char*>(Unknown16C) + 0x24) = 0x1274;
+            Unknown28 = 0x20DFC;
+            func_001D87A8(1);
+            func_001D98F0(static_cast<cMCOverlayManager*>(this));
+            func_001DC3C8();
             return;
         }
-        if (Unknown7EC != 0) {
-            D_0032B390.Unknown3704 = true;
-            D_0032B390.func_00161A98();
-            D_0032B390.func_00161840();
-            D_0032B390.Unknown3260 = 2;
-            D_00337C58->Unknown730->Unknown54 = 1;
+        if (Unknown3FC) {
+            D_0027A598.func_00152FC8();
+            D_0027A598.func_00152DF8();
+            D_002852F8.getGame()->Unknown54 = true;
         } else {
             for (int i = 0; i < 4; i++) {
-                D_0032B390.func_00165400(D_0032B390.func_00166580(i));
+                D_0027A598.func_001560D8(i);
             }
-            if (D_00337C58->Unknown730->LessonMan != 0) {
-                D_00337C58->Unknown730->LessonMan->func_0014B638();
-            } else {
-                D_00337C58->Unknown730->func_00180A10();
-            }
+            D_002852F8.getGame()->func_00189640();
         }
         func_001ACB18();
         return;
-    } else {
-        tPauseMenuPage* page = Unknown7E0[Unknown7E8];
-        if (page->Unknown110) {
-            (this->*page->Unknown110)();
-        }
+    }
+    tPauseMenu* menu = Stack[Depth];
+    if (menu->Unknown110) {
+        (this->*menu->Unknown110)();
     }
 }
 #endif
@@ -2432,46 +2427,97 @@ void cRaceResultsOverlay::func_001B0AA8()
 INCLUDE_ASM("ui/overlayman", func_001B7198__19cRaceResultsOverlay);
 
 INCLUDE_ASM("ui/overlayman", func_001B0FD0__19cRaceResultsOverlayP13tResultsRideriffff);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+#ifdef SKIP_ASM
+// 99.2%: 4 bytes shorter
+// Draws a rider's name under a heading, in a box: align 0 left, 1 centred on x, otherwise right.
 void cRaceResultsOverlay::func_001B0FD0(tResultsRider* rider, int align, float x, float y, float width, float height)
 {
-    cUnknown195FF0 text;
-    const unsigned short* title = appText(0x1F9);
-    text.func_00196028(cScreenOverlay::Unknown04);
-    text.func_00195EE8();
-    text.func_001961F0(0.83f, 0.83f);
-    if (D_00337C58->Unknown58 == kLanguageGerman && cResultsOverlay::Unknown48) {
-        text.func_001961F0(0.747f, 0.747f);
-    }
+    cUnknown19AA08 text;
+    const unsigned short* title = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x32);
+    cFont* font = D_002852F8.getGame()->MenuFont;
+    text.func_0019AF18(font);
+    text.func_0019AE30();
+    text.func_0019B0B8(1.0f, 1.0f);
     float left;
-    float titleLeft;
-    if (align != 0) {
-        if (align != 1) {
-            titleLeft = x + width - cScreenOverlay::Unknown08->textExtent(title, 0, 0.66f);
-            left = x;
-            text.setAlign(2);
-        }
-    } else {
+    float titleX;
+    switch (align) {
+    default: {
+        int titleWidth = font->textExtent(title, 0, 1.2f);
         left = x;
-        text.setAlign(0);
-        titleLeft = left;
+        text.Unknown1424 = 1;
+        text.Unknown1420 = 0;
+        titleX = x + width - titleWidth;
+        break;
     }
-    float top = y + cScreenOverlay::Unknown08->MaxCharHeight * 0.66f + 6.0f;
-    D_00337FE8.func_0014EEE8(tARGB(1.0f, 0.953f, 0.729f, 0.106f));
-    D_00337FE8.scaleAlpha(cBackdropOverlay::Unknown70);
-    if (UnknownC8 && D_0032B390.Roster.Count == 1) {
-        cScreenOverlay::Unknown08->func_0019D568(0.66f, titleLeft - 25.0f, y, title);
-    } else {
-        cScreenOverlay::Unknown08->func_0019D568(0.66f, titleLeft, y, title);
+    case 0:
+        left = x;
+        text.Unknown1420 = 0;
+        titleX = left;
+        text.Unknown1424 = 0;
+        break;
+    case 1: {
+        int titleWidth = font->textExtent(title, 0, 1.2f);
+        text.Unknown1420 = align;
+        text.Unknown1424 = 0;
+        left = x - width * 0.5f;
+        titleX = x - titleWidth / 2;
+        break;
     }
-    text.func_00196070(left, top, width, height);
-    text.func_00196128(rider->Unknown08);
-    text.func_00196218(0);
-    text.func_001957D8(-1, 0);
+    }
+    float line = font->MaxCharHeight * 1.2f + -3.0f;
+    height -= line;
+    float top = y + line;
+    ASSERT(height > 0.0f);
+    D_0028AD30.setColour(1.0f, 1.0f, 1.0f, 0.0f);
+    font->func_001A1578(1.2f, titleX, y, title);
+    text.func_0019AF40(left, top, width, height);
+    text.func_0019B000(reinterpret_cast<const char*>(rider) + 8);
+    text.func_0019B0E0();
+    text.func_0019AA58();
 }
 #endif
 
 INCLUDE_ASM("ui/overlayman", func_001B7190__19cRaceResultsOverlay);
+#ifdef SKIP_ASM
+// 89.1%: the same size; the float arguments of the two calls are loaded in another order
+// Draws the race results: the card's dialogue, or the result screen with the riders' names and the event's title.
+void cRaceResultsOverlay::func_001B7190()
+{
+    if (UnknownCC) {
+        return;
+    }
+    if (Unknown178 == 2) {
+        func_001D9DC8();
+        return;
+    }
+    cResultsOverlay::func_001B7190();
+    D_0028AD30.setColour(1.0f, 1.0f, 1.0f, 1.0f);
+    cFont* font = D_002852F8.getGame()->MenuFont;
+    char* members = reinterpret_cast<char*>(this);
+    if (*reinterpret_cast<int*>(members + 0x280)) {
+        if (D_0027B810[0] == 1) {
+            func_001B0FD0(reinterpret_cast<tResultsRider*>(D_0028AF60), 1, 320.0f, 320.0f, 400.0f, 90.0f);
+        } else {
+            func_001B0FD0(reinterpret_cast<tResultsRider*>(D_0028AF60), 2, 135.0f, 355.0f, 160.0f, 90.0f);
+            func_001B0FD0(reinterpret_cast<tResultsRider*>(D_0028AF60 + 1), 0, 325.0f, 355.0f, 160.0f, 90.0f);
+        }
+    }
+    if (*reinterpret_cast<unsigned short*>(members + 0x1D8)) {
+        cUnknown19AA08 text;
+        text.func_0019AF18(font);
+        text.func_0019AE30();
+        text.Unknown1430 = tARGB(1.0f, 1.0f, 1.0f, 0.0f);
+        text.func_0019B0B8(1.3f, 1.3f);
+        text.Unknown1420 = 1;
+        text.Unknown1424 = 0;
+        text.func_0019AF40(*reinterpret_cast<float*>(members + 0x1D0) - 150.0f,
+                           *reinterpret_cast<float*>(members + 0x1CC), 300.0f, 60.0f);
+        text.func_0019AF58(reinterpret_cast<unsigned short*>(members + 0x1D8));
+        text.func_0019B0E0();
+        text.func_0019AA58();
+    }
+}
+#endif
 
 INCLUDE_ASM("ui/overlayman", func_001B7188__19cRaceResultsOverlay);
 #if 0 // SSX Tricky's source: does not compile against this game's headers yet
@@ -3348,43 +3394,38 @@ void cSaveOverlay::func_001B5750(const unsigned short* title, const unsigned sho
 #endif
 
 INCLUDE_ASM("ui/overlayman", func_001B5BD8__12cSaveOverlayPCUs);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+#ifdef SKIP_ASM
+// 91.3%: 4 bytes longer; float registers differ
+// Draws a message in a box in the middle of the screen.
 void cSaveOverlay::func_001B5BD8(const unsigned short* message)
 {
+    D_00295E90.func_0011ED18(0x12);
+    cFont* font = D_002852F8.getGame()->MenuFont;
     float width = 0.0f;
-    func_001A9BB8(300.0f, 0x10);
-    D_00337C58->Unknown724->func_001E9458(0x12);
-    cFont* font = D_00337C58->Unknown60;
     if (message) {
         width += font->textExtent(message, 0, 1.0f);
     }
     if (width < 200.0f) {
         width = 200.0f;
-    } else if (width > 384.0f) {
-        if (width > 512.0f) {
-            width = 384.0f;
-        } else {
-            width = 320.0f;
-        }
+    } else if (384.0f < width) {
+        width = 512.0f < width ? 384.0f : 320.0f;
     }
-    float height = font->MaxCharHeight;
     float boxWidth = width + 10.0f;
-    float top = static_cast<int>(240.0f - height * 0.5f);
     float left = 320.0f - boxWidth * 0.5f;
-    cUnknown195FF0 text;
-    text.func_00196028(font);
-    text.func_00196070(left, top, boxWidth, height);
-    text.setAlign(1);
+    float top = 180.0f;
+    cUnknown19AA08 text;
+    text.func_0019AF18(font);
+    text.func_0019AF40(left, top, boxWidth, 120.0f);
+    text.Unknown1420 = 1;
+    text.Unknown1424 = 0;
     if (message) {
-        text.func_00196088(message);
-        text.func_001961E8(text.Unknown14 + 4.0f);
+        text.func_0019AF58(message);
     }
-    text.func_001964A0();
-    D_00337FE8.Colour.A = 1.0f;
-    D_00337FE8.Colour.R = 1.0f;
-    D_00337FE8.Colour.G = 1.0f;
-    D_00337FE8.Colour.B = 1.0f;
-    text.func_001957D8(-1, 0);
+    int lines = text.func_0019B358();
+    float lineHeight = font->MaxCharHeight;
+    D_0028AD30.setColour(1.0f, 1.0f, 1.0f, 1.0f);
+    func_001A9AE0(left - 30.0f, top - lineHeight * 1.5f, boxWidth + 60.0f, (lines + 3.0f) * lineHeight);
+    text.func_0019AA58();
 }
 #endif
 
