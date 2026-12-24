@@ -10,6 +10,8 @@
 #include "bx/bxutil.h"
 #include "camera/camera.h"
 #include "camera/camregion.h"
+#include "math/eamath.h"
+#include "math/matrix3.h"
 #include "replay/replay.h"
 #include "main/game.h"
 #include "main/gametable.h"
@@ -62,7 +64,105 @@ static inline int& raceCount(tAIUnknownTable& table)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015AA48);
+INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015AA48__10tCamTargeti);
+#ifdef SKIP_ASM
+// The unit vector, or the vector itself when its length is 0 (SSX Tricky's operator!).
+static inline t3vect operator!(const t3vect& v)
+{
+    float length = ~v;
+    if (length != 0.0f) {
+        return v / length;
+    }
+    t3vect same;
+    same.Vector.X = v.Vector.X;
+    same.Vector.Y = v.Vector.Y;
+    same.Vector.Z = v.Vector.Z;
+    return same;
+}
+
+static inline const t4Vector& riderVelocity(const cBoarder* boarder)
+{
+    return *reinterpret_cast<const t4Vector*>(reinterpret_cast<const char*>(boarder) + 0xD0);
+}
+
+// 84.9%: retail keeps one less register and reads the rider's fields from him again, where ours keeps the velocity's
+// address; how the unit vector and the position are copied.
+// Follows the rider (SSX Tricky's func_00173270): his position and speed, and the direction he goes in, smoothed
+// unless restart is set.
+void tCamTarget::func_0015AA48(int restart)
+{
+    if (Boarder) {
+        if ((Direction.Vector.X == 0.0f && Direction.Vector.Y == 0.0f)
+            || ~static_cast<const t3vect&>(Direction) < 0.5f) {
+            restart = 1;
+        }
+        if (*reinterpret_cast<int*>(reinterpret_cast<char*>(Boarder) + 0x350) != 18 && *reinterpret_cast<int*>(reinterpret_cast<char*>(Boarder) + 0x34C) == 5) {
+            if (!restart) {
+                t3vect unit = !static_cast<const t3vect&>(Direction);
+                t3Vector kept(unit.Vector.X * 0.99f, unit.Vector.Y * 0.99f, unit.Vector.Z * 0.99f);
+                float length = ~riderVelocity(Boarder);
+                t3Vector scaled(kept.Vector.X * length, kept.Vector.Y * length, kept.Vector.Z * length);
+                t4Vector added = riderVelocity(Boarder) * 0.01f;
+                Direction = t3Vector(scaled.Vector.X + added.Vector.X, scaled.Vector.Y + added.Vector.Y,
+                                     scaled.Vector.Z + added.Vector.Z);
+            } else {
+                Direction.Vector.X = riderVelocity(Boarder).Vector.X;
+                Direction.Vector.Y = riderVelocity(Boarder).Vector.Y;
+                Direction.Vector.Z = riderVelocity(Boarder).Vector.Z;
+            }
+        } else if (*reinterpret_cast<int*>(reinterpret_cast<char*>(Boarder) + 0x350) != 18 && *reinterpret_cast<int*>(reinterpret_cast<char*>(Boarder) + 0x34C) == 6) {
+            if (!restart) {
+                t3vect unit = !static_cast<const t3vect&>(Direction);
+                t3Vector kept(unit.Vector.X * 0.95f, unit.Vector.Y * 0.95f, unit.Vector.Z * 0.95f);
+                float length = ~riderVelocity(Boarder);
+                t3Vector scaled(kept.Vector.X * length, kept.Vector.Y * length, kept.Vector.Z * length);
+                t4Vector added = riderVelocity(Boarder) * 0.05f;
+                Direction = t3Vector(scaled.Vector.X + added.Vector.X, scaled.Vector.Y + added.Vector.Y,
+                                     scaled.Vector.Z + added.Vector.Z);
+            } else {
+                Direction.Vector.X = riderVelocity(Boarder).Vector.X;
+                Direction.Vector.Y = riderVelocity(Boarder).Vector.Y;
+                Direction.Vector.Z = riderVelocity(Boarder).Vector.Z;
+            }
+        } else {
+            Speed = *reinterpret_cast<float*>(reinterpret_cast<char*>(Boarder) + 0x140);
+            if (~riderVelocity(Boarder) > 10.0f) {
+                if (restart) {
+                    Direction.Vector.X = riderVelocity(Boarder).Vector.X;
+                    Direction.Vector.Y = riderVelocity(Boarder).Vector.Y;
+                    Direction.Vector.Z = riderVelocity(Boarder).Vector.Z;
+                } else {
+                    // Turns a tenth of the way to the velocity, in pitch and then in heading.
+                    float heading = EA::Math::fATan2(Direction.Vector.X, Direction.Vector.Y);
+                    float pitch = EA::Math::fATan2(
+                        Direction.Vector.Z, EA::Math::fSqrt(Direction.Vector.X * Direction.Vector.X
+                                                            + Direction.Vector.Y * Direction.Vector.Y));
+                    t4Vector way = !riderVelocity(Boarder);
+                    t3Vector unit(way.Vector.X, way.Vector.Y, way.Vector.Z);
+                    float wayHeading = EA::Math::fATan2(unit.Vector.X, unit.Vector.Y);
+                    float wayPitch = EA::Math::fATan2(
+                        unit.Vector.Z,
+                        EA::Math::fSqrt(unit.Vector.X * unit.Vector.X + unit.Vector.Y * unit.Vector.Y));
+                    float newHeading = heading + func_0015BEC0(wayHeading, heading) / 10.0f;
+                    float newPitch = pitch + func_0015BEC0(wayPitch, pitch) / 10.0f;
+                    t3Matrix turn(1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f);
+                    turn.rotate(t3Vector(0.0f, 0.0f, 1.0f) % Direction, newPitch - pitch);
+                    Direction = turn * Direction;
+                    turn = t3Matrix(1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f);
+                    turn.rotate(t3Vector(0.0f, 0.0f, 1.0f), newHeading - heading);
+                    Direction = turn * Direction;
+                }
+            } else {
+                Direction = *reinterpret_cast<const t3Vector*>(reinterpret_cast<char*>(Boarder) + 0x110);
+            }
+        }
+        const t4Matrix& place = *reinterpret_cast<const t4Matrix*>(reinterpret_cast<char*>(Boarder) + 0x75F0);
+        t4Vector position(place.Rows[3].x(), place.Rows[3].y(), place.Rows[3].z(), place.Rows[3].w());
+        Position = t3Vector(position.Vector.X, position.Vector.Y, position.Vector.Z);
+    }
+    Direction = !static_cast<const t3vect&>(Direction);
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_0015AA48", __9cBxCamera);
 #ifdef SKIP_ASM
@@ -828,7 +928,7 @@ static inline t4Vector riderPlace(cBoarder* rider)
     return t4Vector(m.Rows[3].x(), m.Rows[3].y(), m.Rows[3].z(), m.Rows[3].w());
 }
 
-// 86.0%: registers and the frame's layout.
+// 85.5%: registers and the frame's layout.
 // Finds the riders of the two players and, seen from the first one, the nearest rider on either side of him.
 extern "C" void func_0015E1C8(int* first, int* second, int* before, int* after)
 {
