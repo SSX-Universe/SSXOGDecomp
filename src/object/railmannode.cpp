@@ -179,7 +179,6 @@ static inline t4Vector pushOffset(float overlap, const t4Vector& normal)
 
 INCLUDE_ASM("object/railmannode", func_00125B30__11cRollerNode);
 #ifdef SKIP_ASM
-// 89%: SSX Tricky's source, not yet checked against this game's assembly.
 // Pushes the node out of the terrain and the instances it overlaps, damps it and bounces it off them (SSX 3's
 // cRollerModifier::collide).
 void cRollerNode::func_00125B30()
@@ -277,7 +276,6 @@ static inline float dot3(const t3Vector& a, const t3Vector& b)
     return a.Vector.X * b.Vector.X + a.Vector.Y * b.Vector.Y + a.Vector.Z * b.Vector.Z;
 }
 
-// 50%: SSX Tricky's source, not yet checked against this game's assembly.
 // Bounces off another roller node with half of both nodes' elasticity, and sets the other one off.
 void cRollerNode::func_00126378(cRollerNode* other)
 {
@@ -306,7 +304,6 @@ void cRollerNode::func_00126378(cRollerNode* other)
 
 INCLUDE_ASM("object/railmannode", func_00186DC8__11cRollerNode);
 #ifdef SKIP_ASM
-// 85%: SSX Tricky's source, not yet checked against this game's assembly.
 void cRollerNode::func_00186DC8()
 {
     if (Instance->m_iFlags & 4) {
@@ -1079,16 +1076,17 @@ cUVScrollNode::cUVScrollNode(const int bucket, cBxReplayFrame* data) : cControll
 
 INCLUDE_ASM("object/railmannode", func_00128870__13cUVScrollNode);
 #ifdef SKIP_ASM
-// 44%: same instructions in another order: retail reads the model's mesh count between the four copies from the data.
+// 76%: same instructions in another order: retail reads the model's table, the model and its mesh count one by one between the four copies from the data (35 statement orders tried; this is the nearest).
 // Takes the scroll and the times from the script data, and the count of the model's meshes.
 void cUVScrollNode::func_00128870()
 {
     tMakeUVScrollData* data = Unknown50;
     UVScroll.Vector.X = data->ScrollU;
+    tUVScrollModel* model = getWorldModel(Instance);
     UVScroll.Vector.Y = data->ScrollV;
     TimeOn = data->TimeOn;
     TimeOff = data->TimeOff;
-    Unknown64 = getWorldModel(Instance)->NumMeshes;
+    Unknown64 = model->NumMeshes;
     ASSERT(Unknown64 < 128);
 }
 #endif
@@ -1290,15 +1288,16 @@ cTexFlip::cTexFlip()
 
 INCLUDE_ASM("object/railmannode", func_00129170__8cTexFlipP15tInstanceRecordi);
 #ifdef SKIP_ASM
-// 78%: retail walks the model's mesh pointers with a pointer of its own and keeps texIndex on the stack; ours indexes and keeps it in a register.
+// 85%: retail keeps the address of Materials in a register through the loop and texIndex on the stack; ours keeps texIndex in the register.
 // Finds the materials of the instance's model that flip, four at most, and picks the texture.
 void cTexFlip::func_00129170(tInstanceRecord* inst, int texIndex)
 {
     Instance = inst;
     tUVScrollModel* model = getWorldModel(inst);
     NumMaterials = 0;
-    for (int i = 0; i < model->NumMeshes && NumMaterials < 4; i++) {
-        tWorldMaterial* material = &getWorldMaterials()[model->Meshes[i]->Material];
+    tUVScrollMesh** mesh = model->Meshes;
+    for (int i = 0; i < model->NumMeshes && NumMaterials < 4; i++, mesh++) {
+        tWorldMaterial* material = &getWorldMaterials()[(*mesh)->Material];
         if (material->TexFlip != -1) {
             int j;
             for (j = 0; j < NumMaterials; j++) {
@@ -2959,7 +2958,7 @@ void cMeshAnimNode::loseFocus()
 
 INCLUDE_ASM("object/railmannode", func_00186DC8__13cMeshAnimNode);
 #ifdef SKIP_ASM
-// 85%: the stack slots of the loop's vectors and of the lights' vectors, and the order of some loads; the calls and what they are given are retail's.
+// 83%: the stack slots of the loop's vectors and of the lights' vectors, and the order of some loads; the calls and what they are given are retail's.
 // Draws each mesh turned about the middle of its box by its rotation and moved by how far it has flown, lit by
 // the course's lights at the instance.
 void cMeshAnimNode::func_00186DC8()
@@ -3420,12 +3419,11 @@ void cRigidBody::func_0012F0D0(const t4Vector& offset)
 
 INCLUDE_ASM("object/railmannode", func_0012F0D8__15cBroadPhasePairP14cBroadPhaseBox);
 #ifdef SKIP_ASM
-// 98%: retail has the index in $a2, ours in $a1.
 // This file's copy of cBroadPhasePair::func_00111098, which the calls go to.
 int cBroadPhasePair::func_0012F0D8(cBroadPhaseBox* box)
 {
     int index = Boxes[1] == box;
-    ASSERT(Boxes[index] != 0);
+    ASSERT(Boxes[index] == box);
     return index;
 }
 #endif
