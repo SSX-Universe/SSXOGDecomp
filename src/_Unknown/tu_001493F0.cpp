@@ -168,7 +168,7 @@ struct tUnknownAnimDef {
 
 extern tUnknownAnimDef D_002AC2C0[];
 
-int func_0014CD18(int voice, int sound, int unknown, int priority);
+int func_0014CD18(int player, int clip, int arg, int priority);
 float func_00147CE8(cUnknown149138* state);
 int func_001493F0(int a, int b, int c, int d, int e, int f, int g);
 int func_00149630(int a, int b, int c, int d, int g, int one);
@@ -215,6 +215,11 @@ extern int D_002AD6C0[];
 extern int D_002AD6D0[][3];
 extern int D_002AD6E8[][2];
 extern int D_002AD700[];
+// The animation player of the clip's rider.
+static inline cUnknown151980* riderPlayer(cUnknown149138* state)
+{
+    return *reinterpret_cast<cUnknown151980**>(reinterpret_cast<char*>(state->Unknown220) + 0x6CF4);
+}
 extern int D_002AD718[][4];
 extern int D_002AD748[][6];
 extern int D_002AD858[6][5];
@@ -938,6 +943,50 @@ int func_0014B960(void* self, cUnknown149138* state, tUnknown1EAC20* from)
 #endif
 
 INCLUDE_ASM("_Unknown/tu_001493F0", func_0014B9A0);
+#ifdef SKIP_ASM
+// 88%: retail keeps the id in the saved register the result goes through
+extern "C" int func_0014B9A0(void* self, cUnknown149138* state, tUnknown1EAC20* list)
+{
+    list->func_001EACB0(reinterpret_cast<tUnknown1EAC20*>(state));
+    int id = state->Unknown1DC;
+    if (id == 0x55) {
+        return func_0014CD18(reinterpret_cast<int>(riderPlayer(state)), 0x5D, 0, 5);
+    } else if (id == 0x56) {
+        return func_0014CD18(reinterpret_cast<int>(riderPlayer(state)), 0x5E, 0, 5);
+    } else if (id == 0x57) {
+        return func_0014CD18(reinterpret_cast<int>(riderPlayer(state)), 0x5F, 0, 5);
+    } else if (id == 0x58) {
+        return func_0014CD18(reinterpret_cast<int>(riderPlayer(state)), 0x60, 0, 5);
+    } else if (id == 0x59) {
+        return func_0014CD18(reinterpret_cast<int>(riderPlayer(state)), 0x61, 0, 5);
+    } else if (id == 0x5A) {
+        return func_0014CD18(reinterpret_cast<int>(riderPlayer(state)), 0x62, 0, 5);
+    } else if (id == 0x5B) {
+        return func_0014CD18(reinterpret_cast<int>(riderPlayer(state)), 0x63, 0, 5);
+    } else if (id == 0x5C) {
+        return func_0014CD18(reinterpret_cast<int>(riderPlayer(state)), 0x64, 0, 5);
+    } else if (id == 0xB1) {
+        return func_0014CD18(reinterpret_cast<int>(riderPlayer(state)), 0x63, 0, 5);
+    } else if (id == 0xB0) {
+        return func_0014CD18(reinterpret_cast<int>(riderPlayer(state)), 0x64, 0, 5);
+    } else if (id == 0xB2) {
+        return func_0014CD18(reinterpret_cast<int>(riderPlayer(state)), 0x5E, 0, 5);
+    } else if (id == 0xB3) {
+        return func_0014CD18(reinterpret_cast<int>(riderPlayer(state)), 0x5D, 0, 5);
+    } else if (id == 0xB5) {
+        return func_0014CD18(reinterpret_cast<int>(riderPlayer(state)), 0x63, 0, 5);
+    } else if (id == 0xB4) {
+        return func_0014CD18(reinterpret_cast<int>(riderPlayer(state)), 0x64, 0, 5);
+    } else if (id == 0xB6) {
+        return func_0014CD18(reinterpret_cast<int>(riderPlayer(state)), 0x5E, 0, 5);
+    } else if (id == 0xB7) {
+        return func_0014CD18(reinterpret_cast<int>(riderPlayer(state)), 0x5D, 0, 5);
+    } else if (id == 0xAE || id == 0xAF) {
+        return func_0014CD18(reinterpret_cast<int>(riderPlayer(state)), 0x52, 0, 5);
+    }
+    return id;
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001493F0", func_0014BB48__FPvP14cUnknown149138P14tUnknown1EAC20);
 #ifdef SKIP_ASM
@@ -951,6 +1000,71 @@ int func_0014BB48(void* self, cUnknown149138* state, tUnknown1EAC20* from)
 #endif
 
 INCLUDE_ASM("_Unknown/tu_001493F0", func_0014BB98);
+#ifdef SKIP_ASM
+// 91%: retail keeps the rider in a saved register
+extern "C" int func_0014BB98(void* self, cUnknown149138* state, tUnknown1EAC20* list, int kind)
+{
+    list->func_001EACB0(reinterpret_cast<tUnknown1EAC20*>(state));
+    riderPlayer(state)->Unknown10 = state->Unknown10;
+    switch (kind) {
+    case 0xD2:
+        return func_0014CD18(reinterpret_cast<int>(riderPlayer(state)), 0xB8, 0, 7);
+    case 0xD3:
+        return func_0014CD18(reinterpret_cast<int>(riderPlayer(state)), 0xB9, 0, 7);
+    case 0xD4:
+        return func_0014CD18(reinterpret_cast<int>(riderPlayer(state)), 0xBA, 0, 7);
+    case 0xD5:
+        return func_0014CD18(reinterpret_cast<int>(riderPlayer(state)), 0xBB, 0, 7);
+    case 0xEB:
+        return func_0014CD18(reinterpret_cast<int>(riderPlayer(state)), 0xD1, 0, 7);
+    case 0xD6:
+        return func_0014CD18(reinterpret_cast<int>(riderPlayer(state)), 0xBC, 0, 7);
+    case 0xD7:
+        return func_0014CD18(reinterpret_cast<int>(riderPlayer(state)), 0xBD, 0, 7);
+    case 0xD8:
+        return func_0014CD18(reinterpret_cast<int>(riderPlayer(state)), 0xBE, 0, 7);
+    case 0xD9:
+        return func_0014CD18(reinterpret_cast<int>(riderPlayer(state)), 0xBF, 0, 7);
+    case 0xDA:
+        return func_0014CD18(reinterpret_cast<int>(riderPlayer(state)), 0xC0, 0, 7);
+    case 0xDB:
+        return func_0014CD18(reinterpret_cast<int>(riderPlayer(state)), 0xC1, 0, 7);
+    case 0xDC:
+        return func_0014CD18(reinterpret_cast<int>(riderPlayer(state)), 0xC2, 0, 7);
+    case 0xDD:
+        return func_0014CD18(reinterpret_cast<int>(riderPlayer(state)), 0xC3, 0, 7);
+    case 0xDE:
+        return func_0014CD18(reinterpret_cast<int>(riderPlayer(state)), 0xC4, 0, 7);
+    case 0xDF:
+        return func_0014CD18(reinterpret_cast<int>(riderPlayer(state)), 0xC5, 0, 7);
+    case 0xE0:
+        return func_0014CD18(reinterpret_cast<int>(riderPlayer(state)), 0xC6, 0, 7);
+    case 0xE1:
+        return func_0014CD18(reinterpret_cast<int>(riderPlayer(state)), 0xC7, 0, 7);
+    case 0xE2:
+        return func_0014CD18(reinterpret_cast<int>(riderPlayer(state)), 0xC8, 0, 7);
+    case 0xE3:
+        return func_0014CD18(reinterpret_cast<int>(riderPlayer(state)), 0xC9, 0, 7);
+    case 0xE4:
+        return func_0014CD18(reinterpret_cast<int>(riderPlayer(state)), 0xCA, 0, 7);
+    case 0xE5:
+        return func_0014CD18(reinterpret_cast<int>(riderPlayer(state)), 0xCB, 0, 7);
+    case 0xE8:
+        return func_0014CD18(reinterpret_cast<int>(riderPlayer(state)), 0xCE, 0, 7);
+    case 0xE6:
+        return func_0014CD18(reinterpret_cast<int>(riderPlayer(state)), 0xCC, 0, 7);
+    case 0xE7:
+        return func_0014CD18(reinterpret_cast<int>(riderPlayer(state)), 0xCD, 0, 7);
+    case 0xE9:
+        return func_0014CD18(reinterpret_cast<int>(riderPlayer(state)), 0xCF, 0, 7);
+    case 0xEA:
+        return func_0014CD18(reinterpret_cast<int>(riderPlayer(state)), 0xD0, 0, 7);
+    default:
+        riderPlayer(state)->Unknown10 = 1.0f;
+        return 0x1A6;
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001493F0", func_0014BD68);
 #ifdef SKIP_ASM
@@ -1160,10 +1274,165 @@ void func_00150460(cUnknown151980* self)
 INCLUDE_ASM("_Unknown/tu_001493F0", func_001504A8);
 
 INCLUDE_ASM("_Unknown/tu_001493F0", func_00150848);
+#ifdef SKIP_ASM
+extern "C" void func_00150848(cUnknown151980* player)
+{
+    switch (player->Unknown08) {
+    case 0x49:
+        func_0014CD18(reinterpret_cast<int>(player), 0x56, 0, 5);
+        break;
+    case 0x48:
+        func_0014CD18(reinterpret_cast<int>(player), 0x55, 0, 5);
+        break;
+    case 0x4A:
+        func_0014CD18(reinterpret_cast<int>(player), 0x57, 0, 5);
+        break;
+    case 0x4B:
+        func_0014CD18(reinterpret_cast<int>(player), 0x58, 0, 5);
+        break;
+    case 0x4C:
+        func_0014CD18(reinterpret_cast<int>(player), 0x59, 0, 5);
+        break;
+    case 0x4D:
+        func_0014CD18(reinterpret_cast<int>(player), 0x5A, 0, 5);
+        break;
+    case 0x4E:
+        func_0014CD18(reinterpret_cast<int>(player), 0x5B, 0, 5);
+        break;
+    case 0x4F:
+        func_0014CD18(reinterpret_cast<int>(player), 0x5C, 0, 5);
+        break;
+    case 0xA8:
+        func_0014CD18(reinterpret_cast<int>(player), 0xB0, 0, 5);
+        break;
+    case 0xA9:
+        func_0014CD18(reinterpret_cast<int>(player), 0xB1, 0, 5);
+        break;
+    case 0xA6:
+        func_0014CD18(reinterpret_cast<int>(player), 0xB2, 0, 5);
+        break;
+    case 0xA7:
+        func_0014CD18(reinterpret_cast<int>(player), 0xB3, 0, 5);
+        break;
+    case 0xAC:
+        func_0014CD18(reinterpret_cast<int>(player), 0xB4, 0, 5);
+        break;
+    case 0xAD:
+        func_0014CD18(reinterpret_cast<int>(player), 0xB5, 0, 5);
+        break;
+    case 0xAA:
+        func_0014CD18(reinterpret_cast<int>(player), 0xB6, 0, 5);
+        break;
+    case 0xAB:
+        func_0014CD18(reinterpret_cast<int>(player), 0xB7, 0, 5);
+        break;
+    case 0xA2:
+        func_0014CD18(reinterpret_cast<int>(player), 0x5C, 0, 5);
+        break;
+    case 0xA3:
+        func_0014CD18(reinterpret_cast<int>(player), 0x5B, 0, 5);
+        break;
+    case 0xA4:
+        func_0014CD18(reinterpret_cast<int>(player), 0x56, 0, 5);
+        break;
+    case 0xA5:
+        func_0014CD18(reinterpret_cast<int>(player), 0x55, 0, 5);
+        break;
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001493F0", func_00150A10);
 
 INCLUDE_ASM("_Unknown/tu_001493F0", func_00150C60);
+#ifdef SKIP_ASM
+extern "C" void func_00150C60(cUnknown151980* player)
+{
+    int id = player->Unknown08;
+    player->Unknown10 = player->Unknown20.func_00148998(id)->Unknown10;
+    switch (id) {
+    case 0xB8:
+        func_0014CD18(reinterpret_cast<int>(player), 0xD2, 0, 5);
+        break;
+    case 0xB9:
+        func_0014CD18(reinterpret_cast<int>(player), 0xD3, 0, 5);
+        break;
+    case 0xBA:
+        func_0014CD18(reinterpret_cast<int>(player), 0xD4, 0, 5);
+        break;
+    case 0xBB:
+        func_0014CD18(reinterpret_cast<int>(player), 0xD5, 0, 5);
+        break;
+    case 0xD1:
+        func_0014CD18(reinterpret_cast<int>(player), 0xEB, 0, 5);
+        break;
+    case 0xBC:
+        func_0014CD18(reinterpret_cast<int>(player), 0xD6, 0, 5);
+        break;
+    case 0xBD:
+        func_0014CD18(reinterpret_cast<int>(player), 0xD7, 0, 5);
+        break;
+    case 0xBE:
+        func_0014CD18(reinterpret_cast<int>(player), 0xD8, 0, 5);
+        break;
+    case 0xBF:
+        func_0014CD18(reinterpret_cast<int>(player), 0xD9, 0, 5);
+        break;
+    case 0xC0:
+        func_0014CD18(reinterpret_cast<int>(player), 0xDA, 0, 5);
+        break;
+    case 0xC1:
+        func_0014CD18(reinterpret_cast<int>(player), 0xDB, 0, 5);
+        break;
+    case 0xC2:
+        func_0014CD18(reinterpret_cast<int>(player), 0xDC, 0, 5);
+        break;
+    case 0xC3:
+        func_0014CD18(reinterpret_cast<int>(player), 0xDD, 0, 5);
+        break;
+    case 0xC4:
+        func_0014CD18(reinterpret_cast<int>(player), 0xDE, 0, 5);
+        break;
+    case 0xC5:
+        func_0014CD18(reinterpret_cast<int>(player), 0xDF, 0, 5);
+        break;
+    case 0xC6:
+        func_0014CD18(reinterpret_cast<int>(player), 0xE0, 0, 5);
+        break;
+    case 0xC7:
+        func_0014CD18(reinterpret_cast<int>(player), 0xE1, 0, 5);
+        break;
+    case 0xC8:
+        func_0014CD18(reinterpret_cast<int>(player), 0xE2, 0, 5);
+        break;
+    case 0xC9:
+        func_0014CD18(reinterpret_cast<int>(player), 0xE3, 0, 5);
+        break;
+    case 0xCA:
+        func_0014CD18(reinterpret_cast<int>(player), 0xE4, 0, 5);
+        break;
+    case 0xCB:
+        func_0014CD18(reinterpret_cast<int>(player), 0xE5, 0, 5);
+        break;
+    case 0xCE:
+        func_0014CD18(reinterpret_cast<int>(player), 0xE8, 0, 5);
+        break;
+    case 0xCC:
+        func_0014CD18(reinterpret_cast<int>(player), 0xE6, 0, 5);
+        break;
+    case 0xCD:
+        func_0014CD18(reinterpret_cast<int>(player), 0xE7, 0, 5);
+        break;
+    case 0xCF:
+        func_0014CD18(reinterpret_cast<int>(player), 0xE9, 0, 5);
+        break;
+    case 0xD0:
+        func_0014CD18(reinterpret_cast<int>(player), 0xEA, 0, 5);
+        break;
+    }
+    player->Unknown10 = 1.0f;
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001493F0", func_00150E28__14cUnknown151980);
 #ifdef SKIP_ASM
