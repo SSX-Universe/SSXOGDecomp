@@ -1485,6 +1485,7 @@ func_001A94A8__14cScreenOverlay = 0x001A94A8; // type:func tricky
 func_001A94B0__14cScreenOverlayi = 0x001A94B0; // type:func tricky
 func_001A95B0__14cScreenOverlayi = 0x001A95B0; // type:func tricky
 __16cBackdropOverlay = 0x001A9700; // type:func
+func_001A9810__16cBackdropOverlay = 0x001A9810; // type:func
 func_001A99C0__16cBackdropOverlay = 0x001A99C0; // type:func
 func_001A9CA0__16cBackdropOverlayiffff = 0x001A9CA0; // type:func tricky
 func_001A9E20__16cBackdropOverlayPCUsT1T1T1T1 = 0x001A9E20; // type:func tricky

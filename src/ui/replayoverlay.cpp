@@ -139,7 +139,6 @@ extern char D_0027A598[];
 extern int D_00291648;
 extern "C" {
 void func_001D98F0(void* overlay);
-void func_001A9810(void* menu);
 void func_001AA568(void* menu, const unsigned short* title, const unsigned short** lines, int count, int selected, int arg);
 int func_0023B924(const void* data, int size);
 void func_001036F0(void* application);
@@ -328,7 +327,7 @@ void tUnknownReplayOverlay::func_001E5A40()
 {
     switch (State) {
     case 0:
-        func_001A9810(Menu);
+        Menu->func_001A9810();
         func_001D9DC8(reinterpret_cast<cSaveOverlay*>(this));
         break;
     case 1:
@@ -339,7 +338,7 @@ void tUnknownReplayOverlay::func_001E5A40()
     case 3:
         break;
     case 4:
-        func_001A9810(Menu);
+        Menu->func_001A9810();
         Menu->func_001AA010();
         break;
     case 5:

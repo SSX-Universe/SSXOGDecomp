@@ -33,6 +33,7 @@ public:
 
     void func_001AA010();
     void func_001A99C0();
+    void func_001A9810();
     void func_001AAE20();
     int func_001AAD78(int pad);
 
@@ -128,7 +129,7 @@ public:
     /* 0x28 */ float Unknown28;
     /* 0x2C */ int Unknown2C[2]; // per view
     /* 0x34 */ int Unknown34[2];
-    /* 0x3C */ char Unknown3C[0x8];
+    /* 0x3C */ int Unknown3C[2]; // per view: show the lines
     /* 0x44 */ int Unknown44[2]; // per view: the number of lines, the end mark among them
 
     void func_001AE280(const tPopLine* lines, int view);
@@ -224,7 +225,7 @@ public:
     void func_001B1F60();
     void func_001B2100();
 
-    /* 0x44 */ char Unknown44[0x188];
+    /* 0x44 */ char Unknown44[0x188]; // the riders' names and the event's title
     /* 0x1CC */ int Unknown1CC;
     /* 0x1D0 */ int Unknown1D0;
 };
