@@ -13,7 +13,6 @@ extern tAIUnknownTable D_0027A598;
 #include "util/bxps2memcard.h"
 extern "C" int func_0023B924(const void* data, int size);
 extern char* D_0027BEF4[];
-extern "C" void func_001D98F0(cMCOverlayManager* overlay);
 static inline bool stateIs(int state, int value) { return state == value; }
 void func_0016C040(cPS2MemCard* card, unsigned short* out);
 #endif
@@ -59,7 +58,7 @@ cFE3DMCOverlay::cFE3DMCOverlay(tFE3DModule* module, cFE3DScreen* screen, int mod
         Unknown16C->func_00210ED8(mode);
         Unknown04 = 0;
     }
-    func_001D98F0(this);
+    func_001D98F0();
     func_001DC3C8();
 }
 #endif
@@ -104,7 +103,7 @@ INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016AF18__14cFE3DMCOverlay);
 void cFE3DMCOverlay::func_0016AF18()
 {
     ASSERT(Unknown2C < 0 || Unknown2C < Unknown16C->MaxFiles);
-    func_001D98F0(this);
+    func_001D98F0();
     if (stateIs(Unknown44, 1)) {
         Unknown180 = 1;
     } else if (stateIs(Unknown44, 0x1F) && Unknown190 != 1) {

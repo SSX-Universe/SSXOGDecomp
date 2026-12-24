@@ -1010,6 +1010,7 @@ void cHUDOverlay::func_001BAAA8(int index, float top, float left, float width, f
 INCLUDE_ASM("ui/hudoverlay", func_001BBE30__11cHUDOverlayiffff);
 #ifdef SKIP_ASM
 // 80.2%: the frame is 0x10 larger here and the float registers differ from the start; the string literals and float
+//    (checked against the assembly)
 // constants are the unit's own, and retail's buffers are laid out differently
 // The HUD's second layer: one view's texts (time, speed, rider count, laps, score, combo, trick name, score
 // events, the progress bar's captions, the medal to beat) and the replay error.

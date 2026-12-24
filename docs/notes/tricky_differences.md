@@ -642,9 +642,8 @@ these first when a ported function is a near-match.
      `func_001A1578`; calling them matches), wrapped text through `cUnknown19AA08`. A full-screen view is a copy of
      the view entry, `View++`, `func_001319B0`, then `setOrtho`, under `ASSERT(View < 3)`. The colour object is
      `D_0028AD30`; the HUD's layout table is `D_0028F6F0[D_002C512C]`.
-173. **Not re-checked line by line**: the large functions of `ui/overlayman` and `ui/hudoverlay` whose note says less
-     than about 80% were written in one or two passes. `func_001B4A78` has a float constant `check_func.py` flags
-     (0.9 in retail, 0.8 here).
+173. **Checked against the assembly** on 2026-12-25: the large functions of `ui/overlayman` and `ui/hudoverlay` under
+     85%. Two behaved differently and were corrected. What is left there is registers and store order.
 174. **Count stubs from `MATCHING.md`, not from the `.cpp`**: compiler-generated destructors have no C++ of their own
      but match.
 
@@ -658,3 +657,13 @@ these first when a ported function is a near-match.
 177. **To correct**: `ai/boarderrender`'s forwarder `func_0011ECB8` should take `(int, const tARGB&)`; a one-argument
      overload of `func_001C4DD8` exists only for it. Tricky's `ApplyDisplayMode` and `UploadImageRows` pair with
      `func_001C3630` and `func_001C4AB0`.
+
+## Checking a near-match for behaviour (2026-12-25)
+
+178. **`scripts/behaviour_diff.py`** compares what the two sides of a non-match do, without regard to order or
+     registers: calls, load and store offsets, constants. `--all` lists the functions of the whole project that call
+     something the other side doesn't. Run it on every near-match before leaving it: a clean list means what is left
+     is order, registers or spills. It can't see swapped arguments.
+179. **Shapes**: where retail reloads a virtual base pointer at every use, call through the derived object, not a local
+     pointer to the base; a jump table that starts at 0 with a default target needs an explicit `case 0: break;`.
+     State and input logic matches much sooner than drawing code.
