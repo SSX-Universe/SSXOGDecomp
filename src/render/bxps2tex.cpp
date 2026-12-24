@@ -1605,7 +1605,106 @@ void cPS2DrawStateMan::func_001D3CA8(unsigned long*& packet)
 #endif
 
 INCLUDE_ASM("render/bxps2tex", func_001D3DD8__16cPS2DrawStateManP14tDrawStateNodeiiRPUl);
-// Not decompiled: applies a draw state (0x5E8 bytes).
+#ifdef SKIP_ASM
+// Descriptive name: opens the packet the register writes go into, once.
+static inline void openPacket(unsigned long*& packet, bool& open)
+{
+    if (!open) {
+        unsigned long* p = packet;
+        *p++ = 0x10000001;
+        p[2] = 0x1000000000000000;
+        packet = p + 3;
+        p[0] = 0;
+        p[1] = 0;
+        open = true;
+    }
+}
+
+// 93.8%: the same tests, stores and calls; retail loads some members again in another order and its last call is a
+// tail jump.
+// Applies what differs between the draw state and the one last applied.
+void cPS2DrawStateMan::func_001D3DD8(tDrawStateNode* node, int viewState, int window, unsigned long*& packet)
+{
+    bool open = false;
+    if (window != CurrentUnknown20) {
+        CurrentUnknown20 = window;
+        if (window >= 0) {
+            openPacket(packet, open);
+            func_001D43C0(window, packet);
+        }
+    }
+    if (node->State.Unknown0C) {
+        if (Current.Unknown0C != node->State.Unknown0C) {
+            Current.Unknown10 = node->State.Unknown10;
+            Current.Unknown0C = node->State.Unknown0C;
+            CurrentUnknown1C = viewState;
+            openPacket(packet, open);
+            func_001D49E8(Current.Unknown0C, 0, Current.Unknown10, packet);
+        } else if (viewState != CurrentUnknown1C) {
+            Current.Unknown10 = node->State.Unknown10;
+            Current.Unknown0C = node->State.Unknown0C;
+            CurrentUnknown1C = viewState;
+            openPacket(packet, open);
+            func_001D49E8(Current.Unknown0C, 1, Current.Unknown10, packet);
+        }
+        if (Current.Unknown10 != node->State.Unknown10) {
+            CurrentUnknown1C = viewState;
+            Current.Unknown0C = node->State.Unknown0C;
+            Current.Unknown10 = node->State.Unknown10;
+            openPacket(packet, open);
+            func_001D49E8(Current.Unknown0C, 2, Current.Unknown10, packet);
+        }
+    }
+    if (Current.Unknown14 != node->State.Unknown14) {
+        Current.Unknown14 = node->State.Unknown14;
+        openPacket(packet, open);
+        func_001D4748(Current.Unknown14, 1, packet);
+    }
+    if (Current.Unknown18 != node->State.Unknown18) {
+        Current.Unknown18 = node->State.Unknown18;
+        openPacket(packet, open);
+        func_001D44D0(Current.Unknown18, 1, packet);
+    }
+    if (Current.Unknown1C != node->State.Unknown1C) {
+        Current.Unknown1C = node->State.Unknown1C;
+        openPacket(packet, open);
+        func_001D4800(Current.Unknown1C, 1, packet);
+    }
+    int depthTest = node->State.Unknown20;
+    int alphaTest = node->State.Unknown24;
+    float reference = node->State.Unknown28;
+    if (Current.Unknown20 != depthTest || Current.Unknown24 != alphaTest || Current.Unknown28 != reference) {
+        Current.Unknown20 = depthTest;
+        Current.Unknown24 = alphaTest;
+        Current.Unknown28 = reference;
+        openPacket(packet, open);
+        func_001D48C8(Current.Unknown20, Current.Unknown24, 1, Current.Unknown28, packet);
+    }
+    if (Current.Unknown2C != node->State.Unknown2C) {
+        Current.Unknown2C = node->State.Unknown2C;
+        openPacket(packet, open);
+        func_001D4748(Current.Unknown2C, 2, packet);
+    }
+    if (Current.Unknown30 != node->State.Unknown30) {
+        Current.Unknown30 = node->State.Unknown30;
+        openPacket(packet, open);
+        func_001D44D0(Current.Unknown30, 2, packet);
+    }
+    if (Current.Unknown34 != node->State.Unknown34) {
+        Current.Unknown34 = node->State.Unknown34;
+        openPacket(packet, open);
+        func_001D4800(Current.Unknown34, 2, packet);
+    }
+    if (Current.Unknown38 != node->State.Unknown38 || Current.Unknown3C != node->State.Unknown3C ||
+        Current.Unknown40 != node->State.Unknown40) {
+        Current.Unknown38 = node->State.Unknown38;
+        Current.Unknown3C = node->State.Unknown3C;
+        Current.Unknown40 = node->State.Unknown40;
+        openPacket(packet, open);
+        func_001D48C8(Current.Unknown38, Current.Unknown3C, 2, Current.Unknown40, packet);
+    }
+}
+#endif
 
 INCLUDE_ASM("render/bxps2tex", func_001D43C0__16cPS2DrawStateManiRPUl);
 #ifdef SKIP_ASM
