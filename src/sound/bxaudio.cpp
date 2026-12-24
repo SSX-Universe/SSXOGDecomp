@@ -2300,8 +2300,8 @@ void func_00203310(tAudioUnknown50* program, cBoarder* rider, int* vol, int* ben
             }
             break;
         case 12: {
-            value = program->Unknown4C;
             int low = readInt(program);
+            value = program->Unknown4C;
             int high = readInt(program);
             program->Unknown4C = BXAUDIO_CLAMP(value, low, high);
             break;

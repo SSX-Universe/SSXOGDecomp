@@ -1035,12 +1035,13 @@ void cUnknown184250::func_00185320()
 
 INCLUDE_ASM("bx/appman", func_001855B0__14cUnknown184250PCUsT1T1);
 #ifdef SKIP_ASM
-// 95.9%: retail keeps the title in a saved register and uses one saved register less
+// 99.0%: 4 bytes shorter
 void cUnknown184250::func_001855B0(const unsigned short* title, const unsigned short* message,
                                    const unsigned short* footer)
 {
     float y = 96.0f;
     Box.func_0019AF40(112.0f, y, 416.0f, Font.MaxCharHeight * 4.0f);
+    ASSERT(this);
     if (title) {
         Box.func_0019AF58(title);
     }
