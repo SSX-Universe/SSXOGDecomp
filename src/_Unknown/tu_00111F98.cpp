@@ -87,6 +87,22 @@ static inline void preRotate(t4Matrix& matrix, const t4Vector& axis, float angle
     copyParts(matrix.Rows[3], offset);
     matrix *= old;
 }
+// The operator* of math/matrix.h writing straight into its destination: retail has no copy after the product.
+static inline void multiplyInto(t4vect& result, const t4Matrix& m, const t4Vector& v)
+{
+    asm("lqc2 $vf4, 0x0(%1)\n"
+        "lqc2 $vf5, 0x10(%1)\n"
+        "lqc2 $vf6, 0x20(%1)\n"
+        "lqc2 $vf7, 0x30(%1)\n"
+        "lqc2 $vf8, %2\n"
+        "vmulax.xyzw ACC, $vf4, $vf8x\n"
+        "vmadday.xyzw ACC, $vf5, $vf8y\n"
+        "vmaddaz.xyzw ACC, $vf6, $vf8z\n"
+        "vmaddw.xyzw $vf12, $vf7, $vf8w\n"
+        "sqc2 $vf12, %0"
+        : "=m"(result)
+        : "r"(&m), "o"(v));
+}
 // Descriptive name: three angles of a turn each, 0x4000 to a turn, in radians.
 static inline t3Vector turnOf(const short* angles)
 {
@@ -315,23 +331,6 @@ void cBoarder::func_00113040()
 
 INCLUDE_ASM("_Unknown/tu_00111F98", func_00113180__8cBoarder);
 #ifdef SKIP_ASM
-// The operator* of math/matrix.h writing straight into its destination: retail has no copy after the product.
-static inline void multiplyInto(t4vect& result, const t4Matrix& m, const t4Vector& v)
-{
-    asm("lqc2 $vf4, 0x0(%1)\n"
-        "lqc2 $vf5, 0x10(%1)\n"
-        "lqc2 $vf6, 0x20(%1)\n"
-        "lqc2 $vf7, 0x30(%1)\n"
-        "lqc2 $vf8, %2\n"
-        "vmulax.xyzw ACC, $vf4, $vf8x\n"
-        "vmadday.xyzw ACC, $vf5, $vf8y\n"
-        "vmaddaz.xyzw ACC, $vf6, $vf8z\n"
-        "vmaddw.xyzw $vf12, $vf7, $vf8w\n"
-        "sqc2 $vf12, %0"
-        : "=m"(result)
-        : "r"(&m), "o"(v));
-}
-
 // 72.6%: a larger frame (0x190 for 0x170), registers, and retail addresses the rotation matrices and row 0 of the
 // board matrix through other registers; behaviour_diff lists only those.
 // Builds the rider's matrix from his rotation and place, with the spin and flip about the model's middle, keeps the
@@ -454,12 +453,12 @@ void cBoarder::func_00113180()
 
 INCLUDE_ASM("_Unknown/tu_00111F98", func_00114270__8cBoarderR8t4Matrixf);
 #ifdef SKIP_ASM
-// 66% (184 bytes long): the same steps; retail shares the end of the two turns to the normal, ours keeps both whole,
-// and the angles' sines are scheduled differently
+// 66.4% (168 bytes long): retail shares the end of the two turns to the normal, ours keeps both whole, and the angles'
+// sines are scheduled differently.
 // Turns a matrix by the root joint of the rider's model (its angles and place), and on the ground leans it to the
 // ground's normal and lifts it by the board's chatter.
-// behaviour_diff: retail copies the vectors with sq/sqc2 where ours stores the four floats; the same values go to
-// the same places.
+// behaviour_diff: the second copy of the rotation's stores (retail has one), and retail copies the old matrix through
+// a register; the same values go to the same places.
 void cBoarder::func_00114270(t4Matrix& matrix, float)
 {
     const char* model = reinterpret_cast<const char*>(this);
@@ -489,7 +488,7 @@ void cBoarder::func_00114270(t4Matrix& matrix, float)
         if (Unknown1CC > 0.0f) {
             t4Vector raise = t4Vector(0.0f, 0.0f, 0.0f, 1.0f) + Unknown2A0 * Unknown1CC;
             ASSERT(raise.w() == 1.0f);
-            matrix.Rows[3] = matrix * raise;
+            multiplyInto(matrix.Rows[3], matrix, raise);
         }
     }
 }
