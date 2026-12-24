@@ -35,7 +35,29 @@ inline cFE3DTextWidget::cFE3DTextWidget(const char* label, const unsigned short*
 #include "main/gametable.h"
 #include "sound/bxaudio.h"
 extern tAIUnknownTable D_0027A598;
+extern tAIUnknownRoster D_0027B810; // D_0027A598.Roster by its own symbol
 extern cBXAudio* D_002C56E8;
+extern int D_002837B0[9];  // the objects of the eight courses' modes
+extern int D_002837D8[];
+extern int D_002838A0[];
+extern int D_00283AB8[];
+struct tFE3DCourse { // descriptive name
+    int Course;
+    int Id;
+};
+extern tFE3DCourse D_00283860[8];
+float func_00165B00();
+// An item's text by number or as it is, in line (retail has copies of these setters in another file).
+static inline void setTextId(cFE3DWidget* item, int text)
+{
+    item->Unknown0 = 0;
+    item->Unknown4 = text;
+}
+static inline void setLabel(cFE3DWidget* item, const char* label)
+{
+    item->Unknown0 = label;
+    item->Unknown4 = 0;
+}
 extern int D_00283768[];
 extern int D_00283E60[];
 void func_001EF940(int unused, int channel);
@@ -152,7 +174,67 @@ cFE3DTrackSelectScreen::~cFE3DTrackSelectScreen()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", func_00178190);
+INCLUDE_ASM("_Unknown/tu_00177900", func_00178190__22cFE3DTrackSelectScreen);
+#ifdef SKIP_ASM
+void cFE3DTrackSelectScreen::func_00178190()
+{
+    for (unsigned int i = 0; i < 8; i++) {
+        int shown = -1;
+        switch (D_00283860[i].Id) {
+        case 0x195:
+            shown = 0x194;
+            break;
+        case 0x193:
+            shown = 0x192;
+            break;
+        case 0x190:
+            shown = 0x18F;
+            break;
+        case 0x191:
+            shown = 0x186;
+            break;
+        case 0x18D:
+            shown = 0x188;
+            break;
+        case 0x18E:
+            shown = 0x187;
+            break;
+        case 0x18C:
+            shown = 0x189;
+            break;
+        case 0x18B:
+            shown = 0x18A;
+            break;
+        }
+        int object = func_0016FF18(func_0016F2D8(D_00283860[i].Id, UnknownB50->Unknown46C) + 1, 0xFF);
+        if (D_0027A598.func_00154598(D_00283860[i].Course) || D_00283860[i].Course == 0xA) {
+            func_0016EBB8(D_00283860[i].Id);
+            func_0016EAB8(D_00283860[i].Id);
+            func_0016EB08(object);
+            func_0016EB08(D_00283860[i].Id);
+            if (shown >= 0) {
+                func_0016EB08(shown);
+            }
+        } else if (!D_0027A598.func_00154610(D_00283860[i].Course)) {
+            func_0016EBB8(D_00283860[i].Id);
+            func_0016EA88(D_00283860[i].Id);
+            func_0016EAE0(object);
+            if (shown >= 0) {
+                func_0016EAE0(shown);
+                func_0016EB08(D_00283860[i].Id);
+            }
+        } else {
+            func_0016EB88(D_00283860[i].Id);
+            func_0016EA88(D_00283860[i].Id);
+            func_0016EAE0(object);
+            func_0016EAE0(D_00283860[i].Id);
+            if (shown >= 0) {
+                func_0016EB08(shown);
+            }
+        }
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00177900", func_001783C8__FP11cFE3DScreeni);
 #ifdef SKIP_ASM
@@ -173,19 +255,418 @@ void func_001783C8(cFE3DScreen* screen, int mode)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", func_00178458);
+INCLUDE_ASM("_Unknown/tu_00177900", func_00178458__22cFE3DTrackSelectScreen);
+#ifdef SKIP_ASM
+// 98%: the same calls and stores; retail counts its loops down.
+void cFE3DTrackSelectScreen::func_00178458()
+{
+    switch (D_002C4A00) {
+    case 0:
+        for (int i = 0; i < UnknownB6C; i++) {
+            switch (UnknownB70[i]) {
+            case 2:
+            case 4:
+                setTextId(UnknownB78[i], reinterpret_cast<int>(func_001707C8(0x114)));
+                break;
+            case 3:
+            case 5:
+                setTextId(UnknownB78[i], reinterpret_cast<int>(func_001707C8(0x116)));
+                break;
+            case 6:
+                setTextId(UnknownB78[i], reinterpret_cast<int>(func_001707C8(0x117)));
+                break;
+            case 1:
+                setTextId(UnknownB78[i], reinterpret_cast<int>(func_001707C8(0x115)));
+                break;
+            }
+        }
+        func_0016EAE0(0x130);
+        func_0016EB08(0x132);
+        func_0016EB08(0x19A);
+        func_0016EB08(0x198);
+        break;
+    case 1:
+        setTextId(UnknownB78[0], reinterpret_cast<int>(func_001707C8(0x1DB)));
+        setTextId(UnknownB78[1], reinterpret_cast<int>(func_001707C8(0x1DC)));
+        setTextId(UnknownB78[2], reinterpret_cast<int>(func_001707C8(0x1DD)));
+        func_0016EB08(0x130);
+        func_0016EAE0(0x132);
+        func_0016EB08(0x19A);
+        func_0016EB08(0x198);
+        break;
+    case 2:
+        int count = UnknownB6C;
+        for (int i = 0; i < count; i++) {
+            setLabel(UnknownB78[i], "Unknown");
+        }
+        func_0016EB08(0x130);
+        func_0016EB08(0x132);
+        func_0016EAE0(0x19A);
+        func_0016EAE0(0x198);
+        break;
+    }
+}
+#endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", func_001786E8);
+INCLUDE_ASM("_Unknown/tu_00177900", func_001786E8__22cFE3DTrackSelectScreen);
+#ifdef SKIP_ASM
+// 82%: the same calls; the two calls of each case are laid out differently.
+void cFE3DTrackSelectScreen::func_001786E8()
+{
+    for (int i = 0; i < 4; i++) {
+        switch (D_002C4A00) {
+        case 0:
+            if (i < UnknownB6C && UnknownB70[i] == D_0027B810.Mode) {
+                UnknownB78[i]->func_001730E0(0);
+            } else {
+                UnknownB78[i]->func_001730E0(1);
+            }
+            break;
+        case 1:
+            if (i < 3 && i == D_0027B810.Unknown28C) {
+                UnknownB78[i]->func_001730E0(0);
+            } else {
+                UnknownB78[i]->func_001730E0(1);
+            }
+            break;
+        }
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00177900", func_001787F0__22cFE3DTrackSelectScreen);
 
-INCLUDE_ASM("_Unknown/tu_00177900", func_001789B8);
+INCLUDE_ASM("_Unknown/tu_00177900", func_00170A90__22cFE3DTrackSelectScreen);
+#ifdef SKIP_ASM
+// 96%: the same calls; a few instructions in another order.
+void cFE3DTrackSelectScreen::func_00170A90()
+{
+    func_00170030(1, 0xFF);
+    func_0016ECA0(D_002837D8, 0, -1);
+    func_0016E990(0x19A, 8);
+    func_0016E990(0x198, 8);
+    func_0016E990(0x130, 8);
+    func_0016E990(0x132, 8);
+    func_0016E990(0x183, 9);
+    func_0016E990(0x184, 9);
+    func_0016E990(0x185, 9);
+    func_0016E990(0x194, 0xC);
+    func_0016E990(0x192, 0xC);
+    func_0016E990(0x18F, 0xC);
+    func_0016E990(0x186, 0xC);
+    func_0016E990(0x188, 0xC);
+    func_0016E990(0x187, 0xC);
+    func_0016E990(0x18A, 0xC);
+    func_0016E990(0x189, 0xC);
+    for (int i = 0; i < 9; i++) {
+        if (D_002837B0[i] != -1) {
+            func_0016E990(D_002837B0[i], 9);
+        }
+    }
+    func_00178190();
+    UnknownB28 = reinterpret_cast<int>(D_002838A0);
+    UnknownB2C = reinterpret_cast<int>(D_00283AB8);
+    for (int j = 0; j < 4; j++) {
+        UnknownB78[j]->Unknown10 = 1;
+    }
+    func_00178458();
+    func_001786E8();
+    if (D_002C4A00 != 2) {
+        UnknownB34 = 0;
+        UnknownB30 = 1;
+        UnknownB5C = 1;
+    } else {
+        func_00178D10(0);
+    }
+    UnknownB64 = func_0016F348(0);
+}
+#endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", func_00178BD0);
+INCLUDE_ASM("_Unknown/tu_00177900", func_00178BD0__22cFE3DTrackSelectScreeni);
+#ifdef SKIP_ASM
+int cFE3DTrackSelectScreen::func_00178BD0(int buttons)
+{
+    int choice = D_0027A598.Roster.Unknown28C;
+    int changed = 0;
+    if (buttons & 0x60003) {
+        D_002C56E8->func_001FB018();
+        if (buttons & 0x20001) {
+            if (--choice < 0) {
+                choice = 2;
+            }
+        } else {
+            if (++choice >= 3) {
+                choice = 0;
+            }
+        }
+        D_0027A598.Roster.Unknown28C = choice;
+        changed = 1;
+    }
+    for (int i = 0; i < 9; i++) {
+        if (D_002837B0[i] != -1) {
+            func_0016EB08(D_002837B0[i]);
+        }
+    }
+    if (D_002C4A00 != 2) {
+        func_0016EB88(D_002837B0[D_0027A598.getRoster()->Mode]);
+        func_0016EAE0(D_002837B0[D_0027A598.getRoster()->Mode]);
+    }
+    return changed;
+}
+#endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", func_00178D10);
+INCLUDE_ASM("_Unknown/tu_00177900", func_00178D10__22cFE3DTrackSelectScreeni);
+#ifdef SKIP_ASM
+// 88%: the same calls and stores; registers, and retail loads the count in a delay slot.
+int cFE3DTrackSelectScreen::func_00178D10(int buttons)
+{
+    int changed = 0;
+    if (buttons & 0x60003) {
+        D_002C56E8->func_001FB018();
+        if (buttons & 0x20001) {
+            if (--UnknownB68 < 0) {
+                UnknownB68 = UnknownB6C - 1;
+            }
+        } else {
+            if (++UnknownB68 >= UnknownB6C) {
+                UnknownB68 = 0;
+            }
+        }
+        D_0027B810.Mode = UnknownB70[UnknownB68];
+        func_00178190();
+        changed = 1;
+    }
+    for (int i = 0; i < 9; i++) {
+        if (D_002837B0[i] != -1) {
+            func_0016EB08(D_002837B0[i]);
+        }
+    }
+    if (D_002C4A00 != 2) {
+        func_0016EB88(D_002837B0[D_0027A598.getRoster()->Mode]);
+        func_0016EAE0(D_002837B0[D_0027A598.getRoster()->Mode]);
+    }
+    return changed;
+}
+#endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", func_00178E70);
+INCLUDE_ASM("_Unknown/tu_00177900", func_0016DC60__22cFE3DTrackSelectScreen);
+#ifdef SKIP_ASM
+// 87%: retail merges the four func_001EF950 calls into one; registers follow.
+int cFE3DTrackSelectScreen::func_0016DC60()
+{
+    func_0016EB08(0x183);
+    func_0016EB08(0x184);
+    func_0016EB08(0x185);
+    if (UnknownB5C) {
+        func_0016F018(func_0016F348(0), 0);
+        UnknownB5C = 0;
+    }
+    int level = D_002C4A00;
+    if (level == 0) {
+        int buttons = func_001703B8(-1);
+        func_00178D10(buttons);
+        func_001786E8();
+        if (buttons & 0x880) {
+            D_002C56E8->func_001FAEA0();
+            D_002C56E8->func_00209730(0);
+            switch (D_0027A598.Roster.Mode) {
+            case 2:
+            case 4:
+                func_001EF950(reinterpret_cast<int>(D_002C56E8), 1);
+                break;
+            case 3:
+            case 5:
+                func_001EF950(reinterpret_cast<int>(D_002C56E8), 2);
+                break;
+            case 1:
+                func_001EF950(reinterpret_cast<int>(D_002C56E8), 3);
+                break;
+            case 6:
+                func_001EF950(reinterpret_cast<int>(D_002C56E8), 4);
+                break;
+            }
+            UnknownB58 = D_002C4A00;
+            tAIUnknownRoster* roster = D_0027A598.getRoster();
+            if (roster->Mode == 6) {
+                D_0027A598.Roster.Track = 0xA;
+                D_0027A598.Roster.NumPlayers = 1;
+                D_0027A598.func_001543F0();
+                D_002C56E8->func_001F87C8();
+                D_002C56E8->func_001FD340();
+                func_001707A8(8, -1);
+                UnknownB58 = D_002C4A00;
+                func_001783C8(this, 0);
+                UnknownB54 = 1;
+                UnknownB50->Unknown4F4 = 1;
+                return 4;
+            }
+            func_0016EB08(D_002837B0[roster->Mode]);
+            if (roster->Mode != 2) {
+                func_001783C8(this, 2);
+                func_0016EEC0(func_0016F348(0), 0);
+                if (UnknownB30) {
+                    UnknownB30 = 0;
+                    Unknown8 = D_002852F8.Unknown6DC / 60.0f - Unknown0 - 0.25f;
+                }
+            } else {
+                func_001783C8(this, 1);
+            }
+            cFE3DScreen* screen = UnknownB50->UnknownScreen488;
+            UnknownB50->Unknown4EC = 3;
+            screen->UnknownB48 = func_00165B00();
+            func_00178458();
+            UnknownB28 = reinterpret_cast<int>(D_002838A0);
+            UnknownB2C = reinterpret_cast<int>(D_00283AB8);
+            return 0;
+        } else if (buttons & 0x120) {
+            D_002C56E8->func_001FAEA0();
+            UnknownB58 = D_002C4A00;
+            D_002C4A00 = 0;
+            return 3;
+        } else if (buttons & 0x10) {
+            D_002C56E8->func_001FAEA0();
+            func_001707A8(7, -1);
+            UnknownB50->Unknown4F4 = 1;
+            return 4;
+        }
+        return 0;
+    } else if (level == 1) {
+        int buttons = func_001703B8(-1);
+        func_00178BD0(buttons);
+        func_001786E8();
+        if (buttons & 0x880) {
+            D_002C56E8->func_001FAEA0();
+            D_002C56E8->func_00209730(0);
+            tAIUnknownRoster* roster = D_0027A598.getRoster();
+            func_001EF940(reinterpret_cast<int>(D_002C56E8), roster->Unknown28C + 1);
+            UnknownB58 = D_002C4A00;
+            func_001783C8(this, 2);
+            func_0016EEC0(func_0016F348(0), 0);
+            cFE3DScreen* screen = UnknownB50->UnknownScreen488;
+            UnknownB50->Unknown4EC = 3;
+            screen->UnknownB48 = func_00165B00();
+            func_0016EB08(D_002837B0[roster->Mode]);
+            func_00178458();
+            UnknownB28 = reinterpret_cast<int>(D_002838A0);
+            UnknownB2C = reinterpret_cast<int>(D_00283AB8);
+            if (UnknownB30) {
+                UnknownB30 = 0;
+                Unknown8 = D_002852F8.Unknown6DC / 60.0f - Unknown0 - 0.25f;
+            }
+            return 0;
+        } else if (buttons & 0x120) {
+            D_002C56E8->func_001FAEA0();
+            UnknownB58 = D_002C4A00;
+            func_001783C8(this, 0);
+            func_00178458();
+            return 0;
+        } else if (buttons & 0x10) {
+            D_002C56E8->func_001FAEA0();
+            func_001707A8(7, -1);
+            UnknownB50->Unknown4F4 = level;
+            return 4;
+        }
+        return 0;
+    }
+    cFE3DScreen::func_0016DC60();
+    int course = 0;
+    int buttons = func_001703D0(-1);
+    switch (func_0016F348(0)) {
+    case 0x195:
+        course = 0;
+        break;
+    case 0x193:
+        course = 5;
+        break;
+    case 0x190:
+        course = 1;
+        break;
+    case 0x18D:
+        course = 8;
+        break;
+    case 0x191:
+        course = 4;
+        break;
+    case 0x18C:
+        course = 3;
+        break;
+    case 0x18E:
+        course = 6;
+        break;
+    case 0x18B:
+        course = 9;
+        break;
+    }
+    switch (D_0027A598.func_00154948(course)) {
+    case 0:
+        func_0016EAE0(0x183);
+        break;
+    case 1:
+        func_0016EAE0(0x184);
+        break;
+    case 2:
+        func_0016EAE0(0x185);
+        break;
+    }
+    if (buttons & 0x880) {
+        for (unsigned int i = 0; i < 8; i++) {
+            if (func_0016F348(0) == D_00283860[i].Id) {
+                if (D_0027A598.func_00154610(D_00283860[i].Course)) {
+                    D_002C56E8->func_001FAEA0();
+                    func_00170480(UnknownB50->Unknown46C);
+                    if (course == 0xA) {
+                        D_0027A598.Roster.Mode = 6;
+                    }
+                    D_0027A598.Roster.Track = course;
+                    if (D_0027B810.Mode == 1) {
+                        D_0027A598.Roster.NumPlayers = UnknownB50->Unknown470 ? 2 : 1;
+                    } else {
+                        D_0027A598.Roster.NumPlayers = D_0027A598.Unknown0768;
+                    }
+                    D_0027A598.func_001543F0();
+                    D_002C56E8->func_001F87C8();
+                    D_002C56E8->func_001FD340();
+                    func_001707A8(8, -1);
+                    UnknownB58 = D_002C4A00;
+                    func_001783C8(this, 0);
+                    UnknownB54 = 1;
+                    return 4;
+                }
+                D_002C56E8->func_001FAFA8();
+            }
+        }
+        return 0;
+    } else if (buttons & 0x120) {
+        D_002C56E8->func_001FAEA0();
+        UnknownB58 = D_002C4A00;
+        if (D_002C4A00 == 0) {
+            func_001783C8(this, 0);
+            func_0016EEC0(func_0016F348(0), 0);
+            return 3;
+        }
+        cFE3DScreen* screen = UnknownB50->UnknownScreen488;
+        UnknownB50->Unknown4EC = 3;
+        screen->UnknownB48 = func_00165B00();
+        func_0016F018(func_0016F348(0), 0);
+        UnknownB34 = 0;
+        UnknownB30 = 1;
+        UnknownB5C = 1;
+        if (D_0027A598.Roster.Mode != 2) {
+            func_001783C8(this, 0);
+        } else {
+            func_001783C8(this, 1);
+        }
+        func_00178458();
+        return 0;
+    } else if (buttons & 0x10) {
+        D_002C56E8->func_001FAEA0();
+        func_001707A8(7, -1);
+        UnknownB50->Unknown4F4 = 1;
+        return 4;
+    }
+    return 0;
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00177900", func_00179618__22cFE3DTrackSelectScreen);
 #ifdef SKIP_ASM

@@ -799,9 +799,24 @@ public:
 class cFE3DTrackSelectScreen : public cFE3DScreen {
 public:
     /* 0xB50 */ tFE3DModule* UnknownB50;
-    /* 0xB54 */ char UnknownB54[0x24];
+    /* 0xB54 */ int UnknownB54; // set once the choice is made
+    /* 0xB58 */ int UnknownB58; // the menu level before
+    /* 0xB5C */ int UnknownB5C;
+    /* 0xB60 */ char UnknownB60[4];
+    /* 0xB64 */ int UnknownB64;
+    /* 0xB68 */ int UnknownB68; // the cursor in the list
+    /* 0xB6C */ int UnknownB6C; // its length
+    /* 0xB70 */ int* UnknownB70; // the list
+    /* 0xB74 */ char UnknownB74[4];
     /* 0xB78 */ cFE3DWidget* UnknownB78[4];
     virtual void func_00170AA0();
+    virtual void func_00170A90();
+    virtual int func_0016DC60();
+    void func_00178190();
+    void func_00178458();
+    void func_001786E8();
+    int func_00178BD0(int buttons);
+    int func_00178D10(int buttons);
     virtual ~cFE3DTrackSelectScreen();
     void func_00179618();
     void func_001787F0();
