@@ -15,6 +15,9 @@ class cBxReplayFrame;
 
 // Four floats a script gives: alpha, then red, green and blue (unnamed).
 struct tUnknown1FA108 {
+    tUnknown1FA108() {}
+    tUnknown1FA108(float a, float b, float c, float d) : Unknown00(a), Unknown04(b), Unknown08(c), Unknown0C(d) {}
+
     /* 0x00 */ float Unknown00;
     /* 0x04 */ float Unknown04;
     /* 0x08 */ float Unknown08;
@@ -38,6 +41,8 @@ inline tAIUnknownRef80* getSegment(cAIUnknownRefMan* man, int* ref) { return fun
 // members are what is written to the replay. Size 0x18 (0x14 in Tricky, which has no Unknown10).
 class cUnknown2514C0 {
 public:
+    cUnknown2514C0() { Segment = 0; }
+    ~cUnknown2514C0();
     void func_00218840(int index);
     tAIUnknownRef80* func_00218898(); // the spline's first segment
     tAIUnknownRef80* func_002188D8(float distance);
@@ -46,6 +51,7 @@ public:
     int func_00218AD0(); // is its box in view?
     void func_00218B58(const tUnknown1FA108* colour); // draws the path
     float func_00218D68(); // the length of the whole path
+    float getLength() const { return Length; }
     void func_00218E00(cBxReplayFrame* data);
     void func_00218E78(cBxReplayFrame* data);
 
