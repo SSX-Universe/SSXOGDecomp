@@ -63,6 +63,7 @@ public:
     void func_001112F8(float value);
     void func_00111360(float value);
     void func_00111500();
+    int func_00111670(int hold, int trick); // the grab trick held on the pad
     void func_00111AF8(int first, int second);
     void func_00111C18();
     void func_00111D30();

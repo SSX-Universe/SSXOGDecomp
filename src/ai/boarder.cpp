@@ -106,7 +106,7 @@ struct tBoarderPlayer {
     /* 0x18 */ float Unknown18;
 };
 void func_0018AC08(const char* format, ...);
-void func_0014CD18(int player, int anim, int arg, int layer);
+int func_0014CD18(int player, int anim, int arg, int layer);
 struct tUnknown1EE3E8 {
     void func_001EE6C0(char* name);
     void func_001EE430();

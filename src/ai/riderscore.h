@@ -125,6 +125,9 @@ public:
     void func_00136BA8();
     void func_00136FC0(float speed);
     void func_00137AD8();
+    void func_001370C8(int clip);
+    void func_001371F0(int clip);
+    void func_001372C8(int clip);
     float func_00136C30();
     int func_00136A70();
     int func_00136AF0();

@@ -358,11 +358,11 @@ void cAIUnknown5820::func_00137050(int angle)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001367F8", func_001370C8);
+INCLUDE_ASM("_Unknown/tu_001367F8", func_001370C8__14cAIUnknown5820i);
 
-INCLUDE_ASM("_Unknown/tu_001367F8", func_001371F0);
+INCLUDE_ASM("_Unknown/tu_001367F8", func_001371F0__14cAIUnknown5820i);
 
-INCLUDE_ASM("_Unknown/tu_001367F8", func_001372C8);
+INCLUDE_ASM("_Unknown/tu_001367F8", func_001372C8__14cAIUnknown5820i);
 
 INCLUDE_ASM("_Unknown/tu_001367F8", func_001374F0__14cAIUnknown5820i);
 #ifdef SKIP_ASM

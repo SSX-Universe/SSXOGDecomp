@@ -10,6 +10,7 @@
 #include "intersect/worldboarder.h"
 #include "ai/computer.h"
 #include "bxassert.h"
+#include "ai/riderscore.h"
 #include "ui/overlaycolours.h"
 
 class cUnknown148998 {
@@ -30,6 +31,14 @@ struct tRiderSpin {
     float Unknown2C;
     float Unknown30;
 };
+static inline bool isClipType(int clip, int type) { return D_002AC2C0[clip].Unknown04 == type; }
+// The byte of a rider's roster entry that sets how fast a grab is played.
+struct tRiderTrickView {
+    char Unknown00[0x14];
+    unsigned char Unknown14;
+};
+void func_00150C60(cUnknown151980* player);
+extern "C" int func_00151070(cUnknown151980* player, int kind);
 // An entry of the trick list the scoring state holds (0x8370 + 0x100).
 struct tRiderTrick {
     int Kind;
@@ -182,7 +191,168 @@ void cBoarder::func_00111500()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001110F0", func_00111670);
+INCLUDE_ASM("_Unknown/tu_001110F0", func_00111670__8cBoarderii);
+#ifdef SKIP_ASM
+// 97% (4 bytes short): one register and the last return's branch are laid out differently
+// Runs the grab trick held on the pad: starts its clip, holds it, lets it go and scores it. Returns whether the clip
+// of a trick is still playing.
+int cBoarder::func_00111670(int hold, int trick)
+{
+    if (Unknown1E8 == 3) {
+        if (!(0.0f < Unknown150.Vector.Z)) {
+            return 0;
+        }
+        Unknown1E8 = 0;
+    }
+    cUnknown151980* player;
+    if (Unknown1E4 != 0x1A) {
+        if (reinterpret_cast<cUnknown151980*>(Unknown6CF4)->func_00150EE0()) {
+            if (Unknown1EC == 0) {
+                getScoring()->func_001370C8(reinterpret_cast<cUnknown151980*>(Unknown6CF4)->Unknown08);
+            }
+            Unknown1EC++;
+            D_002C56E8->func_00200A18(this);
+        }
+        if (hold && Unknown1E8 == 0 && !reinterpret_cast<cUnknown151980*>(Unknown6CF4)->func_00150EE0()) {
+            Unknown1E8 = 2;
+            return 1;
+        }
+        if (hold == (Unknown1E8 != 0)) {
+            if (Unknown1E4 == trick) {
+                return 1;
+            }
+        }
+        if (Unknown1E4 != trick || Unknown1E8 != 0) {
+            D_002C56E8->func_00200A20(this);
+            player = reinterpret_cast<cUnknown151980*>(Unknown6CF4);
+            if (isClipType(player->Unknown08, 0x10)) {
+                player->func_00111F90(0x10);
+            } else {
+                if (!player->func_00150EE0()) {
+                    if (func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x52, 0, 5) == 0x1A6) {
+                        getScoring()->func_001370C8(reinterpret_cast<cUnknown151980*>(Unknown6CF4)->Unknown08);
+                    }
+                }
+                reinterpret_cast<cUnknown151980*>(Unknown6CF4)->func_00111F90(0xF);
+            }
+            Unknown1E8 = 0;
+            Unknown1E4 = 0x1A;
+            Unknown1EC = 0;
+        } else {
+            player = reinterpret_cast<cUnknown151980*>(Unknown6CF4);
+            if (isClipType(player->Unknown08, 0xF) && player->func_00150EE0()) {
+                func_00150C60(reinterpret_cast<cUnknown151980*>(Unknown6CF4));
+                getScoring()->func_001371F0(reinterpret_cast<cUnknown151980*>(Unknown6CF4)->Unknown08);
+                Unknown1E8 = 1;
+            }
+        }
+    } else if (trick != 0x1A) {
+        player = reinterpret_cast<cUnknown151980*>(Unknown6CF4);
+        if (!isClipType(player->Unknown08, 0x10)) {
+            player->Unknown10Rate = reinterpret_cast<const tRiderTrickView*>(Unknown464)->Unknown14 * 0.80578339f *
+                                        0.003921569f +
+                                    0.78212035f;
+            int anim = 0x1A6;
+            switch (trick) {
+            case 0:
+                anim = func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0xB8, 0, 5);
+                break;
+            case 1:
+                anim = func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0xB9, 0, 5);
+                break;
+            case 2:
+                anim = func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0xBA, 0, 5);
+                break;
+            case 3:
+                anim = func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0xBB, 0, 5);
+                break;
+            case 4:
+                anim = func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0xD1, 0, 5);
+                break;
+            case 5:
+                anim = func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0xBC, 0, 5);
+                break;
+            case 6:
+                anim = func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0xBD, 0, 5);
+                break;
+            case 7:
+                anim = func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0xBE, 0, 5);
+                break;
+            case 8:
+                anim = func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0xBF, 0, 5);
+                break;
+            case 9:
+                anim = func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0xC0, 0, 5);
+                break;
+            case 10:
+                anim = func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0xC1, 0, 5);
+                break;
+            case 11:
+                anim = func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0xC2, 0, 5);
+                break;
+            case 12:
+                anim = func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0xC3, 0, 5);
+                break;
+            case 13:
+                anim = func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0xC4, 0, 5);
+                break;
+            case 14:
+                anim = func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0xC5, 0, 5);
+                break;
+            case 15:
+                anim = func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0xC6, 0, 5);
+                break;
+            case 16:
+                anim = func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0xC7, 0, 5);
+                break;
+            case 17:
+                anim = func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0xC8, 0, 5);
+                break;
+            case 18:
+                anim = func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0xC9, 0, 5);
+                break;
+            case 19:
+                anim = func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0xCA, 0, 5);
+                break;
+            case 20:
+                anim = func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0xCB, 0, 5);
+                break;
+            case 21:
+                anim = func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0xCE, 0, 5);
+                break;
+            case 22:
+                anim = func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0xCC, 0, 5);
+                break;
+            case 23:
+                anim = func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0xCD, 0, 5);
+                break;
+            case 24:
+                anim = func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0xCF, 0, 5);
+                break;
+            case 25:
+                anim = func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0xD0, 0, 5);
+                break;
+            }
+            reinterpret_cast<cUnknown151980*>(Unknown6CF4)->Unknown10Rate = 1.0f;
+            if (anim != 0x1A6) {
+                Unknown1E4 = trick;
+                Unknown1EC = 0;
+                Unknown1E8 = 0;
+                return 1;
+            }
+        }
+    }
+    player = reinterpret_cast<cUnknown151980*>(Unknown6CF4);
+    int type = D_002AC2C0[player->Unknown08].Unknown04;
+    if (type == 0xF || type == 0x10) {
+        if (func_00151070(player, 7)) {
+            getScoring()->func_001372C8(reinterpret_cast<cUnknown151980*>(Unknown6CF4)->Unknown08);
+        }
+        return 1;
+    }
+    return 0;
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001110F0", func_00111AF8__8cBoarderii);
 #ifdef SKIP_ASM
