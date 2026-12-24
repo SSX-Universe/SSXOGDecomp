@@ -3541,6 +3541,7 @@ func_001E1448__FP14cUnknown295E90RC8t4VectorRC8t2VectorT2T2RC5tARGB = 0x001E1448
 func_001E1458__FPv = 0x001E1458; // type:func tricky
 __21cReplayControlOverlay = 0x001E14C0; // type:func
 _$_21cReplayControlOverlay = 0x001E15A8; //type:func
+func_001B7188__21cReplayControlOverlay = 0x001E15C0; // type:func
 func_001B7180__21cReplayControlOverlayi = 0x001E2420; // type:func
 func_001E2570__21cReplayControlOverlay = 0x001E2570; //type:func
 func_001E25B0__21cReplayControlOverlay = 0x001E25B0; //type:func

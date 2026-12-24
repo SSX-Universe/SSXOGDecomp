@@ -95,12 +95,25 @@ int func_0023B924(const void* data, int size);
 }
 void func_00188F68(cGame* game);
 void func_0015F700(int a, int b);
+int func_0015F828();
+void func_0015FD58(int a, float b);
+void func_0015F7F0(int a);
+// Views of a slot and of the frame it starts in (descriptive names).
+struct tUnknownSlotFrame {
+    char Unknown00[0x38];
+    int Tick;
+};
+struct tUnknownSlot {
+    tUnknownSlotFrame* Frame;
+    int Length;
+};
 // Descriptive name: the pad of a player (cPlayer's input at 0x8A0 starts with it).
 // Views of the AI manager's players (ai/aimanager.h's cAI, which can't be included here) and of the replay.
 struct tAIPlayersView {
     char Unknown00[0x80];
     int NumPlayers;
-    char Unknown84[0xC];
+    char Unknown84[8];
+    int Unknown8C;
     const void* Players[4];
 };
 static inline void setViewIfLive(cReplay* replay, int view) // descriptive name (inferred)
@@ -155,7 +168,404 @@ cReplayControlOverlay::~cReplayControlOverlay()
 }
 #endif
 
-INCLUDE_ASM("ui/replayoverlay", func_001E15C0);
+INCLUDE_ASM("ui/replayoverlay", func_001B7188__21cReplayControlOverlay);
+#ifdef SKIP_ASM
+// 99.9%: two registers swapped in the second frame step's end-of-playback test.
+// The update: the message's fade, the panel's buttons, and what the replay is told to do.
+void cReplayControlOverlay::func_001B7188()
+{
+    if (!D_002C5128) {
+        return;
+    }
+    func_001E25B0();
+    if (Unknown408 > 0.0f) {
+        if (Unknown40C > 0) {
+            Unknown40C--;
+        } else {
+            Unknown408 -= 0.016f;
+            if (Unknown408 < 0.0f) {
+                Unknown408 = 0.0f;
+            }
+        }
+    }
+    if (Unknown404) {
+        if (Unknown404 < 0) {
+            Unknown404 += 5;
+            if (Unknown404 > 0) {
+                Unknown404 = 0;
+            }
+        } else {
+            Unknown404 -= 5;
+            if (Unknown404 < 0) {
+                Unknown404 = 0;
+            }
+        }
+    }
+    if (Unknown42C) {
+        return;
+    }
+    Unknown400++;
+    if (Unknown400 > 60) {
+        Unknown400 = 0;
+    }
+    if (D_002852F8.getGame()->Unknown40->isPlaybackStart()) {
+        return;
+    }
+    if (D_002852F8.getGame()->Unknown40->isPlaybackInput()) {
+        Unknown430 = 0;
+    }
+    if (D_002852F8.getGame()->Unknown40->isInstantPlayback()) {
+        return;
+    }
+    int command = 0;
+    int pressed = reinterpret_cast<tUnknownPad*>(D_002C5128)->Now & ~reinterpret_cast<tUnknownPad*>(D_002C5128)->Held;
+    int held = reinterpret_cast<tUnknownPad*>(D_002C5128)->Now;
+    int repeat = Unknown420;
+    Unknown420 = 0;
+    if (Unknown424) {
+        pressed &= Unknown424 | 0x1E00200;
+        held &= Unknown424 | 0x1E00200;
+    }
+    if (!(held & Unknown424)) {
+        repeat = 0;
+    }
+    Unknown424 = 0;
+    if (pressed & 1) {
+        if (Target < Unknown41C) {
+            D_002C56E8->func_001FC2C0();
+            Moving = 1;
+            Target++;
+        }
+    } else if (pressed & 2) {
+        if (Target > 0) {
+            D_002C56E8->func_001FC2C0();
+            Moving = 1;
+            Target--;
+        }
+    }
+    int frameStep = held & 0x200;
+    if (frameStep) {
+        if (pressed & 0x1000) {
+            D_002C56E8->func_00209730(0);
+            D_002852F8.getGame()->Unknown40->func_00195F20(0);
+            if (D_002852F8.getGame()->Unknown40->isPlaybackInput()) {
+                if (D_002852F8.getGame()->Unknown40->Unknown2C) {
+                    func_001A9498();
+                    command = 1;
+                }
+            } else {
+                func_001A9498();
+                command = 7;
+            }
+        } else if (pressed & 0x2000) {
+            D_002C56E8->func_00209730(0);
+            D_002852F8.getGame()->Unknown40->func_00195F20(0);
+            if (D_002852F8.getGame()->Unknown40->isPlaybackInput()) {
+                if (!D_002852F8.getGame()->Unknown40->isEndOfPlayback() &&
+                    D_002852F8.getGame()->Unknown40->Unknown2C != D_002852F8.getGame()->Unknown40->Unknown24) {
+                    func_001A9498();
+                    command = 2;
+                }
+            } else {
+                func_001A9498();
+                command = 7;
+            }
+        }
+    }
+    if (held & 0x200000) {
+        if (func_0015F828() == 8) {
+            if (frameStep) {
+                func_0015FD58(6, 1.0f);
+            } else {
+                func_0015FD58(2, 1.0f);
+            }
+        }
+    } else if (held & 0x400000) {
+        if (func_0015F828() == 8) {
+            if (frameStep) {
+                func_0015FD58(7, 1.0f);
+            } else {
+                func_0015FD58(3, 1.0f);
+            }
+        }
+    } else if (held & 0x1000000) {
+        if (func_0015F828() == 8) {
+            if (frameStep) {
+                func_0015FD58(8, 1.0f);
+            } else {
+                func_0015FD58(0, 1.0f);
+            }
+        }
+    } else if (held & 0x800000) {
+        if (func_0015F828() == 8) {
+            if (frameStep) {
+                func_0015FD58(9, 1.0f);
+            } else {
+                func_0015FD58(1, 1.0f);
+            }
+        }
+    }
+    if (!(held & 0x1E00200) || (pressed & 0x400) || (held & 0x400)) {
+        if ((pressed & 0x1000) || (held & 0x1000)) {
+            Unknown424 = 0x1000;
+            if (repeat && repeat < 15) {
+                Unknown420 = ++repeat;
+            } else {
+                repeat = 0;
+            }
+            if (!repeat) {
+                if (D_002852F8.getGame()->Unknown40->isPlaybackInput()) {
+                    if (D_002852F8.getGame()->Unknown40->Unknown2C) {
+                        D_002C56E8->func_00209730(0);
+                        if (pressed & 0x1000) {
+                            func_001A9498();
+                        }
+                        command = 3;
+                        Unknown420 = 1;
+                    }
+                } else {
+                    func_001A9498();
+                    command = 7;
+                    Unknown424 = 0;
+                }
+            }
+        } else if ((pressed & 0x2000) || (held & 0x2000)) {
+            Unknown424 = 0x2000;
+            if (repeat && repeat < 15) {
+                Unknown420 = ++repeat;
+            } else {
+                repeat = 0;
+            }
+            if (!repeat) {
+                if (D_002852F8.getGame()->Unknown40->isPlaybackInput()) {
+                    if (D_002852F8.getGame()->Unknown40->Unknown2C != D_002852F8.getGame()->Unknown40->Unknown24) {
+                        D_002C56E8->func_00209730(0);
+                        if (pressed & 0x2000) {
+                            func_001A9498();
+                        }
+                        command = 4;
+                        Unknown420 = 1;
+                    }
+                } else {
+                    func_001A9498();
+                    command = 7;
+                    Unknown424 = 0;
+                }
+            }
+        } else if ((pressed & 0x400) || (held & 0x400)) {
+            if (Unknown438 && !D_002852F8.getGame()->Unknown40->isEndOfPlayback()) {
+                if (!repeat || repeat >= 15) {
+                    if (pressed & 0x400) {
+                        func_001A9498();
+                    }
+                    command = 5;
+                }
+                Unknown424 = 0x400;
+                Unknown420 = ++repeat;
+            }
+        } else if (pressed & 0x20) {
+            if (Unknown438) {
+                D_002852F8.getGame()->Unknown40->func_00195F20(0);
+                if (D_002852F8.getGame()->Unknown40->isPlaybackInput()) {
+                    if (!D_002852F8.getGame()->Unknown40->Unknown2C) {
+                        func_001A9498();
+                        func_001E3C60(0xE1);
+                    } else if (D_002852F8.getGame()->Unknown40->func_00195238(D_002852F8.getGame()->Unknown40->Unknown2C)) {
+                        func_001A9498();
+                        func_001E3C60(0xCA);
+                    }
+                } else {
+                    func_001A9498();
+                    command = 7;
+                }
+            }
+        } else if (pressed & 0x10) {
+            if (Unknown438) {
+                D_002852F8.getGame()->Unknown40->func_00195F20(0);
+                if (D_002852F8.getGame()->Unknown40->isPlaybackInput()) {
+                    if (D_002852F8.getGame()->Unknown40->func_001968C0()) {
+                        func_001A9498();
+                        func_001E3C60(0xCB);
+                    }
+                } else {
+                    func_001A9498();
+                    command = 7;
+                }
+            }
+        } else if (pressed & 0x40) {
+            if (Unknown438) {
+                D_002852F8.getGame()->Unknown40->func_00195F20(0);
+                if (D_002852F8.getGame()->Unknown40->isPlaybackInput()) {
+                    if (!D_002852F8.getGame()->Unknown40->isEndOfPlayback()) {
+                        int result = D_002852F8.getGame()->Unknown40->func_00196500();
+                        if (result == 1) {
+                            func_001A9498();
+                            Unknown430 = result;
+                            Unknown3FC = D_002852F8.getGame()->Unknown40->Unknown2C;
+                            command = 8;
+                        } else if (!D_002852F8.getGame()->Unknown40->func_00196500()) {
+                            func_001A9498();
+                            func_001E3C60(0xCC);
+                        }
+                    }
+                } else {
+                    func_001A9498();
+                    command = 7;
+                }
+            }
+        } else if (pressed & 0x800) {
+            if (D_002852F8.getGame()->Unknown40->isPlaybackInput()) {
+                if (!D_002852F8.getGame()->Unknown40->isEndOfPlayback()) {
+                    func_001A9498();
+                    D_002852F8.getGame()->Unknown40->func_00195F20(0);
+                    command = 6;
+                }
+            } else {
+                func_001A9498();
+                D_002852F8.getGame()->Unknown40->func_00195F20(0);
+                command = 7;
+            }
+        } else if (pressed & 0x80) {
+            // nothing
+        } else if (pressed & 0x100) {
+            func_001A9498();
+            D_002C56E8->func_001FC4C0();
+            func_0015F7F0(1);
+            if (!Unknown438 && func_0015F828() == 8) {
+                func_0015F7F0(1);
+            }
+            D_002852F8.getGame()->Unknown40->func_001951E0(D_002852F8.getGame()->Unknown40->Unknown2C);
+        } else if (pressed & 0xC) {
+            if (reinterpret_cast<tAIPlayersView*>(D_002852F8.getGame()->Unknown1C)->Unknown8C >= 2) {
+                func_001A9498();
+                D_002852F8.getGame()->Unknown40->func_00195188();
+                if (pressed & 4) {
+                    func_0015FD58(4, 1.0f);
+                } else {
+                    func_0015FD58(5, 1.0f);
+                }
+                D_002852F8.getGame()->Unknown40->func_001951E0(D_002852F8.getGame()->Unknown40->Unknown2C);
+            }
+        } else if (pressed & 0x100000) {
+            if (Unknown438) {
+                if (D_002852F8.getGame()->Unknown40->isPlaybackInput()) {
+                    reinterpret_cast<cUnknown18A0E0*>(Unknown3A8)->func_0018A0E0();
+                    for (int i = 0; i < Unknown118.SlotCount; i++) {
+                        slots()->func_0019A558(Unknown118.Slots[i]);
+                    }
+                    if (slots()->count() > 0) {
+                        if (slots()->func_0019A4B8(D_002852F8.getGame()->Unknown40->Unknown2C)) {
+                            func_001A9498();
+                            slots()->func_0019A4B8(D_002852F8.getGame()->Unknown40->Unknown2C);
+                            D_002852F8.getGame()->Unknown40->func_00195F20(slots());
+                            command = 10;
+                        }
+                    } else {
+                        D_002852F8.getGame()->Unknown40->func_00195F20(0);
+                    }
+                } else {
+                    func_001A9498();
+                    D_002852F8.getGame()->Unknown40->func_00195F20(0);
+                    command = 7;
+                }
+            }
+        } else if (pressed & 0x80000) {
+            if (Unknown438) {
+                if (D_002852F8.getGame()->Unknown40->isPlaybackInput()) {
+                    reinterpret_cast<cUnknown18A0E0*>(Unknown3A8)->func_0018A0E0();
+                    for (int i = 0; i < Unknown118.SlotCount; i++) {
+                        slots()->func_0019A558(Unknown118.Slots[i]);
+                    }
+                    if (slots()->count() > 0) {
+                        if (slots()->func_0019A468(D_002852F8.getGame()->Unknown40->Unknown2C)) {
+                            func_001A9498();
+                            D_002852F8.getGame()->Unknown40->func_00195F20(slots());
+                            command = 9;
+                        }
+                    } else {
+                        D_002852F8.getGame()->Unknown40->func_00195F20(0);
+                    }
+                } else {
+                    func_001A9498();
+                    D_002852F8.getGame()->Unknown40->func_00195F20(0);
+                    command = 7;
+                }
+            }
+        } else if (pressed & 0x20000) {
+            if (Unknown438) {
+                if (D_002852F8.getGame()->Unknown40->isPlaybackInput()) {
+                    reinterpret_cast<cUnknown18A0E0*>(Unknown3A8)->func_0018A0E0();
+                    for (int i = 0; i < Unknown118.SlotCount; i++) {
+                        cUnknown193A78* slot = Unknown118.Slots[i];
+                        int end = reinterpret_cast<tUnknownSlot*>(slot)->Frame->Tick + reinterpret_cast<tUnknownSlot*>(slot)->Length;
+                        if (end >= static_cast<int>(D_002852F8.getGame()->Unknown40->Unknown2C)) {
+                            slots()->func_0019A558(slot);
+                        }
+                    }
+                    if (slots()->count() > 0) {
+                        func_001A9498();
+                        slots()->func_0019A580(0);
+                        D_002852F8.getGame()->Unknown40->func_00195F20(slots());
+                        command = 6;
+                    }
+                } else {
+                    func_001A9498();
+                    D_002852F8.getGame()->Unknown40->func_00195F20(0);
+                    command = 7;
+                }
+            }
+        } else if (pressed & 0x40000) {
+            if (Unknown438 && slots()->count() > 0) {
+                D_002852F8.getGame()->Unknown40->func_00195F20(0);
+                if (!D_002852F8.getGame()->Unknown40->isPlaybackInput()) {
+                    func_001A9498();
+                    command = 7;
+                }
+            }
+        } else if (pressed & 0x8000) {
+            if (Unknown438) {
+                if (D_002852F8.getGame()->Unknown40->isPlaybackInput()) {
+                    if (D_002852F8.getGame()->Unknown40->func_00195200()) {
+                        if (D_002852F8.getGame()->Unknown40->func_001951A8(D_002852F8.getGame()->Unknown40->Unknown2C)) {
+                            func_001A9498();
+                            func_001E3C60(0xCE);
+                        }
+                    } else {
+                        func_001A9498();
+                        func_001E3C60(0xCD);
+                    }
+                } else {
+                    command = 7;
+                }
+            }
+        }
+    }
+    if ((held & 0x1E00000) && Unknown438 && func_0015F828() == 8) {
+        D_002852F8.getGame()->Unknown40->func_001951E0(D_002852F8.getGame()->Unknown40->Unknown2C);
+    }
+    if (command == 0) {
+        if (D_002852F8.getGame()->Unknown40->isPlaybackInput()) {
+            D_002C56E8->PauseAudio();
+        }
+    } else if (command == 6) {
+        D_002C56E8->ResumeAudio();
+    } else {
+        D_002C56E8->PauseAudio();
+    }
+    if (command) {
+        D_002852F8.getGame()->Unknown40->Unknown20 = command;
+    }
+    D_002852F8.getGame()->Unknown40->func_00196198(&Unknown118);
+    int length = Unknown118.Unknown04;
+    if (length > 0 && length < 1800) {
+        Unknown3F0 = length;
+        Unknown3F8 = 1;
+    } else {
+        Unknown3F0 = 1800;
+        Unknown3F8 = Unknown3F0 / 10;
+    }
+}
+#endif
 
 INCLUDE_ASM("ui/replayoverlay", func_001B7180__21cReplayControlOverlayi);
 #ifdef SKIP_ASM
@@ -172,7 +582,7 @@ void cReplayControlOverlay::func_001B7180(int arg)
     }
     setViewIfLive(D_002852F8.getGame()->Unknown40, Unknown414);
     Unknown414 = D_002852F8.getGame()->Unknown40->Unknown1C;
-    D_002852F8.getGame()->Unknown40->func_00196198(reinterpret_cast<cUnknown1956B0*>(Unknown0FC + 0x1C));
+    D_002852F8.getGame()->Unknown40->func_00196198(&Unknown118);
     D_002852F8.getGame()->Unknown40->Unknown20 = 1;
     if (Unknown438) {
         UnknownF4 = 360.0f;
