@@ -296,7 +296,7 @@ public:
     void func_00156B88(int rider);
     void func_00156DA8();
     void func_00156DE8();
-    void func_00156E18();
+    void* func_00156E18();
     void func_00156E40();
     void func_00156FE0();
     void func_001571E8();

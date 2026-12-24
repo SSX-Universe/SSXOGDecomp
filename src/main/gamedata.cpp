@@ -330,7 +330,15 @@ void tAIUnknownTable::func_00152440()
 
 INCLUDE_ASM("main/gamedata", func_00152CA8__15tAIUnknownTable);
 #ifdef SKIP_ASM
-// 66.5%: the mode test and the two search loops are laid out differently
+// 68.80%: the two search loops are laid out differently
+static inline int rankLevel(int rank)
+{
+    if (rank < 6) {
+        return rank < 3 ? 4 : 2;
+    }
+    return 1;
+}
+
 const unsigned short* tAIUnknownTable::func_00152CA8()
 {
     int group;
@@ -345,16 +353,12 @@ const unsigned short* tAIUnknownTable::func_00152CA8()
     for (int i = 0; i < 4; i++) {
         if (Slots[i].Index >= 0) {
             int rank = func_00155290(Slots[i].Index);
-            if (rank < 6) {
-                level = rank < 3 ? 4 : 2;
-            } else {
-                level = 1;
-            }
+            level = rankLevel(rank);
             break;
         }
     }
     for (;;) {
-        for (int i = 0; i < 70; i++) {
+        for (int i = 0; i != 70; i++) {
             if (D_0027BFE8[i].Order == 0 && (D_0027BFE8[i].Mask & level) && (D_0027BFE8[i].Mask & group)) {
                 D_0027BFE8[i].Order = 1;
                 return D_0027BFE8[i].Text;
@@ -369,19 +373,20 @@ const unsigned short* tAIUnknownTable::func_00152CA8()
 
 INCLUDE_ASM("main/gamedata", func_00152DF8__15tAIUnknownTable);
 #ifdef SKIP_ASM
-// 57.8%: the two loops are laid out differently
+// 98.30%: register choice in the first loop only
 void tAIUnknownTable::func_00152DF8()
 {
     Unknown1648.func_001595E0();
     Unknown1670 = 2;
     if (Roster.Mode == 4 || Roster.Mode == 5) {
-        for (int i = 0; i < 4; i++) {
+        int i = 0;
+        do {
             if (Slots[i].Index >= 0 && Slots[i].Career->Unknown00 > 0) {
                 Unknown1670 = 8;
                 func_00156FE0();
                 break;
             }
-        }
+        } while (++i < 4);
     }
     for (int j = 0; j < 4; j++) {
         func_001560D8(j);
@@ -507,15 +512,20 @@ const unsigned short* tAIUnknownTable::func_00153F90(int place)
 
 INCLUDE_ASM("main/gamedata", func_00154078);
 #ifdef SKIP_ASM
-// 54.0%: retail keeps the count in $a1 and branches to the end; ours returns early
-extern "C" int func_00154078(tAIUnknownTable* table)
+// Descriptive name: 1, 2 or 3 for a heat number up to 3, 4 or 5, or beyond.
+static inline int rank(int value, int low, int high)
 {
-    int count = table->Roster.Unknown284Low;
     int result = 1;
-    if (count >= 4) {
-        result = count > 5 ? 3 : 2;
+    if (value >= low) {
+        result = value > high ? 3 : 2;
     }
     return result;
+}
+
+// 81.1%: register choice only; retail builds the result in $v0 and keeps the count in $a1
+extern "C" int func_00154078(tAIUnknownTable* table)
+{
+    return rank(table->Roster.Unknown284Low, 4, 5);
 }
 #endif
 
@@ -590,12 +600,10 @@ INCLUDE_ASM("main/gamedata", func_001543F0__15tAIUnknownTable);
 
 INCLUDE_ASM("main/gamedata", func_00154518__15tAIUnknownTable);
 #ifdef SKIP_ASM
-// 95.6%: the callee's return value changes which register holds the 6
 void tAIUnknownTable::func_00154518()
 {
     if (Roster.Mode == 4 || Roster.Mode == 5) {
-        Unknown1648.func_00159938();
-        Unknown1670 = 6;
+        Unknown1670 = Unknown1648.func_00159938();
     } else {
         if (Roster.Mode == 6) {
             Roster.Mode = 4;
@@ -723,10 +731,10 @@ bool tAIUnknownTable::func_00154920()
 
 INCLUDE_ASM("main/gamedata", func_00154948__15tAIUnknownTablei);
 #ifdef SKIP_ASM
-// 91.8%: ours repeats the `return 3` epilogue instead of branching back to the first
 int tAIUnknownTable::func_00154948(int course)
 {
     if (Slots[0].Index < 0) {
+    none:
         return 3;
     }
     if (Roster.Mode == 4) {
@@ -735,7 +743,7 @@ int tAIUnknownTable::func_00154948(int course)
     if (Roster.Mode == 5) {
         return Slots[0].Career->Unknown30[course].A;
     }
-    return 3;
+    goto none;
 }
 #endif
 
@@ -821,7 +829,7 @@ int tAIUnknownTable::func_00154C98(int player)
 
 INCLUDE_ASM("main/gamedata", func_00154CC8__15tAIUnknownTableii);
 #ifdef SKIP_ASM
-// 69.9%: the floating-point registers and the order of the loads of the two divisions differ
+// 75.35%: registers and the order of the loads around the two divisions differ
 int tAIUnknownTable::func_00154CC8(int player, int stat)
 {
     int index = func_00156B78(player);
@@ -830,10 +838,10 @@ int tAIUnknownTable::func_00154CC8(int player, int stat)
         Unknown1970[index]--;
         Unknown1990[index][stat]++;
         career->Unknown10[stat]++;
-        career->Unknown00 =
+        Slots[index].Career->Unknown00 =
             static_cast<int>(static_cast<float>(Unknown1970[index]) / static_cast<float>(Unknown1980[index]) *
                              static_cast<float>(Unknown1960[index]));
-        career->Unknown0C[stat] = static_cast<int>(static_cast<float>(Unknown1990[index][stat]) /
+        Slots[index].Career->Unknown0C[stat] = static_cast<int>(static_cast<float>(Unknown1990[index][stat]) /
                                                    static_cast<float>(Unknown19D0[index][stat]) *
                                                    D_0027C380[Slots[index].Record->Rider].Unknown18[stat]);
         return 1;
@@ -844,7 +852,7 @@ int tAIUnknownTable::func_00154CC8(int player, int stat)
 
 INCLUDE_ASM("main/gamedata", func_00154E18__15tAIUnknownTableii);
 #ifdef SKIP_ASM
-// 66.6%: as func_00154CC8
+// 66.29%: as func_00154CC8
 int tAIUnknownTable::func_00154E18(int player, int stat)
 {
     int index = func_00156B78(player);
@@ -853,10 +861,10 @@ int tAIUnknownTable::func_00154E18(int player, int stat)
         Unknown1970[index]++;
         Unknown1990[index][stat]--;
         career->Unknown10[stat]--;
-        career->Unknown00 =
+        Slots[index].Career->Unknown00 =
             static_cast<int>(static_cast<float>(Unknown1970[index]) / static_cast<float>(Unknown1980[index]) *
                              static_cast<float>(Unknown1960[index]));
-        career->Unknown0C[stat] = static_cast<int>(static_cast<float>(Unknown1990[index][stat]) /
+        Slots[index].Career->Unknown0C[stat] = static_cast<int>(static_cast<float>(Unknown1990[index][stat]) /
                                                    static_cast<float>(Unknown19D0[index][stat]) *
                                                    D_0027C380[Slots[index].Record->Rider].Unknown18[stat]);
         return 1;
@@ -867,7 +875,7 @@ int tAIUnknownTable::func_00154E18(int player, int stat)
 
 INCLUDE_ASM("main/gamedata", func_00154F60__15tAIUnknownTableiP14tAIUnknownStat);
 #ifdef SKIP_ASM
-// 99.3%: the two multiplies of the course index are emitted in the other order
+// 99.32%: the two multiplies of the course index are emitted in the other order
 void tAIUnknownTable::func_00154F60(int player, tAIUnknownStat* stat)
 {
     int index = func_00156B78(player);
@@ -881,7 +889,6 @@ void tAIUnknownTable::func_00154F60(int player, tAIUnknownStat* stat)
 
 INCLUDE_ASM("main/gamedata", func_00155010__15tAIUnknownTableiiP14tAIUnknownStat);
 #ifdef SKIP_ASM
-// 82.1%: registers and the order of the two multiplies of the course index differ
 void tAIUnknownTable::func_00155010(int player, int course, tAIUnknownStat* stat)
 {
     int index = func_00156B78(player);
@@ -949,7 +956,6 @@ const unsigned short* tAIUnknownTable::func_00155178(int player)
 
 INCLUDE_ASM("main/gamedata", func_00155290__15tAIUnknownTablei);
 #ifdef SKIP_ASM
-// 93.4%: retail branches for the last range test; ours uses a conditional move
 int tAIUnknownTable::func_00155290(int player)
 {
     int index = func_00156B78(player);
@@ -985,6 +991,7 @@ int tAIUnknownTable::func_00155290(int player)
     if (points >= 0) {
         return 9;
     }
+    ASSERT(0);
     return 0;
 }
 #endif
@@ -999,7 +1006,6 @@ char* tAIUnknownTable::func_00155370(int player)
 
 INCLUDE_ASM("main/gamedata", func_001553A8__15tAIUnknownTableiPCc);
 #ifdef SKIP_ASM
-// 93.9%: retail's loop over the leading spaces uses likely branches; ours gets short-loop nops
 char* tAIUnknownTable::func_001553A8(int player, const char* name)
 {
     ASSERT(func_0025BCF8(name) < 10);
@@ -1011,6 +1017,9 @@ char* tAIUnknownTable::func_001553A8(int player, const char* name)
     const char* from = name;
     while (*from == ' ') {
         from++;
+        if (*from == 0) {
+            return to;
+        }
     }
     if (*from == 0) {
         return to;
@@ -1320,18 +1329,18 @@ void tAIUnknownTable::func_001560D8(int player)
 
 INCLUDE_ASM("main/gamedata", func_00156150__15tAIUnknownTableP10tRiderSlotP9tBoardDefP15tRiderCourseDefP14tAIUnknownStat);
 #ifdef SKIP_ASM
-// 97.1%: floating-point register and load order differences in the loop
+// 97.10%: the load of D_002C4670 and the zero of the loop counter are swapped
 void tAIUnknownTable::func_00156150(tRiderSlot* slot, tBoardDef* board, tRiderCourseDef* course,
                                     tAIUnknownStat* stat)
 {
     int index = func_00156B78(slot->Index);
     for (int i = 0; i < 4; i++, stat++) {
-        int fromCourse = static_cast<int>(course->Unknown10[i] * 0.06f);
+        int fromCourse = static_cast<int>(course->Unknown10[i] * 0.0600000024f);
         int fromBoard = 0;
         if (board != 0) {
-            fromBoard = static_cast<int>(board->Unknown0C[i] * 0.04f);
+            fromBoard = static_cast<int>(board->Unknown0C[i] * 0.0400000028f);
         }
-        stat->Unknown00 = Unknown19D0[index][i];
+        stat->Unknown00 = Unknown1A10[index][i];
         stat->Unknown04 = slot->Career->Unknown10[i];
         stat->Unknown08 = fromBoard;
         stat->Unknown0C = fromCourse;
@@ -1382,7 +1391,7 @@ void tAIUnknownTable::func_00156268()
 
 INCLUDE_ASM("main/gamedata", func_00156358__15tAIUnknownTableP9tRiderDefP12tRiderRecord);
 #ifdef SKIP_ASM
-// 75.0%: one store is emitted two instructions early
+// 75.0%: the zero stores are placed differently (all 720 statement orders tried)
 void tAIUnknownTable::func_00156358(tRiderDef* rider, tRiderRecord* record)
 {
     record->Rider = rider->Unknown00;
@@ -1487,12 +1496,12 @@ INCLUDE_ASM("main/gamedata", func_00156990__15tAIUnknownTable);
 
 INCLUDE_ASM("main/gamedata", func_00156B18__15tAIUnknownTablei);
 #ifdef SKIP_ASM
-// 89.2%: retail copies `player` to a saved register before the call's arguments are set
 int tAIUnknownTable::func_00156B18(int player)
 {
     ASSERT(player >= 0);
     int index = func_00156B78(player);
     if (Slots[index].Unknown08 == player) {
+        ASSERT(player >= 0);
         ASSERT(static_cast<unsigned int>(Slots[index].Saved.Rider) < 8);
         return Slots[index].Saved.Rider;
     }
@@ -1573,8 +1582,8 @@ void tAIUnknownTable::func_00156DE8()
 
 INCLUDE_ASM("main/gamedata", func_00156E18__15tAIUnknownTable);
 #ifdef SKIP_ASM
-// 31.8%: retail keeps a frame and `jal`s MEM_copy; ours makes a tail jump
-void tAIUnknownTable::func_00156E18()
+// 31.80%: retail keeps a frame and `jal`s MEM_copy; ours makes a tail jump (ASSERT(0) and a pointer return type do not stop it)
+void* tAIUnknownTable::func_00156E18()
 {
     MEM_copy(&Roster, Unknown195C, 0x290);
     ASSERT(0);
@@ -1583,12 +1592,11 @@ void tAIUnknownTable::func_00156E18()
 
 INCLUDE_ASM("main/gamedata", func_00156E40__15tAIUnknownTable);
 #ifdef SKIP_ASM
-// 81.8%: register use around the replay load differs
 void tAIUnknownTable::func_00156E40()
 {
     if (Unknown195C != 0) {
         char* data = Unknown195C + 0x290;
-        D_002852F8.Unknown730->Unknown40->load(&data);
+        D_002852F8.getGame()->Unknown40->load(&data);
         func_00156DE8();
     }
 }
@@ -1611,14 +1619,19 @@ void tCoursePart::func_00156E90(int lowest, int unknown)
 
 INCLUDE_ASM("main/gamedata", func_00156F00__FP11tCoursePartiPC12tCourseEntry);
 #ifdef SKIP_ASM
-// 84.3%: the shift-down loop and the comparison are laid out differently
 tCourseEntry* func_00156F00(tCoursePart* part, int value, const tCourseEntry* source)
 {
     for (int i = 0; i < 5; i++) {
         tCourseEntry* entry = &part->Entries[i];
-        if (part->Unknown78 ? entry->Value < value : value < entry->Value) {
-            continue;
+        if (part->Unknown78) {
+            if (entry->Value < value) {
+                goto insert;
+            }
+        } else if (value < entry->Value) {
+            goto insert;
         }
+        continue;
+    insert:
         for (int j = 3; j >= i; j--) {
             part->Entries[j + 1] = part->Entries[j];
         }
