@@ -30,6 +30,7 @@ public:
     // In line in resolve__14cWipeOutMotion, which reaches the two through a pointer to this object, and the members
     // after them directly.
     float getUnknown08() const { return Unknown08; }
+    float getUnknown4C() const { return Unknown4C; }
     int getUnknown40() const { return Unknown40; }
     float getUnknown44() const { return Unknown44; } // in line in cBXAudio::func_001FF988, through a pointer too
     void func_0010E208();

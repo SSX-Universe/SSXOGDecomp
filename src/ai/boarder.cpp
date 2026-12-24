@@ -287,7 +287,7 @@ void cBoarder::func_001050F0()
     Unknown130 = 0.0f;
     Unknown100 = -1;
     Unknown450 = t3Vector(Unknown140.Vector.X, Unknown140.Vector.Y, Unknown140.Vector.Z);
-    tAIUnknownRoster* roster = D_0032B390.getRoster();
+    tAIUnknownRoster* roster = D_0027A598.getRoster();
     Unknown134 = 0.0f;
     Unknown138 = 0.0f;
     Unknown13C = 0;
@@ -895,9 +895,9 @@ void cBoarder::func_00107070(float time)
     if (Unknown41C == 1) {
         D_00343050->func_00218EB0(this);
     }
-    tAIUnknownRoster* roster = D_0032B390.getRoster();
+    tAIUnknownRoster* roster = D_0027A598.getRoster();
     if (roster->Unknown320 == 0) {
-        if (D_0032B390.Roster.Count >= 2) {
+        if (D_0027A598.Roster.Count >= 2) {
             float sum = -Unknown374;
             for (int i = 0; i < roster->Count; i++) {
                 sum += D_00337C58->Unknown730->func_001814A8(i)->Unknown374;
@@ -905,7 +905,7 @@ void cBoarder::func_00107070(float time)
             func_00107348(sum / (roster->Count - 1), time);
             return;
         }
-    } else if (D_0032B390.Roster.Count >= 2 && Unknown374 > 10000.0f && roster->Unknown31C != 8 &&
+    } else if (D_0027A598.Roster.Count >= 2 && Unknown374 > 10000.0f && roster->Unknown31C != 8 &&
                (roster->Unknown320 == 2 || roster->Unknown320 == 7 || roster->Unknown320 == 4)) {
         int place = Unknown110 >= roster->Count - 1 ? Unknown110 - 1 : Unknown110 + 1;
         float speed = 0.0f;
@@ -973,7 +973,7 @@ void cBoarder::func_00119220(float height, int avoid)
     if (avoid) {
         tNearRider riders[6];
         int count = 0;
-        for (int i = 0; i < D_0032B390.Roster.Count; i++) {
+        for (int i = 0; i < D_0027A598.Roster.Count; i++) {
             cBoarder* other = D_00337C58->Unknown730->func_001814A8(i);
             if (other != this && ~(other->Unknown140 - Unknown350) < 1000.0f) {
                 riders[count].Rider = other;
@@ -1563,7 +1563,7 @@ void cBoarder::func_00107CB0(float amount)
 
 INCLUDE_ASM("ai/boarder", func_00107DB8);
 
-INCLUDE_ASM("ai/boarder", func_00107E38);
+INCLUDE_ASM("ai/boarder", __15cBoarderHandleris);
 
 INCLUDE_ASM("ai/boarder", func_00108FA8__15cBoarderHandleri);
 #ifdef SKIP_ASM

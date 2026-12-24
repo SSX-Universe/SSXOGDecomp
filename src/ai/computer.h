@@ -26,12 +26,13 @@ union tComputerInput {
         unsigned int Unknown0 : 1;
         unsigned int Unknown1 : 1;
         unsigned int Unknown2 : 1;
+        unsigned int UnknownNew : 1; // this game has a bit more here than SSX Tricky
         unsigned int Unknown3 : 1;
         unsigned int Unknown4 : 1;
         int Unknown5 : 6;
         int Unknown11 : 6;
         int Unknown17 : 6;
-        unsigned int Unknown23 : 9;
+        unsigned int Unknown23 : 8;
     } Air;
     struct {
         int Unknown0 : 6;
@@ -90,9 +91,10 @@ public:
     void func_00120408(tComputerInput* input);
     void func_00120508(tComputerInput* input);
     void func_001205B8(tComputerInput* input);
+    void func_001207B8(tComputerInput* input);
     void func_00120610(tComputerInput* input);
-    void func_00138D60(tComputerInput* input);
-    // The handlers of D_0031D318 (SSX 3 names), in ai/cmpturn.
+    void func_001209F8(tComputerInput* input);
+    // The handlers of D_00277BA0 (SSX 3 names), in ai/cmpturn.
     void followPathCruise(tComputerInput* input);
     void jumpSetupCruise(tComputerInput* input);
     void attackTargetCruise(tComputerInput* input);
@@ -102,8 +104,8 @@ public:
     bool func_001211A8(int* value); // whether a rider is near enough to attack (value 1) or to avoid (0)
     bool func_00120CF0(float* angle, int* passed, int* left, int* right);
     bool func_00120E20(float* angle, int* passed);
-    bool func_001394E0(int* value);
-    bool func_00139928(int index);
+    bool func_00120F18(int* value);
+    bool func_001213F0(int index);
     void func_001217D8(int left, int right);
     int func_00121460();
     int func_001214E0();
@@ -120,12 +122,12 @@ public:
     /* 0x8A0 */ Handler CurrentHandler;
 };
 
-extern cComputer::Handler D_0031D318[];
+extern cComputer::Handler D_00277BA0[];
 
 // Inlined into readFromReplayFrame; the compiler also emits the out-of-line copy at 0x13A5A0.
 inline void cComputer::func_00121F50(int index)
 {
-    CurrentHandler = D_0031D318[index];
+    CurrentHandler = D_00277BA0[index];
     HandlerIndex = index;
 }
 
