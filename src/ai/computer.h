@@ -53,6 +53,30 @@ union tComputerInput {
         int Unknown22 : 2;
         unsigned int Unknown24 : 8;
     } Spin;
+    // The computer rider's own forms (descriptive names; this game's handlers).
+    struct {
+        unsigned int Unknown0 : 1;
+        unsigned int Unknown1 : 1;
+        unsigned int Unknown2 : 1;
+        unsigned int Unknown3 : 1;
+        int Unknown4 : 6;
+        int Unknown10 : 6;
+        int Unknown16 : 6;
+        unsigned int Unknown22 : 10;
+    } Steer;
+    struct {
+        unsigned int Unknown0 : 4;
+        unsigned int Unknown4 : 1;
+        unsigned int Unknown5 : 9;
+        int Unknown14 : 6;
+        unsigned int Unknown20 : 12;
+    } Tuck;
+    struct {
+        unsigned int Unknown0 : 6;
+        unsigned int Unknown6 : 1;
+        unsigned int Unknown7 : 1;
+        unsigned int Unknown8 : 24;
+    } Attack;
 };
 
 // Saved immediately after the boarder handler, starting at 0x860.

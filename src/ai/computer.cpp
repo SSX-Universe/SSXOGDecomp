@@ -4,6 +4,7 @@
 #endif
 #ifdef SKIP_ASM
 #include "ai/computer.h"
+#include "bxassert.h"
 #include "ai/ai.h"
 #include "string.h"
 #include "main/gamedata.h"
@@ -42,7 +43,7 @@ static inline float clamp(float value, float low, float high)
     return value < low ? low : (value > high ? high : value);
 }
 
-extern int D_0032DEA4;
+extern int D_0027BA9C[]; // not small data
 #endif
 
 // ---- from SSX Tricky's src/ai/player.cpp ----
@@ -113,7 +114,7 @@ INCLUDE_ASM("ai/computer", func_0011FEF8__9cComputer);
 // 89.5%: not analysed.
 float cComputer::func_0011FEF8()
 {
-    if (!D_0032DEA4) {
+    if (!D_0027BA9C[0]) {
         return 0.0f;
     }
     if (Unknown86C != 1.0f) {
@@ -219,18 +220,18 @@ void cComputer::func_00120270(tComputerInput* input)
     int count = Unknown57A4->getEventsInRange(Unknown340, Unknown344 + 50.0f, &events, &mask, 0);
     for (int i = 0; i < count; i++) {
         if (events[i]->Type == 14) {
-            if (mask & 0x2000000) {
-                if (~static_cast<t4Vector&>(Unknown150) < Unknown868 - 138.88889f) {
-                    input->Air.Unknown3 = 1;
+            if (mask & 0x4000) {
+                if (Unknown160 < Unknown868 - 138.88889f) {
+                    input->Steer.Unknown3 = 1;
                 }
-                input->Air.Unknown1 = 1;
+                input->Steer.Unknown1 = 1;
             }
             break;
         }
     }
-    input->Air.Unknown17 = static_cast<int>(calcTurn(Unknown360) * 31.0f);
-    input->Air.Unknown5 = static_cast<int>(Unknown888 * 31.0f);
-    input->Air.Unknown11 = static_cast<int>(Unknown88C * 31.0f);
+    input->Steer.Unknown16 = static_cast<int>(calcTurn(Unknown360) * 31.0f);
+    input->Steer.Unknown4 = static_cast<int>(Unknown888 * 31.0f);
+    input->Steer.Unknown10 = static_cast<int>(Unknown88C * 31.0f);
 }
 #endif
 
@@ -249,11 +250,8 @@ void cComputer::func_00120410(tComputerInput* input)
     input->Ground.Unknown0 = func_00121560();
     int value;
     if (func_00120F18(&value)) {
-        if (value) {
-            input->setAttack(3);
-        } else {
-            input->setAttack(1);
-        }
+        input->Attack.Unknown7 = value;
+        input->Attack.Unknown6 = value ^ 1;
     }
     (this->*CurrentHandler)(input);
 }
@@ -538,10 +536,10 @@ void cComputer::func_001219D8(tComputerInput* input)
     } else {
         scale = Unknown86C / 2.211699f;
     }
-    if (~static_cast<t4Vector&>(Unknown150) < 833.3333f) {
+    if (Unknown160 < 833.3333f) {
         scale = 1.0f;
     }
-    input->Air.Unknown11 = static_cast<int>(scale * 31.0f);
+    input->Tuck.Unknown14 = static_cast<int>(scale * 31.0f);
 }
 #endif
 
@@ -556,11 +554,11 @@ void cComputer::func_00121A60(tComputerInput* input)
     } else {
         scale = Unknown86C / 2.211699f;
     }
-    if (~static_cast<t4Vector&>(Unknown150) < 833.3333f) {
+    if (Unknown160 < 833.3333f) {
         scale = 1.0f;
     }
-    input->Air.Unknown11 = static_cast<int>(scale * 31.0f);
-    input->Air.Unknown3 = 1;
+    input->Tuck.Unknown14 = static_cast<int>(scale * 31.0f);
+    input->Tuck.Unknown4 = 1;
 }
 #endif
 
