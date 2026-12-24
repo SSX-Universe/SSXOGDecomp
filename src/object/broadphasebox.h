@@ -34,8 +34,9 @@ public:
     // Descriptive name: the pair's other box. Its users in this game check that the box is one of the pair's first.
     cBroadPhaseBox* getOtherChecked(cBroadPhaseBox* box)
     {
-        ASSERT(Boxes[0] == box || Boxes[1] == box);
-        return Boxes[!func_00111098(box)];
+        ASSERT(box == Boxes[0] || box == Boxes[1]);
+        int other = !func_00111098(box);
+        return Boxes[other];
     }
     // The box that isn't this one.
     cBroadPhaseBox* getOther(cBroadPhaseBox* box) { return Boxes[!getIndex(box)]; }
