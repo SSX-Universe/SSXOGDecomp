@@ -151,6 +151,7 @@ public:
     cPS2GraphicsMan* func_0017C338();
     cFE3D* func_0017C340();
     cGame* func_0017C348();
+    cGame* getGame() { return Unknown730; } // descriptive name; inline in this game
     void func_0017C350(cGame* value);
     void func_0017C358(cFE3D* value);
     int func_0017C3A0();

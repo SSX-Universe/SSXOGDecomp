@@ -166,6 +166,7 @@ class cDebugMenu;
 
 class cGame : private cGameState, public cGameModule {
 public:
+    cAIUnknown30* getBroadPhase() { return Unknown30; } // descriptive name
     cGame();
     virtual ~cGame();
     virtual void Init(); // from the name cGame__Init

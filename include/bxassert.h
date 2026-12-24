@@ -1,14 +1,13 @@
 #ifndef BXASSERT_H
 #define BXASSERT_H
 
-// An assert of the retail build. Retail code loads the operands of a test and then does nothing with them, where
-// SSX Tricky's has nothing: the compiler leaves exactly that behind for a call to an empty inline function under a
-// condition (the branch goes away only after register allocation, and the loads stay). So the game's assert macro
-// called an inline function that is empty in this build. Both names are descriptive, not the original ones.
-inline void bxAssertFailed() {}
-#define BX_ASSERT(cond)                                                                                              \
-    if (!(cond)) {                                                                                                   \
-        bxAssertFailed();                                                                                            \
-    }
+// This game's build kept its assertions' tests: the failure handler compiled to an empty inline function, and the
+// compiler left the loads and branches of the condition in place (a single dead load for a one-field test, an
+// unused slt/sltiu for a comparison). SSX Tricky's build has none of this, so code ported from it lacks the
+// assertions. The names are descriptive (the file's too); the original macro and handler are not known.
+inline void assertFailed() {}
+#define ASSERT(cond) \
+    if (!(cond)) \
+        assertFailed()
 
 #endif /* BXASSERT_H */
