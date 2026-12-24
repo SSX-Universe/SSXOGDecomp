@@ -12,6 +12,7 @@
 #define FE_FE3DSCREEN_H
 
 #include "math/vector.h"
+#include "main/memcard.h"
 
 class cFont;
 class cFE3DWidget;
@@ -47,19 +48,40 @@ public:
     int func_00169D10();
     void func_00169BE8();
     void func_00169E00();
+    void func_00169EF8();
+    void func_00169F70();
 //@methods cFE3DList
 };
 
 // The front-end module (the object 0x167648 makes screens for): only the members the screens read.
 struct tFE3DModule {
-    /* 0x000 */ int Unknown0;
+    /* 0x000 */ int Unknown0; // set to 1 when the front end is to be left
     /* 0x004 */ char Unknown4[0x468];
     /* 0x46C */ int Unknown46C;
     /* 0x470 */ int Unknown470;
     /* 0x474 */ char Unknown474[0x14];
-    /* 0x488 */ int Unknown488;
-    /* 0x48C */ char Unknown48C[0x3C];
+    /* 0x488 */ class cFE3DScreen* UnknownScreen488; // the screen being shown
+    /* 0x48C */ class cFE3DScreen* UnknownScreen48C; // the next one
+    /* 0x490 */ char Unknown490[0x4];
+    /* 0x494 */ int Unknown494;
+    /* 0x498 */ cFE3DList Unknown498;
+    /* 0x4B0 */ char Unknown4B0[0x18];
     /* 0x4C8 */ cFE3DList Unknown4C8;
+
+    void func_00168600();
+    void func_00168038();
+    int func_00168268(int player);
+    void func_00168290();
+    void func_00168320();
+    void func_00168430();
+    cFE3DScreen* func_00167648(int screen);
+    void func_00168470(int screen, int unknown494);
+    void func_001684A8();
+    void func_00167F88();
+    void func_00167FD8();
+    void func_001686C0(int arg);
+    void func_00168020();
+//@methods tFE3DModule
 };
 
 // A sub-object of cFE3DObject, two elements, with its own destructor (0x1697F0).
@@ -226,6 +248,28 @@ public:
 //@methods cFE3DBoardObject
 };
 
+// The memory card screen's overlay ("FEMCOverlay", vtable 0x2B0358; _Unknown/tu_0016AD28).
+class cFE3DMCOverlay : public cMCOverlayManager {
+public:
+    /* 0x174 */ int Unknown174;
+    /* 0x178 */ class cFE3DScreen* Unknown178;
+    /* 0x17C */ char Unknown17C[0x10];
+    /* 0x18C */ int Unknown18C;
+    /* 0x190 */ int Unknown190;
+
+    virtual ~cFE3DMCOverlay();
+    void func_0016AF90();
+    void func_001D9DC8(); // main/memcard's
+    int func_0016AED0();
+    void func_0016AEF8();
+    void func_0016AF98(int arg);
+    void func_0016BCC0();
+    void func_0016BF38();
+    void func_0016BF80();
+    int func_0016BF68();
+//@methods cFE3DMCOverlay
+};
+
 // The base of the menu screens (vtable 0x2B0528, 20 slots, vtable pointer at 0x4, size 0xB50; constructor
 // 0x16C3D0, which every screen's constructor calls). The argument it keeps at 0xB3C is the front-end
 // module (the object 0x167648 makes screens for). Descriptive name, after the screens' allocation names.
@@ -296,6 +340,9 @@ public:
     void func_00170030(int a, int b);
     void func_00170590(int buttons, int player, int c);
     void func_0016DEA0(int frames);
+    void func_00165A10(float now);
+    void func_0016C598(int value);
+    void func_0016CB78();
 //@methods cFE3DScreen
 };
 
@@ -313,15 +360,10 @@ public:
     virtual void func_0017C0E0();
     int func_0017E8B8();
     int func_0017E8C8();
+    void func_0017C140(int arg);
 //@methods cFE3DRiderScreen
 };
 
-// The memory card screen's overlay (tu_0016AD28, vtable 0x2B0358): only what the save popup calls.
-class cFE3DMCOverlay {
-public:
-    void func_0016AF90();
-    void func_0016AF98(int arg);
-};
 
 // "FE3DStartScreen" (vtable 0x2B1080, size 0xB60; constructor 0x177940).
 class cFE3DStartScreen : public cFE3DScreen {
@@ -370,6 +412,11 @@ public:
 // "FE3DCharSelScreen" (vtable 0x2B08B0, size 0xBB0; constructor 0x171540).
 class cFE3DCharSelScreen : public cFE3DRiderScreen {
 public:
+    /* 0xBA0 */ char UnknownBA0[0x4];
+    /* 0xBA4 */ cFE3DPopup* UnknownBA4;
+
+    virtual void func_0016CF98(int arg);
+    virtual int func_00170AB0();
     virtual ~cFE3DCharSelScreen();
 //@methods cFE3DCharSelScreen
 };
@@ -400,9 +447,18 @@ public:
 // "FE3DLoadScreen" (vtable 0x2B16D8, size 0xB50; constructor 0x17EA00).
 class cFE3DLoadScreen : public cFE3DScreen {
 public:
+    virtual int func_0016DC60();
+    virtual void func_0016CF38();
     cFE3DLoadScreen(struct tFE3DModule* module);
     virtual ~cFE3DLoadScreen();
 //@methods cFE3DLoadScreen
+};
+
+// A colour as the front end keeps it: alpha first. Descriptive name.
+struct tFE3DColour {
+    float A, R, G, B;
+    void func_00170B68(float r, float g, float b);
+//@methods tFE3DColour
 };
 
 // A menu item (vtable 0x2B1028, 6 slots, vtable pointer at 0x24, size 0x28; constructor 0x177810). The
@@ -518,7 +574,7 @@ public:
     /* 0x04 */ int Unknown4;
     /* 0x08 */ int Unknown8;
     /* 0x0C */ cFE3DWidget* UnknownC; // the first item
-    /* 0x10 */ int Unknown10;
+    /* 0x10 */ class cFE3DScreen* Unknown10; // the screen it is on
     /* 0x14 */ int Unknown14;
     /* 0x18 */ int Unknown18;
     /* 0x1C */ int Unknown1C;
@@ -532,7 +588,7 @@ public:
     /* 0x3C */ int Unknown3C;
 
     cFE3DPopup() {}
-    cFE3DPopup(int unknown10, int unknown18);
+    cFE3DPopup(class cFE3DScreen* screen, int unknown18);
     virtual ~cFE3DPopup();
     virtual void func_001746E0(int buttons); // input
     virtual void func_001748C0();            // update

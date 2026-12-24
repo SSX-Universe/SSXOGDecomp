@@ -4,17 +4,54 @@
 #ifdef SKIP_ASM
 #include "ui/overlaycolours.h"
 #include "render/unknown295e90.h"
+#include "fe/fe3dscreen.h"
+#include "main/gametable.h"
+extern tAIUnknownTable D_0027A598;
+#include "sound/bxaudio.h"
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0017EA00", func_0017EA00);
+INCLUDE_ASM("_Unknown/tu_0017EA00", __15cFE3DLoadScreenP11tFE3DModule);
+#ifdef SKIP_ASM
+cFE3DLoadScreen::cFE3DLoadScreen(tFE3DModule* module)
+    : cFE3DScreen(module)
+{
+    UnknownB38 = 8;
+    UnknownB3C = module;
+}
+#endif
 
-INCLUDE_ASM("_Unknown/tu_0017EA00", func_0017EA50);
+INCLUDE_ASM("_Unknown/tu_0017EA00", _$_15cFE3DLoadScreen);
+#ifdef SKIP_ASM
+cFE3DLoadScreen::~cFE3DLoadScreen()
+{
+    if (D_0027A598.Unknown073C) {
+        D_002913B0.Unknown13C4 = 1;
+    } else {
+        D_002913B0.Unknown13C4 = 0;
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_0017EA00", func_0017EA90);
 
-INCLUDE_ASM("_Unknown/tu_0017EA00", func_0017EB60);
+INCLUDE_ASM("_Unknown/tu_0017EA00", func_0016DC60__15cFE3DLoadScreen);
+#ifdef SKIP_ASM
+int cFE3DLoadScreen::func_0016DC60()
+{
+    if (D_002C56E8->func_001F87D8()) {
+        UnknownB3C->func_00168290();
+    }
+    return 0;
+}
+#endif
 
-INCLUDE_ASM("_Unknown/tu_0017EA00", func_0017EBA0);
+INCLUDE_ASM("_Unknown/tu_0017EA00", func_0016CF38__15cFE3DLoadScreen);
+#ifdef SKIP_ASM
+void cFE3DLoadScreen::func_0016CF38()
+{
+    cFE3DScreen::func_0016CF38();
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_0017EA00", func_0017EBA8);
 
@@ -116,6 +153,27 @@ void func_00180C28(cUnknown295E90* graphics, int layer)
 
 INCLUDE_ASM("_Unknown/tu_0017EA00", func_00180C38);
 
-INCLUDE_ASM("_Unknown/tu_0017EA00", func_00180D48);
+INCLUDE_ASM("_Unknown/tu_0017EA00", func_00180D48__14cUnknown295E90fff);
+#ifdef SKIP_ASM
+void cUnknown295E90::func_00180D48(float fov, float zNear, float zFar)
+{
+    tView& view = Views[View];
+    view.Unknown00 = 0;
+    view.Unknown14 = zNear;
+    view.Unknown18 = zFar;
+    view.Unknown1C = fov;
+    D_002913B0.func_001C5358(view.X, view.Y, view.W, view.H, zNear, zFar, fov);
+}
+#endif
 
-INCLUDE_ASM("_Unknown/tu_0017EA00", func_00180DA0);
+INCLUDE_ASM("_Unknown/tu_0017EA00", func_00180DA0__14cUnknown295E90ffff);
+#ifdef SKIP_ASM
+void cUnknown295E90::func_00180DA0(float x, float y, float w, float h)
+{
+    Views[View].X = x;
+    Views[View].Y = y;
+    Views[View].W = w;
+    Views[View].H = h;
+    D_002913B0.func_001C5860(x, y, w, h);
+}
+#endif

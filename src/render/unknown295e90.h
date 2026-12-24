@@ -325,6 +325,11 @@ public:
     void func_00218FA0(int value);
     void func_00218FB0(int numVertices, const tBxVertex* vertices, int unknown);
     void func_001CF308(int textureId, int context); // render/ps2graphicsman's copy of SetTexture
+    // _Unknown/tu_00165A10's and tu_0017EA00's copies of the view setters.
+    void func_00168900(float fov, float zNear, float zFar);
+    void func_00168958(float x, float y, float w, float h);
+    void func_00180D48(float fov, float zNear, float zFar);
+    void func_00180DA0(float x, float y, float w, float h);
     // _Unknown/tu_001720C0's copies of the view setters.
     void func_00176FA0(float fov, float zNear, float zFar);
     void func_00176FF8(float x, float y, float w, float h);

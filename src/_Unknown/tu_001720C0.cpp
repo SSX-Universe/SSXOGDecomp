@@ -8,7 +8,6 @@
 #include "render/unknown337fe8.h"
 #include "sound/bxaudio.h"
 int func_00173108(cFE3DWidget* item);
-void func_0016CB78(int value);
 #endif
 
 INCLUDE_ASM("_Unknown/tu_001720C0", func_001720C0);
@@ -488,16 +487,16 @@ INCLUDE_ASM("_Unknown/tu_001720C0", _$_10cFE3DPopup);
 #ifdef SKIP_ASM
 cFE3DPopup::~cFE3DPopup()
 {
-    func_0016CB78(Unknown10);
+    Unknown10->func_0016CB78();
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", __10cFE3DPopupii);
+INCLUDE_ASM("_Unknown/tu_001720C0", __10cFE3DPopupP11cFE3DScreeni);
 #ifdef SKIP_ASM
-cFE3DPopup::cFE3DPopup(int unknown10, int unknown18)
+cFE3DPopup::cFE3DPopup(class cFE3DScreen* screen, int unknown18)
 {
     Unknown8 = 1;
-    Unknown10 = unknown10;
+    Unknown10 = screen;
     Unknown18 = unknown18;
     Unknown2C = 0xF;
     Unknown0 = 0;

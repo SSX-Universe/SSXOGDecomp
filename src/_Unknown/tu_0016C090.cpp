@@ -16,7 +16,7 @@ INCLUDE_ASM("_Unknown/tu_0016C090", func_0016C390);
 
 INCLUDE_ASM("_Unknown/tu_0016C090", __11cFE3DScreenP11tFE3DModule);
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_0016C598);
+INCLUDE_ASM("_Unknown/tu_0016C090", func_0016C598__11cFE3DScreeni);
 
 INCLUDE_ASM("_Unknown/tu_0016C090", _$_11cFE3DScreen);
 
@@ -24,7 +24,7 @@ INCLUDE_ASM("_Unknown/tu_0016C090", func_0016C668);
 
 INCLUDE_ASM("_Unknown/tu_0016C090", func_0016C6F0);
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_0016CB78__Fi);
+INCLUDE_ASM("_Unknown/tu_0016C090", func_0016CB78__11cFE3DScreen);
 
 INCLUDE_ASM("_Unknown/tu_0016C090", func_0016CC30);
 

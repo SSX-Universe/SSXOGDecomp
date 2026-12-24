@@ -105,7 +105,7 @@ INCLUDE_ASM("_Unknown/tu_00177900", func_0017C018);
 
 INCLUDE_ASM("_Unknown/tu_00177900", func_0017C0E0);
 
-INCLUDE_ASM("_Unknown/tu_00177900", func_0017C140);
+INCLUDE_ASM("_Unknown/tu_00177900", func_0017C140__16cFE3DRiderScreeni);
 
 INCLUDE_ASM("_Unknown/tu_00177900", func_0017C248);
 
