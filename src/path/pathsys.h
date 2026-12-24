@@ -1,0 +1,106 @@
+// Started from the SSX Tricky decomp's src/path/pathsys.h (GlitcherOG/SSXTrickyDecomp, commit 14b0829, 2026-12-24)
+// and rewritten for this game (SSX 2000): cPath, cEventPath and cAIPath are checked against path/basepath's
+// functions. Names are Tricky's (which has them from SSX 3) unless marked.
+#ifndef PATH_PATHSYS_H
+#define PATH_PATHSYS_H
+
+#include "common.h"
+#include "math/vector.h"
+
+// What happens at a point along a path (SSX 3 name). This game's values are not Tricky's: the fork type is 0x13 here
+// (0x1F in Tricky), and the types cAIPath::getResetPos looks at are 14 and 15 (0x19, 0x1C and 0x1E in Tricky).
+enum tPathEventType {
+    tPathEventType_0,
+    tPathEventType_14 = 14, // a stretch a fallen rider is put back past
+    tPathEventType_15 = 15, // a reset zone; its argument says which end (0: the end, otherwise the start)
+    tPathEventType_19 = 19  // a fork
+};
+
+// An event on a path. Size 0x10.
+struct tPathEventNode {
+    /* 0x0 */ tPathEventType Type;
+    /* 0x4 */ int Arg;
+    /* 0x8 */ float ParamStart;
+    /* 0xC */ float ParamEnd;
+};
+
+// Where a search along a path ended (cPath::func_0019B848), unnamed; Tricky's tAIUnknown390 in ai/boarderstate.h, to
+// which it moves when that file is split. Only the members the path code uses.
+struct tAIUnknown390 {
+    /* 0x00 */ t4Vector Unknown00; // where the segment starts
+    /* 0x10 */ float Unknown10;
+    /* 0x14 */ int Unknown14; // the segment, -1 to search the whole path
+};
+
+// A path through the track. Size 0x38 with the vtable pointer (it sits after the members, GCC 2.x layout). The path's
+// data is used where it was loaded: Nodes and Events point into it (Tricky copies each node and event).
+class cPath {
+public:
+    // One segment of the path: its direction and length. Size 0x10.
+    struct tPathNode {
+        /* 0x00 */ t3Vector Dir;
+        /* 0x0C */ float Len;
+    };
+
+    /* 0x00 */ int NumEvents;
+    /* 0x04 */ tPathEventNode* Events;
+    /* 0x08 */ int NumNodes;
+    /* 0x0C */ t3Vector Start;
+    /* 0x18 */ tPathNode* Nodes;
+    /* 0x1C */ t3Vector MinBound;
+    /* 0x28 */ t3Vector MaxBound;
+    /* 0x34 */ // vtable pointer
+
+    // The vtable has these two only (Tricky's has populateDataWithDefaults and populateData as well).
+    // Collects the events between two distances along the path into the global list, from index; returns how many.
+    virtual int getEventsInRange(float l, float h, tPathEventNode*** list, int* typeMask, int index);
+    // Whether a fork event lies between two distances along the path.
+    virtual bool isForkInPath(float l, float h);
+
+    // Reads the path from its data; returns the bytes used (SSX 3 name).
+    int initPath(char* data);
+    // The position at a distance along the path (SSX 3 name; the flag is cleared past the end).
+    t4Vector getPathPos(float distance, bool* onPath) const;
+
+    // The distance along the path of the point nearest to a position, which is stored with its distance from it.
+    // The rider's version starts at the segment of the last call.
+    float func_0019B688(const t4vect& position, t4vect* nearest, float* distance);
+    float func_0019B848(const t4vect& position, t4vect* nearest, float* distance, tAIUnknown390* last);
+    t4Vector func_0019BA80(float distance); // the direction there
+    tPathEventNode* func_0019BAE8(int type, int arg); // its first event of a type with an argument
+    tPathEventNode* func_0019BB38(int type); // its first event of a type
+    // How far position is from the path's bounds along the worse of x and y, 0 inside them (SSX 3 name).
+    float getProximity(const t4vect& position) const;
+    int getNumEvents() const; // SSX 3 names
+    tPathEventNode* getAllEvents();
+    t4Vector getStart() const;
+    // The sum of the segments' lengths.
+    float getLength() const;
+
+    // Whether the path's bounds reach into a box (compared in x and y only).
+    bool isPathInBox(const t3Vector& boxMin, const t3Vector& boxMax) const;
+};
+
+// An AI rider's path. Size 0x3C. It overrides nothing in this game.
+class cAIPath : public cPath {
+public:
+    int initPath(char* data); // descriptive name: reads Unknown38, then the path
+    t4Vector getResetPos(float& dist) const; // SSX 3 name
+    bool func_0019C170(float dist); // false inside a reset zone with argument 0x45 (SSX 3's isResetPermitted)
+
+    /* 0x38 */ int Unknown38; // the first word of its data (Tricky's PathAttributes or IsResetPath?)
+};
+
+// Event paths measure positions from the other end of the course. Size 0x3C.
+class cEventPath : public cPath {
+public:
+    virtual int getEventsInRange(float l, float h, tPathEventNode*** list, int* typeMask, int index);
+    virtual bool isForkInPath(float l, float h);
+
+    int initPath(char* data); // descriptive name: reads Unknown38, then the path
+    float getBaseDistanceLeft() const; // SSX 3's cTrackPath has it
+
+    /* 0x38 */ float Unknown38; // the distance left to the end of the course at the path's start
+};
+
+#endif /* PATH_PATHSYS_H */

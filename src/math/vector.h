@@ -133,10 +133,24 @@ struct __attribute__((aligned(16))) t4vect {
     const float& z() const { return Vector.Z; }
     const float& w() const { return Vector.W; }
 
+    // The 16 bytes of another vector, by one lq and one sq (descriptive name). In this game (SSX 2000) the pair is
+    // opaque to the compiler, as inline asm is: retail stores a vector and loads it back from the same place for the
+    // next copy (cPath::func_0019B688), never has the sq in a branch's delay slot (cPath::getPathPos), and gives the
+    // pair a register of its own next to the VU0 operators' scratch register. With `Quad = v.Quad`, which is what
+    // Tricky's source has here, none of the three comes out.
+    void copyQuad(const t4vect& v)
+    {
+        int scratch;
+        asm("lq %1, %2\n"
+            "sq %1, %0"
+            : "=m"(*this), "=&r"(scratch)
+            : "m"(v));
+    }
+
     // Retail copies a vector with one lq and one sq.
     t4vect& operator=(const t4vect& v)
     {
-        Quad = v.Quad;
+        copyQuad(v);
         return *this;
     }
 };
@@ -146,12 +160,12 @@ struct __attribute__((aligned(16))) t4Vector : t4vect {
     // Retail also copies one with a single lq/sq when it returns one by value.
     t4Vector(const t4Vector& v)
     {
-        Quad = v.Quad;
+        copyQuad(v);
     }
     // A row of a t4Matrix as a vector.
     t4Vector(const t4vect& v)
     {
-        Quad = v.Quad;
+        copyQuad(v);
     }
     t4Vector(const t3Vector& v, float w_)
     {
@@ -261,10 +275,10 @@ inline t3Vector& t3Vector::operator=(const t4Vector& v)
 }
 
 inline t4Vector operator*(const t4Vector& a, float scale);
-// Every component times scale. Defined before the operator it uses, so GCC keeps a real call to that one: retail has an
-// out-of-line copy of operator*(const t4Vector&, float) in 34 units (the first at 0x102F50), while `vector * float` itself
-// is inline everywhere.
-inline t4Vector operator*(float scale, const t4Vector& a) { return a * scale; }
+// Every component times scale. In Tricky this is defined here, before the operator it uses, so that GCC keeps a real
+// call to that one (Tricky has an out-of-line copy of operator*(const t4Vector&, float) in 34 units). This game
+// (SSX 2000) has no such copies and the product in line both ways (path/basepath), so here it is defined after
+// operator*(const t4Vector&, float), below.
 
 // EA's VU0 vector operators, inline asm in the original (the bodies are SSX 3's). Retail writes the result of the
 // compound forms straight back to the left operand and the result of the others to a temporary. SSX 3's have a
@@ -342,6 +356,8 @@ inline t4Vector operator*(const t4Vector& a, float scale)
         : "o"(a), "f"(scale));
     return result;
 }
+
+inline t4Vector operator*(float scale, const t4Vector& a) { return a * scale; }
 
 inline t4Vector operator/(const t4Vector& a, float divisor)
 {
