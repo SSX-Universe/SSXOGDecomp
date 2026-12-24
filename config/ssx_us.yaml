@@ -66,6 +66,9 @@ segments:
       - [0x1000, asm]
       - [0x8ebd0, cpp, util/menu]
       - [0x94428, asm]
+      - [0x1145d0, cpp, util/huffread]
+      - [0x1154f0, cpp, util/huffwrite]
+      - [0x117160, asm]
 
       # --- .vutext (VU microprograms; raw bytes)
       - [0x16b260, textbin, vutext]
