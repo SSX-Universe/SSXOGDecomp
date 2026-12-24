@@ -55,3 +55,21 @@ these first when a ported function is a near-match.
     `cBxSortObjNode`.
 18. **`port_tricky_unit.py` drops stubs** of unreferenced empty functions; compare the stub count with splat's
     file and put lost ones back by hand (a lost stub is an undefined `func_...` at link time).
+
+## Added from object/railmannode (2026-12-24)
+
+19. **Pair by vtable slot, replay marker and size**, not by order alone (`scripts/vtable_slots.py` on each
+    class's vtable): it named 78 railmannode stubs that ordering could not.
+20. **Classes this game lacks**: `cTubeEndBoostNode`, `cCameraNode`, `cCollideEmitterNode`, `cMovieNode`,
+    `cRailManNode`, `cRestoreNode`. `cCrowdBoxNode` is a different implementation (17 functions for Tricky's 7).
+21. **State classes change size and behaviour**: `cUVScrollNodeState` 0x20 (Tricky 0x24), `cTexFlipNodeState`
+    0x20 (0x2C), `cUVScrollTexFlipNodeState` 0x18 (0x24), `cFlagNodeState` 0x14 (0xC). Tricky's code uses
+    members that are absent here, so read the assembly; it is not only a layout shift.
+22. **Replay markers are +1 from `cTexFlipNode` on** (0xDEADBF1E, timer BF22, UV scroll BF23, UV scroll tex
+    flip BF24, Z boost BF27); boost, flag, lap boost, mesh anim and rail are unchanged.
+23. **`cGame`**: the AI manager is at 0x14 and the broad phase at 0x28; members from `Unknown1C` on are 8 lower
+    than Tricky's. **`cBoarder` is still Tricky's layout** in `src/ai/boarder.h` and is known to be wrong
+    (0xD0 here for Tricky's 0x150, 0x390 for 0x460).
+24. **Unsolved: broad-phase call order.** Retail loads the game, then the broad phase, and puts the box
+    argument in the delay slot; our code puts the broad-phase load there. About 20 source forms give the
+    same wrong order. It blocks every constructor and destructor that adds or removes its box.
