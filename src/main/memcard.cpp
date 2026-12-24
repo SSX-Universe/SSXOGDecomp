@@ -1350,7 +1350,6 @@ void cMCOverlayManager::func_001DB6B0()
 #endif
 
 INCLUDE_ASM("main/memcard", func_001DB760__17cMCOverlayManager);
-// 86%: retail tail-jumps to func_001DC130 twice where this calls it
 #ifdef SKIP_ASM
 void cMCOverlayManager::func_001DB760()
 {
@@ -1364,9 +1363,11 @@ void cMCOverlayManager::func_001DB760()
             if (Unknown24 < Unknown28) {
                 if (!func_001DC490(Unknown28 - Unknown24)) {
                     func_001DC130();
+                    return;
                 }
             } else if (!func_001DC488()) {
                 func_001DC130();
+                return;
             } else {
                 func_001DC338();
                 func_001D9670(0x1D);
