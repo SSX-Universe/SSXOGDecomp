@@ -1,6 +1,7 @@
 #include "common.h"
 #include "_Unknown/tu_00221A08.h"
 #include "intersect/tree.h"
+#include "math/eamath.h"
 #include "object/scriptnode.h"
 #include "render/unknown295e90.h"
 #include "bxassert.h"
@@ -13,9 +14,9 @@
 // tu_00260FE0 and tu_00261030 are one file here. Nothing ends a file between 0x221A08 and the tail at 0x223A88,
 // the static initialiser is named after the first function (the constructor at 0x221A08), and the object's
 // destructor calls the tail's copy of cUnknown25EC60's.
-// The loader (0x221B88), the purge (0x222170), the sphere tree loader (0x222288), the two functions that start and
-// stop a group's instances (0x222A90, 0x222D00) and the two that list and clip the groups in view (0x222E98,
-// 0x223058) are not written yet.
+// The loader (0x221B88), the purge (0x222170), the sphere tree loader (0x222288), the function that clips the
+// groups in view (0x223058; it needs cUnknown2913B0::func_001C5B08 in render/unknown295e90.h), func_00223748 and the
+// static initialiser are not written yet.
 
 extern "C" {
 void* func_00237128(const char* name, int flags);                // loads a file whole; Tricky's FILE_loadpack
@@ -176,37 +177,137 @@ void func_002229E8(cObjUnknown346488* table, int script)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00221A08", func_00222A90);
-
-INCLUDE_ASM("_Unknown/tu_00221A08", func_00222C40__FP17cObjUnknown346488P10tPS2TGroup);
+INCLUDE_ASM("_Unknown/tu_00221A08", func_00222A90__FP17cObjUnknown346488P10tPS2TGroup);
 #ifdef SKIP_ASM
-// 53%: the same instructions, but retail moves nothing out of the outer loop: the node size, the two mode numbers,
-// the mode's address and the group's nodes are loaded in the body, and only the header is loaded before the loop.
-// The loop's jump to its test came from the assertion in getNumNodes(); an assertion on the node did not stop the
-// hoisting.
-// Marks the group's instances (Tricky's func_00260060).
-void func_00222C40(cObjUnknown346488* table, tPS2TGroup* group)
+// Retail reads the mode through the object's address here (an inline accessor), and directly in func_00222C40.
+inline int getMode(const tUnknown27B810* object) { return object->Mode; }
+
+// Marks the group's instances and starts them: an instance with a node is told, one without runs its script 0
+// (Tricky's func_0025FED0).
+void func_00222A90(cObjUnknown346488* table, tPS2TGroup* group)
 {
+    ASSERT(group != 0);
     for (int i = 0; i < table->getNumNodes(); i++) {
         tPS2INode* node = &group->Nodes[i];
-        ASSERT(node != 0);
         if (node->NumModelsAndGems) {
-            tGroupRef* ref = &group->Refs[node->FirstModel];
+            tGroupRef* refs = &group->Refs[node->FirstModel];
             int count = node->NumModels;
-            if (D_0027B810.Mode == 3 || D_0027B810.Mode == 5) {
+            if (getMode(&D_0027B810) == 3 || getMode(&D_0027B810) == 5) {
                 count = node->NumModelsAndGems;
             }
-            for (int j = 0; j < count; j++, ref++) {
-                group->Instances[ref->Index].m_iFlags |= 0x100;
+            for (int j = 0; j < count; j++) {
+                tInstanceRecord* inst = &group->Instances[refs[j].Index];
+                inst->m_iFlags |= 0x100;
+                if (inst->m_pActiveNode) {
+                    if (inst->m_pActiveNode->func_00122CA0() && inst->m_pActiveNode->func_00122C88()) {
+                        inst->m_pActiveNode->func_00122C90();
+                    }
+                } else {
+                    int script = func_00222970(table, inst, 0);
+                    if (script != -1) {
+                        func_00124338(script, inst);
+                    }
+                }
             }
         }
     }
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00221A08", func_00222D00);
+INCLUDE_ASM("_Unknown/tu_00221A08", func_00222C40__FP17cObjUnknown346488P10tPS2TGroup);
+#ifdef SKIP_ASM
+// Marks the group's instances (Tricky's func_00260060). The assertion on the group is what keeps the compiler from
+// moving the loop's constants out of it, and the one in getNumNodes() what makes the loop jump to its test.
+void func_00222C40(cObjUnknown346488* table, tPS2TGroup* group)
+{
+    ASSERT(group != 0);
+    for (int i = 0; i < table->getNumNodes(); i++) {
+        tPS2INode* node = &group->Nodes[i];
+        ASSERT(node != 0);
+        if (node->NumModelsAndGems) {
+            tGroupRef* refs = &group->Refs[node->FirstModel];
+            int count = node->NumModels;
+            if (D_0027B810.Mode == 3 || D_0027B810.Mode == 5) {
+                count = node->NumModelsAndGems;
+            }
+            for (int j = 0; j < count; j++) {
+                group->Instances[refs[j].Index].m_iFlags |= 0x100;
+            }
+        }
+    }
+}
+#endif
 
-INCLUDE_ASM("_Unknown/tu_00221A08", func_00222E98);
+INCLUDE_ASM("_Unknown/tu_00221A08", func_00222D00__FP17cObjUnknown346488P10tPS2TGroup);
+#ifdef SKIP_ASM
+// Unmarks the group's instances and stops them: script 2, or the node loses its focus (Tricky's func_00260108).
+void func_00222D00(cObjUnknown346488* table, tPS2TGroup* group)
+{
+    ASSERT(group != 0);
+    for (int i = 0; i < table->getNumNodes(); i++) {
+        tPS2INode* node = &group->Nodes[i];
+        if (node->NumModelsAndGems) {
+            tGroupRef* refs = &group->Refs[node->FirstModel];
+            int count = node->NumModels;
+            if (getMode(&D_0027B810) == 3 || getMode(&D_0027B810) == 5) {
+                count = node->NumModelsAndGems;
+            }
+            for (int j = 0; j < count; j++) {
+                tInstanceRecord* inst = &group->Instances[refs[j].Index];
+                inst->m_iFlags &= 0xFFFFFEFF;
+                if (inst->m_pActiveNode && inst->m_pActiveNode->ObjNodeType == 5) {
+                    continue;
+                }
+                int script = func_00222970(table, inst, 2);
+                if (script != -1) {
+                    func_00124338(script, inst);
+                } else if (inst->m_pActiveNode) {
+                    inst->m_pActiveNode->loseFocus();
+                }
+            }
+        }
+    }
+}
+#endif
+
+INCLUDE_ASM("_Unknown/tu_00221A08", func_00222E98__FP17cObjUnknown346488PC8t4Vectori);
+#ifdef SKIP_ASM
+// 83%: SSX Tricky's source with this game's members. Retail loads the position's y before its x, and its four
+// limits are selected the other way round (movz of zero or of the old limit where this has movn of the new one).
+// Lists the groups within count cells of a position as the groups in view (Tricky's func_00260278).
+void func_00222E98(cObjUnknown346488* obj, const t4Vector* position, int count)
+{
+    int minX = 0x7FFFFFFF;
+    int minY = 0x7FFFFFFF;
+    int maxX = 0;
+    int maxY = 0;
+    obj->func_00223AB0();
+    tWorldHeader* header = D_00299CC8.Header;
+    float viewX = position->Vector.X;
+    float viewY = position->Vector.Y;
+    int x = EA::Math::floatToInt((viewX - header->OriginX + header->GroupSize) / header->GroupSize) - 1;
+    int y = EA::Math::floatToInt((viewY - header->OriginY + header->GroupSize) / header->GroupSize) - 1;
+    int lowX = x - count;
+    if (lowX >= minX) {
+        lowX = minX;
+    }
+    minY = minY <? y - count;
+    maxX = maxX >? x + count;
+    maxY = maxY >? y + count;
+    minX = lowX >? 0;
+    minY = minY >? 0;
+    maxX = maxX <? header->GroupsWide - 1;
+    maxY = maxY <? header->GroupsHigh - 1;
+    for (int i = minX; i <= maxX; i++) {
+        for (int j = minY; j <= maxY; j++) {
+            tPS2TGroup* group = obj->findGroup(j * obj->Header->GroupsWide + i);
+            if (group) {
+                obj->func_00223AA8(group);
+            }
+        }
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00221A08", func_00223058);
 
@@ -331,8 +432,7 @@ tPS2INode* cObjUnknown346488::func_00223530(const t4Vector& position, int* x, in
     }
     int nodeSize = header->GroupSize / header->NodesWide;
     float dy = position.Vector.Y - header->OriginY;
-    float originX = header->OriginX;
-    float dx = position.Vector.X - originX;
+    float dx = position.Vector.X - header->OriginX;
     *x = static_cast<int>(dx / nodeSize);
     *y = static_cast<int>(dy / nodeSize);
     return func_002235B8(*x, *y);
