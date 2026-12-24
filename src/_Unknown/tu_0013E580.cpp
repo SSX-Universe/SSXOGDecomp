@@ -8,10 +8,9 @@
 
 INCLUDE_ASM("_Unknown/tu_0013E580", gainFocus__15cWipeOutControli);
 #ifdef SKIP_ASM
-// 91.5%: retail calls the virtual at vtable offset 0x88 (boarder.h has func_0010DB80 at 0x98) with no argument.
 void cWipeOutControl::gainFocus(int previous)
 {
-    func_0010DB80();
+    func_0010DB90();
 }
 #endif
 

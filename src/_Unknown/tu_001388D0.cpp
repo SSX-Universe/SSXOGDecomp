@@ -182,7 +182,6 @@ void cCruiseControl::gainFocus(int previous)
 
 INCLUDE_ASM("_Unknown/tu_001388D0", update__14cCruiseControlRC11tControlCmd);
 #ifdef SKIP_ASM
-// 99.2%: retail calls the virtual at vtable offset 0x78 (boarder.h has func_0010DBA0(int) there) with no argument.
 void cCruiseControl::update(const tControlCmd& cmd)
 {
     int anim = reinterpret_cast<cUnknown151980*>(Unknown6CF4)->Unknown08;
@@ -521,10 +520,9 @@ void cLandHardControl::gainFocus(int previous)
 
 INCLUDE_ASM("_Unknown/tu_001388D0", loseFocus__16cLandHardControli);
 #ifdef SKIP_ASM
-// 96%: retail calls the virtual at vtable offset 0x88 (boarder.h has func_0010DB80 at 0x98) with no argument.
 void cLandHardControl::loseFocus(int next)
 {
-    func_0010DB80();
+    func_0010DB90();
     Unknown214.clear();
     Unknown208.clear();
     Unknown1FC.clear();
@@ -611,10 +609,9 @@ void cLandNormalControl::gainFocus(int previous)
 
 INCLUDE_ASM("_Unknown/tu_001388D0", loseFocus__18cLandNormalControli);
 #ifdef SKIP_ASM
-// 91%: retail calls the virtual at vtable offset 0x88 (boarder.h has func_0010DB80 at 0x98) with no argument.
 void cLandNormalControl::loseFocus(int next)
 {
-    func_0010DB80();
+    func_0010DB90();
 }
 #endif
 
