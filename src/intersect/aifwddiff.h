@@ -53,6 +53,9 @@ public:
     void func_0021DD00();
     char* func_0021DD40();
     void func_0021DDD0(int slot);
+    // Inline accessors: the copies are in the tail of _Unknown/tu_0021E000.
+    int func_0021F778();
+    char* func_0021F780();
 
     /* 0x00 */ int NumSlots;
     /* 0x04 */ int SlotSize;
@@ -69,6 +72,8 @@ public:
     void func_0021DE68(int count);
     void func_0021DEC0(const tPatchRecord* patch, tAIFwdDiff** diff);
     void func_0021DF98(tAIFwdDiff* diff);
+    tAIFwdDiff* func_0021F750(); // the least used slot
+    tAIFwdDiff* func_0021F770(); // the slots
 };
 
 #endif /* INTERSECT_AIFWDDIFF_H */
