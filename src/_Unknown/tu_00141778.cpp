@@ -15,6 +15,8 @@
 #include "intersect/bxtree.h"
 #include "_Unknown/tu_00257DC0.h"
 #include "math/matrix3.h"
+#include "main/game.h"
+#include "bx/appman.h"
 
 #ifdef SKIP_ASM
 
@@ -63,6 +65,16 @@ static inline float dot3(const t3Vector& a, const t3Vector& b)
 {
     return a.Vector.X * b.Vector.X + a.Vector.Y * b.Vector.Y + a.Vector.Z * b.Vector.Z;
 }
+
+static inline const tAIUnknown24* getSurface(const cAIUnknown24* table, int surface)
+{
+    ASSERT(static_cast<unsigned int>(surface) < 0x12);
+    return &table->Unknown000[surface];
+}
+extern int D_0031D310; // the spheres to test while he gets up
+tquat func_00217F58(const tquat& from, const tquat& to, float amount);
+void func_0010F4D8(cBoarder* rider) asm("func_0010F4D8");
+int func_00110940(cBoarder* rider) asm("func_00110940");
 
 struct tWipeOutHit {
     t4Vector Pos;
@@ -769,34 +781,37 @@ void cWipeOutRecoverMotion::loseFocus(int next)
 #endif
 
 INCLUDE_ASM("_Unknown/tu_00141778", resolve__21cWipeOutRecoverMotion);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+#ifdef SKIP_ASM
+// 90.7% (8 bytes long): the clamp branches the other way, and 0.0 and 1.0 sit in saved float registers.
 // Lets the rider slide on the ground while he gets up, and turns him to face down the course.
 void cWipeOutRecoverMotion::resolve()
 {
-    const tAIUnknown24* surface = &D_00337C58->Unknown730->Unknown24->Unknown000[Unknown290];
+    const tAIUnknown24* surface = getSurface(D_002852F8.getGame()->Unknown24, Unknown290);
     float along = Unknown2A0.Vector.Z * surface->Unknown00;
     t4Vector accel(Unknown2A0.Vector.X * along, Unknown2A0.Vector.Y * along, along - surface->Unknown00, 0.0f);
     Unknown140 += Unknown150 * (1.0f / 60.0f);
     Unknown150 += accel * (1.0f / 60.0f);
     Unknown150 *= 0.98333335f;
-    func_00128AE8();
+    Unknown160 = ~Unknown150;
+    func_001125E8();
     float offset = bracket(-8.333333f, Unknown1BC + Unknown294, 8.333333f);
-    Unknown140 -= scaled(Unknown2A0, offset);
+    Unknown140 -= Unknown2A0 * offset;
     Unknown1BC -= offset;
     Unknown150 -= Unknown2A0 * (Unknown150 * Unknown2A0);
+    Unknown160 = ~Unknown150;
     tquat rotation;
-    identity(rotation);
+    rotation.func_0010E158(1.0f, 0.0f, 0.0f, 0.0f);
     rotation.prerotateto(t4Vector(0.0f, 0.0f, 1.0f, 0.0f), Unknown2A0);
     t4Vector ahead(0.0f, 1.0f, 0.0f, 0.0f);
     t4Vector facing = Unknown360 - Unknown140;
     facing = !(facing - Unknown2A0 * (facing * Unknown2A0));
     rotation.prerotateto(rotation.xform(ahead), facing);
-    Unknown170 = func_00250A48(Unknown170, rotation, 1.0f / 12.0f);
-    func_00129008();
-    Unknown470.sphMask = D_0031D310;
-    func_00125088();
-    func_00126250();
-    Unknown470.sphMask = 0xFFFFFFFF;
+    Unknown170 = func_00217F58(Unknown170, rotation, 1.0f / 12.0f);
+    func_00112BD8();
+    Unknown470.setSphMask(D_0031D310);
+    func_0010F4D8(this);
+    func_00110940(this);
+    Unknown470.setSphMask(0xFFFFFFFF);
 }
 #endif
 
