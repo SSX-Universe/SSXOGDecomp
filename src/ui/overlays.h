@@ -10,6 +10,7 @@
 #include "main/memcard.h"
 
 class cSaveOverlay;
+struct tARGB;
 extern "C" void func_001D9DC8(cSaveOverlay* overlay);
 
 // A picture that fades, and an arrow that moves (descriptive names). Size 0x14.
@@ -98,6 +99,15 @@ public:
     /* 0x1C */ int Unknown1C;
 };
 
+// A line of a view's finishing messages (descriptive name); a type of -1 ends a list. Size 0x10.
+struct tPopLine {
+    int Type;
+    float Unknown04;
+    float Unknown08;
+    float Unknown0C;
+};
+extern tPopLine D_0028ADF0[2][6];
+
 // Size 0x4C.
 class cPopFinishOverlay : public cScreenOverlay {
 public:
@@ -117,7 +127,11 @@ public:
     /* 0x28 */ float Unknown28;
     /* 0x2C */ int Unknown2C[2]; // per view
     /* 0x34 */ int Unknown34[2];
-    /* 0x3C */ char Unknown3C[0x10];
+    /* 0x3C */ char Unknown3C[0x8];
+    /* 0x44 */ int Unknown44[2]; // per view: the number of lines, the end mark among them
+
+    void func_001AE280(const tPopLine* lines, int view);
+    void func_001AE338(const tPopLine* line, int view);
 };
 
 extern float D_0028B200[]; // the columns' places
@@ -222,6 +236,8 @@ public:
 
     int func_001B7028(); // the buttons pressed on the last pad that was read
     bool func_001B7048();
+    void func_001B49D0(const tARGB& colour, float x, float y, float w, float h); // draws a rectangle
+    void func_001B4D90();
     void func_001B7058(int arg);
 
     /* 0x178 */ int Unknown178; // the screen shown

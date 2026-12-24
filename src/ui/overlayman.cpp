@@ -21,6 +21,7 @@
 #include "util/bxps2memcard.h"
 #include "realmem.h"
 #include "replay/replay.h"
+#include "_Unknown/tu_0019AA08.h"
 
 extern cPadCache D_00285290;
 extern cBXAudio* D_002C56E8;
@@ -1494,9 +1495,54 @@ void cPopAsyncLoadOverlay::func_001B7190()
 }
 #endif
 
-INCLUDE_ASM("ui/overlayman", func_001AE280);
+INCLUDE_ASM("ui/overlayman", func_001AE280__17cPopFinishOverlayPC8tPopLinei);
+#ifdef SKIP_ASM
+// 77%: retail copies the line pointer and keeps the counts' address and the view's offset in separate registers.
+void cPopFinishOverlay::func_001AE280(const tPopLine* line, int view)
+{
+    int* counts = Unknown44;
+    int count = counts[view];
+    tPopLine* lines = D_0028ADF0[view];
+    if (count > 0) {
+        count--;
+    }
+    while (line->Type != -1) {
+        ASSERT(count < 5);
+        lines[count].Type = line->Type;
+        lines[count].Unknown04 = line->Unknown04;
+        lines[count].Unknown08 = line->Unknown08 * Unknown24;
+        lines[count].Unknown0C = line->Unknown0C * Unknown28;
+        count++;
+        line++;
+    }
+    lines[count].Type = line->Type;
+    count++;
+    counts[view] = count;
+}
+#endif
 
-INCLUDE_ASM("ui/overlayman", func_001AE338);
+INCLUDE_ASM("ui/overlayman", func_001AE338__17cPopFinishOverlayPC8tPopLinei);
+#ifdef SKIP_ASM
+// 99.7%: $v0 and $v1 are swapped between the index and the counts' address.
+void cPopFinishOverlay::func_001AE338(const tPopLine* line, int view)
+{
+    int* counts = Unknown44;
+    int count = counts[view];
+    ASSERT(count < 5);
+    tPopLine* lines = D_0028ADF0[view];
+    if (count > 0) {
+        count--;
+    }
+    lines[count].Type = line->Type;
+    lines[count].Unknown04 = line->Unknown04;
+    lines[count].Unknown08 = line->Unknown08 * Unknown24;
+    lines[count].Unknown0C = line->Unknown0C * Unknown28;
+    count++;
+    lines[count].Type = -1;
+    count++;
+    counts[view] = count;
+}
+#endif
 
 INCLUDE_ASM("ui/overlayman", func_001B7180__17cPopFinishOverlayi);
 #ifdef SKIP_ASM
@@ -2402,6 +2448,20 @@ INCLUDE_ASM("ui/overlayman", __16cUnlockedOverlayi);
 INCLUDE_ASM("ui/overlayman", func_001B7180__16cUnlockedOverlayi);
 
 INCLUDE_ASM("ui/overlayman", func_001B7198__16cUnlockedOverlay);
+#ifdef SKIP_ASM
+void cUnlockedOverlay::func_001B7198()
+{
+    func_001AB548();
+    if (*reinterpret_cast<int*>(Unknown44 + 4)) {
+        float y = D_002852F8.getGame()->TitleFont->MaxCharHeight + 85.0f + 3.0f + 6.0f;
+        D_00295E90.func_0011ED18(5);
+        D_0028AD30.setColour(1.0f, 1.0f, 1.0f, 1.0f);
+        D_00295E90.func_0011ECD8(-1, 1);
+        D_00295E90.func_0011ED48(3);
+        D_0028AD30.func_0019F6D8(308.5f, y, 3.0f, 480.0f - y);
+    }
+}
+#endif
 
 INCLUDE_ASM("ui/overlayman", func_001B7190__16cUnlockedOverlay);
 
@@ -2677,37 +2737,31 @@ cSaveOverlay::cSaveOverlay()
 #endif
 
 INCLUDE_ASM("ui/overlayman", func_001B49D0__12cSaveOverlayRC5tARGBffff);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-void cSaveOverlay::func_001B49D0(const tARGB& colour, float x, float y, float width, float height)
+#ifdef SKIP_ASM
+void cSaveOverlay::func_001B49D0(const tARGB& colour, float x, float y, float w, float h)
 {
-    cPS2GraphicsMan* graphics = D_00337C58->Unknown724;
-    graphics->func_001E9418(0);
-    graphics->SetTexture(-1, 0);
-    D_00337FE8.func_0014EEE8(colour);
-    D_00337FE8.func_0019B108(x, y, width, height);
+    D_00295E90.func_0011ED48(0);
+    D_00295E90.func_0011ECD8(-1, 1);
+    D_0028AD30.func_00176E38(colour);
+    D_0028AD30.func_0019F6D8(x, y, w, h);
 }
 #endif
 
 INCLUDE_ASM("ui/overlayman", func_001B4A78);
 
 INCLUDE_ASM("ui/overlayman", func_001B4D90__12cSaveOverlay);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+#ifdef SKIP_ASM
 void cSaveOverlay::func_001B4D90()
 {
-    const unsigned short* message;
-    if (mpMemCard->IsRemovable()) {
-        message = func_002C5160(static_cast<cUnknownTextTable*>(D_00337C58->Unknown50), 0x15E);
-    } else {
-        message = func_002C5160(static_cast<cUnknownTextTable*>(D_00337C58->Unknown50), 0xDEB);
-    }
-    D_00337C58->Unknown724->func_001E9458(0x13);
-    cUnknown195FF0 text;
-    text.func_00196028(D_00337C58->Unknown60);
-    text.setAlign(1);
-    text.func_00196070(128.0f, 312.0f, 384.0f, 96.0f);
-    text.func_00196088(message);
-    text.Unknown3C = tVec4F(mFlash, 1.0f, 1.0f, 1.0f);
-    text.func_001957D8(-1, 0);
+    D_00295E90.func_0011ED18(0x13);
+    cUnknown19AA08 box;
+    box.func_0019AF18(D_002852F8.getGame()->MenuFont);
+    box.Unknown1420 = 1;
+    box.Unknown1424 = 0;
+    box.func_0019AF40(128.0f, 336.0f, 384.0f, 96.0f);
+    box.func_0019AF58(text(0xAC));
+    box.Unknown1430 = tARGB(cMCOverlayManager::Unknown3C, 1.0f, 1.0f, 1.0f);
+    box.func_0019AA58();
 }
 #endif
 
