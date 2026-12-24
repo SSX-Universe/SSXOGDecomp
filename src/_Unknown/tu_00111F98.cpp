@@ -258,7 +258,6 @@ static inline tquat& identityRotation(tquat& q)
     return q;
 }
 
-// 44.9%: retail builds the constants again for the axis instead of keeping them over the call.
 void cBoarder::func_00112980()
 {
     identityRotation(Unknown170);

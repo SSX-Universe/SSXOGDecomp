@@ -841,7 +841,6 @@ void cWipeOutRecoverMotion::loseFocus(int next)
 
 INCLUDE_ASM("_Unknown/tu_00141778", resolve__21cWipeOutRecoverMotion);
 #ifdef SKIP_ASM
-// 97.9%: a store into the first axis and the call's delay slot are in another order.
 // Descriptive name: makes it no rotation; in line, as math/quat.h's identity() is with the other copy.
 static inline tquat& identityRotation(tquat& q)
 {
@@ -849,7 +848,7 @@ static inline tquat& identityRotation(tquat& q)
     return q;
 }
 
-// 90.7% (8 bytes long): the clamp branches the other way, and 0.0 and 1.0 sit in saved float registers.
+// 97.9%: a store into the first axis and the call's delay slot are in another order.
 // Lets the rider slide on the ground while he gets up, and turns him to face down the course.
 void cWipeOutRecoverMotion::resolve()
 {

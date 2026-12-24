@@ -526,8 +526,8 @@ void cBoarder::func_001100D8(const t4Vector& direction)
 
 INCLUDE_ASM("_Unknown/tu_0010E6D8", func_00110148__8cBoarder);
 #ifdef SKIP_ASM
-// 94%: saved registers numbered differently, and the matrix row for the board is read without keeping the
-// matrix's address
+// 95.3%: saved registers numbered differently, the foot vector and the offset swap stack slots, and the last
+// flip test is branched where ours uses xor/sltu.
 // Catches a rail ahead: from the angle of the board to it picks the way on, turns the rider round if need be, or
 // drops him onto it as a wipeout.
 // behaviour_diff: the matrix row is read at 0x7730+0x30 in retail and at 0x7760 here, the same address.
@@ -577,14 +577,16 @@ void cBoarder::func_00110148()
     if (height < -30.0f) {
         return;
     }
-    t4Vector foot = axisOf(Unknown4AE0[4], 3);
-    if (Unknown1A0 * (foot - Unknown140) + 30.0f < height) {
+    const t4Matrix& bone = Unknown4AE0[4];
+    t4Vector foot(bone.Rows[3].Vector.X, bone.Rows[3].Vector.Y, bone.Rows[3].Vector.Z, bone.Rows[3].Vector.W);
+    float reach = Unknown1A0 * (foot - Unknown140) + 30.0f;
+    if (reach < height) {
         return;
     }
     D_002C56E8->UnknownA4218 = info.Stype;
-    Unknown290 = info.Stype;
     bool fall = false;
     bool catches = false;
+    Unknown290 = info.Stype;
     if (height < 60.0f && (along * Unknown150 < 0.0f || Unknown424 == MS_Ground)) {
         if (Unknown424 == MS_Air) {
             float first;
@@ -648,13 +650,13 @@ void cBoarder::func_00110148()
 
 INCLUDE_ASM("_Unknown/tu_0010E6D8", func_00110940__8cBoarder);
 #ifdef SKIP_ASM
-// 95%: retail keeps the rider in s0 and the test in s2, ours the other way round
+// 96.9%: saved registers numbered differently (retail keeps the rider in s0 and the test in s2).
 // Pushes the rider out of the ground his body is in, and bounces him off it.
-// behaviour_diff: the lui 0xFFFF is how ours builds the same 0xFFFF0000 for the test of the instance id.
+// An instance id of all ones is none (retail compares the zero-extended word with 0xFFFFFFFF).
 int cBoarder::func_00110940()
 {
-    tIntersectInfo info;
     cWorldBoarder test(&Unknown470, true);
+    tIntersectInfo info;
     test.setUnknown2E0(Unknown2A0);
     float depth = func_0021E000(&D_00299CC8, &test, &info, 0);
     if (depth > 0.0f) {
@@ -683,7 +685,8 @@ int cBoarder::func_00110940()
             hit.Rows[2] = info.Inorm;
             hit.Unknown30 = speed;
             func_00110CB0(hit, info.Inorm, bounce);
-            if (reinterpret_cast<const unsigned int&>(info.Inst) != 0xFFFF0000) {
+            long instance = reinterpret_cast<const unsigned int&>(info.Inst);
+            if (instance != 0xFFFFFFFFL) {
                 D_002C56E8->func_001FEDD0(this, func_002237F8(&D_00299CC8, reinterpret_cast<tInstanceId&>(info.Inst)));
             }
             D_002C56E8->func_001FE538(this);
