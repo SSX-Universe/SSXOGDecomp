@@ -88,8 +88,8 @@ public:
     void func_0012FA30(int anim);
     void func_0012FA58(cScreenOverlay* overlay); // draws
 
-    /* 0x00 */ int Unknown00; // set while the lesson's background fades in or out
-    /* 0x04 */ int Unknown04; // which background
+    /* 0x00 */ bool Unknown00; // set while the lesson's background fades in or out
+    /* 0x04 */ bool Unknown04; // which background
     /* 0x08 */ int Unknown08; // how many frames of the fade are left
     /* 0x0C */ tLessonTrack Tracks[32];
 };

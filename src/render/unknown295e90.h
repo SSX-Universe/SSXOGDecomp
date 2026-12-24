@@ -72,6 +72,11 @@ struct tVertexUV {
     float U, V;
 };
 
+// The two lighting matrices as the draw state keeps them: 8-byte aligned, unlike tLightMats.
+struct tDrawLightMats {
+    tDrawMatrix Matrix[2];
+};
+
 class cUnknown2913B0 {
 public:
     // Project vertices into the array at 0x1450; positions of four or three floats, with or without colours
@@ -250,7 +255,8 @@ public:
     /* 0x1380 */ tDrawMatrix ScreenNetMatrix; // the product of the two
     /* 0x13C0 */ int Unknown13C0; // set once the product is made
     /* 0x13C4 */ int Unknown13C4; // 1 for 16/9 (the debug menu's "Aspect Ratio")
-    /* 0x13C8 */ char Unknown13C8[0x88];
+    /* 0x13C8 */ char Unknown13C8[8];
+    /* 0x13D0 */ tDrawLightMats LightMats; // the lighting matrices, copied from a tLightMats
     /* 0x1450 */ char* Unknown1450;
     /* 0x1454 */ int Unknown1454; // how many vertices the array at 0x1450 has
     /* 0x1458 */ unsigned long* VifPtr; // where the next packet goes (Tricky's name)

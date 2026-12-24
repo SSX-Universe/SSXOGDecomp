@@ -36,7 +36,9 @@
 
 class cUnknown146910 {
 public:
-    int func_00146EC8();
+    void func_00146EC8();
+
+    char Unknown00[0x20]; // larger than small data
 };
 extern cUnknown146910 D_002795B8;
 extern cMenuSys D_0028ABE0;
@@ -45,7 +47,7 @@ extern tAIUnknownTable D_0027A598;
 extern const char D_002C4110[]; // the name the lesson's rider is allocated with
 extern const char D_002AA108[]; // "RaceStart"
 extern char D_002C4138[];       // "RaceEnd"
-extern int D_0027BC08;
+extern int D_0027BC08[];
 // The clips the rider picks from, for each of four characters (descriptive account).
 extern int D_002C4118[2];
 extern int D_002C4120[2];
@@ -106,6 +108,35 @@ static inline tLessonPlayerView* humanPlayer()
     return reinterpret_cast<tLessonPlayerView*>(D_002852F8.getGame()->Unknown1C->Unknown8C[0]);
 }
 
+// The second rider of the race being set up: the one who shows the tricks (descriptive account).
+static inline tRacePlayer* lessonDemonstrator(tAIUnknownTable* table)
+{
+    return &table->Roster.Players[1];
+}
+
+// Descriptive names (inlines of the original, inferred from the two asserted depths): the view and matrix stacks.
+static inline void pushView(cUnknown295E90& graphics)
+{
+    ASSERT(graphics.View < 3);
+    graphics.Views[graphics.View + 1] = graphics.Views[graphics.View];
+    graphics.View++;
+}
+
+static inline void pushMatrix(cUnknown295E90& graphics)
+{
+    ASSERT(graphics.Unknown3D0 < 12);
+    graphics.Unknown3D4[1] = *graphics.Unknown3D4;
+    graphics.Unknown3D4++;
+    graphics.Unknown3D0++;
+}
+
+static inline void popMatrix(cUnknown295E90& graphics)
+{
+    graphics.Unknown3D0--;
+    graphics.Unknown3D4--;
+    D_002913B0.setView(*graphics.Unknown3D4);
+}
+
 static inline cBackdropOverlay* backdrop()
 {
     return static_cast<cBackdropOverlay*>(D_002852F8.getGame()->Unknown38->func_001A3750());
@@ -145,9 +176,9 @@ INCLUDE_ASM("_Unknown/tu_0012F290", func_0012F298__11tLessonAnim);
 #ifdef SKIP_ASM
 void tLessonAnim::func_0012F298()
 {
-    State = 0;
     Time = 0.0f;
     Frame = 0;
+    State = 0;
 }
 #endif
 
@@ -157,12 +188,12 @@ void tLessonAnim::func_0012F2A8()
 {
     switch (State) {
     case 0:
-        Frame = 0;
         Time = 0.0f;
+        Frame = 0;
         break;
     case 1:
-        Time = Duration;
         Frame = NumFrames - 1;
+        Time = Duration;
         break;
     case 2:
         Time += 1.0f / 60.0f;
@@ -170,7 +201,7 @@ void tLessonAnim::func_0012F2A8()
             Time = Duration;
             State = 1;
         }
-        Frame = EA::Math::floatToInt(EA::Math::fFloor(Time / Duration * (NumFrames - 1)));
+        Frame = static_cast<int>(EA::Math::fFloor(Time / Duration * (NumFrames - 1)));
         ASSERT(Frame >= 0 && Frame < NumFrames);
         break;
     case 3:
@@ -179,7 +210,7 @@ void tLessonAnim::func_0012F2A8()
             Time = 0.0f;
             State = 0;
         }
-        Frame = EA::Math::floatToInt(EA::Math::fFloor(Time / Duration * (NumFrames - 1)));
+        Frame = static_cast<int>(EA::Math::fFloor(Time / Duration * (NumFrames - 1)));
         ASSERT(Frame >= 0 && Frame < NumFrames);
         break;
     }
@@ -267,8 +298,8 @@ INCLUDE_ASM("_Unknown/tu_0012F290", func_0012F628__13cLessonScript);
 #ifdef SKIP_ASM
 void cLessonScript::func_0012F628()
 {
-    Unknown00 = 0;
-    Unknown04 = 0;
+    Unknown00 = false;
+    Unknown04 = false;
     Unknown08 = 0;
     MEM_fill(Tracks, 0, sizeof(Tracks));
     for (int i = 0; i < 18; i++) {
@@ -281,8 +312,8 @@ INCLUDE_ASM("_Unknown/tu_0012F290", func_0012F698__13cLessonScript);
 #ifdef SKIP_ASM
 void cLessonScript::func_0012F698()
 {
-    Unknown00 = 0;
-    Unknown04 = 0;
+    Unknown00 = false;
+    Unknown04 = false;
     Unknown08 = 0;
     MEM_fill(Tracks, 0, sizeof(Tracks));
     for (int i = 0; i < 18; i++) {
@@ -296,13 +327,12 @@ INCLUDE_ASM("_Unknown/tu_0012F290", func_0012F708__13cLessonScriptPi);
 void cLessonScript::func_0012F708(int* script)
 {
     for (int i = 0; i < 32; i++) {
-        tLessonTrack& track = Tracks[i];
-        if (!track.Script) {
-            track.Script = script;
-            track.LoopCount = 0;
-            track.Wait = 0;
-            track.Pc = 0;
-            track.LoopPc = 0;
+        if (!Tracks[i].Script) {
+            Tracks[i].Script = script;
+            Tracks[i].Wait = 0;
+            Tracks[i].Pc = 0;
+            Tracks[i].LoopPc = 0;
+            Tracks[i].LoopCount = 0;
             return;
         }
     }
@@ -311,14 +341,16 @@ void cLessonScript::func_0012F708(int* script)
 
 INCLUDE_ASM("_Unknown/tu_0012F290", func_0012F748__13cLessonScript);
 #ifdef SKIP_ASM
+// 98.7%: in command 0x900000 the count and the program counter are stored in the other order
 void cLessonScript::func_0012F748()
 {
     for (int i = 0; i < 18; i++) {
         D_00278068.Anims[i]->func_0012F2A8();
     }
-    for (int i = 0; i < 32; i++) {
-        tLessonTrack& track = Tracks[i];
-        while (track.Script) {
+    tLessonTrack* track_ = Tracks;
+    for (int i = 0; i < 32; i++, track_++) {
+        tLessonTrack& track = *track_;
+        while (track.Script != 0) {
             ASSERT(track.Pc < 0x40);
             if (track.Wait > 0) {
                 track.Wait--;
@@ -326,6 +358,9 @@ void cLessonScript::func_0012F748()
             }
             int command = track.Script[track.Pc];
             switch (command & 0xFFFF0000) {
+            default:
+                track.Script = 0;
+                break;
             case 0x100000:
                 track.Pc++;
                 func_0012FA08(command & 0xFFFF);
@@ -363,7 +398,7 @@ void cLessonScript::func_0012F748()
                 break;
             case 0x700000:
                 track.Pc++;
-                if (Unknown00) {
+                if (Unknown00 != 0) {
                     Unknown00 = 0;
                     Unknown08 = 60 - Unknown08;
                     track.Wait = Unknown08;
@@ -380,15 +415,12 @@ void cLessonScript::func_0012F748()
             case 0x900000:
                 if (track.LoopCount > 0) {
                     track.Pc = track.LoopPc;
-                    track.LoopCount--;
+                    track.LoopCount = track.LoopCount - 1;
                 } else {
                     track.LoopPc = 0;
                     track.Pc++;
                     track.LoopCount = 0;
                 }
-                break;
-            default:
-                track.Script = 0;
                 break;
             }
         }
@@ -414,7 +446,8 @@ INCLUDE_ASM("_Unknown/tu_0012F290", func_0012FA08__13cLessonScripti);
 #ifdef SKIP_ASM
 void cLessonScript::func_0012FA08(int anim)
 {
-    D_00278068.func_00131B00(func_0012F9E0(anim));
+    int index = func_0012F9E0(anim);
+    D_00278068.func_00131B00(index);
 }
 #endif
 
@@ -422,7 +455,8 @@ INCLUDE_ASM("_Unknown/tu_0012F290", func_0012FA30__13cLessonScripti);
 #ifdef SKIP_ASM
 void cLessonScript::func_0012FA30(int anim)
 {
-    D_00278068.func_00131AC0(func_0012F9E0(anim));
+    int index = func_0012F9E0(anim);
+    D_00278068.func_00131AC0(index);
 }
 #endif
 
@@ -430,7 +464,10 @@ INCLUDE_ASM("_Unknown/tu_0012F290", func_0012FA58__13cLessonScriptP14cScreenOver
 #ifdef SKIP_ASM
 void cLessonScript::func_0012FA58(cScreenOverlay* overlay)
 {
-    if (Unknown00 || Unknown08 > 0) {
+    if (!Unknown00 && Unknown08 <= 0) {
+        return;
+    }
+    {
         D_00295E90.func_0011ED18(0xE);
         D_00295E90.func_0011ED48(3);
         float alpha = 1.0f;
@@ -440,11 +477,11 @@ void cLessonScript::func_0012FA58(cScreenOverlay* overlay)
             if (Unknown00) {
                 alpha = 1.0f - alpha;
             }
-        }
-        if (1.0f < alpha) {
-            alpha = 1.0f;
-        } else if (alpha < 0.0f) {
-            alpha = 0.0f;
+            if (1.0f < alpha) {
+                alpha = 1.0f;
+            } else if (alpha < 0.0f) {
+                alpha = 0.0f;
+            }
         }
         D_0028AD30.setColour(alpha, 1.0f, 1.0f, 1.0f);
         if (Unknown04) {
@@ -467,7 +504,7 @@ cLessonMan::cLessonMan(tUnknown1E8970* loader, int bucket) : cBxObjNode(bucket)
     cBoarder* rider = new (D_002C4110, 0) cBoarder;
     Unknown3C = 0;
     Rider = rider;
-    rider->func_00105050(1, reinterpret_cast<tAIUnknownEntry*>(reinterpret_cast<char*>(&D_0027A598) + 0x12E4));
+    rider->func_00105050(1, reinterpret_cast<tAIUnknownEntry*>(lessonDemonstrator(&D_0027A598)));
     tPartFlags flags;
     flags.func_001E93B8();
     func_001E9070(loader, Rider, 0, flags);
@@ -614,33 +651,38 @@ void cLessonMan::func_0012FF98(int state)
 
 INCLUDE_ASM("_Unknown/tu_0012F290", func_00186DC8__10cLessonMan);
 #ifdef SKIP_ASM
+// 79.3%: the draw state, the graphics manager and this are in other registers, and the offset's copy to the
+//    vector goes through memory once
 void cLessonMan::func_00186DC8()
 {
     if (Unknown3C) {
-        float width = D_002913B0.Unknown240;
-        float height = D_002913B0.Unknown244;
-        D_00295E90.Views[D_00295E90.View + 1] = D_00295E90.Views[D_00295E90.View];
-        D_00295E90.View++;
-        D_00295E90.func_001319B0(width * 0.018565060570836067f, height * 0.1f, width * 0.2828017473220825f,
-                                 height * 0.3933350443840027f);
-        func_00131958(&D_00295E90, 0.37021636962890625f, 10.0f, 100000.0f);
-        ASSERT(D_00295E90.Unknown3D0 < 12);
-        D_00295E90.Unknown3D4[1] = *D_00295E90.Unknown3D4;
-        D_00295E90.Unknown3D4++;
-        D_00295E90.Unknown3D0++;
-        t4Vector eye(73.99202728271484f, 8.805580139160156f, 121.15090942382812f, 1.0f);
-        func_001BD328(&D_00295E90, &eye, -0.005178770516067743f, -1.5723919868469238f, 0.0f);
+        cUnknown2913B0* draw = &D_002913B0;
+        cUnknown295E90* graphics = &D_00295E90;
+        float width = draw->Unknown240;
+        float height = draw->Unknown244;
+        pushView(*graphics);
+        graphics->func_001319B0(width * 0.018565060570836067f, height * 0.1f, width * 0.2828017473220825f,
+                                height * 0.3933350443840027f);
+        func_00131958(graphics, 0.37021636962890625f, 10.0f, 100000.0f);
+        pushMatrix(*graphics);
+        t4Vector vector(73.99202728271484f, 8.805580139160156f, 121.15090942382812f, 1.0f);
+        func_001BD328(graphics, &vector, -0.005178770516067743f, -1.5723919868469238f, 0.0f);
         t4Matrix matrix;
         reinterpret_cast<tDrawMatrix*>(&matrix)->identity();
         tLessonModelView* view = reinterpret_cast<tLessonModelView*>(Rider);
-        t3Vector offset = view->Scale * view->Offset;
-        matrix.translate(t4Vector(offset.Vector.X, offset.Vector.Y, offset.Vector.Z, 1.0f));
+        const t3Vector& offset = view->Scale * view->Offset;
+        vector.Vector.X = offset.Vector.X;
+        vector.Vector.Y = offset.Vector.Y;
+        vector.Vector.Z = offset.Vector.Z;
+        vector.Vector.W = 1.0f;
+        matrix.translate(vector);
         Rider->Unknown79C.func_001EF098(reinterpret_cast<int>(&matrix));
         Rider->Unknown79C.func_001EF0B0(2);
-        func_00131838(&D_00295E90);
-        int layer = D_00295E90.getDrawLayer();
-        D_00295E90.func_0011ED48(0);
-        D_00295E90.func_0011ED18(3);
+        func_00131838(graphics);
+        int layer = draw->Unknown14;
+        graphics->func_0011ED48(0);
+        graphics->func_0011ED18(3);
+        tLightMats lights;
         t4Vector ambient(1.0f, 0.4f, 0.4f, 0.4f);
         t4Vector direction0(0.0f, 0.0f, 0.0f, 0.0f);
         t4Vector colour0(0.0f, 0.0f, 0.0f, 0.0f);
@@ -648,17 +690,15 @@ void cLessonMan::func_00186DC8()
         t4Vector colour1(0.0f, 1.0f, 1.0f, 1.0f);
         t4Vector direction2(0.0f, 0.0f, 0.0f, 0.0f);
         t4Vector colour2(0.0f, 0.0f, 0.0f, 0.0f);
-        tLightMats lights;
         func_001BD888(&lights, &ambient, &direction0, &colour0, &direction1, &colour1, &direction2, &colour2);
-        *reinterpret_cast<tLightMats*>(reinterpret_cast<char*>(&D_002913B0) + 0x13D0) = lights;
+        draw->LightMats = *reinterpret_cast<const tDrawLightMats*>(&lights);
         Rider->Unknown79C.func_001EED60(0);
         Rider->Unknown79C.func_001EEE30();
-        D_00295E90.func_0011ED18(layer);
-        D_00295E90.Unknown3D0--;
-        D_002913B0.setView(*--D_00295E90.Unknown3D4);
-        func_00131848(&D_00295E90);
-        D_002913B0.func_001CB238(0, 0);
-        func_00131838(&D_00295E90);
+        graphics->func_0011ED18(layer);
+        popMatrix(*graphics);
+        func_00131848(graphics);
+        draw->func_001CB238(0, 0);
+        func_00131838(graphics);
     }
 }
 #endif
@@ -748,7 +788,7 @@ void func_00130728(cLessonMan* man, cScreenOverlay* overlay)
     D_00295E90.func_0011ECD8(-1, 1);
     D_00295E90.func_0011ED48(3);
     D_0028AD30.setColour(1.0f, 1.0f, 1.0f, 1.0f);
-    D_0028AD30.func_0019F6D8(100.0f, 77.0f, 500.0f, 3.0f);
+    D_0028AD30.func_0019F6D8(100.0f, 78.5f, 500.0f, 3.0f);
     func_001A90B8(overlay, 0x6C, 0x20, 100.0f, 80.0f, 0.5f, 0.5f);
 }
 #endif
@@ -840,11 +880,13 @@ int cLessonMan::func_00130C18()
 {
     if (backdrop()->UnknownCC) {
         int answer = backdrop()->func_001AAD78(-1);
-        if (answer != 0) {
-            if (answer != 2) {
-                D_002852F8.getGame()->LessonMan->func_0012FF48(7);
-            }
+        if (answer == 0) {
+            return 0;
         }
+        if (answer == 2) {
+            return 0;
+        }
+        D_002852F8.getGame()->LessonMan->func_0012FF48(7);
         return 0;
     }
     cPadDevice* pad = humanPlayer()->Input->Pad;
@@ -880,11 +922,13 @@ void cLessonMan::func_00130D50()
 
 INCLUDE_ASM("_Unknown/tu_0012F290", func_00130DB8__10cLessonMan);
 #ifdef SKIP_ASM
+// 98.1%: the path system and the player are in each other's registers
 void cLessonMan::func_00130DB8()
 {
     tLessonPlayerView* player = humanPlayer();
-    cEventPath* first = D_0028ACF8.func_0019C4D0();
-    cAIPath* second = D_0028ACF8.func_0019C4D8(0);
+    cPathSys* paths = &D_0028ACF8;
+    cEventPath* first = paths->func_0019C4D0();
+    cAIPath* second = paths->func_0019C4D8(0);
     player->Rider->func_00106578(first, second);
     player->Rider->func_001050F0();
     player->Rider->func_00107C80();
@@ -1094,8 +1138,9 @@ void cLessonEndHandler::OnGainState(cLessonMan& man)
     cBxCamera* camera = D_002852F8.getGame()->Views[0].Unknown10;
     camera->func_0015DA00(D_002C4138);
     D_002852F8.getGame()->Unknown1C->func_00100E60();
-    humanPlayer()->Input->Pad->Unknown28 = 0;
-    humanPlayer()->Rider->func_0010A1B8();
+    tLessonPlayerView* player = humanPlayer();
+    player->Input->Pad->Unknown28 = 0;
+    player->Rider->func_0010A1B8();
     man.func_00130E70();
 }
 #endif
@@ -1110,7 +1155,7 @@ void cLessonEndHandler::OnUpdate(cLessonMan& man)
             man.func_00130D50();
             D_002852F8.getGame()->Unknown1C->setAIState(AIS_RestartLesson);
         } else if (man.Selected == 0) {
-            D_0027BC08 = 0x10;
+            D_0027BC08[0] = 0x10;
             backdrop()->func_001A94A8();
             D_002852F8.getGame()->LessonMan->func_0012FF48(7);
         }
@@ -1243,17 +1288,33 @@ extern "C" void func_00131838(cUnknown295E90* graphics)
 
 INCLUDE_ASM("_Unknown/tu_0012F290", func_00131848);
 #ifdef SKIP_ASM
+// 95.3%: the decrement and the loading of the view's size are in the other order
 // Goes back to the view before.
 extern "C" void func_00131848(cUnknown295E90* graphics)
 {
+    ASSERT(graphics);
     graphics->View--;
     cUnknown295E90::tView& view = graphics->Views[graphics->View];
     graphics->func_001319B0(view.X, view.Y, view.W, view.H);
     if (view.Unknown00 == 0) {
         func_00131958(graphics, view.Unknown1C, view.Unknown14, view.Unknown18);
     } else {
-        graphics->setOrtho(view.Unknown20, view.Unknown24, view.Unknown28, view.Unknown2C, view.Unknown14,
-                           view.Unknown18);
+        float left = view.Unknown20;
+        float top = view.Unknown24;
+        float right = view.Unknown28;
+        float bottom = view.Unknown2C;
+        float zNear = view.Unknown14;
+        float zFar = view.Unknown18;
+        cUnknown295E90::tView& current = graphics->Views[graphics->View];
+        current.Unknown00 = 1;
+        current.Unknown20 = left;
+        current.Unknown24 = top;
+        current.Unknown28 = right;
+        current.Unknown2C = bottom;
+        current.Unknown14 = zNear;
+        current.Unknown18 = zFar;
+        D_002913B0.func_001C59C0(current.X, current.Y, current.W, current.H, current.Unknown14, current.Unknown18,
+                                 current.Unknown20, current.Unknown24, current.Unknown28, current.Unknown2C);
     }
 }
 #endif
@@ -1275,11 +1336,10 @@ INCLUDE_ASM("_Unknown/tu_0012F290", func_001319B0__14cUnknown295E90ffff);
 #ifdef SKIP_ASM
 void cUnknown295E90::func_001319B0(float x, float y, float w, float h)
 {
-    tView& view = Views[View];
-    view.X = x;
-    view.Y = y;
-    view.W = w;
-    view.H = h;
+    Views[View].X = x;
+    Views[View].Y = y;
+    Views[View].W = w;
+    Views[View].H = h;
     D_002913B0.func_001C5860(x, y, w, h);
 }
 #endif
