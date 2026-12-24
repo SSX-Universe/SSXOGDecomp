@@ -2284,7 +2284,154 @@ void cBoarderRender::func_0011DE20()
 }
 #endif
 
-INCLUDE_ASM("ai/boarderrender", func_0011DF68);
+INCLUDE_ASM("ai/boarderrender", func_0011DF68__15cBoarderHandler);
+#ifdef SKIP_ASM
+extern "C" {
+// Draws a trail's ribbon with its newest matrix (_Unknown/tu_001E65C0).
+void func_001E6620(tBoarderRenderRecord* record, tBoarderRenderMatrix* newest);
+// Draws the rider's model into the shadow's texture (_Unknown/tu_001EC068).
+void func_001EEB08(tUnknown1EE3E8* model, cPlayerShadow* shadow, const tARGB* colour, const tARGB* colour2);
+}
+
+// 87.6%: registers; retail takes the rows of the matrices at 0x75F0 and 0x7630 through kept addresses and copies the
+// lighting matrices with offsets from the draw state (same values to the same places).
+// Draws the rider and what goes with him: the trails, the indicator above him and his shadow.
+void cBoarderHandler::func_0011DF68()
+{
+    if (!Unknown79C.Unknown6580 || D_002852F8.getGame()->Unknown1C->CurrentAIState == 6 || Unknown448 == 0.0f) {
+        return;
+    }
+    cReplay* replay = D_002852F8.getGame()->Unknown40;
+    bool early = replay && replay->State && replay->State < 10;
+    bool paused = D_002852F8.getGame()->func_00187CE8();
+    bool countdown = D_002852F8.getGame()->Unknown1C->CurrentAIState == 1;
+    if (!paused && !early && !countdown && !cBoarderState::Unknown38 && D_002852F8.getGame()->Unknown298 == 1) {
+        cGame* game = D_002852F8.getGame();
+        tGameView* view = game->func_00181D28();
+        if (view->View.Unknown58 < Unknown268.X) {
+            view->View.Unknown58 = Unknown268.X;
+        }
+    }
+    tBoarderRenderRecord& board = Unknown020;
+    if (board.isDrawable()) {
+        tBoarderRenderMatrix newest;
+        func_0011E8A8(&newest);
+        func_001E6620(&board, &newest);
+    }
+    tBoarderRenderRecord& other = Unknown200;
+    if (other.isDrawable() && !*reinterpret_cast<const int*>(&Unknown464->Unknown60)) {
+        tBoarderRenderMatrix newest;
+        func_0011EB00(&newest);
+        func_001E6620(&other, &newest);
+    }
+    Unknown3E0->func_0011CDC0();
+    if (D_002852F8.getGame()->Unknown298 >= 2 && D_002852F8.getGame()->Unknown1C->Unknown7C >= 2 &&
+        getUnknown41C(this) == 1) {
+        cGame* game = D_002852F8.getGame();
+        if (game->func_00181D28()->Unknown10->func_0015BD28() != static_cast<cBoarder*>(this)) {
+            Unknown3E4->func_0011C6F0();
+        }
+    }
+
+    t4Matrix& stance = Unknown4AA0;
+    t4Vector position = rowOf(stance, 3);
+    float radius = 50.0f;
+    if (Unknown418 >= 0) {
+        radius = 100.0f;
+    }
+    t4Vector min;
+    t4Vector max;
+    min.Vector.X = position.Vector.X - radius;
+    min.Vector.Y = position.Vector.Y - radius;
+    min.Vector.Z = position.Vector.Z + -50.0f;
+    max.Vector.X = position.Vector.X + radius;
+    max.Vector.Y = position.Vector.Y + radius;
+    max.Vector.Z = position.Vector.Z + 250.0f;
+    if (D_00295E90.func_001BE110(min, max) == 1) {
+        return;
+    }
+
+    func_0011DE20();
+    if (*reinterpret_cast<const int*>(&Unknown464->Unknown60)) {
+        *reinterpret_cast<tDrawMatrix*>(&Unknown4AE0[19]) = *reinterpret_cast<const tDrawMatrix*>(&Unknown4AE0[1]);
+        t4Matrix& body = Unknown4AE0[19];
+        t4Vector moved = rowOf(body, 3) - rowOf(body, 1) * 15.0f + rowOf(body, 0) * 30.0f;
+        body.Rows[3].Vector.X = moved.Vector.X;
+        body.Rows[3].Vector.Y = moved.Vector.Y;
+        body.Rows[3].Vector.Z = moved.Vector.Z;
+        body.Rows[3].Vector.W = moved.Vector.W;
+    } else {
+        *reinterpret_cast<tDrawMatrix*>(&Unknown4AE0[19]) = *reinterpret_cast<const tDrawMatrix*>(&Unknown4A60);
+    }
+    Unknown79C.func_001EF0B0(2);
+    tLightMats lights;
+    func_001BD888(&lights, reinterpret_cast<const t4Vector*>(&Unknown400),
+                  reinterpret_cast<const t4Vector*>(&Unknown440[0]), reinterpret_cast<const t4Vector*>(&Unknown410[0]),
+                  reinterpret_cast<const t4Vector*>(&Unknown440[1]), reinterpret_cast<const t4Vector*>(&Unknown410[1]),
+                  reinterpret_cast<const t4Vector*>(&Unknown440[2]), reinterpret_cast<const t4Vector*>(&Unknown410[2]));
+    if (Unknown448 < 0.95f) {
+        D_00295E90.func_0011ED48(1);
+        D_00295E90.func_0011ED08(0, 0);
+        Unknown79C.func_001EEAB0(Unknown3F8);
+        Unknown79C.func_001EEE30();
+        D_00295E90.func_0011ED28(1, 0, 0.08f);
+        lights.Matrix1.Rows[3].Vector.W = Unknown448 * 128.0f;
+        D_002913B0.LightMats.Matrix[0] = *reinterpret_cast<const tDrawMatrix*>(&lights.Matrix0);
+        D_002913B0.LightMats.Matrix[1] = *reinterpret_cast<const tDrawMatrix*>(&lights.Matrix1);
+        D_00295E90.func_0011ED48(3);
+        D_00295E90.func_0011ED08(2, 0);
+        Unknown79C.func_001EEAB0(Unknown3F8);
+        Unknown79C.func_001EEE30();
+        D_00295E90.func_0011ED08(0, 0);
+        D_00295E90.func_0011ED28(0, 2, 0.08f);
+    } else {
+        D_002913B0.LightMats.Matrix[0] = *reinterpret_cast<const tDrawMatrix*>(&lights.Matrix0);
+        D_002913B0.LightMats.Matrix[1] = *reinterpret_cast<const tDrawMatrix*>(&lights.Matrix1);
+        D_00295E90.func_0011ED48(3);
+        Unknown79C.func_001EEAB0(Unknown3F8);
+        Unknown79C.func_001EEE30();
+    }
+
+    if (D_002852F8.getGame()) {
+        if (!Unknown004) {
+            Unknown004 = 1;
+            t4Matrix& left = Unknown4AE0[15];
+            t4Matrix& right = Unknown4AE0[18];
+            t4Vector centre = (rowOf(left, 3) + rowOf(right, 3)) * 0.5f;
+            t3Vector middle;
+            middle = centre;
+            t3Vector light;
+            light.Vector.Z = -1.0f;
+            light.Vector.X = 0.0f;
+            light.Vector.Y = 0.0f;
+            Unknown008->CalculateShadowProjection(middle, reinterpret_cast<const t3Vector&>(Unknown1A0), light,
+                                                  Unknown4AE0, Unknown5760.Rows);
+            int previous = D_00295E90.getDrawLayer();
+            D_00295E90.func_0011ED18(1);
+            D_00295E90.func_0011ECC8(Unknown008->mLockTexture);
+            D_00295E90.func_0011ED28(2, 0, 0.08f);
+            D_00295E90.func_0011ED38(1);
+            D_00295E90.func_0011ED48(0);
+            D_00295E90.func_0011ECB8(Unknown008->mLockTexture, tARGB(0.0f, 0.0f, 0.0f, 0.0f));
+            float height = 0.0f;
+            if (getUnknown424() == 2) {
+                height = Unknown1BC >= 0.0f ? 0.0f : Unknown1BC < -5.0f ? -5.0f : Unknown1BC;
+            }
+            float shade = 0.3f - height / -5.0f * 0.3f;
+            tARGB colour(1.0f, shade, shade, shade);
+            tARGB colour2(1.0f, 0.3f, 0.3f, 0.3f);
+            func_001EEB08(&Unknown79C, Unknown008, &colour, &colour2);
+            D_00295E90.func_0011ECA8();
+            D_00295E90.func_0011ED28(0, 2, 0.08f);
+            D_00295E90.func_0011ED38(0);
+            D_00295E90.func_0011ED18(previous);
+        }
+        Unknown008->AddShadow();
+    }
+    D_00295E90.func_0011ED48(3);
+    D_002913B0.func_001CB238(0, 0);
+}
+#endif
 
 INCLUDE_ASM("ai/boarderrender", func_0011E8A8__14cBoarderRenderP20tBoarderRenderMatrix);
 #ifdef SKIP_ASM
@@ -2353,11 +2500,11 @@ INCLUDE_ASM("ai/boarderrender", _GLOBAL_$I$__21cAIUnknown3E0PartA320);
 INCLUDE_ASM("ai/boarderrender", _$_13cAIUnknown3E0);
 
 
-INCLUDE_ASM("ai/boarderrender", func_0011ECA8__14cUnknown295E90PUlT1i);
+INCLUDE_ASM("ai/boarderrender", func_0011ECA8__14cUnknown295E90);
 #ifdef SKIP_ASM
-void cUnknown295E90::func_0011ECA8(unsigned long* start, unsigned long* end, int linked)
+void cUnknown295E90::func_0011ECA8()
 {
-    D_002913B0.func_001C4F28(start, end, linked);
+    D_002913B0.func_001C4F28();
 }
 #endif
 

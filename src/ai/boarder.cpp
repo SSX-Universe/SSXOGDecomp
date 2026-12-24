@@ -344,7 +344,6 @@ extern "C" void func_00104978(cBoarder* rider);
 extern "C" {
 void func_0014C020(void* player, float value);
 void func_0014C0F0(void* player);
-void func_0011DF68(cBoarderHandler* handler);
 void func_0014BF30(void* player, cBxReplayFrame* data);
 void func_0014BF88(void* player, cBxReplayFrame* data);
 }
@@ -3198,7 +3197,7 @@ INCLUDE_ASM("ai/boarder", func_0010B358__15cBoarderHandler);
 #ifdef SKIP_ASM
 void cBoarderHandler::func_0010B358()
 {
-    func_0011DF68(this);
+    func_0011DF68();
 }
 #endif
 

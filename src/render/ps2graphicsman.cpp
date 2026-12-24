@@ -1193,12 +1193,12 @@ void cUnknown2913B0::func_001C4F10()
 }
 #endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001C4F28__14cUnknown2913B0PUlT1i);
+INCLUDE_ASM("render/ps2graphicsman", func_001C4F28__14cUnknown2913B0);
 #ifdef SKIP_ASM
 // 72%: the same stores; constants and window fields are loaded in another order.
 // Queues a packet that draws into the whole frame: the frame buffer, the window as the scissor and the screen's
-// centre as the offset. The arguments of the name aren't used.
-void cUnknown2913B0::func_001C4F28(unsigned long* start, unsigned long* end, int linked)
+// centre as the offset.
+void cUnknown2913B0::func_001C4F28()
 {
     unsigned long* packet = VifPtr;
     packet[2] = 0x1300000000000000UL;
