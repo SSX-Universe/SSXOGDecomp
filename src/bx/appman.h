@@ -183,7 +183,8 @@ public:
     // Tricky names (the game pointer is at 0x6EC: object/railmannode's constructors read it there). Tricky has the
     // model name list here (cAIUnknown64, 0x634 bytes) and a big file's record at 0x698 (cUnknown23BB70, 0x8C
     // bytes); which is smaller in this game is not known, so both are bytes until this game's constructor is read.
-    /* 0x064 */ char Unknown64[0x67C];
+    /* 0x064 */ char Unknown64[0x678];
+    /* 0x6DC */ int Unknown6DC; // a tick count (sound/bxaudio times the punch sound with it)
     /* 0x6E0 */ cPS2GraphicsMan* Unknown724;
     /* 0x6E4 */ cUnknown1F8C98* Unknown728;
     /* 0x6E8 */ cAIUnknown72C* Unknown72C;

@@ -224,12 +224,13 @@ public:
     /* 0x57A0 */ cEventPath* Unknown57A0;
     /* 0x57A4 */ cAIPath* Unknown57A4;
     /* 0x57A8 */ char Unknown57A8[8];
-    /* 0x57B0 */ cAirPredictor Unknown57B0;
     // THIS GAME: the rider is larger from here on. Only two members are checked (object/railmannode): the counts of
     // the run at 0x83D0 (cTrickTriggerNode reads the int at 0x70 of them, where Tricky's reads
     // Unknown5820.Unknown74.Unknown7C) and the handler at 0x8584. Tricky's scoring state (cAIUnknown5820 Unknown5820,
     // at 0x5820 there) is left out until its place here is known; the rest is placeholders.
-    char UnknownPad5750[0x83D0 - 0x5750];
+    char UnknownPad5750[0x8300 - 0x56E0];
+    /* 0x8300 */ cAirPredictor Unknown57B0; // checked: 0x8300 (cBXAudio::func_001FF988 reads its time in the air at 0x8344)
+    char UnknownPad8370[0x83D0 - 0x8370];
     /* 0x83D0 */ tAIUnknown5894 Unknown83D0; // checked
     char UnknownPad848C[0x8584 - 0x848C];
     /* 0x8584 */ cBoarderHandler* Unknown5AE0; // checked (cLapBoostNode::update)

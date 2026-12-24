@@ -10,10 +10,10 @@ hook runs it on main; by hand: `python3 scripts/matching_report.py`.
 | Full link | byte-identical |
 | Compiler | `ee-gcc 2.9-ee-991111`, `-O2 -fno-edge-lcm` ([evidence](docs/notes/compiler_versions.md)) |
 | Functions | about 4,800 (the Ghidra server's count; splat labels 6,594 starts, which over-splits) |
-| Split into source files | 1974, in 75 units |
-| With C++ | 1592 |
-| Matching | 1464 |
-| Code matching | 208,344 of 1,483,352 bytes of `.text` (14.05%); 413,256 bytes (27.86%) are split into source files |
+| Split into source files | 2082, in 77 units |
+| With C++ | 1821 |
+| Matching | 1674 |
+| Code matching | 258,952 of 1,483,352 bytes of `.text` (17.46%); 428,224 bytes (28.87%) are split into source files |
 
 A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%** when it has C++ under
 `#ifdef SKIP_ASM` that still differs (objdiff's score), and a **stub** while it is only an `INCLUDE_ASM` line.
@@ -48,13 +48,15 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `object/keyframeanim` | 7 | 7 | 5 |
 | `main/memcard` | 107 | 0 | 0 |
 | `_Unknown/tu_001DC530` | 26 | 26 | 25 |
+| `sound/bxspeech` | 95 | 95 | 89 |
+| `_Unknown/tu_001F2AB0` | 13 | 13 | 12 |
 | `sound/asyncsys` | 12 | 12 | 12 |
 | `sound/bankmanager` | 22 | 22 | 22 |
 | `sound/bankmonitor` | 44 | 44 | 44 |
 | `_Unknown/tu_001F6108` | 1 | 1 | 0 |
 | `sound/banksys` | 11 | 11 | 10 |
 | `_Unknown/tu_001F7358` | 1 | 1 | 1 |
-| `sound/bxaudio` | 151 | 30 | 30 |
+| `sound/bxaudio` | 151 | 151 | 139 |
 | `sound/controller` | 7 | 7 | 7 |
 | `sound/fileparser` | 19 | 19 | 19 |
 | `sound/monitor` | 23 | 23 | 23 |
@@ -156,9 +158,9 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `replay/replay` | `writeInput__7cReplay` | 33.7% |
 | `replay/replay` | `func_001994D8__7cReplay` | 69.5% |
 | `replay/replay` | `func_00199CA0__14cUnknown194D18i` | 71.1% |
-| `replay/replay` | `func_0019A2A8__14cUnknown194D18Ui` | 90.7% |
-| `replay/replay` | `func_0019A310__14cUnknown194D18i` | 71.4% |
-| `replay/replay` | `func_0019A348__14cUnknown194D18` | 72.1% |
+| `replay/replay` | `func_0019A2A8__14cUnknown194D18Ui` | 90.3% |
+| `replay/replay` | `func_0019A310__14cUnknown194D18i` | 70.7% |
+| `replay/replay` | `func_0019A348__14cUnknown194D18` | 71.7% |
 | `replay/replay` | `func_0019A3C0__14cUnknown195440` | 55.0% |
 | `replay/replay` | `func_0019A3E0__14cUnknown195440` | 85.0% |
 | `replay/replay` | `func_0019A400__14cUnknown195440` | 86.3% |
@@ -202,8 +204,27 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `object/keyframeanim` | `func_001D7E00__14cUnknown1D7DF0PC11tAnimRecordf` | 64.6% |
 | `object/keyframeanim` | `func_001D84B0__14cUnknown1D7DF0PC12tFrameMatrix` | 89.6% |
 | `_Unknown/tu_001DC530` | `calcBoundBox__16tParticleEmitterR9tBoundBox` | 99.9% |
+| `sound/bxspeech` | `func_001EF8F0__8cBXAudioii` | 80.0% |
+| `sound/bxspeech` | `func_001F0B28__8cBXAudioP12tSpeechTricki` | 95.4% |
+| `sound/bxspeech` | `func_001F19D0__8cBXAudioP8cBoarderii` | 74.4% |
+| `sound/bxspeech` | `func_001F2190__8cBXAudio` | 79.9% |
+| `sound/bxspeech` | `func_001F2850__8cBXAudioi` | 93.6% |
+| `sound/bxspeech` | `func_001F2A78` | 71.4% |
+| `_Unknown/tu_001F2AB0` | `func_001F30F0__8cBXAudioi` | 79.5% |
 | `_Unknown/tu_001F6108` | `func_001F6108__FPce` | 71.4% |
 | `sound/banksys` | `SFX_End__8cBankSys` | 95.1% |
+| `sound/bxaudio` | `MusicBeatCallback__8cBXAudioP16cMonitorInstance` | 99.3% |
+| `sound/bxaudio` | `Calc3DPos__8cBXAudioPC20cBankMonitorInstanceP11SNDPLAYOPTS` | 90.7% |
+| `sound/bxaudio` | `Update__8cBXAudiof` | 93.1% |
+| `sound/bxaudio` | `GetClosestCamera__8cBXAudioP6t4vect` | 89.1% |
+| `sound/bxaudio` | `GetClosestCamera__8cBXAudioPC8cBoarder` | 83.3% |
+| `sound/bxaudio` | `BeginGlide__8cBXAudioP8cBoarderi` | 97.3% |
+| `sound/bxaudio` | `func_001FA0C8__8cBXAudio` | 95.2% |
+| `sound/bxaudio` | `func_001FC990__8cBXAudioi` | 94.0% |
+| `sound/bxaudio` | `WorldSound__8cBXAudioP15tInstanceRecordi` | 95.7% |
+| `sound/bxaudio` | `func_001FEDD0__8cBXAudioP8cBoarderP15tInstanceRecord` | 93.9% |
+| `sound/bxaudio` | `func_00202518__8cBXAudioP13tAudioEmitter` | 99.1% |
+| `sound/bxaudio` | `func_00203310__FP15tAudioUnknown50P8cBoarderPiT2` | 98.3% |
 | `sound/musicsys` | `MUSIC_LoadLoopBank__9cMusicSys` | 96.0% |
 | `sound/sndplayopts` | `__12cSndPlayOptsii` | 98.7% |
 | `sound/speechsys` | `func_00208850__FPce` | 71.4% |
@@ -900,9 +921,9 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `replay/replay` | `func_0019A140__14cUnknown194D18` | 40 | MATCH |
 | `replay/replay` | `func_0019A168__14cUnknown194D18Ui` | 216 | MATCH |
 | `replay/replay` | `func_0019A240__14cUnknown194D18Ui` | 104 | MATCH |
-| `replay/replay` | `func_0019A2A8__14cUnknown194D18Ui` | 104 | 90.7% |
-| `replay/replay` | `func_0019A310__14cUnknown194D18i` | 56 | 71.4% |
-| `replay/replay` | `func_0019A348__14cUnknown194D18` | 120 | 72.1% |
+| `replay/replay` | `func_0019A2A8__14cUnknown194D18Ui` | 104 | 90.3% |
+| `replay/replay` | `func_0019A310__14cUnknown194D18i` | 56 | 70.7% |
+| `replay/replay` | `func_0019A348__14cUnknown194D18` | 120 | 71.7% |
 | `replay/replay` | `func_0019A3C0__14cUnknown195440` | 32 | 55.0% |
 | `replay/replay` | `func_0019A3E0__14cUnknown195440` | 32 | 85.0% |
 | `replay/replay` | `func_0019A400__14cUnknown195440` | 40 | 86.3% |
@@ -1296,6 +1317,114 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `_Unknown/tu_001DC530` | `func_001E0298__11tNodeEffect` | 344 | MATCH |
 | `_Unknown/tu_001DC530` | `writeToReplayFrame__11tNodeEffectP14cBxReplayFrame` | 56 | MATCH |
 | `_Unknown/tu_001DC530` | `readFromReplayFrame__11tNodeEffectP14cBxReplayFrame` | 64 | MATCH |
+| `sound/bxspeech` | `func_001EF838` | 96 | MATCH |
+| `sound/bxspeech` | `func_001EF898__Fv` | 88 | MATCH |
+| `sound/bxspeech` | `func_001EF8F0__8cBXAudioii` | 80 | 80.0% |
+| `sound/bxspeech` | `func_001EF940__Fii` | 16 | MATCH |
+| `sound/bxspeech` | `func_001EF950__Fii` | 16 | MATCH |
+| `sound/bxspeech` | `func_001EF960__Fv` | 8 | MATCH |
+| `sound/bxspeech` | `func_001EF968` | 144 | MATCH |
+| `sound/bxspeech` | `func_001EF9F8` | 80 | MATCH |
+| `sound/bxspeech` | `func_001EFA48` | 104 | MATCH |
+| `sound/bxspeech` | `func_001EFAB0` | 112 | MATCH |
+| `sound/bxspeech` | `func_001EFB20` | 72 | MATCH |
+| `sound/bxspeech` | `func_001EFB68` | 72 | MATCH |
+| `sound/bxspeech` | `func_001EFBB0` | 112 | MATCH |
+| `sound/bxspeech` | `func_001EFC20` | 72 | MATCH |
+| `sound/bxspeech` | `func_001EFC68` | 104 | MATCH |
+| `sound/bxspeech` | `func_001EFCD0` | 104 | MATCH |
+| `sound/bxspeech` | `func_001EFD38` | 72 | MATCH |
+| `sound/bxspeech` | `func_001EFD80` | 72 | MATCH |
+| `sound/bxspeech` | `func_001EFDC8` | 80 | MATCH |
+| `sound/bxspeech` | `func_001EFE18` | 72 | MATCH |
+| `sound/bxspeech` | `func_001EFE60` | 72 | MATCH |
+| `sound/bxspeech` | `func_001EFEA8` | 72 | MATCH |
+| `sound/bxspeech` | `func_001EFEF0` | 72 | MATCH |
+| `sound/bxspeech` | `func_001EFF38` | 72 | MATCH |
+| `sound/bxspeech` | `func_001EFF80` | 72 | MATCH |
+| `sound/bxspeech` | `func_001EFFC8` | 72 | MATCH |
+| `sound/bxspeech` | `func_001F0010` | 80 | MATCH |
+| `sound/bxspeech` | `func_001F0060` | 72 | MATCH |
+| `sound/bxspeech` | `func_001F00A8` | 72 | MATCH |
+| `sound/bxspeech` | `func_001F00F0` | 72 | MATCH |
+| `sound/bxspeech` | `func_001F0138` | 72 | MATCH |
+| `sound/bxspeech` | `func_001F0180` | 88 | MATCH |
+| `sound/bxspeech` | `func_001F01D8` | 88 | MATCH |
+| `sound/bxspeech` | `func_001F0230` | 80 | MATCH |
+| `sound/bxspeech` | `func_001F0280` | 88 | MATCH |
+| `sound/bxspeech` | `func_001F02D8` | 104 | MATCH |
+| `sound/bxspeech` | `func_001F0340` | 88 | MATCH |
+| `sound/bxspeech` | `func_001F0398` | 88 | MATCH |
+| `sound/bxspeech` | `func_001F03F0` | 88 | MATCH |
+| `sound/bxspeech` | `func_001F0448` | 72 | MATCH |
+| `sound/bxspeech` | `func_001F0490` | 88 | MATCH |
+| `sound/bxspeech` | `func_001F04E8` | 88 | MATCH |
+| `sound/bxspeech` | `func_001F0540` | 80 | MATCH |
+| `sound/bxspeech` | `func_001F0590` | 80 | MATCH |
+| `sound/bxspeech` | `func_001F05E0` | 80 | MATCH |
+| `sound/bxspeech` | `func_001F0630` | 88 | MATCH |
+| `sound/bxspeech` | `func_001F0688` | 80 | MATCH |
+| `sound/bxspeech` | `func_001F06D8` | 80 | MATCH |
+| `sound/bxspeech` | `func_001F0728` | 80 | MATCH |
+| `sound/bxspeech` | `func_001F0778` | 80 | MATCH |
+| `sound/bxspeech` | `func_001F07C8` | 80 | MATCH |
+| `sound/bxspeech` | `func_001F0818` | 80 | MATCH |
+| `sound/bxspeech` | `func_001F0868` | 80 | MATCH |
+| `sound/bxspeech` | `func_001F08B8` | 96 | MATCH |
+| `sound/bxspeech` | `func_001F0918` | 80 | MATCH |
+| `sound/bxspeech` | `func_001F0968` | 88 | MATCH |
+| `sound/bxspeech` | `func_001F09C0` | 88 | MATCH |
+| `sound/bxspeech` | `func_001F0A18` | 104 | MATCH |
+| `sound/bxspeech` | `func_001F0A80` | 80 | MATCH |
+| `sound/bxspeech` | `func_001F0AD0` | 88 | MATCH |
+| `sound/bxspeech` | `func_001F0B28__8cBXAudioP12tSpeechTricki` | 2360 | 95.4% |
+| `sound/bxspeech` | `func_001F1460` | 240 | MATCH |
+| `sound/bxspeech` | `func_001F1550` | 184 | MATCH |
+| `sound/bxspeech` | `func_001F1608` | 144 | MATCH |
+| `sound/bxspeech` | `func_001F1698__8cBXAudio` | 112 | MATCH |
+| `sound/bxspeech` | `func_001F1708__8cBXAudio` | 88 | MATCH |
+| `sound/bxspeech` | `func_001F1760__8cBXAudio` | 432 | MATCH |
+| `sound/bxspeech` | `func_001F1910` | 192 | MATCH |
+| `sound/bxspeech` | `func_001F19D0__8cBXAudioP8cBoarderii` | 192 | 74.4% |
+| `sound/bxspeech` | `func_001F1A90__8cBXAudioP8cBoarder` | 104 | MATCH |
+| `sound/bxspeech` | `func_001F1AF8__Fv` | 16 | MATCH |
+| `sound/bxspeech` | `func_001F1B08__8cBXAudioP8cBoarder` | 104 | MATCH |
+| `sound/bxspeech` | `func_001F1B70__8cBXAudioP8cBoarder` | 72 | MATCH |
+| `sound/bxspeech` | `func_001F1BB8__8cBXAudio` | 72 | MATCH |
+| `sound/bxspeech` | `func_001F1C00__8cBXAudioP8cBoarder` | 552 | MATCH |
+| `sound/bxspeech` | `func_001F1E28__8cBXAudioP8cBoarder` | 552 | MATCH |
+| `sound/bxspeech` | `func_001F2050__8cBXAudio` | 88 | MATCH |
+| `sound/bxspeech` | `func_001F20A8__8cBXAudio` | 48 | MATCH |
+| `sound/bxspeech` | `func_001F20D8__8cBXAudio` | 48 | MATCH |
+| `sound/bxspeech` | `func_001F2108__Fv` | 16 | MATCH |
+| `sound/bxspeech` | `func_001F2118__Fv` | 16 | MATCH |
+| `sound/bxspeech` | `func_001F2128__Fv` | 16 | MATCH |
+| `sound/bxspeech` | `func_001F2138__Fv` | 88 | MATCH |
+| `sound/bxspeech` | `func_001F2190__8cBXAudio` | 840 | 79.9% |
+| `sound/bxspeech` | `func_001F24D8` | 120 | MATCH |
+| `sound/bxspeech` | `func_001F2550__8cBXAudioP8cBoarderf` | 192 | MATCH |
+| `sound/bxspeech` | `func_001F2610__8cBXAudioP8cBoarder` | 144 | MATCH |
+| `sound/bxspeech` | `func_001F26A0__8cBXAudioP8cBoarder` | 144 | MATCH |
+| `sound/bxspeech` | `func_001F2730__8cBXAudioP8cBoarder` | 144 | MATCH |
+| `sound/bxspeech` | `func_001F27C0__8cBXAudioP8cBoarder` | 144 | MATCH |
+| `sound/bxspeech` | `func_001F2850__8cBXAudioi` | 128 | 93.6% |
+| `sound/bxspeech` | `func_001F28D0` | 168 | MATCH |
+| `sound/bxspeech` | `func_001F2978` | 168 | MATCH |
+| `sound/bxspeech` | `_GLOBAL_$I$func_001EF838` | 88 | MATCH |
+| `sound/bxspeech` | `func_001F2A78` | 56 | 71.4% |
+| `_Unknown/tu_001F2AB0` | `func_001F2AB0` | 104 | MATCH |
+| `_Unknown/tu_001F2AB0` | `func_001F2B18` | 80 | MATCH |
+| `_Unknown/tu_001F2AB0` | `func_001F2B68` | 104 | MATCH |
+| `_Unknown/tu_001F2AB0` | `func_001F2BD0` | 112 | MATCH |
+| `_Unknown/tu_001F2AB0` | `func_001F2C40` | 104 | MATCH |
+| `_Unknown/tu_001F2AB0` | `func_001F2CA8` | 88 | MATCH |
+| `_Unknown/tu_001F2AB0` | `func_001F2D00` | 120 | MATCH |
+| `_Unknown/tu_001F2AB0` | `func_001F2D78__Fi` | 96 | MATCH |
+| `_Unknown/tu_001F2AB0` | `func_001F2DD8__8cBXAudio` | 400 | MATCH |
+| `_Unknown/tu_001F2AB0` | `func_001F2F68__8cBXAudio` | 272 | MATCH |
+| `_Unknown/tu_001F2AB0` | `func_001F3078__8cBXAudio` | 120 | MATCH |
+| `_Unknown/tu_001F2AB0` | `func_001F30F0__8cBXAudioi` | 360 | 79.5% |
+| `_Unknown/tu_001F2AB0` | `_GLOBAL_$I$func_001F2AB0` | 88 | MATCH |
 | `sound/asyncsys` | `__9cAsyncSysii` | 400 | MATCH |
 | `sound/asyncsys` | `_$_9cAsyncSys` | 152 | MATCH |
 | `sound/asyncsys` | `func_001F34D8__Fi` | 48 | MATCH |
@@ -1391,133 +1520,133 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `sound/bxaudio` | `SSXAUDIO_DeInit__Fv` | 64 | MATCH |
 | `sound/bxaudio` | `__8cBXAudioii` | 384 | MATCH |
 | `sound/bxaudio` | `_$_8cBXAudio` | 304 | MATCH |
-| `sound/bxaudio` | `MusicBeatCallback__8cBXAudioP16cMonitorInstance` | 1000 | stub |
-| `sound/bxaudio` | `PlayPositional__8cBXAudioiPCcii` | 680 | stub |
-| `sound/bxaudio` | `Calc3DPos__8cBXAudioPC20cBankMonitorInstanceP11SNDPLAYOPTS` | 656 | stub |
-| `sound/bxaudio` | `SFX_Play2D__8cBXAudioii` | 496 | stub |
-| `sound/bxaudio` | `func_001F8290` | 232 | stub |
-| `sound/bxaudio` | `Update__8cBXAudiof` | 848 | stub |
-| `sound/bxaudio` | `func_001F86C8` | 256 | stub |
+| `sound/bxaudio` | `MusicBeatCallback__8cBXAudioP16cMonitorInstance` | 1000 | 99.3% |
+| `sound/bxaudio` | `PlayPositional__8cBXAudioiPCciPC6t4vect` | 680 | MATCH |
+| `sound/bxaudio` | `Calc3DPos__8cBXAudioPC20cBankMonitorInstanceP11SNDPLAYOPTS` | 656 | 90.7% |
+| `sound/bxaudio` | `SFX_Play2D__8cBXAudioii` | 496 | MATCH |
+| `sound/bxaudio` | `GetFocusRider__8cBXAudio` | 232 | MATCH |
+| `sound/bxaudio` | `Update__8cBXAudiof` | 848 | 93.1% |
+| `sound/bxaudio` | `func_001F86C8__8cBXAudio` | 256 | MATCH |
 | `sound/bxaudio` | `func_001F87C8__8cBXAudio` | 16 | MATCH |
 | `sound/bxaudio` | `func_001F87D8__8cBXAudio` | 32 | MATCH |
 | `sound/bxaudio` | `func_001F87F8__8cBXAudio` | 96 | MATCH |
-| `sound/bxaudio` | `func_001F8858` | 584 | stub |
-| `sound/bxaudio` | `func_001F8AA0` | 144 | stub |
-| `sound/bxaudio` | `func_001F8B30__8cBXAudioi` | 144 | stub |
-| `sound/bxaudio` | `func_001F8BC0` | 176 | stub |
-| `sound/bxaudio` | `func_001F8C70` | 192 | stub |
-| `sound/bxaudio` | `func_001F8D30` | 200 | stub |
-| `sound/bxaudio` | `func_001F8DF8` | 72 | stub |
-| `sound/bxaudio` | `func_001F8E40` | 848 | stub |
-| `sound/bxaudio` | `func_001F9190` | 1600 | stub |
-| `sound/bxaudio` | `func_001F97D0` | 864 | stub |
-| `sound/bxaudio` | `func_001F9B30` | 120 | stub |
-| `sound/bxaudio` | `func_001F9BA8` | 128 | stub |
-| `sound/bxaudio` | `func_001F9C28` | 144 | stub |
-| `sound/bxaudio` | `func_001F9CB8` | 1040 | stub |
-| `sound/bxaudio` | `func_001FA0C8` | 2016 | stub |
-| `sound/bxaudio` | `func_001FA8A8` | 328 | stub |
-| `sound/bxaudio` | `func_001FA9F0` | 472 | stub |
-| `sound/bxaudio` | `func_001FABC8__8cBXAudiof` | 128 | stub |
-| `sound/bxaudio` | `func_001FAC48` | 88 | stub |
-| `sound/bxaudio` | `func_001FACA0` | 96 | stub |
-| `sound/bxaudio` | `func_001FAD00` | 96 | stub |
-| `sound/bxaudio` | `func_001FAD60` | 32 | stub |
-| `sound/bxaudio` | `func_001FAD80` | 64 | stub |
-| `sound/bxaudio` | `func_001FADC0` | 32 | stub |
-| `sound/bxaudio` | `func_001FADE0` | 32 | stub |
-| `sound/bxaudio` | `func_001FAE00` | 32 | stub |
-| `sound/bxaudio` | `func_001FAE20` | 64 | stub |
-| `sound/bxaudio` | `func_001FAE60` | 32 | stub |
-| `sound/bxaudio` | `func_001FAE80` | 32 | stub |
-| `sound/bxaudio` | `func_001FAEA0` | 56 | stub |
-| `sound/bxaudio` | `func_001FAED8` | 56 | stub |
-| `sound/bxaudio` | `func_001FAF10` | 56 | stub |
-| `sound/bxaudio` | `func_001FAF48` | 96 | stub |
-| `sound/bxaudio` | `func_001FAFA8` | 56 | stub |
-| `sound/bxaudio` | `func_001FAFE0` | 56 | stub |
-| `sound/bxaudio` | `func_001FB018` | 56 | stub |
-| `sound/bxaudio` | `func_001FB050` | 152 | stub |
-| `sound/bxaudio` | `func_001FB0E8` | 1032 | stub |
-| `sound/bxaudio` | `func_001FB4F0` | 1928 | stub |
-| `sound/bxaudio` | `func_001FBC78` | 552 | stub |
-| `sound/bxaudio` | `func_001FBEA0` | 512 | stub |
-| `sound/bxaudio` | `func_001FC0A0` | 544 | stub |
-| `sound/bxaudio` | `func_001FC2C0` | 512 | stub |
-| `sound/bxaudio` | `func_001FC4C0` | 512 | stub |
-| `sound/bxaudio` | `func_001FC6C0__8cBXAudio` | 600 | stub |
-| `sound/bxaudio` | `func_001FC918__8cBXAudio` | 48 | stub |
-| `sound/bxaudio` | `func_001FC948` | 8 | stub |
-| `sound/bxaudio` | `func_001FC950` | 64 | stub |
-| `sound/bxaudio` | `func_001FC990` | 944 | stub |
-| `sound/bxaudio` | `func_001FCD40` | 96 | stub |
-| `sound/bxaudio` | `func_001FCDA0` | 80 | stub |
-| `sound/bxaudio` | `func_001FCDF0` | 200 | stub |
-| `sound/bxaudio` | `func_001FCEB8` | 8 | stub |
-| `sound/bxaudio` | `func_001FCEC0` | 1152 | stub |
-| `sound/bxaudio` | `func_001FD340` | 24 | stub |
-| `sound/bxaudio` | `func_001FD358` | 112 | stub |
-| `sound/bxaudio` | `func_001FD3C8` | 56 | stub |
-| `sound/bxaudio` | `func_001FD400` | 112 | stub |
-| `sound/bxaudio` | `func_001FD470` | 392 | stub |
-| `sound/bxaudio` | `func_001FD5F8` | 848 | stub |
-| `sound/bxaudio` | `func_001FD948` | 696 | stub |
-| `sound/bxaudio` | `func_001FDC00` | 784 | stub |
-| `sound/bxaudio` | `func_001FDF10` | 72 | stub |
-| `sound/bxaudio` | `func_001FDF58` | 72 | stub |
-| `sound/bxaudio` | `func_001FDFA0` | 520 | stub |
-| `sound/bxaudio` | `func_001FE1A8` | 912 | stub |
-| `sound/bxaudio` | `func_001FE538` | 720 | stub |
-| `sound/bxaudio` | `func_001FE808` | 8 | stub |
-| `sound/bxaudio` | `func_001FE810__FP8cBXAudioP15tInstanceRecordi` | 744 | stub |
-| `sound/bxaudio` | `func_001FEAF8__FP8cBXAudioP15tInstanceRecordi` | 56 | stub |
-| `sound/bxaudio` | `func_001FEB30` | 56 | stub |
-| `sound/bxaudio` | `func_001FEB68` | 616 | stub |
-| `sound/bxaudio` | `func_001FEDD0__8cBXAudioP8cBoarderP15tInstanceRecord` | 1056 | stub |
-| `sound/bxaudio` | `func_001FF1F0` | 1944 | stub |
-| `sound/bxaudio` | `func_001FF988` | 1984 | stub |
-| `sound/bxaudio` | `func_00200148` | 928 | stub |
-| `sound/bxaudio` | `func_002004E8` | 664 | stub |
-| `sound/bxaudio` | `func_00200780` | 664 | stub |
-| `sound/bxaudio` | `func_00200A18` | 8 | stub |
-| `sound/bxaudio` | `func_00200A20` | 136 | stub |
-| `sound/bxaudio` | `func_00200AA8` | 8 | stub |
-| `sound/bxaudio` | `func_00200AB0` | 496 | stub |
-| `sound/bxaudio` | `func_00200CA0` | 504 | stub |
-| `sound/bxaudio` | `func_00200E98` | 496 | stub |
-| `sound/bxaudio` | `func_00201088` | 176 | stub |
-| `sound/bxaudio` | `func_00201138` | 480 | stub |
-| `sound/bxaudio` | `func_00201318` | 216 | stub |
-| `sound/bxaudio` | `func_002013F0` | 88 | stub |
-| `sound/bxaudio` | `func_00201448` | 1096 | stub |
-| `sound/bxaudio` | `func_00201890` | 184 | stub |
-| `sound/bxaudio` | `func_00201948` | 560 | stub |
-| `sound/bxaudio` | `func_00201B78` | 584 | stub |
-| `sound/bxaudio` | `func_00201DC0` | 544 | stub |
-| `sound/bxaudio` | `func_00201FE0` | 544 | stub |
-| `sound/bxaudio` | `func_00202200` | 496 | stub |
-| `sound/bxaudio` | `func_002023F0` | 8 | stub |
-| `sound/bxaudio` | `func_002023F8` | 56 | stub |
-| `sound/bxaudio` | `func_00202430` | 232 | stub |
-| `sound/bxaudio` | `func_00202518` | 1552 | stub |
-| `sound/bxaudio` | `func_00202B28__FP8cBoarder` | 72 | stub |
-| `sound/bxaudio` | `func_00202B70__FP8cBoarder` | 32 | stub |
-| `sound/bxaudio` | `func_00202B90` | 48 | stub |
+| `sound/bxaudio` | `BeginWind__8cBXAudio` | 584 | MATCH |
+| `sound/bxaudio` | `Surface__8cBXAudioP8cBoarder` | 144 | MATCH |
+| `sound/bxaudio` | `func_001F8B30__8cBXAudioi` | 144 | MATCH |
+| `sound/bxaudio` | `CameraInRange__8cBXAudioRC8t4Vectorf` | 176 | MATCH |
+| `sound/bxaudio` | `InCameraView__8cBXAudioRC8t4Vectorf` | 192 | MATCH |
+| `sound/bxaudio` | `GetClosestCamera__8cBXAudioP6t4vect` | 200 | 89.1% |
+| `sound/bxaudio` | `GetClosestCamera__8cBXAudioPC8cBoarder` | 72 | 83.3% |
+| `sound/bxaudio` | `BeginChatter__8cBXAudioP8cBoarder` | 848 | MATCH |
+| `sound/bxaudio` | `BeginGlide__8cBXAudioP8cBoarderi` | 1600 | 97.3% |
+| `sound/bxaudio` | `BeginCarve__8cBXAudioP8cBoarderi` | 864 | MATCH |
+| `sound/bxaudio` | `BeginAllRiderSound__8cBXAudio` | 120 | MATCH |
+| `sound/bxaudio` | `BeginRiderSound__8cBXAudioP8cBoarder` | 128 | MATCH |
+| `sound/bxaudio` | `StopAllRiderSounds__8cBXAudio` | 144 | MATCH |
+| `sound/bxaudio` | `func_001F9CB8__8cBXAudio` | 1040 | MATCH |
+| `sound/bxaudio` | `func_001FA0C8__8cBXAudio` | 2016 | 95.2% |
+| `sound/bxaudio` | `func_001FA8A8__8cBXAudio` | 328 | MATCH |
+| `sound/bxaudio` | `func_001FA9F0__8cBXAudio` | 472 | MATCH |
+| `sound/bxaudio` | `func_001FABC8__8cBXAudiof` | 128 | MATCH |
+| `sound/bxaudio` | `func_001FAC48__8cBXAudiof` | 88 | MATCH |
+| `sound/bxaudio` | `func_001FACA0__8cBXAudiof` | 96 | MATCH |
+| `sound/bxaudio` | `func_001FAD00__8cBXAudiof` | 96 | MATCH |
+| `sound/bxaudio` | `func_001FAD60__8cBXAudio` | 32 | MATCH |
+| `sound/bxaudio` | `func_001FAD80__8cBXAudio` | 64 | MATCH |
+| `sound/bxaudio` | `func_001FADC0__8cBXAudio` | 32 | MATCH |
+| `sound/bxaudio` | `func_001FADE0__8cBXAudio` | 32 | MATCH |
+| `sound/bxaudio` | `func_001FAE00__8cBXAudio` | 32 | MATCH |
+| `sound/bxaudio` | `func_001FAE20__8cBXAudio` | 64 | MATCH |
+| `sound/bxaudio` | `func_001FAE60__8cBXAudio` | 32 | MATCH |
+| `sound/bxaudio` | `func_001FAE80__8cBXAudio` | 32 | MATCH |
+| `sound/bxaudio` | `func_001FAEA0__8cBXAudio` | 56 | MATCH |
+| `sound/bxaudio` | `func_001FAED8__8cBXAudio` | 56 | MATCH |
+| `sound/bxaudio` | `func_001FAF10__8cBXAudio` | 56 | MATCH |
+| `sound/bxaudio` | `func_001FAF48__8cBXAudio` | 96 | MATCH |
+| `sound/bxaudio` | `func_001FAFA8__8cBXAudio` | 56 | MATCH |
+| `sound/bxaudio` | `func_001FAFE0__8cBXAudio` | 56 | MATCH |
+| `sound/bxaudio` | `func_001FB018__8cBXAudio` | 56 | MATCH |
+| `sound/bxaudio` | `func_001FB050__8cBXAudioi` | 152 | MATCH |
+| `sound/bxaudio` | `func_001FB0E8__8cBXAudioi` | 1032 | MATCH |
+| `sound/bxaudio` | `func_001FB4F0__8cBXAudioi` | 1928 | MATCH |
+| `sound/bxaudio` | `func_001FBC78__8cBXAudio` | 552 | MATCH |
+| `sound/bxaudio` | `func_001FBEA0__8cBXAudio` | 512 | MATCH |
+| `sound/bxaudio` | `func_001FC0A0__8cBXAudio` | 544 | MATCH |
+| `sound/bxaudio` | `func_001FC2C0__8cBXAudio` | 512 | MATCH |
+| `sound/bxaudio` | `func_001FC4C0__8cBXAudio` | 512 | MATCH |
+| `sound/bxaudio` | `func_001FC6C0__8cBXAudio` | 600 | MATCH |
+| `sound/bxaudio` | `func_001FC918__8cBXAudio` | 48 | MATCH |
+| `sound/bxaudio` | `func_001FC948__8cBXAudio` | 8 | MATCH |
+| `sound/bxaudio` | `func_001FC950__8cBXAudio` | 64 | MATCH |
+| `sound/bxaudio` | `func_001FC990__8cBXAudioi` | 944 | 94.0% |
+| `sound/bxaudio` | `func_001FCD40__8cBXAudio` | 96 | MATCH |
+| `sound/bxaudio` | `func_001FCDA0__8cBXAudio` | 80 | MATCH |
+| `sound/bxaudio` | `func_001FCDF0__8cBXAudio` | 200 | MATCH |
+| `sound/bxaudio` | `func_001FCEB8__8cBXAudio` | 8 | MATCH |
+| `sound/bxaudio` | `func_001FCEC0__8cBXAudioP8cBoarderUc` | 1152 | MATCH |
+| `sound/bxaudio` | `func_001FD340__8cBXAudio` | 24 | MATCH |
+| `sound/bxaudio` | `PauseAudio__8cBXAudio` | 112 | MATCH |
+| `sound/bxaudio` | `func_001FD3C8__8cBXAudio` | 56 | MATCH |
+| `sound/bxaudio` | `ResumeAudio__8cBXAudio` | 112 | MATCH |
+| `sound/bxaudio` | `PlayHistoryExists__8cBXAudioi` | 392 | MATCH |
+| `sound/bxaudio` | `PlayHistoryUpdate__8cBXAudio` | 848 | MATCH |
+| `sound/bxaudio` | `PlayHistoryAdd__8cBXAudioiiii` | 696 | MATCH |
+| `sound/bxaudio` | `PlayHistoryTimeout__8cBXAudioi` | 784 | MATCH |
+| `sound/bxaudio` | `func_001FDF10__8cBXAudioi` | 72 | MATCH |
+| `sound/bxaudio` | `func_001FDF58__8cBXAudioi` | 72 | MATCH |
+| `sound/bxaudio` | `func_001FDFA0__8cBXAudioi` | 520 | MATCH |
+| `sound/bxaudio` | `func_001FE1A8__8cBXAudioP8cBoarderT1` | 912 | MATCH |
+| `sound/bxaudio` | `func_001FE538__8cBXAudioP8cBoarder` | 720 | MATCH |
+| `sound/bxaudio` | `func_001FE808__8cBXAudioP8cBoarder` | 8 | MATCH |
+| `sound/bxaudio` | `WorldSound__8cBXAudioP15tInstanceRecordi` | 744 | 95.7% |
+| `sound/bxaudio` | `func_001FEAF8__8cBXAudioP15tInstanceRecordi` | 56 | MATCH |
+| `sound/bxaudio` | `func_001FEB30__8cBXAudio` | 56 | MATCH |
+| `sound/bxaudio` | `Punch__8cBXAudioP8cBoarderT1` | 616 | MATCH |
+| `sound/bxaudio` | `func_001FEDD0__8cBXAudioP8cBoarderP15tInstanceRecord` | 1056 | 93.9% |
+| `sound/bxaudio` | `func_001FF1F0__8cBXAudioP8cBoarder` | 1944 | MATCH |
+| `sound/bxaudio` | `func_001FF988__8cBXAudioP8cBoarder` | 1984 | MATCH |
+| `sound/bxaudio` | `Land__8cBXAudioP8cBoarder` | 928 | MATCH |
+| `sound/bxaudio` | `func_002004E8__8cBXAudioP8cBoarder` | 664 | MATCH |
+| `sound/bxaudio` | `func_00200780__8cBXAudioP8cBoarder` | 664 | MATCH |
+| `sound/bxaudio` | `func_00200A18__8cBXAudioP8cBoarder` | 8 | MATCH |
+| `sound/bxaudio` | `func_00200A20__8cBXAudioP8cBoarder` | 136 | MATCH |
+| `sound/bxaudio` | `func_00200AA8__8cBXAudio` | 8 | MATCH |
+| `sound/bxaudio` | `func_00200AB0__8cBXAudio` | 496 | MATCH |
+| `sound/bxaudio` | `func_00200CA0__8cBXAudio` | 504 | MATCH |
+| `sound/bxaudio` | `func_00200E98__8cBXAudio` | 496 | MATCH |
+| `sound/bxaudio` | `func_00201088__8cBXAudio` | 176 | MATCH |
+| `sound/bxaudio` | `func_00201138__8cBXAudio` | 480 | MATCH |
+| `sound/bxaudio` | `func_00201318__8cBXAudioP8cBoarder` | 216 | MATCH |
+| `sound/bxaudio` | `TurboUseCheck__8cBXAudioP16cMonitorInstance` | 88 | MATCH |
+| `sound/bxaudio` | `func_00201448__8cBXAudioP8cBoarderi` | 1096 | MATCH |
+| `sound/bxaudio` | `func_00201890__8cBXAudioP8cBoarder` | 184 | MATCH |
+| `sound/bxaudio` | `func_00201948__8cBXAudioP8cBoarder` | 560 | MATCH |
+| `sound/bxaudio` | `func_00201B78__8cBXAudioP8cBoarder` | 584 | MATCH |
+| `sound/bxaudio` | `func_00201DC0__8cBXAudiof` | 544 | MATCH |
+| `sound/bxaudio` | `func_00201FE0__8cBXAudiof` | 544 | MATCH |
+| `sound/bxaudio` | `func_00202200__8cBXAudio` | 496 | MATCH |
+| `sound/bxaudio` | `func_002023F0__8cBXAudio` | 8 | MATCH |
+| `sound/bxaudio` | `func_002023F8__8cBXAudio` | 56 | MATCH |
+| `sound/bxaudio` | `func_00202430__8cBXAudioPc` | 232 | MATCH |
+| `sound/bxaudio` | `func_00202518__8cBXAudioP13tAudioEmitter` | 1552 | 99.1% |
+| `sound/bxaudio` | `func_00202B28__FP8cBoarder` | 72 | MATCH |
+| `sound/bxaudio` | `func_00202B70__FP8cBoarder` | 32 | MATCH |
+| `sound/bxaudio` | `func_00202B90__FP8cBoarder` | 48 | MATCH |
 | `sound/bxaudio` | `func_00202BC0__FP8cBoarder` | 72 | MATCH |
 | `sound/bxaudio` | `func_00202C08__FP8cBoarder` | 64 | MATCH |
-| `sound/bxaudio` | `func_00202C48` | 1736 | stub |
-| `sound/bxaudio` | `func_00203310` | 1424 | stub |
-| `sound/bxaudio` | `func_002038A0` | 144 | stub |
-| `sound/bxaudio` | `func_00203930` | 128 | stub |
-| `sound/bxaudio` | `func_002039B0` | 376 | stub |
-| `sound/bxaudio` | `func_00203B28` | 376 | stub |
-| `sound/bxaudio` | `func_00203CA0` | 216 | stub |
-| `sound/bxaudio` | `func_00203D78` | 784 | stub |
+| `sound/bxaudio` | `func_00202C48__FP15tAudioUnknown50P10FileParserPCcT2` | 1736 | MATCH |
+| `sound/bxaudio` | `func_00203310__FP15tAudioUnknown50P8cBoarderPiT2` | 1424 | 98.3% |
+| `sound/bxaudio` | `HandleWind__8cBXAudioP20cBankMonitorInstancef` | 144 | MATCH |
+| `sound/bxaudio` | `HandleChatter__8cBXAudioP20cBankMonitorInstancef` | 128 | MATCH |
+| `sound/bxaudio` | `HandleGlide__8cBXAudioP20cBankMonitorInstancef` | 376 | MATCH |
+| `sound/bxaudio` | `HandleAIGlide__8cBXAudioP20cBankMonitorInstancef` | 376 | MATCH |
+| `sound/bxaudio` | `HandleCarve__8cBXAudioP20cBankMonitorInstancef` | 216 | MATCH |
+| `sound/bxaudio` | `func_00203D78__8cBXAudio` | 784 | MATCH |
 | `sound/bxaudio` | `Unknown_2__8cBXAudioiPCcT2i` | 8 | MATCH |
 | `sound/bxaudio` | `func_00204090__8cBXAudio` | 64 | MATCH |
 | `sound/bxaudio` | `func_002040D0__8cBXAudio` | 56 | MATCH |
-| `sound/bxaudio` | `func_00204108__8cBXAudioi` | 432 | stub |
-| `sound/bxaudio` | `func_002042B8` | 56 | stub |
+| `sound/bxaudio` | `func_00204108__8cBXAudioi` | 432 | MATCH |
+| `sound/bxaudio` | `ReplayMode__8cBXAudio` | 56 | MATCH |
 | `sound/bxaudio` | `_GLOBAL_$I$SSXAUDIO_Init__Fv` | 88 | MATCH |
 | `sound/bxaudio` | `func_00204348__8cBXAudio` | 32 | MATCH |
 | `sound/bxaudio` | `func_00204368__8cBXAudioi` | 16 | MATCH |
@@ -1534,8 +1663,8 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `sound/bxaudio` | `func_00204440__8cBXAudio` | 24 | MATCH |
 | `sound/bxaudio` | `SndRand__8cBXAudio` | 32 | MATCH |
 | `sound/bxaudio` | `_$_15tAudioUnknown50` | 80 | MATCH |
-| `sound/bxaudio` | `func_002044C8` | 88 | stub |
-| `sound/bxaudio` | `func_00204520` | 8 | stub |
+| `sound/bxaudio` | `_$_19tAudioUnknown2044C8` | 88 | MATCH |
+| `sound/bxaudio` | `func_00204520__20cBankMonitorInstancei` | 8 | MATCH |
 | `sound/bxaudio` | `func_00204528__FPv` | 104 | MATCH |
 | `sound/bxaudio` | `func_00204590__FPv` | 104 | MATCH |
 | `sound/controller` | `__11cControllerii` | 64 | MATCH |
@@ -1722,7 +1851,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `sound/speechsys` | `func_00209630__10cSpeechSysiPCc` | 48 | MATCH |
 | `sound/speechsys` | `func_00209660__10cSpeechSysP13tSpeechSample` | 112 | MATCH |
 | `sound/speechsys` | `func_002096D0__10cSpeechSysii` | 48 | MATCH |
-| `sound/speechsys` | `func_00209700__10cSpeechSysii` | 40 | MATCH |
+| `sound/speechsys` | `func_00209700__10cSpeechSysiPC6t4vect` | 40 | MATCH |
 | `sound/speechsys` | `func_00209728__10cSpeechSysi` | 8 | MATCH |
 | `sound/speechsys` | `func_00209730__10cSpeechSysi` | 88 | MATCH |
 | `sound/speechsys` | `func_00209788__FPv` | 104 | MATCH |

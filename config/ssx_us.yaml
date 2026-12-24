@@ -95,6 +95,8 @@ segments:
       - [0xd96c8, cpp, main/memcard]
       - [0xdd530, cpp, _Unknown/tu_001DC530]
       - [0xe1468, asm]
+      - [0xf0838, cpp, sound/bxspeech]
+      - [0xf3ab0, cpp, _Unknown/tu_001F2AB0]
       - [0xf42b0, cpp, sound/asyncsys]
       - [0xf5490, cpp, sound/bankmanager]
       - [0xf5e40, cpp, sound/bankmonitor]

@@ -311,10 +311,7 @@ these first when a ported function is a near-match.
 87. **Names taken from Tricky on role, not on a code match** (arguments differ here): `ASYNCSYS_QueueLoad`,
     `ASYNCSYS_CancelCurrent`, `ASYNCSYS_OnBeginAsyncLoad`, `ASYNCSYS_OnEndAsyncLoad`,
     `cBankInstance::OnEndAsyncLoad`. Each says so in a comment.
-88. **Open**: `sound/bxaudio` (0x1F7420-0x2045F8) is split with 30 of 151 functions written; four of its
-    functions are still named as free functions taking `cBXAudio*` (0x1F1C00, 0x1F1E28, 0x1FE810, 0x1FEAF8) and
-    should become members. `source/sound/bxspeech.cpp` lies before 0x1F32B0 (its static initialiser is at
-    0x1F3258); its start is not found.
+88. **`sound/bxaudio` has C++ for all 151 functions and `sound/bxspeech` starts at 0x1EF838** (points 104-106).
 
 ## Added from replay and its neighbours (0x193428-0x19B5E0; 2026-12-24)
 
@@ -376,3 +373,17 @@ these first when a ported function is a near-match.
      Tricky's snowfall and player-shadow code pairs with 0x1C0BB8-0x1C2828, before `cPS2IntC`.
 103. **Correction to point 40**: `func_001D7DF0` is the animation frame's `init()`, not its constructor (it ends
      in a tail call); the class has an inline default constructor that calls it.
+
+## Added from sound/bxaudio and sound/bxspeech (2026-12-24)
+
+104. **The replay test**: an inline that does `game = D_002852F8.getGame(); replay = game->Unknown40;
+     ASSERT(game != 0); return replay;` puts the replay pointer in `$v1` as retail does, and took many functions
+     from about 98% to a match. `if (replay && replay->AutoReplay) return;` matches where the nested `if` turns
+     the final call into a tail jump.
+105. **Jump tables**: keep separate case bodies even when they are identical, and write empty and default cases
+     out. A member reached through a `static inline` that returns a reference gives retail's two-step address
+     (the settings object `D_0027A598`: a sub-object at 0x1278 with the track at 0x274 and the mode at 0x278).
+106. **The speech code is a different implementation from Tricky's**; nothing in `sound/bxspeech` was ported.
+     The settings object and the placeholder structs for the AI manager at 0x24 and the rider info at 0x394 are
+     declared in the sound `.cpp` files and belong in shared headers. Not every near-match in these units has
+     its `// NN%:` note yet.

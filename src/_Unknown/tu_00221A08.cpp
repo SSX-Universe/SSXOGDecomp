@@ -34,7 +34,7 @@ extern tUnknown27B810 D_0027B810;
 
 // The members of an instance that object/counternode.h does not have yet (it has Tricky's there).
 inline short getScriptSet(const tInstanceRecord* inst) { return *reinterpret_cast<const short*>(&inst->UnknownF8[4]); }
-inline short getTreeList(const tInstanceRecord* inst) { return *reinterpret_cast<const short*>(&inst->Audio); }
+inline short getTreeList(const tInstanceRecord* inst) { return inst->UnknownF4; }
 
 INCLUDE_ASM("_Unknown/tu_00221A08", __14cUnknown25EC60);
 #ifdef SKIP_ASM

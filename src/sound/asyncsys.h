@@ -47,6 +47,16 @@ public:
         }
         return Array[Tail];
     }
+    int Peek(int index) const
+    {
+        if (Empty()) {
+            return -1;
+        }
+        if (index >= Used()) {
+            return -1;
+        }
+        return Array[(Tail + index) % ArraySize];
+    }
     int Pop()
     {
         if (Empty()) {
