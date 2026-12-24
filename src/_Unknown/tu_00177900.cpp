@@ -7,6 +7,7 @@
 #include "render/unknown337fe8.h"
 #include "bx/appman.h"
 #include "bxassert.h"
+#include "_Unknown/tu_0019AA08.h"
 extern int D_002C4A00;
 extern char D_002C4B00[];
 extern unsigned short D_002C4A28[];
@@ -54,6 +55,8 @@ void func_00165AB0(float value, float period);
 void func_00165AC0(float delta, float period);
 float func_00165B08(float a, float b);
 float func_00218240(float angle);
+float func_00218328(float angle);
+extern "C" float fabsf(float value);
 void func_0014CD18(int player, int clip, int a, int b);
 unsigned int BXrand();
 int func_0016AEF0(const int* object);
@@ -827,7 +830,47 @@ cFE3DPopup17A710::~cFE3DPopup17A710()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", func_0017A7C0);
+INCLUDE_ASM("_Unknown/tu_00177900", func_001748C8__16cFE3DPopup17A710i);
+#ifdef SKIP_ASM
+// 74.8%: where the bar is loaded and the order of its stores.
+// Draws the popup: its four stat bars are refreshed for the player, then the points slider.
+void cFE3DPopup17A710::func_001748C8(int arg)
+{
+    int player = Unknown7C->Unknown46C;
+    tAIUnknownStat stats[4];
+    cFE3DSliderWidget* bar;
+    D_0027A598.func_00154F60(player, stats);
+    Unknown44[0] = stats[0].Unknown04 + stats[0].Unknown08;
+    Unknown54[0] = stats[0].Unknown0C;
+    bar = static_cast<cFE3DSliderWidget*>(Unknown68[0]);
+    bar->Unknown30 = reinterpret_cast<int>(&Unknown44[0]);
+    bar->Unknown40 = stats[0].Unknown10;
+    bar->func_00177718();
+    Unknown44[1] = stats[1].Unknown04 + stats[1].Unknown08;
+    Unknown54[1] = stats[1].Unknown0C;
+    bar = static_cast<cFE3DSliderWidget*>(Unknown68[1]);
+    bar->Unknown30 = reinterpret_cast<int>(&Unknown44[1]);
+    bar->Unknown40 = stats[1].Unknown10;
+    bar->func_00177718();
+    Unknown44[2] = stats[2].Unknown04 + stats[2].Unknown08;
+    Unknown54[2] = stats[2].Unknown0C;
+    bar = static_cast<cFE3DSliderWidget*>(Unknown68[2]);
+    bar->Unknown30 = reinterpret_cast<int>(&Unknown44[2]);
+    bar->Unknown40 = stats[2].Unknown10;
+    bar->func_00177718();
+    Unknown44[3] = stats[3].Unknown04 + stats[3].Unknown08;
+    Unknown54[3] = stats[3].Unknown0C;
+    bar = static_cast<cFE3DSliderWidget*>(Unknown68[3]);
+    bar->Unknown30 = reinterpret_cast<int>(&Unknown44[3]);
+    bar->Unknown40 = stats[3].Unknown10;
+    bar->func_00177718();
+    cFE3DPopup::func_001748C8(arg);
+    if (!Unknown80) {
+        Unknown64 = D_0027A598.func_00154C98(player);
+        Unknown78->func_00173278(reinterpret_cast<cFont*>(arg), Unknown84, Unknown88, 0.8f);
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00177900", func_0017A9D0__16cFE3DPopup17A710);
 #ifdef SKIP_ASM
@@ -1326,7 +1369,32 @@ void cFE3DRiderScreen::func_0017E8C0(int a, int b)
 
 INCLUDE_ASM("_Unknown/tu_00177900", func_0017DDD0);
 
-INCLUDE_ASM("_Unknown/tu_00177900", func_0017DEE0);
+INCLUDE_ASM("_Unknown/tu_00177900", func_0017DEE0__19cFE3DCharCustScreenPCciiffff);
+#ifdef SKIP_ASM
+// 96.9%: the text and flag registers are swapped, the two constants are loaded later, an alignment nop.
+// Draws a wrapped text in a box: right aligned if asked, red until the given frame, else pulsing.
+void cFE3DCharCustScreen::func_0017DEE0(const char* text, int right, int until, float x, float y, float width,
+                                        float height)
+{
+    cUnknown19AA08 box;
+    box.func_0019AE30();
+    box.func_0019AF18(reinterpret_cast<cFont*>(reinterpret_cast<char*>(UnknownB3C) + 0x434));
+    box.func_0019AF40(x, y, width, height);
+    box.func_0019B0B8(1.5f, 1.0f);
+    box.func_0019B000(text);
+    if (right) {
+        box.Unknown1420 = 0;
+        box.Unknown1424 = 1;
+    }
+    if (D_002852F8.Unknown6DC < until) {
+        box.Unknown1430 = tARGB(1.0f, 1.0f, 0.0f, 0.0f);
+    } else {
+        float pulse = func_00218328((D_002852F8.Unknown6DC % 180) / 60.0f * 3.14159274f);
+        box.Unknown1430 = tARGB(fabsf(pulse) * 0.4f + 0.6f, 1.0f, 1.0f, 1.0f);
+    }
+    box.func_0019AA58();
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00177900", func_0017E088);
 
@@ -1338,7 +1406,7 @@ int cFE3DCharCustScreen::func_00170AB8()
         return 0x63;
     } else if (UnknownBC4) {
         return *reinterpret_cast<int*>(&UnknownBA0[0xC]);
-    } else if (*reinterpret_cast<int*>(&UnknownBA0[0x10])) {
+    } else if (UnknownBB0) {
         switch (func_0016F348(UnknownB3C->Unknown46C)) {
         case 0x174:
             return UnknownB90->Unknown338;
@@ -1351,7 +1419,31 @@ int cFE3DCharCustScreen::func_00170AB8()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", func_0017E450);
+INCLUDE_ASM("_Unknown/tu_00177900", func_00170AB0__19cFE3DCharCustScreen);
+#ifdef SKIP_ASM
+// Whether what the screen shows cannot be taken (the start menu, or an item not owned or worn by the other player).
+int cFE3DCharCustScreen::func_00170AB0()
+{
+    if (UnknownBC4) {
+        return D_0027A598.func_00154C98(UnknownB3C->Unknown46C) != 0;
+    } else if (UnknownBB0) {
+        switch (func_0016F348(UnknownB3C->Unknown46C)) {
+        case 0x175:
+            if (UnknownB3C->Unknown46C == 1) {
+                int item = UnknownB90->Unknown33C;
+                if (D_0027A598.func_00154C60(0) == D_0027A598.func_00154C60(1)
+                    && item == D_0027A598.func_00155AB0(0)) {
+                    return 1;
+                }
+            }
+            return D_0027A598.func_00154808(UnknownB3C->Unknown46C, UnknownB90->Unknown33C) ^ 1;
+        case 0x174:
+            return D_0027A598.func_00154788(UnknownB3C->Unknown46C, UnknownB90->Unknown338) ^ 1;
+        }
+    }
+    return 0;
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00177900", func_0017E590);
 

@@ -859,7 +859,7 @@ class cFE3DCharCustScreen : public cFE3DRiderScreen {
 public:
     /* 0xBA0 */ char UnknownBA0[0xC];
     /* 0xBAC */ int UnknownBAC;
-    /* 0xBB0 */ char UnknownBB0[0x4];
+    /* 0xBB0 */ int UnknownBB0;
     /* 0xBB4 */ int UnknownBB4; // frame numbers, 0x18 after the current one
     /* 0xBB8 */ int UnknownBB8;
     /* 0xBBC */ char UnknownBBC[0x4];
@@ -873,7 +873,9 @@ public:
     virtual int func_00170AC8();
     virtual int func_00170AB8();
     virtual void func_00170A90();
+    virtual int func_00170AB0();
     virtual ~cFE3DCharCustScreen();
+    void func_0017DEE0(const char* text, int right, int until, float x, float y, float width, float height);
     void func_0017E878();
     void func_0017E890();
 //@methods cFE3DCharCustScreen
@@ -1040,13 +1042,17 @@ public:
 class cFE3DPopup17A710 : public cFE3DPopup {
 public:
     cFE3DPopup17A710(struct tFE3DModule* module, class cFE3DScreen* screen, int a, int b, int c, int d, int e);
-    /* 0x44 */ char Unknown44[0x20];
+    /* 0x44 */ float Unknown44[4]; // the four stats shown
+    /* 0x54 */ float Unknown54[4];
     /* 0x64 */ float Unknown64;
     /* 0x68 */ cFE3DWidget* Unknown68[4];
     /* 0x78 */ cFE3DSliderWidget* Unknown78;
     /* 0x7C */ tFE3DModule* Unknown7C;
-    /* 0x80 */ char Unknown80[0xC];
+    /* 0x80 */ int Unknown80;
+    /* 0x84 */ int Unknown84; // where the slider is drawn
+    /* 0x88 */ int Unknown88;
     virtual ~cFE3DPopup17A710();
+    virtual void func_001748C8(int arg);
     void func_0017A9D0();
 //@methods cFE3DPopup17A710
 };
