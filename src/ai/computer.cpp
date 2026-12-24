@@ -45,6 +45,45 @@ static inline float clamp(float value, float low, float high)
 
 extern int D_0027BA9C[]; // not small data
 
+// The computer's input word in the air and in a spin (descriptive names).
+struct tComputerSpinView {
+    unsigned int Buttons : 8;
+    unsigned int Unknown8 : 4;
+    int Spin : 6;
+    int Flip : 6;
+};
+struct tComputerAirView {
+    unsigned int Buttons : 8;
+    unsigned int Unknown8 : 3;
+    unsigned int Left : 1;
+    unsigned int Right : 1;
+    unsigned int Unknown13 : 1;
+    int Turn : 6;
+    int Tilt : 6;
+};
+
+// Descriptive name: whether an angle in degrees is just short of or just past a whole number of periods.
+static inline bool isNearTurn(int angle, int period)
+{
+    int rest = __builtin_abs(angle) % period;
+    return period - 20 < rest || rest < 5;
+}
+
+// The seconds before landing by which a rider of this skill has his trick set (descriptive names).
+static inline float getSkillTime(int skill)
+{
+    float speed = skill * 0.805783391f * (1.0f / 255.0f) + 0.782120347f;
+    ASSERT(0.0f < speed);
+    return 0.8f / speed;
+}
+static inline float getJumpTime(int fixed, const tAIUnknownEntry* entry)
+{
+    if (fixed) {
+        return 0.3f;
+    }
+    return getSkillTime(entry->Unknown0E[6]);
+}
+
 // The race that is set up: the part of the game's settings object (D_0027A598) from 0x1278.
 struct tComputerRace {
     char Unknown000[0x278];
@@ -328,8 +367,79 @@ void cComputer::func_00120610(tComputerInput* input)
 #endif
 
 INCLUDE_ASM("ai/computer", func_001207B8__9cComputerP14tComputerInput);
+#ifdef SKIP_ASM
+// 79.7% (4 bytes short): the two skill-time blocks are laid out differently.
+// The buttons in the air: the trick held, a hit at a rider alongside, and turning to the landing.
+void cComputer::func_001207B8(tComputerInput* input)
+{
+    float time = Unknown57B0.getUnknown08();
+    if (Unknown878 != 0x1A) {
+        if (time < getJumpTime(Unknown880, Unknown464)) {
+            Unknown878 = 0x1A;
+        }
+    }
+    reinterpret_cast<tComputerSpinView*>(input)->Buttons = Unknown878;
+    if (Unknown878 != 0x1A) {
+        return;
+    }
+    if (Unknown884) {
+        float needed = getSkillTime(Unknown464->Unknown0E[6]);
+        if (needed < Unknown57B0.getUnknown4C() && needed < time) {
+            Unknown878 = func_00109C50();
+            Unknown884 = 0;
+        }
+    }
+    int side;
+    if (func_00120F18(&side)) {
+        reinterpret_cast<tComputerAirView*>(input)->Right = side & 1;
+        reinterpret_cast<tComputerAirView*>(input)->Left = (side ^ 1) & 1;
+    }
+    reinterpret_cast<tComputerAirView*>(input)->Turn = EA::Math::floatToInt(-calcTurn(Unknown360) * 31.0f);
+    t4Vector landing = Unknown57B0.Unknown30;
+    reinterpret_cast<tComputerAirView*>(input)->Tilt = EA::Math::floatToInt(-calcTilt(landing) * 31.0f);
+}
+#endif
 
 INCLUDE_ASM("ai/computer", func_001209F8__9cComputerP14tComputerInput);
+#ifdef SKIP_ASM
+// 52% (12 bytes long): the two turn tests divide and take the absolute value differently, which shifts the registers
+// of everything after them.
+// Holds the spin and the flip until there is just time to finish the turn before landing.
+void cComputer::func_001209F8(tComputerInput* input)
+{
+    float time = Unknown57B0.getUnknown08();
+    if (Unknown87C) {
+        if (Unknown88C != 0.0f) {
+            int angle = EA::Math::floatToInt(Unknown1D4 * 57.2957764f);
+            if (isNearTurn(angle, 360)) {
+                if (time < 6.2831855f / EA::Math::fAbs(Unknown5AE0->Unknown770)) {
+                    Unknown88C = 0.0f;
+                }
+            }
+        }
+        if (Unknown888 != 0.0f) {
+            int angle = EA::Math::floatToInt(Unknown1D0 * 57.2957764f);
+            int period = 180;
+            if (Unknown420 == 2) {
+                period = 360;
+            }
+            if (isNearTurn(angle, period)) {
+                if (time < period * 0.0174532924f / EA::Math::fAbs(Unknown5AE0->Unknown76C)) {
+                    Unknown888 = 0.0f;
+                }
+            }
+        }
+    }
+    if (Unknown878 != 0x1A) {
+        if (time < getJumpTime(Unknown880, Unknown464)) {
+            Unknown878 = 0x1A;
+        }
+    }
+    reinterpret_cast<tComputerSpinView*>(input)->Spin = EA::Math::floatToInt(Unknown888 * 31.0f);
+    reinterpret_cast<tComputerSpinView*>(input)->Flip = EA::Math::floatToInt(Unknown88C * 31.0f);
+    reinterpret_cast<tComputerSpinView*>(input)->Buttons = Unknown878;
+}
+#endif
 
 INCLUDE_ASM("ai/computer", func_00120C58__9cComputer);
 #ifdef SKIP_ASM
@@ -388,6 +498,47 @@ bool cComputer::func_00120E20(float* angle, int* passed)
 #endif
 
 INCLUDE_ASM("ai/computer", func_00120F18__9cComputerPi);
+#ifdef SKIP_ASM
+// 80.0% (16 bytes long): retail reads the game through %lo(D_002852F8+0x6EC) and keeps no address of the application;
+// float registers differ too.
+// Looks for a rider beside this one to hit: returns whether there is one, and which side it is on.
+bool cComputer::func_00120F18(int* side)
+{
+    if (Unknown1E0 == 2 || Unknown1E0 == 3) {
+        return false;
+    }
+    if (D_002852F8.getGame()->Unknown1C->Tick % 60 != 0) {
+        return false;
+    }
+    float roll = func_002109E0() % 100;
+    float chance = Unknown86C != 1.0f ? 1.0f - Unknown86C / 61.050213f : 0.0f;
+    if (20.0f < roll * chance) {
+        return false;
+    }
+    if (D_0027B810.Mode == 0) {
+        int skill = Unknown464->Unknown0E[1];
+        if (!(static_cast<int>(func_002109E0() % 100 - 90) < skill)) {
+            return false;
+        }
+    } else {
+        int skill = Unknown464->Unknown0E[1];
+        if (!(static_cast<int>(func_002109E0() % 100 - 48) < skill)) {
+            return false;
+        }
+    }
+    cGame* game = D_002852F8.getGame();
+    for (int i = 0; i < game->Unknown1C->Unknown88; i++) {
+        if (i != Unknown460 && Slots[i].Unknown00 < 200.0f) {
+            float across = minradian(Unknown1B0 - Slots[i].Unknown04);
+            if (0.523598790f < EA::Math::fAbs(across) && EA::Math::fAbs(across) < 2.61799383f) {
+                *side = 0.0f < across ? 1 : 0;
+                return true;
+            }
+        }
+    }
+    return false;
+}
+#endif
 
 INCLUDE_ASM("ai/computer", func_001211A8__9cComputerPi);
 #ifdef SKIP_ASM
