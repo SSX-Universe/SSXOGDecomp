@@ -276,10 +276,12 @@ inline t3Vector& t3Vector::operator=(const t4Vector& v)
 }
 
 inline t4Vector operator*(const t4Vector& a, float scale);
-// Every component times scale. Defined before the operator it uses, so GCC keeps a real call to that one: retail has an
-// out-of-line copy of operator*(const t4Vector&, float) in 34 units (the first at 0x102F50), while `vector * float` itself
-// is inline everywhere.
-inline t4Vector operator*(float scale, const t4Vector& a) { return a * scale; }
+// The vector reversed. Defined before the operator it uses, so GCC keeps a real call to that one: this game has an
+// out-of-line copy of operator*(const t4Vector&, float) in about fifteen units (the first at 0x1110C0), called with
+// -1.0f (cBoarderSphereTree::Is2SidedTriCollision), while `vector * float` and `float * vector` are both in line
+// (tParticleEmitter::setLine's `2.0f * start`). In Tricky it is `float * vector` that sits before the operator and
+// makes the calls, in 34 units.
+inline t4Vector operator-(const t4Vector& a) { return a * -1.0f; }
 
 // EA's VU0 vector operators, inline asm in the original (the bodies are SSX 3's). Retail writes the result of the
 // compound forms straight back to the left operand and the result of the others to a temporary. SSX 3's have a
@@ -357,6 +359,9 @@ inline t4Vector operator*(const t4Vector& a, float scale)
         : "o"(a), "f"(scale));
     return result;
 }
+
+// Every component times scale.
+inline t4Vector operator*(float scale, const t4Vector& a) { return a * scale; }
 
 inline t4Vector operator/(const t4Vector& a, float divisor)
 {
@@ -472,23 +477,23 @@ struct tBoundBox {
     // Grows the box to take in the point.
     void add(const t4Vector& point)
     {
-        if (point.x() < MinPoint.x()) {
-            MinPoint.x() = point.x();
+        if (MinPoint.Vector.X > point.Vector.X) {
+            MinPoint.Vector.X = point.Vector.X;
         }
-        if (point.y() < MinPoint.y()) {
-            MinPoint.y() = point.y();
+        if (MinPoint.Vector.Y > point.Vector.Y) {
+            MinPoint.Vector.Y = point.Vector.Y;
         }
-        if (point.z() < MinPoint.z()) {
-            MinPoint.z() = point.z();
+        if (MinPoint.Vector.Z > point.Vector.Z) {
+            MinPoint.Vector.Z = point.Vector.Z;
         }
-        if (point.x() > MaxPoint.x()) {
-            MaxPoint.x() = point.x();
+        if (MaxPoint.Vector.X < point.Vector.X) {
+            MaxPoint.Vector.X = point.Vector.X;
         }
-        if (point.y() > MaxPoint.y()) {
-            MaxPoint.y() = point.y();
+        if (MaxPoint.Vector.Y < point.Vector.Y) {
+            MaxPoint.Vector.Y = point.Vector.Y;
         }
-        if (point.z() > MaxPoint.z()) {
-            MaxPoint.z() = point.z();
+        if (MaxPoint.Vector.Z < point.Vector.Z) {
+            MaxPoint.Vector.Z = point.Vector.Z;
         }
     }
 

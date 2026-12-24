@@ -150,8 +150,6 @@ struct tCollideInfo {
 
 t4Vector& func_0012F1F8(t4Vector& a, const t4Vector& b); // a += b, out of line
 
-inline t4Vector operator-(const t4Vector& a) { return -1.0f * a; } // SSX 3's
-
 struct tMakeRollerData;
 
 // The classes below are the other node classes of this file. Their bases are from the __tf functions the

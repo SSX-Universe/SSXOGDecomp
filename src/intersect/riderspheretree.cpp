@@ -475,7 +475,7 @@ bool cBoarderSphereTree::Is2SidedTriCollision(const t4Vector& a, const t4Vector&
     }
     if (dist < 0.0f) {
         dist = -dist;
-        flipped = -1.0f * flipped;
+        flipped = -flipped;
     }
     t4Vector point = boundCen - flipped * dist;
     if (!SphereTouchesTri(boundCen, radius, a, b, c, point)) {
@@ -554,8 +554,12 @@ void cBoarderSphereTree::Draw() const
 
 INCLUDE_ASM("intersect/riderspheretree", func_0020D688__FRC8t4Vectorf);
 #ifdef SKIP_ASM
-// This file's out-of-line copy of operator*(const t4Vector&, float) (math/vector.h); the compiler writes it, and
-// the calls go to the first copy in the executable (0x1110C0).
+// This file's out-of-line copy of operator*(const t4Vector&, float) (math/vector.h), as a function of its own (as
+// object/railmannode has it); the calls go to the first copy in the executable (0x1110C0).
+t4Vector func_0020D688(const t4Vector& a, float scale)
+{
+    return a * scale;
+}
 #endif
 
 INCLUDE_ASM("intersect/riderspheretree", func_0020D6B8__FPv);
