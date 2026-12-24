@@ -592,7 +592,6 @@ void cScreenOverlay::func_001A3880(int arg)
 INCLUDE_ASM("ui/overlayman", func_001A3950);
 #ifdef SKIP_ASM
 extern "C" void func_00131848(cUnknown295E90* manager); // goes back to the view before
-extern "C" void func_001D98F0(void* overlay); // the card dialogue's update
 extern "C" void func_001AA360(cScreenOverlay* overlay, float x, float y, float width, float height);
 void func_0019A8A8(unsigned short* dest, const unsigned short* format, ...);
 extern unsigned short D_0028F670[];
@@ -1597,7 +1596,7 @@ void cPauseMenuOverlay::func_001B7188()
 {
     func_001AAE20();
     if (Unknown178 == 2) {
-        func_001D98F0(static_cast<cMCOverlayManager*>(this));
+        func_001D98F0();
         if (Unknown44 == 1) {
             if (Unknown1C) {
                 D_0027A598.func_00152FC8();
@@ -1629,7 +1628,7 @@ void cPauseMenuOverlay::func_001B7188()
             *reinterpret_cast<int*>(reinterpret_cast<char*>(Unknown16C) + 0x24) = 0x1274;
             Unknown28 = 0x20DFC;
             func_001D87A8(1);
-            func_001D98F0(static_cast<cMCOverlayManager*>(this));
+            func_001D98F0();
             func_001DC3C8();
             return;
         }

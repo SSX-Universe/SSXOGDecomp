@@ -91,7 +91,6 @@ extern cPadCache D_00285290;
 extern tAIUnknownTable D_0027A598;
 extern int D_00291648[];
 extern "C" {
-void func_001D98F0(void* overlay);
 void func_001AA568(void* menu, const unsigned short* title, const unsigned short** lines, int count, int selected, int arg);
 int func_0023B924(const void* data, int size);
 }
@@ -317,7 +316,7 @@ void cReplayOverlay::func_001B7188()
 {
     switch (State) {
     case 0:
-        func_001D98F0(this);
+        func_001D98F0();
         if (isUnknown44()) {
             func_001E5608(2);
         }

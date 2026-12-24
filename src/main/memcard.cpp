@@ -484,8 +484,197 @@ void cMCOverlayManager::func_001D98B8()
 }
 #endif
 
-INCLUDE_ASM("main/memcard", func_001D98F0);
-// Not decompiled: the load and save screen's main update (0x484 bytes).
+INCLUDE_ASM("main/memcard", func_001D98F0__17cMCOverlayManager);
+#ifdef SKIP_ASM
+// 90.3%: 20 bytes shorter; the early case's place and some registers differ (checked against the assembly)
+// The dialogue's update: fades its text in and out, follows the card (and the chosen slot), then runs the state and
+// shows it.
+void cMCOverlayManager::func_001D98F0()
+{
+    if (Unknown44 == 1) {
+        func_001DC3E8();
+        func_001DC3E0();
+        return;
+    }
+    Unknown3C += Unknown40;
+    float limit;
+    bool past;
+    if (Unknown40 < 0.0f) {
+        limit = 0.2f;
+        past = Unknown3C < limit;
+    } else {
+        limit = 1.0f;
+        past = limit < Unknown3C;
+    }
+    if (past) {
+        Unknown3C = limit;
+        Unknown40 = -Unknown40;
+    }
+    Unknown0C = 0;
+    Unknown10 = 0;
+    Unknown14 = 0;
+    Unknown18 = 0;
+    if (Unknown16C->IsBusy() || (Unknown44 != 0x12 && Unknown44 != 0x20 && Unknown44 != 0x19)) {
+        Unknown16C->Update();
+        if (Unknown44 == 8 || Unknown44 == 0x1A) {
+            Unknown18 = 1;
+            int usable = 0;
+            if (Unknown16C->IsAvailable(Unknown16C->Device) && !Unknown16C->IsFileSlotBroken(Unknown2C)) {
+                if (!Unknown16C->IsFileSlotDisabled(Unknown2C)) {
+                    usable = 1;
+                }
+            }
+            Unknown0C = usable;
+            int filled = 0;
+            if (Unknown16C->IsFormatted(Unknown16C->Device) && Unknown16C->HasFileName(Unknown2C)
+                && !Unknown16C->IsFileSlotBroken(Unknown2C)) {
+                filled = static_cast<int>(Unknown16C->IsFileSlotDisabled(Unknown2C)) == 0;
+            }
+            Unknown10 = filled;
+            if (Unknown44 == 0x1A) {
+                Unknown14 = 0;
+            } else {
+                Unknown14 = Unknown16C->HasFileName(Unknown2C);
+            }
+        }
+        if (Unknown16C->CardChanged(Unknown16C->Device)) {
+            Unknown16C->ClearCardChanged();
+            Unknown08 = 1;
+        }
+    }
+    switch (Unknown44) {
+    case 2:
+        func_001DA170();
+        break;
+    case 3:
+        func_001DA198();
+        break;
+    case 4:
+        func_001DA2B8();
+        break;
+    case 5:
+        func_001DA598();
+        break;
+    case 6:
+        func_001DA780();
+        break;
+    case 7:
+        func_001DA7A8();
+        break;
+    case 11:
+        func_001DA948();
+        break;
+    case 12:
+        func_001DAA48();
+        break;
+    case 13:
+        func_001DAAB0();
+        break;
+    case 17:
+        func_001DAD88();
+        break;
+    case 18:
+        func_001DAB60();
+        break;
+    case 19:
+        func_001DAC10();
+        break;
+    case 20:
+        func_001DACC0();
+        break;
+    case 14:
+        func_001DAE38();
+        break;
+    case 15:
+        func_001DAEE0();
+        break;
+    case 8:
+        func_001DB018();
+        break;
+    case 16:
+        func_001DB4D0();
+        break;
+    case 30:
+        func_001DB5E8();
+        break;
+    case 31:
+        func_001DB610();
+        break;
+    case 32:
+        func_001DB538();
+        break;
+    case 27:
+        func_001DB6B0();
+        break;
+    case 28:
+        func_001DB760();
+        break;
+    case 26:
+        func_001DB8C0();
+        break;
+    case 29:
+        func_001DBC40();
+        break;
+    case 21:
+        func_001DBCA8();
+        break;
+    case 22:
+        func_001DBDD0();
+        break;
+    case 23:
+        func_001DBDF8();
+        break;
+    case 24:
+        func_001DBF10();
+        break;
+    case 25:
+        func_001DBE60();
+        break;
+    case 10:
+        func_001DBFC0();
+        break;
+    }
+    switch (Unknown44) {
+    case 1:
+    case 8:
+    case 9:
+    case 16:
+    case 26:
+    case 29:
+        func_001DC3E8();
+        func_001DC3E0();
+        break;
+    case 6:
+    case 12:
+    case 15:
+    case 22:
+    case 23:
+    case 28:
+        func_001DC3E0();
+        break;
+    case 2:
+    case 3:
+    case 7:
+        func_001DC3E0();
+    case 4:
+    case 5:
+    case 10:
+    case 11:
+    case 13:
+    case 17:
+    case 18:
+    case 19:
+    case 20:
+    case 21:
+    case 24:
+    case 25:
+    case 31:
+    case 32:
+        func_001DC3E8();
+        break;
+    }
+}
+#endif
 
 INCLUDE_ASM("main/memcard", func_001D9D78__17cMCOverlayManager);
 #ifdef SKIP_ASM

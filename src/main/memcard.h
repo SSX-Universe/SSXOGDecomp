@@ -58,6 +58,7 @@ public:
     void func_001DACC0();
     void func_001DAD88();
     void func_001DAEE0();
+    void func_001D98F0(); // the update
     void func_001DB018();
     void func_001DB8C0();
     void func_001DB538();
