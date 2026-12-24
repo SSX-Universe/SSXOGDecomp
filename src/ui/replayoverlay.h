@@ -20,6 +20,7 @@ public:
     virtual void func_001B7178(int arg);
 
     void func_001E2570();
+    void func_001E3360(); // the close view of the recording
     // Descriptive name (the member's class has a constructor this one does not call).
     cUnknown195440* slots() { return reinterpret_cast<cUnknown195440*>(Unknown3A8); }
     void func_001E25B0(); // slides the panel towards its target
@@ -35,7 +36,8 @@ public:
     /* 0x0F0 */ float UnknownF0; // the panel's height, and the heights it has
     /* 0x0F4 */ float UnknownF4;
     /* 0x0F8 */ float UnknownF8;
-    /* 0x0FC */ char Unknown0FC[0x14];
+    /* 0x0FC */ char Unknown0FC[0x10];
+    /* 0x10C */ char Unknown10C[4]; // a float
     /* 0x110 */ int Unknown110;
     /* 0x114 */ int Unknown114;
     /* 0x118 */ cUnknown1956B0 Unknown118; // what the replay holds

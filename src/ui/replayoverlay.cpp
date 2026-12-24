@@ -95,6 +95,16 @@ int func_0023B924(const void* data, int size);
 }
 void func_00188F68(cGame* game);
 void func_0015F700(int a, int b);
+// Descriptive name: the part of a picture's record this unit reads.
+struct tUnknownPicture {
+    char Unknown00[0xC];
+    float Unknown0C;
+};
+extern "C" {
+tUnknownPicture* func_001A8DF8(cScreenOverlay* overlay, int index);
+void func_001A90B8(cScreenOverlay* overlay, int picture, int flags, float x, float y, float width, float height);
+void func_001E4340();
+}
 int func_0015F828();
 void func_0015FD58(int a, float b);
 void func_0015F7F0(int a);
@@ -669,7 +679,136 @@ INCLUDE_ASM("ui/replayoverlay", func_001E2688);
 
 INCLUDE_ASM("ui/replayoverlay", func_001E2D58);
 
-INCLUDE_ASM("ui/replayoverlay", func_001E3360);
+INCLUDE_ASM("ui/replayoverlay", func_001E3360__21cReplayControlOverlay);
+#ifdef SKIP_ASM
+// 93.5%: the registers and order around the colours' first stores and the marked part.
+// The panel's close view of the recording: the kept slots, the marked part, the camera cuts, the frames and where the
+// replay is.
+void cReplayControlOverlay::func_001E3360()
+{
+    if (!Moving && !Target) {
+        return;
+    }
+    func_001E4340();
+    tARGB white(1.0f, 1.0f, 1.0f, 1.0f);
+    int now = D_002852F8.getGame()->Unknown40->Unknown2C;
+    tARGB red(0.7f, 1.0f, 0.0f, 0.0f);
+    tARGB yellow(0.7f, 1.0f, 1.0f, 0.0f);
+    tARGB green(0.5f, 0.0f, 1.0f, 0.0f);
+    tARGB grey(1.0f, 0.2f, 0.2f, 0.2f);
+    tARGB marked(0.5f, 1.0f, 0.0f, 0.0f);
+    if (Unknown42C) {
+        white = tARGB(1.0f, 0.4f, 0.4f, 0.4f);
+        red = tARGB(0.7f, 0.4f, 0.0f, 0.0f);
+        yellow = tARGB(0.7f, 0.4f, 0.4f, 0.0f);
+        green = tARGB(0.1f, 0.0f, 0.4f, 0.0f);
+        marked = tARGB(0.5f, 0.4f, 0.0f, 0.0f);
+    }
+    D_00295E90.func_0011ED48(3);
+    D_00295E90.func_0011ECF8(1);
+    if (Unknown3F4 + Unknown3F0 < now) {
+        Unknown404 = 1 - Unknown3F8;
+        Unknown3F4 = now - (Unknown3F0 - Unknown3F8);
+    } else if (now < Unknown3F4) {
+        Unknown3F4 = now - Unknown3F8;
+        Unknown404 = Unknown3F8 - 1;
+    }
+    int last = Unknown118.Unknown04 - Unknown3F0;
+    if (last < Unknown3F4) {
+        Unknown3F4 = last;
+        Unknown404 = 0;
+    }
+    if (Unknown3F4 < 0) {
+        Unknown3F4 = 0;
+        Unknown404 = 0;
+    }
+    int first = Unknown3F4 + Unknown404;
+    int i;
+    bool atSlot = false;
+    float height = func_001A8DF8(this, 0x54)->Unknown0C * 0.85f;
+    float y = UnknownF0 * (448.0f / 480.0f) + 68.92308f;
+    float half = height * 0.5f - 1.0f;
+    float left = *reinterpret_cast<float*>(Unknown10C) * 0.8f + 15.0f - 179.2f;
+    D_0028AD30.func_00176E38(white);
+    func_001A9CA0(1, *reinterpret_cast<float*>(Unknown10C) * 0.8f - 179.2f, y - height * 0.5f, 358.4f, height);
+    D_00295E90.func_0011ECD8(-1, 1);
+    D_0028AD30.func_00176E38(green);
+    for (i = 0; i < Unknown118.SlotCount; i++) {
+        int start = reinterpret_cast<tUnknownSlot*>(Unknown118.Slots[i])->Frame->Tick;
+        int end = start + reinterpret_cast<tUnknownSlot*>(Unknown118.Slots[i])->Length;
+        int to = first + Unknown3F0;
+        if (first < end && start < to) {
+            int from = first < start ? start : first;
+            if (end < to) {
+                to = end;
+            }
+            func_001A9CA0(1, left + static_cast<float>(from - first) / Unknown3F0 * 328.4f, y - height * 0.5f,
+                          static_cast<float>(to - from) / Unknown3F0 * 328.4f, height);
+        }
+        if (reinterpret_cast<tUnknownSlot*>(Unknown118.Slots[i])->Frame->Tick == now) {
+            atSlot = true;
+        }
+    }
+    if (Unknown438 && Unknown430) {
+        D_0028AD30.func_00176E38(marked);
+        int to = first + Unknown3F0;
+        int from = first < Unknown3FC ? Unknown3FC : first;
+        int tick = D_002852F8.getGame()->Unknown40->Unknown2C;
+        if (tick < to) {
+            to = tick;
+        }
+        func_001A9CA0(1, left + static_cast<float>(from - first) / Unknown3F0 * 328.4f, y - height * 0.5f,
+                      static_cast<float>(to - from) / Unknown3F0 * 328.4f, height);
+    }
+    if (Unknown438) {
+        D_00295E90.func_0011ECD8(-1, 1);
+        for (i = 0; i < Unknown118.Unknown74->count(); i++) {
+            int tick = Unknown118.Unknown74->func_0019A310(i);
+            if (first + Unknown3F0 < tick) {
+                break;
+            }
+            if (tick >= first) {
+                if (D_002852F8.getGame()->Unknown40->isPlaybackInput() &&
+                    tick == static_cast<int>(D_002852F8.getGame()->Unknown40->Unknown2C)) {
+                    D_0028AD30.func_00176E38(yellow);
+                } else {
+                    D_0028AD30.setColour(0.8f, 1.0f, 0.0f, 0.0f);
+                }
+                float x = static_cast<int>(left + static_cast<float>(tick - first) / Unknown3F0 * 328.4f);
+                D_0028AD30.func_0019FE18(x, y - (half + 6.0f), x, y - half);
+                D_0028AD30.func_0019FE18(x + 1.0f, y - (half + 6.0f), x + 1.0f, y - half);
+                D_0028AD30.func_0019F6D8(x - 1.0f, y - (half + 6.0f + 4.0f), 4.0f, 4.0f);
+            }
+        }
+    }
+    D_0028AD30.func_00176E38(grey);
+    for (i = 0; i < Unknown118.FrameCount; i++) {
+        int tick = Unknown118.FrameTicks[i];
+        if (first + Unknown3F0 < tick) {
+            break;
+        }
+        if (tick >= first) {
+            float x = left + static_cast<float>(tick - first) / Unknown3F0 * 328.4f;
+            D_0028AD30.func_0019FE18(x, y - half, x, y + half);
+            D_0028AD30.func_0019FE18(x + 1.0f, y - half, x + 1.0f, y + half);
+        }
+    }
+    D_0028AD30.func_00176E38(white);
+    func_001A9CA0(2, *reinterpret_cast<float*>(Unknown10C) * 0.8f - 179.2f, y - height * 0.5f, 358.4f, height);
+    if (now >= first && !(first + Unknown3F0 < now)) {
+        float x = left + (static_cast<float>(now) - static_cast<float>(first)) / Unknown3F0 * 328.4f;
+        if (atSlot) {
+            D_0028AD30.func_00176E38(yellow);
+        } else {
+            D_0028AD30.func_00176E38(red);
+        }
+        x -= 2.0f;
+        y -= half + 2.0f;
+        func_001A90B8(this, 0x54, 0, x - 1.0f, y - 4.0f, 7.0f, 1.2f);
+    }
+    func_001E44F8();
+}
+#endif
 
 INCLUDE_ASM("ui/replayoverlay", func_001E3C60__21cReplayControlOverlayi);
 #ifdef SKIP_ASM
