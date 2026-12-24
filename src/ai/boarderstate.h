@@ -9,6 +9,7 @@
 #include "math/eamath.h"
 #include "math/matrix3.h"
 #include "main/gamedata.h"
+#include "bxassert.h"
 #include "math/quat.h"
 #include "math/vector.h"
 #include "path/pathsys.h"
@@ -69,7 +70,11 @@ enum tContactStrength {
 
 struct tBoarderValue {
     // Descriptive name. In line eleven times in update__8cBoarder.
-    void update() { X = rateslide(X, Z, Y * (1.0f / 60.0f)); }
+    void update()
+    {
+        ASSERT(Y >= 0.0f);
+        X = rateslide(X, Z, Y * (1.0f / 60.0f));
+    }
     tBoarderValue() { func_0010E148(0.0f); }
     void func_0010E148(float value);
     void clear()
