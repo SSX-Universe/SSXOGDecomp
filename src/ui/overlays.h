@@ -52,7 +52,9 @@ public:
     /* 0xD4 */ int UnknownD4; // set for each of the dialogue's answers
     /* 0xD8 */ int UnknownD8;
     /* 0xDC */ int UnknownDC;
-    /* 0xE0 */ char UnknownE0[0xC];
+    /* 0xE0 */ float UnknownE0; // the dialogue's width
+    /* 0xE4 */ float UnknownE4; // and height
+    /* 0xE8 */ float UnknownE8; // the space left of the answers, on each side
 };
 
 // The lesson's two overlays. Size 0xEC.

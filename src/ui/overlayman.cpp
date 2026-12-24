@@ -1026,34 +1026,40 @@ void cBackdropOverlay::func_001A9CA0(int flags, float x, float y, float width, f
 #endif
 
 INCLUDE_ASM("ui/overlayman", func_001A9E20__16cBackdropOverlayPCUsT1T1T1T1);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+#ifdef SKIP_ASM
+// 91.9%: 8 bytes shorter, in the sum of the answers' widths
 // Opens the dialogue and measures it.
-void cBackdropOverlay::func_001A9E20(const unsigned short* line0, const unsigned short* line1, const unsigned short* prompt0,
-                                     const unsigned short* prompt1, const unsigned short* prompt2)
+void cBackdropOverlay::func_001A9E20(const unsigned short* line0, const unsigned short* line1,
+                                     const unsigned short* prompt0, const unsigned short* prompt1,
+                                     const unsigned short* prompt2)
 {
-    Unknown328[0] = line0;
-    Unknown328[1] = line1;
-    Unknown330 = prompt0;
-    Unknown334 = prompt2;
-    Unknown338 = prompt1;
-    int width0 = line0 != 0 ? Unknown04->textExtent(line0, 0, 1.0f) : 0;
-    int width1 = line1 != 0 ? Unknown04->textExtent(line1, 0, 1.0f) : 0;
-    int prompts = prompt0 != 0 ? Unknown04->textExtent(prompt0, 0, 1.0f) + 40 : 0;
-    prompts += prompt1 != 0 ? Unknown04->textExtent(prompt1, 0, 1.0f) + 40 : 0;
-    int total = prompts + (prompt2 != 0 ? Unknown04->textExtent(prompt2, 0, 1.0f) + 40 : 0);
+    cFont* font = D_002852F8.getGame()->MenuFont;
+    UnknownCC = reinterpret_cast<int>(line0);
+    UnknownD0 = reinterpret_cast<int>(line1);
+    UnknownD4 = reinterpret_cast<int>(prompt0);
+    UnknownD8 = reinterpret_cast<int>(prompt2);
+    UnknownDC = reinterpret_cast<int>(prompt1);
+    int width0 = line0 ? font->textExtent(line0, 0, 1.0f) : 0;
+    int width1 = line1 ? font->textExtent(line1, 0, 1.0f) : 0;
+    int prompts = prompt0 ? font->textExtent(prompt0, 0, 1.0f) + 40 : 0;
+    if (prompt1) {
+        prompts = prompts + 40 + font->textExtent(prompt1, 0, 1.0f);
+    }
+    int total = prompt2 ? prompts + 40 + font->textExtent(prompt2, 0, 1.0f) : prompts;
     int width = width1 < width0 ? width0 : width1;
-    if (total >= width) {
+    if (!(total < width)) {
         width = total;
     }
-    Unknown33C = width + 0.0f + 0.0f;
-    Unknown340 = 70.0f;
-    if (line0 != 0) {
-        Unknown340 = 100.0f;
+    float margin = 0.0f;
+    UnknownE4 = 70.0f;
+    UnknownE0 = width + margin + margin;
+    if (line0) {
+        UnknownE4 = 100.0f;
     }
-    if (line1 != 0) {
-        Unknown340 += 30.0f;
+    if (line1) {
+        UnknownE4 += 30.0f;
     }
-    Unknown344 = (Unknown33C - total) * 0.5f;
+    UnknownE8 = (UnknownE0 - total) * 0.5f;
 }
 #endif
 
@@ -1110,6 +1116,29 @@ void cBackdropOverlay::func_001B7188(int arg)
 #endif
 
 INCLUDE_ASM("ui/overlayman", func_001AA360);
+#ifdef SKIP_ASM
+// Draws a box out of pictures: its two ends from the top, middle and bottom pieces, and the inside stretched.
+extern "C" void func_001AA360(cScreenOverlay* overlay, float x, float y, float width, float height)
+{
+    float right = x + width;
+    float bottom = y + height;
+    D_00295E90.func_0011ED48(3);
+    D_00295E90.func_0011ECF8(1);
+    D_0028AD30.setColour(1.0f, 1.0f, 1.0f, 1.0f);
+    D_00295E90.func_0011ED38(0);
+    tOverlayPicture* top = func_001A8DF8(overlay, 0x50);
+    tOverlayPicture* end = func_001A8DF8(overlay, 0x51);
+    float middle = height - top->Unknown0C - end->Unknown0C;
+    func_001A90B8(overlay, 0x50, 8, x, y, 1.0f, 1.0f);
+    func_001A90B8(overlay, 0x4F, 8, x, y + top->Unknown0C, 1.0f, middle);
+    func_001A90B8(overlay, 0x51, 8, x, bottom - end->Unknown0C, 1.0f, 1.0f);
+    func_001A90B8(overlay, 0x50, 7, right, bottom, 1.0f, 1.0f);
+    func_001A90B8(overlay, 0x4F, 1, right, y + end->Unknown0C, 1.0f, middle);
+    func_001A90B8(overlay, 0x51, 7, right, y + end->Unknown0C, 1.0f, 1.0f);
+    func_001A90B8(overlay, 0x4E, 0, x, y, width, height);
+    D_00295E90.func_0011ED38(1);
+}
+#endif
 
 INCLUDE_ASM("ui/overlayman", func_001AA568);
 
