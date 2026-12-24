@@ -1160,7 +1160,7 @@ void cPauseMenuOverlay::func_001B7190()
 {
     if (!UnknownCC) {
         if (Unknown178 == 2) {
-            func_001D9DC8(this);
+            func_001D9DC8();
         } else {
             tPauseMenu* menu = Stack[Depth];
             if (menu->OnSelect) {

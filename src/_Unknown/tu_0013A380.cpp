@@ -10,7 +10,8 @@
 #include "ai/riderplayer.h"
 
 // The camera's function that starts a script by name (cBxCamera's; camera/ has it unnamed).
-extern "C" void func_0015DA00(cBxCamera* camera, const char* name);
+class cUnknownDirector; // _Unknown/tu_0015AA48: what these take is the camera
+void func_0015DA00(cUnknownDirector* camera, const char* name);
 
 // The AI manager's race state is at 0x24 here; src/ai/aimanager.h has it at 0x1C.
 struct tAIManagerView {
@@ -28,7 +29,7 @@ void cSitAndWaitControl::update(const tControlCmd& cmd)
     ASSERT(game->Unknown1C != 0);
     if (reinterpret_cast<tAIManagerView*>(game->Unknown1C)->CurrentAIState == AIS_Race) {
         if (Unknown38 >= 0) {
-            func_0015DA00(game->func_00181D40(Unknown38)->Unknown10, "RaceStarted2");
+            func_0015DA00(reinterpret_cast<cUnknownDirector*>(game->func_00181D40(Unknown38)->Unknown10), "RaceStarted2");
         }
         func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 3, 0, 5);
         func_0010B340(6);
@@ -68,7 +69,7 @@ INCLUDE_ASM("_Unknown/tu_0013A380", gainFocus__17cGate2BaseControli);
 void cGate2BaseControl::gainFocus(int previous)
 {
     if (Unknown38 >= 0) {
-        func_0015DA00(D_002852F8.getGame()->func_00181D40(Unknown38)->Unknown10, "RaceStarted");
+        func_0015DA00(reinterpret_cast<cUnknownDirector*>(D_002852F8.getGame()->func_00181D40(Unknown38)->Unknown10), "RaceStarted");
     }
 }
 #endif

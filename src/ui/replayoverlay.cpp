@@ -328,7 +328,7 @@ void tUnknownReplayOverlay::func_001E5A40()
     switch (State) {
     case 0:
         Menu->func_001A9810();
-        func_001D9DC8(reinterpret_cast<cSaveOverlay*>(this));
+        reinterpret_cast<cSaveOverlay*>(this)->func_001D9DC8();
         break;
     case 1:
         break;

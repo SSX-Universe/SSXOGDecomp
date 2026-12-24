@@ -61,7 +61,7 @@ void func_0015B980(void* camera);
 void func_0015EBE8(void* camera);
 void func_0015F150(void* camera, int mode);
 void func_0015DAC8(void* camera);
-void func_0015F258(void* camera);
+extern "C" void func_0015F258(void* camera);
 void* func_0015BD28(void* camera); // the rider the camera follows
 void func_0015BBE0(void* camera, void* rider);
 void func_00160110(void** file); // frees a loaded file

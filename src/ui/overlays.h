@@ -11,7 +11,6 @@
 
 class cSaveOverlay;
 struct tARGB;
-extern "C" void func_001D9DC8(cSaveOverlay* overlay);
 
 // A picture that fades, and an arrow that moves (descriptive names). Size 0x14.
 struct tBackdropPanel {

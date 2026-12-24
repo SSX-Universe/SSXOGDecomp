@@ -144,12 +144,13 @@ int func_00159388(int place);
 extern "C" void func_001810B0(cInput* input, cPadDevice* pad);
 extern "C" int func_00181638(cInput* input, int button);
 extern "C" int func_00181688(cInput* input, int button);
-extern "C" void func_0015DA00(cBxCamera* camera, const char* name);
+class cUnknownDirector; // _Unknown/tu_0015AA48: what these take is the camera
+void func_0015DA00(cUnknownDirector* camera, const char* name);
 extern "C" int func_0015DA60(cBxCamera* camera);
 extern "C" void func_0015DAC8(cBxCamera* camera);
 extern "C" void func_0015C980();
-extern "C" void func_0015F100(cBxCamera* camera);
-extern "C" void func_0015F170(cBxCamera* camera, int arg);
+void func_0015F100(cUnknownDirector* camera);
+void func_0015F170(cUnknownDirector* camera, int arg);
 extern "C" void func_00152DF8__15tAIUnknownTable(tAIUnknownTable* table);
 extern "C" int func_0023B170();
 extern "C" int func_0023B070();
@@ -906,7 +907,7 @@ void cPreRaceHandler::func_00101D28(cAI& ai)
     ai.Unknown4F8 = 1;
     func_00147438(&D_002795B8);
     State = 0;
-    func_0015DA00(gameCamera(), (D_00277AC8 + Unknown08)->Names[0]);
+    func_0015DA00(reinterpret_cast<cUnknownDirector*>(gameCamera()), (D_00277AC8 + Unknown08)->Names[0]);
 }
 #endif
 
@@ -923,7 +924,7 @@ void cPreRaceHandler::func_00101D88(cAI& ai)
         }
     }
     State = 1;
-    func_0015DA00(gameCamera(), D_00277AC8[Unknown08].Names[1]);
+    func_0015DA00(reinterpret_cast<cUnknownDirector*>(gameCamera()), D_00277AC8[Unknown08].Names[1]);
 }
 #endif
 
@@ -932,7 +933,7 @@ INCLUDE_ASM("ai/ai", func_00101E30__15cPreRaceHandlerR3cAI);
 void cPreRaceHandler::func_00101E30(cAI& ai)
 {
     State = 2;
-    func_0015DA00(gameCamera(), (D_00277AC8 + Unknown08)->Names[2]);
+    func_0015DA00(reinterpret_cast<cUnknownDirector*>(gameCamera()), (D_00277AC8 + Unknown08)->Names[2]);
     func_0018AC08("Free Memory: %d, Largest Chunk: %d\n", func_0023B170(), func_0023B070());
 }
 #endif
@@ -946,7 +947,7 @@ void cPreRaceHandler::func_00101EA8(cAI& ai)
         D_002852F8.getGame()->Unknown38->func_001A32B0(3, -1);
     }
     State = 3;
-    func_0015DA00(gameCamera(), (D_00277AC8 + Unknown08)->Names[3]);
+    func_0015DA00(reinterpret_cast<cUnknownDirector*>(gameCamera()), (D_00277AC8 + Unknown08)->Names[3]);
     if (func_00101818()) {
         D_002C56E8->BANK_UnLoad(5);
         ai.Unknown4F8 = 1;
@@ -977,7 +978,7 @@ void cPreRaceHandler::func_00101FD8(cAI& ai)
         ai.Boarders[i]->func_00107AF0(skip);
     }
     State = 4;
-    func_0015DA00(gameCamera(), (D_00277AC8 + Unknown08)->Names[4]);
+    func_0015DA00(reinterpret_cast<cUnknownDirector*>(gameCamera()), (D_00277AC8 + Unknown08)->Names[4]);
 }
 #endif
 
@@ -986,7 +987,7 @@ INCLUDE_ASM("ai/ai", func_00102098__15cPreRaceHandlerR3cAI);
 void cPreRaceHandler::func_00102098(cAI& ai)
 {
     State = 5;
-    func_0015DA00(gameCamera(), (D_00277AC8 + Unknown08)->Names[5]);
+    func_0015DA00(reinterpret_cast<cUnknownDirector*>(gameCamera()), (D_00277AC8 + Unknown08)->Names[5]);
 }
 #endif
 
@@ -999,7 +1000,7 @@ void cPreRaceHandler::func_001020D0(cAI& ai)
         ai.Boarders[i]->func_00107AF0(skip);
     }
     State = 5;
-    func_0015DA00(gameCamera(), (D_00277AC8 + Unknown08)->Names[5]);
+    func_0015DA00(reinterpret_cast<cUnknownDirector*>(gameCamera()), (D_00277AC8 + Unknown08)->Names[5]);
 }
 #endif
 
@@ -1161,12 +1162,12 @@ void cAI::func_00102778()
         cPlayer* player = Unknown8C[i];
         if (func_00181688(player->Unknown870, 0x20)) {
             D_002C56E8->func_001FC4C0();
-            func_0015F100(player->func_001093E8());
+            func_0015F100(reinterpret_cast<cUnknownDirector*>(player->func_001093E8()));
         } else if (UnknownE4[i] && func_00181638(player->Unknown870, 0x21)) {
-            func_0015F170(player->func_001093E8(), 1);
+            func_0015F170(reinterpret_cast<cUnknownDirector*>(player->func_001093E8()), 1);
         } else {
             UnknownE4[i] = func_00181688(player->Unknown870, 0x21);
-            func_0015F170(player->func_001093E8(), 0);
+            func_0015F170(reinterpret_cast<cUnknownDirector*>(player->func_001093E8()), 0);
         }
     }
 }
@@ -1187,7 +1188,7 @@ INCLUDE_ASM("ai/ai", func_00102908__15cEndRaceHandlerR3cAI);
 void cEndRaceHandler::func_00102908(cAI& ai)
 {
     D_002C56E8->BANK_UnLoad(5);
-    func_0015DA00(gameCamera(), "EndRaceLoad");
+    func_0015DA00(reinterpret_cast<cUnknownDirector*>(gameCamera()), "EndRaceLoad");
     for (int i = 0; i < ai.Unknown88; i++) {
         ai.Boarders[i]->func_00107C60();
         if (riderSettings(ai.Boarders[i])->Pad >= 0) {
@@ -1317,7 +1318,7 @@ void cEndRaceHandler::OnGainState(cAI& ai)
         Unknown04 = kEndRaceStep0;
         return;
     }
-    func_0015DA00(gameCamera(), "EndRaceLoad");
+    func_0015DA00(reinterpret_cast<cUnknownDirector*>(gameCamera()), "EndRaceLoad");
     for (int i = 0; i < ai.Unknown88; i++) {
         if (riderSettings(ai.Boarders[i])->Pad >= 0) {
             ASSERT(ai.Unknown500);
@@ -1353,11 +1354,11 @@ void cEndRaceHandler::OnUpdate(cAI& ai)
         ai.func_001014F0(0);
         if (!ai.Unknown4F8) {
             if (Unknown08 == 2) {
-                func_0015DA00(gameCamera(), "EndRaceNeg");
+                func_0015DA00(reinterpret_cast<cUnknownDirector*>(gameCamera()), "EndRaceNeg");
             } else if (Unknown08 == 3) {
-                func_0015DA00(gameCamera(), "EndRaceBF");
+                func_0015DA00(reinterpret_cast<cUnknownDirector*>(gameCamera()), "EndRaceBF");
             } else {
-                func_0015DA00(gameCamera(), "EndRacePos");
+                func_0015DA00(reinterpret_cast<cUnknownDirector*>(gameCamera()), "EndRacePos");
             }
             Unknown04 = kEndRaceStep2;
             func_0018AC08("Free Memory: %d, Largest Chunk: %d\n", func_0023B170(), func_0023B070());
@@ -1366,7 +1367,7 @@ void cEndRaceHandler::OnUpdate(cAI& ai)
         ASSERT(!ai.Unknown4F8);
         if (!func_0015DA60(gameCamera())) {
             Unknown04 = kEndRaceStep3;
-            func_0015DA00(gameCamera(), "PostHiRes");
+            func_0015DA00(reinterpret_cast<cUnknownDirector*>(gameCamera()), "PostHiRes");
         }
     } else if (step == kEndRaceStep4) {
         ai.func_001014F0(0);

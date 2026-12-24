@@ -40,6 +40,7 @@ public:
     void func_001D9840();
     void func_001D98B8();
     void func_001D9D78();
+    void func_001D9DC8(); // does what the current state asks for
     void func_001DA170();
     void func_001DA780();
     void func_001DAA48();

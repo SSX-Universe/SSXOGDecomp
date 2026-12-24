@@ -23,21 +23,6 @@ extern "C" int func_0025BF10(const char* a, const char* b, int length);
 extern "C" int func_0025B630(char* out, const char* format, ...); // sprintf
 extern "C" int func_002368E8(const char* path);                   // whether the file exists
 
-INCLUDE_ASM("input/input", func_00180DF0);
-
-INCLUDE_ASM("input/input", func_00180E50);
-
-INCLUDE_ASM("input/input", func_00180E68);
-
-INCLUDE_ASM("input/input", func_00180ED8);
-
-INCLUDE_ASM("input/input", func_001810A8__Fv);
-#ifdef SKIP_ASM
-void func_001810A8()
-{
-}
-#endif
-
 INCLUDE_ASM("input/input", func_001810B0);
 
 INCLUDE_ASM("input/input", func_00181638);

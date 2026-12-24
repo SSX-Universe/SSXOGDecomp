@@ -597,3 +597,15 @@ these first when a ported function is a near-match.
 160. **Members**: ground motion compares the roster's word at 0x28 (which foot is forward) with the rider's
      `Unknown1B4`; `tAIUnknown24`'s snow damping is at 0x20, not 0x24 as `main/game.h` says. Vtable slot 0x88 is
      `func_0010DB90()`.
+
+## Added from the front end, second pass (2026-12-25)
+
+161. **The player screen is a file of its own**, `_Unknown/tu_00180DF0` (0x180DF0-0x1810B0, `cFE3DPlayerScreen`), split
+     from `input/input`: `tu_0017EA00`'s tail inlines end right before it.
+162. **Screens**: the vtable slot `func_00170A90` is each screen's set-up function; `cFE3DListWidget` also derives from
+     `cFE3DListBase` at 0x28; the front end's zero-filled `new` uses flags 0x80000000 | 0x10.
+163. **An override's placeholder name carries the base function's address**, so renaming a stub by the address in the
+     compiled symbol can put it on the wrong stub: go by the stub's own address.
+164. **The camera functions** `func_0015DA00`, `func_0015F100` and `func_0015F170` take `cUnknownDirector*`
+     (`_Unknown/tu_0015AA48`); the rider code passes them its `cBxCamera*` through a cast, so the two are probably one
+     class.

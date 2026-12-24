@@ -319,6 +319,8 @@ public:
     void func_00217870(int layer);
     void func_002178D0();
     void func_001319B0(float x, float y, float w, float h); // sets the view's rectangle
+    void func_00131958(float fov, float zNear, float zFar);
+    void func_00180C38(); // goes back to the view before
     void func_00217880(float x, float y, float w, float h); // main/loadmodules's copy of it
     // _Unknown/tu_00218710's copies of SetTexture, func_0011ED48 and the line strip.
     void func_00218F80(int textureId, int context);
@@ -326,6 +328,9 @@ public:
     void func_00218FB0(int numVertices, const tBxVertex* vertices, int unknown);
     void func_001CF308(int textureId, int context); // render/ps2graphicsman's copy of SetTexture
     // _Unknown/tu_00165A10's and tu_0017EA00's copies of the view setters.
+    void func_001708B0(float x, float y, float w, float h);
+    void func_0016A508(float x, float y, float w, float h);
+    void func_0017E808(float fov, float zNear, float zFar);
     void func_00168900(float fov, float zNear, float zFar);
     void func_00168958(float x, float y, float w, float h);
     void func_00180D48(float fov, float zNear, float zFar);
