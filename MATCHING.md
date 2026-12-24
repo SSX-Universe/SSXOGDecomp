@@ -11,9 +11,9 @@ hook runs it on main; by hand: `python3 scripts/matching_report.py`.
 | Compiler | `ee-gcc 2.9-ee-991111`, `-O2 -fno-edge-lcm` ([evidence](docs/notes/compiler_versions.md)) |
 | Functions | about 4,800 (the Ghidra server's count; splat labels 6,595 starts, which over-splits) |
 | Split into source files | 5134, in 168 units |
-| With C++ | 4977 |
-| Matching | 4355 |
-| Code matching | 596,952 of 1,483,352 bytes of `.text` (40.24%); 1,197,320 bytes (80.72%) are split into source files |
+| With C++ | 4981 |
+| Matching | 4357 |
+| Code matching | 602,368 of 1,483,352 bytes of `.text` (40.61%); 1,197,320 bytes (80.72%) are split into source files |
 
 24 of the matching functions are compiled under another name (a `// compiled as:` line in the source): their code is retail's.
 
@@ -77,7 +77,7 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `_Unknown/tu_00164BD0` | 23 | 23 | 22 |
 | `_Unknown/tu_001650F8` | 26 | 26 | 20 |
 | `_Unknown/tu_001659B8` | 1 | 1 | 1 |
-| `_Unknown/tu_00165A10` | 67 | 58 | 50 |
+| `_Unknown/tu_00165A10` | 67 | 58 | 51 |
 | `_Unknown/tu_00168A48` | 135 | 127 | 122 |
 | `_Unknown/tu_0016AD28` | 42 | 37 | 29 |
 | `_Unknown/tu_0016C090` | 127 | 119 | 108 |
@@ -121,9 +121,9 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `_Unknown/tu_001BF300` | 40 | 38 | 33 |
 | `_Unknown/tu_001C7E90` | 8 | 8 | 7 |
 | `visualfx/snowfall` | 19 | 19 | 19 |
-| `render/ps2graphicsman` | 87 | 80 | 50 |
+| `render/ps2graphicsman` | 87 | 83 | 51 |
 | `_Unknown/tu_001CF490` | 9 | 9 | 9 |
-| `render/bxps2tex` | 45 | 44 | 31 |
+| `render/bxps2tex` | 45 | 45 | 31 |
 | `render/ps2bezierman` | 18 | 17 | 15 |
 | `_Unknown/tu_001D7CE8` | 1 | 1 | 1 |
 | `object/keyframeanim` | 7 | 7 | 5 |
@@ -418,11 +418,10 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `_Unknown/tu_001650F8` | `func_00165568` | 0.0% |
 | `_Unknown/tu_001650F8` | `func_00165780` | 89.9% |
 | `_Unknown/tu_001650F8` | `func_001657E8__14tUnknown165520ii` | 58.6% |
-| `_Unknown/tu_00165A10` | `func_00166208__Fff` | 94.2% |
-| `_Unknown/tu_00165A10` | `func_001662B8__FPf` | 86.9% |
-| `_Unknown/tu_00165A10` | `func_00166368__FPf` | 72.0% |
-| `_Unknown/tu_00165A10` | `func_00166448__FPC11tDrawMatrix` | 77.8% |
-| `_Unknown/tu_00165A10` | `func_00166510__FPC11tDrawMatrix` | 83.2% |
+| `_Unknown/tu_00165A10` | `func_00166208__Fff` | 96.0% |
+| `_Unknown/tu_00165A10` | `func_00166368__FPf` | 93.9% |
+| `_Unknown/tu_00165A10` | `func_00166448__FPC11tDrawMatrix` | 90.0% |
+| `_Unknown/tu_00165A10` | `func_00166510__FPC11tDrawMatrix` | 91.6% |
 | `_Unknown/tu_00165A10` | `func_00168598__11tFE3DModule` | 67.7% |
 | `_Unknown/tu_00165A10` | `func_00168600__11tFE3DModule` | 82.6% |
 | `_Unknown/tu_00165A10` | `func_001687F0` | 92.9% |
@@ -600,8 +599,8 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `render/font` | `func_001A1368__5cFontffPCUse` | 95.5% |
 | `render/font` | `func_001A1470__5cFontfffPCce` | 93.9% |
 | `render/font` | `func_001A1578__5cFontfffPCUse` | 93.9% |
-| `render/font` | `text__5cFontffPCcf` | 84.9% |
-| `render/font` | `text__5cFontffPCUsf` | 84.9% |
+| `render/font` | `text__5cFontffPCcf` | 85.8% |
+| `render/font` | `text__5cFontffPCUsf` | 85.8% |
 | `ui/overlayman` | `func_001A2738__FPCcffffRC5tARGBi` | 86.9% |
 | `ui/overlayman` | `func_001A3950` | 81.0% |
 | `ui/overlayman` | `func_001A3B38` | 81.0% |
@@ -648,7 +647,7 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `ui/hudoverlay` | `func_001BAAA8__11cHUDOverlayiffff` | 92.1% |
 | `ui/hudoverlay` | `func_001BBE30__11cHUDOverlayiffff` | 80.2% |
 | `render/lightman` | `func_001BDA58__FP10tLightMatsPC8t4Matrix` | 54.0% |
-| `render/unknown295e90` | `func_001BE110__14cUnknown295E90RC8t4VectorT1` | 86.5% |
+| `render/unknown295e90` | `func_001BE110__14cUnknown295E90RC8t4VectorT1` | 86.6% |
 | `render/unknown295e90` | `func_001BE3C0__14cUnknown295E90P5SHAPEi` | 69.9% |
 | `render/unknown295e90` | `func_001BE618__14cUnknown295E90P5SHAPET1PCci` | 51.2% |
 | `_Unknown/tu_001BF300` | `func_001BF988` | 68.0% |
@@ -669,14 +668,16 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `render/ps2graphicsman` | `func_001C4F28__14cUnknown2913B0PUlT1i` | 71.9% |
 | `render/ps2graphicsman` | `func_001C5860__14cUnknown2913B0ffff` | 92.0% |
 | `render/ps2graphicsman` | `func_001C59C0__14cUnknown2913B0ffffffffff` | 97.5% |
-| `render/ps2graphicsman` | `func_001C5CC8__14cUnknown2913B0iPC8t4VectorPC13tVertexColour` | 84.3% |
-| `render/ps2graphicsman` | `func_001C5F30__14cUnknown2913B0iPC8t4VectorPC13tVertexColourPC9tVertexUV` | 85.1% |
-| `render/ps2graphicsman` | `func_001C61B8__14cUnknown2913B0iPC8t4Vector` | 85.3% |
-| `render/ps2graphicsman` | `func_001C6428__14cUnknown2913B0iPC7tFloat3` | 85.3% |
-| `render/ps2graphicsman` | `func_001C66B8__14cUnknown2913B0iPC7tFloat3iPC9tVertexUV` | 86.0% |
-| `render/ps2graphicsman` | `func_001C6968__14cUnknown2913B0iPC8t4VectoriPC9tVertexUV` | 84.0% |
+| `render/ps2graphicsman` | `func_001C5CC8__14cUnknown2913B0iPC8t4VectorPC13tVertexColour` | 95.9% |
+| `render/ps2graphicsman` | `func_001C5F30__14cUnknown2913B0iPC8t4VectorPC13tVertexColourPC9tVertexUV` | 96.7% |
+| `render/ps2graphicsman` | `func_001C61B8__14cUnknown2913B0iPC8t4Vector` | 96.7% |
+| `render/ps2graphicsman` | `func_001C6428__14cUnknown2913B0iPC7tFloat3` | 96.0% |
+| `render/ps2graphicsman` | `func_001C66B8__14cUnknown2913B0iPC7tFloat3iPC9tVertexUV` | 96.7% |
+| `render/ps2graphicsman` | `func_001C6968__14cUnknown2913B0iPC8t4VectoriPC9tVertexUV` | 96.1% |
 | `render/ps2graphicsman` | `func_001C6BF8__14cUnknown2913B0iPC9tBxVertex` | 78.1% |
-| `render/ps2graphicsman` | `func_001C6E60__14cUnknown2913B0iPC9tBxVertex` | 84.4% |
+| `render/ps2graphicsman` | `func_001C6E60__14cUnknown2913B0iPC9tBxVertex` | 90.9% |
+| `render/ps2graphicsman` | `func_001C8688__14cUnknown2913B0iPC9tBxVertexi` | 67.5% |
+| `render/ps2graphicsman` | `func_001C94B0__14cUnknown2913B0iii` | 92.8% |
 | `render/ps2graphicsman` | `func_001CA2F8__14cUnknown2913B0iPCi` | 68.5% |
 | `render/ps2graphicsman` | `func_001CA700__14cUnknown2913B0iPCii` | 79.8% |
 | `render/ps2graphicsman` | `func_001CA890__14cUnknown2913B0RC8t4VectorRC8t2VectorT2T2RC5tARGB` | 71.9% |
@@ -691,6 +692,7 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `render/bxps2tex` | `AddFrameTargetPacket__10cPS2TexManiRPUl` | 39.2% |
 | `render/bxps2tex` | `AddClearPacket__10cPS2TexManiRC5tARGBRPUl` | 59.5% |
 | `render/bxps2tex` | `SetNewTextureData__10cPS2TexManPCcT1i` | 95.7% |
+| `render/bxps2tex` | `func_001D0DF8__10cPS2TexManiiii` | 95.3% |
 | `render/bxps2tex` | `func_001D25F8__10cPS2TexManiiRPUl` | 98.1% |
 | `render/bxps2tex` | `func_001D2990__10cPS2TexManii` | 76.3% |
 | `render/bxps2tex` | `func_001D2B88__10cPS2TexManiRPUli` | 64.1% |
@@ -2525,11 +2527,11 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `_Unknown/tu_00165A10` | `__14cUnknown165B58` | 432 | stub |
 | `_Unknown/tu_00165A10` | `_$_14cUnknown165B58` | 528 | stub |
 | `_Unknown/tu_00165A10` | `func_00165F18__14cUnknown165B58` | 752 | stub |
-| `_Unknown/tu_00165A10` | `func_00166208__Fff` | 176 | 94.2% |
-| `_Unknown/tu_00165A10` | `func_001662B8__FPf` | 176 | 86.9% |
-| `_Unknown/tu_00165A10` | `func_00166368__FPf` | 224 | 72.0% |
-| `_Unknown/tu_00165A10` | `func_00166448__FPC11tDrawMatrix` | 200 | 77.8% |
-| `_Unknown/tu_00165A10` | `func_00166510__FPC11tDrawMatrix` | 192 | 83.2% |
+| `_Unknown/tu_00165A10` | `func_00166208__Fff` | 176 | 96.0% |
+| `_Unknown/tu_00165A10` | `func_001662B8__FPf` | 176 | MATCH |
+| `_Unknown/tu_00165A10` | `func_00166368__FPf` | 224 | 93.9% |
+| `_Unknown/tu_00165A10` | `func_00166448__FPC11tDrawMatrix` | 200 | 90.0% |
+| `_Unknown/tu_00165A10` | `func_00166510__FPC11tDrawMatrix` | 192 | 91.6% |
 | `_Unknown/tu_00165A10` | `func_001665D0` | 4216 | stub |
 | `_Unknown/tu_00165A10` | `func_00167648__11tFE3DModulei` | 664 | stub |
 | `_Unknown/tu_00165A10` | `func_001678E0__11tFE3DModule` | 176 | MATCH |
@@ -4012,8 +4014,8 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `render/font` | `func_001A1698__5cFontffPCUsPc` | 24 | MATCH |
 | `render/font` | `func_001A16B0__5cFontfffPCcPc` | 104 | MATCH |
 | `render/font` | `func_001A1718__5cFontfffPCUsPc` | 104 | MATCH |
-| `render/font` | `text__5cFontffPCcf` | 1544 | 84.9% |
-| `render/font` | `text__5cFontffPCUsf` | 1544 | 84.9% |
+| `render/font` | `text__5cFontffPCcf` | 1544 | 85.8% |
+| `render/font` | `text__5cFontffPCUsf` | 1544 | 85.8% |
 | `render/font` | `func_001A2390__5cFontPCcfff` | 224 | MATCH |
 | `render/font` | `func_001A2470__5cFontPCUsfff` | 224 | MATCH |
 | `render/font` | `func_001A2550__14cUnknown295E90ii` | 32 | MATCH |
@@ -4261,7 +4263,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `render/lightman` | `func_001BD9C0__FP10tLightMats` | 152 | MATCH |
 | `render/lightman` | `func_001BDA58__FP10tLightMatsPC8t4Matrix` | 272 | 54.0% |
 | `render/unknown295e90` | `func_001BDB68__14cUnknown295E90RC8t4VectorfRC5tARGBi` | 1448 | stub |
-| `render/unknown295e90` | `func_001BE110__14cUnknown295E90RC8t4VectorT1` | 688 | 86.5% |
+| `render/unknown295e90` | `func_001BE110__14cUnknown295E90RC8t4VectorT1` | 688 | 86.6% |
 | `render/unknown295e90` | `func_001BE3C0__14cUnknown295E90P5SHAPEi` | 376 | 69.9% |
 | `render/unknown295e90` | `func_001BE538__14cUnknown295E90P5SHAPEPCci` | 224 | MATCH |
 | `render/unknown295e90` | `func_001BE618__14cUnknown295E90P5SHAPET1PCci` | 112 | 51.2% |
@@ -4393,17 +4395,17 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `render/ps2graphicsman` | `func_001C5BC0__14cUnknown2913B0RC8t4VectorT1` | 96 | MATCH |
 | `render/ps2graphicsman` | `func_001C5C20__14cUnknown2913B0RC8t4Vector` | 96 | MATCH |
 | `render/ps2graphicsman` | `func_001C5C80__14cUnknown2913B0RC8t4Vector` | 72 | MATCH |
-| `render/ps2graphicsman` | `func_001C5CC8__14cUnknown2913B0iPC8t4VectorPC13tVertexColour` | 616 | 84.3% |
-| `render/ps2graphicsman` | `func_001C5F30__14cUnknown2913B0iPC8t4VectorPC13tVertexColourPC9tVertexUV` | 648 | 85.1% |
-| `render/ps2graphicsman` | `func_001C61B8__14cUnknown2913B0iPC8t4Vector` | 624 | 85.3% |
-| `render/ps2graphicsman` | `func_001C6428__14cUnknown2913B0iPC7tFloat3` | 656 | 85.3% |
-| `render/ps2graphicsman` | `func_001C66B8__14cUnknown2913B0iPC7tFloat3iPC9tVertexUV` | 688 | 86.0% |
-| `render/ps2graphicsman` | `func_001C6968__14cUnknown2913B0iPC8t4VectoriPC9tVertexUV` | 656 | 84.0% |
+| `render/ps2graphicsman` | `func_001C5CC8__14cUnknown2913B0iPC8t4VectorPC13tVertexColour` | 616 | 95.9% |
+| `render/ps2graphicsman` | `func_001C5F30__14cUnknown2913B0iPC8t4VectorPC13tVertexColourPC9tVertexUV` | 648 | 96.7% |
+| `render/ps2graphicsman` | `func_001C61B8__14cUnknown2913B0iPC8t4Vector` | 624 | 96.7% |
+| `render/ps2graphicsman` | `func_001C6428__14cUnknown2913B0iPC7tFloat3` | 656 | 96.0% |
+| `render/ps2graphicsman` | `func_001C66B8__14cUnknown2913B0iPC7tFloat3iPC9tVertexUV` | 688 | 96.7% |
+| `render/ps2graphicsman` | `func_001C6968__14cUnknown2913B0iPC8t4VectoriPC9tVertexUV` | 656 | 96.1% |
 | `render/ps2graphicsman` | `func_001C6BF8__14cUnknown2913B0iPC9tBxVertex` | 616 | 78.1% |
-| `render/ps2graphicsman` | `func_001C6E60__14cUnknown2913B0iPC9tBxVertex` | 944 | 84.4% |
-| `render/ps2graphicsman` | `func_001C7210` | 5240 | stub |
-| `render/ps2graphicsman` | `func_001C8688__14cUnknown2913B0iPC9tBxVertexi` | 3624 | stub |
-| `render/ps2graphicsman` | `func_001C94B0__14cUnknown2913B0iii` | 3656 | stub |
+| `render/ps2graphicsman` | `func_001C6E60__14cUnknown2913B0iPC9tBxVertex` | 944 | 90.9% |
+| `render/ps2graphicsman` | `func_001C7210__14cUnknown2913B0P9tBxVertexP8t4VectorPi` | 5240 | MATCH |
+| `render/ps2graphicsman` | `func_001C8688__14cUnknown2913B0iPC9tBxVertexi` | 3624 | 67.5% |
+| `render/ps2graphicsman` | `func_001C94B0__14cUnknown2913B0iii` | 3656 | 92.8% |
 | `render/ps2graphicsman` | `func_001CA2F8__14cUnknown2913B0iPCi` | 1032 | 68.5% |
 | `render/ps2graphicsman` | `func_001CA700__14cUnknown2913B0iPCii` | 400 | 79.8% |
 | `render/ps2graphicsman` | `func_001CA890__14cUnknown2913B0RC8t4VectorRC8t2VectorT2T2RC5tARGB` | 1256 | 71.9% |
@@ -4446,7 +4448,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `render/bxps2tex` | `AddFrameTargetPacket__10cPS2TexManiRPUl` | 288 | 39.2% |
 | `render/bxps2tex` | `AddClearPacket__10cPS2TexManiRC5tARGBRPUl` | 416 | 59.5% |
 | `render/bxps2tex` | `SetNewTextureData__10cPS2TexManPCcT1i` | 472 | 95.7% |
-| `render/bxps2tex` | `func_001D0DF8__10cPS2TexManiiii` | 5080 | stub |
+| `render/bxps2tex` | `func_001D0DF8__10cPS2TexManiiii` | 5080 | 95.3% |
 | `render/bxps2tex` | `func_001D21D0__10cPS2TexMan` | 64 | MATCH |
 | `render/bxps2tex` | `func_001D2210__10cPS2TexMani` | 304 | MATCH |
 | `render/bxps2tex` | `func_001D2340__10cPS2TexMan` | 232 | MATCH |

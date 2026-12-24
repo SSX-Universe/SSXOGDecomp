@@ -790,3 +790,12 @@ these first when a ported function is a near-match.
 211. **Cameras**: a scene actor is 0x2C bytes (Tricky 0x30); the cue switch has no rider-by-character cases; cue types
      run to 32; no audio wait and no state 3 reset; `CamScene`'s and `CamAnimation`'s constructors take two file
      pointers (`&D_002C4728`, `&D_002C4730`).
+
+## Added from the clipper and the GS memory layout (2026-12-25)
+
+212. **`func_001C7210` is Tricky's `ClipLineSegment`** and matches; `func_001C8688` is `RenderLineStrip`, `func_001C94B0`
+     the triangle clipper. The net matrix is built as `t4Matrix net = Unknown12E0.matrix() * ScreenMatrix.matrix();`.
+213. **A flag test as `andi; sltu`** comes from a small inline `bool testFlag(flags, flag)`; `(x & 2) != 0` becomes a shift.
+214. **`func_001D0DF8`** has no join or swizzle pass, 64 slots (Tricky 80) and two debug dumps of the buckets.
+215. **A grey made from one float** (open): `func_00170BB8`, `func_00170C30` and `func_001C2850` store three zeros, load the
+     first back, copy it to three fields and call `fptoui` once. `main/loadmodules`' constructor does the like.
