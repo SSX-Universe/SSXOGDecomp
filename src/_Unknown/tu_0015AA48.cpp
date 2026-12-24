@@ -860,7 +860,8 @@ INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015E1C8);
 // Where a rider is: the last row of the matrix at 0x75F0 of it.
 static inline t4Vector riderPlace(cBoarder* rider)
 {
-    return getRowPosition(*reinterpret_cast<const t4Matrix*>(reinterpret_cast<const char*>(rider) + 0x75F0));
+    const t4Matrix& m = *reinterpret_cast<const t4Matrix*>(reinterpret_cast<const char*>(rider) + 0x75F0);
+    return t4Vector(m.Rows[3].x(), m.Rows[3].y(), m.Rows[3].z(), m.Rows[3].w());
 }
 
 // 86.0%: registers and the frame's layout.
