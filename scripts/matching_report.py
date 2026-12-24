@@ -191,39 +191,42 @@ def markdown(by_unit, failed, asm_funcs, asm_bytes, date, copies, data, names):
 
 
 def svg(t, date, data, names):
+    """The graph, laid out like the SSX 3 decomp's (its scripts/matching_report.py, write_graphic()) so that the
+    projects can be compared: code and functions of the source files, so without Sony's code; then the names."""
     width, bar_x, bar_w = 640, 24, 592
 
-    def bar(y, label, done, part, whole, detail, cls="partial"):
+    def bar(y, label, done, part, whole, detail, part_class="partial", pct_of_both=False):
         whole = whole or 1
-        done_w = max(0.0, bar_w * done / whole)
-        part_w = max(0.0, bar_w * part / whole)
+        done_w, part_w = bar_w * done / whole, bar_w * part / whole
+        pct = 100.0 * (done + part if pct_of_both else done) / whole
         return f"""
   <text x="{bar_x}" y="{y}" class="label">{label}</text>
-  <text x="{bar_x + bar_w}" y="{y}" class="pct" text-anchor="end">{100.0 * (done + part * (cls == "created")) / whole:.2f}%</text>
+  <text x="{bar_x + bar_w}" y="{y}" class="pct" text-anchor="end">{pct:.2f}%</text>
   <rect x="{bar_x}" y="{y + 10}" width="{bar_w}" height="18" rx="4" class="track"/>
   <rect x="{bar_x}" y="{y + 10}" width="{done_w:.1f}" height="18" rx="4" class="done"/>
-  <rect x="{bar_x + done_w:.1f}" y="{y + 10}" width="{part_w:.1f}" height="18" class="{cls}"/>
+  <rect x="{bar_x + done_w:.1f}" y="{y + 10}" width="{part_w:.1f}" height="18" class="{part_class}"/>
   <text x="{bar_x}" y="{y + 42}" class="detail">{detail}</text>"""
 
-    bars = (bar(76, "Code matching", t["match_bytes"], t["partial_bytes"], TEXT_SIZE,
-                f"{t['match_bytes']:,} of {TEXT_SIZE:,} bytes of .text match · {t['partial_bytes']:,} have C++ that "
-                "differs (amber)")
-            + bar(136, "Code split into source files", t["bytes"], 0, TEXT_SIZE,
-                  f"{t['bytes']:,} of {TEXT_SIZE:,} bytes of .text, in {t['units']} units (libraries included in the total)")
-            + bar(196, "Functions of the split units", t["match"], t["partial"], t["functions"],
-                  f"{t['match']:,} of {t['functions']:,} functions match · {t['partial']:,} have C++ that differs "
-                  f"(amber) · {t['stub']:,} stubs")
-            + bar(256, "Data in C++", data["done"], data["partial"], data["total"],
-                  f"{data['done']:,} of {data['total']:,} bytes: {data['variables_done']:,} of variables, "
-                  f"{data['literals_done']:,} of literals · {data['partial']:,} in functions that differ (amber)")
-            + '\n  <text x="24" y="330" class="section">Accuracy</text>'
-            + "".join(bar(352 + 60 * i, label, names[key]["original"], names[key]["created"], names[key]["total"],
-                          f"{names[key]['named']:,} of {names[key]['total']:,} {noun} named · {names[key]['original']:,} "
-                          f"original (green) · {names[key]['created']:,} created (blue)", "created")
-                      for i, (label, key, noun) in enumerate((("Function names", "functions", "functions"),
-                                                              ("Variable names", "variables", "variables"),
-                                                              ("File names", "files", "source files")))))
-    height = 540
+    progress = (
+        bar(76, "Total matching", t["match_bytes"], t["partial_bytes"], t["bytes"],
+            f"{t['match_bytes']:,} of {t['bytes']:,} bytes of code matched")
+        + bar(136, "Functions", t["match"], t["partial"], t["functions"],
+              f"{t['match']:,} of {t['functions']:,} functions matched · {t['partial']:,} partial")
+        + bar(196, "Data", data["done"], 0, data["total"],
+              f"{data['variables_done']:,} of {data['variables']:,} bytes of variables defined · "
+              f"{data['literals_done']:,} of {data['literals']:,} bytes of literals with their code matched"))
+    f, v, u = names["functions"], names["variables"], names["files"]
+    accuracy = (
+        bar(304, "Function names", f["original"], f["created"], f["total"],
+            f"{f['named']:,} of {f['total']:,} functions named · {f['original']:,} original (green) · "
+            f"{f['created']:,} created (blue)", "created", True)
+        + bar(364, "Variable names", v["original"], v["created"], v["total"],
+              f"{v['named']:,} of {v['total']:,} variables named · {v['original']:,} original (green) · "
+              f"{v['created']:,} created (blue)", "created", True)
+        + bar(424, "Files", u["original"], u["created"], u["total"],
+              f"{u['total']:,} files used · {u['original']:,} original (green) · {u['created']:,} created (blue) · "
+              f"{u['total'] - u['named']:,} not named yet", "created"))
+    height = 484
     return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}">
   <style>
     .bg {{ fill: #0d1117; }}
@@ -236,11 +239,14 @@ def svg(t, date, data, names):
     .done {{ fill: #3fb950; }}
     .partial {{ fill: #d29922; }}
     .created {{ fill: #388bfd; }}
-    .section {{ font: 600 13px sans-serif; fill: #8b949e; letter-spacing: 1px; }}
+    .rule {{ stroke: #30363d; stroke-width: 1; }}
+    .section {{ font: 600 16px sans-serif; fill: #e6edf3; }}
   </style>
   <rect width="{width}" height="{height}" rx="10" class="bg"/>
   <text x="24" y="34" class="title">SSX (2000) decompilation progress</text>
-  <text x="24" y="54" class="sub">NTSC-U {TARGET} · matching C++ · updated {date}</text>{bars}
+  <text x="24" y="54" class="sub">NTSC-U {TARGET} · matching C++ · updated {date}</text>{progress}
+  <line x1="24" y1="254" x2="616" y2="254" class="rule"/>
+  <text x="24" y="280" class="section">Accuracy</text>{accuracy}
 </svg>
 """
 
