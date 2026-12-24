@@ -8,7 +8,9 @@
 #include "bx/appman.h"
 #include "bxassert.h"
 #include "_Unknown/tu_0019AA08.h"
+#include "_Unknown/tu_00145CC8.h"
 extern int D_002C4A00;
+void func_001783C8(class cFE3DScreen* screen, int mode);
 extern char D_002C4B00[];
 extern unsigned short D_002C4A28[];
 inline cFE3DWidget::cFE3DWidget(const char* label)
@@ -64,6 +66,25 @@ struct tUnknown283E00 {
 extern tUnknown283E00 D_00283E00[];
 extern char D_002C4B10[];
 extern char D_002C4B18[];
+extern char D_002C4A10[];
+extern t4Vector D_002C8010;
+extern t4Vector D_002C8020;
+extern t4Vector D_002C8030;
+extern t4Vector D_002C8040;
+extern t4Vector D_002C8050;
+extern tRGB D_002C8060;
+extern tRGB D_002C8070;
+extern tRGB D_002C8080;
+void func_0014C020(void* player, float value);
+void func_0014C0F0(void* player);
+extern cUnknown146910 D_002795B8;
+extern int D_00283778[];
+extern int D_00283790[];
+extern int D_002837A0[];
+extern int D_00283C30[];
+extern int D_00283C40[];
+extern int D_00283C60[];
+extern "C" int sprintf(char* buffer, const char* format, ...);
 void func_0014CD18(int player, int clip, int a, int b);
 unsigned int BXrand();
 int func_0016AEF0(const int* object);
@@ -111,6 +132,9 @@ struct tFE3DRider { // only what the board object reads; descriptive name
 };
 class tUnknown1E8970 {
 public:
+    int func_001E95F8(int request);
+    void func_001E9AE8(int request);
+    void func_001E9528(int first, int second);
     void func_001E9538(int index);
 };
 class tAIUnknownEntry;
@@ -300,7 +324,56 @@ void cFE3DStartScreen::func_0016CF98(int arg)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", func_00177E90);
+INCLUDE_ASM("_Unknown/tu_00177900", __22cFE3DTrackSelectScreenP11tFE3DModule);
+#ifdef SKIP_ASM
+// The track select screen: four text items and the list of this game's modes.
+cFE3DTrackSelectScreen::cFE3DTrackSelectScreen(tFE3DModule* module)
+    : cFE3DScreen(module)
+{
+    UnknownB64 = -1;
+    UnknownB38 = 3;
+    UnknownB50 = module;
+    UnknownB5C = 0;
+    UnknownB60 = 0;
+    for (int i = 0; i < 4; i++) {
+        UnknownB78[i] = new ("cFE3DTrackSelectScreen", 0x10)
+            cFE3DTextWidget("Init", reinterpret_cast<const unsigned short*>(D_002C4A10));
+        UnknownB78[i]->Unknown18 = 2;
+    }
+    UnknownB54 = 0;
+    switch (D_0027A598.Unknown166C) {
+    case 0:
+        UnknownB70 = UnknownB50->Unknown470 ? D_00283790 : D_00283778;
+        break;
+    case 1:
+        UnknownB70 = D_002837A0;
+        break;
+    default:
+        UnknownB70 = 0;
+        break;
+    }
+    UnknownB6C = 0;
+    UnknownB68 = -1;
+    for (int j = 0; UnknownB70[UnknownB6C] != -1; j++) {
+        if (UnknownB70[UnknownB6C] == D_0027B810.Mode) {
+            UnknownB68 = j;
+        }
+        UnknownB6C++;
+    }
+    if (UnknownB68 < 0 && UnknownB6C) {
+        UnknownB68 = 0;
+        D_0027A598.Roster.Mode = UnknownB70[0];
+    }
+    ASSERT(UnknownB6C < 5);
+    if (UnknownB6C == 0) {
+        UnknownB74 = -10;
+        func_001783C8(this, 2);
+    } else {
+        UnknownB74 = -10 - (UnknownB6C * 12 >> 1);
+        func_001783C8(this, D_002C4A00);
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00177900", _$_22cFE3DTrackSelectScreen);
 #ifdef SKIP_ASM
@@ -852,14 +925,14 @@ void cFE3DTrackSelectScreen::func_0016CF98(int arg)
         if (D_002C4A00 == 0 && (UnknownB50->Unknown4EC != 1 || UnknownB58 == 0)) {
             for (int i = 0; i < UnknownB6C; i++) {
                 UnknownB78[i]->func_00173278(reinterpret_cast<cFont*>(reinterpret_cast<char*>(UnknownB50) + 0x400),
-                                             -0x2F, *reinterpret_cast<int*>(UnknownB74) + i * 0x12, 1.0f);
+                                             -0x2F, UnknownB74 + i * 0x12, 1.0f);
             }
             return;
         }
         if (D_002C4A00 == 1 && (UnknownB50->Unknown4EC != 1 || UnknownB58 == 1)) {
             for (int i = 0; i < 3; i++) {
                 UnknownB78[i]->func_00173278(reinterpret_cast<cFont*>(reinterpret_cast<char*>(UnknownB50) + 0x400),
-                                             -0x2F, *reinterpret_cast<int*>(UnknownB74) + i * 0x12, 1.0f);
+                                             -0x2F, UnknownB74 + i * 0x12, 1.0f);
             }
             return;
         }
@@ -884,7 +957,41 @@ void cFE3DTrackSelectScreen::func_0016CF98(int arg)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", func_001798B8);
+INCLUDE_ASM("_Unknown/tu_00177900", func_00170AB8__22cFE3DTrackSelectScreen);
+#ifdef SKIP_ASM
+// The override of func_00170AB8: which of the screen's choices the cursor is on, -1 for none.
+int cFE3DTrackSelectScreen::func_00170AB8()
+{
+    if (!UnknownB54) {
+        if (D_002C4A00 == 0) {
+            switch (D_0027B810.Mode) {
+            case 2:
+            case 4:
+                return 0;
+            case 3:
+            case 5:
+                return 1;
+            case 1:
+                return 2;
+            case 6:
+                return 3;
+            }
+        } else if (D_002C4A00 == 1) {
+            switch (D_0027B810.Unknown28C) {
+            case 0:
+                return 4;
+            case 1:
+                return 5;
+            case 2:
+                return 6;
+            }
+        }
+    } else if (D_0027B810.Mode == 6) {
+        return 3;
+    }
+    return -1;
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00177900", func_00179998__22cFE3DTrackSelectScreen);
 #ifdef SKIP_ASM
@@ -922,13 +1029,134 @@ cFE3DPopup1799E0::cFE3DPopup1799E0(tFE3DModule* module, cFE3DScreen* screen)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", func_00179C30);
+INCLUDE_ASM("_Unknown/tu_00177900", func_00179C30__16cFE3DPopup1799E0);
+#ifdef SKIP_ASM
+// Fills the rider's details for the module's player.
+void cFE3DPopup1799E0::func_00179C30()
+{
+    int player = Unknown44->Unknown46C;
+    Unknown48.Unknown30 = D_00283C60[D_0027A598.func_00154C60(player)];
+    Unknown80.Unknown34 = reinterpret_cast<int>(D_0027A598.func_00155178(player));
+    UnknownB8.Unknown30 = D_00283C40[D_0027A598.func_00155BB0(player)];
+    UnknownF0.Unknown30 = D_00283C30[D_0027C920[D_0027A598.func_00154C60(player)]
+                                         .Courses[D_0027A598.func_00155B30(player)].Unknown00[2]];
+}
+#endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", __16cFE3DPopup179D30P11tFE3DModuleP11cFE3DScreen);
+INCLUDE_ASM("_Unknown/tu_00177900", __16cFE3DPopup17E6A8P11tFE3DModuleP11cFE3DScreen);
+#ifdef SKIP_ASM
+// The rider's details with how many of the 50 tricks are done, for the character customise screen.
+cFE3DPopup17E6A8::cFE3DPopup17E6A8(tFE3DModule* module, cFE3DScreen* screen)
+    : cFE3DPopup(screen, reinterpret_cast<int>(D_002C4A28)), Unknown44(module), Unknown48("NAME:", D_002C4A28),
+      Unknown80("RANKING:", D_002C4A28), UnknownB8("BLOODTYPE:", D_002C4A28), UnknownF0("RIDING STYLE:", D_002C4A28),
+      Unknown128("TRICK STATUS:", reinterpret_cast<const unsigned short*>("Unfinished"))
+{
+    func_0017A0A0();
+    cFE3DTextWidget* ranking = &Unknown80;
+    ranking->Unknown2C = reinterpret_cast<int*>(reinterpret_cast<char*>(Unknown44) + 0x400);
+    func_00174C68(&Unknown48);
+    func_00174C68(ranking);
+    func_00174C68(&UnknownB8);
+    func_00174C68(&UnknownF0);
+    func_00174C68(&Unknown128);
+    tFE3DTrickBits* bits = reinterpret_cast<tFE3DTrickBits*>(
+        D_0027A598.func_00154A38(reinterpret_cast<cFE3DCharCustScreen*>(screen)->UnknownBA0));
+    int count = 0;
+    for (int i = 0; i < 50; i++) {
+        if (bits->isDone(i) || bits->isNew(i)) {
+            count++;
+        }
+    }
+    sprintf(Unknown160, "%d/%d", count, 50);
+}
+#endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", func_0017A0A0);
+INCLUDE_ASM("_Unknown/tu_00177900", func_0017A0A0__16cFE3DPopup17E6A8);
+#ifdef SKIP_ASM
+// Fills the details for the module's player.
+void cFE3DPopup17E6A8::func_0017A0A0()
+{
+    int player = Unknown44->Unknown46C;
+    Unknown48.Unknown30 = D_00283C60[D_0027A598.func_00154C60(player)];
+    Unknown80.Unknown34 = reinterpret_cast<int>(D_0027A598.func_00155178(player));
+    UnknownB8.Unknown30 = D_00283C40[D_0027A598.func_00155BB0(player)];
+    UnknownF0.Unknown30 = D_00283C30[D_0027C920[D_0027A598.func_00154C60(player)]
+                                         .Courses[D_0027A598.func_00155B30(player)].Unknown00[2]];
+    Unknown128.Unknown30 = reinterpret_cast<int>(Unknown160);
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00177900", __16cFE3DPopup17A710P11tFE3DModuleP11cFE3DScreeniiiii);
+#ifdef SKIP_ASM
+// The rider's stats as four bars and the points to spend.
+cFE3DPopup17A710::cFE3DPopup17A710(tFE3DModule* module, cFE3DScreen* screen, int a, int b, int c, int d, int e)
+    : cFE3DPopup(screen, reinterpret_cast<int>(D_002C4A28))
+{
+    tFE3DColourInit back(1.0f, 88.0f / 255.0f, 106.0f / 255.0f, 158.0f / 255.0f);
+    tFE3DColourInit dark(1.0f, 44.0f / 255.0f, 52.0f / 255.0f, 79.0f / 255.0f);
+    tFE3DColourInit orange(0.66f, 1.0f, 60.0f / 255.0f, 0.0f);
+    tFE3DColourInit yellow(0.66f, 1.0f, 1.0f, 0.0f);
+    Unknown7C = module;
+    Unknown80 = b;
+    Unknown84 = c;
+    Unknown88 = d;
+    Unknown64 = 0;
+    tAIUnknownStat stats[4];
+    D_0027A598.func_00154F60(module->Unknown46C, stats);
+    Unknown44[0] = stats[0].Unknown04 + stats[0].Unknown08;
+    Unknown54[0] = stats[0].Unknown0C;
+    cFE3DSliderWidget* bar = new ("EDGINGBar", 0) cFE3DSliderWidget("EDGING", &Unknown54[0], 0, 0, 1);
+    bar->Unknown30 = reinterpret_cast<int>(&Unknown44[0]);
+    bar->Unknown40 = stats[0].Unknown10;
+    Unknown68[0] = bar;
+    bar->Unknown3C = 35.0f;
+    tFE3DColour* last = a ? &orange : &yellow;
+    bar->func_00173B30(&back, &dark, &orange, last);
+    static_cast<cFE3DSliderWidget*>(Unknown68[0])->Unknown44 = 4.0f;
+    Unknown44[1] = stats[1].Unknown04 + stats[1].Unknown08;
+    Unknown54[1] = stats[1].Unknown0C;
+    bar = new ("SPEEDBar", 0) cFE3DSliderWidget("SPEED", &Unknown54[1], 0, 0, 1);
+    bar->Unknown30 = reinterpret_cast<int>(&Unknown44[1]);
+    bar->Unknown40 = stats[1].Unknown10;
+    Unknown68[1] = bar;
+    bar->Unknown3C = 35.0f;
+    bar->func_00173B30(&back, &dark, &orange, last);
+    static_cast<cFE3DSliderWidget*>(Unknown68[1])->Unknown44 = 4.0f;
+    Unknown44[2] = stats[2].Unknown04 + stats[2].Unknown08;
+    Unknown54[2] = stats[2].Unknown0C;
+    bar = new ("STABILITYBar", 0) cFE3DSliderWidget("STABILITY", &Unknown54[2], 0, 0, 1);
+    bar->Unknown30 = reinterpret_cast<int>(&Unknown44[2]);
+    bar->Unknown40 = stats[2].Unknown10;
+    Unknown68[2] = bar;
+    bar->Unknown3C = 35.0f;
+    bar->func_00173B30(&back, &dark, &orange, last);
+    static_cast<cFE3DSliderWidget*>(Unknown68[2])->Unknown44 = 4.0f;
+    Unknown44[3] = stats[3].Unknown04 + stats[3].Unknown08;
+    Unknown54[3] = stats[3].Unknown0C;
+    bar = new ("TRICKSBar", 0) cFE3DSliderWidget("TRICKS", &Unknown54[3], 0, 0, 1);
+    bar->Unknown30 = reinterpret_cast<int>(&Unknown44[3]);
+    bar->Unknown40 = stats[3].Unknown10;
+    Unknown68[3] = bar;
+    bar->Unknown3C = 35.0f;
+    bar->func_00173B30(&back, &dark, &orange, last);
+    static_cast<cFE3DSliderWidget*>(Unknown68[3])->Unknown44 = 4.0f;
+    Unknown78 = new ("PointsBar", 0) cFE3DSliderWidget("POINTS", &Unknown64, 0, 0, 0);
+    Unknown64 = D_0027A598.func_00154C98(Unknown7C->Unknown46C);
+    Unknown78->Unknown3C = 35.0f;
+    Unknown78->Unknown40 = Unknown64;
+    if (!Unknown80) {
+        Unknown78->func_00177718();
+    } else {
+        Unknown78->func_00177710();
+    }
+    Unknown24 = c;
+    Unknown28 = d + e;
+    Unknown2C = e;
+    for (int i = 0; i < 4; i++) {
+        func_00174C68(Unknown68[i]);
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00177900", _$_16cFE3DPopup17A710);
 #ifdef SKIP_ASM
@@ -996,6 +1224,38 @@ void cFE3DPopup17A710::func_0017A9D0()
 #endif
 
 INCLUDE_ASM("_Unknown/tu_00177900", __16cFE3DBoardObjectP11cFE3DScreenc);
+#ifdef SKIP_ASM
+// The board shown beside the rider of one player.
+cFE3DBoardObject::cFE3DBoardObject(cFE3DScreen* screen, char player)
+{
+    Unknown298 = player;
+    Unknown334 = screen;
+    Unknown29C = 0;
+    Unknown290 = 0;
+    Unknown2C8 = 0;
+    Unknown2A0 = -1;
+    func_0017BE90();
+    Unknown340 = 0;
+    reinterpret_cast<tPartFlags*>(&Unknown294)->func_001E93B8();
+    func_0017AF68();
+    if (screen->UnknownB38 == 5) {
+        Unknown2B0 = D_002C8050;
+    } else {
+        Unknown2B0 = D_002C8010;
+    }
+    Unknown300 = Unknown2B0;
+    Unknown2E4 = 0;
+    Unknown310 = 1.5707964f;
+    Unknown2C4 = 1.5707964f;
+    Unknown2C0 = 0;
+    Unknown2F0 = 0;
+    Unknown2F4 = 0;
+    Unknown2D0 = D_002C8030;
+    Unknown320 = Unknown2D0;
+    Unknown330 = 3.1415927f;
+    Unknown2E0 = 3.1415927f;
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00177900", _$_16cFE3DBoardObject);
 #ifdef SKIP_ASM
@@ -1292,7 +1552,36 @@ void cFE3DBoardObject::func_0017B100()
 
 INCLUDE_ASM("_Unknown/tu_00177900", func_0017B170);
 
-INCLUDE_ASM("_Unknown/tu_00177900", func_0017BD48);
+INCLUDE_ASM("_Unknown/tu_00177900", func_0017BD48__16cFE3DBoardObject);
+#ifdef SKIP_ASM
+// Ends the player's board clip: stops the part while it is shown, else loads the requested one once it is ready.
+void cFE3DBoardObject::func_0017BD48()
+{
+    tFE3DRider* rider = Unknown334->UnknownB3C->Unknown364[Unknown298];
+    if (rider->Unknown6C4C) {
+        if (rider->Unknown6CF4) {
+            func_0014C020(rider->Unknown6CF4, 1.0f);
+            func_0014C0F0(rider->Unknown6CF4);
+        }
+        return;
+    }
+    if (Unknown2A0 >= 0) {
+        tUnknown1E8970* loader = reinterpret_cast<tUnknown1E8970*>(reinterpret_cast<char*>(Unknown334->UnknownB3C) + 0x40);
+        if (loader->func_001E95F8(Unknown2A0)) {
+            reinterpret_cast<tUnknown1E8970*>(reinterpret_cast<char*>(Unknown334->UnknownB3C) + 0x40)
+                ->func_001E9AE8(Unknown2A0);
+            reinterpret_cast<tUnknown1E8970*>(reinterpret_cast<char*>(Unknown334->UnknownB3C) + 0x40)
+                ->func_001E9538(Unknown2A0);
+            Unknown2A0 = -1;
+            func_0017ADA8();
+            Unknown2FC = Unknown2E0;
+            Unknown2E8 = D_002852F8.Unknown6DC;
+            Unknown2EC = Unknown2C4;
+            Unknown2F8 = D_002852F8.Unknown6DC;
+        }
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00177900", func_0017BE40__16cFE3DBoardObject);
 #ifdef SKIP_ASM
@@ -1363,6 +1652,27 @@ void cFE3DRiderScreen::func_0017C0E0()
 #endif
 
 INCLUDE_ASM("_Unknown/tu_00177900", func_0017C140__16cFE3DRiderScreeni);
+#ifdef SKIP_ASM
+// The rider screen's draw: the heading and a marker under it.
+void cFE3DRiderScreen::func_0017C140(int arg)
+{
+    cFE3DScreen::func_0016CF98(arg);
+    if (!UnknownB50) {
+        UnknownB54.func_00173278(reinterpret_cast<cFont*>(arg), 0x2D, -0x3A, 0.8f);
+        float x = UnknownB8C * 8.8f + -17.0f;
+        D_00295E90.func_0011ED18(0xC);
+        D_00295E90.func_0011ED48(3);
+        D_00295E90.func_0011ECD8(-1, 1);
+        tARGB colour;
+        colour.A = 1.0f;
+        colour.R = 1.0f;
+        colour.G = 1.0f;
+        colour.B = 1.0f;
+        D_0028AD30.func_00176E38(colour);
+        D_0028AD30.func_001A0230(x - 3.5f, -83.0f, x, -79.0f, x + 3.5f, -83.0f);
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00177900", func_0017C248__FP16cFE3DRiderScreen);
 #ifdef SKIP_ASM
@@ -1414,7 +1724,26 @@ void cFE3DRiderScreen::func_0017C308()
 
 INCLUDE_ASM("_Unknown/tu_00177900", func_0017C4B8);
 
-INCLUDE_ASM("_Unknown/tu_00177900", func_0017C8E0);
+INCLUDE_ASM("_Unknown/tu_00177900", __19cFE3DCharCustScreenP11tFE3DModulei);
+#ifdef SKIP_ASM
+cFE3DCharCustScreen::cFE3DCharCustScreen(tFE3DModule* module, int player)
+    : cFE3DRiderScreen(module), UnknownBD4("BOARDNAME", D_002C4A28)
+{
+    UnknownBB0 = 0;
+    UnknownBC4 = 0;
+    UnknownBA0 = player;
+    UnknownBB4 = 0;
+    UnknownBB8 = 0;
+    UnknownBC8 = 0;
+    char* loader = reinterpret_cast<char*>(UnknownB3C);
+    reinterpret_cast<tUnknown1E8970*>(loader + 0x40)
+        ->func_001E9528(reinterpret_cast<int>(loader + 0x10), reinterpret_cast<int>(loader + 0x28));
+    UnknownBD4.Unknown18 = 0;
+    UnknownB38 = 5;
+    UnknownB90 = 0;
+    UnknownBBC = 0;
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00177900", _$_19cFE3DCharCustScreen);
 #ifdef SKIP_ASM
@@ -1504,7 +1833,7 @@ void cFE3DCharCustScreen::func_0017D480()
         break;
     }
     case 0x172: {
-        cFE3DPopup* popup = new ("CharCust", 0x80000010) cFE3DPopup179D30(UnknownB3C, this);
+        cFE3DPopup* popup = new ("CharCust", 0x80000010) cFE3DPopup17E6A8(UnknownB3C, this);
         placePopup(popup, 0x32, -0x32);
         UnknownBC8 = popup;
         func_0017C248(this);
@@ -1524,7 +1853,41 @@ void cFE3DRiderScreen::func_0017E8C0(int a, int b)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", func_0017DDD0);
+INCLUDE_ASM("_Unknown/tu_00177900", func_0016CF38__19cFE3DCharCustScreen);
+#ifdef SKIP_ASM
+void cFE3DCharCustScreen::func_0016CF38()
+{
+    cFE3DScreen::func_0016CF38();
+    switch (UnknownBD0) {
+    case 0:
+    case 1:
+    case 4:
+        if (UnknownBC8) {
+            UnknownBC8->func_001748C0();
+        }
+        if (D_002795B8.func_00146C50()) {
+            cFE3DBoardObject* board = UnknownB90;
+            if (board) {
+                for (int i = 1; i <= 2; i++) {
+                    if (i == 2) {
+                        board->Unknown2C0 = 1;
+                    } else {
+                        board->Unknown2C0 = 0;
+                    }
+                    board->func_00168BD8();
+                    board->Unknown2C0 = 0;
+                }
+            }
+        }
+        break;
+    case 3:
+        if (UnknownBCC) {
+            UnknownBCC->func_0016AF90();
+        }
+        break;
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00177900", func_0017DEE0__19cFE3DCharCustScreenPCciiffff);
 #ifdef SKIP_ASM
@@ -1616,7 +1979,7 @@ int cFE3DCharCustScreen::func_00170AB8()
     if (UnknownBD0 == 3) {
         return 0x63;
     } else if (UnknownBC4) {
-        return *reinterpret_cast<int*>(&UnknownBA0[0xC]);
+        return UnknownBAC;
     } else if (UnknownBB0) {
         switch (func_0016F348(UnknownB3C->Unknown46C)) {
         case 0x174:
@@ -1656,7 +2019,27 @@ int cFE3DCharCustScreen::func_00170AB0()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", func_0017E590);
+INCLUDE_ASM("_Unknown/tu_00177900", func_0017E590__Fv);
+#ifdef SKIP_ASM
+// Sets up the board object's three start positions and the three colours it is lit with.
+void func_0017E590()
+{
+    D_002C8010 = t4Vector(-100.0f, 135.0f, -100.0f, 1.0f);
+    D_002C8020 = t4Vector(-30.0f, 200.0f, -100.0f, 1.0f);
+    D_002C8030 = t4Vector(-30.0f, 250.0f, -100.0f, 1.0f);
+    D_002C8040 = t4Vector(-100.0f, 200.0f, -100.0f, 1.0f);
+    D_002C8050 = t4Vector(-100.0f, 250.0f, -100.0f, 1.0f);
+    D_002C8060.R = 1.0f;
+    D_002C8060.G = 0.9645f;
+    D_002C8060.B = 0.0f;
+    D_002C8070.R = 1.0f;
+    D_002C8070.G = 0.4746f;
+    D_002C8070.B = 0.0f;
+    D_002C8080.R = 1.0f;
+    D_002C8080.G = 0.0758f;
+    D_002C8080.B = 0.002f;
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00177900", _$_16cFE3DPopup17E6A8);
 #ifdef SKIP_ASM
