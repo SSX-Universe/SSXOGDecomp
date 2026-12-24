@@ -682,6 +682,7 @@ public:
     void func_001743E0();
     virtual ~cFE3DListWidget();
     virtual void func_00173140(int buttons);
+    virtual void func_00173278(cFont* font, int x, int y, float scale);
 //@methods cFE3DListWidget
 };
 class cFE3DNumberWidget : public cFE3DWidget {
@@ -715,6 +716,7 @@ public:
 
     virtual ~cFE3DSliderWidget();
     virtual void func_00173140(int buttons);
+    virtual void func_00173278(cFont* font, int x, int y, float scale);
     virtual void func_00177720();
     void func_00173B30(const tFE3DColour* a, const tFE3DColour* b, const tFE3DColour* c, const tFE3DColour* d);
     virtual void func_00177718();
@@ -1044,6 +1046,8 @@ public:
     /* 0x0EC */ cFE3DNumberWidget UnknownEC;
     cFE3DControllerPopup(class cFE3DScreen* screen, const unsigned short* title);
     virtual void func_001748C0();
+    virtual int func_001746E0(int buttons);
+    virtual void func_001748C8(int arg);
 //@methods cFE3DControllerPopup
     virtual ~cFE3DControllerPopup();
 };
@@ -1060,6 +1064,7 @@ public:
     virtual ~cFE3DGamePopup();
     virtual void func_001748C0();
     virtual void func_001748C8(int arg);
+    virtual int func_001746E0(int buttons);
 //@methods cFE3DGamePopup
 };
 class cFE3DCreditsPopup : public cFE3DPopup {
