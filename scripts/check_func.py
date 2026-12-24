@@ -14,6 +14,7 @@ current = your C++ on the right) with the rows objdiff marks as different flagge
 A function whose only differences are the retail alignment nop after it, or the name of a data
 symbol (retail D_XXXXXXXX vs. data your C++ defines, e.g. a static table), counts as a MATCH, unless that data
 is a string literal, a float constant or a member-function pointer whose contents differ from retail.
+All the rules are in the docstring of scripts/match_rules.py.
 Branch targets print as section offsets, so they can differ between the columns without being a diff.
 Exit status 0 only on a MATCH.
 """
@@ -82,7 +83,7 @@ def main():
         print("functions your build defines:", ", ".join(names))
         sys.exit(1)
 
-    matched, pct, notes = match_rules.compare(left, right)
+    matched, pct, notes = match_rules.compare(left, right, match_rules.local_statics(unit["base_path"]))
     # A MATCH can still hide a wrong string literal: data names aren't compared, so check the bytes.
     secs = check_strings.sections(unit["base_path"])
     retail = open(check_strings.ELF, "rb").read()
@@ -126,6 +127,7 @@ def judge_unit(data, unit):
     secs = check_strings.sections(unit["base_path"]) if have_base else None
     obj = check_pmfs.Obj(unit["base_path"]) if have_base else None
     retail = open(check_strings.ELF, "rb").read() if have_base else None
+    statics = match_rules.local_statics(unit["base_path"]) if have_base else None
     out = []
     for left in data["left"]["symbols"]:
         if left.get("kind") != "SYMBOL_FUNCTION" or NOT_A_FUNCTION.match(left["name"]):
@@ -135,7 +137,7 @@ def judge_unit(data, unit):
         if r is None or not r.get("instructions"):
             out.append((left["name"], size, "stub", None, []))
             continue
-        matched, pct, _ = match_rules.compare(left, r)
+        matched, pct, _ = match_rules.compare(left, r, statics)
         warnings = []
         if matched and check_strings.wrong_literals(left, r, secs, retail):
             matched = False
