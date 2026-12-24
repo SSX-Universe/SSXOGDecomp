@@ -1682,9 +1682,9 @@ cBoarderHandler::cBoarderHandler(short bucket) : cBxSortObjNode(bucket, 0x3EF)
 #endif
 #endif
 
+static inline float ClampUnit(float value, float low, float high) { return value < low ? low : (high < value ? high : value); }
 INCLUDE_ASM("ai/boarder", func_00107CB0__8cBoarderf);
 #ifdef SKIP_ASM
-// 89.5%: only the clamp of Unknown1C to 0..1 compiles to other branches.
 void cBoarder::func_00107CB0(float amount)
 {
     float gain = amount * (reinterpret_cast<tBoarderEntry*>(Unknown464)->Unknown1D * 0.35966223f * (1.0f / 255.0f) + 0.9787758f);
@@ -1695,7 +1695,7 @@ void cBoarder::func_00107CB0(float amount)
         D_002C56E8->func_00201318(this);
     }
     Unknown1C += gain;
-    Unknown1C = Unknown1C < 0.0f ? 0.0f : (Unknown1C > 1.0f ? 1.0f : Unknown1C);
+    Unknown1C = ClampUnit(Unknown1C, 0.0f, 1.0f);
 }
 #endif
 
@@ -2186,7 +2186,6 @@ void cBoarder::func_001099B0(float value)
 
 INCLUDE_ASM("ai/boarder", func_001099F0__8cBoarderbb);
 #ifdef SKIP_ASM
-// 99.7%: the first replay test holds the replay in v0, retail in v1.
 void cBoarder::func_001099F0(bool first, bool second)
 {
     float limit;
@@ -2221,7 +2220,7 @@ void cBoarder::func_001099F0(bool first, bool second)
             }
         }
     } else {
-        cReplay* replay = D_002852F8.getGame()->Unknown40;
+        cReplay* replay = getRiderReplay();
         if (!replay || !replay->isPlayback()) {
             if (first && second) {
                 D_002C56E8->func_00201948(this);
