@@ -120,6 +120,7 @@ struct tFE3DModule {
 
     void func_00168600();
     void func_00168038();
+    void func_00168070(int event);
     void func_00168348(int* a, int* b);
     int func_00168268(int player);
     void func_00168290();
