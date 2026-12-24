@@ -12,14 +12,7 @@ extern int D_00298088[6]; // what is used of it
 extern char* D_002CFDF0[6]; // the blocks
 extern char* D_002CFE08[6]; // where the next one goes
 }
-struct tUnknown1EB0C0 {
-    tUnknown1EB0C0();
-    ~tUnknown1EB0C0();
-    void func_001EB0C0();
-    int Unknown00;
-    char Unknown04[0x34];
-    int Unknown38[10];
-};
+#include "_Unknown/tu_001EAE80.h"
 #endif
 
 INCLUDE_ASM("_Unknown/tu_001EAE80", func_001EAE80__Fi);

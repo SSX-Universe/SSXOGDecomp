@@ -176,6 +176,13 @@ struct tBoarderRenderVector {
         Values[2] = colour.G;
         Values[3] = colour.B;
     }
+    void set(float alpha, const tRGB& colour) // descriptive name
+    {
+        Values[0] = alpha;
+        Values[1] = colour.R;
+        Values[2] = colour.G;
+        Values[3] = colour.B;
+    }
     tBoarderRenderVector& operator+=(const tBoarderRenderVector& v)
     {
         Values[0] += v.Values[0];
@@ -210,6 +217,7 @@ struct tBoarderRenderRecord {
         Unknown1C0 = 0;
     }
     void func_001F08D0(tBoarderRenderMatrix* newest); // draws it
+    void setColour(float alpha, const tRGB& colour) { Unknown1C8.set(alpha, colour); } // descriptive name
     bool isDrawable() const { return Unknown1C4 >= 2; } // descriptive name
     tBoarderRenderMatrix* next() { return &Matrices[Unknown1C0]; }
     void add()
@@ -253,13 +261,13 @@ public:
     /* 0x200 */ tBoarderRenderRecord Unknown200;
     /* 0x3E0 */ cAIUnknown3E0* Unknown3E0; // the rider's effects (0xC360 bytes)
     /* 0x3E4 */ cAIUnknown3E4* Unknown3E4; // the player's indicator (0x260 bytes)
-    /* 0x3E8 */ cAIUnknown3E8* Unknown3E8; // 0x150 bytes
-    /* 0x3EC */ int Unknown3EC; // set while the two particle systems below run
-    /* 0x3F0 */ int Unknown3F0[2]; // the ids of the two particle systems, by side
-    /* 0x3F8 */ int Unknown3F8;
+    /* 0x3E8 */ int Unknown3EC; // set while the two particle systems below run
+    /* 0x3EC */ int Unknown3F0[2]; // the ids of the two particle systems, by side
+    /* 0x3F4 */ int Unknown3F8; // the two levels of detail
+    /* 0x3F8 */ int Unknown3FC;
     /* 0x3FC */ tBoarderRenderVector Unknown400;
     /* 0x40C */ tBoarderRenderVector Unknown410[3];
-    /* 0x43C */ int Unknown3FC; // this game: here (SSX Tricky has it before Unknown400)
+    /* 0x43C */ char Unknown43C[4];
     /* 0x440 */ tBoarderRenderVector Unknown440[3];
     /* 0x470 */ tBoarderRenderVector Unknown470;
 };

@@ -1,10 +1,6 @@
 #include "common.h"
 #ifdef SKIP_ASM
-// This unit is the scoring state's own: it declares this game's layout of the class below, so the one in
-// src/ai/riderscore.h (SSX Tricky's) is renamed out of the way.
-#define cAIUnknown5820 cAIUnknown5820Tricky
 #include "ai/ai.h"
-#undef cAIUnknown5820
 #include "bxassert.h"
 #include "main/game.h"
 #include "replay/frame.h"
@@ -12,111 +8,6 @@
 #include "ui/overlaycolours.h"
 
 #include <string.h>
-
-// The name of a trick as the tables give it (descriptive name; 8 bytes, 4-byte aligned).
-struct tTrickName {
-    union {
-        unsigned char Bytes[4];
-        int Word0;
-    };
-    unsigned int Word1;
-};
-
-// One of the messages the scoring state shows (descriptive name).
-struct tScoreMessage {
-    tScoreMessage() { Type = 0; }
-    int Type;
-    int Value;
-    float Duration;
-    float Time;
-};
-
-// The rider's scoring state as this game has it (the class the rider keeps at 0x8370; src/ai/riderscore.h is SSX
-// Tricky's). 0x1A0 of it is written to the replay. Member names are descriptive.
-class cAIUnknown5820 {
-public:
-    cAIUnknown5820();
-    float func_00136A48();
-    int func_00136A70();
-    int func_00136AF0();
-    char* func_00136B58(int* flag);
-    void func_00136BA8();
-    float func_00136C30();
-    float func_00136C88(int points);
-    void func_00136D20(float value);
-    void func_00136DC8(int kind, float value);
-    void func_00136E58(int count);
-    void func_00136E80();
-    void func_00136EC8(float multiplier);
-    void func_00136F98();
-    void func_00136FC0(float value);
-    void func_00136FF0(int angle);
-    void func_00137050(int angle);
-    float func_001374F0(int arg);
-    void func_001375A0(int arg, int a, int b, int c);
-    void func_001377B8();
-    float func_00137A48(bool value);
-    void func_00137AD8();
-    void func_00137BC0();
-    void func_00137C30(const tTrickName* trick, bool bonus);
-    int func_00137D50(int angle);
-    void func_00137D98(int id);
-    int func_00137DD8(const tTrickName* trick);
-    void func_00137E78(int type);
-    void func_00137EA0(int type, int value, float duration);
-    int func_00137FD0(tTrickName* trick, int a, int b, int c);
-    void func_00138460(cBxReplayFrame* frame);
-    void func_00138488(cBxReplayFrame* frame);
-    bool func_00138820();
-
-    /* 0x000 */ int StateSize;
-    /* 0x004 */ int StateMarker;
-    /* 0x008 */ int Unknown08;
-    /* 0x00C */ int Unknown0C;
-    /* 0x010 */ int Unknown10;
-    /* 0x014 */ int Unknown14;
-    /* 0x018 */ int Unknown18;
-    /* 0x01C */ int Unknown1C;
-    /* 0x020 */ float Unknown20; // the trick's points, in ten thousands over 0.679
-    /* 0x024 */ float Multiplier;
-    /* 0x028 */ float Unknown28;
-    /* 0x02C */ int Spin;
-    /* 0x030 */ int Flip;
-    /* 0x034 */ int Unknown34;
-    /* 0x038 */ int Unknown38;
-    /* 0x03C */ int Unknown3C;
-    /* 0x040 */ int Unknown40;
-    /* 0x044 */ int BestSpin;
-    /* 0x048 */ int BestFlip;
-    /* 0x04C */ int Grabs[3];
-    /* 0x058 */ tTrickName Name;
-    /* 0x060 */ int Unknown60[5];
-    /* 0x074 */ int Unknown74;
-    /* 0x078 */ int Unknown78;
-    /* 0x07C */ int Unknown7C;
-    /* 0x080 */ int Unknown80;
-    /* 0x084 */ int Unknown84;
-    /* 0x088 */ int Unknown88;
-    /* 0x08C */ int Unknown8C;
-    /* 0x090 */ int Unknown90;
-    /* 0x094 */ int Unknown94;
-    /* 0x098 */ int Unknown98;
-    /* 0x09C */ int Unknown9C;
-    /* 0x0A0 */ int UnknownA0;
-    /* 0x0A4 */ int UnknownA4;
-    /* 0x0A8 */ int UnknownA8;
-    /* 0x0AC */ int UnknownAC[4];
-    /* 0x0BC */ float UnknownBC;
-    /* 0x0C0 */ float UnknownC0;
-    /* 0x0C4 */ int UnknownC4;
-    /* 0x0C8 */ int UnknownC8[2];
-    /* 0x0D0 */ int UnknownD0;
-    /* 0x0D4 */ tTrickName History[5];
-    /* 0x0FC */ int HistoryNext;
-    /* 0x100 */ tScoreMessage Messages[10];
-    /* 0x1A0 */ cBoarder* Rider;
-    /* 0x1A4 */ char Text[0x40];
-};
 
 extern "C" void func_001367F8(char* text, const tTrickName* trick);
 extern cBXAudio* D_002C56E8;

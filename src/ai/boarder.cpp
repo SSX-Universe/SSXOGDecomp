@@ -107,10 +107,6 @@ struct tBoarderPlayer {
 };
 void func_0018AC08(const char* format, ...);
 int func_0014CD18(int player, int anim, int arg, int layer);
-struct tUnknown1EE3E8 {
-    void func_001EE6C0(char* name);
-    void func_001EE430();
-};
 
 #include "render/unknown295e90.h"
 
@@ -326,9 +322,6 @@ struct tUnknown1EAC20 {
     void func_001EACF8();
     void func_001EAC20();
 };
-struct tUnknown1EAAF0 {
-    void func_001EADD0();
-};
 // One of the animation player's two clip lists, and the player as its constructor sees it.
 struct tUnknownList1D4 {
     char Unknown000[0x1D0];
@@ -373,36 +366,59 @@ void* func_00260CB8(cAIUnknownRefMan* man, int group, int node, int patch);
 
 INCLUDE_ASM("ai/boarder", __8cBoarder);
 #ifdef SKIP_ASM
-// 33.4%: not done. The members it constructs (at 0x6CC, 0x6CFC, 0x8370 and the matrices) still have SSX Tricky's types.
-// behaviour_diff: NOT the same behaviour: the members at 0x6CC, 0x6CFC and 0x8370 still have SSX Tricky's types, so
-// other constructors are called and the stores of retail's members are missing. Needs those types first.
-cBoarder::cBoarder()
+// 98.6%: retail steps the two pointers of the model's loop (the pose's Unknown24C from 0x3E30, the skeleton from 8)
+// in other registers and spills the members' addresses to other slots.
+// The constructors retail has in line here (the classes are _Unknown/tu_001EC068's).
+inline tUnknown1EAAF0::tUnknown1EAAF0()
+{
+    tUnknown1EAAF0::func_001EADD0();
+}
+inline tRiderModelSkeleton::tRiderModelSkeleton()
+{
+    reinterpret_cast<tUnknown1EAC20*>(this)->func_001EAC20();
+}
+inline tRiderModelPose::tRiderModelPose()
+{
+    Unknown240.set(1.0f, 1.0f, 1.0f);
+    Unknown23C = 0;
+    Unknown24C = 0;
+}
+inline tUnknown1EE3E8::tUnknown1EE3E8()
+{
+    Unknown6580 = 0;
+    Unknown6584 = 0;
+    Unknown6610 = 0;
+    for (int i = 0; i < 17; i++) {
+        tRiderModelPose& pose = Unknown3E30[i];
+        pose.Unknown24C = &Unknown0008[i];
+        ASSERT(i < 17);
+    }
+    MEM_fill(Unknown6588, -1, sizeof(Unknown6588));
+    MEM_fill(Unknown65CC, -1, sizeof(Unknown65CC));
+}
+
+cBoarder::cBoarder() : Unknown6CF4(0), Unknown6CF8(0)
 {
     t4Vector position(0.0f, 0.0f, 0.0f, 1.0f);
-    t4Vector velocity(0.0f, 0.0f, 0.0f, 0.0f);
     Unknown140 = position;
+    t4Vector velocity(0.0f, 0.0f, 0.0f, 0.0f);
     Unknown150 = velocity;
     Unknown57B0.setRider(this);
+    Unknown160 = 0.0f;
     Unknown1C8 = 0.0f;
     Unknown470.func_0020AC20(Unknown4AE0);
     Unknown448 = 1.0f;
     Unknown38 = -1;
-    Unknown5AE8 = -1;
     Unknown3C = 0;
-    Unknown44C = 0;
-    Unknown5AE4 = 0;
-    Unknown5AF0 = 0;
+    Unknown44C = 0.0f;
 }
 #endif
 
 INCLUDE_ASM("ai/boarder", _$_8cBoarder);
 #ifdef SKIP_ASM
-// 81.1%: not done. The destructor calls of the members at 0x6CC, 0x6CFC and 0x8370 are missing (their types here are
-// SSX Tricky's or placeholders), and func_00104FA8 is not what SSX Tricky calls.
-// behaviour_diff: NOT the same behaviour, for the same reason as the constructor (Tricky's member types).
 cBoarder::~cBoarder()
 {
-    func_00116A18(1);
+    func_00104FA8();
 }
 #endif
 
@@ -413,7 +429,7 @@ void cBoarder::func_00116A18(int flag)
 {
     Unknown79C.func_002070A8();
     if (flag) {
-        Unknown46C0.func_0015EE30();
+        getUnknown46C0().func_0015EE30();
     }
 }
 #endif
@@ -452,7 +468,7 @@ void cBoarder::func_00104FA8()
 {
     while (!D_002852F8.Unknown6F4 && !D_002913B0.func_001C3A58()) {
     }
-    reinterpret_cast<tUnknown1EE3E8*>(&Unknown79C)->func_001EE430();
+    Unknown79C.func_001EE430();
     if (Unknown6CF4) {
         static_cast<cRiderAnimPlayer*>(Unknown6CF4)->func_2();
         Unknown6CF4 = 0;
@@ -610,7 +626,7 @@ float cBoarder::func_001055F8()
 #ifdef SKIP_ASM
 void cBoarder::func_00117170()
 {
-    cAIUnknown46C0* object = &Unknown46C0;
+    cAIUnknown46C0* object = &getUnknown46C0();
     object->Unknown24 = this;
     object->func_0015EE30();
 }
@@ -622,7 +638,7 @@ void cBoarder::func_00117170()
 #ifdef SKIP_ASM
 void cBoarder::func_00117180()
 {
-    Unknown46C0.func_0015F390(1.0f);
+    getUnknown46C0().func_0015F390(1.0f);
 }
 #endif
 #endif
@@ -632,7 +648,7 @@ void cBoarder::func_00117180()
 #ifdef SKIP_ASM
 void cBoarder::func_00117190()
 {
-    Unknown46C0.func_0015F700();
+    getUnknown46C0().func_0015F700();
 }
 #endif
 
@@ -1596,8 +1612,8 @@ static inline t4Matrix* getMatrices(cUnknown205018* bones)
 void cBoarder::func_0011A840(int countdown)
 {
     func_001050F0();
-    Unknown46C0.func_001514E0(0x1FF, 0, 5);
-    Unknown46C0.func_0015F390(1.0f);
+    getUnknown46C0().func_001514E0(0x1FF, 0, 5);
+    getUnknown46C0().func_0015F390(1.0f);
     t4Matrix matrix;
     matrix = t4Matrix::Identity;
     Unknown79C.func_002083D8(&matrix);
@@ -1608,21 +1624,21 @@ void cBoarder::func_0011A840(int countdown)
     rotation.transpose();
     Unknown3D0 = rotation * as3Matrix(bones[15]);
     Unknown3F4 = rotation * as3Matrix(bones[18]);
-    Unknown46C0.func_0015EE30();
+    getUnknown46C0().func_0015EE30();
     Unknown1B4 = Unknown464->Unknown40;
-    setDirection(&Unknown46C0, Unknown1B4, Unknown1B4 ? 3.1415927f : 0.0f);
+    setDirection(&getUnknown46C0(), Unknown1B4, Unknown1B4 ? 3.1415927f : 0.0f);
     if (countdown) {
-        Unknown46C0.func_001514E0(0x1FC, 0, 5);
+        getUnknown46C0().func_001514E0(0x1FC, 0, 5);
         Unknown238.clear();
         Unknown1C0 = func_0010AF30();
     } else {
-        Unknown46C0.func_001514E0(0, 0, 5);
+        getUnknown46C0().func_001514E0(0, 0, 5);
         Unknown1C0 = 0.0f;
     }
     if (Unknown464->Unknown3C == 2 || Unknown464->Unknown3C == 0xB) {
-        Unknown46C0.func_001514E0(0x2F4, 0, 5);
+        getUnknown46C0().func_001514E0(0x2F4, 0, 5);
     } else {
-        Unknown46C0.func_001514E0(0x2F0, 0, 5);
+        getUnknown46C0().func_001514E0(0x2F0, 0, 5);
     }
 }
 #endif
@@ -1633,7 +1649,7 @@ void cBoarder::func_0011A840(int countdown)
 #ifdef SKIP_ASM
 void cBoarder::func_0011AFA8()
 {
-    Unknown46C0.func_0015EE30();
+    getUnknown46C0().func_0015EE30();
     func_0010B330(1);
     func_0010B340(4);
 }
@@ -2393,7 +2409,7 @@ INCLUDE_ASM("ai/boarder", func_00109D20__8cBoarderPc);
 #ifdef SKIP_ASM
 void cBoarder::func_00109D20(char* name)
 {
-    reinterpret_cast<tUnknown1EE3E8*>(&Unknown79C)->func_001EE6C0(name);
+    Unknown79C.func_001EE6C0(name);
 }
 #endif
 
@@ -3147,7 +3163,7 @@ bool cBoarder::func_0011F488()
     if (Unknown1E8 != 4) {
         return false;
     }
-    return Unknown46C0.func_0015FE70(0) >= 0.5f;
+    return getUnknown46C0().func_0015FE70(0) >= 0.5f;
 }
 #endif
 #endif

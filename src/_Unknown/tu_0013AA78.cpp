@@ -86,7 +86,7 @@ void cGate2BaseControl::update(const tControlCmd& cmd)
     if (cmd.CruiseCmd.Reset || !Unknown290) {
         Unknown304 = !cmd.CruiseCmd.Reset;
         func_00118F10(101.46069f);
-    } else if (Unknown46C0.func_001512F0(0) != 0x1FD) {
+    } else if (getUnknown46C0().func_001512F0(0) != 0x1FD) {
         func_0011F610(2);
         func_0011F608(3);
     }
@@ -113,7 +113,7 @@ void cGateAnticipateControl::gainFocus(int previous)
 void cGateAnticipateControl::update(const tControlCmd& cmd)
 {
     float previous = Unknown238.X;
-    float highest = Unknown46C0.func_0015FDE0(1, 0);
+    float highest = getUnknown46C0().func_0015FDE0(1, 0);
     float target;
     if (cmd.GateCmd.getUnknown0() > 0.0f) {
         target = highest;
@@ -538,7 +538,7 @@ void cGateLaunchControl::update(const tControlCmd& cmd)
     Unknown238.update();
     cBoarder* rider = this;
     if (~Unknown150 == 0.0f) {
-        if (rider->Unknown46C0.func_0015FDE0(2, 0) <= rider->Unknown238.X) {
+        if (rider->getUnknown46C0().func_0015FDE0(2, 0) <= rider->Unknown238.X) {
             cBoarder* mover = this;
             mover->Unknown150 = mover->Unknown180 *
                 ((mover->Unknown464->Unknown0E[7] * 0.71808594f * (1.0f / 255.0f) + 0.4875571f) * mover->Unknown1C8);
@@ -551,7 +551,7 @@ void cGateLaunchControl::update(const tControlCmd& cmd)
             rider->func_0010B340(2);
             rider = this;
         }
-        rider->Unknown46C0.func_001514E0(0x1FD, 0, 5);
+        rider->getUnknown46C0().func_001514E0(0x1FD, 0, 5);
         func_0011F608(7);
     }
     Unknown1C0 = func_0011E9D8();
@@ -810,7 +810,7 @@ void cSitAndWaitControl::update(const tControlCmd& cmd)
         if (Unknown38 >= 0) {
             (game->Views + Unknown38)->Unknown10->func_00175DE0("RaceStarted2", 0);
         }
-        Unknown46C0.func_001514E0(0x1FE, 0, 5);
+        getUnknown46C0().func_001514E0(0x1FE, 0, 5);
         func_0011F610(6);
         func_0011F608(0x12);
     }
@@ -823,10 +823,10 @@ void cSitAndWaitControl::update(const tControlCmd& cmd)
 #ifdef SKIP_ASM
 void cGetupFromSitControl::update(const tControlCmd& cmd)
 {
-    int id = Unknown46C0.func_001512F0(0);
-    if (id == 0x1FF || id == 0x221 || Unknown46C0.func_0015FF40(0)) {
+    int id = getUnknown46C0().func_001512F0(0);
+    if (id == 0x1FF || id == 0x221 || getUnknown46C0().func_0015FF40(0)) {
         if (id != 0x221) {
-            Unknown46C0.func_001514E0(0x221, 0, 5);
+            getUnknown46C0().func_001514E0(0x221, 0, 5);
         }
         func_0011F608(3);
         func_0011F610(2);

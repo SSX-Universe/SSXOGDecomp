@@ -1519,7 +1519,7 @@ void cAIUnknown3E0Part8020::func_0011B180(cBoarder* boarder)
         leftBack = boarder->Unknown5760.Rows[2];
         rightBack = boarder->Unknown5760.Rows[3];
     } else {
-        const t4Matrix* bones = boarder->Unknown79C.Unknown3CF8[0] ? boarder->Unknown79C.Unknown3CF8[0]->Unknown04 : 0;
+        const t4Matrix* bones = boarder->Unknown4AE0;
         rightFront = bones[12].getOffset();
         leftFront = bones[8].getOffset();
         leftBack = boarder->Unknown5760.Rows[0];
@@ -1796,7 +1796,7 @@ INCLUDE_ASM("ai/boarderrender", func_0011C400__13cAIUnknown3E4P8cBoarder);
 // Puts the indicator above the rider's head and pulses its two middle rows.
 void cAIUnknown3E4::func_0011C400(cBoarder* boarder)
 {
-    t4Matrix* bones = boarder->Unknown79C.Unknown3CF8[0] ? boarder->Unknown79C.Unknown3CF8[0]->Unknown04 : 0;
+    t4Matrix* bones = boarder->Unknown4AE0;
     Unknown010 = bones[4].getOffset() + t4Vector(0.0f, 0.0f, -Unknown244, 0.0f);
     Unknown000 = Unknown010 + t4Vector(0.0f, 0.0f, -Unknown248, 0.0f);
     Unknown020 = Unknown010 + t4Vector(0.0f, 0.0f, Unknown240 * 0.5f, 0.0f);
@@ -1918,16 +1918,14 @@ void cAIUnknown3E0::func_0011CEB0(cBoarder* boarder, float speed)
 
 INCLUDE_ASM("ai/boarderrender", __14cBoarderRenderi);
 #ifdef SKIP_ASM
-// 79.4%: SSX Tricky's constructor; this game's members differ
-// behaviour_diff: NOT the same behaviour: ours allocates an object retail does not and stores at other offsets
-// (not yet corrected).
+// 96.8%: retail keeps `this` and the in-charge flag in the other saved registers and reaches Unknown1C8 from the
+// second record, ours from `this`.
 cBoarderRender::cBoarderRender()
 {
-    Unknown200.Unknown1C8 = tBoarderRenderVector(0.0f, VisualAngerColour);
+    Unknown200.setColour(0.0f, VisualAngerColour);
     Unknown3E0 = new ("BoardSpray", 0) cAIUnknown3E0;
     Unknown008 = new ("BoaderShadow", 0) cPlayerShadow;
     Unknown3E4 = new ("PlayerIndicator", 0) cAIUnknown3E4;
-    Unknown3E8 = new ("VisualAnger", 0) cAIUnknown3E8;
     Unknown00C.clear();
     Unknown3EC = 0;
 }
@@ -1935,15 +1933,11 @@ cBoarderRender::cBoarderRender()
 
 INCLUDE_ASM("ai/boarderrender", _$_14cBoarderRender);
 #ifdef SKIP_ASM
-// 80.1%: SSX Tricky's destructor; this game's members differ
-// behaviour_diff: NOT the same behaviour: ours deletes once more and reads 0x3E8 where retail writes it (not yet
-// corrected).
 cBoarderRender::~cBoarderRender()
 {
     delete Unknown3E0;
     delete Unknown008;
     delete Unknown3E4;
-    delete Unknown3E8;
     Unknown3EC = 0;
     Unknown3F0[0] = -1;
     Unknown3F0[1] = -1;
@@ -2062,36 +2056,17 @@ void cBoarderRender::update()
 
 INCLUDE_ASM("ai/boarderrender", func_0011DA60__14cBoarderRender);
 #ifdef SKIP_ASM
-// 12.5%: this game's function differs widely from SSX Tricky's
-void func_0025A160(cObjUnknown346488* table, const t4vect* line, tBoarderRenderVector* ambient,
+void func_0021D410(cObjUnknown346488* table, const t4vect* position, tBoarderRenderVector* ambient,
     tBoarderRenderVector* colours, tBoarderRenderVector* directions);
 
-// Takes the light at the rider from the world: an ambient colour, three lights, and their sum in Unknown470.
-// behaviour_diff: NOT the same behaviour: retail calls func_0021D410 on the course, ours two other functions; this
-// draft is still to be rewritten.
+// Takes the light at the rider from the world: an ambient colour and three lights, and their sum in Unknown470.
 void cBoarderRender::func_0011DA60()
 {
     {
-        t4vect line[2];
-        line[0] = line[1] = Unknown4AA0.Rows[3];
-        func_0025A160(&D_00299CC8, line, &Unknown400, Unknown410, Unknown440);
-    }
-    cAIUnknown2C* world = D_002852F8.getGame()->Unknown2C;
-    t3Vector colour(Unknown400.Values[1], Unknown400.Values[2], Unknown400.Values[3]);
-    t3Vector target(world->Unknown84.Vector.X, world->Unknown84.Vector.Y, world->Unknown84.Vector.Z);
-    float amount = world->Unknown80;
-    t3Vector mixed = colour + func_00102F80(target - colour, amount);
-    float brightness = world->Unknown90;
-    mixed.Vector.X *= brightness;
-    mixed.Vector.Y *= brightness;
-    mixed.Vector.Z *= brightness;
-    Unknown400.Values[1] = mixed.Vector.X;
-    Unknown400.Values[2] = mixed.Vector.Y;
-    Unknown400.Values[3] = mixed.Vector.Z;
-    for (int i = 0; i < 3; i++) {
-        Unknown410[i].Values[1] *= brightness;
-        Unknown410[i].Values[2] *= brightness;
-        Unknown410[i].Values[3] *= brightness;
+        const t4Matrix& matrix = Unknown4AA0;
+        t4Vector position(matrix.Rows[3].Vector.X, matrix.Rows[3].Vector.Y, matrix.Rows[3].Vector.Z,
+                          matrix.Rows[3].Vector.W);
+        func_0021D410(&D_00299CC8, reinterpret_cast<const t4vect*>(&position), &Unknown400, Unknown410, Unknown440);
     }
     Unknown400 += Unknown3E0->Unknown4B60.Unknown0024;
     Unknown470 = Unknown400;
@@ -2176,7 +2151,7 @@ INCLUDE_ASM("ai/boarderrender", func_0011E8A8__14cBoarderRenderP20tBoarderRender
 // Two points 15 units past bones 8 and 12, on the line from the bone before, and bones 6 and 10.
 void cBoarderRender::func_0011E8A8(tBoarderRenderMatrix* out)
 {
-    t4Matrix* bones = Unknown79C.Unknown3CF8[0] ? Unknown79C.Unknown3CF8[0]->Unknown04 : 0;
+    t4Matrix* bones = Unknown4AE0;
     {
         t4Vector end = bones[8].getOffset();
         t4Vector start = bones[7].getOffset();
