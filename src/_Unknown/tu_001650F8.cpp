@@ -221,6 +221,77 @@ void tUnknown165520::func_00165520()
 #endif
 
 INCLUDE_ASM("_Unknown/tu_001650F8", func_00165568);
+#ifdef SKIP_ASM
+// Descriptive names. A block of a grid's cells: the file's header at +0, the cells' table at +0x70.
+struct tUnknown165568Cell {
+    int Unknown0;
+    int Count;
+    int* Items; // an offset into the items in the file
+};
+struct tUnknown165568Data {
+    char Unknown00[8];
+    t3Vector Origin; // at +8
+    int Unknown14, Unknown18;
+    int Width, Height; // at +0x1C
+    char Unknown24[0x4C];
+    tUnknown165568Cell Cells[1]; // at +0x70
+};
+struct tUnknown165568Setup {
+    char Unknown00[0xC];
+    t3Vector Origin;
+    char Unknown18[0x10];
+    int Width, Height; // at +0x28
+};
+extern tUnknown165568Setup* D_00299CC8[]; // one pointer
+static inline int setupWidth() { return D_00299CC8[0] ? D_00299CC8[0]->Width : 0; }
+static inline int setupHeight() { return D_00299CC8[0] ? D_00299CC8[0]->Height : 0; }
+struct tUnknown165568 {
+    tUnknown165568Data* Data;
+    float Unknown04;
+    t3Vector Origin;
+    int Unknown14, Unknown18;
+    int Width, Height;
+    tUnknown165568Cell* Cells;
+    int* Items;
+    char* End;
+};
+
+// 0% by position: retail also reads the set up's width and height before and after and compares their product with
+// 10000, all unused (a check compiled out); the rest does the same with other registers.
+// Takes a grid from its file's data, turning the cells' offsets into pointers; without data, an empty one of the set
+// up's size.
+extern "C" int func_00165568(tUnknown165568* grid, tUnknown165568Data* data)
+{
+    if (data) {
+        grid->Origin = data->Origin;
+        grid->Unknown14 = data->Unknown14;
+        grid->Unknown18 = data->Unknown18;
+        grid->Width = data->Width;
+        grid->Height = data->Height;
+        grid->Data = data;
+        grid->Cells = data->Cells;
+
+        int total = 0;
+        for (int i = 0; i < grid->Width * grid->Height; i++) {
+            total += grid->Cells[i].Count;
+        }
+        grid->Items = reinterpret_cast<int*>(grid->Cells + grid->Width * grid->Height);
+        grid->End = reinterpret_cast<char*>(grid->Items + total);
+        for (int j = 0; j < grid->Width * grid->Height; j++) {
+            grid->Cells[j].Items = grid->Items + reinterpret_cast<int>(grid->Cells[j].Items);
+        }
+    } else {
+        grid->Data = 0;
+        grid->Unknown04 = 0.01f;
+        grid->Unknown14 = 0;
+        grid->Unknown18 = 0;
+        grid->Origin = D_00299CC8[0]->Origin;
+        grid->Width = setupWidth();
+        grid->Height = setupHeight();
+    }
+    return 1;
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001650F8", func_001656F8__14tUnknown1656F8PCc);
 #ifdef SKIP_ASM
