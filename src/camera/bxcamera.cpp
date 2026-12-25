@@ -330,8 +330,8 @@ float angleFromCentre(float angle, float centre)
 
 INCLUDE_ASM("camera/bxcamera", moveView__9cBxCamera);
 #ifdef SKIP_ASM
-// 94.86%: checked against the assembly; the behaviour is the same; registers differ, retail keeps a member in a
-// register where ours loads it again.
+// 97.2%: checked against the assembly; the behaviour is the same; registers and the order of some loads and
+// stores differ.
 // Moves the view (Unknown42C) towards where the camera wants it (Unknown484), or puts it there, and keeps the views
 // of the last 16 frames.
 void cBxCamera::moveView()
@@ -340,11 +340,10 @@ void cBxCamera::moveView()
     Shot.Unknown34 = CAMSHOTVALUE_0;
     if (!Restart && !WantedShot.Restart) {
         if (WantedShot.HasPositionSmoothing && WantedShot.PositionSmoothing > 0) {
-            int count = WantedShot.PositionSmoothing;
-            for (int i = 0; i < count; i++) {
+            for (int i = 0; i < WantedShot.PositionSmoothing; i++) {
                 target += Unknown4CC[i].Position;
             }
-            target *= 1.0f / (count + 1);
+            target *= 1.0f / (WantedShot.PositionSmoothing + 1);
         }
         float frames = WantedShot.TurnFrames;
         if (frames < 50.0f && WipeoutAmount > 0.0f) {
@@ -752,7 +751,7 @@ public:
     tCamDirectorData* Data;
 };
 
-// 94.70%: checked against the assembly; the behaviour is the same; registers and the order of some stores differ (the
+// 96.2%: checked against the assembly; the behaviour is the same; registers and the order of some stores differ (the
 // script stack's entry is addressed from the other count).
 // Moves the camera's script on by a frame and does what its cues say. A script that has ended goes back to the one
 // that called it.
@@ -878,8 +877,8 @@ void cBxCamera::updateScript()
             gpBXAudio->StartPreraceAmbience();
             break;
         case 22:
-            HasUnusedValue = 1;
             UnusedValue = director.Data->Cues[index].Chance;
+            HasUnusedValue = 1;
             break;
         case 23:
             gFadeRunning = 1;

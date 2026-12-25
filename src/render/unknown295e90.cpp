@@ -92,7 +92,7 @@ void cUnknown295E90::DrawSphere(const t4Vector& center, float radius, const tARG
 
 INCLUDE_ASM("render/unknown295e90", ClipBoxToView__14cUnknown295E90RC8t4VectorT1);
 #ifdef SKIP_ASM
-// 86.55%: checked against the assembly; the behaviour is the same; retail keeps the two matrices' addresses in other
+// 87.5%: checked against the assembly; the behaviour is the same; retail keeps the two matrices' addresses in other
 // saved registers.
 // Which way the box is out of the view: 1 when every corner is outside the same side, 2 when some corner is
 // outside, 0 when the box is inside.
@@ -108,28 +108,26 @@ int cUnknown295E90::ClipBoxToView(const t4Vector& min, const t4Vector& max)
         projected.x() *= inverseW;
         projected.y() *= inverseW;
         projected.w() = inverseW;
-        const float* high = D_002913B0.ScreenBounds;
-        const float* low = high + 4;
         int outside = 0;
-        if (projected.x() < high[0]) {
+        if (projected.x() < D_002913B0.ScreenBounds[0]) {
             outside = 2;
         }
-        if (low[0] < projected.x()) {
+        if (D_002913B0.ScreenBounds[4] < projected.x()) {
             outside |= 1;
         }
-        if (projected.y() < high[1]) {
+        if (projected.y() < D_002913B0.ScreenBounds[1]) {
             outside |= 8;
         }
-        if (low[1] < projected.y()) {
+        if (D_002913B0.ScreenBounds[5] < projected.y()) {
             outside |= 4;
         }
         if (projected.w() < 0.0f) {
             outside ^= 0x2F;
         } else {
-            if (high[2] < projected.z()) {
+            if (D_002913B0.ScreenBounds[2] < projected.z()) {
                 outside |= 0x20;
             }
-            if (projected.z() < low[2]) {
+            if (projected.z() < D_002913B0.ScreenBounds[6]) {
                 outside |= 0x10;
             }
         }

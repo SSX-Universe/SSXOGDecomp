@@ -957,15 +957,15 @@ extern "C" void drawPicture(cScreenOverlay* overlay, int picture, int flags, flo
 
 INCLUDE_ASM("ui/overlayman", drawPopLines);
 #ifdef SKIP_ASM
-// 97.1%: the saved registers are set up in another order
+// 98.3%: the saved registers are set up in another order
 extern "C" void drawPopLines(cScreenOverlay* overlay, tPopLine* lines, int flags, float x, float y)
 {
     ASSERT(overlay);
     float height = 0.0f;
+    tPopLine* line = lines;
     float drawX = x;
     float drawY = y;
     float width = height;
-    tPopLine* line = lines;
     int down = flags & 0x10;
     int type;
     if (flags & 0x2C) {
@@ -3288,18 +3288,18 @@ void cRaceResultsOverlay::func_001B0AA8()
 
 INCLUDE_ASM("ui/overlayman", renderBack__19cRaceResultsOverlay);
 #ifdef SKIP_ASM
-// 90.8%: checked against the assembly; retail reloads the backdrop's pointer
+// 97.2%: checked against the assembly; retail keeps the results overlay's address
+// in another register
 // Draws the race results' pictures: the medals or the three choices, or the dialogue over them.
 void cRaceResultsOverlay::renderBack()
 {
-    cBackdropOverlay* backdrop = this;
-    if (backdrop->UnknownCC) {
-        backdrop->drawBackdrop();
-        backdrop->drawPromptMessage();
+    if (UnknownCC) {
+        drawBackdrop();
+        drawPromptMessage();
         return;
     }
     if (SaveState == 2) {
-        backdrop->drawBackdrop();
+        drawBackdrop();
         return;
     }
     drawResultsBackground();
@@ -3310,11 +3310,11 @@ void cRaceResultsOverlay::renderBack()
                 D_00295E90.SetDrawLayer(7);
                 gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
                 for (int i = 0; i < NumWinners; i++) {
-                    drawPicture(backdrop, 0x23, 0, D_002B6428[Winners[i]], 118.0f, 0.5f, 0.5f);
+                    drawPicture(this, 0x23, 0, D_002B6428[Winners[i]], 118.0f, 0.5f, 0.5f);
                 }
             }
         } else if (Medal != 3 && cResultsOverlay::BlinkOn) {
-            drawPicture(backdrop, D_002B6418[Medal], 8, MedalX, 117.0f, 0.5f, 0.5f);
+            drawPicture(this, D_002B6418[Medal], 8, MedalX, 117.0f, 0.5f, 0.5f);
         }
     } else if (ShowsRaceMedal) {
         D_00295E90.SetDrawLayer(5);
@@ -3330,7 +3330,7 @@ void cRaceResultsOverlay::renderBack()
             } else {
                 gShapeRenderer.setColour(1.0f, 0.6f, 0.6f, 0.6f);
             }
-            drawPicture(backdrop, D_002B6418[i], 8, gResultsColumnPositions[0] - 3.0f, y, 0.7f, 0.7f);
+            drawPicture(this, D_002B6418[i], 8, gResultsColumnPositions[0] - 3.0f, y, 0.7f, 0.7f);
             y += 40.0f;
         }
     } else {
@@ -4201,7 +4201,7 @@ void cHiScoreRecordOverlay::onShow(int arg)
 
 INCLUDE_ASM("ui/overlayman", renderBack__21cHiScoreRecordOverlay);
 #ifdef SKIP_ASM
-// 96.7%: 8 bytes shorter (checked against the assembly)
+// 99.1%: 8 bytes shorter (checked against the assembly)
 // Draws the record screen: the table, the box under it with the buttons or the name being typed, and the cursor on
 // the letter chosen.
 int libc__strlen(const char* text);
@@ -4225,12 +4225,11 @@ void cHiScoreRecordOverlay::renderBack()
         float y = CursorRow * 20.0f + 329.0f;
         gShapeRenderer.setColour(1.0f, 0.7f, 0.3f, 0.3f);
         drawPicture(this, 0x6C, 0x20, x, y, 1.25f, 1.25f);
-        char* name = Name;
-        int length = libc__strlen(name);
-        name[length] = '.';
-        name[length + 1] = 0;
-        int width = font->textExtent(name, 0, 1.0f);
-        name[length] = 0;
+        int length = libc__strlen(Name);
+        Name[length] = '.';
+        Name[length + 1] = 0;
+        int width = font->textExtent(Name, 0, 1.0f);
+        Name[length] = 0;
         gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
         drawPicture(this, 0x5C, 1, gResultsColumnPositions[1] + width, RecordY, 1.0f, 0.8f);
     }

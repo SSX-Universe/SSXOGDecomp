@@ -311,7 +311,7 @@ extern "C" int SNDPLATFORM_asyncresolvetimbre(SNDIPATCHHEADER* patch, char* mem,
 
 INCLUDE_ASM("snd/ps2/snddrv", SNDPLATFORM_playtimbre);
 #ifdef SKIP_ASM
-// 91.6%: checked against the assembly; the same logic. Registers, instruction order or layout differ
+// 92.1%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 extern "C" int SNDPLATFORM_playtimbre(SNDIPATCHHEADER* patch, int rendermode, void* bank, int voice, int timemult,
                                       int pad2, int lowpass, int highpass)
 {
@@ -333,15 +333,13 @@ extern "C" int SNDPLATFORM_playtimbre(SNDIPATCHHEADER* patch, int rendermode, vo
         SNDPLATFORM_set3dpos(voice);
         func_0022BD38(voice, 0);
         for (i = 0; i < plat->numchan; i++) {
-            int v = chan->voices[i];
-
-            SndDrvPs2.voice[v].spuaddr = patch->paudioramaddr[0];
+            SndDrvPs2.voice[chan->voices[i]].spuaddr = patch->paudioramaddr[0];
             if (i == 1) {
                 SndDrvPs2.voice[chan->voices[1]].spuaddr += (chan->frames << 4) / 28u;
             }
             *counter += 0x200000;
-            SndDrvPs2.hw[v].active = SndDrvPs2.voice[v].spuaddr | *counter;
-            SndDrvPs2.Unknown0190[v] = SndDrvPs2.voice[v].spuaddr;
+            SndDrvPs2.hw[chan->voices[i]].active = SndDrvPs2.voice[chan->voices[i]].spuaddr | *counter;
+            SndDrvPs2.Unknown0190[chan->voices[i]] = SndDrvPs2.voice[chan->voices[i]].spuaddr;
         }
     } else {
         if (SndDrvPs2.iopbuffer == 0) {

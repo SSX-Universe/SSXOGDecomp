@@ -1142,7 +1142,7 @@ void cReplayControlOverlay::endTimelineView()
 
 INCLUDE_ASM("ui/replayoverlay", drawShortHelp__21cReplayControlOverlay);
 #ifdef SKIP_ASM
-// 96.7%: checked against the assembly; registers and the order of the first stores
+// 98.8%: checked against the assembly; registers and the order of the first stores
 // The short list of the buttons, without the replay's controls.
 void cReplayControlOverlay::drawShortHelp()
 {
@@ -1155,9 +1155,9 @@ void cReplayControlOverlay::drawShortHelp()
         textColour = tARGB(0.2f, 0.8f, 0.8f, 0.8f);
     }
     float textX0 = 20.0f;
+    float textX2 = 420.0f;
     float pictureX0 = 130.0f;
     float pictureX1 = 345.0f;
-    float textX2 = 420.0f;
     float pictureX2 = 575.0f;
     D_00295E90.SetDrawLayer(0xD);
     D_00295E90.SetBlendMode(GM_BLEND_ALPHA);
@@ -1408,15 +1408,14 @@ static inline cBxCamera* replayViewCamera(cGame* game, int index)
 {
     return *reinterpret_cast<cBxCamera**>(reinterpret_cast<char*>(game) + index * 0x80 + 0xA0);
 }
-// 86.4%: checked against the assembly; registers, and how the case tails are shared; agrees with retail when run (200 trials, 100% covered).
+// 92.4%: checked against the assembly; registers, and how the case tails are shared; agrees with retail when run (200 trials, 100% covered).
 // Goes to another state: leaving the replay's screens, playing it again, or asking whether to quit (checked against
 // the assembly).
 void cReplayOverlay::setState(int state)
 {
-    cBackdropOverlay& backdrop = *this;
-    switch (state) {
+        switch (state) {
     case 3:
-        backdrop.SetUnknown04(false, false);
+        SetUnknown04(false, false);
         static_cast<cReplayControlOverlay*>(D_002852F8.getGame()->OverlayMan->getReplayControlOverlay())->IsDimmed = 0;
         static_cast<cReplayControlOverlay*>(D_002852F8.getGame()->OverlayMan->getReplayControlOverlay())->IsHidden = 0;
         gpBXAudio->ResumeAudio();
@@ -1424,7 +1423,7 @@ void cReplayOverlay::setState(int state)
         break;
     case 1:
         cMCOverlayManager::Unknown04 = 1;
-        backdrop.SetUnknown04(false, false);
+        SetUnknown04(false, false);
         startReplayCamera(1);
         stopScript(reinterpret_cast<cBxCamera**>(D_002852F8.getGame())[0xA0 / 4]);
         if (D_002852F8.getGame()->Replay->Loaded) {
@@ -1447,12 +1446,12 @@ void cReplayOverlay::setState(int state)
         gpBXAudio->StartEvent();
         goto pause; // retail has the one call for this case and the next
     case 0:
-        backdrop.SetUnknown04(false, true);
+        SetUnknown04(false, true);
         static_cast<cReplayControlOverlay*>(D_002852F8.getGame()->OverlayMan->getReplayControlOverlay())->IsHidden = 1;
         ManagerStart();
         break;
     case 2:
-        backdrop.SetUnknown04(false, true);
+        SetUnknown04(false, true);
         static_cast<cReplayControlOverlay*>(D_002852F8.getGame()->OverlayMan->getReplayControlOverlay())->IsHidden = 0;
         SelectedLine = 1;
         static_cast<cReplayControlOverlay*>(D_002852F8.getGame()->OverlayMan->getReplayControlOverlay())->IsDimmed = 1;
@@ -1460,7 +1459,7 @@ void cReplayOverlay::setState(int state)
         gpBXAudio->PauseAudio();
         break;
     case 5:
-        backdrop.SetUnknown04(false, true);
+        SetUnknown04(false, true);
         if (!D_002852F8.getGame()->Replay->Loaded) {
             D_002852F8.getGame()->Replay->stopReplay();
         }

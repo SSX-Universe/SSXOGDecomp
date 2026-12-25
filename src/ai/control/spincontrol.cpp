@@ -585,18 +585,22 @@ void cUnknown7E0Control::gainFocus(int previous)
 
 INCLUDE_ASM("ai/control/spincontrol", update__18cUnknown7E0ControlRC11tControlCmd);
 #ifdef SKIP_ASM
-// 95.5%: checked against the assembly; the behaviour is the same; the heading offset is picked in another order,
+// 97.6%: checked against the assembly; the behaviour is the same; the heading offset is picked in another order,
 // the stick values are read with other registers and branches, and the float registers differ from there on (20
 // bytes long).
 // Holds the rider's pose while the sticks move him, starts a flip or a spin from it and turns him back.
+static inline const tSpinCmdView& viewOf(const tControlCmd& cmd)
+{
+    return reinterpret_cast<const tSpinCmdView&>(cmd);
+}
+
 void cUnknown7E0Control::update(const tControlCmd& cmd)
 {
-    const tSpinCmdView& stick = reinterpret_cast<const tSpinCmdView&>(cmd);
     int animation = Unknown6CF4->CurrentAnimID;
     if (animation != 0x52 && animation != 0x45) {
         AirCycle.clear();
         if (animation == 0x54) {
-            if (stick.Reset) {
+            if (viewOf(cmd).Reset) {
                 resetToPath(101.46069f);
             }
             return;
@@ -608,9 +612,8 @@ void cUnknown7E0Control::update(const tControlCmd& cmd)
         tUnknown7E0ControlState::Unknown18 ^= 1;
         IsRidingFakie ^= 1;
         rotateOrientation(Up, 3.1415927f);
-        cRiderAnim* player = Unknown6CF4;
-        player->setHeadingOffset(IsRidingFakie ? 3.1415927f : 0.0f);
-        player->IsFlipped = IsRidingFakie != 0;
+        Unknown6CF4->setHeadingOffset(IsRidingFakie ? 3.1415927f : 0.0f);
+        Unknown6CF4->IsFlipped = IsRidingFakie != 0;
         Unknown6CF4->play(0x54, 0, 5);
     } else {
         func_00111E20();
@@ -627,9 +630,9 @@ void cUnknown7E0Control::update(const tControlCmd& cmd)
     }
 
     bool moving = cmd.NaturalAirCmd.getUnknown14() != 0.0f || cmd.NaturalAirCmd.getUnknown20() != 0.0f;
-    bool free = !updateTweak(stick.getUnknown9(), stick.Unknown0);
+    bool free = !updateTweak(viewOf(cmd).getUnknown9(), viewOf(cmd).Unknown0);
     if (free) {
-        playPunchAnim(stick.getUnknown11(), (*reinterpret_cast<const int*>(&cmd) >> 12) & 1);
+        playPunchAnim(viewOf(cmd).getUnknown11(), (*reinterpret_cast<const int*>(&cmd) >> 12) & 1);
         if (tUnknown7E0ControlState::Unknown10) {
             if (moving) {
                 Unknown6CF4->play(0x51, 0, 5);
@@ -642,7 +645,7 @@ void cUnknown7E0Control::update(const tControlCmd& cmd)
         }
         float x;
         float y;
-        if (stick.Unknown10) {
+        if (viewOf(cmd).Unknown10) {
             x = cmd.NaturalAirCmd.getUnknown14();
             y = -cmd.NaturalAirCmd.getUnknown20();
         } else if (static_cast<float>(cmd.NaturalAirCmd.Unknown26) != 0.0f ||
@@ -717,7 +720,7 @@ void cUnknown7E0Control::update(const tControlCmd& cmd)
         free = false;
     }
     turnBoardBySticks(this, cmd, free);
-    if (stick.Reset) {
+    if (viewOf(cmd).Reset) {
         resetToPath(101.46069f);
     }
 }

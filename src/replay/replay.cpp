@@ -2448,19 +2448,18 @@ void cHighlightRecorder::holdSlot(cReplayFrame* frame)
 
 INCLUDE_ASM("replay/replay", keepHighlight__18cHighlightRecorder);
 #ifdef SKIP_ASM
-// 91.2%: checked against the assembly; register use in the loop
+// 96.1%: checked against the assembly; register use in the loop
 // Keeps the marked slot if it is better than the worst of the three kept, then starts afresh.
 void cHighlightRecorder::keepHighlight()
 {
-    cHighlight* slot = HeldFrame;
-    if (slot && slot->Frame) {
-        int player = slot->Unknown10;
-        if (slot->Unknown08 > 0.0f) {
+    if (HeldFrame && HeldFrame->Frame) {
+        int player = HeldFrame->Unknown10;
+        if (HeldFrame->Unknown08 > 0.0f) {
             ASSERT(static_cast<unsigned int>(player) < 4);
             int worst = 0;
             for (int i = 0; i < 3; i++) {
                 if (!Highlights[i]) {
-                    Highlights[i] = slot;
+                    Highlights[i] = HeldFrame;
                     HeldFrame = 0;
                     return;
                 }
@@ -2468,7 +2467,7 @@ void cHighlightRecorder::keepHighlight()
                     worst = i;
                 }
             }
-            if (Highlights[worst]->Unknown08 < slot->Unknown08) {
+            if (Highlights[worst]->Unknown08 < HeldFrame->Unknown08) {
                 Highlights[worst]->purge();
                 D_002852F8.getGame()->Replay->freeHighlight(player, Highlights[worst]);
                 Highlights[worst] = HeldFrame;

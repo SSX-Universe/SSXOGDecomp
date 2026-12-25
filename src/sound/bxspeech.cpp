@@ -1112,7 +1112,7 @@ static inline int getTrickEventB(int id)
 
 INCLUDE_ASM("sound/bxspeech", SayTrick__8cBXAudioP12tSpeechTricki);
 #ifdef SKIP_ASM
-// 95.37%: checked against the assembly; the behaviour is the same; retail forms the address of D_002852F8 again for
+// 97.1%: checked against the assembly; the behaviour is the same; retail forms the address of D_002852F8 again for
 // its second read of the game, and builds the first words of the event in another order; agrees with retail when run (600 trials, 52% covered).
 void cBXAudio::SayTrick(tSpeechTrick* trick, int points)
 {
@@ -1143,13 +1143,12 @@ void cBXAudio::SayTrick(tSpeechTrick* trick, int points)
     int first = -1;
     int e5 = 0;
     int second = -1;
-    unsigned int flags = trick->Unknown04;
     int e0 = 0;
     int e1 = 0;
     int e2 = 0;
     int e3 = 0;
     int e4 = 0;
-    switch ((flags >> 16) & 0xF) {
+    switch ((trick->Unknown04 >> 16) & 0xF) {
     case 0:
         e1 = 2;
         break;
@@ -1163,9 +1162,8 @@ void cBXAudio::SayTrick(tSpeechTrick* trick, int points)
         e1 = 1;
         break;
     }
-    unsigned int word = trick->Unknown00Flags;
-    if ((flags & 0xF0F0) || (word & 0x0F000000) || (flags & 0xF00) || (word & 0xFFFF)) {
-        switch ((flags >> 27) & 7) {
+    if ((trick->Unknown04 & 0xF0F0) || (trick->Unknown00Flags & 0x0F000000) || (trick->Unknown04 & 0xF00) || (trick->Unknown00Flags & 0xFFFF)) {
+        switch ((trick->Unknown04 >> 27) & 7) {
         case 1:
             e5 = 1;
             break;
@@ -1175,7 +1173,7 @@ void cBXAudio::SayTrick(tSpeechTrick* trick, int points)
         case 0:
             break;
         }
-        switch ((flags >> 12) & 0xF) {
+        switch ((trick->Unknown04 >> 12) & 0xF) {
         case 0:
             e1 = 2;
             break;
@@ -1196,7 +1194,7 @@ void cBXAudio::SayTrick(tSpeechTrick* trick, int points)
             e5 |= 4;
             break;
         }
-        switch ((word >> 24) & 0xF) {
+        switch ((trick->Unknown00Flags >> 24) & 0xF) {
         case 0:
             e0 = 1;
             break;
@@ -1231,7 +1229,7 @@ void cBXAudio::SayTrick(tSpeechTrick* trick, int points)
             e0 = 0x400;
             break;
         }
-        switch ((flags >> 24) & 7) {
+        switch ((trick->Unknown04 >> 24) & 7) {
         case 0:
             e4 = 1;
             break;
@@ -1266,8 +1264,8 @@ void cBXAudio::SayTrick(tSpeechTrick* trick, int points)
         if (trick->Unknown00[0] == 0x5C) {
             second = 0x3D;
         }
-        if (word & 0xF0000000) {
-            switch (word >> 28) {
+        if (trick->Unknown00Flags & 0xF0000000) {
+            switch (trick->Unknown00Flags >> 28) {
             case 0:
                 e0 = 1;
                 break;
@@ -1306,11 +1304,10 @@ void cBXAudio::SayTrick(tSpeechTrick* trick, int points)
         Unknown8BB3C = func_001EF968(&e0, &e1, &e2, &e3, &e4, first, second, &e5);
         if (Unknown8BB3C != 0) {
             NumTrickNamesSaid++;
-            int id = trick->Unknown00[2];
-            if (id != 0) {
-                int event = getTrickEventA(id);
+                    if (trick->Unknown00[2] != 0) {
+                int event = getTrickEventA(trick->Unknown00[2]);
                 if (event == -1) {
-                    second = getTrickEventB(id);
+                    second = getTrickEventB(trick->Unknown00[2]);
                 }
                 func_001EF9F8(event);
             }

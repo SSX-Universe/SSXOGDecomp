@@ -657,15 +657,15 @@ void cAI::resetAllEffects()
 
 INCLUDE_ASM("ai/ai", updateModelLoad__3cAIi);
 #ifdef SKIP_ASM
-// 96.8%: checked against the assembly; the behaviour is the same; s0 and s1 are swapped (retail keeps the manager
+// 97.6%: checked against the assembly; the behaviour is the same; s0 and s1 are swapped (retail keeps the manager
 // in s0) and the loader pointer is taken one instruction later.
 void cAI::updateModelLoad(int arg)
 {
     if (!IsLoading) {
         return;
     }
-    int started = 0;
     int done = 1;
+    int started = 0;
     if (LoadingRider == -2) {
         LoadingRider = 0;
         tPartFlags flags;
@@ -796,7 +796,7 @@ void cPreRaceHandler::OnGainState(cAI& ai)
 
 INCLUDE_ASM("ai/ai", OnUpdate__15cPreRaceHandlerR3cAI);
 #ifdef SKIP_ASM
-// 90.9%: checked against the assembly; the behaviour is the same; the pad index and the pressed flag trade
+// 91.2%: checked against the assembly; the behaviour is the same; the pad index and the pressed flag trade
 // registers, retail sets the flag with a conditional move and lays out state 0's two exits differently.
 // behaviour_diff: the "extra" call and load are retail's two tail jumps to func_00101E30, laid out differently.
 void cPreRaceHandler::OnUpdate(cAI& ai)
@@ -812,16 +812,15 @@ void cPreRaceHandler::OnUpdate(cAI& ai)
     for (; i < gPadCache.NumPads; i++) {
         if (ai.isPadInUse(i) && gPadCache.getKey(i)) {
             cPadDevice* pad = gPadCache.GetPad(i);
-            int buttons = pad->Buttons & ~pad->LastButtons;
             pad->Key = 0;
             if (D_002852F8.Language == static_cast<tLanguage>(1)) {
                 pressed = 1;
-                if (!(buttons & 0xC0)) {
+                if (!((pad->Buttons & ~pad->LastButtons) & 0xC0)) {
                     pressed = 0;
                 }
             } else {
                 pressed = 1;
-                if (!(buttons & 0x880)) {
+                if (!((pad->Buttons & ~pad->LastButtons) & 0x880)) {
                     pressed = 0;
                 }
             }
