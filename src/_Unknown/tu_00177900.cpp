@@ -451,12 +451,12 @@ void setTrackSelectMode(cFE3DScreen* screen, int mode)
 
 INCLUDE_ASM("_Unknown/tu_00177900", fillList__22cFE3DTrackSelectScreen);
 #ifdef SKIP_ASM
-// 98.15%: checked against the assembly; the behaviour is the same; retail counts its loops down
 void cFE3DTrackSelectScreen::fillList()
 {
+    int i;
     switch (gTrackSelectMode) {
     case 0:
-        for (int i = 0; i < UnknownB6C; i++) {
+        for (i = 0; i < UnknownB6C; i++) {
             switch (UnknownB70[i]) {
             case 2:
             case 4:
@@ -489,8 +489,7 @@ void cFE3DTrackSelectScreen::fillList()
         hideObject(0x198);
         break;
     case 2:
-        int count = UnknownB6C;
-        for (int i = 0; i < count; i++) {
+        for (i = 0; i < UnknownB6C; i++) {
             setLabel(UnknownB78[i], "Unknown");
         }
         hideObject(0x130);
@@ -557,7 +556,6 @@ void cFE3DTrackSelectScreen::moveRankObjects()
 
 INCLUDE_ASM("_Unknown/tu_00177900", addScreenEntries__22cFE3DTrackSelectScreen);
 #ifdef SKIP_ASM
-// 96.05%: checked against the assembly; the behaviour is the same; a few instructions in another order
 void cFE3DTrackSelectScreen::addScreenEntries()
 {
     addScreenObjects(1, 0xFF);
@@ -577,7 +575,8 @@ void cFE3DTrackSelectScreen::addScreenEntries()
     addHiddenObject(0x187, 0xC);
     addHiddenObject(0x18A, 0xC);
     addHiddenObject(0x189, 0xC);
-    for (int i = 0; i < 9; i++) {
+    int i;
+    for (i = 0; i < 9; i++) {
         if (D_002837B0[i] != -1) {
             addHiddenObject(D_002837B0[i], 9);
         }
@@ -585,15 +584,15 @@ void cFE3DTrackSelectScreen::addScreenEntries()
     updateCourseMarks();
     UnknownB28 = D_002838A0;
     UnknownB2C = D_00283AB8;
-    for (int j = 0; j < 4; j++) {
-        UnknownB78[j]->Unknown10 = 1;
+    for (i = 0; i < 4; i++) {
+        UnknownB78[i]->Unknown10 = 1;
     }
     fillList();
     updateModeItems();
     if (gTrackSelectMode != 2) {
         UnknownB34 = 0;
-        UnknownB30 = 1;
         UnknownB5C = 1;
+        UnknownB30 = 1;
     } else {
         inputList(0);
     }
@@ -1169,38 +1168,32 @@ cFE3DPopup17A710::~cFE3DPopup17A710()
 
 INCLUDE_ASM("_Unknown/tu_00177900", draw__16cFE3DPopup17A710P5cFont);
 #ifdef SKIP_ASM
-// 74.8%: checked against the assembly; where the bar is loaded and the order of its stores
 // Draws the popup: its four stat bars are refreshed for the player, then the points slider.
 void cFE3DPopup17A710::draw(cFont* font)
 {
     int player = Unknown7C->Unknown46C;
     tAIUnknownStat stats[4];
-    cFE3DSliderWidget* bar;
     gGameData.getStats(player, stats);
-    Unknown44[0] = stats[0].Unknown04 + stats[0].Unknown08;
     Unknown54[0] = stats[0].Unknown0C;
-    bar = static_cast<cFE3DSliderWidget*>(Unknown68[0]);
-    bar->Base = &Unknown44[0];
-    bar->Unknown40 = stats[0].Unknown10;
-    bar->init();
-    Unknown44[1] = stats[1].Unknown04 + stats[1].Unknown08;
+    Unknown44[0] = stats[0].Unknown04 + stats[0].Unknown08;
+    static_cast<cFE3DSliderWidget*>(Unknown68[0])->Base = &Unknown44[0];
+    static_cast<cFE3DSliderWidget*>(Unknown68[0])->Unknown40 = stats[0].Unknown10;
+    static_cast<cFE3DSliderWidget*>(Unknown68[0])->init();
     Unknown54[1] = stats[1].Unknown0C;
-    bar = static_cast<cFE3DSliderWidget*>(Unknown68[1]);
-    bar->Base = &Unknown44[1];
-    bar->Unknown40 = stats[1].Unknown10;
-    bar->init();
-    Unknown44[2] = stats[2].Unknown04 + stats[2].Unknown08;
+    Unknown44[1] = stats[1].Unknown04 + stats[1].Unknown08;
+    static_cast<cFE3DSliderWidget*>(Unknown68[1])->Base = &Unknown44[1];
+    static_cast<cFE3DSliderWidget*>(Unknown68[1])->Unknown40 = stats[1].Unknown10;
+    static_cast<cFE3DSliderWidget*>(Unknown68[1])->init();
     Unknown54[2] = stats[2].Unknown0C;
-    bar = static_cast<cFE3DSliderWidget*>(Unknown68[2]);
-    bar->Base = &Unknown44[2];
-    bar->Unknown40 = stats[2].Unknown10;
-    bar->init();
-    Unknown44[3] = stats[3].Unknown04 + stats[3].Unknown08;
+    Unknown44[2] = stats[2].Unknown04 + stats[2].Unknown08;
+    static_cast<cFE3DSliderWidget*>(Unknown68[2])->Base = &Unknown44[2];
+    static_cast<cFE3DSliderWidget*>(Unknown68[2])->Unknown40 = stats[2].Unknown10;
+    static_cast<cFE3DSliderWidget*>(Unknown68[2])->init();
     Unknown54[3] = stats[3].Unknown0C;
-    bar = static_cast<cFE3DSliderWidget*>(Unknown68[3]);
-    bar->Base = &Unknown44[3];
-    bar->Unknown40 = stats[3].Unknown10;
-    bar->init();
+    Unknown44[3] = stats[3].Unknown04 + stats[3].Unknown08;
+    static_cast<cFE3DSliderWidget*>(Unknown68[3])->Base = &Unknown44[3];
+    static_cast<cFE3DSliderWidget*>(Unknown68[3])->Unknown40 = stats[3].Unknown10;
+    static_cast<cFE3DSliderWidget*>(Unknown68[3])->init();
     cFE3DPopup::draw(font);
     if (!Unknown80) {
         Unknown64 = gGameData.getPoints(player);
@@ -1563,7 +1556,7 @@ extern "C" void func_00131958(cUnknown295E90* graphics, float fov, float zNear, 
 
 INCLUDE_ASM("_Unknown/tu_00177900", draw__16cFE3DBoardObject);
 #ifdef SKIP_ASM
-// 59.90%: checked against the assembly; the behaviour is the same; retail has the identity and rotations in line,
+// 74.10%: checked against the assembly; the behaviour is the same; retail has the identity and rotations in line,
 // with another frame and other registers
 // Draws the board screen's rider and board: a camera of the board's own, the two turns moving on, and both models.
 void cFE3DBoardObject::draw()
@@ -1752,7 +1745,6 @@ cFE3DRiderScreen::cFE3DRiderScreen(tFE3DModule* module)
 
 INCLUDE_ASM("_Unknown/tu_00177900", addRankingObjects__16cFE3DRiderScreen);
 #ifdef SKIP_ASM
-// 99%: the same instructions; check_func pairs one data reference differently.
 void cFE3DRiderScreen::addRankingObjects()
 {
     for (int i = 0; i < 10; i++) {
@@ -2282,7 +2274,7 @@ void cFE3DCharCustScreen::openItemPopup()
 
 INCLUDE_ASM("_Unknown/tu_00177900", process__19cFE3DCharCustScreen);
 #ifdef SKIP_ASM
-// 97.72%: checked against the assembly; the behaviour is the same; registers and two reloads of the popup and
+// 98.80%: checked against the assembly; the behaviour is the same; registers and two reloads of the popup and
 // overlay
 // The customising screen's input, by its state: the lists and the points popup, the save question, the save itself
 // and the return from it.
@@ -2313,8 +2305,8 @@ int cFE3DCharCustScreen::process()
             UnknownB90->updateBoardClip();
         }
         if (UnknownBB0) {
-            UnknownB34 = 1;
             UnknownB30 = 1;
+            UnknownB34 = 1;
             return onInput(0);
         }
         if (UnknownBC4) {
@@ -2363,16 +2355,16 @@ int cFE3DCharCustScreen::process()
                 gpBXAudio->PlayFrontEndSelect();
                 closeMessageBox();
                 if (UnknownB30) {
-                    UnknownB30 = 0;
                     Unknown8 = D_002852F8.Unknown6DC / 60.0f - Unknown0 - 0.25f;
+                    UnknownB30 = 0;
                 }
                 UnknownBBC = 0;
             }
             return 0;
         }
         if (UnknownB30) {
-            UnknownB30 = 0;
             Unknown8 = D_002852F8.Unknown6DC / 60.0f - Unknown0 - 0.25f;
+            UnknownB30 = 0;
         }
         int before = getCursorId(player);
         inputMenu(player);
@@ -2446,8 +2438,8 @@ int cFE3DCharCustScreen::process()
         }
         hideObject(0x325);
         if (UnknownB30) {
-            UnknownB30 = 0;
             Unknown8 = D_002852F8.Unknown6DC / 60.0f - Unknown0 - 0.25f;
+            UnknownB30 = 0;
         }
         delete UnknownBC8;
         UnknownBC8 = 0;
@@ -2506,12 +2498,12 @@ void cFE3DCharCustScreen::update()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", drawWrappedText__19cFE3DCharCustScreenPCciiffff);
+INCLUDE_ASM("_Unknown/tu_00177900", drawWrappedText__19cFE3DCharCustScreenPCcffffii);
 #ifdef SKIP_ASM
 // 96.9%: checked against the assembly; the text and flag registers are swapped, the two constants are loaded later, an alignment nop.
 // Draws a wrapped text in a box: right aligned if asked, red until the given frame, else pulsing.
-void cFE3DCharCustScreen::drawWrappedText(const char* text, int right, int until, float x, float y, float width,
-                                        float height)
+void cFE3DCharCustScreen::drawWrappedText(const char* text, float x, float y, float width, float height, int right,
+    int until)
 {
     cUnknown19AA08 box;
     box.init();
@@ -2535,8 +2527,6 @@ void cFE3DCharCustScreen::drawWrappedText(const char* text, int right, int until
 
 INCLUDE_ASM("_Unknown/tu_00177900", draw__19cFE3DCharCustScreenP5cFont);
 #ifdef SKIP_ASM
-// 94.12%: checked against the assembly; the behaviour is the same; the flag argument of the box draws is set up
-// later; D_00283E5C is named as an offset
 // Draws the character screen: the two hints over the board or item, the title, the buttons and the popup.
 void cFE3DCharCustScreen::draw(cFont* font)
 {
@@ -2557,14 +2547,14 @@ void cFE3DCharCustScreen::draw(cFont* font)
             if (UnknownBB0) {
                 float shift =
                     (UnknownB90 ? D_00283E00[UnknownB90->Unknown29C].Z : D_00283E00[7].Z) * 0.5f;
-                drawWrappedText(D_002C4B10, 1, UnknownBB8, -188.0f - shift, 0.0f, 14.0f, 30.0f);
-                drawWrappedText(D_002C4B18, 0, UnknownBB4, shift + -188.0f, 0.0f, 14.0f, 30.0f);
+                drawWrappedText(D_002C4B10, -188.0f - shift, 0.0f, 14.0f, 30.0f, 1, UnknownBB8);
+                drawWrappedText(D_002C4B18, shift + -188.0f, 0.0f, 14.0f, 30.0f, 0, UnknownBB4);
             }
             break;
         case 0x174:
             if (UnknownBB0) {
-                drawWrappedText(D_002C4B10, 1, UnknownBB8, -146.0f, -45.0f, 14.0f, 30.0f);
-                drawWrappedText(D_002C4B18, 0, UnknownBB4, -55.0f, -45.0f, 14.0f, 30.0f);
+                drawWrappedText(D_002C4B10, -146.0f, -45.0f, 14.0f, 30.0f, 1, UnknownBB8);
+                drawWrappedText(D_002C4B18, -55.0f, -45.0f, 14.0f, 30.0f, 0, UnknownBB4);
             }
             break;
         }

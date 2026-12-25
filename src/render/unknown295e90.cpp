@@ -17,7 +17,7 @@ int unpackRefPack(const unsigned char* source, char* dest, int unpack); // bx/ap
 
 INCLUDE_ASM("render/unknown295e90", DrawSphere__14cUnknown295E90RC8t4VectorfRC5tARGBi);
 #ifdef SKIP_ASM
-// 83.74%: checked against the assembly; the behaviour is the same; registers and layout differ.
+// 85.00%: checked against the assembly; the behaviour is the same; registers and layout differ.
 // Draws a circle of the radius around the point, facing the view (the outline of a sphere).
 void cUnknown295E90::DrawSphere(const t4Vector& center, float radius, const tARGB& colour, int detail)
 {
@@ -92,7 +92,7 @@ void cUnknown295E90::DrawSphere(const t4Vector& center, float radius, const tARG
 
 INCLUDE_ASM("render/unknown295e90", ClipBoxToView__14cUnknown295E90RC8t4VectorT1);
 #ifdef SKIP_ASM
-// 87.5%: checked against the assembly; the behaviour is the same; retail keeps the two matrices' addresses in other
+// 94.40%: checked against the assembly; the behaviour is the same; retail keeps the two matrices' addresses in other
 // saved registers.
 // Which way the box is out of the view: 1 when every corner is outside the same side, 2 when some corner is
 // outside, 0 when the box is inside.
@@ -338,7 +338,7 @@ void cUnknown295E90::RenderModel(tUVScrollModel* model, tWorldMaterial* material
         if (arg) {
             t4Matrix scaled = scaleRows(*own, meshScale);
             tDrawMatrix rows = *reinterpret_cast<const tDrawMatrix*>(&scaled);
-            t4Matrix net = rows.matrix() * *transform;
+            t4Matrix net = *transform * rows.matrix();
             tDrawMatrix out = *reinterpret_cast<const tDrawMatrix*>(&net);
             *reinterpret_cast<tDrawMatrix*>(vifPtr) = out;
         } else {

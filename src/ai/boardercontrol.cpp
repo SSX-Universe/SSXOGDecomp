@@ -114,9 +114,10 @@ void cBoarder::moveCrouch(float value)
 }
 #endif
 
+static inline float atLeast(float value, float least) { return value < least ? least : value; }
 INCLUDE_ASM("ai/boardercontrol", moveBrake__8cBoarderf);
 #ifdef SKIP_ASM
-// 97.1%: checked against the assembly; the behaviour is the same; retail keeps the address of Brake and uses other
+// 98.70%: checked against the assembly; the behaviour is the same; retail keeps the address of Brake and uses other
 // float registers.
 void cBoarder::moveBrake(float value)
 {
@@ -135,10 +136,7 @@ void cBoarder::moveBrake(float value)
             Brake.RateSlide(target, fabsf(Lean.Y * Brake.X / turn));
         }
     }
-    float rate = fabsf(target - Brake.X);
-    if (rate < 0.1f) {
-        rate = 0.1f;
-    }
+    float rate = atLeast(fabsf(target - Brake.X), 0.1f);
     if (target == 0.0f) {
         rate = 1.1f - rate;
     }
@@ -148,7 +146,7 @@ void cBoarder::moveBrake(float value)
 
 INCLUDE_ASM("ai/boardercontrol", releaseJump__8cBoarder);
 #ifdef SKIP_ASM
-// 95.8%: checked against the assembly; the behaviour is the same; retail reloads the handler pointer for the last
+// 96.00%: checked against the assembly; the behaviour is the same; retail reloads the handler pointer for the last
 // store in another register.
 void cBoarder::releaseJump()
 {
@@ -176,12 +174,13 @@ void cBoarder::releaseJump()
     if (IsRidingFakie) {
         side = -side;
     }
-    cSpinControlState* spin = static_cast<cSpinControl*>(Handler);
-    spin->SpinSpeed = forward;
+    register cSpinControlState* spin = &reinterpret_cast<cSpinControlState&>(*static_cast<cSpinControl*>(Handler));
     spin->FlipSpeed = side;
+    spin->SpinSpeed = forward;
     PrewindSpin.clear();
     PrewindFlip.clear();
-    static_cast<cSpinControl*>(Handler)->IsLateSpin = 0.0f;
+    cSpinControl* handler = static_cast<cSpinControl*>(Handler);
+    handler->IsLateSpin = 0.0f;
     Unknown6CF4->playPrewindRelease();
     setControlState(0x10);
 }

@@ -687,7 +687,6 @@ cReplayFrame* cReplay::findPrevFrame(unsigned int ticks)
 
 INCLUDE_ASM("replay/replay", isHighlightFrame__7cReplayiP12cReplayFrame);
 #ifdef SKIP_ASM
-// 86.4%: registers
 int cReplay::isHighlightFrame(int player, cReplayFrame* frame)
 {
     ASSERT(static_cast<unsigned int>(player) < 4);
@@ -1371,7 +1370,7 @@ void cReplay::cancelSnapShots()
 
 INCLUDE_ASM("replay/replay", endHighlight__7cReplay);
 #ifdef SKIP_ASM
-// 95.1%: checked against the assembly; register use
+// 95.30%: checked against the assembly; register use
 // Ends the slot being recorded, taking in the later slots it now covers.
 void cReplay::endHighlight()
 {
@@ -1387,7 +1386,8 @@ void cReplay::endHighlight()
             if (other != RecordingHighlight) {
                 unsigned int tick = other->Frame->FrameStartTick;
                 if (tick >= start && tick < end) {
-                    int over = other->Unknown04 - static_cast<int>(end - tick);
+                    int over = end - tick;
+                    over = other->Unknown04 - over;
                     if (over > 0) {
                         RecordingHighlight->Unknown04 += over;
                     }
@@ -2077,7 +2077,6 @@ int cBxReplayFrame::getCapacity()
 
 INCLUDE_ASM("replay/replay", loadBlock__14cBxReplayFramePPcPCc);
 #ifdef SKIP_ASM
-// 95.4%: checked against the assembly; register use
 // Reads a saved frame's blocks: header is what was saved before them, *data moves past them.
 bool cBxReplayFrame::loadBlock(char** data, const char* header)
 {
@@ -2096,8 +2095,9 @@ bool cBxReplayFrame::loadBlock(char** data, const char* header)
         MEM_copy(block->Data, *data, 0x3FC);
         *data += 0x3FC;
     }
+    ASSERT(WriteBlock);
     Size = save.Size;
-    WriteData = reinterpret_cast<char*>(WriteBlock) + (save.Offset + 4);
+    WriteData = &WriteBlock->Data[save.Offset];
     readRewind();
     return true;
 }
@@ -2452,14 +2452,13 @@ void cHighlightRecorder::holdSlot(cReplayFrame* frame)
 
 INCLUDE_ASM("replay/replay", keepHighlight__18cHighlightRecorder);
 #ifdef SKIP_ASM
-// 96.2%: checked against the assembly; register use in the loop
 // Keeps the marked slot if it is better than the worst of the three kept, then starts afresh.
 void cHighlightRecorder::keepHighlight()
 {
     if (HeldFrame && HeldFrame->Frame) {
         int player = HeldFrame->Unknown10;
+        ASSERT(static_cast<unsigned int>(player) < 4);
         if (HeldFrame->Unknown08 > 0.0f) {
-            ASSERT(static_cast<unsigned int>(player) < 4);
             int worst = 0;
             for (int i = 0; i < 3; i++) {
                 if (!Highlights[i]) {
@@ -2657,12 +2656,14 @@ void cReplay::stopAutoReplay()
 }
 #endif
 
+#ifdef SKIP_ASM
+static inline bool isStateValid(int state) { return state != 0 && state < 10; }
+#endif
 INCLUDE_ASM("replay/replay", isCameraTarget__7cReplayP8cBoarder);
 #ifdef SKIP_ASM
-// 95.6%: retail keeps the unused result of the state test (one instruction)
 bool cReplay::isCameraTarget(cBoarder* rider)
 {
-    ASSERT(State != 0 && State < 10);
+    ASSERT(isStateValid(State));
     if (rider) {
         float a, b, c, d;
         int index;
@@ -3292,7 +3293,6 @@ void cCameraTrack::reset()
 
 INCLUDE_ASM("replay/replay", init__12cCameraTrack);
 #ifdef SKIP_ASM
-// 76.9%: checked against the assembly
 // Starts the record with the replay camera's first settings.
 void cCameraTrack::init()
 {
@@ -3481,12 +3481,12 @@ unsigned int cCameraTrack::getTick(int index)
 
 INCLUDE_ASM("replay/replay", applyCamera__12cCameraTrack);
 #ifdef SKIP_ASM
-// 99.3%: a register
 // Gives the current entry's settings to the replay camera.
 void cCameraTrack::applyCamera()
 {
     tUnknown194D18Entry* entry = &Default;
     if (gGameData.Unknown076C) {
+        ASSERT(Current >= 0);
         entry = &Entries[Current];
     }
     setReplayCameraMode(entry->Mode);

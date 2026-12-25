@@ -561,7 +561,8 @@ public:
     void addPlayingObject(int id, int value);
     void addLoopingObject(int id, int value);
     int getSpeechList();
-    void drawHelpColumn(const int* list, int x, int y, int width, int height, int dim, float scale, float lineHeight);
+    void drawHelpColumn(const int* list, int x, int y, int width, int height, float scale, float lineHeight,
+        int dim);
     void drawHelp();
     void renderInstanceAt(int id, const t4Vector& position);
     void readInput(int player);
@@ -604,11 +605,11 @@ public:
     void setLabel(const char* value);
     void setAlign(int value);
     void selectItem(int index);
-    void drawText(cFont* font, int x, int y, const char* text, int align, float scale);
-    void drawText(cFont* font, int x, int y, const tARGB& colour, const char* text, int align, float scale);
-    void drawWideText(cFont* font, int x, int y, const unsigned short* text, int align, float scale);
-    void drawWideText(cFont* font, int x, int y, const tARGB& colour, const unsigned short* text, int align,
-                       float scale);
+    void drawText(cFont* font, float scale, int x, int y, const char* text, int align);
+    void drawText(cFont* font, float scale, int x, int y, const tARGB& colour, const char* text, int align);
+    void drawWideText(cFont* font, float scale, int x, int y, const unsigned short* text, int align);
+    void drawWideText(cFont* font, float scale, int x, int y, const tARGB& colour, const unsigned short* text,
+        int align);
 //@methods cFE3DWidget
 };
 
@@ -860,7 +861,7 @@ public:
     virtual int process();
     virtual int onInput(int arg);
     virtual ~cFE3DCharCustScreen();
-    void drawWrappedText(const char* text, int right, int until, float x, float y, float width, float height);
+    void drawWrappedText(const char* text, float x, float y, float width, float height, int right, int until);
     void flashLeftArrow();
     void flashRightArrow();
     void openItemPopup();

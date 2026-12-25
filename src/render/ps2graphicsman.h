@@ -498,7 +498,7 @@ public:
     {
         if (!NetMatrixValid) {
             NetMatrixValid = 1;
-            t4Matrix net = ScreenView.matrix() * ScreenMatrix.matrix();
+            t4Matrix net = ScreenMatrix.matrix() * ScreenView.matrix();
             ScreenNetMatrix = *reinterpret_cast<tDrawMatrix*>(&net);
         }
     }

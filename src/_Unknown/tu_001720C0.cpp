@@ -29,8 +29,8 @@ extern int D_00281128[];
 extern int D_00281148[];
 extern int D_00281170[];
 extern int D_002811B0[];
-void drawTextAligned(cFont* font, int x, int y, const char* text, int align, float scale);
-void drawWideTextAligned(cFont* font, int x, int y, const unsigned short* text, int align, float scale);
+void drawTextAligned(cFont* font, float scale, int x, int y, const char* text, int align);
+void drawWideTextAligned(cFont* font, float scale, int x, int y, const unsigned short* text, int align);
 #include "input/padcache.h"
 #include "render/ps2graphicsman.h"
 #include "util/bxps2memcard.h"
@@ -195,7 +195,6 @@ void cFE3DModeScreen::addScreenEntries()
 
 INCLUDE_ASM("_Unknown/tu_001720C0", process__15cFE3DModeScreen);
 #ifdef SKIP_ASM
-// 97.30%: checked against the assembly; the behaviour is the same; registers and the order of two stores
 int cFE3DModeScreen::process()
 {
     cFE3DScreen::process();
@@ -221,12 +220,13 @@ int cFE3DModeScreen::process()
                     flag = 0;
                     break;
                 }
+                tFE3DModule* module = UnknownB50;
                 gGameData.Roster.Mode = mode;
                 gGameData.Unknown166C = flag;
                 gGameData.Roster.Unknown28C = 0;
                 int screen;
                 int value;
-                UnknownB50->getNextScreen(&screen, &value);
+                module->getNextScreen(&screen, &value);
                 changeScreen(screen, -1);
                 UnknownB50->Unknown4F4 = 1;
                 return 4;
@@ -364,7 +364,7 @@ void cFE3DOptionScreen::showMenuCursor()
 
 INCLUDE_ASM("_Unknown/tu_001720C0", process__17cFE3DOptionScreen);
 #ifdef SKIP_ASM
-// 98.65%: checked against the assembly; the behaviour is the same; the order of some stores and one branch's sense
+// 98.80%: checked against the assembly; the behaviour is the same; the order of some stores and one branch's sense
 int cFE3DOptionScreen::process()
 {
     cFE3DScreen::process();
@@ -436,22 +436,25 @@ int cFE3DOptionScreen::process()
         case 0x16E:
             openOptionPopup();
             break;
+        default:
+            break;
         }
     }
     if (buttons & 0x880) {
         gpBXAudio->PlayFrontEndSelect();
+        tFE3DModule* module = UnknownB50;
         UnknownB58 = 1;
-        switch (getCursorId(UnknownB50->Unknown46C)) {
+        switch (getCursorId(module->Unknown46C)) {
         case 0x100:
         case 0x16C:
         case 0x16E:
-            UnknownB34 = 1;
             UnknownB30 = 1;
+            UnknownB34 = 1;
             break;
         case 0x16D: {
             UnknownB60->open();
-            cFE3DScreen* screen = UnknownB50->UnknownScreen488;
             UnknownB50->Unknown4EC = 3;
+            cFE3DScreen* screen = UnknownB50->UnknownScreen488;
             screen->UnknownB48 = getTweenValue();
             break;
         }
@@ -460,8 +463,8 @@ int cFE3DOptionScreen::process()
             UnknownB60->open();
             break;
         default:
-            UnknownB34 = 1;
             UnknownB30 = 1;
+            UnknownB34 = 1;
             hideEntries(0);
             openOptionPopup();
             unhighlightEntry(getCursorId(0), 0);
@@ -525,53 +528,48 @@ int cFE3DOptionScreen::getHelpChoice()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", drawText__11cFE3DWidgetP5cFontiiPCcif);
+INCLUDE_ASM("_Unknown/tu_001720C0", drawText__11cFE3DWidgetP5cFontfiiPCci);
 #ifdef SKIP_ASM
-void cFE3DWidget::drawText(cFont* font, int x, int y, const char* text, int align, float scale)
+void cFE3DWidget::drawText(cFont* font, float scale, int x, int y, const char* text, int align)
 {
     tARGB colour(1.0f, 1.0f, 1.0f, 1.0f);
-    drawText(font, x, y, colour, text, align, scale);
+    drawText(font, scale, x, y, colour, text, align);
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", drawText__11cFE3DWidgetP5cFontiiRC5tARGBPCcif);
+INCLUDE_ASM("_Unknown/tu_001720C0", drawText__11cFE3DWidgetP5cFontfiiRC5tARGBPCci);
 #ifdef SKIP_ASM
-// 87.85%: checked against the assembly; the behaviour is the same; the order the colour is stored and the arguments
-// set up
-void cFE3DWidget::drawText(cFont* font, int x, int y, const tARGB& colour, const char* text, int align,
-                                float scale)
+void cFE3DWidget::drawText(cFont* font, float scale, int x, int y, const tARGB& colour, const char* text, int align)
 {
     ASSERT(font);
     D_00295E90.SetDrawLayer(0xC);
     gShapeRenderer.setColour(colour.A, 0.0f, 0.0f, 0.0f);
-    drawTextAligned(font, x + 2, y + 2, text, align, scale);
+    drawTextAligned(font, scale, x + 2, y + 2, text, align);
     gShapeRenderer.setColour(colour);
-    drawTextAligned(font, x, y, text, align, scale);
+    drawTextAligned(font, scale, x, y, text, align);
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", drawWideText__11cFE3DWidgetP5cFontiiPCUsif);
+INCLUDE_ASM("_Unknown/tu_001720C0", drawWideText__11cFE3DWidgetP5cFontfiiPCUsi);
 #ifdef SKIP_ASM
-void cFE3DWidget::drawWideText(cFont* font, int x, int y, const unsigned short* text, int align, float scale)
+void cFE3DWidget::drawWideText(cFont* font, float scale, int x, int y, const unsigned short* text, int align)
 {
     tARGB colour(1.0f, 1.0f, 1.0f, 1.0f);
-    drawWideText(font, x, y, colour, text, align, scale);
+    drawWideText(font, scale, x, y, colour, text, align);
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", drawWideText__11cFE3DWidgetP5cFontiiRC5tARGBPCUsif);
+INCLUDE_ASM("_Unknown/tu_001720C0", drawWideText__11cFE3DWidgetP5cFontfiiRC5tARGBPCUsi);
 #ifdef SKIP_ASM
-// 87.85%: checked against the assembly; the behaviour is the same; the order the colour is stored and the arguments
-// set up
-void cFE3DWidget::drawWideText(cFont* font, int x, int y, const tARGB& colour, const unsigned short* text,
-                                int align, float scale)
+void cFE3DWidget::drawWideText(cFont* font, float scale, int x, int y, const tARGB& colour,
+    const unsigned short* text, int align)
 {
     ASSERT(font);
     D_00295E90.SetDrawLayer(0xC);
     gShapeRenderer.setColour(colour.A, 0.0f, 0.0f, 0.0f);
-    drawWideTextAligned(font, x + 2, y + 2, text, align, scale);
+    drawWideTextAligned(font, scale, x + 2, y + 2, text, align);
     gShapeRenderer.setColour(colour);
-    drawWideTextAligned(font, x, y, text, align, scale);
+    drawWideTextAligned(font, scale, x, y, text, align);
 }
 #endif
 
@@ -669,9 +667,9 @@ void cFE3DWidget::draw(cFont* font, int x, int y, float scale)
     }
     D_00295E90.SetDrawLayer(0xC);
     if (Unknown0) {
-        drawText(font, x - 5, y, colour, Unknown0, Unknown18, scale);
+        drawText(font, scale, x - 5, y, colour, Unknown0, Unknown18);
     } else {
-        drawWideText(font, x - 5, y, colour, WideLabel, Unknown18, scale);
+        drawWideText(font, scale, x - 5, y, colour, WideLabel, Unknown18);
     }
     if (UnknownC && Font) {
         D_00295E90.SetDrawLayer(0xB);
@@ -695,7 +693,7 @@ void cFE3DToggleWidget::input(int buttons)
 
 INCLUDE_ASM("_Unknown/tu_001720C0", draw__17cFE3DToggleWidgetP5cFontiif);
 #ifdef SKIP_ASM
-// 74.12%: checked against the assembly; the behaviour is the same; retail keeps 1.0 and 0.8 in saved registers, and
+// 76.50%: checked against the assembly; the behaviour is the same; retail keeps 1.0 and 0.8 in saved registers, and
 // the registers that follow from that
 void cFE3DToggleWidget::draw(cFont* font, int x, int y, float scale)
 {
@@ -709,13 +707,13 @@ void cFE3DToggleWidget::draw(cFont* font, int x, int y, float scale)
         int width = static_cast<int>(font->textExtent(shown, 0, one) * 0.8f);
         int textX = x + leftWidth;
         if (*Unknown2C) {
-            drawText(font, textX, y, OnLabel, 0, scale);
+            drawText(font, scale, textX, y, OnLabel, 0);
         } else {
-            drawText(font, textX, y, OffLabel, 0, scale);
+            drawText(font, scale, textX, y, OffLabel, 0);
         }
         if (UnknownC) {
-            drawText(font, x, y + 1, tARGB(1.0f, 0.75f, 0.75f, 1.0f), left, 0, scale);
-            drawText(font, textX + width, y + 1, tARGB(1.0f, 0.75f, 0.75f, 1.0f), right, 0, scale);
+            drawText(font, scale, x, y + 1, tARGB(1.0f, 0.75f, 0.75f, 1.0f), left, 0);
+            drawText(font, scale, textX + width, y + 1, tARGB(1.0f, 0.75f, 0.75f, 1.0f), right, 0);
         }
     }
 }
@@ -723,7 +721,6 @@ void cFE3DToggleWidget::draw(cFont* font, int x, int y, float scale)
 
 INCLUDE_ASM("_Unknown/tu_001720C0", draw__15cFE3DTextWidgetP5cFontiif);
 #ifdef SKIP_ASM
-// 87.84%: checked against the assembly; the behaviour is the same; saved registers are given out in another order
 void cFE3DTextWidget::draw(cFont* font, int x, int y, float scale)
 {
     cFont* valueFont = ValueFont ? ValueFont : font;
@@ -731,12 +728,12 @@ void cFE3DTextWidget::draw(cFont* font, int x, int y, float scale)
     int drop = static_cast<int>(scale * 0.5f * (font->MaxCharHeight - valueFont->MaxCharHeight));
     cFE3DWidget::draw(font, x, y, scale);
     if (Text) {
-        drawText(valueFont, static_cast<int>(x + extentFont->textExtent("<", 0, 1.0f) * scale), y + drop,
-                      Text, 0, scale);
+        drawText(valueFont, scale, static_cast<int>(x + extentFont->textExtent("<", 0, 1.0f) * scale), y + drop,
+            Text, 0);
     }
     if (WideText) {
-        drawWideText(valueFont, static_cast<int>(x + extentFont->textExtent("<", 0, 1.0f) * scale), y + drop,
-                      WideText, 0, scale);
+        drawWideText(valueFont, scale, static_cast<int>(x + extentFont->textExtent("<", 0, 1.0f) * scale), y + drop,
+            WideText, 0);
     }
 }
 #endif
@@ -821,7 +818,7 @@ void cFE3DSliderWidget::setColours(const tFE3DColour* a, const tFE3DColour* b, c
 
 INCLUDE_ASM("_Unknown/tu_001720C0", draw__17cFE3DSliderWidgetP5cFontiif);
 #ifdef SKIP_ASM
-// 74.71%: checked against the assembly; the behaviour is the same; where the colours and texts are on the stack,
+// 75.60%: checked against the assembly; the behaviour is the same; where the colours and texts are on the stack,
 // the registers, and how the bar's rows are indexed
 // Draws the slider: its arrows, the value as text where asked for, and the bar with its ends, steps and two fills.
 void cFE3DSliderWidget::draw(cFont* font, int x, int y, float scale)
@@ -839,13 +836,13 @@ void cFE3DSliderWidget::draw(cFont* font, int x, int y, float scale)
         colour.R = 0.75f;
         colour.G = 0.75f;
         colour.B = 1.0f;
-        drawText(font, x, y + 1, colour, left, 0, scale);
+        drawText(font, scale, x, y + 1, colour, left, 0);
         int after = x + 0xC + static_cast<int>(width) + leftWidth;
         colour.A = 1.0f;
         colour.R = 0.75f;
         colour.G = 0.75f;
         colour.B = 1.0f;
-        drawText(font, after, y + 1, colour, right, 0, scale);
+        drawText(font, scale, after, y + 1, colour, right, 0);
     }
     if (Unknown88) {
         int after = x + 0x12 + (static_cast<int>(height) + leftWidth) + rightWidth;
@@ -866,7 +863,7 @@ void cFE3DSliderWidget::draw(cFont* font, int x, int y, float scale)
         colour.R = 0.75f;
         colour.G = 0.75f;
         colour.B = 1.0f;
-        drawText(font, after, y + 1, colour, text, 0, scale);
+        drawText(font, scale, after, y + 1, colour, text, 0);
     }
     x += 6 + leftWidth;
     const tARGB* colours = reinterpret_cast<const tARGB*>(Unknown48);
@@ -930,7 +927,6 @@ void cFE3DNumberWidget::input(int buttons)
 
 INCLUDE_ASM("_Unknown/tu_001720C0", draw__17cFE3DNumberWidgetP5cFontiif);
 #ifdef SKIP_ASM
-// 95.38%: checked against the assembly; the behaviour is the same; registers and argument order
 void cFE3DNumberWidget::draw(cFont* font, int x, int y, float scale)
 {
     cFE3DWidget::draw(font, x, y, scale);
@@ -941,11 +937,11 @@ void cFE3DNumberWidget::draw(cFont* font, int x, int y, float scale)
         int width = static_cast<int>(
             font->textExtent(Names[*Unknown2C], 0, 1.0f) * scale);
         int textX = x + leftWidth;
-        drawText(font, textX, y, Names[*Unknown2C], 0, scale);
+        drawText(font, scale, textX, y, Names[*Unknown2C], 0);
         textX += width;
         if (UnknownC && Names[*Unknown2C][0]) {
-            drawText(font, x, y + 1, tARGB(1.0f, 0.75f, 0.75f, 1.0f), left, 0, scale);
-            drawText(font, textX, y + 1, tARGB(1.0f, 0.75f, 0.75f, 1.0f), right, 0, scale);
+            drawText(font, scale, x, y + 1, tARGB(1.0f, 0.75f, 0.75f, 1.0f), left, 0);
+            drawText(font, scale, textX, y + 1, tARGB(1.0f, 0.75f, 0.75f, 1.0f), right, 0);
         }
     }
 }
@@ -974,7 +970,7 @@ void cFE3DListWidget::input(int buttons)
 
 INCLUDE_ASM("_Unknown/tu_001720C0", draw__15cFE3DListWidgetP5cFontiif);
 #ifdef SKIP_ASM
-// 86.17%: checked against the assembly; the behaviour is the same; registers, the frame and how the line's time is
+// 89.60%: checked against the assembly; the behaviour is the same; registers, the frame and how the line's time is
 // multiplied
 // Draws the list's text scrolling upwards, faded at its top and bottom; a '~' highlights its line.
 void cFE3DListWidget::draw(cFont* font, int x, int y, float scale)
@@ -1008,7 +1004,7 @@ void cFE3DListWidget::draw(cFont* font, int x, int y, float scale)
                 colour.G = green;
                 colour.B = blue;
                 if (Unknown3C < top && top < Unknown40) {
-                    drawText(font, x, static_cast<int>(top), colour, line, 0, scale);
+                    drawText(font, scale, x, static_cast<int>(top), colour, line, 0);
                 }
                 red = 1.0f;
                 green = 1.0f;
@@ -1143,7 +1139,6 @@ extern "C" void drawWhiteShadowedText(void* self, int x, int y, const char* text
 
 INCLUDE_ASM("_Unknown/tu_001720C0", drawShadowedText);
 #ifdef SKIP_ASM
-// 89.51%: checked against the assembly; the behaviour is the same; x and y are kept in each other's registers
 // Draws the text with a black shadow two pixels down and to the right.
 extern "C" void drawShadowedText(void* widget, int x, int y, const tARGB& colour, const char* text, int align,
                               float scale)
@@ -1151,15 +1146,14 @@ extern "C" void drawShadowedText(void* widget, int x, int y, const tARGB& colour
     D_00295E90.SetDrawLayer(0xC);
     gShapeRenderer.setColour(colour.A, 0.0f, 0.0f, 0.0f);
     cFont* font = static_cast<cFE3DWidget*>(widget)->Font;
-    drawTextAligned(font, x + 2, y + 2, text, align, scale);
+    drawTextAligned(font, scale, x + 2, y + 2, text, align);
     gShapeRenderer.setColour(colour);
-    drawTextAligned(static_cast<cFE3DWidget*>(widget)->Font, x, y, text, align, scale);
+    drawTextAligned(static_cast<cFE3DWidget*>(widget)->Font, scale, x, y, text, align);
 }
 #endif
 
 INCLUDE_ASM("_Unknown/tu_001720C0", drawShadowedWideText);
 #ifdef SKIP_ASM
-// 89.51%: checked against the assembly; the behaviour is the same; x and y are kept in each other's registers
 // Draws the text with a black shadow two pixels down and to the right.
 extern "C" void drawShadowedWideText(void* widget, int x, int y, const tARGB& colour, const unsigned short* text, int align,
                               float scale)
@@ -1167,9 +1161,9 @@ extern "C" void drawShadowedWideText(void* widget, int x, int y, const tARGB& co
     D_00295E90.SetDrawLayer(0xC);
     gShapeRenderer.setColour(colour.A, 0.0f, 0.0f, 0.0f);
     cFont* font = static_cast<cFE3DWidget*>(widget)->Font;
-    drawWideTextAligned(font, x + 2, y + 2, text, align, scale);
+    drawWideTextAligned(font, scale, x + 2, y + 2, text, align);
     gShapeRenderer.setColour(colour);
-    drawWideTextAligned(static_cast<cFE3DWidget*>(widget)->Font, x, y, text, align, scale);
+    drawWideTextAligned(static_cast<cFE3DWidget*>(widget)->Font, scale, x, y, text, align);
 }
 #endif
 
@@ -1254,7 +1248,6 @@ static inline float& levelsVolume(void* audio)
 #endif
 
 #ifdef SKIP_ASM
-// 99%: one compare has its operands in the other order.
 // The sound popup's input: says the new setting's level and applies it.
 int cFE3DAudioPopup::input(int buttons)
 {
@@ -1528,22 +1521,16 @@ void cFE3DControllerPopup::update()
 
 INCLUDE_ASM("_Unknown/tu_001720C0", draw__20cFE3DControllerPopupP5cFont);
 #ifdef SKIP_ASM
-// 95.20%: checked against the assembly; the behaviour is the same; registers and how the player's number is
-// computed
 // Draws the controller layout of the selected player: the pad's title and what each button does.
 void cFE3DControllerPopup::draw(cFont* font)
 {
-    cFE3DPopup::draw(font);
     BoxWidth = 0;
+    cFE3DPopup::draw(font);
     int selected = getSelectedIndex(UnknownC);
     if (selected < 0) {
         return;
     }
-    int player = 0;
-    if (!UnknownB4.UnknownC) {
-        player = Unknown44.UnknownC ? 0 : 1;
-    }
-    const int* texts = D_002B0BA0[gGameData.Unknown0744[player]];
+    const int* texts = D_002B0BA0[gGameData.Unknown0744[UnknownB4.UnknownC || Unknown44.UnknownC ? 0 : 1]];
     if (selected & 1) {
         tARGB colour;
         colour.A = 1.0f;

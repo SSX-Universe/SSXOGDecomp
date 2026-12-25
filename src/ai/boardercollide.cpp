@@ -694,8 +694,6 @@ int cBoarder::checkTerrainCollision()
 
 INCLUDE_ASM("ai/boardercollide", reactToCollision__8cBoarderRC11tRiderFrameRC8t4Vectorf);
 #ifdef SKIP_ASM
-// 97.8%: differing rows checked against the assembly; two float registers the other way round in the extra count of
-// a blow in the air.
 // A blow against a surface: counts it, and by how hard it is knocks the rider off or turns him along it.
 void cBoarder::reactToCollision(const tRiderFrame& hit, const t4Vector& normal, float speed)
 {
@@ -703,14 +701,7 @@ void cBoarder::reactToCollision(const tRiderFrame& hit, const t4Vector& normal, 
     float limit = facing * 833.33331f;
     if (MotionState == MS_Air && Unknown160 < 833.33331f) {
         float z = normal.Vector.Z;
-        float rest = 2.5f - facing;
-        float total = AirBounceyFactor;
-        if (z < 0.2f) {
-            rest *= 0.2f;
-        } else {
-            rest *= z;
-        }
-        AirBounceyFactor = total + rest;
+        AirBounceyFactor += (2.5f - facing) * (z < 0.2f ? 0.2f : z);
     }
     if (MotionState != MS_Wipeout) {
         if (limit + 1944.4443f < speed) {

@@ -332,7 +332,7 @@ void cBoarder::updateLeanOffset()
 
 INCLUDE_ASM("ai/boarderground", updateSkeleton__8cBoarder);
 #ifdef SKIP_ASM
-// 72.6%: a larger frame (0x190 for 0x170), registers, and retail addresses the rotation matrices and row 0 of the
+// 88.10%: a larger frame (0x190 for 0x170), registers, and retail addresses the rotation matrices and row 0 of the
 // board matrix through other registers; behaviour_diff lists only those.
 // Builds the rider's matrix from his rotation and place, with the spin and flip about the model's middle, keeps the
 // board's copy of it, poses the model and finds the board's four corners (descriptive reading).
@@ -454,7 +454,7 @@ void cBoarder::updateSkeleton()
 
 INCLUDE_ASM("ai/boarderground", poseBoard__8cBoarderR8t4Matrixf);
 #ifdef SKIP_ASM
-// 66.4% (168 bytes long): retail shares the end of the two turns to the normal, ours keeps both whole, and the angles'
+// 73.80% (168 bytes long): retail shares the end of the two turns to the normal, ours keeps both whole, and the angles'
 // sines are scheduled differently.
 // Turns a matrix by the root joint of the rider's model (its angles and place), and on the ground leans it to the
 // ground's normal and lifts it by the board's chatter.

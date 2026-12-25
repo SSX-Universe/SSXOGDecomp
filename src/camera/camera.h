@@ -296,7 +296,7 @@ public:
     void useCameraIfFree(const char* name);
     void useCamera(const char* name);
     void blendCameras(const char* from, const char* to, float amount);
-    void blendValues(const char* from, const char* to, int arg, float amount);
+    void blendValues(const char* from, const char* to, float amount, int arg);
     void blendTimed(const char* from, const char* to, float start, float time, float end, int type, int flag, int arg);
     void startPath(const char* name, float value, int arg);
     void stopPath();

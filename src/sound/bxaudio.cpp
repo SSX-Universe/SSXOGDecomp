@@ -735,7 +735,7 @@ void cBXAudio::LoadBoardPrograms()
 
 INCLUDE_ASM("sound/bxaudio", InGameInit__8cBXAudio);
 #ifdef SKIP_ASM
-// 98.59%: checked against the assembly; the behaviour is the same; a delay slot in the lower-casing loops and the
+// 99.40%: checked against the assembly; the behaviour is the same; a delay slot in the lower-casing loops and the
 // order of the two counts in the skip loops
 // Starts a course's sound: its speech channels, its banks and its music.
 void cBXAudio::InGameInit()
@@ -750,8 +750,10 @@ void cBXAudio::InGameInit()
     char speaker[0x40];
     int speakerCourse = reinterpret_cast<tAudioGameCourse*>(D_002852F8.getGame())->Unknown08;
     libc__strcpy_newlib_(speaker, getModelEntryName(&D_002852F8.ModelNames, speakerCourse));
-    for (char* p = speaker; *p; p++) {
+    char* p = speaker;
+    while (*p) {
         *p = toUpper(*p);
+        p++;
     }
     SPEECH_CreateChannel(0, 0, speaker, &Unknown8B6E0, 2);
     if (gGameData.Roster.Track >= 0 && isBelow(gGameData.Roster.Track, 9)) {
@@ -763,9 +765,8 @@ void cBXAudio::InGameInit()
     char course[0x40];
     int courseNumber = reinterpret_cast<tAudioGameCourse*>(D_002852F8.getGame())->Unknown08;
     libc__strcpy_newlib_(course, getModelEntryName(&D_002852F8.ModelNames, courseNumber));
-    for (char* p = course; *p; p++) {
+    for (char* p = course; *p; length++, p++) {
         *p = toUpper(*p);
-        length++;
     }
     SetSectionSongs(course);
     D_002852F8.getGame()->DebugMenu->SoundMenu.fillSongList();
@@ -857,17 +858,15 @@ void cBXAudio::InGameInit()
             break;
         }
         int skip = (SndRand() & 0x7FFF) * 0x15 / 0x7FFF;
-        while (skip != 0) {
+        for (int i = 0; i < skip; i++) {
             MUSIC_NextSong();
-            skip--;
         }
         StartMusic();
         SetControl(BXrand() % 100);
     } else {
         int skip = (SndRand() & 0x7FFF) * 0x15 / 0x7FFF;
-        while (skip != 0) {
+        for (int i = 0; i < skip; i++) {
             MUSIC_NextSong();
-            skip--;
         }
         StartMusic();
         MUSIC_Pause();
@@ -2669,8 +2668,6 @@ int cBXAudio::ReplayMode()
 
 INCLUDE_ASM("sound/bxaudio", _GLOBAL_$I$SSXAUDIO_Init__Fv);
 #ifdef SKIP_ASM
-// 98%: the same code. Emitted for the statics of ui/overlaycolours.h; splat leaves the address of the third
-// as raw numbers in retail's listing, which the checker can't pair with OverlayYellow.
 #include "ui/overlaycolours.h"
 #endif
 

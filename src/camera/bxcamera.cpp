@@ -542,9 +542,9 @@ void cBxCamera::blendCameras(const char* from, const char* to, float amount)
 }
 #endif
 
-INCLUDE_ASM("camera/bxcamera", blendValues__9cBxCameraPCcT1if);
+INCLUDE_ASM("camera/bxcamera", blendValues__9cBxCameraPCcT1fi);
 #ifdef SKIP_ASM
-void cBxCamera::blendValues(const char* from, const char* to, int arg, float amount)
+void cBxCamera::blendValues(const char* from, const char* to, float amount, int arg)
 {
     CamCamera first(from, &gpTrackCameraFile, &gpCommonCameraFile);
     CamCamera second(to, &gpTrackCameraFile, &gpCommonCameraFile);
@@ -589,7 +589,6 @@ void cBxCamera::blendValues(const char* from, const char* to, int arg, float amo
 
 INCLUDE_ASM("camera/bxcamera", blendTimed__9cBxCameraPCcT1fffiii);
 #ifdef SKIP_ASM
-// 97.27%: checked against the assembly; the behaviour is the same; the place of one register move differs.
 // Plays a blend from one camera to another between two times of the script.
 void cBxCamera::blendTimed(const char* from, const char* to, float start, float time, float end, int type,
                               int flag, int arg)
@@ -617,7 +616,7 @@ void cBxCamera::blendTimed(const char* from, const char* to, float start, float 
         amount = 1.0f;
     }
     if (flag) {
-        blendValues(from, to, arg, amount);
+        blendValues(from, to, amount, arg);
     } else {
         blendCameras(from, to, amount);
     }

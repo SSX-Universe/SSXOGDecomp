@@ -387,7 +387,7 @@ extern "C" void poseRiderBones(tUnknown1EF6C0* item, const t4Matrix* matrix, con
 
 INCLUDE_ASM("_Unknown/tu_001EC068", solveTwoBoneIK);
 #ifdef SKIP_ASM
-// 71.9%: checked against the assembly; registers and stack layout; t4Matrix::preRotate copies the fourth row as a quadword, retail by floats
+// 70.50%: checked against the assembly; registers and stack layout; t4Matrix::preRotate copies the fourth row as a quadword, retail by floats
 // Two-bone inverse kinematics: bends the chain upper-lower-end so that the end reaches for the target.
 extern "C" void solveTwoBoneIK(tUnknown1EF6C0* item, int upper, int lower, int end, const t4Vector* target,
                               tDrawMatrix* matrices)

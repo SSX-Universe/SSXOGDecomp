@@ -1025,8 +1025,6 @@ void cRiderMetrix::addHUDfx(int type, int value, float duration)
 
 INCLUDE_ASM("ai/ridermetrix", buildTrickName__12cRiderMetrixP10tTrickNameiii);
 #ifdef SKIP_ASM
-// 95.4%: differing rows checked against the assembly; the registers of the flips and half turns (retail runs the
-// loop on them and puts them back).
 // Names the trick from what was done in the air or on the rail. True when there is something to score.
 int cRiderMetrix::buildTrickName(tTrickName* trick, int which, int fakie, int steep)
 {
@@ -1040,26 +1038,25 @@ int cRiderMetrix::buildTrickName(tTrickName* trick, int which, int fakie, int st
     }
     Spin = roundToHalfTurn(Spin);
     Flip = roundToHalfTurn(Flip);
+    int unknown = 0;
+    int matched = 0;
     int flips = __builtin_abs(Flip / 360);
     int halves = __builtin_abs(Spin / 180);
     // how many of the flips have a turn and a half of spin of their own
-    int matched = 0;
-    int allFlips = flips;
-    int allHalves = halves;
+    int column = halves;
+    int row = flips;
     while (flips > 0 && halves >= 3) {
         flips--;
         halves -= 3;
         matched++;
     }
-    flips = allFlips;
-    halves = allHalves;
-    int column = halves;
+    flips = row;
+    halves = column;
     if (Spin > 0 || halves >= 11) {
-        column = halves + 10;
+        column += 10;
     }
-    int row = flips;
-    if (Flip < 0 || flips >= 4) {
-        row = flips + 3;
+    if (Flip < 0 || row >= 4) {
+        row += 3;
     }
     int grabs;
     for (grabs = 0; grabs < 3; grabs++) {
@@ -1067,7 +1064,6 @@ int cRiderMetrix::buildTrickName(tTrickName* trick, int which, int fakie, int st
             break;
         }
     }
-    int unknown = 0;
     if (InitTrickRailslideMode) {
         if (InitTrickIsFakie) {
             name->takeoff = 3;

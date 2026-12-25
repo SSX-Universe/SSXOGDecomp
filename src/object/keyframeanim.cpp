@@ -72,22 +72,42 @@ void cUnknown1D7DF0::init()
 }
 #endif
 
+#ifdef SKIP_ASM
+// Descriptive names: whether a record has a channel, and a row set from a vector element by element.
+static inline int hasChannel(const tAnimFrameRecord* record, short bit) { return static_cast<short>(record->ChannelMask) & bit; }
+static inline void putPosition(t4Matrix& m, const t4Vector& v)
+{
+    m.Rows[3].Vector.X = v.Vector.X;
+    m.Rows[3].Vector.Y = v.Vector.Y;
+    m.Rows[3].Vector.Z = v.Vector.Z;
+    m.Rows[3].Vector.W = v.Vector.W;
+}
+static inline void putRow(t4vect& row, const t4vect& v)
+{
+    row.Vector.X = v.Vector.X;
+    row.Vector.Y = v.Vector.Y;
+    row.Vector.Z = v.Vector.Z;
+    row.Vector.W = v.Vector.W;
+}
+#endif
 INCLUDE_ASM("object/keyframeanim", evaluate__14cUnknown1D7DF0PC11tAnimRecordf);
 #ifdef SKIP_ASM
-// 65%: register choice for the frame matrix address, the identity and rotation stores are ordered differently, and
-// the channel mask is kept in a register differently.
+// 97.90%: checked against the assembly; the behaviour is the same; the channel mask is sign-extended once more after
+// the loop, and two statements of the loop's end are ordered differently.
 // Evaluates the animation at time into the frame matrix: scale, then turns about z, y and x, then position.
 void cUnknown1D7DF0::evaluate(const tAnimRecord* animRecord, float time)
 {
     ASSERT(time >= 0.5f);
     const tAnimFrameRecord* record = reinterpret_cast<const tAnimFrameRecord*>(animRecord);
     const tAnimFrameChannel* channel = record->Channels;
-    t4Matrix& matrix = reinterpret_cast<t4Matrix&>(FrameMatrix);
-    int* seg = Seg;
-    float values[9];
     unsigned short bit = 1;
-    for (int i = 0; i < 9; i++, bit <<= 1) {
-        if (static_cast<short>(record->ChannelMask) & bit) {
+    int* seg = Seg;
+    t4Matrix& matrix = reinterpret_cast<t4Matrix&>(FrameMatrix);
+    float values[9];
+    short mask;
+    float* value = values;
+    for (int i = 0; i < 9; i++, bit <<= 1, value++) {
+        if (static_cast<short>(mask = record->ChannelMask) & bit) {
             tAnimFrameSegment* segment = &channel->Segments[*seg];
             if (!segment->checkTime(time)) {
                 segment = nextSegment(*seg, channel, time);
@@ -99,35 +119,36 @@ void cUnknown1D7DF0::evaluate(const tAnimRecord* animRecord, float time)
             values[i] = 0.0f;
         }
     }
-    setIdentity(matrix);
-    if (record->ChannelMask & 0x40) {
+    short scales = record->ChannelMask;
+    setIdentity(reinterpret_cast<t4Matrix&>(FrameMatrix));
+    if (scales & 0x40) {
         FrameMatrix.M[0][0] = values[6];
     }
-    if (record->ChannelMask & 0x80) {
+    if (scales & 0x80) {
         FrameMatrix.M[1][1] = values[7];
     }
-    if (record->ChannelMask & 0x100) {
+    if (scales & 0x100) {
         FrameMatrix.M[2][2] = values[8];
     }
     if (values[5] != 0.0f) {
-        matrix.rotate(t4Vector(0.0f, 0.0f, 1.0f, 0.0f), values[5]);
+        reinterpret_cast<t4Matrix&>(FrameMatrix).rotate(t4Vector(0.0f, 0.0f, 1.0f, 0.0f), values[5]);
     }
     if (values[4] != 0.0f) {
-        matrix.rotate(t4Vector(0.0f, 1.0f, 0.0f, 0.0f), values[4]);
+        reinterpret_cast<t4Matrix&>(FrameMatrix).rotate(t4Vector(0.0f, 1.0f, 0.0f, 0.0f), values[4]);
     }
     if (values[3] != 0.0f) {
-        matrix.rotate(t4Vector(1.0f, 0.0f, 0.0f, 0.0f), values[3]);
+        reinterpret_cast<t4Matrix&>(FrameMatrix).rotate(t4Vector(1.0f, 0.0f, 0.0f, 0.0f), values[3]);
     }
-    matrix.Rows[3] = t4Vector(values[0], values[1], values[2], 1.0f);
+    t4Vector position(values[0], values[1], values[2], 1.0f);
+    putPosition(reinterpret_cast<t4Matrix&>(FrameMatrix), position);
 }
 #endif
 
 INCLUDE_ASM("object/keyframeanim", transform__14cUnknown1D7DF0PC12tFrameMatrix);
 #ifdef SKIP_ASM
-// 90%: the lq/sq copy of the product reads through its address in retail, and registers differ.
 void cUnknown1D7DF0::transform(const tFrameMatrix* transform)
 {
-    t4Matrix result = reinterpret_cast<t4Matrix&>(FrameMatrix) * *reinterpret_cast<const t4Matrix*>(transform);
+    t4Matrix result = *reinterpret_cast<const t4Matrix*>(transform) * reinterpret_cast<t4Matrix&>(FrameMatrix);
     FrameMatrix = *reinterpret_cast<const tFrameMatrix*>(&result);
 }
 #endif

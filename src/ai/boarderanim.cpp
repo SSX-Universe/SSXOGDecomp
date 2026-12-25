@@ -320,9 +320,6 @@ int cStartFromFrame::start(cBoarderSequence* state, cSkelSequenceList* list, int
 
 INCLUDE_ASM("ai/boarderanim", start__15cStartRandomOf3P16cBoarderSequenceP17cSkelSequenceListiiiPC18tRiderSequenceInfo);
 #ifdef SKIP_ASM
-// 90.9%: differing rows checked against the assembly; the choice is stored a little earlier, before the table's
-// Tried storing the choice inside the table index: no change.
-// address is complete.
 int cStartRandomOf3::start(cBoarderSequence* state, cSkelSequenceList* list, int id, int offset, int start,
                            const tRiderSequenceInfo* desc)
 {
@@ -371,7 +368,6 @@ int cStartRandom3By2::start(cBoarderSequence* state, cSkelSequenceList* list, in
 
 INCLUDE_ASM("ai/boarderanim", start__15cStartRandomOf5P16cBoarderSequenceP17cSkelSequenceListiiiPC18tRiderSequenceInfo);
 #ifdef SKIP_ASM
-// 90.9%: differing rows checked against the assembly; as func_001499E0.
 int cStartRandomOf5::start(cBoarderSequence* state, cSkelSequenceList* list, int id, int offset, int start,
                            const tRiderSequenceInfo* desc)
 {
@@ -385,7 +381,6 @@ int cStartRandomOf5::start(cBoarderSequence* state, cSkelSequenceList* list, int
 
 INCLUDE_ASM("ai/boarderanim", start__13cStartByBoardP16cBoarderSequenceP17cSkelSequenceListiiiPC18tRiderSequenceInfo);
 #ifdef SKIP_ASM
-// 97.14%: register choice only
 int cStartByBoard::start(cBoarderSequence* state, cSkelSequenceList* list, int id, int offset, int start,
                          const tRiderSequenceInfo* desc)
 {
@@ -807,8 +802,8 @@ void cUpdateRail::update(cBoarderSequence* state)
     if (stance == 2 && surface == stance) {
         state->Weights[0] = 1.0f;
         setStateClip(state, 0, 0x95);
-        state->IsLooping = 1;
         state->Count = 1;
+        state->IsLooping = 1;
         advanceClipState(state, 1.0f);
         return;
     }
@@ -917,7 +912,7 @@ int cExpireInto50::expire(cBoarderSequence* state, cSkelSequenceList* list, int 
 
 INCLUDE_ASM("ai/boarderanim", expire__20cExpireIntoSpinCycleP16cBoarderSequenceP17cSkelSequenceListi);
 #ifdef SKIP_ASM
-// 96.6%: checked against the assembly; the behaviour is the same; retail makes the two tests for 0xAE and 0xAF with
+// 98.90%: checked against the assembly; the behaviour is the same; retail makes the two tests for 0xAE and 0xAF with
 // branches and returns the last call's result through the id's register. The id is read before the list call.
 static inline bool isState0xAE(int id) { return id == 0xAE; } // descriptive names
 static inline bool isState0xAF(int id) { return id == 0xAF; }
@@ -958,7 +953,9 @@ int cExpireIntoSpinCycle::expire(cBoarderSequence* state, cSkelSequenceList* lis
         return state->Rider->Anim->play(0x5E, 0, 5);
     } else if (id == 0xB7) {
         return state->Rider->Anim->play(0x5D, 0, 5);
-    } else if (isState0xAE(id) || isState0xAF(id)) {
+    } else if (id == 0xAE) {
+        return state->Rider->Anim->play(0x52, 0, 5);
+    } else if (id == 0xAF) {
         return state->Rider->Anim->play(0x52, 0, 5);
     }
     return id;
@@ -1195,7 +1192,7 @@ void cAnimPlayer::expireAnimation()
 
 INCLUDE_ASM("ai/boarderanim", blendBoarderPose);
 #ifdef SKIP_ASM
-// 79.0%: checked against the assembly; the behaviour is the same; registers and the vector temporaries.
+// 86.80%: checked against the assembly; the behaviour is the same; registers and the vector temporaries.
 // Blends the clips of a layered state into one pose (the joints' angles, the extra offsets and the root's position),
 // turns the root by the heading and, for a mirrored state, swaps the pose's sides.
 extern "C" void blendBoarderPose(tPoseBlend* blend)
@@ -4054,11 +4051,9 @@ void cRiderAnim::setHandlers(cBoarderSequence* state)
 
 INCLUDE_ASM("ai/boarderanim", getClipCode__11cAnimPlayer);
 #ifdef SKIP_ASM
-// 97.2%: differing rows checked against the assembly; register choice only.
 int cAnimPlayer::getClipCode()
 {
-    return kPlayerClipCodes[gRiderSequenceInfo[CurrentAnimID].Anim]
-                     [Rider->BoardKind];
+    return *(kPlayerClipCodes[gRiderSequenceInfo[CurrentAnimID].Anim] + Rider->BoardKind);
 }
 #endif
 

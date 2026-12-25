@@ -287,16 +287,16 @@ float instanceIntersect(cCourseData* table, cWorldIntersectType* test, tIntersec
                     if (node->hasBounds()) {
                         static_cast<cNodeTransform*>(static_cast<void*>(inst->m_pActiveNode))->getTransform(inverse);
                         t4Matrix* anim = asAnimObject(*inst->m_pActiveNode).getFrameMatrix(frame++);
-                        setWorld(world, *anim * inverse);
+                        setWorld(world, inverse * *anim);
                     } else {
                         t4Matrix* anim = asAnimObject(*inst->m_pActiveNode).getFrameMatrix(frame++);
-                        setWorld(world, *anim * *root);
+                        setWorld(world, *root * *anim);
                     }
                 } else {
                     t4Matrix* anim = reinterpret_cast<t4Matrix*>(
                         getMeshData(reinterpret_cast<tMdrModelFile*>(model), frame++));
                     ASSERT((reinterpret_cast<unsigned int>(anim) & 0xF) == 0);
-                    setWorld(world, *anim * *root);
+                    setWorld(world, *root * *anim);
                 }
             } else {
                 world = *reinterpret_cast<const tMatrixBy8*>(root);

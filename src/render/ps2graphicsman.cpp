@@ -991,7 +991,6 @@ int cPS2GraphicsMan::UploadImage(int a, int b, int c, int d, int e)
 
 INCLUDE_ASM("render/ps2graphicsman", UploadImageRows__15cPS2GraphicsManiiiiiiii);
 #ifdef SKIP_ASM
-// 99.76%: checked against the assembly; the behaviour is the same; the order of two ORs differs.
 // SSX Tricky's UploadImageRows: sends an image to GS memory in strips of as many rows as one transfer takes.
 void cPS2GraphicsMan::UploadImageRows(int src, int dbp, int w, int height, int dbw, int psm, int dsax, int dsay)
 {
@@ -1046,7 +1045,7 @@ void cPS2GraphicsMan::UploadImageRows(int src, int dbp, int w, int height, int d
         qwc = (bpr * rows) >> 4;
         packet[14] = static_cast<unsigned long>(qwc) | (1UL << 15) | (2UL << 58);
         packet[15] = 0;
-        packet[16] = qwc | ((static_cast<unsigned long>(src) << 32) | (height != 0 ? 3UL << 28 : 0));
+        packet[16] = (height != 0 ? 3UL << 28 : 0) | qwc | (static_cast<unsigned long>(src) << 32);
         dsay += rows;
         packet[17] = 0;
         packet += 18;
@@ -1630,7 +1629,6 @@ t4Vector cPS2GraphicsMan::ProjectToClip(const t4Vector& v)
 
 INCLUDE_ASM("render/ps2graphicsman", TransformVertices__15cPS2GraphicsManiPC8t4VectorPC13tVertexColour);
 #ifdef SKIP_ASM
-// 95.90%: checked against the assembly; the behaviour is the same; registers and the stack layout differ.
 void cPS2GraphicsMan::TransformVertices(int count, const t4Vector* positions, const tVertexColour* colours)
 {
     ASSERT(count < 500);
@@ -1638,23 +1636,21 @@ void cPS2GraphicsMan::TransformVertices(int count, const t4Vector* positions, co
     NumVertices = count;
     computeNetMatrix();
     while (count-- != 0) {
-        t4Vector projected = ScreenNetMatrix.matrix() * *positions;
-        vertex->Position = projected;
+        vertex->Position = ScreenNetMatrix.matrix() * *positions;
         vertex->Position.w() = 1.0f / vertex->Position.w();
         vertex->Colour = *colours;
         vertex->Position.x() *= vertex->Position.w();
         vertex->Position.y() *= vertex->Position.w();
         vertex->Code = screenOutCode(*this, vertex->Position);
         positions++;
-        colours++;
         vertex++;
+        colours++;
     }
 }
 #endif
 
 INCLUDE_ASM("render/ps2graphicsman", TransformVertices__15cPS2GraphicsManiPC8t4VectorPC13tVertexColourPC9tVertexUV);
 #ifdef SKIP_ASM
-// 96.65%: checked against the assembly; the behaviour is the same; registers and the stack layout differ.
 void cPS2GraphicsMan::TransformVertices(int count, const t4Vector* positions, const tVertexColour* colours,
                                   const tVertexUV* uvs)
 {
@@ -1663,8 +1659,7 @@ void cPS2GraphicsMan::TransformVertices(int count, const t4Vector* positions, co
     NumVertices = count;
     computeNetMatrix();
     while (count-- != 0) {
-        t4Vector projected = ScreenNetMatrix.matrix() * *positions;
-        vertex->Position = projected;
+        vertex->Position = ScreenNetMatrix.matrix() * *positions;
         vertex->Position.w() = 1.0f / vertex->Position.w();
         vertex->Colour = *colours;
         vertex->Position.x() *= vertex->Position.w();
@@ -1673,16 +1668,15 @@ void cPS2GraphicsMan::TransformVertices(int count, const t4Vector* positions, co
         vertex->V = uvs->V * vertex->Position.w();
         vertex->Code = screenOutCode(*this, vertex->Position);
         positions++;
+        vertex++;
         colours++;
         uvs++;
-        vertex++;
     }
 }
 #endif
 
 INCLUDE_ASM("render/ps2graphicsman", TransformVertices__15cPS2GraphicsManiPC8t4Vector);
 #ifdef SKIP_ASM
-// 96.69%: checked against the assembly; the behaviour is the same; registers and the stack layout differ.
 void cPS2GraphicsMan::TransformVertices(int count, const t4Vector* positions)
 {
     ASSERT(count < 500);
@@ -1690,8 +1684,7 @@ void cPS2GraphicsMan::TransformVertices(int count, const t4Vector* positions)
     NumVertices = count;
     computeNetMatrix();
     while (count-- != 0) {
-        t4Vector projected = ScreenNetMatrix.matrix() * *positions;
-        vertex->Position = projected;
+        vertex->Position = ScreenNetMatrix.matrix() * *positions;
         vertex->Position.w() = 1.0f / vertex->Position.w();
         tVertexColour white;
         white.R = 1.0f;
@@ -1708,9 +1701,14 @@ void cPS2GraphicsMan::TransformVertices(int count, const t4Vector* positions)
 }
 #endif
 
+#ifdef SKIP_ASM
+// Descriptive name: a vector through a matrix, the vector first: retail builds the vector before it takes the matrix's
+// address in the two functions below.
+static inline t4Vector through(const t4Vector& v, const t4Matrix& m) { return m * v; }
+#endif
+
 INCLUDE_ASM("render/ps2graphicsman", TransformVertices__15cPS2GraphicsManiPC7tFloat3);
 #ifdef SKIP_ASM
-// 96.01%: checked against the assembly; the behaviour is the same; registers and the stack layout differ.
 void cPS2GraphicsMan::TransformVertices(int count, const tFloat3* positions)
 {
     ASSERT(count < 500);
@@ -1718,8 +1716,7 @@ void cPS2GraphicsMan::TransformVertices(int count, const tFloat3* positions)
     NumVertices = count;
     computeNetMatrix();
     while (count-- != 0) {
-        t4Vector projected = ScreenNetMatrix.matrix() * t4Vector(positions->X, positions->Y, positions->Z, 1.0f);
-        vertex->Position = projected;
+        vertex->Position = through(t4Vector(positions->X, positions->Y, positions->Z, 1.0f), ScreenNetMatrix.matrix());
         vertex->Position.w() = 1.0f / vertex->Position.w();
         tVertexColour white;
         white.R = 1.0f;
@@ -1738,7 +1735,6 @@ void cPS2GraphicsMan::TransformVertices(int count, const tFloat3* positions)
 
 INCLUDE_ASM("render/ps2graphicsman", TransformVertices__15cPS2GraphicsManiPC7tFloat3iPC9tVertexUV);
 #ifdef SKIP_ASM
-// 96.65%: checked against the assembly; the behaviour is the same; registers and the stack layout differ.
 void cPS2GraphicsMan::TransformVertices(int count, const tFloat3* positions, int unused, const tVertexUV* uvs)
 {
     ASSERT(count < 500);
@@ -1746,8 +1742,7 @@ void cPS2GraphicsMan::TransformVertices(int count, const tFloat3* positions, int
     NumVertices = count;
     computeNetMatrix();
     while (count-- != 0) {
-        t4Vector projected = ScreenNetMatrix.matrix() * t4Vector(positions->X, positions->Y, positions->Z, 1.0f);
-        vertex->Position = projected;
+        vertex->Position = through(t4Vector(positions->X, positions->Y, positions->Z, 1.0f), ScreenNetMatrix.matrix());
         vertex->Position.w() = 1.0f / vertex->Position.w();
         tVertexColour white;
         white.R = 1.0f;
@@ -1761,15 +1756,14 @@ void cPS2GraphicsMan::TransformVertices(int count, const tFloat3* positions, int
         vertex->V = uvs->V * vertex->Position.w();
         vertex->Code = screenOutCode(*this, vertex->Position);
         positions++;
-        uvs++;
         vertex++;
+        uvs++;
     }
 }
 #endif
 
 INCLUDE_ASM("render/ps2graphicsman", TransformVertices__15cPS2GraphicsManiPC8t4VectoriPC9tVertexUV);
 #ifdef SKIP_ASM
-// 96.10%: checked against the assembly; the behaviour is the same; registers and the stack layout differ.
 void cPS2GraphicsMan::TransformVertices(int count, const t4Vector* positions, int unused, const tVertexUV* uvs)
 {
     ASSERT(count < 500);
@@ -1777,8 +1771,7 @@ void cPS2GraphicsMan::TransformVertices(int count, const t4Vector* positions, in
     NumVertices = count;
     computeNetMatrix();
     while (count-- != 0) {
-        t4Vector projected = ScreenNetMatrix.matrix() * *positions;
-        vertex->Position = projected;
+        vertex->Position = ScreenNetMatrix.matrix() * *positions;
         vertex->Position.w() = 1.0f / vertex->Position.w();
         tVertexColour white;
         white.R = 1.0f;
@@ -1792,8 +1785,8 @@ void cPS2GraphicsMan::TransformVertices(int count, const t4Vector* positions, in
         vertex->V = uvs->V * vertex->Position.w();
         vertex->Code = screenOutCode(*this, vertex->Position);
         positions++;
-        uvs++;
         vertex++;
+        uvs++;
     }
 }
 #endif
@@ -1860,7 +1853,7 @@ void cPS2GraphicsMan::RenderPointStrip(int count, const tBxVertex* vertices)
 
 INCLUDE_ASM("render/ps2graphicsman", DrawMenuStrip__15cPS2GraphicsManiPC9tBxVertex);
 #ifdef SKIP_ASM
-// 90.89%: checked against the assembly; the behaviour is the same; registers, the stack layout and where the colour
+// 93.40%: checked against the assembly; the behaviour is the same; registers, the stack layout and where the colour
 // products are computed differ.
 // Draws a textured strip given as vertices of the menus: projects them, then clips and sends them as
 // DrawClippedStrip does for a list of indices.
@@ -1873,8 +1866,7 @@ void cPS2GraphicsMan::DrawMenuStrip(int count, const tBxVertex* vertices)
     computeNetMatrix();
     int i = 0;
     while (count-- != 0) {
-        t4Vector projected = ScreenNetMatrix.matrix() * vertices->Position;
-        vertex->Position = projected;
+        vertex->Position = ScreenNetMatrix.matrix() * vertices->Position;
         vertex->Position.w() = 1.0f / vertex->Position.w();
         tVertexColour colour;
         // the word at 0x1C goes first (tBxVertex's names of the four may be one out)
@@ -2497,16 +2489,12 @@ static inline int projOutCode(const t4Vector& point, const cPS2GraphicsMan* draw
 
 INCLUDE_ASM("render/ps2graphicsman", DrawSprite__15cPS2GraphicsManRC8t4VectorRC8t2VectorT2T2RC5tARGB);
 #ifdef SKIP_ASM
-// 71.93%: checked against the assembly; the behaviour is the same; the packet words are built and stored in another
+// 73.50%: checked against the assembly; the behaviour is the same; the packet words are built and stored in another
 // order, and the matrix product is not copied through a second temporary as retail does.
 void cPS2GraphicsMan::DrawSprite(const t4Vector& position, const t2Vector& size, const t2Vector& uv0,
                                    const t2Vector& uv1, const tARGB& colour)
 {
-    if (!NetMatrixValid) {
-        NetMatrixValid = 1;
-        t4Matrix product = ScreenMatrix.matrix() * ScreenView.matrix();
-        ScreenNetMatrix = *reinterpret_cast<const tDrawMatrix*>(&product);
-    }
+    computeNetMatrix();
     t4Vector centre = ScreenNetMatrix.matrix() * position;
     float width = size.Vector.X;
     float height = size.Vector.Y;
@@ -2698,12 +2686,11 @@ void cPS2GraphicsMan::SetVu1Program(int value, int value2)
 
 INCLUDE_ASM("render/ps2graphicsman", InitFlareQueues__15cPS2GraphicsMan);
 #ifdef SKIP_ASM
-// 95.5%: checked against the assembly; the behaviour is the same; the pointer tables are written through casts and
-// retail keeps other base addresses in the loops.
 void cPS2GraphicsMan::InitFlareQueues()
 {
-    char* p = new (D_002B73B0, 0) char[0x4800];
-    FlareReadBuffer = p;
+    char* buffer = new (D_002B73B0, 0) char[0x4800];
+    FlareReadBuffer = buffer;
+    char* p = buffer;
     for (int i = 0; i < 2; i++) {
         NumFlares[0][i] = 0;
         NumFlares[1][i] = 0;
@@ -2726,7 +2713,6 @@ void cPS2GraphicsMan::InitFlareQueues()
 
 INCLUDE_ASM("render/ps2graphicsman", HasQueuedFlares__15cPS2GraphicsMan);
 #ifdef SKIP_ASM
-// 100%: the operands of the second array's address are added in the other order
 bool cPS2GraphicsMan::HasQueuedFlares()
 {
     bool result = false;
@@ -2762,7 +2748,6 @@ void cPS2GraphicsMan::freeFlareReadBuffer() { delete[] FlareReadBuffer; }
 
 INCLUDE_ASM("render/ps2graphicsman", ClearFlareQueues__15cPS2GraphicsMan);
 #ifdef SKIP_ASM
-// 100%: as HasQueuedFlares.
 void cPS2GraphicsMan::ClearFlareQueues()
 {
     for (int i = 0; i < 2; i++) {
@@ -2774,7 +2759,6 @@ void cPS2GraphicsMan::ClearFlareQueues()
 
 INCLUDE_ASM("render/ps2graphicsman", clearFlareCounts);
 #ifdef SKIP_ASM
-// 100%: retail steps the two pointers in another way.
 // A free function: main/game calls it by its plain name.
 extern "C" void clearFlareCounts(cPS2GraphicsMan* graphics)
 {

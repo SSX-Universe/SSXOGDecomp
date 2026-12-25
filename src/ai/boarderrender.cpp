@@ -544,7 +544,6 @@ void cSnowBursts::reset()
 
 INCLUDE_ASM("ai/boarderrender", addTrail__11cSnowBurstsP8cBoarderRC8t4VectorT2T2);
 #ifdef SKIP_ASM
-// 99.9%: not yet analysed
 void cSnowBursts::addTrail(cBoarder* boarder, const t4Vector& position, const t4Vector& a,
                                          const t4Vector& b)
 {
@@ -560,7 +559,6 @@ void cSnowBursts::addTrail(cBoarder* boarder, const t4Vector& position, const t4
 
 INCLUDE_ASM("ai/boarderrender", addLanding__11cSnowBurstsP8cBoarderf);
 #ifdef SKIP_ASM
-// 100.0%: not yet analysed
 // Descriptive name: the value kept inside the range.
 static inline int clampInt(int x, int lo, int hi)
 {
@@ -835,7 +833,6 @@ void cPowderPuffs::reset()
 
 INCLUDE_ASM("ai/boarderrender", update__12cPowderPuffsP8cBoarder);
 #ifdef SKIP_ASM
-// 98.3%: differing rows checked against the assembly; registers, and where the pool's count is put up.
 // Ages the particles and, on powder, adds some along the board, more the faster the rider goes.
 void cPowderPuffs::update(cBoarder* boarder)
 {
@@ -874,7 +871,9 @@ void cPowderPuffs::update(cBoarder* boarder)
             OldestPuff = (OldestPuff + 1) % kMaxPuffs;
             NumPuffs = 63;
         }
-        tBoardSprayParticleB600& particle = Puffs[(OldestPuff + NumPuffs++) % kMaxPuffs];
+        tBoardSprayParticleB600* puff = &Puffs[(OldestPuff + NumPuffs) % kMaxPuffs];
+        NumPuffs = NumPuffs + 1;
+        tBoardSprayParticleB600& particle = *puff;
         int flipX = BXrand() & 1;
         int flipY = BXrand() & 1;
         particle.Unknown00 = 0.0f;
@@ -1895,7 +1894,6 @@ void cPlayerIndicator::init()
 
 INCLUDE_ASM("ai/boarderrender", update__16cPlayerIndicatorP8cBoarder);
 #ifdef SKIP_ASM
-// 83.7%: rider members are at SSX Tricky's offsets
 // Puts the indicator above the rider's head and pulses its two middle rows.
 void cPlayerIndicator::update(cBoarder* boarder)
 {
@@ -1958,8 +1956,6 @@ void cPlayerIndicator::update(cBoarder* boarder)
 
 INCLUDE_ASM("ai/boarderrender", render__16cPlayerIndicator);
 #ifdef SKIP_ASM
-// 91.0%: differing rows checked against the assembly; registers and the order inside the two matrix products (same
-// terms).
 // Draws the indicator: a strip through the four points, as wide on the screen at any distance within a range.
 void cPlayerIndicator::render()
 {
@@ -2256,7 +2252,6 @@ void cBoarderRender::updateStreamers()
 
 INCLUDE_ASM("ai/boarderrender", updateLOD__14cBoarderRender);
 #ifdef SKIP_ASM
-// 96.9%: differing rows checked against the assembly; registers in the two clamps.
 void fSinCos(float angle, float* sine, float* cosine);
 
 // Picks the rider's two levels of detail from how large he is on the screen.
@@ -2281,6 +2276,7 @@ void cBoarderRender::updateLOD()
         SecondLOD = 1;
     }
     int last = Model.NumOwners - 2;
+    ASSERT(last >= 0);
     if (ModelLOD > last) {
         ModelLOD = last;
     }
@@ -2515,7 +2511,6 @@ void cUnknown295E90::RestoreFrameLock()
 
 INCLUDE_ASM("ai/boarderrender", ShadowClearLockTexture__14cUnknown295E90iRC5tARGB);
 #ifdef SKIP_ASM
-// 98.8%: the assertion's compare is one instruction apart.
 void cUnknown295E90::ShadowClearLockTexture(int textureId, const tARGB& colour)
 {
     ASSERT(textureId < 2000);

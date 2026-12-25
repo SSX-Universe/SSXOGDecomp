@@ -135,7 +135,7 @@ static inline cBackdropOverlay* backdrop()
 }
 
 extern "C" {
-void drawPicture(cScreenOverlay* overlay, int picture, int flags, float x, float y, float width, float height);
+void drawPicture(cScreenOverlay* overlay, int picture, float x, float y, int flags, float width, float height);
 void drawTitledList(cScreenOverlay* overlay, const unsigned short* title, const unsigned short** lines, int count,
                    int selected, int picture, float x, float y);
 void PopViewport(cUnknown295E90* graphics);
@@ -231,7 +231,7 @@ INCLUDE_ASM("main/lessonman", draw__11tLessonAnimP14cScreenOverlayff);
 void tLessonAnim::draw(cScreenOverlay* overlay, float x, float y)
 {
     if (State != 0) {
-        drawPicture(overlay, Frames[Frame], Flags, x + X, y + Y, 1.0f, 1.0f);
+        drawPicture(overlay, Frames[Frame], x + X, y + Y, Flags, 1.0f, 1.0f);
     }
 }
 #endif
@@ -330,7 +330,7 @@ void cLessonScript::startScript(int* script)
 
 INCLUDE_ASM("main/lessonman", update__13cLessonScript);
 #ifdef SKIP_ASM
-// 98.7%: in command 0x900000 the count and the program counter are stored in the other order
+// 98.80%: in command 0x900000 the count and the program counter are stored in the other order
 // Tried the permuter (swap, move, compound, extract, inline, args).
 void cLessonScript::update()
 {
@@ -404,8 +404,9 @@ void cLessonScript::update()
                 break;
             case 0x900000:
                 if (track.LoopCount > 0) {
+                    ASSERT(track.LoopPc != 0);
                     track.Pc = track.LoopPc;
-                    track.LoopCount = track.LoopCount - 1;
+                    track.LoopCount--;
                 } else {
                     track.LoopPc = 0;
                     track.Pc++;
@@ -475,9 +476,9 @@ void cLessonScript::draw(cScreenOverlay* overlay)
         }
         gShapeRenderer.setColour(alpha, 1.0f, 1.0f, 1.0f);
         if (Unknown04) {
-            drawPicture(overlay, 0x7E, 0, 20.0f, 20.0f, 1.0f, 1.0f);
+            drawPicture(overlay, 0x7E, 20.0f, 20.0f, 0, 1.0f, 1.0f);
         } else {
-            drawPicture(overlay, 0x7D, 0, 20.0f, 20.0f, 1.0f, 1.0f);
+            drawPicture(overlay, 0x7D, 20.0f, 20.0f, 0, 1.0f, 1.0f);
         }
         D_00295E90.SetDrawLayer(0xF);
         gLessonAnims.draw(overlay);
@@ -773,13 +774,13 @@ void drawLessonBackdrop(cLessonMan* man, cScreenOverlay* overlay)
     static_cast<cBackdropOverlay*>(overlay)->drawBackdrop();
     D_00295E90.SetDrawLayer(5);
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 0.0f);
-    drawPicture(overlay, 0x91, 4, 40.0f, 70.0f, 1.0f, 1.0f);
+    drawPicture(overlay, 0x91, 40.0f, 70.0f, 4, 1.0f, 1.0f);
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
     D_00295E90.BoarderRenderSetTexture(-1, 1);
     D_00295E90.SetBlendMode(3);
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
     gShapeRenderer.drawRect(100.0f, 78.5f, 500.0f, 3.0f);
-    drawPicture(overlay, 0x6C, 0x20, 100.0f, 80.0f, 0.5f, 0.5f);
+    drawPicture(overlay, 0x6C, 100.0f, 80.0f, 0x20, 0.5f, 0.5f);
 }
 #endif
 
