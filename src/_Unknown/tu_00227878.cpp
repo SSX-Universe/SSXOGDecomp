@@ -406,7 +406,6 @@ extern "C" int SNDGRAPH_jump(int index, int node, int mode)
 
 INCLUDE_ASM("_Unknown/tu_00227878", SNDGRAPH_destroy);
 #ifdef SKIP_ASM
-// 95.9%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 extern "C" int SNDGRAPH_destroy(int index)
 {
     SNDGRAPH* graph;
@@ -418,8 +417,9 @@ extern "C" int SNDGRAPH_destroy(int index)
     if (graph == 0) {
         return -8;
     }
+    int stream = graph->stream; // read before the slot is cleared, as retail does
     gSndGraphs[index] = 0;
-    SNDSTRM_destroy(graph->stream);
+    SNDSTRM_destroy(stream);
     if (numgraphs() == 0) {
         iSNDserverremoveclient(reinterpret_cast<void (*)()>(SNDGRAPH_server));
         sndgs.UnknownE0 = 0;
