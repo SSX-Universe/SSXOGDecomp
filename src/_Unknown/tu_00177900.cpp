@@ -608,7 +608,7 @@ int cFE3DTrackSelectScreen::inputChoice(int buttons)
     int choice = gGameData.Roster.Unknown28C;
     int changed = 0;
     if (buttons & 0x60003) {
-        gpBXAudio->func_001FB018();
+        gpBXAudio->PlayListMove();
         if (buttons & 0x20001) {
             if (--choice < 0) {
                 choice = 2;
@@ -642,7 +642,7 @@ int cFE3DTrackSelectScreen::inputList(int buttons)
 {
     int changed = 0;
     if (buttons & 0x60003) {
-        gpBXAudio->func_001FB018();
+        gpBXAudio->PlayListMove();
         if (buttons & 0x20001) {
             if (--UnknownB68 < 0) {
                 UnknownB68 = UnknownB6C - 1;
@@ -853,7 +853,7 @@ int cFE3DTrackSelectScreen::process()
                     UnknownB54 = 1;
                     return 4;
                 }
-                gpBXAudio->func_001FAFA8();
+                gpBXAudio->PlayValueLimit();
             }
         }
         return 0;
@@ -2100,7 +2100,7 @@ int cFE3DCharCustScreen::onInput(int arg)
                 }
                 UnknownBB0 = (UnknownBB0 ^ 1) != 0;
             } else {
-                gpBXAudio->func_001FAFA8();
+                gpBXAudio->PlayValueLimit();
             }
         } else if (buttons & 0x120) {
             gpBXAudio->PlayFrontEndSelect();
@@ -2122,7 +2122,7 @@ int cFE3DCharCustScreen::onInput(int arg)
         } else if (UnknownBB0 == 1) {
             int index = UnknownB90->Outfit;
             if (buttons & 0x18000C) {
-                gpBXAudio->func_001FAFE0();
+                gpBXAudio->PlayValueChange();
             }
             if (buttons & 0x80004) {
                 UnknownBB8 = 0;
@@ -2160,7 +2160,7 @@ int cFE3DCharCustScreen::onInput(int arg)
                 UnknownB90->Unknown2FC = UnknownB90->Unknown2E0;
                 UnknownB90->Unknown2F4 = 1;
             } else {
-                gpBXAudio->func_001FAFA8();
+                gpBXAudio->PlayValueLimit();
             }
         } else if (buttons & 0x120) {
             gpBXAudio->PlayFrontEndSelect();
@@ -2185,7 +2185,7 @@ int cFE3DCharCustScreen::onInput(int arg)
         } else if (UnknownBB0 == 1) {
             int index = UnknownB90->Board;
             if (buttons & 0x18000C) {
-                gpBXAudio->func_001FAFE0();
+                gpBXAudio->PlayValueChange();
             }
             if (buttons & 0x80004) {
                 UnknownBB8 = 0;
@@ -2306,15 +2306,15 @@ int cFE3DCharCustScreen::process()
             UnknownBC8->input(buttons);
             if (buttons & 0x80004) {
                 if (gGameData.raiseStat(player, UnknownBAC)) {
-                    gpBXAudio->func_001FAFE0();
+                    gpBXAudio->PlayValueChange();
                 } else {
-                    gpBXAudio->func_001FAFA8();
+                    gpBXAudio->PlayValueLimit();
                 }
             } else if (buttons & 0x100008) {
                 if (gGameData.lowerStat(player, UnknownBAC)) {
-                    gpBXAudio->func_001FAFE0();
+                    gpBXAudio->PlayValueChange();
                 } else {
-                    gpBXAudio->func_001FAFA8();
+                    gpBXAudio->PlayValueLimit();
                 }
             } else if (buttons & 0x40002) {
                 if (++UnknownBAC >= 4) {
@@ -2331,7 +2331,7 @@ int cFE3DCharCustScreen::process()
                     UnknownBD0 = 1;
                     gGameData.HasUnsavedChanges = 1;
                 } else {
-                    gpBXAudio->func_001FAFA8();
+                    gpBXAudio->PlayValueLimit();
                 }
             }
             return 0;

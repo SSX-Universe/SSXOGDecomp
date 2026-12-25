@@ -45,7 +45,7 @@ extern "C" SHAPE* func_0023BFF0(void* file, const char* name); // finds a shape 
 // Gives the display its textures (unwritten; 0x1A3D20).
 void setupPictures(cScreenOverlay* hud, int numb, int num2, int blay, int tlay, int trak, int bost, int wrm1, int wrm2,
                    int wrm3);
-void func_00104978(cBoarder* boarder);
+void startNearbyEmitters(cBoarder* boarder);
 void func_00131958(cUnknown295E90* graphics, float a, float b, float c);
 }
 
@@ -430,7 +430,7 @@ void cOverlayMan::update()
             Items[i]->updateOverlay();
         }
     }
-    func_00104978(D_002852F8.getGame()->getRider(0));
+    startNearbyEmitters(D_002852F8.getGame()->getRider(0));
 }
 #endif
 

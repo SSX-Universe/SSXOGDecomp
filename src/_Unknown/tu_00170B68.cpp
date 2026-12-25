@@ -592,7 +592,7 @@ int cFE3DCharSelScreen::process()
                 }
                 UnknownBA0 = 1;
             } else {
-                gpBXAudio->func_001FAFA8();
+                gpBXAudio->PlayValueLimit();
             }
         }
     } else if (buttons & 0x120) {

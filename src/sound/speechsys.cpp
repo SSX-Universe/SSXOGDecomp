@@ -27,22 +27,22 @@ void SPCH_Deinit();
 int func_00243820(void* events, int index);
 }
 
-INCLUDE_ASM("sound/speechsys", func_00208850__FPce);
+INCLUDE_ASM("sound/speechsys", speechPrintNothing__FPce);
 #ifdef SKIP_ASM
 // 71.43%: differing rows checked against the assembly; the behaviour is the same; retail's variadic prologue also stores the float
 // argument registers (docs/notes/tricky_differences.md, point 50)
 // A print that is compiled out.
-void func_00208850(char* format, ...)
+void speechPrintNothing(char* format, ...)
 {
 }
 #endif
 
-INCLUDE_ASM("sound/speechsys", func_00208888__FPce);
+INCLUDE_ASM("sound/speechsys", speechPrint__FPce);
 #ifdef SKIP_ASM
 // 76.67%: checked against the assembly; the behaviour is the same; retail's variadic prologue also stores the float
 // argument registers (docs/notes/tricky_differences.md, point 50)
 // Formats a message and prints it.
-void func_00208888(char* format, ...)
+void speechPrint(char* format, ...)
 {
     if (format) {
         char text[0x100];
@@ -54,36 +54,36 @@ void func_00208888(char* format, ...)
 }
 #endif
 
-INCLUDE_ASM("sound/speechsys", func_002088E8__FPvPCvl);
+INCLUDE_ASM("sound/speechsys", speechCopy__FPvPCvl);
 #ifdef SKIP_ASM
 // A copy function for the speech library.
-void func_002088E8(void* dest, const void* src, long size)
+void speechCopy(void* dest, const void* src, long size)
 {
     func_0023BD30(dest, src, size);
 }
 #endif
 
-INCLUDE_ASM("sound/speechsys", func_002088F8__FP13tSpeechSample);
+INCLUDE_ASM("sound/speechsys", speechFindBank__FP13tSpeechSample);
 #ifdef SKIP_ASM
 // The speech library's play function: hands the sample to the speech system.
-int func_002088F8(tSpeechSample* sample)
+int speechFindBank(tSpeechSample* sample)
 {
     return gpSpeechSys->SPEECH_FindBank(sample);
 }
 #endif
 
-INCLUDE_ASM("sound/speechsys", func_00208920__FlPCc);
+INCLUDE_ASM("sound/speechsys", speechAlloc__FlPCc);
 #ifdef SKIP_ASM
 // An allocation function for the speech library.
-void* func_00208920(long size, const char* name)
+void* speechAlloc(long size, const char* name)
 {
     return REAL__MEM_alloc(name, size, 0x10);
 }
 #endif
 
-INCLUDE_ASM("sound/speechsys", func_00208950__FPv);
+INCLUDE_ASM("sound/speechsys", speechFree__FPv);
 #ifdef SKIP_ASM
-void func_00208950(void* block)
+void speechFree(void* block)
 {
     if (block) {
         REAL__MEM_free(block);
@@ -338,7 +338,7 @@ void cSpeechSys::SPEECH_Init()
     int sampleDataRate = SPCH_GetSampleDataRate(0x5622, 0x10, 1);
     int random = gpSpeechSys->SndRand();
     bxLogPrint("SPCH_Init: rNum=%d\n", random);
-    SPCH_Init(func_002088F8, random, sampleDataRate);
+    SPCH_Init(speechFindBank, random, sampleDataRate);
     func_00242E28(60);
 }
 #endif
@@ -456,11 +456,11 @@ void cSpeechSys::ClearAndPurge(int index)
 }
 #endif
 
-INCLUDE_ASM("sound/speechsys", func_00209788__FPv);
+INCLUDE_ASM("sound/speechsys", speechFreeBlock__FPv);
 #ifdef SKIP_ASM
 // The same code as operator delete (the block goes back to the pool it lies in). Nothing in this file calls it:
 // the destructors call __builtin_delete.
-void func_00209788(void* block)
+void speechFreeBlock(void* block)
 {
     if (isInPool(&D_00298590, block)) {
         MemPool_Free(&D_00298590, block);

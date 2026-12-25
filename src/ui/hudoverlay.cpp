@@ -446,7 +446,7 @@ void cHUDOverlay::updateOverlay()
                 cBoarder* boarder = D_002852F8.getGame()->Views[i].Boarder;
                 if (boarder && boarder->FinishTime < 0) {
                     if (time == 10) {
-                        gpBXAudio->func_001F20A8();
+                        gpBXAudio->SayTenSecondsLeft();
                     }
                     gpBXAudio->CountdownBeep();
                     break;
@@ -479,7 +479,7 @@ void cHUDOverlay::updateOverlay()
                 rider->TrickPoints = boarder->getScoring()->getCurTrickPoints();
                 if (ShownParts & 0x2000) {
                     if (rider->CountedPoints % 100 < EA::Math::floatToInt(previous) % 100) {
-                        gpBXAudio->func_00202200();
+                        gpBXAudio->PlayPointsCount();
                     }
                 }
             } else {
@@ -490,7 +490,7 @@ void cHUDOverlay::updateOverlay()
             if ((rider->Boost < 1.0f / 3.0f && shown >= 1.0f / 3.0f)
                 || (rider->Boost < 2.0f / 3.0f && shown >= 2.0f / 3.0f)
                 || (rider->Boost < 1.0f && shown >= 1.0f)) {
-                gpBXAudio->func_00200AB0();
+                gpBXAudio->PlayBoostSectionFull();
             }
             rider->Boost = shown;
             rider->TrickPower = rateslide(rider->TrickPower, boarder->getScoring()->getCurTrickPower(),

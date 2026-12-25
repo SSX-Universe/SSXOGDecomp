@@ -244,7 +244,7 @@ void cBoarder::checkOpponentCollisions()
                 other->recordWipeout();
             }
             gpBXAudio->Punch(this, other);
-            gpBXAudio->func_001F1A90(other);
+            gpBXAudio->SayPunch(other);
             theirs->CollideTick = getTick();
             mine->CollideTick = getTick();
             mine->Unknown0C++;
@@ -300,7 +300,7 @@ int cBoarder::doOpponentCollision(cBoarder* other, tOpponentInfo* slot, const t4
     }
     if (165.02005f < hardness) {
         doBump(direction, 0);
-        gpBXAudio->func_001F2550(this, impulse * 0.0012f);
+        gpBXAudio->SayBumped(this, impulse * 0.0012f);
     }
     return 0;
 }

@@ -687,7 +687,7 @@ void cFE3DToggleWidget::input(int buttons)
 {
     if (Unknown2C && (buttons & 0x18000C)) {
         *Unknown2C = !*Unknown2C;
-        gpBXAudio->func_001FAFE0();
+        gpBXAudio->PlayValueChange();
     }
 }
 #endif
@@ -774,9 +774,9 @@ void cFE3DSliderWidget::input(int buttons)
         float* value = Value;
         if (buttons & 0x100008) {
             if (*value == 0.0f) {
-                gpBXAudio->func_001FAFA8();
+                gpBXAudio->PlayValueLimit();
             } else if (Unknown1C) {
-                gpBXAudio->func_001FAFE0();
+                gpBXAudio->PlayValueChange();
             }
             *Value -= 1.0f / 11.0f;
             if (*Value <= 0.0f) {
@@ -785,9 +785,9 @@ void cFE3DSliderWidget::input(int buttons)
         }
         if (buttons & 0x80004) {
             if (*Value == 1.0f) {
-                gpBXAudio->func_001FAFA8();
+                gpBXAudio->PlayValueLimit();
             } else if (Unknown1C) {
-                gpBXAudio->func_001FAFE0();
+                gpBXAudio->PlayValueChange();
             }
             *Value += 1.0f / 11.0f;
             if (*Value >= 1.0f) {
@@ -910,7 +910,7 @@ void cFE3DNumberWidget::input(int buttons)
 {
     if (Unknown2C) {
         if (Unknown1C && (buttons & 0x18000C)) {
-            gpBXAudio->func_001FAFE0();
+            gpBXAudio->PlayValueChange();
         }
         int* value = Unknown2C;
         const char* const* allowed = Names;
@@ -1042,7 +1042,7 @@ INCLUDE_ASM("_Unknown/tu_001720C0", input__10cFE3DPopupi);
 int cFE3DPopup::input(int buttons)
 {
     if (Unknown0 >= 2 && (buttons & 0x60003)) {
-        gpBXAudio->func_001FB018();
+        gpBXAudio->PlayListMove();
     }
     if (buttons & 0x20001) {
         if (--Unknown1C < 0) {

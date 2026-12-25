@@ -259,7 +259,7 @@ struct tPatchRecord;
 tPatchRecord* getPatch(cCourseData* table, int section, int node, int patch);
 extern int kTrickInputs[][3][15];
 unsigned int _AIrand();
-extern "C" void func_00104978(cBoarder* rider);
+extern "C" void startNearbyEmitters(cBoarder* rider);
 #endif
 
 union tComputerInput {
@@ -650,7 +650,7 @@ INCLUDE_ASM("ai/boarder", update__8cBoarder);
 // and a few registers differ.
 void cBoarder::update()
 {
-    func_00104978(this);
+    startNearbyEmitters(this);
     if (*reinterpret_cast<int*>(reinterpret_cast<char*>(this) + 0x6C4C) == 0) {
         return;
     }
@@ -1455,7 +1455,7 @@ void cBoarder::flagEventPathEvent(tPathEventNode* event)
     }
     if (((EventMask & ~PrevEventMask) >> event->Type) & 1) {
         if (event->Type == 0xC) {
-            gpBXAudio->func_001F19D0(this, PrevRanking, RaceRanking);
+            gpBXAudio->SayRankingChange(this, PrevRanking, RaceRanking);
             PrevRanking = RaceRanking;
         }
         if (D_002852F8.getGame()->isFocusRider(AIIndex)) {
@@ -1491,11 +1491,11 @@ void cBoarder::flagEventPathEvent(tPathEventNode* event)
             switch (event->Type) {
             case 0xB:
                 if (D_0027B810.Track != 4 || LapsLeft == 3) {
-                    gpBXAudio->func_001F30F0(0xB);
+                    gpBXAudio->SayPathRemark(0xB);
                 }
                 break;
             case 0xA:
-                gpBXAudio->func_001F30F0(0xA);
+                gpBXAudio->SayPathRemark(0xA);
                 break;
             }
         }
@@ -2484,8 +2484,8 @@ void cBoarder::startWipeout(const tRiderFrame* frame)
     kept->Unknown30 = frame->Unknown30;
     setControlState(0x14);
     setMotionState(5);
-    gpBXAudio->func_001FE808(this);
-    gpBXAudio->func_001F27C0(this);
+    gpBXAudio->SayRiderWipeout(this);
+    gpBXAudio->SayHurt(this);
 }
 #endif
 
@@ -2522,7 +2522,7 @@ INCLUDE_ASM("ai/boarder", doFinishEvent__8cBoarder);
 void cBoarder::doFinishEvent()
 {
     if (FinishTime < 0) {
-        gpBXAudio->func_002023F0(this);
+        gpBXAudio->CheerFinish(this);
         int time = EA::Math::floatToInt(reinterpret_cast<tBoarderAI*>(D_002852F8.getGame()->AI)->Unknown14 * 100.0f);
         FinishTime = time;
         if ((getMode() == 3 || getMode() == 5) && time == 0) {

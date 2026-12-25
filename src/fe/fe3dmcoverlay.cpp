@@ -605,7 +605,7 @@ INCLUDE_ASM("fe/fe3dmcoverlay", onCursorMove__14cFE3DMCOverlay);
 #ifdef SKIP_ASM
 void cFE3DMCOverlay::onCursorMove()
 {
-    gpBXAudio->func_001FAFE0();
+    gpBXAudio->PlayValueChange();
 }
 #endif
 

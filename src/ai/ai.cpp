@@ -1148,7 +1148,7 @@ void cRaceHandler::OnUpdate(cAI& ai)
             }
         }
         if (racing) {
-            gpBXAudio->func_001F20D8();
+            gpBXAudio->SayTimeUp();
         }
     } else {
         ai.EventTimer += 1.0f / 60.0f;

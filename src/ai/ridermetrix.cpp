@@ -222,7 +222,7 @@ INCLUDE_ASM("ai/ridermetrix", evCheckpoint__12cRiderMetrixif);
 #ifdef SKIP_ASM
 void cRiderMetrix::evCheckpoint(int kind, float value)
 {
-    gpBXAudio->func_001F2050();
+    gpBXAudio->SayCheckpoint();
     if (kind) {
         addHUDfx(0xB, EA::Math::floatToInt(value), 2.5f);
     } else {
@@ -897,7 +897,7 @@ void cRiderMetrix::addTrick(const tTrickName* trick, bool bonus)
     gGenTrickName(Text, trick);
     if (isCommentedOn()) {
         if (bonus) {
-            gpBXAudio->func_001F1708();
+            gpBXAudio->SayRepeatedTrick();
         } else {
             gpBXAudio->SayTrick(reinterpret_cast<tSpeechTrick*>(const_cast<tTrickName*>(trick)), getCurTrickPointsWithMult());
         }

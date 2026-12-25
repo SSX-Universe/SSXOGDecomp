@@ -450,7 +450,7 @@ int cFE3DCharFlipbookScreen::onInput(int arg)
     if ((buttons & 0x880) || ((buttons & 0x120) && UnknownBB0)) {
         UnknownBB0 ^= 1;
         if (UnknownBB0) {
-            gpBXAudio->func_00201138();
+            gpBXAudio->PlayFlipbookOpen();
             copyObjectTexture(this, D_00284DC8[UnknownBA4 - UnknownBAC], 0x156);
             showObject(0x156);
             for (int i = 0; i < 10; i++) {
@@ -510,7 +510,7 @@ int cFE3DCharFlipbookScreen::onInput(int arg)
                 moved = 1;
             }
         } else {
-            gpBXAudio->func_001FAFA8();
+            gpBXAudio->PlayValueLimit();
         }
     }
     if (buttons & 0x100008) {
@@ -532,7 +532,7 @@ int cFE3DCharFlipbookScreen::onInput(int arg)
             }
             moved++;
         } else {
-            gpBXAudio->func_001FAFA8();
+            gpBXAudio->PlayValueLimit();
         }
     }
     if (buttons & 0x20001) {
@@ -558,7 +558,7 @@ int cFE3DCharFlipbookScreen::onInput(int arg)
                 hideObject(0x31F);
             }
         } else {
-            gpBXAudio->func_001FAFA8();
+            gpBXAudio->PlayValueLimit();
         }
     }
     if (buttons & 0x40002) {
@@ -582,7 +582,7 @@ int cFE3DCharFlipbookScreen::onInput(int arg)
                 hideObject(0x321);
             }
         } else {
-            gpBXAudio->func_001FAFA8();
+            gpBXAudio->PlayValueLimit();
         }
     }
     if (before != UnknownBA4) {

@@ -206,7 +206,7 @@ bool cBoarder::updateTweak(int hold, int trick)
                 getScoring()->evGrabHold(Unknown6CF4->CurrentAnimID);
             }
             GrabHoldTicks++;
-            gpBXAudio->func_00200A18(this);
+            gpBXAudio->Tweak(this);
         }
         if (hold && TweakState == 0 && !Unknown6CF4->isCurrentAnimTweak()) {
             TweakState = 2;
@@ -435,7 +435,7 @@ void cBoarder::func_00111D30()
                 player->play(0x44, 0, 5);
                 Unknown6CF4->GraftingMask = 0xFFFFFFFF;
                 Unknown1E0 = 4;
-                gpBXAudio->func_001F26A0(this);
+                gpBXAudio->SayCelebration(this);
             }
         }
     }
