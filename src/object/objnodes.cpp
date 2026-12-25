@@ -245,7 +245,7 @@ void func_001BF350(cGame* game)
         yellow.G = 1.0f;
         yellow.B = 0.0f;
         gShapeRenderer.setColour(yellow);
-        (*reinterpret_cast<cFont**>(members + 0x58))->func_001A1260(10.0f, 100.0f, "FPS=%4.2f", rate);
+        (*reinterpret_cast<cFont**>(members + 0x58))->func_001A1260(10.0f, 100.0f, "FPS=%4.2f", *reinterpret_cast<float*>(members + 0x64));
         D_00295E90.func_0011ED28(1, 2, 0.08f);
         D_00295E90.func_0011ED38(0);
         D_00295E90.func_0011ED18(layer);
