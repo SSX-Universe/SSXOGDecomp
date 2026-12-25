@@ -1680,7 +1680,6 @@ extern "C" int getReplayCacheSaveSize(const cReplayCache* cache)
 
 INCLUDE_ASM("replay/replay", loadReplayCache);
 #ifdef SKIP_ASM
-// 97.31%: the loop's counter and block pointer are in each other's registers
 extern "C" bool loadReplayCache(cReplayCache* cache, char** data)
 {
     int header[4];
@@ -1696,6 +1695,7 @@ extern "C" bool loadReplayCache(cReplayCache* cache, char** data)
         if (i == header[3]) {
             cache->Current = block;
         }
+        ASSERT(block); // compiles to nothing; only with it does the function match
     }
     ASSERT(cache->Current);
     return true;
