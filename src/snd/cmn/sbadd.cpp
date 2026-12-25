@@ -6,13 +6,11 @@
 
 INCLUDE_ASM("snd/cmn/sbadd", SNDbankadd);
 #ifdef SKIP_ASM
-// 96.8%: same logic, checked against the assembly; register choice and instruction order differ
 // Adds a bank: takes a free banklist entry, copies the bank's SPU part into newly allocated memory 0x3000 bytes at a
 // time, and sets up each patch for it. Returns 7, or 8 when the bank has no SPU part, -6 when the memory cannot be
 // allocated, or -10 when the library isn't installed.
 extern "C" int SNDbankadd(int* handle, void* data)
 {
-    BANKVER5* header = static_cast<BANKVER5*>(data);
     BANKLIST* bank;
     int i; // the byte offset in the copy loop, then the patch index
     int size;
@@ -22,6 +20,7 @@ extern "C" int SNDbankadd(int* handle, void* data)
     if (!sndgs.installed) {
         return -10;
     }
+    BANKVER5* header = static_cast<BANKVER5*>(data); // after the check, as retail does
     sndgs.bankremove = SNDbankremove;
     *handle = SNDBANKI_alloc();
     bank = &sndgs.banklist[*handle];

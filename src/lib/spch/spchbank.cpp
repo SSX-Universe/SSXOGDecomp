@@ -182,7 +182,6 @@ void iSPCH_SetCycleBits(VOXBANKHDR* bank)
 
 INCLUDE_ASM("lib/spch/spchbank", SPCH_AddBank);
 #ifdef SKIP_ASM
-// 95.3%: same logic, checked against the assembly; register choice and instruction order differ
 // Takes a loaded bank, unless its repeat queue has already been used (its position isn't 0 or an entry isn't 0xFF).
 int SPCH_AddBank(void* header)
 {
@@ -197,12 +196,13 @@ int SPCH_AddBank(void* header)
             if (bank->flags & 0xF0) {
                 skip = (bank->width + 7) / 8 + 1;
             }
-            data += skip;
-            if (data[0] != 0) {
-                return result;
+            unsigned char* ring = data + skip;
+            if (ring[0] != 0) {
+                goto out;
             }
-            for (int i = 0; i < bank->count; i++) {
-                if (data[i + 1] != 0xFF) {
+            int count = bank->count;
+            for (int i = 0; i < count; i++) {
+                if (ring[i + 1] != 0xFF) {
                     return result;
                 }
             }
@@ -215,6 +215,7 @@ int SPCH_AddBank(void* header)
             gVoxBanks[result] = bank;
         }
     }
+out:
     return result;
 }
 #endif

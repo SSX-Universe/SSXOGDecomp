@@ -924,3 +924,7 @@ these first when a ported function is a near-match.
      pointer (`playRange`, `turnLightMats`).
 257. **Entry functions pass arguments nobody reads**: `cFE3DScreen::addCommonObjects(int)`, `cPS2MemCard::func_00211DA0(int device)`.
      Look for a register every caller loads before the call.
+258. **The sound library takes a pointer to the array element first** (`VOICE* v = &sndgs.voices[voice];`), then reads through it, and
+     reads hardware state through its inline accessor at each use, not through a local (`snddrv`: seven functions).
+259. **An assignment to a local nobody reads, after the last call**, gives retail's `jal` and frame where ours would jump to the
+     callee (`loadReplayRoster`, `cCountdownOverlay::renderBack`).

@@ -13,8 +13,8 @@ hook runs it on main; by hand: `python3 scripts/matching_report.py`.
 | Split into source files | 5752 compiled functions, in 287 units |
 | Hand-written assembly | 17 more (3,888 bytes) in those units, by EA: not counted (`config/handwritten_asm.txt`) |
 | With C++ | 5752 |
-| Matching | 5186 |
-| Code matching | 804,612 of 1,483,352 bytes of `.text` (54.24%); 1,325,264 bytes (89.34%) are split into source files |
+| Matching | 5196 |
+| Code matching | 807,372 of 1,483,352 bytes of `.text` (54.43%); 1,325,264 bytes (89.34%) are split into source files |
 | Data in C++ | 256,261 of 290,792 bytes of `.data`, `.rodata` and `.sdata` (88.13%), without the 17,032 that only Sony's code uses (`scripts/data_report.py` has the rules) |
 | Named functions | 5,457 of 5,769 (94.59%): 2,241 original names, 3,216 created (`scripts/name_progress.py`) |
 | Named variables | 842 of 1,000 (84.20%): 295 original names, 547 created (`scripts/name_progress.py`) |
@@ -201,7 +201,7 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `snd/cmn/sserver` | 4 | 4 | 3 |
 | `snd/cmn/sclnt100` | 2 | 2 | 2 |
 | `snd/cmn/smemman` | 5 | 5 | 4 |
-| `snd/cmn/sbadd` | 2 | 2 | 1 |
+| `snd/cmn/sbadd` | 2 | 2 | 2 |
 | `snd/cmn/sbremove` | 1 | 1 | 1 |
 | `snd/cmn/sbvalid` | 1 | 1 | 1 |
 | `snd/cmn/sbhdrsze` | 1 | 1 | 1 |
@@ -220,7 +220,7 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `snd/cmn/sst3dpos` | 1 | 1 | 1 |
 | `snd/cmn/sstpmult` | 1 | 1 | 1 |
 | `snd/cmn/sstsetgl` | 1 | 1 | 1 |
-| `_Unknown/tu_00227878` | 15 | 15 | 13 |
+| `_Unknown/tu_00227878` | 15 | 15 | 15 |
 | `snd/cmn/smasterv` | 1 | 1 | 1 |
 | `snd/cmn/sautovol` | 1 | 1 | 1 |
 | `_Unknown/tu_00228610` | 1 | 1 | 1 |
@@ -235,7 +235,7 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `_Unknown/tu_00228D18` | 17 | 17 | 13 |
 | `snd/cmn/srandom` | 6 | 6 | 5 |
 | `_Unknown/tu_0022B020` | 21 | 21 | 13 |
-| `snd/ps2/snddrv` | 19 | 19 | 11 |
+| `snd/ps2/snddrv` | 19 | 19 | 15 |
 | `snd/ps2/smemcpy` | 0 | 0 | 0 |
 | `snd/cmn/ssysserv` | 1 | 1 | 1 |
 | `_Unknown/tu_0022DA10` | 3 | 3 | 2 |
@@ -266,7 +266,7 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `snd/mix/sfclip` | 3 | 3 | 3 |
 | `_Unknown/tu_00233300` | 3 | 3 | 2 |
 | `_Unknown/tu_00233918` | 1 | 1 | 1 |
-| `_Unknown/tu_00233BE8` | 11 | 11 | 8 |
+| `_Unknown/tu_00233BE8` | 11 | 11 | 10 |
 | `realcore/std/cmn/ustrcore` | 8 | 8 | 8 |
 | `realcore/std/cmn/ustrspf` | 7 | 7 | 6 |
 | `realcore/std/cmn/locale` | 5 | 5 | 5 |
@@ -311,7 +311,7 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `lib/spch/spchpick` | 29 | 29 | 27 |
 | `lib/spch/spchrule` | 5 | 5 | 5 |
 | `lib/spch/spchinit` | 10 | 10 | 10 |
-| `lib/spch/spchbank` | 9 | 9 | 7 |
+| `lib/spch/spchbank` | 9 | 9 | 8 |
 | `lib/spch/spchrand` | 6 | 6 | 6 |
 | `lib/spch/spchrslv` | 3 | 3 | 3 |
 | `lib/spch/spchsamp` | 2 | 2 | 2 |
@@ -811,32 +811,25 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `world/coursedata` | `getSphereTreeInfo__11cCourseDataG11tInstanceId` | 91.7% |
 | `snd/cmn/sserver` | `SNDSYSI_timerservice` | 91.0% |
 | `snd/cmn/smemman` | `SNDMEMI_allocz` | 97.4% |
-| `snd/cmn/sbadd` | `SNDbankadd` | 96.8% |
 | `snd/cmn/sst` | `SNDSTRMI_framescallback` | 93.3% |
 | `snd/cmn/sst` | `SNDSTRMI_parsechunk` | 99.1% |
 | `snd/cmn/sst` | `SNDSTRMI_create` | 94.5% |
 | `snd/cmn/sst` | `SNDSTRMI_parsedata` | 97.4% |
-| `_Unknown/tu_00227878` | `SNDGRAPH_play` | 95.2% |
-| `_Unknown/tu_00227878` | `SNDGRAPH_destroy` | 95.9% |
 | `_Unknown/tu_00228D18` | `SNDVOICEI_alloc` | 95.3% |
 | `_Unknown/tu_00228D18` | `SNDBANKI_playtimbre` | 87.2% |
 | `_Unknown/tu_00228D18` | `SNDI_patchtohdr` | 95.3% |
 | `_Unknown/tu_00228D18` | `SNDI_buildazimuthgains` | 91.8% |
-| `snd/cmn/srandom` | `SNDPLATFORM_outputcaps` | 94.5% |
+| `snd/cmn/srandom` | `SNDPLATFORM_outputcaps` | 99.2% |
 | `_Unknown/tu_0022B020` | `SNDDRV_thread` | 97.4% |
 | `_Unknown/tu_0022B020` | `SNDPLATFORM_init` | 63.4% |
-| `_Unknown/tu_0022B020` | `iSNDserve` | 79.6% |
+| `_Unknown/tu_0022B020` | `iSNDserve` | 97.2% |
 | `_Unknown/tu_0022B020` | `SNDPLATFORM_setpitch` | 96.5% |
 | `_Unknown/tu_0022B020` | `SNDPLATFORM_timemult` | 93.8% |
 | `_Unknown/tu_0022B020` | `SNDPLATFORM_setclip` | 95.6% |
 | `_Unknown/tu_0022B020` | `SNDPLATFORM_lowpass` | 96.6% |
 | `_Unknown/tu_0022B020` | `SNDPLATFORM_highpass` | 95.6% |
-| `snd/ps2/snddrv` | `SNDDRV_selectfx` | 95.3% |
 | `snd/ps2/snddrv` | `SNDPLATFORM_set3dpos` | 82.1% |
 | `snd/ps2/snddrv` | `SNDPLATFORM_playtimbre` | 92.2% |
-| `snd/ps2/snddrv` | `SNDDRV_startnexttransfer` | 90.0% |
-| `snd/ps2/snddrv` | `SNDDRV_queuedownload` | 94.4% |
-| `snd/ps2/snddrv` | `SNDDRV_queuelongtransfer` | 96.0% |
 | `snd/ps2/snddrv` | `SNDPLATFORM_memalloc` | 67.1% |
 | `snd/ps2/snddrv` | `SNDPLATFORM_memfree` | 95.6% |
 | `_Unknown/tu_0022DA10` | `SNDI_validrendermode` | 91.5% |
@@ -852,8 +845,6 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `_Unknown/tu_00231850` | `MUT_decodeframe` | 92.6% |
 | `_Unknown/tu_00233300` | `SFILTER_rsf` | 98.3% |
 | `_Unknown/tu_00233BE8` | `MIXI_combfilter` | 88.1% |
-| `_Unknown/tu_00233BE8` | `SNDDRV_getmastervoice` | 96.2% |
-| `_Unknown/tu_00233BE8` | `SNDDRV_getsamplechan` | 96.3% |
 | `realcore/std/cmn/ustrspf` | `output_number` | 84.9% |
 | `realcore/system/ps2/inittmr` | `REAL__inittimer` | 84.9% |
 | `realcore/system/ps2/inittmr` | `tmrint` | 18.2% |
@@ -869,8 +860,8 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `mem/memclass` | `MEM_largestunused__Fv` | 96.8% |
 | `mem/memclass` | `MEMCLASS_largestunused__Fi` | 96.9% |
 | `mem/meminit` | `MEM_initall` | 93.0% |
-| `mem/memvalid` | `MEM_checkblock` | 85.6% |
-| `mem/memvalid` | `MEM_validateclass` | 80.5% |
+| `mem/memvalid` | `MEM_checkblock` | 93.3% |
+| `mem/memvalid` | `MEM_validateclass` | 94.2% |
 | `shape/cmn/locatshp` | `SHAPE_count` | 46.7% |
 | `realcore/file/cmn/stream` | `STREAM_create` | 99.9% |
 | `realcore/file/cmn/stream` | `STREAM_queuefile` | 97.0% |
@@ -885,7 +876,6 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `lib/spch/spchpick` | `iSPCH_SentenceGetChoices` | 90.3% |
 | `lib/spch/spchpick` | `iSPCH_ChooseSentence` | 85.9% |
 | `lib/spch/spchbank` | `SPCH_InitBankMem` | 91.4% |
-| `lib/spch/spchbank` | `SPCH_AddBank` | 95.3% |
 
 ## Hand-written assembly
 
@@ -6070,7 +6060,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `snd/cmn/smemman` | `SNDMEMI_init` | 64 | MATCH |
 | `snd/cmn/smemman` | `SNDMEMI_percentused` | 56 | MATCH |
 | `snd/cmn/smemman` | `SNDMEMI_constrain` | 48 | MATCH |
-| `snd/cmn/sbadd` | `SNDbankadd` | 376 | 96.8% |
+| `snd/cmn/sbadd` | `SNDbankadd` | 376 | MATCH |
 | `snd/cmn/sbadd` | `SNDBANKI_userdatacallback` | 232 | MATCH |
 | `snd/cmn/sbremove` | `SNDbankremove` | 456 | MATCH |
 | `snd/cmn/sbvalid` | `SNDBANKI_valid` | 80 | MATCH |
@@ -6112,7 +6102,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `snd/cmn/sstpmult` | `SNDSTRM_pitchmult` | 96 | MATCH |
 | `snd/cmn/sstsetgl` | `SNDSTRM_setgreedylevel` | 88 | MATCH |
 | `_Unknown/tu_00227878` | `SNDGRAPH_queuenext` | 664 | MATCH |
-| `_Unknown/tu_00227878` | `SNDGRAPH_play` | 664 | 95.2% |
+| `_Unknown/tu_00227878` | `SNDGRAPH_play` | 664 | MATCH |
 | `_Unknown/tu_00227878` | `SNDGRAPH_gotokey` | 344 | MATCH |
 | `_Unknown/tu_00227878` | `SNDGRAPH_overhead` | 48 | MATCH |
 | `_Unknown/tu_00227878` | `SNDGRAPH_setleadtime` | 80 | MATCH |
@@ -6120,7 +6110,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `_Unknown/tu_00227878` | `SNDGRAPH_getstream` | 80 | MATCH |
 | `_Unknown/tu_00227878` | `SNDGRAPH_setkey` | 80 | MATCH |
 | `_Unknown/tu_00227878` | `SNDGRAPH_jump` | 136 | MATCH |
-| `_Unknown/tu_00227878` | `SNDGRAPH_destroy` | 208 | 95.9% |
+| `_Unknown/tu_00227878` | `SNDGRAPH_destroy` | 208 | MATCH |
 | `_Unknown/tu_00227878` | `SNDGRAPH_destroyall` | 56 | MATCH |
 | `_Unknown/tu_00227878` | `SNDGRAPH_getgraph` | 40 | MATCH |
 | `_Unknown/tu_00227878` | `SNDGRAPH_ispieceover` | 80 | MATCH |
@@ -6160,12 +6150,12 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `snd/cmn/srandom` | `SNDpitchbend` | 232 | MATCH |
 | `snd/cmn/srandom` | `SNDI_pitchbend` | 184 | MATCH |
 | `snd/cmn/srandom` | `SNDI_mixervoicedone` | 16 | MATCH |
-| `snd/cmn/srandom` | `SNDPLATFORM_outputcaps` | 288 | 94.5% |
+| `snd/cmn/srandom` | `SNDPLATFORM_outputcaps` | 288 | 99.2% |
 | `snd/cmn/srandom` | `SNDPLATFORM_outputset` | 352 | MATCH |
 | `_Unknown/tu_0022B020` | `SNDDRV_sifcmdhandler` | 64 | MATCH |
 | `_Unknown/tu_0022B020` | `SNDDRV_thread` | 328 | 97.4% |
 | `_Unknown/tu_0022B020` | `SNDPLATFORM_init` | 1848 | 63.4% |
-| `_Unknown/tu_0022B020` | `iSNDserve` | 464 | 79.6% |
+| `_Unknown/tu_0022B020` | `iSNDserve` | 464 | 97.2% |
 | `_Unknown/tu_0022B020` | `SNDPLATFORM_stop` | 280 | MATCH |
 | `_Unknown/tu_0022B020` | `SNDPLATFORM_setpitch` | 368 | 96.5% |
 | `_Unknown/tu_0022B020` | `SNDPLATFORM_setfxlevel` | 344 | MATCH |
@@ -6185,7 +6175,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `_Unknown/tu_0022B020` | `SNDDRV_strcat` | 104 | MATCH |
 | `snd/ps2/snddrv` | `SNDDRV_reverbmode` | 224 | MATCH |
 | `snd/ps2/snddrv` | `SNDDRV_initfx` | 216 | MATCH |
-| `snd/ps2/snddrv` | `SNDDRV_selectfx` | 104 | 95.3% |
+| `snd/ps2/snddrv` | `SNDDRV_selectfx` | 104 | MATCH |
 | `snd/ps2/snddrv` | `SNDDRV_setfxbuslevel` | 16 | MATCH |
 | `snd/ps2/snddrv` | `SNDDRV_mirrorgains` | 344 | MATCH |
 | `snd/ps2/snddrv` | `SNDPLATFORM_set3dpos` | 544 | 82.1% |
@@ -6193,9 +6183,9 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `snd/ps2/snddrv` | `SNDPLATFORM_playtimbre` | 776 | 92.2% |
 | `snd/ps2/snddrv` | `SNDPLATFORM_download` | 32 | MATCH |
 | `snd/ps2/snddrv` | `SNDPLATFORM_downloadcomplete` | 32 | MATCH |
-| `snd/ps2/snddrv` | `SNDDRV_startnexttransfer` | 352 | 90.0% |
-| `snd/ps2/snddrv` | `SNDDRV_queuedownload` | 248 | 94.4% |
-| `snd/ps2/snddrv` | `SNDDRV_queuelongtransfer` | 384 | 96.0% |
+| `snd/ps2/snddrv` | `SNDDRV_startnexttransfer` | 352 | MATCH |
+| `snd/ps2/snddrv` | `SNDDRV_queuedownload` | 248 | MATCH |
+| `snd/ps2/snddrv` | `SNDDRV_queuelongtransfer` | 384 | MATCH |
 | `snd/ps2/snddrv` | `SNDDRV_transferdone` | 80 | MATCH |
 | `snd/ps2/snddrv` | `SNDDRV_kicktransfers` | 136 | MATCH |
 | `snd/ps2/snddrv` | `SNDDRV_transferspace` | 32 | MATCH |
@@ -6317,8 +6307,8 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `_Unknown/tu_00233BE8` | `func_00233F80` | 8 | MATCH |
 | `_Unknown/tu_00233BE8` | `SNDPLATFORM_startvoices` | 472 | MATCH |
 | `_Unknown/tu_00233BE8` | `func_00234160` | 8 | MATCH |
-| `_Unknown/tu_00233BE8` | `SNDDRV_getmastervoice` | 48 | 96.2% |
-| `_Unknown/tu_00233BE8` | `SNDDRV_getsamplechan` | 120 | 96.3% |
+| `_Unknown/tu_00233BE8` | `SNDDRV_getmastervoice` | 48 | MATCH |
+| `_Unknown/tu_00233BE8` | `SNDDRV_getsamplechan` | 120 | MATCH |
 | `_Unknown/tu_00233BE8` | `func_00234210` | 8 | MATCH |
 | `_Unknown/tu_00233BE8` | `SNDPKTPLAYI_voicetopackethandle` | 120 | MATCH |
 | `realcore/std/cmn/ustrcore` | `USTR_length` | 56 | MATCH |
@@ -6494,8 +6484,8 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `mem/memstd` | `MEM_name` | 72 | MATCH |
 | `mem/memstd` | `MEM_blocktype` | 8 | MATCH |
 | `mem/memstd` | `MEM_tailsize` | 32 | MATCH |
-| `mem/memvalid` | `MEM_checkblock` | 352 | 85.6% |
-| `mem/memvalid` | `MEM_validateclass` | 544 | 80.5% |
+| `mem/memvalid` | `MEM_checkblock` | 352 | 93.3% |
+| `mem/memvalid` | `MEM_validateclass` | 544 | 94.2% |
 | `mem/memvalid` | `MEM_validate` | 112 | MATCH |
 | `realcore/system/cmn/blkfill` | `MEM_fillbyte` | 40 | MATCH |
 | `realcore/system/cmn/blkfill` | `MEM_fillshort` | 24 | MATCH |
@@ -6674,7 +6664,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `lib/spch/spchbank` | `iSPCHBank_AddToQueue` | 136 | MATCH |
 | `lib/spch/spchbank` | `iSPCHBank_GetSampleTimeInQueue` | 176 | MATCH |
 | `lib/spch/spchbank` | `iSPCH_SetCycleBits` | 192 | MATCH |
-| `lib/spch/spchbank` | `SPCH_AddBank` | 256 | 95.3% |
+| `lib/spch/spchbank` | `SPCH_AddBank` | 256 | MATCH |
 | `lib/spch/spchrand` | `iSPCH_EACrandom` | 240 | MATCH |
 | `lib/spch/spchrand` | `iSPCH_SeedRandom` | 112 | MATCH |
 | `lib/spch/spchrand` | `iSPCH_FindRecentRand` | 168 | MATCH |

@@ -105,45 +105,44 @@ extern "C" void SNDI_mixervoicedone(int voice)
 
 INCLUDE_ASM("snd/cmn/srandom", SNDPLATFORM_outputcaps);
 #ifdef SKIP_ASM
-// 94.5%: same logic, checked against the assembly; register choice and instruction order differ
+// 99.2%: three constants get other registers. The stores are in the order that comes closest (found by search).
 // Fills in what the PS2 can do and the default settings.
 extern "C" int SNDPLATFORM_outputcaps(void)
 {
     unsigned char* g = reinterpret_cast<unsigned char*>(&sndgs);
     SNDPLATSETTINGS* s = platsettings();
-
-    s->minrate = 24000;
     s->minchannels = 1;
-    s->maxrate = 48000;
-    s->maxchannels = 2;
     s->maxswvoices = 32;
-    s->maxhwvoices = 48;
-    g[0x9] = 0;
+    s->minrate = 24000;
     g[0xA] = 4;
+    s->maxrate = 48000;
+    g[0x9] = 0;
     g[0xB] = 40;
+    s->maxhwvoices = 48;
+    s->maxchannels = 2;
     g[0xC] = 36;
     g[0xD] = 72;
     g[0xE] = 68;
-    s->outputrate = 48000;
-    s->outputchannels = 2;
-    s->swvoices = 8;
     s->hwvoices = 48;
-    s->Unknown27 = 0;
-    s->loadmodules = 1;
-    s->Unknown2D = 0;
+    s->swvoices = 8;
     s->numoutputs = 2;
-    s->outputflags[0] = 40;
     s->outputflags[1] = 36;
-    s->modulepath = reinterpret_cast<const char*>(kDefaultModulePath[0]);
-    *reinterpret_cast<unsigned short*>(g + 0x38) = 0;
+    *reinterpret_cast<unsigned short*>(g + 0x4A) = 0xE000;
+    s->loadmodules = 1;
+    s->outputchannels = 2;
     *reinterpret_cast<unsigned short*>(g + 0x3C) = 0x4000;
+    s->outputrate = 48000;
+    s->Unknown2D = 0;
+    s->Unknown27 = 0;
+    s->outputflags[0] = 40;
+    *reinterpret_cast<unsigned short*>(g + 0x38) = 0;
     *reinterpret_cast<unsigned short*>(g + 0x3E) = 0xC000;
-    *reinterpret_cast<unsigned short*>(g + 0x40) = 0;
     *reinterpret_cast<unsigned short*>(g + 0x42) = 0x8000;
     *reinterpret_cast<unsigned short*>(g + 0x44) = 0x2000;
-    *reinterpret_cast<unsigned short*>(g + 0x46) = 0xE000;
+    s->modulepath = reinterpret_cast<const char*>(kDefaultModulePath[0]);
+    *reinterpret_cast<unsigned short*>(g + 0x40) = 0;
     *reinterpret_cast<unsigned short*>(g + 0x48) = 0xA000;
-    *reinterpret_cast<unsigned short*>(g + 0x4A) = 0xE000;
+    *reinterpret_cast<unsigned short*>(g + 0x46) = 0xE000;
     return 0;
 }
 #endif
