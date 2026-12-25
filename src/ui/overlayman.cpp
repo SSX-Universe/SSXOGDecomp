@@ -1554,6 +1554,111 @@ void cResultsOverlay::func_001B7188()
 #endif
 
 INCLUDE_ASM("ui/overlayman", func_001B7190__15cResultsOverlay);
+#ifdef SKIP_ASM
+// 72.9%: registers; retail keeps two comparisons whose results are unused, and stores the colour again where ours does not
+extern "C" void func_00130720(void*);
+// Draws a results screen: the title, the column headings, the table and the prompts at the bottom right.
+void cResultsOverlay::func_001B7190()
+{
+    cFont* title = D_002852F8.getGame()->TitleFont;
+    cFont* menu = D_002852F8.getGame()->MenuFont;
+    D_0028AD30.setColour(1.0f, 1.0f, 1.0f, 1.0f);
+    menu->textf(1.2f, 110.0f, 85.0f, D_0028F670);
+
+    unsigned short* headings = reinterpret_cast<unsigned short*>(D_0028F270);
+    for (int i = 0; i < Unknown08; i++) {
+        const unsigned short* heading = headings + i * 0x40;
+        if (heading) {
+            float x;
+            switch (D_0028B160[i]) {
+            case 0:
+                x = D_0028B248[i];
+                break;
+            case 1:
+                x = (D_0028B248[i + 1] + D_0028B248[i] - menu->textExtent(heading, 0, 1.0f)) * 0.5f;
+                break;
+            case 2:
+                x = D_0028B248[i + 1] - menu->textExtent(heading, 0, 1.0f);
+                break;
+            default:
+                x = D_0028B248[i];
+                break;
+            }
+            int colour = D_0028B1A0[i];
+            D_0028AD30.setColour(1.0f, 1.0f, 1.0f, 1.0f);
+            if (colour == 0) {
+                D_0028AD30.setColour(1.0f, 1.0f, 0.8235294f, 0.0f);
+            } else if (colour == 1) {
+                D_0028AD30.setColour(1.0f, 1.0f, 0.3f, 0.3f);
+            }
+            menu->func_001A1368(x, D_002C5218, heading);
+        }
+    }
+
+    for (int row = 0; row < Unknown04; row++) {
+        for (int column = 0; column < Unknown08; column++) {
+            D_0028AD30.setColour(1.0f, 1.0f, 1.0f, 1.0f);
+            if (D_0028B1C0[row] != -1 || D_0028B1A0[column] != -1) {
+                int colour = D_0028B1A0[column];
+                if (colour < D_0028B1C0[row]) {
+                    colour = D_0028B1C0[row];
+                }
+                if (colour == 0) {
+                    D_0028AD30.setColour(1.0f, 1.0f, 0.8235294f, 0.0f);
+                } else if (colour == 1) {
+                    D_0028AD30.setColour(1.0f, 1.0f, 0.5f, 0.0f);
+                }
+            }
+            const unsigned short* cell =
+                reinterpret_cast<unsigned short*>(D_0028B270) + column * 0x400 + row * 0x40;
+            if (cell) {
+                cFont* font = D_0028B180[column] ? menu : title;
+                float x;
+                switch (D_0028B160[column]) {
+                case 0:
+                    x = D_0028B248[column];
+                    break;
+                case 1:
+                    x = (D_0028B248[column + 1] + D_0028B248[column] - font->textExtent(cell, 0, 1.0f)) * 0.5f;
+                    break;
+                case 2:
+                    x = D_0028B248[column + 1] - font->textExtent(cell, 0, 1.0f);
+                    break;
+                default:
+                    x = D_0028B248[column];
+                    break;
+                }
+                font->func_001A1368(x, D_0028B200[row], cell);
+            }
+        }
+    }
+
+    if (NumPrompts > 0) {
+        int widest = 0;
+        for (int i = 0; i < NumPrompts; i++) {
+            int width = menu->textExtent(Prompts[i].Text, 0, 1.0f);
+            if (widest < width) {
+                widest = width;
+            }
+        }
+        float x = 615.0f - widest;
+        float y = 450.0f;
+        float line = menu->MaxCharHeight + 4.0f;
+        for (int i = NumPrompts - 1; i >= 0; i--) {
+            D_0028AD30.setColour(1.0f, 1.0f, 1.0f, 1.0f);
+            if (i == Selected) {
+                D_0028AD30.setColour(1.0f, 1.0f, 0.8235294f, 0.0f);
+            }
+            menu->func_001A1368(x, y, Prompts[i].Text);
+            y -= line;
+        }
+    }
+    void* extra = *reinterpret_cast<void**>(reinterpret_cast<char*>(D_002852F8.getGame()) + 0x2C);
+    if (extra) {
+        func_00130720(extra);
+    }
+}
+#endif
 
 INCLUDE_ASM("ui/overlayman", __17cPauseMenuOverlayi);
 #ifdef SKIP_ASM
@@ -3581,6 +3686,116 @@ cUnlockedOverlay::cUnlockedOverlay()
 #endif
 
 INCLUDE_ASM("ui/overlayman", func_001B7180__16cUnlockedOverlayi);
+#ifdef SKIP_ASM
+// 74.2%: retail works out each column offset again at every line (ours keeps it); registers
+struct tAIUnknown27E9A8Entry { // descriptive name
+    int Unknown00;
+    int Unknown04;
+    int Unknown08;
+};
+extern tAIUnknown27E9A8Entry D_0027E9A8[];
+extern int D_002C4694; // how many of D_0027E9A8 there are
+// Lays out the unlocked screen: a column for each player who unlocked something, listing how many of each kind.
+void cUnlockedOverlay::func_001B7180(int arg)
+{
+    func_001AB4F8();
+    FIELD(int, 0x48) = 0;
+    Selected = 0;
+    NumPrompts = 0;
+    Prompts[0].Text = text(0x70);
+    Prompts[0].Type = 0;
+    for (int i = 15; i >= 0; i--) {
+        D_0028B1C0[i] = -1;
+    }
+    char** names = &FIELD(char*, 0x4C);
+    char** details = &FIELD(char*, 0x5C);
+    for (int i = 7; i >= 0; i--) {
+        D_0028B1A0[i] = -1;
+    }
+    func_0019A830(D_0028F670, D_002C50D0);
+    FIELD(int, 0x44) = D_0027A598.func_00152EC8();
+
+    int counts[4][11];
+    int used[4];
+    for (int i = 0; i < 4; i++) {
+        used[i] = 0;
+        names[i] = 0;
+        details[i] = 0;
+        for (int j = 10; j >= 0; j--) {
+            counts[i][j] = 0;
+        }
+    }
+    for (int i = 0; i < D_002C4694; i++) {
+        int player = D_0027E9A8[i].Unknown00;
+        int kind = D_0027E9A8[i].Unknown04;
+        if (player <= -1) {
+            player = 0;
+        }
+        if (kind == 10) {
+            counts[player][10] = D_0027E9A8[i].Unknown08;
+        } else {
+            counts[player][kind]++;
+        }
+        used[player] = 1;
+    }
+
+    cResultsOverlay::Unknown08 = 0;
+    cResultsOverlay::Unknown04 = 0;
+    // The order the kinds are listed in; a line is left empty after the first two.
+    int columns = 0;
+    int column = 0;
+    int line = 0;
+    unsigned short* lines = reinterpret_cast<unsigned short*>(D_0028B270);
+#define LIST(kind)                                                                                     \
+    if (counts[i][kind] > 1) {                                                                         \
+        func_0019A8A8(lines + column * 0x400 + line * 0x40, D_0028AEC0[kind], counts[i][kind]);        \
+        line++;                                                                                        \
+    } else if (counts[i][kind] > 0) {                                                                  \
+        func_0019A8A8(lines + column * 0x400 + line * 0x40, D_0028AEF0[kind], counts[i][kind]);        \
+        line++;                                                                                        \
+    }
+    for (int i = 0; i < 4; i++) {
+        if (used[i]) {
+            columns++;
+            LIST(5)
+            LIST(4)
+            line++;
+            LIST(3)
+            LIST(2)
+            LIST(1)
+            LIST(0)
+            LIST(9)
+            LIST(10)
+            cResultsOverlay::Unknown08++;
+            names[column] = D_0027A598.func_00155370(i);
+            if (counts[i][5] > 0 || counts[i][4] > 0) {
+                details[column] =
+                    *reinterpret_cast<char**>(D_0027C380 + D_0027A598.func_00154C60(i) * 0x3C + 4);
+            }
+            if (cResultsOverlay::Unknown04 < line) {
+                cResultsOverlay::Unknown04 = line;
+            }
+            column++;
+            line = 0;
+        }
+    }
+#undef LIST
+
+    if (columns > 1) {
+        FIELD(int, 0x48) = 1;
+        D_0028B248[0] = 60.0f;
+    } else {
+        D_0028B248[0] = 180.0f;
+    }
+    func_001AB478(145.0f);
+    func_001B6EA0(0, 0);
+    func_001B6EB8(0, 280.0f);
+    func_001B6EB8(1, 280.0f);
+    func_001B6EA0(1, 0);
+    D_0028B180[1] = 1;
+    D_0028B180[0] = 1;
+}
+#endif
 
 INCLUDE_ASM("ui/overlayman", func_001B7198__16cUnlockedOverlay);
 #ifdef SKIP_ASM
@@ -3842,13 +4057,6 @@ INCLUDE_ASM("ui/overlayman", func_001B7188__21cHiScoreRecordOverlay);
 #ifdef SKIP_ASM
 // 82%: the same calls (retail keeps two calls of func_001A32B0 apart where ours merges them); loop layout.
 #define LETTER(row, column) D_0028AF30[(row) * 14 + (column)] // 3 rows of 14; 0x65 ends the name
-struct tAIUnknown27E9A8Entry { // descriptive name
-    int Unknown00;
-    int Unknown04;
-    int Unknown08;
-};
-extern tAIUnknown27E9A8Entry D_0027E9A8[];
-extern int D_002C4694; // how many of D_0027E9A8 there are
 void cHiScoreRecordOverlay::func_001B7188()
 {
     cResultsOverlay::func_001B7188();
