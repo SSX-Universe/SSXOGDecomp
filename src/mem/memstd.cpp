@@ -70,3 +70,7 @@ extern "C" int MEM_tailsize(int type)
     return memclass[type & 0xF]->infosize;
 }
 #endif
+
+#ifdef SKIP_ASM
+void* gDefaultHeap = 0;
+#endif

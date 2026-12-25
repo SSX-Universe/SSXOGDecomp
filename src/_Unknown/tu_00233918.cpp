@@ -79,3 +79,8 @@ extern "C" void func_00233918(int rate, const void* params)
     func_0022F9C8();
 }
 #endif
+
+#ifdef SKIP_ASM
+// The delay lines of the effect stages; as many as fit before D_002A3348.
+SNDFXDELAY D_002A31B8[11] = { { 0 } };
+#endif

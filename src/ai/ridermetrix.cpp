@@ -1545,3 +1545,7 @@ const char* D_00278FD0[54] = {
     "Tail WAG ", "Combo Grab ",
 };
 #endif
+
+#ifdef SKIP_ASM
+float D_002C4308[1] = { -0.0f };
+#endif

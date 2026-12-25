@@ -660,3 +660,7 @@ char gDiscDirectory[64] = { 0 };
 
 tDisc gDisc = { 0 };
 #endif
+
+#ifdef SKIP_ASM
+void (*D_002C4E9C)(tDiscFile* file, int sector, int sectors) = 0;
+#endif

@@ -228,3 +228,7 @@ extern "C" int BIG_sizeofheader(const void* data)
     return bigsize(data);
 }
 #endif
+
+#ifdef SKIP_ASM
+int gUnusedEntrySize = 0;
+#endif
