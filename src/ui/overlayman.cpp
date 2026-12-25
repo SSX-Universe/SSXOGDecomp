@@ -2088,7 +2088,7 @@ void cPauseMenuOverlay::func_001AC988(int index)
 
 INCLUDE_ASM("ui/overlayman", func_001ACB18__17cPauseMenuOverlay);
 #ifdef SKIP_ASM
-// 93%: retail makes the stack's address in $v0 and copies it to $s1.
+// 92.9%: checked against the assembly; retail makes the stack's address in $v0 and copies it to $s1
 void cPauseMenuOverlay::func_001ACB18()
 {
     tPauseStack* stack = reinterpret_cast<tPauseStack*>(Stack);
@@ -2114,6 +2114,7 @@ void cPauseMenuOverlay::func_001ACB18()
 
 INCLUDE_ASM("ui/overlayman", func_001ACC50__17cPauseMenuOverlay);
 #ifdef SKIP_ASM
+// 96.2%: checked against the assembly; registers
 void cPauseMenuOverlay::func_001ACC50()
 {
     int mode = D_0027B810[0x9E];
@@ -2155,7 +2156,8 @@ void cPauseMenuOverlay::func_001ACE08()
 
 INCLUDE_ASM("ui/overlayman", func_001ACE70__17cPauseMenuOverlay);
 #ifdef SKIP_ASM
-// 89.4%: retail shares one call of func_001A9E20 between case 3 and both ways of case 4; here they are separate.
+// 89.4%: checked against the assembly; retail shares one call of func_001A9E20 between case 3 and both ways of
+// case 4; here they are separate
 void cPauseMenuOverlay::func_001ACE70()
 {
     tPauseMenu* menu = &Menus[0];
@@ -2219,8 +2221,8 @@ static inline void setPauseOption(tPauseMenuItem& item, int type, const unsigned
 
 INCLUDE_ASM("ui/overlayman", func_001AD040__17cPauseMenuOverlay);
 #ifdef SKIP_ASM
-// 70.1%: 16 bytes shorter; retail keeps the lines' addresses and values in other registers (checked against the
-// assembly: same calls, values and stores)
+// 70.1%: checked against the assembly; 16 bytes shorter; retail keeps the lines' addresses and values in other
+// registers
 // Makes the second menu (the options): difficulty-like choice, the music's song and the fixed lines.
 void cPauseMenuOverlay::func_001AD040()
 {
@@ -2281,7 +2283,7 @@ void cPauseMenuOverlay::func_001AD040()
 
 INCLUDE_ASM("ui/overlayman", func_001AD3F0__17cPauseMenuOverlay);
 #ifdef SKIP_ASM
-// 65.3%: registers and the float constants' order
+// 65.3%: checked against the assembly; registers and the float constants' order
 // Draws the second menu's frame: its box, the bar and arrow behind the chosen line, and the sliders.
 void cPauseMenuOverlay::func_001AD3F0()
 {
@@ -2328,7 +2330,7 @@ void cPauseMenuOverlay::func_001AD3F0()
 
 INCLUDE_ASM("ui/overlayman", func_001AD7D0__17cPauseMenuOverlay);
 #ifdef SKIP_ASM
-// 84.3%: 4 bytes longer; the saved registers are given out differently (checked against the assembly)
+// 84.3%: checked against the assembly; 4 bytes longer; the saved registers are given out differently
 // Draws the pause screen's second menu: its title, then each line with its value, the chosen one highlighted.
 void cPauseMenuOverlay::func_001AD7D0()
 {
@@ -2368,7 +2370,7 @@ void cPauseMenuOverlay::func_001AD7D0()
 
 INCLUDE_ASM("ui/overlayman", func_001ADA48__17cPauseMenuOverlay);
 #ifdef SKIP_ASM
-// 95%: the same calls, offsets and constants; registers and branch layout.
+// 95.7%: checked against the assembly; registers and branch layout
 void cPauseMenuOverlay::func_001ADA48()
 {
     tPauseMenu* page = &Menus[1];
