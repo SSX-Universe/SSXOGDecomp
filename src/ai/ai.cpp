@@ -1229,8 +1229,6 @@ void cAI::endWatchReplay()
 
 INCLUDE_ASM("ai/ai", loadForRestart__15cEndRaceHandlerR3cAI);
 #ifdef SKIP_ASM
-// 92.2%: checked against the assembly; the behaviour is the same; retail keeps a constant 1 in s3; the two
-// assertions' loads are guessed from their offsets.
 void cEndRaceHandler::loadForRestart(cAI& ai)
 {
     gpBXAudio->BANK_UnLoad(5);
@@ -1242,7 +1240,7 @@ void cEndRaceHandler::loadForRestart(cAI& ai)
         ai.Boarders[i]->storeStance();
         if (riderSettings(ai.Boarders[i])->Pad >= 0) {
             ASSERT(ai.LoadingSlot);
-            ASSERT(ai.NumberOfPlayersAllocated);
+            ASSERT(ai.NumberOfPlayersAllocated == 1);
             ai.Boarders[i]->dropModel();
             tPartFlags flags;
             flags.func_001E9428();

@@ -486,8 +486,6 @@ void cUpdateAirAdjust::update(cBoarderSequence* state)
 
 INCLUDE_ASM("ai/boarderanim", update__13cUpdateSwitchP16cBoarderSequence);
 #ifdef SKIP_ASM
-// 92.3%: differing rows checked against the assembly; the call is made before the frame count is taken from the
-// clip.
 void cUpdateSwitch::update(cBoarderSequence* state)
 {
     float amount = state->Rider->Crouch.X;
@@ -497,8 +495,9 @@ void cUpdateSwitch::update(cBoarderSequence* state)
     advanceClipState(state, 1.0f);
     setStateClip(state, 1, 0x8B);
     state->Weights[1] = amount;
-    int count = static_cast<int>(state->Anims[1]->Unknown08->Count) - 1;
-    float frame = static_cast<float>(count) * getClipStateProgress(state);
+    int count = state->Anims[1]->Unknown08->Count;
+    float progress = getClipStateProgress(state);
+    float frame = static_cast<float>(count - 1) * progress;
     if (frame < 0.0f) {
         state->Frames[1] = 0.0f;
     } else {
