@@ -72,6 +72,7 @@ static inline void interpolate(float* sample)
 
 INCLUDE_ASM("_Unknown/tu_00231850", func_00231850);
 #ifdef SKIP_ASM
+// 90.5%: same calls as retail; how some values are loaded, stored or computed differs, and registers
 // Decodes one subframe's excitation, 108 samples or every other one of them. Voiced frames use the variable-length
 // code: symbols 4 and up are values, 2-3 a run of zeros, 0-1 an escape. Unvoiced frames use 2-bit codes.
 extern "C" void func_00231850(UTALKSTATE* state, int voiced, float* sample, int stride)
@@ -165,6 +166,7 @@ extern "C" void func_00231BC8(const float* ref, float* lpc)
 
 INCLUDE_ASM("_Unknown/tu_00231850", func_00231CE0);
 #ifdef SKIP_ASM
+// 95.4%: same calls as retail; how some values are loaded, stored or computed differs, and registers
 // Starts the decoder on new data: the bit reader, the voicing threshold, the fixed-gain table and a clear filter.
 extern "C" void func_00231CE0(const void* data, MUTDECODER* decoder)
 {
@@ -194,6 +196,7 @@ extern "C" void func_00231CE0(const void* data, MUTDECODER* decoder)
 
 INCLUDE_ASM("_Unknown/tu_00231850", func_00231EF8);
 #ifdef SKIP_ASM
+// 55.9%: retail inlines, unrolls or names some calls differently; registers and order differ too
 // Decodes one frame (432 samples) in 4 subframes.
 extern "C" void func_00231EF8(MUTDECODER* decoder, int flags)
 {

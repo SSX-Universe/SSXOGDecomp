@@ -12,6 +12,7 @@ static inline void constrain(unsigned int* addr, int* size)
 
 INCLUDE_ASM("snd/cmn/smemman", SNDMEMI_allocz);
 #ifdef SKIP_ASM
+// 38.5%: same calls as retail; how some values are loaded, stored or computed differs, and registers
 // Takes the lowest gap that is big enough, below the first allocation or between two, else the space above the last one.
 // The records are kept at the top of the heap, counting down. 0 when there is no room.
 extern "C" void* SNDMEMI_allocz(int size)

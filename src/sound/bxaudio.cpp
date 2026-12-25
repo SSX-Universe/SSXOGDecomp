@@ -13,10 +13,10 @@
 #include "sound/bxaudio.h"
 #include "util/debugmenu.h"
 
-// The sound library (unnamed here). By their use func_00228460 is Tricky's SNDmastervol and func_0022ABF0 its
+// The sound library (unnamed here). By their use SNDmastervol is Tricky's SNDmastervol and func_0022ABF0 its
 // SNDpitchbend.
 extern "C" {
-int func_00228460(signed char vol);
+int SNDmastervol(int vol);
 int func_0022ABF0(int handle, int bend);
 int func_00240E48(int value); // (unnamed)
 int func_0023E608(int value); // Tricky's SYNCTASK_run by its use
@@ -908,7 +908,7 @@ INCLUDE_ASM("sound/bxaudio", func_001FABC8__8cBXAudiof);
 void cBXAudio::func_001FABC8(float value)
 {
     Unknown8B6D8 = BXAUDIO_CLAMP(value, 0.0f, 1.0f);
-    func_00228460(static_cast<signed char>(Unknown8B6D8 * 127.0f));
+    SNDmastervol(static_cast<signed char>(Unknown8B6D8 * 127.0f));
 }
 #endif
 

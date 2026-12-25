@@ -11,6 +11,7 @@ int func_00230788(UNPACKFSTATE* state);
 
 INCLUDE_ASM("snd/mix/supf", func_00230678);
 #ifdef SKIP_ASM
+// 98.4%: registers and instruction order (behaviour_diff.py lists no difference)
 extern "C" void func_00230678(SFILTERNODE* node, UNPACKINITPARAMS* params)
 {
     UNPACKFSTATE* state = reinterpret_cast<UNPACKFSTATE*>(node);

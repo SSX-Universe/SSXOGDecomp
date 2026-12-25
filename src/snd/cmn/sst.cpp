@@ -198,6 +198,7 @@ extern "C" void SNDSTRMI_releasecallback(void* frames)
 
 INCLUDE_ASM("snd/cmn/sst", SNDSTRMI_framescallback);
 #ifdef SKIP_ASM
+// 93.3%: registers and instruction order (behaviour_diff.py lists no difference)
 // The packet player's callback for frames it has played: counts them off the requests, and removes those that are done.
 extern "C" void SNDSTRMI_framescallback(int chan, int frames)
 {
@@ -227,6 +228,7 @@ extern "C" void SNDSTRMI_framescallback(int chan, int frames)
 
 INCLUDE_ASM("snd/cmn/sst", SNDSTRMI_parseheader);
 #ifdef SKIP_ASM
+// 95.3%: registers and instruction order (behaviour_diff.py lists no difference)
 // Reads a request's header chunk: the format, the attributes and the length, and passes its user data on. The stream
 // restarts when the format or the attributes change; if it is playing, once it has run dry.
 extern "C" int SNDSTRMI_parseheader(int handle, void* chunk)
@@ -271,6 +273,7 @@ extern "C" int SNDSTRMI_parseheader(int handle, void* chunk)
 
 INCLUDE_ASM("snd/cmn/sst", SNDSTRMI_parsechunk);
 #ifdef SKIP_ASM
+// 89.9%: same calls as retail; how some values are loaded, stored or computed differs, and registers
 // Handles one chunk of a stream's file; 0 when it was a header.
 extern "C" int SNDSTRMI_parsechunk(int handle, void* chunk)
 {
@@ -297,6 +300,7 @@ extern "C" int SNDSTRMI_parsechunk(int handle, void* chunk)
 
 INCLUDE_ASM("snd/cmn/sst", SNDSTRMI_service);
 #ifdef SKIP_ASM
+// 94.0%: registers and instruction order (behaviour_diff.py lists no difference)
 // The streams' server: restarts those that waited for a new format, and feeds the chunks that have arrived to the
 // packet players that have room.
 extern "C" void SNDSTRMI_service(void)
@@ -349,6 +353,7 @@ extern "C" void SNDSTRMI_service(void)
 
 INCLUDE_ASM("snd/cmn/sst", SNDSTRMI_create);
 #ifdef SKIP_ASM
+// 65.7%: same calls as retail; how some values are loaded, stored or computed differs, and registers
 // Creates a stream in a buffer that holds the stream, its requests, the packet player and, unless it reads from a file
 // stream's tap, a file stream of its own. Returns its handle; negative when that fails.
 extern "C" int SNDSTRMI_create(SNDPLAYOPTS* opts, int requests, int packets, void* buffer, int size, int tap,
@@ -553,6 +558,7 @@ extern "C" void func_00226FF8(SNDSTREAMCHANNEL* stream, void* chunk)
 
 INCLUDE_ASM("snd/cmn/sst", SNDSTRMI_parsedata);
 #ifdef SKIP_ASM
+// 90.5%: registers and instruction order (behaviour_diff.py lists no difference)
 // Submits a data chunk to the packet player. The chunk has its length in frames, each channel's offset, then the
 // samples.
 extern "C" void SNDSTRMI_parsedata(SNDSTREAMCHANNEL* stream, void* chunk)
@@ -573,6 +579,7 @@ extern "C" void func_00227168(SNDSTREAMCHANNEL* stream, void* chunk)
 
 INCLUDE_ASM("snd/cmn/sst", SNDSTRMI_isheld);
 #ifdef SKIP_ASM
+// 81.3%: registers and instruction order (behaviour_diff.py lists no difference)
 // Whether the request being parsed has to wait: until its hold time is buffered, or the file stream has nothing to add.
 extern "C" int SNDSTRMI_isheld(SNDSTREAMCHANNEL* stream)
 {

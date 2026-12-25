@@ -16,6 +16,7 @@ struct CLIPSTATE {
 
 INCLUDE_ASM("snd/mix/sfclip", func_002330E0);
 #ifdef SKIP_ASM
+// 42.4%: same calls as retail; how some values are loaded, stored or computed differs, and registers
 // Clamps the samples of the filter below and scales them back up, four at a time.
 extern "C" int func_002330E0(SFILTERNODE* node, int frames, short* temp, short* out, int offset)
 {
@@ -59,6 +60,7 @@ extern "C" void func_00233260(SFILTERNODE* node)
 
 INCLUDE_ASM("snd/mix/sfclip", func_00233270);
 #ifdef SKIP_ASM
+// 90.4%: same calls as retail; how some values are loaded, stored or computed differs, and registers
 extern "C" void func_00233270(SFILTERNODE* node, int level)
 {
     CLIPSTATE* state = reinterpret_cast<CLIPSTATE*>(node);

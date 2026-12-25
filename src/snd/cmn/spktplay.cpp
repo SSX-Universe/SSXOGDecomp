@@ -49,6 +49,7 @@ int SNDPKTPLAYI_overhead(int packets);
 
 INCLUDE_ASM("snd/cmn/spktplay", SNDBANKI_getppatch);
 #ifdef SKIP_ASM
+// 45.7%: registers and instruction order (behaviour_diff.py lists no difference)
 extern "C" void* SNDBANKI_getppatch(BANKVER5* header, int patch)
 {
     if (patch < header->numpatches && header->patch[patch] != 0) {
@@ -60,6 +61,7 @@ extern "C" void* SNDBANKI_getppatch(BANKVER5* header, int patch)
 
 INCLUDE_ASM("snd/cmn/spktplay", SNDPKTPLAY_start);
 #ifdef SKIP_ASM
+// 78.0%: retail inlines, unrolls or names some calls differently; registers and order differ too
 // Sets a voice up for the player's packets and starts it, trying each render mode until one plays.
 // Returns the sound's handle, or a negative error.
 extern "C" int SNDPKTPLAY_start(int channel, SNDSAMPLEFORMAT* format, SNDSAMPLEATTR* attr, SNDPLAYOPTS* options)
@@ -155,6 +157,7 @@ extern "C" int SNDPKTPLAY_start(int channel, SNDSAMPLEFORMAT* format, SNDSAMPLEA
 
 INCLUDE_ASM("snd/cmn/spktplay", SNDPKTPLAY_submit);
 #ifdef SKIP_ASM
+// 71.2%: same calls as retail; how some values are loaded, stored or computed differs, and registers
 // Queues a packet. Returns its handle, or -13 when the queue is full.
 extern "C" int SNDPKTPLAY_submit(int chan, SNDPACKET* packet)
 {
@@ -192,6 +195,7 @@ extern "C" int SNDPKTPLAY_submit(int chan, SNDPACKET* packet)
 
 INCLUDE_ASM("snd/cmn/spktplay", SNDPKTPLAYI_get);
 #ifdef SKIP_ASM
+// 85.6%: same calls as retail; how some values are loaded, stored or computed differs, and registers
 // Gives the platform channel its next packet's samples and length, 0 when nothing is queued. The master channel also
 // releases the packet it has finished with.
 extern "C" void* SNDPKTPLAYI_get(int chan, int platchan, int* numframes)
@@ -241,6 +245,7 @@ extern "C" void* SNDPKTPLAYI_get(int chan, int platchan, int* numframes)
 
 INCLUDE_ASM("snd/cmn/spktplay", SNDPKTPLAY_overhead);
 #ifdef SKIP_ASM
+// 61.2%: retail inlines, unrolls or names some calls differently; registers and order differ too
 extern "C" int SNDPKTPLAY_overhead(int packets)
 {
     return SNDPKTPLAYI_overhead(packets) + func_00233F78();
@@ -249,6 +254,7 @@ extern "C" int SNDPKTPLAY_overhead(int packets)
 
 INCLUDE_ASM("snd/cmn/spktplay", SNDPKTPLAY_create);
 #ifdef SKIP_ASM
+// 64.6%: same calls as retail; how some values are loaded, stored or computed differs, and registers
 // Sets a packet player up in the caller's memory: the platform's part, then this one and its queue.
 extern "C" int SNDPKTPLAY_create(void (*preleasefunc)(void* frames), void (*pframesfunc)(int chan, int frames),
                                  void* mem, int memsize)
@@ -325,6 +331,7 @@ extern "C" int SNDPKTPLAY_purge(int chan, int first, int last)
 
 INCLUDE_ASM("snd/cmn/spktplay", SNDPKTPLAY_submitspace);
 #ifdef SKIP_ASM
+// 79.2%: same calls as retail; how some values are loaded, stored or computed differs, and registers
 // How many more packets can be submitted.
 extern "C" int SNDPKTPLAY_submitspace(int chan)
 {
@@ -371,6 +378,7 @@ extern "C" int SNDPKTPLAY_hardwareframesoutstanding(int chan)
 
 INCLUDE_ASM("snd/cmn/spktplay", SNDPKTPLAYI_freeframes);
 #ifdef SKIP_ASM
+// 85.0%: same calls as retail; how some values are loaded, stored or computed differs, and registers
 // The platform played frames: counted, and passed to pframesfunc, for the master channel only.
 extern "C" void SNDPKTPLAYI_freeframes(int chan, int platchan, int frames)
 {

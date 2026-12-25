@@ -37,8 +37,8 @@ float func_00166208(float y, float x);
 void func_001662B8(float* angle);
 t3Vector func_00166368(float* angles);
 float func_00218328(float angle);
-extern "C" int func_00228A10(int handle);
-extern "C" void func_00228528(int handle, int volume, int flags);
+extern "C" int SNDover(int handle);
+extern "C" int SNDautovol(int handle, int volume, int flags);
 extern "C" float fmodf(float x, float y);
 #endif
 
@@ -383,8 +383,8 @@ void tFE3DModule::func_00168070(int event)
 {
     if (static_cast<unsigned int>(event) < 4 || event == 0x10 || event == 0x11) {
         int handle = Unknown360;
-        if (handle != -1 && !func_00228A10(handle)) {
-            func_00228528(Unknown360, 0x64, -1);
+        if (handle != -1 && !SNDover(handle)) {
+            SNDautovol(Unknown360, 0x64, -1);
             Unknown360 = -1;
         } else {
             D_002C56E8->SFX_Play2D(0, event);

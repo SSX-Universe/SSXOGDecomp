@@ -6,6 +6,7 @@
 
 INCLUDE_ASM("snd/mix/smixptch", MIX_setpitch);
 #ifdef SKIP_ASM
+// 57.4%: registers and instruction order (behaviour_diff.py lists no difference)
 // Sets a voice's pitch (0x40000 at most), creating its resampler on first use.
 extern "C" void MIX_setpitch(int voice, int pitch)
 {

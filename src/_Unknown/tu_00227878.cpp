@@ -63,7 +63,7 @@ struct SNDGRAPH {
 
 extern SNDGRAPH* D_0029A7E8[8];
 extern "C" {
-int func_00229740(const void* src, int size); // reads size bytes, the low one first
+int SNDI_getb(const void* src, int size); // reads size bytes, the low one first
 int func_0022E9E0(int stream, int holdtime, const char* name, int offset);
 void func_00227878(int index);
 void func_00228378(void);
@@ -144,7 +144,7 @@ extern "C" void func_00227878(int index)
             }
         }
     }
-    request = SNDSTRM_queuefile(graph->stream, 100, graph->name, func_00229740(&graph->offsets[graph->current], 4));
+    request = SNDSTRM_queuefile(graph->stream, 100, graph->name, SNDI_getb(&graph->offsets[graph->current], 4));
     graph->request = request;
     if (request >= 0) {
         graph->requests[graph->nextrequest].request = request;
@@ -161,6 +161,7 @@ extern "C" void func_00227878(int index)
 
 INCLUDE_ASM("_Unknown/tu_00227878", func_00227B10);
 #ifdef SKIP_ASM
+// 72.7%: retail inlines, unrolls or names some calls differently; registers and order differ too
 // Creates a graph player in a buffer, which also holds its stream, and queues the start node.
 extern "C" int func_00227B10(SNDGRAPHHEADER* header, const char* name, int leadtime, SNDPLAYOPTS* opts, int requests,
                              int packets, void* buffer, int size)
@@ -210,7 +211,7 @@ extern "C" int func_00227B10(SNDGRAPHHEADER* header, const char* name, int leadt
         return graph->stream;
     }
     graph->request =
-        SNDSTRM_queuefile(graph->stream, 100, name, func_00229740(&graph->offsets[graph->current], 4));
+        SNDSTRM_queuefile(graph->stream, 100, name, SNDI_getb(&graph->offsets[graph->current], 4));
     graph->requests[0].request = graph->request;
     graph->requests[0].node = graph->current;
     graph->nextrequest = 1;
@@ -246,7 +247,7 @@ extern "C" int func_00227DA8(int index, int key)
     }
     SNDSYS_entercritical();
     node = graph->jumptable[graph->nodes[graph->current].row * graph->header->numkeys + key];
-    request = func_0022E9E0(graph->stream, 100, graph->name, func_00229740(&graph->offsets[node], 4));
+    request = func_0022E9E0(graph->stream, 100, graph->name, SNDI_getb(&graph->offsets[node], 4));
     graph->request = request;
     if (request >= 0) {
         graph->current = node;
@@ -272,6 +273,7 @@ extern "C" int func_00227DA8(int index, int key)
 
 INCLUDE_ASM("_Unknown/tu_00227878", func_00227F00);
 #ifdef SKIP_ASM
+// 82.0%: registers and instruction order (behaviour_diff.py lists no difference)
 extern "C" int func_00227F00(int requests, int packets)
 {
     return SNDSTRM_overhead(requests, packets) + 0xB0 + requests * sizeof(SNDGRAPHREQUEST);
@@ -404,6 +406,7 @@ extern "C" int func_00228138(int index, int node, int mode)
 
 INCLUDE_ASM("_Unknown/tu_00227878", func_002281C0);
 #ifdef SKIP_ASM
+// 95.9%: registers and instruction order (behaviour_diff.py lists no difference)
 extern "C" int func_002281C0(int index)
 {
     SNDGRAPH* graph;
@@ -448,6 +451,7 @@ extern "C" SNDGRAPH* func_002282C8(int index)
 
 INCLUDE_ASM("_Unknown/tu_00227878", func_002282F0);
 #ifdef SKIP_ASM
+// 96.2%: registers and instruction order (behaviour_diff.py lists no difference)
 extern "C" int func_002282F0(SNDGRAPH* graph)
 {
     return ispieceover(graph);
@@ -464,6 +468,7 @@ extern "C" int func_00228340(void)
 
 INCLUDE_ASM("_Unknown/tu_00227878", func_00228378);
 #ifdef SKIP_ASM
+// 53.6%: same calls as retail; how some values are loaded, stored or computed differs, and registers
 // The graphs' server: queues the next piece of each that is running low.
 extern "C" void func_00228378(void)
 {

@@ -71,9 +71,9 @@ void func_0022C368(int key, int value);
 void func_0022C428(int key, int frequency);
 void func_0022C520(int key, int value);
 void func_0022AA80(int azimuth, signed char* levels);
-void func_0022F5D0(int voice, int samplerep, int count, const char* data, void* tsdata, int numchan, int frames,
+void MIX_playinit(int voice, int samplerep, int count, const char* data, void* tsdata, int numchan, int frames,
                    int loopstart, int loopend, int channel);
-void func_0022F7A0(int voice);
+void MIX_play(int voice);
 void func_0022C6C0(int type, int depth, int param);
 void func_0022C7A0(int flags, int type);
 void func_0022C8F0(int angle, signed char* x, signed char* y, int dx, int dy);
@@ -113,6 +113,7 @@ static inline int queuetransfer(const void* src, int dest, int size, int priorit
 
 INCLUDE_ASM("snd/ps2/snddrv", func_0022C6C0);
 #ifdef SKIP_ASM
+// 99.8%: registers and instruction order (behaviour_diff.py lists no difference)
 // Records the reverb asked for; its mode takes the top of SPU2 memory.
 extern "C" void func_0022C6C0(int type, int depth, int param)
 {
@@ -146,6 +147,7 @@ extern "C" void func_0022C6C0(int type, int depth, int param)
 
 INCLUDE_ASM("snd/ps2/snddrv", func_0022C7A0);
 #ifdef SKIP_ASM
+// 78.6%: same calls as retail; how some values are loaded, stored or computed differs, and registers
 // Sets an effect bus up: bit 6 of flags for the SPU2's reverb, bit 5 for the software mixer's effect.
 extern "C" void func_0022C7A0(int flags, int type)
 {
@@ -179,6 +181,7 @@ extern "C" void func_0022C7A0(int flags, int type)
 
 INCLUDE_ASM("snd/ps2/snddrv", func_0022C878);
 #ifdef SKIP_ASM
+// 95.3%: same calls as retail; how some values are loaded, stored or computed differs, and registers
 extern "C" int func_0022C878(int flags)
 {
     int bus = flags & ~0xE0;
@@ -259,6 +262,7 @@ extern "C" void func_0022C8F0(int angle, signed char* x, signed char* y, int dx,
 
 INCLUDE_ASM("snd/ps2/snddrv", SNDPLATFORM_set3dpos);
 #ifdef SKIP_ASM
+// 72.2%: retail inlines, unrolls or names some calls differently; registers and order differ too
 // Works out each voice's speaker levels from the sound's azimuth, then sets the volume.
 extern "C" void SNDPLATFORM_set3dpos(int key)
 {
@@ -308,6 +312,7 @@ extern "C" int SNDPLATFORM_asyncresolvetimbre(SNDIPATCHHEADER* patch, char* mem,
 
 INCLUDE_ASM("snd/ps2/snddrv", SNDPLATFORM_playtimbre);
 #ifdef SKIP_ASM
+// 86.9%: same calls as retail; how some values are loaded, stored or computed differs, and registers
 extern "C" int SNDPLATFORM_playtimbre(SNDIPATCHHEADER* patch, int rendermode, void* bank, int voice, int timemult,
                                       int pad2, int lowpass, int highpass)
 {
@@ -344,7 +349,7 @@ extern "C" int SNDPLATFORM_playtimbre(SNDIPATCHHEADER* patch, int rendermode, vo
             return -9;
         }
         for (i = 0; i < plat->numchan; i++) {
-            func_0022F5D0(chan->voices[i] - platsettings()->hwvoices, patch->samplerep, 1,
+            MIX_playinit(chan->voices[i] - platsettings()->hwvoices, patch->samplerep, 1,
                           static_cast<char*>(bank) + patch->sampleoffset[i], patch->ptsdata[i], plat->numchan,
                           chan->frames, patch->sustainstart, patch->sustainend, i);
         }
@@ -356,7 +361,7 @@ extern "C" int SNDPLATFORM_playtimbre(SNDIPATCHHEADER* patch, int rendermode, vo
         func_0022C428(chan->voices[0], lowpass);
         func_0022C520(chan->voices[0], highpass);
         for (i = 0; i < plat->numchan; i++) {
-            func_0022F7A0(chan->voices[i] - platsettings()->hwvoices);
+            MIX_play(chan->voices[i] - platsettings()->hwvoices);
         }
     }
     return 0;
@@ -381,6 +386,7 @@ extern "C" int SNDPLATFORM_downloadcomplete(int transfer)
 
 INCLUDE_ASM("snd/ps2/snddrv", func_0022CFF0);
 #ifdef SKIP_ASM
+// 90.0%: same calls as retail; how some values are loaded, stored or computed differs, and registers
 // Starts the waiting transfer of highest priority, the oldest among equals: to the IOP, and from there to the SPU2.
 extern "C" void func_0022CFF0(void)
 {
@@ -424,6 +430,7 @@ extern "C" void func_0022CFF0(void)
 
 INCLUDE_ASM("snd/ps2/snddrv", func_0022D150);
 #ifdef SKIP_ASM
+// 84.4%: same calls as retail; how some values are loaded, stored or computed differs, and registers
 extern "C" int func_0022D150(const void* src, int dest, int size, int priority)
 {
     if (size & 0x3F) {
@@ -435,6 +442,7 @@ extern "C" int func_0022D150(const void* src, int dest, int size, int priority)
 
 INCLUDE_ASM("snd/ps2/snddrv", func_0022D248);
 #ifdef SKIP_ASM
+// 79.7%: same calls as retail; how some values are loaded, stored or computed differs, and registers
 // Queues a long transfer in pieces, leaving at least four slots free.
 extern "C" void func_0022D248(const char* src, int dest, int size, int priority)
 {
@@ -459,6 +467,7 @@ extern "C" void func_0022D248(const char* src, int dest, int size, int priority)
 
 INCLUDE_ASM("snd/ps2/snddrv", func_0022D3C8);
 #ifdef SKIP_ASM
+// 63.5%: same calls as retail; how some values are loaded, stored or computed differs, and registers
 // Whether a transfer has finished.
 extern "C" int func_0022D3C8(int id)
 {
@@ -504,6 +513,7 @@ extern "C" int func_0022D4A0(void)
 
 INCLUDE_ASM("snd/ps2/snddrv", SNDPLATFORM_memalloc);
 #ifdef SKIP_ASM
+// 21.2%: same calls as retail; how some values are loaded, stored or computed differs, and registers
 // Allocates SPU2 memory: the first gap that is large enough between the start and the reverb's work area.
 extern "C" void* SNDPLATFORM_memalloc(int size)
 {
@@ -559,6 +569,7 @@ extern "C" void* SNDPLATFORM_memalloc(int size)
 
 INCLUDE_ASM("snd/ps2/snddrv", SNDPLATFORM_memfree);
 #ifdef SKIP_ASM
+// 76.8%: same calls as retail; how some values are loaded, stored or computed differs, and registers
 extern "C" void SNDPLATFORM_memfree(void* data)
 {
     SNDSPUSTATE* state = spustate();

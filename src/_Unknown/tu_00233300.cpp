@@ -22,6 +22,7 @@ struct RSFSTATE {
 
 INCLUDE_ASM("_Unknown/tu_00233300", func_00233300);
 #ifdef SKIP_ASM
+// 68.8%: same calls as retail; how some values are loaded, stored or computed differs, and registers
 extern "C" int func_00233300(SFILTERNODE* node, int frames, short* temp, short* out, int offset)
 {
     RSFSTATE* state = reinterpret_cast<RSFSTATE*>(node);
@@ -134,6 +135,7 @@ extern "C" void func_00233790(SFILTERNODE* node, int cpu, int highquality)
 
 INCLUDE_ASM("_Unknown/tu_00233300", func_00233800);
 #ifdef SKIP_ASM
+// 95.8%: registers and instruction order (behaviour_diff.py lists no difference)
 extern "C" void func_00233800(SFILTERNODE* node, int pitch)
 {
     RSFSTATE* state = reinterpret_cast<RSFSTATE*>(node);
@@ -147,6 +149,7 @@ extern "C" void func_00233800(SFILTERNODE* node, int pitch)
 
 INCLUDE_ASM("_Unknown/tu_00233300", func_00233820);
 #ifdef SKIP_ASM
+// 0.9%: the original is hand-written assembly; this C++ has the same behaviour
 // The original is assembly (MMI). Adds samples to a mix buffer at a gain with 7 bits below the point: one at a time
 // until both are aligned and a multiple of 16 is left, then 16 at a time.
 extern "C" void func_00233820(int frames, const short* src, int* dest, float gain)

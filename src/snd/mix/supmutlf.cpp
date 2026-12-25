@@ -10,6 +10,7 @@ typedef int (*CONVERTFN)(SFILTERNODE* node, int frames, float* src, short* out, 
 
 INCLUDE_ASM("snd/mix/supmutlf", func_00230468);
 #ifdef SKIP_ASM
+// 0.0%: same calls as retail; how some values are loaded, stored or computed differs, and registers
 // Decodes speech from a packet player's packets. A packet starts with a flag: a new stream, or more of the last one.
 extern "C" int func_00230468(SFILTERNODE* node, int frames, short* temp, short* out, int offset)
 {

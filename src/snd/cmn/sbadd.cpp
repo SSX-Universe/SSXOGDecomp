@@ -6,6 +6,7 @@
 
 INCLUDE_ASM("snd/cmn/sbadd", SNDbankadd);
 #ifdef SKIP_ASM
+// 96.8%: registers and instruction order (behaviour_diff.py lists no difference)
 // Adds a bank: takes a free banklist entry, copies the bank's SPU part into newly allocated memory 0x3000 bytes at a
 // time, and sets up each patch for it. Returns 7, or 8 when the bank has no SPU part, -6 when the memory cannot be
 // allocated, or -10 when the library isn't installed.

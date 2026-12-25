@@ -21,11 +21,11 @@ struct tSndSysOpts { // descriptive name
 // The sound library (unnamed here; by their use Tricky's SNDSYS_vectortoreal, SNDSYS_getopts, SNDSYS_setopts,
 // SNDSYSI_init and SNDSYS_restore).
 extern "C" {
-void func_00224CC8();
-void func_00224A20(tSndSysOpts* opts);
-void func_00224BB8(tSndSysOpts* opts);
-void func_00224638(void* heap, int size, int flags);
-void func_00224940();
+void SNDSYS_vectortoreal();
+void SNDSYS_getopts(tSndSysOpts* opts);
+void SNDSYS_setopts(tSndSysOpts* opts);
+void SNDSYSI_init(void* heap, int size, int flags);
+void SNDSYS_restore();
 }
 
 INCLUDE_ASM("sound/soundsys", func_00208620__Fv);
@@ -43,15 +43,15 @@ INCLUDE_ASM("sound/soundsys", __9cSoundSysii);
 cSoundSys::cSoundSys(int MaxBanks, int numStreams)
 {
     D_002C5778 = this;
-    func_00224CC8();
+    SNDSYS_vectortoreal();
     tSndSysOpts opts;
-    func_00224A20(&opts);
+    SNDSYS_getopts(&opts);
     opts.Unknown48 = func_00208620;
     opts.Unknown1E = opts.Unknown02;
     opts.Unknown21 = 16;
     opts.Unknown2C = 0;
-    func_00224BB8(&opts);
-    func_00224638(this, sizeof(mHeap), 6);
+    SNDSYS_setopts(&opts);
+    SNDSYSI_init(this, sizeof(mHeap), 6);
 }
 #endif
 
@@ -59,7 +59,7 @@ INCLUDE_ASM("sound/soundsys", _$_9cSoundSys);
 #ifdef SKIP_ASM
 cSoundSys::~cSoundSys()
 {
-    func_00224940();
+    SNDSYS_restore();
 }
 #endif
 

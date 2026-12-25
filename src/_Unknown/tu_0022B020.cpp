@@ -34,16 +34,16 @@ void FlushCache(int mode);
 void func_0022C7A0(int value, int param);
 void func_0022D150(void* a, int b, int c, int d);
 void func_0022D418(void);
-void func_0022EFC8(void* output);
-void func_0022F1D0(void);
+void MIX_create(void* output);
+void MIX_destroy(void);
 void func_0022F4F8(short** mix, int samples); // the software mixer: a block of samples into both channels
-void func_0022F828(int voice);
+void MIX_stop(int voice);
 void func_0022F8C8(int voice, float* levels, float volume);
 void func_0022FD38(int voice, float level);
-void func_0022FD58(int voice, int pitch);
-void func_0022FDF8(int voice, int value);
-void func_0022FE00(int voice, int value);
-void func_0022FEB8(int voice, int value);
+void MIX_setpitch(int voice, int pitch);
+void MIX_settimemult(int voice, int value);
+void MIX_setclip(int voice, int value);
+void MIX_sethighpass(int voice, int value);
 void func_0022FF78(int voice, float value);
 void func_0022AD90(int voice);
 int SNDSYSI_timerservice(int ms);
@@ -106,6 +106,7 @@ static inline int loadmodule(const char* name, const char* fallback)
 
 INCLUDE_ASM("_Unknown/tu_0022B020", func_0022B020);
 #ifdef SKIP_ASM
+// 75.0%: registers and instruction order (behaviour_diff.py lists no difference)
 // Commands from the IOP module: its buffer's address, or the state of its voices.
 extern "C" void func_0022B020(void* packet, void* data)
 {
@@ -124,6 +125,7 @@ extern "C" void func_0022B020(void* packet, void* data)
 
 INCLUDE_ASM("_Unknown/tu_0022B020", func_0022B060);
 #ifdef SKIP_ASM
+// 56.3%: same calls as retail; how some values are loaded, stored or computed differs, and registers
 // The server thread, woken by the SPU2 each time half of the mix buffer has played.
 extern "C" void func_0022B060(void)
 {
@@ -168,6 +170,7 @@ extern "C" void func_0022B060(void)
 
 INCLUDE_ASM("_Unknown/tu_0022B020", SNDPLATFORM_init);
 #ifdef SKIP_ASM
+// 60.8%: same calls as retail; how some values are loaded, stored or computed differs, and registers
 // Loads the IOP modules, sets the SPU2 up, starts the server thread, the software mix and the link with the IOP.
 extern "C" int SNDPLATFORM_init(void)
 {
@@ -240,7 +243,7 @@ extern "C" int SNDPLATFORM_init(void)
             output.rate = s->outputrate;
             output.finished = func_0022AD90;
             output.Unknown06 = 0;
-            func_0022EFC8(&output);
+            MIX_create(&output);
             D_0029FAB8[0] = 0;
             D_0029AD00.iopbuffer = static_cast<char*>(func_002681C8(0x800));
             D_0029AD00.dma.size = 0x400;
@@ -301,6 +304,7 @@ extern "C" int SNDPLATFORM_init(void)
 
 INCLUDE_ASM("_Unknown/tu_0022B020", iSNDserve);
 #ifdef SKIP_ASM
+// 79.6%: same calls as retail; how some values are loaded, stored or computed differs, and registers
 // Sends the hardware voices' state to the IOP, and frees voices the IOP has not reported as playing.
 extern "C" void iSNDserve(void)
 {
@@ -337,6 +341,7 @@ extern "C" void iSNDserve(void)
 
 INCLUDE_ASM("_Unknown/tu_0022B020", SNDPLATFORM_stop);
 #ifdef SKIP_ASM
+// 98.4%: registers and instruction order (behaviour_diff.py lists no difference)
 extern "C" void SNDPLATFORM_stop(int key)
 {
     SNDPLATVOICE* plat = &D_0029AD00.voice[key];
@@ -352,7 +357,7 @@ extern "C" void SNDPLATFORM_stop(int key)
         }
     } else {
         for (i = 0; i < plat->numchan; i++) {
-            func_0022F828(chan->voices[i] - platsettings()->hwvoices);
+            MIX_stop(chan->voices[i] - platsettings()->hwvoices);
             SNDVOICEI_free(chan->voices[i]);
         }
     }
@@ -361,6 +366,7 @@ extern "C" void SNDPLATFORM_stop(int key)
 
 INCLUDE_ASM("_Unknown/tu_0022B020", SNDPLATFORM_setpitch);
 #ifdef SKIP_ASM
+// 87.6%: retail inlines, unrolls or names some calls differently; registers and order differ too
 extern "C" void SNDPLATFORM_setpitch(int key)
 {
     SNDPLATVOICE* plat = &D_0029AD00.voice[key];
@@ -381,7 +387,7 @@ extern "C" void SNDPLATFORM_setpitch(int key)
         int pitch = (step * chan->finalpitch) >> 12;
 
         for (i = 0; i < plat->numchan; i++) {
-            func_0022FD58(chan->voices[i] - platsettings()->hwvoices, pitch);
+            MIX_setpitch(chan->voices[i] - platsettings()->hwvoices, pitch);
         }
     }
 }
@@ -389,6 +395,7 @@ extern "C" void SNDPLATFORM_setpitch(int key)
 
 INCLUDE_ASM("_Unknown/tu_0022B020", func_0022BD38);
 #ifdef SKIP_ASM
+// 95.6%: same calls as retail; how some values are loaded, stored or computed differs, and registers
 // Puts a voice into the effect or takes it out, and for a software voice sets how much goes in.
 extern "C" void func_0022BD38(int key)
 {
@@ -414,6 +421,7 @@ extern "C" void func_0022BD38(int key)
 
 INCLUDE_ASM("_Unknown/tu_0022B020", SNDPLATFORM_setvol);
 #ifdef SKIP_ASM
+// 82.8%: same calls as retail; how some values are loaded, stored or computed differs, and registers
 extern "C" void SNDPLATFORM_setvol(int key)
 {
     SNDPLATVOICE* plat = &D_0029AD00.voice[key];
@@ -442,6 +450,7 @@ extern "C" void SNDPLATFORM_setvol(int key)
 
 INCLUDE_ASM("_Unknown/tu_0022B020", SNDI_mutexfree);
 #ifdef SKIP_ASM
+// 39.2%: same calls as retail; how some values are loaded, stored or computed differs, and registers
 extern "C" void SNDI_mutexfree(void)
 {
     DeleteSema(platstate()->mutex);
@@ -450,6 +459,7 @@ extern "C" void SNDI_mutexfree(void)
 
 INCLUDE_ASM("_Unknown/tu_0022B020", SNDI_mutexunlock);
 #ifdef SKIP_ASM
+// 61.2%: same calls as retail; how some values are loaded, stored or computed differs, and registers
 extern "C" void SNDI_mutexunlock(void)
 {
     if (platstate()->mutexowner == func_002644D0()) {
@@ -465,6 +475,7 @@ extern "C" void SNDI_mutexunlock(void)
 
 INCLUDE_ASM("_Unknown/tu_0022B020", SNDI_mutexalloc);
 #ifdef SKIP_ASM
+// 80.1%: registers and instruction order (behaviour_diff.py lists no difference)
 extern "C" void SNDI_mutexalloc(void)
 {
     int param[6];
@@ -479,6 +490,7 @@ extern "C" void SNDI_mutexalloc(void)
 
 INCLUDE_ASM("_Unknown/tu_0022B020", SNDI_mutexlock);
 #ifdef SKIP_ASM
+// 67.6%: same calls as retail; how some values are loaded, stored or computed differs, and registers
 extern "C" void SNDI_mutexlock(void)
 {
     int thread = func_002644D0();
@@ -504,7 +516,7 @@ extern "C" int SNDPLATFORM_restore(void)
     }
     func_00246510(1, 0x8010, 0xF81, 0);
     func_00246510(1, 0x8010, 0x1081, 0);
-    func_0022F1D0();
+    MIX_destroy();
     if (D_0029AD00.iopbuffer != 0) {
         func_00268238(D_0029AD00.iopbuffer);
         D_0029AD00.iopbuffer = 0;
@@ -530,6 +542,7 @@ extern "C" void SNDPLATFORM_getvoicerange(int rendermode, int* first, int* end)
 
 INCLUDE_ASM("_Unknown/tu_0022B020", func_0022C2A0);
 #ifdef SKIP_ASM
+// 93.8%: registers and instruction order (behaviour_diff.py lists no difference)
 extern "C" int func_0022C2A0(int key, int value)
 {
     SNDPLATVOICE* plat = &D_0029AD00.voice[key];
@@ -538,7 +551,7 @@ extern "C" int func_0022C2A0(int key, int value)
         CHANPUB* chan = &D_0029A808.chan[key];
 
         for (int i = 0; i < plat->numchan; i++) {
-            func_0022FDF8(chan->voices[i] - platsettings()->hwvoices, value);
+            MIX_settimemult(chan->voices[i] - platsettings()->hwvoices, value);
         }
     }
     return 0;
@@ -547,6 +560,7 @@ extern "C" int func_0022C2A0(int key, int value)
 
 INCLUDE_ASM("_Unknown/tu_0022B020", func_0022C368);
 #ifdef SKIP_ASM
+// 95.6%: registers and instruction order (behaviour_diff.py lists no difference)
 extern "C" void func_0022C368(int key, int value)
 {
     SNDPLATVOICE* plat = &D_0029AD00.voice[key];
@@ -555,7 +569,7 @@ extern "C" void func_0022C368(int key, int value)
         CHANPUB* chan = &D_0029A808.chan[key];
 
         for (int i = 0; i < plat->numchan; i++) {
-            func_0022FE00(chan->voices[i] - platsettings()->hwvoices, value);
+            MIX_setclip(chan->voices[i] - platsettings()->hwvoices, value);
         }
     }
 }
@@ -563,6 +577,7 @@ extern "C" void func_0022C368(int key, int value)
 
 INCLUDE_ASM("_Unknown/tu_0022B020", func_0022C428);
 #ifdef SKIP_ASM
+// 96.6%: registers and instruction order (behaviour_diff.py lists no difference)
 // A frequency for the software voice's filter, as a part of the highest one the output rate allows.
 extern "C" void func_0022C428(int key, int frequency)
 {
@@ -581,6 +596,7 @@ extern "C" void func_0022C428(int key, int frequency)
 
 INCLUDE_ASM("_Unknown/tu_0022B020", func_0022C520);
 #ifdef SKIP_ASM
+// 95.6%: registers and instruction order (behaviour_diff.py lists no difference)
 extern "C" void func_0022C520(int key, int value)
 {
     SNDPLATVOICE* plat = &D_0029AD00.voice[key];
@@ -589,7 +605,7 @@ extern "C" void func_0022C520(int key, int value)
         CHANPUB* chan = &D_0029A808.chan[key];
 
         for (int i = 0; i < plat->numchan; i++) {
-            func_0022FEB8(chan->voices[i] - platsettings()->hwvoices, value);
+            MIX_sethighpass(chan->voices[i] - platsettings()->hwvoices, value);
         }
     }
 }
@@ -597,6 +613,7 @@ extern "C" void func_0022C520(int key, int value)
 
 INCLUDE_ASM("_Unknown/tu_0022B020", func_0022C5E0);
 #ifdef SKIP_ASM
+// 61.9%: registers and instruction order (behaviour_diff.py lists no difference)
 // Doubles each sample in place, from the end.
 extern "C" void func_0022C5E0(int count, short* samples)
 {
@@ -615,6 +632,7 @@ extern "C" void func_0022C5E0(int count, short* samples)
 
 INCLUDE_ASM("_Unknown/tu_0022B020", func_0022C620);
 #ifdef SKIP_ASM
+// 56.4%: registers and instruction order (behaviour_diff.py lists no difference)
 extern "C" int func_0022C620(void)
 {
     if (D_0029A808.installed) {
@@ -626,6 +644,7 @@ extern "C" int func_0022C620(void)
 
 INCLUDE_ASM("_Unknown/tu_0022B020", func_0022C658);
 #ifdef SKIP_ASM
+// 65.6%: same calls as retail; how some values are loaded, stored or computed differs, and registers
 extern "C" void func_0022C658(char* dest, const char* src)
 {
     append(dest, src);

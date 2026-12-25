@@ -22,6 +22,7 @@ void func_00233EF8(int frames, const int* src, int* dest); // adds
 
 INCLUDE_ASM("snd/mix/smixer", SNDMIXI_volramp);
 #ifdef SKIP_ASM
+// 84.9%: same calls as retail; how some values are loaded, stored or computed differs, and registers
 // Mixes a voice's first frames (32 at most) while ramping its gains to their new values. Returns how many it mixed; with
 // none to be had the gains go straight to their targets.
 extern "C" int SNDMIXI_volramp(SNDMIXVOICE* psmv, int frames)
@@ -61,6 +62,7 @@ extern "C" int SNDMIXI_volramp(SNDMIXVOICE* psmv, int frames)
 
 INCLUDE_ASM("snd/mix/smixer", MIX_create);
 #ifdef SKIP_ASM
+// 95.2%: same calls as retail; how some values are loaded, stored or computed differs, and registers
 // Allocates the mixing buffers, aligned to 64 bytes, and the voices.
 extern "C" void MIX_create(MIXCONFIG* pmc)
 {
@@ -122,6 +124,7 @@ extern "C" void MIX_destroy(void)
 
 INCLUDE_ASM("snd/mix/smixer", func_0022F290);
 #ifdef SKIP_ASM
+// 91.0%: same calls as retail; how some values are loaded, stored or computed differs, and registers
 // Mixes one slice: every playing voice into the outputs and the effect send, then the effect, then each output to 16
 // bits, clearing its mix buffer for the next slice.
 extern "C" void func_0022F290(int frames, short** output)
@@ -175,6 +178,7 @@ extern "C" void func_0022F290(int frames, short** output)
 
 INCLUDE_ASM("snd/mix/smixer", MIX_reset);
 #ifdef SKIP_ASM
+// 80.0%: registers and instruction order (behaviour_diff.py lists no difference)
 extern "C" void MIX_reset(void)
 {
     D_002A1B30.mix = func_00233820;
@@ -191,6 +195,7 @@ extern "C" void MIX_setresamplequality(int quality)
 
 INCLUDE_ASM("snd/mix/smixer", func_0022F4F8);
 #ifdef SKIP_ASM
+// 99.1%: registers and instruction order (behaviour_diff.py lists no difference)
 // Mixes any number of frames, a slice of 256 at a time.
 extern "C" void func_0022F4F8(short** poutput, int frames)
 {
@@ -212,6 +217,7 @@ extern "C" void func_0022F4F8(short** poutput, int frames)
 
 INCLUDE_ASM("snd/mix/smixer", MIX_playinit);
 #ifdef SKIP_ASM
+// 88.3%: same calls as retail; how some values are loaded, stored or computed differs, and registers
 // Sets a voice up: clears its filters, picks the unpacker from the sample format and the play type, and makes it the
 // head of the voice's chain.
 extern "C" void MIX_playinit(int voice, int samplerep, int playtype, const void* psample, void* ptsdata, int numchan,
@@ -290,6 +296,7 @@ extern "C" void MIX_play(int voice)
 
 INCLUDE_ASM("snd/mix/smixer", MIX_stop);
 #ifdef SKIP_ASM
+// 67.3%: same calls as retail; how some values are loaded, stored or computed differs, and registers
 // Ramps a voice down to silence, frees its filters (running each one's restore function first) and marks it unused.
 extern "C" void MIX_stop(int voice)
 {
@@ -314,6 +321,7 @@ extern "C" void MIX_stop(int voice)
 
 INCLUDE_ASM("snd/mix/smixer", func_0022F8C8);
 #ifdef SKIP_ASM
+// 78.1%: same calls as retail; how some values are loaded, stored or computed differs, and registers
 // Sets the level a voice ramps to, and with it its gain on each output; inaudible gains are made 0.
 extern "C" void func_0022F8C8(int voice, float level, const float* gains)
 {
@@ -351,6 +359,7 @@ extern "C" void MIXI_stop(int voice)
 
 INCLUDE_ASM("snd/mix/smixer", func_0022F9C8);
 #ifdef SKIP_ASM
+// 73.3%: registers and instruction order (behaviour_diff.py lists no difference)
 // Clears the effect send.
 extern "C" void func_0022F9C8(void)
 {
@@ -361,6 +370,7 @@ extern "C" void func_0022F9C8(void)
 
 INCLUDE_ASM("snd/mix/smixer", func_0022F9E0);
 #ifdef SKIP_ASM
+// 95.2%: same calls as retail; how some values are loaded, stored or computed differs, and registers
 // Runs the effect send through the delay lines, in three stages, and adds the result to the outputs; after 2000 slices
 // without input it does nothing.
 extern "C" void func_0022F9E0(int frames)

@@ -6,6 +6,7 @@
 
 INCLUDE_ASM("_Unknown/tu_0022DD50", SNDBANKI_alloc);
 #ifdef SKIP_ASM
+// 57.8%: same calls as retail; how some values are loaded, stored or computed differs, and registers
 // The first free bank slot, -9 when there is none.
 extern "C" int SNDBANKI_alloc(void)
 {

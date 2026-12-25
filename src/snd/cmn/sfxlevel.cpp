@@ -9,6 +9,7 @@ extern "C" void func_0022BD38(int key, int bus);
 
 INCLUDE_ASM("snd/cmn/sfxlevel", SNDfxlevel);
 #ifdef SKIP_ASM
+// 98.0%: registers and instruction order (behaviour_diff.py lists no difference)
 // Sets the level a playing sound sends to an fx bus, on each of its channels.
 extern "C" int SNDfxlevel(int handle, int bus, int value)
 {

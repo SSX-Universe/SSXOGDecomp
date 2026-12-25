@@ -33,6 +33,7 @@ extern "C" int SND_attrsetdef(SNDSAMPLEATTR* attr)
 
 INCLUDE_ASM("snd/cmn/sattrdef", SNDI_calcfxlevel);
 #ifdef SKIP_ASM
+// 78.8%: registers and instruction order (behaviour_diff.py lists no difference)
 // Works out a channel's effect levels on a bus from its patch and programmed levels and the bus's own.
 extern "C" void SNDI_calcfxlevel(int bus, int voice)
 {

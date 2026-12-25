@@ -8,14 +8,14 @@
 #include "snd2.h"
 #include "sound/bankmanager.h"
 
-// The sound library and the memory library (unnamed here). By their use against Tricky's code: func_00225530
-// is SNDBANK_add, func_002259A8 SNDBANK_headersize, func_002259E0 SNDBANK_moveheader, func_00225790
+// The sound library and the memory library (unnamed here). By their use against Tricky's code: SNDbankadd
+// is SNDBANK_add, SNDbankheadersize SNDBANK_headersize, SNDbankheadercopy SNDBANK_moveheader, SNDbankremove
 // SNDBANK_remove and func_0023B460 the size of a memory block.
 extern "C" {
-int func_00225530(int* handle, void* data);
-int func_002259A8(int bank);
-int func_002259E0(void* dest, int bank);
-int func_00225790(int bank);
+int SNDbankadd(int* handle, void* data);
+int SNDbankheadersize(int bank);
+int SNDbankheadercopy(void* dest, int bank);
+int SNDbankremove(int bank);
 int func_0023B460(void* block);
 }
 
@@ -58,11 +58,11 @@ INCLUDE_ASM("sound/bankmanager", func_001F4500__13cBankInstancePvii);
 void cBankInstance::func_001F4500(void* Data, int memflags, int size)
 {
     mKeepData = 0;
-    switch (func_00225530(&mBankHandle, Data)) {
+    switch (SNDbankadd(&mBankHandle, Data)) {
     case 7:
-        mMainMemDataSize = func_002259A8(mBankHandle);
+        mMainMemDataSize = SNDbankheadersize(mBankHandle);
         mpMainMemData = (char*)REAL__MEM_alloc("SndBankHeader", mMainMemDataSize, memflags);
-        func_002259E0(mpMainMemData, mBankHandle);
+        SNDbankheadercopy(mpMainMemData, mBankHandle);
         REAL__MEM_free(Data);
         mChecksum = func_001F44F8();
         mBankStatus = USED;
@@ -110,7 +110,7 @@ void cBankInstance::Unload()
         break;
     case USED:
         mBankStatus = EMPTY;
-        func_00225790(mBankHandle);
+        SNDbankremove(mBankHandle);
         if (!mKeepData) {
             REAL__MEM_free(mpMainMemData);
         }

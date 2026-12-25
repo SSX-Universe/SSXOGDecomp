@@ -20,6 +20,7 @@ void iSNDcalcvol(int key);
 void iSNDcalcpitch(int key);
 int iSNDdetunetolinear(int detune);
 int SNDI_getb(const void* src, int size);
+// 87.2%: same calls as retail; how some values are loaded, stored or computed differs, and registers
 int SNDBANKI_playtimbre(int bhandle, int patnum, void* bank, SNDPLAYOPTS* options, SNDIPATCHHEADER* patch,
                         int keynum, int velocity, int detune);
 int SNDBANKI_findfreekey(void);
@@ -65,6 +66,7 @@ static inline int detunetolinear(int detune)
 
 INCLUDE_ASM("_Unknown/tu_00228D18", SNDVOICEI_alloc);
 #ifdef SKIP_ASM
+// 92.7%: same calls as retail; how some values are loaded, stored or computed differs, and registers
 // Takes numchan voices out of [first, end): free ones first, longest free first, then the lowest priority ones.
 // Returns the first voice and its new handle, or -9.
 extern "C" int SNDVOICEI_alloc(int numchan, int priority, int* handle, int first, int end)
@@ -179,6 +181,7 @@ static inline void freevoice(CHANPUB* chan)
     chan->timestamp = D_0029A808.audiotick;
 }
 
+// 93.8%: same calls as retail; how some values are loaded, stored or computed differs, and registers
 // Frees a voice. The voices of a multi-key patch share a patch key: the master one is kept (status 2) until the
 // others have gone.
 extern "C" void SNDVOICEI_free(int voice)
@@ -301,6 +304,7 @@ extern "C" int iSNDdetunetolinear(int detune)
 
 INCLUDE_ASM("_Unknown/tu_00228D18", iSNDpatchkey);
 #ifdef SKIP_ASM
+// 97.5%: registers and instruction order (behaviour_diff.py lists no difference)
 // Steps key over the voices of the patch that voice belongs to; 0 after the last.
 extern "C" int iSNDpatchkey(int voice, int* key)
 {
@@ -324,6 +328,7 @@ extern "C" int iSNDpatchkey(int voice, int* key)
 
 INCLUDE_ASM("_Unknown/tu_00228D18", SNDI_getb);
 #ifdef SKIP_ASM
+// 82.5%: same calls as retail; how some values are loaded, stored or computed differs, and registers
 // Reads a signed number of up to 4 bytes, the high one first.
 extern "C" int SNDI_getb(const void* src, int size)
 {
@@ -346,6 +351,7 @@ extern "C" int SNDI_getb(const void* src, int size)
 
 INCLUDE_ASM("_Unknown/tu_00228D18", SNDI_parsetimbre);
 #ifdef SKIP_ASM
+// 96.8%: registers and instruction order (behaviour_diff.py lists no difference)
 // Unpacks the next timbre's tags into patch; returns whether another one follows.
 extern "C" int SNDI_parsetimbre(void** cursor, SNDIPATCHHEADER* patch)
 {
@@ -636,6 +642,7 @@ extern "C" int SNDBANKI_playtimbre(int bhandle, int patnum, void* bank, SNDPLAYO
 
 INCLUDE_ASM("_Unknown/tu_00228D18", SNDBANKI_playpatch);
 #ifdef SKIP_ASM
+// 78.6%: retail inlines, unrolls or names some calls differently; registers and order differ too
 // Plays every timbre of a patch that takes the key and velocity. The ones still playing share a patch key, the last
 // being the master. Returns the last handle, or a negative error.
 extern "C" int SNDBANKI_playpatch(BANKVER5* bank, void* patchdata, int bhandle, int patnum, SNDPLAYOPTS* options)
@@ -684,7 +691,7 @@ extern "C" int SNDBANKI_playpatch(BANKVER5* bank, void* patchdata, int bhandle, 
             SNDBANKI_userdatacallback(&header, 1);
         }
     } while (more);
-    if (count != 0) {
+    if (result >= 0 && count != 0) {
         if (count == 1) {
             voice = SNDVOICEI_get(handles[0]);
             if (voice >= 0) {
@@ -736,6 +743,7 @@ extern "C" int SNDBANKI_findfreekey(void)
 
 INCLUDE_ASM("_Unknown/tu_00228D18", SNDI_patchtohdr);
 #ifdef SKIP_ASM
+// 95.3%: registers and instruction order (behaviour_diff.py lists no difference)
 // Reads a patch's sample format, attributes and description from its tags.
 extern "C" void SNDI_patchtohdr(void* data, SNDSAMPLEFORMAT* format, SNDSAMPLEATTR* attr, SNDSAMPLEDESC* desc)
 {
@@ -771,11 +779,11 @@ extern "C" void SNDI_patchtohdr(void* data, SNDSAMPLEFORMAT* format, SNDSAMPLEAT
             vals[1] = info.tagval;
         } else if (info.tagtype == 152) {
             attr->ptsdata[0] = SNDMEMI_allocz(info.tagsize);
-            memcpy(attr->ptsdata[0], info.tagptr, info.tagsize);
+            func_0022D7D0(attr->ptsdata[0], info.tagptr, info.tagsize);
             attr->tsdatasize[0] = info.tagsize;
         } else if (info.tagtype == 153) {
             attr->ptsdata[1] = SNDMEMI_allocz(info.tagsize);
-            memcpy(attr->ptsdata[1], info.tagptr, info.tagsize);
+            func_0022D7D0(attr->ptsdata[1], info.tagptr, info.tagsize);
             attr->tsdatasize[1] = info.tagsize;
         } else if (info.tagtype == 0x80) {
             attr->platformver = info.tagval;
@@ -828,6 +836,7 @@ extern "C" void SNDI_patchtohdr(void* data, SNDSAMPLEFORMAT* format, SNDSAMPLEAT
 
 INCLUDE_ASM("_Unknown/tu_00228D18", func_0022A770);
 #ifdef SKIP_ASM
+// 40.9%: retail inlines, unrolls or names some calls differently; registers and order differ too
 // Builds the table of how loud each output channel is for each of 256 azimuths, from where the speakers are.
 extern "C" void func_0022A770(void)
 {

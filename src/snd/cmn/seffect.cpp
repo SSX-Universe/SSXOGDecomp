@@ -24,6 +24,7 @@ extern "C" int SNDI_fxrestore(int flags, int value, int type, int second, int th
 
 INCLUDE_ASM("snd/cmn/seffect", SNDI_fxbuslevel);
 #ifdef SKIP_ASM
+// 99.8%: registers and instruction order (behaviour_diff.py lists no difference)
 extern "C" int SNDI_fxbuslevel(int flags, int value)
 {
     int bus = flags & ~0xE0;
