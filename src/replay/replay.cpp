@@ -184,12 +184,12 @@ void cReplay::lastFrame()
 
 INCLUDE_ASM("replay/replay", purge__7cReplay);
 #ifdef SKIP_ASM
-// 90.6%: checked against the assembly; the table of the players' records is kept in another register
 // Empties the replay: the players' slots, then the blocks of its frames.
 void cReplay::purge()
 {
     for (int i = 0; i < 4; i++) {
-        cHighlightRecorder* record = HighlightRecorders[i];
+        cHighlightRecorder* record = *(HighlightRecorders + i);
+        ASSERT(this);
         if (record) {
             record->freeHighlights();
         }
@@ -1406,17 +1406,17 @@ void cReplay::endHighlight()
 
 INCLUDE_ASM("replay/replay", removeHighlight__7cReplay);
 #ifdef SKIP_ASM
-// 91.8%: checked against the assembly; register use
 // Gives up the slot that covers the current tick; whether there was one.
 int cReplay::removeHighlight()
 {
     ASSERT(static_cast<unsigned int>(Player) < 4);
     for (int i = 0; i < NumHighlights[Player]; i++) {
-        ASSERT(this);
         cHighlight* slot = Highlights[Player][i];
         int ticks = PlaybackTick - slot->Frame->FrameStartTick;
         if (slot->Unknown04 >= ticks) {
-            HighlightRecorders[Player]->forgetHighlight(slot);
+            cHighlightRecorder* record = *(HighlightRecorders + Player);
+            ASSERT(this);
+            record->forgetHighlight(slot);
             Highlights[Player][i]->purge();
             freeHighlight(Player, Highlights[Player][i]);
             return 1;
