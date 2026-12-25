@@ -148,6 +148,7 @@ static inline int soundBankState()
 // Whether the rider's models are loaded (cBoarderModel's flag, at 0x6580 of it in this game).
 static inline int isRiderLoaded(cBoarder* rider)
 {
+    ASSERT(rider->Model.InUse != 0);
     return rider->Model.InUse;
 }
 
@@ -1504,8 +1505,6 @@ void cPostAI::update()
 
 INCLUDE_ASM("ai/ai", poseRiders__7cPostAI);
 #ifdef SKIP_ASM
-// 93.8%: checked against the assembly; the behaviour is the same; retail tests the loaded flag twice in a row
-// (bnez, beqz).
 void cPostAI::poseRiders()
 {
     for (int i = 0; i < D_002852F8.getGame()->AI->getNumRiders(); i++) {

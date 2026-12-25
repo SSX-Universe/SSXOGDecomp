@@ -1130,7 +1130,6 @@ void cReplay::startReplay(int unused, cHighlightPlaylist* list)
 
 INCLUDE_ASM("replay/replay", stopReplay__7cReplay);
 #ifdef SKIP_ASM
-// 88.3%: checked against the assembly
 void cReplay::stopReplay()
 {
     if (AutoReplay) {
@@ -1142,9 +1141,11 @@ void cReplay::stopReplay()
     if (Loaded) {
         ASSERT(SaveFrame);
     } else {
+        cReplayFrame* frame = SaveFrame;
+        ASSERT(frame != 0);
         ASSERT(State != 0xD);
         Playlist = 0;
-        restoreFrame(SaveFrame);
+        restoreFrame(frame);
         if (EndReplay) {
             D_002852F8.getGame()->PostAI->poseRiders();
             State = 13;

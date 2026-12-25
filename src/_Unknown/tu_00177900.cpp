@@ -2580,7 +2580,6 @@ void cFE3DCharCustScreen::draw(cFont* font)
 
 INCLUDE_ASM("_Unknown/tu_00177900", getHelpChoice__19cFE3DCharCustScreen);
 #ifdef SKIP_ASM
-// 92.58%: checked against the assembly; the behaviour is the same; the layout of the returns
 int cFE3DCharCustScreen::getHelpChoice()
 {
     if (UnknownBD0 == 3) {
@@ -2589,10 +2588,10 @@ int cFE3DCharCustScreen::getHelpChoice()
         return UnknownBAC;
     } else if (UnknownBB0) {
         switch (getCursorId(UnknownB3C->Unknown46C)) {
-        case 0x174:
-            return UnknownB90->Board;
         case 0x175:
             return UnknownB90->Outfit;
+        case 0x174:
+            return UnknownB90->Board;
         }
         return -1;
     }

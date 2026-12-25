@@ -4472,12 +4472,14 @@ int cAnimPlayer::isCurrentAnimEventJustSet(int kind)
 
 INCLUDE_ASM("ai/boarderanim", __9cHairAnimi);
 #ifdef SKIP_ASM
-// 94.3%: differing rows checked against the assembly; the order of the cases' code and one instruction in the
-// vtables' set-up; agrees with retail when run (600 trials, 100% covered).
 // The hair's player: the character's row of kCharacterStateAnims.
 cHairAnim::cHairAnim(int character)
 {
     switch (character) {
+    case 7:
+    case 15:
+        Style = 0;
+        break;
     case 1:
     case 9:
         Style = 1;
@@ -4485,10 +4487,6 @@ cHairAnim::cHairAnim(int character)
     case 5:
     case 13:
         Style = 2;
-        break;
-    case 7:
-    case 15:
-        Style = 0;
         break;
     default:
         Style = -1;
