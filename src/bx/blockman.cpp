@@ -74,8 +74,8 @@ void* MemPool_Alloc(tMemPool* pool, int size, int flags, const char* name, int a
             block->Group = i;
             man->Groups[i].FreeBlocks = block->Next;
             block->Name = name;
-            block->Unknown08 = arg5;
-            block->Unknown0C = arg6;
+            block->File = arg5;
+            block->Line = arg6;
             return block + 1;
         }
     }
@@ -100,8 +100,8 @@ void* func_00210840(tMemPool* pool, int size, int flags, const char* name, int a
             block->Group = i;
             man->Groups[i].FreeBlocks = block->Next;
             block->Name = name;
-            block->Unknown08 = arg5;
-            block->Unknown0C = arg6;
+            block->File = arg5;
+            block->Line = arg6;
             return block + 1;
         }
     }

@@ -8,6 +8,39 @@
 #include "replay/frame.h"
 #include "replay/replaycache.h"
 
+// Descriptive names (SSX Tricky's); only the values this game's code was seen to share.
+enum tReplayCommand {
+    kReplayCmd_None = 0,
+    kReplayCmd_FirstFrame = 1,
+    kReplayCmd_LastFrame = 2,
+    kReplayCmd_PrevFrame = 3,
+    kReplayCmd_NextFrame = 4,
+    kReplayCmd_Step = 5,
+    kReplayCmd_PlayPause = 6,
+    kReplayCmd_Pause = 7,
+    kReplayCmd_RecordHighlight = 8,
+    kReplayCmd_NextHighlight = 9,
+    kReplayCmd_PrevHighlight = 10,
+};
+
+// SSX Tricky's names; only the values this game's code was seen to share.
+enum tReplayState {
+    kGameRecording = 0,
+    kGamePlayback = 1,
+    kInstantPlayback = 2,
+    kPlaybackInput = 3,
+    kPlaybackStep = 4,
+    kPlaybackUpdate = 5,
+    kPlaybackStepUpdate = 6,
+    kPlaybackStart = 7,
+    kPlaybackLoad = 8,
+    kStartAutoReplay = 9,
+    kPreRace = 10,
+    kStartRace = 11,
+    kStartRace1 = 12,
+    kReplayEnd = 13,
+};
+
 class cBoarder;
 
 // The thing the replay follows through the frames, set with setPlaylist (unnamed; no name evidence).
@@ -106,11 +139,11 @@ public:
     void func_0019A6A8(); // zeroes it
 
     /* 0x00 */ int FrameCount;
-    /* 0x04 */ unsigned int Unknown04; // the replay's Unknown30
+    /* 0x04 */ unsigned int Length; // the replay's Unknown30
     /* 0x008 */ unsigned int FrameTicks[128]; // the tick each frame starts at
     /* 0x208 */ int SlotCount;
     /* 0x20C */ cHighlight* Slots[16];
-    /* 0x24C */ cCameraTrack* Unknown74;
+    /* 0x24C */ cCameraTrack* CameraTrack;
 };
 class cReplay {
 public:
@@ -228,16 +261,16 @@ public:
 
     // This game's layout, from the offsets its functions use (the names are this game's offsets; Tricky's members
     // from 0x10 on are 8 higher up to 0x58, and Tricky's frame count and block size at 0x08 and 0x0C don't exist).
-    /* 0x00 */ cReplayFrame* Unknown00;
-    /* 0x04 */ cReplayFrame* Unknown04; // the free frames
-    /* 0x08 */ cReplayFrame* Unknown08;
-    /* 0x0C */ cReplayFrame* Unknown0C;
-    /* 0x10 */ cReplayFrame* Unknown10; // where the search for a frame to free goes on
-    /* 0x14 */ cReplayFrame* Unknown14;
+    /* 0x00 */ cReplayFrame* FirstFrame; // descriptive name
+    /* 0x04 */ cReplayFrame* FreeFrames; // the free frames
+    /* 0x08 */ cReplayFrame* LastFrame;
+    /* 0x0C */ cReplayFrame* PlaybackFrame;
+    /* 0x10 */ cReplayFrame* NextToFree; // where the search for a frame to free goes on
+    /* 0x14 */ cReplayFrame* SaveFrame;
     /* 0x18 */ int State; // 9 StartAutoReplay, 10 PreRace, 11 StartRace, 13 ReplayEnd (SSX 3 tReplayState)
     // Whether a recording is being played back (SSX 3: not recording and before the pre-race state).
     bool isPlayback() const { return State != 0 && State < 10; }
-    bool isEndOfPlayback() const { return isPlayback() && Unknown2C == Unknown28; } // SSX 3's
+    bool isEndOfPlayback() const { return isPlayback() && PlaybackTick == EndRecordTick; } // SSX 3's
     // SSX 3's; the local bool is there too.
     bool isPlaybackInput() const
     {
@@ -255,31 +288,31 @@ public:
         bool start = State == 7;
         return start;
     }
-    /* 0x1C */ int Unknown1C;
-    /* 0x20 */ int Unknown20;
-    /* 0x24 */ unsigned int Unknown24;
-    /* 0x28 */ unsigned int Unknown28;
-    /* 0x2C */ unsigned int Unknown2C;
-    /* 0x30 */ unsigned int Unknown30;
+    /* 0x1C */ int Player;
+    /* 0x20 */ int Cmd;
+    /* 0x24 */ unsigned int RecordTick;
+    /* 0x28 */ unsigned int EndRecordTick;
+    /* 0x2C */ unsigned int PlaybackTick;
+    /* 0x30 */ unsigned int SaveFrameTicks;
     /* 0x34 */ int ShowError; // frames left to show the error
     /* 0x38 */ bool ReplayError;
     /* 0x3C */ int Unknown3C;
-    /* 0x40 */ int Unknown40;
+    /* 0x40 */ int NextFrame;
     /* 0x44 */ int Loaded;
     /* 0x48 */ int EndReplay;
     /* 0x4C */ int AutoReplay;
-    /* 0x50 */ cCameraTrack Unknown50[4];
-    /* 0x38E0 */ cHighlightPlaylist Unknown38E0;
-    /* 0x3928 */ cHighlightPlaylist* Unknown3928;
-    /* 0x392C */ cHighlightRecorder* Unknown392C[4];
+    /* 0x50 */ cCameraTrack CameraTracks[4];
+    /* 0x38E0 */ cHighlightPlaylist AutoPlaylist;
+    /* 0x3928 */ cHighlightPlaylist* Playlist;
+    /* 0x392C */ cHighlightRecorder* HighlightRecorders[4];
     /* 0x393C */ cReplayCache* Caches[4];
-    /* 0x394C */ int Unknown394C[4]; // how many slots each player holds in Unknown3E68
-    /* 0x395C */ cHighlight* Unknown395C; // the slot being recorded
-    /* 0x3960 */ unsigned int Unknown3960; // the tick it was started at
-    /* 0x3964 */ cHighlight* Unknown3964; // the free slots
-    /* 0x3968 */ cHighlight Unknown3968[64];
-    /* 0x3E68 */ cHighlight* Unknown3E68[4][16]; // per player, in tick order
-    /* 0x3F68 */ cReplayFrame Unknown3F68[128];
+    /* 0x394C */ int NumHighlights[4]; // how many slots each player holds in Highlights
+    /* 0x395C */ cHighlight* RecordingHighlight; // the slot being recorded
+    /* 0x3960 */ unsigned int RecordingStartTick; // the tick it was started at
+    /* 0x3964 */ cHighlight* FreeHighlights; // the free slots
+    /* 0x3968 */ cHighlight HighlightPool[64];
+    /* 0x3E68 */ cHighlight* Highlights[4][16]; // per player, in tick order
+    /* 0x3F68 */ cReplayFrame Frames[128];
     /* 0x5D68 */ char* WriteBlock; // the 16KB block handed to the memory card (SSX 3 name)
     /* 0x5D6C */ char* WriteData; // where the next saved bytes go in the 16KB block (SSX 3 name)
     /* 0x5D70 */ char* WriteTmp; // the temporary write buffer (SSX 3 name)

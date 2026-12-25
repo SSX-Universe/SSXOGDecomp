@@ -45,7 +45,7 @@ static inline tRaceRoster& getRace(cGameData& table) { return table.Roster; }
 static inline cReplay* getReplay()
 {
     cGame* game = D_002852F8.getGame();
-    cReplay* replay = game->Unknown38;
+    cReplay* replay = game->Replay;
     ASSERT(game != 0);
     return replay;
 }
@@ -64,7 +64,7 @@ INCLUDE_ASM("ai/control/finishlinecontrol", isFinishWaitOver__18cFinishLineContr
 #ifdef SKIP_ASM
 int cFinishLineControl::isFinishWaitOver()
 {
-    return cFinishLineControlState::Unknown08 > 1 && Unknown0C > 0xF0;
+    return cFinishLineControlState::FinishState > 1 && FinishFrames > 0xF0;
 }
 #endif
 
@@ -72,7 +72,7 @@ INCLUDE_ASM("ai/control/finishlinecontrol", isReactionDone__18cFinishLineControl
 #ifdef SKIP_ASM
 int cFinishLineControl::isReactionDone()
 {
-    return cFinishLineControlState::Unknown08 == 4;
+    return cFinishLineControlState::FinishState == 4;
 }
 #endif
 
@@ -82,11 +82,11 @@ void cFinishLineControl::gainFocus(int previous)
 {
     ASSERT(previous != 3);
     if (riderView(this)->Speed > 277.77777f) {
-        cFinishLineControlState::Unknown08 = 0;
+        cFinishLineControlState::FinishState = 0;
     } else {
-        cFinishLineControlState::Unknown08 = 1;
+        cFinishLineControlState::FinishState = 1;
     }
-    Unknown0C = 0;
+    FinishFrames = 0;
 }
 #endif
 
@@ -95,31 +95,31 @@ INCLUDE_ASM("ai/control/finishlinecontrol", update__18cFinishLineControlRC11tCon
 // What a rider does after the line: slows down, stops, and shows how he took his place.
 void cFinishLineControl::update(const tControlCmd& cmd)
 {
-    Unknown0C++;
-    bool isLate = Unknown0C > 0x12C;
-    switch (cFinishLineControlState::Unknown08) {
+    FinishFrames++;
+    bool isLate = FinishFrames > 0x12C;
+    switch (cFinishLineControlState::FinishState) {
     case 0:
         setupCrouchBrake(0.0f, 1.0f);
-        if (isLate || EA::Math::fAbs(Unknown1FC.X) == 1.0f || Unknown160 < 277.77777f) {
+        if (isLate || EA::Math::fAbs(Brake.X) == 1.0f || Unknown160 < 277.77777f) {
             setupLean(0.0f);
-            cFinishLineControlState::Unknown08 = 1;
+            cFinishLineControlState::FinishState = 1;
         }
         break;
     case 1:
         moveCrouch(0.0f);
         setupLean(0.0f);
         moveBrake(0.0f);
-        Unknown150 *= 0.93f;
+        Velocity *= 0.93f;
         Unknown160 *= 0.93f;
-        if (isLate || (Unknown1FC.X == 0.0f && Unknown214.X == 0.0f)) {
+        if (isLate || (Brake.X == 0.0f && Lean.X == 0.0f)) {
             func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0xEC, 0, 5);
-            cFinishLineControlState::Unknown08 = 2;
-            Unknown150 = t4Vector(0.0f, 0.0f, 0.0f, 0.0f);
+            cFinishLineControlState::FinishState = 2;
+            Velocity = t4Vector(0.0f, 0.0f, 0.0f, 0.0f);
             Unknown160 = 0.0f;
         }
         break;
     case 2:
-        Unknown150 = t4Vector(0.0f, 0.0f, 0.0f, 0.0f);
+        Velocity = t4Vector(0.0f, 0.0f, 0.0f, 0.0f);
         Unknown160 = 0.0f;
         if (isLate || reinterpret_cast<cUnknown151980*>(Unknown6CF4)->func_00150F10()) {
             tRaceRoster& race = getRace(gGameData);
@@ -127,25 +127,25 @@ void cFinishLineControl::update(const tControlCmd& cmd)
             if (mode == 5 || mode == 3) {
                 if (func_00159328(*reinterpret_cast<int*>(reinterpret_cast<char*>(&getUnknown83D0()) + 0x70),
                                   race.Track) == 3) {
-                    func_0013D3C0(*this, Unknown464->Unknown44);
+                    func_0013D3C0(*this, Entry->Unknown44);
                 } else {
-                    func_0013D320(*this, Unknown464->Unknown44);
+                    func_0013D320(*this, Entry->Unknown44);
                 }
             } else {
-                if (Unknown110 < (*reinterpret_cast<int*>(&getRace(gGameData)) + 1) / 2) {
-                    func_0013D320(*this, Unknown464->Unknown44);
+                if (RaceRanking < (*reinterpret_cast<int*>(&getRace(gGameData)) + 1) / 2) {
+                    func_0013D320(*this, Entry->Unknown44);
                 } else {
-                    func_0013D3C0(*this, Unknown464->Unknown44);
+                    func_0013D3C0(*this, Entry->Unknown44);
                 }
             }
-            setMotionState(4);
-            cFinishLineControlState::Unknown08 = 3;
+            setMotionState(MS_Static);
+            cFinishLineControlState::FinishState = 3;
         }
         break;
     case 3:
         if (reinterpret_cast<cUnknown151980*>(Unknown6CF4)->func_00150F10()) {
             func_0013D500(this);
-            cFinishLineControlState::Unknown08 = 4;
+            cFinishLineControlState::FinishState = 4;
         }
         break;
     case 4:
@@ -314,7 +314,7 @@ void cResetWaitControl::loseFocus(int next)
     rider->Unknown370 = 1.0f;
     rider->Unknown374 = 0.0f;
     if (rider->Unknown24 >= 0) {
-        D_002852F8.getGame()->Unknown30->func_001A32C8(0xC, rider->Unknown24);
+        D_002852F8.getGame()->OverlayMan->func_001A32C8(0xC, rider->Unknown24);
     }
 }
 #endif
@@ -323,7 +323,7 @@ INCLUDE_ASM("ai/control/finishlinecontrol", gainFocus__17cResetWaitControli);
 #ifdef SKIP_ASM
 void cResetWaitControl::gainFocus(int previous)
 {
-    cResetWaitControlState::Unknown08 = 0.0f;
+    cResetWaitControlState::WaitSec = 0.0f;
 }
 #endif
 
@@ -332,35 +332,35 @@ INCLUDE_ASM("ai/control/finishlinecontrol", update__17cResetWaitControlRC11tCont
 // Fades the picture out and in again around the reset, and puts the rider back.
 void cResetWaitControl::update(const tControlCmd& cmd)
 {
-    cResetWaitControlState::Unknown08 += 1.0f / 60.0f;
-    Unknown448 = bracket(0.0f, (0.5f - cResetWaitControlState::Unknown08) * 2.0f, 1.0f);
-    if (cResetWaitControlState::Unknown08 > 0.2f) {
-        if (Unknown38 >= 0) {
-            D_002852F8.getGame()->Unknown30->showOverlay(0xC, Unknown38);
+    cResetWaitControlState::WaitSec += 1.0f / 60.0f;
+    Opacity = bracket(0.0f, (0.5f - cResetWaitControlState::WaitSec) * 2.0f, 1.0f);
+    if (cResetWaitControlState::WaitSec > 0.2f) {
+        if (ViewIndex >= 0) {
+            D_002852F8.getGame()->OverlayMan->showOverlay(0xC, ViewIndex);
         }
-        Unknown44C = bracket(0.0f, 1.0f - (0.5f - cResetWaitControlState::Unknown08) / 0.3f, 1.0f);
+        FadeAlpha = bracket(0.0f, 1.0f - (0.5f - cResetWaitControlState::WaitSec) / 0.3f, 1.0f);
     }
-    if (cResetWaitControlState::Unknown08 > 0.8f) {
+    if (cResetWaitControlState::WaitSec > 0.8f) {
         cReplay* replay = getReplay();
         if (replay) {
-            if (isPlayback(replay) && D_002C4738 == Unknown460) {
+            if (isPlayback(replay) && D_002C4738 == AIIndex) {
                 if (isScriptPlaying(gReplayCamera) || gReplayCamera[0xC]) {
                     stopScript(gReplayCamera);
                 }
-                if (isScriptPlaying(D_002852F8.getGame()->Views[0].Unknown10) ||
-                    reinterpret_cast<int*>(D_002852F8.getGame()->Views[0].Unknown10)[0xC]) {
-                    stopScript(D_002852F8.getGame()->Views[0].Unknown10);
+                if (isScriptPlaying(D_002852F8.getGame()->Views[0].Camera) ||
+                    reinterpret_cast<int*>(D_002852F8.getGame()->Views[0].Camera)[0xC]) {
+                    stopScript(D_002852F8.getGame()->Views[0].Camera);
                 }
             }
         }
-        if (Unknown10 < 0.0f) {
-            func_001071F0(Unknown0C);
+        if (ResetAhead < 0.0f) {
+            func_001071F0(ResetHeight);
         } else {
-            func_00107408__8cBoarderffi(this, Unknown10, Unknown0C);
+            func_00107408__8cBoarderffi(this, ResetAhead, ResetHeight);
         }
     }
-    if (D_002852F8.getGame()->Unknown38 && D_002852F8.getGame()->Unknown38->AutoReplay) {
-        Unknown44C = 0.0f;
+    if (D_002852F8.getGame()->Replay && D_002852F8.getGame()->Replay->AutoReplay) {
+        FadeAlpha = 0.0f;
     }
 }
 #endif

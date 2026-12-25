@@ -39,13 +39,13 @@ public:
 
 class cGroundMotionState : public cReplayRecordHeader {
 public:
-    /* 0x08 */ float Unknown08; // where the board's chatter is, in radians (SSX 3's ChatterTime)
+    /* 0x08 */ float ChatterTime; // where the board's chatter is, in radians (SSX 3's ChatterTime)
 };
 
 class cRailSlideMotionState : public cReplayRecordHeader {
 public:
-    /* 0x08 */ float Unknown08; // how far the rider leans on the rail, in degrees or radians (SSX 3's RailLeanAngle)
-    /* 0x0C */ float Unknown0C; // the time on the rail in seconds (SSX 3's RailTime)
+    /* 0x08 */ float RailLeanAngle; // how far the rider leans on the rail, in degrees or radians (SSX 3's RailLeanAngle)
+    /* 0x0C */ float RailTime; // the time on the rail in seconds (SSX 3's RailTime)
 };
 
 // How a wipe-out starts (unnamed).
@@ -59,11 +59,11 @@ struct tAIUnknownWipeOut {
 
 class cWipeoutMotionState : public cReplayRecordHeader {
 public:
-    /* 0x08 */ float Unknown08; // over 0.1 the slide sound is silent
-    /* 0x0C */ float Unknown0C;
-    /* 0x10 */ float Unknown10;
-    /* 0x14 */ float Unknown14;
-    /* 0x18 */ float Unknown18;
+    /* 0x08 */ float InAirSec; // over 0.1 the slide sound is silent
+    /* 0x0C */ float WipeoutSec;
+    /* 0x10 */ float OnGroundSec;
+    /* 0x14 */ float InputFlip;
+    /* 0x18 */ float InputRoll;
     /* 0x20 */ tAIUnknownWipeOut WipeOut;
 };
 
@@ -74,28 +74,28 @@ public:
 
 class cBumpControlState : public cReplayRecordHeader {
 public:
-    /* 0x08 */ float Unknown08; // the spin a hard bump gives him
-    /* 0x0C */ float Unknown0C; // the angle turned so far
+    /* 0x08 */ float BumpAngle; // the spin a hard bump gives him
+    /* 0x0C */ float BumpAngleDone; // the angle turned so far
 };
 
 class cCruiseControlState : public cReplayRecordHeader {
 public:
-    /* 0x08 */ float Unknown08; // the seconds since func_001033D0 last had something to do
-    /* 0x0C */ int Unknown0C; // this game: set while a flag of the command holds (checked: cruise update)
+    /* 0x08 */ float LookBehindSec; // the seconds since func_001033D0 last had something to do
+    /* 0x0C */ int IsJumpHeld; // this game: set while a flag of the command holds (checked: cruise update)
     /* 0x10 */ // this game: the state is 0x10 bytes; SSX Tricky's int Unknown10 is left out
 };
 
 class cFinishLineControlState : public cReplayRecordHeader {
 public:
-    /* 0x08 */ int Unknown08; // the step of the sequence after the finish
-    /* 0x0C */ int Unknown0C; // the frames since
+    /* 0x08 */ int FinishState; // the step of the sequence after the finish
+    /* 0x0C */ int FinishFrames; // the frames since
 };
 
 class cResetWaitControlState : public cReplayRecordHeader {
 public:
-    /* 0x08 */ float Unknown08; // the seconds waited
-    /* 0x0C */ float Unknown0C;
-    /* 0x10 */ float Unknown10; // this game: the state is 0x14 bytes (checked: the bucket node is at 0x868)
+    /* 0x08 */ float WaitSec; // the seconds waited
+    /* 0x0C */ float ResetHeight;
+    /* 0x10 */ float ResetAhead; // this game: the state is 0x14 bytes (checked: the bucket node is at 0x868)
     /* 0x14 */ // SSX Tricky's int Unknown14 is left out
 };
 
@@ -114,44 +114,44 @@ public:
 
 class cLandNormalControlState : public cReplayRecordHeader {
 public:
-    /* 0x08 */ float Unknown08;
+    /* 0x08 */ float LandCrouch;
 };
 
 class cNaturalAirControlState : public cReplayRecordHeader {
 public:
-    /* 0x08 */ float Unknown08; // the rider's Unknown214 when the control began
+    /* 0x08 */ float StartLean; // the rider's Unknown214 when the control began
 };
 
 class cPrewindControlState : public cReplayRecordHeader {
 public:
-    /* 0x08 */ int Unknown08;
+    /* 0x08 */ int IsAborted;
     /* 0x0C */ int Unknown0C; // this game only (checked: the virtual base pointer is at 0x10, func _$_15cPrewindControl)
 };
 
 class cRailSlideControlState : public cReplayRecordHeader {
 public:
-    /* 0x08 */ int Unknown08;
-    /* 0x0C */ int Unknown0C; // the angle turned so far, in degrees
-    /* 0x10 */ int Unknown10;
+    /* 0x08 */ int RailTurn;
+    /* 0x0C */ int TurnedAngle; // the angle turned so far, in degrees
+    /* 0x10 */ int IsJumpHeld;
 };
 
 class cSpinControlState : public cReplayRecordHeader {
 public:
-    /* 0x08 */ int Unknown08;
-    /* 0x0C */ float Unknown0C;
-    /* 0x10 */ float Unknown10;
-    /* 0x14 */ float Unknown14;
-    /* 0x18 */ float Unknown18;
-    /* 0x1C */ float Unknown1C;
-    /* 0x20 */ float Unknown20;
-    /* 0x24 */ float Unknown24;
-    /* 0x28 */ float Unknown28;
-    /* 0x2C */ float Unknown76C; // how fast he turns, in radians a second; its handler offset, as the rider has an Unknown2C
-    /* 0x30 */ float Unknown770; // how fast he flips; its handler offset
-    /* 0x34 */ float Unknown34; // the angle about Unknown40 (func_0011DB00)
+    /* 0x08 */ int SpinState;
+    /* 0x0C */ float OutOfSpinPercent;
+    /* 0x10 */ float OutOfSpinAngle;
+    /* 0x14 */ float MaxSpinSpeed;
+    /* 0x18 */ float MinSpinSpeed;
+    /* 0x1C */ float LeastSpinSpeed;
+    /* 0x20 */ float MaxFlipSpeed;
+    /* 0x24 */ float MinFlipSpeed;
+    /* 0x28 */ float LeastFlipSpeed;
+    /* 0x2C */ float SpinSpeed; // how fast he turns, in radians a second; its handler offset, as the rider has an Unknown2C
+    /* 0x30 */ float FlipSpeed; // how fast he flips; its handler offset
+    /* 0x34 */ float LandTurnAngle; // the angle about LandTurnAxis (func_0011DB00)
     /* 0x38 */ char Unknown38[8];
-    /* 0x40 */ t4Vector Unknown40;
-    /* 0x50 */ int Unknown50; // checked: update reads it as an int
+    /* 0x40 */ t4Vector LandTurnAxis;
+    /* 0x50 */ int IsLateSpin; // checked: update reads it as an int
     /* 0x54 */ float Unknown54;
     /* 0x58 */ int Unknown58;
     /* 0x5C */ int Unknown5C;
@@ -208,36 +208,36 @@ struct tBoarderRenderMatrix {
 struct tBoarderRenderRecord {
     tBoarderRenderRecord()
     {
-        Unknown1C4 = 0;
-        Unknown1C0 = 0;
+        Count = 0;
+        NextSlot = 0;
     }
     void clear()
     {
-        Unknown1C4 = 0;
-        Unknown1C0 = 0;
+        Count = 0;
+        NextSlot = 0;
     }
     void func_001F08D0(tBoarderRenderMatrix* newest); // draws it
-    void setColour(float alpha, const tRGB& colour) { Unknown1C8.set(alpha, colour); } // descriptive name
-    bool isDrawable() const { return Unknown1C4 >= 2; } // descriptive name
-    tBoarderRenderMatrix* next() { return &Matrices[Unknown1C0]; }
+    void setColour(float alpha, const tRGB& colour) { Colour.set(alpha, colour); } // descriptive name
+    bool isDrawable() const { return Count >= 2; } // descriptive name
+    tBoarderRenderMatrix* next() { return &Matrices[NextSlot]; }
     void add()
     {
-        Unknown1C0 = (Unknown1C0 + 1) % 7;
-        if (Unknown1C4 < 7) {
-            Unknown1C4++;
+        NextSlot = (NextSlot + 1) % 7;
+        if (Count < 7) {
+            Count++;
         }
     }
     void remove()
     {
-        if (Unknown1C4 > 0) {
-            Unknown1C4--;
+        if (Count > 0) {
+            Count--;
         }
     }
 
     /* 0x000 */ tBoarderRenderMatrix Matrices[7];
-    /* 0x1C0 */ int Unknown1C0; // the slot the next matrix goes to
-    /* 0x1C4 */ int Unknown1C4; // the number of matrices in use
-    /* 0x1C8 */ tBoarderRenderVector Unknown1C8; // the colour, alpha first
+    /* 0x1C0 */ int NextSlot; // the slot the next matrix goes to
+    /* 0x1C4 */ int Count; // the number of matrices in use
+    /* 0x1C8 */ tBoarderRenderVector Colour; // the colour, alpha first
     /* 0x1D8 */ char Unknown1D8[8];
 };
 
@@ -254,22 +254,22 @@ public:
     void func_0011EB00(tBoarderRenderMatrix* out);
 
     /* 0x000 */ // cBoarder virtual base pointer
-    /* 0x004 */ int Unknown004;
-    /* 0x008 */ cPlayerShadow* Unknown008; // the shadow (0x180 bytes)
-    /* 0x00C */ tBoarderValue Unknown00C;
-    /* 0x020 */ tBoarderRenderRecord Unknown020;
-    /* 0x200 */ tBoarderRenderRecord Unknown200;
-    /* 0x3E0 */ cBoardSpray* Unknown3E0; // the rider's effects (0xC360 bytes)
-    /* 0x3E4 */ cPlayerIndicator* Unknown3E4; // the player's indicator (0x260 bytes)
-    /* 0x3E8 */ int Unknown3EC; // set while the two particle systems below run
-    /* 0x3EC */ int Unknown3F0[2]; // the ids of the two particle systems, by side
-    /* 0x3F4 */ int Unknown3F8; // the two levels of detail
-    /* 0x3F8 */ int Unknown3FC;
-    /* 0x3FC */ tBoarderRenderVector Unknown400;
-    /* 0x40C */ tBoarderRenderVector Unknown410[3];
+    /* 0x004 */ int HasShadow;
+    /* 0x008 */ cPlayerShadow* Shadow; // the shadow (0x180 bytes)
+    /* 0x00C */ tBoarderValue HandGlow;
+    /* 0x020 */ tBoarderRenderRecord HandStreamer;
+    /* 0x200 */ tBoarderRenderRecord BoardStreamer;
+    /* 0x3E0 */ cBoardSpray* Spray; // the rider's effects (0xC360 bytes)
+    /* 0x3E4 */ cPlayerIndicator* Indicator; // the player's indicator (0x260 bytes)
+    /* 0x3E8 */ int HasHandParticles; // set while the two particle systems below run
+    /* 0x3EC */ int HandParticles[2]; // the ids of the two particle systems, by side
+    /* 0x3F4 */ int ModelLOD; // the two levels of detail
+    /* 0x3F8 */ int SecondLOD; // descriptive name
+    /* 0x3FC */ tBoarderRenderVector Ambient; // descriptive name
+    /* 0x40C */ tBoarderRenderVector LightColours[3]; // descriptive name
     /* 0x43C */ char Unknown43C[4];
-    /* 0x440 */ tBoarderRenderVector Unknown440[3];
-    /* 0x470 */ tBoarderRenderVector Unknown470;
+    /* 0x440 */ tBoarderRenderVector LightDirections[3]; // descriptive name
+    /* 0x470 */ tBoarderRenderVector TotalLight;
 };
 
 // Descriptive name: a vector times scale. With the product written in place, cGroundMotion::resolve (94.7%) and
@@ -352,7 +352,7 @@ public:
     float func_0010FC88(const tSurfData* surface, float depth, float depthSpeed);
     bool func_0010FD58(); // looks for the ground under the body
     /* 0x64 */ char Unknown64[0xC];
-    /* 0x70 */ cRigidBody Unknown70; // the body that tumbles
+    /* 0x70 */ cRigidBody Body; // the body that tumbles; descriptive name
 };
 
 // 0x5F0 (motion state 6). Size 0x10.
@@ -377,8 +377,8 @@ public:
     // Descriptive name.
     void setSpin(float first, float second)
     {
-        Unknown08 = first;
-        Unknown0C = second;
+        BumpAngle = first;
+        BumpAngleDone = second;
     }
 
     void gainFocus(int previous);
@@ -508,8 +508,8 @@ public:
 class cPrewindControl : virtual public cBoarder, private cPrewindControlState {
 public:
     // Descriptive names, after the member: the state is a private base in retail, and the riders' code reads it.
-    int getUnknown08() const { return Unknown08; }
-    void setUnknown08(int value) { Unknown08 = value; }
+    int getUnknown08() const { return IsAborted; }
+    void setUnknown08(int value) { IsAborted = value; }
     int getUnknown0C() const { return Unknown0C; }
     void setUnknown0C(int value) { Unknown0C = value; }
 

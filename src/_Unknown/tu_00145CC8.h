@@ -319,7 +319,7 @@ public:
     void close();
     void* takeFile(int handle, int flags, const char* name);
 
-    /* 0x00 */ int Unknown00;
+    /* 0x00 */ int IsOpen;
     /* 0x04 */ char Unknown04[0xC];
     virtual void unknownSlot1();
     virtual void unknownSlot2();

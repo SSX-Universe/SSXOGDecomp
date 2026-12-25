@@ -52,7 +52,7 @@ cAnimObjectNode::cAnimObjectNode(int bucket, int type, tInstanceRecord* instance
     AnimType = data->Type;
     FromTime = data->FromTime < 0.0f ? 1.0f : data->FromTime;
     ToTime = data->ToTime < 0.0f ? model->UnknownC : data->ToTime;
-    Unknown18 = EA::Math::floatToInt(data->Unknown1C * 60.0f);
+    ScriptInterval = EA::Math::floatToInt(data->ScriptInterval * 60.0f);
     float time = FromTime;
     if (data->RandomStart) {
         time = AIfrand(FromTime, ToTime);
@@ -75,9 +75,9 @@ cAnimObjectNode::cAnimObjectNode(int bucket, int type, tInstanceRecord* instance
     AnimActive = 1;
     AnimComplete = 0;
     if (start) {
-        Unknown1C = Unknown18;
+        ScriptDelay = ScriptInterval;
     } else {
-        Unknown1C = 0;
+        ScriptDelay = 0;
     }
 }
 #endif
@@ -95,7 +95,7 @@ cAnimObjectNode::cAnimObjectNode(int bucket, cBxReplayFrame* data) : cController
     if (hasBounds) {
         cAnimObjectNode::makeBounds();
         data->read(reinterpret_cast<char*>(&Bounds->Center), sizeof(t4Vector));
-        data->read(reinterpret_cast<char*>(&Bounds->UnknownC8), sizeof(t3Vector));
+        data->read(reinterpret_cast<char*>(&Bounds->Rotation), sizeof(t3Vector));
     }
     func_0019F3B8();
     if (FrameCount) {
@@ -127,11 +127,11 @@ INCLUDE_ASM("object/animobject", onCollide__15cAnimObjectNodePC11tScriptPoseT1P1
 // alone where Tricky hands it all three.
 void cAnimObjectNode::onCollide(const tScriptPose* start, const tScriptPose* end, tScriptRider* rider)
 {
-    if (Unknown1C == 0) {
-        int script = getWScriptHeaderId(&gCourseData, Instance, 1);
-        Unknown1C = Unknown18;
+    if (ScriptDelay == 0) {
+        int script = getWScriptHeaderId(&gCourseData, Instance, kInstanceScript_OnCollide);
+        ScriptDelay = ScriptInterval;
         if (script != -1) {
-            new ("Script", 0x40000000) cScriptNode(3, script, Instance, rider, 0, 0);
+            new ("Script", 0x40000000) cScriptNode(kBucket_Objects, script, Instance, rider, 0, 0);
         }
     }
 }
@@ -296,7 +296,7 @@ void cAnimObjectNode::func_0019D688(const t4Matrix* transform, int flag)
         D_00295E90.func_0011ED28(0, 2, 0.01f);
         D_00295E90.func_001BE6D8(reinterpret_cast<tUVScrollModel*>(model), getWorldMaterials(),
                                  reinterpret_cast<const tInstanceRecord*>(transform),
-                                 reinterpret_cast<const t4Matrix*>(&Instance->Unknown40),
+                                 reinterpret_cast<const t4Matrix*>(&Instance->LightMats),
                                  reinterpret_cast<int>(matrices), 0);
         D_002913B0.func_001CB238(0, 0);
         D_00295E90.func_0011ED28(0, 2, 0.08f);
@@ -331,11 +331,11 @@ INCLUDE_ASM("object/animobject", func_00122C10__15cAnimObjectNodeP8t4Matrix);
 void cAnimObjectNode::func_00122C10(t4Matrix* out)
 {
     hasBounds(); // the result goes unused: an assertion
-    float angleZ = Bounds->UnknownC8.Vector.Z;
+    float angleZ = Bounds->Rotation.Vector.Z;
     reinterpret_cast<tDrawMatrix*>(out)->identity();
     out->rotate(t4Vector(0.0f, 0.0f, 1.0f, 0.0f), angleZ);
-    out->rotate(t4Vector(0.0f, 1.0f, 0.0f, 0.0f), Bounds->UnknownC8.Vector.Y);
-    out->rotate(t4Vector(1.0f, 0.0f, 0.0f, 0.0f), Bounds->UnknownC8.Vector.X);
+    out->rotate(t4Vector(0.0f, 1.0f, 0.0f, 0.0f), Bounds->Rotation.Vector.Y);
+    out->rotate(t4Vector(1.0f, 0.0f, 0.0f, 0.0f), Bounds->Rotation.Vector.X);
     t4Matrix upright(1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f);
     *out *= upright;
     out->Rows[3] = Bounds->Center;
@@ -383,7 +383,7 @@ void cAnimObjectNode::writeToReplayFrame(cBxReplayFrame* data)
     data->write(reinterpret_cast<const char*>(&hasBounds), sizeof(hasBounds));
     if (hasBounds) {
         data->write(reinterpret_cast<const char*>(&Bounds->Center), sizeof(t4Vector));
-        data->write(reinterpret_cast<const char*>(&Bounds->UnknownC8), sizeof(t3Vector));
+        data->write(reinterpret_cast<const char*>(&Bounds->Rotation), sizeof(t3Vector));
     }
     if (FrameCount > 0) {
         for (int i = 0; i < FrameCount; i++) {
@@ -423,7 +423,7 @@ void cAnimObjectNode::makeBounds()
         extent = EA::Math::fAbs(max.Vector.Z);
     }
     Bounds->Center = t4Vector(0.0f, 0.0f, 0.0f, 1.0f);
-    Bounds->UnknownC8 = asVector3(t4Vector(0.0f, 0.0f, 0.0f, 0.0f));
+    Bounds->Rotation = asVector3(t4Vector(0.0f, 0.0f, 0.0f, 0.0f));
     Bounds->Extent = t4Vector(extent, extent, extent, 0.0f);
     Bounds->Min = Instance->getPosition() + t4Vector(-extent, -extent, -extent, 0.0f);
     Bounds->Max = Instance->getPosition() + t4Vector(extent, extent, extent, 0.0f);
@@ -441,7 +441,7 @@ void cAnimObjectNode::setBoundsPose(const t4Vector& center, const t3Vector& valu
 {
     if (Bounds) {
         Bounds->Center = center;
-        Bounds->UnknownC8 = value;
+        Bounds->Rotation = value;
     }
 }
 #endif
@@ -574,8 +574,8 @@ void cAnimComboNode::update()
         return;
     }
     // cAnimObjectNode::tickScriptDelay(), written out: retail reaches the members straight from this object.
-    if (Unknown18 >= 0 && Unknown1C > 0) {
-        Unknown1C--;
+    if (ScriptInterval >= 0 && ScriptDelay > 0) {
+        ScriptDelay--;
     }
     if (AnimComplete2) {
         return;

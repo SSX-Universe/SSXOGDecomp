@@ -18,17 +18,17 @@ struct tCamRegionData {
     /* 0x094 */ char Unknown098[0x118 - 0x94];
     /* 0x118 */ tCamRegionData* Unknown11C; // the position half's own start
     /* 0x11C */ char Unknown11C_[0x14C - 0x11C];
-    /* 0x14C */ float Unknown150; // the radius of the region
-    /* 0x150 */ int Unknown154;   // an index into cBxCamera's targets
-    /* 0x154 */ char Unknown158[0x170 - 0x154];
-    /* 0x170 */ int Unknown174;   // whether the region is a cylinder; a sphere if not
-    /* 0x174 */ float Unknown178; // its length
-    /* 0x178 */ float Unknown17C; // its turn about z
-    /* 0x17C */ float Unknown180; // and about y
-    /* 0x180 */ int Unknown184;   // whether the target has to be in the state isInState looks at first
-    /* 0x184 */ float Unknown188; // how far the target has to be then
-    /* 0x188 */ int Unknown18C;   // whether the target's rider has to be in state 5 or 6
-    /* 0x18C */ int Unknown190;   // the stage area the position is relative to, 0 for none
+    /* 0x14C */ float Radius; // the radius of the region
+    /* 0x150 */ int Target;   // an index into cBxCamera's targets
+    /* 0x154 */ char HasLeaveScript[0x170 - 0x154];
+    /* 0x170 */ int IsCylinder;   // whether the region is a cylinder; a sphere if not
+    /* 0x174 */ float Length; // its length
+    /* 0x178 */ float Yaw; // its turn about z
+    /* 0x17C */ float Pitch; // and about y
+    /* 0x180 */ int IsForJump;   // whether the target has to be in the state isInState looks at first
+    /* 0x184 */ float LandDistance; // how far the target has to be then
+    /* 0x188 */ int IsForWipeout;   // whether the target's rider has to be in state 5 or 6
+    /* 0x18C */ int StageArea;   // the stage area the position is relative to, 0 for none
 };
 
 // SSX Tricky's CamRegion.

@@ -29,8 +29,8 @@ INCLUDE_ASM("input/input", setDefaults);
 extern "C" void setDefaults(cInput* input, cPadDevice* pad)
 {
     input->Pad = pad;
-    pad->Unknown28 = 0;
-    pad->Unknown08 |= pad->Unknown0C;
+    pad->Key = 0;
+    pad->LastButtons |= pad->Buttons;
     input->setButtons(0, -1, 0);
     input->setButtons(1, -1, 0);
     input->setButtons(2, -1, 0);
@@ -159,7 +159,7 @@ INCLUDE_ASM("input/input", checkExact__6cInputi);
 // Whether the buttons held match the entry exactly.
 bool cInput::checkExact(int index)
 {
-    return (Pad->Unknown0C & Masks[index]) == Values[index];
+    return (Pad->Buttons & Masks[index]) == Values[index];
 }
 #endif
 
@@ -171,7 +171,7 @@ bool cInput::checkAny(int index)
     if (Values[index] == -1) {
         return 0;
     }
-    return (Pad->Unknown0C & Values[index]) != 0;
+    return (Pad->Buttons & Values[index]) != 0;
 }
 #endif
 
@@ -180,7 +180,7 @@ INCLUDE_ASM("input/input", checkExactPressed__6cInputi);
 // Like checkExact, for the buttons that went down since last time.
 bool cInput::checkExactPressed(int index)
 {
-    return (Pad->Unknown0C & ~Pad->Unknown08 & Masks[index]) == Values[index];
+    return (Pad->Buttons & ~Pad->LastButtons & Masks[index]) == Values[index];
 }
 #endif
 
@@ -192,7 +192,7 @@ bool cInput::checkAnyPressed(int index)
     if (Values[index] == -1) {
         return 0;
     }
-    return (Pad->Unknown0C & ~Pad->Unknown08 & Values[index]) != 0;
+    return (Pad->Buttons & ~Pad->LastButtons & Values[index]) != 0;
 }
 #endif
 
@@ -205,16 +205,16 @@ float cInput::readAxis(int index)
     unsigned int flags = Axes[index].Flags;
     float value = 0.0f;
 
-    if (flags & 0x3F000) {
-        value = -((flags & 0x71C7) ? Pad->Unknown10 : Pad->Unknown14);
+    if (flags & ANALOG_PAD_ALL) {
+        value = -((flags & ANALOG_ALL_X) ? Pad->DirectionX : Pad->DirectionY);
     }
-    if (value == 0.0f && (flags & 0x3F)) {
-        value = -((flags & 0x71C7) ? Pad->Unknown18 : Pad->Unknown1C);
+    if (value == 0.0f && (flags & ANALOG_JOY_L_ALL)) {
+        value = -((flags & ANALOG_ALL_X) ? Pad->LeftStickX : Pad->LeftStickY);
     }
-    if (value == 0.0f && (flags & 0xFC0)) {
-        value = -((flags & 0x71C7) ? Pad->Unknown20 : Pad->Unknown24);
+    if (value == 0.0f && (flags & ANALOG_JOY_R_ALL)) {
+        value = -((flags & ANALOG_ALL_X) ? Pad->RightStickX : Pad->RightStickY);
     }
-    if (((flags & 0x12492) && value < 0.0f) || ((flags & 0x24924) && value > 0.0f)
+    if (((flags & ANALOG_ALL_POS) && value < 0.0f) || ((flags & ANALOG_ALL_NEG) && value > 0.0f)
         || 0.38046828f > EA::Math::fAbs(value)) {
         value = 0.0f;
     } else if (Axes[index].Inverted) {
@@ -493,7 +493,7 @@ INCLUDE_ASM("input/input", func_00182198__6cInput);
 #ifdef SKIP_ASM
 void cInput::func_00182198()
 {
-    Pad->Unknown28 = 0;
+    Pad->Key = 0;
 }
 #endif
 
@@ -501,7 +501,7 @@ INCLUDE_ASM("input/input", func_001821A8__6cInput);
 #ifdef SKIP_ASM
 int cInput::func_001821A8()
 {
-    return Pad->Unknown28;
+    return Pad->Key;
 }
 #endif
 

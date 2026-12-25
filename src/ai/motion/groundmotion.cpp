@@ -23,7 +23,7 @@ extern float D_0031D308;
 #ifdef SKIP_ASM
 void cGroundMotion::gainFocus(int previous)
 {
-    Unknown1DC = 0;
+    Unknown1DC = kRSM_None;
     Unknown08 = 0.0f;
     D_00343050->func_00218B68(this);
 }
@@ -49,16 +49,16 @@ float cGroundMotion::getSnowForce(const tSurfData* surface, float depth, float d
 {
     float force;
     if (depth > 0.0f) {
-        force = -(surface->Unknown00 / 30.0f) * depth;
+        force = -(surface->Gravity / 30.0f) * depth;
         if (depthSpeed > 0.0f) {
-            force += -surface->Unknown20 * depthSpeed;
+            force += -surface->PowderDamping * depthSpeed;
         }
-    } else if (depth > -Unknown294) {
-        force = -surface->Unknown00 * depth / Unknown294;
-        force += -surface->Unknown20 * depthSpeed;
+    } else if (depth > -PowderDepth1G) {
+        force = -surface->Gravity * depth / PowderDepth1G;
+        force += -surface->PowderDamping * depthSpeed;
     } else {
-        float lowest = -Unknown298 < depth ? depth : -Unknown298;        force = surface->Unknown00 * (1.0f - (lowest + Unknown294) * 2.0f / (Unknown298 - Unknown294));
-        force += -surface->Unknown20 * depthSpeed;
+        float lowest = -PowderDepth3G < depth ? depth : -PowderDepth3G;        force = surface->Gravity * (1.0f - (lowest + PowderDepth1G) * 2.0f / (PowderDepth3G - PowderDepth1G));
+        force += -surface->PowderDamping * depthSpeed;
     }
     return force;
 }
@@ -79,34 +79,34 @@ INCLUDE_ASM("ai/motion/groundmotion", getBoostForce__13cGroundMotionPC9tSurfData
 // The push of the rider's boost and of his carving, towards the speed the surface lets him reach.
 float cGroundMotion::getBoostForce(const tSurfData* surface)
 {
-    if (Unknown1FC.X > 0.0f || Unknown428 == 0xB || Unknown428 == 0xC) {
+    if (Brake.X > 0.0f || ControlState == 0xB || ControlState == 0xC) {
         return 0.0f;
     }
-    if (Unknown150 * Unknown180 < 0.0f) {
+    if (Velocity * Forward < 0.0f) {
         return 0.0f;
     }
     float boost = 0.0f;
-    float angle = Unknown1B0 - Unknown370;
+    float angle = Heading - PathHeading;
     float aim = (1.0471976f - EA::Math::fAbs(angle - EA::Math::fFloor(angle * 0.15915494f + 0.5f) * 6.2831855f)) / 0.52359879f;
     aim = aim < 1.0f ? aim : 1.0f;
-    float drive = Unknown130;
-    if (Unknown134 > 0.0f) {
+    float drive = BoostWarp;
+    if (SpeedBoostSec > 0.0f) {
         float least = aim * 5.5f;
         drive = drive < least ? least : drive;
     }
     if (drive > 0.0f) {
-        float turn = 0.08823055f - EA::Math::fAbs(Unknown214.X);
+        float turn = 0.08823055f - EA::Math::fAbs(Lean.X);
         if (turn > 0.0f) {
             drive *= turn;
             boost += drive *
-                     (Unknown320.Vector.Z < 0.0f ? 2300.334f : Unknown320.Vector.Z * 1053.4484f + 2300.334f);
+                     (SlipDir.Vector.Z < 0.0f ? 2300.334f : SlipDir.Vector.Z * 1053.4484f + 2300.334f);
         }
     }
     float room = surface->Unknown28 * 27.777777f - Unknown160;
     room = room < 1111.1111f ? room : 1111.1111f;
     if (room > 0.0f) {
         float push = 0.0f;
-        float carve = Unknown464->Unknown0E[0] * 0.27690744f * (1.0f / 255.0f) + 0.7380923f;
+        float carve = Entry->Stats[0] * 0.27690744f * (1.0f / 255.0f) + 0.7380923f;
         float board = push;
         if (0.0f <= aim) {
             board = aim * carve * room + push;
@@ -116,7 +116,7 @@ float cGroundMotion::getBoostForce(const tSurfData* surface)
         }
         boost += push < board ? board : push;
     }
-    return surface->Unknown2C * boost;
+    return surface->AutoBoostFactor * boost;
 }
 #endif
 
@@ -127,24 +127,24 @@ float cGroundMotion::getSlipForce(const tSurfData* surface, float slipSpeed, flo
 {
     grip = grip < 1.0f ? 1.0f : grip;
     float speed = EA::Math::fAbs(slipSpeed) * 0.001f;
-    float fast = Unknown464->Unknown0E[11] * -0.29035342f * (1.0f / 255.0f) + 1.2848105f;
-    float slow = Unknown464->Unknown0E[0] * -0.30845523f * (1.0f / 255.0f) + 1.0649822f;
-    float brake = Unknown464->Unknown0E[3] * 0.9181778f * (1.0f / 255.0f) + 0.6150995f;
+    float fast = Entry->Stats[kAbility_Speed] * -0.29035342f * (1.0f / 255.0f) + 1.2848105f;
+    float slow = Entry->Stats[kAbility_Acceleration] * -0.30845523f * (1.0f / 255.0f) + 1.0649822f;
+    float brake = Entry->Stats[3] * 0.9181778f * (1.0f / 255.0f) + 0.6150995f;
     // The entry's word at 0x28 (which foot is forward) is Unknown20[2] in main/gamedata.h.
-    if (Unknown1B4 != *reinterpret_cast<const int*>(&Unknown464->Unknown20[2]) && Unknown420 != 1) {
-        float scale = Unknown420 == 0 ? 0.84998363f : 0.69987833f;
+    if (IsRidingFakie != *reinterpret_cast<const int*>(&Entry->Unknown20[2]) && BoardKind != 1) {
+        float scale = BoardKind == 0 ? 0.84998363f : 0.69987833f;
         fast *= scale;
         slow *= scale;
         brake *= scale;
     }
-    float braking = (Unknown130 + 1.0f) * 1.7513076f * Unknown1FC.X * Unknown1FC.X * brake;
+    float braking = (BoostWarp + 1.0f) * 1.7513076f * Brake.X * Brake.X * brake;
     float a = grip * surface->Unknown04 * slow;
     float c = grip * surface->Unknown0C * fast;
-    float crouch = (1.0f - Unknown208.X) * 0.10572864f;
+    float crouch = (1.0f - Crouch.X) * 0.10572864f;
     float b = grip * surface->Unknown08;
     float powder = 1.0f;
-    if (Unknown290 == 3 || Unknown290 == 4) {
-        powder = 0.5f - Unknown1BC / Unknown298;
+    if (SurfaceType == 3 || SurfaceType == 4) {
+        powder = 0.5f - SnowOffset / PowderDepth3G;
     }
     return -slipSpeed * powder * (a + crouch + braking + speed * (b + speed * c));
 }
@@ -165,14 +165,14 @@ float cGroundMotion::getDigForce(const tSurfData* surface, float speed, float sl
     }
     float edge = EA::Math::fAbs(lean) * 1.0001484f + 0.0f;
     speed *= edge < 1.0f ? 1.0f : edge;
-    float attribute = Unknown464->Unknown0E[5] * 1.1412175f * (1.0f / 255.0f) + 0.001f;
-    speed *= -surface->Unknown10;
-    if (Unknown1B4 != *reinterpret_cast<const int*>(&Unknown464->Unknown20[2]) && Unknown420 != 1) {
-        attribute *= Unknown420 == 0 ? 0.84998363f : 0.69987833f;
+    float attribute = Entry->Stats[kAbility_Edging] * 1.1412175f * (1.0f / 255.0f) + 0.001f;
+    speed *= -surface->Dig;
+    if (IsRidingFakie != *reinterpret_cast<const int*>(&Entry->Unknown20[2]) && BoardKind != 1) {
+        attribute *= BoardKind == 0 ? 0.84998363f : 0.69987833f;
     }
     speed *= attribute;
-    if (Unknown130 > 0.0f) {
-        speed *= 1.0f / (Unknown130 * 0.0f + 1.0f);
+    if (BoostWarp > 0.0f) {
+        speed *= 1.0f / (BoostWarp * 0.0f + 1.0f);
     }
     return speed;
 }
@@ -190,92 +190,92 @@ INCLUDE_ASM("ai/motion/groundmotion", resolve__13cGroundMotion);
 // by the lean, and what the board does close to the surface.
 void cGroundMotion::resolve()
 {
-    float time = Unknown12C * (1.0f / 60.0f);
-    const tSurfData* surface = getSurface(D_002852F8.getGame()->Unknown1C, Unknown290);
-    float lean = Unknown214.X;
-    float slipSpeed = Unknown150 * Unknown320;
-    float digSpeed = Unknown150 * Unknown330;
-    float normalSpeed = Unknown150 * Unknown2A0;
-    float snowForce = getSnowForce(surface, Unknown1BC, normalSpeed, time);
+    float time = TimeWarp * (1.0f / 60.0f);
+    const tSurfData* surface = getSurface(D_002852F8.getGame()->SnowCache, SurfaceType);
+    float lean = Lean.X;
+    float slipSpeed = Velocity * SlipDir;
+    float digSpeed = Velocity * DigDir;
+    float normalSpeed = Velocity * GroundNormal;
+    float snowForce = getSnowForce(surface, SnowOffset, normalSpeed, time);
     float boostForce = getBoostForce(surface);
-    float slipForce = getSlipForce(surface, slipSpeed, snowForce / surface->Unknown00);
+    float slipForce = getSlipForce(surface, slipSpeed, snowForce / surface->Gravity);
     float digForce = getDigForce(surface, digSpeed, slipSpeed, lean);
-    if (Unknown2A0.Vector.Z < 0.0f && snowForce < 0.0f) {
+    if (GroundNormal.Vector.Z < 0.0f && snowForce < 0.0f) {
         snowForce = 0.0f;
     }
     float sine;
     float cosine;
-    UnknownE4 = slipForce;
-    fSinCos(Unknown1D8, &sine, &cosine);
+    DigForce = slipForce;
+    fSinCos(LeanAngle, &sine, &cosine);
     float leanForce;
-    if (surface->Unknown00 * 2.0f < snowForce) {
-        leanForce = surface->Unknown00 * 2.0f / cosine;
+    if (surface->Gravity * 2.0f < snowForce) {
+        leanForce = surface->Gravity * 2.0f / cosine;
     } else {
         leanForce = snowForce / cosine;
     }
     snowForce -= leanForce;
-    t4Vector leanDirection = Unknown2A0 * cosine + Unknown330 * sine;
-    if (Unknown1FC.X == 0.0f && slipSpeed < -111.11111f &&
-        (Unknown428 == 3 || Unknown428 == 5 || Unknown428 == 0xC)) {
+    t4Vector leanDirection = GroundNormal * cosine + DigDir * sine;
+    if (Brake.X == 0.0f && slipSpeed < -111.11111f &&
+        (ControlState == 3 || ControlState == 5 || ControlState == 0xC)) {
         setControlState(4);
     }
-    t4Vector accel = Unknown2A0 * snowForce + leanDirection * leanForce + Unknown320 * (slipForce + boostForce) +
-                     Unknown330 * digForce + t4Vector(0.0f, 0.0f, -surface->Unknown00, 0.0f);
+    t4Vector accel = GroundNormal * snowForce + leanDirection * leanForce + SlipDir * (slipForce + boostForce) +
+                     DigDir * digForce + t4Vector(0.0f, 0.0f, -surface->Gravity, 0.0f);
 
     // Keep the board out of the packed snow under the powder.
-    float depth = Unknown298 + Unknown1BC;
+    float depth = PowderDepth3G + SnowOffset;
     depth = depth < -10.0f ? -10.0f : depth;
     if (depth < 0.0f) {
-        Unknown140 -= Unknown2A0 * depth;
-        Unknown1BC -= depth;
-        Unknown150 -= Unknown2A0 * normalSpeed;
-        float into = accel * Unknown2A0;
+        Position -= GroundNormal * depth;
+        SnowOffset -= depth;
+        Velocity -= GroundNormal * normalSpeed;
+        float into = accel * GroundNormal;
         if (into < 0.0f) {
-            accel -= Unknown2A0 * into;
+            accel -= GroundNormal * into;
         }
     }
-    float height = Unknown140 * Unknown2C0;
-    Unknown140 += Unknown150 * time;
-    Unknown150 += accel * time;
-    Unknown160 = ~Unknown150;
+    float height = Position * DampGroundNormal;
+    Position += Velocity * time;
+    Velocity += accel * time;
+    Unknown160 = ~Velocity;
 
     // The knees soak up the change in height.
-    Unknown1C0 = (Unknown1C0 + (height - Unknown140 * Unknown2C0)) * (1.0f - time * 4.6840196f);
+    KneeOffset = (KneeOffset + (height - Position * DampGroundNormal)) * (1.0f - time * 4.6840196f);
     float low;
     float high;
-    if (Unknown420 == 2) {
-        low = -10.0f * (1.0f - Unknown208.X);
-        high = 15.0f * Unknown208.X;
+    if (BoardKind == 2) {
+        low = -10.0f * (1.0f - Crouch.X);
+        high = 15.0f * Crouch.X;
     } else {
-        low = -20.0f * (1.0f - Unknown208.X);
-        high = 10.0f * Unknown208.X;
+        low = -20.0f * (1.0f - Crouch.X);
+        high = 10.0f * Crouch.X;
     }
-    Unknown1C0 = bracket(low, Unknown1C0, high);
+    KneeOffset = bracket(low, KneeOffset, high);
 
     // Turning: the lean kicks the board round, more slowly the further it faces downhill.
-    if (Unknown428 != 0xE || Unknown214.X != 0.0f) {
-        t4Vector up = Unknown150 % Unknown320 / Unknown160;
-        float side = bracket(-0.99999f, up * Unknown2A0, 0.99999f);
+    if (ControlState != 0xE || Lean.X != 0.0f) {
+        t4Vector up = Velocity % SlipDir / Unknown160;
+        float side = bracket(-0.99999f, up * GroundNormal, 0.99999f);
         float angle = -EA::Math::fASin(side);
         float flare;
         float kickAngle;
-        if (Unknown420 == 2) {
+        if (BoardKind == 2) {
             flare = 0.20833896f;
             kickAngle = 0.2622103f;
-        } else if (Unknown420 == 0) {
+        } else if (BoardKind == 0) {
             flare = 0.3001892f;
             kickAngle = 0.34918553f;
         } else {
             flare = 0.4f;
             kickAngle = 0.5239824f;
         }
-        angle += (flare * 0.5f * (1.0f - lean * lean) + 1.0f) * lean * kickAngle / (Unknown208.X * 0.01f + 1.0f);
-        if (Unknown150 * Unknown320 < 0.0f) {
+        angle += (flare * 0.5f * (1.0f - lean * lean) + 1.0f) * lean * kickAngle / (Crouch.X * 0.01f + 1.0f);
+        if (Velocity * SlipDir < 0.0f) {
             angle = -angle;
         }
         float turn = Unknown160 * 2.0029847e-05f * Unknown160 * time;
         float rate = 1.0f < turn ? 1.0f : turn;
-        float across = EA::Math::fAbs(Unknown150 * Unknown2B0) / Unknown160;
+        float across = EA::Math::fAbs(Velocity * DownHill) / Unknown160;
         float headSpeed = Unknown160 / 555.55554f;
         headSpeed = 1.0f < headSpeed ? 1.0f : headSpeed;
         float head = headSpeed * (0.5f - across) * 40.0f;
@@ -291,42 +291,42 @@ void cGroundMotion::resolve()
         } else {
             rate *= head;
         }
-        rotateOrientation(Unknown2A0, angle * rate);
+        rotateOrientation(GroundNormal, angle * rate);
     }
-    Unknown470.setSphMask(D_0031D300);
+    SphereTree.setSphMask(D_0031D300);
     int hit = checkTerrainCollision();
-    Unknown470.setSphMask(0xFFFFFFFF);
+    SphereTree.setSphMask(0xFFFFFFFF);
     bool onGround = updateGround();
 
     // Hard surfaces take some of the speed into the ground away, keeping the speed.
-    if (Unknown290 != 3 && Unknown290 != 4) {
-        Unknown160 = ~Unknown150;
-        Unknown150 -= Unknown2A0 * (Unknown150 * Unknown2A0 * 0.4f);
-        float newSpeed = ~Unknown150;
+    if (SurfaceType != 3 && SurfaceType != 4) {
+        Unknown160 = ~Velocity;
+        Velocity -= GroundNormal * (Velocity * GroundNormal * 0.4f);
+        float newSpeed = ~Velocity;
         if (newSpeed != 0.0f) {
-            Unknown150 *= Unknown160 / newSpeed;
+            Velocity *= Unknown160 / newSpeed;
         }
     }
-    if (!hit && (!onGround || surface->Unknown14 < Unknown1BC)) {
+    if (!hit && (!onGround || surface->AirHeight < SnowOffset)) {
         leaveGround();
         return;
     }
-    bool safe = Unknown290 != 6 && Unknown290 != 9 && Unknown290 != 0xA;
+    bool safe = SurfaceType != 6 && SurfaceType != 9 && SurfaceType != 0xA;
     if (!safe) {
         tAIUnknownWipeOut wipeOut;
-        wipeOut.Unknown00 = Unknown140;
-        wipeOut.Unknown10 = !Unknown150;
-        wipeOut.Velocity = Unknown2A0;
-        wipeOut.Unknown30 = Unknown2A0 * Unknown150;
-        rumbleOnHit(Unknown140, Unknown150, Unknown2A0);
+        wipeOut.Unknown00 = Position;
+        wipeOut.Unknown10 = !Velocity;
+        wipeOut.Velocity = GroundNormal;
+        wipeOut.Unknown30 = GroundNormal * Velocity;
+        rumbleOnHit(Position, Velocity, GroundNormal);
         func_0010A088(reinterpret_cast<const tRiderFrame*>(&wipeOut));
         flagEventBoostPowerUp(getScoring()->evWipeout(false));
         return;
     }
 
     // Close to the surface the board turns to lie along it.
-    t4Vector target = !(Unknown2A0 + t4Vector(0.0f, 0.0f, Unknown2A0.Vector.Z * 0.5f, 0.0f));
-    t4Vector axis = target % Unknown1A0;
+    t4Vector target = !(GroundNormal + t4Vector(0.0f, 0.0f, GroundNormal.Vector.Z * 0.5f, 0.0f));
+    t4Vector axis = target % Up;
     float tilt = ~axis;
     if (tilt > 1e-05f) {
         axis /= tilt;
@@ -338,17 +338,17 @@ void cGroundMotion::resolve()
     }
 
     // The board chatters with speed, lean and braking.
-    float shake = EA::Math::fAbs(lean) + EA::Math::fAbs(Unknown1FC.X) + 0.1f;
+    float shake = EA::Math::fAbs(lean) + EA::Math::fAbs(Brake.X) + 0.1f;
     float chatter = Unknown160 * 0.00036000003f;
     if (chatter > 1.0f) {
         chatter = 1.0f;
     }
     float amount = chatter * shake;
-    Unknown08 += amount * 2.65f;
-    if (Unknown08 >= 6.2831855f) {
-        Unknown08 -= 6.2831855f;
+    ChatterTime += amount * 2.65f;
+    if (ChatterTime >= 6.2831855f) {
+        ChatterTime -= 6.2831855f;
     }
-    Unknown1CC = amount * 7.5f * fCos(Unknown08);
+    ChatterMag = amount * 7.5f * fCos(ChatterTime);
     func_00110148();
     checkObjectCollisions();
 }
@@ -358,7 +358,7 @@ INCLUDE_ASM("ai/motion/groundmotion", loseFocus__13cGroundMotioni);
 #ifdef SKIP_ASM
 void cGroundMotion::loseFocus(int next)
 {
-    Unknown1CC = 0;
+    ChatterMag = 0;
 }
 #endif
 

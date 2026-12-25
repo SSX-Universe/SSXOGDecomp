@@ -167,11 +167,11 @@ static inline void setClearColour(cUnknown2913B0* state, tRGB colour)
 static inline cBoarder* getViewRider(cAI* ai, int view)
 {
     cBoarder* rider = ai->Boarders[0];
-    if (view < ai->Unknown7C) {
-        tUnknownPlayer* player = reinterpret_cast<tUnknownPlayer*>(ai->Unknown8C[view]);
+    if (view < ai->NumberOfPlayersAllocated) {
+        tUnknownPlayer* player = reinterpret_cast<tUnknownPlayer*>(ai->Players[view]);
         rider = player ? player->Boarder : 0;
-    } else if (view < ai->Unknown88) {
-        rider = ai->Boarders[ai->Unknown88 - view - 1];
+    } else if (view < ai->NumberOfRidersAllocated) {
+        rider = ai->Boarders[ai->NumberOfRidersAllocated - view - 1];
     }
     return rider;
 }
@@ -297,7 +297,7 @@ void func_001934D0(cReplay* replay, int riders);
 
 inline cAI::cAI(int bucket) : cBxObjNode(bucket)
 {
-    Unknown124.func_001E94D0();
+    BoarderLoad.func_001E94D0();
 }
 
 // The part of the game-data table at 0x714 Init reads: whether each pad rumbles (SSX Tricky's Unknown1670 and
@@ -373,45 +373,45 @@ void cGame::Init()
     D_00295E90.func_00168750(0);
     D_00285290.GetPad(0)->setMotorsOn(options->Rumble[0] != 0);
     D_00285290.GetPad(1)->setMotorsOn(options->Rumble[1] != 0);
-    Unknown54 = 0;
-    Unknown3C = 0;
+    LeaderView = 0;
+    AIPaused = 0;
     DynamicLOD = false;
     Unknown6C = 1.0f;
     seedAIRandom(D_0027B810.Unknown280);
-    Unknown64 = -1.0f;
-    Unknown44 = false;
-    Unknown40 = 0;
+    FrameRate = -1.0f;
+    IsLeaving = false;
+    UpdatesSinceAudio = 0;
     reinterpret_cast<cBlockMan*>(&D_00298590)->init(12, D_002B37C0);
     reinterpret_cast<cBlockMan*>(&gBlockMan)->init(4, D_002B3820);
-    gBucketMan.init(14);
+    gBucketMan.init(kNumBuckets);
     gBucketMan.setsortflag(3);
-    Unknown0C = new ("AIWorld", kZeroFill) cAIWorld(2);
-    Unknown14 = new ("AI", kZeroFill) cAI(7);
-    PreAI = new ("PREAI", kZeroFill) cPreAI(5);
+    AIWorld = new ("AIWorld", kZeroFill) cAIWorld(kBucket_Effects);
+    AI = new ("AI", kZeroFill) cAI(kBucket_AI);
+    PreAI = new ("PREAI", kZeroFill) cPreAI(kBucket_PreAI);
     if (D_0027B810.Mode != 6) {
         tUnknownNewReplay* replay = new ("ReplayMan", kZeroFill) tUnknownNewReplay;
-        Unknown38 = reinterpret_cast<cReplay*>(replay);
-        Unknown38->init();
+        Replay = reinterpret_cast<cReplay*>(replay);
+        Replay->init();
     } else {
-        Unknown38 = 0;
+        Replay = 0;
     }
-    Unknown1C = reinterpret_cast<cSurfPropCache*>(new ("SnowCache", kZeroFill) tUnknownNewSnowCache);
-    Unknown1C->func_0021AA98();
-    Unknown28 = new ("OverlapMan", kZeroFill) cOverlapMan;
-    Unknown08 = D_002852F8.Unknown64.findId(D_0027B810.Track);
-    Unknown20 = reinterpret_cast<cWorldConf*>(new ("WorldConf", kZeroFill) tUnknownNewWorldConf);
-    func_0021BE10(Unknown20);
+    SnowCache = reinterpret_cast<cSurfPropCache*>(new ("SnowCache", kZeroFill) tUnknownNewSnowCache);
+    SnowCache->func_0021AA98();
+    OverlapMan = new ("OverlapMan", kZeroFill) cOverlapMan;
+    CourseIndex = D_002852F8.ModelNames.findId(D_0027B810.Track);
+    WorldConf = reinterpret_cast<cWorldConf*>(new ("WorldConf", kZeroFill) tUnknownNewWorldConf);
+    func_0021BE10(WorldConf);
     int course = bracket(0, gGameData.getTrack(), 10);
     ASSERT((unsigned int)course < 11);
-    Unknown24 = &Unknown20->Configs[course];
-    Unknown48 = tRGB(Unknown24->Unknown48[0] / 255.0f, Unknown24->Unknown48[1] / 255.0f,
-                     Unknown24->Unknown48[2] / 255.0f);
-    initWorld(Unknown0C);
-    Unknown14->func_00100130();
-    Unknown29C = 0;
+    CourseConf = &WorldConf->Configs[course];
+    ClearColour = tRGB(CourseConf->Unknown48[0] / 255.0f, CourseConf->Unknown48[1] / 255.0f,
+                     CourseConf->Unknown48[2] / 255.0f);
+    initWorld(AIWorld);
+    AI->func_00100130();
+    SideBySide = 0;
     createViews();
-    if (Unknown38) {
-        func_001934D0(Unknown38, Unknown14->Unknown88);
+    if (Replay) {
+        func_001934D0(Replay, AI->NumberOfRidersAllocated);
     }
     cUnknown1D7CE8* loader = new ("EffectsLoader", 0) cUnknown1D7CE8;
     Unknown7C = loader;
@@ -419,16 +419,16 @@ void cGame::Init()
     textures->Effect[0] = loader->Unknown78[0];
     textures->Effect[1] = loader->Unknown78[1];
     textures->Effect[2] = loader->Unknown78[2];
-    PostAI = new ("PostAI", 0) cPostAI(11);
-    ParticleMan = new ("PowerFX Particles", 0) cParticleMan(2);
-    if (Unknown14->Unknown88 < 3) {
-        Unknown70 = frand(0.0f, 1.0f) < Unknown24->Unknown54;
+    PostAI = new ("PostAI", 0) cPostAI(kBucket_PostAI);
+    ParticleMan = new ("PowerFX Particles", 0) cParticleMan(kBucket_Effects);
+    if (AI->NumberOfRidersAllocated < 3) {
+        IsSnowing = frand(0.0f, 1.0f) < CourseConf->Unknown54;
     } else {
-        Unknown70 = false;
+        IsSnowing = false;
     }
-    cSnowFallMan* snow = new ("SnowFallMan", 0) cSnowFallMan(2);
-    Unknown74 = frand(0.0f, 1.0f) * 0.15f + 0.05f;
-    snow->setDensity(Unknown74);
+    cSnowFallMan* snow = new ("SnowFallMan", 0) cSnowFallMan(kBucket_Effects);
+    SnowDensity = frand(0.0f, 1.0f) * 0.15f + 0.05f;
+    snow->setDensity(SnowDensity);
     float slow = frand(0.0f, 1.0f) + 5.0f;
     snow->setRange(slow, 7.0f - frand(0.0f, 1.0f));
     TitleFont = new ("HudFont", 0) cFont;
@@ -439,8 +439,8 @@ void cGame::Init()
     MenuFont->ScaleX = 1.25f;
     gMenuSystem.init();
     gMenuSystem.Font = TitleFont;
-    D_002852F8.openCourseArchive(Unknown08);
-    func_00221B88(&gCourseData, Unknown08);
+    D_002852F8.openCourseArchive(CourseIndex);
+    func_00221B88(&gCourseData, CourseIndex);
     int patchSet = *reinterpret_cast<int*>(reinterpret_cast<char*>(&gCourseData) + 0xAE0);
     if (patchSet >= 0) {
         D_002852F8.Unknown6D8->Unknown020 = 1;
@@ -450,22 +450,22 @@ void cGame::Init()
         D_002852F8.Unknown6D8->Unknown024 = 0;
     }
     char name[0x40];
-    libc__strcpy_newlib_(name, getModelEntryName(&D_002852F8.Unknown64, Unknown08));
+    libc__strcpy_newlib_(name, getModelEntryName(&D_002852F8.ModelNames, CourseIndex));
     for (int i = 0; name[i]; i++) {
         int c = name[i]; // to upper case
         name[i] = static_cast<unsigned int>(c - 'a') < 26 ? c - 0x20 : c;
     }
     D_002C56E8->func_00206A00(name);
     if (D_0027B810.Mode == 6) {
-        LessonMan = new ("LessonMan", 0) cLessonMan(&Unknown14->Unknown124, 6);
+        LessonMan = new ("LessonMan", 0) cLessonMan(&AI->BoarderLoad, kBucket_Lesson);
     } else {
         LessonMan = 0;
     }
-    Unknown30 = new ("OverlayNode", 0) cOverlayMan(12);
-    new ("ModelsNode", 0) cModelsObjNode(1);
-    new ("SkyNode", 0) cUnknown2B6DB0(0);
+    OverlayMan = new ("OverlayNode", 0) cOverlayMan(12);
+    new ("ModelsNode", 0) cModelsObjNode(kBucket_Models);
+    new ("SkyNode", 0) cUnknown2B6DB0(kBucket_Background);
     new ("TerrainNode", 0) cTerrainObjNode(0);
-    new ("LensFlares", 0) cUnknown2B6D60(1);
+    new ("LensFlares", 0) cUnknown2B6D60(kBucket_Models);
     Unknown34 = new ("FlexPanelMan", 0) cUnknownGame34(0x28);
     func_00187DD8(getHUDDetail());
     func_00187E10(getBrightness());
@@ -480,11 +480,11 @@ INCLUDE_ASM("main/game", _$_5cGame);
 // The end of a race (the counterpart of SSX Tricky's destructor).
 cGame::~cGame()
 {
-    if (Unknown38) {
-        Unknown38->purge();
+    if (Replay) {
+        Replay->purge();
     }
-    delete reinterpret_cast<cUnknown18A028*>(Unknown38);
-    delete reinterpret_cast<cUnknownWorldBase*>(Unknown30);
+    delete reinterpret_cast<cUnknown18A028*>(Replay);
+    delete reinterpret_cast<cUnknownWorldBase*>(OverlayMan);
     D_0028AC18[0] = 0;
     TitleFont->purge();
     delete TitleFont;
@@ -493,25 +493,25 @@ cGame::~cGame()
     D_00295E90.func_00168730();
     tRGB black(0.0f, 0.0f, 0.0f);
     setClearColour(&D_002913B0, black);
-    shutdownWorld(Unknown0C);
-    delete reinterpret_cast<cUnknownWorldBase*>(Unknown0C);
+    shutdownWorld(AIWorld);
+    delete reinterpret_cast<cUnknownWorldBase*>(AIWorld);
     delete reinterpret_cast<cUnknownWorldBase*>(PreAI);
-    reinterpret_cast<cUnknownAIBase*>(Unknown14)->purge();
-    delete reinterpret_cast<cUnknownWorldBase*>(Unknown14);
+    reinterpret_cast<cUnknownAIBase*>(AI)->purge();
+    delete reinterpret_cast<cUnknownWorldBase*>(AI);
     deleteViews();
-    func_0021B420__14cSurfPropCache(Unknown1C);
-    delete Unknown1C;
-    Unknown24 = 0;
-    func_0021C648(reinterpret_cast<cAIUnknown2C*>(Unknown20));
-    delete Unknown20;
-    Unknown20 = 0;
+    func_0021B420__14cSurfPropCache(SnowCache);
+    delete SnowCache;
+    CourseConf = 0;
+    func_0021C648(reinterpret_cast<cAIUnknown2C*>(WorldConf));
+    delete WorldConf;
+    WorldConf = 0;
     delete reinterpret_cast<cUnknownWorldBase*>(PostAI);
     delete reinterpret_cast<cUnknownWorldBase*>(LessonMan);
     delete reinterpret_cast<cUnknownWorldBase*>(ParticleMan);
     gBucketMan.purge();
     ParticleMan = 0;
     purge__9cBlockMan(&D_00298590);
-    delete Unknown28;
+    delete OverlapMan;
     delete reinterpret_cast<cUnknown189FD8*>(Unknown7C);
     Unknown7C = 0;
     func_00222170(&gCourseData);
@@ -527,7 +527,7 @@ INCLUDE_ASM("main/game", isPaused__5cGame);
 bool cGame::isPaused()
 {
     bool paused = false;
-    if (Unknown3C || gMenuSystem.isActive() || (Unknown38 && Unknown38->isPauseAI()) || Unknown30->isGamePaused()) {
+    if (AIPaused || gMenuSystem.isActive() || (Replay && Replay->isPauseAI()) || OverlayMan->isGamePaused()) {
         paused = true;
     }
     return paused;
@@ -539,7 +539,7 @@ INCLUDE_ASM("main/game", isPausedOrInMenu__5cGame);
 bool cGame::isPausedOrInMenu()
 {
     bool paused = false;
-    if (Unknown3C || gMenuSystem.isActive() || Unknown30->isGamePaused()) {
+    if (AIPaused || gMenuSystem.isActive() || OverlayMan->isGamePaused()) {
         paused = true;
     }
     return paused;
@@ -560,7 +560,7 @@ void cGame::func_00187DD8(int value)
 {
     if (value != gGameData.getOptions()->Unknown75C) {
         gGameData.getOptions()->Unknown75C = value;
-        gGameData.Unknown1664 = 1;
+        gGameData.HasUnsavedChanges = 1;
     }
 }
 #endif
@@ -584,7 +584,7 @@ void cGame::func_00187E10(float brightness)
     setStateColour(&D_002913B0, colour);
     if (brightness != gGameData.getOptions()->Unknown760) {
         gGameData.getOptions()->Unknown760 = brightness;
-        gGameData.Unknown1664 = 1;
+        gGameData.HasUnsavedChanges = 1;
     }
 }
 #endif
@@ -601,11 +601,11 @@ INCLUDE_ASM("main/game", setSplitMode__5cGamei);
 #ifdef SKIP_ASM
 void cGame::setSplitMode(int value)
 {
-    Unknown29C = value ^ 1;
+    SideBySide = value ^ 1;
     divideScreen(this);
     if (value != gGameData.getOptions()->Unknown73C) {
         gGameData.getOptions()->Unknown73C = value;
-        gGameData.Unknown1664 = 1;
+        gGameData.HasUnsavedChanges = 1;
     }
 }
 #endif
@@ -615,9 +615,9 @@ INCLUDE_ASM("main/game", func_001880F0__5cGamei);
 // Whether the rider with this id is the one to follow (SSX Tricky's func_0017F1F0).
 bool cGame::func_001880F0(int id)
 {
-    if (D_002852F8.getGame()->Unknown38 && D_002852F8.getGame()->Unknown38->isPlayback()) {
-        for (int i = 0; i < D_002852F8.getGame()->Unknown14->Unknown88; i++) {
-            if (D_002852F8.getGame()->Unknown38->isCameraTarget(D_002852F8.getGame()->func_00189B78(i)) &&
+    if (D_002852F8.getGame()->Replay && D_002852F8.getGame()->Replay->isPlayback()) {
+        for (int i = 0; i < D_002852F8.getGame()->AI->NumberOfRidersAllocated; i++) {
+            if (D_002852F8.getGame()->Replay->isCameraTarget(D_002852F8.getGame()->func_00189B78(i)) &&
                 reinterpret_cast<tUnknownRider*>(D_002852F8.getGame()->func_00189B78(i))->Unknown390 == id) {
                 return true;
             }
@@ -626,8 +626,8 @@ bool cGame::func_001880F0(int id)
     }
     int best = 0;
     int bestValue = 30000;
-    for (int i = 0; i < Unknown298; i++) {
-        tUnknownRider* rider = reinterpret_cast<tUnknownRider*>(func_00181D40(i)->Unknown14);
+    for (int i = 0; i < NumViews; i++) {
+        tUnknownRider* rider = reinterpret_cast<tUnknownRider*>(func_00181D40(i)->Boarder);
         if (rider->Unknown9C < bestValue) {
             best = rider->Unknown390;
             bestValue = rider->Unknown9C;
@@ -641,8 +641,8 @@ INCLUDE_ASM("main/game", restartCameras__5cGame);
 #ifdef SKIP_ASM
 void cGame::restartCameras()
 {
-    for (int i = 0; i < Unknown298; i++) {
-        restartView(Views[i].Unknown10);
+    for (int i = 0; i < NumViews; i++) {
+        restartView(Views[i].Camera);
     }
 }
 #endif
@@ -654,9 +654,9 @@ INCLUDE_ASM("main/game", func_00188270__5cGame);
 // The views' matrices from their cameras' shots.
 void cGame::func_00188270()
 {
-    for (int i = 0; i < Unknown298; i++) {
+    for (int i = 0; i < NumViews; i++) {
         tUnknownShot* shot =
-            reinterpret_cast<tUnknownShot*>(getSharedShot(reinterpret_cast<char*>(Views[i].Unknown10)));
+            reinterpret_cast<tUnknownShot*>(getSharedShot(reinterpret_cast<char*>(Views[i].Camera)));
         t3Vector forward(0.0f, -1.0f, 0.0f);
         t3Matrix rotation(1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f);
         rotation.rotate(t3Vector(0.0f, 0.0f, 1.0f), -shot->Heading - 1.5707964f);
@@ -703,29 +703,29 @@ INCLUDE_ASM("main/game", createViews__5cGame);
 // Makes the cameras (SSX Tricky's func_00180030).
 void cGame::createViews()
 {
-    if (Unknown14->Unknown7C >= 0) {
-        if (Unknown14->Unknown7C < 2) {
-            Unknown298 = 1;
-        } else if (Unknown14->Unknown7C < 4) {
-            Unknown298 = 2;
+    if (AI->NumberOfPlayersAllocated >= 0) {
+        if (AI->NumberOfPlayersAllocated < 2) {
+            NumViews = 1;
+        } else if (AI->NumberOfPlayersAllocated < 4) {
+            NumViews = 2;
         }
     }
-    Unknown294 = Unknown298;
-    CamControl = new ("CamController", 0x80000000) cCamControl(9);
-    ASSERT(Unknown298 <= 4);
-    for (int i = 0; i < Unknown298; i++) {
-        Views[i].Unknown10 = new ("Camera", 0x80000000) cBxCamera;
-        func_0015F500(CamControl, Views[i].Unknown10);
-        if (i < Unknown14->Unknown7C) {
-            tUnknownPlayer* player = reinterpret_cast<tUnknownPlayer*>(Unknown14->Unknown8C[i]);
-            Views[i].Unknown14 = player ? player->Boarder : 0;
-        } else if (i < Unknown14->Unknown88) {
-            Views[i].Unknown14 = Unknown14->Boarders[Unknown14->Unknown88 - i - 1];
+    UsualNumViews = NumViews;
+    CamControl = new ("CamController", 0x80000000) cCamControl(kBucket_Cameras);
+    ASSERT(NumViews <= 4);
+    for (int i = 0; i < NumViews; i++) {
+        Views[i].Camera = new ("Camera", 0x80000000) cBxCamera;
+        func_0015F500(CamControl, Views[i].Camera);
+        if (i < AI->NumberOfPlayersAllocated) {
+            tUnknownPlayer* player = reinterpret_cast<tUnknownPlayer*>(AI->Players[i]);
+            Views[i].Boarder = player ? player->Boarder : 0;
+        } else if (i < AI->NumberOfRidersAllocated) {
+            Views[i].Boarder = AI->Boarders[AI->NumberOfRidersAllocated - i - 1];
         } else {
-            Views[i].Unknown14 = Unknown14->Boarders[0];
+            Views[i].Boarder = AI->Boarders[0];
         }
-        reinterpret_cast<tUnknownRiderView*>(Views[i].Unknown14)->Unknown24 = i;
-        func_0015BBE0(Views[i].Unknown10, Views[i].Unknown14);
+        reinterpret_cast<tUnknownRiderView*>(Views[i].Boarder)->Unknown24 = i;
+        func_0015BBE0(Views[i].Camera, Views[i].Boarder);
     }
     divideScreen(this);
 }
@@ -736,8 +736,8 @@ INCLUDE_ASM("main/game", deleteViews__5cGame);
 // Deletes the cameras.
 void cGame::deleteViews()
 {
-    for (int i = 0; i < Unknown298; i++) {
-        delete reinterpret_cast<cUnknownCameraBase*>(func_00181D40(i)->Unknown10);
+    for (int i = 0; i < NumViews; i++) {
+        delete reinterpret_cast<cUnknownCameraBase*>(func_00181D40(i)->Camera);
     }
     delete reinterpret_cast<cUnknownCamControlBase*>(CamControl);
 }
@@ -750,12 +750,12 @@ void divideScreen(cGame* game)
 {
     int width = D_002913B0.Unknown240;
     int height = D_002913B0.Unknown244;
-    switch (game->Unknown298) {
+    switch (game->NumViews) {
     case 1:
         game->func_00181D40(0)->Window = tRect(0, 0, width, height);
         break;
     case 2:
-        if (game->Unknown29C) {
+        if (game->SideBySide) {
             game->func_00181D40(0)->Window = tRect(0, 0, width / 2 - 2, height);
             game->func_00181D40(1)->Window = tRect(width / 2 + 2, 0, width / 2 - 2, height);
         } else {
@@ -773,17 +773,17 @@ INCLUDE_ASM("main/game", func_001890D0__5cGame);
 // Puts the views back in their order and the cameras on their riders (SSX Tricky's func_00180518).
 void cGame::func_001890D0()
 {
-    if (Unknown54 > 0) {
+    if (LeaderView > 0) {
         tGameView view = Views[0];
-        Views[0] = Views[Unknown54];
-        Views[Unknown54] = view;
+        Views[0] = Views[LeaderView];
+        Views[LeaderView] = view;
     }
-    for (int i = 0; i < Unknown298; i++) {
-        cBoarder* rider = getViewRider(Unknown14, i);
-        reinterpret_cast<tUnknownRiderView*>(Views[i].Unknown14)->Unknown24 = i;
-        func_0015BBE0(Views[i].Unknown10, rider);
+    for (int i = 0; i < NumViews; i++) {
+        cBoarder* rider = getViewRider(AI, i);
+        reinterpret_cast<tUnknownRiderView*>(Views[i].Boarder)->Unknown24 = i;
+        func_0015BBE0(Views[i].Camera, rider);
     }
-    Unknown54 = 0;
+    LeaderView = 0;
 }
 #endif
 
@@ -795,8 +795,8 @@ int cGame::getLeader()
     int leader = -1;
     if (D_0027B810.Mode == 5 || D_0027B810.Mode == 3) {
         float best = 0.0f;
-        for (int i = 0; i < Unknown298; i++) {
-            float score = reinterpret_cast<tUnknownRider*>(func_00181D40(i)->Unknown14)->getScore().Unknown0D0;
+        for (int i = 0; i < NumViews; i++) {
+            float score = reinterpret_cast<tUnknownRider*>(func_00181D40(i)->Boarder)->getScore().Unknown0D0;
             if (best < score || leader == -1) {
                 best = score;
                 leader = i;
@@ -804,8 +804,8 @@ int cGame::getLeader()
         }
     } else {
         float best = 0.0f;
-        for (int i = 0; i < Unknown298; i++) {
-            float value = reinterpret_cast<tUnknownRider*>(func_00181D40(i)->Unknown14)->Unknown0348;
+        for (int i = 0; i < NumViews; i++) {
+            float value = reinterpret_cast<tUnknownRider*>(func_00181D40(i)->Boarder)->Unknown0348;
             if (value < best || leader == -1) {
                 best = value;
                 leader = i;
@@ -822,14 +822,14 @@ INCLUDE_ASM("main/game", func_00189438__5cGame);
 // Gives the leading rider the first view (SSX Tricky's func_00180848).
 void cGame::func_00189438()
 {
-    Unknown54 = 0;
-    if (Unknown298 >= 2) {
+    LeaderView = 0;
+    if (NumViews >= 2) {
         int leader = getLeader();
         if (leader > 0) {
-            Unknown54 = leader;
+            LeaderView = leader;
             tGameView view = Views[0];
-            Views[0] = Views[Unknown54];
-            Views[Unknown54] = view;
+            Views[0] = Views[LeaderView];
+            Views[LeaderView] = view;
         }
     }
 }
@@ -842,19 +842,19 @@ void cGame::func_00189640()
 {
     D_002852F8.func_001839D0(0);
     func_001890D0();
-    for (int i = 0; i < Unknown294; i++) {
-        func_00181D40(i)->Unknown10->func_0015B980();
+    for (int i = 0; i < UsualNumViews; i++) {
+        func_00181D40(i)->Camera->func_0015B980();
     }
-    stopScript(func_00181D40(0)->Unknown10);
+    stopScript(func_00181D40(0)->Camera);
     func_0015C980();
-    if (Unknown38) {
-        Unknown38->reset();
+    if (Replay) {
+        Replay->reset();
     }
     if (LessonMan) {
         LessonMan->func_0012FDC8();
     }
-    Unknown14->restart();
-    restartWorld(Unknown0C);
+    AI->restart();
+    restartWorld(AIWorld);
     D_002C56E8->func_001FA9F0();
     D_002852F8.func_001839D0(1);
 }
@@ -866,19 +866,19 @@ void cGame::func_00189730()
 {
     D_002852F8.func_001839D0(0);
     func_001890D0();
-    for (int i = 0; i < Unknown294; i++) {
-        func_00181D40(i)->Unknown10->func_0015B980();
+    for (int i = 0; i < UsualNumViews; i++) {
+        func_00181D40(i)->Camera->func_0015B980();
     }
-    stopScript(func_00181D40(0)->Unknown10);
+    stopScript(func_00181D40(0)->Camera);
     func_0015C980();
-    if (Unknown38) {
-        Unknown38->reset();
+    if (Replay) {
+        Replay->reset();
     }
     if (LessonMan) {
         LessonMan->func_0012FDC8();
     }
-    Unknown14->func_00100BB8();
-    restartWorld(Unknown0C);
+    AI->func_00100BB8();
+    restartWorld(AIWorld);
     D_002C56E8->func_001FA9F0();
     D_002852F8.func_001839D0(1);
 }
@@ -889,16 +889,16 @@ INCLUDE_ASM("main/game", func_00189820__5cGame);
 void cGame::func_00189820()
 {
     DebugMenu->func_0018CF28();
-    Unknown14->func_001006F0(1, 0);
-    resetWorld(Unknown0C);
-    if (Unknown38) {
+    AI->func_001006F0(1, 0);
+    resetWorld(AIWorld);
+    if (Replay) {
         gGameData.func_00156E40();
-        if (Unknown38->Loaded) {
+        if (Replay->Loaded) {
             D_002C56E8->StartEvent();
             D_002C56E8->PauseAudio();
-            Unknown30->func_001A32E0(gGameData.Unknown1668);
-            Unknown30->showOverlay(9, -1);
-            Unknown30->getReplayOverlay()->func_001E5608(1);
+            OverlayMan->func_001A32E0(gGameData.Unknown1668);
+            OverlayMan->showOverlay(9, -1);
+            OverlayMan->getReplayOverlay()->func_001E5608(1);
             reinterpret_cast<cUnknown146910*>(D_002795B8)->func_00147088();
         }
     }
@@ -916,18 +916,18 @@ void cGame::func_00189900()
     D_002C56E8->func_001FA0C8();
     D_002852F8.func_00184088();
     D_00295E90.func_00168740();
-    setClearColour(&D_002913B0, Unknown48);
+    setClearColour(&D_002913B0, ClearColour);
     divideScreen(this);
-    Unknown60 = D_002852F8.Unknown6DC;
+    LastDrawTick = D_002852F8.Unknown6DC;
     D_002852F8.func_001839D0(1);
 
     int frames = 0;
-    while (!Unknown44) {
+    while (!IsLeaving) {
         if (D_00285290.GetInputs()) {
             func_00189C70();
             frames++;
-        } else if (!Unknown44 && frames) {
-            if (D_002913B0.func_001C3A08() && !Unknown44) {
+        } else if (!IsLeaving && frames) {
+            if (D_002913B0.func_001C3A08() && !IsLeaving) {
                 func_001BF350(this);
                 SYNCTASK_run(0);
                 reinterpret_cast<cUnknownAudioBase*>(D_002C56E8)->update(frames / 60.0f);
@@ -950,8 +950,8 @@ INCLUDE_ASM("main/game", getCamera__Fi);
 cBxCamera* getCamera(int index)
 {
     cGame* game = D_002852F8.getGame();
-    if (index < game->Unknown298) {
-        return game->func_00181D40(index)->Unknown10;
+    if (index < game->NumViews) {
+        return game->func_00181D40(index)->Camera;
     }
     return 0;
 }
@@ -961,8 +961,8 @@ INCLUDE_ASM("main/game", func_00189B78__5cGamei);
 #ifdef SKIP_ASM
 cBoarder* cGame::func_00189B78(int index)
 {
-    ASSERT(index >= 0 && index < Unknown14->Unknown88);
-    return Unknown14->Boarders[index];
+    ASSERT(index >= 0 && index < AI->NumberOfRidersAllocated);
+    return AI->Boarders[index];
 }
 #endif
 
@@ -992,40 +992,40 @@ INCLUDE_ASM("main/game", func_00189C70__5cGame);
 // One frame (SSX Tricky's func_00181638).
 void cGame::func_00189C70()
 {
-    if (Unknown38) {
-        func_001957C8__7cReplay(Unknown38);
+    if (Replay) {
+        func_001957C8__7cReplay(Replay);
     }
     func_00189BA8();
     if (gMenuSystem.isActive()) {
         gMenuSystem.input();
-    } else if (!Unknown30->isInputBlocked() && reinterpret_cast<tUnknownAI*>(Unknown14)->Unknown24 != 1 &&
-               reinterpret_cast<tUnknownAI*>(Unknown14)->Unknown24 != 6) {
+    } else if (!OverlayMan->isInputBlocked() && reinterpret_cast<tUnknownAI*>(AI)->Unknown24 != 1 &&
+               reinterpret_cast<tUnknownAI*>(AI)->Unknown24 != 6) {
         bool found = false;
-        if (!Unknown38 || !Unknown38->Loaded) {
-            for (int i = 0; i < Unknown14->Unknown7C; i++) {
-                if (!(*reinterpret_cast<tUnknownPlayer*>(Unknown14->Unknown8C[i])->Unknown8A0)->Unknown04) {
+        if (!Replay || !Replay->Loaded) {
+            for (int i = 0; i < AI->NumberOfPlayersAllocated; i++) {
+                if (!(*reinterpret_cast<tUnknownPlayer*>(AI->Players[i])->Unknown8A0)->Unknown04) {
                     found = true;
                 }
             }
         }
         int pad = 0;
-        if (found || (D_00285290.func_00182690(&pad) == 0xD && Unknown14->func_00100528(pad))) {
-            if (D_002852F8.getGame()->Unknown30->getReplayOverlay()->Flags) {
-                D_002852F8.getGame()->Unknown30->getReplayOverlay()->func_001E5998(pad);
+        if (found || (D_00285290.func_00182690(&pad) == 0xD && AI->func_00100528(pad))) {
+            if (D_002852F8.getGame()->OverlayMan->getReplayOverlay()->Flags) {
+                D_002852F8.getGame()->OverlayMan->getReplayOverlay()->func_001E5998(pad);
             } else {
                 gMenuSystem.setActivePad(pad);
-                Unknown30->func_001A32E0(pad);
+                OverlayMan->func_001A32E0(pad);
                 if (gMenuSystem.MenuDepth) {
                     gMenuSystem.activate(1);
                 } else {
-                    Unknown30->showOverlay(6, -1);
+                    OverlayMan->showOverlay(6, -1);
                 }
             }
         }
     }
     gBucketMan.updateBucket(9);
     func_00188270();
-    Unknown40++;
+    UpdatesSinceAudio++;
 }
 #endif
 
@@ -1129,7 +1129,7 @@ INCLUDE_ASM("main/game", func_0018A188__12cApplication);
 #ifdef SKIP_ASM
 void cApplication::func_0018A188()
 {
-    Unknown698.close();
+    CourseArchive.close();
 }
 #endif
 

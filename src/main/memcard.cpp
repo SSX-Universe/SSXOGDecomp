@@ -46,12 +46,12 @@ cMCOverlayManager::cMCOverlayManager()
     Unknown34 = 0;
     Unknown08 = 0;
     Unknown0C = 0;
-    Unknown10 = 0;
-    Unknown14 = 0;
-    Unknown18 = 0;
+    mCanSaveTo = 0;
+    mCanLoadFrom = 0;
+    mCanDelete = 0;
     Unknown28 = 0;
     Unknown20 = 0;
-    Unknown1C = 0;
+    mCanCancel = 0;
     Unknown3C = 0;
     Unknown00 = 1;
     Unknown40 = 0.01667f;
@@ -368,7 +368,7 @@ void cMCOverlayManager::func_001D9548(int slot, unsigned short* title)
         Unknown16C->GetTitleString(slot, title);
     } else {
         if (Unknown16C->IsFileSlotDisabled(slot)) {
-            func_0019A7F8(title, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x7E));
+            func_0019A7F8(title, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x7E));
         } else {
             Unknown16C->GetTitleString(slot, title);
         }
@@ -438,7 +438,7 @@ void cMCOverlayManager::func_001D9670(int state)
         break;
     case 17:
         Unknown16C->func_00213018(Unknown2C);
-        Unknown1C = 1;
+        mCanCancel = 1;
         break;
     case 4:
     case 5:
@@ -511,13 +511,13 @@ void cMCOverlayManager::func_001D98F0()
         Unknown40 = -Unknown40;
     }
     Unknown0C = 0;
-    Unknown10 = 0;
-    Unknown14 = 0;
-    Unknown18 = 0;
+    mCanSaveTo = 0;
+    mCanLoadFrom = 0;
+    mCanDelete = 0;
     if (Unknown16C->IsBusy() || (Unknown44 != 0x12 && Unknown44 != 0x20 && Unknown44 != 0x19)) {
         Unknown16C->Update();
         if (Unknown44 == 8 || Unknown44 == 0x1A) {
-            Unknown18 = 1;
+            mCanDelete = 1;
             int usable = 0;
             if (Unknown16C->IsAvailable(Unknown16C->Device) && !Unknown16C->IsFileSlotBroken(Unknown2C)) {
                 if (!Unknown16C->IsFileSlotDisabled(Unknown2C)) {
@@ -530,11 +530,11 @@ void cMCOverlayManager::func_001D98F0()
                 && !Unknown16C->IsFileSlotBroken(Unknown2C)) {
                 filled = static_cast<int>(Unknown16C->IsFileSlotDisabled(Unknown2C)) == 0;
             }
-            Unknown10 = filled;
+            mCanSaveTo = filled;
             if (Unknown44 == 0x1A) {
-                Unknown14 = 0;
+                mCanLoadFrom = 0;
             } else {
-                Unknown14 = Unknown16C->HasFileName(Unknown2C);
+                mCanLoadFrom = Unknown16C->HasFileName(Unknown2C);
             }
         }
         if (Unknown16C->CardChanged(Unknown16C->Device)) {
@@ -1230,7 +1230,7 @@ void cMCOverlayManager::func_001DB018()
             }
         }
     } else if (buttons & 0x40) {
-        if (!Unknown16C->func_00211E80(Unknown16C->Device) && Unknown14) {
+        if (!Unknown16C->func_00211E80(Unknown16C->Device) && mCanLoadFrom) {
             func_001DC450();
             Unknown16C->GetTitleString(Unknown2C, Unknown0E8);
             func_001D9670(0x15);
@@ -1412,14 +1412,14 @@ void cMCOverlayManager::func_001DB8C0()
         func_001DC448();
         func_001D9670(1);
     } else if (buttons & 0x800) {
-        if (!Unknown16C->func_00211E80(Unknown16C->Device) && Unknown10) {
+        if (!Unknown16C->func_00211E80(Unknown16C->Device) && mCanSaveTo) {
             func_001DC450();
             if (Unknown16C->IsFormatted(Unknown16C->Device)) {
                 func_001D9670(0x1B);
             }
         }
     } else if (buttons & 0x40) {
-        if (!Unknown16C->func_00211E80(Unknown16C->Device) && Unknown14) {
+        if (!Unknown16C->func_00211E80(Unknown16C->Device) && mCanLoadFrom) {
             func_001DC450();
             Unknown16C->GetTitleString(Unknown2C, Unknown0E8);
             func_001D9670(0x15);
@@ -1716,7 +1716,7 @@ INCLUDE_ASM("main/memcard", func_001DC3A0__17cMCOverlayManager);
 #ifdef SKIP_ASM
 int cMCOverlayManager::func_001DC3A0()
 {
-    return Unknown1C;
+    return mCanCancel;
 }
 #endif
 
@@ -1740,7 +1740,7 @@ INCLUDE_ASM("main/memcard", func_001DC3C8__17cMCOverlayManager);
 #ifdef SKIP_ASM
 void cMCOverlayManager::func_001DC3C8()
 {
-    Unknown1C = 0;
+    mCanCancel = 0;
     func_001D9670(3);
 }
 #endif

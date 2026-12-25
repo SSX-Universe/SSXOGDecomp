@@ -14,8 +14,8 @@ class cReplayFrame : public cBxReplayFrame {
 public:
     cReplayFrame()
     {
-        Unknown30 = 0;
-        Unknown34 = 0;
+        HoldCount = 0;
+        FrameType = 0;
     }
     ~cReplayFrame();
     // Reads a saved frame: its header, then its block (SSX 3's loadFrame).
@@ -23,11 +23,11 @@ public:
 
     /* 0x28 */ cReplayFrame* Next;
     /* 0x2C */ cReplayFrame* Prev;
-    /* 0x30 */ int Unknown30;
-    /* 0x34 */ int Unknown34;
-    /* 0x38 */ unsigned int Unknown38; // the tick the frame starts at
+    /* 0x30 */ int HoldCount; // descriptive name
+    /* 0x34 */ int FrameType;
+    /* 0x38 */ unsigned int FrameStartTick; // the tick the frame starts at
 
-    unsigned int getFrameStartTick() const { return Unknown38; } // SSX 3 has the same accessor
+    unsigned int getFrameStartTick() const { return FrameStartTick; } // SSX 3 has the same accessor
 
     // Empties the frame's block and fields (SSX 3's cReplayFrame::clearFrame, older layout).
     void clearFrame();
@@ -40,7 +40,7 @@ public:
 struct tReplayFrameSave {
     /* 0x00 */ int Marker; // 0x11111113
     /* 0x04 */ unsigned int Tick; // the frame starts at
-    /* 0x08 */ int Unknown0C; // the frame's Unknown30
+    /* 0x08 */ int HoldCount; // the frame's Unknown30
     /* 0x0C */ tReplayBlocksSave Data;
 };
 
@@ -82,10 +82,10 @@ public:
 
     // This game's layout (0x14 bytes; the names are this game's offsets). Tricky's type and second float are
     // not here.
-    /* 0x00 */ cReplayFrame* Unknown00;
+    /* 0x00 */ cReplayFrame* Frame; // descriptive name
     /* 0x04 */ int Unknown04; // how many ticks the snapshot runs
     /* 0x08 */ float Unknown08;
-    /* 0x0C */ cHighlight* Unknown0C; // the next free slot
+    /* 0x0C */ cHighlight* NextFree; // the next free slot
     /* 0x10 */ int Unknown10; // the owning player
 };
 
@@ -121,10 +121,10 @@ public:
     int func_001985C0();
 
     // This game's layout (0x18 bytes; the names are this game's offsets).
-    /* 0x00 */ int Unknown00; // 0 idle, 1 a snapshot is asked for, 2 being marked, 3 to be closed
-    /* 0x04 */ int Unknown04; // the player
-    /* 0x08 */ cHighlight* Unknown08; // the slot being marked
-    /* 0x0C */ cHighlight* Unknown0C[3]; // the kept snapshots
+    /* 0x00 */ int Current; // 0 idle, 1 a snapshot is asked for, 2 being marked, 3 to be closed
+    /* 0x04 */ int Player; // the player; descriptive name
+    /* 0x08 */ cHighlight* HeldFrame; // the slot being marked
+    /* 0x0C */ cHighlight* Highlights[3]; // the kept snapshots
 };
 
 #endif /* REPLAY_FRAME_H */

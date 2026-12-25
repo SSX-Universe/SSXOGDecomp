@@ -106,7 +106,7 @@ INCLUDE_ASM("input/padcache", func_00182690__9cPadCachePi);
 int cPadCache::func_00182690(int* pad)
 {
     for (int i = 0; i < NumPads; i++) {
-        int key = Pads[i]->Unknown28;
+        int key = Pads[i]->Key;
         if (key) {
             if (pad) {
                 *pad = i;
@@ -122,7 +122,7 @@ INCLUDE_ASM("input/padcache", getKey__9cPadCachei);
 #ifdef SKIP_ASM
 int cPadCache::getKey(int pad)
 {
-    return Pads[pad]->Unknown28;
+    return Pads[pad]->Key;
 }
 #endif
 
@@ -142,7 +142,7 @@ INCLUDE_ASM("input/padcache", updateKey__10cPadDevice);
 // Turns the pressed buttons into a key, with auto-repeat while it is held.
 void cPadDevice::updateKey()
 {
-    int buttons = Unknown0C;
+    int buttons = Buttons;
     int key = 0;
 
     int i = 0;
@@ -154,18 +154,18 @@ void cPadDevice::updateKey()
         i++;
     } while (i < 14);
 
-    Unknown28 = 0;
-    if (key && Unknown2C == key) {
-        Unknown30++;
-        if (Unknown30 >= 11) {
-            Unknown28 = key;
-            Unknown30 = 0;
+    Key = 0;
+    if (key && HeldKey == key) {
+        RepeatCount++;
+        if (RepeatCount >= 11) {
+            Key = key;
+            RepeatCount = 0;
         }
         return;
     }
-    Unknown2C = key;
-    Unknown30 = -28;
-    Unknown28 = key;
+    HeldKey = key;
+    RepeatCount = -28;
+    Key = key;
 }
 #endif
 
@@ -173,10 +173,10 @@ INCLUDE_ASM("input/padcache", __10cPadDevice);
 #ifdef SKIP_ASM
 cPadDevice::cPadDevice()
 {
-    Unknown18 = 0.0f;
-    Unknown1C = 0.0f;
-    Unknown20 = 0.0f;
-    Unknown24 = 0.0f;
+    LeftStickX = 0.0f;
+    LeftStickY = 0.0f;
+    RightStickX = 0.0f;
+    RightStickY = 0.0f;
 }
 #endif
 
@@ -221,8 +221,8 @@ INCLUDE_ASM("input/padcache", func_00182898__10cPadDevice);
 #ifdef SKIP_ASM
 void cPadDevice::func_00182898()
 {
-    Unknown28 = 0;
-    Unknown08 |= Unknown0C;
+    Key = 0;
+    LastButtons |= Buttons;
 }
 #endif
 
@@ -230,7 +230,7 @@ INCLUDE_ASM("input/padcache", func_001828B0__10cPadDevicei);
 #ifdef SKIP_ASM
 void cPadDevice::func_001828B0(int mask)
 {
-    Unknown08 |= Unknown0C & mask;
+    LastButtons |= Buttons & mask;
 }
 #endif
 
@@ -238,7 +238,7 @@ INCLUDE_ASM("input/padcache", func_001828C8__10cPadDevice);
 #ifdef SKIP_ASM
 void cPadDevice::func_001828C8()
 {
-    Unknown28 = 0;
+    Key = 0;
 }
 #endif
 
@@ -246,7 +246,7 @@ INCLUDE_ASM("input/padcache", func_001828D0__10cPadDevice);
 #ifdef SKIP_ASM
 int cPadDevice::func_001828D0()
 {
-    return Unknown28;
+    return Key;
 }
 #endif
 
@@ -254,7 +254,7 @@ INCLUDE_ASM("input/padcache", func_001828D8__10cPadDevice);
 #ifdef SKIP_ASM
 float cPadDevice::func_001828D8()
 {
-    return Unknown24;
+    return RightStickY;
 }
 #endif
 
@@ -262,7 +262,7 @@ INCLUDE_ASM("input/padcache", func_001828E0__10cPadDevice);
 #ifdef SKIP_ASM
 float cPadDevice::func_001828E0()
 {
-    return Unknown20;
+    return RightStickX;
 }
 #endif
 
@@ -270,7 +270,7 @@ INCLUDE_ASM("input/padcache", func_001828E8__10cPadDevice);
 #ifdef SKIP_ASM
 float cPadDevice::func_001828E8()
 {
-    return Unknown1C;
+    return LeftStickY;
 }
 #endif
 
@@ -278,7 +278,7 @@ INCLUDE_ASM("input/padcache", func_001828F0__10cPadDevice);
 #ifdef SKIP_ASM
 float cPadDevice::func_001828F0()
 {
-    return Unknown18;
+    return LeftStickX;
 }
 #endif
 
@@ -286,7 +286,7 @@ INCLUDE_ASM("input/padcache", func_001828F8__10cPadDevice);
 #ifdef SKIP_ASM
 float cPadDevice::func_001828F8()
 {
-    return Unknown14;
+    return DirectionY;
 }
 #endif
 
@@ -294,7 +294,7 @@ INCLUDE_ASM("input/padcache", func_00182900__10cPadDevice);
 #ifdef SKIP_ASM
 float cPadDevice::func_00182900()
 {
-    return Unknown10;
+    return DirectionX;
 }
 #endif
 
@@ -302,7 +302,7 @@ INCLUDE_ASM("input/padcache", func_00182908__10cPadDevice);
 #ifdef SKIP_ASM
 int cPadDevice::func_00182908()
 {
-    return ~Unknown0C & Unknown08;
+    return ~Buttons & LastButtons;
 }
 #endif
 
@@ -310,7 +310,7 @@ INCLUDE_ASM("input/padcache", func_00182920__10cPadDevice);
 #ifdef SKIP_ASM
 int cPadDevice::func_00182920()
 {
-    return Unknown0C & ~Unknown08;
+    return Buttons & ~LastButtons;
 }
 #endif
 
@@ -318,7 +318,7 @@ INCLUDE_ASM("input/padcache", func_00182938__10cPadDevice);
 #ifdef SKIP_ASM
 int cPadDevice::func_00182938()
 {
-    return Unknown0C;
+    return Buttons;
 }
 #endif
 
@@ -326,7 +326,7 @@ INCLUDE_ASM("input/padcache", func_00182940__10cPadDevice);
 #ifdef SKIP_ASM
 int cPadDevice::func_00182940()
 {
-    return Unknown04;
+    return Connected;
 }
 #endif
 

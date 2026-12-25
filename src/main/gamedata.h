@@ -8,6 +8,17 @@
 #include "ai/trickname.h"
 #include "main/gametable.h"
 
+// Descriptive names (SSX Tricky's); only the values this game's code was seen to share.
+enum tRiderAbility {
+    kAbility_Acceleration = 0,
+    kAbility_Edging = 5,
+    kAbility_GateStart = 7,
+    kAbility_Prewind = 10,
+    kAbility_Speed = 11,
+    kAbility_Spin = 12,
+    kAbility_Trick = 15,
+};
+
 // SSX Tricky's layout of the game-data table and its parts, for the drafts that still read it (tTrickyTable at
 // Tricky's D_0032B390) and for the rider's entry that src/ai uses. This game's table is cGameData in
 // main/gametable.h; move a draft over to it as it is checked.
@@ -28,13 +39,13 @@ class tRosterEntry {
 public:
     /* 0x00 */ int Index; // descriptive name: its place in the roster, -1 when unused
     /* 0x04 */ char Name[0xA]; // descriptive name
-    /* 0x0E */ unsigned char Unknown0E[0x10]; // the rider's sixteen values (percent of 255)
+    /* 0x0E */ unsigned char Stats[0x10]; // the rider's sixteen values (percent of 255); descriptive name
     /* 0x1E */ unsigned char Unknown1E;
     /* 0x1F */ char Unknown1F;
     /* 0x20 */ tAIUnknownEntry20 Unknown20[6]; // one per rider
     /* 0x38 */ tRiderId Unknown38;
     /* 0x3C */ tRiderId Unknown3C;
-    /* 0x40 */ tEntryValue Unknown40;
+    /* 0x40 */ tEntryValue IsGoofy; // descriptive name
     /* 0x44 */ tBoardKind Unknown44; // the rider's Unknown420
     /* 0x48 */ tEntryValue Unknown48; // which of the rider's models and textures to load: the board's
     /* 0x4C */ tEntryValue Unknown4C;
@@ -146,10 +157,10 @@ struct tRiderBestTime {
 // Descriptive name: the bests of a rider, as the rider profile's fourth page shows them (cFE3DStateRiderProfile::func_00285230
 // copies all 0x9C bytes). The comments are the ids of the labels there.
 struct tRiderBests {
-    /* 0x00 */ tRiderBest Unknown00[4]; // 0xC60, 0xC61, 0xC62, 0xC63
-    /* 0x20 */ tRiderBestTime Unknown20[3]; // 0xC64, 0xC65, 0xC66
-    /* 0x38 */ unsigned int Unknown38[13]; // by track; the largest is the favourite (0xC67)
-    /* 0x6C */ tRiderBest Unknown6C[6]; // 0xC68 to 0xC6C, 0xDB2
+    /* 0x00 */ tRiderBest MostFrags[4]; // 0xC60, 0xC61, 0xC62, 0xC63
+    /* 0x20 */ tRiderBestTime LongestTimes[3]; // 0xC64, 0xC65, 0xC66
+    /* 0x38 */ unsigned int TimesRidden[13]; // by track; the largest is the favourite (0xC67)
+    /* 0x6C */ tRiderBest MostTricksAtLevel[6]; // 0xC68 to 0xC6C, 0xDB2
 };
 
 // What a slot's pointer at 0x18 leads to.
@@ -361,17 +372,17 @@ public:
 
 // descriptive name
 struct tBoardInfo {
-    /* 0x00 */ const char* Unknown00; // the board's name
-    /* 0x04 */ char Unknown04[4];
-    /* 0x08 */ tBoardKind Unknown08; // which of the three tables of D_00333098 the board uses
-    /* 0x0C */ int Unknown0C;
+    /* 0x00 */ const char* Name; // the board's name
+    /* 0x04 */ char Index[4];
+    /* 0x08 */ tBoardKind Kind; // which of the three tables of D_00333098 the board uses
+    /* 0x0C */ int PointsToOpen;
     /* 0x10 */ unsigned char Bonuses[4];
 };
 
 // descriptive name
 struct tRiderStat {
-    /* 0x00 */ int Unknown00;
-    /* 0x04 */ int Unknown04;
+    /* 0x00 */ int Min;
+    /* 0x04 */ int Current;
     /* 0x08 */ int BoardBonus;
     /* 0x0C */ int Total;
 };

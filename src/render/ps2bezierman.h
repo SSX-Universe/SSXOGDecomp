@@ -76,11 +76,11 @@ public:
     /* 0x020 */ int Unknown20;
     /* 0x024 */ int Unknown24;
     /* 0x028 */ int Unknown28;
-    /* 0x02C */ float Unknown2C; // the tesselation
+    /* 0x02C */ float LightMapSize; // the tesselation
     /* 0x030 */ int mNumQueued;
     /* 0x040 */ tQueuedEntry mQueued[8];
-    /* 0x540 */ void* Unknown540; // the tables
-    /* 0x544 */ unsigned int Unknown544[4];
+    /* 0x540 */ void* TableMemory; // the tables
+    /* 0x544 */ unsigned int Tables[4];
     /* 0x554 */ tPatchEntry* mPatchPool; // 0xC000 bytes
     /* 0x558 */ int mNumPatches;
     /* 0x55C */ int mNum4x4Patches;

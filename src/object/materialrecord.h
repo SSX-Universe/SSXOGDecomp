@@ -24,7 +24,7 @@ struct tMaterialRecord {
     /* 0x00 */ short Texture;
     /* 0x02 */ short Unknown02[3];
     /* 0x08 */ char Unknown08[0x38];
-    /* 0x40 */ int Unknown40;
+    /* 0x40 */ int Flags;
     union { // SSX 3's tTextureFlipID
         /* 0x44 */ int m_iTextureFlip; // an offset until the course is resolved
         /* 0x44 */ tTextureFlipRecord* TextureFlip; // 0 for a still material

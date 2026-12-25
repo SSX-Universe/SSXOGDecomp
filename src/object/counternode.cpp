@@ -1,3 +1,4 @@
+#include "object/scriptnode.h"
 #include "common.h"
 #include "object/counternode.h"
 #ifdef SKIP_ASM
@@ -85,7 +86,7 @@ INCLUDE_ASM("object/counternode", runExpireScript__15cControllerNode);
 #ifdef SKIP_ASM
 bool cControllerNode::runExpireScript()
 {
-    int script = getWScriptHeaderId(&gCourseData, Instance, 3);
+    int script = getWScriptHeaderId(&gCourseData, Instance, kInstanceScript_OnExpire);
     if (script >= 0) {
         startScript(script, Instance);
         return true;
@@ -204,7 +205,7 @@ void cControllerNode::writeToReplayFrame(cBxReplayFrame* data)
 
 INCLUDE_ASM("object/counternode", __9cDeadNodeP15tInstanceRecordi);
 #ifdef SKIP_ASM
-cDeadNode::cDeadNode(tInstanceRecord* inst, int flag) : cControllerNode(13, 5, inst)
+cDeadNode::cDeadNode(tInstanceRecord* inst, int flag) : cControllerNode(kBucket_Dead, 5, inst)
 {
     ASSERT(inst);
     ASSERT(Instance->m_pActiveNode == this);
@@ -255,7 +256,7 @@ INCLUDE_ASM("object/counternode", update__12cCounterNode);
 void cCounterNode::update()
 {
     if (Count <= 0) {
-        int script = getWScriptHeaderId(&gCourseData, Instance, 4);
+        int script = getWScriptHeaderId(&gCourseData, Instance, kInstanceScript_OnTrigger);
         if (script >= 0) {
             startScript(script, Instance);
         }

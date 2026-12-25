@@ -987,7 +987,7 @@ void tFE3DModule::func_001681B0()
 {
     if (gGameData.func_00154920() && !Unknown470 && D_00285290.NumPads >= 2) {
         cPadDevice* pad = D_00285290.GetPad(1);
-        if ((pad->Unknown0C & ~pad->Unknown08) & 0x880) {
+        if ((pad->Buttons & ~pad->LastButtons) & 0x880) {
             D_002C56E8->func_001FAEA0();
             Unknown470 = 1;
             gGameData.func_001540A8(1, 1);
@@ -1054,7 +1054,7 @@ void tFE3DModule::func_00168348(int* screen, int* value)
         *screen = 2;
         break;
     case 2:
-        if (D_0027BC04 != 1 && D_00285290.GetPad(1)->Unknown04) {
+        if (D_0027BC04 != 1 && D_00285290.GetPad(1)->Connected) {
             *screen = 9;
         } else {
             *screen = 4;

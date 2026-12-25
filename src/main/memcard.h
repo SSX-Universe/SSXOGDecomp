@@ -124,10 +124,10 @@ public:
     /* 0x004 */ int Unknown04;
     /* 0x008 */ int Unknown08;
     /* 0x00C */ int Unknown0C;
-    /* 0x010 */ int Unknown10;
-    /* 0x014 */ int Unknown14;
-    /* 0x018 */ int Unknown18;
-    /* 0x01C */ int Unknown1C;
+    /* 0x010 */ int mCanSaveTo;
+    /* 0x014 */ int mCanLoadFrom;
+    /* 0x018 */ int mCanDelete;
+    /* 0x01C */ int mCanCancel;
     /* 0x020 */ int Unknown20; // bytes written
     /* 0x024 */ int Unknown24; // bytes read
     /* 0x028 */ int Unknown28;

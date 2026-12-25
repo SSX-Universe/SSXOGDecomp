@@ -42,7 +42,7 @@ struct tPadEntryView {
 };
 static inline const tPadEntryView* padEntry(const cBoarder* rider)
 {
-    return reinterpret_cast<const tPadEntryView*>(rider->Unknown464);
+    return reinterpret_cast<const tPadEntryView*>(rider->Entry);
 }
 extern int kTrickInputs[][3][15]; // the button rows, by board kind and control layout
 
@@ -137,7 +137,7 @@ extern "C" int isAnyPressed(cInput* input, int button);
 static inline cReplay* getReplay()
 {
     cGame* game = D_002852F8.getGame();
-    cReplay* replay = game->Unknown38;
+    cReplay* replay = game->Replay;
     ASSERT(game != 0);
     return replay;
 }
@@ -189,14 +189,14 @@ INCLUDE_ASM("ai/player", __7cPlayerii);
 #ifdef SKIP_ASM
 cPlayer::cPlayer(int bucket) : cBoarderHandler(bucket)
 {
-    if (D_002852F8.getGame()->Unknown38) {
-        ReplayCache = D_002852F8.getGame()->Unknown38->addCache();
-        Snapshots = D_002852F8.getGame()->Unknown38->addSnapShot(D_002852F8.getGame()->Unknown14->Unknown7C);
+    if (D_002852F8.getGame()->Replay) {
+        ReplayCache = D_002852F8.getGame()->Replay->addCache();
+        Snapshots = D_002852F8.getGame()->Replay->addSnapShot(D_002852F8.getGame()->AI->NumberOfPlayersAllocated);
     } else {
         ReplayCache = 0;
         Snapshots = 0;
     }
-    Unknown41C = tUnknown41C_1;
+    Driver = tUnknown41C_1;
 }
 #endif
 
@@ -205,10 +205,10 @@ INCLUDE_ASM("ai/player", _$_7cPlayer);
 cPlayer::~cPlayer()
 {
     if (ReplayCache) {
-        D_002852F8.getGame()->Unknown38->removeCache(static_cast<cReplayCache*>(ReplayCache));
+        D_002852F8.getGame()->Replay->removeCache(static_cast<cReplayCache*>(ReplayCache));
     }
     if (Snapshots) {
-        D_002852F8.getGame()->Unknown38->removeSnapShot(Snapshots);
+        D_002852F8.getGame()->Replay->removeSnapShot(Snapshots);
     }
     delete Rumble;
 }
@@ -225,18 +225,18 @@ void cPlayer::getControlCmd(tComputerInput* input)
     tPadRecord* record = reinterpret_cast<tPadRecord*>(Rider()->getInputRecord());
     if (record) {
         MEM_fill(record, 0, sizeof(tPadRecord));
-        int motion = Unknown424;
-        record->Control = Unknown428;
+        int motion = MotionState;
+        record->Control = ControlState;
         record->Motion = motion;
-    } else if (D_002852F8.getGame()->Unknown30->isInputBlocked() &&
-               (!D_002852F8.getGame()->Unknown38 || !D_002852F8.getGame()->Unknown38->AutoReplay)) {
-        if (Unknown428 == 0x10 || Unknown428 == 0x13) {
-            word->Spin.Trick = 0x1A;
+    } else if (D_002852F8.getGame()->OverlayMan->isInputBlocked() &&
+               (!D_002852F8.getGame()->Replay || !D_002852F8.getGame()->Replay->AutoReplay)) {
+        if (ControlState == 0x10 || ControlState == 0x13) {
+            word->Spin.Trick = kIS_NoGrab;
         }
         ASSERT(getReplay() == 0 || getReplay()->EndReplay);
         return;
     }
-    switch (Unknown428) {
+    switch (ControlState) {
     case 1:
     case 6:
     case 7:
@@ -262,7 +262,7 @@ void cPlayer::getControlCmd(tComputerInput* input)
         word->Air.LeanX = static_cast<int>(Input->getAxis(1) * scale);
         word->Air.Unknown6 = func_00181638(Input, 45) || Input->getAxis(5) > 0.0f;
         word->Air.Unknown7 = func_00181638(Input, 46) || Input->getAxis(5) < 0.0f;
-        State.Unknown08 = 0x1A;
+        State.Unknown08 = kIS_NoGrab;
         break;
     }
     case 15: {
@@ -594,7 +594,7 @@ void cPlayer::getControlCmd(tComputerInput* input)
     if (record) {
         record->Input = *word;
     }
-    switch (Unknown428) {
+    switch (ControlState) {
     case 0x10:
         if (word->Spin.Grab) {
             if (State.Unknown08 == 0x1A) {
@@ -602,7 +602,7 @@ void cPlayer::getControlCmd(tComputerInput* input)
             }
             word->Spin.Trick = State.Unknown08;
         } else {
-            State.Unknown08 = 0x1A;
+            State.Unknown08 = kIS_NoGrab;
         }
         word->Spin.Grab = 0;
         break;
@@ -687,12 +687,12 @@ INCLUDE_ASM("ai/player", updateSpeedScale__7cPlayer);
 void cPlayer::updateSpeedScale()
 {
     float value = 1.0f;
-    if (Unknown100 >= 0) {
-        tOpponentInfo* slot = &Slots[Unknown100];
-        ASSERT(Unknown104 < Unknown108);
-        float ahead = slot->Unknown00 * fCos(slot->Unknown04 - Unknown370 + 3.1415927f);
-        if (ahead < Unknown104) {
-            value += (ahead - Unknown104) / Unknown104;
+    if (CheckID >= 0) {
+        tOpponentInfo* slot = &Slots[CheckID];
+        ASSERT(LoCheckOffset < HiCheckOffset);
+        float ahead = slot->XYDist * fCos(slot->Theta - PathHeading + 3.1415927f);
+        if (ahead < LoCheckOffset) {
+            value += (ahead - LoCheckOffset) / LoCheckOffset;
             value *= 1.1792631f;
         }
     }
@@ -728,7 +728,7 @@ bool cPlayer::isEventAhead(int type, float ahead)
 {
     tPathEventNode** list;
     int typeMask = 0;
-    int count = Rider()->Unknown57A4->getEventsInRange(Rider()->Unknown340, Rider()->Unknown344 + ahead, &list, &typeMask, 0);
+    int count = Rider()->AIPath->getEventsInRange(Rider()->PrevPathParam, Rider()->PathParam + ahead, &list, &typeMask, 0);
     for (int i = 0; i < count; i++) {
         if (*reinterpret_cast<int*>(list[i]) == type) {
             return true;
@@ -817,7 +817,7 @@ INCLUDE_ASM("ai/player", getHighlight__7cPlayeri);
 cHighlight* cPlayer::getHighlight(int index)
 {
     if (Snapshots) {
-        return Snapshots->Unknown0C[index];
+        return Snapshots->Highlights[index];
     }
     return 0;
 }
@@ -828,8 +828,8 @@ INCLUDE_ASM("ai/player", hasHighlight__7cPlayeri);
 bool cPlayer::hasHighlight(int index)
 {
     if (Snapshots) {
-        cHighlight* slot = Snapshots->Unknown0C[index];
-        return slot && slot->Unknown00;
+        cHighlight* slot = Snapshots->Highlights[index];
+        return slot && slot->Frame;
     }
     return false;
 }
@@ -860,7 +860,7 @@ INCLUDE_ASM("ai/player", setTrickScore__7cPlayerf);
 void cPlayer::setTrickScore(float value)
 {
     if (Snapshots) {
-        cHighlight* slot = Snapshots->Unknown08;
+        cHighlight* slot = Snapshots->HeldFrame;
         if (slot) {
             slot->Unknown08 = value;
         }

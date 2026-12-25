@@ -35,7 +35,7 @@ void cPathSys::loadPaths(const char* fileName)
     value = *reinterpret_cast<int*>(data);
     data += 4;
     ASSERT(value < NumTrackPaths);
-    Unknown10 = &TrackPaths[value];
+    MainPath = &TrackPaths[value];
     int i;
     for (i = 0; i < 8; i++) {
         value = *reinterpret_cast<int*>(data);
@@ -69,7 +69,7 @@ INCLUDE_ASM("path/pathsys", getMainPath__8cPathSys);
 #ifdef SKIP_ASM
 cEventPath* cPathSys::getMainPath()
 {
-    return Unknown10;
+    return MainPath;
 }
 #endif
 
@@ -163,12 +163,12 @@ INCLUDE_ASM("path/pathsys", findTrackPathAt__8cPathSysP6t4vectf);
 cEventPath* cPathSys::findTrackPathAt(t4vect* position, float distance)
 {
     ASSERT(distance >= 0.0f);
-    float left = Unknown10->Unknown38;
+    float left = MainPath->BaseDistanceLeft;
     if (distance > left) {
         distance = left;
     }
     for (int i = 0; i < NumTrackPaths; i++) {
-        left = TrackPaths[i].Unknown38 - distance;
+        left = TrackPaths[i].BaseDistanceLeft - distance;
         if (left < 0.0f || TrackPaths[i].getLength() < left) {
             continue;
         }

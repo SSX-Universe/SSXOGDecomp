@@ -84,7 +84,7 @@ public:
     void writeToReplayFrame(cBxReplayFrame* data);
     void readFromReplayFrame(cBxReplayFrame* data);
 
-    /* 0x000 */ float Unknown00;
+    /* 0x000 */ float Duration;
     /* 0x004 */ int TextureId; // this and BlendMode are SSX 3's names (cStaticEmitter)
     /* 0x008 */ int BlendMode;
     /* 0x00C */ char Unknown0C[4];
@@ -466,7 +466,7 @@ void tNodeEffect::init(const t4Matrix& transform, const tParticleData* data)
     BlendMode = data->BlendMode;
     float endTime = data->Duration < 0.0f ? data->Life + data->LifeR * 0.5f : data->Duration;
     // The effect lasts until its last particle dies.
-    Unknown00 = data->Duration < 0.0f ? data->Duration : data->Duration + data->Life + data->LifeR * 0.5f;
+    Duration = data->Duration < 0.0f ? data->Duration : data->Duration + data->Life + data->LifeR * 0.5f;
     Emitter.init(data->NumParticles, data->NumBlur, endTime, data->BlurStep,
                  t4Vector(data->ForceX, data->ForceY, data->ForceZ, 0.0f), data->Damp);
     Emitter.setSize(data->Size - data->SizeR * 0.5f, data->Size + data->SizeR * 0.5f);
@@ -487,7 +487,7 @@ void tNodeEffect::init(const t4Matrix& transform, const tParticleData* data)
                       128.0f * t4Vector(data->R0R, data->R0G, data->R0B, data->R0A),
                       128.0f * t4Vector(data->R1R, data->R1G, data->R1B, data->R1A),
                       data->Life + data->LifeR * 0.5f);
-    if (Unknown00 < 0.0f) {
+    if (Duration < 0.0f) {
         Emitter.setTime(endTime);
     } else {
         Emitter.setTime(0.0f);
@@ -504,7 +504,7 @@ void tNodeEffect::setTime(float duration)
     if (duration == 0.0f) {
         Emitter.setTime(0.0f);
     } else {
-        Unknown00 = duration;
+        Duration = duration;
         Emitter.setTime(duration);
     }
 }
@@ -522,16 +522,16 @@ INCLUDE_ASM("render/particle", update__11tNodeEffect);
 // Moves the particles on a sixtieth of a second; a negative duration never runs out.
 void tNodeEffect::update()
 {
-    if (Unknown00 == 0.0f) {
+    if (Duration == 0.0f) {
         return;
     }
-    if (Unknown00 < 0.0f) {
+    if (Duration < 0.0f) {
         Emitter.stepContinous(1.0f / 60.0f);
     } else {
         Emitter.step(1.0f / 60.0f);
-        Unknown00 -= 1.0f / 60.0f;
-        if (Unknown00 < 0.0f) {
-            Unknown00 = 0.0f;
+        Duration -= 1.0f / 60.0f;
+        if (Duration < 0.0f) {
+            Duration = 0.0f;
         }
     }
 }
@@ -573,7 +573,7 @@ INCLUDE_ASM("render/particle", writeToReplayFrame__11tNodeEffectP14cBxReplayFram
 void tNodeEffect::writeToReplayFrame(cBxReplayFrame* data)
 {
     float values[2];
-    values[0] = Unknown00;
+    values[0] = Duration;
     values[1] = Emitter.EndTime;
     data->write(reinterpret_cast<const char*>(values), sizeof(values));
 }
@@ -585,7 +585,7 @@ void tNodeEffect::readFromReplayFrame(cBxReplayFrame* data)
 {
     float values[2];
     data->read(reinterpret_cast<char*>(values), sizeof(values));
-    Unknown00 = values[0];
+    Duration = values[0];
     Emitter.EndTime = values[1];
 }
 #endif

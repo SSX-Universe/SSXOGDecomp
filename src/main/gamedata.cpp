@@ -56,12 +56,12 @@ cGameData gGameData;
 
 static inline const unsigned short* getText(int id)
 {
-    return func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), id);
+    return func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), id);
 }
 
 static inline const unsigned short* getTextOf(cApplication* app, int id)
 {
-    return func_00234E80(static_cast<cUnknownTextTable*>(app->Unknown50), id);
+    return func_00234E80(static_cast<cUnknownTextTable*>(app->TextTable), id);
 }
 
 #endif
@@ -380,7 +380,7 @@ INCLUDE_ASM("main/gamedata", func_00152DF8__9cGameData);
 // 98.30%: checked against the assembly; the behaviour is the same; register choice in the first loop only
 void cGameData::func_00152DF8()
 {
-    Unknown1648.func_001595E0();
+    Circuit.func_001595E0();
     Unknown1670 = 2;
     if (Roster.Mode == 4 || Roster.Mode == 5) {
         int i = 0;
@@ -402,7 +402,7 @@ INCLUDE_ASM("main/gamedata", isLastCourse__9cGameData);
 #ifdef SKIP_ASM
 int cGameData::isLastCourse()
 {
-    return Unknown1648.isLastCourse();
+    return Circuit.isLastCourse();
 }
 #endif
 
@@ -410,7 +410,7 @@ INCLUDE_ASM("main/gamedata", hasOpenedUntracked__9cGameData);
 #ifdef SKIP_ASM
 int cGameData::hasOpenedUntracked()
 {
-    return Unknown1648.func_00159470();
+    return Circuit.func_00159470();
 }
 #endif
 
@@ -429,21 +429,21 @@ int cGameData::func_00152F20()
     tAudioVolumes* audio = reinterpret_cast<tAudioVolumes*>(D_002C56E8);
     if (audio->Volume[0] != Unknown0714) {
         Unknown0714 = audio->Volume[0];
-        Unknown1664 = 1;
+        HasUnsavedChanges = 1;
     }
     if (audio->Volume[1] != Unknown0718) {
         Unknown0718 = audio->Volume[1];
-        Unknown1664 = 1;
+        HasUnsavedChanges = 1;
     }
     if (audio->Volume[2] != Unknown071C) {
         Unknown071C = audio->Volume[2];
-        Unknown1664 = 1;
+        HasUnsavedChanges = 1;
     }
     if (audio->Volume[3] != Unknown0724) {
         Unknown0724 = audio->Volume[3];
-        Unknown1664 = 1;
+        HasUnsavedChanges = 1;
     }
-    return Unknown1664;
+    return HasUnsavedChanges;
 }
 #endif
 
@@ -455,7 +455,7 @@ void cGameData::func_00152FC8()
     D_002C56E8->func_001FAC48(Unknown0718);
     D_002C56E8->func_001FACA0(Unknown071C);
     D_002C56E8->SetSpeechAmount(Unknown0724);
-    Unknown1664 = 0;
+    HasUnsavedChanges = 0;
     func_00156FE0();
 }
 #endif
@@ -802,7 +802,7 @@ void cGameData::func_001540A8(int player, int rider)
     Slots[index].Unknown04 = Unknown0744[player];
     Slots[index].Unknown10[0] = 0;
     Slots[index].Unknown10[1] = 0;
-    Unknown1648.func_001593E0(&Slots[index]);
+    Circuit.func_001593E0(&Slots[index]);
     func_00156FE0();
 }
 #endif
@@ -845,7 +845,7 @@ void cGameData::func_00154260()
         if (best[i] != 4) {
             if (MEM_checksum(&Records[i], 0x18) != MEM_checksum(records[i], 0x18)) {
                 Records[i] = *records[i];
-                Unknown1664 = 1;
+                HasUnsavedChanges = 1;
             }
         }
     }
@@ -882,7 +882,7 @@ INCLUDE_ASM("main/gamedata", func_00154518__9cGameData);
 void cGameData::func_00154518()
 {
     if (Roster.Mode == 4 || Roster.Mode == 5) {
-        Unknown1670 = Unknown1648.func_00159938();
+        Unknown1670 = Circuit.func_00159938();
     } else {
         if (Roster.Mode == 6) {
             Roster.Mode = 4;
@@ -1349,7 +1349,7 @@ char* cGameData::func_001553A8(int player, const char* name)
     }
     for (; *name != 0; name++, to++) {
         if (*to != *name) {
-            Unknown1664 = 1;
+            HasUnsavedChanges = 1;
         }
         *to = *name;
     }
@@ -1658,11 +1658,11 @@ void cGameData::func_00155D30()
             }
         }
     }
-    Unknown1648.func_001595E8();
+    Circuit.func_001595E8();
     for (int slot = 0; slot < 4; slot++) {
         for (int j = 0; j < 2; j++) {
             if (Slots[slot].Unknown10[j]) {
-                Unknown1664 = 1;
+                HasUnsavedChanges = 1;
             }
             Slots[slot].Unknown10[j] = 0;
         }
@@ -1722,7 +1722,7 @@ void cGameData::func_00155D30()
         break;
     }
     if (count > 0) {
-        Unknown1664 = 1;
+        HasUnsavedChanges = 1;
     }
 }
 #endif
@@ -1773,7 +1773,7 @@ void cGameData::func_00156268()
     switch (Roster.Mode) {
     case 4:
     case 5:
-        Unknown1648.func_00159478();
+        Circuit.func_00159478();
         break;
     case 2:
         func_00156718();
@@ -1843,7 +1843,7 @@ void cGameData::func_00156408()
             break;
         }
     }
-    switch (D_002852F8.Unknown58) {
+    switch (D_002852F8.Language) {
     case 1:
     default:
         func_00158C78(&D_0027C380[1], 0, &Roster.Players[1]);
@@ -2050,7 +2050,7 @@ void cGameData::func_00156B88(int rider)
         career->Unknown64[i].B = 0;
         career->Unknown64[i].A = 8;
     }
-    Unknown1664 = 1;
+    HasUnsavedChanges = 1;
 }
 #endif
 
@@ -2090,7 +2090,7 @@ void cGameData::func_00156E40()
 {
     if (Unknown195C != 0) {
         char* data = Unknown195C + 0x290;
-        D_002852F8.getGame()->Unknown38->load(&data);
+        D_002852F8.getGame()->Replay->load(&data);
         func_00156DE8();
     }
 }

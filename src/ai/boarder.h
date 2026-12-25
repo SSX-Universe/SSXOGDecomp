@@ -88,16 +88,16 @@ public:
     void func_0010A088(const struct tRiderFrame* frame);
     // Descriptive name: the point a distance ahead of the rider, the way he moves. In line in functions 0x118610 and 0x118830:
     // written in place, they drop to 83.9% and 97.6%.
-    t4Vector getAhead(float distance) const { return Unknown140 + distance * !Unknown150; }
+    t4Vector getAhead(float distance) const { return Position + distance * !Velocity; }
 
     // Descriptive name: retail forms the address of the counts before it reads one (cTrickTriggerNode), as a
     // function in line that returns them does.
-    tAIUnknown5894& getUnknown83D0() { return *reinterpret_cast<tAIUnknown5894*>(Unknown5820.Unknown60); }
+    tAIUnknown5894& getUnknown83D0() { return *reinterpret_cast<tAIUnknown5894*>(RiderMetrix.Unknown60); }
 
     cBoarderAnim& getUnknown46C0() { return *reinterpret_cast<cBoarderAnim*>(UnknownPad46C0); }
 
-    // Descriptive name: the scoring state at 0x8370 (SSX Tricky's member Unknown5820).
-    cRiderMetrix* getScoring() { return &Unknown5820; }
+    // Descriptive name: the scoring state at 0x8370 (SSX Tricky's member RiderMetrix).
+    cRiderMetrix* getScoring() { return &RiderMetrix; }
 
     // This game's functions.
     void func_00105828();
@@ -257,35 +257,35 @@ public:
     // "unchecked": the place follows from the neighbours only.
     /* 0x000 */ // vtable pointer (cBoarderCache's), checked
     /* 0x010 */ // cBoarderState (0x390 bytes, 16-byte aligned), checked
-    /* 0x3A0 */ cBoarderSphereTree Unknown470; // checked
-    /* 0x610 */ t4vect Unknown6E0[2]; // unchecked. the corners the box at 0x630 is set to
-    /* 0x630 */ cBroadPhaseBox Unknown700; // checked. its edges follow Unknown6E0
-    /* 0x6B8 */ int Unknown788; // unchecked. the motion type the sound last started with
+    /* 0x3A0 */ cBoarderSphereTree SphereTree; // checked
+    /* 0x610 */ t4vect BoxCorners[2]; // unchecked. the corners the box at 0x630 is set to; descriptive name
+    /* 0x630 */ cBroadPhaseBox BroadPhaseBox; // checked. its edges follow BoxCorners; descriptive name
+    /* 0x6B8 */ int SoundMotionState; // unchecked. the motion type the sound last started with; descriptive name
     /* 0x6BC */ int Unknown78C; // unchecked. the same
-    /* 0x6C0 */ int Unknown790; // unchecked. the surface type the sound last started with
-    /* 0x6C4 */ int Unknown794; // unchecked. the same
-    /* 0x6C8 */ float Unknown798; // unchecked. the landing and wipeout sounds take their volume from it
-    /* 0x6CC */ tUnknown1EE3E8 Unknown79C; // checked: the model object
+    /* 0x6C0 */ int GlideSurface; // unchecked. the surface type the sound last started with
+    /* 0x6C4 */ int CarveSurface; // unchecked. the same
+    /* 0x6C8 */ float LastLandSpeed; // unchecked. the landing and wipeout sounds take their volume from it
+    /* 0x6CC */ tUnknown1EE3E8 Model; // checked: the model object; descriptive name
     char UnknownPad6CE8[0x6CF4 - 0x6CC - sizeof(tUnknown1EE3E8)];
     /* 0x6CF4 */ void* Unknown6CF4; // checked. an animation player (func_0014BF30 writes it to the replay)
     /* 0x6CF8 */ void* Unknown6CF8; // checked. a second one
-    /* 0x6CFC */ tUnknown1EB0C0 Unknown4838; // checked
+    /* 0x6CFC */ tUnknown1EB0C0 Textures; // checked; descriptive name
     char UnknownPad6D5C[sizeof(cBoarderTextures) - sizeof(tUnknown1EB0C0)];
     /* ...... */ char UnknownPad46C0[sizeof(cBoarderAnim)]; // SSX Tricky's animation sequences: not here, or unknown
     char UnknownPad72A0[0x75B0 - 0x6CFC - sizeof(cBoarderTextures) - sizeof(cBoarderAnim)];
-    /* 0x75B0 */ t4Matrix Unknown4A60; // checked (place)
-    /* 0x75F0 */ t4Matrix Unknown4AA0; // unchecked
-    /* 0x7630 */ t4Matrix Unknown4AE0[50]; // checked
-    /* 0x82B0 */ tAIUnknown5760 Unknown5760; // unchecked
-    /* 0x82F0 */ cEventPath* Unknown57A0; // checked
-    /* 0x82F4 */ cAIPath* Unknown57A4; // checked
+    /* 0x75B0 */ t4Matrix BoardMatrix; // checked (place); descriptive name
+    /* 0x75F0 */ t4Matrix RiderMatrix; // unchecked; descriptive name
+    /* 0x7630 */ t4Matrix DefaultBones[50]; // checked; descriptive name
+    /* 0x82B0 */ tAIUnknown5760 BoardCorners; // unchecked; descriptive name
+    /* 0x82F0 */ cEventPath* TrackPath; // checked
+    /* 0x82F4 */ cAIPath* AIPath; // checked
     /* 0x82F8 */ char Unknown57A8[8];
-    /* 0x8300 */ cAirPredictor Unknown57B0; // checked
-    /* 0x8370 */ cRiderMetrix Unknown5820; // checked; the counts of the run are its part from 0x60 (0x83D0)
+    /* 0x8300 */ cAirPredictor AirPredictor; // checked
+    /* 0x8370 */ cRiderMetrix RiderMetrix; // checked; the counts of the run are its part from 0x60 (0x83D0)
     char UnknownPad8554[0x8584 - 0x8370 - sizeof(cRiderMetrix)];
-    /* 0x8584 */ cBoarderHandler* Unknown5AE0; // checked
-    /* 0x8588 */ int Unknown5AE4; // unchecked
-    /* 0x858C */ int Unknown5AE8; // unchecked
+    /* 0x8584 */ cBoarderHandler* Handler; // checked; descriptive name
+    /* 0x8588 */ int BoardSoundsMuted; // unchecked; descriptive name
+    /* 0x858C */ int mWipeoutSlideHandle; // unchecked; descriptive name
 };
 
 #endif /* AI_BOARDER_H */

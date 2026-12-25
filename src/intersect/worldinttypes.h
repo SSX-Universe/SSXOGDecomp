@@ -31,7 +31,7 @@ struct tIntHint {
         mV = 0;
         Unknown08 = 0xFFFF;
         Unknown0A = 0xFFFF;
-        Unknown0C = 0xFFFF;
+        PatchIndex = 0xFFFF;
         mFirstTri = false;
         mPrecision = kIntPrecision_Low;
     }
@@ -41,7 +41,7 @@ struct tIntHint {
     /* 0x06 */ unsigned short mV;
     /* 0x08 */ unsigned short Unknown08;
     /* 0x0A */ unsigned short Unknown0A;
-    /* 0x0C */ unsigned short Unknown0C;
+    /* 0x0C */ unsigned short PatchIndex; // descriptive name
     /* 0x10 */ bool mFirstTri;
     /* 0x14 */ tIntPrecision mPrecision;
 };
@@ -50,7 +50,7 @@ struct tIntHint {
 // indices, no bound boxes).
 struct tPolyModelMesh {
     /* 0x00 */ int NumFaces;
-    /* 0x04 */ int Unknown04;
+    /* 0x04 */ int NumVertices;
     /* 0x08 */ int Unknown08;
     /* 0x0C */ int (*Face)[3]; // three vertex indices per face
     /* 0x10 */ t4Vector* Vertex;

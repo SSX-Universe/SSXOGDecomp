@@ -43,20 +43,20 @@ INCLUDE_ASM("camera/camanimation", func_00160260__12CamAnimationibRC8t4Vectorf);
 #ifdef SKIP_ASM
 void CamAnimation::func_00160260(int rider, bool flag, const t4Vector& position, float value)
 {
-    Unknown14 = flag;
+    IsPlaced = flag;
     Position = position;
-    Unknown30 = value;
+    Angle = value;
     Index = 0;
     Rider = rider;
     cBoarder* boarder = D_002852F8.getGame()->func_00189B78(rider);
     int animation = Animations->Ids[Index];
     if (animation) {
         if (boarder->Unknown6CF4) {
-            Unknown10 = 1;
+            IsPlaying = 1;
             func_0014CD18(reinterpret_cast<int>(boarder->Unknown6CF4), animation, 0, 5);
         }
     } else {
-        Unknown10 = 0;
+        IsPlaying = 0;
     }
 }
 #endif
@@ -66,9 +66,9 @@ INCLUDE_ASM("camera/camanimation", update__12CamAnimation);
 void CamAnimation::update()
 {
     cBoarder* boarder = D_002852F8.getGame()->func_00189B78(Rider);
-    if (Unknown14) {
+    if (IsPlaced) {
         t4Vector zero(0.0f, 0.0f, 0.0f, 0.0f);
-        boarder->func_00109448(Position, zero, 1, Unknown30, 0.0f);
+        boarder->func_00109448(Position, zero, 1, Angle, 0.0f);
     }
     if (boarder->Unknown6CF4) {
         if (reinterpret_cast<cUnknown151980*>(boarder->Unknown6CF4)->func_00150E78() >= 1.0f) {
