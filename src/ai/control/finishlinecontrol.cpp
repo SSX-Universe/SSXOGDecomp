@@ -314,7 +314,7 @@ void cResetWaitControl::loseFocus(int next)
     rider->Unknown370 = 1.0f;
     rider->Unknown374 = 0.0f;
     if (rider->Unknown24 >= 0) {
-        D_002852F8.getGame()->OverlayMan->func_001A32C8(0xC, rider->Unknown24);
+        D_002852F8.getGame()->OverlayMan->hideOverlay(0xC, rider->Unknown24);
     }
 }
 #endif

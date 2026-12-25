@@ -325,7 +325,7 @@ tMIR cDebugMenu::onCommand(cMenuItem* item, int command)
     case 2:
         gMenuSystem.activate(0);
         D_002852F8.getGame()->OverlayMan->showOverlay(9, -1);
-        D_002852F8.getGame()->OverlayMan->getReplayOverlay()->func_001E5608(1);
+        D_002852F8.getGame()->OverlayMan->getReplayOverlay()->setState(1);
         return MIR_Null;
     }
     return MIR_Null;

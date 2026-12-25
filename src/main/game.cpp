@@ -901,9 +901,9 @@ void cGame::finishInit()
         if (Replay->Loaded) {
             gpBXAudio->StartEvent();
             gpBXAudio->PauseAudio();
-            OverlayMan->func_001A32E0(gGameData.Unknown1668);
+            OverlayMan->setActivePad(gGameData.Unknown1668);
             OverlayMan->showOverlay(9, -1);
-            OverlayMan->getReplayOverlay()->func_001E5608(1);
+            OverlayMan->getReplayOverlay()->setState(1);
             reinterpret_cast<cUnknown146910*>(D_002795B8)->loadRaceBanks();
         }
     }
@@ -1020,7 +1020,7 @@ void cGame::updateGame()
                 D_002852F8.getGame()->OverlayMan->getReplayOverlay()->func_001E5998(pad);
             } else {
                 gMenuSystem.setActivePad(pad);
-                OverlayMan->func_001A32E0(pad);
+                OverlayMan->setActivePad(pad);
                 if (gMenuSystem.MenuDepth) {
                     gMenuSystem.activate(1);
                 } else {

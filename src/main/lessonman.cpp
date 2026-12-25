@@ -139,15 +139,15 @@ static inline void popMatrix(cUnknown295E90& graphics)
 
 static inline cBackdropOverlay* backdrop()
 {
-    return static_cast<cBackdropOverlay*>(D_002852F8.getGame()->OverlayMan->func_001A3750());
+    return static_cast<cBackdropOverlay*>(D_002852F8.getGame()->OverlayMan->getLessonOverlay());
 }
 
 extern "C" {
 void updateBoarderAnim(void* player, float value);
 void func_0014C0F0(void* player);
 void func_001E9070(tUnknown1E8970* loader, cBoarder* rider, int flag, tPartFlags flags);
-void func_001A90B8(cScreenOverlay* overlay, int picture, int flags, float x, float y, float width, float height);
-void func_001AA9D8(cScreenOverlay* overlay, const unsigned short* title, const unsigned short** lines, int count,
+void drawPicture(cScreenOverlay* overlay, int picture, int flags, float x, float y, float width, float height);
+void drawTitledList(cScreenOverlay* overlay, const unsigned short* title, const unsigned short** lines, int count,
                    int selected, int picture, float x, float y);
 void PopViewport(cUnknown295E90* graphics);
 void func_00131838(cUnknown295E90* graphics);
@@ -242,7 +242,7 @@ INCLUDE_ASM("main/lessonman", draw__11tLessonAnimP14cScreenOverlayff);
 void tLessonAnim::draw(cScreenOverlay* overlay, float x, float y)
 {
     if (State != 0) {
-        func_001A90B8(overlay, Frames[Frame], Flags, x + X, y + Y, 1.0f, 1.0f);
+        drawPicture(overlay, Frames[Frame], Flags, x + X, y + Y, 1.0f, 1.0f);
     }
 }
 #endif
@@ -485,9 +485,9 @@ void cLessonScript::draw(cScreenOverlay* overlay)
         }
         gShapeRenderer.setColour(alpha, 1.0f, 1.0f, 1.0f);
         if (Unknown04) {
-            func_001A90B8(overlay, 0x7E, 0, 20.0f, 20.0f, 1.0f, 1.0f);
+            drawPicture(overlay, 0x7E, 0, 20.0f, 20.0f, 1.0f, 1.0f);
         } else {
-            func_001A90B8(overlay, 0x7D, 0, 20.0f, 20.0f, 1.0f, 1.0f);
+            drawPicture(overlay, 0x7D, 0, 20.0f, 20.0f, 1.0f, 1.0f);
         }
         D_00295E90.SetDrawLayer(0xF);
         gLessonAnims.draw(overlay);
@@ -596,7 +596,7 @@ INCLUDE_ASM("main/lessonman", setNextState__10cLessonMani);
 void cLessonMan::setNextState(int state)
 {
     if (state == 7) {
-        D_002852F8.getGame()->OverlayMan->func_001A32C8(0xA, -1);
+        D_002852F8.getGame()->OverlayMan->hideOverlay(0xA, -1);
     }
     NextState = state;
 }
@@ -739,7 +739,7 @@ void cLessonMan::drawOverlay(cScreenOverlay* overlay)
         gShapeRenderer.setColour(0.8f, 0.1f, 0.1f, 0.1f);
         gShapeRenderer.drawRect(0.0f, 0.0f, 640.0f, 480.0f);
         D_00295E90.SetDrawLayer(0x12);
-        backdrop()->func_001AA010();
+        backdrop()->drawPromptMessage();
     }
 }
 #endif
@@ -780,16 +780,16 @@ INCLUDE_ASM("main/lessonman", func_00130728__FP10cLessonManP14cScreenOverlay);
 #ifdef SKIP_ASM
 void func_00130728(cLessonMan* man, cScreenOverlay* overlay)
 {
-    static_cast<cBackdropOverlay*>(overlay)->func_001A9810();
+    static_cast<cBackdropOverlay*>(overlay)->drawBackdrop();
     D_00295E90.SetDrawLayer(5);
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 0.0f);
-    func_001A90B8(overlay, 0x91, 4, 40.0f, 70.0f, 1.0f, 1.0f);
+    drawPicture(overlay, 0x91, 4, 40.0f, 70.0f, 1.0f, 1.0f);
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
     D_00295E90.func_0011ECD8(-1, 1);
     D_00295E90.func_0011ED48(3);
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
     gShapeRenderer.drawRect(100.0f, 78.5f, 500.0f, 3.0f);
-    func_001A90B8(overlay, 0x6C, 0x20, 100.0f, 80.0f, 0.5f, 0.5f);
+    drawPicture(overlay, 0x6C, 0x20, 100.0f, 80.0f, 0.5f, 0.5f);
 }
 #endif
 
@@ -869,7 +869,7 @@ void drawMenu(cLessonMan* man)
             height = 65.0f;
         }
         D_00295E90.SetDrawLayer(0x10);
-        func_001AA9D8(backdrop(), 0, man->Choices, man->NumChoices, man->Selected, 0x58, x, 480.0f - height);
+        drawTitledList(backdrop(), 0, man->Choices, man->NumChoices, man->Selected, 0x58, x, 480.0f - height);
     }
 }
 #endif
@@ -894,12 +894,12 @@ int cLessonMan::updateMenu()
     pad->LastButtons |= pad->Buttons & pressed;
     if (pressed & 1) {
         if (Selected > 0) {
-            backdrop()->func_001A9498();
+            backdrop()->playMoveSound();
             Selected--;
         }
     } else if (pressed & 2) {
         if (Selected < NumChoices - 1) {
-            backdrop()->func_001A9498();
+            backdrop()->playMoveSound();
             Selected++;
         }
     }
@@ -1072,7 +1072,7 @@ INCLUDE_ASM("main/lessonman", OnGainState__22cLessonPracticeHandlerR10cLessonMan
 #ifdef SKIP_ASM
 void cLessonPracticeHandler::OnGainState(cLessonMan& man)
 {
-    D_002852F8.getGame()->OverlayMan->func_001A32C8(0xA, -1);
+    D_002852F8.getGame()->OverlayMan->hideOverlay(0xA, -1);
     D_002852F8.getGame()->OverlayMan->showOverlay(0xE, -1);
     D_002852F8.getGame()->AI->setAIState(AIS_Countdown);
 }
@@ -1134,7 +1134,7 @@ INCLUDE_ASM("main/lessonman", OnGainState__17cLessonEndHandlerR10cLessonMan);
 void cLessonEndHandler::OnGainState(cLessonMan& man)
 {
     D_002852F8.getGame()->OverlayMan->showOverlay(0xA, -1);
-    D_002852F8.getGame()->OverlayMan->func_001A32C8(0xE, -1);
+    D_002852F8.getGame()->OverlayMan->hideOverlay(0xE, -1);
     cBxCamera* camera = D_002852F8.getGame()->Views[0].Camera;
     camera->startScript(D_002C4138);
     D_002852F8.getGame()->AI->endLesson();
@@ -1175,8 +1175,8 @@ INCLUDE_ASM("main/lessonman", OnUpdate__18cLessonExitHandlerR10cLessonMan);
 void cLessonExitHandler::OnUpdate(cLessonMan& man)
 {
     D_002852F8.getGame()->IsLeaving = true;
-    D_002852F8.getGame()->OverlayMan->func_001A32C8(0xA, -1);
-    D_002852F8.getGame()->OverlayMan->func_001A32C8(0xE, -1);
+    D_002852F8.getGame()->OverlayMan->hideOverlay(0xA, -1);
+    D_002852F8.getGame()->OverlayMan->hideOverlay(0xE, -1);
 }
 #endif
 

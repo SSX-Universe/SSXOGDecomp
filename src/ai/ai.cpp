@@ -715,7 +715,7 @@ void cAI::updateModelLoad(int arg)
     int result = D_002795B8.updateStreaming();
     int showing = soundBankState() != 2;
     if (result && done && showing) {
-        D_002852F8.getGame()->OverlayMan->func_001A32C8(8, -1);
+        D_002852F8.getGame()->OverlayMan->hideOverlay(8, -1);
         if (started) {
             if (LoadingSlot >= 0) {
                 tUnknown1E8970* loader = &BoarderLoad;
@@ -872,7 +872,7 @@ void cPreRaceHandler::OnUpdate(cAI& ai)
     case 3:
         if (!ai.IsLoading) {
             if (!Unknown08 || pressed) {
-                D_002852F8.getGame()->OverlayMan->func_001A32C8(3, -1);
+                D_002852F8.getGame()->OverlayMan->hideOverlay(3, -1);
                 func_00101FD8(ai);
             }
         }
@@ -1359,8 +1359,8 @@ void cEndRaceHandler::OnGainState(cAI& ai)
             }
         }
     }
-    D_002852F8.getGame()->OverlayMan->func_001A32C8(0, -1);
-    D_002852F8.getGame()->OverlayMan->func_001A32C8(7, -1);
+    D_002852F8.getGame()->OverlayMan->hideOverlay(0, -1);
+    D_002852F8.getGame()->OverlayMan->hideOverlay(7, -1);
     if (gNewRecords >= 0) {
         D_002852F8.getGame()->OverlayMan->showOverlay(2, -1);
     } else {
@@ -1451,10 +1451,10 @@ void cEndRaceHandler::OnUpdate(cAI& ai)
         ai.updateModelLoad(0);
         if (!ai.IsLoading) {
             cOverlayMan* overlays = D_002852F8.getGame()->OverlayMan;
-            overlays->func_001A32C8(1, -1);
+            overlays->hideOverlay(1, -1);
             overlays->showOverlay(9, -1);
             reinterpret_cast<int*>(overlays->getReplayOverlay())[0x188 / 4] = 1;
-            overlays->getReplayOverlay()->func_001E5608(1);
+            overlays->getReplayOverlay()->setState(1);
             stopScript(gameCamera());
             Step = kEndRaceStep0;
         }

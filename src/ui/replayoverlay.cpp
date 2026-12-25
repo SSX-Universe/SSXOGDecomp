@@ -36,7 +36,7 @@ struct tUnknown1E64B0 {
     char Unknown18[0x170];
     int Unknown188;
     char Unknown18C[0x29C];
-    int Unknown428;
+    int IsHidden;
     int Unknown42C;
 };
 struct tUnknownView {
@@ -90,7 +90,7 @@ extern cPadCache gPadCache;
 extern cGameData gGameData;
 extern int D_00291648[];
 extern "C" {
-void func_001AA568(void* menu, const unsigned short* title, const unsigned short** lines, int count, int selected, int arg);
+void drawDialogue(void* menu, const unsigned short* title, const unsigned short** lines, int count, int selected, int arg);
 int MEM_checksum(const void* data, int size);
 }
 void divideScreen(cGame* game);
@@ -126,9 +126,9 @@ extern tUnknown296950 kReplayHelpTexts[18];
 extern char D_002C5398[];
 extern char D_002C53A0[];
 extern "C" {
-tUnknownPicture* func_001A8DF8(cScreenOverlay* overlay, int index);
-void func_001A90B8(cScreenOverlay* overlay, int picture, int flags, float x, float y, float width, float height);
-void func_001E4340();
+tUnknownPicture* getOverlayPicture(cScreenOverlay* overlay, int index);
+void drawPicture(cScreenOverlay* overlay, int picture, int flags, float x, float y, float width, float height);
+void beginTimelineView();
 }
 int func_0015F828();
 void moveReplayCamera(int a, float b);
@@ -290,11 +290,11 @@ void cReplayControlOverlay::updateOverlay()
             D_002852F8.getGame()->Replay->setPlaylist(0);
             if (D_002852F8.getGame()->Replay->isPlaybackInput()) {
                 if (D_002852F8.getGame()->Replay->PlaybackTick) {
-                    func_001A9498();
+                    playMoveSound();
                     command = kReplayCmd_FirstFrame;
                 }
             } else {
-                func_001A9498();
+                playMoveSound();
                 command = kReplayCmd_Pause;
             }
         } else if (pressed & 0x2000) {
@@ -303,11 +303,11 @@ void cReplayControlOverlay::updateOverlay()
             if (D_002852F8.getGame()->Replay->isPlaybackInput()) {
                 if (!D_002852F8.getGame()->Replay->isEndOfPlayback() &&
                     D_002852F8.getGame()->Replay->PlaybackTick != D_002852F8.getGame()->Replay->RecordTick) {
-                    func_001A9498();
+                    playMoveSound();
                     command = kReplayCmd_LastFrame;
                 }
             } else {
-                func_001A9498();
+                playMoveSound();
                 command = kReplayCmd_Pause;
             }
         }
@@ -358,13 +358,13 @@ void cReplayControlOverlay::updateOverlay()
                     if (D_002852F8.getGame()->Replay->PlaybackTick) {
                         gpBXAudio->func_00209730(0);
                         if (pressed & 0x1000) {
-                            func_001A9498();
+                            playMoveSound();
                         }
                         command = kReplayCmd_PrevFrame;
                         RepeatFrames = 1;
                     }
                 } else {
-                    func_001A9498();
+                    playMoveSound();
                     command = kReplayCmd_Pause;
                     RepeatButton = 0;
                 }
@@ -381,13 +381,13 @@ void cReplayControlOverlay::updateOverlay()
                     if (D_002852F8.getGame()->Replay->PlaybackTick != D_002852F8.getGame()->Replay->RecordTick) {
                         gpBXAudio->func_00209730(0);
                         if (pressed & 0x2000) {
-                            func_001A9498();
+                            playMoveSound();
                         }
                         command = kReplayCmd_NextFrame;
                         RepeatFrames = 1;
                     }
                 } else {
-                    func_001A9498();
+                    playMoveSound();
                     command = kReplayCmd_Pause;
                     RepeatButton = 0;
                 }
@@ -396,7 +396,7 @@ void cReplayControlOverlay::updateOverlay()
             if (FullControls && !D_002852F8.getGame()->Replay->isEndOfPlayback()) {
                 if (!repeat || repeat >= 15) {
                     if (pressed & 0x400) {
-                        func_001A9498();
+                        playMoveSound();
                     }
                     command = kReplayCmd_Step;
                 }
@@ -408,14 +408,14 @@ void cReplayControlOverlay::updateOverlay()
                 D_002852F8.getGame()->Replay->setPlaylist(0);
                 if (D_002852F8.getGame()->Replay->isPlaybackInput()) {
                     if (!D_002852F8.getGame()->Replay->PlaybackTick) {
-                        func_001A9498();
-                        func_001E3C60(0xE1);
+                        playMoveSound();
+                        showMessage(0xE1);
                     } else if (D_002852F8.getGame()->Replay->removeCameraCut(D_002852F8.getGame()->Replay->PlaybackTick)) {
-                        func_001A9498();
-                        func_001E3C60(0xCA);
+                        playMoveSound();
+                        showMessage(0xCA);
                     }
                 } else {
-                    func_001A9498();
+                    playMoveSound();
                     command = kReplayCmd_Pause;
                 }
             }
@@ -424,11 +424,11 @@ void cReplayControlOverlay::updateOverlay()
                 D_002852F8.getGame()->Replay->setPlaylist(0);
                 if (D_002852F8.getGame()->Replay->isPlaybackInput()) {
                     if (D_002852F8.getGame()->Replay->removeHighlight()) {
-                        func_001A9498();
-                        func_001E3C60(0xCB);
+                        playMoveSound();
+                        showMessage(0xCB);
                     }
                 } else {
-                    func_001A9498();
+                    playMoveSound();
                     command = 7;
                 }
             }
@@ -439,36 +439,36 @@ void cReplayControlOverlay::updateOverlay()
                     if (!D_002852F8.getGame()->Replay->isEndOfPlayback()) {
                         int result = D_002852F8.getGame()->Replay->canAddHighlight();
                         if (result == 1) {
-                            func_001A9498();
+                            playMoveSound();
                             Marking = result;
                             MarkStartTick = D_002852F8.getGame()->Replay->PlaybackTick;
                             command = 8;
                         } else if (!D_002852F8.getGame()->Replay->canAddHighlight()) {
-                            func_001A9498();
-                            func_001E3C60(0xCC);
+                            playMoveSound();
+                            showMessage(0xCC);
                         }
                     }
                 } else {
-                    func_001A9498();
+                    playMoveSound();
                     command = kReplayCmd_Pause;
                 }
             }
         } else if (pressed & 0x800) {
             if (D_002852F8.getGame()->Replay->isPlaybackInput()) {
                 if (!D_002852F8.getGame()->Replay->isEndOfPlayback()) {
-                    func_001A9498();
+                    playMoveSound();
                     D_002852F8.getGame()->Replay->setPlaylist(0);
                     command = 6;
                 }
             } else {
-                func_001A9498();
+                playMoveSound();
                 D_002852F8.getGame()->Replay->setPlaylist(0);
                 command = 7;
             }
         } else if (pressed & 0x80) {
             // nothing
         } else if (pressed & 0x100) {
-            func_001A9498();
+            playMoveSound();
             gpBXAudio->PlayReplayCameraChange();
             func_0015F7F0(1);
             if (!FullControls && func_0015F828() == 8) {
@@ -477,7 +477,7 @@ void cReplayControlOverlay::updateOverlay()
             D_002852F8.getGame()->Replay->updateCameraCut(D_002852F8.getGame()->Replay->PlaybackTick);
         } else if (pressed & 0xC) {
             if (reinterpret_cast<tAIPlayersView*>(D_002852F8.getGame()->AI)->Unknown8C >= 2) {
-                func_001A9498();
+                playMoveSound();
                 D_002852F8.getGame()->Replay->applyCamera();
                 if (pressed & 4) {
                     moveReplayCamera(4, 1.0f);
@@ -495,7 +495,7 @@ void cReplayControlOverlay::updateOverlay()
                     }
                     if (slots()->count() > 0) {
                         if (slots()->seekPrev(D_002852F8.getGame()->Replay->PlaybackTick)) {
-                            func_001A9498();
+                            playMoveSound();
                             slots()->seekPrev(D_002852F8.getGame()->Replay->PlaybackTick);
                             D_002852F8.getGame()->Replay->setPlaylist(slots());
                             command = 10;
@@ -504,7 +504,7 @@ void cReplayControlOverlay::updateOverlay()
                         D_002852F8.getGame()->Replay->setPlaylist(0);
                     }
                 } else {
-                    func_001A9498();
+                    playMoveSound();
                     D_002852F8.getGame()->Replay->setPlaylist(0);
                     command = 7;
                 }
@@ -518,7 +518,7 @@ void cReplayControlOverlay::updateOverlay()
                     }
                     if (slots()->count() > 0) {
                         if (slots()->seekNext(D_002852F8.getGame()->Replay->PlaybackTick)) {
-                            func_001A9498();
+                            playMoveSound();
                             D_002852F8.getGame()->Replay->setPlaylist(slots());
                             command = 9;
                         }
@@ -526,7 +526,7 @@ void cReplayControlOverlay::updateOverlay()
                         D_002852F8.getGame()->Replay->setPlaylist(0);
                     }
                 } else {
-                    func_001A9498();
+                    playMoveSound();
                     D_002852F8.getGame()->Replay->setPlaylist(0);
                     command = 7;
                 }
@@ -543,13 +543,13 @@ void cReplayControlOverlay::updateOverlay()
                         }
                     }
                     if (slots()->count() > 0) {
-                        func_001A9498();
+                        playMoveSound();
                         slots()->setCurrent(0);
                         D_002852F8.getGame()->Replay->setPlaylist(slots());
                         command = 6;
                     }
                 } else {
-                    func_001A9498();
+                    playMoveSound();
                     D_002852F8.getGame()->Replay->setPlaylist(0);
                     command = 7;
                 }
@@ -558,7 +558,7 @@ void cReplayControlOverlay::updateOverlay()
             if (FullControls && slots()->count() > 0) {
                 D_002852F8.getGame()->Replay->setPlaylist(0);
                 if (!D_002852F8.getGame()->Replay->isPlaybackInput()) {
-                    func_001A9498();
+                    playMoveSound();
                     command = kReplayCmd_Pause;
                 }
             }
@@ -567,12 +567,12 @@ void cReplayControlOverlay::updateOverlay()
                 if (D_002852F8.getGame()->Replay->isPlaybackInput()) {
                     if (D_002852F8.getGame()->Replay->hasCameraRoom()) {
                         if (D_002852F8.getGame()->Replay->addCameraCut(D_002852F8.getGame()->Replay->PlaybackTick)) {
-                            func_001A9498();
-                            func_001E3C60(0xCE);
+                            playMoveSound();
+                            showMessage(0xCE);
                         }
                     } else {
-                        func_001A9498();
-                        func_001E3C60(0xCD);
+                        playMoveSound();
+                        showMessage(0xCD);
                     }
                 } else {
                     command = kReplayCmd_Pause;
@@ -637,19 +637,19 @@ void cReplayControlOverlay::onShow(int arg)
     }
     PanelLeft = 0.0f;
     IsDimmed = 0;
-    Unknown428 = 0;
+    IsHidden = 0;
     MarkStartTick = 0;
     ScrollOffset = 0;
     PanelRight = 640.0f;
     Unknown104 = 640.0f;
     PanelCentre = 320.0f;
-    func_001E2570();
+    snapPanel();
 }
 #endif
 
-INCLUDE_ASM("ui/replayoverlay", func_001E2570__21cReplayControlOverlay);
+INCLUDE_ASM("ui/replayoverlay", snapPanel__21cReplayControlOverlay);
 #ifdef SKIP_ASM
-void cReplayControlOverlay::func_001E2570()
+void cReplayControlOverlay::snapPanel()
 {
     if (Target == 2) {
         PanelTop = FullTop;
@@ -711,7 +711,7 @@ INCLUDE_ASM("ui/replayoverlay", renderBack__21cReplayControlOverlay);
 // Draws the panel: its backdrop, the recording's indicator, the buttons' pictures and then the panel's contents.
 void cReplayControlOverlay::renderBack()
 {
-    if (Unknown428) {
+    if (IsHidden) {
         return;
     }
     D_00295E90.func_0011ED48(GM_BLEND_ALPHA);
@@ -742,7 +742,7 @@ void cReplayControlOverlay::renderBack()
         }
         D_00295E90.SetDrawLayer(0xB);
         gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
-        func_001A90B8(this, 0x4E, 0, PanelLeft, PanelTop, Unknown104, 480.0f - PanelTop);
+        drawPicture(this, 0x4E, 0, PanelLeft, PanelTop, Unknown104, 480.0f - PanelTop);
         D_00295E90.SetDrawLayer(0xC);
         D_00295E90.func_0011ECD8(-1, 1);
         gShapeRenderer.setColour(1.0f, 0.0f, 0.0f, 0.0f);
@@ -751,29 +751,29 @@ void cReplayControlOverlay::renderBack()
     D_00295E90.SetDrawLayer(0xD);
     if (Marking) {
         gShapeRenderer.setColour(1.0f, 0.0f, 0.0f, 0.0f);
-        func_001A90B8(this, 0x52, 0x20, PanelLeft + Unknown104 - 100.0f, PanelTop - 32.0f, 0.5f, 0.5f);
+        drawPicture(this, 0x52, 0x20, PanelLeft + Unknown104 - 100.0f, PanelTop - 32.0f, 0.5f, 0.5f);
         if (FrameCount < 30) {
             gShapeRenderer.setColour(red);
-            func_001A90B8(this, 0x6C, 0x20, PanelLeft + Unknown104 - 99.0f, PanelTop - 32.0f, 0.67f, 0.67f);
+            drawPicture(this, 0x6C, 0x20, PanelLeft + Unknown104 - 99.0f, PanelTop - 32.0f, 0.67f, 0.67f);
         }
     }
     if (!Moving && !(Target == PanelSize && FullControls)) {
         gShapeRenderer.setColour(white);
-        func_001A90B8(this, 0x74, 0x20, PanelLeft + 45.0f, PanelTop - 43.0f, 1.0f, 1.0f);
+        drawPicture(this, 0x74, 0x20, PanelLeft + 45.0f, PanelTop - 43.0f, 1.0f, 1.0f);
         D_00295E90.SetDrawLayer(0xE);
         gShapeRenderer.setColour(shadow);
-        func_001A90B8(this, 0x60, 0x20, PanelLeft + 46.0f, PanelTop - 43.0f, 1.0f, 1.0f);
+        drawPicture(this, 0x60, 0x20, PanelLeft + 46.0f, PanelTop - 43.0f, 1.0f, 1.0f);
         D_00295E90.SetDrawLayer(0xF);
         if (Target == PanelSize) {
             gShapeRenderer.setColour(yellow);
-            func_001A90B8(this, 0x71, 0x20, PanelLeft + 45.0f, PanelTop - 18.0f, 1.0f, 1.0f);
+            drawPicture(this, 0x71, 0x20, PanelLeft + 45.0f, PanelTop - 18.0f, 1.0f, 1.0f);
             gShapeRenderer.setColour(white);
-            func_001A90B8(this, 0x7B, 0x20, PanelLeft + 46.0f, PanelTop - 33.0f, 1.0f, 1.0f);
+            drawPicture(this, 0x7B, 0x20, PanelLeft + 46.0f, PanelTop - 33.0f, 1.0f, 1.0f);
         } else {
             gShapeRenderer.setColour(yellow);
-            func_001A90B8(this, 0x70, 0x20, PanelLeft + 45.0f, PanelTop - 68.0f, 1.0f, 1.0f);
+            drawPicture(this, 0x70, 0x20, PanelLeft + 45.0f, PanelTop - 68.0f, 1.0f, 1.0f);
             gShapeRenderer.setColour(white);
-            func_001A90B8(this, 0x7A, 0x20, PanelLeft + 45.0f, PanelTop - 52.0f, 1.0f, 1.0f);
+            drawPicture(this, 0x7A, 0x20, PanelLeft + 45.0f, PanelTop - 52.0f, 1.0f, 1.0f);
         }
     }
     D_00295E90.SetDrawLayer(0xD);
@@ -908,7 +908,7 @@ void cReplayControlOverlay::drawTimelineMarks()
     if (!Moving && !Target) {
         return;
     }
-    func_001E4340();
+    beginTimelineView();
     tARGB white(1.0f, 1.0f, 1.0f, 1.0f);
     int now = D_002852F8.getGame()->Replay->PlaybackTick;
     tARGB red(0.7f, 1.0f, 0.0f, 0.0f);
@@ -944,7 +944,7 @@ void cReplayControlOverlay::drawTimelineMarks()
     int first = ViewStart + ScrollOffset;
     int i;
     bool atSlot = false;
-    float height = func_001A8DF8(this, 0x54)->Unknown0C * 0.85f;
+    float height = getOverlayPicture(this, 0x54)->Unknown0C * 0.85f;
     float y = PanelTop * (448.0f / 480.0f) + 68.92308f;
     float half = height * 0.5f - 1.0f;
     float left = PanelCentre * 0.8f + 15.0f - 179.2f;
@@ -1023,15 +1023,15 @@ void cReplayControlOverlay::drawTimelineMarks()
         }
         x -= 2.0f;
         y -= half + 2.0f;
-        func_001A90B8(this, 0x54, 0, x - 1.0f, y - 4.0f, 7.0f, 1.2f);
+        drawPicture(this, 0x54, 0, x - 1.0f, y - 4.0f, 7.0f, 1.2f);
     }
-    func_001E44F8();
+    endTimelineView();
 }
 #endif
 
-INCLUDE_ASM("ui/replayoverlay", func_001E3C60__21cReplayControlOverlayi);
+INCLUDE_ASM("ui/replayoverlay", showMessage__21cReplayControlOverlayi);
 #ifdef SKIP_ASM
-void cReplayControlOverlay::func_001E3C60(int value)
+void cReplayControlOverlay::showMessage(int value)
 {
     MessageAlpha = 1.0f;
     MessageText = value;
@@ -1048,7 +1048,7 @@ void cReplayControlOverlay::drawTimeline()
     if (!Moving && !Target) {
         return;
     }
-    func_001E4340();
+    beginTimelineView();
     tARGB white(1.0f, 1.0f, 1.0f, 1.0f);
     tARGB yellow(0.7f, 1.0f, 1.0f, 0.0f);
     tARGB red(0.8f, 1.0f, 0.0f, 0.0f);
@@ -1110,17 +1110,17 @@ void cReplayControlOverlay::drawTimeline()
     } else {
         gShapeRenderer.setColour(red);
     }
-    func_001A90B8(this, 0x54, 0, left + progress * 409.6f - 2.0f, y - 4.0f, 5.0f, 0.6f);
-    func_001E44F8();
+    drawPicture(this, 0x54, 0, left + progress * 409.6f - 2.0f, y - 4.0f, 5.0f, 0.6f);
+    endTimelineView();
 }
 #endif
 
-INCLUDE_ASM("ui/replayoverlay", func_001E4340);
+INCLUDE_ASM("ui/replayoverlay", beginTimelineView);
 #ifdef SKIP_ASM
 // 98.7%: one instruction longer
 // Descriptive name: a flat 512 by 448 view pushed over the current one, its matrix the identity (checked against the
 // assembly).
-extern "C" void func_001E4340()
+extern "C" void beginTimelineView()
 {
     ASSERT(D_00295E90.View < 3);
     cUnknown295E90::tView* view = &D_00295E90.Views[D_00295E90.View];
@@ -1133,9 +1133,9 @@ extern "C" void func_001E4340()
 }
 #endif
 
-INCLUDE_ASM("ui/replayoverlay", func_001E44F8__21cReplayControlOverlay);
+INCLUDE_ASM("ui/replayoverlay", endTimelineView__21cReplayControlOverlay);
 #ifdef SKIP_ASM
-void cReplayControlOverlay::func_001E44F8()
+void cReplayControlOverlay::endTimelineView()
 {
     PopViewport(&D_00295E90);
 }
@@ -1173,27 +1173,27 @@ void cReplayControlOverlay::drawShortHelp()
     }
     float y0 = PanelTop + 40.0f;
     float y1 = PanelTop + 88.0f;
-    func_001A90B8(this, 0x5A, 0x20, pictureX0, y0, 1.0f, 1.0f);
-    func_001A90B8(this, 0x58, 0x20, pictureX0, y0, 1.0f, 1.0f);
-    func_001A90B8(this, 0x72, 0x20, pictureX0, y1, 1.0f, 1.0f);
-    func_001A90B8(this, 0x5E, 0x20, pictureX0, y1, 1.0f, 1.0f);
-    func_001A90B8(this, 0x73, 0x20, pictureX1, y0 - 1.0f, 1.0f, 1.0f);
-    func_001A90B8(this, 0x5D, 0x20, pictureX1, y0 - 1.0f, 1.0f, 1.0f);
-    func_001A90B8(this, 0x76, 0x20, pictureX2, y0, 1.0f, 1.0f);
-    func_001A90B8(this, 0x64, 0x20, pictureX2, y0 + 1.0f, 1.0f, 1.0f);
+    drawPicture(this, 0x5A, 0x20, pictureX0, y0, 1.0f, 1.0f);
+    drawPicture(this, 0x58, 0x20, pictureX0, y0, 1.0f, 1.0f);
+    drawPicture(this, 0x72, 0x20, pictureX0, y1, 1.0f, 1.0f);
+    drawPicture(this, 0x5E, 0x20, pictureX0, y1, 1.0f, 1.0f);
+    drawPicture(this, 0x73, 0x20, pictureX1, y0 - 1.0f, 1.0f, 1.0f);
+    drawPicture(this, 0x5D, 0x20, pictureX1, y0 - 1.0f, 1.0f, 1.0f);
+    drawPicture(this, 0x76, 0x20, pictureX2, y0, 1.0f, 1.0f);
+    drawPicture(this, 0x64, 0x20, pictureX2, y0 + 1.0f, 1.0f, 1.0f);
     y0 -= shift;
-    func_001A90B8(this, 0x76, 0x20, pictureX2, y1, 1.0f, 1.0f);
-    func_001A90B8(this, 0x62, 0x20, pictureX2, y1 + 1.0f, 1.0f, 1.0f);
-    func_001A90B8(this, 0x6F, 0, pictureX1 + 22.0f, y1 - 6.0f, 1.0f, 1.0f);
-    func_001A90B8(this, 0x6E, 8, pictureX1 - 22.0f, y1 - 6.0f, 1.0f, 1.0f);
-    func_001A90B8(this, 0x74, 0x20, pictureX1, y1, 1.0f, 1.0f);
+    drawPicture(this, 0x76, 0x20, pictureX2, y1, 1.0f, 1.0f);
+    drawPicture(this, 0x62, 0x20, pictureX2, y1 + 1.0f, 1.0f, 1.0f);
+    drawPicture(this, 0x6F, 0, pictureX1 + 22.0f, y1 - 6.0f, 1.0f, 1.0f);
+    drawPicture(this, 0x6E, 8, pictureX1 - 22.0f, y1 - 6.0f, 1.0f, 1.0f);
+    drawPicture(this, 0x74, 0x20, pictureX1, y1, 1.0f, 1.0f);
     gShapeRenderer.setColour(shadow);
     D_00295E90.SetDrawLayer(0xE);
-    func_001A90B8(this, 0x60, 0x20, pictureX1 + 1.0f, y1, 1.0f, 1.0f);
+    drawPicture(this, 0x60, 0x20, pictureX1 + 1.0f, y1, 1.0f, 1.0f);
     gShapeRenderer.setColour(white);
     D_00295E90.SetDrawLayer(0xF);
-    func_001A90B8(this, 0x78, 0x20, pictureX1 - 10.0f, y1, 1.0f, 1.0f);
-    func_001A90B8(this, 0x79, 0x20, pictureX1 + 10.0f, y1, 1.0f, 1.0f);
+    drawPicture(this, 0x78, 0x20, pictureX1 - 10.0f, y1, 1.0f, 1.0f);
+    drawPicture(this, 0x79, 0x20, pictureX1 + 10.0f, y1, 1.0f, 1.0f);
     y1 -= shift;
     D_00295E90.SetDrawLayer(0xD);
     MessageFont->func_001A1368(textX0, y0, appText(0xC7));
@@ -1234,10 +1234,10 @@ void cReplayControlOverlay::drawHelp()
     int i;
     for (i = 0; i < 13; i++) {
         D_00295E90.SetDrawLayer(0xD);
-        func_001A90B8(this, kReplayHelpPictures[i].Picture2, 0x20, centre + kReplayHelpPictures[i].X + kReplayHelpPictures[i].OffsetX,
+        drawPicture(this, kReplayHelpPictures[i].Picture2, 0x20, centre + kReplayHelpPictures[i].X + kReplayHelpPictures[i].OffsetX,
                       top + kReplayHelpPictures[i].Y + kReplayHelpPictures[i].OffsetY, 1.0f, 1.0f);
         D_00295E90.SetDrawLayer(0xE);
-        func_001A90B8(this, kReplayHelpPictures[i].Picture, 0x20, centre + kReplayHelpPictures[i].X, top + kReplayHelpPictures[i].Y, 1.0f, 1.0f);
+        drawPicture(this, kReplayHelpPictures[i].Picture, 0x20, centre + kReplayHelpPictures[i].X, top + kReplayHelpPictures[i].Y, 1.0f, 1.0f);
     }
     D_00295E90.SetDrawLayer(0xD);
     D_00295E90.func_0011ED48(GM_BLEND_ALPHA);
@@ -1264,15 +1264,15 @@ void cReplayControlOverlay::drawHelp()
                 x = centre + kReplayHelpTexts[i].X;
                 y = top + kReplayHelpTexts[i].Y + MessageFont->MaxCharHeight - 6.0f;
                 end = x + kReplayHelpTexts[i].Length;
-                func_001A90B8(this, 0x69, 0x10, x, y, kReplayHelpTexts[i].Length, 1.0f);
+                drawPicture(this, 0x69, 0x10, x, y, kReplayHelpTexts[i].Length, 1.0f);
             } else if (kReplayHelpTexts[i].Align == 1) {
                 x = centre + kReplayHelpTexts[i].X - 2.0f;
                 y = top + kReplayHelpTexts[i].Y + MessageFont->MaxCharHeight * 0.3f;
                 end = x - kReplayHelpTexts[i].Length;
-                func_001A90B8(this, 0x69, 8, x, y, kReplayHelpTexts[i].Length, 1.0f);
+                drawPicture(this, 0x69, 8, x, y, kReplayHelpTexts[i].Length, 1.0f);
                 if (kReplayHelpTexts[i].Picture != -1) {
                     float width = MessageFont->textExtent(appText(kReplayHelpTexts[i].Text), 0, 1.0f);
-                    tUnknownPicture* picture = func_001A8DF8(this, kReplayHelpTexts[i].Picture);
+                    tUnknownPicture* picture = getOverlayPicture(this, kReplayHelpTexts[i].Picture);
                     float pictureX;
                     float pictureY;
                     if (kReplayHelpTexts[i].Unknown1C == 0) {
@@ -1282,16 +1282,16 @@ void cReplayControlOverlay::drawHelp()
                         pictureX = centre + kReplayHelpTexts[i].X + (width + 3.0f);
                         pictureY = top + kReplayHelpTexts[i].Y + MessageFont->MaxCharHeight * 0.5f - picture->Unknown0C * 0.5f;
                     }
-                    func_001A90B8(this, kReplayHelpTexts[i].Picture, kReplayHelpTexts[i].Unknown1C, pictureX, pictureY, 0.4f, 0.4f);
+                    drawPicture(this, kReplayHelpTexts[i].Picture, kReplayHelpTexts[i].Unknown1C, pictureX, pictureY, 0.4f, 0.4f);
                 }
             } else {
                 x = centre + kReplayHelpTexts[i].X + 4.0f;
                 y = top + kReplayHelpTexts[i].Y + MessageFont->MaxCharHeight * 0.3f;
                 end = x + kReplayHelpTexts[i].Length;
-                func_001A90B8(this, 0x69, 0, x, y, kReplayHelpTexts[i].Length, 1.0f);
+                drawPicture(this, 0x69, 0, x, y, kReplayHelpTexts[i].Length, 1.0f);
                 if (kReplayHelpTexts[i].Picture != -1) {
                     float width = MessageFont->textExtent(appText(kReplayHelpTexts[i].Text), 0, 1.0f);
-                    tUnknownPicture* picture = func_001A8DF8(this, kReplayHelpTexts[i].Picture);
+                    tUnknownPicture* picture = getOverlayPicture(this, kReplayHelpTexts[i].Picture);
                     float pictureX;
                     float pictureY;
                     if (kReplayHelpTexts[i].Unknown1C == 0) {
@@ -1301,7 +1301,7 @@ void cReplayControlOverlay::drawHelp()
                         pictureX = centre + kReplayHelpTexts[i].X - (width + picture->Unknown0C * 0.4f + 3.0f);
                         pictureY = top + kReplayHelpTexts[i].Y + MessageFont->MaxCharHeight * 0.5f - picture->Unknown0C * 0.5f;
                     }
-                    func_001A90B8(this, kReplayHelpTexts[i].Picture, kReplayHelpTexts[i].Unknown1C, pictureX, pictureY, 0.4f, 0.4f);
+                    drawPicture(this, kReplayHelpTexts[i].Picture, kReplayHelpTexts[i].Unknown1C, pictureX, pictureY, 0.4f, 0.4f);
                 }
             }
             if (kReplayHelpTexts[i].Drop != 0.0f) {
@@ -1309,12 +1309,12 @@ void cReplayControlOverlay::drawHelp()
                 if (kReplayHelpTexts[i].Drop < 0.0f) {
                     y += kReplayHelpTexts[i].Drop;
                     if (kReplayHelpTexts[i].Align == 2) {
-                        func_001A90B8(this, 0x69, 0x11, end - 3.0f, y, drop, 1.0f);
+                        drawPicture(this, 0x69, 0x11, end - 3.0f, y, drop, 1.0f);
                     } else {
-                        func_001A90B8(this, 0x69, 0x10, end, y, drop, 1.0f);
+                        drawPicture(this, 0x69, 0x10, end, y, drop, 1.0f);
                     }
                 } else {
-                    func_001A90B8(this, 0x69, 0x10, end, y, drop, 1.0f);
+                    drawPicture(this, 0x69, 0x10, end, y, drop, 1.0f);
                 }
             }
         }
@@ -1341,7 +1341,7 @@ void cReplayOverlay::updateOverlay()
     case 0:
         update();
         if (isUnknown44()) {
-            func_001E5608(2);
+            setState(2);
         }
         break;
     case 1:
@@ -1400,7 +1400,7 @@ void cReplayOverlay::onHide(int arg)
 }
 #endif
 
-INCLUDE_ASM("ui/replayoverlay", func_001E5608__14cReplayOverlayi);
+INCLUDE_ASM("ui/replayoverlay", setState__14cReplayOverlayi);
 #ifdef SKIP_ASM
 void func_0015C970();
 extern cMenuSys gMenuSystem;
@@ -1412,14 +1412,14 @@ static inline cBxCamera* replayViewCamera(cGame* game, int index)
 // 87.2%: checked against the assembly; registers, and how the case tails are shared
 // Goes to another state: leaving the replay's screens, playing it again, or asking whether to quit (checked against
 // the assembly).
-void cReplayOverlay::func_001E5608(int state)
+void cReplayOverlay::setState(int state)
 {
     cBackdropOverlay& backdrop = *this;
     switch (state) {
     case 3:
         backdrop.SetUnknown04(false, false);
-        static_cast<cReplayControlOverlay*>(D_002852F8.getGame()->OverlayMan->func_001A3748())->IsDimmed = 0;
-        static_cast<cReplayControlOverlay*>(D_002852F8.getGame()->OverlayMan->func_001A3748())->Unknown428 = 0;
+        static_cast<cReplayControlOverlay*>(D_002852F8.getGame()->OverlayMan->getReplayControlOverlay())->IsDimmed = 0;
+        static_cast<cReplayControlOverlay*>(D_002852F8.getGame()->OverlayMan->getReplayControlOverlay())->IsHidden = 0;
         gpBXAudio->ResumeAudio();
         state = 1;
         break;
@@ -1449,14 +1449,14 @@ void cReplayOverlay::func_001E5608(int state)
         goto pause; // retail has the one call for this case and the next
     case 0:
         backdrop.SetUnknown04(false, true);
-        static_cast<cReplayControlOverlay*>(D_002852F8.getGame()->OverlayMan->func_001A3748())->Unknown428 = 1;
+        static_cast<cReplayControlOverlay*>(D_002852F8.getGame()->OverlayMan->getReplayControlOverlay())->IsHidden = 1;
         ManagerStart();
         break;
     case 2:
         backdrop.SetUnknown04(false, true);
-        static_cast<cReplayControlOverlay*>(D_002852F8.getGame()->OverlayMan->func_001A3748())->Unknown428 = 0;
+        static_cast<cReplayControlOverlay*>(D_002852F8.getGame()->OverlayMan->getReplayControlOverlay())->IsHidden = 0;
         SelectedLine = 1;
-        static_cast<cReplayControlOverlay*>(D_002852F8.getGame()->OverlayMan->func_001A3748())->IsDimmed = 1;
+        static_cast<cReplayControlOverlay*>(D_002852F8.getGame()->OverlayMan->getReplayControlOverlay())->IsDimmed = 1;
     pause:
         gpBXAudio->PauseAudio();
         break;
@@ -1465,8 +1465,8 @@ void cReplayOverlay::func_001E5608(int state)
         if (!D_002852F8.getGame()->Replay->Loaded) {
             D_002852F8.getGame()->Replay->stopReplay();
         }
-        D_002852F8.getGame()->OverlayMan->func_001A32C8(9, -1);
-        D_002852F8.getGame()->OverlayMan->func_001A32C8(5, -1);
+        D_002852F8.getGame()->OverlayMan->hideOverlay(9, -1);
+        D_002852F8.getGame()->OverlayMan->hideOverlay(5, -1);
         if (NextOverlay != -1) {
             D_002852F8.getGame()->OverlayMan->showOverlay(NextOverlay, -1);
             gpBXAudio->STREAM_Purge(2);
@@ -1479,7 +1479,7 @@ void cReplayOverlay::func_001E5608(int state)
         }
         break;
     case 4:
-        func_001A9E20(func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0xBA),
+        setMessage(func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0xBA),
                       func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0xB4),
                       func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x77), 0,
                       func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x78));
@@ -1501,7 +1501,7 @@ void cReplayOverlay::func_001E5998(int port)
         if (!reinterpret_cast<tUnknownPad*>(D_002C5128)->Unknown04
             || reinterpret_cast<tUnknownPad*>(gPadCache.GetPad(port)) == reinterpret_cast<tUnknownPad*>(D_002C5128)) {
             playConfirmSound();
-            func_001E5608(2);
+            setState(2);
         }
     }
 }
@@ -1513,10 +1513,10 @@ void cReplayOverlay::renderBack()
 {
     switch (State) {
     case 2:
-        func_001E5D98();
+        drawReplayMenu();
         break;
     case 0:
-        func_001A9810();
+        drawBackdrop();
         drawManagerState();
         break;
     case 1:
@@ -1524,8 +1524,8 @@ void cReplayOverlay::renderBack()
     case 3:
         break;
     case 4:
-        func_001A9810();
-        func_001AA010();
+        drawBackdrop();
+        drawPromptMessage();
         break;
     case 5:
         break;
@@ -1540,42 +1540,42 @@ void cReplayOverlay::updateMenu()
 {
     int buttons = getInput();
     if (buttons & 0x80) {
-        func_001A94A0();
-        func_001E5608(3);
+        playBackSound();
+        setState(3);
     } else if (buttons & 0x20) {
-        func_001A94A0();
-        func_001E5608(3);
+        playBackSound();
+        setState(3);
     } else if (buttons & 0x800) {
         if (SelectedLine == REPLAY_MENU_SAVE) {
             playConfirmSound();
-            func_001E5608(0);
-            static_cast<cReplayControlOverlay*>(D_002852F8.getGame()->OverlayMan->func_001A3748())->Unknown428 = 1;
+            setState(0);
+            static_cast<cReplayControlOverlay*>(D_002852F8.getGame()->OverlayMan->getReplayControlOverlay())->IsHidden = 1;
             ManagerStart();
         } else if (SelectedLine == REPLAY_MENU_EXIT) {
             playConfirmSound();
             if (D_002852F8.getGame()->Replay->Loaded) {
-                func_001E5608(4);
+                setState(4);
             } else {
-                func_001E5608(5);
+                setState(5);
             }
         } else {
-            func_001A94A0();
-            func_001E5608(3);
+            playBackSound();
+            setState(3);
         }
     } else if (buttons & 0x20001) {
         if (SelectedLine == REPLAY_MENU_CONTINUE) {
-            func_001A9498();
+            playMoveSound();
             SelectedLine = REPLAY_MENU_EXIT;
         } else if (SelectedLine == REPLAY_MENU_EXIT) {
-            func_001A9498();
+            playMoveSound();
             SelectedLine = REPLAY_MENU_SAVE;
         }
     } else if (buttons & 0x40002) {
         if (SelectedLine == REPLAY_MENU_SAVE) {
-            func_001A9498();
+            playMoveSound();
             SelectedLine = REPLAY_MENU_EXIT;
         } else if (SelectedLine == REPLAY_MENU_EXIT) {
-            func_001A9498();
+            playMoveSound();
             SelectedLine = REPLAY_MENU_CONTINUE;
         }
     }
@@ -1597,16 +1597,16 @@ void cReplayOverlay::func_001E5CB8()
     }
     int answer = getMessageAnswer(found);
     if (answer == 1) {
-        func_001E5608(5);
+        setState(5);
     } else if (answer == 2) {
-        func_001E5608(2);
+        setState(2);
     }
 }
 #endif
 
-INCLUDE_ASM("ui/replayoverlay", func_001E5D98__14cReplayOverlay);
+INCLUDE_ASM("ui/replayoverlay", drawReplayMenu__14cReplayOverlay);
 #ifdef SKIP_ASM
-void cReplayOverlay::func_001E5D98()
+void cReplayOverlay::drawReplayMenu()
 {
     D_00295E90.SetDrawLayer(0x12);
     const unsigned short* lines[3];
@@ -1614,7 +1614,7 @@ void cReplayOverlay::func_001E5D98()
     lines[1] = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0xBA);
     lines[2] = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x1D3);
     const unsigned short* title = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0xB9);
-    func_001AA568(static_cast<cBackdropOverlay*>(this), title, lines, 3, SelectedLine, 0x58);
+    drawDialogue(static_cast<cBackdropOverlay*>(this), title, lines, 3, SelectedLine, 0x58);
 }
 #endif
 
@@ -1776,7 +1776,7 @@ INCLUDE_ASM("ui/replayoverlay", func_001DC440__14cReplayOverlay);
 #ifdef SKIP_ASM
 void cReplayOverlay::func_001DC440()
 {
-    func_001A9498();
+    playMoveSound();
 }
 #endif
 
@@ -1784,7 +1784,7 @@ INCLUDE_ASM("ui/replayoverlay", onCancel__14cReplayOverlay);
 #ifdef SKIP_ASM
 void cReplayOverlay::onCancel()
 {
-    func_001A94A0();
+    playBackSound();
 }
 #endif
 
@@ -1796,9 +1796,9 @@ void cReplayOverlay::onAccept()
 }
 #endif
 
-INCLUDE_ASM("ui/replayoverlay", func_001E6280__14cReplayOverlayi);
+INCLUDE_ASM("ui/replayoverlay", setNextOverlay__14cReplayOverlayi);
 #ifdef SKIP_ASM
-void cReplayOverlay::func_001E6280(int value)
+void cReplayOverlay::setNextOverlay(int value)
 {
     NextOverlay = value;
 }
@@ -1808,33 +1808,33 @@ INCLUDE_ASM("ui/replayoverlay", getReplayOverlay__14cReplayOverlay);
 
 INCLUDE_ASM("ui/replayoverlay", _$_14cReplayOverlay);
 
-INCLUDE_ASM("ui/replayoverlay", func_001E6458__21cReplayControlOverlay);
+INCLUDE_ASM("ui/replayoverlay", unhide__21cReplayControlOverlay);
 #ifdef SKIP_ASM
-void cReplayControlOverlay::func_001E6458()
+void cReplayControlOverlay::unhide()
 {
-    Unknown428 = 0;
+    IsHidden = 0;
 }
 #endif
 
-INCLUDE_ASM("ui/replayoverlay", func_001E6460__21cReplayControlOverlay);
+INCLUDE_ASM("ui/replayoverlay", undim__21cReplayControlOverlay);
 #ifdef SKIP_ASM
-void cReplayControlOverlay::func_001E6460()
+void cReplayControlOverlay::undim()
 {
     IsDimmed = 0;
 }
 #endif
 
-INCLUDE_ASM("ui/replayoverlay", func_001E6468__21cReplayControlOverlay);
+INCLUDE_ASM("ui/replayoverlay", hide__21cReplayControlOverlay);
 #ifdef SKIP_ASM
-void cReplayControlOverlay::func_001E6468()
+void cReplayControlOverlay::hide()
 {
-    Unknown428 = 1;
+    IsHidden = 1;
 }
 #endif
 
-INCLUDE_ASM("ui/replayoverlay", func_001E6478__21cReplayControlOverlay);
+INCLUDE_ASM("ui/replayoverlay", dim__21cReplayControlOverlay);
 #ifdef SKIP_ASM
-void cReplayControlOverlay::func_001E6478()
+void cReplayControlOverlay::dim()
 {
     IsDimmed = 1;
 }
