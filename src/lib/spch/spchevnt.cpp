@@ -175,7 +175,7 @@ int iSPCH_FindEventSlot(unsigned int level, int slot, int flag)
     for (i = 0; i < 16; i++) {
         if (gVoxEvents.voices[i].active == 0) {
             result = i;
-            return result;
+            goto done;
         }
     }
     if (flag) {
@@ -188,7 +188,7 @@ int iSPCH_FindEventSlot(unsigned int level, int slot, int flag)
             if (t != 0 && t < now - gVoxEvents.voices[i].age && skip != i) {
                 iSPCH_ClearEvent(i);
                 result = i;
-                return result;
+                goto done;
             }
         }
     }
@@ -205,6 +205,7 @@ int iSPCH_FindEventSlot(unsigned int level, int slot, int flag)
             }
         }
     }
+done:
     return result;
 }
 #endif
@@ -583,7 +584,8 @@ void SPCH_PlaySpeech(void)
 
 INCLUDE_ASM("lib/spch/spchevnt", SPCH_Choose);
 #ifdef SKIP_ASM
-// 98.0%: same logic, checked against the assembly; register choice and instruction order differ
+// 98.0%: retail has result in s3 and done in s2, ours the other way round. Tried declaration order, scope and type of
+// done and the loop forms.
 int SPCH_Choose(int slot)
 {
     int done = 0;
