@@ -199,7 +199,7 @@ extern "C" void MUT_initdecoder(const void* data, MUTDECODER* decoder)
 
 INCLUDE_ASM("_Unknown/tu_00231850", MUT_decodeframe);
 #ifdef SKIP_ASM
-// 92.6%: same logic, checked against the assembly; register choice and instruction order differ
+// 94.4%: checked against the assembly; the frame is 16 bytes larger and the saved addresses are in other slots
 // Decodes one frame (432 samples) in 4 subframes.
 extern "C" void MUT_decodeframe(MUTDECODER* decoder, int flags)
 {
@@ -242,7 +242,7 @@ extern "C" void MUT_decodeframe(MUTDECODER* decoder, int flags)
             sgain *= 0.5;
         }
         for (j = 0; j < 108; j++) {
-            state->data[i * 108 + j] = hgain * state->history[offset + j] + sgain * sample[5 + j];
+            (&state->data[i * 108])[j] = hgain * state->history[offset + j] + sgain * sample[5 + j];
         }
     }
     SNDI_memcpy(state->history, &state->data[108], sizeof(state->history));
