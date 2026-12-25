@@ -189,12 +189,15 @@ struct __attribute__((aligned(16))) t4Vector : t4vect {
         Vector.Z = v.Vector.Z;
         Vector.W = w_;
     }
+    // Written through a float pointer, not the members: four functions match only so (the stores of a vector made
+    // this way don't hold back retail's loads of ints and pointers, as stores through the union's members would).
     t4Vector(float x_, float y_, float z_, float w_)
     {
-        Vector.X = x_;
-        Vector.Y = y_;
-        Vector.Z = z_;
-        Vector.W = w_;
+        float* v = &Vector.X;
+        v[0] = x_;
+        v[1] = y_;
+        v[2] = z_;
+        v[3] = w_;
     }
 };
 
