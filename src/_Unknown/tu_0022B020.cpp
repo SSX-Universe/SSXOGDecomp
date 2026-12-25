@@ -571,7 +571,6 @@ extern "C" void SNDPLATFORM_getvoicerange(int rendermode, int* first, int* end)
 
 INCLUDE_ASM("_Unknown/tu_0022B020", SNDPLATFORM_timemult);
 #ifdef SKIP_ASM
-// 93.8%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 extern "C" int SNDPLATFORM_timemult(int key, int value)
 {
     SNDPLATVOICE* plat = &SndDrvPs2.voice[key];
@@ -589,7 +588,6 @@ extern "C" int SNDPLATFORM_timemult(int key, int value)
 
 INCLUDE_ASM("_Unknown/tu_0022B020", SNDPLATFORM_setclip);
 #ifdef SKIP_ASM
-// 95.6%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 extern "C" void SNDPLATFORM_setclip(int key, int value)
 {
     SNDPLATVOICE* plat = &SndDrvPs2.voice[key];
@@ -606,7 +604,6 @@ extern "C" void SNDPLATFORM_setclip(int key, int value)
 
 INCLUDE_ASM("_Unknown/tu_0022B020", SNDPLATFORM_lowpass);
 #ifdef SKIP_ASM
-// 96.6%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 // A frequency for the software voice's filter, as a part of the highest one the output rate allows.
 extern "C" void SNDPLATFORM_lowpass(int key, int frequency)
 {
@@ -625,7 +622,6 @@ extern "C" void SNDPLATFORM_lowpass(int key, int frequency)
 
 INCLUDE_ASM("_Unknown/tu_0022B020", SNDPLATFORM_highpass);
 #ifdef SKIP_ASM
-// 95.6%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 extern "C" void SNDPLATFORM_highpass(int key, int value)
 {
     SNDPLATVOICE* plat = &SndDrvPs2.voice[key];

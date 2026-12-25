@@ -55,7 +55,7 @@ struct SNDPLATVOICE {
     /* 0x02 */ char Unknown02[2];
     /* 0x04 */ int azimuth[2];
     /* 0x0C */ int spuaddr;
-    /* 0x10 */ unsigned char rendermode; // 8: hardware, 4: software
+    /* 0x10 */ volatile unsigned char rendermode; // 8: hardware, 4: software (volatile: the setters of clip, filters and time only match with it)
     /* 0x11 */ unsigned char numchan;
     /* 0x12 */ signed char prevright;
     /* 0x13 */ signed char prevleft;

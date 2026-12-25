@@ -327,11 +327,12 @@ extern "C" int SNDPLATFORM_playtimbre(SNDIPATCHHEADER* patch, int rendermode, vo
     chan->samplerate = patch->samplerate;
     chan->frames = patch->totalframes;
     plat->numchan = patch->numchan;
-    plat->rendermode = rendermode;
+    // (the casts drop the member.s volatile: this function comes closer without it)
+    const_cast<unsigned char&>(plat->rendermode) = rendermode;
     for (i = 0; i < 2; i++) {
         plat->azimuth[i] = patch->Unknown88[i];
     }
-    if (plat->rendermode & 8) {
+    if (const_cast<unsigned char&>(plat->rendermode) & 8) {
         SNDPLATFORM_setpitch(voice);
         SNDPLATFORM_set3dpos(voice);
         SNDPLATFORM_setfxlevel(voice, 0);
