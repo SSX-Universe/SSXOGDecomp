@@ -1596,7 +1596,7 @@ extern "C" void appendControlCmd(cReplayCache* cache, const tControlCmd& cmd)
 INCLUDE_ASM("replay/replay", addControlCmd__12cReplayCacheRC11tControlCmd);
 #ifdef SKIP_ASM
 // Descriptive name: the command is one word.
-// 82.3%: checked against the assembly; the compare of the two commands is laid out differently
+// 83.4%: checked against the assembly; the compare of the two commands is laid out differently
 static inline bool differ(const tControlCmd& a, const tControlCmd& b)
 {
     for (int i = 0; i < 1; i++) {
@@ -1620,6 +1620,7 @@ bool cReplayCache::addControlCmd(const tControlCmd& cmd)
     }
     ASSERT(First == 0);
     tReplayCmdBlock* block = newContinuationCmdBlock(this, cmd);
+    ASSERT(Current);
     if (block) {
         Current = block;
         RecordCursor = 1;
@@ -1922,7 +1923,7 @@ void cBxReplayFrame::overwrite(const char* data, int size)
 
 INCLUDE_ASM("replay/replay", writeSkip__14cBxReplayFramei);
 #ifdef SKIP_ASM
-// 93.3%: checked against the assembly; register use and the order of two loads
+// 96.5%: checked against the assembly; register use and the order of two loads
 // Moves the write cursor on by size bytes, adding blocks where there are none.
 void cBxReplayFrame::writeSkip(int size)
 {
@@ -1957,7 +1958,8 @@ void cBxReplayFrame::writeSkip(int size)
             }
             Size += size;
             WriteBlock = WriteBlock->Next;
-            WriteData = WriteBlock->Data + size;
+            char (&data)[sizeof(WriteBlock->Data)] = WriteBlock->Data;
+            WriteData = data + size;
         }
     }
 }
@@ -2612,7 +2614,6 @@ void cHighlight::save(char** data)
 
 INCLUDE_ASM("replay/replay", load__10cHighlightPPc);
 #ifdef SKIP_ASM
-// 86%: one load comes a little earlier
 bool cHighlight::load(char** data)
 {
     char* src = *data;
@@ -2626,8 +2627,8 @@ bool cHighlight::load(char** data)
         Frame = 0;
     }
     Unknown04 = save.Unknown04;
-    Unknown10 = save.Player;
     Unknown08 = save.Unknown08;
+    Unknown10 = save.Player;
     return true;
 }
 #endif
@@ -3517,11 +3518,12 @@ unsigned int cHighlightPlaylist::getStartTick()
 
 INCLUDE_ASM("replay/replay", getEndTick__18cHighlightPlaylist);
 #ifdef SKIP_ASM
-// 86.3%: checked against the assembly; registers only
+// 87.5%: checked against the assembly; registers only
 // The tick the current slot ends at.
 unsigned int cHighlightPlaylist::getEndTick()
 {
     cHighlight* slot = Slots[Current];
+    ASSERT(slot->Frame);
     return slot->Frame->FrameStartTick + slot->Unknown04;
 }
 #endif

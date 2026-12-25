@@ -180,16 +180,14 @@ cWorldCircuit::~cWorldCircuit()
 
 INCLUDE_ASM("main/raceprogress", init__13cWorldCircuitP10tRiderSlot);
 #ifdef SKIP_ASM
-// 89.75%: checked against the assembly; the behaviour is the same; retail adds the offsets to the table's address;
-// ours folds the first into the address
 void cWorldCircuit::init(tRiderSlot* slot)
 {
-    Slot = slot;
     Heat = 0;
     cGameData* table = &gGameData;
     Options = table->getOptions();
     Race = &table->Roster;
     Results = &table->Heat;
+    Slot = slot;
 }
 #endif
 

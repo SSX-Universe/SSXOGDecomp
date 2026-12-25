@@ -480,8 +480,6 @@ void cApplication::endLoadModule()
 
 INCLUDE_ASM("bx/appman", loadTextTable__12cApplication);
 #ifdef SKIP_ASM
-// 86.38%: checked against the assembly; the behaviour is the same; the store of the size comes before the call, not in
-// its delay slot
 void cApplication::loadTextTable()
 {
     if (TextTable) {
@@ -497,6 +495,7 @@ void cApplication::loadTextTable()
         german = french;
     }
     TextTable = REAL__MEM_alloc("locale2", TextTableSize = german, 0);
+    ASSERT(this);
 }
 #endif
 
