@@ -2696,7 +2696,7 @@ void cPS2GraphicsMan::SetVu1Program(int value, int value2)
 
 INCLUDE_ASM("render/ps2graphicsman", InitFlareQueues__15cPS2GraphicsMan);
 #ifdef SKIP_ASM
-// 77.74%: checked against the assembly; the behaviour is the same; the pointer tables are written through casts and
+// 95.5%: checked against the assembly; the behaviour is the same; the pointer tables are written through casts and
 // retail keeps other base addresses in the loops.
 void cPS2GraphicsMan::InitFlareQueues()
 {
@@ -2787,7 +2787,7 @@ extern "C" void func_001CB670(cPS2GraphicsMan* graphics)
 
 INCLUDE_ASM("render/ps2graphicsman", QueueFlare__15cPS2GraphicsManP12tLightRecordf);
 #ifdef SKIP_ASM
-// 43.02%: checked against the assembly; the behaviour is the same; registers and the entry addressing differ widely.
+// 51.6%: checked against the assembly; the behaviour is the same; registers and the entry addressing differ widely.
 // Queues an entry at a depth for the current view: when its ten are full, over the deepest.
 void cPS2GraphicsMan::QueueFlare(tLightRecord* light, float depth)
 {
@@ -2862,7 +2862,7 @@ float fSin(float angle); // sine
 
 INCLUDE_ASM("render/ps2graphicsman", SetUpFlares__15cPS2GraphicsMan);
 #ifdef SKIP_ASM
-// 43.85%: checked against the assembly; the behaviour is the same; registers, spills and the order of the vector
+// 43.0%: checked against the assembly; the behaviour is the same; registers, spills and the order of the vector
 // arithmetic differ.
 // Sets up the view's flares for this frame: the sun's record, and for each queued light its place and depth on the
 // screen, the block of the z buffer to read, three squares (the middle and two that grow toward the screen's centre),
@@ -3053,7 +3053,7 @@ INCLUDE_ASM("render/ps2graphicsman", SetUpSunFlare);
 extern const float D_002B73C8[]; // the angles round the sun at which a ray is drawn, ascending
 extern const float D_002B7460[]; // how bright each is
 
-// 37.39%: checked against the assembly; the behaviour is the same; registers, frame layout and instruction order
+// 35.9%: checked against the assembly; the behaviour is the same; registers, frame layout and instruction order
 // differ.
 // Fills the current view's sun record: nothing unless the sun is in view, else its place and depth, the block of the
 // z buffer to read, the glare's square and the ends of the rays on the view's edges.
@@ -3295,7 +3295,7 @@ extern "C" void SetUpSunFlare(cPS2GraphicsMan* graphics)
 
 INCLUDE_ASM("render/ps2graphicsman", ReadFlareDepth__15cPS2GraphicsMan);
 #ifdef SKIP_ASM
-// 76.82%: checked against the assembly; the same packets and register writes; registers and the order of the loads
+// 82.9%: checked against the assembly; the same packets and register writes; registers and the order of the loads
 // differ.
 // Reads back a 16 by 8 block of the z buffer under each entry of the two views' queues (for the lens flares): a
 // local to host transfer through the GS's FINISH signal and VIF1's reverse FIFO.
@@ -3361,7 +3361,7 @@ void cPS2GraphicsMan::ReadFlareDepth()
 
 INCLUDE_ASM("render/ps2graphicsman", BuildFlarePacket);
 #ifdef SKIP_ASM
-// 16.63%: checked against the assembly; the behaviour is the same; the packet pointer, registers and the order of the
+// 16.8%: checked against the assembly; the behaviour is the same; the packet pointer, registers and the order of the
 // stores differ.
 // Builds the packet that draws the flares of each view from what ReadFlareDepth and BuildSunFlarePacket read of the z buffer:
 // for each light of the view's queue three squares, the more faded the more of it is hidden.
@@ -3498,7 +3498,7 @@ extern "C" void BuildFlarePacket(cPS2GraphicsMan* graphics)
 
 INCLUDE_ASM("render/ps2graphicsman", BuildSunFlarePacket);
 #ifdef SKIP_ASM
-// 46.77%: checked against the assembly; the behaviour is the same; registers and layout differ.
+// 48.2%: checked against the assembly; the behaviour is the same; registers and layout differ.
 // The sun's flare of one view: reads a 16 by 16 block of the z buffer under it, and adds to the packet the streaks and
 // the glare, as bright as the part of the block that is not hidden.
 extern "C" void BuildSunFlarePacket(cPS2GraphicsMan* graphics, unsigned long** packet, int view)

@@ -331,7 +331,7 @@ cUnknown146910::cUnknown146910()
 
 INCLUDE_ASM("animation/animbank", createClipNode__14cUnknown146910ii);
 #ifdef SKIP_ASM
-// 94.71%: differing rows checked against the assembly; the behaviour is the same; register allocation
+// 94.3%: differing rows checked against the assembly; the behaviour is the same; register allocation
 cUnknownClip* cUnknown146910::createClipNode(int bank, int clip)
 {
     ASSERT(static_cast<unsigned int>(bank) < 34);
@@ -706,7 +706,7 @@ void cUnknownClip::setChild(int index, cUnknownClip* child)
 
 INCLUDE_ASM("animation/animbank", sampleClipFrame);
 #ifdef SKIP_ASM
-// 57.24%: differing rows checked against the assembly; the behaviour is the same; the vector arithmetic goes through memory in
+// 68.1%: differing rows checked against the assembly; the behaviour is the same; the vector arithmetic goes through memory in
 // another order
 extern "C" void sampleClipFrame(cUnknownClip* state, float time, char** frameOut, char** rootOut, char** extraOut)
 {

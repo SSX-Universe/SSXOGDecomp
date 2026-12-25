@@ -2168,8 +2168,6 @@ void cPS2DrawStateMan::WriteTest(int depthTest, int alphaTest, int context, floa
 
 INCLUDE_ASM("render/bxps2tex", WriteVu1ProgramSetup__16cPS2DrawStateManiiiRPUl);
 #ifdef SKIP_ASM
-// 98.10%: checked against the assembly; the behaviour is the same; the order the call arguments and constants are
-// loaded in
 // The patch shaders' VU1 programs (DMA chains).
 extern char gVu1Shader3Program[], gVu1Shader2Program[], gVu1Shader1Program[], gVu1Shader4Program[];
 extern char gVu1Shader5Program[], D_00276830[], gVu1Shader6Program[], gVu1Shader8Program[];

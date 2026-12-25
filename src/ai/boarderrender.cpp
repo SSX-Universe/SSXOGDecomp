@@ -653,7 +653,7 @@ void cSnowBursts::update(cBoarder* boarder)
 
 INCLUDE_ASM("ai/boarderrender", render__11cSnowBursts);
 #ifdef SKIP_ASM
-// 94.3%: differing rows checked against the assembly; retail keeps a second copy of the address of D_00295E90 for
+// 94.2%: differing rows checked against the assembly; retail keeps a second copy of the address of D_00295E90 for
 // the loop.
 // Draws the snow thrown up: fading in over its first fifth of a second, growing and fading out after.
 void cSnowBursts::render()
@@ -774,7 +774,7 @@ void cSnowPuffs::update(cBoarder* boarder)
 
 INCLUDE_ASM("ai/boarderrender", render__10cSnowPuffs);
 #ifdef SKIP_ASM
-// 93.5%: differing rows checked against the assembly; registers and the loop's addresses.
+// 93.4%: differing rows checked against the assembly; registers and the loop's addresses.
 // Draws the first ring's particles.
 void cSnowPuffs::render()
 {
@@ -895,7 +895,7 @@ void cPowderPuffs::update(cBoarder* boarder)
 
 INCLUDE_ASM("ai/boarderrender", render__12cPowderPuffs);
 #ifdef SKIP_ASM
-// 95.3%: differing rows checked against the assembly; registers and the loop's addresses.
+// 95.2%: differing rows checked against the assembly; registers and the loop's addresses.
 // Draws the sixth ring's particles.
 void cPowderPuffs::render()
 {

@@ -2059,7 +2059,7 @@ void cPauseMenuOverlay::popMenu()
 
 INCLUDE_ASM("ui/overlayman", setupMainMenu__17cPauseMenuOverlay);
 #ifdef SKIP_ASM
-// 96.2%: checked against the assembly; registers
+// 96.3%: checked against the assembly; registers
 void cPauseMenuOverlay::setupMainMenu()
 {
     int mode = D_0027B810[0x9E];
@@ -2166,7 +2166,7 @@ static inline void setPauseOption(tPauseMenuItem& item, int type, const unsigned
 
 INCLUDE_ASM("ui/overlayman", setupOptionsMenu__17cPauseMenuOverlay);
 #ifdef SKIP_ASM
-// 70.1%: checked against the assembly; 16 bytes shorter; retail keeps the lines' addresses and values in other
+// 72.0%: checked against the assembly; 16 bytes shorter; retail keeps the lines' addresses and values in other
 // registers
 // Makes the second menu (the options): difficulty-like choice, the music's song and the fixed lines.
 void cPauseMenuOverlay::setupOptionsMenu()
@@ -2274,7 +2274,7 @@ void cPauseMenuOverlay::drawOptionsMenuBack()
 
 INCLUDE_ASM("ui/overlayman", drawOptionsMenu__17cPauseMenuOverlay);
 #ifdef SKIP_ASM
-// 84.3%: checked against the assembly; 4 bytes longer; the saved registers are given out differently
+// 84.6%: checked against the assembly; 4 bytes longer; the saved registers are given out differently
 // Draws the pause screen's second menu: its title, then each line with its value, the chosen one highlighted.
 void cPauseMenuOverlay::drawOptionsMenu()
 {
@@ -2717,7 +2717,7 @@ void cPopFinishOverlay::renderFront()
 
 INCLUDE_ASM("ui/overlayman", renderBack__17cBlackFadeOverlay);
 #ifdef SKIP_ASM
-// 88.7%: checked against the assembly; the 0.0f of the test is kept in a saved register for the rectangle
+// 88.6%: checked against the assembly; the 0.0f of the test is kept in a saved register for the rectangle
 void cBlackFadeOverlay::renderBack()
 {
     cGame* game = D_002852F8.getGame();
@@ -2814,7 +2814,7 @@ void cRaceResultsOverlay::onShow(int arg)
 
 INCLUDE_ASM("ui/overlayman", setupRaceStandings__19cRaceResultsOverlay);
 #ifdef SKIP_ASM
-// 81.4%: checked against the assembly; retail keeps the roster's address and the order's in registers of their own
+// 84.1%: checked against the assembly; retail keeps the roster's address and the order's in registers of their own
 // Sets up a race's final standings: the headings, the prompts for the game's mode and a line per rider.
 void cRaceResultsOverlay::setupRaceStandings()
 {
@@ -2914,7 +2914,7 @@ void cRaceResultsOverlay::setupRaceStandings()
 
 INCLUDE_ASM("ui/overlayman", func_001AF5F0__19cRaceResultsOverlay);
 #ifdef SKIP_ASM
-// 68.4%: checked against the assembly; the offered lines and the riders' loop take other registers
+// 74.0%: checked against the assembly; the offered lines and the riders' loop take other registers
 // Sets the result screen up: the columns, the lines offered, the headings and each rider's cells.
 void cRaceResultsOverlay::func_001AF5F0()
 {
@@ -2955,7 +2955,7 @@ void cRaceResultsOverlay::func_001AF5F0()
 
 INCLUDE_ASM("ui/overlayman", addStatRows);
 #ifdef SKIP_ASM
-// 63.9%: 56 bytes shorter: retail works out each cell's address in another way (checked against the assembly)
+// 64.8%: 56 bytes shorter: retail works out each cell's address in another way (checked against the assembly)
 // Writes a rider's statistics into two columns of the table, from the row given; gives the next free row. The first
 // heading says whether the rider is among those of gNewRecords.
 extern "C" int addStatRows(cScreenOverlay* overlay, const tResultsRider* record, int row)
@@ -3010,7 +3010,7 @@ extern "C" int addStatRows(cScreenOverlay* overlay, const tResultsRider* record,
 
 INCLUDE_ASM("ui/overlayman", setupRaceResults__19cRaceResultsOverlay);
 #ifdef SKIP_ASM
-// 74.2%: checked against the assembly; merges the branches differently; registers
+// 73.8%: checked against the assembly; merges the branches differently; registers
 struct tTrickName;
 extern "C" void gGenTrickName(char* text, const tTrickName* trick);
 extern "C" int addStatRows(cScreenOverlay* overlay, const tResultsRider* record, int row);
@@ -3139,7 +3139,7 @@ void cRaceResultsOverlay::setupRaceResults()
 
 INCLUDE_ASM("ui/overlayman", addResultRows);
 #ifdef SKIP_ASM
-// 59.7%: checked against the assembly; retail keeps each line number (row + n) from the labels for the values;
+// 59.1%: checked against the assembly; retail keeps each line number (row + n) from the labels for the values;
 // registers
 // Writes a rider's result as eleven lines, labels in one column and values in the next, and returns the line after.
 extern "C" int addResultRows(cRaceResultsOverlay* overlay, tResultsRider* rider, int row)
@@ -3739,7 +3739,7 @@ void cNextRaceOverlay::func_001B1F60()
 
 INCLUDE_ASM("ui/overlayman", setupNextShowoff__16cNextRaceOverlay);
 #ifdef SKIP_ASM
-// 78.2%: checked against the assembly; 4 bytes shorter; retail keeps the settings' addresses in saved registers
+// 81.7%: checked against the assembly; 4 bytes shorter; retail keeps the settings' addresses in saved registers
 // Sets the screen up: the heading, the event's description and its three goals.
 void cNextRaceOverlay::setupNextShowoff()
 {
@@ -4148,7 +4148,7 @@ cHiScoreRecordOverlay::cHiScoreRecordOverlay()
 
 INCLUDE_ASM("ui/overlayman", onShow__21cHiScoreRecordOverlayi);
 #ifdef SKIP_ASM
-// 77.4%: checked against the assembly; the same size; retail calls showNextRecordTable where ours tail-jumps, and the
+// 78.4%: checked against the assembly; the same size; retail calls showNextRecordTable where ours tail-jumps, and the
 // column places are stored in another order
 // Sets the screen up: the columns, the colours of the cells, the title by the event and the three headings.
 void cHiScoreRecordOverlay::onShow(int arg)
