@@ -22,12 +22,17 @@ void func_00233EF8(int frames, const int* src, int* dest); // adds
 
 INCLUDE_ASM("snd/mix/smixer", SNDMIXI_volramp);
 #ifdef SKIP_ASM
-// 84.9%: same logic, checked against the assembly; register choice and instruction order differ
+// 92.25%: same logic, checked against the assembly; register choice and instruction order differ
 // Mixes a voice's first frames (32 at most) while ramping its gains to their new values. Returns how many it mixed; with
 // none to be had the gains go straight to their targets.
 extern "C" int SNDMIXI_volramp(SNDMIXVOICE* psmv, int frames)
 {
-    int n = frames > 32 ? 32 : frames;
+    int n;
+    if (frames > 32) {
+        n = 32;
+    } else {
+        n = frames;
+    }
     int i;
     int j;
 

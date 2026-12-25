@@ -1299,7 +1299,7 @@ void cBackdropOverlay::func_001A9CA0(int flags, float x, float y, float width, f
 
 INCLUDE_ASM("ui/overlayman", setMessage__16cBackdropOverlayPCUsT1T1T1T1);
 #ifdef SKIP_ASM
-// 91.9%: checked against the assembly; 8 bytes shorter, in the sum of the answers' widths
+// 93.72%: checked against the assembly; still differs in the sum of the answers' widths
 // Opens the dialogue and measures it.
 void cBackdropOverlay::setMessage(const unsigned short* line0, const unsigned short* line1,
                                      const unsigned short* prompt0, const unsigned short* prompt1,
@@ -1317,7 +1317,12 @@ void cBackdropOverlay::setMessage(const unsigned short* line0, const unsigned sh
     if (prompt1) {
         prompts = prompts + 40 + font->textExtent(prompt1, 0, 1.0f);
     }
-    int total = prompt2 ? prompts + 40 + font->textExtent(prompt2, 0, 1.0f) : prompts;
+    int total;
+    if (prompt2) {
+        total = prompts + 40 + font->textExtent(prompt2, 0, 1.0f);
+    } else {
+        total = prompts;
+    }
     int width = width1 < width0 ? width0 : width1;
     if (!(total < width)) {
         width = total;

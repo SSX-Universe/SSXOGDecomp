@@ -538,7 +538,7 @@ int func_0018BB30(const char* name, int unused, int* index)
 
 INCLUDE_ASM("_Unknown/tu_0018B010", func_0018BC78__FiPcii);
 #ifdef SKIP_ASM
-// 93.5%: retail keeps one value more in a saved register; agrees with retail when run (100 trials, 83% covered)
+// 93.66%: retail keeps one value more in a saved register; agrees with retail when run (100 trials, 83% covered)
 // Starts reading a file: at most length bytes from offset into dest; returns how many will be read.
 int func_0018BC78(int index, char* dest, int offset, int length)
 {
@@ -549,7 +549,12 @@ int func_0018BC78(int index, char* dest, int offset, int length)
     D_002C4EA0 = file;
     int left = file->Size - offset;
     read->Offset = skip;
-    int count = left < length ? left : length;
+    int count;
+    if (left < length) {
+        count = left;
+    } else {
+        count = length;
+    }
     read->Dest = dest;
     if (skip) {
         read->Sectors = 1;
