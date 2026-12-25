@@ -119,7 +119,6 @@ extern "C" void MIXI_combfilter(Unknown233CC8* filter, int count, const int* in,
     int i;
     int sample;
     int delayed;
-    int next;
     int rem = count & 3;
 
     if (rem) {
@@ -142,27 +141,27 @@ extern "C" void MIXI_combfilter(Unknown233CC8* filter, int count, const int* in,
         write -= 4;
         sample = in[0];
         delayed = ((sample * filter->feedin) >> 7) + read[3];
-        next = ((delayed * filter->feedback) >> 7) + sample;
+        rem = ((delayed * filter->feedback) >> 7) + sample;
         out[0] = delayed;
-        state = (filter->lowpassB * next + state * filter->lowpassA) >> 7;
+        state = (filter->lowpassB * rem + state * filter->lowpassA) >> 7;
         write[3] = state;
         sample = in[1];
         delayed = ((sample * filter->feedin) >> 7) + read[2];
-        next = ((delayed * filter->feedback) >> 7) + sample;
+        rem = ((delayed * filter->feedback) >> 7) + sample;
         out[1] = delayed;
-        state = (filter->lowpassB * next + state * filter->lowpassA) >> 7;
+        state = (filter->lowpassB * rem + state * filter->lowpassA) >> 7;
         write[2] = state;
         sample = in[2];
         delayed = ((sample * filter->feedin) >> 7) + read[1];
-        next = ((delayed * filter->feedback) >> 7) + sample;
+        rem = ((delayed * filter->feedback) >> 7) + sample;
         out[2] = delayed;
-        state = (filter->lowpassB * next + state * filter->lowpassA) >> 7;
+        state = (filter->lowpassB * rem + state * filter->lowpassA) >> 7;
         write[1] = state;
         sample = in[3];
         delayed = ((sample * filter->feedin) >> 7) + read[0];
-        next = ((delayed * filter->feedback) >> 7) + sample;
+        rem = ((delayed * filter->feedback) >> 7) + sample;
         out[3] = delayed;
-        state = (filter->lowpassB * next + state * filter->lowpassA) >> 7;
+        state = (filter->lowpassB * rem + state * filter->lowpassA) >> 7;
         write[0] = state;
         in += 4;
         out += 4;
