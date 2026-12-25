@@ -1052,7 +1052,6 @@ int cFE3DPopup::func_001746B0()
 
 INCLUDE_ASM("_Unknown/tu_001720C0", func_001746E0__10cFE3DPopupi);
 #ifdef SKIP_ASM
-// 98%: the same code but for a few branch delay slots.
 int cFE3DPopup::func_001746E0(int buttons)
 {
     if (Unknown0 >= 2 && (buttons & 0x60003)) {
@@ -1085,7 +1084,7 @@ int cFE3DPopup::func_001746E0(int buttons)
         UnknownC->func_001730E0(Unknown1C);
         if (Unknown8) {
             cFE3DWidget* item = UnknownC;
-            for (int i = Unknown1C; i > 0; i--) {
+            for (int i = 0; i < Unknown1C; i++) {
                 item = item->Unknown20;
             }
             item->func_00173140(buttons);
