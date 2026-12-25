@@ -1124,7 +1124,7 @@ void cZBoostNode::writeToReplayFrame(cBxReplayFrame* data)
 
 INCLUDE_ASM("object/railmannode", __13cUVScrollNodeiiP15tInstanceRecordP17tMakeUVScrollData);
 #ifdef SKIP_ASM
-// 88.87%: differing rows checked against the assembly; the behaviour is the same; the stores to 0x44, 0x48 and 0x60 and two loads
+// 97.6%: differing rows checked against the assembly; the behaviour is the same; the stores to 0x44, 0x48 and 0x60 and two loads
 // from the data come in another order
 cUVScrollNode::cUVScrollNode(const int bucket, const int type, tInstanceRecord* inst, tMakeUVScrollData* data)
     : cControllerNode(bucket, type, inst)
@@ -1133,12 +1133,12 @@ cUVScrollNode::cUVScrollNode(const int bucket, const int type, tInstanceRecord* 
     StateUnknown0C = EA::Math::floatToInt(data->Life * 60.0f);
     UVOffset.Vector.X = 0;
     UVOffset.Vector.Y = 0;
-    NumContexts = 0;
     TimeOn = data->TimeOn;
     StateUnknown1C = 1;
     TimeOff = data->TimeOff;
     StateUnknown18 = 0;
     StateUnknown08 = data->Type;
+    NumContexts = 0;
     readScrollData();
     Instance->m_iFlags = (Instance->m_iFlags & ~2u) | 4;
 }

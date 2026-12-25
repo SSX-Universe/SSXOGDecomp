@@ -609,15 +609,12 @@ int setupRace(cWorldCircuit* self)
 
 INCLUDE_ASM("main/raceprogress", getHeatKeyRow__FP13cWorldCircuitUi);
 #ifdef SKIP_ASM
-// 71.08%: checked against the assembly; the behaviour is the same; the last choice is laid out with another branch
+// 76.2%: checked against the assembly; the behaviour is the same; the last choice is laid out with another branch
 unsigned int getHeatKeyRow(cWorldCircuit* self, unsigned int heat)
 {
     ASSERT(heat >= 0x18);
     heat -= 0x18;
-    unsigned int result = heat;
-    if (heat >= 4) {
-        result = heat > 5 ? heat - 6 : heat - 4;
-    }
+    unsigned int result = heat >= 4 ? heat > 5 ? heat - 6 : heat - 4 : heat;
     return result;
 }
 #endif

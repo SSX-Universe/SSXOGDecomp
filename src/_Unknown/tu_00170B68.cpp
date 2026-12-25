@@ -434,10 +434,10 @@ cFE3DCharSelScreen::~cFE3DCharSelScreen()
 
 INCLUDE_ASM("_Unknown/tu_00170B68", setPlayerRider__18cFE3DCharSelScreeniP16cFE3DBoardObject);
 #ifdef SKIP_ASM
-// 94.8%: checked against the assembly; register assignment differs
 void cFE3DCharSelScreen::setPlayerRider(int player, cFE3DBoardObject* board)
 {
     int id = getRiderForObject(getCursorId(player));
+    ASSERT(player >= 0);
     if (id != UnknownB3C->getRiderId(player)) {
         gGameData.setupSlot(player, id);
         updateRanking();

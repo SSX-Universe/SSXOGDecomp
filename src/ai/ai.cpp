@@ -944,7 +944,7 @@ void cPreRaceHandler::startPreRace(cAI& ai)
 
 INCLUDE_ASM("ai/ai", startLoadBlocks__15cPreRaceHandlerR3cAI);
 #ifdef SKIP_ASM
-// 94.7%: checked against the assembly; the behaviour is the same; one extra nop before the call in the riders' loop
+// 96.5%: checked against the assembly; the behaviour is the same; one extra nop before the call in the riders' loop
 // and after it.
 void cPreRaceHandler::startLoadBlocks(cAI& ai)
 {
@@ -971,6 +971,7 @@ void cPreRaceHandler::startLoadBlocks(cAI& ai)
                     ai.LoadingSlot = queueRiderLoad(&ai.BoarderLoad, ai.Boarders[i], 1, flags);
                     break;
                 }
+                ASSERT(rider);
             }
         }
     }

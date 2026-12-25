@@ -873,8 +873,18 @@ struct tFE3DTrickBits {
     char Unknown0[4];
     int Unknown4[2];
     int UnknownC[2];
-    int isNew(int trick) const { return Unknown4[trick >= 31] >> (trick >= 31 ? trick - 30 : trick) & 1; }
-    int isDone(int trick) const { return UnknownC[trick >= 31] >> (trick >= 31 ? trick - 30 : trick) & 1; }
+    int isNew(int trick) const
+    {
+        int high = trick >= 31;
+        int bit = high ? trick - 30 : trick;
+        return Unknown4[high] >> bit & 1;
+    }
+    int isDone(int trick) const
+    {
+        int high = trick >= 31;
+        int bit = high ? trick - 30 : trick;
+        return UnknownC[high] >> bit & 1;
+    }
 };
 
 // "FE3DCharFlipbookScreen" (vtable 0x2B2D38, size 0xCA0; constructor 0x17EC88).

@@ -241,12 +241,11 @@ char* tUnknownAnimEntry::getClipData(int index)
 
 INCLUDE_ASM("animation/animbank", initClip__17tUnknownAnimEntryiP12cUnknownClip);
 #ifdef SKIP_ASM
-// 93.61%: differing rows checked against the assembly; the behaviour is the same; the data pointer is in another register
 void tUnknownAnimEntry::initClip(int index, cUnknownClip* state)
 {
     tUnknownClipInfo* clip = &Clips[index];
-    ASSERT((clip->Children) < 10);
     char* data = 0;
+    ASSERT((clip->Children) < 10);
     if (clip->FrameSize != 0) {
         data = Data + clip->DataOffset;
     }

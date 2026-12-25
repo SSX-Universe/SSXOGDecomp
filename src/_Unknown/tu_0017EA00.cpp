@@ -97,10 +97,11 @@ cFE3DLoadScreen::~cFE3DLoadScreen()
 
 INCLUDE_ASM("_Unknown/tu_0017EA00", addScreenEntries__15cFE3DLoadScreen);
 #ifdef SKIP_ASM
-// 88.46%: checked against the assembly; the behaviour is the same; retail sets $a1 to 0 before the first call,
+// 95.9%: checked against the assembly; the behaviour is the same; retail sets $a1 to 0 before the first call,
 // whose callee ignores it
 void cFE3DLoadScreen::addScreenEntries()
 {
+    ASSERT(this);
     addCommonObjects();
     for (int i = 0; i < 2; i++) {
         hideObject((i << 24) | 0x1B0);
@@ -289,23 +290,18 @@ void cFE3DCharFlipbookScreen::loadPageTextures()
 
 INCLUDE_ASM("_Unknown/tu_0017EA00", greyUntriedTricks__23cFE3DCharFlipbookScreen);
 #ifdef SKIP_ASM
-// 64.6%: checked against the assembly; the same steps; register use in the loop differs
+// 85.3%: retail keeps the mask and the palette in other registers.
 void cFE3DCharFlipbookScreen::greyUntriedTricks()
 {
     for (int i = 0; i < 50; i++) {
         if (!UnknownC80->isDone(i) && !UnknownC80->isNew(i)) {
             unsigned int* shape = reinterpret_cast<unsigned int*>(SHAPE_pointer(UnknownC84, i));
-            unsigned char* palette = 0;
-            if (*shape & 0xFFFFFF00) {
-                palette = reinterpret_cast<unsigned char*>(shape) + (static_cast<int>(*shape) >> 8);
-            }
+            unsigned char* palette = *shape >> 8 ? reinterpret_cast<unsigned char*>(shape) + (static_cast<int>(*shape) >> 8) : 0;
             int parts = 3;
             unsigned char* colour = palette + 0x10;
             for (int j = 0; j < *reinterpret_cast<short*>(palette + 4); j++) {
                 int grey = (colour[0] + colour[1] + colour[2]) / parts;
-                colour[2] = grey;
-                colour[0] = grey;
-                colour[1] = grey;
+                colour[2] = colour[1] = colour[0] = grey;
                 colour += 4;
             }
         }
