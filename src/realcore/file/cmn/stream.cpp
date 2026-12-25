@@ -242,13 +242,13 @@ void decbufferusage(STREAMHEADERtag* stream, int size)
 
 INCLUDE_ASM("realcore/file/cmn/stream", queuerequest__FP15STREAMHEADERtagP16REQUESTSTRUCTtag);
 #ifdef SKIP_ASM
-// 89.1%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 // Appends a request to the stream's request list.
 void queuerequest(STREAMHEADERtag* stream, REQUESTSTRUCTtag* req)
 {
+    int mutex = stream->mutex; // read first: retail's order
     req->nextreq = 0;
     req->active = 1;
-    takeThreadLock(stream->mutex);
+    takeThreadLock(mutex);
     if (stream->lastreq == 0) {
         req->prevreq = 0;
         stream->firstreq = req;

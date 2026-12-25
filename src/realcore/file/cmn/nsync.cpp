@@ -130,7 +130,6 @@ extern "C" int loadfileatatom(int priority, void** request)
 
 INCLUDE_ASM("realcore/file/cmn/nsync", scatterloadatom);
 #ifdef SKIP_ASM
-// 88.7%: checked against the assembly; the same logic. Registers differ
 // Queues an operation for each of a list of files; 0 when one of them couldn't be queued.
 extern "C" int scatterloadatom(int priority, int* request)
 {
@@ -140,18 +139,21 @@ extern "C" int scatterloadatom(int priority, int* request)
         int value;
         int Unknown0C;
     } args;
+    // the request, typed: with int results the compiler cannot move the count load above the store
+    struct REQ { int count; const char** names; void** results; int value; };
+    REQ* r = reinterpret_cast<REQ*>(request);
     int ok = 1;
 
-    for (int i = 0; i < request[0]; i++) {
-        args.value = request[3];
+    for (int i = 0; i < r->count; i++) {
+        args.value = r->value;
         args.Unknown0C = 0;
-        const char* name = reinterpret_cast<const char**>(request[1])[i];
+        const char* name = r->names[i];
         args.name = name;
         int op = FILESYS_atomic(loadfileatom, returnZero(name), sync_priority, &args);
         if (op == 0) {
             ok = 0;
         }
-        reinterpret_cast<int*>(request[2])[i] = op;
+        r->results[i] = reinterpret_cast<void*>(op);
     }
     return ok;
 }

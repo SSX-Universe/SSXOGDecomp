@@ -137,8 +137,8 @@ inline void FREE_add(MEMCLASS* mem, MEMBLOCK* block)
     free->prevfree = prev;
     prev->nextfree = free;
     next->prevfree = free;
-    free->signature = 0x4246;
     free->type |= 0x4000;
+    free->signature = 0x4246;
 }
 
 #endif /* MEMCLASS_H */
