@@ -207,7 +207,7 @@ int SNDPLATFORM_restore(void);
 int SNDPLATFORM_setpitch(int voice);
 void SNDPLATFORM_setvol(int voice);
 void* SNDPLATFORM_memalloc(int size);
-void SNDPLATFORM_memfree(void* mem);
+int SNDPLATFORM_memfree(void* mem);
 int SNDPLATFORM_download(const void* src, void* dest, int size);
 int SNDPLATFORM_downloadcomplete(int transfer);
 int SNDPLATFORM_asyncresolvetimbre(SNDIPATCHHEADER* patch, char* mem, int* state);
