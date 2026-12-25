@@ -1314,7 +1314,7 @@ int cReplay::canAddHighlight()
 
 INCLUDE_ASM("replay/replay", beginHighlight__7cReplay);
 #ifdef SKIP_ASM
-// 67.6%: checked against the assembly; register use and the loop's counters
+// 85.3%: the player's index and the slot's address are kept in other registers.
 // Starts keeping a slot for the player being watched, from the current tick; whether it did.
 int cReplay::beginHighlight()
 {
@@ -1329,11 +1329,14 @@ int cReplay::beginHighlight()
     int i;
     for (i = 0; i < NumHighlights[player]; i++) {
         cHighlight* slot = Highlights[player][i];
+        ASSERT(slot);
+        ASSERT(slot->Frame);
         int ticks = PlaybackTick - slot->Frame->FrameStartTick;
         if (ticks >= 0 && slot->Unknown04 + 11 >= ticks) {
             break;
         }
     }
+    ASSERT(this);
     if (i < NumHighlights[player]) {
         RecordingStartTick = PlaybackTick;
         RecordingHighlight = Highlights[player][i];

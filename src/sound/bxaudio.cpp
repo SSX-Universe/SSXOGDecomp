@@ -555,12 +555,10 @@ int cBXAudio::InCameraView(const t4Vector& Pos, float Dist)
 
 INCLUDE_ASM("sound/bxaudio", GetClosestCamera__8cBXAudioP6t4vect);
 #ifdef SKIP_ASM
-// 97.7%: checked against the assembly; the behaviour is the same; the registers that hold the two difference vectors
 int cBXAudio::GetClosestCamera(t4vect* Pos)
 {
     const t4Vector& pos = *static_cast<t4Vector*>(Pos);
-    cGame* game = D_002852F8.Game;
-    ASSERT(this);
+    cGame* game = D_002852F8.getGame();
     t3Vector toFirst = asVector3(game->Views[0].View.Position - pos);
     ASSERT(Pos);
     t3Vector toSecond = asVector3(game->Views[1].View.Position - pos);
