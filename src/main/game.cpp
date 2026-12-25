@@ -676,7 +676,7 @@ void cGame::updateViews()
                       0.0f, 1.0f, 0.0f, 0.0f,
                       0.0f, 0.0f, 1.0f, 0.0f,
                       -position.Vector.X, -position.Vector.Y, -position.Vector.Z, 1.0f);
-        t4Matrix view = basis * move;
+        t4Matrix view = move * basis;
         view.transpose();
         *reinterpret_cast<tViewMatrix*>(&Views[i].View.Matrix) = *reinterpret_cast<const tViewMatrix*>(&view);
         Views[i].View.Unknown50 = bracket(0.054831136f, shot->FieldOfView * 0.5f, 1.3962634f);
@@ -758,8 +758,6 @@ void divideScreen(cGame* game)
 
 INCLUDE_ASM("main/game", resetViews__5cGame);
 #ifdef SKIP_ASM
-// 87.9%: checked against the assembly; the behaviour is the same; retail computes the second view's address after
-// the copy, reading the index again.
 // Puts the views back in their order and the cameras on their riders (SSX Tricky's func_00180518).
 void cGame::resetViews()
 {
@@ -808,8 +806,6 @@ int cGame::getLeader()
 
 INCLUDE_ASM("main/game", showLeaderFirst__5cGame);
 #ifdef SKIP_ASM
-// 83.6%: checked against the assembly; the behaviour is the same; retail computes the second view's address after
-// the copy, reading the index again.
 // Gives the leading rider the first view (SSX Tricky's func_00180848).
 void cGame::showLeaderFirst()
 {

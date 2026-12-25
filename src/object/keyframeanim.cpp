@@ -124,10 +124,9 @@ void cUnknown1D7DF0::evaluate(const tAnimRecord* animRecord, float time)
 
 INCLUDE_ASM("object/keyframeanim", transform__14cUnknown1D7DF0PC12tFrameMatrix);
 #ifdef SKIP_ASM
-// 90%: the lq/sq copy of the product reads through its address in retail, and registers differ.
 void cUnknown1D7DF0::transform(const tFrameMatrix* transform)
 {
-    t4Matrix result = reinterpret_cast<t4Matrix&>(FrameMatrix) * *reinterpret_cast<const t4Matrix*>(transform);
+    t4Matrix result = *reinterpret_cast<const t4Matrix*>(transform) * reinterpret_cast<t4Matrix&>(FrameMatrix);
     FrameMatrix = *reinterpret_cast<const tFrameMatrix*>(&result);
 }
 #endif

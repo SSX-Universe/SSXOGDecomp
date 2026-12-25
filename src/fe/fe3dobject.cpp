@@ -30,7 +30,7 @@ static inline void poseObject(cFE3DObject* object, const cUnknown1D7DF0& frame)
     ASSERT((reinterpret_cast<int>(object->Instance) & 0xF) == 0);
     t4Matrix base = object->Instance->m_fmTransform;
     t4Matrix pose = *reinterpret_cast<const t4Matrix*>(&frame.FrameMatrix);
-    t4Matrix result = pose * base;
+    t4Matrix result = base * pose;
     object->Unknown50.set(result);
 }
 static inline t4Vector positionRow(const tDrawMatrix& m)
@@ -154,7 +154,6 @@ void cFE3DObject::reset()
 
 INCLUDE_ASM("fe/fe3dobject", addInstance__11cFE3DObjectii);
 #ifdef SKIP_ASM
-// 99%: the same calls; retail sets the default result before reading the list's field.
 int cFE3DObject::addInstance(int id, int value)
 {
     tInstanceId ref;
@@ -384,24 +383,26 @@ extern "C" void playNextAnim(cFE3DObject* object)
 
 INCLUDE_ASM("fe/fe3dobject", render__11cFE3DObjectPC10tLightMats);
 #ifdef SKIP_ASM
-// 75.24%: checked against the assembly; the behaviour is the same; how the two light matrices are copied, and
-// registers
 // Draws the object under the lights given, its own colour in place of the ambient one when it has one.
 void cFE3DObject::render(const tLightMats* source)
 {
     if (Flags & 1) {
-        tLightMats lights = *source;
-        float* ambient = reinterpret_cast<float*>(&lights) + 0x70 / 4;
+        tLightMats lights;
+        lights.Matrix0 = source->Matrix0;
+        lights.Matrix1 = source->Matrix1;
         if (UnknownB0) {
-            const float* colour = reinterpret_cast<const float*>(&UnknownA0);
-            ambient[0] = colour[1];
-            ambient[1] = colour[2];
-            ambient[2] = colour[3];
-            ambient[3] = colour[0];
+            float red = UnknownA0.R;
+            float green = UnknownA0.G;
+            float blue = UnknownA0.B;
+            float alpha = UnknownA0.A;
+            lights.Matrix1.Rows[3].Vector.X = red;
+            lights.Matrix1.Rows[3].Vector.Y = green;
+            lights.Matrix1.Rows[3].Vector.Z = blue;
+            lights.Matrix1.Rows[3].Vector.W = alpha;
         }
-        ambient[3] *= Alpha;
+        lights.Matrix1.Rows[3].Vector.W *= Alpha;
         if (Flags & 8) {
-            ambient[3] *= 0.35f;
+            lights.Matrix1.Rows[3].Vector.W *= 0.35f;
         }
         if (Unknown24C) {
             nextSwapInstance();
@@ -539,7 +540,6 @@ void cFE3DList::addNode(tInstanceRecord* inst, int value)
 
 INCLUDE_ASM("fe/fe3dobject", add__9cFE3DListi);
 #ifdef SKIP_ASM
-// 97%: the same steps; retail keeps the id and list in registers in another order.
 int cFE3DList::add(int id)
 {
     tInstanceId ref;
@@ -556,8 +556,6 @@ int cFE3DList::add(int id)
 
 INCLUDE_ASM("fe/fe3dobject", remAll__9cFE3DList);
 #ifdef SKIP_ASM
-// 97.22%: checked against the assembly; the behaviour is the same; retail stores Head before it clears the tail
-// node's link
 // Empties the list: deletes each node with the object it holds.
 void cFE3DList::remAll()
 {
@@ -747,8 +745,6 @@ cFE3DModelView::~cFE3DModelView()
 
 INCLUDE_ASM("fe/fe3dobject", addEntry__14cFE3DModelViewP11cFE3DObject);
 #ifdef SKIP_ASM
-// 83.33%: checked against the assembly; the behaviour is the same; the store of the new entry is scheduled before
-// the reload of the count
 void cFE3DModelView::addEntry(cFE3DObject* object)
 {
     ASSERT(Unknown2D0 < 16);

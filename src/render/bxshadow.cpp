@@ -161,7 +161,7 @@ void cPlayerShadow::CalculateShadowProjection(const t3Vector& pos, const t3Vecto
     m.Rows[3].y() = 0.0f;
     m.Rows[3].z() = 0.0f;
     m.Rows[3].w() = 1.0f;
-    mCProjMat = m * mProjMat;
+    mCProjMat = mProjMat * m;
 
     m.Rows[0].x() = 1.0f / (mDXR - mDXL);
     m.Rows[0].y() = 0.0f;
@@ -179,7 +179,7 @@ void cPlayerShadow::CalculateShadowProjection(const t3Vector& pos, const t3Vecto
     m.Rows[3].y() = 0.0f;
     m.Rows[3].z() = 0.0f;
     m.Rows[3].w() = 1.0f;
-    mUVProjMat = m * mProjMat;
+    mUVProjMat = mProjMat * m;
 
     m.Rows[0].x() = 2.0f / (mDXR - mDXL);
     m.Rows[0].y() = 0.0f;
@@ -197,7 +197,7 @@ void cPlayerShadow::CalculateShadowProjection(const t3Vector& pos, const t3Vecto
     m.Rows[3].y() = 0.0f;
     m.Rows[3].z() = 0.0f;
     m.Rows[3].w() = 1.0f;
-    mTUVProjMat = m * mProjMat;
+    mTUVProjMat = mProjMat * m;
 
     mTUVScale.x() = mShadowTexWidth * 0.5f;
     mTUVScale.y() = mShadowTexHeight * 0.5f;

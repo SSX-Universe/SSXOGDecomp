@@ -337,7 +337,7 @@ void cUnknown295E90::RenderModel(tUVScrollModel* model, tWorldMaterial* material
         if (arg) {
             t4Matrix scaled = scaleRows(*own, meshScale);
             tDrawMatrix rows = *reinterpret_cast<const tDrawMatrix*>(&scaled);
-            t4Matrix net = rows.matrix() * *transform;
+            t4Matrix net = *transform * rows.matrix();
             tDrawMatrix out = *reinterpret_cast<const tDrawMatrix*>(&net);
             *reinterpret_cast<tDrawMatrix*>(vifPtr) = out;
         } else {

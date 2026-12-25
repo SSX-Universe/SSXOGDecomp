@@ -32,29 +32,49 @@ struct __attribute__((aligned(16))) t4Matrix {
         Rows[2].Vector.W = m23;
         Rows[3].Vector.W = m33;
     }
-    // Retail copies the four rows with lq/sq, in order, through one base register (PushView): copy a matrix with these
-    // two. Where retail loads the source pointer again for every row (func_00136E38 in ai/boarderrender), the original
-    // copied the rows one by one: write Rows[i] = m.Rows[i] in the caller there.
+    // Copying a matrix is inline asm in the original: wherever retail does it (after every product returned by value,
+    // about 35 places) the eight instructions stay together in this order, with two temporaries, and both addresses
+    // are in registers. The compiler's own copies come out in other orders.
     t4Matrix(const t4Matrix& m)
     {
-        Rows[0].Quad = m.Rows[0].Quad;
-        Rows[1].Quad = m.Rows[1].Quad;
-        Rows[2].Quad = m.Rows[2].Quad;
-        Rows[3].Quad = m.Rows[3].Quad;
+        tQuadWord first;
+        tQuadWord second;
+        asm volatile("lq %0, 0x0(%3)\n"
+                     "lq %1, 0x10(%3)\n"
+                     "sq %0, 0x0(%2)\n"
+                     "lq %0, 0x20(%3)\n"
+                     "sq %1, 0x10(%2)\n"
+                     "lq %1, 0x30(%3)\n"
+                     "sq %0, 0x20(%2)\n"
+                     "sq %1, 0x30(%2)"
+                     : "=&r"(first), "=&r"(second)
+                     : "r"(this), "r"(&m)
+                     : "memory");
     }
+    // Where retail loads the source pointer again for every row (func_00136E38 in ai/boarderrender), the original
+    // copied the rows one by one: write Rows[i] = m.Rows[i] in the caller there.
     t4Matrix& operator=(const t4Matrix& m)
     {
-        Rows[0].Quad = m.Rows[0].Quad;
-        Rows[1].Quad = m.Rows[1].Quad;
-        Rows[2].Quad = m.Rows[2].Quad;
-        Rows[3].Quad = m.Rows[3].Quad;
+        tQuadWord first;
+        tQuadWord second;
+        asm volatile("lq %0, 0x0(%3)\n"
+                     "lq %1, 0x10(%3)\n"
+                     "sq %0, 0x0(%2)\n"
+                     "lq %0, 0x20(%3)\n"
+                     "sq %1, 0x10(%2)\n"
+                     "lq %1, 0x30(%3)\n"
+                     "sq %0, 0x20(%2)\n"
+                     "sq %1, 0x30(%2)"
+                     : "=&r"(first), "=&r"(second)
+                     : "r"(this), "r"(&m)
+                     : "memory");
         return *this;
     }
 
     // The operators below run on VU0 with SSX 3's bodies; Tricky has the same instructions in line in dozens of
     // functions.
 
-    // The product: row i is other[0] * this[i].x + other[1] * this[i].y + other[2] * this[i].z + other[3] * this[i].w.
+    // The product: row i is this[0] * other[i].x + this[1] * other[i].y + this[2] * other[i].z + this[3] * other[i].w.
     // The noreorder keeps the last store out of a following branch's delay slot.
     t4Matrix operator*(const t4Matrix& other) const
     {
@@ -91,7 +111,7 @@ struct __attribute__((aligned(16))) t4Matrix {
                      "sqc2 $vf15, 0x30(%0)\n"
                      ".set pop"
                      :
-                     : "r"(&result), "r"(&other), "r"(this)
+                     : "r"(&result), "r"(this), "r"(&other)
                      : "memory");
         return result;
     }

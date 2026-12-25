@@ -1627,7 +1627,6 @@ t4Vector cPS2GraphicsMan::ProjectToClip(const t4Vector& v)
 
 INCLUDE_ASM("render/ps2graphicsman", TransformVertices__15cPS2GraphicsManiPC8t4VectorPC13tVertexColour);
 #ifdef SKIP_ASM
-// 95.90%: checked against the assembly; the behaviour is the same; registers and the stack layout differ.
 void cPS2GraphicsMan::TransformVertices(int count, const t4Vector* positions, const tVertexColour* colours)
 {
     ASSERT(count < 500);
@@ -1635,23 +1634,21 @@ void cPS2GraphicsMan::TransformVertices(int count, const t4Vector* positions, co
     NumVertices = count;
     computeNetMatrix();
     while (count-- != 0) {
-        t4Vector projected = ScreenNetMatrix.matrix() * *positions;
-        vertex->Position = projected;
+        vertex->Position = ScreenNetMatrix.matrix() * *positions;
         vertex->Position.w() = 1.0f / vertex->Position.w();
         vertex->Colour = *colours;
         vertex->Position.x() *= vertex->Position.w();
         vertex->Position.y() *= vertex->Position.w();
         vertex->Code = screenOutCode(*this, vertex->Position);
         positions++;
-        colours++;
         vertex++;
+        colours++;
     }
 }
 #endif
 
 INCLUDE_ASM("render/ps2graphicsman", TransformVertices__15cPS2GraphicsManiPC8t4VectorPC13tVertexColourPC9tVertexUV);
 #ifdef SKIP_ASM
-// 96.65%: checked against the assembly; the behaviour is the same; registers and the stack layout differ.
 void cPS2GraphicsMan::TransformVertices(int count, const t4Vector* positions, const tVertexColour* colours,
                                   const tVertexUV* uvs)
 {
@@ -1660,8 +1657,7 @@ void cPS2GraphicsMan::TransformVertices(int count, const t4Vector* positions, co
     NumVertices = count;
     computeNetMatrix();
     while (count-- != 0) {
-        t4Vector projected = ScreenNetMatrix.matrix() * *positions;
-        vertex->Position = projected;
+        vertex->Position = ScreenNetMatrix.matrix() * *positions;
         vertex->Position.w() = 1.0f / vertex->Position.w();
         vertex->Colour = *colours;
         vertex->Position.x() *= vertex->Position.w();
@@ -1670,16 +1666,15 @@ void cPS2GraphicsMan::TransformVertices(int count, const t4Vector* positions, co
         vertex->V = uvs->V * vertex->Position.w();
         vertex->Code = screenOutCode(*this, vertex->Position);
         positions++;
+        vertex++;
         colours++;
         uvs++;
-        vertex++;
     }
 }
 #endif
 
 INCLUDE_ASM("render/ps2graphicsman", TransformVertices__15cPS2GraphicsManiPC8t4Vector);
 #ifdef SKIP_ASM
-// 96.69%: checked against the assembly; the behaviour is the same; registers and the stack layout differ.
 void cPS2GraphicsMan::TransformVertices(int count, const t4Vector* positions)
 {
     ASSERT(count < 500);
@@ -1687,8 +1682,7 @@ void cPS2GraphicsMan::TransformVertices(int count, const t4Vector* positions)
     NumVertices = count;
     computeNetMatrix();
     while (count-- != 0) {
-        t4Vector projected = ScreenNetMatrix.matrix() * *positions;
-        vertex->Position = projected;
+        vertex->Position = ScreenNetMatrix.matrix() * *positions;
         vertex->Position.w() = 1.0f / vertex->Position.w();
         tVertexColour white;
         white.R = 1.0f;
@@ -1705,9 +1699,14 @@ void cPS2GraphicsMan::TransformVertices(int count, const t4Vector* positions)
 }
 #endif
 
+#ifdef SKIP_ASM
+// Descriptive name: a vector through a matrix, the vector first: retail builds the vector before it takes the matrix's
+// address in the two functions below.
+static inline t4Vector through(const t4Vector& v, const t4Matrix& m) { return m * v; }
+#endif
+
 INCLUDE_ASM("render/ps2graphicsman", TransformVertices__15cPS2GraphicsManiPC7tFloat3);
 #ifdef SKIP_ASM
-// 96.01%: checked against the assembly; the behaviour is the same; registers and the stack layout differ.
 void cPS2GraphicsMan::TransformVertices(int count, const tFloat3* positions)
 {
     ASSERT(count < 500);
@@ -1715,8 +1714,7 @@ void cPS2GraphicsMan::TransformVertices(int count, const tFloat3* positions)
     NumVertices = count;
     computeNetMatrix();
     while (count-- != 0) {
-        t4Vector projected = ScreenNetMatrix.matrix() * t4Vector(positions->X, positions->Y, positions->Z, 1.0f);
-        vertex->Position = projected;
+        vertex->Position = through(t4Vector(positions->X, positions->Y, positions->Z, 1.0f), ScreenNetMatrix.matrix());
         vertex->Position.w() = 1.0f / vertex->Position.w();
         tVertexColour white;
         white.R = 1.0f;
@@ -1735,7 +1733,6 @@ void cPS2GraphicsMan::TransformVertices(int count, const tFloat3* positions)
 
 INCLUDE_ASM("render/ps2graphicsman", TransformVertices__15cPS2GraphicsManiPC7tFloat3iPC9tVertexUV);
 #ifdef SKIP_ASM
-// 96.65%: checked against the assembly; the behaviour is the same; registers and the stack layout differ.
 void cPS2GraphicsMan::TransformVertices(int count, const tFloat3* positions, int unused, const tVertexUV* uvs)
 {
     ASSERT(count < 500);
@@ -1743,8 +1740,7 @@ void cPS2GraphicsMan::TransformVertices(int count, const tFloat3* positions, int
     NumVertices = count;
     computeNetMatrix();
     while (count-- != 0) {
-        t4Vector projected = ScreenNetMatrix.matrix() * t4Vector(positions->X, positions->Y, positions->Z, 1.0f);
-        vertex->Position = projected;
+        vertex->Position = through(t4Vector(positions->X, positions->Y, positions->Z, 1.0f), ScreenNetMatrix.matrix());
         vertex->Position.w() = 1.0f / vertex->Position.w();
         tVertexColour white;
         white.R = 1.0f;
@@ -1758,15 +1754,14 @@ void cPS2GraphicsMan::TransformVertices(int count, const tFloat3* positions, int
         vertex->V = uvs->V * vertex->Position.w();
         vertex->Code = screenOutCode(*this, vertex->Position);
         positions++;
-        uvs++;
         vertex++;
+        uvs++;
     }
 }
 #endif
 
 INCLUDE_ASM("render/ps2graphicsman", TransformVertices__15cPS2GraphicsManiPC8t4VectoriPC9tVertexUV);
 #ifdef SKIP_ASM
-// 96.10%: checked against the assembly; the behaviour is the same; registers and the stack layout differ.
 void cPS2GraphicsMan::TransformVertices(int count, const t4Vector* positions, int unused, const tVertexUV* uvs)
 {
     ASSERT(count < 500);
@@ -1774,8 +1769,7 @@ void cPS2GraphicsMan::TransformVertices(int count, const t4Vector* positions, in
     NumVertices = count;
     computeNetMatrix();
     while (count-- != 0) {
-        t4Vector projected = ScreenNetMatrix.matrix() * *positions;
-        vertex->Position = projected;
+        vertex->Position = ScreenNetMatrix.matrix() * *positions;
         vertex->Position.w() = 1.0f / vertex->Position.w();
         tVertexColour white;
         white.R = 1.0f;
@@ -1789,8 +1783,8 @@ void cPS2GraphicsMan::TransformVertices(int count, const t4Vector* positions, in
         vertex->V = uvs->V * vertex->Position.w();
         vertex->Code = screenOutCode(*this, vertex->Position);
         positions++;
-        uvs++;
         vertex++;
+        uvs++;
     }
 }
 #endif
@@ -1870,8 +1864,7 @@ void cPS2GraphicsMan::DrawMenuStrip(int count, const tBxVertex* vertices)
     computeNetMatrix();
     int i = 0;
     while (count-- != 0) {
-        t4Vector projected = ScreenNetMatrix.matrix() * vertices->Position;
-        vertex->Position = projected;
+        vertex->Position = ScreenNetMatrix.matrix() * vertices->Position;
         vertex->Position.w() = 1.0f / vertex->Position.w();
         tVertexColour colour;
         // the word at 0x1C goes first (tBxVertex's names of the four may be one out)
@@ -2499,11 +2492,7 @@ INCLUDE_ASM("render/ps2graphicsman", DrawSprite__15cPS2GraphicsManRC8t4VectorRC8
 void cPS2GraphicsMan::DrawSprite(const t4Vector& position, const t2Vector& size, const t2Vector& uv0,
                                    const t2Vector& uv1, const tARGB& colour)
 {
-    if (!NetMatrixValid) {
-        NetMatrixValid = 1;
-        t4Matrix product = ScreenMatrix.matrix() * ScreenView.matrix();
-        ScreenNetMatrix = *reinterpret_cast<const tDrawMatrix*>(&product);
-    }
+    computeNetMatrix();
     t4Vector centre = ScreenNetMatrix.matrix() * position;
     float width = size.Vector.X;
     float height = size.Vector.Y;

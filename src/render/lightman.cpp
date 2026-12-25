@@ -94,7 +94,7 @@ INCLUDE_ASM("render/lightman", turnLightMats__FP10tLightMatsPC8t4Matrix);
 // Turns the light directions by a model's matrix, whose position is left out.
 void turnLightMats(tLightMats* mats, const t4Matrix* transform)
 {
-    t4Matrix product = *transform * mats->Matrix0;
+    t4Matrix product = mats->Matrix0 * *transform;
     reinterpret_cast<tDrawMatrix*>(&mats->Matrix0)->set(product);
     t4Vector last(0.0f, 0.0f, 0.0f, 1.0f);
     float* row = &mats->Matrix0.Rows[3].Vector.X;
