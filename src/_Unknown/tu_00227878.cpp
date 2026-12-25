@@ -274,10 +274,11 @@ extern "C" int func_00227DA8(int index, int key)
 
 INCLUDE_ASM("_Unknown/tu_00227878", func_00227F00);
 #ifdef SKIP_ASM
-// 82.0%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 extern "C" int func_00227F00(int requests, int packets)
 {
-    return SNDSTRM_overhead(requests, packets) + 0xB0 + requests * sizeof(SNDGRAPHREQUEST);
+    int size = SNDSTRM_overhead(requests, packets) + 0xB0;
+
+    return size + requests * sizeof(SNDGRAPHREQUEST);
 }
 #endif
 
