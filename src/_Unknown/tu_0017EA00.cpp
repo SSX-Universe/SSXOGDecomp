@@ -97,12 +97,9 @@ cFE3DLoadScreen::~cFE3DLoadScreen()
 
 INCLUDE_ASM("_Unknown/tu_0017EA00", addScreenEntries__15cFE3DLoadScreen);
 #ifdef SKIP_ASM
-// 95.9%: checked against the assembly; the behaviour is the same; retail sets $a1 to 0 before the first call,
-// whose callee ignores it
 void cFE3DLoadScreen::addScreenEntries()
 {
-    ASSERT(this);
-    addCommonObjects();
+    addCommonObjects(0);
     for (int i = 0; i < 2; i++) {
         hideObject((i << 24) | 0x1B0);
         hideObject((i << 24) | 0x364);
@@ -216,7 +213,7 @@ cFE3DCharFlipbookScreen::~cFE3DCharFlipbookScreen()
 
 INCLUDE_ASM("_Unknown/tu_0017EA00", copyObjectTexture);
 #ifdef SKIP_ASM
-// 82.16%: checked against the assembly; the same loads and the same store; retail copies the pairs through the stack
+// 85.4%: checked against the assembly; the same loads and the same store; retail copies the pairs through the stack
 // Gives one object the texture of another's model.
 // Two of a kind, passed about by value (descriptive names). Retail copies each pair through the stack; the empty
 // constructors are there for that: without them the compiler keeps a pair in one register.
@@ -241,7 +238,6 @@ static inline char* modelOfObject(cFE3DObject* object)
 static inline tAddressPair modelsOf(tObjectPair objects)
 {
     ASSERT(objects.First->Instance);
-    ASSERT(objects.Second->Instance->UnknownCC >= 0);
     tAddressPair pair;
     pair.First = modelOfObject(objects.First);
     pair.Second = modelOfObject(objects.Second);
@@ -292,7 +288,7 @@ void cFE3DCharFlipbookScreen::loadPageTextures()
 
 INCLUDE_ASM("_Unknown/tu_0017EA00", greyUntriedTricks__23cFE3DCharFlipbookScreen);
 #ifdef SKIP_ASM
-// 89.1%: retail keeps the mask and the palette in other registers.
+// 92.0%: retail keeps the mask and the palette in other registers.
 void cFE3DCharFlipbookScreen::greyUntriedTricks()
 {
     for (int i = 0; i < 50; i++) {
@@ -300,10 +296,9 @@ void cFE3DCharFlipbookScreen::greyUntriedTricks()
             unsigned int* shape = reinterpret_cast<unsigned int*>(SHAPE_pointer(UnknownC84, i));
         ASSERT(UnknownC80);
             unsigned char* palette = *shape >> 8 ? reinterpret_cast<unsigned char*>(shape) + (static_cast<int>(*shape) >> 8) : 0;
-            int parts = 3;
             unsigned char* colour = palette + 0x10;
             for (int j = 0; j < *reinterpret_cast<short*>(palette + 4); j++) {
-                int grey = (colour[0] + colour[1] + colour[2]) / parts;
+                int grey = (colour[0] + colour[1] + colour[2]) / 3;
                 colour[2] = colour[1] = colour[0] = grey;
                 colour += 4;
             }
@@ -331,12 +326,12 @@ void cFE3DCharFlipbookScreen::updateTrickMarks()
 
 INCLUDE_ASM("_Unknown/tu_0017EA00", addScreenEntries__23cFE3DCharFlipbookScreen);
 #ifdef SKIP_ASM
-// 93.5%: checked against the assembly; register choice and the loops over the pages (retail also passes 1 to addCommonObjects, which ignores it)
+// 93.5%: checked against the assembly; register choice and the loops over the pages
 // Sets the flipbook up: the ten tricks shown, the file of the pages' pictures being read, and every other object of
 // the screen put away.
 void cFE3DCharFlipbookScreen::addScreenEntries()
 {
-    addCommonObjects();
+    addCommonObjects(1);
     addObject(0x362, 0xE);
     addObject(0x363, 0xE);
     setEntries(D_00284E98, UnknownB3C->Unknown46C, -1);

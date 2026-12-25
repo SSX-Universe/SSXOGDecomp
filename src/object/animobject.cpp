@@ -39,6 +39,15 @@ inline void cAnimObjectNode::createFrames()
 }
 #endif
 
+#ifdef SKIP_ASM
+// Descriptive: the alignment assertion on a matrix that goes to VU0, giving the pointer back.
+static inline t4Matrix* alignedMatrix(t4Matrix* matrix)
+{
+    ASSERT((reinterpret_cast<int>(matrix) & 0xF) == 0);
+    return matrix;
+}
+#endif
+
 INCLUDE_ASM("object/animobject", __15cAnimObjectNodeiiP15tInstanceRecordP15tAnimObjectDataii);
 #ifdef SKIP_ASM
 // 96.8%: checked against the assembly; the behaviour is the same; registers and the order of the loads and the store
@@ -237,13 +246,10 @@ void cAnimObjectNode::cacheFrame()
 
 INCLUDE_ASM("object/animobject", render__15cAnimObjectNode);
 #ifdef SKIP_ASM
-// 60.00%: checked against the assembly; the behaviour is the same; retail tests the transform's alignment in $a0 (an
-// assertion) and makes the virtual call through the address of the vtable entry; agrees with retail when run (500 trials, 100% covered).
 void cAnimObjectNode::render()
 {
     if (Instance->m_iFlags & 4) {
-        ASSERT((reinterpret_cast<int>(&Instance->m_fmTransform) & 0xF) == 0);
-        drawInstance(&Instance->m_fmTransform, 1);
+        drawInstance(alignedMatrix(&Instance->m_fmTransform), 1);
     }
 }
 #endif
@@ -326,15 +332,14 @@ void cAnimObjectNode::drawInstance(const t4Matrix* transform, int flag)
 
 INCLUDE_ASM("object/animobject", getTransform__15cAnimObjectNodeP8t4Matrix);
 #ifdef SKIP_ASM
-// 92.60%: checked against the assembly; the behaviour is the same; registers, the stack layout and the order of the
+// 93.8%: checked against the assembly; the behaviour is the same; registers, the stack layout and the order of the
 // stores building the matrices differ.
 // The node's transform: turned by the bounds' three angles, stood upright and moved to the bounds' centre.
 void cAnimObjectNode::getTransform(t4Matrix* out)
 {
     hasBounds(); // the result goes unused: an assertion
-    float angleZ = Bounds->Rotation.Vector.Z;
     reinterpret_cast<tDrawMatrix*>(out)->identity();
-    out->rotate(t4Vector(0.0f, 0.0f, 1.0f, 0.0f), angleZ);
+    out->rotate(t4Vector(0.0f, 0.0f, 1.0f, 0.0f), Bounds->Rotation.Vector.Z);
     out->rotate(t4Vector(0.0f, 1.0f, 0.0f, 0.0f), Bounds->Rotation.Vector.Y);
     out->rotate(t4Vector(1.0f, 0.0f, 0.0f, 0.0f), Bounds->Rotation.Vector.X);
     t4Matrix upright(1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f);
@@ -396,16 +401,22 @@ void cAnimObjectNode::writeToReplayFrame(cBxReplayFrame* data)
 
 INCLUDE_ASM("object/animobject", makeBounds__15cAnimObjectNode);
 #ifdef SKIP_ASM
-// 57.51%: checked against the assembly; the behaviour is the same; retail copies the vectors member by member and
-// asserts the matrix's alignment three times.
+// Descriptive: the instance's position, built member by member after the alignment assertion.
+static inline t4Vector instancePosition(tInstanceRecord* inst)
+{
+    ASSERT((reinterpret_cast<int>(inst) & 0xF) == 0);
+    return t4Vector(inst->m_fmTransform.Rows[3].Vector.X, inst->m_fmTransform.Rows[3].Vector.Y,
+                    inst->m_fmTransform.Rows[3].Vector.Z, inst->m_fmTransform.Rows[3].Vector.W);
+}
+// 98.7%: checked against the assembly; the behaviour is the same; the first load of m_fvMin comes before the alignment
+// test, two registers are exchanged and the zero rotation is read from the stack directly.
 // Makes the bounds: a cube around the instance that holds it whichever way it is turned.
 void cAnimObjectNode::makeBounds()
 {
     ASSERT(Bounds == 0);
     Bounds = new ("AnimOverlapInfo", 0x40000000) tAnimObjectBounds;
-    ASSERT((reinterpret_cast<int>(&Instance->m_fmTransform) & 0xF) == 0);
-    t4Vector min = t4Vector(Instance->m_fvMin, 1.0f) - Instance->getPosition();
-    t4Vector max = t4Vector(Instance->m_fvMax, 1.0f) - Instance->getPosition();
+    t4Vector min = t4Vector(Instance->m_fvMin, 1.0f) - instancePosition(Instance);
+    t4Vector max = t4Vector(Instance->m_fvMax, 1.0f) - instancePosition(Instance);
     float extent = 1e-10f;
     if (extent < EA::Math::fAbs(min.Vector.X)) {
         extent = EA::Math::fAbs(min.Vector.X);
@@ -428,8 +439,8 @@ void cAnimObjectNode::makeBounds()
     Bounds->Center = t4Vector(0.0f, 0.0f, 0.0f, 1.0f);
     Bounds->Rotation = asVector3(t4Vector(0.0f, 0.0f, 0.0f, 0.0f));
     Bounds->Extent = t4Vector(extent, extent, extent, 0.0f);
-    Bounds->Min = Instance->getPosition() + t4Vector(-extent, -extent, -extent, 0.0f);
-    Bounds->Max = Instance->getPosition() + t4Vector(extent, extent, extent, 0.0f);
+    Bounds->Min = instancePosition(Instance) + t4Vector(-extent, -extent, -extent, 0.0f);
+    Bounds->Max = instancePosition(Instance) + t4Vector(extent, extent, extent, 0.0f);
     Bounds->Box.setOwner(this);
     Bounds->Box.setBounds(&Bounds->Min, &Bounds->Max);
     D_002852F8.getGame()->getBroadPhase()->addBox(&Bounds->Box);
@@ -742,12 +753,10 @@ void cAnimTexFlipNode::update()
 
 INCLUDE_ASM("object/animobject", render__16cAnimTexFlipNode);
 #ifdef SKIP_ASM
-// 72.40%: checked against the assembly; the behaviour is the same; retail has an alignment assertion and another form
-// of the virtual call; agrees with retail when run (500 trials, 100% covered).
 void cAnimTexFlipNode::render()
 {
     if (Instance->m_iFlags & 4) {
-        drawInstance(&Instance->m_fmTransform, 1);
+        drawInstance(alignedMatrix(&Instance->m_fmTransform), 1);
     }
 }
 #endif

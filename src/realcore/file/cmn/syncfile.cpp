@@ -251,12 +251,11 @@ extern "C" int FILESYS_existssync(const char* name, int priority)
 
 INCLUDE_ASM("realcore/file/cmn/syncfile", func_0023A3A8);
 #ifdef SKIP_ASM
-// 90.9%: checked against the assembly; the same logic. Registers, instruction order or layout differ
-// Another operation this build leaves out.
+// Retail passes returnZero three arguments here, four elsewhere.
 extern "C" int func_0023A3A8(int a0, int a1)
 {
     int result = 0;
-    int op = returnZero(a0, a1, 0, 0);
+    int op = reinterpret_cast<int (*)(int, int, int)>(returnZero)(a0, a1, 0);
 
     if (op != 0) {
         FILESYS_waitop(op);

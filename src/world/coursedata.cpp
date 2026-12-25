@@ -609,7 +609,7 @@ void listGroupsNear(cCourseData* obj, const t4Vector* position, int count)
 
 INCLUDE_ASM("world/coursedata", clipGroups);
 #ifdef SKIP_ASM
-// 81.0%: checked against the assembly; the behaviour is the same; registers and the vectors' copies.
+// 83.2%: checked against the assembly; the behaviour is the same; registers and the vectors' copies.
 // Clips the groups in view and their nodes against the view.
 extern "C" void clipGroups(cCourseData* table)
 {
@@ -621,8 +621,7 @@ extern "C" void clipGroups(cCourseData* table)
         }
         tGroupHeader* header = group->Header;
         t4Vector min = t4Vector(header->BBoxMin, 1.0f);
-        t4Vector max = t4Vector(header->BBoxMax, 1.0f);
-        if (D_002913B0.ClipBoxToView(min, max) == 1) {
+        if (D_002913B0.ClipBoxToView(min, (t4Vector(header->BBoxMax, 1.0f))) == 1) {
             group->InView = 0;
             i++;
             continue;
@@ -805,13 +804,11 @@ tSphereTreeList* cCourseData::getSphereTreeInfo(tInstanceId id)
 
 INCLUDE_ASM("world/coursedata", func_00223748);
 #ifdef SKIP_ASM
-// 96.7%: checked against the assembly; the behaviour is the same; the result is always 0 (only the look-up is left
-// of the function).
 extern "C" int func_00223748(cCourseData* table, tInstanceId id)
 {
     tPS2TGroup* group = table->getSection(id.Section);
     int result = 0;
-    if (group) {
+    if (!group) {
         result = 0;
     }
     ASSERT(table);

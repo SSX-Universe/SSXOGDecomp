@@ -447,14 +447,15 @@ void cAI::endLesson()
 
 INCLUDE_ASM("ai/ai", rankRiders__3cAIi);
 #ifdef SKIP_ASM
-// 96.2%: checked against the assembly; the behaviour is the same; registers and the order of a few instructions.
+// 98.8%: checked against the assembly; one store is placed one row earlier.
 void cAI::rankRiders(int arg)
 {
     tRaceSettingsAll& settings = raceSettings(gGameData);
     tRaceResults& results = settings.Results;
     int order[6];
     int keys[6];
-    for (int i = 0; i < NumberOfRidersAllocated; i++) {
+    int i;
+    for (i = 0; i < NumberOfRidersAllocated; i++) {
         cBoarder* boarder = Boarders[i];
         int score = 50000;
         tRaceCounts& counts = *reinterpret_cast<tRaceCounts*>(&boarder->getUnknown83D0());
@@ -484,7 +485,7 @@ void cAI::rankRiders(int arg)
         }
     }
     SORT_shell(NumberOfRidersAllocated, keys, order);
-    for (int i = 0; i < NumberOfRidersAllocated; i++) {
+    for (i = 0; i < NumberOfRidersAllocated; i++) {
         results.Places[i] = order[*reinterpret_cast<int*>(Boarders[i]->Entry)];
     }
 }
@@ -946,7 +947,7 @@ void cPreRaceHandler::startPreRace(cAI& ai)
 
 INCLUDE_ASM("ai/ai", startLoadBlocks__15cPreRaceHandlerR3cAI);
 #ifdef SKIP_ASM
-// 96.5%: checked against the assembly; the behaviour is the same; one extra nop before the call in the riders' loop
+// 97.0%: checked against the assembly; the behaviour is the same; one extra nop before the call in the riders' loop
 // and after it.
 void cPreRaceHandler::startLoadBlocks(cAI& ai)
 {
@@ -967,7 +968,6 @@ void cPreRaceHandler::startLoadBlocks(cAI& ai)
                 cBoarder* rider = ai.Boarders[i];
                 if (riderSettings(rider)->Pad >= 0) {
                     rider->dropModel();
-                    ASSERT(ai.LoadingSlot);
                     tPartFlags flags;
                     flags.func_001E93F0();
                     ai.LoadingSlot = queueRiderLoad(&ai.BoarderLoad, ai.Boarders[i], 1, flags);

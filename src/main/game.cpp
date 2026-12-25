@@ -349,17 +349,17 @@ struct tUnknownNewReplay {
 
 INCLUDE_ASM("main/game", Init__5cGame);
 #ifdef SKIP_ASM
-// 92.2%: differing rows checked against the assembly; saved registers, the order of the first stores and of two
+// 92.9%: differing rows checked against the assembly; saved registers, the order of the first stores and of two
 // stores that put 1 in the draw state, and the upper-casing loop's copies; retail forms the pad options' address
 // before the first call and names this unit's vtables by address.
 // Loads a race: makes the game's managers, its views, its fonts and overlays (SSX Tricky's Init).
 void cGame::Init()
 {
-    tUnknownPadOptions* options = reinterpret_cast<tUnknownPadOptions*>(reinterpret_cast<char*>(&gGameData) + 0x714);
+#define PAD_OPTIONS reinterpret_cast<tUnknownPadOptions*>(reinterpret_cast<char*>(&gGameData) + 0x714)
     gPatchTessellator.uploadVu0GameProgram();
     D_00295E90.ModuleInitTextures(0);
-    gPadCache.GetPad(0)->setMotorsOn(options->Rumble[0] != 0);
-    gPadCache.GetPad(1)->setMotorsOn(options->Rumble[1] != 0);
+    gPadCache.GetPad(0)->setMotorsOn(PAD_OPTIONS->Rumble[0] != 0);
+    gPadCache.GetPad(1)->setMotorsOn(PAD_OPTIONS->Rumble[1] != 0);
     LeaderView = 0;
     AIPaused = 0;
     DynamicLOD = false;

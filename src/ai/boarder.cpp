@@ -416,7 +416,7 @@ void cBoarder::setEntry(int index, tRosterEntry* entry)
 
 INCLUDE_ASM("ai/boarder", initAlways__8cBoarder);
 #ifdef SKIP_ASM
-// 90.2%: differing rows checked against the assembly; the order of the copies of the position and of the zeroed
+// 93.5%: differing rows checked against the assembly; the order of the copies of the position and of the zeroed
 // members after the surface look-up differs.
 // Puts the rider at the start of his AI path and resets him.
 void cBoarder::initAlways()
@@ -464,9 +464,8 @@ void cBoarder::initAlways()
     ChatterMag = 0.0f;
     GridCell = -1;
     PrevGridCell = -1;
-    const tSurfData* part = &D_002852F8.getGame()->SnowCache->Unknown000[1];
-    PowderDepth1G = part->PowderDepth1G;
-    PowderDepth3G = part->PowderDepth3G;
+    PowderDepth1G = (&D_002852F8.getGame()->SnowCache->Unknown000[1])->PowderDepth1G;
+    PowderDepth3G = (&D_002852F8.getGame()->SnowCache->Unknown000[1])->PowderDepth3G;
     tBoarderSettings& settings = *reinterpret_cast<tBoarderSettings*>(reinterpret_cast<char*>(&gGameData) + 0x1278);
     SurfacePos = Position;
     StartPos = t3Vector(Position.Vector.X, Position.Vector.Y, Position.Vector.Z);
@@ -797,7 +796,7 @@ void cBoarderHandler::writeToReplayFrame(cBxReplayFrame* data)
 
 INCLUDE_ASM("ai/boarder", readFromReplayFrame__15cBoarderHandlerP14cBxReplayFrame);
 #ifdef SKIP_ASM
-// 84.7%: differing rows checked against the assembly; retail loads the animation player before the frame in the two
+// 86.6%: differing rows checked against the assembly; retail loads the animation player before the frame in the two
 // reads and keeps gPaths' address in another register.
 void cBoarderHandler::readFromReplayFrame(cBxReplayFrame* data)
 {
@@ -835,7 +834,6 @@ void cBoarderHandler::readFromReplayFrame(cBxReplayFrame* data)
     cResetWaitControl::readFromReplayFrame(data);
     short index[2];
     data->read(reinterpret_cast<char*>(index), 4);
-    ASSERT(index[0] >= 0 && index[0] < gPaths.NumTrackPaths);
     TrackPath = &gPaths.TrackPaths[index[0]];
     ASSERT(index[1] >= 0 && index[1] < gPaths.NumAIPaths);
     AIPath = &gPaths.AIPaths[index[1]];

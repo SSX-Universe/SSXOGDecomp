@@ -41,7 +41,7 @@ extern char D_0027B810[];
 
 INCLUDE_ASM("_Unknown/tu_001E8018", drawCourseModels__FP11cCourseData);
 #ifdef SKIP_ASM
-// 82.06%: checked against the assembly; the behaviour is the same; registers, the stack layout and induction
+// 90.0%: checked against the assembly; the behaviour is the same; registers, the stack layout and induction
 // variables differ.
 // Draws the models in the nodes in view, each with its meshes' own transforms where the model has a time.
 void drawCourseModels(cCourseData* course)
@@ -80,7 +80,7 @@ void drawCourseModels(cCourseData* course)
                     ASSERT(model->NumMeshes <= 64);
                     tStackMatrix matrices[64];
                     int frame = 0;
-                    for (int k = 0; k < model->NumMeshes; k++) {
+                    for (short k = 0; k < model->NumMeshes; k++) {
                         if (model->Meshes[k]->Unknown1C) {
                             tMdrMeshData* data = getMeshData(reinterpret_cast<tMdrModelFile*>(model), frame++);
                             static_cast<tDrawMatrix&>(matrices[k]) = *reinterpret_cast<tDrawMatrix*>(data);
@@ -124,7 +124,7 @@ void drawRecordInstance(cCourseData* course, tInstanceRecord* record, const t4Ma
 
 INCLUDE_ASM("_Unknown/tu_001E8018", func_001E84F8__FP11cCourseData);
 #ifdef SKIP_ASM
-// 76.50%: checked against the assembly; the behaviour is the same; registers and the induction variables of the loop
+// 79.0%: checked against the assembly; the behaviour is the same; registers and the induction variables of the loop
 // differ.
 // Queues the lights of the nodes in view that are on the screen, then has the queue drawn.
 void func_001E84F8(cCourseData* course)
@@ -143,7 +143,7 @@ void func_001E84F8(cCourseData* course)
         if (!group->InView) {
             continue;
         }
-        for (int n = 0; n < course->getNumNodes(); n++) {
+        for (short n = 0; n < course->getNumNodes(); n++) {
             tPS2INode* node = &group->Nodes[n];
             int count = node->Unknown06;
             if (!count || !(group->NodesInView & (1 << n))) {

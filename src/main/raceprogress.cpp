@@ -371,7 +371,7 @@ int cWorldCircuit::nextRace()
 
 INCLUDE_ASM("main/raceprogress", recordRaceRewards);
 #ifdef SKIP_ASM
-// 75.01%: checked against the assembly; the behaviour is the same; registers, the news entries' addressing and the
+// 77.7%: checked against the assembly; the behaviour is the same; registers, the news entries' addressing and the
 // venue's outfit byte
 // Records what the race or heat just won: news entries for the trick goals, the next venue, the outfits, boards and
 // levels that the money reaches, and the mode's unlocks.
@@ -385,21 +385,20 @@ extern "C" void recordRaceRewards(cWorldCircuit* self, int before, int after, in
     for (player = 0; player < 4; player++) {
         if (gGameData.hasCareer(player)) {
             tRiderCareer* career = gGameData.getProgress(player);
-            tRiderDoneSet* done = reinterpret_cast<tRiderDoneSet*>(&career->Unknown18);
             int count = 0;
-            if (func_00154B78(done, 0)) {
+            if (func_00154B78(reinterpret_cast<tRiderDoneSet*>(&career->Unknown18), 0)) {
                 if (!(career->OpenOutfits & 4)) {
                     addNews(player, 5, 2);
                 }
                 count = 1;
             }
-            if (func_00154B78(done, 1)) {
+            if (func_00154B78(reinterpret_cast<tRiderDoneSet*>(&career->Unknown18), 1)) {
                 if (!(career->OpenOutfits & 8)) {
                     addNews(player, 5, 3);
                 }
                 count++;
             }
-            if (func_00154B78(done, 2)) {
+            if (func_00154B78(reinterpret_cast<tRiderDoneSet*>(&career->Unknown18), 2)) {
                 count++;
                 if (count == 3 && !career->Unknown2C) {
                     addNews(player, 9, gGameData.getRiderId(player));
@@ -414,21 +413,20 @@ extern "C" void recordRaceRewards(cWorldCircuit* self, int before, int after, in
     for (player = 0; player < 4; player++) {
         if (gGameData.hasCareer(player)) {
             tRiderCareer* career = gGameData.getProgress(player);
-            tRiderDoneSet* done = reinterpret_cast<tRiderDoneSet*>(&career->Unknown18);
             int count = 0;
-            if (func_00154B78(done, 0)) {
+            if (func_00154B78(reinterpret_cast<tRiderDoneSet*>(&career->Unknown18), 0)) {
                 if (!(career->OpenOutfits & 4)) {
                     career->OpenOutfits |= 4;
                 }
                 count = 1;
             }
-            if (func_00154B78(done, 1)) {
+            if (func_00154B78(reinterpret_cast<tRiderDoneSet*>(&career->Unknown18), 1)) {
                 if (!(career->OpenOutfits & 8)) {
                     career->OpenOutfits |= 8;
                 }
                 count++;
             }
-            if (func_00154B78(done, 2)) {
+            if (func_00154B78(reinterpret_cast<tRiderDoneSet*>(&career->Unknown18), 2)) {
                 count++;
                 if (count == 3) {
                     career->Unknown2C = 1;
@@ -608,12 +606,18 @@ int setupRace(cWorldCircuit* self)
 
 INCLUDE_ASM("main/raceprogress", getHeatKeyRow__FP13cWorldCircuitUi);
 #ifdef SKIP_ASM
-// 76.2%: checked against the assembly; the behaviour is the same; the last choice is laid out with another branch
+// 98.3%: the subtracted heat and its copy are in each other's registers
 unsigned int getHeatKeyRow(cWorldCircuit* self, unsigned int heat)
 {
     ASSERT(heat >= 0x18);
     heat -= 0x18;
-    unsigned int result = heat >= 4 ? heat > 5 ? heat - 6 : heat - 4 : heat;
+    unsigned int result = heat;
+    if (heat >= 4) {
+        result -= 6;
+        if (heat <= 5) {
+            result = heat - 4;
+        }
+    }
     return result;
 }
 #endif
@@ -648,21 +652,20 @@ void onNextShowoff(cWorldCircuit* self)
 
 INCLUDE_ASM("main/raceprogress", advanceHeatKeys__FP13cWorldCircuit);
 #ifdef SKIP_ASM
-// 78.25%: checked against the assembly; the behaviour is the same; register use in the loop over the places and the
-// swap
 // Puts the heat's finishing order into its keys and sorts them for the next one; returns 0 after the last heat.
 int advanceHeatKeys(cWorldCircuit* self)
 {
     ASSERT(self->Race->Mode == 4);
+    ASSERT(static_cast<unsigned int>(self->Heat) >= 0x18);
     int heat = self->Heat;
-    ASSERT(static_cast<unsigned int>(heat) >= 0x18);
-    ASSERT(self->Race->NumPlayers == 6);
     int result = 1;
+    ASSERT(self->Race->NumPlayers == 6);
     int row = getHeatKeyRow(self, heat);
     heat -= 0x18;
     for (int i = 0; i < 6; i++) {
-        gHeatResultKeys[row][self->Results->Places[i]].Unknown4 = i;
-        if (gHeatResultKeys[row][self->Results->Places[i]].Unknown0 < 0) {
+        int place = row * 6 + self->Results->Places[i];
+        gHeatResultKeys[0][place].Unknown4 = i;
+        if (gHeatResultKeys[0][place].Unknown0 < 0) {
             if (i == 0) {
                 self->Unknown18 = 0.83299613f;
             } else if (i == 1) {
@@ -674,19 +677,18 @@ int advanceHeatKeys(cWorldCircuit* self)
             }
         }
     }
-    int (*compare)(const void*, const void*) = reinterpret_cast<int (*)(const void*, const void*)>(compareHeatKeys);
     if (heat == 3) {
-        func_0025A770(gHeatResultKeys, 12, sizeof(tUnknownKey), compare);
-        func_0025A770(&gHeatResultKeys[2][0], 12, sizeof(tUnknownKey), compare);
+        func_0025A770(gHeatResultKeys, 12, sizeof(tUnknownKey), reinterpret_cast<int (*)(const void*, const void*)>(compareHeatKeys));
+        func_0025A770(&gHeatResultKeys[2][0], 12, sizeof(tUnknownKey), reinterpret_cast<int (*)(const void*, const void*)>(compareHeatKeys));
         for (int j = 0; j < 6; j++) {
             tUnknownKey key = gHeatResultKeys[1][j];
             gHeatResultKeys[1][j] = gHeatResultKeys[2][j];
             gHeatResultKeys[2][j] = key;
         }
     } else if (heat == 5) {
-        func_0025A770(gHeatResultKeys, 12, sizeof(tUnknownKey), compare);
+        func_0025A770(gHeatResultKeys, 12, sizeof(tUnknownKey), reinterpret_cast<int (*)(const void*, const void*)>(compareHeatKeys));
     } else if (heat == 6) {
-        func_0025A770(gHeatResultKeys, 6, sizeof(tUnknownKey), compare);
+        func_0025A770(gHeatResultKeys, 6, sizeof(tUnknownKey), reinterpret_cast<int (*)(const void*, const void*)>(compareHeatKeys));
         result = 0;
     }
     return result;

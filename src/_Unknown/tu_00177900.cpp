@@ -185,11 +185,9 @@ cFE3DStartScreen::~cFE3DStartScreen()
 
 INCLUDE_ASM("_Unknown/tu_00177900", addScreenEntries__16cFE3DStartScreen);
 #ifdef SKIP_ASM
-// 95.45%: checked against the assembly; the behaviour is the same; registers and order (retail also passes 1 to
-// addCommonObjects, which ignores it)
 void cFE3DStartScreen::addScreenEntries()
 {
-    addCommonObjects();
+    addCommonObjects(1);
     hideObject(0x35A);
     hideObject(0x35B);
     hideObject(0x358);

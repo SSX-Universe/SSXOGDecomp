@@ -693,7 +693,7 @@ void cFE3DToggleWidget::input(int buttons)
 
 INCLUDE_ASM("_Unknown/tu_001720C0", draw__17cFE3DToggleWidgetP5cFontiif);
 #ifdef SKIP_ASM
-// 76.50%: checked against the assembly; the behaviour is the same; retail keeps 1.0 and 0.8 in saved registers, and
+// 81.6%: checked against the assembly; the behaviour is the same; retail keeps 1.0 and 0.8 in saved registers, and
 // the registers that follow from that
 void cFE3DToggleWidget::draw(cFont* font, int x, int y, float scale)
 {
@@ -702,9 +702,9 @@ void cFE3DToggleWidget::draw(cFont* font, int x, int y, float scale)
         char left[] = "<";
         char right[] = ">";
         float one = 1.0f;
-        int leftWidth = static_cast<int>(font->textExtent(left, 0, one) * 0.8f);
+        int leftWidth = EA::Math::floatToInt(font->textExtent(left, 0, one) * 0.8f);
         const char* shown = *Unknown2C ? OnLabel : OffLabel;
-        int width = static_cast<int>(font->textExtent(shown, 0, one) * 0.8f);
+        int width = EA::Math::floatToInt(font->textExtent(shown, 0, one) * 0.8f);
         int textX = x + leftWidth;
         if (*Unknown2C) {
             drawText(font, scale, textX, y, OnLabel, 0);

@@ -503,7 +503,7 @@ bool cComputer::checkForSpeedZone(float* angle, int* passed)
 
 INCLUDE_ASM("ai/computer", checkForPunching__9cComputerPi);
 #ifdef SKIP_ASM
-// 80.0%: checked against the assembly; the behaviour is the same; retail reads the game through
+// 95.6%: checked against the assembly; the behaviour is the same; retail reads the game through
 // %lo(D_002852F8+0x6EC), indexes the rider afresh in the loop (ours steps a pointer and tests the loop twice) and
 // uses other float registers.
 // Looks for a rider beside this one to hit: returns whether there is one, and which side it is on.
@@ -531,8 +531,7 @@ bool cComputer::checkForPunching(int* side)
             return false;
         }
     }
-    cGame* game = D_002852F8.getGame();
-    for (int i = 0; i < game->AI->NumberOfRidersAllocated; i++) {
+    for (int i = 0; i < D_002852F8.getGame()->AI->NumberOfRidersAllocated; i++) {
         if (i != AIIndex && Slots[i].XYDist < 200.0f) {
             float across = minradian(Heading - Slots[i].Theta);
             if (0.523598790f < EA::Math::fAbs(across) && EA::Math::fAbs(across) < 2.61799383f) {

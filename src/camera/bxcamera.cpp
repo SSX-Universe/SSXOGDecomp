@@ -1084,10 +1084,11 @@ void cBxCamera::startScene(tCamDirectorCue* cue)
                 break;
             }
             if (rider != -1) {
-                cBoarder* boarder = D_002852F8.getGame()->getRider(rider);
                 const char* suffix = 0;
-                switch (*reinterpret_cast<int*>(*reinterpret_cast<char**>(reinterpret_cast<char*>(boarder) + 0x394)
-                                                + 0x40)) {
+                switch (*reinterpret_cast<int*>(
+                            *reinterpret_cast<char**>(
+                                    reinterpret_cast<char*>(D_002852F8.getGame()->getRider(rider)) + 0x394) +
+                            0x40)) {
                 case 3:
                 case 11:
                     suffix = "mac";
