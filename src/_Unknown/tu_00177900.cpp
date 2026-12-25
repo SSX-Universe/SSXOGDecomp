@@ -1039,11 +1039,11 @@ void cFE3DTrackSelectScreen::func_00170AA0()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", __16cFE3DPopup1799E0P11tFE3DModuleP11cFE3DScreen);
+INCLUDE_ASM("_Unknown/tu_00177900", __16cFE3DPopup17E728P11tFE3DModuleP11cFE3DScreen);
 #ifdef SKIP_ASM
 // 85.2%: checked against the assembly; the order of the inlined constructors' stores and their registers
 // The rider's details: four lines of a label and a text.
-cFE3DPopup1799E0::cFE3DPopup1799E0(tFE3DModule* module, cFE3DScreen* screen)
+cFE3DPopup17E728::cFE3DPopup17E728(tFE3DModule* module, cFE3DScreen* screen)
     : cFE3DPopup(screen, reinterpret_cast<int>(D_002C4A28)), Unknown44(module), Unknown48("NAME:", D_002C4A28),
       Unknown80("RANKING:", D_002C4A28), UnknownB8("BLOODTYPE:", D_002C4A28), UnknownF0("RIDING STYLE:", D_002C4A28)
 {
@@ -1057,11 +1057,11 @@ cFE3DPopup1799E0::cFE3DPopup1799E0(tFE3DModule* module, cFE3DScreen* screen)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", func_00179C30__16cFE3DPopup1799E0);
+INCLUDE_ASM("_Unknown/tu_00177900", func_00179C30__16cFE3DPopup17E728);
 #ifdef SKIP_ASM
 // 67.1%: checked against the assembly; code layout and register choice
 // Fills the rider's details for the module's player.
-void cFE3DPopup1799E0::func_00179C30()
+void cFE3DPopup17E728::func_00179C30()
 {
     int player = Unknown44->Unknown46C;
     Unknown48.Unknown30 = D_00283C60[gGameData.func_00154C60(player)];
@@ -2298,7 +2298,7 @@ void cFE3DCharCustScreen::func_0017D480()
         func_0017C2A8(this);
         break;
     case 0x175: {
-        cFE3DPopup* popup = new ("CharCust", 0x80000010) cFE3DPopup1799E0(UnknownB3C, this);
+        cFE3DPopup* popup = new ("CharCust", 0x80000010) cFE3DPopup17E728(UnknownB3C, this);
         placePopup(popup, 0x32, -0x32);
         UnknownBC8 = popup;
         func_0017C248(this);

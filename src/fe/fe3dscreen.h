@@ -1119,26 +1119,16 @@ public:
 //@methods cFE3DPopup17A710
 };
 // The rider's details and the other popup of the character screen (named after their constructors).
-class cFE3DPopup1799E0 : public cFE3DPopup {
+class cFE3DPopup17E728 : public cFE3DPopup {
 public:
     /* 0x44 */ struct tFE3DModule* Unknown44;
     /* 0x48 */ cFE3DTextWidget Unknown48;
     /* 0x80 */ cFE3DTextWidget Unknown80;
     /* 0xB8 */ cFE3DTextWidget UnknownB8;
     /* 0xF0 */ cFE3DTextWidget UnknownF0;
-    cFE3DPopup1799E0(struct tFE3DModule* module, class cFE3DScreen* screen);
-    virtual ~cFE3DPopup1799E0();
-    void func_00179C30();
-//@methods cFE3DPopup1799E0
-};
-class cFE3DPopup17E728 : public cFE3DPopup {
-public:
-    /* 0x44 */ int Unknown44;
-    /* 0x48 */ cFE3DTextWidget Unknown48;
-    /* 0x80 */ cFE3DTextWidget Unknown80;
-    /* 0xB8 */ cFE3DTextWidget UnknownB8;
-    /* 0xF0 */ cFE3DTextWidget UnknownF0;
+    cFE3DPopup17E728(struct tFE3DModule* module, class cFE3DScreen* screen);
     virtual ~cFE3DPopup17E728();
+    void func_00179C30();
 //@methods cFE3DPopup17E728
 };
 class cFE3DPopup17E6A8 : public cFE3DPopup {
