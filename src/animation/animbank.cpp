@@ -301,6 +301,15 @@ void* cUnknown149218::getItem(int index)
 
 INCLUDE_ASM("animation/animbank", reset__14cUnknown149218Pv);
 #ifdef SKIP_ASM
+// A clip object of the other pool: only its second virtual is used (vtable pointer at 0x1D0). Declared here, not
+// in the header, so that this file emits no table for it.
+class cUnknownClipObject {
+public:
+    char Unknown000[0x1D0];
+    virtual void func_00();
+    virtual void func_01();
+};
+
 void cUnknown149218::reset(void* item)
 {
     static_cast<cUnknownClipObject*>(item)->func_01();

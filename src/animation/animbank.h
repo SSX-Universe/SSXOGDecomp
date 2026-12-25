@@ -245,14 +245,6 @@ public:
     /* 0xBC */ char* UnknownBC;
 };
 
-// A clip object of the other pool: only its second virtual is used (vtable pointer at 0x1D0).
-class cUnknownClipObject {
-public:
-    char Unknown000[0x1D0];
-    virtual void func_00();
-    virtual void func_01();
-};
-
 // A stack of 150 free objects (vtable pointer at 0x8; the objects themselves at 0xC, in the derived classes).
 class cUnknownPool {
 public:
