@@ -239,8 +239,8 @@ public:
     tGameView* func_00181D40(int index) { return &Views[index]; }
     void func_00181D60();
     // ai/ai's copies (inline in the original).
-    void func_001036F0(); // back to the views the race uses
-    void func_00103700(); // one view
+    void restoreViews(); // back to the views the race uses
+    void useOneView(); // one view
     int func_00181D70();
     int func_00181D78();
     cFont* func_00181D80();

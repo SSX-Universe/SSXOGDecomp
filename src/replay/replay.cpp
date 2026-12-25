@@ -518,7 +518,7 @@ void cReplay::stepFrame(int restart)
         restoreFrame(PlaybackFrame);
         D_002852F8.getGame()->OverlayMan->func_001A32C8(7, -1);
         D_002852F8.getGame()->OverlayMan->func_001A32C8(4, -1);
-        D_002852F8.getGame()->AI->func_00101488();
+        D_002852F8.getGame()->AI->resetAllEffects();
         if (AutoReplay && Playlist) {
             int player = AutoPlaylist.getCurrent()->Unknown10;
             ASSERT(static_cast<unsigned int>(player) < 4);

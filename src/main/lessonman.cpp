@@ -989,7 +989,7 @@ INCLUDE_ASM("main/lessonman", OnGainState__19cLessonIntroHandlerR10cLessonMan);
 void cLessonIntroHandler::OnGainState(cLessonMan& man)
 {
     cBxCamera* camera = D_002852F8.getGame()->Views[0].Camera;
-    camera->func_0015DA00(D_002AA108);
+    camera->startScript(D_002AA108);
     man.func_0012FE30();
     int clip;
     switch (characterOf(man.Rider)) {
@@ -1136,7 +1136,7 @@ void cLessonEndHandler::OnGainState(cLessonMan& man)
     D_002852F8.getGame()->OverlayMan->showOverlay(0xA, -1);
     D_002852F8.getGame()->OverlayMan->func_001A32C8(0xE, -1);
     cBxCamera* camera = D_002852F8.getGame()->Views[0].Camera;
-    camera->func_0015DA00(D_002C4138);
+    camera->startScript(D_002C4138);
     D_002852F8.getGame()->AI->endLesson();
     tLessonPlayerView* player = humanPlayer();
     player->Input->Pad->Key = 0;
@@ -1201,7 +1201,7 @@ INCLUDE_ASM("main/lessonman", OnUpdate__18cLoadLessonHandlerR3cAI);
 #ifdef SKIP_ASM
 void cLoadLessonHandler::OnUpdate(cAI& ai)
 {
-    ai.func_001014F0(0);
+    ai.updateModelLoad(0);
     if (ai.IsLoading == 0) {
         D_002852F8.getGame()->LessonMan->resetPlayer();
         D_002852F8.getGame()->LessonMan->setNextState(2);

@@ -2335,7 +2335,7 @@ void cBoarderHandler::renderEffects()
     if (D_002852F8.getGame()->NumViews >= 2 && D_002852F8.getGame()->AI->NumberOfPlayersAllocated >= 2 &&
         getUnknown41C(this) == 1) {
         cGame* game = D_002852F8.getGame();
-        if (game->parseButtons()->Camera->func_0015BD28() != static_cast<cBoarder*>(this)) {
+        if (game->parseButtons()->Camera->getRider() != static_cast<cBoarder*>(this)) {
             Indicator->render();
         }
     }

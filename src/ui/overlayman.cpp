@@ -1121,7 +1121,7 @@ int cScreenOverlay::getPressed(int pad)
 {
     if (pad < 0) {
         for (int i = 0; i < gPadCache.NumPads; i++) {
-            if (D_002852F8.getGame()->AI->func_00100528(i) && gPadCache.getKey(i)) {
+            if (D_002852F8.getGame()->AI->isPadInUse(i) && gPadCache.getKey(i)) {
                 pad = i;
                 break;
             }
@@ -1153,7 +1153,7 @@ int cScreenOverlay::func_001A95B0(int pad)
         int i = 0;
         if (gPadCache.NumPads > 0) {
             do {
-                if (D_002852F8.getGame()->AI->func_00100528(i)) {
+                if (D_002852F8.getGame()->AI->isPadInUse(i)) {
                     buttons = reinterpret_cast<tOverlayPadView*>(gPadCache.GetPad(i))->Buttons;
                     if (buttons != 0) {
                         pad = i;
@@ -3562,16 +3562,16 @@ void cRaceResultsOverlay::updateOverlay()
         playConfirmSound();
         switch (cResultsOverlay::Prompts[cResultsOverlay::Selected].Type) {
         case 0:
-            D_002852F8.getGame()->AI->func_001028C8();
+            D_002852F8.getGame()->AI->endRaceGoOn();
             break;
         case 1:
-            D_002852F8.getGame()->AI->func_001028F8();
+            D_002852F8.getGame()->AI->endWatchReplay();
             break;
         case 2:
-            D_002852F8.getGame()->AI->func_001028D8();
+            D_002852F8.getGame()->AI->endRestartSameRace();
             break;
         case 5:
-            D_002852F8.getGame()->AI->func_001028E8();
+            D_002852F8.getGame()->AI->endRestart();
             break;
         case 3:
             if (gGameData.takeSoundOptions()) {

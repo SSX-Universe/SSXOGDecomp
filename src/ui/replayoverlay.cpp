@@ -1381,7 +1381,7 @@ void cReplayOverlay::onShow(int arg)
     Unknown28 = 0x12FB88;
     writeSetFileType(0);
     Port = reinterpret_cast<int>(
-        reinterpret_cast<cBxCamera**>(D_002852F8.getGame())[0xA0 / 4]->func_0015BD28());
+        reinterpret_cast<cBxCamera**>(D_002852F8.getGame())[0xA0 / 4]->getRider());
     D_002913B0.Unknown298 = 2;
 }
 #endif
@@ -1393,7 +1393,7 @@ void cReplayOverlay::onHide(int arg)
     ASSERT(Port);
     ManagerLoseState();
     if (!reinterpret_cast<int*>(D_002852F8.getGame()->Replay)[0x48 / 4]) {
-        D_002852F8.getGame()->func_001036F0();
+        D_002852F8.getGame()->restoreViews();
     }
     func_0015BBE0(reinterpret_cast<cBxCamera**>(D_002852F8.getGame())[0xA0 / 4], reinterpret_cast<cBoarder*>(Port));
     D_00291648[0] = 1;
@@ -1437,9 +1437,9 @@ void cReplayOverlay::func_001E5608(int state)
             D_002852F8.getGame()->Replay->startReplay((int)gMenuSystem.getActivePad(), 0);
         }
         func_0015BBE0(reinterpret_cast<cBxCamera**>(D_002852F8.getGame())[0xA0 / 4],
-                      replayViewCamera(D_002852F8.getGame(), Player)->func_0015BD28());
+                      replayViewCamera(D_002852F8.getGame(), Player)->getRider());
         if (!D_002852F8.getGame()->Replay->EndReplay) {
-            D_002852F8.getGame()->func_00103700();
+            D_002852F8.getGame()->useOneView();
         }
         D_002852F8.getGame()->OverlayMan->showOverlay(5, -1);
         gpBXAudio->STREAM_Purge(2);

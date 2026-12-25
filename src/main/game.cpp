@@ -408,7 +408,7 @@ void cGame::Init()
     ClearColour = tRGB(CourseConf->Unknown48[0] / 255.0f, CourseConf->Unknown48[1] / 255.0f,
                      CourseConf->Unknown48[2] / 255.0f);
     initWorld(AIWorld);
-    AI->func_00100130();
+    AI->init();
     SideBySide = 0;
     createViews();
     if (Replay) {
@@ -848,7 +848,7 @@ void cGame::func_00189640()
     D_002852F8.func_001839D0(0);
     func_001890D0();
     for (int i = 0; i < UsualNumViews; i++) {
-        func_00181D40(i)->Camera->func_0015B980();
+        func_00181D40(i)->Camera->reset();
     }
     stopScript(func_00181D40(0)->Camera);
     func_0015C980();
@@ -872,7 +872,7 @@ void cGame::func_00189730()
     D_002852F8.func_001839D0(0);
     func_001890D0();
     for (int i = 0; i < UsualNumViews; i++) {
-        func_00181D40(i)->Camera->func_0015B980();
+        func_00181D40(i)->Camera->reset();
     }
     stopScript(func_00181D40(0)->Camera);
     func_0015C980();
@@ -882,7 +882,7 @@ void cGame::func_00189730()
     if (LessonMan) {
         LessonMan->reset();
     }
-    AI->func_00100BB8();
+    AI->restartRiders();
     restartWorld(AIWorld);
     gpBXAudio->RestartEvent();
     D_002852F8.func_001839D0(1);
@@ -894,7 +894,7 @@ INCLUDE_ASM("main/game", func_00189820__5cGame);
 void cGame::func_00189820()
 {
     DebugMenu->func_0018CF28();
-    AI->func_001006F0(1, 0);
+    AI->resetRace(1, 0);
     resetWorld(AIWorld);
     if (Replay) {
         gGameData.loadReplayFile();
@@ -1015,7 +1015,7 @@ void cGame::func_00189C70()
             }
         }
         int pad = 0;
-        if (found || (gPadCache.func_00182690(&pad) == 0xD && AI->func_00100528(pad))) {
+        if (found || (gPadCache.func_00182690(&pad) == 0xD && AI->isPadInUse(pad))) {
             if (D_002852F8.getGame()->OverlayMan->getReplayOverlay()->Flags) {
                 D_002852F8.getGame()->OverlayMan->getReplayOverlay()->func_001E5998(pad);
             } else {
