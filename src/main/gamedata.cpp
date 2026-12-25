@@ -1634,7 +1634,7 @@ void cGameData::setSpecialBoard(int player, int value)
 
 INCLUDE_ASM("main/gamedata", endRace__9cGameData);
 #ifdef SKIP_ASM
-// 88.9%: checked against the assembly; the behaviour is the same; registers and the frame; 8 bytes longer
+// 89.6%: checked against the assembly; the behaviour is the same; registers and the frame; 8 bytes longer
 // The new best-list entries of the race just run, noted for the overlay.
 struct tNewRecord {
     /* 0x0 */ int Index; // the rider, -1 when unused
@@ -1647,8 +1647,9 @@ extern tNewRecord gNewRecords[5];
 // 82.9%: registers and the frame; 8 bytes longer
 void cGameData::endRace()
 {
+    int i;
     if (getMode() == 3 || getMode() == 5) {
-        for (int i = 0; i < Roster.NumPlayers; i++) {
+        for (i = 0; i < Roster.NumPlayers; i++) {
             if (Roster.Players[i].Rider >= 0) {
                 if (*reinterpret_cast<int*>(reinterpret_cast<char*>(D_002852F8.getGame()->getRider(i)) + 0x348) <= 0) {
                     clearNew(Roster.Players[i].Rider);
@@ -1675,7 +1676,7 @@ void cGameData::endRace()
     switch (mode) {
     case 3:
     case 5:
-        for (int i = 0; i < Roster.NumPlayers; i++) {
+        for (i = 0; i < Roster.NumPlayers; i++) {
             int place = Heat.Places[i];
             tRacePlayer* player = &Roster.Players[place];
             if (player->Rider >= 0) {
@@ -1698,7 +1699,7 @@ void cGameData::endRace()
         break;
     case 2:
     case 4:
-        for (int i = 0; i < Roster.NumPlayers; i++) {
+        for (i = 0; i < Roster.NumPlayers; i++) {
             int place = Heat.Places[i];
             tRacePlayer* player = &Roster.Players[place];
             if (player->Rider >= 0) {

@@ -4386,7 +4386,7 @@ void cHiScoreRecordOverlay::updateOverlay()
 
 INCLUDE_ASM("ui/overlayman", showNextRecordTable__21cHiScoreRecordOverlay);
 #ifdef SKIP_ASM
-// 78.8%: 12 bytes shorter; the loop's addresses are kept in other registers (checked against the assembly)
+// 79.7%: 20 bytes shorter; the addresses of the loop are kept in other registers
 // Shows the next table with a record to name: stores the name typed for the one before, then fills the five rows.
 // Gives 0 when there are no more.
 extern "C" char* libc__strcpy_newlib_(char* dest, const char* source);
@@ -4399,7 +4399,7 @@ int cHiScoreRecordOverlay::showNextRecordTable()
         char* name = Name;
         const char* stored = gGameData.setPlayerName(Player, name);
         libc__strcpy_newlib_(name, stored);
-        libc__strcpy_newlib_(gNewRecords[Table - 1].New->Name, stored);
+        libc__strcpy_newlib_((gNewRecords + Table - 1)->New->Name, stored);
     }
     if (entry->Index < 0) {
         return 0;
