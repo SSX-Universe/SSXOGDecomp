@@ -949,8 +949,6 @@ void cCarveSpray::reset()
 
 INCLUDE_ASM("ai/boarderrender", update__11cCarveSprayP8cBoarder);
 #ifdef SKIP_ASM
-// 89.0%: differing rows checked against the assembly; stack slots of the edge and the position copies are swapped,
-// and the registers differ.
 // Descriptive name: the vector, pointing the other way when flip is set.
 static inline t4Vector flipped(const t4Vector& v, int flip)
 {
@@ -978,7 +976,7 @@ void cCarveSpray::update(cBoarder* boarder)
             particle.Unknown40[j] += acceleration * (1.0f / 60.0f);
         }
     }
-    float lean = boarder->Lean.X * (1.0f - fabsf(boarder->Brake.X));
+    float lean = boarder->Lean.X * (1.0f - EA::Math::fAbs(boarder->Brake.X));
     if (boarder->IsRidingFakie) {
         lean = -lean;
     }
@@ -989,7 +987,7 @@ void cCarveSpray::update(cBoarder* boarder)
     t4Vector edge = !((axis % boarder->GroundNormal) + (lean > 0.0f ? surface->StripTilt : -surface->StripTilt) * boarder->GroundNormal);
     float speed = boarder->Unknown160;
     float push = surface->StripPush * speed * lean;
-    float amount = maxFloat(surface->StripOpacity * (fabsf(lean) - 0.2f), 0.0f);
+    float amount = maxFloat(surface->StripOpacity * (EA::Math::fAbs(lean) - 0.2f), 0.0f);
     if (IsActive) {
         if (Width != 0.0f && (push < 0.0f) != (Width < 0.0f)) {
             IsActive = 0;
@@ -1013,7 +1011,7 @@ void cCarveSpray::update(cBoarder* boarder)
                 placeNewest(position, flipped(axis, boarder->IsRidingFakie), Direction, boarder->Velocity, Width, 0.0f);
             }
         }
-    } else if (boarder->MotionState == MS_Ground && fabsf(lean) > 0.3f && boarder->HitType != tUnknown2E0_2) {
+    } else if (boarder->MotionState == MS_Ground && EA::Math::fAbs(lean) > 0.3f && boarder->HitType != tUnknown2E0_2) {
         Direction = edge;
         Width = 0.0f;
         Alpha = amount;

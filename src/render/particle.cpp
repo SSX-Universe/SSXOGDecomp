@@ -301,8 +301,6 @@ INCLUDE_ASM("render/particle", calcBoundBox__16tParticleEmitterR9tBoundBox);
 // A box round every particle the emitter can make over its life: the spawn box (the random seeds are in [1, 2)),
 // moved along each corner's path to the end of the longest life (the drag time capped at 2.7) and to each axis's
 // turning point, where the drag curve stops the motion, when that comes first.
-// 99.9%: retail reads NumParticles into v0 for the first of the three products with Xi and copies it to a2 for
-// the other two; this reads it straight into a2. Everything else is the same.
 void tParticleEmitter::calcBoundBox(tBoundBox& box)
 {
     float lifeA = Life0 + LifeR;
@@ -313,10 +311,9 @@ void tParticleEmitter::calcBoundBox(tBoundBox& box)
     box.add(Position + 2.0f * Xr0 + Xr1);
     box.add(Position + Xr0 + 2.0f * Xr1);
     box.add(Position + 2.0f * Xr0 + 2.0f * Xr1);
-    int numParticles = NumParticles;
-    box.add(Position + 2.0f * Xr0 + Xr1 + static_cast<float>(numParticles) * Xi);
-    box.add(Position + Xr0 + 2.0f * Xr1 + static_cast<float>(numParticles) * Xi);
-    box.add(Position + 2.0f * Xr0 + 2.0f * Xr1 + static_cast<float>(numParticles) * Xi);
+    box.add(Position + 2.0f * Xr0 + Xr1 + static_cast<float>(NumParticles) * Xi);
+    box.add(Position + Xr0 + 2.0f * Xr1 + static_cast<float>(NumParticles) * Xi);
+    box.add(Position + 2.0f * Xr0 + 2.0f * Xr1 + static_cast<float>(NumParticles) * Xi);
     tBoundBox start = box;
 
     tBoundBox velocity;

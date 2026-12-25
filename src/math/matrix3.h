@@ -41,6 +41,19 @@ struct t3Matrix {
         M[1][2] = m12;
         M[2][2] = m22;
     }
+    // Descriptive name: the nine elements in place, row by row (in line in tCamTarget::followRider, which does it twice).
+    void setIdentity()
+    {
+        M[0][0] = 1.0f;
+        M[0][1] = 0.0f;
+        M[0][2] = 0.0f;
+        M[1][0] = 0.0f;
+        M[1][1] = 1.0f;
+        M[1][2] = 0.0f;
+        M[2][0] = 0.0f;
+        M[2][1] = 0.0f;
+        M[2][2] = 1.0f;
+    }
     // The product in the order (a * b) * v = b * (a * v). In this game it is a copy multiplied in place.
     inline t3Matrix operator*(const t3Matrix& o) const;
     // Multiplies in place: *this = *this * o (SSX 3's name and body, like the four below).

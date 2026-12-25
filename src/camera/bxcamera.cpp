@@ -93,18 +93,6 @@ static inline t4Vector riderPosition(const cBoarder* rider)
     const float* f = reinterpret_cast<const float*>(reinterpret_cast<const char*>(rider) + 0x75F0);
     return t4Vector(f[12], f[13], f[14], f[15]);
 }
-static inline void setIdentity(t3Matrix& m)
-{
-    m.M[0][0] = 1.0f;
-    m.M[0][1] = 0.0f;
-    m.M[0][2] = 0.0f;
-    m.M[1][0] = 0.0f;
-    m.M[1][1] = 1.0f;
-    m.M[1][2] = 0.0f;
-    m.M[2][0] = 0.0f;
-    m.M[2][1] = 0.0f;
-    m.M[2][2] = 1.0f;
-}
 // Follows the rider (SSX Tricky's func_00173270): his position and speed, and the direction he goes in, smoothed
 // unless restart is set.
 void tCamTarget::followRider(int restart)
@@ -145,10 +133,10 @@ void tCamTarget::followRider(int restart)
                     float newHeading = heading + angleFromCentre(wayHeading, heading) / 10.0f;
                     float newPitch = pitch + angleFromCentre(wayPitch, pitch) / 10.0f;
                     t3Matrix turn;
-                    setIdentity(turn);
+                    turn.setIdentity();
                     turn.rotate(t3Vector(0.0f, 0.0f, 1.0f) % Direction, newPitch - pitch);
                     Direction = turn * Direction;
-                    setIdentity(turn);
+                    turn.setIdentity();
                     turn.rotate(t3Vector(0.0f, 0.0f, 1.0f), newHeading - heading);
                     Direction = turn * Direction;
                 } else {

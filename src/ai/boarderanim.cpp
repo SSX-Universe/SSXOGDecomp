@@ -504,15 +504,13 @@ void cUpdateSwitch::update(cBoarderSequence* state)
 
 INCLUDE_ASM("ai/boarderanim", update__11cUpdateTurnP16cBoarderSequence);
 #ifdef SKIP_ASM
-// 98.9%: differing rows checked against the assembly; the two absolute values and the blend are loaded in another
-// order.
 void cUpdateTurn::update(cBoarderSequence* state)
 {
     cUnknownRider* rider = state->Rider;
     float x = rider->Lean.X;
     float y = rider->Brake.X;
-    float across = __builtin_fabsf(x);
-    float along = __builtin_fabsf(y);
+    float across = EA::Math::fAbs(x);
+    float along = EA::Math::fAbs(y);
     float blend = rider->Crouch.X;
     if (rider->IsRidingFakie != 0) {
         y = -y;
@@ -578,14 +576,13 @@ void cUpdateTurn::update(cBoarderSequence* state)
 
 INCLUDE_ASM("ai/boarderanim", update__17cUpdateTurnBoard2P16cBoarderSequence);
 #ifdef SKIP_ASM
-// 97.3%: differing rows checked against the assembly; load and store order differ.
 void cUpdateTurnBoard2::update(cBoarderSequence* state)
 {
     cUnknownRider* rider = state->Rider;
     float x = rider->Lean.X;
     float y = rider->Brake.X;
-    float across = __builtin_fabsf(x);
-    float along = __builtin_fabsf(y);
+    float across = EA::Math::fAbs(x);
+    float along = EA::Math::fAbs(y);
     float blend = rider->Crouch.X;
     if (rider->IsRidingFakie != 0) {
         y = -y;
@@ -612,14 +609,14 @@ void cUpdateTurnBoard2::update(cBoarderSequence* state)
         } else {
             setStateClip(state, 0, 0x6B);
         }
-        state->IsLooping = 1;
         state->Count = 1;
+        state->IsLooping = 1;
         advanceClipState(state, 1.0f);
         return;
     }
     if (along == 0.0f) {
+        float amount = blend + blend;
         if (blend < 0.5f) {
-            float amount = blend + blend;
             state->Weights[0] = 1.0f - amount;
             state->Weights[1] = amount;
             if (0.0f < x) {
@@ -4084,7 +4081,6 @@ void cRiderAnim::playRailDismount()
 
 INCLUDE_ASM("ai/boarderanim", playPrewind__10cRiderAnim);
 #ifdef SKIP_ASM
-// 97.5%: differing rows checked against the assembly; register use differs.
 void cRiderAnim::playPrewind()
 {
     int clips[9][5] = {
@@ -4110,7 +4106,7 @@ void cRiderAnim::playPrewind()
     }
     if (along == 0.0f && across == 0.0f) {
         play(clips[0][surface], 0, 5);
-    } else if (__builtin_fabsf(angle) > 2.74889350f) {
+    } else if (EA::Math::fAbs(angle) > 2.74889350f) {
         play(clips[1][surface], 0, 5);
     } else if (angle > 1.96349537f) {
         play(clips[2][surface], 0, 5);
