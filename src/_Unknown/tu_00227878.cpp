@@ -100,13 +100,12 @@ static inline int ispieceover(SNDGRAPH* graph)
     SNDREQUESTSTATUS status;
 
     SNDSTRM_requeststatus(graph->request, &status);
-    if (status.state == 3) {
-        return 1;
+    int over = 1;
+
+    if (status.state != 3) {
+        over = status.state == 2 && status.timebuffered >= status.timetoend;
     }
-    if (status.state == 2) {
-        return status.timebuffered >= status.timetoend;
-    }
-    return 0;
+    return over;
 }
 #endif
 
@@ -453,10 +452,18 @@ extern "C" SNDGRAPH* SNDGRAPH_getgraph(int index)
 
 INCLUDE_ASM("_Unknown/tu_00227878", SNDGRAPH_ispieceover);
 #ifdef SKIP_ASM
-// 96.2%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 extern "C" int SNDGRAPH_ispieceover(SNDGRAPH* graph)
 {
-    return ispieceover(graph);
+    SNDREQUESTSTATUS status;
+
+    SNDSTRM_requeststatus(graph->request, &status);
+    if (status.state == 3) {
+        return 1;
+    }
+    if (status.state == 2 && status.timebuffered >= status.timetoend) {
+        return 1;
+    }
+    return 0;
 }
 #endif
 
@@ -470,15 +477,14 @@ extern "C" int SNDGRAPH_numgraphs(void)
 
 INCLUDE_ASM("_Unknown/tu_00227878", SNDGRAPH_server);
 #ifdef SKIP_ASM
-// 53.6%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 // The graphs' server: queues the next piece of each that is running low.
 extern "C" void SNDGRAPH_server(void)
 {
     int i;
+    SNDSTREAMSTATUS status;
 
     for (i = 0; i < 8; i++) {
         SNDGRAPH* graph = gSndGraphs[i];
-        SNDSTREAMSTATUS status;
 
         if (graph != 0 && !graph->ended && ispieceover(graph)) {
             SNDSTRM_status(graph->stream, &status);
