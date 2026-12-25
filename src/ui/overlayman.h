@@ -18,7 +18,7 @@ class cReplayOverlay;
 class cPauseMenuOverlay;
 class cRaceResultsOverlay;
 class cPopFinishOverlay;
-extern cPadDevice* D_002C5128; // the pad of the overlay that read the input last
+extern cPadDevice* gOverlayInputPad; // the pad of the overlay that read the input last
 
 // The base of the overlays. Size 0x1C: the data, then a vtable pointer at 0x18. Flags has a bit per kind of request
 // (show sets the bit of its argument and hide clears it; -1 is every bit).

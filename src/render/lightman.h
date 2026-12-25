@@ -20,7 +20,9 @@ struct tLightRecord {
     /* 0x10 */ t3Vector Colour;
     /* 0x1C */ char m_fvDirection[0xC];
     /* 0x28 */ t3Vector m_fvWorldPos;
-    /* 0x34 */ char Unknown34[0x28];
+    /* 0x34 */ t3Vector m_fvMin; // SSX Tricky's names for these two
+    /* 0x40 */ t3Vector m_fvMax;
+    /* 0x4C */ char Unknown4C[0x10];
 };
 
 // The light manager's interface (SSX 3 name). The vtable pointer is its only member. The number of virtual functions

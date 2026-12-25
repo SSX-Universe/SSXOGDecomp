@@ -114,7 +114,7 @@ struct tPopLine {
     float Unknown08;
     float Unknown0C;
 };
-extern tPopLine D_0028ADF0[2][6];
+extern tPopLine gPopLines[2][6];
 
 // Size 0x4C.
 class cPopFinishOverlay : public cScreenOverlay {

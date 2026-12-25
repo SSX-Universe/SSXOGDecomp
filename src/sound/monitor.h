@@ -82,9 +82,9 @@ public:
 };
 
 // The monitor the 100 Hz callback drives; set by the constructor (this game's destructor leaves it).
-extern cMonitor* D_002C5BC4;
+extern cMonitor* gMonitor;
 
-// The 100 Hz callback that drives D_002C5BC4.
+// The 100 Hz callback that drives gMonitor.
 void MONITOR_Callback();
 
 #endif /* SOUND_MONITOR_H */

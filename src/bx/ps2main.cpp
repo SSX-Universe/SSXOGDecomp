@@ -23,14 +23,14 @@ struct tUnknownClock { // the disc drive library's clock (sceCdCLOCK)
 };
 
 // The bounds of the space before the heap and of the stack, filled with a marker.
-extern unsigned int* D_002C5BAC;
-extern unsigned int* D_002C5BB0;
-extern unsigned int* D_002C5BB4;
-extern unsigned int* D_002C5BB8;
-extern void (*D_002C5ACC)(const char* format, ...); // the library's abort handler
-extern int D_002C5A50;
-extern const char* D_002C4E5C; // where an abort was raised: the file and the line, when known
-extern int D_002C4E64;
+extern unsigned int* gPreHeapEnd;
+extern unsigned int* gPreHeapStart;
+extern unsigned int* gPostHeapStart;
+extern unsigned int* gPostHeapEnd;
+extern void (*gAbortHandler)(const char* format, ...); // the library's abort handler
+extern int gNoDiscFileSystem;
+extern const char* gAbortFile; // where an abort was raised: the file and the line, when known
+extern int gAbortLine;
 
 void debug_printf(const char* format, ...); // the file's printing function
 void func_0018A548(const char* format, ...);
@@ -88,10 +88,10 @@ INCLUDE_ASM("bx/ps2main", func_0018A280__FPUiT0T0);
 void func_0018A280(unsigned int* preHeapEnd, unsigned int* preHeapStart, unsigned int* stackBase)
 {
     unsigned int here[4];
-    D_002C5BAC = preHeapEnd;
-    D_002C5BB0 = preHeapStart;
-    D_002C5BB4 = stackBase;
-    D_002C5BB8 = reinterpret_cast<unsigned int*>(reinterpret_cast<unsigned int>(here) | 0xFFFF);
+    gPreHeapEnd = preHeapEnd;
+    gPreHeapStart = preHeapStart;
+    gPostHeapStart = stackBase;
+    gPostHeapEnd = reinterpret_cast<unsigned int*>(reinterpret_cast<unsigned int>(here) | 0xFFFF);
     for (unsigned int* p = preHeapStart; p < preHeapEnd; p++) {
         *p = 0xDEAFC0ED;
     }
@@ -106,21 +106,21 @@ INCLUDE_ASM("bx/ps2main", reportUsedMemory__Fv);
 // Reports how much of both was used.
 void reportUsedMemory()
 {
-    if (!D_002C5BAC) {
+    if (!gPreHeapEnd) {
         return;
     }
-    unsigned int* p = D_002C5BAC - 1;
-    for (; p >= D_002C5BB0; p--) {
+    unsigned int* p = gPreHeapEnd - 1;
+    for (; p >= gPreHeapStart; p--) {
         if (*p != 0xDEAFC0ED) {
             break;
         }
     }
-    debug_printf("Pre heap space used: %d\n", p - D_002C5BB0);
-    p = D_002C5BB4;
+    debug_printf("Pre heap space used: %d\n", p - gPreHeapStart);
+    p = gPostHeapStart;
     while (*p == 0xDEAFC0ED) {
         p++;
     }
-    debug_printf("Post heap space used: %d\n", D_002C5BB8 - p);
+    debug_printf("Post heap space used: %d\n", gPostHeapEnd - p);
 }
 #endif
 
@@ -139,8 +139,8 @@ void func_0018A3E8(const char* format, ...)
         va_start(args, format);
         func_0025E858(message + libc__strlen(message), format, args);
     }
-    if (D_002C4E5C) {
-        debug_printf("FILE %s LINE %d\n", D_002C4E5C, D_002C4E64);
+    if (gAbortFile) {
+        debug_printf("FILE %s LINE %d\n", gAbortFile, gAbortLine);
     }
     for (int i = 200000000; --i != 0;) {
     }
@@ -179,8 +179,8 @@ void func_0018A548(const char* format, ...)
         va_start(args, format);
         func_0025E858(message + libc__strlen(message), format, args);
     }
-    if (D_002C4E5C) {
-        debug_printf("FILE %s LINE %d\n", D_002C4E5C, D_002C4E64);
+    if (gAbortFile) {
+        debug_printf("FILE %s LINE %d\n", gAbortFile, gAbortLine);
     }
     for (int i = 200000000; --i != 0;) {
     }
@@ -194,7 +194,7 @@ INCLUDE_ASM("bx/ps2main", func_0018A648__Fv);
 void func_0018A648()
 {
     func_0018A858(0x808000);
-    D_002C5ACC = func_0018A548;
+    gAbortHandler = func_0018A548;
     func_0018A858(0x808080);
     THREAD_init(0);
     func_0018A858(0x8000);
@@ -216,15 +216,15 @@ void func_0018A648()
     func_0018A858(0x20);
     REAL__inittimer(0x3C);
     func_0018A858(0x2000);
-    D_002C5A50 = 0;
+    gNoDiscFileSystem = 0;
     FILESYS_init(0x30, 0, 0x20);
     func_00237608("cd:");
     func_0018A858(0x200000);
     debug_printf("REAL file system initialised\n");
     ASYNCFILE_init(0x10, 0);
     func_0018A858(0x200020);
-    D_002C5938.Channel = func_00243F08(0);
-    D_002C5938.func_0021B5A8();
+    gPatchTessellator.Channel = func_00243F08(0);
+    gPatchTessellator.func_0021B5A8();
     func_0018A858(0x2020);
     func_001BD2F8(&D_00295E90);
     debug_printf("Renderer initialised\n");
@@ -359,11 +359,11 @@ void debug_printf(const char* format, ...)
 #ifdef SKIP_ASM
 // The unit's small variables.
 extern "C" int returnZero(void);
-const char* D_002C4E5C = 0;
-int D_002C4E64 = 0;
-void (*D_002C5ACC)(const char* format, ...) = reinterpret_cast<void (*)(const char*, ...)>(returnZero);
-unsigned int* D_002C5BAC;
-unsigned int* D_002C5BB0;
-unsigned int* D_002C5BB4;
-unsigned int* D_002C5BB8;
+const char* gAbortFile = 0;
+int gAbortLine = 0;
+void (*gAbortHandler)(const char* format, ...) = reinterpret_cast<void (*)(const char*, ...)>(returnZero);
+unsigned int* gPreHeapEnd;
+unsigned int* gPreHeapStart;
+unsigned int* gPostHeapStart;
+unsigned int* gPostHeapEnd;
 #endif

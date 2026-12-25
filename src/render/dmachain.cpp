@@ -1,11 +1,11 @@
 #include "common.h"
-#include "_Unknown/tu_00218FC0.h"
+#include "render/dmachain.h"
 
 // VU1 microprogram entry points.
 extern char D_130[];
 extern char D_1E0[];
 
-INCLUDE_ASM("_Unknown/tu_00218FC0", RebaseChainRefs__FPUl);
+INCLUDE_ASM("render/dmachain", RebaseChainRefs__FPUl);
 #ifdef SKIP_ASM
 // Walks a DMA chain and rebases every REF tag's address onto the chain start, returning the address after the RET
 // tag's data. Tag ids 0, 2, 4, 5 and 7 don't advance, so a chain with one never ends.
@@ -47,7 +47,7 @@ unsigned long* RebaseChainRefs(unsigned long* chain)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00218FC0", func_00219068__FPUlii);
+INCLUDE_ASM("render/dmachain", func_00219068__FPUlii);
 #ifdef SKIP_ASM
 // The same walk for a model's chain: a REF tag that points at addrA or addrB becomes a call of one of the two VU1
 // microprograms and is counted into the CNT block before it; any other REF tag is rebased onto the chain start.

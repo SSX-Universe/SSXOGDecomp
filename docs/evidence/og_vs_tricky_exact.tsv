@@ -115,7 +115,7 @@ og_addr	insns	tricky_addr	tricky_name	tricky_unit	tier
 0013F570	10	00109668	writeToReplayFrame__10cAirMotionP14cBxReplayFrame	ai/motion/airmotion	exact
 00145580	22	001101C0	writeToReplayFrame__14cWipeOutMotionP14cBxReplayFrame	ai/motion/wipeoutmotion	exact
 0015FF18	1	00178DC0	render__11cCamControl	camera/camcontrol	neighbour
-0015FF20	29	00178DC8	_GLOBAL_$D$D_003366A0	camera/camcontrol	exact
+0015FF20	29	00178DC8	_GLOBAL_$D$gUnusedCamAnimations	camera/camcontrol	exact
 00160688	18	0016DF80	getHash__FPCci	camera/camfile	exact
 001624F8	24	001704B0	hermite__Ffffff	camera/campath	exact
 00163C68	44	00171E28	check__9CamRegionP10tCamTargetT1i	camera/camregion	exact

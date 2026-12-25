@@ -14,7 +14,7 @@ class c2DRender {
 public:
     c2DRender(); // white
     void func_00182040(float r, float g, float b); // the colour, with an alpha of 1
-    void setColour(const tRGB& colour); // _Unknown/tu_00165A10
+    void setColour(const tRGB& colour); // fe/fe3dmodule
     void func_00177900(float a, float r, float g, float b);
     // Descriptive name: sets the colour from its channels. Retail stores a 0.0f channel from a float register
     // (func_001D22C8__12cSaveOverlay); a plain assignment of 0.0f stores $zero.
@@ -46,9 +46,9 @@ public:
     void func_001FF6D8(float a, float r, float g, float b);
     void func_0014EEE8(const tARGB& colour); // sets the colour
     void setColour(const tARGB& colour); // this game's address of func_0014EEE8
-    // _Unknown/tu_0019AA08's copies of setColour and func_00177900.
+    // ui/textblock's copies of setColour and func_00177900.
     void func_0017E860(const tARGB& colour); // _Unknown/tu_00177900's copy of setColour
-    void func_00170860(const tRGB& colour); // _Unknown/tu_0016C090's copy of setColour
+    void func_00170860(const tRGB& colour); // fe/fe3dscreen's copy of setColour
     void func_0017E9C0(float a, float r, float g, float b); // _Unknown/tu_00177900's copy of func_00177900
     void func_0019B4B8(const tARGB& colour);
     void func_0019B5A0(float a, float r, float g, float b);

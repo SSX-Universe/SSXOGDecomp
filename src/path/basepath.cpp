@@ -9,7 +9,7 @@
 // events stay in the loaded data.
 
 // The events getEventsInRange() found (SSX Tricky's D_00337EF0).
-extern tPathEventNode* D_0028AC30[];
+extern tPathEventNode* gEventsInRange[];
 
 // Copies a vector out of path data (SSX 3's name; a real function in Tricky's path/pathsys, in line here). The three
 // floats go through plain float pointers: with t3Vector's members on either side the compiler keeps the loads and
@@ -221,7 +221,7 @@ int cPath::getEventsInRange(float l, float h, tPathEventNode*** list, int* typeM
     if (h < l) {
         return 0;
     }
-    *list = &D_0028AC30[index];
+    *list = &gEventsInRange[index];
     int n = 0;
     for (int i = 0; i < NumEvents; i++) {
         if (h < Events[i].ParamStart || Events[i].ParamEnd < l) {
@@ -232,7 +232,7 @@ int cPath::getEventsInRange(float l, float h, tPathEventNode*** list, int* typeM
         }
         (*list)[n++] = &Events[i];
     }
-    *list = D_0028AC30;
+    *list = gEventsInRange;
     return n;
 }
 #endif
@@ -442,5 +442,5 @@ t4Vector cPath::getStart() const
 
 #ifdef SKIP_ASM
 // The unit's initialised data (retail's values; scripts/check_data.py compares them).
-tPathEventNode* D_0028AC30[50] = { 0 };
+tPathEventNode* gEventsInRange[50] = { 0 };
 #endif

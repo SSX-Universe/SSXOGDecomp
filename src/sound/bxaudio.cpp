@@ -67,12 +67,12 @@ enum tSoundSurface {
 
 extern cGameData gGameData;
 
-extern float D_002C5528;
-extern float D_002C552C;
-extern int D_002C5530;
-extern int D_002C5628; // the tick of the last punch sound
+extern float gSfxVolumeScale;
+extern float gMusicVolumeScale;
+extern int gWindFadesMusic;
+extern int gLastPunchSoundTick; // the tick of the last punch sound
 
-int interpolateSoundCurve(int curve, int value); // unnamed (_Unknown/tu_001F7358): a value on one of the volume curves
+int interpolateSoundCurve(int curve, int value); // unnamed (sound/soundcurve): a value on one of the volume curves
 
 int GetSlipSpeed(cBoarder* rider);
 int GetDigForce(cBoarder* rider);
@@ -399,8 +399,8 @@ void cBXAudio::FrontEndLoad()
     BeatVolume = Unknown8B6DC;
     UnknownA4224 = -1;
     SetAudioUpdateState(1);
-    D_002C552C = 1.0f;
-    D_002C5528 = 1.0f;
+    gMusicVolumeScale = 1.0f;
+    gSfxVolumeScale = 1.0f;
     BANK_SyncLoad(0, "|data\\audio\\zbxfe.bnk", 0x10);
     BANK_SyncLoad(5, "|data\\audio\\charspfe.bnk", 0x10);
     SPEECH_Init();
@@ -780,8 +780,8 @@ void cBXAudio::InGameInit()
         char path[0x40];
         int sfxLevel = -1;
         int musicLevel = -1;
-        D_002C5528 = 1.0f;
-        D_002C552C = 1.0f;
+        gSfxVolumeScale = 1.0f;
+        gMusicVolumeScale = 1.0f;
         if (file.FindSection("LEVELSCALING")) {
             while (!file.IsEOF()) {
                 file.GetName();
@@ -790,10 +790,10 @@ void cBXAudio::InGameInit()
             }
         }
         if (sfxLevel >= 0 && sfxLevel <= 100) {
-            D_002C5528 = sfxLevel / 100.0f;
+            gSfxVolumeScale = sfxLevel / 100.0f;
         }
         if (musicLevel >= 0 && musicLevel <= 100) {
-            D_002C552C = musicLevel / 100.0f;
+            gMusicVolumeScale = musicLevel / 100.0f;
         }
         file.rewind();
         if (file.FindSection("GLOBAL")) {
@@ -1657,11 +1657,11 @@ void cBXAudio::Punch(cBoarder* puncher, cBoarder* victim)
 {
     if (GetFocusRider() == puncher) {
         int now = D_002852F8.Unknown6DC;
-        if (now - D_002C5628 > 120) {
+        if (now - gLastPunchSoundTick > 120) {
             SFX_Begin(1, 0x5B);
             OPTS_VolControl(&Unknown8B6E4);
             SFX_End();
-            D_002C5628 = now;
+            gLastPunchSoundTick = now;
             func_001F2550(victim, 2.0f);
         }
     }
@@ -2407,7 +2407,7 @@ INCLUDE_ASM("sound/bxaudio", HandleWind__8cBXAudioP20cBankMonitorInstancef);
 void cBXAudio::HandleWind(cBankMonitorInstance* Inst, float Time)
 {
     cBoarder* rider = GetFocusRider();
-    if (D_002C5530 == 0) {
+    if (gWindFadesMusic == 0) {
         int vol = interpolateSoundCurve(4, GetSlipSpeed(rider));
         vol = SNDOPTS_MAX(SNDOPTS_MIN(vol, 127), 0);
         mWindVolume = vol / 127.0f * Unknown8B6E4;
@@ -2548,7 +2548,7 @@ void cBXAudio::UpdateJumpFade()
     cBoarder* rider = GetFocusRider();
     float airTime = rider->MotionState == 1 ? rider->AirPredictor.getUnknown44() : 0.0f;
     BeatVolume = 16.0f / 127.0f;
-    D_002C5530 = 0;
+    gWindFadesMusic = 0;
     cReplay* replay = getReplay();
     if ((replay == 0 || replay->AutoReplay == 0) && airTime > 0.5f) {
         const int lowest = 0x10;
@@ -2556,7 +2556,7 @@ void cBXAudio::UpdateJumpFade()
         float time = jump->CurAirTime;
         float fadeEnd = jump->ApexTimeLeft * 0.5f;
         fadeEnd += time;
-        D_002C5530 = 1;
+        gWindFadesMusic = 1;
         float level = (1.0f - (1.0f - lowest / 127.0f) * airTime * 0.5f) * 127.0f;
         level = BXAUDIO_CLAMP(level, lowest, 127.0f);
         if (time < fadeEnd) {
@@ -2844,14 +2844,14 @@ void func_00204590(void* block)
 
 #ifdef SKIP_ASM
 // The unit's initialised data (retail's values; scripts/check_data.py compares them).
-float D_002C552C = 1.0f;
+float gMusicVolumeScale = 1.0f;
 
-int D_002C5530 = 0;
+int gWindFadesMusic = 0;
 
 cBXAudio* gpBXAudio = 0;
 #endif
 
 #ifdef SKIP_ASM
 // The unit's small variables.
-int D_002C5628 = 0;
+int gLastPunchSoundTick = 0;
 #endif

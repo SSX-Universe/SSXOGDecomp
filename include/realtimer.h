@@ -30,9 +30,9 @@ int TIMER_testtimeout(void);
 
 // The two tick counts (SSX 3: ticks, libticks). Volatile, as in SSX 3: tmrint advances them in the timer interrupt, and
 // the asm of TIMER_reset and SYNCTASK_run reads them again straight after an earlier access.
-extern volatile int D_002C5A9C;
-extern volatile int D_002C5AA0;
-extern int D_002C5AB4; // the tick rate (TIMERhz)
+extern volatile int ticks;
+extern volatile int libticks;
+extern int TIMERhz; // the tick rate (TIMERhz)
 }
 
 #endif /* REALTIMER_H */

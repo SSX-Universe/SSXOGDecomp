@@ -14,10 +14,10 @@ hook runs it on main; by hand: `python3 scripts/matching_report.py`.
 | With C++ | 5769 |
 | Matching | 4872 |
 | Code matching | 681,248 of 1,483,352 bytes of `.text` (45.93%); 1,325,264 bytes (89.34%) are split into source files |
-| Data in C++ | 230,690 of 291,824 bytes of `.data`, `.rodata` and `.sdata` (79.05%), without the 16,000 that only Sony's code uses (`scripts/data_report.py` has the rules) |
+| Data in C++ | 231,098 of 291,824 bytes of `.data`, `.rodata` and `.sdata` (79.19%), without the 16,000 that only Sony's code uses (`scripts/data_report.py` has the rules) |
 | Named functions | 4,163 of 5,769 (72.16%): 2,232 original names, 1,931 created (`scripts/name_progress.py`) |
-| Named variables | 386 of 931 (41.46%): 258 original names, 128 created (`scripts/name_progress.py`) |
-| Named files | 224 of 287 (78.05%): 181 original names, 43 created (`scripts/name_progress.py`) |
+| Named variables | 569 of 932 (61.05%): 295 original names, 274 created (`scripts/name_progress.py`) |
+| Named files | 240 of 287 (83.62%): 181 original names, 59 created (`scripts/name_progress.py`) |
 
 28 of the matching functions are compiled under another name (a `// compiled as:` line in the source): their code is retail's.
 
@@ -60,10 +60,10 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `ai/motion/staticmotion` | 1 | 1 | 1 |
 | `ai/motion/railslidemotion` | 6 | 6 | 5 |
 | `ai/motion/wipeoutmotion` | 30 | 30 | 27 |
-| `_Unknown/tu_00145CC8` | 149 | 149 | 132 |
+| `animation/animbank` | 149 | 149 | 132 |
 | `ai/boarderanim` | 136 | 136 | 117 |
 | `main/gamedata` | 98 | 98 | 82 |
-| `_Unknown/tu_00157290` | 14 | 14 | 11 |
+| `main/riderstats` | 14 | 14 | 11 |
 | `main/raceprogress` | 25 | 25 | 16 |
 | `camera/bxcamera` | 54 | 54 | 37 |
 | `camera/camcontrol` | 25 | 25 | 25 |
@@ -81,15 +81,15 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `_Unknown/tu_00164BD0` | 23 | 23 | 22 |
 | `_Unknown/tu_001650F8` | 26 | 26 | 24 |
 | `_Unknown/tu_001659B8` | 1 | 1 | 1 |
-| `_Unknown/tu_00165A10` | 67 | 67 | 53 |
-| `_Unknown/tu_00168A48` | 135 | 135 | 125 |
-| `_Unknown/tu_0016AD28` | 42 | 42 | 31 |
-| `_Unknown/tu_0016C090` | 127 | 127 | 109 |
+| `fe/fe3dmodule` | 67 | 67 | 53 |
+| `fe/fe3dobject` | 135 | 135 | 125 |
+| `fe/fe3dmcoverlay` | 42 | 42 | 31 |
+| `fe/fe3dscreen` | 127 | 127 | 109 |
 | `_Unknown/tu_00170B68` | 24 | 24 | 15 |
 | `_Unknown/tu_001720C0` | 144 | 144 | 117 |
 | `_Unknown/tu_00177900` | 93 | 93 | 64 |
 | `_Unknown/tu_0017EA00` | 30 | 30 | 18 |
-| `_Unknown/tu_00180DF0` | 5 | 5 | 5 |
+| `fe/fe3dplayerscreen` | 5 | 5 | 5 |
 | `input/input` | 33 | 33 | 33 |
 | `input/padcache` | 33 | 33 | 33 |
 | `input/ps2pad` | 11 | 11 | 9 |
@@ -99,13 +99,13 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `bx/ps2main` | 14 | 14 | 10 |
 | `util/modelnamelist` | 10 | 10 | 10 |
 | `_Unknown/tu_0018AF30` | 4 | 4 | 4 |
-| `_Unknown/tu_0018B010` | 16 | 16 | 10 |
+| `util/discfilesys` | 16 | 16 | 10 |
 | `util/debugmenu` | 28 | 28 | 26 |
 | `util/menu` | 189 | 189 | 187 |
-| `_Unknown/tu_00193428` | 7 | 7 | 4 |
+| `replay/replayframes` | 7 | 7 | 4 |
 | `replay/replay` | 179 | 179 | 145 |
 | `util/bxustr` | 7 | 7 | 5 |
-| `_Unknown/tu_0019AA08` | 21 | 21 | 21 |
+| `ui/textblock` | 21 | 21 | 21 |
 | `path/basepath` | 22 | 22 | 22 |
 | `path/pathsys` | 11 | 11 | 10 |
 | `_Unknown/tu_0019CA90` | 1 | 1 | 1 |
@@ -139,8 +139,8 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `_Unknown/tu_001E65C0` | 12 | 12 | 11 |
 | `object/splinepathnode` | 15 | 15 | 10 |
 | `_Unknown/tu_001E8018` | 5 | 5 | 3 |
-| `_Unknown/tu_001E8970` | 23 | 23 | 19 |
-| `_Unknown/tu_001E9D98` | 27 | 27 | 18 |
+| `animation/riderload` | 23 | 23 | 19 |
+| `animation/animblend` | 27 | 27 | 18 |
 | `_Unknown/tu_001EAE80` | 7 | 7 | 7 |
 | `_Unknown/tu_001EB0E0` | 17 | 17 | 10 |
 | `_Unknown/tu_001EC068` | 89 | 89 | 74 |
@@ -151,7 +151,7 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `sound/bankmonitor` | 44 | 44 | 44 |
 | `_Unknown/tu_001F6108` | 1 | 1 | 0 |
 | `sound/banksys` | 11 | 11 | 10 |
-| `_Unknown/tu_001F7358` | 1 | 1 | 1 |
+| `sound/soundcurve` | 1 | 1 | 1 |
 | `sound/bxaudio` | 151 | 151 | 144 |
 | `sound/controller` | 7 | 7 | 7 |
 | `sound/fileparser` | 19 | 19 | 19 |
@@ -177,13 +177,13 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `main/loadmodules` | 31 | 31 | 29 |
 | `bx/math3d` | 11 | 11 | 11 |
 | `object/spline3d` | 15 | 15 | 15 |
-| `_Unknown/tu_00218FC0` | 2 | 2 | 2 |
+| `render/dmachain` | 2 | 2 | 2 |
 | `bx/asyncbigfile` | 41 | 41 | 39 |
 | `_Unknown/tu_0021A270` | 1 | 1 | 1 |
 | `_Unknown/tu_0021A2C8` | 1 | 1 | 1 |
 | `_Unknown/tu_0021A320` | 1 | 1 | 1 |
-| `_Unknown/tu_0021A378` | 13 | 13 | 12 |
-| `_Unknown/tu_0021AA98` | 2 | 2 | 1 |
+| `render/mdrmodel` | 13 | 13 | 12 |
+| `intersect/surfpropcache` | 2 | 2 | 1 |
 | `_Unknown/tu_0021B428` | 6 | 6 | 4 |
 | `render/vu0patch` | 9 | 9 | 8 |
 | `intersect/worldboarder` | 14 | 14 | 14 |
@@ -430,23 +430,23 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `ai/motion/wipeoutmotion` | `setupMass__14cWipeOutMotion` | 97.5% |
 | `ai/motion/wipeoutmotion` | `resolveBody__14cWipeOutMotionfP14tIntersectInfo` | 99.5% |
 | `ai/motion/wipeoutmotion` | `resolve__21cWipeOutRecoverMotion` | 98.1% |
-| `_Unknown/tu_00145CC8` | `pop__12cUnknownPool` | 99.5% |
-| `_Unknown/tu_00145CC8` | `func_00146718__17tUnknownAnimEntryiP14cUnknown147658` | 93.6% |
-| `_Unknown/tu_00145CC8` | `__14cUnknown146910` | 94.2% |
-| `_Unknown/tu_00145CC8` | `createClipNode__14cUnknown146910ii` | 94.7% |
-| `_Unknown/tu_00145CC8` | `streamFrontEndBanks__14cUnknown146910` | 88.4% |
-| `_Unknown/tu_00145CC8` | `streamRaceBanks__14cUnknown146910` | 87.9% |
-| `_Unknown/tu_00145CC8` | `streamLessonBanks__14cUnknown146910` | 87.0% |
-| `_Unknown/tu_00145CC8` | `loadLessonBanks__14cUnknown146910` | 83.6% |
-| `_Unknown/tu_00145CC8` | `loadStartGateBanks__FPvi` | 72.3% |
-| `_Unknown/tu_00145CC8` | `streamFinishBanks` | 90.2% |
-| `_Unknown/tu_00145CC8` | `sampleClipFrame` | 62.0% |
-| `_Unknown/tu_00145CC8` | `setStateClip` | 79.1% |
-| `_Unknown/tu_00145CC8` | `fadeInClipState` | 86.7% |
-| `_Unknown/tu_00145CC8` | `getClipStateFramesLeft` | 61.4% |
-| `_Unknown/tu_00145CC8` | `func_00147BF8` | 62.5% |
-| `_Unknown/tu_00145CC8` | `resetClipState` | 63.8% |
-| `_Unknown/tu_00145CC8` | `advanceClipState` | 96.1% |
+| `animation/animbank` | `pop__12cUnknownPool` | 99.5% |
+| `animation/animbank` | `func_00146718__17tUnknownAnimEntryiP14cUnknown147658` | 93.6% |
+| `animation/animbank` | `__14cUnknown146910` | 94.2% |
+| `animation/animbank` | `createClipNode__14cUnknown146910ii` | 94.7% |
+| `animation/animbank` | `streamFrontEndBanks__14cUnknown146910` | 88.4% |
+| `animation/animbank` | `streamRaceBanks__14cUnknown146910` | 87.9% |
+| `animation/animbank` | `streamLessonBanks__14cUnknown146910` | 87.0% |
+| `animation/animbank` | `loadLessonBanks__14cUnknown146910` | 83.6% |
+| `animation/animbank` | `loadStartGateBanks__FPvi` | 72.3% |
+| `animation/animbank` | `streamFinishBanks` | 90.2% |
+| `animation/animbank` | `sampleClipFrame` | 62.0% |
+| `animation/animbank` | `setStateClip` | 79.1% |
+| `animation/animbank` | `fadeInClipState` | 86.7% |
+| `animation/animbank` | `getClipStateFramesLeft` | 61.4% |
+| `animation/animbank` | `func_00147BF8` | 62.5% |
+| `animation/animbank` | `resetClipState` | 63.8% |
+| `animation/animbank` | `advanceClipState` | 96.1% |
 | `ai/boarderanim` | `initClipState__Fiiiiiii` | 88.3% |
 | `ai/boarderanim` | `startClipState__Fiiiiii` | 99.6% |
 | `ai/boarderanim` | `func_001499E0` | 90.9% |
@@ -482,9 +482,9 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `main/gamedata` | `resetProgress__9cGameDatai` | 78.3% |
 | `main/gamedata` | `loadReplayRoster__9cGameData` | 31.8% |
 | `main/gamedata` | `initStatPoints__9cGameData` | 64.0% |
-| `_Unknown/tu_00157290` | `__14cUnknown1572D0` | 79.8% |
-| `_Unknown/tu_00157290` | `func_00158808__9cGameDataP10tRiderSlotP11tRacePlayer` | 80.7% |
-| `_Unknown/tu_00157290` | `func_00158C78__9cGameDataP9tRiderDefPCcP11tRacePlayer` | 76.1% |
+| `main/riderstats` | `__14cUnknown1572D0` | 79.8% |
+| `main/riderstats` | `func_00158808__9cGameDataP10tRiderSlotP11tRacePlayer` | 80.7% |
+| `main/riderstats` | `func_00158C78__9cGameDataP9tRiderDefPCcP11tRacePlayer` | 76.1% |
 | `main/raceprogress` | `func_00159268__Fi` | 72.8% |
 | `main/raceprogress` | `init__13cWorldCircuitP10tRiderSlot` | 89.8% |
 | `main/raceprogress` | `endRace__13cWorldCircuit` | 85.2% |
@@ -521,59 +521,59 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `_Unknown/tu_00164BD0` | `func_00164DA8__14cUnknown164BD0P17cUnknown164Target` | 86.2% |
 | `_Unknown/tu_001650F8` | `initBoxGrid` | 93.2% |
 | `_Unknown/tu_001650F8` | `findBoxCell` | 89.9% |
-| `_Unknown/tu_00165A10` | `__14cUnknown165B58` | 28.7% |
-| `_Unknown/tu_00165A10` | `_$_14cUnknown165B58` | 99.2% |
-| `_Unknown/tu_00165A10` | `run__14cUnknown165B58` | 67.0% |
-| `_Unknown/tu_00165A10` | `arcTangent2__Fff` | 96.0% |
-| `_Unknown/tu_00165A10` | `wrapEulerAngles__FPf` | 93.9% |
-| `_Unknown/tu_00165A10` | `matrixToAngles__FPC11tDrawMatrix` | 90.0% |
-| `_Unknown/tu_00165A10` | `func_00166510__FPC11tDrawMatrix` | 91.6% |
-| `_Unknown/tu_00165A10` | `renderFrontEnd` | 51.5% |
-| `_Unknown/tu_00165A10` | `drawFrameRate` | 94.7% |
-| `_Unknown/tu_00165A10` | `loadFrontEnd` | 73.8% |
-| `_Unknown/tu_00165A10` | `getNextScreen__11tFE3DModulePiT1` | 96.1% |
-| `_Unknown/tu_00165A10` | `popHistory__11tFE3DModule` | 67.7% |
-| `_Unknown/tu_00165A10` | `pushHistory__11tFE3DModule` | 82.6% |
-| `_Unknown/tu_00165A10` | `func_001687F0` | 92.9% |
-| `_Unknown/tu_00168A48` | `__11cFE3DObject` | 74.6% |
-| `_Unknown/tu_00168A48` | `func_00168E08__Fv` | 71.4% |
-| `_Unknown/tu_00168A48` | `playRange__11cFE3DObjectfff` | 58.4% |
-| `_Unknown/tu_00168A48` | `advanceAnim__11cFE3DObjectf` | 79.6% |
-| `_Unknown/tu_00168A48` | `func_001695F0__11cFE3DObjecti` | 75.2% |
-| `_Unknown/tu_00168A48` | `func_00169718__11cFE3DObject` | 88.8% |
-| `_Unknown/tu_00168A48` | `addNode__9cFE3DListP15tInstanceRecordi` | 78.3% |
-| `_Unknown/tu_00168A48` | `remAll__9cFE3DList` | 97.2% |
-| `_Unknown/tu_00168A48` | `poseAll__9cFE3DList` | 77.4% |
-| `_Unknown/tu_00168A48` | `addEntry__14cFE3DModelViewi` | 83.3% |
-| `_Unknown/tu_0016AD28` | `__14cFE3DMCOverlayP11tFE3DModuleP11cFE3DScreenii` | 76.7% |
-| `_Unknown/tu_0016AD28` | `draw__14cFE3DMCOverlayi` | 65.7% |
-| `_Unknown/tu_0016AD28` | `drawMenuLine` | 96.6% |
-| `_Unknown/tu_0016AD28` | `drawCardTitle` | 71.7% |
-| `_Unknown/tu_0016AD28` | `drawButtonLegend` | 94.5% |
-| `_Unknown/tu_0016AD28` | `drawFileSelectionBar` | 88.8% |
-| `_Unknown/tu_0016AD28` | `drawFileTitles` | 90.2% |
-| `_Unknown/tu_0016AD28` | `callbackLoadStart__14cFE3DMCOverlay` | 54.4% |
-| `_Unknown/tu_0016AD28` | `callbackReadUpdate__14cFE3DMCOverlayi` | 91.3% |
-| `_Unknown/tu_0016AD28` | `callbackReadFailed__14cFE3DMCOverlay` | 54.4% |
-| `_Unknown/tu_0016AD28` | `callbackWriteFailed__14cFE3DMCOverlay` | 33.3% |
-| `_Unknown/tu_0016C090` | `__11cFE3DScreenP11tFE3DModule` | 60.1% |
-| `_Unknown/tu_0016C090` | `func_0016C598__11cFE3DScreeni` | 50.9% |
-| `_Unknown/tu_0016C090` | `func_0016C668` | 74.8% |
-| `_Unknown/tu_0016C090` | `openMessageBox__11cFE3DScreenP5cFontPCUsT2T2i` | 98.0% |
-| `_Unknown/tu_0016C090` | `func_0016CF98__11cFE3DScreeni` | 91.5% |
-| `_Unknown/tu_0016C090` | `drawHelpColumn__11cFE3DScreenPCiiiiiiff` | 93.9% |
-| `_Unknown/tu_0016C090` | `drawHelp__11cFE3DScreen` | 86.5% |
-| `_Unknown/tu_0016C090` | `translateObject__11cFE3DScreenifff` | 80.6% |
-| `_Unknown/tu_0016C090` | `scaleObject__11cFE3DScreenif` | 92.9% |
-| `_Unknown/tu_0016C090` | `rotateObject__11cFE3DScreenifRC6t4vect` | 96.3% |
-| `_Unknown/tu_0016C090` | `renderInstanceAt__11cFE3DScreeniRC8t4Vector` | 95.7% |
-| `_Unknown/tu_0016C090` | `func_0016E9C0__11cFE3DScreeniiiiiiiiiii` | 90.5% |
-| `_Unknown/tu_0016C090` | `setEntries__11cFE3DScreenPiii` | 88.1% |
-| `_Unknown/tu_0016C090` | `func_0016F368__11cFE3DScreenif` | 79.8% |
-| `_Unknown/tu_0016C090` | `func_0016F448__11cFE3DScreeniff` | 76.8% |
-| `_Unknown/tu_0016C090` | `func_0016F8F8__11cFE3DScreen` | 95.1% |
-| `_Unknown/tu_0016C090` | `readInput__11cFE3DScreeni` | 96.6% |
-| `_Unknown/tu_0016C090` | `navigate__11cFE3DScreeniii` | 22.2% |
+| `fe/fe3dmodule` | `__14cUnknown165B58` | 28.7% |
+| `fe/fe3dmodule` | `_$_14cUnknown165B58` | 99.2% |
+| `fe/fe3dmodule` | `run__14cUnknown165B58` | 67.0% |
+| `fe/fe3dmodule` | `arcTangent2__Fff` | 96.0% |
+| `fe/fe3dmodule` | `wrapEulerAngles__FPf` | 93.9% |
+| `fe/fe3dmodule` | `matrixToAngles__FPC11tDrawMatrix` | 90.0% |
+| `fe/fe3dmodule` | `func_00166510__FPC11tDrawMatrix` | 91.6% |
+| `fe/fe3dmodule` | `renderFrontEnd` | 51.5% |
+| `fe/fe3dmodule` | `drawFrameRate` | 94.7% |
+| `fe/fe3dmodule` | `loadFrontEnd` | 73.8% |
+| `fe/fe3dmodule` | `getNextScreen__11tFE3DModulePiT1` | 96.1% |
+| `fe/fe3dmodule` | `popHistory__11tFE3DModule` | 67.7% |
+| `fe/fe3dmodule` | `pushHistory__11tFE3DModule` | 82.6% |
+| `fe/fe3dmodule` | `func_001687F0` | 92.9% |
+| `fe/fe3dobject` | `__11cFE3DObject` | 74.6% |
+| `fe/fe3dobject` | `func_00168E08__Fv` | 71.4% |
+| `fe/fe3dobject` | `playRange__11cFE3DObjectfff` | 58.4% |
+| `fe/fe3dobject` | `advanceAnim__11cFE3DObjectf` | 79.6% |
+| `fe/fe3dobject` | `func_001695F0__11cFE3DObjecti` | 75.2% |
+| `fe/fe3dobject` | `func_00169718__11cFE3DObject` | 88.8% |
+| `fe/fe3dobject` | `addNode__9cFE3DListP15tInstanceRecordi` | 78.3% |
+| `fe/fe3dobject` | `remAll__9cFE3DList` | 97.2% |
+| `fe/fe3dobject` | `poseAll__9cFE3DList` | 77.4% |
+| `fe/fe3dobject` | `addEntry__14cFE3DModelViewi` | 83.3% |
+| `fe/fe3dmcoverlay` | `__14cFE3DMCOverlayP11tFE3DModuleP11cFE3DScreenii` | 76.7% |
+| `fe/fe3dmcoverlay` | `draw__14cFE3DMCOverlayi` | 65.7% |
+| `fe/fe3dmcoverlay` | `drawMenuLine` | 96.6% |
+| `fe/fe3dmcoverlay` | `drawCardTitle` | 71.7% |
+| `fe/fe3dmcoverlay` | `drawButtonLegend` | 94.5% |
+| `fe/fe3dmcoverlay` | `drawFileSelectionBar` | 88.8% |
+| `fe/fe3dmcoverlay` | `drawFileTitles` | 90.2% |
+| `fe/fe3dmcoverlay` | `callbackLoadStart__14cFE3DMCOverlay` | 54.4% |
+| `fe/fe3dmcoverlay` | `callbackReadUpdate__14cFE3DMCOverlayi` | 91.3% |
+| `fe/fe3dmcoverlay` | `callbackReadFailed__14cFE3DMCOverlay` | 54.4% |
+| `fe/fe3dmcoverlay` | `callbackWriteFailed__14cFE3DMCOverlay` | 33.3% |
+| `fe/fe3dscreen` | `__11cFE3DScreenP11tFE3DModule` | 60.1% |
+| `fe/fe3dscreen` | `func_0016C598__11cFE3DScreeni` | 50.9% |
+| `fe/fe3dscreen` | `func_0016C668` | 74.8% |
+| `fe/fe3dscreen` | `openMessageBox__11cFE3DScreenP5cFontPCUsT2T2i` | 98.0% |
+| `fe/fe3dscreen` | `func_0016CF98__11cFE3DScreeni` | 91.5% |
+| `fe/fe3dscreen` | `drawHelpColumn__11cFE3DScreenPCiiiiiiff` | 93.9% |
+| `fe/fe3dscreen` | `drawHelp__11cFE3DScreen` | 86.5% |
+| `fe/fe3dscreen` | `translateObject__11cFE3DScreenifff` | 80.6% |
+| `fe/fe3dscreen` | `scaleObject__11cFE3DScreenif` | 92.9% |
+| `fe/fe3dscreen` | `rotateObject__11cFE3DScreenifRC6t4vect` | 96.3% |
+| `fe/fe3dscreen` | `renderInstanceAt__11cFE3DScreeniRC8t4Vector` | 95.7% |
+| `fe/fe3dscreen` | `func_0016E9C0__11cFE3DScreeniiiiiiiiiii` | 90.5% |
+| `fe/fe3dscreen` | `setEntries__11cFE3DScreenPiii` | 88.1% |
+| `fe/fe3dscreen` | `func_0016F368__11cFE3DScreenif` | 79.8% |
+| `fe/fe3dscreen` | `func_0016F448__11cFE3DScreeniff` | 76.8% |
+| `fe/fe3dscreen` | `func_0016F8F8__11cFE3DScreen` | 95.1% |
+| `fe/fe3dscreen` | `readInput__11cFE3DScreeni` | 96.6% |
+| `fe/fe3dscreen` | `navigate__11cFE3DScreeniii` | 22.2% |
 | `_Unknown/tu_00170B68` | `blankForMovie__Fv` | 48.3% |
 | `_Unknown/tu_00170B68` | `restoreAfterMovie__Fv` | 26.7% |
 | `_Unknown/tu_00170B68` | `uploadMovieFrame__FPCii` | 88.1% |
@@ -675,19 +675,19 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `bx/ps2main` | `func_0018A4F8__FPCce` | 74.4% |
 | `bx/ps2main` | `func_0018A548__FPCce` | 91.8% |
 | `bx/ps2main` | `debug_printf__FPCce` | 74.4% |
-| `_Unknown/tu_0018B010` | `addDiscDirectory__Fiii` | 77.2% |
-| `_Unknown/tu_0018B010` | `discReadThread__Fv` | 91.9% |
-| `_Unknown/tu_0018B010` | `recoverDiscRead__Fv` | 73.9% |
-| `_Unknown/tu_0018B010` | `initDiscFileSystem__FiiP9tDiscFilePFi_v` | 67.0% |
-| `_Unknown/tu_0018B010` | `findDiscFileIndex__FPCciPi` | 95.1% |
-| `_Unknown/tu_0018B010` | `startDiscFileRead__FiPcii` | 93.7% |
+| `util/discfilesys` | `addDiscDirectory__Fiii` | 77.2% |
+| `util/discfilesys` | `discReadThread__Fv` | 91.9% |
+| `util/discfilesys` | `recoverDiscRead__Fv` | 73.9% |
+| `util/discfilesys` | `initDiscFileSystem__FiiP9tDiscFilePFi_v` | 67.0% |
+| `util/discfilesys` | `findDiscFileIndex__FPCciPi` | 95.1% |
+| `util/discfilesys` | `startDiscFileRead__FiPcii` | 93.7% |
 | `util/debugmenu` | `onChange__18cRenderOptionsMenuP9cMenuItem` | 91.0% |
 | `util/debugmenu` | `bxLogPrint__FPCce` | 71.4% |
 | `util/menu` | `drawBox__FG5tRectG4tRGBi` | 98.5% |
 | `util/menu` | `render__14cColorMenuItemG5tRect` | 99.5% |
-| `_Unknown/tu_00193428` | `init__7cReplay` | 85.7% |
-| `_Unknown/tu_00193428` | `reset__7cReplay` | 90.3% |
-| `_Unknown/tu_00193428` | `freeOneReplayFrame__7cReplay` | 93.8% |
+| `replay/replayframes` | `init__7cReplay` | 85.7% |
+| `replay/replayframes` | `reset__7cReplay` | 90.3% |
+| `replay/replayframes` | `freeOneReplayFrame__7cReplay` | 93.8% |
 | `replay/replay` | `purge__7cReplay` | 90.6% |
 | `replay/replay` | `saveFrame__7cReplayiii` | 95.0% |
 | `replay/replay` | `stepFrame__7cReplayi` | 94.0% |
@@ -914,19 +914,19 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `object/splinepathnode` | `render__15cSplinePathNode` | 66.2% |
 | `_Unknown/tu_001E8018` | `func_001E8018__FP11cCourseData` | 82.1% |
 | `_Unknown/tu_001E8018` | `func_001E84F8__FP11cCourseData` | 83.6% |
-| `_Unknown/tu_001E8970` | `createRiderModels__14tUnknown1E8970P18tUnknown1E9538Slot` | 78.7% |
-| `_Unknown/tu_001E8970` | `loadRiderNow` | 81.0% |
-| `_Unknown/tu_001E8970` | `isSlotLoaded__14tUnknown1E8970i` | 95.7% |
-| `_Unknown/tu_001E8970` | `queueRiderLoad` | 88.1% |
-| `_Unknown/tu_001E9D98` | `blendAngles` | 89.8% |
-| `_Unknown/tu_001E9D98` | `blendAngles8` | 0.0% |
-| `_Unknown/tu_001E9D98` | `blendAngleList` | 89.2% |
-| `_Unknown/tu_001E9D98` | `func_001EA768__14tUnknown1EA768` | 67.7% |
-| `_Unknown/tu_001E9D98` | `addAnimToPose` | 95.5% |
-| `_Unknown/tu_001E9D98` | `readFromReplayFrame__14tUnknown1EAAF0P14cBxReplayFrame` | 91.4% |
-| `_Unknown/tu_001E9D98` | `removeAll__14tUnknown1EAC20` | 81.9% |
-| `_Unknown/tu_001E9D98` | `func_001EADD0__14tUnknown1EAAF0` | 80.0% |
-| `_Unknown/tu_001E9D98` | `__14tUnknown1EAAF0` | 95.0% |
+| `animation/riderload` | `createRiderModels__14tUnknown1E8970P18tUnknown1E9538Slot` | 78.7% |
+| `animation/riderload` | `loadRiderNow` | 81.0% |
+| `animation/riderload` | `isSlotLoaded__14tUnknown1E8970i` | 95.7% |
+| `animation/riderload` | `queueRiderLoad` | 88.1% |
+| `animation/animblend` | `blendAngles` | 89.8% |
+| `animation/animblend` | `blendAngles8` | 0.0% |
+| `animation/animblend` | `blendAngleList` | 89.2% |
+| `animation/animblend` | `func_001EA768__14tUnknown1EA768` | 67.7% |
+| `animation/animblend` | `addAnimToPose` | 95.5% |
+| `animation/animblend` | `readFromReplayFrame__14tUnknown1EAAF0P14cBxReplayFrame` | 91.4% |
+| `animation/animblend` | `removeAll__14tUnknown1EAC20` | 81.9% |
+| `animation/animblend` | `func_001EADD0__14tUnknown1EAAF0` | 80.0% |
+| `animation/animblend` | `__14tUnknown1EAAF0` | 95.0% |
 | `_Unknown/tu_001EB0E0` | `scaleColourPackets` | 54.5% |
 | `_Unknown/tu_001EB0E0` | `scaleStripPackets` | 52.1% |
 | `_Unknown/tu_001EB0E0` | `scalePositionPackets` | 60.8% |
@@ -983,8 +983,8 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `main/loadmodules` | `draw__14cUnknown216900` | 99.2% |
 | `bx/asyncbigfile` | `onArchiveOpened__FiiP13cAsyncBigFile` | 83.3% |
 | `bx/asyncbigfile` | `requestFile__13cAsyncBigFilePCciii` | 96.8% |
-| `_Unknown/tu_0021A378` | `func_0021A398__9cMdrModelPCciT1` | 93.9% |
-| `_Unknown/tu_0021AA98` | `func_0021AA98__14cSurfPropCache` | 88.4% |
+| `render/mdrmodel` | `func_0021A398__9cMdrModelPCciT1` | 93.9% |
+| `intersect/surfpropcache` | `func_0021AA98__14cSurfPropCache` | 88.4% |
 | `_Unknown/tu_0021B428` | `func_0021B428` | 0.0% |
 | `_Unknown/tu_0021B428` | `func_0021B4F0` | 96.3% |
 | `render/vu0patch` | `func_0021B718__17cPatchTessellatorP8t4Vector` | 53.5% |
@@ -2288,155 +2288,155 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `ai/motion/wipeoutmotion` | `func_00145C90` | 8 | MATCH |
 | `ai/motion/wipeoutmotion` | `func_00145C98` | 24 | MATCH |
 | `ai/motion/wipeoutmotion` | `func_00145CB0` | 24 | MATCH |
-| `_Unknown/tu_00145CC8` | `func_00145CC8` | 1480 | MATCH |
-| `_Unknown/tu_00145CC8` | `create__12cUnknownPool` | 184 | MATCH |
-| `_Unknown/tu_00145CC8` | `destroy__12cUnknownPool` | 80 | MATCH |
-| `_Unknown/tu_00145CC8` | `pop__12cUnknownPool` | 96 | 99.5% |
-| `_Unknown/tu_00145CC8` | `push__12cUnknownPoolPv` | 32 | MATCH |
-| `_Unknown/tu_00145CC8` | `allocClipNode__12cUnknownPool` | 32 | MATCH |
-| `_Unknown/tu_00145CC8` | `freeClipNode__12cUnknownPoolPv` | 8 | MATCH |
-| `_Unknown/tu_00145CC8` | `init__14cUnknown149238` | 152 | MATCH |
-| `_Unknown/tu_00145CC8` | `purge__14cUnknown149238` | 56 | MATCH |
-| `_Unknown/tu_00145CC8` | `getItem__14cUnknown149238i` | 24 | MATCH |
-| `_Unknown/tu_00145CC8` | `reset__14cUnknown149238Pv` | 16 | MATCH |
-| `_Unknown/tu_00145CC8` | `allocStateNode__12cUnknownPool` | 32 | MATCH |
-| `_Unknown/tu_00145CC8` | `freeStateNode__12cUnknownPoolPv` | 8 | MATCH |
-| `_Unknown/tu_00145CC8` | `init__14cUnknown149218` | 288 | MATCH |
-| `_Unknown/tu_00145CC8` | `purge__14cUnknown149218` | 56 | MATCH |
-| `_Unknown/tu_00145CC8` | `getItem__14cUnknown149218i` | 24 | MATCH |
-| `_Unknown/tu_00145CC8` | `reset__14cUnknown149218Pv` | 40 | MATCH |
-| `_Unknown/tu_00145CC8` | `func_001466F8__17tUnknownAnimEntryi` | 32 | MATCH |
-| `_Unknown/tu_00145CC8` | `func_00146718__17tUnknownAnimEntryiP14cUnknown147658` | 72 | 93.6% |
-| `_Unknown/tu_00145CC8` | `load__17tUnknownAnimEntryPCci` | 80 | MATCH |
-| `_Unknown/tu_00145CC8` | `setFile__17tUnknownAnimEntryP16tUnknownAnimFile` | 48 | MATCH |
-| `_Unknown/tu_00145CC8` | `unload__17tUnknownAnimEntry` | 72 | MATCH |
-| `_Unknown/tu_00145CC8` | `finishStreaming__17tUnknownAnimEntryP13cAsyncBigFile` | 168 | MATCH |
-| `_Unknown/tu_00145CC8` | `stream__17tUnknownAnimEntryP13cAsyncBigFilePCci` | 64 | MATCH |
-| `_Unknown/tu_00145CC8` | `__14cUnknown146910` | 168 | 94.2% |
-| `_Unknown/tu_00145CC8` | `createClipNode__14cUnknown146910ii` | 272 | 94.7% |
-| `_Unknown/tu_00145CC8` | `loadBank__14cUnknown146910i` | 40 | MATCH |
-| `_Unknown/tu_00145CC8` | `streamBank__14cUnknown146910i` | 112 | MATCH |
-| `_Unknown/tu_00145CC8` | `unloadBanks__14cUnknown146910i` | 144 | MATCH |
-| `_Unknown/tu_00145CC8` | `createPools__14cUnknown146910` | 48 | MATCH |
-| `_Unknown/tu_00145CC8` | `destroyPools__14cUnknown146910` | 48 | MATCH |
-| `_Unknown/tu_00145CC8` | `updateStreaming__14cUnknown146910` | 184 | MATCH |
-| `_Unknown/tu_00145CC8` | `func_00146D08__14cUnknown146910` | 8 | MATCH |
-| `_Unknown/tu_00145CC8` | `streamFrontEndBanks__14cUnknown146910` | 224 | 88.4% |
-| `_Unknown/tu_00145CC8` | `streamRaceBanks__14cUnknown146910` | 216 | 87.9% |
-| `_Unknown/tu_00145CC8` | `streamLessonBanks__14cUnknown146910` | 232 | 87.0% |
-| `_Unknown/tu_00145CC8` | `loadLessonBanks__14cUnknown146910` | 216 | 83.6% |
-| `_Unknown/tu_00145CC8` | `loadRaceBanks__14cUnknown146910` | 176 | MATCH |
-| `_Unknown/tu_00145CC8` | `loadStartGateBanks__FPvi` | 768 | 72.3% |
-| `_Unknown/tu_00145CC8` | `streamStartGateBanks__FPv` | 8 | MATCH |
-| `_Unknown/tu_00145CC8` | `streamFinishBanks` | 464 | 90.2% |
-| `_Unknown/tu_00145CC8` | `__14cUnknown147658` | 72 | MATCH |
-| `_Unknown/tu_00145CC8` | `setChild__14cUnknown147658ii` | 24 | MATCH |
-| `_Unknown/tu_00145CC8` | `sampleClipFrame` | 440 | 62.0% |
-| `_Unknown/tu_00145CC8` | `freeClipTree` | 160 | MATCH |
-| `_Unknown/tu_00145CC8` | `setStateClip` | 216 | 79.1% |
-| `_Unknown/tu_00145CC8` | `fadeOut__14cUnknown149138i` | 136 | MATCH |
-| `_Unknown/tu_00145CC8` | `fadeInClipState` | 240 | 86.7% |
-| `_Unknown/tu_00145CC8` | `getClipStateFramesLeft` | 224 | 61.4% |
-| `_Unknown/tu_00145CC8` | `func_00147BF8` | 208 | 62.5% |
-| `_Unknown/tu_00145CC8` | `func_00147CC8__14cUnknown149138` | 32 | MATCH |
-| `_Unknown/tu_00145CC8` | `getClipStateProgress__FP14cUnknown149138` | 112 | MATCH |
-| `_Unknown/tu_00145CC8` | `writeClipState` | 184 | MATCH |
-| `_Unknown/tu_00145CC8` | `readClipState` | 248 | MATCH |
-| `_Unknown/tu_00145CC8` | `resetClipState` | 472 | 63.8% |
-| `_Unknown/tu_00145CC8` | `freeClipStateNode` | 64 | MATCH |
-| `_Unknown/tu_00145CC8` | `advanceClipState` | 1168 | 96.1% |
-| `_Unknown/tu_00145CC8` | `getMinFramesLeft` | 184 | MATCH |
-| `_Unknown/tu_00145CC8` | `fadeOutAll__14cUnknown148998i` | 96 | MATCH |
-| `_Unknown/tu_00145CC8` | `func_001486C8` | 152 | MATCH |
-| `_Unknown/tu_00145CC8` | `func_00148760__14cUnknown148998f` | 56 | MATCH |
-| `_Unknown/tu_00145CC8` | `func_00148798__14cUnknown148998i` | 48 | MATCH |
-| `_Unknown/tu_00145CC8` | `writeClipStates` | 128 | MATCH |
-| `_Unknown/tu_00145CC8` | `readClipStates` | 208 | MATCH |
-| `_Unknown/tu_00145CC8` | `crossFadeClipState` | 128 | MATCH |
-| `_Unknown/tu_00145CC8` | `findState__14cUnknown148998i` | 64 | MATCH |
-| `_Unknown/tu_00145CC8` | `getState__14cUnknown148998i` | 64 | MATCH |
-| `_Unknown/tu_00145CC8` | `newState` | 32 | MATCH |
-| `_Unknown/tu_00145CC8` | `func_00148A38__14cUnknown148998` | 56 | MATCH |
-| `_Unknown/tu_00145CC8` | `func_00148A70__14cUnknown148998i` | 56 | MATCH |
-| `_Unknown/tu_00145CC8` | `func_00148AA8__14cUnknown148998` | 48 | MATCH |
-| `_Unknown/tu_00145CC8` | `_$_14cUnknown146910` | 144 | MATCH |
-| `_Unknown/tu_00145CC8` | `_GLOBAL_$D$D_002795B8` | 16 | MATCH |
-| `_Unknown/tu_00145CC8` | `_GLOBAL_$I$D_002795B8` | 96 | MATCH |
-| `_Unknown/tu_00145CC8` | `func_00148BD8__14cUnknown148BD8ii` | 16 | MATCH |
-| `_Unknown/tu_00145CC8` | `func_00148BE8` | 192 | MATCH |
-| `_Unknown/tu_00145CC8` | `getNextClip` | 80 | MATCH |
-| `_Unknown/tu_00145CC8` | `runUpdateHandler` | 56 | MATCH |
-| `_Unknown/tu_00145CC8` | `setEndHandler__14cUnknown149138P15cUnknownHandler` | 8 | MATCH |
-| `_Unknown/tu_00145CC8` | `setUpdateHandler__14cUnknown149138P15cUnknownHandler` | 8 | MATCH |
-| `_Unknown/tu_00145CC8` | `isAtClipEnd__14cUnknown149138` | 72 | MATCH |
-| `_Unknown/tu_00145CC8` | `isAtClipStart__14cUnknown149138` | 40 | MATCH |
-| `_Unknown/tu_00145CC8` | `func_00148DB0__14cUnknown149138i` | 8 | MATCH |
-| `_Unknown/tu_00145CC8` | `func_00148DB8__14cUnknown149138` | 16 | MATCH |
-| `_Unknown/tu_00145CC8` | `func_00148DC8__14cUnknown149138` | 16 | MATCH |
-| `_Unknown/tu_00145CC8` | `func_00148DD8__14cUnknown149138i` | 8 | MATCH |
-| `_Unknown/tu_00145CC8` | `func_00148DE0__14cUnknown149138` | 8 | MATCH |
-| `_Unknown/tu_00145CC8` | `func_00148DE8__14cUnknown149138` | 8 | MATCH |
-| `_Unknown/tu_00145CC8` | `func_00148DF0__14cUnknown149138i` | 8 | MATCH |
-| `_Unknown/tu_00145CC8` | `func_00148DF8__14cUnknown149138` | 8 | MATCH |
-| `_Unknown/tu_00145CC8` | `func_00148E00__14cUnknown149138` | 16 | MATCH |
-| `_Unknown/tu_00145CC8` | `func_00148E10__14cUnknown149138` | 8 | MATCH |
-| `_Unknown/tu_00145CC8` | `func_00148E18__14cUnknown149138` | 16 | MATCH |
-| `_Unknown/tu_00145CC8` | `func_00148E28__14cUnknown149138` | 16 | MATCH |
-| `_Unknown/tu_00145CC8` | `func_00148E38__14cUnknown149138` | 16 | MATCH |
-| `_Unknown/tu_00145CC8` | `func_00148E48__14cUnknown149138` | 16 | MATCH |
-| `_Unknown/tu_00145CC8` | `func_00148E58__14cUnknown149138` | 16 | MATCH |
-| `_Unknown/tu_00145CC8` | `func_00148E68__14cUnknown149138` | 16 | MATCH |
-| `_Unknown/tu_00145CC8` | `func_00148E78__14cUnknown149138` | 16 | MATCH |
-| `_Unknown/tu_00145CC8` | `func_00148E88__14cUnknown149138` | 16 | MATCH |
-| `_Unknown/tu_00145CC8` | `func_00148E98__14cUnknown149138` | 16 | MATCH |
-| `_Unknown/tu_00145CC8` | `func_00148EA8__14cUnknown149138` | 16 | MATCH |
-| `_Unknown/tu_00145CC8` | `func_00148EB8__14cUnknown149138` | 16 | MATCH |
-| `_Unknown/tu_00145CC8` | `func_00148EC8__14cUnknown149138` | 16 | MATCH |
-| `_Unknown/tu_00145CC8` | `func_00148ED8__14cUnknown149138` | 16 | MATCH |
-| `_Unknown/tu_00145CC8` | `func_00148EE8__14cUnknown149138` | 16 | MATCH |
-| `_Unknown/tu_00145CC8` | `func_00148EF8__14cUnknown149138` | 16 | MATCH |
-| `_Unknown/tu_00145CC8` | `func_00148F08__14cUnknown149138` | 16 | MATCH |
-| `_Unknown/tu_00145CC8` | `func_00148F18__14cUnknown149138` | 16 | MATCH |
-| `_Unknown/tu_00145CC8` | `func_00148F28__14cUnknown149138` | 16 | MATCH |
-| `_Unknown/tu_00145CC8` | `func_00148F38__14cUnknown149138` | 16 | MATCH |
-| `_Unknown/tu_00145CC8` | `func_00148F48__14cUnknown149138` | 16 | MATCH |
-| `_Unknown/tu_00145CC8` | `func_00148F58__14cUnknown149138` | 16 | MATCH |
-| `_Unknown/tu_00145CC8` | `func_00148F68__14cUnknown149138` | 16 | MATCH |
-| `_Unknown/tu_00145CC8` | `func_00148F78__14cUnknown149138` | 16 | MATCH |
-| `_Unknown/tu_00145CC8` | `func_00148F88__14cUnknown149138` | 16 | MATCH |
-| `_Unknown/tu_00145CC8` | `func_00148F98__14cUnknown149138` | 16 | MATCH |
-| `_Unknown/tu_00145CC8` | `func_00148FA8__14cUnknown149138` | 16 | MATCH |
-| `_Unknown/tu_00145CC8` | `func_00148FB8__14cUnknown149138` | 16 | MATCH |
-| `_Unknown/tu_00145CC8` | `func_00148FC8__14cUnknown149138` | 16 | MATCH |
-| `_Unknown/tu_00145CC8` | `func_00148FD8__14cUnknown149138` | 16 | MATCH |
-| `_Unknown/tu_00145CC8` | `func_00148FE8__14cUnknown149138` | 16 | MATCH |
-| `_Unknown/tu_00145CC8` | `func_00148FF8__14cUnknown149138i` | 8 | MATCH |
-| `_Unknown/tu_00145CC8` | `func_00149000__14cUnknown149138` | 8 | MATCH |
-| `_Unknown/tu_00145CC8` | `func_00149008__14cUnknown149138if` | 16 | MATCH |
-| `_Unknown/tu_00145CC8` | `func_00149018__14cUnknown149138i` | 16 | MATCH |
-| `_Unknown/tu_00145CC8` | `func_00149028__14cUnknown149138if` | 48 | MATCH |
-| `_Unknown/tu_00145CC8` | `func_00149058__14cUnknown149138i` | 16 | MATCH |
-| `_Unknown/tu_00145CC8` | `func_00149068__14cUnknown149138i` | 8 | MATCH |
-| `_Unknown/tu_00145CC8` | `func_00149070__14cUnknown149138` | 8 | MATCH |
-| `_Unknown/tu_00145CC8` | `func_00149078__14cUnknown149138i` | 8 | MATCH |
-| `_Unknown/tu_00145CC8` | `func_00149080__14cUnknown149138` | 8 | MATCH |
-| `_Unknown/tu_00145CC8` | `func_00149088__14cUnknown149138i` | 8 | MATCH |
-| `_Unknown/tu_00145CC8` | `func_00149090__14cUnknown149138` | 8 | MATCH |
-| `_Unknown/tu_00145CC8` | `func_00149098__14cUnknown149138iP12cUnknownClip` | 24 | MATCH |
-| `_Unknown/tu_00145CC8` | `func_001490B0__14cUnknown149138i` | 16 | MATCH |
-| `_Unknown/tu_00145CC8` | `func_001490C0__14cUnknown149138i` | 16 | MATCH |
-| `_Unknown/tu_00145CC8` | `initStateNode` | 88 | MATCH |
-| `_Unknown/tu_00145CC8` | `func_00149128__14cUnknown149138` | 8 | MATCH |
-| `_Unknown/tu_00145CC8` | `func_00149130__14cUnknown149138P13cUnknownRider` | 8 | MATCH |
-| `_Unknown/tu_00145CC8` | `func_00149138` | 128 | MATCH |
-| `_Unknown/tu_00145CC8` | `freeState__14cUnknown146910Pv` | 8 | MATCH |
-| `_Unknown/tu_00145CC8` | `freeClip__14cUnknown146910Pv` | 8 | MATCH |
-| `_Unknown/tu_00145CC8` | `_$_17tUnknownAnimEntry` | 80 | MATCH |
-| `_Unknown/tu_00145CC8` | `__14cUnknown149218` | 32 | MATCH |
-| `_Unknown/tu_00145CC8` | `__14cUnknown149238` | 32 | MATCH |
-| `_Unknown/tu_00145CC8` | `clearClipFlags` | 200 | MATCH |
-| `_Unknown/tu_00145CC8` | `func_00149320__FPv` | 104 | MATCH |
-| `_Unknown/tu_00145CC8` | `func_00149388__FPv` | 104 | MATCH |
+| `animation/animbank` | `func_00145CC8` | 1480 | MATCH |
+| `animation/animbank` | `create__12cUnknownPool` | 184 | MATCH |
+| `animation/animbank` | `destroy__12cUnknownPool` | 80 | MATCH |
+| `animation/animbank` | `pop__12cUnknownPool` | 96 | 99.5% |
+| `animation/animbank` | `push__12cUnknownPoolPv` | 32 | MATCH |
+| `animation/animbank` | `allocClipNode__12cUnknownPool` | 32 | MATCH |
+| `animation/animbank` | `freeClipNode__12cUnknownPoolPv` | 8 | MATCH |
+| `animation/animbank` | `init__14cUnknown149238` | 152 | MATCH |
+| `animation/animbank` | `purge__14cUnknown149238` | 56 | MATCH |
+| `animation/animbank` | `getItem__14cUnknown149238i` | 24 | MATCH |
+| `animation/animbank` | `reset__14cUnknown149238Pv` | 16 | MATCH |
+| `animation/animbank` | `allocStateNode__12cUnknownPool` | 32 | MATCH |
+| `animation/animbank` | `freeStateNode__12cUnknownPoolPv` | 8 | MATCH |
+| `animation/animbank` | `init__14cUnknown149218` | 288 | MATCH |
+| `animation/animbank` | `purge__14cUnknown149218` | 56 | MATCH |
+| `animation/animbank` | `getItem__14cUnknown149218i` | 24 | MATCH |
+| `animation/animbank` | `reset__14cUnknown149218Pv` | 40 | MATCH |
+| `animation/animbank` | `func_001466F8__17tUnknownAnimEntryi` | 32 | MATCH |
+| `animation/animbank` | `func_00146718__17tUnknownAnimEntryiP14cUnknown147658` | 72 | 93.6% |
+| `animation/animbank` | `load__17tUnknownAnimEntryPCci` | 80 | MATCH |
+| `animation/animbank` | `setFile__17tUnknownAnimEntryP16tUnknownAnimFile` | 48 | MATCH |
+| `animation/animbank` | `unload__17tUnknownAnimEntry` | 72 | MATCH |
+| `animation/animbank` | `finishStreaming__17tUnknownAnimEntryP13cAsyncBigFile` | 168 | MATCH |
+| `animation/animbank` | `stream__17tUnknownAnimEntryP13cAsyncBigFilePCci` | 64 | MATCH |
+| `animation/animbank` | `__14cUnknown146910` | 168 | 94.2% |
+| `animation/animbank` | `createClipNode__14cUnknown146910ii` | 272 | 94.7% |
+| `animation/animbank` | `loadBank__14cUnknown146910i` | 40 | MATCH |
+| `animation/animbank` | `streamBank__14cUnknown146910i` | 112 | MATCH |
+| `animation/animbank` | `unloadBanks__14cUnknown146910i` | 144 | MATCH |
+| `animation/animbank` | `createPools__14cUnknown146910` | 48 | MATCH |
+| `animation/animbank` | `destroyPools__14cUnknown146910` | 48 | MATCH |
+| `animation/animbank` | `updateStreaming__14cUnknown146910` | 184 | MATCH |
+| `animation/animbank` | `func_00146D08__14cUnknown146910` | 8 | MATCH |
+| `animation/animbank` | `streamFrontEndBanks__14cUnknown146910` | 224 | 88.4% |
+| `animation/animbank` | `streamRaceBanks__14cUnknown146910` | 216 | 87.9% |
+| `animation/animbank` | `streamLessonBanks__14cUnknown146910` | 232 | 87.0% |
+| `animation/animbank` | `loadLessonBanks__14cUnknown146910` | 216 | 83.6% |
+| `animation/animbank` | `loadRaceBanks__14cUnknown146910` | 176 | MATCH |
+| `animation/animbank` | `loadStartGateBanks__FPvi` | 768 | 72.3% |
+| `animation/animbank` | `streamStartGateBanks__FPv` | 8 | MATCH |
+| `animation/animbank` | `streamFinishBanks` | 464 | 90.2% |
+| `animation/animbank` | `__14cUnknown147658` | 72 | MATCH |
+| `animation/animbank` | `setChild__14cUnknown147658ii` | 24 | MATCH |
+| `animation/animbank` | `sampleClipFrame` | 440 | 62.0% |
+| `animation/animbank` | `freeClipTree` | 160 | MATCH |
+| `animation/animbank` | `setStateClip` | 216 | 79.1% |
+| `animation/animbank` | `fadeOut__14cUnknown149138i` | 136 | MATCH |
+| `animation/animbank` | `fadeInClipState` | 240 | 86.7% |
+| `animation/animbank` | `getClipStateFramesLeft` | 224 | 61.4% |
+| `animation/animbank` | `func_00147BF8` | 208 | 62.5% |
+| `animation/animbank` | `func_00147CC8__14cUnknown149138` | 32 | MATCH |
+| `animation/animbank` | `getClipStateProgress__FP14cUnknown149138` | 112 | MATCH |
+| `animation/animbank` | `writeClipState` | 184 | MATCH |
+| `animation/animbank` | `readClipState` | 248 | MATCH |
+| `animation/animbank` | `resetClipState` | 472 | 63.8% |
+| `animation/animbank` | `freeClipStateNode` | 64 | MATCH |
+| `animation/animbank` | `advanceClipState` | 1168 | 96.1% |
+| `animation/animbank` | `getMinFramesLeft` | 184 | MATCH |
+| `animation/animbank` | `fadeOutAll__14cUnknown148998i` | 96 | MATCH |
+| `animation/animbank` | `func_001486C8` | 152 | MATCH |
+| `animation/animbank` | `func_00148760__14cUnknown148998f` | 56 | MATCH |
+| `animation/animbank` | `func_00148798__14cUnknown148998i` | 48 | MATCH |
+| `animation/animbank` | `writeClipStates` | 128 | MATCH |
+| `animation/animbank` | `readClipStates` | 208 | MATCH |
+| `animation/animbank` | `crossFadeClipState` | 128 | MATCH |
+| `animation/animbank` | `findState__14cUnknown148998i` | 64 | MATCH |
+| `animation/animbank` | `getState__14cUnknown148998i` | 64 | MATCH |
+| `animation/animbank` | `newState` | 32 | MATCH |
+| `animation/animbank` | `func_00148A38__14cUnknown148998` | 56 | MATCH |
+| `animation/animbank` | `func_00148A70__14cUnknown148998i` | 56 | MATCH |
+| `animation/animbank` | `func_00148AA8__14cUnknown148998` | 48 | MATCH |
+| `animation/animbank` | `_$_14cUnknown146910` | 144 | MATCH |
+| `animation/animbank` | `_GLOBAL_$D$gAnimBankMan` | 16 | MATCH |
+| `animation/animbank` | `_GLOBAL_$I$gAnimBankMan` | 96 | MATCH |
+| `animation/animbank` | `func_00148BD8__14cUnknown148BD8ii` | 16 | MATCH |
+| `animation/animbank` | `func_00148BE8` | 192 | MATCH |
+| `animation/animbank` | `getNextClip` | 80 | MATCH |
+| `animation/animbank` | `runUpdateHandler` | 56 | MATCH |
+| `animation/animbank` | `setEndHandler__14cUnknown149138P15cUnknownHandler` | 8 | MATCH |
+| `animation/animbank` | `setUpdateHandler__14cUnknown149138P15cUnknownHandler` | 8 | MATCH |
+| `animation/animbank` | `isAtClipEnd__14cUnknown149138` | 72 | MATCH |
+| `animation/animbank` | `isAtClipStart__14cUnknown149138` | 40 | MATCH |
+| `animation/animbank` | `func_00148DB0__14cUnknown149138i` | 8 | MATCH |
+| `animation/animbank` | `func_00148DB8__14cUnknown149138` | 16 | MATCH |
+| `animation/animbank` | `func_00148DC8__14cUnknown149138` | 16 | MATCH |
+| `animation/animbank` | `func_00148DD8__14cUnknown149138i` | 8 | MATCH |
+| `animation/animbank` | `func_00148DE0__14cUnknown149138` | 8 | MATCH |
+| `animation/animbank` | `func_00148DE8__14cUnknown149138` | 8 | MATCH |
+| `animation/animbank` | `func_00148DF0__14cUnknown149138i` | 8 | MATCH |
+| `animation/animbank` | `func_00148DF8__14cUnknown149138` | 8 | MATCH |
+| `animation/animbank` | `func_00148E00__14cUnknown149138` | 16 | MATCH |
+| `animation/animbank` | `func_00148E10__14cUnknown149138` | 8 | MATCH |
+| `animation/animbank` | `func_00148E18__14cUnknown149138` | 16 | MATCH |
+| `animation/animbank` | `func_00148E28__14cUnknown149138` | 16 | MATCH |
+| `animation/animbank` | `func_00148E38__14cUnknown149138` | 16 | MATCH |
+| `animation/animbank` | `func_00148E48__14cUnknown149138` | 16 | MATCH |
+| `animation/animbank` | `func_00148E58__14cUnknown149138` | 16 | MATCH |
+| `animation/animbank` | `func_00148E68__14cUnknown149138` | 16 | MATCH |
+| `animation/animbank` | `func_00148E78__14cUnknown149138` | 16 | MATCH |
+| `animation/animbank` | `func_00148E88__14cUnknown149138` | 16 | MATCH |
+| `animation/animbank` | `func_00148E98__14cUnknown149138` | 16 | MATCH |
+| `animation/animbank` | `func_00148EA8__14cUnknown149138` | 16 | MATCH |
+| `animation/animbank` | `func_00148EB8__14cUnknown149138` | 16 | MATCH |
+| `animation/animbank` | `func_00148EC8__14cUnknown149138` | 16 | MATCH |
+| `animation/animbank` | `func_00148ED8__14cUnknown149138` | 16 | MATCH |
+| `animation/animbank` | `func_00148EE8__14cUnknown149138` | 16 | MATCH |
+| `animation/animbank` | `func_00148EF8__14cUnknown149138` | 16 | MATCH |
+| `animation/animbank` | `func_00148F08__14cUnknown149138` | 16 | MATCH |
+| `animation/animbank` | `func_00148F18__14cUnknown149138` | 16 | MATCH |
+| `animation/animbank` | `func_00148F28__14cUnknown149138` | 16 | MATCH |
+| `animation/animbank` | `func_00148F38__14cUnknown149138` | 16 | MATCH |
+| `animation/animbank` | `func_00148F48__14cUnknown149138` | 16 | MATCH |
+| `animation/animbank` | `func_00148F58__14cUnknown149138` | 16 | MATCH |
+| `animation/animbank` | `func_00148F68__14cUnknown149138` | 16 | MATCH |
+| `animation/animbank` | `func_00148F78__14cUnknown149138` | 16 | MATCH |
+| `animation/animbank` | `func_00148F88__14cUnknown149138` | 16 | MATCH |
+| `animation/animbank` | `func_00148F98__14cUnknown149138` | 16 | MATCH |
+| `animation/animbank` | `func_00148FA8__14cUnknown149138` | 16 | MATCH |
+| `animation/animbank` | `func_00148FB8__14cUnknown149138` | 16 | MATCH |
+| `animation/animbank` | `func_00148FC8__14cUnknown149138` | 16 | MATCH |
+| `animation/animbank` | `func_00148FD8__14cUnknown149138` | 16 | MATCH |
+| `animation/animbank` | `func_00148FE8__14cUnknown149138` | 16 | MATCH |
+| `animation/animbank` | `func_00148FF8__14cUnknown149138i` | 8 | MATCH |
+| `animation/animbank` | `func_00149000__14cUnknown149138` | 8 | MATCH |
+| `animation/animbank` | `func_00149008__14cUnknown149138if` | 16 | MATCH |
+| `animation/animbank` | `func_00149018__14cUnknown149138i` | 16 | MATCH |
+| `animation/animbank` | `func_00149028__14cUnknown149138if` | 48 | MATCH |
+| `animation/animbank` | `func_00149058__14cUnknown149138i` | 16 | MATCH |
+| `animation/animbank` | `func_00149068__14cUnknown149138i` | 8 | MATCH |
+| `animation/animbank` | `func_00149070__14cUnknown149138` | 8 | MATCH |
+| `animation/animbank` | `func_00149078__14cUnknown149138i` | 8 | MATCH |
+| `animation/animbank` | `func_00149080__14cUnknown149138` | 8 | MATCH |
+| `animation/animbank` | `func_00149088__14cUnknown149138i` | 8 | MATCH |
+| `animation/animbank` | `func_00149090__14cUnknown149138` | 8 | MATCH |
+| `animation/animbank` | `func_00149098__14cUnknown149138iP12cUnknownClip` | 24 | MATCH |
+| `animation/animbank` | `func_001490B0__14cUnknown149138i` | 16 | MATCH |
+| `animation/animbank` | `func_001490C0__14cUnknown149138i` | 16 | MATCH |
+| `animation/animbank` | `initStateNode` | 88 | MATCH |
+| `animation/animbank` | `func_00149128__14cUnknown149138` | 8 | MATCH |
+| `animation/animbank` | `func_00149130__14cUnknown149138P13cUnknownRider` | 8 | MATCH |
+| `animation/animbank` | `func_00149138` | 128 | MATCH |
+| `animation/animbank` | `freeState__14cUnknown146910Pv` | 8 | MATCH |
+| `animation/animbank` | `freeClip__14cUnknown146910Pv` | 8 | MATCH |
+| `animation/animbank` | `_$_17tUnknownAnimEntry` | 80 | MATCH |
+| `animation/animbank` | `__14cUnknown149218` | 32 | MATCH |
+| `animation/animbank` | `__14cUnknown149238` | 32 | MATCH |
+| `animation/animbank` | `clearClipFlags` | 200 | MATCH |
+| `animation/animbank` | `func_00149320__FPv` | 104 | MATCH |
+| `animation/animbank` | `func_00149388__FPv` | 104 | MATCH |
 | `ai/boarderanim` | `initClipState__Fiiiiiii` | 576 | 88.3% |
 | `ai/boarderanim` | `startClipState__Fiiiiii` | 456 | 99.6% |
 | `ai/boarderanim` | `func_001497F8__Fiiiiiii` | 112 | MATCH |
@@ -2671,20 +2671,20 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `main/gamedata` | `resetTrickBooks__9cGameData` | 56 | MATCH |
 | `main/gamedata` | `_GLOBAL_$D$gGameData` | 16 | MATCH |
 | `main/gamedata` | `_GLOBAL_$I$gGameData` | 96 | MATCH |
-| `_Unknown/tu_00157290` | `func_00157290__FPP13tUnknownNamedT0` | 40 | MATCH |
-| `_Unknown/tu_00157290` | `func_001572B8__FPP13tUnknownNamedT0` | 24 | MATCH |
-| `_Unknown/tu_00157290` | `__14cUnknown1572D0` | 5376 | 79.8% |
-| `_Unknown/tu_00157290` | `_$_14cUnknown1572D0` | 32 | MATCH |
-| `_Unknown/tu_00157290` | `func_001587F0__Fv` | 24 | MATCH |
-| `_Unknown/tu_00157290` | `func_00158808__9cGameDataP10tRiderSlotP11tRacePlayer` | 1136 | 80.7% |
-| `_Unknown/tu_00157290` | `func_00158C78__9cGameDataP9tRiderDefPCcP11tRacePlayer` | 944 | 76.1% |
-| `_Unknown/tu_00157290` | `getBoardTextureId__9cGameDataiii` | 80 | MATCH |
-| `_Unknown/tu_00157290` | `getSuitTextureId__9cGameDataiii` | 64 | MATCH |
-| `_Unknown/tu_00157290` | `getBodyModelId__9cGameDataiii` | 64 | MATCH |
-| `_Unknown/tu_00157290` | `getHeadTextureId__9cGameDataiii` | 64 | MATCH |
-| `_Unknown/tu_00157290` | `getHeadModelId__9cGameDataiii` | 64 | MATCH |
-| `_Unknown/tu_00157290` | `func_00159178__9cGameDataPUcPCi` | 136 | MATCH |
-| `_Unknown/tu_00157290` | `func_00159200__FPv` | 104 | MATCH |
+| `main/riderstats` | `func_00157290__FPP13tUnknownNamedT0` | 40 | MATCH |
+| `main/riderstats` | `func_001572B8__FPP13tUnknownNamedT0` | 24 | MATCH |
+| `main/riderstats` | `__14cUnknown1572D0` | 5376 | 79.8% |
+| `main/riderstats` | `_$_14cUnknown1572D0` | 32 | MATCH |
+| `main/riderstats` | `func_001587F0__Fv` | 24 | MATCH |
+| `main/riderstats` | `func_00158808__9cGameDataP10tRiderSlotP11tRacePlayer` | 1136 | 80.7% |
+| `main/riderstats` | `func_00158C78__9cGameDataP9tRiderDefPCcP11tRacePlayer` | 944 | 76.1% |
+| `main/riderstats` | `getBoardTextureId__9cGameDataiii` | 80 | MATCH |
+| `main/riderstats` | `getSuitTextureId__9cGameDataiii` | 64 | MATCH |
+| `main/riderstats` | `getBodyModelId__9cGameDataiii` | 64 | MATCH |
+| `main/riderstats` | `getHeadTextureId__9cGameDataiii` | 64 | MATCH |
+| `main/riderstats` | `getHeadModelId__9cGameDataiii` | 64 | MATCH |
+| `main/riderstats` | `func_00159178__9cGameDataPUcPCi` | 136 | MATCH |
+| `main/riderstats` | `func_00159200__FPv` | 104 | MATCH |
 | `main/raceprogress` | `func_00159268__Fi` | 48 | 72.8% |
 | `main/raceprogress` | `findRaceOrder__FiPi` | 72 | MATCH |
 | `main/raceprogress` | `findShowoffOrder__FiPi` | 72 | MATCH |
@@ -2911,377 +2911,377 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `_Unknown/tu_001650F8` | `func_001658E8__FPv` | 104 | MATCH |
 | `_Unknown/tu_001650F8` | `func_00165950__FPv` | 104 | MATCH |
 | `_Unknown/tu_001659B8` | `func_001659B8` | 88 | MATCH (compiled as `_GLOBAL_$I$*`) |
-| `_Unknown/tu_00165A10` | `setTweenClock__11cFE3DScreenf` | 16 | MATCH |
-| `_Unknown/tu_00165A10` | `setTweenTime__Fff` | 16 | MATCH |
-| `_Unknown/tu_00165A10` | `isInTweenWindow__Ffff` | 104 | MATCH |
-| `_Unknown/tu_00165A10` | `getTweenTime__FPfT0` | 24 | MATCH |
-| `_Unknown/tu_00165A10` | `restoreTweenTime__Fff` | 16 | MATCH |
-| `_Unknown/tu_00165A10` | `shiftTweenTime__Fff` | 64 | MATCH |
-| `_Unknown/tu_00165A10` | `getTweenValue__Fv` | 8 | MATCH |
-| `_Unknown/tu_00165A10` | `tweenFloat__Fff` | 32 | MATCH |
-| `_Unknown/tu_00165A10` | `tweenInt__Fii` | 48 | MATCH |
-| `_Unknown/tu_00165A10` | `__14cUnknown165B58` | 432 | 28.7% |
-| `_Unknown/tu_00165A10` | `_$_14cUnknown165B58` | 528 | 99.2% |
-| `_Unknown/tu_00165A10` | `run__14cUnknown165B58` | 752 | 67.0% |
-| `_Unknown/tu_00165A10` | `arcTangent2__Fff` | 176 | 96.0% |
-| `_Unknown/tu_00165A10` | `wrapAngle__FPf` | 176 | MATCH |
-| `_Unknown/tu_00165A10` | `wrapEulerAngles__FPf` | 224 | 93.9% |
-| `_Unknown/tu_00165A10` | `matrixToAngles__FPC11tDrawMatrix` | 200 | 90.0% |
-| `_Unknown/tu_00165A10` | `func_00166510__FPC11tDrawMatrix` | 192 | 91.6% |
-| `_Unknown/tu_00165A10` | `renderFrontEnd` | 4216 | 51.5% |
-| `_Unknown/tu_00165A10` | `createScreen__11tFE3DModulei` | 664 | MATCH |
-| `_Unknown/tu_00165A10` | `switchScreen__11tFE3DModule` | 176 | MATCH |
-| `_Unknown/tu_00165A10` | `func_00167990__Fv` | 8 | MATCH |
-| `_Unknown/tu_00165A10` | `drawFrameRate` | 496 | 94.7% |
-| `_Unknown/tu_00165A10` | `func_00167B88__11tFE3DModule` | 88 | MATCH |
-| `_Unknown/tu_00165A10` | `loadFrontEnd` | 792 | 73.8% |
-| `_Unknown/tu_00165A10` | `unloadFrontEnd__11tFE3DModule` | 144 | MATCH |
-| `_Unknown/tu_00165A10` | `func_00167F88__11tFE3DModule` | 80 | MATCH |
-| `_Unknown/tu_00165A10` | `func_00167FD8__11tFE3DModule` | 72 | MATCH |
-| `_Unknown/tu_00165A10` | `func_00168020__11tFE3DModule` | 8 | MATCH |
-| `_Unknown/tu_00165A10` | `func_00168028__11tFE3DModule` | 8 | MATCH |
-| `_Unknown/tu_00165A10` | `func_00168030__11tFE3DModule` | 8 | MATCH |
-| `_Unknown/tu_00165A10` | `updateAudio__11tFE3DModule` | 56 | MATCH |
-| `_Unknown/tu_00165A10` | `playEventSound__11tFE3DModulei` | 176 | MATCH |
-| `_Unknown/tu_00165A10` | `func_00168120__Fv` | 8 | MATCH |
-| `_Unknown/tu_00165A10` | `func_00168128__11tFE3DModule` | 128 | MATCH |
-| `_Unknown/tu_00165A10` | `func_001681A8__Fv` | 8 | MATCH |
-| `_Unknown/tu_00165A10` | `checkSecondPlayerJoin__11tFE3DModule` | 184 | MATCH |
-| `_Unknown/tu_00165A10` | `getRiderId__11tFE3DModulei` | 40 | MATCH |
-| `_Unknown/tu_00165A10` | `requestExit__11tFE3DModule` | 16 | MATCH |
-| `_Unknown/tu_00165A10` | `goBack__11tFE3DModule` | 128 | MATCH |
-| `_Unknown/tu_00165A10` | `goForward__11tFE3DModule` | 40 | MATCH |
-| `_Unknown/tu_00165A10` | `getNextScreen__11tFE3DModulePiT1` | 232 | 96.1% |
-| `_Unknown/tu_00165A10` | `activateNextScreen__11tFE3DModule` | 64 | MATCH |
-| `_Unknown/tu_00165A10` | `setNextScreen__11tFE3DModuleii` | 56 | MATCH |
-| `_Unknown/tu_00165A10` | `resetHistory__11tFE3DModule` | 80 | MATCH |
-| `_Unknown/tu_00165A10` | `returnToScreen__11tFE3DModulei` | 160 | MATCH |
-| `_Unknown/tu_00165A10` | `popHistory__11tFE3DModule` | 104 | 67.7% |
-| `_Unknown/tu_00165A10` | `pushHistory__11tFE3DModule` | 192 | 82.6% |
-| `_Unknown/tu_00165A10` | `func_001686C0__11tFE3DModulei` | 8 | MATCH |
-| `_Unknown/tu_00165A10` | `_GLOBAL_$I$setTweenClock__11cFE3DScreenf` | 88 | MATCH |
-| `_Unknown/tu_00165A10` | `setColour__9c2DRenderRC4tRGB` | 16 | MATCH |
-| `_Unknown/tu_00165A10` | `func_00168730__14cUnknown295E90` | 16 | MATCH |
-| `_Unknown/tu_00165A10` | `func_00168740__14cUnknown295E90` | 16 | MATCH |
-| `_Unknown/tu_00165A10` | `func_00168750__14cUnknown295E90i` | 16 | MATCH |
-| `_Unknown/tu_00165A10` | `func_00168760__FP14cUnknown295E90ii` | 32 | MATCH |
-| `_Unknown/tu_00165A10` | `func_00168780__FP14cUnknown295E90i` | 16 | MATCH |
-| `_Unknown/tu_00165A10` | `func_00168790__FP14cUnknown295E90ii` | 16 | MATCH |
-| `_Unknown/tu_00165A10` | `func_001687A0__FP14cUnknown295E90i` | 16 | MATCH |
-| `_Unknown/tu_00165A10` | `func_001687B0__FP14cUnknown295E90iif` | 16 | MATCH |
-| `_Unknown/tu_00165A10` | `func_001687C0__FP14cUnknown295E90i` | 16 | MATCH |
-| `_Unknown/tu_00165A10` | `func_001687D0__FP14cUnknown295E90i` | 16 | MATCH |
-| `_Unknown/tu_00165A10` | `func_001687E0__FP14cUnknown295E90` | 16 | MATCH |
-| `_Unknown/tu_00165A10` | `func_001687F0` | 272 | 92.9% |
-| `_Unknown/tu_00165A10` | `func_00168900__14cUnknown295E90fff` | 88 | MATCH |
-| `_Unknown/tu_00165A10` | `func_00168958__14cUnknown295E90ffff` | 80 | MATCH |
-| `_Unknown/tu_00165A10` | `func_001689A8__14cUnknown295E90` | 16 | MATCH |
-| `_Unknown/tu_00165A10` | `func_001689B8` | 40 | MATCH |
-| `_Unknown/tu_00165A10` | `func_001689E0__FPv` | 104 | MATCH |
-| `_Unknown/tu_00168A48` | `setColour__9c2DRenderfff` | 80 | MATCH |
-| `_Unknown/tu_00168A48` | `__11cFE3DObject` | 320 | 74.6% |
-| `_Unknown/tu_00168A48` | `func_00168BD8__11cFE3DObject` | 56 | MATCH |
-| `_Unknown/tu_00168A48` | `func_00168C10__Fv` | 504 | MATCH |
-| `_Unknown/tu_00168A48` | `func_00168E08__Fv` | 112 | 71.4% |
-| `_Unknown/tu_00168A48` | `func_00168E78__11cFE3DObject` | 16 | MATCH |
-| `_Unknown/tu_00168A48` | `addInstance__11cFE3DObjectii` | 144 | MATCH |
-| `_Unknown/tu_00168A48` | `findInstance__11cFE3DObjecti` | 80 | MATCH |
-| `_Unknown/tu_00168A48` | `playRange__11cFE3DObjectfff` | 400 | 58.4% |
-| `_Unknown/tu_00168A48` | `advanceAnim__11cFE3DObjectf` | 592 | 79.6% |
-| `_Unknown/tu_00168A48` | `queueAnim__11cFE3DObjectiii` | 392 | MATCH |
-| `_Unknown/tu_00168A48` | `clearAnimQueue__11cFE3DObject` | 56 | MATCH |
-| `_Unknown/tu_00168A48` | `playNextAnim` | 232 | MATCH |
-| `_Unknown/tu_00168A48` | `func_001695F0__11cFE3DObjecti` | 296 | 75.2% |
-| `_Unknown/tu_00168A48` | `func_00169718__11cFE3DObject` | 32 | 88.8% |
-| `_Unknown/tu_00168A48` | `func_00169738__9cFE3DList` | 8 | MATCH |
-| `_Unknown/tu_00168A48` | `addSwapInstance__11cFE3DObjecti` | 80 | MATCH |
-| `_Unknown/tu_00168A48` | `nextSwapInstance__11cFE3DObject` | 48 | MATCH |
-| `_Unknown/tu_00168A48` | `func_001697C0__9cFE3DList` | 8 | MATCH |
-| `_Unknown/tu_00168A48` | `func_001697C8__9cFE3DList` | 8 | MATCH |
-| `_Unknown/tu_00168A48` | `func_001697D0__9cFE3DLink` | 32 | MATCH |
-| `_Unknown/tu_00168A48` | `_$_21cFE3DObjectUnknown118` | 80 | MATCH |
-| `_Unknown/tu_00168A48` | `addNode__9cFE3DListP15tInstanceRecordi` | 784 | 78.3% |
-| `_Unknown/tu_00168A48` | `add__9cFE3DListi` | 152 | MATCH |
-| `_Unknown/tu_00168A48` | `remAll__9cFE3DList` | 176 | 97.2% |
-| `_Unknown/tu_00168A48` | `toHead__9cFE3DList` | 16 | MATCH |
-| `_Unknown/tu_00168A48` | `toTail__9cFE3DList` | 16 | MATCH |
-| `_Unknown/tu_00168A48` | `toNext__9cFE3DList` | 32 | MATCH |
-| `_Unknown/tu_00168A48` | `toPrev__9cFE3DList` | 32 | MATCH |
-| `_Unknown/tu_00168A48` | `isAtTail__9cFE3DList` | 24 | MATCH |
-| `_Unknown/tu_00168A48` | `isAtHead__9cFE3DList` | 24 | MATCH |
-| `_Unknown/tu_00168A48` | `find__9cFE3DListi` | 112 | MATCH |
-| `_Unknown/tu_00168A48` | `findSelected__9cFE3DList` | 104 | MATCH |
-| `_Unknown/tu_00168A48` | `setCursor__9cFE3DListii` | 80 | MATCH |
-| `_Unknown/tu_00168A48` | `renderObjectList` | 168 | MATCH |
-| `_Unknown/tu_00168A48` | `updateAnims__9cFE3DList` | 120 | MATCH |
-| `_Unknown/tu_00168A48` | `poseAll__9cFE3DList` | 552 | 77.4% |
-| `_Unknown/tu_00168A48` | `__14cFE3DModelView` | 64 | MATCH |
-| `_Unknown/tu_00168A48` | `_$_14cFE3DModelView` | 24 | MATCH |
-| `_Unknown/tu_00168A48` | `addEntry__14cFE3DModelViewi` | 72 | 83.3% |
-| `_Unknown/tu_00168A48` | `remEntry__14cFE3DModelViewi` | 56 | MATCH |
-| `_Unknown/tu_00168A48` | `remAllEntries__14cFE3DModelView` | 24 | MATCH |
-| `_Unknown/tu_00168A48` | `func_0016AC58__14cFE3DModelView` | 96 | MATCH |
-| `_Unknown/tu_00168A48` | `getFocusedEntry__14cFE3DModelView` | 64 | MATCH |
-| `_Unknown/tu_00168A48` | `getFocusedIndex__14cFE3DModelView` | 64 | MATCH |
-| `_Unknown/tu_00168A48` | `inputEntries__14cFE3DModelViewi` | 136 | MATCH |
-| `_Unknown/tu_00168A48` | `input__14cFE3DModelViewi` | 48 | MATCH |
-| `_Unknown/tu_00168A48` | `func_00168BD8__14cFE3DModelView` | 80 | MATCH |
-| `_Unknown/tu_00168A48` | `func_0016A990__14cFE3DModelView` | 96 | MATCH |
-| `_Unknown/tu_00168A48` | `func_00168E78__14cFE3DModelView` | 40 | MATCH |
-| `_Unknown/tu_00168A48` | `func_0016A4F8__11cFE3DObjecti` | 16 | MATCH |
-| `_Unknown/tu_00168A48` | `func_0016A508__14cUnknown295E90ffff` | 80 | MATCH |
-| `_Unknown/tu_00168A48` | `_$_14cUnknown1D7DF0` | 32 | MATCH |
-| `_Unknown/tu_00168A48` | `func_0016A578__14cFE3DModelView` | 8 | MATCH |
-| `_Unknown/tu_00168A48` | `getNumEntries__14cFE3DModelView` | 8 | MATCH |
-| `_Unknown/tu_00168A48` | `getEntry__14cFE3DModelViewi` | 24 | MATCH |
-| `_Unknown/tu_00168A48` | `_$_9cFE3DLink` | 32 | MATCH |
-| `_Unknown/tu_00168A48` | `setAnimTime__11cFE3DObjectf` | 8 | MATCH |
-| `_Unknown/tu_00168A48` | `getAnimEnd__11cFE3DObject` | 8 | MATCH |
-| `_Unknown/tu_00168A48` | `getAnimStart__11cFE3DObject` | 8 | MATCH |
-| `_Unknown/tu_00168A48` | `getAnimTime__11cFE3DObject` | 8 | MATCH |
-| `_Unknown/tu_00168A48` | `isAnimating__11cFE3DObject` | 16 | MATCH |
-| `_Unknown/tu_00168A48` | `loopBackward__11cFE3DObject` | 16 | MATCH |
-| `_Unknown/tu_00168A48` | `loopForward__11cFE3DObject` | 16 | MATCH |
-| `_Unknown/tu_00168A48` | `playBackward__11cFE3DObject` | 16 | MATCH |
-| `_Unknown/tu_00168A48` | `playForward__11cFE3DObject` | 16 | MATCH |
-| `_Unknown/tu_00168A48` | `func_0016A630__11cFE3DObject` | 16 | MATCH |
-| `_Unknown/tu_00168A48` | `stopAnim__11cFE3DObject` | 16 | MATCH |
-| `_Unknown/tu_00168A48` | `isPingPong__11cFE3DObject` | 16 | MATCH |
-| `_Unknown/tu_00168A48` | `isLoopingBackward__11cFE3DObject` | 16 | MATCH |
-| `_Unknown/tu_00168A48` | `isLoopingForward__11cFE3DObject` | 16 | MATCH |
-| `_Unknown/tu_00168A48` | `isPlayingBackward__11cFE3DObject` | 16 | MATCH |
-| `_Unknown/tu_00168A48` | `isPlayingForward__11cFE3DObject` | 16 | MATCH |
-| `_Unknown/tu_00168A48` | `func_0016A6A0__11cFE3DObject` | 16 | MATCH |
-| `_Unknown/tu_00168A48` | `isAnimStopped__11cFE3DObject` | 16 | MATCH |
-| `_Unknown/tu_00168A48` | `func_0016A6C0__11cFE3DObject` | 8 | MATCH |
-| `_Unknown/tu_00168A48` | `func_0016A6C8__11cFE3DObject` | 8 | MATCH |
-| `_Unknown/tu_00168A48` | `func_0016A6D0__11cFE3DObject` | 8 | MATCH |
-| `_Unknown/tu_00168A48` | `func_0016A6D8__11cFE3DObject` | 8 | MATCH |
-| `_Unknown/tu_00168A48` | `func_0016A6E0__11cFE3DObject` | 8 | MATCH |
-| `_Unknown/tu_00168A48` | `func_0016A6E8__11cFE3DObject` | 8 | MATCH |
-| `_Unknown/tu_00168A48` | `func_0016A6F0__11cFE3DObject` | 8 | MATCH |
-| `_Unknown/tu_00168A48` | `func_0016A6F8__11cFE3DObject` | 8 | MATCH |
-| `_Unknown/tu_00168A48` | `isSelected__11cFE3DObject` | 16 | MATCH |
-| `_Unknown/tu_00168A48` | `deselect__11cFE3DObject` | 24 | MATCH |
-| `_Unknown/tu_00168A48` | `select__11cFE3DObject` | 16 | MATCH |
-| `_Unknown/tu_00168A48` | `clearColour__11cFE3DObject` | 8 | MATCH |
-| `_Unknown/tu_00168A48` | `setColour__11cFE3DObjectRC11tFE3DColour` | 104 | MATCH |
-| `_Unknown/tu_00168A48` | `setAlpha__11cFE3DObjectf` | 8 | MATCH |
-| `_Unknown/tu_00168A48` | `func_0016A7B0__11cFE3DObject` | 16 | MATCH |
-| `_Unknown/tu_00168A48` | `func_0016A7C0__11cFE3DObject` | 24 | MATCH |
-| `_Unknown/tu_00168A48` | `func_0016A7D8__11cFE3DObject` | 16 | MATCH |
-| `_Unknown/tu_00168A48` | `isDimmed__11cFE3DObject` | 16 | MATCH |
-| `_Unknown/tu_00168A48` | `undim__11cFE3DObject` | 24 | MATCH |
-| `_Unknown/tu_00168A48` | `dim__11cFE3DObject` | 16 | MATCH |
-| `_Unknown/tu_00168A48` | `isShown__11cFE3DObject` | 16 | MATCH |
-| `_Unknown/tu_00168A48` | `hide__11cFE3DObject` | 24 | MATCH |
-| `_Unknown/tu_00168A48` | `show__11cFE3DObject` | 16 | MATCH |
-| `_Unknown/tu_00168A48` | `getFlags__11cFE3DObject` | 8 | MATCH |
-| `_Unknown/tu_00168A48` | `clearFlags__11cFE3DObject` | 8 | MATCH |
-| `_Unknown/tu_00168A48` | `getPosition__11cFE3DObject` | 128 | MATCH |
-| `_Unknown/tu_00168A48` | `func_0016A8E8__11cFE3DObjectiif` | 16 | MATCH |
-| `_Unknown/tu_00168A48` | `setScale__11cFE3DObjectf` | 16 | MATCH |
-| `_Unknown/tu_00168A48` | `func_0016A908__11cFE3DObjectiiiiiiiiii` | 64 | MATCH |
-| `_Unknown/tu_00168A48` | `func_0016A948__11cFE3DObject` | 16 | MATCH |
-| `_Unknown/tu_00168A48` | `func_0016A958__11cFE3DObject` | 8 | MATCH |
-| `_Unknown/tu_00168A48` | `func_0016A960__11cFE3DObject` | 8 | MATCH |
-| `_Unknown/tu_00168A48` | `func_0016A968__11cFE3DObject` | 8 | MATCH |
-| `_Unknown/tu_00168A48` | `func_0016A970__11cFE3DObject` | 16 | MATCH |
-| `_Unknown/tu_00168A48` | `func_0016A980__11cFE3DObject` | 8 | MATCH |
-| `_Unknown/tu_00168A48` | `func_0016A988__11cFE3DObject` | 8 | MATCH |
-| `_Unknown/tu_00168A48` | `func_0016A990__11cFE3DObject` | 8 | MATCH |
-| `_Unknown/tu_00168A48` | `func_0016A998__11cFE3DObjectRC6t4vect` | 16 | MATCH |
-| `_Unknown/tu_00168A48` | `func_0016A9A8__11cFE3DObjectRC6t4vect` | 16 | MATCH |
-| `_Unknown/tu_00168A48` | `func_0016A9B8__11cFE3DObjectR6t4vect` | 16 | MATCH |
-| `_Unknown/tu_00168A48` | `func_0016A9C8__11cFE3DObjectR6t4vect` | 16 | MATCH |
-| `_Unknown/tu_00168A48` | `func_0016A9D8__11cFE3DObjectR6t4vect` | 48 | MATCH |
-| `_Unknown/tu_00168A48` | `func_0016AA08__11cFE3DObjectR6t4vect` | 88 | MATCH |
-| `_Unknown/tu_00168A48` | `input__11cFE3DObjecti` | 64 | MATCH |
-| `_Unknown/tu_00168A48` | `onInput__11cFE3DObjecti` | 8 | MATCH |
-| `_Unknown/tu_00168A48` | `onLoseFocus__11cFE3DObject` | 8 | MATCH |
-| `_Unknown/tu_00168A48` | `onGainFocus__11cFE3DObject` | 8 | MATCH |
-| `_Unknown/tu_00168A48` | `loseFocus__11cFE3DObject` | 96 | MATCH |
-| `_Unknown/tu_00168A48` | `gainFocus__11cFE3DObject` | 96 | MATCH |
-| `_Unknown/tu_00168A48` | `hasFocus__11cFE3DObject` | 8 | MATCH |
-| `_Unknown/tu_00168A48` | `clearFocus__11cFE3DObject` | 8 | MATCH |
-| `_Unknown/tu_00168A48` | `func_0016AB88__11cFE3DObjectii` | 16 | MATCH |
-| `_Unknown/tu_00168A48` | `func_0016AB98__11cFE3DObject` | 56 | MATCH |
-| `_Unknown/tu_00168A48` | `setLoseFocusCallback__11cFE3DObjectii` | 16 | MATCH |
-| `_Unknown/tu_00168A48` | `callLoseFocusCallback__11cFE3DObject` | 56 | MATCH |
-| `_Unknown/tu_00168A48` | `setGainFocusCallback__11cFE3DObjectii` | 16 | MATCH |
-| `_Unknown/tu_00168A48` | `callGainFocusCallback__11cFE3DObject` | 48 | MATCH |
-| `_Unknown/tu_00168A48` | `func_0016AC58__11cFE3DObject` | 8 | MATCH |
-| `_Unknown/tu_00168A48` | `_$_11cFE3DObject` | 96 | MATCH |
-| `_Unknown/tu_00168A48` | `func_0016ACC0__FPv` | 104 | MATCH |
-| `_Unknown/tu_0016AD28` | `__14cFE3DMCOverlayP11tFE3DModuleP11cFE3DScreenii` | 344 | 76.7% |
-| `_Unknown/tu_0016AD28` | `_$_14cFE3DMCOverlay` | 80 | MATCH |
-| `_Unknown/tu_0016AD28` | `getInput__14cFE3DMCOverlay` | 32 | MATCH |
-| `_Unknown/tu_0016AD28` | `func_0016AEF0__FPCi` | 8 | MATCH |
-| `_Unknown/tu_0016AD28` | `UpdateLoadDone__14cFE3DMCOverlay` | 32 | MATCH |
-| `_Unknown/tu_0016AD28` | `process__14cFE3DMCOverlay` | 120 | MATCH |
-| `_Unknown/tu_0016AD28` | `func_0016AF90__14cFE3DMCOverlay` | 8 | MATCH |
-| `_Unknown/tu_0016AD28` | `draw__14cFE3DMCOverlayi` | 64 | 65.7% |
-| `_Unknown/tu_0016AD28` | `drawLoadScreen__14cFE3DMCOverlay` | 312 | MATCH |
-| `_Unknown/tu_0016AD28` | `drawMenuLine` | 456 | 96.6% |
-| `_Unknown/tu_0016AD28` | `drawCardTitle` | 256 | 71.7% |
-| `_Unknown/tu_0016AD28` | `drawButtonLegend` | 760 | 94.5% |
-| `_Unknown/tu_0016AD28` | `drawFileSelectionBar` | 304 | 88.8% |
-| `_Unknown/tu_0016AD28` | `drawFileTitles` | 416 | 90.2% |
-| `_Unknown/tu_0016AD28` | `drawSaveScreen__14cFE3DMCOverlay` | 272 | MATCH |
-| `_Unknown/tu_0016AD28` | `drawCardWarning__14cFE3DMCOverlay` | 264 | MATCH |
-| `_Unknown/tu_0016AD28` | `drawMessage__14cFE3DMCOverlayPCUs` | 208 | MATCH |
-| `_Unknown/tu_0016AD28` | `func_001DC3E8__14cFE3DMCOverlay` | 8 | MATCH |
-| `_Unknown/tu_0016AD28` | `drawQuestion__14cFE3DMCOverlayPCUsT1T1i` | 48 | MATCH |
-| `_Unknown/tu_0016AD28` | `func_001DC3E0__14cFE3DMCOverlay` | 8 | MATCH |
-| `_Unknown/tu_0016AD28` | `callbackLoadStart__14cFE3DMCOverlay` | 32 | 54.4% |
-| `_Unknown/tu_0016AD28` | `callbackReadStart__14cFE3DMCOverlay` | 160 | MATCH |
-| `_Unknown/tu_0016AD28` | `callbackReadUpdate__14cFE3DMCOverlayi` | 232 | 91.3% |
-| `_Unknown/tu_0016AD28` | `callbackReadEnd__14cFE3DMCOverlay` | 168 | MATCH |
-| `_Unknown/tu_0016AD28` | `callbackReadFailed__14cFE3DMCOverlay` | 32 | 54.4% |
-| `_Unknown/tu_0016AD28` | `callbackWriteStart__14cFE3DMCOverlay` | 40 | MATCH |
-| `_Unknown/tu_0016AD28` | `callbackWriteUpdate__14cFE3DMCOverlayi` | 8 | MATCH |
-| `_Unknown/tu_0016AD28` | `callbackWriteFailed__14cFE3DMCOverlay` | 24 | 33.3% |
-| `_Unknown/tu_0016AD28` | `callbackWriteEnd__14cFE3DMCOverlay` | 40 | MATCH |
-| `_Unknown/tu_0016AD28` | `onAccept__14cFE3DMCOverlay` | 8 | MATCH |
-| `_Unknown/tu_0016AD28` | `onCancel__14cFE3DMCOverlay` | 8 | MATCH |
-| `_Unknown/tu_0016AD28` | `func_001DC440__14cFE3DMCOverlay` | 8 | MATCH |
-| `_Unknown/tu_0016AD28` | `func_001DC3F0__14cFE3DMCOverlay` | 8 | MATCH |
-| `_Unknown/tu_0016AD28` | `_GLOBAL_$I$__14cFE3DMCOverlayP11tFE3DModuleP11cFE3DScreenii` | 88 | MATCH |
-| `_Unknown/tu_0016AD28` | `func_001DC418__14cFE3DMCOverlay` | 8 | MATCH |
-| `_Unknown/tu_0016AD28` | `drawSaving__14cFE3DMCOverlay` | 8 | MATCH |
-| `_Unknown/tu_0016AD28` | `drawLoading__14cFE3DMCOverlay` | 8 | MATCH |
-| `_Unknown/tu_0016AD28` | `func_0016C038__FPCi` | 8 | MATCH |
-| `_Unknown/tu_0016AD28` | `getCardStatus__FP11cPS2MemCardPUs` | 16 | MATCH |
-| `_Unknown/tu_0016AD28` | `func_0016C050__FP14cUnknown295E90ii` | 32 | MATCH |
-| `_Unknown/tu_0016AD28` | `func_0016C070__FP14cUnknown295E90i` | 16 | MATCH |
-| `_Unknown/tu_0016AD28` | `func_0016C080__FP14cUnknown295E90i` | 16 | MATCH |
-| `_Unknown/tu_0016C090` | `drawTextAligned__FP5cFontiiPCcif` | 384 | MATCH |
-| `_Unknown/tu_0016C090` | `drawWideTextAligned__FP5cFontiiPCUsif` | 384 | MATCH |
-| `_Unknown/tu_0016C090` | `func_0016C390__Fii` | 64 | MATCH |
-| `_Unknown/tu_0016C090` | `__11cFE3DScreenP11tFE3DModule` | 456 | 60.1% |
-| `_Unknown/tu_0016C090` | `func_0016C598__11cFE3DScreeni` | 56 | 50.9% |
-| `_Unknown/tu_0016C090` | `_$_11cFE3DScreen` | 152 | MATCH |
-| `_Unknown/tu_0016C090` | `func_0016C668` | 136 | 74.8% |
-| `_Unknown/tu_0016C090` | `openMessageBox__11cFE3DScreenP5cFontPCUsT2T2i` | 1160 | 98.0% |
-| `_Unknown/tu_0016C090` | `closeMessageBox__11cFE3DScreen` | 184 | MATCH |
-| `_Unknown/tu_0016C090` | `showNotice__11cFE3DScreenii` | 80 | MATCH |
-| `_Unknown/tu_0016C090` | `hideNotice__11cFE3DScreen` | 64 | MATCH |
-| `_Unknown/tu_0016C090` | `func_0016CCC0__11cFE3DScreen` | 112 | MATCH |
-| `_Unknown/tu_0016C090` | `func_0016CD30__11cFE3DScreen` | 112 | MATCH |
-| `_Unknown/tu_0016C090` | `hideEntries__11cFE3DScreeni` | 184 | MATCH |
-| `_Unknown/tu_0016C090` | `showEntries__11cFE3DScreeni` | 184 | MATCH |
-| `_Unknown/tu_0016C090` | `addViewObject__11cFE3DScreenii` | 40 | MATCH |
-| `_Unknown/tu_0016C090` | `func_0016CF38__11cFE3DScreen` | 96 | MATCH |
-| `_Unknown/tu_0016C090` | `func_0016CF98__11cFE3DScreeni` | 1592 | 91.5% |
-| `_Unknown/tu_0016C090` | `drawHelpColumn__11cFE3DScreenPCiiiiiiff` | 984 | 93.9% |
-| `_Unknown/tu_0016C090` | `drawHelp__11cFE3DScreen` | 688 | 86.5% |
-| `_Unknown/tu_0016C090` | `func_0016DC58__11cFE3DScreen` | 8 | MATCH |
-| `_Unknown/tu_0016C090` | `func_0016DC60__11cFE3DScreen` | 240 | MATCH |
-| `_Unknown/tu_0016C090` | `func_0016DD50__11cFE3DScreen` | 16 | MATCH |
-| `_Unknown/tu_0016C090` | `hasObject__11cFE3DScreeni` | 40 | MATCH |
-| `_Unknown/tu_0016C090` | `findObject__11cFE3DScreeni` | 72 | MATCH |
-| `_Unknown/tu_0016C090` | `findObjectNode__11cFE3DScreeni` | 32 | MATCH |
-| `_Unknown/tu_0016C090` | `getCurrentObject__11cFE3DScreen` | 16 | MATCH |
-| `_Unknown/tu_0016C090` | `getCursorObject__11cFE3DScreeni` | 24 | MATCH |
-| `_Unknown/tu_0016C090` | `func_0016DE18__11cFE3DScreen` | 136 | MATCH |
-| `_Unknown/tu_0016C090` | `checkIdleTimeout__11cFE3DScreeni` | 96 | MATCH |
-| `_Unknown/tu_0016C090` | `getObjectPosition2D__11cFE3DScreeniPiT2` | 72 | MATCH |
-| `_Unknown/tu_0016C090` | `getObjectPosition__11cFE3DScreeniPiT2T2` | 96 | MATCH |
-| `_Unknown/tu_0016C090` | `getObjectTranslation__11cFE3DScreeniR6t4vect` | 80 | MATCH |
-| `_Unknown/tu_0016C090` | `setObjectPosition2D__11cFE3DScreeniii` | 80 | MATCH |
-| `_Unknown/tu_0016C090` | `setObjectPosition__11cFE3DScreeniiii` | 112 | MATCH |
-| `_Unknown/tu_0016C090` | `func_0016E0B8__11cFE3DScreeniRC6t4vect` | 72 | MATCH |
-| `_Unknown/tu_0016C090` | `resetObjectMatrix__11cFE3DScreeni` | 104 | MATCH |
-| `_Unknown/tu_0016C090` | `setObjectIdentity__11cFE3DScreeni` | 104 | MATCH |
-| `_Unknown/tu_0016C090` | `translateObject__11cFE3DScreenifff` | 296 | 80.6% |
-| `_Unknown/tu_0016C090` | `setObjectTranslation__11cFE3DScreeniRC6t4vect` | 72 | MATCH |
-| `_Unknown/tu_0016C090` | `scaleObject__11cFE3DScreenif` | 224 | 92.9% |
-| `_Unknown/tu_0016C090` | `rotateObject__11cFE3DScreenifRC6t4vect` | 400 | 96.3% |
-| `_Unknown/tu_0016C090` | `renderObject__11cFE3DScreenii` | 48 | MATCH |
-| `_Unknown/tu_0016C090` | `renderInstanceAt__11cFE3DScreeniRC8t4Vector` | 512 | 95.7% |
-| `_Unknown/tu_0016C090` | `rotatePoint__11cFE3DScreenPfT1f` | 120 | MATCH |
-| `_Unknown/tu_0016C090` | `addObject__11cFE3DScreenii` | 88 | MATCH |
-| `_Unknown/tu_0016C090` | `addPlayingObject__11cFE3DScreenii` | 112 | MATCH |
-| `_Unknown/tu_0016C090` | `addLoopingObject__11cFE3DScreenii` | 112 | MATCH |
-| `_Unknown/tu_0016C090` | `addHiddenObject__11cFE3DScreenii` | 48 | MATCH |
-| `_Unknown/tu_0016C090` | `func_0016E9C0__11cFE3DScreeniiiiiiiiiii` | 200 | 90.5% |
-| `_Unknown/tu_0016C090` | `func_0016EA88__11cFE3DScreeni` | 48 | MATCH |
-| `_Unknown/tu_0016C090` | `func_0016EAB8__11cFE3DScreeni` | 40 | MATCH |
-| `_Unknown/tu_0016C090` | `showObject__11cFE3DScreeni` | 40 | MATCH |
-| `_Unknown/tu_0016C090` | `hideObject__11cFE3DScreeni` | 48 | MATCH |
-| `_Unknown/tu_0016C090` | `isObjectShown__11cFE3DScreeni` | 80 | MATCH |
-| `_Unknown/tu_0016C090` | `undimObject__11cFE3DScreeni` | 48 | MATCH |
-| `_Unknown/tu_0016C090` | `dimObject__11cFE3DScreeni` | 40 | MATCH |
-| `_Unknown/tu_0016C090` | `showObjects__11cFE3DScreenPi` | 96 | MATCH |
-| `_Unknown/tu_0016C090` | `hideObjects__11cFE3DScreenPi` | 96 | MATCH |
-| `_Unknown/tu_0016C090` | `setEntries__11cFE3DScreenPiii` | 544 | 88.1% |
-| `_Unknown/tu_0016C090` | `highlightEntry__11cFE3DScreenii` | 200 | MATCH |
-| `_Unknown/tu_0016C090` | `func_0016EF88__Fi` | 144 | MATCH |
-| `_Unknown/tu_0016C090` | `unhighlightEntry__11cFE3DScreenii` | 224 | MATCH |
-| `_Unknown/tu_0016C090` | `getLastEntry__11cFE3DScreeni` | 104 | MATCH |
-| `_Unknown/tu_0016C090` | `getSpeechList__11cFE3DScreen` | 104 | MATCH |
-| `_Unknown/tu_0016C090` | `getEntryGroup__11cFE3DScreenii` | 104 | MATCH |
-| `_Unknown/tu_0016C090` | `getEntryObjects__11cFE3DScreenii` | 120 | MATCH |
-| `_Unknown/tu_0016C090` | `getEntry__11cFE3DScreenii` | 48 | MATCH |
-| `_Unknown/tu_0016C090` | `func_0016F2D8__11cFE3DScreenii` | 112 | MATCH |
-| `_Unknown/tu_0016C090` | `getCursorId__11cFE3DScreeni` | 32 | MATCH |
-| `_Unknown/tu_0016C090` | `func_0016F368__11cFE3DScreenif` | 224 | 79.8% |
-| `_Unknown/tu_0016C090` | `func_0016F448__11cFE3DScreeniff` | 240 | 76.8% |
-| `_Unknown/tu_0016C090` | `moveObject__11cFE3DScreeniRC8t4Vector` | 160 | MATCH |
-| `_Unknown/tu_0016C090` | `func_0016F5D8__11cFE3DScreeniRC8t4Vector` | 144 | MATCH |
-| `_Unknown/tu_0016C090` | `slideObject__11cFE3DScreeniPCfi` | 264 | MATCH |
-| `_Unknown/tu_0016C090` | `setObjectAlpha__11cFE3DScreenif` | 48 | MATCH |
-| `_Unknown/tu_0016C090` | `setObjectColour__11cFE3DScreeniRC11tFE3DColour` | 144 | MATCH |
-| `_Unknown/tu_0016C090` | `clearObjectColour__11cFE3DScreeni` | 40 | MATCH |
-| `_Unknown/tu_0016C090` | `blend__11tFE3DColourRC11tFE3DColourT1f` | 160 | MATCH |
-| `_Unknown/tu_0016C090` | `func_0016F8F8__11cFE3DScreen` | 1168 | 95.1% |
-| `_Unknown/tu_0016C090` | `func_0016FD88__11cFE3DScreen` | 8 | MATCH |
-| `_Unknown/tu_0016C090` | `changeCursor__11cFE3DScreenii` | 136 | MATCH |
-| `_Unknown/tu_0016C090` | `func_0016FE18__11cFE3DScreenii` | 160 | MATCH |
-| `_Unknown/tu_0016C090` | `func_0016FEB8__11cFE3DScreenii` | 96 | MATCH |
-| `_Unknown/tu_0016C090` | `func_0016FF18__11cFE3DScreenii` | 64 | MATCH |
-| `_Unknown/tu_0016C090` | `addCommonObjects__11cFE3DScreen` | 216 | MATCH |
-| `_Unknown/tu_0016C090` | `addScreenObjects__11cFE3DScreenii` | 264 | MATCH |
-| `_Unknown/tu_0016C090` | `countBits__11cFE3DScreeni` | 48 | MATCH |
-| `_Unknown/tu_0016C090` | `filterButtons__11cFE3DScreenii` | 136 | MATCH |
-| `_Unknown/tu_0016C090` | `readInput__11cFE3DScreeni` | 456 | 96.6% |
-| `_Unknown/tu_0016C090` | `getInput__11cFE3DScreeni` | 24 | MATCH |
-| `_Unknown/tu_0016C090` | `func_001703D0__11cFE3DScreeni` | 176 | MATCH |
-| `_Unknown/tu_0016C090` | `sayEntry__11cFE3DScreeni` | 272 | MATCH |
-| `_Unknown/tu_0016C090` | `navigate__11cFE3DScreeniii` | 536 | 22.2% |
-| `_Unknown/tu_0016C090` | `changeScreen__11cFE3DScreenii` | 32 | MATCH |
-| `_Unknown/tu_0016C090` | `getUnquotedText__11cFE3DScreeni` | 112 | MATCH |
-| `_Unknown/tu_0016C090` | `func_00170838__Fv` | 40 | MATCH |
-| `_Unknown/tu_0016C090` | `func_00170860__9c2DRenderRC4tRGB` | 16 | MATCH |
-| `_Unknown/tu_0016C090` | `func_00170870__FP14cUnknown295E90ii` | 32 | MATCH |
-| `_Unknown/tu_0016C090` | `func_00170890__FP14cUnknown295E90i` | 16 | MATCH |
-| `_Unknown/tu_0016C090` | `func_001708A0__FP14cUnknown295E90i` | 16 | MATCH |
-| `_Unknown/tu_0016C090` | `func_001708B0__14cUnknown295E90ffff` | 80 | MATCH |
-| `_Unknown/tu_0016C090` | `resetIdleFrames__11cFE3DScreen` | 8 | MATCH |
-| `_Unknown/tu_0016C090` | `addIdleFrames__11cFE3DScreeni` | 16 | MATCH |
-| `_Unknown/tu_0016C090` | `func_00170918__11cFE3DScreenii` | 16 | MATCH |
-| `_Unknown/tu_0016C090` | `func_00170928__11cFE3DScreen` | 72 | MATCH |
-| `_Unknown/tu_0016C090` | `func_00170970__11cFE3DScreen` | 16 | MATCH |
-| `_Unknown/tu_0016C090` | `func_00170980__11cFE3DScreen` | 16 | MATCH |
-| `_Unknown/tu_0016C090` | `func_00170990__11cFE3DScreen` | 40 | MATCH |
-| `_Unknown/tu_0016C090` | `func_001709B8__11cFE3DScreeni` | 64 | MATCH |
-| `_Unknown/tu_0016C090` | `func_001709F8__11cFE3DScreeni` | 8 | MATCH |
-| `_Unknown/tu_0016C090` | `func_00170A00__11cFE3DScreen` | 8 | MATCH |
-| `_Unknown/tu_0016C090` | `func_00170A08__11cFE3DScreen` | 8 | MATCH |
-| `_Unknown/tu_0016C090` | `func_00170A10__11cFE3DScreen` | 56 | MATCH |
-| `_Unknown/tu_0016C090` | `func_00170A48__11cFE3DScreen` | 56 | MATCH |
-| `_Unknown/tu_0016C090` | `func_00170A80__11cFE3DScreen` | 8 | MATCH |
-| `_Unknown/tu_0016C090` | `func_00170A88__11cFE3DScreen` | 8 | MATCH |
-| `_Unknown/tu_0016C090` | `func_00170A90__11cFE3DScreen` | 16 | MATCH |
-| `_Unknown/tu_0016C090` | `func_00170AA0__11cFE3DScreen` | 8 | MATCH |
-| `_Unknown/tu_0016C090` | `func_00170AA8__11cFE3DScreen` | 8 | MATCH |
-| `_Unknown/tu_0016C090` | `func_00170AB0__11cFE3DScreen` | 8 | MATCH |
-| `_Unknown/tu_0016C090` | `func_00170AB8__11cFE3DScreen` | 8 | MATCH |
-| `_Unknown/tu_0016C090` | `func_00170AC0__11cFE3DScreeni` | 8 | MATCH |
-| `_Unknown/tu_0016C090` | `func_00170AC8__11cFE3DScreen` | 8 | MATCH |
-| `_Unknown/tu_0016C090` | `func_00170AD0__11cFE3DScreen` | 8 | MATCH |
-| `_Unknown/tu_0016C090` | `_$_13cFE3DListBase` | 40 | MATCH |
-| `_Unknown/tu_0016C090` | `func_00170B00` | 104 | MATCH |
+| `fe/fe3dmodule` | `setTweenClock__11cFE3DScreenf` | 16 | MATCH |
+| `fe/fe3dmodule` | `setTweenTime__Fff` | 16 | MATCH |
+| `fe/fe3dmodule` | `isInTweenWindow__Ffff` | 104 | MATCH |
+| `fe/fe3dmodule` | `getTweenTime__FPfT0` | 24 | MATCH |
+| `fe/fe3dmodule` | `restoreTweenTime__Fff` | 16 | MATCH |
+| `fe/fe3dmodule` | `shiftTweenTime__Fff` | 64 | MATCH |
+| `fe/fe3dmodule` | `getTweenValue__Fv` | 8 | MATCH |
+| `fe/fe3dmodule` | `tweenFloat__Fff` | 32 | MATCH |
+| `fe/fe3dmodule` | `tweenInt__Fii` | 48 | MATCH |
+| `fe/fe3dmodule` | `__14cUnknown165B58` | 432 | 28.7% |
+| `fe/fe3dmodule` | `_$_14cUnknown165B58` | 528 | 99.2% |
+| `fe/fe3dmodule` | `run__14cUnknown165B58` | 752 | 67.0% |
+| `fe/fe3dmodule` | `arcTangent2__Fff` | 176 | 96.0% |
+| `fe/fe3dmodule` | `wrapAngle__FPf` | 176 | MATCH |
+| `fe/fe3dmodule` | `wrapEulerAngles__FPf` | 224 | 93.9% |
+| `fe/fe3dmodule` | `matrixToAngles__FPC11tDrawMatrix` | 200 | 90.0% |
+| `fe/fe3dmodule` | `func_00166510__FPC11tDrawMatrix` | 192 | 91.6% |
+| `fe/fe3dmodule` | `renderFrontEnd` | 4216 | 51.5% |
+| `fe/fe3dmodule` | `createScreen__11tFE3DModulei` | 664 | MATCH |
+| `fe/fe3dmodule` | `switchScreen__11tFE3DModule` | 176 | MATCH |
+| `fe/fe3dmodule` | `func_00167990__Fv` | 8 | MATCH |
+| `fe/fe3dmodule` | `drawFrameRate` | 496 | 94.7% |
+| `fe/fe3dmodule` | `func_00167B88__11tFE3DModule` | 88 | MATCH |
+| `fe/fe3dmodule` | `loadFrontEnd` | 792 | 73.8% |
+| `fe/fe3dmodule` | `unloadFrontEnd__11tFE3DModule` | 144 | MATCH |
+| `fe/fe3dmodule` | `func_00167F88__11tFE3DModule` | 80 | MATCH |
+| `fe/fe3dmodule` | `func_00167FD8__11tFE3DModule` | 72 | MATCH |
+| `fe/fe3dmodule` | `func_00168020__11tFE3DModule` | 8 | MATCH |
+| `fe/fe3dmodule` | `func_00168028__11tFE3DModule` | 8 | MATCH |
+| `fe/fe3dmodule` | `func_00168030__11tFE3DModule` | 8 | MATCH |
+| `fe/fe3dmodule` | `updateAudio__11tFE3DModule` | 56 | MATCH |
+| `fe/fe3dmodule` | `playEventSound__11tFE3DModulei` | 176 | MATCH |
+| `fe/fe3dmodule` | `func_00168120__Fv` | 8 | MATCH |
+| `fe/fe3dmodule` | `func_00168128__11tFE3DModule` | 128 | MATCH |
+| `fe/fe3dmodule` | `func_001681A8__Fv` | 8 | MATCH |
+| `fe/fe3dmodule` | `checkSecondPlayerJoin__11tFE3DModule` | 184 | MATCH |
+| `fe/fe3dmodule` | `getRiderId__11tFE3DModulei` | 40 | MATCH |
+| `fe/fe3dmodule` | `requestExit__11tFE3DModule` | 16 | MATCH |
+| `fe/fe3dmodule` | `goBack__11tFE3DModule` | 128 | MATCH |
+| `fe/fe3dmodule` | `goForward__11tFE3DModule` | 40 | MATCH |
+| `fe/fe3dmodule` | `getNextScreen__11tFE3DModulePiT1` | 232 | 96.1% |
+| `fe/fe3dmodule` | `activateNextScreen__11tFE3DModule` | 64 | MATCH |
+| `fe/fe3dmodule` | `setNextScreen__11tFE3DModuleii` | 56 | MATCH |
+| `fe/fe3dmodule` | `resetHistory__11tFE3DModule` | 80 | MATCH |
+| `fe/fe3dmodule` | `returnToScreen__11tFE3DModulei` | 160 | MATCH |
+| `fe/fe3dmodule` | `popHistory__11tFE3DModule` | 104 | 67.7% |
+| `fe/fe3dmodule` | `pushHistory__11tFE3DModule` | 192 | 82.6% |
+| `fe/fe3dmodule` | `func_001686C0__11tFE3DModulei` | 8 | MATCH |
+| `fe/fe3dmodule` | `_GLOBAL_$I$setTweenClock__11cFE3DScreenf` | 88 | MATCH |
+| `fe/fe3dmodule` | `setColour__9c2DRenderRC4tRGB` | 16 | MATCH |
+| `fe/fe3dmodule` | `func_00168730__14cUnknown295E90` | 16 | MATCH |
+| `fe/fe3dmodule` | `func_00168740__14cUnknown295E90` | 16 | MATCH |
+| `fe/fe3dmodule` | `func_00168750__14cUnknown295E90i` | 16 | MATCH |
+| `fe/fe3dmodule` | `func_00168760__FP14cUnknown295E90ii` | 32 | MATCH |
+| `fe/fe3dmodule` | `func_00168780__FP14cUnknown295E90i` | 16 | MATCH |
+| `fe/fe3dmodule` | `func_00168790__FP14cUnknown295E90ii` | 16 | MATCH |
+| `fe/fe3dmodule` | `func_001687A0__FP14cUnknown295E90i` | 16 | MATCH |
+| `fe/fe3dmodule` | `func_001687B0__FP14cUnknown295E90iif` | 16 | MATCH |
+| `fe/fe3dmodule` | `func_001687C0__FP14cUnknown295E90i` | 16 | MATCH |
+| `fe/fe3dmodule` | `func_001687D0__FP14cUnknown295E90i` | 16 | MATCH |
+| `fe/fe3dmodule` | `func_001687E0__FP14cUnknown295E90` | 16 | MATCH |
+| `fe/fe3dmodule` | `func_001687F0` | 272 | 92.9% |
+| `fe/fe3dmodule` | `func_00168900__14cUnknown295E90fff` | 88 | MATCH |
+| `fe/fe3dmodule` | `func_00168958__14cUnknown295E90ffff` | 80 | MATCH |
+| `fe/fe3dmodule` | `func_001689A8__14cUnknown295E90` | 16 | MATCH |
+| `fe/fe3dmodule` | `func_001689B8` | 40 | MATCH |
+| `fe/fe3dmodule` | `func_001689E0__FPv` | 104 | MATCH |
+| `fe/fe3dobject` | `setColour__9c2DRenderfff` | 80 | MATCH |
+| `fe/fe3dobject` | `__11cFE3DObject` | 320 | 74.6% |
+| `fe/fe3dobject` | `func_00168BD8__11cFE3DObject` | 56 | MATCH |
+| `fe/fe3dobject` | `func_00168C10__Fv` | 504 | MATCH |
+| `fe/fe3dobject` | `func_00168E08__Fv` | 112 | 71.4% |
+| `fe/fe3dobject` | `func_00168E78__11cFE3DObject` | 16 | MATCH |
+| `fe/fe3dobject` | `addInstance__11cFE3DObjectii` | 144 | MATCH |
+| `fe/fe3dobject` | `findInstance__11cFE3DObjecti` | 80 | MATCH |
+| `fe/fe3dobject` | `playRange__11cFE3DObjectfff` | 400 | 58.4% |
+| `fe/fe3dobject` | `advanceAnim__11cFE3DObjectf` | 592 | 79.6% |
+| `fe/fe3dobject` | `queueAnim__11cFE3DObjectiii` | 392 | MATCH |
+| `fe/fe3dobject` | `clearAnimQueue__11cFE3DObject` | 56 | MATCH |
+| `fe/fe3dobject` | `playNextAnim` | 232 | MATCH |
+| `fe/fe3dobject` | `func_001695F0__11cFE3DObjecti` | 296 | 75.2% |
+| `fe/fe3dobject` | `func_00169718__11cFE3DObject` | 32 | 88.8% |
+| `fe/fe3dobject` | `func_00169738__9cFE3DList` | 8 | MATCH |
+| `fe/fe3dobject` | `addSwapInstance__11cFE3DObjecti` | 80 | MATCH |
+| `fe/fe3dobject` | `nextSwapInstance__11cFE3DObject` | 48 | MATCH |
+| `fe/fe3dobject` | `func_001697C0__9cFE3DList` | 8 | MATCH |
+| `fe/fe3dobject` | `func_001697C8__9cFE3DList` | 8 | MATCH |
+| `fe/fe3dobject` | `func_001697D0__9cFE3DLink` | 32 | MATCH |
+| `fe/fe3dobject` | `_$_21cFE3DObjectUnknown118` | 80 | MATCH |
+| `fe/fe3dobject` | `addNode__9cFE3DListP15tInstanceRecordi` | 784 | 78.3% |
+| `fe/fe3dobject` | `add__9cFE3DListi` | 152 | MATCH |
+| `fe/fe3dobject` | `remAll__9cFE3DList` | 176 | 97.2% |
+| `fe/fe3dobject` | `toHead__9cFE3DList` | 16 | MATCH |
+| `fe/fe3dobject` | `toTail__9cFE3DList` | 16 | MATCH |
+| `fe/fe3dobject` | `toNext__9cFE3DList` | 32 | MATCH |
+| `fe/fe3dobject` | `toPrev__9cFE3DList` | 32 | MATCH |
+| `fe/fe3dobject` | `isAtTail__9cFE3DList` | 24 | MATCH |
+| `fe/fe3dobject` | `isAtHead__9cFE3DList` | 24 | MATCH |
+| `fe/fe3dobject` | `find__9cFE3DListi` | 112 | MATCH |
+| `fe/fe3dobject` | `findSelected__9cFE3DList` | 104 | MATCH |
+| `fe/fe3dobject` | `setCursor__9cFE3DListii` | 80 | MATCH |
+| `fe/fe3dobject` | `renderObjectList` | 168 | MATCH |
+| `fe/fe3dobject` | `updateAnims__9cFE3DList` | 120 | MATCH |
+| `fe/fe3dobject` | `poseAll__9cFE3DList` | 552 | 77.4% |
+| `fe/fe3dobject` | `__14cFE3DModelView` | 64 | MATCH |
+| `fe/fe3dobject` | `_$_14cFE3DModelView` | 24 | MATCH |
+| `fe/fe3dobject` | `addEntry__14cFE3DModelViewi` | 72 | 83.3% |
+| `fe/fe3dobject` | `remEntry__14cFE3DModelViewi` | 56 | MATCH |
+| `fe/fe3dobject` | `remAllEntries__14cFE3DModelView` | 24 | MATCH |
+| `fe/fe3dobject` | `func_0016AC58__14cFE3DModelView` | 96 | MATCH |
+| `fe/fe3dobject` | `getFocusedEntry__14cFE3DModelView` | 64 | MATCH |
+| `fe/fe3dobject` | `getFocusedIndex__14cFE3DModelView` | 64 | MATCH |
+| `fe/fe3dobject` | `inputEntries__14cFE3DModelViewi` | 136 | MATCH |
+| `fe/fe3dobject` | `input__14cFE3DModelViewi` | 48 | MATCH |
+| `fe/fe3dobject` | `func_00168BD8__14cFE3DModelView` | 80 | MATCH |
+| `fe/fe3dobject` | `func_0016A990__14cFE3DModelView` | 96 | MATCH |
+| `fe/fe3dobject` | `func_00168E78__14cFE3DModelView` | 40 | MATCH |
+| `fe/fe3dobject` | `func_0016A4F8__11cFE3DObjecti` | 16 | MATCH |
+| `fe/fe3dobject` | `func_0016A508__14cUnknown295E90ffff` | 80 | MATCH |
+| `fe/fe3dobject` | `_$_14cUnknown1D7DF0` | 32 | MATCH |
+| `fe/fe3dobject` | `func_0016A578__14cFE3DModelView` | 8 | MATCH |
+| `fe/fe3dobject` | `getNumEntries__14cFE3DModelView` | 8 | MATCH |
+| `fe/fe3dobject` | `getEntry__14cFE3DModelViewi` | 24 | MATCH |
+| `fe/fe3dobject` | `_$_9cFE3DLink` | 32 | MATCH |
+| `fe/fe3dobject` | `setAnimTime__11cFE3DObjectf` | 8 | MATCH |
+| `fe/fe3dobject` | `getAnimEnd__11cFE3DObject` | 8 | MATCH |
+| `fe/fe3dobject` | `getAnimStart__11cFE3DObject` | 8 | MATCH |
+| `fe/fe3dobject` | `getAnimTime__11cFE3DObject` | 8 | MATCH |
+| `fe/fe3dobject` | `isAnimating__11cFE3DObject` | 16 | MATCH |
+| `fe/fe3dobject` | `loopBackward__11cFE3DObject` | 16 | MATCH |
+| `fe/fe3dobject` | `loopForward__11cFE3DObject` | 16 | MATCH |
+| `fe/fe3dobject` | `playBackward__11cFE3DObject` | 16 | MATCH |
+| `fe/fe3dobject` | `playForward__11cFE3DObject` | 16 | MATCH |
+| `fe/fe3dobject` | `func_0016A630__11cFE3DObject` | 16 | MATCH |
+| `fe/fe3dobject` | `stopAnim__11cFE3DObject` | 16 | MATCH |
+| `fe/fe3dobject` | `isPingPong__11cFE3DObject` | 16 | MATCH |
+| `fe/fe3dobject` | `isLoopingBackward__11cFE3DObject` | 16 | MATCH |
+| `fe/fe3dobject` | `isLoopingForward__11cFE3DObject` | 16 | MATCH |
+| `fe/fe3dobject` | `isPlayingBackward__11cFE3DObject` | 16 | MATCH |
+| `fe/fe3dobject` | `isPlayingForward__11cFE3DObject` | 16 | MATCH |
+| `fe/fe3dobject` | `func_0016A6A0__11cFE3DObject` | 16 | MATCH |
+| `fe/fe3dobject` | `isAnimStopped__11cFE3DObject` | 16 | MATCH |
+| `fe/fe3dobject` | `func_0016A6C0__11cFE3DObject` | 8 | MATCH |
+| `fe/fe3dobject` | `func_0016A6C8__11cFE3DObject` | 8 | MATCH |
+| `fe/fe3dobject` | `func_0016A6D0__11cFE3DObject` | 8 | MATCH |
+| `fe/fe3dobject` | `func_0016A6D8__11cFE3DObject` | 8 | MATCH |
+| `fe/fe3dobject` | `func_0016A6E0__11cFE3DObject` | 8 | MATCH |
+| `fe/fe3dobject` | `func_0016A6E8__11cFE3DObject` | 8 | MATCH |
+| `fe/fe3dobject` | `func_0016A6F0__11cFE3DObject` | 8 | MATCH |
+| `fe/fe3dobject` | `func_0016A6F8__11cFE3DObject` | 8 | MATCH |
+| `fe/fe3dobject` | `isSelected__11cFE3DObject` | 16 | MATCH |
+| `fe/fe3dobject` | `deselect__11cFE3DObject` | 24 | MATCH |
+| `fe/fe3dobject` | `select__11cFE3DObject` | 16 | MATCH |
+| `fe/fe3dobject` | `clearColour__11cFE3DObject` | 8 | MATCH |
+| `fe/fe3dobject` | `setColour__11cFE3DObjectRC11tFE3DColour` | 104 | MATCH |
+| `fe/fe3dobject` | `setAlpha__11cFE3DObjectf` | 8 | MATCH |
+| `fe/fe3dobject` | `func_0016A7B0__11cFE3DObject` | 16 | MATCH |
+| `fe/fe3dobject` | `func_0016A7C0__11cFE3DObject` | 24 | MATCH |
+| `fe/fe3dobject` | `func_0016A7D8__11cFE3DObject` | 16 | MATCH |
+| `fe/fe3dobject` | `isDimmed__11cFE3DObject` | 16 | MATCH |
+| `fe/fe3dobject` | `undim__11cFE3DObject` | 24 | MATCH |
+| `fe/fe3dobject` | `dim__11cFE3DObject` | 16 | MATCH |
+| `fe/fe3dobject` | `isShown__11cFE3DObject` | 16 | MATCH |
+| `fe/fe3dobject` | `hide__11cFE3DObject` | 24 | MATCH |
+| `fe/fe3dobject` | `show__11cFE3DObject` | 16 | MATCH |
+| `fe/fe3dobject` | `getFlags__11cFE3DObject` | 8 | MATCH |
+| `fe/fe3dobject` | `clearFlags__11cFE3DObject` | 8 | MATCH |
+| `fe/fe3dobject` | `getPosition__11cFE3DObject` | 128 | MATCH |
+| `fe/fe3dobject` | `func_0016A8E8__11cFE3DObjectiif` | 16 | MATCH |
+| `fe/fe3dobject` | `setScale__11cFE3DObjectf` | 16 | MATCH |
+| `fe/fe3dobject` | `func_0016A908__11cFE3DObjectiiiiiiiiii` | 64 | MATCH |
+| `fe/fe3dobject` | `func_0016A948__11cFE3DObject` | 16 | MATCH |
+| `fe/fe3dobject` | `func_0016A958__11cFE3DObject` | 8 | MATCH |
+| `fe/fe3dobject` | `func_0016A960__11cFE3DObject` | 8 | MATCH |
+| `fe/fe3dobject` | `func_0016A968__11cFE3DObject` | 8 | MATCH |
+| `fe/fe3dobject` | `func_0016A970__11cFE3DObject` | 16 | MATCH |
+| `fe/fe3dobject` | `func_0016A980__11cFE3DObject` | 8 | MATCH |
+| `fe/fe3dobject` | `func_0016A988__11cFE3DObject` | 8 | MATCH |
+| `fe/fe3dobject` | `func_0016A990__11cFE3DObject` | 8 | MATCH |
+| `fe/fe3dobject` | `func_0016A998__11cFE3DObjectRC6t4vect` | 16 | MATCH |
+| `fe/fe3dobject` | `func_0016A9A8__11cFE3DObjectRC6t4vect` | 16 | MATCH |
+| `fe/fe3dobject` | `func_0016A9B8__11cFE3DObjectR6t4vect` | 16 | MATCH |
+| `fe/fe3dobject` | `func_0016A9C8__11cFE3DObjectR6t4vect` | 16 | MATCH |
+| `fe/fe3dobject` | `func_0016A9D8__11cFE3DObjectR6t4vect` | 48 | MATCH |
+| `fe/fe3dobject` | `func_0016AA08__11cFE3DObjectR6t4vect` | 88 | MATCH |
+| `fe/fe3dobject` | `input__11cFE3DObjecti` | 64 | MATCH |
+| `fe/fe3dobject` | `onInput__11cFE3DObjecti` | 8 | MATCH |
+| `fe/fe3dobject` | `onLoseFocus__11cFE3DObject` | 8 | MATCH |
+| `fe/fe3dobject` | `onGainFocus__11cFE3DObject` | 8 | MATCH |
+| `fe/fe3dobject` | `loseFocus__11cFE3DObject` | 96 | MATCH |
+| `fe/fe3dobject` | `gainFocus__11cFE3DObject` | 96 | MATCH |
+| `fe/fe3dobject` | `hasFocus__11cFE3DObject` | 8 | MATCH |
+| `fe/fe3dobject` | `clearFocus__11cFE3DObject` | 8 | MATCH |
+| `fe/fe3dobject` | `func_0016AB88__11cFE3DObjectii` | 16 | MATCH |
+| `fe/fe3dobject` | `func_0016AB98__11cFE3DObject` | 56 | MATCH |
+| `fe/fe3dobject` | `setLoseFocusCallback__11cFE3DObjectii` | 16 | MATCH |
+| `fe/fe3dobject` | `callLoseFocusCallback__11cFE3DObject` | 56 | MATCH |
+| `fe/fe3dobject` | `setGainFocusCallback__11cFE3DObjectii` | 16 | MATCH |
+| `fe/fe3dobject` | `callGainFocusCallback__11cFE3DObject` | 48 | MATCH |
+| `fe/fe3dobject` | `func_0016AC58__11cFE3DObject` | 8 | MATCH |
+| `fe/fe3dobject` | `_$_11cFE3DObject` | 96 | MATCH |
+| `fe/fe3dobject` | `func_0016ACC0__FPv` | 104 | MATCH |
+| `fe/fe3dmcoverlay` | `__14cFE3DMCOverlayP11tFE3DModuleP11cFE3DScreenii` | 344 | 76.7% |
+| `fe/fe3dmcoverlay` | `_$_14cFE3DMCOverlay` | 80 | MATCH |
+| `fe/fe3dmcoverlay` | `getInput__14cFE3DMCOverlay` | 32 | MATCH |
+| `fe/fe3dmcoverlay` | `func_0016AEF0__FPCi` | 8 | MATCH |
+| `fe/fe3dmcoverlay` | `UpdateLoadDone__14cFE3DMCOverlay` | 32 | MATCH |
+| `fe/fe3dmcoverlay` | `process__14cFE3DMCOverlay` | 120 | MATCH |
+| `fe/fe3dmcoverlay` | `func_0016AF90__14cFE3DMCOverlay` | 8 | MATCH |
+| `fe/fe3dmcoverlay` | `draw__14cFE3DMCOverlayi` | 64 | 65.7% |
+| `fe/fe3dmcoverlay` | `drawLoadScreen__14cFE3DMCOverlay` | 312 | MATCH |
+| `fe/fe3dmcoverlay` | `drawMenuLine` | 456 | 96.6% |
+| `fe/fe3dmcoverlay` | `drawCardTitle` | 256 | 71.7% |
+| `fe/fe3dmcoverlay` | `drawButtonLegend` | 760 | 94.5% |
+| `fe/fe3dmcoverlay` | `drawFileSelectionBar` | 304 | 88.8% |
+| `fe/fe3dmcoverlay` | `drawFileTitles` | 416 | 90.2% |
+| `fe/fe3dmcoverlay` | `drawSaveScreen__14cFE3DMCOverlay` | 272 | MATCH |
+| `fe/fe3dmcoverlay` | `drawCardWarning__14cFE3DMCOverlay` | 264 | MATCH |
+| `fe/fe3dmcoverlay` | `drawMessage__14cFE3DMCOverlayPCUs` | 208 | MATCH |
+| `fe/fe3dmcoverlay` | `func_001DC3E8__14cFE3DMCOverlay` | 8 | MATCH |
+| `fe/fe3dmcoverlay` | `drawQuestion__14cFE3DMCOverlayPCUsT1T1i` | 48 | MATCH |
+| `fe/fe3dmcoverlay` | `func_001DC3E0__14cFE3DMCOverlay` | 8 | MATCH |
+| `fe/fe3dmcoverlay` | `callbackLoadStart__14cFE3DMCOverlay` | 32 | 54.4% |
+| `fe/fe3dmcoverlay` | `callbackReadStart__14cFE3DMCOverlay` | 160 | MATCH |
+| `fe/fe3dmcoverlay` | `callbackReadUpdate__14cFE3DMCOverlayi` | 232 | 91.3% |
+| `fe/fe3dmcoverlay` | `callbackReadEnd__14cFE3DMCOverlay` | 168 | MATCH |
+| `fe/fe3dmcoverlay` | `callbackReadFailed__14cFE3DMCOverlay` | 32 | 54.4% |
+| `fe/fe3dmcoverlay` | `callbackWriteStart__14cFE3DMCOverlay` | 40 | MATCH |
+| `fe/fe3dmcoverlay` | `callbackWriteUpdate__14cFE3DMCOverlayi` | 8 | MATCH |
+| `fe/fe3dmcoverlay` | `callbackWriteFailed__14cFE3DMCOverlay` | 24 | 33.3% |
+| `fe/fe3dmcoverlay` | `callbackWriteEnd__14cFE3DMCOverlay` | 40 | MATCH |
+| `fe/fe3dmcoverlay` | `onAccept__14cFE3DMCOverlay` | 8 | MATCH |
+| `fe/fe3dmcoverlay` | `onCancel__14cFE3DMCOverlay` | 8 | MATCH |
+| `fe/fe3dmcoverlay` | `func_001DC440__14cFE3DMCOverlay` | 8 | MATCH |
+| `fe/fe3dmcoverlay` | `func_001DC3F0__14cFE3DMCOverlay` | 8 | MATCH |
+| `fe/fe3dmcoverlay` | `_GLOBAL_$I$__14cFE3DMCOverlayP11tFE3DModuleP11cFE3DScreenii` | 88 | MATCH |
+| `fe/fe3dmcoverlay` | `func_001DC418__14cFE3DMCOverlay` | 8 | MATCH |
+| `fe/fe3dmcoverlay` | `drawSaving__14cFE3DMCOverlay` | 8 | MATCH |
+| `fe/fe3dmcoverlay` | `drawLoading__14cFE3DMCOverlay` | 8 | MATCH |
+| `fe/fe3dmcoverlay` | `func_0016C038__FPCi` | 8 | MATCH |
+| `fe/fe3dmcoverlay` | `getCardStatus__FP11cPS2MemCardPUs` | 16 | MATCH |
+| `fe/fe3dmcoverlay` | `func_0016C050__FP14cUnknown295E90ii` | 32 | MATCH |
+| `fe/fe3dmcoverlay` | `func_0016C070__FP14cUnknown295E90i` | 16 | MATCH |
+| `fe/fe3dmcoverlay` | `func_0016C080__FP14cUnknown295E90i` | 16 | MATCH |
+| `fe/fe3dscreen` | `drawTextAligned__FP5cFontiiPCcif` | 384 | MATCH |
+| `fe/fe3dscreen` | `drawWideTextAligned__FP5cFontiiPCUsif` | 384 | MATCH |
+| `fe/fe3dscreen` | `func_0016C390__Fii` | 64 | MATCH |
+| `fe/fe3dscreen` | `__11cFE3DScreenP11tFE3DModule` | 456 | 60.1% |
+| `fe/fe3dscreen` | `func_0016C598__11cFE3DScreeni` | 56 | 50.9% |
+| `fe/fe3dscreen` | `_$_11cFE3DScreen` | 152 | MATCH |
+| `fe/fe3dscreen` | `func_0016C668` | 136 | 74.8% |
+| `fe/fe3dscreen` | `openMessageBox__11cFE3DScreenP5cFontPCUsT2T2i` | 1160 | 98.0% |
+| `fe/fe3dscreen` | `closeMessageBox__11cFE3DScreen` | 184 | MATCH |
+| `fe/fe3dscreen` | `showNotice__11cFE3DScreenii` | 80 | MATCH |
+| `fe/fe3dscreen` | `hideNotice__11cFE3DScreen` | 64 | MATCH |
+| `fe/fe3dscreen` | `func_0016CCC0__11cFE3DScreen` | 112 | MATCH |
+| `fe/fe3dscreen` | `func_0016CD30__11cFE3DScreen` | 112 | MATCH |
+| `fe/fe3dscreen` | `hideEntries__11cFE3DScreeni` | 184 | MATCH |
+| `fe/fe3dscreen` | `showEntries__11cFE3DScreeni` | 184 | MATCH |
+| `fe/fe3dscreen` | `addViewObject__11cFE3DScreenii` | 40 | MATCH |
+| `fe/fe3dscreen` | `func_0016CF38__11cFE3DScreen` | 96 | MATCH |
+| `fe/fe3dscreen` | `func_0016CF98__11cFE3DScreeni` | 1592 | 91.5% |
+| `fe/fe3dscreen` | `drawHelpColumn__11cFE3DScreenPCiiiiiiff` | 984 | 93.9% |
+| `fe/fe3dscreen` | `drawHelp__11cFE3DScreen` | 688 | 86.5% |
+| `fe/fe3dscreen` | `func_0016DC58__11cFE3DScreen` | 8 | MATCH |
+| `fe/fe3dscreen` | `func_0016DC60__11cFE3DScreen` | 240 | MATCH |
+| `fe/fe3dscreen` | `func_0016DD50__11cFE3DScreen` | 16 | MATCH |
+| `fe/fe3dscreen` | `hasObject__11cFE3DScreeni` | 40 | MATCH |
+| `fe/fe3dscreen` | `findObject__11cFE3DScreeni` | 72 | MATCH |
+| `fe/fe3dscreen` | `findObjectNode__11cFE3DScreeni` | 32 | MATCH |
+| `fe/fe3dscreen` | `getCurrentObject__11cFE3DScreen` | 16 | MATCH |
+| `fe/fe3dscreen` | `getCursorObject__11cFE3DScreeni` | 24 | MATCH |
+| `fe/fe3dscreen` | `func_0016DE18__11cFE3DScreen` | 136 | MATCH |
+| `fe/fe3dscreen` | `checkIdleTimeout__11cFE3DScreeni` | 96 | MATCH |
+| `fe/fe3dscreen` | `getObjectPosition2D__11cFE3DScreeniPiT2` | 72 | MATCH |
+| `fe/fe3dscreen` | `getObjectPosition__11cFE3DScreeniPiT2T2` | 96 | MATCH |
+| `fe/fe3dscreen` | `getObjectTranslation__11cFE3DScreeniR6t4vect` | 80 | MATCH |
+| `fe/fe3dscreen` | `setObjectPosition2D__11cFE3DScreeniii` | 80 | MATCH |
+| `fe/fe3dscreen` | `setObjectPosition__11cFE3DScreeniiii` | 112 | MATCH |
+| `fe/fe3dscreen` | `func_0016E0B8__11cFE3DScreeniRC6t4vect` | 72 | MATCH |
+| `fe/fe3dscreen` | `resetObjectMatrix__11cFE3DScreeni` | 104 | MATCH |
+| `fe/fe3dscreen` | `setObjectIdentity__11cFE3DScreeni` | 104 | MATCH |
+| `fe/fe3dscreen` | `translateObject__11cFE3DScreenifff` | 296 | 80.6% |
+| `fe/fe3dscreen` | `setObjectTranslation__11cFE3DScreeniRC6t4vect` | 72 | MATCH |
+| `fe/fe3dscreen` | `scaleObject__11cFE3DScreenif` | 224 | 92.9% |
+| `fe/fe3dscreen` | `rotateObject__11cFE3DScreenifRC6t4vect` | 400 | 96.3% |
+| `fe/fe3dscreen` | `renderObject__11cFE3DScreenii` | 48 | MATCH |
+| `fe/fe3dscreen` | `renderInstanceAt__11cFE3DScreeniRC8t4Vector` | 512 | 95.7% |
+| `fe/fe3dscreen` | `rotatePoint__11cFE3DScreenPfT1f` | 120 | MATCH |
+| `fe/fe3dscreen` | `addObject__11cFE3DScreenii` | 88 | MATCH |
+| `fe/fe3dscreen` | `addPlayingObject__11cFE3DScreenii` | 112 | MATCH |
+| `fe/fe3dscreen` | `addLoopingObject__11cFE3DScreenii` | 112 | MATCH |
+| `fe/fe3dscreen` | `addHiddenObject__11cFE3DScreenii` | 48 | MATCH |
+| `fe/fe3dscreen` | `func_0016E9C0__11cFE3DScreeniiiiiiiiiii` | 200 | 90.5% |
+| `fe/fe3dscreen` | `func_0016EA88__11cFE3DScreeni` | 48 | MATCH |
+| `fe/fe3dscreen` | `func_0016EAB8__11cFE3DScreeni` | 40 | MATCH |
+| `fe/fe3dscreen` | `showObject__11cFE3DScreeni` | 40 | MATCH |
+| `fe/fe3dscreen` | `hideObject__11cFE3DScreeni` | 48 | MATCH |
+| `fe/fe3dscreen` | `isObjectShown__11cFE3DScreeni` | 80 | MATCH |
+| `fe/fe3dscreen` | `undimObject__11cFE3DScreeni` | 48 | MATCH |
+| `fe/fe3dscreen` | `dimObject__11cFE3DScreeni` | 40 | MATCH |
+| `fe/fe3dscreen` | `showObjects__11cFE3DScreenPi` | 96 | MATCH |
+| `fe/fe3dscreen` | `hideObjects__11cFE3DScreenPi` | 96 | MATCH |
+| `fe/fe3dscreen` | `setEntries__11cFE3DScreenPiii` | 544 | 88.1% |
+| `fe/fe3dscreen` | `highlightEntry__11cFE3DScreenii` | 200 | MATCH |
+| `fe/fe3dscreen` | `func_0016EF88__Fi` | 144 | MATCH |
+| `fe/fe3dscreen` | `unhighlightEntry__11cFE3DScreenii` | 224 | MATCH |
+| `fe/fe3dscreen` | `getLastEntry__11cFE3DScreeni` | 104 | MATCH |
+| `fe/fe3dscreen` | `getSpeechList__11cFE3DScreen` | 104 | MATCH |
+| `fe/fe3dscreen` | `getEntryGroup__11cFE3DScreenii` | 104 | MATCH |
+| `fe/fe3dscreen` | `getEntryObjects__11cFE3DScreenii` | 120 | MATCH |
+| `fe/fe3dscreen` | `getEntry__11cFE3DScreenii` | 48 | MATCH |
+| `fe/fe3dscreen` | `func_0016F2D8__11cFE3DScreenii` | 112 | MATCH |
+| `fe/fe3dscreen` | `getCursorId__11cFE3DScreeni` | 32 | MATCH |
+| `fe/fe3dscreen` | `func_0016F368__11cFE3DScreenif` | 224 | 79.8% |
+| `fe/fe3dscreen` | `func_0016F448__11cFE3DScreeniff` | 240 | 76.8% |
+| `fe/fe3dscreen` | `moveObject__11cFE3DScreeniRC8t4Vector` | 160 | MATCH |
+| `fe/fe3dscreen` | `func_0016F5D8__11cFE3DScreeniRC8t4Vector` | 144 | MATCH |
+| `fe/fe3dscreen` | `slideObject__11cFE3DScreeniPCfi` | 264 | MATCH |
+| `fe/fe3dscreen` | `setObjectAlpha__11cFE3DScreenif` | 48 | MATCH |
+| `fe/fe3dscreen` | `setObjectColour__11cFE3DScreeniRC11tFE3DColour` | 144 | MATCH |
+| `fe/fe3dscreen` | `clearObjectColour__11cFE3DScreeni` | 40 | MATCH |
+| `fe/fe3dscreen` | `blend__11tFE3DColourRC11tFE3DColourT1f` | 160 | MATCH |
+| `fe/fe3dscreen` | `func_0016F8F8__11cFE3DScreen` | 1168 | 95.1% |
+| `fe/fe3dscreen` | `func_0016FD88__11cFE3DScreen` | 8 | MATCH |
+| `fe/fe3dscreen` | `changeCursor__11cFE3DScreenii` | 136 | MATCH |
+| `fe/fe3dscreen` | `func_0016FE18__11cFE3DScreenii` | 160 | MATCH |
+| `fe/fe3dscreen` | `func_0016FEB8__11cFE3DScreenii` | 96 | MATCH |
+| `fe/fe3dscreen` | `func_0016FF18__11cFE3DScreenii` | 64 | MATCH |
+| `fe/fe3dscreen` | `addCommonObjects__11cFE3DScreen` | 216 | MATCH |
+| `fe/fe3dscreen` | `addScreenObjects__11cFE3DScreenii` | 264 | MATCH |
+| `fe/fe3dscreen` | `countBits__11cFE3DScreeni` | 48 | MATCH |
+| `fe/fe3dscreen` | `filterButtons__11cFE3DScreenii` | 136 | MATCH |
+| `fe/fe3dscreen` | `readInput__11cFE3DScreeni` | 456 | 96.6% |
+| `fe/fe3dscreen` | `getInput__11cFE3DScreeni` | 24 | MATCH |
+| `fe/fe3dscreen` | `func_001703D0__11cFE3DScreeni` | 176 | MATCH |
+| `fe/fe3dscreen` | `sayEntry__11cFE3DScreeni` | 272 | MATCH |
+| `fe/fe3dscreen` | `navigate__11cFE3DScreeniii` | 536 | 22.2% |
+| `fe/fe3dscreen` | `changeScreen__11cFE3DScreenii` | 32 | MATCH |
+| `fe/fe3dscreen` | `getUnquotedText__11cFE3DScreeni` | 112 | MATCH |
+| `fe/fe3dscreen` | `func_00170838__Fv` | 40 | MATCH |
+| `fe/fe3dscreen` | `func_00170860__9c2DRenderRC4tRGB` | 16 | MATCH |
+| `fe/fe3dscreen` | `func_00170870__FP14cUnknown295E90ii` | 32 | MATCH |
+| `fe/fe3dscreen` | `func_00170890__FP14cUnknown295E90i` | 16 | MATCH |
+| `fe/fe3dscreen` | `func_001708A0__FP14cUnknown295E90i` | 16 | MATCH |
+| `fe/fe3dscreen` | `func_001708B0__14cUnknown295E90ffff` | 80 | MATCH |
+| `fe/fe3dscreen` | `resetIdleFrames__11cFE3DScreen` | 8 | MATCH |
+| `fe/fe3dscreen` | `addIdleFrames__11cFE3DScreeni` | 16 | MATCH |
+| `fe/fe3dscreen` | `func_00170918__11cFE3DScreenii` | 16 | MATCH |
+| `fe/fe3dscreen` | `func_00170928__11cFE3DScreen` | 72 | MATCH |
+| `fe/fe3dscreen` | `func_00170970__11cFE3DScreen` | 16 | MATCH |
+| `fe/fe3dscreen` | `func_00170980__11cFE3DScreen` | 16 | MATCH |
+| `fe/fe3dscreen` | `func_00170990__11cFE3DScreen` | 40 | MATCH |
+| `fe/fe3dscreen` | `func_001709B8__11cFE3DScreeni` | 64 | MATCH |
+| `fe/fe3dscreen` | `func_001709F8__11cFE3DScreeni` | 8 | MATCH |
+| `fe/fe3dscreen` | `func_00170A00__11cFE3DScreen` | 8 | MATCH |
+| `fe/fe3dscreen` | `func_00170A08__11cFE3DScreen` | 8 | MATCH |
+| `fe/fe3dscreen` | `func_00170A10__11cFE3DScreen` | 56 | MATCH |
+| `fe/fe3dscreen` | `func_00170A48__11cFE3DScreen` | 56 | MATCH |
+| `fe/fe3dscreen` | `func_00170A80__11cFE3DScreen` | 8 | MATCH |
+| `fe/fe3dscreen` | `func_00170A88__11cFE3DScreen` | 8 | MATCH |
+| `fe/fe3dscreen` | `func_00170A90__11cFE3DScreen` | 16 | MATCH |
+| `fe/fe3dscreen` | `func_00170AA0__11cFE3DScreen` | 8 | MATCH |
+| `fe/fe3dscreen` | `func_00170AA8__11cFE3DScreen` | 8 | MATCH |
+| `fe/fe3dscreen` | `func_00170AB0__11cFE3DScreen` | 8 | MATCH |
+| `fe/fe3dscreen` | `func_00170AB8__11cFE3DScreen` | 8 | MATCH |
+| `fe/fe3dscreen` | `func_00170AC0__11cFE3DScreeni` | 8 | MATCH |
+| `fe/fe3dscreen` | `func_00170AC8__11cFE3DScreen` | 8 | MATCH |
+| `fe/fe3dscreen` | `func_00170AD0__11cFE3DScreen` | 8 | MATCH |
+| `fe/fe3dscreen` | `_$_13cFE3DListBase` | 40 | MATCH |
+| `fe/fe3dscreen` | `func_00170B00` | 104 | MATCH |
 | `_Unknown/tu_00170B68` | `setRGB__11tFE3DColourfff` | 80 | MATCH |
 | `_Unknown/tu_00170B68` | `blankForMovie__Fv` | 120 | 48.3% |
 | `_Unknown/tu_00170B68` | `restoreAfterMovie__Fv` | 112 | 26.7% |
@@ -3573,11 +3573,11 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `_Unknown/tu_0017EA00` | `func_00180C38__14cUnknown295E90` | 272 | 30.5% |
 | `_Unknown/tu_0017EA00` | `func_00180D48__14cUnknown295E90fff` | 88 | MATCH |
 | `_Unknown/tu_0017EA00` | `func_00180DA0__14cUnknown295E90ffff` | 80 | MATCH |
-| `_Unknown/tu_00180DF0` | `__17cFE3DPlayerScreenP11tFE3DModule` | 96 | MATCH |
-| `_Unknown/tu_00180DF0` | `_$_17cFE3DPlayerScreen` | 24 | MATCH |
-| `_Unknown/tu_00180DF0` | `func_00170A90__17cFE3DPlayerScreen` | 112 | MATCH |
-| `_Unknown/tu_00180DF0` | `func_0016DC60__17cFE3DPlayerScreen` | 464 | MATCH |
-| `_Unknown/tu_00180DF0` | `func_00170AA0__17cFE3DPlayerScreen` | 8 | MATCH |
+| `fe/fe3dplayerscreen` | `__17cFE3DPlayerScreenP11tFE3DModule` | 96 | MATCH |
+| `fe/fe3dplayerscreen` | `_$_17cFE3DPlayerScreen` | 24 | MATCH |
+| `fe/fe3dplayerscreen` | `func_00170A90__17cFE3DPlayerScreen` | 112 | MATCH |
+| `fe/fe3dplayerscreen` | `func_0016DC60__17cFE3DPlayerScreen` | 464 | MATCH |
+| `fe/fe3dplayerscreen` | `func_00170AA0__17cFE3DPlayerScreen` | 8 | MATCH |
 | `input/input` | `setDefaults` | 1416 | MATCH |
 | `input/input` | `func_00181638` | 40 | MATCH |
 | `input/input` | `isAny` | 40 | MATCH |
@@ -3837,22 +3837,22 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `_Unknown/tu_0018AF30` | `_GLOBAL_$I$D_002C4E98` | 72 | MATCH |
 | `_Unknown/tu_0018AF30` | `_$_14cUnknown2C4E98` | 32 | MATCH |
 | `_Unknown/tu_0018AF30` | `func_0018AFA8__FPv` | 104 | MATCH |
-| `_Unknown/tu_0018B010` | `readDiscSector__Fv` | 168 | MATCH |
-| `_Unknown/tu_0018B010` | `hashDiscPath__FPCc` | 88 | MATCH |
-| `_Unknown/tu_0018B010` | `addDiscDirectory__Fiii` | 496 | 77.2% |
-| `_Unknown/tu_0018B010` | `compareDiscPaths__FPCcT0` | 32 | MATCH |
-| `_Unknown/tu_0018B010` | `compareDiscFiles__FPC9tDiscFileT0` | 40 | MATCH |
-| `_Unknown/tu_0018B010` | `compareHashToDiscFile__FPCUiPC9tDiscFile` | 16 | MATCH |
-| `_Unknown/tu_0018B010` | `onDiscInterrupt__Fi` | 32 | MATCH |
-| `_Unknown/tu_0018B010` | `startDiscTransfer__Fv` | 272 | MATCH |
-| `_Unknown/tu_0018B010` | `discReadThread__Fv` | 416 | 91.9% |
-| `_Unknown/tu_0018B010` | `recoverDiscRead__Fv` | 552 | 73.9% |
-| `_Unknown/tu_0018B010` | `checkDiscReadTimeout__Fv` | 88 | MATCH |
-| `_Unknown/tu_0018B010` | `initDiscFileSystem__FiiP9tDiscFilePFi_v` | 648 | 67.0% |
-| `_Unknown/tu_0018B010` | `findDiscFileIndex__FPCciPi` | 328 | 95.1% |
-| `_Unknown/tu_0018B010` | `startDiscFileRead__FiPcii` | 696 | 93.7% |
-| `_Unknown/tu_0018B010` | `getDiscFileInfo__FiPcPi` | 104 | MATCH |
-| `_Unknown/tu_0018B010` | `findDiscFile__FPCc` | 72 | MATCH |
+| `util/discfilesys` | `readDiscSector__Fv` | 168 | MATCH |
+| `util/discfilesys` | `hashDiscPath__FPCc` | 88 | MATCH |
+| `util/discfilesys` | `addDiscDirectory__Fiii` | 496 | 77.2% |
+| `util/discfilesys` | `compareDiscPaths__FPCcT0` | 32 | MATCH |
+| `util/discfilesys` | `compareDiscFiles__FPC9tDiscFileT0` | 40 | MATCH |
+| `util/discfilesys` | `compareHashToDiscFile__FPCUiPC9tDiscFile` | 16 | MATCH |
+| `util/discfilesys` | `onDiscInterrupt__Fi` | 32 | MATCH |
+| `util/discfilesys` | `startDiscTransfer__Fv` | 272 | MATCH |
+| `util/discfilesys` | `discReadThread__Fv` | 416 | 91.9% |
+| `util/discfilesys` | `recoverDiscRead__Fv` | 552 | 73.9% |
+| `util/discfilesys` | `checkDiscReadTimeout__Fv` | 88 | MATCH |
+| `util/discfilesys` | `initDiscFileSystem__FiiP9tDiscFilePFi_v` | 648 | 67.0% |
+| `util/discfilesys` | `findDiscFileIndex__FPCciPi` | 328 | 95.1% |
+| `util/discfilesys` | `startDiscFileRead__FiPcii` | 696 | 93.7% |
+| `util/discfilesys` | `getDiscFileInfo__FiPcPi` | 104 | MATCH |
+| `util/discfilesys` | `findDiscFile__FPCc` | 72 | MATCH |
 | `util/debugmenu` | `__15cResolutionMenu` | 288 | MATCH |
 | `util/debugmenu` | `onGainFocus__15cResolutionMenuP8cMenuSys` | 168 | MATCH |
 | `util/debugmenu` | `onCommand__15cResolutionMenuP9cMenuItemi` | 104 | MATCH |
@@ -4070,13 +4070,13 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `util/menu` | `func_00193330__FPv` | 104 | MATCH |
 | `util/menu` | `func_00193398__9c2DRenderffff` | 64 | MATCH |
 | `util/menu` | `func_001933D8__9c2DRenderfff` | 80 | MATCH |
-| `_Unknown/tu_00193428` | `init__7cReplay` | 168 | 85.7% |
-| `_Unknown/tu_00193428` | `func_001934D0` | 16 | MATCH |
-| `_Unknown/tu_00193428` | `reset__7cReplay` | 672 | 90.3% |
-| `_Unknown/tu_00193428` | `allocReplayFrame__7cReplay` | 88 | MATCH |
-| `_Unknown/tu_00193428` | `func_001937D8__7cReplayP12cReplayFrame` | 96 | MATCH |
-| `_Unknown/tu_00193428` | `freeOneReplayFrame__7cReplay` | 128 | 93.8% |
-| `_Unknown/tu_00193428` | `freeReplayFrame__7cReplayP12cReplayFrame` | 136 | MATCH |
+| `replay/replayframes` | `init__7cReplay` | 168 | 85.7% |
+| `replay/replayframes` | `func_001934D0` | 16 | MATCH |
+| `replay/replayframes` | `reset__7cReplay` | 672 | 90.3% |
+| `replay/replayframes` | `allocReplayFrame__7cReplay` | 88 | MATCH |
+| `replay/replayframes` | `func_001937D8__7cReplayP12cReplayFrame` | 96 | MATCH |
+| `replay/replayframes` | `freeOneReplayFrame__7cReplay` | 128 | 93.8% |
+| `replay/replayframes` | `freeReplayFrame__7cReplayP12cReplayFrame` | 136 | MATCH |
 | `replay/replay` | `isPauseAI__C7cReplay` | 184 | MATCH |
 | `replay/replay` | `rewind__7cReplay` | 144 | MATCH |
 | `replay/replay` | `lastFrame__7cReplay` | 160 | MATCH |
@@ -4263,27 +4263,27 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `util/bxustr` | `formatText__FPUsPCUse` | 72 | 68.9% |
 | `util/bxustr` | `func_0019A8F0__FPUsPCce` | 168 | 85.7% |
 | `util/bxustr` | `func_0019A998__Fi` | 112 | MATCH |
-| `_Unknown/tu_0019AA08` | `__14cUnknown19AA08` | 40 | MATCH |
-| `_Unknown/tu_0019AA08` | `_$_14cUnknown19AA08` | 32 | MATCH |
-| `_Unknown/tu_0019AA08` | `func_0019AA50` | 8 | MATCH |
-| `_Unknown/tu_0019AA08` | `func_0019AA58__14cUnknown19AA08` | 464 | MATCH |
-| `_Unknown/tu_0019AA08` | `func_0019AC28__14cUnknown19AA08` | 296 | MATCH |
-| `_Unknown/tu_0019AA08` | `func_0019AD50__14cUnknown19AA08` | 224 | MATCH |
-| `_Unknown/tu_0019AA08` | `func_0019AE30__14cUnknown19AA08` | 176 | MATCH |
-| `_Unknown/tu_0019AA08` | `func_0019AEE0__14cUnknown19AA08` | 56 | MATCH |
-| `_Unknown/tu_0019AA08` | `func_0019AF18__14cUnknown19AA08P5cFont` | 40 | MATCH |
-| `_Unknown/tu_0019AA08` | `func_0019AF40__14cUnknown19AA08ffff` | 24 | MATCH |
-| `_Unknown/tu_0019AA08` | `func_0019AF58__14cUnknown19AA08PCUs` | 168 | MATCH |
-| `_Unknown/tu_0019AA08` | `func_0019B000__14cUnknown19AA08PCc` | 184 | MATCH |
-| `_Unknown/tu_0019AA08` | `func_0019B0B8__14cUnknown19AA08ff` | 40 | MATCH |
-| `_Unknown/tu_0019AA08` | `func_0019B0E0__14cUnknown19AA08` | 632 | MATCH |
-| `_Unknown/tu_0019AA08` | `func_0019B358__14cUnknown19AA08` | 48 | MATCH |
-| `_Unknown/tu_0019AA08` | `func_0019B388__14cUnknown19AA08` | 72 | MATCH |
-| `_Unknown/tu_0019AA08` | `_GLOBAL_$I$__14cUnknown19AA08` | 232 | MATCH |
-| `_Unknown/tu_0019AA08` | `func_0019B4B8__9c2DRenderRC5tARGB` | 24 | MATCH |
-| `_Unknown/tu_0019AA08` | `func_0019B4D0__FPv` | 104 | MATCH |
-| `_Unknown/tu_0019AA08` | `func_0019B538__FPv` | 104 | MATCH |
-| `_Unknown/tu_0019AA08` | `func_0019B5A0__9c2DRenderffff` | 64 | MATCH |
+| `ui/textblock` | `__14cUnknown19AA08` | 40 | MATCH |
+| `ui/textblock` | `_$_14cUnknown19AA08` | 32 | MATCH |
+| `ui/textblock` | `func_0019AA50` | 8 | MATCH |
+| `ui/textblock` | `func_0019AA58__14cUnknown19AA08` | 464 | MATCH |
+| `ui/textblock` | `func_0019AC28__14cUnknown19AA08` | 296 | MATCH |
+| `ui/textblock` | `func_0019AD50__14cUnknown19AA08` | 224 | MATCH |
+| `ui/textblock` | `func_0019AE30__14cUnknown19AA08` | 176 | MATCH |
+| `ui/textblock` | `func_0019AEE0__14cUnknown19AA08` | 56 | MATCH |
+| `ui/textblock` | `func_0019AF18__14cUnknown19AA08P5cFont` | 40 | MATCH |
+| `ui/textblock` | `func_0019AF40__14cUnknown19AA08ffff` | 24 | MATCH |
+| `ui/textblock` | `func_0019AF58__14cUnknown19AA08PCUs` | 168 | MATCH |
+| `ui/textblock` | `func_0019B000__14cUnknown19AA08PCc` | 184 | MATCH |
+| `ui/textblock` | `func_0019B0B8__14cUnknown19AA08ff` | 40 | MATCH |
+| `ui/textblock` | `func_0019B0E0__14cUnknown19AA08` | 632 | MATCH |
+| `ui/textblock` | `func_0019B358__14cUnknown19AA08` | 48 | MATCH |
+| `ui/textblock` | `func_0019B388__14cUnknown19AA08` | 72 | MATCH |
+| `ui/textblock` | `_GLOBAL_$I$__14cUnknown19AA08` | 232 | MATCH |
+| `ui/textblock` | `func_0019B4B8__9c2DRenderRC5tARGB` | 24 | MATCH |
+| `ui/textblock` | `func_0019B4D0__FPv` | 104 | MATCH |
+| `ui/textblock` | `func_0019B538__FPv` | 104 | MATCH |
+| `ui/textblock` | `func_0019B5A0__9c2DRenderffff` | 64 | MATCH |
 | `path/basepath` | `initPath__5cPathPc` | 168 | MATCH |
 | `path/basepath` | `intersectPath__5cPathRC6t4vectP6t4vectPf` | 448 | MATCH |
 | `path/basepath` | `intersectPath__5cPathRC6t4vectP6t4vectPfP18tPathIntersectInfo` | 568 | MATCH |
@@ -5165,56 +5165,56 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `_Unknown/tu_001E8018` | `func_001E84F8__FP11cCourseData` | 1040 | 83.6% |
 | `_Unknown/tu_001E8018` | `_GLOBAL_$I$func_001E8018__FP11cCourseData` | 88 | MATCH |
 | `_Unknown/tu_001E8018` | `func_001E8960__FP14cUnknown295E90iif` | 16 | MATCH |
-| `_Unknown/tu_001E8970` | `initRiderTextures__14tUnknown1E8970Pci` | 88 | MATCH |
-| `_Unknown/tu_001E8970` | `loadPartModel__14tUnknown1E8970iP18tUnknown1E8970DataPvP19tUnknown1EE3E8TablePi` | 200 | MATCH |
-| `_Unknown/tu_001E8970` | `createRiderModels__14tUnknown1E8970P18tUnknown1E9538Slot` | 1504 | 78.7% |
-| `_Unknown/tu_001E8970` | `loadRiderNow` | 840 | 81.0% |
-| `_Unknown/tu_001E8970` | `func_001E93B8__10tPartFlags` | 32 | MATCH |
-| `_Unknown/tu_001E8970` | `func_001E93D8__10tPartFlags` | 24 | MATCH |
-| `_Unknown/tu_001E8970` | `func_001E93F0__10tPartFlags` | 56 | MATCH |
-| `_Unknown/tu_001E8970` | `func_001E9428__10tPartFlags` | 32 | MATCH |
-| `_Unknown/tu_001E8970` | `func_001E9448__10tPartFlags` | 48 | MATCH |
-| `_Unknown/tu_001E8970` | `func_001E9478__14tUnknown1E9478` | 8 | MATCH |
-| `_Unknown/tu_001E8970` | `func_001E9480__10tPartFlags` | 72 | MATCH |
-| `_Unknown/tu_001E8970` | `func_001E94C8__14tUnknown1E9478` | 8 | MATCH |
-| `_Unknown/tu_001E8970` | `init__14tUnknown1E8970` | 64 | MATCH |
-| `_Unknown/tu_001E8970` | `func_001E9510__FP14tUnknown1E8970i` | 24 | MATCH |
-| `_Unknown/tu_001E8970` | `func_001E9528__14tUnknown1E9478ii` | 16 | MATCH |
-| `_Unknown/tu_001E8970` | `freeSlot__14tUnknown1E8970i` | 192 | MATCH |
-| `_Unknown/tu_001E8970` | `isSlotLoaded__14tUnknown1E8970i` | 288 | 95.7% |
-| `_Unknown/tu_001E8970` | `queueRiderLoad` | 976 | 88.1% |
-| `_Unknown/tu_001E8970` | `func_001E9AE8__14tUnknown1E8970i` | 368 | MATCH |
-| `_Unknown/tu_001E8970` | `_GLOBAL_$I$initRiderTextures__14tUnknown1E8970Pci` | 88 | MATCH |
-| `_Unknown/tu_001E8970` | `_$_14tUnknown1E9CB0` | 40 | MATCH |
-| `_Unknown/tu_001E8970` | `_$_14tUnknown1E9CD8` | 88 | MATCH |
-| `_Unknown/tu_001E8970` | `func_001E9D30__FPv` | 104 | MATCH |
-| `_Unknown/tu_001E9D98` | `blendAngles` | 912 | 89.8% |
-| `_Unknown/tu_001E9D98` | `blendAngles8` | 1096 | 0.0% |
-| `_Unknown/tu_001E9D98` | `blendAngleList` | 480 | 89.2% |
-| `_Unknown/tu_001E9D98` | `func_001EA750__14tUnknown1EAC20` | 24 | MATCH |
-| `_Unknown/tu_001E9D98` | `func_001EA768__14tUnknown1EA768` | 216 | 67.7% |
-| `_Unknown/tu_001E9D98` | `addAnimToPose` | 672 | 95.5% |
-| `_Unknown/tu_001E9D98` | `func_001EAAE0__14tUnknown1EAC20` | 8 | MATCH |
-| `_Unknown/tu_001E9D98` | `func_001EAAE8__14tUnknown1EAC20` | 8 | MATCH |
-| `_Unknown/tu_001E9D98` | `advanceBlend__14tUnknown1EAAF0` | 104 | MATCH |
-| `_Unknown/tu_001E9D98` | `writeToReplayFrame__14tUnknown1EAAF0P14cBxReplayFrame` | 40 | MATCH |
-| `_Unknown/tu_001E9D98` | `readFromReplayFrame__14tUnknown1EAAF0P14cBxReplayFrame` | 56 | 91.4% |
-| `_Unknown/tu_001E9D98` | `insertBefore__14tUnknown1EAC20P14tUnknown1EAC20` | 32 | MATCH |
-| `_Unknown/tu_001E9D98` | `func_001EABD8__14tUnknown1EAC20P14tUnknown1EAC20` | 72 | MATCH |
-| `_Unknown/tu_001E9D98` | `initList__14tUnknown1EAC20` | 24 | MATCH |
-| `_Unknown/tu_001E9D98` | `getNode__14tUnknown1EAC20i` | 64 | MATCH |
-| `_Unknown/tu_001E9D98` | `getCount__14tUnknown1EAC20` | 56 | MATCH |
-| `_Unknown/tu_001E9D98` | `func_001EACB0__14tUnknown1EAC20P14tUnknown1EAC20` | 72 | MATCH |
-| `_Unknown/tu_001E9D98` | `removeAll__14tUnknown1EAC20` | 112 | 81.9% |
-| `_Unknown/tu_001E9D98` | `setPrev__14tUnknown1EAC20P14tUnknown1EAC20` | 8 | MATCH |
-| `_Unknown/tu_001E9D98` | `setNext__14tUnknown1EAC20P14tUnknown1EAC20` | 8 | MATCH |
-| `_Unknown/tu_001E9D98` | `getPrev__14tUnknown1EAC20` | 8 | MATCH |
-| `_Unknown/tu_001E9D98` | `getNext__14tUnknown1EAC20` | 8 | MATCH |
-| `_Unknown/tu_001E9D98` | `unlink__14tUnknown1EAC20` | 40 | MATCH |
-| `_Unknown/tu_001E9D98` | `func_001EADB0__14tUnknown1EAC20P14tUnknown1EAC20` | 32 | MATCH |
-| `_Unknown/tu_001E9D98` | `func_001EADD0__14tUnknown1EAAF0` | 72 | 80.0% |
-| `_Unknown/tu_001E9D98` | `func_001EAE18__14tUnknown1EAAF0` | 8 | MATCH |
-| `_Unknown/tu_001E9D98` | `__14tUnknown1EAAF0` | 96 | 95.0% |
+| `animation/riderload` | `initRiderTextures__14tUnknown1E8970Pci` | 88 | MATCH |
+| `animation/riderload` | `loadPartModel__14tUnknown1E8970iP18tUnknown1E8970DataPvP19tUnknown1EE3E8TablePi` | 200 | MATCH |
+| `animation/riderload` | `createRiderModels__14tUnknown1E8970P18tUnknown1E9538Slot` | 1504 | 78.7% |
+| `animation/riderload` | `loadRiderNow` | 840 | 81.0% |
+| `animation/riderload` | `func_001E93B8__10tPartFlags` | 32 | MATCH |
+| `animation/riderload` | `func_001E93D8__10tPartFlags` | 24 | MATCH |
+| `animation/riderload` | `func_001E93F0__10tPartFlags` | 56 | MATCH |
+| `animation/riderload` | `func_001E9428__10tPartFlags` | 32 | MATCH |
+| `animation/riderload` | `func_001E9448__10tPartFlags` | 48 | MATCH |
+| `animation/riderload` | `func_001E9478__14tUnknown1E9478` | 8 | MATCH |
+| `animation/riderload` | `func_001E9480__10tPartFlags` | 72 | MATCH |
+| `animation/riderload` | `func_001E94C8__14tUnknown1E9478` | 8 | MATCH |
+| `animation/riderload` | `init__14tUnknown1E8970` | 64 | MATCH |
+| `animation/riderload` | `func_001E9510__FP14tUnknown1E8970i` | 24 | MATCH |
+| `animation/riderload` | `func_001E9528__14tUnknown1E9478ii` | 16 | MATCH |
+| `animation/riderload` | `freeSlot__14tUnknown1E8970i` | 192 | MATCH |
+| `animation/riderload` | `isSlotLoaded__14tUnknown1E8970i` | 288 | 95.7% |
+| `animation/riderload` | `queueRiderLoad` | 976 | 88.1% |
+| `animation/riderload` | `func_001E9AE8__14tUnknown1E8970i` | 368 | MATCH |
+| `animation/riderload` | `_GLOBAL_$I$initRiderTextures__14tUnknown1E8970Pci` | 88 | MATCH |
+| `animation/riderload` | `_$_14tUnknown1E9CB0` | 40 | MATCH |
+| `animation/riderload` | `_$_14tUnknown1E9CD8` | 88 | MATCH |
+| `animation/riderload` | `func_001E9D30__FPv` | 104 | MATCH |
+| `animation/animblend` | `blendAngles` | 912 | 89.8% |
+| `animation/animblend` | `blendAngles8` | 1096 | 0.0% |
+| `animation/animblend` | `blendAngleList` | 480 | 89.2% |
+| `animation/animblend` | `func_001EA750__14tUnknown1EAC20` | 24 | MATCH |
+| `animation/animblend` | `func_001EA768__14tUnknown1EA768` | 216 | 67.7% |
+| `animation/animblend` | `addAnimToPose` | 672 | 95.5% |
+| `animation/animblend` | `func_001EAAE0__14tUnknown1EAC20` | 8 | MATCH |
+| `animation/animblend` | `func_001EAAE8__14tUnknown1EAC20` | 8 | MATCH |
+| `animation/animblend` | `advanceBlend__14tUnknown1EAAF0` | 104 | MATCH |
+| `animation/animblend` | `writeToReplayFrame__14tUnknown1EAAF0P14cBxReplayFrame` | 40 | MATCH |
+| `animation/animblend` | `readFromReplayFrame__14tUnknown1EAAF0P14cBxReplayFrame` | 56 | 91.4% |
+| `animation/animblend` | `insertBefore__14tUnknown1EAC20P14tUnknown1EAC20` | 32 | MATCH |
+| `animation/animblend` | `func_001EABD8__14tUnknown1EAC20P14tUnknown1EAC20` | 72 | MATCH |
+| `animation/animblend` | `initList__14tUnknown1EAC20` | 24 | MATCH |
+| `animation/animblend` | `getNode__14tUnknown1EAC20i` | 64 | MATCH |
+| `animation/animblend` | `getCount__14tUnknown1EAC20` | 56 | MATCH |
+| `animation/animblend` | `func_001EACB0__14tUnknown1EAC20P14tUnknown1EAC20` | 72 | MATCH |
+| `animation/animblend` | `removeAll__14tUnknown1EAC20` | 112 | 81.9% |
+| `animation/animblend` | `setPrev__14tUnknown1EAC20P14tUnknown1EAC20` | 8 | MATCH |
+| `animation/animblend` | `setNext__14tUnknown1EAC20P14tUnknown1EAC20` | 8 | MATCH |
+| `animation/animblend` | `getPrev__14tUnknown1EAC20` | 8 | MATCH |
+| `animation/animblend` | `getNext__14tUnknown1EAC20` | 8 | MATCH |
+| `animation/animblend` | `unlink__14tUnknown1EAC20` | 40 | MATCH |
+| `animation/animblend` | `func_001EADB0__14tUnknown1EAC20P14tUnknown1EAC20` | 32 | MATCH |
+| `animation/animblend` | `func_001EADD0__14tUnknown1EAAF0` | 72 | 80.0% |
+| `animation/animblend` | `func_001EAE18__14tUnknown1EAAF0` | 8 | MATCH |
+| `animation/animblend` | `__14tUnknown1EAAF0` | 96 | 95.0% |
 | `_Unknown/tu_001EAE80` | `func_001EAE80__Fi` | 88 | MATCH |
 | `_Unknown/tu_001EAE80` | `func_001EAED8__Fv` | 176 | MATCH |
 | `_Unknown/tu_001EAE80` | `func_001EAF88__Fv` | 80 | MATCH |
@@ -5526,7 +5526,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `sound/banksys` | `SFX_Begin__8cBankSys` | 384 | MATCH |
 | `sound/banksys` | `SFX_Patch__8cBankSysi` | 32 | MATCH |
 | `sound/banksys` | `SFX_Bank__8cBankSysi` | 32 | MATCH |
-| `_Unknown/tu_001F7358` | `interpolateSoundCurve__Fii` | 200 | MATCH |
+| `sound/soundcurve` | `interpolateSoundCurve__Fii` | 200 | MATCH |
 | `sound/bxaudio` | `SSXAUDIO_Init__Fv` | 112 | MATCH |
 | `sound/bxaudio` | `SSXAUDIO_DeInit__Fv` | 64 | MATCH |
 | `sound/bxaudio` | `__8cBXAudioii` | 384 | MATCH |
@@ -6153,8 +6153,8 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `object/spline3d` | `func_00218F80__14cUnknown295E90ii` | 32 | MATCH |
 | `object/spline3d` | `func_00218FA0__14cUnknown295E90i` | 16 | MATCH |
 | `object/spline3d` | `func_00218FB0__14cUnknown295E90iPC9tBxVertexi` | 16 | MATCH |
-| `_Unknown/tu_00218FC0` | `RebaseChainRefs__FPUl` | 168 | MATCH |
-| `_Unknown/tu_00218FC0` | `func_00219068__FPUlii` | 320 | MATCH |
+| `render/dmachain` | `RebaseChainRefs__FPUl` | 168 | MATCH |
+| `render/dmachain` | `func_00219068__FPUlii` | 320 | MATCH |
 | `bx/asyncbigfile` | `__8cBigFile` | 40 | MATCH |
 | `bx/asyncbigfile` | `_$_8cBigFile` | 88 | MATCH |
 | `bx/asyncbigfile` | `reset__8cBigFile` | 56 | MATCH |
@@ -6199,21 +6199,21 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `_Unknown/tu_0021A270` | `func_0021A270` | 88 | MATCH (compiled as `_GLOBAL_$I$*`) |
 | `_Unknown/tu_0021A2C8` | `func_0021A2C8` | 88 | MATCH (compiled as `_GLOBAL_$I$*`) |
 | `_Unknown/tu_0021A320` | `func_0021A320` | 88 | MATCH (compiled as `_GLOBAL_$I$*`) |
-| `_Unknown/tu_0021A378` | `__9cMdrModel` | 32 | MATCH |
-| `_Unknown/tu_0021A378` | `func_0021A398__9cMdrModelPCciT1` | 456 | 93.9% |
-| `_Unknown/tu_0021A378` | `func_0021A560__9cMdrModelPCvi` | 248 | MATCH |
-| `_Unknown/tu_0021A378` | `func_0021A658__9cMdrModel` | 192 | MATCH |
-| `_Unknown/tu_0021A378` | `func_0021A718__9cMdrModel` | 64 | MATCH |
-| `_Unknown/tu_0021A378` | `func_0021A758__9cMdrModelPC15tInstanceRecordPC8t4Matrix` | 144 | MATCH |
-| `_Unknown/tu_0021A378` | `func_0021A7E8__9cMdrModelPC15tInstanceRecordPC8t4Matrix` | 136 | MATCH |
-| `_Unknown/tu_0021A378` | `func_0021A870__FP13tMdrModelFile` | 144 | MATCH |
-| `_Unknown/tu_0021A378` | `func_0021A900__FP13tMdrModelFilei` | 80 | MATCH |
-| `_Unknown/tu_0021A378` | `func_0021A950__FP8tMdrMesh` | 72 | MATCH |
-| `_Unknown/tu_0021A378` | `func_0021A998__FP8tMdrMesh` | 112 | MATCH |
-| `_Unknown/tu_0021A378` | `func_0021AA08__FP12tMdrMeshData` | 80 | MATCH |
-| `_Unknown/tu_0021A378` | `func_0021AA58__FP12tMdrMeshData` | 64 | MATCH |
-| `_Unknown/tu_0021AA98` | `func_0021AA98__14cSurfPropCache` | 2440 | 88.4% |
-| `_Unknown/tu_0021AA98` | `func_0021B420__14cSurfPropCache` | 8 | MATCH |
+| `render/mdrmodel` | `__9cMdrModel` | 32 | MATCH |
+| `render/mdrmodel` | `func_0021A398__9cMdrModelPCciT1` | 456 | 93.9% |
+| `render/mdrmodel` | `func_0021A560__9cMdrModelPCvi` | 248 | MATCH |
+| `render/mdrmodel` | `func_0021A658__9cMdrModel` | 192 | MATCH |
+| `render/mdrmodel` | `func_0021A718__9cMdrModel` | 64 | MATCH |
+| `render/mdrmodel` | `func_0021A758__9cMdrModelPC15tInstanceRecordPC8t4Matrix` | 144 | MATCH |
+| `render/mdrmodel` | `func_0021A7E8__9cMdrModelPC15tInstanceRecordPC8t4Matrix` | 136 | MATCH |
+| `render/mdrmodel` | `func_0021A870__FP13tMdrModelFile` | 144 | MATCH |
+| `render/mdrmodel` | `func_0021A900__FP13tMdrModelFilei` | 80 | MATCH |
+| `render/mdrmodel` | `func_0021A950__FP8tMdrMesh` | 72 | MATCH |
+| `render/mdrmodel` | `func_0021A998__FP8tMdrMesh` | 112 | MATCH |
+| `render/mdrmodel` | `func_0021AA08__FP12tMdrMeshData` | 80 | MATCH |
+| `render/mdrmodel` | `func_0021AA58__FP12tMdrMeshData` | 64 | MATCH |
+| `intersect/surfpropcache` | `func_0021AA98__14cSurfPropCache` | 2440 | 88.4% |
+| `intersect/surfpropcache` | `func_0021B420__14cSurfPropCache` | 8 | MATCH |
 | `_Unknown/tu_0021B428` | `func_0021B428` | 136 | 0.0% |
 | `_Unknown/tu_0021B428` | `func_0021B4B0` | 16 | MATCH |
 | `_Unknown/tu_0021B428` | `func_0021B4C0` | 16 | MATCH |

@@ -7,7 +7,7 @@ struct tSoundCurve {
 };
 extern tSoundCurve kSoundCurves[];
 
-INCLUDE_ASM("_Unknown/tu_001F7358", interpolateSoundCurve__Fii);
+INCLUDE_ASM("sound/soundcurve", interpolateSoundCurve__Fii);
 #ifdef SKIP_ASM
 // The curve's output for an input, interpolated between its points and held at the ends.
 int interpolateSoundCurve(int curve, int input)

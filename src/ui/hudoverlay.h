@@ -56,7 +56,7 @@ struct tHUDTable {
     tHUDEntry Entries[36];
 };
 
-extern int D_002C512C; // the layout in use
+extern int gHUDLayout; // the layout in use
 extern tHUDTable gHUDLayouts[];
 
 class cHUDOverlay : public cScreenOverlay {

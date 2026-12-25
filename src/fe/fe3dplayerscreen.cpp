@@ -15,7 +15,7 @@ extern int D_002850C0[];
 extern int D_002850E0[];
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00180DF0", __17cFE3DPlayerScreenP11tFE3DModule);
+INCLUDE_ASM("fe/fe3dplayerscreen", __17cFE3DPlayerScreenP11tFE3DModule);
 #ifdef SKIP_ASM
 cFE3DPlayerScreen::cFE3DPlayerScreen(tFE3DModule* module)
     : cFE3DScreen(module)
@@ -26,14 +26,14 @@ cFE3DPlayerScreen::cFE3DPlayerScreen(tFE3DModule* module)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00180DF0", _$_17cFE3DPlayerScreen);
+INCLUDE_ASM("fe/fe3dplayerscreen", _$_17cFE3DPlayerScreen);
 #ifdef SKIP_ASM
 cFE3DPlayerScreen::~cFE3DPlayerScreen()
 {
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00180DF0", func_00170A90__17cFE3DPlayerScreen);
+INCLUDE_ASM("fe/fe3dplayerscreen", func_00170A90__17cFE3DPlayerScreen);
 #ifdef SKIP_ASM
 void cFE3DPlayerScreen::func_00170A90()
 {
@@ -45,7 +45,7 @@ void cFE3DPlayerScreen::func_00170A90()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00180DF0", func_0016DC60__17cFE3DPlayerScreen);
+INCLUDE_ASM("fe/fe3dplayerscreen", func_0016DC60__17cFE3DPlayerScreen);
 #ifdef SKIP_ASM
 int cFE3DPlayerScreen::func_0016DC60()
 {
@@ -88,7 +88,7 @@ int cFE3DPlayerScreen::func_0016DC60()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00180DF0", func_00170AA0__17cFE3DPlayerScreen);
+INCLUDE_ASM("fe/fe3dplayerscreen", func_00170AA0__17cFE3DPlayerScreen);
 #ifdef SKIP_ASM
 // emitted in line by the header (cFE3DPlayerScreen::func_00170AA0)
 #endif

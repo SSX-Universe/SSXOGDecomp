@@ -1,12 +1,12 @@
-#ifndef UNKNOWN_TU_00145CC8_H
-#define UNKNOWN_TU_00145CC8_H
+#ifndef ANIMATION_ANIMBANK_H
+#define ANIMATION_ANIMBANK_H
 
-// The animation playback classes of _Unknown/tu_00145CC8 and ai/boarderanim (the real names aren't known).
+// The animation playback classes of animation/animbank and ai/boarderanim (the real names aren't known).
 // Only what decompiled code uses is declared; the offsets are this game's.
 
-#pragma interface "tu_00145CC8.h"
+#pragma interface "animbank.h"
 
-#include "_Unknown/tu_001E9D98.h"
+#include "animation/animblend.h"
 #include "bxassert.h"
 #include "memfill.h"
 
@@ -337,7 +337,7 @@ public:
     /* 0xC */ int Handle;
 };
 
-// The anim banks and the two pools (the object D_002795B8).
+// The anim banks and the two pools (the object gAnimBankMan).
 class cUnknown146910 {
 public:
     cUnknown146910();
@@ -366,8 +366,8 @@ public:
     /* 0x258 */ int Loaded[34];
 };
 
-extern cUnknown146910 D_002795B8;
-extern unsigned short D_00279920[][3]; // clip codes (by stance) for each of the player's clips
+extern cUnknown146910 gAnimBankMan;
+extern unsigned short kPlayerClipCodes[][3]; // clip codes (by stance) for each of the player's clips
 extern const char* kAnimationFiles[];
 extern "C" void* FILE_loadpack(const char* name, int flags);
 
@@ -383,4 +383,4 @@ public:
 void loadStartGateBanks(void* self, int unknown);
 float getClipStateProgress(cUnknown149138* state);
 
-#endif /* UNKNOWN_TU_00145CC8_H */
+#endif /* ANIMATION_ANIMBANK_H */

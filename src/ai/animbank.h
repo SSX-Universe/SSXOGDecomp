@@ -37,7 +37,7 @@ struct tSequenceFrames {
 
 // A joint of a skeleton (descriptive name). Size 0x54.
 struct tAnimJoint {
-    /* 0x00 */ char Unknown00[0x10];
+    /* 0x00 */ char Name[0x10]; // SSX 3's mName
     /* 0x10 */ short ParentPartId; // the part ID of the model part its parent is in (func_00206818)
     /* 0x12 */ short ParentJoint; // its parent's number in that part, -1 for none
     /* 0x14 */ unsigned short Flags; // descriptive name: 1 and 2 each add three tracks

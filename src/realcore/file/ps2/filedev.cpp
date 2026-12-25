@@ -10,9 +10,9 @@ struct FILEDEV_READREQ {
     /* 0x10 */ int size;
 };
 
-extern volatile FILEDEV_READREQ D_002D0400;
-extern const char* D_002C59BC;  // "cd:"
-extern const char* D_002C59C8;  // "host0:"
+extern volatile FILEDEV_READREQ gReadRequest;
+extern const char* kCdPrefix;  // "cd:"
+extern const char* kHostPrefix;  // "host0:"
 extern const char currentdirectory[]; // the current directory
 extern int hostreadfd;          // the host file last read, or -1
 extern int currentfilesystem;          // the device a path with no prefix is on: 1 the disc, 2 the host
@@ -66,10 +66,10 @@ extern "C" void FILEDEV_resolvename(const char* path, char* out, int* kind)
     *out = 0;
     device = currentfilesystem;
     if (func_0025B910(path, ':') != 0) {
-        if (func_0025BF10(path, D_002C59BC, 3) == 0) {
+        if (func_0025BF10(path, kCdPrefix, 3) == 0) {
             device = 1;
             path += 3;
-        } else if (func_0025BF10(path, D_002C59C8, 6) == 0) {
+        } else if (func_0025BF10(path, kHostPrefix, 6) == 0) {
             device = 2;
             path += 6;
         } else {
@@ -82,7 +82,7 @@ extern "C" void FILEDEV_resolvename(const char* path, char* out, int* kind)
         }
     }
     if (device == 2) {
-        libc__strcat(out, D_002C59C8);
+        libc__strcat(out, kHostPrefix);
     }
     unsigned char first = *path;
     if (first != '\\' && first != '/' && first != '~') {
@@ -195,12 +195,12 @@ extern "C" int FILEDEV_readreq(int fd, void* data, int offset, int size)
     if (device == 1) {
         return startDiscFileRead__FiPcii(handle, static_cast<char*>(data), offset, size);
     }
-    if (device == 2 && D_002D0400.pending == 0) {
-        D_002D0400.pending = 1;
-        D_002D0400.fd = handle;
-        D_002D0400.data = data;
-        D_002D0400.offset = offset;
-        D_002D0400.size = size;
+    if (device == 2 && gReadRequest.pending == 0) {
+        gReadRequest.pending = 1;
+        gReadRequest.fd = handle;
+        gReadRequest.data = data;
+        gReadRequest.offset = offset;
+        gReadRequest.size = size;
         return 1;
     }
     return 0;
@@ -239,6 +239,6 @@ extern "C" int FILEDEV_getsize(int handle)
 
 #ifdef SKIP_ASM
 // The unit's small variables.
-const char* D_002C59BC = "cd:";
-const char* D_002C59C8 = "host0:";
+const char* kCdPrefix = "cd:";
+const char* kHostPrefix = "host0:";
 #endif

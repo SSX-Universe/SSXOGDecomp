@@ -11,7 +11,8 @@
 // A patch of the course, as far as the renderer reads it. Size 0x1C0.
 struct tPatchRecord {
     /* 0x000 */ float m_fMapScale[4]; // its part of the light map: the start (0, 1) and the size (2)
-    /* 0x010 */ char Unknown010[0x140];
+    /* 0x010 */ float m_fUV0[4]; // SSX Tricky's name
+    /* 0x020 */ char Unknown020[0x130];
     /* 0x150 */ float Unknown150[4][4]; // the corners' x, y and z are read
     /* 0x190 */ t4Vector Unknown190; // the bounding box
     /* 0x1A0 */ t4Vector Unknown1A0;

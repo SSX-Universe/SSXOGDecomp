@@ -56,13 +56,13 @@ struct tUnknown1E9538Slot {
     int MoreIds[7];
     int MoreHandles[7];
 };
-struct tUnknown1E8970Entry { // an entry of the table at D_00296BB0
+struct tUnknown1E8970Entry { // an entry of the table at kRiderModelParts
     int Unknown00;
     int Unknown04;
     int Unknown08;
     int Unknown0C;
 };
-extern tUnknown1E8970Entry D_00296BB0[];
+extern tUnknown1E8970Entry kRiderModelParts[];
 struct tUnknown1E8970Item { // 0x34 bytes
     char Unknown00[0xC];
     int Unknown0C;
@@ -152,7 +152,7 @@ struct tUnknownRiderLooks {
     float Unknown48;
 };
 // The parts of each level of detail for each body, and for each head.
-extern int D_00296EF0[][5][3];
+extern int kRiderPartLods[][5][3];
 extern "C" void* FILE_loadpack(const char* name, int flags);
 // The files of each part: the rider's own, then the ones kept for both players.
 extern const char* D_00297850[][2];
@@ -160,12 +160,12 @@ extern const char* D_002978D0[][2];
 extern const char* D_002979F0[][2];
 extern const char* D_00297C00[][4];
 extern const char* D_00297EA0[];
-extern const char* D_002C5418;
+extern const char* kBoardModelFile;
 extern int D_002972B0[][5][2];
 extern void* D_002BBD20[];
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E8970", initRiderTextures__14tUnknown1E8970Pci);
+INCLUDE_ASM("animation/riderload", initRiderTextures__14tUnknown1E8970Pci);
 #ifdef SKIP_ASM
 void tUnknown1E8970::initRiderTextures(char* rider, int flag)
 {
@@ -176,13 +176,13 @@ void tUnknown1E8970::initRiderTextures(char* rider, int flag)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E8970", loadPartModel__14tUnknown1E8970iP18tUnknown1E8970DataPvP19tUnknown1EE3E8TablePi);
+INCLUDE_ASM("animation/riderload", loadPartModel__14tUnknown1E8970iP18tUnknown1E8970DataPvP19tUnknown1EE3E8TablePi);
 #ifdef SKIP_ASM
 void tUnknown1E8970::loadPartModel(int type, tUnknown1E8970Data* data, void* file, tUnknown1EE3E8Table* table,
                                   int* count)
 {
     if (type != 0x34 && file) {
-        tUnknown1E8970Entry* entry = &D_00296BB0[type];
+        tUnknown1E8970Entry* entry = &kRiderModelParts[type];
         ASSERT(*count < data->Max);
         tUnknown1E8970Item* item = &data->Items[*count];
         static_cast<tUnknown1EF140*>(file)->loadModel(reinterpret_cast<const char*>(entry->Unknown04), entry->Unknown00,
@@ -196,7 +196,7 @@ void tUnknown1E8970::loadPartModel(int type, tUnknown1E8970Data* data, void* fil
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E8970", createRiderModels__14tUnknown1E8970P18tUnknown1E9538Slot);
+INCLUDE_ASM("animation/riderload", createRiderModels__14tUnknown1E8970P18tUnknown1E9538Slot);
 #ifdef SKIP_ASM
 // 78.7%: registers and the frame's layout (retail keeps one more slot), and it loads the loop bounds in another order; agrees with retail when run (100 trials, 98% covered)
 // Makes the rider's models from what the slot has loaded: the parts of each level of detail and their textures.
@@ -247,16 +247,16 @@ void tUnknown1E8970::createRiderModels(tUnknown1E9538Slot* slot)
             int part = D_002972B0[looks->Unknown40][first][i];
             if (part != 0x34) {
                 parts++;
-                if (D_00296BB0[part].Unknown0C) {
+                if (kRiderModelParts[part].Unknown0C) {
                     textures++;
                 }
             }
         }
         for (int j = 0; j < 3; j++) {
-            int part = D_00296EF0[looks->Unknown38][first][j];
+            int part = kRiderPartLods[looks->Unknown38][first][j];
             if (part != 0x34) {
                 parts++;
-                if (D_00296BB0[part].Unknown0C) {
+                if (kRiderModelParts[part].Unknown0C) {
                     textures++;
                 }
             }
@@ -269,12 +269,12 @@ void tUnknown1E8970::createRiderModels(tUnknown1E9538Slot* slot)
             model->createItems(parts);
             tUnknown1E8970Data* data = reinterpret_cast<tUnknown1E8970Data*>(model);
             tUnknown1EE3E8Table* slots = reinterpret_cast<tUnknown1EE3E8Table*>(table);
-            loadPartModel(D_00296EF0[looks->Unknown38][first][0], data, bodyFile, slots, &count);
+            loadPartModel(kRiderPartLods[looks->Unknown38][first][0], data, bodyFile, slots, &count);
             loadPartModel(boardPart, data, boardFile, slots, &count);
             loadPartModel(D_002972B0[looks->Unknown40][first][0], data, headFile, slots, &count);
-            loadPartModel(D_00296EF0[looks->Unknown38][first][1], data, bodyFile, slots, &count);
+            loadPartModel(kRiderPartLods[looks->Unknown38][first][1], data, bodyFile, slots, &count);
             loadPartModel(D_002972B0[looks->Unknown40][first][1], data, headFile, slots, &count);
-            loadPartModel(D_00296EF0[looks->Unknown38][first][2], data, bodyFile, slots, &count);
+            loadPartModel(kRiderPartLods[looks->Unknown38][first][2], data, bodyFile, slots, &count);
             first++;
             if (low) {
                 first = 4;
@@ -326,7 +326,7 @@ void tUnknown1E8970::createRiderModels(tUnknown1E9538Slot* slot)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E8970", loadRiderNow);
+INCLUDE_ASM("animation/riderload", loadRiderNow);
 #ifdef SKIP_ASM
 // A slot of its own for loading at once: what it loads is freed with it.
 struct tUnknownLoadSlot : tUnknown1E9538Slot {
@@ -363,7 +363,7 @@ extern "C" void loadRiderNow(tUnknown1E8970* object, cBoarder* boarder, int kind
     tUnknownRiderLooks* looks = *reinterpret_cast<tUnknownRiderLooks**>(rider + 0x394);
     slot.clear();
     if (((*reinterpret_cast<unsigned int*>(&flags) >> 2) & 1)) {
-        slot.Handles[2] = reinterpret_cast<int>(FILE_loadpack(D_002C5418, 0x10));
+        slot.Handles[2] = reinterpret_cast<int>(FILE_loadpack(kBoardModelFile, 0x10));
     }
     if (((*reinterpret_cast<unsigned int*>(&flags) >> 0) & 1)) {
         if (((*reinterpret_cast<unsigned int*>(&flags) >> 3) & 1)) {
@@ -402,7 +402,7 @@ extern "C" void loadRiderNow(tUnknown1E8970* object, cBoarder* boarder, int kind
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E8970", func_001E93B8__10tPartFlags);
+INCLUDE_ASM("animation/riderload", func_001E93B8__10tPartFlags);
 #ifdef SKIP_ASM
 void tPartFlags::func_001E93B8()
 {
@@ -418,7 +418,7 @@ void tPartFlags::func_001E93B8()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E8970", func_001E93D8__10tPartFlags);
+INCLUDE_ASM("animation/riderload", func_001E93D8__10tPartFlags);
 #ifdef SKIP_ASM
 void tPartFlags::func_001E93D8()
 {
@@ -434,7 +434,7 @@ void tPartFlags::func_001E93D8()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E8970", func_001E93F0__10tPartFlags);
+INCLUDE_ASM("animation/riderload", func_001E93F0__10tPartFlags);
 #ifdef SKIP_ASM
 void tPartFlags::func_001E93F0()
 {
@@ -450,7 +450,7 @@ void tPartFlags::func_001E93F0()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E8970", func_001E9428__10tPartFlags);
+INCLUDE_ASM("animation/riderload", func_001E9428__10tPartFlags);
 #ifdef SKIP_ASM
 void tPartFlags::func_001E9428()
 {
@@ -466,7 +466,7 @@ void tPartFlags::func_001E9428()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E8970", func_001E9448__10tPartFlags);
+INCLUDE_ASM("animation/riderload", func_001E9448__10tPartFlags);
 #ifdef SKIP_ASM
 void tPartFlags::func_001E9448()
 {
@@ -482,14 +482,14 @@ void tPartFlags::func_001E9448()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E8970", func_001E9478__14tUnknown1E9478);
+INCLUDE_ASM("animation/riderload", func_001E9478__14tUnknown1E9478);
 #ifdef SKIP_ASM
 void tUnknown1E9478::func_001E9478()
 {
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E8970", func_001E9480__10tPartFlags);
+INCLUDE_ASM("animation/riderload", func_001E9480__10tPartFlags);
 #ifdef SKIP_ASM
 void tPartFlags::func_001E9480()
 {
@@ -505,14 +505,14 @@ void tPartFlags::func_001E9480()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E8970", func_001E94C8__14tUnknown1E9478);
+INCLUDE_ASM("animation/riderload", func_001E94C8__14tUnknown1E9478);
 #ifdef SKIP_ASM
 void tUnknown1E9478::func_001E94C8()
 {
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E8970", init__14tUnknown1E8970);
+INCLUDE_ASM("animation/riderload", init__14tUnknown1E8970);
 #ifdef SKIP_ASM
 tUnknown1E8970* tUnknown1E8970::init()
 {
@@ -524,7 +524,7 @@ tUnknown1E8970* tUnknown1E8970::init()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E8970", func_001E9510__FP14tUnknown1E8970i);
+INCLUDE_ASM("animation/riderload", func_001E9510__FP14tUnknown1E8970i);
 #ifdef SKIP_ASM
 void func_001E9510(tUnknown1E8970* object, int flags)
 {
@@ -533,7 +533,7 @@ void func_001E9510(tUnknown1E8970* object, int flags)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E8970", func_001E9528__14tUnknown1E9478ii);
+INCLUDE_ASM("animation/riderload", func_001E9528__14tUnknown1E9478ii);
 #ifdef SKIP_ASM
 void tUnknown1E9478::func_001E9528(int a, int b)
 {
@@ -542,7 +542,7 @@ void tUnknown1E9478::func_001E9528(int a, int b)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E8970", freeSlot__14tUnknown1E8970i);
+INCLUDE_ASM("animation/riderload", freeSlot__14tUnknown1E8970i);
 #ifdef SKIP_ASM
 void tUnknown1E8970::freeSlot(int index)
 {
@@ -562,7 +562,7 @@ void tUnknown1E8970::freeSlot(int index)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E8970", isSlotLoaded__14tUnknown1E8970i);
+INCLUDE_ASM("animation/riderload", isSlotLoaded__14tUnknown1E8970i);
 #ifdef SKIP_ASM
 // 96%: retail stores the new state from v0, ours from v1, with the returned 1 loaded first
 // Returns 1 once nothing the slot plays is still loading (descriptive reading).
@@ -601,7 +601,7 @@ int tUnknown1E8970::isSlotLoaded(int index)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E8970", queueRiderLoad);
+INCLUDE_ASM("animation/riderload", queueRiderLoad);
 #ifdef SKIP_ASM
 // 88.0%: registers and the order the loop's constants are set up.
 // Takes a free slot and queues the files of a rider's parts; returns the slot, or -1 when there is none.
@@ -626,7 +626,7 @@ extern "C" int queueRiderLoad(tUnknown1E8970* object, cBoarder* boarder, int kin
                 slot->MoreIds[k] = -1;
             }
             if (((*reinterpret_cast<unsigned int*>(&flags) >> 2) & 1)) {
-                slot->Ids[2] = reinterpret_cast<cAsyncBigFile*>(object->Mgr)->requestFile(D_002C5418, 0x10, 0, 0);
+                slot->Ids[2] = reinterpret_cast<cAsyncBigFile*>(object->Mgr)->requestFile(kBoardModelFile, 0x10, 0, 0);
             }
             if (((*reinterpret_cast<unsigned int*>(&flags) >> 0) & 1)) {
                 if (((*reinterpret_cast<unsigned int*>(&flags) >> 3) & 1)) {
@@ -663,7 +663,7 @@ extern "C" int queueRiderLoad(tUnknown1E8970* object, cBoarder* boarder, int kin
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E8970", func_001E9AE8__14tUnknown1E8970i);
+INCLUDE_ASM("animation/riderload", func_001E9AE8__14tUnknown1E8970i);
 #ifdef SKIP_ASM
 void tUnknown1E8970::func_001E9AE8(int index)
 {
@@ -697,16 +697,16 @@ void tUnknown1E8970::func_001E9AE8(int index)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E8970", _GLOBAL_$I$initRiderTextures__14tUnknown1E8970Pci);
+INCLUDE_ASM("animation/riderload", _GLOBAL_$I$initRiderTextures__14tUnknown1E8970Pci);
 
-INCLUDE_ASM("_Unknown/tu_001E8970", _$_14tUnknown1E9CB0);
+INCLUDE_ASM("animation/riderload", _$_14tUnknown1E9CB0);
 #ifdef SKIP_ASM
 tUnknown1E9CB0::~tUnknown1E9CB0()
 {
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E8970", _$_14tUnknown1E9CD8);
+INCLUDE_ASM("animation/riderload", _$_14tUnknown1E9CD8);
 #ifdef SKIP_ASM
 tUnknown1E9CD8::~tUnknown1E9CD8()
 {
@@ -716,7 +716,7 @@ tUnknown1E9CD8::~tUnknown1E9CD8()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E8970", func_001E9D30__FPv);
+INCLUDE_ASM("animation/riderload", func_001E9D30__FPv);
 #ifdef SKIP_ASM
 // This file's copy of the inline that frees a block: to the pool it came from, or to REAL (operator delete).
 void func_001E9D30(void* block)
@@ -733,7 +733,7 @@ void func_001E9D30(void* block)
 
 #ifdef SKIP_ASM
 // The unit's initialised data (retail's values; scripts/check_data.py compares them).
-tUnknown1E8970Entry D_00296BB0[52] = {
+tUnknown1E8970Entry kRiderModelParts[52] = {
     { 0, reinterpret_cast<int>("BodyBasic5000"), 0, 1 }, { 0, reinterpret_cast<int>("BodyBasic2500"), 0, 1 },
     { 0, reinterpret_cast<int>("BodyBasic1200"), 0, 1 }, { 0, reinterpret_cast<int>("BodyBasic750"), 0, 1 },
     { 0, reinterpret_cast<int>("BodyShdw750"), 0, 1 }, { 12, reinterpret_cast<int>("KaoriPack5000"), 0, 1 },
@@ -762,7 +762,7 @@ tUnknown1E8970Entry D_00296BB0[52] = {
     { 2, reinterpret_cast<int>("HeadBasic750"), 0, 0 }, { 2, reinterpret_cast<int>("HeadShdw750"), 0, 0 },
 };
 
-int D_00296EF0[16][5][3] = {
+int kRiderPartLods[16][5][3] = {
     { { 0, 52, 15 }, { 1, 52, 16 }, { 2, 52, 17 }, { 3, 52, 18 }, { 4, 52, 19 } },
     { { 0, 5, 15 }, { 1, 6, 16 }, { 2, 7, 17 }, { 3, 8, 18 }, { 4, 9, 19 } },
     { { 0, 52, 15 }, { 1, 52, 16 }, { 2, 52, 17 }, { 3, 52, 18 }, { 4, 52, 19 } },
@@ -1014,5 +1014,5 @@ const char* D_00297EA0[116] = {
 
 #ifdef SKIP_ASM
 // The unit's small variables.
-const char* D_002C5418 = "|data/char/models/board.mpf";
+const char* kBoardModelFile = "|data/char/models/board.mpf";
 #endif

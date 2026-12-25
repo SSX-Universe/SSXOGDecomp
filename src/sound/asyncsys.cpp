@@ -14,7 +14,7 @@ int ASYNCFILE_cancel(int handle);
 int ASYNCFILE_release(int handle, void** out, int* size);
 
 // A block for asynchronous loads, allocated by func_001F34D8 (unnamed).
-extern void* D_002C5BBC;
+extern void* gAsyncData;
 
 INCLUDE_ASM("sound/asyncsys", __9cAsyncSysii);
 #ifdef SKIP_ASM
@@ -36,7 +36,7 @@ INCLUDE_ASM("sound/asyncsys", func_001F34D8__Fi);
 #ifdef SKIP_ASM
 void* func_001F34D8(int size)
 {
-    return D_002C5BBC = REAL__MEM_alloc("AsyncData", size, 0x10);
+    return gAsyncData = REAL__MEM_alloc("AsyncData", size, 0x10);
 }
 #endif
 
@@ -207,5 +207,5 @@ void func_001F4428(void* block)
 
 #ifdef SKIP_ASM
 // The unit's small variables.
-void* D_002C5BBC;
+void* gAsyncData;
 #endif

@@ -72,10 +72,10 @@ extern char gDiscInterruptStack[0x800];          // the drive's interrupt stack
 extern char gDiscThreadStack[0x4000];         // the thread's stack
 extern char gDiscDirectory[0x40];           // the directory being listed
 
-extern void (*D_002C4E9C)(tDiscFile* file, int sector, int sectors); // told of each transfer, when set
-extern tDiscFile* D_002C4EA0;                                         // the file being read
-extern volatile int D_002C5AA0;                                                // the frame count
-extern int D_002C5AB4;
+extern void (*gDiscTransferCallback)(tDiscFile* file, int sector, int sectors); // told of each transfer, when set
+extern tDiscFile* gDiscReadFile;                                         // the file being read
+extern volatile int libticks;                                                // the frame count
+extern int TIMERhz;
 extern char D_002C8FF0[]; // the program's global pointer
 extern char gCharClasses[]; // the C library's character classes; 2 is a small letter
 
@@ -141,7 +141,7 @@ int checkDiscReadTimeout();
 int findDiscFileIndex(const char* name, int unused, int* index);
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0018B010", readDiscSector__Fv);
+INCLUDE_ASM("util/discfilesys", readDiscSector__Fv);
 #ifdef SKIP_ASM
 // Reads the sector of gDisc.Read into the buffer, until it succeeds.
 unsigned char* readDiscSector()
@@ -167,7 +167,7 @@ unsigned char* readDiscSector()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0018B010", hashDiscPath__FPCc);
+INCLUDE_ASM("util/discfilesys", hashDiscPath__FPCc);
 #ifdef SKIP_ASM
 // The ELF hash of a path.
 unsigned int hashDiscPath(const char* path)
@@ -184,7 +184,7 @@ unsigned int hashDiscPath(const char* path)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0018B010", addDiscDirectory__Fiii);
+INCLUDE_ASM("util/discfilesys", addDiscDirectory__Fiii);
 #ifdef SKIP_ASM
 // 77.2%: the stack layout and register use differ; the logic follows retail.
 // Adds a directory's files to the table, its directories' too.
@@ -238,7 +238,7 @@ void addDiscDirectory(int sector, int sectors, int maxFiles)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0018B010", compareDiscPaths__FPCcT0);
+INCLUDE_ASM("util/discfilesys", compareDiscPaths__FPCcT0);
 #ifdef SKIP_ASM
 int compareDiscPaths(const char* a, const char* b)
 {
@@ -246,7 +246,7 @@ int compareDiscPaths(const char* a, const char* b)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0018B010", compareDiscFiles__FPC9tDiscFileT0);
+INCLUDE_ASM("util/discfilesys", compareDiscFiles__FPC9tDiscFileT0);
 #ifdef SKIP_ASM
 // Sorts by hash; two the same make the table search by name.
 int compareDiscFiles(const tDiscFile* a, const tDiscFile* b)
@@ -259,7 +259,7 @@ int compareDiscFiles(const tDiscFile* a, const tDiscFile* b)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0018B010", compareHashToDiscFile__FPCUiPC9tDiscFile);
+INCLUDE_ASM("util/discfilesys", compareHashToDiscFile__FPCUiPC9tDiscFile);
 #ifdef SKIP_ASM
 int compareHashToDiscFile(const unsigned int* hash, const tDiscFile* file)
 {
@@ -267,7 +267,7 @@ int compareHashToDiscFile(const unsigned int* hash, const tDiscFile* file)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0018B010", onDiscInterrupt__Fi);
+INCLUDE_ASM("util/discfilesys", onDiscInterrupt__Fi);
 #ifdef SKIP_ASM
 // The drive's interrupt.
 void onDiscInterrupt(int reason)
@@ -278,33 +278,33 @@ void onDiscInterrupt(int reason)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0018B010", startDiscTransfer__Fv);
+INCLUDE_ASM("util/discfilesys", startDiscTransfer__Fv);
 #ifdef SKIP_ASM
 // Starts the transfer of read->
 void startDiscTransfer()
 {
     tDiscRead* read = &gDisc.Read;
-    if (D_002C4E9C) {
-        D_002C4E9C(D_002C4EA0, read->Sector, read->Sectors);
+    if (gDiscTransferCallback) {
+        gDiscTransferCallback(gDiscReadFile, read->Sector, read->Sectors);
     }
     void* dest = gDisc.Flags & 1 ? static_cast<void*>(gDisc.Buffer) : static_cast<void*>(read->Dest);
     bool started = false;
     for (int i = 0; i < 3; i++) {
         if (func_002486D0(read->Sector, read->Sectors, dest, &gDisc.Mode)) {
             if (gDisc.Timeout == -1) {
-                gDisc.Timeout = D_002C5AA0 + D_002C5AB4 * 1000;
+                gDisc.Timeout = libticks + TIMERhz * 1000;
             }
             started = true;
             break;
         }
     }
     if (!started) {
-        gDisc.Timeout = D_002C5AA0;
+        gDisc.Timeout = libticks;
     }
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0018B010", discReadThread__Fv);
+INCLUDE_ASM("util/discfilesys", discReadThread__Fv);
 #ifdef SKIP_ASM
 // 91.8%: retail reads the sector before the copy out of the buffer, and keeps -1 in a saved register.
 // The reading thread.
@@ -318,7 +318,7 @@ void discReadThread()
                 if (--gDisc.Retries > 0) {
                     startDiscTransfer();
                 } else {
-                    gDisc.Timeout = D_002C5AA0;
+                    gDisc.Timeout = libticks;
                 }
             }
             continue;
@@ -350,8 +350,8 @@ void discReadThread()
             read->Remaining = remaining - read->Bytes;
             startDiscTransfer();
         } else if (gDisc.Callback) {
-            if (D_002C4E9C) {
-                D_002C4E9C(D_002C4EA0, 0, 0);
+            if (gDiscTransferCallback) {
+                gDiscTransferCallback(gDiscReadFile, 0, 0);
             }
             gDisc.Timeout = -1;
             gDisc.Callback(1);
@@ -360,7 +360,7 @@ void discReadThread()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0018B010", recoverDiscRead__Fv);
+INCLUDE_ASM("util/discfilesys", recoverDiscRead__Fv);
 #ifdef SKIP_ASM
 // 73.9%: the delay loops and the loop over the sectors are laid out differently.
 // Waits for the drive after a read has timed out, reads the rest sector by sector and starts the drive's
@@ -417,12 +417,12 @@ void recoverDiscRead()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0018B010", checkDiscReadTimeout__Fv);
+INCLUDE_ASM("util/discfilesys", checkDiscReadTimeout__Fv);
 #ifdef SKIP_ASM
 // Each frame: gives the read up when it has taken too long.
 int checkDiscReadTimeout()
 {
-    if (gDisc.Timeout != -1 && gDisc.Timeout < D_002C5AA0) {
+    if (gDisc.Timeout != -1 && gDisc.Timeout < libticks) {
         gDisc.Timeout = -1;
         SYNCTASK_add(recoverDiscRead, 0, 0);
     }
@@ -430,7 +430,7 @@ int checkDiscReadTimeout()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0018B010", initDiscFileSystem__FiiP9tDiscFilePFi_v);
+INCLUDE_ASM("util/discfilesys", initDiscFileSystem__FiiP9tDiscFilePFi_v);
 #ifdef SKIP_ASM
 // 67.0%: the stack frame and the order of the parameter records differ (the drive library's structures are guessed).
 // Makes the table of the disc's files and starts the reading thread; returns the number of files, or 0.
@@ -496,7 +496,7 @@ int initDiscFileSystem(int unused, int maxFiles, tDiscFile* files, void (*callba
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0018B010", findDiscFileIndex__FPCciPi);
+INCLUDE_ASM("util/discfilesys", findDiscFileIndex__FPCciPi);
 #ifdef SKIP_ASM
 // 95.1%: retail tests the first character through the pointer it then steps.
 // Looks a file up by name; index is its place in the table, counted from 1.
@@ -536,7 +536,7 @@ int findDiscFileIndex(const char* name, int unused, int* index)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0018B010", startDiscFileRead__FiPcii);
+INCLUDE_ASM("util/discfilesys", startDiscFileRead__FiPcii);
 #ifdef SKIP_ASM
 // 93.66%: retail keeps one value more in a saved register; agrees with retail when run (100 trials, 83% covered)
 // Starts reading a file: at most length bytes from offset into dest; returns how many will be read.
@@ -546,7 +546,7 @@ int startDiscFileRead(int index, char* dest, int offset, int length)
     tDiscRead* read = &gDisc.Read;
     int aligned = offset >= 0 ? offset : offset + 0x7FF;
     int skip = offset - ((aligned >> 11) << 11);
-    D_002C4EA0 = file;
+    gDiscReadFile = file;
     int left = file->Size - offset;
     read->Offset = skip;
     int count;
@@ -603,8 +603,8 @@ int startDiscFileRead(int index, char* dest, int offset, int length)
         } else {
             // the buffer had all of it: no read to start
             if (gDisc.Callback) {
-                if (D_002C4E9C) {
-                    D_002C4E9C(D_002C4EA0, 0, 0);
+                if (gDiscTransferCallback) {
+                    gDiscTransferCallback(gDiscReadFile, 0, 0);
                 }
                 gDisc.Timeout = -1;
                 gDisc.Callback(1);
@@ -612,8 +612,8 @@ int startDiscFileRead(int index, char* dest, int offset, int length)
             return count;
         }
     }
-    if (D_002C4E9C) {
-        D_002C4E9C(D_002C4EA0, read->Sector, read->Sectors);
+    if (gDiscTransferCallback) {
+        gDiscTransferCallback(gDiscReadFile, read->Sector, read->Sectors);
     }
     gDisc.Retries = 3;
     startDiscTransfer();
@@ -621,7 +621,7 @@ int startDiscFileRead(int index, char* dest, int offset, int length)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0018B010", getDiscFileInfo__FiPcPi);
+INCLUDE_ASM("util/discfilesys", getDiscFileInfo__FiPcPi);
 #ifdef SKIP_ASM
 // A file's name and size by its place in the table.
 int getDiscFileInfo(int index, char* name, int* size)
@@ -637,7 +637,7 @@ int getDiscFileInfo(int index, char* name, int* size)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0018B010", findDiscFile__FPCc);
+INCLUDE_ASM("util/discfilesys", findDiscFile__FPCc);
 #ifdef SKIP_ASM
 tDiscFile* findDiscFile(const char* name)
 {
@@ -668,6 +668,6 @@ tDisc gDisc = { 0 };
 
 #ifdef SKIP_ASM
 // The unit's small variables.
-tDiscFile* D_002C4EA0 = 0;
-void (*D_002C4E9C)(tDiscFile* file, int sector, int sectors) = 0;
+tDiscFile* gDiscReadFile = 0;
+void (*gDiscTransferCallback)(tDiscFile* file, int sector, int sectors) = 0;
 #endif

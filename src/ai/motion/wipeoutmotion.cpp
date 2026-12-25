@@ -87,16 +87,16 @@ static inline t4Vector unrotate(const tquat& q, const t4Vector& v)
 }
 
 extern "C" unsigned int func_001503F8(cUnknown151980* player);
-// One entry of the animation banks' table (_Unknown/tu_00145CC8.h, which doesn't go with ai/asyncbigfile.h).
+// One entry of the animation banks' table (animation/animbank.h, which doesn't go with ai/asyncbigfile.h).
 class tUnknownAnimEntry {
 public:
     char* func_001466F8(int index);
 
     char Unknown00[0x10];
 };
-extern tUnknownAnimEntry D_002795B8[];
+extern tUnknownAnimEntry gAnimBankMan[];
 
-extern int D_002C439C; // the spheres to test while he lies
+extern int kLyingSphereMask; // the spheres to test while he lies
 void onInstanceCollide(tInstanceRecord* inst, tScriptRider* rider, const tScriptPose* start, const tScriptPose* end);
 // tIntersectInfo as this function copies it: the instance is a 4-byte reference, copied unaligned.
 struct tWipeOutContact {
@@ -108,7 +108,7 @@ struct tWipeOutContact {
     tInstanceId Inst;
 };
 
-extern int D_002C4398;
+extern int gGetUpSphereMask;
 // Descriptive name: surfaces 6, 9 and 10 can't be got up on.
 static inline bool isSafeSurface(int type)
 {
@@ -210,7 +210,7 @@ void cWipeOutMotion::resolve()
             func_001446B8();
             return;
         }
-        SphereTree.setSphMask(D_002C4398);
+        SphereTree.setSphMask(gGetUpSphereMask);
         checkObjectCollisions();
         checkTerrainCollision();
         SphereTree.setSphMask(0xFFFFFFFF);
@@ -442,7 +442,7 @@ INCLUDE_ASM("ai/motion/wipeoutmotion", resolveBody__14cWipeOutMotionfP14tInterse
 // Moves the body out of the ground and off the instances and riders it hits.
 void cWipeOutMotion::resolveBody(float time, tIntersectInfo* result)
 {
-    SphereTree.setSphMask(D_002C439C);
+    SphereTree.setSphMask(kLyingSphereMask);
     result->HitType = static_cast<tUnknown2E0>(3);
     tWipeOutContact info;
     cWorldBoarder world(&SphereTree, false);
@@ -675,7 +675,7 @@ void cWipeOutMotion::func_001446B8()
         }
     }
     unsigned int clip = func_001503F8(reinterpret_cast<cUnknown151980*>(Unknown6CF4));
-    tUnknownAnimEntry* bank = D_002795B8 + (clip & 0x3F);
+    tUnknownAnimEntry* bank = gAnimBankMan + (clip & 0x3F);
     t4Vector moved(*reinterpret_cast<const t3Vector*>(bank->func_001466F8((clip & 0xFFFF) >> 6)), 0.0f);
     t4Vector after = Rotation.xform(moved);
     Position += before - after;
@@ -875,7 +875,7 @@ void cWipeOutRecoverMotion::resolve()
     rotation.prerotateto(rotation.xform(ahead), facing);
     Rotation = slerp(Rotation, rotation, 1.0f / 12.0f);
     updateOrientationImplicit();
-    SphereTree.setSphMask(D_002C4398);
+    SphereTree.setSphMask(gGetUpSphereMask);
     checkObjectCollisions();
     checkTerrainCollision();
     SphereTree.setSphMask(0xFFFFFFFF);
@@ -1010,6 +1010,6 @@ extern "C" t4Vector& func_00145CB0(t4Vector& a, const t4Vector& b)
 
 #ifdef SKIP_ASM
 // The unit's small variables.
-int D_002C4398 = 0xFC3;             // the spheres to test while he gets up
-int D_002C439C = 0x273C3;           // the spheres to test while he lies
+int gGetUpSphereMask = 0xFC3;             // the spheres to test while he gets up
+int kLyingSphereMask = 0x273C3;           // the spheres to test while he lies
 #endif

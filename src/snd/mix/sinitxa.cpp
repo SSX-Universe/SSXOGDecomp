@@ -3,7 +3,7 @@
 #ifdef SKIP_ASM
 #include "snd_unpack.h"
 
-extern float D_002A2920[13][16]; // a 4-bit sample at each shift
+extern float gXaSampleTable[13][16]; // a 4-bit sample at each shift
 
 extern "C" {
 void func_00230C58(SFILTERNODE* node, UNPACKINITPARAMS* params);
@@ -19,7 +19,7 @@ extern "C" void func_00230130(void)
 {
     for (int i = 0; i < 13; i++) {
         for (int j = 0; j < 16; j++) {
-            D_002A2920[i][j] = static_cast<short>(j << 12) >> i;
+            gXaSampleTable[i][j] = static_cast<short>(j << 12) >> i;
         }
     }
     sndmix.unpackinit[6] = func_00230C58;
@@ -38,7 +38,7 @@ extern "C" void func_002301D8(void)
 {
     for (int i = 0; i < 13; i++) {
         for (int j = 0; j < 16; j++) {
-            D_002A2920[i][j] = static_cast<short>(j << 12) >> i;
+            gXaSampleTable[i][j] = static_cast<short>(j << 12) >> i;
         }
     }
 }
@@ -46,5 +46,5 @@ extern "C" void func_002301D8(void)
 
 #ifdef SKIP_ASM
 // The unit's initialised data (retail's values; scripts/check_data.py compares them).
-float D_002A2920[13][16] = { 0 };
+float gXaSampleTable[13][16] = { 0 };
 #endif

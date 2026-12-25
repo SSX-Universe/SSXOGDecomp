@@ -97,10 +97,10 @@ segments:
       - [0x41a70, cpp, ai/motion/staticmotion]
       - [0x41ac8, cpp, ai/motion/railslidemotion]
       - [0x42778, cpp, ai/motion/wipeoutmotion]
-      - [0x46cc8, cpp, _Unknown/tu_00145CC8]
+      - [0x46cc8, cpp, animation/animbank] # descriptive
       - [0x4a3f0, cpp, ai/boarderanim] # descriptive
       - [0x53380, cpp, main/gamedata] # descriptive
-      - [0x58290, cpp, _Unknown/tu_00157290]
+      - [0x58290, cpp, main/riderstats] # descriptive
       - [0x5a268, cpp, main/raceprogress] # descriptive
       - [0x5ba48, cpp, camera/bxcamera] # descriptive
       - [0x60448, cpp, camera/camcontrol]
@@ -118,15 +118,15 @@ segments:
       - [0x65bd0, cpp, _Unknown/tu_00164BD0]
       - [0x660f8, cpp, _Unknown/tu_001650F8]
       - [0x669b8, cpp, _Unknown/tu_001659B8]
-      - [0x66a10, cpp, _Unknown/tu_00165A10]
-      - [0x69a48, cpp, _Unknown/tu_00168A48]
-      - [0x6bd28, cpp, _Unknown/tu_0016AD28]
-      - [0x6d090, cpp, _Unknown/tu_0016C090]
+      - [0x66a10, cpp, fe/fe3dmodule] # descriptive
+      - [0x69a48, cpp, fe/fe3dobject] # descriptive
+      - [0x6bd28, cpp, fe/fe3dmcoverlay] # descriptive
+      - [0x6d090, cpp, fe/fe3dscreen] # descriptive
       - [0x71b68, cpp, _Unknown/tu_00170B68]
       - [0x730c0, cpp, _Unknown/tu_001720C0]
       - [0x78900, cpp, _Unknown/tu_00177900]
       - [0x7fa00, cpp, _Unknown/tu_0017EA00]
-      - [0x81df0, cpp, _Unknown/tu_00180DF0]
+      - [0x81df0, cpp, fe/fe3dplayerscreen] # descriptive
       - [0x820b0, cpp, input/input]
       - [0x83220, cpp, input/padcache]
       - [0x83a48, cpp, input/ps2pad]
@@ -136,13 +136,13 @@ segments:
       - [0x8b278, cpp, bx/ps2main]
       - [0x8bc50, cpp, util/modelnamelist] # descriptive
       - [0x8bf30, cpp, _Unknown/tu_0018AF30]
-      - [0x8c010, cpp, _Unknown/tu_0018B010]
+      - [0x8c010, cpp, util/discfilesys] # descriptive
       - [0x8cfe0, cpp, util/debugmenu] # descriptive
       - [0x8ebd0, cpp, util/menu]
-      - [0x94428, cpp, _Unknown/tu_00193428]
+      - [0x94428, cpp, replay/replayframes] # descriptive
       - [0x94940, cpp, replay/replay]
       - [0x9b7c0, cpp, util/bxustr]
-      - [0x9ba08, cpp, _Unknown/tu_0019AA08]
+      - [0x9ba08, cpp, ui/textblock] # descriptive
       - [0x9c5e0, cpp, path/basepath]
       - [0x9d230, cpp, path/pathsys]
       - [0x9da90, cpp, _Unknown/tu_0019CA90]
@@ -176,8 +176,8 @@ segments:
       - [0xe75c0, cpp, _Unknown/tu_001E65C0]
       - [0xe7b68, cpp, object/splinepathnode] # descriptive
       - [0xe9018, cpp, _Unknown/tu_001E8018]
-      - [0xe9970, cpp, _Unknown/tu_001E8970]
-      - [0xead98, cpp, _Unknown/tu_001E9D98]
+      - [0xe9970, cpp, animation/riderload] # descriptive
+      - [0xead98, cpp, animation/animblend] # descriptive
       - [0xebe80, cpp, _Unknown/tu_001EAE80]
       - [0xec0e0, cpp, _Unknown/tu_001EB0E0]
       - [0xed068, cpp, _Unknown/tu_001EC068]
@@ -188,7 +188,7 @@ segments:
       - [0xf5e40, cpp, sound/bankmonitor]
       - [0xf7108, cpp, _Unknown/tu_001F6108]
       - [0xf7140, cpp, sound/banksys]
-      - [0xf8358, cpp, _Unknown/tu_001F7358]
+      - [0xf8358, cpp, sound/soundcurve] # descriptive
       - [0xf8420, cpp, sound/bxaudio]
       - [0x1055f8, cpp, sound/controller]
       - [0x105960, cpp, sound/fileparser]
@@ -214,13 +214,13 @@ segments:
       - [0x1177d8, cpp, main/loadmodules]  # descriptive descriptive
       - [0x118948, cpp, bx/math3d]
       - [0x119710, cpp, object/spline3d]
-      - [0x119fc0, cpp, _Unknown/tu_00218FC0]
+      - [0x119fc0, cpp, render/dmachain] # descriptive
       - [0x11a1a8, cpp, bx/asyncbigfile]  # descriptive descriptive
       - [0x11b270, cpp, _Unknown/tu_0021A270]
       - [0x11b2c8, cpp, _Unknown/tu_0021A2C8]
       - [0x11b320, cpp, _Unknown/tu_0021A320]
-      - [0x11b378, cpp, _Unknown/tu_0021A378]
-      - [0x11ba98, cpp, _Unknown/tu_0021AA98]
+      - [0x11b378, cpp, render/mdrmodel] # descriptive
+      - [0x11ba98, cpp, intersect/surfpropcache] # descriptive
       - [0x11c428, cpp, _Unknown/tu_0021B428]
       - [0x11c5a8, cpp, render/vu0patch]
       - [0x11c888, cpp, intersect/worldboarder] # descriptive

@@ -14,9 +14,9 @@
 #include "render/unknown337fe8.h"
 extern cGameData gGameData;
 void setTweenTime(float value, float period);
-extern float D_002C5B80;
-extern float D_002C5B84;
-extern int D_002C48AC;
+extern float gTweenTime;
+extern float gTweenPeriod;
+extern int gFE3DHistoryCount;
 #include "input/padcache.h"
 #include "sound/musicsys.h"
 extern cBXAudio* gpBXAudio;
@@ -53,7 +53,7 @@ public:
     char Unknown0000[0x100]; // placeholder: the object is not small data
     int updateStreaming();
 };
-extern cUnknown146910 D_002795B8;
+extern cUnknown146910 gAnimBankMan;
 extern c2DRender gShapeRenderer;
 extern cCourseData gCourseData;
 extern int D_002C48B0;
@@ -160,7 +160,7 @@ public:
 };
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00165A10", setTweenClock__11cFE3DScreenf);
+INCLUDE_ASM("fe/fe3dmodule", setTweenClock__11cFE3DScreenf);
 #ifdef SKIP_ASM
 void cFE3DScreen::setTweenClock(float now)
 {
@@ -168,85 +168,85 @@ void cFE3DScreen::setTweenClock(float now)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00165A10", setTweenTime__Fff);
+INCLUDE_ASM("fe/fe3dmodule", setTweenTime__Fff);
 #ifdef SKIP_ASM
 void setTweenTime(float value, float period)
 {
-    D_002C5B80 = value;
-    D_002C5B84 = period;
+    gTweenTime = value;
+    gTweenPeriod = period;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00165A10", isInTweenWindow__Ffff);
+INCLUDE_ASM("fe/fe3dmodule", isInTweenWindow__Ffff);
 #ifdef SKIP_ASM
 bool isInTweenWindow(float x, float length, float rate)
 {
     if (rate == 0.0f) {
-        if (x <= D_002C5B80) {
+        if (x <= gTweenTime) {
             return true;
         }
-    } else if (x <= D_002C5B80 && D_002C5B80 < x + length * rate) {
+    } else if (x <= gTweenTime && gTweenTime < x + length * rate) {
         return true;
     }
     return false;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00165A10", getTweenTime__FPfT0);
+INCLUDE_ASM("fe/fe3dmodule", getTweenTime__FPfT0);
 #ifdef SKIP_ASM
 void getTweenTime(float* value, float* period)
 {
-    *value = D_002C5B80;
-    *period = D_002C5B84;
+    *value = gTweenTime;
+    *period = gTweenPeriod;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00165A10", restoreTweenTime__Fff);
+INCLUDE_ASM("fe/fe3dmodule", restoreTweenTime__Fff);
 #ifdef SKIP_ASM
 void restoreTweenTime(float value, float period)
 {
-    D_002C5B80 = value;
-    D_002C5B84 = period;
+    gTweenTime = value;
+    gTweenPeriod = period;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00165A10", shiftTweenTime__Fff);
+INCLUDE_ASM("fe/fe3dmodule", shiftTweenTime__Fff);
 #ifdef SKIP_ASM
 void shiftTweenTime(float delta, float period)
 {
-    D_002C5B80 -= delta;
-    float value = fmodf(D_002C5B80, period);
-    D_002C5B84 = period;
-    D_002C5B80 = value;
+    gTweenTime -= delta;
+    float value = fmodf(gTweenTime, period);
+    gTweenPeriod = period;
+    gTweenTime = value;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00165A10", getTweenValue__Fv);
+INCLUDE_ASM("fe/fe3dmodule", getTweenValue__Fv);
 #ifdef SKIP_ASM
 float getTweenValue()
 {
-    return D_002C5B80;
+    return gTweenTime;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00165A10", tweenFloat__Fff);
+INCLUDE_ASM("fe/fe3dmodule", tweenFloat__Fff);
 #ifdef SKIP_ASM
 float tweenFloat(float from, float to)
 {
-    return (to - from) * D_002C5B80 / D_002C5B84 + from;
+    return (to - from) * gTweenTime / gTweenPeriod + from;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00165A10", tweenInt__Fii);
+INCLUDE_ASM("fe/fe3dmodule", tweenInt__Fii);
 #ifdef SKIP_ASM
 
 int tweenInt(int from, int to)
 {
-    return static_cast<int>((to - from) * D_002C5B80 / D_002C5B84) + from;
+    return static_cast<int>((to - from) * gTweenTime / gTweenPeriod) + from;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00165A10", __14cUnknown165B58);
+INCLUDE_ASM("fe/fe3dmodule", __14cUnknown165B58);
 #ifdef SKIP_ASM
 // 28.7%: checked against the assembly; the same final values; retail builds the camera at 0x374 as a member object
 // (first 1.6 at 0x38C and zeroes, overwritten by the body) before the fonts, so most code is in another order
@@ -292,7 +292,7 @@ cUnknown165B58::cUnknown165B58()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00165A10", _$_14cUnknown165B58);
+INCLUDE_ASM("fe/fe3dmodule", _$_14cUnknown165B58);
 #ifdef SKIP_ASM
 // 99.2%: the destructor of the member at 0x40 is not in line
 // Leaves the screens, stops the sound and frees the riders.
@@ -318,7 +318,7 @@ cUnknown165B58::~cUnknown165B58()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00165A10", run__14cUnknown165B58);
+INCLUDE_ASM("fe/fe3dmodule", run__14cUnknown165B58);
 #ifdef SKIP_ASM
 // 67.0%: checked against the assembly; registers and the layout of the main loop; agrees with retail when run (100 trials, 84% covered)
 // Runs the front end until it is left; returns what it was left with.
@@ -361,7 +361,7 @@ int cUnknown165B58::run()
     Unknown8 = D_002852F8.Unknown6DC;
     int first = 1;
     for (;;) {
-        D_002795B8.updateStreaming();
+        gAnimBankMan.updateStreaming();
         while (!Unknown0) {
             if (gPadCache.GetInputs()) {
                 func_001681A8();
@@ -405,7 +405,7 @@ int cUnknown165B58::run()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00165A10", arcTangent2__Fff);
+INCLUDE_ASM("fe/fe3dmodule", arcTangent2__Fff);
 #ifdef SKIP_ASM
 // 96.0%: checked against the assembly; retail keeps y and the zero in each other's saved registers and divides the
 // saved copy of y
@@ -434,7 +434,7 @@ float arcTangent2(float y, float x)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00165A10", wrapAngle__FPf);
+INCLUDE_ASM("fe/fe3dmodule", wrapAngle__FPf);
 #ifdef SKIP_ASM
 // Wraps the angle into -pi..pi, in place.
 void wrapAngle(float* angle)
@@ -450,7 +450,7 @@ void wrapAngle(float* angle)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00165A10", wrapEulerAngles__FPf);
+INCLUDE_ASM("fe/fe3dmodule", wrapEulerAngles__FPf);
 #ifdef SKIP_ASM
 // 93.9%: checked against the assembly; the order of the loads and stores in the second arm
 // The same rotation with its second angle brought within a quarter turn.
@@ -473,7 +473,7 @@ t3Vector wrapEulerAngles(float* angles)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00165A10", matrixToAngles__FPC11tDrawMatrix);
+INCLUDE_ASM("fe/fe3dmodule", matrixToAngles__FPC11tDrawMatrix);
 #ifdef SKIP_ASM
 // 90.0%: checked against the assembly; the order of two loads and where the middle angle is stored
 // The matrix's rotation as three angles.
@@ -498,7 +498,7 @@ t3Vector matrixToAngles(const tDrawMatrix* matrix)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00165A10", func_00166510__FPC11tDrawMatrix);
+INCLUDE_ASM("fe/fe3dmodule", func_00166510__FPC11tDrawMatrix);
 #ifdef SKIP_ASM
 // 91.6%: checked against the assembly; where the middle angle is stored before the last call
 // The same, taking the rotation's axes in another order.
@@ -523,7 +523,7 @@ t3Vector func_00166510(const tDrawMatrix* matrix)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00165A10", renderFrontEnd);
+INCLUDE_ASM("fe/fe3dmodule", renderFrontEnd);
 #ifdef SKIP_ASM
 // 51.5%: checked against the assembly; the same calls, arguments and constants; the matrices are built from C++
 // and the shared inlines, the flat camera and the lights are laid out otherwise, and retail builds the last case's
@@ -692,7 +692,7 @@ extern "C" void renderFrontEnd(tFE3DModule* module)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00165A10", createScreen__11tFE3DModulei);
+INCLUDE_ASM("fe/fe3dmodule", createScreen__11tFE3DModulei);
 #ifdef SKIP_ASM
 // Makes a screen by its number.
 cFE3DScreen* tFE3DModule::createScreen(int screen)
@@ -721,7 +721,7 @@ cFE3DScreen* tFE3DModule::createScreen(int screen)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00165A10", switchScreen__11tFE3DModule);
+INCLUDE_ASM("fe/fe3dmodule", switchScreen__11tFE3DModule);
 #ifdef SKIP_ASM
 void tFE3DModule::switchScreen()
 {
@@ -740,14 +740,14 @@ void tFE3DModule::switchScreen()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00165A10", func_00167990__Fv);
+INCLUDE_ASM("fe/fe3dmodule", func_00167990__Fv);
 #ifdef SKIP_ASM
 void func_00167990()
 {
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00165A10", drawFrameRate);
+INCLUDE_ASM("fe/fe3dmodule", drawFrameRate);
 #ifdef SKIP_ASM
 // 94.7%: checked against the assembly; the colour is addressed through a register in retail
 // Draws the frame rate.
@@ -769,7 +769,7 @@ extern "C" void drawFrameRate(tFE3DModule* module)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00165A10", func_00167B88__11tFE3DModule);
+INCLUDE_ASM("fe/fe3dmodule", func_00167B88__11tFE3DModule);
 #ifdef SKIP_ASM
 // 99%: the same code; check_func pairs the callee differently.
 void tFE3DModule::func_00167B88()
@@ -782,7 +782,7 @@ void tFE3DModule::func_00167B88()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00165A10", loadFrontEnd);
+INCLUDE_ASM("fe/fe3dmodule", loadFrontEnd);
 #ifdef SKIP_ASM
 // 73.8%: checked against the assembly; registers and how the patch loop is addressed; agrees with retail when run (100 trials, 74% covered)
 // Loads what the front end needs: the level's materials made plain, the fonts, the HUD's texture, the two riders
@@ -846,7 +846,7 @@ extern "C" void loadFrontEnd(tFE3DModule* module)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00165A10", unloadFrontEnd__11tFE3DModule);
+INCLUDE_ASM("fe/fe3dmodule", unloadFrontEnd__11tFE3DModule);
 #ifdef SKIP_ASM
 // 99%: the same code; check_func pairs one reference differently.
 void tFE3DModule::unloadFrontEnd()
@@ -864,7 +864,7 @@ void tFE3DModule::unloadFrontEnd()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00165A10", func_00167F88__11tFE3DModule);
+INCLUDE_ASM("fe/fe3dmodule", func_00167F88__11tFE3DModule);
 #ifdef SKIP_ASM
 void tFE3DModule::func_00167F88()
 {
@@ -876,7 +876,7 @@ void tFE3DModule::func_00167F88()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00165A10", func_00167FD8__11tFE3DModule);
+INCLUDE_ASM("fe/fe3dmodule", func_00167FD8__11tFE3DModule);
 #ifdef SKIP_ASM
 void tFE3DModule::func_00167FD8()
 {
@@ -887,7 +887,7 @@ void tFE3DModule::func_00167FD8()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00165A10", func_00168020__11tFE3DModule);
+INCLUDE_ASM("fe/fe3dmodule", func_00168020__11tFE3DModule);
 #ifdef SKIP_ASM
 void tFE3DModule::func_00168020()
 {
@@ -895,7 +895,7 @@ void tFE3DModule::func_00168020()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00165A10", func_00168028__11tFE3DModule);
+INCLUDE_ASM("fe/fe3dmodule", func_00168028__11tFE3DModule);
 #ifdef SKIP_ASM
 void tFE3DModule::func_00168028()
 {
@@ -903,7 +903,7 @@ void tFE3DModule::func_00168028()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00165A10", func_00168030__11tFE3DModule);
+INCLUDE_ASM("fe/fe3dmodule", func_00168030__11tFE3DModule);
 #ifdef SKIP_ASM
 void tFE3DModule::func_00168030()
 {
@@ -911,7 +911,7 @@ void tFE3DModule::func_00168030()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00165A10", updateAudio__11tFE3DModule);
+INCLUDE_ASM("fe/fe3dmodule", updateAudio__11tFE3DModule);
 #ifdef SKIP_ASM
 void tFE3DModule::updateAudio()
 {
@@ -919,7 +919,7 @@ void tFE3DModule::updateAudio()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00165A10", playEventSound__11tFE3DModulei);
+INCLUDE_ASM("fe/fe3dmodule", playEventSound__11tFE3DModulei);
 #ifdef SKIP_ASM
 // Starts the front end's sound for one of its events, unless it is still playing.
 void tFE3DModule::playEventSound(int event)
@@ -936,14 +936,14 @@ void tFE3DModule::playEventSound(int event)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00165A10", func_00168120__Fv);
+INCLUDE_ASM("fe/fe3dmodule", func_00168120__Fv);
 #ifdef SKIP_ASM
 void func_00168120()
 {
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00165A10", func_00168128__11tFE3DModule);
+INCLUDE_ASM("fe/fe3dmodule", func_00168128__11tFE3DModule);
 #ifdef SKIP_ASM
 void tFE3DModule::func_00168128()
 {
@@ -975,14 +975,14 @@ void tFE3DModule::func_00168128()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00165A10", func_001681A8__Fv);
+INCLUDE_ASM("fe/fe3dmodule", func_001681A8__Fv);
 #ifdef SKIP_ASM
 void func_001681A8()
 {
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00165A10", checkSecondPlayerJoin__11tFE3DModule);
+INCLUDE_ASM("fe/fe3dmodule", checkSecondPlayerJoin__11tFE3DModule);
 #ifdef SKIP_ASM
 void tFE3DModule::checkSecondPlayerJoin()
 {
@@ -997,7 +997,7 @@ void tFE3DModule::checkSecondPlayerJoin()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00165A10", getRiderId__11tFE3DModulei);
+INCLUDE_ASM("fe/fe3dmodule", getRiderId__11tFE3DModulei);
 #ifdef SKIP_ASM
 int tFE3DModule::getRiderId(int player)
 {
@@ -1006,7 +1006,7 @@ int tFE3DModule::getRiderId(int player)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00165A10", requestExit__11tFE3DModule);
+INCLUDE_ASM("fe/fe3dmodule", requestExit__11tFE3DModule);
 #ifdef SKIP_ASM
 void tFE3DModule::requestExit()
 {
@@ -1014,7 +1014,7 @@ void tFE3DModule::requestExit()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00165A10", goBack__11tFE3DModule);
+INCLUDE_ASM("fe/fe3dmodule", goBack__11tFE3DModule);
 #ifdef SKIP_ASM
 void tFE3DModule::goBack()
 {
@@ -1034,7 +1034,7 @@ void tFE3DModule::goBack()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00165A10", goForward__11tFE3DModule);
+INCLUDE_ASM("fe/fe3dmodule", goForward__11tFE3DModule);
 #ifdef SKIP_ASM
 void tFE3DModule::goForward()
 {
@@ -1043,7 +1043,7 @@ void tFE3DModule::goForward()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00165A10", getNextScreen__11tFE3DModulePiT1);
+INCLUDE_ASM("fe/fe3dmodule", getNextScreen__11tFE3DModulePiT1);
 #ifdef SKIP_ASM
 // 96.1%: checked against the assembly; retail loads D_0027BC04 through lui and shares the last store otherwise
 // Which screen comes after this one, and for which player.
@@ -1084,7 +1084,7 @@ void tFE3DModule::getNextScreen(int* screen, int* value)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00165A10", activateNextScreen__11tFE3DModule);
+INCLUDE_ASM("fe/fe3dmodule", activateNextScreen__11tFE3DModule);
 #ifdef SKIP_ASM
 void tFE3DModule::activateNextScreen()
 {
@@ -1096,7 +1096,7 @@ void tFE3DModule::activateNextScreen()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00165A10", setNextScreen__11tFE3DModuleii);
+INCLUDE_ASM("fe/fe3dmodule", setNextScreen__11tFE3DModuleii);
 #ifdef SKIP_ASM
 void tFE3DModule::setNextScreen(int screen, int unknown494)
 {
@@ -1105,24 +1105,24 @@ void tFE3DModule::setNextScreen(int screen, int unknown494)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00165A10", resetHistory__11tFE3DModule);
+INCLUDE_ASM("fe/fe3dmodule", resetHistory__11tFE3DModule);
 #ifdef SKIP_ASM
 void tFE3DModule::resetHistory()
 {
     gGameData.clearSlot(0);
     gGameData.clearSlot(1);
     gGameData.setupSlot(0, 1);
-    D_002C48AC = 0;
+    gFE3DHistoryCount = 0;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00165A10", returnToScreen__11tFE3DModulei);
+INCLUDE_ASM("fe/fe3dmodule", returnToScreen__11tFE3DModulei);
 #ifdef SKIP_ASM
 void tFE3DModule::returnToScreen(int screen)
 {
-    for (int i = 0; i < D_002C48AC; i++) {
+    for (int i = 0; i < gFE3DHistoryCount; i++) {
         if (gFE3DHistory[i].Screen == screen) {
-            D_002C48AC = i + 1;
+            gFE3DHistoryCount = i + 1;
             popHistory();
             switchScreen();
             return;
@@ -1134,47 +1134,47 @@ void tFE3DModule::returnToScreen(int screen)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00165A10", popHistory__11tFE3DModule);
+INCLUDE_ASM("fe/fe3dmodule", popHistory__11tFE3DModule);
 #ifdef SKIP_ASM
 // 67.7%: checked against the assembly; retail keeps a second copy of the entry's address for the screen number
 void tFE3DModule::popHistory()
 {
-    D_002C48AC--;
-    Unknown490 = gFE3DHistory[D_002C48AC].Selected;
-    Unknown494 = gFE3DHistory[D_002C48AC].Player;
-    UnknownScreen48C = createScreen(gFE3DHistory[D_002C48AC].Screen);
+    gFE3DHistoryCount--;
+    Unknown490 = gFE3DHistory[gFE3DHistoryCount].Selected;
+    Unknown494 = gFE3DHistory[gFE3DHistoryCount].Player;
+    UnknownScreen48C = createScreen(gFE3DHistory[gFE3DHistoryCount].Screen);
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00165A10", pushHistory__11tFE3DModule);
+INCLUDE_ASM("fe/fe3dmodule", pushHistory__11tFE3DModule);
 #ifdef SKIP_ASM
 // 82.6%: checked against the assembly; the same calls and stores; retail computes the entry's address twice and
 // saves registers in another order
 void tFE3DModule::pushHistory()
 {
-    if (D_002C48AC < 10) {
+    if (gFE3DHistoryCount < 10) {
         cFE3DScreen* screen = UnknownScreen488;
         int player = Unknown46C;
         int selected = screen->func_0016F2D8(screen->getCursorId(player), player);
-        gFE3DHistory[D_002C48AC].Selected = selected;
-        gFE3DHistory[D_002C48AC].Screen = UnknownScreen488->UnknownB38;
-        gFE3DHistory[D_002C48AC].Player = player;
-        D_002C48AC++;
+        gFE3DHistory[gFE3DHistoryCount].Selected = selected;
+        gFE3DHistory[gFE3DHistoryCount].Screen = UnknownScreen488->UnknownB38;
+        gFE3DHistory[gFE3DHistoryCount].Player = player;
+        gFE3DHistoryCount++;
         Unknown490 = -1;
     }
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00165A10", func_001686C0__11tFE3DModulei);
+INCLUDE_ASM("fe/fe3dmodule", func_001686C0__11tFE3DModulei);
 #ifdef SKIP_ASM
 void tFE3DModule::func_001686C0(int arg)
 {
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00165A10", _GLOBAL_$I$setTweenClock__11cFE3DScreenf);
+INCLUDE_ASM("fe/fe3dmodule", _GLOBAL_$I$setTweenClock__11cFE3DScreenf);
 
-INCLUDE_ASM("_Unknown/tu_00165A10", setColour__9c2DRenderRC4tRGB);
+INCLUDE_ASM("fe/fe3dmodule", setColour__9c2DRenderRC4tRGB);
 #ifdef SKIP_ASM
 void c2DRender::setColour(const tRGB& colour)
 {
@@ -1182,7 +1182,7 @@ void c2DRender::setColour(const tRGB& colour)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00165A10", func_00168730__14cUnknown295E90);
+INCLUDE_ASM("fe/fe3dmodule", func_00168730__14cUnknown295E90);
 #ifdef SKIP_ASM
 void cUnknown295E90::func_00168730()
 {
@@ -1190,7 +1190,7 @@ void cUnknown295E90::func_00168730()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00165A10", func_00168740__14cUnknown295E90);
+INCLUDE_ASM("fe/fe3dmodule", func_00168740__14cUnknown295E90);
 #ifdef SKIP_ASM
 void cUnknown295E90::func_00168740()
 {
@@ -1198,7 +1198,7 @@ void cUnknown295E90::func_00168740()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00165A10", func_00168750__14cUnknown295E90i);
+INCLUDE_ASM("fe/fe3dmodule", func_00168750__14cUnknown295E90i);
 #ifdef SKIP_ASM
 void cUnknown295E90::func_00168750(int value)
 {
@@ -1206,7 +1206,7 @@ void cUnknown295E90::func_00168750(int value)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00165A10", func_00168760__FP14cUnknown295E90ii);
+INCLUDE_ASM("fe/fe3dmodule", func_00168760__FP14cUnknown295E90ii);
 #ifdef SKIP_ASM
 void func_00168760(cUnknown295E90* graphics, int textureId, int context)
 {
@@ -1218,7 +1218,7 @@ void func_00168760(cUnknown295E90* graphics, int textureId, int context)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00165A10", func_00168780__FP14cUnknown295E90i);
+INCLUDE_ASM("fe/fe3dmodule", func_00168780__FP14cUnknown295E90i);
 #ifdef SKIP_ASM
 void func_00168780(cUnknown295E90* graphics, int value)
 {
@@ -1226,7 +1226,7 @@ void func_00168780(cUnknown295E90* graphics, int value)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00165A10", func_00168790__FP14cUnknown295E90ii);
+INCLUDE_ASM("fe/fe3dmodule", func_00168790__FP14cUnknown295E90ii);
 #ifdef SKIP_ASM
 void func_00168790(cUnknown295E90* graphics, int value, int value2)
 {
@@ -1234,7 +1234,7 @@ void func_00168790(cUnknown295E90* graphics, int value, int value2)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00165A10", func_001687A0__FP14cUnknown295E90i);
+INCLUDE_ASM("fe/fe3dmodule", func_001687A0__FP14cUnknown295E90i);
 #ifdef SKIP_ASM
 void func_001687A0(cUnknown295E90* graphics, int layer)
 {
@@ -1242,7 +1242,7 @@ void func_001687A0(cUnknown295E90* graphics, int layer)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00165A10", func_001687B0__FP14cUnknown295E90iif);
+INCLUDE_ASM("fe/fe3dmodule", func_001687B0__FP14cUnknown295E90iif);
 #ifdef SKIP_ASM
 void func_001687B0(cUnknown295E90* graphics, int value, int value2, float f)
 {
@@ -1250,7 +1250,7 @@ void func_001687B0(cUnknown295E90* graphics, int value, int value2, float f)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00165A10", func_001687C0__FP14cUnknown295E90i);
+INCLUDE_ASM("fe/fe3dmodule", func_001687C0__FP14cUnknown295E90i);
 #ifdef SKIP_ASM
 void func_001687C0(cUnknown295E90* graphics, int value)
 {
@@ -1258,7 +1258,7 @@ void func_001687C0(cUnknown295E90* graphics, int value)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00165A10", func_001687D0__FP14cUnknown295E90i);
+INCLUDE_ASM("fe/fe3dmodule", func_001687D0__FP14cUnknown295E90i);
 #ifdef SKIP_ASM
 void func_001687D0(cUnknown295E90* graphics, int value)
 {
@@ -1266,7 +1266,7 @@ void func_001687D0(cUnknown295E90* graphics, int value)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00165A10", func_001687E0__FP14cUnknown295E90);
+INCLUDE_ASM("fe/fe3dmodule", func_001687E0__FP14cUnknown295E90);
 #ifdef SKIP_ASM
 void func_001687E0(cUnknown295E90* graphics)
 {
@@ -1274,7 +1274,7 @@ void func_001687E0(cUnknown295E90* graphics)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00165A10", func_001687F0);
+INCLUDE_ASM("fe/fe3dmodule", func_001687F0);
 #ifdef SKIP_ASM
 // 92.9%: checked against the assembly; the prologue's saves and the view pointer's set-up are in another order;
 // two instructions short
@@ -1307,7 +1307,7 @@ extern "C" void func_001687F0(cUnknown295E90* graphics)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00165A10", func_00168900__14cUnknown295E90fff);
+INCLUDE_ASM("fe/fe3dmodule", func_00168900__14cUnknown295E90fff);
 #ifdef SKIP_ASM
 void cUnknown295E90::func_00168900(float fov, float zNear, float zFar)
 {
@@ -1320,7 +1320,7 @@ void cUnknown295E90::func_00168900(float fov, float zNear, float zFar)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00165A10", func_00168958__14cUnknown295E90ffff);
+INCLUDE_ASM("fe/fe3dmodule", func_00168958__14cUnknown295E90ffff);
 #ifdef SKIP_ASM
 void cUnknown295E90::func_00168958(float x, float y, float w, float h)
 {
@@ -1332,7 +1332,7 @@ void cUnknown295E90::func_00168958(float x, float y, float w, float h)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00165A10", func_001689A8__14cUnknown295E90);
+INCLUDE_ASM("fe/fe3dmodule", func_001689A8__14cUnknown295E90);
 #ifdef SKIP_ASM
 void cUnknown295E90::func_001689A8()
 {
@@ -1340,7 +1340,7 @@ void cUnknown295E90::func_001689A8()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00165A10", func_001689B8);
+INCLUDE_ASM("fe/fe3dmodule", func_001689B8);
 #ifdef SKIP_ASM
 // This unit's copy of the loader's destructor.
 extern "C" void func_001689B8(void* loader, int flags)
@@ -1352,7 +1352,7 @@ extern "C" void func_001689B8(void* loader, int flags)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00165A10", func_001689E0__FPv);
+INCLUDE_ASM("fe/fe3dmodule", func_001689E0__FPv);
 #ifdef SKIP_ASM
 // This file's copy of the inline that frees a block: to the pool it came from, or to REAL (operator delete).
 void func_001689E0(void* block)
@@ -1374,7 +1374,7 @@ tFE3DHistory gFE3DHistory[10] = { 0 };
 
 #ifdef SKIP_ASM
 // The unit's small variables.
-int D_002C48AC = 0;
+int gFE3DHistoryCount = 0;
 int D_002C48B0 = 0;
-float D_002C5B84;
+float gTweenPeriod;
 #endif

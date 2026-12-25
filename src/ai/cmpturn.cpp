@@ -250,6 +250,6 @@ void cComputer::avoidTargetCruise(tComputerInput* input)
 INCLUDE_ASM("ai/cmpturn", _GLOBAL_$I$calcTilt__9cComputerRC6t4vect);
 
 #ifdef SKIP_ASM
-cComputer::CruiseLogic D_00277BA0[] = { &cComputer::jumpSetupCruise, &cComputer::followPathCruise,
+cComputer::CruiseLogic _9cComputer$mCruiseLogic[] = { &cComputer::jumpSetupCruise, &cComputer::followPathCruise,
                                         &cComputer::avoidTargetCruise, &cComputer::attackTargetCruise };
 #endif

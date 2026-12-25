@@ -1,7 +1,7 @@
 // This game's box of wrapped text, written from the assembly (0x19AA08-0x19B5E0). SSX Tricky's version is
 // cTextBlock (_Unknown/tu_00196128), with its members in another order and a different draw function.
-#ifndef UNKNOWN_TU_0019AA08_H
-#define UNKNOWN_TU_0019AA08_H
+#ifndef UI_TEXTBLOCK_H
+#define UI_TEXTBLOCK_H
 
 #include "render/bxps2tex.h"
 
@@ -59,4 +59,4 @@ public:
     /* 0x1448 */ float Unknown1448; // how far to the right func_0019AD50 draws the text
 };
 
-#endif /* UNKNOWN_TU_0019AA08_H */
+#endif /* UI_TEXTBLOCK_H */

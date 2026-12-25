@@ -420,7 +420,7 @@ public:
 //@methods cFE3DBoardObject
 };
 
-// The memory card screen's overlay ("FEMCOverlay", vtable 0x2B0358; _Unknown/tu_0016AD28).
+// The memory card screen's overlay ("FEMCOverlay", vtable 0x2B0358; fe/fe3dmcoverlay).
 class cFE3DMCOverlay : public cMCOverlayManager {
 public:
     /* 0x174 */ struct tFE3DModule* Unknown174;
@@ -988,7 +988,7 @@ public:
 //@methods cFE3DLoadScreen
 };
 
-// The player screen (vtable D_002B2E08; constructor 0x180DF0, _Unknown/tu_00180DF0). Its name is one of the
+// The player screen (vtable D_002B2E08; constructor 0x180DF0, fe/fe3dplayerscreen). Its name is one of the
 // allocation names, FE3DPlayerScreen.
 class cFE3DPlayerScreen : public cFE3DScreen {
 public:

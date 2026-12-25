@@ -25,6 +25,6 @@ public:
     /* 0x0 */ void* Channel; // descriptive name: the registers of DMA channel 0 (VIF0)
 };
 extern cPatchTessellator D_00346480;
-extern cPatchTessellator D_002C5938; // this game's (SSX 2000) object, in small data
+extern cPatchTessellator gPatchTessellator; // this game's (SSX 2000) object, in small data
 
 #endif /* UNKNOWN_TU_00256188_H */

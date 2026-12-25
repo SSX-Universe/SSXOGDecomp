@@ -10,7 +10,7 @@
 extern "C" void resetReplayCache(cReplayCache* cache);
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00193428", init__7cReplay);
+INCLUDE_ASM("replay/replayframes", init__7cReplay);
 #ifdef SKIP_ASM
 // 85.7%: checked against the assembly; register use and how the four tables are addressed
 // Gets the replay ready for its first use (SSX 3's init).
@@ -36,7 +36,7 @@ void cReplay::init()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00193428", func_001934D0);
+INCLUDE_ASM("replay/replayframes", func_001934D0);
 #ifdef SKIP_ASM
 extern "C" void func_001934D0(cReplay* replay, int count)
 {
@@ -44,7 +44,7 @@ extern "C" void func_001934D0(cReplay* replay, int count)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00193428", reset__7cReplay);
+INCLUDE_ASM("replay/replayframes", reset__7cReplay);
 #ifdef SKIP_ASM
 // 90.3%: checked against the assembly; register use and how the four tables are addressed
 // Clears the recording and gets ready for a new race (SSX 3's reset).
@@ -129,7 +129,7 @@ void cReplay::reset()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00193428", allocReplayFrame__7cReplay);
+INCLUDE_ASM("replay/replayframes", allocReplayFrame__7cReplay);
 #ifdef SKIP_ASM
 // Takes a frame off the free list, freeing the oldest one it can when the list is empty (SSX 3's
 // allocReplayFrame).
@@ -148,7 +148,7 @@ cReplayFrame* cReplay::allocReplayFrame()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00193428", func_001937D8__7cReplayP12cReplayFrame);
+INCLUDE_ASM("replay/replayframes", func_001937D8__7cReplayP12cReplayFrame);
 #ifdef SKIP_ASM
 // The next frame after the given one, or after the first, with Unknown10 clear, if two such frames follow.
 cReplayFrame* cReplay::func_001937D8(cReplayFrame* frame)
@@ -182,7 +182,7 @@ cReplayFrame* cReplay::func_001937D8(cReplayFrame* frame)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00193428", freeOneReplayFrame__7cReplay);
+INCLUDE_ASM("replay/replayframes", freeOneReplayFrame__7cReplay);
 #ifdef SKIP_ASM
 // 93.8%: checked against the assembly; register use
 // Frees the next frame that is not in use, going back to the start once (SSX 3's freeOneReplayFrame).
@@ -201,7 +201,7 @@ void cReplay::freeOneReplayFrame()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00193428", freeReplayFrame__7cReplayP12cReplayFrame);
+INCLUDE_ASM("replay/replayframes", freeReplayFrame__7cReplayP12cReplayFrame);
 #ifdef SKIP_ASM
 // Clears the frame and moves it to the free list (SSX 3's freeReplayFrame).
 void cReplay::freeReplayFrame(cReplayFrame* frame)

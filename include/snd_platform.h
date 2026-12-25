@@ -90,12 +90,12 @@ struct SNDPLATSTATE {
     /* 0x3C00 */ volatile int mutexcount;
 };
 
-extern SNDPLATSTATE D_0029AD00;
+extern SNDPLATSTATE SndDrvPs2;
 
 // Retail works the address of the state out and then adds the member's offset, as through an inline function.
 static inline SNDPLATSTATE* platstate()
 {
-    return &D_0029AD00;
+    return &SndDrvPs2;
 }
 
 extern "C" {

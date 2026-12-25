@@ -123,9 +123,9 @@ extern "C" int iSPCH_GetPhraseBank(PhraseKey* key, unsigned int* table, UnkSlotR
             slot = -2;
         }
         if (slot >= 0) {
-            if (slot >= D_002C5B34) {
+            if (slot >= gNumBanks) {
                 slot = -2;
-            } else if (D_002C5B30[slot]->id != id) {
+            } else if (gVoxBanks[slot]->id != id) {
                 if (slot != -2) {
                     slot = -1;
                 }
@@ -226,7 +226,7 @@ int iSPCH_ChooseSamples(SentencePickInfo* q, PhrasePickInfo* pick, VoxPhrase* ph
     int bestTime = 0;
     int best = -1;
     int id = pick->id;
-    VOXBANKHDR* bank = D_002C5B30[id];
+    VOXBANKHDR* bank = gVoxBanks[id];
     int width = bank->width;
 
     for (int i = 0; i < width; i++) {
@@ -259,8 +259,8 @@ int iSPCH_ConvertTime(int a)
 {
     int result = 0;
 
-    if (D_002C5B40 != 0) {
-        result = a * 100 / D_002C5B40;
+    if (gDataRate != 0) {
+        result = a * 100 / gDataRate;
     }
     return result;
 }
@@ -276,7 +276,7 @@ int iSPCH_SentenceLength(VoxSentence* sentence, SentencePickInfo* q)
     for (int i = 0; i < n; i++) {
         SampleRequest sample;
         int picked = q->buf[q->entries[i].sel];
-        VOXBANKHDR* bank = D_002C5B30[q->entries[i].id];
+        VOXBANKHDR* bank = gVoxBanks[q->entries[i].id];
 
         if (iSPCH_GetSampleSizeData(bank, picked, &sample)) {
             total += sample.length;
@@ -521,7 +521,7 @@ INCLUDE_ASM("lib/spch/spchpick", iSPCH_ConstantRuleSet);
 // Reports the rules that the chosen samples of a sentence set.
 extern "C" void iSPCH_ConstantRuleSet(UnkEventRec* rec, VoxSentence* sentence, int first)
 {
-    if (D_002C5B20 == 0) {
+    if (gSetRuleCallback == 0) {
         return;
     }
     int n = sentence->b3 >> 2;
@@ -537,8 +537,8 @@ extern "C" void iSPCH_ConstantRuleSet(UnkEventRec* rec, VoxSentence* sentence, i
                 int id = iSPCH_GetRuleID(reinterpret_cast<RuleTable*>(rec), rule);
                 int picked = static_cast<unsigned short>(entry->c);
 
-                if (iSPCH_GetSampleSizeData(D_002C5B30[entry->a], picked, &sample)) {
-                    D_002C5B20(rec->id, id, 1 << sample.ids[j]);
+                if (iSPCH_GetSampleSizeData(gVoxBanks[entry->a], picked, &sample)) {
+                    gSetRuleCallback(rec->id, id, 1 << sample.ids[j]);
                 }
             }
         }
@@ -562,7 +562,7 @@ extern "C" int iSPCH_MakeSampleRequests(VoxSentence* sentence, int key, int firs
         ChoiceEntry* entry = &gChosenKey.entries[first + i];
         int id = entry->a;
         int picked = static_cast<unsigned short>(entry->c);
-        VOXBANKHDR* bank = D_002C5B30[id];
+        VOXBANKHDR* bank = gVoxBanks[id];
 
         if ((bank->flags & 0xF0) && D_002C5B38 != 0) {
             iSPCH_ClearCycleBit(bank, picked);
@@ -582,7 +582,7 @@ extern "C" int iSPCH_MakeSampleRequests(VoxSentence* sentence, int key, int firs
             info.value = value;
             info.subId = bank->subId;
             info.key = key;
-            D_002C5B18(&info);
+            gSampleRequestCallback(&info);
             iSPCHBank_AddToQueue(bank, picked);
         }
     }
@@ -721,7 +721,7 @@ extern "C" int iSPCH_ChooseSentence(int* data)
 
     if (rec != 0 && func_00240498(key, &channel) && iSPCH_RepeatEvent(rec, channel)) {
         unsigned char order[100]; // sentence numbers, best first
-        int mode = D_002C5B44;
+        int mode = gFilterSetting;
 
         if (gVoxEvents.stolen == 1) {
             mode++;
@@ -807,12 +807,12 @@ int iSPCH_ChooseSingleSentence(int index)
     int* data = gVoxEvents.voices[index].data;
     int result = iSPCH_ChooseSentence(data);
 
-    if (result == 0 && D_002C5B24 != 0) {
+    if (result == 0 && gReparmCallback != 0) {
         int attempt = 0;
         int status;
 
         do {
-            status = D_002C5B24(attempt, data);
+            status = gReparmCallback(attempt, data);
             if (status >= 0) {
                 result = iSPCH_ChooseSentence(data);
             }
@@ -827,7 +827,7 @@ INCLUDE_ASM("lib/spch/spchpick", func_00242878);
 #ifdef SKIP_ASM
 void func_00242878(int value)
 {
-    D_002C5B48 = value;
+    gPreLoadTicks = value;
 }
 #endif
 

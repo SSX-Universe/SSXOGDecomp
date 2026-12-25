@@ -4,7 +4,7 @@
 #include "bx/bxobjnode.h"
 #include "math/vector.h"
 #include <string.h>
-#include "_Unknown/tu_001E9D98.h"
+#include "animation/animblend.h"
 extern "C" int abs(int);
 // A link in a list that ends in a sentinel held by the list's owner (descriptive names).
 struct tUnknown1EAC20 {
@@ -108,7 +108,7 @@ struct tUnknown1EA840Source {
 };
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E9D98", blendAngles);
+INCLUDE_ASM("animation/animblend", blendAngles);
 #ifdef SKIP_ASM
 // 89.79%: checked against the assembly; the behaviour is the same; registers and the order of some additions differ,
 // and retail forms one 0x4000 that ours has folded; agrees with retail when run (100 trials, 100% covered)
@@ -248,7 +248,7 @@ extern "C" void blendAngles(short* item, short* target, int level)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E9D98", blendAngles8);
+INCLUDE_ASM("animation/animblend", blendAngles8);
 #ifdef SKIP_ASM
 // 0.0%: checked against the assembly; hand-written EE parallel code (psubh, pcgth, pand, pabsh, pmulth) that C++
 // can't express. This is what it does, lane by lane.
@@ -349,7 +349,7 @@ extern "C" void blendAngles8(tUnknownAngleRow* x, tUnknownAngleRow* y, tUnknownA
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E9D98", blendAngleList);
+INCLUDE_ASM("animation/animblend", blendAngleList);
 #ifdef SKIP_ASM
 // 89.21%: checked against the assembly; the behaviour is the same; registers and the frame's layout differ; agrees with retail when run (100 trials, 100% covered)
 // Blends a list of angle sets towards another, eight at a time while enough are left.
@@ -396,7 +396,7 @@ extern "C" void blendAngleList(tUnknownAngles* angles, tUnknownAngles* targets, 
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E9D98", func_001EA750__14tUnknown1EAC20);
+INCLUDE_ASM("animation/animblend", func_001EA750__14tUnknown1EAC20);
 #ifdef SKIP_ASM
 void tUnknown1EAC20::func_001EA750()
 {
@@ -407,7 +407,7 @@ void tUnknown1EAC20::func_001EA750()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E9D98", func_001EA768__14tUnknown1EA768);
+INCLUDE_ASM("animation/animblend", func_001EA768__14tUnknown1EA768);
 #ifdef SKIP_ASM
 // 67.67%: checked against the assembly; the behaviour is the same; retail saves registers with sq/lq (this compiler
 // uses sd) and orders the loop's steps otherwise.
@@ -427,7 +427,7 @@ void tUnknown1EA768::func_001EA768()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E9D98", addAnimToPose);
+INCLUDE_ASM("animation/animblend", addAnimToPose);
 #ifdef SKIP_ASM
 // 95.48%: checked against the assembly; the behaviour is the same; registers differ, and ours loads a -1 retail does
 // not.
@@ -477,21 +477,21 @@ extern "C" void addAnimToPose(tUnknown1EA840Pose* pose, tUnknown1EA840Source* so
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E9D98", func_001EAAE0__14tUnknown1EAC20);
+INCLUDE_ASM("animation/animblend", func_001EAAE0__14tUnknown1EAC20);
 #ifdef SKIP_ASM
 void tUnknown1EAC20::func_001EAAE0()
 {
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E9D98", func_001EAAE8__14tUnknown1EAC20);
+INCLUDE_ASM("animation/animblend", func_001EAAE8__14tUnknown1EAC20);
 #ifdef SKIP_ASM
 void tUnknown1EAC20::func_001EAAE8()
 {
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E9D98", advanceBlend__14tUnknown1EAAF0);
+INCLUDE_ASM("animation/animblend", advanceBlend__14tUnknown1EAAF0);
 #ifdef SKIP_ASM
 void tUnknown1EAAF0::advanceBlend()
 {
@@ -508,7 +508,7 @@ void tUnknown1EAAF0::advanceBlend()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E9D98", writeToReplayFrame__14tUnknown1EAAF0P14cBxReplayFrame);
+INCLUDE_ASM("animation/animblend", writeToReplayFrame__14tUnknown1EAAF0P14cBxReplayFrame);
 #ifdef SKIP_ASM
 void tUnknown1EAAF0::writeToReplayFrame(cBxReplayFrame* data)
 {
@@ -518,7 +518,7 @@ void tUnknown1EAAF0::writeToReplayFrame(cBxReplayFrame* data)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E9D98", readFromReplayFrame__14tUnknown1EAAF0P14cBxReplayFrame);
+INCLUDE_ASM("animation/animblend", readFromReplayFrame__14tUnknown1EAAF0P14cBxReplayFrame);
 #ifdef SKIP_ASM
 // 91.43%: checked against the assembly; the behaviour is the same; retail saves s0 with sq/lq, ours with sd/ld; agrees with retail when run (100 trials, 100% covered)
 void tUnknown1EAAF0::readFromReplayFrame(cBxReplayFrame* data)
@@ -528,7 +528,7 @@ void tUnknown1EAAF0::readFromReplayFrame(cBxReplayFrame* data)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E9D98", insertBefore__14tUnknown1EAC20P14tUnknown1EAC20);
+INCLUDE_ASM("animation/animblend", insertBefore__14tUnknown1EAC20P14tUnknown1EAC20);
 #ifdef SKIP_ASM
 void tUnknown1EAC20::insertBefore(tUnknown1EAC20* node)
 {
@@ -539,7 +539,7 @@ void tUnknown1EAC20::insertBefore(tUnknown1EAC20* node)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E9D98", func_001EABD8__14tUnknown1EAC20P14tUnknown1EAC20);
+INCLUDE_ASM("animation/animblend", func_001EABD8__14tUnknown1EAC20P14tUnknown1EAC20);
 #ifdef SKIP_ASM
 void tUnknown1EAC20::func_001EABD8(tUnknown1EAC20* node)
 {
@@ -551,7 +551,7 @@ void tUnknown1EAC20::func_001EABD8(tUnknown1EAC20* node)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E9D98", initList__14tUnknown1EAC20);
+INCLUDE_ASM("animation/animblend", initList__14tUnknown1EAC20);
 #ifdef SKIP_ASM
 void tUnknown1EAC20::initList()
 {
@@ -562,7 +562,7 @@ void tUnknown1EAC20::initList()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E9D98", getNode__14tUnknown1EAC20i);
+INCLUDE_ASM("animation/animblend", getNode__14tUnknown1EAC20i);
 #ifdef SKIP_ASM
 tUnknown1EAC20* tUnknown1EAC20::getNode(int index)
 {
@@ -578,7 +578,7 @@ tUnknown1EAC20* tUnknown1EAC20::getNode(int index)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E9D98", getCount__14tUnknown1EAC20);
+INCLUDE_ASM("animation/animblend", getCount__14tUnknown1EAC20);
 #ifdef SKIP_ASM
 int tUnknown1EAC20::getCount()
 {
@@ -591,7 +591,7 @@ int tUnknown1EAC20::getCount()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E9D98", func_001EACB0__14tUnknown1EAC20P14tUnknown1EAC20);
+INCLUDE_ASM("animation/animblend", func_001EACB0__14tUnknown1EAC20P14tUnknown1EAC20);
 #ifdef SKIP_ASM
 void tUnknown1EAC20::func_001EACB0(tUnknown1EAC20* node)
 {
@@ -603,7 +603,7 @@ void tUnknown1EAC20::func_001EACB0(tUnknown1EAC20* node)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E9D98", removeAll__14tUnknown1EAC20);
+INCLUDE_ASM("animation/animblend", removeAll__14tUnknown1EAC20);
 #ifdef SKIP_ASM
 // 81.93%: checked against the assembly; the behaviour is the same; retail saves registers with sq/lq, this compiler
 // uses sd.
@@ -620,7 +620,7 @@ void tUnknown1EAC20::removeAll()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E9D98", setPrev__14tUnknown1EAC20P14tUnknown1EAC20);
+INCLUDE_ASM("animation/animblend", setPrev__14tUnknown1EAC20P14tUnknown1EAC20);
 #ifdef SKIP_ASM
 void tUnknown1EAC20::setPrev(tUnknown1EAC20* node)
 {
@@ -628,7 +628,7 @@ void tUnknown1EAC20::setPrev(tUnknown1EAC20* node)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E9D98", setNext__14tUnknown1EAC20P14tUnknown1EAC20);
+INCLUDE_ASM("animation/animblend", setNext__14tUnknown1EAC20P14tUnknown1EAC20);
 #ifdef SKIP_ASM
 void tUnknown1EAC20::setNext(tUnknown1EAC20* node)
 {
@@ -636,7 +636,7 @@ void tUnknown1EAC20::setNext(tUnknown1EAC20* node)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E9D98", getPrev__14tUnknown1EAC20);
+INCLUDE_ASM("animation/animblend", getPrev__14tUnknown1EAC20);
 #ifdef SKIP_ASM
 tUnknown1EAC20* tUnknown1EAC20::getPrev()
 {
@@ -644,7 +644,7 @@ tUnknown1EAC20* tUnknown1EAC20::getPrev()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E9D98", getNext__14tUnknown1EAC20);
+INCLUDE_ASM("animation/animblend", getNext__14tUnknown1EAC20);
 #ifdef SKIP_ASM
 tUnknown1EAC20* tUnknown1EAC20::getNext()
 {
@@ -652,7 +652,7 @@ tUnknown1EAC20* tUnknown1EAC20::getNext()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E9D98", unlink__14tUnknown1EAC20);
+INCLUDE_ASM("animation/animblend", unlink__14tUnknown1EAC20);
 #ifdef SKIP_ASM
 void tUnknown1EAC20::unlink()
 {
@@ -663,7 +663,7 @@ void tUnknown1EAC20::unlink()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E9D98", func_001EADB0__14tUnknown1EAC20P14tUnknown1EAC20);
+INCLUDE_ASM("animation/animblend", func_001EADB0__14tUnknown1EAC20P14tUnknown1EAC20);
 #ifdef SKIP_ASM
 void tUnknown1EAC20::func_001EADB0(tUnknown1EAC20* node)
 {
@@ -674,7 +674,7 @@ void tUnknown1EAC20::func_001EADB0(tUnknown1EAC20* node)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E9D98", func_001EADD0__14tUnknown1EAAF0);
+INCLUDE_ASM("animation/animblend", func_001EADD0__14tUnknown1EAAF0);
 #ifdef SKIP_ASM
 // 80.00%: checked against the assembly; the behaviour is the same; retail stores 0x8 last, in the delay slot.
 void tUnknown1EAAF0::func_001EADD0()
@@ -694,14 +694,14 @@ void tUnknown1EAAF0::func_001EADD0()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E9D98", func_001EAE18__14tUnknown1EAAF0);
+INCLUDE_ASM("animation/animblend", func_001EAE18__14tUnknown1EAAF0);
 #ifdef SKIP_ASM
 void tUnknown1EAAF0::func_001EAE18()
 {
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E9D98", __14tUnknown1EAAF0);
+INCLUDE_ASM("animation/animblend", __14tUnknown1EAAF0);
 #ifdef SKIP_ASM
 // 95.00%: checked against the assembly; the behaviour is the same; retail saves s0 with sq/lq.
 tUnknown1EAAF0::tUnknown1EAAF0()

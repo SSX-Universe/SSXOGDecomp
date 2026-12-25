@@ -87,16 +87,17 @@ def _symbol_address(name):
     global _sym_addrs
     if _sym_addrs is None:
         import os
-        _sym_addrs = {}
+        known = {}               # assigned when complete: other threads read _sym_addrs meanwhile
         cfg = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "config")
         for fname in ("symbol_addrs.txt", "undefined_syms_auto.txt"):
             try:
                 for line in open(os.path.join(cfg, fname)):
                     m = re.match(r"\s*(\S+)\s*=\s*(0x[0-9A-Fa-f]+);", line)
                     if m:
-                        _sym_addrs.setdefault(m.group(1), int(m.group(2), 16))
+                        known.setdefault(m.group(1), int(m.group(2), 16))
             except OSError:
                 pass
+        _sym_addrs = known
     addr = _sym_addrs.get(name)
     if addr is None:
         d = re.fullmatch(r"D_([0-9A-F]+)", name)      # a splat placeholder names its own address (D_0 too)
@@ -414,7 +415,7 @@ def _linkonce_group(addr):
     global _linkonce_groups
     if _linkonce_groups is None:
         import os
-        _linkonce_groups = {}
+        groups = {}              # assigned when complete, as in _symbol_address
         path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "docs",
                             "proto_linkonce_matches.txt")
         try:
@@ -425,9 +426,10 @@ def _linkonce_group(addr):
                 group = frozenset(int(a, 16) for a in m.group(1).split())
                 if len(group) > 1:
                     for a in group:
-                        _linkonce_groups[a] = group
+                        groups[a] = group
         except OSError:
             pass
+        _linkonce_groups = groups
     return _linkonce_groups.get(addr)
 
 

@@ -1,7 +1,7 @@
 // Descriptive file name (the real one isn't known): what drives the riders' animations.
 #include "common.h"
 #ifdef SKIP_ASM
-#include "_Unknown/tu_00145CC8.h"
+#include "animation/animbank.h"
 #include "bx/bxobjnode.h"
 #include "math/vector.h"
 #include "bxassert.h"
@@ -187,7 +187,7 @@ public:
     int func_001514E0(int id, int arg, int frames);
     int func_001512F0(int layer);
 
-    /* 0x3D8 */ int Unknown3D8; // which row of D_0027A528
+    /* 0x3D8 */ int Unknown3D8; // which row of kCharacterStateAnims
     /* 0x3DC */ int Unknown3DC;
 };
 
@@ -195,7 +195,7 @@ public:
 struct tUnknownStartRow {
     /* 0x00 */ int Unknown00[9];
 };
-extern tUnknownStartRow D_0027A528[];
+extern tUnknownStartRow kCharacterStateAnims[];
 extern int D_002AEC68[3]; // what a clip's description starts as
 
 // A clip's description: the clip, what kind of state plays it, and its flags.
@@ -256,7 +256,7 @@ struct tJointAngles {
     short Y;
     short Z;
 };
-extern tJointAngles D_002C66A0[];
+extern tJointAngles gBlendJointAngles[];
 
 // The members of a clip state (cUnknown149138) that the pose blend reads and writes (descriptive names).
 struct tPoseState {
@@ -1326,7 +1326,7 @@ INCLUDE_ASM("ai/boarderanim", newBoarderClipState);
 #ifdef SKIP_ASM
 extern "C" cUnknown149138* newBoarderClipState(cUnknown151980* self)
 {
-    cUnknown146910* banks = &D_002795B8;
+    cUnknown146910* banks = &gAnimBankMan;
     cUnknown149138* state = static_cast<cUnknown149138*>(banks->PoolB.allocStateNode());
     state->Unknown220 = reinterpret_cast<cUnknownRider*>(self->Unknown1C);
     return state;
@@ -1410,7 +1410,7 @@ extern "C" void blendBoarderPose(tPoseBlend* blend)
         MEM_copy(blend->State->Extras, extra, count * sizeof(t3Vector));
         blend->State->HasExtras = 1;
     }
-    MEM_copy(D_002C66A0, root, bytes);
+    MEM_copy(gBlendJointAngles, root, bytes);
     float total = blend->State->Weights[0];
     for (int i = 1; i < blend->Count; i++) {
         float weight = blend->State->Weights[i];
@@ -1428,7 +1428,7 @@ extern "C" void blendBoarderPose(tPoseBlend* blend)
                 }
                 blend->State->HasExtras = 1;
             }
-            blendAngleList(D_002C66A0, root, count, added);
+            blendAngleList(gBlendJointAngles, root, count, added);
             blend->State->Position = blendVectors(*reinterpret_cast<t3Vector*>(frame), added, blend->State->Position, kept);
             if (weight == 1.0f) {
                 break;
@@ -1441,7 +1441,7 @@ extern "C" void blendBoarderPose(tPoseBlend* blend)
         if (turns < whole) {
             whole -= 1.0f;
         }
-        D_002C66A0[0].Z += static_cast<int>(whole) & 0x3FFF;
+        gBlendJointAngles[0].Z += static_cast<int>(whole) & 0x3FFF;
     }
     t4Matrix matrix(1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f);
     t4Vector axis(0.0f, 0.0f, 1.0f, 0.0f);
@@ -1450,7 +1450,7 @@ extern "C" void blendBoarderPose(tPoseBlend* blend)
     blend->State->Position = turn * blend->State->Position;
     if (mirrored == 1 && static_cast<int>(blend->Entries[0]->Unknown08->Unknown0C >> 24 & 0x1F) < 2) {
         tJointAngles* joints = blend->State->Joints;
-        tJointAngles* source = D_002C66A0;
+        tJointAngles* source = gBlendJointAngles;
         joints[0].X = source[0].X;
         blend->State->Position.Vector.Y = -blend->State->Position.Vector.Y;
         joints[0].Y = -source[0].Y;
@@ -1566,7 +1566,7 @@ extern "C" void blendBoarderPose(tPoseBlend* blend)
             }
         }
     } else {
-        MEM_copy(blend->State->Joints, D_002C66A0, bytes);
+        MEM_copy(blend->State->Joints, gBlendJointAngles, bytes);
     }
 }
 #endif
@@ -4311,7 +4311,7 @@ INCLUDE_ASM("ai/boarderanim", func_001503F8);
 // 97.2%: differing rows checked against the assembly; register choice only.
 extern "C" int func_001503F8(cUnknown151980* self)
 {
-    return D_00279920[D_002AC2C0[self->Unknown08].Unknown00]
+    return kPlayerClipCodes[D_002AC2C0[self->Unknown08].Unknown00]
                      [*reinterpret_cast<int*>(self->Unknown1C + 0x344)];
 }
 #endif
@@ -4797,7 +4797,7 @@ int func_001512F0(void* object)
     player->func_00(state);
     int def[3];
     MEM_copy(def, D_002AEC68, sizeof(def));
-    def[0] = D_0027A528[player->Unknown3D8].Unknown00[8];
+    def[0] = kCharacterStateAnims[player->Unknown3D8].Unknown00[8];
     return func_00149E40(reinterpret_cast<int>(&player->Unknown3DC), reinterpret_cast<int>(state),
                          reinterpret_cast<int>(&player->Unknown20), 0, 0, 0, reinterpret_cast<int>(def));
 }
@@ -4812,7 +4812,7 @@ extern "C" int func_00151390(cBoarderAnim* self)
     self->func_00(state);
     int def[3];
     MEM_copy(def, D_002AEC68, sizeof(def));
-    def[0] = D_0027A528[self->Unknown3D8].Unknown00[0];
+    def[0] = kCharacterStateAnims[self->Unknown3D8].Unknown00[0];
     return func_00149E40(reinterpret_cast<int>(&self->Unknown3DC), reinterpret_cast<int>(state),
                          reinterpret_cast<int>(&self->Unknown20), 1, 0, 0, reinterpret_cast<int>(def));
 }
@@ -4827,7 +4827,7 @@ extern "C" int func_00151438(cBoarderAnim* self)
     self->func_00(state);
     int def[3];
     MEM_copy(def, D_002AEC68, sizeof(def));
-    def[0] = D_0027A528[self->Unknown3D8].Unknown00[2];
+    def[0] = kCharacterStateAnims[self->Unknown3D8].Unknown00[2];
     return func_00149E40(reinterpret_cast<int>(&self->Unknown3DC), reinterpret_cast<int>(state),
                          reinterpret_cast<int>(&self->Unknown20), 4, 0, 0, reinterpret_cast<int>(def));
 }
@@ -4844,7 +4844,7 @@ int func_001514E0(void* object)
     player->func_00(state);
     int def[3];
     MEM_copy(def, D_002AEC68, sizeof(def));
-    def[0] = D_0027A528[player->Unknown3D8].Unknown00[1];
+    def[0] = kCharacterStateAnims[player->Unknown3D8].Unknown00[1];
     return func_00149E40(reinterpret_cast<int>(&player->Unknown3DC), reinterpret_cast<int>(state),
                          reinterpret_cast<int>(&player->Unknown20), 1, 0, 0, reinterpret_cast<int>(def));
 }
@@ -4859,7 +4859,7 @@ extern "C" int func_00151588(cBoarderAnim* self)
     self->func_00(state);
     int def[3];
     MEM_copy(def, D_002AEC68, sizeof(def));
-    def[0] = D_0027A528[self->Unknown3D8].Unknown00[3];
+    def[0] = kCharacterStateAnims[self->Unknown3D8].Unknown00[3];
     return func_00149E40(reinterpret_cast<int>(&self->Unknown3DC), reinterpret_cast<int>(state),
                          reinterpret_cast<int>(&self->Unknown20), 4, 0, 0, reinterpret_cast<int>(def));
 }
@@ -4874,7 +4874,7 @@ extern "C" int func_00151630(cBoarderAnim* self)
     self->func_00(state);
     int def[3];
     MEM_copy(def, D_002AEC68, sizeof(def));
-    def[0] = D_0027A528[self->Unknown3D8].Unknown00[4];
+    def[0] = kCharacterStateAnims[self->Unknown3D8].Unknown00[4];
     return func_00149E40(reinterpret_cast<int>(&self->Unknown3DC), reinterpret_cast<int>(state),
                          reinterpret_cast<int>(&self->Unknown20), 6, 0, 0, reinterpret_cast<int>(def));
 }
@@ -4889,7 +4889,7 @@ extern "C" int func_001516D8(cBoarderAnim* self)
     self->func_00(state);
     int def[3];
     MEM_copy(def, D_002AEC68, sizeof(def));
-    def[0] = D_0027A528[self->Unknown3D8].Unknown00[5];
+    def[0] = kCharacterStateAnims[self->Unknown3D8].Unknown00[5];
     return func_00149E40(reinterpret_cast<int>(&self->Unknown3DC), reinterpret_cast<int>(state),
                          reinterpret_cast<int>(&self->Unknown20), 7, 0, 0, reinterpret_cast<int>(def));
 }
@@ -4904,7 +4904,7 @@ extern "C" int func_00151780(cBoarderAnim* self)
     self->func_00(state);
     int def[3];
     MEM_copy(def, D_002AEC68, sizeof(def));
-    def[0] = D_0027A528[self->Unknown3D8].Unknown00[7];
+    def[0] = kCharacterStateAnims[self->Unknown3D8].Unknown00[7];
     return func_00149E40(reinterpret_cast<int>(&self->Unknown3DC), reinterpret_cast<int>(state),
                          reinterpret_cast<int>(&self->Unknown20), 3, 0, 0, reinterpret_cast<int>(def));
 }
@@ -4919,7 +4919,7 @@ extern "C" int func_00151828(cBoarderAnim* self)
     self->func_00(state);
     int def[3];
     MEM_copy(def, D_002AEC68, sizeof(def));
-    def[0] = D_0027A528[self->Unknown3D8].Unknown00[6];
+    def[0] = kCharacterStateAnims[self->Unknown3D8].Unknown00[6];
     return func_00149E40(reinterpret_cast<int>(&self->Unknown3DC), reinterpret_cast<int>(state),
                          reinterpret_cast<int>(&self->Unknown20), 8, 0, 0, reinterpret_cast<int>(def));
 }
@@ -5550,7 +5550,7 @@ void cUnknown151980::func_00152330()
 
 #ifdef SKIP_ASM
 // The unit's initialised data (retail's values; scripts/check_data.py compares them).
-tUnknownStartRow D_0027A528[3] = {
+tUnknownStartRow kCharacterStateAnims[3] = {
     { { 343, 344, 346, 347, 348, 349, 350, 345, 342 } }, { { 352, 353, 355, 356, 357, 358, 359, 354, 351 } },
     { { 361, 362, 364, 365, 366, 367, 368, 363, 360 } },
 };

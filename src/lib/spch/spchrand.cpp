@@ -3,7 +3,7 @@
 #ifdef SKIP_ASM
 #include "spch_internal.h"
 
-extern int D_002C5B54;
+extern int gRandArrayIndex;
 extern unsigned short gRandArray[32][2];
 extern unsigned int seedX[6];
 #endif
@@ -65,7 +65,7 @@ int iSPCH_FindRecentRand(unsigned short v, int n, unsigned short t)
     if (n > 32) {
         n = 32;
     }
-    pos = D_002C5B54;
+    pos = gRandArrayIndex;
     found = -1;
     i = 0;
     j = 0;
@@ -99,11 +99,11 @@ INCLUDE_ASM("lib/spch/spchrand", iSPCH_AddRecentRand);
 #ifdef SKIP_ASM
 void iSPCH_AddRecentRand(unsigned short value, unsigned short tag)
 {
-    if (++D_002C5B54 >= 32) {
-        D_002C5B54 = 0;
+    if (++gRandArrayIndex >= 32) {
+        gRandArrayIndex = 0;
     }
-    gRandArray[D_002C5B54][0] = value;
-    gRandArray[D_002C5B54][1] = tag;
+    gRandArray[gRandArrayIndex][0] = value;
+    gRandArray[gRandArrayIndex][1] = tag;
 }
 #endif
 
@@ -115,7 +115,7 @@ void iSPCH_InitRandom(unsigned int seed)
         gRandArray[i][0] = 0xFFFF;
         gRandArray[i][1] = 0xFFFF;
     }
-    D_002C5B54 = 0;
+    gRandArrayIndex = 0;
     iSPCH_SeedRandom(seed + (seed << 16));
 }
 #endif
@@ -157,7 +157,7 @@ int iSPCH_Rand(int range, int tag)
 
 // The unit's .data, at the end of the file (doc/data_sections.md).
 extern unsigned int seedX[6];
-extern int D_002C5B54;
+extern int gRandArrayIndex;
 extern unsigned short gRandArray[32][2];
 
 #ifdef SKIP_ASM
@@ -169,5 +169,5 @@ unsigned short gRandArray[32][2] = { 0 };
 
 #ifdef SKIP_ASM
 // The unit's small variables.
-int D_002C5B54 = 0;
+int gRandArrayIndex = 0;
 #endif

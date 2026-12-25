@@ -77,7 +77,7 @@ extern cCourseData gCourseData;
 void restartScript(cCourseData* table, int script);
 void seedAIRandom(unsigned int seed);
 
-// The anim banks and the two pools (the object D_002795B8, _Unknown/tu_00145CC8).
+// The anim banks and the two pools (the object gAnimBankMan, animation/animbank).
 class cUnknown146910 {
 public:
     char Unknown0000[0x100]; // placeholder: the object is not small data
@@ -86,7 +86,7 @@ public:
     int streamRaceBanks();
     int loadLessonBanks();
 };
-extern cUnknown146910 D_002795B8;
+extern cUnknown146910 gAnimBankMan;
 void loadStartGateBanks(void* self, int arg);
 void streamStartGateBanks(void* self);
 extern "C" void streamFinishBanks(void* self);
@@ -118,7 +118,7 @@ struct tAIUnknown27E9A8 {
     int Unknown08;
 };
 extern tAIUnknown27E9A8 gNews[];
-extern int D_002C4694; // how many of gNews there are
+extern int gNumNews; // how many of gNews there are
 extern int gNewRecords[]; // the first word of gNewRecords[0], the rider index (main/gamedata)
 
 // The flags of a rider's parts, passed to the loader by value (_Unknown/tu_001E9xxx).
@@ -280,7 +280,7 @@ void cAI::shutdown()
     }
     AsyncFile1.close();
     AsyncFile0.close();
-    D_002795B8.unloadBanks(0);
+    gAnimBankMan.unloadBanks(0);
 }
 #endif
 
@@ -349,12 +349,12 @@ void cAI::resetRace(int load, int restart)
     }
     if (isLessonMode()) {
         if (load && !restart) {
-            D_002795B8.loadLessonBanks();
+            gAnimBankMan.loadLessonBanks();
         }
         setAIState(AIS_LoadLesson);
     } else {
         if (load && !restart) {
-            loadStartGateBanks(&D_002795B8, 1);
+            loadStartGateBanks(&gAnimBankMan, 1);
         }
         setAIState(AIS_PreRace);
         if (load && !restart && PreRaceHandler.func_00101818()) {
@@ -712,7 +712,7 @@ void cAI::updateModelLoad(int arg)
             }
         }
     }
-    int result = D_002795B8.updateStreaming();
+    int result = gAnimBankMan.updateStreaming();
     int showing = soundBankState() != 2;
     if (result && done && showing) {
         D_002852F8.getGame()->OverlayMan->hideOverlay(8, -1);
@@ -911,7 +911,7 @@ INCLUDE_ASM("ai/ai", func_00101D28__15cPreRaceHandlerR3cAI);
 void cPreRaceHandler::func_00101D28(cAI& ai)
 {
     ai.IsLoading = 1;
-    streamStartGateBanks(&D_002795B8);
+    streamStartGateBanks(&gAnimBankMan);
     State = 0;
     {
         cBxCamera* camera = gameCamera();
@@ -928,7 +928,7 @@ void cPreRaceHandler::func_00101D88(cAI& ai)
 {
     if (ai.HasNewEntries) {
         ai.IsLoading = 1;
-        streamStartGateBanks(&D_002795B8);
+        streamStartGateBanks(&gAnimBankMan);
         if (func_00101818()) {
             gpBXAudio->ASYNCSYS_QueueLoad("|data\\audio\\startcharsp.bnk", 5, ai.Unknown504, 0x41000);
         }
@@ -971,7 +971,7 @@ void cPreRaceHandler::func_00101EA8(cAI& ai)
     if (func_00101818()) {
         gpBXAudio->BANK_UnLoad(5);
         ai.IsLoading = 1;
-        D_002795B8.streamRaceBanks();
+        gAnimBankMan.streamRaceBanks();
         if (func_00101818()) {
             for (int i = 0; i < ai.NumberOfRidersAllocated; i++) {
                 cBoarder* rider = ai.Boarders[i];
@@ -1262,7 +1262,7 @@ void cEndRaceHandler::loadForRestart(cAI& ai)
         }
     }
     ai.IsLoading = 1;
-    D_002795B8.streamRaceBanks();
+    gAnimBankMan.streamRaceBanks();
 }
 #endif
 
@@ -1368,7 +1368,7 @@ void cEndRaceHandler::OnGainState(cAI& ai)
         D_002852F8.getGame()->OverlayMan->showOverlay(2, -1);
     } else {
         int found = 0;
-        for (int i = 0; i < D_002C4694; i++) {
+        for (int i = 0; i < gNumNews; i++) {
             if (static_cast<unsigned int>(gNews[i].Unknown04 - 6) >= 3) {
                 found++;
             }
@@ -1401,7 +1401,7 @@ void cEndRaceHandler::OnGainState(cAI& ai)
         }
     }
     ai.IsLoading = 1;
-    streamFinishBanks(&D_002795B8);
+    streamFinishBanks(&gAnimBankMan);
     if (FirstScene == 2) {
         gpBXAudio->ASYNCSYS_QueueLoad("|data\\audio\\losecharsp.bnk", 5, ai.Unknown504, 0x41000);
     } else if (FirstScene == 1) {

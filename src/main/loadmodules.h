@@ -8,7 +8,7 @@
 // written in isn't known (SSX 3 has no counterpart), so they sit in the header of their unit.
 
 #include "common.h"
-#include "_Unknown/tu_0019AA08.h"
+#include "ui/textblock.h"
 #include "bx/asyncbigfile.h"
 #include "bx/appman.h"
 #include "shape.h"
@@ -183,9 +183,9 @@ class cLoadModule;
 
 // The module the vertical-blank handler draws, or 0 (0x2C58B4). It is volatile: retail does not move its reads
 // into a delay slot.
-extern cLoadModule* volatile D_002C58B4;
+extern cLoadModule* volatile gpLoadModule;
 // Nonzero when the track screen shows its tips (0x2C58B0).
-extern int D_002C58B0;
+extern int gShowTrackTips;
 
 // The base of the modules that run while something loads (Tricky's RTTI name; vtable 0x2BDA18, size 4).
 class cLoadModule {

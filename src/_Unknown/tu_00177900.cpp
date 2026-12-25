@@ -7,9 +7,9 @@
 #include "render/unknown337fe8.h"
 #include "bx/appman.h"
 #include "bxassert.h"
-#include "_Unknown/tu_0019AA08.h"
-#include "_Unknown/tu_00145CC8.h"
-extern int D_002C4A00;
+#include "ui/textblock.h"
+#include "animation/animbank.h"
+extern int gTrackSelectMode;
 void setTrackSelectMode(class cFE3DScreen* screen, int mode);
 extern char D_002C4B00[];
 extern unsigned short D_002C4A28[];
@@ -81,7 +81,7 @@ extern tRGB D_002C8070;
 extern tRGB D_002C8080;
 extern "C" void updateBoarderAnim(void* player, float value);
 extern "C" void func_0014C0F0(void* player);
-extern cUnknown146910 D_002795B8;
+extern cUnknown146910 gAnimBankMan;
 class tUnknown1EE3E8 {
 public:
     void func_001EED60(int pass);
@@ -104,7 +104,7 @@ extern "C" int sprintf(char* buffer, const char* format, ...);
 void playBoarderClip(int player, int clip, int a, int b);
 unsigned int BXrand();
 int func_0016AEF0(const int* object);
-// The parts' flags (_Unknown/tu_001E8970), passed to the loader by value.
+// The parts' flags (animation/riderload), passed to the loader by value.
 class tPartFlags {
 public:
     void func_001E93B8();
@@ -396,7 +396,7 @@ cFE3DTrackSelectScreen::cFE3DTrackSelectScreen(tFE3DModule* module)
         setTrackSelectMode(this, 2);
     } else {
         UnknownB74 = -10 - (UnknownB6C * 18 >> 1);
-        setTrackSelectMode(this, D_002C4A00);
+        setTrackSelectMode(this, gTrackSelectMode);
     }
 }
 #endif
@@ -478,7 +478,7 @@ INCLUDE_ASM("_Unknown/tu_00177900", setTrackSelectMode__FP11cFE3DScreeni);
 #ifdef SKIP_ASM
 void setTrackSelectMode(cFE3DScreen* screen, int mode)
 {
-    D_002C4A00 = mode;
+    gTrackSelectMode = mode;
     switch (mode) {
     case 0:
         func_001EF950(reinterpret_cast<int>(gpBXAudio), 0);
@@ -498,7 +498,7 @@ INCLUDE_ASM("_Unknown/tu_00177900", fillList__22cFE3DTrackSelectScreen);
 // 98.15%: checked against the assembly; the behaviour is the same; retail counts its loops down
 void cFE3DTrackSelectScreen::fillList()
 {
-    switch (D_002C4A00) {
+    switch (gTrackSelectMode) {
     case 0:
         for (int i = 0; i < UnknownB6C; i++) {
             switch (UnknownB70[i]) {
@@ -552,7 +552,7 @@ INCLUDE_ASM("_Unknown/tu_00177900", func_001786E8__22cFE3DTrackSelectScreen);
 void cFE3DTrackSelectScreen::func_001786E8()
 {
     for (int i = 0; i < 4; i++) {
-        switch (D_002C4A00) {
+        switch (gTrackSelectMode) {
         case 0:
             if (i < UnknownB6C && UnknownB70[i] == D_0027B810.Mode) {
                 UnknownB78[i]->selectItem(0);
@@ -634,7 +634,7 @@ void cFE3DTrackSelectScreen::func_00170A90()
     }
     fillList();
     func_001786E8();
-    if (D_002C4A00 != 2) {
+    if (gTrackSelectMode != 2) {
         UnknownB34 = 0;
         UnknownB30 = 1;
         UnknownB5C = 1;
@@ -670,7 +670,7 @@ int cFE3DTrackSelectScreen::inputChoice(int buttons)
             hideObject(D_002837B0[i]);
         }
     }
-    if (D_002C4A00 != 2) {
+    if (gTrackSelectMode != 2) {
         undimObject(D_002837B0[gGameData.getRoster()->Mode]);
         showObject(D_002837B0[gGameData.getRoster()->Mode]);
     }
@@ -705,7 +705,7 @@ int cFE3DTrackSelectScreen::inputList(int buttons)
             hideObject(D_002837B0[i]);
         }
     }
-    if (D_002C4A00 != 2) {
+    if (gTrackSelectMode != 2) {
         undimObject(D_002837B0[gGameData.getRoster()->Mode]);
         showObject(D_002837B0[gGameData.getRoster()->Mode]);
     }
@@ -726,7 +726,7 @@ int cFE3DTrackSelectScreen::func_0016DC60()
         unhighlightEntry(getCursorId(0), 0);
         UnknownB5C = 0;
     }
-    int level = D_002C4A00;
+    int level = gTrackSelectMode;
     if (level == 0) {
         int buttons = getInput(-1);
         inputList(buttons);
@@ -750,7 +750,7 @@ int cFE3DTrackSelectScreen::func_0016DC60()
                 func_001EF950(reinterpret_cast<int>(gpBXAudio), 4);
                 break;
             }
-            UnknownB58 = D_002C4A00;
+            UnknownB58 = gTrackSelectMode;
             tRaceRoster* roster = gGameData.getRoster();
             if (roster->Mode == 6) {
                 gGameData.Roster.Track = 0xA;
@@ -759,7 +759,7 @@ int cFE3DTrackSelectScreen::func_0016DC60()
                 gpBXAudio->fadeOutMusic();
                 gpBXAudio->func_001FD340();
                 changeScreen(8, -1);
-                UnknownB58 = D_002C4A00;
+                UnknownB58 = gTrackSelectMode;
                 setTrackSelectMode(this, 0);
                 UnknownB54 = 1;
                 UnknownB50->Unknown4F4 = 1;
@@ -785,8 +785,8 @@ int cFE3DTrackSelectScreen::func_0016DC60()
             return 0;
         } else if (buttons & 0x120) {
             gpBXAudio->PlayFrontEndSelect();
-            UnknownB58 = D_002C4A00;
-            D_002C4A00 = 0;
+            UnknownB58 = gTrackSelectMode;
+            gTrackSelectMode = 0;
             return 3;
         } else if (buttons & 0x10) {
             gpBXAudio->PlayFrontEndSelect();
@@ -804,7 +804,7 @@ int cFE3DTrackSelectScreen::func_0016DC60()
             gpBXAudio->func_00209730(0);
             tRaceRoster* roster = gGameData.getRoster();
             func_001EF940(reinterpret_cast<int>(gpBXAudio), roster->Unknown28C + 1);
-            UnknownB58 = D_002C4A00;
+            UnknownB58 = gTrackSelectMode;
             setTrackSelectMode(this, 2);
             highlightEntry(getCursorId(0), 0);
             cFE3DScreen* screen = UnknownB50->UnknownScreen488;
@@ -821,7 +821,7 @@ int cFE3DTrackSelectScreen::func_0016DC60()
             return 0;
         } else if (buttons & 0x120) {
             gpBXAudio->PlayFrontEndSelect();
-            UnknownB58 = D_002C4A00;
+            UnknownB58 = gTrackSelectMode;
             setTrackSelectMode(this, 0);
             fillList();
             return 0;
@@ -892,7 +892,7 @@ int cFE3DTrackSelectScreen::func_0016DC60()
                     gpBXAudio->fadeOutMusic();
                     gpBXAudio->func_001FD340();
                     changeScreen(8, -1);
-                    UnknownB58 = D_002C4A00;
+                    UnknownB58 = gTrackSelectMode;
                     setTrackSelectMode(this, 0);
                     UnknownB54 = 1;
                     return 4;
@@ -903,8 +903,8 @@ int cFE3DTrackSelectScreen::func_0016DC60()
         return 0;
     } else if (buttons & 0x120) {
         gpBXAudio->PlayFrontEndSelect();
-        UnknownB58 = D_002C4A00;
-        if (D_002C4A00 == 0) {
+        UnknownB58 = gTrackSelectMode;
+        if (gTrackSelectMode == 0) {
             setTrackSelectMode(this, 0);
             highlightEntry(getCursorId(0), 0);
             return 3;
@@ -949,15 +949,15 @@ INCLUDE_ASM("_Unknown/tu_00177900", func_0016CF98__22cFE3DTrackSelectScreeni);
 void cFE3DTrackSelectScreen::func_0016CF98(int arg)
 {
     cFE3DScreen::func_0016CF98(arg);
-    if (D_002C4A00 != 2) {
-        if (D_002C4A00 == 0 && (UnknownB50->Unknown4EC != 1 || UnknownB58 == 0)) {
+    if (gTrackSelectMode != 2) {
+        if (gTrackSelectMode == 0 && (UnknownB50->Unknown4EC != 1 || UnknownB58 == 0)) {
             for (int i = 0; i < UnknownB6C; i++) {
                 UnknownB78[i]->draw(reinterpret_cast<cFont*>(reinterpret_cast<char*>(UnknownB50) + 0x400),
                                              -0x2F, UnknownB74 + i * 0x12, 1.0f);
             }
             return;
         }
-        if (D_002C4A00 == 1 && (UnknownB50->Unknown4EC != 1 || UnknownB58 == 1)) {
+        if (gTrackSelectMode == 1 && (UnknownB50->Unknown4EC != 1 || UnknownB58 == 1)) {
             for (int i = 0; i < 3; i++) {
                 UnknownB78[i]->draw(reinterpret_cast<cFont*>(reinterpret_cast<char*>(UnknownB50) + 0x400),
                                              -0x2F, UnknownB74 + i * 0x12, 1.0f);
@@ -991,7 +991,7 @@ INCLUDE_ASM("_Unknown/tu_00177900", func_00170AB8__22cFE3DTrackSelectScreen);
 int cFE3DTrackSelectScreen::func_00170AB8()
 {
     if (!UnknownB54) {
-        if (D_002C4A00 == 0) {
+        if (gTrackSelectMode == 0) {
             switch (D_0027B810.Mode) {
             case 2:
             case 4:
@@ -1004,7 +1004,7 @@ int cFE3DTrackSelectScreen::func_00170AB8()
             case 6:
                 return 3;
             }
-        } else if (D_002C4A00 == 1) {
+        } else if (gTrackSelectMode == 1) {
             switch (D_0027B810.Unknown28C) {
             case 0:
                 return 4;
@@ -1025,7 +1025,7 @@ INCLUDE_ASM("_Unknown/tu_00177900", func_00170AB0__22cFE3DTrackSelectScreen);
 #ifdef SKIP_ASM
 int cFE3DTrackSelectScreen::func_00170AB0()
 {
-    if (D_002C4A00 == 2 && (getCursorObject(UnknownB50->Unknown46C)->Flags & 8)) {
+    if (gTrackSelectMode == 2 && (getCursorObject(UnknownB50->Unknown46C)->Flags & 8)) {
         return 1;
     }
     return 0;
@@ -2514,7 +2514,7 @@ void cFE3DCharCustScreen::func_0016CF38()
         if (UnknownBC8) {
             UnknownBC8->update();
         }
-        if (D_002795B8.updateStreaming()) {
+        if (gAnimBankMan.updateStreaming()) {
             cFE3DBoardObject* board = UnknownB90;
             if (board) {
                 int i = 1;
@@ -3038,5 +3038,5 @@ int D_00283C30[4] = {
 
 #ifdef SKIP_ASM
 // The unit's small variables.
-int D_002C4A00 = 0;
+int gTrackSelectMode = 0;
 #endif

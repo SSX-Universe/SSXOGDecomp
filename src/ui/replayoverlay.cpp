@@ -55,7 +55,7 @@ struct tUnknown1E64F0 {
     char Unknown00[0x18];
     virtual ~tUnknown1E64F0();
 };
-struct tUnknownPad { // what D_002C5128 points to
+struct tUnknownPad { // what gOverlayInputPad points to
     int Unknown00;
     int Unknown04;
     int Held;
@@ -213,7 +213,7 @@ INCLUDE_ASM("ui/replayoverlay", updateOverlay__21cReplayControlOverlay);
 // The update: the message's fade, the panel's buttons, and what the replay is told to do.
 void cReplayControlOverlay::updateOverlay()
 {
-    if (!D_002C5128) {
+    if (!gOverlayInputPad) {
         return;
     }
     slidePanel();
@@ -257,8 +257,8 @@ void cReplayControlOverlay::updateOverlay()
         return;
     }
     int command = kReplayCmd_None;
-    int pressed = reinterpret_cast<tUnknownPad*>(D_002C5128)->Now & ~reinterpret_cast<tUnknownPad*>(D_002C5128)->Held;
-    int held = reinterpret_cast<tUnknownPad*>(D_002C5128)->Now;
+    int pressed = reinterpret_cast<tUnknownPad*>(gOverlayInputPad)->Now & ~reinterpret_cast<tUnknownPad*>(gOverlayInputPad)->Held;
+    int held = reinterpret_cast<tUnknownPad*>(gOverlayInputPad)->Now;
     int repeat = RepeatFrames;
     RepeatFrames = 0;
     if (RepeatButton) {
@@ -614,7 +614,7 @@ void cReplayControlOverlay::onShow(int arg)
     Player = 0;
     FullControls = gGameData.Unknown076C == 1;
     for (int i = 0; i < reinterpret_cast<tAIPlayersView*>(D_002852F8.getGame()->AI)->NumPlayers; i++) {
-        if (padOf(reinterpret_cast<tAIPlayersView*>(D_002852F8.getGame()->AI)->Players[i]) == D_002C5128) {
+        if (padOf(reinterpret_cast<tAIPlayersView*>(D_002852F8.getGame()->AI)->Players[i]) == gOverlayInputPad) {
             Player = i;
             break;
         }
@@ -1366,7 +1366,7 @@ void cReplayOverlay::onShow(int arg)
 {
     Player = 0;
     for (int i = 0; i < reinterpret_cast<tAIPlayersView*>(D_002852F8.getGame()->AI)->NumPlayers; i++) {
-        if (padOf(reinterpret_cast<tAIPlayersView*>(D_002852F8.getGame()->AI)->Players[i]) == D_002C5128) {
+        if (padOf(reinterpret_cast<tAIPlayersView*>(D_002852F8.getGame()->AI)->Players[i]) == gOverlayInputPad) {
             Player = i;
             break;
         }
@@ -1498,10 +1498,10 @@ INCLUDE_ASM("ui/replayoverlay", func_001E5998__14cReplayOverlayi);
 void cReplayOverlay::func_001E5998(int port)
 {
     if (State == 1) {
-        ASSERT(D_002C5128);
+        ASSERT(gOverlayInputPad);
         ASSERT(gPadCache.GetPad(port));
-        if (!reinterpret_cast<tUnknownPad*>(D_002C5128)->Unknown04
-            || reinterpret_cast<tUnknownPad*>(gPadCache.GetPad(port)) == reinterpret_cast<tUnknownPad*>(D_002C5128)) {
+        if (!reinterpret_cast<tUnknownPad*>(gOverlayInputPad)->Unknown04
+            || reinterpret_cast<tUnknownPad*>(gPadCache.GetPad(port)) == reinterpret_cast<tUnknownPad*>(gOverlayInputPad)) {
             playConfirmSound();
             setState(2);
         }
@@ -1592,7 +1592,7 @@ void cReplayOverlay::func_001E5CB8()
     int found = 0;
     ASSERT(Player);
     for (int i = 0; i < gPadCache.NumPads; i++) {
-        if (gPadCache.GetPad(i) == D_002C5128) {
+        if (gPadCache.GetPad(i) == gOverlayInputPad) {
             found = i;
             break;
         }
@@ -1770,7 +1770,7 @@ INCLUDE_ASM("ui/replayoverlay", getInput__14cReplayOverlay);
 // 83.6%: checked against the assembly; retail keeps the pad in $a0 where this uses $v1
 int cReplayOverlay::getInput()
 {
-    return reinterpret_cast<tUnknownPad*>(D_002C5128)->takePressed();
+    return reinterpret_cast<tUnknownPad*>(gOverlayInputPad)->takePressed();
 }
 #endif
 

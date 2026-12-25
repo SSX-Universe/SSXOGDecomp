@@ -20,7 +20,7 @@
 #include "render/unknown295e90.h"
 #include "render/unknown337fe8.h"
 #include "render/ps2graphicsman.h"
-#include "_Unknown/tu_0019AA08.h"
+#include "ui/textblock.h"
 #include "_Unknown/tu_001EC068.h"
 #include "path/pathsys.h"
 #include "ai/riderplayer.h"
@@ -40,7 +40,7 @@ public:
 
     char Unknown00[0x20]; // larger than small data
 };
-extern cUnknown146910 D_002795B8;
+extern cUnknown146910 gAnimBankMan;
 extern cMenuSys gMenuSystem;
 extern cPathSys gPaths;
 extern cGameData gGameData;
@@ -1192,7 +1192,7 @@ INCLUDE_ASM("main/lessonman", OnGainState__18cLoadLessonHandlerR3cAI);
 #ifdef SKIP_ASM
 void cLoadLessonHandler::OnGainState(cAI& ai)
 {
-    D_002795B8.streamLessonBanks();
+    gAnimBankMan.streamLessonBanks();
     ai.IsLoading = 1;
 }
 #endif
