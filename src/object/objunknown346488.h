@@ -71,7 +71,7 @@ class cWorldSound;
 
 class cCourseData {
 public:
-    // This game: an instance's collision trees (defined in _Unknown/tu_00221A08, which has the class's real layout).
+    // This game: an instance's collision trees (defined in world/coursedata, which has the class's real layout).
     tSphereTreeList* func_002236E8(struct tInstanceId id);
     cCourseData();
     ~cCourseData();

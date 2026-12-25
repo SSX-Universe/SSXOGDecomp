@@ -331,7 +331,7 @@ public:
     void readFromReplayFrame(cBxReplayFrame* frame);
     t4Vector func_0010D6F8(); // gives the body the rider's mass, and returns the centre of it
     void func_0010DAD8(); // gives the body the rider's place and motion
-    void setupBody(); // this game's functions of the class (_Unknown/tu_00141778)
+    void setupBody(); // this game's functions of the class (ai/motion/wipeoutmotion)
     void func_00144DF0();
     void hitRider(cBoarder* rider);
     void func_001446B8();

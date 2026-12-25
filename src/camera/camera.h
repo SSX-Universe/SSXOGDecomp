@@ -22,7 +22,7 @@ public:
     // The record with this name and kind of the first camera file that has it; the second adds a suffix to the name.
     void* func_0016E518(const char* name, int kind);
     void* func_0016E588(const char* name, const char* suffix, int kind);
-    // This game (_Unknown/tu_00160688): the two files to search are arguments.
+    // This game (camera/camfile): the two files to search are arguments.
     void* find(const char* name, void** file, void** fallback, int kind);
     void* func_00160B08(const char* name, const char* suffix, void** file, void** fallback, int kind);
 };
@@ -179,7 +179,7 @@ struct tCamDataPair : tCamData {
 class CamCamera : public cOfflineObject {
 public:
     CamCamera(const char* name);
-    CamCamera(const char* name, void** file, void** fallback); // this game (_Unknown/tu_00160530)
+    CamCamera(const char* name, void** file, void** fallback); // this game (camera/camcamera)
     tCamData* getPosition(); // this game's func_0016DDA8
     tCamLook* getLook(); // this game's func_0016DDB8
     tCamData* func_0016DDA8();
@@ -274,7 +274,7 @@ struct tCamProgress {
     /* 0x04 */ char Name[16];
     /* 0x14 */ int Index;
 };
-// The camera in each player view (_Unknown/tu_0015AA48), 0xFA0 bytes here; the vtable pointer is at 0xF9C. The camera
+// The camera in each player view (camera/bxcamera), 0xFA0 bytes here; the vtable pointer is at 0xF9C. The camera
 // director of that unit and this class are one. Members named after an offset keep SSX Tricky's offsets; the
 // comments give this game's. This game has no choice of player (Tricky's Unknown000), no Unknown018, Unknown01C
 // pair and one member fewer before the list; its targets are 14 to a list (Tricky: 26) and it keeps 16 shots.

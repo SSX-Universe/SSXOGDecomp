@@ -6,7 +6,7 @@
 #include "sound/bxaudio.h"
 #include "sound/bxspeech.h"
 
-int func_00159328(int value, int track); // _Unknown/tu_00159268
+int func_00159328(int value, int track); // main/raceprogress
 
 // The riders' and the announcer's speech: the events the speech library takes, and the members of cBXAudio that
 // send them. The unit's bounds: it starts after the copies of operator delete that end the file before it

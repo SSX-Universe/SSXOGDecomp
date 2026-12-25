@@ -112,7 +112,7 @@ struct tAIUnknownRef48 {
     };
 };
 struct cSplineSegment;
-// A spline of the course (unnamed). This game's layout, checked against _Unknown/tu_00218710: the first segment is a
+// A spline of the course (unnamed). This game's layout, checked against object/spline3d: the first segment is a
 // reference that func_002238B8 turns into a pointer on every use. object/railmannode.h's tRailResource is the same
 // record.
 struct tSplineRecord {
@@ -124,7 +124,7 @@ struct tSplineRecord {
     /* 0x28 */ int NumSegments;
     /* 0x2C */ int Segment; // a reference to the first segment
 };
-// One segment of a spline (unnamed). This game's layout, checked against _Unknown/tu_00218710.
+// One segment of a spline (unnamed). This game's layout, checked against object/spline3d.
 struct cSplineSegment {
     void getPos(float distance, t4vect* position, t4vect* direction) const; // the point at a distance
     int func_00218F00() const; // is its box in view?

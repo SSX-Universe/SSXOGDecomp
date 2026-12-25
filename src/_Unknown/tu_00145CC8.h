@@ -1,7 +1,7 @@
 #ifndef UNKNOWN_TU_00145CC8_H
 #define UNKNOWN_TU_00145CC8_H
 
-// The animation playback classes of _Unknown/tu_00145CC8 and _Unknown/tu_001493F0 (the real names aren't known).
+// The animation playback classes of _Unknown/tu_00145CC8 and ai/boarderanim (the real names aren't known).
 // Only what decompiled code uses is declared; the offsets are this game's.
 
 #pragma interface "tu_00145CC8.h"

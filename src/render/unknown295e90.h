@@ -2,7 +2,7 @@
 // (D_00337C58->Unknown724) and calls virtuals of cGraphicsMan; here the manager is an object of its own with plain
 // member functions, most of which pass the call on to a second object, the draw state.
 // The one declaration of the two classes for util/menu, object/railmannode, the animated-object nodes
-// (_Unknown/tu_0019CC48), the 2D renderer and render/font. Each of those files holds its own out-of-line copies
+// (object/animobject), the 2D renderer and render/font. Each of those files holds its own out-of-line copies
 // of the inline functions it uses; they are declared here under their own addresses.
 #ifndef RENDER_UNKNOWN295E90_H
 #define RENDER_UNKNOWN295E90_H
@@ -22,7 +22,7 @@ struct tRect;           // main/game.h
 
 // The draw state's matrices are copied with eight ld/sd pairs, as a plain structure is, where t4Matrix's own
 // assignment copies its rows with lq/sq. Descriptive name; the animation frames' tFrameMatrix
-// (_Unknown/tu_0019CC48.h) is the same kind of type.
+// (object/animobject.h) is the same kind of type.
 struct __attribute__((aligned(8))) tDrawMatrix {
     // For the VU0 operators.
     const t4Matrix& matrix() const { return *reinterpret_cast<const t4Matrix*>(this); }
@@ -399,11 +399,11 @@ public:
     void func_00193080(int layer);
     void func_00193090(int value, int value2, float f);
     void func_001930A0(int value);
-    // _Unknown/tu_00186EC8's copies of three functions that pass the call on to the draw state.
+    // main/game's copies of three functions that pass the call on to the draw state.
     void func_00189FF8();
     void func_0018A008();
     void func_0018A018(int value);
-    // _Unknown/tu_0019CC48's copy of the inline func_0011ED28.
+    // object/animobject's copy of the inline func_0011ED28.
     void func_0019F5D0(int value, int value2, float f);
     // render/ps2bezierman's copy of the inline func_0011ED28.
     void func_001D7BD8(int value, int value2, float f);
@@ -429,7 +429,7 @@ public:
     void func_00131958(float fov, float zNear, float zFar);
     void func_00180C38(); // goes back to the view before
     void func_00217880(float x, float y, float w, float h); // main/loadmodules's copy of it
-    // _Unknown/tu_00218710's copies of SetTexture, func_0011ED48 and the line strip.
+    // object/spline3d's copies of SetTexture, func_0011ED48 and the line strip.
     void func_00218F80(int textureId, int context);
     void func_00218FA0(int value);
     void func_00218FB0(int numVertices, const tBxVertex* vertices, int unknown);
@@ -451,7 +451,7 @@ public:
     void func_001C2818(int value);
     void func_001C2828(int value);
     void func_001C2838(const tSnowBoxData& box);
-    // _Unknown/tu_001BF300's copies of the forwarders and of the view setters.
+    // object/objnodes's copies of the forwarders and of the view setters.
     void func_001C0840(int value);
     void func_001C0850(int layer);
     void func_001C0860(int value, int value2, float f);

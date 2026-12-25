@@ -1,5 +1,5 @@
 // From the SSX Tricky decomp (GlitcherOG/SSXTrickyDecomp, commit 14b0829), reworked for this game: the layouts and
-// offsets are checked against object/splinepathnode's code here. cSplineCursor is in _Unknown/tu_00218710.h.
+// offsets are checked against object/splinepathnode's code here. cSplineCursor is in object/spline3d.h.
 #ifndef OBJECT_SPLINEPATHNODE_H
 #define OBJECT_SPLINEPATHNODE_H
 
@@ -9,7 +9,7 @@
 #include "object/counternode.h"
 #include "object/instanceid.h"
 #include "replay/recordheader.h"
-#include "_Unknown/tu_00218710.h"
+#include "object/spline3d.h"
 
 struct tRGB;
 

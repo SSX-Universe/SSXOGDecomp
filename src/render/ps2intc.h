@@ -1,5 +1,5 @@
 // From the SSX Tricky decomp (GlitcherOG/SSXTrickyDecomp, commit 14b0829, 2026-12-24), copied for
-// _Unknown/tu_001CF490. The function and data placeholders have this game's addresses; the layout was checked
+// render/bxps2intc. The function and data placeholders have this game's addresses; the layout was checked
 // against this game's assembly.
 #ifndef RENDER_PS2INTC_H
 #define RENDER_PS2INTC_H

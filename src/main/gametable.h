@@ -15,7 +15,7 @@ public:
     /* 0x0000 */ int Unknown0000;
 };
 
-// The sub-object at 0x1648 (SSX Tricky's cWorldCircuit; defined in _Unknown/tu_00159268).
+// The sub-object at 0x1648 (SSX Tricky's cWorldCircuit; defined in main/raceprogress).
 // Six places, then six times (hundredths, as drawn for the riders nobody plays).
 struct tHeatResults {
     /* 0x00 */ int Places[6];

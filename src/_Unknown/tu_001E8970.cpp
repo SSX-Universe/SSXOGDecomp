@@ -1,5 +1,5 @@
 #include "common.h"
-#include "_Unknown/tu_001C7E90.h"
+#include "render/bxshadow.h"
 #ifdef SKIP_ASM
 #include "ui/overlaycolours.h"
 #include "bxassert.h"

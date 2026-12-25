@@ -82,7 +82,7 @@ static inline void clampColour(tBoarderRenderVector& colour, float lo, float hi)
 #include "_Unknown/tu_00203E98.h"
 #include "main/game.h"
 #include "object/objunknown346488.h"
-#include "_Unknown/tu_001C7E90.h"
+#include "render/bxshadow.h"
 
 // Fills the light matrices from seven vectors (render/lightman).
 void setLightMats(tLightMats* mats, const t4Vector* a, const t4Vector* b, const t4Vector* c, const t4Vector* d,

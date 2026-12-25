@@ -8,7 +8,7 @@
 // cSurfPropCache at 0x21AA98 are.
 
 #ifdef SKIP_ASM
-#include "_Unknown/tu_00221A08.h"
+#include "world/coursedata.h"
 #include "_Unknown/tu_00257DC0.h"
 #include "intersect/worldline.h"
 #include "math/eamath.h"

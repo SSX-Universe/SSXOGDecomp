@@ -12,7 +12,7 @@
 #include "object/scriptnode.h"
 #include "object/railmannode.h"
 #include "object/counternode.h"
-#include "_Unknown/tu_0019CC48.h"
+#include "object/animobject.h"
 #include "realmem.h"
 #include "bx/blockman.h"
 #include "bx/appman.h"

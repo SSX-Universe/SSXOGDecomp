@@ -170,7 +170,7 @@ void divideScreen(cGame* game); // divides the screen between the views
 class cGame : public cGameState {
 public:
     cOverlapMan* getBroadPhase() { return Unknown28; } // descriptive name
-    // This game's functions (_Unknown/tu_00186EC8). The class has no virtual functions and no constructor here.
+    // This game's functions (main/game). The class has no virtual functions and no constructor here.
     void Init(); // SSX Tricky's Init
     ~cGame(); // the end of a race (0x187A38)
     void func_00187E10(float brightness);

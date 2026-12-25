@@ -20,7 +20,7 @@
 #include "render/ps2graphicsman.h"
 #include "render/unknown295e90.h"
 #include "object/scriptnode.h"
-#include "_Unknown/tu_0019CC48.h"
+#include "object/animobject.h"
 #include "_Unknown/tu_00257DC0.h"
 #include "intersect/worldsphtree.h"
 #include "sound/bxaudio.h"
@@ -35,7 +35,7 @@ void func_001E8420(cCourseData* table, tInstanceRecord* inst, const t4Matrix* tr
 // The course's light at a point: an ambient colour, three colours and three directions.
 void func_0021D410(cCourseData* table, const t4vect* position, tBoarderRenderVector* ambient,
                    tBoarderRenderVector* colours, tBoarderRenderVector* directions);
-// render/lightman's setLightMats is declared in _Unknown/tu_0019CC48.h.
+// render/lightman's setLightMats is declared in object/animobject.h.
 void turnLightMats(tLightMats* lights, const t4Matrix* transform); // turns the directions into the model's space
 #endif
 

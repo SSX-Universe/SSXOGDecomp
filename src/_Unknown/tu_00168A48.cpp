@@ -15,7 +15,7 @@
 class cCourseData;
 extern cCourseData gCourseData;
 struct tInstanceRecord;
-#include "_Unknown/tu_0019CC48.h"
+#include "object/animobject.h"
 tInstanceRecord* func_002237F8(cCourseData* table, tInstanceId id);
 extern float D_0028AD40[];
 extern "C" void func_00169508(cFE3DObject* object);

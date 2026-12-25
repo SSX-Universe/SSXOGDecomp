@@ -1,6 +1,6 @@
 #include "common.h"
 #ifdef SKIP_ASM
-#include "_Unknown/tu_0019CC48.h"
+#include "object/animobject.h"
 #include "bx/bxobjnode.h"
 #include "bxassert.h"
 #include "math/matrix.h"

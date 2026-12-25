@@ -54,7 +54,7 @@ public:
     void ageHits();
     char* takeSlot();
     void countHit(int slot);
-    // Inline accessors: the copies are in the tail of _Unknown/tu_0021E000.
+    // Inline accessors: the copies are in the tail of intersect/intersect.
     int func_0021F778();
     char* func_0021F780();
 

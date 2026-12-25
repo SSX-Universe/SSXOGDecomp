@@ -2,7 +2,7 @@
 #include "common.h"
 #include "object/scriptnode.h"
 #include "object/railmannode.h"
-#include "_Unknown/tu_0019CC48.h"
+#include "object/animobject.h"
 #include "bx/bxutil.h"
 #include "sound/bxaudio.h"
 #include "bx/appman.h"

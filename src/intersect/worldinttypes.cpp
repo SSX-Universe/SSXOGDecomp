@@ -2,7 +2,7 @@
 #ifdef SKIP_ASM
 #pragma implementation "worldinttypes.h"
 #endif
-#include "_Unknown/tu_00221A08.h"
+#include "world/coursedata.h"
 #include "intersect/worldinttypes.h"
 #include "intersect/aifwddiff.h"
 #include "math/eamath.h"

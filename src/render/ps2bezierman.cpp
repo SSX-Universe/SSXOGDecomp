@@ -86,7 +86,7 @@ static inline void writeLods(unsigned long* packet, int at, const tPatchEntry* e
 
 INCLUDE_ASM("render/ps2bezierman", func_001D5D98__FP11cCourseData);
 #ifdef SKIP_ASM
-// The parts of the course that the list builder reads (descriptive names; _Unknown/tu_00221A08.h has the whole
+// The parts of the course that the list builder reads (descriptive names; world/coursedata.h has the whole
 // classes, and its patch record is not this one).
 struct tBezierNode { // 0x30 bytes; that header's tPS2INode
     short NumPatches;

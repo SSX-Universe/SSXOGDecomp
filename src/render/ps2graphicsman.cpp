@@ -396,7 +396,7 @@ void cUnknown2913B0::EnumerateDisplayModes()
 INCLUDE_ASM("render/ps2graphicsman", func_001C3160);
 #ifdef SKIP_ASM
 
-// A free function: _Unknown/tu_0018BFE0 calls it by its plain name.
+// A free function: util/debugmenu calls it by its plain name.
 extern "C" void func_001C3160(cUnknown2913B0* graphics, int index)
 {
     ASSERT(index >= 0 && index < graphics->NumDisplayModes);
@@ -2794,7 +2794,7 @@ void cUnknown2913B0::func_001CB610()
 INCLUDE_ASM("render/ps2graphicsman", func_001CB670);
 #ifdef SKIP_ASM
 // 100%: retail steps the two pointers in another way.
-// A free function: _Unknown/tu_00186EC8 calls it by its plain name.
+// A free function: main/game calls it by its plain name.
 extern "C" void func_001CB670(cUnknown2913B0* graphics)
 {
     for (int i = 0; i < 2; i++) {

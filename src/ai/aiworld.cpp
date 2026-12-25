@@ -3,7 +3,7 @@
 #ifdef SKIP_ASM
 #pragma implementation "aiworld.h"
 #endif
-#include "_Unknown/tu_00221A08.h"
+#include "world/coursedata.h"
 #include "ai/aiworld.h"
 #include "bx/appman.h"
 #include "math/eamath.h"

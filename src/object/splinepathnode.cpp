@@ -13,8 +13,8 @@
 #include "math/matrix.h"
 #include "render/ps2graphicsman.h"
 #include "render/unknown295e90.h"
-#include "_Unknown/tu_0019CC48.h"
-#include "_Unknown/tu_00218710.h"
+#include "object/animobject.h"
+#include "object/spline3d.h"
 #include "realmem.h"
 #include "ui/overlaycolours.h"
 
