@@ -2841,7 +2841,7 @@ void cUnknown2913B0::func_001CB6A0(int value, float depth)
 }
 #endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001CB7A0);
+INCLUDE_ASM("render/ps2graphicsman", func_001CB7A0__14cUnknown2913B0);
 
 INCLUDE_ASM("render/ps2graphicsman", func_001CCA38);
 

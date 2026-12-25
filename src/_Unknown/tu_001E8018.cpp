@@ -1,40 +1,111 @@
 #include "common.h"
 #ifdef SKIP_ASM
+#include "tu_00221A08.h" // first: see its own comment
 #include "ui/overlaycolours.h"
 #include "render/unknown295e90.h"
+#include "bx/appman.h"
+#include "main/game.h"
+#include "object/counternode.h"
 extern "C" {
 void func_001C51E8(cUnknown2913B0*, int value, int one);
 }
-#include "object/instanceid.h"
-class cObjUnknown346488;
-struct tInstanceRecord;
-struct tUVScrollModel;
-struct tWorldMaterial;
-// What the lists hold (descriptive names): the model's index in an instance, its flags and the two tables of
-// the course data.
+class tUVScrollModel;
+class tWorldMaterial;
+// The model of an instance as these two draws read it (descriptive names).
+struct tUnknown1E8420Mesh {
+    char Unknown00[0x1C];
+    int Unknown1C; // whether it has its own transform
+};
 struct tUnknown1E8420Model {
-    int Unknown00;
+    int NumMeshes;
     int Flags;
+    char Unknown08[4];
+    float Unknown0C;
+    char Unknown10[0x14];
+    tUnknown1E8420Mesh* Meshes[1];
 };
 struct tUnknown1E8420Entry {
     tUnknown1E8420Model* Model;
     int Unknown04;
 };
-struct tUnknown1E8420Instance {
-    char Unknown00[0xCC];
-    int Model;
+static inline tUnknown1E8420Entry* courseModels(cObjUnknown346488* course)
+{
+    return *reinterpret_cast<tUnknown1E8420Entry**>(&course->Unknown018);
+}
+// What the flares list holds (descriptive name). Size 0x58.
+struct tUnknown1E84F8Item {
+    char Unknown00[0x24];
+    t3Vector Position;
+    char Unknown30[0x28];
 };
-struct tUnknown1E8420Course {
-    char Unknown00[0x18];
-    tUnknown1E8420Entry* Models;
-    char Unknown1C[4];
-    tWorldMaterial* Materials;
-};
-extern tUnknown1E8420Course D_00299CC8;
-tUnknown1E8420Instance* func_002237F8(cObjUnknown346488* course, tInstanceId id);
+struct tMdrModelFile;
+struct tMdrMeshData;
+tMdrMeshData* func_0021A900(tMdrModelFile* file, int index);
+extern char D_0027B810[];
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E8018", func_001E8018);
+INCLUDE_ASM("_Unknown/tu_001E8018", func_001E8018__FP17cObjUnknown346488);
+#ifdef SKIP_ASM
+// 82.1%: written from the assembly; registers and layout differ.// Draws the models in the nodes in view, each with its meshes' own transforms where the model has a time.
+void func_001E8018(cObjUnknown346488* course)
+{
+    D_002913B0.func_001CB238(5, 0);
+    D_00295E90.func_0011ED28(0, 2, 0.01f);
+    for (int i = 0; i < 0xA2; i++) {
+        tPS2TGroup* group = course->Unknown050.func_00221A60(i);
+        if (!group) {
+            break;
+        }
+        if (!group->InView) {
+            continue;
+        }
+        for (int n = 0; n < course->getNumNodes(); n++) {
+            tPS2INode* node = &group->Nodes[n];
+            int mode = *reinterpret_cast<int*>(D_0027B810 + 0x278);
+            int count = (mode == 3 || mode == 5) ? node->NumModelsAndGems : node->NumModels;
+            if (!count || !(group->NodesInView & (1 << n))) {
+                continue;
+            }
+            tGroupRef* refs = group->Refs + node->FirstModel;
+            for (int j = 0; j < count; j++) {
+                tInstanceRecord* inst = &group->Instances[refs[j].Index];
+                tUnknown1E8420Model* model = courseModels(course)[inst->UnknownCC].Model;
+                if ((inst->m_iFlags & 3) != 3) {
+                    continue;
+                }
+                t4Vector min(inst->m_fvMin, 1.0f);
+                t4Vector max(inst->m_fvMax, 1.0f);
+                if (D_002913B0.func_001C5B08(min, max) == 1) {
+                    continue;
+                }
+                const t4Matrix* lights = &inst->Unknown40;
+                if (model->Unknown0C != 0.0f) {
+                    ASSERT(model->NumMeshes <= 64);
+                    tStackMatrix matrices[64];
+                    int frame = 0;
+                    for (int k = 0; k < model->NumMeshes; k++) {
+                        if (model->Meshes[k]->Unknown1C) {
+                            tMdrMeshData* data = func_0021A900(reinterpret_cast<tMdrModelFile*>(model), frame++);
+                            static_cast<tDrawMatrix&>(matrices[k]) = *reinterpret_cast<tDrawMatrix*>(data);
+                        } else {
+                            matrices[k].identity();
+                        }
+                    }
+                    D_00295E90.func_001BE6D8(reinterpret_cast<tUVScrollModel*>(model),
+                                             reinterpret_cast<tWorldMaterial*>(D_00299CC8.Materials), inst, lights,
+                                             reinterpret_cast<int>(matrices), 0);
+                } else {
+                    D_00295E90.func_001BE6D8(reinterpret_cast<tUVScrollModel*>(model),
+                                             reinterpret_cast<tWorldMaterial*>(D_00299CC8.Materials), inst, lights, 0,
+                                             0);
+                }
+            }
+        }
+    }
+    D_002913B0.func_001CB238(0, 0);
+    D_00295E90.func_0011ED28(0, 2, 0.08f);
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001E8018", func_001E8420__FP17cObjUnknown346488P15tInstanceRecordPC8t4MatrixP10tLightMats);
 #ifdef SKIP_ASM
@@ -42,12 +113,11 @@ INCLUDE_ASM("_Unknown/tu_001E8018", func_001E8420__FP17cObjUnknown346488P15tInst
 // Draws the model of the instance the record names, unless it is hidden.
 void func_001E8420(cObjUnknown346488* course, tInstanceRecord* record, const t4Matrix* matrix, tLightMats* lights)
 {
-    tUnknown1E8420Instance* instance = func_002237F8(course, *reinterpret_cast<tInstanceId*>(record));
-    tUnknown1E8420Model* model =
-        reinterpret_cast<tUnknown1E8420Course*>(course)->Models[instance->Model].Model;
+    tInstanceRecord* instance = func_002237F8(course, *reinterpret_cast<tInstanceId*>(record));
+    tUnknown1E8420Model* model = courseModels(course)[instance->UnknownCC].Model;
     if (!(model->Flags & 1)) {
         D_002913B0.func_001CB238(5, 0);
-        D_00295E90.func_001BE6D8(reinterpret_cast<tUVScrollModel*>(model), D_00299CC8.Materials,
+        D_00295E90.func_001BE6D8(reinterpret_cast<tUVScrollModel*>(model), reinterpret_cast<tWorldMaterial*>(D_00299CC8.Materials),
                                  reinterpret_cast<const tInstanceRecord*>(matrix),
                                  reinterpret_cast<const t4Matrix*>(lights), 0, 0);
         D_002913B0.func_001CB238(0, 0);
@@ -55,7 +125,82 @@ void func_001E8420(cObjUnknown346488* course, tInstanceRecord* record, const t4M
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E8018", func_001E84F8);
+INCLUDE_ASM("_Unknown/tu_001E8018", func_001E84F8__FP17cObjUnknown346488);
+#ifdef SKIP_ASM
+// 83.6%: written from the assembly; registers and layout differ.// Queues the lights of the nodes in view that are on the screen, then has the queue drawn.
+void func_001E84F8(cObjUnknown346488* course)
+{
+    cGame* game = D_002852F8.getGame();
+    if (!game) {
+        return;
+    }
+    char* view = *reinterpret_cast<char**>(reinterpret_cast<char*>(game) + 0x24);
+    D_002913B0.func_001CB560(*reinterpret_cast<int*>(reinterpret_cast<char*>(game) + 0x290));
+    for (int i = 0; i < 0xA2; i++) {
+        tPS2TGroup* group = course->Unknown050.func_00221A60(i);
+        if (!group) {
+            break;
+        }
+        if (!group->InView) {
+            continue;
+        }
+        for (int n = 0; n < course->getNumNodes(); n++) {
+            tPS2INode* node = &group->Nodes[n];
+            int count = node->Unknown06;
+            if (!count || !(group->NodesInView & (1 << n))) {
+                continue;
+            }
+            tGroupRef* refs = group->Refs + *reinterpret_cast<short*>(node->Unknown12);
+            for (int j = 0; j < count; j++) {
+                tUnknown1E84F8Item* item =
+                    &reinterpret_cast<tUnknown1E84F8Item*>(group->Unknown14)[refs[j].Index];
+                t4Vector position(item->Position, 1.0f);
+                D_002913B0.computeNetMatrix();
+                t4Vector projected = D_002913B0.ScreenNetMatrix.matrix() * position;
+                float inverseW = 1.0f / projected.w();
+                projected.x() *= inverseW;
+                projected.y() *= inverseW;
+                projected.w() = inverseW;
+                const float* high = D_002913B0.Unknown1360;
+                const float* low = high + 4;
+                int outside = 0;
+                if (projected.x() < high[0]) {
+                    outside = 2;
+                }
+                if (low[0] < projected.x()) {
+                    outside |= 1;
+                }
+                if (projected.y() < high[1]) {
+                    outside |= 8;
+                }
+                if (low[1] < projected.y()) {
+                    outside |= 4;
+                }
+                if (projected.w() < 0.0f) {
+                    outside ^= 0x2F;
+                } else {
+                    if (high[2] < projected.z()) {
+                        outside |= 0x20;
+                    }
+                    if (projected.z() < low[2]) {
+                        outside |= 0x10;
+                    }
+                }
+                if (outside) {
+                    continue;
+                }
+                t4Vector point(item->Position, 1.0f);
+                position = D_002913B0.func_001C5C80(point);
+                float depth = position.w();
+                if (0.0f < depth && depth < *reinterpret_cast<float*>(view + 0x5C)) {
+                    D_002913B0.func_001CB6A0(reinterpret_cast<int>(item), depth);
+                }
+            }
+        }
+    }
+    D_002913B0.func_001CB7A0();
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001E8018", _GLOBAL_$I$func_001E8420__FP17cObjUnknown346488P15tInstanceRecordPC8t4MatrixP10tLightMats);
 

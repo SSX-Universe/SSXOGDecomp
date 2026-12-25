@@ -16,6 +16,78 @@ int func_001859F8(const unsigned char* source, char* dest, int unpack); // bx/ap
 #endif
 
 INCLUDE_ASM("render/unknown295e90", func_001BDB68__14cUnknown295E90RC8t4VectorfRC5tARGBi);
+#ifdef SKIP_ASM
+// 83.7%: written from the assembly; registers and layout differ.// Draws a circle of the radius around the point, facing the view (the outline of a sphere).
+void cUnknown295E90::func_001BDB68(const t4Vector& center, float radius, const tARGB& colour, int detail)
+{
+    t4Matrix m = Unknown3D4->matrix();
+    t4Vector viewCenter = m * center;
+    if (viewCenter.z() > 3000.0f) {
+        return;
+    }
+    int step;
+    if (detail > 0) {
+        step = detail;
+    } else if (viewCenter.z() > 2000.0f) {
+        step = 4;
+    } else if (viewCenter.z() > 750.0f) {
+        step = 2;
+    } else {
+        step = 1;
+    }
+
+    static t4Vector circle[16] = {
+        t4Vector(0.0f, 1.0f, 0.0f, 0.0f),    t4Vector(0.38f, 0.92f, 0.0f, 0.0f),
+        t4Vector(0.71f, 0.71f, 0.0f, 0.0f),  t4Vector(0.92f, 0.38f, 0.0f, 0.0f),
+        t4Vector(1.0f, 0.0f, 0.0f, 0.0f),    t4Vector(0.92f, -0.38f, 0.0f, 0.0f),
+        t4Vector(0.71f, -0.71f, 0.0f, 0.0f), t4Vector(0.38f, -0.92f, 0.0f, 0.0f),
+        t4Vector(0.0f, -1.0f, 0.0f, 0.0f),   t4Vector(-0.38f, -0.92f, 0.0f, 0.0f),
+        t4Vector(-0.71f, -0.71f, 0.0f, 0.0f), t4Vector(-0.92f, -0.38f, 0.0f, 0.0f),
+        t4Vector(-1.0f, 0.0f, 0.0f, 0.0f),   t4Vector(-0.92f, 0.38f, 0.0f, 0.0f),
+        t4Vector(-0.71f, 0.71f, 0.0f, 0.0f), t4Vector(-0.38f, 0.92f, 0.0f, 0.0f),
+    };
+
+    D_00295E90.func_0011ECD8(-1, 1);
+    D_00295E90.func_0011ED48(0);
+    ASSERT(D_00295E90.Unknown3D0 < 12);
+    D_00295E90.Unknown3D4[1] = D_00295E90.Unknown3D4[0];
+    D_00295E90.Unknown3D0++;
+    D_00295E90.Unknown3D4++;
+    D_00295E90.Unknown3D4->identity();
+    D_002913B0.setView(*D_00295E90.Unknown3D4);
+
+    tBxVertex vertices[17];
+    int count = 0;
+    int k = 0;
+    do {
+        tBxVertex& v = vertices[count];
+        v.R = static_cast<int>(colour.R * 128.0f);
+        v.G = static_cast<int>(colour.G * 128.0f);
+        v.B = static_cast<int>(colour.B * 128.0f);
+        v.A = static_cast<int>(colour.A * 128.0f);
+        t4Vector offset = circle[k] * radius;
+        v.Position = viewCenter + offset;
+        k += step;
+        count++;
+    } while (k < 16);
+
+    tBxVertex& last = vertices[count];
+    last.R = static_cast<int>(colour.R * 128.0f);
+    last.G = static_cast<int>(colour.G * 128.0f);
+    last.B = static_cast<int>(colour.B * 128.0f);
+    last.A = static_cast<int>(colour.A * 128.0f);
+    t4Vector offset = circle[0] * radius;
+    last.Position = viewCenter + offset;
+    count++;
+
+    D_00295E90.func_001A0390(count, vertices, 0);
+    D_00295E90.func_0011ED48(0);
+
+    D_00295E90.Unknown3D0--;
+    D_00295E90.Unknown3D4--;
+    D_002913B0.setView(*D_00295E90.Unknown3D4);
+}
+#endif
 
 INCLUDE_ASM("render/unknown295e90", func_001BE110__14cUnknown295E90RC8t4VectorT1);
 #ifdef SKIP_ASM
@@ -161,6 +233,90 @@ int cUnknown295E90::func_001BE6B8(int width, int height, int one)
 #endif
 
 INCLUDE_ASM("render/unknown295e90", func_001BE6D8__14cUnknown295E90P14tUVScrollModelP14tWorldMaterialPC15tInstanceRecordPC8t4MatrixiPC8t2Vector);
+#ifdef SKIP_ASM
+// 31.9%: written from the assembly; registers and layout differ.// Draws each mesh of a world model: sets its material's texture and draw state, patches the UV offset into the
+// mesh's packet, and queues the packet behind the mesh's net matrix and the lighting matrices. The names in the
+// symbol are guesses: matrix is the lighting matrices and arg the address of a matrix for each mesh (or 0).
+void cUnknown295E90::func_001BE6D8(tUVScrollModel* model, tWorldMaterial* materials, const tInstanceRecord* inst,
+                                   const t4Matrix* matrix, int arg, const t2Vector* offsets)
+{
+    if (model->Flags & 1) {
+        return;
+    }
+    const t4Matrix* transform = reinterpret_cast<const t4Matrix*>(inst);
+    const t4Matrix* matrices = reinterpret_cast<const t4Matrix*>(arg);
+    const tDrawLightMats* lights = reinterpret_cast<const tDrawLightMats*>(matrix);
+    cPS2DrawStateMan* drawStates = D_002913B0.Unknown08;
+    D_002913B0.func_001C5148(3, 1);
+    const float* scale = reinterpret_cast<const float*>(&model->Unknown10);
+    float scaleX = scale[0];
+    float scaleY = scale[1];
+    float scaleZ = scale[2];
+    for (int i = 0; i < model->NumMeshes; i++) {
+        tUVScrollMesh* mesh = model->Meshes[i];
+        const tWorldMaterial* material = &materials[mesh->Material];
+        D_002913B0.func_001C5048(material->Texture, 1);
+        int flags = *reinterpret_cast<const int*>(material);
+        if (!(flags & 1)) {
+            D_002913B0.func_001C5310(0, 0);
+        } else if (flags & 0x20) {
+            t4Vector position(transform->Rows[3]);
+            t4Vector clip = D_002913B0.Unknown180.matrix() * position;
+            float depth = clip.w() * D_002913B0.SortZScale.w();
+            depth = depth >? 0.0f;
+            depth = depth <? D_002913B0.SortZScale.x();
+            D_002913B0.func_001C5310(2, static_cast<int>(depth));
+        } else if (flags & 0x10) {
+            D_002913B0.func_001C5310(1, 0);
+        }
+        if (offsets) {
+            unsigned long* words = reinterpret_cast<unsigned long*>(mesh->Unknown34);
+            words[0] = 0x3000000005000001UL;
+            words[1] = static_cast<long>(static_cast<int>(reinterpret_cast<const float*>(&offsets[i])[0] * 4096.0f)) |
+                       (static_cast<long>(static_cast<int>(reinterpret_cast<const float*>(&offsets[i])[1] * 4096.0f)) << 32);
+        }
+
+        unsigned long* start = D_002913B0.VifPtr;
+        D_002913B0.VifPtr = start + 4;
+        start[0] = 0x1000000C;
+        start[1] = 0;
+        start[2] = 0;
+        start[3] = 0x6C0B800000000000UL;
+
+        // The net matrix: the instance's (the mesh's own first, if it has one) with the model's scale.
+        const t4Matrix* source = matrices ? &matrices[i] : transform;
+        float factor[4] = { scaleX, scaleY, scaleZ, 1.0f };
+        t4Matrix scaled;
+        for (int row = 0; row < 4; row++) {
+            scaled.Rows[row].Vector.X = source->Rows[row].Vector.X * factor[row];
+            scaled.Rows[row].Vector.Y = source->Rows[row].Vector.Y * factor[row];
+            scaled.Rows[row].Vector.Z = source->Rows[row].Vector.Z * factor[row];
+            scaled.Rows[row].Vector.W = source->Rows[row].Vector.W * factor[row];
+        }
+        if (matrices) {
+            scaled = scaled * *transform;
+        }
+        *reinterpret_cast<tDrawMatrix*>(D_002913B0.VifPtr) = *reinterpret_cast<tDrawMatrix*>(&scaled);
+        D_002913B0.VifPtr += 8;
+
+        // Three rows of the first lighting matrix and all of the second.
+        unsigned long* out = D_002913B0.VifPtr;
+        const unsigned long* in = reinterpret_cast<const unsigned long*>(lights);
+        for (int j = 0; j < 6; j++) {
+            out[j] = in[j];
+        }
+        for (int j = 0; j < 8; j++) {
+            out[6 + j] = in[8 + j];
+        }
+        out[14] = static_cast<unsigned long>(*reinterpret_cast<unsigned int*>(
+                      reinterpret_cast<char*>(mesh) + 0x30)) << 32 | 0x50000000;
+        out[15] = 0;
+        D_002913B0.VifPtr = out + 18;
+        drawStates->func_001D39E8(start, out + 16, 0);
+    }
+    D_002913B0.func_001C5310(0, 0);
+}
+#endif
 
 INCLUDE_ASM("render/unknown295e90", func_001BED58__14cUnknown295E90P14tUVScrollModelP14tWorldMaterialPC8t4VectorP10tLightMatsPP8t4MatrixP8t4Vector);
 #ifdef SKIP_ASM

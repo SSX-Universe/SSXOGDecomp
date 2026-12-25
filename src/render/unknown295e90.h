@@ -173,6 +173,7 @@ public:
     bool func_001C7210(tBxVertex* vertices, t4Vector* points, int* codes); // Tricky's ClipLineSegment
     void func_001CA700(int count, const int* indices, int clip);
     void func_001CB6A0(int value, float depth);
+    void func_001CB7A0(); // draws what func_001CB6A0 queued
     void func_001C2EE8(); // shuts the drawing down
     // What render/unknown295e90's texture functions call; the names of the arguments are SSX 3's where known.
     int func_001C4E58(void* pixels, int width, int height, int mipmaps, int bits, const char* name, void* palette,
@@ -385,6 +386,8 @@ public:
     // Tricky's AddLockedFrameTexture; returns the texture's id.
     int func_001BE6B8(int width, int height, int one);
     int func_001BE110(const t4Vector& min, const t4Vector& max); // 1 when the box is out of view; Tricky's func_001E1B10
+    // Draws a circle around the point, facing the view.
+    void func_001BDB68(const t4Vector& center, float radius, const tARGB& colour, int detail);
     // Draws a world model.
     void func_001BE6D8(tUVScrollModel* model, tWorldMaterial* materials, const tInstanceRecord* inst,
                        const t4Matrix* matrix, int arg, const t2Vector* offsets);

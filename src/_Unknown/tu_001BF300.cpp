@@ -16,8 +16,8 @@ extern cObjUnknown346488 D_00299CC8; // the course data
 void func_00222E98(cObjUnknown346488* course, const t4Vector* position, int count);
 extern "C" void func_00223058(cObjUnknown346488* course, const t4Vector* position, float range);
 extern "C" void func_001D5D98(cObjUnknown346488* course);
-extern "C" void func_001E8018(cObjUnknown346488* course);
-extern "C" void func_001E84F8(cObjUnknown346488* course);
+void func_001E8018(cObjUnknown346488* course);
+void func_001E84F8(cObjUnknown346488* course);
 extern "C" int func_0025B630(char* out, const char* format, ...); // sprintf
 extern "C" void FILE_exists(const char* name);
 extern "C" void* func_00237128(const char* name, int flags); // loads a file
