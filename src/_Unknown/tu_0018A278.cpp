@@ -3,6 +3,9 @@
 #include "_Unknown/tu_00256188.h"
 #include "bx/appman.h"
 #include "render/unknown295e90.h"
+#include "memclass.h"
+#include "stdarg.h"
+#include "string.h"
 
 // The program's start on the PlayStation 2 (SSX Tricky's bx/ps2main): the stack and heap check, the loading of
 // the I/O processor's modules, the set-up of the libraries, and main. The execution manager is not in this file.
@@ -25,8 +28,10 @@ extern unsigned int* D_002C5BB4;
 extern unsigned int* D_002C5BB8;
 extern void (*D_002C5ACC)(const char* format, ...); // the library's abort handler
 extern int D_002C5A50;
+extern const char* D_002C4E5C; // where an abort was raised: the file and the line, when known
+extern int D_002C4E64;
 
-void func_0018AC08(const char* format, ...); // the file's printing function, empty here
+void func_0018AC08(const char* format, ...); // the file's printing function
 void func_0018A548(const char* format, ...);
 void func_0018A858(unsigned int colour); // empty here (descriptive: it marks each step with a colour)
 void func_0018A278(int argc, char** argv);
@@ -62,6 +67,8 @@ void func_00267A60();
 int func_00268630(const char* path, int length, const char* arguments); // loads a module
 int func_00268AB0(); // whether the processor has restarted
 int func_00268AF8(const char* path); // restarts it with an image
+int func_0025E828(const char* format, va_list args);             // the C library's vprintf
+int func_0025E858(char* dest, const char* format, va_list args); // and vsprintf
 void* func_00259AC0(int size); // the C library's malloc
 void func_00259AE8(void* block); // and free
 }
@@ -117,11 +124,39 @@ void func_0018A308()
 #endif
 
 // The abort handlers and the printing functions are variadic, which cannot match yet (docs/notes/
-// tricky_differences.md, point 50), so they have no C++.
-INCLUDE_ASM("_Unknown/tu_0018A278", func_0018A3E8);
+// tricky_differences.md, point 50).
+INCLUDE_ASM("_Unknown/tu_0018A278", func_0018A3E8__FPCce);
+#ifdef SKIP_ASM
+// 74.6%: variadic (tricky_differences.md, point 50)
+// The abort message handler: prints the message and where it was raised, waits, and stops the program.
+void func_0018A3E8(const char* format, ...)
+{
+    char message[0x400] = "abortmessage: ";
+    if (format) {
+        va_list args;
+        va_start(args, format);
+        func_0025E858(message + func_0025BCF8(message), format, args);
+    }
+    if (D_002C4E5C) {
+        func_0018AC08("FILE %s LINE %d\n", D_002C4E5C, D_002C4E64);
+    }
+    for (int i = 200000000; --i != 0;) {
+    }
+    for (;;) { // retail stops with a break instruction here, which C++ has no way to write
+    }
+}
+#endif
 
-// No C++: a variadic function, which the compiler at hand can't reproduce (tricky_differences.md, point 50).
-INCLUDE_ASM("_Unknown/tu_0018A278", func_0018A4F8);
+INCLUDE_ASM("_Unknown/tu_0018A278", func_0018A4F8__FPCce);
+#ifdef SKIP_ASM
+// 74.4%: variadic (tricky_differences.md, point 50)
+void func_0018A4F8(const char* format, ...)
+{
+    va_list args;
+    va_start(args, format);
+    func_0025E828(format, args);
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_0018A278", func_0018A540__Fv);
 #ifdef SKIP_ASM
@@ -132,6 +167,26 @@ int func_0018A540()
 #endif
 
 INCLUDE_ASM("_Unknown/tu_0018A278", func_0018A548__FPCce);
+#ifdef SKIP_ASM
+// 73.0%: variadic (tricky_differences.md, point 50)
+// The library's abort handler: prints the message and where it was raised, waits, and stops the program.
+void func_0018A548(const char* format, ...)
+{
+    char message[0x400] = "REAL abort: ";
+    if (format) {
+        va_list args;
+        va_start(args, format);
+        func_0025E858(message + func_0025BCF8(message), format, args);
+    }
+    if (D_002C4E5C) {
+        func_0018AC08("FILE %s LINE %d\n", D_002C4E5C, D_002C4E64);
+    }
+    for (int i = 200000000; --i != 0;) {
+    }
+    for (;;) { // retail stops with a break instruction here, which C++ has no way to write
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_0018A278", func_0018A648__Fv);
 #ifdef SKIP_ASM
@@ -289,5 +344,14 @@ int main(int argc, char** argv)
 }
 #endif
 
-// No C++: a variadic function, which the compiler at hand can't reproduce (tricky_differences.md, point 50).
 INCLUDE_ASM("_Unknown/tu_0018A278", func_0018AC08__FPCce);
+#ifdef SKIP_ASM
+// 74.4%: variadic (tricky_differences.md, point 50)
+// The file's printing function.
+void func_0018AC08(const char* format, ...)
+{
+    va_list args;
+    va_start(args, format);
+    func_0025E828(format, args);
+}
+#endif

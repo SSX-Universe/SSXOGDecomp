@@ -467,8 +467,14 @@ INCLUDE_ASM("_Unknown/tu_0018BFE0", _$_15cResolutionMenu);
 INCLUDE_ASM("_Unknown/tu_0018BFE0", _$_18cBezierOptionsMenu);
 
 // An empty variadic log function: a copy of an inline, as util/menu's at 0x193020 is. A variadic function
-// cannot match yet (docs/notes/tricky_differences.md, point 50), so it has no C++.
+// cannot match yet (docs/notes/tricky_differences.md, point 50).
 INCLUDE_ASM("_Unknown/tu_0018BFE0", func_0018DB98__FPCce);
+#ifdef SKIP_ASM
+// 71.4%: variadic (point 50)
+void func_0018DB98(const char* format, ...)
+{
+}
+#endif
 
 #ifdef SKIP_ASM
 // The unit's initialised data.

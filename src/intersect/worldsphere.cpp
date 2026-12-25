@@ -9,7 +9,13 @@ bool gIsBoxSphereInt(const t3Vector& bMin, const t3Vector& bMax, const t4Vector&
 
 // An empty variadic function that nothing calls (a debug print); the file's first function, as it follows the
 // previous file's tail inlines. Variadic prologues cannot be matched yet (docs/notes/tricky_differences.md, 50).
-INCLUDE_ASM("intersect/worldsphere", func_00223C10);
+INCLUDE_ASM("intersect/worldsphere", func_00223C10__FPCce);
+#ifdef SKIP_ASM
+// 71.4%: variadic (point 50)
+void func_00223C10(const char* format, ...)
+{
+}
+#endif
 
 INCLUDE_ASM("intersect/worldsphere", __12cWorldSphereRC8t4Vectorf);
 #ifdef SKIP_ASM

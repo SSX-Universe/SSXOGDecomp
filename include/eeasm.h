@@ -30,4 +30,12 @@
 #define EE_READ_STATUS(status) asm volatile("mfc0 %0, $12" : "=r"(status))
 #define EE_STATUS_EIE 0x10000 // interrupts are enabled
 
+// Writes FPU register $f<reg> to the doubleword at offset from address, through $2.
+#define EE_SAVE_FPR(reg, offset, address)                                                                             \
+    asm volatile("mfc1 $2, $f" #reg "\n\tsd $2, " #offset "(%0)" : : "r"(address) : "$2", "memory")
+
+// Reads FPU register $f<reg> back from there.
+#define EE_LOAD_FPR(reg, offset, address)                                                                             \
+    asm volatile("ld $2, " #offset "(%0)\n\tmtc1 $2, $f" #reg : : "r"(address) : "$2")
+
 #endif /* EEASM_H */

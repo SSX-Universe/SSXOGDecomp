@@ -93,8 +93,83 @@ int tmrint(int cause)
 }
 #endif
 
-// The original is assembly: saves the 32 float registers, 8 bytes each. No C++ without inline assembly reaches them.
+// The original is assembly: saves the 32 float registers, 8 bytes each. No C++ without inline assembly reaches them
+// (include/eeasm.h).
 INCLUDE_ASM("realcore/system/ps2/inittmr", func_002353A0);
+#ifdef SKIP_ASM
+void func_002353A0(unsigned long* registers)
+{
+    EE_SAVE_FPR(0, 0, registers);
+    EE_SAVE_FPR(1, 0x08, registers);
+    EE_SAVE_FPR(2, 0x10, registers);
+    EE_SAVE_FPR(3, 0x18, registers);
+    EE_SAVE_FPR(4, 0x20, registers);
+    EE_SAVE_FPR(5, 0x28, registers);
+    EE_SAVE_FPR(6, 0x30, registers);
+    EE_SAVE_FPR(7, 0x38, registers);
+    EE_SAVE_FPR(8, 0x40, registers);
+    EE_SAVE_FPR(9, 0x48, registers);
+    EE_SAVE_FPR(10, 0x50, registers);
+    EE_SAVE_FPR(11, 0x58, registers);
+    EE_SAVE_FPR(12, 0x60, registers);
+    EE_SAVE_FPR(13, 0x68, registers);
+    EE_SAVE_FPR(14, 0x70, registers);
+    EE_SAVE_FPR(15, 0x78, registers);
+    EE_SAVE_FPR(16, 0x80, registers);
+    EE_SAVE_FPR(17, 0x88, registers);
+    EE_SAVE_FPR(18, 0x90, registers);
+    EE_SAVE_FPR(19, 0x98, registers);
+    EE_SAVE_FPR(20, 0xA0, registers);
+    EE_SAVE_FPR(21, 0xA8, registers);
+    EE_SAVE_FPR(22, 0xB0, registers);
+    EE_SAVE_FPR(23, 0xB8, registers);
+    EE_SAVE_FPR(24, 0xC0, registers);
+    EE_SAVE_FPR(25, 0xC8, registers);
+    EE_SAVE_FPR(26, 0xD0, registers);
+    EE_SAVE_FPR(27, 0xD8, registers);
+    EE_SAVE_FPR(28, 0xE0, registers);
+    EE_SAVE_FPR(29, 0xE8, registers);
+    EE_SAVE_FPR(30, 0xF0, registers);
+    EE_SAVE_FPR(31, 0xF8, registers);
+}
+#endif
 
 // The original is assembly: restores what func_002353A0 saved.
 INCLUDE_ASM("realcore/system/ps2/inittmr", func_00235528);
+#ifdef SKIP_ASM
+void func_00235528(unsigned long* registers)
+{
+    EE_LOAD_FPR(0, 0, registers);
+    EE_LOAD_FPR(1, 0x08, registers);
+    EE_LOAD_FPR(2, 0x10, registers);
+    EE_LOAD_FPR(3, 0x18, registers);
+    EE_LOAD_FPR(4, 0x20, registers);
+    EE_LOAD_FPR(5, 0x28, registers);
+    EE_LOAD_FPR(6, 0x30, registers);
+    EE_LOAD_FPR(7, 0x38, registers);
+    EE_LOAD_FPR(8, 0x40, registers);
+    EE_LOAD_FPR(9, 0x48, registers);
+    EE_LOAD_FPR(10, 0x50, registers);
+    EE_LOAD_FPR(11, 0x58, registers);
+    EE_LOAD_FPR(12, 0x60, registers);
+    EE_LOAD_FPR(13, 0x68, registers);
+    EE_LOAD_FPR(14, 0x70, registers);
+    EE_LOAD_FPR(15, 0x78, registers);
+    EE_LOAD_FPR(16, 0x80, registers);
+    EE_LOAD_FPR(17, 0x88, registers);
+    EE_LOAD_FPR(18, 0x90, registers);
+    EE_LOAD_FPR(19, 0x98, registers);
+    EE_LOAD_FPR(20, 0xA0, registers);
+    EE_LOAD_FPR(21, 0xA8, registers);
+    EE_LOAD_FPR(22, 0xB0, registers);
+    EE_LOAD_FPR(23, 0xB8, registers);
+    EE_LOAD_FPR(24, 0xC0, registers);
+    EE_LOAD_FPR(25, 0xC8, registers);
+    EE_LOAD_FPR(26, 0xD0, registers);
+    EE_LOAD_FPR(27, 0xD8, registers);
+    EE_LOAD_FPR(28, 0xE0, registers);
+    EE_LOAD_FPR(29, 0xE8, registers);
+    EE_LOAD_FPR(30, 0xF0, registers);
+    EE_LOAD_FPR(31, 0xF8, registers);
+}
+#endif

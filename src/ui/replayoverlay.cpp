@@ -1718,6 +1718,23 @@ void func_001E6080(cUnknown295E90*, int value)
 #endif
 
 INCLUDE_ASM("ui/replayoverlay", func_001E6090);
+#ifdef SKIP_ASM
+extern "C" void func_00131958(cUnknown295E90* graphics, float fov, float zNear, float zFar);
+// 77.4%: registers and the order of the copies in the flat view
+// Goes back to the view before the one in use and sets it up again.
+extern "C" void func_001E6090(cUnknown295E90* graphics)
+{
+    graphics->View--;
+    cUnknown295E90::tView& view = graphics->Views[graphics->View];
+    graphics->func_001319B0(view.X, view.Y, view.W, view.H);
+    if (view.Unknown00 == 0) {
+        func_00131958(graphics, view.Unknown1C, view.Unknown14, view.Unknown18);
+    } else {
+        graphics->setOrtho(view.Unknown20, view.Unknown24, view.Unknown28, view.Unknown2C, view.Unknown14,
+                           view.Unknown18);
+    }
+}
+#endif
 
 INCLUDE_ASM("ui/replayoverlay", func_001E61A0__12tUnknownViewfff);
 #ifdef SKIP_ASM
