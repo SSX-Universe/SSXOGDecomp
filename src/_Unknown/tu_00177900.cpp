@@ -953,6 +953,7 @@ cFE3DPopup17E728::cFE3DPopup17E728(tFE3DModule* module, cFE3DScreen* screen)
 INCLUDE_ASM("_Unknown/tu_00177900", fillDetails__16cFE3DPopup17E728);
 #ifdef SKIP_ASM
 // Fills the rider's details for the module's player.
+static inline tRiderCourseDef& courseOf(int rider, int board) { return gBoardInfo[rider].Courses[board]; }
 void cFE3DPopup17E728::fillDetails()
 {
     int player = Unknown44->Unknown46C;
@@ -962,8 +963,7 @@ void cFE3DPopup17E728::fillDetails()
     __typeof__(D_00283C40)& second = D_00283C40;
     UnknownB8.Text = second[gGameData.func_00155BB0(player)];
     __typeof__(D_00283C30)& names = D_00283C30;
-    UnknownF0.Text = names[(*(gBoardInfo + gGameData.getRiderId(player)))
-                               .Courses[gGameData.getBoard(player)].Unknown00[2]];
+    UnknownF0.Text = names[courseOf(gGameData.getRiderId(player), gGameData.getBoard(player)).Unknown00[2]];
 }
 #endif
 
@@ -997,7 +997,6 @@ cFE3DPopup17E6A8::cFE3DPopup17E6A8(tFE3DModule* module, cFE3DScreen* screen)
 
 INCLUDE_ASM("_Unknown/tu_00177900", fillDetails__16cFE3DPopup17E6A8);
 #ifdef SKIP_ASM
-// 99.5%: retail multiplies the board before the rider.
 // Fills the details for the module's player.
 void cFE3DPopup17E6A8::fillDetails()
 {
@@ -1008,8 +1007,7 @@ void cFE3DPopup17E6A8::fillDetails()
     __typeof__(D_00283C40)& second = D_00283C40;
     UnknownB8.Text = second[gGameData.func_00155BB0(player)];
     __typeof__(D_00283C30)& names = D_00283C30;
-    UnknownF0.Text = names[(*(gBoardInfo + gGameData.getRiderId(player)))
-                               .Courses[gGameData.getBoard(player)].Unknown00[2]];
+    UnknownF0.Text = names[courseOf(gGameData.getRiderId(player), gGameData.getBoard(player)).Unknown00[2]];
     Unknown128.Text = Unknown160;
 }
 #endif
