@@ -734,7 +734,6 @@ extern "C" void STREAM_kill(int handle)
 
 INCLUDE_ASM("realcore/file/cmn/stream", STREAM_get);
 #ifdef SKIP_ASM
-// 97.1%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 // Takes the tap's next chunk and moves the tap on to the next one tagged with its number.
 extern "C" unsigned char* STREAM_get(int handle)
 {
@@ -759,7 +758,8 @@ extern "C" unsigned char* STREAM_get(int handle)
     func_0023EA60(stream->mutex);
     if (left > 0) {
         next = reinterpret_cast<STREAMCHUNKHDR*>(reinterpret_cast<char*>(chunk) + size);
-        while ((next->size & 0xFF000000) != (tap->tapnum << 24)) {
+        unsigned int tag = tap->tapnum << 24;
+        while ((next->size & 0xFF000000) != tag) {
             if (next->type == -1) {
                 next = reinterpret_cast<STREAMCHUNKHDR*>(stream->bufferstart);
             } else {

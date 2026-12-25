@@ -337,7 +337,6 @@ extern "C" void func_0016B800(cFE3DMCOverlay* overlay, unsigned short** titles, 
 
 INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016B9A0);
 #ifdef SKIP_ASM
-// 97.27%: checked against the assembly; the behaviour is the same; the conditional move keeps the other value
 // Draws the list of save slots' titles and what can be pressed.
 extern "C" void func_0016B9A0(cFE3DMCOverlay* overlay)
 {
@@ -349,7 +348,10 @@ extern "C" void func_0016B9A0(cFE3DMCOverlay* overlay)
     unsigned short* titles[1];
     titles[0] = title;
     func_0016B800(overlay, titles, 1, 0);
-    int flags = overlay->Unknown0C == 0;
+    int flags = 0;
+    if (!overlay->Unknown0C) {
+        flags = 1;
+    }
     if (!overlay->mCanDelete) {
         flags |= 2;
     }

@@ -462,10 +462,10 @@ extern "C" void SNDI_mutexfree(void)
 
 INCLUDE_ASM("_Unknown/tu_0022B020", SNDI_mutexunlock);
 #ifdef SKIP_ASM
-// 96.1%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 extern "C" void SNDI_mutexunlock(void)
 {
-    if (func_002644D0() == platstate()->mutexowner) {
+    int thread = func_002644D0();
+    if (platstate()->mutexowner == thread) {
         if (--platstate()->mutexcount == 0) {
             platstate()->mutexowner = -1;
         }
