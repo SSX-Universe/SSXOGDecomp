@@ -14,7 +14,8 @@ label of splat's assembly is classed and judged by itself.
 
   done      a variable that a compiled C++ object defines; or a literal whose users all match and which the C++ writes
             out itself (no object refers to it as an undefined symbol, as code that says `extern ... D_002A5D30` does)
-            A named vtable also has to have retail's size in the object
+            A named vtable also has to have retail's size in the object. A label inside what the C++ defines (by the
+            definitions' addresses and sizes) is done as far as it is covered
   partial   a literal the C++ writes out, used by functions that have C++ but don't all match yet
   missing   everything else
 
@@ -37,8 +38,10 @@ GP = 0x002C8FF0
 TEXT = (0x00100000, 0x0026A258)
 SONY_ASM = "144A00.s"
 # The C runtime's own data that game code reaches: the exception frames crt0 registers, and newlib's _ctype_ table,
-# which isdigit() and its like read.
-RUNTIME_DATA = ((0x002A5D30, 0x002A6328), (0x002C00A0, 0x002C01A8))
+# which isdigit() and its like read. And, among the game's labels: libgraph's version stamp and the bin table of
+# newlib's malloc (av_: 258 words, pointers to itself in pairs).
+RUNTIME_DATA = ((0x002A5050, 0x002A5060), (0x002A5D30, 0x002A6328), (0x002A6618, 0x002A6A20),
+                (0x002C00A0, 0x002C01A8))
 STORES = {"sb", "sh", "sw", "sd", "sq", "swc1", "sdc1", "swl", "swr", "sdl", "sdr", "usw", "ush", "usd", "sqc2"}
 UNNAMED = re.compile(r"(?:D|jtbl)_[0-9A-F]{8}$")
 TOKEN = re.compile(r"[A-Za-z_$.][\w$.]*")
@@ -154,6 +157,21 @@ def object_symbols():
     return defined, undefined - set(defined)
 
 
+def covered_ranges(defined):
+    """[(start, end)] of retail's data that the C++ objects' definitions take, merged, by each name's address."""
+    import check_data
+    addresses = check_data.retail_addresses()
+    spans = sorted((check_data.address(n, addresses), size) for n, size in defined.items()
+                   if size and not n.startswith(("_vt", "$")) and check_data.address(n, addresses) is not None)
+    out = []
+    for a, size in spans:
+        if out and a <= out[-1][1]:
+            out[-1][1] = max(out[-1][1], a + size)
+        else:
+            out.append([a, a + size])
+    return out
+
+
 def is_text(raw):
     text = raw.split(b"\0")[0]
     return bool(text) and len(text) < len(raw) and all(32 <= c < 127 or c in (9, 10, 13) for c in text)
@@ -186,11 +204,28 @@ def inventory(by_unit):
     by_name = read_references(rows, points)
     sony = mark_sony(rows, by_name)
     defined, undefined = object_symbols()
+    # A label is written out as far as definitions cover it: a variable inside another label (it has none of its own)
+    # or a label inside an object (a member or element that code reads by its own address) counts with them.
+    ranges = covered_ranges(defined)
+    starts = [a for a, _ in ranges]
+
+    def covered(lo, hi):
+        i = max(bisect.bisect_right(starts, lo) - 1, 0)
+        total = 0
+        while i < len(ranges) and ranges[i][0] < hi:
+            total += max(0, min(ranges[i][1], hi) - max(ranges[i][0], lo))
+            i += 1
+        return total
+
     table = False                                       # inside a .rodata table the C++ only declares
     for r in rows:
         r["cls"] = "sony" if r["name"] in sony else "literal" if is_literal(r, image) else "variable"
-        r["state"] = "done" if r["cls"] == "variable" and r["name"] in defined else "missing"
-        r["bytes"] = min(r["size"], defined[r["name"]]) if r["state"] == "done" else r["size"]
+        r["state"], r["bytes"] = "missing", r["size"]
+        if r["cls"] != "sony" and not r["name"].startswith(("_vt", "jtbl_")):
+            n = covered(r["addr"], r["addr"] + r["size"])
+            # A literal the C++ defines (a named table), or one inside such a definition, is a variable.
+            if n and (r["cls"] == "variable" or n == r["size"] or r["name"] in defined):
+                r["cls"], r["state"], r["bytes"] = "variable", "done", n
         # Splat labels the middle of a table too (code reading element [1] first); such a label is no more written out
         # than the table it belongs to.
         own = r["name"].startswith(("_vt", "jtbl_")) or r["sec"] != ".rodata" or r["from_data"] \
@@ -198,13 +233,15 @@ def inventory(by_unit):
         table = r["name"] in undefined or (table and not own)
         if table:
             undefined.add(r["name"])
-    # A label inside an object the C++ defines (a member that code reads by its own address) is written out with it.
-    end = 0
+    # A string that only a table of ours points at, where splat left the pointer a number.
+    lonely = {r["addr"]: r for r in rows if r["cls"] == "literal" and not r["funcs"] and not r["from_data"]
+              and is_text(image[r["addr"] - DELTA:r["addr"] - DELTA + r["size"]])}
     for r in rows:
         if r["cls"] == "variable" and r["state"] == "done":
-            end = max(end, r["addr"] + defined[r["name"]])
-        elif r["cls"] == "variable" and r["addr"] < end:
-            r["state"], r["bytes"] = "done", min(r["size"], end - r["addr"])
+            for a in range(r["addr"], r["addr"] + r["size"] - 3, 4):
+                target = lonely.get(int.from_bytes(image[a - DELTA:a - DELTA + 4], "little"))
+                if target and covered(a, a + 4) == 4:
+                    target["from_data"].add(r["name"])
     # A vtable with an entry too many or too few isn't retail's, whether or not the constructors that store it match.
     for r in rows:
         if r["name"].startswith("_vt"):
