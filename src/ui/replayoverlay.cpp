@@ -789,17 +789,6 @@ void cReplayControlOverlay::renderBack()
 }
 #endif
 
-#ifdef SKIP_ASM
-// The riders' names in the game data (descriptive names).
-struct tReplayNameView {
-    char Unknown0000[0x1280];
-    struct {
-        char Name[0x68];
-    } Names[1];
-    const char* getName(int rider) const { return Names[rider].Name; }
-};
-#endif
-
 INCLUDE_ASM("ui/replayoverlay", drawStateText__21cReplayControlOverlay);
 #ifdef SKIP_ASM
 // 97.8%: checked against the assembly; registers, and the settings' rider name is addressed in one step; agrees with retail when run (200 trials, 93% covered).
