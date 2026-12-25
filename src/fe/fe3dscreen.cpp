@@ -1041,7 +1041,6 @@ void cFE3DScreen::addHiddenObject(int id, int value)
 
 INCLUDE_ASM("fe/fe3dscreen", addLinkedObject__11cFE3DScreeniiiiiiiiiii);
 #ifdef SKIP_ASM
-// 93.0%: checked against the assembly; the behaviour is the same; registers and order
 void cFE3DScreen::addLinkedObject(int id, int a, int b, int c, int d, int e, int f, int g, int h, int i, int j)
 {
     addObject(id, 0xB);
@@ -1052,11 +1051,11 @@ void cFE3DScreen::addLinkedObject(int id, int a, int b, int c, int d, int e, int
     node->UnknownD0 = d;
     node->UnknownDC = e;
     node->UnknownE0 = f;
+    node->UnknownE4 = g;
+    node->UnknownE8 = h;
     node->UnknownD4 = i;
     node->UnknownD8 = j;
     node->UnknownBC = 1;
-    node->UnknownE4 = g;
-    node->UnknownE8 = h;
 }
 #endif
 

@@ -4394,13 +4394,15 @@ int cAnimPlayer::isClipFinished()
 
 INCLUDE_ASM("ai/boarderanim", isCurrentAnimEventSet__11cAnimPlayeri);
 #ifdef SKIP_ASM
-// 92.7%: differing rows checked against the assembly; only the first case's branch is laid out the other way round.
 int cAnimPlayer::isCurrentAnimEventSet(int kind)
 {
     switch (kind) {
     case 1: {
         cBoarderSequence* state = List.findState(CurrentAnimID);
-        return state ? (state->words()[1] >> 3) & 1 : 1;
+        if (!state) { // written out, unlike the cases below: the branch goes the other way
+            return 1;
+        }
+        return (state->words()[1] >> 3) & 1;
     }
     case 2: {
         cBoarderSequence* state = List.findState(CurrentAnimID);
@@ -4428,13 +4430,15 @@ int cAnimPlayer::isCurrentAnimEventSet(int kind)
 
 INCLUDE_ASM("ai/boarderanim", isCurrentAnimEventJustSet__11cAnimPlayeri);
 #ifdef SKIP_ASM
-// 92.7%: differing rows checked against the assembly; as func_00150F70.
 int cAnimPlayer::isCurrentAnimEventJustSet(int kind)
 {
     switch (kind) {
     case 1: {
         cBoarderSequence* state = List.findState(CurrentAnimID);
-        return state ? (state->words()[0] >> 3) & 1 : 1;
+        if (!state) { // written out, unlike the cases below: the branch goes the other way
+            return 1;
+        }
+        return (state->words()[0] >> 3) & 1;
     }
     case 2: {
         cBoarderSequence* state = List.findState(CurrentAnimID);
