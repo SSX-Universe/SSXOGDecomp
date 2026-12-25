@@ -432,14 +432,13 @@ int ASYNCFILE_release(int handle, void** address, int* size)
 
 INCLUDE_ASM("realcore/file/cmn/hlafile", ASYNCFILE_cancel__Fi);
 #ifdef SKIP_ASM
-// 93.7%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 // Cancels a request: stops its file operation, or frees it at once if nothing is running and nobody is releasing
 // it. Returns 1, or -1 when the handle is unknown or already cancelled.
 int ASYNCFILE_cancel(int handle)
 {
-    int fop = 0;
-    int cancelflag = 0;
-    int releaseflag = 0;
+    int fop;
+    int cancelflag;
+    int releaseflag;
 
     takeThreadLock(mutex);
     REQUESTSTRUCTtag* req = locaterequest(handle);
