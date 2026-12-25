@@ -17,7 +17,7 @@ int func_001859F8(const unsigned char* source, char* dest, int unpack); // bx/ap
 
 INCLUDE_ASM("render/unknown295e90", func_001BDB68__14cUnknown295E90RC8t4VectorfRC5tARGBi);
 #ifdef SKIP_ASM
-// 83.7%: written from the assembly; registers and layout differ.
+// 83.74%: checked against the assembly; the behaviour is the same; registers and layout differ.
 // Draws a circle of the radius around the point, facing the view (the outline of a sphere).
 void cUnknown295E90::func_001BDB68(const t4Vector& center, float radius, const tARGB& colour, int detail)
 {
@@ -92,7 +92,8 @@ void cUnknown295E90::func_001BDB68(const t4Vector& center, float radius, const t
 
 INCLUDE_ASM("render/unknown295e90", func_001BE110__14cUnknown295E90RC8t4VectorT1);
 #ifdef SKIP_ASM
-// 86.6%: retail keeps the two matrices' addresses in other saved registers.
+// 86.55%: checked against the assembly; the behaviour is the same; retail keeps the two matrices' addresses in other
+// saved registers.
 // Which way the box is out of the view: 1 when every corner is outside the same side, 2 when some corner is
 // outside, 0 when the box is inside.
 int cUnknown295E90::func_001BE110(const t4Vector& min, const t4Vector& max)
@@ -144,8 +145,8 @@ int cUnknown295E90::func_001BE110(const t4Vector& min, const t4Vector& max)
 
 INCLUDE_ASM("render/unknown295e90", func_001BE3C0__14cUnknown295E90P5SHAPEi);
 #ifdef SKIP_ASM
-// 69.9%: the arguments and the address of D_002913B0 land in other saved registers, and retail computes the
-// decompressed data's address before func_0023BD30. Behaviour read from the assembly.
+// 69.85%: checked against the assembly; the behaviour is the same; the arguments and the address of D_002913B0 land
+// in other saved registers, and retail computes the decompressed data's address before func_0023BD30.
 void cUnknown295E90::func_001BE3C0(SHAPE* shape, int textureId)
 {
     ASSERT(shape != 0);
@@ -196,7 +197,8 @@ int cUnknown295E90::func_001BE538(SHAPE* shape, const char* name, int type)
 
 INCLUDE_ASM("render/unknown295e90", func_001BE618__14cUnknown295E90P5SHAPET1PCci);
 #ifdef SKIP_ASM
-// 51.2%: retail sets both flags with branches; every form tried compiles to movn/sltiu.
+// 51.18%: checked against the assembly; the behaviour is the same; retail sets both flags with branches; every form
+// tried compiles to movn/sltiu.
 int cUnknown295E90::func_001BE618(SHAPE* shape, SHAPE* clut, const char* name, int type)
 {
     int bits = 1;
@@ -234,93 +236,6 @@ int cUnknown295E90::func_001BE6B8(int width, int height, int one)
 #endif
 
 INCLUDE_ASM("render/unknown295e90", func_001BE6D8__14cUnknown295E90P14tUVScrollModelP14tWorldMaterialPC15tInstanceRecordPC8t4MatrixiPC8t2Vector);
-#ifdef SKIP_ASM
-// 31.9%: written from the assembly; registers and layout differ.
-// Draws each mesh of a world model: sets its material's texture and draw state, patches the UV offset into the
-// mesh's packet, and queues the packet behind the mesh's net matrix and the lighting matrices. The names in the
-// symbol are guesses: matrix is the lighting matrices and arg the address of a matrix for each mesh (or 0).
-void cUnknown295E90::func_001BE6D8(tUVScrollModel* model, tWorldMaterial* materials, const tInstanceRecord* inst,
-                                   const t4Matrix* matrix, int arg, const t2Vector* offsets)
-{
-    if (model->Flags & 1) {
-        return;
-    }
-    const t4Matrix* transform = reinterpret_cast<const t4Matrix*>(inst);
-    const t4Matrix* matrices = reinterpret_cast<const t4Matrix*>(arg);
-    const tDrawLightMats* lights = reinterpret_cast<const tDrawLightMats*>(matrix);
-    cPS2DrawStateMan* drawStates = D_002913B0.Unknown08;
-    D_002913B0.func_001C5148(3, 1);
-    const float* scale = reinterpret_cast<const float*>(&model->Unknown10);
-    float scaleX = scale[0];
-    float scaleY = scale[1];
-    float scaleZ = scale[2];
-    for (int i = 0; i < model->NumMeshes; i++) {
-        tUVScrollMesh* mesh = model->Meshes[i];
-        const tWorldMaterial* material = &materials[mesh->Material];
-        D_002913B0.func_001C5048(material->Texture, 1);
-        int flags = *reinterpret_cast<const int*>(material);
-        if (!(flags & 1)) {
-            D_002913B0.func_001C5310(0, 0);
-        } else if (flags & 0x20) {
-            t4Vector position(transform->Rows[3]);
-            t4Vector clip = D_002913B0.Unknown180.matrix() * position;
-            float depth = clip.w() * D_002913B0.SortZScale.w();
-            depth = depth >? 0.0f;
-            depth = depth <? D_002913B0.SortZScale.x();
-            D_002913B0.func_001C5310(2, static_cast<int>(depth));
-        } else if (flags & 0x10) {
-            D_002913B0.func_001C5310(1, 0);
-        }
-        if (offsets) {
-            unsigned long* words = reinterpret_cast<unsigned long*>(mesh->Unknown34);
-            words[0] = 0x3000000005000001UL;
-            words[1] = static_cast<long>(static_cast<int>(reinterpret_cast<const float*>(&offsets[i])[0] * 4096.0f)) |
-                       (static_cast<long>(static_cast<int>(reinterpret_cast<const float*>(&offsets[i])[1] * 4096.0f)) << 32);
-        }
-
-        unsigned long* start = D_002913B0.VifPtr;
-        D_002913B0.VifPtr = start + 4;
-        start[0] = 0x1000000C;
-        start[1] = 0;
-        start[2] = 0;
-        start[3] = 0x6C0B800000000000UL;
-
-        // The net matrix: the instance's (the mesh's own first, if it has one) with the model's scale.
-        const t4Matrix* source = matrices ? &matrices[i] : transform;
-        float factor[4] = { scaleX, scaleY, scaleZ, 1.0f };
-        t4Matrix scaled;
-        for (int row = 0; row < 4; row++) {
-            scaled.Rows[row].Vector.X = source->Rows[row].Vector.X * factor[row];
-            scaled.Rows[row].Vector.Y = source->Rows[row].Vector.Y * factor[row];
-            scaled.Rows[row].Vector.Z = source->Rows[row].Vector.Z * factor[row];
-            scaled.Rows[row].Vector.W = source->Rows[row].Vector.W * factor[row];
-        }
-        if (matrices) {
-            scaled = scaled * *transform;
-        }
-        *reinterpret_cast<tDrawMatrix*>(D_002913B0.VifPtr) = *reinterpret_cast<tDrawMatrix*>(&scaled);
-        D_002913B0.VifPtr += 8;
-
-        // Three rows of the first lighting matrix and all of the second.
-        unsigned long* out = D_002913B0.VifPtr;
-        const unsigned long* in = reinterpret_cast<const unsigned long*>(lights);
-        for (int j = 0; j < 6; j++) {
-            out[j] = in[j];
-        }
-        for (int j = 0; j < 8; j++) {
-            out[6 + j] = in[8 + j];
-        }
-        out[14] = static_cast<unsigned long>(*reinterpret_cast<unsigned int*>(
-                      reinterpret_cast<char*>(mesh) + 0x30)) << 32 | 0x50000000;
-        out[15] = 0;
-        D_002913B0.VifPtr = out + 18;
-        drawStates->func_001D39E8(start, out + 16, 0);
-    }
-    D_002913B0.func_001C5310(0, 0);
-}
-#endif
-
-INCLUDE_ASM("render/unknown295e90", func_001BED58__14cUnknown295E90P14tUVScrollModelP14tWorldMaterialPC8t4VectorP10tLightMatsPP8t4MatrixP8t4Vector);
 #ifdef SKIP_ASM
 // Tricky's vu0CalcSortZ (math/vu0micro.h there): the point's depth under the matrix as a sort key, scaled by
 // range.w and held between 0 and range.x.
@@ -370,7 +285,103 @@ static inline t4Matrix scaleRows(const t4Matrix& m, const t4Vector& scale)
     return result;
 }
 
-// 63.7%: retail reaches the two temporaries of the scaled matrix through kept registers, walks the loop with other
+// 76.05%: checked against the assembly; the behaviour is the same; registers, induction variables and the temporaries
+// of the matrices differ.
+// Draws each mesh of a world model: sets its material's texture and draw state, patches the UV offset into the
+// mesh's packet, and queues the packet behind the mesh's net matrix and the lighting matrices. The names in the
+// symbol are guesses: matrix is the lighting matrices and arg the address of a matrix for each mesh (or 0).
+void cUnknown295E90::func_001BE6D8(tUVScrollModel* model, tWorldMaterial* materials, const tInstanceRecord* inst,
+                                   const t4Matrix* matrix, int arg, const t2Vector* offsets)
+{
+    if (model->Flags & 1) {
+        return;
+    }
+    const t4Matrix* transform = reinterpret_cast<const t4Matrix*>(inst);
+    cPS2DrawStateMan* world = D_002913B0.Unknown08;
+    D_002913B0.func_001C5148(3, 1);
+    unsigned long*& vifPtr = D_002913B0.VifPtr;
+    t3Vector scale = *reinterpret_cast<const t3Vector*>(&model->Unknown10);
+    const float* offset = reinterpret_cast<const float*>(offsets);
+    const t4Matrix* own = reinterpret_cast<const t4Matrix*>(arg);
+    tUVScrollMesh* const* meshes = model->Meshes;
+    for (int i = 0; i < model->NumMeshes; i++, meshes++, offset += 2, own++) {
+        tUVScrollMesh* mesh = *meshes;
+        const tWorldMaterial* material = &materials[mesh->Material];
+        D_002913B0.func_001C5048(material->Texture, 1);
+        int flags = *reinterpret_cast<const int*>(material);
+        if (flags & 1) {
+            if (flags & 0x20) {
+                t4Vector position = transform->Rows[3];
+                D_002913B0.func_001C5310(
+                    2, vu0CalcSortZ(position, D_002913B0.Unknown180.matrix(), D_002913B0.SortZScale));
+            } else if (flags & 0x10) {
+                D_002913B0.func_001C5310(1, 0);
+            }
+        } else {
+            D_002913B0.func_001C5310(0, 0);
+        }
+        if (offsets) {
+            unsigned long* words = reinterpret_cast<unsigned long*>(mesh->Unknown34);
+            words[0] = 0x3000000005000001UL;
+            words[1] = static_cast<long>(static_cast<int>(offset[0] * 4096.0f)) |
+                       (static_cast<long>(static_cast<int>(offset[1] * 4096.0f)) << 32);
+        }
+
+        unsigned long* start = vifPtr;
+        vifPtr = start + 4;
+        start[0] = 0x1000000C;
+        start[1] = 0;
+        start[2] = 0;
+        start[3] = 0x6C0B800000000000UL;
+
+        // The net matrix: the instance's (the mesh's own first, if it has one) with the model's scale.
+        t4Vector meshScale(scale.Vector.X, scale.Vector.Y, scale.Vector.Z, 1.0f);
+        if (arg) {
+            t4Matrix scaled = scaleRows(*own, meshScale);
+            tDrawMatrix rows = *reinterpret_cast<const tDrawMatrix*>(&scaled);
+            t4Matrix net = rows.matrix() * *transform;
+            tDrawMatrix out = *reinterpret_cast<const tDrawMatrix*>(&net);
+            *reinterpret_cast<tDrawMatrix*>(vifPtr) = out;
+        } else {
+            t4Matrix scaled = scaleRows(*transform, meshScale);
+            tDrawMatrix out = *reinterpret_cast<const tDrawMatrix*>(&scaled);
+            *reinterpret_cast<tDrawMatrix*>(vifPtr) = out;
+        }
+        vifPtr += 8;
+
+        // Three rows of the first lighting matrix and all of the second.
+        unsigned long* packet = vifPtr;
+        const unsigned long* lit = reinterpret_cast<const unsigned long*>(matrix);
+        packet[0] = lit[0];
+        packet[1] = lit[1];
+        packet[2] = lit[2];
+        packet[3] = lit[3];
+        packet[4] = lit[4];
+        packet[5] = lit[5];
+        packet[6] = lit[8];
+        packet[7] = lit[9];
+        packet[8] = lit[10];
+        packet[9] = lit[11];
+        packet[10] = lit[12];
+        packet[11] = lit[13];
+        packet[12] = lit[14];
+        packet[13] = lit[15];
+        vifPtr = packet + 18;
+        packet[14] = static_cast<unsigned long>(*reinterpret_cast<const unsigned int*>(
+                         reinterpret_cast<const char*>(mesh) + 0x30))
+                         << 32 |
+                     0x50000000;
+        packet[15] = 0;
+        world->func_001D39E8(start, packet + 16, 0);
+    }
+    D_002913B0.func_001C5310(0, 0);
+}
+#endif
+
+INCLUDE_ASM("render/unknown295e90", func_001BED58__14cUnknown295E90P14tUVScrollModelP14tWorldMaterialPC8t4VectorP10tLightMatsPP8t4MatrixP8t4Vector);
+#ifdef SKIP_ASM
+// 63.67%: checked against the assembly; the behaviour is the same (retail also reads 0x18 of the draw state and drops
+// it); retail reaches the two temporaries of the scaled matrix through kept registers, walks the loop with other
 // induction variables and keeps other registers.
 // Tricky's RenderModel for a model whose meshes each have a rotation and an offset of their own: each is scaled by
 // the model's scale and queued for the world's microprogram with the two lighting matrices.

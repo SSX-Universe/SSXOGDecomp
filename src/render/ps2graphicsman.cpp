@@ -2926,7 +2926,8 @@ float func_00218240(float angle); // sine
 
 INCLUDE_ASM("render/ps2graphicsman", func_001CB7A0__14cUnknown2913B0);
 #ifdef SKIP_ASM
-// 43.8%: written from the assembly; registers and layout differ.
+// 43.85%: checked against the assembly; the behaviour is the same; registers, spills and the order of the vector
+// arithmetic differ.
 // Sets up the view's flares for this frame: the sun's record, and for each queued light its place and depth on the
 // screen, the block of the z buffer to read, three squares (the middle and two that grow toward the screen's centre),
 // its colour and its fade.
@@ -3118,7 +3119,8 @@ INCLUDE_ASM("render/ps2graphicsman", func_001CCA38);
 extern float D_002B73C8[]; // the angles round the sun at which a ray is drawn, ascending
 extern float D_002B7460[]; // how bright each is
 
-// NEW: written from the assembly; registers and layout differ.
+// 37.39%: checked against the assembly; the behaviour is the same; registers, frame layout and instruction order
+// differ.
 // Fills the current view's sun record: nothing unless the sun is in view, else its place and depth, the block of the
 // z buffer to read, the glare's square and the ends of the rays on the view's edges.
 extern "C" void func_001CCA38(cUnknown2913B0* graphics)
@@ -3426,7 +3428,8 @@ void cUnknown2913B0::func_001CDA20()
 
 INCLUDE_ASM("render/ps2graphicsman", func_001CDDA8);
 #ifdef SKIP_ASM
-// 16.1%: written from the assembly; registers and layout differ.
+// 16.63%: checked against the assembly; the behaviour is the same; the packet pointer, registers and the order of the
+// stores differ.
 // Builds the packet that draws the flares of each view from what func_001CDA20 and func_001CE890 read of the z buffer:
 // for each light of the view's queue three squares, the more faded the more of it is hidden.
 extern "C" void func_001CDDA8(cUnknown2913B0* graphics)
@@ -3460,7 +3463,7 @@ extern "C" void func_001CDDA8(cUnknown2913B0* graphics)
     q[6] = 0x30000;
     q[7] = 0x47; // TEST_1
     q[8] = static_cast<unsigned long>(static_cast<unsigned int>(graphics->ZBufferPage)) |
-           static_cast<unsigned long>(*reinterpret_cast<int*>(reinterpret_cast<char*>(graphics) + 0x24C) - 0x30) << 24 |
+           static_cast<unsigned long>(static_cast<unsigned int>(graphics->Unknown24C - 0x30)) << 24 |
            0x100000000UL;
     q[9] = 0x4E; // ZBUF_1
     q[10] = 0x48;
@@ -3565,7 +3568,7 @@ extern "C" void func_001CDDA8(cUnknown2913B0* graphics)
 
 INCLUDE_ASM("render/ps2graphicsman", func_001CE890);
 #ifdef SKIP_ASM
-// 46.8%: written from the assembly; registers and layout differ.
+// 46.77%: checked against the assembly; the behaviour is the same; registers and layout differ.
 // The sun's flare of one view: reads a 16 by 16 block of the z buffer under it, and adds to the packet the streaks and
 // the glare, as bright as the part of the block that is not hidden.
 extern "C" void func_001CE890(cUnknown2913B0* graphics, unsigned long** packet, int view)
