@@ -2075,8 +2075,6 @@ cBoarderRender::~cBoarderRender()
 
 INCLUDE_ASM("ai/boarderrender", update__14cBoarderRender);
 #ifdef SKIP_ASM
-// 79.0%: checked against the assembly; the behaviour is the same; retail copies each bone row through temporaries
-// of its own, keeps the row's address unfolded and stores the particle settings in another order.
 void debug_printf(const char* format, ...);
 
 // Descriptive name: the vector scaled to unit length, or itself when it has none.
@@ -2093,6 +2091,12 @@ static inline t3Vector scaled3(const t3Vector& v, float scale)
     return t3Vector(v.Vector.X * scale, v.Vector.Y * scale, v.Vector.Z * scale);
 }
 
+static inline t4Vector offsetOf(const t4Matrix& m)
+{
+    return t4Vector(m.Rows[3].Vector.X, m.Rows[3].Vector.Y, m.Rows[3].Vector.Z, m.Rows[3].Vector.W);
+}
+static inline t4Vector offsetOf2(const t4Matrix& m) { return m.Rows[3]; }
+static inline const t4Vector& offsetOf3(const t4Matrix& m) { return m.Rows[3]; }
 // Updates the rider's lighting and effects, and runs the two particle systems at his feet.
 void cBoarderRender::update()
 {
@@ -2101,30 +2105,30 @@ void cBoarderRender::update()
     if (HasTrickBoost) {
         if (!HasHandParticles) {
             tParticleSettings settings;
+            HasHandParticles = 1;
             settings.LastPosition = t4Vector(0.0f, 0.0f, 0.0f, 1.0f);
             settings.Velocity = t4Vector(0.0f, 0.0f, 0.0f, 1.0f);
+            settings.Damp = 0.9903558f;
             settings.Count = 0.4455377f;
             settings.CountR = 0.0f;
             settings.CountRest = 0.0f;
-            settings.Life = 60;
-            settings.LifeR = 0;
             settings.StartColour = t4Vector(1.0f, 1.3134012f, 1.2891573f, 1.0417476f);
             settings.StartColourR = t4Vector(0.0f, 0.0f, 0.0f, 0.0f);
             settings.EndColour = t4Vector(0.0f, 0.0f, 0.0f, 1.2399222f);
-            HasHandParticles = 1;
             settings.EndColourR = t4Vector(0.0f, 0.0f, 0.0f, 0.0f);
+            settings.Force = t4Vector(0.0f, 0.0f, -52.315754f, 60.0f) / 60.0f;
+            settings.Life = 60;
+            settings.LifeR = 0;
             settings.StartSize = 22.386444f;
             settings.StartSizeR = 0.0f;
             settings.EndSize = 2.5005205f;
             settings.EndSizeR = 0.0f;
-            settings.Damp = 0.9903558f;
-            settings.Force = t4Vector(0.0f, 0.0f, -52.315754f, 60.0f) / 60.0f;
             settings.TextureId = D_002852F8.getGame()->EffectsLoader->Textures[20];
 
             t3Vector toe0;
             t3Vector foot0;
-            foot0 = asVector3(rowOf(DefaultBones[12], 3));
-            toe0 = asVector3(rowOf(DefaultBones[11], 3));
+            foot0 = asVector3(offsetOf(DefaultBones[12]));
+            toe0 = asVector3(offsetOf(DefaultBones[11]));
             t3Vector direction0;
             direction0 = normalized(foot0 - toe0);
             settings.Position = t4Vector(foot0 + scaled3(direction0, 3.0679526f), 1.0f);
@@ -2132,8 +2136,8 @@ void cBoarderRender::update()
 
             t3Vector toe1;
             t3Vector foot1;
-            foot1 = asVector3(rowOf(DefaultBones[8], 3));
-            toe1 = asVector3(rowOf(DefaultBones[7], 3));
+            foot1 = asVector3(offsetOf(DefaultBones[8]));
+            toe1 = asVector3(offsetOf(DefaultBones[7]));
             t3Vector direction1;
             direction1 = normalized(foot1 - toe1);
             settings.Position = t4Vector(foot1 + scaled3(direction1, 3.0679526f), 1.0f);
@@ -2157,8 +2161,8 @@ void cBoarderRender::update()
             }
             t4Vector back0;
             t4Vector front0;
-            front0 = rowOf(DefaultBones[12], 3);
-            back0 = rowOf(DefaultBones[11], 3);
+            front0 = offsetOf(DefaultBones[12]);
+            back0 = offsetOf(DefaultBones[11]);
             t4Vector heading0;
             heading0 = !(front0 - back0);
             D_002852F8.getGame()->ParticleMan->updateSlot(
@@ -2166,8 +2170,8 @@ void cBoarderRender::update()
 
             t4Vector back1;
             t4Vector front1;
-            front1 = rowOf(DefaultBones[8], 3);
-            back1 = rowOf(DefaultBones[7], 3);
+            front1 = offsetOf(DefaultBones[8]);
+            back1 = offsetOf(DefaultBones[7]);
             t4Vector heading1;
             heading1 = !(front1 - back1);
             D_002852F8.getGame()->ParticleMan->updateSlot(

@@ -56,11 +56,9 @@ struct t3Vector : t3vect {
     // accesses that are not structure members.
     t3Vector& operator=(const t3Vector& v)
     {
-        float* d = reinterpret_cast<float*>(this);
-        const float* s = reinterpret_cast<const float*>(&v);
-        d[0] = s[0];
-        d[1] = s[1];
-        d[2] = s[2];
+        Vector.X = v.Vector.X;
+        Vector.Y = v.Vector.Y;
+        Vector.Z = v.Vector.Z;
         return *this;
     }
     t3Vector& operator=(const t3vect& v) // in the PSP build too

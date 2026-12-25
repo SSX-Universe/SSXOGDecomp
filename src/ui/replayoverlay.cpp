@@ -174,7 +174,6 @@ public:
 
 INCLUDE_ASM("ui/replayoverlay", __21cReplayControlOverlay);
 #ifdef SKIP_ASM
-// 98%: the zero stores after the text's width are in another order
 cReplayControlOverlay::cReplayControlOverlay()
 {
     reinterpret_cast<cUnknown18A0E0*>(Unknown3A8)->func_0018A0E0();
@@ -184,19 +183,19 @@ cReplayControlOverlay::cReplayControlOverlay()
     MessageFont->textExtent(Title, &rect, 1.0f);
     TitleWidth = rect.W;
     TitleHeight = MessageFont->MaxCharHeight;
-    Moving = 0;
+    Moving = false;
     Player = -1;
-    PanelSize = 1;
     ViewStart = 0;
     Target = 1;
+    PanelSize = 1;
     RepeatFrames = 0;
     RepeatButton = 0;
     MarkStartTick = 0;
     FrameCount = 0;
-    MessageAlpha = 0;
+    MessageAlpha = 0.0f;
     MessageFrames = 0;
     MessageText = 0;
-    FullControls = 0;
+    FullControls = false;
 }
 #endif
 

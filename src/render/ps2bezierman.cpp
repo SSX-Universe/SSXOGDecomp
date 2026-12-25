@@ -268,6 +268,9 @@ void drawPatchesInView(cCourseData* course)
                         man->m8x8Patches = entry;
                         man->mNum8x8Patches++;
                         break;
+                    default:
+                        ASSERT(0);
+                        break;
                     }
                 } else {
                     entry->Lod[0] = D_002B7790[edge0];

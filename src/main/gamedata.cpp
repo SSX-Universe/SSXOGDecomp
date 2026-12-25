@@ -1905,8 +1905,14 @@ void cGameData::setupComputers()
 
 INCLUDE_ASM("main/gamedata", setupRace__9cGameData);
 #ifdef SKIP_ASM
+// Descriptive name. The assertion is why GCC forms the address anew at each use.
+static inline const tRiderDef& riderRecord(int k)
+{
+    ASSERT(k >= 0);
+    return gRiderRecords[k];
+}
+
 // As setupVersus, then fills the rest of the race with riders nobody plays.
-static inline const tRiderDef& riderRecord(int k) { ASSERT(k >= 0); return gRiderRecords[k]; }
 void cGameData::setupRace()
 {
     ASSERT(Roster.NumPlayers);

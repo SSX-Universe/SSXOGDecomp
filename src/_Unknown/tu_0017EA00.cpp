@@ -827,6 +827,7 @@ void cFE3DCharFlipbookScreen::draw(cFont* shown)
             break;
         default:
             ASSERT(0);
+            ASSERT(0);
         }
     }
     count.init();
