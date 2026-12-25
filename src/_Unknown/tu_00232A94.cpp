@@ -193,7 +193,6 @@ extern "C" void SFILTER_lpfRCprocess(void* state, int frames, short* data)
 
 INCLUDE_ASM("_Unknown/tu_00232A94", SFILTER_highpass);
 #ifdef SKIP_ASM
-// 96%: members are reached through state, not a BIQUAD pointer, as retail's offsets are. Registers differ.
 // The high-pass filter: a Butterworth section whose cutoff moves towards the one asked for a step a slice.
 extern "C" int SFILTER_highpass(SFILTERNODE* node, int frames, short* temp, short* out, int offset)
 {
@@ -208,7 +207,11 @@ extern "C" int SFILTER_highpass(SFILTERNODE* node, int frames, short* temp, shor
     }
     if (state->biquad.current != state->biquad.cutoff) {
         state->biquad.current += state->biquad.step;
-        if (state->biquad.step < 0.0f ? state->biquad.current < state->biquad.cutoff : state->biquad.cutoff < state->biquad.current) {
+        if (state->biquad.step < 0.0f) {
+            if (state->biquad.current < state->biquad.cutoff) {
+                state->biquad.current = state->biquad.cutoff;
+            }
+        } else if (state->biquad.cutoff < state->biquad.current) {
             state->biquad.current = state->biquad.cutoff;
         }
         float k = static_cast<float>(func_002520B8(state->biquad.current * 3.14159265f));
@@ -216,10 +219,10 @@ extern "C" int SFILTER_highpass(SFILTERNODE* node, int frames, short* temp, shor
         float scale = 1.0f / (static_cast<float>(func_002521D0(2.0)) * k + 1.0f + k2);
         float a1 = (k2 - 1.0f + (k2 - 1.0f)) * scale;
 
-        state->biquad.b0 = scale;
         state->biquad.b2 = scale;
         state->biquad.a1 = a1;
         state->biquad.b1 = scale * -2.0f;
+        state->biquad.b0 = scale;
         state->biquad.a2 = (1.0f - static_cast<float>(func_002521D0(2.0)) * k + k2) * state->biquad.b0;
     }
     runbiquad(&state->biquad, frames, temp, out);
