@@ -354,7 +354,7 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `ai/boardercollide` | `func_00110148__8cBoarder` | 95.3% |
 | `ai/boardercollide` | `checkTerrainCollision__8cBoarder` | 96.9% |
 | `ai/boardercollide` | `func_00110CB0__8cBoarderRC11tRiderFrameRC8t4Vectorf` | 97.8% |
-| `ai/boardercontrol` | `setupLean__8cBoarderf` | 93.7% |
+| `ai/boardercontrol` | `setupLean__8cBoarderf` | 94.6% |
 | `ai/boardercontrol` | `setupRailBalance__8cBoarderf` | 86.3% |
 | `ai/boardercontrol` | `moveBrake__8cBoarderf` | 97.1% |
 | `ai/boardercontrol` | `func_00111500__8cBoarder` | 95.8% |
@@ -514,7 +514,7 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `camera/bxcamera` | `_$_9cBxCamera` | 99.9% |
 | `camera/camdata` | `func_00160D98__8tCamDataP8tCamShotP10tCamTargeti` | 76.8% |
 | `camera/camdata` | `pushOffGround` | 96.6% |
-| `camera/camdata` | `func_00161ED8` | 83.9% |
+| `camera/camdata` | `func_00161ED8` | 92.1% |
 | `camera/campath` | `getShot__7CamPathRC8tCamShotT1T1T1f` | 98.4% |
 | `camera/campath` | `update__7CamPathP10tCamTargetPi` | 98.0% |
 | `camera/camregion` | `func_00163570__9CamRegionP10tCamTarget` | 95.2% |
@@ -899,7 +899,7 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `ui/replayoverlay` | `__21cReplayControlOverlay` | 98.1% |
 | `ui/replayoverlay` | `updateOverlay__21cReplayControlOverlay` | 99.9% |
 | `ui/replayoverlay` | `onShow__21cReplayControlOverlayi` | 95.7% |
-| `ui/replayoverlay` | `drawStateText__21cReplayControlOverlay` | 92.4% |
+| `ui/replayoverlay` | `drawStateText__21cReplayControlOverlay` | 92.8% |
 | `ui/replayoverlay` | `drawTimelineMarks__21cReplayControlOverlay` | 93.5% |
 | `ui/replayoverlay` | `drawTimeline__21cReplayControlOverlay` | 94.1% |
 | `ui/replayoverlay` | `beginTimelineView` | 98.7% |
@@ -1518,7 +1518,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `ai/boardercollide` | `isSecond__15cBroadPhasePairP14cBroadPhaseBox` | 32 | MATCH |
 | `ai/boardercollide` | `func_001110B8__14cUnknown151980f` | 8 | MATCH |
 | `ai/boardercollide` | `__ml__FRC8t4Vectorf` | 48 | MATCH |
-| `ai/boardercontrol` | `setupLean__8cBoarderf` | 256 | 93.7% |
+| `ai/boardercontrol` | `setupLean__8cBoarderf` | 256 | 94.6% |
 | `ai/boardercontrol` | `setupRailBalance__8cBoarderf` | 88 | 86.3% |
 | `ai/boardercontrol` | `setupCrouchBrake__8cBoarderff` | 176 | MATCH |
 | `ai/boardercontrol` | `moveCrouch__8cBoarderf` | 104 | MATCH |
@@ -2842,7 +2842,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `_Unknown/tu_00160D40` | `func_00160D40` | 88 | MATCH (compiled as `_GLOBAL_$I$*`) |
 | `camera/camdata` | `func_00160D98__8tCamDataP8tCamShotP10tCamTargeti` | 3536 | 76.8% |
 | `camera/camdata` | `pushOffGround` | 880 | 96.6% |
-| `camera/camdata` | `func_00161ED8` | 1392 | 83.9% |
+| `camera/camdata` | `func_00161ED8` | 1392 | 92.1% |
 | `camera/camdata` | `func_00162448__14cUnknown162448fff` | 24 | MATCH |
 | `camera/camdata` | `_GLOBAL_$I$func_00160D98__8tCamDataP8tCamShotP10tCamTargeti` | 88 | MATCH |
 | `camera/campath` | `__7CamPathPCcPPvT2` | 64 | MATCH |
@@ -5091,7 +5091,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `ui/replayoverlay` | `slidePanel__21cReplayControlOverlay` | 176 | MATCH |
 | `ui/replayoverlay` | `onHide__21cReplayControlOverlayi` | 40 | MATCH |
 | `ui/replayoverlay` | `renderBack__21cReplayControlOverlay` | 1744 | MATCH |
-| `ui/replayoverlay` | `drawStateText__21cReplayControlOverlay` | 1544 | 92.4% |
+| `ui/replayoverlay` | `drawStateText__21cReplayControlOverlay` | 1544 | 92.8% |
 | `ui/replayoverlay` | `drawTimelineMarks__21cReplayControlOverlay` | 2304 | 93.5% |
 | `ui/replayoverlay` | `showMessage__21cReplayControlOverlayi` | 32 | MATCH |
 | `ui/replayoverlay` | `drawTimeline__21cReplayControlOverlay` | 1728 | 94.1% |

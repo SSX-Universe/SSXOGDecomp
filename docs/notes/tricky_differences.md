@@ -869,3 +869,6 @@ these first when a ported function is a near-match.
      --stub-missing` links an ELF from the C++ into `out/cpp/` (ignored by git, never run so far). Correct declarations matter
      there: `gNewRecords`, `D_0027BBFC`, `D_0027BC04` and `D_002795B8` aren't small data, and an identity matrix is written out
      from constants, not copied from a global.
+242. **Comparing by running**: `scripts/compare_run.py --unit <unit>` or `--all` runs every function that doesn't match against
+     retail's. Of 476 game functions 401 agree and 72 differ only weakly (mostly after an invalid pointer); 37 are less than
+     half covered, so there "agrees" says little. It doesn't run callees.

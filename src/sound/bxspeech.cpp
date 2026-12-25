@@ -1115,7 +1115,7 @@ static inline int getTrickEventB(int id)
 INCLUDE_ASM("sound/bxspeech", SayTrick__8cBXAudioP12tSpeechTricki);
 #ifdef SKIP_ASM
 // 95.37%: checked against the assembly; the behaviour is the same; retail forms the address of D_002852F8 again for
-// its second read of the game, and builds the first words of the event in another order
+// its second read of the game, and builds the first words of the event in another order; agrees with retail when run (600 trials, 52% covered).
 void cBXAudio::SayTrick(tSpeechTrick* trick, int points)
 {
     cReplay* replay = getReplay();

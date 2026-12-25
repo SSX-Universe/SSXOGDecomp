@@ -33,6 +33,8 @@ extern volatile FILEDEV_READREQ D_002D0400;
 extern int hostreadfd; // the host file last read
 extern int D_002C59D0; // and where its read position is
 extern int D_002C5A50; // nonzero: no disc file system
+extern const char* D_002C59E4; // "cd:"
+extern const char* D_002C59F0; // "host0:"
 
 extern "C" {
 int func_00267C80(int fd, int offset, int whence);      // sceLseek
@@ -372,13 +374,13 @@ INCLUDE_ASM("realcore/file/ps2/filesys", FILESYS_setcurrentpath);
 // that device can't be used. A '/' is added at the end when there is none.
 void FILESYS_setcurrentpath(const char* path)
 {
-    if (func_0025BF10(path, D_002C59BC, 3) == 0) {
+    if (func_0025BF10(path, D_002C59E4, 3) == 0) {
         if ((availablefilesystems & 3) == 2) {
             return;
         }
         currentfilesystem = 1;
         path += 3;
-    } else if (func_0025BF10(path, D_002C59C8, 6) == 0) {
+    } else if (func_0025BF10(path, D_002C59F0, 6) == 0) {
         if (!(availablefilesystems & 2)) {
             return;
         }
@@ -959,5 +961,7 @@ FILE_FILEDEVICE gFileDevice = { 0 };
 #ifdef SKIP_ASM
 // The unit's small variables.
 int D_002C59D0 = 0;
+const char* D_002C59E4 = "cd:";
+const char* D_002C59F0 = "host0:";
 int D_002C5A50 = 1;
 #endif

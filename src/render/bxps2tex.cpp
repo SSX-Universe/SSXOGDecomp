@@ -480,8 +480,8 @@ extern tPS2TexSlot gTexSlotList[64]; // the slot list
 
 INCLUDE_ASM("render/bxps2tex", layOutMemory__10cPS2TexManiiii);
 #ifdef SKIP_ASM
-// 95.29%: differing rows checked against the assembly; the behaviour is the same; register allocation, stack slots, an empty counting
-// loop retail keeps, and a repeated tail in the last switch
+// 95.3%: differing rows checked against the assembly; the behaviour is the same; register allocation, stack slots, an empty counting
+// loop retail keeps, and a repeated tail in the last switch; agrees with retail when run (278 trials, 80% covered).
 // Descriptive name.
 static inline bool testFlag(int flags, int flag)
 {
@@ -544,7 +544,7 @@ void cPS2TexMan::layOutMemory(int a, int b, int c, int d)
         Slots = 0;
     }
     int available;
-    int slotAddress;
+    int blockAddress;
     tPS2TexBucket* buckets = new ("Buckets", 0x10) tPS2TexBucket[NumTextures];
     int numBuckets = 0;
     int used = 0;
@@ -556,7 +556,8 @@ void cPS2TexMan::layOutMemory(int a, int b, int c, int d)
         slotSize = NumSlots * 4;
     }
     available = b - slotSize;
-    slotAddress = a + available;
+    // The slot list takes the start of the memory, the blocks follow it.
+    blockAddress = a + slotSize;
     debug_printf("uploading textures\n");
 
     // One bucket per texture size and set of flags, smallest size first.
@@ -782,7 +783,7 @@ void cPS2TexMan::layOutMemory(int a, int b, int c, int d)
             }
         }
     }
-    address = a;
+    address = blockAddress;
     for (i = 0; i < NumBlockSizes; i++) {
         if (BlockSizes[i].Flags & 0x10) {
             for (tPS2TexBlock* block = BlockSizes[i].First; block; block = block->Next) {
@@ -885,7 +886,7 @@ void cPS2TexMan::layOutMemory(int a, int b, int c, int d)
 
     ASSERT(NumSlots <= 64);
     Slots = gTexSlotList;
-    address = slotAddress;
+    address = a;
     for (int i = 0; i < NumSlots; i++) {
         Slots[i].Address = address;
         Slots[i].Size = 4;
