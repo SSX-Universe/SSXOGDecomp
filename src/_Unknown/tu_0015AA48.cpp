@@ -86,8 +86,8 @@ static inline const t4Vector& riderVelocity(const cBoarder* boarder)
     return *reinterpret_cast<const t4Vector*>(reinterpret_cast<const char*>(boarder) + 0xD0);
 }
 
-// 84.9%: retail keeps one less register and reads the rider's fields from him again, where ours keeps the velocity's
-// address; how the unit vector and the position are copied.
+// 84.89%: checked against the assembly; the behaviour is the same; retail keeps one register less, reads the rider's
+// fields from him again and shares the sum of the states 5 and 6.
 // Follows the rider (SSX Tricky's func_00173270): his position and speed, and the direction he goes in, smoothed
 // unless restart is set.
 void tCamTarget::func_0015AA48(int restart)
@@ -227,7 +227,8 @@ void cBxCamera::func_0015B980()
 
 INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015BBB0__FPc);
 #ifdef SKIP_ASM
-// 52.4%: the same loop; retail keeps the flag and the address in other registers.
+// 52.40%: checked against the assembly; the behaviour is the same; retail keeps the flag and the address in other
+// registers.
 char* func_0015BBB0(char* camera)
 {
     while (D_002C473C) {
@@ -1174,7 +1175,7 @@ void cBxCamera::func_0015EA60()
 
 INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015EB90__9cBxCamera);
 #ifdef SKIP_ASM
-// 73.3%: the same loop; the animation's address is formed differently.
+// 73.27%: checked against the assembly; the behaviour is the same; the animation's address is formed another way.
 void cBxCamera::func_0015EB90()
 {
     if (Unknown210) {
@@ -1218,8 +1219,8 @@ struct cUnknown162448 {
     void func_00162448(float x, float y, float z);
 };
 
-// 89.4%: retail tests the states 5 and 6 one by one and keeps the three calls that start a script apart; the
-// region's destructor has a placeholder name there.
+// 89.37%: checked against the assembly; the behaviour is the same; retail tests the states 5 and 6 one by one and
+// keeps the three calls that start a script apart.
 // A frame of the camera: starts the scripts of the regions the riders are in, moves the view and, when nothing else
 // runs, picks the camera of the rider's mode.
 void cBxCamera::func_0015EBE8()
