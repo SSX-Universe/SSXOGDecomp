@@ -404,7 +404,8 @@ void cBxCamera::func_0015BF40()
 
 INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015C650__9cBxCameraPCc);
 #ifdef SKIP_ASM
-// 81.1%: the size matches; retail copies the shot in another order.
+// 81.15%: checked against the assembly; the behaviour is the same; the order of a shot's copy and of the blend
+// differs.
 // Works out where a camera wants the view and moves the view.
 void cBxCamera::func_0015C650(const char* name)
 {
@@ -513,7 +514,8 @@ void cBxCamera::func_0015C9D0(const char* name)
 
 INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015CA68__9cBxCameraPCcT1f);
 #ifdef SKIP_ASM
-// 85.1%: retail copies the shots in another order and forms the two statics' addresses differently.
+// 85.10%: checked against the assembly; the behaviour is the same; the order of the shots' copies and registers
+// differ.
 // Moves the view from one camera to another; amount goes from 0 to 1. 
 void cBxCamera::func_0015CA68(const char* from, const char* to, float amount)
 {
@@ -632,8 +634,8 @@ void cBxCamera::func_0015D600(const char* from, const char* to, float start, flo
 
 INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015D7B8__9cBxCameraPCcfi);
 #ifdef SKIP_ASM
-// 77.9%: the CamPath assignment copies its members in another order; retail calls func_0015F340, this file's own
-// copy of ~CamPath (the same code as _$_7CamPath).
+// 77.93%: checked against the assembly; the behaviour is the same; retail saves one register more; the order of the
+// copies differs.
 // Follows the camera path of the name.
 void cBxCamera::func_0015D7B8(const char* name, float value, int arg)
 {
@@ -932,7 +934,7 @@ static inline t4Vector riderPlace(cBoarder* rider)
     return t4Vector(m.Rows[3].x(), m.Rows[3].y(), m.Rows[3].z(), m.Rows[3].w());
 }
 
-// 85.5%: registers and the frame's layout.
+// 85.48%: checked against the assembly; the behaviour is the same; the stack layout and registers differ.
 // Finds the riders of the two players and, seen from the first one, the nearest rider on either side of him.
 extern "C" void func_0015E1C8(int* first, int* second, int* before, int* after)
 {
