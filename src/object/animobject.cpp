@@ -22,7 +22,7 @@ void func_0021D410(cCourseData* table, const t4vect* position, tBoarderRenderVec
                    tBoarderRenderVector* colours, tBoarderRenderVector* directions);
 
 // Here because the constructors have it in line.
-inline void cAnimObjectNode::func_0019F3B8()
+inline void cAnimObjectNode::createFrames()
 {
     tAnimModel* model = getModel(Instance->UnknownCC);
     FrameCount = 0;
@@ -67,9 +67,9 @@ cAnimObjectNode::cAnimObjectNode(int bucket, int type, tInstanceRecord* instance
         AnimSpeed = -AnimSpeed;
     }
     Instance->m_iFlags = (Instance->m_iFlags & ~2u) | 4;
-    func_0019F3B8();
+    createFrames();
     if (flag) {
-        cAnimObjectNode::func_0019D570();
+        cAnimObjectNode::cacheFrame();
     }
     Delay = 0;
     AnimActive = 1;
@@ -97,13 +97,13 @@ cAnimObjectNode::cAnimObjectNode(int bucket, cBxReplayFrame* data) : cController
         data->read(reinterpret_cast<char*>(&Bounds->Center), sizeof(t4Vector));
         data->read(reinterpret_cast<char*>(&Bounds->Rotation), sizeof(t3Vector));
     }
-    func_0019F3B8();
+    createFrames();
     if (FrameCount) {
         for (int i = 0; i < FrameCount; i++) {
-            Frames[i].func_001D8690(data);
+            Frames[i].readFromReplayFrame(data);
         }
     }
-    cAnimObjectNode::func_0019D570();
+    cAnimObjectNode::cacheFrame();
 }
 #endif
 
@@ -197,7 +197,7 @@ void cAnimObjectNode::update()
             Delay--;
         }
     }
-    func_0019D570();
+    cacheFrame();
     if (AnimComplete) {
         expire(true);
     }
@@ -214,18 +214,18 @@ void cAnimObjectNode::loseFocus()
 }
 #endif
 
-INCLUDE_ASM("object/animobject", func_0019D570__15cAnimObjectNode);
+INCLUDE_ASM("object/animobject", cacheFrame__15cAnimObjectNode);
 #ifdef SKIP_ASM
 // 94.00%: checked against the assembly; the behaviour is the same; where a register is zeroed differs.
 // Moves each animated mesh's frame to the current time.
-void cAnimObjectNode::func_0019D570()
+void cAnimObjectNode::cacheFrame()
 {
     if (Frames) {
         int frame = 0;
         tAnimModel* model = getModel(Instance->UnknownCC);
         for (int i = 0; i < model->NumMeshes; i++) {
             if (model->Meshes[i]->Anim) {
-                Frames[frame].func_001D7E00(model->Meshes[i]->Anim, CurrTime);
+                Frames[frame].evaluate(model->Meshes[i]->Anim, CurrTime);
                 frame++;
             }
         }
@@ -242,7 +242,7 @@ void cAnimObjectNode::render()
 {
     if (Instance->m_iFlags & 4) {
         ASSERT((reinterpret_cast<int>(&Instance->m_fmTransform) & 0xF) == 0);
-        func_0019D688(&Instance->m_fmTransform, 1);
+        drawInstance(&Instance->m_fmTransform, 1);
     }
 }
 #endif
@@ -271,12 +271,12 @@ static inline void setIdentity(t4Matrix& matrix)
 }
 #endif
 
-INCLUDE_ASM("object/animobject", func_0019D688__15cAnimObjectNodePC8t4Matrixi);
+INCLUDE_ASM("object/animobject", drawInstance__15cAnimObjectNodePC8t4Matrixi);
 #ifdef SKIP_ASM
 // Draws an instance with the node's frames as its meshes' matrices, when it is in view (or always when flag is 0).
-void cAnimObjectNode::func_0019D688(const t4Matrix* transform, int flag)
+void cAnimObjectNode::drawInstance(const t4Matrix* transform, int flag)
 {
-    if (flag && !func_0019F2E8()) {
+    if (flag && !isInView()) {
         return;
     }
     tAnimModel* model = getModel(Instance->UnknownCC);
@@ -286,19 +286,19 @@ void cAnimObjectNode::func_0019D688(const t4Matrix* transform, int flag)
     int frame = 0;
     for (int i = 0; i < model->NumMeshes; i++) {
         if (meshes[i]->Anim) {
-            *reinterpret_cast<tFrameMatrix*>(&matrices[i]) = *func_0019E140(frame++);
+            *reinterpret_cast<tFrameMatrix*>(&matrices[i]) = *getFrameMatrix(frame++);
         } else {
             setIdentity(matrices[i]);
         }
     }
     if (!hasBounds()) {
-        D_002913B0.func_001CB238(5, 0);
+        D_002913B0.SetVu1Program(5, 0);
         D_00295E90.SetPixelTest(0, 2, 0.01f);
-        D_00295E90.func_001BE6D8(reinterpret_cast<tUVScrollModel*>(model), getWorldMaterials(),
+        D_00295E90.RenderModel(reinterpret_cast<tUVScrollModel*>(model), getWorldMaterials(),
                                  reinterpret_cast<const tInstanceRecord*>(transform),
                                  reinterpret_cast<const t4Matrix*>(&Instance->LightMats),
                                  reinterpret_cast<int>(matrices), 0);
-        D_002913B0.func_001CB238(0, 0);
+        D_002913B0.SetVu1Program(0, 0);
         D_00295E90.SetPixelTest(0, 2, 0.08f);
     } else {
         tLightMats lights;
@@ -312,12 +312,12 @@ void cAnimObjectNode::func_0019D688(const t4Matrix* transform, int flag)
         setLightMats(&lights, &ambient, &directions[0], &colours[0], &directions[1], &colours[1], &directions[2],
                       &colours[2]);
         turnLightMats(&lights, transform);
-        D_002913B0.func_001CB238(5, 0);
+        D_002913B0.SetVu1Program(5, 0);
         D_00295E90.SetPixelTest(0, 2, 0.01f);
-        D_00295E90.func_001BE6D8(reinterpret_cast<tUVScrollModel*>(model), getWorldMaterials(),
+        D_00295E90.RenderModel(reinterpret_cast<tUVScrollModel*>(model), getWorldMaterials(),
                                  reinterpret_cast<const tInstanceRecord*>(transform), &lights.Matrix0,
                                  reinterpret_cast<int>(matrices), 0);
-        D_002913B0.func_001CB238(0, 0);
+        D_002913B0.SetVu1Program(0, 0);
         D_00295E90.SetPixelTest(0, 2, 0.08f);
     }
 }
@@ -358,9 +358,9 @@ void cAnimObjectNode::signal(int signal, float arg)
 }
 #endif
 
-INCLUDE_ASM("object/animobject", func_0019E140__15cAnimObjectNodei);
+INCLUDE_ASM("object/animobject", getFrameMatrix__15cAnimObjectNodei);
 #ifdef SKIP_ASM
-tFrameMatrix* cAnimObjectNode::func_0019E140(int index)
+tFrameMatrix* cAnimObjectNode::getFrameMatrix(int index)
 {
     if (!Frames) {
         return 0;
@@ -541,7 +541,7 @@ cAnimComboNode::cAnimComboNode(int bucket, tInstanceRecord* instance, tAnimObjec
     AnimActive2 = 0;
     AnimComplete2 = 0;
     CurrTime2 = 0.0f;
-    cAnimComboNode::func_0019D570();
+    cAnimComboNode::cacheFrame();
 }
 #endif
 
@@ -589,7 +589,7 @@ void cAnimComboNode::update()
             }
             AnimActive2 = 0;
         }
-        func_0019D570();
+        cacheFrame();
     } else {
         cAnimObjectNode::update();
     }
@@ -649,12 +649,12 @@ void cAnimComboNode::writeToReplayFrame(cBxReplayFrame* data)
 }
 #endif
 
-INCLUDE_ASM("object/animobject", func_0019D570__14cAnimComboNode);
+INCLUDE_ASM("object/animobject", cacheFrame__14cAnimComboNode);
 #ifdef SKIP_ASM
 // 97.06%: checked against the assembly; the behaviour is the same; where a register is zeroed differs.
 // Moves each animated mesh's frame to the combo's time and applies the transform kept for it, while the combo
 // plays (or has stopped in place); otherwise as the base.
-void cAnimComboNode::func_0019D570()
+void cAnimComboNode::cacheFrame()
 {
     if (!Frames) {
         return;
@@ -664,14 +664,14 @@ void cAnimComboNode::func_0019D570()
         tAnimModel* model = getModel(Instance->UnknownCC);
         for (int i = 0; i < model->NumMeshes; i++) {
             if (model->Meshes[i]->Anim) {
-                Frames[frame].func_001D7E00(model->Meshes[i]->Anim, CurrTime2);
+                Frames[frame].evaluate(model->Meshes[i]->Anim, CurrTime2);
                 Frames[frame].transform(&ComboXform[frame]);
                 frame++;
             }
         }
         ASSERT(frame == FrameCount);
     } else {
-        cAnimObjectNode::func_0019D570();
+        cAnimObjectNode::cacheFrame();
     }
 }
 #endif
@@ -744,19 +744,19 @@ INCLUDE_ASM("object/animobject", render__16cAnimTexFlipNode);
 void cAnimTexFlipNode::render()
 {
     if (Instance->m_iFlags & 4) {
-        func_0019D688(&Instance->m_fmTransform, 1);
+        drawInstance(&Instance->m_fmTransform, 1);
     }
 }
 #endif
 
-INCLUDE_ASM("object/animobject", func_0019D688__16cAnimTexFlipNodePC8t4Matrixi);
+INCLUDE_ASM("object/animobject", drawInstance__16cAnimTexFlipNodePC8t4Matrixi);
 #ifdef SKIP_ASM
 // Draws with the flip's texture in the materials, and puts back what they had.
-void cAnimTexFlipNode::func_0019D688(const t4Matrix* transform, int flag)
+void cAnimTexFlipNode::drawInstance(const t4Matrix* transform, int flag)
 {
     int saved[4];
     Flip.applyTextures(saved);
-    cAnimObjectNode::func_0019D688(transform, flag);
+    cAnimObjectNode::drawInstance(transform, flag);
     Flip.restoreTextures(saved);
 }
 #endif
@@ -776,11 +776,11 @@ void cAnimTexFlipNode::writeToReplayFrame(cBxReplayFrame* data)
 INCLUDE_ASM("object/animobject", _GLOBAL_$I$__15cAnimObjectNodeiiP15tInstanceRecordP15tAnimObjectDataii);
 
 // The copy of the header's inline.
-INCLUDE_ASM("object/animobject", func_0019F2E8__15cAnimObjectNode);
+INCLUDE_ASM("object/animobject", isInView__15cAnimObjectNode);
 
 // The copy of the inline defined above. 92.6%: retail loads the instance's model index before the model table
 // and clears FrameCount after the model is fetched.
-INCLUDE_ASM("object/animobject", func_0019F3B8__15cAnimObjectNode);
+INCLUDE_ASM("object/animobject", createFrames__15cAnimObjectNode);
 
 // This file's copy of the frame class's empty inline destructor (calls go to 0x0016A558).
 INCLUDE_ASM("object/animobject", func_0019F4E8);

@@ -165,7 +165,7 @@ static inline cPadDevice* padOf(const void* player)
 {
     return **reinterpret_cast<cPadDevice** const*>(reinterpret_cast<const char*>(player) + 0x8A0);
 }
-unsigned short* func_0019A7F8(unsigned short* dest, const unsigned short* src); // copies a 16-bit string
+unsigned short* copyText(unsigned short* dest, const unsigned short* src); // copies a 16-bit string
 class cUnknown18A0E0 {
 public:
     void func_0018A0E0();
@@ -178,7 +178,7 @@ INCLUDE_ASM("ui/replayoverlay", __21cReplayControlOverlay);
 cReplayControlOverlay::cReplayControlOverlay()
 {
     reinterpret_cast<cUnknown18A0E0*>(Unknown3A8)->func_0018A0E0();
-    func_0019A7F8(Title, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x9C));
+    copyText(Title, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x9C));
     MessageFont = D_002852F8.getGame()->MenuFont;
     tRect rect;
     MessageFont->textExtent(Title, &rect, 1.0f);
@@ -285,7 +285,7 @@ void cReplayControlOverlay::updateOverlay()
     int frameStep = held & 0x200;
     if (frameStep) {
         if (pressed & 0x1000) {
-            gpBXAudio->func_00209730(0);
+            gpBXAudio->ClearAndPurge(0);
             D_002852F8.getGame()->Replay->setPlaylist(0);
             if (D_002852F8.getGame()->Replay->isPlaybackInput()) {
                 if (D_002852F8.getGame()->Replay->PlaybackTick) {
@@ -297,7 +297,7 @@ void cReplayControlOverlay::updateOverlay()
                 command = kReplayCmd_Pause;
             }
         } else if (pressed & 0x2000) {
-            gpBXAudio->func_00209730(0);
+            gpBXAudio->ClearAndPurge(0);
             D_002852F8.getGame()->Replay->setPlaylist(0);
             if (D_002852F8.getGame()->Replay->isPlaybackInput()) {
                 if (!D_002852F8.getGame()->Replay->isEndOfPlayback() &&
@@ -355,7 +355,7 @@ void cReplayControlOverlay::updateOverlay()
             if (!repeat) {
                 if (D_002852F8.getGame()->Replay->isPlaybackInput()) {
                     if (D_002852F8.getGame()->Replay->PlaybackTick) {
-                        gpBXAudio->func_00209730(0);
+                        gpBXAudio->ClearAndPurge(0);
                         if (pressed & 0x1000) {
                             playMoveSound();
                         }
@@ -378,7 +378,7 @@ void cReplayControlOverlay::updateOverlay()
             if (!repeat) {
                 if (D_002852F8.getGame()->Replay->isPlaybackInput()) {
                     if (D_002852F8.getGame()->Replay->PlaybackTick != D_002852F8.getGame()->Replay->RecordTick) {
-                        gpBXAudio->func_00209730(0);
+                        gpBXAudio->ClearAndPurge(0);
                         if (pressed & 0x2000) {
                             playMoveSound();
                         }
@@ -713,9 +713,9 @@ void cReplayControlOverlay::renderBack()
     if (IsHidden) {
         return;
     }
-    D_00295E90.func_0011ED48(GM_BLEND_ALPHA);
-    D_00295E90.func_0011ECF8(1);
-    D_00295E90.func_0011ED38(0);
+    D_00295E90.SetBlendMode(GM_BLEND_ALPHA);
+    D_00295E90.SetTextureClamp(1);
+    D_00295E90.SetDepthMask(0);
     tARGB shadow(0.35f, 1.0f, 1.0f, 1.0f);
     tARGB white(1.0f, 1.0f, 1.0f, 1.0f);
     tARGB red(1.0f, 1.0f, 0.0f, 0.0f);
@@ -785,7 +785,7 @@ void cReplayControlOverlay::renderBack()
         drawStateText();
         drawShortHelp();
     }
-    D_00295E90.func_0011ED38(1);
+    D_00295E90.SetDepthMask(1);
 }
 #endif
 
@@ -799,7 +799,7 @@ void cReplayControlOverlay::drawStateText()
     if (IsDimmed) {
         alpha = 0.5f;
     }
-    D_00295E90.func_0011ED48(GM_BLEND_ALPHA);
+    D_00295E90.SetBlendMode(GM_BLEND_ALPHA);
     tARGB white(1.0f, 1.0f, 1.0f, 1.0f);
     tARGB yellow(1.0f, 1.0f, 0.8784314f, 0.13725491f);
     if (IsDimmed) {
@@ -922,8 +922,8 @@ void cReplayControlOverlay::drawTimelineMarks()
         green = tARGB(0.1f, 0.0f, 0.4f, 0.0f);
         marked = tARGB(0.5f, 0.4f, 0.0f, 0.0f);
     }
-    D_00295E90.func_0011ED48(GM_BLEND_ALPHA);
-    D_00295E90.func_0011ECF8(1);
+    D_00295E90.SetBlendMode(GM_BLEND_ALPHA);
+    D_00295E90.SetTextureClamp(1);
     if (ViewStart + ViewTicks < now) {
         ScrollOffset = 1 - ScrollTicks;
         ViewStart = now - (ViewTicks - ScrollTicks);
@@ -1064,7 +1064,7 @@ void cReplayControlOverlay::drawTimeline()
     float left = PanelCentre * 0.8f - 204.8f;
     float y = PanelTop * (448.0f / 480.0f) + 26.046511f;
     float progress = now / total;
-    D_00295E90.func_0011ED48(GM_BLEND_ALPHA);
+    D_00295E90.SetBlendMode(GM_BLEND_ALPHA);
     gShapeRenderer.setColour(white);
     func_001A9CA0(1, left, y, 409.6f, 9.0f);
     D_00295E90.func_0011ECD8(-1, 1);
@@ -1160,7 +1160,7 @@ void cReplayControlOverlay::drawShortHelp()
     float textX2 = 420.0f;
     float pictureX2 = 575.0f;
     D_00295E90.SetDrawLayer(0xD);
-    D_00295E90.func_0011ED48(GM_BLEND_ALPHA);
+    D_00295E90.SetBlendMode(GM_BLEND_ALPHA);
     gShapeRenderer.setColour(white);
     float shift = MessageFont->MaxCharHeight * 0.5f;
     if (D_002852F8.Language == 1) {
@@ -1226,7 +1226,7 @@ void cReplayControlOverlay::drawHelp()
         pictureColour = tARGB(0.2f, 0.8f, 0.8f, 0.8f);
     }
     D_00295E90.SetDrawLayer(0xD);
-    D_00295E90.func_0011ED48(3);
+    D_00295E90.SetBlendMode(3);
     float centre = 320.0f;
     gShapeRenderer.setColour(pictureColour);
     float top = PanelTop + 96.0f;
@@ -1239,7 +1239,7 @@ void cReplayControlOverlay::drawHelp()
         drawPicture(this, kReplayHelpPictures[i].Picture, 0x20, centre + kReplayHelpPictures[i].X, top + kReplayHelpPictures[i].Y, 1.0f, 1.0f);
     }
     D_00295E90.SetDrawLayer(0xD);
-    D_00295E90.func_0011ED48(GM_BLEND_ALPHA);
+    D_00295E90.SetBlendMode(GM_BLEND_ALPHA);
     for (i = 0; i < 18; i++) {
         float offset = MessageFont->textExtent(appText(kReplayHelpTexts[i].Text), 0, 1.0f);
         if (kReplayHelpTexts[i].Align == 0) {
@@ -1252,7 +1252,7 @@ void cReplayControlOverlay::drawHelp()
         float y = top + kReplayHelpTexts[i].Y;
         MessageFont->textShadowed(x, y, appText(kReplayHelpTexts[i].Text));
     }
-    D_00295E90.func_0011ED48(GM_BLEND_ALPHA);
+    D_00295E90.SetBlendMode(GM_BLEND_ALPHA);
     gShapeRenderer.setColour(lineColour);
     for (i = 0; i < 18; i++) {
         if (kReplayHelpTexts[i].Length > 0.0f) {
@@ -1351,7 +1351,7 @@ void cReplayOverlay::updateOverlay()
     case 3:
         break;
     case 4:
-        func_001E5CB8();
+        updateQuitMessage();
         break;
     case 5:
         break;
@@ -1584,10 +1584,10 @@ void cReplayOverlay::updateMenu()
 }
 #endif
 
-INCLUDE_ASM("ui/replayoverlay", func_001E5CB8__14cReplayOverlay);
+INCLUDE_ASM("ui/replayoverlay", updateQuitMessage__14cReplayOverlay);
 #ifdef SKIP_ASM
 // Which pad's player answers the question.
-void cReplayOverlay::func_001E5CB8()
+void cReplayOverlay::updateQuitMessage()
 {
     int found = 0;
     ASSERT(Player);
@@ -1691,7 +1691,7 @@ INCLUDE_ASM("ui/replayoverlay", func_001E6050__FP14cUnknown295E90i);
 #ifdef SKIP_ASM
 void func_001E6050(cUnknown295E90*, int value)
 {
-    D_002913B0.func_001C5198(value, 1);
+    D_002913B0.SetTextureClamp(value, 1);
 }
 #endif
 
@@ -1707,7 +1707,7 @@ INCLUDE_ASM("ui/replayoverlay", func_001E6070__FP14cUnknown295E90i);
 #ifdef SKIP_ASM
 void func_001E6070(cUnknown295E90*, int value)
 {
-    D_002913B0.func_001C51E8(value, 1);
+    D_002913B0.SetDepthMask(value, 1);
 }
 #endif
 
@@ -1715,7 +1715,7 @@ INCLUDE_ASM("ui/replayoverlay", func_001E6080__FP14cUnknown295E90i);
 #ifdef SKIP_ASM
 void func_001E6080(cUnknown295E90*, int value)
 {
-    D_002913B0.func_001C5148(value, 1);
+    D_002913B0.SetBlendMode(value, 1);
 }
 #endif
 

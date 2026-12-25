@@ -54,9 +54,9 @@ public:
     void func_0017A2F8(unsigned int* values, int* masks, tAxis* axes); // the reverse
     int func_0017A358(int index);
     unsigned int func_0017A368(int index);
-    cPadDevice* func_00182190();
-    void func_00182198();
-    int func_001821A8();
+    cPadDevice* getPad();
+    void clearKey();
+    int getKey();
 
     /* 0x000 */ cPadDevice* Pad;
     /* 0x004 */ unsigned int Values[48]; // -1: unused

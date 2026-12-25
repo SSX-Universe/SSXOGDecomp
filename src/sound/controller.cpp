@@ -38,7 +38,7 @@ INCLUDE_ASM("sound/controller", BANKMONITOR_Update__11cControllerf);
 // Checks the banks in use, then updates every bank monitor instance unless the monitor is paused.
 void cController::BANKMONITOR_Update(float Time)
 {
-    func_001F4B60();
+    BANK_Validate();
     if (!cBankMonitor::mPaused) {
         for (int i = 0; i < NUM_BANK_MONITORS; i++) {
             mBankMonitorInstance[i].Update(this, Time);
@@ -86,7 +86,7 @@ void cController::Update(float time)
     ASYNCSYS_Update();
     BANKMONITOR_Update(time);
     updateVolume();
-    func_002094C8();
+    SPEECH_Update();
     STREAM_Update();
 }
 #endif

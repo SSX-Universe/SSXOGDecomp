@@ -53,9 +53,9 @@ int cBankInstance::func_001F44F8()
 }
 #endif
 
-INCLUDE_ASM("sound/bankmanager", func_001F4500__13cBankInstancePvii);
+INCLUDE_ASM("sound/bankmanager", AddBank__13cBankInstancePvii);
 #ifdef SKIP_ASM
-void cBankInstance::func_001F4500(void* Data, int memflags, int size)
+void cBankInstance::AddBank(void* Data, int memflags, int size)
 {
     mKeepData = 0;
     switch (SNDbankadd(&mBankHandle, Data)) {
@@ -86,7 +86,7 @@ INCLUDE_ASM("sound/bankmanager", OnEndAsyncLoad__13cBankInstancePvi);
 #ifdef SKIP_ASM
 void cBankInstance::OnEndAsyncLoad(void* pBuffer, int dataSize)
 {
-    func_001F4500(pBuffer, 0x10, dataSize);
+    AddBank(pBuffer, 0x10, dataSize);
 }
 #endif
 
@@ -97,7 +97,7 @@ void cBankInstance::SyncLoad(char* Filename, int mainMemFlag)
     Unload();
     void* Data = REAL__loadfileadr_(Filename, mainMemFlag);
     SoundSys->Unknown_2((int)Data, "(int)Data", "source/sound/newsound/bankmanager.cpp", 82);
-    func_001F4500(Data, mainMemFlag ? 0 : 0x10, MEM_size(Data));
+    AddBank(Data, mainMemFlag ? 0 : 0x10, MEM_size(Data));
 }
 #endif
 
@@ -149,12 +149,12 @@ void cBankManager::ASYNCSYS_OnBeginAsyncLoad(int userHandle)
 }
 #endif
 
-INCLUDE_ASM("sound/bankmanager", func_001F4910__12cBankManageriPvii);
+INCLUDE_ASM("sound/bankmanager", BANK_Add__12cBankManageriPvii);
 #ifdef SKIP_ASM
-void cBankManager::func_001F4910(int Bank, void* Data, int memflags, int size)
+void cBankManager::BANK_Add(int Bank, void* Data, int memflags, int size)
 {
     SoundSys->Unknown_2(Bank < mMaxBanks, "Bank < mMaxBanks", "source/sound/newsound/bankmanager.cpp", 136);
-    mBank[Bank].func_001F4500(Data, memflags, size);
+    mBank[Bank].AddBank(Data, memflags, size);
 }
 #endif
 
@@ -185,7 +185,7 @@ void cBankManager::BANK_UnLoad(int Bank)
 }
 #endif
 
-INCLUDE_ASM("sound/bankmanager", func_001F4B60__12cBankManager);
+INCLUDE_ASM("sound/bankmanager", BANK_Validate__12cBankManager);
 #ifdef SKIP_ASM
 // Whether a bank's checksum is still what it was at load. Descriptive name: an inline of this file (retail has no
 // copy of it; a member of the class would get one from #pragma implementation).
@@ -194,7 +194,7 @@ static inline int BankValid(cBankInstance* bank)
     return bank->mChecksum == bank->func_001F44F8();
 }
 
-void cBankManager::func_001F4B60()
+void cBankManager::BANK_Validate()
 {
     for (int i = 0; i < mMaxBanks; i++) {
         if (BANK_InUse(i)) {

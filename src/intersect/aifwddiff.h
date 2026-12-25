@@ -55,8 +55,8 @@ public:
     char* takeSlot();
     void countHit(int slot);
     // Inline accessors: the copies are in the tail of intersect/intersect.
-    int func_0021F778();
-    char* func_0021F780();
+    int getNumSlots();
+    char* getData();
 
     /* 0x00 */ int NumSlots;
     /* 0x04 */ int SlotSize;
@@ -71,10 +71,10 @@ public:
     cAIFwdDiffCache();
     virtual ~cAIFwdDiffCache();
     void Init(int count);
-    void func_0021DEC0(const tPatchRecord* patch, tAIFwdDiff** diff);
-    void func_0021DF98(tAIFwdDiff* diff);
-    tAIFwdDiff* func_0021F750(); // the least used slot
-    tAIFwdDiff* func_0021F770(); // the slots
+    void GetFwdDiff(const tPatchRecord* patch, tAIFwdDiff** diff);
+    void InitializeCache(tAIFwdDiff* diff);
+    tAIFwdDiff* takeDiff(); // the least used slot
+    tAIFwdDiff* getDiffs(); // the slots
 };
 
 #endif /* INTERSECT_AIFWDDIFF_H */

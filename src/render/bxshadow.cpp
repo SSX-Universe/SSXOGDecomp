@@ -220,7 +220,7 @@ void cPlayerShadow::AddShadow()
 {
     cPS2BezierMan* patches = reinterpret_cast<cPS2BezierMan*>(D_002852F8.Unknown6D8);
     t4Vector position(mProjPos, 1.0f);
-    patches->func_001D69C8(&position, reinterpret_cast<const tDrawMatrix*>(&mCProjMat),
+    patches->QueueProjectiveTexture(&position, reinterpret_cast<const tDrawMatrix*>(&mCProjMat),
                         reinterpret_cast<const tDrawMatrix*>(&mUVProjMat), mLockTexture, 1.0f);
 }
 #endif
@@ -245,7 +245,7 @@ INCLUDE_ASM("render/bxshadow", LockShadowTexture__13cPlayerShadow);
 void cPlayerShadow::LockShadowTexture()
 {
     if (mLockTexture < 0) {
-        mLockTexture = D_00295E90.func_001BE6B8(mShadowTexWidth, mShadowTexHeight, 1);
+        mLockTexture = D_00295E90.AddLockedFrameTexture(mShadowTexWidth, mShadowTexHeight, 1);
     }
 }
 #endif

@@ -29,7 +29,7 @@ public:
     int func_001F44F8();
     // Gives the loaded file to the sound library. A bank whose header can be moved gets a copy of it under
     // memflags and the file is freed; otherwise the file itself is kept. (Unnamed.)
-    void func_001F4500(void* Data, int memflags, int size);
+    void AddBank(void* Data, int memflags, int size);
     // The end of an asynchronous load: the buffer holds the file. Tricky's function with this role takes the
     // sound handle, the end state and the file name too.
     void OnEndAsyncLoad(void* pBuffer, int dataSize);
@@ -52,12 +52,12 @@ public:
     cBankManager(int MaxBanks, int numStreams);
     ~cBankManager();
     void ASYNCSYS_OnBeginAsyncLoad(int userHandle);
-    void func_001F4910(int Bank, void* Data, int memflags, int size); // (unnamed; nothing calls it)
+    void BANK_Add(int Bank, void* Data, int memflags, int size); // (unnamed; nothing calls it)
     void ASYNCSYS_OnEndAsyncLoad(int userHandle, void* pBuffer, int dataSize);
     void BANK_SyncLoad(int Bank, char* Filename, int mainMemFlag);
     void BANK_UnLoad(int Bank);
     // Asserts that every bank in use still has the checksum it was loaded with. (Unnamed.)
-    void func_001F4B60();
+    void BANK_Validate();
     // SSX 3's PSP names. Inline: retail's copies follow the file's functions, in the reverse of this order.
     int BANK_Status(int Bank) { return mBank[Bank].mBankStatus; }
     int BANK_Used(int Bank) { return mBank[Bank].mBankStatus == USED; }

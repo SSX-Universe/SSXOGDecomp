@@ -454,11 +454,11 @@ void cSnowStrips::render()
 {
     if (NumStrips != 0) {
         D_00295E90.func_0011ECD8(reinterpret_cast<int*>(D_002852F8.getGame()->Unknown7C)[3], 1);
-        D_00295E90.func_0011ECF8(0);
-        D_00295E90.func_0011ED48(3);
-        D_00295E90.func_0011ED38(1);
+        D_00295E90.SetTextureClamp(0);
+        D_00295E90.SetBlendMode(3);
+        D_00295E90.SetDepthMask(1);
         D_00295E90.SetPixelTest(0, 0, 0.08f);
-        D_00295E90.func_0011ED08(2, 0);
+        D_00295E90.SetAlphaSort(2, 0);
         for (int i = 0; i < NumStrips; i++) {
             tSnowStrip& strip = Strips[(NewestStrip + i) % 5];
             if (strip.Age > strip.Life) {
@@ -466,7 +466,7 @@ void cSnowStrips::render()
             }
             t4Vector min = strip.Position - t4Vector(1000.0f, 1000.0f, 1000.0f, 0.0f);
             t4Vector max = strip.Position + t4Vector(1000.0f, 1000.0f, 1000.0f, 0.0f);
-            if (D_00295E90.func_001BE110(min, max) == 1) {
+            if (D_00295E90.ClipBoxToView(min, max) == 1) {
                 continue;
             }
             tBoarderRenderVector colour = strip.Colour;
@@ -513,10 +513,10 @@ void cSnowStrips::render()
                 D_00295E90.func_0011ED58(count, vertices, 0);
             }
         }
-        D_00295E90.func_0011ED38(0);
+        D_00295E90.SetDepthMask(0);
         D_00295E90.SetPixelTest(0, 2, 0.08f);
-        D_00295E90.func_0011ED08(0, 0);
-        D_00295E90.func_0011ED48(3);
+        D_00295E90.SetAlphaSort(0, 0);
+        D_00295E90.SetBlendMode(3);
     }
 }
 #endif
@@ -659,9 +659,9 @@ void cSnowBursts::render()
 {
     Strips.render();
     D_00295E90.SetPixelTest(0, 0, 0.08f);
-    D_00295E90.func_0011ED38(1);
-    D_00295E90.func_0011ED48(5);
-    D_00295E90.func_0011ED08(2, 0);
+    D_00295E90.SetDepthMask(1);
+    D_00295E90.SetBlendMode(5);
+    D_00295E90.SetAlphaSort(2, 0);
     for (int i = 0; i < NumBursts; i++) {
         tBoardSprayParticle99B0& particle = Bursts[(OldestBurst + i) % 30];
         ASSERT((unsigned)particle.Unknown44 < 4);
@@ -678,13 +678,13 @@ void cSnowBursts::render()
         }
         // where the particle is drawn
         t4Vector position = particle.Unknown00 + (size * 0.9f) * particle.Unknown10;
-        D_00295E90.func_0011ED78(position, t2Vector(size, size), particle.Unknown30[0], particle.Unknown30[1],
+        D_00295E90.DrawSprite(position, t2Vector(size, size), particle.Unknown30[0], particle.Unknown30[1],
                                  reinterpret_cast<const tARGB&>(particle.Unknown20));
     }
     D_00295E90.SetPixelTest(0, 2, 0.08f);
-    D_00295E90.func_0011ED38(0);
-    D_00295E90.func_0011ED08(0, 0);
-    D_00295E90.func_0011ED48(3);
+    D_00295E90.SetDepthMask(0);
+    D_00295E90.SetAlphaSort(0, 0);
+    D_00295E90.SetBlendMode(3);
 }
 #endif
 
@@ -778,9 +778,9 @@ INCLUDE_ASM("ai/boarderrender", render__10cSnowPuffs);
 void cSnowPuffs::render()
 {
     D_00295E90.SetPixelTest(0, 0, 0.08f);
-    D_00295E90.func_0011ED38(1);
-    D_00295E90.func_0011ED48(5);
-    D_00295E90.func_0011ED08(2, 0);
+    D_00295E90.SetDepthMask(1);
+    D_00295E90.SetBlendMode(5);
+    D_00295E90.SetAlphaSort(2, 0);
     for (int i = 0; i < NumPuffs; i++) {
         tBoardSprayParticle0& particle = Puffs[(OldestPuff + i) % 64];
         if (particle.Unknown00 > particle.Unknown5C) {
@@ -798,13 +798,13 @@ void cSnowPuffs::render()
         }
         // where the particle is drawn
         t4Vector position = particle.Unknown20 + (size * 0.5f) * particle.Unknown30;
-        D_00295E90.func_0011ED78(position, t2Vector(size, size), particle.Unknown04[0], particle.Unknown04[1],
+        D_00295E90.DrawSprite(position, t2Vector(size, size), particle.Unknown04[0], particle.Unknown04[1],
                                  reinterpret_cast<const tARGB&>(particle.Unknown48));
     }
     D_00295E90.SetPixelTest(0, 2, 0.08f);
-    D_00295E90.func_0011ED38(0);
-    D_00295E90.func_0011ED08(0, 0);
-    D_00295E90.func_0011ED48(3);
+    D_00295E90.SetDepthMask(0);
+    D_00295E90.SetAlphaSort(0, 0);
+    D_00295E90.SetBlendMode(3);
 }
 #endif
 
@@ -899,9 +899,9 @@ INCLUDE_ASM("ai/boarderrender", render__12cPowderPuffs);
 void cPowderPuffs::render()
 {
     D_00295E90.SetPixelTest(0, 0, 0.08f);
-    D_00295E90.func_0011ED38(1);
-    D_00295E90.func_0011ED48(5);
-    D_00295E90.func_0011ED08(2, 0);
+    D_00295E90.SetDepthMask(1);
+    D_00295E90.SetBlendMode(5);
+    D_00295E90.SetAlphaSort(2, 0);
     for (int i = 0; i < NumPuffs; i++) {
         tBoardSprayParticleB600& particle = Puffs[(OldestPuff + i) % 64];
         if (particle.Unknown00 > particle.Unknown28) {
@@ -920,13 +920,13 @@ void cPowderPuffs::render()
         // where the particle is drawn
         t4Vector position = Centre + (particle.Unknown14 - particle.Unknown00 * 200.0f) * Forward +
                             particle.Unknown18 * Side + (size * 0.5f) * Up;
-        D_00295E90.func_0011ED78(position, t2Vector(size, size), particle.Unknown04[0], particle.Unknown04[1],
+        D_00295E90.DrawSprite(position, t2Vector(size, size), particle.Unknown04[0], particle.Unknown04[1],
                                  reinterpret_cast<const tARGB&>(Colour));
     }
     D_00295E90.SetPixelTest(0, 2, 0.08f);
-    D_00295E90.func_0011ED38(0);
-    D_00295E90.func_0011ED08(0, 0);
-    D_00295E90.func_0011ED48(3);
+    D_00295E90.SetDepthMask(0);
+    D_00295E90.SetAlphaSort(0, 0);
+    D_00295E90.SetBlendMode(3);
 }
 #endif
 
@@ -1085,11 +1085,11 @@ void cCarveSpray::render()
 {
     if (NumPoints != 0) {
         D_00295E90.func_0011ECD8(reinterpret_cast<int*>(D_002852F8.getGame()->Unknown7C)[3], 1);
-        D_00295E90.func_0011ECF8(0);
-        D_00295E90.func_0011ED48(5);
-        D_00295E90.func_0011ED38(1);
+        D_00295E90.SetTextureClamp(0);
+        D_00295E90.SetBlendMode(5);
+        D_00295E90.SetDepthMask(1);
         D_00295E90.SetPixelTest(0, 0, 0.08f);
-        D_00295E90.func_0011ED08(2, 0);
+        D_00295E90.SetAlphaSort(2, 0);
         const tBoardSprayParticle1C20& newest = Points[NewestPoint];
         float fade = (0.9f - newest.Unknown94) * (1.0f / 0.9f); // the share of its life the newest has left
         // the newest particle's colour as the GS takes it
@@ -1160,10 +1160,10 @@ void cCarveSpray::render()
                 D_00295E90.func_0011ED58(count, vertices, 0);
             }
         }
-        D_00295E90.func_0011ED38(0);
+        D_00295E90.SetDepthMask(0);
         D_00295E90.SetPixelTest(0, 2, 0.08f);
-        D_00295E90.func_0011ED08(0, 0);
-        D_00295E90.func_0011ED48(3);
+        D_00295E90.SetAlphaSort(0, 0);
+        D_00295E90.SetBlendMode(3);
     }
 }
 #endif
@@ -1427,21 +1427,21 @@ INCLUDE_ASM("ai/boarderrender", render__14cBoardEmitters);
 // Draws the emitters of the ring.
 void cBoardEmitters::render()
 {
-    D_00295E90.func_0011ED38(1);
+    D_00295E90.SetDepthMask(1);
     D_00295E90.SetPixelTest(0, 0, 0.08f);
-    D_00295E90.func_0011ED08(2, 0);
+    D_00295E90.SetAlphaSort(2, 0);
     for (int i = 0; i < NumEmitters; i++) {
         tBoardSprayParticle4B60& particle = Emitters[(OldestEmitter + i) % 40];
         if (*reinterpret_cast<const int*>(&particle.Unknown000)) {
             D_00295E90.func_0011ECD8(particle.Unknown140, 1);
-            D_00295E90.func_0011ED48(particle.Unknown144);
-            D_00295E90.func_0011ED88(particle.Unknown000);
+            D_00295E90.SetBlendMode(particle.Unknown144);
+            D_00295E90.RenderParticleEmitter(particle.Unknown000);
         }
     }
     D_00295E90.SetPixelTest(0, 2, 0.08f);
-    D_00295E90.func_0011ED38(0);
-    D_00295E90.func_0011ED08(0, 0);
-    D_00295E90.func_0011ED48(3);
+    D_00295E90.SetDepthMask(0);
+    D_00295E90.SetAlphaSort(0, 0);
+    D_00295E90.SetBlendMode(3);
 }
 #endif
 
@@ -1722,18 +1722,18 @@ void cBoardTrailRing::render()
     D_00295E90.SetDrawLayer(2);
         D_00295E90.func_0011ECD8(*reinterpret_cast<int*>(reinterpret_cast<char*>(D_002852F8.getGame()->Unknown7C) + 0x5C), 1);
     D_00295E90.SetPixelTest(0, 0, 0.08f);
-    D_00295E90.func_0011ED38(1);
-    D_00295E90.func_0011ED08(2, 0);
-    D_00295E90.func_0011ECF8(1);
-    D_00295E90.func_0011ED48(4);
+    D_00295E90.SetDepthMask(1);
+    D_00295E90.SetAlphaSort(2, 0);
+    D_00295E90.SetTextureClamp(1);
+    D_00295E90.SetBlendMode(4);
     renderSide(0);
-    D_00295E90.func_0011ED48(8);
+    D_00295E90.SetBlendMode(8);
     renderSide(1);
     D_00295E90.SetPixelTest(0, 2, 0.08f);
-    D_00295E90.func_0011ED38(0);
-    D_00295E90.func_0011ED08(0, 0);
-    D_00295E90.func_0011ED48(3);
-    D_00295E90.func_0011ECF8(0);
+    D_00295E90.SetDepthMask(0);
+    D_00295E90.SetAlphaSort(0, 0);
+    D_00295E90.SetBlendMode(3);
+    D_00295E90.SetTextureClamp(0);
     D_00295E90.SetDrawLayer(layer);
 }
 #endif
@@ -1968,9 +1968,9 @@ void cPlayerIndicator::render()
 {
     D_00295E90.func_0011ECD8(reinterpret_cast<int*>(D_002852F8.getGame()->Unknown7C)[33], 1);
     D_00295E90.SetPixelTest(0, 0, 0.08f);
-    D_00295E90.func_0011ED38(1);
-    D_00295E90.func_0011ED08(2, 0);
-    D_00295E90.func_0011ED48(3);
+    D_00295E90.SetDepthMask(1);
+    D_00295E90.SetAlphaSort(2, 0);
+    D_00295E90.SetBlendMode(3);
     t4Matrix view = D_00295E90.Unknown3D4->matrix();
     t4Vector seen = Unknown020 * view;
     float size;
@@ -1996,10 +1996,10 @@ void cPlayerIndicator::render()
     Vertices[6].Position = Unknown030 - side + up;
     Vertices[7].Position = Unknown030 + side + up;
     D_00295E90.DrawMenuStrip(8, Vertices, 0);
-    D_00295E90.func_0011ED48(3);
+    D_00295E90.SetBlendMode(3);
     D_00295E90.SetPixelTest(0, 2, 0.08f);
-    D_00295E90.func_0011ED38(0);
-    D_00295E90.func_0011ED08(0, 0);
+    D_00295E90.SetDepthMask(0);
+    D_00295E90.SetAlphaSort(0, 0);
 }
 #endif
 
@@ -2161,10 +2161,10 @@ void cBoarderRender::update()
     } else if (HasHandParticles) {
         HasHandParticles = 0;
         debug_printf("deleting 0 = %d\n", HandParticles[0]);
-        D_002852F8.getGame()->ParticleMan->func_001E0AE8(HandParticles[0]);
+        D_002852F8.getGame()->ParticleMan->updateSlot(HandParticles[0]);
         HandParticles[0] = -1;
         debug_printf("deleting 1 = %d\n", HandParticles[1]);
-        D_002852F8.getGame()->ParticleMan->func_001E0AE8(HandParticles[1]);
+        D_002852F8.getGame()->ParticleMan->updateSlot(HandParticles[1]);
         HandParticles[1] = -1;
     }
     if (!D_002852F8.getGame()->isPaused()) {
@@ -2354,7 +2354,7 @@ void cBoarderHandler::renderEffects()
     max.Vector.X = position.Vector.X + radius;
     max.Vector.Y = position.Vector.Y + radius;
     max.Vector.Z = position.Vector.Z + 250.0f;
-    if (D_00295E90.func_001BE110(min, max) == 1) {
+    if (D_00295E90.ClipBoxToView(min, max) == 1) {
         return;
     }
 
@@ -2377,24 +2377,24 @@ void cBoarderHandler::renderEffects()
                   reinterpret_cast<const t4Vector*>(&LightDirections[1]), reinterpret_cast<const t4Vector*>(&LightColours[1]),
                   reinterpret_cast<const t4Vector*>(&LightDirections[2]), reinterpret_cast<const t4Vector*>(&LightColours[2]));
     if (Opacity < 0.95f) {
-        D_00295E90.func_0011ED48(1);
-        D_00295E90.func_0011ED08(0, 0);
+        D_00295E90.SetBlendMode(1);
+        D_00295E90.SetAlphaSort(0, 0);
         Model.func_001EEAB0(ModelLOD);
         Model.func_001EEE30();
         D_00295E90.SetPixelTest(1, 0, 0.08f);
         lights.Matrix1.Rows[3].Vector.W = Opacity * 128.0f;
         D_002913B0.LightMats.Matrix[0] = *reinterpret_cast<const tDrawMatrix*>(&lights.Matrix0);
         D_002913B0.LightMats.Matrix[1] = *reinterpret_cast<const tDrawMatrix*>(&lights.Matrix1);
-        D_00295E90.func_0011ED48(3);
-        D_00295E90.func_0011ED08(2, 0);
+        D_00295E90.SetBlendMode(3);
+        D_00295E90.SetAlphaSort(2, 0);
         Model.func_001EEAB0(ModelLOD);
         Model.func_001EEE30();
-        D_00295E90.func_0011ED08(0, 0);
+        D_00295E90.SetAlphaSort(0, 0);
         D_00295E90.SetPixelTest(0, 2, 0.08f);
     } else {
         D_002913B0.LightMats.Matrix[0] = *reinterpret_cast<const tDrawMatrix*>(&lights.Matrix0);
         D_002913B0.LightMats.Matrix[1] = *reinterpret_cast<const tDrawMatrix*>(&lights.Matrix1);
-        D_00295E90.func_0011ED48(3);
+        D_00295E90.SetBlendMode(3);
         Model.func_001EEAB0(ModelLOD);
         Model.func_001EEE30();
     }
@@ -2417,8 +2417,8 @@ void cBoarderHandler::renderEffects()
             D_00295E90.SetDrawLayer(1);
             D_00295E90.LockFrameToTexture(Shadow->mLockTexture);
             D_00295E90.SetPixelTest(2, 0, 0.08f);
-            D_00295E90.func_0011ED38(1);
-            D_00295E90.func_0011ED48(0);
+            D_00295E90.SetDepthMask(1);
+            D_00295E90.SetBlendMode(0);
             D_00295E90.ShadowClearLockTexture(Shadow->mLockTexture, tARGB(0.0f, 0.0f, 0.0f, 0.0f));
             float height = 0.0f;
             if (getUnknown424() == 2) {
@@ -2430,13 +2430,13 @@ void cBoarderHandler::renderEffects()
             func_001EEB08(&Model, Shadow, &colour, &colour2);
             D_00295E90.RestoreFrameLock();
             D_00295E90.SetPixelTest(0, 2, 0.08f);
-            D_00295E90.func_0011ED38(0);
+            D_00295E90.SetDepthMask(0);
             D_00295E90.SetDrawLayer(previous);
         }
         Shadow->AddShadow();
     }
-    D_00295E90.func_0011ED48(3);
-    D_002913B0.func_001CB238(0, 0);
+    D_00295E90.SetBlendMode(3);
+    D_002913B0.SetVu1Program(0, 0);
 }
 #endif
 
@@ -2546,19 +2546,19 @@ void cUnknown295E90::func_0011ECD8(int textureId, int context)
 }
 #endif
 
-INCLUDE_ASM("ai/boarderrender", func_0011ECF8__14cUnknown295E90i);
+INCLUDE_ASM("ai/boarderrender", SetTextureClamp__14cUnknown295E90i);
 #ifdef SKIP_ASM
-void cUnknown295E90::func_0011ECF8(int value)
+void cUnknown295E90::SetTextureClamp(int value)
 {
-    D_002913B0.func_001C5198(value, 1);
+    D_002913B0.SetTextureClamp(value, 1);
 }
 #endif
 
-INCLUDE_ASM("ai/boarderrender", func_0011ED08__14cUnknown295E90ii);
+INCLUDE_ASM("ai/boarderrender", SetAlphaSort__14cUnknown295E90ii);
 #ifdef SKIP_ASM
-void cUnknown295E90::func_0011ED08(int value, int value2)
+void cUnknown295E90::SetAlphaSort(int value, int value2)
 {
-    D_002913B0.func_001C5310(value, value2);
+    D_002913B0.SetAlphaSort(value, value2);
 }
 #endif
 
@@ -2578,19 +2578,19 @@ void cUnknown295E90::SetPixelTest(int value, int value2, float f)
 }
 #endif
 
-INCLUDE_ASM("ai/boarderrender", func_0011ED38__14cUnknown295E90i);
+INCLUDE_ASM("ai/boarderrender", SetDepthMask__14cUnknown295E90i);
 #ifdef SKIP_ASM
-void cUnknown295E90::func_0011ED38(int value)
+void cUnknown295E90::SetDepthMask(int value)
 {
-    D_002913B0.func_001C51E8(value, 1);
+    D_002913B0.SetDepthMask(value, 1);
 }
 #endif
 
-INCLUDE_ASM("ai/boarderrender", func_0011ED48__14cUnknown295E90i);
+INCLUDE_ASM("ai/boarderrender", SetBlendMode__14cUnknown295E90i);
 #ifdef SKIP_ASM
-void cUnknown295E90::func_0011ED48(int value)
+void cUnknown295E90::SetBlendMode(int value)
 {
-    D_002913B0.func_001C5148(value, 1);
+    D_002913B0.SetBlendMode(value, 1);
 }
 #endif
 
@@ -2610,20 +2610,20 @@ void cUnknown295E90::DrawMenuStrip(int numVertices, const tBxVertex* vertices, i
 }
 #endif
 
-INCLUDE_ASM("ai/boarderrender", func_0011ED78__14cUnknown295E90RC8t4VectorRC8t2VectorT2T2RC5tARGB);
+INCLUDE_ASM("ai/boarderrender", DrawSprite__14cUnknown295E90RC8t4VectorRC8t2VectorT2T2RC5tARGB);
 #ifdef SKIP_ASM
-void cUnknown295E90::func_0011ED78(const t4Vector& position, const t2Vector& size, const t2Vector& uv0,
+void cUnknown295E90::DrawSprite(const t4Vector& position, const t2Vector& size, const t2Vector& uv0,
                                      const t2Vector& uv1, const tARGB& colour)
 {
     D_002913B0.DrawSprite(position, size, uv0, uv1, colour);
 }
 #endif
 
-INCLUDE_ASM("ai/boarderrender", func_0011ED88__14cUnknown295E90RC16tParticleEmitter);
+INCLUDE_ASM("ai/boarderrender", RenderParticleEmitter__14cUnknown295E90RC16tParticleEmitter);
 #ifdef SKIP_ASM
-void cUnknown295E90::func_0011ED88(const tParticleEmitter& emitter)
+void cUnknown295E90::RenderParticleEmitter(const tParticleEmitter& emitter)
 {
-    D_002913B0.func_001E0468(emitter);
+    D_002913B0.RenderParticleEmitter(emitter);
 }
 #endif
 

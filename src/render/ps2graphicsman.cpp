@@ -1282,9 +1282,9 @@ void cUnknown2913B0::SetDefaultDrawState()
 }
 #endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001C5148__14cUnknown2913B0ii);
+INCLUDE_ASM("render/ps2graphicsman", SetBlendMode__14cUnknown2913B0ii);
 #ifdef SKIP_ASM
-void cUnknown2913B0::func_001C5148(int value, int context)
+void cUnknown2913B0::SetBlendMode(int value, int context)
 {
     switch (context) {
     case 1:
@@ -1303,9 +1303,9 @@ void cUnknown2913B0::func_001C5148(int value, int context)
 }
 #endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001C5198__14cUnknown2913B0ii);
+INCLUDE_ASM("render/ps2graphicsman", SetTextureClamp__14cUnknown2913B0ii);
 #ifdef SKIP_ASM
-void cUnknown2913B0::func_001C5198(int value, int context)
+void cUnknown2913B0::SetTextureClamp(int value, int context)
 {
     switch (context) {
     case 1:
@@ -1324,9 +1324,9 @@ void cUnknown2913B0::func_001C5198(int value, int context)
 }
 #endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001C51E8__14cUnknown2913B0ii);
+INCLUDE_ASM("render/ps2graphicsman", SetDepthMask__14cUnknown2913B0ii);
 #ifdef SKIP_ASM
-void cUnknown2913B0::func_001C51E8(int value, int context)
+void cUnknown2913B0::SetDepthMask(int value, int context)
 {
     switch (context) {
     case 1:
@@ -1381,9 +1381,9 @@ void cUnknown2913B0::SetDrawLayer(int layer)
 }
 #endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001C5310__14cUnknown2913B0ii);
+INCLUDE_ASM("render/ps2graphicsman", SetAlphaSort__14cUnknown2913B0ii);
 #ifdef SKIP_ASM
-void cUnknown2913B0::func_001C5310(int a, int b)
+void cUnknown2913B0::SetAlphaSort(int a, int b)
 {
     if (Unknown0C != a || Unknown10 != b) {
         Unknown0C = a;
@@ -1835,7 +1835,7 @@ INCLUDE_ASM("render/ps2graphicsman", func_001C6BF8__14cUnknown2913B0iPC9tBxVerte
 void cUnknown2913B0::func_001C6BF8(int count, const tBxVertex* vertices)
 {
     unsigned int program = reinterpret_cast<unsigned int>(D_5D8) >> 3;
-    D_002913B0.func_001CB238(5, 0);
+    D_002913B0.SetVu1Program(5, 0);
     if (!Unknown04) {
         D_00295E90.func_0011ECD8(
             reinterpret_cast<tDefaultTexture*>(D_002852F8.getGame()->Unknown7C)->Texture, 1);
@@ -2638,10 +2638,10 @@ void cUnknown2913B0::FillRect(const int* rect, const float* colour)
 }
 #endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001CB238__14cUnknown2913B0ii);
+INCLUDE_ASM("render/ps2graphicsman", SetVu1Program__14cUnknown2913B0ii);
 #ifdef SKIP_ASM
 // Sets how what follows is drawn; 8 and 9 take a second value (descriptive account).
-void cUnknown2913B0::func_001CB238(int value, int value2)
+void cUnknown2913B0::SetVu1Program(int value, int value2)
 {
     switch (value) {
     case 3:

@@ -82,9 +82,9 @@ cAIPath* cPathSys::getStartPath(int index)
 }
 #endif
 
-INCLUDE_ASM("path/pathsys", func_0019C4F0__8cPathSysRC6t4vectPP7cAIPathi);
+INCLUDE_ASM("path/pathsys", getNearestAIPaths__8cPathSysRC6t4vectPP7cAIPathi);
 #ifdef SKIP_ASM
-int cPathSys::func_0019C4F0(const t4vect& position, cAIPath** paths, int maxPaths)
+int cPathSys::getNearestAIPaths(const t4vect& position, cAIPath** paths, int maxPaths)
 {
     ASSERT(paths);
     if (NumAIPaths < maxPaths) {
@@ -120,9 +120,9 @@ int cPathSys::func_0019C4F0(const t4vect& position, cAIPath** paths, int maxPath
 }
 #endif
 
-INCLUDE_ASM("path/pathsys", func_0019C680__8cPathSysRC6t4vectPP10cEventPathi);
+INCLUDE_ASM("path/pathsys", getNearestTrackPaths__8cPathSysRC6t4vectPP10cEventPathi);
 #ifdef SKIP_ASM
-int cPathSys::func_0019C680(const t4vect& position, cEventPath** paths, int maxPaths)
+int cPathSys::getNearestTrackPaths(const t4vect& position, cEventPath** paths, int maxPaths)
 {
     ASSERT(paths);
     if (NumTrackPaths < maxPaths) {
@@ -179,10 +179,10 @@ cEventPath* cPathSys::findTrackPathAt(t4vect* position, float distance)
 }
 #endif
 
-INCLUDE_ASM("path/pathsys", func_0019C918__8cPathSysii);
+INCLUDE_ASM("path/pathsys", findTrackPathWithEvent__8cPathSysii);
 #ifdef SKIP_ASM
 // The loop never moves on from the first path: retail tests it NumTrackPaths times.
-cEventPath* cPathSys::func_0019C918(int type, int arg)
+cEventPath* cPathSys::findTrackPathWithEvent(int type, int arg)
 {
     cEventPath* path = TrackPaths;
     for (int i = 0; i < NumTrackPaths; i++) {

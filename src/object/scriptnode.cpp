@@ -269,11 +269,11 @@ void cScriptNode::makeNode(tScriptArgCommand* command)
             return;
         }
         if (node->isIdle()) {
-            if (Instance->m_pActiveNode->func_00186CB0(command->Args[0].Integer)) {
+            if (Instance->m_pActiveNode->isType(command->Args[0].Integer)) {
                 Instance->m_pActiveNode->wakeUp();
                 return;
             }
-        } else if (Instance->m_pActiveNode->func_00186CB0(command->Args[0].Integer)) {
+        } else if (Instance->m_pActiveNode->isType(command->Args[0].Integer)) {
             return;
         }
         delete Instance->m_pActiveNode;

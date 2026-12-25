@@ -41,14 +41,14 @@ void cSplineCursor::init(int index)
 {
     Index = index;
     Unknown10 = getSpline(&gCourseData.Resolver.RefMan, index)->Unknown24;
-    Length = func_00218D68();
-    Segment = func_00218898();
+    Length = calcLength();
+    Segment = getFirstSegment();
 }
 #endif
 
-INCLUDE_ASM("object/spline3d", func_00218898__13cSplineCursor);
+INCLUDE_ASM("object/spline3d", getFirstSegment__13cSplineCursor);
 #ifdef SKIP_ASM
-cSplineSegment* cSplineCursor::func_00218898()
+cSplineSegment* cSplineCursor::getFirstSegment()
 {
     cCourseRefMan* man = &gCourseData.Resolver.RefMan;
     tSplineRecord* spline = reinterpret_cast<tSplineRecord*>(getRailResource(man, Index));
@@ -57,10 +57,10 @@ cSplineSegment* cSplineCursor::func_00218898()
 }
 #endif
 
-INCLUDE_ASM("object/spline3d", func_002188D8__13cSplineCursorf);
+INCLUDE_ASM("object/spline3d", findSegmentForward__13cSplineCursorf);
 #ifdef SKIP_ASM
 // Goes forward to the segment that holds the distance, or to the last one.
-cSplineSegment* cSplineCursor::func_002188D8(float distance)
+cSplineSegment* cSplineCursor::findSegmentForward(float distance)
 {
     do {
         if (Segment->Start <= distance && distance < Segment->Start + Segment->Length) {
@@ -72,10 +72,10 @@ cSplineSegment* cSplineCursor::func_002188D8(float distance)
 }
 #endif
 
-INCLUDE_ASM("object/spline3d", func_00218968__13cSplineCursorf);
+INCLUDE_ASM("object/spline3d", findSegmentBackward__13cSplineCursorf);
 #ifdef SKIP_ASM
 // Goes back to the segment that holds the distance, or to the first one.
-cSplineSegment* cSplineCursor::func_00218968(float distance)
+cSplineSegment* cSplineCursor::findSegmentBackward(float distance)
 {
     do {
         if (Segment->Start <= distance && distance < Segment->Start + Segment->Length) {
@@ -96,38 +96,38 @@ void cSplineCursor::getPos(t4vect* position, t4vect* direction, float distance)
         distance -= Length;
     }
     if (distance < Segment->Start) {
-        Segment = func_00218968(distance);
+        Segment = findSegmentBackward(distance);
     } else if (Segment->Start + Segment->Length < distance) {
-        Segment = func_002188D8(distance);
+        Segment = findSegmentForward(distance);
     }
     Segment->getPos(distance, position, direction);
 }
 #endif
 
-INCLUDE_ASM("object/spline3d", func_00218AD0__13cSplineCursor);
+INCLUDE_ASM("object/spline3d", isVisible__13cSplineCursor);
 #ifdef SKIP_ASM
 // Is any of the path's box in view?
-int cSplineCursor::func_00218AD0()
+int cSplineCursor::isVisible()
 {
     cCourseRefMan* man = &gCourseData.Resolver.RefMan;
     tSplineRecord* spline = reinterpret_cast<tSplineRecord*>(getRailResource(man, Index));
     t4Vector min(spline->BoundMin, 1.0f);
     t4Vector max(spline->BoundMax, 1.0f);
-    return D_00295E90.func_001BE110(min, max) != 1;
+    return D_00295E90.ClipBoxToView(min, max) != 1;
 }
 #endif
 
-INCLUDE_ASM("object/spline3d", func_00218B58__13cSplineCursorPC14tUnknown1FA108);
+INCLUDE_ASM("object/spline3d", draw__13cSplineCursorPC14tUnknown1FA108);
 #ifdef SKIP_ASM
 // Draws each segment in view as a strip of ten points.
-void cSplineCursor::func_00218B58(const tUnknown1FA108* colour)
+void cSplineCursor::draw(const tUnknown1FA108* colour)
 {
-    cSplineSegment* segment = func_00218898();
+    cSplineSegment* segment = getFirstSegment();
     int numSegments = getSpline(&gCourseData.Resolver.RefMan, Index)->NumSegments;
     D_00295E90.func_0011ECD8(-1, 1);
-    D_00295E90.func_0011ED48(0);
+    D_00295E90.SetBlendMode(0);
     for (int i = 0; i < numSegments; i++) {
-        if (segment->func_00218F00()) {
+        if (segment->isVisible()) {
             t4Vector position;
             t4Vector direction;
             float step = segment->Length / 9.0f;
@@ -145,19 +145,19 @@ void cSplineCursor::func_00218B58(const tUnknown1FA108* colour)
                 vertices[j].A = static_cast<int>(colour->Unknown00 * 128.0f);
                 vertices[j].Position = position;
             }
-            D_00295E90.func_001A0390(10, vertices, 0);
+            D_00295E90.RenderLineStrip(10, vertices, 0);
         }
         segment = getSegment(&gCourseData.Resolver.RefMan, &segment->Unknown54);
     }
 }
 #endif
 
-INCLUDE_ASM("object/spline3d", func_00218D68__13cSplineCursor);
+INCLUDE_ASM("object/spline3d", calcLength__13cSplineCursor);
 #ifdef SKIP_ASM
 // The length of the whole path.
-float cSplineCursor::func_00218D68()
+float cSplineCursor::calcLength()
 {
-    cSplineSegment* segment = func_00218898();
+    cSplineSegment* segment = getFirstSegment();
     float length = 0.0f;
     int numSegments = getSpline(&gCourseData.Resolver.RefMan, Index)->NumSegments;
     for (int i = 0; i < numSegments; i++) {
@@ -191,18 +191,18 @@ void cSplineCursor::readFromReplayFrame(cBxReplayFrame* data)
     data->read(reinterpret_cast<char*>(&offset), sizeof(offset));
     Segment = reinterpret_cast<cSplineSegment*>(reinterpret_cast<int>(gCourseData.Resolver.RefMan.Header) + offset);
     Unknown10 = getSpline(&gCourseData.Resolver.RefMan, Index)->Unknown24;
-    Length = func_00218D68();
+    Length = calcLength();
 }
 #endif
 
-INCLUDE_ASM("object/spline3d", func_00218F00__C14cSplineSegment);
+INCLUDE_ASM("object/spline3d", isVisible__C14cSplineSegment);
 #ifdef SKIP_ASM
 // Is any of the segment's box in view?
-int cSplineSegment::func_00218F00() const
+int cSplineSegment::isVisible() const
 {
     t4Vector min(BoundMin, 1.0f);
     t4Vector max(BoundMax, 1.0f);
-    return D_00295E90.func_001BE110(min, max) != 1;
+    return D_00295E90.ClipBoxToView(min, max) != 1;
 }
 #endif
 
@@ -223,7 +223,7 @@ INCLUDE_ASM("object/spline3d", func_00218FA0__14cUnknown295E90i);
 #ifdef SKIP_ASM
 void cUnknown295E90::func_00218FA0(int value)
 {
-    D_002913B0.func_001C5148(value, 1);
+    D_002913B0.SetBlendMode(value, 1);
 }
 #endif
 

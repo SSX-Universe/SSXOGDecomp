@@ -34,16 +34,16 @@ public:
     int GetCurrentBeat(); // the current beat number
     void FadeOut(float seconds);
     // Unnamed members, each a call into the music player on the stream's handle.
-    void func_00206248(); // stops the stream's pitch (pause)
-    void func_00206270(); // restores it (resume)
-    void func_00206298(int value);
-    void func_002062A8(int value);
+    void Pause(); // stops the stream's pitch (pause)
+    void Resume(); // restores it (resume)
+    void sendEvent(int value);
+    void sendUrgentEvent(int value);
     void SetControl(int value);
     void SetLatency(int value);
     void updateVolume(); // applies the volume, unless the song is fading out
     int IsLoopBankBusy(cBankManager* banks);
-    int func_002064D8(); // the first word of the player's status
-    int func_00206478(); // a random phrase's offset in beats
+    int getPlayingNode(); // the first word of the player's status
+    int pickPhraseOffset(); // a random phrase's offset in beats
     void ApplyDelay(cMusicSys* sys); // copies the song's delay settings into the system's play options
 
     /* 0x000 */ int mHandle;
@@ -78,23 +78,23 @@ class cMusicSys : public cStreamSys {
 public:
     cMusicSys(int MaxBanks, int numStreams);
     ~cMusicSys();
-    void func_00206A00(const char* section); // marks the songs the section of musicmap.inf lists as played
+    void SetSectionSongs(const char* section); // marks the songs the section of musicmap.inf lists as played
     void MUSIC_Play(const char* name, int bank, float* volControl); // plays a song by name (SSX 3's name)
     void MUSIC_Start(const char* name, int bank); // (SSX 3's name)
     // Unnamed members that forward to the current song.
     void MUSIC_Pause();
     void MUSIC_Resume();
     void MUSIC_Stop();
-    void func_00207088(int value);
-    void func_002070B0(int value);
+    void MUSIC_Event(int value);
+    void sendUrgentEvent(int value);
     void SetControl(int value);
     void SetLatency(int value);
     void MUSIC_SetVolume(signed char volume);
     void MUSIC_FadeOut(float seconds);
     int getNumActiveSongs(); // how many songs the mask allows
     void MUSIC_SelectSong(int count); // goes to the first allowed song and count songs on
-    void func_00207218(); // the previous allowed song
-    void func_00207268(); // the next allowed song
+    void MUSIC_PrevSong(); // the previous allowed song
+    void MUSIC_NextSong(); // the next allowed song
     void updateVolume();
     void MUSIC_LoadLoopBank();
     void MUSIC_StartBeatMonitor();
@@ -106,7 +106,7 @@ public:
     int MUSIC_BeatMonitorCallback(cMonitorInstance* instance);
     int MUSIC_LoopBankFreeCallback(cMonitorInstance* instance);
     virtual int MusicBeatCallback(cMonitorInstance* cue) = 0;
-    void func_002076C8(); // applies the current song's delay settings (unnamed)
+    void applySongDelay(); // applies the current song's delay settings (unnamed)
     // SSX 3's names.
     int MUSIC_GetCurrentSongNum();
     char* MUSIC_SongName();

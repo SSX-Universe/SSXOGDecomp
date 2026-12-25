@@ -63,7 +63,7 @@ float tweenFloat(float a, float b);
 float fSin(float angle);
 float fCos(float angle);
 extern "C" float fabsf(float value);
-unsigned short* func_0019A998(int id);
+unsigned short* getUnquotedString(int id);
 struct tUnknown283E00 {
     float X, Y, Z;
 };
@@ -733,7 +733,7 @@ int cFE3DTrackSelectScreen::func_0016DC60()
         func_001786E8();
         if (buttons & 0x880) {
             gpBXAudio->PlayFrontEndSelect();
-            gpBXAudio->func_00209730(0);
+            gpBXAudio->ClearAndPurge(0);
             switch (gGameData.Roster.Mode) {
             case 2:
             case 4:
@@ -801,7 +801,7 @@ int cFE3DTrackSelectScreen::func_0016DC60()
         func_001786E8();
         if (buttons & 0x880) {
             gpBXAudio->PlayFrontEndSelect();
-            gpBXAudio->func_00209730(0);
+            gpBXAudio->ClearAndPurge(0);
             tRaceRoster* roster = gGameData.getRoster();
             func_001EF940(reinterpret_cast<int>(gpBXAudio), roster->Unknown28C + 1);
             UnknownB58 = gTrackSelectMode;
@@ -969,15 +969,15 @@ void cFE3DTrackSelectScreen::func_0016CF98(int arg)
         if (getCursorId(0) == kTrackSelectCourses[i].Id) {
             if (!gGameData.isCourseOpen(kTrackSelectCourses[i].Course)) {
                 cUnknown19AA08 box;
-                box.func_0019AE30();
-                box.func_0019AF18(reinterpret_cast<cFont*>(reinterpret_cast<char*>(UnknownB50) + 0x400));
-                box.func_0019AF40(-95.0f, -50.0f, 90.0f, 76.0f);
-                box.func_0019B0B8(1.25f, 1.25f);
+                box.init();
+                box.setFont(reinterpret_cast<cFont*>(reinterpret_cast<char*>(UnknownB50) + 0x400));
+                box.setRect(-95.0f, -50.0f, 90.0f, 76.0f);
+                box.setScale(1.25f, 1.25f);
                 box.Unknown1420 = 1;
                 box.Unknown1424 = 0;
-                box.func_0019AF58(getUnquotedText(0x1E2));
-                box.func_0019B0E0();
-                box.func_0019AC28();
+                box.addText(getUnquotedText(0x1E2));
+                box.wrapText();
+                box.drawCentred();
             }
             break;
         }
@@ -1691,7 +1691,7 @@ void cFE3DBoardObject::func_00168BD8()
     D_00295E90.Unknown3D0--;
     D_00295E90.Unknown3D4--;
     D_002913B0.setView(*D_00295E90.Unknown3D4);
-    D_002913B0.func_001CB238(0, 0);
+    D_002913B0.SetVu1Program(0, 0);
     func_00131838(&D_00295E90);
 }
 #endif
@@ -1806,7 +1806,7 @@ void cFE3DRiderScreen::func_0016CF98(int arg)
         UnknownB54.draw(reinterpret_cast<cFont*>(arg), 0x2D, -0x3A, 0.8f);
         float x = UnknownB8C * 8.8f + -17.0f;
         D_00295E90.SetDrawLayer(0xC);
-        D_00295E90.func_0011ED48(3);
+        D_00295E90.SetBlendMode(3);
         D_00295E90.func_0011ECD8(-1, 1);
         tARGB colour;
         colour.A = 1.0f;
@@ -1814,7 +1814,7 @@ void cFE3DRiderScreen::func_0016CF98(int arg)
         colour.G = 1.0f;
         colour.B = 1.0f;
         gShapeRenderer.setColour(colour);
-        gShapeRenderer.func_001A0230(x - 3.5f, -83.0f, x, -79.0f, x + 3.5f, -83.0f);
+        gShapeRenderer.drawTriangle(x - 3.5f, -83.0f, x, -79.0f, x + 3.5f, -83.0f);
     }
 }
 #endif
@@ -1901,16 +1901,16 @@ void cFE3DRiderScreen::drawRider(int model, int shadow, int board)
     if (!shadow) {
         if (locked) {
             ambient = 0.0f;
-            D_00295E90.func_0011ED48(1);
+            D_00295E90.SetBlendMode(1);
             D_00295E90.SetDrawLayer(0xC);
         } else {
             ambient = 1.0f;
-            D_00295E90.func_0011ED48(0);
+            D_00295E90.SetBlendMode(0);
             D_00295E90.SetDrawLayer(0xD);
         }
     } else {
         ambient = 0.3f;
-        D_00295E90.func_0011ED48(3);
+        D_00295E90.SetBlendMode(3);
         D_00295E90.SetDrawLayer(0xD);
     }
     float level = brightness * 0.4f;
@@ -1925,13 +1925,13 @@ void cFE3DRiderScreen::drawRider(int model, int shadow, int board)
     setLightMats(&lights, &ambientColour, &direction0, &colour0, &direction1, &colour1, &direction2, &colour2);
     D_002913B0.LightMats = *reinterpret_cast<const tDrawLightMats*>(&lights);
     D_00295E90.SetPixelTest(1, 0, 0.08f);
-    D_00295E90.func_0011ED38(0);
+    D_00295E90.SetDepthMask(0);
     tUnknown1EE3E8* mesh = reinterpret_cast<tUnknown1EE3E8*>(reinterpret_cast<char*>(model) + 0x6CC);
     mesh->func_001EED60(board);
     if (!board) {
         mesh->func_001EEE30();
     }
-    D_00295E90.func_0011ED38(1);
+    D_00295E90.SetDepthMask(1);
     D_00295E90.SetPixelTest(2, 0, 0.08f);
     D_00295E90.SetDrawLayer(layer);
     clearLightMats(&lights);
@@ -2549,11 +2549,11 @@ void cFE3DCharCustScreen::drawWrappedText(const char* text, int right, int until
                                         float height)
 {
     cUnknown19AA08 box;
-    box.func_0019AE30();
-    box.func_0019AF18(reinterpret_cast<cFont*>(reinterpret_cast<char*>(UnknownB3C) + 0x434));
-    box.func_0019AF40(x, y, width, height);
-    box.func_0019B0B8(1.5f, 1.0f);
-    box.func_0019B000(text);
+    box.init();
+    box.setFont(reinterpret_cast<cFont*>(reinterpret_cast<char*>(UnknownB3C) + 0x434));
+    box.setRect(x, y, width, height);
+    box.setScale(1.5f, 1.0f);
+    box.addText(text);
     if (right) {
         box.Unknown1420 = 0;
         box.Unknown1424 = 1;
@@ -2564,7 +2564,7 @@ void cFE3DCharCustScreen::drawWrappedText(const char* text, int right, int until
         float pulse = fCos((D_002852F8.Unknown6DC % 180) / 60.0f * 3.14159274f);
         box.Unknown1430 = tARGB(fabsf(pulse) * 0.4f + 0.6f, 1.0f, 1.0f, 1.0f);
     }
-    box.func_0019AA58();
+    box.draw();
 }
 #endif
 
@@ -2606,9 +2606,9 @@ void cFE3DCharCustScreen::func_0016CF98(int arg)
         D_00295E90.SetDrawLayer(0xC);
         UnknownBD4.draw(reinterpret_cast<cFont*>(arg), -0x2D, 0x76, 0.8f);
         if (UnknownBD0 == 2) {
-            const unsigned short* a = func_0019A998(0x177);
-            const unsigned short* b = func_0019A998(0x77);
-            const unsigned short* c = func_0019A998(0x78);
+            const unsigned short* a = getUnquotedString(0x177);
+            const unsigned short* b = getUnquotedString(0x77);
+            const unsigned short* c = getUnquotedString(0x78);
             openMessageBox(reinterpret_cast<cFont*>(arg), a, b, c, 1);
         }
         if (UnknownBD0 == 4) {
@@ -2743,7 +2743,7 @@ INCLUDE_ASM("_Unknown/tu_00177900", func_0017E7D8__FP14cUnknown295E90i);
 #ifdef SKIP_ASM
 void func_0017E7D8(cUnknown295E90* graphics, int value)
 {
-    D_002913B0.func_001C51E8(value, 1);
+    D_002913B0.SetDepthMask(value, 1);
 }
 #endif
 
@@ -2751,7 +2751,7 @@ INCLUDE_ASM("_Unknown/tu_00177900", func_0017E7E8__FP14cUnknown295E90i);
 #ifdef SKIP_ASM
 void func_0017E7E8(cUnknown295E90* graphics, int value)
 {
-    D_002913B0.func_001C5148(value, 1);
+    D_002913B0.SetBlendMode(value, 1);
 }
 #endif
 

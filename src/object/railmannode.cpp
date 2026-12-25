@@ -31,7 +31,7 @@
 extern int D_0032DE88; // the current track number
 extern int D_0031D498[];
 int bxStringHash(char* name);
-void func_001E8420(cCourseData* table, tInstanceRecord* inst, const t4Matrix* transform, tLightMats* lights); // draws it
+void drawRecordInstance(cCourseData* table, tInstanceRecord* inst, const t4Matrix* transform, tLightMats* lights); // draws it
 // The course's light at a point: an ambient colour, three colours and three directions.
 void func_0021D410(cCourseData* table, const t4vect* position, tBoarderRenderVector* ambient,
                    tBoarderRenderVector* colours, tBoarderRenderVector* directions);
@@ -387,7 +387,7 @@ INCLUDE_ASM("object/railmannode", render__11cRollerNode);
 void cRollerNode::render()
 {
     if (Instance->m_iFlags & 4) {
-        if (D_00295E90.func_001BE110(Unknown2A0.MinPoint, Unknown2A0.MaxPoint) == 1) {
+        if (D_00295E90.ClipBoxToView(Unknown2A0.MinPoint, Unknown2A0.MaxPoint) == 1) {
             return;
         }
         tLightMats lights;
@@ -403,7 +403,7 @@ void cRollerNode::render()
                       &colours[2]);
         turnLightMats(&lights, &matrix);
         // This game passes the instance from its model on (0xC0).
-        func_001E8420(&gCourseData, reinterpret_cast<tInstanceRecord*>(&Instance->m_iModel), &matrix, &lights);
+        drawRecordInstance(&gCourseData, reinterpret_cast<tInstanceRecord*>(&Instance->m_iModel), &matrix, &lights);
     }
 }
 #endif
@@ -1257,7 +1257,7 @@ void cUVScrollNode::render()
     cUnknown295E90* graphics = &D_00295E90;
     t4Vector min(inst->m_fvMin, 1.0f);
     t4Vector max(inst->m_fvMax, 1.0f);
-    if (graphics->func_001BE110(min, max) == 1) {
+    if (graphics->ClipBoxToView(min, max) == 1) {
         tUVScrollMesh* mesh = model->Meshes[0];
         for (int i = 0; i < model->NumMeshes; i++) {
             tUVScrollPacketWord* word = mesh->Unknown34;
@@ -1267,11 +1267,11 @@ void cUVScrollNode::render()
                           | (static_cast<long>(EA::Math::floatToInt(offsets[i].Vector.Y * 4096.0f)) << 32);
         }
     } else {
-        D_002913B0.func_001CB238(5, 0);
+        D_002913B0.SetVu1Program(5, 0);
         tWorldMaterial* materials = getWorldMaterials();
         ASSERT((reinterpret_cast<int>(Instance) & 0xF) == 0);
-        graphics->func_001BE6D8(model, materials, Instance, &Instance->LightMats, 0, offsets);
-        D_002913B0.func_001CB238(0, 0);
+        graphics->RenderModel(model, materials, Instance, &Instance->LightMats, 0, offsets);
+        D_002913B0.SetVu1Program(0, 0);
     }
 }
 #endif
@@ -1284,7 +1284,7 @@ void cUVScrollNode::renderMeshes(int* meshes, int count)
     {
         t4Vector min(Instance->m_fvMin, 1.0f);
         t4Vector max(Instance->m_fvMax, 1.0f);
-        if (D_00295E90.func_001BE110(min, max) == 1) {
+        if (D_00295E90.ClipBoxToView(min, max) == 1) {
             return;
         }
     }
@@ -1300,13 +1300,13 @@ void cUVScrollNode::renderMeshes(int* meshes, int count)
             offsets[i] = zero;
         }
     }
-    D_002913B0.func_001CB238(5, 0);
+    D_002913B0.SetVu1Program(5, 0);
     cUnknown295E90* graphics = &D_00295E90;
     tUVScrollModel* model = getWorldModel(Instance);
     tWorldMaterial* materials = getWorldMaterials();
     ASSERT((reinterpret_cast<int>(Instance) & 0xF) == 0);
-    graphics->func_001BE6D8(model, materials, Instance, &Instance->LightMats, 0, offsets);
-    D_002913B0.func_001CB238(0, 0);
+    graphics->RenderModel(model, materials, Instance, &Instance->LightMats, 0, offsets);
+    D_002913B0.SetVu1Program(0, 0);
 }
 #endif
 
@@ -1480,7 +1480,7 @@ void cTexFlip::render()
     {
         t4Vector min(Instance->m_fvMin, 1.0f);
         t4Vector max(Instance->m_fvMax, 1.0f);
-        if (D_00295E90.func_001BE110(min, max) == 1) {
+        if (D_00295E90.ClipBoxToView(min, max) == 1) {
             return;
         }
     }
@@ -1495,13 +1495,13 @@ INCLUDE_ASM("object/railmannode", drawModel__8cTexFlip);
 #ifdef SKIP_ASM
 void cTexFlip::drawModel()
 {
-    D_002913B0.func_001CB238(5, 0);
+    D_002913B0.SetVu1Program(5, 0);
     cUnknown295E90* graphics = &D_00295E90;
     tUVScrollModel* model = getWorldModel(Instance);
     tWorldMaterial* materials = getWorldMaterials();
     ASSERT((reinterpret_cast<int>(Instance) & 0xF) == 0);
-    graphics->func_001BE6D8(model, materials, Instance, &Instance->LightMats, 0, 0);
-    D_002913B0.func_001CB238(0, 0);
+    graphics->RenderModel(model, materials, Instance, &Instance->LightMats, 0, 0);
+    D_002913B0.SetVu1Program(0, 0);
 }
 #endif
 
@@ -1875,7 +1875,7 @@ void cFenceNode::render()
     {
         t4Vector min(Instance->m_fvMin, 1.0f);
         t4Vector max(Instance->m_fvMax, 1.0f);
-        if (D_00295E90.func_001BE110(min, max) == 1) {
+        if (D_00295E90.ClipBoxToView(min, max) == 1) {
             return;
         }
     }
@@ -2046,7 +2046,7 @@ void cFlagNode::render()
     {
         t4Vector min(Instance->m_fvMin, 1.0f);
         t4Vector max(Instance->m_fvMax, 1.0f);
-        if (D_00295E90.func_001BE110(min, max) == 1) {
+        if (D_00295E90.ClipBoxToView(min, max) == 1) {
             return;
         }
     }
@@ -2612,7 +2612,7 @@ void cCrowdBoxNode::render()
     {
         t4Vector min(Instance->m_fvMin, 1.0f);
         t4Vector max(Instance->m_fvMax, 1.0f);
-        if (D_00295E90.func_001BE110(min, max) == 1) {
+        if (D_00295E90.ClipBoxToView(min, max) == 1) {
             return;
         }
     }
@@ -2657,7 +2657,7 @@ INCLUDE_ASM("object/railmannode", renderSingleRow__13cCrowdBoxNodeP9tCrowdRow);
 // Draws a row of four models, each with two meshes.
 void cCrowdBoxNode::renderSingleRow(tCrowdRow* row)
 {
-    D_002913B0.func_001CB238(5, 0);
+    D_002913B0.SetVu1Program(5, 0);
     tCrowdBlock* block = row->Blocks;
     for (int i = 0; i < 4; i++, block++) {
         setCrowdPosition(Transforms[0], block->Position);
@@ -2676,10 +2676,10 @@ void cCrowdBoxNode::renderSingleRow(tCrowdRow* row)
         flip = getTexFlip(&gCourseData.Resolver.RefMan, material->TexFlip);
         ASSERT(block->Texture[1] < flip->NumTextures);
         material->Texture = flip->Textures[block->Texture[1]];
-        D_00295E90.func_001BE6D8(model, getWorldMaterials(), reinterpret_cast<const tInstanceRecord*>(&Transforms[0]),
+        D_00295E90.RenderModel(model, getWorldMaterials(), reinterpret_cast<const tInstanceRecord*>(&Transforms[0]),
                                  reinterpret_cast<const t4Matrix*>(&Transforms[1]), 0, 0);
     }
-    D_002913B0.func_001CB238(0, 0);
+    D_002913B0.SetVu1Program(0, 0);
 }
 #endif
 
@@ -2688,7 +2688,7 @@ INCLUDE_ASM("object/railmannode", renderDoubleRow__13cCrowdBoxNodeP9tCrowdRow);
 // Draws a row of two models, each with four meshes: two for each block it covers.
 void cCrowdBoxNode::renderDoubleRow(tCrowdRow* row)
 {
-    D_002913B0.func_001CB238(5, 0);
+    D_002913B0.SetVu1Program(5, 0);
     tCrowdBlock* block = row->Blocks;
     for (int i = 0; i < 4; i += 2, block++) {
         setCrowdPosition(Transforms[0], block->Position);
@@ -2718,10 +2718,10 @@ void cCrowdBoxNode::renderDoubleRow(tCrowdRow* row)
         flip = getTexFlip(&gCourseData.Resolver.RefMan, material->TexFlip);
         ASSERT(block->Texture[1] < flip->NumTextures);
         material->Texture = flip->Textures[block->Texture[1]];
-        D_00295E90.func_001BE6D8(model, getWorldMaterials(), reinterpret_cast<const tInstanceRecord*>(&Transforms[0]),
+        D_00295E90.RenderModel(model, getWorldMaterials(), reinterpret_cast<const tInstanceRecord*>(&Transforms[0]),
                                  reinterpret_cast<const t4Matrix*>(&Transforms[1]), 0, 0);
     }
-    D_002913B0.func_001CB238(0, 0);
+    D_002913B0.SetVu1Program(0, 0);
 }
 #endif
 
@@ -2730,7 +2730,7 @@ INCLUDE_ASM("object/railmannode", renderQuadRow__13cCrowdBoxNodeP9tCrowdRow);
 // Draws a row that is one model of eight meshes.
 void cCrowdBoxNode::renderQuadRow(tCrowdRow* row)
 {
-    D_002913B0.func_001CB238(5, 0);
+    D_002913B0.SetVu1Program(5, 0);
     tCrowdBlock* block = row->Blocks;
     for (int i = 0; i < 4; i += 4, block++) {
         setCrowdPosition(Transforms[0], block->Position);
@@ -2782,10 +2782,10 @@ void cCrowdBoxNode::renderQuadRow(tCrowdRow* row)
         flip = getTexFlip(&gCourseData.Resolver.RefMan, material->TexFlip);
         ASSERT(block->Texture[1] < flip->NumTextures);
         material->Texture = flip->Textures[block->Texture[1]];
-        D_00295E90.func_001BE6D8(model, getWorldMaterials(), reinterpret_cast<const tInstanceRecord*>(&Transforms[0]),
+        D_00295E90.RenderModel(model, getWorldMaterials(), reinterpret_cast<const tInstanceRecord*>(&Transforms[0]),
                                  reinterpret_cast<const t4Matrix*>(&Transforms[1]), 0, 0);
     }
-    D_002913B0.func_001CB238(0, 0);
+    D_002913B0.SetVu1Program(0, 0);
 }
 #endif
 
@@ -3060,7 +3060,7 @@ void cMeshAnimNode::render()
     if (!WasInView) {
         t4Vector min(Instance->m_fvMin, 1.0f);
         t4Vector max(Instance->m_fvMax, 1.0f);
-        if (D_00295E90.func_001BE110(min, max) == 1) {
+        if (D_00295E90.ClipBoxToView(min, max) == 1) {
             return;
         }
     }
@@ -3095,13 +3095,13 @@ void cMeshAnimNode::render()
         setLightMats(&lights, &ambient, &directions[0], &colours[0], &directions[1], &colours[1], &directions[2],
                       &colours[2]);
         turnLightMats(&lights, &inst->m_fmTransform);
-        D_002913B0.func_001CB238(5, 0);
+        D_002913B0.SetVu1Program(5, 0);
         unsigned int flags = model->Flags;
         model->Flags = flags & 0xFFFFFFFE;
         position = getMatrixPosition(inst->m_fmTransform);
-        D_00295E90.func_001BED58(model, getWorldMaterials(), &position, &lights, meshRotations, offsets);
+        D_00295E90.RenderModel(model, getWorldMaterials(), &position, &lights, meshRotations, offsets);
         model->Flags = flags;
-        D_002913B0.func_001CB238(0, 0);
+        D_002913B0.SetVu1Program(0, 0);
     }
 }
 #endif
@@ -3257,7 +3257,7 @@ INCLUDE_ASM("object/railmannode", render__12cEmitterNode);
 #ifdef SKIP_ASM
 void cEmitterNode::render()
 {
-    Effect.func_001E0298();
+    Effect.render();
 }
 #endif
 
@@ -3334,7 +3334,7 @@ INCLUDE_ASM("object/railmannode", render__13cParticleNode);
 #ifdef SKIP_ASM
 void cParticleNode::render()
 {
-    Effect.func_001E0298();
+    Effect.render();
 }
 #endif
 

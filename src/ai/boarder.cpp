@@ -1056,7 +1056,7 @@ void cBoarder::checkTrackPathSwitch(int leave)
     float distance;
     float best = 1e37f;
     cEventPath* found = TrackPath;
-    int count = gPaths.func_0019C680(position, paths, 3);
+    int count = gPaths.getNearestTrackPaths(position, paths, 3);
     for (int i = 0; i < count; i++) {
         if (leave && paths[i] == TrackPath) {
             continue;
@@ -1116,7 +1116,7 @@ void cBoarder::checkAIPathSwitch(int leave)
             wanted = 50;
         }
     }
-    int count = gPaths.func_0019C4F0(position, paths, 6);
+    int count = gPaths.getNearestAIPaths(position, paths, 6);
     for (int i = 0; i < count; i++) {
         if (paths[i] == AIPath && leave) {
             continue;
@@ -1450,7 +1450,7 @@ void cBoarder::putAtDistance(float first, float second, int third)
     TrackPath = gPaths.findTrackPathAt(&position, first);
     float best = 1e37f;
     cAIPath* paths[6];
-    int count = gPaths.func_0019C4F0(position, paths, 6);
+    int count = gPaths.getNearestAIPaths(position, paths, 6);
     t4Vector nearest;
     float distance;
     for (int i = 0; i < count; i++) {
@@ -1571,31 +1571,31 @@ void cBoarder::flagEventPathEvent(tPathEventNode* event)
         if (D_002852F8.getGame()->isFocusRider(AIIndex)) {
             switch (event->Type) {
             case 1:
-                gpBXAudio->func_00207088(0);
+                gpBXAudio->MUSIC_Event(0);
                 break;
             case 2:
-                gpBXAudio->func_00207088(1);
+                gpBXAudio->MUSIC_Event(1);
                 break;
             case 3:
-                gpBXAudio->func_00207088(2);
+                gpBXAudio->MUSIC_Event(2);
                 break;
             case 4:
-                gpBXAudio->func_00207088(3);
+                gpBXAudio->MUSIC_Event(3);
                 break;
             case 5:
-                gpBXAudio->func_00207088(4);
+                gpBXAudio->MUSIC_Event(4);
                 break;
             case 6:
-                gpBXAudio->func_00207088(5);
+                gpBXAudio->MUSIC_Event(5);
                 break;
             case 7:
-                gpBXAudio->func_00207088(6);
+                gpBXAudio->MUSIC_Event(6);
                 break;
             case 8:
-                gpBXAudio->func_00207088(7);
+                gpBXAudio->MUSIC_Event(7);
                 break;
             case 9:
-                gpBXAudio->func_00207088(8);
+                gpBXAudio->MUSIC_Event(8);
                 break;
             }
             switch (event->Type) {
@@ -2929,7 +2929,7 @@ void cBoarder::func_0011EA70(cBoarder* other)
             Slots[index].Unknown13 = Slots[index].Unknown12;
         }
         if (Slots[index].Unknown13 == Slots[index].Unknown12) {
-            func_0011ECF8(other);
+            SetTextureClamp(other);
         }
     }
 }
@@ -2951,7 +2951,7 @@ void cBoarder::func_0011EAF8(cBoarder* other)
                 Slots[index].Unknown13 = Slots[index].Unknown12;
             }
             if (Slots[index].Unknown13 == Slots[index].Unknown12) {
-                func_0011ECF8(other);
+                SetTextureClamp(other);
             }
         }
     } else if (Unknown464->Unknown65 >= 0) {
@@ -2979,7 +2979,7 @@ void cBoarder::func_0011EBF8(cBoarder* other)
                 Slots[index].Unknown13 = Slots[index].Unknown12;
             }
             if (Slots[index].Unknown13 == Slots[index].Unknown12) {
-                func_0011ECF8(other);
+                SetTextureClamp(other);
             }
         }
     } else if (Unknown464->Unknown65 >= 0) {
@@ -2993,9 +2993,9 @@ void cBoarder::func_0011EBF8(cBoarder* other)
 #endif
 
 #if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// SSX Tricky's func_0011ECF8__8cBoarderP8cBoarder (ai/boarder): no function of this game is paired with it
+// SSX Tricky's SetTextureClamp__8cBoarderP8cBoarder (ai/boarder): no function of this game is paired with it
 #ifdef SKIP_ASM
-void cBoarder::func_0011ECF8(cBoarder* other)
+void cBoarder::SetTextureClamp(cBoarder* other)
 {
     if (Unknown118 == 0) {
         Unknown118 = 1;

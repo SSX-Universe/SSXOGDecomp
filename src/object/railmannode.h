@@ -110,7 +110,7 @@ public:
     void init(const t4Matrix& transform, const tParticleData* data); // sets the effect up
     void setTime(float value);
     void update();
-    void func_001E0298();
+    void render();
     void writeToReplayFrame(cBxReplayFrame* data);
     void readFromReplayFrame(cBxReplayFrame* data);
 
@@ -854,7 +854,7 @@ struct tCrowdRow {
     /* 0x90 */ tMakeCrowdBoxData** Kinds;
 };
 
-// The three matrices a world instance starts with, as func_001BE6D8 reads them (descriptive name). They are copied
+// The three matrices a world instance starts with, as RenderModel reads them (descriptive name). They are copied
 // eight bytes at a time, so they are not t4Matrix, which copies by quadwords. Size 0x40.
 struct __attribute__((aligned(16))) tCrowdMatrix {
     /* 0x00 */ float M[4][4];

@@ -56,13 +56,13 @@ struct tCourseModel {
 };
 struct tMdrModelFile;
 struct tMdrMeshData;
-tMdrMeshData* func_0021A900(tMdrModelFile* file, int index);
+tMdrMeshData* getMeshData(tMdrModelFile* file, int index);
 
 class cAnimObjectNode {
 public:
-    t4Matrix* func_0019E140(int index);
+    t4Matrix* getFrameMatrix(int index);
 };
-cAnimObjectNode& func_00186198(cControllerNode& node);
+cAnimObjectNode& asAnimObject(cControllerNode& node);
 
 // A node that gives its own transform: the controller node's last slot but one (its vtable has the slot as
 // getBounds, which here takes the matrix).
@@ -286,15 +286,15 @@ float instanceIntersect(cCourseData* table, cWorldIntersectType* test, tIntersec
                 if (node && ((*reinterpret_cast<int*>(reinterpret_cast<char*>(node) + 0x14) >> 8) & 1)) {
                     if (node->hasBounds()) {
                         static_cast<cNodeTransform*>(static_cast<void*>(inst->m_pActiveNode))->getTransform(inverse);
-                        t4Matrix* anim = func_00186198(*inst->m_pActiveNode).func_0019E140(frame++);
+                        t4Matrix* anim = asAnimObject(*inst->m_pActiveNode).getFrameMatrix(frame++);
                         setWorld(world, *anim * inverse);
                     } else {
-                        t4Matrix* anim = func_00186198(*inst->m_pActiveNode).func_0019E140(frame++);
+                        t4Matrix* anim = asAnimObject(*inst->m_pActiveNode).getFrameMatrix(frame++);
                         setWorld(world, *anim * *root);
                     }
                 } else {
                     t4Matrix* anim = reinterpret_cast<t4Matrix*>(
-                        func_0021A900(reinterpret_cast<tMdrModelFile*>(model), frame++));
+                        getMeshData(reinterpret_cast<tMdrModelFile*>(model), frame++));
                     ASSERT((reinterpret_cast<unsigned int>(anim) & 0xF) == 0);
                     setWorld(world, *anim * *root);
                 }
@@ -384,34 +384,34 @@ bool cCourseData::func_0021F730(int index)
 }
 #endif
 
-INCLUDE_ASM("intersect/intersect", func_0021F750__15cAIFwdDiffCache);
+INCLUDE_ASM("intersect/intersect", takeDiff__15cAIFwdDiffCache);
 #ifdef SKIP_ASM
 // The accessors of the two cache classes (Tricky has them in intersect/aifwddiff).
-tAIFwdDiff* cAIFwdDiffCache::func_0021F750()
+tAIFwdDiff* cAIFwdDiffCache::takeDiff()
 {
     return reinterpret_cast<tAIFwdDiff*>(takeSlot());
 }
 #endif
 
-INCLUDE_ASM("intersect/intersect", func_0021F770__15cAIFwdDiffCache);
+INCLUDE_ASM("intersect/intersect", getDiffs__15cAIFwdDiffCache);
 #ifdef SKIP_ASM
-tAIFwdDiff* cAIFwdDiffCache::func_0021F770()
+tAIFwdDiff* cAIFwdDiffCache::getDiffs()
 {
     return reinterpret_cast<tAIFwdDiff*>(Data);
 }
 #endif
 
-INCLUDE_ASM("intersect/intersect", func_0021F778__8cBxCache);
+INCLUDE_ASM("intersect/intersect", getNumSlots__8cBxCache);
 #ifdef SKIP_ASM
-int cBxCache::func_0021F778()
+int cBxCache::getNumSlots()
 {
     return NumSlots;
 }
 #endif
 
-INCLUDE_ASM("intersect/intersect", func_0021F780__8cBxCache);
+INCLUDE_ASM("intersect/intersect", getData__8cBxCache);
 #ifdef SKIP_ASM
-char* cBxCache::func_0021F780()
+char* cBxCache::getData()
 {
     return Data;
 }

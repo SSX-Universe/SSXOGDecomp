@@ -107,6 +107,6 @@ void func_0021D410(cCourseData* object, const t4vect* position, struct tBoarderR
                    struct tBoarderRenderVector* colours, struct tBoarderRenderVector* directions);
 
 // Draws an instance with a transform and lights of the caller's.
-void func_001E8420(cCourseData* data, tInstanceRecord* instance, const t4Matrix* transform, tLightMats* lights);
+void drawRecordInstance(cCourseData* data, tInstanceRecord* instance, const t4Matrix* transform, tLightMats* lights);
 
 #endif /* OBJECT_OBJUNKNOWN346488_H */

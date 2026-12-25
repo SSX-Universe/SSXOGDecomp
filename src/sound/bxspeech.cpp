@@ -172,7 +172,7 @@ void cBXAudio::SayFrontEndLine(int value, int channel)
     int mask = 1 << channel;
     int language = getSpeechLanguageId();
     func_001EF838(&value, &mask, &language);
-    func_002094C8();
+    SPEECH_Update();
 }
 #endif
 
@@ -1841,7 +1841,7 @@ void cBXAudio::SayResultsScreen()
             func_001F1550(&otherFlags, place, getCourse(gGameData).getTrack(), getCourse(gGameData).getMode());
             if (flags & 0x78) {
                 func_001F0490(&surfaceFlags, &language);
-                func_00209728(0);
+                SPEECH_Play(0);
                 int count = gNumNews;
                 for (int i = 0; i < count; i++) {
                     int found = 0;
@@ -1883,7 +1883,7 @@ void cBXAudio::SayResultsScreen()
                         case 7:
                             break;
                         }
-                        func_00209728(0);
+                        SPEECH_Play(0);
                     }
                 }
             }
@@ -1892,7 +1892,7 @@ void cBXAudio::SayResultsScreen()
             } else {
                 func_001F02D8(&otherFlags, &surfaceFlags, &language);
             }
-            func_00209728(0);
+            SPEECH_Play(0);
             break;
         }
         }
@@ -1934,9 +1934,9 @@ void cBXAudio::func_001F2550(cBoarder* rider, float force)
         int who = getSpeakerRiderBit(rider);
         if (CameraInRange(rider->Position, 20.0f)) {
             bxLogPrint("Boarder: %d in range. force = %f\n", who, force);
-            func_00209700(1, static_cast<const t4vect*>(&rider->Position));
+            SPEECH_SetPosition(1, static_cast<const t4vect*>(&rider->Position));
             func_001F06D8(&who);
-            func_00209728(1);
+            SPEECH_Play(1);
         }
     }
 }
@@ -1949,9 +1949,9 @@ void cBXAudio::func_001F2610(cBoarder* rider)
     if (rider->FinishTime < 0 && SPEECH_IsReady(1)) {
         int who = getSpeakerRiderBit(rider);
         if (CameraInRange(rider->Position, 20.0f)) {
-            func_00209700(1, static_cast<const t4vect*>(&rider->Position));
+            SPEECH_SetPosition(1, static_cast<const t4vect*>(&rider->Position));
             func_001F0728(&who);
-            func_00209728(1);
+            SPEECH_Play(1);
         }
     }
 }
@@ -1964,9 +1964,9 @@ void cBXAudio::func_001F26A0(cBoarder* rider)
     if (rider->FinishTime < 0 && SPEECH_IsReady(1)) {
         int who = getSpeakerRiderBit(rider);
         if (CameraInRange(rider->Position, 20.0f)) {
-            func_00209700(1, static_cast<const t4vect*>(&rider->Position));
+            SPEECH_SetPosition(1, static_cast<const t4vect*>(&rider->Position));
             func_001F0778(&who);
-            func_00209728(1);
+            SPEECH_Play(1);
         }
     }
 }
@@ -1979,9 +1979,9 @@ void cBXAudio::func_001F2730(cBoarder* rider)
     if (rider->FinishTime < 0 && SPEECH_IsReady(1)) {
         int who = getSpeakerRiderBit(rider);
         if (CameraInRange(rider->Position, 20.0f)) {
-            func_00209700(1, static_cast<const t4vect*>(&rider->Position));
+            SPEECH_SetPosition(1, static_cast<const t4vect*>(&rider->Position));
             func_001F07C8(&who);
-            func_00209728(1);
+            SPEECH_Play(1);
         }
     }
 }
@@ -1994,9 +1994,9 @@ void cBXAudio::func_001F27C0(cBoarder* rider)
     if (rider->FinishTime < 0 && SPEECH_IsReady(1)) {
         int who = getSpeakerRiderBit(rider);
         if (CameraInRange(rider->Position, 8.0f)) {
-            func_00209700(1, static_cast<const t4vect*>(&rider->Position));
+            SPEECH_SetPosition(1, static_cast<const t4vect*>(&rider->Position));
             func_001F0818(&who);
-            func_00209728(1);
+            SPEECH_Play(1);
         }
     }
 }
@@ -2008,9 +2008,9 @@ INCLUDE_ASM("sound/bxspeech", SayLessonLine__8cBXAudioi);
 void cBXAudio::SayLessonLine(int speaker)
 {
     int language = getSpeechLanguage();
-    func_00209700(1, 0);
+    SPEECH_SetPosition(1, 0);
     func_001F08B8(speaker, &language);
-    func_00209728(1);
+    SPEECH_Play(1);
 }
 #endif
 

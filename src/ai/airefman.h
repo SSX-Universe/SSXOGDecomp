@@ -127,7 +127,7 @@ struct tSplineRecord {
 // One segment of a spline (unnamed). This game's layout, checked against object/spline3d.
 struct cSplineSegment {
     void getPos(float distance, t4vect* position, t4vect* direction) const; // the point at a distance
-    int func_00218F00() const; // is its box in view?
+    int isVisible() const; // is its box in view?
     int isLast() const { return Unknown5A & 1; } // descriptive names
     int isFirst() const { return (Unknown5A >> 1) & 1; }
 

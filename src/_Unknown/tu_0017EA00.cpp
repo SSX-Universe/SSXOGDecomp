@@ -60,7 +60,7 @@ void shiftTweenTime(float delta, float period);
 float tweenFloat(float from, float to);
 float fSin(float angle);
 float fCos(float angle);
-unsigned short* func_0019A998(int id);
+unsigned short* getUnquotedString(int id);
 extern "C" {
 void USTR_copy(unsigned short* to, const unsigned short* from);
 int USTR_length(const unsigned short* text);
@@ -141,7 +141,7 @@ void cFE3DLoadScreen::func_0016CF98(int arg)
     cFE3DScreen::func_0016CF98(arg);
     if (UnknownB3C->Unknown4EC == 2) {
         D_00295E90.func_0011ECD8(-1, 1);
-        D_00295E90.func_0011ED48(3);
+        D_00295E90.SetBlendMode(3);
         gShapeRenderer.setColour(1.0f, 0.0f, 0.0f, 0.0f);
         gShapeRenderer.drawRect(-400.0f, -300.0f, 800.0f, 600.0f);
     }
@@ -164,7 +164,7 @@ INCLUDE_ASM("_Unknown/tu_0017EA00", func_0017EC78__FP14cUnknown295E90i);
 #ifdef SKIP_ASM
 void func_0017EC78(cUnknown295E90* graphics, int value)
 {
-    D_002913B0.func_001C5148(value, 1);
+    D_002913B0.SetBlendMode(value, 1);
 }
 #endif
 
@@ -237,7 +237,7 @@ void cFE3DCharFlipbookScreen::func_0017EF40()
 {
     if (!UnknownC94) {
         for (int i = 0; i < 10; i++) {
-            D_00295E90.func_001BE3C0(static_cast<SHAPE*>(SHAPE_pointer(UnknownC84, UnknownBAC + i)), gTrickPageTextureIds[i]);
+            D_00295E90.SetNewTextureData(static_cast<SHAPE*>(SHAPE_pointer(UnknownC84, UnknownBAC + i)), gTrickPageTextureIds[i]);
         }
     }
 }
@@ -747,23 +747,23 @@ void cFE3DCharFlipbookScreen::func_0016CF98(int arg)
             }
         }
     }
-    title.func_0019AE30();
+    title.init();
     title.Unknown1420 = 1;
-    title.func_0019AF18(font);
+    title.setFont(font);
     title.Unknown1424 = 0;
-    title.func_0019AF40(-200.0f, -129.0f, 400.0f, 30.0f);
+    title.setRect(-200.0f, -129.0f, 400.0f, 30.0f);
     if (!UnknownC94) {
         unsigned short text[0x200];
         ASSERT(UnknownBA0 < 8);
-        USTR_copy(text, func_0019A998(kRiderTrickTextBase[UnknownBA0] + UnknownBA4));
+        USTR_copy(text, getUnquotedString(kRiderTrickTextBase[UnknownBA0] + UnknownBA4));
         unsigned short* end = text + USTR_length(text);
         while (end > text && end[-1] == ' ') {
             end--;
         }
         *end = 0;
-        title.func_0019B000(D_002C4CE8);
-        title.func_0019AF58(text);
-        title.func_0019AA58();
+        title.addText(D_002C4CE8);
+        title.addText(text);
+        title.draw();
         int right = title.Unknown1440;
         int bottom = title.Unknown1444;
         right = -(right << 4) / 10;
@@ -789,14 +789,14 @@ void cFE3DCharFlipbookScreen::func_0016CF98(int arg)
             break;
         }
     }
-    count.func_0019AE30();
+    count.init();
     count.Unknown1420 = 1;
-    count.func_0019AF18(font);
+    count.setFont(font);
     count.Unknown1424 = 0;
-    count.func_0019AF40(-200.0f, 164.0f, 400.0f, 30.0f);
+    count.setRect(-200.0f, 164.0f, 400.0f, 30.0f);
     sprintf(gTricksCompletedText, "\\%2d OF 50 TRICKS COMPLETED", UnknownBB4);
-    count.func_0019B000(gTricksCompletedText);
-    count.func_0019AA58();
+    count.addText(gTricksCompletedText);
+    count.draw();
     if (UnknownC94) {
         *reinterpret_cast<float*>(UnknownC98) += 1.0f / 60.0f;
         drawLoadingNotice(this);
@@ -825,9 +825,9 @@ extern "C" void drawLoadingNotice(cFE3DCharFlipbookScreen* screen)
     float x = 540.0f - turn * 0.5f;
     D_00295E90.func_0011ECD8(*reinterpret_cast<int*>(reinterpret_cast<char*>(screen->UnknownB3C) + 0x468), 1);
     gShapeRenderer.setColour(1.0f, 0.0f, 0.0f, 0.0f);
-    gShapeRenderer.func_0019FB08(x + 2.0f, 356.5f, turn, 45.0f, 0.44313726f, 0.36862746f, 0.68235296f, 0.8f);
+    gShapeRenderer.drawTexturedRect(x + 2.0f, 356.5f, turn, 45.0f, 0.44313726f, 0.36862746f, 0.68235296f, 0.8f);
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
-    gShapeRenderer.func_0019FB08(x, 354.5f, turn, 45.0f, 0.44313726f, 0.36862746f, 0.68235296f, 0.8f);
+    gShapeRenderer.drawTexturedRect(x, 354.5f, turn, 45.0f, 0.44313726f, 0.36862746f, 0.68235296f, 0.8f);
     PopViewport(&D_00295E90);
 }
 #endif
@@ -870,10 +870,10 @@ void func_00180C28(cUnknown295E90* graphics, int layer)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0017EA00", func_00180C38__14cUnknown295E90);
+INCLUDE_ASM("_Unknown/tu_0017EA00", PopViewport__14cUnknown295E90);
 #ifdef SKIP_ASM
 // 30.5%: checked against the assembly; the same calls; the view is reloaded differently between them
-void cUnknown295E90::func_00180C38()
+void cUnknown295E90::PopViewport()
 {
     View--;
     SetViewportWindow(Views[View].X, Views[View].Y, Views[View].W, Views[View].H);
@@ -886,9 +886,9 @@ void cUnknown295E90::func_00180C38()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0017EA00", func_00180D48__14cUnknown295E90fff);
+INCLUDE_ASM("_Unknown/tu_0017EA00", SetViewportPerspective__14cUnknown295E90fff);
 #ifdef SKIP_ASM
-void cUnknown295E90::func_00180D48(float fov, float zNear, float zFar)
+void cUnknown295E90::SetViewportPerspective(float fov, float zNear, float zFar)
 {
     tView& view = Views[View];
     view.Unknown00 = 0;

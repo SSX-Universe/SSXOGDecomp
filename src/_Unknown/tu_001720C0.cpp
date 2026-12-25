@@ -579,7 +579,7 @@ INCLUDE_ASM("_Unknown/tu_001720C0", drawColourRect);
 extern "C" void drawColourRect(void* self, int x, int y, int w, int h, const tARGB& colour)
 {
     D_00295E90.SetDrawLayer(0xC);
-    D_00295E90.func_0011ED48(3);
+    D_00295E90.SetBlendMode(3);
     D_00295E90.func_0011ECD8(-1, 1);
     gShapeRenderer.setColour(colour);
     gShapeRenderer.drawRect(x, y, w, h);
@@ -673,7 +673,7 @@ void cFE3DWidget::draw(cFont* font, int x, int y, float scale)
     if (UnknownC && Unknown14) {
         D_00295E90.SetDrawLayer(0xB);
         D_00295E90.func_0011ECD8(-1, 1);
-        D_00295E90.func_0011ED48(3);
+        D_00295E90.SetBlendMode(3);
         drawSelectionBar(x - 100, y - 1, 200, 19);
     }
 }
@@ -1774,7 +1774,7 @@ extern "C" void autoLoadOptions()
         card.Update();
         switch (state) {
         case 0:
-            card.func_00210F40(0);
+            card.SetDevice(0);
             state++;
             card.func_00210ED8(0);
             break;
@@ -1882,7 +1882,7 @@ INCLUDE_ASM("_Unknown/tu_001720C0", func_00176E80__FP14cUnknown295E90i);
 #ifdef SKIP_ASM
 void func_00176E80(cUnknown295E90* graphics, int value)
 {
-    D_002913B0.func_001C5148(value, 1);
+    D_002913B0.SetBlendMode(value, 1);
 }
 #endif
 

@@ -397,7 +397,7 @@ void cGame::Init()
         Replay = 0;
     }
     SnowCache = reinterpret_cast<cSurfPropCache*>(new ("SnowCache", kZeroFill) tUnknownNewSnowCache);
-    SnowCache->func_0021AA98();
+    SnowCache->init();
     OverlapMan = new ("OverlapMan", kZeroFill) cOverlapMan;
     CourseIndex = D_002852F8.ModelNames.findId(D_0027B810.Track);
     WorldConf = reinterpret_cast<cWorldConf*>(new ("WorldConf", kZeroFill) tUnknownNewWorldConf);
@@ -456,7 +456,7 @@ void cGame::Init()
         int c = name[i]; // to upper case
         name[i] = static_cast<unsigned int>(c - 'a') < 26 ? c - 0x20 : c;
     }
-    gpBXAudio->func_00206A00(name);
+    gpBXAudio->SetSectionSongs(name);
     if (D_0027B810.Mode == 6) {
         LessonMan = new ("LessonMan", 0) cLessonMan(&AI->BoarderLoad, kBucket_Lesson);
     } else {

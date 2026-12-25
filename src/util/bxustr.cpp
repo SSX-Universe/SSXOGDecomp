@@ -1,5 +1,5 @@
 // SSX 3's util/bxustr in the same order (Tricky's _Unknown/tu_0017CC48): the 16-bit string versions of strlen, strcpy,
-// strcat and sprintf. This game has seven of Tricky's eleven functions and one of its own (func_0019A998).
+// strcat and sprintf. This game has seven of Tricky's eleven functions and one of its own (getUnquotedString).
 #include "common.h"
 
 #ifdef SKIP_ASM
@@ -25,7 +25,7 @@ struct tUnknown2852F8 {
 extern tUnknown2852F8 D_002852F8;
 
 int textLength(const unsigned short* string);
-unsigned short* func_0019A7F8(unsigned short* dest, const unsigned short* src);
+unsigned short* copyText(unsigned short* dest, const unsigned short* src);
 #endif
 
 INCLUDE_ASM("util/bxustr", textLength__FPCUs);
@@ -41,9 +41,9 @@ int textLength(const unsigned short* string)
 }
 #endif
 
-INCLUDE_ASM("util/bxustr", func_0019A7F8__FPUsPCUs);
+INCLUDE_ASM("util/bxustr", copyText__FPUsPCUs);
 #ifdef SKIP_ASM
-unsigned short* func_0019A7F8(unsigned short* dest, const unsigned short* src)
+unsigned short* copyText(unsigned short* dest, const unsigned short* src)
 {
     unsigned short* result = dest;
 
@@ -76,7 +76,7 @@ void appendText(unsigned short* dest, const unsigned short* src)
     while (*dest) {
         dest++;
     }
-    func_0019A7F8(dest, src);
+    copyText(dest, src);
 }
 #endif
 
@@ -113,10 +113,10 @@ void func_0019A8F0(unsigned short* dest, const char* format, ...)
 }
 #endif
 
-INCLUDE_ASM("util/bxustr", func_0019A998__Fi);
+INCLUDE_ASM("util/bxustr", getUnquotedString__Fi);
 #ifdef SKIP_ASM
 // The text of a string id without the double quotes around it (it writes the end into the table's text).
-unsigned short* func_0019A998(int id)
+unsigned short* getUnquotedString(int id)
 {
     unsigned short* text = const_cast<unsigned short*>(func_00234E80(D_002852F8.TextTable, id));
     if (*text == '"') {

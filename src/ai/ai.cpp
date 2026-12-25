@@ -851,7 +851,7 @@ void cPreRaceHandler::OnUpdate(cAI& ai)
             if (pressed) {
                 holdPicture();
                 gpBXAudio->STREAM_Purge(2);
-                gpBXAudio->func_00209730(0);
+                gpBXAudio->ClearAndPurge(0);
             } else if (!done) {
                 break;
             }
@@ -882,7 +882,7 @@ void cPreRaceHandler::OnUpdate(cAI& ai)
         gpBXAudio->SetAudioUpdateState(5);
         if (pressed) {
             gpBXAudio->STREAM_Purge(2);
-            gpBXAudio->func_00209730(0);
+            gpBXAudio->ClearAndPurge(0);
             func_00102098(ai);
         } else if (done) {
             if (gpBXAudio->STREAM_Requests(2) < 2) {
@@ -1327,7 +1327,7 @@ void cEndRaceHandler::OnGainState(cAI& ai)
     clearTargets(ai);
     D_002852F8.getGame()->showLeaderFirst();
     D_002852F8.getGame()->useOneView();
-    gpBXAudio->func_00207088(9);
+    gpBXAudio->MUSIC_Event(9);
     gGameData.endRace();
     FirstScene = 0;
     tRaceSettingsAll& settings = raceSettings(gGameData);

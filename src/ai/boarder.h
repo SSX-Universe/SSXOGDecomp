@@ -229,7 +229,7 @@ public:
     void func_0011EA70(cBoarder* other);
     void func_0011EAF8(cBoarder* other);
     void func_0011EBF8(cBoarder* other);
-    void func_0011ECF8(cBoarder* other);
+    void SetTextureClamp(cBoarder* other);
     void func_0011EF00(int which);
     void func_0011EFD8();
     float getDistanceLeft();

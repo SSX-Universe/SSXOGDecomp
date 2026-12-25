@@ -50,7 +50,7 @@ extern cCourseData gCourseData; // the course data
 void listGroupsNear(cCourseData* course, const t4Vector* position, int count);
 extern "C" void clipGroups(cCourseData* course, const t4Vector* position, float range);
 void func_001D5D98(cCourseData* course);
-void func_001E8018(cCourseData* course);
+void drawCourseModels(cCourseData* course);
 void func_001E84F8(cCourseData* course);
 extern "C" int sprintf(char* out, const char* format, ...); // sprintf
 extern "C" void FILE_exists(const char* name);
@@ -67,10 +67,10 @@ class cMdrModel {
 public:
     cMdrModel();
     ~cMdrModel();
-    void func_0021A398(const char* name, int hasTextures, const char* textureName);
-    void func_0021A560(const void* data, int size);
-    void func_0021A718();
-    void func_0021A7E8(const tInstanceRecord* inst, const t4Matrix* matrix);
+    void load(const char* name, int hasTextures, const char* textureName);
+    void load(const void* data, int size);
+    void unload();
+    void drawModel(const tInstanceRecord* inst, const t4Matrix* matrix);
 
     /* 0x00 */ char* Block;
     /* 0x04 */ char* File;
@@ -196,7 +196,7 @@ void renderGame(cGame* game)
                                      : *reinterpret_cast<float*>(course + 0x64);
     }
 
-    D_00295E90.func_0011ECF8(0);
+    D_00295E90.SetTextureClamp(0);
     float fade = 0.0f;
     D_002913B0.ClearFlareQueues();
     for (int i = 0; i < game->NumViews; i++) {
@@ -208,7 +208,7 @@ void renderGame(cGame* game)
         *D_00295E90.Unknown3D4 = *reinterpret_cast<tDrawMatrix*>(members + 0xC0 + game->CurrentView * 0x80);
         D_002913B0.setView(*D_00295E90.Unknown3D4);
         func_00131838(&D_00295E90);
-        D_00295E90.func_0011ED48(0);
+        D_00295E90.SetBlendMode(0);
         int layer = D_00295E90.getDrawLayer();
         D_00295E90.SetDrawLayer(3);
         renderObjectBuckets(game);
@@ -240,7 +240,7 @@ void renderGame(cGame* game)
     if (*reinterpret_cast<int*>(reinterpret_cast<char*>(&D_002852F8) + 0x784)) {
         int layer = D_00295E90.getDrawLayer();
         D_00295E90.SetDrawLayer(0x13);
-        D_00295E90.func_0011ED38(1);
+        D_00295E90.SetDepthMask(1);
         D_00295E90.SetPixelTest(2, 2, 0.08f);
         tRGB yellow;
         *reinterpret_cast<float*>(reinterpret_cast<char*>(&gShapeRenderer) + 0x10) = 0.002f;
@@ -250,7 +250,7 @@ void renderGame(cGame* game)
         gShapeRenderer.setColour(yellow);
         (*reinterpret_cast<cFont**>(members + 0x58))->textShadowed(10.0f, 100.0f, "FPS=%4.2f", *reinterpret_cast<float*>(members + 0x64));
         D_00295E90.SetPixelTest(1, 2, 0.08f);
-        D_00295E90.func_0011ED38(0);
+        D_00295E90.SetDepthMask(0);
         D_00295E90.SetDrawLayer(layer);
     }
 
@@ -290,7 +290,7 @@ void cTerrainObjNode::render()
 
 INCLUDE_ASM("object/objnodes", render__14cModelsObjNode);
 #ifdef SKIP_ASM
-void cModelsObjNode::render() { func_001E8018(&gCourseData); }
+void cModelsObjNode::render() { drawCourseModels(&gCourseData); }
 #endif
 
 INCLUDE_ASM("object/objnodes", render__14cUnknown2B6D60);
@@ -306,7 +306,7 @@ cUnknown2B6DB0::cUnknown2B6DB0(int bucket) : cBxObjNode(bucket)
 {
     char path[0x100];
     sprintf(path, D_002B6D10, getModelEntryName(&D_002852F8.ModelNames, D_002852F8.getGame()->CourseIndex));
-    func_0021A398(path, 1, 0);
+    load(path, 1, 0);
 }
 #endif
 
@@ -314,7 +314,7 @@ INCLUDE_ASM("object/objnodes", _$_14cUnknown2B6DB0);
 #ifdef SKIP_ASM
 cUnknown2B6DB0::~cUnknown2B6DB0()
 {
-    func_0021A718();
+    unload();
 }
 #endif
 
@@ -351,13 +351,13 @@ void cUnknown2B6DB0::render()
     clearLightMats(&lights);
     int layer = D_00295E90.getDrawLayer();
     D_00295E90.SetDrawLayer(0);
-    D_00295E90.func_0011ECF8(1);
-    D_00295E90.func_0011ED38(1);
+    D_00295E90.SetTextureClamp(1);
+    D_00295E90.SetDepthMask(1);
     D_00295E90.SetPixelTest(2, 0, 0.08f);
-    func_0021A7E8(reinterpret_cast<const tInstanceRecord*>(&matrix), reinterpret_cast<const t4Matrix*>(&lights));
+    drawModel(reinterpret_cast<const tInstanceRecord*>(&matrix), reinterpret_cast<const t4Matrix*>(&lights));
     D_00295E90.SetPixelTest(0, 2, 0.08f);
-    D_00295E90.func_0011ED38(0);
-    D_00295E90.func_0011ECF8(0);
+    D_00295E90.SetDepthMask(0);
+    D_00295E90.SetTextureClamp(0);
     D_00295E90.SetDrawLayer(layer);
 }
 #endif
@@ -374,7 +374,7 @@ cUnknownGame34::cUnknownGame34(int count)
     int size = MEM_size(data); // the file's size
     Meshes = new (D_002B6D40, 0) tFenceMesh[count];
     for (int i = 0; i < count; i++) {
-        Meshes[i].func_0021A560(data, size);
+        Meshes[i].load(data, size);
     }
     REAL__MEM_free(data);
 }
@@ -432,7 +432,7 @@ INCLUDE_ASM("object/objnodes", _$_10tFenceMesh);
 #ifdef SKIP_ASM
 tFenceMesh::~tFenceMesh()
 {
-    func_0021A718();
+    unload();
 }
 #endif
 
@@ -548,7 +548,7 @@ void tFenceMesh::render(const tInstanceRecord* inst, const t4Matrix* matrix)
     *reinterpret_cast<int*>(mesh + 0x24) = Unknown34;
     Materials = *reinterpret_cast<void**>(reinterpret_cast<char*>(&gCourseData) + 0x20);
     *reinterpret_cast<int*>(mesh + 0x28) = Unknown38;
-    func_0021A7E8(inst, matrix);
+    drawModel(inst, matrix);
     Materials = materials;
 }
 #endif
@@ -567,7 +567,7 @@ INCLUDE_ASM("object/objnodes", func_001C0840__14cUnknown295E90i);
 #ifdef SKIP_ASM
 void cUnknown295E90::func_001C0840(int value)
 {
-    D_002913B0.func_001C5198(value, 1);
+    D_002913B0.SetTextureClamp(value, 1);
 }
 #endif
 
@@ -591,7 +591,7 @@ INCLUDE_ASM("object/objnodes", func_001C0870__14cUnknown295E90i);
 #ifdef SKIP_ASM
 void cUnknown295E90::func_001C0870(int value)
 {
-    D_002913B0.func_001C51E8(value, 1);
+    D_002913B0.SetDepthMask(value, 1);
 }
 #endif
 
@@ -599,7 +599,7 @@ INCLUDE_ASM("object/objnodes", func_001C0880__14cUnknown295E90i);
 #ifdef SKIP_ASM
 void cUnknown295E90::func_001C0880(int value)
 {
-    D_002913B0.func_001C5148(value, 1);
+    D_002913B0.SetBlendMode(value, 1);
 }
 #endif
 

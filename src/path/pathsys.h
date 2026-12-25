@@ -114,12 +114,12 @@ public:
     cAIPath* getStartPath(int index);
     // Fills paths with up to maxPaths paths: first those position is within, then the nearest others (SSX 3's
     // getNearAIPaths and getNearTrackPaths).
-    int func_0019C4F0(const t4vect& position, cAIPath** paths, int maxPaths);
-    int func_0019C680(const t4vect& position, cEventPath** paths, int maxPaths);
+    int getNearestAIPaths(const t4vect& position, cAIPath** paths, int maxPaths);
+    int getNearestTrackPaths(const t4vect& position, cEventPath** paths, int maxPaths);
     // The first event path that reaches a distance from the end of the course, with its position there, or 0.
     cEventPath* findTrackPathAt(t4vect* position, float distance);
     // Looks for an event path with an event of a type with an argument.
-    cEventPath* func_0019C918(int type, int arg);
+    cEventPath* findTrackPathWithEvent(int type, int arg);
     // The index of a path, or -1 (SSX 3's getTrackPathIndex and getAIPathIndex).
     int func_0019C9A8(cEventPath* path);
     int getTrackPathIndex(cAIPath* path);

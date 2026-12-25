@@ -419,10 +419,10 @@ void cFE3DObject::func_001695F0(int value)
         }
         if (Unknown24C) {
             nextSwapInstance();
-            func_001E8420(&gCourseData, reinterpret_cast<tInstanceRecord*>(&Unknown250[Unknown278]),
+            drawRecordInstance(&gCourseData, reinterpret_cast<tInstanceRecord*>(&Unknown250[Unknown278]),
                           reinterpret_cast<const t4Matrix*>(&Unknown50), &lights);
         } else {
-            func_001E8420(&gCourseData,
+            drawRecordInstance(&gCourseData,
                           reinterpret_cast<tInstanceRecord*>(reinterpret_cast<char*>(Unknown4C) + 0xC0),
                           reinterpret_cast<const t4Matrix*>(&Unknown50), &lights);
         }

@@ -9,14 +9,14 @@
 #include "main/gametable.h"
 #include "ui/overlaytextcolours.h"
 // The text of a string id (the second argument is not set at these calls).
-unsigned short* func_0019A998(int id); // the text of a string id
+unsigned short* getUnquotedString(int id); // the text of a string id
 void formatText(unsigned short* dest, const unsigned short* format, ...);
 unsigned short* widenText(unsigned short* dest, const char* src);
 extern "C" int sprintf(char* dest, const char* format, ...);
 extern "C" int MEM_checksum(const void* data, int size); // a checksum of the block
 class cUnknownTextTable;
 const unsigned short* func_00234E80(cUnknownTextTable* table, int id); // the text of a string id
-unsigned short* func_0019A7F8(unsigned short* dest, const unsigned short* src); // copies a 16-bit string
+unsigned short* copyText(unsigned short* dest, const unsigned short* src); // copies a 16-bit string
 extern "C" char* libc__strcpy_newlib_(char* dest, const char* src);
 // What the save holds: its last two words mark and check it.
 struct tMemCardSettingsBlock {
@@ -105,7 +105,7 @@ INCLUDE_ASM("main/memcard", drawCheckCards__17cMCOverlayManager);
 void cMCOverlayManager::drawCheckCards()
 {
     unsigned short text[0x100];
-    formatText(text, func_0019A998(0xA5), Unknown16C->Device + 1);
+    formatText(text, getUnquotedString(0xA5), Unknown16C->Device + 1);
     drawMessage(text);
 }
 #endif
@@ -115,7 +115,7 @@ INCLUDE_ASM("main/memcard", drawCheckCardsWait__17cMCOverlayManager);
 void cMCOverlayManager::drawCheckCardsWait()
 {
     unsigned short text[0x100];
-    formatText(text, func_0019A998(0xA5), Unknown16C->Device + 1);
+    formatText(text, getUnquotedString(0xA5), Unknown16C->Device + 1);
     drawMessage(text);
 }
 #endif
@@ -125,8 +125,8 @@ INCLUDE_ASM("main/memcard", drawDeleteConfirm__17cMCOverlayManager);
 void cMCOverlayManager::drawDeleteConfirm()
 {
     unsigned short text[0x100];
-    formatText(text, func_0019A998(0x7F), Unknown0E8);
-    drawQuestion(text, func_0019A998(0x77), func_0019A998(0x78), 1);
+    formatText(text, getUnquotedString(0x7F), Unknown0E8);
+    drawQuestion(text, getUnquotedString(0x77), getUnquotedString(0x78), 1);
 }
 #endif
 
@@ -135,7 +135,7 @@ INCLUDE_ASM("main/memcard", drawDeleteStartWait__17cMCOverlayManager);
 void cMCOverlayManager::drawDeleteStartWait()
 {
     unsigned short text[0x100];
-    formatText(text, func_0019A998(0x81), Unknown0E8);
+    formatText(text, getUnquotedString(0x81), Unknown0E8);
     drawMessage(text);
     drawCardWarning();
 }
@@ -146,7 +146,7 @@ INCLUDE_ASM("main/memcard", drawDeleteProgress__17cMCOverlayManager);
 void cMCOverlayManager::drawDeleteProgress()
 {
     unsigned short text[0x100];
-    formatText(text, func_0019A998(0x81), Unknown0E8);
+    formatText(text, getUnquotedString(0x81), Unknown0E8);
     drawMessage(text);
     drawCardWarning();
 }
@@ -156,7 +156,7 @@ INCLUDE_ASM("main/memcard", drawDeleteDone__17cMCOverlayManager);
 #ifdef SKIP_ASM
 void cMCOverlayManager::drawDeleteDone()
 {
-    drawQuestion(func_0019A998(0x83), func_0019A998(0x9B), 0, 1);
+    drawQuestion(getUnquotedString(0x83), getUnquotedString(0x9B), 0, 1);
 }
 #endif
 
@@ -165,11 +165,11 @@ INCLUDE_ASM("main/memcard", drawDeleteFailed__17cMCOverlayManager);
 void cMCOverlayManager::drawDeleteFailed()
 {
     if (Unknown16C->GetResult(Unknown16C->Device) == -10) {
-        drawQuestion(func_0019A998(0x9E), func_0019A998(0x9B), 0, 1);
+        drawQuestion(getUnquotedString(0x9E), getUnquotedString(0x9B), 0, 1);
     } else {
         unsigned short text[0x100];
-        formatText(text, func_0019A998(0x93), Unknown16C->Device + 1);
-        drawQuestion(text, func_0019A998(0x9B), 0, 1);
+        formatText(text, getUnquotedString(0x93), Unknown16C->Device + 1);
+        drawQuestion(text, getUnquotedString(0x9B), 0, 1);
     }
 }
 #endif
@@ -179,8 +179,8 @@ INCLUDE_ASM("main/memcard", drawOverwriteConfirm__17cMCOverlayManager);
 void cMCOverlayManager::drawOverwriteConfirm()
 {
     unsigned short text[0x100];
-    formatText(text, func_0019A998(0x80), Unknown0E8);
-    drawQuestion(text, func_0019A998(0x77), func_0019A998(0x78), 1);
+    formatText(text, getUnquotedString(0x80), Unknown0E8);
+    drawQuestion(text, getUnquotedString(0x77), getUnquotedString(0x78), 1);
 }
 #endif
 
@@ -189,8 +189,8 @@ INCLUDE_ASM("main/memcard", drawNoCardsError__17cMCOverlayManager);
 void cMCOverlayManager::drawNoCardsError()
 {
     unsigned short text[0x100];
-    formatText(text, func_0019A998(0x85), Unknown16C->Device + 1);
-    drawQuestion(text, func_0019A998(0x86), func_0019A998(0x79), 1);
+    formatText(text, getUnquotedString(0x85), Unknown16C->Device + 1);
+    drawQuestion(text, getUnquotedString(0x86), getUnquotedString(0x79), 1);
 }
 #endif
 
@@ -199,8 +199,8 @@ INCLUDE_ASM("main/memcard", drawCardInvalid__17cMCOverlayManager);
 void cMCOverlayManager::drawCardInvalid()
 {
     unsigned short text[0x100];
-    formatText(text, func_0019A998(0x9A), Unknown16C->Device + 1);
-    drawQuestion(text, func_0019A998(0x86), func_0019A998(0x79), 1);
+    formatText(text, getUnquotedString(0x9A), Unknown16C->Device + 1);
+    drawQuestion(text, getUnquotedString(0x86), getUnquotedString(0x79), 1);
 }
 #endif
 
@@ -209,9 +209,9 @@ INCLUDE_ASM("main/memcard", func_001D8DB0__17cMCOverlayManager);
 void cMCOverlayManager::func_001D8DB0()
 {
     if (Unknown16C->Device != 0) {
-        drawMessage(func_0019A998(0x90));
+        drawMessage(getUnquotedString(0x90));
     } else {
-        drawMessage(func_0019A998(0x8F));
+        drawMessage(getUnquotedString(0x8F));
     }
 }
 #endif
@@ -221,7 +221,7 @@ INCLUDE_ASM("main/memcard", drawReadingCard__17cMCOverlayManager);
 void cMCOverlayManager::drawReadingCard()
 {
     unsigned short text[0x100];
-    formatText(text, func_0019A998(0x8E), Unknown16C->Device + 1);
+    formatText(text, getUnquotedString(0x8E), Unknown16C->Device + 1);
     drawMessage(text);
 }
 #endif
@@ -231,8 +231,8 @@ INCLUDE_ASM("main/memcard", drawFormatConfirm__17cMCOverlayManager);
 void cMCOverlayManager::drawFormatConfirm()
 {
     unsigned short text[0x100];
-    formatText(text, func_0019A998(0x89), Unknown16C->Device + 1);
-    drawQuestion(text, func_0019A998(0x77), func_0019A998(0x79), 0);
+    formatText(text, getUnquotedString(0x89), Unknown16C->Device + 1);
+    drawQuestion(text, getUnquotedString(0x77), getUnquotedString(0x79), 0);
 }
 #endif
 
@@ -241,7 +241,7 @@ INCLUDE_ASM("main/memcard", drawFormatProgress__17cMCOverlayManager);
 void cMCOverlayManager::drawFormatProgress()
 {
     unsigned short text[0x100];
-    formatText(text, func_0019A998(0x8A), Unknown16C->Device + 1);
+    formatText(text, getUnquotedString(0x8A), Unknown16C->Device + 1);
     drawMessage(text);
     drawCardWarning();
 }
@@ -252,11 +252,11 @@ INCLUDE_ASM("main/memcard", drawFormatFailed__17cMCOverlayManager);
 void cMCOverlayManager::drawFormatFailed()
 {
     if (Unknown16C->GetResult(Unknown16C->Device) == -10) {
-        drawQuestion(func_0019A998(0x9E), func_0019A998(0x9B), 0, 1);
+        drawQuestion(getUnquotedString(0x9E), getUnquotedString(0x9B), 0, 1);
     } else {
         unsigned short text[0x100];
-        formatText(text, func_0019A998(0x94), Unknown16C->Device + 1);
-        drawQuestion(text, func_0019A998(0x9B), 0, 1);
+        formatText(text, getUnquotedString(0x94), Unknown16C->Device + 1);
+        drawQuestion(text, getUnquotedString(0x9B), 0, 1);
     }
 }
 #endif
@@ -266,7 +266,7 @@ INCLUDE_ASM("main/memcard", drawSaving__17cMCOverlayManager);
 void cMCOverlayManager::drawSaving()
 {
     unsigned short text[0x100];
-    formatText(text, func_0019A998(0x75), Unknown0E8);
+    formatText(text, getUnquotedString(0x75), Unknown0E8);
     drawMessage(text);
     drawCardWarning();
 }
@@ -277,11 +277,11 @@ INCLUDE_ASM("main/memcard", drawSaveFailed__17cMCOverlayManager);
 void cMCOverlayManager::drawSaveFailed()
 {
     if (Unknown16C->GetResult(Unknown16C->Device) == -10) {
-        drawQuestion(func_0019A998(0x9E), func_0019A998(0x9B), 0, 1);
+        drawQuestion(getUnquotedString(0x9E), getUnquotedString(0x9B), 0, 1);
     } else {
         unsigned short text[0x100];
-        formatText(text, func_0019A998(0x92), Unknown16C->Device + 1);
-        drawQuestion(text, func_0019A998(0x9B), 0, 1);
+        formatText(text, getUnquotedString(0x92), Unknown16C->Device + 1);
+        drawQuestion(text, getUnquotedString(0x9B), 0, 1);
     }
 }
 #endif
@@ -290,7 +290,7 @@ INCLUDE_ASM("main/memcard", drawSaveDone__17cMCOverlayManager);
 #ifdef SKIP_ASM
 void cMCOverlayManager::drawSaveDone()
 {
-    drawQuestion(func_0019A998(0x82), func_0019A998(0x9B), 0, 1);
+    drawQuestion(getUnquotedString(0x82), getUnquotedString(0x9B), 0, 1);
 }
 #endif
 
@@ -299,7 +299,7 @@ INCLUDE_ASM("main/memcard", drawLoading__17cMCOverlayManager);
 void cMCOverlayManager::drawLoading()
 {
     unsigned short text[0x100];
-    formatText(text, func_0019A998(0xAA), Unknown0E8);
+    formatText(text, getUnquotedString(0xAA), Unknown0E8);
     drawMessage(text);
     drawCardWarning();
 }
@@ -310,11 +310,11 @@ INCLUDE_ASM("main/memcard", drawLoadFailed__17cMCOverlayManager);
 void cMCOverlayManager::drawLoadFailed()
 {
     if (Unknown16C->GetResult(Unknown16C->Device) == -10) {
-        drawQuestion(func_0019A998(0x9E), func_0019A998(0x9B), 0, 1);
+        drawQuestion(getUnquotedString(0x9E), getUnquotedString(0x9B), 0, 1);
     } else {
         unsigned short text[0x100];
-        formatText(text, func_0019A998(0x95), Unknown16C->Device + 1);
-        drawQuestion(text, func_0019A998(0x9B), 0, 1);
+        formatText(text, getUnquotedString(0x95), Unknown16C->Device + 1);
+        drawQuestion(text, getUnquotedString(0x9B), 0, 1);
     }
 }
 #endif
@@ -323,7 +323,7 @@ INCLUDE_ASM("main/memcard", drawLoadDone__17cMCOverlayManager);
 #ifdef SKIP_ASM
 void cMCOverlayManager::drawLoadDone()
 {
-    drawQuestion(func_0019A998(0x9D), func_0019A998(0x9B), 0, 1);
+    drawQuestion(getUnquotedString(0x9D), getUnquotedString(0x9B), 0, 1);
 }
 #endif
 
@@ -332,8 +332,8 @@ INCLUDE_ASM("main/memcard", drawSaveTooBig__17cMCOverlayManager);
 void cMCOverlayManager::drawSaveTooBig()
 {
     unsigned short text[0x100];
-    formatText(text, func_0019A998(0xAD), Unknown16C->Device + 1, cPS2MemCard::SpaceRequired(Unknown16C->SaveDataSize));
-    drawQuestion(text, func_0019A998(0x9B), 0, 1);
+    formatText(text, getUnquotedString(0xAD), Unknown16C->Device + 1, cPS2MemCard::SpaceRequired(Unknown16C->SaveDataSize));
+    drawQuestion(text, getUnquotedString(0x9B), 0, 1);
 }
 #endif
 
@@ -342,8 +342,8 @@ INCLUDE_ASM("main/memcard", drawNoFreeBlocks__17cMCOverlayManager);
 void cMCOverlayManager::drawNoFreeBlocks()
 {
     unsigned short text[0x100];
-    formatText(text, func_0019A998(0xAD), Unknown16C->Device + 1, cPS2MemCard::SpaceRequired(Unknown16C->SaveDataSize));
-    drawQuestion(text, func_0019A998(0x86), func_0019A998(0x79), 1);
+    formatText(text, getUnquotedString(0xAD), Unknown16C->Device + 1, cPS2MemCard::SpaceRequired(Unknown16C->SaveDataSize));
+    drawQuestion(text, getUnquotedString(0x86), getUnquotedString(0x79), 1);
 }
 #endif
 
@@ -368,7 +368,7 @@ void cMCOverlayManager::getSlotText(int slot, unsigned short* title)
         Unknown16C->GetTitleString(slot, title);
     } else {
         if (Unknown16C->IsFileSlotDisabled(slot)) {
-            func_0019A7F8(title, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x7E));
+            copyText(title, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x7E));
         } else {
             Unknown16C->GetTitleString(slot, title);
         }
@@ -832,7 +832,7 @@ void cMCOverlayManager::UpdateCheckCards()
             }
         } else {
             if (Unknown16C->Unknown58 && !Unknown16C->IsAvailable(Unknown16C->Device)) {
-                Unknown16C->func_00210F40(Unknown16C->Device == 0);
+                Unknown16C->SetDevice(Unknown16C->Device == 0);
             }
             if (Unknown04) {
                 if (Unknown16C->IsFormatted(Unknown16C->Device)) {
@@ -876,7 +876,7 @@ void cMCOverlayManager::CheckForCard(int choice)
     if (!Unknown16C->IsAvailable(Unknown16C->Device)) {
         if (Unknown16C->Unknown58) {
             if (Unknown16C->IsAvailable(Unknown16C->Device == 0)) {
-                Unknown16C->func_00210F40(Unknown16C->Device == 0);
+                Unknown16C->SetDevice(Unknown16C->Device == 0);
                 if (Unknown16C->IsFormatted(Unknown16C->Device)) {
                     SetState(7);
                 } else if (Unknown04) {
@@ -887,7 +887,7 @@ void cMCOverlayManager::CheckForCard(int choice)
             } else if (Unknown16C->IsInvalid(Unknown16C->Device)) {
                 SetState(5);
             } else if (Unknown16C->IsInvalid(Unknown16C->Device == 0)) {
-                Unknown16C->func_00210F40(Unknown16C->Device == 0);
+                Unknown16C->SetDevice(Unknown16C->Device == 0);
                 SetState(5);
             } else if (Unknown44 != 4) {
                 SetState(4);
@@ -924,7 +924,7 @@ void cMCOverlayManager::UpdateCardInvalid()
         } else if (!Unknown16C->IsAvailable(Unknown16C->Device)) {
             if (Unknown16C->Unknown58) {
                 if (Unknown16C->IsAvailable(Unknown16C->Device == 0)) {
-                    Unknown16C->func_00210F40(Unknown16C->Device == 0);
+                    Unknown16C->SetDevice(Unknown16C->Device == 0);
                     if (Unknown16C->IsFormatted(Unknown16C->Device)) {
                         SetState(7);
                     } else if (Unknown04) {
@@ -1186,7 +1186,7 @@ void cMCOverlayManager::UpdateSave()
         return;
     }
     if (Unknown16C->Unknown58 != 0 && !Unknown16C->IsAvailable(Unknown16C->Device)) {
-        Unknown16C->func_00210F40(Unknown16C->Device < 1u);
+        Unknown16C->SetDevice(Unknown16C->Device < 1u);
         SetState(6);
         return;
     }
@@ -1240,7 +1240,7 @@ void cMCOverlayManager::UpdateSave()
         if (Unknown16C->Device > 0) {
             int device = Unknown16C->Device - 1;
             if (Unknown16C->IsAvailable(device)) {
-                Unknown16C->func_00210F40(device);
+                Unknown16C->SetDevice(device);
                 if (Unknown16C->IsFormatted(Unknown16C->Device)) {
                     SetState(7);
                 }
@@ -1251,7 +1251,7 @@ void cMCOverlayManager::UpdateSave()
         if (Unknown16C->Device <= 0) {
             int device = Unknown16C->Device + 1;
             if (Unknown16C->IsAvailable(device)) {
-                Unknown16C->func_00210F40(device);
+                Unknown16C->SetDevice(device);
                 if (Unknown16C->IsFormatted(Unknown16C->Device)) {
                     SetState(7);
                 }
@@ -1396,7 +1396,7 @@ void cMCOverlayManager::UpdateLoad()
         return;
     }
     if (Unknown16C->Unknown58 != 0 && !Unknown16C->IsAvailable(Unknown16C->Device)) {
-        Unknown16C->func_00210F40(Unknown16C->Device < 1u);
+        Unknown16C->SetDevice(Unknown16C->Device < 1u);
         SetState(6);
         return;
     }
@@ -1429,7 +1429,7 @@ void cMCOverlayManager::UpdateLoad()
         if (Unknown16C->Device > 0) {
             int device = Unknown16C->Device - 1;
             if (Unknown16C->IsAvailable(device)) {
-                Unknown16C->func_00210F40(device);
+                Unknown16C->SetDevice(device);
                 if (Unknown16C->IsFormatted(Unknown16C->Device)) {
                     SetState(7);
                 }
@@ -1440,7 +1440,7 @@ void cMCOverlayManager::UpdateLoad()
         if (Unknown16C->Device <= 0) {
             int device = Unknown16C->Device + 1;
             if (Unknown16C->IsAvailable(device)) {
-                Unknown16C->func_00210F40(device);
+                Unknown16C->SetDevice(device);
                 if (Unknown16C->IsFormatted(Unknown16C->Device)) {
                     SetState(7);
                 }

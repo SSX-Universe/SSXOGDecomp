@@ -47,7 +47,7 @@ class cModelNameList {
 public:
     cModelNameList();
     ~cModelNameList();
-    void func_0018AD90();
+    void clear();
     int findName(const char* name);
     int fill();
     char* getPath(int index);
@@ -148,11 +148,11 @@ public:
     void func_001839D0(int value);
     void openCourseArchive(int index);
     void endLoadModule();
-    void func_001840E0(); // loads the text table
+    void loadTextTable(); // loads the text table
     void freeTextTable();
     void loadLanguage(int language);
     void setLanguage(int language);
-    void func_00185178(); // runs the start-up memory card screen
+    void runMemoryCardScreen(); // runs the start-up memory card screen
     void InitOnce();
     void AlsoInitLocale_(int language);
     void func_0017B848(int index);

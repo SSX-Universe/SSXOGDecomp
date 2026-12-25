@@ -113,33 +113,33 @@ cMusicStream::~cMusicStream()
 }
 #endif
 
-INCLUDE_ASM("sound/musicsys", func_00206248__12cMusicStream);
+INCLUDE_ASM("sound/musicsys", Pause__12cMusicStream);
 #ifdef SKIP_ASM
-void cMusicStream::func_00206248()
+void cMusicStream::Pause()
 {
     SNDSTRM_pitchmult(func_00228098(mHandle), 0);
 }
 #endif
 
-INCLUDE_ASM("sound/musicsys", func_00206270__12cMusicStream);
+INCLUDE_ASM("sound/musicsys", Resume__12cMusicStream);
 #ifdef SKIP_ASM
-void cMusicStream::func_00206270()
+void cMusicStream::Resume()
 {
     SNDSTRM_pitchmult(func_00228098(mHandle), 0x1000);
 }
 #endif
 
-INCLUDE_ASM("sound/musicsys", func_00206298__12cMusicStreami);
+INCLUDE_ASM("sound/musicsys", sendEvent__12cMusicStreami);
 #ifdef SKIP_ASM
-void cMusicStream::func_00206298(int value)
+void cMusicStream::sendEvent(int value)
 {
     func_00228138(mHandle, value, 0);
 }
 #endif
 
-INCLUDE_ASM("sound/musicsys", func_002062A8__12cMusicStreami);
+INCLUDE_ASM("sound/musicsys", sendUrgentEvent__12cMusicStreami);
 #ifdef SKIP_ASM
-void cMusicStream::func_002062A8(int value)
+void cMusicStream::sendUrgentEvent(int value)
 {
     func_00227DA8(mHandle, value);
 }
@@ -197,17 +197,17 @@ int cMusicStream::GetRandomBank()
 }
 #endif
 
-INCLUDE_ASM("sound/musicsys", func_00206478__12cMusicStream);
+INCLUDE_ASM("sound/musicsys", pickPhraseOffset__12cMusicStream);
 #ifdef SKIP_ASM
-int cMusicStream::func_00206478()
+int cMusicStream::pickPhraseOffset()
 {
     return (SoundSys->SndRand() % mPhrasesPerBank) * mPhraseAlign;
 }
 #endif
 
-INCLUDE_ASM("sound/musicsys", func_002064D8__12cMusicStream);
+INCLUDE_ASM("sound/musicsys", getPlayingNode__12cMusicStream);
 #ifdef SKIP_ASM
-int cMusicStream::func_002064D8()
+int cMusicStream::getPlayingNode()
 {
     int info[4];
     func_00227F80(mHandle, info);
@@ -365,9 +365,9 @@ cMusicSys::~cMusicSys()
 }
 #endif
 
-INCLUDE_ASM("sound/musicsys", func_00206A00__9cMusicSysPCc);
+INCLUDE_ASM("sound/musicsys", SetSectionSongs__9cMusicSysPCc);
 #ifdef SKIP_ASM
-void cMusicSys::func_00206A00(const char* section)
+void cMusicSys::SetSectionSongs(const char* section)
 {
     FileParser file("data/config/musicmap.inf", 0x10);
     PlayedSongMask = 0;
@@ -390,7 +390,7 @@ void cMusicSys::func_00206A00(const char* section)
         PlayedSongMask = 1;
     }
     CurrentSong = -1;
-    func_00207268();
+    MUSIC_NextSong();
 }
 #endif
 
@@ -432,7 +432,7 @@ INCLUDE_ASM("sound/musicsys", MUSIC_Pause__9cMusicSys);
 void cMusicSys::MUSIC_Pause()
 {
     if (mSongInstance) {
-        mSongInstance->func_00206248();
+        mSongInstance->Pause();
     }
 }
 #endif
@@ -442,7 +442,7 @@ INCLUDE_ASM("sound/musicsys", MUSIC_Resume__9cMusicSys);
 void cMusicSys::MUSIC_Resume()
 {
     if (mSongInstance) {
-        mSongInstance->func_00206270();
+        mSongInstance->Resume();
     }
 }
 #endif
@@ -460,22 +460,22 @@ void cMusicSys::MUSIC_Stop()
 }
 #endif
 
-INCLUDE_ASM("sound/musicsys", func_00207088__9cMusicSysi);
+INCLUDE_ASM("sound/musicsys", MUSIC_Event__9cMusicSysi);
 #ifdef SKIP_ASM
-void cMusicSys::func_00207088(int value)
+void cMusicSys::MUSIC_Event(int value)
 {
     if (mSongInstance) {
-        mSongInstance->func_00206298(value);
+        mSongInstance->sendEvent(value);
     }
 }
 #endif
 
-INCLUDE_ASM("sound/musicsys", func_002070B0__9cMusicSysi);
+INCLUDE_ASM("sound/musicsys", sendUrgentEvent__9cMusicSysi);
 #ifdef SKIP_ASM
-void cMusicSys::func_002070B0(int value)
+void cMusicSys::sendUrgentEvent(int value)
 {
     if (mSongInstance) {
-        mSongInstance->func_002062A8(value);
+        mSongInstance->sendUrgentEvent(value);
     }
 }
 #endif
@@ -539,18 +539,18 @@ INCLUDE_ASM("sound/musicsys", MUSIC_SelectSong__9cMusicSysi);
 void cMusicSys::MUSIC_SelectSong(int count)
 {
     CurrentSong = -1;
-    func_00207268();
+    MUSIC_NextSong();
     if (count > 0) {
         do {
-            func_00207268();
+            MUSIC_NextSong();
         } while (--count);
     }
 }
 #endif
 
-INCLUDE_ASM("sound/musicsys", func_00207218__9cMusicSys);
+INCLUDE_ASM("sound/musicsys", MUSIC_PrevSong__9cMusicSys);
 #ifdef SKIP_ASM
-void cMusicSys::func_00207218()
+void cMusicSys::MUSIC_PrevSong()
 {
     do {
         CurrentSong--;
@@ -561,9 +561,9 @@ void cMusicSys::func_00207218()
 }
 #endif
 
-INCLUDE_ASM("sound/musicsys", func_00207268__9cMusicSys);
+INCLUDE_ASM("sound/musicsys", MUSIC_NextSong__9cMusicSys);
 #ifdef SKIP_ASM
-void cMusicSys::func_00207268()
+void cMusicSys::MUSIC_NextSong()
 {
     do {
         CurrentSong++;
@@ -648,7 +648,7 @@ void cMusicSys::MUSIC_QueueBeat(cMusicStream* stream)
         float beatLength = stream->GetBeatLength();
         float timeLeft = stream->GetTimeToNextBeat();
         int beat = stream->GetCurrentBeat() + 1;
-        int offset = stream->func_00206478();
+        int offset = stream->pickPhraseOffset();
         MONITOR_Create(static_cast<int>(timeLeft), static_cast<tMonitorCallback>(&cMusicSys::MUSIC_BeatCallback),
                        mSongInstance, offset, beat, static_cast<int>(beatLength), 0);
     }
@@ -698,9 +698,9 @@ int cMusicSys::MUSIC_LoopBankFreeCallback(cMonitorInstance* instance)
 }
 #endif
 
-INCLUDE_ASM("sound/musicsys", func_002076C8__9cMusicSys);
+INCLUDE_ASM("sound/musicsys", applySongDelay__9cMusicSys);
 #ifdef SKIP_ASM
-void cMusicSys::func_002076C8()
+void cMusicSys::applySongDelay()
 {
     mSongInstance->ApplyDelay(this);
 }

@@ -74,7 +74,7 @@ public:
     int func_0017AB50();
     int func_00182948(); // this game
 
-    // This game (checked by cMenuSys::isKey and func_0018E9E0 only): the button mask is at 0x0C and the
+    // This game (checked by cMenuSys::isKey and getButtons only): the button mask is at 0x0C and the
     // key at 0x28, four bytes lower than in Tricky (0x10, 0x2C). Which of Tricky's first four members this game
     // lacks is not known; Tricky's Buttons is the one left out here, and the rest is Tricky's order, unchecked.
     /* 0x00 */ int Unknown00;

@@ -20,7 +20,7 @@ struct tPatchRecord {
     /* 0x1B4 */ unsigned short Unknown1B4; // the light map, before mLmapStart is added
 };
 
-// An entry of the queue at 0x40 (func_001D69C8's arguments).
+// An entry of the queue at 0x40 (QueueProjectiveTexture's arguments).
 struct tQueuedEntry {
     /* 0x00 */ t4Vector Vector;
     /* 0x10 */ tDrawMatrix First;
@@ -62,16 +62,16 @@ public:
     cPS2BezierMan();
     ~cPS2BezierMan();
     void func_001D6508(); // does nothing
-    void func_001D6510(); // frees the tables
+    void PurgeTables(); // frees the tables
     void InitTables(int tesselation); // builds the tables
     void FillBasisTable(float*& table);
     void InitPatchPool(); // allocates the patch pool and clears the lists
     void PurgePatchPool(); // frees the patch pool
     void ClearPatches();
-    void func_001D69C8(const t4Vector* vector, const tDrawMatrix* first, const tDrawMatrix* second, int index,
+    void QueueProjectiveTexture(const t4Vector* vector, const tDrawMatrix* first, const tDrawMatrix* second, int index,
                        float value);
     void DrawPatches();
-    void func_001D7030(); // draws the patches the queued entries fall on
+    void drawQueued(); // draws the patches the queued entries fall on
 
     /* 0x000 */ char Unknown000[0x20];
     /* 0x020 */ int Unknown20;

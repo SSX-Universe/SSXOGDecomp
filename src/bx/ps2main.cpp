@@ -33,12 +33,12 @@ extern const char* gAbortFile; // where an abort was raised: the file and the li
 extern int gAbortLine;
 
 void debug_printf(const char* format, ...); // the file's printing function
-void func_0018A548(const char* format, ...);
+void abortHandler(const char* format, ...);
 void func_0018A858(unsigned int colour); // empty here (descriptive: it marks each step with a colour)
 void func_0018A278(int argc, char** argv);
 void func_0018A648();
-void func_0018A7E8(char* path);
-void func_0018A828();
+void runApplication(char* path);
+void bxShutdown();
 void bxInit();
 void BXsrand(unsigned int seed);
 void SSXAUDIO_Init();
@@ -82,10 +82,10 @@ void func_0018A278(int argc, char** argv)
 }
 #endif
 
-INCLUDE_ASM("bx/ps2main", func_0018A280__FPUiT0T0);
+INCLUDE_ASM("bx/ps2main", markUnusedMemory__FPUiT0T0);
 #ifdef SKIP_ASM
 // Fills the space before the heap and the stack below this frame with a marker, for reportUsedMemory to measure.
-void func_0018A280(unsigned int* preHeapEnd, unsigned int* preHeapStart, unsigned int* stackBase)
+void markUnusedMemory(unsigned int* preHeapEnd, unsigned int* preHeapStart, unsigned int* stackBase)
 {
     unsigned int here[4];
     gPreHeapEnd = preHeapEnd;
@@ -167,11 +167,11 @@ int func_0018A540()
 }
 #endif
 
-INCLUDE_ASM("bx/ps2main", func_0018A548__FPCce);
+INCLUDE_ASM("bx/ps2main", abortHandler__FPCce);
 #ifdef SKIP_ASM
 // 91.8%: checked against the assembly; the behaviour is the same; variadic (tricky_differences.md, point 50).
 // The library's abort handler: prints the message and where it was raised, waits, and stops the program.
-void func_0018A548(const char* format, ...)
+void abortHandler(const char* format, ...)
 {
     char message[0x400] = "REAL abort: ";
     if (format) {
@@ -194,7 +194,7 @@ INCLUDE_ASM("bx/ps2main", func_0018A648__Fv);
 void func_0018A648()
 {
     func_0018A858(0x808000);
-    gAbortHandler = func_0018A548;
+    gAbortHandler = abortHandler;
     func_0018A858(0x808080);
     THREAD_init(0);
     func_0018A858(0x8000);
@@ -211,7 +211,7 @@ void func_0018A648()
         *p = 0xDEAFC0DE;
     }
     MEM_initadr(reinterpret_cast<void*>(heapStart), heapSize);
-    func_0018A280(reinterpret_cast<unsigned int*>(heapStart), static_cast<unsigned int*>(mallocHeap),
+    markUnusedMemory(reinterpret_cast<unsigned int*>(heapStart), static_cast<unsigned int*>(mallocHeap),
                   reinterpret_cast<unsigned int*>(heapStart + heapSize));
     func_0018A858(0x20);
     REAL__inittimer(0x3C);
@@ -234,10 +234,10 @@ void func_0018A648()
 }
 #endif
 
-INCLUDE_ASM("bx/ps2main", func_0018A7E8__FPc);
+INCLUDE_ASM("bx/ps2main", runApplication__FPc);
 #ifdef SKIP_ASM
 // Runs the application.
-void func_0018A7E8(char* path)
+void runApplication(char* path)
 {
     D_002852F8.Init(path);
     D_002852F8.Run();
@@ -245,9 +245,9 @@ void func_0018A7E8(char* path)
 }
 #endif
 
-INCLUDE_ASM("bx/ps2main", func_0018A828__Fv);
+INCLUDE_ASM("bx/ps2main", bxShutdown__Fv);
 #ifdef SKIP_ASM
-void func_0018A828()
+void bxShutdown()
 {
     ASYNCFILE_restore();
     func_001BD318(&D_00295E90);
@@ -338,8 +338,8 @@ int main(int argc, char** argv)
     bxInit();
     func_0018A278(argc, argv);
     func_0018A648();
-    func_0018A7E8(argv[0]);
-    func_0018A828();
+    runApplication(argv[0]);
+    bxShutdown();
     return 0;
 }
 #endif

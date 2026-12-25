@@ -15,7 +15,7 @@
 class cUnknown295E90 {
 public:
     // Tricky's cPS2GraphicsMan::DrawSphere (SSX 3's name), called directly here.
-    void func_001BDB68(const t4Vector& center, float radius, const tARGB& colour, int detail);
+    void DrawSphere(const t4Vector& center, float radius, const tARGB& colour, int detail);
 
     /* 0x00 */ char Unknown00[0x10];
 };
@@ -155,7 +155,7 @@ void bxSphereTree::drawLeaves(int depth, const t4Vector& center, int level, int 
             }
         }
     } else {
-        D_00295E90.func_001BDB68(center, treeInfo->levels[level].radius, tARGB(1.0f, 0.0f, 1.0f, 0.0f), 4);
+        D_00295E90.DrawSphere(center, treeInfo->levels[level].radius, tARGB(1.0f, 0.0f, 1.0f, 0.0f), 4);
     }
 }
 #endif

@@ -15,7 +15,7 @@
 // tParticleData and tNodeEffect are object/railmannode.h's (as in Tricky), copied here: that header can't be
 // included in this file yet, because it declares D_00295E90 as Tricky's array of that address, and in this game
 // 0x00295E90 is the graphics manager. Its tNodeEffect also still has Tricky's address in the name of the render
-// function (func_001D8BC8; func_001E0298 here). Remove these two once the header is corrected.
+// function (func_001D8BC8; render here). Remove these two once the header is corrected.
 
 // A particle effect's parameters (SSX 3's tParticleData, which adds three members at the end; PSP names). Size 0xCC.
 struct tParticleData {
@@ -80,7 +80,7 @@ public:
     void init(const t4Matrix& transform, const tParticleData* data); // sets the effect up
     void setTime(float value);
     void update();
-    void func_001E0298();
+    void render();
     void writeToReplayFrame(cBxReplayFrame* data);
     void readFromReplayFrame(cBxReplayFrame* data);
 
@@ -98,10 +98,10 @@ class cUnknown295E90 {
 public:
     void func_0011ECD8(int textureId, int context); // Tricky's cPS2GraphicsMan::SetTexture
     void SetPixelTest(int value, int value2, float f); // Tricky's func_001E9478
-    void func_0011ED38(int value); // Tricky's func_001E94E8
-    void func_0011ED48(int value); // Tricky's func_001E9418: the blend mode
-    void func_0011ED88(const tParticleEmitter& emitter); // Tricky's cPS2GraphicsMan::RenderParticleEmitter
-    int func_001BE110(const t4Vector& min, const t4Vector& max); // Tricky's func_001E1B10: clips a box
+    void SetDepthMask(int value); // Tricky's func_001E94E8
+    void SetBlendMode(int value); // Tricky's func_001E9418: the blend mode
+    void RenderParticleEmitter(const tParticleEmitter& emitter); // Tricky's cPS2GraphicsMan::RenderParticleEmitter
+    int ClipBoxToView(const t4Vector& min, const t4Vector& max); // Tricky's func_001E1B10: clips a box
 
     /* 0x00 */ char Unknown00[0x10];
 };
@@ -537,12 +537,12 @@ void tNodeEffect::update()
 }
 #endif
 
-INCLUDE_ASM("render/particle", func_001E0298__11tNodeEffect);
+INCLUDE_ASM("render/particle", render__11tNodeEffect);
 #ifdef SKIP_ASM
 // Draws the emitter unless its bounds are outside the view (SSX 3's cStaticEmitter::render).
-void tNodeEffect::func_001E0298()
+void tNodeEffect::render()
 {
-    if (D_00295E90.func_001BE110(BoundBox.MinPoint, BoundBox.MaxPoint) == 1) {
+    if (D_00295E90.ClipBoxToView(BoundBox.MinPoint, BoundBox.MaxPoint) == 1) {
         return;
     }
     // The effect's blend mode as the graphics manager numbers them: 0 and 5 change places, and so do 1 and 3
@@ -557,14 +557,14 @@ void tNodeEffect::func_001E0298()
     } else if (blendMode == 3) {
         blendMode = 1;
     }
-    D_00295E90.func_0011ED38(1);
+    D_00295E90.SetDepthMask(1);
     D_00295E90.SetPixelTest(0, 0, 0.08f);
-    D_00295E90.func_0011ED48(blendMode);
+    D_00295E90.SetBlendMode(blendMode);
     D_00295E90.func_0011ECD8(
         reinterpret_cast<tGameParticleTextures*>(D_002852F8.getGame())->getParticleTexture(TextureId), 1);
-    D_00295E90.func_0011ED88(Emitter);
+    D_00295E90.RenderParticleEmitter(Emitter);
     D_00295E90.SetPixelTest(0, 2, 0.08f);
-    D_00295E90.func_0011ED38(0);
+    D_00295E90.SetDepthMask(0);
 }
 #endif
 

@@ -68,7 +68,7 @@ INCLUDE_ASM("sound/speechsys", func_002088F8__FP13tSpeechSample);
 // The speech library's play function: hands the sample to the speech system.
 int func_002088F8(tSpeechSample* sample)
 {
-    return gpSpeechSys->func_00209660(sample);
+    return gpSpeechSys->SPEECH_FindBank(sample);
 }
 #endif
 
@@ -298,9 +298,9 @@ int cSpeechInstance::FindBank(tSpeechSample* sample)
 }
 #endif
 
-INCLUDE_ASM("sound/speechsys", func_00209300__15cSpeechInstancei);
+INCLUDE_ASM("sound/speechsys", SetSync__15cSpeechInstancei);
 #ifdef SKIP_ASM
-void cSpeechInstance::func_00209300(int value)
+void cSpeechInstance::SetSync(int value)
 {
     mSync = value;
 }
@@ -345,9 +345,9 @@ void cSpeechSys::SPEECH_Init()
 }
 #endif
 
-INCLUDE_ASM("sound/speechsys", func_00209428__10cSpeechSys);
+INCLUDE_ASM("sound/speechsys", SPEECH_Deinit__10cSpeechSys);
 #ifdef SKIP_ASM
-void cSpeechSys::func_00209428()
+void cSpeechSys::SPEECH_Deinit()
 {
     for (int i = 0; i < 2; i++) {
         if (mSpeechInstance[i]) {
@@ -370,9 +370,9 @@ int cSpeechSys::SPEECH_IsReady(int index)
 }
 #endif
 
-INCLUDE_ASM("sound/speechsys", func_002094C8__10cSpeechSys);
+INCLUDE_ASM("sound/speechsys", SPEECH_Update__10cSpeechSys);
 #ifdef SKIP_ASM
-void cSpeechSys::func_002094C8()
+void cSpeechSys::SPEECH_Update()
 {
     for (int i = 0; i < 2; i++) {
         if (mSpeechInstance[i]) {
@@ -402,10 +402,10 @@ void cSpeechSys::SPEECH_LoadConfig(int index, const char* section)
 }
 #endif
 
-INCLUDE_ASM("sound/speechsys", func_00209660__10cSpeechSysP13tSpeechSample);
+INCLUDE_ASM("sound/speechsys", SPEECH_FindBank__10cSpeechSysP13tSpeechSample);
 #ifdef SKIP_ASM
 // Offers the sample to each channel until one takes it; returns what that channel did.
-int cSpeechSys::func_00209660(tSpeechSample* sample)
+int cSpeechSys::SPEECH_FindBank(tSpeechSample* sample)
 {
     for (int i = 0; i < 2; i++) {
         if (mSpeechInstance[i]) {
@@ -424,14 +424,14 @@ INCLUDE_ASM("sound/speechsys", SPEECH_SetSync__10cSpeechSysii);
 void cSpeechSys::SPEECH_SetSync(int index, int value)
 {
     if (mSpeechInstance[index]) {
-        mSpeechInstance[index]->func_00209300(value);
+        mSpeechInstance[index]->SetSync(value);
     }
 }
 #endif
 
-INCLUDE_ASM("sound/speechsys", func_00209700__10cSpeechSysiPC6t4vect);
+INCLUDE_ASM("sound/speechsys", SPEECH_SetPosition__10cSpeechSysiPC6t4vect);
 #ifdef SKIP_ASM
-void cSpeechSys::func_00209700(int index, const t4vect* value)
+void cSpeechSys::SPEECH_SetPosition(int index, const t4vect* value)
 {
     if (mSpeechInstance[index]) {
         mSpeechInstance[index]->Unknown194 = value;
@@ -439,20 +439,20 @@ void cSpeechSys::func_00209700(int index, const t4vect* value)
 }
 #endif
 
-INCLUDE_ASM("sound/speechsys", func_00209728__10cSpeechSysi);
+INCLUDE_ASM("sound/speechsys", SPEECH_Play__10cSpeechSysi);
 #ifdef SKIP_ASM
-void cSpeechSys::func_00209728(int index)
+void cSpeechSys::SPEECH_Play(int index)
 {
     SPCH_Play(index);
 }
 #endif
 
-INCLUDE_ASM("sound/speechsys", func_00209730__10cSpeechSysi);
+INCLUDE_ASM("sound/speechsys", ClearAndPurge__10cSpeechSysi);
 #ifdef SKIP_ASM
-void cSpeechSys::func_00209730(int index)
+void cSpeechSys::ClearAndPurge(int index)
 {
     if (mSpeechInstance[index]) {
-        func_00209728(index);
+        SPEECH_Play(index);
         mSpeechInstance[index]->Purge();
     }
 }
