@@ -188,8 +188,9 @@ extern "C" int SNDVOICEI_alloc(int numchan, int priority, int* handle, int first
         sndgs.chan[sndvoicereserved[0]].masterchan = -1;
         for (i = 1; i < found; i++) {
             sndgs.chan[sndvoicereserved[0]].voices[i] = sndvoicereserved[i];
-            sndgs.chan[sndvoicereserved[i]].masterchan = sndvoicereserved[0];
-            sndgs.chan[sndvoicereserved[i]].handle = -1;
+            chan = &sndgs.chan[sndvoicereserved[i]];
+            chan->masterchan = sndvoicereserved[0];
+            chan->handle = -1;
         }
     }
     return result;
@@ -789,9 +790,9 @@ extern "C" void SNDI_patchtohdr(void* data, SNDSAMPLEFORMAT* format, SNDSAMPLEAT
     n = 0;
     flags = 8;
     modes = 1;
-    for (i = 0; i < 2; i++) {
-        attr->ptsdata[i] = 0;
-        attr->tsdatasize[i] = 0;
+    for (ch = 0; ch < 2; ch++) {
+        attr->ptsdata[ch] = 0;
+        attr->tsdatasize[ch] = 0;
     }
     SND_attrsetdef(attr);
     format->channels = 1;
@@ -829,9 +830,9 @@ extern "C" void SNDI_patchtohdr(void* data, SNDSAMPLEFORMAT* format, SNDSAMPLEAT
         } else if (info.tagtype == 6) {
             attr->priority = info.tagval;
         } else if (info.tagtype == 140) {
-            flags = info.tagval;
+            flags = static_cast<unsigned char>(info.tagval);
         } else if (info.tagtype == 161) {
-            modes = info.tagval;
+            modes = static_cast<unsigned char>(info.tagval);
         } else if (info.tagtype == 20) {
             attr->puserdata[n] = info.tagptr;
             attr->userdatasize[n] = info.tagsize;
@@ -840,18 +841,10 @@ extern "C" void SNDI_patchtohdr(void* data, SNDSAMPLEFORMAT* format, SNDSAMPLEAT
     }
     if (modes != 1 && flags == 8) {
         flags = 0;
-        if (modes & 1) {
-            flags = 8;
-        }
-        if (modes & 2) {
-            flags |= 4;
-        }
-        if (modes & 0x80) {
-            flags |= 0x20;
-        }
-        if (modes & 0x40) {
-            flags |= 0x40;
-        }
+        if (modes & 1) flags |= 8;
+        if (modes & 2) flags |= 4;
+        if (modes & 0x80) flags |= 0x20;
+        if (modes & 0x40) flags |= 0x40;
     }
     attr->rendermode = flags;
     for (ch = 0; ch < format->channels; ch++) {
