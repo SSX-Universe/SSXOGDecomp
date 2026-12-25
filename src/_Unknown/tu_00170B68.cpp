@@ -230,8 +230,7 @@ extern "C" int feedMovieData(void* stream)
 
 INCLUDE_ASM("_Unknown/tu_00170B68", playMovie__FPCc);
 #ifdef SKIP_ASM
-// 90.57%: checked against the assembly; the behaviour is the same; register choice and order; retail also reads the
-// cycle counter in the loop and drops the values
+// 99.9%: the count after the decode is read into v1; ours into v0.
 // Plays a movie with its sound until it ends or a button is pressed.
 int playMovie(const char* name)
 {
@@ -246,38 +245,45 @@ int playMovie(const char* name)
     STREAM_setfilter(gMovieStream, 1, 0xFFFF, 0x4353, 2);
     int file = STREAM_queuefile(gMovieStream, name, 0, 0);
     func_0024A290();
+    SNDPLAYOPTS header;
+    SNDREQUESTSTATUS status;
     int player[0x14];
     func_0024A2E0(player, memory, 0x152000);
     func_0024A740(player, 1, feedMovieData, 0);
     while (STREAM_gettable(gMovieStream) <= 0x63FFF && STREAM_state(gMovieStream) == 1) {
         SYNCTASK_run(0);
     }
-    SNDPLAYOPTS header;
     SNDplaysetdef(&header);
     int size = SNDSTRM_overheadtap(3, 0x1E);
     void* soundBuffer = REAL__MEM_alloc(D_002B0610, size, mb_default);
     int stream = SNDSTRM_createtap(reinterpret_cast<int>(sound), &header, 3, 0x1E, soundBuffer, size);
     int request;
-    if (STREAM_gettable(sound)) {
-        request = SNDSTRM_queuerequestid(stream, 0, file);
-    } else {
+    if (!STREAM_gettable(sound)) {
         request = -1;
+    } else {
+        request = SNDSTRM_queuerequestid(stream, 0, file);
     }
     gMovieStopped = 0;
     while (!func_0024A678(player) && !gMovieStopped) {
+        unsigned int start;
+        unsigned int end;
+        EE_READ_COUNT(start); // timing left from the debug build, here and below; the counts are never used
         func_0024A560(player, picture, 0x4B0);
+        EE_READ_COUNT(end);
         uploadMovieFrame(player, picture);
         if (request < 0) {
             drainMovieStream(sound);
         }
+        EE_READ_COUNT(start);
         while (*reinterpret_cast<volatile long*>(0x12001000) & 0x2000) {
             SYNCTASK_run(0);
         }
+        EE_READ_COUNT(start);
         func_001712C0(&D_002913B0, 1);
+        EE_READ_COUNT(end);
         checkMovieSkip();
     }
     if (request >= 0) {
-        SNDREQUESTSTATUS status;
         do {
             SNDSTRM_requeststatus(request, &status);
             SYNCTASK_run(0);
