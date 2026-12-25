@@ -28,7 +28,7 @@ int func_00267C80(int fd, int offset, int whence);           // sceLseek
 int func_00267F20(int fd, const void* data, int size);       // sceWrite
 void FILESYS_setcurrentpath(const char* path);
 void FILESYS_getcurrentpath(void);
-int func_00237A40(void);
+int FILEDEV_readexec(void);
 void SYNCTASK_add(int (*func)(void), int interval, int delay);
 void iFILESYS_CommandCompleteCallback(int ok);
 int findDiscFileIndex__FPCciPi(const char* name, int mode, int* handle);
@@ -37,17 +37,17 @@ int getDiscFileInfo__FiPcPi(int handle, char* a1, int* a2);
 }
 #endif
 
-INCLUDE_ASM("realcore/file/ps2/filedev", func_00237608);
+INCLUDE_ASM("realcore/file/ps2/filedev", FILE_setcurrentpath);
 #ifdef SKIP_ASM
-extern "C" void func_00237608(const char* path)
+extern "C" void FILE_setcurrentpath(const char* path)
 {
     FILESYS_setcurrentpath(path);
 }
 #endif
 
-INCLUDE_ASM("realcore/file/ps2/filedev", func_00237610);
+INCLUDE_ASM("realcore/file/ps2/filedev", FILE_getcurrentpath);
 #ifdef SKIP_ASM
-extern "C" void func_00237610(void)
+extern "C" void FILE_getcurrentpath(void)
 {
     FILESYS_getcurrentpath();
 }
@@ -108,7 +108,7 @@ INCLUDE_ASM("realcore/file/ps2/filedev", FILEDEV_init);
 extern "C" void FILEDEV_init(int handles, int names)
 {
     availablefilesystems = 0;
-    SYNCTASK_add(func_00237A40, 0, 0);
+    SYNCTASK_add(FILEDEV_readexec, 0, 0);
     int devices = availablefilesystems;
     int device;
     devices |= 2;

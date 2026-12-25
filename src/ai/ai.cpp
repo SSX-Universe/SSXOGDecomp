@@ -129,8 +129,8 @@ extern "C" int func_00154078(cGameData* table);
 int getShowoffMedal(int arg, int track);
 int getRaceMedal(int place);
 extern "C" void setDefaults(cInput* input, cPadDevice* pad);
-extern "C" int func_00181638(cInput* input, int button);
-extern "C" int func_00181688(cInput* input, int button);
+extern "C" int inputCheckExact(cInput* input, int button);
+extern "C" int inputCheckExactPressed(cInput* input, int button);
 extern "C" int isScriptPlaying(cBxCamera* camera);
 extern "C" void stopScript(cBxCamera* camera);
 extern "C" void holdPicture();
@@ -221,7 +221,7 @@ void cAI::InitPlayers()
     }
     AsyncFile1.open("data/char/texps2.big", 0x10);
     AsyncFile0.open("data/char/mdlps2.big", 0x10);
-    BoarderLoad.func_001E9528(&AsyncFile0, &AsyncFile1);
+    BoarderLoad.setFileManagers(&AsyncFile0, &AsyncFile1);
 }
 #endif
 
@@ -303,7 +303,7 @@ void cAI::resetRace(int load, int restart)
             int mirrored = 0;
             if (!isLessonMode() && !reinterpret_cast<int*>(&gGameData)[0x195C / 4]) {
                 PreRaceHandler.chooseScriptSet(*this);
-                mirrored = PreRaceHandler.func_00101818();
+                mirrored = PreRaceHandler.usesStartSpeech();
             }
             for (int i = 0; i < settings.Race.Count; i++) {
                 tPartFlags flags;
@@ -344,7 +344,7 @@ void cAI::resetRace(int load, int restart)
             loadStartGateBanks(&gAnimBankMan, 1);
         }
         setAIState(AIS_PreRace);
-        if (load && !restart && PreRaceHandler.func_00101818()) {
+        if (load && !restart && PreRaceHandler.usesStartSpeech()) {
             gpBXAudio->ASYNCSYS_QueueLoad("|data\\audio\\startcharsp.bnk", 5, Unknown504, 0x41000);
             if (soundBankState() == 2) {
                 do {
@@ -682,7 +682,7 @@ void cAI::updateModelLoad(int arg)
         if (!loader->isSlotLoaded(LoadingSlot)) {
             done = 0;
         } else if (LoadingRider >= 0) {
-            loader->func_001E9AE8(LoadingSlot);
+            loader->finishLoad(LoadingSlot);
             loader->freeSlot(LoadingSlot);
             if (++LoadingRider < NumberOfRidersAllocated) {
                 tPartFlags flags;
@@ -707,7 +707,7 @@ void cAI::updateModelLoad(int arg)
             if (LoadingSlot >= 0) {
                 tUnknown1E8970* loader = &BoarderLoad;
                 loader->isSlotLoaded(LoadingSlot);
-                loader->func_001E9AE8(LoadingSlot);
+                loader->finishLoad(LoadingSlot);
                 loader->freeSlot(LoadingSlot);
             }
             LoadingSlot = -1;
@@ -761,9 +761,9 @@ void cPreRaceHandler::chooseScriptSet(cAI& ai)
 }
 #endif
 
-INCLUDE_ASM("ai/ai", func_00101818__15cPreRaceHandler);
+INCLUDE_ASM("ai/ai", usesStartSpeech__15cPreRaceHandler);
 #ifdef SKIP_ASM
-int cPreRaceHandler::func_00101818()
+int cPreRaceHandler::usesStartSpeech()
 {
     int result = 0;
     if (Unknown08 == 6 || Unknown08 == 3 || Unknown08 == 4 || Unknown08 == 1) {
@@ -781,11 +781,11 @@ void cPreRaceHandler::OnGainState(cAI& ai)
     chooseScriptSet(ai);
     D_002852F8.getGame()->useOneView();
     if (ai.IsRestart) {
-        func_001020D0(ai);
+        skipToInBlocks(ai);
     } else if (ai.HasNewEntries) {
-        func_00101D88(ai);
+        startPreLoad(ai);
     } else {
-        func_00101D28(ai);
+        startRaceLoaded(ai);
     }
     if (!ai.hasCountdown()) {
         restartScript(&gCourseData, 3);
@@ -798,12 +798,12 @@ INCLUDE_ASM("ai/ai", OnUpdate__15cPreRaceHandlerR3cAI);
 #ifdef SKIP_ASM
 // 90.9%: checked against the assembly; the behaviour is the same; the pad index and the pressed flag trade
 // registers, retail sets the flag with a conditional move and lays out state 0's two exits differently.
-// behaviour_diff: the "extra" call and load are retail's two tail jumps to func_00101E30, laid out differently.
+// behaviour_diff: the "extra" call and load are retail's two tail jumps to startPreRace, laid out differently.
 void cPreRaceHandler::OnUpdate(cAI& ai)
 {
     int mirrored = 0;
     if (static_cast<unsigned int>(State) < 2) {
-        mirrored = func_00101818() != 0;
+        mirrored = usesStartSpeech() != 0;
     }
     ai.updateModelLoad(mirrored);
     int done = isScriptPlaying(gameCamera()) ^ 1;
@@ -832,7 +832,7 @@ void cPreRaceHandler::OnUpdate(cAI& ai)
     case 0:
         if (ai.IsLoading) {
             if (done) {
-                func_00101D88(ai);
+                startPreLoad(ai);
             }
         } else {
             if (pressed) {
@@ -842,25 +842,25 @@ void cPreRaceHandler::OnUpdate(cAI& ai)
             } else if (!done) {
                 break;
             }
-            func_00101E30(ai);
+            startPreRace(ai);
         }
         break;
     case 1:
         if (!ai.IsLoading) {
-            func_00101E30(ai);
+            startPreRace(ai);
         }
         break;
     case 2:
         if (pressed || done) {
             ASSERT(!ai.IsLoading);
-            func_00101EA8(ai);
+            startLoadBlocks(ai);
         }
         break;
     case 3:
         if (!ai.IsLoading) {
             if (!Unknown08 || pressed) {
                 D_002852F8.getGame()->OverlayMan->hideOverlay(3, -1);
-                func_00101FD8(ai);
+                startPreBlocks(ai);
             }
         }
         break;
@@ -870,10 +870,10 @@ void cPreRaceHandler::OnUpdate(cAI& ai)
         if (pressed) {
             gpBXAudio->STREAM_Purge(2);
             gpBXAudio->ClearAndPurge(0);
-            func_00102098(ai);
+            startInBlocks(ai);
         } else if (done) {
             if (gpBXAudio->STREAM_Requests(2) < 2) {
-                func_00102098(ai);
+                startInBlocks(ai);
             }
         }
         break;
@@ -893,9 +893,9 @@ void cPreRaceHandler::OnLoseState(cAI& ai)
 }
 #endif
 
-INCLUDE_ASM("ai/ai", func_00101D28__15cPreRaceHandlerR3cAI);
+INCLUDE_ASM("ai/ai", startRaceLoaded__15cPreRaceHandlerR3cAI);
 #ifdef SKIP_ASM
-void cPreRaceHandler::func_00101D28(cAI& ai)
+void cPreRaceHandler::startRaceLoaded(cAI& ai)
 {
     ai.IsLoading = 1;
     streamStartGateBanks(&gAnimBankMan);
@@ -907,16 +907,16 @@ void cPreRaceHandler::func_00101D28(cAI& ai)
 }
 #endif
 
-INCLUDE_ASM("ai/ai", func_00101D88__15cPreRaceHandlerR3cAI);
+INCLUDE_ASM("ai/ai", startPreLoad__15cPreRaceHandlerR3cAI);
 #ifdef SKIP_ASM
 // 96.6%: differing rows checked against the assembly; retail computes &Names[1] (addiu 4) and keeps the set number
 // in v0, not v1.
-void cPreRaceHandler::func_00101D88(cAI& ai)
+void cPreRaceHandler::startPreLoad(cAI& ai)
 {
     if (ai.HasNewEntries) {
         ai.IsLoading = 1;
         streamStartGateBanks(&gAnimBankMan);
-        if (func_00101818()) {
+        if (usesStartSpeech()) {
             gpBXAudio->ASYNCSYS_QueueLoad("|data\\audio\\startcharsp.bnk", 5, ai.Unknown504, 0x41000);
         }
     }
@@ -928,9 +928,9 @@ void cPreRaceHandler::func_00101D88(cAI& ai)
 }
 #endif
 
-INCLUDE_ASM("ai/ai", func_00101E30__15cPreRaceHandlerR3cAI);
+INCLUDE_ASM("ai/ai", startPreRace__15cPreRaceHandlerR3cAI);
 #ifdef SKIP_ASM
-void cPreRaceHandler::func_00101E30(cAI& ai)
+void cPreRaceHandler::startPreRace(cAI& ai)
 {
     State = 2;
     {
@@ -941,11 +941,11 @@ void cPreRaceHandler::func_00101E30(cAI& ai)
 }
 #endif
 
-INCLUDE_ASM("ai/ai", func_00101EA8__15cPreRaceHandlerR3cAI);
+INCLUDE_ASM("ai/ai", startLoadBlocks__15cPreRaceHandlerR3cAI);
 #ifdef SKIP_ASM
 // 94.7%: checked against the assembly; the behaviour is the same; one extra nop before the call in the riders' loop
 // and after it.
-void cPreRaceHandler::func_00101EA8(cAI& ai)
+void cPreRaceHandler::startLoadBlocks(cAI& ai)
 {
     if (Unknown08) {
         D_002852F8.getGame()->OverlayMan->showOverlay(3, -1);
@@ -955,11 +955,11 @@ void cPreRaceHandler::func_00101EA8(cAI& ai)
         cBxCamera* camera = gameCamera();
         camera->startScript((D_00277AC8 + Unknown08)->Names[3]);
     }
-    if (func_00101818()) {
+    if (usesStartSpeech()) {
         gpBXAudio->BANK_UnLoad(5);
         ai.IsLoading = 1;
         gAnimBankMan.streamRaceBanks();
-        if (func_00101818()) {
+        if (usesStartSpeech()) {
             for (int i = 0; i < ai.NumberOfRidersAllocated; i++) {
                 cBoarder* rider = ai.Boarders[i];
                 if (riderSettings(rider)->Pad >= 0) {
@@ -976,9 +976,9 @@ void cPreRaceHandler::func_00101EA8(cAI& ai)
 }
 #endif
 
-INCLUDE_ASM("ai/ai", func_00101FD8__15cPreRaceHandlerR3cAI);
+INCLUDE_ASM("ai/ai", startPreBlocks__15cPreRaceHandlerR3cAI);
 #ifdef SKIP_ASM
-void cPreRaceHandler::func_00101FD8(cAI& ai)
+void cPreRaceHandler::startPreBlocks(cAI& ai)
 {
     int skip = ai.hasCountdown();
     for (int i = 0; i < ai.NumberOfRidersAllocated; i++) {
@@ -992,9 +992,9 @@ void cPreRaceHandler::func_00101FD8(cAI& ai)
 }
 #endif
 
-INCLUDE_ASM("ai/ai", func_00102098__15cPreRaceHandlerR3cAI);
+INCLUDE_ASM("ai/ai", startInBlocks__15cPreRaceHandlerR3cAI);
 #ifdef SKIP_ASM
-void cPreRaceHandler::func_00102098(cAI& ai)
+void cPreRaceHandler::startInBlocks(cAI& ai)
 {
     State = 5;
     {
@@ -1004,9 +1004,9 @@ void cPreRaceHandler::func_00102098(cAI& ai)
 }
 #endif
 
-INCLUDE_ASM("ai/ai", func_001020D0__15cPreRaceHandlerR3cAI);
+INCLUDE_ASM("ai/ai", skipToInBlocks__15cPreRaceHandlerR3cAI);
 #ifdef SKIP_ASM
-void cPreRaceHandler::func_001020D0(cAI& ai)
+void cPreRaceHandler::skipToInBlocks(cAI& ai)
 {
     int skip = ai.hasCountdown();
     for (int i = 0; i < ai.NumberOfRidersAllocated; i++) {
@@ -1148,7 +1148,7 @@ void cRaceHandler::OnUpdate(cAI& ai)
             }
         }
         if (racing) {
-            gpBXAudio->func_001F20D8();
+            gpBXAudio->SayTimeUp();
         }
     } else {
         ai.EventTimer += 1.0f / 60.0f;
@@ -1181,13 +1181,13 @@ void cAI::updateEyesView()
     }
     for (int i = 0; i < NumberOfPlayersAllocated; i++) {
         cPlayer* player = Players[i];
-        if (func_00181688(player->Input, 0x20)) {
+        if (inputCheckExactPressed(player->Input, 0x20)) {
             gpBXAudio->PlayReplayCameraChange();
             player->getViewCamera()->changeMode();
-        } else if (IsEyesViewHeld[i] && func_00181638(player->Input, 0x21)) {
+        } else if (IsEyesViewHeld[i] && inputCheckExact(player->Input, 0x21)) {
             player->getViewCamera()->setEyesView(1);
         } else {
-            IsEyesViewHeld[i] = func_00181688(player->Input, 0x21);
+            IsEyesViewHeld[i] = inputCheckExactPressed(player->Input, 0x21);
             player->getViewCamera()->setEyesView(0);
         }
     }
@@ -1238,7 +1238,7 @@ void cEndRaceHandler::loadForRestart(cAI& ai)
         camera->startScript("EndRaceLoad");
     }
     for (int i = 0; i < ai.NumberOfRidersAllocated; i++) {
-        ai.Boarders[i]->func_00107C60();
+        ai.Boarders[i]->storeStance();
         if (riderSettings(ai.Boarders[i])->Pad >= 0) {
             ASSERT(ai.LoadingSlot);
             ASSERT(ai.NumberOfPlayersAllocated);

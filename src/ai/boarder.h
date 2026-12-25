@@ -58,7 +58,7 @@ public:
     void turnFromCollision(const struct tIntersectInfo& info);
     void doObjectCollision(struct tInstanceRecord* inst, const struct tRiderFrame& hit, const struct tIntersectInfo& info,
                        float depth);
-    void func_00110148();
+    void catchRail();
     int checkTerrainCollision();
     void reactToCollision(const struct tRiderFrame& hit, const t4Vector& normal, float speed);
     void updateCollideInfo();
@@ -68,7 +68,7 @@ public:
     void setupCrouchBrake(float first, float second);
     void moveCrouch(float value);
     void moveBrake(float value);
-    void func_00111500();
+    void releaseJump();
     bool updateTweak(int hold, int trick); // the grab trick held on the pad
     void playPunchAnim(int first, int second);
     void playLeanAnim();
@@ -105,8 +105,8 @@ public:
     // This game's functions.
     void expireAnimation();
     void updateAnimation();
-    void func_00107C60();
-    void func_00109D20(char* name);
+    void storeStance();
+    void setModelMatrixData(char* name);
     void flagEventBoostPowerUp(float value);
     void putAtGate(int arg);
     void awardKnockdown();

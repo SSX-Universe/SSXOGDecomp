@@ -5,7 +5,7 @@ names. The same measure as the SSX 3 and SSX Tricky decomps' graphs. matching_re
     python3 scripts/name_progress.py [--list]     the figures; --list also prints the unnamed variables
 
   * Functions: every function of the report. Named = the name holds no func_XXXXXXXX placeholder (so neither
-    func_00100E60__3cAI nor _GLOBAL_$I$func_00104978 counts).
+    func_00100E60__3cAI nor _GLOBAL_$I$startNearbyEmitters counts).
   * Variables: every object in .data/.sdata/.sbss/.bss that the game's or EA's code refers to, plus the named .rodata
     objects (vtables, tables). Literals never get names and Sony's own data stays assembly, so neither is counted.
     A reference inside an object of known size (`size:` in config/symbol_addrs.txt) counts as that object.

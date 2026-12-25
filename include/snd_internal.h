@@ -195,7 +195,7 @@ void iSNDserve(void);
 void iSNDcalcpitch(int voice);
 void iSNDcalcvol(int voice);
 void SNDI_memcpy(void* dest, const void* src, int size); // copies memory
-void func_0022D8C8(void* dest, int size);                  // clears memory
+void SNDI_memclear(void* dest, int size);                  // clears memory
 void SNDI_mutexalloc(void);
 void SNDI_mutexfree(void);
 void SNDI_mutexlock(void);

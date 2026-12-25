@@ -4,37 +4,37 @@
 #include "snd_unpack.h"
 
 extern "C" {
-int func_002302E0(SFILTERNODE* node, int frames, short* temp, short* out, int offset);
-int func_00230460(UNPACKMUTSTATE* state);
+int SFILTER_unpackmtf(SFILTERNODE* node, int frames, short* temp, short* out, int offset);
+int SFILTER_unpackgetframemtf(UNPACKMUTSTATE* state);
 }
 
 // The converter's filter function takes the decoder's floats.
 typedef int (*CONVERTFN)(SFILTERNODE* node, int frames, float* src, short* out, int offset);
 #endif
 
-INCLUDE_ASM("snd/mix/supmutf", func_00230278);
+INCLUDE_ASM("snd/mix/supmutf", SFILTER_unpackmtfinit);
 #ifdef SKIP_ASM
 // 86.5%: same logic, checked against the assembly; register choice and instruction order differ
-extern "C" void func_00230278(SFILTERNODE* node, UNPACKINITPARAMS* params)
+extern "C" void SFILTER_unpackmtfinit(SFILTERNODE* node, UNPACKINITPARAMS* params)
 {
     UNPACKMUTSTATE* state = reinterpret_cast<UNPACKMUTSTATE*>(node);
 
-    func_00231CE0(params->psample, &state->decoder);
+    MUT_initdecoder(params->psample, &state->decoder);
     state->bufframes = 0;
     state->curframe = 0;
     state->convert.pfnnext = 0;
-    params->unpackgetframe = reinterpret_cast<int (*)(void*)>(func_00230460);
-    state->sfn.filterfn = func_002302E0;
+    params->unpackgetframe = reinterpret_cast<int (*)(void*)>(SFILTER_unpackgetframemtf);
+    state->sfn.filterfn = SFILTER_unpackmtf;
     state->totalframes = params->totalframes;
-    func_00232A10(&state->convert);
+    SFILTER_ft16init(&state->convert);
 }
 #endif
 
-INCLUDE_ASM("snd/mix/supmutf", func_002302E0);
+INCLUDE_ASM("snd/mix/supmutf", SFILTER_unpackmtf);
 #ifdef SKIP_ASM
 // 89.4%: same logic, checked against the assembly; register choice and instruction order differ
 // Decodes speech, clearing what lies past the end of the sample; -1 once it has ended.
-extern "C" int func_002302E0(SFILTERNODE* node, int frames, short* temp, short* out, int offset)
+extern "C" int SFILTER_unpackmtf(SFILTERNODE* node, int frames, short* temp, short* out, int offset)
 {
     UNPACKMUTSTATE* state = reinterpret_cast<UNPACKMUTSTATE*>(node);
 
@@ -58,7 +58,7 @@ extern "C" int func_002302E0(SFILTERNODE* node, int frames, short* temp, short* 
     out += n;
     state->bufframes -= n;
     while (frames > 0) {
-        func_00231EF8(&state->decoder, 0);
+        MUT_decodeframe(&state->decoder, 0);
         n = frames > 432 ? 432 : frames;
         state->bufframes = 432;
         reinterpret_cast<CONVERTFN>(state->convert.filterfn)(&state->convert, n, state->samples, out, 0);
@@ -74,9 +74,9 @@ extern "C" int func_002302E0(SFILTERNODE* node, int frames, short* temp, short* 
 }
 #endif
 
-INCLUDE_ASM("snd/mix/supmutf", func_00230460);
+INCLUDE_ASM("snd/mix/supmutf", SFILTER_unpackgetframemtf);
 #ifdef SKIP_ASM
-extern "C" int func_00230460(UNPACKMUTSTATE* state)
+extern "C" int SFILTER_unpackgetframemtf(UNPACKMUTSTATE* state)
 {
     return state->curframe;
 }

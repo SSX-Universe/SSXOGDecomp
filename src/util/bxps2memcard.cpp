@@ -16,9 +16,9 @@ int libc__strlen(const char* text); // the length of a text
 int textLength(const unsigned short* text); // the length of a 16-bit text
 unsigned short* copyText(unsigned short* dest, const unsigned short* src); // copies a 16-bit string, returns dest
 unsigned short* widenText(unsigned short* out, const char* text); // widens a string
-void func_0019A8F0(unsigned short* out, const char* format, ...); // sprintf into a 16-bit buffer
+void USTR_asciisprintf(unsigned short* out, const char* format, ...); // sprintf into a 16-bit buffer
 const unsigned short* getUnquotedString(int id); // the text of a string id without its quotes
-const unsigned short* func_00234E80(cUnknownTextTable* table, int id); // the text of a string id
+const unsigned short* LOCALE_getstr(cUnknownTextTable* table, int id); // the text of a string id
 
 // This game's application object, as far as this file reads it: the text table. (bx/appman.h still has Tricky's
 // layout, so it is not included here.)
@@ -106,7 +106,7 @@ INCLUDE_ASM("util/bxps2memcard", Init__11cPS2MemCard);
 void cPS2MemCard::Init()
 {
     State = 0;
-    func_00210ED8(1);
+    setFileType(1);
     Unknown08 = 0;
     Device = 0;
     Unknown5C = 0;
@@ -148,10 +148,10 @@ void cPS2MemCard::Init()
 }
 #endif
 
-INCLUDE_ASM("util/bxps2memcard", func_00210ED8__11cPS2MemCardi);
+INCLUDE_ASM("util/bxps2memcard", setFileType__11cPS2MemCardi);
 #ifdef SKIP_ASM
 // Chooses between one save named "SET" and four named "REP".
-void cPS2MemCard::func_00210ED8(int mode)
+void cPS2MemCard::setFileType(int mode)
 {
     ASSERT(mode >= 0 && mode < 2);
     Unknown04 = mode;
@@ -804,9 +804,9 @@ bool cPS2MemCard::IsAvailable(int device)
 }
 #endif
 
-INCLUDE_ASM("util/bxps2memcard", func_00211E80__11cPS2MemCardi);
+INCLUDE_ASM("util/bxps2memcard", hasDeviceError__11cPS2MemCardi);
 #ifdef SKIP_ASM
-bool cPS2MemCard::func_00211E80(int device)
+bool cPS2MemCard::hasDeviceError(int device)
 {
     ASSERT(Unknown58 != 0);
     switch (Devices[device].Result) {
@@ -849,7 +849,7 @@ void cPS2MemCard::GetStatus(int device, unsigned short* text)
         if (!IsAvailable(device) || State == 3) {
             widenText(text, "");
         } else {
-            copyText(text, func_00234E80(D_002852F8.TextTable, 0x8C));
+            copyText(text, LOCALE_getstr(D_002852F8.TextTable, 0x8C));
         }
         return;
     }
@@ -858,13 +858,13 @@ void cPS2MemCard::GetStatus(int device, unsigned short* text)
     case -7:
     case -5 ... -3:
     case -1:
-        copyText(text, func_00234E80(D_002852F8.TextTable, 0x8E));
+        copyText(text, LOCALE_getstr(D_002852F8.TextTable, 0x8E));
         break;
     case -2:
-        copyText(text, func_00234E80(D_002852F8.TextTable, 0x8C));
+        copyText(text, LOCALE_getstr(D_002852F8.TextTable, 0x8C));
         break;
     case 0: {
-        func_0019A8F0(text, "(%d KB Free)", maxInt(GetFreeSpace(device), 0));
+        USTR_asciisprintf(text, "(%d KB Free)", maxInt(GetFreeSpace(device), 0));
         break;
     }
     default:
@@ -874,9 +874,9 @@ void cPS2MemCard::GetStatus(int device, unsigned short* text)
 }
 #endif
 
-INCLUDE_ASM("util/bxps2memcard", func_00212088__11cPS2MemCard);
+INCLUDE_ASM("util/bxps2memcard", countAvailableDevices__11cPS2MemCard);
 #ifdef SKIP_ASM
-int cPS2MemCard::func_00212088()
+int cPS2MemCard::countAvailableDevices()
 {
     int count = 0;
     if (IsAvailable(0)) {
@@ -914,18 +914,18 @@ void cPS2MemCard::GetTitleString(int slot, unsigned short* title)
         widenText(text, "");
     } else if (IsAvailable(Device)) {
         if (!IsFormatted(Device)) {
-            copyText(text, func_00234E80(D_002852F8.TextTable, 0x91));
+            copyText(text, LOCALE_getstr(D_002852F8.TextTable, 0x91));
         } else if (Files[slot].Broken) {
             copyText(text, Files[slot].Title);
         } else if (Files[slot].Disabled) {
             copyText(text, getUnquotedString(0xB7));
         } else if (!HasFileName(slot)) {
-            copyText(text, func_00234E80(D_002852F8.TextTable, 0x7E));
+            copyText(text, LOCALE_getstr(D_002852F8.TextTable, 0x7E));
         } else {
             copyText(text, Files[slot].Title);
         }
     } else {
-        copyText(text, func_00234E80(D_002852F8.TextTable, 0x7E));
+        copyText(text, LOCALE_getstr(D_002852F8.TextTable, 0x7E));
     }
     ASSERT(textLength(text) <= 0x20);
     text[0x20] = 0;
@@ -956,7 +956,7 @@ INCLUDE_ASM("util/bxps2memcard", SetBrokenFile__11cPS2MemCardi);
 void cPS2MemCard::SetBrokenFile(int slot)
 {
     ASSERT(slot >= 0 && slot < MaxFiles);
-    copyText(Files[slot].Title, func_00234E80(D_002852F8.TextTable, 0xC9));
+    copyText(Files[slot].Title, LOCALE_getstr(D_002852F8.TextTable, 0xC9));
     Files[slot].Broken = 1;
 }
 #endif
@@ -1306,9 +1306,9 @@ void cPS2MemCard::DisableFullSlots()
 }
 #endif
 
-INCLUDE_ASM("util/bxps2memcard", func_00213018__11cPS2MemCardi);
+INCLUDE_ASM("util/bxps2memcard", initFileEntry__11cPS2MemCardi);
 #ifdef SKIP_ASM
-void cPS2MemCard::func_00213018(int slot)
+void cPS2MemCard::initFileEntry(int slot)
 {
     Files[slot].Broken = 0;
     Files[slot].Disabled = 0;
@@ -1431,11 +1431,11 @@ unsigned char shiftJISToAscii(int code)
 }
 #endif
 
-INCLUDE_ASM("util/bxps2memcard", func_00213398__FPv);
+INCLUDE_ASM("util/bxps2memcard", memCardFreeBlock__FPv);
 #ifdef SKIP_ASM
 // Frees a block: back to the game's pool it came from, otherwise to REAL. A copy of an inline function of a header
 // (other units end with the same code); nothing in this file calls it.
-void func_00213398(void* block)
+void memCardFreeBlock(void* block)
 {
     if (isInPool(&D_00298590, block)) {
         MemPool_Free(&D_00298590, block);

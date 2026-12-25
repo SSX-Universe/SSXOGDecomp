@@ -89,7 +89,7 @@ static inline t4Vector unrotate(const tquat& q, const t4Vector& v)
 // One entry of the animation banks' table (animation/animbank.h, which doesn't go with ai/asyncbigfile.h).
 class tUnknownAnimEntry {
 public:
-    char* func_001466F8(int index);
+    char* getClipData(int index);
 
     char Unknown00[0x10];
 };
@@ -673,9 +673,9 @@ void cWipeOutMotion::playGetUpAnim()
             Unknown6CF4->play(0x8C, 0, 5);
         }
     }
-    unsigned int clip = Unknown6CF4->func_001503F8();
+    unsigned int clip = Unknown6CF4->getClipCode();
     tUnknownAnimEntry* bank = gAnimBankMan + (clip & 0x3F);
-    t4Vector moved(*reinterpret_cast<const t3Vector*>(bank->func_001466F8((clip & 0xFFFF) >> 6)), 0.0f);
+    t4Vector moved(*reinterpret_cast<const t3Vector*>(bank->getClipData((clip & 0xFFFF) >> 6)), 0.0f);
     t4Vector after = Rotation.xform(moved);
     Position += before - after;
     setMotionState(6);
@@ -910,7 +910,7 @@ INCLUDE_ASM("ai/motion/wipeoutmotion", addMomentum__10cRigidBodyRC8t4Vector);
 #ifdef SKIP_ASM
 void cRigidBody::addMomentum(const t4Vector& offset)
 {
-    func_0012F1F8(Pose.P, offset);
+    addDirection(Pose.P, offset);
 }
 #endif
 #if 0 // SSX Tricky's source: does not compile against this game's headers yet
@@ -930,10 +930,10 @@ int cBroadPhasePair::func_00110838(cBroadPhaseBox* box)
 #endif
 #endif
 
-INCLUDE_ASM("ai/motion/wipeoutmotion", func_00145C20);
+INCLUDE_ASM("ai/motion/wipeoutmotion", getPairBoxIndex);
 #ifdef SKIP_ASM
 // Which of the pair's two boxes the argument is (a header inline's copy; descriptive).
-extern "C" int func_00145C20(cBroadPhasePair* pair, cBroadPhaseBox* box)
+extern "C" int getPairBoxIndex(cBroadPhasePair* pair, cBroadPhaseBox* box)
 {
     int isSecond = pair->Boxes[1] == box;
     ASSERT(pair->Boxes[isSecond] == box);

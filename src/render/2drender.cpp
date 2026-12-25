@@ -314,9 +314,9 @@ void cUnknown295E90::RenderLineStrip(int numVertices, const tBxVertex* vertices,
 #endif
 
 // Nothing in this file calls it, and its arguments are not known.
-INCLUDE_ASM("render/2drender", func_001A03A0__14cUnknown295E90iPC9tBxVertex);
+INCLUDE_ASM("render/2drender", render2dDrawMenuStrip__14cUnknown295E90iPC9tBxVertex);
 #ifdef SKIP_ASM
-void cUnknown295E90::func_001A03A0(int count, const tBxVertex* vertices)
+void cUnknown295E90::render2dDrawMenuStrip(int count, const tBxVertex* vertices)
 {
     D_002913B0.DrawMenuStrip(count, vertices);
 }

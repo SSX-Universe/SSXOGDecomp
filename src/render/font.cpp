@@ -489,7 +489,7 @@ void cFont::text(float x, float y, const char* str, float scale)
     float scaleX = scale * ScaleX;
     float scaleY = scale * ScaleY;
     D_00295E90.SetBlendMode(GM_BLEND_ALPHA);
-    D_00295E90.func_0011ECD8(TextureID, 1);
+    D_00295E90.BoarderRenderSetTexture(TextureID, 1);
     x += OffsetX * scaleX;
     y += OffsetY * scaleY;
     float scaleU = 1.0f / TextureHeight;
@@ -559,7 +559,7 @@ void cFont::text(float x, float y, const unsigned short* str, float scale)
     float scaleX = scale * ScaleX;
     float scaleY = scale * ScaleY;
     D_00295E90.SetBlendMode(GM_BLEND_ALPHA);
-    D_00295E90.func_0011ECD8(TextureID, 1);
+    D_00295E90.BoarderRenderSetTexture(TextureID, 1);
     x += OffsetX * scaleX;
     y += OffsetY * scaleY;
     float scaleU = 1.0f / TextureHeight;
@@ -644,9 +644,9 @@ void cFont::textCentredShadowed(const unsigned short* format, float x, float y, 
 #endif
 
 // This file's copies of two of the graphics manager's inline functions.
-INCLUDE_ASM("render/font", func_001A2550__14cUnknown295E90ii);
+INCLUDE_ASM("render/font", fontSetTexture__14cUnknown295E90ii);
 #ifdef SKIP_ASM
-void cUnknown295E90::func_001A2550(int textureId, int context)
+void cUnknown295E90::fontSetTexture(int textureId, int context)
 {
     if (textureId < 0) {
         D_002913B0.SetTexture(-1, context);
@@ -656,18 +656,18 @@ void cUnknown295E90::func_001A2550(int textureId, int context)
 }
 #endif
 
-INCLUDE_ASM("render/font", func_001A2570__14cUnknown295E90i);
+INCLUDE_ASM("render/font", fontSetBlendMode__14cUnknown295E90i);
 #ifdef SKIP_ASM
-void cUnknown295E90::func_001A2570(int value)
+void cUnknown295E90::fontSetBlendMode(int value)
 {
     D_002913B0.SetBlendMode(value, 1);
 }
 #endif
 
-INCLUDE_ASM("render/font", func_001A2580__FPv);
+INCLUDE_ASM("render/font", fontFreeBlock__FPv);
 #ifdef SKIP_ASM
 // This file's copy of the inline that frees a block: to the pool it came from, or to REAL (operator delete).
-void func_001A2580(void* block)
+void fontFreeBlock(void* block)
 {
     if (isInPool(&D_00298590, block)) {
         MemPool_Free(&D_00298590, block);
@@ -679,10 +679,10 @@ void func_001A2580(void* block)
 }
 #endif
 
-INCLUDE_ASM("render/font", func_001A25E8__FPv);
+INCLUDE_ASM("render/font", fontFreeArray__FPv);
 #ifdef SKIP_ASM
 // This file's copy of the inline that frees a block: to the pool it came from, or to REAL (operator delete[]).
-void func_001A25E8(void* block)
+void fontFreeArray(void* block)
 {
     if (isInPool(&D_00298590, block)) {
         MemPool_Free(&D_00298590, block);

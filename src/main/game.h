@@ -30,7 +30,7 @@ class cFont;
 class cVideoStreamMan;
 
 // One course's settings (SSX Tricky's cCourseConf, intersect/worldconf.h; the member names are its). The game keeps a
-// pointer to the current one at 0x24. Size 0x7C: this game's layout, as func_0021BE10 fills it (Tricky's record is
+// pointer to the current one at 0x24. Size 0x7C: this game's layout, as initCourseConfigs fills it (Tricky's record is
 // 0x94 bytes, the same up to here). The colours are 0 to 255.
 class cCourseConf {
 public:
@@ -203,7 +203,7 @@ public:
     int func_00180760(); // the view of the leader
     void func_00180848(); // swaps the leader's view with the first
     void func_00180C70();
-    void func_00181638();
+    void inputCheckExact();
     bool func_0017F078();
     bool func_0017F0F8();
     void func_0017F168(int value);

@@ -275,11 +275,11 @@ bool FileParser::AssignInt(const char* ID, int* Dest)
 }
 #endif
 
-INCLUDE_ASM("sound/fileparser", func_00205358__FPv);
+INCLUDE_ASM("sound/fileparser", fileParserFreeBlock__FPv);
 #ifdef SKIP_ASM
 // The same code as operator delete (the block goes back to the pool it lies in). Nothing in this file calls it:
 // the destructor calls __builtin_delete.
-void func_00205358(void* block)
+void fileParserFreeBlock(void* block)
 {
     if (isInPool(&D_00298590, block)) {
         MemPool_Free(&D_00298590, block);

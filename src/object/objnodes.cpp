@@ -52,7 +52,7 @@ class cCourseData;
 extern cCourseData gCourseData; // the course data
 void listGroupsNear(cCourseData* course, const t4Vector* position, int count);
 extern "C" void clipGroups(cCourseData* course, const t4Vector* position, float range);
-void func_001D5D98(cCourseData* course);
+void drawPatchesInView(cCourseData* course);
 void drawCourseModels(cCourseData* course);
 void func_001E84F8(cCourseData* course);
 extern "C" int sprintf(char* out, const char* format, ...); // sprintf
@@ -257,7 +257,7 @@ void renderGame(cGame* game)
     if (node) {
         node->render();
     }
-    D_00295E90.func_001689A8();
+    D_00295E90.ModuleDrawFrame();
 }
 #endif
 
@@ -280,7 +280,7 @@ void cTerrainObjNode::render()
     }
     listGroupsNear(&gCourseData, position, 4);
     clipGroups(&gCourseData, position, range);
-    func_001D5D98(&gCourseData);
+    drawPatchesInView(&gCourseData);
 }
 #endif
 
@@ -551,49 +551,49 @@ void tFenceMesh::render(const tInstanceRecord* inst, const t4Matrix* matrix)
 
 INCLUDE_ASM("object/objnodes", _GLOBAL_$I$renderObjectBuckets);
 
-INCLUDE_ASM("object/objnodes", func_001C0830__FP9c2DRenderRC8t3Vector);
+INCLUDE_ASM("object/objnodes", objNodeSetColour__FP9c2DRenderRC8t3Vector);
 #ifdef SKIP_ASM
-void func_001C0830(c2DRender* renderer, const t3Vector& colour)
+void objNodeSetColour(c2DRender* renderer, const t3Vector& colour)
 {
     renderer->setColour(colour.Vector.X, colour.Vector.Y, colour.Vector.Z);
 }
 #endif
 
-INCLUDE_ASM("object/objnodes", func_001C0840__14cUnknown295E90i);
+INCLUDE_ASM("object/objnodes", objNodesSetTextureClamp__14cUnknown295E90i);
 #ifdef SKIP_ASM
-void cUnknown295E90::func_001C0840(int value)
+void cUnknown295E90::objNodesSetTextureClamp(int value)
 {
     D_002913B0.SetTextureClamp(value, 1);
 }
 #endif
 
-INCLUDE_ASM("object/objnodes", func_001C0850__14cUnknown295E90i);
+INCLUDE_ASM("object/objnodes", objNodesSetDrawLayer__14cUnknown295E90i);
 #ifdef SKIP_ASM
-void cUnknown295E90::func_001C0850(int layer)
+void cUnknown295E90::objNodesSetDrawLayer(int layer)
 {
     D_002913B0.SetDrawLayer(layer);
 }
 #endif
 
-INCLUDE_ASM("object/objnodes", func_001C0860__14cUnknown295E90iif);
+INCLUDE_ASM("object/objnodes", objNodesSetPixelTest__14cUnknown295E90iif);
 #ifdef SKIP_ASM
-void cUnknown295E90::func_001C0860(int value, int value2, float f)
+void cUnknown295E90::objNodesSetPixelTest(int value, int value2, float f)
 {
     D_002913B0.SetPixelTest(value, value2, f, 1);
 }
 #endif
 
-INCLUDE_ASM("object/objnodes", func_001C0870__14cUnknown295E90i);
+INCLUDE_ASM("object/objnodes", objNodesSetDepthMask__14cUnknown295E90i);
 #ifdef SKIP_ASM
-void cUnknown295E90::func_001C0870(int value)
+void cUnknown295E90::objNodesSetDepthMask(int value)
 {
     D_002913B0.SetDepthMask(value, 1);
 }
 #endif
 
-INCLUDE_ASM("object/objnodes", func_001C0880__14cUnknown295E90i);
+INCLUDE_ASM("object/objnodes", objNodesSetBlendMode__14cUnknown295E90i);
 #ifdef SKIP_ASM
-void cUnknown295E90::func_001C0880(int value)
+void cUnknown295E90::objNodesSetBlendMode(int value)
 {
     D_002913B0.SetBlendMode(value, 1);
 }
@@ -621,9 +621,9 @@ void cUnknown295E90::setPerspective(float fov, float zNear, float zFar)
 }
 #endif
 
-INCLUDE_ASM("object/objnodes", func_001C08F8__14cUnknown295E90ffff);
+INCLUDE_ASM("object/objnodes", objNodesSetViewportWindow__14cUnknown295E90ffff);
 #ifdef SKIP_ASM
-void cUnknown295E90::func_001C08F8(float x, float y, float w, float h)
+void cUnknown295E90::objNodesSetViewportWindow(float x, float y, float w, float h)
 {
     ViewportStack[mViewportStackIdx].X = x;
     ViewportStack[mViewportStackIdx].Y = y;
@@ -633,9 +633,9 @@ void cUnknown295E90::func_001C08F8(float x, float y, float w, float h)
 }
 #endif
 
-INCLUDE_ASM("object/objnodes", func_001C0948__14cUnknown295E90);
+INCLUDE_ASM("object/objnodes", objNodesDrawFrame__14cUnknown295E90);
 #ifdef SKIP_ASM
-void cUnknown295E90::func_001C0948()
+void cUnknown295E90::objNodesDrawFrame()
 {
     D_002913B0.DrawFrame();
 }
@@ -649,9 +649,9 @@ void cUnknown295E90::SetViewportWindow(const tRect& rect)
 }
 #endif
 
-INCLUDE_ASM("object/objnodes", func_001C0980__14cUnknown295E90);
+INCLUDE_ASM("object/objnodes", getMatrixStack__14cUnknown295E90);
 #ifdef SKIP_ASM
-tDrawMatrix* cUnknown295E90::func_001C0980()
+tDrawMatrix* cUnknown295E90::getMatrixStack()
 {
     return reinterpret_cast<tDrawMatrix*>(reinterpret_cast<char*>(this) + 0x40);
 }
@@ -706,10 +706,10 @@ cMdrModel::~cMdrModel()
 }
 #endif
 
-INCLUDE_ASM("object/objnodes", func_001C0A98__FPv);
+INCLUDE_ASM("object/objnodes", objNodesFreeBlock__FPv);
 #ifdef SKIP_ASM
 // This file's copy of the memory header's inline that frees a block.
-void func_001C0A98(void* block)
+void objNodesFreeBlock(void* block)
 {
     if (isInPool(&D_00298590, block)) {
         MemPool_Free(&D_00298590, block);
@@ -721,10 +721,10 @@ void func_001C0A98(void* block)
 }
 #endif
 
-INCLUDE_ASM("object/objnodes", func_001C0B00__FPv);
+INCLUDE_ASM("object/objnodes", objNodesFreeArray__FPv);
 #ifdef SKIP_ASM
 // This file's copy of the memory header's inline that frees a block.
-void func_001C0B00(void* block)
+void objNodesFreeArray(void* block)
 {
     if (isInPool(&D_00298590, block)) {
         MemPool_Free(&D_00298590, block);
@@ -736,10 +736,10 @@ void func_001C0B00(void* block)
 }
 #endif
 
-INCLUDE_ASM("object/objnodes", func_001C0B68__FPffff);
+INCLUDE_ASM("object/objnodes", setOpaqueColour__FPffff);
 #ifdef SKIP_ASM
 // A colour with an alpha of 1.
-void func_001C0B68(float* colour, float r, float g, float b)
+void setOpaqueColour(float* colour, float r, float g, float b)
 {
     ASSERT(r <= 1.0f && g <= 1.0f && b <= 1.0f);
     colour[0] = 1.0f;

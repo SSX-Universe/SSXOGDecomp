@@ -1,10 +1,10 @@
 #include "common.h"
 
-INCLUDE_ASM("realcore/system/cmn/getm", func_0023B9EC);
+INCLUDE_ASM("realcore/system/cmn/getm", getm);
 #ifdef SKIP_ASM
 // 30.7%: checked against the assembly; the same logic. The original is hand-written assembly
 // Reads a big-endian number of 1 to 4 bytes.
-extern "C" unsigned int func_0023B9EC(const unsigned char* data, int bytes)
+extern "C" unsigned int getm(const unsigned char* data, int bytes)
 {
     if (bytes >= 3) {
         unsigned int value = (data[0] << 8) | data[1];
@@ -20,11 +20,11 @@ extern "C" unsigned int func_0023B9EC(const unsigned char* data, int bytes)
 }
 #endif
 
-INCLUDE_ASM("realcore/system/cmn/getm", func_0023BA54);
+INCLUDE_ASM("realcore/system/cmn/getm", geti);
 #ifdef SKIP_ASM
 // 68.8%: checked against the assembly; the same logic. The original is hand-written assembly
 // Reads a little-endian number of 1 to 4 bytes (the original loads it with lwl/lwr).
-extern "C" unsigned int func_0023BA54(const unsigned char* data, int bytes)
+extern "C" unsigned int geti(const unsigned char* data, int bytes)
 {
     struct __attribute__((packed)) Word {
         unsigned int value;
@@ -35,11 +35,11 @@ extern "C" unsigned int func_0023BA54(const unsigned char* data, int bytes)
 }
 #endif
 
-INCLUDE_ASM("realcore/system/cmn/getm", func_0023BA74);
+INCLUDE_ASM("realcore/system/cmn/getm", putm);
 #ifdef SKIP_ASM
 // 57.5%: checked against the assembly; the same logic. The original is hand-written assembly
 // Writes a big-endian number.
-extern "C" void func_0023BA74(void* dest, unsigned int value, int bytes)
+extern "C" void putm(void* dest, unsigned int value, int bytes)
 {
     unsigned char* out = static_cast<unsigned char*>(dest) + (bytes - 1);
 
@@ -50,11 +50,11 @@ extern "C" void func_0023BA74(void* dest, unsigned int value, int bytes)
 }
 #endif
 
-INCLUDE_ASM("realcore/system/cmn/getm", func_0023BA9C);
+INCLUDE_ASM("realcore/system/cmn/getm", puti);
 #ifdef SKIP_ASM
 // 41.7%: checked against the assembly; the same logic. The original is hand-written assembly
 // Writes a little-endian number.
-extern "C" void func_0023BA9C(void* dest, unsigned int value, int bytes)
+extern "C" void puti(void* dest, unsigned int value, int bytes)
 {
     unsigned char* out = static_cast<unsigned char*>(dest);
 

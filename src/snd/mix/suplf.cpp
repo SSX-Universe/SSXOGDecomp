@@ -3,13 +3,13 @@
 #ifdef SKIP_ASM
 #include "snd_unpack.h"
 
-extern "C" int func_00230790(SFILTERNODE* node, int frames, short* temp, short* out, int offset);
+extern "C" int SFILTER_unpacklf(SFILTERNODE* node, int frames, short* temp, short* out, int offset);
 #endif
 
-INCLUDE_ASM("snd/mix/suplf", func_00230790);
+INCLUDE_ASM("snd/mix/suplf", SFILTER_unpacklf);
 #ifdef SKIP_ASM
 // Reads looped 16-bit PCM.
-extern "C" int func_00230790(SFILTERNODE* node, int frames, short* temp, short* out, int offset)
+extern "C" int SFILTER_unpacklf(SFILTERNODE* node, int frames, short* temp, short* out, int offset)
 {
     UNPACKLFSTATE* state = reinterpret_cast<UNPACKLFSTATE*>(node);
 
@@ -33,14 +33,14 @@ extern "C" int func_00230790(SFILTERNODE* node, int frames, short* temp, short* 
 }
 #endif
 
-INCLUDE_ASM("snd/mix/suplf", func_00230858);
+INCLUDE_ASM("snd/mix/suplf", SFILTER_unpacklfinit);
 #ifdef SKIP_ASM
-extern "C" void func_00230858(SFILTERNODE* node, UNPACKINITPARAMS* params)
+extern "C" void SFILTER_unpacklfinit(SFILTERNODE* node, UNPACKINITPARAMS* params)
 {
     UNPACKLFSTATE* state = reinterpret_cast<UNPACKLFSTATE*>(node);
 
     state->curframe = 0;
-    state->sfn.filterfn = func_00230790;
+    state->sfn.filterfn = SFILTER_unpacklf;
     state->loopstart = params->sustainstart;
     state->psample = static_cast<const short*>(params->psample);
     state->loopend = params->sustainend;

@@ -66,10 +66,10 @@ extern "C" unsigned int iSNDrandom(void)
 }
 #endif
 
-INCLUDE_ASM("snd/cmn/srandom", func_0022ABF0);
+INCLUDE_ASM("snd/cmn/srandom", SNDpitchbend);
 #ifdef SKIP_ASM
 // Bends a sound's pitch.
-extern "C" int func_0022ABF0(int handle, int bend)
+extern "C" int SNDpitchbend(int handle, int bend)
 {
     int result;
 
@@ -83,19 +83,19 @@ extern "C" int func_0022ABF0(int handle, int bend)
 }
 #endif
 
-INCLUDE_ASM("snd/cmn/srandom", func_0022ACD8);
+INCLUDE_ASM("snd/cmn/srandom", SNDI_pitchbend);
 #ifdef SKIP_ASM
 // The same without the checks and the lock.
-extern "C" int func_0022ACD8(int handle, int bend)
+extern "C" int SNDI_pitchbend(int handle, int bend)
 {
     return setbend(handle, bend);
 }
 #endif
 
-INCLUDE_ASM("snd/cmn/srandom", func_0022AD90);
+INCLUDE_ASM("snd/cmn/srandom", SNDI_mixervoicedone);
 #ifdef SKIP_ASM
 // The software mixer's "voice finished" call: it counts from the first software voice.
-extern "C" void func_0022AD90(int voice)
+extern "C" void SNDI_mixervoicedone(int voice)
 {
     SNDVOICEI_free(voice + platsettings()->hwvoices);
 }

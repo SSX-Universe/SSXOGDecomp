@@ -5,7 +5,7 @@
 extern int gUnusedEntrySize; // takes the sizes the calls below have no use for
 
 extern "C" {
-unsigned int func_0023B9EC(const void* data, int bytes); // getm
+unsigned int getm(const void* data, int bytes); // getm
 int libc__strlen__FPCc(const char* text);               // strlen
 int stricmp_(const char* a, const char* b);
 char* func_0025B910(const char* text, int ch);           // strchr
@@ -19,10 +19,10 @@ inline int bigtype(const void* data)
 {
     int type;
 
-    if (func_0023B9EC(data, 2) == 0xC0FB) {
+    if (getm(data, 2) == 0xC0FB) {
         type = 1;
     } else {
-        type = func_0023B9EC(data, 4) == 0x42494746 ? 2 : 0;
+        type = getm(data, 4) == 0x42494746 ? 2 : 0;
     }
     return type;
 }
@@ -33,10 +33,10 @@ inline int bigsize(const void* data)
 
     switch (bigtype(data)) {
     case 1:
-        size = func_0023B9EC(header + 2, 2) + 4;
+        size = getm(header + 2, 2) + 4;
         break;
     case 2:
-        size = func_0023B9EC(header + 0xC, 4);
+        size = getm(header + 0xC, 4);
         break;
     }
     return size;
@@ -62,10 +62,10 @@ extern "C" char* BIG_locateentryz(const void* data, const char* name, int index,
             char* entryname = const_cast<char*>(entry) + 6;
             if ((name == 0 && i == index) || (name != 0 && stricmp_(entryname, name) == 0)) {
                 if (offset != 0) {
-                    *offset = func_0023B9EC(entry, 3);
+                    *offset = getm(entry, 3);
                 }
                 if (size != 0) {
-                    *size = func_0023B9EC(entry + 3, 3);
+                    *size = getm(entry + 3, 3);
                 }
                 return entryname;
             }
@@ -79,10 +79,10 @@ extern "C" char* BIG_locateentryz(const void* data, const char* name, int index,
             char* entryname = const_cast<char*>(entry) + 8;
             if ((name == 0 && i == index) || (name != 0 && stricmp_(entryname, name) == 0)) {
                 if (offset != 0) {
-                    *offset = func_0023B9EC(entry, 4);
+                    *offset = getm(entry, 4);
                 }
                 if (size != 0) {
-                    *size = func_0023B9EC(entry + 4, 4);
+                    *size = getm(entry + 4, 4);
                 }
                 return entryname;
             }
@@ -112,10 +112,10 @@ extern "C" int BIG_count(const void* data)
 
     switch (bigtype(data)) {
     case 1:
-        count = func_0023B9EC(header + 4, 2);
+        count = getm(header + 4, 2);
         break;
     case 2:
-        count = func_0023B9EC(header + 8, 4);
+        count = getm(header + 8, 4);
         break;
     }
     return count;

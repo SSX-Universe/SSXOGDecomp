@@ -250,10 +250,10 @@ void cPlayerShadow::LockShadowTexture()
 }
 #endif
 
-INCLUDE_ASM("render/bxshadow", func_001C1A88__13cPlayerShadowRPUl);
+INCLUDE_ASM("render/bxshadow", writeProjectionPacket__13cPlayerShadowRPUl);
 #ifdef SKIP_ASM
 // Appends the texture projection to a DMA packet: a source tag and an unpack of six quadwords.
-void cPlayerShadow::func_001C1A88(unsigned long*& packet)
+void cPlayerShadow::writeProjectionPacket(unsigned long*& packet)
 {
     unsigned long* p = packet;
     *p++ = 0x10000007;
@@ -281,20 +281,20 @@ INCLUDE_ASM("render/bxshadow", _GLOBAL_$I$CalculateShadowProjection__13cPlayerSh
 #include "ui/overlaycolours.h"
 #endif
 
-INCLUDE_ASM("render/bxshadow", func_001C1B80__FRC8t3Vectorf);
+INCLUDE_ASM("render/bxshadow", shadowDivideVector__FRC8t3Vectorf);
 #ifdef SKIP_ASM
 // This file's copy of t3Vector's division by a float.
-t3Vector func_001C1B80(const t3Vector& v, float divisor)
+t3Vector shadowDivideVector(const t3Vector& v, float divisor)
 {
     return t3Vector(v.Vector.X / divisor, v.Vector.Y / divisor, v.Vector.Z / divisor);
 }
 #endif
 
 
-INCLUDE_ASM("render/bxshadow", func_001C1BB0__FRC8t3VectorT0);
+INCLUDE_ASM("render/bxshadow", shadowDotProduct__FRC8t3VectorT0);
 #ifdef SKIP_ASM
 // This file's copy of t3Vector's dot product.
-float func_001C1BB0(const t3Vector& a, const t3Vector& b)
+float shadowDotProduct(const t3Vector& a, const t3Vector& b)
 {
     return a.Vector.X * b.Vector.X + a.Vector.Y * b.Vector.Y + a.Vector.Z * b.Vector.Z;
 }

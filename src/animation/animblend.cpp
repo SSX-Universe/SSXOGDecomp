@@ -9,9 +9,9 @@ extern "C" int abs(int);
 // A link in a list that ends in a sentinel held by the list's owner (descriptive names).
 struct tUnknown1EAC20 {
     void func_001EABD8(tUnknown1EAC20* node);
-    void func_001EACB0(tUnknown1EAC20* node);
+    void removeNode(tUnknown1EAC20* node);
     void removeAll();
-    void func_001EA750();
+    void clearBlend();
     void func_001EAAE0();
     void func_001EAAE8();
     void insertBefore(tUnknown1EAC20* node);
@@ -23,7 +23,7 @@ struct tUnknown1EAC20 {
     tUnknown1EAC20* getPrev();
     tUnknown1EAC20* getNext();
     void unlink();
-    void func_001EADB0(tUnknown1EAC20* node);
+    void linkBefore(tUnknown1EAC20* node);
     char Unknown00[0x28];
     int Unknown28;
     int Unknown2C;
@@ -46,7 +46,7 @@ struct tUnknown1EABD8Data {
     virtual void unknownSlot2();
 };
 struct tUnknown1EA768 {
-    void func_001EA768();
+    void applyBlend();
     char Unknown000[0x8];
     short Items[(0x194 - 0x8) / 6][3];
     short Targets[22][3]; // the second array
@@ -396,9 +396,9 @@ extern "C" void blendAngleList(tUnknownAngles* angles, tUnknownAngles* targets, 
 }
 #endif
 
-INCLUDE_ASM("animation/animblend", func_001EA750__14tUnknown1EAC20);
+INCLUDE_ASM("animation/animblend", clearBlend__14tUnknown1EAC20);
 #ifdef SKIP_ASM
-void tUnknown1EAC20::func_001EA750()
+void tUnknown1EAC20::clearBlend()
 {
     Unknown23C = 0;
     Unknown218 = 0;
@@ -407,11 +407,11 @@ void tUnknown1EAC20::func_001EA750()
 }
 #endif
 
-INCLUDE_ASM("animation/animblend", func_001EA768__14tUnknown1EA768);
+INCLUDE_ASM("animation/animblend", applyBlend__14tUnknown1EA768);
 #ifdef SKIP_ASM
 // 67.67%: checked against the assembly; the behaviour is the same; retail saves registers with sq/lq (this compiler
 // uses sd) and orders the loop's steps otherwise.
-void tUnknown1EA768::func_001EA768()
+void tUnknown1EA768::applyBlend()
 {
     int value = static_cast<int>(Level * 32768.0f);
     int level = value < 0 ? 0 : (value > 0x7FFF ? 0x7FFF : value);
@@ -591,9 +591,9 @@ int tUnknown1EAC20::getCount()
 }
 #endif
 
-INCLUDE_ASM("animation/animblend", func_001EACB0__14tUnknown1EAC20P14tUnknown1EAC20);
+INCLUDE_ASM("animation/animblend", removeNode__14tUnknown1EAC20P14tUnknown1EAC20);
 #ifdef SKIP_ASM
-void tUnknown1EAC20::func_001EACB0(tUnknown1EAC20* node)
+void tUnknown1EAC20::removeNode(tUnknown1EAC20* node)
 {
     node->Next->Prev = node->Prev;
     node->Prev->Next = node->Next;
@@ -663,9 +663,9 @@ void tUnknown1EAC20::unlink()
 }
 #endif
 
-INCLUDE_ASM("animation/animblend", func_001EADB0__14tUnknown1EAC20P14tUnknown1EAC20);
+INCLUDE_ASM("animation/animblend", linkBefore__14tUnknown1EAC20P14tUnknown1EAC20);
 #ifdef SKIP_ASM
-void tUnknown1EAC20::func_001EADB0(tUnknown1EAC20* node)
+void tUnknown1EAC20::linkBefore(tUnknown1EAC20* node)
 {
     node->Next = this;
     node->Prev = Prev;

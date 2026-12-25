@@ -244,12 +244,12 @@ int cScriptNode::runCommand()
     case 16:
         ASSERT(Rider != 0);
         reinterpret_cast<cBoarder*>(Rider)->extendSpeedBoost(command->Args[0].Real);
-        gpBXAudio->func_001F1C00(reinterpret_cast<cBoarder*>(Rider));
+        gpBXAudio->SaySpeedBoost(reinterpret_cast<cBoarder*>(Rider));
         break;
     case 17:
         ASSERT(Rider != 0);
         reinterpret_cast<cBoarder*>(Rider)->extendTrickBoost(command->Args[0].Real);
-        gpBXAudio->func_001F1E28(reinterpret_cast<cBoarder*>(Rider));
+        gpBXAudio->SayTrickBoost(reinterpret_cast<cBoarder*>(Rider));
         break;
     }
     return 1;

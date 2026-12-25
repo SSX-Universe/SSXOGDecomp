@@ -454,7 +454,7 @@ INCLUDE_ASM("ai/boarderrender", render__11cSnowStrips);
 void cSnowStrips::render()
 {
     if (NumStrips != 0) {
-        D_00295E90.func_0011ECD8(D_002852F8.getGame()->EffectsLoader->Textures[3], 1);
+        D_00295E90.BoarderRenderSetTexture(D_002852F8.getGame()->EffectsLoader->Textures[3], 1);
         D_00295E90.SetTextureClamp(0);
         D_00295E90.SetBlendMode(3);
         D_00295E90.SetDepthMask(1);
@@ -511,7 +511,7 @@ void cSnowStrips::render()
                     previous[k] = point;
                 }
                 lastV = v;
-                D_00295E90.func_0011ED58(count, vertices, 0);
+                D_00295E90.boarderrenderRenderStrip(count, vertices, 0);
             }
         }
         D_00295E90.SetDepthMask(0);
@@ -667,7 +667,7 @@ void cSnowBursts::render()
         tBoardSprayParticle99B0& particle = Bursts[(OldestBurst + i) % 30];
         ASSERT((unsigned)particle.Unknown44 < 4);
         int texture = particle.Unknown44 + 24;
-        D_00295E90.func_0011ECD8(D_002852F8.getGame()->EffectsLoader->Textures[texture], 1);
+        D_00295E90.BoarderRenderSetTexture(D_002852F8.getGame()->EffectsLoader->Textures[texture], 1);
         float size;
         if (particle.Unknown40 < 0.2f) {
             particle.Unknown20.Values[0] = particle.Unknown40 * particle.Unknown48 / 0.2f;
@@ -789,7 +789,7 @@ void cSnowPuffs::render()
         }
         ASSERT((unsigned)particle.Unknown40 < 4);
         int texture = particle.Unknown40 + 24;
-        D_00295E90.func_0011ECD8(D_002852F8.getGame()->EffectsLoader->Textures[texture], 1);
+        D_00295E90.BoarderRenderSetTexture(D_002852F8.getGame()->EffectsLoader->Textures[texture], 1);
         float size = maxFloat(particle.Unknown64 / particle.Unknown5C * particle.Unknown00, particle.Unknown60);
         if (particle.Unknown00 < particle.Unknown58) {
             particle.Unknown48.Values[0] = particle.Unknown44 * particle.Unknown00 / particle.Unknown58;
@@ -910,7 +910,7 @@ void cPowderPuffs::render()
         }
         ASSERT((unsigned)particle.Unknown1C < 4);
         int texture = particle.Unknown1C + 24;
-        D_00295E90.func_0011ECD8(D_002852F8.getGame()->EffectsLoader->Textures[texture], 1);
+        D_00295E90.BoarderRenderSetTexture(D_002852F8.getGame()->EffectsLoader->Textures[texture], 1);
         float size = maxFloat(particle.Unknown30 / particle.Unknown28 * particle.Unknown00, particle.Unknown2C);
         if (particle.Unknown00 < particle.Unknown24) {
             Colour.Values[0] = particle.Unknown20 * particle.Unknown00 / particle.Unknown24;
@@ -1085,7 +1085,7 @@ INCLUDE_ASM("ai/boarderrender", render__11cCarveSpray);
 void cCarveSpray::render()
 {
     if (NumPoints != 0) {
-        D_00295E90.func_0011ECD8(D_002852F8.getGame()->EffectsLoader->Textures[3], 1);
+        D_00295E90.BoarderRenderSetTexture(D_002852F8.getGame()->EffectsLoader->Textures[3], 1);
         D_00295E90.SetTextureClamp(0);
         D_00295E90.SetBlendMode(5);
         D_00295E90.SetDepthMask(1);
@@ -1120,7 +1120,7 @@ void cCarveSpray::render()
             fan[count].Position = newest.Unknown00[i];
             count++;
         }
-        D_00295E90.func_0011ED58(count, fan, 0);
+        D_00295E90.boarderrenderRenderStrip(count, fan, 0);
         tBxVertex vertices[150];
         for (int band = 1; band < 4; band++) {
             int count = 0;
@@ -1152,13 +1152,13 @@ void cCarveSpray::render()
                 count++;
                 if (particle->Unknown9C) {
                     if (count >= 3) {
-                        D_00295E90.func_0011ED58(count, vertices, 0);
+                        D_00295E90.boarderrenderRenderStrip(count, vertices, 0);
                     }
                     count = 0;
                 }
             }
             if (count >= 3) {
-                D_00295E90.func_0011ED58(count, vertices, 0);
+                D_00295E90.boarderrenderRenderStrip(count, vertices, 0);
             }
         }
         D_00295E90.SetDepthMask(0);
@@ -1430,7 +1430,7 @@ void cBoardEmitters::render()
     for (int i = 0; i < NumEmitters; i++) {
         tBoardSprayParticle4B60& particle = Emitters[(OldestEmitter + i) % 40];
         if (*reinterpret_cast<const int*>(&particle.Unknown000)) {
-            D_00295E90.func_0011ECD8(particle.Unknown140, 1);
+            D_00295E90.BoarderRenderSetTexture(particle.Unknown140, 1);
             D_00295E90.SetBlendMode(particle.Unknown144);
             D_00295E90.RenderParticleEmitter(particle.Unknown000);
         }
@@ -1717,7 +1717,7 @@ void cBoardTrailRing::render()
     }
     int layer = D_00295E90.getDrawLayer();
     D_00295E90.SetDrawLayer(2);
-        D_00295E90.func_0011ECD8(D_002852F8.getGame()->EffectsLoader->Textures[23], 1);
+        D_00295E90.BoarderRenderSetTexture(D_002852F8.getGame()->EffectsLoader->Textures[23], 1);
     D_00295E90.SetPixelTest(0, 0, 0.08f);
     D_00295E90.SetDepthMask(1);
     D_00295E90.SetAlphaSort(2, 0);
@@ -1856,14 +1856,14 @@ void cBoardTrailRing::renderSide(int side)
         odd = !odd;
         if (Records[index].IsEnd) {
             if (count >= 3) {
-                D_00295E90.func_0011ED58(count, vertices, 0);
+                D_00295E90.boarderrenderRenderStrip(count, vertices, 0);
             }
             count = 0;
         }
         index--;
     }
     if (count >= 3) {
-        D_00295E90.func_0011ED58(count, vertices, 0);
+        D_00295E90.boarderrenderRenderStrip(count, vertices, 0);
     }
 }
 #endif
@@ -1963,7 +1963,7 @@ INCLUDE_ASM("ai/boarderrender", render__16cPlayerIndicator);
 // Draws the indicator: a strip through the four points, as wide on the screen at any distance within a range.
 void cPlayerIndicator::render()
 {
-    D_00295E90.func_0011ECD8(D_002852F8.getGame()->EffectsLoader->Textures[33], 1);
+    D_00295E90.BoarderRenderSetTexture(D_002852F8.getGame()->EffectsLoader->Textures[33], 1);
     D_00295E90.SetPixelTest(0, 0, 0.08f);
     D_00295E90.SetDepthMask(1);
     D_00295E90.SetAlphaSort(2, 0);
@@ -2198,7 +2198,7 @@ void cBoarderRender::update()
 
 INCLUDE_ASM("ai/boarderrender", updateLights__14cBoarderRender);
 #ifdef SKIP_ASM
-void func_0021D410(cCourseData* table, const t4vect* position, tBoarderRenderVector* ambient,
+void getCourseLight(cCourseData* table, const t4vect* position, tBoarderRenderVector* ambient,
     tBoarderRenderVector* colours, tBoarderRenderVector* directions);
 
 // Takes the light at the rider from the world: an ambient colour and three lights, and their sum in Unknown470.
@@ -2208,7 +2208,7 @@ void cBoarderRender::updateLights()
         const t4Matrix& matrix = RiderMatrix;
         t4Vector position(matrix.Rows[3].Vector.X, matrix.Rows[3].Vector.Y, matrix.Rows[3].Vector.Z,
                           matrix.Rows[3].Vector.W);
-        func_0021D410(&gCourseData, reinterpret_cast<const t4vect*>(&position), &Ambient, LightColours, LightDirections);
+        getCourseLight(&gCourseData, reinterpret_cast<const t4vect*>(&position), &Ambient, LightColours, LightDirections);
     }
     Ambient += Spray->Emitters.GlowLight;
     TotalLight = Ambient;
@@ -2297,7 +2297,7 @@ INCLUDE_ASM("ai/boarderrender", renderEffects__15cBoarderHandler);
 // Draws a trail's ribbon with its newest matrix (_Unknown/tu_001E65C0).
 void func_001E6620(tBoarderRenderRecord* record, tBoarderRenderMatrix* newest);
 // Draws the rider's model into the shadow's texture (_Unknown/tu_001EC068).
-void func_001EEB08(tUnknown1EE3E8* model, cPlayerShadow* shadow, const tARGB* colour, const tARGB* colour2);
+void drawColouredRider(tUnknown1EE3E8* model, cPlayerShadow* shadow, const tARGB* colour, const tARGB* colour2);
 
 // Draws the rider and what goes with him: the trails, the indicator above him and his shadow.
 void cBoarderHandler::renderEffects()
@@ -2367,7 +2367,7 @@ void cBoarderHandler::renderEffects()
     } else {
         *reinterpret_cast<tDrawMatrix*>(&DefaultBones[19]) = *reinterpret_cast<const tDrawMatrix*>(&BoardMatrix);
     }
-    Model.func_001EF0B0(2);
+    Model.poseMeshes(2);
     tLightMats lights;
     setLightMats(&lights, reinterpret_cast<const t4Vector*>(&Ambient),
                   reinterpret_cast<const t4Vector*>(&LightDirections[0]), reinterpret_cast<const t4Vector*>(&LightColours[0]),
@@ -2376,24 +2376,24 @@ void cBoarderHandler::renderEffects()
     if (Opacity < 0.95f) {
         D_00295E90.SetBlendMode(1);
         D_00295E90.SetAlphaSort(0, 0);
-        Model.func_001EEAB0(ModelLOD);
-        Model.func_001EEE30();
+        Model.drawLevel(ModelLOD);
+        Model.drawBlended();
         D_00295E90.SetPixelTest(1, 0, 0.08f);
         lights.Matrix1.Rows[3].Vector.W = Opacity * 128.0f;
         D_002913B0.LightMats.Matrix[0] = *reinterpret_cast<const tDrawMatrix*>(&lights.Matrix0);
         D_002913B0.LightMats.Matrix[1] = *reinterpret_cast<const tDrawMatrix*>(&lights.Matrix1);
         D_00295E90.SetBlendMode(3);
         D_00295E90.SetAlphaSort(2, 0);
-        Model.func_001EEAB0(ModelLOD);
-        Model.func_001EEE30();
+        Model.drawLevel(ModelLOD);
+        Model.drawBlended();
         D_00295E90.SetAlphaSort(0, 0);
         D_00295E90.SetPixelTest(0, 2, 0.08f);
     } else {
         D_002913B0.LightMats.Matrix[0] = *reinterpret_cast<const tDrawMatrix*>(&lights.Matrix0);
         D_002913B0.LightMats.Matrix[1] = *reinterpret_cast<const tDrawMatrix*>(&lights.Matrix1);
         D_00295E90.SetBlendMode(3);
-        Model.func_001EEAB0(ModelLOD);
-        Model.func_001EEE30();
+        Model.drawLevel(ModelLOD);
+        Model.drawBlended();
     }
 
     if (D_002852F8.getGame()) {
@@ -2424,7 +2424,7 @@ void cBoarderHandler::renderEffects()
             float shade = 0.3f - height / -5.0f * 0.3f;
             tARGB colour(1.0f, shade, shade, shade);
             tARGB colour2(1.0f, 0.3f, 0.3f, 0.3f);
-            func_001EEB08(&Model, Shadow, &colour, &colour2);
+            drawColouredRider(&Model, Shadow, &colour, &colour2);
             D_00295E90.RestoreFrameLock();
             D_00295E90.SetPixelTest(0, 2, 0.08f);
             D_00295E90.SetDepthMask(0);
@@ -2531,9 +2531,9 @@ void cUnknown295E90::LockFrameToTexture(int index)
 }
 #endif
 
-INCLUDE_ASM("ai/boarderrender", func_0011ECD8__14cUnknown295E90ii);
+INCLUDE_ASM("ai/boarderrender", BoarderRenderSetTexture__14cUnknown295E90ii);
 #ifdef SKIP_ASM
-void cUnknown295E90::func_0011ECD8(int textureId, int context)
+void cUnknown295E90::BoarderRenderSetTexture(int textureId, int context)
 {
     if (textureId < 0) {
         D_002913B0.SetTexture(-1, context);
@@ -2591,11 +2591,11 @@ void cUnknown295E90::SetBlendMode(int value)
 }
 #endif
 
-INCLUDE_ASM("ai/boarderrender", func_0011ED58__14cUnknown295E90iPC9tBxVertexi);
+INCLUDE_ASM("ai/boarderrender", boarderrenderRenderStrip__14cUnknown295E90iPC9tBxVertexi);
 #ifdef SKIP_ASM
-void cUnknown295E90::func_0011ED58(int numVertices, const tBxVertex* vertices, int unknown)
+void cUnknown295E90::boarderrenderRenderStrip(int numVertices, const tBxVertex* vertices, int unknown)
 {
-    D_002913B0.func_001C6BF8(numVertices, vertices);
+    D_002913B0.RenderPointStrip(numVertices, vertices);
 }
 #endif
 
@@ -2720,10 +2720,10 @@ void tBoarderValue::func_0011EE18(float value)
 #endif
 
 
-INCLUDE_ASM("ai/boarderrender", func_0011EE28);
+INCLUDE_ASM("ai/boarderrender", scaleVector);
 #ifdef SKIP_ASM
 // A header inline's copy, out of line.
-extern "C" t4Vector func_0011EE28(const t4Vector& a, float scale)
+extern "C" t4Vector scaleVector(const t4Vector& a, float scale)
 {
     return a * scale;
 }
@@ -2754,10 +2754,10 @@ float t3vect::operator*(const t3vect& v) const
 #endif
 
 
-INCLUDE_ASM("ai/boarderrender", func_0011EEB8__FPv);
+INCLUDE_ASM("ai/boarderrender", boarderRenderFreeBlock__FPv);
 #ifdef SKIP_ASM
 // The unit's copy of operator delete.
-void func_0011EEB8(void* block)
+void boarderRenderFreeBlock(void* block)
 {
     if (isInPool(&D_00298590, block)) {
         MemPool_Free(&D_00298590, block);

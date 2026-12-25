@@ -153,11 +153,11 @@ void bxSphereTree::drawLeaves(int depth, const t4Vector& center, int level, int 
 }
 #endif
 
-INCLUDE_ASM("intersect/bxtree", func_0020E420__FRC8t4Vectorf);
+INCLUDE_ASM("intersect/bxtree", bxTreeScaleVector__FRC8t4Vectorf);
 #ifdef SKIP_ASM
 // This file's out-of-line copy of operator*(const t4Vector&, float) (math/vector.h), as a function of its own (as
 // intersect/riderspheretree has it); the calls go to the first copy in the executable (0x1110C0).
-t4Vector func_0020E420(const t4Vector& a, float scale)
+t4Vector bxTreeScaleVector(const t4Vector& a, float scale)
 {
     return a * scale;
 }

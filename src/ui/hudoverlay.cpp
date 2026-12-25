@@ -74,9 +74,9 @@ static inline bool isLessonRiding(const cLessonMan* man)
 }
 void formatTime(int time, unsigned short* out); // ui/overlayman
 void drawWrappedText(const char* text, float x, float y, float width, float scale, const tARGB& colour, int flags);
-void func_0019A8F0(unsigned short* dest, const char* format, ...);
+void USTR_asciisprintf(unsigned short* dest, const char* format, ...);
 extern "C" int sprintf(char* out, const char* format, ...);
-const unsigned short* func_00234E80(cUnknownTextTable* table, int id);
+const unsigned short* LOCALE_getstr(cUnknownTextTable* table, int id);
 extern int gHUDLayout; // the layout in use
 extern "C" {
 void drawPicture(cScreenOverlay* overlay, int picture, int flags, float x, float y, float width, float height);
@@ -446,7 +446,7 @@ void cHUDOverlay::updateOverlay()
                 cBoarder* boarder = D_002852F8.getGame()->Views[i].Boarder;
                 if (boarder && boarder->FinishTime < 0) {
                     if (time == 10) {
-                        gpBXAudio->func_001F20A8();
+                        gpBXAudio->SayTenSecondsLeft();
                     }
                     gpBXAudio->CountdownBeep();
                     break;
@@ -479,7 +479,7 @@ void cHUDOverlay::updateOverlay()
                 rider->TrickPoints = boarder->getScoring()->getCurTrickPoints();
                 if (ShownParts & 0x2000) {
                     if (rider->CountedPoints % 100 < EA::Math::floatToInt(previous) % 100) {
-                        gpBXAudio->func_00202200();
+                        gpBXAudio->PlayPointsCount();
                     }
                 }
             } else {
@@ -490,7 +490,7 @@ void cHUDOverlay::updateOverlay()
             if ((rider->Boost < 1.0f / 3.0f && shown >= 1.0f / 3.0f)
                 || (rider->Boost < 2.0f / 3.0f && shown >= 2.0f / 3.0f)
                 || (rider->Boost < 1.0f && shown >= 1.0f)) {
-                gpBXAudio->func_00200AB0();
+                gpBXAudio->PlayBoostSectionFull();
             }
             rider->Boost = shown;
             rider->TrickPower = rateslide(rider->TrickPower, boarder->getScoring()->getCurTrickPower(),
@@ -1173,7 +1173,7 @@ void cHUDOverlay::drawText(int index, float top, float left, float width, float 
                     break;
                 }
                 entry = &hudEntry(8);
-                func_0019A8F0(text, "%d seconds", event.Unknown4);
+                USTR_asciisprintf(text, "%d seconds", event.Unknown4);
                 x = entry->Unknown00;
             } else if (event.Type == 10) {
                 float time = event.Time / event.Duration * 2.0f;
@@ -1331,12 +1331,12 @@ void cHUDOverlay::drawText(int index, float top, float left, float width, float 
     cReplay* replay = D_002852F8.getGame()->Replay;
     if (replay && replay->ReplayError && replay->State == 0 && replay->ShowError > 0) {
         int textWidth = D_002852F8.getGame()->MenuFont->textExtent(
-            func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0xDB), 0, 1.0f);
+            LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0xDB), 0, 1.0f);
         float x = left + width * 0.5f - textWidth * 0.5f;
         float y = top + height - 30.0f;
         gShapeRenderer.setColour(alpha, 1.0f, 198.0f / 255.0f, 0.0f);
         D_002852F8.getGame()->MenuFont->textShadowed(
-            x, y, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0xDB));
+            x, y, LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0xDB));
     }
 }
 #endif
@@ -1380,35 +1380,35 @@ float cHUDOverlay::getBounceOffset(float time, float scale)
 
 INCLUDE_ASM("ui/hudoverlay", _GLOBAL_$I$__11cHUDOverlay);
 
-INCLUDE_ASM("ui/hudoverlay", func_001BD168);
+INCLUDE_ASM("ui/hudoverlay", hudSetTextureClamp);
 #ifdef SKIP_ASM
 // This file's copy of one of cUnknown295E90's inline forwarders.
-extern "C" void func_001BD168(cUnknown295E90* graphics, int value)
+extern "C" void hudSetTextureClamp(cUnknown295E90* graphics, int value)
 {
     D_002913B0.SetTextureClamp(value, 1);
 }
 #endif
 
-INCLUDE_ASM("ui/hudoverlay", func_001BD178);
+INCLUDE_ASM("ui/hudoverlay", hudSetDrawLayer);
 #ifdef SKIP_ASM
-extern "C" void func_001BD178(cUnknown295E90* graphics, int layer)
+extern "C" void hudSetDrawLayer(cUnknown295E90* graphics, int layer)
 {
     D_002913B0.SetDrawLayer(layer);
 }
 #endif
 
-INCLUDE_ASM("ui/hudoverlay", func_001BD188);
+INCLUDE_ASM("ui/hudoverlay", hudSetPixelTest);
 #ifdef SKIP_ASM
-extern "C" void func_001BD188(cUnknown295E90* graphics, int value, int value2, float f)
+extern "C" void hudSetPixelTest(cUnknown295E90* graphics, int value, int value2, float f)
 {
     D_002913B0.SetPixelTest(value, value2, f, 1);
 }
 #endif
 
-INCLUDE_ASM("ui/hudoverlay", func_001BD198);
+INCLUDE_ASM("ui/hudoverlay", hudSetBlendMode);
 #ifdef SKIP_ASM
 // This file's copy of one of cUnknown295E90's inline forwarders.
-extern "C" void func_001BD198(cUnknown295E90* graphics, int value)
+extern "C" void hudSetBlendMode(cUnknown295E90* graphics, int value)
 {
     D_002913B0.SetBlendMode(value, 1);
 }
@@ -1441,58 +1441,58 @@ extern "C" tHUDEntry* getHUDEntry(cHUDOverlay* hud, int index)
 
 INCLUDE_ASM("ui/hudoverlay", _$_11cHUDOverlay);
 
-INCLUDE_ASM("ui/hudoverlay", func_001BD1F8);
+INCLUDE_ASM("ui/hudoverlay", hudIsPerView);
 #ifdef SKIP_ASM
-extern "C" int func_001BD1F8(cScreenOverlay* overlay)
+extern "C" int hudIsPerView(cScreenOverlay* overlay)
 {
     return 0;
 }
 #endif
 
-INCLUDE_ASM("ui/hudoverlay", func_001BD200);
+INCLUDE_ASM("ui/hudoverlay", hudRestoreFlags);
 #ifdef SKIP_ASM
 // This file's copies of cScreenOverlay's inline virtuals.
-extern "C" void func_001BD200(cScreenOverlay* overlay)
+extern "C" void hudRestoreFlags(cScreenOverlay* overlay)
 {
     overlay->Flags = overlay->SavedFlags;
 }
 #endif
 
-INCLUDE_ASM("ui/hudoverlay", func_001BD210);
+INCLUDE_ASM("ui/hudoverlay", hudSaveFlags);
 #ifdef SKIP_ASM
-extern "C" void func_001BD210(cScreenOverlay* overlay)
+extern "C" void hudSaveFlags(cScreenOverlay* overlay)
 {
     overlay->SavedFlags = overlay->Flags;
 }
 #endif
 
-INCLUDE_ASM("ui/hudoverlay", func_001BD220);
+INCLUDE_ASM("ui/hudoverlay", hudGetPopFinishOverlay);
 #ifdef SKIP_ASM
-extern "C" int func_001BD220(cScreenOverlay* overlay)
+extern "C" int hudGetPopFinishOverlay(cScreenOverlay* overlay)
 {
     return 0;
 }
 #endif
 
-INCLUDE_ASM("ui/hudoverlay", func_001BD228);
+INCLUDE_ASM("ui/hudoverlay", hudGetRaceResultsOverlay);
 #ifdef SKIP_ASM
-extern "C" int func_001BD228(cScreenOverlay* overlay)
+extern "C" int hudGetRaceResultsOverlay(cScreenOverlay* overlay)
 {
     return 0;
 }
 #endif
 
-INCLUDE_ASM("ui/hudoverlay", func_001BD230);
+INCLUDE_ASM("ui/hudoverlay", hudGetPauseMenuOverlay);
 #ifdef SKIP_ASM
-extern "C" int func_001BD230(cScreenOverlay* overlay)
+extern "C" int hudGetPauseMenuOverlay(cScreenOverlay* overlay)
 {
     return 0;
 }
 #endif
 
-INCLUDE_ASM("ui/hudoverlay", func_001BD238);
+INCLUDE_ASM("ui/hudoverlay", hudGetReplayOverlay);
 #ifdef SKIP_ASM
-extern "C" int func_001BD238(cScreenOverlay* overlay)
+extern "C" int hudGetReplayOverlay(cScreenOverlay* overlay)
 {
     return 0;
 }
@@ -1511,10 +1511,10 @@ cUnknown1BD240::~cUnknown1BD240()
 }
 #endif
 
-INCLUDE_ASM("ui/hudoverlay", func_001BD268);
+INCLUDE_ASM("ui/hudoverlay", hudFreeArray);
 #ifdef SKIP_ASM
 // This file's copy of the inline that frees a block: to the pool it came from, or to REAL (operator delete[]).
-extern "C" void func_001BD268(void* block)
+extern "C" void hudFreeArray(void* block)
 {
     if (isInPool(&D_00298590, block)) {
         MemPool_Free(&D_00298590, block);

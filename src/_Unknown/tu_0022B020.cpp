@@ -7,7 +7,7 @@
 // The PS2 and IOP calls, by address where Sony's library has no names here.
 extern "C" {
 void SNDI_memcpy(void* dest, const void* src, int size); // copy
-void func_0022D8C8(void* dest, int size);                  // clear
+void SNDI_memclear(void* dest, int size);                  // clear
 int func_00246510(int wait, int command, ...);             // sceSdRemote
 void func_002463C8(void);                                  // sceSdRemoteInit
 int func_00246720(int);
@@ -32,25 +32,25 @@ void WaitSema(int sema);
 int CreateThread(void* param);
 void StartThread(int thread, void* arg);
 void FlushCache(int mode);
-void func_0022C7A0(int value, int param);
-void func_0022D150(void* a, int b, int c, int d);
-void func_0022D418(void);
+void SNDDRV_initfx(int value, int param);
+void SNDDRV_queuedownload(void* a, int b, int c, int d);
+void SNDDRV_kicktransfers(void);
 void MIX_create(void* output);
 void MIX_destroy(void);
-void func_0022F4F8(short** mix, int samples); // the software mixer: a block of samples into both channels
+void MIX_audio(short** mix, int samples); // the software mixer: a block of samples into both channels
 void MIX_stop(int voice);
-void func_0022F8C8(int voice, float* levels, float volume);
-void func_0022FD38(int voice, float level);
+void MIX_setvol(int voice, float* levels, float volume);
+void MIX_setfxlevel(int voice, float level);
 void MIX_setpitch(int voice, int pitch);
 void MIX_settimemult(int voice, int value);
 void MIX_setclip(int voice, int value);
 void MIX_sethighpass(int voice, int value);
-void func_0022FF78(int voice, float value);
-void func_0022AD90(int voice);
+void MIX_setlowpass(int voice, float value);
+void SNDI_mixervoicedone(int voice);
 int SNDSYSI_timerservice(int ms);
-void func_0022B020(void* packet, void* data);
-void func_0022B060(void);
-int func_0022C620(void);
+void SNDDRV_sifcmdhandler(void* packet, void* data);
+void SNDDRV_thread(void);
+int SNDDRV_wakethread(void);
 }
 
 extern int gSndPlatformStarted[];      // set once the PS2 side has been started
@@ -105,11 +105,11 @@ static inline int loadmodule(const char* name, const char* fallback)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0022B020", func_0022B020);
+INCLUDE_ASM("_Unknown/tu_0022B020", SNDDRV_sifcmdhandler);
 #ifdef SKIP_ASM
 // 75.0%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 // Commands from the IOP module: its buffer's address, or the state of its voices.
-extern "C" void func_0022B020(void* packet, void* data)
+extern "C" void SNDDRV_sifcmdhandler(void* packet, void* data)
 {
     int* command = static_cast<int*>(packet);
 
@@ -124,11 +124,11 @@ extern "C" void func_0022B020(void* packet, void* data)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0022B020", func_0022B060);
+INCLUDE_ASM("_Unknown/tu_0022B020", SNDDRV_thread);
 #ifdef SKIP_ASM
 // 56.3%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 // The server thread, woken by the SPU2 each time half of the mix buffer has played.
-extern "C" void func_0022B060(void)
+extern "C" void SNDDRV_thread(void)
 {
     for (;;) {
         func_00264500();
@@ -140,10 +140,10 @@ extern "C" void func_0022B060(void)
         SNDSYSI_timerservice(0xBB);
         if (SndDrvPs2.iopbuffer != 0) {
             if (platsettings()->outputrate != 24000) {
-                func_0022F4F8(SndDrvPs2.mix, 0x100);
+                MIX_audio(SndDrvPs2.mix, 0x100);
             } else {
                 // half the samples, each then doubled in place from the end
-                func_0022F4F8(SndDrvPs2.mix, 0x80);
+                MIX_audio(SndDrvPs2.mix, 0x80);
                 for (int ch = 0; ch < 2; ch++) {
                     short* src = SndDrvPs2.mix[ch] + 0x7F;
                     short* dest = SndDrvPs2.mix[ch] + 0xFE;
@@ -209,11 +209,11 @@ extern "C" int SNDPLATFORM_init(void)
     }
 
     sndgs.installed = 1;
-    SNDSYS_add100hzclient(func_0022D418);
+    SNDSYS_add100hzclient(SNDDRV_kicktransfers);
     sndgs.installed = 0;
 
     if (gSndPlatformStarted[0] == 0) {
-        snddrvthreadparam[1] = reinterpret_cast<int>(func_0022B060);
+        snddrvthreadparam[1] = reinterpret_cast<int>(SNDDRV_thread);
         snddrvthreadparam[2] = reinterpret_cast<int>(snddrvthreadstack);
         snddrvthreadparam[3] = 0x2000;
         snddrvthreadparam[5] = 10;
@@ -221,11 +221,11 @@ extern "C" int SNDPLATFORM_init(void)
         snddrvthreadparam[8] = 0;
         snddrvthreadid[0] = CreateThread(snddrvthreadparam);
         StartThread(snddrvthreadid[0], 0);
-        func_0022D150(D_0029AC80, 0x5000, 0x10, 1);
+        SNDDRV_queuedownload(D_0029AC80, 0x5000, 0x10, 1);
         func_00264470(func_002644D0(), 100);
     }
 
-    func_0022C7A0(static_cast<signed char>(SndDrvPs2.Unknown3BD1 | 0x40),
+    SNDDRV_initfx(static_cast<signed char>(SndDrvPs2.Unknown3BD1 | 0x40),
                   *reinterpret_cast<int*>(&sndgs.fxbus[0]));
 
     for (i = 0; i < s->numoutputs; i++) {
@@ -243,7 +243,7 @@ extern "C" int SNDPLATFORM_init(void)
             output.channels = 2;
             output.voices = s->swvoices;
             output.rate = s->outputrate;
-            output.finished = func_0022AD90;
+            output.finished = SNDI_mixervoicedone;
             output.Unknown06 = 0;
             MIX_create(&output);
             D_0029FAB8[0] = 0;
@@ -256,7 +256,7 @@ extern "C" int SNDPLATFORM_init(void)
                 reinterpret_cast<short*>(reinterpret_cast<unsigned int>(buffer) | 0x20000000);
             SndDrvPs2.mix[0] =
                 reinterpret_cast<short*>(reinterpret_cast<unsigned int>(buffer + 0x200) | 0x20000000);
-            func_0022D8C8(buffer, 0x400);
+            SNDI_memclear(buffer, 0x400);
             FlushCache(0);
             gSndMixSifDma.src = buffer;
             gSndMixSifDma.dest = SndDrvPs2.iopbuffer;
@@ -279,7 +279,7 @@ extern "C" int SNDPLATFORM_init(void)
             func_00246510(1, 0x8010, 0xF81, 0x7FFF);
             func_00246510(1, 0x8010, 0x1081, 0x7FFF);
             if (gSndPlatformStarted[0] == 0) {
-                func_00246510(1, 0x8110, 1, func_0022C620);
+                func_00246510(1, 0x8110, 1, SNDDRV_wakethread);
                 func_00246510(1, 0x80E0, 1, 0x10, SndDrvPs2.iopbuffer, 0x800);
             }
             break;
@@ -294,7 +294,7 @@ extern "C" int SNDPLATFORM_init(void)
             EE_READ_STATUS(status);
         } while (status & EE_STATUS_EIE);
         func_00266668(gSndSifCmdBuffer, 0x10);
-        func_00266698(1, func_0022B020, snddrvcmdbuffer);
+        func_00266698(1, SNDDRV_sifcmdhandler, snddrvcmdbuffer);
         EE_EI();
         reinterpret_cast<unsigned char*>(gSndStartCmd)[0] = 0x18;
         gSndStartCmd[3] = 0x601;
@@ -403,13 +403,13 @@ extern "C" int SNDPLATFORM_setpitch(int key)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0022B020", func_0022BD38);
+INCLUDE_ASM("_Unknown/tu_0022B020", SNDPLATFORM_setfxlevel);
 #ifdef SKIP_ASM
 // 96.9%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 // The sound library was assembled with -G0 (1/127 built with lui/ori): with `as -G0` this is a match. A
 // configure.py setting, not a source change.
 // Puts a voice into the effect or takes it out, and for a software voice sets how much goes in.
-extern "C" int func_0022BD38(int key)
+extern "C" int SNDPLATFORM_setfxlevel(int key)
 {
     SNDPLATVOICE* plat = &SndDrvPs2.voice[key];
     CHANPUB* chan = &sndgs.chan[key];
@@ -425,7 +425,7 @@ extern "C" int func_0022BD38(int key)
         }
     } else {
         for (i = 0; i < plat->numchan; i++) {
-            func_0022FD38(chan->voices[i] - platsettings()->hwvoices, chan->drylevel[0] * (1.0f / 127.0f));
+            MIX_setfxlevel(chan->voices[i] - platsettings()->hwvoices, chan->drylevel[0] * (1.0f / 127.0f));
         }
     }
     return 0;
@@ -452,7 +452,7 @@ extern "C" void SNDPLATFORM_setvol(int key)
 
             levels[0] = SndDrvPs2.voice[chan->voices[i]].left * (1.0f / 127.0f);
             levels[1] = SndDrvPs2.voice[chan->voices[i]].right * (1.0f / 127.0f);
-            func_0022F8C8(chan->voices[i] - platsettings()->hwvoices, levels, chan->finalvol * (1.0f / 127.0f));
+            MIX_setvol(chan->voices[i] - platsettings()->hwvoices, levels, chan->finalvol * (1.0f / 127.0f));
         }
     }
 }
@@ -548,10 +548,10 @@ extern "C" void SNDPLATFORM_getvoicerange(int rendermode, int* first, int* end)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0022B020", func_0022C2A0);
+INCLUDE_ASM("_Unknown/tu_0022B020", SNDPLATFORM_timemult);
 #ifdef SKIP_ASM
 // 93.8%: checked against the assembly; the same logic. Registers, instruction order or layout differ
-extern "C" int func_0022C2A0(int key, int value)
+extern "C" int SNDPLATFORM_timemult(int key, int value)
 {
     SNDPLATVOICE* plat = &SndDrvPs2.voice[key];
 
@@ -566,10 +566,10 @@ extern "C" int func_0022C2A0(int key, int value)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0022B020", func_0022C368);
+INCLUDE_ASM("_Unknown/tu_0022B020", SNDPLATFORM_setclip);
 #ifdef SKIP_ASM
 // 95.6%: checked against the assembly; the same logic. Registers, instruction order or layout differ
-extern "C" void func_0022C368(int key, int value)
+extern "C" void SNDPLATFORM_setclip(int key, int value)
 {
     SNDPLATVOICE* plat = &SndDrvPs2.voice[key];
 
@@ -583,11 +583,11 @@ extern "C" void func_0022C368(int key, int value)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0022B020", func_0022C428);
+INCLUDE_ASM("_Unknown/tu_0022B020", SNDPLATFORM_lowpass);
 #ifdef SKIP_ASM
 // 96.6%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 // A frequency for the software voice's filter, as a part of the highest one the output rate allows.
-extern "C" void func_0022C428(int key, int frequency)
+extern "C" void SNDPLATFORM_lowpass(int key, int frequency)
 {
     SNDPLATVOICE* plat = &SndDrvPs2.voice[key];
 
@@ -596,16 +596,16 @@ extern "C" void func_0022C428(int key, int frequency)
         CHANPUB* chan = &sndgs.chan[key];
 
         for (int i = 0; i < plat->numchan; i++) {
-            func_0022FF78(chan->voices[i] - platsettings()->hwvoices, part);
+            MIX_setlowpass(chan->voices[i] - platsettings()->hwvoices, part);
         }
     }
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0022B020", func_0022C520);
+INCLUDE_ASM("_Unknown/tu_0022B020", SNDPLATFORM_highpass);
 #ifdef SKIP_ASM
 // 95.6%: checked against the assembly; the same logic. Registers, instruction order or layout differ
-extern "C" void func_0022C520(int key, int value)
+extern "C" void SNDPLATFORM_highpass(int key, int value)
 {
     SNDPLATVOICE* plat = &SndDrvPs2.voice[key];
 
@@ -619,11 +619,11 @@ extern "C" void func_0022C520(int key, int value)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0022B020", func_0022C5E0);
+INCLUDE_ASM("_Unknown/tu_0022B020", SNDDRV_doublesamples);
 #ifdef SKIP_ASM
 // 61.9%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 // Doubles each sample in place, from the end.
-extern "C" void func_0022C5E0(int count, short* samples)
+extern "C" void SNDDRV_doublesamples(int count, short* samples)
 {
     int i = count - 1;
     short* src = samples + i;
@@ -638,10 +638,10 @@ extern "C" void func_0022C5E0(int count, short* samples)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0022B020", func_0022C620);
+INCLUDE_ASM("_Unknown/tu_0022B020", SNDDRV_wakethread);
 #ifdef SKIP_ASM
 // 56.4%: checked against the assembly; the same logic. Registers, instruction order or layout differ
-extern "C" int func_0022C620(void)
+extern "C" int SNDDRV_wakethread(void)
 {
     if (sndgs.installed) {
         func_00264510(snddrvthreadid[0]);
@@ -650,10 +650,10 @@ extern "C" int func_0022C620(void)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0022B020", func_0022C658);
+INCLUDE_ASM("_Unknown/tu_0022B020", SNDDRV_strcat);
 #ifdef SKIP_ASM
 // 65.6%: checked against the assembly; the same logic. Registers, instruction order or layout differ
-extern "C" void func_0022C658(char* dest, const char* src)
+extern "C" void SNDDRV_strcat(char* dest, const char* src)
 {
     append(dest, src);
 }

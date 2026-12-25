@@ -96,9 +96,9 @@ extern "C" void setDefaults(cInput* input, cPadDevice* pad)
 }
 #endif
 
-INCLUDE_ASM("input/input", func_00181638);
+INCLUDE_ASM("input/input", inputCheckExact);
 #ifdef SKIP_ASM
-extern "C" int func_00181638(cInput* input, int index)
+extern "C" int inputCheckExact(cInput* input, int index)
 {
     return input->checkExact(index);
 }
@@ -112,9 +112,9 @@ extern "C" int isAny(cInput* input, int index)
 }
 #endif
 
-INCLUDE_ASM("input/input", func_00181688);
+INCLUDE_ASM("input/input", inputCheckExactPressed);
 #ifdef SKIP_ASM
-extern "C" int func_00181688(cInput* input, int index)
+extern "C" int inputCheckExactPressed(cInput* input, int index)
 {
     return input->checkExactPressed(index);
 }
@@ -505,10 +505,10 @@ int cInput::getKey()
 }
 #endif
 
-INCLUDE_ASM("input/input", func_001821B8__FPv);
+INCLUDE_ASM("input/input", inputFreeBlock__FPv);
 #ifdef SKIP_ASM
 // This file's copy of the inline that frees a block: to the pool it came from, or to REAL (operator delete).
-void func_001821B8(void* block)
+void inputFreeBlock(void* block)
 {
     if (isInPool(&D_00298590, block)) {
         MemPool_Free(&D_00298590, block);

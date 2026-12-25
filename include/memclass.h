@@ -48,16 +48,16 @@ int libc__strlen(const char* text); // strlen
 
 extern "C" {
 // This game's names.
-void func_0023EA58(int mutex);
+void destroyThreadLock(int mutex);
 void takeThreadLock(int mutex);
-void func_0023EA60(int mutex);
+void releaseThreadLock(int mutex);
 int createThreadLock(void);
 char* libc__strcpy_newlib_(char* dest, const char* src);
 void MEM_fill(void* dest, unsigned int value, int size);
-void func_0023BA74(void* dest, unsigned int value, int bytes);
-void func_0023BA9C(void* dest, unsigned int value, int bytes);
-int func_0023B4D8(MEMBLOCK* block);
-int func_0023B638(int classID);
+void putm(void* dest, unsigned int value, int bytes);
+void puti(void* dest, unsigned int value, int bytes);
+int MEM_checkblock(MEMBLOCK* block);
+int MEM_validateclass(int classID);
 // Writes a block's header, end mark and name; returns the length of it all.
 int MEM_initblock(MEMBLOCK* block, const char* name, int size, int infosize, int type, MEMBLOCK* prev, MEMBLOCK* next);
 // The bytes the class of flags adds after a block's data, its name included.
@@ -99,7 +99,7 @@ int func_002CDF08(int classID);
 int func_002CDFD8(void);
 
 // The bytes a block of the class of flags takes after its data: the class's extra, and the name when the class
-// keeps names. func_0023AB60 is its out of line form; retail has it inlined in the allocator.
+// keeps names. MEM_blockinfosize is its out of line form; retail has it inlined in the allocator.
 inline int MEM_infosize(const char* name, int flags)
 {
     MEMCLASS* mem = memclass[flags & 0xF];

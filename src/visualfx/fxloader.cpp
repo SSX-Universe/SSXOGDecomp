@@ -5,8 +5,8 @@
 #include "visualfx/effectsloader.h"
 
 extern "C" void REAL__MEM_free(void* block);
-extern "C" void* func_00237408(const char* file, int flags); // opens a shape file
-extern "C" SHAPE* func_0023BFF0(void* file, const char* name);
+extern "C" void* FILESYNC_loadfileadr(const char* file, int flags); // opens a shape file
+extern "C" SHAPE* SHAPE_findentry(void* file, const char* name);
 
 // One of the particle textures: the shape's name and how it is added.
 struct tParticleTexture {
@@ -21,9 +21,9 @@ INCLUDE_ASM("visualfx/fxloader", __14cEffectsLoader);
 #ifdef SKIP_ASM
 cEffectsLoader::cEffectsLoader()
 {
-    void* file = func_00237408("data/textures/particle.ssh", 0x10);
+    void* file = FILESYNC_loadfileadr("data/textures/particle.ssh", 0x10);
     for (int i = 0; i < 34; i++) {
-        Textures[i] = D_00295E90.AddTexture(func_0023BFF0(file, kParticleTextures[i].Name), kParticleTextures[i].Name,
+        Textures[i] = D_00295E90.AddTexture(SHAPE_findentry(file, kParticleTextures[i].Name), kParticleTextures[i].Name,
                                                kParticleTextures[i].Flags);
     }
     REAL__MEM_free(file);

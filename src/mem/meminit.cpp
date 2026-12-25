@@ -10,21 +10,21 @@ extern "C" {
 void* func_002645C0(void); // the end of memory
 void* func_00259AC0(int size);
 void REAL_addexit(void (*function)(void));
-void func_0023B3E8(void);
+void MEM_shutdown(void);
 int func_0023B458(void);
 }
 int MEMCLASS_create(int classID, const char* name, void* memory, int size, int minBlock, int alignment, int infosize,
                   int endmarks, int arg9, int names, int lock, int (*arg12)(void));
 #endif
 
-INCLUDE_ASM("mem/meminit", func_0023B1C8);
+INCLUDE_ASM("mem/meminit", MEM_initall);
 #ifdef SKIP_ASM
 // 77.2%: checked against the assembly; the same logic. Registers and instruction order differ; agrees with retail when run (100 trials, 98% covered)
 // Sets up the main memory class in all the free memory.
-extern "C" int func_0023B1C8(void)
+extern "C" int MEM_initall(void)
 {
     int size = reinterpret_cast<char*>(func_002645C0()) - D_002D8807 - gMemReserve;
-    REAL_addexit(func_0023B3E8);
+    REAL_addexit(MEM_shutdown);
     void* memory = func_00259AC0(size);
     int free;
 
@@ -59,13 +59,13 @@ extern "C" int MEM_initadr(void* memory, int size)
 }
 #endif
 
-INCLUDE_ASM("mem/meminit", func_0023B328);
+INCLUDE_ASM("mem/meminit", MEM_initsize);
 #ifdef SKIP_ASM
 // 84.2%: checked against the assembly; the same logic. Registers and instruction order differ; agrees with retail when run (100 trials, 98% covered)
 // Sets up the main memory class in an allocation of the given size.
-extern "C" int func_0023B328(int size)
+extern "C" int MEM_initsize(int size)
 {
-    REAL_addexit(func_0023B3E8);
+    REAL_addexit(MEM_shutdown);
     void* memory = func_00259AC0(size);
     int free;
 

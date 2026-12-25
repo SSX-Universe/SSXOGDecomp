@@ -88,30 +88,30 @@ struct SNDFXSEND {
 extern SNDFXSEND D_002A1CC0;
 
 extern "C" {
-void func_0022D8C8(void* dest, int size);
+void SNDI_memclear(void* dest, int size);
 int SNDMIXI_volramp(SNDMIXVOICE* psmv, int frames);
 void MIX_reset(void);
 void MIX_playinit(int voice, int samplerep, int playtype, const void* psample, void* ptsdata, int numchan,
                   int totalframes, int sustainstart, int sustainend, int requester);
 void MIX_stop(int voice);
-void func_0022F290(int frames, short** output);
-void func_0022F8C8(int voice, float level, const float* gains);
-void func_0022F970(SNDMIXVOICE* psmv);
+void MIX_audioslice(int frames, short** output);
+void MIX_setvol(int voice, float level, const float* gains);
+void MIXI_calcwetgain(SNDMIXVOICE* psmv);
 void SFILTER_add(SFILTERNODE** head, SFILTERNODE* node);
 void SFILTER_remove(SFILTERNODE** head, SFILTERNODE* node);
 void MIXI_initunpack16(void);
-void func_00230130(void);
+void MIXI_initunpackxa(void);
 void MIXI_initunpackmt(void);
 void MIXI_convertmixto16(int frames, const int* src, short* dest);
-void func_00232BE8(SFILTERNODE* node);
+void SFILTER_createLPFRC(SFILTERNODE* node);
 void SFILTER_modifyLPFRC(SFILTERNODE* node, float cutoff);
-void func_00232F68(SFILTERNODE* node);
-void func_00232F90(SFILTERNODE* node, int cutoff, int samplerate);
-void func_00233260(SFILTERNODE* node);
-void func_00233270(SFILTERNODE* node, int level);
-void func_00233790(SFILTERNODE* node, int cpu, int highquality);
-void func_00233800(SFILTERNODE* node, int pitch);
-void func_00233820(int frames, const short* src, int* dest, float gain);
+void SFILTER_highpassinit(SFILTERNODE* node);
+void SFILTER_highpasscutoff(SFILTERNODE* node, int cutoff, int samplerate);
+void SFILTER_clipinit(SFILTERNODE* node);
+void SFILTER_clipsetlevel(SFILTERNODE* node, int level);
+void SFILTER_rsfinit(SFILTERNODE* node, int cpu, int highquality);
+void SFILTER_rsfsetpitch(SFILTERNODE* node, int pitch);
+void MIXI_mixscaled(int frames, const short* src, int* dest, float gain);
 }
 
 #endif /* SND_MIX_H */

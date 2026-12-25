@@ -37,7 +37,7 @@ public:
     CamRegion(const char* name, void** file, void** fallback);
     CamRegion(tCamRegionData* data) { Data = data; } // over a record already found
     int isInState(tCamTarget* targets);
-    int func_00163570(tCamTarget* targets);
+    int isTargetInside(tCamTarget* targets);
     int check(tCamTarget* targets, tCamTarget* others, int kind);
 
     /* 0x4 */ tCamRegionData* Data;

@@ -101,21 +101,21 @@ extern int currentfilesystem;         // the file system in use: 1 the disc, 2 t
 extern int availablefilesystems;         // the ones that can be used: bit 0 the disc, bit 1 the host
 extern "C" {
 void iFILESYS_ExecCommand(FILEOPERATION_def* command);
-void func_00237C50(int op, int result, void* userdata); // the addbig header has been read
-void func_00237EB8(int op, int result, void* userdata); // the big file has been opened
-void func_002397B8(int op, int result, void* userdata); // the big file has been closed
+void bigheadercallback(int op, int result, void* userdata); // the addbig header has been read
+void bigopencallback(int op, int result, void* userdata); // the big file has been opened
+void bigclosecallback(int op, int result, void* userdata); // the big file has been closed
 FILEOPERATION_def* reserveop(void);          // reserves an operation
-void func_00238B78(FILEOPERATION_def* op);       // frees it
+void FILESYSI_freeop(FILEOPERATION_def* op);       // frees it
 HANDLE_def* reservehandle(void);                 // reserves a handle
-void func_00238BC8(HANDLE_def* handle);          // frees it
+void FILESYSI_freehandle(HANDLE_def* handle);          // frees it
 void iFILE_perror(FILEOPERATION_def* fop);      // reports an error (empty here)
 void takeThreadLock(int mutex);
-void func_0023EA60(int mutex);
+void releaseThreadLock(int mutex);
 }
 #define reserveop reserveop
-#define freeop func_00238B78
+#define freeop FILESYSI_freeop
 #define reservehandle reservehandle
-#define freehandle func_00238BC8
+#define freehandle FILESYSI_freehandle
 #define iFILE_perror iFILE_perror
 
 #define OPVALID(op) (((op) & 0xFFFFF) == (gFileDevice.oplist[((OP_def*)&(op))->sep.index].op.id & 0xFFFFF))

@@ -199,9 +199,9 @@ INCLUDE_ASM("sound/monitor", MONITOR_Pause__8cMonitor);
 
 
 // This file's copy of the inline that frees a block: to the pool it came from, or to REAL.
-INCLUDE_ASM("sound/monitor", func_002059B0__FPv);
+INCLUDE_ASM("sound/monitor", monitorFreeBlock__FPv);
 #ifdef SKIP_ASM
-void func_002059B0(void* block)
+void monitorFreeBlock(void* block)
 {
     if (isInPool(&D_00298590, block)) {
         MemPool_Free(&D_00298590, block);

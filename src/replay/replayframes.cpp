@@ -36,9 +36,9 @@ void cReplay::init()
 }
 #endif
 
-INCLUDE_ASM("replay/replayframes", func_001934D0);
+INCLUDE_ASM("replay/replayframes", setSaveFrameSeconds);
 #ifdef SKIP_ASM
-extern "C" void func_001934D0(cReplay* replay, int count)
+extern "C" void setSaveFrameSeconds(cReplay* replay, int count)
 {
     replay->SaveFrameTicks = count * 200;
 }
@@ -148,10 +148,10 @@ cReplayFrame* cReplay::allocReplayFrame()
 }
 #endif
 
-INCLUDE_ASM("replay/replayframes", func_001937D8__7cReplayP12cReplayFrame);
+INCLUDE_ASM("replay/replayframes", findFrameToFree__7cReplayP12cReplayFrame);
 #ifdef SKIP_ASM
 // The next frame after the given one, or after the first, with Unknown10 clear, if two such frames follow.
-cReplayFrame* cReplay::func_001937D8(cReplayFrame* frame)
+cReplayFrame* cReplay::findFrameToFree(cReplayFrame* frame)
 {
     if (!frame) {
         frame = FirstFrame;
@@ -188,9 +188,9 @@ INCLUDE_ASM("replay/replayframes", freeOneReplayFrame__7cReplay);
 // Frees the next frame that is not in use, going back to the start once (SSX 3's freeOneReplayFrame).
 void cReplay::freeOneReplayFrame()
 {
-    cReplayFrame* frame = func_001937D8(NextToFree);
+    cReplayFrame* frame = findFrameToFree(NextToFree);
     if (!frame) {
-        frame = func_001937D8(FirstFrame->Next);
+        frame = findFrameToFree(FirstFrame->Next);
     }
     NextToFree = frame->Next;
     cReplayFrame* next = frame->Next;

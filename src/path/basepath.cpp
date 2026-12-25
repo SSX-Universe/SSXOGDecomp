@@ -392,9 +392,9 @@ t4Vector cAIPath::getResetPos(float& dist) const
 }
 #endif
 
-INCLUDE_ASM("path/basepath", func_0019C170__7cAIPathf);
+INCLUDE_ASM("path/basepath", canResetAt__7cAIPathf);
 #ifdef SKIP_ASM
-bool cAIPath::func_0019C170(float dist)
+bool cAIPath::canResetAt(float dist)
 {
     for (int i = 0; i < NumEvents; i++) {
         if (dist < Events[i].ParamStart || Events[i].ParamEnd < dist) {

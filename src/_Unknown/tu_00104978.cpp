@@ -31,18 +31,18 @@ class cUnknown164BD0 : public cBxObjNode {
 public:
     cUnknown164BD0(int bucket);
     virtual ~cUnknown164BD0();
-    virtual int func_00164C50(tCullObject* target);
-    virtual void func_00164C88();
-    virtual int func_00164DA8(tCullObject* target);
+    virtual int setTarget(tCullObject* target);
+    virtual void releaseTarget();
+    virtual int startTargetSound(tCullObject* target);
 
     char Unknown0C[0x10];
 };
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00104978", func_00104978);
+INCLUDE_ASM("_Unknown/tu_00104978", startNearbyEmitters);
 #ifdef SKIP_ASM
 // Wakes the objects near the current view's camera: each that is in range gets a node, once.
-extern "C" void func_00104978(cBoarder* rider)
+extern "C" void startNearbyEmitters(cBoarder* rider)
 {
     if (rider->AIIndex != 0) {
         return;
@@ -60,8 +60,8 @@ extern "C" void func_00104978(cBoarder* rider)
                 if (!(object->Flags & 2)) {
                     cUnknown164BD0* node = new ("ActiveAudio", 0x40000000) cUnknown164BD0(10);
                     if (node) {
-                        if (node->func_00164C50(object)) {
-                            if (!node->func_00164DA8(object)) {
+                        if (node->setTarget(object)) {
+                            if (!node->startTargetSound(object)) {
                                 object->Flags &= ~1;
                                 delete node;
                             }
@@ -79,7 +79,7 @@ extern "C" void func_00104978(cBoarder* rider)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00104978", _GLOBAL_$I$func_00104978);
+INCLUDE_ASM("_Unknown/tu_00104978", _GLOBAL_$I$startNearbyEmitters);
 
 #ifdef SKIP_ASM
 #endif

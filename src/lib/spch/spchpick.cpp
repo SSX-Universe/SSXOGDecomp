@@ -56,10 +56,10 @@ inline char* contextData(UnkEventRec* rec)
 // One bit per event value that fits what the event's context data asks for.
 #endif
 
-INCLUDE_ASM("lib/spch/spchpick", func_002412A8);
+INCLUDE_ASM("lib/spch/spchpick", iSPCH_GetBankNumber);
 #ifdef SKIP_ASM
 // The bank's number.
-extern "C" int func_002412A8(VoxDat* bank)
+extern "C" int iSPCH_GetBankNumber(VoxDat* bank)
 {
     return bank->b8;
 }
@@ -576,7 +576,7 @@ extern "C" int iSPCH_MakeSampleRequests(VoxSentence* sentence, int key, int firs
                 pos = entry->b * size + pos;
             }
             total += sample.length;
-            func_00240498(key, &value);
+            iSPCH_GetEventDatValue(key, &value);
             info.id = id;
             info.pos = pos;
             info.length = sample.length;
@@ -720,7 +720,7 @@ extern "C" int iSPCH_ChooseSentence(int* data)
     int channel;
     UnkEventRec* rec = reinterpret_cast<UnkEventRec*>(iSPCH_FindEvent(key));
 
-    if (rec != 0 && func_00240498(key, &channel) && iSPCH_RepeatEvent(rec, channel)) {
+    if (rec != 0 && iSPCH_GetEventDatValue(key, &channel) && iSPCH_RepeatEvent(rec, channel)) {
         unsigned char order[100]; // sentence numbers, best first
         int mode = gFilterSetting;
 
@@ -824,9 +824,9 @@ int iSPCH_ChooseSingleSentence(int index)
 }
 #endif
 
-INCLUDE_ASM("lib/spch/spchpick", func_00242878);
+INCLUDE_ASM("lib/spch/spchpick", SPCH_SetPreLoadTicks);
 #ifdef SKIP_ASM
-void func_00242878(int value)
+void SPCH_SetPreLoadTicks(int value)
 {
     gPreLoadTicks = value;
 }

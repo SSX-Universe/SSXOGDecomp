@@ -142,7 +142,7 @@ void cFE3DLoadScreen::draw(cFont* font)
 {
     cFE3DScreen::draw(font);
     if (UnknownB3C->Unknown4EC == 2) {
-        D_00295E90.func_0011ECD8(-1, 1);
+        D_00295E90.BoarderRenderSetTexture(-1, 1);
         D_00295E90.SetBlendMode(3);
         gShapeRenderer.setColour(1.0f, 0.0f, 0.0f, 0.0f);
         gShapeRenderer.drawRect(-400.0f, -300.0f, 800.0f, 600.0f);
@@ -150,9 +150,9 @@ void cFE3DLoadScreen::draw(cFont* font)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0017EA00", func_0017EC58__FP14cUnknown295E90ii);
+INCLUDE_ASM("_Unknown/tu_0017EA00", flipbookSetTexture__FP14cUnknown295E90ii);
 #ifdef SKIP_ASM
-void func_0017EC58(cUnknown295E90* graphics, int textureId, int context)
+void flipbookSetTexture(cUnknown295E90* graphics, int textureId, int context)
 {
     if (textureId < 0) {
         D_002913B0.SetTexture(-1, context);
@@ -162,9 +162,9 @@ void func_0017EC58(cUnknown295E90* graphics, int textureId, int context)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0017EA00", func_0017EC78__FP14cUnknown295E90i);
+INCLUDE_ASM("_Unknown/tu_0017EA00", flipbookSetBlendMode__FP14cUnknown295E90i);
 #ifdef SKIP_ASM
-void func_0017EC78(cUnknown295E90* graphics, int value)
+void flipbookSetBlendMode(cUnknown295E90* graphics, int value)
 {
     D_002913B0.SetBlendMode(value, 1);
 }
@@ -232,10 +232,10 @@ extern "C" void copyObjectTexture(cFE3DScreen* screen, int from, int to)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0017EA00", func_0017EF40__23cFE3DCharFlipbookScreen);
+INCLUDE_ASM("_Unknown/tu_0017EA00", loadPageTextures__23cFE3DCharFlipbookScreen);
 #ifdef SKIP_ASM
 // 87.3%: checked against the assembly; the same steps; register use in the loop differs
-void cFE3DCharFlipbookScreen::func_0017EF40()
+void cFE3DCharFlipbookScreen::loadPageTextures()
 {
     if (!UnknownC94) {
         for (int i = 0; i < 10; i++) {
@@ -245,10 +245,10 @@ void cFE3DCharFlipbookScreen::func_0017EF40()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0017EA00", func_0017EFC8__23cFE3DCharFlipbookScreen);
+INCLUDE_ASM("_Unknown/tu_0017EA00", greyUntriedTricks__23cFE3DCharFlipbookScreen);
 #ifdef SKIP_ASM
 // 64.6%: checked against the assembly; the same steps; register use in the loop differs
-void cFE3DCharFlipbookScreen::func_0017EFC8()
+void cFE3DCharFlipbookScreen::greyUntriedTricks()
 {
     for (int i = 0; i < 50; i++) {
         if (!UnknownC80->isDone(i) && !UnknownC80->isNew(i)) {
@@ -271,10 +271,10 @@ void cFE3DCharFlipbookScreen::func_0017EFC8()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0017EA00", func_0017F0F0__23cFE3DCharFlipbookScreen);
+INCLUDE_ASM("_Unknown/tu_0017EA00", updateTrickMarks__23cFE3DCharFlipbookScreen);
 #ifdef SKIP_ASM
 // 60.2%: checked against the assembly; the same steps; register use in the loop differs
-void cFE3DCharFlipbookScreen::func_0017F0F0()
+void cFE3DCharFlipbookScreen::updateTrickMarks()
 {
     for (int i = 0; i < 10; i++) {
         int trick = UnknownBAC + i;
@@ -326,7 +326,7 @@ void cFE3DCharFlipbookScreen::addScreenEntries()
     for (int k = 0; k < 50; k++) {
         PageOfTrick[k] = k % 10;
     }
-    func_0017EF40();
+    loadPageTextures();
     addObject(0x156, 9);
     hideObject(0x156);
     addObject(0x10C, 0xF);
@@ -425,12 +425,12 @@ void cFE3DCharFlipbookScreen::updatePageArrows()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0017EA00", func_001709F8__23cFE3DCharFlipbookScreeni);
+INCLUDE_ASM("_Unknown/tu_0017EA00", onInput__23cFE3DCharFlipbookScreeni);
 #ifdef SKIP_ASM
 // 95.85%: checked against the assembly; retail shares other tails; a few registers
 // The flipbook's input: opening and closing a trick's page, and moving the cursor over the fifty tricks, which are
 // shown five to a row, two rows at a time.
-int cFE3DCharFlipbookScreen::func_001709F8(int arg)
+int cFE3DCharFlipbookScreen::onInput(int arg)
 {
     const int rows[4] = {798, 799, 800, 801};
     const int details[11] = {314, 313, 315, 298, 297, 795, 797, 286, 288, 796, 287};
@@ -450,7 +450,7 @@ int cFE3DCharFlipbookScreen::func_001709F8(int arg)
     if ((buttons & 0x880) || ((buttons & 0x120) && UnknownBB0)) {
         UnknownBB0 ^= 1;
         if (UnknownBB0) {
-            gpBXAudio->func_00201138();
+            gpBXAudio->PlayFlipbookOpen();
             copyObjectTexture(this, D_00284DC8[UnknownBA4 - UnknownBAC], 0x156);
             showObject(0x156);
             for (int i = 0; i < 10; i++) {
@@ -478,7 +478,7 @@ int cFE3DCharFlipbookScreen::func_001709F8(int arg)
             for (int i = 0; i < 10; i++) {
                 showObject(D_00284DC8[i]);
             }
-            func_0017F0F0();
+            updateTrickMarks();
             updatePageArrows();
             if (UnknownBA4 >= 5) {
                 showObject(0x31E);
@@ -510,7 +510,7 @@ int cFE3DCharFlipbookScreen::func_001709F8(int arg)
                 moved = 1;
             }
         } else {
-            gpBXAudio->func_001FAFA8();
+            gpBXAudio->PlayValueLimit();
         }
     }
     if (buttons & 0x100008) {
@@ -532,7 +532,7 @@ int cFE3DCharFlipbookScreen::func_001709F8(int arg)
             }
             moved++;
         } else {
-            gpBXAudio->func_001FAFA8();
+            gpBXAudio->PlayValueLimit();
         }
     }
     if (buttons & 0x20001) {
@@ -558,7 +558,7 @@ int cFE3DCharFlipbookScreen::func_001709F8(int arg)
                 hideObject(0x31F);
             }
         } else {
-            gpBXAudio->func_001FAFA8();
+            gpBXAudio->PlayValueLimit();
         }
     }
     if (buttons & 0x40002) {
@@ -582,7 +582,7 @@ int cFE3DCharFlipbookScreen::func_001709F8(int arg)
                 hideObject(0x321);
             }
         } else {
-            gpBXAudio->func_001FAFA8();
+            gpBXAudio->PlayValueLimit();
         }
     }
     if (before != UnknownBA4) {
@@ -592,8 +592,8 @@ int cFE3DCharFlipbookScreen::func_001709F8(int arg)
     UnknownBAC = UnknownBA4 / 5 * 5 - UnknownBA8 * 5;
     if (moved) {
         gpBXAudio->PlayFrontEndSelect();
-        func_0017EF40();
-        func_0017F0F0();
+        loadPageTextures();
+        updateTrickMarks();
         for (int i = 0; i < 11; i++) {
             hideObject(details[i]);
         }
@@ -636,23 +636,23 @@ int cFE3DCharFlipbookScreen::process()
         int size = 0;
         ASYNCFILE_release(UnknownC90, reinterpret_cast<void**>(&UnknownC84), &size);
         UnknownC94 = 0;
-        func_0017EFC8();
-        func_0017EF40();
+        greyUntriedTricks();
+        loadPageTextures();
         for (int i = 0; i < 10; i++) {
             showObject(D_00284DC8[i]);
         }
         showObject(0x320);
         showObject(0x11F);
         showObject(0x31C);
-        func_0017F0F0();
+        updateTrickMarks();
     }
-    return func_001709F8(0);
+    return onInput(0);
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0017EA00", func_0017E8C0__23cFE3DCharFlipbookScreenP8cBoarderi);
+INCLUDE_ASM("_Unknown/tu_0017EA00", drawPreview__23cFE3DCharFlipbookScreenP8cBoarderi);
 #ifdef SKIP_ASM
-void cFE3DCharFlipbookScreen::func_0017E8C0(cBoarder* rider, int shadow)
+void cFE3DCharFlipbookScreen::drawPreview(cBoarder* rider, int shadow)
 {
 }
 #endif
@@ -824,7 +824,7 @@ extern "C" void drawLoadingNotice(cFE3DCharFlipbookScreen* screen)
     textShadowed__5cFontffPCce(font, 560.0f, 367.0f, "Loading...");
     float turn = fCos(screen->UnknownC98 * 1.5707964f) * 40.5f;
     float x = 540.0f - turn * 0.5f;
-    D_00295E90.func_0011ECD8(screen->UnknownB3C->Unknown468, 1);
+    D_00295E90.BoarderRenderSetTexture(screen->UnknownB3C->Unknown468, 1);
     gShapeRenderer.setColour(1.0f, 0.0f, 0.0f, 0.0f);
     gShapeRenderer.drawTexturedRect(x + 2.0f, 356.5f, turn, 45.0f, 0.44313726f, 0.36862746f, 0.68235296f, 0.8f);
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
@@ -833,17 +833,17 @@ extern "C" void drawLoadingNotice(cFE3DCharFlipbookScreen* screen)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0017EA00", func_00170AB8__23cFE3DCharFlipbookScreen);
+INCLUDE_ASM("_Unknown/tu_0017EA00", getHelpChoice__23cFE3DCharFlipbookScreen);
 #ifdef SKIP_ASM
-int cFE3DCharFlipbookScreen::func_00170AB8()
+int cFE3DCharFlipbookScreen::getHelpChoice()
 {
     return -0x1;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0017EA00", func_00170AB0__23cFE3DCharFlipbookScreen);
+INCLUDE_ASM("_Unknown/tu_0017EA00", isChoiceLocked__23cFE3DCharFlipbookScreen);
 #ifdef SKIP_ASM
-int cFE3DCharFlipbookScreen::func_00170AB0()
+int cFE3DCharFlipbookScreen::isChoiceLocked()
 {
     return 0;
 }
@@ -851,9 +851,9 @@ int cFE3DCharFlipbookScreen::func_00170AB0()
 
 INCLUDE_ASM("_Unknown/tu_0017EA00", _GLOBAL_$I$__15cFE3DLoadScreenP11tFE3DModule);
 
-INCLUDE_ASM("_Unknown/tu_0017EA00", func_00180C08__FP14cUnknown295E90ii);
+INCLUDE_ASM("_Unknown/tu_0017EA00", playerScreenSetTexture__FP14cUnknown295E90ii);
 #ifdef SKIP_ASM
-void func_00180C08(cUnknown295E90* graphics, int textureId, int context)
+void playerScreenSetTexture(cUnknown295E90* graphics, int textureId, int context)
 {
     if (textureId < 0) {
         D_002913B0.SetTexture(-1, context);
@@ -863,9 +863,9 @@ void func_00180C08(cUnknown295E90* graphics, int textureId, int context)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0017EA00", func_00180C28__FP14cUnknown295E90i);
+INCLUDE_ASM("_Unknown/tu_0017EA00", playerScreenSetDrawLayer__FP14cUnknown295E90i);
 #ifdef SKIP_ASM
-void func_00180C28(cUnknown295E90* graphics, int layer)
+void playerScreenSetDrawLayer(cUnknown295E90* graphics, int layer)
 {
     D_002913B0.SetDrawLayer(layer);
 }
@@ -900,9 +900,9 @@ void cUnknown295E90::SetViewportPerspective(float fov, float zNear, float zFar)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0017EA00", func_00180DA0__14cUnknown295E90ffff);
+INCLUDE_ASM("_Unknown/tu_0017EA00", PlayerScreenSetViewportWindow__14cUnknown295E90ffff);
 #ifdef SKIP_ASM
-void cUnknown295E90::func_00180DA0(float x, float y, float w, float h)
+void cUnknown295E90::PlayerScreenSetViewportWindow(float x, float y, float w, float h)
 {
     ViewportStack[mViewportStackIdx].X = x;
     ViewportStack[mViewportStackIdx].Y = y;

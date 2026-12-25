@@ -73,24 +73,24 @@ struct HUFF_BITS {
     }
 };
 
-extern "C" int func_0023B9EC(const void* data, int bytes); // a big-endian number
+extern "C" int getm(const void* data, int bytes); // a big-endian number
 #endif
 
-INCLUDE_ASM("realcore/codec/cmn/unhuff", func_0023F658);
+INCLUDE_ASM("realcore/codec/cmn/unhuff", UNHUFF_size);
 #ifdef SKIP_ASM
 // The unpacked size of Huffman data.
-extern "C" int func_0023F658(const void* data)
+extern "C" int UNHUFF_size(const void* data)
 {
-    return func_0023B9EC(static_cast<const char*>(data) + 2, 3);
+    return getm(static_cast<const char*>(data) + 2, 3);
 }
 #endif
 
-INCLUDE_ASM("realcore/codec/cmn/unhuff", func_0023F678);
+INCLUDE_ASM("realcore/codec/cmn/unhuff", UNHUFF_decode);
 #ifdef SKIP_ASM
 // 16.8%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 // Unpacks Huffman data into dest and returns the unpacked size. build is nonzero in the usual call: with 0 the
 // tables are not read (they are then whatever the stack holds).
-extern "C" int func_0023F678(const void* source, void* dest, int build)
+extern "C" int UNHUFF_decode(const void* source, void* dest, int build)
 {
     int bitnumtbl[16];
     int deltatbl[16];

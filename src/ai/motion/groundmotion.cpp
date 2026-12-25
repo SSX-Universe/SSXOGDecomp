@@ -361,7 +361,7 @@ void cGroundMotion::resolve()
         ChatterTime -= 6.2831855f;
     }
     ChatterMag = amount * 7.5f * fCos(ChatterTime);
-    func_00110148();
+    catchRail();
     checkObjectCollisions();
 }
 #endif

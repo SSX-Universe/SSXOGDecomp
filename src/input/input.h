@@ -108,9 +108,9 @@ public:
 // The free functions of input.cpp that take a cInput (ai/ai calls them by these names).
 extern "C" {
 void setDefaults(cInput* input, cPadDevice* pad); // sets up the pad and the default controls
-int func_00181638(cInput* input, int index);
+int inputCheckExact(cInput* input, int index);
 int isAny(cInput* input, int index);
-int func_00181688(cInput* input, int index);
+int inputCheckExactPressed(cInput* input, int index);
 int isAnyPressed(cInput* input, int index);
 }
 

@@ -16,7 +16,7 @@
 
 #include "main/game.h"
 
-extern "C" void func_0021D2D0(float* values, struct tBoarderRenderVector* colours, t4Vector* directions,
+extern "C" void keepBrightestLights(float* values, struct tBoarderRenderVector* colours, t4Vector* directions,
                               const t4Vector* direction, const struct tBoarderRenderVector* colour);
 
 float terrainIntersect(cCourseData* table, cWorldIntersectType* test, tIntersectInfo* info, tIntHint* hint);
@@ -82,11 +82,11 @@ inline bool isNear(const t3Vector& boxMin, const t3Vector& boxMax, const t4Vecto
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0021BE10", func_0021BE10);
+INCLUDE_ASM("_Unknown/tu_0021BE10", initCourseConfigs);
 #ifdef SKIP_ASM
 // The settings of the eleven courses (SSX Tricky's func_00257DC0, with this game's values).
 // 47%: order of the stores and of the constant loads (every offset and value was read off retail)
-extern "C" void func_0021BE10(cWorldConf* self)
+extern "C" void initCourseConfigs(cWorldConf* self)
 {
     cCourseConf* courses = self->Configs;
     for (int i = 0; i < 11; i++) {
@@ -420,12 +420,12 @@ extern "C" void func_0021C648()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0021BE10", func_0021C650);
+INCLUDE_ASM("_Unknown/tu_0021BE10", findGroundPoint);
 #ifdef SKIP_ASM
 // The height, surface type and normal of the terrain at a point, looked for over the groups' whole height
 // (Tricky's func_00259030).
 // 75.5%: registers, the cell range's set-up and the vector copies
-extern "C" int func_0021C650(cCourseData* table, const t4Vector& position, float* height, int* surface,
+extern "C" int findGroundPoint(cCourseData* table, const t4Vector& position, float* height, int* surface,
                              t4Vector* normal)
 {
     t4Vector start = position;
@@ -467,12 +467,12 @@ extern "C" int func_0021C650(cCourseData* table, const t4Vector& position, float
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0021BE10", func_0021C970);
+INCLUDE_ASM("_Unknown/tu_0021BE10", findRailCrossing);
 #ifdef SKIP_ASM
 // The point of a rail within 300 of a position where the rail crosses the plane through it across a direction:
 // the point, the rail's direction and its surface type (in Tricky's func_00259330's place; this game's search).
 // 80.1%: registers, spills and the vector temporaries
-extern "C" int func_0021C970(cCourseData* table, const t4Vector& position, const t4Vector& direction,
+extern "C" int findRailCrossing(cCourseData* table, const t4Vector& position, const t4Vector& direction,
                              tIntersectInfo* info)
 {
     float along = position * direction;
@@ -554,10 +554,10 @@ extern "C" int func_0021C970(cCourseData* table, const t4Vector& position, const
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0021BE10", func_0021D2D0);
+INCLUDE_ASM("_Unknown/tu_0021BE10", keepBrightestLights);
 #ifdef SKIP_ASM
 // Keeps the three brightest lights (Tricky's func_0025A028): the value is the sum of the colour's parts.
-extern "C" void func_0021D2D0(float* values, tBoarderRenderVector* colours, t4Vector* directions,
+extern "C" void keepBrightestLights(float* values, tBoarderRenderVector* colours, t4Vector* directions,
                               const t4Vector* direction, const tBoarderRenderVector* colour)
 {
     float value = colour->Values[1] + colour->Values[2] + colour->Values[3];
@@ -587,7 +587,7 @@ extern "C" void func_0021D2D0(float* values, tBoarderRenderVector* colours, t4Ve
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0021BE10", func_0021D410__FP11cCourseDataPC6t4vectP20tBoarderRenderVectorT2T2);
+INCLUDE_ASM("_Unknown/tu_0021BE10", getCourseLight__FP11cCourseDataPC6t4vectP20tBoarderRenderVectorT2T2);
 #ifdef SKIP_ASM
 // A light of the course, as this function reads it (descriptive names; SSX Tricky's tAIUnknownRef5C).
 struct tCourseLight {
@@ -640,7 +640,7 @@ static inline float lightFalloff(int kind, float distance)
 // The course's light at a point: the ambient colour, and the colours and directions of the three brightest of the
 // node's lights (SSX Tricky's func_0025A160; this game has no tinting lights and a cheaper spot falloff).
 // 73.90%: registers and the vector temporaries
-void func_0021D410(cCourseData* table, const t4vect* position, tBoarderRenderVector* ambient,
+void getCourseLight(cCourseData* table, const t4vect* position, tBoarderRenderVector* ambient,
                    tBoarderRenderVector* colours, tBoarderRenderVector* directions)
 {
     *ambient = makeColour(1.0f, 0.0f, 0.0f, 0.0f);
@@ -683,7 +683,7 @@ void func_0021D410(cCourseData* table, const t4vect* position, tBoarderRenderVec
             tBoarderRenderVector colour = makeColour(0.0f, light->Colour.Vector.X * intensity,
                                                      light->Colour.Vector.Y * intensity,
                                                      light->Colour.Vector.Z * intensity);
-            func_0021D2D0(values, colours, lightDirections, &direction, &colour);
+            keepBrightestLights(values, colours, lightDirections, &direction, &colour);
             break;
         }
         case 3:
@@ -696,7 +696,7 @@ void func_0021D410(cCourseData* table, const t4vect* position, tBoarderRenderVec
             tBoarderRenderVector colour =
                 makeColour(0.0f, light->Colour.Vector.X, light->Colour.Vector.Y, light->Colour.Vector.Z);
             t4Vector direction = -asVector(light->Direction, 0.0f);
-            func_0021D2D0(values, colours, lightDirections, &direction, &colour);
+            keepBrightestLights(values, colours, lightDirections, &direction, &colour);
             break;
         }
         case 1: {
@@ -712,7 +712,7 @@ void func_0021D410(cCourseData* table, const t4vect* position, tBoarderRenderVec
                 tBoarderRenderVector colour = makeColour(0.0f, intensity * light->Colour.Vector.X,
                                                          intensity * light->Colour.Vector.Y,
                                                          intensity * light->Colour.Vector.Z);
-                func_0021D2D0(values, colours, lightDirections, &direction, &colour);
+                keepBrightestLights(values, colours, lightDirections, &direction, &colour);
             }
             break;
         }

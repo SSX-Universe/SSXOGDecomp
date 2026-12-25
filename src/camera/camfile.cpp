@@ -132,9 +132,9 @@ void* getNextRecord(void** file, void* data, int kind)
 }
 #endif
 
-INCLUDE_ASM("camera/camfile", func_00160A70);
+INCLUDE_ASM("camera/camfile", loadCameraFile);
 #ifdef SKIP_ASM
-extern "C" void func_00160A70(void** file, const char* name)
+extern "C" void loadCameraFile(void** file, const char* name)
 {
     *file = REAL__loadfileadr_(name, 0);
 }

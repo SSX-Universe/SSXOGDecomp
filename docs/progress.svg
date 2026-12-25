@@ -37,11 +37,11 @@
   <line x1="24" y1="254" x2="616" y2="254" class="rule"/>
   <text x="24" y="280" class="section">Accuracy</text>
   <text x="24" y="304" class="label">Function names</text>
-  <text x="616" y="304" class="pct" text-anchor="end">79.56%</text>
+  <text x="616" y="304" class="pct" text-anchor="end">94.59%</text>
   <rect x="24" y="314" width="592" height="18" rx="4" class="track"/>
   <rect x="24" y="314" width="230.0" height="18" rx="4" class="done"/>
-  <rect x="254.0" y="314" width="241.0" height="18" class="created"/>
-  <text x="24" y="346" class="detail">4,590 of 5,769 functions named · 2,241 original (green) · 2,349 created (blue)</text>
+  <rect x="254.0" y="314" width="330.0" height="18" class="created"/>
+  <text x="24" y="346" class="detail">5,457 of 5,769 functions named · 2,241 original (green) · 3,216 created (blue)</text>
   <text x="24" y="364" class="label">Variable names</text>
   <text x="616" y="364" class="pct" text-anchor="end">84.20%</text>
   <rect x="24" y="374" width="592" height="18" rx="4" class="track"/>

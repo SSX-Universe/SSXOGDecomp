@@ -46,8 +46,8 @@ struct tUnknown1EF6C0 : tUnknown1EF740 {
     virtual void addTextureTags(int arg);
     virtual void resolveTextures(int arg);
     virtual void setCount(int value);
-    virtual void func_001EDB88(tUnknown1EF560Owner* owner);
-    virtual void func_001EDBA8(tUnknown1EF560Owner* owner);
+    virtual void draw(tUnknown1EF560Owner* owner);
+    virtual void drawUntextured(tUnknown1EF560Owner* owner);
     virtual void drawBlendedModel(tUnknown1EF560Owner* owner, int arg);
     virtual void poseBones(tUnknown1EF560Owner* owner);
     int Unknown08;
@@ -60,22 +60,22 @@ struct tUnknown1EF6C0 : tUnknown1EF740 {
 struct tUnknown1EF560Owner : tUnknown1EF740 {
     tUnknown1EF560Owner();
     virtual ~tUnknown1EF560Owner();
-    virtual void func_001EF738(int pool);
+    virtual void setPool(int pool);
     virtual void addTextureTags(int arg);
     virtual void resolveTextures(int arg);
-    virtual void func_001EDE60(int index, int arg);
+    virtual void setMeshPose(int index, int arg);
     void createItems(int count);
-    t4Vector func_001EE350(int item, int index, const t4Matrix* matrices);
+    t4Vector getNormal(int item, int index, const t4Matrix* matrices);
     tUnknown1EF6C0* findItem(int id);
-    void func_001EE008(int index);
-    void func_001EE128(int arg);
-    void func_001EE1B8(const float* scale);
+    void drawMesh(int index);
+    void drawBlended(int arg);
+    void scaleMeshes(const float* scale);
     void setMatrixBuffers(char* data);
-    void func_001EE058();
-    void func_001EE0D8(int index);
-    void func_001EE398(int index);
-    void func_001EE338(int index, const t4Matrix* matrix);
-    void func_001EE390(const t4Matrix* matrix, const t4Vector* first, const t4Vector* second);
+    void drawMeshes();
+    void drawMeshUntextured(int index);
+    void poseMesh(int index);
+    void poseAttachedMesh(int index, const t4Matrix* matrix);
+    void poseRider(const t4Matrix* matrix, const t4Vector* first, const t4Vector* second);
     tUnknown1EF6C0* getMappedItem(int index);
     int getCount();
     tUnknown1EF6C0* getItem(int index);
@@ -98,8 +98,8 @@ struct tUnknown1EE3E8Vector {
     float x, y, z;
 };
 struct tUnknown1EE430 {
-    void func_001EE450(int index, void* node);
-    void func_001EE468(int index);
+    void insertEntry(int index, void* node);
+    void initList(int index);
     char Unknown00[0x8];
     char Unknown08[1][0x3A8];
 };
@@ -157,7 +157,7 @@ struct tUnknown1EF140 {
 };
 struct tUnknown1EAC20 {
     void insertBefore(tUnknown1EAC20* node);
-    void func_001EA750();
+    void clearBlend();
     void initList();
 };
 struct tUnknown1EB0E0 { // the texture loader of tu_001EB0E0
@@ -165,7 +165,7 @@ struct tUnknown1EB0E0 { // the texture loader of tu_001EB0E0
     int findTexture(const char* tag);
 };
 struct tUnknown1EA768 { // animation/animblend
-    void func_001EA768();
+    void applyBlend();
 };
 struct tUnknown1EBC68Header;
 struct tUnknown1EBC48 {
@@ -500,9 +500,9 @@ void tUnknown1EF6C0::poseBones(tUnknown1EF560Owner* owner)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", func_001EDB88__14tUnknown1EF6C0P19tUnknown1EF560Owner);
+INCLUDE_ASM("_Unknown/tu_001EC068", draw__14tUnknown1EF6C0P19tUnknown1EF560Owner);
 #ifdef SKIP_ASM
-void tUnknown1EF6C0::func_001EDB88(tUnknown1EF560Owner* owner)
+void tUnknown1EF6C0::draw(tUnknown1EF560Owner* owner)
 {
     if (!Unknown0C) {
         reinterpret_cast<tUnknown1EBC68*>(this)->buildPackets(reinterpret_cast<int>(owner));
@@ -510,10 +510,10 @@ void tUnknown1EF6C0::func_001EDB88(tUnknown1EF560Owner* owner)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", func_001EDBA8__14tUnknown1EF6C0P19tUnknown1EF560Owner);
+INCLUDE_ASM("_Unknown/tu_001EC068", drawUntextured__14tUnknown1EF6C0P19tUnknown1EF560Owner);
 #ifdef SKIP_ASM
 // 45.8%: checked against the assembly; retail holds the two packet words and the draw state's members in saved registers
-void tUnknown1EF6C0::func_001EDBA8(tUnknown1EF560Owner* owner)
+void tUnknown1EF6C0::drawUntextured(tUnknown1EF560Owner* owner)
 {
     tUnknown1EBC68* self = reinterpret_cast<tUnknown1EBC68*>(this);
     unsigned long first = programCall(D_00001A70);
@@ -580,9 +580,9 @@ tUnknown1EF560Owner::~tUnknown1EF560Owner()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", func_001EDE60__19tUnknown1EF560Ownerii);
+INCLUDE_ASM("_Unknown/tu_001EC068", setMeshPose__19tUnknown1EF560Ownerii);
 #ifdef SKIP_ASM
-void tUnknown1EF560Owner::func_001EDE60(int index, int arg)
+void tUnknown1EF560Owner::setMeshPose(int index, int arg)
 {
     if (index < Count) {
         Items[index].setCount(arg);
@@ -614,7 +614,7 @@ void tUnknown1EF560Owner::createItems(int count)
         static_cast<unsigned int>(count * sizeof(tUnknown1EF6C0) * 8) >> 3));
     for (int i = 0; i < count; i++) {
         new (&Items[i]) tUnknown1EF6C0(0);
-        Items[i].func_001EF738(Unknown00);
+        Items[i].setPool(Unknown00);
     }
     Count = count;
 }
@@ -633,39 +633,39 @@ tUnknown1EF6C0* tUnknown1EF560Owner::findItem(int id)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", func_001EE008__19tUnknown1EF560Owneri);
+INCLUDE_ASM("_Unknown/tu_001EC068", drawMesh__19tUnknown1EF560Owneri);
 #ifdef SKIP_ASM
-void tUnknown1EF560Owner::func_001EE008(int index)
+void tUnknown1EF560Owner::drawMesh(int index)
 {
     if (index < Count) {
-        Items[index].func_001EDB88(this);
+        Items[index].draw(this);
     }
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", func_001EE058__19tUnknown1EF560Owner);
+INCLUDE_ASM("_Unknown/tu_001EC068", drawMeshes__19tUnknown1EF560Owner);
 #ifdef SKIP_ASM
-void tUnknown1EF560Owner::func_001EE058()
+void tUnknown1EF560Owner::drawMeshes()
 {
     for (int i = 0; i < Count; i++) {
-        Items[i].func_001EDB88(this);
+        Items[i].draw(this);
     }
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", func_001EE0D8__19tUnknown1EF560Owneri);
+INCLUDE_ASM("_Unknown/tu_001EC068", drawMeshUntextured__19tUnknown1EF560Owneri);
 #ifdef SKIP_ASM
-void tUnknown1EF560Owner::func_001EE0D8(int index)
+void tUnknown1EF560Owner::drawMeshUntextured(int index)
 {
     if (index < Count) {
-        Items[index].func_001EDBA8(this);
+        Items[index].drawUntextured(this);
     }
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", func_001EE128__19tUnknown1EF560Owneri);
+INCLUDE_ASM("_Unknown/tu_001EC068", drawBlended__19tUnknown1EF560Owneri);
 #ifdef SKIP_ASM
-void tUnknown1EF560Owner::func_001EE128(int arg)
+void tUnknown1EF560Owner::drawBlended(int arg)
 {
     for (int i = 0; i < Count; i++) {
         Items[i].drawBlendedModel(this, arg);
@@ -673,9 +673,9 @@ void tUnknown1EF560Owner::func_001EE128(int arg)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", func_001EE1B8__19tUnknown1EF560OwnerPCf);
+INCLUDE_ASM("_Unknown/tu_001EC068", scaleMeshes__19tUnknown1EF560OwnerPCf);
 #ifdef SKIP_ASM
-void tUnknown1EF560Owner::func_001EE1B8(const float* scale)
+void tUnknown1EF560Owner::scaleMeshes(const float* scale)
 {
     for (int i = 0; i < Count; i++) {
         reinterpret_cast<tUnknown1EBC68*>(&Items[i])->scaleModel(scale);
@@ -703,33 +703,33 @@ void tUnknown1EF560Owner::resolveTextures(int arg)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", func_001EE338__19tUnknown1EF560OwneriPC8t4Matrix);
+INCLUDE_ASM("_Unknown/tu_001EC068", poseAttachedMesh__19tUnknown1EF560OwneriPC8t4Matrix);
 #ifdef SKIP_ASM
-void tUnknown1EF560Owner::func_001EE338(int index, const t4Matrix* matrix)
+void tUnknown1EF560Owner::poseAttachedMesh(int index, const t4Matrix* matrix)
 {
     poseChildBones(&Items[index], -1, reinterpret_cast<const tDrawMatrix*>(matrix));
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", func_001EE350__19tUnknown1EF560OwneriiPC8t4Matrix);
+INCLUDE_ASM("_Unknown/tu_001EC068", getNormal__19tUnknown1EF560OwneriiPC8t4Matrix);
 #ifdef SKIP_ASM
-t4Vector tUnknown1EF560Owner::func_001EE350(int item, int index, const t4Matrix* matrices)
+t4Vector tUnknown1EF560Owner::getNormal(int item, int index, const t4Matrix* matrices)
 {
     return reinterpret_cast<tUnknown1EC448*>(&Items[item])->getNormal(index, matrices);
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", func_001EE390__19tUnknown1EF560OwnerPC8t4MatrixPC8t4VectorT2);
+INCLUDE_ASM("_Unknown/tu_001EC068", poseRider__19tUnknown1EF560OwnerPC8t4MatrixPC8t4VectorT2);
 #ifdef SKIP_ASM
-void tUnknown1EF560Owner::func_001EE390(const t4Matrix* matrix, const t4Vector* first, const t4Vector* second)
+void tUnknown1EF560Owner::poseRider(const t4Matrix* matrix, const t4Vector* first, const t4Vector* second)
 {
     poseRiderBones(Items, matrix, first, second);
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", func_001EE398__19tUnknown1EF560Owneri);
+INCLUDE_ASM("_Unknown/tu_001EC068", poseMesh__19tUnknown1EF560Owneri);
 #ifdef SKIP_ASM
-void tUnknown1EF560Owner::func_001EE398(int index)
+void tUnknown1EF560Owner::poseMesh(int index)
 {
     if (index < Count) {
         Items[index].poseBones(this);
@@ -741,15 +741,15 @@ INCLUDE_ASM("_Unknown/tu_001EC068", _$_14tUnknown1EE3E8);
 #ifdef SKIP_ASM
 tUnknown1EE3E8::~tUnknown1EE3E8()
 {
-    func_001EE430();
+    reset();
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", func_001EE430__14tUnknown1EE3E8);
+INCLUDE_ASM("_Unknown/tu_001EC068", reset__14tUnknown1EE3E8);
 #ifdef SKIP_ASM
 // 51.5%: checked against the assembly; retail keeps the object in a0 and loads the pool into v0 first, ours the other way round
 // Empties it and resets its pool (Unknown00 is the pool's number).
-void tUnknown1EE3E8::func_001EE430()
+void tUnknown1EE3E8::reset()
 {
     int pool = Unknown00;
     Owners = 0;
@@ -760,50 +760,50 @@ void tUnknown1EE3E8::func_001EE430()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", func_001EE450__14tUnknown1EE430iPv);
+INCLUDE_ASM("_Unknown/tu_001EC068", insertEntry__14tUnknown1EE430iPv);
 #ifdef SKIP_ASM
-void tUnknown1EE430::func_001EE450(int index, void* node)
+void tUnknown1EE430::insertEntry(int index, void* node)
 {
     reinterpret_cast<tUnknown1EAC20*>(Unknown08[index])->insertBefore(reinterpret_cast<tUnknown1EAC20*>(node));
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", func_001EE468__14tUnknown1EE430i);
+INCLUDE_ASM("_Unknown/tu_001EC068", initList__14tUnknown1EE430i);
 #ifdef SKIP_ASM
-void tUnknown1EE430::func_001EE468(int index)
+void tUnknown1EE430::initList(int index)
 {
     reinterpret_cast<tUnknown1EAC20*>(Unknown08[index])->initList();
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", func_001EE480__14tUnknown1EE3E8);
+INCLUDE_ASM("_Unknown/tu_001EC068", linkPoses__14tUnknown1EE3E8);
 #ifdef SKIP_ASM
-void tUnknown1EE3E8::func_001EE480()
+void tUnknown1EE3E8::linkPoses()
 {
     for (int j = 0; j < 5; j++) {
         for (int i = 0; i < NumOwners; i++) {
-            Owners[i].func_001EDE60(j, reinterpret_cast<int>(&Unknown3E30[j]));
+            Owners[i].setMeshPose(j, reinterpret_cast<int>(&Unknown3E30[j]));
         }
     }
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", func_001EE548__14tUnknown1EE3E8);
+INCLUDE_ASM("_Unknown/tu_001EC068", resetPoses__14tUnknown1EE3E8);
 #ifdef SKIP_ASM
-void tUnknown1EE3E8::func_001EE548()
+void tUnknown1EE3E8::resetPoses()
 {
     for (int i = 0; i < 17; i++) {
-        reinterpret_cast<tUnknown1EAC20*>(&Unknown3E30[i])->func_001EA750();
+        reinterpret_cast<tUnknown1EAC20*>(&Unknown3E30[i])->clearBlend();
     }
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", func_001EE588__14tUnknown1EE3E8);
+INCLUDE_ASM("_Unknown/tu_001EC068", applyPoseBlends__14tUnknown1EE3E8);
 #ifdef SKIP_ASM
-void tUnknown1EE3E8::func_001EE588()
+void tUnknown1EE3E8::applyPoseBlends()
 {
     for (int i = 0; i < 17; i++) {
-        reinterpret_cast<tUnknown1EA768*>(&Unknown3E30[i])->func_001EA768();
+        reinterpret_cast<tUnknown1EA768*>(&Unknown3E30[i])->applyBlend();
     }
 }
 #endif
@@ -820,7 +820,7 @@ void tUnknown1EE3E8::createOwners(int count)
         static_cast<unsigned int>(count * sizeof(tUnknown1EF560Owner) * 8) >> 3));
     for (int i = 0; i < count; i++) {
         new (&Owners[i]) tUnknown1EF560Owner;
-        Owners[i].func_001EF738(Unknown00);
+        Owners[i].setPool(Unknown00);
         Owners[i].Unknown10 = Unknown65CC;
     }
 }
@@ -854,31 +854,31 @@ void tUnknown1EE3E8::copyMatrix(void* dest, int unused, int index)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", func_001EE750__14tUnknown1EE3E8ii);
+INCLUDE_ASM("_Unknown/tu_001EC068", drawPart__14tUnknown1EE3E8ii);
 #ifdef SKIP_ASM
-void tUnknown1EE3E8::func_001EE750(int index, int slot)
+void tUnknown1EE3E8::drawPart(int index, int slot)
 {
     if (index < NumOwners) {
         ASSERT(slot < 17);
         int value = Unknown65CC[slot];
         if (value >= 0) {
-            Owners[index].func_001EE008(value);
+            Owners[index].drawMesh(value);
         }
     }
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", func_001EE798__14tUnknown1EE3E8i);
+INCLUDE_ASM("_Unknown/tu_001EC068", drawPartUntextured__14tUnknown1EE3E8i);
 #ifdef SKIP_ASM
 // Empties the slot the current owner keeps for it.
-void tUnknown1EE3E8::func_001EE798(int slot)
+void tUnknown1EE3E8::drawPartUntextured(int slot)
 {
     int index = NumOwners - 1;
     ASSERT(index >= 0);
     ASSERT(slot < 17);
     int value = Unknown65CC[slot];
     if (value >= 0) {
-        Owners[index].func_001EE0D8(value);
+        Owners[index].drawMeshUntextured(value);
     }
 }
 #endif
@@ -932,13 +932,13 @@ void tUnknown1EE3E8::sendMatrices(char* data)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", func_001EE960__14tUnknown1EE3E8PCcPv);
+INCLUDE_ASM("_Unknown/tu_001EC068", sendShadowMatrices__14tUnknown1EE3E8PCcPv);
 #ifdef SKIP_ASM
 // 65.1%: checked against the assembly; as sendMatrices
-void tUnknown1EE3E8::func_001EE960(const char* data, void* object)
+void tUnknown1EE3E8::sendShadowMatrices(const char* data, void* object)
 {
     unsigned long* first = D_002913B0.VifPtr;
-    static_cast<cPlayerShadow*>(object)->func_001C1A88(D_002913B0.VifPtr);
+    static_cast<cPlayerShadow*>(object)->writeProjectionPacket(D_002913B0.VifPtr);
     unsigned long* start = D_002913B0.VifPtr;
     start[0] = 0x60000066;
     start[2] = 0x1100000000000000;
@@ -967,20 +967,20 @@ void tUnknown1EE3E8::func_001EE960(const char* data, void* object)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", func_001EEAB0__14tUnknown1EE3E8i);
+INCLUDE_ASM("_Unknown/tu_001EC068", drawLevel__14tUnknown1EE3E8i);
 #ifdef SKIP_ASM
-void tUnknown1EE3E8::func_001EEAB0(int index)
+void tUnknown1EE3E8::drawLevel(int index)
 {
     sendMatrices(MatrixData);
     if (index >= NumOwners) {
         index = NumOwners - 1;
         ASSERT(index >= 0);
     }
-    Owners[index].func_001EE058();
+    Owners[index].drawMeshes();
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", func_001EEB08__FP14tUnknown1EE3E8P13cPlayerShadowPC5tARGBT2);
+INCLUDE_ASM("_Unknown/tu_001EC068", drawColouredRider__FP14tUnknown1EE3E8P13cPlayerShadowPC5tARGBT2);
 #ifdef SKIP_ASM
 // A colour (0 to 1 a channel) as the GS's RGBAQ with Q 1.
 inline unsigned long packRGBAQ(const tARGB* colour)
@@ -1012,46 +1012,46 @@ inline void sendColour(void* list, const tARGB* colour, unsigned long second)
 
 // 83.0%: checked against the assembly; register use in the two packets
 // Draws the parts of the rider's model, the second in a colour of its own.
-void func_001EEB08(tUnknown1EE3E8* model, cPlayerShadow* shadow, const tARGB* colour, const tARGB* colour2)
+void drawColouredRider(tUnknown1EE3E8* model, cPlayerShadow* shadow, const tARGB* colour, const tARGB* colour2)
 {
-    model->func_001EE960(model->MatrixData, shadow);
+    model->sendShadowMatrices(model->MatrixData, shadow);
     ASSERT(model->NumOwners >= 2);
     void* list = D_002913B0.mDrawStateMan;
     sendColour(list, colour, 0);
-    model->func_001EE798(1);
+    model->drawPartUntextured(1);
     sendColour(list, colour2, 0x1000000000000000);
-    model->func_001EE798(0);
-    model->func_001EE798(2);
-    model->func_001EE798(3);
-    model->func_001EE798(4);
+    model->drawPartUntextured(0);
+    model->drawPartUntextured(2);
+    model->drawPartUntextured(3);
+    model->drawPartUntextured(4);
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", func_001EED60__14tUnknown1EE3E8i);
+INCLUDE_ASM("_Unknown/tu_001EC068", drawParts__14tUnknown1EE3E8i);
 #ifdef SKIP_ASM
-void tUnknown1EE3E8::func_001EED60(int flag)
+void tUnknown1EE3E8::drawParts(int flag)
 {
     sendMatrices(MatrixData);
     if (flag) {
-        func_001EE750(0, 1);
+        drawPart(0, 1);
     } else {
-        func_001EE750(0, 0);
-        func_001EE750(0, 2);
-        func_001EE750(0, 3);
-        func_001EE750(0, 7);
-        func_001EE750(0, 0xB);
-        func_001EE750(0, 0xC);
-        func_001EE750(0, 0xF);
-        func_001EE750(0, 0x10);
+        drawPart(0, 0);
+        drawPart(0, 2);
+        drawPart(0, 3);
+        drawPart(0, 7);
+        drawPart(0, 0xB);
+        drawPart(0, 0xC);
+        drawPart(0, 0xF);
+        drawPart(0, 0x10);
     }
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", func_001EEE30__14tUnknown1EE3E8);
+INCLUDE_ASM("_Unknown/tu_001EC068", drawBlended__14tUnknown1EE3E8);
 #ifdef SKIP_ASM
-void tUnknown1EE3E8::func_001EEE30()
+void tUnknown1EE3E8::drawBlended()
 {
-    Owners->func_001EE128(reinterpret_cast<int>(this));
+    Owners->drawBlended(reinterpret_cast<int>(this));
 }
 #endif
 
@@ -1081,7 +1081,7 @@ void tUnknown1EE3E8::setScale(const float* scale)
         vector[2] = v.z;
     }
     for (int j = 0; j < NumOwners; j++) {
-        Owners[j].func_001EE1B8(scale);
+        Owners[j].scaleMeshes(scale);
     }
 }
 #endif
@@ -1106,45 +1106,45 @@ void tUnknown1EE3E8::resolveTextures(int arg)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", func_001EF058__14tUnknown1EE3E8iiPC8t4Matrix);
+INCLUDE_ASM("_Unknown/tu_001EC068", getNormal__14tUnknown1EE3E8iiPC8t4Matrix);
 #ifdef SKIP_ASM
-t4Vector tUnknown1EE3E8::func_001EF058(int item, int index, const t4Matrix* matrices)
+t4Vector tUnknown1EE3E8::getNormal(int item, int index, const t4Matrix* matrices)
 {
-    return Owners->func_001EE350(item, index, matrices);
+    return Owners->getNormal(item, index, matrices);
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", func_001EF088__14tUnknown1EE3E8PC8t4Matrix);
+INCLUDE_ASM("_Unknown/tu_001EC068", poseBoard__14tUnknown1EE3E8PC8t4Matrix);
 #ifdef SKIP_ASM
-void tUnknown1EE3E8::func_001EF088(const t4Matrix* matrix)
+void tUnknown1EE3E8::poseBoard(const t4Matrix* matrix)
 {
-    Owners->func_001EE338(1, matrix);
+    Owners->poseAttachedMesh(1, matrix);
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", func_001EF098__14tUnknown1EE3E8PC8t4Matrix);
+INCLUDE_ASM("_Unknown/tu_001EC068", poseBody__14tUnknown1EE3E8PC8t4Matrix);
 #ifdef SKIP_ASM
-void tUnknown1EE3E8::func_001EF098(const t4Matrix* matrix)
+void tUnknown1EE3E8::poseBody(const t4Matrix* matrix)
 {
-    Owners->func_001EE338(0, matrix);
+    Owners->poseAttachedMesh(0, matrix);
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", func_001EF0A8__14tUnknown1EE3E8PC8t4MatrixPC8t4VectorT2);
+INCLUDE_ASM("_Unknown/tu_001EC068", poseRider__14tUnknown1EE3E8PC8t4MatrixPC8t4VectorT2);
 #ifdef SKIP_ASM
-void tUnknown1EE3E8::func_001EF0A8(const t4Matrix* matrix, const t4Vector* first, const t4Vector* second)
+void tUnknown1EE3E8::poseRider(const t4Matrix* matrix, const t4Vector* first, const t4Vector* second)
 {
-    Owners->func_001EE390(matrix, first, second);
+    Owners->poseRider(matrix, first, second);
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", func_001EF0B0__14tUnknown1EE3E8i);
+INCLUDE_ASM("_Unknown/tu_001EC068", poseMeshes__14tUnknown1EE3E8i);
 #ifdef SKIP_ASM
-void tUnknown1EE3E8::func_001EF0B0(int i)
+void tUnknown1EE3E8::poseMeshes(int i)
 {
     for (; i < Owners->Count; i++) {
         ASSERT(i < Owners->Count);
-        Owners->func_001EE398(i);
+        Owners->poseMesh(i);
     }
 }
 #endif
@@ -1202,51 +1202,51 @@ int tUnknown1EE3E8::getNumOwners()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", func_001EF248__14tUnknown1EE3E8i);
+INCLUDE_ASM("_Unknown/tu_001EC068", setNumParts__14tUnknown1EE3E8i);
 #ifdef SKIP_ASM
-void tUnknown1EE3E8::func_001EF248(int value)
+void tUnknown1EE3E8::setNumParts(int value)
 {
     Unknown6614 = value;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", func_001EF250__14tUnknown1EE3E8);
+INCLUDE_ASM("_Unknown/tu_001EC068", getNumParts__14tUnknown1EE3E8);
 #ifdef SKIP_ASM
-int tUnknown1EE3E8::func_001EF250()
+int tUnknown1EE3E8::getNumParts()
 {
     return Unknown6614;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", func_001EF258__14tUnknown1EE3E8);
+INCLUDE_ASM("_Unknown/tu_001EC068", getNumMeshes__14tUnknown1EE3E8);
 #ifdef SKIP_ASM
-int tUnknown1EE3E8::func_001EF258()
+int tUnknown1EE3E8::getNumMeshes()
 {
     return Owners->Count;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", func_001EF268__14tUnknown1EE3E8i);
+INCLUDE_ASM("_Unknown/tu_001EC068", getPartMesh__14tUnknown1EE3E8i);
 #ifdef SKIP_ASM
-int tUnknown1EE3E8::func_001EF268(int index)
+int tUnknown1EE3E8::getPartMesh(int index)
 {
     ASSERT(index < 17);
     return Unknown65CC[index];
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", func_001EF280__14tUnknown1EE3E8i);
+INCLUDE_ASM("_Unknown/tu_001EC068", getMeshPart__14tUnknown1EE3E8i);
 #ifdef SKIP_ASM
-int tUnknown1EE3E8::func_001EF280(int index)
+int tUnknown1EE3E8::getMeshPart(int index)
 {
     ASSERT(index < Unknown6614);
     return Unknown6588[index];
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", func_001EF298__14tUnknown1EE3E8ii);
+INCLUDE_ASM("_Unknown/tu_001EC068", mapMeshToPart__14tUnknown1EE3E8ii);
 #ifdef SKIP_ASM
-void tUnknown1EE3E8::func_001EF298(int a, int b)
+void tUnknown1EE3E8::mapMeshToPart(int a, int b)
 {
     ASSERT(a < 17);
     ASSERT(b < 17);
@@ -1280,21 +1280,21 @@ int tUnknown1EE3E8::isInUse()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", func_001EF2E0__14tUnknown1EE3E8i);
+INCLUDE_ASM("_Unknown/tu_001EC068", getPose__14tUnknown1EE3E8i);
 #ifdef SKIP_ASM
-char* tUnknown1EE3E8::func_001EF2E0(int index)
+char* tUnknown1EE3E8::getPose(int index)
 {
     return reinterpret_cast<char*>(&Unknown3E30[index]);
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", func_001EF738__14tUnknown1EE3E8i);
+INCLUDE_ASM("_Unknown/tu_001EC068", setPool__14tUnknown1EE3E8i);
 #ifdef SKIP_ASM
-void tUnknown1EE3E8::func_001EF738(int pool)
+void tUnknown1EE3E8::setPool(int pool)
 {
     Unknown00 = pool;
     for (int i = 0; i < NumOwners; i++) {
-        Owners[i].func_001EF738(pool);
+        Owners[i].setPool(pool);
     }
 }
 #endif
@@ -1344,14 +1344,14 @@ tUnknown1EF6C0* tUnknown1EF560Owner::getItem(int index)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", func_001EF738__19tUnknown1EF560Owneri);
+INCLUDE_ASM("_Unknown/tu_001EC068", setPool__19tUnknown1EF560Owneri);
 #ifdef SKIP_ASM
 // Keeps the pool and tells each item.
-void tUnknown1EF560Owner::func_001EF738(int pool)
+void tUnknown1EF560Owner::setPool(int pool)
 {
     Unknown00 = pool;
     for (int i = 0; i < Count; i++) {
-        Items[i].func_001EF738(pool);
+        Items[i].setPool(pool);
     }
 }
 #endif
@@ -1447,9 +1447,9 @@ tUnknown1EF6C0::tUnknown1EF6C0()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", func_001EF738__14tUnknown1EF740i);
+INCLUDE_ASM("_Unknown/tu_001EC068", setPool__14tUnknown1EF740i);
 #ifdef SKIP_ASM
-void tUnknown1EF740::func_001EF738(int value)
+void tUnknown1EF740::setPool(int value)
 {
     Unknown00 = value;
 }
@@ -1462,10 +1462,10 @@ tUnknown1EF740::~tUnknown1EF740()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", func_001EF768__FPv);
+INCLUDE_ASM("_Unknown/tu_001EC068", riderModelFreeBlock__FPv);
 #ifdef SKIP_ASM
 // This file's copy of the inline that frees a block: to the pool it came from, or to REAL (operator delete).
-void func_001EF768(void* block)
+void riderModelFreeBlock(void* block)
 {
     if (isInPool(&D_00298590, block)) {
         MemPool_Free(&D_00298590, block);
@@ -1477,10 +1477,10 @@ void func_001EF768(void* block)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", func_001EF7D0__FPv);
+INCLUDE_ASM("_Unknown/tu_001EC068", riderModelFreeArray__FPv);
 #ifdef SKIP_ASM
 // This file's copy of the inline that frees a block: to the pool it came from, or to REAL (operator delete[]).
-void func_001EF7D0(void* block)
+void riderModelFreeArray(void* block)
 {
     if (isInPool(&D_00298590, block)) {
         MemPool_Free(&D_00298590, block);
