@@ -5,9 +5,13 @@
 // header) and no separate "actual" buffer start.
 
 // One queued request.
+// The state of a request (descriptive names). An enum: STREAM_kill's code only comes out if a store to it can't touch
+// an int or a pointer.
+enum tRequestState { kRequestFree, kRequestQueued, kRequestReading, kRequestRead, kRequestCancelled };
+
 struct REQUESTSTRUCTtag {
     /* 0x00 */ int id;                    // the index in the low byte, a count above it
-    /* 0x04 */ int active;                // 0 free, 1 queued, 2 being read, 3 read, 4 cancelled
+    /* 0x04 */ tRequestState active;
     /* 0x08 */ REQUESTSTRUCTtag* prevreq;
     /* 0x0C */ REQUESTSTRUCTtag* nextreq; // in the request list or the free list
     /* 0x10 */ int fromMemory;            // 1: the chunks are copied from memory
@@ -162,7 +166,7 @@ inline REQUESTSTRUCTtag* locaterequest(STREAMHEADERtag* stream, int id)
     if (id != req->id) {
         return 0;
     }
-    if (req->active == 0) {
+    if (req->active == kRequestFree) {
         req = 0;
     }
     return req;
@@ -184,7 +188,7 @@ inline void freerequest(STREAMHEADERtag* stream, REQUESTSTRUCTtag* req)
     if (req == stream->curreq) {
         stream->curreq = req->nextreq ? req->nextreq : req->prevreq;
     }
-    req->active = 0;
+    req->active = kRequestFree;
     req->nextreq = stream->freereq;
     stream->freereq = req;
 }
@@ -211,7 +215,7 @@ inline int advancerequest(STREAMHEADERtag* stream)
     if (cur == 0) {
         return 1;
     }
-    if (cur->active == 1) {
+    if (cur->active == kRequestQueued) {
         return 0;
     }
     if (cur->nextreq == 0) {
@@ -247,7 +251,7 @@ void queuerequest(STREAMHEADERtag* stream, REQUESTSTRUCTtag* req)
 {
     int mutex = stream->mutex; // read first: retail's order
     req->nextreq = 0;
-    req->active = 1;
+    req->active = kRequestQueued;
     takeThreadLock(mutex);
     if (stream->lastreq == 0) {
         req->prevreq = 0;
@@ -280,7 +284,7 @@ int parsechunks(STREAMHEADERtag* stream)
         tapnum = filterchunk(stream, chunk);
         if (tapnum < 0) {
             takeThreadLock(stream->mutex);
-            cancelled = req->active == 4;
+            cancelled = req->active == kRequestCancelled;
             if (!cancelled) {
                 chunk->type = -2;
                 stream->datatail += size;
@@ -289,7 +293,7 @@ int parsechunks(STREAMHEADERtag* stream)
         } else {
             chunk->size = size | (tapnum << 24);
             takeThreadLock(stream->mutex);
-            cancelled = req->active == 4;
+            cancelled = req->active == kRequestCancelled;
             if (!cancelled) {
                 TAPSTRUCTtag* tap = &stream->tap[tapnum - 1];
                 tap->gettable += size;
@@ -363,12 +367,12 @@ void readcallback(int op, int result, void* data)
     stream->foffset += size;
     stream->dataend += size;
     parsed = parsechunks(stream);
-    if (req->active == 4) {
+    if (req->active == kRequestCancelled) {
         startnextrequest(stream, stream->priorityhigh);
     } else if (done || parsed != 0) {
         takeThreadLock(stream->mutex);
-        if (req->active != 4) {
-            req->active = 3;
+        if (req->active != kRequestCancelled) {
+            req->active = kRequestRead;
         }
         releaseThreadLock(stream->mutex);
         startnextrequest(stream, stream->priorityhigh);
@@ -390,7 +394,7 @@ void startnextrequest(STREAMHEADERtag* stream, int priority)
         stream->state = 0;
     } else {
         req = stream->curreq;
-        req->active = 2;
+        req->active = kRequestReading;
         req->datastart = stream->datatail;
     }
     releaseThreadLock(stream->mutex);
@@ -443,7 +447,7 @@ void restartstream(STREAMHEADERtag* stream, int priority)
         }
     }
     takeThreadLock(stream->mutex);
-    while (req = stream->firstreq, req->nextreq != 0 && req->nextreq->active != 1
+    while (req = stream->firstreq, req->nextreq != 0 && req->nextreq->active != kRequestQueued
            && !inbetween(stream->datastart, stream->dataend, req->nextreq->datastart - 1)) {
         freerequest(stream, req);
     }
@@ -552,7 +556,7 @@ extern "C" int STREAM_create(int requests, int filters, int taps, void* buffer, 
         REQUESTSTRUCTtag* req = &stream->request[i];
         req->id = i;
         req->nextreq = &stream->request[i + 1];
-        req->active = 0;
+        req->active = kRequestFree;
     }
     stream->request[requests - 1].nextreq = 0;
     for (i = 0; i < filters; i++) {
@@ -629,17 +633,17 @@ extern "C" void STREAM_cancelrequest(int handle, int request)
     }
     takeThreadLock(stream->mutex);
     req = locaterequest(stream, request);
-    if (req == 0 || req->active == 4) {
+    if (req == 0 || req->active == kRequestCancelled) {
         done = 1;
-    } else if (req->active == 1) {
+    } else if (req->active == kRequestQueued) {
         freerequest(stream, req);
         done = 1;
     } else {
-        req->active = 4;
+        req->active = kRequestCancelled;
         datastart = stream->datastart;
         reqstart = req == stream->firstreq ? datastart : req->datastart;
         req = req->nextreq;
-        reqend = req == 0 || req->active == 1 ? stream->datatail : req->datastart;
+        reqend = req == 0 || req->active == kRequestQueued ? stream->datatail : req->datastart;
         done = 0;
     }
     releaseThreadLock(stream->mutex);
@@ -699,14 +703,14 @@ extern "C" void STREAM_kill(int handle)
     if (req == 0) {
         return;
     }
-    while (req->active == 1 || req->active == 2) {
+    while (req->active == kRequestQueued || req->active == kRequestReading) {
         STREAM_cancelrequest(handle, req->id);
         req = stream->lastreq;
     }
     while (stream->firstreq != stream->curreq) {
         freerequest(stream, stream->firstreq);
     }
-    stream->curreq->active = 4;
+    stream->curreq->active = kRequestCancelled;
     for (i = 0; i < stream->taps; i++) {
         stream->tap[i].gettable = 0;
     }
@@ -827,7 +831,7 @@ extern "C" int STREAM_taprequestid(int handle)
     ptr = tap->getptr;
     req = stream->firstreq;
     start = stream->datastart;
-    while (req->nextreq != 0 && req->nextreq->active != 1) {
+    while (req->nextreq != 0 && req->nextreq->active != kRequestQueued) {
         char* end = req->nextreq->datastart;
         if (inbetween(start, end, ptr)) {
             break;

@@ -235,6 +235,20 @@ int cUnknown295E90::AddLockedFrameTexture(int width, int height, int one)
 
 INCLUDE_ASM("render/unknown295e90", RenderModel__14cUnknown295E90P14tUVScrollModelP14tWorldMaterialPC15tInstanceRecordPC8t4MatrixiPC8t2Vector);
 #ifdef SKIP_ASM
+// Adds a matrix to the packet at *at (descriptive name).
+static inline void addMatrix(unsigned long** at, const tDrawMatrix& matrix)
+{
+    const unsigned long* from = reinterpret_cast<const unsigned long*>(&matrix);
+    *(*at)++ = from[0];
+    *(*at)++ = from[1];
+    *(*at)++ = from[2];
+    *(*at)++ = from[3];
+    *(*at)++ = from[4];
+    *(*at)++ = from[5];
+    *(*at)++ = from[6];
+    *(*at)++ = from[7];
+}
+
 // Tricky's vu0CalcSortZ (math/vu0micro.h there): the point's depth under the matrix as a sort key, scaled by
 // range.w and held between 0 and range.x.
 static inline int vu0CalcSortZ(const t4Vector& point, const t4Matrix& m, const t4Vector& range)
@@ -261,6 +275,12 @@ static inline int vu0CalcSortZ(const t4Vector& point, const t4Matrix& m, const t
     return sortZ;
 }
 
+// The sort key of a transform's position, seen through the renderer's projection (descriptive name).
+static inline int getSortKey(const cPS2GraphicsMan* man, const t4Matrix* transform)
+{
+    return vu0CalcSortZ(getMatrixPosition(*transform), reinterpret_cast<const t4Matrix&>(man->ViewState.CurrentNetMatrix), man->SortZScale);
+}
+
 // Descriptive name: the matrix with each of its rows times one part of scale.
 static inline t4Matrix scaleRows(const t4Matrix& m, const t4Vector& scale)
 {
@@ -283,8 +303,6 @@ static inline t4Matrix scaleRows(const t4Matrix& m, const t4Vector& scale)
     return result;
 }
 
-// 76.05%: checked against the assembly; the behaviour is the same; registers, induction variables and the temporaries
-// of the matrices differ.
 // Draws each mesh of a world model: sets its material's texture and draw state, patches the UV offset into the
 // mesh's packet, and queues the packet behind the mesh's net matrix and the lighting matrices. The names in the
 // symbol are guesses: matrix is the lighting matrices and arg the address of a matrix for each mesh (or 0).
@@ -294,24 +312,24 @@ void cUnknown295E90::RenderModel(tUVScrollModel* model, tWorldMaterial* material
     if (model->Flags & 1) {
         return;
     }
-    const t4Matrix* transform = &inst->m_fmTransform;
+    tDrawMatrix rows;
+    ASSERT(D_002913B0.State.Shader == 5);
+    tUVScrollMesh** meshes; // declared here: its place on the stack is before world's
     cPS2DrawStateMan* world = D_002913B0.mDrawStateMan;
     D_002913B0.SetBlendMode(3, 1);
-    unsigned long*& vifPtr = D_002913B0.VifPtr;
+    unsigned long** vifPtr = &D_002913B0.VifPtr;
     t3Vector scale = model->Scale;
     const float* offset = reinterpret_cast<const float*>(offsets);
     const t4Matrix* own = reinterpret_cast<const t4Matrix*>(arg);
-    tUVScrollMesh* const* meshes = model->Meshes;
-    for (int i = 0; i < model->NumMeshes; i++, meshes++, offset += 2, own++) {
+    meshes = model->Meshes;
+    for (int i = 0; i < model->NumMeshes; meshes++, i++) {
         tUVScrollMesh* mesh = *meshes;
         const tWorldMaterial* material = &materials[mesh->Material];
         D_002913B0.SetTexture(material->Texture, 1);
         int flags = material->Flags;
         if (flags & 1) {
             if (flags & 0x20) {
-                t4Vector position = transform->Rows[3];
-                D_002913B0.SetAlphaSort(
-                    2, vu0CalcSortZ(position, D_002913B0.ViewState.CurrentNetMatrix.matrix(), D_002913B0.SortZScale));
+                D_002913B0.SetAlphaSort(2, getSortKey(&D_002913B0, &inst->m_fmTransform));
             } else if (flags & 0x10) {
                 D_002913B0.SetAlphaSort(1, 0);
             }
@@ -320,139 +338,138 @@ void cUnknown295E90::RenderModel(tUVScrollModel* model, tWorldMaterial* material
         }
         if (offsets) {
             unsigned long* words = reinterpret_cast<unsigned long*>(mesh->Unknown34);
-            words[0] = 0x3000000005000001UL;
-            words[1] = static_cast<long>(static_cast<int>(offset[0] * 4096.0f)) |
-                       (static_cast<long>(static_cast<int>(offset[1] * 4096.0f)) << 32);
+            *words++ = 0x3000000005000001UL;
+            *words++ = static_cast<long>(EA::Math::floatToInt(offset[i * 2] * 4096.0f)) |
+                       (static_cast<long>(EA::Math::floatToInt(offset[i * 2 + 1] * 4096.0f)) << 32);
         }
 
-        unsigned long* start = vifPtr;
-        vifPtr = start + 4;
-        start[0] = 0x1000000C;
-        start[1] = 0;
-        start[2] = 0;
-        start[3] = 0x6C0B800000000000UL;
+        unsigned long* start = *vifPtr;
+        *(*vifPtr)++ = 0x1000000C;
+        *(*vifPtr)++ = 0;
+        *(*vifPtr)++ = 0;
+        *(*vifPtr)++ = 0x6C0B800000000000UL;
 
         // The net matrix: the instance's (the mesh's own first, if it has one) with the model's scale.
-        t4Vector meshScale(scale.Vector.X, scale.Vector.Y, scale.Vector.Z, 1.0f);
         if (arg) {
-            t4Matrix scaled = scaleRows(*own, meshScale);
-            tDrawMatrix rows = *reinterpret_cast<const tDrawMatrix*>(&scaled);
-            t4Matrix net = *transform * rows.matrix();
-            tDrawMatrix out = *reinterpret_cast<const tDrawMatrix*>(&net);
-            *reinterpret_cast<tDrawMatrix*>(vifPtr) = out;
+            tDrawMatrix out;
+            {
+                t4Matrix a = scaleRows(own[i], t4Vector(scale.Vector.X, scale.Vector.Y, scale.Vector.Z, 1.0f));
+                rows = reinterpret_cast<const tDrawMatrix&>(a);
+            }
+            {
+                t4Matrix b = inst->m_fmTransform * rows.matrix();
+                out = reinterpret_cast<const tDrawMatrix&>(b);
+            }
+            addMatrix(vifPtr, out);
         } else {
-            t4Matrix scaled = scaleRows(*transform, meshScale);
-            tDrawMatrix out = *reinterpret_cast<const tDrawMatrix*>(&scaled);
-            *reinterpret_cast<tDrawMatrix*>(vifPtr) = out;
+            t4Matrix a = scaleRows(inst->m_fmTransform, t4Vector(scale.Vector.X, scale.Vector.Y, scale.Vector.Z, 1.0f));
+            rows = reinterpret_cast<const tDrawMatrix&>(a);
+            addMatrix(vifPtr, rows);
         }
-        vifPtr += 8;
 
         // Three rows of the first lighting matrix and all of the second.
-        unsigned long* packet = vifPtr;
         const unsigned long* lit = reinterpret_cast<const unsigned long*>(matrix);
-        packet[0] = lit[0];
-        packet[1] = lit[1];
-        packet[2] = lit[2];
-        packet[3] = lit[3];
-        packet[4] = lit[4];
-        packet[5] = lit[5];
-        packet[6] = lit[8];
-        packet[7] = lit[9];
-        packet[8] = lit[10];
-        packet[9] = lit[11];
-        packet[10] = lit[12];
-        packet[11] = lit[13];
-        packet[12] = lit[14];
-        packet[13] = lit[15];
-        vifPtr = packet + 18;
-        packet[14] = static_cast<unsigned long>(mesh->Packet)
-                         << 32 |
-                     0x50000000;
-        packet[15] = 0;
-        world->AddDMA(start, packet + 16, 0);
+        *(*vifPtr)++ = lit[0];
+        *(*vifPtr)++ = lit[1];
+        *(*vifPtr)++ = lit[2];
+        *(*vifPtr)++ = lit[3];
+        *(*vifPtr)++ = lit[4];
+        *(*vifPtr)++ = lit[5];
+        *(*vifPtr)++ = lit[8];
+        *(*vifPtr)++ = lit[9];
+        *(*vifPtr)++ = lit[10];
+        *(*vifPtr)++ = lit[11];
+        *(*vifPtr)++ = lit[12];
+        *(*vifPtr)++ = lit[13];
+        *(*vifPtr)++ = lit[14];
+        *(*vifPtr)++ = lit[15];
+        *(*vifPtr)++ = static_cast<unsigned long>(mesh->Packet) << 32 | 0x50000000;
+        *(*vifPtr)++ = 0;
+        unsigned long* packet = *vifPtr;
+        *vifPtr = packet + 2;
+        world->AddDMA(start, packet, 0);
     }
     D_002913B0.SetAlphaSort(0, 0);
 }
+
 #endif
 
 INCLUDE_ASM("render/unknown295e90", RenderModel__14cUnknown295E90P14tUVScrollModelP14tWorldMaterialPC8t4VectorP10tLightMatsPP8t4MatrixP8t4Vector);
 #ifdef SKIP_ASM
-// 63.67%: checked against the assembly; the behaviour is the same (retail also reads 0x18 of the draw state and drops
-// it); retail reaches the two temporaries of the scaled matrix through kept registers, walks the loop with other
-// induction variables and keeps other registers.
+// 89.9%: retail starts on the mesh's rotation and scale before the packet's header; two spilled registers
 // Tricky's RenderModel for a model whose meshes each have a rotation and an offset of their own: each is scaled by
 // the model's scale and queued for the world's microprogram with the two lighting matrices.
-// behaviour_diff: retail also reads 0x18 of the draw state and drops it; the rest is the addressing above.
 void cUnknown295E90::RenderModel(tUVScrollModel* model, tWorldMaterial* materials, const t4Vector* position,
                                    tLightMats* lights, t4Matrix** rotations, t4Vector* offsets)
 {
     if (model->Flags & 1) {
         return;
     }
+    tDrawMatrix rows;
+    ASSERT(D_002913B0.State.Shader == 5);
+    tUVScrollMesh** meshes; // declared here: its place on the stack is before world's
     cPS2DrawStateMan* world = D_002913B0.mDrawStateMan;
     D_002913B0.SetBlendMode(3, 1);
-    unsigned long*& vifPtr = D_002913B0.VifPtr;
+    unsigned long** vifPtr = &D_002913B0.VifPtr;
     t3Vector scale = model->Scale;
-    tUVScrollMesh* const* meshes = model->Meshes;
-    for (int i = 0; i < model->NumMeshes; i++, meshes++) {
-        const tUVScrollMesh* mesh = *meshes;
+    meshes = model->Meshes;
+    for (int i = 0; i < model->NumMeshes; meshes++, i++) {
+        tUVScrollMesh* mesh = *meshes;
         const tWorldMaterial* material = &materials[mesh->Material];
         D_002913B0.SetTexture(material->Texture, 1);
         int flags = material->Flags;
         if (flags & 1) {
             if (flags & 0x20) {
                 D_002913B0.SetAlphaSort(
-                    2, vu0CalcSortZ(*position, D_002913B0.ViewState.CurrentNetMatrix.matrix(), D_002913B0.SortZScale));
+                    2, vu0CalcSortZ(*position, reinterpret_cast<const t4Matrix&>(D_002913B0.ViewState.CurrentNetMatrix), D_002913B0.SortZScale));
             } else if (flags & 0x10) {
                 D_002913B0.SetAlphaSort(1, 0);
             }
         } else {
             D_002913B0.SetAlphaSort(0, 0);
         }
-        t4Vector meshScale(scale.Vector.X, scale.Vector.Y, scale.Vector.Z, 1.0f);
-        t4Matrix matrix = scaleRows(*rotations[i], meshScale);
-        tDrawMatrix rows = *reinterpret_cast<const tDrawMatrix*>(&matrix);
-        const unsigned long* longs = reinterpret_cast<const unsigned long*>(&rows);
-        const unsigned long* offset = reinterpret_cast<const unsigned long*>(&offsets[i]);
-        const unsigned long* lit = reinterpret_cast<const unsigned long*>(lights);
-        unsigned long* start = vifPtr;
-        vifPtr = start + 4;
+        unsigned long* start = *vifPtr;
         start[0] = 0x1000000C;
-        start[3] = 0x6C0B800000000000;
         start[1] = 0;
         start[2] = 0;
-        unsigned long* packet = vifPtr;
-        *packet++ = longs[0];
-        packet[0] = longs[1];
-        packet[1] = longs[2];
-        packet[2] = longs[3];
-        packet[3] = longs[4];
-        packet[4] = longs[5];
-        packet[5] = offset[0];
-        packet[6] = offset[1];
-        packet[7] = lit[0];
-        packet[8] = lit[1];
-        packet[9] = lit[2];
-        packet[10] = lit[3];
-        packet[11] = lit[4];
-        packet[12] = lit[5];
-        packet[13] = lit[8];
-        packet[14] = lit[9];
-        packet[15] = lit[10];
-        packet[16] = lit[11];
-        packet[17] = lit[12];
-        packet[18] = lit[13];
-        packet[19] = lit[14];
-        packet[20] = lit[15];
-        vifPtr = packet + 25;
-        packet[21] = 0x50000000 |
-                     static_cast<unsigned long>(mesh->Packet)
-                         << 32;
-        packet[22] = 0;
-        world->AddDMA(start, start + 28, 0);
+        *vifPtr = start + 4;
+        start[3] = 0x6C0B800000000000UL;
+        t4Matrix a = scaleRows(*rotations[i], t4Vector(scale.Vector.X, scale.Vector.Y, scale.Vector.Z, 1.0f));
+        rows = reinterpret_cast<const tDrawMatrix&>(a);
+        const unsigned long* longs = reinterpret_cast<const unsigned long*>(&rows);
+        *(*vifPtr)++ = longs[0];
+        *(*vifPtr)++ = longs[1];
+        *(*vifPtr)++ = longs[2];
+        *(*vifPtr)++ = longs[3];
+        *(*vifPtr)++ = longs[4];
+        *(*vifPtr)++ = longs[5];
+        const unsigned long* offset = reinterpret_cast<const unsigned long*>(offsets + i);
+        *(*vifPtr)++ = *offset++;
+        *(*vifPtr)++ = *offset++;
+        const unsigned long* lit = reinterpret_cast<const unsigned long*>(lights);
+        *(*vifPtr)++ = lit[0];
+        *(*vifPtr)++ = lit[1];
+        *(*vifPtr)++ = lit[2];
+        *(*vifPtr)++ = lit[3];
+        *(*vifPtr)++ = lit[4];
+        *(*vifPtr)++ = lit[5];
+        *(*vifPtr)++ = lit[8];
+        *(*vifPtr)++ = lit[9];
+        *(*vifPtr)++ = lit[10];
+        *(*vifPtr)++ = lit[11];
+        *(*vifPtr)++ = lit[12];
+        *(*vifPtr)++ = lit[13];
+        *(*vifPtr)++ = lit[14];
+        *(*vifPtr)++ = lit[15];
+        *(*vifPtr)++ = static_cast<unsigned long>(mesh->Packet) << 32 | 0x50000000;
+        *(*vifPtr)++ = 0;
+        unsigned long* packet = *vifPtr;
+        *vifPtr = packet + 2;
+        world->AddDMA(start, packet, 0);
     }
     D_002913B0.SetAlphaSort(0, 0);
 }
+
 #endif
 
 INCLUDE_ASM("render/unknown295e90", __15cPS2GraphicsMan);
