@@ -44,8 +44,6 @@ void cRigidBody::updateImplicit()
 
 INCLUDE_ASM("object/rollermodifier", stepMotion__10cRigidBodyfRC8t4VectorT2);
 #ifdef SKIP_ASM
-// 95.7%: differing rows checked against the assembly; the registers of the quaternion derivative's first product
-// differ, and retail reads the angular velocity's w for the assert through its address.
 // Moves the body on by dt: position and rotation by the velocities, the momenta by the force and torque (SSX 3's).
 void cRigidBody::stepMotion(float dt, const t4Vector& force, const t4Vector& torque)
 {
@@ -59,8 +57,11 @@ void cRigidBody::stepMotion(float dt, const t4Vector& force, const t4Vector& tor
 
 INCLUDE_ASM("object/rollermodifier", rigidImpact__10cRigidBodyRC8t4VectorT1ff);
 #ifdef SKIP_ASM
-// 66.8%: checked against the assembly; the behaviour is the same; retail asserts vn < 0 before the friction test;
-// the matrix-vector products go through other temporaries.
+// Descriptive name: the dot product in line (t3Vector's operator is a call).
+static inline float dot3(const t3Vector& a, const t3Vector& b)
+{
+    return a.Vector.X * b.Vector.X + a.Vector.Y * b.Vector.Y + a.Vector.Z * b.Vector.Z;
+}
 // An impulse against the sliding at the hit point (friction), then one along the normal that turns the approach
 // speed round, scaled by elastic (SSX 3's).
 void cRigidBody::rigidImpact(const t4Vector& hitP, const t4Vector& hitN, float elastic, float friction)
@@ -73,7 +74,7 @@ void cRigidBody::rigidImpact(const t4Vector& hitP, const t4Vector& hitN, float e
         t4Vector vt = v - vn * hitN;
         float lv = ~vt;
         t4Vector vtn = vt / lv;
-        float t = vtn * ((getInvMOI() * (r % vtn)) % r);
+        float t = dot3(asVector3(vtn), (getInvMOI() * asVector3(r % vtn)) % asVector3(r));
         float impulse = -friction * lv / (getInvM() + t);
         t4Vector f = impulse * vtn;
         applyImpulse(r, f);
@@ -83,7 +84,7 @@ void cRigidBody::rigidImpact(const t4Vector& hitP, const t4Vector& hitN, float e
             return;
         }
     }
-    float t = hitN * ((getInvMOI() * (r % hitN)) % r);
+    float t = dot3(asVector3(hitN), (getInvMOI() * asVector3(r % hitN)) % asVector3(r));
     float impulse = -(elastic + 1.0f) * vn / (getInvM() + t);
     t4Vector force = impulse * hitN;
     applyImpulse(r, force);
