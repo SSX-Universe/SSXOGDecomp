@@ -188,31 +188,24 @@ int tweenInt(int from, int to)
 
 INCLUDE_ASM("fe/fe3dmodule", __11tFE3DModule);
 #ifdef SKIP_ASM
-// 28.7%: checked against the assembly; the same final values; retail builds the camera at 0x374 as a member object
-// (first 1.6 at 0x38C and zeroes, overwritten by the body) before the fonts, so most code is in another order
+// 91.8%: the camera's inline constructor stores its two flags before its place here (after it in retail; the order
+// that gives retail's costs cCamPath::start), and the order of the last stores
 // The front-end module's constructor: its archives, fonts and lists, and the riders' two big files.
 tFE3DModule::tFE3DModule()
 {
+    Unknown46C = 0;
     Unknown498.init();
     Unknown4C8.init();
-    Unknown390 = 100.0f;
-    Unknown394 = 0;
-    Unknown3A4 = 0;
-    Unknown3C8 = 0;
-    Unknown46C = 0;
-    Unknown374 = 0.0f;
-    Unknown378 = -5000.0f;
-    Unknown37C = 5000.0f;
-    Unknown380 = 0.0f;
-    Unknown384 = 0.0f;
-    Unknown388 = 0.0f;
-    Unknown38C = 0.7853982f;
     Unknown351 = 0;
     Unknown350 = 0;
     Unknown36C = 0.7853982f;
-    UnknownScreen48C = 0;
+    Camera.Position = t3Vector(0.0f, -5000.0f, 5000.0f);
     UnknownScreen488 = 0;
     *reinterpret_cast<int*>(reinterpret_cast<char*>(&D_002913B0) + 0x13C4) = 0;
+    UnknownScreen48C = 0;
+    Camera.Yaw = 0.0f;
+    Camera.Pitch = 0.0f;
+    Camera.Roll = 0.0f;
     Unknown4F0 = 0.0f;
     Unknown358 = 0;
     Unknown4BC = 0;
@@ -227,6 +220,7 @@ tFE3DModule::tFE3DModule()
     Unknown4F4 = 1;
     Unknown354 = -1;
     Unknown370 = 1;
+    Camera.FieldOfView = 0.7853982f;
     Unknown28.open("data/char/texps2.big", 0x10);
     Unknown10.open("data/char/mdlps2hi.big", 0x10);
 }
@@ -468,13 +462,13 @@ extern "C" void renderFrontEnd(tFE3DModule* module)
     func_00131958(&D_00295E90, module->Unknown36C, 1.0f, 7500.0f);
     t3Vector angles = func_00166510(&module->Unknown498.Current->Object->Unknown50);
     t4Vector eye(-50.0f, 0.0f, -30.0f, 1.0f);
-    float* kept = &module->Unknown374;
+    float* kept = &module->Camera.Position.Vector.X;
     kept[0] = eye.Vector.X;
     kept[1] = eye.Vector.Y;
     kept[2] = eye.Vector.Z;
-    float roll = -module->Unknown388;
-    float pitch = -module->Unknown384;
-    float yaw = -module->Unknown380;
+    float roll = -module->Camera.Roll;
+    float pitch = -module->Camera.Pitch;
+    float yaw = -module->Camera.Yaw;
     t4Matrix view(1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f);
     // The camera's Y and Z are swapped.
     view.Rows[1].Vector.Y = 0.0f;
@@ -692,9 +686,9 @@ void tFE3DModule::initCamera()
 {
     Unknown498.add(0);
     t3Vector v = matrixToAngles(&Unknown498.Current->Object->Unknown50);
-    Unknown388 = v.Vector.X;
-    Unknown384 = v.Vector.Y;
-    Unknown380 = v.Vector.Z;
+    Camera.Roll = v.Vector.X;
+    Camera.Pitch = v.Vector.Y;
+    Camera.Yaw = v.Vector.Z;
 }
 #endif
 
