@@ -12,7 +12,7 @@
 #include "main/gametable.h"
 #include "math/eamath.h"
 #include "render/unknown337fe8.h"
-extern tAIUnknownTable D_0027A598;
+extern cGameData gGameData;
 void func_00165A20(float value, float period);
 extern float D_002C5B80;
 extern float D_002C5B84;
@@ -27,16 +27,16 @@ struct tFE3DHistory { // a screen to go back to; descriptive name
     int Player;
 };
 extern tFE3DHistory D_00280E50[];
-class cObjUnknown346488;
-extern cObjUnknown346488 D_00299CC8;
+class cCourseData;
+extern cCourseData gCourseData;
 extern cUnknown295E90 D_00295E90;
-extern "C" void func_00222170(cObjUnknown346488* table);
+extern "C" void func_00222170(cCourseData* table);
 extern "C" void func_00131958(cUnknown295E90* graphics, float fov, float zNear, float zFar);
 t3Vector func_00166448(const tDrawMatrix* matrix);
 float func_00166208(float y, float x);
 void func_001662B8(float* angle);
 t3Vector func_00166368(float* angles);
-float func_00218328(float angle);
+float fCos(float angle);
 extern "C" int SNDover(int handle);
 extern "C" int SNDautovol(int handle, int volume, int flags);
 extern "C" float fmodf(float x, float y);
@@ -53,8 +53,8 @@ public:
     int func_00146C50();
 };
 extern cUnknown146910 D_002795B8;
-extern cUnknown337FE8 D_0028AD30;
-extern cObjUnknown346488 D_00299CC8;
+extern c2DRender gShapeRenderer;
+extern cCourseData gCourseData;
 extern int D_002C48B0;
 extern int D_0027BC04;
 extern char D_002B0258[];
@@ -62,9 +62,9 @@ void func_00170BB8();
 void func_00170C30();
 int func_00170F50(const char* name);
 void func_001681A8();
-void func_0018AC08(const char* format, ...);
-void func_00221B88(cObjUnknown346488* table, int index);
-void func_00222E98(cObjUnknown346488* table, const t4Vector* position, int count);
+void debug_printf(const char* format, ...);
+void func_00221B88(cCourseData* table, int index);
+void func_00222E98(cCourseData* table, const t4Vector* position, int count);
 class tUnknown1E8970 {
 public:
     void func_001E94D0(); // the constructor
@@ -82,12 +82,12 @@ void* __8cBoarder(void* memory);
 }
 extern char D_002B0070[];
 t3Vector func_00166510(const tDrawMatrix* matrix);
-float func_001624F8(float from, float to, float fromSlope, float toSlope, float amount);
+float hermite(float from, float to, float fromSlope, float toSlope, float amount);
 void func_00131838(cUnknown295E90* graphics);
 extern "C" void func_00131848(cUnknown295E90* manager);
 extern "C" void func_00169E50(cFE3DList* list, tLightMats* lights);
-extern "C" void func_00223058(cObjUnknown346488* table, const t4Vector* position, float distance);
-void func_001BD888(tLightMats* lights, const t4Vector* ambient, const t4Vector* direction0, const t4Vector* colour0,
+extern "C" void func_00223058(cCourseData* table, const t4Vector* position, float distance);
+void setLightMats(tLightMats* lights, const t4Vector* ambient, const t4Vector* direction0, const t4Vector* colour0,
                    const t4Vector* direction1, const t4Vector* colour1, const t4Vector* direction2,
                    const t4Vector* colour2);
 extern "C" unsigned int fptoui(float value);
@@ -286,8 +286,8 @@ cUnknown165B58::cUnknown165B58()
     Unknown4F4 = 1;
     *reinterpret_cast<int*>(&byte(0x354)) = -1;
     Unknown370 = 1;
-    Unknown28.func_002193E8("data/char/texps2.big", 0x10);
-    Unknown10.func_002193E8("data/char/mdlps2hi.big", 0x10);
+    Unknown28.open("data/char/texps2.big", 0x10);
+    Unknown10.open("data/char/mdlps2hi.big", 0x10);
 }
 #endif
 
@@ -312,8 +312,8 @@ cUnknown165B58::~cUnknown165B58()
     for (int i = 0; i < 2; i++) {
         delete Unknown364[i];
     }
-    Unknown28.func_002193F8();
-    Unknown10.func_002193F8();
+    Unknown28.close();
+    Unknown10.close();
 }
 #endif
 
@@ -323,7 +323,7 @@ INCLUDE_ASM("_Unknown/tu_00165A10", func_00165F18__14cUnknown165B58);
 // Runs the front end until it is left; returns what it was left with.
 int cUnknown165B58::func_00165F18()
 {
-    if (*reinterpret_cast<int*>(reinterpret_cast<char*>(&D_0027A598) + 0x1670) & 1) {
+    if (*reinterpret_cast<int*>(reinterpret_cast<char*>(&gGameData) + 0x1670) & 1) {
         D_002852F8.func_001839D0(1);
         D_002852F8.func_001839D0(0);
     }
@@ -342,11 +342,11 @@ int cUnknown165B58::func_00165F18()
         func_00170C30();
     }
     D_002C56E8->func_001F86C8();
-    int flags = *reinterpret_cast<int*>(reinterpret_cast<char*>(&D_0027A598) + 0x1670);
+    int flags = *reinterpret_cast<int*>(reinterpret_cast<char*>(&gGameData) + 0x1670);
     if (flags & 8) {
         module->func_001684F8(5);
     } else if (flags & 0x10) {
-        *reinterpret_cast<int*>(reinterpret_cast<char*>(&D_0027A598) + 0x14F0) = 4;
+        *reinterpret_cast<int*>(reinterpret_cast<char*>(&gGameData) + 0x14F0) = 4;
         module->func_001684F8(3);
     } else {
         module->func_001684A8();
@@ -481,7 +481,7 @@ t3Vector func_00166448(const tDrawMatrix* matrix)
     const float* m = reinterpret_cast<const float*>(matrix);
     t3Vector v;
     v.Vector.Z = func_00166208(m[1], -m[0]);
-    float c = func_00218328(v.Vector.Z);
+    float c = fCos(v.Vector.Z);
     float y = func_00166208(c * m[2], m[0]);
     if (c < 0.0f) {
         v.Vector.Y = y + 3.1415927f;
@@ -506,7 +506,7 @@ t3Vector func_00166510(const tDrawMatrix* matrix)
     const float* m = reinterpret_cast<const float*>(matrix);
     t3Vector v;
     v.Vector.Z = func_00166208(m[4], m[0]);
-    float c = func_00218328(v.Vector.Z);
+    float c = fCos(v.Vector.Z);
     float y = func_00166208(-c * m[8], m[0]);
     if (c < 0.0f) {
         v.Vector.Y = y + 3.1415927f;
@@ -574,9 +574,9 @@ extern "C" void func_001665D0(tFE3DModule* module)
     *reinterpret_cast<t3Vector*>(object + 0xFC) = angles;
     D_00295E90.func_0011ECF8(0);
     t4Vector at(eye.Vector.X, eye.Vector.Y, eye.Vector.Z, 1.0f);
-    func_00222E98(&D_00299CC8, &at, 5);
+    func_00222E98(&gCourseData, &at, 5);
     t4Vector from(kept[0], kept[1], kept[2], 1.0f);
-    func_00223058(&D_00299CC8, &from, 30000.0f);
+    func_00223058(&gCourseData, &from, 30000.0f);
     func_00131838(&D_00295E90);
     tLightMats lights;
     t4Vector ambient(1.0f, 1.0f, 1.0f, 1.0f);
@@ -586,10 +586,10 @@ extern "C" void func_001665D0(tFE3DModule* module)
     t4Vector colour1(0.0f, 0.0f, 0.0f, 0.0f);
     t4Vector direction2(1.0f, 0.0f, 0.0f, 1.0f);
     t4Vector colour2(0.0f, 0.0f, 0.0f, 0.0f);
-    func_001BD888(&lights, &ambient, &direction0, &colour0, &direction1, &colour1, &direction2, &colour2);
+    setLightMats(&lights, &ambient, &direction0, &colour0, &direction1, &colour1, &direction2, &colour2);
     int saved = *reinterpret_cast<int*>(reinterpret_cast<char*>(&D_002913B0) + 0xC);
     D_00295E90.func_0011ED08(2, 0);
-    *reinterpret_cast<float*>(reinterpret_cast<char*>(&D_0028AD30) + 0x10) = 2.0f;
+    *reinterpret_cast<float*>(reinterpret_cast<char*>(&gShapeRenderer) + 0x10) = 2.0f;
     D_00295E90.func_0011ED18(8);
     D_00295E90.func_0011ED38(1);
     D_00295E90.func_0011ED28(2, 0, 0.08f);
@@ -624,7 +624,7 @@ extern "C" void func_001665D0(tFE3DModule* module)
     case 1:
         fade -= frames / 60.0f * 8.0f;
         if (fade < 0.0f) {
-            func_0018AC08(D_002B0070);
+            debug_printf(D_002B0070);
             state = 3;
             module->func_001678E0();
             *reinterpret_cast<int*>(bytes + 8) = D_002852F8.Unknown6DC;
@@ -654,7 +654,7 @@ extern "C" void func_001665D0(tFE3DModule* module)
         if (module->Unknown4F4) {
             black = 1;
         } else {
-            shown = func_001624F8(1.0f, 0.0f, 0.0f, -1.0f, fade);
+            shown = hermite(1.0f, 0.0f, 0.0f, -1.0f, fade);
             fading = 1;
         }
         break;
@@ -666,7 +666,7 @@ extern "C" void func_001665D0(tFE3DModule* module)
         {
             tLightMats after;
             t4Vector light(fade, 1.0f, 1.0f, 1.0f);
-            func_001BD888(&after, &light, &direction0, &colour0, &direction1, &colour1, &direction2, &colour2);
+            setLightMats(&after, &light, &direction0, &colour0, &direction1, &colour1, &direction2, &colour2);
         }
         module->Unknown4F4 = 0;
         break;
@@ -675,8 +675,8 @@ extern "C" void func_001665D0(tFE3DModule* module)
         D_00295E90.func_0011ED18(0x13);
         D_00295E90.func_0011ED48(3);
         D_00295E90.func_0011ECD8(-1, 1);
-        D_0028AD30.setColour(1.0f - fade, 1.0f, 1.0f, 1.0f);
-        D_0028AD30.func_0019F6D8(-256.0f, -224.0f, 512.0f, 448.0f);
+        gShapeRenderer.setColour(1.0f - fade, 1.0f, 1.0f, 1.0f);
+        gShapeRenderer.drawRect(-256.0f, -224.0f, 512.0f, 448.0f);
     } else if (fading) {
         shown = shown < 0.0f ? 0.0f : (shown > 1.0f ? 1.0f : shown);
         *reinterpret_cast<unsigned int*>(reinterpret_cast<char*>(&D_002913B0) + 0x238) =
@@ -761,7 +761,7 @@ extern "C" void func_00167998(tFE3DModule* module)
     colour.R = 0.859375f;
     colour.G = 0.15625f;
     colour.B = 0.05859375f;
-    D_0028AD30.func_00168720(colour);
+    gShapeRenderer.setColour(colour);
     text__5cFontiiPCce(reinterpret_cast<cFont*>(reinterpret_cast<char*>(module) + 0x3CC), 10, 34,
                        "framerate = %8.2f fps",
                        static_cast<double>(*reinterpret_cast<float*>(reinterpret_cast<char*>(module) + 0xC)));
@@ -790,8 +790,8 @@ extern "C" void func_00167BE0(tFE3DModule* module)
 {
     char* bytes = reinterpret_cast<char*>(module);
     D_00295E90.func_00168750(0);
-    func_00221B88(&D_00299CC8, -1);
-    char* level = reinterpret_cast<char*>(&D_00299CC8);
+    func_00221B88(&gCourseData, -1);
+    char* level = reinterpret_cast<char*>(&gCourseData);
     for (int i = 0; i < (*reinterpret_cast<int*>(level) ? *reinterpret_cast<int*>(level + 0xAE4) : 0); i++) {
         tFE3DModelData* model = 0;
         if (i != 0xFFFF) {
@@ -839,9 +839,9 @@ extern "C" void func_00167BE0(tFE3DModule* module)
     }
     reinterpret_cast<cFE3DList*>(bytes + 0x4C8)->func_00169BE8();
     t4Vector position(0.0f, 0.0f, 0.0f, 1.0f);
-    func_00222E98(&D_00299CC8, &position, 0x14);
+    func_00222E98(&gCourseData, &position, 0x14);
     int used = MEM_totalunused();
-    func_0018AC08("FE memory unused(%d) used(%d)\n", used, 0x8000002 - MEM_totalunused());
+    debug_printf("FE memory unused(%d) used(%d)\n", used, 0x8000002 - MEM_totalunused());
 }
 #endif
 
@@ -850,7 +850,7 @@ INCLUDE_ASM("_Unknown/tu_00165A10", func_00167EF8__11tFE3DModule);
 // 99%: the same code; check_func pairs one reference differently.
 void tFE3DModule::func_00167EF8()
 {
-    func_00222170(&D_00299CC8);
+    func_00222170(&gCourseData);
     Unknown4C8.func_00169BE8();
     Unknown498.func_00169BE8();
     D_00295E90.func_00168730();
@@ -985,12 +985,12 @@ INCLUDE_ASM("_Unknown/tu_00165A10", func_001681B0__11tFE3DModule);
 #ifdef SKIP_ASM
 void tFE3DModule::func_001681B0()
 {
-    if (D_0027A598.func_00154920() && !Unknown470 && D_00285290.NumPads >= 2) {
+    if (gGameData.func_00154920() && !Unknown470 && D_00285290.NumPads >= 2) {
         cPadDevice* pad = D_00285290.GetPad(1);
         if ((pad->Unknown0C & ~pad->Unknown08) & 0x880) {
             D_002C56E8->func_001FAEA0();
             Unknown470 = 1;
-            D_0027A598.func_001540A8(1, 1);
+            gGameData.func_001540A8(1, 1);
         }
     }
 }
@@ -1001,7 +1001,7 @@ INCLUDE_ASM("_Unknown/tu_00165A10", func_00168268__11tFE3DModulei);
 int tFE3DModule::func_00168268(int player)
 {
     ASSERT(player < 2);
-    return D_0027A598.func_00154C60(player);
+    return gGameData.func_00154C60(player);
 }
 #endif
 
@@ -1108,9 +1108,9 @@ INCLUDE_ASM("_Unknown/tu_00165A10", func_001684A8__11tFE3DModule);
 #ifdef SKIP_ASM
 void tFE3DModule::func_001684A8()
 {
-    D_0027A598.func_00154218(0);
-    D_0027A598.func_00154218(1);
-    D_0027A598.func_001540A8(0, 1);
+    gGameData.func_00154218(0);
+    gGameData.func_00154218(1);
+    gGameData.func_001540A8(0, 1);
     D_002C48AC = 0;
 }
 #endif
@@ -1173,9 +1173,9 @@ void tFE3DModule::func_001686C0(int arg)
 
 INCLUDE_ASM("_Unknown/tu_00165A10", _GLOBAL_$I$func_00165A10__11cFE3DScreenf);
 
-INCLUDE_ASM("_Unknown/tu_00165A10", func_00168720__14cUnknown337FE8RC4tRGB);
+INCLUDE_ASM("_Unknown/tu_00165A10", setColour__9c2DRenderRC4tRGB);
 #ifdef SKIP_ASM
-void cUnknown337FE8::func_00168720(const tRGB& colour)
+void c2DRender::setColour(const tRGB& colour)
 {
     func_00168A48(colour.R, colour.G, colour.B);
 }
@@ -1357,9 +1357,9 @@ INCLUDE_ASM("_Unknown/tu_00165A10", func_001689E0__FPv);
 void func_001689E0(void* block)
 {
     if (isInPool(&D_00298590, block)) {
-        func_002108C0(&D_00298590, block);
-    } else if (isInPool(&D_0028AC20, block)) {
-        func_002108C0(&D_0028AC20, block);
+        MemPool_Free(&D_00298590, block);
+    } else if (isInPool(&gBlockMan, block)) {
+        MemPool_Free(&gBlockMan, block);
     } else {
         REAL__MEM_free(block);
     }

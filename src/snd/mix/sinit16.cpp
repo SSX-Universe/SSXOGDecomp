@@ -10,16 +10,16 @@ void func_00230890(SFILTERNODE* node, UNPACKINITPARAMS* params);
 }
 #endif
 
-INCLUDE_ASM("snd/mix/sinit16", func_002300E8);
+INCLUDE_ASM("snd/mix/sinit16", MIXI_initunpack16);
 #ifdef SKIP_ASM
 // Registers the 16-bit PCM unpackers: once, looped and from packets.
-extern "C" void func_002300E8(void)
+extern "C" void MIXI_initunpack16(void)
 {
-    D_002A1B30.unpackinit[3] = func_00230678;
-    D_002A1B30.unpacksize[3] = 0x20;
-    D_002A1B30.unpackinit[4] = func_00230858;
-    D_002A1B30.unpacksize[4] = 0x24;
-    D_002A1B30.unpackinit[5] = func_00230890;
-    D_002A1B30.unpacksize[5] = 0x28;
+    sndmix.unpackinit[3] = func_00230678;
+    sndmix.unpacksize[3] = 0x20;
+    sndmix.unpackinit[4] = func_00230858;
+    sndmix.unpacksize[4] = 0x24;
+    sndmix.unpackinit[5] = func_00230890;
+    sndmix.unpacksize[5] = 0x28;
 }
 #endif

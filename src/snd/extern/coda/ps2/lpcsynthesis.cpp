@@ -4,12 +4,12 @@
 
 #endif
 
-INCLUDE_ASM("snd/extern/coda/ps2/lpcsynthesis", func_00232660);
+INCLUDE_ASM("snd/extern/coda/ps2/lpcsynthesis", lpcsynthesis);
 #ifdef SKIP_ASM
 // 7.3%: the original is hand-written assembly; this C++ does the same, checked against the assembly
 // The original is assembly. MicroTalk's synthesis filter: 12 taps, all poles, in place over count blocks of 12
 // samples (at least one). The history has the newest sample first.
-extern "C" void func_00232660(int count, const float* lpc, float* history, float* data)
+extern "C" void lpcsynthesis(int count, const float* lpc, float* history, float* data)
 {
     float past[12];
     int i;

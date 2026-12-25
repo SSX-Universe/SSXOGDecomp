@@ -9,7 +9,7 @@
 extern void (*D_002A4750[8])(void);
 int tmrint(int cause);
 extern "C" void func_002353A0(unsigned long* registers); // saves the FPU registers
-extern "C" void func_00235528(unsigned long* registers); // restores them
+extern "C" void loadfloatregs(unsigned long* registers); // restores them
 
 // EE timer 1.
 #define T1_COUNT (*reinterpret_cast<volatile int*>(0x10000800))
@@ -88,7 +88,7 @@ int tmrint(int cause)
             D_002A4750[i]();
         }
     }
-    func_00235528(registers);
+    loadfloatregs(registers);
     return 0;
 }
 #endif
@@ -135,9 +135,9 @@ void func_002353A0(unsigned long* registers)
 #endif
 
 // The original is assembly: restores what func_002353A0 saved.
-INCLUDE_ASM("realcore/system/ps2/inittmr", func_00235528);
+INCLUDE_ASM("realcore/system/ps2/inittmr", loadfloatregs);
 #ifdef SKIP_ASM
-void func_00235528(unsigned long* registers)
+void loadfloatregs(unsigned long* registers)
 {
     EE_LOAD_FPR(0, 0, registers);
     EE_LOAD_FPR(1, 0x08, registers);

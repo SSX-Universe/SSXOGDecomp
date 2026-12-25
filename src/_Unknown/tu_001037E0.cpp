@@ -38,7 +38,7 @@ static inline const tRiderScoreState* getScoreState(const cBoarder* rider)
     return reinterpret_cast<const tRiderScoreState*>(reinterpret_cast<const char*>(rider) + 0x8370);
 }
 extern tRaceSettingsView D_0027B810;
-extern cPathSys D_0028ACF8;
+extern cPathSys gPaths;
 extern "C" void SORT_shell(int count, int* keys, int* order);
 
 // Descriptive name: the middle of the rider's spheres (cBoarderSphereTree's vector at 0x10).
@@ -117,7 +117,7 @@ extern "C" void func_001037F0(cRaceHandler* handler, cAI& ai)
             if (rider->Unknown418 >= 0) {
                 keys[i] = 0x7FFFFFFF - rider->Unknown418;
             } else {
-                keys[i] = -EA::Math::floatToInt(rider->func_001055F8() + static_cast<float>(rider->Unknown110 * 20));
+                keys[i] = -EA::Math::floatToInt(rider->getDistanceLeft() + static_cast<float>(rider->Unknown110 * 20));
             }
             break;
         }
@@ -165,7 +165,7 @@ extern "C" void func_001037F0(cRaceHandler* handler, cAI& ai)
             }
         }
         int perPlayer = ai.Unknown88 / ai.Unknown7C;
-        float length = D_0028ACF8.func_0019C4D0()->Unknown38;
+        float length = gPaths.getMainPath()->Unknown38;
         if (length <= 0.0f) {
             length = 1.0f;
         }

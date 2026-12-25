@@ -3,7 +3,7 @@
 #ifdef SKIP_ASM
 #include "realthread.h"
 #include "eeasm.h"
-extern void (*D_002A3640[32])(void);
+extern void (*exitfunctions[32])(void);
 #endif
 
 INCLUDE_ASM("realcore/system/cmn/exit", REAL_exit);
@@ -12,10 +12,10 @@ INCLUDE_ASM("realcore/system/cmn/exit", REAL_exit);
 extern "C" void REAL_exit(void)
 {
     for (int i = 31; i >= 0; i--) {
-        if (D_002A3640[i] != 0) {
-            D_002A3640[i]();
+        if (exitfunctions[i] != 0) {
+            exitfunctions[i]();
         }
-        D_002A3640[i] = 0;
+        exitfunctions[i] = 0;
     }
     EE_BREAK(63, 1023);
 }
@@ -28,13 +28,13 @@ extern "C" void REAL_addexit(void (*func)(void))
     int i;
 
     for (i = 0; i < 32; i++) {
-        if (D_002A3640[i] == func) {
+        if (exitfunctions[i] == func) {
             return;
         }
     }
     for (i = 0; i < 32; i++) {
-        if (D_002A3640[i] == 0) {
-            D_002A3640[i] = func;
+        if (exitfunctions[i] == 0) {
+            exitfunctions[i] = func;
             break;
         }
     }
@@ -46,8 +46,8 @@ INCLUDE_ASM("realcore/system/cmn/exit", REAL_removeexit);
 extern "C" void REAL_removeexit(void (*func)(void))
 {
     for (int i = 0; i < 32; i++) {
-        if (D_002A3640[i] == func) {
-            D_002A3640[i] = 0;
+        if (exitfunctions[i] == func) {
+            exitfunctions[i] = 0;
             break;
         }
     }

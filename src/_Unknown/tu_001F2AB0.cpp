@@ -12,7 +12,7 @@
 
 // The game's settings object (see sound/bxaudio.cpp).
 #include "main/gametable.h"
-extern tAIUnknownTable D_0027A598;
+extern cGameData gGameData;
 
 // The event functions take their values by address, as generated C code does; they keep C names here.
 extern "C" {
@@ -164,15 +164,15 @@ INCLUDE_ASM("_Unknown/tu_001F2AB0", func_001F2DD8__8cBXAudio);
 #ifdef SKIP_ASM
 void cBXAudio::func_001F2DD8()
 {
-    switch (D_0027A598.getMode()) {
+    switch (gGameData.getMode()) {
     case 0:
     case 2:
     case 4: {
         int tracks = 0;
         int places = 0;
         int events = 0;
-        tracks |= func_001F2D78(D_0027A598.getTrack());
-        switch (func_00154078(&D_0027A598)) {
+        tracks |= func_001F2D78(gGameData.getTrack());
+        switch (func_00154078(&gGameData)) {
         case 0:
         case 1:
             places |= 1;
@@ -185,7 +185,7 @@ void cBXAudio::func_001F2DD8()
             places |= 1;
             break;
         }
-        switch (D_0027A598.getTrack()) {
+        switch (gGameData.getTrack()) {
         case 0:
             events |= 4;
             break;
@@ -231,18 +231,18 @@ void cBXAudio::func_001F2DD8()
 INCLUDE_ASM("_Unknown/tu_001F2AB0", func_001F2F68__8cBXAudio);
 #ifdef SKIP_ASM
 // Descriptive name. An inline: retail forms the object's address and then the part's.
-static inline tAIUnknownRoster& getCourse(tAIUnknownTable& data)
+static inline tRaceRoster& getCourse(cGameData& data)
 {
     return data.Roster;
 }
 void cBXAudio::func_001F2F68()
 {
-    if (getCourse(D_0027A598).getMode() == 4) {
+    if (getCourse(gGameData).getMode() == 4) {
         int tracks = 0;
         int places = 0;
         int position = 0;
-        tracks |= func_001F2D78(getCourse(D_0027A598).getTrack());
-        int place = func_00154078(&D_0027A598);
+        tracks |= func_001F2D78(getCourse(gGameData).getTrack());
+        int place = func_00154078(&gGameData);
         switch (place) {
         case 0:
         case 1:
@@ -276,12 +276,12 @@ INCLUDE_ASM("_Unknown/tu_001F2AB0", func_001F3078__8cBXAudio);
 #ifdef SKIP_ASM
 void cBXAudio::func_001F3078()
 {
-    switch (D_0027A598.getMode()) {
+    switch (gGameData.getMode()) {
     case 0:
     case 2:
     case 4: {
         int tracks = 0;
-        tracks |= func_001F2D78(D_0027A598.getTrack());
+        tracks |= func_001F2D78(gGameData.getTrack());
         func_001F2B18(&tracks);
         break;
     }
@@ -301,7 +301,7 @@ void cBXAudio::func_001F30F0(int kind)
             int kinds = 0;
             int events = 0;
             int surfaces = 0;
-            tracks |= func_001F2D78(D_0027A598.getTrack());
+            tracks |= func_001F2D78(gGameData.getTrack());
             if (kind == 10) {
                 kinds |= 4;
             } else if (kind == 11) {

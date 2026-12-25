@@ -22,12 +22,12 @@ extern "C" void func_00230130(void)
             D_002A2920[i][j] = static_cast<short>(j << 12) >> i;
         }
     }
-    D_002A1B30.unpackinit[6] = func_00230C58;
-    D_002A1B30.unpackinit[7] = func_00231180;
-    D_002A1B30.unpackinit[8] = func_00231478;
-    D_002A1B30.unpacksize[6] = 0x6C;
-    D_002A1B30.unpacksize[7] = 0xB4;
-    D_002A1B30.unpacksize[8] = 0x74;
+    sndmix.unpackinit[6] = func_00230C58;
+    sndmix.unpackinit[7] = func_00231180;
+    sndmix.unpackinit[8] = func_00231478;
+    sndmix.unpacksize[6] = 0x6C;
+    sndmix.unpacksize[7] = 0xB4;
+    sndmix.unpacksize[8] = 0x74;
 }
 #endif
 

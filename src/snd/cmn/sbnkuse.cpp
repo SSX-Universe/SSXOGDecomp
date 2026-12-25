@@ -13,14 +13,14 @@ extern "C" int SNDbankinuse(int bank)
     int inuse = 0;
     int i;
 
-    if (!D_0029A808.installed) {
+    if (!sndgs.installed) {
         return -10;
     }
     if (SNDBANKI_valid(bank) != 0) {
         return -8;
     }
-    for (i = 0; i < D_0029A808.voicestotal; i++) {
-        CHANPUB* chan = &D_0029A808.chan[i];
+    for (i = 0; i < sndgs.voicestotal; i++) {
+        CHANPUB* chan = &sndgs.chan[i];
         if (chan->bhandle == bank && SNDover(chan->handle) == 0) {
             inuse = 1;
             break;

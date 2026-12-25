@@ -4,57 +4,57 @@
 #include "spch_internal.h"
 
 extern int D_002C5B54;
-extern unsigned short D_002A4FD0[32][2];
-extern unsigned int D_002A4FB8[6];
+extern unsigned short gRandArray[32][2];
+extern unsigned int seedX[6];
 #endif
 
 INCLUDE_ASM("lib/spch/spchrand", iSPCH_EACrandom);
 #ifdef SKIP_ASM
 unsigned int iSPCH_EACrandom(void)
 {
-    unsigned int x = D_002A4FB8[5] + D_002A4FB8[4];
+    unsigned int x = seedX[5] + seedX[4];
     unsigned int c = 0;
 
-    if (x < D_002A4FB8[5] || x < D_002A4FB8[4]) {
+    if (x < seedX[5] || x < seedX[4]) {
         c = 1;
     }
-    D_002A4FB8[4] = x;
-    x = x + D_002A4FB8[3] + c;
-    c = x < D_002A4FB8[3];
-    D_002A4FB8[3] = x;
-    x = x + D_002A4FB8[2] + c;
-    c = x < D_002A4FB8[2];
-    D_002A4FB8[2] = x;
-    x = x + D_002A4FB8[1] + c;
-    c = x < D_002A4FB8[1];
-    D_002A4FB8[1] = x;
-    x = x + D_002A4FB8[0] + c;
-    D_002A4FB8[0] = x;
-    if (++D_002A4FB8[5] == 0 && ++D_002A4FB8[4] == 0 && ++D_002A4FB8[3] == 0 && ++D_002A4FB8[2] == 0 &&
-        ++D_002A4FB8[1] == 0) {
-        D_002A4FB8[0] = x + 1;
-        x = D_002A4FB8[0];
+    seedX[4] = x;
+    x = x + seedX[3] + c;
+    c = x < seedX[3];
+    seedX[3] = x;
+    x = x + seedX[2] + c;
+    c = x < seedX[2];
+    seedX[2] = x;
+    x = x + seedX[1] + c;
+    c = x < seedX[1];
+    seedX[1] = x;
+    x = x + seedX[0] + c;
+    seedX[0] = x;
+    if (++seedX[5] == 0 && ++seedX[4] == 0 && ++seedX[3] == 0 && ++seedX[2] == 0 &&
+        ++seedX[1] == 0) {
+        seedX[0] = x + 1;
+        x = seedX[0];
     }
     return x;
 }
 #endif
 
-INCLUDE_ASM("lib/spch/spchrand", func_00243498);
+INCLUDE_ASM("lib/spch/spchrand", iSPCH_SeedRandom);
 #ifdef SKIP_ASM
-void func_00243498(unsigned int seed)
+void iSPCH_SeedRandom(unsigned int seed)
 {
-    D_002A4FB8[0] = (seed += 0xF22D0E56);
-    D_002A4FB8[1] = (seed += 0x96041893);
-    D_002A4FB8[2] = (seed += 0x3DF3B646);
-    D_002A4FB8[3] = (seed += 0x40DDE76D);
-    D_002A4FB8[4] = (seed += 0x97327AE1);
-    D_002A4FB8[5] = (seed += 0xD1A9FBE7);
+    seedX[0] = (seed += 0xF22D0E56);
+    seedX[1] = (seed += 0x96041893);
+    seedX[2] = (seed += 0x3DF3B646);
+    seedX[3] = (seed += 0x40DDE76D);
+    seedX[4] = (seed += 0x97327AE1);
+    seedX[5] = (seed += 0xD1A9FBE7);
 }
 #endif
 
-INCLUDE_ASM("lib/spch/spchrand", func_00243508);
+INCLUDE_ASM("lib/spch/spchrand", iSPCH_FindRecentRand);
 #ifdef SKIP_ASM
-int func_00243508(unsigned short v, int n, unsigned short t)
+int iSPCH_FindRecentRand(unsigned short v, int n, unsigned short t)
 {
     int pos;
     int found;
@@ -72,9 +72,9 @@ int func_00243508(unsigned short v, int n, unsigned short t)
     done = 0;
     do {
         if (i < n) {
-            if (D_002A4FD0[pos][1] == t) {
+            if (gRandArray[pos][1] == t) {
                 i++;
-                if (D_002A4FD0[pos][0] == v) {
+                if (gRandArray[pos][0] == v) {
                     done = 1;
                     found = i - 1;
                 }
@@ -95,35 +95,35 @@ int func_00243508(unsigned short v, int n, unsigned short t)
 }
 #endif
 
-INCLUDE_ASM("lib/spch/spchrand", func_002435B0);
+INCLUDE_ASM("lib/spch/spchrand", iSPCH_AddRecentRand);
 #ifdef SKIP_ASM
-void func_002435B0(unsigned short value, unsigned short tag)
+void iSPCH_AddRecentRand(unsigned short value, unsigned short tag)
 {
     if (++D_002C5B54 >= 32) {
         D_002C5B54 = 0;
     }
-    D_002A4FD0[D_002C5B54][0] = value;
-    D_002A4FD0[D_002C5B54][1] = tag;
+    gRandArray[D_002C5B54][0] = value;
+    gRandArray[D_002C5B54][1] = tag;
 }
 #endif
 
-INCLUDE_ASM("lib/spch/spchrand", func_002435F8);
+INCLUDE_ASM("lib/spch/spchrand", iSPCH_InitRandom);
 #ifdef SKIP_ASM
-void func_002435F8(unsigned int seed)
+void iSPCH_InitRandom(unsigned int seed)
 {
     for (int i = 0; i < 32; i++) {
-        D_002A4FD0[i][0] = 0xFFFF;
-        D_002A4FD0[i][1] = 0xFFFF;
+        gRandArray[i][0] = 0xFFFF;
+        gRandArray[i][1] = 0xFFFF;
     }
     D_002C5B54 = 0;
-    func_00243498(seed + (seed << 16));
+    iSPCH_SeedRandom(seed + (seed << 16));
 }
 #endif
 
-INCLUDE_ASM("lib/spch/spchrand", func_00243638);
+INCLUDE_ASM("lib/spch/spchrand", iSPCH_Rand);
 #ifdef SKIP_ASM
 // 95.1%: same logic, checked against the assembly; register choice and instruction order differ
-int func_00243638(int range, int tag)
+int iSPCH_Rand(int range, int tag)
 {
     int lim = range / 2;
     int tries = 0;
@@ -138,7 +138,7 @@ int func_00243638(int range, int tag)
     do {
         int found;
         v = (iSPCH_EACrandom() >> 16) * range >> 16;
-        found = func_00243508(v, lim, tag);
+        found = iSPCH_FindRecentRand(v, lim, tag);
         if (found == -1) {
             best = v;
             stop = 1;
@@ -150,12 +150,12 @@ int func_00243638(int range, int tag)
             stop = 1;
         }
     } while (!stop);
-    func_002435B0(best, tag);
+    iSPCH_AddRecentRand(best, tag);
     return v;
 }
 #endif
 
 // The unit's .data, at the end of the file (doc/data_sections.md).
-extern unsigned int D_002A4FB8[6];
+extern unsigned int seedX[6];
 extern int D_002C5B54;
-extern unsigned short D_002A4FD0[32][2];
+extern unsigned short gRandArray[32][2];

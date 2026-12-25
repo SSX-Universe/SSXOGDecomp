@@ -14,7 +14,7 @@ extern int D_002C7F88[12];
 #include "main/gametable.h"
 #include "bx/appman.h"
 #include "_Unknown/tu_00145CC8.h"
-extern tAIUnknownTable D_0027A598;
+extern cGameData gGameData;
 #include "render/ps2graphicsman.h"
 #include "sound/bxaudio.h"
 #include "sound/sndplayopts.h"
@@ -427,7 +427,7 @@ void cFE3DCharSelScreen::func_00171688(int player, cFE3DBoardObject* board)
 {
     int id = func_00171770(func_0016F348(player));
     if (id != UnknownB3C->func_00168268(player)) {
-        D_0027A598.func_001540A8(player, id);
+        gGameData.func_001540A8(player, id);
         func_0017C308();
         D_002C4910 = func_0016F2D8(func_0016F348(UnknownB3C->Unknown46C), UnknownB3C->Unknown46C);
         board->func_0017BE90();
@@ -493,7 +493,7 @@ void cFE3DCharSelScreen::func_00170A90()
     UnknownB28 = 0;
     UnknownB2C = reinterpret_cast<int>(D_00281020);
     int player = UnknownB3C->Unknown46C;
-    D_0027A598.func_001540A8(player, func_00171770(func_0016F348(player)));
+    gGameData.func_001540A8(player, func_00171770(func_0016F348(player)));
     UnknownB90 = new ("3DCharObj", 0x10) cFE3DBoardObject(this, UnknownB3C->Unknown46C);
     func_0017C0E0();
     func_00171688(UnknownB3C->Unknown46C, UnknownB90);
@@ -502,7 +502,7 @@ void cFE3DCharSelScreen::func_00170A90()
     func_0016E990(0x177, 0xC);
     func_0016E990(0x131, 0xC);
     for (unsigned int i = 0; i < 8; i++) {
-        if (!D_0027A598.func_00154578(D_00280FA0[i].Rider)) {
+        if (!gGameData.func_00154578(D_00280FA0[i].Rider)) {
             int object = -1;
             switch (D_00280FA0[i].Item) {
             case 0x179:
@@ -527,7 +527,7 @@ void cFE3DCharSelScreen::func_00170A90()
     }
     func_0017C2A8(this);
     for (unsigned int j = 0; j < 8; j++) {
-        if (*reinterpret_cast<int*>(reinterpret_cast<char*>(&D_0027A598) + 0xF8 + D_00280FE0[j].Id * 0xC4)) {
+        if (*reinterpret_cast<int*>(reinterpret_cast<char*>(&gGameData) + 0xF8 + D_00280FE0[j].Id * 0xC4)) {
             func_0016E858(D_00280FE0[j].Object, 9);
         } else {
             func_0016E990(D_00280FE0[j].Object, 9);
@@ -577,7 +577,7 @@ int cFE3DCharSelScreen::func_0016DC60()
             if (func_0016F348(UnknownB3C->Unknown46C) != D_00280FA0[i].Item) {
                 continue;
             }
-            if (D_0027A598.func_00154578(D_00280FA0[i].Rider)) {
+            if (gGameData.func_00154578(D_00280FA0[i].Rider)) {
                 D_002C56E8->func_001FAEA0();
                 UnknownB30 = 1;
                 func_00170480(UnknownB3C->Unknown46C);

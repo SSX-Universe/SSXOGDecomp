@@ -18,29 +18,29 @@
 extern "C" {
 int SNDmastervol(int vol);
 int func_0022ABF0(int handle, int bend);
-int func_00240E48(int value); // (unnamed)
+int SPCH_GetEventCount(int value); // (unnamed)
 int SYNCTASK_run(int value); // Tricky's SYNCTASK_run by its use
 int func_0025B630(char* out, const char* format, ...); // libc's sprintf
 void* func_0025A55C(void* dest, const void* src, int size); // libc's memcpy by its use
 }
 
 #include "main/gametable.h"
-extern tAIUnknownTable D_0027A598;
+extern cGameData gGameData;
 
 extern float D_002C5528;
 extern float D_002C552C;
 extern int D_002C5530;
 extern int D_002C5628; // the tick of the last punch sound
 
-int func_001F7358(int curve, int value); // unnamed (_Unknown/tu_001F7358): a value on one of the volume curves
+int interpolateSoundCurve(int curve, int value); // unnamed (_Unknown/tu_001F7358): a value on one of the volume curves
 
-int func_00202B28(cBoarder* rider);
-int func_00202B70(cBoarder* rider);
-int func_00202B90(cBoarder* rider);
-int func_00202BC0(cBoarder* rider);
-int func_00202C08(cBoarder* rider);
-tAudioUnknown50* func_00202C48(tAudioUnknown50* program, FileParser* file, const char* surface, const char* sound);
-void func_00203310(tAudioUnknown50* program, cBoarder* rider, int* vol, int* bend);
+int GetSlipSpeed(cBoarder* rider);
+int GetDigForce(cBoarder* rider);
+int GetLeanAmount(cBoarder* rider);
+int GetBoardAmount(cBoarder* rider);
+int GetBendAmount(cBoarder* rider);
+tBoardProg* CompileBoardProgram(tBoardProg* program, FileParser* file, const char* surface, const char* sound);
+void RunBoardProgram(tBoardProg* program, cBoarder* rider, int* vol, int* bend);
 
 // Descriptive name: a matrix that is asserted to be aligned for the VU0 code (as in object/railmannode).
 static inline const t4Matrix& checkAligned(const t4Matrix& m)
@@ -240,7 +240,7 @@ float cBXAudio::Calc3DPos(const cBankMonitorInstance* instance, SNDPLAYOPTS* opt
     pos.Vector.Z += -100.0f;
     pos.Vector.Y += 25.0f;
     pos *= 0.01f;
-    if (D_0027A598.Unknown072C) {
+    if (gGameData.Unknown072C) {
         opts->azimuth = 0;
         opts->elevation = 0;
     } else {
@@ -270,7 +270,7 @@ cBoarder* cBXAudio::GetFocusRider()
     for (int i = 0; i < D_002852F8.getGame()->Unknown14->getNumRiders(); i++) {
         cGame* game = D_002852F8.getGame();
         if (game->Unknown38 && game->Unknown38->isPlayback()) {
-            if (game->Unknown38->func_00198A28(game->func_00189B78(i))) {
+            if (game->Unknown38->isCameraTarget(game->func_00189B78(i))) {
                 return D_002852F8.getGame()->func_00189B78(i);
             }
         } else if (D_002852F8.getGame()->func_001880F0(i)) {
@@ -298,13 +298,13 @@ void cBXAudio::Update(float time)
         }
         return;
     case 3:
-        if (func_00240E48(0) < 2) {
+        if (SPCH_GetEventCount(0) < 2) {
             func_001F2F68();
             func_001F3078();
         }
         if (STREAM_Requests(2) < 2) {
             int track = (SndRand() & 0x7FFF) * 8 / 0x7FFF + 8;
-            if (D_0027A598.Roster.Track == 9) {
+            if (gGameData.Roster.Track == 9) {
                 track = UnknownA421C++;
                 if (UnknownA421C >= 16) {
                     UnknownA421C = 0;
@@ -314,13 +314,13 @@ void cBXAudio::Update(float time)
         }
         return;
     case 4:
-        if (func_00240E48(0) < 2) {
+        if (SPCH_GetEventCount(0) < 2) {
             func_001F2F68();
             func_001F3078();
         }
         if (STREAM_Requests(2) < 2) {
             int track = (SndRand() & 0x7FFF) * 8 / 0x7FFF + 8;
-            if (D_0027A598.Roster.Track == 9) {
+            if (gGameData.Roster.Track == 9) {
                 track = UnknownA421C++;
                 if (UnknownA421C >= 16) {
                     UnknownA421C = 0;
@@ -336,11 +336,11 @@ void cBXAudio::Update(float time)
         if (numRiders >= 2) {
             int level = 99 - (GetFocusRider()->Unknown110 - 1) * 99 / (numRiders - 1);
             level = SNDOPTS_MAX(SNDOPTS_MIN(level, 99), 0);
-            func_002070D8(level);
-        } else if (D_0027A598.Roster.Track != 10) {
+            SetControl(level);
+        } else if (gGameData.Roster.Track != 10) {
             float speed = GetFocusRider()->Unknown1C * 1.5f;
             float level = SNDOPTS_FMAX(SNDOPTS_MIN(speed, 1.0f), 0.0f);
-            func_002070D8(EA::Math::floatToInt(level * 99.0f));
+            SetControl(EA::Math::floatToInt(level * 99.0f));
         }
         break;
     }
@@ -363,25 +363,25 @@ void cBXAudio::func_001F86C8()
     BANK_SyncLoad(0, "|data\\audio\\zbxfe.bnk", 0x10);
     BANK_SyncLoad(5, "|data\\audio\\charspfe.bnk", 0x10);
     SPEECH_Init();
-    func_00209530(0, 0, "FE", &Unknown8B6E0, -1);
-    func_002096D0(0, 0);
+    SPEECH_CreateChannel(0, 0, "FE", &Unknown8B6E0, -1);
+    SPEECH_SetSync(0, 0);
     MUSIC_Play("MENU", 6, &Unknown8B6DC);
     func_002070B0(0);
     ResumeAudio();
 }
 #endif
 
-INCLUDE_ASM("sound/bxaudio", func_001F87C8__8cBXAudio);
+INCLUDE_ASM("sound/bxaudio", fadeOutMusic__8cBXAudio);
 #ifdef SKIP_ASM
-void cBXAudio::func_001F87C8()
+void cBXAudio::fadeOutMusic()
 {
-    func_00207150(1.0f);
+    MUSIC_FadeOut(1.0f);
 }
 #endif
 
-INCLUDE_ASM("sound/bxaudio", func_001F87D8__8cBXAudio);
+INCLUDE_ASM("sound/bxaudio", isNarratorDone__8cBXAudio);
 #ifdef SKIP_ASM
-int cBXAudio::func_001F87D8()
+int cBXAudio::isNarratorDone()
 {
     return STREAM_Requests(0) == 0;
 }
@@ -654,40 +654,40 @@ void cBXAudio::StopAllRiderSounds()
 }
 #endif
 
-INCLUDE_ASM("sound/bxaudio", func_001F9CB8__8cBXAudio);
+INCLUDE_ASM("sound/bxaudio", LoadBoardPrograms__8cBXAudio);
 #ifdef SKIP_ASM
 // Loads the programs of the glide, AI glide and carve sounds for each of the nine surfaces.
-void cBXAudio::func_001F9CB8()
+void cBXAudio::LoadBoardPrograms()
 {
     FileParser file("data/config/snow.inf", 0);
     FreeBoardPrograms();
-    func_00202C48(&UnknownA4228[0], &file, "PACK", "GLIDE");
-    func_00202C48(&UnknownA4228[1], &file, "POWDER", "GLIDE");
-    func_00202C48(&UnknownA4228[2], &file, "LOOSE", "GLIDE");
-    func_00202C48(&UnknownA4228[3], &file, "ICE", "GLIDE");
-    func_00202C48(&UnknownA4228[4], &file, "METAL", "GLIDE");
-    func_00202C48(&UnknownA4228[5], &file, "WOOD", "GLIDE");
-    func_00202C48(&UnknownA4228[6], &file, "RAIL", "GLIDE");
-    func_00202C48(&UnknownA4228[7], &file, "ROCK", "GLIDE");
-    func_00202C48(&UnknownA4228[8], &file, "GLASS", "GLIDE");
-    func_00202C48(&UnknownA44F8[0], &file, "PACK", "AIGLIDE");
-    func_00202C48(&UnknownA44F8[1], &file, "POWDER", "AIGLIDE");
-    func_00202C48(&UnknownA44F8[2], &file, "LOOSE", "AIGLIDE");
-    func_00202C48(&UnknownA44F8[3], &file, "ICE", "AIGLIDE");
-    func_00202C48(&UnknownA44F8[4], &file, "METAL", "AIGLIDE");
-    func_00202C48(&UnknownA44F8[5], &file, "WOOD", "AIGLIDE");
-    func_00202C48(&UnknownA44F8[6], &file, "RAIL", "AIGLIDE");
-    func_00202C48(&UnknownA44F8[7], &file, "ROCK", "AIGLIDE");
-    func_00202C48(&UnknownA44F8[8], &file, "GLASS", "AIGLIDE");
-    func_00202C48(&UnknownA47C8[0], &file, "PACK", "CARVE");
-    func_00202C48(&UnknownA47C8[1], &file, "POWDER", "CARVE");
-    func_00202C48(&UnknownA47C8[2], &file, "LOOSE", "CARVE");
-    func_00202C48(&UnknownA47C8[3], &file, "ICE", "CARVE");
-    func_00202C48(&UnknownA47C8[4], &file, "METAL", "CARVE");
-    func_00202C48(&UnknownA47C8[5], &file, "WOOD", "CARVE");
-    func_00202C48(&UnknownA47C8[6], &file, "RAIL", "CARVE");
-    func_00202C48(&UnknownA47C8[7], &file, "ROCK", "CARVE");
-    func_00202C48(&UnknownA47C8[8], &file, "GLASS", "CARVE");
+    CompileBoardProgram(&UnknownA4228[0], &file, "PACK", "GLIDE");
+    CompileBoardProgram(&UnknownA4228[1], &file, "POWDER", "GLIDE");
+    CompileBoardProgram(&UnknownA4228[2], &file, "LOOSE", "GLIDE");
+    CompileBoardProgram(&UnknownA4228[3], &file, "ICE", "GLIDE");
+    CompileBoardProgram(&UnknownA4228[4], &file, "METAL", "GLIDE");
+    CompileBoardProgram(&UnknownA4228[5], &file, "WOOD", "GLIDE");
+    CompileBoardProgram(&UnknownA4228[6], &file, "RAIL", "GLIDE");
+    CompileBoardProgram(&UnknownA4228[7], &file, "ROCK", "GLIDE");
+    CompileBoardProgram(&UnknownA4228[8], &file, "GLASS", "GLIDE");
+    CompileBoardProgram(&UnknownA44F8[0], &file, "PACK", "AIGLIDE");
+    CompileBoardProgram(&UnknownA44F8[1], &file, "POWDER", "AIGLIDE");
+    CompileBoardProgram(&UnknownA44F8[2], &file, "LOOSE", "AIGLIDE");
+    CompileBoardProgram(&UnknownA44F8[3], &file, "ICE", "AIGLIDE");
+    CompileBoardProgram(&UnknownA44F8[4], &file, "METAL", "AIGLIDE");
+    CompileBoardProgram(&UnknownA44F8[5], &file, "WOOD", "AIGLIDE");
+    CompileBoardProgram(&UnknownA44F8[6], &file, "RAIL", "AIGLIDE");
+    CompileBoardProgram(&UnknownA44F8[7], &file, "ROCK", "AIGLIDE");
+    CompileBoardProgram(&UnknownA44F8[8], &file, "GLASS", "AIGLIDE");
+    CompileBoardProgram(&UnknownA47C8[0], &file, "PACK", "CARVE");
+    CompileBoardProgram(&UnknownA47C8[1], &file, "POWDER", "CARVE");
+    CompileBoardProgram(&UnknownA47C8[2], &file, "LOOSE", "CARVE");
+    CompileBoardProgram(&UnknownA47C8[3], &file, "ICE", "CARVE");
+    CompileBoardProgram(&UnknownA47C8[4], &file, "METAL", "CARVE");
+    CompileBoardProgram(&UnknownA47C8[5], &file, "WOOD", "CARVE");
+    CompileBoardProgram(&UnknownA47C8[6], &file, "RAIL", "CARVE");
+    CompileBoardProgram(&UnknownA47C8[7], &file, "ROCK", "CARVE");
+    CompileBoardProgram(&UnknownA47C8[8], &file, "GLASS", "CARVE");
 }
 #endif
 
@@ -698,28 +698,28 @@ INCLUDE_ASM("sound/bxaudio", func_001FA0C8__8cBXAudio);
 void cBXAudio::func_001FA0C8()
 {
     UnknownA4220 = -1;
-    func_002023F8();
+    ClearBankUse();
     for (int i = 0; i < 6; i++) {
         Unknown8BB44[i] = -1;
     }
     SPEECH_Init();
-    func_00209530(1, 3, "CHARSPCH", &Unknown8B6E0, -1);
+    SPEECH_CreateChannel(1, 3, "CHARSPCH", &Unknown8B6E0, -1);
     char speaker[0x40];
     int speakerCourse = reinterpret_cast<tAudioGameCourse*>(D_002852F8.getGame())->Unknown08;
-    libc__strcpy_newlib_(speaker, func_0018ADA0(&D_002852F8.Unknown64, speakerCourse));
+    libc__strcpy_newlib_(speaker, getModelEntryName(&D_002852F8.Unknown64, speakerCourse));
     for (char* p = speaker; *p; p++) {
         *p = toUpper(*p);
     }
-    func_00209530(0, 0, speaker, &Unknown8B6E0, 2);
-    if (D_0027A598.Roster.Track >= 0 && isBelow(D_0027A598.Roster.Track, 9)) {
-        func_00209630(0, "AMATEUR");
+    SPEECH_CreateChannel(0, 0, speaker, &Unknown8B6E0, 2);
+    if (gGameData.Roster.Track >= 0 && isBelow(gGameData.Roster.Track, 9)) {
+        SPEECH_LoadConfig(0, "AMATEUR");
     }
-    func_001F9CB8();
+    LoadBoardPrograms();
 
     int length = 0;
     char course[0x40];
     int courseNumber = reinterpret_cast<tAudioGameCourse*>(D_002852F8.getGame())->Unknown08;
-    libc__strcpy_newlib_(course, func_0018ADA0(&D_002852F8.Unknown64, courseNumber));
+    libc__strcpy_newlib_(course, getModelEntryName(&D_002852F8.Unknown64, courseNumber));
     for (char* p = course; *p; p++) {
         *p = toUpper(*p);
         length++;
@@ -727,7 +727,7 @@ void cBXAudio::func_001FA0C8()
     func_00206A00(course);
     D_002852F8.getGame()->DebugMenu->SoundMenu.func_0018D378();
     courseNumber = reinterpret_cast<tAudioGameCourse*>(D_002852F8.getGame())->Unknown08;
-    libc__strcpy_newlib_(course, func_0018ADA0(&D_002852F8.Unknown64, courseNumber));
+    libc__strcpy_newlib_(course, getModelEntryName(&D_002852F8.Unknown64, courseNumber));
     makeLower(course + length);
 
     char basePath[0x20];
@@ -792,7 +792,7 @@ void cBXAudio::func_001FA0C8()
     }
     ResumeAudio();
     func_001FC918();
-    if (D_0027A598.getMode() == 6) {
+    if (gGameData.getMode() == 6) {
         cBoarder* rider = reinterpret_cast<tAudioUnknownGame2C*>(D_002852F8.getGame()->LessonMan)->Unknown40;
         switch (reinterpret_cast<tAudioRiderCharacter*>(rider->Unknown464)->Unknown24) {
         default:
@@ -819,7 +819,7 @@ void cBXAudio::func_001FA0C8()
             skip--;
         }
         func_001FCDA0();
-        func_002070D8(BXrand() % 100);
+        SetControl(BXrand() % 100);
     } else {
         int skip = (SndRand() & 0x7FFF) * 0x15 / 0x7FFF;
         while (skip != 0) {
@@ -827,8 +827,8 @@ void cBXAudio::func_001FA0C8()
             skip--;
         }
         func_001FCDA0();
-        func_00206FB8();
-        func_001FC990(0);
+        MUSIC_Pause();
+        StartAmbience(0);
     }
     func_001F8B30(2);
 }
@@ -842,7 +842,7 @@ void cBXAudio::func_001FA8A8()
     StopAllRiderSounds();
     FreeBoardPrograms();
     func_001F8B30(0);
-    func_001FCD40();
+    StopAmbience();
     MUSIC_Stop();
     STREAM_Destroy(2);
     ASYNCSYS_CancelCurrent();
@@ -870,7 +870,7 @@ void cBXAudio::func_001FA9F0()
     StopAllRiderSounds();
     MONITOR_DestroyAll(static_cast<tMonitorCallback>(&cBankSys::Play2DCallback));
     BANKMONITOR_DestroyAll();
-    func_001FCD40();
+    StopAmbience();
     D_002C56E8->STREAM_Purge(2);
     D_002C56E8->func_00209730(0);
     D_002C56E8->func_00209730(1);
@@ -878,20 +878,20 @@ void cBXAudio::func_001FA9F0()
     D_002C56E8->STREAM_SetBaseVolume(0, 0x7F);
     D_002C56E8->STREAM_SetBaseVolume(3, 0x7F);
     ResumeAudio();
-    if (D_0027A598.getMode() != 6) {
+    if (gGameData.getMode() != 6) {
         MUSIC_Stop();
         int count = (SndRand() & 0x7FFF) * 21 / 0x7FFF;
         for (int i = 0; i < count; i++) {
             func_00207268();
         }
         func_001FCDA0();
-        func_00206FB8();
+        MUSIC_Pause();
     }
-    switch (D_0027A598.getMode()) {
+    switch (gGameData.getMode()) {
     case 4:
     case 5:
         func_001F8B30(2);
-        func_001FC990(1);
+        StartAmbience(1);
         break;
     }
     if (mTurboRef > 0) {
@@ -917,7 +917,7 @@ INCLUDE_ASM("sound/bxaudio", func_001FAC48__8cBXAudiof);
 void cBXAudio::func_001FAC48(float value)
 {
     Unknown8B6DC = BXAUDIO_CLAMP(value, 0.0f, 1.0f);
-    func_002072B0();
+    updateVolume();
 }
 #endif
 
@@ -929,9 +929,9 @@ void cBXAudio::func_001FACA0(float value)
 }
 #endif
 
-INCLUDE_ASM("sound/bxaudio", func_001FAD00__8cBXAudiof);
+INCLUDE_ASM("sound/bxaudio", SetSpeechAmount__8cBXAudiof);
 #ifdef SKIP_ASM
-void cBXAudio::func_001FAD00(float value)
+void cBXAudio::SetSpeechAmount(float value)
 {
     Unknown8B6E4 = BXAUDIO_CLAMP(value, 0.0f, 1.0f);
 }
@@ -950,7 +950,7 @@ INCLUDE_ASM("sound/bxaudio", func_001FAD80__8cBXAudio);
 void cBXAudio::func_001FAD80()
 {
     func_001FAC48(Unknown8B6DC + 1.0f / 11.0f);
-    func_002072B0();
+    updateVolume();
 }
 #endif
 
@@ -966,7 +966,7 @@ INCLUDE_ASM("sound/bxaudio", func_001FADE0__8cBXAudio);
 #ifdef SKIP_ASM
 void cBXAudio::func_001FADE0()
 {
-    func_001FAD00(Unknown8B6E4 + 1.0f / 11.0f);
+    SetSpeechAmount(Unknown8B6E4 + 1.0f / 11.0f);
 }
 #endif
 
@@ -983,7 +983,7 @@ INCLUDE_ASM("sound/bxaudio", func_001FAE20__8cBXAudio);
 void cBXAudio::func_001FAE20()
 {
     func_001FAC48(Unknown8B6DC - 1.0f / 11.0f);
-    func_002072B0();
+    updateVolume();
 }
 #endif
 
@@ -999,7 +999,7 @@ INCLUDE_ASM("sound/bxaudio", func_001FAE80__8cBXAudio);
 #ifdef SKIP_ASM
 void cBXAudio::func_001FAE80()
 {
-    func_001FAD00(Unknown8B6E4 - 1.0f / 11.0f);
+    SetSpeechAmount(Unknown8B6E4 - 1.0f / 11.0f);
 }
 #endif
 
@@ -1228,15 +1228,15 @@ void cBXAudio::func_001FC950()
 }
 #endif
 
-INCLUDE_ASM("sound/bxaudio", func_001FC990__8cBXAudioi);
+INCLUDE_ASM("sound/bxaudio", StartAmbience__8cBXAudioi);
 #ifdef SKIP_ASM
 // 97.6%: the lower-casing loops come out in another order.
 // Starts the music: the song's bank named for the course, a stream for it and the first tracks.
-void cBXAudio::func_001FC990(int flag)
+void cBXAudio::StartAmbience(int flag)
 {
     char name[0x40];
     int course = reinterpret_cast<tAudioGameCourse*>(D_002852F8.getGame())->Unknown08;
-    libc__strcpy_newlib_(name, func_0018ADA0(&D_002852F8.Unknown64, course));
+    libc__strcpy_newlib_(name, getModelEntryName(&D_002852F8.Unknown64, course));
     makeLower(name);
     FileParser file("data/config/intromus.inf", 0x10);
     char path[0x40];
@@ -1260,7 +1260,7 @@ void cBXAudio::func_001FC990(int flag)
     BXAUDIO_ASSERT(SongFileFound, 0x7D1);
     STREAM_Create(2, &Unknown8B6DC, 0x10, 0x20000);
     STREAM_SetBigFile(2, path);
-    int track = D_0027A598.Roster.Track;
+    int track = gGameData.Roster.Track;
     UnknownA421C = 0;
     if (track != 9) {
         if (flag == 0) {
@@ -1275,16 +1275,16 @@ void cBXAudio::func_001FC990(int flag)
             STREAM_Queue(2, 0x3E8, (SndRand() & 0x7FFF) * 4 / 0x7FFF + 4, 0);
         }
     }
-    func_002096D0(0, 1);
+    SPEECH_SetSync(0, 1);
 }
 #endif
 
-INCLUDE_ASM("sound/bxaudio", func_001FCD40__8cBXAudio);
+INCLUDE_ASM("sound/bxaudio", StopAmbience__8cBXAudio);
 #ifdef SKIP_ASM
-void cBXAudio::func_001FCD40()
+void cBXAudio::StopAmbience()
 {
     STREAM_Destroy(2);
-    func_002096D0(0, 0);
+    SPEECH_SetSync(0, 0);
     if (Unknown8B6F0) {
         REAL__MEM_free(Unknown8B6F0);
     }
@@ -1298,27 +1298,27 @@ void cBXAudio::func_001FCDA0()
 {
     MUSIC_Play(0, 6, &Unknown8B6DC);
     func_002070B0(0);
-    func_002070D8(0x50);
+    SetControl(0x50);
 }
 #endif
 
-INCLUDE_ASM("sound/bxaudio", func_001FCDF0__8cBXAudio);
+INCLUDE_ASM("sound/bxaudio", StartEvent__8cBXAudio);
 #ifdef SKIP_ASM
-void cBXAudio::func_001FCDF0()
+void cBXAudio::StartEvent()
 {
     Unknown8B6D0 = 0;
     func_001F8B30(6);
     StopAllRiderSounds();
-    func_001FCD40();
-    if (D_0027A598.Roster.Mode == 6) {
-        func_002070D8(BXrand() % 100);
+    StopAmbience();
+    if (gGameData.Roster.Mode == 6) {
+        SetControl(BXrand() % 100);
     } else {
         if (ReplayMode()) {
             func_001FCDA0();
         } else {
             func_002070B0(0);
         }
-        func_00206FE0();
+        MUSIC_Resume();
     }
     BeginAllRiderSound();
     func_001F1760();
@@ -1368,7 +1368,7 @@ void cBXAudio::PauseAudio()
         Unknown8B6D0 = 1;
         cMonitor::mPaused = 1;
         BANKMONITOR_Pause();
-        func_00206FB8();
+        MUSIC_Pause();
         STREAM_Pause();
     }
 }
@@ -1389,7 +1389,7 @@ void cBXAudio::ResumeAudio()
     if (Unknown8B6D0) {
         Unknown8B6D0 = 0;
         STREAM_Resume();
-        func_00206FE0();
+        MUSIC_Resume();
         BANKMONITOR_Resume();
         cMonitor::mPaused = 0;
         BANKMONITOR_CameraChange();
@@ -1486,7 +1486,7 @@ void cBXAudio::func_001FDF10(int value)
 {
     if (value == 7) {
         func_00207088(7);
-        func_002070D8(99);
+        SetControl(99);
     }
 }
 #endif
@@ -1503,7 +1503,7 @@ void cBXAudio::func_001FDF58(int value)
         value = 1;
     }
     func_00207088(value);
-    func_002070D8(99);
+    SetControl(99);
 }
 #endif
 
@@ -1528,7 +1528,7 @@ void cBXAudio::func_001FE1A8(cBoarder* rider, cBoarder* other)
         return;
     }
     if (!PlayHistoryExists(reinterpret_cast<int>(rider))) {
-        int vol = func_001F7358(3, static_cast<int>(rider->Unknown160 + other->Unknown160));
+        int vol = interpolateSoundCurve(3, static_cast<int>(rider->Unknown160 + other->Unknown160));
         SFX_Begin(1, 0x52);
         OPTS_Vol(vol);
         OPTS_VolControl(&Unknown8B6E4);
@@ -1593,7 +1593,7 @@ void cBXAudio::func_001FEAF8(tInstanceRecord* inst, int sound)
 {
     cControllerNode* node = inst->m_pActiveNode;
     if (node) {
-        node->func_00122C18();
+        node->getBounds();
     }
 }
 #endif
@@ -1638,7 +1638,7 @@ void cBXAudio::func_001FEDD0(cBoarder* rider, tInstanceRecord* inst)
         return;
     }
     if (!PlayHistoryExists(reinterpret_cast<int>(inst))) {
-        int vol = func_001F7358(2, static_cast<int>(~rider->Unknown150));
+        int vol = interpolateSoundCurve(2, static_cast<int>(~rider->Unknown150));
         vol = SNDOPTS_MAX(SNDOPTS_MIN(vol, 127), 0);
         SFX_Begin(2, inst->UnknownF6 % 1000);
         OPTS_Vol(vol);
@@ -1659,15 +1659,15 @@ void cBXAudio::func_001FEDD0(cBoarder* rider, tInstanceRecord* inst)
 }
 #endif
 
-INCLUDE_ASM("sound/bxaudio", func_001FF1F0__8cBXAudioP8cBoarder);
+INCLUDE_ASM("sound/bxaudio", PlayLiftSound__8cBXAudioP8cBoarder);
 #ifdef SKIP_ASM
 // The surface's sound for the player's landing (unnamed), louder the harder the board digs in.
-void cBXAudio::func_001FF1F0(cBoarder* rider)
+void cBXAudio::PlayLiftSound(cBoarder* rider)
 {
     if (rider->Unknown41C != 1) {
         return;
     }
-    int vol = BXAUDIO_CLAMP(BXAUDIO_SCALE(func_00202B28(rider), 1000), 64, 127);
+    int vol = BXAUDIO_CLAMP(BXAUDIO_SCALE(GetSlipSpeed(rider), 1000), 64, 127);
     SFX_Begin(1, Surface(rider) * 8 + 2);
     OPTS_Vol(vol);
     OPTS_VolControl(&Unknown8B6E4);
@@ -1677,10 +1677,10 @@ void cBXAudio::func_001FF1F0(cBoarder* rider)
 }
 #endif
 
-INCLUDE_ASM("sound/bxaudio", func_001FF988__8cBXAudioP8cBoarder);
+INCLUDE_ASM("sound/bxaudio", Lift__8cBXAudioP8cBoarder);
 #ifdef SKIP_ASM
 // The rider takes off: the speech's remark for a long jump, then the surface's sound.
-void cBXAudio::func_001FF988(cBoarder* rider)
+void cBXAudio::Lift(cBoarder* rider)
 {
     if (rider->Unknown57B0.getUnknown44() > 2.0f) {
         func_001F2610(rider);
@@ -1688,7 +1688,7 @@ void cBXAudio::func_001FF988(cBoarder* rider)
     if (rider->Unknown41C != 1) {
         return;
     }
-    int vol = BXAUDIO_CLAMP(BXAUDIO_SCALE(func_00202B28(rider), 1000), 64, 127);
+    int vol = BXAUDIO_CLAMP(BXAUDIO_SCALE(GetSlipSpeed(rider), 1000), 64, 127);
     SFX_Begin(1, Surface(rider) * 8 + 2);
     OPTS_Vol(vol);
     OPTS_VolControl(&Unknown8B6E4);
@@ -1709,7 +1709,7 @@ void cBXAudio::Land(cBoarder* rider)
     if (rider->Unknown41C != 1) {
         curve = 1;
     }
-    int vol = func_001F7358(curve, static_cast<int>(rider->Unknown798));
+    int vol = interpolateSoundCurve(curve, static_cast<int>(rider->Unknown798));
     if (vol > 127) {
         vol = 127;
     }
@@ -1766,9 +1766,9 @@ void cBXAudio::func_00200A18(cBoarder* rider)
 }
 #endif
 
-INCLUDE_ASM("sound/bxaudio", func_00200A20__8cBXAudioP8cBoarder);
+INCLUDE_ASM("sound/bxaudio", FadeRiderSound__8cBXAudioP8cBoarder);
 #ifdef SKIP_ASM
-void cBXAudio::func_00200A20(cBoarder* rider)
+void cBXAudio::FadeRiderSound(cBoarder* rider)
 {
     int handle = Unknown8BB44[rider->Unknown460];
     if (handle != -1) {
@@ -1839,9 +1839,9 @@ void cBXAudio::func_00201138()
 }
 #endif
 
-INCLUDE_ASM("sound/bxaudio", func_00201318__8cBXAudioP8cBoarder);
+INCLUDE_ASM("sound/bxaudio", StartTurboUseCheck__8cBXAudioP8cBoarder);
 #ifdef SKIP_ASM
-void cBXAudio::func_00201318(cBoarder* rider)
+void cBXAudio::StartTurboUseCheck(cBoarder* rider)
 {
     if (ReplayMode() != 0) {
         return;
@@ -1995,9 +1995,9 @@ void cBXAudio::func_002023F0(cBoarder* rider)
 }
 #endif
 
-INCLUDE_ASM("sound/bxaudio", func_002023F8__8cBXAudio);
+INCLUDE_ASM("sound/bxaudio", ClearBankUse__8cBXAudio);
 #ifdef SKIP_ASM
-void cBXAudio::func_002023F8()
+void cBXAudio::ClearBankUse()
 {
     for (int i = 15; i >= 0; i--) {
         Unknown8BAF8[i] = 0;
@@ -2005,9 +2005,9 @@ void cBXAudio::func_002023F8()
 }
 #endif
 
-INCLUDE_ASM("sound/bxaudio", func_00202430__8cBXAudioPc);
+INCLUDE_ASM("sound/bxaudio", FillBankNames__8cBXAudioPc);
 #ifdef SKIP_ASM
-void cBXAudio::func_00202430(char* names)
+void cBXAudio::FillBankNames(char* names)
 {
     int i;
     for (i = 0; i < Unknown8B6F4; i++) {
@@ -2033,7 +2033,7 @@ int cBXAudio::func_00202518(tAudioEmitter* emitter)
             switch (cBankManager::mBank[4].mBankStatus) {
             case EMPTY:
             case USED:
-                func_002023F8();
+                ClearBankUse();
                 BANK_UnLoad(4);
                 break;
             case LOADING:
@@ -2072,56 +2072,56 @@ int cBXAudio::func_00202518(tAudioEmitter* emitter)
 }
 #endif
 
-INCLUDE_ASM("sound/bxaudio", func_00202B28__FP8cBoarder);
+INCLUDE_ASM("sound/bxaudio", GetSlipSpeed__FP8cBoarder);
 #ifdef SKIP_ASM
-int func_00202B28(cBoarder* rider)
+int GetSlipSpeed(cBoarder* rider)
 {
     int value = EA::Math::floatToInt(rider->Unknown320 * rider->Unknown150);
     return value < 0 ? -value : value;
 }
 #endif
 
-INCLUDE_ASM("sound/bxaudio", func_00202B70__FP8cBoarder);
+INCLUDE_ASM("sound/bxaudio", GetDigForce__FP8cBoarder);
 #ifdef SKIP_ASM
-int func_00202B70(cBoarder* rider)
+int GetDigForce(cBoarder* rider)
 {
     int value = EA::Math::floatToInt(rider->UnknownE4);
     return value < 0 ? -value : value;
 }
 #endif
 
-INCLUDE_ASM("sound/bxaudio", func_00202B90__FP8cBoarder);
+INCLUDE_ASM("sound/bxaudio", GetLeanAmount__FP8cBoarder);
 #ifdef SKIP_ASM
-int func_00202B90(cBoarder* rider)
+int GetLeanAmount(cBoarder* rider)
 {
     int value = EA::Math::floatToInt(rider->Unknown214.X * 127.0f);
     return value < 0 ? -value : value;
 }
 #endif
 
-INCLUDE_ASM("sound/bxaudio", func_00202BC0__FP8cBoarder);
+INCLUDE_ASM("sound/bxaudio", GetBoardAmount__FP8cBoarder);
 #ifdef SKIP_ASM
-int func_00202BC0(cBoarder* rider)
+int GetBoardAmount(cBoarder* rider)
 {
-    int a = func_00202B28(rider);
-    int b = func_00202B70(rider);
+    int a = GetSlipSpeed(rider);
+    int b = GetDigForce(rider);
     return (a >> 2) + (b << 1);
 }
 #endif
 
-INCLUDE_ASM("sound/bxaudio", func_00202C08__FP8cBoarder);
+INCLUDE_ASM("sound/bxaudio", GetBendAmount__FP8cBoarder);
 #ifdef SKIP_ASM
-int func_00202C08(cBoarder* rider)
+int GetBendAmount(cBoarder* rider)
 {
-    int a = func_00202BC0(rider);
-    return a + func_00202B28(rider);
+    int a = GetBoardAmount(rider);
+    return a + GetSlipSpeed(rider);
 }
 #endif
 
-INCLUDE_ASM("sound/bxaudio", func_00202C48__FP15tAudioUnknown50P10FileParserPCcT2);
+INCLUDE_ASM("sound/bxaudio", CompileBoardProgram__FP10tBoardProgP10FileParserPCcT2);
 #ifdef SKIP_ASM
 // Descriptive name: appends an int to a sound program, low byte first.
-static inline void emitInt(tAudioUnknown50* program, int value)
+static inline void emitInt(tBoardProg* program, int value)
 {
     for (int i = 0; i < 4; i++) {
         program->Unknown00[program->Unknown44++] = value;
@@ -2129,8 +2129,8 @@ static inline void emitInt(tAudioUnknown50* program, int value)
     }
 }
 
-// Compiles the surface's section for the given sound into a byte program (func_00203310 runs it).
-tAudioUnknown50* func_00202C48(tAudioUnknown50* program, FileParser* file, const char* surface, const char* sound)
+// Compiles the surface's section for the given sound into a byte program (RunBoardProgram runs it).
+tBoardProg* CompileBoardProgram(tBoardProg* program, FileParser* file, const char* surface, const char* sound)
 {
     unsigned char code[0x400];
     program->Unknown44 = 0;
@@ -2213,10 +2213,10 @@ tAudioUnknown50* func_00202C48(tAudioUnknown50* program, FileParser* file, const
 }
 #endif
 
-INCLUDE_ASM("sound/bxaudio", func_00203310__FP15tAudioUnknown50P8cBoarderPiT2);
+INCLUDE_ASM("sound/bxaudio", RunBoardProgram__FP10tBoardProgP8cBoarderPiT2);
 #ifdef SKIP_ASM
 // Descriptive name: reads the int emitInt wrote.
-static inline int readInt(tAudioUnknown50* program)
+static inline int readInt(tBoardProg* program)
 {
     int value = 0;
     for (int i = 0; i < 4; i++) {
@@ -2226,19 +2226,19 @@ static inline int readInt(tAudioUnknown50* program)
 }
 
 // Descriptive name: puts a value on the program's stack.
-static inline void push(tAudioUnknown50* program, int value)
+static inline void push(tBoardProg* program, int value)
 {
     program->Unknown04[program->Unknown48++] = value;
 }
 
 // Descriptive name: takes the last value off the program's stack.
-static inline int pop(tAudioUnknown50* program)
+static inline int pop(tBoardProg* program)
 {
     return program->Unknown04[--program->Unknown48];
 }
 
-// Runs a surface's sound program (func_00202C48 compiles it) for the rider, giving the volume and the bend.
-void func_00203310(tAudioUnknown50* program, cBoarder* rider, int* vol, int* bend)
+// Runs a surface's sound program (CompileBoardProgram compiles it) for the rider, giving the volume and the bend.
+void RunBoardProgram(tBoardProg* program, cBoarder* rider, int* vol, int* bend)
 {
     int value;
     int done = 0;
@@ -2249,19 +2249,19 @@ void func_00203310(tAudioUnknown50* program, cBoarder* rider, int* vol, int* ben
         case 0:
             switch (program->Unknown00[program->Unknown44++]) {
             case 0:
-                program->Unknown4C = func_00202B28(rider);
+                program->Unknown4C = GetSlipSpeed(rider);
                 break;
             case 1:
-                program->Unknown4C = func_00202B70(rider);
+                program->Unknown4C = GetDigForce(rider);
                 break;
             case 2:
-                program->Unknown4C = func_00202B90(rider);
+                program->Unknown4C = GetLeanAmount(rider);
                 break;
             case 3:
-                program->Unknown4C = func_00202BC0(rider);
+                program->Unknown4C = GetBoardAmount(rider);
                 break;
             case 4:
-                program->Unknown4C = func_00202C08(rider);
+                program->Unknown4C = GetBendAmount(rider);
                 break;
             }
             break;
@@ -2360,7 +2360,7 @@ void cBXAudio::HandleWind(cBankMonitorInstance* Inst, float Time)
 {
     cBoarder* rider = GetFocusRider();
     if (D_002C5530 == 0) {
-        int vol = func_001F7358(4, func_00202B28(rider));
+        int vol = interpolateSoundCurve(4, GetSlipSpeed(rider));
         vol = SNDOPTS_MAX(SNDOPTS_MIN(vol, 127), 0);
         mWindVolume = vol / 127.0f * Unknown8B6E4;
     }
@@ -2375,12 +2375,12 @@ void cBXAudio::HandleChatter(cBankMonitorInstance* Inst, float Time)
     int vol = 0;
     int pitch = 0x40;
     if (rider->Unknown424 == 2) {
-        int speed = func_00202B28(rider);
-        vol = func_001F7358(5, speed);
-        pitch = func_001F7358(6, speed);
+        int speed = GetSlipSpeed(rider);
+        vol = interpolateSoundCurve(5, speed);
+        pitch = interpolateSoundCurve(6, speed);
     }
     Inst->mBaseVol = vol;
-    Inst->func_00204520(pitch);
+    Inst->SetPitchBend(pitch);
 }
 #endif
 
@@ -2399,7 +2399,7 @@ void cBXAudio::HandleGlide(cBankMonitorInstance* Inst, float Time)
             if (rider->Unknown57B0.getUnknown44() > 0.5f && GetFocusRider() == rider) {
                 MUSIC_StartBeatMonitor();
             }
-            func_001FF988(rider);
+            Lift(rider);
             break;
         case 2:
         case 3:
@@ -2422,11 +2422,11 @@ void cBXAudio::HandleGlide(cBankMonitorInstance* Inst, float Time)
             Inst->Reset();
             BeginGlide(rider, surface);
         } else {
-            func_00203310(&UnknownA4228[surface], rider, &vol, &pitch);
+            RunBoardProgram(&UnknownA4228[surface], rider, &vol, &pitch);
         }
     }
     Inst->mBaseVol = vol;
-    Inst->func_00204520(pitch);
+    Inst->SetPitchBend(pitch);
 }
 #endif
 
@@ -2443,7 +2443,7 @@ void cBXAudio::HandleAIGlide(cBankMonitorInstance* Inst, float Time)
             if (rider->Unknown57B0.getUnknown44() > 0.5f && GetFocusRider() == rider) {
                 MUSIC_StartBeatMonitor();
             }
-            func_001FF988(rider);
+            Lift(rider);
             break;
         case 2:
         case 3:
@@ -2463,11 +2463,11 @@ void cBXAudio::HandleAIGlide(cBankMonitorInstance* Inst, float Time)
                 Inst->Reset();
                 BeginGlide(rider, Surface(rider));
             }
-            func_00203310(&UnknownA44F8[Surface(rider)], rider, &vol, &pitch);
+            RunBoardProgram(&UnknownA44F8[Surface(rider)], rider, &vol, &pitch);
         }
     }
     Inst->mBaseVol = vol;
-    Inst->func_00204520(pitch);
+    Inst->SetPitchBend(pitch);
 }
 #endif
 
@@ -2485,10 +2485,10 @@ void cBXAudio::HandleCarve(cBankMonitorInstance* Inst, float Time)
             Inst->Reset();
             BeginCarve(rider, Surface(rider));
         }
-        func_00203310(&UnknownA47C8[Surface(rider)], rider, &vol, &pitch);
+        RunBoardProgram(&UnknownA47C8[Surface(rider)], rider, &vol, &pitch);
     }
     Inst->mBaseVol = vol;
-    Inst->func_00204520(pitch);
+    Inst->SetPitchBend(pitch);
 }
 #endif
 
@@ -2519,15 +2519,15 @@ void cBXAudio::func_00203D78()
             fade = 127.0f - (127.0f - level) * part;
             vol = static_cast<signed char>(BXAUDIO_CLAMP(fade, level, 127.0f));
             mWindVolume = (127 - vol) / 127.0f;
-            func_00207128(vol);
+            MUSIC_SetVolume(vol);
         } else {
             mWindVolume = (127.0f - level) / 127.0f;
-            func_00207128(static_cast<signed char>(level));
+            MUSIC_SetVolume(static_cast<signed char>(level));
             Unknown8B6E8 = 1.0f;
         }
         mWindVolume *= Unknown8B6E4;
     } else {
-        func_00207128(127);
+        MUSIC_SetVolume(127);
     }
     Unknown8B6E8 *= Unknown8B6DC;
 }
@@ -2575,32 +2575,32 @@ void cBXAudio::func_00204108(int mode)
     case 0:
         func_001FAC48(kLevel);
         func_001FACA0(kLevel);
-        func_001FAD00(kLevel);
+        SetSpeechAmount(kLevel);
         break;
     case 1:
         func_001FAC48(kLevel);
         func_001FACA0(0.0f);
-        func_001FAD00(kLevel);
+        SetSpeechAmount(kLevel);
         break;
     case 2:
         func_001FAC48(0.0f);
         func_001FACA0(kLevel);
-        func_001FAD00(kLevel);
+        SetSpeechAmount(kLevel);
         break;
     case 3:
         func_001FAC48(0.0f);
         func_001FACA0(0.0f);
-        func_001FAD00(kLevel);
+        SetSpeechAmount(kLevel);
         break;
     case 4:
         func_001FAC48(kLevel);
         func_001FACA0(0.0f);
-        func_001FAD00(0.0f);
+        SetSpeechAmount(0.0f);
         break;
     case 5:
         func_001FAC48(0.0f);
         func_001FACA0(0.0f);
-        func_001FAD00(0.0f);
+        SetSpeechAmount(0.0f);
         break;
     }
 }
@@ -2738,9 +2738,9 @@ unsigned int cBXAudio::SndRand()
 }
 #endif
 
-INCLUDE_ASM("sound/bxaudio", _$_15tAudioUnknown50);
+INCLUDE_ASM("sound/bxaudio", _$_10tBoardProg);
 #ifdef SKIP_ASM
-tAudioUnknown50::~tAudioUnknown50()
+tBoardProg::~tBoardProg()
 {
     delete Unknown00;
 }
@@ -2755,10 +2755,10 @@ tAudioUnknown2044C8::~tAudioUnknown2044C8()
 }
 #endif
 
-INCLUDE_ASM("sound/bxaudio", func_00204520__20cBankMonitorInstancei);
+INCLUDE_ASM("sound/bxaudio", SetPitchBend__20cBankMonitorInstancei);
 #ifdef SKIP_ASM
 // Bends the sound's pitch (Tricky's func_0021E7E0, without the critical section).
-void cBankMonitorInstance::func_00204520(int bend)
+void cBankMonitorInstance::SetPitchBend(int bend)
 {
     func_0022ABF0(mHandle, bend);
 }
@@ -2770,9 +2770,9 @@ INCLUDE_ASM("sound/bxaudio", func_00204528__FPv);
 void func_00204528(void* block)
 {
     if (isInPool(&D_00298590, block)) {
-        func_002108C0(&D_00298590, block);
-    } else if (isInPool(&D_0028AC20, block)) {
-        func_002108C0(&D_0028AC20, block);
+        MemPool_Free(&D_00298590, block);
+    } else if (isInPool(&gBlockMan, block)) {
+        MemPool_Free(&gBlockMan, block);
     } else {
         REAL__MEM_free(block);
     }
@@ -2785,9 +2785,9 @@ INCLUDE_ASM("sound/bxaudio", func_00204590__FPv);
 void func_00204590(void* block)
 {
     if (isInPool(&D_00298590, block)) {
-        func_002108C0(&D_00298590, block);
-    } else if (isInPool(&D_0028AC20, block)) {
-        func_002108C0(&D_0028AC20, block);
+        MemPool_Free(&D_00298590, block);
+    } else if (isInPool(&gBlockMan, block)) {
+        MemPool_Free(&gBlockMan, block);
     } else {
         REAL__MEM_free(block);
     }

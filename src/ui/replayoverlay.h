@@ -14,20 +14,20 @@ class cReplayControlOverlay : public cBackdropOverlay {
 public:
     cReplayControlOverlay();
     virtual ~cReplayControlOverlay();
-    virtual void func_001B7198();
-    virtual void func_001B7188();
-    virtual void func_001B7180(int arg);
-    virtual void func_001B7178(int arg);
+    virtual void renderBack();
+    virtual void updateOverlay();
+    virtual void onShow(int arg);
+    virtual void onHide(int arg);
 
     void func_001E2570();
-    void func_001E2D58(); // the texts
-    void func_001E3360(); // the close view of the recording
-    void func_001E3C80();
-    void func_001E4508();
-    void func_001E4B18();
+    void drawStateText(); // the texts
+    void drawTimelineMarks(); // the close view of the recording
+    void drawTimeline();
+    void drawShortHelp();
+    void drawHelp();
     // Descriptive name (the member's class has a constructor this one does not call).
-    cUnknown195440* slots() { return reinterpret_cast<cUnknown195440*>(Unknown3A8); }
-    void func_001E25B0(); // slides the panel towards its target
+    cHighlightPlaylist* slots() { return reinterpret_cast<cHighlightPlaylist*>(Unknown3A8); }
+    void slidePanel(); // slides the panel towards its target
     void func_001E3C60(int value);
     void func_001E44F8();
     // In line in the original; the unit's tail holds the copies.
@@ -47,9 +47,9 @@ public:
     /* 0x10C */ float Unknown10C; // its middle
     /* 0x110 */ int Unknown110;
     /* 0x114 */ int Unknown114;
-    /* 0x118 */ cUnknown1956B0 Unknown118; // what the replay holds
+    /* 0x118 */ cReplaySaveInfo Unknown118; // what the replay holds
     /* 0x368 */ unsigned short Unknown368[0x20]; // a title
-    /* 0x3A8 */ char Unknown3A8[0x48]; // a cUnknown195440: the slots the replay is told to follow
+    /* 0x3A8 */ char Unknown3A8[0x48]; // a cHighlightPlaylist: the slots the replay is told to follow
     /* 0x3F0 */ int Unknown3F0; // how many ticks the close view covers
     /* 0x3F4 */ int Unknown3F4;
     /* 0x3F8 */ int Unknown3F8;
@@ -76,11 +76,11 @@ class cReplayOverlay : public cSaveOverlay {
 public:
     cReplayOverlay();
     virtual ~cReplayOverlay() {}
-    virtual cReplayOverlay* func_001B71D8() { return this; }
-    virtual void func_001B7198(); // draws
-    virtual void func_001B7188(); // the update
-    virtual void func_001B7180(int arg);
-    virtual void func_001B7178(int arg);
+    virtual cReplayOverlay* getReplayOverlay() { return this; }
+    virtual void renderBack(); // draws
+    virtual void updateOverlay(); // the update
+    virtual void onShow(int arg);
+    virtual void onHide(int arg);
     // The memory card dialogue's.
     virtual void func_001DC4C0();
     virtual int func_001DC4B8(int remaining);
@@ -96,7 +96,7 @@ public:
     void func_001E5998(int port);
     // Descriptive name (an inline of the original, inferred from the xori test).
     bool isUnknown44() const { return Unknown44 == 1; }
-    void func_001E5AD8();
+    void updateMenu();
     void func_001E5CB8();
     void func_001E5D98();
 

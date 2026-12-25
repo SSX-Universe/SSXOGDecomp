@@ -24,8 +24,8 @@ public:
     ~cBoarderSphereTree();
     void setSphMask(unsigned int mask) { sphMask = mask; }
     cBoarderSphereTree& operator=(const cBoarderSphereTree& other);
-    void func_0020AB48(float size);
-    void func_0020AC20(t4Matrix* bones);
+    void init(float size);
+    void setBones(t4Matrix* bones);
     void Update();
     void ApplyOffset(const t4Vector& offset);
     void ApplyTransform(const t4Matrix& matrix);
@@ -35,7 +35,7 @@ public:
     // Tests against the active spheres; they fill in the overlap and the contact position (SSX 3 names).
     bool IsTriCollision(const t4Vector& a, const t4Vector& b, const t4Vector& c, const t4Vector& n, t4Vector& overlap,
                         t4Vector& ipos);
-    bool func_0020C260(const t4Vector& a, const t4Vector& b, const t4Vector& c, const t4Vector& n, t4Vector& overlap,
+    bool IsTriFrontCollision(const t4Vector& a, const t4Vector& b, const t4Vector& c, const t4Vector& n, t4Vector& overlap,
                        t4Vector& ipos);
     bool Is2SidedTriCollision(const t4Vector& a, const t4Vector& b, const t4Vector& c, const t4Vector& n,
                               t4Vector& overlap, t4Vector& ipos);
@@ -60,7 +60,7 @@ public:
     virtual void Transform(const t4Matrix& matrix);
     virtual void UnTransform();
     virtual float GetIdealParam() const;
-    virtual bool func_0021B948(const t4Vector& normal, float t);
+    virtual bool IsIgnored(const t4Vector& normal, float t);
     virtual bool IsTriInt(const t4Vector& p0, const t4Vector& p1, const t4Vector& p2, const t4Vector& normal,
                           t4Vector& point, t4Vector& hitNormal, float& param) const;
     virtual bool Is2SidedTriInt(const t4Vector& p0, const t4Vector& p1, const t4Vector& p2, const t4Vector& normal,
@@ -72,8 +72,8 @@ public:
     virtual void func_0021BDA0();
     // The last slot: cWorldIntersectType has no virtual destructor.
     virtual ~cWorldBoarder();
-    void func_0021BD20(int value);
-    void func_0021BD28(const t4Vector& vector);
+    void setFrontOnly(int value);
+    void setIgnoredNormal(const t4Vector& vector);
     void setUnknown2E0(const t4Vector& vector)
     {
         Unknown2D0 = 1;

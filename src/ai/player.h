@@ -12,8 +12,8 @@ class cBxReplayFrame;
 class cInput;
 class cPadDevice;
 class cReplayCache;
-class cUnknown193118;
-class cUnknown193A78;
+class cHighlightRecorder;
+class cHighlight;
 union tComputerInput;
 
 class cPlayerState : public cReplayRecordHeader {
@@ -39,17 +39,17 @@ public:
     virtual void readFromReplayFrame(cBxReplayFrame* data);
     // Whether an event of the type lies on the AI path up to this far ahead of the rider.
     bool func_00153220(int type, float distance);
-    void func_00134C40(cInput* input);
+    void setInput(cInput* input);
     void func_00152770(cInput* input);
     void func_00153130();
-    cUnknown193A78* func_00153538(int index);
+    cHighlight* func_00153538(int index);
     bool func_00153558(int index);
     cInput* func_00153660();
 
     /* 0x870 */ cInput* Unknown870;
     /* 0x874 */ cUnknown150A70* Unknown874;
     /* 0x878 */ cReplayCache* ReplayCache; // SSX 3 name
-    /* 0x87C */ cUnknown193118* Unknown87C;
+    /* 0x87C */ cHighlightRecorder* Unknown87C;
 };
 
 #endif /* AI_PLAYER_H */

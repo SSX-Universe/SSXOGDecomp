@@ -26,11 +26,11 @@ union tInstanceRef {
 };
 union tParticleInstanceRef {
     int Index;
-    tAIUnknownRef70* Pointer;
+    tParticleInstanceRecord* Pointer;
 };
 union tSplineSegmentRef {
     int Index;
-    tAIUnknownRef80* Pointer;
+    cSplineSegment* Pointer;
 };
 union tLightRef {
     int Index;
@@ -188,7 +188,7 @@ struct tResolveFile {
     };
     /* 0x4C */ union {
         int ParticleInstanceOffset; // resolved to a pointer
-        tAIUnknownRef70* ParticleInstances;
+        tParticleInstanceRecord* ParticleInstances;
     };
     /* 0x50 */ union {
         int MaterialOffset; // resolved to a pointer
@@ -201,11 +201,11 @@ struct tResolveFile {
     /* 0x58 */ int LightsOffset;
     /* 0x5C */ union {
         int SplineOffset; // resolved to a pointer
-        tAIUnknownRef28* Splines;
+        tSplineRecord* Splines;
     };
     /* 0x60 */ union {
         int SplineSegmentOffset; // resolved to a pointer
-        tAIUnknownRef80* SplineSegments;
+        cSplineSegment* SplineSegments;
     };
     /* 0x64 */ int TextureFlipOffset;
     /* 0x68 */ int* ModelPointers; // an offset until resolved
@@ -225,7 +225,7 @@ struct tResolveFile {
     };
     /* 0x80 */ union {
         int HashOffset; // resolved to a pointer
-        tAIUnknownRefHashBlock* Hash;
+        tCourseHashTable* Hash;
     };
     /* 0x84 */ int Unknown84; // added to the offsets of a mesh context
 };
@@ -463,24 +463,24 @@ public:
     virtual int ResolveMaterialBlocks(int count, int* blocks); // slot 18
     virtual int ResolveAnimation(tPS2Animation* animation); // slot 19
     virtual int ResolveChannel(tPS2Channel* channel); // slot 20
-    virtual int ResolveParticleInstances(int count, tAIUnknownRef70* instances); // slot 21
+    virtual int ResolveParticleInstances(int count, tParticleInstanceRecord* instances); // slot 21
     virtual int ResolveParticleModelPointers(int count, int* pointers, int offset); // slot 22
     virtual int ResolveParticleModels(int count, tPS2ParticleModel* models); // slot 23
     virtual int ResolveParticleModel(tPS2ParticleModel* model); // slot 24
     virtual int ResolveParticleModelHierarchies(int count, tPS2ParticleHierarchy* hierarchies); // slot 25
     virtual int ResolveParticleMesh(tPS2ParticleMesh* mesh); // slot 26
-    virtual int ResolveSplines(int count, tAIUnknownRef28* splines, tAIUnknownRef80* segments); // slot 27
-    virtual int ResolveSplineSegments(int count, tAIUnknownRef28* splines, tAIUnknownRef80* segments); // slot 28
+    virtual int ResolveSplines(int count, tSplineRecord* splines, cSplineSegment* segments); // slot 27
+    virtual int ResolveSplineSegments(int count, tSplineRecord* splines, cSplineSegment* segments); // slot 28
     virtual int ResolveCameraPointers(int count, int* pointers, int offset); // slot 29
     virtual int ResolveCameras(int count, tPS2Camera* cameras); // slot 30
     virtual int ResolveCamera(tPS2Camera* camera); // slot 31
     virtual int ResolveMaterials(int count, tPS2Material* materials); // slot 32
     virtual int ResolveMaterial(tPS2Material* material); // slot 33
-    virtual int ResolveHashTable(tAIUnknownRefHashBlock* hash); // slot 34
+    virtual int ResolveHashTable(tCourseHashTable* hash); // slot 34
 
     void* func_002522E0(int index);
 
-    /* 0x00 */ cAIUnknownRefMan RefMan; // the tables the data is resolved with
+    /* 0x00 */ cCourseRefMan RefMan; // the tables the data is resolved with
     // vtable pointer at 0x10
 };
 

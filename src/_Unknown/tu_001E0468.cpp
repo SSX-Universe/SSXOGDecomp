@@ -35,7 +35,7 @@ void cUnknown2913B0::func_001E0468(const tParticleEmitter& emitter)
     *VifPtr++ = 0;
     unsigned long* end = VifPtr;
     VifPtr += 2;
-    Unknown08->func_001D39E8(start, end, 0);
+    Unknown08->AddDMA(start, end, 0);
     D_00295E90.func_0011ED08(0, 0);
     func_001CB238(0, 0);
 }
@@ -62,7 +62,7 @@ void cUnknown2913B0::func_001E0598(const tSnowBoxData& data)
     *VifPtr++ = 0;
     unsigned long* end = VifPtr;
     VifPtr += 2;
-    Unknown08->func_001D39E8(start, end, 0);
+    Unknown08->AddDMA(start, end, 0);
     D_00295E90.func_0011ED08(0, 0);
     func_001CB238(0, 0);
 }
@@ -127,9 +127,9 @@ INCLUDE_ASM("_Unknown/tu_001E0468", func_001E0738__FPv);
 void func_001E0738(void* block)
 {
     if (isInPool(&D_00298590, block)) {
-        func_002108C0(&D_00298590, block);
-    } else if (isInPool(&D_0028AC20, block)) {
-        func_002108C0(&D_0028AC20, block);
+        MemPool_Free(&D_00298590, block);
+    } else if (isInPool(&gBlockMan, block)) {
+        MemPool_Free(&gBlockMan, block);
     } else {
         REAL__MEM_free(block);
     }

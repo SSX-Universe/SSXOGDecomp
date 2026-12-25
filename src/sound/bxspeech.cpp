@@ -6,7 +6,7 @@
 #include "sound/bxaudio.h"
 #include "sound/bxspeech.h"
 
-int func_00159328(int value, int track); // _Unknown/tu_00159268
+int func_00159328(int value, int track); // main/raceprogress
 
 // The riders' and the announcer's speech: the events the speech library takes, and the members of cBXAudio that
 // send them. The unit's bounds: it starts after the copies of operator delete that end the file before it
@@ -78,7 +78,7 @@ void func_001F0AD0(int* p0, int* p1);
 // The game's settings object (see sound/bxaudio.cpp). The track and the mode are reached through the object at 0x1278
 // in most of this file's functions.
 #include "main/gametable.h"
-extern tAIUnknownTable D_0027A598;
+extern cGameData gGameData;
 
 // A list the game keeps (unnamed): func_001F2190 sends an event for each kind in it.
 struct tSpeechUnknown27E9A8 {
@@ -99,12 +99,12 @@ extern "C" {
 void func_001F1460(int* flags, int place, int track, int mode);
 void func_001F1550(int* flags, int place, int track, int mode);
 void func_001F1608(int* flags, int track);
-void func_001F1910(int* flags, int surface, int kind);
+void SetRankingBits(int* flags, int surface, int kind);
 int func_001F24D8(cBoarder* rider);
 int func_001F28D0(int value);
 int func_001F2978(int value);
 }
-void func_0018DB98(const char* format, ...); // a print (unnamed)
+void bxLogPrint(const char* format, ...); // a print (unnamed)
 
 // Descriptive name: the speech library's number for the game's language in func_001F2850.
 static inline int getSpeechLanguage()
@@ -1487,7 +1487,7 @@ void cBXAudio::func_001F1760()
         int modeFlags;
         int trackFlags;
         int extra;
-        switch (D_0027A598.Roster.Mode) {
+        switch (gGameData.Roster.Mode) {
         case 2:
             modeFlags = 2;
             extra = 1;
@@ -1510,7 +1510,7 @@ void cBXAudio::func_001F1760()
             break;
         }
         modeFlags |= 1;
-        switch (D_0027A598.Roster.Track) {
+        switch (gGameData.Roster.Track) {
         case 0:
             trackFlags = 1;
             break;
@@ -1539,8 +1539,8 @@ void cBXAudio::func_001F1760()
             trackFlags = 0;
             break;
         }
-        int place = func_00154078(&D_0027A598);
-        func_001F1460(&flags, place, D_0027A598.Roster.getTrack(), D_0027A598.Roster.getMode());
+        int place = func_00154078(&gGameData);
+        func_001F1460(&flags, place, gGameData.Roster.getTrack(), gGameData.Roster.getMode());
         if (flags & 2) {
             func_001EFCD0(&modeFlags, &trackFlags, &extra);
         } else {
@@ -1550,9 +1550,9 @@ void cBXAudio::func_001F1760()
 }
 #endif
 
-INCLUDE_ASM("sound/bxspeech", func_001F1910);
+INCLUDE_ASM("sound/bxspeech", SetRankingBits);
 #ifdef SKIP_ASM
-extern "C" void func_001F1910(int* flags, int surface, int kind)
+extern "C" void SetRankingBits(int* flags, int surface, int kind)
 {
     int next = surface + 1;
     switch (kind) {
@@ -1610,7 +1610,7 @@ void cBXAudio::func_001F19D0(cBoarder* rider, int surface, int kind)
                     player = 2;
                 }
             }
-            func_001F1910(&flags, surface, kind);
+            SetRankingBits(&flags, surface, kind);
             func_001F04E8(&flags, &player);
         }
     }
@@ -1719,7 +1719,7 @@ void cBXAudio::func_001F2050()
     if (replay != 0 && replay->AutoReplay != 0) {
         return;
     }
-    if (D_0027A598.Roster.Mode == 3 || D_0027A598.Roster.Mode == 5) {
+    if (gGameData.Roster.Mode == 3 || gGameData.Roster.Mode == 5) {
         func_001F0060();
     }
 }
@@ -1792,7 +1792,7 @@ INCLUDE_ASM("sound/bxspeech", func_001F2190__8cBXAudio);
 #ifdef SKIP_ASM
 // 80%: the saved registers are given out in another order
 // Descriptive name. An inline: retail forms the object's address and then the part's.
-static inline tAIUnknownRoster& getCourse(tAIUnknownTable& data)
+static inline tRaceRoster& getCourse(cGameData& data)
 {
     return data.Roster;
 }
@@ -1802,14 +1802,14 @@ void cBXAudio::func_001F2190()
     cReplay* replay = getReplay();
     if (replay == 0 || replay->AutoReplay == 0) {
         int language = func_001F2138();
-        int mode = getCourse(D_0027A598).getMode();
+        int mode = getCourse(gGameData).getMode();
         switch (mode) {
         case 4:
         case 5: {
             int surface = GetFocusRider()->Unknown110;
             if (mode == 5) {
                 if (GetFocusRider()->Unknown420 > 0.0f) {
-                    switch (func_00159328(D_0027A598.Unknown1714[0], getCourse(D_0027A598).getTrack())) {
+                    switch (func_00159328(gGameData.Unknown1714[0], getCourse(gGameData).getTrack())) {
                     case 0:
                         surface = 0;
                         break;
@@ -1830,11 +1830,11 @@ void cBXAudio::func_001F2190()
             int surfaceFlags;
             int flags;
             int otherFlags;
-            func_001F1910(&surfaceFlags, surface, surface);
-            int place = func_00154078(&D_0027A598);
-            func_001F1460(&flags, place, getCourse(D_0027A598).getTrack(), getCourse(D_0027A598).getMode());
-            place = func_00154078(&D_0027A598);
-            func_001F1550(&otherFlags, place, getCourse(D_0027A598).getTrack(), getCourse(D_0027A598).getMode());
+            SetRankingBits(&surfaceFlags, surface, surface);
+            int place = func_00154078(&gGameData);
+            func_001F1460(&flags, place, getCourse(gGameData).getTrack(), getCourse(gGameData).getMode());
+            place = func_00154078(&gGameData);
+            func_001F1550(&otherFlags, place, getCourse(gGameData).getTrack(), getCourse(gGameData).getMode());
             if (flags & 0x78) {
                 func_001F0490(&surfaceFlags, &language);
                 func_00209728(0);
@@ -1922,10 +1922,10 @@ INCLUDE_ASM("sound/bxspeech", func_001F2550__8cBXAudioP8cBoarderf);
 #ifdef SKIP_ASM
 void cBXAudio::func_001F2550(cBoarder* rider, float force)
 {
-    if (rider->Unknown418 < 0 && func_00209480(1)) {
+    if (rider->Unknown418 < 0 && SPEECH_IsReady(1)) {
         int who = func_001F24D8(rider);
         if (CameraInRange(rider->Unknown140, 20.0f)) {
-            func_0018DB98("Boarder: %d in range. force = %f\n", who, force);
+            bxLogPrint("Boarder: %d in range. force = %f\n", who, force);
             func_00209700(1, static_cast<const t4vect*>(&rider->Unknown140));
             func_001F06D8(&who);
             func_00209728(1);
@@ -1938,7 +1938,7 @@ INCLUDE_ASM("sound/bxspeech", func_001F2610__8cBXAudioP8cBoarder);
 #ifdef SKIP_ASM
 void cBXAudio::func_001F2610(cBoarder* rider)
 {
-    if (rider->Unknown418 < 0 && func_00209480(1)) {
+    if (rider->Unknown418 < 0 && SPEECH_IsReady(1)) {
         int who = func_001F24D8(rider);
         if (CameraInRange(rider->Unknown140, 20.0f)) {
             func_00209700(1, static_cast<const t4vect*>(&rider->Unknown140));
@@ -1953,7 +1953,7 @@ INCLUDE_ASM("sound/bxspeech", func_001F26A0__8cBXAudioP8cBoarder);
 #ifdef SKIP_ASM
 void cBXAudio::func_001F26A0(cBoarder* rider)
 {
-    if (rider->Unknown418 < 0 && func_00209480(1)) {
+    if (rider->Unknown418 < 0 && SPEECH_IsReady(1)) {
         int who = func_001F24D8(rider);
         if (CameraInRange(rider->Unknown140, 20.0f)) {
             func_00209700(1, static_cast<const t4vect*>(&rider->Unknown140));
@@ -1968,7 +1968,7 @@ INCLUDE_ASM("sound/bxspeech", func_001F2730__8cBXAudioP8cBoarder);
 #ifdef SKIP_ASM
 void cBXAudio::func_001F2730(cBoarder* rider)
 {
-    if (rider->Unknown418 < 0 && func_00209480(1)) {
+    if (rider->Unknown418 < 0 && SPEECH_IsReady(1)) {
         int who = func_001F24D8(rider);
         if (CameraInRange(rider->Unknown140, 20.0f)) {
             func_00209700(1, static_cast<const t4vect*>(&rider->Unknown140));
@@ -1983,7 +1983,7 @@ INCLUDE_ASM("sound/bxspeech", func_001F27C0__8cBXAudioP8cBoarder);
 #ifdef SKIP_ASM
 void cBXAudio::func_001F27C0(cBoarder* rider)
 {
-    if (rider->Unknown418 < 0 && func_00209480(1)) {
+    if (rider->Unknown418 < 0 && SPEECH_IsReady(1)) {
         int who = func_001F24D8(rider);
         if (CameraInRange(rider->Unknown140, 8.0f)) {
             func_00209700(1, static_cast<const t4vect*>(&rider->Unknown140));

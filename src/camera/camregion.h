@@ -25,7 +25,7 @@ struct tCamRegionData {
     /* 0x174 */ float Unknown178; // its length
     /* 0x178 */ float Unknown17C; // its turn about z
     /* 0x17C */ float Unknown180; // and about y
-    /* 0x180 */ int Unknown184;   // whether the target has to be in the state func_00163468 looks at first
+    /* 0x180 */ int Unknown184;   // whether the target has to be in the state isInState looks at first
     /* 0x184 */ float Unknown188; // how far the target has to be then
     /* 0x188 */ int Unknown18C;   // whether the target's rider has to be in state 5 or 6
     /* 0x18C */ int Unknown190;   // the stage area the position is relative to, 0 for none
@@ -36,9 +36,9 @@ class CamRegion : public cOfflineObject {
 public:
     CamRegion(const char* name, void** file, void** fallback);
     CamRegion(tCamRegionData* data) { Data = data; } // over a record already found
-    int func_00163468(tCamTarget* targets);
+    int isInState(tCamTarget* targets);
     int func_00163570(tCamTarget* targets);
-    int func_00163C68(tCamTarget* targets, tCamTarget* others, int kind);
+    int check(tCamTarget* targets, tCamTarget* others, int kind);
 
     /* 0x4 */ tCamRegionData* Data;
 };

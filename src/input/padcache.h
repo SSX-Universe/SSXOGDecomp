@@ -15,20 +15,20 @@ class cPadDevice {
 public:
     cPadDevice();
     virtual ~cPadDevice();
-    virtual int func_00182878(int button); // whether a button reports pressure
-    virtual float func_00182880(int button); // how hard a button is pressed (0 to 1)
+    virtual int hasPressure(int button); // whether a button reports pressure
+    virtual float getPressure(int button); // how hard a button is pressed (0 to 1)
     virtual void func_0017AA58(int on, int frames); // runs the small motor
-    void func_00182868(int on, int frames); // this game
+    void setSmallMotor(int on, int frames); // this game
     virtual void func_0017AA60(int frames, float strength); // runs the large motor
-    void func_00182870(int frames, float strength); // this game
-    virtual void func_00182890(int on); // turns the motors on or off
+    void setLargeMotor(int frames, float strength); // this game
+    virtual void setMotorsOn(int on); // turns the motors on or off
     // This game has no slots for SSX Tricky's func_0017AA88 and func_0017AA80 (save and load the state).
     virtual int GetInputBufferSize() = 0;
     virtual void Read(void* buffer) = 0;
     virtual void ConvertToBxFormat(void* buffer) = 0;
 
     void func_0017A958();
-    void func_00182798(); // this game
+    void updateKey(); // this game
     void func_0017AA98(int value);
     void func_0017AAA0();
     void func_00182898(); // this game
@@ -61,7 +61,7 @@ public:
     int func_0017AB50();
     int func_00182948(); // this game
 
-    // This game (checked by cMenuSys::func_0018E9A0 and func_0018E9E0 only): the button mask is at 0x0C and the
+    // This game (checked by cMenuSys::isKey and func_0018E9E0 only): the button mask is at 0x0C and the
     // key at 0x28, four bytes lower than in Tricky (0x10, 0x2C). Which of Tricky's first four members this game
     // lacks is not known; Tricky's Unknown0C is the one left out here, and the rest is Tricky's order, unchecked.
     /* 0x00 */ int Unknown00;
@@ -109,13 +109,13 @@ class cPS2Device : public cPadDevice {
 public:
     cPS2Device(int port, int slot, int a, int b);
     virtual ~cPS2Device();
-    virtual int func_00182878(int button);
-    virtual float func_00182880(int button);
+    virtual int hasPressure(int button);
+    virtual float getPressure(int button);
     virtual void func_0017AA58(int on, int frames);
-    void func_00182868(int on, int frames); // this game's body of the override above
+    void setSmallMotor(int on, int frames); // this game's body of the override above
     virtual void func_0017AA60(int frames, float strength);
-    void func_00182870(int frames, float strength); // this game's body of the override above
-    virtual void func_00182890(int on);
+    void setLargeMotor(int frames, float strength); // this game's body of the override above
+    virtual void setMotorsOn(int on);
     virtual int GetInputBufferSize();
     virtual void Read(void* buffer);
     virtual void ConvertToBxFormat(void* buffer);
@@ -156,9 +156,9 @@ public:
     cPadDevice* GetPad(int pad);
     int func_00182690(int* pad);
     int func_0017A898(int pad);
-    int func_001826E0(int pad); // this game
+    int getKey(int pad); // this game
     void func_0017A8B0();
-    void func_001826F8(); // this game
+    void clearAllVibrations(); // this game
 
     /* 0x00 */ char* Buffer;
     /* 0x04 */ int InputSize; // bytes of one frame, summed over the pads

@@ -50,7 +50,7 @@ extern "C" void func_00104978(cBoarder* rider)
     cGame* game = D_002852F8.getGame();
     tCullWorld* world = D_0029A7B0[0];
     t3Vector position;
-    position = game->func_00181D28()->View.Position;
+    position = game->parseButtons()->View.Position;
     tCullList* list = func_00165780(world, rider->Unknown450);
     if (list && list->Count) {
         for (int i = 0; i < list->Count; i++) {

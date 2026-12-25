@@ -33,12 +33,12 @@ int func_0016C390(int number, int bits);
 extern cApplication D_002852F8;
 class cUnknownTextTable;
 const unsigned short* func_00234E80(cUnknownTextTable* table, int id);
-int func_0019A7C0(const unsigned short* text);
+int textLength(const unsigned short* text);
 void func_00170BB8();
 void func_00170F50(const char* name);
 void func_00170C30();
-float func_00218328(float angle);
-float func_00218240(float angle);
+float fCos(float angle);
+float fSin(float angle);
 #include "_Unknown/tu_0019AA08.h"
 #include "input/padcache.h"
 #include "math/vector.h"
@@ -46,13 +46,13 @@ float func_00218240(float angle);
 #include "render/ps2graphicsman.h"
 #include "object/objunknown346488.h"
 extern cPadCache D_00285290;
-extern cObjUnknown346488 D_00299CC8;
+extern cCourseData gCourseData;
 extern int D_00280EF8[];
 extern int D_00280F08[];
 extern int D_00280F18[];
 struct tInstanceRecord;
-tInstanceRecord* func_002237F8(cObjUnknown346488* table, tInstanceId id);
-void func_001BD888(tLightMats* lights, const t4Vector* ambient, const t4Vector* direction0, const t4Vector* colour0,
+tInstanceRecord* func_002237F8(cCourseData* table, tInstanceId id);
+void setLightMats(tLightMats* lights, const t4Vector* ambient, const t4Vector* direction0, const t4Vector* colour0,
                    const t4Vector* direction1, const t4Vector* colour1, const t4Vector* direction2,
                    const t4Vector* colour2);
 void func_0019A7F8(unsigned short* to, const unsigned short* from);
@@ -458,7 +458,7 @@ void cFE3DScreen::func_0016CF98(int arg)
         white.R = 1.0f;
         white.G = 1.0f;
         white.B = 1.0f;
-        D_0028AD30.func_00168720(white);
+        gShapeRenderer.setColour(white);
     }
     if (Unknown10) {
         unsigned short* text = reinterpret_cast<unsigned short*>(Unknown18);
@@ -520,11 +520,11 @@ void cFE3DScreen::func_0016CF98(int arg)
         D_00295E90.func_0011ED18(0x10);
         D_00295E90.func_0011ED48(3);
         D_00295E90.func_0011ECD8(-1, 1);
-        D_0028AD30.Colour.A = 0.3f;
-        D_0028AD30.Colour.R = 0.0f;
-        D_0028AD30.Colour.G = 0.0f;
-        D_0028AD30.Colour.B = 0.0f;
-        D_0028AD30.func_0019F6D8(-256.0f, -224.0f, 512.0f, 448.0f);
+        gShapeRenderer.Colour.A = 0.3f;
+        gShapeRenderer.Colour.R = 0.0f;
+        gShapeRenderer.Colour.G = 0.0f;
+        gShapeRenderer.Colour.B = 0.0f;
+        gShapeRenderer.drawRect(-256.0f, -224.0f, 512.0f, 448.0f);
     }
     func_0016CC80();
     if (Unknown518) {
@@ -921,7 +921,7 @@ void cFE3DScreen::func_0016E420(int id, float angle, const t4vect& axis)
     ASSERT(axis.w() == 0.0f);
     float s;
     float c;
-    func_00218128(angle, &s, &c);
+    fSinCos(angle, &s, &c);
     float t = 1.0f - c;
     float x = axis.x();
     float y = axis.y();
@@ -950,7 +950,7 @@ void cFE3DScreen::func_0016E5E0(int id, const t4Vector& position)
     tInstanceId ref;
     ref.Section = id >> 8;
     ref.Index = id & 0xFF;
-    tInstanceRecord* inst = func_002237F8(&D_00299CC8, ref);
+    tInstanceRecord* inst = func_002237F8(&gCourseData, ref);
     float(*rows)[4] = reinterpret_cast<float(*)[4]>(inst);
     for (int i = 0; i < 3; i++) {
         for (int j = 0; j < 3; j++) {
@@ -975,8 +975,8 @@ void cFE3DScreen::func_0016E5E0(int id, const t4Vector& position)
     t4Vector colour1(0.0f, 0.0f, 0.0f, 0.0f);
     t4Vector direction2(1.0f, 0.0f, 0.0f, 1.0f);
     t4Vector colour2(0.0f, 0.0f, 0.0f, 0.0f);
-    func_001BD888(&lights, &ambient, &direction0, &colour0, &direction1, &colour1, &direction2, &colour2);
-    func_001E8420(&D_00299CC8, reinterpret_cast<tInstanceRecord*>(reinterpret_cast<char*>(inst) + 0xC0),
+    setLightMats(&lights, &ambient, &direction0, &colour0, &direction1, &colour1, &direction2, &colour2);
+    func_001E8420(&gCourseData, reinterpret_cast<tInstanceRecord*>(reinterpret_cast<char*>(inst) + 0xC0),
                   reinterpret_cast<const t4Matrix*>(&matrix), &lights);
 }
 #endif
@@ -985,8 +985,8 @@ INCLUDE_ASM("_Unknown/tu_0016C090", func_0016E7E0__11cFE3DScreenPfT1f);
 #ifdef SKIP_ASM
 void cFE3DScreen::func_0016E7E0(float* x, float* y, float angle)
 {
-    float c = func_00218328(angle);
-    float s = func_00218240(angle);
+    float c = fCos(angle);
+    float s = fSin(angle);
     float x0 = *x;
     float y0 = *y;
     *x = x0 * c + y0 * s;
@@ -1388,8 +1388,8 @@ void cFE3DScreen::func_0016F368(int id, float angle)
     float* row = func_0016DD88(id)->Unknown50.M[3];
     t3Vector position(row[0], row[1], row[2]);
     func_0016E420(-1, angle, t4Vector(1.0f, 0.0f, 0.0f, 0.0f));
-    float c = func_00218328(angle);
-    float s = func_00218240(angle);
+    float c = fCos(angle);
+    float s = fSin(angle);
     func_0016E2F8(-1, t4Vector(0.0f, c * position.Vector.Y + s * position.Vector.Z,
                                c * position.Vector.Z - s * position.Vector.Y, 0.0f));
 }
@@ -1521,7 +1521,7 @@ void cFE3DScreen::func_0016F8F8()
             float period;
             func_00165A98(&value, &period);
             func_00165AC0(0.0f, 4.0f);
-            float part = (1.0f - func_00218240(func_00165B08(0.0f, 6.2831855f))) * 0.5f;
+            float part = (1.0f - fSin(func_00165B08(0.0f, 6.2831855f))) * 0.5f;
             ASSERT(part >= 0.0f && part <= 1.0f);
             float offset = -func_00165B08(i * 0.5f * 100.0f, (i + 1) * 0.5f * 100.0f);
             float alpha;
@@ -1546,7 +1546,7 @@ void cFE3DScreen::func_0016F8F8()
         float period;
         func_00165A98(&value, &period);
         func_00165AC0(Unknown8, 5.0f);
-        float glow = func_00218240(func_00165B08(0.0f, 6.2831855f) * 4.0f);
+        float glow = fSin(func_00165B08(0.0f, 6.2831855f) * 4.0f);
         tFE3DColour from;
         from.set(1.0f, 1.0f, 0.8f, 0.0f);
         tFE3DColour to;
@@ -1563,7 +1563,7 @@ void cFE3DScreen::func_0016F8F8()
                 wave = -1.0f;
             }
         } else {
-            wave = func_00218240(func_00165B08(0.0f, 6.2831855f) * 4.0f);
+            wave = fSin(func_00165B08(0.0f, 6.2831855f) * 4.0f);
         }
         float pulse = (wave + 1.0f) / 11.0f + 1.01f;
         func_0016E100(id);
@@ -1893,7 +1893,7 @@ unsigned short* cFE3DScreen::func_001707C8(int id)
     if (*text == '"') {
         text++;
     }
-    int length = func_0019A7C0(text);
+    int length = textLength(text);
     if (length && text[length - 1] == '"') {
         text[length - 1] = 0;
     }
@@ -1912,9 +1912,9 @@ void func_00170838()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_00170860__14cUnknown337FE8RC4tRGB);
+INCLUDE_ASM("_Unknown/tu_0016C090", func_00170860__9c2DRenderRC4tRGB);
 #ifdef SKIP_ASM
-void cUnknown337FE8::func_00170860(const tRGB& colour)
+void c2DRender::func_00170860(const tRGB& colour)
 {
     func_00168A48(colour.R, colour.G, colour.B);
 }
@@ -2168,9 +2168,9 @@ INCLUDE_ASM("_Unknown/tu_0016C090", func_00170B00);
 extern "C" void func_00170B00(void* block)
 {
     if (isInPool(&D_00298590, block)) {
-        func_002108C0(&D_00298590, block);
-    } else if (isInPool(&D_0028AC20, block)) {
-        func_002108C0(&D_0028AC20, block);
+        MemPool_Free(&D_00298590, block);
+    } else if (isInPool(&gBlockMan, block)) {
+        MemPool_Free(&gBlockMan, block);
     } else {
         REAL__MEM_free(block);
     }

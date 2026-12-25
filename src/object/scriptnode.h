@@ -13,21 +13,21 @@
 #include "bxassert.h"
 
 // A pose's pointer is saved relative to its table (descriptive names). In this game the table's address is the
-// word at 0x2C of D_00299CC8 (checked in object/scriptnode); the class in object/objunknown346488.h has Tricky's
+// word at 0x2C of gCourseData (checked in object/scriptnode); the class in object/objunknown346488.h has Tricky's
 // layout, with SphereTrees at 0x18, so the word is read by its offset here.
-inline int poseTableBase(cObjUnknown346488* table) { return *reinterpret_cast<int*>(reinterpret_cast<char*>(table) + 0x2C); }
+inline int poseTableBase(cCourseData* table) { return *reinterpret_cast<int*>(reinterpret_cast<char*>(table) + 0x2C); }
 inline void makeRelative(tScriptPose& pose)
 {
-    pose.Unknown30 = reinterpret_cast<void*>(reinterpret_cast<int>(pose.Unknown30) - poseTableBase(&D_00299CC8));
+    pose.Unknown30 = reinterpret_cast<void*>(reinterpret_cast<int>(pose.Unknown30) - poseTableBase(&gCourseData));
 }
 inline void makeAbsolute(tScriptPose& pose)
 {
-    pose.Unknown30 = reinterpret_cast<void*>(poseTableBase(&D_00299CC8) + reinterpret_cast<int>(pose.Unknown30));
+    pose.Unknown30 = reinterpret_cast<void*>(poseTableBase(&gCourseData) + reinterpret_cast<int>(pose.Unknown30));
 }
 
 // A script of the script table (unnamed): a run of commands, each starting with its type and its size.
 struct tScriptCommand {
-    // This game's header: the size is the halfword at 2 (cScriptNode::func_00122F48 steps by it). Tricky has two
+    // This game's header: the size is the halfword at 2 (cScriptNode::runCommands steps by it). Tricky has two
     // ints. The header is 8 bytes in both.
     /* 0x00 */ short Type;
     /* 0x02 */ unsigned short Size;
@@ -61,7 +61,7 @@ struct tInstanceScripts {
     /* 0x08 */ int Flags; // the instance's flags; the high half is what it starts with (descriptive name)
     /* 0x0C */ int SurfaceType; // -1 for none
     /* 0x10 */ short Method; // how it is intersected, as in SSX 3: 1 meshes, 2 boxes, 3 sphere trees
-    /* 0x12 */ short Unknown12; // an index into cObjUnknown346488's SphereTrees or PolyModelMeshes
+    /* 0x12 */ short Unknown12; // an index into cCourseData's SphereTrees or PolyModelMeshes
     /* 0x14 */ short Index;
 };
 
@@ -128,21 +128,21 @@ struct tCourseScripts {
     };
 };
 
-int func_00222970(cObjUnknown346488* table, tInstanceRecord* inst, int index);
-tScriptData* func_002229B8(cObjUnknown346488* table, int script);
+int getWScriptHeaderId(cCourseData* table, tInstanceRecord* inst, int index);
+tScriptData* func_002229B8(cCourseData* table, int script);
 
-// What the script table (D_00299CC8) hands out for a script (unnamed; 0x0025FEB8 and 0x00260E68).
-tScriptData* func_00260E68(cObjUnknown346488* table, int script);
+// What the script table (gCourseData) hands out for a script (unnamed; 0x0025FEB8 and 0x00260E68).
+tScriptData* func_00260E68(cCourseData* table, int script);
 
 // The index of the script with this name in the script table, or -1 (unnamed).
-int func_00260DD8(cObjUnknown346488* table, const char* name);
+int func_00260DD8(cCourseData* table, const char* name);
 // Deletes the script nodes that play this script (unnamed).
 void func_0013BBC0(int script);
 
 void func_0013BD40(tInstanceRecord* inst, tScriptRider* rider, const tScriptPose* start, const tScriptPose* end);
 void func_0013BAD8(const char* name);
 void func_0013BB88(const char* name);
-void func_00124338(int script, void* unknown);
+void startScript(int script, void* unknown);
 
 // A script node's saved state (RTTI name), written to the replay as one piece. Size 0xB0.
 class cScriptNodeState : public cReplayRecordHeader {
@@ -188,12 +188,12 @@ public:
     virtual void update();
     void func_0013BA30(tScriptRider* rider, const tScriptPose* start, const tScriptPose* end);
     void writeToReplayFrame(cBxReplayFrame* data);
-    void func_00122F48();
-    int func_00123098();
-    void func_001234C8(tScriptArgCommand* command);
-    void func_00123FB8(tScriptArgCommand* command);
+    void runCommands();
+    int runCommand();
+    void makeNode(tScriptArgCommand* command);
+    void makeEffect(tScriptArgCommand* command);
     void func_0013D0B8(struct tMakeCameraData* data);
-    tScriptRider* func_001243C8();
+    tScriptRider* getRider();
 
     /* 0xE0 */ tScriptData* Script; // from the script table
     /* 0xE4 */ tInstanceRecord* Unknown0E4; // the instance the script runs on, 0 for none

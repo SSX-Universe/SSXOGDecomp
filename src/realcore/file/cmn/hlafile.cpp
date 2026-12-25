@@ -31,9 +31,9 @@ extern int D_002C5BE4;               // the mutex that guards the requests
 extern int (*D_002C599C)(const void* data, void* dest); // unpacks type 0x1E, when set
 
 extern "C" {
-void func_0023EE58(int mutex);
+void takeThreadLock(int mutex);
 void func_0023EA60(int mutex);
-int func_0023EE10(void);
+int createThreadLock(void);
 void func_0023EA58(int mutex);
 void* REAL__MEM_alloc(const char* name, int size, int flags);
 void REAL__MEM_free(void* block);
@@ -55,13 +55,13 @@ int func_0023F100(const void* data, void* dest);
 unsigned int func_0023B9EC(const void* data, int bytes);
 
 void func_00235630(REQUESTQUEUE* queue, REQUESTSTRUCTtag* req);
-void func_00235688(REQUESTSTRUCTtag* req);
+void releaserequest(REQUESTSTRUCTtag* req);
 void func_002356E0(REQUESTSTRUCTtag* req);
 void func_00235778(int op, int result, void* data);
-void func_002357A8(int op, int result, void* data);
+void loadfileopencallback(int op, int result, void* data);
 void func_002360E8(int op, int result, void* data);
-void func_002361D8(int op, int result, void* data);
-void func_002362A8(int op, int result, void* data);
+void loadfilesizecallback(int op, int result, void* data);
+void readfilereadcallback(int op, int result, void* data);
 }
 int ASYNCFILE_cancel(int handle);
 
@@ -70,7 +70,7 @@ inline REQUESTSTRUCTtag* queuefetch(REQUESTQUEUE* queue)
 {
     REQUESTSTRUCTtag* req;
 
-    func_0023EE58(D_002C5BE4);
+    takeThreadLock(D_002C5BE4);
     req = 0;
     if (queue->head != 0) {
         req = queue->head;
@@ -108,7 +108,7 @@ INCLUDE_ASM("realcore/file/cmn/hlafile", func_00235630);
 // Adds a request to the end of a queue.
 extern "C" void func_00235630(REQUESTQUEUE* queue, REQUESTSTRUCTtag* req)
 {
-    func_0023EE58(D_002C5BE4);
+    takeThreadLock(D_002C5BE4);
     if (queue->head == 0) {
         queue->head = req;
     } else {
@@ -120,10 +120,10 @@ extern "C" void func_00235630(REQUESTQUEUE* queue, REQUESTSTRUCTtag* req)
 }
 #endif
 
-INCLUDE_ASM("realcore/file/cmn/hlafile", func_00235688);
+INCLUDE_ASM("realcore/file/cmn/hlafile", releaserequest);
 #ifdef SKIP_ASM
 // Frees a cancelled request's buffer and returns the request to the free queue.
-extern "C" void func_00235688(REQUESTSTRUCTtag* req)
+extern "C" void releaserequest(REQUESTSTRUCTtag* req)
 {
     if (req->cancelflag != 0 && reinterpret_cast<unsigned int>(req->loadaddr) >= 2) {
         REAL__MEM_free(req->loadaddr);
@@ -142,14 +142,14 @@ INCLUDE_ASM("realcore/file/cmn/hlafile", func_002356E0);
 extern "C" void func_002356E0(REQUESTSTRUCTtag* req)
 {
     req->fop = 0;
-    func_0023EE58(D_002C5BE4);
+    takeThreadLock(D_002C5BE4);
     int cancelflag = req->cancelflag;
     void (*callback)(int id) = req->callback;
     int releaseflag = req->releaseflag;
     func_0023EA60(D_002C5BE4);
     if (cancelflag != 0) {
         if (releaseflag == 0) {
-            func_00235688(req);
+            releaserequest(req);
             return;
         }
     } else if (callback != 0) {
@@ -170,10 +170,10 @@ extern "C" void func_00235778(int op, int result, void* data)
 }
 #endif
 
-INCLUDE_ASM("realcore/file/cmn/hlafile", func_002357A8);
+INCLUDE_ASM("realcore/file/cmn/hlafile", loadfileopencallback);
 #ifdef SKIP_ASM
 // The file is open: a load into a new buffer asks for the size first, a load at an address starts reading.
-extern "C" void func_002357A8(int op, int result, void* data)
+extern "C" void loadfileopencallback(int op, int result, void* data)
 {
     REQUESTSTRUCTtag* req = static_cast<REQUESTSTRUCTtag*>(data);
     int handle = FILESYS_completeop(req->fop);
@@ -197,7 +197,7 @@ extern "C" void func_002357A8(int op, int result, void* data)
     } else {
         req->fop = FILESYS_size(handle, 99, req);
         if (req->fop != 0) {
-            FILESYS_callbackop(req->fop, func_002361D8);
+            FILESYS_callbackop(req->fop, loadfilesizecallback);
         }
     }
 }
@@ -217,7 +217,7 @@ void ASYNCFILE_init(int requests, int memtype)
             REAL__MEM_alloc("ASYNCFILE", requests * sizeof(REQUESTSTRUCTtag), memtype));
         D_002C5BD8.head = D_002C5998;
         D_002C5BD8.tail = &D_002C5998[requests - 1];
-        D_002C5BE4 = func_0023EE10();
+        D_002C5BE4 = createThreadLock();
         for (i = 0; i < requests; i++) {
             REQUESTSTRUCTtag* req = &D_002C5998[i];
             req->id = i;
@@ -285,7 +285,7 @@ int ASYNCFILE_load(const char* name, int memtype)
     if (req->fop == 0) {
         return 0;
     }
-    FILESYS_callbackop(req->fop, func_002357A8);
+    FILESYS_callbackop(req->fop, loadfileopencallback);
     return req->id;
 }
 #endif
@@ -316,7 +316,7 @@ int ASYNCFILE_loadat(const char* name, void* address, int maxsize)
     if (req->fop == 0) {
         return 0;
     }
-    FILESYS_callbackop(req->fop, func_002357A8);
+    FILESYS_callbackop(req->fop, loadfileopencallback);
     return req->id;
 }
 #endif
@@ -346,7 +346,7 @@ int ASYNCFILE_read(int handle, int offset, void* data, int size)
     if (req->fop == 0) {
         return 0;
     }
-    FILESYS_callbackop(req->fop, func_002362A8);
+    FILESYS_callbackop(req->fop, readfilereadcallback);
     return req->id;
 }
 #endif
@@ -359,7 +359,7 @@ void ASYNCFILE_setcallback(int id, void (*callback)(int id))
     REQUESTSTRUCTtag* req = locaterequest(id);
 
     if (req != 0 && req->callback == 0) {
-        func_0023EE58(D_002C5BE4);
+        takeThreadLock(D_002C5BE4);
         int done = req->fop == 0;
         req->callback = callback;
         func_0023EA60(D_002C5BE4);
@@ -375,7 +375,7 @@ INCLUDE_ASM("realcore/file/cmn/hlafile", ASYNCFILE_getstatus__Fi);
 // 1 when the request has finished, 0 while it runs, -1 for an unknown handle.
 int ASYNCFILE_getstatus(int handle)
 {
-    func_0023EE58(D_002C5BE4);
+    takeThreadLock(D_002C5BE4);
     REQUESTSTRUCTtag* req = locaterequest(handle);
     int status = req != 0 ? req->fop == 0 : -1;
     func_0023EA60(D_002C5BE4);
@@ -392,7 +392,7 @@ int ASYNCFILE_release(int handle, void** address, int* size)
 {
     int cancelflag = 0;
 
-    func_0023EE58(D_002C5BE4);
+    takeThreadLock(D_002C5BE4);
     REQUESTSTRUCTtag* req = locaterequest(handle);
     if (req != 0) {
         cancelflag = req->cancelflag;
@@ -414,7 +414,7 @@ int ASYNCFILE_release(int handle, void** address, int* size)
         if (size != 0) {
             *size = 0;
         }
-        func_00235688(req);
+        releaserequest(req);
         return -1;
     }
     if (address != 0) {
@@ -423,7 +423,7 @@ int ASYNCFILE_release(int handle, void** address, int* size)
     if (size != 0) {
         *size = req->bytesread;
     }
-    func_00235688(req);
+    releaserequest(req);
     return 1;
 }
 #endif
@@ -439,7 +439,7 @@ int ASYNCFILE_cancel(int handle)
     int cancelflag = 0;
     int releaseflag = 0;
 
-    func_0023EE58(D_002C5BE4);
+    takeThreadLock(D_002C5BE4);
     REQUESTSTRUCTtag* req = locaterequest(handle);
     if (req != 0) {
         fop = req->fop;
@@ -456,7 +456,7 @@ int ASYNCFILE_cancel(int handle)
     if (fop != 0) {
         FILESYS_cancelop(fop);
     } else if (releaseflag == 0) {
-        func_00235688(req);
+        releaserequest(req);
     }
     return 1;
 }
@@ -491,11 +491,11 @@ extern "C" void func_002360E8(int op, int result, void* data)
 }
 #endif
 
-INCLUDE_ASM("realcore/file/cmn/hlafile", func_002361D8);
+INCLUDE_ASM("realcore/file/cmn/hlafile", loadfilesizecallback);
 #ifdef SKIP_ASM
 // 80.0%: checked against the assembly; the same logic. Ours ends in tail calls of FILESYS_callbackop where retail calls it
 // The file's size is known: allocates the buffer (readsize held the memory type until now) and starts reading.
-extern "C" void func_002361D8(int op, int result, void* data)
+extern "C" void loadfilesizecallback(int op, int result, void* data)
 {
     REQUESTSTRUCTtag* req = static_cast<REQUESTSTRUCTtag*>(data);
     int size = FILESYS_completeop(req->fop);
@@ -519,11 +519,11 @@ extern "C" void func_002361D8(int op, int result, void* data)
 }
 #endif
 
-INCLUDE_ASM("realcore/file/cmn/hlafile", func_002362A8);
+INCLUDE_ASM("realcore/file/cmn/hlafile", readfilereadcallback);
 #ifdef SKIP_ASM
 // 78.7%: checked against the assembly; the same logic. Ours ends in tail calls of FILESYS_callbackop where retail calls it
 // func_002360E8 for a read from a file that stays open: finishes instead of closing.
-extern "C" void func_002362A8(int op, int result, void* data)
+extern "C" void readfilereadcallback(int op, int result, void* data)
 {
     REQUESTSTRUCTtag* req = static_cast<REQUESTSTRUCTtag*>(data);
     int size = FILESYS_completeop(req->fop);
@@ -538,7 +538,7 @@ extern "C" void func_002362A8(int op, int result, void* data)
         req->fop = FILESYS_read(req->fhandle, req->foffset, req->destaddr,
                                  req->readsize > 0x8000 ? 0x8000 : req->readsize, 99, req);
         if (req->fop != 0) {
-            FILESYS_callbackop(req->fop, func_002362A8);
+            FILESYS_callbackop(req->fop, readfilereadcallback);
         }
     }
 }

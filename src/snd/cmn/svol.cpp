@@ -13,7 +13,7 @@ static inline int setvol(int handle, int volume)
     if (voice >= 0) {
         key = -1;
         while (iSNDpatchkey(voice, &key)) {
-            CHANPUB* chan = &D_0029A808.chan[key];
+            CHANPUB* chan = &sndgs.chan[key];
 
             if (chan->programmedVol == volume << 16) {
                 return 0;

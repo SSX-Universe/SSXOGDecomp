@@ -5,14 +5,14 @@ struct tSoundCurve {
     /* 0x0 */ short In[4];
     /* 0x8 */ short Out[4];
 };
-extern tSoundCurve D_002A3A38[];
+extern tSoundCurve kSoundCurves[];
 
-INCLUDE_ASM("_Unknown/tu_001F7358", func_001F7358__Fii);
+INCLUDE_ASM("_Unknown/tu_001F7358", interpolateSoundCurve__Fii);
 #ifdef SKIP_ASM
 // The curve's output for an input, interpolated between its points and held at the ends.
-int func_001F7358(int curve, int input)
+int interpolateSoundCurve(int curve, int input)
 {
-    tSoundCurve* points = &D_002A3A38[curve];
+    tSoundCurve* points = &kSoundCurves[curve];
     for (int i = 1; i < 4; i++) {
         if (input >= points->In[i - 1] && input < points->In[i]) {
             int range = points->In[i] - points->In[i - 1];

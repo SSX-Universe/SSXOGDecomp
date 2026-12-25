@@ -11,7 +11,7 @@ struct tUnknown1EB258 {
     void func_001EB3B8(void* data);
 };
 extern "C" {
-void* func_00237128(const char* name, int flags);
+void* FILE_loadpack(const char* name, int flags);
 
 }
 struct tUnknown1EB530 {
@@ -155,7 +155,7 @@ INCLUDE_ASM("_Unknown/tu_001EB0E0", func_001EB258__14tUnknown1EB258PCc);
 // Loads a file and hands it to the reader above.
 void tUnknown1EB258::func_001EB258(const char* name)
 {
-    void* data = func_00237128(name, 0x10);
+    void* data = FILE_loadpack(name, 0x10);
     func_001EB2A0(data);
     REAL__MEM_free(data);
 }
@@ -181,7 +181,7 @@ INCLUDE_ASM("_Unknown/tu_001EB0E0", func_001EB370__14tUnknown1EB258PCc);
 #ifdef SKIP_ASM
 void tUnknown1EB258::func_001EB370(const char* name)
 {
-    void* data = func_00237128(name, 0x10);
+    void* data = FILE_loadpack(name, 0x10);
     func_001EB3B8(data);
     REAL__MEM_free(data);
 }
@@ -476,7 +476,7 @@ void tUnknown1EBC68::func_001EBD88(int arg)
             D_002913B0.VifPtr = start + 4;
             start[1] = 0;
             start[0] = static_cast<unsigned long>(static_cast<unsigned int>(entry->Unknown0C)) << 32 | 0x50000000;
-            static_cast<cPS2DrawStateMan*>(list)->func_001D39E8(start, start + 2, 0);
+            static_cast<cPS2DrawStateMan*>(list)->AddDMA(start, start + 2, 0);
         }
         entry = &Entries[i];
         if (entry->Flags & 2) {
@@ -487,7 +487,7 @@ void tUnknown1EBC68::func_001EBD88(int arg)
             D_002913B0.VifPtr = start + 4;
             start[1] = 0;
             start[0] = static_cast<unsigned long>(static_cast<unsigned int>(entry->Unknown14)) << 32 | 0x50000000;
-            static_cast<cPS2DrawStateMan*>(list)->func_001D39E8(start, start + 2, 0);
+            static_cast<cPS2DrawStateMan*>(list)->AddDMA(start, start + 2, 0);
         }
     }
 }

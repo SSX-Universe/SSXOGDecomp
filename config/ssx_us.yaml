@@ -69,52 +69,52 @@ segments:
       - [0x5018, cpp, ai/aiworld] # descriptive
       - [0x5978, cpp, _Unknown/tu_00104978]
       - [0x5c08, cpp, ai/boarder] # descriptive
-      - [0xf1d8, cpp, _Unknown/tu_0010E1D8]
-      - [0xf6d8, cpp, _Unknown/tu_0010E6D8]
-      - [0x120f0, cpp, _Unknown/tu_001110F0]
-      - [0x12f98, cpp, _Unknown/tu_00111F98]
+      - [0xf1d8, cpp, ai/airpredictor]
+      - [0xf6d8, cpp, ai/boardercollide] # descriptive
+      - [0x120f0, cpp, ai/boardercontrol] # descriptive
+      - [0x12f98, cpp, ai/boarderground] # descriptive
       - [0x16440, cpp, ai/boarderrender] # descriptive
-      - [0x1ff20, cpp, _Unknown/tu_0011EF20]
+      - [0x1ff20, cpp, ai/cmpturn]
       - [0x20cb8, cpp, ai/computer]
       - [0x23128, cpp, object/counternode]
       - [0x23ca8, cpp, object/scriptnode] # descriptive
       - [0x253d0, cpp, object/railmannode]
-      - [0x30290, cpp, _Unknown/tu_0012F290]
-      - [0x32bd0, cpp, _Unknown/tu_00131BD0]
-      - [0x33d30, cpp, _Unknown/tu_00132D30]
-      - [0x345a8, cpp, _Unknown/tu_001335A8]
-      - [0x36ac0, cpp, _Unknown/tu_00135AC0]
-      - [0x377f8, cpp, _Unknown/tu_001367F8]
-      - [0x398d0, cpp, _Unknown/tu_001388D0]
-      - [0x3b380, cpp, _Unknown/tu_0013A380]
-      - [0x3ba78, cpp, _Unknown/tu_0013AA78]
-      - [0x3dca8, cpp, _Unknown/tu_0013CCA8]
-      - [0x3dff8, cpp, _Unknown/tu_0013CFF8]
-      - [0x3eb40, cpp, _Unknown/tu_0013DB40]
-      - [0x3f580, cpp, _Unknown/tu_0013E580]
-      - [0x3f840, cpp, _Unknown/tu_0013E840]
-      - [0x40678, cpp, _Unknown/tu_0013F678]
-      - [0x41a70, cpp, _Unknown/tu_00140A70]
-      - [0x41ac8, cpp, _Unknown/tu_00140AC8]
-      - [0x42778, cpp, _Unknown/tu_00141778]
+      - [0x30290, cpp, main/lessonman] # descriptive
+      - [0x32bd0, cpp, intersect/overlapman] # descriptive
+      - [0x33d30, cpp, object/broadphasebox] # descriptive
+      - [0x345a8, cpp, ai/player]
+      - [0x36ac0, cpp, object/rollermodifier]
+      - [0x377f8, cpp, ai/ridermetrix]
+      - [0x398d0, cpp, ai/control/cruisecontrol]
+      - [0x3b380, cpp, ai/control/gatecontrol]
+      - [0x3ba78, cpp, ai/control/spincontrol]
+      - [0x3dca8, cpp, ai/control/lessonwaitcontrol] # descriptive
+      - [0x3dff8, cpp, ai/control/finishlinecontrol]
+      - [0x3eb40, cpp, ai/control/railslidecontrol]
+      - [0x3f580, cpp, ai/control/wipeoutcontrol]
+      - [0x3f840, cpp, ai/motion/airmotion]
+      - [0x40678, cpp, ai/motion/groundmotion]
+      - [0x41a70, cpp, ai/motion/staticmotion]
+      - [0x41ac8, cpp, ai/motion/railslidemotion]
+      - [0x42778, cpp, ai/motion/wipeoutmotion]
       - [0x46cc8, cpp, _Unknown/tu_00145CC8]
-      - [0x4a3f0, cpp, _Unknown/tu_001493F0]
+      - [0x4a3f0, cpp, ai/boarderanim] # descriptive
       - [0x53380, cpp, main/gamedata] # descriptive
       - [0x58290, cpp, _Unknown/tu_00157290]
-      - [0x5a268, cpp, _Unknown/tu_00159268]
-      - [0x5ba48, cpp, _Unknown/tu_0015AA48]
+      - [0x5a268, cpp, main/raceprogress] # descriptive
+      - [0x5ba48, cpp, camera/bxcamera] # descriptive
       - [0x60448, cpp, camera/camcontrol]
       - [0x61180, cpp, _Unknown/tu_00160180]
-      - [0x611e0, cpp, _Unknown/tu_001601E0]
-      - [0x61530, cpp, _Unknown/tu_00160530]
-      - [0x61688, cpp, _Unknown/tu_00160688]
-      - [0x61c10, cpp, _Unknown/tu_00160C10]
+      - [0x611e0, cpp, camera/camanimation] # descriptive
+      - [0x61530, cpp, camera/camcamera] # descriptive
+      - [0x61688, cpp, camera/camfile] # descriptive
+      - [0x61c10, cpp, camera/camdirector] # descriptive
       - [0x61d40, cpp, _Unknown/tu_00160D40]
-      - [0x61d98, cpp, _Unknown/tu_00160D98]
-      - [0x634b8, cpp, _Unknown/tu_001624B8]
-      - [0x64428, cpp, _Unknown/tu_00163428]
-      - [0x64e38, cpp, _Unknown/tu_00163E38]
-      - [0x64f68, cpp, _Unknown/tu_00163F68]
+      - [0x61d98, cpp, camera/camdata] # descriptive
+      - [0x634b8, cpp, camera/campath] # descriptive
+      - [0x64428, cpp, camera/camregion] # descriptive
+      - [0x64e38, cpp, camera/camscene] # descriptive
+      - [0x64f68, cpp, camera/camlook] # descriptive
       - [0x65bd0, cpp, _Unknown/tu_00164BD0]
       - [0x660f8, cpp, _Unknown/tu_001650F8]
       - [0x669b8, cpp, _Unknown/tu_001659B8]
@@ -128,20 +128,20 @@ segments:
       - [0x7fa00, cpp, _Unknown/tu_0017EA00]
       - [0x81df0, cpp, _Unknown/tu_00180DF0]
       - [0x820b0, cpp, input/input]
-      - [0x83220, cpp, _Unknown/tu_00182220]
-      - [0x83a48, cpp, _Unknown/tu_00182A48]
+      - [0x83220, cpp, input/padcache]
+      - [0x83a48, cpp, input/ps2pad]
       - [0x844f0, cpp, bx/appman]
       - [0x86ef0, cpp, bx/bxobjnode] # descriptive
-      - [0x87ec8, cpp, _Unknown/tu_00186EC8]
-      - [0x8b278, cpp, _Unknown/tu_0018A278]
-      - [0x8bc50, cpp, _Unknown/tu_0018AC50]
+      - [0x87ec8, cpp, main/game]
+      - [0x8b278, cpp, bx/ps2main]
+      - [0x8bc50, cpp, util/modelnamelist] # descriptive
       - [0x8bf30, cpp, _Unknown/tu_0018AF30]
       - [0x8c010, cpp, _Unknown/tu_0018B010]
-      - [0x8cfe0, cpp, _Unknown/tu_0018BFE0]
+      - [0x8cfe0, cpp, util/debugmenu] # descriptive
       - [0x8ebd0, cpp, util/menu]
       - [0x94428, cpp, _Unknown/tu_00193428]
       - [0x94940, cpp, replay/replay]
-      - [0x9b7c0, cpp, _Unknown/tu_0019A7C0]
+      - [0x9b7c0, cpp, util/bxustr]
       - [0x9ba08, cpp, _Unknown/tu_0019AA08]
       - [0x9c5e0, cpp, path/basepath]
       - [0x9d230, cpp, path/pathsys]
@@ -150,26 +150,26 @@ segments:
       - [0x9db40, cpp, _Unknown/tu_0019CB40]
       - [0x9db98, cpp, _Unknown/tu_0019CB98]
       - [0x9dbf0, cpp, _Unknown/tu_0019CBF0]
-      - [0x9dc48, cpp, _Unknown/tu_0019CC48]
-      - [0xa06b0, cpp, _Unknown/tu_0019F6B0]
-      - [0xa13b0, cpp, _Unknown/tu_001A03B0]
+      - [0x9dc48, cpp, object/animobject]
+      - [0xa06b0, cpp, render/2drender]
+      - [0xa13b0, cpp, render/fontload] # descriptive
       - [0xa1518, cpp, render/font]
       - [0xa3650, cpp, ui/overlayman] # descriptive
       - [0xb82c0, cpp, ui/hudoverlay] # descriptive
       - [0xbe2d0, cpp, _Unknown/tu_001BD2D0]
       - [0xbe888, cpp, render/lightman]
       - [0xbeb68, cpp, render/unknown295e90] # descriptive
-      - [0xc0300, cpp, _Unknown/tu_001BF300]
-      - [0xc1bb8, cpp, _Unknown/tu_001C7E90]
+      - [0xc0300, cpp, object/objnodes] # descriptive
+      - [0xc1bb8, cpp, render/bxshadow]
       - [0xc2be0, cpp, visualfx/snowfall]
       - [0xc3850, cpp, render/ps2graphicsman]
-      - [0xd0490, cpp, _Unknown/tu_001CF490]
+      - [0xd0490, cpp, render/bxps2intc]
       - [0xd08b8, cpp, render/bxps2tex]
       - [0xd6d98, cpp, render/ps2bezierman]
-      - [0xd8ce8, cpp, _Unknown/tu_001D7CE8]
+      - [0xd8ce8, cpp, visualfx/fxloader]
       - [0xd8da0, cpp, object/keyframeanim]
       - [0xd96c8, cpp, main/memcard]
-      - [0xdd530, cpp, _Unknown/tu_001DC530]
+      - [0xdd530, cpp, render/particle]
       - [0xe1468, cpp, _Unknown/tu_001E0468]
       - [0xe17a0, cpp, render/particleman] # descriptive
       - [0xe24c0, cpp, ui/replayoverlay] # descriptive
@@ -200,20 +200,20 @@ segments:
       - [0x109850, cpp, sound/speechsys]
       - [0x10a7f0, cpp, sound/streamsys]
       - [0x10bac0, cpp, intersect/riderspheretree]
-      - [0x10e720, cpp, _Unknown/tu_0020D720]
+      - [0x10e720, cpp, intersect/spheretreebufcache] # descriptive
       - [0x10ecf8, cpp, intersect/bxtree]
       - [0x10f450, cpp, intersect/tree]
       - [0x111038, cpp, intersect/treedef]
       - [0x111580, cpp, bx/blockman]
       - [0x1119a0, cpp, bx/bxutil]
       - [0x111ce0, cpp, util/bxps2memcard]
-      - [0x114400, cpp, _Unknown/tu_00213400]
+      - [0x114400, cpp, bx/random] # descriptive
       - [0x1145d0, cpp, util/huffread]
       - [0x1154f0, cpp, util/huffwrite]
       - [0x117160, cpp, render/dmautil]
       - [0x1177d8, cpp, main/loadmodules]  # descriptive descriptive
-      - [0x118948, cpp, _Unknown/tu_00217948]
-      - [0x119710, cpp, _Unknown/tu_00218710]
+      - [0x118948, cpp, bx/math3d]
+      - [0x119710, cpp, object/spline3d]
       - [0x119fc0, cpp, _Unknown/tu_00218FC0]
       - [0x11a1a8, cpp, bx/asyncbigfile]  # descriptive descriptive
       - [0x11b270, cpp, _Unknown/tu_0021A270]
@@ -222,14 +222,14 @@ segments:
       - [0x11b378, cpp, _Unknown/tu_0021A378]
       - [0x11ba98, cpp, _Unknown/tu_0021AA98]
       - [0x11c428, cpp, _Unknown/tu_0021B428]
-      - [0x11c5a8, cpp, _Unknown/tu_0021B5A8]
+      - [0x11c5a8, cpp, render/vu0patch]
       - [0x11c888, cpp, intersect/worldboarder] # descriptive
       - [0x11ce10, cpp, _Unknown/tu_0021BE10]
       - [0x11eb38, cpp, intersect/aifwddiff]
-      - [0x11f000, cpp, _Unknown/tu_0021E000]
+      - [0x11f000, cpp, intersect/intersect]
       - [0x1208c8, cpp, intersect/worldinttypes]
       - [0x121610, cpp, intersect/worldline]
-      - [0x122a08, cpp, _Unknown/tu_00221A08]
+      - [0x122a08, cpp, world/coursedata] # descriptive
       - [0x124c10, cpp, intersect/worldsphere]
       - [0x125130, cpp, intersect/worldsphtree]
 
@@ -272,14 +272,14 @@ segments:
       - [0x129b48, cpp, snd/cmn/seffect]
       - [0x129cc0, cpp, snd/cmn/splysdef]
       - [0x129d18, cpp, _Unknown/tu_00228D18]
-      - [0x12bb00, cpp, _Unknown/tu_0022AB00]
+      - [0x12bb00, cpp, snd/cmn/srandom]
       - [0x12c020, cpp, _Unknown/tu_0022B020]
       - [0x12d6c0, cpp, snd/ps2/snddrv]
-      - [0x12e7d0, cpp, _Unknown/tu_0022D7D0]
+      - [0x12e7d0, cpp, snd/ps2/smemcpy] # descriptive
       - [0x12e9a0, cpp, snd/cmn/ssysserv]
       - [0x12ea10, cpp, _Unknown/tu_0022DA10]
       - [0x12ebc0, cpp, snd/cmn/smath64]
-      - [0x12ed50, cpp, _Unknown/tu_0022DD50]
+      - [0x12ed50, cpp, snd/cmn/sballoc]
       - [0x12ed90, cpp, snd/cmn/spktplay]
       - [0x12fa40, cpp, snd/cmn/sfxlevel]
       - [0x12fb20, cpp, snd/cmn/sattrdef]
@@ -288,7 +288,7 @@ segments:
       - [0x130d58, cpp, snd/mix/smixptch]
       - [0x130e00, cpp, snd/mix/smixclip]
       - [0x130eb8, cpp, snd/mix/smixhip]
-      - [0x130f78, cpp, _Unknown/tu_0022FF78]
+      - [0x130f78, cpp, snd/mix/sfilter]
       - [0x1310e8, cpp, snd/mix/sinit16]
       - [0x131130, cpp, snd/mix/sinitxa]
       - [0x131240, cpp, snd/mix/sinitut]
@@ -297,7 +297,7 @@ segments:
       - [0x131678, cpp, snd/mix/supf]
       - [0x131790, cpp, snd/mix/suplf]
       - [0x131890, cpp, snd/mix/suppf]
-      - [0x131a30, cpp, _Unknown/tu_00230A30]
+      - [0x131a30, cpp, snd/mix/supxaf] # descriptive
       - [0x132850, cpp, _Unknown/tu_00231850]
       - [0x133660, cpp, snd/extern/coda/ps2/lpcsynthesis]
       - [0x133a10, cpp, _Unknown/tu_00232A10]
