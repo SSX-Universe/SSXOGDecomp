@@ -148,7 +148,6 @@ static inline int soundBankState()
 // Whether the rider's models are loaded (cBoarderModel's flag, at 0x6580 of it in this game).
 static inline int isRiderLoaded(cBoarder* rider)
 {
-    ASSERT(rider->Model.InUse != 0);
     return rider->Model.InUse;
 }
 
@@ -1512,6 +1511,7 @@ void cPostAI::poseRiders()
 {
     for (int i = 0; i < D_002852F8.getGame()->AI->getNumRiders(); i++) {
         cBoarder* boarder = D_002852F8.getGame()->getRider(i);
+        ASSERT(boarder->Model.InUse != 0);
         if (isRiderLoaded(boarder)) {
             boarder->Unknown6CF4->setupAnimation();
             if (boarder->Unknown6CF8) {
