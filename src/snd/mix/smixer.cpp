@@ -458,3 +458,12 @@ extern "C" void func_0022FD38(int voice, float level)
     func_0022F970(psmv);
 }
 #endif
+
+#ifdef SKIP_ASM
+// The unit's initialised data (retail's values; scripts/check_data.py compares them).
+int D_002A3348[3] = { 0 };
+
+SNDMIXSTATE sndmix = { 0 };
+
+SNDFXSEND D_002A1CC0 = { 0 };
+#endif

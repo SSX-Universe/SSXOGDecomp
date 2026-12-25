@@ -652,3 +652,23 @@ extern "C" void func_0022C658(char* dest, const char* src)
     append(dest, src);
 }
 #endif
+
+#ifdef SKIP_ASM
+// The unit's initialised data (retail's values; scripts/check_data.py compares them).
+char D_0029AC80[16] = { 0, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+
+int D_0029AC94[27] = { 0 };
+
+unsigned int D_0029E980[8] = { 0 };
+
+unsigned int D_0029E9A0[22] = { 0 };
+
+char D_0029E9F8[4288] = { 0 };
+
+int D_0029FAB8[2] = { 0 };
+
+// The server thread's stack.
+char D_0029FAC0[8192] = { 0 };
+
+int D_002A1AC0[2] = { 0 };
+#endif

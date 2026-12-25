@@ -940,3 +940,18 @@ extern "C" void func_002397B8(int op, int result, void* userdata)
     iFILESYS_ExecCommand(static_cast<FILEOPERATION_def*>(userdata));
 }
 #endif
+
+#ifdef SKIP_ASM
+// The unit's initialised data (retail's values; scripts/check_data.py compares them).
+int hostreadfd = -1;
+
+int opcount = 0;
+
+int currentfilesystem = 0;
+
+int availablefilesystems = 0;
+
+char currentdirectory[64] = { 0 };
+
+FILE_FILEDEVICE D_002A3358 = { 0 };
+#endif

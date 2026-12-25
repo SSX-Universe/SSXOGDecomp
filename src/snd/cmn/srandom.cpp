@@ -182,3 +182,10 @@ extern "C" int SNDPLATFORM_outputset(void)
     return 0;
 }
 #endif
+
+#ifdef SKIP_ASM
+// The unit's initialised data (retail's values; scripts/check_data.py compares them).
+unsigned int SNDIrandseed[6] = { 0xF22D0E56, 0x883126E9, 0xC624DD2F, 0x0702C49C, 0x9E353F7D, 0x6FDF3B64 };
+
+int D_0029AC90[1] = { reinterpret_cast<int>("host0:") };
+#endif

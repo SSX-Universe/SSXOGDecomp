@@ -830,3 +830,10 @@ void func_00242878(int value)
     D_002C5B48 = value;
 }
 #endif
+
+#ifdef SKIP_ASM
+// The unit's initialised data (retail's values; scripts/check_data.py compares them).
+int D_002A47B0[8] = { 1, 4, 0x10, 0x40, 0x100, 0x400, 0x1000, 0x4000 };
+
+ChoiceState gChosenKey = { 0 };
+#endif

@@ -53,3 +53,8 @@ extern "C" void REAL_removeexit(void (*func)(void))
     }
 }
 #endif
+
+#ifdef SKIP_ASM
+// The unit's initialised data (retail's values; scripts/check_data.py compares them).
+void (*exitfunctions[32])(void) = { 0 };
+#endif

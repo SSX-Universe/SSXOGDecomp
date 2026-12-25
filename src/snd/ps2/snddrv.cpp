@@ -628,3 +628,11 @@ extern "C" void func_0022D758(int* addr, int* size)
     }
 }
 #endif
+
+#ifdef SKIP_ASM
+// The unit's initialised data (retail's values; scripts/check_data.py compares them).
+// The size of each reverb mode's work area.
+int D_002A1AE0[10] = { 0x10, 0x226C0, 0x21F40, 0x24840, 0x26FE0, 0x2ADE0, 0x2F6C0, 0x38040, 0x38040, 0x23C00 };
+
+SNDPLATSTATE D_0029AD00 = { 0 };
+#endif

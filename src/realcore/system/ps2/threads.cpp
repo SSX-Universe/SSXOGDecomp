@@ -367,3 +367,12 @@ extern "C" int func_0023EED8(void)
     return 0;
 }
 #endif
+
+#ifdef SKIP_ASM
+// The unit's initialised data (retail's values; scripts/check_data.py compares them).
+tSleeper gSleepers[256] = { 0 };
+
+int threadmutex = 0;
+
+void* gEndedThreadStack = 0;
+#endif

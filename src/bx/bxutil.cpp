@@ -156,3 +156,10 @@ char D_002985D0[] = "\n=========================================================
 char D_00298638[] = "%-48s %08lx %11ld %11ld %04x %04x %3s";
 const char* D_00298660[] = { "BAD", "ok", "-" };
 #endif
+
+#ifdef SKIP_ASM
+// The unit's initialised data (retail's values; scripts/check_data.py compares them).
+MEMCLASS* D_002A33C8[16] = { 0 };
+
+int D_002C5AC0 = 0;
+#endif

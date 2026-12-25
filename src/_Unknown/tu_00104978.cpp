@@ -82,6 +82,4 @@ extern "C" void func_00104978(cBoarder* rider)
 INCLUDE_ASM("_Unknown/tu_00104978", _GLOBAL_$I$func_00104978);
 
 #ifdef SKIP_ASM
-// The unit's initialised data (retail's values; scripts/check_data.py compares them).
-tCullWorld* D_0029A7B0[1] = { 0 };
 #endif

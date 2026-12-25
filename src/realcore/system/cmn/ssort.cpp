@@ -39,3 +39,10 @@ void SORT_shell(int count, int* keys, int* order)
     } while (h > 1);
 }
 #endif
+
+#ifdef SKIP_ASM
+// The unit's initialised data (retail's values; scripts/check_data.py compares them).
+int D_002A3608[14] = {
+    1, 4, 0xD, 0x28, 0x79, 0x16C, 0x445, 0xCD0, 0x2671, 0x7354, 0x159FD, 0x40DF8, 0xC29E9, 0x7FFFFFFF,
+};
+#endif

@@ -7,7 +7,7 @@ Every named object in .data, .rodata, .sdata, .bss or .sbss of a compiled C++ ob
 retail's initialised data is compared, over the whole size the C++ gives it (file offset = address - 0xFF000). A word
 with a relocation is compared by what it points at: the address of the symbol it names, or, for a string or another
 unnamed literal of the same object, the text at the retail pointer. Prints each difference; --list also prints each
-definition that agrees. Exit status 1 when anything differs. Vtables and type info are left out.
+definition that agrees. Two definitions that overlap count as a difference. Exit status 1 when anything differs. Vtables and type info are left out.
 
 A `partial` line is not a difference: the definition agrees but is shorter than splat's label, and the rest of the
 label is not zero (another variable that has no label of its own, or a type that is too small).
@@ -177,7 +177,12 @@ def main():
     labels = {r["addr"]: r["size"] for r in data_report.read_labels()[0]}
     bad = 0
     seen = {}
+    end, last = 0, ""
     for name, addr, size, unit, diffs in sorted(rows, key=lambda r: r[1]):
+        if addr < end:
+            diffs = diffs + [f"overlaps {last}, which ends at 0x{end:08X}"]
+        if addr + size > end:
+            end, last = addr + size, name
         if name in seen:
             diffs = diffs + [f"also defined in {seen[name]}"]
         seen[name] = unit

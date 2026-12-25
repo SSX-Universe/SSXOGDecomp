@@ -135,3 +135,10 @@ extern "C" int SNDSYS_setopts(SNDSYSOPTS* options)
     return setopts(options);
 }
 #endif
+
+#ifdef SKIP_ASM
+// The unit's initialised data (retail's values; scripts/check_data.py compares them).
+int D_0029A7B4[1] = { 0 };
+
+char* D_002A1B08[1] = { "SNDAUTHOR: Dave Mercier, Tuesday 02:38PM Jun 27, 2000, V6.1" };
+#endif

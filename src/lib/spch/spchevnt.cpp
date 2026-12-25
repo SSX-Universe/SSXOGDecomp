@@ -633,3 +633,12 @@ extern "C" void func_002412A0(int setting)
     D_002C5B44 = setting;
 }
 #endif
+
+#ifdef SKIP_ASM
+// The unit's initialised data (retail's values; scripts/check_data.py compares them).
+EventDat gEventDats[4] = { 0 };
+
+VoxEvents gVoxEvents = { 0 };
+
+VoxInGame gVoxInGame[4] = { 0 };
+#endif
