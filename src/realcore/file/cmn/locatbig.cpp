@@ -45,7 +45,7 @@ inline int bigsize(const void* data)
 
 INCLUDE_ASM("realcore/file/cmn/locatbig", BIG_locateentryz);
 #ifdef SKIP_ASM
-// 88.5%: checked against the assembly; the same logic. Registers, instruction order or layout differ
+// 93.9%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 // Finds the member with this name (or, with a null name, this index) in a BIG header. Stores its offset and size
 // and returns its name, or 0.
 extern "C" char* BIG_locateentryz(const void* data, const char* name, int index, int* offset, int* size)

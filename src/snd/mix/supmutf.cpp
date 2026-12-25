@@ -14,7 +14,6 @@ typedef int (*CONVERTFN)(SFILTERNODE* node, int frames, float* src, short* out, 
 
 INCLUDE_ASM("snd/mix/supmutf", SFILTER_unpackmtfinit);
 #ifdef SKIP_ASM
-
 extern "C" void SFILTER_unpackmtfinit(SFILTERNODE* node, UNPACKINITPARAMS* params)
 {
     UNPACKMUTSTATE* state = reinterpret_cast<UNPACKMUTSTATE*>(node);

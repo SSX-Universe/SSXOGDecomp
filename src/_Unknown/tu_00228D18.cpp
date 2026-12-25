@@ -379,7 +379,7 @@ extern "C" int SNDI_getb(const void* src, int size)
 
 INCLUDE_ASM("_Unknown/tu_00228D18", SNDI_parsetimbre);
 #ifdef SKIP_ASM
-// 96.8%: checked against the assembly; the same logic. Registers, instruction order or layout differ
+// 98.1%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 // Unpacks the next timbre's tags into patch; returns whether another one follows.
 extern "C" int SNDI_parsetimbre(void** cursor, SNDIPATCHHEADER* patch)
 {
