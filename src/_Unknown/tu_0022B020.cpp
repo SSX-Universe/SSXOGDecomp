@@ -363,7 +363,6 @@ extern "C" void iSNDserve(void)
 
 INCLUDE_ASM("_Unknown/tu_0022B020", SNDPLATFORM_stop);
 #ifdef SKIP_ASM
-// 98.4%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 extern "C" int SNDPLATFORM_stop(int key)
 {
     SNDPLATVOICE* plat = &SndDrvPs2.voice[key];
@@ -419,9 +418,6 @@ extern "C" int SNDPLATFORM_setpitch(int key)
 
 INCLUDE_ASM("_Unknown/tu_0022B020", SNDPLATFORM_setfxlevel);
 #ifdef SKIP_ASM
-// 96.9%: checked against the assembly; the same logic. Registers, instruction order or layout differ
-// The sound library was assembled with -G0 (1/127 built with lui/ori): with `as -G0` this is a match. A
-// configure.py setting, not a source change.
 // Puts a voice into the effect or takes it out, and for a software voice sets how much goes in.
 extern "C" int SNDPLATFORM_setfxlevel(int key)
 {

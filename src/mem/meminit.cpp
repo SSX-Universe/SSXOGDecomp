@@ -44,7 +44,6 @@ extern "C" int MEM_initall(void)
 
 INCLUDE_ASM("mem/meminit", MEM_initadr);
 #ifdef SKIP_ASM
-// 99.8%: checked against the assembly; the same logic. Registers and instruction order differ
 // Sets up the main memory class in the caller's memory.
 extern "C" int MEM_initadr(void* memory, int size)
 {

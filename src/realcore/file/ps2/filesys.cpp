@@ -401,7 +401,6 @@ extern "C" void FILESYS_getcurrentpath(char* dest)
 
 INCLUDE_ASM("realcore/file/ps2/filesys", iFILESYS_ExecCommand);
 #ifdef SKIP_ASM
-// 99.5%: checked against the assembly; the same logic. Registers and instruction order differ
 // Queues command (if not null) by priority, then, unless an operation is running or the system is paused (waitlevel),
 // starts the first queued operation whose priority is within minpriority. Opens and existence checks look the file
 // up on the device and in the added big files as FILESYS_bypassqueuefileinfo does; reads and writes go to the

@@ -110,7 +110,6 @@ extern "C" int filesizeatom(int priority, const char** name)
 
 INCLUDE_ASM("realcore/file/cmn/nsync", loadfileatatom);
 #ifdef SKIP_ASM
-// 99.9%: checked against the assembly; matches by bytes (the score only differs in how the 5th argument register is named)
 // Reads a file into the caller's buffer; returns the bytes read.
 extern "C" int loadfileatatom(int priority, void** request)
 {
