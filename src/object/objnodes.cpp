@@ -556,7 +556,7 @@ INCLUDE_ASM("object/objnodes", func_001C0830__FP9c2DRenderRC8t3Vector);
 #ifdef SKIP_ASM
 void func_001C0830(c2DRender* renderer, const t3Vector& colour)
 {
-    renderer->func_00168A48(colour.Vector.X, colour.Vector.Y, colour.Vector.Z);
+    renderer->setColour(colour.Vector.X, colour.Vector.Y, colour.Vector.Z);
 }
 #endif
 

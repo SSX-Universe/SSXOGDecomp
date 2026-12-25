@@ -1245,7 +1245,7 @@ INCLUDE_ASM("bx/appman", func_00185D48__9c2DRenderRC4tRGB);
 #ifdef SKIP_ASM
 void c2DRender::func_00185D48(const tRGB& colour)
 {
-    func_00168A48(colour.R, colour.G, colour.B);
+    setColour(colour.R, colour.G, colour.B);
 }
 #endif
 

@@ -95,7 +95,7 @@ INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016AED0__14cFE3DMCOverlay);
 #ifdef SKIP_ASM
 int cFE3DMCOverlay::func_0016AED0()
 {
-    return Unknown178->func_001703B8(-1);
+    return Unknown178->getInput(-1);
 }
 #endif
 
@@ -245,43 +245,43 @@ extern "C" void func_0016B3D8(cFE3DMCOverlay* overlay, int flags, const unsigned
 {
     float y = -25.0f;
     if (b) {
-        overlay->Unknown178->func_0016EAE0(0x359);
-        overlay->Unknown178->func_0016E100(-1);
-        overlay->Unknown178->func_0016F538(-1, t4Vector(0.0f, -256.0f, 70.0f, 0.0f));
+        overlay->Unknown178->showObject(0x359);
+        overlay->Unknown178->resetObjectMatrix(-1);
+        overlay->Unknown178->moveObject(-1, t4Vector(0.0f, -256.0f, 70.0f, 0.0f));
         func_0016B110(overlay, b, 0.0f, y, 182.0f, 25.0f, 1, flags & 1, 0, 1.0f, 1.0f);
         y = -8.0f;
     } else {
-        overlay->Unknown178->func_0016EB08(0x359);
+        overlay->Unknown178->hideObject(0x359);
     }
     flags >>= 1;
     if (d) {
-        overlay->Unknown178->func_0016EAE0(0x358);
-        overlay->Unknown178->func_0016E100(-1);
-        overlay->Unknown178->func_0016F538(-1, t4Vector(0.0f, -255.0f, 70.0f, 0.0f));
+        overlay->Unknown178->showObject(0x358);
+        overlay->Unknown178->resetObjectMatrix(-1);
+        overlay->Unknown178->moveObject(-1, t4Vector(0.0f, -255.0f, 70.0f, 0.0f));
         func_0016B110(overlay, d, 0.0f, y, 182.0f, 25.0f, 1, flags & 1, 0, 1.0f, 1.0f);
         y += 17.0f;
     } else {
-        overlay->Unknown178->func_0016EB08(0x358);
+        overlay->Unknown178->hideObject(0x358);
     }
     flags >>= 1;
     if (c) {
-        overlay->Unknown178->func_0016EAE0(0x35B);
-        overlay->Unknown178->func_0016E100(-1);
-        overlay->Unknown178->func_0016F538(-1, t4Vector(0.0f, -257.0f, 70.0f, 0.0f));
+        overlay->Unknown178->showObject(0x35B);
+        overlay->Unknown178->resetObjectMatrix(-1);
+        overlay->Unknown178->moveObject(-1, t4Vector(0.0f, -257.0f, 70.0f, 0.0f));
         func_0016B110(overlay, reinterpret_cast<const unsigned short*>(c), 0.0f, y, 182.0f, 25.0f, 1, flags & 1, 0,
                       1.0f, 1.0f);
         y += 17.0f;
     } else {
-        overlay->Unknown178->func_0016EB08(0x35B);
+        overlay->Unknown178->hideObject(0x35B);
     }
     flags >>= 1;
     if (a) {
-        overlay->Unknown178->func_0016EAE0(0x35A);
-        overlay->Unknown178->func_0016E100(-1);
-        overlay->Unknown178->func_0016F538(-1, t4Vector(0.0f, -180.0f, 70.0f, 0.0f));
+        overlay->Unknown178->showObject(0x35A);
+        overlay->Unknown178->resetObjectMatrix(-1);
+        overlay->Unknown178->moveObject(-1, t4Vector(0.0f, -180.0f, 70.0f, 0.0f));
         func_0016B110(overlay, a, 0.0f, y, 182.0f, 25.0f, 1, flags & 1, 0, 1.0f, 1.0f);
     } else {
-        overlay->Unknown178->func_0016EB08(0x35A);
+        overlay->Unknown178->hideObject(0x35A);
     }
 }
 #endif
@@ -411,7 +411,7 @@ INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016BC90__14cFE3DMCOverlayPCUsT1T1i);
 #ifdef SKIP_ASM
 void cFE3DMCOverlay::func_0016BC90(const unsigned short* a, const unsigned short* b, const unsigned short* c, int d)
 {
-    Unknown178->func_0016C6F0(reinterpret_cast<cFont*>(&Unknown174->Unknown400), a, b, c, d);
+    Unknown178->openMessageBox(reinterpret_cast<cFont*>(&Unknown174->Unknown400), a, b, c, d);
 }
 #endif
 
@@ -419,7 +419,7 @@ INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016BCC0__14cFE3DMCOverlay);
 #ifdef SKIP_ASM
 void cFE3DMCOverlay::func_0016BCC0()
 {
-    Unknown178->func_0016CB78();
+    Unknown178->closeMessageBox();
 }
 #endif
 

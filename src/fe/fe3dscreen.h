@@ -26,7 +26,7 @@ struct tARGB;
 struct tFE3DColour {
     float A, R, G, B;
     void func_00170B68(float r, float g, float b);
-    tFE3DColour& func_0016F858(const tFE3DColour& from, const tFE3DColour& to, float t);
+    tFE3DColour& blend(const tFE3DColour& from, const tFE3DColour& to, float t);
     void set(float a, float r, float g, float b) // descriptive name
     {
         A = a;
@@ -66,20 +66,20 @@ public:
     void func_001697C0();
     void func_001697C8();
     int func_00169738();
-    void func_00169C98();
-    void func_00169CA8();
-    int func_00169CF8();
-    int func_00169D10();
-    int func_00169B50(int id);
-    void func_00169840(struct tInstanceRecord* inst, int value);
-    int* func_00169D98();
-    void func_00169BE8();
-    void func_00169E00(int id, int list);
-    void func_00169EF8();
-    void func_00169F70();
-    void func_00169CB8();
-    void func_00169CD8();
-    int func_00169D28(int id);
+    void toHead();
+    void toTail();
+    int isAtTail();
+    int isAtHead();
+    int add(int id);
+    void addNode(struct tInstanceRecord* inst, int value);
+    int* findSelected();
+    void remAll();
+    void setCursor(int id, int list);
+    void updateAnims();
+    void poseAll();
+    void toNext();
+    void toPrev();
+    int find(int id);
 //@methods cFE3DList
 };
 
@@ -185,19 +185,19 @@ public:
     /* 0x000 */ tCallback UnknownCallback0;
     /* 0x008 */ tCallback UnknownCallback8;
     /* 0x010 */ tCallback UnknownCallback10;
-    /* 0x018 */ int Unknown18;
+    /* 0x018 */ int Focused; // descriptive name
     /* 0x01C */ char Unknown1C[0x4];
     /* 0x020 */ t4Vector Unknown20; // position
     /* 0x030 */ t4Vector Unknown30; // rotation
     /* 0x040 */ int Unknown40;
     /* 0x044 */ int Unknown44; // nonzero while it is to be drawn
-    /* 0x048 */ int Unknown48;
+    /* 0x048 */ int Id; // descriptive name
     /* 0x04C */ t4Matrix* Unknown4C; // the matrix it starts from
     /* 0x050 */ tDrawMatrix Unknown50;  // its matrix
     /* 0x090 */ float Unknown90; // added to the posed matrix's place
     /* 0x094 */ float Unknown94;
-    /* 0x098 */ int Unknown98; // flags
-    /* 0x09C */ float Unknown9C;
+    /* 0x098 */ int Flags; // flags (descriptive name)
+    /* 0x09C */ float Alpha; // descriptive name
     /* 0x0A0 */ tFE3DColour UnknownA0; // times 128; used when UnknownB0 is set
     /* 0x0B0 */ int UnknownB0;
     /* 0x0B4 */ float UnknownB4; // the time it was last added to a list
@@ -226,13 +226,13 @@ public:
     /* 0x114 */ class cFE3DList* Unknown114; // the list it was added to
     /* 0x118 */ cFE3DObjectUnknown118 Unknown118;
     /* 0x138 */ char Unknown138[0x4];
-    /* 0x13C */ int Unknown13C; // flags
-    /* 0x140 */ int Unknown140; // flags
-    /* 0x144 */ float Unknown144;
+    /* 0x13C */ int SelectFlags; // flags (descriptive name)
+    /* 0x140 */ int PlayFlags; // flags (descriptive name)
+    /* 0x144 */ float AnimTime; // descriptive name
     /* 0x148 */ char Unknown148[0x4];
-    /* 0x14C */ float Unknown14C;
-    /* 0x150 */ float Unknown150;
-    /* 0x154 */ int Unknown154;
+    /* 0x14C */ float AnimStart; // descriptive name
+    /* 0x150 */ float AnimEnd; // descriptive name
+    /* 0x154 */ int NumQueued; // descriptive name
     /* 0x158 */ struct tEntry { int Unknown0; int Unknown4; int Unknown8; } Unknown154Entries[20];
     /* 0x248 */ int Unknown248;
     /* 0x24C */ int Unknown24C;
@@ -244,32 +244,32 @@ public:
     cFE3DObject();
     virtual ~cFE3DObject();
     virtual void func_0016AC58();
-    virtual void func_0016AAB0();
-    virtual void func_0016AAA8();
-    virtual int func_0016AAA0(int buttons);
-    virtual int func_0016AA60(int buttons);
+    virtual void onGainFocus();
+    virtual void onLoseFocus();
+    virtual int onInput(int buttons);
+    virtual int input(int buttons);
     virtual void func_0016A990();
     virtual void func_00168BD8();
     virtual void func_00168E78();
     virtual void func_0016A968();
-    void func_0016A5C0(float value);
-    float func_0016A5C8();
-    float func_0016A5D0();
-    float func_0016A5D8();
-    int func_0016A5E0();
-    void func_0016A5F0();
-    void func_0016A600();
-    void func_0016A610();
-    void func_0016A620();
+    void setAnimTime(float value);
+    float getAnimEnd();
+    float getAnimStart();
+    float getAnimTime();
+    int isAnimating();
+    void loopBackward();
+    void loopForward();
+    void playBackward();
+    void playForward();
     void func_0016A630();
-    void func_0016A640();
-    int func_0016A650();
-    int func_0016A660();
-    int func_0016A670();
-    int func_0016A680();
-    int func_0016A690();
+    void stopAnim();
+    int isPingPong();
+    int isLoopingBackward();
+    int isLoopingForward();
+    int isPlayingBackward();
+    int isPlayingForward();
     int func_0016A6A0();
-    int func_0016A6B0();
+    int isAnimStopped();
     int func_0016A6C0();
     int func_0016A6C8();
     int func_0016A6D0();
@@ -278,24 +278,24 @@ public:
     int func_0016A6E8();
     int func_0016A6F0();
     int func_0016A6F8();
-    int func_0016A700();
-    void func_0016A710();
-    void func_0016A728();
-    void func_0016A738();
-    void func_0016A7A8(float value);
+    int isSelected();
+    void deselect();
+    void select();
+    void clearColour();
+    void setAlpha(float value);
     int func_0016A7B0();
-    int func_0016A7E8();
-    int func_0016A820();
+    int isDimmed();
+    int isShown();
     void func_0016A7C0();
-    void func_0016A7F8();
-    void func_0016A830();
+    void undim();
+    void hide();
     void func_0016A7D8();
-    void func_0016A810();
-    void func_0016A848();
-    int func_0016A858();
-    void func_0016A860();
+    void dim();
+    void show();
+    int getFlags();
+    void clearFlags();
     void func_0016A8E8(int value, int value2, float time);
-    void func_0016A8F8(float scale);
+    void setScale(float scale);
     void func_0016A948();
     void func_0016A958();
     int func_0016A960();
@@ -306,34 +306,34 @@ public:
     void func_0016A9A8(const t4vect& value);
     void func_0016A9B8(t4vect& value);
     void func_0016A9C8(t4vect& value);
-    int func_0016AB78();
-    void func_0016AB80();
+    int hasFocus();
+    void clearFocus();
     void func_0016AB88(int a, int b);
-    void func_0016ABD0(int a, int b);
-    void func_0016AC18(int a, int b);
+    void setLoseFocusCallback(int a, int b);
+    void setGainFocusCallback(int a, int b);
     void func_0016A4F8(int layer);
-    void func_001694D0();
+    void clearAnimQueue();
     void func_0016A9D8(t4vect& out);
     void func_0016AA08(t4vect& out);
     void func_0016A908(int a, int b, int c, int d, int e, int f, int g, int h, int i, int j);
-    int func_00168F18(int id);
-    int func_00169740(int id);
+    int findInstance(int id);
+    int addSwapInstance(int id);
     void func_0016A288();
     void func_0016A470();
-    void func_0016AAB8();
-    void func_0016AB18();
-    void func_001690F8(float value);
-    void func_0016A740(const tFE3DColour& colour);
-    int func_00168E88(int id, int value);
-    void func_00168F68(float a, float b, float c);
+    void loseFocus();
+    void gainFocus();
+    void advanceAnim(float value);
+    void setColour(const tFE3DColour& colour);
+    int addInstance(int id, int value);
+    void playRange(float a, float b, float c);
     void func_001695F0(int value);
-    t3Vector func_0016A868();
+    t3Vector getPosition();
     int func_00169718();
-    void func_00169790();
+    void nextSwapInstance();
     void func_0016AB98();
-    void func_0016ABE0();
-    void func_0016AC28();
-    int func_00169348(int id, int frames, int type);
+    void callLoseFocusCallback();
+    void callGainFocusCallback();
+    int queueAnim(int id, int frames, int type);
 //@methods cFE3DObject
 };
 
@@ -347,22 +347,22 @@ public:
     cFE3DModelView();
     virtual ~cFE3DModelView();
     virtual void func_0016AC58();
-    virtual int func_0016AA60(int buttons);
+    virtual int input(int buttons);
     virtual void func_0016A990();
     virtual void func_00168BD8();
     virtual void func_00168E78();
     virtual void func_0016A578(); // slot 11, not in the base
-    void func_0016A270();
+    void remAllEntries();
     void func_0016A288();
     void func_0016A420(); // the slot of func_00168BD8
     void func_0016A470(); // the slot of func_0016A990
-    void func_0016A1F0(int value);
-    int func_0016A580();
-    int func_0016A588(int index);
-    void func_0016A238(int value);
-    cFE3DObject* func_0016A2E8();
-    int func_0016A328();
-    int func_0016A368(int buttons);
+    void addEntry(int value);
+    int getNumEntries();
+    int getEntry(int index);
+    void remEntry(int value);
+    cFE3DObject* getFocusedEntry();
+    int getFocusedIndex();
+    int inputEntries(int buttons);
 //@methods cFE3DModelView
 };
 
@@ -529,11 +529,11 @@ public:
     virtual void func_0016FEB8(int id, int list);
     void func_0016FD88();
     void func_0016DD50();
-    int func_0016DDF0();
-    class cFE3DObject* func_0016DE00(int index);
-    int func_001703B8(int index);
-    void func_00170900();
-    void func_00170908(int frames);
+    int getCurrentObject();
+    class cFE3DObject* getCursorObject(int index);
+    int getInput(int index);
+    void resetIdleFrames();
+    void addIdleFrames(int frames);
     void func_00170918(int a, int b);
     void func_00170970();
     void func_00170980();
@@ -541,85 +541,85 @@ public:
     void func_00170A88();
     float func_00170AA8();
     void func_00170AC0(int value);
-    void func_00170030(int a, int b);
-    void func_00170590(int buttons, int player, int c);
-    void func_0016DEA0(int frames);
+    void addScreenObjects(int a, int b);
+    void navigate(int buttons, int player, int c);
+    void checkIdleTimeout(int frames);
     void func_00165A10(float now);
     int func_0016C598(int value);
-    void func_0016C6F0(struct cFont* font, const unsigned short* a, const unsigned short* b, const unsigned short* c, int d);
-    void func_0016CB78();
-    cFE3DObject* func_0016DD88(int id);
-    void func_0016CC80();
-    int func_0016DD60(int id);
-    int func_0016DDD0(int id);
-    void func_0016E990(int id, int value);
+    void openMessageBox(struct cFont* font, const unsigned short* a, const unsigned short* b, const unsigned short* c, int d);
+    void closeMessageBox();
+    cFE3DObject* findObject(int id);
+    void hideNotice();
+    int hasObject(int id);
+    int findObjectNode(int id);
+    void addHiddenObject(int id, int value);
     void func_0016EA88(int id);
     void func_0016EAB8(int id);
-    void func_0016EAE0(int id);
-    void func_0016EB08(int id);
-    void func_0016EB88(int id);
-    void func_0016EBB8(int id);
-    int func_0016EB38(int id);
-    int func_0016F2A8(int index, int list);
-    int* func_0016F1C8(int index, int list);
-    int func_0016F348(int index);
-    void func_0016F770(int id, float value);
-    void func_0016F830(int id);
-    void func_001707A8(int screen, int value);
+    void showObject(int id);
+    void hideObject(int id);
+    void undimObject(int id);
+    void dimObject(int id);
+    int isObjectShown(int id);
+    int getEntry(int index, int list);
+    int* getEntryGroup(int index, int list);
+    int getCursorId(int index);
+    void setObjectAlpha(int id, float value);
+    void clearObjectColour(int id);
+    void changeScreen(int screen, int value);
     void func_00170990();
     void func_00170A10();
     void func_00170A48();
-    void func_0016E858(int id, int value);
-    void func_0016ECA0(int* list, int a, int b);
-    void func_00170480(int character);
+    void addObject(int id, int value);
+    void setEntries(int* list, int a, int b);
+    void sayEntry(int character);
     int func_0016FF18(int number, int bits);
-    int func_00170138(int bits);
-    void func_0016CDA0(int list);
-    void func_0016CE58(int list);
+    int countBits(int bits);
+    void hideEntries(int list);
+    void showEntries(int list);
     void func_0016CCC0();
     void func_0016CD30();
-    void func_0016CC30(int a, int value);
+    void showNotice(int a, int value);
     void func_0016E9C0(int id, int a, int b, int c, int d, int e, int f, int g, int h, int i, int j);
-    void func_0016FF58();
+    void addCommonObjects();
     void func_0016FE18(int id, int list);
-    void func_0016E340(int id, float scale);
-    void func_0016E1D0(int id, float a, float b, float c);
-    void func_0016E420(int id, float angle, const t4vect& axis);
+    void scaleObject(int id, float scale);
+    void translateObject(int id, float a, float b, float c);
+    void rotateObject(int id, float angle, const t4vect& axis);
     void func_0016F368(int id, float angle);
     void func_0016F448(int id, float from, float to);
-    void func_0016F538(int id, const t4Vector& delta);
+    void moveObject(int id, const t4Vector& delta);
     void func_0016F5D8(int id, const t4Vector& delta);
-    void func_0016F668(int id, const float* offset, int in);
-    void func_0016F7A0(int id, const tFE3DColour& colour);
-    void func_0016CF10(int index, int value);
-    void func_0016E5B0(int id, int value);
-    void func_0016DF00(int id, int* x, int* y);
-    void func_0016DF48(int id, int* x, int* y, int* z);
-    void func_0016DFA8(int id, t4vect& out);
-    void func_0016DFF8(int id, int x, int y);
-    void func_0016E048(int id, int x, int y, int z);
+    void slideObject(int id, const float* offset, int in);
+    void setObjectColour(int id, const tFE3DColour& colour);
+    void addViewObject(int index, int value);
+    void renderObject(int id, int value);
+    void getObjectPosition2D(int id, int* x, int* y);
+    void getObjectPosition(int id, int* x, int* y, int* z);
+    void getObjectTranslation(int id, t4vect& out);
+    void setObjectPosition2D(int id, int x, int y);
+    void setObjectPosition(int id, int x, int y, int z);
     void func_0016E0B8(int id, const t4vect& v);
-    void func_0016E2F8(int id, const t4vect& v);
-    void func_0016E100(int id);
-    void func_0016E168(int id);
+    void setObjectTranslation(int id, const t4vect& v);
+    void resetObjectMatrix(int id);
+    void setObjectIdentity(int id);
     void func_00170928();
-    void func_0016EBE0(int* ids);
-    void func_0016EC40(int* ids);
-    int func_0016F0F8(int list);
-    int* func_0016F230(int id, int list);
-    unsigned short* func_001707C8(int id);
-    void func_0016E7E0(float* x, float* y, float angle);
-    void func_0016FD90(int id, int list);
-    void func_0016F018(int value, int list);
-    void func_0016EEC0(int value, int list);
-    int func_00170168(int buttons, int held);
-    void func_0016E8B0(int id, int value);
-    void func_0016E920(int id, int value);
-    int func_0016F160();
-    void func_0016D5D0(const int* list, int x, int y, int width, int height, int dim, float scale, float lineHeight);
-    void func_0016D9A8();
-    void func_0016E5E0(int id, const t4Vector& position);
-    void func_001701F0(int player);
+    void showObjects(int* ids);
+    void hideObjects(int* ids);
+    int getLastEntry(int list);
+    int* getEntryObjects(int id, int list);
+    unsigned short* getUnquotedText(int id);
+    void rotatePoint(float* x, float* y, float angle);
+    void changeCursor(int id, int list);
+    void unhighlightEntry(int value, int list);
+    void highlightEntry(int value, int list);
+    int filterButtons(int buttons, int held);
+    void addPlayingObject(int id, int value);
+    void addLoopingObject(int id, int value);
+    int getSpeechList();
+    void drawHelpColumn(const int* list, int x, int y, int width, int height, int dim, float scale, float lineHeight);
+    void drawHelp();
+    void renderInstanceAt(int id, const t4Vector& position);
+    void readInput(int player);
 };
 
 // A menu item (vtable 0x2B1028, 6 slots, vtable pointer at 0x24, size 0x28; constructor 0x177810). The

@@ -86,7 +86,7 @@ t3Vector func_00166510(const tDrawMatrix* matrix);
 float hermite(float from, float to, float fromSlope, float toSlope, float amount);
 extern "C" void func_00131838(cUnknown295E90* graphics);
 extern "C" void PopViewport(cUnknown295E90* manager);
-extern "C" void func_00169E50(cFE3DList* list, tLightMats* lights);
+extern "C" void renderObjectList(cFE3DList* list, tLightMats* lights);
 extern "C" void clipGroups(cCourseData* table, const t4Vector* position, float distance);
 void setLightMats(tLightMats* lights, const t4Vector* ambient, const t4Vector* direction0, const t4Vector* colour0,
                    const t4Vector* direction1, const t4Vector* colour1, const t4Vector* direction2,
@@ -367,9 +367,9 @@ int cUnknown165B58::func_00165F18()
                 func_001681A8();
                 first = 0;
                 if (Unknown4EC != 1) {
-                    Unknown488->func_001701F0(-1);
-                    Unknown488->func_001701F0(0);
-                    Unknown488->func_001701F0(1);
+                    Unknown488->readInput(-1);
+                    Unknown488->readInput(0);
+                    Unknown488->readInput(1);
                     int result = Unknown488->func_0016DC60();
                     if (result == 4) {
                         module->func_00168320();
@@ -594,13 +594,13 @@ extern "C" void func_001665D0(tFE3DModule* module)
     D_00295E90.SetDrawLayer(8);
     D_00295E90.func_0011ED38(1);
     D_00295E90.SetPixelTest(2, 0, 0.08f);
-    func_00169E50(reinterpret_cast<cFE3DList*>(bytes + 0x4C8), &lights);
+    renderObjectList(reinterpret_cast<cFE3DList*>(bytes + 0x4C8), &lights);
     module->UnknownScreen488->func_0016CF38();
     D_00295E90.func_0011ED38(1);
     D_00295E90.SetPixelTest(2, 0, 0.08f);
     D_00295E90.SetDrawLayer(0xC);
     module->UnknownScreen488->func_0016CF98(reinterpret_cast<int>(bytes + 0x434));
-    module->UnknownScreen488->func_0016D9A8();
+    module->UnknownScreen488->drawHelp();
     ASSERT(D_00295E90.View < 3);
     D_00295E90.Views[D_00295E90.View + 1] = D_00295E90.Views[D_00295E90.View];
     D_00295E90.View++;
@@ -734,7 +734,7 @@ void tFE3DModule::func_001678E0()
     func_00168430();
     if (Unknown490 >= 0) {
         int player = Unknown46C;
-        UnknownScreen488->func_0016FD90(UnknownScreen488->func_0016F2A8(Unknown490, player), player);
+        UnknownScreen488->changeCursor(UnknownScreen488->getEntry(Unknown490, player), player);
         Unknown490 = -1;
     }
 }
@@ -774,7 +774,7 @@ INCLUDE_ASM("_Unknown/tu_00165A10", func_00167B88__11tFE3DModule);
 // 99%: the same code; check_func pairs the callee differently.
 void tFE3DModule::func_00167B88()
 {
-    Unknown498.func_00169B50(0);
+    Unknown498.add(0);
     t3Vector v = func_00166448(&reinterpret_cast<cFE3DObject*>(*Unknown498.Current)->Unknown50);
     Unknown388 = v.Vector.X;
     Unknown384 = v.Vector.Y;
@@ -838,7 +838,7 @@ extern "C" void func_00167BE0(tFE3DModule* module)
         reinterpret_cast<tUnknown1E8970*>(loader)->func_001E8970(reinterpret_cast<char*>(module->Unknown364[n]), 0);
         func_001689B8(loader, 2);
     }
-    reinterpret_cast<cFE3DList*>(bytes + 0x4C8)->func_00169BE8();
+    reinterpret_cast<cFE3DList*>(bytes + 0x4C8)->remAll();
     t4Vector position(0.0f, 0.0f, 0.0f, 1.0f);
     listGroupsNear(&gCourseData, &position, 0x14);
     int used = MEM_totalunused();
@@ -852,8 +852,8 @@ INCLUDE_ASM("_Unknown/tu_00165A10", func_00167EF8__11tFE3DModule);
 void tFE3DModule::func_00167EF8()
 {
     freeCourse(&gCourseData);
-    Unknown4C8.func_00169BE8();
-    Unknown498.func_00169BE8();
+    Unknown4C8.remAll();
+    Unknown498.remAll();
     D_00295E90.func_00168730();
     if (UnknownScreen488) {
         UnknownScreen488->func_00170AA0();
@@ -869,9 +869,9 @@ INCLUDE_ASM("_Unknown/tu_00165A10", func_00167F88__11tFE3DModule);
 void tFE3DModule::func_00167F88()
 {
     if (!Unknown498.Unknown8) {
-        Unknown498.func_00169EF8();
-        Unknown498.func_00169F70();
-        Unknown498.func_00169C98();
+        Unknown498.updateAnims();
+        Unknown498.poseAll();
+        Unknown498.toHead();
     }
 }
 #endif
@@ -881,8 +881,8 @@ INCLUDE_ASM("_Unknown/tu_00165A10", func_00167FD8__11tFE3DModule);
 void tFE3DModule::func_00167FD8()
 {
     if (!Unknown4C8.Unknown8) {
-        Unknown4C8.func_00169EF8();
-        Unknown4C8.func_00169F70();
+        Unknown4C8.updateAnims();
+        Unknown4C8.poseAll();
     }
 }
 #endif
@@ -1155,7 +1155,7 @@ void tFE3DModule::func_00168600()
     if (D_002C48AC < 10) {
         cFE3DScreen* screen = UnknownScreen488;
         int player = Unknown46C;
-        int selected = screen->func_0016F2D8(screen->func_0016F348(player), player);
+        int selected = screen->func_0016F2D8(screen->getCursorId(player), player);
         gFE3DHistory[D_002C48AC].Selected = selected;
         gFE3DHistory[D_002C48AC].Screen = UnknownScreen488->UnknownB38;
         gFE3DHistory[D_002C48AC].Player = player;
@@ -1178,7 +1178,7 @@ INCLUDE_ASM("_Unknown/tu_00165A10", setColour__9c2DRenderRC4tRGB);
 #ifdef SKIP_ASM
 void c2DRender::setColour(const tRGB& colour)
 {
-    func_00168A48(colour.R, colour.G, colour.B);
+    setColour(colour.R, colour.G, colour.B);
 }
 #endif
 

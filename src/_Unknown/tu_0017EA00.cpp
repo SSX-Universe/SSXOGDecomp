@@ -99,19 +99,19 @@ INCLUDE_ASM("_Unknown/tu_0017EA00", func_00170A90__15cFE3DLoadScreen);
 // whose callee ignores it
 void cFE3DLoadScreen::func_00170A90()
 {
-    func_0016FF58();
+    addCommonObjects();
     for (int i = 0; i < 2; i++) {
-        func_0016EB08((i << 24) | 0x1B0);
-        func_0016EB08((i << 24) | 0x364);
-        func_0016EB08((i << 24) | 0x1B1);
-        func_0016EB08((i << 24) | 0x365);
+        hideObject((i << 24) | 0x1B0);
+        hideObject((i << 24) | 0x364);
+        hideObject((i << 24) | 0x1B1);
+        hideObject((i << 24) | 0x365);
     }
-    func_0016EB08(0x35A);
-    func_0016EB08(0x35B);
-    func_0016EB08(0x358);
-    func_0016EB08(0x359);
-    func_0016ECA0(D_00284118, 0, -1);
-    func_0016EB08(0x16C);
+    hideObject(0x35A);
+    hideObject(0x35B);
+    hideObject(0x358);
+    hideObject(0x359);
+    setEntries(D_00284118, 0, -1);
+    hideObject(0x16C);
 }
 #endif
 
@@ -217,8 +217,8 @@ INCLUDE_ASM("_Unknown/tu_0017EA00", func_0017EE28);
 extern "C" void func_0017EE28(cFE3DScreen* screen, int from, int to)
 {
     char* objects[2];
-    objects[0] = reinterpret_cast<char*>(screen->func_0016DD88(from));
-    objects[1] = reinterpret_cast<char*>(screen->func_0016DD88(to));
+    objects[0] = reinterpret_cast<char*>(screen->findObject(from));
+    objects[1] = reinterpret_cast<char*>(screen->findObject(to));
     char* materials[2];
     for (int i = 0; i < 2; i++) {
         int index = *reinterpret_cast<int*>(*reinterpret_cast<char**>(objects[i] + 0x4C) + 0xCC);
@@ -277,9 +277,9 @@ void cFE3DCharFlipbookScreen::func_0017F0F0()
     for (int i = 0; i < 10; i++) {
         int trick = UnknownBAC + i;
         if (UnknownC80->UnknownC[trick >= 31] & (1 << (trick >= 31 ? trick - 30 : trick))) {
-            func_0016EAE0(D_00284DF0[i]);
+            showObject(D_00284DF0[i]);
         } else {
-            func_0016EB08(D_00284DF0[i]);
+            hideObject(D_00284DF0[i]);
         }
     }
 }
@@ -287,26 +287,26 @@ void cFE3DCharFlipbookScreen::func_0017F0F0()
 
 INCLUDE_ASM("_Unknown/tu_0017EA00", func_00170A90__23cFE3DCharFlipbookScreen);
 #ifdef SKIP_ASM
-// 93.5%: checked against the assembly; register choice and the loops over the pages (retail also passes 1 to func_0016FF58, which ignores it)
+// 93.5%: checked against the assembly; register choice and the loops over the pages (retail also passes 1 to addCommonObjects, which ignores it)
 // Sets the flipbook up: the ten tricks shown, the file of the pages' pictures being read, and every other object of
 // the screen put away.
 void cFE3DCharFlipbookScreen::func_00170A90()
 {
-    func_0016FF58();
-    func_0016E858(0x362, 0xE);
-    func_0016E858(0x363, 0xE);
-    func_0016ECA0(D_00284E98, UnknownB3C->Unknown46C, -1);
-    func_0016EB08(0x31A);
+    addCommonObjects();
+    addObject(0x362, 0xE);
+    addObject(0x363, 0xE);
+    setEntries(D_00284E98, UnknownB3C->Unknown46C, -1);
+    hideObject(0x31A);
     int rider = UnknownBA0;
     UnknownB2C = reinterpret_cast<int>(D_00284E78);
     UnknownB28 = 0;
-    func_0016E858(D_00284E38[rider], 8);
-    func_0016E858(0x326, 8);
+    addObject(D_00284E38[rider], 8);
+    addObject(0x326, 8);
     for (int i = 9; i >= 0; i--) {
-        func_0016E858(D_00284DC8[i], 9);
-        func_0016EB08(D_00284DC8[i]);
-        func_0016E858(D_00284DF0[i], 9);
-        func_0016EB08(D_00284DF0[i]);
+        addObject(D_00284DC8[i], 9);
+        hideObject(D_00284DC8[i]);
+        addObject(D_00284DF0[i], 9);
+        hideObject(D_00284DF0[i]);
     }
     UnknownC84 = 0;
     int* pages = reinterpret_cast<int*>(UnknownBB8);
@@ -314,7 +314,7 @@ void cFE3DCharFlipbookScreen::func_00170A90()
     UnknownC94 = 1;
     *reinterpret_cast<float*>(UnknownC98) = 0.0f;
     for (int j = 0; j < 10; j++) {
-        cFE3DObject* object = func_0016DD88(D_00284DC8[j]);
+        cFE3DObject* object = findObject(D_00284DC8[j]);
         int index = *reinterpret_cast<int*>(*reinterpret_cast<char**>(reinterpret_cast<char*>(object) + 0x4C) + 0xCC);
         char* data = reinterpret_cast<char*>(&gCourseData);
         char* entry = *reinterpret_cast<char**>(*reinterpret_cast<char**>(data + 0x18) + index * 8);
@@ -326,68 +326,68 @@ void cFE3DCharFlipbookScreen::func_00170A90()
         pages[k] = k % 10;
     }
     func_0017EF40();
-    func_0016E858(0x156, 9);
-    func_0016EB08(0x156);
-    func_0016E858(0x10C, 0xF);
-    func_0016E858(0x10B, 0xF);
-    func_0016E858(0x10A, 0xF);
-    func_0016E858(0x109, 0xF);
-    func_0016E858(0x137, 0xF);
-    func_0016E858(0x126, 0xF);
-    func_0016E858(0x138, 0xF);
-    func_0016E858(0x125, 0xF);
-    func_0016E858(0x13D, 0xF);
-    func_0016E858(0x128, 0xF);
-    func_0016E858(0x13C, 0xF);
-    func_0016E858(0x127, 0xF);
-    func_0016E858(0x112, 0xF);
-    func_0016E858(0x113, 0xF);
-    func_0016E858(0x114, 0xF);
-    func_0016E858(0x115, 0xF);
-    func_0016E858(0x101, 0xF);
-    func_0016E858(0x10D, 0xF);
-    func_0016E858(0x139, 0xF);
-    func_0016E858(0x13A, 0xF);
-    func_0016E858(0x13B, 0xF);
-    func_0016E858(0x12A, 0xF);
-    func_0016E858(0x129, 0xF);
-    func_0016E858(0x31E, 0xF);
-    func_0016E858(0x31F, 0xF);
-    func_0016E858(0x320, 0xF);
-    func_0016E858(0x321, 0xF);
-    func_0016E858(0x31B, 0xF);
-    func_0016E858(0x31C, 0xF);
-    func_0016E858(0x31D, 0xF);
-    func_0016E858(0x11E, 0xF);
-    func_0016E858(0x11F, 0xF);
-    func_0016E858(0x120, 0xF);
-    func_0016EB08(0x11F);
-    func_0016EB08(0x31C);
-    func_0016EB08(0x31B);
-    func_0016EB08(0x31D);
-    func_0016EB08(0x11E);
-    func_0016EB08(0x120);
-    func_0016EB08(0x31E);
-    func_0016EB08(0x320);
-    func_0016EB08(0x31F);
-    func_0016EB08(0x321);
-    func_0016EB08(0x13A);
-    func_0016EB08(0x139);
-    func_0016EB08(0x13B);
-    func_0016EB08(0x12A);
-    func_0016EB08(0x129);
-    func_0016EB08(0x10C);
-    func_0016EB08(0x10B);
-    func_0016EB08(0x109);
-    func_0016EB08(0x10A);
-    func_0016EB08(0x13D);
-    func_0016EB08(0x128);
-    func_0016EB08(0x137);
-    func_0016EB08(0x126);
-    func_0016EB08(0x13D);
-    func_0016EB08(0x128);
-    func_0016EB08(0x13C);
-    func_0016EB08(0x127);
+    addObject(0x156, 9);
+    hideObject(0x156);
+    addObject(0x10C, 0xF);
+    addObject(0x10B, 0xF);
+    addObject(0x10A, 0xF);
+    addObject(0x109, 0xF);
+    addObject(0x137, 0xF);
+    addObject(0x126, 0xF);
+    addObject(0x138, 0xF);
+    addObject(0x125, 0xF);
+    addObject(0x13D, 0xF);
+    addObject(0x128, 0xF);
+    addObject(0x13C, 0xF);
+    addObject(0x127, 0xF);
+    addObject(0x112, 0xF);
+    addObject(0x113, 0xF);
+    addObject(0x114, 0xF);
+    addObject(0x115, 0xF);
+    addObject(0x101, 0xF);
+    addObject(0x10D, 0xF);
+    addObject(0x139, 0xF);
+    addObject(0x13A, 0xF);
+    addObject(0x13B, 0xF);
+    addObject(0x12A, 0xF);
+    addObject(0x129, 0xF);
+    addObject(0x31E, 0xF);
+    addObject(0x31F, 0xF);
+    addObject(0x320, 0xF);
+    addObject(0x321, 0xF);
+    addObject(0x31B, 0xF);
+    addObject(0x31C, 0xF);
+    addObject(0x31D, 0xF);
+    addObject(0x11E, 0xF);
+    addObject(0x11F, 0xF);
+    addObject(0x120, 0xF);
+    hideObject(0x11F);
+    hideObject(0x31C);
+    hideObject(0x31B);
+    hideObject(0x31D);
+    hideObject(0x11E);
+    hideObject(0x120);
+    hideObject(0x31E);
+    hideObject(0x320);
+    hideObject(0x31F);
+    hideObject(0x321);
+    hideObject(0x13A);
+    hideObject(0x139);
+    hideObject(0x13B);
+    hideObject(0x12A);
+    hideObject(0x129);
+    hideObject(0x10C);
+    hideObject(0x10B);
+    hideObject(0x109);
+    hideObject(0x10A);
+    hideObject(0x13D);
+    hideObject(0x128);
+    hideObject(0x137);
+    hideObject(0x126);
+    hideObject(0x13D);
+    hideObject(0x128);
+    hideObject(0x13C);
+    hideObject(0x127);
 }
 #endif
 
@@ -399,26 +399,26 @@ void cFE3DCharFlipbookScreen::func_0017F748()
     case 0:
     case 5:
     case 10:
-        func_0016EAE0(0x11F);
-        func_0016EAE0(0x31C);
+        showObject(0x11F);
+        showObject(0x31C);
         break;
     case 15:
-        func_0016EAE0(0x11F);
-        func_0016EAE0(0x31B);
+        showObject(0x11F);
+        showObject(0x31B);
         break;
     case 20:
     case 25:
     case 30:
-        func_0016EAE0(0x11E);
-        func_0016EAE0(0x31B);
+        showObject(0x11E);
+        showObject(0x31B);
         break;
     case 35:
-        func_0016EAE0(0x11E);
-        func_0016EAE0(0x31D);
+        showObject(0x11E);
+        showObject(0x31D);
         break;
     case 40:
-        func_0016EAE0(0x120);
-        func_0016EAE0(0x31D);
+        showObject(0x120);
+        showObject(0x31D);
         break;
     }
 }
@@ -434,7 +434,7 @@ int cFE3DCharFlipbookScreen::func_001709F8(int arg)
     const int rows[4] = {798, 799, 800, 801};
     const int details[11] = {314, 313, 315, 298, 297, 795, 797, 286, 288, 796, 287};
     int moved = 0;
-    int buttons = func_001703B8(-1);
+    int buttons = getInput(-1);
     if (UnknownBB0) {
         buttons &= 0xFFE1FFF0;
     }
@@ -451,16 +451,16 @@ int cFE3DCharFlipbookScreen::func_001709F8(int arg)
         if (UnknownBB0) {
             gpBXAudio->func_00201138();
             func_0017EE28(this, D_00284DC8[UnknownBA4 - UnknownBAC], 0x156);
-            func_0016EAE0(0x156);
+            showObject(0x156);
             for (int i = 0; i < 10; i++) {
-                func_0016EB08(D_00284DC8[i]);
-                func_0016EB08(D_00284DF0[i]);
+                hideObject(D_00284DC8[i]);
+                hideObject(D_00284DF0[i]);
             }
             for (int j = 0; j < 4; j++) {
-                func_0016EB08(rows[j]);
+                hideObject(rows[j]);
             }
             for (int k = 0; k < 11; k++) {
-                func_0016EB08(details[k]);
+                hideObject(details[k]);
             }
             int trick = UnknownBA4;
             tFE3DTrickBits* bits = UnknownC80;
@@ -473,17 +473,17 @@ int cFE3DCharFlipbookScreen::func_001709F8(int arg)
                 bits->Unknown4[word] |= 1 << bit;
             }
         } else {
-            func_0016EB08(0x156);
+            hideObject(0x156);
             for (int i = 0; i < 10; i++) {
-                func_0016EAE0(D_00284DC8[i]);
+                showObject(D_00284DC8[i]);
             }
             func_0017F0F0();
             func_0017F748();
             if (UnknownBA4 >= 5) {
-                func_0016EAE0(0x31E);
+                showObject(0x31E);
             }
             if (UnknownBA4 < 0x2D) {
-                func_0016EAE0(0x320);
+                showObject(0x320);
             }
         }
     }
@@ -497,14 +497,14 @@ int cFE3DCharFlipbookScreen::func_001709F8(int arg)
             } else {
                 UnknownBA8++;
                 if (next < 0x2D) {
-                    func_0016EAE0(0x320);
+                    showObject(0x320);
                     if (UnknownBA4 < 0xA) {
-                        func_0016EAE0(0x31E);
+                        showObject(0x31E);
                     }
                 } else {
                     UnknownC8C = 0;
-                    func_0016EB08(0x320);
-                    func_0016EB08(0x321);
+                    hideObject(0x320);
+                    hideObject(0x321);
                 }
                 moved = 1;
             }
@@ -519,14 +519,14 @@ int cFE3DCharFlipbookScreen::func_001709F8(int arg)
             if (previous % 5 == 4 && UnknownBA8 > 0) {
                 UnknownBA8--;
                 if (previous >= 5) {
-                    func_0016EAE0(0x31E);
+                    showObject(0x31E);
                     if (UnknownBA4 < 0x28) {
-                        func_0016EAE0(0x320);
+                        showObject(0x320);
                     }
                 } else {
                     UnknownC88 = 0;
-                    func_0016EB08(0x31E);
-                    func_0016EB08(0x31F);
+                    hideObject(0x31E);
+                    hideObject(0x31F);
                 }
             }
             moved++;
@@ -546,15 +546,15 @@ int cFE3DCharFlipbookScreen::func_001709F8(int arg)
             moved++;
             if (UnknownBA4 >= 5) {
                 UnknownC88 = 0x1E;
-                func_0016EB08(0x31E);
-                func_0016EAE0(0x31F);
+                hideObject(0x31E);
+                showObject(0x31F);
                 if (UnknownBA4 < 0x28) {
-                    func_0016EAE0(0x320);
+                    showObject(0x320);
                 }
             } else {
                 UnknownC88 = 0;
-                func_0016EB08(0x31E);
-                func_0016EB08(0x31F);
+                hideObject(0x31E);
+                hideObject(0x31F);
             }
         } else {
             gpBXAudio->func_001FAFA8();
@@ -570,23 +570,23 @@ int cFE3DCharFlipbookScreen::func_001709F8(int arg)
             moved++;
             if (UnknownBA4 < 0x2D) {
                 UnknownC8C = 0x1E;
-                func_0016EB08(0x320);
-                func_0016EAE0(0x321);
+                hideObject(0x320);
+                showObject(0x321);
                 if (UnknownBA4 < 0xA) {
-                    func_0016EAE0(0x31E);
+                    showObject(0x31E);
                 }
             } else {
                 UnknownC8C = 0;
-                func_0016EB08(0x320);
-                func_0016EB08(0x321);
+                hideObject(0x320);
+                hideObject(0x321);
             }
         } else {
             gpBXAudio->func_001FAFA8();
         }
     }
     if (before != UnknownBA4) {
-        func_0016E100(D_00284DC8[before - UnknownBAC]);
-        func_0016E100(D_00284DF0[before - UnknownBAC]);
+        resetObjectMatrix(D_00284DC8[before - UnknownBAC]);
+        resetObjectMatrix(D_00284DF0[before - UnknownBAC]);
     }
     UnknownBAC = UnknownBA4 / 5 * 5 - UnknownBA8 * 5;
     if (moved) {
@@ -594,7 +594,7 @@ int cFE3DCharFlipbookScreen::func_001709F8(int arg)
         func_0017EF40();
         func_0017F0F0();
         for (int i = 0; i < 11; i++) {
-            func_0016EB08(details[i]);
+            hideObject(details[i]);
         }
         func_0017F748();
     }
@@ -617,19 +617,19 @@ int cFE3DCharFlipbookScreen::func_0016DC60()
         func_00165AC0(0.0f, 5.0f);
         float wave = fSin(func_00165B08(0.0f, 6.2831855f) * 4.0f);
         float pulse = (wave + 1.0f) / 11.0f + 1.01f;
-        func_0016E100(D_00284DC8[UnknownBA4 - UnknownBAC]);
-        func_0016E340(-1, pulse);
-        func_0016E100(D_00284DF0[UnknownBA4 - UnknownBAC]);
-        func_0016E340(-1, pulse);
+        resetObjectMatrix(D_00284DC8[UnknownBA4 - UnknownBAC]);
+        scaleObject(-1, pulse);
+        resetObjectMatrix(D_00284DF0[UnknownBA4 - UnknownBAC]);
+        scaleObject(-1, pulse);
         func_00165AB0(value, period);
     }
     if (--UnknownC88 == 1) {
-        func_0016EAE0(0x31E);
-        func_0016EB08(0x31F);
+        showObject(0x31E);
+        hideObject(0x31F);
     }
     if (--UnknownC8C == 1) {
-        func_0016EAE0(0x320);
-        func_0016EB08(0x321);
+        showObject(0x320);
+        hideObject(0x321);
     }
     if (UnknownC94 && ASYNCFILE_getstatus(UnknownC90) == 1) {
         int size = 0;
@@ -638,11 +638,11 @@ int cFE3DCharFlipbookScreen::func_0016DC60()
         func_0017EFC8();
         func_0017EF40();
         for (int i = 0; i < 10; i++) {
-            func_0016EAE0(D_00284DC8[i]);
+            showObject(D_00284DC8[i]);
         }
-        func_0016EAE0(0x320);
-        func_0016EAE0(0x11F);
-        func_0016EAE0(0x31C);
+        showObject(0x320);
+        showObject(0x11F);
+        showObject(0x31C);
         func_0017F0F0();
     }
     return func_001709F8(0);
@@ -676,9 +676,9 @@ void cFE3DCharFlipbookScreen::func_0016CF98(int arg)
     UnknownB3C->func_001686C0(arg);
     D_00295E90.SetDrawLayer(0xF);
     for (int i = 0; i < 13; i++) {
-        func_0016EB08(D_00284EA8[i].Object);
+        hideObject(D_00284EA8[i].Object);
         if (D_00284EA8[i].Second != -1) {
-            func_0016EB08(D_00284EA8[i].Second);
+            hideObject(D_00284EA8[i].Second);
         }
         D_00284EA8[i].Used = 0;
     }
@@ -738,10 +738,10 @@ void cFE3DCharFlipbookScreen::func_0016CF98(int arg)
                 tFE3DTrickMark* entry = &D_00284EA8[mark];
                 int object = entry->Used == 0 ? entry->Object : entry->Second;
                 entry->Used++;
-                func_0016EAE0(object);
-                func_0016E100(object);
-                func_0016E340(object, entry->Scale * 0.8f);
-                func_0016DFF8(object, static_cast<int>(-x + entry->OffsetX * 0.8f),
+                showObject(object);
+                resetObjectMatrix(object);
+                scaleObject(object, entry->Scale * 0.8f);
+                setObjectPosition2D(object, static_cast<int>(-x + entry->OffsetX * 0.8f),
                               static_cast<int>(entry->OffsetY * 1.25f + 188.0f));
                 x += entry->Width * 0.8f;
             }
@@ -768,24 +768,24 @@ void cFE3DCharFlipbookScreen::func_0016CF98(int arg)
         int bottom = title.Unknown1444;
         right = -(right << 4) / 10;
         bottom -= 30;
-        func_0016DFF8(0x13A, right - 50, bottom);
-        func_0016DFF8(0x139, right - 50, bottom);
-        func_0016DFF8(0x13B, right - 50, bottom);
-        func_0016DFF8(0x12A, right - 30, bottom);
-        func_0016DFF8(0x129, right - 10, bottom);
+        setObjectPosition2D(0x13A, right - 50, bottom);
+        setObjectPosition2D(0x139, right - 50, bottom);
+        setObjectPosition2D(0x13B, right - 50, bottom);
+        setObjectPosition2D(0x12A, right - 30, bottom);
+        setObjectPosition2D(0x129, right - 10, bottom);
         switch (D_00284128[UnknownBA0 * 50 + UnknownBA4].Kind) {
         case 0:
-            func_0016EAE0(0x13A);
+            showObject(0x13A);
             break;
         case 1:
-            func_0016EAE0(0x139);
+            showObject(0x139);
             break;
         case 4:
-            func_0016EAE0(0x129);
+            showObject(0x129);
         case 3:
-            func_0016EAE0(0x12A);
+            showObject(0x12A);
         case 2:
-            func_0016EAE0(0x13B);
+            showObject(0x13B);
             break;
         }
     }

@@ -28,8 +28,8 @@ extern int D_00281128[];
 extern int D_00281148[];
 extern int D_00281170[];
 extern int D_002811B0[];
-void func_0016C090(cFont* font, int x, int y, const char* text, int align, float scale);
-void func_0016C210(cFont* font, int x, int y, const unsigned short* text, int align, float scale);
+void drawTextAligned(cFont* font, int x, int y, const char* text, int align, float scale);
+void drawWideTextAligned(cFont* font, int x, int y, const unsigned short* text, int align, float scale);
 #include "input/padcache.h"
 #include "render/ps2graphicsman.h"
 #include "util/bxps2memcard.h"
@@ -181,13 +181,13 @@ INCLUDE_ASM("_Unknown/tu_001720C0", func_00170A90__15cFE3DModeScreen);
 #ifdef SKIP_ASM
 void cFE3DModeScreen::func_00170A90()
 {
-    func_00170030(1, 6);
-    func_0016E858(0x1A1, 8);
-    func_0016E858(0x1A0, 8);
-    func_0016ECA0(D_002810E8, 0, -1);
+    addScreenObjects(1, 6);
+    addObject(0x1A1, 8);
+    addObject(0x1A0, 8);
+    setEntries(D_002810E8, 0, -1);
     UnknownB28 = reinterpret_cast<int>(D_00281128);
     UnknownB2C = reinterpret_cast<int>(D_00281148);
-    func_0016E990(0x19B, 0xC);
+    addHiddenObject(0x19B, 0xC);
 }
 #endif
 
@@ -201,11 +201,11 @@ int cFE3DModeScreen::func_0016DC60()
     if (input & 0x880) {
         gpBXAudio->PlayFrontEndSelect();
         for (unsigned int i = 0; i < 2; i++) {
-            if (func_0016F348(0) == D_00281118[i].Id) {
-                func_00170480(UnknownB50->Unknown46C);
+            if (getCursorId(0) == D_00281118[i].Id) {
+                sayEntry(UnknownB50->Unknown46C);
                 int mode;
                 int flag;
-                switch (func_0016F348(0)) {
+                switch (getCursorId(0)) {
                 case 0x19E:
                     mode = 2;
                     flag = 0;
@@ -225,7 +225,7 @@ int cFE3DModeScreen::func_0016DC60()
                 int screen;
                 int value;
                 UnknownB50->func_00168348(&screen, &value);
-                func_001707A8(screen, -1);
+                changeScreen(screen, -1);
                 UnknownB50->Unknown4F4 = 1;
                 return 4;
             }
@@ -236,7 +236,7 @@ int cFE3DModeScreen::func_0016DC60()
         return 3;
     } else if (input & 0x10) {
         gpBXAudio->PlayFrontEndSelect();
-        func_001707A8(7, -1);
+        changeScreen(7, -1);
         UnknownB50->Unknown4F4 = 1;
         return 4;
     }
@@ -277,21 +277,21 @@ INCLUDE_ASM("_Unknown/tu_001720C0", func_00170A90__17cFE3DOptionScreen);
 #ifdef SKIP_ASM
 void cFE3DOptionScreen::func_00170A90()
 {
-    func_00170030(1, 0x1F);
-    func_0016ECA0(D_00281170, 0, -1);
+    addScreenObjects(1, 0x1F);
+    setEntries(D_00281170, 0, -1);
     UnknownB28 = 0;
     UnknownB2C = reinterpret_cast<int>(D_002811B0);
-    func_0016E858(0x170, 8);
-    func_0016E990(0x164, 8);
-    func_0016E990(0x165, 8);
-    func_0016E990(0x16B, 4);
-    func_0016E990(0x16A, 4);
-    func_0016E990(0x34C, 4);
-    func_0016E990(0x34D, 4);
-    func_0016E990(0x361, 7);
-    func_0016E990(0x360, 7);
-    func_0016E990(0x1AF, 7);
-    func_0016E990(0x1AE, 7);
+    addObject(0x170, 8);
+    addHiddenObject(0x164, 8);
+    addHiddenObject(0x165, 8);
+    addHiddenObject(0x16B, 4);
+    addHiddenObject(0x16A, 4);
+    addHiddenObject(0x34C, 4);
+    addHiddenObject(0x34D, 4);
+    addHiddenObject(0x361, 7);
+    addHiddenObject(0x360, 7);
+    addHiddenObject(0x1AF, 7);
+    addHiddenObject(0x1AE, 7);
     func_00172550();
 }
 #endif
@@ -303,7 +303,7 @@ INCLUDE_ASM("_Unknown/tu_001720C0", func_00172550__17cFE3DOptionScreen);
 void cFE3DOptionScreen::func_00172550()
 {
     cFE3DPopup* popup;
-    switch (func_0016F348(0)) {
+    switch (getCursorId(0)) {
     case 0x16C:
         popup = new ("AudioPopup", 0x10) cFE3DAudioPopup(this, "Audio Options");
         setFont(popup, reinterpret_cast<int>(reinterpret_cast<char*>(UnknownB50) + 0x434));
@@ -354,9 +354,9 @@ INCLUDE_ASM("_Unknown/tu_001720C0", func_00172810__17cFE3DOptionScreen);
 #ifdef SKIP_ASM
 void cFE3DOptionScreen::func_00172810()
 {
-    func_0016EEC0(func_0016F348(0), 0);
-    func_0016EAE0(0x319);
-    func_0016EAE0(0x318);
+    highlightEntry(getCursorId(0), 0);
+    showObject(0x319);
+    showObject(0x318);
 }
 #endif
 
@@ -372,7 +372,7 @@ int cFE3DOptionScreen::func_0016DC60()
         return 0;
     }
     if (UnknownB58) {
-        int buttons = func_001703B8(-1);
+        int buttons = getInput(-1);
         if (UnknownB60) {
             switch (UnknownB60->func_001746E0(buttons)) {
             case 4:
@@ -383,9 +383,9 @@ int cFE3DOptionScreen::func_0016DC60()
                         Unknown8 = D_002852F8.Unknown6DC / 60.0f - Unknown0 - 0.25f;
                         UnknownB30 = 0;
                     }
-                    func_0016CE58(0);
+                    showEntries(0);
                     UnknownB50->func_00168290();
-                    func_001707A8(0, -1);
+                    changeScreen(0, -1);
                     UnknownB50->Unknown4F4 = 1;
                     return 4;
                 }
@@ -404,8 +404,8 @@ int cFE3DOptionScreen::func_0016DC60()
                     Unknown8 = D_002852F8.Unknown6DC / 60.0f - Unknown0 - 0.25f;
                     UnknownB30 = 0;
                 }
-                func_0016CE58(0);
-                switch (func_0016F348(UnknownB50->Unknown46C)) {
+                showEntries(0);
+                switch (getCursorId(UnknownB50->Unknown46C)) {
                 case 0x16D: {
                     cFE3DScreen* screen = UnknownB50->UnknownScreen488;
                     UnknownB50->Unknown4EC = 3;
@@ -427,7 +427,7 @@ int cFE3DOptionScreen::func_0016DC60()
             delete UnknownB60;
             UnknownB60 = 0;
         }
-        switch (func_0016F348(UnknownB50->Unknown46C)) {
+        switch (getCursorId(UnknownB50->Unknown46C)) {
         case 0x100:
         case 0x16C:
         case 0x16D:
@@ -439,7 +439,7 @@ int cFE3DOptionScreen::func_0016DC60()
     if (buttons & 0x880) {
         gpBXAudio->PlayFrontEndSelect();
         UnknownB58 = 1;
-        switch (func_0016F348(UnknownB50->Unknown46C)) {
+        switch (getCursorId(UnknownB50->Unknown46C)) {
         case 0x100:
         case 0x16C:
         case 0x16E:
@@ -460,12 +460,12 @@ int cFE3DOptionScreen::func_0016DC60()
         default:
             UnknownB34 = 1;
             UnknownB30 = 1;
-            func_0016CDA0(0);
+            hideEntries(0);
             func_00172550();
-            func_0016F018(func_0016F348(0), 0);
+            unhighlightEntry(getCursorId(0), 0);
             break;
         }
-        func_00170480(UnknownB50->Unknown46C);
+        sayEntry(UnknownB50->Unknown46C);
         return 0;
     }
     if (buttons & 0x120) {
@@ -542,9 +542,9 @@ void cFE3DWidget::func_00172E10(cFont* font, int x, int y, const tARGB& colour, 
     ASSERT(font);
     D_00295E90.SetDrawLayer(0xC);
     gShapeRenderer.setColour(colour.A, 0.0f, 0.0f, 0.0f);
-    func_0016C090(font, x + 2, y + 2, text, align, scale);
+    drawTextAligned(font, x + 2, y + 2, text, align, scale);
     gShapeRenderer.setColour(colour);
-    func_0016C090(font, x, y, text, align, scale);
+    drawTextAligned(font, x, y, text, align, scale);
 }
 #endif
 
@@ -567,9 +567,9 @@ void cFE3DWidget::func_00172F30(cFont* font, int x, int y, const tARGB& colour, 
     ASSERT(font);
     D_00295E90.SetDrawLayer(0xC);
     gShapeRenderer.setColour(colour.A, 0.0f, 0.0f, 0.0f);
-    func_0016C210(font, x + 2, y + 2, text, align, scale);
+    drawWideTextAligned(font, x + 2, y + 2, text, align, scale);
     gShapeRenderer.setColour(colour);
-    func_0016C210(font, x, y, text, align, scale);
+    drawWideTextAligned(font, x, y, text, align, scale);
 }
 #endif
 
@@ -1170,9 +1170,9 @@ extern "C" void func_00174A60(void* widget, int x, int y, const tARGB& colour, c
     D_00295E90.SetDrawLayer(0xC);
     gShapeRenderer.setColour(colour.A, 0.0f, 0.0f, 0.0f);
     cFont* font = *reinterpret_cast<cFont**>(reinterpret_cast<char*>(widget) + 0x14);
-    func_0016C090(font, x + 2, y + 2, text, align, scale);
+    drawTextAligned(font, x + 2, y + 2, text, align, scale);
     gShapeRenderer.setColour(colour);
-    func_0016C090(*reinterpret_cast<cFont**>(reinterpret_cast<char*>(widget) + 0x14), x, y, text, align, scale);
+    drawTextAligned(*reinterpret_cast<cFont**>(reinterpret_cast<char*>(widget) + 0x14), x, y, text, align, scale);
 }
 #endif
 
@@ -1186,9 +1186,9 @@ extern "C" void func_00174B40(void* widget, int x, int y, const tARGB& colour, c
     D_00295E90.SetDrawLayer(0xC);
     gShapeRenderer.setColour(colour.A, 0.0f, 0.0f, 0.0f);
     cFont* font = *reinterpret_cast<cFont**>(reinterpret_cast<char*>(widget) + 0x14);
-    func_0016C210(font, x + 2, y + 2, text, align, scale);
+    drawWideTextAligned(font, x + 2, y + 2, text, align, scale);
     gShapeRenderer.setColour(colour);
-    func_0016C210(*reinterpret_cast<cFont**>(reinterpret_cast<char*>(widget) + 0x14), x, y, text, align, scale);
+    drawWideTextAligned(*reinterpret_cast<cFont**>(reinterpret_cast<char*>(widget) + 0x14), x, y, text, align, scale);
 }
 #endif
 
@@ -1388,12 +1388,12 @@ int cFE3DSavePopup::func_001746E0(int buttons)
             break;
         }
         if (!UnknownF4) {
-            Unknown10->func_0016E100(0x35A);
-            Unknown10->func_0016EB08(0x35A);
-            Unknown10->func_0016E100(0x359);
-            Unknown10->func_0016E100(0x358);
-            Unknown10->func_0016E100(0x35B);
-            Unknown10->func_0016EAE0(0x35B);
+            Unknown10->resetObjectMatrix(0x35A);
+            Unknown10->hideObject(0x35A);
+            Unknown10->resetObjectMatrix(0x359);
+            Unknown10->resetObjectMatrix(0x358);
+            Unknown10->resetObjectMatrix(0x35B);
+            Unknown10->showObject(0x35B);
             Unknown10->Unknown14 = 0;
             if (Unknown48 && *Unknown48) {
                 return 4;
@@ -1411,7 +1411,7 @@ int cFE3DSavePopup::func_001746E0(int buttons)
             UnknownF4 = new ("FEMCOverlay", 0x10) cFE3DMCOverlay(Unknown44, Unknown10, 1, 0);
             break;
         case 2:
-            if (Unknown10->func_001703B8(1) & 0x880) {
+            if (Unknown10->getInput(1) & 0x880) {
                 D_0027BC00[0] = 1;
             } else {
                 D_0027BC00[0] = 0;
@@ -1484,15 +1484,15 @@ INCLUDE_ASM("_Unknown/tu_001720C0", _$_20cFE3DControllerPopup);
 // The items are destroyed after the screen has its own entries back.
 cFE3DControllerPopup::~cFE3DControllerPopup()
 {
-    Unknown10->func_0016EB08(0x16B);
-    Unknown10->func_0016EB08(0x16A);
-    Unknown10->func_0016EB08(0x34C);
-    Unknown10->func_0016EB08(0x34D);
-    Unknown10->func_0016CE58(0);
-    Unknown10->func_0016EAE0(0x319);
-    Unknown10->func_0016EAE0(0x318);
-    Unknown10->func_0016EAE0(0x170);
-    Unknown10->func_0016EB08(0x164);
+    Unknown10->hideObject(0x16B);
+    Unknown10->hideObject(0x16A);
+    Unknown10->hideObject(0x34C);
+    Unknown10->hideObject(0x34D);
+    Unknown10->showEntries(0);
+    Unknown10->showObject(0x319);
+    Unknown10->showObject(0x318);
+    Unknown10->showObject(0x170);
+    Unknown10->hideObject(0x164);
 }
 #endif
 
@@ -1503,16 +1503,16 @@ extern "C" void func_00175A78(cFE3DControllerPopup* popup)
 {
     popup->Unknown24 = -0x8A;
     popup->Unknown28 = -0xC0;
-    popup->Unknown10->func_0016EAE0(0x16B);
-    popup->Unknown10->func_0016EAE0(0x16A);
-    popup->Unknown10->func_0016EAE0(0x34C);
-    popup->Unknown10->func_0016EAE0(0x34D);
-    popup->Unknown10->func_0016CDA0(0);
-    popup->Unknown10->func_0016EB08(0x319);
-    popup->Unknown10->func_0016EB08(0x318);
-    popup->Unknown10->func_0016F018(popup->Unknown10->func_0016F348(0), 0);
-    popup->Unknown10->func_0016EB08(0x170);
-    popup->Unknown10->func_0016EAE0(0x164);
+    popup->Unknown10->showObject(0x16B);
+    popup->Unknown10->showObject(0x16A);
+    popup->Unknown10->showObject(0x34C);
+    popup->Unknown10->showObject(0x34D);
+    popup->Unknown10->hideEntries(0);
+    popup->Unknown10->hideObject(0x319);
+    popup->Unknown10->hideObject(0x318);
+    popup->Unknown10->unhighlightEntry(popup->Unknown10->getCursorId(0), 0);
+    popup->Unknown10->hideObject(0x170);
+    popup->Unknown10->showObject(0x164);
 }
 #endif
 
@@ -1703,12 +1703,12 @@ cFE3DCreditsPopup::cFE3DCreditsPopup(cFE3DScreen* screen, const unsigned short* 
     : cFE3DPopup(screen, reinterpret_cast<int>(title)), Unknown44("Credits", D_00281410, a, b)
 {
     func_00174C68(&Unknown44);
-    Unknown10->func_0016EB08(0x170);
-    Unknown10->func_0016EAE0(0x165);
-    Unknown10->func_0016EB08(0x319);
-    Unknown10->func_0016EB08(0x318);
-    Unknown10->func_0016EB08(0x362);
-    Unknown10->func_0016EB08(0x363);
+    Unknown10->hideObject(0x170);
+    Unknown10->showObject(0x165);
+    Unknown10->hideObject(0x319);
+    Unknown10->hideObject(0x318);
+    Unknown10->hideObject(0x362);
+    Unknown10->hideObject(0x363);
 }
 #endif
 
@@ -1716,14 +1716,14 @@ INCLUDE_ASM("_Unknown/tu_001720C0", _$_17cFE3DCreditsPopup);
 #ifdef SKIP_ASM
 cFE3DCreditsPopup::~cFE3DCreditsPopup()
 {
-    Unknown10->func_0016EB08(0x361);
-    Unknown10->func_0016EB08(0x360);
-    Unknown10->func_0016EB08(0x1AF);
-    Unknown10->func_0016EB08(0x1AE);
-    Unknown10->func_0016EAE0(0x362);
-    Unknown10->func_0016EAE0(0x363);
-    Unknown10->func_0016EAE0(0x170);
-    Unknown10->func_0016EB08(0x165);
+    Unknown10->hideObject(0x361);
+    Unknown10->hideObject(0x360);
+    Unknown10->hideObject(0x1AF);
+    Unknown10->hideObject(0x1AE);
+    Unknown10->showObject(0x362);
+    Unknown10->showObject(0x363);
+    Unknown10->showObject(0x170);
+    Unknown10->hideObject(0x165);
     cFE3DScreen* screen = Unknown10->UnknownB3C->UnknownScreen488;
     Unknown10->UnknownB3C->Unknown4EC = 3;
     screen->UnknownB48 = func_00165B00();
@@ -1735,16 +1735,16 @@ INCLUDE_ASM("_Unknown/tu_001720C0", func_00176AB8);
 // Puts the screen's entries away for the credits.
 extern "C" void func_00176AB8(cFE3DCreditsPopup* popup)
 {
-    popup->Unknown10->func_0016EAE0(0x361);
-    popup->Unknown10->func_0016EAE0(0x360);
-    popup->Unknown10->func_0016EAE0(0x1AF);
-    popup->Unknown10->func_0016EAE0(0x1AE);
-    popup->Unknown10->func_0016EB08(0x362);
-    popup->Unknown10->func_0016EB08(0x363);
-    popup->Unknown10->func_0016EB08(0x170);
-    popup->Unknown10->func_0016EAE0(0x165);
-    popup->Unknown10->func_0016CDA0(0);
-    popup->Unknown10->func_0016F018(popup->Unknown10->func_0016F348(0), 0);
+    popup->Unknown10->showObject(0x361);
+    popup->Unknown10->showObject(0x360);
+    popup->Unknown10->showObject(0x1AF);
+    popup->Unknown10->showObject(0x1AE);
+    popup->Unknown10->hideObject(0x362);
+    popup->Unknown10->hideObject(0x363);
+    popup->Unknown10->hideObject(0x170);
+    popup->Unknown10->showObject(0x165);
+    popup->Unknown10->hideEntries(0);
+    popup->Unknown10->unhighlightEntry(popup->Unknown10->getCursorId(0), 0);
     cFE3DScreen* screen = popup->Unknown10->UnknownB3C->UnknownScreen488;
     popup->Unknown10->UnknownB3C->Unknown4EC = 3;
     screen->UnknownB48 = func_00165B00();
@@ -1866,7 +1866,7 @@ INCLUDE_ASM("_Unknown/tu_001720C0", func_00170AC8__17cFE3DOptionScreen);
 
 int cFE3DOptionScreen::func_00170AC8()
 {
-    if (UnknownB58 && func_0016F348(reinterpret_cast<tFE3DModule*>(UnknownB50)->Unknown46C) == 0x16F) {
+    if (UnknownB58 && getCursorId(reinterpret_cast<tFE3DModule*>(UnknownB50)->Unknown46C) == 0x16F) {
         return 1;
     }
     return 0;
@@ -2043,7 +2043,7 @@ INCLUDE_ASM("_Unknown/tu_001720C0", _$_10cFE3DPopup);
 #ifdef SKIP_ASM
 cFE3DPopup::~cFE3DPopup()
 {
-    Unknown10->func_0016CB78();
+    Unknown10->closeMessageBox();
 }
 #endif
 
