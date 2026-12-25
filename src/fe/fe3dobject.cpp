@@ -53,7 +53,7 @@ void c2DRender::setColour(float r, float g, float b)
 
 INCLUDE_ASM("fe/fe3dobject", __11cFE3DObject);
 #ifdef SKIP_ASM
-// 74.59%: checked against the assembly; the behaviour is the same; retail stores the three zero floats through a
+// 84.7%: checked against the assembly; the behaviour is the same; retail stores the three zero floats through a
 // float register, and the order
 cFE3DObject::cFE3DObject()
     : BoundsMax(0.0f, 0.0f, 0.0f, 0.0f), BoundsMin(0.0f, 0.0f, 0.0f, 0.0f)
@@ -86,13 +86,13 @@ cFE3DObject::cFE3DObject()
     UnknownF8 = 1.0f;
     UnknownF4 = 1.0f;
     UnknownF0 = 1.0f;
+    UnknownB4 = D_002852F8.Unknown6DC;
     PlayFlags = 0;
     Unknown280 = 0;
     UnknownEC = 0;
     Unknown108 = 0;
     Unknown24C = 0;
     Unknown278 = 0;
-    UnknownB4 = D_002852F8.Unknown6DC;
     Unknown27C = 1;
     Unknown110 = 0.0f;
     Unknown248 = 10;

@@ -557,7 +557,7 @@ void cApplication::setLanguage(int language)
 
 INCLUDE_ASM("bx/appman", __14cUnknown184250);
 #ifdef SKIP_ASM
-// 93.77%: checked against the assembly; the behaviour is the same; this and the draw state's address are in each
+// 94.4%: checked against the assembly; the behaviour is the same; this and the draw state's address are in each
 // other's saved registers
 cUnknown184250::cUnknown184250()
 {
@@ -579,6 +579,7 @@ cUnknown184250::cUnknown184250()
     tint.G = 1.0f;
     tint.B = 1.0f;
     setTint(tint);
+    ASSERT(file);
     setTintAlpha(1.0f);
     State = 0;
     Timer = 0;

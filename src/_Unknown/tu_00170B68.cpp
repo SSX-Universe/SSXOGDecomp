@@ -549,7 +549,7 @@ void cFE3DCharSelScreen::addScreenEntries()
 
 INCLUDE_ASM("_Unknown/tu_00170B68", process__18cFE3DCharSelScreen);
 #ifdef SKIP_ASM
-// 92.58%: checked against the assembly; the behaviour is the same; registers and the loop over the riders
+// 95.8%: checked against the assembly; the behaviour is the same; registers and the loop over the riders
 // The screen's input: choosing a rider waits for the board object's animations, then leaves; returns the menu's
 // answer.
 int cFE3DCharSelScreen::process()
@@ -600,6 +600,7 @@ int cFE3DCharSelScreen::process()
                 int value;
                 UnknownB3C->getNextScreen(&screen, &value);
                 changeScreen(screen, value);
+                ASSERT(board);
                 if (!board || board->isRiderModelLoaded() != 1) {
                     UnknownB3C->Unknown4F4 = 1;
                     return 4;

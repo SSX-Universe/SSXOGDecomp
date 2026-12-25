@@ -852,12 +852,12 @@ void cFE3DCharFlipbookScreen::draw(cFont* shown)
 
 INCLUDE_ASM("_Unknown/tu_0017EA00", drawLoadingNotice);
 #ifdef SKIP_ASM
-// 91.51%: checked against the assembly; the behaviour is the same; the frame and the matrix copy
 // Draws the loading notice with its turning disc while the pages' pictures are read.
 extern "C" void drawLoadingNotice(cFE3DCharFlipbookScreen* screen)
 {
+    __typeof__(D_00295E90.ViewportStack)& stack = D_00295E90.ViewportStack;
     ASSERT(D_00295E90.mViewportStackIdx < 3);
-    D_00295E90.ViewportStack[D_00295E90.mViewportStackIdx + 1] = D_00295E90.ViewportStack[D_00295E90.mViewportStackIdx];
+    stack[D_00295E90.mViewportStackIdx + 1] = stack[D_00295E90.mViewportStackIdx];
     float width = D_002913B0.FrameWidth;
     float height = D_002913B0.FrameHeight;
     D_00295E90.mViewportStackIdx++;

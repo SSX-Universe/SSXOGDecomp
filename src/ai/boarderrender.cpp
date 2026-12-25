@@ -653,7 +653,7 @@ void cSnowBursts::update(cBoarder* boarder)
 
 INCLUDE_ASM("ai/boarderrender", render__11cSnowBursts);
 #ifdef SKIP_ASM
-// 94.2%: differing rows checked against the assembly; retail keeps a second copy of the address of D_00295E90 for
+// 95.0%: differing rows checked against the assembly; retail keeps a second copy of the address of D_00295E90 for
 // the loop.
 // Draws the snow thrown up: fading in over its first fifth of a second, growing and fading out after.
 void cSnowBursts::render()
@@ -665,7 +665,6 @@ void cSnowBursts::render()
     D_00295E90.SetAlphaSort(2, 0);
     for (int i = 0; i < NumBursts; i++) {
         tBoardSprayParticle99B0& particle = Bursts[(OldestBurst + i) % 30];
-        ASSERT((unsigned)particle.Unknown44 < 4);
         int texture = particle.Unknown44 + 24;
         D_00295E90.BoarderRenderSetTexture(D_002852F8.getGame()->EffectsLoader->Textures[texture], 1);
         float size;
@@ -677,6 +676,7 @@ void cSnowBursts::render()
             size = (particle.Unknown40 - 0.2f) * 130.0f / 1.8f + 120.0f;
             particle.Unknown20.Values[0] = left * (left * 0.4f + 0.6f) * particle.Unknown48;
         }
+        ASSERT((unsigned)particle.Unknown44 < 4);
         // where the particle is drawn
         t4Vector position = particle.Unknown00 + (size * 0.9f) * particle.Unknown10;
         D_00295E90.DrawSprite(position, t2Vector(size, size), particle.Unknown30[0], particle.Unknown30[1],

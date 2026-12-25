@@ -644,10 +644,11 @@ void streamStartGateBanks(void* self)
 
 INCLUDE_ASM("animation/animbank", streamFinishBanks);
 #ifdef SKIP_ASM
-// 90.24%: differing rows checked against the assembly; the behaviour is the same; the state constant and the roster are in other
+// 97.2%: differing rows checked against the assembly; the behaviour is the same; the state constant and the roster are in other
 // registers
 extern "C" void streamFinishBanks(cUnknown146910* anims)
 {
+    ASSERT(anims);
     if (anims->State == 6) {
         return;
     }

@@ -196,28 +196,32 @@ void cAI::init()
 
 INCLUDE_ASM("ai/ai", InitPlayers__3cAI);
 #ifdef SKIP_ASM
-// 94.36%: checked against the assembly; the order in which the member addresses are kept on the stack, and one load of the player count
+// 96.1%: checked against the assembly; the order in which the member addresses are kept on the stack, and one load of the player count
 void cAI::InitPlayers()
 {
     NumberOfPlayersAllocated = NumberOfComputersAllocated = NumberOfExtraPlayers = NumberOfRidersAllocated = 0;
     for (int i = 0; i < 4; i++) {
         Inputs[i] = new ("Controller", 0) cInput;
     }
-    for (int i = 0; i < raceSettings(gGameData).Race.Count; i++) {
-        tRaceRider* rider = &D_0027B810.Riders[i];
-        if (rider->Pad < 0) {
-            ASSERT(rider->Pad < 4);
-            ASSERT(NumberOfComputersAllocated < 6);
-            Computers[NumberOfComputersAllocated] = new ("Computer", 0x80000000) cComputer(kBucket_Riders);
-            Computers[NumberOfComputersAllocated]->setEntry(NumberOfRidersAllocated, reinterpret_cast<tRosterEntry*>(rider));
-            Boarders[NumberOfRidersAllocated++] = Computers[NumberOfComputersAllocated++];
-        } else {
-            setDefaults(Inputs[NumberOfPlayersAllocated], gPadCache.GetPad(rider->Pad));
-            Players[NumberOfPlayersAllocated] = new ("Player", 0x80000000) cPlayer(kBucket_Riders);
-            Players[NumberOfPlayersAllocated]->setEntry(NumberOfRidersAllocated, reinterpret_cast<tRosterEntry*>(rider));
-            Players[NumberOfPlayersAllocated]->setInput(Inputs[NumberOfPlayersAllocated]);
-            Boarders[NumberOfRidersAllocated++] = Players[NumberOfPlayersAllocated++];
-        }
+    int i = 0;
+    if (i < raceSettings(gGameData).Race.Count) {
+        do {
+            tRaceRider* rider = &D_0027B810.Riders[i];
+            if (rider->Pad < 0) {
+                ASSERT(rider->Pad < 4);
+                ASSERT(NumberOfComputersAllocated < 6);
+                Computers[NumberOfComputersAllocated] = new ("Computer", 0x80000000) cComputer(kBucket_Riders);
+                Computers[NumberOfComputersAllocated]->setEntry(NumberOfRidersAllocated, reinterpret_cast<tRosterEntry*>(rider));
+                Boarders[NumberOfRidersAllocated++] = Computers[NumberOfComputersAllocated++];
+            } else {
+                setDefaults(Inputs[NumberOfPlayersAllocated], gPadCache.GetPad(rider->Pad));
+                Players[NumberOfPlayersAllocated] = new ("Player", 0x80000000) cPlayer(kBucket_Riders);
+                Players[NumberOfPlayersAllocated]->setEntry(NumberOfRidersAllocated, reinterpret_cast<tRosterEntry*>(rider));
+                Players[NumberOfPlayersAllocated]->setInput(Inputs[NumberOfPlayersAllocated]);
+                Boarders[NumberOfRidersAllocated++] = Players[NumberOfPlayersAllocated++];
+            }
+            i++;
+        } while (i < raceSettings(gGameData).Race.Count);
     }
     ASSERT(NumberOfRidersAllocated);
     AsyncFile1.open("data/char/texps2.big", 0x10);
@@ -443,7 +447,7 @@ void cAI::endLesson()
 
 INCLUDE_ASM("ai/ai", rankRiders__3cAIi);
 #ifdef SKIP_ASM
-// 94.7%: checked against the assembly; the behaviour is the same; registers and the order of a few instructions.
+// 96.2%: checked against the assembly; the behaviour is the same; registers and the order of a few instructions.
 void cAI::rankRiders(int arg)
 {
     tRaceSettingsAll& settings = raceSettings(gGameData);
@@ -454,10 +458,10 @@ void cAI::rankRiders(int arg)
         cBoarder* boarder = Boarders[i];
         int score = 50000;
         tRaceCounts& counts = *reinterpret_cast<tRaceCounts*>(&boarder->getUnknown83D0());
-        if (boarder->FinishTime < 0 && riderSettings(boarder)->Pad >= 0) {
-            boarder->FinishTime = 0;
-        } else {
+        if (!(boarder->FinishTime < 0 && riderSettings(boarder)->Pad >= 0)) {
             score = boarder->estimateFinishTime();
+        } else {
+            boarder->FinishTime = 0;
         }
         int index = *reinterpret_cast<int*>(boarder->Entry);
         results.Scores[index] = score;

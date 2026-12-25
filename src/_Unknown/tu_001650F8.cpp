@@ -307,7 +307,7 @@ void tUnknown165520::purge()
 
 INCLUDE_ASM("_Unknown/tu_001650F8", initBoxGrid);
 #ifdef SKIP_ASM
-// 93.2%: the grid and the data are held one register higher, and the first loop steps another pointer.
+// 94.3%: the grid and the data are held one register higher, and the first loop steps another pointer.
 // The three assertions on the course's size are read from the dead loads retail keeps.
 // Takes a grid from its file's data, turning the cells' offsets into pointers; without data, an empty one of the set
 // up's size.
@@ -323,7 +323,6 @@ extern "C" int initBoxGrid(tUnknown165520* grid, tUnknown165568Data* data)
         grid->Unknown0 = reinterpret_cast<char*>(data);
         tUnknown165568Cell* cells = data->Cells;
         grid->Cells = cells;
-
         int total = 0;
         tUnknown165568Cell* cell = cells;
         for (int i = 0; i < grid->Width * grid->Height; i++) {
@@ -333,6 +332,7 @@ extern "C" int initBoxGrid(tUnknown165520* grid, tUnknown165568Data* data)
         int* items = reinterpret_cast<int*>(cells + grid->Width * grid->Height);
         grid->Items = items;
         grid->End = reinterpret_cast<char*>(items + total);
+        ASSERT(data);
         for (int j = 0; j < grid->Width * grid->Height; j++) {
             cells[j].Items = items + reinterpret_cast<int>(cells[j].Items);
         }

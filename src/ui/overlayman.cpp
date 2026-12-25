@@ -2475,7 +2475,7 @@ void cCountdownOverlay::updateOverlay()
 
 INCLUDE_ASM("ui/overlayman", renderBack__17cCountdownOverlay);
 #ifdef SKIP_ASM
-// 89.9%: checked against the assembly; retail calls drawPicture and drawNumber where ours tail-jumps
+// 93.5%: checked against the assembly; retail calls drawPicture and drawNumber where ours tail-jumps
 void cCountdownOverlay::renderBack()
 {
     if (!D_002852F8.getGame()->OverlayMan->isGamePaused()) {
@@ -2488,6 +2488,7 @@ void cCountdownOverlay::renderBack()
             }
             gShapeRenderer.setColour(alpha, 1.0f, 1.0f, 1.0f);
             drawPicture(this, 0xB, 0x20, 320.0f, 240.0f, Progress * 1.8f, Progress * 1.8f);
+            ASSERT(this);
         } else {
             gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
             drawNumber(this, 1, Number, 0x20, 320.0f, 240.0f, Progress, Progress, 0.0f);

@@ -300,7 +300,7 @@ void cFE3DOptionScreen::addScreenEntries()
 
 INCLUDE_ASM("_Unknown/tu_001720C0", openOptionPopup__17cFE3DOptionScreen);
 #ifdef SKIP_ASM
-// 93.07%: checked against the assembly; the behaviour is the same; where the cases' shared tail is merged and the
+// 93.1%: checked against the assembly; the behaviour is the same; where the cases' shared tail is merged and the
 // order of the box stores
 void cFE3DOptionScreen::openOptionPopup()
 {
@@ -341,9 +341,9 @@ void cFE3DOptionScreen::openOptionPopup()
     case 0x16F:
         popup = new ("CreditsPopup", 0x10) cFE3DCreditsPopup(this, D_002C4930, -160.0f, 160.0f);
         popup->Font = &UnknownB50->Unknown434;
-        popup->Unknown24 = -0x23;
         popup->Unknown30 = -0x140;
         popup->Unknown34 = -0xA0;
+        popup->Unknown24 = -0x23;
         popup->Unknown3C = 0x140;
         UnknownB60 = popup;
         popup->BoxWidth = 0x140;
