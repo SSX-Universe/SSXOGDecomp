@@ -582,19 +582,19 @@ void setupShowoff(cWorldCircuit* self)
 
 INCLUDE_ASM("main/raceprogress", setupRace__FP13cWorldCircuit);
 #ifdef SKIP_ASM
-// 72.1%: checked against the assembly; the behaviour is the same; the key row's address and the call for the heat are
-// ordered differently
+// The key row is read from a flat view of the table: the number of players is the row's length.
 int setupRace(cWorldCircuit* self)
 {
-    __typeof__(self->Race->Track) track = self->Race->Track;
     int result = 0;
-    self->Race->NumPlayers = 6;
-    tUnknownKey* keys = gHeatResultKeys[getHeatKeyRow(self, self->Heat)];
+    int players = 6;
+    self->Race->NumPlayers = players;
+    int first = getHeatKeyRow(self, self->Heat) * players;
     int index;
-    findRaceOrder(track, &index);
-    self->Race->Unknown284 = self->Heat - 0x18 + (index << 16);
+    findRaceOrder(self->Race->Track, &index);
+    int heat = self->Heat - 0x18;
+    self->Race->Unknown284 = heat + (index << 16);
     for (int i = 0; i < 6; i++) {
-        if (setupEntry(self, i, keys[i].Unknown0)) {
+        if (setupEntry(self, i, gHeatResultKeys[0][first + i].Unknown0)) {
             result = 1;
         }
     }
