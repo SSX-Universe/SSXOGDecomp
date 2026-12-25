@@ -71,13 +71,40 @@ static inline t3vect operator!(const t3vect& v)
     return v;
 }
 
+// Two tests of one member stay two comparisons when each goes through an inline getter.
+static inline eMotionState getMotionState(const cBoarder* rider) { return rider->MotionState; }
 static inline const t4Vector& riderVelocity(const cBoarder* boarder)
 {
     return *reinterpret_cast<const t4Vector*>(reinterpret_cast<const char*>(boarder) + 0xD0);
 }
 
-// 84.89%: checked against the assembly; the behaviour is the same; retail keeps one register less, reads the rider's
-// fields from him again and shares the sum of the states 5 and 6.
+static inline t3Vector scaled(const t3vect& v, float scale)
+{
+    return t3Vector(v.Vector.X * scale, v.Vector.Y * scale, v.Vector.Z * scale);
+}
+// The first three components as they lie: retail reads them through the address of the vector.
+static inline int getControlState(const cBoarder* rider) { return rider->ControlState; }
+static inline const t3Vector& toThree(const t4Vector& v)
+{
+    return reinterpret_cast<const t3Vector&>(v);
+}
+static inline t4Vector riderPosition(const cBoarder* rider)
+{
+    const float* f = reinterpret_cast<const float*>(reinterpret_cast<const char*>(rider) + 0x75F0);
+    return t4Vector(f[12], f[13], f[14], f[15]);
+}
+static inline void setIdentity(t3Matrix& m)
+{
+    m.M[0][0] = 1.0f;
+    m.M[0][1] = 0.0f;
+    m.M[0][2] = 0.0f;
+    m.M[1][0] = 0.0f;
+    m.M[1][1] = 1.0f;
+    m.M[1][2] = 0.0f;
+    m.M[2][0] = 0.0f;
+    m.M[2][1] = 0.0f;
+    m.M[2][2] = 1.0f;
+}
 // Follows the rider (SSX Tricky's func_00173270): his position and speed, and the direction he goes in, smoothed
 // unless restart is set.
 void tCamTarget::followRider(int restart)
@@ -87,69 +114,52 @@ void tCamTarget::followRider(int restart)
             || ~static_cast<const t3vect&>(Direction) < 0.5f) {
             restart = 1;
         }
-        if (*reinterpret_cast<int*>(reinterpret_cast<char*>(Boarder) + 0x350) != 18 && *reinterpret_cast<int*>(reinterpret_cast<char*>(Boarder) + 0x34C) == 5) {
+        if (getControlState(Boarder) != 18 && getMotionState(Boarder) == MS_Wipeout) {
             if (!restart) {
-                t3vect unit = !static_cast<const t3vect&>(Direction);
-                t3Vector kept(unit.Vector.X * 0.99f, unit.Vector.Y * 0.99f, unit.Vector.Z * 0.99f);
-                float length = ~riderVelocity(Boarder);
-                t3Vector scaled(kept.Vector.X * length, kept.Vector.Y * length, kept.Vector.Z * length);
-                t4Vector added = riderVelocity(Boarder) * 0.01f;
-                Direction = t3Vector(scaled.Vector.X + added.Vector.X, scaled.Vector.Y + added.Vector.Y,
-                                     scaled.Vector.Z + added.Vector.Z);
+                Direction = scaled(!static_cast<const t3vect&>(Direction), 0.99f) * ~riderVelocity(Boarder)
+                            + toThree(riderVelocity(Boarder) * 0.01f);
             } else {
-                Direction.Vector.X = riderVelocity(Boarder).Vector.X;
-                Direction.Vector.Y = riderVelocity(Boarder).Vector.Y;
-                Direction.Vector.Z = riderVelocity(Boarder).Vector.Z;
+                Direction = reinterpret_cast<const t3Vector&>(riderVelocity(Boarder));
             }
-        } else if (*reinterpret_cast<int*>(reinterpret_cast<char*>(Boarder) + 0x350) != 18 && *reinterpret_cast<int*>(reinterpret_cast<char*>(Boarder) + 0x34C) == 6) {
+        } else if (getControlState(Boarder) != 18 && getMotionState(Boarder) == MS_WipeoutRecover) {
             if (!restart) {
-                t3vect unit = !static_cast<const t3vect&>(Direction);
-                t3Vector kept(unit.Vector.X * 0.95f, unit.Vector.Y * 0.95f, unit.Vector.Z * 0.95f);
-                float length = ~riderVelocity(Boarder);
-                t3Vector scaled(kept.Vector.X * length, kept.Vector.Y * length, kept.Vector.Z * length);
-                t4Vector added = riderVelocity(Boarder) * 0.05f;
-                Direction = t3Vector(scaled.Vector.X + added.Vector.X, scaled.Vector.Y + added.Vector.Y,
-                                     scaled.Vector.Z + added.Vector.Z);
+                Direction = scaled(!static_cast<const t3vect&>(Direction), 0.95f) * ~riderVelocity(Boarder)
+                            + toThree(riderVelocity(Boarder) * 0.05f);
             } else {
-                Direction.Vector.X = riderVelocity(Boarder).Vector.X;
-                Direction.Vector.Y = riderVelocity(Boarder).Vector.Y;
-                Direction.Vector.Z = riderVelocity(Boarder).Vector.Z;
+                Direction = reinterpret_cast<const t3Vector&>(riderVelocity(Boarder));
             }
         } else {
             Speed = *reinterpret_cast<float*>(reinterpret_cast<char*>(Boarder) + 0x140);
             if (~riderVelocity(Boarder) > 10.0f) {
-                if (restart) {
-                    Direction.Vector.X = riderVelocity(Boarder).Vector.X;
-                    Direction.Vector.Y = riderVelocity(Boarder).Vector.Y;
-                    Direction.Vector.Z = riderVelocity(Boarder).Vector.Z;
-                } else {
+                if (!restart) {
                     // Turns a tenth of the way to the velocity, in pitch and then in heading.
                     float heading = EA::Math::fATan2(Direction.Vector.X, Direction.Vector.Y);
                     float pitch = EA::Math::fATan2(
                         Direction.Vector.Z, EA::Math::fSqrt(Direction.Vector.X * Direction.Vector.X
                                                             + Direction.Vector.Y * Direction.Vector.Y));
-                    t4Vector way = !riderVelocity(Boarder);
-                    t3Vector unit(way.Vector.X, way.Vector.Y, way.Vector.Z);
+                    t3Vector unit = toThree(!riderVelocity(Boarder));
                     float wayHeading = EA::Math::fATan2(unit.Vector.X, unit.Vector.Y);
                     float wayPitch = EA::Math::fATan2(
                         unit.Vector.Z,
                         EA::Math::fSqrt(unit.Vector.X * unit.Vector.X + unit.Vector.Y * unit.Vector.Y));
                     float newHeading = heading + angleFromCentre(wayHeading, heading) / 10.0f;
                     float newPitch = pitch + angleFromCentre(wayPitch, pitch) / 10.0f;
-                    t3Matrix turn(1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f);
+                    t3Matrix turn;
+                    setIdentity(turn);
                     turn.rotate(t3Vector(0.0f, 0.0f, 1.0f) % Direction, newPitch - pitch);
                     Direction = turn * Direction;
-                    turn = t3Matrix(1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f);
+                    setIdentity(turn);
                     turn.rotate(t3Vector(0.0f, 0.0f, 1.0f), newHeading - heading);
                     Direction = turn * Direction;
+                } else {
+                    Direction = reinterpret_cast<const t3Vector&>(riderVelocity(Boarder));
                 }
             } else {
                 Direction = *reinterpret_cast<const t3Vector*>(reinterpret_cast<char*>(Boarder) + 0x110);
             }
         }
-        const t4Matrix& place = *reinterpret_cast<const t4Matrix*>(reinterpret_cast<char*>(Boarder) + 0x75F0);
-        t4Vector position(place.Rows[3].x(), place.Rows[3].y(), place.Rows[3].z(), place.Rows[3].w());
-        Position = t3Vector(position.Vector.X, position.Vector.Y, position.Vector.Z);
+        t4Vector position = riderPosition(Boarder);
+        Position = position;
     }
     Direction = !static_cast<const t3vect&>(Direction);
 }
@@ -393,16 +403,15 @@ void cBxCamera::moveView()
 
 INCLUDE_ASM("camera/bxcamera", updateShot__9cBxCameraPCc);
 #ifdef SKIP_ASM
-// 81.15%: checked against the assembly; the behaviour is the same; the order of a shot's copy and of the blend
-// differs.
 // Works out where a camera wants the view and moves the view.
 void cBxCamera::updateShot(const char* name)
 {
     CamCamera camera(name, &gpTrackCameraFile, &gpCommonCameraFile);
     if (!Restart) {
         tCamShot before = WantedShot;
-        IsBlocked = camera.getPosition()->placeShot(&WantedShot, ViewTargets, Restart);
+        int blocked = camera.getPosition()->placeShot(&WantedShot, ViewTargets, Restart);
         WantedShot.Position = before.Position + (WantedShot.Position - before.Position) * (1.0f - WipeoutAmount);
+        IsBlocked = blocked;
     } else {
         camera.getPosition()->placeShot(&WantedShot, ViewTargets, Restart);
     }
@@ -915,27 +924,28 @@ void cBxCamera::updateScript()
 
 INCLUDE_ASM("camera/bxcamera", findRidersBeside);
 #ifdef SKIP_ASM
-// Where a rider is: the last row of the matrix at 0x75F0 of it.
-// The horizontal direction at right angles to the rider's.
-static inline t3vect getSide(const cBoarder* rider)
+static inline t3Vector riderForward(const cBoarder* rider)
 {
-    t3Vector forward = *reinterpret_cast<const t3Vector*>(reinterpret_cast<const char*>(rider) + 0x110);
-    t3Vector up = t3Vector(0.0f, 0.0f, 1.0f);
-    return !(forward % up);
+    return *reinterpret_cast<const t3Vector*>(reinterpret_cast<const char*>(rider) + 0x110);
 }
-static inline t3Vector getForward(const cBoarder* rider) { return *reinterpret_cast<const t3Vector*>(reinterpret_cast<const char*>(rider) + 0x110); }
-static inline t3Vector toThree(const t4Vector& v) { return t3Vector(v.Vector.X, v.Vector.Y, v.Vector.Z); }
-static inline float dot(const t3vect& a, const t3vect& b)
+static inline float dotInline(const t3vect& a, const t3vect& b)
 {
     return a.Vector.X * b.Vector.X + a.Vector.Y * b.Vector.Y + a.Vector.Z * b.Vector.Z;
 }
-static inline t4Vector riderPlace(cBoarder* rider)
+// Where a rider is: the last row of the matrix at 0x75F0 of it, which retail reads through a pointer to floats.
+struct tRiderPlacement {
+    const t4Matrix& getMatrix() const { return Matrix; }
+
+    char Unknown0[0x75F0];
+    t4Matrix Matrix;
+};
+static inline t4Vector riderPlace(const cBoarder* rider)
 {
-    const t4Matrix& m = *reinterpret_cast<const t4Matrix*>(reinterpret_cast<const char*>(rider) + 0x75F0);
-    return t4Vector(m.Rows[3].x(), m.Rows[3].y(), m.Rows[3].z(), m.Rows[3].w());
+    const t4Matrix& matrix = reinterpret_cast<const tRiderPlacement*>(rider)->getMatrix();
+    const float* f = reinterpret_cast<const float*>(&matrix);
+    return t4Vector(f[12], f[13], f[14], f[15]);
 }
 
-// 85.48%: checked against the assembly; the behaviour is the same; the stack layout and registers differ.
 // Finds the riders of the two players and, seen from the first one, the nearest rider on either side of him.
 extern "C" void findRidersBeside(int* first, int* second, int* before, int* after)
 {
@@ -956,13 +966,19 @@ extern "C" void findRidersBeside(int* first, int* second, int* before, int* afte
         float nearestRight = 1000.0f;
         int left = -1;
         int right = -1;
-        t3vect side = !(getForward(D_002852F8.getGame()->getRider(*first)) % t3Vector(0.0f, 0.0f, 1.0f));
+        t3vect side = !(riderForward(D_002852F8.getGame()->getRider(*first)) % t3Vector(0.0f, 0.0f, 1.0f));
         for (int j = 0; j < D_002852F8.getGame()->AI->NumberOfRidersAllocated;
              j++) {
             if (j == *second || j == *first) {
                 continue;
             }
-            float across = dot(toThree(riderPlace(D_002852F8.getGame()->getRider(j)) - riderPlace(D_002852F8.getGame()->getRider(*first))), side);
+            t3Vector delta;
+            t4Vector offset = riderPlace(D_002852F8.getGame()->getRider(j)) - riderPlace(D_002852F8.getGame()->getRider(*first));
+            const float* f = reinterpret_cast<const float*>(&offset);
+            delta.Vector.X = f[0];
+            delta.Vector.Y = f[1];
+            delta.Vector.Z = f[2];
+            float across = dotInline(delta, side);
             if (across > 0.0f && across < nearestRight) {
                 nearestRight = across;
                 right = j;
@@ -1203,7 +1219,6 @@ static inline tCamRegionRecord* getRecord(const CamRegion& region)
     return reinterpret_cast<tCamRegionRecord*>(region.Data);
 }
 static inline bool hasFinished(const cBoarder* boarder) { return boarder->FinishTime >= 0; }
-static inline eMotionState getMotionState(const cBoarder* b) { return b->MotionState; }
 static inline bool isLive(const cReplay* replay) { return replay->State != 3 && !replay->isEndOfPlayback(); }
 
 // 98.6%: IsScripted is loaded two instructions later than in retail; the region's destructor is called by another name
