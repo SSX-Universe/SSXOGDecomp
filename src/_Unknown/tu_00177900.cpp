@@ -79,8 +79,8 @@ extern t4Vector D_002C8050;
 extern tRGB D_002C8060;
 extern tRGB D_002C8070;
 extern tRGB D_002C8080;
-void func_0014C020(void* player, float value);
-void func_0014C0F0(void* player);
+extern "C" void func_0014C020(void* player, float value);
+extern "C" void func_0014C0F0(void* player);
 extern cUnknown146910 D_002795B8;
 class tUnknown1EE3E8 {
 public:
@@ -1187,11 +1187,15 @@ INCLUDE_ASM("_Unknown/tu_00177900", _$_16cFE3DPopup17A710);
 cFE3DPopup17A710::~cFE3DPopup17A710()
 {
     for (int i = 0; i < 4; i++) {
-        delete Unknown68[i];
-        Unknown68[i] = 0;
+        if (Unknown68[i]) {
+            delete Unknown68[i];
+            Unknown68[i] = 0;
+        }
     }
-    delete Unknown78;
-    Unknown78 = 0;
+    if (Unknown78) {
+        delete Unknown78;
+        Unknown78 = 0;
+    }
 }
 #endif
 
@@ -1683,7 +1687,6 @@ extern "C" void func_0017B170(cFE3DBoardObject* board)
 
 INCLUDE_ASM("_Unknown/tu_00177900", func_0017BD48__16cFE3DBoardObject);
 #ifdef SKIP_ASM
-// 99.6%: register choice
 // Ends the player's board clip: stops the part while it is shown, else loads the requested one once it is ready.
 void cFE3DBoardObject::func_0017BD48()
 {
@@ -1704,9 +1707,10 @@ void cFE3DBoardObject::func_0017BD48()
                 ->func_001E9538(Unknown2A0);
             Unknown2A0 = -1;
             func_0017ADA8();
+            float from = Unknown2C4;
             Unknown2FC = Unknown2E0;
             Unknown2E8 = D_002852F8.Unknown6DC;
-            Unknown2EC = Unknown2C4;
+            Unknown2EC = from;
             Unknown2F8 = D_002852F8.Unknown6DC;
         }
     }

@@ -17,23 +17,23 @@
   <text x="24" y="34" class="title">SSX (2000) decompilation progress</text>
   <text x="24" y="54" class="sub">NTSC-U SLUS_200.95 · matching C++ · updated 2026-12-25</text>
   <text x="24" y="76" class="label">Total matching</text>
-  <text x="616" y="76" class="pct" text-anchor="end">50.41%</text>
+  <text x="616" y="76" class="pct" text-anchor="end">50.92%</text>
   <rect x="24" y="86" width="592" height="18" rx="4" class="track"/>
-  <rect x="24" y="86" width="298.4" height="18" rx="4" class="done"/>
-  <rect x="322.4" y="86" width="293.6" height="18" class="partial"/>
-  <text x="24" y="118" class="detail">668,048 of 1,325,264 bytes of code matched</text>
+  <rect x="24" y="86" width="301.4" height="18" rx="4" class="done"/>
+  <rect x="325.4" y="86" width="290.6" height="18" class="partial"/>
+  <text x="24" y="118" class="detail">674,792 of 1,325,264 bytes of code matched</text>
   <text x="24" y="136" class="label">Functions</text>
-  <text x="616" y="136" class="pct" text-anchor="end">83.71%</text>
+  <text x="616" y="136" class="pct" text-anchor="end">84.00%</text>
   <rect x="24" y="146" width="592" height="18" rx="4" class="track"/>
-  <rect x="24" y="146" width="495.5" height="18" rx="4" class="done"/>
-  <rect x="519.5" y="146" width="96.5" height="18" class="partial"/>
-  <text x="24" y="178" class="detail">4,829 of 5,769 functions matched · 940 partial</text>
+  <rect x="24" y="146" width="497.3" height="18" rx="4" class="done"/>
+  <rect x="521.3" y="146" width="94.7" height="18" class="partial"/>
+  <text x="24" y="178" class="detail">4,846 of 5,769 functions matched · 923 partial</text>
   <text x="24" y="196" class="label">Data</text>
-  <text x="616" y="196" class="pct" text-anchor="end">20.69%</text>
+  <text x="616" y="196" class="pct" text-anchor="end">20.72%</text>
   <rect x="24" y="206" width="592" height="18" rx="4" class="track"/>
-  <rect x="24" y="206" width="122.5" height="18" rx="4" class="done"/>
-  <rect x="146.5" y="206" width="0.0" height="18" class="partial"/>
-  <text x="24" y="238" class="detail">25,132 of 174,773 bytes of variables defined · 35,236 of 117,051 bytes of literals with their code matched</text>
+  <rect x="24" y="206" width="122.7" height="18" rx="4" class="done"/>
+  <rect x="146.7" y="206" width="0.0" height="18" class="partial"/>
+  <text x="24" y="238" class="detail">25,132 of 174,773 bytes of variables defined · 35,348 of 117,051 bytes of literals with their code matched</text>
   <line x1="24" y1="254" x2="616" y2="254" class="rule"/>
   <text x="24" y="280" class="section">Accuracy</text>
   <text x="24" y="304" class="label">Function names</text>

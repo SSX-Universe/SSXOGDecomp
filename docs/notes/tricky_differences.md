@@ -841,3 +841,10 @@ these first when a ported function is a near-match.
      `cAsyncBigFile` has 8 slots to Tricky's 16. `beginHighlight` takes no argument here.
 232. **A match can hide a wrong table**: the report forgives another name for unnamed data. `scripts/check_refs.py` found
      two on 2026-12-25 (the sound curves read from an empty area; a results column written into the row positions).
+233. **`tCamDataValues` is 4 bytes shorter from 0x34 on**: positions at 0x38, 0x64 and 0x90, the shake time at 0xB4. Member
+     names keep Tricky's offsets.
+234. **Patterns that matched near-misses**: two equality tests retail keeps apart need an inline test joined by `||` (a plain
+     `a == 0xF || a == 0x10` becomes a range check); when retail skips `p = 0` after a delete, the source is
+     `if (p) { delete p; p = 0; }`; `stat[i]` can match where `stat++` doesn't; an argument loaded before a call to an empty
+     function is a parameter; callees with plain C names must be declared `extern "C"`.
+235. **After renaming a header**, change `#pragma implementation "<header>"` too, or its inline functions lose their copies.

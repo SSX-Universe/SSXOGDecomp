@@ -7,7 +7,7 @@
 extern int D_002C5AC0; // the default memory flags
 extern const char D_002C5A10[]; // "%s LOW"
 extern const char D_002C5A18[]; // "%s HIGH"
-extern "C" int func_0025B630(char* dest, const char* format, ...); // sprintf
+extern "C" int sprintf(char* dest, const char* format, ...); // sprintf
 #endif
 
 INCLUDE_ASM("mem/memclass", func_0023AB60);
@@ -78,11 +78,11 @@ int MEMCLASS_create(int classID, const char* name, void* memory, int size, int m
          -alignment) -
         0x10);
     MEMBLOCK* top = reinterpret_cast<MEMBLOCK*>(reinterpret_cast<char*>(bottom) + size - (infosize + 0x30));
-    func_0025B630(buf, D_002C5A10, name);
+    sprintf(buf, D_002C5A10, name);
     MEM_initblock(bottom, buf, sizeof(MEMCLASS), infosize, flags | 0x8000, 0, block);
     MEM_initblock(block, 0, reinterpret_cast<char*>(top) - reinterpret_cast<char*>(block) - sizeof(MEMBLOCK), infosize,
                   flags, bottom, top);
-    func_0025B630(buf, D_002C5A18, name);
+    sprintf(buf, D_002C5A18, name);
     MEM_initblock(top, buf, 0, infosize, flags | 0x8010, block, 0);
     D_002A33C8[classID & 0xF] = mem;
     MEM_fill(mem, 0, sizeof(MEMCLASS));

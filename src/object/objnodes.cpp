@@ -52,7 +52,7 @@ extern "C" void func_00223058(cCourseData* course, const t4Vector* position, flo
 void func_001D5D98(cCourseData* course);
 void func_001E8018(cCourseData* course);
 void func_001E84F8(cCourseData* course);
-extern "C" int func_0025B630(char* out, const char* format, ...); // sprintf
+extern "C" int sprintf(char* out, const char* format, ...); // sprintf
 extern "C" void FILE_exists(const char* name);
 extern "C" void* FILE_loadpack(const char* name, int flags); // loads a file
 void clearLightMats(tLightMats* mats); // render/lightman
@@ -302,7 +302,7 @@ INCLUDE_ASM("object/objnodes", __14cUnknown2B6DB0i);
 cUnknown2B6DB0::cUnknown2B6DB0(int bucket) : cBxObjNode(bucket)
 {
     char path[0x100];
-    func_0025B630(path, D_002B6D10, getModelEntryName(&D_002852F8.Unknown64, D_002852F8.getGame()->Unknown08));
+    sprintf(path, D_002B6D10, getModelEntryName(&D_002852F8.Unknown64, D_002852F8.getGame()->Unknown08));
     func_0021A398(path, 1, 0);
 }
 #endif

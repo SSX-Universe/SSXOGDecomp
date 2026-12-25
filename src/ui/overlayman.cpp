@@ -3408,7 +3408,6 @@ void cRaceResultsOverlay::renderBack()
 
 INCLUDE_ASM("ui/overlayman", func_001B0FD0__19cRaceResultsOverlayP13tResultsRideriffff);
 #ifdef SKIP_ASM
-// 99.2%: 4 bytes shorter
 // Draws a rider's name under a heading, in a box: align 0 left, 1 centred on x, otherwise right.
 void cRaceResultsOverlay::func_001B0FD0(tResultsRider* rider, int align, float x, float y, float width, float height)
 {
@@ -3423,10 +3422,10 @@ void cRaceResultsOverlay::func_001B0FD0(tResultsRider* rider, int align, float x
     switch (align) {
     default: {
         int titleWidth = font->textExtent(title, 0, 1.2f);
-        left = x;
         text.Unknown1424 = 1;
         text.Unknown1420 = 0;
         titleX = x + width - titleWidth;
+        left = x;
         break;
     }
     case 0:

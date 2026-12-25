@@ -15,12 +15,11 @@
 
 INCLUDE_ASM("ai/cmpturn", calcTilt__9cComputerRC6t4vect);
 #ifdef SKIP_ASM
-// 99.7%: one instruction apart.
 float cComputer::calcTilt(const t4vect& target)
 {
     const t4Vector& v = static_cast<const t4Vector&>(target);
-    t4Vector side = !(v - Unknown190 * (v * Unknown190));
-    float tilt = side * Unknown180;
+    t4Vector side = v - Unknown190 * (v * Unknown190);
+    float tilt = !side * Unknown180;
     if (Unknown86C != 1.0f) {
         tilt *= Unknown86C / 3.4743004f;
     }
@@ -144,11 +143,11 @@ void cComputer::jumpSetupCruise(tComputerInput* input)
 
 INCLUDE_ASM("ai/cmpturn", attackTargetCruise__9cComputerP14tComputerInput);
 #ifdef SKIP_ASM
-// 98% (4 bytes short): the rider is saved to its register a little later in retail's prologue
 // Goes after the rider it has picked to attack: beside and just ahead of him.
 void cComputer::attackTargetCruise(tComputerInput* input)
 {
     int index = Unknown890;
+    ASSERT(input);
     cBoarder* target = D_002852F8.getGame()->func_00189B78(index);
     float angle = minradian(Slots[Unknown890].Unknown04 - Unknown370);
     float turn;

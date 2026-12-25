@@ -26,7 +26,7 @@ struct tUnknown27DDC0 {
 extern tTip D_0027BFE8[70];
 extern tUnknown27DDC0 D_0027DDC0[][4];
 extern cBXAudio* D_002C56E8;
-extern "C" int func_0025B630(char* out, const char* format, ...);
+extern "C" int sprintf(char* out, const char* format, ...);
 tCourseEntry* func_00156F00(struct tCoursePart* part, int value, const struct tCourseEntry* source);
 extern int D_002C4680;
 int MEM_checksum(const void* data, int size);
@@ -479,7 +479,7 @@ void cGameData::resetOptions()
     Unknown076C = 0;
     for (int i = 0; i < 4; i++) {
         Unknown0744[i] = 0;
-        func_0025B630(Names[i], "PLAYER%d", i + 1);
+        sprintf(Names[i], "PLAYER%d", i + 1);
     }
     for (int j = 0; j < 4; j++) {
         Slots[j].Index = -1;
@@ -1187,7 +1187,6 @@ int cGameData::func_00154E18(int player, int stat)
 
 INCLUDE_ASM("main/gamedata", func_00154F60__9cGameDataiP14tAIUnknownStat);
 #ifdef SKIP_ASM
-// 99.32%: the two multiplies of the course index are emitted in the other order
 void cGameData::func_00154F60(int player, tAIUnknownStat* stat)
 {
     int index = func_00156B78(player);
@@ -1195,7 +1194,8 @@ void cGameData::func_00154F60(int player, tAIUnknownStat* stat)
     ASSERT(record != 0);
     int board = Slots[index].Career->Unknown14;
     tBoardDef* def = board != 8 ? &D_0027E0C0[board] : 0;
-    func_00156150(&Slots[index], def, &D_0027C920[record->Rider].Courses[record->Unknown14], stat);
+    tRiderCourseDef* course = &D_0027C920[record->Rider].Courses[record->Unknown14];
+    func_00156150(&Slots[index], def, course, stat);
 }
 #endif
 
@@ -1732,24 +1732,23 @@ void cGameData::func_001560D8(int player)
 
 INCLUDE_ASM("main/gamedata", func_00156150__9cGameDataP10tRiderSlotP9tBoardDefP15tRiderCourseDefP14tAIUnknownStat);
 #ifdef SKIP_ASM
-// 97.10%: the load of D_002C4670 and the zero of the loop counter are swapped
 void cGameData::func_00156150(tRiderSlot* slot, tBoardDef* board, tRiderCourseDef* course,
                                     tAIUnknownStat* stat)
 {
     int index = func_00156B78(slot->Index);
-    for (int i = 0; i < 4; i++, stat++) {
+    for (int i = 0; i < 4; i++) {
         int fromCourse = static_cast<int>(course->Unknown10[i] * 0.0600000024f);
         int fromBoard = 0;
         if (board != 0) {
             fromBoard = static_cast<int>(board->Unknown0C[i] * 0.0400000028f);
         }
-        stat->Unknown00 = Unknown1A10[index][i];
-        stat->Unknown04 = slot->Career->Unknown10[i];
-        stat->Unknown08 = fromBoard;
-        stat->Unknown0C = fromCourse;
-        stat->Unknown10 = Unknown19D0[index][i] + fromCourse + fromBoard;
+        stat[i].Unknown00 = Unknown1A10[index][i];
+        stat[i].Unknown04 = slot->Career->Unknown10[i];
+        stat[i].Unknown08 = fromBoard;
+        stat[i].Unknown0C = fromCourse;
+        stat[i].Unknown10 = Unknown19D0[index][i] + fromCourse + fromBoard;
         if (D_002C4670) {
-            stat->Unknown04 = Unknown19D0[index][i];
+            stat[i].Unknown04 = Unknown19D0[index][i];
         }
     }
 }

@@ -293,7 +293,6 @@ void cSnowStrips::func_001157F0(tSnowStrip& strip, float size, const t4Vector& l
 
 INCLUDE_ASM("ai/boarderrender", addTrail__11cSnowStripsP8cBoarderRC8t4VectorT2T2);
 #ifdef SKIP_ASM
-// 99.3%: registers.
 // Lays a strip where the rider is, when he has moved far enough.
 void cSnowStrips::addTrail(cBoarder* boarder, const t4Vector& position, const t4Vector& a,
                                           const t4Vector& b)
@@ -316,9 +315,9 @@ void cSnowStrips::addTrail(cBoarder* boarder, const t4Vector& position, const t4
     t4Vector flat = a - b * (a * b);
     t4Vector side = !(flat % b);
     t4Vector up = b % side;
+    strip.Unknown3B8 = 0.0f;
     strip.Unknown3BC = kStripLife;
     strip.Unknown3B4 = 25;
-    strip.Unknown3B8 = 0.0f;
     strip.Unknown3A4 = boarder->Unknown5AE0->Unknown470;
     strip.Unknown320 = position + 5.0f * b;
     strip.Unknown330 = throwVelocity(boarder->Unknown150 - b * (boarder->Unknown150 * b), b);

@@ -33,7 +33,7 @@ extern char D_002AB678[];
 extern int D_00284E18[];
 extern cGameData gGameData;
 extern tTrickName D_002780B8[];
-int func_0025B630(char* buffer, const char* format, ...);
+extern "C" int sprintf(char* buffer, const char* format, ...);
 // The special tricks by the spin (which way and how far) and the flips; the second table for a steep take-off.
 extern unsigned char gKickerSpecial[][7][4];
 extern unsigned char gWallSpecial[][7][4];
@@ -79,7 +79,7 @@ INCLUDE_ASM("ai/ridermetrix", gGenTrickName);
 void gGenTrickName(char* text, const tTrickName* trick)
 {
     const tTrickNameDef* name = reinterpret_cast<const tTrickNameDef*>(trick);
-    func_0025B630(text, D_002AB678, gStrTrickNameRail[name->rail], gStrTrickNameRailspin[name->railSpin], gStrTrickNameMonster[name->takeoff],
+    sprintf(text, D_002AB678, gStrTrickNameRail[name->rail], gStrTrickNameRailspin[name->railSpin], gStrTrickNameMonster[name->takeoff],
                   gStrTrickNameOrient[name->orient], D_00278D58[name->spin], gStrTrickNameSpin[name->reps], gStrTrickNameSpecial[name->flip],
                   D_00278DB0[name->special], gStrTrickNameFlip[name->postSpin], D_00278FD0[name->grab],
                   D_002C42A0[name->toLate], D_00278FD0[name->lateGrab], gStrTrickNameLand[name->land],
@@ -99,14 +99,10 @@ cRiderMetrix::cRiderMetrix()
 
 INCLUDE_ASM("ai/ridermetrix", getCurTrickPower__12cRiderMetrix);
 #ifdef SKIP_ASM
-// 97.9%: retail loads the points before the factor, into the other register of the product.
 float cRiderMetrix::getCurTrickPower()
 {
     float points = Unknown20 * 0.6786545f;
-    if (points < 0.0f) {
-        points = 0.0f;
-    }
-    return points;
+    return points < 0.0f ? 0.0f : points;
 }
 #endif
 

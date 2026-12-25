@@ -20,7 +20,7 @@ int SNDmastervol(int vol);
 int func_0022ABF0(int handle, int bend);
 int SPCH_GetEventCount(int value); // (unnamed)
 int SYNCTASK_run(int value); // Tricky's SYNCTASK_run by its use
-int func_0025B630(char* out, const char* format, ...); // libc's sprintf
+int sprintf(char* out, const char* format, ...); // libc
 void* func_0025A55C(void* dest, const void* src, int size); // libc's memcpy by its use
 }
 
@@ -769,19 +769,19 @@ void cBXAudio::func_001FA0C8()
                     char* name = file.GetName();
                     if (stricmp_(name, "MAIN") == 0) {
                         file.AssignString("MAIN", value);
-                        func_0025B630(path, "%s%s", basePath, value);
+                        sprintf(path, "%s%s", basePath, value);
                         BANK_SyncLoad(1, path, 0x10);
                     } else if (stricmp_(name, "BANK") == 0) {
                         file.AssignString("BANK", value);
-                        func_0025B630(path, "%s%s", basePath, value);
+                        sprintf(path, "%s%s", basePath, value);
                         BANK_SyncLoad(2, path, 0x10);
                     } else if (stricmp_(name, "CROWD") == 0) {
                         file.AssignString("CROWD", value);
-                        func_0025B630(path, "%s%s", basePath, value);
+                        sprintf(path, "%s%s", basePath, value);
                         BANK_SyncLoad(3, path, 0x10);
                     } else if (stricmp_(name, "SWAP") == 0) {
                         file.AssignString("SWAP", value);
-                        func_0025B630(path, "%s%s", basePath, value);
+                        sprintf(path, "%s%s", basePath, value);
                         libc__strcpy_newlib_(Unknown8B6F8[Unknown8B6F4++], path);
                     } else {
                         BXAUDIO_ASSERT(0, 0x5C5);
@@ -1249,7 +1249,7 @@ void cBXAudio::StartAmbience(int flag)
             if (stricmp_(file.GetName(), "SONG") == 0) {
                 file.AssignString("SONG", value);
                 SongFileFound = 1;
-                func_0025B630(path, "data/audio/%s", value);
+                sprintf(path, "data/audio/%s", value);
             }
             break;
         }
@@ -2014,7 +2014,7 @@ void cBXAudio::FillBankNames(char* names)
         libc__strcpy_newlib_(names + i * 0x40, Unknown8B6F8[i]);
     }
     for (i = Unknown8B6F4; i < 16; i++) {
-        func_0025B630(&names[i * 0x40], "Unused bank %d", i);
+        sprintf(&names[i * 0x40], "Unused bank %d", i);
     }
 }
 #endif

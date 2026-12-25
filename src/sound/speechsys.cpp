@@ -14,7 +14,7 @@ void bxLogPrint(const char* format, ...); // a print (unnamed)
 // SPCH_AddBank, SPCH_FreeBank SPCH_FreeBank, SPCH_Play SPCH_Play, SPCH_GetSampleDataRate SPCH_GetSampleDataRate,
 // SPCH_Init SPCH_Init, SPCH_Deinit SPCH_Deinit; func_00243820 takes a loaded event file and the channel.
 extern "C" {
-int func_0025B630(char* out, const char* format, ...); // libc's sprintf
+int sprintf(char* out, const char* format, ...); // libc
 int func_0025E858(char* dest, const char* format, va_list args); // vsprintf
 void* func_0023BD30(void* dest, const void* src, int size);
 int SPCH_AddBank(void* header);
@@ -96,9 +96,9 @@ cSpeechBank::cSpeechBank(const char* path, const char* name)
 {
     D_002C5778->Unknown_2(libc__strlen(name) < 0x40, "strlen(Name) < SNDMAXPATHLEN",
                           "source/sound/newsound/speechsys.cpp", 35);
-    func_0025B630(mName, "%s%s", path, name);
+    sprintf(mName, "%s%s", path, name);
     char file[0x100];
-    func_0025B630(file, "%s.hdr", mName);
+    sprintf(file, "%s.hdr", mName);
     mHeader = REAL__loadfileadr_(file, 0);
     D_002C5778->Unknown_2(mHeader != 0, "mHeader != 0", "source/sound/newsound/speechsys.cpp", 42);
     mBank = SPCH_AddBank(mHeader);
@@ -157,7 +157,7 @@ void cSpeechInstance::LoadConfig(int index, const char* section)
             }
             if (stricmp_("BASEPATH", key) == 0) {
                 file.AssignString("BASEPATH", mBasePath);
-                func_0025B630(path, "%seventdat\\event.dat", mBasePath);
+                sprintf(path, "%seventdat\\event.dat", mBasePath);
                 mEventData[mNumEventData] = REAL__loadfileadr_(path, 0);
                 func_00243820(mEventData[mNumEventData], index);
                 mNumEventData++;
@@ -172,7 +172,7 @@ void cSpeechInstance::LoadConfig(int index, const char* section)
                 D_002C5778->Unknown_2(mNumBanks < 60, "mNumBanks < MAXSPCHBANKS",
                                       "source/sound/newsound/speechsys.cpp", 119);
                 file.AssignString("BANKPATH", value);
-                func_0025B630(path, "%s%s*.hdr", mBasePath, value);
+                sprintf(path, "%s%s*.hdr", mBasePath, value);
                 D_002C5778->Unknown_2(0, "0", "source/sound/newsound/speechsys.cpp", 145);
             }
         }
@@ -244,7 +244,7 @@ int cSpeechInstance::FindBank(tSpeechSample* sample)
     for (int i = 0; i < mNumBanks; i++) {
         if (mBanks[i]->IsBank(sample->mBank)) {
             char name[0x100];
-            func_0025B630(name, "%s.dat", mBanks[i]->mName);
+            sprintf(name, "%s.dat", mBanks[i]->mName);
             int handle;
             int length = static_cast<int>(D_002C5BCC->STREAM_RequestLength(Unknown004));
             int otherTime = static_cast<int>(D_002C5BCC->STREAM_TimeRemaining(Unknown004));

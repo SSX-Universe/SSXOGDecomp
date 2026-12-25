@@ -37,7 +37,7 @@ struct tRiderTrickView {
     char Unknown00[0x14];
     unsigned char Unknown14;
 };
-void func_00150C60(cUnknown151980* player);
+extern "C" void func_00150C60(cUnknown151980* player);
 extern "C" int func_00151070(cUnknown151980* player, int kind);
 // An entry of the trick list the scoring state holds (0x8370 + 0x100).
 struct tRiderTrick {
@@ -193,10 +193,8 @@ void cBoarder::func_00111500()
 
 INCLUDE_ASM("ai/boardercontrol", func_00111670__8cBoarderii);
 #ifdef SKIP_ASM
-// 97% (4 bytes short): one register and the last return's branch are laid out differently
 // Runs the grab trick held on the pad: starts its clip, holds it, lets it go and scores it. Returns whether the clip
 // of a trick is still playing.
-// behaviour_diff: retail tests the clip types 0xF and 0x10 one after the other, ours as a range; same behaviour.
 bool cBoarder::func_00111670(int hold, int trick)
 {
     if (Unknown1E8 == 3) {
@@ -337,16 +335,15 @@ bool cBoarder::func_00111670(int hold, int trick)
             reinterpret_cast<cUnknown151980*>(Unknown6CF4)->Unknown10Rate = 1.0f;
             if (anim != 0x1A6) {
                 Unknown1E4 = trick;
-                Unknown1EC = 0;
                 Unknown1E8 = 0;
+                Unknown1EC = 0;
                 return 1;
             }
         }
     }
-    player = reinterpret_cast<cUnknown151980*>(Unknown6CF4);
-    int type = D_002AC2C0[player->Unknown08].Unknown04;
-    if (type == 0xF || type == 0x10) {
-        if (func_00151070(player, 7)) {
+    cUnknown151980* current = reinterpret_cast<cUnknown151980*>(Unknown6CF4);
+    if (isClipType(current->Unknown08, 0xF) || isClipType(current->Unknown08, 0x10)) {
+        if (func_00151070(current, 7)) {
             getScoring()->evReleaseGrab(reinterpret_cast<cUnknown151980*>(Unknown6CF4)->Unknown08);
         }
         return 1;

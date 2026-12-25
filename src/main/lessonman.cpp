@@ -922,12 +922,12 @@ void cLessonMan::func_00130D50()
 
 INCLUDE_ASM("main/lessonman", resetPlayer__10cLessonMan);
 #ifdef SKIP_ASM
-// 98.1%: the path system and the player are in each other's registers
 void cLessonMan::resetPlayer()
 {
     tLessonPlayerView* player = humanPlayer();
     cPathSys* paths = &gPaths;
     cEventPath* first = paths->getMainPath();
+    ASSERT(first);
     cAIPath* second = paths->getStartPath(0);
     player->Rider->func_00106578(first, second);
     player->Rider->initAlways();

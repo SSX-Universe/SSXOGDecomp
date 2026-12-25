@@ -240,7 +240,7 @@ void func_00222C40(cCourseData* table, tPS2TGroup* group);
 void freeCourseScripts(cCourseData* table);
 void func_00223258(cCourseData* table, const char* name);
 void func_00223320(cCourseData* table, const char* name);
-void func_00223348();
+void func_00223348(cCourseData* table);
 tTexFlipRecord* func_00223350(cCourseRefMan* man, int id);
 tRailResource* func_00223368(cCourseRefMan* man, int id);
 // Loads every image of a shape file as a texture; returns the first one's number.

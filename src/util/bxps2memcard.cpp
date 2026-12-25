@@ -10,7 +10,7 @@
 class cUnknownTextTable;
 
 extern "C" {
-int func_0025B630(char* out, const char* format, ...); // libc's sprintf
+int sprintf(char* out, const char* format, ...); // libc
 }
 int libc__strlen(const char* text); // the length of a text
 int textLength(const unsigned short* text); // the length of a 16-bit text
@@ -189,7 +189,7 @@ INCLUDE_ASM("util/bxps2memcard", StartGetSaveDir__11cPS2MemCard);
 #ifdef SKIP_ASM
 void cPS2MemCard::StartGetSaveDir()
 {
-    func_0025B630(FileName, "%s-%s*", "BASLUS-20095", UnknownAE);
+    sprintf(FileName, "%s-%s*", "BASLUS-20095", UnknownAE);
     MEM_fill(DirEntries, 0, sizeof(DirEntries));
     D_002C5828 = func_002518C8(Device, 0, FileName, 0, 0x10, DirEntries);
     if (D_002C5828 < 0) {
@@ -229,7 +229,7 @@ INCLUDE_ASM("util/bxps2memcard", StartDeleteLookup__11cPS2MemCard);
 #ifdef SKIP_ASM
 void cPS2MemCard::StartDeleteLookup()
 {
-    func_0025B630(FilePath, "%s/%s", Files[DeleteSlot].Name, Files[DeleteSlot].Name);
+    sprintf(FilePath, "%s/%s", Files[DeleteSlot].Name, Files[DeleteSlot].Name);
     D_002C5828 = func_002518C8(Device, 0, FilePath, 0, 1, &Unknown840);
     if (D_002C5828 < 0) {
         SetState(1);
@@ -315,7 +315,7 @@ void cPS2MemCard::CreateFileSlot(int slot)
 {
     ASSERT(!IsBusy());
     MEM_fill(FileName, 0, sizeof(FileName));
-    func_0025B630(FileName, "%s-%s%04d", "BASLUS-20095", UnknownAE, slot + 1);
+    sprintf(FileName, "%s-%s%04d", "BASLUS-20095", UnknownAE, slot + 1);
     SetState(0x11);
 }
 #endif
@@ -432,14 +432,14 @@ void cPS2MemCard::SetState(int state)
         WriteFailed = 0;
         Unknown28 = 0;
         Unknown2C = 0;
-        func_0025B630(FilePath, "/%s", FileName);
+        sprintf(FilePath, "/%s", FileName);
         D_002C5828 = func_00251240(Device, 0, FilePath);
         if (D_002C5828 < 0) {
             SetState(1);
         }
         break;
     case 30:
-        func_0025B630(Unknown116, "/%s/icon.sys", FileName);
+        sprintf(Unknown116, "/%s/icon.sys", FileName);
         D_002C5828 = func_00251158(Device, 0, Unknown116, 0x203);
         if (D_002C5828 < 0) {
             Unknown18 = -1;
@@ -483,12 +483,12 @@ void cPS2MemCard::SetState(int state)
             LoadBuffer = 0;
         }
         char path[0x20];
-        func_0025B630(path, "data/icon/ssx%d.ico", Unknown40);
+        sprintf(path, "data/icon/ssx%d.ico", Unknown40);
         Unknown48 = ASYNCFILE_load(path, 0x10);
         break;
     }
     case 34:
-        func_0025B630(Unknown116, "/%s/ssx%d.ico", FileName, Unknown40);
+        sprintf(Unknown116, "/%s/ssx%d.ico", FileName, Unknown40);
         D_002C5828 = func_00251158(0, 0, Unknown116, 0x203);
         if (D_002C5828 < 0) {
             Unknown18 = -1;
@@ -519,7 +519,7 @@ void cPS2MemCard::SetState(int state)
         }
         break;
     case 37:
-        func_0025B630(FilePath, "/%s/%s", FileName, FileName);
+        sprintf(FilePath, "/%s/%s", FileName, FileName);
         D_002C5828 = func_00251158(Device, 0, FilePath, 0x203);
         if (D_002C5828 < 0) {
             Unknown18 = -1;
@@ -553,7 +553,7 @@ void cPS2MemCard::SetState(int state)
         break;
     case 39:
         ReadFailed = 0;
-        func_0025B630(FilePath, "/%s/%s", FileName, FileName);
+        sprintf(FilePath, "/%s/%s", FileName, FileName);
         D_002C5828 = func_00251158(Device, 0, FilePath, 1);
         if (D_002C5828 < 0) {
             Unknown18 = -1;
@@ -584,28 +584,28 @@ void cPS2MemCard::SetState(int state)
         break;
     case 41:
         Devices[Device].Result = 0;
-        func_0025B630(FilePath, "/%s/%s", FileName, FileName);
+        sprintf(FilePath, "/%s/%s", FileName, FileName);
         D_002C5828 = func_00251BB0(Device, 0, FilePath);
         if (D_002C5828 < 0) {
             SetState(1);
         }
         break;
     case 42:
-        func_0025B630(FilePath, "/%s/%s", FileName, "ssx1.ico");
+        sprintf(FilePath, "/%s/%s", FileName, "ssx1.ico");
         D_002C5828 = func_00251BB0(Device, 0, FilePath);
         if (D_002C5828 < 0) {
             SetState(1);
         }
         break;
     case 43:
-        func_0025B630(FilePath, "/%s/%s", FileName, "icon.sys");
+        sprintf(FilePath, "/%s/%s", FileName, "icon.sys");
         D_002C5828 = func_00251BB0(Device, 0, FilePath);
         if (D_002C5828 < 0) {
             SetState(1);
         }
         break;
     case 44:
-        func_0025B630(FilePath, "/%s", FileName);
+        sprintf(FilePath, "/%s", FileName);
         D_002C5828 = func_00251BB0(Device, 0, FilePath);
         if (D_002C5828 < 0) {
             SetState(1);
@@ -614,7 +614,7 @@ void cPS2MemCard::SetState(int state)
     case 6:
         for (Unknown34 = 0; Unknown34 < MaxFiles; Unknown34++) {
             if (HasFileName(Unknown34)) {
-                func_0025B630(FilePath, "/%s/%s", Files[Unknown34].Name, "icon.sys");
+                sprintf(FilePath, "/%s/%s", Files[Unknown34].Name, "icon.sys");
                 SetState(7);
                 break;
             }
@@ -646,14 +646,14 @@ void cPS2MemCard::SetState(int state)
         }
         break;
     case 10:
-        func_0025B630(FilePath, "%s/%s", Files[Unknown34].Name, Files[Unknown34].Name);
+        sprintf(FilePath, "%s/%s", Files[Unknown34].Name, Files[Unknown34].Name);
         D_002C5828 = func_002518C8(Device, 0, FilePath, 0, 1, &Unknown840);
         if (D_002C5828 < 0) {
             SetState(0xD);
         }
         break;
     case 11:
-        func_0025B630(FilePath, "%s/%s", Files[Unknown34].Name, "ssx1.ico");
+        sprintf(FilePath, "%s/%s", Files[Unknown34].Name, "ssx1.ico");
         D_002C5828 = func_002518C8(Device, 0, FilePath, 0, 1, &Unknown840);
         if (D_002C5828 < 0) {
             SetState(0xD);
@@ -1187,7 +1187,7 @@ void cPS2MemCard::Update()
     case 13:
         for (Unknown34++; Unknown34 < MaxFiles; Unknown34++) {
             if (HasFileName(Unknown34)) {
-                func_0025B630(FilePath, "/%s/%s", Files[Unknown34].Name, "icon.sys");
+                sprintf(FilePath, "/%s/%s", Files[Unknown34].Name, "icon.sys");
                 SetState(7);
                 return;
             }

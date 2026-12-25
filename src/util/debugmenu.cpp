@@ -24,7 +24,7 @@ void bxLogPrint(const char* format, ...); // an empty log function; this file's 
 void divideScreen(cGame* game);
 
 extern "C" {
-int func_0025B630(char* out, const char* format, ...); // sprintf
+int sprintf(char* out, const char* format, ...);
 // Not named yet, in units that are not split.
 void func_001C3160(cUnknown2913B0* state, int mode); // sets the display mode
 }
@@ -285,7 +285,7 @@ cDebugMenu::cDebugMenu()
       ReplayItem(2, "Instant Replay", 0), RestartItem(1, "Restart Race", 0), RenderItem(&RenderMenu, "Render Options"),
       GameItem(&GameMenu, "Game Options"), SoundItem(&SoundMenu, "Sound Options"), ExitItem(0, "Exit the Game", 0)
 {
-    func_0025B630(gDebugMenuCaption, "BX(%2.2f) Data(%2.2f)", 0.21f, 9.71f);
+    sprintf(gDebugMenuCaption, "BX(%2.2f) Data(%2.2f)", 0.21f, 9.71f);
     NameItem.setCaption(gDebugMenuCaption);
     addItem(&Title, -1);
     addItem(&NameItem, -1);
