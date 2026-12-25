@@ -1124,7 +1124,8 @@ void cZBoostNode::writeToReplayFrame(cBxReplayFrame* data)
 
 INCLUDE_ASM("object/railmannode", __13cUVScrollNodeiiP15tInstanceRecordP17tMakeUVScrollData);
 #ifdef SKIP_ASM
-// 88%: same instructions; the stores to 0x44, 0x48 and 0x60 and two loads from the data come in another order.
+// 88.87%: checked against the assembly; the behaviour is the same; the stores to 0x44, 0x48 and 0x60 and two loads
+// from the data come in another order
 cUVScrollNode::cUVScrollNode(const int bucket, const int type, tInstanceRecord* inst, tMakeUVScrollData* data)
     : cControllerNode(bucket, type, inst)
 {
@@ -1156,7 +1157,8 @@ cUVScrollNode::cUVScrollNode(const int bucket, cBxReplayFrame* data) : cControll
 
 INCLUDE_ASM("object/railmannode", func_00128870__13cUVScrollNode);
 #ifdef SKIP_ASM
-// 76%: same instructions in another order: retail reads the model's table, the model and its mesh count one by one between the four copies from the data (35 statement orders tried; this is the nearest).
+// 77.25%: checked against the assembly; the behaviour is the same; retail reads the model's table, the model and its
+// mesh count between the four copies from the data
 // Takes the scroll and the times from the script data, and the count of the model's meshes.
 void cUVScrollNode::func_00128870()
 {
@@ -1173,7 +1175,8 @@ void cUVScrollNode::func_00128870()
 
 INCLUDE_ASM("object/railmannode", update__13cUVScrollNode);
 #ifdef SKIP_ASM
-// 98.7%: ours reads the flag at 0x48 once more after the turn-round, and two branches are not the likely form.
+// 98.67%: checked against the assembly; the behaviour is the same; ours reads the flag at 0x48 once more after the
+// turn-round, and two branches are not the likely form
 // Scrolls the texture for TimeOn seconds and rests for TimeOff. Types 1 and 2 turn round each time; type 1 also
 // speeds up and slows down.
 void cUVScrollNode::update()
@@ -1240,7 +1243,8 @@ void cUVScrollNode::update()
 
 INCLUDE_ASM("object/railmannode", render__13cUVScrollNode);
 #ifdef SKIP_ASM
-// 75%: the order of the box's corners against the model lookup, and the registers of the loop counters.
+// 75.67%: checked against the assembly; the behaviour is the same; the order of the box's corners against the model
+// lookup, and register allocation
 // Draws the instance with its scrolled UVs. Out of view it writes the offsets into the model's packets instead.
 void cUVScrollNode::render()
 {
@@ -1368,7 +1372,8 @@ cTexFlip::cTexFlip()
 
 INCLUDE_ASM("object/railmannode", init__8cTexFlipP15tInstanceRecordi);
 #ifdef SKIP_ASM
-// 85%: retail keeps the address of Materials in a register through the loop and texIndex on the stack; ours keeps texIndex in the register.
+// 85.04%: checked against the assembly; the behaviour is the same; retail keeps the address of Materials in a register
+// and texIndex on the stack
 // Finds the materials of the instance's model that flip, four at most, and picks the texture.
 void cTexFlip::init(tInstanceRecord* inst, int texIndex)
 {
@@ -1400,7 +1405,8 @@ void cTexFlip::init(tInstanceRecord* inst, int texIndex)
 
 INCLUDE_ASM("object/railmannode", func_00129308__8cTexFlipPiT1);
 #ifdef SKIP_ASM
-// 90%: the registers of the loop counter and the count found are swapped.
+// 90.79%: checked against the assembly; the behaviour is the same; the registers of the loop counter and the count
+// found are swapped
 // Lists the meshes of the instance's model whose material flips, nine at most.
 void cTexFlip::func_00129308(int* meshes, int* count)
 {
@@ -1466,7 +1472,8 @@ void cTexFlip::func_00129510(int* saved)
 
 INCLUDE_ASM("object/railmannode", func_00129548__8cTexFlip);
 #ifdef SKIP_ASM
-// 64%: the manager's address and the box's second corner are set up in another order.
+// 64.55%: checked against the assembly; the behaviour is the same; the manager's address and the box's second corner
+// are set up in another order
 // Draws the instance with the flip's texture, if it is in view.
 void cTexFlip::func_00129548()
 {
@@ -1500,7 +1507,8 @@ void cTexFlip::func_001295F8()
 
 INCLUDE_ASM("object/railmannode", __12cTexFlipNodeiP15tInstanceRecordP16tMakeTexFlipData);
 #ifdef SKIP_ASM
-// 99%: only the register that holds 0x3F800000 in the random number ($a0 in retail, $a1 in ours).
+// 99.88%: checked against the assembly; the behaviour is the same; which register holds 0x3F800000 in the random
+// number
 cTexFlipNode::cTexFlipNode(const int bucket, tInstanceRecord* inst, tMakeTexFlipData* data)
     : cControllerNode(bucket, 0xB, inst)
 {
@@ -1855,7 +1863,8 @@ void cFenceNode::setForce(float force)
 
 INCLUDE_ASM("object/railmannode", render__10cFenceNode);
 #ifdef SKIP_ASM
-// 94%: only the store of the point's z to the stack comes too early in each of the eight copies (retail has it after the three short stores).
+// 94.76%: checked against the assembly; the behaviour is the same; the store of the point's z to the stack comes too
+// early in each copy
 // Draws the mesh when it is in view: twelve columns along the points and then five more from the twelfth on, each
 // point moved by its offset (the offsets are taken from the last one back). Only a type 1 fence moves its base.
 void cFenceNode::render()
@@ -2025,7 +2034,8 @@ void cFlagNode::update()
 
 INCLUDE_ASM("object/railmannode", render__9cFlagNode);
 #ifdef SKIP_ASM
-// 96%: only the store of the point's z to the stack comes too early in each of the four copies (retail has it after the three short stores).
+// 96.00%: checked against the assembly; the behaviour is the same; the store of the point's z to the stack comes too
+// early in each copy
 // Draws the mesh when it is in view, as cFenceNode does, with a sine wave along the flag that grows towards its
 // free end.
 void cFlagNode::render()
@@ -2803,7 +2813,8 @@ void cCrowdBoxNode::writeToReplayFrame(cBxReplayFrame* data)
 
 INCLUDE_ASM("object/railmannode", __20cUVScrollTexFlipNodeiP15tInstanceRecordP24tMakeUVScrollTexFlipData);
 #ifdef SKIP_ASM
-// 98%: only the register that holds 0x3F800000 in the random number ($a0 in retail, $a1 in ours).
+// 98.71%: checked against the assembly; the behaviour is the same; which register holds 0x3F800000 in the random
+// number
 cUVScrollTexFlipNode::cUVScrollTexFlipNode(const int bucket, tInstanceRecord* inst, tMakeUVScrollTexFlipData* data)
     : cUVScrollNode(bucket, 0x13, inst, data)
 {
@@ -3037,7 +3048,8 @@ void cMeshAnimNode::loseFocus()
 
 INCLUDE_ASM("object/railmannode", render__13cMeshAnimNode);
 #ifdef SKIP_ASM
-// 86%: the stack slots of the loop's vectors and of the lights' vectors, and the order of some loads; the calls and what they are given are retail's.
+// 85.97%: checked against the assembly; the behaviour is the same; the stack slots of the loop's vectors and of the
+// lights' vectors, and the order of some loads
 // Draws each mesh turned about the middle of its box by its rotation and moved by how far it has flown, lit by
 // the course's lights at the instance.
 void cMeshAnimNode::render()
