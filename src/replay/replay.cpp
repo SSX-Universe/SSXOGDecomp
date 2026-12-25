@@ -1601,8 +1601,6 @@ extern "C" void appendControlCmd(cReplayCache* cache, const tControlCmd& cmd)
 
 INCLUDE_ASM("replay/replay", addControlCmd__12cReplayCacheRC11tControlCmd);
 #ifdef SKIP_ASM
-// Descriptive name: the command is one word.
-// 83.4%: checked against the assembly; the compare of the two commands is laid out differently
 static inline bool differ(const tControlCmd& a, const tControlCmd& b)
 {
     for (int i = 0; i < 1; i++) {
@@ -1617,22 +1615,25 @@ bool cReplayCache::addControlCmd(const tControlCmd& cmd)
 {
     if (RecordCursor > 0) {
         int index = (RecordCursor - 1) % 200;
-        if (!differ(cmd, Current->Commands[index]) && Current->Counts[index] < 0xFF) {
-            Current->Counts[index]++;
-        } else {
+        if (differ(cmd, Current->Commands[index])) {
             appendControlCmd(this, cmd);
+            return true;
         }
+        if (Current->Counts[index] < 0xFF) {
+            Current->Counts[index]++;
+            return true;
+        }
+        appendControlCmd(this, cmd);
         return true;
-    }
-    ASSERT(First == 0);
+    }    ASSERT(First == 0);
     tReplayCmdBlock* block = newContinuationCmdBlock(this, cmd);
     ASSERT(Current);
-    if (block) {
-        Current = block;
-        RecordCursor = 1;
-        return true;
+    if (!block) {
+        return false;
     }
-    return false;
+    Current = block;
+    RecordCursor = 1;
+    return true;
 }
 #endif
 
@@ -2920,15 +2921,15 @@ void cReplay::writeFramesStart()
 
 INCLUDE_ASM("replay/replay", writeFrames__7cReplay);
 #ifdef SKIP_ASM
-// 79.5%: checked against the assembly; the loads and stores of the header come in another order
+// 82.4%: checked against the assembly; the loads and stores of the header come in another order
 // Gives the writer the next piece of the frames: a block of the current frame, or the next frame's header.
 void cReplay::writeFrames()
 {
     if (WriteBlockData) {
-        char* block = WriteBlockData;
+        tReplayFrameBlock* block = reinterpret_cast<tReplayFrameBlock*>(WriteBlockData);
+        WriteSrc = block->Data;
         WriteSrcSize = 0x3FC;
-        WriteSrc = block + 4;
-        WriteBlockData = *reinterpret_cast<char**>(block);
+        WriteBlockData = reinterpret_cast<char*>(block->Next);
         return;
     }
     cReplayFrame* frame = WriteFrame;
@@ -2938,19 +2939,18 @@ void cReplay::writeFrames()
         save->Tick = frame->FrameStartTick;
         save->Data.Marker = 0x11111111;
         save->HoldCount = frame->HoldCount;
-        const int* words = reinterpret_cast<const int*>(frame);
-        int size = words[0x14 / 4];
         int count = 0;
-        for (tReplayFrameBlock* block = *reinterpret_cast<tReplayFrameBlock* const*>(frame); block;
-             block = block->Next) {
+        tReplayFrameBlock* block = frame->Block;
+        save->Data.Size = frame->Size;
+        while (block) {
+            block = block->Next;
             count++;
         }
-        save->Data.Size = size;
         save->Data.Count = count;
-        save->Data.Offset = words[0xC / 4] - 4 - words[1];
+        save->Data.Offset = frame->WriteData - 4 - reinterpret_cast<char*>(frame->WriteBlock);
         WriteSrc = reinterpret_cast<char*>(save);
         WriteSrcSize = sizeof(tReplayFrameSave);
-        WriteBlockData = *reinterpret_cast<char* const*>(frame);
+        WriteBlockData = reinterpret_cast<char*>(frame->Block);
         WriteFrame = frame->Next;
         if (WriteFrame && WriteFrame == SaveFrame) {
             WriteFrame = WriteFrame->Next;

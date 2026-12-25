@@ -867,12 +867,12 @@ public:
     /* 0xBA4 */ int UnknownBA4;
     /* 0xBA8 */ int UnknownBA8;
     /* 0xBAC */ int UnknownBAC;
-    /* 0xBB0 */ int UnknownBB0;
+    /* 0xBB0 */ tBool UnknownBB0;
     /* 0xBB4 */ int UnknownBB4; // frame numbers, 0x18 after the current one
     /* 0xBB8 */ int UnknownBB8;
     /* 0xBBC */ int UnknownBBC;
     /* 0xBC0 */ int UnknownBC0;
-    /* 0xBC4 */ int UnknownBC4;
+    /* 0xBC4 */ tBool UnknownBC4;
     /* 0xBC8 */ cFE3DPopup* UnknownBC8;
     /* 0xBCC */ cFE3DMCOverlay* UnknownBCC;
     /* 0xBD0 */ int UnknownBD0;
