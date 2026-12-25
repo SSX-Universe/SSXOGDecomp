@@ -1803,16 +1803,17 @@ void cGameData::setupEvent()
 
 INCLUDE_ASM("main/gamedata", resetRecord__9cGameDataP9tRiderDefP12tRiderRecord);
 #ifdef SKIP_ASM
-// 75.00%: checked against the assembly; the behaviour is the same; the zero stores are placed differently (all 720
-// statement orders tried)
 void cGameData::resetRecord(tRiderDef* rider, tRiderRecord* record)
 {
     record->Rider = rider->Unknown00;
     record->Unknown04 = rider->Unknown1C;
     record->Outfit = 0;
     record->Board = 0;
-    record->Unknown0C = rider->Unknown34;
-    record->Unknown08 = rider->Unknown24;
+    // Both are loaded, in this order, before either store.
+    int unknown24 = rider->Unknown24;
+    int unknown34 = rider->Unknown34;
+    record->Unknown0C = unknown34;
+    record->Unknown08 = unknown24;
 }
 #endif
 

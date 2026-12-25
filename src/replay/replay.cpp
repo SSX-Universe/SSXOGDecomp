@@ -2044,18 +2044,20 @@ void cBxReplayFrame::readSkip(int size)
 
 INCLUDE_ASM("replay/replay", peekObjNodeType__14cBxReplayFrame);
 #ifdef SKIP_ASM
-// 90.0%: checked against the assembly; the cursor is addressed from another base register
 // The third word of the 12-byte record at the read cursor (a node's type), without moving the cursor.
 int cBxReplayFrame::peekObjNodeType()
 {
     int record[3];
+    // The cursor's address is taken before the test and again after the read, as retail does.
+    tReplayFrameCursor* cursor = &Cursor18;
     ASSERT(ReadBlock != 0 && ReadData != 0);
-    Cursor18.Data = ReadData;
-    Cursor18.Block = ReadBlock;
+    cursor->Data = ReadData;
+    cursor->Block = ReadBlock;
     read(reinterpret_cast<char*>(record), 0xC);
-    ASSERT(Cursor18.Block != 0 && Cursor18.Data != 0);
-    ReadBlock = Cursor18.Block;
-    ReadData = Cursor18.Data;
+    tReplayFrameCursor* after = &Cursor18;
+    ASSERT(after->Block != 0 && after->Data != 0);
+    ReadBlock = after->Block;
+    ReadData = after->Data;
     return record[2];
 }
 #endif

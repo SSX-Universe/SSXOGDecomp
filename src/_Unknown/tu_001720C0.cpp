@@ -588,18 +588,19 @@ extern "C" void drawColourRect(void* self, int x, int y, int w, int h, const tAR
 
 INCLUDE_ASM("_Unknown/tu_001720C0", selectItem__11cFE3DWidgeti);
 #ifdef SKIP_ASM
-// 90.0%: checked against the assembly; the behaviour is the same; one nop: retail loads the first flag before the
-// loop
 void cFE3DWidget::selectItem(int index)
 {
     cFE3DWidget* item = this;
-    do {
-        if (item->Unknown8) {
-            item->UnknownC = index == 0;
-            index--;
-        }
-        item = item->Unknown20;
-    } while (item);
+// A goto and not a do loop: GCC aligns the top of a loop statement with a nop retail does not have.
+next:
+    if (item->Unknown8) {
+        item->UnknownC = index == 0;
+        index--;
+    }
+    item = item->Unknown20;
+    if (item) {
+        goto next;
+    }
     ASSERT(index >= 0);
 }
 #endif

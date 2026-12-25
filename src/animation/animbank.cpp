@@ -318,12 +318,9 @@ void tUnknownAnimEntry::stream(cAsyncBigFile* archive, const char* name, int pri
 
 INCLUDE_ASM("animation/animbank", __14cUnknown146910);
 #ifdef SKIP_ASM
-// 94.3%: differing rows checked against the assembly; the behaviour is the same; the first pool's address is in another register,
-// and the order of the pool and state stores differs
-cUnknown146910::cUnknown146910()
+cUnknown146910::cUnknown146910() : State(0)
 {
     MEM_fill(Loaded, 0, sizeof(Loaded));
-    State = 0;
 }
 #endif
 
