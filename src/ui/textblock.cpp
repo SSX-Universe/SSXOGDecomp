@@ -320,19 +320,19 @@ int cUnknown19AA08::getWidth()
 
 INCLUDE_ASM("ui/textblock", _GLOBAL_$I$__14cUnknown19AA08);
 
-INCLUDE_ASM("ui/textblock", func_0019B4B8__9c2DRenderRC5tARGB);
+INCLUDE_ASM("ui/textblock", textBlockSetColour__9c2DRenderRC5tARGB);
 #ifdef SKIP_ASM
 // This file's copy of setColour.
-void c2DRender::func_0019B4B8(const tARGB& colour)
+void c2DRender::textBlockSetColour(const tARGB& colour)
 {
-    func_00177900(colour.A, colour.R, colour.G, colour.B);
+    setColourValues(colour.A, colour.R, colour.G, colour.B);
 }
 #endif
 
-INCLUDE_ASM("ui/textblock", func_0019B4D0__FPv);
+INCLUDE_ASM("ui/textblock", textBlockFreeBlock__FPv);
 #ifdef SKIP_ASM
 // This file's copy of the memory header's inline that frees a block.
-void func_0019B4D0(void* block)
+void textBlockFreeBlock(void* block)
 {
     if (isInPool(&D_00298590, block)) {
         MemPool_Free(&D_00298590, block);
@@ -344,10 +344,10 @@ void func_0019B4D0(void* block)
 }
 #endif
 
-INCLUDE_ASM("ui/textblock", func_0019B538__FPv);
+INCLUDE_ASM("ui/textblock", textBlockFreeArray__FPv);
 #ifdef SKIP_ASM
 // A second copy of the same code.
-void func_0019B538(void* block)
+void textBlockFreeArray(void* block)
 {
     if (isInPool(&D_00298590, block)) {
         MemPool_Free(&D_00298590, block);
@@ -359,10 +359,10 @@ void func_0019B538(void* block)
 }
 #endif
 
-INCLUDE_ASM("ui/textblock", func_0019B5A0__9c2DRenderffff);
+INCLUDE_ASM("ui/textblock", textBlockSetColourValues__9c2DRenderffff);
 #ifdef SKIP_ASM
-// This file's copy of func_00177900.
-void c2DRender::func_0019B5A0(float a, float r, float g, float b)
+// This file's copy of setColourValues.
+void c2DRender::textBlockSetColourValues(float a, float r, float g, float b)
 {
     ASSERT(r <= 1.0f && g <= 1.0f && b <= 1.0f);
     Colour.A = a;

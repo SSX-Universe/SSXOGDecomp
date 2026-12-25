@@ -10,7 +10,7 @@
 struct tUnknown1EF740 {
     tUnknown1EF740() { Unknown00 = 0; }
     virtual ~tUnknown1EF740();
-    virtual void func_001EF738(int pool); // keeps the pool
+    virtual void setPool(int pool); // keeps the pool
     virtual void addTextureTags(int arg) = 0;
     virtual void resolveTextures(int arg) = 0;
     int Unknown00;
@@ -47,43 +47,43 @@ struct tUnknown1EE3E8Vector;
 struct tUnknown1EE3E8 : tUnknown1EF740 {
     tUnknown1EE3E8(); // in line in the rider's constructor; ai/boarder defines it
     virtual ~tUnknown1EE3E8();
-    void func_001EE430();
+    void reset();
     void createOwners(int count);
-    t4Vector func_001EF058(int item, int index, const t4Matrix* matrices);
+    t4Vector getNormal(int item, int index, const t4Matrix* matrices);
     void setScale(const float* scale);
-    void func_001EED60(int flag);
+    void drawParts(int flag);
     tUnknown1EF560Owner* getOwner(int index);
     void copyMatrix(void* dest, int unused, int index);
-    void func_001EE750(int index, int slot);
-    void func_001EE798(int slot);
-    void func_001EEE30();
-    void func_001EE960(const char* data, void* object);
+    void drawPart(int index, int slot);
+    void drawPartUntextured(int slot);
+    void drawBlended();
+    void sendShadowMatrices(const char* data, void* object);
     void setMatrixData(char* data);
     void sendMatrices(char* data);
-    void func_001EEAB0(int index);
-    void func_001EF0B0(int arg);
+    void drawLevel(int index);
+    void poseMeshes(int arg);
     // The vtable's slots after the destructor, in retail's order.
-    virtual void func_001EF738(int pool);
+    virtual void setPool(int pool);
     virtual void addTextureTags(int arg);
     virtual void resolveTextures(int arg);
-    virtual void func_001EE480();
-    void func_001EF088(int arg);
-    void func_001EF098(int arg);
-    void func_001EF0A8(const t4Matrix* matrix, const t4Vector* first, const t4Vector* second);
+    virtual void linkPoses();
+    void poseBoard(int arg);
+    void poseBody(int arg);
+    void poseRider(const t4Matrix* matrix, const t4Vector* first, const t4Vector* second);
     char* getMatrixData();
     int getNumOwners();
-    void func_001EF248(int value);
-    int func_001EF250();
-    int func_001EF258();
-    int func_001EF268(int index);
-    int func_001EF280(int index);
-    void func_001EF298(int a, int b);
+    void setNumParts(int value);
+    int getNumParts();
+    int getNumMeshes();
+    int getPartMesh(int index);
+    int getMeshPart(int index);
+    void mapMeshToPart(int a, int b);
     void clearInUse();
     void setInUse();
     int isInUse();
-    char* func_001EF2E0(int index);
-    void func_001EE548();
-    void func_001EE588();
+    char* getPose(int index);
+    void resetPoses();
+    void applyPoseBlends();
     tRiderModelSkeleton Unknown0008[17]; // 0x8
     tRiderModelPose Unknown3E30[17]; // 0x3E30
     int InUse;

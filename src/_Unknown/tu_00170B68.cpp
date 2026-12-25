@@ -90,7 +90,7 @@ extern tFE3DSlot D_00280FE0[8];
 extern "C" int SYNCTASK_run(int mode);
 class tUnknown1E9478 {
 public:
-    void func_001E9528(int a, int b);
+    void setFileManagers(int a, int b);
 };
 void getTweenTime(float* value, float* period);
 void restoreTweenTime(float value, float period);
@@ -403,7 +403,7 @@ cFE3DCharSelScreen::cFE3DCharSelScreen(tFE3DModule* module)
     UnknownBA0 = 0;
     UnknownBA4 = 0;
     reinterpret_cast<tUnknown1E9478*>(reinterpret_cast<char*>(UnknownB3C) + 0x40)
-        ->func_001E9528(reinterpret_cast<int>(UnknownB3C) + 0x10, reinterpret_cast<int>(UnknownB3C) + 0x28);
+        ->setFileManagers(reinterpret_cast<int>(UnknownB3C) + 0x10, reinterpret_cast<int>(UnknownB3C) + 0x28);
     UnknownB38 = 4;
     UnknownB90 = 0;
     UnknownBA8 = D_002852F8.Unknown6DC;
@@ -430,7 +430,7 @@ void cFE3DCharSelScreen::setPlayerRider(int player, cFE3DBoardObject* board)
     if (id != UnknownB3C->getRiderId(player)) {
         gGameData.setupSlot(player, id);
         updateRanking();
-        D_002C4910 = func_0016F2D8(getCursorId(UnknownB3C->Unknown46C), UnknownB3C->Unknown46C);
+        D_002C4910 = getEntryIndex(getCursorId(UnknownB3C->Unknown46C), UnknownB3C->Unknown46C);
         board->loadChoice();
         board->loadRiderModel();
     }
@@ -571,8 +571,8 @@ int cFE3DCharSelScreen::process()
             return 0;
         }
     }
-    int buttons = func_001703D0(UnknownB3C->Unknown46C);
-    D_002C4910 = func_0016F2D8(getCursorId(UnknownB3C->Unknown46C), UnknownB3C->Unknown46C);
+    int buttons = inputMenu(UnknownB3C->Unknown46C);
+    D_002C4910 = getEntryIndex(getCursorId(UnknownB3C->Unknown46C), UnknownB3C->Unknown46C);
     if (buttons & 0x880) {
         for (unsigned int i = 0; i < 8; i++) {
             if (getCursorId(UnknownB3C->Unknown46C) != D_00280FA0[i].Item) {
@@ -590,13 +590,13 @@ int cFE3DCharSelScreen::process()
                 int value;
                 UnknownB3C->getNextScreen(&screen, &value);
                 changeScreen(screen, value);
-                if (!board || board->func_0017ABA8() != 1) {
+                if (!board || board->isRiderModelLoaded() != 1) {
                     UnknownB3C->Unknown4F4 = 1;
                     return 4;
                 }
                 UnknownBA0 = 1;
             } else {
-                gpBXAudio->func_001FAFA8();
+                gpBXAudio->PlayValueLimit();
             }
         }
     } else if (buttons & 0x120) {
@@ -633,7 +633,7 @@ void cFE3DCharSelScreen::update()
                 } else {
                     *reinterpret_cast<int*>(reinterpret_cast<char*>(view) + 0x2C0) = 0;
                 }
-                view->func_00168BD8();
+                view->draw();
                 *reinterpret_cast<int*>(reinterpret_cast<char*>(view) + 0x2C0) = 0;
             } while (i++ < 2);
         }
@@ -652,9 +652,9 @@ void cFE3DCharSelScreen::draw(int arg)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00170B68", func_00170AB0__18cFE3DCharSelScreen);
+INCLUDE_ASM("_Unknown/tu_00170B68", isChoiceLocked__18cFE3DCharSelScreen);
 #ifdef SKIP_ASM
-int cFE3DCharSelScreen::func_00170AB0()
+int cFE3DCharSelScreen::isChoiceLocked()
 {
     int flags = getCursorObject(UnknownB3C->Unknown46C)->Flags & 8;
     return flags != 0;
@@ -690,9 +690,9 @@ void cFE3DCharSelScreen::animate()
 
 INCLUDE_ASM("_Unknown/tu_00170B68", _GLOBAL_$I$setRGB__11tFE3DColourfff);
 
-INCLUDE_ASM("_Unknown/tu_00170B68", func_00170AC8__18cFE3DCharSelScreen);
+INCLUDE_ASM("_Unknown/tu_00170B68", isSecondPromptEnabled__18cFE3DCharSelScreen);
 #ifdef SKIP_ASM
-int cFE3DCharSelScreen::func_00170AC8()
+int cFE3DCharSelScreen::isSecondPromptEnabled()
 {
     return UnknownBA0 == 0;
 }

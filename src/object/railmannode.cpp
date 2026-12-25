@@ -33,14 +33,14 @@ extern int D_0031D498[];
 int bxStringHash(char* name);
 void drawRecordInstance(cCourseData* table, tInstanceRecord* inst, const t4Matrix* transform, tLightMats* lights); // draws it
 // The course's light at a point: an ambient colour, three colours and three directions.
-void func_0021D410(cCourseData* table, const t4vect* position, tBoarderRenderVector* ambient,
+void getCourseLight(cCourseData* table, const t4vect* position, tBoarderRenderVector* ambient,
                    tBoarderRenderVector* colours, tBoarderRenderVector* directions);
 // render/lightman's setLightMats is declared in object/animobject.h.
 void turnLightMats(tLightMats* lights, const t4Matrix* transform); // turns the directions into the model's space
 #endif
 
 t4Vector& func_0012F278(t4Vector& a, const t4Vector& b);
-void func_0012F210(void* block);
+void railmanNodeFreeBlock(void* block);
 
 
 INCLUDE_ASM("object/railmannode", __11cRollerNodeiP15tInstanceRecordP8cBoarderPC12tCollideInfoPC11tScriptPoseP15tMakeRollerData);
@@ -76,7 +76,7 @@ cRollerNode::cRollerNode(const int bucket, tInstanceRecord* inst, cBoarder* ride
     InvBodyMOI = SphTree.GetInvMomentOfInertia();
     InvBodyMOI *= 0.075f;
     tPose pose(checkAligned(Instance->m_fmTransform));
-    func_0012F1F8(pose.P, pose.Q.xform(StateUnknown70));
+    addDirection(pose.P, pose.Q.xform(StateUnknown70));
     setPose(pose);
     updateMOI();
     updateImplicit();
@@ -181,7 +181,7 @@ INCLUDE_ASM("object/railmannode", getBodyPose__11cRollerNode);
 tPose cRollerNode::getBodyPose()
 {
     tPose pose = Pose;
-    func_0012F1F8(pose.P, -Pose.Q.xform(StateUnknown70));
+    addDirection(pose.P, -Pose.Q.xform(StateUnknown70));
     return pose;
 }
 #endif
@@ -396,7 +396,7 @@ void cRollerNode::render()
         t4Vector colours[3];
         t4Vector directions[3];
         t4Vector position = getMatrixPosition(matrix);
-        func_0021D410(&gCourseData, &position, reinterpret_cast<tBoarderRenderVector*>(&ambient),
+        getCourseLight(&gCourseData, &position, reinterpret_cast<tBoarderRenderVector*>(&ambient),
                       reinterpret_cast<tBoarderRenderVector*>(colours),
                       reinterpret_cast<tBoarderRenderVector*>(directions));
         setLightMats(&lights, &ambient, &directions[0], &colours[0], &directions[1], &colours[1], &directions[2],
@@ -3089,7 +3089,7 @@ void cMeshAnimNode::render()
         t4Vector directions[3];
         t4Vector position = getMatrixPosition(inst->m_fmTransform);
         tLightMats lights;
-        func_0021D410(&gCourseData, &position, reinterpret_cast<tBoarderRenderVector*>(&ambient),
+        getCourseLight(&gCourseData, &position, reinterpret_cast<tBoarderRenderVector*>(&ambient),
                       reinterpret_cast<tBoarderRenderVector*>(colours),
                       reinterpret_cast<tBoarderRenderVector*>(directions));
         setLightMats(&lights, &ambient, &directions[0], &colours[0], &directions[1], &colours[1], &directions[2],
@@ -3491,10 +3491,10 @@ void cRollerNode::loseFocus()
 #endif
 
 
-INCLUDE_ASM("object/railmannode", func_0012F0C8__14cBroadPhaseBoxP6t4vect);
+INCLUDE_ASM("object/railmannode", setBoundsFromCorners__14cBroadPhaseBoxP6t4vect);
 #ifdef SKIP_ASM
 // This file's copy of a function in line: gives the box the two corners of an array.
-void cBroadPhaseBox::func_0012F0C8(t4vect* box)
+void cBroadPhaseBox::setBoundsFromCorners(t4vect* box)
 {
     setBounds(&box[0], &box[1]);
 }
@@ -3504,7 +3504,7 @@ INCLUDE_ASM("object/railmannode", move__10cRigidBodyRC8t4Vector);
 #ifdef SKIP_ASM
 void cRigidBody::move(const t4Vector& offset)
 {
-    func_0012F1F8(Pose.P, offset);
+    addDirection(Pose.P, offset);
 }
 #endif
 
@@ -3529,28 +3529,28 @@ tquat multiplyQuats(const tquat& a, const tquat& b)
 }
 #endif
 
-INCLUDE_ASM("object/railmannode", func_0012F1C8__FRC8t4Vectorf);
+INCLUDE_ASM("object/railmannode", railmanNodeScaleVector__FRC8t4Vectorf);
 #ifdef SKIP_ASM
-t4Vector func_0012F1C8(const t4Vector& a, float scale)
+t4Vector railmanNodeScaleVector(const t4Vector& a, float scale)
 {
     return a * scale;
 }
 #endif
 
-INCLUDE_ASM("object/railmannode", func_0012F1F8__FR8t4VectorRC8t4Vector);
+INCLUDE_ASM("object/railmannode", addDirection__FR8t4VectorRC8t4Vector);
 #ifdef SKIP_ASM
 // Adds a direction to a vector.
-void func_0012F1F8(t4Vector& a, const t4Vector& b)
+void addDirection(t4Vector& a, const t4Vector& b)
 {
     ASSERT(b.w() == 0.0f);
     func_0012F278(a, b);
 }
 #endif
 
-INCLUDE_ASM("object/railmannode", func_0012F210__FPv);
+INCLUDE_ASM("object/railmannode", railmanNodeFreeBlock__FPv);
 #ifdef SKIP_ASM
 // This file's copy of the game's free: back to the pool the block lies in, or to REAL.
-void func_0012F210(void* block)
+void railmanNodeFreeBlock(void* block)
 {
     if (isInPool(&D_00298590, block)) {
         MemPool_Free(&D_00298590, block);

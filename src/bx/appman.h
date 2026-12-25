@@ -38,7 +38,7 @@ public:
     int fill();
     char* getPath(int index);
     int findId(int value);
-    int func_0018AEA8(int index);
+    int getEntryId(int index);
 
     /* 0x000 */ int NumEntries; // how many entries are filled in
     /* 0x004 */ tAIUnknown64Entry Entries[12];

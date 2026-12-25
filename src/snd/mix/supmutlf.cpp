@@ -30,14 +30,14 @@ extern "C" int SFILTER_unpackmtpf(SFILTERNODE* node, int frames, short* temp, sh
             state->psamples = packet;
             if (packet == 0) {
                 if (state->played != 0) {
-                    func_0022D8C8(out, frames * 4);
+                    SNDI_memclear(out, frames * 4);
                 }
                 state->totalframes = 0;
                 break;
             }
             if (packet[0] != 0) {
                 state->bufframes = 0;
-                func_00231CE0(packet + 1, &state->decoder);
+                MUT_initdecoder(packet + 1, &state->decoder);
             } else {
                 state->decoder.bitcount = 8;
                 state->decoder.src = packet + 2;
@@ -45,7 +45,7 @@ extern "C" int SFILTER_unpackmtpf(SFILTERNODE* node, int frames, short* temp, sh
             }
         }
         if (state->bufframes == 0) {
-            func_00231EF8(&state->decoder, 0);
+            MUT_decodeframe(&state->decoder, 0);
             state->bufframes = 432;
         }
         int n = state->totalframes - state->curframe;
@@ -67,15 +67,15 @@ extern "C" int SFILTER_unpackmtpf(SFILTERNODE* node, int frames, short* temp, sh
 }
 #endif
 
-INCLUDE_ASM("snd/mix/supmutlf", func_00230600);
+INCLUDE_ASM("snd/mix/supmutlf", SFILTER_unpackmtpfinit);
 #ifdef SKIP_ASM
-extern "C" void func_00230600(SFILTERNODE* node, UNPACKINITPARAMS* params)
+extern "C" void SFILTER_unpackmtpfinit(SFILTERNODE* node, UNPACKINITPARAMS* params)
 {
     UNPACKMUTPSTATE* state = reinterpret_cast<UNPACKMUTPSTATE*>(node);
 
     state->sfn.filterfn = SFILTER_unpackmtpf;
-    state->channel = func_00234218(func_00234168(params->voice));
-    int platchan = func_00234198(params->voice);
+    state->channel = SNDPKTPLAYI_voicetopackethandle(SNDDRV_getmastervoice(params->voice));
+    int platchan = SNDDRV_getsamplechan(params->voice);
     state->psamples = 0;
     state->totalframes = 0;
     state->curframe = 0;
@@ -83,6 +83,6 @@ extern "C" void func_00230600(SFILTERNODE* node, UNPACKINITPARAMS* params)
     state->played = 0;
     state->convert.pfnnext = 0;
     state->platchan = platchan;
-    func_00232A10(&state->convert);
+    SFILTER_ft16init(&state->convert);
 }
 #endif

@@ -6,10 +6,10 @@ extern void* gDefaultHeap;
 extern "C" void func_00259AE8(void* memory);
 #endif
 
-INCLUDE_ASM("mem/memstd", func_0023B3E8);
+INCLUDE_ASM("mem/memstd", MEM_shutdown);
 #ifdef SKIP_ASM
 // At exit: removes every class and frees their memory.
-extern "C" void func_0023B3E8(void)
+extern "C" void MEM_shutdown(void)
 {
     for (int i = 0; i < 16; i++) {
         if (memclass[i] != 0) {
@@ -40,10 +40,10 @@ extern "C" int MEM_size(void* data)
 }
 #endif
 
-INCLUDE_ASM("mem/memstd", func_0023B468);
+INCLUDE_ASM("mem/memstd", MEM_name);
 #ifdef SKIP_ASM
 // The name stored after a block's data, or 0.
-extern "C" const char* func_0023B468(void* data)
+extern "C" const char* MEM_name(void* data)
 {
     MEMBLOCK* block = static_cast<MEMBLOCK*>(data) - 1;
     const char* name = 0;
@@ -55,9 +55,9 @@ extern "C" const char* func_0023B468(void* data)
 }
 #endif
 
-INCLUDE_ASM("mem/memstd", func_0023B4B0);
+INCLUDE_ASM("mem/memstd", MEM_blocktype);
 #ifdef SKIP_ASM
-extern "C" int func_0023B4B0(void* data)
+extern "C" int MEM_blocktype(void* data)
 {
     return (static_cast<MEMBLOCK*>(data) - 1)->type;
 }

@@ -17,7 +17,7 @@ extern "C" int SNDI_fxrestore(int flags, int value, int type, int second, int th
     fx->Unknown00 = type;
     fx->Unknown08 = second;
     fx->Unknown0C = third;
-    func_0022C878(flags);
+    SNDDRV_selectfx(flags);
     return SNDI_fxbuslevel(flags, type ? value : 0);
 }
 #endif
@@ -39,7 +39,7 @@ extern "C" int SNDI_fxbuslevel(int flags, int value)
     if (flags & 0x20) {
         sndgs.fxbus[bus].Unknown05 = value;
     }
-    result = func_0022C8E0(flags, value);
+    result = SNDDRV_setfxbuslevel(flags, value);
     if (result < 0) {
         return result;
     }

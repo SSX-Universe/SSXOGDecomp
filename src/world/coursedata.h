@@ -177,7 +177,7 @@ public:
     tPS2TGroup* findGroup(int index)
     {
         ASSERT(index >= 0 && index < NumGroups);
-        return func_0021F730(index) ? 0 : Groups[index].Group;
+        return isSectionEmpty(index) ? 0 : Groups[index].Group;
     }
     // The same for a number from the course's data, where 0xFFFF is none.
     tPS2TGroup* getSection(int section)
@@ -190,7 +190,7 @@ public:
 
     // Whether a group of the table is not loaded. A header function that retail does not inline: each file that
     // uses it has a copy, and the calls go to the first, intersect/intersect's.
-    bool func_0021F730(int index);
+    bool isSectionEmpty(int index);
     bool isGroupFree(int index); // world/coursedata's copy
     // Looks the patch up in FwdDiffCache (an inline wrapper: intersect/worldinttypes has the copy).
     void GetFwdDiff(const tPatchRecord* patch, tAIFwdDiff** diff);
@@ -239,12 +239,12 @@ void restartScript(cCourseData* table, int script);
 void markGroupInstances(cCourseData* table, tPS2TGroup* group);
 void freeCourseScripts(cCourseData* table);
 void loadCourseTextures(cCourseData* table, const char* name);
-void func_00223320(cCourseData* table, const char* name);
+void loadTableShapes(cCourseData* table, const char* name);
 void func_00223348(cCourseData* table);
 tTexFlipRecord* getTexFlip(cCourseRefMan* man, int id);
 tRailResource* getRailResource(cCourseRefMan* man, int id);
 // Loads every image of a shape file as a texture; returns the first one's number.
-int func_00223380(cCourseData* table, const char* name);
+int addShapeTextures(cCourseData* table, const char* name);
 int loadShapeTextures(cCourseData* table, const char* name); // the same, or -1 without the file
 tPatchRecord* getPatch(cCourseData* table, int section, int node, int patch);
 tInstanceRecord* findCourseInstance(cCourseData* table, tInstanceId id);

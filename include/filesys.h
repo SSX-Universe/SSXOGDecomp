@@ -12,7 +12,7 @@ int FILE_loadat(const char* name, void* address, int maxsize); // loads it at ad
 // What the .mdr model loader (render/mdrmodel) calls; the names are not known.
 int FILE_exists(const char* name);
 int FILE_unpacksize(const char* name); // a size for the file, 0 when FILE_size has to be asked
-int func_00237148(const char* name, void* address, int unknown); // loads it at address
+int FILE_loadinto(const char* name, void* address, int unknown); // loads it at address
 
 // What bx/asyncbigfile calls, under Tricky's names for the functions its source calls in the same places
 // (0x00239028, 0x00236370, 0x00236510 and 0x002369A0 in this game).

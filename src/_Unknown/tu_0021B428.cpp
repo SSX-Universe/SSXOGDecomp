@@ -40,11 +40,11 @@ struct tCourseGrid {
 };
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0021B428", func_0021B428);
+INCLUDE_ASM("_Unknown/tu_0021B428", getGridCell);
 #ifdef SKIP_ASM
 // 0% (same operations): retail converts and divides the two coordinates side by side
 // The cell of the grid that holds a point.
-extern "C" char* func_0021B428(tCourseTables* tables, tCourseGrid* grid, int x, int y)
+extern "C" char* getGridCell(tCourseTables* tables, tCourseGrid* grid, int x, int y)
 {
     float size = static_cast<float>(grid->CellSize);
     int column = EA::Math::floatToInt((static_cast<float>(x) - tables->Header->MinX) / size / 100.0f);
@@ -85,11 +85,11 @@ extern "C" int* func_0021B4E0(tCourseTables* tables, int index)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0021B428", func_0021B4F0);
+INCLUDE_ASM("_Unknown/tu_0021B428", setupCourseTables);
 #ifdef SKIP_ASM
 // 96%: register use differs
 // Finds the tables that follow the header; a table with nothing in it is left null.
-extern "C" void func_0021B4F0(tCourseTables* tables, int cells)
+extern "C" void setupCourseTables(tCourseTables* tables, int cells)
 {
     tables->Cells = reinterpret_cast<char*>(tables->Header) + 0x30;
     tables->Words = reinterpret_cast<int*>(tables->Cells + cells * 0x30);

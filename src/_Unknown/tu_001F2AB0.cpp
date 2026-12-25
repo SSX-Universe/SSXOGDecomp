@@ -16,16 +16,16 @@ extern cGameData gGameData;
 
 // The event functions take their values by address, as generated C code does; they keep C names here.
 extern "C" {
-void func_001F2AB0(int* p0, int* p1, int* p2);
-void func_001F2B18(int* p0);
-void func_001F2B68(int* p0, int* p1, int* p2);
+void addRoundIntroEvent(int* p0, int* p1, int* p2);
+void addTrackIntroEvent(int* p0);
+void addEventIntroEvent(int* p0, int* p1, int* p2);
 void func_001F2BD0(int* p0, int* p1, int* p2, int* p3);
 void func_001F2C40(int* p0, int* p1, int* p2);
 void func_001F2CA8(int* p0, int* p1);
-void func_001F2D00(int* p0, int* p1, int p2, int* p3, int* p4);
+void addPathRemarkEvent(int* p0, int* p1, int p2, int* p3, int* p4);
 }
 
-int func_001F2D78(int value);
+int getTrackSpeechBit(int value);
 
 // What the rider keeps at 0x394 (ai/boarderstate.h declares it as another type).
 struct tSpeechRiderInfo {
@@ -42,9 +42,9 @@ static inline cReplay* getReplay()
     return replay;
 }
 
-INCLUDE_ASM("_Unknown/tu_001F2AB0", func_001F2AB0);
+INCLUDE_ASM("_Unknown/tu_001F2AB0", addRoundIntroEvent);
 #ifdef SKIP_ASM
-void func_001F2AB0(int* p0, int* p1, int* p2)
+void addRoundIntroEvent(int* p0, int* p1, int* p2)
 {
     tSpeechEvent event;
     event.Data[0] = 0x400C;
@@ -55,9 +55,9 @@ void func_001F2AB0(int* p0, int* p1, int* p2)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001F2AB0", func_001F2B18);
+INCLUDE_ASM("_Unknown/tu_001F2AB0", addTrackIntroEvent);
 #ifdef SKIP_ASM
-void func_001F2B18(int* p0)
+void addTrackIntroEvent(int* p0)
 {
     tSpeechEvent event;
     event.Data[0] = 0x400D;
@@ -66,9 +66,9 @@ void func_001F2B18(int* p0)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001F2AB0", func_001F2B68);
+INCLUDE_ASM("_Unknown/tu_001F2AB0", addEventIntroEvent);
 #ifdef SKIP_ASM
-void func_001F2B68(int* p0, int* p1, int* p2)
+void addEventIntroEvent(int* p0, int* p1, int* p2)
 {
     tSpeechEvent event;
     event.Data[0] = 0x400E;
@@ -118,9 +118,9 @@ void func_001F2CA8(int* p0, int* p1)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001F2AB0", func_001F2D00);
+INCLUDE_ASM("_Unknown/tu_001F2AB0", addPathRemarkEvent);
 #ifdef SKIP_ASM
-void func_001F2D00(int* p0, int* p1, int p2, int* p3, int* p4)
+void addPathRemarkEvent(int* p0, int* p1, int p2, int* p3, int* p4)
 {
     tSpeechEvent event;
     event.Data[0] = 0x4019;
@@ -133,10 +133,10 @@ void func_001F2D00(int* p0, int* p1, int p2, int* p3, int* p4)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001F2AB0", func_001F2D78__Fi);
+INCLUDE_ASM("_Unknown/tu_001F2AB0", getTrackSpeechBit__Fi);
 #ifdef SKIP_ASM
 // The speech library's bit for a track.
-int func_001F2D78(int value)
+int getTrackSpeechBit(int value)
 {
     switch (value) {
     case 0:
@@ -160,9 +160,9 @@ int func_001F2D78(int value)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001F2AB0", func_001F2DD8__8cBXAudio);
+INCLUDE_ASM("_Unknown/tu_001F2AB0", SayEventIntro__8cBXAudio);
 #ifdef SKIP_ASM
-void cBXAudio::func_001F2DD8()
+void cBXAudio::SayEventIntro()
 {
     switch (gGameData.getMode()) {
     case 0:
@@ -171,7 +171,7 @@ void cBXAudio::func_001F2DD8()
         int tracks = 0;
         int places = 0;
         int events = 0;
-        tracks |= func_001F2D78(gGameData.getTrack());
+        tracks |= getTrackSpeechBit(gGameData.getTrack());
         switch (func_00154078(&gGameData)) {
         case 0:
         case 1:
@@ -221,27 +221,27 @@ void cBXAudio::func_001F2DD8()
             break;
         }
         events |= 0xC00;
-        func_001F2B68(&tracks, &places, &events);
+        addEventIntroEvent(&tracks, &places, &events);
         break;
     }
     }
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001F2AB0", func_001F2F68__8cBXAudio);
+INCLUDE_ASM("_Unknown/tu_001F2AB0", SayRoundIntro__8cBXAudio);
 #ifdef SKIP_ASM
 // Descriptive name. An inline: retail forms the object's address and then the part's.
 static inline tRaceRoster& getCourse(cGameData& data)
 {
     return data.Roster;
 }
-void cBXAudio::func_001F2F68()
+void cBXAudio::SayRoundIntro()
 {
     if (getCourse(gGameData).getMode() == 4) {
         int tracks = 0;
         int places = 0;
         int position = 0;
-        tracks |= func_001F2D78(getCourse(gGameData).getTrack());
+        tracks |= getTrackSpeechBit(getCourse(gGameData).getTrack());
         int place = func_00154078(&gGameData);
         switch (place) {
         case 0:
@@ -267,32 +267,32 @@ void cBXAudio::func_001F2F68()
             position |= 8;
             break;
         }
-        func_001F2AB0(&tracks, &places, &position);
+        addRoundIntroEvent(&tracks, &places, &position);
     }
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001F2AB0", func_001F3078__8cBXAudio);
+INCLUDE_ASM("_Unknown/tu_001F2AB0", SayTrackIntro__8cBXAudio);
 #ifdef SKIP_ASM
-void cBXAudio::func_001F3078()
+void cBXAudio::SayTrackIntro()
 {
     switch (gGameData.getMode()) {
     case 0:
     case 2:
     case 4: {
         int tracks = 0;
-        tracks |= func_001F2D78(gGameData.getTrack());
-        func_001F2B18(&tracks);
+        tracks |= getTrackSpeechBit(gGameData.getTrack());
+        addTrackIntroEvent(&tracks);
         break;
     }
     }
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001F2AB0", func_001F30F0__8cBXAudioi);
+INCLUDE_ASM("_Unknown/tu_001F2AB0", SayPathRemark__8cBXAudioi);
 #ifdef SKIP_ASM
 // 80%: retail forms D_002852F8's address for each read of the game, and tests kind 10 and 11 in another block order
-void cBXAudio::func_001F30F0(int kind)
+void cBXAudio::SayPathRemark(int kind)
 {
     cReplay* replay = getReplay();
     if (replay == 0 || replay->AutoReplay == 0) {
@@ -301,7 +301,7 @@ void cBXAudio::func_001F30F0(int kind)
             int kinds = 0;
             int events = 0;
             int surfaces = 0;
-            tracks |= func_001F2D78(gGameData.getTrack());
+            tracks |= getTrackSpeechBit(gGameData.getTrack());
             if (kind == 10) {
                 kinds |= 4;
             } else if (kind == 11) {
@@ -333,13 +333,13 @@ void cBXAudio::func_001F30F0(int kind)
                 surfaces |= 0x10;
                 break;
             }
-            func_001F2D00(&tracks, &kinds, character, &events, &surfaces);
+            addPathRemarkEvent(&tracks, &kinds, character, &events, &surfaces);
         }
     }
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001F2AB0", _GLOBAL_$I$func_001F2AB0);
+INCLUDE_ASM("_Unknown/tu_001F2AB0", _GLOBAL_$I$addRoundIntroEvent);
 #ifdef SKIP_ASM
 // Emitted for the statics of ui/overlaycolours.h (as sound/bxaudio's is: splat leaves the address of the third
 // as raw numbers in retail's listing, which the checker can't pair with OverlayYellow).

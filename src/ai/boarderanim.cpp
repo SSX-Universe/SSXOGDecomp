@@ -63,8 +63,8 @@ public:
 // The rider's model object (_Unknown/tu_001EC068): its two methods that bracket the posing.
 class tUnknown1EE3E8 {
 public:
-    void func_001EE548();
-    void func_001EE588();
+    void resetPoses();
+    void applyPoseBlends();
 
     struct tJoint {
         char Unknown000[0x250];
@@ -304,7 +304,7 @@ int cStartFromFrame::start(cBoarderSequence* state, cSkelSequenceList* list, int
     cBoarderSequence* current = list->findState(0);
     if (current) {
         frame = current->Frames[0];
-        list->ring()->func_001EACB0(current->ring());
+        list->ring()->removeNode(current->ring());
     }
     initSequence(state, list, id, offset, start, desc);
     setStateClip(state, 0, 0x3A);
@@ -861,7 +861,7 @@ INCLUDE_ASM("ai/boarderanim", expire__13cExpireInto37P16cBoarderSequenceP17cSkel
 #ifdef SKIP_ASM
 int cExpireInto37::expire(cBoarderSequence* state, cSkelSequenceList* list, int id)
 {
-    list->ring()->func_001EACB0(state->ring());
+    list->ring()->removeNode(state->ring());
     return state->Rider->Anim->play(0x37, 0, 5);
 }
 #endif
@@ -870,7 +870,7 @@ INCLUDE_ASM("ai/boarderanim", expire__13cExpireInto10P16cBoarderSequenceP17cSkel
 #ifdef SKIP_ASM
 int cExpireInto10::expire(cBoarderSequence* state, cSkelSequenceList* list, int id)
 {
-    list->ring()->func_001EACB0(state->ring());
+    list->ring()->removeNode(state->ring());
     return state->Rider->Anim->play(0x10, 0, 5);
 }
 #endif
@@ -879,7 +879,7 @@ INCLUDE_ASM("ai/boarderanim", expire__13cExpireInto05P16cBoarderSequenceP17cSkel
 #ifdef SKIP_ASM
 int cExpireInto05::expire(cBoarderSequence* state, cSkelSequenceList* list, int id)
 {
-    list->ring()->func_001EACB0(state->ring());
+    list->ring()->removeNode(state->ring());
     return state->Rider->Anim->play(0x5, 0, 5);
 }
 #endif
@@ -888,7 +888,7 @@ INCLUDE_ASM("ai/boarderanim", expire__13cExpireInto02P16cBoarderSequenceP17cSkel
 #ifdef SKIP_ASM
 int cExpireInto02::expire(cBoarderSequence* state, cSkelSequenceList* list, int id)
 {
-    list->ring()->func_001EACB0(state->ring());
+    list->ring()->removeNode(state->ring());
     return state->Rider->Anim->play(0x2, 0, 5);
 }
 #endif
@@ -897,7 +897,7 @@ INCLUDE_ASM("ai/boarderanim", expire__22cExpireIntoCruiseResetP16cBoarderSequenc
 #ifdef SKIP_ASM
 int cExpireIntoCruiseReset::expire(cBoarderSequence* state, cSkelSequenceList* list, int id)
 {
-    list->ring()->func_001EACB0(state->ring());
+    list->ring()->removeNode(state->ring());
     cUnknownRider* rider = state->Rider;
     rider->Lean.clear();
     rider->Brake.clear();
@@ -910,7 +910,7 @@ INCLUDE_ASM("ai/boarderanim", expire__13cExpireInto50P16cBoarderSequenceP17cSkel
 #ifdef SKIP_ASM
 int cExpireInto50::expire(cBoarderSequence* state, cSkelSequenceList* list, int id)
 {
-    list->ring()->func_001EACB0(state->ring());
+    list->ring()->removeNode(state->ring());
     return state->Rider->Anim->play(0x50, 0, 5);
 }
 #endif
@@ -925,7 +925,7 @@ static inline bool isState0xAF(int id) { return id == 0xAF; }
 int cExpireIntoSpinCycle::expire(cBoarderSequence* state, cSkelSequenceList* list, int current)
 {
     int id = state->Id;
-    list->ring()->func_001EACB0(state->ring());
+    list->ring()->removeNode(state->ring());
     if (id == 0x55) {
         return state->Rider->Anim->play(0x5D, 0, 5);
     } else if (id == 0x56) {
@@ -969,7 +969,7 @@ INCLUDE_ASM("ai/boarderanim", expire__14cExpireIntoAirP16cBoarderSequenceP17cSke
 #ifdef SKIP_ASM
 int cExpireIntoAir::expire(cBoarderSequence* state, cSkelSequenceList* list, int id)
 {
-    list->ring()->func_001EACB0(state->ring());
+    list->ring()->removeNode(state->ring());
     int result = state->Rider->Anim->play(0x52, 0, 5);
     ASSERT(result != 0x1A6);
     return result;
@@ -981,7 +981,7 @@ INCLUDE_ASM("ai/boarderanim", expire__11cExpireUberP16cBoarderSequenceP17cSkelSe
 int cExpireUber::expire(cBoarderSequence* state, cSkelSequenceList* list, int kind)
 {
     cUnknownRider* rider = state->Rider;
-    list->ring()->func_001EACB0(state->ring());
+    list->ring()->removeNode(state->ring());
     rider->Anim->FrameRateFactor = state->FrameRateFactor;
     switch (kind) {
     case 0xD2:
@@ -1049,7 +1049,7 @@ int cExpireFade::expire(cBoarderSequence* state, cSkelSequenceList* list, int fa
 {
     float amount = state->Weight;
     if (amount == 0.0f) {
-        list->ring()->func_001EACB0(state->ring());
+        list->ring()->removeNode(state->ring());
         for (int i = 0; i < 10; i++) {
             cBoarderSequence* other = list->getNode(i);
             if (other) {
@@ -1069,7 +1069,7 @@ INCLUDE_ASM("ai/boarderanim", expire__24cExpireIntoCruiseByBoardP16cBoarderSeque
 int cExpireIntoCruiseByBoard::expire(cBoarderSequence* state, cSkelSequenceList* list, int id)
 {
     cUnknownRider* rider = state->Rider;
-    list->ring()->func_001EACB0(state->ring());
+    list->ring()->removeNode(state->ring());
     if (rider->BoardKind == 2) {
         return rider->Anim->play(0x37, 0, 5);
     }
@@ -1081,7 +1081,7 @@ INCLUDE_ASM("ai/boarderanim", expire__13cExpireInto7CP16cBoarderSequenceP17cSkel
 #ifdef SKIP_ASM
 int cExpireInto7C::expire(cBoarderSequence* state, cSkelSequenceList* list, int id)
 {
-    list->ring()->func_001EACB0(state->ring());
+    list->ring()->removeNode(state->ring());
     return state->Rider->Anim->play(0x7C, 0, 5);
 }
 #endif
@@ -1090,7 +1090,7 @@ INCLUDE_ASM("ai/boarderanim", expire__13cExpireInto7BP16cBoarderSequenceP17cSkel
 #ifdef SKIP_ASM
 int cExpireInto7B::expire(cBoarderSequence* state, cSkelSequenceList* list, int id)
 {
-    list->ring()->func_001EACB0(state->ring());
+    list->ring()->removeNode(state->ring());
     return state->Rider->Anim->play(0x7B, 0, 5);
 }
 #endif
@@ -1103,7 +1103,7 @@ int cExpireNop::expire(cBoarderSequence* state, cSkelSequenceList* list, int sou
     if (sound != state->Id) {
         result = sound;
     }
-    list->ring()->func_001EACB0(state->ring());
+    list->ring()->removeNode(state->ring());
     return result;
 }
 #endif
@@ -1190,7 +1190,7 @@ void cAnimPlayer::expireAnimation()
                     CurrentAnimID = 0x1A6;
                 }
             } else {
-                List.ring()->func_001EACB0(state->ring());
+                List.ring()->removeNode(state->ring());
             }
         }
     }
@@ -1390,7 +1390,7 @@ void cAnimPlayer::setupAnimation()
         return;
     }
     ASSERT(list->getCount());
-    Rider->Model.func_001EE548();
+    Rider->Model.resetPoses();
     cBoarderSequence* state;
     cBoarderSequence* next;
     for (state = List.First.Next; state != List.end(); state = next) {
@@ -1429,7 +1429,7 @@ void cAnimPlayer::setupAnimation()
             }
         }
     }
-    Rider->Model.func_001EE588();
+    Rider->Model.applyPoseBlends();
 }
 #endif
 
@@ -4056,10 +4056,10 @@ void cRiderAnim::setHandlers(cBoarderSequence* state)
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", func_001503F8__11cAnimPlayer);
+INCLUDE_ASM("ai/boarderanim", getClipCode__11cAnimPlayer);
 #ifdef SKIP_ASM
 // 97.2%: differing rows checked against the assembly; register choice only.
-int cAnimPlayer::func_001503F8()
+int cAnimPlayer::getClipCode()
 {
     return kPlayerClipCodes[gRiderSequenceInfo[CurrentAnimID].Anim]
                      [Rider->BoardKind];
@@ -4074,9 +4074,9 @@ cBoarderSequence* cAnimPlayer::getClipState(int id)
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", func_00150460__10cRiderAnim);
+INCLUDE_ASM("ai/boarderanim", playRailDismount__10cRiderAnim);
 #ifdef SKIP_ASM
-void cRiderAnim::func_00150460()
+void cRiderAnim::playRailDismount()
 {
     switch (Rider->RailslideMode) {
     case 4:
@@ -4091,10 +4091,10 @@ void cRiderAnim::func_00150460()
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", func_001504A8__10cRiderAnim);
+INCLUDE_ASM("ai/boarderanim", playPrewind__10cRiderAnim);
 #ifdef SKIP_ASM
 // 97.5%: differing rows checked against the assembly; register use differs.
-void cRiderAnim::func_001504A8()
+void cRiderAnim::playPrewind()
 {
     int clips[9][5] = {
         { 0x47, 0x47, 0x47, 0xA1, 0xA0 },
@@ -4139,9 +4139,9 @@ void cRiderAnim::func_001504A8()
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", func_00150848__10cRiderAnim);
+INCLUDE_ASM("ai/boarderanim", playPrewindRelease__10cRiderAnim);
 #ifdef SKIP_ASM
-void cRiderAnim::func_00150848()
+void cRiderAnim::playPrewindRelease()
 {
     switch (CurrentAnimID) {
     case 0x49:
@@ -4208,9 +4208,9 @@ void cRiderAnim::func_00150848()
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", func_00150A10__10cRiderAnim);
+INCLUDE_ASM("ai/boarderanim", playSpin__10cRiderAnim);
 #ifdef SKIP_ASM
-void cRiderAnim::func_00150A10()
+void cRiderAnim::playSpin()
 {
     int id = CurrentAnimID;
     if (id == 0x56) {
@@ -4265,9 +4265,9 @@ void cRiderAnim::func_00150A10()
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", func_00150C60__10cRiderAnim);
+INCLUDE_ASM("ai/boarderanim", playTweak__10cRiderAnim);
 #ifdef SKIP_ASM
-void cRiderAnim::func_00150C60()
+void cRiderAnim::playTweak()
 {
     int id = CurrentAnimID;
     FrameRateFactor = List.findState(id)->FrameRateFactor;
@@ -4384,9 +4384,9 @@ int cAnimPlayer::isAtClipStart()
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", func_00150EE0__11cAnimPlayer);
+INCLUDE_ASM("ai/boarderanim", isCurrentAnimTweak__11cAnimPlayer);
 #ifdef SKIP_ASM
-int cAnimPlayer::func_00150EE0()
+int cAnimPlayer::isCurrentAnimTweak()
 {
     return List.findState(CurrentAnimID)->words()[1] >> 1 & 1;
 }
@@ -4505,9 +4505,9 @@ void cHairAnim::setHandlers(cBoarderSequence* state)
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", func_001512F0__9cHairAnim);
+INCLUDE_ASM("ai/boarderanim", startIdle__9cHairAnim);
 #ifdef SKIP_ASM
-int cHairAnim::func_001512F0()
+int cHairAnim::startIdle()
 {
     cBoarderSequence* state = newSequence();
     state->Id = 0;
@@ -4519,9 +4519,9 @@ int cHairAnim::func_001512F0()
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", func_00151390__9cHairAnim);
+INCLUDE_ASM("ai/boarderanim", startBackwardSlow__9cHairAnim);
 #ifdef SKIP_ASM
-int cHairAnim::func_00151390()
+int cHairAnim::startBackwardSlow()
 {
     cBoarderSequence* state = newSequence();
     state->Id = 1;
@@ -4533,9 +4533,9 @@ int cHairAnim::func_00151390()
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", func_00151438__9cHairAnim);
+INCLUDE_ASM("ai/boarderanim", startForwardSlow__9cHairAnim);
 #ifdef SKIP_ASM
-int cHairAnim::func_00151438()
+int cHairAnim::startForwardSlow()
 {
     cBoarderSequence* state = newSequence();
     state->Id = 4;
@@ -4547,9 +4547,9 @@ int cHairAnim::func_00151438()
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", func_001514E0__9cHairAnim);
+INCLUDE_ASM("ai/boarderanim", startBackwardFast__9cHairAnim);
 #ifdef SKIP_ASM
-int cHairAnim::func_001514E0()
+int cHairAnim::startBackwardFast()
 {
     cBoarderSequence* state = newSequence();
     state->Id = 1;
@@ -4561,9 +4561,9 @@ int cHairAnim::func_001514E0()
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", func_00151588__9cHairAnim);
+INCLUDE_ASM("ai/boarderanim", startForwardFast__9cHairAnim);
 #ifdef SKIP_ASM
-int cHairAnim::func_00151588()
+int cHairAnim::startForwardFast()
 {
     cBoarderSequence* state = newSequence();
     state->Id = 4;
@@ -4575,9 +4575,9 @@ int cHairAnim::func_00151588()
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", func_00151630__9cHairAnim);
+INCLUDE_ASM("ai/boarderanim", startSideNegative__9cHairAnim);
 #ifdef SKIP_ASM
-int cHairAnim::func_00151630()
+int cHairAnim::startSideNegative()
 {
     cBoarderSequence* state = newSequence();
     state->Id = 6;
@@ -4589,9 +4589,9 @@ int cHairAnim::func_00151630()
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", func_001516D8__9cHairAnim);
+INCLUDE_ASM("ai/boarderanim", startSidePositive__9cHairAnim);
 #ifdef SKIP_ASM
-int cHairAnim::func_001516D8()
+int cHairAnim::startSidePositive()
 {
     cBoarderSequence* state = newSequence();
     state->Id = 7;
@@ -4603,9 +4603,9 @@ int cHairAnim::func_001516D8()
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", func_00151780__9cHairAnim);
+INCLUDE_ASM("ai/boarderanim", startRising__9cHairAnim);
 #ifdef SKIP_ASM
-int cHairAnim::func_00151780()
+int cHairAnim::startRising()
 {
     cBoarderSequence* state = newSequence();
     state->Id = 3;
@@ -4617,9 +4617,9 @@ int cHairAnim::func_00151780()
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", func_00151828__9cHairAnim);
+INCLUDE_ASM("ai/boarderanim", startFalling__9cHairAnim);
 #ifdef SKIP_ASM
-int cHairAnim::func_00151828()
+int cHairAnim::startFalling()
 {
     cBoarderSequence* state = newSequence();
     state->Id = 8;
@@ -4633,89 +4633,89 @@ int cHairAnim::func_00151828()
 
 INCLUDE_ASM("ai/boarderanim", _GLOBAL_$I$initSequence__14cSequenceStartP16cBoarderSequenceP17cSkelSequenceListiiiPC18tRiderSequenceInfo);
 
-INCLUDE_ASM("ai/boarderanim", func_00151928__9cHairAnim);
+INCLUDE_ASM("ai/boarderanim", getUpdate__9cHairAnim);
 #ifdef SKIP_ASM
-cSequenceUpdate* cHairAnim::func_00151928()
+cSequenceUpdate* cHairAnim::getUpdate()
 {
     return &Update;
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", func_00151930__10cRiderAnim);
+INCLUDE_ASM("ai/boarderanim", getUpdateTakeoff__10cRiderAnim);
 #ifdef SKIP_ASM
-cSequenceUpdate* cRiderAnim::func_00151930()
+cSequenceUpdate* cRiderAnim::getUpdateTakeoff()
 {
     return &UpdateTakeoff;
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", func_00151938__10cRiderAnim);
+INCLUDE_ASM("ai/boarderanim", getUpdateNone__10cRiderAnim);
 #ifdef SKIP_ASM
-cSequenceUpdate* cRiderAnim::func_00151938()
+cSequenceUpdate* cRiderAnim::getUpdateNone()
 {
     return &UpdateNone;
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", func_00151940__10cRiderAnim);
+INCLUDE_ASM("ai/boarderanim", getUpdateRail__10cRiderAnim);
 #ifdef SKIP_ASM
-cSequenceUpdate* cRiderAnim::func_00151940()
+cSequenceUpdate* cRiderAnim::getUpdateRail()
 {
     return &UpdateRail;
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", func_00151948__10cRiderAnim);
+INCLUDE_ASM("ai/boarderanim", getUpdatePrewind__10cRiderAnim);
 #ifdef SKIP_ASM
-cSequenceUpdate* cRiderAnim::func_00151948()
+cSequenceUpdate* cRiderAnim::getUpdatePrewind()
 {
     return &UpdatePrewind;
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", func_00151950__10cRiderAnim);
+INCLUDE_ASM("ai/boarderanim", getUpdateCrouch__10cRiderAnim);
 #ifdef SKIP_ASM
-cSequenceUpdate* cRiderAnim::func_00151950()
+cSequenceUpdate* cRiderAnim::getUpdateCrouch()
 {
     return &UpdateCrouch;
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", func_00151958__10cRiderAnim);
+INCLUDE_ASM("ai/boarderanim", getUpdateGateRock__10cRiderAnim);
 #ifdef SKIP_ASM
-cSequenceUpdate* cRiderAnim::func_00151958()
+cSequenceUpdate* cRiderAnim::getUpdateGateRock()
 {
     return &UpdateGateRock;
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", func_00151960__10cRiderAnim);
+INCLUDE_ASM("ai/boarderanim", getUpdateHoldMark__10cRiderAnim);
 #ifdef SKIP_ASM
-cSequenceUpdate* cRiderAnim::func_00151960()
+cSequenceUpdate* cRiderAnim::getUpdateHoldMark()
 {
     return &UpdateHoldMark;
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", func_00151968__10cRiderAnim);
+INCLUDE_ASM("ai/boarderanim", getUpdateSwitch__10cRiderAnim);
 #ifdef SKIP_ASM
-cSequenceUpdate* cRiderAnim::func_00151968()
+cSequenceUpdate* cRiderAnim::getUpdateSwitch()
 {
     return &UpdateSwitch;
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", func_00151970__10cRiderAnim);
+INCLUDE_ASM("ai/boarderanim", getUpdateAirAdjust__10cRiderAnim);
 #ifdef SKIP_ASM
-cSequenceUpdate* cRiderAnim::func_00151970()
+cSequenceUpdate* cRiderAnim::getUpdateAirAdjust()
 {
     return &UpdateAirAdjust;
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", func_00151978__10cRiderAnim);
+INCLUDE_ASM("ai/boarderanim", getUpdateAirCycle__10cRiderAnim);
 #ifdef SKIP_ASM
-cSequenceUpdate* cRiderAnim::func_00151978()
+cSequenceUpdate* cRiderAnim::getUpdateAirCycle()
 {
     return &UpdateAirCycle;
 }
@@ -5241,9 +5241,9 @@ bool cAnimPlayer::isCurrentAnimCategory0()
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", func_00152330__11cAnimPlayer);
+INCLUDE_ASM("ai/boarderanim", stopAll__11cAnimPlayer);
 #ifdef SKIP_ASM
-void cAnimPlayer::func_00152330()
+void cAnimPlayer::stopAll()
 {
     List.ring()->removeAll();
     CurrentAnimID = 0x1A6;

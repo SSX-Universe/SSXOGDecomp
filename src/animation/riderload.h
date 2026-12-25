@@ -30,7 +30,7 @@ class tUnknown1E9478 {
 public:
     void func_001E9478();
     void func_001E94C8();
-    void func_001E9528(int a, int b);
+    void setFileManagers(int a, int b);
     int Unknown00;
     int Unknown04;
     int Unknown08;
@@ -56,7 +56,7 @@ public:
     tUnknown1E8970* init();
     void freeSlot(int index);
     int isSlotLoaded(int index);
-    void func_001E9AE8(int index);
+    void finishLoad(int index);
     tPartFlags Flags;
     void* VTable; // D_002BBD20
     cAsyncBigFile* Mgr;

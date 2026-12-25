@@ -1024,9 +1024,9 @@ int HUFF_encode(const void* source, int sourcesize, void* compresseddata, int* o
         plen = HUFF_packfile(EC, &infile, &outfile, sourcesize, opt);
 
         if (deltabuf) {
-            func_0023A428(deltabuf);
+            MEM_gfree(deltabuf);
         }
-        func_0023A428(EC);
+        MEM_gfree(EC);
     }
     return plen;
 }

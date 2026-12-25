@@ -50,16 +50,16 @@ INCLUDE_ASM("fe/fe3dplayerscreen", process__17cFE3DPlayerScreen);
 int cFE3DPlayerScreen::process()
 {
     int buttons = cFE3DScreen::process();
-    int input = func_001703D0(-1);
-    int character = func_0016FF18(func_0016F2D8(0x12E, UnknownB50->Unknown46C) + 1, D_002C4CF8);
+    int input = inputMenu(-1);
+    int character = getIconObject(getEntryIndex(0x12E, UnknownB50->Unknown46C) + 1, D_002C4CF8);
     if (!gPadCache.GetPad(1)->Connected) {
         dimObject(0x12E);
-        func_0016EAB8(0x12E);
+        disableObject(0x12E);
         hideObject(character);
         hideObject(0x12E);
     } else {
         undimObject(0x12E);
-        func_0016EA88(0x12E);
+        enableObject(0x12E);
         showObject(character);
         showObject(0x12E);
     }
@@ -88,9 +88,9 @@ int cFE3DPlayerScreen::process()
 }
 #endif
 
-INCLUDE_ASM("fe/fe3dplayerscreen", func_00170AA0__17cFE3DPlayerScreen);
+INCLUDE_ASM("fe/fe3dplayerscreen", deactivate__17cFE3DPlayerScreen);
 #ifdef SKIP_ASM
-// emitted in line by the header (cFE3DPlayerScreen::func_00170AA0)
+// emitted in line by the header (cFE3DPlayerScreen::deactivate)
 #endif
 
 #ifdef SKIP_ASM

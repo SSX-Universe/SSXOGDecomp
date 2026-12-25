@@ -24,11 +24,11 @@ struct cUnknown162448 {
     void func_00162448(float a, float b, float c);
 };
 
-extern int D_002C47F0; // counts the calls of func_00161ED8
+extern int D_002C47F0; // counts the calls of keepCameraClear
 float angleFromCentre(float angle, float centre); // how far one angle is from another, less than half a turn
-bool func_0021F668(cCourseData* table, cWorldIntersectType* test, tIntersectInfo* info);
+bool testSolidHit(cCourseData* table, cWorldIntersectType* test, tIntersectInfo* info);
 extern "C" int pushOffGround(t3Vector* position, t3Vector target, float size);
-extern "C" int func_00161ED8(t3Vector* position, t3Vector target, float distance);
+extern "C" int keepCameraClear(t3Vector* position, t3Vector target, float distance);
 
 // The parts of the rider that the camera reads (descriptive names; this game's layout).
 static inline float boarderSize(const cBoarder* boarder)
@@ -173,7 +173,7 @@ int tCamData::placeShot(tCamShot* shot, tCamTarget* targets, int snap)
     }
     int moved = 0;
     if (Values->StaysBehind) {
-        moved = func_00161ED8(&offset, centre, Values->Distance);
+        moved = keepCameraClear(&offset, centre, Values->Distance);
     }
     shot->Position = offset;
     return moved;
@@ -208,11 +208,11 @@ extern "C" int pushOffGround(t3Vector* position, t3Vector target, float size)
 }
 #endif
 
-INCLUDE_ASM("camera/camdata", func_00161ED8);
+INCLUDE_ASM("camera/camdata", keepCameraClear);
 #ifdef SKIP_ASM
 // 92.1%: checked against the assembly; the behaviour is the same; registers and the stack layout differ; agrees with retail when run (300 trials, 95% covered).
 // Keeps a camera out of the course on its way from the target, distance away. Whether something was in the way.
-extern "C" int func_00161ED8(t3Vector* position, t3Vector target, float distance)
+extern "C" int keepCameraClear(t3Vector* position, t3Vector target, float distance)
 {
     int moved = 0;
     t4Vector from(*position, 1.0f);
@@ -226,12 +226,12 @@ extern "C" int func_00161ED8(t3Vector* position, t3Vector target, float distance
             centre = xyz(info.Ipos + 20.0f * info.Inorm);
         }
         line = cWorldLine(t4Vector(centre, 1.0f), from, 0.0f, kIntPrecision_High);
-        if (func_0021F668(&gCourseData, &line, &info)) {
+        if (testSolidHit(&gCourseData, &line, &info)) {
             t4Vector pastHit = from - info.Ipos;
             *position -= xyz((pastHit * info.Inorm) * info.Inorm);
             from = t4Vector(*position, 1.0f);
             line = cWorldLine(t4Vector(centre, 1.0f), from, 0.0f, kIntPrecision_High);
-            if (func_0021F668(&gCourseData, &line, &info)) {
+            if (testSolidHit(&gCourseData, &line, &info)) {
                 *position = xyz(info.Ipos);
                 from = t4Vector(*position, 1.0f);
             }

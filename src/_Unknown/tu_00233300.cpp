@@ -3,7 +3,7 @@
 #ifdef SKIP_ASM
 #include "snd_unpack.h"
 
-extern "C" int func_00233300(SFILTERNODE* node, int frames, short* temp, short* out, int offset);
+extern "C" int SFILTER_rsf(SFILTERNODE* node, int frames, short* temp, short* out, int offset);
 
 // A linear-interpolating resampler; positions and steps are 16.16.
 struct RSFSTATE {
@@ -20,10 +20,10 @@ struct RSFSTATE {
 };
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00233300", func_00233300);
+INCLUDE_ASM("_Unknown/tu_00233300", SFILTER_rsf);
 #ifdef SKIP_ASM
 // 68.8%: same logic, checked against the assembly; register choice and instruction order differ
-extern "C" int func_00233300(SFILTERNODE* node, int frames, short* temp, short* out, int offset)
+extern "C" int SFILTER_rsf(SFILTERNODE* node, int frames, short* temp, short* out, int offset)
 {
     RSFSTATE* state = reinterpret_cast<RSFSTATE*>(node);
     SFILTERNODE* next = node->pfnnext;
@@ -110,15 +110,15 @@ extern "C" int func_00233300(SFILTERNODE* node, int frames, short* temp, short* 
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00233300", func_00233790);
+INCLUDE_ASM("_Unknown/tu_00233300", SFILTER_rsfinit);
 #ifdef SKIP_ASM
 // Sets a resampler's node up; the higher quality keeps more history.
-extern "C" void func_00233790(SFILTERNODE* node, int cpu, int highquality)
+extern "C" void SFILTER_rsfinit(SFILTERNODE* node, int cpu, int highquality)
 {
     RSFSTATE* state = reinterpret_cast<RSFSTATE*>(node);
 
     state->position = 0;
-    state->sfn.filterfn = func_00233300;
+    state->sfn.filterfn = SFILTER_rsf;
     state->primed = 0;
     if (highquality == 1) {
         state->back = 1;
@@ -133,9 +133,9 @@ extern "C" void func_00233790(SFILTERNODE* node, int cpu, int highquality)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00233300", func_00233800);
+INCLUDE_ASM("_Unknown/tu_00233300", SFILTER_rsfsetpitch);
 #ifdef SKIP_ASM
-extern "C" void func_00233800(SFILTERNODE* node, int pitch)
+extern "C" void SFILTER_rsfsetpitch(SFILTERNODE* node, int pitch)
 {
     RSFSTATE* state = reinterpret_cast<RSFSTATE*>(node);
 
@@ -146,12 +146,12 @@ extern "C" void func_00233800(SFILTERNODE* node, int pitch)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00233300", func_00233820);
+INCLUDE_ASM("_Unknown/tu_00233300", MIXI_mixscaled);
 #ifdef SKIP_ASM
 // 0.9%: the original is hand-written assembly (MMI); this C++ does the same, checked against the assembly
 // The original is assembly (MMI). Adds samples to a mix buffer at a gain with 7 bits below the point: one at a time
 // until both are aligned and a multiple of 16 is left, then 16 at a time.
-extern "C" void func_00233820(int frames, const short* src, int* dest, float gain)
+extern "C" void MIXI_mixscaled(int frames, const short* src, int* dest, float gain)
 {
     short scaled = static_cast<int>(128.0f * gain);
     int count = frames & 0xFFFF;

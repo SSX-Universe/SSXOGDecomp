@@ -190,7 +190,7 @@ public:
     void func_0015F390(float value);
     void func_0015F440(cBoarderSequence* sequence, float delta);
     void func_00160058(cBxReplayFrame* frame);
-    void func_001600D0(cBxReplayFrame* frame);
+    void isReplayCameraOn(cBxReplayFrame* frame);
     float func_0015FE70(int arg);
 
     void func_0015F020();
@@ -204,8 +204,8 @@ public:
     t4Vector func_0015FA40(int layer);
     int func_0015FB08(int id);
     void func_0015FBB8(int id, int mark);
-    int func_001514E0(int id, int arg, int frames);
-    int func_001512F0(int layer);
+    int startBackwardFast(int id, int arg, int frames);
+    int startIdle(int layer);
     float func_0015FDE0(int mark, int layer);
     float func_0015FEC8(int layer);
     int func_0015FF40(int layer);

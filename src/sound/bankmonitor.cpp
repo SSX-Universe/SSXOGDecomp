@@ -616,10 +616,10 @@ cBankMonitorInstance* cBankMonitor::BANKMONITOR_GetInstance(int Index)
 }
 #endif
 
-INCLUDE_ASM("sound/bankmonitor", func_001F60A0__FPv);
+INCLUDE_ASM("sound/bankmonitor", bankMonitorFreeBlock__FPv);
 #ifdef SKIP_ASM
 // The same code as operator delete (the block goes back to the pool it lies in). Nothing in this file calls it.
-void func_001F60A0(void* block)
+void bankMonitorFreeBlock(void* block)
 {
     if (isInPool(&D_00298590, block)) {
         MemPool_Free(&D_00298590, block);

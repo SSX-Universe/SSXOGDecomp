@@ -83,10 +83,10 @@ void* MemPool_Alloc(tMemPool* pool, int size, int flags, const char* name, int a
 }
 #endif
 
-INCLUDE_ASM("bx/blockman", func_00210840);
+INCLUDE_ASM("bx/blockman", blockManAlloc);
 #ifdef SKIP_ASM
 // MemPool_Alloc for the second pool: its last group is only used when flags has bit 0x04000000.
-void* func_00210840(tMemPool* pool, int size, int flags, const char* name, int arg5, int arg6)
+void* blockManAlloc(tMemPool* pool, int size, int flags, const char* name, int arg5, int arg6)
 {
     cBlockMan* man = static_cast<cBlockMan*>(pool);
     ASSERT(man->Start != 0);
@@ -137,11 +137,11 @@ INCLUDE_ASM("bx/blockman", _GLOBAL_$I$__9cBlockMan);
 cBlockMan BlockManPool asm("D_00298590");
 #endif
 
-INCLUDE_ASM("bx/blockman", func_00210938__FPv);
+INCLUDE_ASM("bx/blockman", blockManFreeBlock__FPv);
 #ifdef SKIP_ASM
 // Frees a block: back to the game's pool it came from, otherwise to REAL. A copy of an inline function of a header
 // (other units end with the same code); nothing in this file calls it.
-void func_00210938(void* block)
+void blockManFreeBlock(void* block)
 {
     if (isInPool(&D_00298590, block)) {
         MemPool_Free(&D_00298590, block);

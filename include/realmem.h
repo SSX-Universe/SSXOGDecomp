@@ -37,12 +37,12 @@ void* MemPool_Alloc(struct tMemPool* pool, int size, int flags, const char* name
 void MemPool_Free(struct tMemPool* pool, void* block);
 
 // Allocates from the second pool (unnamed; flags 0x0C000000 choose it).
-void* func_00210840(struct tMemPool* pool, int size, int flags, const char* name, int arg5, int arg6);
+void* blockManAlloc(struct tMemPool* pool, int size, int flags, const char* name, int arg5, int arg6);
 
 // The size of an allocated block (unnamed; 0x0023B460. Tricky's is func_002CD9B0 above).
 int MEM_size(void* data);
 // Clears size bytes (unnamed; 0x0023B918).
-void func_0023B918(void* dest, int size);
+void MEM_clear(void* dest, int size);
 
 #ifdef __cplusplus
 }
@@ -70,7 +70,7 @@ inline void* gameAlloc(unsigned int size, const char* name, int flags, unsigned 
     if (flags & 0x40000000) {
         block = MemPool_Alloc(&D_00298590, size, flags, name, 0, 0);
     } else if (flags & 0x0C000000) {
-        block = func_00210840(&gBlockMan, size, flags, name, 0, 0);
+        block = blockManAlloc(&gBlockMan, size, flags, name, 0, 0);
     } else {
         block = REAL__MEM_alloc(name, size, flags & 0x3FFFFFF);
     }

@@ -6,35 +6,35 @@
 extern float gXaSampleTable[13][16]; // a 4-bit sample at each shift
 
 extern "C" {
-void func_00230C58(SFILTERNODE* node, UNPACKINITPARAMS* params);
-void func_00231180(SFILTERNODE* node, UNPACKINITPARAMS* params);
-void func_00231478(SFILTERNODE* node, UNPACKINITPARAMS* params);
+void SFILTER_unpackxafinit(SFILTERNODE* node, UNPACKINITPARAMS* params);
+void SFILTER_unpackxalfinit(SFILTERNODE* node, UNPACKINITPARAMS* params);
+void SFILTER_unpackxapfinit(SFILTERNODE* node, UNPACKINITPARAMS* params);
 }
 #endif
 
-INCLUDE_ASM("snd/mix/sinitxa", func_00230130);
+INCLUDE_ASM("snd/mix/sinitxa", MIXI_initunpackxa);
 #ifdef SKIP_ASM
 // Builds the shift table and registers the XA unpackers: once, looped and from packets.
-extern "C" void func_00230130(void)
+extern "C" void MIXI_initunpackxa(void)
 {
     for (int i = 0; i < 13; i++) {
         for (int j = 0; j < 16; j++) {
             gXaSampleTable[i][j] = static_cast<short>(j << 12) >> i;
         }
     }
-    sndmix.unpackinit[6] = func_00230C58;
-    sndmix.unpackinit[7] = func_00231180;
-    sndmix.unpackinit[8] = func_00231478;
+    sndmix.unpackinit[6] = SFILTER_unpackxafinit;
+    sndmix.unpackinit[7] = SFILTER_unpackxalfinit;
+    sndmix.unpackinit[8] = SFILTER_unpackxapfinit;
     sndmix.unpacksize[6] = 0x6C;
     sndmix.unpacksize[7] = 0xB4;
     sndmix.unpacksize[8] = 0x74;
 }
 #endif
 
-INCLUDE_ASM("snd/mix/sinitxa", func_002301D8);
+INCLUDE_ASM("snd/mix/sinitxa", SNDI_initxatable);
 #ifdef SKIP_ASM
 // The shift table alone.
-extern "C" void func_002301D8(void)
+extern "C" void SNDI_initxatable(void)
 {
     for (int i = 0; i < 13; i++) {
         for (int j = 0; j < 16; j++) {

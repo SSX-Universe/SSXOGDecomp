@@ -128,9 +128,9 @@ struct tPadRecord {
     int Motion;
     tPadInput Input;
 };
-extern "C" int func_00181638(cInput* input, int button); // pressed
+extern "C" int inputCheckExact(cInput* input, int button); // pressed
 extern "C" int isAny(cInput* input, int button);
-extern "C" int func_00181688(cInput* input, int button); // held
+extern "C" int inputCheckExactPressed(cInput* input, int button); // held
 extern "C" int isAnyPressed(cInput* input, int button);
 
 // The replay, asked through the game with its check.
@@ -174,7 +174,7 @@ public:
     virtual void readFromReplayFrame(cBxReplayFrame* data);
     cHighlight* getHighlight(int index);
     bool hasHighlight(int index);
-    cInput* func_00135A00();
+    cInput* getInput();
 
     /* 0x890 */ tPlayerState State;
     /* 0x89C */ int Unknown89C;
@@ -252,16 +252,16 @@ void cPlayer::getControlCmd(tComputerInput* input)
         float scale = 31.0f;
         updateSpeedScale();
         word->Air.Spin = static_cast<int>(Input->getAxis(4) * scale);
-        word->Air.Jump = func_00181688(Input, 28);
-        word->Air.Release = func_00181638(Input, 28);
-        word->Air.Unknown3 = func_00181638(Input, 30);
-        word->Air.Unknown0 = func_00181688(Input, 41);
+        word->Air.Jump = inputCheckExactPressed(Input, 28);
+        word->Air.Release = inputCheckExact(Input, 28);
+        word->Air.Unknown3 = inputCheckExact(Input, 30);
+        word->Air.Unknown0 = inputCheckExactPressed(Input, 41);
         word->Air.Unknown4 = isAny(Input, 36);
         word->Air.Unknown5 = isAnyPressed(Input, 36);
         word->Air.LeanY = static_cast<int>(Input->getAxis(0) * scale);
         word->Air.LeanX = static_cast<int>(Input->getAxis(1) * scale);
-        word->Air.Unknown6 = func_00181638(Input, 45) || Input->getAxis(5) > 0.0f;
-        word->Air.Unknown7 = func_00181638(Input, 46) || Input->getAxis(5) < 0.0f;
+        word->Air.Unknown6 = inputCheckExact(Input, 45) || Input->getAxis(5) > 0.0f;
+        word->Air.Unknown7 = inputCheckExact(Input, 46) || Input->getAxis(5) < 0.0f;
         State.Unknown08 = kIS_NoGrab;
         break;
     }
@@ -271,10 +271,10 @@ void cPlayer::getControlCmd(tComputerInput* input)
         word->Prewind.Spin = static_cast<int>(Input->getAxis(4) * scale);
         word->Prewind.LeanX = static_cast<int>(Input->getAxis(1) * scale);
         word->Prewind.Flip = static_cast<int>(Input->getAxis(6) * scale);
-        word->Prewind.Jump = func_00181688(Input, 28);
-        word->Prewind.Release = func_00181638(Input, 28);
-        word->Prewind.Unknown3 = func_00181638(Input, 30);
-        word->Prewind.Unknown0 = func_00181688(Input, 41);
+        word->Prewind.Jump = inputCheckExactPressed(Input, 28);
+        word->Prewind.Release = inputCheckExact(Input, 28);
+        word->Prewind.Unknown3 = inputCheckExact(Input, 30);
+        word->Prewind.Unknown0 = inputCheckExactPressed(Input, 41);
         word->Prewind.Unknown4 = isAny(Input, 39);
         word->Prewind.Unknown5 = isAny(Input, 36);
         break;
@@ -284,111 +284,111 @@ void cPlayer::getControlCmd(tComputerInput* input)
         word->Rail.Unknown16 = static_cast<int>(Input->getAxis(11) * scale);
         word->Rail.Unknown4 = static_cast<int>(Input->getAxis(12) * scale);
         word->Rail.Unknown10 = static_cast<int>(Input->getAxis(13) * scale);
-        word->Rail.Unknown0 = func_00181688(Input, 41);
-        word->Rail.Unknown1 = func_00181638(Input, 28);
-        word->Rail.Unknown2 = func_00181638(Input, 29);
+        word->Rail.Unknown0 = inputCheckExactPressed(Input, 41);
+        word->Rail.Unknown1 = inputCheckExact(Input, 28);
+        word->Rail.Unknown2 = inputCheckExact(Input, 29);
         word->Rail.Unknown3 = isAny(Input, 36);
         break;
     }
     case 10:
-        word->Rail.Unknown1 = func_00181638(Input, 28);
-        word->Rail.Unknown0 = func_00181688(Input, 41);
+        word->Rail.Unknown1 = inputCheckExact(Input, 28);
+        word->Rail.Unknown0 = inputCheckExactPressed(Input, 41);
         break;
     case 16:
-        word->Spin.Unknown8 = func_00181688(Input, 41);
-        word->Spin.Unknown9 = func_00181638(Input, 37);
-        word->Spin.Unknown10 = func_00181638(Input, 38);
+        word->Spin.Unknown8 = inputCheckExactPressed(Input, 41);
+        word->Spin.Unknown9 = inputCheckExact(Input, 37);
+        word->Spin.Unknown10 = inputCheckExact(Input, 38);
         word->Spin.Unknown12 = static_cast<int>(Input->getAxis(2) * 31.0f);
         word->Spin.Unknown18 = static_cast<int>(Input->getAxis(3) * 31.0f);
         word->Spin.Unknown24 = static_cast<int>(Input->getAxis(7));
         word->Spin.Unknown26 = static_cast<int>(Input->getAxis(8));
         word->Spin.Trick = 0x1A;
-        word->Spin.Grab = func_00181638(Input, 40);
+        word->Spin.Grab = inputCheckExact(Input, 40);
         if (!word->Spin.Grab) {
-            if (func_00181638(Input, 0)) {
+            if (inputCheckExact(Input, 0)) {
                 word->Spin.Trick = 0;
             }
-            if (func_00181638(Input, 1)) {
+            if (inputCheckExact(Input, 1)) {
                 word->Spin.Trick = 1;
             }
-            if (func_00181638(Input, 2)) {
+            if (inputCheckExact(Input, 2)) {
                 word->Spin.Trick = 2;
             }
-            if (func_00181638(Input, 3)) {
+            if (inputCheckExact(Input, 3)) {
                 word->Spin.Trick = 3;
             }
-            if (func_00181638(Input, 4)) {
+            if (inputCheckExact(Input, 4)) {
                 word->Spin.Trick = 4;
             }
-            if (func_00181638(Input, 5)) {
+            if (inputCheckExact(Input, 5)) {
                 word->Spin.Trick = 5;
             }
-            if (func_00181638(Input, 6)) {
+            if (inputCheckExact(Input, 6)) {
                 word->Spin.Trick = 6;
             }
-            if (func_00181638(Input, 7)) {
+            if (inputCheckExact(Input, 7)) {
                 word->Spin.Trick = 7;
             }
-            if (func_00181638(Input, 8)) {
+            if (inputCheckExact(Input, 8)) {
                 word->Spin.Trick = 8;
             }
-            if (func_00181638(Input, 9)) {
+            if (inputCheckExact(Input, 9)) {
                 word->Spin.Trick = 9;
             }
-            if (func_00181638(Input, 10)) {
+            if (inputCheckExact(Input, 10)) {
                 word->Spin.Trick = 10;
             }
-            if (func_00181638(Input, 11)) {
+            if (inputCheckExact(Input, 11)) {
                 word->Spin.Trick = 11;
             }
-            if (func_00181638(Input, 12)) {
+            if (inputCheckExact(Input, 12)) {
                 word->Spin.Trick = 12;
             }
-            if (func_00181638(Input, 13)) {
+            if (inputCheckExact(Input, 13)) {
                 word->Spin.Trick = 13;
             }
-            if (func_00181638(Input, 14)) {
+            if (inputCheckExact(Input, 14)) {
                 word->Spin.Trick = 14;
             }
-            if (func_00181638(Input, 15)) {
+            if (inputCheckExact(Input, 15)) {
                 word->Spin.Trick = 15;
             }
-            if (func_00181638(Input, 16)) {
+            if (inputCheckExact(Input, 16)) {
                 word->Spin.Trick = 16;
             }
-            if (func_00181638(Input, 17)) {
+            if (inputCheckExact(Input, 17)) {
                 word->Spin.Trick = 17;
             }
-            if (func_00181638(Input, 18)) {
+            if (inputCheckExact(Input, 18)) {
                 word->Spin.Trick = 18;
             }
-            if (func_00181638(Input, 19)) {
+            if (inputCheckExact(Input, 19)) {
                 word->Spin.Trick = 19;
             }
-            if (func_00181638(Input, 20)) {
+            if (inputCheckExact(Input, 20)) {
                 word->Spin.Trick = 20;
             }
-            if (func_00181638(Input, 21)) {
+            if (inputCheckExact(Input, 21)) {
                 word->Spin.Trick = 21;
             }
-            if (func_00181638(Input, 22)) {
+            if (inputCheckExact(Input, 22)) {
                 word->Spin.Trick = 22;
             }
-            if (func_00181638(Input, 23)) {
+            if (inputCheckExact(Input, 23)) {
                 word->Spin.Trick = 23;
             }
-            if (func_00181638(Input, 24)) {
+            if (inputCheckExact(Input, 24)) {
                 word->Spin.Trick = 24;
             }
-            if (func_00181638(Input, 25)) {
+            if (inputCheckExact(Input, 25)) {
                 word->Spin.Trick = 25;
             }
         }
         break;
     case 19:
-        word->Trick.Unknown8 = func_00181688(Input, 41);
-        word->Trick.Unknown9 = func_00181638(Input, 37);
-        word->Trick.Unknown10 = func_00181638(Input, 38);
+        word->Trick.Unknown8 = inputCheckExactPressed(Input, 41);
+        word->Trick.Unknown9 = inputCheckExact(Input, 37);
+        word->Trick.Unknown10 = inputCheckExact(Input, 38);
         word->Trick.Unknown11 = Input->getAxis(5) > 0.0f;
         word->Trick.Unknown12 = Input->getAxis(5) < 0.0f;
         word->Trick.Unknown14 = static_cast<int>(Input->getAxis(9) * 31.0f);
@@ -396,175 +396,175 @@ void cPlayer::getControlCmd(tComputerInput* input)
         word->Trick.Unknown26 = static_cast<int>(Input->getAxis(7));
         word->Trick.Unknown28 = static_cast<int>(Input->getAxis(8));
         word->Trick.Trick = 0x1A;
-        word->Trick.Grab = func_00181638(Input, 40);
+        word->Trick.Grab = inputCheckExact(Input, 40);
         if (!word->Trick.Grab) {
-            if (func_00181638(Input, 0)) {
+            if (inputCheckExact(Input, 0)) {
                 word->Trick.Trick = 0;
             }
-            if (func_00181638(Input, 1)) {
+            if (inputCheckExact(Input, 1)) {
                 word->Trick.Trick = 1;
             }
-            if (func_00181638(Input, 2)) {
+            if (inputCheckExact(Input, 2)) {
                 word->Trick.Trick = 2;
             }
-            if (func_00181638(Input, 3)) {
+            if (inputCheckExact(Input, 3)) {
                 word->Trick.Trick = 3;
             }
-            if (func_00181638(Input, 4)) {
+            if (inputCheckExact(Input, 4)) {
                 word->Trick.Trick = 4;
             }
-            if (func_00181638(Input, 5)) {
+            if (inputCheckExact(Input, 5)) {
                 word->Trick.Trick = 5;
             }
-            if (func_00181638(Input, 6)) {
+            if (inputCheckExact(Input, 6)) {
                 word->Trick.Trick = 6;
             }
-            if (func_00181638(Input, 7)) {
+            if (inputCheckExact(Input, 7)) {
                 word->Trick.Trick = 7;
             }
-            if (func_00181638(Input, 8)) {
+            if (inputCheckExact(Input, 8)) {
                 word->Trick.Trick = 8;
             }
-            if (func_00181638(Input, 9)) {
+            if (inputCheckExact(Input, 9)) {
                 word->Trick.Trick = 9;
             }
-            if (func_00181638(Input, 10)) {
+            if (inputCheckExact(Input, 10)) {
                 word->Trick.Trick = 10;
             }
-            if (func_00181638(Input, 11)) {
+            if (inputCheckExact(Input, 11)) {
                 word->Trick.Trick = 11;
             }
-            if (func_00181638(Input, 12)) {
+            if (inputCheckExact(Input, 12)) {
                 word->Trick.Trick = 12;
             }
-            if (func_00181638(Input, 13)) {
+            if (inputCheckExact(Input, 13)) {
                 word->Trick.Trick = 13;
             }
-            if (func_00181638(Input, 14)) {
+            if (inputCheckExact(Input, 14)) {
                 word->Trick.Trick = 14;
             }
-            if (func_00181638(Input, 15)) {
+            if (inputCheckExact(Input, 15)) {
                 word->Trick.Trick = 15;
             }
-            if (func_00181638(Input, 16)) {
+            if (inputCheckExact(Input, 16)) {
                 word->Trick.Trick = 16;
             }
-            if (func_00181638(Input, 17)) {
+            if (inputCheckExact(Input, 17)) {
                 word->Trick.Trick = 17;
             }
-            if (func_00181638(Input, 18)) {
+            if (inputCheckExact(Input, 18)) {
                 word->Trick.Trick = 18;
             }
-            if (func_00181638(Input, 19)) {
+            if (inputCheckExact(Input, 19)) {
                 word->Trick.Trick = 19;
             }
-            if (func_00181638(Input, 20)) {
+            if (inputCheckExact(Input, 20)) {
                 word->Trick.Trick = 20;
             }
-            if (func_00181638(Input, 21)) {
+            if (inputCheckExact(Input, 21)) {
                 word->Trick.Trick = 21;
             }
-            if (func_00181638(Input, 22)) {
+            if (inputCheckExact(Input, 22)) {
                 word->Trick.Trick = 22;
             }
-            if (func_00181638(Input, 23)) {
+            if (inputCheckExact(Input, 23)) {
                 word->Trick.Trick = 23;
             }
-            if (func_00181638(Input, 24)) {
+            if (inputCheckExact(Input, 24)) {
                 word->Trick.Trick = 24;
             }
-            if (func_00181638(Input, 25)) {
+            if (inputCheckExact(Input, 25)) {
                 word->Trick.Trick = 25;
             }
         }
         break;
     case 13: {
         float scale = 31.0f;
-        word->Grind.Unknown1 = func_00181688(Input, 41);
+        word->Grind.Unknown1 = inputCheckExactPressed(Input, 41);
         word->Grind.Unknown8 = static_cast<int>(Input->getAxis(4) * scale);
         word->Grind.Unknown14 = static_cast<int>(Input->getAxis(12) * scale);
         word->Grind.Unknown20 = static_cast<int>(Input->getAxis(13) * scale);
         word->Grind.Unknown2 = static_cast<int>(Input->getAxis(1) * scale);
         State.Unknown08 = 0x1A;
-        if (func_00181638(Input, 40)) {
+        if (inputCheckExact(Input, 40)) {
             word->Grind.Unknown0 = 1;
         } else {
-            if (func_00181638(Input, 0)) {
+            if (inputCheckExact(Input, 0)) {
                 word->Grind.Unknown0 = 1;
             }
-            if (func_00181638(Input, 1)) {
+            if (inputCheckExact(Input, 1)) {
                 word->Grind.Unknown0 = 1;
             }
-            if (func_00181638(Input, 2)) {
+            if (inputCheckExact(Input, 2)) {
                 word->Grind.Unknown0 = 1;
             }
-            if (func_00181638(Input, 3)) {
+            if (inputCheckExact(Input, 3)) {
                 word->Grind.Unknown0 = 1;
             }
-            if (func_00181638(Input, 4)) {
+            if (inputCheckExact(Input, 4)) {
                 word->Grind.Unknown0 = 1;
             }
-            if (func_00181638(Input, 5)) {
+            if (inputCheckExact(Input, 5)) {
                 word->Grind.Unknown0 = 1;
             }
-            if (func_00181638(Input, 6)) {
+            if (inputCheckExact(Input, 6)) {
                 word->Grind.Unknown0 = 1;
             }
-            if (func_00181638(Input, 7)) {
+            if (inputCheckExact(Input, 7)) {
                 word->Grind.Unknown0 = 1;
             }
-            if (func_00181638(Input, 8)) {
+            if (inputCheckExact(Input, 8)) {
                 word->Grind.Unknown0 = 1;
             }
-            if (func_00181638(Input, 9)) {
+            if (inputCheckExact(Input, 9)) {
                 word->Grind.Unknown0 = 1;
             }
-            if (func_00181638(Input, 10)) {
+            if (inputCheckExact(Input, 10)) {
                 word->Grind.Unknown0 = 1;
             }
-            if (func_00181638(Input, 11)) {
+            if (inputCheckExact(Input, 11)) {
                 word->Grind.Unknown0 = 1;
             }
-            if (func_00181638(Input, 12)) {
+            if (inputCheckExact(Input, 12)) {
                 word->Grind.Unknown0 = 1;
             }
-            if (func_00181638(Input, 13)) {
+            if (inputCheckExact(Input, 13)) {
                 word->Grind.Unknown0 = 1;
             }
-            if (func_00181638(Input, 14)) {
+            if (inputCheckExact(Input, 14)) {
                 word->Grind.Unknown0 = 1;
             }
-            if (func_00181638(Input, 15)) {
+            if (inputCheckExact(Input, 15)) {
                 word->Grind.Unknown0 = 1;
             }
-            if (func_00181638(Input, 16)) {
+            if (inputCheckExact(Input, 16)) {
                 word->Grind.Unknown0 = 1;
             }
-            if (func_00181638(Input, 17)) {
+            if (inputCheckExact(Input, 17)) {
                 word->Grind.Unknown0 = 1;
             }
-            if (func_00181638(Input, 18)) {
+            if (inputCheckExact(Input, 18)) {
                 word->Grind.Unknown0 = 1;
             }
-            if (func_00181638(Input, 19)) {
+            if (inputCheckExact(Input, 19)) {
                 word->Grind.Unknown0 = 1;
             }
-            if (func_00181638(Input, 20)) {
+            if (inputCheckExact(Input, 20)) {
                 word->Grind.Unknown0 = 1;
             }
-            if (func_00181638(Input, 21)) {
+            if (inputCheckExact(Input, 21)) {
                 word->Grind.Unknown0 = 1;
             }
-            if (func_00181638(Input, 22)) {
+            if (inputCheckExact(Input, 22)) {
                 word->Grind.Unknown0 = 1;
             }
-            if (func_00181638(Input, 23)) {
+            if (inputCheckExact(Input, 23)) {
                 word->Grind.Unknown0 = 1;
             }
-            if (func_00181638(Input, 24)) {
+            if (inputCheckExact(Input, 24)) {
                 word->Grind.Unknown0 = 1;
             }
-            if (func_00181638(Input, 25)) {
+            if (inputCheckExact(Input, 25)) {
                 word->Grind.Unknown0 = 1;
             }
         }
@@ -573,10 +573,10 @@ void cPlayer::getControlCmd(tComputerInput* input)
     case 20:
         word->Wipeout.Unknown1 = static_cast<int>(Input->getAxis(9) * 31.0f);
         word->Wipeout.Unknown7 = static_cast<int>(Input->getAxis(10) * 31.0f);
-        word->Wipeout.Unknown0 = func_00181688(Input, 41);
+        word->Wipeout.Unknown0 = inputCheckExactPressed(Input, 41);
         break;
     case 21:
-        word->Wipeout.Unknown0 = func_00181688(Input, 41);
+        word->Wipeout.Unknown0 = inputCheckExactPressed(Input, 41);
         break;
     case 8:
     case 9:
@@ -878,9 +878,9 @@ void cPlayer::beginHighlight()
 }
 #endif
 
-INCLUDE_ASM("ai/player", func_00135A00__7cPlayer);
+INCLUDE_ASM("ai/player", getInput__7cPlayer);
 #ifdef SKIP_ASM
-cInput* cPlayer::func_00135A00()
+cInput* cPlayer::getInput()
 {
     return Input;
 }
@@ -932,10 +932,10 @@ void func_00135A30()
 
 INCLUDE_ASM("ai/player", _$_16cPadConfigParser);
 
-INCLUDE_ASM("ai/player", func_00135A58__FPv);
+INCLUDE_ASM("ai/player", playerFreeBlock__FPv);
 #ifdef SKIP_ASM
 // This file's copy of the memory header's inline that frees a block.
-void func_00135A58(void* block)
+void playerFreeBlock(void* block)
 {
     if (isInPool(&D_00298590, block)) {
         MemPool_Free(&D_00298590, block);

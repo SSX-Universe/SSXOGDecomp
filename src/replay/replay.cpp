@@ -3662,10 +3662,10 @@ void cBxReplayFrame::func_0019A6E8()
 }
 #endif
 
-INCLUDE_ASM("replay/replay", func_0019A6F0__FPv);
+INCLUDE_ASM("replay/replay", replayDataFreeBlock__FPv);
 #ifdef SKIP_ASM
 // This file's copy of the memory header's inline that frees a block.
-void func_0019A6F0(void* block)
+void replayDataFreeBlock(void* block)
 {
     if (isInPool(&D_00298590, block)) {
         MemPool_Free(&D_00298590, block);
@@ -3677,10 +3677,10 @@ void func_0019A6F0(void* block)
 }
 #endif
 
-INCLUDE_ASM("replay/replay", func_0019A758__FPv);
+INCLUDE_ASM("replay/replay", replayDataFreeArray__FPv);
 #ifdef SKIP_ASM
 // This file's copy of the memory header's inline that frees a block.
-void func_0019A758(void* block)
+void replayDataFreeArray(void* block)
 {
     if (isInPool(&D_00298590, block)) {
         MemPool_Free(&D_00298590, block);

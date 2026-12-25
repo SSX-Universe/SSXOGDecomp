@@ -15,7 +15,7 @@ unsigned short* widenText(unsigned short* dest, const char* src);
 extern "C" int sprintf(char* dest, const char* format, ...);
 extern "C" int MEM_checksum(const void* data, int size); // a checksum of the block
 class cUnknownTextTable;
-const unsigned short* func_00234E80(cUnknownTextTable* table, int id); // the text of a string id
+const unsigned short* LOCALE_getstr(cUnknownTextTable* table, int id); // the text of a string id
 unsigned short* copyText(unsigned short* dest, const unsigned short* src); // copies a 16-bit string
 extern "C" char* libc__strcpy_newlib_(char* dest, const char* src);
 // What the save holds: its last two words mark and check it.
@@ -76,7 +76,7 @@ void cMCOverlayManager::writeSetFileType(int mode)
 {
     ASSERT(Unknown16C != 0);
     Unknown00 = mode;
-    Unknown16C->func_00210ED8(mode);
+    Unknown16C->setFileType(mode);
     Unknown04 = 1;
 }
 #endif
@@ -204,9 +204,9 @@ void cMCOverlayManager::drawCardInvalid()
 }
 #endif
 
-INCLUDE_ASM("main/memcard", func_001D8DB0__17cMCOverlayManager);
+INCLUDE_ASM("main/memcard", drawDeviceMessage__17cMCOverlayManager);
 #ifdef SKIP_ASM
-void cMCOverlayManager::func_001D8DB0()
+void cMCOverlayManager::drawDeviceMessage()
 {
     if (Unknown16C->Device != 0) {
         drawMessage(getUnquotedString(0x90));
@@ -368,7 +368,7 @@ void cMCOverlayManager::getSlotText(int slot, unsigned short* title)
         Unknown16C->GetTitleString(slot, title);
     } else {
         if (Unknown16C->IsFileSlotDisabled(slot)) {
-            copyText(title, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x7E));
+            copyText(title, LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x7E));
         } else {
             Unknown16C->GetTitleString(slot, title);
         }
@@ -437,7 +437,7 @@ void cMCOverlayManager::SetState(int state)
         Unknown16C->DeleteFileSlot(Unknown2C);
         break;
     case 17:
-        Unknown16C->func_00213018(Unknown2C);
+        Unknown16C->initFileEntry(Unknown2C);
         mCanCancel = 1;
         break;
     case 4:
@@ -493,7 +493,7 @@ void cMCOverlayManager::update()
 {
     if (Unknown44 == 1) {
         func_001DC3E8();
-        func_001DC3E0();
+        closeMessageBox();
         return;
     }
     Unknown3C += Unknown40;
@@ -556,7 +556,7 @@ void cMCOverlayManager::update()
         UpdateCardInvalid();
         break;
     case 6:
-        func_001DA780();
+        countDownToIdle();
         break;
     case 7:
         UpdateReadingCard();
@@ -644,7 +644,7 @@ void cMCOverlayManager::update()
     case 26:
     case 29:
         func_001DC3E8();
-        func_001DC3E0();
+        closeMessageBox();
         break;
     case 6:
     case 12:
@@ -652,12 +652,12 @@ void cMCOverlayManager::update()
     case 22:
     case 23:
     case 28:
-        func_001DC3E0();
+        closeMessageBox();
         break;
     case 2:
     case 3:
     case 7:
-        func_001DC3E0();
+        closeMessageBox();
     case 4:
     case 5:
     case 10:
@@ -719,7 +719,7 @@ void cMCOverlayManager::drawManagerState()
         break;
     case 6:
         drawFileScreen();
-        func_001D8DB0();
+        drawDeviceMessage();
         break;
     case 11:
         drawSaveScreen();
@@ -824,7 +824,7 @@ INCLUDE_ASM("main/memcard", UpdateCheckCards__17cMCOverlayManager);
 void cMCOverlayManager::UpdateCheckCards()
 {
     if (!Unknown16C->IsBusy()) {
-        if (!Unknown16C->func_00212088()) {
+        if (!Unknown16C->countAvailableDevices()) {
             if (Unknown16C->IsInvalid(Unknown16C->Device)) {
                 SetState(5);
             } else {
@@ -949,9 +949,9 @@ void cMCOverlayManager::UpdateCardInvalid()
 }
 #endif
 
-INCLUDE_ASM("main/memcard", func_001DA780__17cMCOverlayManager);
+INCLUDE_ASM("main/memcard", countDownToIdle__17cMCOverlayManager);
 #ifdef SKIP_ASM
-void cMCOverlayManager::func_001DA780()
+void cMCOverlayManager::countDownToIdle()
 {
     if (Unknown34-- <= 0) {
         SetState(0x2);
@@ -1181,7 +1181,7 @@ void cMCOverlayManager::UpdateSave()
         return;
     }
     int buttons = getInput();
-    if (!Unknown16C->func_00212088()) {
+    if (!Unknown16C->countAvailableDevices()) {
         SetState(2);
         return;
     }
@@ -1209,7 +1209,7 @@ void cMCOverlayManager::UpdateSave()
         onCancel();
         SetState(1);
     } else if (buttons & 0x800) {
-        if (!Unknown16C->func_00211E80(Unknown16C->Device) && Unknown0C) {
+        if (!Unknown16C->hasDeviceError(Unknown16C->Device) && Unknown0C) {
             onAccept();
             if (Unknown16C->IsFormatted(Unknown16C->Device)) {
                 if (!Unknown16C->HasFileName(Unknown2C)) {
@@ -1230,13 +1230,13 @@ void cMCOverlayManager::UpdateSave()
             }
         }
     } else if (buttons & 0x40) {
-        if (!Unknown16C->func_00211E80(Unknown16C->Device) && mCanLoadFrom) {
+        if (!Unknown16C->hasDeviceError(Unknown16C->Device) && mCanLoadFrom) {
             onAccept();
             Unknown16C->GetTitleString(Unknown2C, Unknown0E8);
             SetState(0x15);
         }
     } else if (buttons & 0x100008) {
-        func_001DC418();
+        onDeviceMove();
         if (Unknown16C->Device > 0) {
             int device = Unknown16C->Device - 1;
             if (Unknown16C->IsAvailable(device)) {
@@ -1247,7 +1247,7 @@ void cMCOverlayManager::UpdateSave()
             }
         }
     } else if (buttons & 0x80004) {
-        func_001DC418();
+        onDeviceMove();
         if (Unknown16C->Device <= 0) {
             int device = Unknown16C->Device + 1;
             if (Unknown16C->IsAvailable(device)) {
@@ -1259,17 +1259,17 @@ void cMCOverlayManager::UpdateSave()
         }
     } else if (buttons & 0x20001) {
         if (Unknown2C > 0) {
-            func_001DC440();
+            onCursorMove();
             Unknown2C--;
         } else {
-            func_001DC3F0();
+            onCursorBlocked();
         }
     } else if (buttons & 0x40002) {
         if (Unknown2C < Unknown16C->MaxFiles - 1) {
-            func_001DC440();
+            onCursorMove();
             Unknown2C++;
         } else {
-            func_001DC3F0();
+            onCursorBlocked();
         }
     }
 }
@@ -1391,7 +1391,7 @@ void cMCOverlayManager::UpdateLoad()
         return;
     }
     int buttons = getInput();
-    if (!Unknown16C->func_00212088()) {
+    if (!Unknown16C->countAvailableDevices()) {
         SetState(2);
         return;
     }
@@ -1412,20 +1412,20 @@ void cMCOverlayManager::UpdateLoad()
         onCancel();
         SetState(1);
     } else if (buttons & 0x800) {
-        if (!Unknown16C->func_00211E80(Unknown16C->Device) && mCanSaveTo) {
+        if (!Unknown16C->hasDeviceError(Unknown16C->Device) && mCanSaveTo) {
             onAccept();
             if (Unknown16C->IsFormatted(Unknown16C->Device)) {
                 SetState(0x1B);
             }
         }
     } else if (buttons & 0x40) {
-        if (!Unknown16C->func_00211E80(Unknown16C->Device) && mCanLoadFrom) {
+        if (!Unknown16C->hasDeviceError(Unknown16C->Device) && mCanLoadFrom) {
             onAccept();
             Unknown16C->GetTitleString(Unknown2C, Unknown0E8);
             SetState(0x15);
         }
     } else if (buttons & 0x100008) {
-        func_001DC418();
+        onDeviceMove();
         if (Unknown16C->Device > 0) {
             int device = Unknown16C->Device - 1;
             if (Unknown16C->IsAvailable(device)) {
@@ -1436,7 +1436,7 @@ void cMCOverlayManager::UpdateLoad()
             }
         }
     } else if (buttons & 0x80004) {
-        func_001DC418();
+        onDeviceMove();
         if (Unknown16C->Device <= 0) {
             int device = Unknown16C->Device + 1;
             if (Unknown16C->IsAvailable(device)) {
@@ -1448,17 +1448,17 @@ void cMCOverlayManager::UpdateLoad()
         }
     } else if (buttons & 0x20001) {
         if (Unknown2C > 0) {
-            func_001DC440();
+            onCursorMove();
             Unknown2C--;
         } else {
-            func_001DC3F0();
+            onCursorBlocked();
         }
     } else if (buttons & 0x40002) {
         if (Unknown2C < Unknown16C->MaxFiles - 1) {
-            func_001DC440();
+            onCursorMove();
             Unknown2C++;
         } else {
-            func_001DC3F0();
+            onCursorBlocked();
         }
     }
 }
@@ -1689,7 +1689,7 @@ void cMCOverlayManager::readSetFileType(int mode)
 {
     ASSERT(Unknown16C != 0);
     Unknown00 = mode;
-    Unknown16C->func_00210ED8(mode);
+    Unknown16C->setFileType(mode);
     Unknown04 = 0;
 }
 #endif
@@ -1752,9 +1752,9 @@ void cMCOverlayManager::drawLoadScreen()
 }
 #endif
 
-INCLUDE_ASM("main/memcard", func_001DC3E0__17cMCOverlayManager);
+INCLUDE_ASM("main/memcard", closeMessageBox__17cMCOverlayManager);
 #ifdef SKIP_ASM
-void cMCOverlayManager::func_001DC3E0()
+void cMCOverlayManager::closeMessageBox()
 {
 }
 #endif
@@ -1766,25 +1766,25 @@ void cMCOverlayManager::func_001DC3E8()
 }
 #endif
 
-INCLUDE_ASM("main/memcard", func_001DC3F0__17cMCOverlayManager);
+INCLUDE_ASM("main/memcard", onCursorBlocked__17cMCOverlayManager);
 #ifdef SKIP_ASM
-void cMCOverlayManager::func_001DC3F0()
+void cMCOverlayManager::onCursorBlocked()
 {
     onAccept();
 }
 #endif
 
-INCLUDE_ASM("main/memcard", func_001DC418__17cMCOverlayManager);
+INCLUDE_ASM("main/memcard", onDeviceMove__17cMCOverlayManager);
 #ifdef SKIP_ASM
-void cMCOverlayManager::func_001DC418()
+void cMCOverlayManager::onDeviceMove()
 {
-    func_001DC440();
+    onCursorMove();
 }
 #endif
 
-INCLUDE_ASM("main/memcard", func_001DC440__17cMCOverlayManager);
+INCLUDE_ASM("main/memcard", onCursorMove__17cMCOverlayManager);
 #ifdef SKIP_ASM
-void cMCOverlayManager::func_001DC440()
+void cMCOverlayManager::onCursorMove()
 {
 }
 #endif
@@ -1906,10 +1906,10 @@ void cMCOverlayManager::callbackWriteStart()
 }
 #endif
 
-INCLUDE_ASM("main/memcard", func_001DC4C8__FPv);
+INCLUDE_ASM("main/memcard", memcardFreeBlock__FPv);
 #ifdef SKIP_ASM
 // The same code as operator delete, once more.
-void func_001DC4C8(void* block)
+void memcardFreeBlock(void* block)
 {
     if (isInPool(&D_00298590, block)) {
         MemPool_Free(&D_00298590, block);

@@ -18,55 +18,55 @@ int getShowoffMedal(int value, int track); // main/raceprogress
 
 // The event functions take their values by address, as generated C code does; they keep C names here.
 extern "C" {
-void func_001EF838(int* p0, int* p1, int* p2);
-int func_001EF968(int* p0, int* p1, int* p2, int* p3, int* p4, int p5, int p6, int* p7);
-int func_001EF9F8(int p0);
-void func_001EFA48(int* p0, int* p1, int* p2);
-void func_001EFAB0(int* p0, int* p1, int* p2, int* p3);
-void func_001EFB20();
+void addFrontEndLineEvent(int* p0, int* p1, int* p2);
+int addTrickNameEvent(int* p0, int* p1, int* p2, int* p3, int* p4, int p5, int p6, int* p7);
+int addLateGrabEvent(int p0);
+void addSweetTakeoffEvent(int* p0, int* p1, int* p2);
+void addLandEvent(int* p0, int* p1, int* p2, int* p3);
+void addRepeatedTrickEvent();
 void func_001EFB68();
-void func_001EFBB0(int* p0, int* p1, int* p2, int* p3);
-void func_001EFC20();
-void func_001EFC68(int* p0, int* p1, int* p2);
-void func_001EFCD0(int* p0, int* p1, int* p2);
+void addTrickRemarkEvent(int* p0, int* p1, int* p2, int* p3);
+void addGoEvent();
+void addRoundEvent(int* p0, int* p1, int* p2);
+void addFirstRoundEvent(int* p0, int* p1, int* p2);
 void func_001EFD38();
-void func_001EFD80();
-void func_001EFDC8(int* p0);
-int func_001EFE18();
+void addPassEvent();
+void addPositioningEvent(int* p0);
+int addPunchEvent();
 void func_001EFE60();
-int func_001EFEA8();
-void func_001EFEF0();
+int addWipeoutEvent();
+void addSlowEvent();
 void func_001EFF38();
 void func_001EFF80();
 void func_001EFFC8();
-void func_001F0010(int* p0);
-int func_001F0060();
-void func_001F00A8();
-void func_001F00F0();
-void func_001F0138();
+void addTurboDenyEvent(int* p0);
+int addCheckpointEvent();
+void addCheckpointRecordEvent();
+void addTenSecondsLeftEvent();
+void addTimeUpEvent();
 void func_001F0180(int* p0, int* p1);
 void func_001F01D8(int* p0, int* p1);
 void func_001F0230(int* p0);
 void func_001F0280(int* p0, int* p1);
-void func_001F02D8(int* p0, int* p1, int* p2);
-void func_001F0340(int* p0, int* p1);
-void func_001F0398(int* p0, int* p1);
-void func_001F03F0(int* p0, int* p1);
+void addMedalResultEvent(int* p0, int* p1, int* p2);
+void addNoMedalResultEvent(int* p0, int* p1);
+void addUnlockedTrackEvent(int* p0, int* p1);
+void addUnlockedEvent(int* p0, int* p1);
 void func_001F0448();
-void func_001F0490(int* p0, int* p1);
-void func_001F04E8(int* p0, int* p1);
-void func_001F0540(int* p0);
-void func_001F0590(int* p0);
-void func_001F05E0(int* p0);
+void addRankingResultEvent(int* p0, int* p1);
+void addRankingEvent(int* p0, int* p1);
+void addTurboUseEvent(int* p0);
+void addSpeedBoostEvent(int* p0);
+void addTrickBoostEvent(int* p0);
 void func_001F0630(int* p0, int* p1);
 void func_001F0688(int* p0);
-void func_001F06D8(int* p0);
-void func_001F0728(int* p0);
-void func_001F0778(int* p0);
-void func_001F07C8(int* p0);
-void func_001F0818(int* p0);
+void addBumpedEvent(int* p0);
+void addLiftEvent(int* p0);
+void addCelebrationEvent(int* p0);
+void addCollisionEvent(int* p0);
+void addHurtEvent(int* p0);
 void func_001F0868(int* p0);
-void func_001F08B8(int p0, int* p1);
+void addLessonLineEvent(int p0, int* p1);
 void func_001F0918(int* p0);
 void func_001F0968(int* p0, int* p1);
 void func_001F09C0(int* p0, int* p1);
@@ -96,9 +96,9 @@ struct tSpeechRiderInfo {
 };
 
 extern "C" {
-void func_001F1460(int* flags, int place, int track, int mode);
-void func_001F1550(int* flags, int place, int track, int mode);
-void func_001F1608(int* flags, int track);
+void SetRoundBits(int* flags, int place, int track, int mode);
+void SetRoundResultBits(int* flags, int place, int track, int mode);
+void SetTrackBits(int* flags, int track);
 void SetRankingBits(int* flags, int surface, int kind);
 int getSpeakerRiderBit(cBoarder* rider);
 int func_001F28D0(int value);
@@ -132,9 +132,9 @@ static inline cReplay* getReplay()
 
 short getSpeechLanguageId();
 
-INCLUDE_ASM("sound/bxspeech", func_001EF838);
+INCLUDE_ASM("sound/bxspeech", addFrontEndLineEvent);
 #ifdef SKIP_ASM
-void func_001EF838(int* p0, int* p1, int* p2)
+void addFrontEndLineEvent(int* p0, int* p1, int* p2)
 {
     tSpeechEvent event;
     event.Data[0] = 0;
@@ -169,7 +169,7 @@ void cBXAudio::SayFrontEndLine(int value, int channel)
 {
     int mask = 1 << channel;
     int language = getSpeechLanguageId();
-    func_001EF838(&value, &mask, &language);
+    addFrontEndLineEvent(&value, &mask, &language);
     SPEECH_Update();
 }
 #endif
@@ -197,9 +197,9 @@ void func_001EF960()
 }
 #endif
 
-INCLUDE_ASM("sound/bxspeech", func_001EF968);
+INCLUDE_ASM("sound/bxspeech", addTrickNameEvent);
 #ifdef SKIP_ASM
-int func_001EF968(int* p0, int* p1, int* p2, int* p3, int* p4, int p5, int p6, int* p7)
+int addTrickNameEvent(int* p0, int* p1, int* p2, int* p3, int* p4, int p5, int p6, int* p7)
 {
     tSpeechEvent event;
     event.Data[0] = 0xF;
@@ -215,9 +215,9 @@ int func_001EF968(int* p0, int* p1, int* p2, int* p3, int* p4, int p5, int p6, i
 }
 #endif
 
-INCLUDE_ASM("sound/bxspeech", func_001EF9F8);
+INCLUDE_ASM("sound/bxspeech", addLateGrabEvent);
 #ifdef SKIP_ASM
-int func_001EF9F8(int p0)
+int addLateGrabEvent(int p0)
 {
     tSpeechEvent event;
     event.Data[0] = 0x10;
@@ -226,9 +226,9 @@ int func_001EF9F8(int p0)
 }
 #endif
 
-INCLUDE_ASM("sound/bxspeech", func_001EFA48);
+INCLUDE_ASM("sound/bxspeech", addSweetTakeoffEvent);
 #ifdef SKIP_ASM
-void func_001EFA48(int* p0, int* p1, int* p2)
+void addSweetTakeoffEvent(int* p0, int* p1, int* p2)
 {
     tSpeechEvent event;
     event.Data[0] = 0x12;
@@ -239,9 +239,9 @@ void func_001EFA48(int* p0, int* p1, int* p2)
 }
 #endif
 
-INCLUDE_ASM("sound/bxspeech", func_001EFAB0);
+INCLUDE_ASM("sound/bxspeech", addLandEvent);
 #ifdef SKIP_ASM
-void func_001EFAB0(int* p0, int* p1, int* p2, int* p3)
+void addLandEvent(int* p0, int* p1, int* p2, int* p3)
 {
     tSpeechEvent event;
     event.Data[0] = 0x13;
@@ -253,9 +253,9 @@ void func_001EFAB0(int* p0, int* p1, int* p2, int* p3)
 }
 #endif
 
-INCLUDE_ASM("sound/bxspeech", func_001EFB20);
+INCLUDE_ASM("sound/bxspeech", addRepeatedTrickEvent);
 #ifdef SKIP_ASM
-void func_001EFB20()
+void addRepeatedTrickEvent()
 {
     tSpeechEvent event;
     event.Data[0] = 0x1A;
@@ -273,9 +273,9 @@ void func_001EFB68()
 }
 #endif
 
-INCLUDE_ASM("sound/bxspeech", func_001EFBB0);
+INCLUDE_ASM("sound/bxspeech", addTrickRemarkEvent);
 #ifdef SKIP_ASM
-void func_001EFBB0(int* p0, int* p1, int* p2, int* p3)
+void addTrickRemarkEvent(int* p0, int* p1, int* p2, int* p3)
 {
     tSpeechEvent event;
     event.Data[0] = 0x1C;
@@ -287,9 +287,9 @@ void func_001EFBB0(int* p0, int* p1, int* p2, int* p3)
 }
 #endif
 
-INCLUDE_ASM("sound/bxspeech", func_001EFC20);
+INCLUDE_ASM("sound/bxspeech", addGoEvent);
 #ifdef SKIP_ASM
-void func_001EFC20()
+void addGoEvent()
 {
     tSpeechEvent event;
     event.Data[0] = 0x1E;
@@ -297,9 +297,9 @@ void func_001EFC20()
 }
 #endif
 
-INCLUDE_ASM("sound/bxspeech", func_001EFC68);
+INCLUDE_ASM("sound/bxspeech", addRoundEvent);
 #ifdef SKIP_ASM
-void func_001EFC68(int* p0, int* p1, int* p2)
+void addRoundEvent(int* p0, int* p1, int* p2)
 {
     tSpeechEvent event;
     event.Data[0] = 0x1F;
@@ -310,9 +310,9 @@ void func_001EFC68(int* p0, int* p1, int* p2)
 }
 #endif
 
-INCLUDE_ASM("sound/bxspeech", func_001EFCD0);
+INCLUDE_ASM("sound/bxspeech", addFirstRoundEvent);
 #ifdef SKIP_ASM
-void func_001EFCD0(int* p0, int* p1, int* p2)
+void addFirstRoundEvent(int* p0, int* p1, int* p2)
 {
     tSpeechEvent event;
     event.Data[0] = 0x20;
@@ -333,9 +333,9 @@ void func_001EFD38()
 }
 #endif
 
-INCLUDE_ASM("sound/bxspeech", func_001EFD80);
+INCLUDE_ASM("sound/bxspeech", addPassEvent);
 #ifdef SKIP_ASM
-void func_001EFD80()
+void addPassEvent()
 {
     tSpeechEvent event;
     event.Data[0] = 0x2A;
@@ -343,9 +343,9 @@ void func_001EFD80()
 }
 #endif
 
-INCLUDE_ASM("sound/bxspeech", func_001EFDC8);
+INCLUDE_ASM("sound/bxspeech", addPositioningEvent);
 #ifdef SKIP_ASM
-void func_001EFDC8(int* p0)
+void addPositioningEvent(int* p0)
 {
     tSpeechEvent event;
     event.Data[0] = 0x2B;
@@ -354,9 +354,9 @@ void func_001EFDC8(int* p0)
 }
 #endif
 
-INCLUDE_ASM("sound/bxspeech", func_001EFE18);
+INCLUDE_ASM("sound/bxspeech", addPunchEvent);
 #ifdef SKIP_ASM
-int func_001EFE18()
+int addPunchEvent()
 {
     tSpeechEvent event;
     event.Data[0] = 0x2C;
@@ -374,9 +374,9 @@ void func_001EFE60()
 }
 #endif
 
-INCLUDE_ASM("sound/bxspeech", func_001EFEA8);
+INCLUDE_ASM("sound/bxspeech", addWipeoutEvent);
 #ifdef SKIP_ASM
-int func_001EFEA8()
+int addWipeoutEvent()
 {
     tSpeechEvent event;
     event.Data[0] = 0x2E;
@@ -384,9 +384,9 @@ int func_001EFEA8()
 }
 #endif
 
-INCLUDE_ASM("sound/bxspeech", func_001EFEF0);
+INCLUDE_ASM("sound/bxspeech", addSlowEvent);
 #ifdef SKIP_ASM
-void func_001EFEF0()
+void addSlowEvent()
 {
     tSpeechEvent event;
     event.Data[0] = 0x2F;
@@ -424,9 +424,9 @@ void func_001EFFC8()
 }
 #endif
 
-INCLUDE_ASM("sound/bxspeech", func_001F0010);
+INCLUDE_ASM("sound/bxspeech", addTurboDenyEvent);
 #ifdef SKIP_ASM
-void func_001F0010(int* p0)
+void addTurboDenyEvent(int* p0)
 {
     tSpeechEvent event;
     event.Data[0] = 0x33;
@@ -435,9 +435,9 @@ void func_001F0010(int* p0)
 }
 #endif
 
-INCLUDE_ASM("sound/bxspeech", func_001F0060);
+INCLUDE_ASM("sound/bxspeech", addCheckpointEvent);
 #ifdef SKIP_ASM
-int func_001F0060()
+int addCheckpointEvent()
 {
     tSpeechEvent event;
     event.Data[0] = 0x34;
@@ -445,9 +445,9 @@ int func_001F0060()
 }
 #endif
 
-INCLUDE_ASM("sound/bxspeech", func_001F00A8);
+INCLUDE_ASM("sound/bxspeech", addCheckpointRecordEvent);
 #ifdef SKIP_ASM
-void func_001F00A8()
+void addCheckpointRecordEvent()
 {
     tSpeechEvent event;
     event.Data[0] = 0x35;
@@ -455,9 +455,9 @@ void func_001F00A8()
 }
 #endif
 
-INCLUDE_ASM("sound/bxspeech", func_001F00F0);
+INCLUDE_ASM("sound/bxspeech", addTenSecondsLeftEvent);
 #ifdef SKIP_ASM
-void func_001F00F0()
+void addTenSecondsLeftEvent()
 {
     tSpeechEvent event;
     event.Data[0] = 0x36;
@@ -465,9 +465,9 @@ void func_001F00F0()
 }
 #endif
 
-INCLUDE_ASM("sound/bxspeech", func_001F0138);
+INCLUDE_ASM("sound/bxspeech", addTimeUpEvent);
 #ifdef SKIP_ASM
-void func_001F0138()
+void addTimeUpEvent()
 {
     tSpeechEvent event;
     event.Data[0] = 0x37;
@@ -522,9 +522,9 @@ void func_001F0280(int* p0, int* p1)
 }
 #endif
 
-INCLUDE_ASM("sound/bxspeech", func_001F02D8);
+INCLUDE_ASM("sound/bxspeech", addMedalResultEvent);
 #ifdef SKIP_ASM
-void func_001F02D8(int* p0, int* p1, int* p2)
+void addMedalResultEvent(int* p0, int* p1, int* p2)
 {
     tSpeechEvent event;
     event.Data[0] = 0x3D;
@@ -535,9 +535,9 @@ void func_001F02D8(int* p0, int* p1, int* p2)
 }
 #endif
 
-INCLUDE_ASM("sound/bxspeech", func_001F0340);
+INCLUDE_ASM("sound/bxspeech", addNoMedalResultEvent);
 #ifdef SKIP_ASM
-void func_001F0340(int* p0, int* p1)
+void addNoMedalResultEvent(int* p0, int* p1)
 {
     tSpeechEvent event;
     event.Data[0] = 0x3E;
@@ -547,9 +547,9 @@ void func_001F0340(int* p0, int* p1)
 }
 #endif
 
-INCLUDE_ASM("sound/bxspeech", func_001F0398);
+INCLUDE_ASM("sound/bxspeech", addUnlockedTrackEvent);
 #ifdef SKIP_ASM
-void func_001F0398(int* p0, int* p1)
+void addUnlockedTrackEvent(int* p0, int* p1)
 {
     tSpeechEvent event;
     event.Data[0] = 0x3F;
@@ -559,9 +559,9 @@ void func_001F0398(int* p0, int* p1)
 }
 #endif
 
-INCLUDE_ASM("sound/bxspeech", func_001F03F0);
+INCLUDE_ASM("sound/bxspeech", addUnlockedEvent);
 #ifdef SKIP_ASM
-void func_001F03F0(int* p0, int* p1)
+void addUnlockedEvent(int* p0, int* p1)
 {
     tSpeechEvent event;
     event.Data[0] = 0x40;
@@ -581,9 +581,9 @@ void func_001F0448()
 }
 #endif
 
-INCLUDE_ASM("sound/bxspeech", func_001F0490);
+INCLUDE_ASM("sound/bxspeech", addRankingResultEvent);
 #ifdef SKIP_ASM
-void func_001F0490(int* p0, int* p1)
+void addRankingResultEvent(int* p0, int* p1)
 {
     tSpeechEvent event;
     event.Data[0] = 0x43;
@@ -593,9 +593,9 @@ void func_001F0490(int* p0, int* p1)
 }
 #endif
 
-INCLUDE_ASM("sound/bxspeech", func_001F04E8);
+INCLUDE_ASM("sound/bxspeech", addRankingEvent);
 #ifdef SKIP_ASM
-void func_001F04E8(int* p0, int* p1)
+void addRankingEvent(int* p0, int* p1)
 {
     tSpeechEvent event;
     event.Data[0] = 0x44;
@@ -605,9 +605,9 @@ void func_001F04E8(int* p0, int* p1)
 }
 #endif
 
-INCLUDE_ASM("sound/bxspeech", func_001F0540);
+INCLUDE_ASM("sound/bxspeech", addTurboUseEvent);
 #ifdef SKIP_ASM
-void func_001F0540(int* p0)
+void addTurboUseEvent(int* p0)
 {
     tSpeechEvent event;
     event.Data[0] = 0x46;
@@ -616,9 +616,9 @@ void func_001F0540(int* p0)
 }
 #endif
 
-INCLUDE_ASM("sound/bxspeech", func_001F0590);
+INCLUDE_ASM("sound/bxspeech", addSpeedBoostEvent);
 #ifdef SKIP_ASM
-void func_001F0590(int* p0)
+void addSpeedBoostEvent(int* p0)
 {
     tSpeechEvent event;
     event.Data[0] = 0x47;
@@ -627,9 +627,9 @@ void func_001F0590(int* p0)
 }
 #endif
 
-INCLUDE_ASM("sound/bxspeech", func_001F05E0);
+INCLUDE_ASM("sound/bxspeech", addTrickBoostEvent);
 #ifdef SKIP_ASM
-void func_001F05E0(int* p0)
+void addTrickBoostEvent(int* p0)
 {
     tSpeechEvent event;
     event.Data[0] = 0x48;
@@ -661,9 +661,9 @@ void func_001F0688(int* p0)
 }
 #endif
 
-INCLUDE_ASM("sound/bxspeech", func_001F06D8);
+INCLUDE_ASM("sound/bxspeech", addBumpedEvent);
 #ifdef SKIP_ASM
-void func_001F06D8(int* p0)
+void addBumpedEvent(int* p0)
 {
     tSpeechEvent event;
     event.Data[0] = 0x6002;
@@ -672,9 +672,9 @@ void func_001F06D8(int* p0)
 }
 #endif
 
-INCLUDE_ASM("sound/bxspeech", func_001F0728);
+INCLUDE_ASM("sound/bxspeech", addLiftEvent);
 #ifdef SKIP_ASM
-void func_001F0728(int* p0)
+void addLiftEvent(int* p0)
 {
     tSpeechEvent event;
     event.Data[0] = 0x6003;
@@ -683,9 +683,9 @@ void func_001F0728(int* p0)
 }
 #endif
 
-INCLUDE_ASM("sound/bxspeech", func_001F0778);
+INCLUDE_ASM("sound/bxspeech", addCelebrationEvent);
 #ifdef SKIP_ASM
-void func_001F0778(int* p0)
+void addCelebrationEvent(int* p0)
 {
     tSpeechEvent event;
     event.Data[0] = 0x6004;
@@ -694,9 +694,9 @@ void func_001F0778(int* p0)
 }
 #endif
 
-INCLUDE_ASM("sound/bxspeech", func_001F07C8);
+INCLUDE_ASM("sound/bxspeech", addCollisionEvent);
 #ifdef SKIP_ASM
-void func_001F07C8(int* p0)
+void addCollisionEvent(int* p0)
 {
     tSpeechEvent event;
     event.Data[0] = 0x6005;
@@ -705,9 +705,9 @@ void func_001F07C8(int* p0)
 }
 #endif
 
-INCLUDE_ASM("sound/bxspeech", func_001F0818);
+INCLUDE_ASM("sound/bxspeech", addHurtEvent);
 #ifdef SKIP_ASM
-void func_001F0818(int* p0)
+void addHurtEvent(int* p0)
 {
     tSpeechEvent event;
     event.Data[0] = 0x6006;
@@ -727,9 +727,9 @@ void func_001F0868(int* p0)
 }
 #endif
 
-INCLUDE_ASM("sound/bxspeech", func_001F08B8);
+INCLUDE_ASM("sound/bxspeech", addLessonLineEvent);
 #ifdef SKIP_ASM
-void func_001F08B8(int p0, int* p1)
+void addLessonLineEvent(int p0, int* p1)
 {
     tSpeechEvent event;
     event.Data[0] = 0x6009;
@@ -1135,7 +1135,7 @@ void cBXAudio::SayTrick(tSpeechTrick* trick, int points)
     } else {
         d = 2;
     }
-    func_001EFBB0(&a, &b, &c, &d);
+    addTrickRemarkEvent(&a, &b, &c, &d);
     if (NumTrickNamesSaid != 0) {
         return;
     }
@@ -1301,7 +1301,7 @@ void cBXAudio::SayTrick(tSpeechTrick* trick, int points)
                 break;
             }
         }
-        Unknown8BB3C = func_001EF968(&e0, &e1, &e2, &e3, &e4, first, second, &e5);
+        Unknown8BB3C = addTrickNameEvent(&e0, &e1, &e2, &e3, &e4, first, second, &e5);
         if (Unknown8BB3C != 0) {
             NumTrickNamesSaid++;
                     if (trick->Unknown00[2] != 0) {
@@ -1309,19 +1309,19 @@ void cBXAudio::SayTrick(tSpeechTrick* trick, int points)
                 if (event == -1) {
                     second = getTrickEventB(trick->Unknown00[2]);
                 }
-                func_001EF9F8(event);
+                addLateGrabEvent(event);
             }
         }
     }
     if (!(trick->Unknown04 & 0xF00F)) {
-        func_00200E98();
+        PlayTrickLandedSound();
     }
 }
 #endif
 
-INCLUDE_ASM("sound/bxspeech", func_001F1460);
+INCLUDE_ASM("sound/bxspeech", SetRoundBits);
 #ifdef SKIP_ASM
-extern "C" void func_001F1460(int* flags, int place, int track, int mode)
+extern "C" void SetRoundBits(int* flags, int place, int track, int mode)
 {
     switch (mode) {
     case 2:
@@ -1367,9 +1367,9 @@ extern "C" void func_001F1460(int* flags, int place, int track, int mode)
 }
 #endif
 
-INCLUDE_ASM("sound/bxspeech", func_001F1550);
+INCLUDE_ASM("sound/bxspeech", SetRoundResultBits);
 #ifdef SKIP_ASM
-extern "C" void func_001F1550(int* flags, int place, int track, int mode)
+extern "C" void SetRoundResultBits(int* flags, int place, int track, int mode)
 {
     switch (mode) {
     case 4:
@@ -1409,9 +1409,9 @@ extern "C" void func_001F1550(int* flags, int place, int track, int mode)
 }
 #endif
 
-INCLUDE_ASM("sound/bxspeech", func_001F1608);
+INCLUDE_ASM("sound/bxspeech", SetTrackBits);
 #ifdef SKIP_ASM
-extern "C" void func_001F1608(int* flags, int track)
+extern "C" void SetTrackBits(int* flags, int track)
 {
     switch (track) {
     case 0:
@@ -1457,19 +1457,19 @@ void cBXAudio::func_001F1698()
         int d = 0;
         int e = 0;
         int f = 0;
-        func_001EF968(&a, &b, &c, &d, &e, 0x1E, -1, &f);
+        addTrickNameEvent(&a, &b, &c, &d, &e, 0x1E, -1, &f);
     }
 }
 #endif
 
-INCLUDE_ASM("sound/bxspeech", func_001F1708__8cBXAudio);
+INCLUDE_ASM("sound/bxspeech", SayRepeatedTrick__8cBXAudio);
 #ifdef SKIP_ASM
-void cBXAudio::func_001F1708()
+void cBXAudio::SayRepeatedTrick()
 {
     cReplay* replay = getReplay();
     if (replay == 0 || replay->AutoReplay == 0) {
-        func_001EFB20();
-        func_00200E98();
+        addRepeatedTrickEvent();
+        PlayTrickLandedSound();
     }
 }
 #endif
@@ -1537,11 +1537,11 @@ void cBXAudio::SayEventStart()
             break;
         }
         int place = func_00154078(&gGameData);
-        func_001F1460(&flags, place, gGameData.Roster.getTrack(), gGameData.Roster.getMode());
+        SetRoundBits(&flags, place, gGameData.Roster.getTrack(), gGameData.Roster.getMode());
         if (flags & 2) {
-            func_001EFCD0(&modeFlags, &trackFlags, &extra);
+            addFirstRoundEvent(&modeFlags, &trackFlags, &extra);
         } else {
-            func_001EFC68(&modeFlags, &extra, &flags);
+            addRoundEvent(&modeFlags, &extra, &flags);
         }
     }
 }
@@ -1589,11 +1589,11 @@ extern "C" void SetRankingBits(int* flags, int surface, int kind)
 }
 #endif
 
-INCLUDE_ASM("sound/bxspeech", func_001F19D0__8cBXAudioP8cBoarderii);
+INCLUDE_ASM("sound/bxspeech", SayRankingChange__8cBXAudioP8cBoarderii);
 #ifdef SKIP_ASM
 // 74.44%: checked against the assembly; the behaviour is the same; retail forms the address of D_002852F8 again for
 // the second read of the game and keeps a second copy of the game's pointer
-void cBXAudio::func_001F19D0(cBoarder* rider, int surface, int kind)
+void cBXAudio::SayRankingChange(cBoarder* rider, int surface, int kind)
 {
     cReplay* replay = getReplay();
     if (replay == 0 || replay->AutoReplay == 0) {
@@ -1609,22 +1609,22 @@ void cBXAudio::func_001F19D0(cBoarder* rider, int surface, int kind)
                 }
             }
             SetRankingBits(&flags, surface, kind);
-            func_001F04E8(&flags, &player);
+            addRankingEvent(&flags, &player);
         }
     }
 }
 #endif
 
-INCLUDE_ASM("sound/bxspeech", func_001F1A90__8cBXAudioP8cBoarder);
+INCLUDE_ASM("sound/bxspeech", SayPunch__8cBXAudioP8cBoarder);
 #ifdef SKIP_ASM
-void cBXAudio::func_001F1A90(cBoarder* rider)
+void cBXAudio::SayPunch(cBoarder* rider)
 {
     cReplay* replay = getReplay();
     if (replay != 0 && replay->AutoReplay != 0) {
         return;
     }
     if (rider->Driver == 1 && rider == GetFocusRider()) {
-        func_001EFE18();
+        addPunchEvent();
     }
 }
 #endif
@@ -1637,16 +1637,16 @@ cReplay* func_001F1AF8()
 }
 #endif
 
-INCLUDE_ASM("sound/bxspeech", func_001F1B08__8cBXAudioP8cBoarder);
+INCLUDE_ASM("sound/bxspeech", SayWipeout__8cBXAudioP8cBoarder);
 #ifdef SKIP_ASM
-void cBXAudio::func_001F1B08(cBoarder* rider)
+void cBXAudio::SayWipeout(cBoarder* rider)
 {
     cReplay* replay = getReplay();
     if (replay != 0 && replay->AutoReplay != 0) {
         return;
     }
     if (rider->Driver == 1 && rider == GetFocusRider()) {
-        func_001EFEA8();
+        addWipeoutEvent();
     }
 }
 #endif
@@ -1658,7 +1658,7 @@ void cBXAudio::SayTurboUse(cBoarder* rider)
     cReplay* replay = getReplay();
     if (replay == 0 || replay->AutoReplay == 0) {
         int value = 1;
-        func_001F0540(&value);
+        addTurboUseEvent(&value);
     }
 }
 #endif
@@ -1670,14 +1670,14 @@ void cBXAudio::SayTurboDeny()
     cReplay* replay = getReplay();
     if (replay == 0 || replay->AutoReplay == 0) {
         int value = 2;
-        func_001F0010(&value);
+        addTurboDenyEvent(&value);
     }
 }
 #endif
 
-INCLUDE_ASM("sound/bxspeech", func_001F1C00__8cBXAudioP8cBoarder);
+INCLUDE_ASM("sound/bxspeech", SaySpeedBoost__8cBXAudioP8cBoarder);
 #ifdef SKIP_ASM
-void cBXAudio::func_001F1C00(cBoarder* rider)
+void cBXAudio::SaySpeedBoost(cBoarder* rider)
 {
     cReplay* replay = getReplay();
     if (replay == 0 || replay->AutoReplay == 0) {
@@ -1686,15 +1686,15 @@ void cBXAudio::func_001F1C00(cBoarder* rider)
             OPTS_VolControl(&Unknown8B6E4);
             SFX_End();
             int value = 2;
-            func_001F0590(&value);
+            addSpeedBoostEvent(&value);
         }
     }
 }
 #endif
 
-INCLUDE_ASM("sound/bxspeech", func_001F1E28__8cBXAudioP8cBoarder);
+INCLUDE_ASM("sound/bxspeech", SayTrickBoost__8cBXAudioP8cBoarder);
 #ifdef SKIP_ASM
-void cBXAudio::func_001F1E28(cBoarder* rider)
+void cBXAudio::SayTrickBoost(cBoarder* rider)
 {
     cReplay* replay = getReplay();
     if (replay == 0 || replay->AutoReplay == 0) {
@@ -1703,44 +1703,44 @@ void cBXAudio::func_001F1E28(cBoarder* rider)
             OPTS_VolControl(&Unknown8B6E4);
             SFX_End();
             int value = 1;
-            func_001F05E0(&value);
+            addTrickBoostEvent(&value);
         }
     }
 }
 #endif
 
-INCLUDE_ASM("sound/bxspeech", func_001F2050__8cBXAudio);
+INCLUDE_ASM("sound/bxspeech", SayCheckpoint__8cBXAudio);
 #ifdef SKIP_ASM
-void cBXAudio::func_001F2050()
+void cBXAudio::SayCheckpoint()
 {
     cReplay* replay = getReplay();
     if (replay != 0 && replay->AutoReplay != 0) {
         return;
     }
     if (gGameData.Roster.Mode == 3 || gGameData.Roster.Mode == 5) {
-        func_001F0060();
+        addCheckpointEvent();
     }
 }
 #endif
 
-INCLUDE_ASM("sound/bxspeech", func_001F20A8__8cBXAudio);
+INCLUDE_ASM("sound/bxspeech", SayTenSecondsLeft__8cBXAudio);
 #ifdef SKIP_ASM
-void cBXAudio::func_001F20A8()
+void cBXAudio::SayTenSecondsLeft()
 {
     cReplay* replay = getReplay();
     if (replay == 0 || replay->AutoReplay == 0) {
-        func_001F00F0();
+        addTenSecondsLeftEvent();
     }
 }
 #endif
 
-INCLUDE_ASM("sound/bxspeech", func_001F20D8__8cBXAudio);
+INCLUDE_ASM("sound/bxspeech", SayTimeUp__8cBXAudio);
 #ifdef SKIP_ASM
-void cBXAudio::func_001F20D8()
+void cBXAudio::SayTimeUp()
 {
     cReplay* replay = getReplay();
     if (replay == 0 || replay->AutoReplay == 0) {
-        func_001F0138();
+        addTimeUpEvent();
     }
 }
 #endif
@@ -1831,11 +1831,11 @@ void cBXAudio::SayResultsScreen()
             int otherFlags;
             SetRankingBits(&surfaceFlags, surface, surface);
             int place = func_00154078(&gGameData);
-            func_001F1460(&flags, place, getCourse(gGameData).getTrack(), getCourse(gGameData).getMode());
+            SetRoundBits(&flags, place, getCourse(gGameData).getTrack(), getCourse(gGameData).getMode());
             place = func_00154078(&gGameData);
-            func_001F1550(&otherFlags, place, getCourse(gGameData).getTrack(), getCourse(gGameData).getMode());
+            SetRoundResultBits(&otherFlags, place, getCourse(gGameData).getTrack(), getCourse(gGameData).getMode());
             if (flags & 0x78) {
-                func_001F0490(&surfaceFlags, &language);
+                addRankingResultEvent(&surfaceFlags, &language);
                 SPEECH_Play(0);
                 int count = gNumNews;
                 for (int i = 0; i < count; i++) {
@@ -1857,22 +1857,22 @@ void cBXAudio::SayResultsScreen()
                         case 1:
                         case 2:
                             event = 8;
-                            func_001F03F0(&event, &language);
+                            addUnlockedEvent(&event, &language);
                             int trackFlags;
-                            func_001F1608(&trackFlags, gNews[i].Unknown08);
-                            func_001F0398(&trackFlags, &language);
+                            SetTrackBits(&trackFlags, gNews[i].Unknown08);
+                            addUnlockedTrackEvent(&trackFlags, &language);
                             break;
                         case 3:
                             event = 0x10;
-                            func_001F03F0(&event, &language);
+                            addUnlockedEvent(&event, &language);
                             break;
                         case 4:
                             event = 2;
-                            func_001F03F0(&event, &language);
+                            addUnlockedEvent(&event, &language);
                             break;
                         case 5:
                             event = 4;
-                            func_001F03F0(&event, &language);
+                            addUnlockedEvent(&event, &language);
                             break;
                         case 6:
                         case 7:
@@ -1883,9 +1883,9 @@ void cBXAudio::SayResultsScreen()
                 }
             }
             if (surface >= 3) {
-                func_001F0340(&flags, &language);
+                addNoMedalResultEvent(&flags, &language);
             } else {
-                func_001F02D8(&otherFlags, &surfaceFlags, &language);
+                addMedalResultEvent(&otherFlags, &surfaceFlags, &language);
             }
             SPEECH_Play(0);
             break;
@@ -1921,76 +1921,76 @@ extern "C" int getSpeakerRiderBit(cBoarder* rider)
 }
 #endif
 
-INCLUDE_ASM("sound/bxspeech", func_001F2550__8cBXAudioP8cBoarderf);
+INCLUDE_ASM("sound/bxspeech", SayBumped__8cBXAudioP8cBoarderf);
 #ifdef SKIP_ASM
-void cBXAudio::func_001F2550(cBoarder* rider, float force)
+void cBXAudio::SayBumped(cBoarder* rider, float force)
 {
     if (rider->FinishTime < 0 && SPEECH_IsReady(1)) {
         int who = getSpeakerRiderBit(rider);
         if (CameraInRange(rider->Position, 20.0f)) {
             bxLogPrint("Boarder: %d in range. force = %f\n", who, force);
             SPEECH_SetPosition(1, static_cast<const t4vect*>(&rider->Position));
-            func_001F06D8(&who);
+            addBumpedEvent(&who);
             SPEECH_Play(1);
         }
     }
 }
 #endif
 
-INCLUDE_ASM("sound/bxspeech", func_001F2610__8cBXAudioP8cBoarder);
+INCLUDE_ASM("sound/bxspeech", SayLift__8cBXAudioP8cBoarder);
 #ifdef SKIP_ASM
-void cBXAudio::func_001F2610(cBoarder* rider)
+void cBXAudio::SayLift(cBoarder* rider)
 {
     if (rider->FinishTime < 0 && SPEECH_IsReady(1)) {
         int who = getSpeakerRiderBit(rider);
         if (CameraInRange(rider->Position, 20.0f)) {
             SPEECH_SetPosition(1, static_cast<const t4vect*>(&rider->Position));
-            func_001F0728(&who);
+            addLiftEvent(&who);
             SPEECH_Play(1);
         }
     }
 }
 #endif
 
-INCLUDE_ASM("sound/bxspeech", func_001F26A0__8cBXAudioP8cBoarder);
+INCLUDE_ASM("sound/bxspeech", SayCelebration__8cBXAudioP8cBoarder);
 #ifdef SKIP_ASM
-void cBXAudio::func_001F26A0(cBoarder* rider)
+void cBXAudio::SayCelebration(cBoarder* rider)
 {
     if (rider->FinishTime < 0 && SPEECH_IsReady(1)) {
         int who = getSpeakerRiderBit(rider);
         if (CameraInRange(rider->Position, 20.0f)) {
             SPEECH_SetPosition(1, static_cast<const t4vect*>(&rider->Position));
-            func_001F0778(&who);
+            addCelebrationEvent(&who);
             SPEECH_Play(1);
         }
     }
 }
 #endif
 
-INCLUDE_ASM("sound/bxspeech", func_001F2730__8cBXAudioP8cBoarder);
+INCLUDE_ASM("sound/bxspeech", SayCollision__8cBXAudioP8cBoarder);
 #ifdef SKIP_ASM
-void cBXAudio::func_001F2730(cBoarder* rider)
+void cBXAudio::SayCollision(cBoarder* rider)
 {
     if (rider->FinishTime < 0 && SPEECH_IsReady(1)) {
         int who = getSpeakerRiderBit(rider);
         if (CameraInRange(rider->Position, 20.0f)) {
             SPEECH_SetPosition(1, static_cast<const t4vect*>(&rider->Position));
-            func_001F07C8(&who);
+            addCollisionEvent(&who);
             SPEECH_Play(1);
         }
     }
 }
 #endif
 
-INCLUDE_ASM("sound/bxspeech", func_001F27C0__8cBXAudioP8cBoarder);
+INCLUDE_ASM("sound/bxspeech", SayHurt__8cBXAudioP8cBoarder);
 #ifdef SKIP_ASM
-void cBXAudio::func_001F27C0(cBoarder* rider)
+void cBXAudio::SayHurt(cBoarder* rider)
 {
     if (rider->FinishTime < 0 && SPEECH_IsReady(1)) {
         int who = getSpeakerRiderBit(rider);
         if (CameraInRange(rider->Position, 8.0f)) {
             SPEECH_SetPosition(1, static_cast<const t4vect*>(&rider->Position));
-            func_001F0818(&who);
+            addHurtEvent(&who);
             SPEECH_Play(1);
         }
     }
@@ -2004,7 +2004,7 @@ void cBXAudio::SayLessonLine(int speaker)
 {
     int language = getSpeechLanguage();
     SPEECH_SetPosition(1, 0);
-    func_001F08B8(speaker, &language);
+    addLessonLineEvent(speaker, &language);
     SPEECH_Play(1);
 }
 #endif
@@ -2047,7 +2047,7 @@ extern "C" int func_001F2978(int value)
 }
 #endif
 
-INCLUDE_ASM("sound/bxspeech", _GLOBAL_$I$func_001EF838);
+INCLUDE_ASM("sound/bxspeech", _GLOBAL_$I$addFrontEndLineEvent);
 #ifdef SKIP_ASM
 // Emitted for the statics of ui/overlaycolours.h (as sound/bxaudio's is: splat leaves the address of the third
 // as raw numbers in retail's listing, which the checker can't pair with OverlayYellow).

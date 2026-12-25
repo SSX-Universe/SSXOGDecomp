@@ -57,10 +57,10 @@ INCLUDE_ASM("camera/camcamera", func_001605F0);
 INCLUDE_ASM("camera/camcamera", func_001605F8);
 // compiled as: _$_14cOfflineObject
 
-INCLUDE_ASM("camera/camcamera", func_00160620__FPv);
+INCLUDE_ASM("camera/camcamera", camCameraFreeBlock__FPv);
 #ifdef SKIP_ASM
 // This file's copy of the inline that frees a block: to the pool it came from, or to REAL (operator delete).
-void func_00160620(void* block)
+void camCameraFreeBlock(void* block)
 {
     if (isInPool(&D_00298590, block)) {
         MemPool_Free(&D_00298590, block);

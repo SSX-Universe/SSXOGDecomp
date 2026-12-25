@@ -77,7 +77,7 @@ struct tCamTarget {
 
     void func_001731F8();
     void func_00173270(int restart);
-    void func_0015AA48(int restart); // this game's func_00173270
+    void followRider(int restart); // this game's func_00173270
 
     /* 0x00 */ cBoarder* Boarder;
     /* 0x04 */ float Speed; // descriptive names
@@ -290,7 +290,7 @@ public:
     cBoarder* getRider();
     void updateTargets();
     void moveView();
-    void func_0015C650(const char* name);
+    void updateShot(const char* name);
     void updateFade();
     void finishShot(CamCamera& camera);
     void useCameraIfFree(const char* name);

@@ -65,13 +65,13 @@ int CamRegion::isInState(tCamTarget* targets)
 }
 #endif
 
-INCLUDE_ASM("camera/camregion", func_00163570__9CamRegionP10tCamTarget);
+INCLUDE_ASM("camera/camregion", isTargetInside__9CamRegionP10tCamTarget);
 #ifdef SKIP_ASM
 // 96.2%: checked against the assembly; the calls, stores and offsets are retail's (member names keep SSX Tricky's
 // offsets, 4 more than here). No stage area and no added turn in this
 // game.
 // Whether the region's target is inside it, and in the state it is for.
-int CamRegion::func_00163570(tCamTarget* targets)
+int CamRegion::isTargetInside(tCamTarget* targets)
 {
     Data->Unknown11C = Data;
     t3Vector position;
@@ -128,15 +128,15 @@ INCLUDE_ASM("camera/camregion", check__9CamRegionP10tCamTargetT1i);
 int CamRegion::check(tCamTarget* targets, tCamTarget* others, int kind)
 {
     if (kind == 0) {
-        if (func_00163570(targets) && !func_00163570(others)) {
+        if (isTargetInside(targets) && !isTargetInside(others)) {
             return 1;
         }
     } else if (kind == 1) {
-        if (func_00163570(others) && !func_00163570(targets)) {
+        if (isTargetInside(others) && !isTargetInside(targets)) {
             return 1;
         }
     } else if (kind == 2) {
-        return func_00163570(targets);
+        return isTargetInside(targets);
     }
     return 0;
 }
@@ -159,10 +159,10 @@ extern "C" float func_00163DA0(const float* a, const float* b)
 }
 #endif
 
-INCLUDE_ASM("camera/camregion", func_00163DD0__FPv);
+INCLUDE_ASM("camera/camregion", camRegionFreeBlock__FPv);
 #ifdef SKIP_ASM
 // This file's copy of the inline that frees a block: to the pool it came from, or to REAL (operator delete).
-void func_00163DD0(void* block)
+void camRegionFreeBlock(void* block)
 {
     if (isInPool(&D_00298590, block)) {
         MemPool_Free(&D_00298590, block);

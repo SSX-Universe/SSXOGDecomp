@@ -167,10 +167,10 @@ void cBroadPhaseBox::sortPairs()
 }
 #endif
 
-INCLUDE_ASM("object/broadphasebox", func_00133220__15cBroadPhasePairP14cBroadPhaseBox);
+INCLUDE_ASM("object/broadphasebox", isSecondBox__15cBroadPhasePairP14cBroadPhaseBox);
 #ifdef SKIP_ASM
 // 1 if the box is the pair's second one.
-int cBroadPhasePair::func_00133220(cBroadPhaseBox* box)
+int cBroadPhasePair::isSecondBox(cBroadPhaseBox* box)
 {
     int index = getIndex(box);
     ASSERT(Boxes[index] == box);

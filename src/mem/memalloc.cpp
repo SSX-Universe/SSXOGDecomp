@@ -148,7 +148,7 @@ inline void* allocaligned(const char* name, int size, int align, int offset, int
             retry = MEM_allocfailcallback(name, size, flags);
         }
         if (mem->mutex) {
-            func_0023EA60(mem->mutex);
+            releaseThreadLock(mem->mutex);
         }
     } while (retry == 1);
     return result;
@@ -206,15 +206,15 @@ extern "C" int REAL__MEM_free(void* data)
     }
     FREE_add(mem, block);
     if (mem->mutex) {
-        func_0023EA60(mem->mutex);
+        releaseThreadLock(mem->mutex);
     }
     return 1;
 }
 #endif
 
-INCLUDE_ASM("mem/memalloc", func_0023AB40);
+INCLUDE_ASM("mem/memalloc", MEM_allocnamed);
 #ifdef SKIP_ASM
-extern "C" void* func_0023AB40(const char* name, int size, int flags)
+extern "C" void* MEM_allocnamed(const char* name, int size, int flags)
 {
     return REAL__MEM_alloc(name, size, flags);
 }

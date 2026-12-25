@@ -307,7 +307,7 @@ void cPS2GraphicsMan::Purge()
     if (Vertices) {
         delete[] Vertices;
     }
-    func_001CB5F0();
+    freeFlareReadBuffer();
 }
 #endif
 
@@ -1098,7 +1098,7 @@ INCLUDE_ASM("render/ps2graphicsman", ShadowClearLockTexture__15cPS2GraphicsManiR
 void cPS2GraphicsMan::ShadowClearLockTexture(int textureId, const tARGB& colour)
 {
     unsigned long* start = VifPtr;
-    D_00295E90.func_0011ECD8(textureId, 1);
+    D_00295E90.BoarderRenderSetTexture(textureId, 1);
     mTexMan->AddClearPacket(textureId, colour, VifPtr);
     unsigned long* end = VifPtr;
     VifPtr = end + 2;
@@ -1796,16 +1796,16 @@ void cPS2GraphicsMan::TransformVertices(int count, const t4Vector* positions, in
 }
 #endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001C6BF8__15cPS2GraphicsManiPC9tBxVertex);
+INCLUDE_ASM("render/ps2graphicsman", RenderPointStrip__15cPS2GraphicsManiPC9tBxVertex);
 #ifdef SKIP_ASM
 // 78.15%: checked against the assembly; the same size and the same stores; the packet words' parts are worked out in
 // another order and in other registers.
-void cPS2GraphicsMan::func_001C6BF8(int count, const tBxVertex* vertices)
+void cPS2GraphicsMan::RenderPointStrip(int count, const tBxVertex* vertices)
 {
     unsigned int program = reinterpret_cast<unsigned int>(D_5D8) >> 3;
     D_002913B0.SetVu1Program(5, 0);
     if (!TextureSet) {
-        D_00295E90.func_0011ECD8(
+        D_00295E90.BoarderRenderSetTexture(
             D_002852F8.getGame()->EffectsLoader->Textures[29], 1);
     }
     int continued = 0;
@@ -2753,9 +2753,9 @@ void cPS2GraphicsMan::SetFlareView(int view)
 }
 #endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001CB5F0__15cPS2GraphicsMan);
+INCLUDE_ASM("render/ps2graphicsman", freeFlareReadBuffer__15cPS2GraphicsMan);
 #ifdef SKIP_ASM
-void cPS2GraphicsMan::func_001CB5F0() { delete[] FlareReadBuffer; }
+void cPS2GraphicsMan::freeFlareReadBuffer() { delete[] FlareReadBuffer; }
 #endif
 
 INCLUDE_ASM("render/ps2graphicsman", ClearFlareQueues__15cPS2GraphicsMan);
@@ -2770,11 +2770,11 @@ void cPS2GraphicsMan::ClearFlareQueues()
 }
 #endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001CB670);
+INCLUDE_ASM("render/ps2graphicsman", clearFlareCounts);
 #ifdef SKIP_ASM
 // 100%: retail steps the two pointers in another way.
 // A free function: main/game calls it by its plain name.
-extern "C" void func_001CB670(cPS2GraphicsMan* graphics)
+extern "C" void clearFlareCounts(cPS2GraphicsMan* graphics)
 {
     for (int i = 0; i < 2; i++) {
         graphics->NumFlares[0][i] = 0;
@@ -3687,9 +3687,9 @@ void cUnknown295E90::SetTexture(int textureId, int context)
 }
 #endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001CF328__FP15cPS2GraphicsMani);
+INCLUDE_ASM("render/ps2graphicsman", flipDisplay__FP15cPS2GraphicsMani);
 #ifdef SKIP_ASM
-void func_001CF328(cPS2GraphicsMan* graphics, int a)
+void flipDisplay(cPS2GraphicsMan* graphics, int a)
 {
     graphics->FlipDisplayBuffers(a, 1);
 }
@@ -3701,28 +3701,28 @@ INCLUDE_ASM("render/ps2graphicsman", func_001CF330__FRC8t4Vectorf);
 t4Vector func_001CF330(const t4Vector& a, float scale) { return a * scale; }
 #endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001CF360__FRC8t3Vectorf);
+INCLUDE_ASM("render/ps2graphicsman", graphicsManDivideVector__FRC8t3Vectorf);
 #ifdef SKIP_ASM
 // This file's copy of t3Vector's division by a float.
-t3Vector func_001CF360(const t3Vector& v, float divisor)
+t3Vector graphicsManDivideVector(const t3Vector& v, float divisor)
 {
     return t3Vector(v.Vector.X / divisor, v.Vector.Y / divisor, v.Vector.Z / divisor);
 }
 #endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001CF390__FRC8t3VectorT0);
+INCLUDE_ASM("render/ps2graphicsman", graphicsManDotProduct__FRC8t3VectorT0);
 #ifdef SKIP_ASM
 // This file's copy of t3Vector's dot product.
-float func_001CF390(const t3Vector& a, const t3Vector& b)
+float graphicsManDotProduct(const t3Vector& a, const t3Vector& b)
 {
     return a.Vector.X * b.Vector.X + a.Vector.Y * b.Vector.Y + a.Vector.Z * b.Vector.Z;
 }
 #endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001CF3C0__FPv);
+INCLUDE_ASM("render/ps2graphicsman", graphicsManFreeBlock__FPv);
 #ifdef SKIP_ASM
 // This file's copy of the memory header's inline that frees a block.
-void func_001CF3C0(void* block)
+void graphicsManFreeBlock(void* block)
 {
     if (isInPool(&D_00298590, block)) {
         MemPool_Free(&D_00298590, block);
@@ -3734,10 +3734,10 @@ void func_001CF3C0(void* block)
 }
 #endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001CF428__FPv);
+INCLUDE_ASM("render/ps2graphicsman", graphicsManFreeArray__FPv);
 #ifdef SKIP_ASM
 // This file's copy of the memory header's inline that frees a block.
-void func_001CF428(void* block)
+void graphicsManFreeArray(void* block)
 {
     if (isInPool(&D_00298590, block)) {
         MemPool_Free(&D_00298590, block);

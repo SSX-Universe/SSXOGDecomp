@@ -611,12 +611,12 @@ INCLUDE_ASM("bx/bxobjnode", __10cBxObjNode);
 // Emitted by #pragma implementation "bxobjnode.h".
 #endif
 
-INCLUDE_ASM("bx/bxobjnode", func_00186DF8__FPv);
+INCLUDE_ASM("bx/bxobjnode", bxObjNodeFreeBlock__FPv);
 #ifdef SKIP_ASM
 // Frees a block: back to the game's pool it came from, otherwise to REAL. In retail this and the next function
 // follow the header's inline functions, so they are inline functions of an earlier header that this file needed
 // copies of (the unit before object/counternode ends with one copy too, 0x1220C0).
-void func_00186DF8(void* block)
+void bxObjNodeFreeBlock(void* block)
 {
     if (isInPool(&D_00298590, block)) {
         MemPool_Free(&D_00298590, block);
@@ -628,10 +628,10 @@ void func_00186DF8(void* block)
 }
 #endif
 
-INCLUDE_ASM("bx/bxobjnode", func_00186E60__FPv);
+INCLUDE_ASM("bx/bxobjnode", bxObjNodeFreeArray__FPv);
 #ifdef SKIP_ASM
 // The same code again.
-void func_00186E60(void* block)
+void bxObjNodeFreeArray(void* block)
 {
     if (isInPool(&D_00298590, block)) {
         MemPool_Free(&D_00298590, block);

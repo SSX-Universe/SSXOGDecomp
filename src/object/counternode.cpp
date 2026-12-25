@@ -377,7 +377,7 @@ INCLUDE_ASM("object/counternode", expire__9cDeadNodeb);
 // Inline in counternode.h.
 #endif
 
-INCLUDE_ASM("object/counternode", func_00122C10__15cControllerNodeP8t4Matrix);
+INCLUDE_ASM("object/counternode", getTransform__15cControllerNodeP8t4Matrix);
 #ifdef SKIP_ASM
 // Inline in counternode.h.
 #endif

@@ -8,7 +8,7 @@
 #include "main/game.h"
 #include "sound/bxaudio.h"
 extern cBXAudio* gpBXAudio;
-// The rider as func_00164DA8 reads it.
+// The rider as startTargetSound reads it.
 struct tSoundRiderView {
     /* 0x00 */ char Unknown00[0xE0];
     /* 0xE0 */ float Speed;
@@ -38,10 +38,10 @@ public:
     virtual ~cUnknown164BD0();
     virtual void update();
     virtual void render();
-    virtual int func_00164C50(cUnknown164Target* target);
-    virtual void func_00164C88();
-    virtual int func_00164DA8(cUnknown164Target* target);
-    int func_00164D80();
+    virtual int setTarget(cUnknown164Target* target);
+    virtual void releaseTarget();
+    virtual int startTargetSound(cUnknown164Target* target);
+    int countDown();
 };
 class cUnknown164E60 : public cUnknown164BD0 {
 public:
@@ -70,13 +70,13 @@ INCLUDE_ASM("_Unknown/tu_00164BD0", _$_14cUnknown164BD0);
 #ifdef SKIP_ASM
 cUnknown164BD0::~cUnknown164BD0()
 {
-    func_00164C88();
+    releaseTarget();
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00164BD0", func_00164C50__14cUnknown164BD0P17cUnknown164Target);
+INCLUDE_ASM("_Unknown/tu_00164BD0", setTarget__14cUnknown164BD0P17cUnknown164Target);
 #ifdef SKIP_ASM
-int cUnknown164BD0::func_00164C50(cUnknown164Target* target)
+int cUnknown164BD0::setTarget(cUnknown164Target* target)
 {
     if (!target) {
         return 0;
@@ -92,10 +92,10 @@ int cUnknown164BD0::func_00164C50(cUnknown164Target* target)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00164BD0", func_00164C88__14cUnknown164BD0);
+INCLUDE_ASM("_Unknown/tu_00164BD0", releaseTarget__14cUnknown164BD0);
 #ifdef SKIP_ASM
 // Lets the target go, fading its sound out.
-void cUnknown164BD0::func_00164C88()
+void cUnknown164BD0::releaseTarget()
 {
     cUnknown164Target* target = UnknownC;
     UnknownC = 0;
@@ -118,7 +118,7 @@ void cUnknown164BD0::update()
 {
     if (!UnknownC) {
         delete this;
-    } else if ((UnknownC->Unknown40 & 1) == 0 && !func_00164D80()) {
+    } else if ((UnknownC->Unknown40 & 1) == 0 && !countDown()) {
         delete this;
     }
 }
@@ -131,9 +131,9 @@ void cUnknown164BD0::render()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00164BD0", func_00164D80__14cUnknown164BD0);
+INCLUDE_ASM("_Unknown/tu_00164BD0", countDown__14cUnknown164BD0);
 #ifdef SKIP_ASM
-int cUnknown164BD0::func_00164D80()
+int cUnknown164BD0::countDown()
 {
     if (--Unknown10 < 0) {
         Unknown10 = 0;
@@ -143,11 +143,11 @@ int cUnknown164BD0::func_00164D80()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00164BD0", func_00164DA8__14cUnknown164BD0P17cUnknown164Target);
+INCLUDE_ASM("_Unknown/tu_00164BD0", startTargetSound__14cUnknown164BD0P17cUnknown164Target);
 #ifdef SKIP_ASM
 // 86.2%: the switch with its two empty cases and the result's test compile differently.
 // Starts the target's sound if the first rider is fast enough.
-int cUnknown164BD0::func_00164DA8(cUnknown164Target* target)
+int cUnknown164BD0::startTargetSound(cUnknown164Target* target)
 {
     const tSoundRiderView* rider = reinterpret_cast<const tSoundRiderView*>(D_002852F8.getGame()->getRider(0));
     if (target->Unknown5C * 0.0036f <= rider->Speed * 0.036f) {
@@ -180,7 +180,7 @@ INCLUDE_ASM("_Unknown/tu_00164BD0", _$_14cUnknown164E60);
 #ifdef SKIP_ASM
 cUnknown164E60::~cUnknown164E60()
 {
-    func_00164C88();
+    releaseTarget();
 }
 #endif
 
@@ -190,7 +190,7 @@ void cUnknown164E60::update()
 {
     if (!UnknownC) {
         delete this;
-    } else if (!func_00164D80()) {
+    } else if (!countDown()) {
         delete this;
     }
 }
@@ -208,7 +208,7 @@ INCLUDE_ASM("_Unknown/tu_00164BD0", _$_14cUnknown164F60);
 #ifdef SKIP_ASM
 cUnknown164F60::~cUnknown164F60()
 {
-    func_00164C88();
+    releaseTarget();
 }
 #endif
 
@@ -218,7 +218,7 @@ void cUnknown164F60::update()
 {
     if (!UnknownC) {
         delete this;
-    } else if (!func_00164D80()) {
+    } else if (!countDown()) {
         delete this;
     }
 }

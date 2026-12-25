@@ -56,7 +56,7 @@ INCLUDE_ASM("bx/asyncbigfile", reset__8cBigFile);
 void cBigFile::reset()
 {
     Handle = -1;
-    func_0023B918(Name, sizeof(Name));
+    MEM_clear(Name, sizeof(Name));
     Mounted = false;
 }
 #endif
@@ -142,9 +142,9 @@ void cAsyncBigFile::open(const char* path, int flags)
 }
 #endif
 
-INCLUDE_ASM("bx/asyncbigfile", func_002193F0__13cAsyncBigFilePCci);
+INCLUDE_ASM("bx/asyncbigfile", openAsync__13cAsyncBigFilePCci);
 #ifdef SKIP_ASM
-void cAsyncBigFile::func_002193F0(const char* path, int flags)
+void cAsyncBigFile::openAsync(const char* path, int flags)
 {
 }
 #endif
@@ -496,11 +496,11 @@ INCLUDE_ASM("bx/asyncbigfile", isOpen__13cAsyncBigFile);
 // Emitted by #pragma implementation "asyncbigfile.h".
 #endif
 
-INCLUDE_ASM("bx/asyncbigfile", func_0021A1A0__FPv);
+INCLUDE_ASM("bx/asyncbigfile", asyncBigFileFreeBlock__FPv);
 #ifdef SKIP_ASM
 // Frees a block: back to the game's pool it came from, otherwise to REAL. A copy of an inline function of a header
 // (other units end with the same code); nothing in this file calls this one or the next.
-void func_0021A1A0(void* block)
+void asyncBigFileFreeBlock(void* block)
 {
     if (isInPool(&D_00298590, block)) {
         MemPool_Free(&D_00298590, block);
@@ -512,10 +512,10 @@ void func_0021A1A0(void* block)
 }
 #endif
 
-INCLUDE_ASM("bx/asyncbigfile", func_0021A208__FPv);
+INCLUDE_ASM("bx/asyncbigfile", asyncBigFileFreeArray__FPv);
 #ifdef SKIP_ASM
 // The same code again.
-void func_0021A208(void* block)
+void asyncBigFileFreeArray(void* block)
 {
     if (isInPool(&D_00298590, block)) {
         MemPool_Free(&D_00298590, block);

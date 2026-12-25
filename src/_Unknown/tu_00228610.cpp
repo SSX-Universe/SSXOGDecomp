@@ -3,7 +3,7 @@
 #ifdef SKIP_ASM
 #include "snd_voice.h"
 
-// Retail has this inside SNDvol as well as in func_002286F0 (snd/cmn/svol).
+// Retail has this inside SNDvol as well as in SNDI_vol (snd/cmn/svol).
 static inline int setvol(int handle, int volume)
 {
     int voice;

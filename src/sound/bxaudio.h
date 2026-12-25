@@ -104,9 +104,9 @@ public:
     void PlayFrontEndForward();
     void PlayFrontEndBack();
     void PlayCharacterMove();
-    void func_001FAFA8();
-    void func_001FAFE0();
-    void func_001FB018();
+    void PlayValueLimit();
+    void PlayValueChange();
+    void PlayListMove();
     float GetCurrSetVolume(int which); // one of the four settings, by the menu's number for it
     void PlayVolumeSample(int value);
     void PlayVolumeTick(int which);
@@ -147,10 +147,10 @@ public:
     void UpdateJumpFade();
     // In sound/bxspeech.
     void SayEventStart();
-    void func_001F1C00(cBoarder* rider);
-    void func_001F1E28(cBoarder* rider);
+    void SaySpeedBoost(cBoarder* rider);
+    void SayTrickBoost(cBoarder* rider);
     void SayTurboUse(cBoarder* rider);
-    void func_001F2DD8();
+    void SayEventIntro();
     void PrevPreset(); // the previous of the six presets
     void NextPreset(); // the next of them
     void SetPreset(int mode); // applies a preset (SSX 3's SetPreset)
@@ -179,52 +179,52 @@ public:
     void RiderCollision(cBoarder* rider, cBoarder* other);
     void WallCollision(cBoarder* rider);
     void Punch(cBoarder* puncher, cBoarder* victim);
-    void func_001F2550(cBoarder* rider, float value); // in sound/bxspeech
-    void func_001F2730(cBoarder* rider); // in sound/bxspeech
+    void SayBumped(cBoarder* rider, float value); // in sound/bxspeech
+    void SayCollision(cBoarder* rider); // in sound/bxspeech
     void PlayLiftSound(cBoarder* rider);
     void Land(cBoarder* rider);
-    void func_002004E8(cBoarder* rider);
-    void func_00200780(cBoarder* rider);
+    void PlayFlipWindUp(cBoarder* rider);
+    void PlaySpinWindUp(cBoarder* rider);
     void Lift(cBoarder* rider);
-    void func_00200AB0();
+    void PlayBoostSectionFull();
     void PlayReset();
-    void func_00200E98();
-    void func_00201138();
+    void PlayTrickLandedSound();
+    void PlayFlipbookOpen();
     void TurboOn(cBoarder* rider, int flag);
     void TurboDeny(cBoarder* rider);
-    void func_00201B78(cBoarder* rider);
+    void PlayFinishSound(cBoarder* rider);
     void PlayMultiplierSound(float value);
     void PlayTimeBonusSound(float value);
-    void func_00202200();
+    void PlayPointsCount();
     void SayTurboDeny(); // in sound/bxspeech
-    void func_001F2610(cBoarder* rider); // in sound/bxspeech
+    void SayLift(cBoarder* rider); // in sound/bxspeech
     void FreeBoardPrograms(); // an inline (descriptive name)
     void OnAnimStarted(int event); // empty
-    void func_00200A18(cBoarder* rider); // empty (Tricky's func_00218E20 by its place)
+    void Tweak(cBoarder* rider); // empty (Tricky's func_00218E20 by its place)
     void func_00200AA8(int piece); // empty; the display passes the piece of its bar that lit
-    void func_002023F0(cBoarder* rider); // empty
+    void CheerFinish(cBoarder* rider); // empty
     void StartAmbience(int flag);
     void FillBankNames(char* names);
-    void func_001F2F68(); // in sound/bxspeech
-    void func_001F3078(); // in sound/bxspeech
+    void SayRoundIntro(); // in sound/bxspeech
+    void SayTrackIntro(); // in sound/bxspeech
     void SayFrontEndLine(int value, int channel); // in sound/bxspeech
     void func_001F1698();
-    void func_001F1708();
-    void func_001F1A90(cBoarder* rider);
-    void func_001F1B08(cBoarder* rider);
-    void func_001F20A8();
-    void func_001F20D8();
+    void SayRepeatedTrick();
+    void SayPunch(cBoarder* rider);
+    void SayWipeout(cBoarder* rider);
+    void SayTenSecondsLeft();
+    void SayTimeUp();
     void SayTrick(tSpeechTrick* trick, int points); // in sound/bxspeech: announces a trick
     void InGameInit(); // starts a course's sound
-    void func_001FE808(cBoarder* rider);
+    void SayRiderWipeout(cBoarder* rider);
     int PlayEmitterSound(tAudioEmitter* emitter);
-    void func_001F19D0(cBoarder* rider, int surface, int kind); // in sound/bxspeech, as the next five
-    void func_001F2050();
+    void SayRankingChange(cBoarder* rider, int surface, int kind); // in sound/bxspeech, as the next five
+    void SayCheckpoint();
     void SayResultsScreen();
-    void func_001F26A0(cBoarder* rider);
-    void func_001F27C0(cBoarder* rider);
+    void SayCelebration(cBoarder* rider);
+    void SayHurt(cBoarder* rider);
     void SayLessonLine(int speaker);
-    void func_001F30F0(int kind); // in _Unknown/tu_001F2AB0
+    void SayPathRemark(int kind); // in _Unknown/tu_001F2AB0
 
     // (cSpeechSys ends at 0x8B6C8; the class is aligned to 16 bytes.)
     /* 0x8B6D0 */ bool mAudioPaused; // set while the audio is paused

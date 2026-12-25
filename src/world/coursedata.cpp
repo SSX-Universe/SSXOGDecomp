@@ -40,7 +40,7 @@ extern "C" {
 void loadBoxGrid(tUnknown165520* self, const char* path);
 int FILE_unpacksize(const char* path);                          // the size of a file in a big file
 int FILE_size(const char* path);                          // the size of a file
-void func_0021B4F0(tPS2TGroup* group, int nodes);
+void setupCourseTables(tPS2TGroup* group, int nodes);
 }
 struct tMdrModelFile;
 int* fixupModel(tMdrModelFile* file);
@@ -230,7 +230,7 @@ extern "C" void loadCourse(cCourseData* table, int course)
     for (int i = 0; i < table->NumGroups; i++, entry++) {
         if (entry->Unknown4) {
             group->Header = reinterpret_cast<tGroupHeader*>(wdfData + reinterpret_cast<int>(entry->Group));
-            func_0021B4F0(group, table->Header->NodesWide * table->Header->NodesWide);
+            setupCourseTables(group, table->Header->NodesWide * table->Header->NodesWide);
             entry->Group = group;
             group++;
         } else {
@@ -247,7 +247,7 @@ extern "C" void loadCourse(cCourseData* table, int course)
     table->Unknown014 = block;
     char* models = reinterpret_cast<char*>(reinterpret_cast<int>(block + 0x7F) & ~0x7F);
     table->Unknown010 = reinterpret_cast<int>(models);
-    func_00237148(wdr, models, 0);
+    FILE_loadinto(wdr, models, 0);
     ASSERT(table->Unknown010);
     for (int m = 0; m < table->Header->Unknown30; m++) {
         int* model = reinterpret_cast<int*>(table->Unknown018 + m * 8);
@@ -256,7 +256,7 @@ extern "C" void loadCourse(cCourseData* table, int course)
     }
     loadCourseTextures(table, ssh);
     if (course != -1) {
-        func_00223320(table, lightSsh);
+        loadTableShapes(table, lightSsh);
     }
     loadCourseScripts(table, wfx);
     if (!D_002852F8.Unknown6F0) {
@@ -650,7 +650,7 @@ INCLUDE_ASM("world/coursedata", loadCourseTextures__FP11cCourseDataPCc);
 // Loads the course's textures and turns the texture numbers of its materials into the loaded ones.
 void loadCourseTextures(cCourseData* table, const char* name)
 {
-    int first = func_00223380(table, name);
+    int first = addShapeTextures(table, name);
     tWorldMaterialEntry* material = table->Materials;
     for (int i = 0; i < table->Header->NumMaterials; i++, material++) {
         if (material->Texture != -1) {
@@ -668,9 +668,9 @@ void loadCourseTextures(cCourseData* table, const char* name)
 }
 #endif
 
-INCLUDE_ASM("world/coursedata", func_00223320__FP11cCourseDataPCc);
+INCLUDE_ASM("world/coursedata", loadTableShapes__FP11cCourseDataPCc);
 #ifdef SKIP_ASM
-void func_00223320(cCourseData* table, const char* name)
+void loadTableShapes(cCourseData* table, const char* name)
 {
     table->UnknownAE0 = loadShapeTextures(table, name);
 }
@@ -704,9 +704,9 @@ tRailResource* getRailResource(cCourseRefMan* man, int id)
 }
 #endif
 
-INCLUDE_ASM("world/coursedata", func_00223380__FP11cCourseDataPCc);
+INCLUDE_ASM("world/coursedata", addShapeTextures__FP11cCourseDataPCc);
 #ifdef SKIP_ASM
-int func_00223380(cCourseData* table, const char* name)
+int addShapeTextures(cCourseData* table, const char* name)
 {
     SHAPEFILE* file = static_cast<SHAPEFILE*>(FILE_loadpack(name, 0x10));
     ASSERT(file->num <= 0x200);
@@ -950,11 +950,11 @@ SphereTreeBufCache::~SphereTreeBufCache()
 }
 #endif
 
-INCLUDE_ASM("world/coursedata", func_00223B40__FPv);
+INCLUDE_ASM("world/coursedata", courseDataFreeBlock__FPv);
 #ifdef SKIP_ASM
 // This file's two copies of the inline that frees a block: to the pool it came from, or to REAL (the files that
 // use both delete and delete[] have two).
-void func_00223B40(void* block)
+void courseDataFreeBlock(void* block)
 {
     if (isInPool(&D_00298590, block)) {
         MemPool_Free(&D_00298590, block);
@@ -966,9 +966,9 @@ void func_00223B40(void* block)
 }
 #endif
 
-INCLUDE_ASM("world/coursedata", func_00223BA8__FPv);
+INCLUDE_ASM("world/coursedata", courseDataFreeArray__FPv);
 #ifdef SKIP_ASM
-void func_00223BA8(void* block)
+void courseDataFreeArray(void* block)
 {
     if (isInPool(&D_00298590, block)) {
         MemPool_Free(&D_00298590, block);

@@ -218,7 +218,7 @@ void cComputer::getControlCmd(tComputerInput* input)
         getSpinCmd(input);
         break;
     case 19:
-        func_001207B8(input);
+        getAirControlCmd(input);
         break;
     case 20:
         getWipeoutCmd(input);
@@ -367,13 +367,13 @@ void cComputer::getRailslideCmd(tComputerInput* input)
 }
 #endif
 
-INCLUDE_ASM("ai/computer", func_001207B8__9cComputerP14tComputerInput);
+INCLUDE_ASM("ai/computer", getAirControlCmd__9cComputerP14tComputerInput);
 #ifdef SKIP_ASM
 // 79.7%: checked against the assembly; the behaviour is the same; the two skill-time blocks are laid out
 // differently (4 bytes short), and retail reaches the landing point as 0x30 from an address part way into the
 // rider.
 // The buttons in the air: the trick held, a hit at a rider alongside, and turning to the landing.
-void cComputer::func_001207B8(tComputerInput* input)
+void cComputer::getAirControlCmd(tComputerInput* input)
 {
     float time = AirPredictor.getUnknown08();
     if (mGrabID != 0x1A) {
@@ -950,10 +950,10 @@ void func_001220B8()
 }
 #endif
 
-INCLUDE_ASM("ai/computer", func_001220C0);
+INCLUDE_ASM("ai/computer", computerFreeBlock);
 #ifdef SKIP_ASM
 // This file's copy of the memory header's inline that frees a block.
-extern "C" void func_001220C0(void* block)
+extern "C" void computerFreeBlock(void* block)
 {
     if (isInPool(&D_00298590, block)) {
         MemPool_Free(&D_00298590, block);

@@ -9,10 +9,10 @@ bool gIsBoxSphereInt(const t3Vector& bMin, const t3Vector& bMax, const t4Vector&
 
 // An empty variadic function that nothing calls (a debug print); the file's first function, as it follows the
 // previous file's tail inlines. Variadic prologues cannot be matched yet (docs/notes/tricky_differences.md, 50).
-INCLUDE_ASM("intersect/worldsphere", func_00223C10__FPCce);
+INCLUDE_ASM("intersect/worldsphere", worldSpherePrintNothing__FPCce);
 #ifdef SKIP_ASM
 // 71.4%: variadic (point 50)
-void func_00223C10(const char* format, ...)
+void worldSpherePrintNothing(const char* format, ...)
 {
 }
 #endif
@@ -149,11 +149,11 @@ bool cWorldSphere::func_002240F8(const t4Vector& normal, float t)
 }
 #endif
 
-INCLUDE_ASM("intersect/worldsphere", func_00224100__FRC8t4Vectorf);
+INCLUDE_ASM("intersect/worldsphere", worldSphereScaleVector__FRC8t4Vectorf);
 #ifdef SKIP_ASM
 // This file's out-of-line copy of operator*(const t4Vector&, float) (math/vector.h), as a function of its own (as
 // intersect/tree has it); the calls go to the first copy in the executable (0x1110C0).
-t4Vector func_00224100(const t4Vector& a, float scale)
+t4Vector worldSphereScaleVector(const t4Vector& a, float scale)
 {
     return a * scale;
 }

@@ -60,9 +60,9 @@ public:
     void func_002010C8(cBoarder* rider, int arg);
     // Adds the file's part with this name to the model, if there are both.
     void func_00201118(const char* name, tCharModel* model, cMdfArchive* file);
-    void func_00201138(tBdrLoadSlot* slot); // gives the loaded data to the rider
+    void PlayFlipbookOpen(tBdrLoadSlot* slot); // gives the loaded data to the rider
     // Loads the files that flags asks for now, gives them to the rider and frees them. It is among this class's functions,
-    // before cAsyncBdrLoad's, and uses its object only to call func_00201138.
+    // before cAsyncBdrLoad's, and uses its object only to call PlayFlipbookOpen.
     void func_00201788(int wait);
     void func_00201790(cBoarder* rider, int arg, tBoarderLoadFlags flags);
 

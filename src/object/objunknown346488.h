@@ -103,7 +103,7 @@ public:
 extern cCourseData gCourseData;
 
 // The lights at a position: the ambient colour, and three colours and directions.
-void func_0021D410(cCourseData* object, const t4vect* position, struct tBoarderRenderVector* ambient,
+void getCourseLight(cCourseData* object, const t4vect* position, struct tBoarderRenderVector* ambient,
                    struct tBoarderRenderVector* colours, struct tBoarderRenderVector* directions);
 
 // Draws an instance with a transform and lights of the caller's.

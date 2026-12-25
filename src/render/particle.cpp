@@ -530,7 +530,7 @@ void tNodeEffect::render()
     D_00295E90.SetDepthMask(1);
     D_00295E90.SetPixelTest(0, 0, 0.08f);
     D_00295E90.SetBlendMode(blendMode);
-    D_00295E90.func_0011ECD8(
+    D_00295E90.BoarderRenderSetTexture(
         D_002852F8.getGame()->EffectsLoader->get(TextureId), 1);
     D_00295E90.RenderParticleEmitter(Emitter);
     D_00295E90.SetPixelTest(0, 2, 0.08f);

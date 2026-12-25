@@ -4,7 +4,7 @@
 #include "snd_voice.h"
 #include "snd_patch.h"
 
-extern "C" int func_0022BD38(int key, int bus);
+extern "C" int SNDPLATFORM_setfxlevel(int key, int bus);
 #endif
 
 INCLUDE_ASM("snd/cmn/sfxlevel", SNDfxlevel);
@@ -23,7 +23,7 @@ extern "C" int SNDfxlevel(int handle, int bus, int value)
         while (iSNDpatchkey(voice, &key)) {
             sndgs.chan[key].progfxlevel[bus] = value;
             SNDI_calcfxlevel(bus, key);
-            func_0022BD38(key, bus);
+            SNDPLATFORM_setfxlevel(key, bus);
         }
     }
     SNDSYS_leavecritical();

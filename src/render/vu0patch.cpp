@@ -12,9 +12,9 @@
 extern char D_00277090[];
 extern char D_002777A0[];
 
-INCLUDE_ASM("render/vu0patch", func_0021B5A8__17cPatchTessellator);
+INCLUDE_ASM("render/vu0patch", uploadVu0BootProgram__17cPatchTessellator);
 #ifdef SKIP_ASM
-void cPatchTessellator::func_0021B5A8()
+void cPatchTessellator::uploadVu0BootProgram()
 {
     while (*reinterpret_cast<volatile unsigned int*>(0x10008000) & 0x100) {
     }
@@ -27,9 +27,9 @@ void cPatchTessellator::func_0021B5A8()
 }
 #endif
 
-INCLUDE_ASM("render/vu0patch", func_0021B630__17cPatchTessellator);
+INCLUDE_ASM("render/vu0patch", uploadVu0GameProgram__17cPatchTessellator);
 #ifdef SKIP_ASM
-void cPatchTessellator::func_0021B630()
+void cPatchTessellator::uploadVu0GameProgram()
 {
     while (*reinterpret_cast<volatile unsigned int*>(0x10008000) & 0x100) {
     }
@@ -76,13 +76,13 @@ void cPatchTessellator::LoadBasis(const t4Matrix* basis)
 }
 #endif
 
-INCLUDE_ASM("render/vu0patch", func_0021B718__17cPatchTessellatorP8t4Vector);
+INCLUDE_ASM("render/vu0patch", copyFromVu0__17cPatchTessellatorP8t4Vector);
 #ifdef SKIP_ASM
 // 53.5%: retail steps both pointers after every vector (lq 0(src); addiu src; sq 0(dest); addiu dest), which is
 // what a copy through an asm statement that takes the two addresses in registers gives; t4Vector's own copy takes
 // memory operands and the compiler folds the steps into offsets. Tricky's function is written with indices and has
 // no steps either. Asserts between the copies make it worse.
-void cPatchTessellator::func_0021B718(t4Vector* dest)
+void cPatchTessellator::copyFromVu0(t4Vector* dest)
 {
     const t4Vector* src = reinterpret_cast<const t4Vector*>(0x11004200);
     for (int i = 9; i >= 0; i--) {
@@ -115,9 +115,9 @@ int cPatchTessellator::GetVi1()
 cPatchTessellator gPatchTessellator;
 #endif
 
-INCLUDE_ASM("render/vu0patch", _GLOBAL_$D$func_0021B5A8__17cPatchTessellator);
+INCLUDE_ASM("render/vu0patch", _GLOBAL_$D$uploadVu0BootProgram__17cPatchTessellator);
 
-INCLUDE_ASM("render/vu0patch", _GLOBAL_$I$func_0021B5A8__17cPatchTessellator);
+INCLUDE_ASM("render/vu0patch", _GLOBAL_$I$uploadVu0BootProgram__17cPatchTessellator);
 
 INCLUDE_ASM("render/vu0patch", _$_17cPatchTessellator);
 #ifdef SKIP_ASM
@@ -126,10 +126,10 @@ cPatchTessellator::~cPatchTessellator()
 }
 #endif
 
-INCLUDE_ASM("render/vu0patch", func_0021B820__FPv);
+INCLUDE_ASM("render/vu0patch", vu0patchFreeBlock__FPv);
 #ifdef SKIP_ASM
 // This file's copy of the inline that frees a block: to the pool it came from, or to REAL (operator delete).
-void func_0021B820(void* block)
+void vu0patchFreeBlock(void* block)
 {
     if (isInPool(&D_00298590, block)) {
         MemPool_Free(&D_00298590, block);

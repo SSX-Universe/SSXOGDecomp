@@ -16,7 +16,7 @@ public:
                                    const t4Matrix* skelMatrices, const t4Vector* boardCorners);
     void AddShadow(); // queues it with the graphics manager's patch manager
     void LockShadowTexture(); // makes its texture if it has none
-    void func_001C1A88(unsigned long*& packet);
+    void writeProjectionPacket(unsigned long*& packet);
 
     /* 0x000 */ t3Vector mObjUp;
     /* 0x00C */ t3Vector mProjPos;

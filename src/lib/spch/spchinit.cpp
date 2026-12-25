@@ -4,8 +4,8 @@
 #include "spch_internal.h"
 
 extern "C" {
-void func_00208848(void* block);
-void func_00242EF8(void);
+void spchFree(void* block);
+void SPCH_FreeBankTable(void);
 }
 extern int gSPCH_Initialized; // SN114LIB_INIT_MAGIC once the library is started
 #endif
@@ -20,7 +20,7 @@ extern "C" void SPCH_Deinit(void)
         gGetRuleCallback = 0;
         gSetRuleCallback = 0;
         gEventRuleCallback = 0;
-        func_00242EF8();
+        SPCH_FreeBankTable();
         iSPCH_InitEventDat();
     }
 }
@@ -68,9 +68,9 @@ extern "C" void SPCH_InitRuleCallbacks(int a, int b)
 }
 #endif
 
-INCLUDE_ASM("lib/spch/spchinit", func_00242DE8);
+INCLUDE_ASM("lib/spch/spchinit", SPCH_InitReparmCallback);
 #ifdef SKIP_ASM
-extern "C" void func_00242DE8(int callback)
+extern "C" void SPCH_InitReparmCallback(int callback)
 {
     if (gSPCH_Initialized == SN114LIB_INIT_MAGIC) {
         gReparmCallback = reinterpret_cast<int (*)(int, int*)>(callback);
@@ -78,9 +78,9 @@ extern "C" void func_00242DE8(int callback)
 }
 #endif
 
-INCLUDE_ASM("lib/spch/spchinit", func_00242E08);
+INCLUDE_ASM("lib/spch/spchinit", SPCH_InitEventRuleCallback);
 #ifdef SKIP_ASM
-extern "C" void func_00242E08(int callback)
+extern "C" void SPCH_InitEventRuleCallback(int callback)
 {
     if (gSPCH_Initialized == SN114LIB_INIT_MAGIC) {
         gEventRuleCallback = reinterpret_cast<int (*)(int)>(callback);
@@ -88,12 +88,12 @@ extern "C" void func_00242E08(int callback)
 }
 #endif
 
-INCLUDE_ASM("lib/spch/spchinit", func_00242E28);
+INCLUDE_ASM("lib/spch/spchinit", SPCH_InitBankTable);
 #ifdef SKIP_ASM
 // 71.1%: same logic, checked against the assembly; register choice and instruction order differ
 // Tried the ?: and if forms: retail has movn and a sign extension where ours has sltu.
 // Starts the bank table once the library is started. 1 when it could be allocated.
-extern "C" long func_00242E28(int count)
+extern "C" long SPCH_InitBankTable(int count)
 {
     int result = 0;
 
@@ -118,32 +118,32 @@ extern "C" int SPCH_Init(int (*sampleRequest)(int), int gameSeed, int sampleData
     gEventRuleCallback = 0;
     iSPCH_InitRandom(gameSeed);
     iSPCH_InitSentenceChoice();
-    func_00242878(0);
+    SPCH_SetPreLoadTicks(0);
     gFilterSetting = 0;
     iSPCH_InitEventDat();
     iSPCH_InitInGame();
-    func_00242EE8();
+    SPCH_ResetBankTable();
     iSPCH_InitEventQueue();
     gSPCH_Initialized = SN114LIB_INIT_MAGIC;
     return 1;
 }
 #endif
 
-INCLUDE_ASM("lib/spch/spchinit", func_00242EE8);
+INCLUDE_ASM("lib/spch/spchinit", SPCH_ResetBankTable);
 #ifdef SKIP_ASM
-extern "C" void func_00242EE8(void)
+extern "C" void SPCH_ResetBankTable(void)
 {
     gVoxBanks = 0;
     gNumBanks = 0;
 }
 #endif
 
-INCLUDE_ASM("lib/spch/spchinit", func_00242EF8);
+INCLUDE_ASM("lib/spch/spchinit", SPCH_FreeBankTable);
 #ifdef SKIP_ASM
-extern "C" void func_00242EF8(void)
+extern "C" void SPCH_FreeBankTable(void)
 {
     if (gVoxBanks) {
-        func_00208848(gVoxBanks);
+        spchFree(gVoxBanks);
     }
     gVoxBanks = 0;
     gNumBanks = 0;

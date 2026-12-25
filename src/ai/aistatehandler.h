@@ -24,14 +24,14 @@ public:
     virtual void OnUpdate(cAI& ai);
 
     void chooseScriptSet(cAI& ai); // picks Unknown08
-    int func_00101818();
-    void func_00101D28(cAI& ai);
-    void func_00101D88(cAI& ai);
-    void func_00101E30(cAI& ai);
-    void func_00101EA8(cAI& ai);
-    void func_00101FD8(cAI& ai);
-    void func_00102098(cAI& ai);
-    void func_001020D0(cAI& ai);
+    int usesStartSpeech();
+    void startRaceLoaded(cAI& ai);
+    void startPreLoad(cAI& ai);
+    void startPreRace(cAI& ai);
+    void startLoadBlocks(cAI& ai);
+    void startPreBlocks(cAI& ai);
+    void startInBlocks(cAI& ai);
+    void skipToInBlocks(cAI& ai);
 
     /* 0x4 */ int State;     // the step of the sequence
     /* 0x8 */ int Unknown08; // which of the table's sets of camera animations

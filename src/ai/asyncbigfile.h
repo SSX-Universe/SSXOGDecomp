@@ -21,7 +21,7 @@ public:
     virtual bool isLoaded(int index); // slot 7: whether the request is loaded
     virtual char* getFile(int index, int flags); // slot 8: the request's data, unpacked
     // Tricky has these two in its vtable; they are empty.
-    void func_002193F0(const char* path, int flags);
+    void openAsync(const char* path, int flags);
     void func_00219400();
     int getNumPending(); // how many requests are queued or loading
     int requestFile(const char* path, int flags, int callback, int callbackData); // queues a file

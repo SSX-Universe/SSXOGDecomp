@@ -105,10 +105,10 @@ int cModelNameList::findId(int value)
 }
 #endif
 
-INCLUDE_ASM("util/modelnamelist", func_0018AEA8__14cModelNameListi);
+INCLUDE_ASM("util/modelnamelist", getEntryId__14cModelNameListi);
 #ifdef SKIP_ASM
 // The id of an entry, at most 11.
-int cModelNameList::func_0018AEA8(int index)
+int cModelNameList::getEntryId(int index)
 {
     int id = Entries[index].Unknown80;
     if (id >= 12) {
@@ -118,10 +118,10 @@ int cModelNameList::func_0018AEA8(int index)
 }
 #endif
 
-INCLUDE_ASM("util/modelnamelist", func_0018AEC8__FPv);
+INCLUDE_ASM("util/modelnamelist", modelListFreeBlock__FPv);
 #ifdef SKIP_ASM
 // The file's copy of the memory header's delete (see bx/bxobjnode.cpp).
-void func_0018AEC8(void* block)
+void modelListFreeBlock(void* block)
 {
     if (isInPool(&D_00298590, block)) {
         MemPool_Free(&D_00298590, block);

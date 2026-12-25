@@ -3,7 +3,7 @@
 #ifdef SKIP_ASM
 #include "spch_internal.h"
 
-extern "C" void* func_00208820(const char* name, int size);
+extern "C" void* spchAlloc(const char* name, int size);
 extern const char D_002BE968[];
 #endif
 
@@ -15,7 +15,7 @@ extern "C" VOXBANKHDR** SPCH_InitBankMem(int count)
 {
     if (gVoxBanks == 0) {
         gNumBanks = count;
-        gVoxBanks = static_cast<VOXBANKHDR**>(func_00208820(D_002BE968, count * 4));
+        gVoxBanks = static_cast<VOXBANKHDR**>(spchAlloc(D_002BE968, count * 4));
         if (gVoxBanks != 0) {
             for (int i = 0; i < gNumBanks; i++) {
                 gVoxBanks[i] = 0;

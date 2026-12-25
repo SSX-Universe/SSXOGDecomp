@@ -10,10 +10,10 @@ extern const char D_002C5A18[]; // "%s HIGH"
 extern "C" int sprintf(char* dest, const char* format, ...); // sprintf
 #endif
 
-INCLUDE_ASM("mem/memclass", func_0023AB60);
+INCLUDE_ASM("mem/memclass", MEM_blockinfosize);
 #ifdef SKIP_ASM
 // The bytes a block of this class takes after its data: the class's extra, and the name when the class keeps names.
-extern "C" int func_0023AB60(const char* name, int flags)
+extern "C" int MEM_blockinfosize(const char* name, int flags)
 {
     return MEM_infosize(name, flags);
 }
@@ -32,10 +32,10 @@ extern "C" int MEM_initblock(MEMBLOCK* block, const char* name, int size, int in
     block->size = size;
     char* tail = reinterpret_cast<char*>(block + 1) + size;
     if (type & 0x200) {
-        func_0023BA74(tail, 0x42454E44, 4);
+        putm(tail, 0x42454E44, 4);
     }
     if (type & 0x800) {
-        func_0023BA9C(tail + 0xC, 0, 4);
+        puti(tail + 0xC, 0, 4);
     }
     tail += infosize;
     if (name != 0 && (type & 0x100)) {
@@ -46,9 +46,9 @@ extern "C" int MEM_initblock(MEMBLOCK* block, const char* name, int size, int in
 }
 #endif
 
-INCLUDE_ASM("mem/memclass", func_0023AC98);
+INCLUDE_ASM("mem/memclass", MEMCLASS_reset);
 #ifdef SKIP_ASM
-extern "C" int func_0023AC98(void)
+extern "C" int MEMCLASS_reset(void)
 {
     MEM_fill(memclass, 0, sizeof(memclass));
     return 1;
@@ -109,10 +109,10 @@ int MEMCLASS_create(int classID, const char* name, void* memory, int size, int m
 }
 #endif
 
-INCLUDE_ASM("mem/memclass", func_0023AF58__Fi);
+INCLUDE_ASM("mem/memclass", MEMCLASS_freeblocks__Fi);
 #ifdef SKIP_ASM
 // Frees every block of a class but its end blocks.
-void func_0023AF58(int classID)
+void MEMCLASS_freeblocks(int classID)
 {
     MEMBLOCK* block = memclass[classID & 0xF]->bottomblock;
     while (block) {
@@ -134,7 +134,7 @@ extern "C" int MEMCLASS_remove(int classID)
 
     if (mem != 0) {
         if (mem->mutex) {
-            func_0023EA58(mem->mutex);
+            destroyThreadLock(mem->mutex);
         }
         MEM_fill(mem, 0, 0x40);
         *slot = 0;

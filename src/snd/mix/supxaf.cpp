@@ -6,19 +6,19 @@
 extern int kXaPredictors[4]; // the XA coefficient pairs, two 16-bit values each
 
 extern "C" {
-int func_00230A30(SFILTERNODE* node, int frames, short* temp, short* out, int offset);
-int func_00230CA0(UNPACKXASTATE* state);
+int SFILTER_unpackxaf(SFILTERNODE* node, int frames, short* temp, short* out, int offset);
+int SFILTER_unpackgetframexaf(UNPACKXASTATE* state);
 int SFILTER_unpackxalfloop(SFILTERNODE* node, int frames, short* temp, short* out, int offset);
-int func_00230F20(SFILTERNODE* node, int frames, short* temp, short* out, int offset);
+int SFILTER_unpackxalf(SFILTERNODE* node, int frames, short* temp, short* out, int offset);
 int SFILTER_unpackxapf(SFILTERNODE* node, int frames, short* temp, short* out, int offset);
 }
 #endif
 
-INCLUDE_ASM("snd/mix/supxaf", func_00230A30);
+INCLUDE_ASM("snd/mix/supxaf", SFILTER_unpackxaf);
 #ifdef SKIP_ASM
 // 79.2%: same logic, checked against the assembly; register choice and instruction order differ
 // Decodes XA played once, keeping what the last block gives beyond the request; -1 once the sample has ended.
-extern "C" int func_00230A30(SFILTERNODE* node, int frames, short* temp, short* out, int offset)
+extern "C" int SFILTER_unpackxaf(SFILTERNODE* node, int frames, short* temp, short* out, int offset)
 {
     UNPACKXASTATE* state = reinterpret_cast<UNPACKXASTATE*>(node);
     int i;
@@ -68,27 +68,27 @@ extern "C" int func_00230A30(SFILTERNODE* node, int frames, short* temp, short* 
 }
 #endif
 
-INCLUDE_ASM("snd/mix/supxaf", func_00230C58);
+INCLUDE_ASM("snd/mix/supxaf", SFILTER_unpackxafinit);
 #ifdef SKIP_ASM
-extern "C" void func_00230C58(SFILTERNODE* node, UNPACKINITPARAMS* params)
+extern "C" void SFILTER_unpackxafinit(SFILTERNODE* node, UNPACKINITPARAMS* params)
 {
     UNPACKXASTATE* state = reinterpret_cast<UNPACKXASTATE*>(node);
 
-    state->sfn.filterfn = func_00230A30;
+    state->sfn.filterfn = SFILTER_unpackxaf;
     state->psample = static_cast<const unsigned char*>(params->psample);
     state->totalframes = params->totalframes;
     state->curframe = 0;
     state->buffered = 0;
     state->xa.history[0] = 0;
     state->xa.history[1] = 0;
-    params->unpackgetframe = reinterpret_cast<int (*)(void*)>(func_00230CA0);
+    params->unpackgetframe = reinterpret_cast<int (*)(void*)>(SFILTER_unpackgetframexaf);
     state->decode = SNDI_decodexa;
 }
 #endif
 
-INCLUDE_ASM("snd/mix/supxaf", func_00230CA0);
+INCLUDE_ASM("snd/mix/supxaf", SFILTER_unpackgetframexaf);
 #ifdef SKIP_ASM
-extern "C" int func_00230CA0(UNPACKXASTATE* state)
+extern "C" int SFILTER_unpackgetframexaf(UNPACKXASTATE* state)
 {
     return state->curframe;
 }
@@ -154,13 +154,13 @@ extern "C" int SFILTER_unpackxalfloop(SFILTERNODE* node, int frames, short* temp
 }
 #endif
 
-INCLUDE_ASM("snd/mix/supxaf", func_00230F20);
+INCLUDE_ASM("snd/mix/supxaf", SFILTER_unpackxalf);
 #ifdef SKIP_ASM
 // 83.34%: same logic, checked against the assembly; register choice and instruction order differ. compare_run.py's
 // "differs" is from the tool: it compares scratch registers at the decode callback, and cannot map our object's local
 // SFILTER_unpackxalfloop (.text+0x280) to retail's address.
 // Decodes looped XA up to the loop's start block, then saves the history and hands over to SFILTER_unpackxalfloop.
-extern "C" int func_00230F20(SFILTERNODE* node, int frames, short* temp, short* out, int offset)
+extern "C" int SFILTER_unpackxalf(SFILTERNODE* node, int frames, short* temp, short* out, int offset)
 {
     UNPACKXALSTATE* state = reinterpret_cast<UNPACKXALSTATE*>(node);
     int i;
@@ -214,10 +214,10 @@ extern "C" int func_00230F20(SFILTERNODE* node, int frames, short* temp, short* 
 }
 #endif
 
-INCLUDE_ASM("snd/mix/supxaf", func_00231180);
+INCLUDE_ASM("snd/mix/supxaf", SFILTER_unpackxalfinit);
 #ifdef SKIP_ASM
 // 94.4%: same logic, checked against the assembly; register choice and instruction order differ
-extern "C" void func_00231180(SFILTERNODE* node, UNPACKINITPARAMS* params)
+extern "C" void SFILTER_unpackxalfinit(SFILTERNODE* node, UNPACKINITPARAMS* params)
 {
     UNPACKXALSTATE* state = reinterpret_cast<UNPACKXALSTATE*>(node);
 
@@ -229,7 +229,7 @@ extern "C" void func_00231180(SFILTERNODE* node, UNPACKINITPARAMS* params)
     state->loopend = params->sustainend;
     state->xa.history[0] = 0;
     state->xa.history[1] = 0;
-    state->sfn.filterfn = func_00230F20;
+    state->sfn.filterfn = SFILTER_unpackxalf;
     state->buffered = 0;
 }
 #endif
@@ -310,15 +310,15 @@ extern "C" int SFILTER_unpackxapf(SFILTERNODE* node, int frames, short* temp, sh
 }
 #endif
 
-INCLUDE_ASM("snd/mix/supxaf", func_00231478);
+INCLUDE_ASM("snd/mix/supxaf", SFILTER_unpackxapfinit);
 #ifdef SKIP_ASM
-extern "C" void func_00231478(SFILTERNODE* node, UNPACKINITPARAMS* params)
+extern "C" void SFILTER_unpackxapfinit(SFILTERNODE* node, UNPACKINITPARAMS* params)
 {
     UNPACKXAPSTATE* state = reinterpret_cast<UNPACKXAPSTATE*>(node);
 
     state->sfn.filterfn = SFILTER_unpackxapf;
-    state->channel = func_00234218(func_00234168(params->voice));
-    state->platchan = func_00234198(params->voice);
+    state->channel = SNDPKTPLAYI_voicetopackethandle(SNDDRV_getmastervoice(params->voice));
+    state->platchan = SNDDRV_getsamplechan(params->voice);
     state->totalframes = params->totalframes;
     state->curframe = 0;
     state->buffered = 0;

@@ -15,19 +15,19 @@ struct UnkIdList {
 
 #endif
 
-INCLUDE_ASM("lib/spch/spchevnt", func_00240370);
+INCLUDE_ASM("lib/spch/spchevnt", iSPCH_SplitEventKey);
 #ifdef SKIP_ASM
 // Splits an event key into its bank number and event number.
-extern "C" void func_00240370(int key, int* bank, int* event)
+extern "C" void iSPCH_SplitEventKey(int key, int* bank, int* event)
 {
     *bank = (key >> 13) & 7;
     *event = key & 0x1FFF;
 }
 #endif
 
-INCLUDE_ASM("lib/spch/spchevnt", func_00240388);
+INCLUDE_ASM("lib/spch/spchevnt", iSPCH_MakeEventKey);
 #ifdef SKIP_ASM
-extern "C" int func_00240388(int bank, int event)
+extern "C" int iSPCH_MakeEventKey(int bank, int event)
 {
     return (bank << 13) | (event & 0x1FFF);
 }
@@ -78,7 +78,7 @@ extern "C" unsigned short* iSPCH_FindEvent(int key)
     EventDat* entry;
     unsigned short* result = 0;
 
-    func_00240370(key, &bank, &event);
+    iSPCH_SplitEventKey(key, &bank, &event);
     if (iSPCH_FindEventDatInfo(bank, &entry)) {
         result = iSPCH_SearchEventDat(entry->bank, key);
     }
@@ -86,16 +86,16 @@ extern "C" unsigned short* iSPCH_FindEvent(int key)
 }
 #endif
 
-INCLUDE_ASM("lib/spch/spchevnt", func_00240498);
+INCLUDE_ASM("lib/spch/spchevnt", iSPCH_GetEventDatValue);
 #ifdef SKIP_ASM
-extern "C" int func_00240498(int key, int* out)
+extern "C" int iSPCH_GetEventDatValue(int key, int* out)
 {
     int bank;
     int event;
     EventDat* entry;
     int found = 0;
 
-    func_00240370(key, &bank, &event);
+    iSPCH_SplitEventKey(key, &bank, &event);
     if (iSPCH_FindEventDatInfo(bank, &entry)) {
         *out = entry->value;
         found = 1;
@@ -126,7 +126,7 @@ extern "C" int iSPCH_GetFilterLength(int key)
     EventDat* entry;
     int result = 0;
 
-    func_00240370(key, &bank, &event);
+    iSPCH_SplitEventKey(key, &bank, &event);
     if (iSPCH_FindEventDatInfo(bank, &entry)) {
         result = entry->bank->filterLength;
     }
@@ -181,7 +181,7 @@ int iSPCH_FindEventSlot(unsigned int level, int slot, int flag)
     if (flag) {
         skip = gVoxEvents.b[slot];
     }
-    now = func_00208800();
+    now = spchGetTick();
     for (i = 0; i < 16; i++) {
         if (gVoxEvents.voices[i].busy == 0) {
             unsigned int t = gVoxEvents.voices[i].sound->timeout;
@@ -238,7 +238,7 @@ int iSPCH_AddEvent(int* data)
 
         key = data[0];
         rec = reinterpret_cast<UnkEventRec*>(iSPCH_FindEvent(key));
-        if (rec != 0 && func_00240498(key, &slot)) {
+        if (rec != 0 && iSPCH_GetEventDatValue(key, &slot)) {
             int linked = (rec->flags >> 5) & 1;
             int level;
             int index;
@@ -265,7 +265,7 @@ int iSPCH_AddEvent(int* data)
                 }
                 goto done;
             }
-            now = func_00208800();
+            now = spchGetTick();
             if (now == gLastTick) {
                 gLastSubTick++;
             } else {
@@ -342,7 +342,7 @@ int iSPCH_ChooseEventSearch(UnkIdList* follow, int slot)
     bestLevel = 0;
     bestSub = 0;
 
-    now = func_00208800() + gPreLoadTicks;
+    now = spchGetTick() + gPreLoadTicks;
     for (i = 0; i < 16; i++) {
         if (gVoxEvents.voices[i].active != 0 && gVoxEvents.voices[i].slot == slot && gVoxEvents.voices[i].busy == 0) {
             UnkEventRec* rec = gVoxEvents.voices[i].sound;
@@ -365,7 +365,7 @@ int iSPCH_ChooseEventSearch(UnkIdList* follow, int slot)
                 EventDat* entry;
                 int below = 0;
 
-                func_00240370(rec->id, &bank, &event);
+                iSPCH_SplitEventKey(rec->id, &bank, &event);
                 if (iSPCH_FindEventDatInfo(bank, &entry)) {
                     if (rec->level < entry->bank->level) {
                         below = 1;
@@ -438,9 +438,9 @@ int iSPCH_ChooseEvent(int slot)
 }
 #endif
 
-INCLUDE_ASM("lib/spch/spchevnt", func_00240DD8);
+INCLUDE_ASM("lib/spch/spchevnt", SPCH_ClearEventQueue);
 #ifdef SKIP_ASM
-void func_00240DD8(void)
+void SPCH_ClearEventQueue(void)
 {
     int i;
     for (i = 0; i < 16; i++) {
@@ -627,9 +627,9 @@ int SPCH_ChooseSpeech(void)
 }
 #endif
 
-INCLUDE_ASM("lib/spch/spchevnt", func_002412A0);
+INCLUDE_ASM("lib/spch/spchevnt", SPCH_SetFilter);
 #ifdef SKIP_ASM
-extern "C" void func_002412A0(int setting)
+extern "C" void SPCH_SetFilter(int setting)
 {
     gFilterSetting = setting;
 }
