@@ -38,22 +38,22 @@ INCLUDE_ASM("camera/camlook", func_00163F68__8tCamLookP8tCamShotP10tCamTargetiPf
 // Turns the shot to what the camera looks at.
 void tCamLook::func_00163F68(tCamShot* shot, tCamTarget* targets, int arg2, float* arg3, int arg4, int arg5)
 {
-    t3Vector position = shot->Unknown00;
+    t3Vector position = shot->Position;
     t3Vector target(0.0f, 0.0f, 0.0f);
-    target += t3Vector(Unknown44->Unknown08.Vector.X, Unknown44->Unknown08.Vector.Y, Unknown44->Unknown08.Vector.Z);
-    if (Unknown44->Unknown00) {
-        target += targets[Unknown44->Target].Position;
-        if (Unknown44->Unknown30) {
-            cBoarder* boarder = targets[Unknown44->Target].Boarder;
+    target += t3Vector(Values->Offset.Vector.X, Values->Offset.Vector.Y, Values->Offset.Vector.Z);
+    if (Values->LooksAtTarget) {
+        target += targets[Values->Target].Position;
+        if (Values->LooksAtBone) {
+            cBoarder* boarder = targets[Values->Target].Boarder;
             if (boarder) {
-                if (Unknown44->Bone == -1) {
+                if (Values->Bone == -1) {
                     t4Vector root = *reinterpret_cast<t4Vector*>(riderData(boarder, 0x75E0));
-                    target += t3Vector(root.x(), root.y(), root.z()) - targets[Unknown44->Target].Position;
+                    target += t3Vector(root.x(), root.y(), root.z()) - targets[Values->Target].Position;
                 } else {
                     t4Vector bone =
-                        reinterpret_cast<t4Matrix*>(riderData(boarder, 0x7630))[Unknown44->Bone].Rows[3];
+                        reinterpret_cast<t4Matrix*>(riderData(boarder, 0x7630))[Values->Bone].Rows[3];
                     target += t3Vector(bone.x(), bone.y(), bone.z());
-                    target -= targets[Unknown44->Target].Position;
+                    target -= targets[Values->Target].Position;
                 }
             }
         }
@@ -67,10 +67,10 @@ void tCamLook::func_00163F68(tCamShot* shot, tCamTarget* targets, int arg2, floa
         } else {
             distance = EA::Math::fSqrt(D_002C4858 * D_002C4858 + D_002C485C * D_002C485C);
         }
-        shot->Unknown0C = 3.1415927f / 2.0f - EA::Math::fATan2(D_002C4858, D_002C485C);
-        shot->Unknown0C += Unknown44->Unknown14;
+        shot->Yaw = 3.1415927f / 2.0f - EA::Math::fATan2(D_002C4858, D_002C485C);
+        shot->Yaw += Values->Yaw;
 
-        cBoarder* boarder = targets[Unknown44->Target].Boarder;
+        cBoarder* boarder = targets[Values->Target].Boarder;
         if (boarder) {
             int motion = *reinterpret_cast<int*>(riderData(boarder, 0x34C));
             if (motion == 1 && *reinterpret_cast<float*>(riderData(boarder, 0x8308)) < 1.0f / 30.0f) {
@@ -108,14 +108,14 @@ void tCamLook::func_00163F68(tCamShot* shot, tCamTarget* targets, int arg2, floa
             }
         }
 
-        shot->Unknown10 = EA::Math::fATan2(target.Vector.Z - position.Vector.Z, distance);
-        shot->Unknown10 += Unknown44->Unknown18;
-        shot->Unknown14 = 0.0f;
+        shot->Pitch = EA::Math::fATan2(target.Vector.Z - position.Vector.Z, distance);
+        shot->Pitch += Values->Pitch;
+        shot->Roll = 0.0f;
 
-        cBoarder* rider = targets[Unknown44->Target].Boarder;
+        cBoarder* rider = targets[Values->Target].Boarder;
         if (rider) {
             int motion = *reinterpret_cast<int*>(riderData(rider, 0x34C));
-            if ((Unknown44->Unknown2C == 1 || arg4 == 1) && motion != 1 && motion != 3 && motion != 5 &&
+            if ((Values->LeansWithRider == 1 || arg4 == 1) && motion != 1 && motion != 3 && motion != 5 &&
                 motion != 6) {
                 t3Vector up = *reinterpret_cast<t3Vector*>(riderData(rider, 0x220));
                 t3Vector direction = normalized(target - position);
@@ -131,7 +131,7 @@ void tCamLook::func_00163F68(tCamShot* shot, tCamTarget* targets, int arg2, floa
                     angle = -angle;
                 }
                 // Never used, but retail computes it, too.
-                const t4Vector& spin = *reinterpret_cast<t4Vector*>(riderData(targets[Unknown44->Target].Boarder, 0x130));
+                const t4Vector& spin = *reinterpret_cast<t4Vector*>(riderData(targets[Values->Target].Boarder, 0x130));
                 float lean = dot(up, *reinterpret_cast<const t3Vector*>(&spin)) / (~up * ~spin);
                 if (lean > 1.0f) {
                     lean = 1.0f;
@@ -139,35 +139,35 @@ void tCamLook::func_00163F68(tCamShot* shot, tCamTarget* targets, int arg2, floa
                 if (lean < -1.0f) {
                     lean = -1.0f;
                 }
-                float divisor = arg4 ? 1.0f : Unknown44->Unknown28;
-                shot->Unknown14 = angle / divisor;
+                float divisor = arg4 ? 1.0f : Values->LeanDivisor;
+                shot->Roll = angle / divisor;
             }
         }
-        shot->Unknown14 += Unknown44->Unknown1C;
+        shot->Roll += Values->Roll;
     } else {
-        shot->Unknown0C = Unknown44->Unknown14;
-        shot->Unknown10 = Unknown44->Unknown18;
-        shot->Unknown14 = Unknown44->Unknown1C;
+        shot->Yaw = Values->Yaw;
+        shot->Pitch = Values->Pitch;
+        shot->Roll = Values->Roll;
     }
 
-    if (Unknown44->Unknown40) {
-        shot->Unknown10 = -shot->Unknown10;
-        shot->Unknown0C += 3.1415927f;
+    if (Values->LooksBack) {
+        shot->Pitch = -shot->Pitch;
+        shot->Yaw += 3.1415927f;
     }
-    if (Unknown44->Unknown00 && Unknown44->Unknown38) {
-        float value = Unknown44->Unknown3C / (~(target - position) * Unknown44->Unknown20);
+    if (Values->LooksAtTarget && Values->ZoomsWithDistance) {
+        float value = Values->ZoomDistance / (~(target - position) * Values->FieldOfView);
         if (value < 0.25f) {
             value = 0.25f;
         } else if (value > 2.0f) {
             value = 2.0f;
         }
-        shot->Unknown18 = value;
+        shot->FieldOfView = value;
     } else {
-        shot->Unknown18 = Unknown44->Unknown20;
+        shot->FieldOfView = Values->FieldOfView;
     }
-    shot->Unknown48 = Unknown44->Unknown24;
-    if (shot->Unknown48 < 1.0f) {
-        shot->Unknown48 = 1.0f;
+    shot->TurnFrames = Values->TurnFrames;
+    if (shot->TurnFrames < 1.0f) {
+        shot->TurnFrames = 1.0f;
     }
 }
 #endif
@@ -176,10 +176,10 @@ INCLUDE_ASM("camera/camlook", setAngles__8tCamLookffff);
 #ifdef SKIP_ASM
 void tCamLook::setAngles(float x, float y, float z, float value)
 {
-    Unknown44->Unknown14 = x;
-    Unknown44->Unknown18 = y;
-    Unknown44->Unknown1C = z;
-    Unknown44->Unknown20 = value;
+    Values->Yaw = x;
+    Values->Pitch = y;
+    Values->Roll = z;
+    Values->FieldOfView = value;
 }
 #endif
 

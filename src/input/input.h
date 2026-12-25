@@ -7,6 +7,21 @@
 #include "common.h"
 #include "input/padcache.h"
 
+// SSX Tricky's names; only the values this game's code was seen to share.
+enum eInputStates {
+    kIS_NoGrab = 26,
+};
+
+// Descriptive names (SSX Tricky's); only the values this game's code was seen to share.
+enum ePadAnalog {
+    ANALOG_JOY_L_ALL = 63,
+    ANALOG_JOY_R_ALL = 4032,
+    ANALOG_ALL_X = 29127,
+    ANALOG_ALL_POS = 0x12492,
+    ANALOG_ALL_NEG = 0x24924,
+    ANALOG_PAD_ALL = 0x3F000,
+};
+
 // Reads one pad through tables of button masks, set up from a text file. The vtable pointer sits at the end
 // (0x1FC here, GCC 2.x layout; the object is 0x200 bytes). Only the members used by decompiled code are declared.
 // This game: 48 button entries (Tricky: 41), so the axes are at 0x184, and 15 axes (Tricky: 16) with nothing

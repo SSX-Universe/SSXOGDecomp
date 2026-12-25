@@ -111,7 +111,7 @@ cRenderOptionsMenu::cRenderOptionsMenu()
       WideScreenItem(5, &WideScreen, "WideScreen:", "On", "Off"), ResolutionItem(&ResolutionMenu, "Resolution")
 {
     DynamicLOD = D_002852F8.getGame()->DynamicLOD;
-    SnowFall = D_002852F8.getGame()->Unknown70;
+    SnowFall = D_002852F8.getGame()->IsSnowing;
     SplitScreen = true;
     Brightness = D_002913B0.Brightness;
     if (D_002913B0.Unknown13C4 == 1) {
@@ -126,7 +126,7 @@ cRenderOptionsMenu::cRenderOptionsMenu()
     addItem(&BezierItem, -1);
     addItem(&DynamicLODItem, -1);
     addItem(&SnowFallItem, -1);
-    if (D_002852F8.getGame()->Unknown298 == 2) {
+    if (D_002852F8.getGame()->NumViews == 2) {
         addItem(&SplitScreenItem, -1);
     }
     addItem(&BrightnessItem, -1);
@@ -159,10 +159,10 @@ void cRenderOptionsMenu::onChange(cMenuItem* item)
         D_002852F8.getGame()->DynamicLOD = DynamicLOD;
         break;
     case 1:
-        D_002852F8.getGame()->Unknown70 = SnowFall;
+        D_002852F8.getGame()->IsSnowing = SnowFall;
         break;
     case 2:
-        D_002852F8.getGame()->Unknown29C = SplitScreen;
+        D_002852F8.getGame()->SideBySide = SplitScreen;
         divideScreen(D_002852F8.getGame());
         break;
     case 3: {
@@ -246,7 +246,7 @@ cGameOptionsMenu::cGameOptionsMenu()
 {
     AIPaused = D_002852F8.getGame()->isPaused();
     EndRank = 1;
-    EndRankItem.setMinMax(1, D_002852F8.getGame()->Unknown14->Unknown88);
+    EndRankItem.setMinMax(1, D_002852F8.getGame()->AI->NumberOfRidersAllocated);
     addItem(&Title, -1);
     addItem(&Space, -1);
     addItem(&GameRateItem, -1);
@@ -261,7 +261,7 @@ INCLUDE_ASM("util/debugmenu", onCommand__16cGameOptionsMenuP9cMenuItemi);
 tMIR cGameOptionsMenu::onCommand(cMenuItem* item, int command)
 {
     if (item->ID == 2) {
-        D_002852F8.getGame()->Unknown14->finishRace(EndRank - 1);
+        D_002852F8.getGame()->AI->finishRace(EndRank - 1);
         return MIR_ExitMenu;
     }
     return MIR_Null;
@@ -273,7 +273,7 @@ INCLUDE_ASM("util/debugmenu", onChange__16cGameOptionsMenuP9cMenuItem);
 void cGameOptionsMenu::onChange(cMenuItem* item)
 {
     if (item->ID == 0) {
-        D_002852F8.getGame()->Unknown3C = AIPaused;
+        D_002852F8.getGame()->AIPaused = AIPaused;
     }
 }
 #endif
@@ -291,7 +291,7 @@ cDebugMenu::cDebugMenu()
     addItem(&NameItem, -1);
     addItem(&Space, -1);
     addItem(&ReturnItem, -1);
-    if (D_002852F8.getGame()->Unknown38) {
+    if (D_002852F8.getGame()->Replay) {
         addItem(&ReplayItem, -1);
     }
     addItem(&RestartItem, -1);
@@ -316,7 +316,7 @@ tMIR cDebugMenu::onCommand(cMenuItem* item, int command)
 {
     switch (item->ID) {
     case 0:
-        D_002852F8.getGame()->Unknown44 = true;
+        D_002852F8.getGame()->IsLeaving = true;
         gGameData.func_00152DF8();
         return MIR_PopMenu;
     case 1:
@@ -324,8 +324,8 @@ tMIR cDebugMenu::onCommand(cMenuItem* item, int command)
         return MIR_PopMenu;
     case 2:
         gMenuSystem.activate(0);
-        D_002852F8.getGame()->Unknown30->showOverlay(9, -1);
-        D_002852F8.getGame()->Unknown30->getReplayOverlay()->func_001E5608(1);
+        D_002852F8.getGame()->OverlayMan->showOverlay(9, -1);
+        D_002852F8.getGame()->OverlayMan->getReplayOverlay()->func_001E5608(1);
         return MIR_Null;
     }
     return MIR_Null;
@@ -346,12 +346,12 @@ INCLUDE_ASM("util/debugmenu", onLoseFocus__10cDebugMenu);
 #ifdef SKIP_ASM
 void cDebugMenu::onLoseFocus()
 {
-    if (!MenuSys->MenuDepth && !D_002852F8.getGame()->Unknown44) {
+    if (!MenuSys->MenuDepth && !D_002852F8.getGame()->IsLeaving) {
         bxLogPrint("Resume\n");
         D_002C56E8->ResumeAudio();
     }
-    if (D_002852F8.getGame()->Unknown38 && D_002852F8.getGame()->Unknown38->Loaded) {
-        D_002852F8.getGame()->Unknown30->showOverlay(9, -1);
+    if (D_002852F8.getGame()->Replay && D_002852F8.getGame()->Replay->Loaded) {
+        D_002852F8.getGame()->OverlayMan->showOverlay(9, -1);
     }
 }
 #endif
@@ -359,16 +359,16 @@ void cDebugMenu::onLoseFocus()
 INCLUDE_ASM("util/debugmenu", __16cSoundVolumeMenu);
 #ifdef SKIP_ASM
 cSoundVolumeMenu::cSoundVolumeMenu()
-    : MusicVolumeItem(0, &MusicVolume, 0, 11, "Music Volume"), SFXVolumeItem(1, &SFXVolume, 0, 11, "SFX Volume"),
-      PAVolumeItem(2, &PAVolume, 0, 11, "PA Volume"), MCVolumeItem(3, &MCVolume, 0, 11, "MC Volume"),
-      SpeechVolumeItem(4, &SpeechVolume, 0, 11, "Character Speech Volume"),
-      DSPVolumeItem(5, &DSPVolume, 0, 11, "DSP Volume"), BassVolumeItem(6, &BassVolume, 0, 11, "Bass Volume"),
-      MasterVolumeItem(7, &MasterVolume, 0, 11, "Master Volume"),
-      StereoModeItem(8, &StereoMode, "Stereo Mode", 3, StereoModeNames),
-      PresetItem(9, &Preset, "Presets", 6, PresetNames), LanguageItem(10, &Language, "Language", 4, LanguageNames),
-      SongItem(11)
+    : MusicVolumeItem(kSoundItem_MusicVolume, &MusicVolume, 0, 11, "Music Volume"), SFXVolumeItem(kSoundItem_SFXVolume, &SFXVolume, 0, 11, "SFX Volume"),
+      PAVolumeItem(kSoundItem_PAVolume, &PAVolume, 0, 11, "PA Volume"), MCVolumeItem(3, &MCVolume, 0, 11, "MC Volume"),
+      SpeechVolumeItem(kSoundItem_SpeechVolume, &SpeechVolume, 0, 11, "Character Speech Volume"),
+      DSPVolumeItem(kSoundItem_DSPVolume, &DSPVolume, 0, 11, "DSP Volume"), BassVolumeItem(kSoundItem_BassVolume, &BassVolume, 0, 11, "Bass Volume"),
+      MasterVolumeItem(kSoundItem_MasterVolume, &MasterVolume, 0, 11, "Master Volume"),
+      StereoModeItem(kSoundItem_StereoMode, &StereoMode, "Stereo Mode", 3, StereoModeNames),
+      PresetItem(kSoundItem_Preset, &Preset, "Presets", 6, PresetNames), LanguageItem(kSoundItem_Language, &Language, "Language", 4, LanguageNames),
+      SongItem(kSoundItem_Song)
 {
-    Preset = D_002C56E8->Unknown8B6D4;
+    Preset = D_002C56E8->mPreset;
     MasterVolume = static_cast<int>(D_002C56E8->Unknown8B6D8);
     MusicVolume = static_cast<int>(D_002C56E8->Unknown8B6DC);
     SFXVolume = static_cast<int>(D_002C56E8->Unknown8B6E4);
@@ -415,26 +415,26 @@ INCLUDE_ASM("util/debugmenu", onChange__16cSoundVolumeMenuP9cMenuItem);
 void cSoundVolumeMenu::onChange(cMenuItem* item)
 {
     switch (item->ID) {
-    case 7:
+    case kSoundItem_MasterVolume:
         D_002C56E8->func_001FABC8(bracket(0.0f, MasterVolume * (1.0f / 11.0f), 1.0f));
         break;
-    case 0:
+    case kSoundItem_MusicVolume:
         D_002C56E8->func_001FAC48(bracket(0.0f, MusicVolume * (1.0f / 11.0f), 1.0f));
         break;
-    case 1:
+    case kSoundItem_SFXVolume:
         D_002C56E8->SetSpeechAmount(bracket(0.0f, SFXVolume * (1.0f / 11.0f), 1.0f));
         break;
-    case 2:
+    case kSoundItem_PAVolume:
         D_002C56E8->func_001FACA0(bracket(0.0f, PAVolume * (1.0f / 11.0f), 1.0f));
         break;
-    case 9:
+    case kSoundItem_Preset:
         D_002C56E8->func_00204108(Preset);
         MasterVolume = static_cast<int>(D_002C56E8->Unknown8B6D8);
         MusicVolume = static_cast<int>(D_002C56E8->Unknown8B6DC);
         SFXVolume = static_cast<int>(D_002C56E8->Unknown8B6E4);
         PAVolume = static_cast<int>(D_002C56E8->Unknown8B6E0);
         break;
-    case 11:
+    case kSoundItem_Song:
         D_002C56E8->MUSIC_SelectSong(Song);
         D_002C56E8->func_001FCDA0();
         break;

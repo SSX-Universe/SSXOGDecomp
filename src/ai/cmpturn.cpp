@@ -18,10 +18,10 @@ INCLUDE_ASM("ai/cmpturn", calcTilt__9cComputerRC6t4vect);
 float cComputer::calcTilt(const t4vect& target)
 {
     const t4Vector& v = static_cast<const t4Vector&>(target);
-    t4Vector side = v - Unknown190 * (v * Unknown190);
-    float tilt = !side * Unknown180;
-    if (Unknown86C != 1.0f) {
-        tilt *= Unknown86C / 3.4743004f;
+    t4Vector side = v - Side * (v * Side);
+    float tilt = !side * Forward;
+    if (mAccuracy != 1.0f) {
+        tilt *= mAccuracy / 3.4743004f;
     }
     return tilt;
 }
@@ -33,14 +33,14 @@ INCLUDE_ASM("ai/cmpturn", calcTurn__9cComputerRC6t4vect);
 float cComputer::calcTurn(const t4vect& target)
 {
     const t4Vector& v = static_cast<const t4Vector&>(target);
-    t4Vector to = !(v - Unknown140);
-    to = !(to - Unknown1A0 * (to * Unknown1A0));
-    float x = to * Unknown180;
-    float y = to * Unknown190;
+    t4Vector to = !(v - Position);
+    to = !(to - Up * (to * Up));
+    float x = to * Forward;
+    float y = to * Side;
     float angle = -EA::Math::fATan2(y, x);
     float turn = EA::Math::fAbs(angle) * 6.2897024f;
-    if (Unknown86C != 1.0f) {
-        turn *= Unknown86C / 1.0123689f;
+    if (mAccuracy != 1.0f) {
+        turn *= mAccuracy / 1.0123689f;
     }
     if (turn < 0.2f) {
         return 0.0f;
@@ -63,18 +63,18 @@ INCLUDE_ASM("ai/cmpturn", followPathCruise__9cComputerP14tComputerInput);
 // 0x10, offset 0xC: the same member); same behaviour.
 void cComputer::followPathCruise(tComputerInput* input)
 {
-    input->Sit.Unknown8 = static_cast<int>(calcTurn(Unknown360) * 31.0f);
+    input->Sit.Unknown8 = static_cast<int>(calcTurn(IntersectPos) * 31.0f);
     int marked;
-    if (checkForSpeedZone(&Unknown868, &marked)) {
-        float speed = Unknown868;
+    if (checkForSpeedZone(&mDesiredSpeed, &marked)) {
+        float speed = mDesiredSpeed;
         if (speed + 138.88889f < Unknown160) {
             if (marked) {
-                input->Tuck.Unknown20 = 31;
+                input->Tuck.Unknown20 = kFullStick;
             }
         } else {
             float limit = speed - 138.88889f;
-            if (Unknown86C != 1.0f) {
-                limit *= Unknown86C / 1.4103198f;
+            if (mAccuracy != 1.0f) {
+                limit *= mAccuracy / 1.4103198f;
             }
             if (Unknown160 < limit) {
                 if (marked) {
@@ -85,8 +85,8 @@ void cComputer::followPathCruise(tComputerInput* input)
             }
         }
     } else {
-        float weight = Unknown86C;
-        float charge = cBoarder::Unknown1C;
+        float weight = mAccuracy;
+        float charge = cBoarder::BoostPowerBar;
         if (weight != 1.0f) {
             if (1.0f <= charge * (weight / 1.4103198f)) {
                 input->Tuck.Unknown4 = 1;
@@ -99,16 +99,16 @@ void cComputer::followPathCruise(tComputerInput* input)
     int passed;
     int left;
     int right;
-    if (checkForJumpEvent(&Unknown868, &passed, &left, &right)) {
-        Unknown890 = -1;
-        setCruiseLogic(0);
+    if (checkForJumpEvent(&mDesiredSpeed, &passed, &left, &right)) {
+        mTargetID = -1;
+        setCruiseLogic(kCruise_JumpSetup);
     } else {
         int attack;
         if (checkForTargets(&attack)) {
             if (attack) {
-                setCruiseLogic(3);
+                setCruiseLogic(kCruise_AttackTarget);
             } else {
-                setCruiseLogic(2);
+                setCruiseLogic(kCruise_AvoidTarget);
             }
         }
     }
@@ -123,20 +123,20 @@ void cComputer::jumpSetupCruise(tComputerInput* input)
     int passed;
     int left;
     int right;
-    if (!checkForJumpEvent(&Unknown868, &passed, &left, &right)) {
-        setCruiseLogic(1);
+    if (!checkForJumpEvent(&mDesiredSpeed, &passed, &left, &right)) {
+        setCruiseLogic(kCruise_FollowPath);
         followPathCruise(input);
         return;
     }
-    float turn = calcTurn(Unknown360);
+    float turn = calcTurn(IntersectPos);
     input->Sit.Unknown8 = static_cast<int>(turn * 31.0f);
-    if (passed && Unknown348 < 153.10213f && EA::Math::fAbs(turn) < 0.53616524f) {
+    if (passed && PathDistXY < 153.10213f && EA::Math::fAbs(turn) < 0.53616524f) {
         setupPrewindState(left, right);
         input->Steer.Unknown1 = 1;
-    } else if (Unknown160 < Unknown868 - 138.88889f) {
+    } else if (Unknown160 < mDesiredSpeed - 138.88889f) {
         setupRecklessCrouch(input);
-    } else if (Unknown868 + 138.88889f < Unknown160) {
-        input->Tuck.Unknown20 = 31;
+    } else if (mDesiredSpeed + 138.88889f < Unknown160) {
+        input->Tuck.Unknown20 = kFullStick;
     }
 }
 #endif
@@ -146,19 +146,19 @@ INCLUDE_ASM("ai/cmpturn", attackTargetCruise__9cComputerP14tComputerInput);
 // Goes after the rider it has picked to attack: beside and just ahead of him.
 void cComputer::attackTargetCruise(tComputerInput* input)
 {
-    int index = Unknown890;
+    int index = mTargetID;
     ASSERT(input);
     cBoarder* target = D_002852F8.getGame()->func_00189B78(index);
-    float angle = minradian(Slots[Unknown890].Unknown04 - Unknown370);
+    float angle = minradian(Slots[mTargetID].Theta - PathHeading);
     float turn;
     if (1.5707964f < EA::Math::fAbs(angle)) {
-        turn = calcTurn(Unknown360);
-        if (200.0f < Slots[Unknown890].Unknown00 && target->Unknown160 + 277.77777f < Unknown160) {
-            input->Tuck.Unknown20 = 31;
+        turn = calcTurn(IntersectPos);
+        if (200.0f < Slots[mTargetID].XYDist && target->Unknown160 + 277.77777f < Unknown160) {
+            input->Tuck.Unknown20 = kFullStick;
         }
     } else {
-        t4Vector direction = !target->Unknown150;
-        t4Vector point = target->Unknown140 + 300.0f * direction;
+        t4Vector direction = !target->Velocity;
+        t4Vector point = target->Position + 300.0f * direction;
         if (EA::Math::fAbs(angle) < 0.87266463f) {
             if (EA::Math::fAbs(angle) < 0.2617994f) {
                 setupRecklessCrouch(input);
@@ -168,7 +168,7 @@ void cComputer::attackTargetCruise(tComputerInput* input)
         } else if (Unknown160 < target->Unknown160 - 277.77777f) {
             setupCrouch(input);
         } else if (target->Unknown160 + 277.77777f < Unknown160) {
-            input->Tuck.Unknown20 = 31;
+            input->Tuck.Unknown20 = kFullStick;
         }
         turn = calcTurn(point);
     }
@@ -177,13 +177,13 @@ void cComputer::attackTargetCruise(tComputerInput* input)
     int passed;
     int left;
     int right;
-    if (checkForJumpEvent(&Unknown868, &passed, &left, &right)) {
-        Unknown890 = -1;
-        setCruiseLogic(0);
+    if (checkForJumpEvent(&mDesiredSpeed, &passed, &left, &right)) {
+        mTargetID = -1;
+        setCruiseLogic(kCruise_JumpSetup);
     } else if (!checkForTargets(&attack)) {
-        setCruiseLogic(1);
+        setCruiseLogic(kCruise_FollowPath);
     } else if (attack == 0) {
-        setCruiseLogic(2);
+        setCruiseLogic(kCruise_AvoidTarget);
     }
 }
 #endif
@@ -194,21 +194,21 @@ INCLUDE_ASM("ai/cmpturn", avoidTargetCruise__9cComputerP14tComputerInput);
 // Keeps clear of the rider it has picked: steers past him, or falls in behind.
 void cComputer::avoidTargetCruise(tComputerInput* input)
 {
-    int index = Unknown890;
+    int index = mTargetID;
     cBoarder* target = D_002852F8.getGame()->func_00189B78(index);
-    float angle = minradian(Slots[Unknown890].Unknown04 - Unknown370);
+    float angle = minradian(Slots[mTargetID].Theta - PathHeading);
     float turn;
     if (1.5707964f < EA::Math::fAbs(angle)) {
-        turn = calcTurn(Unknown360);
+        turn = calcTurn(IntersectPos);
         if (Unknown160 < target->Unknown160) {
             setupRecklessCrouch(input);
         } else {
             setupCrouch(input);
         }
     } else {
-        float limit = EA::Math::fATan2(150.0f, Slots[Unknown890].Unknown00);
+        float limit = EA::Math::fATan2(150.0f, Slots[mTargetID].XYDist);
         if (limit < EA::Math::fAbs(angle) || Unknown160 <= target->Unknown160) {
-            turn = calcTurn(Unknown360);
+            turn = calcTurn(IntersectPos);
             setupCrouch(input);
         } else {
             float away;
@@ -220,12 +220,12 @@ void cComputer::avoidTargetCruise(tComputerInput* input)
             float sine;
             float cosine;
             fSinCos(away, &sine, &cosine);
-            float x = Unknown360.Vector.X - Unknown140.Vector.X;
-            float y = Unknown360.Vector.Y - Unknown140.Vector.Y;
+            float x = IntersectPos.Vector.X - Position.Vector.X;
+            float y = IntersectPos.Vector.Y - Position.Vector.Y;
             t4Vector point;
-            point.Vector.X = Unknown140.Vector.X + x * cosine - y * sine;
-            point.Vector.Y = Unknown140.Vector.Y + x * sine + y * cosine;
-            point.Vector.Z = Unknown360.Vector.Z;
+            point.Vector.X = Position.Vector.X + x * cosine - y * sine;
+            point.Vector.Y = Position.Vector.Y + x * sine + y * cosine;
+            point.Vector.Z = IntersectPos.Vector.Z;
             point.Vector.W = 1.0f;
             turn = calcTurn(point);
             setupRecklessCrouch(input);
@@ -236,13 +236,13 @@ void cComputer::avoidTargetCruise(tComputerInput* input)
     int passed;
     int left;
     int right;
-    if (checkForJumpEvent(&Unknown868, &passed, &left, &right)) {
-        Unknown890 = -1;
-        setCruiseLogic(0);
+    if (checkForJumpEvent(&mDesiredSpeed, &passed, &left, &right)) {
+        mTargetID = -1;
+        setCruiseLogic(kCruise_JumpSetup);
     } else if (!checkForTargets(&attack)) {
-        setCruiseLogic(1);
+        setCruiseLogic(kCruise_FollowPath);
     } else if (attack != 0) {
-        setCruiseLogic(3);
+        setCruiseLogic(kCruise_AttackTarget);
     }
 }
 #endif

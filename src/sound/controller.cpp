@@ -40,7 +40,7 @@ void cController::BANKMONITOR_Update(float Time)
 {
     func_001F4B60();
     if (!cBankMonitor::mPaused) {
-        for (int i = 0; i < 64; i++) {
+        for (int i = 0; i < NUM_BANK_MONITORS; i++) {
             mBankMonitorInstance[i].Update(this, Time);
         }
     }

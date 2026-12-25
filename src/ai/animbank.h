@@ -26,27 +26,27 @@ public:
 // descriptive name
 struct tSequenceFrames {
     /* 0x00 */ int NameHash;
-    /* 0x04 */ int Unknown04; // an index into the bank's table of offsets
-    /* 0x08 */ char Unknown08;
+    /* 0x04 */ int FirstTrack; // an index into the bank's table of offsets
+    /* 0x08 */ char PartId;
     /* 0x09 */ unsigned char ChildCount;
     /* 0x0A */ unsigned short Count;
     /* 0x0C */ unsigned short Marks[4];
-    /* 0x14 */ unsigned short Unknown14[4];
-    /* 0x1C */ unsigned short Unknown1C[4];
+    /* 0x14 */ unsigned short SoundFrames[4];
+    /* 0x1C */ unsigned short Sounds[4];
 };
 
 // A joint of a skeleton (descriptive name). Size 0x54.
 struct tAnimJoint {
     /* 0x00 */ char Unknown00[0x10];
-    /* 0x10 */ short Unknown10; // the part ID of the model part its parent is in (func_00206818)
-    /* 0x12 */ short Unknown12; // its parent's number in that part, -1 for none
+    /* 0x10 */ short ParentPartId; // the part ID of the model part its parent is in (func_00206818)
+    /* 0x12 */ short ParentJoint; // its parent's number in that part, -1 for none
     /* 0x14 */ unsigned short Flags; // descriptive name: 1 and 2 each add three tracks
-    /* 0x16 */ short Unknown16; // the joint it takes the tracks of when the animation is played mirrored
-    /* 0x18 */ t3Vector Unknown18; // the position it starts from
-    /* 0x24 */ t3Vector Unknown24; // the angles it starts from
-    /* 0x30 */ t3Vector Unknown30; // for a mirrored animation: added to the angles after Unknown3C
-    /* 0x3C */ t3Vector Unknown3C; // the angles' factors in a mirrored animation
-    /* 0x48 */ t3Vector Unknown48; // the position's factors in a mirrored animation
+    /* 0x16 */ short MirrorJoint; // the joint it takes the tracks of when the animation is played mirrored
+    /* 0x18 */ t3Vector StartPosition; // the position it starts from
+    /* 0x24 */ t3Vector StartAngles; // the angles it starts from
+    /* 0x30 */ t3Vector MirrorAngleOffsets; // for a mirrored animation: added to the angles after MirrorAngleFactors
+    /* 0x3C */ t3Vector MirrorAngleFactors; // the angles' factors in a mirrored animation
+    /* 0x48 */ t3Vector MirrorPositionFactors; // the position's factors in a mirrored animation
 };
 
 // Descriptive name: a track of an animation being read.
@@ -69,8 +69,8 @@ public:
     /* 0x004 */ int BankIndex;
     /* 0x008 */ tSequenceFrames* Frames;
     /* 0x00C */ tSequenceAnim* Children[8];
-    /* 0x02C */ int Unknown02C[30]; // where each joint's tracks start in Unknown0A4
-    /* 0x0A4 */ char* Unknown0A4[128];
+    /* 0x02C */ int JointTracks[30]; // where each joint's tracks start in Tracks
+    /* 0x0A4 */ char* Tracks[128];
     /* 0x2A4 */ char* First;
     /* 0x2A8 */ char* Second;
 };

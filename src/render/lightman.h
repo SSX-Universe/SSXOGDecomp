@@ -13,12 +13,12 @@ class cLightInst;
 
 // A light of the course data (SSX 3's name). Only the members decompiled code uses are named. Size 0x5C.
 struct tLightRecord {
-    /* 0x00 */ char Unknown00[4];
-    /* 0x04 */ unsigned int Unknown04; // flags; one with any of 0x70 set has a halo, and they pick its size
-    /* 0x08 */ float Unknown08; // a factor of the colour
+    /* 0x00 */ char m_eLightType[4];
+    /* 0x04 */ unsigned int m_iFlags; // flags; one with any of 0x70 set has a halo, and they pick its size
+    /* 0x08 */ float ColourScale; // a factor of the colour; descriptive name
     /* 0x0C */ char Unknown0C[4];
     /* 0x10 */ t3Vector Colour;
-    /* 0x1C */ char Unknown1C[0xC];
+    /* 0x1C */ char m_fvDirection[0xC];
     /* 0x28 */ t3Vector m_fvWorldPos;
     /* 0x34 */ char Unknown34[0x28];
 };

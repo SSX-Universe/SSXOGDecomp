@@ -76,19 +76,19 @@ public:
     void setIgnoredNormal(const t4Vector& vector);
     void setUnknown2E0(const t4Vector& vector)
     {
-        Unknown2D0 = 1;
-        Unknown2E0 = vector;
+        HasIgnoredNormal = 1;
+        IgnoredNormal = vector;
     }
-    void setUnknown2F0(int value) { Unknown2F0 = value; }
+    void setUnknown2F0(int value) { FrontOnly = value; }
 
     /* 0x50 */ cBoarderSphereTree* st;
     /* 0x54 */ cBoarderSphereTree* origSt;
     /* 0x58 */ char Unknown58[8];
     /* 0x60 */ cBoarderSphereTree localTree;
-    /* 0x2D0 */ int Unknown2D0;
+    /* 0x2D0 */ int HasIgnoredNormal; // descriptive name
     /* 0x2D4 */ char Unknown2D4[0xC];
-    /* 0x2E0 */ t4Vector Unknown2E0;
-    /* 0x2F0 */ int Unknown2F0;
+    /* 0x2E0 */ t4Vector IgnoredNormal; // descriptive name
+    /* 0x2F0 */ int FrontOnly;
 };
 
 #endif /* INTERSECT_WORLDBOARDER_H */

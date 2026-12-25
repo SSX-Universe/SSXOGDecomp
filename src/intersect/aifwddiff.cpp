@@ -33,7 +33,7 @@ void cBxCache::allocate(int numSlots, int slotSize)
     Slots = new ("CacheHits", 0) tBxCacheSlot[numSlots];
     for (int i = 0; i < NumSlots; i++) {
         Slots[i].Hits = 0;
-        Slots[i].Unknown4 = 0;
+        Slots[i].LastHits = 0;
     }
 }
 #endif
@@ -62,7 +62,7 @@ void cBxCache::ageHits()
     for (int i = 0; i < NumSlots; i++) {
         int hits = Slots[i].Hits;
         Slots[i].Hits = 0;
-        Slots[i].Unknown4 = hits - 1;
+        Slots[i].LastHits = hits - 1;
     }
 }
 #endif
@@ -76,7 +76,7 @@ char* cBxCache::takeSlot()
     tBxCacheSlot* slot = Slots;
     int i;
     for (i = 0; i < NumSlots; i++, slot++) {
-        int sum = slot->Unknown4 + slot->Hits;
+        int sum = slot->LastHits + slot->Hits;
         if (sum <= 0) {
             break;
         }

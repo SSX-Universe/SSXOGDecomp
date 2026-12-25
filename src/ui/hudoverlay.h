@@ -6,6 +6,13 @@
 
 #include "ui/overlayman.h"
 
+// Descriptive names (SSX Tricky's); only the values this game's code was seen to share.
+enum tHUDLayout {
+    HUD_LAYOUT_FULL = 0,
+    HUD_LAYOUT_LEFT = 1,
+    HUD_LAYOUT_RIGHT = 2,
+};
+
 // A piece of the display's layout. Size 0x14.
 struct tHUDEntry {
     /* 0x00 */ float Unknown00; // x
@@ -25,22 +32,22 @@ struct tHUDPiece {
 
 // What the display keeps for each rider. Size 0x124.
 struct tHUDRider {
-    /* 0x000 */ float Unknown000;
-    /* 0x004 */ int Unknown004; // the score shown
-    /* 0x008 */ int Unknown008;
+    /* 0x000 */ float LeadTime; // descriptive name
+    /* 0x004 */ int CountedPoints; // the score shown; descriptive name
+    /* 0x008 */ int TrickPoints; // descriptive name
     /* 0x00C */ tHUDPiece Pieces[14];
-    /* 0x07C */ float Unknown07C;
-    /* 0x080 */ float Unknown080;
-    /* 0x084 */ float Unknown084;
-    /* 0x088 */ float Unknown088;
-    /* 0x08C */ int Unknown08C;
-    /* 0x090 */ float Unknown090;
-    /* 0x094 */ int Unknown094;
-    /* 0x098 */ float Unknown098;
-    /* 0x09C */ int Unknown09C;
-    /* 0x0A0 */ int Unknown0A0;
-    /* 0x0A4 */ int Unknown0A4;
-    /* 0x0A8 */ float Unknown0A8[6]; // one for each rider
+    /* 0x07C */ float Boost; // descriptive name
+    /* 0x080 */ float TrickPower; // descriptive name
+    /* 0x084 */ float PointsScale; // descriptive name
+    /* 0x088 */ float LandingTime; // descriptive name
+    /* 0x08C */ int IsFast; // descriptive name
+    /* 0x090 */ float SpeedBounceTime; // descriptive name
+    /* 0x094 */ int Medal; // descriptive name
+    /* 0x098 */ float MedalBounceTime; // descriptive name
+    /* 0x09C */ int WipeoutFrames; // descriptive name
+    /* 0x0A0 */ int WipeoutBlink; // descriptive name
+    /* 0x0A4 */ int IsFakie; // descriptive name
+    /* 0x0A8 */ float RiderDistances[6]; // one for each rider; descriptive name
     /* 0x0C0 */ float MarkerDistances[25];
 };
 
@@ -74,12 +81,12 @@ public:
     /* 0x020 */ float MarkerPositions[25];
     /* 0x084 */ int MarkerTypes[25];
     /* 0x0E8 */ unsigned int Unknown0E8[3]; // the score thresholds
-    /* 0x0F4 */ unsigned int Unknown0F4; // one of the three below, by the number of players
+    /* 0x0F4 */ unsigned int ShownParts; // one of the three below, by the number of players; descriptive name
     /* 0x0F8 */ unsigned int Unknown0F8;
     /* 0x0FC */ unsigned int Unknown0FC;
     /* 0x100 */ unsigned int Unknown100;
     /* 0x104 */ tHUDRider Riders[4];
-    /* 0x594 */ float Unknown594; // the race time when the display was made
+    /* 0x594 */ float LastTime; // the race time when the display was made; descriptive name
 };
 
 #endif /* UI_HUDOVERLAY_H */

@@ -27,13 +27,13 @@ public:
 
     /* 0x00 */ cFont* Font; // descriptive name
     /* 0x04 */ int Unknown04;
-    /* 0x08 */ int Unknown08;
-    /* 0x0C */ int Unknown0C;
-    /* 0x10 */ float Unknown10;
+    /* 0x08 */ int Rider;
+    /* 0x0C */ int Trick;
+    /* 0x10 */ float Width;
     /* 0x14 */ float Unknown14;
     /* 0x18 */ float Unknown18;
     /* 0x1C */ int Unknown1C;
-    /* 0x20 */ float Unknown20;
+    /* 0x20 */ float Scale;
     /* 0x24 */ // vtable pointer
 };
 

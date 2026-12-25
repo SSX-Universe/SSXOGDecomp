@@ -40,7 +40,7 @@ unsigned short* func_0019A7F8(unsigned short* dest, const unsigned short* src); 
 // Descriptive name: appText. The text of a string id from the application's table.
 inline const unsigned short* appText(int id)
 {
-    return func_002C5160(static_cast<cUnknownTextTable*>(D_00337C58->Unknown50), id);
+    return func_002C5160(static_cast<cUnknownTextTable*>(D_00337C58->TextTable), id);
 }
 unsigned short* widenText(unsigned short* out, const char* text); // widens a string
 // These two return nothing: only then does cHUDOverlay::func_001A4F70 match, and nobody uses a result.

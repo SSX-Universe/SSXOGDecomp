@@ -8,6 +8,12 @@
 #include "bxassert.h"
 #include "math/vector.h"
 
+// SSX Tricky's names; only the values this game's code was seen to share.
+enum  {
+    OVERLAP_ALL_AXES = 7,
+    MAX_BROAD_PHASE_BOXES = 256,
+};
+
 class cBxSortObjNode;
 
 // Descriptive names (the real ones aren't known; the SSX 3 decomp has no equivalent, it keeps its objects in a nash

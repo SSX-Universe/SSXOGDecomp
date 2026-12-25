@@ -18,7 +18,7 @@ union tComputerInput;
 
 class cPlayerState : public cReplayRecordHeader {
 public:
-    /* 0x08 */ int Unknown08;
+    /* 0x08 */ int RandomGrab; // descriptive name
 };
 
 class cPlayer : public cBoarderHandler, public cPlayerState {
@@ -46,10 +46,10 @@ public:
     bool func_00153558(int index);
     cInput* func_00153660();
 
-    /* 0x870 */ cInput* Unknown870;
-    /* 0x874 */ cUnknown150A70* Unknown874;
+    /* 0x870 */ cInput* Input;
+    /* 0x874 */ cUnknown150A70* Vibration; // descriptive name
     /* 0x878 */ cReplayCache* ReplayCache; // SSX 3 name
-    /* 0x87C */ cHighlightRecorder* Unknown87C;
+    /* 0x87C */ cHighlightRecorder* Recorder;
 };
 
 #endif /* AI_PLAYER_H */

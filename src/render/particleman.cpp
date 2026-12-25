@@ -313,7 +313,7 @@ INCLUDE_ASM("render/particleman", render__12cParticleMan);
 void cParticleMan::render()
 {
     if (ActiveSlots) {
-        D_00295E90.func_0011ED48(3);
+        D_00295E90.func_0011ED48(GM_BLEND_ALPHA);
         D_00295E90.func_0011ED08(2, 0);
         D_00295E90.func_0011ED28(0, 0, 0.08f);
         D_00295E90.func_0011ED38(1);
@@ -322,7 +322,7 @@ void cParticleMan::render()
                 func_001E10C8(i);
             }
         }
-        D_00295E90.func_0011ED48(3);
+        D_00295E90.func_0011ED48(GM_BLEND_ALPHA);
         D_00295E90.func_0011ED28(0, 2, 0.08f);
         D_00295E90.func_0011ED38(0);
         D_00295E90.func_0011ED08(0, 0);

@@ -71,8 +71,8 @@ public:
     int func_00103560();
 
     // How many riders there are (SSX 3's inline; its NumberOfRidersAllocated).
-    int getNumRiders() const { return Unknown88; }
-    int getNumPlayers() { return Unknown7C; } // PSP map; SSX 3's inline too
+    int getNumRiders() const { return NumberOfRidersAllocated; }
+    int getNumPlayers() { return NumberOfPlayersAllocated; } // PSP map; SSX 3's inline too
 
     /* 0x02C */ cPreRaceHandler PreRaceHandler;
     /* 0x038 */ cStartRaceHandler StartRaceHandler;
@@ -87,24 +87,24 @@ public:
     /* 0x064 */ cAIStateHandler* PreviousAIStateHandler;
     /* 0x068 */ cAIStateHandler* CurrentAIStateHandler;
     /* 0x06C */ const char* AIStateName;
-    /* 0x070 */ cInput* Unknown6C[4];
-    /* 0x080 */ int Unknown7C; // the number of players
-    /* 0x084 */ int Unknown80; // the number of computer riders
-    /* 0x088 */ int Unknown84;
-    /* 0x08C */ int Unknown88; // the number of riders
-    /* 0x090 */ cPlayer* Unknown8C[4];
-    /* 0x0A0 */ cComputer* Unknown9C[6];
+    /* 0x070 */ cInput* Inputs[4]; // descriptive name
+    /* 0x080 */ int NumberOfPlayersAllocated; // the number of players
+    /* 0x084 */ int NumberOfComputersAllocated; // the number of computer riders
+    /* 0x088 */ int NumberOfExtraPlayers; // descriptive name
+    /* 0x08C */ int NumberOfRidersAllocated; // the number of riders
+    /* 0x090 */ cPlayer* Players[4];
+    /* 0x0A0 */ cComputer* Computers[6];
     /* 0x0B8 */ void* UnknownB4[4];
-    /* 0x0C8 */ cBoarder* Boarders[6]; // the riders, Unknown88 of them
-    /* 0x0E0 */ bool UnknownDC;
-    /* 0x0E4 */ bool UnknownE0;
-    /* 0x0E8 */ int UnknownE4[6];
+    /* 0x0C8 */ cBoarder* Boarders[6]; // the riders, NumberOfRidersAllocated of them
+    /* 0x0E0 */ bool IsRestart; // descriptive name
+    /* 0x0E4 */ bool HasNewEntries;
+    /* 0x0E8 */ int IsEyesViewHeld[6];
     /* 0x100 */ cAsyncBigFile AsyncFile0;
     /* 0x114 */ cAsyncBigFile AsyncFile1;
-    /* 0x128 */ tUnknown1E8970 Unknown124;
-    /* 0x438 */ int Unknown4F8; // set while the riders' models load
-    /* 0x43C */ int Unknown4FC;
-    /* 0x440 */ int Unknown500; // the load request
+    /* 0x128 */ tUnknown1E8970 BoarderLoad;
+    /* 0x438 */ int IsLoading; // set while the riders' models load
+    /* 0x43C */ int LoadingRider;
+    /* 0x440 */ int LoadingSlot; // the load request
     /* 0x444 */ char* Unknown504; // a 0x41000-byte buffer for the sound bank
 };
 

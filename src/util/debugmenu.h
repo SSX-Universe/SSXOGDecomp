@@ -6,6 +6,21 @@
 
 #include "util/menu.h"
 
+// SSX Tricky's names; only the values this game's code was seen to share.
+enum tSoundMenuItem {
+    kSoundItem_MusicVolume = 0,
+    kSoundItem_SFXVolume = 1,
+    kSoundItem_PAVolume = 2,
+    kSoundItem_SpeechVolume = 4,
+    kSoundItem_DSPVolume = 5,
+    kSoundItem_BassVolume = 6,
+    kSoundItem_MasterVolume = 7,
+    kSoundItem_StereoMode = 8,
+    kSoundItem_Preset = 9,
+    kSoundItem_Language = 10,
+    kSoundItem_Song = 11,
+};
+
 // Picks the display mode. Size 0x944.
 class cResolutionMenu : public cMenu {
 public:

@@ -1,3 +1,4 @@
+#include "ai/boarderstate.h"
 #include "common.h"
 #ifdef SKIP_ASM
 #include "realmem.h"
@@ -43,18 +44,18 @@ INCLUDE_ASM("camera/camregion", isInState__9CamRegionP10tCamTarget);
 // Whether the region's target is in the state the region is for.
 int CamRegion::isInState(tCamTarget* targets)
 {
-    if (Data->Unknown184) {
-        tCamRiderView* boarder = reinterpret_cast<tCamRiderView*>(targets[Data->Unknown154].Boarder);
+    if (Data->IsForJump) {
+        tCamRiderView* boarder = reinterpret_cast<tCamRiderView*>(targets[Data->Target].Boarder);
         if (boarder) {
             tCamRiderView::tPlace* place = &boarder->Unknown8300;
             if (place->Unknown08 > 0.33f &&
-                distance(place->Unknown10, targets[Data->Unknown154].Position) >= Data->Unknown188) {
+                distance(place->Unknown10, targets[Data->Target].Position) >= Data->LandDistance) {
                 return 1;
             }
         }
-    } else if (Data->Unknown18C) {
-        tCamRiderView* boarder = reinterpret_cast<tCamRiderView*>(targets[Data->Unknown154].Boarder);
-        if (boarder && (boarder->getState() == 5 || boarder->getState() == 6)) {
+    } else if (Data->IsForWipeout) {
+        tCamRiderView* boarder = reinterpret_cast<tCamRiderView*>(targets[Data->Target].Boarder);
+        if (boarder && (boarder->getState() == MS_Wipeout || boarder->getState() == MS_WipeoutRecover)) {
             return 1;
         }
     } else {
@@ -77,21 +78,21 @@ int CamRegion::func_00163570(tCamTarget* targets)
     position.Vector.X = Data->Unknown03C;
     position.Vector.Y = Data->Unknown068;
     position.Vector.Z = Data->Unknown094;
-    if (Data->Unknown174) {
-        t3Vector offset = position - targets[Data->Unknown154].Position;
-        float half = Data->Unknown178 * 0.5f;
+    if (Data->IsCylinder) {
+        t3Vector offset = position - targets[Data->Target].Position;
+        float half = Data->Length * 0.5f;
         float limit = half;
-        if (limit < Data->Unknown150) {
-            limit = Data->Unknown150;
+        if (limit < Data->Radius) {
+            limit = Data->Radius;
         }
         if (!(fabsf(offset.Vector.X) <= limit) || !(fabsf(offset.Vector.Y) <= limit) ||
             !(fabsf(offset.Vector.Z) <= limit)) {
             return 0;
         }
-        float angle = Data->Unknown17C;
+        float angle = Data->Yaw;
         t3Matrix rotation = t3Matrix::Identity;
         rotation.rotate(t3Vector(0.0f, 0.0f, 1.0f), angle);
-        rotation.rotate(t3Vector(0.0f, 1.0f, 0.0f), Data->Unknown180);
+        rotation.rotate(t3Vector(0.0f, 1.0f, 0.0f), Data->Pitch);
         t3Vector axis = rotation * t3Vector(half, 0.0f, 0.0f);
         float amount =
             (offset.Vector.X * axis.Vector.X + offset.Vector.Y * axis.Vector.Y + offset.Vector.Z * axis.Vector.Z) /
@@ -100,20 +101,20 @@ int CamRegion::func_00163570(tCamTarget* targets)
             return 0;
         }
         offset = offset - t3Vector(axis.Vector.X * amount, axis.Vector.Y * amount, axis.Vector.Z * amount);
-        if (!(fabsf(offset.Vector.X) <= Data->Unknown150) || !(fabsf(offset.Vector.Y) <= Data->Unknown150) ||
-            !(fabsf(offset.Vector.Z) <= Data->Unknown150)) {
+        if (!(fabsf(offset.Vector.X) <= Data->Radius) || !(fabsf(offset.Vector.Y) <= Data->Radius) ||
+            !(fabsf(offset.Vector.Z) <= Data->Radius)) {
             return 0;
         }
-        if (~offset < Data->Unknown150) {
+        if (~offset < Data->Radius) {
             return isInState(targets);
         }
     } else {
-        t3Vector offset = position - targets[Data->Unknown154].Position;
-        if (!(fabsf(offset.Vector.X) <= Data->Unknown150) || !(fabsf(offset.Vector.Y) <= Data->Unknown150) ||
-            !(fabsf(offset.Vector.Z) <= Data->Unknown150)) {
+        t3Vector offset = position - targets[Data->Target].Position;
+        if (!(fabsf(offset.Vector.X) <= Data->Radius) || !(fabsf(offset.Vector.Y) <= Data->Radius) ||
+            !(fabsf(offset.Vector.Z) <= Data->Radius)) {
             return 0;
         }
-        if (~offset < Data->Unknown150) {
+        if (~offset < Data->Radius) {
             return isInState(targets);
         }
     }

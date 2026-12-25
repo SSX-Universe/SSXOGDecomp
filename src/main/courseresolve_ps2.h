@@ -227,7 +227,7 @@ struct tResolveFile {
         int HashOffset; // resolved to a pointer
         tCourseHashTable* Hash;
     };
-    /* 0x84 */ int Unknown84; // added to the offsets of a mesh context
+    /* 0x84 */ int VifData; // added to the offsets of a mesh context; descriptive name
 };
 
 // A mesh context of the course data (unnamed): the offsets that follow are resolved against the file.
@@ -301,7 +301,7 @@ struct tPS2Camera {
     /* 0x30 */ float ClipPlane[2];
     /* 0x38 */ float InterestPoint[3];
     /* 0x44 */ float UpVector[3];
-    /* 0x50 */ char Unknown50[4];
+    /* 0x50 */ char AnimLength[4]; // descriptive name
     /* 0x54 */ union {
         int AnimationOffset; // resolved to a pointer
         tPS2Animation* Animation;

@@ -38,26 +38,26 @@ INCLUDE_ASM("render/bxps2tex", Init__10cPS2TexMan);
 void cPS2TexMan::Init()
 {
     NumTextures = 0;
-    Unknown14 = 0;
+    NumPalettes = 0;
     Textures = new ("mTexNodes", 0) tPS2TexEntry[2000];
-    Unknown70 = -1;
-    Unknown74 = -1;
-    Unknown18 = 0;
+    BoundTexture1 = -1;
+    BoundTexture2 = -1;
+    LoadMemFlags = 0;
     NumLoadTextures = 0;
-    Unknown20 = 0;
+    NumLoadPalettes = 0;
     LoadTextures = 0;
-    Unknown2C = 0;
-    Unknown30 = 0;
+    NumBlockSizes = 0;
+    BlockMemory = 0;
     BlockSizes = 0;
     NumSlots = 0;
     Slots = 0;
     debug_printf("Init Tex Man\n");
-    Unknown44 = -1;
-    Unknown48 = -1;
-    Unknown4C = -1;
-    MipAddresses[0] = 0;
-    MipAddresses[1] = 0;
-    MipAddresses[2] = 0;
+    MipTextureHigh8 = -1;
+    MipTexture8Bit = -1;
+    MipTexture32Bit = -1;
+    MipAddresses[MIP_8BIT_HIGH] = 0;
+    MipAddresses[MIP_8BIT] = 0;
+    MipAddresses[MIP_32BIT] = 0;
     func_001CF988();
 }
 #endif
@@ -77,12 +77,12 @@ struct tCourseFilter {
 // TEX1's K is -log2 of the number, shifted by L, with four fraction bits.
 void cPS2TexMan::func_001CF988()
 {
-    cGame* game = D_002852F8.Unknown730;
+    cGame* game = D_002852F8.Game;
     tCourseFilter* course;
     float bias;
     if (game && (course = *reinterpret_cast<tCourseFilter**>(reinterpret_cast<char*>(game) + 0x24)) != 0 &&
         course->Unknown68) {
-        if (game->Unknown298 == 1) {
+        if (game->NumViews == 1) {
             Settings[0].Unknown00 = 0;
             Settings[0].Unknown04 = course->Unknown70;
             bias = -(func_00252420(course->Unknown6C) / 0.6931472f * (1 << Settings[0].Unknown04));
@@ -127,19 +127,19 @@ INCLUDE_ASM("render/bxps2tex", Purge__10cPS2TexMan);
 #ifdef SKIP_ASM
 void cPS2TexMan::Purge()
 {
-    if (Unknown2C) {
-        Unknown30 = 0;
+    if (NumBlockSizes) {
+        BlockMemory = 0;
         BlockSizes = 0;
         Blocks = 0;
-        Unknown2C = 0;
-        Unknown38 = 0;
+        NumBlockSizes = 0;
+        NumBlocks = 0;
     }
-    Unknown44 = -1;
-    Unknown48 = -1;
-    Unknown4C = -1;
-    MipAddresses[0] = 0;
-    MipAddresses[1] = 0;
-    MipAddresses[2] = 0;
+    MipTextureHigh8 = -1;
+    MipTexture8Bit = -1;
+    MipTexture32Bit = -1;
+    MipAddresses[MIP_8BIT_HIGH] = 0;
+    MipAddresses[MIP_8BIT] = 0;
+    MipAddresses[MIP_32BIT] = 0;
     if (Slots) {
         Slots = 0;
     }
@@ -201,19 +201,19 @@ int cPS2TexMan::AddTexture(const char* data, unsigned int width, unsigned int he
         int size = width * height * 2;
         int pages = (size + 0xFF) / 256;
         LoadTextures[NumLoadTextures].TexelFormat = 2;
-        LoadTextures[NumLoadTextures].Unknown48 = kind;
-        LoadTextures[NumLoadTextures].Unknown4C = lcm;
-        LoadTextures[NumLoadTextures].Unknown50 = l;
-        LoadTextures[NumLoadTextures].Unknown54 = k;
-        LoadTextures[NumLoadTextures].Unknown00 = lockType;
-        LoadTextures[NumLoadTextures].Unknown40 = 0;
-        LoadTextures[NumLoadTextures].Unknown44 = GM_TEXTYPE_WINDOW;
-        LoadTextures[NumLoadTextures].Unknown0C = pages;
-        LoadTextures[NumLoadTextures].Unknown28 = new (name, Unknown18) char[size + 0x7F];
+        LoadTextures[NumLoadTextures].Kind = kind;
+        LoadTextures[NumLoadTextures].LodLCM = lcm;
+        LoadTextures[NumLoadTextures].LodL = l;
+        LoadTextures[NumLoadTextures].LodK = k;
+        LoadTextures[NumLoadTextures].LockType = lockType;
+        LoadTextures[NumLoadTextures].NumMipLevels = 0;
+        LoadTextures[NumLoadTextures].MipKind = GM_TEXTYPE_WINDOW;
+        LoadTextures[NumLoadTextures].Size = pages;
+        LoadTextures[NumLoadTextures].DataMemory = new (name, LoadMemFlags) char[size + 0x7F];
         LoadTextures[NumLoadTextures].Data = reinterpret_cast<char*>(
-            (reinterpret_cast<unsigned int>(LoadTextures[NumLoadTextures].Unknown28) + 0x7F) & ~0x7F);
+            (reinterpret_cast<unsigned int>(LoadTextures[NumLoadTextures].DataMemory) + 0x7F) & ~0x7F);
         MEM_copy(LoadTextures[NumLoadTextures].Data, data, size);
-        LoadTextures[NumLoadTextures].Unknown34 = 0;
+        LoadTextures[NumLoadTextures].PaletteMemory = 0;
         LoadTextures[NumLoadTextures].Palette = 0;
         break;
     }
@@ -226,19 +226,19 @@ int cPS2TexMan::AddTexture(const char* data, unsigned int width, unsigned int he
         int size = width * height * 4;
         int pages = (size + 0xFF) / 256;
         LoadTextures[NumLoadTextures].TexelFormat = 0;
-        LoadTextures[NumLoadTextures].Unknown48 = kind;
-        LoadTextures[NumLoadTextures].Unknown4C = lcm;
-        LoadTextures[NumLoadTextures].Unknown50 = l;
-        LoadTextures[NumLoadTextures].Unknown54 = k;
-        LoadTextures[NumLoadTextures].Unknown00 = lockType;
-        LoadTextures[NumLoadTextures].Unknown40 = 0;
-        LoadTextures[NumLoadTextures].Unknown44 = GM_TEXTYPE_WINDOW;
-        LoadTextures[NumLoadTextures].Unknown0C = pages;
-        LoadTextures[NumLoadTextures].Unknown28 = new (name, Unknown18) char[size + 0x7F];
+        LoadTextures[NumLoadTextures].Kind = kind;
+        LoadTextures[NumLoadTextures].LodLCM = lcm;
+        LoadTextures[NumLoadTextures].LodL = l;
+        LoadTextures[NumLoadTextures].LodK = k;
+        LoadTextures[NumLoadTextures].LockType = lockType;
+        LoadTextures[NumLoadTextures].NumMipLevels = 0;
+        LoadTextures[NumLoadTextures].MipKind = GM_TEXTYPE_WINDOW;
+        LoadTextures[NumLoadTextures].Size = pages;
+        LoadTextures[NumLoadTextures].DataMemory = new (name, LoadMemFlags) char[size + 0x7F];
         LoadTextures[NumLoadTextures].Data = reinterpret_cast<char*>(
-            (reinterpret_cast<unsigned int>(LoadTextures[NumLoadTextures].Unknown28) + 0x7F) & ~0x7F);
+            (reinterpret_cast<unsigned int>(LoadTextures[NumLoadTextures].DataMemory) + 0x7F) & ~0x7F);
         MEM_copy(LoadTextures[NumLoadTextures].Data, data, size);
-        LoadTextures[NumLoadTextures].Unknown34 = 0;
+        LoadTextures[NumLoadTextures].PaletteMemory = 0;
         LoadTextures[NumLoadTextures].Palette = 0;
         break;
     }
@@ -252,21 +252,21 @@ int cPS2TexMan::AddTexture(const char* data, unsigned int width, unsigned int he
         int size = width * height;
         int pages = (size + 0xFF) / 256;
         LoadTextures[NumLoadTextures].TexelFormat = 0x13;
-        LoadTextures[NumLoadTextures].Unknown48 = kind;
-        LoadTextures[NumLoadTextures].Unknown4C = lcm;
-        LoadTextures[NumLoadTextures].Unknown50 = l;
-        LoadTextures[NumLoadTextures].Unknown54 = k;
-        LoadTextures[NumLoadTextures].Unknown00 = lockType;
-        LoadTextures[NumLoadTextures].Unknown40 = 0;
-        LoadTextures[NumLoadTextures].Unknown44 = GM_TEXTYPE_WINDOW;
-        LoadTextures[NumLoadTextures].Unknown0C = pages;
-        LoadTextures[NumLoadTextures].Unknown28 = new (name, Unknown18) char[size + 0x7F];
+        LoadTextures[NumLoadTextures].Kind = kind;
+        LoadTextures[NumLoadTextures].LodLCM = lcm;
+        LoadTextures[NumLoadTextures].LodL = l;
+        LoadTextures[NumLoadTextures].LodK = k;
+        LoadTextures[NumLoadTextures].LockType = lockType;
+        LoadTextures[NumLoadTextures].NumMipLevels = 0;
+        LoadTextures[NumLoadTextures].MipKind = GM_TEXTYPE_WINDOW;
+        LoadTextures[NumLoadTextures].Size = pages;
+        LoadTextures[NumLoadTextures].DataMemory = new (name, LoadMemFlags) char[size + 0x7F];
         LoadTextures[NumLoadTextures].Data = reinterpret_cast<char*>(
-            (reinterpret_cast<unsigned int>(LoadTextures[NumLoadTextures].Unknown28) + 0x7F) & ~0x7F);
+            (reinterpret_cast<unsigned int>(LoadTextures[NumLoadTextures].DataMemory) + 0x7F) & ~0x7F);
         MEM_copy(LoadTextures[NumLoadTextures].Data, data, size);
-            LoadTextures[NumLoadTextures].Unknown34 = new (name, Unknown18) char[0x47F];
+            LoadTextures[NumLoadTextures].PaletteMemory = new (name, LoadMemFlags) char[0x47F];
             LoadTextures[NumLoadTextures].Palette = reinterpret_cast<char*>(
-                (reinterpret_cast<unsigned int>(LoadTextures[NumLoadTextures].Unknown34) + 0x7F) & ~0x7F);
+                (reinterpret_cast<unsigned int>(LoadTextures[NumLoadTextures].PaletteMemory) + 0x7F) & ~0x7F);
             char* to = LoadTextures[NumLoadTextures].Palette;
             const char* from = clut;
             for (int i = 0; i < 8; i++) {
@@ -277,7 +277,7 @@ int cPS2TexMan::AddTexture(const char* data, unsigned int width, unsigned int he
                 from += 0x80;
                 to += 0x80;
             }
-            Unknown20++;
+            NumLoadPalettes++;
         }
         break;
     }
@@ -302,18 +302,18 @@ int cPS2TexMan::AddLockedFrameTexture(int width, int height, int texelFormat)
         int size = width * height * 2;
         int pages = (size + 0xFF) / 256;
         LoadTextures[NumLoadTextures].TexelFormat = 2;
-        LoadTextures[NumLoadTextures].Unknown48 = GM_TEXTYPE_WINDOW;
-        LoadTextures[NumLoadTextures].Unknown4C = 1;
-        LoadTextures[NumLoadTextures].Unknown50 = 0;
-        LoadTextures[NumLoadTextures].Unknown54 = 0;
-        LoadTextures[NumLoadTextures].Unknown0C = 0;
-        LoadTextures[NumLoadTextures].Unknown00 = GM_TEXTYPE_WINDOW;
-        LoadTextures[NumLoadTextures].Unknown40 = 0;
-        LoadTextures[NumLoadTextures].Unknown44 = GM_TEXTYPE_WINDOW;
-        LoadTextures[NumLoadTextures].Unknown0C += pages;
-        LoadTextures[NumLoadTextures].Unknown28 = 0;
+        LoadTextures[NumLoadTextures].Kind = GM_TEXTYPE_WINDOW;
+        LoadTextures[NumLoadTextures].LodLCM = 1;
+        LoadTextures[NumLoadTextures].LodL = 0;
+        LoadTextures[NumLoadTextures].LodK = 0;
+        LoadTextures[NumLoadTextures].Size = 0;
+        LoadTextures[NumLoadTextures].LockType = GM_TEXTYPE_WINDOW;
+        LoadTextures[NumLoadTextures].NumMipLevels = 0;
+        LoadTextures[NumLoadTextures].MipKind = GM_TEXTYPE_WINDOW;
+        LoadTextures[NumLoadTextures].Size += pages;
+        LoadTextures[NumLoadTextures].DataMemory = 0;
         LoadTextures[NumLoadTextures].Data = 0;
-        LoadTextures[NumLoadTextures].Unknown34 = 0;
+        LoadTextures[NumLoadTextures].PaletteMemory = 0;
         LoadTextures[NumLoadTextures].Palette = 0;
         break;
     }
@@ -326,18 +326,18 @@ int cPS2TexMan::AddLockedFrameTexture(int width, int height, int texelFormat)
         int size = width * height * 4;
         int pages = (size + 0xFF) / 256;
         LoadTextures[NumLoadTextures].TexelFormat = 0;
-        LoadTextures[NumLoadTextures].Unknown48 = GM_TEXTYPE_WINDOW;
-        LoadTextures[NumLoadTextures].Unknown4C = 1;
-        LoadTextures[NumLoadTextures].Unknown50 = 0;
-        LoadTextures[NumLoadTextures].Unknown54 = 0;
-        LoadTextures[NumLoadTextures].Unknown0C = 0;
-        LoadTextures[NumLoadTextures].Unknown00 = GM_TEXTYPE_WINDOW;
-        LoadTextures[NumLoadTextures].Unknown40 = 0;
-        LoadTextures[NumLoadTextures].Unknown44 = GM_TEXTYPE_WINDOW;
-        LoadTextures[NumLoadTextures].Unknown0C += pages;
-        LoadTextures[NumLoadTextures].Unknown28 = 0;
+        LoadTextures[NumLoadTextures].Kind = GM_TEXTYPE_WINDOW;
+        LoadTextures[NumLoadTextures].LodLCM = 1;
+        LoadTextures[NumLoadTextures].LodL = 0;
+        LoadTextures[NumLoadTextures].LodK = 0;
+        LoadTextures[NumLoadTextures].Size = 0;
+        LoadTextures[NumLoadTextures].LockType = GM_TEXTYPE_WINDOW;
+        LoadTextures[NumLoadTextures].NumMipLevels = 0;
+        LoadTextures[NumLoadTextures].MipKind = GM_TEXTYPE_WINDOW;
+        LoadTextures[NumLoadTextures].Size += pages;
+        LoadTextures[NumLoadTextures].DataMemory = 0;
         LoadTextures[NumLoadTextures].Data = 0;
-        LoadTextures[NumLoadTextures].Unknown34 = 0;
+        LoadTextures[NumLoadTextures].PaletteMemory = 0;
         LoadTextures[NumLoadTextures].Palette = 0;
         break;
     }
@@ -427,7 +427,7 @@ void cPS2TexMan::SetNewTextureData(const char* data, const char* clut, int textu
     ASSERT(clut != 0);
     ASSERT(LoadTextures == 0);
     ASSERT(textureId < NumTextures);
-    ASSERT(Textures[textureId].Unknown48);
+    ASSERT(Textures[textureId].Kind);
     int bytes;
     switch (Textures[textureId].TexelFormat) {
     case 0:
@@ -444,8 +444,8 @@ void cPS2TexMan::SetNewTextureData(const char* data, const char* clut, int textu
         break;
     }
     MEM_copy(Textures[textureId].Data, data, Textures[textureId].Width * Textures[textureId].Height * bytes);
-    if (Unknown70 == textureId) {
-        Unknown70 = -1;
+    if (BoundTexture1 == textureId) {
+        BoundTexture1 = -1;
     }
     if (Blocks) {
         int block = Textures[textureId].Block;
@@ -513,32 +513,32 @@ void cPS2TexMan::layOutMemory(int a, int b, int c, int d)
     if (LoadTextures) {
         ASSERT(NumTextures <= NumLoadTextures);
         NumTextures = NumLoadTextures;
-        Unknown14 = Unknown20;
+        NumPalettes = NumLoadPalettes;
         MEM_copy(Textures, LoadTextures, NumLoadTextures * sizeof(tPS2TexEntry));
         if (LoadTextures) {
             delete[] LoadTextures;
         }
         LoadTextures = 0;
         NumLoadTextures = 0;
-        Unknown20 = 0;
+        NumLoadPalettes = 0;
     }
     if (NumTextures == 0) {
         return;
     }
-    if (D_002852F8.Unknown730 == 0) {
-        Unknown44 = -1;
-        Unknown48 = -1;
-        Unknown4C = -1;
-        MipAddresses[0] = 0;
-        MipAddresses[1] = 0;
-        MipAddresses[2] = 0;
+    if (D_002852F8.Game == 0) {
+        MipTextureHigh8 = -1;
+        MipTexture8Bit = -1;
+        MipTexture32Bit = -1;
+        MipAddresses[MIP_8BIT_HIGH] = 0;
+        MipAddresses[MIP_8BIT] = 0;
+        MipAddresses[MIP_32BIT] = 0;
     }
-    if (Unknown2C) {
-        Unknown30 = 0;
+    if (NumBlockSizes) {
+        BlockMemory = 0;
         BlockSizes = 0;
         Blocks = 0;
-        Unknown2C = 0;
-        Unknown38 = 0;
+        NumBlockSizes = 0;
+        NumBlocks = 0;
     }
     if (Slots) {
         Slots = 0;
@@ -548,9 +548,9 @@ void cPS2TexMan::layOutMemory(int a, int b, int c, int d)
     tPS2TexBucket* buckets = new ("Buckets", 0x10) tPS2TexBucket[NumTextures];
     int numBuckets = 0;
     int used = 0;
-    int slotSize = Unknown14 * 4;
-    if (Unknown14 < 64) {
-        NumSlots = Unknown14;
+    int slotSize = NumPalettes * 4;
+    if (NumPalettes < 64) {
+        NumSlots = NumPalettes;
     } else {
         NumSlots = 64;
         slotSize = NumSlots * 4;
@@ -563,56 +563,56 @@ void cPS2TexMan::layOutMemory(int a, int b, int c, int d)
     for (int i = 0; i < NumTextures; i++) {
         Textures[i].Block = -1;
         Textures[i].Slot = -1;
-        Textures[i].Unknown58 = 0.0f;
-        used += Textures[i].Unknown0C;
+        Textures[i].Priority = 0.0f;
+        used += Textures[i].Size;
         int j = 0;
         while (1) {
-            if (Textures[i].Unknown0C < buckets[j].Size || j == numBuckets) {
+            if (Textures[i].Size < buckets[j].Size || j == numBuckets) {
                 MEM_move(&buckets[j + 1], &buckets[j], (numBuckets - j) * sizeof(tPS2TexBucket));
-                buckets[j].Size = Textures[i].Unknown0C;
+                buckets[j].Size = Textures[i].Size;
                 buckets[j].Flags = 0;
-                if (Textures[i].Unknown00 == GM_TEXTYPE_LOCKED) {
+                if (Textures[i].LockType == GM_TEXTYPE_LOCKED) {
                     buckets[j].Flags = 0x21;
-                } else if (Textures[i].Unknown00 == GM_TEXTYPE_WINDOW) {
-                    buckets[j].Flags = 4;
-                } else if (Textures[i].Unknown00 == GM_TEXTYPE_LOCKED8H) {
+                } else if (Textures[i].LockType == GM_TEXTYPE_WINDOW) {
+                    buckets[j].Flags = BUCKET_TARGET;
+                } else if (Textures[i].LockType == GM_TEXTYPE_LOCKED8H) {
                     ASSERT(Textures[i].TexelFormat == 0x13);
-                    buckets[j].Flags |= 2;
+                    buckets[j].Flags |= BUCKET_LOCKED_HIGH8;
                 }
                 if (Textures[i].TexelFormat == 0x13) {
-                    buckets[j].Flags |= 8;
+                    buckets[j].Flags |= BUCKET_8BIT;
                 }
                 if (Textures[i].TexelFormat == 0x1B) {
                     Textures[i].TexelFormat = 0x13;
-                    buckets[j].Flags |= 8;
+                    buckets[j].Flags |= BUCKET_8BIT;
                 }
-                if (Textures[i].Unknown48 == GM_TEXTYPE_LOCKED8H) {
-                    buckets[j].Flags |= 0x20;
+                if (Textures[i].Kind == GM_TEXTYPE_LOCKED8H) {
+                    buckets[j].Flags |= BUCKET_RIDER;
                 }
                 buckets[j].NumBlocks = buckets[j].NumTextures = 1;
                 numBuckets++;
                 break;
             } else {
                 int flags = 0;
-                if (Textures[i].Unknown00 == GM_TEXTYPE_LOCKED) {
+                if (Textures[i].LockType == GM_TEXTYPE_LOCKED) {
                     flags = 0x21;
-                } else if (Textures[i].Unknown00 == GM_TEXTYPE_WINDOW) {
-                    flags = 4;
-                } else if (Textures[i].Unknown00 == GM_TEXTYPE_LOCKED8H) {
+                } else if (Textures[i].LockType == GM_TEXTYPE_WINDOW) {
+                    flags = BUCKET_TARGET;
+                } else if (Textures[i].LockType == GM_TEXTYPE_LOCKED8H) {
                     ASSERT(Textures[i].TexelFormat == 0x13);
-                    flags = 2;
+                    flags = BUCKET_LOCKED_HIGH8;
                 }
                 if (Textures[i].TexelFormat == 0x13) {
-                    flags |= 8;
+                    flags |= BUCKET_8BIT;
                 }
                 if (Textures[i].TexelFormat == 0x1B) {
                     Textures[i].TexelFormat = 0x13;
-                    flags |= 8;
+                    flags |= BUCKET_8BIT;
                 }
-                if (Textures[i].Unknown48 == GM_TEXTYPE_LOCKED8H) {
-                    flags |= 0x20;
+                if (Textures[i].Kind == GM_TEXTYPE_LOCKED8H) {
+                    flags |= BUCKET_RIDER;
                 }
-                if (Textures[i].Unknown0C == buckets[j].Size && flags == buckets[j].Flags) {
+                if (Textures[i].Size == buckets[j].Size && flags == buckets[j].Flags) {
                     buckets[j].NumTextures++;
                     buckets[j].NumBlocks++;
                     break;
@@ -635,22 +635,22 @@ void cPS2TexMan::layOutMemory(int a, int b, int c, int d)
                 int size = buckets[i].NumTextures * buckets[i].Size;
                 if (size < left) {
                     left -= size;
-                    buckets[i].Flags |= 0x10;
+                    buckets[i].Flags |= BUCKET_IN_HIGH8;
                     debug_printf("Assigning locked high8 to high8 area\n");
                 }
             }
         }
         for (int i = 0; i < numBuckets; i++) {
-            if ((buckets[i].Flags & 0x38) == 8) {
+            if ((buckets[i].Flags & 0x38) == BUCKET_8BIT) {
                 int size = buckets[i].NumTextures * buckets[i].Size;
                 if (size < left) {
                     left -= size;
-                    buckets[i].Flags |= 0x10;
+                    buckets[i].Flags |= BUCKET_IN_HIGH8;
                 }
             }
         }
         for (int i = 0; i < numBuckets && left; i++) {
-            if ((buckets[i].Flags & 0x38) == 8) {
+            if ((buckets[i].Flags & 0x38) == BUCKET_8BIT) {
                 int count = left / buckets[i].Size;
                 int size = count * buckets[i].Size;
                 if (count > 0) {
@@ -658,7 +658,7 @@ void cPS2TexMan::layOutMemory(int a, int b, int c, int d)
                     buckets[numBuckets] = buckets[i];
                     buckets[numBuckets].NumTextures = count;
                     buckets[numBuckets].NumBlocks = count;
-                    buckets[numBuckets].Flags |= 0x10;
+                    buckets[numBuckets].Flags |= BUCKET_IN_HIGH8;
                     numBuckets++;
                     buckets[i].NumTextures -= count;
                     buckets[i].NumBlocks -= count;
@@ -720,38 +720,38 @@ void cPS2TexMan::layOutMemory(int a, int b, int c, int d)
             numSpecial++;
         }
     }
-    Unknown40 = numSpecial;
+    NumFixedBlockSizes = numSpecial;
     debug_printf("SLOT BUCKET INFO\n");
     printBuckets(buckets, numBuckets);
-    Unknown38 = 0;
+    NumBlocks = 0;
     int i;
     int j;
     for (i = 0; i < numBuckets; i++) {
-        Unknown38 += buckets[i].NumBlocks;
+        NumBlocks += buckets[i].NumBlocks;
     }
 
     // Lays out the block sizes and, behind them, the blocks.
-    ASSERT(static_cast<int>(numBuckets * sizeof(tPS2TexBlockSize) + Unknown38 * sizeof(tPS2TexBlock)) <= 0x2000);
+    ASSERT(static_cast<int>(numBuckets * sizeof(tPS2TexBlockSize) + NumBlocks * sizeof(tPS2TexBlock)) <= 0x2000);
     char* memory = gTexPoolMemory;
-    Unknown30 = reinterpret_cast<int>(memory);
+    BlockMemory = reinterpret_cast<int>(memory);
     BlockSizes = reinterpret_cast<tPS2TexBlockSize*>(memory);
-    Unknown2C = numBuckets;
+    NumBlockSizes = numBuckets;
     memory += numBuckets * sizeof(tPS2TexBlockSize);
     Blocks = reinterpret_cast<tPS2TexBlock*>(memory);
     int index = 0;
-    for (i = 0; i < Unknown2C; i++) {
+    for (i = 0; i < NumBlockSizes; i++) {
         BlockSizes[i].Size = buckets[i].Size;
         BlockSizes[i].Count = buckets[i].NumBlocks;
-        BlockSizes[i].Unknown00 = 0;
-        if (buckets[i].Flags & 0x10) {
-            BlockSizes[i].Unknown00 = 2;
+        BlockSizes[i].Flags = 0;
+        if (buckets[i].Flags & BUCKET_IN_HIGH8) {
+            BlockSizes[i].Flags = 2;
         }
-        if (buckets[i].Flags & 1) {
-            BlockSizes[i].Unknown00 |= 4;
-        } else if (buckets[i].Flags & 2) {
-            BlockSizes[i].Unknown00 |= 8;
-        } else if (buckets[i].Flags & 4) {
-            BlockSizes[i].Unknown00 |= 0x10;
+        if (buckets[i].Flags & BUCKET_LOCKED) {
+            BlockSizes[i].Flags |= 4;
+        } else if (buckets[i].Flags & BUCKET_LOCKED_HIGH8) {
+            BlockSizes[i].Flags |= 8;
+        } else if (buckets[i].Flags & BUCKET_TARGET) {
+            BlockSizes[i].Flags |= 0x10;
         }
         BlockSizes[i].Unknown10 = BlockSizes[i].Unknown0C = BlockSizes[i].First = &Blocks[index];
         tPS2TexBlock* first = BlockSizes[i].First;
@@ -774,8 +774,8 @@ void cPS2TexMan::layOutMemory(int a, int b, int c, int d)
 
     // Gives the blocks their addresses.
     int address = c;
-    for (i = 0; i < Unknown2C; i++) {
-        if (BlockSizes[i].Unknown00 & 2) {
+    for (i = 0; i < NumBlockSizes; i++) {
+        if (BlockSizes[i].Flags & 2) {
             for (tPS2TexBlock* block = BlockSizes[i].First; block; block = block->Next) {
                 block->Address = address;
                 address += BlockSizes[i].Size * 4;
@@ -783,24 +783,24 @@ void cPS2TexMan::layOutMemory(int a, int b, int c, int d)
         }
     }
     address = a;
-    for (i = 0; i < Unknown2C; i++) {
-        if (BlockSizes[i].Unknown00 & 0x10) {
+    for (i = 0; i < NumBlockSizes; i++) {
+        if (BlockSizes[i].Flags & 0x10) {
             for (tPS2TexBlock* block = BlockSizes[i].First; block; block = block->Next) {
                 block->Address = address;
                 address += BlockSizes[i].Size;
             }
         }
     }
-    for (i = 0; i < Unknown2C; i++) {
-        if (BlockSizes[i].Unknown00 & 4) {
+    for (i = 0; i < NumBlockSizes; i++) {
+        if (BlockSizes[i].Flags & 4) {
             for (tPS2TexBlock* block = BlockSizes[i].First; block; block = block->Next) {
                 block->Address = address;
                 address += BlockSizes[i].Size;
             }
         }
     }
-    for (i = 0; i < Unknown2C; i++) {
-        if (!(BlockSizes[i].Unknown00 & 0x1E)) {
+    for (i = 0; i < NumBlockSizes; i++) {
+        if (!(BlockSizes[i].Flags & 0x1E)) {
             for (tPS2TexBlock* block = BlockSizes[i].First; block; block = block->Next) {
                 block->Address = address;
                 address += BlockSizes[i].Size;
@@ -813,12 +813,12 @@ void cPS2TexMan::layOutMemory(int a, int b, int c, int d)
 
     // Uploads the locked textures, and as many of the others as fit into the high 8 bits.
     int numLocked = NumLockedTextures;
-    for (i = 0; i < Unknown2C; i++) {
-        if ((BlockSizes[i].Unknown00 & 0xA) == 0xA) {
+    for (i = 0; i < NumBlockSizes; i++) {
+        if ((BlockSizes[i].Flags & 0xA) == 0xA) {
             for (tPS2TexBlock* block = BlockSizes[i].First; block; block = block->Next) {
                 for (j = 0; j < NumTextures; j++) {
-                    if (Textures[j].Block < 0 && Textures[j].Unknown0C == BlockSizes[i].Size &&
-                        Textures[j].TexelFormat == 0x13 && Textures[j].Unknown00 == GM_TEXTYPE_LOCKED8H) {
+                    if (Textures[j].Block < 0 && Textures[j].Size == BlockSizes[i].Size &&
+                        Textures[j].TexelFormat == 0x13 && Textures[j].LockType == GM_TEXTYPE_LOCKED8H) {
                         block->Texture = j;
                         Textures[j].Block = block->Index;
                         Textures[j].TexelFormat = 0x1B;
@@ -830,13 +830,13 @@ void cPS2TexMan::layOutMemory(int a, int b, int c, int d)
             }
         }
     }
-    for (i = 0; i < Unknown2C; i++) {
-        if ((BlockSizes[i].Unknown00 & 0xA) == 2) {
+    for (i = 0; i < NumBlockSizes; i++) {
+        if ((BlockSizes[i].Flags & 0xA) == 2) {
             for (tPS2TexBlock* block = BlockSizes[i].First; block; block = block->Next) {
                 for (j = 0; j < NumTextures; j++) {
-                    if (Textures[j].Block < 0 && Textures[j].Unknown0C == BlockSizes[i].Size &&
-                        Textures[j].TexelFormat == 0x13 && Textures[j].Unknown00 == GM_TEXTYPE_DYNAMIC &&
-                        Textures[j].Unknown48 != GM_TEXTYPE_LOCKED8H) {
+                    if (Textures[j].Block < 0 && Textures[j].Size == BlockSizes[i].Size &&
+                        Textures[j].TexelFormat == 0x13 && Textures[j].LockType == GM_TEXTYPE_DYNAMIC &&
+                        Textures[j].Kind != GM_TEXTYPE_LOCKED8H) {
                         block->Texture = j;
                         Textures[j].Block = block->Index;
                         Textures[j].TexelFormat = 0x1B;
@@ -848,10 +848,10 @@ void cPS2TexMan::layOutMemory(int a, int b, int c, int d)
         }
     }
     for (i = 0; i < NumTextures && numLocked; i++) {
-        if (Textures[i].Unknown00 == GM_TEXTYPE_WINDOW) {
+        if (Textures[i].LockType == GM_TEXTYPE_WINDOW) {
             bool found = false;
-            for (j = 0; j < Unknown2C && !found; j++) {
-                if ((BlockSizes[j].Unknown00 & 0x10) && BlockSizes[j].Size == Textures[i].Unknown0C) {
+            for (j = 0; j < NumBlockSizes && !found; j++) {
+                if ((BlockSizes[j].Flags & 0x10) && BlockSizes[j].Size == Textures[i].Size) {
                     for (tPS2TexBlock* block = BlockSizes[j].First; block; block = block->Next) {
                         if (block->Texture < 0) {
                             block->Texture = i;
@@ -864,10 +864,10 @@ void cPS2TexMan::layOutMemory(int a, int b, int c, int d)
             }
             numLocked--;
         }
-        if (Textures[i].Unknown00 == GM_TEXTYPE_LOCKED) {
+        if (Textures[i].LockType == GM_TEXTYPE_LOCKED) {
             bool found = false;
-            for (j = 0; j < Unknown2C && !found; j++) {
-                if ((BlockSizes[j].Unknown00 & 4) && BlockSizes[j].Size == Textures[i].Unknown0C) {
+            for (j = 0; j < NumBlockSizes && !found; j++) {
+                if ((BlockSizes[j].Flags & 4) && BlockSizes[j].Size == Textures[i].Size) {
                     for (tPS2TexBlock* block = BlockSizes[j].First; block; block = block->Next) {
                         if (block->Texture < 0) {
                             block->Texture = i;
@@ -887,84 +887,84 @@ void cPS2TexMan::layOutMemory(int a, int b, int c, int d)
     Slots = gTexSlotList;
     address = slotAddress;
     for (int i = 0; i < NumSlots; i++) {
-        Slots[i].Unknown00 = address;
-        Slots[i].Unknown04 = 4;
+        Slots[i].Address = address;
+        Slots[i].Size = 4;
         Slots[i].Texture = -1;
         address += 4;
     }
     func_001CF988();
     for (int i = 0; i < NumTextures; i++) {
-        switch (Textures[i].Unknown48) {
+        switch (Textures[i].Kind) {
         case 0:
         case 2:
-            Textures[i].Unknown4C = Settings[0].Unknown00;
-            Textures[i].Unknown50 = Settings[0].Unknown04;
-            Textures[i].Unknown54 = Settings[0].Unknown08;
+            Textures[i].LodLCM = Settings[0].Unknown00;
+            Textures[i].LodL = Settings[0].Unknown04;
+            Textures[i].LodK = Settings[0].Unknown08;
             break;
         case 1:
-            Textures[i].Unknown4C = Settings[2].Unknown00;
-            Textures[i].Unknown50 = Settings[2].Unknown04;
-            Textures[i].Unknown54 = Settings[2].Unknown08;
+            Textures[i].LodLCM = Settings[2].Unknown00;
+            Textures[i].LodL = Settings[2].Unknown04;
+            Textures[i].LodK = Settings[2].Unknown08;
             break;
         case 3:
-            Textures[i].Unknown4C = 1;
-            Textures[i].Unknown54 = 0;
+            Textures[i].LodLCM = 1;
+            Textures[i].LodK = 0;
             break;
         }
     }
-    if (D_002852F8.Unknown730) {
-        if (Unknown44 >= 0) {
-            tPS2TexEntry* texture = &Textures[Unknown44];
+    if (D_002852F8.Game) {
+        if (MipTextureHigh8 >= 0) {
+            tPS2TexEntry* texture = &Textures[MipTextureHigh8];
             tPS2TexBlock* block = &Blocks[texture->Block];
-            ASSERT(block->Texture == Unknown44);
+            ASSERT(block->Texture == MipTextureHigh8);
             ASSERT(texture->TexelFormat == 0x1B);
             int width = texture->Width >> 6;
             MipAddresses[0] = block->Address | static_cast<long>(width > 0 ? width : 1) << 14;
         }
-        if (Unknown48 >= 0) {
-            tPS2TexEntry* texture = &Textures[Unknown48];
+        if (MipTexture8Bit >= 0) {
+            tPS2TexEntry* texture = &Textures[MipTexture8Bit];
             tPS2TexBlock* block = &Blocks[texture->Block];
-            ASSERT(block->Texture == Unknown48);
+            ASSERT(block->Texture == MipTexture8Bit);
             ASSERT(texture->TexelFormat == 0x13);
             int width = texture->Width >> 6;
             MipAddresses[1] = block->Address | static_cast<long>(width > 0 ? width : 1) << 14;
         }
-        if (Unknown4C >= 0) {
-            tPS2TexEntry* texture = &Textures[Unknown4C];
+        if (MipTexture32Bit >= 0) {
+            tPS2TexEntry* texture = &Textures[MipTexture32Bit];
             tPS2TexBlock* block = &Blocks[texture->Block];
             int width = texture->Width >> 6;
             MipAddresses[2] = block->Address | static_cast<long>(width > 0 ? width : 1) << 14;
         }
         for (int i = 0; i < NumTextures; i++) {
-            switch (Textures[i].Unknown48) {
+            switch (Textures[i].Kind) {
             case 0:
             case 2:
-                Textures[i].Unknown40 = 1;
+                Textures[i].NumMipLevels = 1;
                 switch (Textures[i].TexelFormat) {
                 case 0x13:
-                    Textures[i].Unknown44 = GM_TEXTYPE_LOCKED;
+                    Textures[i].MipKind = GM_TEXTYPE_LOCKED;
                     break;
                 case 0x1B:
-                    Textures[i].Unknown44 = GM_TEXTYPE_DYNAMIC;
+                    Textures[i].MipKind = GM_TEXTYPE_DYNAMIC;
                     break;
                 }
                 break;
             case 1:
-                Textures[i].Unknown40 = 1;
+                Textures[i].NumMipLevels = 1;
                 switch (Textures[i].TexelFormat) {
                 case 0x13:
-                    Textures[i].Unknown44 = GM_TEXTYPE_LOCKED;
+                    Textures[i].MipKind = GM_TEXTYPE_LOCKED;
                     break;
                 case 0:
-                    Textures[i].Unknown44 = GM_TEXTYPE_LOCKED8H;
+                    Textures[i].MipKind = GM_TEXTYPE_LOCKED8H;
                     break;
                 case 0x1B:
-                    Textures[i].Unknown44 = GM_TEXTYPE_DYNAMIC;
+                    Textures[i].MipKind = GM_TEXTYPE_DYNAMIC;
                     break;
                 }
                 break;
             case 3:
-                Textures[i].Unknown40 = 0;
+                Textures[i].NumMipLevels = 0;
                 break;
             }
         }
@@ -981,7 +981,7 @@ INCLUDE_ASM("render/bxps2tex", func_001D21D0__10cPS2TexMan);
 void cPS2TexMan::func_001D21D0()
 {
     for (int i = 0; i < NumTextures; i++) {
-        Textures[i].Unknown58 = Textures[i].Unknown58 * 0.8f;
+        Textures[i].Priority = Textures[i].Priority * 0.8f;
     }
 }
 #endif
@@ -992,10 +992,10 @@ void cPS2TexMan::beginLoad(int flags)
 {
     ASSERT(!LoadTextures);
     NumLoadTextures = 0;
-    Unknown20 = 0;
+    NumLoadPalettes = 0;
     NumLockedTextures = 0;
     LoadTextures = new ("mLoadTexNodes", flags ^ 0x10) tPS2TexEntry[2000];
-    Unknown18 = flags;
+    LoadMemFlags = flags;
 }
 #endif
 
@@ -1004,30 +1004,30 @@ INCLUDE_ASM("render/bxps2tex", func_001D2340__10cPS2TexMan);
 void cPS2TexMan::func_001D2340()
 {
     for (int i = 0; i < NumTextures; i++) {
-        if (Textures[i].Unknown28) {
-            delete[] Textures[i].Unknown28;
-            Textures[i].Unknown28 = 0;
+        if (Textures[i].DataMemory) {
+            delete[] Textures[i].DataMemory;
+            Textures[i].DataMemory = 0;
         }
-        if (Textures[i].Unknown34) {
-            delete[] Textures[i].Unknown34;
-            Textures[i].Unknown34 = 0;
+        if (Textures[i].PaletteMemory) {
+            delete[] Textures[i].PaletteMemory;
+            Textures[i].PaletteMemory = 0;
         }
     }
     NumTextures = 0;
-    Unknown14 = 0;
-    if (Unknown2C) {
-        Unknown30 = 0;
+    NumPalettes = 0;
+    if (NumBlockSizes) {
+        BlockMemory = 0;
         BlockSizes = 0;
         Blocks = 0;
-        Unknown2C = 0;
-        Unknown38 = 0;
+        NumBlockSizes = 0;
+        NumBlocks = 0;
     }
     if (Slots) {
         Slots = 0;
     }
     NumSlots = 0;
-    Unknown70 = -1;
-    Unknown74 = -1;
+    BoundTexture1 = -1;
+    BoundTexture2 = -1;
     Slots = 0;
 }
 #endif
@@ -1038,14 +1038,14 @@ int cPS2TexMan::EvictBlock(int size, int skip)
 {
     int best = -1;
     float bestPriority = 0.0f;
-    for (int i = Unknown40; i < Unknown2C; i++) {
+    for (int i = NumFixedBlockSizes; i < NumBlockSizes; i++) {
         tPS2TexBlockSize* blockSize = &BlockSizes[i];
         if (blockSize->Size == size || (blockSize->Size > size && blockSize->Count >= 2)) {
             for (tPS2TexBlock* block = blockSize->First; block; block = block->Next) {
                 if (block->Texture < 0) {
                     return block->Index;
                 }
-                float priority = Textures[block->Texture].Unknown58 * BlockSizes[i].Size;
+                float priority = Textures[block->Texture].Priority * BlockSizes[i].Size;
                 if (best < 0 || priority < bestPriority) {
                     if (block->Index != skip) {
                         best = block->Index;
@@ -1073,7 +1073,7 @@ int cPS2TexMan::func_001D2548(int skip)
             return i;
         }
         if (i != skip) {
-            float priority = Textures[texture].Unknown58;
+            float priority = Textures[texture].Priority;
             if (best < 0 || priority < bestPriority) {
                 bestPriority = priority;
                 best = i;
@@ -1094,29 +1094,29 @@ INCLUDE_ASM("render/bxps2tex", EnsureResident__10cPS2TexManiiRPUl);
 int cPS2TexMan::EnsureResident(int textureId, int slot, unsigned long*& packet)
 {
     tPS2TexEntry* texture = &Textures[textureId];
-    texture->Unknown58 += 1.0f;
+    texture->Priority += 1.0f;
     int otherBlock;
     int otherSlot;
     if (slot == 1) {
-        if (textureId == Unknown70) {
+        if (textureId == BoundTexture1) {
             return 0;
         }
-        Unknown70 = textureId;
-        if (Unknown74 >= 0) {
-            otherBlock = Textures[Unknown74].Block;
-            otherSlot = Textures[Unknown74].Slot;
+        BoundTexture1 = textureId;
+        if (BoundTexture2 >= 0) {
+            otherBlock = Textures[BoundTexture2].Block;
+            otherSlot = Textures[BoundTexture2].Slot;
         } else {
             otherBlock = -1;
             otherSlot = -1;
         }
     } else {
-        if (textureId == Unknown74) {
+        if (textureId == BoundTexture2) {
             return 0;
         }
-        Unknown74 = textureId;
-        if (Unknown70 >= 0) {
-            otherBlock = Textures[Unknown70].Block;
-            otherSlot = Textures[Unknown70].Slot;
+        BoundTexture2 = textureId;
+        if (BoundTexture1 >= 0) {
+            otherBlock = Textures[BoundTexture1].Block;
+            otherSlot = Textures[BoundTexture1].Slot;
         } else {
             otherBlock = -1;
             otherSlot = -1;
@@ -1131,7 +1131,7 @@ int cPS2TexMan::EnsureResident(int textureId, int slot, unsigned long*& packet)
     int result = 1;
     if (texture->Block < 0) {
         result = 2;
-        texture->Block = EvictBlock(texture->Unknown0C, otherBlock);
+        texture->Block = EvictBlock(texture->Size, otherBlock);
         Blocks[texture->Block].Texture = textureId;
         AddUploadPacket(textureId, packet, Blocks[texture->Block].Address);
     }
@@ -1142,15 +1142,15 @@ int cPS2TexMan::EnsureResident(int textureId, int slot, unsigned long*& packet)
         if (texture->Slot < 0) {
             texture->Slot = func_001D2548(otherSlot);
             Slots[texture->Slot].Texture = textureId;
-            AddClutUploadPacket(textureId, packet, Slots[texture->Slot].Unknown00);
+            AddClutUploadPacket(textureId, packet, Slots[texture->Slot].Address);
         }
-        palette = Slots[texture->Slot].Unknown00;
+        palette = Slots[texture->Slot].Address;
         break;
     default:
         palette = 0;
         break;
     }
-    if (texture->Unknown40) {
+    if (texture->NumMipLevels) {
         unsigned long* p = packet;
         *p++ = 0x10000005;
         p[0] = 0;
@@ -1186,10 +1186,10 @@ int cPS2TexMan::EnsureResident(int textureId, int slot, unsigned long*& packet)
         width = 64;
     }
     unsigned long* q = packet;
-    *q++ = texture->Unknown4C | (static_cast<unsigned long>(texture->Unknown40) << 2) |
+    *q++ = texture->LodLCM | (static_cast<unsigned long>(texture->NumMipLevels) << 2) |
             (static_cast<unsigned long>(1) << 5) | (static_cast<unsigned long>(5) << 6) |
-            (static_cast<unsigned long>(texture->Unknown50) << 19) |
-            (static_cast<unsigned long>(texture->Unknown54) << 32);
+            (static_cast<unsigned long>(texture->LodL) << 19) |
+            (static_cast<unsigned long>(texture->LodK) << 32);
     q[0] = tex1;
     q[1] = Blocks[texture->Block].Address | (static_cast<unsigned long>(width / 64) << 14) |
             (static_cast<unsigned long>(texture->TexelFormat) << 20) |
@@ -1198,8 +1198,8 @@ int cPS2TexMan::EnsureResident(int textureId, int slot, unsigned long*& packet)
             (static_cast<unsigned long>(palette) << 37) | (static_cast<unsigned long>(1) << 61);
     q[2] = tex0;
     packet = q + 3;
-    if (texture->Unknown40) {
-        q[3] = MipAddresses[texture->Unknown44];
+    if (texture->NumMipLevels) {
+        q[3] = MipAddresses[texture->MipKind];
         packet = q + 5;
         q[4] = miptbp;
     }
@@ -1528,8 +1528,8 @@ void cPS2DrawStateMan::func_001D32B8(int linked)
     added->Unknown60 = 0;
     added->TexState = CurrentTexState;
     added->Unknown48 = CurrentUnknown20;
-    added->Unknown54 = 0;
-    added->Unknown58 = 0;
+    added->ChainStart = 0;
+    added->ChainEnd = 0;
     added->Unknown5C = linked;
     CurrentDrawState = added;
     CurrentStateValid = true;
@@ -1552,8 +1552,8 @@ INCLUDE_ASM("render/bxps2tex", func_001D3518__16cPS2DrawStateManii);
 #ifdef SKIP_ASM
 void cPS2DrawStateMan::func_001D3518(int a, int b)
 {
-    Unknown_FA64 = a;
-    Unknown_FA68 = b;
+    ZBufferFormat = a;
+    ZBufferPage = b;
 }
 #endif
 
@@ -1695,14 +1695,14 @@ void cPS2DrawStateMan::AddDMA(unsigned long* start, unsigned long* end, int link
     if (!CurrentStateValid) {
         func_001D32B8(linked);
     }
-    if (CurrentDrawState->Unknown54 == 0) {
-        CurrentDrawState->Unknown54 = start;
-        CurrentDrawState->Unknown58 = end;
+    if (CurrentDrawState->ChainStart == 0) {
+        CurrentDrawState->ChainStart = start;
+        CurrentDrawState->ChainEnd = end;
     } else {
-        unsigned long* tag = CurrentDrawState->Unknown58;
+        unsigned long* tag = CurrentDrawState->ChainEnd;
         tag[0] = (static_cast<unsigned long>(reinterpret_cast<unsigned int>(start)) << 32) | 0x20000000;
         tag[1] = 0;
-        CurrentDrawState->Unknown58 = end;
+        CurrentDrawState->ChainEnd = end;
     }
 }
 #endif
@@ -1739,14 +1739,14 @@ unsigned long* cPS2DrawStateMan::func_001D3AA0(unsigned long*& chain)
                 }
             }
             func_001D3DD8(node, node->Unknown44, node->Unknown48, chain);
-            node->Unknown58[0] = 0x60000000;
-            node->Unknown58[1] = 0;
-            *chain++ = static_cast<unsigned long>(reinterpret_cast<unsigned int>(node->Unknown54)) << 32 | 0x50000000;
+            node->ChainEnd[0] = 0x60000000;
+            node->ChainEnd[1] = 0;
+            *chain++ = static_cast<unsigned long>(reinterpret_cast<unsigned int>(node->ChainStart)) << 32 | 0x50000000;
             *chain++ = 0;
         }
     }
     if (D_002913B0.func_001CB4E8()) {
-        texMan->EnsureResident(*reinterpret_cast<int*>(static_cast<char*>(D_002852F8.Unknown730->Unknown7C) + 0x70), 1, chain);
+        texMan->EnsureResident(*reinterpret_cast<int*>(static_cast<char*>(D_002852F8.Game->Unknown7C) + 0x70), 1, chain);
     }
     *chain++ = 0x70000000;
     *chain++ = 0;
@@ -2104,7 +2104,7 @@ void cPS2DrawStateMan::WriteZBuffer(int mode, int context, unsigned long*& packe
     p[2] = 0x5000000200000000;
     p[3] = 0x1000000000008001;
     p[4] = 0xE;
-    unsigned long value = Unknown_FA68 | (static_cast<unsigned long>(Unknown_FA64 - 0x30) << 24);
+    unsigned long value = ZBufferPage | (static_cast<unsigned long>(ZBufferFormat - 0x30) << 24);
     packet = p + 6;
     if (mode == 1) {
         value |= 0x100000000;
@@ -2240,7 +2240,7 @@ void cPS2DrawStateMan::WriteVu1ProgramSetup(int shader, int stage, int microprog
             packet = p + 27;
             cPS2BezierMan* bezier = reinterpret_cast<cPS2BezierMan*>(D_002852F8.Unknown6D8);
             unsigned long* q = packet;
-            *q++ = (static_cast<unsigned long>(bezier->Unknown544[0]) << 32) | 0x30000022;
+            *q++ = (static_cast<unsigned long>(bezier->Tables[0]) << 32) | 0x30000022;
             q[0] = 0;
             packet = q + 1;
             break;
@@ -2308,7 +2308,7 @@ void cPS2DrawStateMan::WriteVu1ProgramSetup(int shader, int stage, int microprog
             packet = p + 27;
             cPS2BezierMan* bezier = reinterpret_cast<cPS2BezierMan*>(D_002852F8.Unknown6D8);
             unsigned long* q = packet;
-            *q++ = (static_cast<unsigned long>(bezier->Unknown544[1]) << 32) | 0x30000036;
+            *q++ = (static_cast<unsigned long>(bezier->Tables[1]) << 32) | 0x30000036;
             q[0] = 0;
             packet = q + 1;
             break;
@@ -2376,7 +2376,7 @@ void cPS2DrawStateMan::WriteVu1ProgramSetup(int shader, int stage, int microprog
             packet = p + 27;
             cPS2BezierMan* bezier = reinterpret_cast<cPS2BezierMan*>(D_002852F8.Unknown6D8);
             unsigned long* q = packet;
-            *q++ = (static_cast<unsigned long>(bezier->Unknown544[2]) << 32) | 0x30000052;
+            *q++ = (static_cast<unsigned long>(bezier->Tables[2]) << 32) | 0x30000052;
             q[0] = 0;
             packet = q + 1;
             break;
@@ -2444,7 +2444,7 @@ void cPS2DrawStateMan::WriteVu1ProgramSetup(int shader, int stage, int microprog
             packet = p + 27;
             cPS2BezierMan* bezier = reinterpret_cast<cPS2BezierMan*>(D_002852F8.Unknown6D8);
             unsigned long* q = packet;
-            *q++ = (static_cast<unsigned long>(bezier->Unknown544[3]) << 32) | 0x30000036;
+            *q++ = (static_cast<unsigned long>(bezier->Tables[3]) << 32) | 0x30000036;
             q[0] = 0;
             packet = q + 1;
             break;

@@ -391,7 +391,7 @@ INCLUDE_ASM("sound/bankmonitor", FindFreeInstance__12cBankMonitori);
 // The index of the SkipCount-th free instance (counting from 1), or -1.
 int cBankMonitor::FindFreeInstance(int SkipCount)
 {
-    for (int i = 0; i < 64; i++) {
+    for (int i = 0; i < NUM_BANK_MONITORS; i++) {
         if (mBankMonitorInstance[i].IsFree() && --SkipCount == 0) {
             return i;
         }
@@ -444,7 +444,7 @@ INCLUDE_ASM("sound/bankmonitor", BANKMONITOR_Pause__12cBankMonitor);
 void cBankMonitor::BANKMONITOR_Pause()
 {
     mPaused = 1;
-    for (int i = 0; i < 64; i++) {
+    for (int i = 0; i < NUM_BANK_MONITORS; i++) {
         mBankMonitorInstance[i].Pause();
     }
 }
@@ -454,7 +454,7 @@ INCLUDE_ASM("sound/bankmonitor", BANKMONITOR_Resume__12cBankMonitor);
 #ifdef SKIP_ASM
 void cBankMonitor::BANKMONITOR_Resume()
 {
-    for (int i = 0; i < 64; i++) {
+    for (int i = 0; i < NUM_BANK_MONITORS; i++) {
         mBankMonitorInstance[i].Resume();
     }
     mPaused = 0;
@@ -484,7 +484,7 @@ INCLUDE_ASM("sound/bankmonitor", BANKMONITOR_DestroyAll__12cBankMonitor);
 #ifdef SKIP_ASM
 void cBankMonitor::BANKMONITOR_DestroyAll()
 {
-    for (int i = 0; i < 64; i++) {
+    for (int i = 0; i < NUM_BANK_MONITORS; i++) {
         BANKMONITOR_Destroy(i);
     }
 }
@@ -494,7 +494,7 @@ INCLUDE_ASM("sound/bankmonitor", BANKMONITOR_DestroyAll__12cBankMonitorPM11cCont
 #ifdef SKIP_ASM
 void cBankMonitor::BANKMONITOR_DestroyAll(tSndPlayCallback Callback)
 {
-    for (int i = 0; i < 64; i++) {
+    for (int i = 0; i < NUM_BANK_MONITORS; i++) {
         if (mBankMonitorInstance[i].Calls(Callback)) {
             mBankMonitorInstance[i].Reset();
         }
@@ -507,7 +507,7 @@ INCLUDE_ASM("sound/bankmonitor", BANKMONITOR_GetHandle__12cBankMonitori);
 // The instance playing this bank sound, or 0.
 cBankMonitorInstance* cBankMonitor::BANKMONITOR_GetHandle(int Handle)
 {
-    for (int i = 0; i < 64; i++) {
+    for (int i = 0; i < NUM_BANK_MONITORS; i++) {
         cBankMonitorInstance* instance = &mBankMonitorInstance[i];
         if (!instance->IsFree() && instance->mMonitorType == MONITOR_BANK && instance->mHandle == Handle) {
             return instance;
@@ -533,7 +533,7 @@ INCLUDE_ASM("sound/bankmonitor", BANKMONITOR_Active__12cBankMonitor);
 int cBankMonitor::BANKMONITOR_Active()
 {
     int count = 0;
-    for (int i = 0; i < 64; i++) {
+    for (int i = 0; i < NUM_BANK_MONITORS; i++) {
         cBankMonitorInstance* instance = &mBankMonitorInstance[i];
         if (!instance->IsFree() && instance->mActive) {
             count++;
@@ -548,7 +548,7 @@ INCLUDE_ASM("sound/bankmonitor", BANKMONITOR_Used__12cBankMonitor);
 int cBankMonitor::BANKMONITOR_Used()
 {
     int count = 0;
-    for (int i = 0; i < 64; i++) {
+    for (int i = 0; i < NUM_BANK_MONITORS; i++) {
         if (!mBankMonitorInstance[i].IsFree()) {
             count++;
         }
@@ -562,7 +562,7 @@ INCLUDE_ASM("sound/bankmonitor", BANKMONITOR_CameraChange__12cBankMonitor);
 // Forgets every instance's last distance, so the Doppler shift doesn't jump on the new camera.
 void cBankMonitor::BANKMONITOR_CameraChange()
 {
-    for (int i = 0; i < 64; i++) {
+    for (int i = 0; i < NUM_BANK_MONITORS; i++) {
         mBankMonitorInstance[i].InvalidateDoppler();
     }
 }

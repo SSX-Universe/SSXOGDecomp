@@ -851,3 +851,7 @@ these first when a ported function is a near-match.
 236. **Constants in functions that don't match** weren't checked by anything: `scripts/check_constants.py` lists them. It
      found swapped preview angles, wrong pulse colours and rounding errors in the last digit (write such a constant with nine
      digits). Placement weights are 0.83299613, 0.33362994 and 0.16681497; the track list spacing is 18 per mode.
+237. **Members named from Tricky (2026-12-25)**: about 930 members and 174 constants. Not carried over because this game uses
+     them differently: `cBoarderState` 0x1E0 isn't Tricky's `PunchAngle`; the control state, overlay, text and animation ids
+     have other values here. Names in the camera value structs, some `cBxCamera` flags, the `tMake*Data` structs and the
+     `cPS2TexMan` mip fields rest only on the structs being alike in both games.

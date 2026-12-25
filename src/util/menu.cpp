@@ -77,7 +77,7 @@ cMenuItem::~cMenuItem()
 {
 }
 
-cMenuItem::cMenuItem(int id) : ID(id), Flags(1)
+cMenuItem::cMenuItem(int id) : ID(id), Flags(kMenuItemActive)
 {
 }
 #endif
@@ -120,7 +120,7 @@ INCLUDE_ASM("util/menu", isActive__9cMenuItem);
 #ifdef SKIP_ASM
 int cMenuItem::isActive()
 {
-    return Flags & 1;
+    return Flags & kMenuItemActive;
 }
 #endif
 
@@ -129,9 +129,9 @@ INCLUDE_ASM("util/menu", activate__9cMenuItemi);
 void cMenuItem::activate(int active)
 {
     if (active) {
-        Flags |= 1;
+        Flags |= kMenuItemActive;
     } else {
-        Flags &= ~1;
+        Flags &= ~kMenuItemActive;
     }
 }
 #endif
@@ -140,7 +140,7 @@ INCLUDE_ASM("util/menu", isLocked__9cMenuItem);
 #ifdef SKIP_ASM
 int cMenuItem::isLocked()
 {
-    return Flags & 8;
+    return Flags & kMenuItemLocked;
 }
 #endif
 
@@ -149,9 +149,9 @@ INCLUDE_ASM("util/menu", lock__9cMenuItemi);
 void cMenuItem::lock(int locked)
 {
     if (locked) {
-        Flags |= 8;
+        Flags |= kMenuItemLocked;
     } else {
-        Flags &= ~8;
+        Flags &= ~kMenuItemLocked;
     }
 }
 #endif
@@ -290,7 +290,7 @@ void cMenu::render()
 {
     ASSERT(NumItems);
     tRect area;
-    tRect rects[64];
+    tRect rects[kMaxItems];
 
     area.X = area.Y = area.W = area.H = 0;
     for (int i = 0; i < NumItems; i++) {
@@ -549,7 +549,7 @@ INCLUDE_ASM("util/menu", isKey__8cMenuSysi);
 #ifdef SKIP_ASM
 bool cMenuSys::isKey(int key)
 {
-    return D_00285290.GetPad(ActivePad)->Unknown28 == key;
+    return D_00285290.GetPad(ActivePad)->Key == key;
 }
 #endif
 
@@ -557,7 +557,7 @@ INCLUDE_ASM("util/menu", func_0018E9E0__8cMenuSysi);
 #ifdef SKIP_ASM
 int cMenuSys::func_0018E9E0(int mask)
 {
-    return D_00285290.GetPad(ActivePad)->Unknown0C & mask;
+    return D_00285290.GetPad(ActivePad)->Buttons & mask;
 }
 #endif
 
@@ -1309,7 +1309,7 @@ void cStringMenuItem::init(const char* caption, char* text, int size)
     Caption = caption;
     Text = text;
     Size = size;
-    Unknown1C = 0;
+    Cursor = 0;
 }
 #endif
 
@@ -1343,16 +1343,16 @@ tMIR cStringMenuItem::input()
 
     switch (getKey()) {
     case kMenuKeyLeft:
-        if (Unknown1C != 0) {
-            Unknown1C--;
+        if (Cursor != 0) {
+            Cursor--;
         }
         break;
     case kMenuKeyRight: {
         int length = libc__strlen(Text);
-        if (Unknown1C < length - 1) {
-            Unknown1C++;
+        if (Cursor < length - 1) {
+            Cursor++;
         } else if (length < Size - 1) {
-            Unknown1C = length;
+            Cursor = length;
             Text[length] = stepChar(0, 1);
             Text[length + 1] = 0;
             Menu->onChange(this);
@@ -1360,32 +1360,32 @@ tMIR cStringMenuItem::input()
         break;
     }
     case 0x63:
-        Text[Unknown1C] = stepChar(Text[Unknown1C], 1);
+        Text[Cursor] = stepChar(Text[Cursor], 1);
         Menu->onChange(this);
         break;
     case kMenuKeySelect:
-        Text[Unknown1C] = stepChar(Text[Unknown1C], -1);
+        Text[Cursor] = stepChar(Text[Cursor], -1);
         Menu->onChange(this);
         break;
     case 0x61: {
         int length = libc__strlen(Text);
         if (length < Size - 1) {
             Text[length + 1] = 0;
-            while (Unknown1C < length--) {
+            while (Cursor < length--) {
                 Text[length + 1] = Text[length];
             }
-            Text[Unknown1C] = stepChar(0, 1);
+            Text[Cursor] = stepChar(0, 1);
             Menu->onChange(this);
         }
         break;
     }
     case 0x41: {
-        int i = Unknown1C;
+        int i = Cursor;
         while ((Text[i] = Text[i + 1]) != 0) {
             i++;
         }
-        if (Unknown1C >= i) {
-            Unknown1C = i - 1;
+        if (Cursor >= i) {
+            Cursor = i - 1;
         }
         Menu->onChange(this);
         break;
@@ -1684,7 +1684,7 @@ cRGBMenuItem::cRGBMenuItem(int id, const char* caption, tRGB* color)
     : cExpandMenuItem(id, &Title), Color(color), Red(color, 0), Green(color, 1), Blue(color, 2),
       Title(caption, color)
 {
-    Unknown5AC = 0;
+    Mirror = 0;
     addItem(&Red, -1);
     addItem(&Green, -1);
     addItem(&Blue, -1);
@@ -1700,8 +1700,8 @@ tMIR cRGBMenuItem::input()
     if (isLocked()) {
         return result;
     }
-    if (Unknown5AC) {
-        *Unknown5AC = *Color;
+    if (Mirror) {
+        *Mirror = *Color;
     }
     return result;
 }
@@ -1731,7 +1731,7 @@ INCLUDE_ASM("util/menu", preRender__5cMenu);
 #ifdef SKIP_ASM
 void cMenu::preRender()
 {
-    Unknown000 = D_00295E90.getDrawLayer();
+    SavedDrawLayer = D_00295E90.getDrawLayer();
     D_00295E90.func_0011ED18(0xC);
     D_00295E90.func_0011ED28(2, 2, 0.08f);
 }
@@ -1741,7 +1741,7 @@ INCLUDE_ASM("util/menu", postRender__5cMenu);
 #ifdef SKIP_ASM
 void cMenu::postRender()
 {
-    D_00295E90.func_0011ED18(Unknown000);
+    D_00295E90.func_0011ED18(SavedDrawLayer);
     D_00295E90.func_0011ED28(1, 2, 0.08f);
 }
 #endif
@@ -1755,7 +1755,7 @@ void drawBox(tRect rect, tRGB colour, int)
 {
     D_00295E90.func_0011ED18(0xB);
     D_00295E90.func_0011ECD8(-1, 1);
-    D_00295E90.func_0011ED48(3);
+    D_00295E90.func_0011ED48(GM_BLEND_ALPHA);
     gShapeRenderer.setColour(colour, 0.5f);
     gShapeRenderer.drawRect(rect);
     tRGB light(clampTo(0.0f, colour.R * 1.4f, 1.0f), clampTo(0.0f, colour.G * 1.4f, 1.0f),
@@ -1788,7 +1788,7 @@ void cMenu::renderUpArrow(const tRect& rect)
 {
     drawBox(rect, kFocusItemBoxColour, 1);
     D_00295E90.func_0011ECD8(-1, 1);
-    D_00295E90.func_0011ED48(0);
+    D_00295E90.func_0011ED48(GM_BLEND_OPAQUE);
     gShapeRenderer.setColour(kItemTextColour);
     gShapeRenderer.drawLine(rect.X + 4.0f, rect.Y + rect.H - 4.0f, rect.X + rect.W * 0.5f, rect.Y + 4.0f);
     gShapeRenderer.drawLine(rect.X + rect.W * 0.5f, rect.Y + 4.0f, rect.X + rect.W - 4.0f, rect.Y + rect.H - 4.0f);
@@ -1803,7 +1803,7 @@ void cMenu::renderDownArrow(const tRect& rect)
 {
     drawBox(rect, kFocusItemBoxColour, 1);
     D_00295E90.func_0011ECD8(-1, 1);
-    D_00295E90.func_0011ED48(0);
+    D_00295E90.func_0011ED48(GM_BLEND_OPAQUE);
     gShapeRenderer.setColour(kItemTextColour);
     gShapeRenderer.drawLine(rect.X + 4.0f, rect.Y + 4.0f, rect.X + rect.W * 0.5f, rect.Y + rect.H - 4.0f);
     gShapeRenderer.drawLine(rect.X + rect.W * 0.5f, rect.Y + rect.H - 4.0f, rect.X + rect.W - 4.0f, rect.Y + 4.0f);
@@ -1907,14 +1907,14 @@ void cStringMenuItem::render(tRect rect)
     int width = TEXT_WIDTH(Text);
     getFont()->text(rect.X + (rect.W - width) - 10, rect.Y + 1, Text);
 
-    char saved = Text[Unknown1C];
-    Text[Unknown1C] = 0;
+    char saved = Text[Cursor];
+    Text[Cursor] = 0;
     int left = TEXT_WIDTH(Text);
-    Text[Unknown1C] = saved;
-    saved = Text[Unknown1C + 1];
-    Text[Unknown1C + 1] = 0;
+    Text[Cursor] = saved;
+    saved = Text[Cursor + 1];
+    Text[Cursor + 1] = 0;
     int right = left + 2 >? TEXT_WIDTH(Text);
-    Text[Unknown1C + 1] = saved;
+    Text[Cursor + 1] = saved;
     if (focused) {
         gShapeRenderer.drawLine(static_cast<float>(rect.X) + (rect.W - width + left) - 10.0f, rect.Y + 5.0f,
                                  static_cast<float>(rect.X) + (rect.W - width + right) - 10.0f, rect.Y + 5.0f);
@@ -1959,7 +1959,7 @@ void cColorMenuItem::render(tRect rect)
     font->text(valueX - font->textExtent(text, 0, 1.0f), rect.Y + 1, text);
 
     D_00295E90.func_0011ECD8(-1, 1);
-    D_00295E90.func_0011ED48(0);
+    D_00295E90.func_0011ED48(GM_BLEND_OPAQUE);
     tRect bar(barX, rect.Y + rect.H - 13, 0xB6, 11);
     tRGB from = *Color;
     tRGB to = *Color;
@@ -1994,7 +1994,7 @@ void cRGBTitleMenuItem::render(tRect rect)
     textRender(rect, Caption, 0, 0);
     gShapeRenderer.setColour(*Color);
     D_00295E90.func_0011ECD8(-1, 1);
-    D_00295E90.func_0011ED48(0);
+    D_00295E90.func_0011ED48(GM_BLEND_OPAQUE);
     gShapeRenderer.drawRect(tRect(rect.X + rect.W - 0x21, rect.Y + 4, 0x17, 0x17));
 }
 #endif

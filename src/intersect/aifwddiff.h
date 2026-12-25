@@ -12,7 +12,7 @@
 // A terrain patch (SSX 3 name), from Tricky's intersect/worldline.h: the x, y, z and w control rows multiplied by the
 // bicubic basis (SSX 3 names), at the same offsets in this game (cWorldLine::IntersectSubPatch).
 struct tPatchRecord {
-    /* 0x000 */ char Unknown00[0x50];
+    /* 0x000 */ char m_fMapScale[0x50];
     /* 0x050 */ t4Matrix m_fBm0;
     /* 0x090 */ t4Matrix m_fBm1;
     /* 0x0D0 */ t4Matrix m_fBm2;
@@ -41,7 +41,7 @@ struct tAIFwdDiff {
 // One slot of a cBxCache (the cache's bookkeeping; the data it describes is in the cache's buffer). Size 0x8.
 struct tBxCacheSlot {
     /* 0x0 */ int Hits; // the string tag of its allocation is "CacheHits"
-    /* 0x4 */ int Unknown4;
+    /* 0x4 */ int LastHits; // descriptive name
 };
 
 // A cache of fixed-size entries (the base of the AI's forward-difference cache). Size 0x14.

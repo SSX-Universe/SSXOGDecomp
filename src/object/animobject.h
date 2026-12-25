@@ -28,7 +28,7 @@ struct tAnimObjectData {
     /* 0x10 */ float ToTime; // below zero for the animation's own length
     /* 0x14 */ float Speed;
     /* 0x18 */ float SpeedRange;
-    /* 0x1C */ float Unknown1C; // seconds between two runs of the instance's script
+    /* 0x1C */ float ScriptInterval; // seconds between two runs of the instance's script
     /* 0x20 */ int RandomStart;
 };
 
@@ -139,8 +139,8 @@ public:
     /* 0x0C */ int AnimActive;
     /* 0x10 */ int AnimComplete;
     /* 0x14 */ int Delay; // ticks
-    /* 0x18 */ int Unknown18; // ticks between two runs of the instance's script, below zero for no limit
-    /* 0x1C */ int Unknown1C; // ticks left of them
+    /* 0x18 */ int ScriptInterval; // ticks between two runs of the instance's script, below zero for no limit
+    /* 0x1C */ int ScriptDelay; // ticks left of them
     /* 0x20 */ float AnimSpeed;
     /* 0x24 */ float CurrTime;
     /* 0x28 */ float FromTime;
@@ -154,7 +154,7 @@ struct tAnimObjectBounds {
     /* 0x20 */ t4Vector Min;
     /* 0x30 */ t4Vector Max;
     /* 0x40 */ cBroadPhaseBox Box;
-    /* 0xC8 */ t3Vector UnknownC8;
+    /* 0xC8 */ t3Vector Rotation;
 };
 
 class cAnimObjectNode : public cAnimObjectNodeState, public cControllerNode {
@@ -172,8 +172,8 @@ public:
     // line (func_00199030); this game has no copy.
     void tickScriptDelay()
     {
-        if (Unknown18 >= 0 && Unknown1C > 0) {
-            Unknown1C--;
+        if (ScriptInterval >= 0 && ScriptDelay > 0) {
+            ScriptDelay--;
         }
     }
     virtual void loseFocus();

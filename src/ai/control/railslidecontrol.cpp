@@ -41,13 +41,13 @@ void cRailSlideControl::gainFocus(int previous)
     Unknown1F0.RateSlide(0.0f, 3.3333333f);
     Unknown46C0.func_0015F050();
     if (Unknown420 == 2 && Unknown464->Unknown40) {
-        if (Unknown1DC == 2) {
-            Unknown1DC = 1;
-        } else if (Unknown1DC == 1) {
-            Unknown1DC = 2;
+        if (Unknown1DC == kRSM_Fakie) {
+            Unknown1DC = kRSM_Riding;
+        } else if (Unknown1DC == kRSM_Riding) {
+            Unknown1DC = kRSM_Fakie;
         }
     }
-    if (Unknown1DC == 4) {
+    if (Unknown1DC == kRSM_BS) {
         if (Unknown420 == 2 && Unknown464->Unknown40) {
             if (!Unknown1B4) {
                 func_00107FC8();
@@ -70,7 +70,7 @@ void cRailSlideControl::gainFocus(int previous)
             Unknown46C0.setHeadingOffset(1.5707964f);
         }
         Unknown46C0.func_001514E0(0x257, 0, 5);
-    } else if (Unknown1DC == 3) {
+    } else if (Unknown1DC == kRSM_FS) {
         if (Unknown420 == 2 && Unknown464->Unknown40) {
             if (!Unknown1B4) {
                 func_00107FC8();
@@ -93,7 +93,7 @@ void cRailSlideControl::gainFocus(int previous)
             Unknown46C0.setHeadingOffset(-1.5707964f);
         }
         Unknown46C0.func_001514E0(0x256, 0, 5);
-    } else if (Unknown1DC == 2) {
+    } else if (Unknown1DC == kRSM_Fakie) {
         if (Unknown420 == 2) {
             if (Unknown464->Unknown40) {
                 if (Unknown1B4) {
@@ -138,41 +138,41 @@ INCLUDE_ASM("ai/control/railslidecontrol", gainFocus__17cRailSlideControli);
 #ifdef SKIP_ASM
 void cRailSlideControl::gainFocus(int previous)
 {
-    cRailSlideControlState::Unknown08 = 0;
-    Unknown0C = 0;
+    cRailSlideControlState::RailTurn = 0;
+    TurnedAngle = 0;
     float heading = reinterpret_cast<cUnknown151980*>(Unknown6CF4)->Unknown18;
     getScoring()->evSpin(0);
-    Unknown10 = 0;
-    Unknown1FC.clear();
-    if (Unknown1DC == 3) {
-        rotateOrientation(Unknown1A0, -1.5707964f);
-        if (Unknown1B4) {
-            if (Unknown420 == 2) {
+    IsJumpHeld = 0;
+    Brake.clear();
+    if (RailslideMode == 3) {
+        rotateOrientation(Up, -1.5707964f);
+        if (IsRidingFakie) {
+            if (BoardKind == 2) {
                 reinterpret_cast<cUnknown151980*>(Unknown6CF4)->setHeadingOffset(heading + 1.5707964f);
             } else {
                 cUnknown151980* player = reinterpret_cast<cUnknown151980*>(Unknown6CF4);
-                Unknown1B4 = 0;
+                IsRidingFakie = 0;
                 player->Unknown0C = 0;
                 player->setHeadingOffset(heading - 1.5707964f);
             }
-            Unknown1DC = 4;
+            RailslideMode = 4;
             func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x97, 0, 5);
         } else {
             reinterpret_cast<cUnknown151980*>(Unknown6CF4)->setHeadingOffset(heading - 1.5707964f);
             func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x96, 0, 5);
         }
-    } else if (Unknown1DC == 4) {
-        rotateOrientation(Unknown1A0, 1.5707964f);
-        if (Unknown1B4) {
-            if (Unknown420 == 2) {
+    } else if (RailslideMode == 4) {
+        rotateOrientation(Up, 1.5707964f);
+        if (IsRidingFakie) {
+            if (BoardKind == 2) {
                 reinterpret_cast<cUnknown151980*>(Unknown6CF4)->setHeadingOffset(heading - 1.5707964f);
             } else {
                 cUnknown151980* player = reinterpret_cast<cUnknown151980*>(Unknown6CF4);
-                Unknown1B4 = 0;
+                IsRidingFakie = 0;
                 player->Unknown0C = 0;
                 player->setHeadingOffset(heading + 1.5707964f);
             }
-            Unknown1DC = 3;
+            RailslideMode = 3;
             func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x96, 0, 5);
         } else {
             reinterpret_cast<cUnknown151980*>(Unknown6CF4)->setHeadingOffset(heading + 1.5707964f);
@@ -191,26 +191,26 @@ void cRailSlideControl::update(const tControlCmd& cmd)
     const tRailCmdView& stick = reinterpret_cast<const tRailCmdView&>(cmd);
     setupBoostWarp(stick.bit(5), false);
     float turn = stick.getTurn();
-    if (Unknown10) {
-        Unknown10 = stick.Unknown1 || stick.Unknown2;
+    if (IsJumpHeld) {
+        IsJumpHeld = stick.Unknown1 || stick.Unknown2;
     } else if (stick.Unknown1) {
-        Unknown10 = 1;
+        IsJumpHeld = 1;
     }
-    if (cRailSlideControlState::Unknown08 == 0) {
+    if (cRailSlideControlState::RailTurn == 0) {
         if (stick.Unknown4 || stick.getUnknown18() != 0.0f) {
             float value = stick.getUnknown18();
             if (value != 0.0f) {
                 turn = value;
             }
             moveCrouch(0.0f);
-            if (Unknown208.X == 0.0f && turn != 0.0f) {
+            if (Crouch.X == 0.0f && turn != 0.0f) {
                 func_0013E220(this, 0.0f < turn);
             }
         } else {
             setupRailBalance(turn);
             moveCrouch(stick.getUnknown12());
-            if (Unknown10 || stick.Unknown3) {
-                Unknown5AE0->setUnknown08(stick.bit(3));
+            if (IsJumpHeld || stick.Unknown3) {
+                Handler->setUnknown08(stick.bit(3));
                 setControlState(0xE);
             }
         }
@@ -247,35 +247,35 @@ INCLUDE_ASM("ai/control/railslidecontrol", func_0013E120__17cRailSlideControl);
 
 void cRailSlideControl::func_0013E120()
 {
-    switch (cRailSlideControlState::Unknown08) {
+    switch (cRailSlideControlState::RailTurn) {
     case 3:
-        Unknown1DC = 1;
+        RailslideMode = 1;
         func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x94, 0, 5);
         break;
     case 4:
-        if (Unknown420 == 2) {
-            Unknown1B4 ^= 1;
+        if (BoardKind == 2) {
+            IsRidingFakie ^= 1;
         } else {
             cUnknown151980* player = reinterpret_cast<cUnknown151980*>(Unknown6CF4);
             ASSERT(player);
-            Unknown1B4 = 1;
+            IsRidingFakie = 1;
             player->Unknown0C = 1;
         }
-        Unknown1DC = 2;
+        RailslideMode = 2;
         func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x95, 0, 5);
         break;
     case 2:
-        Unknown1DC = 3;
+        RailslideMode = 3;
         func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x96, 0, 5);
         break;
     case 1:
-        Unknown1DC = 4;
+        RailslideMode = 4;
         func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x97, 0, 5);
         break;
     case 0:
         break;
     }
-    cRailSlideControlState::Unknown08 = 0;
+    cRailSlideControlState::RailTurn = 0;
 }
 #endif
 
@@ -287,62 +287,62 @@ void func_0013E220(cRailSlideControl* control, bool side)
 {
     cUnknown151980* player = reinterpret_cast<cUnknown151980*>(control->Unknown6CF4);
     float heading = player->Unknown18;
-    if (control->Unknown420 == 2) {
-        int foot = reinterpret_cast<tRiderEntryView*>(control->Unknown464)->Unknown28;
+    if (control->BoardKind == 2) {
+        int foot = reinterpret_cast<tRiderEntryView*>(control->Entry)->Unknown28;
         if (foot) {
             side = !side;
         }
-        if (control->Unknown1B4 != foot) {
-            control->Unknown1B4 ^= 1;
+        if (control->IsRidingFakie != foot) {
+            control->IsRidingFakie ^= 1;
         }
-    } else if (control->Unknown1B4) {
+    } else if (control->IsRidingFakie) {
         player->Unknown0C = 0;
-        control->Unknown1B4 = 0;
+        control->IsRidingFakie = 0;
     }
     if (side) {
         reinterpret_cast<cUnknown151980*>(control->Unknown6CF4)->setHeadingOffset(heading - 1.5707964f);
-        control->Unknown0C -= 0x5A;
-        control->getScoring()->evSpin(control->Unknown0C);
-        switch (control->Unknown1DC) {
+        control->TurnedAngle -= 0x5A;
+        control->getScoring()->evSpin(control->TurnedAngle);
+        switch (control->RailslideMode) {
         case 0:
         case 1:
             func_0014CD18(reinterpret_cast<int>(control->Unknown6CF4), 0x98, 0, 5);
-            control->cRailSlideControlState::Unknown08 = 2;
+            control->cRailSlideControlState::RailTurn = 2;
             break;
         case 2:
             func_0014CD18(reinterpret_cast<int>(control->Unknown6CF4), 0x9B, 0, 5);
-            control->cRailSlideControlState::Unknown08 = 1;
+            control->cRailSlideControlState::RailTurn = 1;
             break;
         case 3:
             func_0014CD18(reinterpret_cast<int>(control->Unknown6CF4), 0x9D, 0, 5);
-            control->cRailSlideControlState::Unknown08 = 4;
+            control->cRailSlideControlState::RailTurn = 4;
             break;
         case 4:
             func_0014CD18(reinterpret_cast<int>(control->Unknown6CF4), 0x9E, 0, 5);
-            control->cRailSlideControlState::Unknown08 = 3;
+            control->cRailSlideControlState::RailTurn = 3;
             break;
         }
     } else {
         reinterpret_cast<cUnknown151980*>(control->Unknown6CF4)->setHeadingOffset(heading + 1.5707964f);
-        control->Unknown0C += 0x5A;
-        control->getScoring()->evSpin(control->Unknown0C);
-        switch (control->Unknown1DC) {
+        control->TurnedAngle += 0x5A;
+        control->getScoring()->evSpin(control->TurnedAngle);
+        switch (control->RailslideMode) {
         case 0:
         case 1:
             func_0014CD18(reinterpret_cast<int>(control->Unknown6CF4), 0x9A, 0, 5);
-            control->cRailSlideControlState::Unknown08 = 1;
+            control->cRailSlideControlState::RailTurn = 1;
             break;
         case 2:
             func_0014CD18(reinterpret_cast<int>(control->Unknown6CF4), 0x99, 0, 5);
-            control->cRailSlideControlState::Unknown08 = 2;
+            control->cRailSlideControlState::RailTurn = 2;
             break;
         case 3:
             func_0014CD18(reinterpret_cast<int>(control->Unknown6CF4), 0x9C, 0, 5);
-            control->cRailSlideControlState::Unknown08 = 3;
+            control->cRailSlideControlState::RailTurn = 3;
             break;
         case 4:
             func_0014CD18(reinterpret_cast<int>(control->Unknown6CF4), 0x9F, 0, 5);
-            control->cRailSlideControlState::Unknown08 = 4;
+            control->cRailSlideControlState::RailTurn = 4;
             break;
         }
     }

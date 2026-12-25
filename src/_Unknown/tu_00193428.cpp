@@ -16,20 +16,20 @@ INCLUDE_ASM("_Unknown/tu_00193428", init__7cReplay);
 // Gets the replay ready for its first use (SSX 3's init).
 void cReplay::init()
 {
-    Unknown30 = 600;
-    Unknown3960 = 0xFFFFFFFF;
-    Unknown00 = 0;
-    Unknown04 = 0;
-    Unknown08 = 0;
-    Unknown1C = 0;
-    Unknown395C = 0;
-    Unknown3964 = 0;
+    SaveFrameTicks = 600;
+    RecordingStartTick = 0xFFFFFFFF;
+    FirstFrame = 0;
+    FreeFrames = 0;
+    LastFrame = 0;
+    Player = 0;
+    RecordingHighlight = 0;
+    FreeHighlights = 0;
     for (int i = 0; i < 4; i++) {
         Caches[i] = 0;
-        Unknown392C[i] = 0;
-        Unknown394C[i] = 0;
+        HighlightRecorders[i] = 0;
+        NumHighlights[i] = 0;
         for (int j = 0; j < 16; j++) {
-            Unknown3E68[i][j] = 0;
+            Highlights[i][j] = 0;
         }
     }
     reset();
@@ -40,7 +40,7 @@ INCLUDE_ASM("_Unknown/tu_00193428", func_001934D0);
 #ifdef SKIP_ASM
 extern "C" void func_001934D0(cReplay* replay, int count)
 {
-    replay->Unknown30 = count * 200;
+    replay->SaveFrameTicks = count * 200;
 }
 #endif
 
@@ -50,24 +50,24 @@ INCLUDE_ASM("_Unknown/tu_00193428", reset__7cReplay);
 // Clears the recording and gets ready for a new race (SSX 3's reset).
 void cReplay::reset()
 {
-    State = 10;
-    Unknown3960 = 0xFFFFFFFF;
-    Unknown20 = 0;
+    State = kPreRace;
+    RecordingStartTick = 0xFFFFFFFF;
+    Cmd = kReplayCmd_None;
     AutoReplay = 0;
     Loaded = 0;
     ReplayError = false;
     ShowError = 0;
-    Unknown24 = 0;
-    Unknown28 = 0;
-    Unknown2C = 0;
-    Unknown40 = 0;
+    RecordTick = 0;
+    EndRecordTick = 0;
+    PlaybackTick = 0;
+    NextFrame = 0;
     Unknown3C = 0;
-    Unknown14 = 0;
-    Unknown3928 = 0;
-    Unknown08 = 0;
-    Unknown0C = 0;
-    Unknown10 = 0;
-    Unknown395C = 0;
+    SaveFrame = 0;
+    Playlist = 0;
+    LastFrame = 0;
+    PlaybackFrame = 0;
+    NextToFree = 0;
+    RecordingHighlight = 0;
     EndReplay = 0;
     WriteBlock = 0;
     WriteData = 0;
@@ -89,42 +89,42 @@ void cReplay::reset()
         if (Caches[i]) {
             func_00196A58(Caches[i]);
         }
-        if (Unknown392C[i]) {
-            Unknown392C[i]->func_001981F8();
+        if (HighlightRecorders[i]) {
+            HighlightRecorders[i]->func_001981F8();
         }
-        for (int j = 0; j < Unknown394C[i]; j++) {
-            cHighlight* slot = Unknown3E68[i][j];
+        for (int j = 0; j < NumHighlights[i]; j++) {
+            cHighlight* slot = Highlights[i][j];
             slot->func_001987D0();
             slot->Unknown10 = -1;
             slot->Unknown04 = 0;
-            slot->Unknown0C = 0;
-            Unknown3E68[i][j] = 0;
+            slot->NextFree = 0;
+            Highlights[i][j] = 0;
             slot->Unknown08 = 0.0f;
-            slot->Unknown00 = 0;
+            slot->Frame = 0;
         }
-        Unknown394C[i] = 0;
+        NumHighlights[i] = 0;
     }
-    for (cReplayFrame* frame = Unknown00; frame; frame = frame->Next) {
+    for (cReplayFrame* frame = FirstFrame; frame; frame = frame->Next) {
         frame->clearFrame();
         frame->func_00197F88();
     }
-    Unknown00 = 0;
-    Unknown04 = 0;
-    cReplayFrame* free = Unknown3F68;
+    FirstFrame = 0;
+    FreeFrames = 0;
+    cReplayFrame* free = Frames;
     for (int n = 0; n < 128; n++, free++) {
         free->Prev = 0;
-        free->Next = Unknown04;
-        Unknown04 = free;
+        free->Next = FreeFrames;
+        FreeFrames = free;
     }
     for (int player = 0; player < 4; player++) {
-        Unknown50[player].reset();
-        Unknown50[player].seek(0);
+        CameraTracks[player].reset();
+        CameraTracks[player].seek(0);
     }
-    Unknown3964 = Unknown3968;
-    Unknown3968[0].Unknown0C = 0;
+    FreeHighlights = HighlightPool;
+    HighlightPool[0].NextFree = 0;
     for (int k = 1; k < 16; k++) {
-        Unknown3968[k].Unknown0C = Unknown3964;
-        Unknown3964 = &Unknown3968[k];
+        HighlightPool[k].NextFree = FreeHighlights;
+        FreeHighlights = &HighlightPool[k];
     }
 }
 #endif
@@ -135,13 +135,13 @@ INCLUDE_ASM("_Unknown/tu_00193428", allocReplayFrame__7cReplay);
 // allocReplayFrame).
 cReplayFrame* cReplay::allocReplayFrame()
 {
-    if (!Unknown04) {
+    if (!FreeFrames) {
         freeOneReplayFrame();
     }
-    ASSERT(Unknown04 != 0);
-    cReplayFrame* frame = Unknown04;
-    Unknown04 = frame->Next;
-    frame->Unknown30 = 0;
+    ASSERT(FreeFrames != 0);
+    cReplayFrame* frame = FreeFrames;
+    FreeFrames = frame->Next;
+    frame->HoldCount = 0;
     frame->Next = 0;
     frame->Prev = 0;
     return frame;
@@ -154,14 +154,14 @@ INCLUDE_ASM("_Unknown/tu_00193428", func_001937D8__7cReplayP12cReplayFrame);
 cReplayFrame* cReplay::func_001937D8(cReplayFrame* frame)
 {
     if (!frame) {
-        frame = Unknown00;
+        frame = FirstFrame;
     }
     frame = frame->Next;
     while (true) {
         if (!frame) {
             return 0;
         }
-        if (!frame->Unknown30) {
+        if (!frame->HoldCount) {
             break;
         }
         frame = frame->Next;
@@ -170,10 +170,10 @@ cReplayFrame* cReplay::func_001937D8(cReplayFrame* frame)
     if (!next) {
         return 0;
     }
-    if (next->Unknown30) {
+    if (next->HoldCount) {
         do {
             next = next->Next;
-        } while (next && next->Unknown30);
+        } while (next && next->HoldCount);
         if (!next) {
             frame = 0;
         }
@@ -188,13 +188,13 @@ INCLUDE_ASM("_Unknown/tu_00193428", freeOneReplayFrame__7cReplay);
 // Frees the next frame that is not in use, going back to the start once (SSX 3's freeOneReplayFrame).
 void cReplay::freeOneReplayFrame()
 {
-    cReplayFrame* frame = func_001937D8(Unknown10);
+    cReplayFrame* frame = func_001937D8(NextToFree);
     if (!frame) {
-        frame = func_001937D8(Unknown00->Next);
+        frame = func_001937D8(FirstFrame->Next);
     }
-    Unknown10 = frame->Next;
+    NextToFree = frame->Next;
     cReplayFrame* next = frame->Next;
-    while (next->Unknown30) {
+    while (next->HoldCount) {
         next = next->Next;
     }
     freeReplayFrame(frame);
@@ -206,8 +206,8 @@ INCLUDE_ASM("_Unknown/tu_00193428", freeReplayFrame__7cReplayP12cReplayFrame);
 // Clears the frame and moves it to the free list (SSX 3's freeReplayFrame).
 void cReplay::freeReplayFrame(cReplayFrame* frame)
 {
-    if (Unknown08 == frame) {
-        Unknown08 = frame->Prev;
+    if (LastFrame == frame) {
+        LastFrame = frame->Prev;
     }
     frame->clearFrame();
     frame->func_00197F88();
@@ -217,8 +217,8 @@ void cReplay::freeReplayFrame(cReplayFrame* frame)
     if (frame->Next) {
         frame->Next->Prev = frame->Prev;
     }
-    frame->Next = Unknown04;
+    frame->Next = FreeFrames;
     frame->Prev = 0;
-    Unknown04 = frame;
+    FreeFrames = frame;
 }
 #endif

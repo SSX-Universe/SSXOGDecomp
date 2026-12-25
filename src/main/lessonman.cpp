@@ -95,7 +95,7 @@ struct tLessonModelView {
 
 static inline int characterOf(cBoarder* rider)
 {
-    return reinterpret_cast<tLessonRosterView*>(rider->Unknown464)->Character;
+    return reinterpret_cast<tLessonRosterView*>(rider->Entry)->Character;
 }
 
 static inline cUnknown151980* playerOf(cBoarder* rider)
@@ -105,7 +105,7 @@ static inline cUnknown151980* playerOf(cBoarder* rider)
 
 static inline tLessonPlayerView* humanPlayer()
 {
-    return reinterpret_cast<tLessonPlayerView*>(D_002852F8.getGame()->Unknown14->Unknown8C[0]);
+    return reinterpret_cast<tLessonPlayerView*>(D_002852F8.getGame()->AI->Players[0]);
 }
 
 // The second rider of the race being set up: the one who shows the tricks (descriptive account).
@@ -139,7 +139,7 @@ static inline void popMatrix(cUnknown295E90& graphics)
 
 static inline cBackdropOverlay* backdrop()
 {
-    return static_cast<cBackdropOverlay*>(D_002852F8.getGame()->Unknown30->func_001A3750());
+    return static_cast<cBackdropOverlay*>(D_002852F8.getGame()->OverlayMan->func_001A3750());
 }
 
 extern "C" {
@@ -569,7 +569,7 @@ INCLUDE_ASM("main/lessonman", update__10cLessonMan);
 #ifdef SKIP_ASM
 void cLessonMan::update()
 {
-    if (D_002852F8.getGame()->Unknown30->getPauseMenuOverlay()->Flags) {
+    if (D_002852F8.getGame()->OverlayMan->getPauseMenuOverlay()->Flags) {
         return;
     }
     if (gMenuSystem.isActive()) {
@@ -596,7 +596,7 @@ INCLUDE_ASM("main/lessonman", func_0012FF48__10cLessonMani);
 void cLessonMan::func_0012FF48(int state)
 {
     if (state == 7) {
-        D_002852F8.getGame()->Unknown30->func_001A32C8(0xA, -1);
+        D_002852F8.getGame()->OverlayMan->func_001A32C8(0xA, -1);
     }
     NextState = state;
 }
@@ -676,8 +676,8 @@ void cLessonMan::render()
         vector.Vector.Z = offset.Vector.Z;
         vector.Vector.W = 1.0f;
         matrix.translate(vector);
-        Rider->Unknown79C.func_001EF098(reinterpret_cast<int>(&matrix));
-        Rider->Unknown79C.func_001EF0B0(2);
+        Rider->Model.func_001EF098(reinterpret_cast<int>(&matrix));
+        Rider->Model.func_001EF0B0(2);
         func_00131838(graphics);
         int layer = draw->Unknown14;
         graphics->func_0011ED48(0);
@@ -692,8 +692,8 @@ void cLessonMan::render()
         t4Vector colour2(0.0f, 0.0f, 0.0f, 0.0f);
         setLightMats(&lights, &ambient, &direction0, &colour0, &direction1, &colour1, &direction2, &colour2);
         draw->LightMats = *reinterpret_cast<const tDrawLightMats*>(&lights);
-        Rider->Unknown79C.func_001EED60(0);
-        Rider->Unknown79C.func_001EEE30();
+        Rider->Model.func_001EED60(0);
+        Rider->Model.func_001EEE30();
         graphics->func_0011ED18(layer);
         popMatrix(*graphics);
         func_00131848(graphics);
@@ -707,7 +707,7 @@ INCLUDE_ASM("main/lessonman", func_001304E8__10cLessonManP14cScreenOverlay);
 #ifdef SKIP_ASM
 void cLessonMan::func_001304E8(cScreenOverlay* overlay)
 {
-    if (D_002852F8.getGame()->Unknown30->getPauseMenuOverlay()->Flags) {
+    if (D_002852F8.getGame()->OverlayMan->getPauseMenuOverlay()->Flags) {
         return;
     }
     if (gMenuSystem.isActive()) {
@@ -748,7 +748,7 @@ INCLUDE_ASM("main/lessonman", func_00130688__FP10cLessonManP14cScreenOverlay);
 #ifdef SKIP_ASM
 void func_00130688(cLessonMan* man, cScreenOverlay* overlay)
 {
-    if (D_002852F8.getGame()->Unknown30->getPauseMenuOverlay()->Flags) {
+    if (D_002852F8.getGame()->OverlayMan->getPauseMenuOverlay()->Flags) {
         return;
     }
     if (gMenuSystem.isActive()) {
@@ -821,7 +821,7 @@ void func_00130870(cLessonMan* man, cScreenOverlay* overlay)
     box.Unknown1420 = 1;
     box.Unknown1424 = 0;
     box.func_0019AF40(130.0f, 200.0f, 360.0f, 150.0f);
-    box.func_0019AF58(func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x6B));
+    box.func_0019AF58(func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x6B));
     box.func_0019B0E0();
     box.func_0019AA58();
     func_00130AB0(man);
@@ -842,7 +842,7 @@ void func_00130990(cLessonMan* man, cScreenOverlay* overlay)
     box.Unknown1420 = 1;
     box.Unknown1424 = 0;
     box.func_0019AF40(130.0f, 200.0f, 360.0f, 150.0f);
-    box.func_0019AF58(func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x6C));
+    box.func_0019AF58(func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x6C));
     box.func_0019B0E0();
     box.func_0019AA58();
     func_00130AB0(man);
@@ -890,8 +890,8 @@ int cLessonMan::func_00130C18()
         return 0;
     }
     cPadDevice* pad = humanPlayer()->Input->Pad;
-    int pressed = pad->Unknown0C & ~pad->Unknown08;
-    pad->Unknown08 |= pad->Unknown0C & pressed;
+    int pressed = pad->Buttons & ~pad->LastButtons;
+    pad->LastButtons |= pad->Buttons & pressed;
     if (pressed & 1) {
         if (Selected > 0) {
             backdrop()->func_001A9498();
@@ -914,9 +914,9 @@ void cLessonMan::func_00130D50()
     gBucketMan.purgeBucket(3);
     gBucketMan.purgeBucket(0xD);
     gBucketMan.purgeBucket(4);
-    resetWorld(D_002852F8.getGame()->Unknown0C);
+    resetWorld(D_002852F8.getGame()->AIWorld);
     D_002852F8.getGame()->LessonMan->resetPlayer();
-    restartView(D_002852F8.getGame()->Views[0].Unknown10);
+    restartView(D_002852F8.getGame()->Views[0].Camera);
 }
 #endif
 
@@ -988,7 +988,7 @@ INCLUDE_ASM("main/lessonman", OnGainState__19cLessonIntroHandlerR10cLessonMan);
 #ifdef SKIP_ASM
 void cLessonIntroHandler::OnGainState(cLessonMan& man)
 {
-    cBxCamera* camera = D_002852F8.getGame()->Views[0].Unknown10;
+    cBxCamera* camera = D_002852F8.getGame()->Views[0].Camera;
     camera->func_0015DA00(D_002AA108);
     man.func_0012FE30();
     int clip;
@@ -1011,7 +1011,7 @@ void cLessonIntroHandler::OnGainState(cLessonMan& man)
     if (characterOf(man.Rider) != 1) {
         man.Unknown3C = 1;
     }
-    D_002852F8.getGame()->Unknown30->showOverlay(0xA, -1);
+    D_002852F8.getGame()->OverlayMan->showOverlay(0xA, -1);
 }
 #endif
 
@@ -1041,7 +1041,7 @@ INCLUDE_ASM("main/lessonman", OnUpdate__19cLessonStartHandlerR10cLessonMan);
 #ifdef SKIP_ASM
 void cLessonStartHandler::OnUpdate(cLessonMan& man)
 {
-    if (!isScriptPlaying(D_002852F8.getGame()->Views[0].Unknown10)) {
+    if (!isScriptPlaying(D_002852F8.getGame()->Views[0].Camera)) {
         man.func_0012FF48(4);
     }
 }
@@ -1072,9 +1072,9 @@ INCLUDE_ASM("main/lessonman", OnGainState__22cLessonPracticeHandlerR10cLessonMan
 #ifdef SKIP_ASM
 void cLessonPracticeHandler::OnGainState(cLessonMan& man)
 {
-    D_002852F8.getGame()->Unknown30->func_001A32C8(0xA, -1);
-    D_002852F8.getGame()->Unknown30->showOverlay(0xE, -1);
-    D_002852F8.getGame()->Unknown14->setAIState(AIS_Countdown);
+    D_002852F8.getGame()->OverlayMan->func_001A32C8(0xA, -1);
+    D_002852F8.getGame()->OverlayMan->showOverlay(0xE, -1);
+    D_002852F8.getGame()->AI->setAIState(AIS_Countdown);
 }
 #endif
 
@@ -1133,13 +1133,13 @@ INCLUDE_ASM("main/lessonman", OnGainState__17cLessonEndHandlerR10cLessonMan);
 #ifdef SKIP_ASM
 void cLessonEndHandler::OnGainState(cLessonMan& man)
 {
-    D_002852F8.getGame()->Unknown30->showOverlay(0xA, -1);
-    D_002852F8.getGame()->Unknown30->func_001A32C8(0xE, -1);
-    cBxCamera* camera = D_002852F8.getGame()->Views[0].Unknown10;
+    D_002852F8.getGame()->OverlayMan->showOverlay(0xA, -1);
+    D_002852F8.getGame()->OverlayMan->func_001A32C8(0xE, -1);
+    cBxCamera* camera = D_002852F8.getGame()->Views[0].Camera;
     camera->func_0015DA00(D_002C4138);
-    D_002852F8.getGame()->Unknown14->endLesson();
+    D_002852F8.getGame()->AI->endLesson();
     tLessonPlayerView* player = humanPlayer();
-    player->Input->Pad->Unknown28 = 0;
+    player->Input->Pad->Key = 0;
     player->Rider->func_0010A1B8();
     man.func_00130E70();
 }
@@ -1153,7 +1153,7 @@ void cLessonEndHandler::OnUpdate(cLessonMan& man)
         if (man.Selected == 1) {
             backdrop()->playConfirmSound();
             man.func_00130D50();
-            D_002852F8.getGame()->Unknown14->setAIState(AIS_RestartLesson);
+            D_002852F8.getGame()->AI->setAIState(AIS_RestartLesson);
         } else if (man.Selected == 0) {
             D_0027BC08[0] = 0x10;
             backdrop()->playConfirmSound();
@@ -1174,9 +1174,9 @@ INCLUDE_ASM("main/lessonman", OnUpdate__18cLessonExitHandlerR10cLessonMan);
 #ifdef SKIP_ASM
 void cLessonExitHandler::OnUpdate(cLessonMan& man)
 {
-    D_002852F8.getGame()->Unknown44 = true;
-    D_002852F8.getGame()->Unknown30->func_001A32C8(0xA, -1);
-    D_002852F8.getGame()->Unknown30->func_001A32C8(0xE, -1);
+    D_002852F8.getGame()->IsLeaving = true;
+    D_002852F8.getGame()->OverlayMan->func_001A32C8(0xA, -1);
+    D_002852F8.getGame()->OverlayMan->func_001A32C8(0xE, -1);
 }
 #endif
 
@@ -1193,7 +1193,7 @@ INCLUDE_ASM("main/lessonman", OnGainState__18cLoadLessonHandlerR3cAI);
 void cLoadLessonHandler::OnGainState(cAI& ai)
 {
     D_002795B8.func_00146EC8();
-    ai.Unknown4F8 = 1;
+    ai.IsLoading = 1;
 }
 #endif
 
@@ -1202,7 +1202,7 @@ INCLUDE_ASM("main/lessonman", OnUpdate__18cLoadLessonHandlerR3cAI);
 void cLoadLessonHandler::OnUpdate(cAI& ai)
 {
     ai.func_001014F0(0);
-    if (ai.Unknown4F8 == 0) {
+    if (ai.IsLoading == 0) {
         D_002852F8.getGame()->LessonMan->resetPlayer();
         D_002852F8.getGame()->LessonMan->func_0012FF48(2);
         ai.forceAIState(AIS_PreLesson);
@@ -1228,7 +1228,7 @@ INCLUDE_ASM("main/lessonman", OnGainState__17cEndLessonHandlerR3cAI);
 #ifdef SKIP_ASM
 void cEndLessonHandler::OnGainState(cAI& ai)
 {
-    humanPlayer()->Input->Pad->Unknown28 = 0;
+    humanPlayer()->Input->Pad->Key = 0;
 }
 #endif
 
@@ -1236,7 +1236,7 @@ INCLUDE_ASM("main/lessonman", OnUpdate__17cEndLessonHandlerR3cAI);
 #ifdef SKIP_ASM
 void cEndLessonHandler::OnUpdate(cAI& ai)
 {
-    ai.Unknown08 += 1.0f / 60.0f;
+    ai.EventTimer += 1.0f / 60.0f;
 }
 #endif
 

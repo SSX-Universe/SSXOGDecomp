@@ -44,14 +44,14 @@ INCLUDE_ASM("_Unknown/tu_00104978", func_00104978);
 // Wakes the objects near the current view's camera: each that is in range gets a node, once.
 extern "C" void func_00104978(cBoarder* rider)
 {
-    if (rider->Unknown460 != 0) {
+    if (rider->AIIndex != 0) {
         return;
     }
     cGame* game = D_002852F8.getGame();
     tCullWorld* world = D_0029A7B0[0];
     t3Vector position;
     position = game->parseButtons()->View.Position;
-    tCullList* list = func_00165780(world, rider->Unknown450);
+    tCullList* list = func_00165780(world, rider->StartPos);
     if (list && list->Count) {
         for (int i = 0; i < list->Count; i++) {
             tCullObject* object = &world->Objects[list->Ids[i]];
@@ -75,7 +75,7 @@ extern "C" void func_00104978(cBoarder* rider)
             }
         }
     }
-    rider->Unknown450 = position;
+    rider->StartPos = position;
 }
 #endif
 

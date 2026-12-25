@@ -4,6 +4,13 @@
 #ifndef RENDER_DMAUTIL_H
 #define RENDER_DMAUTIL_H
 
+// SSX Tricky's names; only the values this game's code was seen to share.
+enum eDmaFlags {
+    DMA_SEND_TAGS = 1,
+    DMA_WAIT_END = 2,
+    DMA_WAIT_IDLE = 4,
+};
+
 // DMA transfer helpers (SSX 3's render/dmautil; the names are that decomp's descriptive ones). The flags: 1 enables
 // tag transfer (chains only), 2 waits for the transfer to end, 4 waits for the channel to be idle first. An address
 // above 0x6FFFFFFF (the scratchpad) is converted to its DMA form.
