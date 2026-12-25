@@ -83,3 +83,8 @@ extern "C" int func_0023B328(int size)
     return free;
 }
 #endif
+
+#ifdef SKIP_ASM
+// The unit's small variables.
+int D_002C5A24 = 0x2000;
+#endif

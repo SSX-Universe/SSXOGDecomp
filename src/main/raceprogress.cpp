@@ -745,3 +745,9 @@ tNews gNews[50] = { 0 };
 
 tUnknownKey D_0027EC00[4][6] = { 0 };
 #endif
+
+#ifdef SKIP_ASM
+// The unit's small variables.
+int D_002C4690 = 0;
+int D_002C4694 = 0;
+#endif

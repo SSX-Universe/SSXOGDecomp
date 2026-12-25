@@ -837,3 +837,8 @@ int multiple[8] = { 1, 4, 0x10, 0x40, 0x100, 0x400, 0x1000, 0x4000 };
 
 ChoiceState gChosenKey = { 0 };
 #endif
+
+#ifdef SKIP_ASM
+// The unit's small variables.
+int D_002C5B38 = 1;
+#endif

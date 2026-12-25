@@ -178,7 +178,7 @@ float cGroundMotion::getDigForce(const tSurfData* surface, float speed, float sl
 }
 #endif
 
-extern unsigned int D_0031D300; // the spheres to test on the ground
+extern unsigned int D_002C4370; // the spheres to test on the ground
 
 #ifdef SKIP_ASM
 #endif
@@ -293,7 +293,7 @@ void cGroundMotion::resolve()
         }
         rotateOrientation(GroundNormal, angle * rate);
     }
-    SphereTree.setSphMask(D_0031D300);
+    SphereTree.setSphMask(D_002C4370);
     int hit = checkTerrainCollision();
     SphereTree.setSphMask(0xFFFFFFFF);
     bool onGround = updateGround();
@@ -400,4 +400,9 @@ INCLUDE_ASM("ai/motion/groundmotion", resolve__13cStaticMotion);
 void cStaticMotion::resolve()
 {
 }
+#endif
+
+#ifdef SKIP_ASM
+// The unit's small variables.
+unsigned int D_002C4370 = 3;        // the spheres to test on the ground
 #endif

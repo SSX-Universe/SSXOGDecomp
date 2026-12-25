@@ -148,3 +148,14 @@ extern "C" void func_00242EF8(void)
     D_002C5B34 = 0;
 }
 #endif
+
+#ifdef SKIP_ASM
+// The unit's small variables.
+int (*D_002C5B18)(SamplePlayInfo* info) = 0;
+int (*D_002C5B1C)(int event, int rule, int value) = 0;
+void (*D_002C5B20)(int event, int rule, int value) = 0;
+int (*D_002C5B24)(int attempt, int* data) = 0;
+int (*D_002C5B28)(int key) = 0;
+int D_002C5B2C = 0;
+int D_002C5B40 = 0;
+#endif

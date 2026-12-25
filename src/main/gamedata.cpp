@@ -2319,3 +2319,16 @@ tUnknown27DDC0 D_0027DDC0[24][4] = {
     { { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 } }, { { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 } },
 };
 #endif
+
+#ifdef SKIP_ASM
+// The unit's small variables.
+int D_002C4660 = 1;
+int D_002C4664 = 0;
+int D_002C4668 = 0;
+int D_002C466C = 0;
+int D_002C4670 = 0;
+int D_002C4674 = 0;
+int D_002C4678 = 0;
+int D_002C467C = 0;
+int D_002C4680 = 0;
+#endif

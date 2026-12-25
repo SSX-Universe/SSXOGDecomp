@@ -202,3 +202,9 @@ float func_00164BA0(const t3Vector& a, const t3Vector& b)
     return a.Vector.X * b.Vector.X + a.Vector.Y * b.Vector.Y + a.Vector.Z * b.Vector.Z;
 }
 #endif
+
+#ifdef SKIP_ASM
+// The unit's small variables.
+float D_002C4858 = 0;
+float D_002C485C = 0;
+#endif

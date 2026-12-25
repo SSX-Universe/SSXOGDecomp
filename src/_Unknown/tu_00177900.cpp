@@ -3035,3 +3035,8 @@ int D_00283C30[4] = {
     reinterpret_cast<int>("BX"), reinterpret_cast<int>("FREESTYLE"), reinterpret_cast<int>("ALPINE"), 0,
 };
 #endif
+
+#ifdef SKIP_ASM
+// The unit's small variables.
+int D_002C4A00 = 0;
+#endif

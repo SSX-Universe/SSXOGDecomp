@@ -257,7 +257,7 @@ struct tUnknownStatePool {
     char* Nodes;
 };
 extern const char D_002AC1E8[];
-extern int D_002BBD98[], D_002AC230[];
+extern int D_002BBD98[] asm("_vt$14tUnknown1EAAF0"), D_002AC230[];
 extern char D_002AC220[];
 extern "C" void initStateNode(cUnknownStateNode* self);
 extern "C" void clearClipFlags(tUnknownClipFlags* flags);

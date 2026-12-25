@@ -1370,3 +1370,10 @@ void func_001689E0(void* block)
 // The unit's initialised data (retail's values; scripts/check_data.py compares them).
 tFE3DHistory gFE3DHistory[10] = { 0 };
 #endif
+
+#ifdef SKIP_ASM
+// The unit's small variables.
+int D_002C48AC = 0;
+int D_002C48B0 = 0;
+float D_002C5B84;
+#endif

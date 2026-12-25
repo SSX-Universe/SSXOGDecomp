@@ -84,7 +84,7 @@ struct tUnknown1EAE20Element {
     char Unknown00[0x14];
 };
 extern "C" void func_001E9D98(short* item, short* target, int level);
-extern void* D_002BBD98[];
+extern void* D_002BBD98[] asm("_vt$14tUnknown1EAAF0");
 // Three angles (a full turn is 0x10000).
 struct tUnknownAngles {
     short V[3];

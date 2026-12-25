@@ -156,3 +156,8 @@ extern "C" int func_0023B858(void)
     return ok;
 }
 #endif
+
+#ifdef SKIP_ASM
+// The unit's small variables.
+int D_002C5A2C = 0;
+#endif

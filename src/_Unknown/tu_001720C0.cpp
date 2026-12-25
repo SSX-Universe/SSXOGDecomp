@@ -143,7 +143,7 @@ static inline void setBox(cFE3DPopup* popup, int x, int y, int w, int h)
     popup->Unknown38 = reinterpret_cast<const char*>(w);
     popup->Unknown3C = h;
 }
-extern int D_002C4990[2];
+extern const char* D_002C4990[2];
 extern unsigned short D_002C4930[];
 extern int kSoundPresetNames[];
 extern int D_002813F0[];
@@ -1469,8 +1469,8 @@ cFE3DControllerPopup::cFE3DControllerPopup(cFE3DScreen* screen, const unsigned s
     : cFE3DPopup(screen, reinterpret_cast<int>(title)),
       Unknown44("Vibration 1P", &gGameData.Unknown0730, reinterpret_cast<int>("ON"), reinterpret_cast<int>("OFF")),
       Unknown7C("Vibration 2P", &gGameData.Unknown0734, reinterpret_cast<int>("ON"), reinterpret_cast<int>("OFF")),
-      UnknownB4("Controller 1P", &gGameData.Unknown0744[0], 2, D_002C4990),
-      UnknownEC("Controller 2P", &gGameData.Unknown0744[1], 2, D_002C4990)
+      UnknownB4("Controller 1P", &gGameData.Unknown0744[0], 2, reinterpret_cast<int*>(D_002C4990)),
+      UnknownEC("Controller 2P", &gGameData.Unknown0744[1], 2, reinterpret_cast<int*>(D_002C4990))
 {
     func_00174C68(&Unknown44);
     func_00174C68(&Unknown7C);
@@ -2474,4 +2474,9 @@ int D_002813F0[7] = {
     0, 0, reinterpret_cast<int>("2"), reinterpret_cast<int>("3"), reinterpret_cast<int>("4"),
     reinterpret_cast<int>("5"), reinterpret_cast<int>("6"),
 };
+#endif
+
+#ifdef SKIP_ASM
+// The unit's small variables.
+const char* D_002C4990[2] = {"(Default)", "(Pro)"};
 #endif

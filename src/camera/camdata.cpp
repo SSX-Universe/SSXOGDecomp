@@ -266,3 +266,8 @@ void cUnknown162448::func_00162448(float a, float b, float c)
 #endif
 
 INCLUDE_ASM("camera/camdata", _GLOBAL_$I$func_00160D98__8tCamDataP8tCamShotP10tCamTargeti);
+
+#ifdef SKIP_ASM
+// The unit's small variables.
+int D_002C47F0 = 0;
+#endif

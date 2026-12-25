@@ -5250,3 +5250,14 @@ const unsigned short* gHiScoreTitles[1] = { 0 };
 
 int D_0028AD68[12] = { 68, 69, 72, 73, 75, 70, 74, 72, 71, 72, 72, 0 };
 #endif
+
+#ifdef SKIP_ASM
+// The unit's small variables.
+cPadDevice* D_002C5128 = 0;
+float D_002C5218 = 0;
+const unsigned short* D_002C521C = 0;
+const unsigned short* D_002C5220 = 0;
+const unsigned short* D_002C5224 = 0;
+const unsigned short* D_002C5228 = 0;
+const unsigned short* D_002C522C = 0;
+#endif

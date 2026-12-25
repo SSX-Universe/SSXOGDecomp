@@ -509,3 +509,9 @@ int D_002BDB38[70] = {
     498, 537, 499, 500,
 };
 #endif
+
+#ifdef SKIP_ASM
+// The unit's small variables.
+int D_002C58B0 = 0;
+cLoadModule* volatile D_002C58B4 = 0;
+#endif

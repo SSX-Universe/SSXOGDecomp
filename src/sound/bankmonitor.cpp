@@ -630,3 +630,8 @@ void func_001F60A0(void* block)
     }
 }
 #endif
+
+#ifdef SKIP_ASM
+// The unit's small variables.
+float D_002C5528 = 1.0f;
+#endif

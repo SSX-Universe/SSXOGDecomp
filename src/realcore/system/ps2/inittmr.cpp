@@ -173,3 +173,12 @@ void loadfloatregs(unsigned long* registers)
     EE_LOAD_FPR(31, 0xF8, registers);
 }
 #endif
+
+#ifdef SKIP_ASM
+// The unit's small variables.
+int D_002C5990 = 0;
+unsigned short D_002C5994 = 0;
+volatile int D_002C5A9C = 0;
+volatile int D_002C5AA0 = 0;
+int D_002C5AB4 = 0;
+#endif

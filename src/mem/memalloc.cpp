@@ -219,3 +219,8 @@ extern "C" void* func_0023AB40(const char* name, int size, int flags)
     return REAL__MEM_alloc(name, size, flags);
 }
 #endif
+
+#ifdef SKIP_ASM
+// The unit's small variables.
+int (*D_002C5A0C)(const char* name, int size, int flags) = 0;
+#endif

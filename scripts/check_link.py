@@ -64,8 +64,6 @@ def main():
                 continue
             if shndx == SHN_UNDEF:
                 undefined.add(i)
-                if bind == STB_GLOBAL:
-                    users[name]     # listed even when no relocation is found
             else:
                 defined.add(name)
                 if bind == STB_GLOBAL and shndx != SHN_COMMON:

@@ -4723,7 +4723,7 @@ extern "C" int func_00151070(cUnknown151980* self, int kind)
 struct tUnknown10E0F8 {
     void func_0010E0F8();
 };
-extern int D_002A8700[], D_002BBD98[], D_002AE9C0[], D_002AEBC8[], D_002AEB08[], D_002AEA18[];
+extern int D_002A8700[], D_002BBD98[] asm("_vt$14tUnknown1EAAF0"), D_002AE9C0[], D_002AEBC8[], D_002AEB08[], D_002AEA18[];
 extern char D_002AC220[];
 #endif
 

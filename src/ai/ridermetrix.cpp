@@ -1545,3 +1545,8 @@ const char* D_00278FD0[54] = {
     "Tail WAG ", "Combo Grab ",
 };
 #endif
+
+#ifdef SKIP_ASM
+// The unit's small variables.
+const char* D_002C42A0[2] = {"", "To Late "};
+#endif

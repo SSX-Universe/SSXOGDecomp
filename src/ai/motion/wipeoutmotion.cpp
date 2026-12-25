@@ -96,7 +96,7 @@ public:
 };
 extern tUnknownAnimEntry D_002795B8[];
 
-extern int D_0031D314; // the spheres to test while he lies
+extern int D_002C439C; // the spheres to test while he lies
 void onInstanceCollide(tInstanceRecord* inst, tScriptRider* rider, const tScriptPose* start, const tScriptPose* end);
 // tIntersectInfo as this function copies it: the instance is a 4-byte reference, copied unaligned.
 struct tWipeOutContact {
@@ -108,7 +108,7 @@ struct tWipeOutContact {
     tInstanceId Inst;
 };
 
-extern int D_0031D310;
+extern int D_002C4398;
 // Descriptive name: surfaces 6, 9 and 10 can't be got up on.
 static inline bool isSafeSurface(int type)
 {
@@ -210,7 +210,7 @@ void cWipeOutMotion::resolve()
             func_001446B8();
             return;
         }
-        SphereTree.setSphMask(D_0031D310);
+        SphereTree.setSphMask(D_002C4398);
         checkObjectCollisions();
         checkTerrainCollision();
         SphereTree.setSphMask(0xFFFFFFFF);
@@ -442,7 +442,7 @@ INCLUDE_ASM("ai/motion/wipeoutmotion", resolveBody__14cWipeOutMotionfP14tInterse
 // Moves the body out of the ground and off the instances and riders it hits.
 void cWipeOutMotion::resolveBody(float time, tIntersectInfo* result)
 {
-    SphereTree.setSphMask(D_0031D314);
+    SphereTree.setSphMask(D_002C439C);
     result->HitType = static_cast<tUnknown2E0>(3);
     tWipeOutContact info;
     cWorldBoarder world(&SphereTree, false);
@@ -875,7 +875,7 @@ void cWipeOutRecoverMotion::resolve()
     rotation.prerotateto(rotation.xform(ahead), facing);
     Rotation = slerp(Rotation, rotation, 1.0f / 12.0f);
     updateOrientationImplicit();
-    SphereTree.setSphMask(D_0031D310);
+    SphereTree.setSphMask(D_002C4398);
     checkObjectCollisions();
     checkTerrainCollision();
     SphereTree.setSphMask(0xFFFFFFFF);
@@ -988,10 +988,6 @@ extern "C" void* func_00145C90(void* self)
 
 #if 0 // SSX Tricky's source: does not compile against this game's headers yet
 // SSX Tricky's func_001108D8__FR8t4VectorRC8t4Vector (_Unknown/tu_0010C198): no function of this game is paired with it
-// The unit's initialised data. It follows the functions: GCC names the static initialiser after the first global
-// that a file defines, and retail's is named after a function.
-unsigned int D_0031D310 = 0xFC3; // the spheres to test while he gets up
-int D_0031D314 = 0x273C3;        // the spheres to test while he lies
 #endif
 
 INCLUDE_ASM("ai/motion/wipeoutmotion", func_00145C98);
@@ -1010,4 +1006,10 @@ extern "C" t4Vector& func_00145CB0(t4Vector& a, const t4Vector& b)
 {
     return a += b;
 }
+#endif
+
+#ifdef SKIP_ASM
+// The unit's small variables.
+int D_002C4398 = 0xFC3;             // the spheres to test while he gets up
+int D_002C439C = 0x273C3;           // the spheres to test while he lies
 #endif

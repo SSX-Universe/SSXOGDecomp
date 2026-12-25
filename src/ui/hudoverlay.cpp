@@ -1538,3 +1538,8 @@ tHUDPieceLayout gHUDMeterParts[14] = {
     { 0.2f, 0.75f, 63, 0.0f, 5e+01f }, { 0.2f, 0.75f, 63, 0.0f, 32.0f },
 };
 #endif
+
+#ifdef SKIP_ASM
+// The unit's small variables.
+int D_002C512C = 0;
+#endif

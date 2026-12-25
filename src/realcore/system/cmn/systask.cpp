@@ -99,3 +99,9 @@ extern "C" int SYNCTASK_runticks(int ticks)
     return result;
 }
 #endif
+
+#ifdef SKIP_ASM
+// The unit's small variables.
+int D_002C5A38 = 0;
+int D_002C5A3C = 0;
+#endif

@@ -1665,3 +1665,11 @@ tLessonCueList kLessonCueLists[12] = {
     { 2, D_002AA608 }, { 5, D_002AA630 },
 };
 #endif
+
+#ifdef SKIP_ASM
+// The unit's small variables.
+int D_002C4118[2] = {0x193, 0x195};
+int D_002C4120[2] = {0x1A0, 0x1A1};
+int D_002C4128[2] = {0x196, 0x197};
+int D_002C4130[2] = {0x19B, 0x19C};
+#endif
