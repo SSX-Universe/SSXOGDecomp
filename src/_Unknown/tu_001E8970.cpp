@@ -313,15 +313,13 @@ void tUnknown1E8970::func_001E8A90(tUnknown1E9538Slot* slot)
     table->tUnknown1EE3E8::func_001EE480();
     reinterpret_cast<cBoarder*>(rider)->func_00109D20(rider + 0x7630);
     if (((*reinterpret_cast<unsigned int*>(&Flags) >> 3) & 1)) {
-        if (((*reinterpret_cast<unsigned int*>(&Flags) >> 8) & 1)) {
-            float size = looks->Unknown48;
-            if (looks->Unknown2C == 2) {
-                size = -size;
-            }
-            float scale[3];
-            scale[0] = scale[1] = scale[2] = size;
-            table->func_001EEE40(scale);
+        float size = looks->Unknown48;
+        if (((*reinterpret_cast<unsigned int*>(&Flags) >> 8) & 1) && looks->Unknown2C == 2) {
+            size = -size;
         }
+        float scale[3];
+        scale[0] = scale[1] = scale[2] = size;
+        table->func_001EEE40(scale);
     }
     ASSERT(table->Unknown6580);
     table->Unknown6580 = 1;
