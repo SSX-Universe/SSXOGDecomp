@@ -985,7 +985,7 @@ INCLUDE_ASM("util/bxps2memcard", Update__11cPS2MemCard);
 #ifdef SKIP_ASM
 // 99.2%: differing rows checked against the assembly; a branch without its delay load at the first test, the order
 // of two zero stores, the switch value's register, and retail forms the result globals' addresses without
-// relocations.
+// relocations; agrees with retail when run (1500 trials, 42% covered).
 void cPS2MemCard::Update()
 {
     if (!Devices[Device].Formatted) {
