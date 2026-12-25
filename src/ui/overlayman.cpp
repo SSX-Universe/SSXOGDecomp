@@ -224,9 +224,10 @@ void func_001A2650(int time, unsigned short* out)
 
 INCLUDE_ASM("ui/overlayman", func_001A2738__FPCcffffRC5tARGBi);
 #ifdef SKIP_ASM
-// 86.9%: 28 bytes longer, in the loop that looks for the next space
+// 89.8%: checked against the assembly; 12 bytes longer, in the loop that looks for the next space
 // Draws a text in lines of at most width, broken at the spaces and centred on x, in the title font (flag 4: the
 // menu font). Flag 1: a text that fits in one line is centred too; flag 2: y is the bottom of the text.
+extern "C" char* libc__strcpy_newlib_(char* dest, const char* source);
 void func_001A2738(const char* text, float x, float y, float width, float scale, const tARGB& colour, int flags)
 {
     cFont* font;
@@ -246,25 +247,26 @@ void func_001A2738(const char* text, float x, float y, float width, float scale,
     }
     char* ends[12];
     char buffer[112];
-    strcpy(buffer, text);
+    libc__strcpy_newlib_(buffer, text);
     char* current = buffer;
     char* line = buffer;
     char* space = buffer;
     char** end = ends;
     float height = 0.0f;
-    float lineHeight = font->MaxCharHeight * scale + 4.0f;
+    float lineHeight = font->MaxCharHeight + 4.0f;
     while (true) {
         while (*current != ' ' && *current != 0) {
             current++;
         }
-        float lineWidth;
+        int extent;
         if (*current == 0) {
-            lineWidth = font->textExtent(line, 0, scale);
+            extent = font->textExtent(line, 0, scale);
         } else {
             *current = 0;
-            lineWidth = font->textExtent(line, 0, scale);
+            extent = font->textExtent(line, 0, scale);
             *current = ' ';
         }
+        float lineWidth = extent;
         if (width < lineWidth) {
             height += lineHeight;
             *end = space;
