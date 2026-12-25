@@ -97,7 +97,7 @@ static inline int characterOf(cBoarder* rider)
 
 static inline cAnimPlayer* playerOf(cBoarder* rider)
 {
-    return static_cast<cAnimPlayer*>(rider->Unknown6CF4);
+    return rider->Unknown6CF4;
 }
 
 static inline tLessonPlayerView* humanPlayer()
@@ -140,8 +140,6 @@ static inline cBackdropOverlay* backdrop()
 }
 
 extern "C" {
-void updateBoarderAnim(void* player, float value);
-void func_0014C0F0(void* player);
 void loadRiderNow(tUnknown1E8970* loader, cBoarder* rider, int flag, tPartFlags flags);
 void drawPicture(cScreenOverlay* overlay, int picture, int flags, float x, float y, float width, float height);
 void drawTitledList(cScreenOverlay* overlay, const unsigned short* title, const unsigned short** lines, int count,
@@ -1004,7 +1002,7 @@ void cLessonIntroHandler::OnGainState(cLessonMan& man)
         clip = D_002C4130[BXrand() & 1];
         break;
     }
-    playBoarderClip(reinterpret_cast<int>(man.Rider->Unknown6CF4), clip, 0, 5);
+    man.Rider->Unknown6CF4->play(clip, 0, 5);
     if (characterOf(man.Rider) != 1) {
         man.Unknown3C = 1;
     }
@@ -1016,8 +1014,8 @@ INCLUDE_ASM("main/lessonman", OnUpdate__19cLessonIntroHandlerR10cLessonMan);
 #ifdef SKIP_ASM
 void cLessonIntroHandler::OnUpdate(cLessonMan& man)
 {
-    updateBoarderAnim(man.Rider->Unknown6CF4, 1.0f);
-    func_0014C0F0(man.Rider->Unknown6CF4);
+    man.Rider->Unknown6CF4->updateAnimation(1.0f);
+    man.Rider->Unknown6CF4->expireAnimation();
     if (playerOf(man.Rider)->isClipFinished()) {
         man.Unknown3C = 0;
         man.setNextState(3);
@@ -1098,15 +1096,15 @@ void cLessonPracticeHandler::OnUpdate(cLessonMan& man)
                 clip = D_002AA148[BXrand() % 3];
                 break;
             }
-            playBoarderClip(reinterpret_cast<int>(man.Rider->Unknown6CF4), clip, 0, 5);
+            man.Rider->Unknown6CF4->play(clip, 0, 5);
             if (characterOf(man.Rider) != 1) {
                 man.Unknown3C = 1;
             }
         } else if (playerOf(man.Rider)->isClipFinished()) {
             man.Unknown3C = 0;
         } else {
-            updateBoarderAnim(man.Rider->Unknown6CF4, 1.0f);
-            func_0014C0F0(man.Rider->Unknown6CF4);
+            man.Rider->Unknown6CF4->updateAnimation(1.0f);
+            man.Rider->Unknown6CF4->expireAnimation();
         }
         man.Unknown2E0 += 1.0f / 60.0f;
         if (man.Unknown2E0 >= 8.0f) {

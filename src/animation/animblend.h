@@ -12,7 +12,7 @@ struct tUnknownListEntry {
 // constructor needs: 22 entries with an empty constructor, their place and size not known. The calls retail
 // makes directly are written qualified.
 struct tUnknown1EAAF0 {
-    tUnknown1EAAF0(); // in line; ai/boarder defines it
+    tUnknown1EAAF0(); // in line (ai/sequencelist.h)
     virtual void func_001EAE18();                       // empty
     virtual void func_001EADD0();                       // resets the state
     virtual void writeToReplayFrame(cBxReplayFrame* frame);  // writes its first 0x30 bytes to a replay
@@ -30,8 +30,8 @@ struct tUnknown1EAAF0 {
     int Unknown24;
     int Unknown28;
     int Unknown2C;
-    int Unknown30;
-    int Unknown34;
+    class cBoarderSequence* Previous; // descriptive name
+    class cBoarderSequence* Next;     // descriptive name
     tUnknownListEntry Entries[22]; // place not known
     char Unknown90[0x1D0 - 0x38 - 22 * 4];
 };

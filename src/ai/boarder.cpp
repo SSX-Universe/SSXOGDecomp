@@ -4,6 +4,10 @@
 #pragma implementation "boarder.h"
 #endif
 #include "ai/ai.h"
+#include "ai/boarderanim.h"
+
+// Placement new (as _Unknown/tu_001EC068 has it).
+inline void* operator new(unsigned int, void* place) { return place; }
 #include "sound/bxaudio.h"
 #include "bx/bxutil.h"
 #include "realmem.h"
@@ -91,24 +95,9 @@ struct tBoarderAI {
     /* 0x1C */ char Unknown1C[0x70];
     /* 0x8C */ int Unknown8C;
 };
-struct tBoarderPlayer {
-    /* 0x00 */ char Unknown00[0xC];
-    /* 0x0C */ int Unknown0C;
-    /* 0x10 */ char Unknown10[8];
-    /* 0x18 */ float Unknown18;
-};
 void debug_printf(const char* format, ...);
-int playBoarderClip(int player, int anim, int arg, int layer);
 
 #include "render/unknown295e90.h"
-
-// The animation player the rider holds (0x6CF4, 0x6CF8), only as far as the rider uses it: its second virtual.
-class cRiderAnimPlayer {
-public:
-    char Unknown000[0x3D4];
-    virtual void func_1();
-    virtual void func_2();
-};
 
 // The rider's model object at 0x6CC (tUnknown1EE3E8 of _Unknown/tu_001EC068), only what is used here: its first
 // word and its parts, which take the rider's index.
@@ -157,17 +146,6 @@ static inline t4Vector axisOf(const t4Matrix& matrix, int row)
 }
 
 // Unnamed functions this file calls; the anim player ones take the player alone.
-extern "C" {
-void func_00151390(void* player);
-void func_00151438(void* player);
-void func_00151588(void* player);
-void func_00151630(void* player);
-void func_001516D8(void* player);
-void func_00151780(void* player);
-void func_00151828(void* player);
-}
-void func_001512F0(void* player);
-void func_001514E0(void* player);
 
 // The replay, through an inline that asserts the game after the load.
 static inline cReplay* getRiderReplay()
@@ -243,13 +221,6 @@ static inline void setIdentity(t4Matrix& m)
     m.Rows[2].Vector.W = 0.0f;
     m.Rows[3].Vector.W = 1.0f;
 }
-// The mirroring of the animation player and the turn that goes with it.
-struct tRiderHeading {
-    char Unknown00[0xC];
-    int Mirrored;
-    char Unknown10[8];
-    float Offset;
-};
 // The parts of the handler the placing clears.
 struct tRiderRing {
     void clear()
@@ -283,62 +254,12 @@ static inline const tSurfData* surfaceOf(const cSurfPropCache* table, int surfac
     return &table->Unknown000[surface];
 }
 
-// Four small getters of an unnamed class (slots of the vtables at 0x2A86C8 and 0x2A86F0).
-class cUnknown10DE38 {
-public:
-    int func_0010DE38();
-    int* func_0010DE40();
-    int* func_0010DE48();
-    int* func_0010DE50();
-
-    char Unknown000[0x45C];
-    int Unknown45C;
-    int Unknown460;
-};
-
-// A record the animation code resets (func_0010E0F8).
-struct tUnknown10E0F8 {
-    void func_0010E0F8();
-
-    char Unknown00[8];
-    int Unknown08;
-    int Unknown0C;
-    float Unknown10;
-    unsigned int Unknown14;
-    int Unknown18;
-    char Unknown1C[4];
-    char Unknown20[1];
-};
-struct tUnknown1EAC20 {
-    void removeAll();
-    void initList();
-};
-// One of the animation player's two clip lists, and the player as its constructor sees it.
-struct tUnknownList1D4 {
-    char Unknown000[0x1D0];
-    void* Vtable1D0;
-};
-struct tUnknown10DE58 {
-    char Unknown000[0x20];
-    tUnknownList1D4 Lists[2];
-    char Unknown3C8[0x3D4 - 0x3C8];
-    void* Vtable3D4;
-    void* Callbacks[33];
-};
-extern int D_002A8700[], D_002BBD98[] asm("_vt$14tUnknown1EAAF0"), D_002AE9D8[], D_002AEC58[], D_002AEC48[], D_002AEC38[], D_002AEC28[], D_002AEC18[], D_002AEC08[], D_002AEBF8[], D_002AEBE8[], D_002AEBD8[], D_002AEBB8[], D_002AEBA8[], D_002AEB98[], D_002AEB58[], D_002AEB48[], D_002AEB38[], D_002AEB28[], D_002AEB18[], D_002AEB08[], D_002AEAF8[], D_002AEAE8[], D_002AEAD8[], D_002AEAC8[], D_002AEAB8[], D_002AEAA8[], D_002AEA98[], D_002AEA88[], D_002AEA78[], D_002AEA68[], D_002AEA58[], D_002AEA48[], D_002AEA38[], D_002AEA28[], D_002AEA18[];
-extern char D_002AC220[];
 extern "C" void restartView(cBxCamera* camera);
 struct tPatchRecord;
 tPatchRecord* getPatch(cCourseData* table, int section, int node, int patch);
 extern int kTrickInputs[][3][15];
 unsigned int _AIrand();
 extern "C" void func_00104978(cBoarder* rider);
-extern "C" {
-void updateBoarderAnim(void* player, float value);
-void func_0014C0F0(void* player);
-void writeBoarderAnimStates(void* player, cBxReplayFrame* data);
-void readBoarderAnimStates(void* player, cBxReplayFrame* data);
-}
 #endif
 
 union tComputerInput {
@@ -375,11 +296,6 @@ INCLUDE_ASM("ai/boarder", __8cBoarder);
 // 98.6%: differing rows checked against the assembly; retail steps the two pointers of the model's loop (the pose's
 // member at 0x24C from 0x3E30, the skeleton from 8) in other registers and spills `this`'s member addresses to
 // other stack slots.
-// The constructors retail has in line here (the classes are _Unknown/tu_001EC068's).
-inline tUnknown1EAAF0::tUnknown1EAAF0()
-{
-    tUnknown1EAAF0::func_001EADD0();
-}
 inline tRiderModelSkeleton::tRiderModelSkeleton()
 {
     reinterpret_cast<tUnknown1EAC20*>(this)->initList();
@@ -477,11 +393,11 @@ void cBoarder::dropModel()
     }
     Model.func_001EE430();
     if (Unknown6CF4) {
-        static_cast<cRiderAnimPlayer*>(Unknown6CF4)->func_2();
+        Unknown6CF4->reset();
         Unknown6CF4 = 0;
     }
     if (Unknown6CF8) {
-        static_cast<cRiderAnimPlayer*>(Unknown6CF8)->func_2();
+        Unknown6CF8->reset();
         Unknown6CF8 = 0;
     }
 }
@@ -670,15 +586,6 @@ static inline t4Vector getZAxis(const t4Matrix& matrix)
 #endif
 
 #ifdef SKIP_ASM
-extern "C" void* func_0010DE58(struct tUnknown10DE58* self);
-extern "C" void* func_00151170(char* self, int character);
-extern int D_002A86D8[], D_002A86B0[], D_002AEB78[], D_002AEB68[], D_002AEB88[];
-// Stand-in for the player's vtable, at 0x3D4 (ai/riderplayer.h clashes with this file's own declarations).
-struct tPlayerSlots {
-    char Unknown000[0x3D4];
-    virtual void func_slot0();
-    virtual void func_slot1();
-};
 #endif
 
 INCLUDE_ASM("ai/boarder", initAnimation);
@@ -692,38 +599,21 @@ extern "C" void initAnimation(cBoarder* rider)
     }
     ASSERT(!rider->Unknown6CF8);
     if (rider->BoardKind == 2) {
-        char* object = reinterpret_cast<char*>(rider) + 0x6D5C;
-        func_0010DE58(reinterpret_cast<tUnknown10DE58*>(object));
-        *reinterpret_cast<const void**>(object + 0x3D4) = D_002A86D8;
-        *reinterpret_cast<const void**>(reinterpret_cast<char*>(rider) + 0x71B8) = D_002AEB78;
-        *reinterpret_cast<const void**>(reinterpret_cast<char*>(rider) + 0x71BC) = D_002AEB68;
-        rider->Unknown6CF4 = object;
+        rider->Unknown6CF4 = new (reinterpret_cast<char*>(rider) + 0x6D5C) cRiderAnimBoard2;
     } else {
-        char* object = reinterpret_cast<char*>(rider) + 0x6D5C;
-        func_0010DE58(reinterpret_cast<tUnknown10DE58*>(object));
-        *reinterpret_cast<const void**>(object + 0x3D4) = D_002A86B0;
-        *reinterpret_cast<const void**>(reinterpret_cast<char*>(rider) + 0x71B8) = D_002AEB88;
-        rider->Unknown6CF4 = object;
+        rider->Unknown6CF4 = new (reinterpret_cast<char*>(rider) + 0x6D5C) cRiderAnimUsual;
     }
-    char* player = static_cast<char*>(rider->Unknown6CF4);
-    char* state = player + 0x20;
-    tPlayerSlots* first = reinterpret_cast<tPlayerSlots*>(player);
-    *reinterpret_cast<cBoarder**>(state + 0x3A8) = rider;
-    *reinterpret_cast<tPlayerSlots**>(state + 0x3AC) = first;
-    *reinterpret_cast<cBoarder**>(player + 0x1C) = rider;
-    first->func_slot1();
+    rider->Unknown6CF4->setRider(reinterpret_cast<cUnknownRider*>(rider));
 
     int kind = rider->Entry->IsGoofy;
     if (kind == 7 || kind == 1 || kind == 5 || kind == 0xF || kind == 9 || kind == 0xD) {
-        char* second = static_cast<char*>(func_00151170(reinterpret_cast<char*>(rider) + 0x71C0,
-                                                        rider->Entry->IsGoofy));
-        char* secondState = second + 0x20;
-        tPlayerSlots* other = reinterpret_cast<tPlayerSlots*>(second);
-        *reinterpret_cast<cBoarder**>(secondState + 0x3A8) = rider;
-        *reinterpret_cast<tPlayerSlots**>(secondState + 0x3AC) = other;
-        rider->Unknown6CF8 = other;
-        *reinterpret_cast<cBoarder**>(second + 0x1C) = rider;
-        other->func_slot1();
+        cHairAnim* hair = new (reinterpret_cast<char*>(rider) + 0x71C0) cHairAnim(rider->Entry->IsGoofy);
+        cSkelSequenceList* list = &hair->List;
+        list->Rider = reinterpret_cast<cUnknownRider*>(rider);
+        list->Player = hair;
+        rider->Unknown6CF8 = hair;
+        hair->Rider = reinterpret_cast<cUnknownRider*>(rider);
+        hair->reset();
     }
 }
 #endif
@@ -733,10 +623,10 @@ INCLUDE_ASM("ai/boarder", updateAnimation__8cBoarder);
 void cBoarder::updateAnimation()
 {
     if (Unknown6CF4) {
-        updateBoarderAnim(Unknown6CF4, 1.0f);
+        Unknown6CF4->updateAnimation(1.0f);
     }
     if (Unknown6CF8) {
-        updateBoarderAnim(Unknown6CF8, 1.0f);
+        Unknown6CF8->updateAnimation(1.0f);
     }
 }
 #endif
@@ -746,10 +636,10 @@ INCLUDE_ASM("ai/boarder", expireAnimation__8cBoarder);
 void cBoarder::expireAnimation()
 {
     if (Unknown6CF4) {
-        func_0014C0F0(Unknown6CF4);
+        Unknown6CF4->expireAnimation();
     }
     if (Unknown6CF8) {
-        func_0014C0F0(Unknown6CF8);
+        Unknown6CF8->expireAnimation();
     }
 }
 #endif
@@ -885,10 +775,10 @@ void cBoarderHandler::writeToReplayFrame(cBxReplayFrame* data)
     int players[2] = { Unknown6CF4 != 0, Unknown6CF8 != 0 };
     data->write(reinterpret_cast<const char*>(players), 8);
     if (Unknown6CF4) {
-        writeBoarderAnimStates(Unknown6CF4, data);
+        Unknown6CF4->writeToReplayFrame(data);
     }
     if (Unknown6CF8) {
-        writeBoarderAnimStates(Unknown6CF8, data);
+        Unknown6CF8->writeToReplayFrame(data);
     }
     AirPredictor.writeToReplayFrame(data);
     getScoring()->writeToReplayFrame(data);
@@ -928,11 +818,11 @@ void cBoarderHandler::readFromReplayFrame(cBxReplayFrame* data)
     data->read(reinterpret_cast<char*>(players), 8);
     if (players[0]) {
         ASSERT(Unknown6CF4 != 0);
-        readBoarderAnimStates(Unknown6CF4, data);
+        Unknown6CF4->readFromReplayFrame(data);
     }
     if (players[1]) {
         ASSERT(Unknown6CF8 != 0);
-        readBoarderAnimStates(Unknown6CF8, data);
+        Unknown6CF8->readFromReplayFrame(data);
     }
     AirPredictor.readFromReplayFrame(data);
     getScoring()->readFromReplayFrame(data);
@@ -1730,25 +1620,25 @@ INCLUDE_ASM("ai/boarder", putAtGate__8cBoarderi);
 void cBoarder::putAtGate(int flag)
 {
     if (reinterpret_cast<tBoarderEntry*>(Entry)->Unknown28) {
-        tBoarderPlayer* player = reinterpret_cast<tBoarderPlayer*>(Unknown6CF4);
+        cRiderAnim* player = Unknown6CF4;
         float time = 1.0f;
         float whole = EA::Math::floatToInt(time);
         if (time < whole) {
             whole -= time;
         }
         IsRidingFakie = 1;
-        player->Unknown0C = 1;
-        player->Unknown18 = 3.1415927f - whole * 6.2831855f;
+        player->IsFlipped = 1;
+        player->HeadingOffset = 3.1415927f - whole * 6.2831855f;
     }
     if (flag) {
-        playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0, 0, 5);
+        Unknown6CF4->play(0, 0, 5);
         GateRock.set(1.0f);
         KneeOffset = getStartGateKneeOffset();
     } else {
-        playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0xE, 0, 5);
+        Unknown6CF4->play(0xE, 0, 5);
     }
     if (Unknown6CF8) {
-        func_001512F0(Unknown6CF8);
+        Unknown6CF8->func_001512F0();
     }
 }
 #endif
@@ -1758,10 +1648,10 @@ INCLUDE_ASM("ai/boarder", stopRider__8cBoarderi);
 void cBoarder::stopRider(int arg)
 {
     if (Unknown6CF4) {
-        static_cast<cRiderAnimPlayer*>(Unknown6CF4)->func_2();
+        Unknown6CF4->reset();
     }
     if (Unknown6CF8) {
-        static_cast<cRiderAnimPlayer*>(Unknown6CF8)->func_2();
+        Unknown6CF8->reset();
     }
     reinterpret_cast<tRiderEntryView*>(Entry)->Unknown28 = 0;
     setControlState(1);
@@ -2317,23 +2207,23 @@ void cBoarder::putAt(const t4Vector& position, const t4Vector& velocity, int fla
     AirPredictor.reset();
     if (!flag) {
         if (Unknown6CF4) {
-            static_cast<cRiderAnimPlayer*>(Unknown6CF4)->func_2();
+            Unknown6CF4->reset();
         }
         if (Unknown6CF8) {
-            static_cast<cRiderAnimPlayer*>(Unknown6CF8)->func_2();
+            Unknown6CF8->reset();
         }
     }
     if (entryOf(Entry)->Unknown28) {
         IsRidingFakie = 1;
         if (Unknown6CF4) {
-            reinterpret_cast<tRiderHeading*>(Unknown6CF4)->Offset = minradian(3.1415927f);
-            reinterpret_cast<tRiderHeading*>(Unknown6CF4)->Mirrored = 1;
+            Unknown6CF4->HeadingOffset = minradian(3.1415927f);
+            Unknown6CF4->IsFlipped = 1;
         }
     } else {
         IsRidingFakie = 0;
         if (Unknown6CF4) {
-            reinterpret_cast<tRiderHeading*>(Unknown6CF4)->Offset = minradian(0.0f);
-            reinterpret_cast<tRiderHeading*>(Unknown6CF4)->Mirrored = 0;
+            Unknown6CF4->HeadingOffset = minradian(0.0f);
+            Unknown6CF4->IsFlipped = 0;
         }
     }
     if (flag) {
@@ -2343,7 +2233,7 @@ void cBoarder::putAt(const t4Vector& position, const t4Vector& velocity, int fla
         setMotionState(1);
         setControlState(13);
         if (Unknown6CF4) {
-            playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x52, 0, 5);
+            Unknown6CF4->play(0x52, 0, 5);
         }
         AirPredictor.startLaunchIntoAir();
         TweakState = 3;
@@ -2514,15 +2404,15 @@ void cBoarder::updateHairAnim()
     }
     float speed = Unknown160;
     if (speed < 138.88889f) {
-        func_001512F0(Unknown6CF8);
+        Unknown6CF8->func_001512F0();
         return;
     }
     float forward = Velocity * axisOf(RiderMatrix, 1);
     if (speed < 833.3333f) {
         if (forward < 0.0f) {
-            func_00151390(Unknown6CF8);
+            Unknown6CF8->func_00151390();
         } else {
-            func_00151438(Unknown6CF8);
+            Unknown6CF8->func_00151438();
         }
         return;
     }
@@ -2532,20 +2422,20 @@ void cBoarder::updateHairAnim()
     float upSize = fabsf(up);
     if (sideSize < upSize && upSize > 416.66666f) {
         if (up < 0.0f) {
-            func_00151828(Unknown6CF8);
+            Unknown6CF8->func_00151828();
         } else {
-            func_00151780(Unknown6CF8);
+            Unknown6CF8->func_00151780();
         }
     } else if (upSize < sideSize && sideSize > 416.66666f) {
         if (side < 0.0f) {
-            func_00151630(Unknown6CF8);
+            Unknown6CF8->func_00151630();
         } else {
-            func_001516D8(Unknown6CF8);
+            Unknown6CF8->func_001516D8();
         }
     } else if (forward < 0.0f) {
-        func_001514E0(Unknown6CF8);
+        Unknown6CF8->func_001514E0();
     } else {
-        func_00151588(Unknown6CF8);
+        Unknown6CF8->func_00151588();
     }
 }
 #endif
@@ -3690,110 +3580,55 @@ INCLUDE_ASM("ai/boarder", _$_12cRiderMetrix);
 INCLUDE_ASM("ai/boarder", _$_13cAirPredictor);
 
 
-INCLUDE_ASM("ai/boarder", func_0010DE38__14cUnknown10DE38);
+INCLUDE_ASM("ai/boarder", getTurnUpdate2__15cRiderAnimUsual);
 #ifdef SKIP_ASM
-int cUnknown10DE38::func_0010DE38()
+cSequenceUpdate* cRiderAnimUsual::getTurnUpdate2()
 {
     return 0;
 }
 #endif
 
-INCLUDE_ASM("ai/boarder", func_0010DE40__14cUnknown10DE38);
+INCLUDE_ASM("ai/boarder", getTurnUpdate__15cRiderAnimUsual);
 #ifdef SKIP_ASM
-int* cUnknown10DE38::func_0010DE40()
+cSequenceUpdate* cRiderAnimUsual::getTurnUpdate()
 {
-    return &Unknown45C;
+    return &UpdateTurn;
 }
 #endif
 
-INCLUDE_ASM("ai/boarder", func_0010DE48__14cUnknown10DE38);
+INCLUDE_ASM("ai/boarder", getTurnUpdate2__16cRiderAnimBoard2);
 #ifdef SKIP_ASM
-int* cUnknown10DE38::func_0010DE48()
+cSequenceUpdate* cRiderAnimBoard2::getTurnUpdate2()
 {
-    return &Unknown460;
+    return &UpdateTurn2;
 }
 #endif
 
-INCLUDE_ASM("ai/boarder", func_0010DE50__14cUnknown10DE38);
+INCLUDE_ASM("ai/boarder", getTurnUpdate__16cRiderAnimBoard2);
 #ifdef SKIP_ASM
-int* cUnknown10DE38::func_0010DE50()
+cSequenceUpdate* cRiderAnimBoard2::getTurnUpdate()
 {
-    return &Unknown45C;
+    return &UpdateTurn;
 }
 #endif
 
-INCLUDE_ASM("ai/boarder", func_0010DE58);
+INCLUDE_ASM("ai/boarder", __10cRiderAnim);
 #ifdef SKIP_ASM
-// The animation player's constructor (cAnimPlayer's derived class, made twice by initAnimation): the base's vtable,
-// the two clip lists with their (empty) element constructors, the reset, then the derived vtable and the 33 one-method
-// callback members, each of which is only a vtable pointer.
-extern "C" void* func_0010DE58(tUnknown10DE58* self)
-{
-    self->Vtable3D4 = D_002A8700;
-    tUnknownList1D4* first = &self->Lists[0];
-    first->Vtable1D0 = D_002BBD98;
-    for (int i = 0x15; i != -1; i--) {
-    }
-    reinterpret_cast<tUnknown1EAAF0*>(first)->tUnknown1EAAF0::func_001EADD0();
-    tUnknownList1D4* second = first + 1;
-    second->Vtable1D0 = D_002BBD98;
-    for (int j = 0x15; j != -1; j--) {
-    }
-    reinterpret_cast<tUnknown1EAAF0*>(second)->tUnknown1EAAF0::func_001EADD0();
-    reinterpret_cast<tUnknown1EAC20*>(first)->initList();
-    int* state = reinterpret_cast<int*>(first);
-    state[0x3AC / 4] = 0;
-    state[0x3A8 / 4] = 0;
-    state[0x3B0 / 4] = reinterpret_cast<int>(D_002AC220);
-    reinterpret_cast<tUnknown10E0F8*>(self)->func_0010E0F8();
-    self->Vtable3D4 = D_002AE9D8;
-    self->Callbacks[0] = D_002AEC58;
-    self->Callbacks[1] = D_002AEC48;
-    self->Callbacks[2] = D_002AEC38;
-    self->Callbacks[3] = D_002AEC28;
-    self->Callbacks[4] = D_002AEC18;
-    self->Callbacks[5] = D_002AEC08;
-    self->Callbacks[6] = D_002AEBF8;
-    self->Callbacks[7] = D_002AEBE8;
-    self->Callbacks[8] = D_002AEBD8;
-    self->Callbacks[9] = D_002AEBB8;
-    self->Callbacks[10] = D_002AEBA8;
-    self->Callbacks[11] = D_002AEB98;
-    self->Callbacks[12] = D_002AEB58;
-    self->Callbacks[13] = D_002AEB48;
-    self->Callbacks[14] = D_002AEB38;
-    self->Callbacks[15] = D_002AEB28;
-    self->Callbacks[16] = D_002AEB18;
-    self->Callbacks[17] = D_002AEB08;
-    self->Callbacks[18] = D_002AEAF8;
-    self->Callbacks[19] = D_002AEAE8;
-    self->Callbacks[20] = D_002AEAD8;
-    self->Callbacks[21] = D_002AEAC8;
-    self->Callbacks[22] = D_002AEAB8;
-    self->Callbacks[23] = D_002AEAA8;
-    self->Callbacks[24] = D_002AEA98;
-    self->Callbacks[25] = D_002AEA88;
-    self->Callbacks[26] = D_002AEA78;
-    self->Callbacks[27] = D_002AEA68;
-    self->Callbacks[28] = D_002AEA58;
-    self->Callbacks[29] = D_002AEA48;
-    self->Callbacks[30] = D_002AEA38;
-    self->Callbacks[31] = D_002AEA28;
-    self->Callbacks[32] = D_002AEA18;
-    return self;
-}
+// The body's player (made as one of its two derived classes by initAnimation). All the rest of it is made of the
+// constructors of its base and members.
+cRiderAnim::cRiderAnim() {}
 #endif
 
-INCLUDE_ASM("ai/boarder", func_0010E0F8__14tUnknown10E0F8);
+INCLUDE_ASM("ai/boarder", reset__11cAnimPlayer);
 #ifdef SKIP_ASM
-void tUnknown10E0F8::func_0010E0F8()
+void cAnimPlayer::reset()
 {
-    reinterpret_cast<tUnknown1EAC20*>(Unknown20)->removeAll();
-    Unknown08 = 0x1A6;
-    Unknown10 = 1.0f;
-    Unknown14 = 0xFFFFFFFF;
-    Unknown0C = 0;
-    Unknown18 = 0;
+    List.ring()->removeAll();
+    CurrentAnimID = 0x1A6;
+    FrameRateFactor = 1.0f;
+    GraftingMask = 0xFFFFFFFF;
+    IsFlipped = 0;
+    HeadingOffset = 0.0f;
 }
 #endif
 

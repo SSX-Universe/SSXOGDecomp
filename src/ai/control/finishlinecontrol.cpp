@@ -1,4 +1,5 @@
 #include "common.h"
+#include "ai/boarderanim.h"
 #ifdef SKIP_ASM
 #include "ai/boarderhandler.h"
 #include "replay/replay.h"
@@ -21,16 +22,7 @@ struct tFinishRiderView {
     /* 0x0370 */ float Unknown370;
     /* 0x0374 */ float Unknown374;
     /* 0x0378 */ char Unknown378[0x6CF4 - 0x378];
-    /* 0x6CF4 */ int Unknown6CF4;
-};
-// The rider's voice (unnamed; 0x0014CD18): plays a sound.
-// The animation player at 0x6CF4 of the rider (ai/riderplayer.h declares playBoarderClip as this file can't).
-class cAnimPlayer {
-public:
-    int isClipFinished(); // whether the clip has ended
-
-    char Unknown00[8];
-    int Unknown08; // the clip's id
+    /* 0x6CF4 */ cRiderAnim* Unknown6CF4;
 };
 extern cGameData gGameData;
 extern int gReplayCameraRider;
@@ -50,7 +42,6 @@ static inline cReplay* getReplay()
     return replay;
 }
 static inline bool isPlayback(const cReplay* replay) { return replay->State && replay->State < 0xA; }
-int playBoarderClip(int voice, int sound, int delay, int priority);
 int func_0013D320(cFinishLineControl& control, int rider);
 int func_0013D3C0(cFinishLineControl& control, int rider);
 extern int kFinishClips[];
@@ -112,7 +103,7 @@ void cFinishLineControl::update(const tControlCmd& cmd)
         Velocity *= 0.93f;
         Unknown160 *= 0.93f;
         if (isLate || (Brake.X == 0.0f && Lean.X == 0.0f)) {
-            playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0xEC, 0, 5);
+            Unknown6CF4->play(0xEC, 0, 5);
             cFinishLineControlState::FinishState = 2;
             Velocity = t4Vector(0.0f, 0.0f, 0.0f, 0.0f);
             Unknown160 = 0.0f;
@@ -121,7 +112,7 @@ void cFinishLineControl::update(const tControlCmd& cmd)
     case 2:
         Velocity = t4Vector(0.0f, 0.0f, 0.0f, 0.0f);
         Unknown160 = 0.0f;
-        if (isLate || reinterpret_cast<cAnimPlayer*>(Unknown6CF4)->isClipFinished()) {
+        if (isLate || Unknown6CF4->isClipFinished()) {
             tRaceRoster& race = getRace(gGameData);
             int mode = race.Mode;
             if (mode == 5 || mode == 3) {
@@ -143,7 +134,7 @@ void cFinishLineControl::update(const tControlCmd& cmd)
         }
         break;
     case 3:
-        if (reinterpret_cast<cAnimPlayer*>(Unknown6CF4)->isClipFinished()) {
+        if (Unknown6CF4->isClipFinished()) {
             playFinishHoldClip(this);
             cFinishLineControlState::FinishState = 4;
         }
@@ -173,7 +164,7 @@ int func_0013D320(cFinishLineControl& control, int rider)
             line = 0;
         }
     }
-    return playBoarderClip(riderView(&static_cast<cBoarder&>(control))->Unknown6CF4, kFinishClips[line], 0, 5);
+    return riderView(&static_cast<cBoarder&>(control))->Unknown6CF4->play(kFinishClips[line], 0, 5);
 }
 #endif
 
@@ -189,7 +180,7 @@ int func_0013D3C0(cFinishLineControl& control, int rider)
             line = 7;
         }
     }
-    return playBoarderClip(riderView(&static_cast<cBoarder&>(control))->Unknown6CF4, kFinishClips[line], 0, 5);
+    return riderView(&static_cast<cBoarder&>(control))->Unknown6CF4->play(kFinishClips[line], 0, 5);
 }
 #endif
 
@@ -205,7 +196,7 @@ int func_0013D468(cFinishLineControl& control, int rider)
             line = 9;
         }
     }
-    return playBoarderClip(riderView(&static_cast<cBoarder&>(control))->Unknown6CF4, kFinishClips[line], 0, 5);
+    return riderView(&static_cast<cBoarder&>(control))->Unknown6CF4->play(kFinishClips[line], 0, 5);
 }
 #endif
 
@@ -214,66 +205,66 @@ INCLUDE_ASM("ai/control/finishlinecontrol", playFinishHoldClip);
 // Starts the second half of the pose he holds at the finish.
 extern "C" void playFinishHoldClip(cFinishLineControl* control)
 {
-    switch (reinterpret_cast<cAnimPlayer*>(control->Unknown6CF4)->Unknown08) {
+    switch (control->Unknown6CF4->CurrentAnimID) {
     case 0xED:
-        playBoarderClip(reinterpret_cast<int>(control->Unknown6CF4), 0xEE, 0, 5);
+        control->Unknown6CF4->play(0xEE, 0, 5);
         break;
     case 0xEF:
-        playBoarderClip(reinterpret_cast<int>(control->Unknown6CF4), 0xF0, 0, 5);
+        control->Unknown6CF4->play(0xF0, 0, 5);
         break;
     case 0xF1:
-        playBoarderClip(reinterpret_cast<int>(control->Unknown6CF4), 0xF2, 0, 5);
+        control->Unknown6CF4->play(0xF2, 0, 5);
         break;
     case 0xF3:
-        playBoarderClip(reinterpret_cast<int>(control->Unknown6CF4), 0xF4, 0, 5);
+        control->Unknown6CF4->play(0xF4, 0, 5);
         break;
     case 0xF5:
-        playBoarderClip(reinterpret_cast<int>(control->Unknown6CF4), 0xF6, 0, 5);
+        control->Unknown6CF4->play(0xF6, 0, 5);
         break;
     case 0xF7:
-        playBoarderClip(reinterpret_cast<int>(control->Unknown6CF4), 0xF8, 0, 5);
+        control->Unknown6CF4->play(0xF8, 0, 5);
         break;
     case 0xF9:
-        playBoarderClip(reinterpret_cast<int>(control->Unknown6CF4), 0xFA, 0, 5);
+        control->Unknown6CF4->play(0xFA, 0, 5);
         break;
     case 0xFB:
-        playBoarderClip(reinterpret_cast<int>(control->Unknown6CF4), 0xFC, 0, 5);
+        control->Unknown6CF4->play(0xFC, 0, 5);
         break;
     case 0xFD:
-        playBoarderClip(reinterpret_cast<int>(control->Unknown6CF4), 0xFE, 0, 5);
+        control->Unknown6CF4->play(0xFE, 0, 5);
         break;
     case 0xFF:
-        playBoarderClip(reinterpret_cast<int>(control->Unknown6CF4), 0x100, 0, 5);
+        control->Unknown6CF4->play(0x100, 0, 5);
         break;
     case 0x101:
-        playBoarderClip(reinterpret_cast<int>(control->Unknown6CF4), 0x102, 0, 5);
+        control->Unknown6CF4->play(0x102, 0, 5);
         break;
     case 0x103:
-        playBoarderClip(reinterpret_cast<int>(control->Unknown6CF4), 0x104, 0, 5);
+        control->Unknown6CF4->play(0x104, 0, 5);
         break;
     case 0x105:
-        playBoarderClip(reinterpret_cast<int>(control->Unknown6CF4), 0x106, 0, 5);
+        control->Unknown6CF4->play(0x106, 0, 5);
         break;
     case 0x107:
-        playBoarderClip(reinterpret_cast<int>(control->Unknown6CF4), 0x108, 0, 5);
+        control->Unknown6CF4->play(0x108, 0, 5);
         break;
     case 0x109:
-        playBoarderClip(reinterpret_cast<int>(control->Unknown6CF4), 0x10A, 0, 5);
+        control->Unknown6CF4->play(0x10A, 0, 5);
         break;
     case 0x10B:
-        playBoarderClip(reinterpret_cast<int>(control->Unknown6CF4), 0x10C, 0, 5);
+        control->Unknown6CF4->play(0x10C, 0, 5);
         break;
     case 0x10D:
-        playBoarderClip(reinterpret_cast<int>(control->Unknown6CF4), 0x10E, 0, 5);
+        control->Unknown6CF4->play(0x10E, 0, 5);
         break;
     case 0x10F:
-        playBoarderClip(reinterpret_cast<int>(control->Unknown6CF4), 0x110, 0, 5);
+        control->Unknown6CF4->play(0x110, 0, 5);
         break;
     case 0x111:
-        playBoarderClip(reinterpret_cast<int>(control->Unknown6CF4), 0x112, 0, 5);
+        control->Unknown6CF4->play(0x112, 0, 5);
         break;
     case 0x113:
-        playBoarderClip(reinterpret_cast<int>(control->Unknown6CF4), 0x114, 0, 5);
+        control->Unknown6CF4->play(0x114, 0, 5);
         break;
     }
 }

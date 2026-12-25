@@ -42,7 +42,6 @@ struct tUnitEntry {
     char Unknown2C[0x1C];
     float Unknown48;
 };
-extern "C" int func_00150F70(cAnimPlayer* self, int kind);
 // The tick of the race, from the AI manager (the game asked with its check).
 static inline int getTick() { return reinterpret_cast<const int*>(D_002852F8.getGame()->AI)[0x18 / 4]; }
 // The part of the settings object that the mode is in (gGameData + 0x1278).
@@ -118,10 +117,6 @@ static inline float clampTurn(float value, float low, float high)
 extern float kBumpSpins[5];
 unsigned int _AIrand();
 
-class cSkelSequenceList {
-public:
-    void changeHeadingOffset(float value);
-};
 #endif
 
 INCLUDE_ASM("ai/boardercollide", checkOpponentCollisions__8cBoarder);
@@ -220,8 +215,8 @@ void cBoarder::checkOpponentCollisions()
         if (getTick() - 3 < mine->CollideTick) {
             continue;
         }
-        if (!func_00150F70(reinterpret_cast<cAnimPlayer*>(Unknown6CF4), 1) ||
-            func_00150F70(reinterpret_cast<cAnimPlayer*>(Unknown6CF4), 2)) {
+        if (!Unknown6CF4->isCurrentAnimEventSet(1) ||
+            Unknown6CF4->isCurrentAnimEventSet(2)) {
             continue;
         }
         float angle = minradian(mine->Theta - Heading);
@@ -321,9 +316,9 @@ void cBoarder::doBump(const t4Vector& normal, int flag)
     }
     if (ControlState == 3 || ControlState == 0xE) {
         if (Forward * normal > 0.70710701f) {
-            playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x74, 0, 5);
+            Unknown6CF4->play(0x74, 0, 5);
         } else if (Forward * normal < -0.70710701f) {
-            playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x73, 0, 5);
+            Unknown6CF4->play(0x73, 0, 5);
         } else {
             float side = Side * normal;
             int isSlow = 0;
@@ -341,18 +336,18 @@ void cBoarder::doBump(const t4Vector& normal, int flag)
                         value->Unknown08 = height;
                         value->Unknown0C = 0.0f;
                     }
-                    playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x78, 0, 5);
+                    Unknown6CF4->play(0x78, 0, 5);
                 } else {
-                    playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x76, 0, 5);
+                    Unknown6CF4->play(0x76, 0, 5);
                 }
             } else if (isSlow) {
                 float height = kBumpSpins[_AIrand() % 5];
                 tStumbleValue* value = stumbleOf(Handler);
                 value->Unknown08 = height;
                 value->Unknown0C = 0.0f;
-                playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x77, 0, 5);
+                Unknown6CF4->play(0x77, 0, 5);
             } else {
-                playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x75, 0, 5);
+                Unknown6CF4->play(0x75, 0, 5);
             }
         }
         setControlState(2);
@@ -618,12 +613,12 @@ void cBoarder::func_00110148()
                 if (IsRidingFakie) {
                     heading = 3.1415927f;
                 }
-                reinterpret_cast<cAnimPlayer*>(Unknown6CF4)->Unknown18 = minradian(heading);
+                Unknown6CF4->HeadingOffset = minradian(heading);
                 rotateOrientation(Up, 3.1415927f);
                 if (BoardKind == 2) {
-                    reinterpret_cast<cAnimPlayer*>(Unknown6CF4)->changeHeadingOffset(-3.1415927f);
+                    Unknown6CF4->changeHeadingOffset(-3.1415927f);
                 } else {
-                    reinterpret_cast<cAnimPlayer*>(Unknown6CF4)->Unknown0C = IsRidingFakie != 0;
+                    Unknown6CF4->IsFlipped = IsRidingFakie != 0;
                 }
             }
             RailslideMode = type;
@@ -777,7 +772,7 @@ INCLUDE_ASM("ai/boardercollide", changeHeadingOffset__11cAnimPlayerf);
 // Descriptive name of the class from the animation code.
 void cAnimPlayer::changeHeadingOffset(float value)
 {
-    reinterpret_cast<cSkelSequenceList*>(Unknown20)->changeHeadingOffset(value);
+    List.changeHeadingOffset(value);
 }
 #endif
 

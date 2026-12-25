@@ -86,7 +86,6 @@ static inline t4Vector unrotate(const tquat& q, const t4Vector& v)
     return t4Vector(p - (q.W + q.W) * cross + 2.0f * cross2, 0.0f);
 }
 
-extern "C" unsigned int func_001503F8(cAnimPlayer* player);
 // One entry of the animation banks' table (animation/animbank.h, which doesn't go with ai/asyncbigfile.h).
 class tUnknownAnimEntry {
 public:
@@ -143,14 +142,14 @@ INCLUDE_ASM("ai/motion/wipeoutmotion", gainFocus__14cWipeOutMotioni);
 void cWipeOutMotion::gainFocus(int previous)
 {
     setupBody();
-    reinterpret_cast<cAnimPlayer*>(Unknown6CF4)->func_slot1();
+    Unknown6CF4->reset();
     if (reinterpret_cast<tRiderEntryView*>(Entry)->Unknown28 && BoardKind == 2) {
-        reinterpret_cast<cAnimPlayer*>(Unknown6CF4)->Unknown0C = 1;
-        reinterpret_cast<cAnimPlayer*>(Unknown6CF4)->setHeadingOffset(3.1415927f);
+        Unknown6CF4->IsFlipped = 1;
+        Unknown6CF4->setHeadingOffset(3.1415927f);
         IsRidingFakie = 1;
     } else {
-        reinterpret_cast<cAnimPlayer*>(Unknown6CF4)->Unknown0C = 0;
-        reinterpret_cast<cAnimPlayer*>(Unknown6CF4)->setHeadingOffset(0.0f);
+        Unknown6CF4->IsFlipped = 0;
+        Unknown6CF4->setHeadingOffset(0.0f);
         IsRidingFakie = 0;
     }
     cWipeoutMotionState::InAirSec = 0.0f;
@@ -168,7 +167,7 @@ INCLUDE_ASM("ai/motion/wipeoutmotion", resolve__14cWipeOutMotion);
 void cWipeOutMotion::resolve()
 {
     float time = TimeWarp * (1.0f / 60.0f);
-    int animation = reinterpret_cast<cAnimPlayer*>(Unknown6CF4)->Unknown08;
+    int animation = Unknown6CF4->CurrentAnimID;
     cWipeoutMotionState::WipeoutSec += time;
     if (animation == 0x79 || animation == 0x7A) {
         cWipeoutMotionState::OnGroundSec += time;
@@ -184,7 +183,7 @@ void cWipeOutMotion::resolve()
         Velocity -= GroundNormal * (Velocity * GroundNormal);
         Unknown160 = ~Velocity;
         if (!findGround() || GroundNormal.Vector.Z < 0.3f || !isSafeSurface(SurfaceType)) {
-            playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x7B, 0, 5);
+            Unknown6CF4->play(0x7B, 0, 5);
             WipeOut.Unknown00 = Position;
             WipeOut.Unknown10 = GroundNormal;
             WipeOut.Velocity = GroundNormal;
@@ -251,7 +250,7 @@ void cWipeOutMotion::resolve()
         } else {
             if (cWipeoutMotionState::InAirSec > 0.1f) {
                 if (animation == 0x7C) {
-                    playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x7D, 0, 5);
+                    Unknown6CF4->play(0x7D, 0, 5);
                     AirPredictor.startLaunchIntoAir();
                 } else {
                     AirPredictor.updateTimes();
@@ -276,7 +275,7 @@ void cWipeOutMotion::resolve()
                         float spin = ~Body.getW();
                         if (facing > 0.9f && spin < 4.0f) {
                             AirCycle.clear();
-                            playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x53, 0, 5);
+                            Unknown6CF4->play(0x53, 0, 5);
                             setMotionState(MS_Air);
                             setControlState(0xD);
                             return;
@@ -296,9 +295,9 @@ void cWipeOutMotion::resolve()
             float up = Forward * GroundNormal;
             if (GroundNormal.Vector.Z > 0.34906584f) {
                 if (up > 0.75f) {
-                    playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x79, 0, 5);
+                    Unknown6CF4->play(0x79, 0, 5);
                 } else if (up < -0.75f) {
-                    playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x7A, 0, 5);
+                    Unknown6CF4->play(0x7A, 0, 5);
                 } else {
                     t4Vector torque = Forward % GroundNormal;
                     torque *= time * (up < 0.0f ? -400000.0f : 400000.0f) * Body.getM();
@@ -311,10 +310,10 @@ void cWipeOutMotion::resolve()
             t4Vector toPath = !(IntersectPos - Position);
             if (EA::Math::fAbs(toPath * Forward) > 0.8f && Up * GroundNormal > 0.85f && updateGround() &&
                 isSafeSurface(SurfaceType)) {
-                if (isClipType(reinterpret_cast<cAnimPlayer*>(Unknown6CF4)->Unknown08, 0x11)) {
-                    playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x90, 0, 5);
+                if (isClipType(Unknown6CF4->CurrentAnimID, 0x11)) {
+                    Unknown6CF4->play(0x90, 0, 5);
                 } else {
-                    playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x91, 0, 5);
+                    Unknown6CF4->play(0x91, 0, 5);
                 }
                 setMotionState(MS_Ground);
                 setControlState(3);
@@ -331,9 +330,9 @@ void cWipeOutMotion::resolve()
         if (cWipeoutMotionState::OnGroundSec >= 3.0f || cWipeoutMotionState::WipeoutSec > 7.0f) {
             if (FinishTime >= 0) {
                 if (Forward * GroundNormal > 0.0f) {
-                    playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x79, 0, 5);
+                    Unknown6CF4->play(0x79, 0, 5);
                 } else {
-                    playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x7A, 0, 5);
+                    Unknown6CF4->play(0x7A, 0, 5);
                 }
                 playGetUpAnim();
                 return;
@@ -341,8 +340,8 @@ void cWipeOutMotion::resolve()
             NormalDivergence = 1000000.0f;
         }
     }
-    ASSERT(isClipType(reinterpret_cast<cAnimPlayer*>(Unknown6CF4)->Unknown08, 0x12) ||
-           isClipType(reinterpret_cast<cAnimPlayer*>(Unknown6CF4)->Unknown08, 0x11));
+    ASSERT(isClipType(Unknown6CF4->CurrentAnimID, 0x12) ||
+           isClipType(Unknown6CF4->CurrentAnimID, 0x11));
 }
 #endif
 
@@ -611,70 +610,70 @@ void cWipeOutMotion::playGetUpAnim()
     t4Vector ahead = !(IntersectPos - Position);
     float side = Up * ahead;
     float front = Side * ahead;
-    if (reinterpret_cast<cAnimPlayer*>(Unknown6CF4)->Unknown08 == 0x7A) {
+    if (Unknown6CF4->CurrentAnimID == 0x7A) {
         rotateOrientation(Side, 1.5707964f);
         if (side > limit) {
-            playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x8E, 0, 5);
+            Unknown6CF4->play(0x8E, 0, 5);
         } else if (front > limit) {
             if (reinterpret_cast<tRiderEntryView*>(Entry)->Unknown28 && BoardKind == 2) {
                 rotateOrientation(Up, 1.5707964f);
-                reinterpret_cast<cAnimPlayer*>(Unknown6CF4)->setHeadingOffset(0.0f);
+                Unknown6CF4->setHeadingOffset(0.0f);
                 IsRidingFakie = 0;
             } else {
                 rotateOrientation(Up, -1.5707964f);
-                reinterpret_cast<cAnimPlayer*>(Unknown6CF4)->setHeadingOffset(3.1415927f);
+                Unknown6CF4->setHeadingOffset(3.1415927f);
                 IsRidingFakie = 1;
             }
             if (BoardKind == 2) {
-                playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x93, 0, 5);
+                Unknown6CF4->play(0x93, 0, 5);
             } else {
-                reinterpret_cast<cAnimPlayer*>(Unknown6CF4)->Unknown0C = 1;
-                playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x8F, 0, 5);
+                Unknown6CF4->IsFlipped = 1;
+                Unknown6CF4->play(0x8F, 0, 5);
             }
         } else if (side < -limit) {
             rotateOrientation(Up, 3.1415927f);
-            playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x8D, 0, 5);
+            Unknown6CF4->play(0x8D, 0, 5);
         } else {
             if (reinterpret_cast<tRiderEntryView*>(Entry)->Unknown28 && BoardKind == 2) {
                 rotateOrientation(Up, -1.5707964f);
             } else {
                 rotateOrientation(Up, 1.5707964f);
             }
-            playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x8F, 0, 5);
+            Unknown6CF4->play(0x8F, 0, 5);
         }
     } else {
         rotateOrientation(Side, -1.5707964f);
         if (side > limit) {
             rotateOrientation(Up, 3.1415927f);
-            playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x8A, 0, 5);
+            Unknown6CF4->play(0x8A, 0, 5);
         } else if (front > limit) {
             if (reinterpret_cast<tRiderEntryView*>(Entry)->Unknown28 && BoardKind == 2) {
                 rotateOrientation(Up, 1.5707964f);
-                reinterpret_cast<cAnimPlayer*>(Unknown6CF4)->setHeadingOffset(0.0f);
+                Unknown6CF4->setHeadingOffset(0.0f);
                 IsRidingFakie = 0;
             } else {
                 rotateOrientation(Up, -1.5707964f);
-                reinterpret_cast<cAnimPlayer*>(Unknown6CF4)->setHeadingOffset(3.1415927f);
+                Unknown6CF4->setHeadingOffset(3.1415927f);
                 IsRidingFakie = 1;
             }
             if (BoardKind == 2) {
-                playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x92, 0, 5);
+                Unknown6CF4->play(0x92, 0, 5);
             } else {
-                reinterpret_cast<cAnimPlayer*>(Unknown6CF4)->Unknown0C = 1;
-                playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x8C, 0, 5);
+                Unknown6CF4->IsFlipped = 1;
+                Unknown6CF4->play(0x8C, 0, 5);
             }
         } else if (side < -limit) {
-            playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x8B, 0, 5);
+            Unknown6CF4->play(0x8B, 0, 5);
         } else {
             if (reinterpret_cast<tRiderEntryView*>(Entry)->Unknown28 && BoardKind == 2) {
                 rotateOrientation(Up, -1.5707964f);
             } else {
                 rotateOrientation(Up, 1.5707964f);
             }
-            playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x8C, 0, 5);
+            Unknown6CF4->play(0x8C, 0, 5);
         }
     }
-    unsigned int clip = func_001503F8(reinterpret_cast<cAnimPlayer*>(Unknown6CF4));
+    unsigned int clip = Unknown6CF4->func_001503F8();
     tUnknownAnimEntry* bank = gAnimBankMan + (clip & 0x3F);
     t4Vector moved(*reinterpret_cast<const t3Vector*>(bank->func_001466F8((clip & 0xFFFF) >> 6)), 0.0f);
     t4Vector after = Rotation.xform(moved);
@@ -689,53 +688,53 @@ INCLUDE_ASM("ai/motion/wipeoutmotion", playFallAnim__14cWipeOutMotion);
 // Starts the animation for the way he falls, by which way up he meets the ground.
 void cWipeOutMotion::playFallAnim()
 {
-    bool lying = gRiderSequenceInfo[reinterpret_cast<cAnimPlayer*>(Unknown6CF4)->Unknown08].AnimCategory == 0x11;
+    bool lying = gRiderSequenceInfo[Unknown6CF4->CurrentAnimID].AnimCategory == 0x11;
     float along = Up * GroundNormal;
     if (along < -0.7f) {
         if (lying) {
-            playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x81, 0, 5);
+            Unknown6CF4->play(0x81, 0, 5);
         } else {
-            playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x87, 0, 5);
+            Unknown6CF4->play(0x87, 0, 5);
         }
         return;
     }
     if (along > 0.7f) {
         if (lying) {
-            playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x80, 0, 5);
+            Unknown6CF4->play(0x80, 0, 5);
         } else {
-            playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x86, 0, 5);
+            Unknown6CF4->play(0x86, 0, 5);
         }
         return;
     }
     along = Side * GroundNormal;
     if (along > 0.7f) {
         if (lying) {
-            playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x82, 0, 5);
+            Unknown6CF4->play(0x82, 0, 5);
         } else {
-            playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x88, 0, 5);
+            Unknown6CF4->play(0x88, 0, 5);
         }
         return;
     }
     if (along < -0.7f) {
         if (lying) {
-            playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x83, 0, 5);
+            Unknown6CF4->play(0x83, 0, 5);
         } else {
-            playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x89, 0, 5);
+            Unknown6CF4->play(0x89, 0, 5);
         }
         return;
     }
     along = Forward * GroundNormal;
     if (along > 0.0f) {
         if (lying) {
-            playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x7E, 0, 5);
+            Unknown6CF4->play(0x7E, 0, 5);
         } else {
-            playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x84, 0, 5);
+            Unknown6CF4->play(0x84, 0, 5);
         }
     } else {
         if (lying) {
-            playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x7F, 0, 5);
+            Unknown6CF4->play(0x7F, 0, 5);
         } else {
-            playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x85, 0, 5);
+            Unknown6CF4->play(0x85, 0, 5);
         }
     }
 }

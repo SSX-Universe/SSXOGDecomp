@@ -687,8 +687,8 @@ void tUnknown1EAAF0::func_001EADD0()
     Unknown2C = 0;
     Rate = 0.0f;
     Unknown14 = 0;
-    Unknown30 = 0;
-    Unknown34 = 0;
+    Previous = 0;
+    Next = 0;
     Unknown1C = 0;
     Value = 1.0f;
 }

@@ -30,7 +30,6 @@ struct tUnitEntry {
     int Unknown60;
 };
 t4Vector getDownHill(const t4Vector& v, const t4Vector& fallback);
-extern "C" int func_00150F70(cAnimPlayer* self, int kind);
 static inline bool isClipType(int clip, int type) { return gRiderSequenceInfo[clip].AnimCategory == type; }
 // Descriptive name: whether a rail or a wall isn't what the rider touched.
 static inline bool isLandable(int surface)
@@ -145,10 +144,6 @@ static inline t4Vector axisOf(const t4Matrix& matrix, int row)
                     matrix.Rows[row].Vector.W);
 }
 
-class cSkelSequenceList {
-public:
-    void changeHeadingOffset(float value);
-};
 #endif
 
 INCLUDE_ASM("ai/boarderground", leaveGround__8cBoarder);
@@ -320,7 +315,7 @@ INCLUDE_ASM("ai/boarderground", updateLeanOffset__8cBoarder);
 void cBoarder::updateLeanOffset()
 {
     LeanAngle = Lean.X * 1.0173614f;
-    if (reinterpret_cast<cAnimPlayer*>(Unknown6CF4)->Unknown08 == 0x50 || MotionState == 3 || ControlState == 0xB ||
+    if (Unknown6CF4->CurrentAnimID == 0x50 || MotionState == 3 || ControlState == 0xB ||
         ControlState == 2 || ControlState == 0x14 || ControlState == 0x15 || ControlState == 4 || ControlState == 5) {
         LeanOffset.RateSlide(0.0f, 66.666664f);
     } else {
@@ -380,9 +375,9 @@ void cBoarder::updateSkeleton()
         body.Rows[3].Vector.W = moved.Vector.W;
     }
 
-    cAnimPlayer* player = reinterpret_cast<cAnimPlayer*>(Unknown6CF4);
+    cRiderAnim* player = Unknown6CF4;
     if (player) {
-        if (!(ControlState == 1 && player->Unknown08) && player->Unknown08 != 0xD1 && player->Unknown08 != 0xEB &&
+        if (!(ControlState == 1 && player->CurrentAnimID) && player->CurrentAnimID != 0xD1 && player->CurrentAnimID != 0xEB &&
             ControlState != 6) {
             if (MotionState == 2 || MotionState == 4) {
                 place += DampGroundNormal * KneeOffset * reinterpret_cast<const tUnitEntry*>(Entry)->Unknown48;
@@ -529,9 +524,9 @@ INCLUDE_ASM("ai/boarderground", checkLanding__8cBoarderRC8t4VectorRfT2);
 // Whether the rider lands on his feet; gives how far the board is off the snow's direction and off its way up.
 bool cBoarder::checkLanding(const t4Vector& normal, float& angle, float& turn)
 {
-    cAnimPlayer* player = reinterpret_cast<cAnimPlayer*>(Unknown6CF4);
-    if (isClipType(player->Unknown08, 0x10) || isClipType(player->Unknown08, 0xF)) {
-        if (!func_00150F70(player, 1)) {
+    cRiderAnim* player = Unknown6CF4;
+    if (isClipType(player->CurrentAnimID, 0x10) || isClipType(player->CurrentAnimID, 0xF)) {
+        if (!player->isCurrentAnimEventSet(1)) {
             return false;
         }
     }
@@ -573,9 +568,9 @@ INCLUDE_ASM("ai/boarderground", endRailslide__8cBoarder);
 void cBoarder::endRailslide()
 {
     if (RailslideMode) {
-        cAnimPlayer* player = reinterpret_cast<cAnimPlayer*>(Unknown6CF4);
+        cRiderAnim* player = Unknown6CF4;
         player->setHeadingOffset(IsRidingFakie ? 3.1415927f : 0.0f);
-        if (static_cast<unsigned int>(player->Unknown08 - 0xAA) < 2) {
+        if (static_cast<unsigned int>(player->CurrentAnimID - 0xAA) < 2) {
             player->changeHeadingOffset(-3.1415927f);
             rotateOrientation(Up, 3.1415927f);
         }
@@ -589,7 +584,7 @@ INCLUDE_ASM("ai/boarderground", func_00115420__11cAnimPlayerf);
 #ifdef SKIP_ASM
 void cAnimPlayer::func_00115420(float value)
 {
-    reinterpret_cast<cSkelSequenceList*>(Unknown20)->changeHeadingOffset(value);
+    List.changeHeadingOffset(value);
 }
 #endif
 

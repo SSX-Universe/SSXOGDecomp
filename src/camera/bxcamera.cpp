@@ -1,6 +1,7 @@
 // The camera director: cBxCamera, which picks between CamCamera, CamScene, CamAnimation and CamRegion (SSX
 // Tricky's _Unknown/tu_001731F8 and tu_00175450). Evidence: strings, calls, the opcode pairing.
 #include "common.h"
+#include "ai/boarderanim.h"
 
 #ifdef SKIP_ASM
 #include "ai/ai.h"
@@ -51,13 +52,6 @@ static inline t3Vector divided(const t3Vector& v, float by)
     return t3Vector(v.Vector.X / by, v.Vector.Y / by, v.Vector.Z / by);
 }
 
-// An animation player as stopScene sees it: its vtable pointer is at 0x3D4.
-class tCamAnimPlayerView {
-public:
-    char Unknown000[0x3D4];
-    virtual ~tCamAnimPlayerView();
-    virtual void func_0015EE30(); // descriptive: resets it
-};
 // The number of riders of the race, through the settings object.
 static inline int& raceCount(cGameData& table)
 {
@@ -1162,10 +1156,10 @@ void cBxCamera::stopScene()
                 for (int j = 0; j < raceCount(gGameData); j++) {
                     cBoarder* rider = D_002852F8.getGame()->getRider(j);
                     if (rider->Unknown6CF4) {
-                        static_cast<tCamAnimPlayerView*>(rider->Unknown6CF4)->func_0015EE30();
+                        rider->Unknown6CF4->reset();
                     }
                     if (rider->Unknown6CF8) {
-                        static_cast<tCamAnimPlayerView*>(rider->Unknown6CF8)->func_0015EE30();
+                        rider->Unknown6CF8->reset();
                     }
                 }
                 Resources[i].IsPlaying = 0;

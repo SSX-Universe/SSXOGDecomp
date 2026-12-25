@@ -7,11 +7,15 @@
 #pragma interface "animbank.h"
 
 #include "animation/animblend.h"
+#include "ai/sequencelist.h"
+#include "math/vector.h"
 #include "bxassert.h"
 #include "memfill.h"
 
-class cUnknownHandler;
 class cUnknownRider;
+class cSequenceUpdate;
+class cSequenceExpire;
+class cBoarderSequence;
 class cBxReplayFrame;
 
 // What a clip's header word holds: bits 7 to 14 are the number of frames.
@@ -92,8 +96,17 @@ struct tUnknownClipFlags {
 
 // A clip being played (constructor 0x149138, vtable pointer at 0x1D0). The members up to 0x1D0 are those of the
 // unsplit base classes (tUnknown1EAAF0, tUnknown1EAC20).
+// One joint's three angles, as a clip's frames hold them (descriptive names).
+struct tJointAngles {
+    short X;
+    short Y;
+    short Z;
+};
+
 class cBoarderSequence {
 public:
+    // As a node of its list's ring (ai/sequencelist.h).
+    tUnknown1EAC20* ring() { return reinterpret_cast<tUnknown1EAC20*>(this); }
     int isEvent14JustSet();
     int isEvent14Set();
     int isEvent13JustSet();
@@ -151,8 +164,8 @@ public:
     cUnknownClip* func_001490C0(int index);
     cUnknownRider* getRider();
     void setRider(cUnknownRider* rider);
-    void setEndHandler(cUnknownHandler* handler);
-    void setUpdateHandler(cUnknownHandler* handler);
+    void setEndHandler(cSequenceExpire* handler);
+    void setUpdateHandler(cSequenceUpdate* handler);
     bool isAtClipStart();
     bool isAtClipEnd();
     void holdLastFrame();
@@ -160,42 +173,44 @@ public:
     void fadeOut(int frames);
     const int* words() const { return reinterpret_cast<const int*>(&Flags); } // the flags as two words
 
-    /* 0x000 */ char Unknown000[8];
-    /* 0x008 */ float Unknown08;
-    /* 0x00C */ float Unknown0C;
-    /* 0x010 */ float Unknown10;
-    /* 0x014 */ float Unknown14;
-    /* 0x018 */ int Unknown18;
-    /* 0x01C */ char Unknown1C;
-    /* 0x020 */ int Unknown20;
-    /* 0x024 */ int Unknown24;
+    /* 0x000 */ char Unknown000[8]; // the replay record's size and marker
+    /* 0x008 */ float Weight;
+    /* 0x00C */ float FadeSpeed;
+    /* 0x010 */ float FrameRateFactor;
+    /* 0x014 */ float HeadingOffset;
+    /* 0x018 */ int GraftingMask;
+    /* 0x01C */ char JointCount;
+    /* 0x020 */ int IsLooping;
+    /* 0x024 */ int HasExpired;
     /* 0x028 */ int Unknown28;
-    /* 0x02C */ int Unknown2C;
-    /* 0x030 */ cBoarderSequence* Unknown30;
+    /* 0x02C */ int HasExtras; // descriptive name
+    /* 0x030 */ cBoarderSequence* Previous;
     /* 0x034 */ cBoarderSequence* Next;
-    /* 0x038 */ char Unknown038[0x19C];
+    /* 0x038 */ tJointAngles Joints[22]; // descriptive name: the pose the sequence blends to
+    /* 0x0BC */ t3Vector Extras[22];     // descriptive name: the joints' offsets
+    /* 0x1C4 */ t3Vector Position;       // descriptive name: the root's
+    /* 0x1D0 */ const void* VtablePtr;
     /* 0x1D4 */ int Unknown1D4; // the start of the 0x4C bytes a replay keeps
     /* 0x1D8 */ int Unknown1D8;
     /* 0x1DC */ int Id; // the clip's id
-    /* 0x1E0 */ int Unknown1E0;
+    /* 0x1E0 */ int Category;
     /* 0x1E4 */ int Count;
     /* 0x1E8 */ float Frames[3];
     /* 0x1F4 */ float Weights[3];
-    /* 0x200 */ int Unknown200;
+    /* 0x200 */ int HasUpdateRule;
     /* 0x204 */ int Unknown204;
     /* 0x208 */ int HoldFrame;
-    /* 0x20C */ int Unknown20C;
-    /* 0x210 */ int Expired;
+    /* 0x20C */ int IsFlipped;
+    /* 0x210 */ int HasExpireRule;
     /* 0x214 */ tUnknownClipFlags Flags; // the events passed in the last step
-    /* 0x21C */ int Unknown21C; // which of a state's variants was picked
+    /* 0x21C */ int Variant; // which of a state's variants was picked
     /* 0x220 */ cUnknownRider* Rider;
     /* 0x224 */ cUnknownClip* Anims[3];
     /* 0x230 */ unsigned short Unknown230[4]; // the clip code of each layer
-    /* 0x238 */ cUnknownHandler* Unknown238;
-    /* 0x23C */ cUnknownHandler* Unknown23C;
+    /* 0x238 */ cSequenceUpdate* Update;
+    /* 0x23C */ cSequenceExpire* Expire;
 };
 
-// The list of the clips a rider is playing: a ring of cBoarderSequence whose head is the node inside the list.
 extern "C" void blendAngleList(void* out, const void* next, int count, float amount);
 
 // The part of a state a replay keeps (from 0x1D4).
@@ -203,23 +218,6 @@ struct tUnknownClipStateRecord {
     int Size;
     int Marker;
     char Unknown08[0x44];
-};
-
-class cSkelSequenceList {
-public:
-    cBoarderSequence* findState(int id);
-    cBoarderSequence* getState(int id);
-    void changeHeadingOffset(float amount);
-    void func_00148798(int value);
-    void clearHoldFrames();
-    void clearHoldFramesOfType(int value);
-    void clearAllExpired();
-    void fadeOutAll(int frames);
-
-    cBoarderSequence* end() { return reinterpret_cast<cBoarderSequence*>(&Unknown000[0x1D4]); }
-
-    /* 0x000 */ char Unknown000[0x34];
-    /* 0x034 */ cBoarderSequence* Head;
 };
 
 struct tUnknownClipInfo {

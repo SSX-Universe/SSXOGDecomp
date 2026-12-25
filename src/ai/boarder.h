@@ -38,6 +38,9 @@ struct tAIUnknown5760 {
     /* 0x00 */ t4Vector Rows[4];
 };
 
+class cRiderAnim; // ai/boarderanim.h
+class cHairAnim;
+
 class cBoarder : public cBoarderCache, public cBoarderState {
 public:
     void dropModel();
@@ -267,8 +270,8 @@ public:
     /* 0x6C8 */ float LastLandSpeed; // unchecked. the landing and wipeout sounds take their volume from it
     /* 0x6CC */ tUnknown1EE3E8 Model; // checked: the model object; descriptive name
     char UnknownPad6CE8[0x6CF4 - 0x6CC - sizeof(tUnknown1EE3E8)];
-    /* 0x6CF4 */ void* Unknown6CF4; // checked. an animation player (writeBoarderAnimStates writes it to the replay)
-    /* 0x6CF8 */ void* Unknown6CF8; // checked. a second one
+    /* 0x6CF4 */ cRiderAnim* Unknown6CF4; // checked. an animation player (writeBoarderAnimStates writes it to the replay)
+    /* 0x6CF8 */ cHairAnim* Unknown6CF8;  // checked. a second one
     /* 0x6CFC */ tUnknown1EB0C0 Textures; // checked; descriptive name
     char UnknownPad6D5C[sizeof(cBoarderTextures) - sizeof(tUnknown1EB0C0)];
     /* ...... */ char UnknownPad46C0[sizeof(cBoarderAnim)]; // SSX Tricky's animation sequences: not here, or unknown

@@ -11,8 +11,6 @@
 #include "ai/ai.h"
 
 #ifdef SKIP_ASM
-void func_00150460(cAnimPlayer* player);
-extern "C" void func_00150A10(cAnimPlayer* player);
 
 // The spin command as this game lays it out (descriptive names).
 struct tSpinCmdView {
@@ -192,7 +190,7 @@ INCLUDE_ASM("ai/control/spincontrol", update__18cNaturalAirControlRC11tControlCm
 #ifdef SKIP_ASM
 void cNaturalAirControl::update(const tControlCmd& cmd)
 {
-    int animation = reinterpret_cast<cAnimPlayer*>(Unknown6CF4)->Unknown08;
+    int animation = Unknown6CF4->CurrentAnimID;
     if (animation == 0x53) {
         Crouch.set(1.0f);
     } else {
@@ -204,7 +202,7 @@ void cNaturalAirControl::update(const tControlCmd& cmd)
             if (animation != 0x53) {
                 AirCycle.set(1.0f - Crouch.X);
                 if (AirPredictor.getUnknown44() > 0.35f) {
-                    func_00150460(reinterpret_cast<cAnimPlayer*>(Unknown6CF4));
+                    Unknown6CF4->func_00150460();
                 }
                 setControlState(0x13);
             }
@@ -341,10 +339,10 @@ void cSpinControl::update(const tControlCmd& cmd)
     }
     if ((spin == 0.0f && flip == 0.0f) || cSpinControlState::SpinState == 2) {
         if (cSpinControlState::SpinState != 2) {
-            cAnimPlayer* clip = reinterpret_cast<cAnimPlayer*>(Unknown6CF4);
-            clip->Unknown10Rate = Entry->Stats[12] * 0.674178123f * (1.0f / 255.0f) + 0.544913888f;
-            func_00150A10(clip);
-            reinterpret_cast<cAnimPlayer*>(Unknown6CF4)->Unknown10Rate = 1.0f;
+            cRiderAnim* clip = Unknown6CF4;
+            clip->FrameRateFactor = Entry->Stats[12] * 0.674178123f * (1.0f / 255.0f) + 0.544913888f;
+            clip->func_00150A10();
+            Unknown6CF4->FrameRateFactor = 1.0f;
             cSpinControlState::SpinState = 2;
             if (cSpinControlState::MaxSpinSpeed < 0.0f) {
                 cSpinControlState::MaxSpinSpeed = 0.0f;
@@ -358,7 +356,7 @@ void cSpinControl::update(const tControlCmd& cmd)
                 cSpinControlState::MinFlipSpeed = cSpinControlState::LeastSpinSpeed;
             }
             LeastFlipSpeed = 0.0f;
-            int animation = reinterpret_cast<cAnimPlayer*>(Unknown6CF4)->Unknown08;
+            int animation = Unknown6CF4->CurrentAnimID;
             if (animation == 0x6B || animation == 0x6C) {
                 cSpinControlState::OutOfSpinPercent = 0.0f;
                 cSpinControlState::OutOfSpinAngle = 3.1415927f;
@@ -372,8 +370,8 @@ void cSpinControl::update(const tControlCmd& cmd)
                 cSpinControlState::OutOfSpinAngle = 0.0f;
             }
         } else {
-            cAnimPlayer* player = reinterpret_cast<cAnimPlayer*>(Unknown6CF4);
-            int animation = player->Unknown08;
+            cRiderAnim* player = Unknown6CF4;
+            int animation = player->CurrentAnimID;
             if (animation == 0x6B || animation == 0x6C) {
                 float frame = player->getClipProgress();
                 float turned = (frame - cSpinControlState::OutOfSpinPercent) * 3.1415927f;
@@ -436,21 +434,21 @@ void cSpinControl::update(const tControlCmd& cmd)
 
     switch (cSpinControlState::SpinState) {
     case 0:
-        if (isClipType(reinterpret_cast<cAnimPlayer*>(Unknown6CF4)->Unknown08, 0xD)) {
+        if (isClipType(Unknown6CF4->CurrentAnimID, 0xD)) {
             cSpinControlState::SpinState = 1;
         }
         break;
     case 2:
         if (EA::Math::fAbs(SpinSpeed) < 0.7f && EA::Math::fAbs(FlipSpeed) < 0.7f) {
-            cAnimPlayer* player = reinterpret_cast<cAnimPlayer*>(Unknown6CF4);
-            if (player->Unknown08 == 0x6B || player->Unknown08 == 0x6C) {
+            cRiderAnim* player = Unknown6CF4;
+            if (player->CurrentAnimID == 0x6B || player->CurrentAnimID == 0x6C) {
                 if (!player->isClipFinished()) {
                     break;
                 }
             }
-            if (isClipType(reinterpret_cast<cAnimPlayer*>(Unknown6CF4)->Unknown08, 0xC) ||
-                isClipType(reinterpret_cast<cAnimPlayer*>(Unknown6CF4)->Unknown08, 0xD)) {
-                playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x52, 0, 5);
+            if (isClipType(Unknown6CF4->CurrentAnimID, 0xC) ||
+                isClipType(Unknown6CF4->CurrentAnimID, 0xD)) {
+                Unknown6CF4->play(0x52, 0, 5);
             }
             getScoring()->func_001377B8();
             AirCycle.clear();
@@ -594,7 +592,7 @@ INCLUDE_ASM("ai/control/spincontrol", update__18cUnknown7E0ControlRC11tControlCm
 void cUnknown7E0Control::update(const tControlCmd& cmd)
 {
     const tSpinCmdView& stick = reinterpret_cast<const tSpinCmdView&>(cmd);
-    int animation = reinterpret_cast<cAnimPlayer*>(Unknown6CF4)->Unknown08;
+    int animation = Unknown6CF4->CurrentAnimID;
     if (animation != 0x52 && animation != 0x45) {
         AirCycle.clear();
         if (animation == 0x54) {
@@ -610,10 +608,10 @@ void cUnknown7E0Control::update(const tControlCmd& cmd)
         tUnknown7E0ControlState::Unknown18 ^= 1;
         IsRidingFakie ^= 1;
         rotateOrientation(Up, 3.1415927f);
-        cAnimPlayer* player = reinterpret_cast<cAnimPlayer*>(Unknown6CF4);
+        cRiderAnim* player = Unknown6CF4;
         player->setHeadingOffset(IsRidingFakie ? 3.1415927f : 0.0f);
-        player->Unknown0C = IsRidingFakie != 0;
-        playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x54, 0, 5);
+        player->IsFlipped = IsRidingFakie != 0;
+        Unknown6CF4->play(0x54, 0, 5);
     } else {
         func_00111E20();
         if (0.0f < Velocity.Vector.Z) {
@@ -634,13 +632,13 @@ void cUnknown7E0Control::update(const tControlCmd& cmd)
         playPunchAnim(stick.getUnknown11(), (*reinterpret_cast<const int*>(&cmd) >> 12) & 1);
         if (tUnknown7E0ControlState::Unknown10) {
             if (moving) {
-                playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x51, 0, 5);
+                Unknown6CF4->play(0x51, 0, 5);
                 tUnknown7E0ControlState::Unknown10 = 0;
             } else {
                 free = false;
             }
         } else if (!tUnknown7E0ControlState::Unknown14) {
-            playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x51, 0, 5);
+            Unknown6CF4->play(0x51, 0, 5);
         }
         float x;
         float y;
@@ -681,21 +679,21 @@ void cUnknown7E0Control::update(const tControlCmd& cmd)
                 angle = arcTangent(y, x);
             }
             if (2.3561945f < angle || angle < -2.3561945f) {
-                playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x5C, 0, 5);
+                Unknown6CF4->play(0x5C, 0, 5);
             } else if (1.57079637f < angle && angle < 3.1415927f) {
-                playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x58, 0, 5);
+                Unknown6CF4->play(0x58, 0, 5);
             } else if (0.785398185f < angle && angle < 2.3561945f) {
-                playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x56, 0, 5);
+                Unknown6CF4->play(0x56, 0, 5);
             } else if (0.0f < angle && angle < 1.57079637f) {
-                playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x57, 0, 5);
+                Unknown6CF4->play(0x57, 0, 5);
             } else if (-0.785398185f < angle && angle < 0.785398185f) {
-                playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x5B, 0, 5);
+                Unknown6CF4->play(0x5B, 0, 5);
             } else if (-1.57079637f < angle && angle < 0.0f) {
-                playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x59, 0, 5);
+                Unknown6CF4->play(0x59, 0, 5);
             } else if (-2.3561945f < angle && angle < -0.785398185f) {
-                playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x55, 0, 5);
+                Unknown6CF4->play(0x55, 0, 5);
             } else if (-3.1415927f < angle && angle < -1.57079637f) {
-                playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x5A, 0, 5);
+                Unknown6CF4->play(0x5A, 0, 5);
             }
             flagEventBoostPowerUp(getScoring()->evLateSpin(IsRidingFakie));
             setControlState(0x10);

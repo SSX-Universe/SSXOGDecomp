@@ -142,7 +142,7 @@ void cRailSlideControl::gainFocus(int previous)
 {
     cRailSlideControlState::RailTurn = 0;
     TurnedAngle = 0;
-    float heading = reinterpret_cast<cAnimPlayer*>(Unknown6CF4)->Unknown18;
+    float heading = Unknown6CF4->HeadingOffset;
     getScoring()->evSpin(0);
     IsJumpHeld = 0;
     Brake.clear();
@@ -150,38 +150,38 @@ void cRailSlideControl::gainFocus(int previous)
         rotateOrientation(Up, -1.5707964f);
         if (IsRidingFakie) {
             if (BoardKind == 2) {
-                reinterpret_cast<cAnimPlayer*>(Unknown6CF4)->setHeadingOffset(heading + 1.5707964f);
+                Unknown6CF4->setHeadingOffset(heading + 1.5707964f);
             } else {
-                cAnimPlayer* player = reinterpret_cast<cAnimPlayer*>(Unknown6CF4);
+                cRiderAnim* player = Unknown6CF4;
                 IsRidingFakie = 0;
-                player->Unknown0C = 0;
+                player->IsFlipped = 0;
                 player->setHeadingOffset(heading - 1.5707964f);
             }
             RailslideMode = 4;
-            playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x97, 0, 5);
+            Unknown6CF4->play(0x97, 0, 5);
         } else {
-            reinterpret_cast<cAnimPlayer*>(Unknown6CF4)->setHeadingOffset(heading - 1.5707964f);
-            playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x96, 0, 5);
+            Unknown6CF4->setHeadingOffset(heading - 1.5707964f);
+            Unknown6CF4->play(0x96, 0, 5);
         }
     } else if (RailslideMode == 4) {
         rotateOrientation(Up, 1.5707964f);
         if (IsRidingFakie) {
             if (BoardKind == 2) {
-                reinterpret_cast<cAnimPlayer*>(Unknown6CF4)->setHeadingOffset(heading - 1.5707964f);
+                Unknown6CF4->setHeadingOffset(heading - 1.5707964f);
             } else {
-                cAnimPlayer* player = reinterpret_cast<cAnimPlayer*>(Unknown6CF4);
+                cRiderAnim* player = Unknown6CF4;
                 IsRidingFakie = 0;
-                player->Unknown0C = 0;
+                player->IsFlipped = 0;
                 player->setHeadingOffset(heading + 1.5707964f);
             }
             RailslideMode = 3;
-            playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x96, 0, 5);
+            Unknown6CF4->play(0x96, 0, 5);
         } else {
-            reinterpret_cast<cAnimPlayer*>(Unknown6CF4)->setHeadingOffset(heading + 1.5707964f);
-            playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x97, 0, 5);
+            Unknown6CF4->setHeadingOffset(heading + 1.5707964f);
+            Unknown6CF4->play(0x97, 0, 5);
         }
     } else {
-        playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x94, 0, 5);
+        Unknown6CF4->play(0x94, 0, 5);
     }
 }
 #endif
@@ -216,7 +216,7 @@ void cRailSlideControl::update(const tControlCmd& cmd)
                 setControlState(0xE);
             }
         }
-    } else if (reinterpret_cast<cAnimPlayer*>(Unknown6CF4)->isClipFinished()) {
+    } else if (Unknown6CF4->isClipFinished()) {
         updateTurn();
     }
     if (stick.Reset) {
@@ -252,27 +252,27 @@ void cRailSlideControl::updateTurn()
     switch (cRailSlideControlState::RailTurn) {
     case 3:
         RailslideMode = 1;
-        playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x94, 0, 5);
+        Unknown6CF4->play(0x94, 0, 5);
         break;
     case 4:
         if (BoardKind == 2) {
             IsRidingFakie ^= 1;
         } else {
-            cAnimPlayer* player = reinterpret_cast<cAnimPlayer*>(Unknown6CF4);
+            cRiderAnim* player = Unknown6CF4;
             ASSERT(player);
             IsRidingFakie = 1;
-            player->Unknown0C = 1;
+            player->IsFlipped = 1;
         }
         RailslideMode = 2;
-        playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x95, 0, 5);
+        Unknown6CF4->play(0x95, 0, 5);
         break;
     case 2:
         RailslideMode = 3;
-        playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x96, 0, 5);
+        Unknown6CF4->play(0x96, 0, 5);
         break;
     case 1:
         RailslideMode = 4;
-        playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x97, 0, 5);
+        Unknown6CF4->play(0x97, 0, 5);
         break;
     case 0:
         break;
@@ -287,8 +287,8 @@ INCLUDE_ASM("ai/control/railslidecontrol", turnOnRail);
 // Turns the rider a quarter round on the rail, to one side or the other.
 void turnOnRail(cRailSlideControl* control, bool side)
 {
-    cAnimPlayer* player = reinterpret_cast<cAnimPlayer*>(control->Unknown6CF4);
-    float heading = player->Unknown18;
+    cRiderAnim* player = control->Unknown6CF4;
+    float heading = player->HeadingOffset;
     if (control->BoardKind == 2) {
         int foot = reinterpret_cast<tRiderEntryView*>(control->Entry)->Unknown28;
         if (foot) {
@@ -298,52 +298,52 @@ void turnOnRail(cRailSlideControl* control, bool side)
             control->IsRidingFakie ^= 1;
         }
     } else if (control->IsRidingFakie) {
-        player->Unknown0C = 0;
+        player->IsFlipped = 0;
         control->IsRidingFakie = 0;
     }
     if (side) {
-        reinterpret_cast<cAnimPlayer*>(control->Unknown6CF4)->setHeadingOffset(heading - 1.5707964f);
+        control->Unknown6CF4->setHeadingOffset(heading - 1.5707964f);
         control->TurnedAngle -= 0x5A;
         control->getScoring()->evSpin(control->TurnedAngle);
         switch (control->RailslideMode) {
         case 0:
         case 1:
-            playBoarderClip(reinterpret_cast<int>(control->Unknown6CF4), 0x98, 0, 5);
+            control->Unknown6CF4->play(0x98, 0, 5);
             control->cRailSlideControlState::RailTurn = 2;
             break;
         case 2:
-            playBoarderClip(reinterpret_cast<int>(control->Unknown6CF4), 0x9B, 0, 5);
+            control->Unknown6CF4->play(0x9B, 0, 5);
             control->cRailSlideControlState::RailTurn = 1;
             break;
         case 3:
-            playBoarderClip(reinterpret_cast<int>(control->Unknown6CF4), 0x9D, 0, 5);
+            control->Unknown6CF4->play(0x9D, 0, 5);
             control->cRailSlideControlState::RailTurn = 4;
             break;
         case 4:
-            playBoarderClip(reinterpret_cast<int>(control->Unknown6CF4), 0x9E, 0, 5);
+            control->Unknown6CF4->play(0x9E, 0, 5);
             control->cRailSlideControlState::RailTurn = 3;
             break;
         }
     } else {
-        reinterpret_cast<cAnimPlayer*>(control->Unknown6CF4)->setHeadingOffset(heading + 1.5707964f);
+        control->Unknown6CF4->setHeadingOffset(heading + 1.5707964f);
         control->TurnedAngle += 0x5A;
         control->getScoring()->evSpin(control->TurnedAngle);
         switch (control->RailslideMode) {
         case 0:
         case 1:
-            playBoarderClip(reinterpret_cast<int>(control->Unknown6CF4), 0x9A, 0, 5);
+            control->Unknown6CF4->play(0x9A, 0, 5);
             control->cRailSlideControlState::RailTurn = 1;
             break;
         case 2:
-            playBoarderClip(reinterpret_cast<int>(control->Unknown6CF4), 0x99, 0, 5);
+            control->Unknown6CF4->play(0x99, 0, 5);
             control->cRailSlideControlState::RailTurn = 2;
             break;
         case 3:
-            playBoarderClip(reinterpret_cast<int>(control->Unknown6CF4), 0x9C, 0, 5);
+            control->Unknown6CF4->play(0x9C, 0, 5);
             control->cRailSlideControlState::RailTurn = 3;
             break;
         case 4:
-            playBoarderClip(reinterpret_cast<int>(control->Unknown6CF4), 0x9F, 0, 5);
+            control->Unknown6CF4->play(0x9F, 0, 5);
             control->cRailSlideControlState::RailTurn = 4;
             break;
         }
