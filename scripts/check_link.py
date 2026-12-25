@@ -47,6 +47,16 @@ def cpp_units():
         return [(u["name"], os.path.join(ROOT, u["base_path"])) for u in json.load(f)["units"] if "base_path" in u]
 
 
+def copied_names(unit):
+    """The symbols a unit compiles only as its copy of a function another unit has first (// compiled as: <symbol>):
+    retail's linker had both."""
+    path = os.path.join(ROOT, "src", unit + ".cpp")
+    if not os.path.exists(path):
+        return set()
+    with open(path, errors="replace") as f:
+        return set(re.findall(r"^\s*// compiled as: (\S+)", f.read(), re.M))
+
+
 def owners(syms, shndx):
     """(sorted offsets, names) of the named symbols of one section, to find what a relocation belongs to."""
     found = sorted((value, name) for name, value, _, info, sec in syms
@@ -60,7 +70,9 @@ def main():
     strong = collections.defaultdict(list)
     defined = set()
     users = collections.defaultdict(set)
+    copies = {}
     for unit, path in cpp_units():
+        copies[unit] = copied_names(unit)
         if not os.path.exists(path):
             sys.exit(f"{path} is missing: build first")
         secs, syms, relocs = read_elf(path)
@@ -73,7 +85,7 @@ def main():
                 undefined.add(i)
             else:
                 defined.add(name)
-                if bind == STB_GLOBAL and shndx != SHN_COMMON:
+                if bind == STB_GLOBAL and shndx != SHN_COMMON and name not in copies.get(unit, ()):
                     strong[name].append(unit)
         for target, entries in relocs.items():
             offsets, names = None, None

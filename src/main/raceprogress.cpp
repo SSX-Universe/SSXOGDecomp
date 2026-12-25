@@ -26,7 +26,7 @@ extern tHeatDef D_0027E888[6];
 extern tHeatDef D_0027E918[6];
 extern int D_002C4690;
 extern int D_002C4694;
-extern int D_0027BBFC;
+extern int D_0027BBFC[];
 extern int D_002AF8C0[4]; // what each medal is worth
 extern "C" void func_0015A890(cWorldCircuit* self, int amount);
 extern "C" void func_001599D8(cWorldCircuit* self, int before, int after, int medal);
@@ -265,7 +265,7 @@ void cWorldCircuit::restartHeats()
 
 INCLUDE_ASM("main/raceprogress", endRace__13cWorldCircuit);
 #ifdef SKIP_ASM
-// 84.67%: checked against the assembly; the behaviour is the same; registers; 12 bytes shorter (ours shares more of
+// 85.2%: checked against the assembly; the behaviour is the same; registers; 12 bytes shorter (ours shares more of
 // the career accesses)
 // The end of a race or heat: the medal for the place, the money for a better medal and the unlocks.
 void cWorldCircuit::endRace()
@@ -344,7 +344,7 @@ void cWorldCircuit::endRace()
     func_001599D8(this, old, now, place);
     if (D_002C4694) {
         ASSERT(D_002C4694 < 0x33);
-        D_0027BBFC = 1;
+        D_0027BBFC[0] = 1;
     }
 }
 #endif
