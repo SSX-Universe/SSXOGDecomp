@@ -4537,27 +4537,27 @@ void cSaveOverlay::drawRect(const tARGB& colour, float x, float y, float w, floa
 }
 #endif
 
-INCLUDE_ASM("ui/overlayman", func_001B4A78);
+INCLUDE_ASM("ui/overlayman", func_001D9078__12cSaveOverlay);
 #ifdef SKIP_ASM
 // 80.6%: 24 bytes shorter; retail loads the constants in another order (checked against the assembly; the
 // checker's constant message is from the order of the literals)
 // Draws the box shown while the memory card is written: the message, a bar of fifteen divisions filled to the
 // progress, and whatever the dialogue draws over it.
-extern "C" void func_001B4A78(cSaveOverlay* overlay)
+void cSaveOverlay::func_001D9078()
 {
     D_00295E90.func_0011ED48(3);
     D_00295E90.func_0011ECD8(-1, 1);
     D_00295E90.func_0011ED18(0x10);
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
-    overlay->func_001A9AE0(96.0f, 120.0f, 448.0f, 120.0f);
-    tOverlayPicture* picture = func_001A8DF8(&static_cast<cBackdropOverlay&>(*overlay), 0x54);
+    func_001A9AE0(96.0f, 120.0f, 448.0f, 120.0f);
+    tOverlayPicture* picture = func_001A8DF8(&static_cast<cBackdropOverlay&>(*this), 0x54);
     float height = picture->Height * 0.8f;
     D_00295E90.func_0011ED18(0x11);
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
-    overlay->func_001A9CA0(1, 136.0f, 180.0f, 348.0f, height);
+    func_001A9CA0(1, 136.0f, 180.0f, 348.0f, height);
     cFont* font = D_002852F8.getGame()->MenuFont;
     unsigned short text[256];
-    formatText(text, func_0019A998(0x75), reinterpret_cast<char*>(overlay) + 0xE8);
+    formatText(text, func_0019A998(0x75), reinterpret_cast<char*>(this) + 0xE8);
     float bottom = height + 180.0f;
     float half = 0.5f;
     float step = 23.2f;
@@ -4571,20 +4571,20 @@ extern "C" void func_001B4A78(cSaveOverlay* overlay)
         gShapeRenderer.drawLine(x, 180.0f + half, x, bottom - 1.0f);
         x += step;
     }
-    float progress = overlay->Unknown38;
+    float progress = Unknown38;
     if (0.0f < progress) {
         gShapeRenderer.setColour(0.8f, 0.0f, 0.9f, 0.0f);
-        overlay->func_001A9CA0(1, 136.0f - 1.0f, 180.0f, step * 14.0f * progress + step, height);
+        func_001A9CA0(1, 136.0f - 1.0f, 180.0f, step * 14.0f * progress + step, height);
     }
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
-    overlay->func_001A9CA0(2, 136.0f, 180.0f - 0.5f, 348.0f, height);
-    overlay->func_001DC458();
+    func_001A9CA0(2, 136.0f, 180.0f - 0.5f, 348.0f, height);
+    func_001DC458();
 }
 #endif
 
-INCLUDE_ASM("ui/overlayman", func_001B4D90__12cSaveOverlay);
+INCLUDE_ASM("ui/overlayman", func_001DC458__12cSaveOverlay);
 #ifdef SKIP_ASM
-void cSaveOverlay::func_001B4D90()
+void cSaveOverlay::func_001DC458()
 {
     D_00295E90.func_0011ED18(0x13);
     cUnknown19AA08 box;
@@ -4598,19 +4598,19 @@ void cSaveOverlay::func_001B4D90()
 }
 #endif
 
-INCLUDE_ASM("ui/overlayman", func_001B4E90);
+INCLUDE_ASM("ui/overlayman", func_001DC468__12cSaveOverlay);
 #ifdef SKIP_ASM
 // 76.0%: checked against the assembly; registers; retail also loads the card's slot number before the call of
 // func_00211DA0 and does not use it
 void func_0016C040(cPS2MemCard* card, unsigned short* name);
 // Draws the save screen: the card's name, its saves with the chosen one behind a bar, and the three buttons.
-extern "C" void func_001B4E90(cSaveOverlay* overlay)
+void cSaveOverlay::func_001DC468()
 {
     tARGB normal(1.0f, 1.0f, 1.0f, 1.0f);
     tARGB faded(0.5f, 1.0f, 1.0f, 1.0f);
     tARGB chosen(1.0f, 1.0f, 0.8203125f, 0.0f);
     tARGB bar(0.7f, 40.0f / 256.0f, 75.0f / 256.0f, 200.0f / 256.0f);
-    if (overlay->cMCOverlayManager::Unknown44 != 8) {
+    if (cMCOverlayManager::Unknown44 != 8) {
         normal = tARGB(1.0f, 0.4f, 0.4f, 0.4f);
         chosen = tARGB(0.4f, 1.0f, 0.8203125f, 0.0f);
         bar = tARGB(0.4f, 40.0f / 256.0f, 75.0f / 256.0f, 200.0f / 256.0f);
@@ -4627,12 +4627,12 @@ extern "C" void func_001B4E90(cSaveOverlay* overlay)
     gShapeRenderer.setColour(normal);
     gShapeRenderer.drawRect(0.0f, 48.0f, 512.0f, 1.0f);
 
-    tOverlayPicture* edge = func_001A8DF8(overlay, 0x54);
-    func_001A90B8(overlay, 0x4D, 0xB, 256.0f, 48.0f, edge->Width, 1.0f);
-    func_001A90B8(overlay, 0x4D, 2, 256.0f, 48.0f, edge->Width, 1.0f);
-    func_001A90B8(overlay, 0x4D, 0xD, 384.0f, 49.0f, edge->Width, 1.0f);
-    func_001A90B8(overlay, 0x4D, 4, 385.0f, 49.0f, edge->Width, 1.0f);
-    func_001A90B8(overlay, 0x4D, 0xB, 512.0f - edge->Width, 48.0f, edge->Width, 1.0f);
+    tOverlayPicture* edge = func_001A8DF8(this, 0x54);
+    func_001A90B8(this, 0x4D, 0xB, 256.0f, 48.0f, edge->Width, 1.0f);
+    func_001A90B8(this, 0x4D, 2, 256.0f, 48.0f, edge->Width, 1.0f);
+    func_001A90B8(this, 0x4D, 0xD, 384.0f, 49.0f, edge->Width, 1.0f);
+    func_001A90B8(this, 0x4D, 4, 385.0f, 49.0f, edge->Width, 1.0f);
+    func_001A90B8(this, 0x4D, 0xB, 512.0f - edge->Width, 48.0f, edge->Width, 1.0f);
 
     tARGB clear(0.0f, 1.0f, 1.0f, 1.0f);
     D_00295E90.func_0011ECD8(-1, 1);
@@ -4641,10 +4641,10 @@ extern "C" void func_001B4E90(cSaveOverlay* overlay)
     gShapeRenderer.func_0019FF30(511.0f, 48.0f, 511.0f, 360.0f, normal, clear);
 
     D_00295E90.func_0011ED18(0xD);
-    font->textf(1.3f, 38.399998f, 19.2f, text(overlay->TitleText));
+    font->textf(1.3f, 38.399998f, 19.2f, text(TitleText));
 
     // The results of these are not used.
-    switch (overlay->cMCOverlayManager::Unknown16C->func_00211DA0()) {
+    switch (cMCOverlayManager::Unknown16C->func_00211DA0()) {
     case 1:
         text(0x98);
         break;
@@ -4656,13 +4656,13 @@ extern "C" void func_001B4E90(cSaveOverlay* overlay)
         break;
     }
     unsigned short line[0x40];
-    func_0019A8F0(line, "%s %d", text(0x84), *reinterpret_cast<int*>(reinterpret_cast<char*>(overlay->cMCOverlayManager::Unknown16C) + 0xC) + 1);
+    func_0019A8F0(line, "%s %d", text(0x84), *reinterpret_cast<int*>(reinterpret_cast<char*>(cMCOverlayManager::Unknown16C) + 0xC) + 1);
     int width = font->textExtent(line, 0, 1.0f);
     gShapeRenderer.setColour(normal);
     font->func_001A1368(128.0f - width * 0.5f, 67.2f, line);
 
     unsigned short name[0x80];
-    func_0016C040(overlay->cMCOverlayManager::Unknown16C, name);
+    func_0016C040(cMCOverlayManager::Unknown16C, name);
     int nameWidth = font->textExtent(name, 0, 0.8f);
     gShapeRenderer.setColour(normal);
     font->func_001A1578(0.8f, 128.0f - nameWidth * 0.5f, 91.2f, name);
@@ -4670,9 +4670,9 @@ extern "C" void func_001B4E90(cSaveOverlay* overlay)
     D_00295E90.func_0011ED18(0xE);
     float y = 168.0f;
     unsigned short title[0x80];
-    for (int i = 0; i < *reinterpret_cast<int*>(reinterpret_cast<char*>(overlay->cMCOverlayManager::Unknown16C) + 0x10); i++) {
-        overlay->func_001D9548(i, title);
-        if (i == overlay->cMCOverlayManager::Unknown2C) {
+    for (int i = 0; i < *reinterpret_cast<int*>(reinterpret_cast<char*>(cMCOverlayManager::Unknown16C) + 0x10); i++) {
+        func_001D9548(i, title);
+        if (i == cMCOverlayManager::Unknown2C) {
             if (textLength(title)) {
                 D_00295E90.func_0011ED18(0xA);
                 D_00295E90.func_0011ECD8(-1, 1);
@@ -4698,23 +4698,23 @@ extern "C" void func_001B4E90(cSaveOverlay* overlay)
     float y1 = step * 2.0f + 340.8f;
     float y2 = step * 4.0f + 340.8f;
     float y3 = step * 3.0f + 340.8f;
-    gShapeRenderer.setColour(overlay->cMCOverlayManager::Unknown0C ? normal : faded);
+    gShapeRenderer.setColour(cMCOverlayManager::Unknown0C ? normal : faded);
     font->func_001A1368(531.2f, y1, first);
     y1 += -2.0f;
-    gShapeRenderer.setColour(overlay->cMCOverlayManager::mCanLoadFrom ? normal : faded);
+    gShapeRenderer.setColour(cMCOverlayManager::mCanLoadFrom ? normal : faded);
     font->func_001A1368(531.2f, y2, second);
     y2 += -2.0f;
-    gShapeRenderer.setColour(overlay->cMCOverlayManager::mCanDelete ? normal : faded);
+    gShapeRenderer.setColour(cMCOverlayManager::mCanDelete ? normal : faded);
     font->func_001A1368(531.2f, y3, third);
-    gShapeRenderer.setColour(overlay->cMCOverlayManager::Unknown0C ? normal : faded);
+    gShapeRenderer.setColour(cMCOverlayManager::Unknown0C ? normal : faded);
     y3 += -2.0f;
-    func_001A90B8(overlay, 0x58, 0, 503.2f, y1, 1.0f, 1.0f);
-    gShapeRenderer.setColour(overlay->cMCOverlayManager::mCanLoadFrom ? normal : faded);
-    func_001A90B8(overlay, 0x56, 0, 503.2f, y2, 1.0f, 1.0f);
+    func_001A90B8(this, 0x58, 0, 503.2f, y1, 1.0f, 1.0f);
+    gShapeRenderer.setColour(cMCOverlayManager::mCanLoadFrom ? normal : faded);
+    func_001A90B8(this, 0x56, 0, 503.2f, y2, 1.0f, 1.0f);
     gShapeRenderer.setColour(normal);
-    func_001A90B8(overlay, 0x57, 0, 503.2f, y3, 1.0f, 1.0f);
+    func_001A90B8(this, 0x57, 0, 503.2f, y3, 1.0f, 1.0f);
 
-    if (overlay->cMCOverlayManager::Unknown44 != 8) {
+    if (cMCOverlayManager::Unknown44 != 8) {
         D_00295E90.func_0011ED48(3);
         D_00295E90.func_0011ECD8(-1, 1);
         gShapeRenderer.setColour(0.8f, 0.0f, 0.0f, 0.0f);
@@ -4723,11 +4723,11 @@ extern "C" void func_001B4E90(cSaveOverlay* overlay)
 }
 #endif
 
-INCLUDE_ASM("ui/overlayman", func_001B5750__12cSaveOverlayPCUsT1T1i);
+INCLUDE_ASM("ui/overlayman", func_001DC478__12cSaveOverlayPCUsT1T1i);
 #ifdef SKIP_ASM
 // 86.3%: checked against the assembly; float registers and the order of the sums
 // Draws a question in a box with up to two answers under it, each with its button's picture.
-void cSaveOverlay::func_001B5750(const unsigned short* title, const unsigned short* yes, const unsigned short* no,
+void cSaveOverlay::func_001DC478(const unsigned short* title, const unsigned short* yes, const unsigned short* no,
                                  int flag)
 {
     D_00295E90.func_0011ED18(0x12);
@@ -4799,11 +4799,11 @@ void cSaveOverlay::func_001B5750(const unsigned short* title, const unsigned sho
 }
 #endif
 
-INCLUDE_ASM("ui/overlayman", func_001B5BD8__12cSaveOverlayPCUs);
+INCLUDE_ASM("ui/overlayman", func_001DC470__12cSaveOverlayPCUs);
 #ifdef SKIP_ASM
 // 96.2%: checked against the assembly; float registers differ
 // Draws a message in a box in the middle of the screen.
-void cSaveOverlay::func_001B5BD8(const unsigned short* message)
+void cSaveOverlay::func_001DC470(const unsigned short* message)
 {
     D_00295E90.func_0011ED18(0x12);
     cFont* font = D_002852F8.getGame()->MenuFont;
@@ -4990,9 +4990,9 @@ INCLUDE_ASM("ui/overlayman", _$_17cCountdownOverlay);
 
 INCLUDE_ASM("ui/overlayman", __17cCountdownOverlay);
 
-INCLUDE_ASM("ui/overlayman", func_001B6280__17cPauseMenuOverlay);
+INCLUDE_ASM("ui/overlayman", func_001DC4A8__17cPauseMenuOverlay);
 #ifdef SKIP_ASM
-void cPauseMenuOverlay::func_001B6280()
+void cPauseMenuOverlay::func_001DC4A8()
 {
 }
 #endif
@@ -5012,9 +5012,9 @@ int cPauseMenuOverlay::callbackWriteUpdate(int remaining)
 }
 #endif
 
-INCLUDE_ASM("ui/overlayman", func_001B6298__17cPauseMenuOverlay);
+INCLUDE_ASM("ui/overlayman", func_001DC4C0__17cPauseMenuOverlay);
 #ifdef SKIP_ASM
-void cPauseMenuOverlay::func_001B6298()
+void cPauseMenuOverlay::func_001DC4C0()
 {
     func_001DC178();
 }
@@ -5034,9 +5034,9 @@ INCLUDE_ASM("ui/overlayman", _$_20cViewHiScoresOverlay);
 
 INCLUDE_ASM("ui/overlayman", __20cViewHiScoresOverlayi);
 
-INCLUDE_ASM("ui/overlayman", func_001B6C18__19cRaceResultsOverlay);
+INCLUDE_ASM("ui/overlayman", func_001DC4A8__19cRaceResultsOverlay);
 #ifdef SKIP_ASM
-void cRaceResultsOverlay::func_001B6C18()
+void cRaceResultsOverlay::func_001DC4A8()
 {
 }
 #endif
@@ -5056,9 +5056,9 @@ int cRaceResultsOverlay::callbackWriteUpdate(int remaining)
 }
 #endif
 
-INCLUDE_ASM("ui/overlayman", func_001B6C30__19cRaceResultsOverlay);
+INCLUDE_ASM("ui/overlayman", func_001DC4C0__19cRaceResultsOverlay);
 #ifdef SKIP_ASM
-void cRaceResultsOverlay::func_001B6C30()
+void cRaceResultsOverlay::func_001DC4C0()
 {
     func_001DC178();
 }
@@ -5078,10 +5078,10 @@ INCLUDE_ASM("ui/overlayman", setRowHeight__15cResultsOverlayif);
 
 INCLUDE_ASM("ui/overlayman", _$_15cResultsOverlay);
 
-INCLUDE_ASM("ui/overlayman", func_001B7028__12cSaveOverlay);
+INCLUDE_ASM("ui/overlayman", func_001DC460__12cSaveOverlay);
 #ifdef SKIP_ASM
 // 84.0%: checked against the assembly; retail has the pad in a0; ours takes v1
-int cSaveOverlay::func_001B7028()
+int cSaveOverlay::func_001DC460()
 {
     ASSERT(D_002C5128);
     return reinterpret_cast<tOverlayPadView*>(D_002C5128)->takePressed();

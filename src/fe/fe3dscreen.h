@@ -447,22 +447,35 @@ public:
 
     cFE3DMCOverlay(struct tFE3DModule* module, class cFE3DScreen* screen, int mode, int saving);
     void func_0016AF18();
-    void func_0016BCE8();
-    int func_0016BE70();
-    int func_0016BD88(int size);
-    int func_0016BCC8();
-    int func_0016BF18();
-    void func_0016BC90(const unsigned short* a, const unsigned short* b, const unsigned short* c, int d);
 
     virtual ~cFE3DMCOverlay();
+    virtual void func_001DC4C0();
+    virtual int callbackWriteUpdate(int);
+    virtual void callbackWriteEnd();
+    virtual void func_001DC4A8();
+    virtual void func_001DC4A0();
+    virtual void func_001DC498();
+    virtual int func_001DC490(int size);
+    virtual int func_001DC488();
+    virtual void func_001DC480();
+    virtual void func_001DC478(const unsigned short* a, const unsigned short* b, const unsigned short* c, int d);
+    virtual void func_001DC470(const unsigned short* text);
+    virtual void func_001DC468();
+    virtual void func_001D9078();
+    virtual int func_001DC460();
+    virtual void func_001DC458();
+    virtual void func_001DC450();
+    virtual void func_001DC448();
+    virtual void func_001DC440();
+    virtual void func_001DC418();
+    virtual void func_001DC3F0();
+    virtual void func_001DC3E8();
+    virtual void func_001DC3E0();
+    virtual void func_001DC3D8();
+    virtual void func_001D9230();
+    virtual void func_001DB610();
     void func_0016AF90();
-    int func_0016AED0();
-    void func_0016AEF8();
     void func_0016AF98(int arg);
-    void func_0016BCC0();
-    void func_0016BF38();
-    void func_0016BF80();
-    int func_0016BF68();
 //@methods cFE3DMCOverlay
 };
 

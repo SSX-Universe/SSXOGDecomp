@@ -90,8 +90,8 @@ public:
     virtual void onHide(int arg);
     // The memory card dialogue's.
     virtual void func_001DC4C0();
-    virtual int func_001DC4B8(int remaining);
-    virtual void func_001DC4B0();
+    virtual int callbackWriteUpdate(int remaining);
+    virtual void callbackWriteEnd();
     virtual void func_001DC4A8();
     virtual int func_001DC460();
     virtual void func_001DC450();

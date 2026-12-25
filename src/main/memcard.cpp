@@ -1153,13 +1153,13 @@ void cMCOverlayManager::func_001DAEE0()
         bool waiting = Unknown16C->IsWriteWaiting();
         if (waiting == true) {
             if (Unknown20 < Unknown28) {
-                if (!func_001DC4B8(Unknown28 - Unknown20)) {
+                if (!callbackWriteUpdate(Unknown28 - Unknown20)) {
                     func_001DC0C8();
                     return;
                 }
             } else {
                 func_001DC398();
-                func_001DC4B0();
+                callbackWriteEnd();
                 func_001D9670(0x10);
             }
         } else if (Unknown16C->GetResult(Unknown16C->Device) != 0) {
@@ -1884,16 +1884,16 @@ void cMCOverlayManager::func_001DC4A8()
 }
 #endif
 
-INCLUDE_ASM("main/memcard", func_001DC4B0__17cMCOverlayManager);
+INCLUDE_ASM("main/memcard", callbackWriteEnd__17cMCOverlayManager);
 #ifdef SKIP_ASM
-void cMCOverlayManager::func_001DC4B0()
+void cMCOverlayManager::callbackWriteEnd()
 {
 }
 #endif
 
-INCLUDE_ASM("main/memcard", func_001DC4B8__17cMCOverlayManageri);
+INCLUDE_ASM("main/memcard", callbackWriteUpdate__17cMCOverlayManageri);
 #ifdef SKIP_ASM
-int cMCOverlayManager::func_001DC4B8(int remaining)
+int cMCOverlayManager::callbackWriteUpdate(int remaining)
 {
     return 0;
 }

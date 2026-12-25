@@ -93,8 +93,8 @@ public:
 
     virtual ~cMCOverlayManager();
     virtual void func_001DC4C0();
-    virtual int func_001DC4B8(int remaining); // writes the next part
-    virtual void func_001DC4B0();
+    virtual int callbackWriteUpdate(int remaining); // writes the next part
+    virtual void callbackWriteEnd();
     virtual void func_001DC4A8(); // the write failed
     virtual void func_001DC4A0();
     virtual void func_001DC498();

@@ -1630,9 +1630,9 @@ void cReplayOverlay::func_001DC4C0()
 }
 #endif
 
-INCLUDE_ASM("ui/replayoverlay", func_001DC4B8__14cReplayOverlayi);
+INCLUDE_ASM("ui/replayoverlay", callbackWriteUpdate__14cReplayOverlayi);
 #ifdef SKIP_ASM
-int cReplayOverlay::func_001DC4B8(int remaining)
+int cReplayOverlay::callbackWriteUpdate(int remaining)
 {
     int size = remaining;
     char* buffer = 0;
@@ -1654,9 +1654,9 @@ void cReplayOverlay::func_001DC4A8()
 }
 #endif
 
-INCLUDE_ASM("ui/replayoverlay", func_001DC4B0__14cReplayOverlay);
+INCLUDE_ASM("ui/replayoverlay", callbackWriteEnd__14cReplayOverlay);
 #ifdef SKIP_ASM
-void cReplayOverlay::func_001DC4B0()
+void cReplayOverlay::callbackWriteEnd()
 {
     D_002852F8.getGame()->Replay->func_001996B0();
 }
