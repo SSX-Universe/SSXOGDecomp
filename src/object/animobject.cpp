@@ -402,16 +402,22 @@ void cAnimObjectNode::writeToReplayFrame(cBxReplayFrame* data)
 
 INCLUDE_ASM("object/animobject", makeBounds__15cAnimObjectNode);
 #ifdef SKIP_ASM
-// 57.51%: checked against the assembly; the behaviour is the same; retail copies the vectors member by member and
-// asserts the matrix's alignment three times.
+// Descriptive: the instance's position, built member by member after the alignment assertion.
+static inline t4Vector instancePosition(tInstanceRecord* inst)
+{
+    ASSERT((reinterpret_cast<int>(inst) & 0xF) == 0);
+    return t4Vector(inst->m_fmTransform.Rows[3].Vector.X, inst->m_fmTransform.Rows[3].Vector.Y,
+                    inst->m_fmTransform.Rows[3].Vector.Z, inst->m_fmTransform.Rows[3].Vector.W);
+}
+// 98.7%: checked against the assembly; the behaviour is the same; the first load of m_fvMin comes before the alignment
+// test, two registers are exchanged and the zero rotation is read from the stack directly.
 // Makes the bounds: a cube around the instance that holds it whichever way it is turned.
 void cAnimObjectNode::makeBounds()
 {
     ASSERT(Bounds == 0);
     Bounds = new ("AnimOverlapInfo", 0x40000000) tAnimObjectBounds;
-    ASSERT((reinterpret_cast<int>(&Instance->m_fmTransform) & 0xF) == 0);
-    t4Vector min = t4Vector(Instance->m_fvMin, 1.0f) - Instance->getPosition();
-    t4Vector max = t4Vector(Instance->m_fvMax, 1.0f) - Instance->getPosition();
+    t4Vector min = t4Vector(Instance->m_fvMin, 1.0f) - instancePosition(Instance);
+    t4Vector max = t4Vector(Instance->m_fvMax, 1.0f) - instancePosition(Instance);
     float extent = 1e-10f;
     if (extent < EA::Math::fAbs(min.Vector.X)) {
         extent = EA::Math::fAbs(min.Vector.X);
@@ -434,8 +440,8 @@ void cAnimObjectNode::makeBounds()
     Bounds->Center = t4Vector(0.0f, 0.0f, 0.0f, 1.0f);
     Bounds->Rotation = asVector3(t4Vector(0.0f, 0.0f, 0.0f, 0.0f));
     Bounds->Extent = t4Vector(extent, extent, extent, 0.0f);
-    Bounds->Min = Instance->getPosition() + t4Vector(-extent, -extent, -extent, 0.0f);
-    Bounds->Max = Instance->getPosition() + t4Vector(extent, extent, extent, 0.0f);
+    Bounds->Min = instancePosition(Instance) + t4Vector(-extent, -extent, -extent, 0.0f);
+    Bounds->Max = instancePosition(Instance) + t4Vector(extent, extent, extent, 0.0f);
     Bounds->Box.setOwner(this);
     Bounds->Box.setBounds(&Bounds->Min, &Bounds->Max);
     D_002852F8.getGame()->getBroadPhase()->addBox(&Bounds->Box);
