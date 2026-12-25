@@ -9,7 +9,8 @@ destructor. Each emitted table is compared with retail's bytes at its address (f
 the number of entries, and each entry's adjustment and function (our relocation's symbol, looked up in the symbol
 files and the full link). The address comes from the symbol files; a table without one there takes the address
 retail's code has where ours names the table (in a function whose relocations line up), and is marked `by code`.
-A table that several units emit counts once.
+A table that several units emit counts once. A retail function that is another copy of an inline function, marked
+`// compiled as: <symbol>` in the sources, counts as that symbol.
 
 Prints one line per table that differs or has no known address, then the retail tables (named `_vt` labels, and
 unnamed labels that look like one) that no object of ours emits; --all also prints the tables that agree. A table
@@ -18,6 +19,7 @@ differs.
 """
 import glob
 import os
+import re
 import struct
 import sys
 from collections import defaultdict
@@ -133,7 +135,22 @@ def adjustment(word):
     return d - 0x10000 if d & 0x8000 else d
 
 
-def differences(ours, theirs, names):
+def copies(addresses):
+    """{retail address: {symbols compiled there}}, from the sources' `// compiled as:` lines."""
+    out = defaultdict(set)
+    for path in glob.glob(os.path.join(ROOT, "src", "**", "*.cpp"), recursive=True):
+        stub = None
+        for line in open(path, encoding="utf-8", errors="replace"):
+            m = re.match(r'INCLUDE_ASM\("[^"]*", ([^)\s]+)\);', line)
+            if m:
+                stub = m[1]
+            m = re.match(r"\s*//\s*compiled as:\s*(\S+)", line)
+            if m and stub and check_data.address(stub, addresses) is not None:
+                out[check_data.address(stub, addresses)].add(m[1])
+    return out
+
+
+def differences(ours, theirs, names, copied):
     def show(p):
         return names.get(p, f"0x{p:08X}") if p else "0"
 
@@ -149,7 +166,7 @@ def differences(ours, theirs, names):
             (w, to, sym), (rw, rto) = ours[i], theirs[i]
             if w != rw:
                 bad.append(f"{i}: adjustment {adjustment(w)}, retail {adjustment(rw)}")
-            if to != rto or (to is None and sym):
+            if (to != rto or (to is None and sym)) and sym not in copied.get(rto, ()):
                 bad.append(f"{i}: ours {sym or '0'} retail {show(rto)}")
     return bad
 
@@ -164,6 +181,7 @@ def check():
         if a < data_report.TEXT[1] and (a not in names or names[a].startswith(("func_", "."))):
             names[a] = n
     tables, by_code = read_objects(addresses)
+    copied = copies(addresses)
     rows, emitted = [], set()
     for name, versions in sorted(tables.items()):
         addr, from_code = check_data.address(name, addresses), False
@@ -180,7 +198,7 @@ def check():
         emitted.add(addr)
         bad = []
         for v, where in versions.items():
-            d = differences(v, retail[addr][1], names)
+            d = differences(v, retail[addr][1], names, copied)
             if d and len(versions) > 1:
                 d = [f"in {where[0]}:"] + d
             bad += d

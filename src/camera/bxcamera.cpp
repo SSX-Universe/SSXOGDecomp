@@ -1400,11 +1400,11 @@ INCLUDE_ASM("camera/bxcamera", _GLOBAL_$I$func_0015AA48__10tCamTargeti);
 
 // This file's copy of an inline destructor of a camera class, whose name another address has.
 INCLUDE_ASM("camera/bxcamera", func_0015F240);
-// compiled as: _$_11CamDirector
+// compiled as: _$_9CamRegion
 
 // This file's copy of an inline destructor of a camera class, whose name another address has.
 INCLUDE_ASM("camera/bxcamera", func_0015F248);
-// compiled as: _$_9CamRegion
+// compiled as: _$_11CamDirector
 
 INCLUDE_ASM("camera/bxcamera", func_0015F250__9cBxCamera);
 #ifdef SKIP_ASM

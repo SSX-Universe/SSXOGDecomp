@@ -282,10 +282,11 @@ float cWorldLine::GetIdealParam() const
 }
 #endif
 
-INCLUDE_ASM("intersect/worldline", IsIgnored__10cWorldLineRC8t4Vectorf);
+INCLUDE_ASM("intersect/worldline", IsIgnored__19cWorldIntersectTypeRC8t4Vectorf);
 #ifdef SKIP_ASM
-// cWorldIntersectType's slot 4 (Tricky's func_0025D7A8, not inline there).
-bool cWorldLine::IsIgnored(const t4Vector& normal, float t)
+// cWorldIntersectType's slot 4 (Tricky's func_0025D7A8, not inline there). The first copy in the executable is in
+// this file; cWorldLine, cWorldSphere and cWorldSphTree have it in their vtables.
+bool cWorldIntersectType::IsIgnored(const t4Vector& normal, float t)
 {
     return false;
 }
