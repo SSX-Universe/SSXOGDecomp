@@ -1,7 +1,7 @@
 // Descriptive file name (the real one isn't known): what drives the riders' animations.
 #include "common.h"
 #ifdef SKIP_ASM
-#include "_Unknown/tu_00145CC8.h"
+#include "animation/animbank.h"
 #include "bx/bxobjnode.h"
 #include "math/vector.h"
 #include "bxassert.h"

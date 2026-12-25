@@ -13,7 +13,7 @@ extern int gCheatSequencePos[12];
 #include "input/padcache.h"
 #include "main/gametable.h"
 #include "bx/appman.h"
-#include "_Unknown/tu_00145CC8.h"
+#include "animation/animbank.h"
 extern cGameData gGameData;
 #include "render/ps2graphicsman.h"
 #include "sound/bxaudio.h"

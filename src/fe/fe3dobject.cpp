@@ -51,7 +51,7 @@ static inline t4Vector positionRow(const tDrawMatrix& m)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", setColour__9c2DRenderfff);
+INCLUDE_ASM("fe/fe3dobject", setColour__9c2DRenderfff);
 #ifdef SKIP_ASM
 void c2DRender::setColour(float r, float g, float b)
 {
@@ -63,7 +63,7 @@ void c2DRender::setColour(float r, float g, float b)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", __11cFE3DObject);
+INCLUDE_ASM("fe/fe3dobject", __11cFE3DObject);
 #ifdef SKIP_ASM
 // 74.59%: checked against the assembly; the behaviour is the same; retail stores the three zero floats through a
 // float register, and the order
@@ -114,7 +114,7 @@ cFE3DObject::cFE3DObject()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_00168BD8__11cFE3DObject);
+INCLUDE_ASM("fe/fe3dobject", func_00168BD8__11cFE3DObject);
 #ifdef SKIP_ASM
 void cFE3DObject::func_00168BD8()
 {
@@ -124,7 +124,7 @@ void cFE3DObject::func_00168BD8()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_00168C10__Fv);
+INCLUDE_ASM("fe/fe3dobject", func_00168C10__Fv);
 #ifdef SKIP_ASM
 // Pushes the matrix, sets up a flat view of the whole screen and makes the matrix the view's.
 void func_00168C10()
@@ -143,7 +143,7 @@ void func_00168C10()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_00168E08__Fv);
+INCLUDE_ASM("fe/fe3dobject", func_00168E08__Fv);
 #ifdef SKIP_ASM
 // 71.42%: checked against the assembly; the behaviour is the same; the two global addresses get other registers
 void func_00168E08()
@@ -154,7 +154,7 @@ void func_00168E08()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_00168E78__11cFE3DObject);
+INCLUDE_ASM("fe/fe3dobject", func_00168E78__11cFE3DObject);
 #ifdef SKIP_ASM
 void cFE3DObject::func_00168E78()
 {
@@ -164,7 +164,7 @@ void cFE3DObject::func_00168E78()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", addInstance__11cFE3DObjectii);
+INCLUDE_ASM("fe/fe3dobject", addInstance__11cFE3DObjectii);
 #ifdef SKIP_ASM
 // 99%: the same calls; retail sets the default result before reading the list's field.
 int cFE3DObject::addInstance(int id, int value)
@@ -184,7 +184,7 @@ int cFE3DObject::addInstance(int id, int value)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", findInstance__11cFE3DObjecti);
+INCLUDE_ASM("fe/fe3dobject", findInstance__11cFE3DObjecti);
 #ifdef SKIP_ASM
 int cFE3DObject::findInstance(int id)
 {
@@ -195,7 +195,7 @@ int cFE3DObject::findInstance(int id)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", playRange__11cFE3DObjectfff);
+INCLUDE_ASM("fe/fe3dobject", playRange__11cFE3DObjectfff);
 #ifdef SKIP_ASM
 // 58.38%: checked against the assembly; the behaviour is the same; the VU0 pose code: the frame and how the
 // matrices are copied
@@ -219,7 +219,7 @@ void cFE3DObject::playRange(float start, float end, float speed)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", advanceAnim__11cFE3DObjectf);
+INCLUDE_ASM("fe/fe3dobject", advanceAnim__11cFE3DObjectf);
 #ifdef SKIP_ASM
 // 79.55%: checked against the assembly; the behaviour is the same; retail shares the calls that restart the
 // animation
@@ -303,7 +303,7 @@ void cFE3DObject::advanceAnim(float step)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", queueAnim__11cFE3DObjectiii);
+INCLUDE_ASM("fe/fe3dobject", queueAnim__11cFE3DObjectiii);
 #ifdef SKIP_ASM
 // Starts an animation of the object's model, or queues it behind the one playing (20 at most).
 int cFE3DObject::queueAnim(int id, int frames, int type)
@@ -357,7 +357,7 @@ int cFE3DObject::queueAnim(int id, int frames, int type)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", clearAnimQueue__11cFE3DObject);
+INCLUDE_ASM("fe/fe3dobject", clearAnimQueue__11cFE3DObject);
 #ifdef SKIP_ASM
 void cFE3DObject::clearAnimQueue()
 {
@@ -369,7 +369,7 @@ void cFE3DObject::clearAnimQueue()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", playNextAnim);
+INCLUDE_ASM("fe/fe3dobject", playNextAnim);
 #ifdef SKIP_ASM
 // Starts the next of the queued animations.
 extern "C" void playNextAnim(cFE3DObject* object)
@@ -396,7 +396,7 @@ extern "C" void playNextAnim(cFE3DObject* object)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_001695F0__11cFE3DObjecti);
+INCLUDE_ASM("fe/fe3dobject", func_001695F0__11cFE3DObjecti);
 #ifdef SKIP_ASM
 // 75.24%: checked against the assembly; the behaviour is the same; how the two light matrices are copied, and
 // registers
@@ -430,7 +430,7 @@ void cFE3DObject::func_001695F0(int value)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_00169718__11cFE3DObject);
+INCLUDE_ASM("fe/fe3dobject", func_00169718__11cFE3DObject);
 #ifdef SKIP_ASM
 // 88.75%: checked against the assembly; the behaviour is the same; register choice
 int cFE3DObject::func_00169718()
@@ -443,7 +443,7 @@ int cFE3DObject::func_00169718()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_00169738__9cFE3DList);
+INCLUDE_ASM("fe/fe3dobject", func_00169738__9cFE3DList);
 #ifdef SKIP_ASM
 int cFE3DList::func_00169738()
 {
@@ -451,7 +451,7 @@ int cFE3DList::func_00169738()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", addSwapInstance__11cFE3DObjecti);
+INCLUDE_ASM("fe/fe3dobject", addSwapInstance__11cFE3DObjecti);
 #ifdef SKIP_ASM
 int cFE3DObject::addSwapInstance(int id)
 {
@@ -465,7 +465,7 @@ int cFE3DObject::addSwapInstance(int id)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", nextSwapInstance__11cFE3DObject);
+INCLUDE_ASM("fe/fe3dobject", nextSwapInstance__11cFE3DObject);
 #ifdef SKIP_ASM
 void cFE3DObject::nextSwapInstance()
 {
@@ -477,21 +477,21 @@ void cFE3DObject::nextSwapInstance()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_001697C0__9cFE3DList);
+INCLUDE_ASM("fe/fe3dobject", func_001697C0__9cFE3DList);
 #ifdef SKIP_ASM
 void cFE3DList::func_001697C0()
 {
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_001697C8__9cFE3DList);
+INCLUDE_ASM("fe/fe3dobject", func_001697C8__9cFE3DList);
 #ifdef SKIP_ASM
 void cFE3DList::func_001697C8()
 {
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_001697D0__9cFE3DLink);
+INCLUDE_ASM("fe/fe3dobject", func_001697D0__9cFE3DLink);
 #ifdef SKIP_ASM
 cFE3DLink* cFE3DLink::func_001697D0()
 {
@@ -503,7 +503,7 @@ cFE3DLink* cFE3DLink::func_001697D0()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", _$_21cFE3DObjectUnknown118);
+INCLUDE_ASM("fe/fe3dobject", _$_21cFE3DObjectUnknown118);
 #ifdef SKIP_ASM
 cFE3DObjectUnknown118::~cFE3DObjectUnknown118()
 {
@@ -511,7 +511,7 @@ cFE3DObjectUnknown118::~cFE3DObjectUnknown118()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", addNode__9cFE3DListP15tInstanceRecordi);
+INCLUDE_ASM("fe/fe3dobject", addNode__9cFE3DListP15tInstanceRecordi);
 #ifdef SKIP_ASM
 // 76.59%: checked against the assembly; the behaviour is the same; the VU0 pose code's matrix copies, the frame and
 // the order of the list's stores
@@ -551,7 +551,7 @@ void cFE3DList::addNode(tInstanceRecord* inst, int value)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", add__9cFE3DListi);
+INCLUDE_ASM("fe/fe3dobject", add__9cFE3DListi);
 #ifdef SKIP_ASM
 // 97%: the same steps; retail keeps the id and list in registers in another order.
 int cFE3DList::add(int id)
@@ -568,7 +568,7 @@ int cFE3DList::add(int id)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", remAll__9cFE3DList);
+INCLUDE_ASM("fe/fe3dobject", remAll__9cFE3DList);
 #ifdef SKIP_ASM
 // 97.22%: checked against the assembly; the behaviour is the same; retail stores Head before it clears the tail
 // node's link
@@ -595,7 +595,7 @@ void cFE3DList::remAll()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", toHead__9cFE3DList);
+INCLUDE_ASM("fe/fe3dobject", toHead__9cFE3DList);
 #ifdef SKIP_ASM
 void cFE3DList::toHead()
 {
@@ -603,7 +603,7 @@ void cFE3DList::toHead()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", toTail__9cFE3DList);
+INCLUDE_ASM("fe/fe3dobject", toTail__9cFE3DList);
 #ifdef SKIP_ASM
 void cFE3DList::toTail()
 {
@@ -611,7 +611,7 @@ void cFE3DList::toTail()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", toNext__9cFE3DList);
+INCLUDE_ASM("fe/fe3dobject", toNext__9cFE3DList);
 #ifdef SKIP_ASM
 void cFE3DList::toNext()
 {
@@ -621,7 +621,7 @@ void cFE3DList::toNext()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", toPrev__9cFE3DList);
+INCLUDE_ASM("fe/fe3dobject", toPrev__9cFE3DList);
 #ifdef SKIP_ASM
 void cFE3DList::toPrev()
 {
@@ -631,7 +631,7 @@ void cFE3DList::toPrev()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", isAtTail__9cFE3DList);
+INCLUDE_ASM("fe/fe3dobject", isAtTail__9cFE3DList);
 #ifdef SKIP_ASM
 int cFE3DList::isAtTail()
 {
@@ -639,7 +639,7 @@ int cFE3DList::isAtTail()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", isAtHead__9cFE3DList);
+INCLUDE_ASM("fe/fe3dobject", isAtHead__9cFE3DList);
 #ifdef SKIP_ASM
 int cFE3DList::isAtHead()
 {
@@ -647,7 +647,7 @@ int cFE3DList::isAtHead()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", find__9cFE3DListi);
+INCLUDE_ASM("fe/fe3dobject", find__9cFE3DListi);
 #ifdef SKIP_ASM
 int cFE3DList::find(int id)
 {
@@ -662,7 +662,7 @@ int cFE3DList::find(int id)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", findSelected__9cFE3DList);
+INCLUDE_ASM("fe/fe3dobject", findSelected__9cFE3DList);
 #ifdef SKIP_ASM
 int* cFE3DList::findSelected()
 {
@@ -677,7 +677,7 @@ int* cFE3DList::findSelected()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", setCursor__9cFE3DListii);
+INCLUDE_ASM("fe/fe3dobject", setCursor__9cFE3DListii);
 #ifdef SKIP_ASM
 void cFE3DList::setCursor(int id, int list)
 {
@@ -689,7 +689,7 @@ void cFE3DList::setCursor(int id, int list)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", renderObjectList);
+INCLUDE_ASM("fe/fe3dobject", renderObjectList);
 #ifdef SKIP_ASM
 // Draws every object of the list, each in its own layer.
 extern "C" void renderObjectList(cFE3DList* list, int lights)
@@ -705,7 +705,7 @@ extern "C" void renderObjectList(cFE3DList* list, int lights)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", updateAnims__9cFE3DList);
+INCLUDE_ASM("fe/fe3dobject", updateAnims__9cFE3DList);
 #ifdef SKIP_ASM
 void cFE3DList::updateAnims()
 {
@@ -719,7 +719,7 @@ void cFE3DList::updateAnims()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", poseAll__9cFE3DList);
+INCLUDE_ASM("fe/fe3dobject", poseAll__9cFE3DList);
 #ifdef SKIP_ASM
 // 77.42%: checked against the assembly; the behaviour is the same; the VU0 pose code's matrix copies, the frame and
 // registers
@@ -743,7 +743,7 @@ void cFE3DList::poseAll()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", __14cFE3DModelView);
+INCLUDE_ASM("fe/fe3dobject", __14cFE3DModelView);
 #ifdef SKIP_ASM
 cFE3DModelView::cFE3DModelView()
 {
@@ -752,14 +752,14 @@ cFE3DModelView::cFE3DModelView()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", _$_14cFE3DModelView);
+INCLUDE_ASM("fe/fe3dobject", _$_14cFE3DModelView);
 #ifdef SKIP_ASM
 cFE3DModelView::~cFE3DModelView()
 {
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", addEntry__14cFE3DModelViewi);
+INCLUDE_ASM("fe/fe3dobject", addEntry__14cFE3DModelViewi);
 #ifdef SKIP_ASM
 // 83.33%: checked against the assembly; the behaviour is the same; the store of the new entry is scheduled before
 // the reload of the count
@@ -776,7 +776,7 @@ void cFE3DModelView::addEntry(int value)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", remEntry__14cFE3DModelViewi);
+INCLUDE_ASM("fe/fe3dobject", remEntry__14cFE3DModelViewi);
 #ifdef SKIP_ASM
 void cFE3DModelView::remEntry(int value)
 {
@@ -790,7 +790,7 @@ void cFE3DModelView::remEntry(int value)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", remAllEntries__14cFE3DModelView);
+INCLUDE_ASM("fe/fe3dobject", remAllEntries__14cFE3DModelView);
 #ifdef SKIP_ASM
 void cFE3DModelView::remAllEntries()
 {
@@ -799,7 +799,7 @@ void cFE3DModelView::remAllEntries()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_0016AC58__14cFE3DModelView);
+INCLUDE_ASM("fe/fe3dobject", func_0016AC58__14cFE3DModelView);
 #ifdef SKIP_ASM
 void cFE3DModelView::func_0016AC58()
 {
@@ -812,7 +812,7 @@ void cFE3DModelView::func_0016AC58()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", getFocusedEntry__14cFE3DModelView);
+INCLUDE_ASM("fe/fe3dobject", getFocusedEntry__14cFE3DModelView);
 #ifdef SKIP_ASM
 cFE3DObject* cFE3DModelView::getFocusedEntry()
 {
@@ -826,7 +826,7 @@ cFE3DObject* cFE3DModelView::getFocusedEntry()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", getFocusedIndex__14cFE3DModelView);
+INCLUDE_ASM("fe/fe3dobject", getFocusedIndex__14cFE3DModelView);
 #ifdef SKIP_ASM
 int cFE3DModelView::getFocusedIndex()
 {
@@ -840,7 +840,7 @@ int cFE3DModelView::getFocusedIndex()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", inputEntries__14cFE3DModelViewi);
+INCLUDE_ASM("fe/fe3dobject", inputEntries__14cFE3DModelViewi);
 #ifdef SKIP_ASM
 int cFE3DModelView::inputEntries(int buttons)
 {
@@ -855,7 +855,7 @@ int cFE3DModelView::inputEntries(int buttons)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", input__14cFE3DModelViewi);
+INCLUDE_ASM("fe/fe3dobject", input__14cFE3DModelViewi);
 #ifdef SKIP_ASM
 int cFE3DModelView::input(int buttons)
 {
@@ -866,7 +866,7 @@ int cFE3DModelView::input(int buttons)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_00168BD8__14cFE3DModelView);
+INCLUDE_ASM("fe/fe3dobject", func_00168BD8__14cFE3DModelView);
 #ifdef SKIP_ASM
 void cFE3DModelView::func_00168BD8()
 {
@@ -877,7 +877,7 @@ void cFE3DModelView::func_00168BD8()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_0016A990__14cFE3DModelView);
+INCLUDE_ASM("fe/fe3dobject", func_0016A990__14cFE3DModelView);
 #ifdef SKIP_ASM
 void cFE3DModelView::func_0016A990()
 {
@@ -890,7 +890,7 @@ void cFE3DModelView::func_0016A990()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_00168E78__14cFE3DModelView);
+INCLUDE_ASM("fe/fe3dobject", func_00168E78__14cFE3DModelView);
 #ifdef SKIP_ASM
 void cFE3DModelView::func_00168E78()
 {
@@ -899,7 +899,7 @@ void cFE3DModelView::func_00168E78()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_0016A4F8__11cFE3DObjecti);
+INCLUDE_ASM("fe/fe3dobject", func_0016A4F8__11cFE3DObjecti);
 #ifdef SKIP_ASM
 void cFE3DObject::func_0016A4F8(int layer)
 {
@@ -907,7 +907,7 @@ void cFE3DObject::func_0016A4F8(int layer)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_0016A508__14cUnknown295E90ffff);
+INCLUDE_ASM("fe/fe3dobject", func_0016A508__14cUnknown295E90ffff);
 #ifdef SKIP_ASM
 void cUnknown295E90::func_0016A508(float x, float y, float w, float h)
 {
@@ -919,21 +919,21 @@ void cUnknown295E90::func_0016A508(float x, float y, float w, float h)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", _$_14cUnknown1D7DF0);
+INCLUDE_ASM("fe/fe3dobject", _$_14cUnknown1D7DF0);
 #ifdef SKIP_ASM
 cUnknown1D7DF0::~cUnknown1D7DF0()
 {
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_0016A578__14cFE3DModelView);
+INCLUDE_ASM("fe/fe3dobject", func_0016A578__14cFE3DModelView);
 #ifdef SKIP_ASM
 void cFE3DModelView::func_0016A578()
 {
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", getNumEntries__14cFE3DModelView);
+INCLUDE_ASM("fe/fe3dobject", getNumEntries__14cFE3DModelView);
 #ifdef SKIP_ASM
 int cFE3DModelView::getNumEntries()
 {
@@ -941,7 +941,7 @@ int cFE3DModelView::getNumEntries()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", getEntry__14cFE3DModelViewi);
+INCLUDE_ASM("fe/fe3dobject", getEntry__14cFE3DModelViewi);
 #ifdef SKIP_ASM
 int cFE3DModelView::getEntry(int index)
 {
@@ -950,14 +950,14 @@ int cFE3DModelView::getEntry(int index)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", _$_9cFE3DLink);
+INCLUDE_ASM("fe/fe3dobject", _$_9cFE3DLink);
 #ifdef SKIP_ASM
 cFE3DLink::~cFE3DLink()
 {
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", setAnimTime__11cFE3DObjectf);
+INCLUDE_ASM("fe/fe3dobject", setAnimTime__11cFE3DObjectf);
 #ifdef SKIP_ASM
 void cFE3DObject::setAnimTime(float value)
 {
@@ -965,7 +965,7 @@ void cFE3DObject::setAnimTime(float value)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", getAnimEnd__11cFE3DObject);
+INCLUDE_ASM("fe/fe3dobject", getAnimEnd__11cFE3DObject);
 #ifdef SKIP_ASM
 float cFE3DObject::getAnimEnd()
 {
@@ -973,7 +973,7 @@ float cFE3DObject::getAnimEnd()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", getAnimStart__11cFE3DObject);
+INCLUDE_ASM("fe/fe3dobject", getAnimStart__11cFE3DObject);
 #ifdef SKIP_ASM
 float cFE3DObject::getAnimStart()
 {
@@ -981,7 +981,7 @@ float cFE3DObject::getAnimStart()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", getAnimTime__11cFE3DObject);
+INCLUDE_ASM("fe/fe3dobject", getAnimTime__11cFE3DObject);
 #ifdef SKIP_ASM
 float cFE3DObject::getAnimTime()
 {
@@ -989,7 +989,7 @@ float cFE3DObject::getAnimTime()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", isAnimating__11cFE3DObject);
+INCLUDE_ASM("fe/fe3dobject", isAnimating__11cFE3DObject);
 #ifdef SKIP_ASM
 int cFE3DObject::isAnimating()
 {
@@ -997,7 +997,7 @@ int cFE3DObject::isAnimating()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", loopBackward__11cFE3DObject);
+INCLUDE_ASM("fe/fe3dobject", loopBackward__11cFE3DObject);
 #ifdef SKIP_ASM
 void cFE3DObject::loopBackward()
 {
@@ -1005,7 +1005,7 @@ void cFE3DObject::loopBackward()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", loopForward__11cFE3DObject);
+INCLUDE_ASM("fe/fe3dobject", loopForward__11cFE3DObject);
 #ifdef SKIP_ASM
 void cFE3DObject::loopForward()
 {
@@ -1013,7 +1013,7 @@ void cFE3DObject::loopForward()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", playBackward__11cFE3DObject);
+INCLUDE_ASM("fe/fe3dobject", playBackward__11cFE3DObject);
 #ifdef SKIP_ASM
 void cFE3DObject::playBackward()
 {
@@ -1021,7 +1021,7 @@ void cFE3DObject::playBackward()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", playForward__11cFE3DObject);
+INCLUDE_ASM("fe/fe3dobject", playForward__11cFE3DObject);
 #ifdef SKIP_ASM
 void cFE3DObject::playForward()
 {
@@ -1029,7 +1029,7 @@ void cFE3DObject::playForward()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_0016A630__11cFE3DObject);
+INCLUDE_ASM("fe/fe3dobject", func_0016A630__11cFE3DObject);
 #ifdef SKIP_ASM
 void cFE3DObject::func_0016A630()
 {
@@ -1037,7 +1037,7 @@ void cFE3DObject::func_0016A630()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", stopAnim__11cFE3DObject);
+INCLUDE_ASM("fe/fe3dobject", stopAnim__11cFE3DObject);
 #ifdef SKIP_ASM
 void cFE3DObject::stopAnim()
 {
@@ -1045,7 +1045,7 @@ void cFE3DObject::stopAnim()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", isPingPong__11cFE3DObject);
+INCLUDE_ASM("fe/fe3dobject", isPingPong__11cFE3DObject);
 #ifdef SKIP_ASM
 int cFE3DObject::isPingPong()
 {
@@ -1053,7 +1053,7 @@ int cFE3DObject::isPingPong()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", isLoopingBackward__11cFE3DObject);
+INCLUDE_ASM("fe/fe3dobject", isLoopingBackward__11cFE3DObject);
 #ifdef SKIP_ASM
 int cFE3DObject::isLoopingBackward()
 {
@@ -1061,7 +1061,7 @@ int cFE3DObject::isLoopingBackward()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", isLoopingForward__11cFE3DObject);
+INCLUDE_ASM("fe/fe3dobject", isLoopingForward__11cFE3DObject);
 #ifdef SKIP_ASM
 int cFE3DObject::isLoopingForward()
 {
@@ -1069,7 +1069,7 @@ int cFE3DObject::isLoopingForward()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", isPlayingBackward__11cFE3DObject);
+INCLUDE_ASM("fe/fe3dobject", isPlayingBackward__11cFE3DObject);
 #ifdef SKIP_ASM
 int cFE3DObject::isPlayingBackward()
 {
@@ -1077,7 +1077,7 @@ int cFE3DObject::isPlayingBackward()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", isPlayingForward__11cFE3DObject);
+INCLUDE_ASM("fe/fe3dobject", isPlayingForward__11cFE3DObject);
 #ifdef SKIP_ASM
 int cFE3DObject::isPlayingForward()
 {
@@ -1085,7 +1085,7 @@ int cFE3DObject::isPlayingForward()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_0016A6A0__11cFE3DObject);
+INCLUDE_ASM("fe/fe3dobject", func_0016A6A0__11cFE3DObject);
 #ifdef SKIP_ASM
 int cFE3DObject::func_0016A6A0()
 {
@@ -1093,7 +1093,7 @@ int cFE3DObject::func_0016A6A0()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", isAnimStopped__11cFE3DObject);
+INCLUDE_ASM("fe/fe3dobject", isAnimStopped__11cFE3DObject);
 #ifdef SKIP_ASM
 int cFE3DObject::isAnimStopped()
 {
@@ -1101,7 +1101,7 @@ int cFE3DObject::isAnimStopped()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_0016A6C0__11cFE3DObject);
+INCLUDE_ASM("fe/fe3dobject", func_0016A6C0__11cFE3DObject);
 #ifdef SKIP_ASM
 int cFE3DObject::func_0016A6C0()
 {
@@ -1109,7 +1109,7 @@ int cFE3DObject::func_0016A6C0()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_0016A6C8__11cFE3DObject);
+INCLUDE_ASM("fe/fe3dobject", func_0016A6C8__11cFE3DObject);
 #ifdef SKIP_ASM
 int cFE3DObject::func_0016A6C8()
 {
@@ -1117,7 +1117,7 @@ int cFE3DObject::func_0016A6C8()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_0016A6D0__11cFE3DObject);
+INCLUDE_ASM("fe/fe3dobject", func_0016A6D0__11cFE3DObject);
 #ifdef SKIP_ASM
 int cFE3DObject::func_0016A6D0()
 {
@@ -1125,7 +1125,7 @@ int cFE3DObject::func_0016A6D0()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_0016A6D8__11cFE3DObject);
+INCLUDE_ASM("fe/fe3dobject", func_0016A6D8__11cFE3DObject);
 #ifdef SKIP_ASM
 int cFE3DObject::func_0016A6D8()
 {
@@ -1133,7 +1133,7 @@ int cFE3DObject::func_0016A6D8()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_0016A6E0__11cFE3DObject);
+INCLUDE_ASM("fe/fe3dobject", func_0016A6E0__11cFE3DObject);
 #ifdef SKIP_ASM
 int cFE3DObject::func_0016A6E0()
 {
@@ -1141,7 +1141,7 @@ int cFE3DObject::func_0016A6E0()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_0016A6E8__11cFE3DObject);
+INCLUDE_ASM("fe/fe3dobject", func_0016A6E8__11cFE3DObject);
 #ifdef SKIP_ASM
 int cFE3DObject::func_0016A6E8()
 {
@@ -1149,7 +1149,7 @@ int cFE3DObject::func_0016A6E8()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_0016A6F0__11cFE3DObject);
+INCLUDE_ASM("fe/fe3dobject", func_0016A6F0__11cFE3DObject);
 #ifdef SKIP_ASM
 int cFE3DObject::func_0016A6F0()
 {
@@ -1157,7 +1157,7 @@ int cFE3DObject::func_0016A6F0()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_0016A6F8__11cFE3DObject);
+INCLUDE_ASM("fe/fe3dobject", func_0016A6F8__11cFE3DObject);
 #ifdef SKIP_ASM
 int cFE3DObject::func_0016A6F8()
 {
@@ -1165,7 +1165,7 @@ int cFE3DObject::func_0016A6F8()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", isSelected__11cFE3DObject);
+INCLUDE_ASM("fe/fe3dobject", isSelected__11cFE3DObject);
 #ifdef SKIP_ASM
 int cFE3DObject::isSelected()
 {
@@ -1173,7 +1173,7 @@ int cFE3DObject::isSelected()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", deselect__11cFE3DObject);
+INCLUDE_ASM("fe/fe3dobject", deselect__11cFE3DObject);
 #ifdef SKIP_ASM
 void cFE3DObject::deselect()
 {
@@ -1181,7 +1181,7 @@ void cFE3DObject::deselect()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", select__11cFE3DObject);
+INCLUDE_ASM("fe/fe3dobject", select__11cFE3DObject);
 #ifdef SKIP_ASM
 void cFE3DObject::select()
 {
@@ -1189,7 +1189,7 @@ void cFE3DObject::select()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", clearColour__11cFE3DObject);
+INCLUDE_ASM("fe/fe3dobject", clearColour__11cFE3DObject);
 #ifdef SKIP_ASM
 void cFE3DObject::clearColour()
 {
@@ -1197,7 +1197,7 @@ void cFE3DObject::clearColour()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", setColour__11cFE3DObjectRC11tFE3DColour);
+INCLUDE_ASM("fe/fe3dobject", setColour__11cFE3DObjectRC11tFE3DColour);
 #ifdef SKIP_ASM
 void cFE3DObject::setColour(const tFE3DColour& colour)
 {
@@ -1207,7 +1207,7 @@ void cFE3DObject::setColour(const tFE3DColour& colour)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", setAlpha__11cFE3DObjectf);
+INCLUDE_ASM("fe/fe3dobject", setAlpha__11cFE3DObjectf);
 #ifdef SKIP_ASM
 void cFE3DObject::setAlpha(float value)
 {
@@ -1215,7 +1215,7 @@ void cFE3DObject::setAlpha(float value)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_0016A7B0__11cFE3DObject);
+INCLUDE_ASM("fe/fe3dobject", func_0016A7B0__11cFE3DObject);
 #ifdef SKIP_ASM
 int cFE3DObject::func_0016A7B0()
 {
@@ -1223,7 +1223,7 @@ int cFE3DObject::func_0016A7B0()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_0016A7C0__11cFE3DObject);
+INCLUDE_ASM("fe/fe3dobject", func_0016A7C0__11cFE3DObject);
 #ifdef SKIP_ASM
 void cFE3DObject::func_0016A7C0()
 {
@@ -1231,7 +1231,7 @@ void cFE3DObject::func_0016A7C0()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_0016A7D8__11cFE3DObject);
+INCLUDE_ASM("fe/fe3dobject", func_0016A7D8__11cFE3DObject);
 #ifdef SKIP_ASM
 void cFE3DObject::func_0016A7D8()
 {
@@ -1239,7 +1239,7 @@ void cFE3DObject::func_0016A7D8()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", isDimmed__11cFE3DObject);
+INCLUDE_ASM("fe/fe3dobject", isDimmed__11cFE3DObject);
 #ifdef SKIP_ASM
 int cFE3DObject::isDimmed()
 {
@@ -1247,7 +1247,7 @@ int cFE3DObject::isDimmed()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", undim__11cFE3DObject);
+INCLUDE_ASM("fe/fe3dobject", undim__11cFE3DObject);
 #ifdef SKIP_ASM
 void cFE3DObject::undim()
 {
@@ -1255,7 +1255,7 @@ void cFE3DObject::undim()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", dim__11cFE3DObject);
+INCLUDE_ASM("fe/fe3dobject", dim__11cFE3DObject);
 #ifdef SKIP_ASM
 void cFE3DObject::dim()
 {
@@ -1263,7 +1263,7 @@ void cFE3DObject::dim()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", isShown__11cFE3DObject);
+INCLUDE_ASM("fe/fe3dobject", isShown__11cFE3DObject);
 #ifdef SKIP_ASM
 int cFE3DObject::isShown()
 {
@@ -1271,7 +1271,7 @@ int cFE3DObject::isShown()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", hide__11cFE3DObject);
+INCLUDE_ASM("fe/fe3dobject", hide__11cFE3DObject);
 #ifdef SKIP_ASM
 void cFE3DObject::hide()
 {
@@ -1279,7 +1279,7 @@ void cFE3DObject::hide()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", show__11cFE3DObject);
+INCLUDE_ASM("fe/fe3dobject", show__11cFE3DObject);
 #ifdef SKIP_ASM
 void cFE3DObject::show()
 {
@@ -1287,7 +1287,7 @@ void cFE3DObject::show()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", getFlags__11cFE3DObject);
+INCLUDE_ASM("fe/fe3dobject", getFlags__11cFE3DObject);
 #ifdef SKIP_ASM
 int cFE3DObject::getFlags()
 {
@@ -1295,7 +1295,7 @@ int cFE3DObject::getFlags()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", clearFlags__11cFE3DObject);
+INCLUDE_ASM("fe/fe3dobject", clearFlags__11cFE3DObject);
 #ifdef SKIP_ASM
 void cFE3DObject::clearFlags()
 {
@@ -1303,7 +1303,7 @@ void cFE3DObject::clearFlags()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", getPosition__11cFE3DObject);
+INCLUDE_ASM("fe/fe3dobject", getPosition__11cFE3DObject);
 #ifdef SKIP_ASM
 // The object's position: its matrix's last row.
 t3Vector cFE3DObject::getPosition()
@@ -1313,7 +1313,7 @@ t3Vector cFE3DObject::getPosition()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_0016A8E8__11cFE3DObjectiif);
+INCLUDE_ASM("fe/fe3dobject", func_0016A8E8__11cFE3DObjectiif);
 #ifdef SKIP_ASM
 void cFE3DObject::func_0016A8E8(int value, int value2, float time)
 {
@@ -1323,7 +1323,7 @@ void cFE3DObject::func_0016A8E8(int value, int value2, float time)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", setScale__11cFE3DObjectf);
+INCLUDE_ASM("fe/fe3dobject", setScale__11cFE3DObjectf);
 #ifdef SKIP_ASM
 void cFE3DObject::setScale(float scale)
 {
@@ -1333,7 +1333,7 @@ void cFE3DObject::setScale(float scale)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_0016A908__11cFE3DObjectiiiiiiiiii);
+INCLUDE_ASM("fe/fe3dobject", func_0016A908__11cFE3DObjectiiiiiiiiii);
 #ifdef SKIP_ASM
 void cFE3DObject::func_0016A908(int a, int b, int c, int d, int e, int f, int g, int h, int i, int j)
 {
@@ -1352,7 +1352,7 @@ void cFE3DObject::func_0016A908(int a, int b, int c, int d, int e, int f, int g,
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_0016A948__11cFE3DObject);
+INCLUDE_ASM("fe/fe3dobject", func_0016A948__11cFE3DObject);
 #ifdef SKIP_ASM
 void cFE3DObject::func_0016A948()
 {
@@ -1360,7 +1360,7 @@ void cFE3DObject::func_0016A948()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_0016A958__11cFE3DObject);
+INCLUDE_ASM("fe/fe3dobject", func_0016A958__11cFE3DObject);
 #ifdef SKIP_ASM
 void cFE3DObject::func_0016A958()
 {
@@ -1368,7 +1368,7 @@ void cFE3DObject::func_0016A958()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_0016A960__11cFE3DObject);
+INCLUDE_ASM("fe/fe3dobject", func_0016A960__11cFE3DObject);
 #ifdef SKIP_ASM
 int cFE3DObject::func_0016A960()
 {
@@ -1376,14 +1376,14 @@ int cFE3DObject::func_0016A960()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_0016A968__11cFE3DObject);
+INCLUDE_ASM("fe/fe3dobject", func_0016A968__11cFE3DObject);
 #ifdef SKIP_ASM
 void cFE3DObject::func_0016A968()
 {
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_0016A970__11cFE3DObject);
+INCLUDE_ASM("fe/fe3dobject", func_0016A970__11cFE3DObject);
 #ifdef SKIP_ASM
 void cFE3DObject::func_0016A970()
 {
@@ -1391,7 +1391,7 @@ void cFE3DObject::func_0016A970()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_0016A980__11cFE3DObject);
+INCLUDE_ASM("fe/fe3dobject", func_0016A980__11cFE3DObject);
 #ifdef SKIP_ASM
 void cFE3DObject::func_0016A980()
 {
@@ -1399,7 +1399,7 @@ void cFE3DObject::func_0016A980()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_0016A988__11cFE3DObject);
+INCLUDE_ASM("fe/fe3dobject", func_0016A988__11cFE3DObject);
 #ifdef SKIP_ASM
 int cFE3DObject::func_0016A988()
 {
@@ -1407,14 +1407,14 @@ int cFE3DObject::func_0016A988()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_0016A990__11cFE3DObject);
+INCLUDE_ASM("fe/fe3dobject", func_0016A990__11cFE3DObject);
 #ifdef SKIP_ASM
 void cFE3DObject::func_0016A990()
 {
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_0016A998__11cFE3DObjectRC6t4vect);
+INCLUDE_ASM("fe/fe3dobject", func_0016A998__11cFE3DObjectRC6t4vect);
 #ifdef SKIP_ASM
 void cFE3DObject::func_0016A998(const t4vect& value)
 {
@@ -1422,7 +1422,7 @@ void cFE3DObject::func_0016A998(const t4vect& value)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_0016A9A8__11cFE3DObjectRC6t4vect);
+INCLUDE_ASM("fe/fe3dobject", func_0016A9A8__11cFE3DObjectRC6t4vect);
 #ifdef SKIP_ASM
 void cFE3DObject::func_0016A9A8(const t4vect& value)
 {
@@ -1430,7 +1430,7 @@ void cFE3DObject::func_0016A9A8(const t4vect& value)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_0016A9B8__11cFE3DObjectR6t4vect);
+INCLUDE_ASM("fe/fe3dobject", func_0016A9B8__11cFE3DObjectR6t4vect);
 #ifdef SKIP_ASM
 void cFE3DObject::func_0016A9B8(t4vect& value)
 {
@@ -1438,7 +1438,7 @@ void cFE3DObject::func_0016A9B8(t4vect& value)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_0016A9C8__11cFE3DObjectR6t4vect);
+INCLUDE_ASM("fe/fe3dobject", func_0016A9C8__11cFE3DObjectR6t4vect);
 #ifdef SKIP_ASM
 void cFE3DObject::func_0016A9C8(t4vect& value)
 {
@@ -1446,7 +1446,7 @@ void cFE3DObject::func_0016A9C8(t4vect& value)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_0016A9D8__11cFE3DObjectR6t4vect);
+INCLUDE_ASM("fe/fe3dobject", func_0016A9D8__11cFE3DObjectR6t4vect);
 #ifdef SKIP_ASM
 void cFE3DObject::func_0016A9D8(t4vect& out)
 {
@@ -1454,7 +1454,7 @@ void cFE3DObject::func_0016A9D8(t4vect& out)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_0016AA08__11cFE3DObjectR6t4vect);
+INCLUDE_ASM("fe/fe3dobject", func_0016AA08__11cFE3DObjectR6t4vect);
 #ifdef SKIP_ASM
 void cFE3DObject::func_0016AA08(t4vect& out)
 {
@@ -1462,7 +1462,7 @@ void cFE3DObject::func_0016AA08(t4vect& out)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", input__11cFE3DObjecti);
+INCLUDE_ASM("fe/fe3dobject", input__11cFE3DObjecti);
 #ifdef SKIP_ASM
 int cFE3DObject::input(int buttons)
 {
@@ -1473,7 +1473,7 @@ int cFE3DObject::input(int buttons)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", onInput__11cFE3DObjecti);
+INCLUDE_ASM("fe/fe3dobject", onInput__11cFE3DObjecti);
 #ifdef SKIP_ASM
 int cFE3DObject::onInput(int buttons)
 {
@@ -1481,21 +1481,21 @@ int cFE3DObject::onInput(int buttons)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", onLoseFocus__11cFE3DObject);
+INCLUDE_ASM("fe/fe3dobject", onLoseFocus__11cFE3DObject);
 #ifdef SKIP_ASM
 void cFE3DObject::onLoseFocus()
 {
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", onGainFocus__11cFE3DObject);
+INCLUDE_ASM("fe/fe3dobject", onGainFocus__11cFE3DObject);
 #ifdef SKIP_ASM
 void cFE3DObject::onGainFocus()
 {
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", loseFocus__11cFE3DObject);
+INCLUDE_ASM("fe/fe3dobject", loseFocus__11cFE3DObject);
 #ifdef SKIP_ASM
 void cFE3DObject::loseFocus()
 {
@@ -1506,7 +1506,7 @@ void cFE3DObject::loseFocus()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", gainFocus__11cFE3DObject);
+INCLUDE_ASM("fe/fe3dobject", gainFocus__11cFE3DObject);
 #ifdef SKIP_ASM
 void cFE3DObject::gainFocus()
 {
@@ -1519,7 +1519,7 @@ void cFE3DObject::gainFocus()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", hasFocus__11cFE3DObject);
+INCLUDE_ASM("fe/fe3dobject", hasFocus__11cFE3DObject);
 #ifdef SKIP_ASM
 int cFE3DObject::hasFocus()
 {
@@ -1527,7 +1527,7 @@ int cFE3DObject::hasFocus()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", clearFocus__11cFE3DObject);
+INCLUDE_ASM("fe/fe3dobject", clearFocus__11cFE3DObject);
 #ifdef SKIP_ASM
 void cFE3DObject::clearFocus()
 {
@@ -1535,7 +1535,7 @@ void cFE3DObject::clearFocus()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_0016AB88__11cFE3DObjectii);
+INCLUDE_ASM("fe/fe3dobject", func_0016AB88__11cFE3DObjectii);
 #ifdef SKIP_ASM
 void cFE3DObject::func_0016AB88(int a, int b)
 {
@@ -1544,7 +1544,7 @@ void cFE3DObject::func_0016AB88(int a, int b)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_0016AB98__11cFE3DObject);
+INCLUDE_ASM("fe/fe3dobject", func_0016AB98__11cFE3DObject);
 #ifdef SKIP_ASM
 void cFE3DObject::func_0016AB98()
 {
@@ -1555,7 +1555,7 @@ void cFE3DObject::func_0016AB98()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", setLoseFocusCallback__11cFE3DObjectii);
+INCLUDE_ASM("fe/fe3dobject", setLoseFocusCallback__11cFE3DObjectii);
 #ifdef SKIP_ASM
 void cFE3DObject::setLoseFocusCallback(int a, int b)
 {
@@ -1564,7 +1564,7 @@ void cFE3DObject::setLoseFocusCallback(int a, int b)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", callLoseFocusCallback__11cFE3DObject);
+INCLUDE_ASM("fe/fe3dobject", callLoseFocusCallback__11cFE3DObject);
 #ifdef SKIP_ASM
 void cFE3DObject::callLoseFocusCallback()
 {
@@ -1575,7 +1575,7 @@ void cFE3DObject::callLoseFocusCallback()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", setGainFocusCallback__11cFE3DObjectii);
+INCLUDE_ASM("fe/fe3dobject", setGainFocusCallback__11cFE3DObjectii);
 #ifdef SKIP_ASM
 void cFE3DObject::setGainFocusCallback(int a, int b)
 {
@@ -1584,7 +1584,7 @@ void cFE3DObject::setGainFocusCallback(int a, int b)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", callGainFocusCallback__11cFE3DObject);
+INCLUDE_ASM("fe/fe3dobject", callGainFocusCallback__11cFE3DObject);
 #ifdef SKIP_ASM
 void cFE3DObject::callGainFocusCallback()
 {
@@ -1594,21 +1594,21 @@ void cFE3DObject::callGainFocusCallback()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_0016AC58__11cFE3DObject);
+INCLUDE_ASM("fe/fe3dobject", func_0016AC58__11cFE3DObject);
 #ifdef SKIP_ASM
 void cFE3DObject::func_0016AC58()
 {
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", _$_11cFE3DObject);
+INCLUDE_ASM("fe/fe3dobject", _$_11cFE3DObject);
 #ifdef SKIP_ASM
 cFE3DObject::~cFE3DObject()
 {
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_0016ACC0__FPv);
+INCLUDE_ASM("fe/fe3dobject", func_0016ACC0__FPv);
 #ifdef SKIP_ASM
 void func_0016ACC0(void* block)
 {

@@ -20,7 +20,7 @@
 #include "render/unknown295e90.h"
 #include "render/unknown337fe8.h"
 #include "render/ps2graphicsman.h"
-#include "_Unknown/tu_0019AA08.h"
+#include "ui/textblock.h"
 #include "_Unknown/tu_001EC068.h"
 #include "path/pathsys.h"
 #include "ai/riderplayer.h"

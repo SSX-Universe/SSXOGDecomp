@@ -72,7 +72,7 @@ extern float gMusicVolumeScale;
 extern int gWindFadesMusic;
 extern int gLastPunchSoundTick; // the tick of the last punch sound
 
-int interpolateSoundCurve(int curve, int value); // unnamed (_Unknown/tu_001F7358): a value on one of the volume curves
+int interpolateSoundCurve(int curve, int value); // unnamed (sound/soundcurve): a value on one of the volume curves
 
 int GetSlipSpeed(cBoarder* rider);
 int GetDigForce(cBoarder* rider);

@@ -1,8 +1,8 @@
 // Descriptive file name (the real one isn't known): the animation playback classes and the anim bank loading.
 #include "common.h"
 #ifdef SKIP_ASM
-#pragma implementation "tu_00145CC8.h"
-#include "_Unknown/tu_00145CC8.h"
+#pragma implementation "animbank.h"
+#include "animation/animbank.h"
 #include "bxassert.h"
 #include "memfill.h"
 #include "realmem.h"
@@ -91,7 +91,7 @@ extern "C" void freeClipTree(cUnknownClipNode* self);
 extern "C" int getClipStateFramesLeft(cUnknown149138* state);
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", func_00145CC8);
+INCLUDE_ASM("animation/animbank", func_00145CC8);
 #ifdef SKIP_ASM
 // Marks the events of the clip's header (frame numbers at 0x10) that fall in the step just taken.
 #define CLIP_EVENT(n)                                                                                              \
@@ -130,7 +130,7 @@ extern "C" void func_00145CC8(tUnknownClipFlags* flags, cUnknownClip* clip, floa
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", create__12cUnknownPool);
+INCLUDE_ASM("animation/animbank", create__12cUnknownPool);
 #ifdef SKIP_ASM
 void cUnknownPool::create()
 {
@@ -144,7 +144,7 @@ void cUnknownPool::create()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", destroy__12cUnknownPool);
+INCLUDE_ASM("animation/animbank", destroy__12cUnknownPool);
 #ifdef SKIP_ASM
 void cUnknownPool::destroy()
 {
@@ -157,7 +157,7 @@ void cUnknownPool::destroy()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", pop__12cUnknownPool);
+INCLUDE_ASM("animation/animbank", pop__12cUnknownPool);
 #ifdef SKIP_ASM
 // 99.50%: differing rows checked against the assembly; the behaviour is the same; the two loads of the assert are in the other order
 void* cUnknownPool::pop()
@@ -170,7 +170,7 @@ void* cUnknownPool::pop()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", push__12cUnknownPoolPv);
+INCLUDE_ASM("animation/animbank", push__12cUnknownPoolPv);
 #ifdef SKIP_ASM
 void cUnknownPool::push(void* item)
 {
@@ -180,7 +180,7 @@ void cUnknownPool::push(void* item)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", allocClipNode__12cUnknownPool);
+INCLUDE_ASM("animation/animbank", allocClipNode__12cUnknownPool);
 #ifdef SKIP_ASM
 void* cUnknownPool::allocClipNode()
 {
@@ -188,7 +188,7 @@ void* cUnknownPool::allocClipNode()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", freeClipNode__12cUnknownPoolPv);
+INCLUDE_ASM("animation/animbank", freeClipNode__12cUnknownPoolPv);
 #ifdef SKIP_ASM
 void cUnknownPool::freeClipNode(void* item)
 {
@@ -196,7 +196,7 @@ void cUnknownPool::freeClipNode(void* item)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", init__14cUnknown149238);
+INCLUDE_ASM("animation/animbank", init__14cUnknown149238);
 #ifdef SKIP_ASM
 void cUnknown149238::init()
 {
@@ -205,7 +205,7 @@ void cUnknown149238::init()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", purge__14cUnknown149238);
+INCLUDE_ASM("animation/animbank", purge__14cUnknown149238);
 #ifdef SKIP_ASM
 void cUnknown149238::purge()
 {
@@ -216,7 +216,7 @@ void cUnknown149238::purge()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", getItem__14cUnknown149238i);
+INCLUDE_ASM("animation/animbank", getItem__14cUnknown149238i);
 #ifdef SKIP_ASM
 void* cUnknown149238::getItem(int index)
 {
@@ -225,7 +225,7 @@ void* cUnknown149238::getItem(int index)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", reset__14cUnknown149238Pv);
+INCLUDE_ASM("animation/animbank", reset__14cUnknown149238Pv);
 #ifdef SKIP_ASM
 void cUnknown149238::reset(void* item)
 {
@@ -233,7 +233,7 @@ void cUnknown149238::reset(void* item)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", allocStateNode__12cUnknownPool);
+INCLUDE_ASM("animation/animbank", allocStateNode__12cUnknownPool);
 #ifdef SKIP_ASM
 void* cUnknownPool::allocStateNode()
 {
@@ -241,7 +241,7 @@ void* cUnknownPool::allocStateNode()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", freeStateNode__12cUnknownPoolPv);
+INCLUDE_ASM("animation/animbank", freeStateNode__12cUnknownPoolPv);
 #ifdef SKIP_ASM
 void cUnknownPool::freeStateNode(void* item)
 {
@@ -259,7 +259,7 @@ extern "C" void initStateNode(cUnknownStateNode* self);
 extern "C" void clearClipFlags(tUnknownClipFlags* flags);
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", init__14cUnknown149218);
+INCLUDE_ASM("animation/animbank", init__14cUnknown149218);
 #ifdef SKIP_ASM
 // Makes the pool's 150 state nodes, each built by hand (the class of a node isn't one the compiler sees here).
 void cUnknown149218::init()
@@ -280,7 +280,7 @@ void cUnknown149218::init()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", purge__14cUnknown149218);
+INCLUDE_ASM("animation/animbank", purge__14cUnknown149218);
 #ifdef SKIP_ASM
 void cUnknown149218::purge()
 {
@@ -291,7 +291,7 @@ void cUnknown149218::purge()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", getItem__14cUnknown149218i);
+INCLUDE_ASM("animation/animbank", getItem__14cUnknown149218i);
 #ifdef SKIP_ASM
 void* cUnknown149218::getItem(int index)
 {
@@ -300,7 +300,7 @@ void* cUnknown149218::getItem(int index)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", reset__14cUnknown149218Pv);
+INCLUDE_ASM("animation/animbank", reset__14cUnknown149218Pv);
 #ifdef SKIP_ASM
 void cUnknown149218::reset(void* item)
 {
@@ -308,7 +308,7 @@ void cUnknown149218::reset(void* item)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", func_001466F8__17tUnknownAnimEntryi);
+INCLUDE_ASM("animation/animbank", func_001466F8__17tUnknownAnimEntryi);
 #ifdef SKIP_ASM
 char* tUnknownAnimEntry::func_001466F8(int index)
 {
@@ -316,7 +316,7 @@ char* tUnknownAnimEntry::func_001466F8(int index)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", func_00146718__17tUnknownAnimEntryiP14cUnknown147658);
+INCLUDE_ASM("animation/animbank", func_00146718__17tUnknownAnimEntryiP14cUnknown147658);
 #ifdef SKIP_ASM
 // 93.61%: differing rows checked against the assembly; the behaviour is the same; the data pointer is in another register
 void tUnknownAnimEntry::func_00146718(int index, cUnknown147658* state)
@@ -332,7 +332,7 @@ void tUnknownAnimEntry::func_00146718(int index, cUnknown147658* state)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", load__17tUnknownAnimEntryPCci);
+INCLUDE_ASM("animation/animbank", load__17tUnknownAnimEntryPCci);
 #ifdef SKIP_ASM
 void tUnknownAnimEntry::load(const char* name, int flags)
 {
@@ -342,7 +342,7 @@ void tUnknownAnimEntry::load(const char* name, int flags)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", setFile__17tUnknownAnimEntryP16tUnknownAnimFile);
+INCLUDE_ASM("animation/animbank", setFile__17tUnknownAnimEntryP16tUnknownAnimFile);
 #ifdef SKIP_ASM
 void tUnknownAnimEntry::setFile(tUnknownAnimFile* file)
 {
@@ -354,7 +354,7 @@ void tUnknownAnimEntry::setFile(tUnknownAnimFile* file)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", unload__17tUnknownAnimEntry);
+INCLUDE_ASM("animation/animbank", unload__17tUnknownAnimEntry);
 #ifdef SKIP_ASM
 void tUnknownAnimEntry::unload()
 {
@@ -368,7 +368,7 @@ void tUnknownAnimEntry::unload()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", finishStreaming__17tUnknownAnimEntryP13cAsyncBigFile);
+INCLUDE_ASM("animation/animbank", finishStreaming__17tUnknownAnimEntryP13cAsyncBigFile);
 #ifdef SKIP_ASM
 int tUnknownAnimEntry::finishStreaming(cAsyncBigFile* archive)
 {
@@ -386,7 +386,7 @@ int tUnknownAnimEntry::finishStreaming(cAsyncBigFile* archive)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", stream__17tUnknownAnimEntryP13cAsyncBigFilePCci);
+INCLUDE_ASM("animation/animbank", stream__17tUnknownAnimEntryP13cAsyncBigFilePCci);
 #ifdef SKIP_ASM
 void tUnknownAnimEntry::stream(cAsyncBigFile* archive, const char* name, int priority)
 {
@@ -395,7 +395,7 @@ void tUnknownAnimEntry::stream(cAsyncBigFile* archive, const char* name, int pri
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", __14cUnknown146910);
+INCLUDE_ASM("animation/animbank", __14cUnknown146910);
 #ifdef SKIP_ASM
 // 94.17%: differing rows checked against the assembly; the behaviour is the same; the first pool's address is in another register,
 // and the order of the pool and state stores differs
@@ -406,7 +406,7 @@ cUnknown146910::cUnknown146910()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", createClipNode__14cUnknown146910ii);
+INCLUDE_ASM("animation/animbank", createClipNode__14cUnknown146910ii);
 #ifdef SKIP_ASM
 // 94.71%: differing rows checked against the assembly; the behaviour is the same; register allocation
 cUnknown147658* cUnknown146910::createClipNode(int bank, int clip)
@@ -429,7 +429,7 @@ cUnknown147658* cUnknown146910::createClipNode(int bank, int clip)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", loadBank__14cUnknown146910i);
+INCLUDE_ASM("animation/animbank", loadBank__14cUnknown146910i);
 #ifdef SKIP_ASM
 int cUnknown146910::loadBank(int index)
 {
@@ -437,7 +437,7 @@ int cUnknown146910::loadBank(int index)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", streamBank__14cUnknown146910i);
+INCLUDE_ASM("animation/animbank", streamBank__14cUnknown146910i);
 #ifdef SKIP_ASM
 int cUnknown146910::streamBank(int index)
 {
@@ -448,7 +448,7 @@ int cUnknown146910::streamBank(int index)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", unloadBanks__14cUnknown146910i);
+INCLUDE_ASM("animation/animbank", unloadBanks__14cUnknown146910i);
 #ifdef SKIP_ASM
 void cUnknown146910::unloadBanks(int unused)
 {
@@ -464,7 +464,7 @@ void cUnknown146910::unloadBanks(int unused)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", createPools__14cUnknown146910);
+INCLUDE_ASM("animation/animbank", createPools__14cUnknown146910);
 #ifdef SKIP_ASM
 void cUnknown146910::createPools()
 {
@@ -473,7 +473,7 @@ void cUnknown146910::createPools()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", destroyPools__14cUnknown146910);
+INCLUDE_ASM("animation/animbank", destroyPools__14cUnknown146910);
 #ifdef SKIP_ASM
 void cUnknown146910::destroyPools()
 {
@@ -482,7 +482,7 @@ void cUnknown146910::destroyPools()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", updateStreaming__14cUnknown146910);
+INCLUDE_ASM("animation/animbank", updateStreaming__14cUnknown146910);
 #ifdef SKIP_ASM
 int cUnknown146910::updateStreaming()
 {
@@ -506,14 +506,14 @@ int cUnknown146910::updateStreaming()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", func_00146D08__14cUnknown146910);
+INCLUDE_ASM("animation/animbank", func_00146D08__14cUnknown146910);
 #ifdef SKIP_ASM
 void cUnknown146910::func_00146D08()
 {
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", streamFrontEndBanks__14cUnknown146910);
+INCLUDE_ASM("animation/animbank", streamFrontEndBanks__14cUnknown146910);
 #ifdef SKIP_ASM
 // 88.36%: differing rows checked against the assembly; the behaviour is the same; retail loads the state before the constant, and the
 // early return and the epilogue are laid out differently
@@ -537,7 +537,7 @@ int cUnknown146910::streamFrontEndBanks()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", streamRaceBanks__14cUnknown146910);
+INCLUDE_ASM("animation/animbank", streamRaceBanks__14cUnknown146910);
 #ifdef SKIP_ASM
 // 87.93%: differing rows checked against the assembly; the behaviour is the same; retail loads the state before the constant, and the
 // early return and the epilogue are laid out differently
@@ -561,7 +561,7 @@ int cUnknown146910::streamRaceBanks()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", streamLessonBanks__14cUnknown146910);
+INCLUDE_ASM("animation/animbank", streamLessonBanks__14cUnknown146910);
 #ifdef SKIP_ASM
 // 87.03%: differing rows checked against the assembly; the behaviour is the same; retail loads the state before the constant, and the
 // early return and the epilogue are laid out differently
@@ -586,7 +586,7 @@ int cUnknown146910::streamLessonBanks()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", loadLessonBanks__14cUnknown146910);
+INCLUDE_ASM("animation/animbank", loadLessonBanks__14cUnknown146910);
 #ifdef SKIP_ASM
 // 83.59%: differing rows checked against the assembly; the behaviour is the same; the order of the prologue, and retail jumps to the
 // last call instead of calling it
@@ -610,7 +610,7 @@ int cUnknown146910::loadLessonBanks()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", loadRaceBanks__14cUnknown146910);
+INCLUDE_ASM("animation/animbank", loadRaceBanks__14cUnknown146910);
 #ifdef SKIP_ASM
 void cUnknown146910::loadRaceBanks()
 {
@@ -630,7 +630,7 @@ void cUnknown146910::loadRaceBanks()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", loadStartGateBanks__FPvi);
+INCLUDE_ASM("animation/animbank", loadStartGateBanks__FPvi);
 #ifdef SKIP_ASM
 // 72.30%: differing rows checked against the assembly; the behaviour is the same; the same size; the character mask, the character
 // constants and the roster pointer are in other registers
@@ -707,7 +707,7 @@ void loadStartGateBanks(void* self, int full)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", streamStartGateBanks__FPv);
+INCLUDE_ASM("animation/animbank", streamStartGateBanks__FPv);
 #ifdef SKIP_ASM
 void streamStartGateBanks(void* self)
 {
@@ -715,7 +715,7 @@ void streamStartGateBanks(void* self)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", streamFinishBanks);
+INCLUDE_ASM("animation/animbank", streamFinishBanks);
 #ifdef SKIP_ASM
 // 90.24%: differing rows checked against the assembly; the behaviour is the same; the state constant and the roster are in other
 // registers
@@ -760,7 +760,7 @@ extern "C" void streamFinishBanks(cUnknown146910* anims)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", __14cUnknown147658);
+INCLUDE_ASM("animation/animbank", __14cUnknown147658);
 #ifdef SKIP_ASM
 cUnknown147658::cUnknown147658()
 {
@@ -772,7 +772,7 @@ cUnknown147658::cUnknown147658()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", setChild__14cUnknown147658ii);
+INCLUDE_ASM("animation/animbank", setChild__14cUnknown147658ii);
 #ifdef SKIP_ASM
 void cUnknown147658::setChild(int index, int value)
 {
@@ -781,7 +781,7 @@ void cUnknown147658::setChild(int index, int value)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", sampleClipFrame);
+INCLUDE_ASM("animation/animbank", sampleClipFrame);
 #ifdef SKIP_ASM
 // 57.24%: differing rows checked against the assembly; the behaviour is the same; the vector arithmetic goes through memory in
 // another order
@@ -815,7 +815,7 @@ extern "C" void sampleClipFrame(cUnknown147658* state, float time, char** frameO
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", freeClipTree);
+INCLUDE_ASM("animation/animbank", freeClipTree);
 #ifdef SKIP_ASM
 // Frees a clip state and, first, the states its clip blends from.
 extern "C" void freeClipTree(cUnknownClipNode* self)
@@ -831,7 +831,7 @@ extern "C" void freeClipTree(cUnknownClipNode* self)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", setStateClip);
+INCLUDE_ASM("animation/animbank", setStateClip);
 #ifdef SKIP_ASM
 // 79.13%: differing rows checked against the assembly; the behaviour is the same; register allocation and one saved register more in
 // retail
@@ -853,7 +853,7 @@ extern "C" void setStateClip(cUnknown149138* state, int layer, int clip)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", fadeOut__14cUnknown149138i);
+INCLUDE_ASM("animation/animbank", fadeOut__14cUnknown149138i);
 #ifdef SKIP_ASM
 void cUnknown149138::fadeOut(int frames)
 {
@@ -870,7 +870,7 @@ void cUnknown149138::fadeOut(int frames)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", fadeInClipState);
+INCLUDE_ASM("animation/animbank", fadeInClipState);
 #ifdef SKIP_ASM
 // 86.67%: differing rows checked against the assembly; the behaviour is the same; the clip count goes through another conversion and
 // the float registers differ
@@ -892,7 +892,7 @@ extern "C" void fadeInClipState(cUnknown149138* state, int frames)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", getClipStateFramesLeft);
+INCLUDE_ASM("animation/animbank", getClipStateFramesLeft);
 #ifdef SKIP_ASM
 // 61.41%: differing rows checked against the assembly; the behaviour is the same; retail works the frames left out twice and keeps
 // the loop in other registers
@@ -923,7 +923,7 @@ extern "C" int getClipStateFramesLeft(cUnknown149138* state)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", func_00147BF8);
+INCLUDE_ASM("animation/animbank", func_00147BF8);
 #ifdef SKIP_ASM
 // 62.48%: differing rows checked against the assembly; the behaviour is the same; retail works the frames left out twice and keeps
 // the loop in other registers
@@ -954,7 +954,7 @@ extern "C" int func_00147BF8(cUnknown149138* state)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", func_00147CC8__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", func_00147CC8__14cUnknown149138);
 #ifdef SKIP_ASM
 void cUnknown149138::func_00147CC8()
 {
@@ -962,7 +962,7 @@ void cUnknown149138::func_00147CC8()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", getClipStateProgress__FP14cUnknown149138);
+INCLUDE_ASM("animation/animbank", getClipStateProgress__FP14cUnknown149138);
 #ifdef SKIP_ASM
 float getClipStateProgress(cUnknown149138* state)
 {
@@ -978,7 +978,7 @@ float getClipStateProgress(cUnknown149138* state)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", writeClipState);
+INCLUDE_ASM("animation/animbank", writeClipState);
 #ifdef SKIP_ASM
 extern "C" void writeClipState(cUnknown149138* state, cBxReplayFrame* frame)
 {
@@ -994,7 +994,7 @@ extern "C" void writeClipState(cUnknown149138* state, cBxReplayFrame* frame)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", readClipState);
+INCLUDE_ASM("animation/animbank", readClipState);
 #ifdef SKIP_ASM
 extern "C" void readClipState(cUnknown149138* state, cBxReplayFrame* frame)
 {
@@ -1050,7 +1050,7 @@ extern "C" void readClipState(cUnknown149138* state, cBxReplayFrame* frame)
     (flags).Set[1].Bit0 = 0;
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", resetClipState);
+INCLUDE_ASM("animation/animbank", resetClipState);
 #ifdef SKIP_ASM
 // 63.79%: differing rows checked against the assembly; the behaviour is the same; the two first loops are not unrolled as retail's
 // are, so the registers differ throughout
@@ -1094,7 +1094,7 @@ extern "C" void resetClipState(cUnknown149138* state)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", freeClipStateNode);
+INCLUDE_ASM("animation/animbank", freeClipStateNode);
 #ifdef SKIP_ASM
 extern "C" void freeClipStateNode(cUnknownStateNode* state)
 {
@@ -1103,7 +1103,7 @@ extern "C" void freeClipStateNode(cUnknownStateNode* state)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", advanceClipState);
+INCLUDE_ASM("animation/animbank", advanceClipState);
 #ifdef SKIP_ASM
 // 96.06%: differing rows checked against the assembly; the behaviour is the same; retail keeps 30.0f in a saved register over the
 // loop
@@ -1192,7 +1192,7 @@ extern "C" void advanceClipState(cUnknown149138* state, float weight)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", getMinFramesLeft);
+INCLUDE_ASM("animation/animbank", getMinFramesLeft);
 #ifdef SKIP_ASM
 extern "C" int getMinFramesLeft(cUnknown148998* self)
 {
@@ -1210,7 +1210,7 @@ extern "C" int getMinFramesLeft(cUnknown148998* self)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", fadeOutAll__14cUnknown148998i);
+INCLUDE_ASM("animation/animbank", fadeOutAll__14cUnknown148998i);
 #ifdef SKIP_ASM
 void cUnknown148998::fadeOutAll(int frames)
 {
@@ -1221,7 +1221,7 @@ void cUnknown148998::fadeOutAll(int frames)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", func_001486C8);
+INCLUDE_ASM("animation/animbank", func_001486C8);
 #ifdef SKIP_ASM
 extern "C" int func_001486C8(cUnknown148998* self)
 {
@@ -1241,7 +1241,7 @@ extern "C" int func_001486C8(cUnknown148998* self)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", func_00148760__14cUnknown148998f);
+INCLUDE_ASM("animation/animbank", func_00148760__14cUnknown148998f);
 #ifdef SKIP_ASM
 void cUnknown148998::func_00148760(float amount)
 {
@@ -1252,7 +1252,7 @@ void cUnknown148998::func_00148760(float amount)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", func_00148798__14cUnknown148998i);
+INCLUDE_ASM("animation/animbank", func_00148798__14cUnknown148998i);
 #ifdef SKIP_ASM
 void cUnknown148998::func_00148798(int value)
 {
@@ -1263,7 +1263,7 @@ void cUnknown148998::func_00148798(int value)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", writeClipStates);
+INCLUDE_ASM("animation/animbank", writeClipStates);
 #ifdef SKIP_ASM
 extern "C" void writeClipStates(cUnknown148998* self, cBxReplayFrame* frame)
 {
@@ -1277,7 +1277,7 @@ extern "C" void writeClipStates(cUnknown148998* self, cBxReplayFrame* frame)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", readClipStates);
+INCLUDE_ASM("animation/animbank", readClipStates);
 #ifdef SKIP_ASM
 extern "C" void readClipStates(cUnknownStateList* self, cBxReplayFrame* frame)
 {
@@ -1295,7 +1295,7 @@ extern "C" void readClipStates(cUnknownStateList* self, cBxReplayFrame* frame)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", crossFadeClipState);
+INCLUDE_ASM("animation/animbank", crossFadeClipState);
 #ifdef SKIP_ASM
 extern "C" void crossFadeClipState(cUnknown148998* self, cUnknown149138* state, int frames)
 {
@@ -1310,7 +1310,7 @@ extern "C" void crossFadeClipState(cUnknown148998* self, cUnknown149138* state, 
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", findState__14cUnknown148998i);
+INCLUDE_ASM("animation/animbank", findState__14cUnknown148998i);
 #ifdef SKIP_ASM
 cUnknown149138* cUnknown148998::findState(int id)
 {
@@ -1324,7 +1324,7 @@ cUnknown149138* cUnknown148998::findState(int id)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", getState__14cUnknown148998i);
+INCLUDE_ASM("animation/animbank", getState__14cUnknown148998i);
 #ifdef SKIP_ASM
 cUnknown149138* cUnknown148998::getState(int id)
 {
@@ -1338,7 +1338,7 @@ cUnknown149138* cUnknown148998::getState(int id)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", newState);
+INCLUDE_ASM("animation/animbank", newState);
 #ifdef SKIP_ASM
 extern "C" cUnknown149138* newState(cUnknownStateList* self)
 {
@@ -1346,7 +1346,7 @@ extern "C" cUnknown149138* newState(cUnknownStateList* self)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", func_00148A38__14cUnknown148998);
+INCLUDE_ASM("animation/animbank", func_00148A38__14cUnknown148998);
 #ifdef SKIP_ASM
 void cUnknown148998::func_00148A38()
 {
@@ -1357,7 +1357,7 @@ void cUnknown148998::func_00148A38()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", func_00148A70__14cUnknown148998i);
+INCLUDE_ASM("animation/animbank", func_00148A70__14cUnknown148998i);
 #ifdef SKIP_ASM
 void cUnknown148998::func_00148A70(int value)
 {
@@ -1370,7 +1370,7 @@ void cUnknown148998::func_00148A70(int value)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", func_00148AA8__14cUnknown148998);
+INCLUDE_ASM("animation/animbank", func_00148AA8__14cUnknown148998);
 #ifdef SKIP_ASM
 void cUnknown148998::func_00148AA8()
 {
@@ -1381,18 +1381,18 @@ void cUnknown148998::func_00148AA8()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", _$_14cUnknown146910);
+INCLUDE_ASM("animation/animbank", _$_14cUnknown146910);
 #ifdef SKIP_ASM
 cUnknown146910::~cUnknown146910()
 {
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", _GLOBAL_$D$gAnimBankMan);
+INCLUDE_ASM("animation/animbank", _GLOBAL_$D$gAnimBankMan);
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", _GLOBAL_$I$gAnimBankMan);
+INCLUDE_ASM("animation/animbank", _GLOBAL_$I$gAnimBankMan);
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", func_00148BD8__14cUnknown148BD8ii);
+INCLUDE_ASM("animation/animbank", func_00148BD8__14cUnknown148BD8ii);
 #ifdef SKIP_ASM
 void cUnknown148BD8::func_00148BD8(int first, int second)
 {
@@ -1401,7 +1401,7 @@ void cUnknown148BD8::func_00148BD8(int first, int second)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", func_00148BE8);
+INCLUDE_ASM("animation/animbank", func_00148BE8);
 #ifdef SKIP_ASM
 // The clip mixer's constructor: its two lists and the reset.
 extern "C" void* func_00148BE8(char* self)
@@ -1424,7 +1424,7 @@ extern "C" void* func_00148BE8(char* self)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", getNextClip);
+INCLUDE_ASM("animation/animbank", getNextClip);
 #ifdef SKIP_ASM
 extern "C" int getNextClip(cUnknown149138* self, cUnknown148998* list, int clip)
 {
@@ -1436,7 +1436,7 @@ extern "C" int getNextClip(cUnknown149138* self, cUnknown148998* list, int clip)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", runUpdateHandler);
+INCLUDE_ASM("animation/animbank", runUpdateHandler);
 #ifdef SKIP_ASM
 extern "C" void runUpdateHandler(cUnknown149138* self)
 {
@@ -1447,7 +1447,7 @@ extern "C" void runUpdateHandler(cUnknown149138* self)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", setEndHandler__14cUnknown149138P15cUnknownHandler);
+INCLUDE_ASM("animation/animbank", setEndHandler__14cUnknown149138P15cUnknownHandler);
 #ifdef SKIP_ASM
 void cUnknown149138::setEndHandler(cUnknownHandler* handler)
 {
@@ -1455,7 +1455,7 @@ void cUnknown149138::setEndHandler(cUnknownHandler* handler)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", setUpdateHandler__14cUnknown149138P15cUnknownHandler);
+INCLUDE_ASM("animation/animbank", setUpdateHandler__14cUnknown149138P15cUnknownHandler);
 #ifdef SKIP_ASM
 void cUnknown149138::setUpdateHandler(cUnknownHandler* handler)
 {
@@ -1463,7 +1463,7 @@ void cUnknown149138::setUpdateHandler(cUnknownHandler* handler)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", isAtClipEnd__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", isAtClipEnd__14cUnknown149138);
 #ifdef SKIP_ASM
 bool cUnknown149138::isAtClipEnd()
 {
@@ -1471,7 +1471,7 @@ bool cUnknown149138::isAtClipEnd()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", isAtClipStart__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", isAtClipStart__14cUnknown149138);
 #ifdef SKIP_ASM
 bool cUnknown149138::isAtClipStart()
 {
@@ -1479,7 +1479,7 @@ bool cUnknown149138::isAtClipStart()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", func_00148DB0__14cUnknown149138i);
+INCLUDE_ASM("animation/animbank", func_00148DB0__14cUnknown149138i);
 #ifdef SKIP_ASM
 void cUnknown149138::func_00148DB0(int value)
 {
@@ -1487,7 +1487,7 @@ void cUnknown149138::func_00148DB0(int value)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", func_00148DB8__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", func_00148DB8__14cUnknown149138);
 #ifdef SKIP_ASM
 void cUnknown149138::func_00148DB8()
 {
@@ -1495,7 +1495,7 @@ void cUnknown149138::func_00148DB8()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", func_00148DC8__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", func_00148DC8__14cUnknown149138);
 #ifdef SKIP_ASM
 bool cUnknown149138::func_00148DC8()
 {
@@ -1503,7 +1503,7 @@ bool cUnknown149138::func_00148DC8()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", func_00148DD8__14cUnknown149138i);
+INCLUDE_ASM("animation/animbank", func_00148DD8__14cUnknown149138i);
 #ifdef SKIP_ASM
 void cUnknown149138::func_00148DD8(int value)
 {
@@ -1511,7 +1511,7 @@ void cUnknown149138::func_00148DD8(int value)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", func_00148DE0__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", func_00148DE0__14cUnknown149138);
 #ifdef SKIP_ASM
 int cUnknown149138::func_00148DE0()
 {
@@ -1519,7 +1519,7 @@ int cUnknown149138::func_00148DE0()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", func_00148DE8__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", func_00148DE8__14cUnknown149138);
 #ifdef SKIP_ASM
 int cUnknown149138::func_00148DE8()
 {
@@ -1527,7 +1527,7 @@ int cUnknown149138::func_00148DE8()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", func_00148DF0__14cUnknown149138i);
+INCLUDE_ASM("animation/animbank", func_00148DF0__14cUnknown149138i);
 #ifdef SKIP_ASM
 void cUnknown149138::func_00148DF0(int value)
 {
@@ -1535,7 +1535,7 @@ void cUnknown149138::func_00148DF0(int value)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", func_00148DF8__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", func_00148DF8__14cUnknown149138);
 #ifdef SKIP_ASM
 void cUnknown149138::func_00148DF8()
 {
@@ -1543,7 +1543,7 @@ void cUnknown149138::func_00148DF8()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", func_00148E00__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", func_00148E00__14cUnknown149138);
 #ifdef SKIP_ASM
 void cUnknown149138::func_00148E00()
 {
@@ -1551,7 +1551,7 @@ void cUnknown149138::func_00148E00()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", func_00148E10__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", func_00148E10__14cUnknown149138);
 #ifdef SKIP_ASM
 int cUnknown149138::func_00148E10()
 {
@@ -1559,7 +1559,7 @@ int cUnknown149138::func_00148E10()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", func_00148E18__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", func_00148E18__14cUnknown149138);
 #ifdef SKIP_ASM
 int cUnknown149138::func_00148E18()
 {
@@ -1567,7 +1567,7 @@ int cUnknown149138::func_00148E18()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", func_00148E28__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", func_00148E28__14cUnknown149138);
 #ifdef SKIP_ASM
 int cUnknown149138::func_00148E28()
 {
@@ -1575,7 +1575,7 @@ int cUnknown149138::func_00148E28()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", func_00148E38__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", func_00148E38__14cUnknown149138);
 #ifdef SKIP_ASM
 int cUnknown149138::func_00148E38()
 {
@@ -1583,7 +1583,7 @@ int cUnknown149138::func_00148E38()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", func_00148E48__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", func_00148E48__14cUnknown149138);
 #ifdef SKIP_ASM
 int cUnknown149138::func_00148E48()
 {
@@ -1591,7 +1591,7 @@ int cUnknown149138::func_00148E48()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", func_00148E58__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", func_00148E58__14cUnknown149138);
 #ifdef SKIP_ASM
 int cUnknown149138::func_00148E58()
 {
@@ -1599,7 +1599,7 @@ int cUnknown149138::func_00148E58()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", func_00148E68__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", func_00148E68__14cUnknown149138);
 #ifdef SKIP_ASM
 int cUnknown149138::func_00148E68()
 {
@@ -1607,7 +1607,7 @@ int cUnknown149138::func_00148E68()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", func_00148E78__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", func_00148E78__14cUnknown149138);
 #ifdef SKIP_ASM
 int cUnknown149138::func_00148E78()
 {
@@ -1615,7 +1615,7 @@ int cUnknown149138::func_00148E78()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", func_00148E88__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", func_00148E88__14cUnknown149138);
 #ifdef SKIP_ASM
 int cUnknown149138::func_00148E88()
 {
@@ -1623,7 +1623,7 @@ int cUnknown149138::func_00148E88()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", func_00148E98__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", func_00148E98__14cUnknown149138);
 #ifdef SKIP_ASM
 int cUnknown149138::func_00148E98()
 {
@@ -1631,7 +1631,7 @@ int cUnknown149138::func_00148E98()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", func_00148EA8__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", func_00148EA8__14cUnknown149138);
 #ifdef SKIP_ASM
 int cUnknown149138::func_00148EA8()
 {
@@ -1639,7 +1639,7 @@ int cUnknown149138::func_00148EA8()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", func_00148EB8__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", func_00148EB8__14cUnknown149138);
 #ifdef SKIP_ASM
 int cUnknown149138::func_00148EB8()
 {
@@ -1647,7 +1647,7 @@ int cUnknown149138::func_00148EB8()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", func_00148EC8__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", func_00148EC8__14cUnknown149138);
 #ifdef SKIP_ASM
 int cUnknown149138::func_00148EC8()
 {
@@ -1655,7 +1655,7 @@ int cUnknown149138::func_00148EC8()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", func_00148ED8__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", func_00148ED8__14cUnknown149138);
 #ifdef SKIP_ASM
 int cUnknown149138::func_00148ED8()
 {
@@ -1663,7 +1663,7 @@ int cUnknown149138::func_00148ED8()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", func_00148EE8__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", func_00148EE8__14cUnknown149138);
 #ifdef SKIP_ASM
 int cUnknown149138::func_00148EE8()
 {
@@ -1671,7 +1671,7 @@ int cUnknown149138::func_00148EE8()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", func_00148EF8__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", func_00148EF8__14cUnknown149138);
 #ifdef SKIP_ASM
 int cUnknown149138::func_00148EF8()
 {
@@ -1679,7 +1679,7 @@ int cUnknown149138::func_00148EF8()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", func_00148F08__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", func_00148F08__14cUnknown149138);
 #ifdef SKIP_ASM
 int cUnknown149138::func_00148F08()
 {
@@ -1687,7 +1687,7 @@ int cUnknown149138::func_00148F08()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", func_00148F18__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", func_00148F18__14cUnknown149138);
 #ifdef SKIP_ASM
 int cUnknown149138::func_00148F18()
 {
@@ -1695,7 +1695,7 @@ int cUnknown149138::func_00148F18()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", func_00148F28__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", func_00148F28__14cUnknown149138);
 #ifdef SKIP_ASM
 int cUnknown149138::func_00148F28()
 {
@@ -1703,7 +1703,7 @@ int cUnknown149138::func_00148F28()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", func_00148F38__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", func_00148F38__14cUnknown149138);
 #ifdef SKIP_ASM
 int cUnknown149138::func_00148F38()
 {
@@ -1711,7 +1711,7 @@ int cUnknown149138::func_00148F38()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", func_00148F48__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", func_00148F48__14cUnknown149138);
 #ifdef SKIP_ASM
 int cUnknown149138::func_00148F48()
 {
@@ -1719,7 +1719,7 @@ int cUnknown149138::func_00148F48()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", func_00148F58__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", func_00148F58__14cUnknown149138);
 #ifdef SKIP_ASM
 int cUnknown149138::func_00148F58()
 {
@@ -1727,7 +1727,7 @@ int cUnknown149138::func_00148F58()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", func_00148F68__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", func_00148F68__14cUnknown149138);
 #ifdef SKIP_ASM
 int cUnknown149138::func_00148F68()
 {
@@ -1735,7 +1735,7 @@ int cUnknown149138::func_00148F68()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", func_00148F78__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", func_00148F78__14cUnknown149138);
 #ifdef SKIP_ASM
 int cUnknown149138::func_00148F78()
 {
@@ -1743,7 +1743,7 @@ int cUnknown149138::func_00148F78()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", func_00148F88__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", func_00148F88__14cUnknown149138);
 #ifdef SKIP_ASM
 int cUnknown149138::func_00148F88()
 {
@@ -1751,7 +1751,7 @@ int cUnknown149138::func_00148F88()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", func_00148F98__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", func_00148F98__14cUnknown149138);
 #ifdef SKIP_ASM
 int cUnknown149138::func_00148F98()
 {
@@ -1759,7 +1759,7 @@ int cUnknown149138::func_00148F98()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", func_00148FA8__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", func_00148FA8__14cUnknown149138);
 #ifdef SKIP_ASM
 int cUnknown149138::func_00148FA8()
 {
@@ -1767,7 +1767,7 @@ int cUnknown149138::func_00148FA8()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", func_00148FB8__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", func_00148FB8__14cUnknown149138);
 #ifdef SKIP_ASM
 int cUnknown149138::func_00148FB8()
 {
@@ -1775,7 +1775,7 @@ int cUnknown149138::func_00148FB8()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", func_00148FC8__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", func_00148FC8__14cUnknown149138);
 #ifdef SKIP_ASM
 int cUnknown149138::func_00148FC8()
 {
@@ -1783,7 +1783,7 @@ int cUnknown149138::func_00148FC8()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", func_00148FD8__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", func_00148FD8__14cUnknown149138);
 #ifdef SKIP_ASM
 int cUnknown149138::func_00148FD8()
 {
@@ -1791,7 +1791,7 @@ int cUnknown149138::func_00148FD8()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", func_00148FE8__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", func_00148FE8__14cUnknown149138);
 #ifdef SKIP_ASM
 int cUnknown149138::func_00148FE8()
 {
@@ -1799,7 +1799,7 @@ int cUnknown149138::func_00148FE8()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", func_00148FF8__14cUnknown149138i);
+INCLUDE_ASM("animation/animbank", func_00148FF8__14cUnknown149138i);
 #ifdef SKIP_ASM
 void cUnknown149138::func_00148FF8(int value)
 {
@@ -1807,7 +1807,7 @@ void cUnknown149138::func_00148FF8(int value)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", func_00149000__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", func_00149000__14cUnknown149138);
 #ifdef SKIP_ASM
 int cUnknown149138::func_00149000()
 {
@@ -1815,7 +1815,7 @@ int cUnknown149138::func_00149000()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", func_00149008__14cUnknown149138if);
+INCLUDE_ASM("animation/animbank", func_00149008__14cUnknown149138if);
 #ifdef SKIP_ASM
 void cUnknown149138::func_00149008(int index, float value)
 {
@@ -1823,7 +1823,7 @@ void cUnknown149138::func_00149008(int index, float value)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", func_00149018__14cUnknown149138i);
+INCLUDE_ASM("animation/animbank", func_00149018__14cUnknown149138i);
 #ifdef SKIP_ASM
 float cUnknown149138::func_00149018(int index)
 {
@@ -1831,7 +1831,7 @@ float cUnknown149138::func_00149018(int index)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", func_00149028__14cUnknown149138if);
+INCLUDE_ASM("animation/animbank", func_00149028__14cUnknown149138if);
 #ifdef SKIP_ASM
 void cUnknown149138::func_00149028(int index, float value)
 {
@@ -1839,7 +1839,7 @@ void cUnknown149138::func_00149028(int index, float value)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", func_00149058__14cUnknown149138i);
+INCLUDE_ASM("animation/animbank", func_00149058__14cUnknown149138i);
 #ifdef SKIP_ASM
 float cUnknown149138::func_00149058(int index)
 {
@@ -1847,7 +1847,7 @@ float cUnknown149138::func_00149058(int index)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", func_00149068__14cUnknown149138i);
+INCLUDE_ASM("animation/animbank", func_00149068__14cUnknown149138i);
 #ifdef SKIP_ASM
 void cUnknown149138::func_00149068(int value)
 {
@@ -1855,7 +1855,7 @@ void cUnknown149138::func_00149068(int value)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", func_00149070__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", func_00149070__14cUnknown149138);
 #ifdef SKIP_ASM
 int cUnknown149138::func_00149070()
 {
@@ -1863,7 +1863,7 @@ int cUnknown149138::func_00149070()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", func_00149078__14cUnknown149138i);
+INCLUDE_ASM("animation/animbank", func_00149078__14cUnknown149138i);
 #ifdef SKIP_ASM
 void cUnknown149138::func_00149078(int value)
 {
@@ -1871,7 +1871,7 @@ void cUnknown149138::func_00149078(int value)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", func_00149080__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", func_00149080__14cUnknown149138);
 #ifdef SKIP_ASM
 int cUnknown149138::func_00149080()
 {
@@ -1879,7 +1879,7 @@ int cUnknown149138::func_00149080()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", func_00149088__14cUnknown149138i);
+INCLUDE_ASM("animation/animbank", func_00149088__14cUnknown149138i);
 #ifdef SKIP_ASM
 void cUnknown149138::func_00149088(int value)
 {
@@ -1887,7 +1887,7 @@ void cUnknown149138::func_00149088(int value)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", func_00149090__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", func_00149090__14cUnknown149138);
 #ifdef SKIP_ASM
 int cUnknown149138::func_00149090()
 {
@@ -1895,7 +1895,7 @@ int cUnknown149138::func_00149090()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", func_00149098__14cUnknown149138iP12cUnknownClip);
+INCLUDE_ASM("animation/animbank", func_00149098__14cUnknown149138iP12cUnknownClip);
 #ifdef SKIP_ASM
 void cUnknown149138::func_00149098(int index, cUnknownClip* clip)
 {
@@ -1904,7 +1904,7 @@ void cUnknown149138::func_00149098(int index, cUnknownClip* clip)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", func_001490B0__14cUnknown149138i);
+INCLUDE_ASM("animation/animbank", func_001490B0__14cUnknown149138i);
 #ifdef SKIP_ASM
 cUnknownClip* cUnknown149138::func_001490B0(int index)
 {
@@ -1912,7 +1912,7 @@ cUnknownClip* cUnknown149138::func_001490B0(int index)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", func_001490C0__14cUnknown149138i);
+INCLUDE_ASM("animation/animbank", func_001490C0__14cUnknown149138i);
 #ifdef SKIP_ASM
 cUnknownClip* cUnknown149138::func_001490C0(int index)
 {
@@ -1920,7 +1920,7 @@ cUnknownClip* cUnknown149138::func_001490C0(int index)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", initStateNode);
+INCLUDE_ASM("animation/animbank", initStateNode);
 #ifdef SKIP_ASM
 extern "C" void initStateNode(cUnknownStateNode* self)
 {
@@ -1930,7 +1930,7 @@ extern "C" void initStateNode(cUnknownStateNode* self)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", func_00149128__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", func_00149128__14cUnknown149138);
 #ifdef SKIP_ASM
 cUnknownRider* cUnknown149138::func_00149128()
 {
@@ -1938,7 +1938,7 @@ cUnknownRider* cUnknown149138::func_00149128()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", func_00149130__14cUnknown149138P13cUnknownRider);
+INCLUDE_ASM("animation/animbank", func_00149130__14cUnknown149138P13cUnknownRider);
 #ifdef SKIP_ASM
 void cUnknown149138::func_00149130(cUnknownRider* rider)
 {
@@ -1946,7 +1946,7 @@ void cUnknown149138::func_00149130(cUnknownRider* rider)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", func_00149138);
+INCLUDE_ASM("animation/animbank", func_00149138);
 #ifdef SKIP_ASM
 // A state node's constructor.
 extern "C" void* func_00149138(char* self)
@@ -1962,7 +1962,7 @@ extern "C" void* func_00149138(char* self)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", freeState__14cUnknown146910Pv);
+INCLUDE_ASM("animation/animbank", freeState__14cUnknown146910Pv);
 #ifdef SKIP_ASM
 void cUnknown146910::freeState(void* item)
 {
@@ -1970,7 +1970,7 @@ void cUnknown146910::freeState(void* item)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", freeClip__14cUnknown146910Pv);
+INCLUDE_ASM("animation/animbank", freeClip__14cUnknown146910Pv);
 #ifdef SKIP_ASM
 void cUnknown146910::freeClip(void* item)
 {
@@ -1978,7 +1978,7 @@ void cUnknown146910::freeClip(void* item)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", _$_17tUnknownAnimEntry);
+INCLUDE_ASM("animation/animbank", _$_17tUnknownAnimEntry);
 #ifdef SKIP_ASM
 tUnknownAnimEntry::~tUnknownAnimEntry()
 {
@@ -1986,11 +1986,11 @@ tUnknownAnimEntry::~tUnknownAnimEntry()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", __14cUnknown149218);
+INCLUDE_ASM("animation/animbank", __14cUnknown149218);
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", __14cUnknown149238);
+INCLUDE_ASM("animation/animbank", __14cUnknown149238);
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", clearClipFlags);
+INCLUDE_ASM("animation/animbank", clearClipFlags);
 #ifdef SKIP_ASM
 extern "C" void clearClipFlags(tUnknownClipFlags* flags)
 {
@@ -1998,7 +1998,7 @@ extern "C" void clearClipFlags(tUnknownClipFlags* flags)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", func_00149320__FPv);
+INCLUDE_ASM("animation/animbank", func_00149320__FPv);
 #ifdef SKIP_ASM
 // The same code as operator delete, once more.
 void func_00149320(void* block)
@@ -2013,7 +2013,7 @@ void func_00149320(void* block)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", func_00149388__FPv);
+INCLUDE_ASM("animation/animbank", func_00149388__FPv);
 #ifdef SKIP_ASM
 // The same code as operator delete[], once more.
 void func_00149388(void* block)

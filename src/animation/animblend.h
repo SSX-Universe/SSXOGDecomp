@@ -1,6 +1,6 @@
-// Descriptive file name (the real one isn't known): what _Unknown/tu_001E9D98 has that other units use.
-#ifndef UNKNOWN_TU_001E9D98_H
-#define UNKNOWN_TU_001E9D98_H
+// Descriptive file name (the real one isn't known): what animation/animblend has that other units use.
+#ifndef ANIMATION_ANIMBLEND_H
+#define ANIMATION_ANIMBLEND_H
 
 class cBxReplayFrame;
 

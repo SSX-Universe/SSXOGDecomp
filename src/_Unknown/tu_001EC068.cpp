@@ -164,7 +164,7 @@ struct tUnknown1EB0E0 { // the texture loader of tu_001EB0E0
     int addTag(const char* tag);
     int findTexture(const char* tag);
 };
-struct tUnknown1EA768 { // tu_001E9D98
+struct tUnknown1EA768 { // animation/animblend
     void func_001EA768();
 };
 struct tUnknown1EBC68Header;

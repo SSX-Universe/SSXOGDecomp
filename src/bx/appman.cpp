@@ -15,7 +15,7 @@
 #include "render/unknown295e90.h"
 #include "render/unknown337fe8.h"
 #include "string.h"
-#include "_Unknown/tu_0019AA08.h"
+#include "ui/textblock.h"
 #include "util/bxps2memcard.h"
 #include "filesys.h"
 
@@ -45,7 +45,7 @@ extern cPadCache gPadCache;
 extern int mb_default; // the current memory class
 extern char D_002C8FF0[]; // the value of $gp
 
-// The front end (_Unknown/tu_00165A10). Size 0x4F8.
+// The front end (fe/fe3dmodule). Size 0x4F8.
 struct tUnknownARGB {
     void setRGB(float r, float g, float b);
 

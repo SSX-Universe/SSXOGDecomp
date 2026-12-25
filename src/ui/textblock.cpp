@@ -8,7 +8,7 @@
 #include "math/eamath.h"
 #include "render/font.h"
 #include "render/unknown337fe8.h"
-#include "_Unknown/tu_0019AA08.h"
+#include "ui/textblock.h"
 #include "ui/overlaytextcolours.h"
 
 int libc__strlen(const char* text); // the length of a text
@@ -20,7 +20,7 @@ void appendText(unsigned short* dest, const unsigned short* src); // adds src to
 extern unsigned short kWideSpace[2];
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0019AA08", __14cUnknown19AA08);
+INCLUDE_ASM("ui/textblock", __14cUnknown19AA08);
 #ifdef SKIP_ASM
 cUnknown19AA08::cUnknown19AA08()
 {
@@ -28,21 +28,21 @@ cUnknown19AA08::cUnknown19AA08()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0019AA08", _$_14cUnknown19AA08);
+INCLUDE_ASM("ui/textblock", _$_14cUnknown19AA08);
 #ifdef SKIP_ASM
 cUnknown19AA08::~cUnknown19AA08()
 {}
 #endif
 
 // An empty function; nothing is known about it.
-INCLUDE_ASM("_Unknown/tu_0019AA08", func_0019AA50);
+INCLUDE_ASM("ui/textblock", func_0019AA50);
 #ifdef SKIP_ASM
 extern "C" void func_0019AA50()
 {
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0019AA08", func_0019AA58__14cUnknown19AA08);
+INCLUDE_ASM("ui/textblock", func_0019AA58__14cUnknown19AA08);
 #ifdef SKIP_ASM
 // Draws the lines from FirstLine on through the font itself, each over a black copy if Unknown1428 is set.
 void cUnknown19AA08::func_0019AA58()
@@ -74,7 +74,7 @@ void cUnknown19AA08::func_0019AA58()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0019AA08", func_0019AC28__14cUnknown19AA08);
+INCLUDE_ASM("ui/textblock", func_0019AC28__14cUnknown19AA08);
 #ifdef SKIP_ASM
 // Draws the text in the middle of its box.
 void cUnknown19AA08::func_0019AC28()
@@ -99,7 +99,7 @@ void cUnknown19AA08::func_0019AC28()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0019AA08", func_0019AD50__14cUnknown19AA08);
+INCLUDE_ASM("ui/textblock", func_0019AD50__14cUnknown19AA08);
 #ifdef SKIP_ASM
 // Draws the text Unknown1448 to the right, in the middle of its box from top to bottom.
 void cUnknown19AA08::func_0019AD50()
@@ -124,7 +124,7 @@ void cUnknown19AA08::func_0019AD50()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0019AA08", func_0019AE30__14cUnknown19AA08);
+INCLUDE_ASM("ui/textblock", func_0019AE30__14cUnknown19AA08);
 #ifdef SKIP_ASM
 void cUnknown19AA08::func_0019AE30()
 {
@@ -149,7 +149,7 @@ void cUnknown19AA08::func_0019AE30()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0019AA08", func_0019AEE0__14cUnknown19AA08);
+INCLUDE_ASM("ui/textblock", func_0019AEE0__14cUnknown19AA08);
 #ifdef SKIP_ASM
 // Empties the text.
 void cUnknown19AA08::func_0019AEE0()
@@ -162,7 +162,7 @@ void cUnknown19AA08::func_0019AEE0()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0019AA08", func_0019AF18__14cUnknown19AA08P5cFont);
+INCLUDE_ASM("ui/textblock", func_0019AF18__14cUnknown19AA08P5cFont);
 #ifdef SKIP_ASM
 // Sets the font, with lines three units higher than its characters.
 void cUnknown19AA08::func_0019AF18(cFont* font)
@@ -173,7 +173,7 @@ void cUnknown19AA08::func_0019AF18(cFont* font)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0019AA08", func_0019AF40__14cUnknown19AA08ffff);
+INCLUDE_ASM("ui/textblock", func_0019AF40__14cUnknown19AA08ffff);
 #ifdef SKIP_ASM
 void cUnknown19AA08::func_0019AF40(float x, float y, float w, float h)
 {
@@ -184,7 +184,7 @@ void cUnknown19AA08::func_0019AF40(float x, float y, float w, float h)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0019AA08", func_0019AF58__14cUnknown19AA08PCUs);
+INCLUDE_ASM("ui/textblock", func_0019AF58__14cUnknown19AA08PCUs);
 #ifdef SKIP_ASM
 // Adds to the text, after a space unless it ends with a backslash (which starts a new line).
 int cUnknown19AA08::func_0019AF58(const unsigned short* text)
@@ -203,7 +203,7 @@ int cUnknown19AA08::func_0019AF58(const unsigned short* text)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0019AA08", func_0019B000__14cUnknown19AA08PCc);
+INCLUDE_ASM("ui/textblock", func_0019B000__14cUnknown19AA08PCc);
 #ifdef SKIP_ASM
 // Sets the text from a string of bytes; the copy has no room for the terminator.
 int cUnknown19AA08::func_0019B000(const char* text)
@@ -220,7 +220,7 @@ int cUnknown19AA08::func_0019B000(const char* text)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0019AA08", func_0019B0B8__14cUnknown19AA08ff);
+INCLUDE_ASM("ui/textblock", func_0019B0B8__14cUnknown19AA08ff);
 #ifdef SKIP_ASM
 // Sets the text's scale, and the height of a line as a part of the font's.
 void cUnknown19AA08::func_0019B0B8(float scale, float height)
@@ -230,7 +230,7 @@ void cUnknown19AA08::func_0019B0B8(float scale, float height)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0019AA08", func_0019B0E0__14cUnknown19AA08);
+INCLUDE_ASM("ui/textblock", func_0019B0E0__14cUnknown19AA08);
 #ifdef SKIP_ASM
 // Splits the text into lines that fit the box and gives how many there are.
 int cUnknown19AA08::func_0019B0E0()
@@ -292,7 +292,7 @@ int cUnknown19AA08::func_0019B0E0()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0019AA08", func_0019B358__14cUnknown19AA08);
+INCLUDE_ASM("ui/textblock", func_0019B358__14cUnknown19AA08);
 #ifdef SKIP_ASM
 int cUnknown19AA08::func_0019B358()
 {
@@ -303,7 +303,7 @@ int cUnknown19AA08::func_0019B358()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0019AA08", func_0019B388__14cUnknown19AA08);
+INCLUDE_ASM("ui/textblock", func_0019B388__14cUnknown19AA08);
 #ifdef SKIP_ASM
 // The width of the longest line.
 int cUnknown19AA08::func_0019B388()
@@ -318,9 +318,9 @@ int cUnknown19AA08::func_0019B388()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0019AA08", _GLOBAL_$I$__14cUnknown19AA08);
+INCLUDE_ASM("ui/textblock", _GLOBAL_$I$__14cUnknown19AA08);
 
-INCLUDE_ASM("_Unknown/tu_0019AA08", func_0019B4B8__9c2DRenderRC5tARGB);
+INCLUDE_ASM("ui/textblock", func_0019B4B8__9c2DRenderRC5tARGB);
 #ifdef SKIP_ASM
 // This file's copy of setColour.
 void c2DRender::func_0019B4B8(const tARGB& colour)
@@ -329,7 +329,7 @@ void c2DRender::func_0019B4B8(const tARGB& colour)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0019AA08", func_0019B4D0__FPv);
+INCLUDE_ASM("ui/textblock", func_0019B4D0__FPv);
 #ifdef SKIP_ASM
 // This file's copy of the memory header's inline that frees a block.
 void func_0019B4D0(void* block)
@@ -344,7 +344,7 @@ void func_0019B4D0(void* block)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0019AA08", func_0019B538__FPv);
+INCLUDE_ASM("ui/textblock", func_0019B538__FPv);
 #ifdef SKIP_ASM
 // A second copy of the same code.
 void func_0019B538(void* block)
@@ -359,7 +359,7 @@ void func_0019B538(void* block)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0019AA08", func_0019B5A0__9c2DRenderffff);
+INCLUDE_ASM("ui/textblock", func_0019B5A0__9c2DRenderffff);
 #ifdef SKIP_ASM
 // This file's copy of func_00177900.
 void c2DRender::func_0019B5A0(float a, float r, float g, float b)

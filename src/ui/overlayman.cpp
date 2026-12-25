@@ -24,7 +24,7 @@
 #include "util/bxps2memcard.h"
 #include "realmem.h"
 #include "replay/replay.h"
-#include "_Unknown/tu_0019AA08.h"
+#include "ui/textblock.h"
 #include "bx/bxutil.h"
 #include "main/gametable.h"
 #include <string.h>

@@ -4,7 +4,7 @@
 
 #include "math/matrix.h"
 #include "math/vector.h"
-#include "_Unknown/tu_001E9D98.h"
+#include "animation/animblend.h"
 
 // The base of the classes here: its vtable pointer follows one word (D_002BBEC8 is its vtable).
 struct tUnknown1EF740 {

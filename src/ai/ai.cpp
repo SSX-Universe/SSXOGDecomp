@@ -77,7 +77,7 @@ extern cCourseData gCourseData;
 void restartScript(cCourseData* table, int script);
 void seedAIRandom(unsigned int seed);
 
-// The anim banks and the two pools (the object gAnimBankMan, _Unknown/tu_00145CC8).
+// The anim banks and the two pools (the object gAnimBankMan, animation/animbank).
 class cUnknown146910 {
 public:
     char Unknown0000[0x100]; // placeholder: the object is not small data

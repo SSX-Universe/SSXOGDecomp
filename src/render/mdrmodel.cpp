@@ -1,6 +1,6 @@
 #include "common.h"
 #include "bxassert.h"
-#include "_Unknown/tu_00218FC0.h"
+#include "render/dmachain.h"
 #include "filesys.h"
 #include "realmem.h"
 #include "string.h"
@@ -99,7 +99,7 @@ public:
     /* 0x24 */ float Max[3];
 };
 
-INCLUDE_ASM("_Unknown/tu_0021A378", __9cMdrModel);
+INCLUDE_ASM("render/mdrmodel", __9cMdrModel);
 #ifdef SKIP_ASM
 cMdrModel::cMdrModel()
 {
@@ -112,7 +112,7 @@ cMdrModel::cMdrModel()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0021A378", func_0021A398__9cMdrModelPCciT1);
+INCLUDE_ASM("render/mdrmodel", func_0021A398__9cMdrModelPCciT1);
 #ifdef SKIP_ASM
 // 93.9%: the same instructions; the prologue's saves of $ra, $s2 and $s0 and the first call's third argument are
 // scheduled in another order (retail has the argument in the call's delay slot, here a save is there).
@@ -155,7 +155,7 @@ void cMdrModel::func_0021A398(const char* name, int hasTextures, const char* tex
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0021A378", func_0021A560__9cMdrModelPCvi);
+INCLUDE_ASM("render/mdrmodel", func_0021A560__9cMdrModelPCvi);
 #ifdef SKIP_ASM
 void cMdrModel::func_0021A560(const void* data, int size)
 {
@@ -176,7 +176,7 @@ void cMdrModel::func_0021A560(const void* data, int size)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0021A378", func_0021A658__9cMdrModel);
+INCLUDE_ASM("render/mdrmodel", func_0021A658__9cMdrModel);
 #ifdef SKIP_ASM
 void cMdrModel::func_0021A658()
 {
@@ -206,7 +206,7 @@ void cMdrModel::func_0021A658()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0021A378", func_0021A718__9cMdrModel);
+INCLUDE_ASM("render/mdrmodel", func_0021A718__9cMdrModel);
 #ifdef SKIP_ASM
 void cMdrModel::func_0021A718()
 {
@@ -219,7 +219,7 @@ void cMdrModel::func_0021A718()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0021A378", func_0021A758__9cMdrModelPC15tInstanceRecordPC8t4Matrix);
+INCLUDE_ASM("render/mdrmodel", func_0021A758__9cMdrModelPC15tInstanceRecordPC8t4Matrix);
 #ifdef SKIP_ASM
 void cMdrModel::func_0021A758(const tInstanceRecord* inst, const t4Matrix* matrix)
 {
@@ -230,7 +230,7 @@ void cMdrModel::func_0021A758(const tInstanceRecord* inst, const t4Matrix* matri
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0021A378", func_0021A7E8__9cMdrModelPC15tInstanceRecordPC8t4Matrix);
+INCLUDE_ASM("render/mdrmodel", func_0021A7E8__9cMdrModelPC15tInstanceRecordPC8t4Matrix);
 #ifdef SKIP_ASM
 void cMdrModel::func_0021A7E8(const tInstanceRecord* inst, const t4Matrix* matrix)
 {
@@ -240,7 +240,7 @@ void cMdrModel::func_0021A7E8(const tInstanceRecord* inst, const t4Matrix* matri
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0021A378", func_0021A870__FP13tMdrModelFile);
+INCLUDE_ASM("render/mdrmodel", func_0021A870__FP13tMdrModelFile);
 #ifdef SKIP_ASM
 // Turns the offsets of a loaded file into addresses and returns the address of what follows the meshes.
 int* func_0021A870(tMdrModelFile* file)
@@ -259,7 +259,7 @@ int* func_0021A870(tMdrModelFile* file)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0021A378", func_0021A900__FP13tMdrModelFilei);
+INCLUDE_ASM("render/mdrmodel", func_0021A900__FP13tMdrModelFilei);
 #ifdef SKIP_ASM
 // The index-th of the meshes' data blocks, counting only the meshes that have one.
 tMdrMeshData* func_0021A900(tMdrModelFile* file, int index)
@@ -279,7 +279,7 @@ tMdrMeshData* func_0021A900(tMdrModelFile* file, int index)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0021A378", func_0021A950__FP8tMdrMesh);
+INCLUDE_ASM("render/mdrmodel", func_0021A950__FP8tMdrMesh);
 #ifdef SKIP_ASM
 int func_0021A950(tMdrMesh* mesh)
 {
@@ -294,7 +294,7 @@ int func_0021A950(tMdrMesh* mesh)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0021A378", func_0021A998__FP8tMdrMesh);
+INCLUDE_ASM("render/mdrmodel", func_0021A998__FP8tMdrMesh);
 #ifdef SKIP_ASM
 // Finds the mesh's DMA chain, adds a tag after it and fixes the chain up.
 void func_0021A998(tMdrMesh* mesh)
@@ -311,7 +311,7 @@ void func_0021A998(tMdrMesh* mesh)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0021A378", func_0021AA08__FP12tMdrMeshData);
+INCLUDE_ASM("render/mdrmodel", func_0021AA08__FP12tMdrMeshData);
 #ifdef SKIP_ASM
 // Turns the offsets of a mesh's list into addresses; returns the address after the last entry's records.
 int func_0021AA08(tMdrMeshData* data)
@@ -329,7 +329,7 @@ int func_0021AA08(tMdrMeshData* data)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0021A378", func_0021AA58__FP12tMdrMeshData);
+INCLUDE_ASM("render/mdrmodel", func_0021AA58__FP12tMdrMeshData);
 #ifdef SKIP_ASM
 // The reverse: addresses back to offsets.
 void func_0021AA58(tMdrMeshData* data)

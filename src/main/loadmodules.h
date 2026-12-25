@@ -8,7 +8,7 @@
 // written in isn't known (SSX 3 has no counterpart), so they sit in the header of their unit.
 
 #include "common.h"
-#include "_Unknown/tu_0019AA08.h"
+#include "ui/textblock.h"
 #include "bx/asyncbigfile.h"
 #include "bx/appman.h"
 #include "shape.h"

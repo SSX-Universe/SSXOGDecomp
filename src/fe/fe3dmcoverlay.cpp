@@ -11,7 +11,7 @@
 extern cGameData gGameData;
 #include "bxassert.h"
 #include "util/bxps2memcard.h"
-#include "_Unknown/tu_0019AA08.h"
+#include "ui/textblock.h"
 #include "render/unknown337fe8.h"
 #include "bx/appman.h"
 class cUnknownTextTable;
@@ -34,7 +34,7 @@ static inline bool stateIs(int state, int value) { return state == value; }
 void getCardStatus(cPS2MemCard* card, unsigned short* out);
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016AD28", __14cFE3DMCOverlayP11tFE3DModuleP11cFE3DScreenii);
+INCLUDE_ASM("fe/fe3dmcoverlay", __14cFE3DMCOverlayP11tFE3DModuleP11cFE3DScreenii);
 #ifdef SKIP_ASM
 // 76.74%: checked against the assembly; the behaviour is the same; the saved registers and how the two switches'
 // cases are laid out
@@ -81,7 +81,7 @@ cFE3DMCOverlay::cFE3DMCOverlay(tFE3DModule* module, cFE3DScreen* screen, int mod
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016AD28", _$_14cFE3DMCOverlay);
+INCLUDE_ASM("fe/fe3dmcoverlay", _$_14cFE3DMCOverlay);
 #ifdef SKIP_ASM
 cFE3DMCOverlay::~cFE3DMCOverlay()
 {
@@ -90,7 +90,7 @@ cFE3DMCOverlay::~cFE3DMCOverlay()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016AD28", getInput__14cFE3DMCOverlay);
+INCLUDE_ASM("fe/fe3dmcoverlay", getInput__14cFE3DMCOverlay);
 #ifdef SKIP_ASM
 int cFE3DMCOverlay::getInput()
 {
@@ -98,7 +98,7 @@ int cFE3DMCOverlay::getInput()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016AEF0__FPCi);
+INCLUDE_ASM("fe/fe3dmcoverlay", func_0016AEF0__FPCi);
 #ifdef SKIP_ASM
 int func_0016AEF0(const int* object)
 {
@@ -106,7 +106,7 @@ int func_0016AEF0(const int* object)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016AD28", UpdateLoadDone__14cFE3DMCOverlay);
+INCLUDE_ASM("fe/fe3dmcoverlay", UpdateLoadDone__14cFE3DMCOverlay);
 #ifdef SKIP_ASM
 void cFE3DMCOverlay::UpdateLoadDone()
 {
@@ -116,7 +116,7 @@ void cFE3DMCOverlay::UpdateLoadDone()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016AD28", process__14cFE3DMCOverlay);
+INCLUDE_ASM("fe/fe3dmcoverlay", process__14cFE3DMCOverlay);
 #ifdef SKIP_ASM
 void cFE3DMCOverlay::process()
 {
@@ -130,14 +130,14 @@ void cFE3DMCOverlay::process()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016AF90__14cFE3DMCOverlay);
+INCLUDE_ASM("fe/fe3dmcoverlay", func_0016AF90__14cFE3DMCOverlay);
 #ifdef SKIP_ASM
 void cFE3DMCOverlay::func_0016AF90()
 {
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016AD28", draw__14cFE3DMCOverlayi);
+INCLUDE_ASM("fe/fe3dmcoverlay", draw__14cFE3DMCOverlayi);
 #ifdef SKIP_ASM
 // 65.68%: checked against the assembly; the behaviour is the same; retail keeps the screen's address in a saved
 // register, so its frame is larger
@@ -149,7 +149,7 @@ void cFE3DMCOverlay::draw(int arg)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016AD28", drawLoadScreen__14cFE3DMCOverlay);
+INCLUDE_ASM("fe/fe3dmcoverlay", drawLoadScreen__14cFE3DMCOverlay);
 #ifdef SKIP_ASM
 // 98.26%: checked against the assembly; the behaviour is the same; register choice
 // Draws the list of saved files to choose from, and what can be pressed.
@@ -180,7 +180,7 @@ void cFE3DMCOverlay::drawLoadScreen()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016AD28", drawMenuLine);
+INCLUDE_ASM("fe/fe3dmcoverlay", drawMenuLine);
 #ifdef SKIP_ASM
 // 96.58%: checked against the assembly; the behaviour is the same; registers and the order of the vector stores
 // Draws a line of the memory card screen: white, dimmed or in the highlight's colour.
@@ -214,7 +214,7 @@ extern "C" void drawMenuLine(cFE3DMCOverlay* overlay, const unsigned short* text
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016AD28", drawCardTitle);
+INCLUDE_ASM("fe/fe3dmcoverlay", drawCardTitle);
 #ifdef SKIP_ASM
 // 71.68%: checked against the assembly; the behaviour is the same; retail leaves the card's device in a1 for the
 // status call, which does not use it, and the order the arguments are set up
@@ -235,7 +235,7 @@ extern "C" void drawCardTitle(cFE3DMCOverlay* overlay)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016AD28", drawButtonLegend);
+INCLUDE_ASM("fe/fe3dmcoverlay", drawButtonLegend);
 #ifdef SKIP_ASM
 // 94.52%: checked against the assembly; the behaviour is the same; register choice and argument order
 // Draws the button legend: up to four lines, each dimmed by its bit of `flags`, with its button's model.
@@ -285,7 +285,7 @@ extern "C" void drawButtonLegend(cFE3DMCOverlay* overlay, int flags, const unsig
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016AD28", drawFileSelectionBar);
+INCLUDE_ASM("fe/fe3dmcoverlay", drawFileSelectionBar);
 #ifdef SKIP_ASM
 // 88.84%: checked against the assembly; the behaviour is the same; registers, and which constants stay in saved
 // registers
@@ -302,7 +302,7 @@ extern "C" void drawFileSelectionBar(int x, int y, int width, int height)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016AD28", drawFileTitles);
+INCLUDE_ASM("fe/fe3dmcoverlay", drawFileTitles);
 #ifdef SKIP_ASM
 // 90.22%: checked against the assembly; the behaviour is the same; register choice and order
 // Draws the titles of the saved files, the chosen one on its bar.
@@ -331,7 +331,7 @@ extern "C" void drawFileTitles(cFE3DMCOverlay* overlay, unsigned short** titles,
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016AD28", drawSaveScreen__14cFE3DMCOverlay);
+INCLUDE_ASM("fe/fe3dmcoverlay", drawSaveScreen__14cFE3DMCOverlay);
 #ifdef SKIP_ASM
 // 97.27%: checked against the assembly; the behaviour is the same; the conditional move keeps the other value
 // Draws the list of save slots' titles and what can be pressed.
@@ -360,7 +360,7 @@ void cFE3DMCOverlay::drawSaveScreen()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016AD28", drawCardWarning__14cFE3DMCOverlay);
+INCLUDE_ASM("fe/fe3dmcoverlay", drawCardWarning__14cFE3DMCOverlay);
 #ifdef SKIP_ASM
 // Draws the line of help (text 0xAC) in the middle, faded in by Unknown3C.
 void cFE3DMCOverlay::drawCardWarning()
@@ -381,7 +381,7 @@ void cFE3DMCOverlay::drawCardWarning()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016AD28", drawMessage__14cFE3DMCOverlayPCUs);
+INCLUDE_ASM("fe/fe3dmcoverlay", drawMessage__14cFE3DMCOverlayPCUs);
 #ifdef SKIP_ASM
 // Draws the text given in the box over the screen.
 void cFE3DMCOverlay::drawMessage(const unsigned short* text)
@@ -399,14 +399,14 @@ void cFE3DMCOverlay::drawMessage(const unsigned short* text)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016AD28", func_001DC3E8__14cFE3DMCOverlay);
+INCLUDE_ASM("fe/fe3dmcoverlay", func_001DC3E8__14cFE3DMCOverlay);
 #ifdef SKIP_ASM
 void cFE3DMCOverlay::func_001DC3E8()
 {
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016AD28", drawQuestion__14cFE3DMCOverlayPCUsT1T1i);
+INCLUDE_ASM("fe/fe3dmcoverlay", drawQuestion__14cFE3DMCOverlayPCUsT1T1i);
 #ifdef SKIP_ASM
 void cFE3DMCOverlay::drawQuestion(const unsigned short* a, const unsigned short* b, const unsigned short* c, int d)
 {
@@ -414,7 +414,7 @@ void cFE3DMCOverlay::drawQuestion(const unsigned short* a, const unsigned short*
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016AD28", func_001DC3E0__14cFE3DMCOverlay);
+INCLUDE_ASM("fe/fe3dmcoverlay", func_001DC3E0__14cFE3DMCOverlay);
 #ifdef SKIP_ASM
 void cFE3DMCOverlay::func_001DC3E0()
 {
@@ -422,7 +422,7 @@ void cFE3DMCOverlay::func_001DC3E0()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016AD28", callbackLoadStart__14cFE3DMCOverlay);
+INCLUDE_ASM("fe/fe3dmcoverlay", callbackLoadStart__14cFE3DMCOverlay);
 #ifdef SKIP_ASM
 // 54.38%: retail loads 1 into v0 when Unknown190 is set, and lays the tail call out after it
 void cFE3DMCOverlay::callbackLoadStart()
@@ -437,7 +437,7 @@ void cFE3DMCOverlay::callbackLoadStart()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016AD28", callbackReadStart__14cFE3DMCOverlay);
+INCLUDE_ASM("fe/fe3dmcoverlay", callbackReadStart__14cFE3DMCOverlay);
 #ifdef SKIP_ASM
 void cFE3DMCOverlay::callbackReadStart()
 {
@@ -455,7 +455,7 @@ void cFE3DMCOverlay::callbackReadStart()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016AD28", callbackReadUpdate__14cFE3DMCOverlayi);
+INCLUDE_ASM("fe/fe3dmcoverlay", callbackReadUpdate__14cFE3DMCOverlayi);
 #ifdef SKIP_ASM
 // 91.29%: checked against the assembly; the behaviour is the same; registers and the order of the blocks
 int cFE3DMCOverlay::callbackReadUpdate(int size)
@@ -489,7 +489,7 @@ int cFE3DMCOverlay::callbackReadUpdate(int size)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016AD28", callbackReadEnd__14cFE3DMCOverlay);
+INCLUDE_ASM("fe/fe3dmcoverlay", callbackReadEnd__14cFE3DMCOverlay);
 #ifdef SKIP_ASM
 int cFE3DMCOverlay::callbackReadEnd()
 {
@@ -514,7 +514,7 @@ int cFE3DMCOverlay::callbackReadEnd()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016AD28", callbackReadFailed__14cFE3DMCOverlay);
+INCLUDE_ASM("fe/fe3dmcoverlay", callbackReadFailed__14cFE3DMCOverlay);
 #ifdef SKIP_ASM
 // 54.38%: retail loads 1 into v0 when Unknown190 is set, and lays the tail call out after it
 void cFE3DMCOverlay::callbackReadFailed()
@@ -529,7 +529,7 @@ void cFE3DMCOverlay::callbackReadFailed()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016AD28", callbackWriteStart__14cFE3DMCOverlay);
+INCLUDE_ASM("fe/fe3dmcoverlay", callbackWriteStart__14cFE3DMCOverlay);
 #ifdef SKIP_ASM
 void cFE3DMCOverlay::callbackWriteStart()
 {
@@ -543,7 +543,7 @@ void cFE3DMCOverlay::callbackWriteStart()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016AD28", callbackWriteUpdate__14cFE3DMCOverlayi);
+INCLUDE_ASM("fe/fe3dmcoverlay", callbackWriteUpdate__14cFE3DMCOverlayi);
 #ifdef SKIP_ASM
 int cFE3DMCOverlay::callbackWriteUpdate(int)
 {
@@ -551,7 +551,7 @@ int cFE3DMCOverlay::callbackWriteUpdate(int)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016AD28", callbackWriteFailed__14cFE3DMCOverlay);
+INCLUDE_ASM("fe/fe3dmcoverlay", callbackWriteFailed__14cFE3DMCOverlay);
 #ifdef SKIP_ASM
 // 33.33%: retail compares Unknown190 and loads 1 (the slot returns nothing); our empty switch is dropped
 void cFE3DMCOverlay::callbackWriteFailed()
@@ -565,7 +565,7 @@ void cFE3DMCOverlay::callbackWriteFailed()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016AD28", callbackWriteEnd__14cFE3DMCOverlay);
+INCLUDE_ASM("fe/fe3dmcoverlay", callbackWriteEnd__14cFE3DMCOverlay);
 #ifdef SKIP_ASM
 void cFE3DMCOverlay::callbackWriteEnd()
 {
@@ -579,7 +579,7 @@ void cFE3DMCOverlay::callbackWriteEnd()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016AD28", onAccept__14cFE3DMCOverlay);
+INCLUDE_ASM("fe/fe3dmcoverlay", onAccept__14cFE3DMCOverlay);
 #ifdef SKIP_ASM
 void cFE3DMCOverlay::onAccept()
 {
@@ -587,7 +587,7 @@ void cFE3DMCOverlay::onAccept()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016AD28", onCancel__14cFE3DMCOverlay);
+INCLUDE_ASM("fe/fe3dmcoverlay", onCancel__14cFE3DMCOverlay);
 #ifdef SKIP_ASM
 void cFE3DMCOverlay::onCancel()
 {
@@ -595,7 +595,7 @@ void cFE3DMCOverlay::onCancel()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016AD28", func_001DC440__14cFE3DMCOverlay);
+INCLUDE_ASM("fe/fe3dmcoverlay", func_001DC440__14cFE3DMCOverlay);
 #ifdef SKIP_ASM
 void cFE3DMCOverlay::func_001DC440()
 {
@@ -603,23 +603,23 @@ void cFE3DMCOverlay::func_001DC440()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016AD28", func_001DC3F0__14cFE3DMCOverlay);
+INCLUDE_ASM("fe/fe3dmcoverlay", func_001DC3F0__14cFE3DMCOverlay);
 #ifdef SKIP_ASM
 void cFE3DMCOverlay::func_001DC3F0()
 {
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016AD28", _GLOBAL_$I$__14cFE3DMCOverlayP11tFE3DModuleP11cFE3DScreenii);
+INCLUDE_ASM("fe/fe3dmcoverlay", _GLOBAL_$I$__14cFE3DMCOverlayP11tFE3DModuleP11cFE3DScreenii);
 
-INCLUDE_ASM("_Unknown/tu_0016AD28", func_001DC418__14cFE3DMCOverlay);
+INCLUDE_ASM("fe/fe3dmcoverlay", func_001DC418__14cFE3DMCOverlay);
 #ifdef SKIP_ASM
 void cFE3DMCOverlay::func_001DC418()
 {
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016AD28", drawSaving__14cFE3DMCOverlay);
+INCLUDE_ASM("fe/fe3dmcoverlay", drawSaving__14cFE3DMCOverlay);
 #ifdef SKIP_ASM
 void cFE3DMCOverlay::drawSaving()
 {
@@ -627,7 +627,7 @@ void cFE3DMCOverlay::drawSaving()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016AD28", drawLoading__14cFE3DMCOverlay);
+INCLUDE_ASM("fe/fe3dmcoverlay", drawLoading__14cFE3DMCOverlay);
 #ifdef SKIP_ASM
 void cFE3DMCOverlay::drawLoading()
 {
@@ -635,7 +635,7 @@ void cFE3DMCOverlay::drawLoading()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016C038__FPCi);
+INCLUDE_ASM("fe/fe3dmcoverlay", func_0016C038__FPCi);
 #ifdef SKIP_ASM
 int func_0016C038(const int* object)
 {
@@ -643,7 +643,7 @@ int func_0016C038(const int* object)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016AD28", getCardStatus__FP11cPS2MemCardPUs);
+INCLUDE_ASM("fe/fe3dmcoverlay", getCardStatus__FP11cPS2MemCardPUs);
 #ifdef SKIP_ASM
 void getCardStatus(cPS2MemCard* card, unsigned short* out)
 {
@@ -651,7 +651,7 @@ void getCardStatus(cPS2MemCard* card, unsigned short* out)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016C050__FP14cUnknown295E90ii);
+INCLUDE_ASM("fe/fe3dmcoverlay", func_0016C050__FP14cUnknown295E90ii);
 #ifdef SKIP_ASM
 void func_0016C050(cUnknown295E90* graphics, int textureId, int context)
 {
@@ -663,7 +663,7 @@ void func_0016C050(cUnknown295E90* graphics, int textureId, int context)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016C070__FP14cUnknown295E90i);
+INCLUDE_ASM("fe/fe3dmcoverlay", func_0016C070__FP14cUnknown295E90i);
 #ifdef SKIP_ASM
 void func_0016C070(cUnknown295E90* graphics, int layer)
 {
@@ -671,7 +671,7 @@ void func_0016C070(cUnknown295E90* graphics, int layer)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016C080__FP14cUnknown295E90i);
+INCLUDE_ASM("fe/fe3dmcoverlay", func_0016C080__FP14cUnknown295E90i);
 #ifdef SKIP_ASM
 void func_0016C080(cUnknown295E90* graphics, int value)
 {

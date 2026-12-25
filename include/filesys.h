@@ -9,7 +9,7 @@ extern "C" {
 
 int FILE_size(const char* name); // the file's size; Tricky's FILE_size
 int FILE_loadat(const char* name, void* address, int maxsize); // loads it at address; Tricky's FILE_loadat
-// What the .mdr model loader (_Unknown/tu_0021A378) calls; the names are not known.
+// What the .mdr model loader (render/mdrmodel) calls; the names are not known.
 int FILE_exists(const char* name);
 int FILE_unpacksize(const char* name); // a size for the file, 0 when FILE_size has to be asked
 int func_00237148(const char* name, void* address, int unknown); // loads it at address

@@ -62,7 +62,7 @@ extern const char D_002B6D10[];
 extern const char D_002B6D28[];
 extern const char D_002B6D40[];
 
-// The model class of _Unknown/tu_0021A378 (name from its allocation string).
+// The model class of render/mdrmodel (name from its allocation string).
 class cMdrModel {
 public:
     cMdrModel();

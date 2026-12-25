@@ -165,7 +165,7 @@ extern int D_002972B0[][5][2];
 extern void* D_002BBD20[];
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E8970", initRiderTextures__14tUnknown1E8970Pci);
+INCLUDE_ASM("animation/riderload", initRiderTextures__14tUnknown1E8970Pci);
 #ifdef SKIP_ASM
 void tUnknown1E8970::initRiderTextures(char* rider, int flag)
 {
@@ -176,7 +176,7 @@ void tUnknown1E8970::initRiderTextures(char* rider, int flag)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E8970", loadPartModel__14tUnknown1E8970iP18tUnknown1E8970DataPvP19tUnknown1EE3E8TablePi);
+INCLUDE_ASM("animation/riderload", loadPartModel__14tUnknown1E8970iP18tUnknown1E8970DataPvP19tUnknown1EE3E8TablePi);
 #ifdef SKIP_ASM
 void tUnknown1E8970::loadPartModel(int type, tUnknown1E8970Data* data, void* file, tUnknown1EE3E8Table* table,
                                   int* count)
@@ -196,7 +196,7 @@ void tUnknown1E8970::loadPartModel(int type, tUnknown1E8970Data* data, void* fil
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E8970", createRiderModels__14tUnknown1E8970P18tUnknown1E9538Slot);
+INCLUDE_ASM("animation/riderload", createRiderModels__14tUnknown1E8970P18tUnknown1E9538Slot);
 #ifdef SKIP_ASM
 // 78.7%: registers and the frame's layout (retail keeps one more slot), and it loads the loop bounds in another order; agrees with retail when run (100 trials, 98% covered)
 // Makes the rider's models from what the slot has loaded: the parts of each level of detail and their textures.
@@ -326,7 +326,7 @@ void tUnknown1E8970::createRiderModels(tUnknown1E9538Slot* slot)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E8970", loadRiderNow);
+INCLUDE_ASM("animation/riderload", loadRiderNow);
 #ifdef SKIP_ASM
 // A slot of its own for loading at once: what it loads is freed with it.
 struct tUnknownLoadSlot : tUnknown1E9538Slot {
@@ -402,7 +402,7 @@ extern "C" void loadRiderNow(tUnknown1E8970* object, cBoarder* boarder, int kind
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E8970", func_001E93B8__10tPartFlags);
+INCLUDE_ASM("animation/riderload", func_001E93B8__10tPartFlags);
 #ifdef SKIP_ASM
 void tPartFlags::func_001E93B8()
 {
@@ -418,7 +418,7 @@ void tPartFlags::func_001E93B8()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E8970", func_001E93D8__10tPartFlags);
+INCLUDE_ASM("animation/riderload", func_001E93D8__10tPartFlags);
 #ifdef SKIP_ASM
 void tPartFlags::func_001E93D8()
 {
@@ -434,7 +434,7 @@ void tPartFlags::func_001E93D8()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E8970", func_001E93F0__10tPartFlags);
+INCLUDE_ASM("animation/riderload", func_001E93F0__10tPartFlags);
 #ifdef SKIP_ASM
 void tPartFlags::func_001E93F0()
 {
@@ -450,7 +450,7 @@ void tPartFlags::func_001E93F0()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E8970", func_001E9428__10tPartFlags);
+INCLUDE_ASM("animation/riderload", func_001E9428__10tPartFlags);
 #ifdef SKIP_ASM
 void tPartFlags::func_001E9428()
 {
@@ -466,7 +466,7 @@ void tPartFlags::func_001E9428()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E8970", func_001E9448__10tPartFlags);
+INCLUDE_ASM("animation/riderload", func_001E9448__10tPartFlags);
 #ifdef SKIP_ASM
 void tPartFlags::func_001E9448()
 {
@@ -482,14 +482,14 @@ void tPartFlags::func_001E9448()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E8970", func_001E9478__14tUnknown1E9478);
+INCLUDE_ASM("animation/riderload", func_001E9478__14tUnknown1E9478);
 #ifdef SKIP_ASM
 void tUnknown1E9478::func_001E9478()
 {
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E8970", func_001E9480__10tPartFlags);
+INCLUDE_ASM("animation/riderload", func_001E9480__10tPartFlags);
 #ifdef SKIP_ASM
 void tPartFlags::func_001E9480()
 {
@@ -505,14 +505,14 @@ void tPartFlags::func_001E9480()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E8970", func_001E94C8__14tUnknown1E9478);
+INCLUDE_ASM("animation/riderload", func_001E94C8__14tUnknown1E9478);
 #ifdef SKIP_ASM
 void tUnknown1E9478::func_001E94C8()
 {
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E8970", init__14tUnknown1E8970);
+INCLUDE_ASM("animation/riderload", init__14tUnknown1E8970);
 #ifdef SKIP_ASM
 tUnknown1E8970* tUnknown1E8970::init()
 {
@@ -524,7 +524,7 @@ tUnknown1E8970* tUnknown1E8970::init()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E8970", func_001E9510__FP14tUnknown1E8970i);
+INCLUDE_ASM("animation/riderload", func_001E9510__FP14tUnknown1E8970i);
 #ifdef SKIP_ASM
 void func_001E9510(tUnknown1E8970* object, int flags)
 {
@@ -533,7 +533,7 @@ void func_001E9510(tUnknown1E8970* object, int flags)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E8970", func_001E9528__14tUnknown1E9478ii);
+INCLUDE_ASM("animation/riderload", func_001E9528__14tUnknown1E9478ii);
 #ifdef SKIP_ASM
 void tUnknown1E9478::func_001E9528(int a, int b)
 {
@@ -542,7 +542,7 @@ void tUnknown1E9478::func_001E9528(int a, int b)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E8970", freeSlot__14tUnknown1E8970i);
+INCLUDE_ASM("animation/riderload", freeSlot__14tUnknown1E8970i);
 #ifdef SKIP_ASM
 void tUnknown1E8970::freeSlot(int index)
 {
@@ -562,7 +562,7 @@ void tUnknown1E8970::freeSlot(int index)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E8970", isSlotLoaded__14tUnknown1E8970i);
+INCLUDE_ASM("animation/riderload", isSlotLoaded__14tUnknown1E8970i);
 #ifdef SKIP_ASM
 // 96%: retail stores the new state from v0, ours from v1, with the returned 1 loaded first
 // Returns 1 once nothing the slot plays is still loading (descriptive reading).
@@ -601,7 +601,7 @@ int tUnknown1E8970::isSlotLoaded(int index)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E8970", queueRiderLoad);
+INCLUDE_ASM("animation/riderload", queueRiderLoad);
 #ifdef SKIP_ASM
 // 88.0%: registers and the order the loop's constants are set up.
 // Takes a free slot and queues the files of a rider's parts; returns the slot, or -1 when there is none.
@@ -663,7 +663,7 @@ extern "C" int queueRiderLoad(tUnknown1E8970* object, cBoarder* boarder, int kin
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E8970", func_001E9AE8__14tUnknown1E8970i);
+INCLUDE_ASM("animation/riderload", func_001E9AE8__14tUnknown1E8970i);
 #ifdef SKIP_ASM
 void tUnknown1E8970::func_001E9AE8(int index)
 {
@@ -697,16 +697,16 @@ void tUnknown1E8970::func_001E9AE8(int index)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E8970", _GLOBAL_$I$initRiderTextures__14tUnknown1E8970Pci);
+INCLUDE_ASM("animation/riderload", _GLOBAL_$I$initRiderTextures__14tUnknown1E8970Pci);
 
-INCLUDE_ASM("_Unknown/tu_001E8970", _$_14tUnknown1E9CB0);
+INCLUDE_ASM("animation/riderload", _$_14tUnknown1E9CB0);
 #ifdef SKIP_ASM
 tUnknown1E9CB0::~tUnknown1E9CB0()
 {
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E8970", _$_14tUnknown1E9CD8);
+INCLUDE_ASM("animation/riderload", _$_14tUnknown1E9CD8);
 #ifdef SKIP_ASM
 tUnknown1E9CD8::~tUnknown1E9CD8()
 {
@@ -716,7 +716,7 @@ tUnknown1E9CD8::~tUnknown1E9CD8()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E8970", func_001E9D30__FPv);
+INCLUDE_ASM("animation/riderload", func_001E9D30__FPv);
 #ifdef SKIP_ASM
 // This file's copy of the inline that frees a block: to the pool it came from, or to REAL (operator delete).
 void func_001E9D30(void* block)

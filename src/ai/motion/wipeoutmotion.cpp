@@ -87,7 +87,7 @@ static inline t4Vector unrotate(const tquat& q, const t4Vector& v)
 }
 
 extern "C" unsigned int func_001503F8(cUnknown151980* player);
-// One entry of the animation banks' table (_Unknown/tu_00145CC8.h, which doesn't go with ai/asyncbigfile.h).
+// One entry of the animation banks' table (animation/animbank.h, which doesn't go with ai/asyncbigfile.h).
 class tUnknownAnimEntry {
 public:
     char* func_001466F8(int index);

@@ -20,7 +20,7 @@ extern int gTrickPageTextureIds[];
 #include "sound/bxaudio.h"
 #include "render/font.h"
 #include "render/ps2graphicsman.h"
-#include "_Unknown/tu_0019AA08.h"
+#include "ui/textblock.h"
 #include "bx/appman.h"
 #include "stdio.h"
 struct tFE3DTrickMark { // a character of a trick's name that is drawn as a model (descriptive name)

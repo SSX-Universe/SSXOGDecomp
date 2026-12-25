@@ -7,8 +7,8 @@
 #include "render/unknown337fe8.h"
 #include "bx/appman.h"
 #include "bxassert.h"
-#include "_Unknown/tu_0019AA08.h"
-#include "_Unknown/tu_00145CC8.h"
+#include "ui/textblock.h"
+#include "animation/animbank.h"
 extern int gTrackSelectMode;
 void setTrackSelectMode(class cFE3DScreen* screen, int mode);
 extern char D_002C4B00[];
@@ -104,7 +104,7 @@ extern "C" int sprintf(char* buffer, const char* format, ...);
 void playBoarderClip(int player, int clip, int a, int b);
 unsigned int BXrand();
 int func_0016AEF0(const int* object);
-// The parts' flags (_Unknown/tu_001E8970), passed to the loader by value.
+// The parts' flags (animation/riderload), passed to the loader by value.
 class tPartFlags {
 public:
     void func_001E93B8();

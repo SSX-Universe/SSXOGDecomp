@@ -98,7 +98,7 @@ struct tRacePlayerView {
 };
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00157290", func_00157290__FPP13tUnknownNamedT0);
+INCLUDE_ASM("main/riderstats", func_00157290__FPP13tUnknownNamedT0);
 #ifdef SKIP_ASM
 int func_00157290(tUnknownNamed** first, tUnknownNamed** second)
 {
@@ -106,7 +106,7 @@ int func_00157290(tUnknownNamed** first, tUnknownNamed** second)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00157290", func_001572B8__FPP13tUnknownNamedT0);
+INCLUDE_ASM("main/riderstats", func_001572B8__FPP13tUnknownNamedT0);
 #ifdef SKIP_ASM
 int func_001572B8(tUnknownNamed** first, tUnknownNamed** second)
 {
@@ -114,7 +114,7 @@ int func_001572B8(tUnknownNamed** first, tUnknownNamed** second)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00157290", __14cUnknown1572D0);
+INCLUDE_ASM("main/riderstats", __14cUnknown1572D0);
 #ifdef SKIP_ASM
 // The values are this function's own; retail stores them one by one.
 // 79.8%: registers; where retail runs out it reloads a number from where it stored it
@@ -1180,14 +1180,14 @@ cUnknown1572D0::cUnknown1572D0()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00157290", _$_14cUnknown1572D0);
+INCLUDE_ASM("main/riderstats", _$_14cUnknown1572D0);
 #ifdef SKIP_ASM
 cUnknown1572D0::~cUnknown1572D0()
 {
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00157290", func_001587F0__Fv);
+INCLUDE_ASM("main/riderstats", func_001587F0__Fv);
 #ifdef SKIP_ASM
 bool func_001587F0()
 {
@@ -1195,7 +1195,7 @@ bool func_001587F0()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00157290", func_00158808__9cGameDataP10tRiderSlotP11tRacePlayer);
+INCLUDE_ASM("main/riderstats", func_00158808__9cGameDataP10tRiderSlotP11tRacePlayer);
 #ifdef SKIP_ASM
 // 80.7%: registers and the loops' induction variables
 void cGameData::func_00158808(tRiderSlot* slot, tRacePlayer* entry)
@@ -1291,7 +1291,7 @@ void cGameData::func_00158808(tRiderSlot* slot, tRacePlayer* entry)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00157290", func_00158C78__9cGameDataP9tRiderDefPCcP11tRacePlayer);
+INCLUDE_ASM("main/riderstats", func_00158C78__9cGameDataP9tRiderDefPCcP11tRacePlayer);
 #ifdef SKIP_ASM
 // 76.1%: registers, and retail shares the end of the two equipment branches another way
 void cGameData::func_00158C78(tRiderDef* riderDef, const char* name, tRacePlayer* entry)
@@ -1370,7 +1370,7 @@ void cGameData::func_00158C78(tRiderDef* riderDef, const char* name, tRacePlayer
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00157290", getBoardTextureId__9cGameDataiii);
+INCLUDE_ASM("main/riderstats", getBoardTextureId__9cGameDataiii);
 #ifdef SKIP_ASM
 int cGameData::getBoardTextureId(int rider, int board, int value)
 {
@@ -1383,7 +1383,7 @@ int cGameData::getBoardTextureId(int rider, int board, int value)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00157290", getSuitTextureId__9cGameDataiii);
+INCLUDE_ASM("main/riderstats", getSuitTextureId__9cGameDataiii);
 #ifdef SKIP_ASM
 int cGameData::getSuitTextureId(int rider, int board, int value)
 {
@@ -1398,7 +1398,7 @@ int cGameData::getSuitTextureId(int rider, int board, int value)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00157290", getBodyModelId__9cGameDataiii);
+INCLUDE_ASM("main/riderstats", getBodyModelId__9cGameDataiii);
 #ifdef SKIP_ASM
 int cGameData::getBodyModelId(int rider, int board, int value)
 {
@@ -1413,7 +1413,7 @@ int cGameData::getBodyModelId(int rider, int board, int value)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00157290", getHeadTextureId__9cGameDataiii);
+INCLUDE_ASM("main/riderstats", getHeadTextureId__9cGameDataiii);
 #ifdef SKIP_ASM
 int cGameData::getHeadTextureId(int rider, int board, int value)
 {
@@ -1428,7 +1428,7 @@ int cGameData::getHeadTextureId(int rider, int board, int value)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00157290", getHeadModelId__9cGameDataiii);
+INCLUDE_ASM("main/riderstats", getHeadModelId__9cGameDataiii);
 #ifdef SKIP_ASM
 int cGameData::getHeadModelId(int rider, int board, int value)
 {
@@ -1443,7 +1443,7 @@ int cGameData::getHeadModelId(int rider, int board, int value)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00157290", func_00159178__9cGameDataPUcPCi);
+INCLUDE_ASM("main/riderstats", func_00159178__9cGameDataPUcPCi);
 #ifdef SKIP_ASM
 void cGameData::func_00159178(unsigned char* out, const int* values)
 {
@@ -1458,7 +1458,7 @@ void cGameData::func_00159178(unsigned char* out, const int* values)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00157290", func_00159200__FPv);
+INCLUDE_ASM("main/riderstats", func_00159200__FPv);
 #ifdef SKIP_ASM
 // The same code as operator delete, once more.
 void func_00159200(void* block)

@@ -39,7 +39,7 @@ void playMovie(const char* name);
 void restoreAfterMovie();
 float fCos(float angle);
 float fSin(float angle);
-#include "_Unknown/tu_0019AA08.h"
+#include "ui/textblock.h"
 #include "input/padcache.h"
 #include "math/vector.h"
 #include "object/instanceid.h"
@@ -68,7 +68,7 @@ static inline void startScreen(cFE3DScreen* screen)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", drawTextAligned__FP5cFontiiPCcif);
+INCLUDE_ASM("fe/fe3dscreen", drawTextAligned__FP5cFontiiPCcif);
 #ifdef SKIP_ASM
 void drawTextAligned(cFont* font, int x, int y, const char* text, int align, float scale)
 {
@@ -86,7 +86,7 @@ void drawTextAligned(cFont* font, int x, int y, const char* text, int align, flo
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", drawWideTextAligned__FP5cFontiiPCUsif);
+INCLUDE_ASM("fe/fe3dscreen", drawWideTextAligned__FP5cFontiiPCUsif);
 #ifdef SKIP_ASM
 void drawWideTextAligned(cFont* font, int x, int y, const unsigned short* text, int align, float scale)
 {
@@ -104,7 +104,7 @@ void drawWideTextAligned(cFont* font, int x, int y, const unsigned short* text, 
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_0016C390__Fii);
+INCLUDE_ASM("fe/fe3dscreen", func_0016C390__Fii);
 #ifdef SKIP_ASM
 int func_0016C390(int number, int bits)
 {
@@ -124,7 +124,7 @@ int func_0016C390(int number, int bits)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", __11cFE3DScreenP11tFE3DModule);
+INCLUDE_ASM("fe/fe3dscreen", __11cFE3DScreenP11tFE3DModule);
 #ifdef SKIP_ASM
 // 60.10%: checked against the assembly; the behaviour is the same; retail counts the two views up where ours counts
 // down, reads the mark before writing it, and the registers
@@ -161,7 +161,7 @@ cFE3DScreen::cFE3DScreen(tFE3DModule* module)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_0016C598__11cFE3DScreeni);
+INCLUDE_ASM("fe/fe3dscreen", func_0016C598__11cFE3DScreeni);
 #ifdef SKIP_ASM
 // 50.85%: checked against the assembly; the behaviour is the same; retail walks one pointer for the three arrays
 int cFE3DScreen::func_0016C598(int value)
@@ -178,7 +178,7 @@ int cFE3DScreen::func_0016C598(int value)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", _$_11cFE3DScreen);
+INCLUDE_ASM("fe/fe3dscreen", _$_11cFE3DScreen);
 #ifdef SKIP_ASM
 cFE3DScreen::~cFE3DScreen()
 {
@@ -186,7 +186,7 @@ cFE3DScreen::~cFE3DScreen()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_0016C668);
+INCLUDE_ASM("fe/fe3dscreen", func_0016C668);
 #ifdef SKIP_ASM
 // 74.82%: checked against the assembly; the behaviour is the same; retail reads the mark before writing it and
 // loads the pointer once less
@@ -201,7 +201,7 @@ extern "C" void func_0016C668(int value, cFE3DScreen** screen)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", openMessageBox__11cFE3DScreenP5cFontPCUsT2T2i);
+INCLUDE_ASM("fe/fe3dscreen", openMessageBox__11cFE3DScreenP5cFontPCUsT2T2i);
 #ifdef SKIP_ASM
 // 97.96%: checked against the assembly; the behaviour is the same; the text buffer is addressed from the screen
 // where ours takes its start, the frame and the registers
@@ -312,7 +312,7 @@ void cFE3DScreen::openMessageBox(cFont* font, const unsigned short* message, con
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", closeMessageBox__11cFE3DScreen);
+INCLUDE_ASM("fe/fe3dscreen", closeMessageBox__11cFE3DScreen);
 #ifdef SKIP_ASM
 void cFE3DScreen::closeMessageBox()
 {
@@ -339,7 +339,7 @@ void cFE3DScreen::closeMessageBox()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", showNotice__11cFE3DScreenii);
+INCLUDE_ASM("fe/fe3dscreen", showNotice__11cFE3DScreenii);
 #ifdef SKIP_ASM
 void cFE3DScreen::showNotice(int a, int value)
 {
@@ -351,7 +351,7 @@ void cFE3DScreen::showNotice(int a, int value)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", hideNotice__11cFE3DScreen);
+INCLUDE_ASM("fe/fe3dscreen", hideNotice__11cFE3DScreen);
 #ifdef SKIP_ASM
 void cFE3DScreen::hideNotice()
 {
@@ -362,7 +362,7 @@ void cFE3DScreen::hideNotice()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_0016CCC0__11cFE3DScreen);
+INCLUDE_ASM("fe/fe3dscreen", func_0016CCC0__11cFE3DScreen);
 #ifdef SKIP_ASM
 void cFE3DScreen::func_0016CCC0()
 {
@@ -375,7 +375,7 @@ void cFE3DScreen::func_0016CCC0()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_0016CD30__11cFE3DScreen);
+INCLUDE_ASM("fe/fe3dscreen", func_0016CD30__11cFE3DScreen);
 #ifdef SKIP_ASM
 void cFE3DScreen::func_0016CD30()
 {
@@ -388,7 +388,7 @@ void cFE3DScreen::func_0016CD30()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", hideEntries__11cFE3DScreeni);
+INCLUDE_ASM("fe/fe3dscreen", hideEntries__11cFE3DScreeni);
 #ifdef SKIP_ASM
 void cFE3DScreen::hideEntries(int list)
 {
@@ -406,7 +406,7 @@ void cFE3DScreen::hideEntries(int list)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", showEntries__11cFE3DScreeni);
+INCLUDE_ASM("fe/fe3dscreen", showEntries__11cFE3DScreeni);
 #ifdef SKIP_ASM
 void cFE3DScreen::showEntries(int list)
 {
@@ -424,7 +424,7 @@ void cFE3DScreen::showEntries(int list)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", addViewObject__11cFE3DScreenii);
+INCLUDE_ASM("fe/fe3dscreen", addViewObject__11cFE3DScreenii);
 #ifdef SKIP_ASM
 void cFE3DScreen::addViewObject(int index, int value)
 {
@@ -433,7 +433,7 @@ void cFE3DScreen::addViewObject(int index, int value)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_0016CF38__11cFE3DScreen);
+INCLUDE_ASM("fe/fe3dscreen", func_0016CF38__11cFE3DScreen);
 #ifdef SKIP_ASM
 void cFE3DScreen::func_0016CF38()
 {
@@ -443,7 +443,7 @@ void cFE3DScreen::func_0016CF38()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_0016CF98__11cFE3DScreeni);
+INCLUDE_ASM("fe/fe3dscreen", func_0016CF98__11cFE3DScreeni);
 #ifdef SKIP_ASM
 // 91.51%: checked against the assembly; the behaviour is the same; registers, the frame, and the order of the box
 // flags' stores
@@ -547,7 +547,7 @@ void cFE3DScreen::func_0016CF98(int arg)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", drawHelpColumn__11cFE3DScreenPCiiiiiiff);
+INCLUDE_ASM("fe/fe3dscreen", drawHelpColumn__11cFE3DScreenPCiiiiiiff);
 #ifdef SKIP_ASM
 // 93.89%: checked against the assembly; the behaviour is the same; registers, and how the dimmed colour is stored
 // Draws one column of a screen's help text. The list has text ids and, below zero, commands (the text's scale, its
@@ -653,7 +653,7 @@ void cFE3DScreen::drawHelpColumn(const int* list, int x, int y, int width, int h
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", drawHelp__11cFE3DScreen);
+INCLUDE_ASM("fe/fe3dscreen", drawHelp__11cFE3DScreen);
 #ifdef SKIP_ASM
 // 86.51%: checked against the assembly; the behaviour is the same; retail loads two words where ours loads a
 // doubleword, and the order the arguments are set up
@@ -689,14 +689,14 @@ void cFE3DScreen::drawHelp()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_0016DC58__11cFE3DScreen);
+INCLUDE_ASM("fe/fe3dscreen", func_0016DC58__11cFE3DScreen);
 #ifdef SKIP_ASM
 void cFE3DScreen::func_0016DC58()
 {
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_0016DC60__11cFE3DScreen);
+INCLUDE_ASM("fe/fe3dscreen", func_0016DC60__11cFE3DScreen);
 #ifdef SKIP_ASM
 int cFE3DScreen::func_0016DC60()
 {
@@ -716,7 +716,7 @@ int cFE3DScreen::func_0016DC60()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_0016DD50__11cFE3DScreen);
+INCLUDE_ASM("fe/fe3dscreen", func_0016DD50__11cFE3DScreen);
 #ifdef SKIP_ASM
 void cFE3DScreen::func_0016DD50()
 {
@@ -724,7 +724,7 @@ void cFE3DScreen::func_0016DD50()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", hasObject__11cFE3DScreeni);
+INCLUDE_ASM("fe/fe3dscreen", hasObject__11cFE3DScreeni);
 #ifdef SKIP_ASM
 int cFE3DScreen::hasObject(int id)
 {
@@ -732,7 +732,7 @@ int cFE3DScreen::hasObject(int id)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", findObject__11cFE3DScreeni);
+INCLUDE_ASM("fe/fe3dscreen", findObject__11cFE3DScreeni);
 #ifdef SKIP_ASM
 cFE3DObject* cFE3DScreen::findObject(int id)
 {
@@ -747,7 +747,7 @@ cFE3DObject* cFE3DScreen::findObject(int id)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", findObjectNode__11cFE3DScreeni);
+INCLUDE_ASM("fe/fe3dscreen", findObjectNode__11cFE3DScreeni);
 #ifdef SKIP_ASM
 int cFE3DScreen::findObjectNode(int id)
 {
@@ -755,7 +755,7 @@ int cFE3DScreen::findObjectNode(int id)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", getCurrentObject__11cFE3DScreen);
+INCLUDE_ASM("fe/fe3dscreen", getCurrentObject__11cFE3DScreen);
 #ifdef SKIP_ASM
 int cFE3DScreen::getCurrentObject()
 {
@@ -763,7 +763,7 @@ int cFE3DScreen::getCurrentObject()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", getCursorObject__11cFE3DScreeni);
+INCLUDE_ASM("fe/fe3dscreen", getCursorObject__11cFE3DScreeni);
 #ifdef SKIP_ASM
 cFE3DObject* cFE3DScreen::getCursorObject(int index)
 {
@@ -771,7 +771,7 @@ cFE3DObject* cFE3DScreen::getCursorObject(int index)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_0016DE18__11cFE3DScreen);
+INCLUDE_ASM("fe/fe3dscreen", func_0016DE18__11cFE3DScreen);
 #ifdef SKIP_ASM
 void cFE3DScreen::func_0016DE18()
 {
@@ -786,7 +786,7 @@ void cFE3DScreen::func_0016DE18()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", checkIdleTimeout__11cFE3DScreeni);
+INCLUDE_ASM("fe/fe3dscreen", checkIdleTimeout__11cFE3DScreeni);
 #ifdef SKIP_ASM
 void cFE3DScreen::checkIdleTimeout(int frames)
 {
@@ -801,7 +801,7 @@ void cFE3DScreen::checkIdleTimeout(int frames)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", getObjectPosition2D__11cFE3DScreeniPiT2);
+INCLUDE_ASM("fe/fe3dscreen", getObjectPosition2D__11cFE3DScreeniPiT2);
 #ifdef SKIP_ASM
 void cFE3DScreen::getObjectPosition2D(int id, int* x, int* y)
 {
@@ -811,7 +811,7 @@ void cFE3DScreen::getObjectPosition2D(int id, int* x, int* y)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", getObjectPosition__11cFE3DScreeniPiT2T2);
+INCLUDE_ASM("fe/fe3dscreen", getObjectPosition__11cFE3DScreeniPiT2T2);
 #ifdef SKIP_ASM
 void cFE3DScreen::getObjectPosition(int id, int* x, int* y, int* z)
 {
@@ -822,7 +822,7 @@ void cFE3DScreen::getObjectPosition(int id, int* x, int* y, int* z)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", getObjectTranslation__11cFE3DScreeniR6t4vect);
+INCLUDE_ASM("fe/fe3dscreen", getObjectTranslation__11cFE3DScreeniR6t4vect);
 #ifdef SKIP_ASM
 void cFE3DScreen::getObjectTranslation(int id, t4vect& out)
 {
@@ -831,7 +831,7 @@ void cFE3DScreen::getObjectTranslation(int id, t4vect& out)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", setObjectPosition2D__11cFE3DScreeniii);
+INCLUDE_ASM("fe/fe3dscreen", setObjectPosition2D__11cFE3DScreeniii);
 #ifdef SKIP_ASM
 void cFE3DScreen::setObjectPosition2D(int id, int x, int y)
 {
@@ -841,7 +841,7 @@ void cFE3DScreen::setObjectPosition2D(int id, int x, int y)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", setObjectPosition__11cFE3DScreeniiii);
+INCLUDE_ASM("fe/fe3dscreen", setObjectPosition__11cFE3DScreeniiii);
 #ifdef SKIP_ASM
 void cFE3DScreen::setObjectPosition(int id, int x, int y, int z)
 {
@@ -852,7 +852,7 @@ void cFE3DScreen::setObjectPosition(int id, int x, int y, int z)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_0016E0B8__11cFE3DScreeniRC6t4vect);
+INCLUDE_ASM("fe/fe3dscreen", func_0016E0B8__11cFE3DScreeniRC6t4vect);
 #ifdef SKIP_ASM
 void cFE3DScreen::func_0016E0B8(int id, const t4vect& v)
 {
@@ -864,7 +864,7 @@ void cFE3DScreen::func_0016E0B8(int id, const t4vect& v)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", resetObjectMatrix__11cFE3DScreeni);
+INCLUDE_ASM("fe/fe3dscreen", resetObjectMatrix__11cFE3DScreeni);
 #ifdef SKIP_ASM
 void cFE3DScreen::resetObjectMatrix(int id)
 {
@@ -873,7 +873,7 @@ void cFE3DScreen::resetObjectMatrix(int id)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", setObjectIdentity__11cFE3DScreeni);
+INCLUDE_ASM("fe/fe3dscreen", setObjectIdentity__11cFE3DScreeni);
 #ifdef SKIP_ASM
 void cFE3DScreen::setObjectIdentity(int id)
 {
@@ -881,7 +881,7 @@ void cFE3DScreen::setObjectIdentity(int id)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", translateObject__11cFE3DScreenifff);
+INCLUDE_ASM("fe/fe3dscreen", translateObject__11cFE3DScreenifff);
 #ifdef SKIP_ASM
 // 80.60%: checked against the assembly; the behaviour is the same; where the matrix and the translation vector are
 // on the stack, and the order of their stores
@@ -895,7 +895,7 @@ void cFE3DScreen::translateObject(int id, float a, float b, float c)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", setObjectTranslation__11cFE3DScreeniRC6t4vect);
+INCLUDE_ASM("fe/fe3dscreen", setObjectTranslation__11cFE3DScreeniRC6t4vect);
 #ifdef SKIP_ASM
 void cFE3DScreen::setObjectTranslation(int id, const t4vect& v)
 {
@@ -907,7 +907,7 @@ void cFE3DScreen::setObjectTranslation(int id, const t4vect& v)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", scaleObject__11cFE3DScreenif);
+INCLUDE_ASM("fe/fe3dscreen", scaleObject__11cFE3DScreenif);
 #ifdef SKIP_ASM
 // 92.85%: checked against the assembly; the behaviour is the same; retail stores the diagonal's first two elements
 // after the zeros
@@ -919,7 +919,7 @@ void cFE3DScreen::scaleObject(int id, float scale)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", rotateObject__11cFE3DScreenifRC6t4vect);
+INCLUDE_ASM("fe/fe3dscreen", rotateObject__11cFE3DScreenifRC6t4vect);
 #ifdef SKIP_ASM
 // 96.30%: checked against the assembly; the behaviour is the same; float registers and the order of the element
 // stores
@@ -941,7 +941,7 @@ void cFE3DScreen::rotateObject(int id, float angle, const t4vect& axis)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", renderObject__11cFE3DScreenii);
+INCLUDE_ASM("fe/fe3dscreen", renderObject__11cFE3DScreenii);
 #ifdef SKIP_ASM
 void cFE3DScreen::renderObject(int id, int value)
 {
@@ -949,7 +949,7 @@ void cFE3DScreen::renderObject(int id, int value)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", renderInstanceAt__11cFE3DScreeniRC8t4Vector);
+INCLUDE_ASM("fe/fe3dscreen", renderInstanceAt__11cFE3DScreeniRC8t4Vector);
 #ifdef SKIP_ASM
 // 95.68%: checked against the assembly; the behaviour is the same; registers and the rows' loop
 // Draws an instance at a place, unturned and fully lit.
@@ -989,7 +989,7 @@ void cFE3DScreen::renderInstanceAt(int id, const t4Vector& position)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", rotatePoint__11cFE3DScreenPfT1f);
+INCLUDE_ASM("fe/fe3dscreen", rotatePoint__11cFE3DScreenPfT1f);
 #ifdef SKIP_ASM
 void cFE3DScreen::rotatePoint(float* x, float* y, float angle)
 {
@@ -1002,7 +1002,7 @@ void cFE3DScreen::rotatePoint(float* x, float* y, float angle)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", addObject__11cFE3DScreenii);
+INCLUDE_ASM("fe/fe3dscreen", addObject__11cFE3DScreenii);
 #ifdef SKIP_ASM
 void cFE3DScreen::addObject(int id, int value)
 {
@@ -1011,7 +1011,7 @@ void cFE3DScreen::addObject(int id, int value)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", addPlayingObject__11cFE3DScreenii);
+INCLUDE_ASM("fe/fe3dscreen", addPlayingObject__11cFE3DScreenii);
 #ifdef SKIP_ASM
 void cFE3DScreen::addPlayingObject(int id, int value)
 {
@@ -1021,7 +1021,7 @@ void cFE3DScreen::addPlayingObject(int id, int value)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", addLoopingObject__11cFE3DScreenii);
+INCLUDE_ASM("fe/fe3dscreen", addLoopingObject__11cFE3DScreenii);
 #ifdef SKIP_ASM
 void cFE3DScreen::addLoopingObject(int id, int value)
 {
@@ -1031,7 +1031,7 @@ void cFE3DScreen::addLoopingObject(int id, int value)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", addHiddenObject__11cFE3DScreenii);
+INCLUDE_ASM("fe/fe3dscreen", addHiddenObject__11cFE3DScreenii);
 #ifdef SKIP_ASM
 void cFE3DScreen::addHiddenObject(int id, int value)
 {
@@ -1040,7 +1040,7 @@ void cFE3DScreen::addHiddenObject(int id, int value)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_0016E9C0__11cFE3DScreeniiiiiiiiiii);
+INCLUDE_ASM("fe/fe3dscreen", func_0016E9C0__11cFE3DScreeniiiiiiiiiii);
 #ifdef SKIP_ASM
 // 90.50%: checked against the assembly; the behaviour is the same; registers and order
 void cFE3DScreen::func_0016E9C0(int id, int a, int b, int c, int d, int e, int f, int g, int h, int i, int j)
@@ -1061,7 +1061,7 @@ void cFE3DScreen::func_0016E9C0(int id, int a, int b, int c, int d, int e, int f
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_0016EA88__11cFE3DScreeni);
+INCLUDE_ASM("fe/fe3dscreen", func_0016EA88__11cFE3DScreeni);
 #ifdef SKIP_ASM
 void cFE3DScreen::func_0016EA88(int id)
 {
@@ -1069,7 +1069,7 @@ void cFE3DScreen::func_0016EA88(int id)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_0016EAB8__11cFE3DScreeni);
+INCLUDE_ASM("fe/fe3dscreen", func_0016EAB8__11cFE3DScreeni);
 #ifdef SKIP_ASM
 void cFE3DScreen::func_0016EAB8(int id)
 {
@@ -1077,7 +1077,7 @@ void cFE3DScreen::func_0016EAB8(int id)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", showObject__11cFE3DScreeni);
+INCLUDE_ASM("fe/fe3dscreen", showObject__11cFE3DScreeni);
 #ifdef SKIP_ASM
 void cFE3DScreen::showObject(int id)
 {
@@ -1085,7 +1085,7 @@ void cFE3DScreen::showObject(int id)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", hideObject__11cFE3DScreeni);
+INCLUDE_ASM("fe/fe3dscreen", hideObject__11cFE3DScreeni);
 #ifdef SKIP_ASM
 void cFE3DScreen::hideObject(int id)
 {
@@ -1093,7 +1093,7 @@ void cFE3DScreen::hideObject(int id)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", isObjectShown__11cFE3DScreeni);
+INCLUDE_ASM("fe/fe3dscreen", isObjectShown__11cFE3DScreeni);
 #ifdef SKIP_ASM
 int cFE3DScreen::isObjectShown(int id)
 {
@@ -1104,7 +1104,7 @@ int cFE3DScreen::isObjectShown(int id)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", undimObject__11cFE3DScreeni);
+INCLUDE_ASM("fe/fe3dscreen", undimObject__11cFE3DScreeni);
 #ifdef SKIP_ASM
 void cFE3DScreen::undimObject(int id)
 {
@@ -1112,7 +1112,7 @@ void cFE3DScreen::undimObject(int id)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", dimObject__11cFE3DScreeni);
+INCLUDE_ASM("fe/fe3dscreen", dimObject__11cFE3DScreeni);
 #ifdef SKIP_ASM
 void cFE3DScreen::dimObject(int id)
 {
@@ -1120,7 +1120,7 @@ void cFE3DScreen::dimObject(int id)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", showObjects__11cFE3DScreenPi);
+INCLUDE_ASM("fe/fe3dscreen", showObjects__11cFE3DScreenPi);
 #ifdef SKIP_ASM
 void cFE3DScreen::showObjects(int* ids)
 {
@@ -1130,7 +1130,7 @@ void cFE3DScreen::showObjects(int* ids)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", hideObjects__11cFE3DScreenPi);
+INCLUDE_ASM("fe/fe3dscreen", hideObjects__11cFE3DScreenPi);
 #ifdef SKIP_ASM
 void cFE3DScreen::hideObjects(int* ids)
 {
@@ -1140,7 +1140,7 @@ void cFE3DScreen::hideObjects(int* ids)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", setEntries__11cFE3DScreenPiii);
+INCLUDE_ASM("fe/fe3dscreen", setEntries__11cFE3DScreenPiii);
 #ifdef SKIP_ASM
 // 88.10%: checked against the assembly; the behaviour is the same; registers; retail keeps an unused range check of
 // the second mode
@@ -1191,7 +1191,7 @@ void cFE3DScreen::setEntries(int* list, int side, int count)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", highlightEntry__11cFE3DScreenii);
+INCLUDE_ASM("fe/fe3dscreen", highlightEntry__11cFE3DScreenii);
 #ifdef SKIP_ASM
 void cFE3DScreen::highlightEntry(int value, int list)
 {
@@ -1209,7 +1209,7 @@ void cFE3DScreen::highlightEntry(int value, int list)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_0016EF88__Fi);
+INCLUDE_ASM("fe/fe3dscreen", func_0016EF88__Fi);
 #ifdef SKIP_ASM
 int func_0016EF88(int id)
 {
@@ -1256,7 +1256,7 @@ int func_0016EF88(int id)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", unhighlightEntry__11cFE3DScreenii);
+INCLUDE_ASM("fe/fe3dscreen", unhighlightEntry__11cFE3DScreenii);
 #ifdef SKIP_ASM
 void cFE3DScreen::unhighlightEntry(int value, int list)
 {
@@ -1277,7 +1277,7 @@ void cFE3DScreen::unhighlightEntry(int value, int list)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", getLastEntry__11cFE3DScreeni);
+INCLUDE_ASM("fe/fe3dscreen", getLastEntry__11cFE3DScreeni);
 #ifdef SKIP_ASM
 int cFE3DScreen::getLastEntry(int list)
 {
@@ -1294,7 +1294,7 @@ int cFE3DScreen::getLastEntry(int list)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", getSpeechList__11cFE3DScreen);
+INCLUDE_ASM("fe/fe3dscreen", getSpeechList__11cFE3DScreen);
 #ifdef SKIP_ASM
 int cFE3DScreen::getSpeechList()
 {
@@ -1318,7 +1318,7 @@ int cFE3DScreen::getSpeechList()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", getEntryGroup__11cFE3DScreenii);
+INCLUDE_ASM("fe/fe3dscreen", getEntryGroup__11cFE3DScreenii);
 #ifdef SKIP_ASM
 int* cFE3DScreen::getEntryGroup(int index, int list)
 {
@@ -1333,7 +1333,7 @@ int* cFE3DScreen::getEntryGroup(int index, int list)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", getEntryObjects__11cFE3DScreenii);
+INCLUDE_ASM("fe/fe3dscreen", getEntryObjects__11cFE3DScreenii);
 #ifdef SKIP_ASM
 int* cFE3DScreen::getEntryObjects(int id, int list)
 {
@@ -1351,7 +1351,7 @@ int* cFE3DScreen::getEntryObjects(int id, int list)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", getEntry__11cFE3DScreenii);
+INCLUDE_ASM("fe/fe3dscreen", getEntry__11cFE3DScreenii);
 #ifdef SKIP_ASM
 int cFE3DScreen::getEntry(int index, int list)
 {
@@ -1362,7 +1362,7 @@ int cFE3DScreen::getEntry(int index, int list)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_0016F2D8__11cFE3DScreenii);
+INCLUDE_ASM("fe/fe3dscreen", func_0016F2D8__11cFE3DScreenii);
 #ifdef SKIP_ASM
 int cFE3DScreen::func_0016F2D8(int value, int list)
 {
@@ -1381,7 +1381,7 @@ int cFE3DScreen::func_0016F2D8(int value, int list)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", getCursorId__11cFE3DScreeni);
+INCLUDE_ASM("fe/fe3dscreen", getCursorId__11cFE3DScreeni);
 #ifdef SKIP_ASM
 int cFE3DScreen::getCursorId(int index)
 {
@@ -1389,7 +1389,7 @@ int cFE3DScreen::getCursorId(int index)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_0016F368__11cFE3DScreenif);
+INCLUDE_ASM("fe/fe3dscreen", func_0016F368__11cFE3DScreenif);
 #ifdef SKIP_ASM
 // 79.80%: checked against the assembly; the behaviour is the same; registers and which address the vector is
 // reached through
@@ -1405,7 +1405,7 @@ void cFE3DScreen::func_0016F368(int id, float angle)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_0016F448__11cFE3DScreeniff);
+INCLUDE_ASM("fe/fe3dscreen", func_0016F448__11cFE3DScreeniff);
 #ifdef SKIP_ASM
 // 76.78%: checked against the assembly; the behaviour is the same; registers and order
 void cFE3DScreen::func_0016F448(int id, float from, float to)
@@ -1422,7 +1422,7 @@ void cFE3DScreen::func_0016F448(int id, float from, float to)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", moveObject__11cFE3DScreeniRC8t4Vector);
+INCLUDE_ASM("fe/fe3dscreen", moveObject__11cFE3DScreeniRC8t4Vector);
 #ifdef SKIP_ASM
 void cFE3DScreen::moveObject(int id, const t4Vector& delta)
 {
@@ -1435,7 +1435,7 @@ void cFE3DScreen::moveObject(int id, const t4Vector& delta)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_0016F5D8__11cFE3DScreeniRC8t4Vector);
+INCLUDE_ASM("fe/fe3dscreen", func_0016F5D8__11cFE3DScreeniRC8t4Vector);
 #ifdef SKIP_ASM
 void cFE3DScreen::func_0016F5D8(int id, const t4Vector& delta)
 {
@@ -1447,7 +1447,7 @@ void cFE3DScreen::func_0016F5D8(int id, const t4Vector& delta)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", slideObject__11cFE3DScreeniPCfi);
+INCLUDE_ASM("fe/fe3dscreen", slideObject__11cFE3DScreeniPCfi);
 #ifdef SKIP_ASM
 void cFE3DScreen::slideObject(int id, const float* offset, int in)
 {
@@ -1467,7 +1467,7 @@ void cFE3DScreen::slideObject(int id, const float* offset, int in)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", setObjectAlpha__11cFE3DScreenif);
+INCLUDE_ASM("fe/fe3dscreen", setObjectAlpha__11cFE3DScreenif);
 #ifdef SKIP_ASM
 void cFE3DScreen::setObjectAlpha(int id, float value)
 {
@@ -1478,7 +1478,7 @@ void cFE3DScreen::setObjectAlpha(int id, float value)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", setObjectColour__11cFE3DScreeniRC11tFE3DColour);
+INCLUDE_ASM("fe/fe3dscreen", setObjectColour__11cFE3DScreeniRC11tFE3DColour);
 #ifdef SKIP_ASM
 void cFE3DScreen::setObjectColour(int id, const tFE3DColour& colour)
 {
@@ -1491,7 +1491,7 @@ void cFE3DScreen::setObjectColour(int id, const tFE3DColour& colour)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", clearObjectColour__11cFE3DScreeni);
+INCLUDE_ASM("fe/fe3dscreen", clearObjectColour__11cFE3DScreeni);
 #ifdef SKIP_ASM
 void cFE3DScreen::clearObjectColour(int id)
 {
@@ -1502,7 +1502,7 @@ void cFE3DScreen::clearObjectColour(int id)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", blend__11tFE3DColourRC11tFE3DColourT1f);
+INCLUDE_ASM("fe/fe3dscreen", blend__11tFE3DColourRC11tFE3DColourT1f);
 #ifdef SKIP_ASM
 tFE3DColour& tFE3DColour::blend(const tFE3DColour& from, const tFE3DColour& to, float t)
 {
@@ -1518,7 +1518,7 @@ tFE3DColour& tFE3DColour::blend(const tFE3DColour& from, const tFE3DColour& to, 
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_0016F8F8__11cFE3DScreen);
+INCLUDE_ASM("fe/fe3dscreen", func_0016F8F8__11cFE3DScreen);
 #ifdef SKIP_ASM
 // 95.06%: checked against the assembly; the behaviour is the same; register choice and two stores of the vector
 // The screens' animation: the two arrows that slide out and fade, and the pulse of the item under the cursor.
@@ -1599,14 +1599,14 @@ void cFE3DScreen::func_0016F8F8()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_0016FD88__11cFE3DScreen);
+INCLUDE_ASM("fe/fe3dscreen", func_0016FD88__11cFE3DScreen);
 #ifdef SKIP_ASM
 void cFE3DScreen::func_0016FD88()
 {
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", changeCursor__11cFE3DScreenii);
+INCLUDE_ASM("fe/fe3dscreen", changeCursor__11cFE3DScreenii);
 #ifdef SKIP_ASM
 void cFE3DScreen::changeCursor(int id, int list)
 {
@@ -1616,7 +1616,7 @@ void cFE3DScreen::changeCursor(int id, int list)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_0016FE18__11cFE3DScreenii);
+INCLUDE_ASM("fe/fe3dscreen", func_0016FE18__11cFE3DScreenii);
 #ifdef SKIP_ASM
 void cFE3DScreen::func_0016FE18(int id, int list)
 {
@@ -1629,7 +1629,7 @@ void cFE3DScreen::func_0016FE18(int id, int list)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_0016FEB8__11cFE3DScreenii);
+INCLUDE_ASM("fe/fe3dscreen", func_0016FEB8__11cFE3DScreenii);
 #ifdef SKIP_ASM
 void cFE3DScreen::func_0016FEB8(int id, int list)
 {
@@ -1639,7 +1639,7 @@ void cFE3DScreen::func_0016FEB8(int id, int list)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_0016FF18__11cFE3DScreenii);
+INCLUDE_ASM("fe/fe3dscreen", func_0016FF18__11cFE3DScreenii);
 #ifdef SKIP_ASM
 int cFE3DScreen::func_0016FF18(int number, int bits)
 {
@@ -1653,7 +1653,7 @@ int cFE3DScreen::func_0016FF18(int number, int bits)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", addCommonObjects__11cFE3DScreen);
+INCLUDE_ASM("fe/fe3dscreen", addCommonObjects__11cFE3DScreen);
 #ifdef SKIP_ASM
 void cFE3DScreen::addCommonObjects()
 {
@@ -1671,7 +1671,7 @@ void cFE3DScreen::addCommonObjects()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", addScreenObjects__11cFE3DScreenii);
+INCLUDE_ASM("fe/fe3dscreen", addScreenObjects__11cFE3DScreenii);
 #ifdef SKIP_ASM
 void cFE3DScreen::addScreenObjects(int a, int b)
 {
@@ -1701,7 +1701,7 @@ void cFE3DScreen::addScreenObjects(int a, int b)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", countBits__11cFE3DScreeni);
+INCLUDE_ASM("fe/fe3dscreen", countBits__11cFE3DScreeni);
 #ifdef SKIP_ASM
 int cFE3DScreen::countBits(int bits)
 {
@@ -1714,7 +1714,7 @@ int cFE3DScreen::countBits(int bits)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", filterButtons__11cFE3DScreenii);
+INCLUDE_ASM("fe/fe3dscreen", filterButtons__11cFE3DScreenii);
 #ifdef SKIP_ASM
 int cFE3DScreen::filterButtons(int buttons, int held)
 {
@@ -1728,7 +1728,7 @@ int cFE3DScreen::filterButtons(int buttons, int held)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", readInput__11cFE3DScreeni);
+INCLUDE_ASM("fe/fe3dscreen", readInput__11cFE3DScreeni);
 #ifdef SKIP_ASM
 // 96.57%: checked against the assembly; the behaviour is the same; register choice
 // Reads the pads for one player, or for all with -1: what was pressed, with a repeat while a direction is held.
@@ -1769,7 +1769,7 @@ void cFE3DScreen::readInput(int player)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", getInput__11cFE3DScreeni);
+INCLUDE_ASM("fe/fe3dscreen", getInput__11cFE3DScreeni);
 #ifdef SKIP_ASM
 int cFE3DScreen::getInput(int index)
 {
@@ -1777,7 +1777,7 @@ int cFE3DScreen::getInput(int index)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_001703D0__11cFE3DScreeni);
+INCLUDE_ASM("fe/fe3dscreen", func_001703D0__11cFE3DScreeni);
 #ifdef SKIP_ASM
 int cFE3DScreen::func_001703D0(int player)
 {
@@ -1800,7 +1800,7 @@ int cFE3DScreen::func_001703D0(int player)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", sayEntry__11cFE3DScreeni);
+INCLUDE_ASM("fe/fe3dscreen", sayEntry__11cFE3DScreeni);
 #ifdef SKIP_ASM
 // Says the line of the entry given, or of the one the module has picked.
 void cFE3DScreen::sayEntry(int index)
@@ -1817,7 +1817,7 @@ void cFE3DScreen::sayEntry(int index)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", navigate__11cFE3DScreeniii);
+INCLUDE_ASM("fe/fe3dscreen", navigate__11cFE3DScreeniii);
 #ifdef SKIP_ASM
 // 22.23%: checked against the assembly; the behaviour is the same; the loop and the switch are laid out another
 // way, with the same calls and tests
@@ -1881,7 +1881,7 @@ void cFE3DScreen::navigate(int buttons, int player, int skip)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", changeScreen__11cFE3DScreenii);
+INCLUDE_ASM("fe/fe3dscreen", changeScreen__11cFE3DScreenii);
 #ifdef SKIP_ASM
 void cFE3DScreen::changeScreen(int screen, int value)
 {
@@ -1895,7 +1895,7 @@ void cFE3DScreen::changeScreen(int screen, int value)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", getUnquotedText__11cFE3DScreeni);
+INCLUDE_ASM("fe/fe3dscreen", getUnquotedText__11cFE3DScreeni);
 #ifdef SKIP_ASM
 unsigned short* cFE3DScreen::getUnquotedText(int id)
 {
@@ -1912,7 +1912,7 @@ unsigned short* cFE3DScreen::getUnquotedText(int id)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_00170838__Fv);
+INCLUDE_ASM("fe/fe3dscreen", func_00170838__Fv);
 #ifdef SKIP_ASM
 void func_00170838()
 {
@@ -1923,7 +1923,7 @@ void func_00170838()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_00170860__9c2DRenderRC4tRGB);
+INCLUDE_ASM("fe/fe3dscreen", func_00170860__9c2DRenderRC4tRGB);
 #ifdef SKIP_ASM
 void c2DRender::func_00170860(const tRGB& colour)
 {
@@ -1931,7 +1931,7 @@ void c2DRender::func_00170860(const tRGB& colour)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_00170870__FP14cUnknown295E90ii);
+INCLUDE_ASM("fe/fe3dscreen", func_00170870__FP14cUnknown295E90ii);
 #ifdef SKIP_ASM
 void func_00170870(cUnknown295E90* graphics, int textureId, int context)
 {
@@ -1943,7 +1943,7 @@ void func_00170870(cUnknown295E90* graphics, int textureId, int context)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_00170890__FP14cUnknown295E90i);
+INCLUDE_ASM("fe/fe3dscreen", func_00170890__FP14cUnknown295E90i);
 #ifdef SKIP_ASM
 void func_00170890(cUnknown295E90* graphics, int layer)
 {
@@ -1951,7 +1951,7 @@ void func_00170890(cUnknown295E90* graphics, int layer)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_001708A0__FP14cUnknown295E90i);
+INCLUDE_ASM("fe/fe3dscreen", func_001708A0__FP14cUnknown295E90i);
 #ifdef SKIP_ASM
 void func_001708A0(cUnknown295E90* graphics, int value)
 {
@@ -1959,7 +1959,7 @@ void func_001708A0(cUnknown295E90* graphics, int value)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_001708B0__14cUnknown295E90ffff);
+INCLUDE_ASM("fe/fe3dscreen", func_001708B0__14cUnknown295E90ffff);
 #ifdef SKIP_ASM
 void cUnknown295E90::func_001708B0(float x, float y, float w, float h)
 {
@@ -1971,7 +1971,7 @@ void cUnknown295E90::func_001708B0(float x, float y, float w, float h)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", resetIdleFrames__11cFE3DScreen);
+INCLUDE_ASM("fe/fe3dscreen", resetIdleFrames__11cFE3DScreen);
 #ifdef SKIP_ASM
 void cFE3DScreen::resetIdleFrames()
 {
@@ -1979,7 +1979,7 @@ void cFE3DScreen::resetIdleFrames()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", addIdleFrames__11cFE3DScreeni);
+INCLUDE_ASM("fe/fe3dscreen", addIdleFrames__11cFE3DScreeni);
 #ifdef SKIP_ASM
 void cFE3DScreen::addIdleFrames(int frames)
 {
@@ -1987,7 +1987,7 @@ void cFE3DScreen::addIdleFrames(int frames)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_00170918__11cFE3DScreenii);
+INCLUDE_ASM("fe/fe3dscreen", func_00170918__11cFE3DScreenii);
 #ifdef SKIP_ASM
 void cFE3DScreen::func_00170918(int a, int b)
 {
@@ -1996,7 +1996,7 @@ void cFE3DScreen::func_00170918(int a, int b)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_00170928__11cFE3DScreen);
+INCLUDE_ASM("fe/fe3dscreen", func_00170928__11cFE3DScreen);
 #ifdef SKIP_ASM
 void cFE3DScreen::func_00170928()
 {
@@ -2008,7 +2008,7 @@ void cFE3DScreen::func_00170928()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_00170970__11cFE3DScreen);
+INCLUDE_ASM("fe/fe3dscreen", func_00170970__11cFE3DScreen);
 #ifdef SKIP_ASM
 void cFE3DScreen::func_00170970()
 {
@@ -2017,7 +2017,7 @@ void cFE3DScreen::func_00170970()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_00170980__11cFE3DScreen);
+INCLUDE_ASM("fe/fe3dscreen", func_00170980__11cFE3DScreen);
 #ifdef SKIP_ASM
 void cFE3DScreen::func_00170980()
 {
@@ -2026,7 +2026,7 @@ void cFE3DScreen::func_00170980()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_00170990__11cFE3DScreen);
+INCLUDE_ASM("fe/fe3dscreen", func_00170990__11cFE3DScreen);
 #ifdef SKIP_ASM
 void cFE3DScreen::func_00170990()
 {
@@ -2034,7 +2034,7 @@ void cFE3DScreen::func_00170990()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_001709B8__11cFE3DScreeni);
+INCLUDE_ASM("fe/fe3dscreen", func_001709B8__11cFE3DScreeni);
 #ifdef SKIP_ASM
 int cFE3DScreen::func_001709B8(int arg)
 {
@@ -2045,7 +2045,7 @@ int cFE3DScreen::func_001709B8(int arg)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_001709F8__11cFE3DScreeni);
+INCLUDE_ASM("fe/fe3dscreen", func_001709F8__11cFE3DScreeni);
 #ifdef SKIP_ASM
 int cFE3DScreen::func_001709F8(int arg)
 {
@@ -2053,21 +2053,21 @@ int cFE3DScreen::func_001709F8(int arg)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_00170A00__11cFE3DScreen);
+INCLUDE_ASM("fe/fe3dscreen", func_00170A00__11cFE3DScreen);
 #ifdef SKIP_ASM
 void cFE3DScreen::func_00170A00()
 {
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_00170A08__11cFE3DScreen);
+INCLUDE_ASM("fe/fe3dscreen", func_00170A08__11cFE3DScreen);
 #ifdef SKIP_ASM
 void cFE3DScreen::func_00170A08()
 {
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_00170A10__11cFE3DScreen);
+INCLUDE_ASM("fe/fe3dscreen", func_00170A10__11cFE3DScreen);
 #ifdef SKIP_ASM
 void cFE3DScreen::func_00170A10()
 {
@@ -2077,7 +2077,7 @@ void cFE3DScreen::func_00170A10()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_00170A48__11cFE3DScreen);
+INCLUDE_ASM("fe/fe3dscreen", func_00170A48__11cFE3DScreen);
 #ifdef SKIP_ASM
 void cFE3DScreen::func_00170A48()
 {
@@ -2087,7 +2087,7 @@ void cFE3DScreen::func_00170A48()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_00170A80__11cFE3DScreen);
+INCLUDE_ASM("fe/fe3dscreen", func_00170A80__11cFE3DScreen);
 #ifdef SKIP_ASM
 int cFE3DScreen::func_00170A80()
 {
@@ -2095,7 +2095,7 @@ int cFE3DScreen::func_00170A80()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_00170A88__11cFE3DScreen);
+INCLUDE_ASM("fe/fe3dscreen", func_00170A88__11cFE3DScreen);
 #ifdef SKIP_ASM
 void cFE3DScreen::func_00170A88()
 {
@@ -2103,7 +2103,7 @@ void cFE3DScreen::func_00170A88()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_00170A90__11cFE3DScreen);
+INCLUDE_ASM("fe/fe3dscreen", func_00170A90__11cFE3DScreen);
 #ifdef SKIP_ASM
 void cFE3DScreen::func_00170A90()
 {
@@ -2111,14 +2111,14 @@ void cFE3DScreen::func_00170A90()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_00170AA0__11cFE3DScreen);
+INCLUDE_ASM("fe/fe3dscreen", func_00170AA0__11cFE3DScreen);
 #ifdef SKIP_ASM
 void cFE3DScreen::func_00170AA0()
 {
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_00170AA8__11cFE3DScreen);
+INCLUDE_ASM("fe/fe3dscreen", func_00170AA8__11cFE3DScreen);
 #ifdef SKIP_ASM
 float cFE3DScreen::func_00170AA8()
 {
@@ -2126,7 +2126,7 @@ float cFE3DScreen::func_00170AA8()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_00170AB0__11cFE3DScreen);
+INCLUDE_ASM("fe/fe3dscreen", func_00170AB0__11cFE3DScreen);
 #ifdef SKIP_ASM
 int cFE3DScreen::func_00170AB0()
 {
@@ -2134,7 +2134,7 @@ int cFE3DScreen::func_00170AB0()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_00170AB8__11cFE3DScreen);
+INCLUDE_ASM("fe/fe3dscreen", func_00170AB8__11cFE3DScreen);
 #ifdef SKIP_ASM
 int cFE3DScreen::func_00170AB8()
 {
@@ -2142,7 +2142,7 @@ int cFE3DScreen::func_00170AB8()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_00170AC0__11cFE3DScreeni);
+INCLUDE_ASM("fe/fe3dscreen", func_00170AC0__11cFE3DScreeni);
 #ifdef SKIP_ASM
 void cFE3DScreen::func_00170AC0(int value)
 {
@@ -2150,7 +2150,7 @@ void cFE3DScreen::func_00170AC0(int value)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_00170AC8__11cFE3DScreen);
+INCLUDE_ASM("fe/fe3dscreen", func_00170AC8__11cFE3DScreen);
 #ifdef SKIP_ASM
 int cFE3DScreen::func_00170AC8()
 {
@@ -2158,7 +2158,7 @@ int cFE3DScreen::func_00170AC8()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_00170AD0__11cFE3DScreen);
+INCLUDE_ASM("fe/fe3dscreen", func_00170AD0__11cFE3DScreen);
 #ifdef SKIP_ASM
 int cFE3DScreen::func_00170AD0()
 {
@@ -2166,14 +2166,14 @@ int cFE3DScreen::func_00170AD0()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", _$_13cFE3DListBase);
+INCLUDE_ASM("fe/fe3dscreen", _$_13cFE3DListBase);
 #ifdef SKIP_ASM
 cFE3DListBase::~cFE3DListBase()
 {
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_00170B00);
+INCLUDE_ASM("fe/fe3dscreen", func_00170B00);
 #ifdef SKIP_ASM
 // Frees a block to the pool it came from.
 extern "C" void func_00170B00(void* block)

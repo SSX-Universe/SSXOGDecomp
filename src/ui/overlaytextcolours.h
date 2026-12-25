@@ -1,5 +1,5 @@
 // Descriptive file name (the real one isn't known). Written for this game: the static initialisers of
-// _Unknown/tu_0019AA08 (0x19B3D0) and replay/replay (0x19A598) build these after the three colours of
+// ui/textblock (0x19B3D0) and replay/replay (0x19A598) build these after the three colours of
 // ui/overlaycolours.h. SSX Tricky has no counterpart.
 #ifndef UI_OVERLAYTEXTCOLOURS_H
 #define UI_OVERLAYTEXTCOLOURS_H

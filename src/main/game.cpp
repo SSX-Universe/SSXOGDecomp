@@ -66,7 +66,7 @@ public:
     virtual ~cUnknownCamControlBase();
 };
 
-class cUnknown146910 { // _Unknown/tu_00145CC8
+class cUnknown146910 { // animation/animbank
 public:
     void unloadBanks(int unused);
     void loadRaceBanks();

@@ -5,7 +5,7 @@
 // declaration of the class, included by every unit that reads it (src/main/gamedata.h includes it too). Each file
 // declares `extern cGameData gGameData;` itself. Only what decompiled code uses is declared.
 
-// The base of the table (its constructor and destructor are in _Unknown/tu_00157290; which members are the
+// The base of the table (its constructor and destructor are in main/riderstats; which members are the
 // base's isn't known beyond the first).
 class cUnknown1572D0 {
 public:
@@ -315,7 +315,7 @@ public:
     void initStatPoints();
     void resetTrickBooks();
 
-    // defined in _Unknown/tu_00157290
+    // defined in main/riderstats
     void func_00158808(tRiderSlot* slot, tRacePlayer* player);
     void func_00158C78(tRiderDef* rider, const char* name, tRacePlayer* player);
     int getBoardTextureId(int rider, int board, int value);
