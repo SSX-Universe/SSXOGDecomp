@@ -501,7 +501,8 @@ void restartstream(STREAMHEADERtag* stream, int priority)
 
 INCLUDE_ASM("realcore/file/cmn/stream", STREAM_create);
 #ifdef SKIP_ASM
-// 99.8%: checked against the assembly; the same logic. Registers, instruction order or layout differ
+// 99.92%: only the stores of bufferend and prioritylow are the other way round; tried their lines in every place
+// around the computation of data, and the permuter (2 min).
 // Builds a stream in the caller's buffer: the header, its requests, filters and taps, then the data buffer on a
 // 0x80 boundary. Returns the first tap's handle, or 0 when the arguments are out of range.
 extern "C" int STREAM_create(int requests, int filters, int taps, void* buffer, int bufferSize)
@@ -543,8 +544,8 @@ extern "C" int STREAM_create(int requests, int filters, int taps, void* buffer, 
     stream->curreq = 0;
     stream->lastreq = 0;
     data = reinterpret_cast<char*>((reinterpret_cast<int>(stream->tap + taps) & ~0x7F) + 0x80);
-    stream->bufferend = static_cast<char*>(buffer) + bufferSize;
     stream->prioritylow = 150;
+    stream->bufferend = static_cast<char*>(buffer) + bufferSize;
     stream->priorityhigh = 50;
     stream->bufferstart = data;
     stream->datastart = data;
@@ -563,8 +564,8 @@ extern "C" int STREAM_create(int requests, int filters, int taps, void* buffer, 
     for (i = 0; i < filters; i++) {
         FILTERSTRUCTtag* f = &stream->filter[i];
         f->tapnum = 1;
-        f->mask = 0;
         f->value = 0;
+        f->mask = 0;
     }
     for (i = 0; i < taps; i++) {
         TAPSTRUCTtag* t = &stream->tap[i];
