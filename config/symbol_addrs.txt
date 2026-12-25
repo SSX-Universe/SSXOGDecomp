@@ -3207,6 +3207,7 @@ func_001BF290__14cUnknown295E90ii = 0x001BF290; // type:func
 func_001BF2B0__14cUnknown295E90i = 0x001BF2B0; // type:func
 func_001BF2C0__14cUnknown295E90iPC9tBxVertexi = 0x001BF2C0; // type:func
 func_001BF2D0__FRC8t4Vectorf = 0x001BF2D0; // type:func
+func_001BF350__FP5cGame = 0x001BF350; // type:func
 __14cUnknown2B6DB0i = 0x001BFA58; // type:func
 _$_14cUnknown2B6DB0 = 0x001BFAE8; // type:func
 func_001BFB38__14cUnknown2B6DB0 = 0x001BFB38; // type:func

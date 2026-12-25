@@ -462,6 +462,7 @@ public:
     void func_001C0948();
     void func_001C0890();
     void func_001C0958(const tRect& rect);
+    void func_00131838();
     tDrawMatrix* func_001C0980();
     // Descriptive name (an inline of the original, inferred): a flat view of a rectangle.
     void setOrtho(float left, float top, float right, float bottom, float zNear, float zFar)
