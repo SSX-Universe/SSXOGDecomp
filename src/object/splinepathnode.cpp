@@ -228,7 +228,8 @@ void cSplinePathNode::func_001E7538(t4Vector* direction)
 
 INCLUDE_ASM("object/splinepathnode", func_00186DC8__15cSplinePathNode);
 #ifdef SKIP_ASM
-// 66.2%: written from the assembly; registers and layout differ.
+// 66.22%: checked against the assembly; the behaviour is the same; registers, the stack layout and the order of the
+// stores building the matrices differ.
 // Draws the instance's model at each position that is in view. A node that isn't a script's (flag 0x80) is also
 // moved here to where the path is, when the path's box is in view.
 void cSplinePathNode::func_00186DC8()
