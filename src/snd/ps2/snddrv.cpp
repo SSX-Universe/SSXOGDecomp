@@ -87,26 +87,24 @@ int SNDDRV_transferspace(void);
 // Puts a transfer into a free slot and returns its id, 0 when there is none (the library then stays locked).
 static inline int queuetransfer(const void* src, int dest, int size, int priority)
 {
-    SNDSPUSTATE* state;
     int i;
 
     SNDSYS_entercritical();
-    state = spustate();
     if (++spustate()->transferid == 0) {
         spustate()->transferid = 1;
     }
     for (i = 0; i < 8; i++) {
-        volatile SNDSPUTRANSFER* entry = &state->queue[i];
+        volatile SNDSPUTRANSFER* entry = &spustate()->queue[i];
 
         if (entry->id == 0) {
-            state->numtransfers++;
+            spustate()->numtransfers++;
             entry->src = src;
-            entry->id = state->transferid;
+            entry->id = spustate()->transferid;
             entry->dest = dest;
             entry->size = size;
             entry->priority = priority;
             SNDSYS_leavecritical();
-            return state->transferid;
+            return spustate()->transferid;
         }
     }
     return 0;
@@ -390,29 +388,30 @@ extern "C" int SNDPLATFORM_downloadcomplete(int transfer)
 
 INCLUDE_ASM("snd/ps2/snddrv", SNDDRV_startnexttransfer);
 #ifdef SKIP_ASM
-// 90.0%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 // Starts the waiting transfer of highest priority, the oldest among equals: to the IOP, and from there to the SPU2.
 extern "C" void SNDDRV_startnexttransfer(void)
 {
     unsigned int oldest = 0xFFFFFFFF;
-    int priority = 0;
+    unsigned short priority = 0;
     int i;
 
     spustate()->busy = 1;
     for (i = 0; i < 8; i++) {
-        if (spustate()->queue[i].id != 0) {
-            if (spustate()->queue[i].priority > priority) {
+        volatile SNDSPUTRANSFER* entry = &spustate()->queue[i];
+        if (entry->id != 0) {
+            if (entry->priority > priority) {
                 spustate()->curtransfer = i;
-                oldest = spustate()->queue[i].id;
-                priority = spustate()->queue[i].priority;
-            } else if (spustate()->queue[i].priority == priority &&
-                       static_cast<unsigned int>(spustate()->queue[i].id) < oldest) {
+                oldest = entry->id;
+                priority = entry->priority;
+            } else if (entry->priority == priority &&
+                       static_cast<unsigned int>(entry->id) < oldest) {
                 spustate()->curtransfer = i;
-                oldest = spustate()->queue[i].id;
+                oldest = entry->id;
             }
         }
     }
-    volatile SNDSPUTRANSFER* transfer = &spustate()->queue[spustate()->curtransfer];
+    volatile SNDSPUTRANSFER* queue = spustate()->queue;
+    volatile SNDSPUTRANSFER* transfer = &queue[spustate()->curtransfer];
     const void* src = transfer->src;
 
     if (reinterpret_cast<int>(src) & 0xF) {
@@ -434,7 +433,6 @@ extern "C" void SNDDRV_startnexttransfer(void)
 
 INCLUDE_ASM("snd/ps2/snddrv", SNDDRV_queuedownload);
 #ifdef SKIP_ASM
-// 94.4%: the address of the state is one register here, two in retail
 extern "C" int SNDDRV_queuedownload(const void* src, int dest, int size, int priority)
 {
     if (size & 0x3F) {
@@ -447,7 +445,6 @@ extern "C" int SNDDRV_queuedownload(const void* src, int dest, int size, int pri
 
 INCLUDE_ASM("snd/ps2/snddrv", SNDDRV_queuelongtransfer);
 #ifdef SKIP_ASM
-// 96.0%: registers differ
 // Queues a long transfer in pieces, leaving at least four slots free. Returns the last piece's id.
 extern "C" int SNDDRV_queuelongtransfer(const char* src, int dest, int size, int priority)
 {
@@ -459,8 +456,8 @@ extern "C" int SNDDRV_queuelongtransfer(const char* src, int dest, int size, int
             piece = size;
         }
         int rest = size - piece;
-        const char* nextsrc = src + piece;
         int odd = piece & 0x3F;
+        const char* nextsrc = src + piece;
         int nextdest = dest + piece;
 
         while (8 - spustate()->numtransfers < 5) {
