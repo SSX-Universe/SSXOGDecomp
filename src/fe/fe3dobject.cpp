@@ -25,14 +25,11 @@ static inline char* modelOf(cFE3DObject* object)
     return *reinterpret_cast<char**>(reinterpret_cast<char*>(gCourseData.SphereTrees)
                                      + object->Instance->UnknownCC * 8);
 }
-static inline void poseObject(cFE3DObject* object, const cUnknown1D7DF0& frame)
-{
-    ASSERT((reinterpret_cast<int>(object->Instance) & 0xF) == 0);
-    t4Matrix base = object->Instance->m_fmTransform;
-    t4Matrix pose = *reinterpret_cast<const t4Matrix*>(&frame.FrameMatrix);
-    t4Matrix result = base * pose;
-    object->Unknown50.set(result);
-}
+// Descriptive name: gives the object its instance's matrix times the frame's. A macro: as an inline function its
+// parameters get registers of their own, which retail does not have.
+#define POSE_OBJECT(object, frame) \
+    ASSERT((reinterpret_cast<int>((object)->Instance) & 0xF) == 0); \
+    (object)->Unknown50 = reinterpret_cast<const tDrawMatrix&>(static_cast<const t4Matrix&>((object)->Instance->m_fmTransform * reinterpret_cast<const t4Matrix&>((frame).FrameMatrix)));
 static inline t4Vector positionRow(const tDrawMatrix& m)
 {
     return t4Vector(m.M[3][0], m.M[3][1], m.M[3][2], m.M[3][3]);
@@ -184,24 +181,22 @@ tInstanceRecord* cFE3DObject::findInstance(int id)
 
 INCLUDE_ASM("fe/fe3dobject", playRange__11cFE3DObjectfff);
 #ifdef SKIP_ASM
-// 64.80%: checked against the assembly; the behaviour is the same; the VU0 pose code: the frame and how the
-// matrices are copied
 // Poses the model for a part of its animation: from `start` to `end` (the whole for -1).
 void cFE3DObject::playRange(float start, float end, float speed)
 {
     char* model = modelOf(this);
     if (*reinterpret_cast<float*>(model + 0xC) != 0.0f) {
         UnknownB8 = speed;
+        AnimStart = start;
         AnimTime = start;
         UnknownB4 = 0.0f;
-        AnimStart = start;
         if (end == -1.0f) {
             AnimEnd = *reinterpret_cast<float*>(model + 0xC) - 0.01f;
         } else {
             AnimEnd = end;
         }
         cUnknown1D7DF0 frame((*reinterpret_cast<tAnimMesh**>(model + 0x24))->Anim, AnimTime);
-        poseObject(this, frame);
+        POSE_OBJECT(this, frame);
     }
 }
 #endif
@@ -500,8 +495,7 @@ cFE3DList::~cFE3DList()
 
 INCLUDE_ASM("fe/fe3dobject", addNode__9cFE3DListP15tInstanceRecordi);
 #ifdef SKIP_ASM
-// 85.60%: checked against the assembly; the behaviour is the same; the VU0 pose code's matrix copies, the frame and
-// the order of the list's stores
+// 96.20%: the behaviour is the same; the order of the list's stores
 // Adds a node holding a new object for the instance.
 void cFE3DList::addNode(tInstanceRecord* inst, int value)
 {
@@ -518,7 +512,7 @@ void cFE3DList::addNode(tInstanceRecord* inst, int value)
     char* model = modelOf(object);
     if (*reinterpret_cast<float*>(model + 0xC) != 0.0f) {
         cUnknown1D7DF0 frame((*reinterpret_cast<tAnimMesh**>(model + 0x24))->Anim, object->AnimTime);
-        poseObject(Current->Object, frame);
+        POSE_OBJECT(Current->Object, frame);
     } else {
         ASSERT((reinterpret_cast<int>(object->Instance) & 0xF) == 0);
         object->Unknown50 = *reinterpret_cast<const tDrawMatrix*>(object->Instance);
@@ -705,8 +699,7 @@ void cFE3DList::updateAnims()
 
 INCLUDE_ASM("fe/fe3dobject", poseAll__9cFE3DList);
 #ifdef SKIP_ASM
-// 67.60%: checked against the assembly; the behaviour is the same; the VU0 pose code's matrix copies, the frame and
-// registers
+// 72.18%: the behaviour is the same; the frame's place on the stack and registers
 // Poses every object of the list at its animation's time.
 void cFE3DList::poseAll()
 {
@@ -716,7 +709,7 @@ void cFE3DList::poseAll()
         char* model = modelOf(object);
         if (*reinterpret_cast<float*>(model + 0xC) != 0.0f) {
             cUnknown1D7DF0 frame((*reinterpret_cast<tAnimMesh**>(model + 0x24))->Anim, object->AnimTime);
-            poseObject(Current->Object, frame);
+            POSE_OBJECT(Current->Object, frame);
             object = Current->Object;
             float y = object->Unknown50.M[3][1] + object->Unknown94;
             object->Unknown50.M[3][2] += object->Unknown90;

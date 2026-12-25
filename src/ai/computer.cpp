@@ -405,16 +405,17 @@ void cComputer::getAirControlCmd(tComputerInput* input)
 
 INCLUDE_ASM("ai/computer", getSpinCmd__9cComputerP14tComputerInput);
 #ifdef SKIP_ASM
-// 58.5%: checked against the assembly; the behaviour is the same; the registers and the order around the two turn
-// tests; retail keeps the period in a register for the flip's remainder too.
 // Holds the spin and the flip until there is just time to finish the turn before landing.
 void cComputer::getSpinCmd(tComputerInput* input)
 {
     float time = AirPredictor.getUnknown08();
     if (mIsSpinTrick) {
         if (mFlipAxis != 0.0f) {
-            int angle = EA::Math::floatToInt(FlipAngle * 57.2957764f);
-            int rest = __builtin_abs(angle) % 360;
+            int angle = static_cast<int>(FlipAngle * 57.2957764f);
+            if (angle < 0) {
+                angle = -angle;
+            }
+            int rest = angle % 360;
             if (340 < rest || rest < 5) {
                 if (time < 6.2831855f / EA::Math::fAbs(Handler->FlipSpeed)) {
                     mFlipAxis = 0.0f;
@@ -422,25 +423,36 @@ void cComputer::getSpinCmd(tComputerInput* input)
             }
         }
         if (mSpinAxis != 0.0f) {
-            int angle = EA::Math::floatToInt(SpinAngle * 57.2957764f);
+            int angle = static_cast<int>(SpinAngle * 57.2957764f);
             int period = 180;
             if (BoardKind == 2) {
                 period = 360;
             }
-            if (isNearTurn(angle, period)) {
+            if (angle < 0) {
+                angle = -angle;
+            }
+            int rest = angle % period;
+            if (period - 20 < rest || rest < 5) {
                 if (time < period * 0.0174532924f / EA::Math::fAbs(Handler->SpinSpeed)) {
                     mSpinAxis = 0.0f;
                 }
             }
         }
     }
-    if (mGrabID != 0x1A) {
-        if (time < getJumpTime(mIsGonnaMessUp, Entry)) {
-            mGrabID = 0x1A;
+    int none = 0x1A;
+    if (mGrabID != none) {
+        float needed;
+        if (mIsGonnaMessUp) {
+            needed = 0.3f;
+        } else {
+            needed = getSkillTime(Entry->Stats[6]);
+        }
+        if (time < needed) {
+            mGrabID = none;
         }
     }
-    reinterpret_cast<tComputerSpinView*>(input)->Spin = EA::Math::floatToInt(mSpinAxis * 31.0f);
-    reinterpret_cast<tComputerSpinView*>(input)->Flip = EA::Math::floatToInt(mFlipAxis * 31.0f);
+    reinterpret_cast<tComputerSpinView*>(input)->Spin = static_cast<int>(mSpinAxis * 31.0f);
+    reinterpret_cast<tComputerSpinView*>(input)->Flip = static_cast<int>(mFlipAxis * 31.0f);
     reinterpret_cast<tComputerSpinView*>(input)->Buttons = mGrabID;
 }
 #endif
