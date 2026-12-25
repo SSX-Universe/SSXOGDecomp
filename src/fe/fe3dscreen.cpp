@@ -879,14 +879,15 @@ void cFE3DScreen::setObjectIdentity(int id)
 
 INCLUDE_ASM("fe/fe3dscreen", translateObject__11cFE3DScreenifff);
 #ifdef SKIP_ASM
-// 80.60%: checked against the assembly; the behaviour is the same; where the matrix and the translation vector are
-// on the stack, and the order of their stores
 void cFE3DScreen::translateObject(int id, float a, float b, float c)
 {
     cFE3DObject* object = findObject(id);
+    t4Matrix m(1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f);
     t4Vector position(c, b, a, 1.0f);
-    t4Matrix m(1.0f, 0.0f, 0.0f, position.x(), 0.0f, 1.0f, 0.0f, position.y(), 0.0f, 0.0f, 1.0f, position.z(), 0.0f,
-               0.0f, 0.0f, position.w());
+    m.Rows[3].Vector.X = position.x();
+    m.Rows[3].Vector.Y = position.y();
+    m.Rows[3].Vector.Z = position.z();
+    m.Rows[3].Vector.W = position.w();
     reinterpret_cast<t4Matrix&>(object->Unknown50) *= m;
 }
 #endif
@@ -905,12 +906,13 @@ void cFE3DScreen::setObjectTranslation(int id, const t4vect& v)
 
 INCLUDE_ASM("fe/fe3dscreen", scaleObject__11cFE3DScreenif);
 #ifdef SKIP_ASM
-// 92.85%: checked against the assembly; the behaviour is the same; retail stores the diagonal's first two elements
-// after the zeros
 void cFE3DScreen::scaleObject(int id, float scale)
 {
     cFE3DObject* object = findObject(id);
-    t4Matrix m(scale, 0.0f, 0.0f, 0.0f, 0.0f, scale, 0.0f, 0.0f, 0.0f, 0.0f, scale, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f);
+    t4Matrix m(1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f);
+    m.Rows[0].Vector.X = scale;
+    m.Rows[1].Vector.Y = scale;
+    m.Rows[2].Vector.Z = scale;
     reinterpret_cast<t4Matrix&>(object->Unknown50) *= m;
 }
 #endif
