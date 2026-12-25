@@ -122,7 +122,7 @@ void func_002435F8(unsigned int seed)
 
 INCLUDE_ASM("lib/spch/spchrand", func_00243638);
 #ifdef SKIP_ASM
-// 95.1%: same calls, offsets and constants; registers, instruction order or layout differ
+// 95.1%: same logic, checked against the assembly; register choice and instruction order differ
 int func_00243638(int range, int tag)
 {
     int lim = range / 2;
