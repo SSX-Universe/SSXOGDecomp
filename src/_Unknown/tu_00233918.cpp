@@ -28,56 +28,79 @@ void MIXI_clearfx(void);
 
 INCLUDE_ASM("_Unknown/tu_00233918", MIX_initreverb);
 #ifdef SKIP_ASM
-// 50.8%: same logic, checked against the assembly; register choice and instruction order differ
+// The software effect's settings.
+struct SNDFXDELAYCONFIG {
+    /* 0x0 */ signed char time[2];
+    /* 0x2 */ signed char feedback;
+    /* 0x3 */ signed char leakage;
+};
+
+struct SNDFXCONFIG {
+    /* 0x0 */ char Unknown0[4];
+    /* 0x4 */ unsigned char numdelays[3];
+    /* 0x7 */ unsigned char gain;
+    /* 0x8 */ SNDFXDELAYCONFIG delay[1];
+};
+inline int mixPrime(int samples)
+{
+    int divisor;
+
+    while (1) {
+        for (divisor = 2; divisor <= samples && samples % divisor != 0; divisor++) {
+        }
+        if (divisor == samples) {
+            break;
+        }
+        samples++;
+    }
+    return samples;
+}
+
 // Sets the software effect up from its parameters: the delay lines of each of three stages. A line's length, given in
 // milliseconds, is rounded up to a prime number of samples.
 extern "C" void MIX_initreverb(int rate, const void* params)
 {
-    const signed char* bytes = static_cast<const signed char*>(params);
-    const unsigned char* counts = static_cast<const unsigned char*>(params) + 4;
-    int line = 0;
+    const SNDFXCONFIG* config = static_cast<const SNDFXCONFIG*>(params);
+    const SNDFXDELAYCONFIG* pconfig = config->delay;
+    int line;
     int stage;
+    int i;
+    int samples;
 
     MIX_freereverb();
+    line = 0;
     for (stage = 0; stage < 3; stage++) {
-        D_002A3348[stage] = counts[stage];
-        for (int i = 0; i < D_002A3348[stage]; i++, line++) {
-            SNDFXDELAY* delay = &D_002A31B8[line];
-            const signed char* entry = bytes + 8 + line * 4;
-            int scale = static_cast<unsigned char>(bytes[7]) + 100;
+        D_002A3348[stage] = config->numdelays[stage];
+        for (i = 0; i < D_002A3348[stage]; i++) {
+            // only an integer sum gives retail's operand order
+            const SNDFXDELAYCONFIG* entry = reinterpret_cast<const SNDFXDELAYCONFIG*>(line * 4 + reinterpret_cast<int>(pconfig));
 
-            delay->gain = (entry[3] << 7) / 127;
-            delay->lastgain = 128 - delay->gain;
-            delay->gain = delay->gain * scale / 350;
-            delay->lastgain = delay->lastgain * scale / 350;
-            delay->feedforward = (entry[2] << 7) / 127;
-            delay->feedback = -delay->feedforward;
+            D_002A31B8[line].gain = (entry->leakage << 7) / 127;
+            D_002A31B8[line].lastgain = 128 - D_002A31B8[line].gain;
+            D_002A31B8[line].gain = D_002A31B8[line].gain * (config->gain + 100) / 350;
+            D_002A31B8[line].lastgain = D_002A31B8[line].lastgain * (config->gain + 100) / 350;
+            D_002A31B8[line].feedforward = (entry->feedback << 7) / 127;
+            D_002A31B8[line].feedback = -D_002A31B8[line].feedforward;
 
-            int samples = static_cast<int>(static_cast<float>(SNDI_getb(entry, 2)) / 1000.0f *
-                                           static_cast<float>(rate));
-            for (;;) {
-                int divisor = 2;
-
-                while (divisor < samples && samples % divisor != 0) {
-                    divisor++;
-                }
-                if (divisor == samples) {
-                    break;
-                }
-                samples++;
-            }
-            delay->buffer = static_cast<int*>(SNDMEMI_allocz(samples * 4));
+            samples = static_cast<int>(static_cast<float>(SNDI_getb(entry->time, 2)) / 1000.0f * static_cast<float>(rate));
+            samples = mixPrime(samples);
+            D_002A31B8[line].buffer = static_cast<int*>(SNDMEMI_allocz(samples * 4));
             for (int k = 0; k < samples; k++) {
-                delay->buffer[k] = 0;
+                D_002A31B8[line].buffer[k] = 0;
             }
-            delay->size = samples;
-            delay->outpos = samples;
-            delay->inpos = 0;
-            delay->last = 0;
+            D_002A31B8[line].size = samples;
+            D_002A31B8[line].outpos = samples;
+            D_002A31B8[line].inpos = 0;
+            D_002A31B8[line].last = 0;
+            line++;
         }
     }
     MIXI_clearfx();
 }
+
+
+
+
 #endif
 
 #ifdef SKIP_ASM

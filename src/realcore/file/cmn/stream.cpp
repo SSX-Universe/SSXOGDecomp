@@ -425,7 +425,6 @@ void startnextrequest(STREAMHEADERtag* stream, int priority)
 
 INCLUDE_ASM("realcore/file/cmn/stream", restartstream__FP15STREAMHEADERtagi);
 #ifdef SKIP_ASM
-// 69.5%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 // Reclaims the released chunks and the requests behind them, then reads the next block. When too little is left at
 // the end of the buffer, the unparsed bytes move back to its start.
 void restartstream(STREAMHEADERtag* stream, int priority)
@@ -445,13 +444,8 @@ void restartstream(STREAMHEADERtag* stream, int priority)
         }
     }
     takeThreadLock(stream->mutex);
-    for (;;) {
-        req = stream->firstreq;
-        next = req->nextreq;
-        if (next == 0 || next->active == 1
-            || inbetween(stream->datastart, stream->dataend, next->datastart - 1)) {
-            break;
-        }
+    while (req = stream->firstreq, req->nextreq != 0 && req->nextreq->active != 1
+           && !inbetween(stream->datastart, stream->dataend, req->nextreq->datastart - 1)) {
         freerequest(stream, req);
     }
     releaseThreadLock(stream->mutex);
@@ -497,6 +491,7 @@ void restartstream(STREAMHEADERtag* stream, int priority)
         }
     }
 }
+
 #endif
 
 INCLUDE_ASM("realcore/file/cmn/stream", STREAM_create);
@@ -617,7 +612,7 @@ extern "C" int STREAM_queuefile(int handle, const char* fileName, int offset, in
 
 INCLUDE_ASM("realcore/file/cmn/stream", STREAM_cancelrequest);
 #ifdef SKIP_ASM
-// 67.2%: checked against the assembly; the same logic. Registers, instruction order or layout differ
+// 99.2%: the stream pointer and the next tap number swap registers (s3, s4)
 // Cancels a request. One that is only queued is freed; otherwise it is marked cancelled and the chunks it has
 // already put in the buffer are dropped from every tap.
 extern "C" void STREAM_cancelrequest(int handle, int request)
@@ -625,9 +620,9 @@ extern "C" void STREAM_cancelrequest(int handle, int request)
     STREAMHEADERtag* stream;
     TAPSTRUCTtag* tap;
     REQUESTSTRUCTtag* req;
-    char* datastart = 0;
-    char* reqstart = 0;
-    char* reqend = 0;
+    char* datastart;
+    char* reqstart;
+    char* reqend;
     int done;
     int i;
     if (validatehandle(handle, &stream, &tap) != 0) {
@@ -683,6 +678,7 @@ extern "C" void STREAM_cancelrequest(int handle, int request)
         }
     }
 }
+
 #endif
 
 INCLUDE_ASM("realcore/file/cmn/stream", STREAM_kill);
