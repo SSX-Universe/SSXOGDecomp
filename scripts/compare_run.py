@@ -418,7 +418,7 @@ class Run:
             return self.idx.get(t)
         if self.first is None:
             fs = glob.glob('asm/nonmatchings/*/*/%s.s' % self.sym) + glob.glob('asm/nonmatchings/*/%s.s' % self.sym)
-            self.first = int(re.search(r'/\* \w+ ([0-9A-F]{8}) ', open(fs[0]).read())[1], 16) if fs else SYM[self.sym]
+            self.first = int(re.search(r'/\* \w+ ([0-9A-F]{8}) ', open(fs[0]).read())[1], 16) if fs else symaddr(self.sym)
         return self.idx.get(self.base + t - self.first)
 
     def relval(self, rel, imm):
@@ -497,6 +497,8 @@ class Run:
         def step(op, a, rel, at=None):
             nonlocal cc, hi, lo, hi1, lo1
             if op == 'sll' and a and a[0] == 'zero' or op == 'nop' or op in ('break', 'sync', 'sync.p', 'sync.l'):
+                return
+            if op == 'cache':                    # flushing changes no memory the program can see
                 return
             if a and a[-1].endswith(')'):
                 m = re.match(r'(-?\d+)\((\w+)\)', a[-1])
@@ -618,6 +620,12 @@ class Run:
                 W(a[0], sx((G(a[1]) & M32) >> (G(a[2]) & 31)))
             elif op == 'srav':
                 W(a[0], sx(s32(G(a[1])) >> (G(a[2]) & 31)))
+            elif op == 'dsllv':
+                W(a[0], (G(a[1]) << (G(a[2]) & 63)) & M64)
+            elif op == 'dsrlv':
+                W(a[0], (G(a[1]) & M64) >> (G(a[2]) & 63))
+            elif op == 'mfc0':                  # the cycle counter and status register: the same on both sides
+                W(a[0], 0x10000 * len(self.trace))
             elif op in ('dsll', 'dsll32'):
                 W(a[0], (G(a[1]) << (imm(a[2]) + (32 if op.endswith('32') else 0))) & M64)
             elif op in ('dsrl', 'dsrl32'):
