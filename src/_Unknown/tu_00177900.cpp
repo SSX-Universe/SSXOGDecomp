@@ -1436,14 +1436,15 @@ void cFE3DBoardObject::loadRiderModel()
     int player = static_cast<signed char>(Unknown298);
     int rider = gGameData.getRiderId(player);
     entry->Goofy = kStanceRegular;
-    entry->BoardKind = static_cast<tBoardKind>(gBoardInfo[rider].Courses[Board].Unknown00[2]);
+    entry->BoardKind = static_cast<tBoardKind>(courseOf(rider, Board).Unknown00[2]);
     entry->BoardTextureId = static_cast<tRiderTexture>(gGameData.getSlotBoardTextureId(player, Board));
     entry->BodyModelId = static_cast<tRiderModel>(gGameData.getSlotBodyModelId(player));
     entry->SuitTextureId = static_cast<tRiderTexture>(gGameData.getSlotSuitTextureId(player, Outfit));
     entry->HeadModelId = static_cast<tRiderModel>(gGameData.getSlotHeadModelId(player));
     entry->HeadTextureId = static_cast<tRiderTexture>(gGameData.getSlotHeadTextureId(player));
     rider = gGameData.getRiderId(player);
-    entry->Unknown48 = *reinterpret_cast<float*>(&gRiderRecords[rider].Unknown20);
+    tRiderDef* record = &gRiderRecords[rider];
+    entry->Unknown48 = *reinterpret_cast<float*>(&record->Unknown20);
     cBoarder* boarder = Unknown334->UnknownB3C->Unknown364[static_cast<signed char>(Unknown298)];
     if (Unknown340) {
         Unknown340 = 0;
