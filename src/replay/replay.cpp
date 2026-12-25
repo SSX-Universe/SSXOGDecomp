@@ -66,7 +66,7 @@ public:
 };
 
 class cBxCamera;
-void stopScript(cBxCamera* camera);
+extern "C" void stopScript(cBxCamera* camera);
 
 // The buckets a replay frame restores node by node.
 extern const int kReplayBuckets[4];
@@ -2662,7 +2662,6 @@ bool cHighlight::load(char** data)
 
 INCLUDE_ASM("replay/replay", startAutoReplay__7cReplay);
 #ifdef SKIP_ASM
-// 94.7%: checked against the assembly; the camera function is declared with a type here and has no name in retail
 void cReplay::startAutoReplay()
 {
     if (!AutoReplay && State != kStartAutoReplay) {

@@ -642,3 +642,11 @@ VoxEvents gVoxEvents = { 0 };
 
 VoxInGame gVoxInGame[4] = { 0 };
 #endif
+
+#ifdef SKIP_ASM
+// The unit's small variables.
+int D_002C5B44 = 0;
+int D_002C5B48 = 0;
+unsigned int D_002C5B4C = 0;
+unsigned short D_002C5B50 = 0;
+#endif

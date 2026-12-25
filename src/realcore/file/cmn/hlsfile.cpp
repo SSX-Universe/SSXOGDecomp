@@ -268,3 +268,9 @@ extern "C" void* FILE_loadbigheaderz(const char* name, int flags)
     return reinterpret_cast<void*>(FILESYS_atomic(loadbigheaderatom, returnZero(name), D_002C59A0, &req));
 }
 #endif
+
+#ifdef SKIP_ASM
+// The unit's small variables.
+int D_002C59A0 = 100;
+void* (*D_002C5B0C)(void* data, const char* name, int flags) = 0;
+#endif

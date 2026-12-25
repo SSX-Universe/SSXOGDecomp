@@ -79,7 +79,7 @@ public:
 };
 extern "C" {
 // Not named yet, in units that are not split.
-void stopScript(cBxCamera* camera);
+extern "C" void stopScript(cBxCamera* camera);
 void func_0015C980();
 }
 extern tRaceRoster D_0027B810;
@@ -291,7 +291,7 @@ public:
 };
 extern "C" {
 void func_0021BE10(cWorldConf* courses);
-void loadCourse(cCourseData* table, int course);
+extern "C" void loadCourse(cCourseData* table, int course);
 void func_001934D0(cReplay* replay, int riders);
 }
 
@@ -1184,4 +1184,9 @@ void func_0018A210(void* block)
 int kUpdateBuckets[11] = { 0, 1, 2, 3, 5, 6, 7, 8, 4, 10, 11 };
 
 int kPausedUpdateBuckets[3] = { 8, 10, 12 };
+#endif
+
+#ifdef SKIP_ASM
+// The unit's small variables.
+int D_002C4E40[1] = {3};
 #endif

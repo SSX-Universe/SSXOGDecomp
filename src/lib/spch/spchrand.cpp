@@ -166,3 +166,8 @@ unsigned int seedX[6] = { 0xF22D0E56, 0x883126E9, 0xC624DD2F, 0x0702C49C, 0x9E35
 
 unsigned short gRandArray[32][2] = { 0 };
 #endif
+
+#ifdef SKIP_ASM
+// The unit's small variables.
+int D_002C5B54 = 0;
+#endif

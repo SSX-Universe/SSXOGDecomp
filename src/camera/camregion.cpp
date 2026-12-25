@@ -67,8 +67,8 @@ int CamRegion::isInState(tCamTarget* targets)
 
 INCLUDE_ASM("camera/camregion", func_00163570__9CamRegionP10tCamTarget);
 #ifdef SKIP_ASM
-// 90.37%: checked against the assembly; the calls, stores and offsets are retail's (member names keep SSX Tricky's
-// offsets, 4 more than here) except the rotation, which retail does in line. No stage area and no added turn in this
+// 95.2%: checked against the assembly; the calls, stores and offsets are retail's (member names keep SSX Tricky's
+// offsets, 4 more than here). No stage area and no added turn in this
 // game.
 // Whether the region's target is inside it, and in the state it is for.
 int CamRegion::func_00163570(tCamTarget* targets)
@@ -90,7 +90,7 @@ int CamRegion::func_00163570(tCamTarget* targets)
             return 0;
         }
         float angle = Data->Yaw;
-        t3Matrix rotation = t3Matrix::Identity;
+        t3Matrix rotation(1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f);
         rotation.rotate(t3Vector(0.0f, 0.0f, 1.0f), angle);
         rotation.rotate(t3Vector(0.0f, 1.0f, 0.0f), Data->Pitch);
         t3Vector axis = rotation * t3Vector(half, 0.0f, 0.0f);

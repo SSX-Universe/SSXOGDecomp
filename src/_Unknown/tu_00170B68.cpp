@@ -736,3 +736,13 @@ int D_00281020[49] = {
     -6, 380, 310, -999, -999,
 };
 #endif
+
+#ifdef SKIP_ASM
+// The unit's small variables.
+int D_002C4910 = 0;
+void* D_002C5B98;
+char* D_002C5B9C;
+char* D_002C5BA0;
+int D_002C5BA4;
+int D_002C5BA8;
+#endif

@@ -150,8 +150,8 @@ void drawPicture(cScreenOverlay* overlay, int picture, int flags, float x, float
 void drawTitledList(cScreenOverlay* overlay, const unsigned short* title, const unsigned short** lines, int count,
                    int selected, int picture, float x, float y);
 void PopViewport(cUnknown295E90* graphics);
-void func_00131838(cUnknown295E90* graphics);
-void func_00131958(cUnknown295E90* graphics, float fov, float zNear, float zFar);
+extern "C" void func_00131838(cUnknown295E90* graphics);
+extern "C" void func_00131958(cUnknown295E90* graphics, float fov, float zNear, float zFar);
 }
 void func_001BD328(cUnknown295E90* graphics, const t4Vector* position, float pitch, float yaw, float roll);
 
@@ -1664,4 +1664,12 @@ tLessonCueList kLessonCueLists[12] = {
     { 3, D_002AA470 }, { 7, D_002AA4B0 }, { 4, D_002AA540 }, { 4, D_002AA590 }, { 2, D_002AA5E0 },
     { 2, D_002AA608 }, { 5, D_002AA630 },
 };
+#endif
+
+#ifdef SKIP_ASM
+// The unit's small variables.
+int D_002C4118[2] = {0x193, 0x195};
+int D_002C4120[2] = {0x1A0, 0x1A1};
+int D_002C4128[2] = {0x196, 0x197};
+int D_002C4130[2] = {0x19B, 0x19C};
 #endif

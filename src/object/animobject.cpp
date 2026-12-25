@@ -826,7 +826,7 @@ int cAnimObjectNode::hasBounds()
 INCLUDE_ASM("object/animobject", func_0019F5A8);
 #ifdef SKIP_ASM
 // The vtable has to be named by its address here (the compiler's own name for it can't be declared).
-extern int D_002A98B8[]; // _vt$8cTexFlip
+extern int D_002A98B8[] asm("_vt$8cTexFlip");
 extern "C" void func_0019F5A8(void* self, int flags)
 {
     *reinterpret_cast<int**>(static_cast<char*>(self) + 0x2C) = D_002A98B8;

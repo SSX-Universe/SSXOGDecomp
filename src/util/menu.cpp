@@ -10,6 +10,7 @@
 #include "render/unknown337fe8.h"
 #include "render/unknown295e90.h"
 #include "realmem.h"
+#include "bx/appman.h"
 
 // Draws a text at x, y and measures one (unnamed).
 
@@ -31,8 +32,8 @@ void MemPool_Free(tMemPool* pool, void* block);
 
 // This game's pad cache is an object of its own; Tricky reaches it through the application (D_00337C58->Pads).
 extern cPadCache gPadCache;
-// The language. Tricky tests the application's Unknown58 against kLanguageJapanese (4) where this game tests 1.
-extern int D_00285308[];
+// The language is D_002852F8.Language: Tricky tests the application's Unknown58 against kLanguageJapanese (4) where
+// this game tests 1.
 
 extern const char* const D_002B4B38[3]; // "Red", "Green", "Blue"
 
@@ -507,7 +508,7 @@ void cMenuSys::input()
 {
     int key = gPadCache.func_00182690(0);
     Key = static_cast<tMenuKeys>(key);
-    if (D_00285308[0] == 1) {
+    if (D_002852F8.Language == 1) {
         if (key == kMenuKeySelect || key == 100) {
             Key = kMenuKeyBack;
         }

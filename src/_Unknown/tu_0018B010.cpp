@@ -660,3 +660,8 @@ char gDiscDirectory[64] = { 0 };
 
 tDisc gDisc = { 0 };
 #endif
+
+#ifdef SKIP_ASM
+// The unit's small variables.
+tDiscFile* D_002C4EA0 = 0;
+#endif

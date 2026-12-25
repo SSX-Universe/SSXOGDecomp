@@ -354,7 +354,7 @@ public:
 extern "C" {
 void restartView(cBxCamera* camera);
 int isScriptPlaying(cBxCamera* camera);
-void stopScript(cBxCamera* camera);
+extern "C" void stopScript(cBxCamera* camera);
 void func_0015BBE0(cBxCamera* camera, cBoarder* rider);
 void func_0015C980();
 }

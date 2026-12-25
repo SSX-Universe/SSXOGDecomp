@@ -1011,3 +1011,8 @@ const char* D_00297EA0[116] = {
     "|data/char/textures/m_npc1_bord.ssh", 0,
 };
 #endif
+
+#ifdef SKIP_ASM
+// The unit's small variables.
+const char* D_002C5418 = "|data/char/models/board.mpf";
+#endif

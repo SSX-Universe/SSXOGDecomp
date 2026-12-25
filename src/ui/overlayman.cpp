@@ -41,7 +41,7 @@ extern c2DRender gShapeRenderer;
 
 extern "C" {
 void* func_00237408(const char* file, int flags); // opens a shape file
-SHAPE* func_0023BFF0(void* file, const char* name); // finds a shape in a shape file
+extern "C" SHAPE* func_0023BFF0(void* file, const char* name); // finds a shape in a shape file
 // Gives the display its textures (unwritten; 0x1A3D20).
 void func_001A3D20(cScreenOverlay* hud, int numb, int num2, int blay, int tlay, int trak, int bost, int wrm1, int wrm2,
                    int wrm3);
@@ -3075,7 +3075,7 @@ INCLUDE_ASM("ui/overlayman", setupRaceResults__19cRaceResultsOverlay);
 #ifdef SKIP_ASM
 // 74.2%: checked against the assembly; merges the branches differently; registers
 struct tTrickName;
-void gGenTrickName(char* text, const tTrickName* trick);
+extern "C" void gGenTrickName(char* text, const tTrickName* trick);
 extern "C" int addStatRows(cScreenOverlay* overlay, const int* record, int row);
 // Sets up the race results: the prompts, the riders' table, the winners' highlight and the column positions.
 void cRaceResultsOverlay::setupRaceResults()
@@ -5249,4 +5249,15 @@ const unsigned short* D_002C5208[2] = { 0 };
 const unsigned short* gHiScoreTitles[1] = { 0 };
 
 int D_0028AD68[12] = { 68, 69, 72, 73, 75, 70, 74, 72, 71, 72, 72, 0 };
+#endif
+
+#ifdef SKIP_ASM
+// The unit's small variables.
+cPadDevice* D_002C5128 = 0;
+float D_002C5218 = 0;
+const unsigned short* D_002C521C = 0;
+const unsigned short* D_002C5220 = 0;
+const unsigned short* D_002C5224 = 0;
+const unsigned short* D_002C5228 = 0;
+const unsigned short* D_002C522C = 0;
 #endif

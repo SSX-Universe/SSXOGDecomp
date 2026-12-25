@@ -204,3 +204,8 @@ void func_001F4428(void* block)
     }
 }
 #endif
+
+#ifdef SKIP_ASM
+// The unit's small variables.
+void* D_002C5BBC;
+#endif

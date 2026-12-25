@@ -77,3 +77,9 @@ extern "C" void TIMER_waittimeout(void)
     }
 }
 #endif
+
+#ifdef SKIP_ASM
+// The unit's small variables.
+int D_002C5B04 = 0;
+int D_002C5B08 = 0;
+#endif

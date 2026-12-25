@@ -84,7 +84,7 @@ struct tUnknown1EAE20Element {
     char Unknown00[0x14];
 };
 extern "C" void func_001E9D98(short* item, short* target, int level);
-extern void* D_002BBD98[];
+extern void* D_002BBD98[] asm("_vt$14tUnknown1EAAF0");
 // Three angles (a full turn is 0x10000).
 struct tUnknownAngles {
     short V[3];
@@ -726,7 +726,7 @@ void tUnknown1EAAF0::func_001EAE18()
 
 INCLUDE_ASM("_Unknown/tu_001E9D98", func_001EAE20__14tUnknown1EAC20);
 #ifdef SKIP_ASM
-// 83.33%: checked against the assembly; the behaviour is the same; retail saves s0 with sq/lq and keeps the -1 of an
+// 83.8%: checked against the assembly; the behaviour is the same; retail saves s0 with sq/lq and keeps the -1 of an
 // empty countdown loop in a register.
 tUnknown1EAC20* tUnknown1EAC20::func_001EAE20()
 {

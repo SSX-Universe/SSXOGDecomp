@@ -667,3 +667,13 @@ extern "C" int func_002365E8(const unsigned char* data)
     return result;
 }
 #endif
+
+#ifdef SKIP_ASM
+// The unit's small variables.
+REQUESTSTRUCTtag* D_002C5998 = 0;
+int (*D_002C599C)(const void* data, void* dest) = 0;
+int D_002C5BD0;
+REQUESTQUEUE D_002C5BD8;
+int D_002C5BE0;
+int D_002C5BE4;
+#endif

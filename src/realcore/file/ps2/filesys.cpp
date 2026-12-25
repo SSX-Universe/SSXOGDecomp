@@ -955,3 +955,9 @@ char currentdirectory[64] = { 0 };
 
 FILE_FILEDEVICE gFileDevice = { 0 };
 #endif
+
+#ifdef SKIP_ASM
+// The unit's small variables.
+int D_002C59D0 = 0;
+int D_002C5A50 = 1;
+#endif

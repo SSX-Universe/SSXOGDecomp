@@ -865,3 +865,7 @@ these first when a ported function is a near-match.
 240. **Function names from Tricky (2026-12-25)**: a name counts as original only where the two games' functions call the same
      things or have like size. 62 that rest on the class and its method list alone (most of `cMCOverlayManager`, parts of
      `cBXAudio`) are marked `tricky descriptive`: probably right, not confirmed.
+241. **Linking the C++**: `scripts/check_link.py` lists names our C++ uses that nothing defines; `scripts/link_cpp.py
+     --stub-missing` links an ELF from the C++ into `out/cpp/` (ignored by git, never run so far). Correct declarations matter
+     there: `gNewRecords`, `D_0027BBFC`, `D_0027BC04` and `D_002795B8` aren't small data, and an identity matrix is written out
+     from constants, not copied from a global.

@@ -428,3 +428,9 @@ extern "C" int func_002375E8(const char* name)
     return FILE_loadbigheader(name);
 }
 #endif
+
+#ifdef SKIP_ASM
+// The unit's small variables.
+const char D_002C59B0[] = ".viv";
+int D_002C5BE8;
+#endif

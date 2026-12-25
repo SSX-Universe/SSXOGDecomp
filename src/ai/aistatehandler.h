@@ -55,7 +55,7 @@ class cRaceHandler : public cAIStateHandler {
 public:
     virtual void OnGainState(cAI& ai);
     virtual void OnUpdate(cAI& ai);
-    void func_001037F0(cAI& ai); // _Unknown/tu_001037E0
+    void func_001037F0(cAI& ai) asm("func_001037F0"); // _Unknown/tu_001037E0
 };
 
 // The step the end of a race is at (descriptive names; cEndRaceHandler::OnUpdate goes through them).

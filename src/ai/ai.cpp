@@ -119,7 +119,7 @@ struct tAIUnknown27E9A8 {
 };
 extern tAIUnknown27E9A8 gNews[];
 extern int D_002C4694; // how many of gNews there are
-extern int gNewRecords;
+extern int gNewRecords[]; // the first word of gNewRecords[0], the rider index (main/gamedata)
 
 // The flags of a rider's parts, passed to the loader by value (_Unknown/tu_001E9xxx).
 class tPartFlags {
@@ -1321,7 +1321,7 @@ void cEndRaceHandler::goOn(cAI& ai)
 
 INCLUDE_ASM("ai/ai", OnGainState__15cEndRaceHandlerR3cAI);
 #ifdef SKIP_ASM
-// 86.8%: checked against the assembly; the behaviour is the same; registers, and the choice of the result is
+// 87.4%: checked against the assembly; the behaviour is the same; registers, and the choice of the result is
 // branched where ours uses a conditional move.
 void cEndRaceHandler::OnGainState(cAI& ai)
 {
@@ -1361,7 +1361,7 @@ void cEndRaceHandler::OnGainState(cAI& ai)
     }
     D_002852F8.getGame()->OverlayMan->hideOverlay(0, -1);
     D_002852F8.getGame()->OverlayMan->hideOverlay(7, -1);
-    if (gNewRecords >= 0) {
+    if (gNewRecords[0] >= 0) {
         D_002852F8.getGame()->OverlayMan->showOverlay(2, -1);
     } else {
         int found = 0;

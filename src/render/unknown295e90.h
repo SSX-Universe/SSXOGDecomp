@@ -431,7 +431,7 @@ public:
     void func_00217870(int layer);
     void func_002178D0();
     void SetViewportWindow(float x, float y, float w, float h); // sets the view's rectangle
-    void func_00131958(float fov, float zNear, float zFar);
+    void func_00131958(float fov, float zNear, float zFar) asm("func_00131958");
     void func_00180C38(); // goes back to the view before
     void func_00217880(float x, float y, float w, float h); // main/loadmodules's copy of it
     // object/spline3d's copies of SetTexture, func_0011ED48 and the line strip.
@@ -467,7 +467,7 @@ public:
     void func_001C0948();
     void ApplyView();
     void SetViewportWindow(const tRect& rect);
-    void func_00131838();
+    void func_00131838() asm("func_00131838");
     tDrawMatrix* func_001C0980();
     // Descriptive name (an inline of the original, inferred): a flat view of a rectangle.
     void setOrtho(float left, float top, float right, float bottom, float zNear, float zFar)

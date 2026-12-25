@@ -2850,3 +2850,8 @@ int D_002C5530 = 0;
 
 cBXAudio* gpBXAudio = 0;
 #endif
+
+#ifdef SKIP_ASM
+// The unit's small variables.
+int D_002C5628 = 0;
+#endif

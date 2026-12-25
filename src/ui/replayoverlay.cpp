@@ -88,7 +88,6 @@ const unsigned short* func_00234E80(cUnknownTextTable* table, int id);
 extern cPadCache gPadCache;
 #include "main/gametable.h"
 extern cGameData gGameData;
-extern int D_00291648[];
 extern "C" {
 void drawDialogue(void* menu, const unsigned short* title, const unsigned short** lines, int count, int selected, int arg);
 int MEM_checksum(const void* data, int size);
@@ -1396,7 +1395,7 @@ void cReplayOverlay::onHide(int arg)
         D_002852F8.getGame()->restoreViews();
     }
     func_0015BBE0(reinterpret_cast<cBxCamera**>(D_002852F8.getGame())[0xA0 / 4], reinterpret_cast<cBoarder*>(Port));
-    D_00291648[0] = 1;
+    D_002913B0.Unknown298 = 1;
 }
 #endif
 

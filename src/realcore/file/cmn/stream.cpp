@@ -1103,3 +1103,8 @@ extern "C" int STREAM_requeststate(int handle, int request)
     return req->active;
 }
 #endif
+
+#ifdef SKIP_ASM
+// The unit's small variables.
+int D_002C5BEC;
+#endif

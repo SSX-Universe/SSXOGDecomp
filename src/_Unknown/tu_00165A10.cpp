@@ -50,20 +50,21 @@ extern "C" float fmodf(float x, float y);
 #include "bx/appman.h"
 class cUnknown146910 {
 public:
+    char Unknown0000[0x100]; // placeholder: the object is not small data
     int updateStreaming();
 };
 extern cUnknown146910 D_002795B8;
 extern c2DRender gShapeRenderer;
 extern cCourseData gCourseData;
 extern int D_002C48B0;
-extern int D_0027BC04;
+extern int D_0027BC04[];
 extern char D_002B0258[];
 void func_00170BB8();
 void func_00170C30();
 int func_00170F50(const char* name);
 void func_001681A8();
 void debug_printf(const char* format, ...);
-void loadCourse(cCourseData* table, int index);
+extern "C" void loadCourse(cCourseData* table, int index);
 void listGroupsNear(cCourseData* table, const t4Vector* position, int count);
 class tUnknown1E8970 {
 public:
@@ -77,13 +78,13 @@ void func_001665D0(tFE3DModule* module);
 void func_001689B8(void* loader, int flags);
 int SYNCTASK_run(int mode);
 int MEM_totalunused(void);
-void* func_0023BFF0(void* file, const char* name);
+extern "C" void* func_0023BFF0(void* file, const char* name);
 void* __8cBoarder(void* memory);
 }
 extern char D_002B0070[];
 t3Vector func_00166510(const tDrawMatrix* matrix);
 float hermite(float from, float to, float fromSlope, float toSlope, float amount);
-void func_00131838(cUnknown295E90* graphics);
+extern "C" void func_00131838(cUnknown295E90* graphics);
 extern "C" void PopViewport(cUnknown295E90* manager);
 extern "C" void func_00169E50(cFE3DList* list, tLightMats* lights);
 extern "C" void clipGroups(cCourseData* table, const t4Vector* position, float distance);
@@ -319,7 +320,7 @@ cUnknown165B58::~cUnknown165B58()
 
 INCLUDE_ASM("_Unknown/tu_00165A10", func_00165F18__14cUnknown165B58);
 #ifdef SKIP_ASM
-// 67.3%: checked against the assembly; registers and the layout of the main loop; agrees with retail when run (100 trials, 84% covered)
+// 67.0%: checked against the assembly; registers and the layout of the main loop; agrees with retail when run (100 trials, 84% covered)
 // Runs the front end until it is left; returns what it was left with.
 int cUnknown165B58::func_00165F18()
 {
@@ -1044,7 +1045,7 @@ void tFE3DModule::func_00168320()
 
 INCLUDE_ASM("_Unknown/tu_00165A10", func_00168348__11tFE3DModulePiT1);
 #ifdef SKIP_ASM
-// 90.7%: checked against the assembly; retail loads D_0027BC04 through lui and shares the last store otherwise
+// 96.1%: checked against the assembly; retail loads D_0027BC04 through lui and shares the last store otherwise
 // Which screen comes after this one, and for which player.
 void tFE3DModule::func_00168348(int* screen, int* value)
 {
@@ -1054,7 +1055,7 @@ void tFE3DModule::func_00168348(int* screen, int* value)
         *screen = 2;
         break;
     case 2:
-        if (D_0027BC04 != 1 && gPadCache.GetPad(1)->Connected) {
+        if (D_0027BC04[0] != 1 && gPadCache.GetPad(1)->Connected) {
             *screen = 9;
         } else {
             *screen = 4;
@@ -1369,4 +1370,11 @@ void func_001689E0(void* block)
 #ifdef SKIP_ASM
 // The unit's initialised data (retail's values; scripts/check_data.py compares them).
 tFE3DHistory gFE3DHistory[10] = { 0 };
+#endif
+
+#ifdef SKIP_ASM
+// The unit's small variables.
+int D_002C48AC = 0;
+int D_002C48B0 = 0;
+float D_002C5B84;
 #endif

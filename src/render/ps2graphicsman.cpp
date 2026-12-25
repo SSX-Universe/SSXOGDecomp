@@ -3843,3 +3843,9 @@ tUnknown2913B0Mode modes[6] = {
 
 cPS2IntC gPS2IntC = { 0 };
 #endif
+
+#ifdef SKIP_ASM
+// The unit's small variables.
+int D_002C5A78 = 0;
+int D_002C5A7C = 0;
+#endif

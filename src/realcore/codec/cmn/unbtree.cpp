@@ -84,3 +84,12 @@ extern "C" int func_0023F100(const unsigned char* src, unsigned char* dest)
     return size;
 }
 #endif
+
+#ifdef SKIP_ASM
+// The unit's small variables.
+signed char* D_002C5BF4;
+unsigned char* D_002C5BF8;
+unsigned char* D_002C5BFC;
+const unsigned char* D_002C5C00;
+unsigned char* D_002C5C04;
+#endif

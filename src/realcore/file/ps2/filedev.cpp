@@ -236,3 +236,9 @@ extern "C" int FILEDEV_getsize(int handle)
     return size;
 }
 #endif
+
+#ifdef SKIP_ASM
+// The unit's small variables.
+const char* D_002C59BC = "cd:";
+const char* D_002C59C8 = "host0:";
+#endif

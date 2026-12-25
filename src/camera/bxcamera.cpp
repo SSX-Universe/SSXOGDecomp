@@ -1507,3 +1507,12 @@ tCamModeName kCameraModeNames[8] = {
     { 6, "chase over" }, { 8, "replay start" }, { 13, "" },
 };
 #endif
+
+#ifdef SKIP_ASM
+// The unit's small variables.
+char* D_002C46B0 = reinterpret_cast<char*>(&D_0027ECC0);
+int D_002C46B4 = 0;
+int D_002C46B8 = 0;
+float D_002C46BC = 0;
+float D_002C46C0 = 0;
+#endif

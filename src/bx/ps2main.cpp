@@ -355,3 +355,15 @@ void debug_printf(const char* format, ...)
     func_0025E828(format, args);
 }
 #endif
+
+#ifdef SKIP_ASM
+// The unit's small variables.
+extern "C" int returnZero(void);
+const char* D_002C4E5C = 0;
+int D_002C4E64 = 0;
+void (*D_002C5ACC)(const char* format, ...) = reinterpret_cast<void (*)(const char*, ...)>(returnZero);
+unsigned int* D_002C5BAC;
+unsigned int* D_002C5BB0;
+unsigned int* D_002C5BB4;
+unsigned int* D_002C5BB8;
+#endif

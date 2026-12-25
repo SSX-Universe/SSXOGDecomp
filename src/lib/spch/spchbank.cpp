@@ -218,3 +218,10 @@ int SPCH_AddBank(void* header)
     return result;
 }
 #endif
+
+#ifdef SKIP_ASM
+// The unit's small variables.
+VOXBANKHDR** D_002C5B30 = 0;
+int D_002C5B34 = 0;
+int D_002C5B3C = 0;
+#endif

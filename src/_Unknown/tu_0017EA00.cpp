@@ -872,7 +872,7 @@ void func_00180C28(cUnknown295E90* graphics, int layer)
 
 INCLUDE_ASM("_Unknown/tu_0017EA00", func_00180C38__14cUnknown295E90);
 #ifdef SKIP_ASM
-// 30.4%: checked against the assembly; the same calls; the view is reloaded differently between them
+// 30.5%: checked against the assembly; the same calls; the view is reloaded differently between them
 void cUnknown295E90::func_00180C38()
 {
     View--;

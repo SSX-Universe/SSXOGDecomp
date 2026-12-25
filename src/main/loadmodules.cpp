@@ -17,7 +17,7 @@ struct tLoadApplication {
 
 const unsigned short* func_00234E80(cUnknownTextTable* table, int id); // the text of a string id
 float fCos(float x); // the cosine
-SHAPE* func_0023BFF0(void* file, const char* name); // finds a shape in a shape file
+extern "C" SHAPE* func_0023BFF0(void* file, const char* name); // finds a shape in a shape file
 extern char D_002C58A0[]; // "blay"
 #ifdef SKIP_ASM
 static inline float clampColour(float value, float max)
@@ -508,4 +508,10 @@ int D_002BDB38[70] = {
     516, 545, 546, 547, 548, 549, 550, 551, 552, 553, 554, 555, 556, 557, 558, 559, 492, 493, 494, 495, 496, 497,
     498, 537, 499, 500,
 };
+#endif
+
+#ifdef SKIP_ASM
+// The unit's small variables.
+int D_002C58B0 = 0;
+cLoadModule* volatile D_002C58B4 = 0;
 #endif
