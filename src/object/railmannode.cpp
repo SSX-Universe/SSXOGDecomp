@@ -342,7 +342,7 @@ void cRollerNode::startRolling(cBoarder* rider)
             wakeUp();
         }
         if (rider) {
-            gpBXAudio->func_001FEDD0(rider, Instance);
+            gpBXAudio->CollisionSound(rider, Instance);
         }
     }
 }

@@ -153,7 +153,7 @@ int cUnknown164BD0::func_00164DA8(cUnknown164Target* target)
         switch (target->Unknown36) {
         case 0:
             if (target->Unknown38 >= 0 && target->Unknown3A >= 0) {
-                Unknown14 = gpBXAudio->func_00202518(reinterpret_cast<tAudioEmitter*>(target));
+                Unknown14 = gpBXAudio->PlayEmitterSound(reinterpret_cast<tAudioEmitter*>(target));
                 return Unknown14 != -1;
             }
             break;

@@ -266,7 +266,7 @@ void cLessonCues::func_0012F528(int cue)
         if (static_cast<unsigned int>(cue) < 12) {
             tLessonCueList& list = kLessonCueLists[cue];
             tLessonCue& entry = list.Cues[BXrand() % list.Count];
-            gpBXAudio->func_001F2850(entry.Speech);
+            gpBXAudio->SayLessonLine(entry.Speech);
             Script.func_0012F698();
             for (int i = 0; i < 4; i++) {
                 if (entry.Scripts[i]) {

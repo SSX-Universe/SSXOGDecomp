@@ -1086,7 +1086,7 @@ INCLUDE_ASM("ui/overlayman", func_001A9490__14cScreenOverlay);
 #ifdef SKIP_ASM
 void cScreenOverlay::func_001A9490()
 {
-    gpBXAudio->func_001FBC78();
+    gpBXAudio->PlayMenuSelect();
 }
 #endif
 
@@ -1094,7 +1094,7 @@ INCLUDE_ASM("ui/overlayman", func_001A9498__14cScreenOverlay);
 #ifdef SKIP_ASM
 void cScreenOverlay::func_001A9498()
 {
-    gpBXAudio->func_001FBEA0();
+    gpBXAudio->PlayMenuMove();
 }
 #endif
 
@@ -1102,7 +1102,7 @@ INCLUDE_ASM("ui/overlayman", func_001A94A0__14cScreenOverlay);
 #ifdef SKIP_ASM
 void cScreenOverlay::func_001A94A0()
 {
-    gpBXAudio->func_001FC0A0();
+    gpBXAudio->PlayMenuBack();
 }
 #endif
 
@@ -1110,7 +1110,7 @@ INCLUDE_ASM("ui/overlayman", playConfirmSound__14cScreenOverlay);
 #ifdef SKIP_ASM
 void cScreenOverlay::playConfirmSound()
 {
-    gpBXAudio->func_001FBC78();
+    gpBXAudio->PlayMenuSelect();
 }
 #endif
 
@@ -2073,7 +2073,7 @@ void cPauseMenuOverlay::func_001AC988(int index)
     stack->Items[Depth] = &Menus[index];
     if (Depth == 0) {
         gpBXAudio->PauseAudio();
-        gpBXAudio->func_001FD3C8();
+        gpBXAudio->PlayPauseSound();
     }
     tPauseMenu* menu = stack->Items[Depth];
     menu->Selected = 0;
@@ -2411,52 +2411,52 @@ void cPauseMenuOverlay::func_001ADA48()
         switch (item->Type) {
         case 10: {
             if (held & 0x80004) {
-                gpBXAudio->func_001FAD60();
+                gpBXAudio->IncMasterVolume();
             } else {
-                gpBXAudio->func_001FAE00();
+                gpBXAudio->DecMasterVolume();
             }
             int value = static_cast<int>(gpBXAudio->Unknown8B6D8 * 50.0f);
             if (item->Value != value) {
-                gpBXAudio->func_001FB4F0(2);
+                gpBXAudio->PlayVolumeTick(2);
             }
             item->Value = value;
             return;
         }
         case 11: {
             if (held & 0x80004) {
-                gpBXAudio->func_001FAD80();
+                gpBXAudio->IncMusicVolume();
             } else {
-                gpBXAudio->func_001FAE20();
+                gpBXAudio->DecMusicVolume();
             }
             int value = static_cast<int>(gpBXAudio->Unknown8B6DC * 50.0f);
             if (item->Value != value) {
-                gpBXAudio->func_001FB4F0(5);
+                gpBXAudio->PlayVolumeTick(5);
             }
             item->Value = value;
             return;
         }
         case 12: {
             if (held & 0x80004) {
-                gpBXAudio->func_001FADC0();
+                gpBXAudio->IncSpeechVolume();
             } else {
-                gpBXAudio->func_001FAE60();
+                gpBXAudio->DecSpeechVolume();
             }
             int value = static_cast<int>(gpBXAudio->Unknown8B6E0 * 50.0f);
             if (item->Value != value) {
-                gpBXAudio->func_001FB4F0(3);
+                gpBXAudio->PlayVolumeTick(3);
             }
             item->Value = value;
             return;
         }
         case 15: {
             if (held & 0x80004) {
-                gpBXAudio->func_001FADE0();
+                gpBXAudio->IncSpeechAmount();
             } else {
-                gpBXAudio->func_001FAE80();
+                gpBXAudio->DecSpeechAmount();
             }
             int value = static_cast<int>(gpBXAudio->Unknown8B6E4 * 50.0f);
             if (item->Value != value) {
-                gpBXAudio->func_001FB4F0(4);
+                gpBXAudio->PlayVolumeTick(4);
             }
             item->Value = value;
             return;
@@ -2467,7 +2467,7 @@ void cPauseMenuOverlay::func_001ADA48()
             } else {
                 gpBXAudio->func_00207218();
             }
-            gpBXAudio->func_001FCDA0();
+            gpBXAudio->StartMusic();
             return;
         case 6:
             D_002852F8.getGame()->func_00187E10(item->Value / 50.0f);
@@ -2869,7 +2869,7 @@ void cRaceResultsOverlay::onShow(int arg)
     }
     FIELD(int, 0x1C8) = NumPrompts;
     SaveState = 0;
-    gpBXAudio->func_001F2190();
+    gpBXAudio->SayResultsScreen();
 }
 #endif
 

@@ -337,7 +337,7 @@ INCLUDE_ASM("util/debugmenu", onGainFocus__10cDebugMenuP8cMenuSys);
 void cDebugMenu::onGainFocus(cMenuSys* menuSys)
 {
     gpBXAudio->PauseAudio();
-    gpBXAudio->func_001FD3C8();
+    gpBXAudio->PlayPauseSound();
     cMenu::onGainFocus(menuSys);
 }
 #endif
@@ -416,19 +416,19 @@ void cSoundVolumeMenu::onChange(cMenuItem* item)
 {
     switch (item->ID) {
     case kSoundItem_MasterVolume:
-        gpBXAudio->func_001FABC8(bracket(0.0f, MasterVolume * (1.0f / 11.0f), 1.0f));
+        gpBXAudio->SetMasterVolume(bracket(0.0f, MasterVolume * (1.0f / 11.0f), 1.0f));
         break;
     case kSoundItem_MusicVolume:
-        gpBXAudio->func_001FAC48(bracket(0.0f, MusicVolume * (1.0f / 11.0f), 1.0f));
+        gpBXAudio->SetMusicVolume(bracket(0.0f, MusicVolume * (1.0f / 11.0f), 1.0f));
         break;
     case kSoundItem_SFXVolume:
         gpBXAudio->SetSpeechAmount(bracket(0.0f, SFXVolume * (1.0f / 11.0f), 1.0f));
         break;
     case kSoundItem_PAVolume:
-        gpBXAudio->func_001FACA0(bracket(0.0f, PAVolume * (1.0f / 11.0f), 1.0f));
+        gpBXAudio->SetSpeechVolume(bracket(0.0f, PAVolume * (1.0f / 11.0f), 1.0f));
         break;
     case kSoundItem_Preset:
-        gpBXAudio->func_00204108(Preset);
+        gpBXAudio->SetPreset(Preset);
         MasterVolume = static_cast<int>(gpBXAudio->Unknown8B6D8);
         MusicVolume = static_cast<int>(gpBXAudio->Unknown8B6DC);
         SFXVolume = static_cast<int>(gpBXAudio->Unknown8B6E4);
@@ -436,7 +436,7 @@ void cSoundVolumeMenu::onChange(cMenuItem* item)
         break;
     case kSoundItem_Song:
         gpBXAudio->MUSIC_SelectSong(Song);
-        gpBXAudio->func_001FCDA0();
+        gpBXAudio->StartMusic();
         break;
     }
 }

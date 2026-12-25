@@ -791,11 +791,11 @@ INCLUDE_ASM("_Unknown/tu_0016C090", func_0016DEA0__11cFE3DScreeni);
 void cFE3DScreen::func_0016DEA0(int frames)
 {
     if (UnknownB24 >= frames) {
-        gpBXAudio->func_001F87F8();
+        gpBXAudio->FrontEndPurge();
         func_00170BB8();
         func_00170F50(D_002B0468);
         func_00170C30();
-        gpBXAudio->func_001F86C8();
+        gpBXAudio->FrontEndLoad();
         UnknownB24 = 0;
     }
 }
@@ -1624,7 +1624,7 @@ void cFE3DScreen::func_0016FE18(int id, int list)
     func_0016EEC0(func_0016F348(list), list);
     if (UnknownB1C && UnknownB38 != 3) {
         UnknownB1C = 0;
-        gpBXAudio->func_001EF8F0(func_0016F160(), 0);
+        gpBXAudio->SayFrontEndLine(func_0016F160(), 0);
     }
 }
 #endif
@@ -1808,11 +1808,11 @@ void cFE3DScreen::func_00170480(int index)
     reinterpret_cast<cSpeechSys*>(gpBXAudio)->func_00209730(0);
     if (index == -1) {
         int value = func_0016F2D8(func_0016F348(UnknownB3C->Unknown46C), 0) + 1;
-        gpBXAudio->func_001EF8F0(func_0016F160(), value);
+        gpBXAudio->SayFrontEndLine(func_0016F160(), value);
     } else {
         int list = func_0016F160();
         int value = func_0016F2D8(func_0016F348(index), index);
-        gpBXAudio->func_001EF8F0(list, value + 1);
+        gpBXAudio->SayFrontEndLine(list, value + 1);
     }
 }
 #endif
@@ -1851,7 +1851,7 @@ void cFE3DScreen::func_00170590(int buttons, int player, int skip)
                 return;
             }
             if (!steps) {
-                gpBXAudio->func_001FAF48();
+                gpBXAudio->PlayCharacterMove();
             }
             current = next;
             func_0016F018(func_0016F348(player), player);

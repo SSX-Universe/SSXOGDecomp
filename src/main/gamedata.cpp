@@ -451,9 +451,9 @@ INCLUDE_ASM("main/gamedata", applyOptions__9cGameData);
 #ifdef SKIP_ASM
 void cGameData::applyOptions()
 {
-    gpBXAudio->func_001FABC8(Unknown0714);
-    gpBXAudio->func_001FAC48(Unknown0718);
-    gpBXAudio->func_001FACA0(Unknown071C);
+    gpBXAudio->SetMasterVolume(Unknown0714);
+    gpBXAudio->SetMusicVolume(Unknown0718);
+    gpBXAudio->SetSpeechVolume(Unknown071C);
     gpBXAudio->SetSpeechAmount(Unknown0724);
     HasUnsavedChanges = 0;
     initStatPoints();

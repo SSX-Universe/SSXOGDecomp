@@ -439,7 +439,7 @@ int cFE3DCharFlipbookScreen::func_001709F8(int arg)
         buttons &= 0xFFE1FFF0;
     }
     if ((buttons & 0x120) && !UnknownBB0) {
-        gpBXAudio->func_001FAEA0();
+        gpBXAudio->PlayFrontEndSelect();
         UnknownB3C->func_00168030();
         return 3;
     }
@@ -590,7 +590,7 @@ int cFE3DCharFlipbookScreen::func_001709F8(int arg)
     }
     UnknownBAC = UnknownBA4 / 5 * 5 - UnknownBA8 * 5;
     if (moved) {
-        gpBXAudio->func_001FAEA0();
+        gpBXAudio->PlayFrontEndSelect();
         func_0017EF40();
         func_0017F0F0();
         for (int i = 0; i < 11; i++) {

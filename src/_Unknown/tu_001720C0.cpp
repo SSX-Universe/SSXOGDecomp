@@ -199,7 +199,7 @@ int cFE3DModeScreen::func_0016DC60()
     cFE3DScreen::func_0016DC60();
     int input = func_001703D0(-1);
     if (input & 0x880) {
-        gpBXAudio->func_001FAEA0();
+        gpBXAudio->PlayFrontEndSelect();
         for (unsigned int i = 0; i < 2; i++) {
             if (func_0016F348(0) == D_00281118[i].Id) {
                 func_00170480(UnknownB50->Unknown46C);
@@ -232,10 +232,10 @@ int cFE3DModeScreen::func_0016DC60()
         }
         return 0;
     } else if (input & 0x120) {
-        gpBXAudio->func_001FAEA0();
+        gpBXAudio->PlayFrontEndSelect();
         return 3;
     } else if (input & 0x10) {
-        gpBXAudio->func_001FAEA0();
+        gpBXAudio->PlayFrontEndSelect();
         func_001707A8(7, -1);
         UnknownB50->Unknown4F4 = 1;
         return 4;
@@ -437,7 +437,7 @@ int cFE3DOptionScreen::func_0016DC60()
         }
     }
     if (buttons & 0x880) {
-        gpBXAudio->func_001FAEA0();
+        gpBXAudio->PlayFrontEndSelect();
         UnknownB58 = 1;
         switch (func_0016F348(UnknownB50->Unknown46C)) {
         case 0x100:
@@ -469,7 +469,7 @@ int cFE3DOptionScreen::func_0016DC60()
         return 0;
     }
     if (buttons & 0x120) {
-        gpBXAudio->func_001FAEA0();
+        gpBXAudio->PlayFrontEndSelect();
         if (gGameData.takeSoundOptions() && !UnknownB5C) {
             gGameData.applyOptions();
         }
@@ -1076,14 +1076,14 @@ int cFE3DPopup::func_001746E0(int buttons)
     }
     if (Unknown4) {
         if (buttons & 0x120) {
-            gpBXAudio->func_001FAEA0();
+            gpBXAudio->PlayFrontEndSelect();
             if (UnknownC) {
                 UnknownC->func_00177720();
             }
             return 3;
         }
         if (buttons & 0x880) {
-            gpBXAudio->func_001FAEA0();
+            gpBXAudio->PlayFrontEndSelect();
             return 4;
         }
         return 0;
@@ -1097,7 +1097,7 @@ int cFE3DPopup::func_001746E0(int buttons)
             }
             item->func_00173140(buttons);
             if (buttons & 0x9A0) {
-                gpBXAudio->func_001FAEA0();
+                gpBXAudio->PlayFrontEndSelect();
                 if ((buttons & 0x120) && UnknownC) {
                     UnknownC->func_00177720();
                 }
@@ -1107,7 +1107,7 @@ int cFE3DPopup::func_001746E0(int buttons)
         return 0;
     }
     if (buttons & 0x9A0) {
-        gpBXAudio->func_001FAEA0();
+        gpBXAudio->PlayFrontEndSelect();
         return 3;
     }
     return 0;
@@ -1278,22 +1278,22 @@ static inline float& levelsVolume(void* audio)
 int cFE3DAudioPopup::func_001746E0(int buttons)
 {
     int item = Unknown1C;
-    float volume = gpBXAudio->func_001FB050(item);
+    float volume = gpBXAudio->GetCurrSetVolume(item);
     int result = cFE3DPopup::func_001746E0(buttons);
     if (buttons & 0x18000C) {
         if (Unknown1C == item) {
-            if (Unknown1C == 0 || volume != gpBXAudio->func_001FB050(Unknown1C + 1)) {
-                gpBXAudio->func_001FB0E8(Unknown1C + 1);
+            if (Unknown1C == 0 || volume != gpBXAudio->GetCurrSetVolume(Unknown1C + 1)) {
+                gpBXAudio->PlayVolumeSample(Unknown1C + 1);
             }
         }
         if (Unknown1C == 0) {
-            gpBXAudio->func_00204108(*reinterpret_cast<int*>(reinterpret_cast<char*>(gpBXAudio) + 0x8B6D4));
+            gpBXAudio->SetPreset(*reinterpret_cast<int*>(reinterpret_cast<char*>(gpBXAudio) + 0x8B6D4));
         } else if (Unknown1C == 1) {
-            gpBXAudio->func_001FABC8(levelsVolume(gpBXAudio));
+            gpBXAudio->SetMasterVolume(levelsVolume(gpBXAudio));
         }
     }
     if (result) {
-        gpBXAudio->func_001FABC8(levelsVolume(gpBXAudio));
+        gpBXAudio->SetMasterVolume(levelsVolume(gpBXAudio));
     }
     return result;
 }
@@ -1756,7 +1756,7 @@ INCLUDE_ASM("_Unknown/tu_001720C0", func_001746E0__17cFE3DCreditsPopupi);
 int cFE3DCreditsPopup::func_001746E0(int buttons)
 {
     if (buttons & 0x120) {
-        gpBXAudio->func_001FAEA0();
+        gpBXAudio->PlayFrontEndSelect();
         return 3;
     }
     if (buttons & 0x880) {

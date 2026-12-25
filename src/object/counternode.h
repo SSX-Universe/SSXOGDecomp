@@ -103,7 +103,7 @@ struct tInstanceRecord {
         /* 0xF0 */ tMaterialBlockRecord* m_MaterialBlock;
     };
     /* 0xF4 */ short UnknownF4; // the index of its collision trees (cCourseData::func_002236E8)
-    /* 0xF6 */ short UnknownF6; // the instance's collision sound, or negative: a patch of bank 2, plus 1000 or 2000 (cBXAudio::func_001FEDD0)
+    /* 0xF6 */ short UnknownF6; // the instance's collision sound, or negative: a patch of bank 2, plus 1000 or 2000 (cBXAudio::CollisionSound)
     /* 0xF8 */ char UnknownF8[8];
     /* 0x100 */ cControllerNode* m_pActiveNode; // the node driving the instance
 

@@ -879,7 +879,7 @@ void cPreRaceHandler::OnUpdate(cAI& ai)
         break;
     case 4:
         ASSERT(!ai.IsLoading);
-        gpBXAudio->func_001F8B30(5);
+        gpBXAudio->SetAudioUpdateState(5);
         if (pressed) {
             gpBXAudio->STREAM_Purge(2);
             gpBXAudio->func_00209730(0);
@@ -1102,7 +1102,7 @@ void cCountdownHandler::OnUpdate(cAI& ai)
         cReplay* replay = gameReplay();
         if (!replay || !replay->isPlayback()) {
             if (EA::Math::floatToInt(ai.EventTimer) % 60 == 0) {
-                gpBXAudio->func_001FEB30();
+                gpBXAudio->CountdownBeep();
             }
         }
     }
@@ -1195,7 +1195,7 @@ void cAI::func_00102778()
     for (int i = 0; i < NumberOfPlayersAllocated; i++) {
         cPlayer* player = Players[i];
         if (func_00181688(player->Input, 0x20)) {
-            gpBXAudio->func_001FC4C0();
+            gpBXAudio->PlayReplayCameraChange();
             player->getViewCamera()->func_0015F100();
         } else if (IsEyesViewHeld[i] && func_00181638(player->Input, 0x21)) {
             player->getViewCamera()->func_0015F170(1);

@@ -38,8 +38,8 @@ public:
     void func_00204068();
     void func_002042A0(const char* path);
     void func_002042E8(void* shapes);
-    void func_002043B0(const char* path);
-    void func_002043F8(void* shapes);
+    void GetSpeechVolumePtr(const char* path);
+    void GetSpeechVolume(void* shapes);
     int func_002044C0(const char* name);
     int func_00204588(int index);
     int func_00204598(const char* name);

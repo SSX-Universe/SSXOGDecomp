@@ -1135,40 +1135,40 @@ extern "C" void advanceClipState(cUnknown149138* state, float weight)
         if (i == 0) {
             func_00145CC8(&state->Flags, state->Unknown224[0], state->Unknown1E8[0], next);
             if (state->Flags.Set[0].Bit3) {
-                gpBXAudio->func_001FCEC0(reinterpret_cast<cBoarder*>(state->Unknown220), state->Unknown224[0]->Unknown08->Sounds[0]);
+                gpBXAudio->PlayRiderPatch(reinterpret_cast<cBoarder*>(state->Unknown220), state->Unknown224[0]->Unknown08->Sounds[0]);
             }
             if (state->Flags.Set[0].Bit4) {
-                gpBXAudio->func_001FCEC0(reinterpret_cast<cBoarder*>(state->Unknown220), state->Unknown224[0]->Unknown08->Sounds[1]);
+                gpBXAudio->PlayRiderPatch(reinterpret_cast<cBoarder*>(state->Unknown220), state->Unknown224[0]->Unknown08->Sounds[1]);
             }
             if (state->Flags.Set[0].Bit5) {
-                gpBXAudio->func_001FCEC0(reinterpret_cast<cBoarder*>(state->Unknown220), state->Unknown224[0]->Unknown08->Sounds[2]);
+                gpBXAudio->PlayRiderPatch(reinterpret_cast<cBoarder*>(state->Unknown220), state->Unknown224[0]->Unknown08->Sounds[2]);
             }
             if (state->Flags.Set[0].Bit6) {
-                gpBXAudio->func_001FCEC0(reinterpret_cast<cBoarder*>(state->Unknown220), state->Unknown224[0]->Unknown08->Sounds[3]);
+                gpBXAudio->PlayRiderPatch(reinterpret_cast<cBoarder*>(state->Unknown220), state->Unknown224[0]->Unknown08->Sounds[3]);
             }
             if (state->Flags.Set[0].Bit7) {
-                gpBXAudio->func_001FCEC0(reinterpret_cast<cBoarder*>(state->Unknown220), state->Unknown224[0]->Unknown08->Sounds[4]);
+                gpBXAudio->PlayRiderPatch(reinterpret_cast<cBoarder*>(state->Unknown220), state->Unknown224[0]->Unknown08->Sounds[4]);
             }
             if (state->Flags.Set[0].Bit8) {
-                gpBXAudio->func_001FCEC0(reinterpret_cast<cBoarder*>(state->Unknown220), state->Unknown224[0]->Unknown08->Sounds[5]);
+                gpBXAudio->PlayRiderPatch(reinterpret_cast<cBoarder*>(state->Unknown220), state->Unknown224[0]->Unknown08->Sounds[5]);
             }
             if (state->Flags.Set[0].Bit9) {
-                gpBXAudio->func_001FCEC0(reinterpret_cast<cBoarder*>(state->Unknown220), state->Unknown224[0]->Unknown08->Sounds[6]);
+                gpBXAudio->PlayRiderPatch(reinterpret_cast<cBoarder*>(state->Unknown220), state->Unknown224[0]->Unknown08->Sounds[6]);
             }
             if (state->Flags.Set[0].Bit10) {
-                gpBXAudio->func_001FCEC0(reinterpret_cast<cBoarder*>(state->Unknown220), state->Unknown224[0]->Unknown08->Sounds[7]);
+                gpBXAudio->PlayRiderPatch(reinterpret_cast<cBoarder*>(state->Unknown220), state->Unknown224[0]->Unknown08->Sounds[7]);
             }
             if (state->Flags.Set[0].Bit11) {
-                gpBXAudio->func_001FCEC0(reinterpret_cast<cBoarder*>(state->Unknown220), state->Unknown224[0]->Unknown08->Sounds[8]);
+                gpBXAudio->PlayRiderPatch(reinterpret_cast<cBoarder*>(state->Unknown220), state->Unknown224[0]->Unknown08->Sounds[8]);
             }
             if (state->Flags.Set[0].Bit12) {
-                gpBXAudio->func_001FCEC0(reinterpret_cast<cBoarder*>(state->Unknown220), state->Unknown224[0]->Unknown08->Sounds[9]);
+                gpBXAudio->PlayRiderPatch(reinterpret_cast<cBoarder*>(state->Unknown220), state->Unknown224[0]->Unknown08->Sounds[9]);
             }
             if (state->Flags.Set[0].Bit13) {
-                gpBXAudio->func_001FCEC0(reinterpret_cast<cBoarder*>(state->Unknown220), state->Unknown224[i]->Unknown08->Sounds[10]);
+                gpBXAudio->PlayRiderPatch(reinterpret_cast<cBoarder*>(state->Unknown220), state->Unknown224[i]->Unknown08->Sounds[10]);
             }
             if (state->Flags.Set[0].Bit14) {
-                gpBXAudio->func_001FCEC0(reinterpret_cast<cBoarder*>(state->Unknown220), state->Unknown224[i]->Unknown08->Sounds[11]);
+                gpBXAudio->PlayRiderPatch(reinterpret_cast<cBoarder*>(state->Unknown220), state->Unknown224[i]->Unknown08->Sounds[11]);
             }
         }
         float old = state->Unknown1E8[i];

@@ -899,7 +899,7 @@ void cRiderMetrix::addTrick(const tTrickName* trick, bool bonus)
         if (bonus) {
             gpBXAudio->func_001F1708();
         } else {
-            gpBXAudio->func_001F0B28(reinterpret_cast<tSpeechTrick*>(const_cast<tTrickName*>(trick)), getCurTrickPointsWithMult());
+            gpBXAudio->SayTrick(reinterpret_cast<tSpeechTrick*>(const_cast<tTrickName*>(trick)), getCurTrickPointsWithMult());
         }
     }
     if (bonus) {
@@ -1265,7 +1265,7 @@ void func_00138540(cRiderMetrix* scoring, const tTrickName* trick)
     if (!((ticked[high] >> found) & 1) && !(((done + 1)[high] >> found) & 1)) {
         ticked[high] |= 1 << found;
         done2[high] |= 1 << found;
-        gpBXAudio->func_00201088();
+        gpBXAudio->PlayTrickGoalSound();
     }
 }
 #endif

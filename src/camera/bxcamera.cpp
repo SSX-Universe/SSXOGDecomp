@@ -878,10 +878,10 @@ void cBxCamera::func_0015DB48()
             }
             break;
         case 17:
-            gpBXAudio->func_001FC950();
+            gpBXAudio->EndPreraceAmbience();
             break;
         case 18:
-            gpBXAudio->func_001FC948();
+            gpBXAudio->StartPreraceAmbience();
             break;
         case 22:
             HasUnusedValue = 1;

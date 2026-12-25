@@ -860,7 +860,7 @@ void cGame::func_00189640()
     }
     AI->restart();
     restartWorld(AIWorld);
-    gpBXAudio->func_001FA9F0();
+    gpBXAudio->RestartEvent();
     D_002852F8.func_001839D0(1);
 }
 #endif
@@ -884,7 +884,7 @@ void cGame::func_00189730()
     }
     AI->func_00100BB8();
     restartWorld(AIWorld);
-    gpBXAudio->func_001FA9F0();
+    gpBXAudio->RestartEvent();
     D_002852F8.func_001839D0(1);
 }
 #endif
@@ -919,7 +919,7 @@ void cGame::func_00189900()
 {
     DebugMenu = new ("DebugMenu", 0x80000000) cDebugMenu;
     func_00189820();
-    gpBXAudio->func_001FA0C8();
+    gpBXAudio->InGameInit();
     D_002852F8.func_00184088();
     D_00295E90.func_00168740();
     setClearColour(&D_002913B0, ClearColour);
@@ -944,7 +944,7 @@ void cGame::func_00189900()
     while (!D_002913B0.isRenderThreadIdle()) {
     }
     func_001CB670(&D_002913B0);
-    gpBXAudio->func_001FA8A8();
+    gpBXAudio->InGamePurge();
     D_002852F8.func_001839D0(0);
     delete DebugMenu;
     DebugMenu = 0;

@@ -448,7 +448,7 @@ void cHUDOverlay::updateOverlay()
                     if (time == 10) {
                         gpBXAudio->func_001F20A8();
                     }
-                    gpBXAudio->func_001FEB30();
+                    gpBXAudio->CountdownBeep();
                     break;
                 }
             }

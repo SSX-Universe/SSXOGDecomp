@@ -349,7 +349,7 @@ extern "C" int func_00171300(int* code)
                 if (D_002B0660[i].Buttons[++D_002C7F88[i]] == 8) {
                     *code = D_002B0660[i].Code;
                     func_001712C8();
-                    gpBXAudio->func_001FAEA0();
+                    gpBXAudio->PlayFrontEndSelect();
                     return 1;
                 }
             } else {
@@ -579,7 +579,7 @@ int cFE3DCharSelScreen::func_0016DC60()
                 continue;
             }
             if (gGameData.isRiderOpen(D_00280FA0[i].Rider)) {
-                gpBXAudio->func_001FAEA0();
+                gpBXAudio->PlayFrontEndSelect();
                 UnknownB30 = 1;
                 func_00170480(UnknownB3C->Unknown46C);
                 UnknownB34 = 1;
@@ -600,14 +600,14 @@ int cFE3DCharSelScreen::func_0016DC60()
             }
         }
     } else if (buttons & 0x120) {
-        gpBXAudio->func_001FAEA0();
+        gpBXAudio->PlayFrontEndSelect();
         int player = UnknownB3C->Unknown46C;
         ASSERT(player < 2);
         reinterpret_cast<int*>(UnknownB3C->Unknown474)[player] = 0;
         UnknownB3C->func_00168030();
         return 3;
     } else if (buttons & 0x10) {
-        gpBXAudio->func_001FAEA0();
+        gpBXAudio->PlayFrontEndSelect();
         UnknownB3C->func_00168030();
         func_001707A8(7, -1);
         UnknownB3C->Unknown4F4 = 1;

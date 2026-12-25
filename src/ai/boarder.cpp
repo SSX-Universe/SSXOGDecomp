@@ -1220,7 +1220,7 @@ void cBoarder::resetToPath(float time)
         return;
     }
     if (Driver == 1) {
-        gpBXAudio->func_00200CA0();
+        gpBXAudio->PlayReset();
     }
     reinterpret_cast<tRiderResetWait*>(reinterpret_cast<char*>(Handler) + 0x850)->Unknown10 = -1.0f;
     reinterpret_cast<tRiderResetWait*>(reinterpret_cast<char*>(Handler) + 0x850)->Unknown0C = time;
@@ -2390,7 +2390,7 @@ void cBoarder::setupBoostWarp(bool first, bool second)
         if (BoostWarp == 0.0f) {
             cReplay* replay = getRiderReplay();
             if (!replay || !replay->isPlayback()) {
-                gpBXAudio->func_00201448(this, second);
+                gpBXAudio->TurboOn(this, second);
             }
             if (second) {
                 limit = BoostPowerBar > 0.66599226f ? 0.7499248f : (BoostPowerBar > 0.33362994f ? 0.55031186f : 0.6500709f);
@@ -2420,10 +2420,10 @@ void cBoarder::setupBoostWarp(bool first, bool second)
         cReplay* replay = getRiderReplay();
         if (!replay || !replay->isPlayback()) {
             if (first && second) {
-                gpBXAudio->func_00201948(this);
+                gpBXAudio->TurboDeny(this);
             }
             if (BoostWarp > 0.0f) {
-                gpBXAudio->func_00201890(this);
+                gpBXAudio->TurboOff(this);
             }
         }
         BoostWarp = 0.0f;
@@ -2780,7 +2780,7 @@ void cBoarder::flagEventTrickMultiplier(float value)
         }
     }
     if (Driver == kDriver_Player) {
-        gpBXAudio->func_00201DC0(value);
+        gpBXAudio->PlayMultiplierSound(value);
     }
 }
 #endif
@@ -2819,7 +2819,7 @@ void cBoarder::func_0010AE08(float value)
         getScoring()->addTimeBonus(value);
         reinterpret_cast<tBoarderAI*>(D_002852F8.getGame()->AI)->Unknown14 += value;
     }
-    gpBXAudio->func_00201FE0(value);
+    gpBXAudio->PlayTimeBonusSound(value);
 }
 #endif
 

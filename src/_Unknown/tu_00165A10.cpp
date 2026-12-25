@@ -308,7 +308,7 @@ cUnknown165B58::~cUnknown165B58()
         Unknown48C = 0;
     }
     reinterpret_cast<tFE3DModule*>(this)->func_00167EF8();
-    gpBXAudio->func_001F87F8();
+    gpBXAudio->FrontEndPurge();
     for (int i = 0; i < 2; i++) {
         delete Unknown364[i];
     }
@@ -341,7 +341,7 @@ int cUnknown165B58::func_00165F18()
         D_002852F8.func_001839D0(0);
         func_00170C30();
     }
-    gpBXAudio->func_001F86C8();
+    gpBXAudio->FrontEndLoad();
     int flags = *reinterpret_cast<int*>(reinterpret_cast<char*>(&gGameData) + 0x1670);
     if (flags & 8) {
         module->func_001684F8(5);
@@ -988,7 +988,7 @@ void tFE3DModule::func_001681B0()
     if (gGameData.isSingleEvent() && !Unknown470 && gPadCache.NumPads >= 2) {
         cPadDevice* pad = gPadCache.GetPad(1);
         if ((pad->Buttons & ~pad->LastButtons) & 0x880) {
-            gpBXAudio->func_001FAEA0();
+            gpBXAudio->PlayFrontEndSelect();
             Unknown470 = 1;
             gGameData.setupSlot(1, 1);
         }

@@ -579,7 +579,7 @@ INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016BFA8__Fv);
 #ifdef SKIP_ASM
 void func_0016BFA8()
 {
-    gpBXAudio->func_001FAEA0();
+    gpBXAudio->PlayFrontEndSelect();
 }
 #endif
 
@@ -587,7 +587,7 @@ INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016BFB0__Fv);
 #ifdef SKIP_ASM
 void func_0016BFB0()
 {
-    gpBXAudio->func_001FAEA0();
+    gpBXAudio->PlayFrontEndSelect();
 }
 #endif
 

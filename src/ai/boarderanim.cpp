@@ -3391,7 +3391,7 @@ int playBoarderClip(int self, int clip, int arg, int priority)
     if (result == 0x1A6) {
         return 0x1A6;
     }
-    gpBXAudio->func_001FCEB8(sound);
+    gpBXAudio->OnAnimStarted(sound);
     player->Unknown08 = result;
     return result;
 }
