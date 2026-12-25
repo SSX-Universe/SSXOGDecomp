@@ -277,6 +277,29 @@ extern "C" void func_001E9D98(short* item, short* target, int level)
 #endif
 
 INCLUDE_ASM("_Unknown/tu_001E9D98", func_001EA128);
+#ifdef SKIP_ASM
+// 0%: hand-written EE parallel code (psubh, pcgth, pand, pmulth) that C++ can't express. This is what it does:
+// func_001E9D98's blend on all eight lanes at once, the targets coming in three registers. The one difference is that
+// pabsh saturates where func_001E9D98's absolute value of -0x8000 wraps.
+extern "C" void func_001EA128(tUnknownAngleRow* x, tUnknownAngleRow* y, tUnknownAngleRow* z, tQuadWord targetX,
+                              tQuadWord targetY, tQuadWord targetZ, int level)
+{
+    short* rowX = x->V;
+    short* rowY = y->V;
+    short* rowZ = z->V;
+    const short* toX = reinterpret_cast<const short*>(&targetX);
+    const short* toY = reinterpret_cast<const short*>(&targetY);
+    const short* toZ = reinterpret_cast<const short*>(&targetZ);
+    for (int i = 0; i < 8; i++) {
+        short item[3] = { rowX[i], rowY[i], rowZ[i] };
+        short target[3] = { toX[i], toY[i], toZ[i] };
+        func_001E9D98(item, target, level & 0xFFFF);
+        rowX[i] = item[0];
+        rowY[i] = item[1];
+        rowZ[i] = item[2];
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001E9D98", func_001EA570);
 #ifdef SKIP_ASM

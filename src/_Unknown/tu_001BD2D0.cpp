@@ -1,5 +1,8 @@
 #include "common.h"
 #ifdef SKIP_ASM
+#include "bxassert.h"
+#include "math/matrix.h"
+#include "math/vector.h"
 #include "render/unknown295e90.h"
 #endif
 
@@ -48,4 +51,19 @@ extern "C" void func_001BD318(cUnknown295E90* graphics)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001BD2D0", func_001BD328);
+INCLUDE_ASM("_Unknown/tu_001BD2D0", func_001BD328__FP14cUnknown295E90PC8t4Vectorfff);
+#ifdef SKIP_ASM
+// 55.8%: written from the assembly; registers and layout differ.// Makes the current matrix the view from a position: turned back by pitch, yaw and roll, then moved there.
+void func_001BD328(cUnknown295E90* graphics, const t4Vector* position, float pitch, float yaw, float roll)
+{
+    t4Matrix* m = reinterpret_cast<t4Matrix*>(graphics->Unknown3D4);
+    graphics->Unknown3D4->identity();
+    m->rotate(t4Vector(1.0f, 0.0f, 0.0f, 0.0f), -pitch);
+    m->rotate(t4Vector(0.0f, 0.0f, 1.0f, 0.0f), -yaw);
+    m->rotate(t4Vector(0.0f, 1.0f, 0.0f, 0.0f), -roll);
+    t4Vector offset = -*position;
+    offset.w() = -offset.w();
+    ASSERT(offset.w() == 1.0f);
+    m->Rows[3] = *reinterpret_cast<t4Matrix*>(graphics->Unknown3D4) * offset;
+}
+#endif

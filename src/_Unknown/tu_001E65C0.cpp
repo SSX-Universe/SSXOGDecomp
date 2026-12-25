@@ -1,8 +1,8 @@
 #include "common.h"
 #ifdef SKIP_ASM
+#include "ai/boarderhandler.h" // tBoarderRenderRecord
 #include "render/unknown295e90.h"
-extern "C" {
-}
+extern float D_00296B90[]; // the trail's alpha along its length, eight steps
 #include "bxassert.h"
 // Four floats: a level, then three that are at most one (descriptive name).
 struct tUnknown1E65C0 {
@@ -58,7 +58,106 @@ void tUnknown1E65C0::func_001E6618()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E65C0", func_001E6620);
+INCLUDE_ASM("_Unknown/tu_001E65C0", func_001E6620__FP20tBoarderRenderRecordP20tBoarderRenderMatrix);
+#ifdef SKIP_ASM
+// 38.7%: written from the assembly; registers and layout differ.// Draws a rider's trail: two ribbons, each from the newest matrix back through the ring, fading along the way. One
+// side of a ribbon has the record's alpha, the other the table's.
+void func_001E6620(tBoarderRenderRecord* record, tBoarderRenderMatrix* newest)
+{
+    const float* colour = record->Unknown1C8.Values; // alpha first
+    float fade[4] = { colour[0], colour[1], colour[2], colour[3] };
+    tBxVertex vertices[16];
+
+    D_00295E90.func_0011ECD8(-1, 1);
+    D_00295E90.func_0011ED28(0, 0, 0.08f);
+    D_00295E90.func_0011ED38(1);
+    D_00295E90.func_0011ED48(3);
+    D_00295E90.func_0011ED08(2, 0);
+
+    // the first ribbon
+    {
+        const float* alpha = &D_00296B90[7 - record->Unknown1C4];
+        fade[0] = *alpha;
+        int index = record->Unknown1C0;
+        vertices[0].R = static_cast<int>(fade[1] * 128.0f);
+        vertices[0].G = static_cast<int>(fade[2] * 128.0f);
+        vertices[0].B = static_cast<int>(fade[3] * 128.0f);
+        vertices[0].A = static_cast<int>(fade[0] * 128.0f);
+        vertices[0].Position = reinterpret_cast<const t4Vector*>(newest)[0];
+        vertices[1].R = static_cast<int>(colour[1] * 128.0f);
+        vertices[1].G = static_cast<int>(colour[2] * 128.0f);
+        vertices[1].B = static_cast<int>(colour[3] * 128.0f);
+        vertices[1].A = static_cast<int>(colour[0] * 128.0f);
+        vertices[1].Position = reinterpret_cast<const t4Vector*>(newest)[1];
+        int count = 2;
+        for (int i = 0; i < record->Unknown1C4; i++) {
+            index--;
+            if (index < 0) {
+                index = 6;
+            }
+            const t4Vector* rows = reinterpret_cast<const t4Vector*>(&record->Matrices[index]);
+            fade[0] = alpha[i];
+            tBxVertex& outer = vertices[count];
+            outer.R = static_cast<int>(fade[1] * 128.0f);
+            outer.G = static_cast<int>(fade[2] * 128.0f);
+            outer.B = static_cast<int>(fade[3] * 128.0f);
+            outer.A = static_cast<int>(fade[0] * 128.0f);
+            outer.Position = rows[0];
+            tBxVertex& inner = vertices[count + 1];
+            inner.R = static_cast<int>(colour[1] * 128.0f);
+            inner.G = static_cast<int>(colour[2] * 128.0f);
+            inner.B = static_cast<int>(colour[3] * 128.0f);
+            inner.A = static_cast<int>(colour[0] * 128.0f);
+            inner.Position = rows[1];
+            count += 2;
+        }
+        D_00295E90.func_0011ED58(count, vertices, 0);
+    }
+    // the second
+    {
+        const float* alpha = &D_00296B90[7 - record->Unknown1C4];
+        fade[0] = *alpha;
+        int index = record->Unknown1C0;
+        vertices[0].R = static_cast<int>(fade[1] * 128.0f);
+        vertices[0].G = static_cast<int>(fade[2] * 128.0f);
+        vertices[0].B = static_cast<int>(fade[3] * 128.0f);
+        vertices[0].A = static_cast<int>(fade[0] * 128.0f);
+        vertices[0].Position = reinterpret_cast<const t4Vector*>(newest)[2];
+        vertices[1].R = static_cast<int>(colour[1] * 128.0f);
+        vertices[1].G = static_cast<int>(colour[2] * 128.0f);
+        vertices[1].B = static_cast<int>(colour[3] * 128.0f);
+        vertices[1].A = static_cast<int>(colour[0] * 128.0f);
+        vertices[1].Position = reinterpret_cast<const t4Vector*>(newest)[3];
+        int count = 2;
+        for (int i = 0; i < record->Unknown1C4; i++) {
+            index--;
+            if (index < 0) {
+                index = 6;
+            }
+            const t4Vector* rows = reinterpret_cast<const t4Vector*>(&record->Matrices[index]) + 2;
+            fade[0] = alpha[i];
+            tBxVertex& outer = vertices[count];
+            outer.R = static_cast<int>(fade[1] * 128.0f);
+            outer.G = static_cast<int>(fade[2] * 128.0f);
+            outer.B = static_cast<int>(fade[3] * 128.0f);
+            outer.A = static_cast<int>(fade[0] * 128.0f);
+            outer.Position = rows[0];
+            tBxVertex& inner = vertices[count + 1];
+            inner.R = static_cast<int>(colour[1] * 128.0f);
+            inner.G = static_cast<int>(colour[2] * 128.0f);
+            inner.B = static_cast<int>(colour[3] * 128.0f);
+            inner.A = static_cast<int>(colour[0] * 128.0f);
+            inner.Position = rows[1];
+            count += 2;
+        }
+        D_00295E90.func_0011ED58(count, vertices, 0);
+    }
+
+    D_00295E90.func_0011ED28(0, 2, 0.08f);
+    D_00295E90.func_0011ED38(0);
+    D_00295E90.func_0011ED08(0, 0);
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001E65C0", func_001E6AF8__FP14cUnknown295E90ii);
 #ifdef SKIP_ASM
