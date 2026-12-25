@@ -4237,7 +4237,7 @@ void cHiScoreRecordOverlay::renderBack()
 
 INCLUDE_ASM("ui/overlayman", renderFront__21cHiScoreRecordOverlay);
 #ifdef SKIP_ASM
-// 91.1%: the two loops over the letters take other registers (checked against the assembly)
+// 97.7%: the two float positions are in each other's registers.
 // Draws the letters to choose from, the two buttons' names, the name typed so far under the table and the title.
 void cHiScoreRecordOverlay::renderFront()
 {
@@ -4256,13 +4256,13 @@ void cHiScoreRecordOverlay::renderFront()
             if (!letter[0]) {
                 break;
             }
-            if (letter[0] == 'e') {
+            if (letter[0] != 'e') {
+                font->textCentredShadowed(letter, x, y, 1.0f);
+            } else {
                 char mark[] = "END";
                 tRect rect;
                 font->textExtent("END", &rect, 1.0f);
                 font->textShadowed(x - static_cast<int>(rect.W) / 2, y - 7.0f, "END");
-            } else {
-                font->textCentredShadowed(letter, x, y, 1.0f);
             }
             x += 35.0f;
         }
@@ -4729,7 +4729,10 @@ void cSaveOverlay::drawQuestion(const unsigned short* title, const unsigned shor
         gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
         font->textShadowed(buttonX + 24.0f, textY, no);
     } else if (yes || no) {
-        const unsigned short* answer = yes ? yes : no;
+        const unsigned short* answer = yes;
+        if (!answer) {
+            answer = no;
+        }
         int answerWidth = font->textExtent(answer, 0, 1.0f);
         float y = top + boxHeight - font->MaxCharHeight * 3.5f;
         float x = middle - (answerWidth + 24.0f) * 0.5f;

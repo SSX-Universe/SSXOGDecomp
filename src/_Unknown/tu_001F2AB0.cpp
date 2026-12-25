@@ -291,7 +291,7 @@ void cBXAudio::SayTrackIntro()
 
 INCLUDE_ASM("_Unknown/tu_001F2AB0", SayPathRemark__8cBXAudioi);
 #ifdef SKIP_ASM
-// 86.7%: retail forms D_002852F8's address for each read of the game, and tests kind 10 and 11 in another block order
+// 91.9%: retail stores the events' bits before it reads the rider's place.
 void cBXAudio::SayPathRemark(int kind)
 {
     if (getReplay() == 0 || getReplay()->AutoReplay == 0) {
@@ -301,10 +301,13 @@ void cBXAudio::SayPathRemark(int kind)
             int events = 0;
             int surfaces = 0;
             tracks |= getTrackSpeechBit(gGameData.getTrack());
-            if (kind == 10) {
-                kinds |= 4;
-            } else if (kind == 11) {
+            switch (kind) {
+            case 11:
                 kinds |= 9;
+                break;
+            case 10:
+                kinds |= 4;
+                break;
             }
             cBoarder* rider = GetFocusRider();
             int character = reinterpret_cast<tSpeechRiderInfo*>(rider->Entry)->Unknown4C;
