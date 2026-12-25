@@ -543,7 +543,7 @@ void cHUDOverlay::updateOverlay()
                 position = 0.0f;
             }
             for (int j = 0; j < D_002852F8.getGame()->AI->NumberOfRidersAllocated; j++) {
-                float distance = D_002852F8.getGame()->func_00189B78(j)->getDistanceLeft() - position;
+                float distance = D_002852F8.getGame()->getRider(j)->getDistanceLeft() - position;
                 rider->RiderDistances[j] -= (rider->RiderDistances[j] - distance) / 36.0f;
             }
             for (int j = 0; j < NumMarkers; j++) {
@@ -827,7 +827,7 @@ void cHUDOverlay::func_001BAAA8(int index, float top, float left, float width, f
                           bar.Unknown10);
         }
         for (int i = 0; i < D_002852F8.getGame()->AI->NumberOfRidersAllocated; i++) {
-            cBoarder* other = D_002852F8.getGame()->func_00189B78(i);
+            cBoarder* other = D_002852F8.getGame()->getRider(i);
             if (other != boarder && 0.0f < lapLength) {
                 float distance = rider->RiderDistances[i] / 20000.0f;
                 if (other->DistanceLeft < 0.0f) {

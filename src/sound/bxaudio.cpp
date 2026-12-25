@@ -311,14 +311,14 @@ cBoarder* cBXAudio::GetFocusRider()
     for (int i = 0; i < D_002852F8.getGame()->AI->getNumRiders(); i++) {
         cGame* game = D_002852F8.getGame();
         if (game->Replay && game->Replay->isPlayback()) {
-            if (game->Replay->isCameraTarget(game->func_00189B78(i))) {
-                return D_002852F8.getGame()->func_00189B78(i);
+            if (game->Replay->isCameraTarget(game->getRider(i))) {
+                return D_002852F8.getGame()->getRider(i);
             }
-        } else if (D_002852F8.getGame()->func_001880F0(i)) {
-            return D_002852F8.getGame()->func_00189B78(i);
+        } else if (D_002852F8.getGame()->isFocusRider(i)) {
+            return D_002852F8.getGame()->getRider(i);
         }
     }
-    return D_002852F8.getGame()->func_00189B78(0);
+    return D_002852F8.getGame()->getRider(0);
 }
 #endif
 
@@ -660,7 +660,7 @@ void cBXAudio::BeginAllRiderSound()
 {
     StopAllRiderSounds();
     for (int i = 0; i < D_002852F8.getGame()->AI->getNumRiders(); i++) {
-        BeginRiderSound(D_002852F8.getGame()->func_00189B78(i));
+        BeginRiderSound(D_002852F8.getGame()->getRider(i));
     }
     BeginWind();
 }

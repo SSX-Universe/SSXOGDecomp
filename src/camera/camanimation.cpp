@@ -48,7 +48,7 @@ void CamAnimation::func_00160260(int rider, bool flag, const t4Vector& position,
     Angle = value;
     Index = 0;
     Rider = rider;
-    cBoarder* boarder = D_002852F8.getGame()->func_00189B78(rider);
+    cBoarder* boarder = D_002852F8.getGame()->getRider(rider);
     int animation = Animations->Ids[Index];
     if (animation) {
         if (boarder->Unknown6CF4) {
@@ -65,7 +65,7 @@ INCLUDE_ASM("camera/camanimation", update__12CamAnimation);
 #ifdef SKIP_ASM
 void CamAnimation::update()
 {
-    cBoarder* boarder = D_002852F8.getGame()->func_00189B78(Rider);
+    cBoarder* boarder = D_002852F8.getGame()->getRider(Rider);
     if (IsPlaced) {
         t4Vector zero(0.0f, 0.0f, 0.0f, 0.0f);
         boarder->putAt(Position, zero, 1, Angle, 0.0f);
@@ -86,7 +86,7 @@ INCLUDE_ASM("camera/camanimation", func_001603D8__12CamAnimation);
 #ifdef SKIP_ASM
 bool CamAnimation::func_001603D8()
 {
-    cBoarder* boarder = D_002852F8.getGame()->func_00189B78(Rider);
+    cBoarder* boarder = D_002852F8.getGame()->getRider(Rider);
     if (boarder && boarder->Unknown6CF4 && reinterpret_cast<cUnknown151980*>(boarder->Unknown6CF4)->getClipProgress() < 1.0f) {
         return false;
     }

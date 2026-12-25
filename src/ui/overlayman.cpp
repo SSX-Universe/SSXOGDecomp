@@ -482,7 +482,7 @@ void cOverlayMan::update()
             Items[i]->updateOverlay();
         }
     }
-    func_00104978(D_002852F8.getGame()->func_00189B78(0));
+    func_00104978(D_002852F8.getGame()->getRider(0));
 }
 #endif
 
@@ -2011,7 +2011,7 @@ void cPauseMenuOverlay::updateOverlay()
             for (int i = 0; i < 4; i++) {
                 gGameData.clearNew(i);
             }
-            D_002852F8.getGame()->func_00189640();
+            D_002852F8.getGame()->restart();
         }
         func_001ACB18();
         return;
@@ -2470,10 +2470,10 @@ void cPauseMenuOverlay::func_001ADA48()
             gpBXAudio->StartMusic();
             return;
         case 6:
-            D_002852F8.getGame()->func_00187E10(item->Value / 50.0f);
+            D_002852F8.getGame()->setBrightness(item->Value / 50.0f);
             break;
         case 7:
-            D_002852F8.getGame()->func_00187DD8(item->Value);
+            D_002852F8.getGame()->setHUDDetail(item->Value);
             break;
         case 8:
             D_002852F8.getGame()->setSplitMode(item->Value != 0);

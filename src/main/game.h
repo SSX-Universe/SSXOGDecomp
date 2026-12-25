@@ -173,27 +173,27 @@ public:
     // This game's functions (main/game). The class has no virtual functions and no constructor here.
     void Init(); // SSX Tricky's Init
     ~cGame(); // the end of a race (0x187A38)
-    void func_00187E10(float brightness);
+    void setBrightness(float brightness);
     bool isPausedOrInMenu(); // as isPaused, without the replay
     int getHUDDetail();
-    void func_00187DD8(int value);
+    void setHUDDetail(int value);
     float getBrightness();
     bool getSplitMode(); // the split screen's direction option
     void setSplitMode(int value);
     void restartCameras(); // updates the views' cameras
-    bool func_001880F0(int id); // whether the rider with this id is the one to follow
+    bool isFocusRider(int id); // whether the rider with this id is the one to follow
     void deleteViews(); // deletes the cameras
-    void func_001890D0();
+    void resetViews();
     int getLeader(); // the view of the leading rider
-    void func_00189730();
-    void func_00189820();
-    void func_00189BA8(); // updates the buckets
-    void func_00188270();
+    void restartRiders();
+    void finishInit();
+    void updateBuckets(); // updates the buckets
+    void updateViews();
     void createViews(); // makes the cameras
-    void func_00189438(); // gives the leading rider the first view
-    void func_00189900(); // runs the race
-    void func_00189C70(); // one frame
-    void func_00189640(); // restarts the race (SSX Tricky's func_00180A10)
+    void showLeaderFirst(); // gives the leading rider the first view
+    void run(); // runs the race
+    void updateGame(); // one frame
+    void restart(); // restarts the race (SSX Tricky's func_00180A10)
     bool isPaused(); // true while the nodes must not update (the menu system is active, ...)
     void func_00180A10();
     bool func_0017F1F0(int id); // whether the rider with this id is the one to follow
@@ -213,7 +213,7 @@ public:
     void func_001814C0();
     bool func_001815A0();
     void func_00181878();
-    cBoarder* func_00189B78(int index);
+    cBoarder* getRider(int index);
     cCamControl* func_00181B68();
     t4Matrix* func_00181B70(int index);
     t3Vector func_00181B80(const t3Vector& point, int index);
@@ -273,7 +273,7 @@ public:
     /* 0x40 */ int UpdatesSinceAudio;
     /* 0x44 */ bool IsLeaving; // set to leave the race
     /* 0x48 */ tRGB ClearColour; // the colour the screen is cleared to
-    /* 0x54 */ int LeaderView; // the view func_00189438 swapped with the first
+    /* 0x54 */ int LeaderView; // the view showLeaderFirst swapped with the first
     /* 0x58 */ cFont* TitleFont; // descriptive names: data/fonts/title.sfn and menu.sfn (in the application in
     /* 0x5C */ cFont* MenuFont;  // SSX Tricky)
     /* 0x60 */ int LastDrawTick;

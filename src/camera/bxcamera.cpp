@@ -261,9 +261,9 @@ extern "C" void func_0015BBE0(cBxCamera* camera, cBoarder* rider)
     camera->Targets[0].Boarder = rider;
     int count = 0;
     for (int i = 0; i < D_002852F8.getGame()->AI->getNumRiders(); i++) {
-        if (D_002852F8.getGame()->func_00189B78(i) != camera->Targets[0].Boarder) {
+        if (D_002852F8.getGame()->getRider(i) != camera->Targets[0].Boarder) {
             count++;
-            camera->Targets[count].Boarder = D_002852F8.getGame()->func_00189B78(i);
+            camera->Targets[count].Boarder = D_002852F8.getGame()->getRider(i);
         }
     }
 }
@@ -276,7 +276,7 @@ int cBxCamera::getTargetRider(int target)
 {
     const tCamTarget& entry = Targets[target]; // looked up once, before the search: the match needs it
     for (int i = 0; i < D_002852F8.getGame()->AI->getNumRiders(); i++) {
-        if (entry.Boarder == D_002852F8.getGame()->func_00189B78(i)) {
+        if (entry.Boarder == D_002852F8.getGame()->getRider(i)) {
             return i;
         }
     }
@@ -943,10 +943,10 @@ extern "C" void func_0015E1C8(int* first, int* second, int* before, int* after)
     *before = -1;
     *after = -1;
     for (int i = 0; i < *reinterpret_cast<int*>(reinterpret_cast<char*>(D_002852F8.getGame()->AI) + 0x8C); i++) {
-        if (*reinterpret_cast<int*>(reinterpret_cast<char*>(D_002852F8.getGame()->func_00189B78(i)) + 0x24) == 0) {
+        if (*reinterpret_cast<int*>(reinterpret_cast<char*>(D_002852F8.getGame()->getRider(i)) + 0x24) == 0) {
             *first = i;
         }
-        if (*reinterpret_cast<int*>(reinterpret_cast<char*>(D_002852F8.getGame()->func_00189B78(i)) + 0x24) == 1) {
+        if (*reinterpret_cast<int*>(reinterpret_cast<char*>(D_002852F8.getGame()->getRider(i)) + 0x24) == 1) {
             *second = i;
         }
     }
@@ -955,7 +955,7 @@ extern "C" void func_0015E1C8(int* first, int* second, int* before, int* after)
         float nearestRight = 1000.0f;
         int left = -1;
         int right = -1;
-        char* rider = reinterpret_cast<char*>(D_002852F8.getGame()->func_00189B78(*first));
+        char* rider = reinterpret_cast<char*>(D_002852F8.getGame()->getRider(*first));
         t3Vector forward = *reinterpret_cast<t3Vector*>(rider + 0x110);
         t3Vector up(0.0f, 0.0f, 1.0f);
         t3Vector side = forward % up;
@@ -968,8 +968,8 @@ extern "C" void func_0015E1C8(int* first, int* second, int* before, int* after)
             if (j == *second || j == *first) {
                 continue;
             }
-            t4Vector position = riderPlace(D_002852F8.getGame()->func_00189B78(j));
-            t4Vector centre = riderPlace(D_002852F8.getGame()->func_00189B78(*first));
+            t4Vector position = riderPlace(D_002852F8.getGame()->getRider(j));
+            t4Vector centre = riderPlace(D_002852F8.getGame()->getRider(*first));
             t4Vector offset = position - centre;
             t3Vector delta(offset.Vector.X, offset.Vector.Y, offset.Vector.Z);
             float across = delta.Vector.X * side.Vector.X + delta.Vector.Y * side.Vector.Y
@@ -1090,7 +1090,7 @@ void cBxCamera::startScene(tCamDirectorCue* cue)
                 break;
             }
             if (rider != -1) {
-                cBoarder* boarder = D_002852F8.getGame()->func_00189B78(rider);
+                cBoarder* boarder = D_002852F8.getGame()->getRider(rider);
                 const char* suffix = 0;
                 switch (*reinterpret_cast<int*>(*reinterpret_cast<char**>(reinterpret_cast<char*>(boarder) + 0x394)
                                                 + 0x40)) {
@@ -1137,7 +1137,7 @@ void cBxCamera::startScene(tCamDirectorCue* cue)
                 float angle = actorAt(scene, n).Angle;
                 if (actorAt(scene, n).Unknown18) {
                     t4Vector still(0.0f, 0.0f, 0.0f, 0.0f);
-                    D_002852F8.getGame()->func_00189B78(rider)->putAt(position, still, 1, angle, 0.0f);
+                    D_002852F8.getGame()->getRider(rider)->putAt(position, still, 1, angle, 0.0f);
                 }
                 Resources[n].func_00160260(rider, actorAt(scene, n).Unknown18, t4Vector(position), angle);
             } else {
@@ -1160,7 +1160,7 @@ void cBxCamera::stopScene()
         for (int i = 0; i < 8; i++) {
             if (Resources[i].IsPlaying) {
                 for (int j = 0; j < raceCount(gGameData); j++) {
-                    cBoarder* rider = D_002852F8.getGame()->func_00189B78(j);
+                    cBoarder* rider = D_002852F8.getGame()->getRider(j);
                     if (rider->Unknown6CF4) {
                         static_cast<tCamAnimPlayerView*>(rider->Unknown6CF4)->func_0015EE30();
                     }

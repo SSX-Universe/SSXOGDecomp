@@ -1214,7 +1214,7 @@ void cBoarder::resetToPath(float time)
     if (race.Mode == 0 && race.Count >= 2) {
         float sum = -DistanceLeft;
         for (int i = 0; i < race.Count; i++) {
-            sum += D_002852F8.getGame()->func_00189B78(i)->DistanceLeft;
+            sum += D_002852F8.getGame()->getRider(i)->DistanceLeft;
         }
         startReset(sum / (race.Count - 1), time);
         return;
@@ -1568,7 +1568,7 @@ void cBoarder::flagEventPathEvent(tPathEventNode* event)
             gpBXAudio->func_001F19D0(this, PrevRanking, RaceRanking);
             PrevRanking = RaceRanking;
         }
-        if (D_002852F8.getGame()->func_001880F0(AIIndex)) {
+        if (D_002852F8.getGame()->isFocusRider(AIIndex)) {
             switch (event->Type) {
             case 1:
                 gpBXAudio->func_00207088(0);
@@ -2796,7 +2796,7 @@ void cBoarder::flagEventPathCheckpoint(int amount)
         }
         NumCheckpoints++;
         for (int i = 0; i < reinterpret_cast<tBoarderAI*>(D_002852F8.getGame()->AI)->Unknown8C; i++) {
-            cBoarder* other = D_002852F8.getGame()->func_00189B78(i);
+            cBoarder* other = D_002852F8.getGame()->getRider(i);
             if (other != this && other->NumCheckpoints >= NumCheckpoints) {
                 return;
             }
@@ -3108,7 +3108,7 @@ int cBoarder::getLead()
 {
     int count = reinterpret_cast<tBoarderAI*>(D_002852F8.getGame()->AI)->Unknown8C;
     for (int i = 0; i < count; i++) {
-        cBoarder* other = D_002852F8.getGame()->func_00189B78(i);
+        cBoarder* other = D_002852F8.getGame()->getRider(i);
         if ((RaceRanking == 0 && other->RaceRanking == 1) || (RaceRanking > 0 && other->RaceRanking == 0)) {
             float target = getTotalPathDistance();
             float otherRemaining = target - other->getDistanceLeft();

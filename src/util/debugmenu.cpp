@@ -168,7 +168,7 @@ void cRenderOptionsMenu::onChange(cMenuItem* item)
     case 3: {
         tRGB colour = getStateColour(&D_002913B0);
         D_002913B0.Brightness = bracket(0.0f, Brightness, 2.0f);
-        D_002852F8.getGame()->func_00187E10(Brightness);
+        D_002852F8.getGame()->setBrightness(Brightness);
         setStateColour(&D_002913B0, colour);
         break;
     }
@@ -320,7 +320,7 @@ tMIR cDebugMenu::onCommand(cMenuItem* item, int command)
         gGameData.clearAllNew();
         return MIR_PopMenu;
     case 1:
-        D_002852F8.getGame()->func_00189640();
+        D_002852F8.getGame()->restart();
         return MIR_PopMenu;
     case 2:
         gMenuSystem.activate(0);

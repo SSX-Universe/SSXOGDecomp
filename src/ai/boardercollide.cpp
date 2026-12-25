@@ -202,7 +202,7 @@ void cBoarder::func_0010E6D8()
         if (i == AIIndex) {
             continue;
         }
-        cBoarder* other = D_002852F8.getGame()->func_00189B78(i);
+        cBoarder* other = D_002852F8.getGame()->getRider(i);
         tOpponentInfo* mine = &Slots[i];
         tOpponentInfo* theirs = &other->Slots[AIIndex];
         if (theirs->CollideTick == getTick()) {

@@ -1279,7 +1279,7 @@ bool cRiderMetrix::func_00138820()
 {
     bool result = false;
     cBoarder* rider = Rider;
-    if (D_002852F8.getGame()->func_001880F0(rider->AIIndex)) {
+    if (D_002852F8.getGame()->isFocusRider(rider->AIIndex)) {
         result = Rider->FinishTime < 0;
     }
     return result;

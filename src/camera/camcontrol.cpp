@@ -181,7 +181,7 @@ void func_0015F700(int on)
     if (on) {
         int followed = 0;
         for (int i = 0; i < riderCount(); i++) {
-            cBoarder* rider = D_002852F8.getGame()->func_00189B78(i);
+            cBoarder* rider = D_002852F8.getGame()->getRider(i);
             if (rider == gPlayerCameras[0]->getRider()) {
                 followed = i;
             }
@@ -291,7 +291,7 @@ void setReplayCamera(float a, float b, float c, float d, int rider, int update)
     data->Values->Pitch = b;
     data->Values->Distance = c;
     look->Values->FieldOfView = d;
-    func_0015BBE0(&gReplayCamera, D_002852F8.getGame()->func_00189B78(rider));
+    func_0015BBE0(&gReplayCamera, D_002852F8.getGame()->getRider(rider));
     gReplayCameraRider = rider;
     if (update) {
         restartView(&gReplayCamera);

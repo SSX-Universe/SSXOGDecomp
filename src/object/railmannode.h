@@ -685,8 +685,8 @@ struct tFenceColumn {
 struct tFenceMesh {
     // Takes the instance's mesh apart: sixteen points along each of its two edges.
     void func_001BFF98(tInstanceRecord* inst, t4Vector* top, t4Vector* base);
-    tFenceColumn* func_001C06D0(); // the seventeen columns to fill in
-    void func_001C06F0(const tInstanceRecord* inst, const t4Matrix* matrix); // draws it
+    tFenceColumn* getColumns(); // the seventeen columns to fill in
+    void render(const tInstanceRecord* inst, const t4Matrix* matrix); // draws it
 
     /* 0x00 */ char Unknown00[0x40];
     /* 0x40 */ t4Vector Unknown40; // a hit's direction is dotted with it: the mesh's normal

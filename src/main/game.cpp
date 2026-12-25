@@ -140,7 +140,7 @@ void update__7cReplay(cReplay* replay);
 void func_001CB670(cUnknown2913B0* state);
 int SYNCTASK_run(int value);
 }
-void func_001BF350(cGame* game);
+void renderGame(cGame* game);
 extern cPadCache gPadCache;
 
 // Descriptive names: inlines of the original, inferred from the repeated code (also in the debug menu's file). The
@@ -468,10 +468,10 @@ void cGame::Init()
     new ("TerrainNode", 0) cTerrainObjNode(0);
     new ("LensFlares", 0) cUnknown2B6D60(kBucket_Models);
     Unknown34 = new ("FlexPanelMan", 0) cUnknownGame34(0x28);
-    func_00187DD8(getHUDDetail());
-    func_00187E10(getBrightness());
+    setHUDDetail(getHUDDetail());
+    setBrightness(getBrightness());
     setSplitMode(getSplitMode());
-    D_002852F8.func_0018A188();
+    D_002852F8.closeCourseArchive();
 }
 #endif
 
@@ -556,9 +556,9 @@ int cGame::getHUDDetail()
 }
 #endif
 
-INCLUDE_ASM("main/game", func_00187DD8__5cGamei);
+INCLUDE_ASM("main/game", setHUDDetail__5cGamei);
 #ifdef SKIP_ASM
-void cGame::func_00187DD8(int value)
+void cGame::setHUDDetail(int value)
 {
     if (value != gGameData.getOptions()->Unknown75C) {
         gGameData.getOptions()->Unknown75C = value;
@@ -575,12 +575,12 @@ float cGame::getBrightness()
 }
 #endif
 
-INCLUDE_ASM("main/game", func_00187E10__5cGamef);
+INCLUDE_ASM("main/game", setBrightness__5cGamef);
 #ifdef SKIP_ASM
 // 90.8%: checked against the assembly; the behaviour is the same; retail builds the saved colour at sp+0x10 and
 // copies it to sp+0 (as in the render options handler).
 // Sets the screen's brightness and remembers it.
-void cGame::func_00187E10(float brightness)
+void cGame::setBrightness(float brightness)
 {
     tRGB colour = getStateColour(&D_002913B0);
     D_002913B0.Brightness = bracket(0.0f, brightness + 0.5f, 2.0f);
@@ -613,15 +613,15 @@ void cGame::setSplitMode(int value)
 }
 #endif
 
-INCLUDE_ASM("main/game", func_001880F0__5cGamei);
+INCLUDE_ASM("main/game", isFocusRider__5cGamei);
 #ifdef SKIP_ASM
 // Whether the rider with this id is the one to follow (SSX Tricky's func_0017F1F0).
-bool cGame::func_001880F0(int id)
+bool cGame::isFocusRider(int id)
 {
     if (D_002852F8.getGame()->Replay && D_002852F8.getGame()->Replay->isPlayback()) {
         for (int i = 0; i < D_002852F8.getGame()->AI->NumberOfRidersAllocated; i++) {
-            if (D_002852F8.getGame()->Replay->isCameraTarget(D_002852F8.getGame()->func_00189B78(i)) &&
-                reinterpret_cast<tUnknownRider*>(D_002852F8.getGame()->func_00189B78(i))->Unknown390 == id) {
+            if (D_002852F8.getGame()->Replay->isCameraTarget(D_002852F8.getGame()->getRider(i)) &&
+                reinterpret_cast<tUnknownRider*>(D_002852F8.getGame()->getRider(i))->Unknown390 == id) {
                 return true;
             }
         }
@@ -650,12 +650,12 @@ void cGame::restartCameras()
 }
 #endif
 
-INCLUDE_ASM("main/game", func_00188270__5cGame);
+INCLUDE_ASM("main/game", updateViews__5cGame);
 #ifdef SKIP_ASM
 // 76.3%: checked against the assembly; the behaviour is the same; registers, the frame's layout (retail reaches the
 // matrices through saved registers, ours from sp) and one extra copy of the product.
 // The views' matrices from their cameras' shots.
-void cGame::func_00188270()
+void cGame::updateViews()
 {
     for (int i = 0; i < NumViews; i++) {
         tUnknownShot* shot =
@@ -770,12 +770,12 @@ void divideScreen(cGame* game)
 }
 #endif
 
-INCLUDE_ASM("main/game", func_001890D0__5cGame);
+INCLUDE_ASM("main/game", resetViews__5cGame);
 #ifdef SKIP_ASM
 // 87.9%: checked against the assembly; the behaviour is the same; retail computes the second view's address after
 // the copy, reading the index again.
 // Puts the views back in their order and the cameras on their riders (SSX Tricky's func_00180518).
-void cGame::func_001890D0()
+void cGame::resetViews()
 {
     if (LeaderView > 0) {
         tGameView view = Views[0];
@@ -820,12 +820,12 @@ int cGame::getLeader()
 }
 #endif
 
-INCLUDE_ASM("main/game", func_00189438__5cGame);
+INCLUDE_ASM("main/game", showLeaderFirst__5cGame);
 #ifdef SKIP_ASM
 // 83.6%: checked against the assembly; the behaviour is the same; retail computes the second view's address after
 // the copy, reading the index again.
 // Gives the leading rider the first view (SSX Tricky's func_00180848).
-void cGame::func_00189438()
+void cGame::showLeaderFirst()
 {
     LeaderView = 0;
     if (NumViews >= 2) {
@@ -840,13 +840,13 @@ void cGame::func_00189438()
 }
 #endif
 
-INCLUDE_ASM("main/game", func_00189640__5cGame);
+INCLUDE_ASM("main/game", restart__5cGame);
 #ifdef SKIP_ASM
 // Restarts the race.
-void cGame::func_00189640()
+void cGame::restart()
 {
     D_002852F8.func_001839D0(0);
-    func_001890D0();
+    resetViews();
     for (int i = 0; i < UsualNumViews; i++) {
         func_00181D40(i)->Camera->reset();
     }
@@ -865,12 +865,12 @@ void cGame::func_00189640()
 }
 #endif
 
-INCLUDE_ASM("main/game", func_00189730__5cGame);
+INCLUDE_ASM("main/game", restartRiders__5cGame);
 #ifdef SKIP_ASM
-void cGame::func_00189730()
+void cGame::restartRiders()
 {
     D_002852F8.func_001839D0(0);
-    func_001890D0();
+    resetViews();
     for (int i = 0; i < UsualNumViews; i++) {
         func_00181D40(i)->Camera->reset();
     }
@@ -889,9 +889,9 @@ void cGame::func_00189730()
 }
 #endif
 
-INCLUDE_ASM("main/game", func_00189820__5cGame);
+INCLUDE_ASM("main/game", finishInit__5cGame);
 #ifdef SKIP_ASM
-void cGame::func_00189820()
+void cGame::finishInit()
 {
     DebugMenu->func_0018CF28();
     AI->resetRace(1, 0);
@@ -910,15 +910,15 @@ void cGame::func_00189820()
 }
 #endif
 
-INCLUDE_ASM("main/game", func_00189900__5cGame);
+INCLUDE_ASM("main/game", run__5cGame);
 #ifdef SKIP_ASM
 // 79.3%: checked against the assembly; the behaviour is the same; one register more is saved and the loop keeps the
 // addresses differently.
 // Runs the race until it is left.
-void cGame::func_00189900()
+void cGame::run()
 {
     DebugMenu = new ("DebugMenu", 0x80000000) cDebugMenu;
-    func_00189820();
+    finishInit();
     gpBXAudio->InGameInit();
     D_002852F8.func_00184088();
     D_00295E90.func_00168740();
@@ -930,11 +930,11 @@ void cGame::func_00189900()
     int frames = 0;
     while (!IsLeaving) {
         if (gPadCache.GetInputs()) {
-            func_00189C70();
+            updateGame();
             frames++;
         } else if (!IsLeaving && frames) {
             if (D_002913B0.IsFrameReady() && !IsLeaving) {
-                func_001BF350(this);
+                renderGame(this);
                 SYNCTASK_run(0);
                 reinterpret_cast<cUnknownAudioBase*>(gpBXAudio)->update(frames / 60.0f);
                 frames = 0;
@@ -963,19 +963,19 @@ cBxCamera* getCamera(int index)
 }
 #endif
 
-INCLUDE_ASM("main/game", func_00189B78__5cGamei);
+INCLUDE_ASM("main/game", getRider__5cGamei);
 #ifdef SKIP_ASM
-cBoarder* cGame::func_00189B78(int index)
+cBoarder* cGame::getRider(int index)
 {
     ASSERT(index >= 0 && index < AI->NumberOfRidersAllocated);
     return AI->Boarders[index];
 }
 #endif
 
-INCLUDE_ASM("main/game", func_00189BA8__5cGame);
+INCLUDE_ASM("main/game", updateBuckets__5cGame);
 #ifdef SKIP_ASM
 // Updates the buckets (SSX Tricky's func_001814C0).
-void cGame::func_00189BA8()
+void cGame::updateBuckets()
 {
     if (isPaused()) {
         for (int i = 0; i < 3; i++) {
@@ -993,15 +993,15 @@ void cGame::func_00189BA8()
 }
 #endif
 
-INCLUDE_ASM("main/game", func_00189C70__5cGame);
+INCLUDE_ASM("main/game", updateGame__5cGame);
 #ifdef SKIP_ASM
 // One frame (SSX Tricky's func_00181638).
-void cGame::func_00189C70()
+void cGame::updateGame()
 {
     if (Replay) {
         update__7cReplay(Replay);
     }
-    func_00189BA8();
+    updateBuckets();
     if (gMenuSystem.isActive()) {
         gMenuSystem.input();
     } else if (!OverlayMan->isInputBlocked() && reinterpret_cast<tUnknownAI*>(AI)->Unknown24 != 1 &&
@@ -1030,7 +1030,7 @@ void cGame::func_00189C70()
         }
     }
     gBucketMan.updateBucket(9);
-    func_00188270();
+    updateViews();
     UpdatesSinceAudio++;
 }
 #endif
@@ -1131,9 +1131,9 @@ void func_0018A180()
 }
 #endif
 
-INCLUDE_ASM("main/game", func_0018A188__12cApplication);
+INCLUDE_ASM("main/game", closeCourseArchive__12cApplication);
 #ifdef SKIP_ASM
-void cApplication::func_0018A188()
+void cApplication::closeCourseArchive()
 {
     CourseArchive.close();
 }

@@ -91,8 +91,8 @@ struct tFenceMesh : public cMdrModel {
     void func_001BFF98(tInstanceRecord* inst, t4Vector* top, t4Vector* base); // fills it from the instance's mesh
     tFenceMesh();
     virtual ~tFenceMesh();
-    void* func_001C06D0();
-    void func_001C06F0(const tInstanceRecord* inst, const t4Matrix* matrix);
+    void* getColumns();
+    void render(const tInstanceRecord* inst, const t4Matrix* matrix);
 
     /* 0x30 */ int Used;
     /* 0x34 */ int Unknown34;
@@ -131,9 +131,9 @@ public:
 };
 #endif
 
-INCLUDE_ASM("object/objnodes", func_001BF300);
+INCLUDE_ASM("object/objnodes", renderObjectBuckets);
 #ifdef SKIP_ASM
-extern "C" void func_001BF300(cGame* game)
+extern "C" void renderObjectBuckets(cGame* game)
 {
     for (int i = 0; i < 13; i++) {
         gBucketMan.renderBucket(kObjNodeDrawBuckets[i]);
@@ -141,7 +141,7 @@ extern "C" void func_001BF300(cGame* game)
 }
 #endif
 
-INCLUDE_ASM("object/objnodes", func_001BF350__FP5cGame);
+INCLUDE_ASM("object/objnodes", renderGame__FP5cGame);
 #ifdef SKIP_ASM
 // Descriptive name: the states that are a race.
 static inline bool isRacing(int state) { return state != 0 && state < 10; }
@@ -149,7 +149,7 @@ static inline bool isRacing(int state) { return state != 0 && state < 10; }
 // 88.43%: checked against the assembly; the behaviour is the same; registers, the address of D_002852F8 and layout
 // differ.
 // Draws the frame: every view in turn, then the fade, the frame rate and the menu.
-void func_001BF350(cGame* game)
+void renderGame(cGame* game)
 {
     char* members = reinterpret_cast<char*>(game);
     if (*reinterpret_cast<float*>(members + 0x64) < 0.0f) {
@@ -198,7 +198,7 @@ void func_001BF350(cGame* game)
     D_002913B0.ClearFlareQueues();
     for (int i = 0; i < game->NumViews; i++) {
         game->CurrentView = i;
-        D_00295E90.func_001C0958(*reinterpret_cast<const tRect*>(members + 0x90 + i * 0x80));
+        D_00295E90.SetViewportWindow(*reinterpret_cast<const tRect*>(members + 0x90 + i * 0x80));
         char* view = members + 0x90 + game->CurrentView * 0x80;
         func_00131958(&D_00295E90, *reinterpret_cast<float*>(view + 0x70), *reinterpret_cast<float*>(view + 0x74),
                       range);
@@ -208,7 +208,7 @@ void func_001BF350(cGame* game)
         D_00295E90.func_0011ED48(0);
         int layer = D_00295E90.getDrawLayer();
         D_00295E90.SetDrawLayer(3);
-        func_001BF300(game);
+        renderObjectBuckets(game);
         D_00295E90.SetDrawLayer(layer);
         layer = D_00295E90.getDrawLayer();
         D_00295E90.SetDrawLayer(2);
@@ -525,10 +525,10 @@ void tFenceMesh::func_001BFF98(tInstanceRecord* inst, t4Vector* top, t4Vector* b
 }
 #endif
 
-INCLUDE_ASM("object/objnodes", func_001C06D0__10tFenceMesh);
+INCLUDE_ASM("object/objnodes", getColumns__10tFenceMesh);
 #ifdef SKIP_ASM
 // The columns the node fills in, in the first mesh of the file.
-void* tFenceMesh::func_001C06D0()
+void* tFenceMesh::getColumns()
 {
     char* mesh = *reinterpret_cast<char**>(File + 0x24);
     ASSERT(*reinterpret_cast<int*>(mesh + 0x2C) == 0x370);
@@ -536,9 +536,9 @@ void* tFenceMesh::func_001C06D0()
 }
 #endif
 
-INCLUDE_ASM("object/objnodes", func_001C06F0__10tFenceMeshPC15tInstanceRecordPC8t4Matrix);
+INCLUDE_ASM("object/objnodes", render__10tFenceMeshPC15tInstanceRecordPC8t4Matrix);
 #ifdef SKIP_ASM
-void tFenceMesh::func_001C06F0(const tInstanceRecord* inst, const t4Matrix* matrix)
+void tFenceMesh::render(const tInstanceRecord* inst, const t4Matrix* matrix)
 {
     char* mesh = *reinterpret_cast<char**>(File + 0x24);
     void* materials = Materials;
@@ -550,7 +550,7 @@ void tFenceMesh::func_001C06F0(const tInstanceRecord* inst, const t4Matrix* matr
 }
 #endif
 
-INCLUDE_ASM("object/objnodes", _GLOBAL_$I$func_001BF300);
+INCLUDE_ASM("object/objnodes", _GLOBAL_$I$renderObjectBuckets);
 
 INCLUDE_ASM("object/objnodes", func_001C0830__FP9c2DRenderRC8t3Vector);
 #ifdef SKIP_ASM
@@ -600,18 +600,18 @@ void cUnknown295E90::func_001C0880(int value)
 }
 #endif
 
-INCLUDE_ASM("object/objnodes", func_001C0890__14cUnknown295E90);
+INCLUDE_ASM("object/objnodes", ApplyView__14cUnknown295E90);
 #ifdef SKIP_ASM
-void cUnknown295E90::func_001C0890()
+void cUnknown295E90::ApplyView()
 {
     D_002913B0.ApplyView();
 }
 #endif
 
-INCLUDE_ASM("object/objnodes", func_001C08A0__14cUnknown295E90fff);
+INCLUDE_ASM("object/objnodes", setPerspective__14cUnknown295E90fff);
 #ifdef SKIP_ASM
 // A perspective view of the current rectangle.
-void cUnknown295E90::func_001C08A0(float fov, float zNear, float zFar)
+void cUnknown295E90::setPerspective(float fov, float zNear, float zFar)
 {
     tView& view = Views[View];
     view.Unknown00 = 0;
@@ -642,9 +642,9 @@ void cUnknown295E90::func_001C0948()
 }
 #endif
 
-INCLUDE_ASM("object/objnodes", func_001C0958__14cUnknown295E90RC5tRect);
+INCLUDE_ASM("object/objnodes", SetViewportWindow__14cUnknown295E90RC5tRect);
 #ifdef SKIP_ASM
-void cUnknown295E90::func_001C0958(const tRect& rect)
+void cUnknown295E90::SetViewportWindow(const tRect& rect)
 {
     SetViewportWindow(rect.X, rect.Y, rect.W, rect.H);
 }

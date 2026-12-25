@@ -1652,7 +1652,7 @@ void cGameData::endRace()
     if (getMode() == 3 || getMode() == 5) {
         for (int i = 0; i < Roster.Count; i++) {
             if (Roster.Players[i].Rider >= 0) {
-                if (*reinterpret_cast<int*>(reinterpret_cast<char*>(D_002852F8.getGame()->func_00189B78(i)) + 0x348) <= 0) {
+                if (*reinterpret_cast<int*>(reinterpret_cast<char*>(D_002852F8.getGame()->getRider(i)) + 0x348) <= 0) {
                     clearNew(Roster.Players[i].Rider);
                 }
             }

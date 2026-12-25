@@ -462,11 +462,11 @@ public:
     void func_001C0860(int value, int value2, float f);
     void func_001C0870(int value);
     void func_001C0880(int value);
-    void func_001C08A0(float fov, float zNear, float zFar);
+    void setPerspective(float fov, float zNear, float zFar);
     void func_001C08F8(float x, float y, float w, float h);
     void func_001C0948();
-    void func_001C0890();
-    void func_001C0958(const tRect& rect);
+    void ApplyView();
+    void SetViewportWindow(const tRect& rect);
     void func_00131838();
     tDrawMatrix* func_001C0980();
     // Descriptive name (an inline of the original, inferred): a flat view of a rectangle.

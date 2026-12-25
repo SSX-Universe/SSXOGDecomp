@@ -148,7 +148,7 @@ INCLUDE_ASM("_Unknown/tu_00164BD0", func_00164DA8__14cUnknown164BD0P17cUnknown16
 // Starts the target's sound if the first rider is fast enough.
 int cUnknown164BD0::func_00164DA8(cUnknown164Target* target)
 {
-    const tSoundRiderView* rider = reinterpret_cast<const tSoundRiderView*>(D_002852F8.getGame()->func_00189B78(0));
+    const tSoundRiderView* rider = reinterpret_cast<const tSoundRiderView*>(D_002852F8.getGame()->getRider(0));
     if (target->Unknown5C * 0.0036f <= rider->Speed * 0.036f) {
         switch (target->Unknown36) {
         case 0:

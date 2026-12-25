@@ -1286,7 +1286,7 @@ void cEndRaceHandler::restart(cAI& ai)
     D_002852F8.getGame()->Replay->stopAutoReplay();
     gGameData.clearAllNew();
     gGameData.setupRoster();
-    D_002852F8.getGame()->func_00189730();
+    D_002852F8.getGame()->restartRiders();
 }
 #endif
 
@@ -1312,7 +1312,7 @@ void cEndRaceHandler::goOn(cAI& ai)
     stopScript(gameCamera());
     gGameData.chooseNextScreen();
     if (raceSettings(gGameData).Unknown3F8 == 4) {
-        D_002852F8.getGame()->func_00189730();
+        D_002852F8.getGame()->restartRiders();
     } else {
         D_002852F8.getGame()->IsLeaving = 1;
     }
@@ -1326,7 +1326,7 @@ INCLUDE_ASM("ai/ai", OnGainState__15cEndRaceHandlerR3cAI);
 void cEndRaceHandler::OnGainState(cAI& ai)
 {
     func_00103DB8(ai);
-    D_002852F8.getGame()->func_00189438();
+    D_002852F8.getGame()->showLeaderFirst();
     D_002852F8.getGame()->useOneView();
     gpBXAudio->func_00207088(9);
     gGameData.endRace();
@@ -1461,7 +1461,7 @@ void cEndRaceHandler::OnUpdate(cAI& ai)
     } else if (step == kEndRaceStep5) {
         ai.updateModelLoad(0);
         if (!ai.IsLoading) {
-            D_002852F8.getGame()->func_00189640();
+            D_002852F8.getGame()->restart();
         }
     } else if (step == kEndRaceStep0) {
         if (!D_002852F8.getGame()->Replay->AutoReplay) {
@@ -1490,7 +1490,7 @@ INCLUDE_ASM("ai/ai", update__6cPreAI);
 void cPreAI::update()
 {
     for (int i = 0; i < D_002852F8.getGame()->AI->getNumRiders(); i++) {
-        D_002852F8.getGame()->func_00189B78(i)->expireAnimation();
+        D_002852F8.getGame()->getRider(i)->expireAnimation();
     }
 }
 #endif
@@ -1500,7 +1500,7 @@ INCLUDE_ASM("ai/ai", update__7cPostAI);
 void cPostAI::update()
 {
     for (int i = 0; i < D_002852F8.getGame()->AI->getNumRiders(); i++) {
-        cBoarder* boarder = D_002852F8.getGame()->func_00189B78(i);
+        cBoarder* boarder = D_002852F8.getGame()->getRider(i);
         boarder->updateAnimation();
         if (isRiderLoaded(boarder)) {
             boarder->func_00113180();
@@ -1519,7 +1519,7 @@ INCLUDE_ASM("ai/ai", func_001032D0__7cPostAI);
 void cPostAI::func_001032D0()
 {
     for (int i = 0; i < D_002852F8.getGame()->AI->getNumRiders(); i++) {
-        cBoarder* boarder = D_002852F8.getGame()->func_00189B78(i);
+        cBoarder* boarder = D_002852F8.getGame()->getRider(i);
         if (isRiderLoaded(boarder)) {
             updateBoarderPose(boarder->Unknown6CF4);
             if (boarder->Unknown6CF8) {

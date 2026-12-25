@@ -448,7 +448,7 @@ nextRace: // a goto loop: retail does not rotate it
         }
         Game = new ("Game", 0x80000000) cGame;
         Game->Init();
-        Game->func_00189900();
+        Game->run();
         delete Game;
         Game = 0;
         reportUsedMemory();

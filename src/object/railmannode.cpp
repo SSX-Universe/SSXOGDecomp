@@ -808,7 +808,7 @@ cLapBoostNode::cLapBoostNode(const int bucket, tInstanceRecord* inst, tMakeLapBo
     StateMaxSpeed = data->MaxSpeed * 100.0f;
     StateDrag = data->Drag;
     for (int i = 0; i < D_002852F8.getGame()->AI->getNumRiders(); i++) {
-        StateUnknown28[i] = D_002852F8.getGame()->func_00189B78(i)->LapsLeft;
+        StateUnknown28[i] = D_002852F8.getGame()->getRider(i)->LapsLeft;
         StateUnknown34[i] = 0;
     }
     OverlapBox.setOwner(this);
@@ -1880,7 +1880,7 @@ void cFenceNode::render()
         }
     }
     updateGrid();
-    tFenceColumn* column = GridMesh->func_001C06D0();
+    tFenceColumn* column = GridMesh->getColumns();
     t4Vector* top = Top;
     t4Vector* base = Base;
     t3Vector point;
@@ -1937,7 +1937,7 @@ void cFenceNode::render()
     tInstanceRecord* inst = Instance;
     ASSERT((reinterpret_cast<int>(inst) & 0xF) == 0);
     ASSERT((reinterpret_cast<int>(&inst->LightMats) & 0xF) == 0);
-    GridMesh->func_001C06F0(inst, &inst->LightMats);
+    GridMesh->render(inst, &inst->LightMats);
 }
 #endif
 
@@ -2068,7 +2068,7 @@ void cFlagNode::render()
             wave--;
         }
     }
-    tFenceColumn* column = GridMesh->func_001C06D0();
+    tFenceColumn* column = GridMesh->getColumns();
     t4Vector* top = Top;
     t4Vector* base = Base;
     t3Vector point;
@@ -2100,7 +2100,7 @@ void cFlagNode::render()
     tInstanceRecord* inst = Instance;
     ASSERT((reinterpret_cast<int>(inst) & 0xF) == 0);
     ASSERT((reinterpret_cast<int>(&inst->LightMats) & 0xF) == 0);
-    GridMesh->func_001C06F0(inst, &inst->LightMats);
+    GridMesh->render(inst, &inst->LightMats);
 }
 #endif
 
@@ -3143,7 +3143,7 @@ cTrickTriggerNode::cTrickTriggerNode(const int bucket, cBxReplayFrame* data) : c
 {
     data->read(reinterpret_cast<char*>(static_cast<cTrickTriggerNodeState*>(this)), sizeof(cTrickTriggerNodeState));
     ASSERT(cTrickTriggerNodeState::StateSize == sizeof(cTrickTriggerNodeState));
-    Rider = D_002852F8.getGame()->func_00189B78(StateUnknown14);
+    Rider = D_002852F8.getGame()->getRider(StateUnknown14);
     OverlapBox.setOwner(this);
     OverlapBox.setBounds(&Instance->m_fvMin, &Instance->m_fvMax);
     D_002852F8.getGame()->getBroadPhase()->addBox(&OverlapBox);
