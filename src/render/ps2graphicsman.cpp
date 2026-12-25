@@ -354,19 +354,13 @@ int GetBufferBlocks(int width, int height, int frameFormat, int zFormat)
 
 INCLUDE_ASM("render/ps2graphicsman", EnumerateDisplayModes__15cPS2GraphicsMan);
 #ifdef SKIP_ASM
-// 89.4%: checked against the assembly; the behaviour is the same; the registers of the list loop differ.
 void cPS2GraphicsMan::EnumerateDisplayModes()
 {
     __typeof__(D_002B70C0)& format = D_002B70C0;
     NumDisplayModes = 6;
     DisplayModes = modes;
     for (int i = 0; i < NumDisplayModes; i++) {
-        tDisplayMode* mode = &modes[i];
-        int bits = mode->FramePSM == 2 ? 0x10 : mode->FramePSM == 1 ? 0x18 : 0x20;
-        float megabytes = static_cast<float>(GetBufferBlocks(mode->FrameWidth, mode->FrameHeight, mode->FramePSM, mode->ZPSM)
-                                             << 8)
-                          * (1.0f / 1024.0f);
-        sprintf(modes[i].Name, format, mode->FrameWidth, mode->FrameHeight, bits, megabytes);
+        sprintf(modes[i].Name, format, modes[i].FrameWidth, modes[i].FrameHeight, modes[i].FramePSM == 2 ? 0x10 : (modes[i].FramePSM == 1 ? 0x18 : 0x20), static_cast<float>(GetBufferBlocks(modes[i].FrameWidth, modes[i].FrameHeight, modes[i].FramePSM, modes[i].ZPSM) << 8) / 1024.0f);
     }
 }
 #endif
