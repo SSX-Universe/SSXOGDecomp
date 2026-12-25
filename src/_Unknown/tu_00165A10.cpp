@@ -787,7 +787,7 @@ void tFE3DModule::func_00167B88()
 
 INCLUDE_ASM("_Unknown/tu_00165A10", func_00167BE0);
 #ifdef SKIP_ASM
-// 73.8%: registers and how the patch loop is addressed
+// 73.8%: checked against the assembly; registers and how the patch loop is addressed
 // Loads what the front end needs: the level's materials made plain, the fonts, the HUD's texture, the two riders
 // and the lists.
 extern "C" void func_00167BE0(tFE3DModule* module)
@@ -1048,7 +1048,7 @@ void tFE3DModule::func_00168320()
 
 INCLUDE_ASM("_Unknown/tu_00165A10", func_00168348__11tFE3DModulePiT1);
 #ifdef SKIP_ASM
-// 66.8%: retail shares the stores between the cases
+// 90.7%: checked against the assembly; retail loads D_0027BC04 through lui and shares the last store otherwise
 // Which screen comes after this one, and for which player.
 void tFE3DModule::func_00168348(int* screen, int* value)
 {
@@ -1064,15 +1064,12 @@ void tFE3DModule::func_00168348(int* screen, int* value)
             *screen = 4;
         }
         break;
-    case 3:
-        *screen = 8;
-        break;
     case 9:
-        *screen = 5;
-        break;
-    case 4:
         *screen = 4;
         *value = 0;
+        break;
+    case 4:
+        *screen = 5;
         break;
     case 5:
         if (Unknown470 && Unknown46C == 0) {
@@ -1082,6 +1079,9 @@ void tFE3DModule::func_00168348(int* screen, int* value)
             *screen = 3;
             *value = 0;
         }
+        break;
+    case 3:
+        *screen = 8;
         break;
     }
 }
@@ -1139,7 +1139,7 @@ void tFE3DModule::func_001684F8(int screen)
 
 INCLUDE_ASM("_Unknown/tu_00165A10", func_00168598__11tFE3DModule);
 #ifdef SKIP_ASM
-// 67%: retail keeps a second copy of the entry's address for the screen number.
+// 67.7%: checked against the assembly; retail keeps a second copy of the entry's address for the screen number
 void tFE3DModule::func_00168598()
 {
     D_002C48AC--;
@@ -1151,7 +1151,8 @@ void tFE3DModule::func_00168598()
 
 INCLUDE_ASM("_Unknown/tu_00165A10", func_00168600__11tFE3DModule);
 #ifdef SKIP_ASM
-// 82%: the same stores; retail computes the entry's address twice and saves registers in another order.
+// 82.6%: checked against the assembly; the same calls and stores; retail computes the entry's address twice and
+// saves registers in another order
 void tFE3DModule::func_00168600()
 {
     if (D_002C48AC < 10) {
