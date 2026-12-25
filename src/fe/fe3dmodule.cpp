@@ -65,7 +65,6 @@ extern char D_002B0258[];
 void blankForMovie();
 void restoreAfterMovie();
 int playMovie(const char* name);
-void func_001681A8();
 void debug_printf(const char* format, ...);
 extern "C" void loadCourse(cCourseData* table, int index);
 void listGroupsNear(cCourseData* table, const t4Vector* position, int count);
@@ -92,12 +91,6 @@ extern "C" unsigned int fptoui(float value);
 // cFont::text(int, int, const char*, ...) under its symbol: a call with a double as the fourth argument would pick the
 // overload that takes a scale.
 extern "C" void text__5cFontiiPCce(cFont* font, int x, int y, const char* format, ...);
-struct tFE3DModelData { // descriptive name: what the loop over the level's models reads
-    int Unknown0;
-    char* Patches;
-    char* Groups;
-    char* Materials;
-};
 #endif
 
 INCLUDE_ASM("fe/fe3dmodule", setTweenClock__11cFE3DScreenf);
@@ -254,8 +247,6 @@ tFE3DModule::~tFE3DModule()
 
 INCLUDE_ASM("fe/fe3dmodule", run__11tFE3DModule);
 #ifdef SKIP_ASM
-// 67.0%: checked against the assembly; registers and the layout of the main loop; agrees with retail when run (100 trials, 84% covered)
-// Runs the front end until it is left; returns what it was left with.
 int tFE3DModule::run()
 {
     if (gGameData.Unknown1670 & 1) {
@@ -263,6 +254,7 @@ int tFE3DModule::run()
         D_002852F8.func_001839D0(0);
     }
     loadFrontEnd(this);
+    ASSERT(!(gGameData.Unknown1670 & 4));
     Unknown0 = 0;
     Unknown4 = 0;
     if (!D_002C48B0) {
@@ -293,10 +285,10 @@ int tFE3DModule::run()
     D_002852F8.func_001839D0(1);
     Unknown8 = D_002852F8.Unknown6DC;
     int first = 1;
-    for (;;) {
+    while (1) {
         gAnimBankMan.updateStreaming();
-        while (!Unknown0) {
-            if (gPadCache.GetInputs()) {
+        do {
+            while (!Unknown0 && gPadCache.GetInputs()) {
                 func_001681A8();
                 first = 0;
                 if (Unknown4EC != 1) {
@@ -307,25 +299,16 @@ int tFE3DModule::run()
                     if (result == 4) {
                         goForward();
                         Unknown4EC = 1;
-                        float time = getTweenValue();
-                        UnknownScreen488->UnknownB48 = time;
+                        UnknownScreen488->restartTween();
                     } else if (result == 3) {
                         goBack();
                         Unknown4EC = 1;
-                        float time = getTweenValue();
-                        UnknownScreen488->UnknownB48 = time;
+                        UnknownScreen488->restartTween();
                     }
                 }
                 UnknownScreen488->animate();
-            } else {
-                if (Unknown0) {
-                    break;
-                }
-                if (!first && D_002913B0.IsFrameReady()) {
-                    break;
-                }
             }
-        }
+        } while (!Unknown0 && (first || !D_002913B0.IsFrameReady()));
         if (Unknown0) {
             break;
         }
@@ -336,6 +319,8 @@ int tFE3DModule::run()
     D_002852F8.func_001839D0(0);
     return Unknown4;
 }
+
+
 #endif
 
 INCLUDE_ASM("fe/fe3dmodule", arcTangent2__Fff);
@@ -694,30 +679,71 @@ void tFE3DModule::initCamera()
 
 INCLUDE_ASM("fe/fe3dmodule", loadFrontEnd);
 #ifdef SKIP_ASM
-// 73.8%: checked against the assembly; registers and how the patch loop is addressed; agrees with retail when run (100 trials, 74% covered)
+// 94.3%: retail keeps the renderer's address in a register and the allocation's name out of one; the rest are registers
 // Loads what the front end needs: the level's materials made plain, the fonts, the HUD's texture, the two riders
 // and the lists.
+// The course data (gCourseData) as far as this unit reads it; world/coursedata.h has the whole class.
+struct tFECourseHeader {
+    char Unknown00[0x42];
+    short NodesWide;
+};
+struct tFENode {
+    char Unknown00[4];
+    short NumModelsAndGems;
+    char Unknown06[0xA];
+    short FirstModel;
+    char Unknown12[0x1E];
+};
+struct tFERef {
+    unsigned short Unknown0;
+    unsigned short Index;
+};
+struct tFEGroup {
+    int Unknown0;
+    tFENode* Nodes;
+    tFERef* Refs;
+    char* Instances;
+    tFENode* getNode(int i) { return &Nodes[i]; }
+};
+struct tFEGroupEntry {
+    tFEGroup* Group;
+    int Unknown4;
+};
+struct tFECourse {
+    tFECourseHeader* Header;
+    char Unknown004[8];
+    tFEGroupEntry* Groups;
+    char Unknown010[0xAD4];
+    int NumGroups;
+    int getNumGroups() { return Header ? NumGroups : 0; }
+    int getNumNodes() { ASSERT(Header != 0); return Header->NodesWide * Header->NodesWide; }
+    tFEGroup* getGroup(int index)
+    {
+        ASSERT(index >= 0 && index < NumGroups);
+        return Groups[index].Group;
+    }
+    tFEGroup* getSection(int section)
+    {
+        if (section == 0xFFFF) {
+            return 0;
+        }
+        return getGroup(section);
+    }
+};
 extern "C" void loadFrontEnd(tFE3DModule* module)
 {
     D_00295E90.ModuleInitTextures(0);
     loadCourse(&gCourseData, -1);
-    char* level = reinterpret_cast<char*>(&gCourseData);
-    for (int i = 0; i < (*reinterpret_cast<int*>(level) ? *reinterpret_cast<int*>(level + 0xAE4) : 0); i++) {
-        tFE3DModelData* model = 0;
-        if (i != 0xFFFF) {
-            ASSERT(i >= 0 && i < *reinterpret_cast<int*>(level + 0xAE4));
-            model = *reinterpret_cast<tFE3DModelData**>(*reinterpret_cast<char**>(level + 0xC) + i * 8);
-        }
-        if (model) {
-            short side = *reinterpret_cast<short*>(*reinterpret_cast<char**>(level) + 0x42);
-            for (int j = 0; j < side * side; j++) {
-                char* patch = model->Patches + j * 0x30;
-                if (patch) {
-                    char* group = model->Groups + *reinterpret_cast<short*>(patch + 0x10) * 4;
-                    int count = *reinterpret_cast<short*>(patch + 4);
-                    unsigned short* index = reinterpret_cast<unsigned short*>(group + 2);
-                    for (int k = 0; k < count; k++, index += 2) {
-                        char* material = model->Materials + *index * 0x110;
+    for (int i = 0; i < reinterpret_cast<tFECourse&>(gCourseData).getNumGroups(); i++) {
+        tFEGroup* group = reinterpret_cast<tFECourse&>(gCourseData).getSection(i);
+        if (group) {
+            for (int j = 0; j < reinterpret_cast<tFECourse&>(gCourseData).getNumNodes(); j++) {
+                tFENode* node = group->getNode(j);
+                if (node) {
+                    int count = node->NumModelsAndGems;
+                    tFERef* refs = &group->Refs[node->FirstModel];
+                    for (int k = 0; k < count; k++) {
+                        char* material = group->Instances + refs[k].Index * 0x110;
                         int flags = *reinterpret_cast<int*>(material + 0xE8);
                         *reinterpret_cast<int*>(material + 0x100) = 0;
                         flags &= 0xFFFF0000;
@@ -732,15 +758,16 @@ extern "C" void loadFrontEnd(tFE3DModule* module)
     module->initCamera();
     module->Unknown3CC.loadFont("data/fonts/smlfont.sfn", 0);
     module->Unknown434.loadFont("data/fonts/fehemi.sfn", 0);
-    module->Unknown400.loadFont("data/fonts/locale.sfn", 0);
-    module->Unknown400.ScaleX = 1.25f;
-    module->Unknown400.ScaleY = 1.0f;
+    cFont* locale = &module->Unknown400;
+    locale->loadFont("data/fonts/locale.sfn", 0);
+    locale->ScaleX = 1.25f;
+    locale->ScaleY = 1.0f;
     void* file = REAL__loadfileadr_("data/textures/hud.ssh", 0);
     SHAPE* shape = reinterpret_cast<SHAPE*>(SHAPE_findentry(file, "blay"));
     module->Unknown468 = D_00295E90.AddTexture(shape, "blay", 0);
     REAL__MEM_free(file);
+    char loader[0x10];
     for (int n = 0; n < 2; n++) {
-        char loader[0x10];
         *reinterpret_cast<char**>(loader + 4) = D_002B0258;
         module->Unknown364[n] = __8cBoarder(operator new(0x8590, "FeBdr", 0x10));
         reinterpret_cast<tUnknown1E8970*>(loader)->initRiderTextures(module->Unknown364[n], 0);
@@ -882,9 +909,9 @@ void tFE3DModule::playScreenMusic()
 }
 #endif
 
-INCLUDE_ASM("fe/fe3dmodule", func_001681A8__Fv);
+INCLUDE_ASM("fe/fe3dmodule", func_001681A8__11tFE3DModule);
 #ifdef SKIP_ASM
-void func_001681A8()
+void tFE3DModule::func_001681A8()
 {
 }
 #endif

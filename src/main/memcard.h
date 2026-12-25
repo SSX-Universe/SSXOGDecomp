@@ -7,6 +7,9 @@
 #include "common.h"
 #include "util/bxps2memcard.h"
 
+// Descriptive name: what the overlay is doing. An enum: retail stores it past loads of ints.
+enum tMCState { kMCState0 };
+
 // Size 0x174. The virtual functions are declared in the order of the retail vtable (0x002B7A00); their names are
 // this game's addresses.
 class cMCOverlayManager {
@@ -134,7 +137,7 @@ public:
     /* 0x00C */ int Unknown0C;
     /* 0x010 */ int mCanSaveTo;
     /* 0x014 */ int mCanLoadFrom;
-    /* 0x018 */ int mCanDelete;
+    /* 0x018 */ tBool mCanDelete;
     /* 0x01C */ int mCanCancel;
     /* 0x020 */ int Unknown20; // bytes written
     /* 0x024 */ int Unknown24; // bytes read
@@ -145,12 +148,12 @@ public:
     /* 0x038 */ float Unknown38; // the transfer's progress
     /* 0x03C */ float Unknown3C; // the alpha its text is drawn with
     /* 0x040 */ float Unknown40;
-    /* 0x044 */ int Unknown44; // the state
+    /* 0x044 */ tMCState Unknown44; // the state
     /* 0x048 */ char Unknown48[4][0x20];
     /* 0x0C8 */ char Unknown0C8[0x20];
     /* 0x0E8 */ unsigned short Unknown0E8[0x21]; // the save's title
     /* 0x12A */ char Unknown12A[2];
-    /* 0x12C */ int Unknown12C[0x10]; // the state stack
+    /* 0x12C */ tMCState Unknown12C[0x10]; // the state stack
     /* 0x16C */ cPS2MemCard* Unknown16C;
 };
 

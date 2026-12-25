@@ -514,7 +514,7 @@ void cBoarder::initAlways()
     scoring->reset();
     reinterpret_cast<tRiderScoring*>(scoring)->Rider = this;
     RailslideMode = kRSM_None;
-    Unknown1E0 = 0;
+    Unknown1E0 = kRiderUnknown170_0;
 }
 #endif
 
@@ -1143,7 +1143,7 @@ void cBoarder::func_00119220(float height, int avoid)
     if (avoid) {
         tNearRider riders[6];
         int count = 0;
-        for (int i = 0; i < gGameData.Roster.Count; i++) {
+        for (int i = 0; i < gGameData.Roster.NumPlayers; i++) {
             cBoarder* other = D_00337C58->Unknown730->func_001814A8(i);
             if (other != this && ~(other->Unknown140 - Unknown350) < 1000.0f) {
                 riders[count].Rider = other;
@@ -2151,8 +2151,8 @@ void cBoarder::putAt(const t4Vector& position, const t4Vector& velocity, int fla
     AirCycle.clear();
     GateRock.clear();
     BoostPulse.clear();
-    RailslideMode = 0;
-    Unknown1E0 = 0;
+    RailslideMode = kRSM_None;
+    Unknown1E0 = kRiderUnknown170_0;
     BoostPulseHold.clear();
     LeanOffset.clear();
     AnimLean.clear();

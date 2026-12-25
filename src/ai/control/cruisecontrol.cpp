@@ -175,8 +175,8 @@ INCLUDE_ASM("ai/control/cruisecontrol", gainFocus__14cCruiseControli);
 void cCruiseControl::gainFocus(int previous)
 {
     cCruiseControlState::LookBehindSec = 0.0f;
+    RailslideMode = kRSM_None;
     IsJumpHeld = 0;
-    RailslideMode = 0;
 }
 #endif
 
@@ -244,7 +244,7 @@ INCLUDE_ASM("ai/control/cruisecontrol", lookBehind__14cCruiseControl);
 // Once a second, looks for a rider close behind to turn the head to.
 void cCruiseControl::lookBehind()
 {
-    if (*reinterpret_cast<eRiderUnknown170*>(&Unknown1E0) != kRiderUnknown170_0) {
+    if (Unknown1E0 != kRiderUnknown170_0) {
         cCruiseControlState::LookBehindSec = 0.0f;
         return;
     }
@@ -256,7 +256,7 @@ void cCruiseControl::lookBehind()
         if (i != AIIndex) {
             float angle = minradian(Slots[i].Theta - Heading);
             if (Slots[i].XYDist < 1000.6453f && EA::Math::fAbs(angle) > 2.0943952f) {
-                *reinterpret_cast<eRiderUnknown170*>(&Unknown1E0) = kRiderUnknown170_5;
+                Unknown1E0 = kRiderUnknown170_5;
                 Unknown6CF4->GraftingMask = 0x238;
                 if ((angle < 0.0f) == IsRidingFakie) {
                     Unknown6CF4->play(0x43, 0, 5);
@@ -581,13 +581,12 @@ INCLUDE_ASM("ai/control/cruisecontrol", gainFocus__18cLandNormalControli);
 void cLandNormalControl::gainFocus(int previous)
 {
     if (cLandNormalControlState::LandCrouch > 0.25f) {
-        // The word at 0x170 (boarderstate.h has it as the float Unknown1E0) holds an enum.
-        if (*reinterpret_cast<eRiderUnknown170*>(&Unknown1E0) != 0) {
+        if (Unknown1E0 != 0) {
             cRiderAnim* player = Unknown6CF4;
             player->CurrentAnimID = removeCategory6Clips(&player->List);
         }
         unsigned int mask = 0x1FFE;
-        *reinterpret_cast<eRiderUnknown170*>(&Unknown1E0) = kRiderUnknown170_7;
+        Unknown1E0 = kRiderUnknown170_7;
         Unknown6CF4->GraftingMask = mask;
         t4Vector direction = Velocity * (1.0f / Unknown160);
         direction = !(direction - Up * (direction * Up));
@@ -686,7 +685,7 @@ void cPrewindControl::gainFocus(int previous)
     Brake.clear();
     cRiderAnim* player = Unknown6CF4;
     player->CurrentAnimID = removeCategory6Clips(&player->List);
-    *reinterpret_cast<eRiderUnknown170*>(&Unknown1E0) = kRiderUnknown170_0;
+    Unknown1E0 = kRiderUnknown170_0;
     Unknown6CF4->play(0x46, 0, 5);
     cPrewindControlState::Unknown0C = 0;
 }

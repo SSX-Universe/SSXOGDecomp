@@ -224,8 +224,6 @@ int cSequenceStart::initSequence(cBoarderSequence* state, cSkelSequenceList* lis
 
 INCLUDE_ASM("ai/boarderanim", addSequence__14cSequenceStartP16cBoarderSequenceP17cSkelSequenceListiPC18tRiderSequenceInfoi);
 #ifdef SKIP_ASM
-// 99.6%: differing rows checked against the assembly; the description pointer and the frame count are in each
-// other's registers.
 int cSequenceStart::addSequence(cBoarderSequence* state, cSkelSequenceList* list, int id,
                                 const tRiderSequenceInfo* desc, int one)
 {
@@ -244,6 +242,7 @@ int cSequenceStart::addSequence(cBoarderSequence* state, cSkelSequenceList* list
     case 2:
         list->clearAllExpired();
         frames = getClipStateFramesLeft(state);
+        ASSERT(frames);
         state->Weight = 0.0f;
         break;
     case 1:

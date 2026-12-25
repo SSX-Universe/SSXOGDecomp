@@ -1907,7 +1907,7 @@ int getAnnouncerLanguageId()
 
 INCLUDE_ASM("sound/bxspeech", SayResultsScreen__8cBXAudio);
 #ifdef SKIP_ASM
-// 85.75%: checked against the assembly; the behaviour is the same; the saved registers and the code of the kind test
+// 86.3%: checked against the assembly; the behaviour is the same; the saved registers and the code of the kind test
 // in the inner loop
 // Descriptive name. An inline: retail forms the object's address and then the part's.
 static inline tRaceRoster& getCourse(cGameData& data)
@@ -1960,7 +1960,7 @@ void cBXAudio::SayResultsScreen()
                 for (int i = 0; i < count; i++) {
                     int found = 0;
                     for (int j = 0; j < i; j++) {
-                        unsigned int kind = gNews[i].Unknown04;
+                        unsigned int kind = (gNews + i)->Unknown04;
                         unsigned int other = gNews[j].Unknown04;
                         if (kind == other) {
                             found = 1;

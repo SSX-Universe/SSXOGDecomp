@@ -780,7 +780,7 @@ static inline int rank(int value, int low, int high)
 // 81.1%: register choice only; retail builds the result in $v0 and keeps the count in $a1
 extern "C" int func_00154078(cGameData* table)
 {
-    return rank(table->Roster.Unknown284Low, 4, 5);
+    return rank(static_cast<unsigned short>(table->Roster.Unknown284), 4, 5);
 }
 #endif
 
@@ -856,7 +856,7 @@ INCLUDE_ASM("main/gamedata", setupRoster__9cGameData);
 void cGameData::setupRoster()
 {
     if (Roster.Track == 10) {
-        Roster.Mode = 6;
+        Roster.Mode = kGameMode6;
     }
     setupEvent();
     int i;
@@ -884,7 +884,7 @@ void cGameData::chooseNextScreen()
         Unknown1670 = Circuit.nextRace();
     } else {
         if (Roster.Mode == 6) {
-            Roster.Mode = 4;
+            Roster.Mode = kGameMode4;
         }
         Unknown1670 = 2;
     }
@@ -1147,7 +1147,7 @@ int cGameData::getPoints(int player)
 
 INCLUDE_ASM("main/gamedata", raiseStat__9cGameDataii);
 #ifdef SKIP_ASM
-// 82.3%: checked against the assembly; the behaviour is the same; registers, and the order of the loads around the
+// 89.7%: checked against the assembly; the behaviour is the same; registers, and the order of the loads around the
 // two divisions
 int cGameData::raiseStat(int player, int stat)
 {
@@ -1172,7 +1172,7 @@ int cGameData::raiseStat(int player, int stat)
 
 INCLUDE_ASM("main/gamedata", lowerStat__9cGameDataii);
 #ifdef SKIP_ASM
-// 74.5%: checked against the assembly; the behaviour is the same; registers, and the order of the loads around the
+// 86.4%: checked against the assembly; the behaviour is the same; registers, and the order of the loads around the
 // two divisions
 int cGameData::lowerStat(int player, int stat)
 {
@@ -1590,7 +1590,7 @@ void cGameData::func_00155BE8(int player, int value)
 {
     tRiderRecord* record = Slots[findSlot(player)].Record;
     ASSERT(record != 0);
-    record->Unknown0C = value;
+    record->Unknown0C = static_cast<tRiderVoice>(value);
 }
 #endif
 
@@ -1610,7 +1610,7 @@ void cGameData::func_00155C68(int player, int value)
 {
     tRiderRecord* record = Slots[findSlot(player)].Record;
     ASSERT(record != 0);
-    record->Unknown08 = value;
+    record->Unknown08 = static_cast<tRiderStance>(value);
 }
 #endif
 
@@ -1636,7 +1636,7 @@ void cGameData::setSpecialBoard(int player, int value)
 
 INCLUDE_ASM("main/gamedata", endRace__9cGameData);
 #ifdef SKIP_ASM
-// 82.93%: checked against the assembly; the behaviour is the same; registers and the frame; 8 bytes longer
+// 89.6%: checked against the assembly; the behaviour is the same; registers and the frame; 8 bytes longer
 // The new best-list entries of the race just run, noted for the overlay.
 struct tNewRecord {
     /* 0x0 */ int Index; // the rider, -1 when unused
@@ -1649,8 +1649,9 @@ extern tNewRecord gNewRecords[5];
 // 82.9%: registers and the frame; 8 bytes longer
 void cGameData::endRace()
 {
+    int i;
     if (getMode() == 3 || getMode() == 5) {
-        for (int i = 0; i < Roster.Count; i++) {
+        for (i = 0; i < Roster.NumPlayers; i++) {
             if (Roster.Players[i].Rider >= 0) {
                 if (*reinterpret_cast<int*>(reinterpret_cast<char*>(D_002852F8.getGame()->getRider(i)) + 0x348) <= 0) {
                     clearNew(Roster.Players[i].Rider);
@@ -1677,7 +1678,7 @@ void cGameData::endRace()
     switch (mode) {
     case 3:
     case 5:
-        for (int i = 0; i < Roster.Count; i++) {
+        for (i = 0; i < Roster.NumPlayers; i++) {
             int place = Heat.Places[i];
             tRacePlayer* player = &Roster.Players[place];
             if (player->Rider >= 0) {
@@ -1700,7 +1701,7 @@ void cGameData::endRace()
         break;
     case 2:
     case 4:
-        for (int i = 0; i < Roster.Count; i++) {
+        for (i = 0; i < Roster.NumPlayers; i++) {
             int place = Heat.Places[i];
             tRacePlayer* player = &Roster.Players[place];
             if (player->Rider >= 0) {
@@ -1808,13 +1809,10 @@ void cGameData::resetRecord(tRiderDef* rider, tRiderRecord* record)
 {
     record->Rider = rider->Unknown00;
     record->Unknown04 = rider->Unknown1C;
-    record->Outfit = 0;
     record->Board = 0;
-    // Both are loaded, in this order, before either store.
-    int unknown24 = rider->Unknown24;
-    int unknown34 = rider->Unknown34;
-    record->Unknown0C = unknown34;
-    record->Unknown08 = unknown24;
+    record->Unknown08 = rider->Unknown24;
+    record->Unknown0C = rider->Unknown34;
+    record->Outfit = 0;
 }
 #endif
 
@@ -2210,30 +2208,30 @@ tNewRecord gNewRecords[5] = { 0 };
 
 // The riders.
 tRiderDef gRiderRecords[24] = {
-    { 0, "Hiro", 676354096, 1075325464, 707278868, 405815323, { 0x5A, 0x63, 0x40, 0x3C }, 0, { -93, 80, 0 }, 0x3F4CCCCD, 0, 2, 0, 0, 0, 5 },
-    { 1, "Kaori", 341717016, 1210851358, 543049768, 607268910, { 0x49, 0x4C, 0x3F, 0x63 }, 0, { -106, 60, 0 }, 0x3F333333, 0, 1, 11, 1, 1, 2 },
-    { 2, "Jurgen", 793782292, 1075189038, 607135772, 425680409, { 0x48, 0x52, 0x63, 0x32 }, 0, { -61, 95, 0 }, 0x3F800000, 0, 0, 22, 2, 2, 8 },
-    { 3, "Mac", 542652444, 674176032, 441998896, 792209449, { 0x44, 0x46, 0x55, 0x63 }, 0, { -91, 65, 0 }, 0x3F570A3D, 0, 1, 33, 3, 3, 7 },
-    { 4, "Moby", 608722732, 1025254442, 441462806, 424952348, { 0x41, 0x4E, 0x4A, 0x5D }, 0, { -84, 75, 0 }, 0x3F5EB852, 1, 0, 44, 4, 4, 1 },
-    { 5, "Zoe", 473712672, 1378101288, 608059940, 676476972, { 0x54, 0x54, 0x4E, 0x50 }, 0, { -88, 65, 0 }, 0x3F59999A, 0, 0, 55, 5, 5, 4 },
-    { 6, "JP", 339228452, 1479021596, 641224754, 742936618, { 0x4D, 0x48, 0x4B, 0x5E }, 0, { -79, 85, 0 }, 0x3F666666, 1, 1, 66, 6, 6, 3 },
-    { 7, "Elise", 741359656, 806890524, 674775084, 457201700, { 0x63, 0x5B, 0x40, 0x4B }, 0, { -76, 70, 0 }, 0x3F70A3D7, 1, 0, 77, 7, 7, 6 },
-    { 8, "Luther", 505287700, 169743380, 673057310, 503974430, { 0x41, 0x41, 0x41, 0x41 }, 0, { -96, 50, 0 }, 0x3F400000, 1, 0, 96, 1, 7, 0 },
-    { 9, "Anton", 336862750, 505290270, 503979550, 504634890, { 0x41, 0x3C, 0x41, 0x41 }, 0, { -106, 55, 0 }, 0x3F4CCCCD, 0, 0, 97, 7, 7, 0 },
-    { 10, "Claude", 505290260, 169743380, 673062430, 503979550, { 0x41, 0x37, 0x41, 0x41 }, 0, { -116, 40, 0 }, 0x3F733333, 0, 2, 98, 7, 7, 0 },
-    { 11, "Moses", 505290270, 336862750, 505290270, 503979550, { 0x3C, 0x37, 0x41, 0x41 }, 0, { -79, 80, 0 }, 0x3F400000, 1, 1, 99, 5, 7, 0 },
-    { 12, "Guy", 503979550, 337518090, 840176660, 168435230, { 0x3C, 0x37, 0x3C, 0x41 }, 0, { -81, 60, 0 }, 0x3F4CCCCD, 0, 2, 100, 4, 7, 0 },
-    { 13, "Spike", 337518110, 337518100, 840179210, 169090590, { 0x32, 0x37, 0x41, 0x41 }, 0, { -101, 85, 0 }, 0x3F733333, 0, 0, 101, 6, 7, 0 },
-    { 14, "Mike", 169745960, 168435230, 1008601630, 503979530, { 0x37, 0x3C, 0x41, 0x41 }, 0, { -61, 105, 0 }, 0x3F800000, 1, 0, 102, 2, 7, 0 },
-    { 15, "Ron", 505290270, 505290270, 505290270, 503979550, { 0x37, 0x41, 0x3C, 0x32 }, 0, { -76, 103, 0 }, 0x3F400000, 0, 2, 103, 5, 7, 0 },
-    { 16, "Troy", 336860180, 336860180, 672404500, 336860180, { 0x3C, 0x41, 0x37, 0x32 }, 0, { -81, 83, 0 }, 0x3F4CCCCD, 1, 0, 104, 7, 7, 0 },
-    { 17, "Willy", 336860180, 336860180, 840176660, 336860180, { 0x3C, 0x3C, 0x37, 0x37 }, 0, { -61, 105, 0 }, 0x3F666666, 1, 1, 105, 2, 7, 0 },
-    { 18, "Polly", 336204820, 169088020, 336204820, 336204820, { 0x37, 0x37, 0x37, 0x37 }, 0, { -56, 88, 0 }, 0x3F400000, 0, 2, 106, 1, 7, 0 },
-    { 19, "Macy", 336860190, 336204810, 504629780, 336204820, { 0x32, 0x3C, 0x3C, 0x37 }, 0, { -81, 99, 0 }, 0x3F666666, 0, 0, 107, 0, 7, 0 },
-    { 20, "Molly", 336204830, 336204810, 336202260, 336204810, { 0x37, 0x41, 0x32, 0x32 }, 0, { -76, 88, 0 }, 0x3F400000, 1, 0, 108, 1, 7, 0 },
-    { 21, "Chase", 169085460, 168432650, 336857610, 336202260, { 0x32, 0x37, 0x32, 0x37 }, 0, { -81, 73, 0 }, 0x3F4CCCCD, 0, 1, 109, 5, 7, 0 },
-    { 22, "Saskia", 168430110, 169085450, 336202260, 168432650, { 0x37, 0x32, 0x32, 0x32 }, 0, { -96, 55, 0 }, 0x3F666666, 0, 2, 110, 5, 7, 0 },
-    { 23, "Ruby", 168430120, 168430090, 503974410, 168430090, { 0x32, 0x32, 0x32, 0x32 }, 0, { -106, 55, 0 }, 0x3F4CCCCD, 1, 1, 111, 7, 7, 0 },
+    { kRiderHiro, "Hiro", 676354096, 1075325464, 707278868, 405815323, { 0x5A, 0x63, 0x40, 0x3C }, 0, { -93, 80, 0 }, 0x3F4CCCCD, kStanceRegular, 2, 0, 0, static_cast<tRiderVoice>(0), 5 },
+    { kRiderKaori, "Kaori", 341717016, 1210851358, 543049768, 607268910, { 0x49, 0x4C, 0x3F, 0x63 }, 0, { -106, 60, 0 }, 0x3F333333, kStanceRegular, 1, 11, 1, static_cast<tRiderVoice>(1), 2 },
+    { kRiderJurgen, "Jurgen", 793782292, 1075189038, 607135772, 425680409, { 0x48, 0x52, 0x63, 0x32 }, 0, { -61, 95, 0 }, 0x3F800000, kStanceRegular, 0, 22, 2, static_cast<tRiderVoice>(2), 8 },
+    { kRiderMac, "Mac", 542652444, 674176032, 441998896, 792209449, { 0x44, 0x46, 0x55, 0x63 }, 0, { -91, 65, 0 }, 0x3F570A3D, kStanceRegular, 1, 33, 3, static_cast<tRiderVoice>(3), 7 },
+    { kRiderMoby, "Moby", 608722732, 1025254442, 441462806, 424952348, { 0x41, 0x4E, 0x4A, 0x5D }, 0, { -84, 75, 0 }, 0x3F5EB852, kStanceGoofy, 0, 44, 4, static_cast<tRiderVoice>(4), 1 },
+    { kRiderZoe, "Zoe", 473712672, 1378101288, 608059940, 676476972, { 0x54, 0x54, 0x4E, 0x50 }, 0, { -88, 65, 0 }, 0x3F59999A, kStanceRegular, 0, 55, 5, static_cast<tRiderVoice>(5), 4 },
+    { kRiderJP, "JP", 339228452, 1479021596, 641224754, 742936618, { 0x4D, 0x48, 0x4B, 0x5E }, 0, { -79, 85, 0 }, 0x3F666666, kStanceGoofy, 1, 66, 6, static_cast<tRiderVoice>(6), 3 },
+    { kRiderElise, "Elise", 741359656, 806890524, 674775084, 457201700, { 0x63, 0x5B, 0x40, 0x4B }, 0, { -76, 70, 0 }, 0x3F70A3D7, kStanceGoofy, 0, 77, 7, static_cast<tRiderVoice>(7), 6 },
+    { kRiderLuther, "Luther", 505287700, 169743380, 673057310, 503974430, { 0x41, 0x41, 0x41, 0x41 }, 0, { -96, 50, 0 }, 0x3F400000, kStanceGoofy, 0, 96, 1, static_cast<tRiderVoice>(7), 0 },
+    { kRiderAnton, "Anton", 336862750, 505290270, 503979550, 504634890, { 0x41, 0x3C, 0x41, 0x41 }, 0, { -106, 55, 0 }, 0x3F4CCCCD, kStanceRegular, 0, 97, 7, static_cast<tRiderVoice>(7), 0 },
+    { kRiderClaude, "Claude", 505290260, 169743380, 673062430, 503979550, { 0x41, 0x37, 0x41, 0x41 }, 0, { -116, 40, 0 }, 0x3F733333, kStanceRegular, 2, 98, 7, static_cast<tRiderVoice>(7), 0 },
+    { kRiderMoses, "Moses", 505290270, 336862750, 505290270, 503979550, { 0x3C, 0x37, 0x41, 0x41 }, 0, { -79, 80, 0 }, 0x3F400000, kStanceGoofy, 1, 99, 5, static_cast<tRiderVoice>(7), 0 },
+    { kRiderGuy, "Guy", 503979550, 337518090, 840176660, 168435230, { 0x3C, 0x37, 0x3C, 0x41 }, 0, { -81, 60, 0 }, 0x3F4CCCCD, kStanceRegular, 2, 100, 4, static_cast<tRiderVoice>(7), 0 },
+    { kRiderSpike, "Spike", 337518110, 337518100, 840179210, 169090590, { 0x32, 0x37, 0x41, 0x41 }, 0, { -101, 85, 0 }, 0x3F733333, kStanceRegular, 0, 101, 6, static_cast<tRiderVoice>(7), 0 },
+    { kRiderMike, "Mike", 169745960, 168435230, 1008601630, 503979530, { 0x37, 0x3C, 0x41, 0x41 }, 0, { -61, 105, 0 }, 0x3F800000, kStanceGoofy, 0, 102, 2, static_cast<tRiderVoice>(7), 0 },
+    { kRiderRon, "Ron", 505290270, 505290270, 505290270, 503979550, { 0x37, 0x41, 0x3C, 0x32 }, 0, { -76, 103, 0 }, 0x3F400000, kStanceRegular, 2, 103, 5, static_cast<tRiderVoice>(7), 0 },
+    { kRiderTroy, "Troy", 336860180, 336860180, 672404500, 336860180, { 0x3C, 0x41, 0x37, 0x32 }, 0, { -81, 83, 0 }, 0x3F4CCCCD, kStanceGoofy, 0, 104, 7, static_cast<tRiderVoice>(7), 0 },
+    { kRiderWilly, "Willy", 336860180, 336860180, 840176660, 336860180, { 0x3C, 0x3C, 0x37, 0x37 }, 0, { -61, 105, 0 }, 0x3F666666, kStanceGoofy, 1, 105, 2, static_cast<tRiderVoice>(7), 0 },
+    { kRiderPolly, "Polly", 336204820, 169088020, 336204820, 336204820, { 0x37, 0x37, 0x37, 0x37 }, 0, { -56, 88, 0 }, 0x3F400000, kStanceRegular, 2, 106, 1, static_cast<tRiderVoice>(7), 0 },
+    { kRiderMacy, "Macy", 336860190, 336204810, 504629780, 336204820, { 0x32, 0x3C, 0x3C, 0x37 }, 0, { -81, 99, 0 }, 0x3F666666, kStanceRegular, 0, 107, 0, static_cast<tRiderVoice>(7), 0 },
+    { kRiderMolly, "Molly", 336204830, 336204810, 336202260, 336204810, { 0x37, 0x41, 0x32, 0x32 }, 0, { -76, 88, 0 }, 0x3F400000, kStanceGoofy, 0, 108, 1, static_cast<tRiderVoice>(7), 0 },
+    { kRiderChase, "Chase", 169085460, 168432650, 336857610, 336202260, { 0x32, 0x37, 0x32, 0x37 }, 0, { -81, 73, 0 }, 0x3F4CCCCD, kStanceRegular, 1, 109, 5, static_cast<tRiderVoice>(7), 0 },
+    { kRiderSaskia, "Saskia", 168430110, 169085450, 336202260, 168432650, { 0x37, 0x32, 0x32, 0x32 }, 0, { -96, 55, 0 }, 0x3F666666, kStanceRegular, 2, 110, 5, static_cast<tRiderVoice>(7), 0 },
+    { kRiderRuby, "Ruby", 168430120, 168430090, 503974410, 168430090, { 0x32, 0x32, 0x32, 0x32 }, 0, { -106, 55, 0 }, 0x3F4CCCCD, kStanceGoofy, 1, 111, 7, static_cast<tRiderVoice>(7), 0 },
 };
 
 // The boards each rider can have.

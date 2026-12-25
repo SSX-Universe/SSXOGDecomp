@@ -35,7 +35,7 @@ extern cPadCache gPadCache;
 extern cBXAudio* gpBXAudio;
 extern float D_002C5218;
 extern unsigned short gResultsHeadings[];
-extern unsigned short gResultsCells[];
+extern unsigned short gResultsCells[][16][0x40]; // [column][row], eight columns: gResultsColumn1 is the second
 extern int gResultsText[];
 extern c2DRender gShapeRenderer;
 
@@ -1747,7 +1747,7 @@ void cResultsOverlay::renderFront()
                 }
             }
             const unsigned short* cell =
-                gResultsCells + column * 0x400 + row * 0x40;
+                gResultsCells[column][row];
             if (cell) {
                 cFont* font = gResultsText[column] ? menu : title;
                 float x;
@@ -2103,8 +2103,6 @@ void cPauseMenuOverlay::drawMainMenu()
 
 INCLUDE_ASM("ui/overlayman", updateMainMenu__17cPauseMenuOverlay);
 #ifdef SKIP_ASM
-// 89.4%: checked against the assembly; retail shares one call of setMessage between case 3 and both ways of
-// case 4; here they are separate
 void cPauseMenuOverlay::updateMainMenu()
 {
     tPauseMenu* menu = &Menus[0];
@@ -2147,6 +2145,8 @@ void cPauseMenuOverlay::updateMainMenu()
                 setMessage(D_002C522C, 0, D_002C5224, 0, D_002C5220);
             }
             break;
+        default:
+            ASSERT(0);
         }
     }
 }
@@ -2532,7 +2532,6 @@ void cPopAsyncLoadOverlay::renderFront()
 
 INCLUDE_ASM("ui/overlayman", addPopLines__17cPopFinishOverlayPC8tPopLinei);
 #ifdef SKIP_ASM
-// 91.3%: checked against the assembly; the line pointer's copy and the two index registers differ
 void cPopFinishOverlay::addPopLines(const tPopLine* line, int view)
 {
     ASSERT(line);
@@ -2572,7 +2571,7 @@ void cPopFinishOverlay::addPopLine(const tPopLine* line, int view)
     lines[count].Unknown08 = line->Unknown08 * Unknown24;
     lines[count].Unknown0C = line->Unknown0C * Unknown28;
     count++;
-    lines[count].Type = -1;
+    lines[count].Type = kPopLineEnd;
     count++;
     counts[view] = count;
 }
@@ -2599,7 +2598,7 @@ void cPopFinishOverlay::onShow(int arg)
 
 INCLUDE_ASM("ui/overlayman", updateOverlay__17cPopFinishOverlay);
 #ifdef SKIP_ASM
-// 84.9%: checked against the assembly; registers, and where the tables' addresses are made
+// 96.3%: the register of the rider's counts
 extern tPopLine D_002B63B8[]; // the medals' lines
 extern tPopLine D_002B63E8[];
 extern const tPopLine* kPlacePopLines[];
@@ -2613,21 +2612,22 @@ void cPopFinishOverlay::updateOverlay()
     for (int i = 0; i < 2; i++) {
         if (Unknown34[i] && --Unknown2C[i] == 0) {
             Unknown34[i] = 0;
-            Unknown3C[i] = 0;
+            Unknown3C[i] = kFalse;
             Unknown44[i] = 0;
             gViewPopText[i][0] = 0;
             switch (gGameData.Roster.Mode) {
             case 3:
             case 5: {
-                cBoarder* rider = D_002852F8.getGame()->Views[i].Boarder;
-                if (!(static_cast<float>(rider->FinishTime) <= 0.0f)) {
-                    int score = rider->RiderMetrix.UnknownD0;
+                cBoarder* rider = D_002852F8.getGame()->func_00181D40(i)->Boarder;
+                tAIUnknown5894& run = rider->getUnknown83D0();
+if (!(static_cast<float>(rider->FinishTime) <= 0.0f)) {
+                    int score = rider->getUnknown83D0().Unknown70;
                     USTR_asciisprintf(gViewPopText[i], "%d", score);
                     tRaceRoster* roster = gGameData.getRoster();
                     if (roster->NumPlayers < 2) {
                         int place = getShowoffMedal(score, roster->Track);
                         if (place != 3) {
-                            Unknown3C[i] = 1;
+                            Unknown3C[i] = kTrue;
                             addPopLine(&D_002B63B8[place], i);
                             addPopLines(kPlacePopLines[place], i);
                             addPopLines(D_002B63E8, i);
@@ -2638,16 +2638,16 @@ void cPopFinishOverlay::updateOverlay()
             }
             case 2:
             case 8: {
-                cBoarder* rider = D_002852F8.getGame()->Views[i].Boarder;
-                Unknown3C[i] = 1;
+                cBoarder* rider = D_002852F8.getGame()->func_00181D40(i)->Boarder;
+                Unknown3C[i] = kTrue;
                 addPopLines(kPlacePopLines[rider->RaceRanking], i);
                 addPopLines(D_002B63E8, i);
                 formatTime(rider->estimateFinishTime(), gViewPopText[i]);
                 break;
             }
             case 4: {
-                Unknown3C[i] = 1;
-                cBoarder* rider = D_002852F8.getGame()->Views[i].Boarder;
+                Unknown3C[i] = kTrue;
+                cBoarder* rider = D_002852F8.getGame()->func_00181D40(i)->Boarder;
                 int place = rider->RaceRanking;
                 int event = func_00154078(&gGameData);
                 if (event == 3) {
@@ -2665,6 +2665,7 @@ void cPopFinishOverlay::updateOverlay()
         }
     }
 }
+
 #endif
 
 INCLUDE_ASM("ui/overlayman", renderBack__17cPopFinishOverlay);
@@ -2815,7 +2816,7 @@ void cRaceResultsOverlay::onShow(int arg)
 
 INCLUDE_ASM("ui/overlayman", setupRaceStandings__19cRaceResultsOverlay);
 #ifdef SKIP_ASM
-// 86.2%: checked against the assembly; retail keeps the roster's address and the order's in registers of their own
+// 86.6%: checked against the assembly; retail keeps the roster's address and the order's in registers of their own
 // Sets up a race's final standings: the headings, the prompts for the game's mode and a line per rider.
 void cRaceResultsOverlay::setupRaceStandings()
 {
@@ -2839,7 +2840,7 @@ void cRaceResultsOverlay::setupRaceStandings()
     copyText(headings + 0x80, text(0x44));
     copyText(headings + 0xC0, text(0x14));
     cResultsOverlay::NumColumns = 4;
-    cResultsOverlay::NumRows = roster->Count;
+    cResultsOverlay::NumRows = roster->NumPlayers;
     MessageY = 345.0f;
     MessageX = 320.0f;
 
@@ -2870,7 +2871,7 @@ void cRaceResultsOverlay::setupRaceStandings()
         } else {
             // Whether none of the better half is a player.
             int beaten = 1;
-            for (int i = 0; i < roster->Count / 2; i++) {
+            for (int i = 0; i < roster->NumPlayers / 2; i++) {
                 if (roster->Players[order[i]].Rider >= 0) {
                     beaten = 0;
                     break;
@@ -2894,8 +2895,8 @@ void cRaceResultsOverlay::setupRaceStandings()
         }
     }
 
-    unsigned short* table = gResultsCells;
-    for (int i = 0; i < roster->Count; i++) {
+    unsigned short* table = gResultsCells[0][0];
+    for (int i = 0; i < roster->NumPlayers; i++) {
         int rider = order[i];
         USTR_asciisprintf(table + i * 0x40, "%d", i + 1);
         widenText(table + 0x400 + i * 0x40, (&roster->Players[rider])->Name);
@@ -2939,11 +2940,11 @@ void cRaceResultsOverlay::func_001AF5F0()
     copyText(heading + 0xC0, LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x18));
     cResultsOverlay::NumColumns = 4;
     tRaceRoster* roster = &gGameData.Roster;
-    cResultsOverlay::NumRows = roster->Count;
-    for (int i = 0; i < roster->Count; i++) {
+    cResultsOverlay::NumRows = roster->NumPlayers;
+    for (int i = 0; i < roster->NumPlayers; i++) {
         int place = D_0027BC0C[i];
         const tRiderResult* result = &gGameData.Results[place];
-        USTR_asciisprintf(gResultsCells + i * 0x40, "%d", i + 1);
+        USTR_asciisprintf(gResultsCells[0][i], "%d", i + 1);
         widenText(gResultsColumn1 + i * 0x40, roster->Players[place].Name);
         USTR_asciisprintf(gResultsColumn2 + i * 0x40, "%d", result->Unknown44);
         USTR_asciisprintf(gResultsColumn3 + i * 0x40, "%d", result->Unknown48);
@@ -2955,14 +2956,16 @@ void cRaceResultsOverlay::func_001AF5F0()
 
 INCLUDE_ASM("ui/overlayman", addStatRows);
 #ifdef SKIP_ASM
-// 64.8%: 56 bytes shorter: retail works out each cell's address in another way (checked against the assembly)
+// 91.7%: retail works out the quotients and the time before the address of their cell, and keeps gNewRecords in a
+// register through the search
 // Writes a rider's statistics into two columns of the table, from the row given; gives the next free row. The first
 // heading says whether the rider is among those of gNewRecords.
 extern "C" int addStatRows(cScreenOverlay* overlay, const tResultsRider* record, int row)
 {
     int first = row;
     int column = record->Column;
-    const tRiderResult* stats = &gGameData.Results[record->Index];
+    cGameData* table = &gGameData;
+    const tRiderResult* stats = &table->Results[record->Index];
     bool found = false;
     for (int i = 0; gNewRecords[i].Index >= 0; i++) {
         if (gNewRecords[i].Index == record->Index) {
@@ -2970,47 +2973,45 @@ extern "C" int addStatRows(cScreenOverlay* overlay, const tResultsRider* record,
             break;
         }
     }
-    unsigned short* labels = gResultsCells + column * 0x400;
     if (!found) {
-        copyText(labels + row * 0x40, LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x2C));
+        copyText(gResultsCells[column][row], LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x2C));
     } else {
-        copyText(labels + row * 0x40, LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x69));
+        copyText(gResultsCells[column][row], LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x69));
     }
     row++;
-    widenText(labels + row * 0x40, D_002C50D0);
+    widenText(gResultsCells[column][row], D_002C50D0);
     row++;
-    copyText(labels + row * 0x40, LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x2E));
+    copyText(gResultsCells[column][row], LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x2E));
     row++;
-    unsigned short* values = gResultsCells + (column + 2) * 0x400;
-    copyText(labels + row * 0x40, LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x2F));
+    copyText(gResultsCells[column][row], LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x2F));
     row++;
-    copyText(labels + row * 0x40, LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x30));
+    copyText(gResultsCells[column][row], LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x30));
     row++;
-    copyText(labels + row * 0x40, LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x31));
+    copyText(gResultsCells[column][row], LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x31));
     row++;
-    copyText(labels + row * 0x40, LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x2D));
+    copyText(gResultsCells[column][row], LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x2D));
     row = first;
-    USTR_asciisprintf(values + row * 0x40, "%d", stats->Score);
+    column += 2;
+    USTR_asciisprintf(gResultsCells[column][row], "%d", stats->Score);
     row++;
-    widenText(values + row * 0x40, D_002C50D0);
+    widenText(gResultsCells[column][row], D_002C50D0);
     row++;
-    USTR_asciisprintf(values + row * 0x40, "%d", stats->Unknown00 / 180);
+    USTR_asciisprintf(gResultsCells[column][row], "%d", stats->Unknown00 / 180);
     row++;
-    USTR_asciisprintf(values + row * 0x40, "%d", stats->Unknown04 / 360);
+    USTR_asciisprintf(gResultsCells[column][row], "%d", stats->Unknown04 / 360);
     row++;
-    USTR_asciisprintf(values + row * 0x40, "%d", stats->Unknown08);
+    USTR_asciisprintf(gResultsCells[column][row], "%d", stats->Unknown08);
     row++;
-    USTR_asciisprintf(values + row * 0x40, "%d", stats->Unknown0C);
+    USTR_asciisprintf(gResultsCells[column][row], "%d", stats->Unknown0C);
     row++;
-    formatTime(static_cast<int>(stats->Unknown58 * 100.0f),
-                  values + row * 0x40);
+    formatTime(static_cast<int>(stats->Unknown58 * 100.0f), gResultsCells[column][row]);
     return row + 1;
 }
 #endif
 
 INCLUDE_ASM("ui/overlayman", setupRaceResults__19cRaceResultsOverlay);
 #ifdef SKIP_ASM
-// 73.8%: checked against the assembly; merges the branches differently; registers
+// 75.2%: checked against the assembly; merges the branches differently; registers
 struct tTrickName;
 extern "C" void gGenTrickName(char* text, const tTrickName* trick);
 extern "C" int addStatRows(cScreenOverlay* overlay, const tResultsRider* record, int row);
@@ -3046,14 +3047,14 @@ void cRaceResultsOverlay::setupRaceResults()
         ADD_PROMPT(4, text(0x29));
     }
 
-    for (int i = 0; i < roster->Count; i++) {
+    for (int i = 0; i < roster->NumPlayers; i++) {
         gGenTrickName(gResultsRiders[i].TrickName,
                       reinterpret_cast<const tTrickName*>(results[i].TrickName));
     }
-    cResultsOverlay::NumColumns = roster->Count * 4;
+    cResultsOverlay::NumColumns = roster->NumPlayers * 4;
     copyText(gResultsTitle, text(0xC));
 
-    if (roster->Count == 1) {
+    if (roster->NumPlayers == 1) {
         Medal = getShowoffMedal(results[0].Score,
                                           roster->Track);
         if (roster->Mode == 5) {
@@ -3065,14 +3066,14 @@ void cRaceResultsOverlay::setupRaceResults()
     } else {
         setColumns(130.0f);
         gResultsColumnPositions[0] = 60.0f;
-        widenText(gResultsCells, roster->Players[0].Name);
-        widenText(gResultsCells + 0x1C00, roster->Players[1].Name);
+        widenText(gResultsCells[0][0], roster->Players[0].Name);
+        widenText(gResultsCells[7][0], roster->Players[1].Name);
 
         // The riders with the best score are highlighted, unless they all have it.
         int* winners = Winners;
         int& count = NumWinners;
         int best = -1;
-        for (int i = 0; i < roster->Count; i++) {
+        for (int i = 0; i < roster->NumPlayers; i++) {
             const int* score = &results[i].Score;
             if (best < *score) {
                 winners[0] = i;
@@ -3083,7 +3084,7 @@ void cRaceResultsOverlay::setupRaceResults()
                 count++;
             }
         }
-        if (count == roster->Count) {
+        if (count == roster->NumPlayers) {
             count = 0;
         } else {
             for (int i = 0; i < count; i++) {
@@ -3101,7 +3102,7 @@ void cRaceResultsOverlay::setupRaceResults()
     cResultsOverlay::NumRows = 2;
     gResultsRowColours[0] = 0;
     gResultsRowColours[2] = 1;
-    for (int i = 0; i < roster->Count; i++) {
+    for (int i = 0; i < roster->NumPlayers; i++) {
         int rows = addStatRows(static_cast<cBackdropOverlay*>(this),
                                  &gResultsRiders[i], 2);
         if (cResultsOverlay::NumRows < rows) {
@@ -3139,47 +3140,52 @@ void cRaceResultsOverlay::setupRaceResults()
 
 INCLUDE_ASM("ui/overlayman", addResultRows);
 #ifdef SKIP_ASM
-// 59.1%: checked against the assembly; retail keeps each line number (row + n) from the labels for the values;
-// registers
+// 64.5%: retail keeps the numbers of the lines on the stack, not their offsets, and works out each time before its cell
 // Writes a rider's result as eleven lines, labels in one column and values in the next, and returns the line after.
 extern "C" int addResultRows(cRaceResultsOverlay* overlay, tResultsRider* rider, int row)
 {
-    cGameData* table = &gGameData;
-    const tRiderResult* result = &table->Results[rider->Index];
+    const tRiderResult* result = &gGameData.Results[rider->Index];
     int column = rider->Column;
-    // Columns of 16 lines of 64 characters.
-    unsigned short* labels = gResultsCells + column * 0x400;
-    unsigned short* values = gResultsCells + (column + 1) * 0x400;
 
-    copyText(labels + row * 0x40, text(0x2C));
-    copyText(labels + (row + 1) * 0x40, text(0x33));
-    copyText(labels + (row + 2) * 0x40, text(0x34));
-    copyText(labels + (row + 3) * 0x40, text(0x35));
-    copyText(labels + (row + 4) * 0x40, text(0x36));
-    copyText(labels + (row + 5) * 0x40, text(0x2D));
-    copyText(labels + (row + 6) * 0x40, text(0x37));
-    copyText(labels + (row + 7) * 0x40, text(0x38));
-    copyText(labels + (row + 8) * 0x40, text(0x39));
-    widenText(labels + (row + 9) * 0x40, D_002C50D0);
-    copyText(labels + (row + 10) * 0x40, text(0x3A));
-
-    USTR_asciisprintf(values + row * 0x40, "%d", result->Score);
-    USTR_asciisprintf(values + (row + 1) * 0x40, "%d km/h",
+    copyText(gResultsCells[column][row], text(0x2C));
+    int row1 = row + 1;
+    copyText(gResultsCells[column][row1], text(0x33));
+    int row2 = row + 2;
+    copyText(gResultsCells[column][row2], text(0x34));
+    int row3 = row + 3;
+    copyText(gResultsCells[column][row3], text(0x35));
+    int row4 = row + 4;
+    copyText(gResultsCells[column][row4], text(0x36));
+    int row5 = row + 5;
+    copyText(gResultsCells[column][row5], text(0x2D));
+    int row6 = row + 6;
+    copyText(gResultsCells[column][row6], text(0x37));
+    int row7 = row + 7;
+    copyText(gResultsCells[column][row7], text(0x38));
+    int row8 = row + 8;
+    copyText(gResultsCells[column][row8], text(0x39));
+    int row9 = row + 9;
+    widenText(gResultsCells[column][row9], D_002C50D0);
+    int row10 = row + 10;
+    copyText(gResultsCells[column][row10], text(0x3A));
+    column++;
+    USTR_asciisprintf(gResultsCells[column][row], "%d", result->Score);
+    USTR_asciisprintf(gResultsCells[column][row1], "%d km/h",
                   static_cast<int>(result->Unknown5C /
                                    result->Unknown60));
-    USTR_asciisprintf(values + (row + 2) * 0x40, "%d", result->Unknown10);
-    USTR_asciisprintf(values + (row + 3) * 0x40, "%d", result->Unknown18);
-    USTR_asciisprintf(values + (row + 4) * 0x40, "%d", result->Unknown14);
+    USTR_asciisprintf(gResultsCells[column][row2], "%d", result->Unknown10);
+    USTR_asciisprintf(gResultsCells[column][row3], "%d", result->Unknown18);
+    USTR_asciisprintf(gResultsCells[column][row4], "%d", result->Unknown14);
     formatTime(static_cast<int>(result->Unknown58 * 100.0f),
-                  values + (row + 5) * 0x40);
+                  gResultsCells[column][row5]);
     formatTime(static_cast<int>(result->Unknown4C * 100.0f),
-                  values + (row + 6) * 0x40);
+                  gResultsCells[column][row6]);
     formatTime(static_cast<int>(result->Unknown50 * 100.0f),
-                  values + (row + 7) * 0x40);
+                  gResultsCells[column][row7]);
     formatTime(static_cast<int>(result->Unknown54 * 100.0f),
-                  values + (row + 8) * 0x40);
-    widenText(values + (row + 9) * 0x40, D_002C50D0);
-    formatTime(table->Heat.Times[rider->Index], values + (row + 10) * 0x40);
+                  gResultsCells[column][row8]);
+    widenText(gResultsCells[column][row9], D_002C50D0);
+    formatTime(gGameData.Heat.Times[rider->Index], gResultsCells[column][row10]);
     return row + 11;
 }
 #endif
@@ -3203,20 +3209,20 @@ void cRaceResultsOverlay::func_001B0688()
     ADD_PROMPT(3, LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x73));
     copyText(gResultsTitle, LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0xD));
     setColumns(87.0f);
-    if (roster->Count == 1) {
+    if (roster->NumPlayers == 1) {
         gResultsColumnPositions[0] = 180.0f;
         cResultsOverlay::NumColumns = 3;
-        widenText(gResultsCells, roster->Players[0].Name);
+        widenText(gResultsCells[0][0], roster->Players[0].Name);
     } else {
         gResultsColumnPositions[0] = 40.0f;
         cResultsOverlay::NumColumns = 7;
-        widenText(gResultsCells, roster->Players[0].Name);
-        widenText(gResultsCells + 0x1000, roster->Players[1].Name);
+        widenText(gResultsCells[0][0], roster->Players[0].Name);
+        widenText(gResultsCells[4][0], roster->Players[1].Name);
     }
     gResultsRiders[0].Column = 1;
     gResultsRiders[1].Column = 5;
     cResultsOverlay::NumRows = 2;
-    for (i = 0; i < roster->Count; i++) {
+    for (i = 0; i < roster->NumPlayers; i++) {
         int rows = addResultRows(this, &gResultsRiders[i], 2);
         if (cResultsOverlay::NumRows < rows) {
             cResultsOverlay::NumRows = rows;
@@ -3334,7 +3340,7 @@ void cRaceResultsOverlay::renderBack()
             y += 40.0f;
         }
     } else {
-        if (gGameData.Roster.Mode == 1 && gGameData.Roster.Count == 2) {
+        if (gGameData.Roster.Mode == 1 && gGameData.Roster.NumPlayers == 2) {
             drawColumnDivider(results);
         }
     }
@@ -3595,7 +3601,7 @@ void cViewHiScoresOverlay::onShow(int arg)
     for (int i = 0; i < 5; i++) {
         const tCourseEntry* entry = &part->Entries[i];
         gResultsRowColours[i] = -1;
-        USTR_asciisprintf(gResultsCells + i * 0x40, "%d", i + 1);
+        USTR_asciisprintf(gResultsCells[0][i], "%d", i + 1);
         widenText(gResultsColumn1 + i * 0x40, entry->Name);
         widenText(gResultsColumn2 + i * 0x40,
                       gRiderRecords[entry->Unknown10].Name);
@@ -3660,7 +3666,7 @@ cNextRaceOverlay::cNextRaceOverlay()
 
 INCLUDE_ASM("ui/overlayman", onShow__16cNextRaceOverlayi);
 #ifdef SKIP_ASM
-// 88.1%: checked against the assembly; the order of the first stores and when the text table is loaded
+// 90.5%: checked against the assembly; the order of the first stores and when the text table is loaded
 void cNextRaceOverlay::onShow(int arg)
 {
     clear();
@@ -3731,7 +3737,7 @@ void cNextRaceOverlay::setupNextRace()
     copyText(gResultsHeadings, text(0x51));
     cResultsOverlay::NumRows = settings.Count;
     for (int i = 0; i < settings.Count; i++) {
-        widenText(gResultsCells + i * 0x40, settings.Riders[i].Name);
+        widenText(gResultsCells[0][i], settings.Riders[i].Name);
         gResultsRowColours[i] = settings.Riders[i].Rider == -1 ? -1 : 0;
     }
 }
@@ -3739,7 +3745,7 @@ void cNextRaceOverlay::setupNextRace()
 
 INCLUDE_ASM("ui/overlayman", setupNextShowoff__16cNextRaceOverlay);
 #ifdef SKIP_ASM
-// 81.7%: checked against the assembly; 4 bytes shorter; retail keeps the settings' addresses in saved registers
+// 86.4%: checked against the assembly; 4 bytes shorter; retail keeps the settings' addresses in saved registers
 // Sets the screen up: the heading, the event's description and its three goals.
 void cNextRaceOverlay::setupNextShowoff()
 {
@@ -3758,7 +3764,7 @@ void cNextRaceOverlay::setupNextShowoff()
     const unsigned short* description;
     if (roster->Mode == 3) {
         copyText(gResultsTitle, LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x5C));
-        if (roster->Count == 1) {
+        if (roster->NumPlayers == 1) {
             description = LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x54);
         } else {
             description = LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x53);
@@ -3981,7 +3987,7 @@ void cUnlockedOverlay::onShow(int arg)
     int columns = 0;
     int column = 0;
     int line = 0;
-    unsigned short* lines = gResultsCells;
+    unsigned short* lines = gResultsCells[0][0];
 #define LIST(kind)                                                                                     \
     if (counts[i][kind] > 1) {                                                                         \
         formatText(lines + column * 0x400 + line * 0x40, gUnlockedTextsPlural[kind], counts[i][kind]);        \
@@ -4186,6 +4192,8 @@ void cHiScoreRecordOverlay::onShow(int arg)
     case 8:
         formatText(gResultsTitle, gHiScoreTitles[0], 5);
         break;
+    default:
+        ASSERT(0);
     }
     unsigned short* heading = gResultsHeadings;
     widenText(heading, D_002C50D0);
@@ -4288,9 +4296,8 @@ void cHiScoreRecordOverlay::renderFront()
 
 INCLUDE_ASM("ui/overlayman", updateOverlay__21cHiScoreRecordOverlay);
 #ifdef SKIP_ASM
-// 82.4%: checked against the assembly; the same calls (retail keeps two calls of showOverlay apart where ours
-// merges them); loop layout
-#define LETTER(row, column) gNameEntryCharacters[(row) * 14 + (column)] // 3 rows of 14; 0x65 ends the name
+#define LETTER(row, column) gNameEntryCharacters[(column) + (row) * 14]
+ // 3 rows of 14; 0x65 ends the name
 void cHiScoreRecordOverlay::updateOverlay()
 {
     cResultsOverlay::updateOverlay();
@@ -4344,23 +4351,7 @@ void cHiScoreRecordOverlay::updateOverlay()
     } else if (buttons & 0x800) {
         char character = LETTER(CursorRow, CursorColumn);
         playConfirmSound();
-        if (character == 0x65) {
-            if (!showNextRecordTable()) {
-                int unlocked = 0;
-                int count = gNumNews;
-                for (int i = 0; i < count; i++) {
-                    if (static_cast<unsigned int>(gNews[i].Unknown04 - 6) >= 3) {
-                        unlocked++;
-                    }
-                }
-                D_002852F8.getGame()->OverlayMan->hideOverlay(2, -1);
-                if (unlocked) {
-                    D_002852F8.getGame()->OverlayMan->showOverlay(0xD, -1);
-                } else {
-                    D_002852F8.getGame()->OverlayMan->showOverlay(1, -1);
-                }
-            }
-        } else {
+        if (character != 0x65) {
             if (ReplaceName) {
                 ReplaceName = 0;
                 MEM_fill(Name, 0, 0xB);
@@ -4372,14 +4363,32 @@ void cHiScoreRecordOverlay::updateOverlay()
             } else {
                 Name[NameLength - 1] = character;
             }
+        } else {
+            if (!showNextRecordTable()) {
+                int unlocked = 0;
+                const tAIUnknown27E9A8Entry* news = gNews;
+                int count = gNumNews;
+                for (int i = 0; i < count; i++) {
+                    if (static_cast<unsigned int>(news[i].Unknown04 - 6) >= 3) {
+                        unlocked++;
+                    }
+                }
+                D_002852F8.getGame()->OverlayMan->hideOverlay(2, -1);
+                if (unlocked) {
+                    D_002852F8.getGame()->OverlayMan->showOverlay(0xD, -1);
+                } else {
+                    D_002852F8.getGame()->OverlayMan->showOverlay(1, -1);
+                }
+            }
         }
     }
 }
+
 #endif
 
 INCLUDE_ASM("ui/overlayman", showNextRecordTable__21cHiScoreRecordOverlay);
 #ifdef SKIP_ASM
-// 78.8%: 12 bytes shorter; the loop's addresses are kept in other registers (checked against the assembly)
+// 79.7%: 20 bytes shorter; the addresses of the loop are kept in other registers
 // Shows the next table with a record to name: stores the name typed for the one before, then fills the five rows.
 // Gives 0 when there are no more.
 extern "C" char* libc__strcpy_newlib_(char* dest, const char* source);
@@ -4392,7 +4401,7 @@ int cHiScoreRecordOverlay::showNextRecordTable()
         char* name = Name;
         const char* stored = gGameData.setPlayerName(Player, name);
         libc__strcpy_newlib_(name, stored);
-        libc__strcpy_newlib_(gNewRecords[Table - 1].New->Name, stored);
+        libc__strcpy_newlib_((gNewRecords + Table - 1)->New->Name, stored);
     }
     if (entry->Index < 0) {
         return 0;
@@ -4407,7 +4416,7 @@ int cHiScoreRecordOverlay::showNextRecordTable()
     char* typed = Name;
     for (int i = 0; i < 5; i++) {
         tCourseEntry* record = &records[i];
-        USTR_asciisprintf(gResultsCells + i * 0x40, "%d", i + 1);
+        USTR_asciisprintf(gResultsCells[0][i], "%d", i + 1);
         if (record == entry->New) {
             gResultsRowColours[i] = 0;
             RecordY = gResultsRowPositions[i];
@@ -4481,45 +4490,45 @@ void cSaveOverlay::drawRect(const tARGB& colour, float x, float y, float w, floa
 
 INCLUDE_ASM("ui/overlayman", drawSaving__12cSaveOverlay);
 #ifdef SKIP_ASM
-// 80.6%: 24 bytes shorter; retail loads the constants in another order (checked against the assembly; the
-// checker's constant message is from the order of the literals)
+// 99.4%: three saved float registers are handed out in another order.
 // Draws the box shown while the memory card is written: the message, a bar of fifteen divisions filled to the
 // progress, and whatever the dialogue draws over it.
 void cSaveOverlay::drawSaving()
 {
+    float height = 120.0f;
+    float top = 180.0f;
+    float left = 136.0f;
     D_00295E90.SetBlendMode(3);
     D_00295E90.BoarderRenderSetTexture(-1, 1);
     D_00295E90.SetDrawLayer(0x10);
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
-    drawBox(96.0f, 120.0f, 448.0f, 120.0f);
-    tOverlayPicture* picture = getOverlayPicture(&static_cast<cBackdropOverlay&>(*this), 0x54);
-    float height = picture->Height * 0.8f;
+    drawBox(96.0f, height, 448.0f, height);
+    float half = 0.5f;
+    height = getOverlayPicture(&static_cast<cBackdropOverlay&>(*this), 0x54)->Height * 0.8f;
     D_00295E90.SetDrawLayer(0x11);
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
-    drawBar(1, 136.0f, 180.0f, 348.0f, height);
+    drawBar(1, left, top, 348.0f, height);
     cFont* font = D_002852F8.getGame()->MenuFont;
     unsigned short text[256];
+    float bottom = top + height;
     formatText(text, getUnquotedString(0x75), Unknown0E8);
-    float bottom = height + 180.0f;
-    float half = 0.5f;
-    float step = 23.2f;
-    float width = font->textExtent(text, 0, 1.0f);
+    float step = 348.0f / 15.0f;
+    float width = font->textExtent(text, 0, 1.0f) * half;
     float x = 159.2f;
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
-    font->textShadowed(320.0f - width * 0.5f, 147.0f, text);
+    font->textShadowed(320.0f - width, 147.0f, text);
     D_00295E90.BoarderRenderSetTexture(-1, 1);
     gShapeRenderer.setColour(1.0f, 0.0f, 0.0f, 0.0f);
-    for (int i = 0; i < 14; i++) {
-        gShapeRenderer.drawLine(x, 180.0f + half, x, bottom - 1.0f);
-        x += step;
+    for (int i = 0; i < 14; i++, x += step) {
+        gShapeRenderer.drawLine(x, top + 0.5f, x, bottom - 1.0f);
     }
     float progress = Unknown38;
     if (0.0f < progress) {
         gShapeRenderer.setColour(0.8f, 0.0f, 0.9f, 0.0f);
-        drawBar(1, 136.0f - 1.0f, 180.0f, step * 14.0f * progress + step, height);
+        drawBar(1, left - 1.0f, top, step * 14.0f * progress + step, height);
     }
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
-    drawBar(2, 136.0f, 180.0f - 0.5f, 348.0f, height);
+    drawBar(2, left, top - 0.5f, 348.0f, height);
     drawCardWarning();
 }
 #endif
@@ -5120,7 +5129,7 @@ extern "C" void overlaySetColourValues(float* colour, float a, float r, float g,
 // The unit's initialised data (retail's values; scripts/check_data.py compares them).
 unsigned short gViewPopText[2][16] = { 0 };
 
-tPopLine gPopLines[2][6] = { 0 };
+tPopLine gPopLines[2][6] = { { { kPopLine0 } } };
 
 const unsigned short* gPauseOptionTexts[4] = { 0 };
 
@@ -5150,7 +5159,7 @@ float gResultsRowPositions[18] = { 0 };
 
 float gResultsColumnPositions[10] = { 0 };
 
-unsigned short gResultsCells[1024] = { 0 };
+unsigned short gResultsCells[1][16][0x40] = { 0 };
 
 unsigned short gResultsColumn1[1024] = { 0 };
 
@@ -5174,17 +5183,17 @@ tOverlayPicture D_00290B10[42] = { 0 };
 
 tOverlayPicture D_00291050[18] = { 0 };
 
-const tPopLine D_002B6298[3] = { { 1, 0.0f, 1.0f, 1.0f }, { 16, 0.0f, 1.0f, 1.0f }, { -1, 0.0f, 1.0f, 1.0f } };
+const tPopLine D_002B6298[3] = { { kPopLine1, 0.0f, 1.0f, 1.0f }, { kPopLine16, 0.0f, 1.0f, 1.0f }, { kPopLineEnd, 0.0f, 1.0f, 1.0f } };
 
-const tPopLine D_002B62C8[3] = { { 2, 0.0f, 1.0f, 1.0f }, { 17, 0.0f, 1.0f, 1.0f }, { -1, 0.0f, 1.0f, 1.0f } };
+const tPopLine D_002B62C8[3] = { { kPopLine2, 0.0f, 1.0f, 1.0f }, { kPopLine17, 0.0f, 1.0f, 1.0f }, { kPopLineEnd, 0.0f, 1.0f, 1.0f } };
 
-const tPopLine D_002B62F8[3] = { { 3, 0.0f, 1.0f, 1.0f }, { 18, 0.0f, 1.0f, 1.0f }, { -1, 0.0f, 1.0f, 1.0f } };
+const tPopLine D_002B62F8[3] = { { kPopLine3, 0.0f, 1.0f, 1.0f }, { kPopLine18, 0.0f, 1.0f, 1.0f }, { kPopLineEnd, 0.0f, 1.0f, 1.0f } };
 
-const tPopLine D_002B6328[3] = { { 4, 0.0f, 1.0f, 1.0f }, { 19, 0.0f, 1.0f, 1.0f }, { -1, 0.0f, 1.0f, 1.0f } };
+const tPopLine D_002B6328[3] = { { kPopLine4, 0.0f, 1.0f, 1.0f }, { kPopLine19, 0.0f, 1.0f, 1.0f }, { kPopLineEnd, 0.0f, 1.0f, 1.0f } };
 
-const tPopLine D_002B6358[3] = { { 5, 0.0f, 1.0f, 1.0f }, { 19, 0.0f, 1.0f, 1.0f }, { -1, 0.0f, 1.0f, 1.0f } };
+const tPopLine D_002B6358[3] = { { kPopLine5, 0.0f, 1.0f, 1.0f }, { kPopLine19, 0.0f, 1.0f, 1.0f }, { kPopLineEnd, 0.0f, 1.0f, 1.0f } };
 
-const tPopLine D_002B6388[3] = { { 6, 0.0f, 1.0f, 1.0f }, { 19, 0.0f, 1.0f, 1.0f }, { -1, 0.0f, 1.0f, 1.0f } };
+const tPopLine D_002B6388[3] = { { kPopLine6, 0.0f, 1.0f, 1.0f }, { kPopLine19, 0.0f, 1.0f, 1.0f }, { kPopLineEnd, 0.0f, 1.0f, 1.0f } };
 
 const tPopLine* kPlacePopLines[6] = { D_002B6298, D_002B62C8, D_002B62F8, D_002B6328, D_002B6358, D_002B6388 };
 

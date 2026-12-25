@@ -357,7 +357,7 @@ void cBoarder::playPunchAnim(int first, int second)
     if (state != 0) {
         cRiderAnim* player = Unknown6CF4;
         player->CurrentAnimID = removeCategory6Clips(&player->List);
-        Unknown1E0 = 0;
+        Unknown1E0 = kRiderUnknown170_0;
     }
     Unknown6CF4->GraftingMask = 0x1FFE;
     if (first) {
@@ -366,14 +366,14 @@ void cBoarder::playPunchAnim(int first, int second)
         } else {
             Unknown6CF4->play(0x3B, 0, 5);
         }
-        Unknown1E0 = 2;
+        Unknown1E0 = kRiderUnknown170_2;
     } else if (second) {
         if (IsRidingFakie) {
             Unknown6CF4->play(0x3B, 0, 5);
         } else {
             Unknown6CF4->play(0x3A, 0, 5);
         }
-        Unknown1E0 = 3;
+        Unknown1E0 = kRiderUnknown170_3;
     }
     Unknown6CF4->GraftingMask = 0xFFFFFFFF;
 }
@@ -391,7 +391,7 @@ void cBoarder::playLeanAnim()
     if (size > 0.5502836f && turn * Lean.Y > 0.0f) {
         if (_AIrand() % 96 == 0) {
             float crouch = Crouch.X;
-            Unknown1E0 = 1;
+            Unknown1E0 = kRiderUnknown170_1;
             Unknown6CF4->GraftingMask = 0x1FE0;
             if (crouch < 0.2f) {
                 Unknown6CF4->play(size > 0.8000276f ? 0x3E : 0x3D, 0, 5);
@@ -406,8 +406,6 @@ void cBoarder::playLeanAnim()
 
 INCLUDE_ASM("ai/boardercontrol", func_00111D30__8cBoarder);
 #ifdef SKIP_ASM
-// 95.0%: checked against the assembly; the behaviour is the same; retail takes the trick list's address again
-// inside the loop.
 void cBoarder::func_00111D30()
 {
     if (Unknown1E0 != 0) {
@@ -417,7 +415,7 @@ void cBoarder::func_00111D30()
         if (Unknown6CF4->CurrentAnimID == 0x34) {
             int found = 0;
             for (int i = 0; i < 10; i++) {
-                if (reinterpret_cast<tRiderScoringView*>(getScoring())->Tricks[i].Kind == 2) {
+                if ((reinterpret_cast<tRiderScoringView*>(getScoring())->Tricks + i)->Kind == 2) {
                     found = 1;
                     break;
                 }
@@ -426,13 +424,13 @@ void cBoarder::func_00111D30()
                 Unknown6CF4->GraftingMask = 0x1FFE;
                 Unknown6CF4->play(0x44, 0, 5);
                 Unknown6CF4->GraftingMask = 0xFFFFFFFF;
-                ASSERT(this);
-                Unknown1E0 = 4;
+                Unknown1E0 = kRiderUnknown170_4;
                 gpBXAudio->SayCelebration(this);
             }
         }
     }
 }
+
 #endif
 
 INCLUDE_ASM("ai/boardercontrol", func_00111E20__8cBoarder);
@@ -444,7 +442,7 @@ void cBoarder::func_00111E20()
         player->GraftingMask = 0x1DC0;
         player->play(0x45, 0, 5);
         Unknown6CF4->GraftingMask = 0xFFFFFFFF;
-        Unknown1E0 = 6;
+        Unknown1E0 = kRiderUnknown170_6;
     }
 }
 #endif
@@ -458,33 +456,33 @@ void cBoarder::updateExtraAnim()
     switch (Unknown1E0) {
     case 1:
         if (static_cast<unsigned int>(id - 0x3C) >= 3) {
-            Unknown1E0 = 0;
+            Unknown1E0 = kRiderUnknown170_0;
         }
         break;
     case 2:
     case 3:
         if (static_cast<unsigned int>(id - 0x3A) >= 2) {
-            Unknown1E0 = 0;
+            Unknown1E0 = kRiderUnknown170_0;
         }
         break;
     case 4:
         if (id != 0x44) {
-            Unknown1E0 = 0;
+            Unknown1E0 = kRiderUnknown170_0;
         }
         break;
     case 5:
         if (static_cast<unsigned int>(id - 0x42) >= 2) {
-            Unknown1E0 = 0;
+            Unknown1E0 = kRiderUnknown170_0;
         }
         break;
     case 6:
         if (id != 0x45) {
-            Unknown1E0 = 0;
+            Unknown1E0 = kRiderUnknown170_0;
         }
         break;
     case 7:
         if (static_cast<unsigned int>(id - 0x3F) >= 3) {
-            Unknown1E0 = 0;
+            Unknown1E0 = kRiderUnknown170_0;
             func_00111D30();
         }
         break;

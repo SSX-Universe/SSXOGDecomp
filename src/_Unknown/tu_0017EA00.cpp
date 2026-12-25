@@ -341,8 +341,7 @@ void cFE3DCharFlipbookScreen::addScreenEntries()
     setEntries(D_00284E98, UnknownB3C->Unknown46C, -1);
     hideObject(0x31A);
     int rider = UnknownBA0;
-    UnknownB2C = D_00284E78;
-    UnknownB28 = 0;
+    setHelpLists(0, D_00284E78);
     addObject(D_00284E38[rider], 8);
     addObject(0x326, 8);
     for (int i = 9; i >= 0; i--) {
