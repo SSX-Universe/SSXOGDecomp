@@ -90,9 +90,10 @@ struct tUnknownAngles {
     short V[3];
 };
 // Eight values of one angle, handed over as one quadword.
-struct tUnknownAngleRow {
+union tUnknownAngleRow {
     short V[8];
-} __attribute__((aligned(16)));
+    tQuadWord Quad; // as passed in a register
+};
 // Blends eight sets of angles at once with the EE's parallel instructions (hand-written; not decompiled).
 extern "C" void func_001EA128(tUnknownAngleRow* x, tUnknownAngleRow* y, tUnknownAngleRow* z, tQuadWord targetX,
                               tQuadWord targetY, tQuadWord targetZ, int level);
@@ -372,7 +373,7 @@ extern "C" void func_001EA128(tUnknownAngleRow* x, tUnknownAngleRow* y, tUnknown
 
 INCLUDE_ASM("_Unknown/tu_001E9D98", func_001EA570);
 #ifdef SKIP_ASM
-// 81.00%: checked against the assembly; the behaviour is the same; registers and the frame's layout differ.
+// 89.21%: checked against the assembly; the behaviour is the same; registers and the frame's layout differ.
 // Blends a list of angle sets towards another, eight at a time while enough are left.
 extern "C" void func_001EA570(tUnknownAngles* angles, tUnknownAngles* targets, int count, float amount)
 {
@@ -404,8 +405,7 @@ extern "C" void func_001EA570(tUnknownAngles* angles, tUnknownAngles* targets, i
                 targetY.V[j] = targets[j].V[1];
                 targetZ.V[j] = targets[j].V[2];
             }
-            func_001EA128(&x, &y, &z, *reinterpret_cast<tQuadWord*>(&targetX), *reinterpret_cast<tQuadWord*>(&targetY),
-                          *reinterpret_cast<tQuadWord*>(&targetZ), level);
+            func_001EA128(&x, &y, &z, targetX.Quad, targetY.Quad, targetZ.Quad, level);
             for (int k = 0; k < size; k++) {
                 angles->V[0] = x.V[k];
                 angles->V[1] = y.V[k];
