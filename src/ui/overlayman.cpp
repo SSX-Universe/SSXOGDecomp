@@ -150,6 +150,9 @@ static inline const unsigned short* text(int id)
     return func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), id);
 }
 
+// Retail takes the slot's address before it looks up the string.
+#define ADD_PROMPT(type, label) (Prompts[NumPrompts].set(type, label), NumPrompts++)
+
 extern "C" {
 tOverlayPicture* func_001A8DF8(cScreenOverlay* overlay, int index);
 void func_001A9220(cScreenOverlay* overlay, tPopLine* lines, int flags, float x, float y);
@@ -221,9 +224,10 @@ void func_001A2650(int time, unsigned short* out)
 
 INCLUDE_ASM("ui/overlayman", func_001A2738__FPCcffffRC5tARGBi);
 #ifdef SKIP_ASM
-// 86.9%: 28 bytes longer, in the loop that looks for the next space
+// 91.0%: checked against the assembly; 20 bytes longer, in the loop that looks for the next space
 // Draws a text in lines of at most width, broken at the spaces and centred on x, in the title font (flag 4: the
 // menu font). Flag 1: a text that fits in one line is centred too; flag 2: y is the bottom of the text.
+extern "C" char* libc__strcpy_newlib_(char* dest, const char* source);
 void func_001A2738(const char* text, float x, float y, float width, float scale, const tARGB& colour, int flags)
 {
     cFont* font;
@@ -243,26 +247,28 @@ void func_001A2738(const char* text, float x, float y, float width, float scale,
     }
     char* ends[12];
     char buffer[112];
-    strcpy(buffer, text);
+    libc__strcpy_newlib_(buffer, text);
     char* current = buffer;
     char* line = buffer;
     char* space = buffer;
     char** end = ends;
     float height = 0.0f;
-    float lineHeight = font->MaxCharHeight * scale + 4.0f;
+    float lineHeight = font->MaxCharHeight + 4.0f;
     while (true) {
         while (*current != ' ' && *current != 0) {
             current++;
         }
-        float lineWidth;
+        int extent;
         if (*current == 0) {
-            lineWidth = font->textExtent(line, 0, scale);
+            extent = font->textExtent(line, 0, scale);
         } else {
             *current = 0;
-            lineWidth = font->textExtent(line, 0, scale);
+            extent = font->textExtent(line, 0, scale);
             *current = ' ';
         }
+        float lineWidth = extent;
         if (width < lineWidth) {
+            ASSERT(*space);
             height += lineHeight;
             *end = space;
             line = space + 1;
@@ -643,8 +649,8 @@ static inline void pushScreenView(cUnknown295E90& graphics)
     graphics.func_001319B0(origin, origin, D_002913B0.Unknown240, D_002913B0.Unknown244);
     graphics.setOrtho(origin, origin, 640.0f, 480.0f, origin, 1000.0f);
 }
-// 81.0%: retail keeps the 0.0f in a saved register and takes the view's address into other registers (checked
-// against the assembly)
+// 81.0%: checked against the assembly; retail keeps the 0.0f in a saved register and takes the view's address into
+// other registers
 // Draws an overlay: over the whole screen, after the last view, when all of its requests are set; otherwise in the
 // view its requests name.
 extern "C" void func_001A3950(cScreenOverlay* overlay)
@@ -669,8 +675,7 @@ extern "C" void func_001A3950(cScreenOverlay* overlay)
 
 INCLUDE_ASM("ui/overlayman", func_001A3B38);
 #ifdef SKIP_ASM
-// 81.0%: as func_001A3950
-//    (checked against the assembly)
+// 81.0%: checked against the assembly; as func_001A3950
 // Draws the second layer of an overlay: over the whole screen, after the last view, when all of its requests are set; otherwise in the
 // view its requests name.
 extern "C" void func_001A3B38(cScreenOverlay* overlay)
@@ -893,8 +898,7 @@ extern "C" tOverlayPicture* func_001A8DF8(cScreenOverlay* overlay, int index)
 
 INCLUDE_ASM("ui/overlayman", func_001A8E10);
 #ifdef SKIP_ASM
-// 83.3%: the same size; the saved registers are given out differently
-//    (checked against the assembly)
+// 83.3%: checked against the assembly; the same size; the saved registers are given out differently
 // Draws a number out of pictures and returns nothing of it here: font picks one of two sets of digits. Flags: 8
 // right-aligned, 4 above y, 0x20 centred, 0x40 the digits in cells of the same width; drop lets each digit fall from
 // its own height.
@@ -1275,7 +1279,7 @@ void cBackdropOverlay::func_001A9AE0(float x, float y, float w, float h)
 
 INCLUDE_ASM("ui/overlayman", func_001A9CA0__16cBackdropOverlayiffff);
 #ifdef SKIP_ASM
-// 97%: the flags argument of the first call is loaded one instruction later
+// 96.9%: checked against the assembly; the flags argument of the first call is loaded one instruction later
 void cBackdropOverlay::func_001A9CA0(int flags, float x, float y, float width, float height)
 {
     float right = x + width;
@@ -1296,7 +1300,7 @@ void cBackdropOverlay::func_001A9CA0(int flags, float x, float y, float width, f
 
 INCLUDE_ASM("ui/overlayman", func_001A9E20__16cBackdropOverlayPCUsT1T1T1T1);
 #ifdef SKIP_ASM
-// 91.9%: 8 bytes shorter, in the sum of the answers' widths
+// 91.9%: checked against the assembly; 8 bytes shorter, in the sum of the answers' widths
 // Opens the dialogue and measures it.
 void cBackdropOverlay::func_001A9E20(const unsigned short* line0, const unsigned short* line1,
                                      const unsigned short* prompt0, const unsigned short* prompt1,
@@ -1334,7 +1338,7 @@ void cBackdropOverlay::func_001A9E20(const unsigned short* line0, const unsigned
 
 INCLUDE_ASM("ui/overlayman", func_001AA010__16cBackdropOverlay);
 #ifdef SKIP_ASM
-// 96.5%: the same size; a few registers
+// 96.5%: checked against the assembly; the same size; a few registers
 // Draws the dialogue: its box, up to two lines of text and the answers, each with its button.
 void cBackdropOverlay::func_001AA010()
 {
@@ -1476,8 +1480,7 @@ void func_001AA568(cBackdropOverlay* overlay, void* title, const unsigned short*
 
 INCLUDE_ASM("ui/overlayman", func_001AA9D8);
 #ifdef SKIP_ASM
-// 84.7%: 4 bytes shorter; float registers differ
-//    (checked against the assembly)
+// 84.7%: checked against the assembly; 4 bytes shorter; float registers differ
 // Draws a titled list of lines down from y, with a bar and a picture on the one chosen (-1: none).
 extern "C" void func_001AA9D8(cScreenOverlay* overlay, const unsigned short* title, const unsigned short** lines,
                               int count, int selected, int picture, float x, float y)
@@ -1563,7 +1566,7 @@ int cBackdropOverlay::getMessageAnswer(int pad)
 
 INCLUDE_ASM("ui/overlayman", func_001AAE20__16cBackdropOverlay);
 #ifdef SKIP_ASM
-// 93%: the registers and order of the two loops' induction variables.
+// 93.0%: checked against the assembly; the registers and order of the two loops' induction variables
 void cBackdropOverlay::func_001AAE20()
 {
     tBackdropPanel* panel = Panels;
@@ -1674,7 +1677,7 @@ void cResultsOverlay::clear()
 
 INCLUDE_ASM("ui/overlayman", func_001AB548__15cResultsOverlay);
 #ifdef SKIP_ASM
-// 85.7%: 12 bytes longer; float registers differ
+// 85.7%: checked against the assembly; 12 bytes longer; float registers differ
 // Draws what every result screen has: the course's picture, the rule under the heading, and the lines offered with a
 // bar and an arrow on the one chosen.
 void cResultsOverlay::func_001AB548()
@@ -1743,11 +1746,13 @@ void cResultsOverlay::updateOverlay()
 
 INCLUDE_ASM("ui/overlayman", renderFront__15cResultsOverlay);
 #ifdef SKIP_ASM
-// 72.9%: registers; retail keeps two comparisons whose results are unused, and stores the colour again where ours does not
+// 74.2%: checked against the assembly; registers; retail stores the colour again in places where ours does not
 extern "C" void func_00130720(void*);
 // Draws a results screen: the title, the column headings, the table and the prompts at the bottom right.
 void cResultsOverlay::renderFront()
 {
+    ASSERT(Unknown04 < 17);
+    ASSERT(NumPrompts < 6);
     cFont* title = D_002852F8.getGame()->TitleFont;
     cFont* menu = D_002852F8.getGame()->MenuFont;
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
@@ -2085,7 +2090,7 @@ void cPauseMenuOverlay::func_001AC988(int index)
 
 INCLUDE_ASM("ui/overlayman", func_001ACB18__17cPauseMenuOverlay);
 #ifdef SKIP_ASM
-// 93%: retail makes the stack's address in $v0 and copies it to $s1.
+// 92.9%: checked against the assembly; retail makes the stack's address in $v0 and copies it to $s1
 void cPauseMenuOverlay::func_001ACB18()
 {
     tPauseStack* stack = reinterpret_cast<tPauseStack*>(Stack);
@@ -2111,6 +2116,7 @@ void cPauseMenuOverlay::func_001ACB18()
 
 INCLUDE_ASM("ui/overlayman", func_001ACC50__17cPauseMenuOverlay);
 #ifdef SKIP_ASM
+// 96.2%: checked against the assembly; registers
 void cPauseMenuOverlay::func_001ACC50()
 {
     int mode = D_0027B810[0x9E];
@@ -2152,7 +2158,8 @@ void cPauseMenuOverlay::func_001ACE08()
 
 INCLUDE_ASM("ui/overlayman", func_001ACE70__17cPauseMenuOverlay);
 #ifdef SKIP_ASM
-// 89.4%: retail shares one call of func_001A9E20 between case 3 and both ways of case 4; here they are separate.
+// 89.4%: checked against the assembly; retail shares one call of func_001A9E20 between case 3 and both ways of
+// case 4; here they are separate
 void cPauseMenuOverlay::func_001ACE70()
 {
     tPauseMenu* menu = &Menus[0];
@@ -2216,8 +2223,8 @@ static inline void setPauseOption(tPauseMenuItem& item, int type, const unsigned
 
 INCLUDE_ASM("ui/overlayman", func_001AD040__17cPauseMenuOverlay);
 #ifdef SKIP_ASM
-// 70.1%: 16 bytes shorter; retail keeps the lines' addresses and values in other registers (checked against the
-// assembly: same calls, values and stores)
+// 70.1%: checked against the assembly; 16 bytes shorter; retail keeps the lines' addresses and values in other
+// registers
 // Makes the second menu (the options): difficulty-like choice, the music's song and the fixed lines.
 void cPauseMenuOverlay::func_001AD040()
 {
@@ -2278,7 +2285,7 @@ void cPauseMenuOverlay::func_001AD040()
 
 INCLUDE_ASM("ui/overlayman", func_001AD3F0__17cPauseMenuOverlay);
 #ifdef SKIP_ASM
-// 65.3%: registers and the float constants' order
+// 65.3%: checked against the assembly; registers and the float constants' order
 // Draws the second menu's frame: its box, the bar and arrow behind the chosen line, and the sliders.
 void cPauseMenuOverlay::func_001AD3F0()
 {
@@ -2325,7 +2332,7 @@ void cPauseMenuOverlay::func_001AD3F0()
 
 INCLUDE_ASM("ui/overlayman", func_001AD7D0__17cPauseMenuOverlay);
 #ifdef SKIP_ASM
-// 84.3%: 4 bytes longer; the saved registers are given out differently (checked against the assembly)
+// 84.3%: checked against the assembly; 4 bytes longer; the saved registers are given out differently
 // Draws the pause screen's second menu: its title, then each line with its value, the chosen one highlighted.
 void cPauseMenuOverlay::func_001AD7D0()
 {
@@ -2365,7 +2372,7 @@ void cPauseMenuOverlay::func_001AD7D0()
 
 INCLUDE_ASM("ui/overlayman", func_001ADA48__17cPauseMenuOverlay);
 #ifdef SKIP_ASM
-// 95%: the same calls, offsets and constants; registers and branch layout.
+// 95.7%: checked against the assembly; registers and branch layout
 void cPauseMenuOverlay::func_001ADA48()
 {
     tPauseMenu* page = &Menus[1];
@@ -2525,7 +2532,7 @@ void cCountdownOverlay::updateOverlay()
 
 INCLUDE_ASM("ui/overlayman", renderBack__17cCountdownOverlay);
 #ifdef SKIP_ASM
-// 90%: retail calls func_001A90B8 and func_001A8E10 where this tail-jumps.
+// 89.9%: checked against the assembly; retail calls func_001A90B8 and func_001A8E10 where ours tail-jumps
 void cCountdownOverlay::renderBack()
 {
     if (!D_002852F8.getGame()->Unknown30->isGamePaused()) {
@@ -2580,7 +2587,7 @@ void cPopAsyncLoadOverlay::renderFront()
 
 INCLUDE_ASM("ui/overlayman", func_001AE280__17cPopFinishOverlayPC8tPopLinei);
 #ifdef SKIP_ASM
-// 91%: the line pointer's copy and the two index registers differ
+// 91.3%: checked against the assembly; the line pointer's copy and the two index registers differ
 void cPopFinishOverlay::func_001AE280(const tPopLine* line, int view)
 {
     ASSERT(line);
@@ -2628,8 +2635,7 @@ void cPopFinishOverlay::func_001AE338(const tPopLine* line, int view)
 
 INCLUDE_ASM("ui/overlayman", onShow__17cPopFinishOverlayi);
 #ifdef SKIP_ASM
-// 77%: the same stores; registers and the order the constants are loaded differ.
-//    (checked against the assembly)
+// 76.6%: checked against the assembly; the same stores; registers and the order the constants are loaded differ
 void cPopFinishOverlay::onShow(int arg)
 {
     if (arg < 0) {
@@ -2647,6 +2653,7 @@ void cPopFinishOverlay::onShow(int arg)
 
 INCLUDE_ASM("ui/overlayman", updateOverlay__17cPopFinishOverlay);
 #ifdef SKIP_ASM
+// 84.9%: checked against the assembly; registers, and where the tables' addresses are made
 extern tPopLine D_002B63B8[]; // the medals' lines
 extern tPopLine D_002B63E8[];
 extern const tPopLine* D_0028AD98[];
@@ -2772,7 +2779,7 @@ void cPopFinishOverlay::renderFront()
 
 INCLUDE_ASM("ui/overlayman", renderBack__17cBlackFadeOverlay);
 #ifdef SKIP_ASM
-// 89%: this keeps the 0.0f of the test in a saved register for the rectangle.
+// 88.7%: checked against the assembly; the 0.0f of the test is kept in a saved register for the rectangle
 void cBlackFadeOverlay::renderBack()
 {
     cGame* game = D_002852F8.getGame();
@@ -2869,8 +2876,7 @@ void cRaceResultsOverlay::onShow(int arg)
 
 INCLUDE_ASM("ui/overlayman", func_001AEEE8__19cRaceResultsOverlay);
 #ifdef SKIP_ASM
-// 53.8%: retail addresses the prompts from the object itself (ours from the results part) and merges the branches
-// differently; registers
+// 81.4%: checked against the assembly; retail keeps the roster's address and the order's in registers of their own
 // Sets up a race's final standings: the headings, the prompts for the game's mode and a line per rider.
 void cRaceResultsOverlay::func_001AEEE8()
 {
@@ -2900,21 +2906,21 @@ void cRaceResultsOverlay::func_001AEEE8()
 
     int mode = *reinterpret_cast<int*>(roster + 0x278);
     if (mode == 2 || mode == 8) {
-        addPrompt(2, text(0x72));
-        addPrompt(1, text(0x71));
-        addPrompt(4, text(0x29));
-        addPrompt(3, text(0x73));
+        ADD_PROMPT(2, text(0x72));
+        ADD_PROMPT(1, text(0x71));
+        ADD_PROMPT(4, text(0x29));
+        ADD_PROMPT(3, text(0x73));
         func_0019A7F8(D_0028F670, text(0xF));
     } else {
         int event = func_00154078(&gGameData);
         func_0019A7F8(D_0028F670, D_0028B140[event]);
         if (FIELD(int, 0x1C4) || event == 3) {
-            addPrompt(0, text(0x70));
+            ADD_PROMPT(0, text(0x70));
             if (event == 3) {
-                addPrompt(5, text(0x72));
+                ADD_PROMPT(5, text(0x72));
             }
-            addPrompt(1, text(0x71));
-            addPrompt(4, text(0x29));
+            ADD_PROMPT(1, text(0x71));
+            ADD_PROMPT(4, text(0x29));
             setRowHeight(0, 40.0f);
             setRowHeight(1, 40.0f);
             setRowHeight(2, 40.0f);
@@ -2937,15 +2943,15 @@ void cRaceResultsOverlay::func_001AEEE8()
             ASSERT(textLength(better) < 0x50);
             ASSERT(textLength(worse) < 0x50);
             if (beaten) {
-                addPrompt(5, text(0x72));
+                ADD_PROMPT(5, text(0x72));
                 func_0019A7F8(message, worse);
             } else {
-                addPrompt(0, text(0x70));
+                ADD_PROMPT(0, text(0x70));
                 func_0019A7F8(message, better);
             }
-            addPrompt(1, text(0x71));
-            addPrompt(4, text(0x29));
-            addPrompt(3, text(0x73));
+            ADD_PROMPT(1, text(0x71));
+            ADD_PROMPT(4, text(0x29));
+            ADD_PROMPT(3, text(0x73));
         }
     }
 
@@ -2970,7 +2976,7 @@ void cRaceResultsOverlay::func_001AEEE8()
 
 INCLUDE_ASM("ui/overlayman", func_001AF5F0__19cRaceResultsOverlay);
 #ifdef SKIP_ASM
-// 63.4%: 32 bytes longer; the offered lines and the riders' loop take other registers (checked against the assembly)
+// 68.4%: checked against the assembly; the offered lines and the riders' loop take other registers
 // Sets the result screen up: the columns, the lines offered, the headings and each rider's cells.
 void cRaceResultsOverlay::func_001AF5F0()
 {
@@ -2984,9 +2990,9 @@ void cRaceResultsOverlay::func_001AF5F0()
     gResultsColumnPositions[1] = 180.0f;
     gResultsColumnPositions[2] = 360.0f;
     gResultsColumnPositions[3] = 450.0f;
-    addPrompt(2, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x72));
-    addPrompt(1, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x71));
-    addPrompt(3, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x73));
+    ADD_PROMPT(2, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x72));
+    ADD_PROMPT(1, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x71));
+    ADD_PROMPT(3, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x73));
     func_0019A7F8(D_0028F670, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x10));
     unsigned short* heading = reinterpret_cast<unsigned short*>(gResultsHeadings);
     func_0019A7F8(heading, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x11));
@@ -3068,7 +3074,7 @@ extern "C" int func_001AF8E8(cScreenOverlay* overlay, const int* record, int row
 
 INCLUDE_ASM("ui/overlayman", func_001AFC30__19cRaceResultsOverlay);
 #ifdef SKIP_ASM
-// 61.4%: retail addresses the prompts from the object itself and merges the branches differently; registers
+// 74.2%: checked against the assembly; merges the branches differently; registers
 struct tTrickName;
 void gGenTrickName(char* text, const tTrickName* trick);
 extern "C" int func_001AF8E8(cScreenOverlay* overlay, const int* record, int row);
@@ -3089,19 +3095,19 @@ void cRaceResultsOverlay::func_001AFC30()
     }
 
     if (FIELD(int, 0x1C4)) {
-        addPrompt(0, text(0x70));
-        addPrompt(1, text(0x71));
-        addPrompt(4, text(0x29));
+        ADD_PROMPT(0, text(0x70));
+        ADD_PROMPT(1, text(0x71));
+        ADD_PROMPT(4, text(0x29));
     } else if (*reinterpret_cast<int*>(roster + 0x278) == 3) {
-        addPrompt(2, text(0x72));
-        addPrompt(1, text(0x71));
-        addPrompt(4, text(0x29));
-        addPrompt(3, text(0x73));
+        ADD_PROMPT(2, text(0x72));
+        ADD_PROMPT(1, text(0x71));
+        ADD_PROMPT(4, text(0x29));
+        ADD_PROMPT(3, text(0x73));
     } else {
-        addPrompt(0, text(0x70));
-        addPrompt(2, text(0x72));
-        addPrompt(1, text(0x71));
-        addPrompt(4, text(0x29));
+        ADD_PROMPT(0, text(0x70));
+        ADD_PROMPT(2, text(0x72));
+        ADD_PROMPT(1, text(0x71));
+        ADD_PROMPT(4, text(0x29));
     }
 
     for (int i = 0; i < *reinterpret_cast<int*>(roster); i++) {
@@ -3197,7 +3203,8 @@ void cRaceResultsOverlay::func_001AFC30()
 
 INCLUDE_ASM("ui/overlayman", func_001B0298);
 #ifdef SKIP_ASM
-// 59.7%: retail shifts each row number on its own; registers
+// 59.7%: checked against the assembly; retail keeps each line number (row + n) from the labels for the values;
+// registers
 // Writes a rider's result as eleven lines, labels in one column and values in the next, and returns the line after.
 extern "C" int func_001B0298(cRaceResultsOverlay* overlay, tResultsName* rider, int row)
 {
@@ -3243,7 +3250,7 @@ extern "C" int func_001B0298(cRaceResultsOverlay* overlay, tResultsName* rider, 
 
 INCLUDE_ASM("ui/overlayman", func_001B0688__19cRaceResultsOverlay);
 #ifdef SKIP_ASM
-// 63.8%: 24 bytes longer; the column places are stored in another order (checked against the assembly)
+// 80.4%: checked against the assembly; the column places are stored in another order
 // Sets the results up: the lines offered, the riders' columns and the table's places.
 void cRaceResultsOverlay::func_001B0688()
 {
@@ -3255,9 +3262,9 @@ void cRaceResultsOverlay::func_001B0688()
     for (i = 0; i < 8; i++) {
         D_0028B1A0[i] = -1;
     }
-    addPrompt(2, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x72));
-    addPrompt(1, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x71));
-    addPrompt(3, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x73));
+    ADD_PROMPT(2, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x72));
+    ADD_PROMPT(1, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x71));
+    ADD_PROMPT(3, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x73));
     func_0019A7F8(D_0028F670, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0xD));
     func_001AB478(87.0f);
     if (*reinterpret_cast<int*>(roster) == 1) {
@@ -3303,25 +3310,18 @@ void cRaceResultsOverlay::func_001B0688()
 
 INCLUDE_ASM("ui/overlayman", func_001B09B8__19cRaceResultsOverlay);
 #ifdef SKIP_ASM
-// 83%: the order of the stores around the two string lookups.
-//    (checked against the assembly)
+// Sets the screen up with its two offered lines alone.
 void cRaceResultsOverlay::func_001B09B8()
 {
     cResultsOverlay::func_001AB478(125.0f);
     gResultsColumnPositions[0] = 110.0f;
     gResultsColumnPositions[1] = 400.0f;
     func_0019A7F8(D_0028F670, text(0xE));
+    cResultsOverlay::Unknown08 = 1;
     cResultsOverlay::Unknown04 = 0;
     NumPrompts = 0;
-    cResultsOverlay::Unknown08 = 1;
-    Prompts[0].Type = 2;
-    Prompts[0].Text = text(0x72);
-    NumPrompts++;
-    int count = NumPrompts;
-    const unsigned short* label = text(0x73);
-    Prompts[count].Type = 3;
-    Prompts[count].Text = label;
-    NumPrompts++;
+    ADD_PROMPT(2, text(0x72));
+    ADD_PROMPT(3, text(0x73));
 }
 #endif
 
@@ -3352,7 +3352,7 @@ void cRaceResultsOverlay::func_001B0AA8()
 
 INCLUDE_ASM("ui/overlayman", renderBack__19cRaceResultsOverlay);
 #ifdef SKIP_ASM
-// 90.8%: retail reloads the backdrop's pointer
+// 90.8%: checked against the assembly; retail reloads the backdrop's pointer
 // Draws the race results' pictures: the medals or the three choices, or the dialogue over them.
 void cRaceResultsOverlay::renderBack()
 {
@@ -3458,7 +3458,8 @@ void cRaceResultsOverlay::func_001B0FD0(tResultsRider* rider, int align, float x
 
 INCLUDE_ASM("ui/overlayman", renderFront__19cRaceResultsOverlay);
 #ifdef SKIP_ASM
-// 89.1%: the same size; the float arguments of the two calls are loaded in another order
+// 89.1%: checked against the assembly; the same size; the float arguments of the two calls are loaded in another
+// order
 // Draws the race results: the card's dialogue, or the result screen with the riders' names and the event's title.
 void cRaceResultsOverlay::renderFront()
 {
@@ -3500,7 +3501,7 @@ void cRaceResultsOverlay::renderFront()
 
 INCLUDE_ASM("ui/overlayman", updateOverlay__19cRaceResultsOverlay);
 #ifdef SKIP_ASM
-// 98.3%: retail forms the address of the results base later; registers.
+// 98.3%: checked against the assembly; retail forms the address of the results base later; registers
 void cRaceResultsOverlay::updateOverlay()
 {
     if (*reinterpret_cast<int*>(reinterpret_cast<char*>(D_002852F8.getGame()->Unknown14) + 0x438)) {
@@ -3601,7 +3602,7 @@ void cRaceResultsOverlay::updateOverlay()
 
 INCLUDE_ASM("ui/overlayman", onShow__20cViewHiScoresOverlayi);
 #ifdef SKIP_ASM
-// 77.9%: retail shares one call of func_00153F58 between the two cases; registers
+// 83.7%: checked against the assembly; registers
 // Sets the screen up: the column headings and the five best of the course that was raced.
 void cViewHiScoresOverlay::onShow(int arg)
 {
@@ -3618,7 +3619,7 @@ void cViewHiScoresOverlay::onShow(int arg)
     gResultsColumnAlign[1] = 0;
     Selected = 0;
     NumPrompts = 0;
-    addPrompt(0, text(0x1C8));
+    ADD_PROMPT(0, text(0x1C8));
     for (int i = 0; i < 16; i++) {
         D_0028B1C0[i] = -1;
     }
@@ -3634,16 +3635,19 @@ void cViewHiScoresOverlay::onShow(int arg)
     Unknown04 = 5;
     Unknown08 = 4;
     switch (mode) {
+    int which;
     case 3:
     case 5:
         formatText(D_0028F670, gHiScoreTitles[1], 5);
-        part = gGameData.func_00153F58(1, *reinterpret_cast<int*>(reinterpret_cast<char*>(&gGameData) + 0x14EC));
-        break;
+        which = 1;
+        goto found;
     case 2:
     case 4:
     case 8:
         formatText(D_0028F670, gHiScoreTitles[0], 5);
-        part = gGameData.func_00153F58(0, *reinterpret_cast<int*>(reinterpret_cast<char*>(&gGameData) + 0x14EC));
+        which = 0;
+    found:
+        part = gGameData.func_00153F58(which, *reinterpret_cast<int*>(reinterpret_cast<char*>(&gGameData) + 0x14EC));
         break;
     }
     if (part->Unknown7C) {
@@ -3722,7 +3726,7 @@ cNextRaceOverlay::cNextRaceOverlay()
 
 INCLUDE_ASM("ui/overlayman", onShow__16cNextRaceOverlayi);
 #ifdef SKIP_ASM
-// 88%: the order of the first stores and when the text table is loaded.
+// 88.1%: checked against the assembly; the order of the first stores and when the text table is loaded
 void cNextRaceOverlay::onShow(int arg)
 {
     clear();
@@ -3786,7 +3790,7 @@ void cNextRaceOverlay::func_001B1F60()
 
 INCLUDE_ASM("ui/overlayman", setupNextShowoff__16cNextRaceOverlay);
 #ifdef SKIP_ASM
-// 78.2%: 4 bytes shorter; retail keeps the settings' addresses in saved registers (checked against the assembly)
+// 78.2%: checked against the assembly; 4 bytes shorter; retail keeps the settings' addresses in saved registers
 // Sets the screen up: the heading, the event's description and its three goals.
 void cNextRaceOverlay::setupNextShowoff()
 {
@@ -3972,7 +3976,8 @@ cUnlockedOverlay::cUnlockedOverlay()
 
 INCLUDE_ASM("ui/overlayman", onShow__16cUnlockedOverlayi);
 #ifdef SKIP_ASM
-// 74.2%: retail works out each column offset again at every line (ours keeps it); registers
+// 74.7%: checked against the assembly; retail works out each column offset again at every line (ours keeps it);
+// registers
 struct tAIUnknown27E9A8Entry { // descriptive name
     int Unknown00;
     int Unknown04;
@@ -4013,6 +4018,7 @@ void cUnlockedOverlay::onShow(int arg)
     for (int i = 0; i < D_002C4694; i++) {
         int player = D_0027E9A8[i].Unknown00;
         int kind = D_0027E9A8[i].Unknown04;
+        ASSERT(player < 4);
         if (player <= -1) {
             player = 0;
         }
@@ -4100,7 +4106,7 @@ void cUnlockedOverlay::renderBack()
 
 INCLUDE_ASM("ui/overlayman", renderFront__16cUnlockedOverlay);
 #ifdef SKIP_ASM
-// 96.6%: registers
+// 96.6%: checked against the assembly; registers
 // Draws the unlocked screen's texts: the title, what was unlocked and, if there is room, the three lines of help.
 void cUnlockedOverlay::renderFront()
 {
@@ -4197,8 +4203,8 @@ cHiScoreRecordOverlay::cHiScoreRecordOverlay()
 
 INCLUDE_ASM("ui/overlayman", onShow__21cHiScoreRecordOverlayi);
 #ifdef SKIP_ASM
-// 77.4%: the same size; retail calls func_001B4580 where this tail-jumps, the column places are stored in another
-// order and the registers differ (checked against the assembly)
+// 77.4%: checked against the assembly; the same size; retail calls func_001B4580 where ours tail-jumps, and the
+// column places are stored in another order
 // Sets the screen up: the columns, the colours of the cells, the title by the event and the three headings.
 void cHiScoreRecordOverlay::onShow(int arg)
 {
@@ -4340,7 +4346,8 @@ void cHiScoreRecordOverlay::renderFront()
 
 INCLUDE_ASM("ui/overlayman", updateOverlay__21cHiScoreRecordOverlay);
 #ifdef SKIP_ASM
-// 82%: the same calls (retail keeps two calls of showOverlay apart where ours merges them); loop layout.
+// 82.4%: checked against the assembly; the same calls (retail keeps two calls of showOverlay apart where ours
+// merges them); loop layout
 #define LETTER(row, column) D_0028AF30[(row) * 14 + (column)] // 3 rows of 14; 0x65 ends the name
 void cHiScoreRecordOverlay::updateOverlay()
 {
@@ -4594,7 +4601,8 @@ void cSaveOverlay::func_001B4D90()
 
 INCLUDE_ASM("ui/overlayman", func_001B4E90);
 #ifdef SKIP_ASM
-// 76.0%: registers; retail also reads the card's slot number before it and does not use it
+// 76.0%: checked against the assembly; registers; retail also loads the card's slot number before the call of
+// func_00211DA0 and does not use it
 void func_0016C040(cPS2MemCard* card, unsigned short* name);
 // Draws the save screen: the card's name, its saves with the chosen one behind a bar, and the three buttons.
 extern "C" void func_001B4E90(cSaveOverlay* overlay)
@@ -4634,7 +4642,7 @@ extern "C" void func_001B4E90(cSaveOverlay* overlay)
     gShapeRenderer.func_0019FF30(511.0f, 48.0f, 511.0f, 360.0f, normal, clear);
 
     D_00295E90.func_0011ED18(0xD);
-    font->textf(1.3f, 38.4f, 19.2f, text(overlay->Unknown17C));
+    font->textf(1.3f, 38.399998f, 19.2f, text(overlay->Unknown17C));
 
     // The results of these are not used.
     switch (overlay->cMCOverlayManager::Unknown16C->func_00211DA0()) {
@@ -4670,7 +4678,7 @@ extern "C" void func_001B4E90(cSaveOverlay* overlay)
                 D_00295E90.func_0011ED18(0xA);
                 D_00295E90.func_0011ECD8(-1, 1);
                 gShapeRenderer.setColour(bar);
-                gShapeRenderer.drawRect(217.6f, y - 10.56f, 292.4f, 36.0f);
+                gShapeRenderer.drawRect(217.6f, y - 10.5599995f, 292.4f, 36.0f);
                 D_00295E90.func_0011ED18(0xE);
                 gShapeRenderer.setColour(chosen);
             }
@@ -4678,7 +4686,7 @@ extern "C" void func_001B4E90(cSaveOverlay* overlay)
         // (retail too sets this over the chosen colour)
         gShapeRenderer.setColour(normal);
         func_0019A8F0(line, "%d", i + 1);
-        font->func_001A1368(230.4f, y, line);
+        font->func_001A1368(230.40001f, y, line);
         font->func_001A1368(288.0f, y, title);
         y += 36.0f;
     }
@@ -4718,7 +4726,7 @@ extern "C" void func_001B4E90(cSaveOverlay* overlay)
 
 INCLUDE_ASM("ui/overlayman", func_001B5750__12cSaveOverlayPCUsT1T1i);
 #ifdef SKIP_ASM
-// 86.3%: float registers and the order of the sums
+// 86.3%: checked against the assembly; float registers and the order of the sums
 // Draws a question in a box with up to two answers under it, each with its button's picture.
 void cSaveOverlay::func_001B5750(const unsigned short* title, const unsigned short* yes, const unsigned short* no,
                                  int flag)
@@ -4794,7 +4802,7 @@ void cSaveOverlay::func_001B5750(const unsigned short* title, const unsigned sho
 
 INCLUDE_ASM("ui/overlayman", func_001B5BD8__12cSaveOverlayPCUs);
 #ifdef SKIP_ASM
-// 96.2%: float registers differ
+// 96.2%: checked against the assembly; float registers differ
 // Draws a message in a box in the middle of the screen.
 void cSaveOverlay::func_001B5BD8(const unsigned short* message)
 {
@@ -4898,7 +4906,7 @@ extern "C" void func_001B5F40(cUnknown295E90* graphics, int value)
 
 INCLUDE_ASM("ui/overlayman", func_001B5F50);
 #ifdef SKIP_ASM
-// 95%: a few instructions are in another order or register
+// 95.3%: checked against the assembly; a few instructions are in another order or register
 extern "C" void func_001B5F50(cUnknown295E90* graphics)
 {
     ASSERT(graphics);
@@ -5073,7 +5081,7 @@ INCLUDE_ASM("ui/overlayman", _$_15cResultsOverlay);
 
 INCLUDE_ASM("ui/overlayman", func_001B7028__12cSaveOverlay);
 #ifdef SKIP_ASM
-// 84%: retail has the pad in $a0; ours takes $v1.
+// 84.0%: checked against the assembly; retail has the pad in a0; ours takes v1
 int cSaveOverlay::func_001B7028()
 {
     ASSERT(D_002C5128);

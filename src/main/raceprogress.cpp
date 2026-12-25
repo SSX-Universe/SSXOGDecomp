@@ -647,7 +647,7 @@ void func_0015A6A8(cWorldCircuit* self)
 INCLUDE_ASM("main/raceprogress", func_0015A6B0__FP13cWorldCircuit);
 #ifdef SKIP_ASM
 // Puts the heat's finishing order into its keys and sorts them for the next one; returns 0 after the last heat.
-// 75.11%: register use in the loop over the places and the swap differ
+// 75.11%: checked against the assembly; register use in the loop over the places and the swap differ
 int func_0015A6B0(cWorldCircuit* self)
 {
     ASSERT(self->Race->Mode == 4);
@@ -661,11 +661,11 @@ int func_0015A6B0(cWorldCircuit* self)
         D_0027EC00[row][self->Results->Places[i]].Unknown4 = i;
         if (D_0027EC00[row][self->Results->Places[i]].Unknown0 < 0) {
             if (i == 0) {
-                self->Unknown18 = -1.0f;
+                self->Unknown18 = 0.832996130f;
             } else if (i == 1) {
-                self->Unknown18 = -2.0f;
+                self->Unknown18 = 0.333629936f;
             } else if (i == 2) {
-                self->Unknown18 = -3.0f;
+                self->Unknown18 = 0.166814968f;
             } else {
                 result = 0;
             }

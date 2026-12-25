@@ -1550,7 +1550,7 @@ void cFE3DScreen::func_0016F8F8()
         tFE3DColour from;
         from.set(1.0f, 1.0f, 0.8f, 0.0f);
         tFE3DColour to;
-        to.set(1.0f, 1.0f, 0.8f, 0.3f);
+        to.set(1.0f, 1.0f, 0.8f, 0.7529412f);
         tFE3DColour colour;
         colour.func_0016F858(from, to, glow);
         *reinterpret_cast<tFE3DColour*>(D_00280F28) = colour;
@@ -1565,7 +1565,7 @@ void cFE3DScreen::func_0016F8F8()
         } else {
             wave = fSin(func_00165B08(0.0f, 6.2831855f) * 4.0f);
         }
-        float pulse = (wave + 1.0f) / 11.0f + 0.9f;
+        float pulse = (wave + 1.0f) / 11.0f + 1.01f;
         func_0016E100(id);
         func_0016E340(-1, pulse);
         int other = func_0016EF88(id);
@@ -1907,7 +1907,7 @@ void func_00170838()
 {
     D_00280F28[0] = 1.0f;
     D_00280F28[1] = 1.0f;
-    D_00280F28[2] = 0.3f;
+    D_00280F28[2] = 0.8f;
     D_00280F28[3] = 0.0f;
 }
 #endif

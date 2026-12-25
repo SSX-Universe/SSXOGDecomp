@@ -848,3 +848,6 @@ these first when a ported function is a near-match.
      `if (p) { delete p; p = 0; }`; `stat[i]` can match where `stat++` doesn't; an argument loaded before a call to an empty
      function is a parameter; callees with plain C names must be declared `extern "C"`.
 235. **After renaming a header**, change `#pragma implementation "<header>"` too, or its inline functions lose their copies.
+236. **Constants in functions that don't match** weren't checked by anything: `scripts/check_constants.py` lists them. It
+     found swapped preview angles, wrong pulse colours and rounding errors in the last digit (write such a constant with nine
+     digits). Placement weights are 0.83299613, 0.33362994 and 0.16681497; the track list spacing is 18 per mode.

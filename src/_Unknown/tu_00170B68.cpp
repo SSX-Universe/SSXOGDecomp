@@ -28,7 +28,6 @@ static inline void setClearColour(tRGB colour)
 }
 extern cPadCache D_00285290;
 extern int D_002C5BA4;
-extern int D_002C48B0;
 extern int D_002C4664;
 extern int D_002C4668;
 extern int D_002C466C;
@@ -113,7 +112,8 @@ void tFE3DColour::func_00170B68(float r, float g, float b)
 
 INCLUDE_ASM("_Unknown/tu_00170B68", func_00170BB8__Fv);
 #ifdef SKIP_ASM
-// 48%: retail builds the black colour on the stack and converts it with fptoui; ours folds it away.
+// 48.3%: checked against the assembly; retail builds the black colour on the stack and converts it with fptoui;
+// ours folds that away
 // Clears to black with the filter off, keeping the display mode the movie replaces.
 void func_00170BB8()
 {
@@ -126,7 +126,7 @@ void func_00170BB8()
 
 INCLUDE_ASM("_Unknown/tu_00170B68", func_00170C30__Fv);
 #ifdef SKIP_ASM
-// 27%: as above, the colour's conversion is folded away.
+// 26.7%: checked against the assembly; as above: retail converts the black colour with fptoui; ours folds it away
 // The other way: black, the filter back on and the display mode restored.
 void func_00170C30()
 {
@@ -167,7 +167,7 @@ void func_00170D28(void* movie)
 
 INCLUDE_ASM("_Unknown/tu_00170B68", func_00170D70__FPCii);
 #ifdef SKIP_ASM
-// 87%: the same loop; the saved registers differ.
+// 88.1%: checked against the assembly; the same loop; the saved registers differ
 void func_00170D70(const int* size, int address)
 {
     int width = size[0];
@@ -190,7 +190,7 @@ void func_00170D70(const int* size, int address)
 
 INCLUDE_ASM("_Unknown/tu_00170B68", func_00170E30);
 #ifdef SKIP_ASM
-// 92.5%: the loop that writes the end code and registers
+// 92.5%: checked against the assembly; the loop that writes the end code and the registers differs
 // The decoder's callback for the next piece of picture data: copies it behind the uncached address, padded to 16
 // bytes, or MPEG's sequence end code when there is none left.
 extern "C" int func_00170E30(void* stream)
@@ -310,7 +310,7 @@ void func_001712C8()
 
 INCLUDE_ASM("_Unknown/tu_00170B68", func_00171300);
 #ifdef SKIP_ASM
-// 73.1%: how the code table is walked
+// 73.1%: checked against the assembly; how the code table is walked differs
 // Watches the pad for the button codes while the two shoulder pairs are held: gives back the code that was
 // completed, 11 for none. Returns false without a controller.
 extern "C" int func_00171300(int* code)
@@ -395,7 +395,7 @@ void func_001714A0(int which)
 
 INCLUDE_ASM("_Unknown/tu_00170B68", __18cFE3DCharSelScreenP11tFE3DModule);
 #ifdef SKIP_ASM
-// 89%: the same calls; register assignment differs.
+// 89.2%: checked against the assembly; same stores and calls; code layout and registers differ
 cFE3DCharSelScreen::cFE3DCharSelScreen(tFE3DModule* module)
     : cFE3DRiderScreen(module)
 {
@@ -406,7 +406,7 @@ cFE3DCharSelScreen::cFE3DCharSelScreen(tFE3DModule* module)
     UnknownB38 = 4;
     UnknownB90 = 0;
     UnknownBA8 = D_002852F8.Unknown6DC;
-    D_002C48B0 = 0;
+    D_002C4910 = 0;
     UnknownBA4 = new ("CharSel", 0x80000010) cFE3DPopup17A710(UnknownB3C, this, 1, 1, 0, -0x28, 0xF);
 }
 #endif
@@ -422,14 +422,14 @@ cFE3DCharSelScreen::~cFE3DCharSelScreen()
 
 INCLUDE_ASM("_Unknown/tu_00170B68", func_00171688__18cFE3DCharSelScreeniP16cFE3DBoardObject);
 #ifdef SKIP_ASM
-// 94%: the same calls; register assignment differs.
+// 94.8%: checked against the assembly; register assignment differs
 void cFE3DCharSelScreen::func_00171688(int player, cFE3DBoardObject* board)
 {
     int id = func_00171770(func_0016F348(player));
     if (id != UnknownB3C->func_00168268(player)) {
         gGameData.func_001540A8(player, id);
         func_0017C308();
-        D_002C48B0 = func_0016F2D8(func_0016F348(UnknownB3C->Unknown46C), UnknownB3C->Unknown46C);
+        D_002C4910 = func_0016F2D8(func_0016F348(UnknownB3C->Unknown46C), UnknownB3C->Unknown46C);
         board->func_0017BE90();
         board->func_0017AF68();
     }
@@ -473,7 +473,7 @@ int cFE3DCharSelScreen::func_00171770(int id)
 
 INCLUDE_ASM("_Unknown/tu_00170B68", func_00170A90__18cFE3DCharSelScreen);
 #ifdef SKIP_ASM
-// 93.6%: registers and two reloads
+// 93.6%: checked against the assembly; registers and two reloads
 // Sets the screen up: the board object with the chosen rider, the locked riders hidden and the items of the
 // riders' unlocks shown.
 void cFE3DCharSelScreen::func_00170A90()
@@ -494,7 +494,7 @@ void cFE3DCharSelScreen::func_00170A90()
     UnknownB2C = reinterpret_cast<int>(D_00281020);
     int player = UnknownB3C->Unknown46C;
     gGameData.func_001540A8(player, func_00171770(func_0016F348(player)));
-    UnknownB90 = new ("CharSel", 0x10) cFE3DBoardObject(this, UnknownB3C->Unknown46C);
+    UnknownB90 = new ("3DCharObj", 0x10) cFE3DBoardObject(this, UnknownB3C->Unknown46C);
     func_0017C0E0();
     func_00171688(UnknownB3C->Unknown46C, UnknownB90);
     func_0016E990(0x178, 0xC);

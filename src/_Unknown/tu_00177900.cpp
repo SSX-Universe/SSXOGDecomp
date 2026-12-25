@@ -114,7 +114,7 @@ public:
 extern "C" int func_001E9718(void* loader, cBoarder* rider, int flag, tPartFlags flags);
 extern tRiderDef D_0027C380[];
 extern tRiderCourseDefs D_0027C920[];
-extern int D_002C4920;
+extern int D_002C4910;
 extern int D_00283E88[];
 extern int D_00283EC0[];
 // A colour set up at its first use; descriptive name.
@@ -389,7 +389,7 @@ cFE3DTrackSelectScreen::cFE3DTrackSelectScreen(tFE3DModule* module)
         UnknownB74 = -10;
         func_001783C8(this, 2);
     } else {
-        UnknownB74 = -10 - (UnknownB6C * 12 >> 1);
+        UnknownB74 = -10 - (UnknownB6C * 18 >> 1);
         func_001783C8(this, D_002C4A00);
     }
 }
@@ -542,7 +542,7 @@ void cFE3DTrackSelectScreen::func_00178458()
 
 INCLUDE_ASM("_Unknown/tu_00177900", func_001786E8__22cFE3DTrackSelectScreen);
 #ifdef SKIP_ASM
-// 82%: the same calls; the two calls of each case are laid out differently.
+// 82.0%: checked against the assembly; the same calls; the two calls of each case are laid out differently
 void cFE3DTrackSelectScreen::func_001786E8()
 {
     for (int i = 0; i < 4; i++) {
@@ -1033,7 +1033,7 @@ void cFE3DTrackSelectScreen::func_00170AA0()
 
 INCLUDE_ASM("_Unknown/tu_00177900", __16cFE3DPopup1799E0P11tFE3DModuleP11cFE3DScreen);
 #ifdef SKIP_ASM
-// 85.1%: the order of the inlined constructors' stores and their registers.
+// 85.2%: checked against the assembly; the order of the inlined constructors' stores and their registers
 // The rider's details: four lines of a label and a text.
 cFE3DPopup1799E0::cFE3DPopup1799E0(tFE3DModule* module, cFE3DScreen* screen)
     : cFE3DPopup(screen, reinterpret_cast<int>(D_002C4A28)), Unknown44(module), Unknown48("NAME:", D_002C4A28),
@@ -1051,7 +1051,7 @@ cFE3DPopup1799E0::cFE3DPopup1799E0(tFE3DModule* module, cFE3DScreen* screen)
 
 INCLUDE_ASM("_Unknown/tu_00177900", func_00179C30__16cFE3DPopup1799E0);
 #ifdef SKIP_ASM
-// 67.1%: code layout and register choice
+// 67.1%: checked against the assembly; code layout and register choice
 // Fills the rider's details for the module's player.
 void cFE3DPopup1799E0::func_00179C30()
 {
@@ -1095,7 +1095,7 @@ cFE3DPopup17E6A8::cFE3DPopup17E6A8(tFE3DModule* module, cFE3DScreen* screen)
 
 INCLUDE_ASM("_Unknown/tu_00177900", func_0017A0A0__16cFE3DPopup17E6A8);
 #ifdef SKIP_ASM
-// 64.5%: code layout and register choice
+// 64.5%: checked against the assembly; code layout and register choice
 // Fills the details for the module's player.
 void cFE3DPopup17E6A8::func_0017A0A0()
 {
@@ -1201,7 +1201,7 @@ cFE3DPopup17A710::~cFE3DPopup17A710()
 
 INCLUDE_ASM("_Unknown/tu_00177900", func_001748C8__16cFE3DPopup17A710i);
 #ifdef SKIP_ASM
-// 74.8%: where the bar is loaded and the order of its stores.
+// 74.8%: checked against the assembly; where the bar is loaded and the order of its stores
 // Draws the popup: its four stat bars are refreshed for the player, then the points slider.
 void cFE3DPopup17A710::func_001748C8(int arg)
 {
@@ -1529,7 +1529,7 @@ void cFE3DBoardObject::func_0017ADA8()
 
 INCLUDE_ASM("_Unknown/tu_00177900", func_0017AF68__16cFE3DBoardObject);
 #ifdef SKIP_ASM
-// 85%: the same calls and stores; registers.
+// 85.0%: checked against the assembly; the same calls and stores; registers
 void cFE3DBoardObject::func_0017AF68()
 {
     Unknown334->UnknownB3C->func_00168030();
@@ -1559,7 +1559,7 @@ void cFE3DBoardObject::func_0017AF68()
     boarder->func_00105050(0, reinterpret_cast<tRosterEntry*>(entry));
     Unknown2A0 = func_001E9718(reinterpret_cast<char*>(Unknown334->UnknownB3C) + 0x40, boarder, 1,
                                *reinterpret_cast<tPartFlags*>(&Unknown294));
-    Unknown29C = D_002C4920;
+    Unknown29C = D_002C4910;
 }
 #endif
 
@@ -1728,7 +1728,7 @@ void cFE3DBoardObject::func_0017BE40()
 
 INCLUDE_ASM("_Unknown/tu_00177900", func_0017BE90__16cFE3DBoardObject);
 #ifdef SKIP_ASM
-// 76%: the same calls and tests; the loops are laid out another way.
+// 76.0%: checked against the assembly; the same calls and tests; the loops are laid out another way
 void cFE3DBoardObject::func_0017BE90()
 {
     Unknown338 = gGameData.func_00155B30(static_cast<signed char>(Unknown298));
@@ -1763,7 +1763,7 @@ void cFE3DBoardObject::func_0017BE90()
 
 INCLUDE_ASM("_Unknown/tu_00177900", __16cFE3DRiderScreenP11tFE3DModule);
 #ifdef SKIP_ASM
-// 58%: the text widget's members are stored in another order.
+// 58.2%: checked against the assembly; the text widget's members are stored in another order
 cFE3DRiderScreen::cFE3DRiderScreen(tFE3DModule* module)
     : cFE3DScreen(module),
       UnknownB54(D_002C4B00, D_002C4A28, &module->Unknown400)
@@ -1929,7 +1929,7 @@ void cFE3DRiderScreen::func_0017C4B8(int model, int shadow, int board)
 
 INCLUDE_ASM("_Unknown/tu_00177900", __19cFE3DCharCustScreenP11tFE3DModulei);
 #ifdef SKIP_ASM
-// 66%: the order of the text widget's inline constructor
+// 66.0%: checked against the assembly; the order of the text widget's inline constructor
 cFE3DCharCustScreen::cFE3DCharCustScreen(tFE3DModule* module, int player)
     : cFE3DRiderScreen(module), UnknownBD4("BOARDNAME", D_002C4A28)
 {
@@ -1961,7 +1961,7 @@ cFE3DCharCustScreen::~cFE3DCharCustScreen()
 
 INCLUDE_ASM("_Unknown/tu_00177900", func_00170A90__19cFE3DCharCustScreen);
 #ifdef SKIP_ASM
-// 86.2%: the same calls and stores; the order of some and the registers.
+// 86.2%: checked against the assembly; the same calls and stores; the order of some and the registers
 void cFE3DCharCustScreen::func_00170A90()
 {
     func_00170030(1, 0x1D);
@@ -2002,7 +2002,7 @@ void cFE3DCharCustScreen::func_00170A90()
 
 INCLUDE_ASM("_Unknown/tu_00177900", func_001709F8__19cFE3DCharCustScreeni);
 #ifdef SKIP_ASM
-// 80.3%: retail shares more of the tails between cases; registers
+// 80.3%: checked against the assembly; retail shares more of the tails between cases; registers
 // The customising screen's input while the preview is used: turning and zooming the rider, and on the three lists
 // choosing a rider's part.
 int cFE3DCharCustScreen::func_001709F8(int arg)
@@ -2020,7 +2020,7 @@ int cFE3DCharCustScreen::func_001709F8(int arg)
         if (UnknownBB0) {
             int held = D_00285290.GetPad(player)->Unknown0C;
             switch (func_0016F348(player)) {
-            case 0x174: {
+            case 0x175: {
                 if (held & 0x2000) {
                     if (UnknownB90->Unknown2E4 != 1) {
                         UnknownB90->Unknown2EC = UnknownB90->Unknown2C4;
@@ -2037,12 +2037,12 @@ int cFE3DCharCustScreen::func_001709F8(int arg)
                     UnknownB90->Unknown2E4 = 0;
                 }
                 UnknownB90->Unknown2F0 = 0;
-                UnknownB90->Unknown2E0 = 1.5707964f;
+                UnknownB90->Unknown2E0 = 3.1415927f;
                 UnknownB90->Unknown2B0 = D_002C8040;
                 UnknownB90->Unknown2D0 = D_002C8030;
                 break;
             }
-            case 0x175: {
+            case 0x174: {
                 if (held & 0x2000) {
                     UnknownB90->Unknown2F4 = 0;
                     if (UnknownB90->Unknown2F0 != 1) {
@@ -2061,7 +2061,7 @@ int cFE3DCharCustScreen::func_001709F8(int arg)
                     UnknownB90->Unknown2F0 = 0;
                 }
                 UnknownB90->Unknown2E4 = 0;
-                UnknownB90->Unknown2C4 = 3.1415927f;
+                UnknownB90->Unknown2C4 = 1.5707964f;
                 UnknownB90->Unknown2B0 = D_002C8050;
                 UnknownB90->Unknown2D0 = D_002C8020;
                 break;
@@ -2491,7 +2491,7 @@ void cFE3DRiderScreen::func_0017E8C0(int a, int b)
 
 INCLUDE_ASM("_Unknown/tu_00177900", func_0016CF38__19cFE3DCharCustScreen);
 #ifdef SKIP_ASM
-// 75.9%: retail switches through a jump table
+// 75.9%: checked against the assembly; retail switches through a jump table
 void cFE3DCharCustScreen::func_0016CF38()
 {
     cFE3DScreen::func_0016CF38();
@@ -2528,7 +2528,7 @@ void cFE3DCharCustScreen::func_0016CF38()
 
 INCLUDE_ASM("_Unknown/tu_00177900", func_0017DEE0__19cFE3DCharCustScreenPCciiffff);
 #ifdef SKIP_ASM
-// 96.9%: the text and flag registers are swapped, the two constants are loaded later, an alignment nop.
+// 96.9%: checked against the assembly; the text and flag registers are swapped, the two constants are loaded later, an alignment nop.
 // Draws a wrapped text in a box: right aligned if asked, red until the given frame, else pulsing.
 void cFE3DCharCustScreen::func_0017DEE0(const char* text, int right, int until, float x, float y, float width,
                                         float height)
@@ -2659,7 +2659,8 @@ int cFE3DCharCustScreen::func_00170AB0()
 
 INCLUDE_ASM("_Unknown/tu_00177900", func_0017E590__Fv);
 #ifdef SKIP_ASM
-// 28.7%: retail stores the vectors float by float, ours copies them whole
+// 28.7%: checked against the assembly; the same values; retail stores the vectors float by float, ours copies them
+// whole
 // Sets up the board object's three start positions and the three colours it is lit with.
 void func_0017E590()
 {

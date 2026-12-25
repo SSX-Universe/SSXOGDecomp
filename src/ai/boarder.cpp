@@ -1874,7 +1874,7 @@ void cBoarder::func_00107DB8()
 {
     if (Unknown418 < 0 && Unknown1C != 0.0f) {
         Unknown1C -= (reinterpret_cast<tRiderEntryView*>(Unknown464)->Unknown1B * -15.210359f * (1.0f / 255.0f) +
-                      15.483508f) * 0.000005f;
+                      15.483508f) * 5.0000003e-06f;
         if (Unknown1C < 0.0f) {
             Unknown1C = 0.0f;
         }
