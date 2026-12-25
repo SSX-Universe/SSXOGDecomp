@@ -6,7 +6,6 @@
 
 INCLUDE_ASM("snd/cmn/sbremove", SNDbankremove);
 #ifdef SKIP_ASM
-// 95.9%: same logic, checked against the assembly; register choice and instruction order differ
 // Unloads a bank (or every bank, for -1): stops its sounds, tells the user-data clients about each of its timbres
 // and frees its memory. Returns 0, -8 for a bank that isn't loaded, or -10 when the library isn't installed.
 extern "C" int SNDbankremove(int bank)
@@ -50,8 +49,8 @@ extern "C" int SNDbankremove(int bank)
     if (sndgs.banklist[bank].Unknown04 != 0) {
         SNDPLATFORM_memfree(sndgs.banklist[bank].Unknown04);
     }
-    sndgs.banklist[bank].locked = 0;
     sndgs.banklist[bank].phdr = 0;
+    sndgs.banklist[bank].locked = 0;
     SNDSYS_leavecritical();
     return 0;
 }
