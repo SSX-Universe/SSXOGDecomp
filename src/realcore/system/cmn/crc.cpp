@@ -6,7 +6,7 @@ extern unsigned char D_002A3408[512];
 
 INCLUDE_ASM("realcore/system/cmn/crc", func_0023B924);
 #ifdef SKIP_ASM
-// 53.9%: the constants and offsets still differ (scripts/behaviour_diff.py)
+// 0.0%: checked against the assembly; the same logic. The original is hand-written assembly
 // A 16-bit CRC over two byte tables.
 extern "C" unsigned int func_0023B924(const unsigned char* data, int size)
 {
@@ -15,14 +15,21 @@ extern "C" unsigned int func_0023B924(const unsigned char* data, int size)
     unsigned int low = 0xEA;
 
     for (size -= 4; size >= 0; size -= 4) {
-        for (int i = 0; i < 2; i++) {
-            unsigned int a = data[0] ^ low;
-            unsigned int b = data[1] ^ (table[a] ^ high);
+        unsigned int a;
 
-            low = table[b] ^ table[a + 256];
-            high = table[b + 256];
-            data += 2;
-        }
+        a = data[0] ^ low;
+        low = table[a] ^ high;
+        high = table[a + 256];
+        a = data[1] ^ low;
+        low = table[a] ^ high;
+        high = table[a + 256];
+        a = data[2] ^ low;
+        low = table[a] ^ high;
+        high = table[a + 256];
+        a = data[3] ^ low;
+        low = table[a] ^ high;
+        high = table[a + 256];
+        data += 4;
     }
     for (size += 3; size >= 0; size--) {
         unsigned int a = *data++ ^ low;

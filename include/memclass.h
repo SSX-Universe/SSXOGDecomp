@@ -48,7 +48,7 @@ int func_0025BCF8(const char* text); // strlen
 
 extern "C" {
 // This game's names.
-int func_0023EA58(int mutex);
+void func_0023EA58(int mutex);
 void func_0023EE58(int mutex);
 void func_0023EA60(int mutex);
 int func_0023EE10(void);

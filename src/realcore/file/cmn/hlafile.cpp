@@ -34,7 +34,7 @@ extern "C" {
 void func_0023EE58(int mutex);
 void func_0023EA60(int mutex);
 int func_0023EE10(void);
-int func_0023EA58(int mutex);
+void func_0023EA58(int mutex);
 void* REAL__MEM_alloc(const char* name, int size, int flags);
 void REAL__MEM_free(void* block);
 int FILESYS_open(const char* name, int mode, int priority, void* userdata);                    // FILESYS_open
