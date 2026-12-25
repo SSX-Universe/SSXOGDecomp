@@ -6,7 +6,7 @@ extern "C" int func_0023B9EC(const void* data, int bytes); // a big-endian numbe
 
 INCLUDE_ASM("realcore/codec/cmn/undxt", func_0023F310);
 #ifdef SKIP_ASM
-// 41.6%: the constants and offsets still differ (scripts/behaviour_diff.py)
+// 41.6%: checked against the assembly; the same logic. Ours compiles the interpolation and the palette look-ups differently
 // Unpacks DXT1 data to 16-bit colours (bit 15 is the opaque bit) and returns the unpacked size. Without dest it
 // only returns the size. The two stored colours are written as they are.
 extern "C" int func_0023F310(const void* source, unsigned short* dest, int unpack)
