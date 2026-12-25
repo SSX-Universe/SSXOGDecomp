@@ -408,7 +408,7 @@ extern "C" int func_0022BD38(int key)
 
     if (plat->rendermode & 8) {
         for (i = 0; i < plat->numchan; i++) {
-            if (chan->fxlevel != 0) {
+            if (chan->fxlevel[0] != 0) {
                 D_0029AD00.fxvoices |= 1UL << chan->voices[i];
             } else {
                 D_0029AD00.fxvoices &= ~(1UL << chan->voices[i]);
@@ -416,7 +416,7 @@ extern "C" int func_0022BD38(int key)
         }
     } else {
         for (i = 0; i < plat->numchan; i++) {
-            func_0022FD38(chan->voices[i] - platsettings()->hwvoices, chan->drylevel * (1.0f / 127.0f));
+            func_0022FD38(chan->voices[i] - platsettings()->hwvoices, chan->drylevel[0] * (1.0f / 127.0f));
         }
     }
     return 0;

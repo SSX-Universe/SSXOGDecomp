@@ -143,8 +143,8 @@ extern "C" int SNDPKTPLAY_start(int channel, SNDSAMPLEFORMAT* format, SNDSAMPLEA
         chan->curenvelope = 0;
         chan->releaseenvelope = 0;
         chan->panmult = 1;
-        chan->Unknown40 = attr->fxlevel0;
-        chan->progfxlevel = options->fxlevel0;
+        chan->Unknown40[0] = attr->fxlevel0;
+        chan->progfxlevel[0] = options->fxlevel0;
         chan->bendrange = attr->bendrange * 100;
         chan->patchkey = 0;
         chan->ismaster = 0;

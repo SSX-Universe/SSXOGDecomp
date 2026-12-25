@@ -856,7 +856,6 @@ extern "C" int STREAM_overhead(int requests, int filters, int taps)
 
 INCLUDE_ASM("realcore/file/cmn/stream", STREAM_setfilter);
 #ifdef SKIP_ASM
-// 97.4%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 extern "C" void STREAM_setfilter(int handle, int filternum, int mask, int value, int tapnum)
 {
     STREAMHEADERtag* stream;
@@ -867,9 +866,9 @@ extern "C" void STREAM_setfilter(int handle, int filternum, int mask, int value,
     if (filternum > 0 && filternum <= stream->filters && (filternum != stream->filters || (mask | value) == 0)
         && (tapnum > 0 || tapnum == -1 || tapnum == -2) && tapnum <= stream->taps && stream->state == 0) {
         FILTERSTRUCTtag* filter = &stream->filter[filternum - 1];
-        filter->tapnum = tapnum;
         filter->mask = mask;
         filter->value = value;
+        filter->tapnum = tapnum;
     }
 }
 #endif
@@ -897,7 +896,6 @@ extern "C" void STREAM_destroy(int handle)
 
 INCLUDE_ASM("realcore/file/cmn/stream", STREAM_setpriority);
 #ifdef SKIP_ASM
-// 99.2%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 extern "C" void STREAM_setpriority(int handle, int low, int high)
 {
     STREAMHEADERtag* stream;
@@ -905,8 +903,8 @@ extern "C" void STREAM_setpriority(int handle, int low, int high)
     if (validatehandle(handle, &stream, &tap) != 0) {
         return;
     }
-    stream->priorityhigh = high;
     stream->prioritylow = low;
+    stream->priorityhigh = high;
 }
 #endif
 

@@ -9,7 +9,6 @@ extern "C" int func_0022BD38(int key, int bus);
 
 INCLUDE_ASM("snd/cmn/sfxlevel", SNDfxlevel);
 #ifdef SKIP_ASM
-// 98.0%: same logic, checked against the assembly; register choice and instruction order differ
 // Sets the level a playing sound sends to an fx bus, on each of its channels.
 extern "C" int SNDfxlevel(int handle, int bus, int value)
 {
@@ -22,7 +21,7 @@ extern "C" int SNDfxlevel(int handle, int bus, int value)
     if (voice >= 0) {
         int key = -1;
         while (iSNDpatchkey(voice, &key)) {
-            (&sndgs.chan[key].progfxlevel)[bus] = value;
+            sndgs.chan[key].progfxlevel[bus] = value;
             SNDI_calcfxlevel(bus, key);
             func_0022BD38(key, bus);
         }

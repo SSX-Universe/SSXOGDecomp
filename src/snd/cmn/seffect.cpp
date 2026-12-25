@@ -24,7 +24,6 @@ extern "C" int SNDI_fxrestore(int flags, int value, int type, int second, int th
 
 INCLUDE_ASM("snd/cmn/seffect", SNDI_fxbuslevel);
 #ifdef SKIP_ASM
-// 99.8%: same logic, checked against the assembly; register choice and instruction order differ
 extern "C" int SNDI_fxbuslevel(int flags, int value)
 {
     int bus = flags & ~0xE0;
@@ -47,7 +46,7 @@ extern "C" int SNDI_fxbuslevel(int flags, int value)
     if (sndgs.installed) {
         for (i = 0; i < sndgs.voicestotal; i++) {
             CHANPUB* chan = &sndgs.chan[i];
-            SNDfxlevel(chan->handle, bus, (&chan->progfxlevel)[bus]);
+            SNDfxlevel(chan->handle, bus, chan->progfxlevel[bus]);
         }
     }
     return 0;

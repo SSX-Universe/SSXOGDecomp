@@ -331,11 +331,11 @@ extern "C" int iSNDdetunetolinear(int detune)
 
 INCLUDE_ASM("_Unknown/tu_00228D18", iSNDpatchkey);
 #ifdef SKIP_ASM
-// 97.5%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 // Steps key over the voices of the patch that voice belongs to; 0 after the last.
 extern "C" int iSNDpatchkey(int voice, int* key)
 {
-    int patchkey = sndgs.chan[voice].patchkey;
+    CHANPUB* first = sndgs.chan + voice;
+    int patchkey = first->patchkey;
 
     if (patchkey != 0) {
         for (++*key; *key < sndgs.voicestotal; ++*key) {
@@ -641,8 +641,8 @@ extern "C" int SNDBANKI_playtimbre(int bhandle, int patnum, void* bank, SNDPLAYO
         chan->detunepitch = 0;
         chan->progpitch = options->pitchmult;
         iSNDcalcpitch(voice);
-        chan->progfxlevel = fxlevel;
-        chan->Unknown40 = patch->fxlevel0;
+        chan->progfxlevel[0] = fxlevel;
+        chan->Unknown40[0] = patch->fxlevel0;
         SNDI_calcfxlevel(0, voice);
         iSNDcalcvol(voice);
         chan->bhandle = bhandle;
