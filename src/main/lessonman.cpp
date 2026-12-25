@@ -339,6 +339,7 @@ void cLessonScript::startScript(int* script)
 INCLUDE_ASM("main/lessonman", update__13cLessonScript);
 #ifdef SKIP_ASM
 // 98.7%: in command 0x900000 the count and the program counter are stored in the other order
+// Tried the permuter (swap, move, compound, extract, inline, args).
 void cLessonScript::update()
 {
     for (int i = 0; i < 18; i++) {
@@ -1286,6 +1287,7 @@ extern "C" void func_00131838(cUnknown295E90* graphics)
 INCLUDE_ASM("main/lessonman", PopViewport);
 #ifdef SKIP_ASM
 // 95.3%: the decrement and the loading of the view's size are in the other order
+// Tried Views[--View]: no change.
 // Goes back to the view before.
 extern "C" void PopViewport(cUnknown295E90* graphics)
 {

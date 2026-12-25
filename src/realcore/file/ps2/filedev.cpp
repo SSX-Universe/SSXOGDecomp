@@ -103,6 +103,7 @@ extern "C" void FILEDEV_resolvename(const char* path, char* out, int* kind)
 INCLUDE_ASM("realcore/file/ps2/filedev", FILEDEV_init);
 #ifdef SKIP_ASM
 // 52.3%: checked against the assembly; the same logic
+// Tried or-ing 3 or 2 inside each arm: worse.
 // Starts the read task and picks the device: the host always, the disc too (and first) when names is nonzero.
 extern "C" void FILEDEV_init(int handles, int names)
 {

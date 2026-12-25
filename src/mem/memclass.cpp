@@ -190,6 +190,7 @@ int MEM_largestunused(void)
 INCLUDE_ASM("mem/memclass", MEMCLASS_largestunused__Fi);
 #ifdef SKIP_ASM
 // 96.9%: checked against the assembly; only a nop before the return is missing
+// Tried a volatile FREEBLOCK::size and a volatile read of the result: no nop.
 // MEM_largestunused for the class of classID.
 int MEMCLASS_largestunused(int classID)
 {

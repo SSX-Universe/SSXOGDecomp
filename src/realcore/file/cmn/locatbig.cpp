@@ -104,6 +104,7 @@ extern "C" char* BIG_locateentryz(const void* data, const char* name, int index,
 INCLUDE_ASM("realcore/file/cmn/locatbig", BIG_count);
 #ifdef SKIP_ASM
 // 91.4%: checked against the assembly; the same logic. Registers, instruction order or layout differ
+// Tried the type helper with the test reversed and with early returns: no better.
 extern "C" int BIG_count(const void* data)
 {
     const char* header = static_cast<const char*>(data);

@@ -164,7 +164,7 @@ void iSPCH_InitEventQueue(void)
 
 INCLUDE_ASM("lib/spch/spchevnt", iSPCH_FindEventSlot);
 #ifdef SKIP_ASM
-// 90.2%: same logic, checked against the assembly; register choice and instruction order differ
+// 92.9%: same logic, checked against the assembly; register choice and instruction order differ
 int iSPCH_FindEventSlot(unsigned int level, int slot, int flag)
 {
     int result = -1;
@@ -175,7 +175,7 @@ int iSPCH_FindEventSlot(unsigned int level, int slot, int flag)
     for (i = 0; i < 16; i++) {
         if (gVoxEvents.voices[i].active == 0) {
             result = i;
-            return result;
+            goto done;
         }
     }
     if (flag) {
@@ -188,7 +188,7 @@ int iSPCH_FindEventSlot(unsigned int level, int slot, int flag)
             if (t != 0 && t < now - gVoxEvents.voices[i].age && skip != i) {
                 iSPCH_ClearEvent(i);
                 result = i;
-                return result;
+                goto done;
             }
         }
     }
@@ -205,6 +205,7 @@ int iSPCH_FindEventSlot(unsigned int level, int slot, int flag)
             }
         }
     }
+done:
     return result;
 }
 #endif
@@ -224,7 +225,6 @@ int iSPCH_CheckLastEventIndex(int index)
 
 INCLUDE_ASM("lib/spch/spchevnt", iSPCH_AddEvent);
 #ifdef SKIP_ASM
-// 89.0%: same logic, checked against the assembly; register choice and instruction order differ
 int iSPCH_AddEvent(int* data)
 {
     int key;
@@ -247,14 +247,14 @@ int iSPCH_AddEvent(int* data)
 
             if (linked) {
                 if (!iSPCH_CheckLastEventIndex(slot)) {
-                    return ok;
+                    goto done;
                 }
                 last = gVoxEvents.b[slot];
                 prev = gVoxEvents.a[slot];
                 level = gVoxEvents.voices[last].sound->level;
             } else {
                 if (rec->priority < iSPCH_Rand(100, -1)) {
-                    return ok;
+                    goto done;
                 }
                 level = rec->level;
             }
@@ -263,7 +263,7 @@ int iSPCH_AddEvent(int* data)
                 if (linked) {
                     iSPCH_ClearEvent(last);
                 }
-                return ok;
+                goto done;
             }
             now = func_00208800();
             if (now == gLastTick) {
@@ -276,8 +276,8 @@ int iSPCH_AddEvent(int* data)
             gVoxEvents.voices[index].slot = slot;
             gVoxEvents.voices[index].sub = gLastSubTick;
             gVoxEvents.voices[index].age = now;
-            gVoxEvents.voices[index].next = -1;
             gVoxEvents.voices[index].busy = linked;
+            gVoxEvents.voices[index].next = -1;
             if (linked) {
                 gVoxEvents.voices[prev].next = index;
             }
@@ -295,6 +295,7 @@ int iSPCH_AddEvent(int* data)
             ok = 1;
         }
     }
+done:
     return ok;
 }
 #endif
@@ -327,7 +328,6 @@ int iSPCH_EventInFollowGroup(unsigned short id, UnkIdList* list)
 
 INCLUDE_ASM("lib/spch/spchevnt", iSPCH_ChooseEventSearch);
 #ifdef SKIP_ASM
-// 97.9%: same logic, checked against the assembly; register choice and instruction order differ
 // The best waiting event of a slot (highest level, then newest), only from the follow list when one is given.
 int iSPCH_ChooseEventSearch(UnkIdList* follow, int slot)
 {
@@ -584,7 +584,8 @@ void SPCH_PlaySpeech(void)
 
 INCLUDE_ASM("lib/spch/spchevnt", SPCH_Choose);
 #ifdef SKIP_ASM
-// 98.0%: same logic, checked against the assembly; register choice and instruction order differ
+// 98.0%: retail has result in s3 and done in s2, ours the other way round. Tried declaration order, scope and type of
+// done and the loop forms.
 int SPCH_Choose(int slot)
 {
     int done = 0;

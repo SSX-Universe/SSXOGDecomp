@@ -129,7 +129,7 @@ extern "C" void MIX_destroy(void)
 
 INCLUDE_ASM("snd/mix/smixer", func_0022F290);
 #ifdef SKIP_ASM
-// 93.5%: same logic, checked against the assembly; register choice and instruction order differ
+// 94.0%: same logic, checked against the assembly; register choice and instruction order differ
 // Mixes one slice: every playing voice into the outputs and the effect send, then the effect, then each output to 16
 // bits, clearing its mix buffer for the next slice.
 extern "C" void func_0022F290(int frames, short** output)
@@ -183,7 +183,6 @@ extern "C" void func_0022F290(int frames, short** output)
 
 INCLUDE_ASM("snd/mix/smixer", MIX_reset);
 #ifdef SKIP_ASM
-// 80.0%: same logic, checked against the assembly; register choice and instruction order differ
 extern "C" void MIX_reset(void)
 {
     sndmix.outputframeincr = 0x200;
@@ -326,7 +325,7 @@ extern "C" void MIX_stop(int voice)
 
 INCLUDE_ASM("snd/mix/smixer", func_0022F8C8);
 #ifdef SKIP_ASM
-// 78.1%: same logic, checked against the assembly; register choice and instruction order differ
+// 82.9%: same logic, checked against the assembly; register choice and instruction order differ
 // Sets the level a voice ramps to, and with it its gain on each output; inaudible gains are made 0.
 extern "C" void func_0022F8C8(int voice, float level, const float* gains)
 {
@@ -364,7 +363,6 @@ extern "C" void MIXI_stop(int voice)
 
 INCLUDE_ASM("snd/mix/smixer", func_0022F9C8);
 #ifdef SKIP_ASM
-// 73.3%: same logic, checked against the assembly; register choice and instruction order differ
 // Clears the effect send.
 extern "C" void func_0022F9C8(void)
 {

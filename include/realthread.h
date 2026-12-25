@@ -49,7 +49,7 @@ int THREAD_createparam(void (*entry)(void* arg), void* arg, int stackSize, int p
 void THREAD_destroy(THREAD* thread);
 // Null means the main thread, (THREAD*)-1 the calling thread.
 int THREAD_getpriority(THREAD* thread);
-int THREAD_setpriority(THREAD* thread, int priority);
+void THREAD_setpriority(THREAD* thread, int priority);
 // The kernel's status call for the thread.
 int THREAD_testexit(THREAD* thread);
 // Waits until that call returns 0; returns 1.

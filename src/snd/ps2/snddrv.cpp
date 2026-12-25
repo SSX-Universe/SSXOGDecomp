@@ -113,7 +113,6 @@ static inline int queuetransfer(const void* src, int dest, int size, int priorit
 
 INCLUDE_ASM("snd/ps2/snddrv", func_0022C6C0);
 #ifdef SKIP_ASM
-// 99.8%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 // Records the reverb asked for; its mode takes the top of SPU2 memory.
 extern "C" void func_0022C6C0(int type, int depth, int param)
 {
@@ -138,10 +137,10 @@ extern "C" void func_0022C6C0(int type, int depth, int param)
     } else if (type == 120) {
         type = 7;
     }
-    spustate()->reverbparam = param;
+    spustate()->reverbstart = (0x200000 - sndreverbmemsize[type]) >> 6;
     spustate()->reverbmode = type;
     spustate()->reverbdepth = depth;
-    spustate()->reverbstart = (0x200000 - sndreverbmemsize[type]) >> 6;
+    spustate()->reverbparam = param;
 }
 #endif
 

@@ -68,6 +68,7 @@ extern "C" int func_002412A8(VoxDat* bank)
 INCLUDE_ASM("lib/spch/spchpick", iSPCH_MatchSample);
 #ifdef SKIP_ASM
 // 75.8%: same logic, checked against the assembly; register choice and instruction order differ
+// Tried writing the value test as 1/0 and as two assignments: no better.
 extern "C" int iSPCH_MatchSample(int bank, SampleRequest* sample, VoxPhrase* phrase, int* values)
 {
     int ok = 1;

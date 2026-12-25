@@ -17,7 +17,7 @@
 int libc__strlen(const char* text); // the length of a text
 extern "C" {
 int sprintf(char* out, const char* format, ...); // libc
-int func_0023E498(char* out, const char* format, ...); // another sprintf, which cIntMenuItem uses
+void func_0023E498(char* out, const char* format, ...); // another sprintf, which cIntMenuItem uses
 }
 
 void drawBox(tRect rect, tRGB colour, int);
@@ -1942,8 +1942,6 @@ tRect cColorMenuItem::preRender()
 
 INCLUDE_ASM("util/menu", render__14cColorMenuItemG5tRect);
 #ifdef SKIP_ASM
-// 99.5%: differing rows checked against the assembly; the two registers that walk from the item to its font are
-// swapped at the second getFont().
 // The channel's name and value, then a bar that runs through the channel's range with a marker at the value.
 void cColorMenuItem::render(tRect rect)
 {

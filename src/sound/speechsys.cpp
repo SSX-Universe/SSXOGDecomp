@@ -24,7 +24,7 @@ int SPCH_GetSampleDataRate(int rate, int bits, int channels);
 void SPCH_Init(int (*play)(tSpeechSample*), int random, int sampleDataRate);
 long func_00242E28(int count);
 void SPCH_Deinit();
-void func_00243820(void* events, int index);
+int func_00243820(void* events, int index);
 }
 
 INCLUDE_ASM("sound/speechsys", func_00208850__FPce);
@@ -141,8 +141,6 @@ cSpeechInstance::cSpeechInstance(int index, int stream, const char* section, flo
 
 INCLUDE_ASM("sound/speechsys", LoadConfig__15cSpeechInstanceiPCc);
 #ifdef SKIP_ASM
-// 98.49%: checked against the assembly; the behaviour is the same; the count of event files is incremented through
-// another register
 // Reads the section's file names, and loads its event file and banks.
 void cSpeechInstance::LoadConfig(int index, const char* section)
 {

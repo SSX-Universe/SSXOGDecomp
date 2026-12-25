@@ -134,14 +134,15 @@ extern "C" void func_00232BE8(SFILTERNODE* node)
 
 INCLUDE_ASM("_Unknown/tu_00232A94", SFILTER_modifyLPFRC);
 #ifdef SKIP_ASM
-// 86.7%: same logic, checked against the assembly; register choice and instruction order differ
 extern "C" void SFILTER_modifyLPFRC(SFILTERNODE* node, float cutoff)
 {
     LOWPASSSTATE* state = reinterpret_cast<LOWPASSSTATE*>(node);
     int gain = static_cast<int>(cutoff * 32768.0f);
 
+    int rest = 0x8000 - gain;
+
     state->gain = gain;
-    state->lastgain = 0x8000 - gain;
+    state->lastgain = rest;
 }
 #endif
 

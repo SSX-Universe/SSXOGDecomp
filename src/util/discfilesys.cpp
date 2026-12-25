@@ -111,7 +111,7 @@ void func_002489E8(void* clock);
 void func_00248E00();
 void func_00248F88(int mode);
 int func_00249218(int mode);
-void func_00249410(int mode); // waits for the drive
+int func_00249410(int mode); // waits for the drive
 int func_00249690();          // the kind of disc
 int func_002497E0();          // the drive's error
 void func_00264600(int semaphore);
@@ -136,7 +136,7 @@ int compareHashToDiscFile(const unsigned int* hash, const tDiscFile* file);
 void onDiscInterrupt(int reason);
 void startDiscTransfer();
 void discReadThread();
-void recoverDiscRead();
+int recoverDiscRead();
 int checkDiscReadTimeout();
 int findDiscFileIndex(const char* name, int unused, int* index);
 #endif
@@ -362,15 +362,16 @@ void discReadThread()
 
 INCLUDE_ASM("util/discfilesys", recoverDiscRead__Fv);
 #ifdef SKIP_ASM
-// 73.9%: the delay loops and the loop over the sectors are laid out differently.
+// 89.3%: retail keeps the last delay loop's count (0xFFFFF) in a saved register across the sector loop; ours loads it
+// inside. Tried the loop forms, int and long counters and an inline delay function.
 // Waits for the drive after a read has timed out, reads the rest sector by sector and starts the drive's
 // interrupt and the thread again.
-void recoverDiscRead()
+int recoverDiscRead()
 {
-    long delay = 0x10000;
+    long delay = 0x8000;
     for (;;) {
-        for (long i = delay; i > 0; i--) {
-        }
+        delay <<= 1;
+        for (long i = 0; i < delay; i++) {}
         FlushCache(0);
         func_002479D0(0);
         func_00249218(0);
@@ -380,8 +381,7 @@ void recoverDiscRead()
             int error = func_002497E0();
             FlushCache(0);
             if (!error) {
-                for (long i = delay; i > 0; i--) {
-                }
+                for (long i = 0; i < delay; i++) {}
                 while (gDisc.Read.Sectors) {
                     func_00249410(0);
                     func_002486D0(gDisc.Read.Sector, 1,
@@ -392,28 +392,27 @@ void recoverDiscRead()
                     do {
                         busy = 0;
                         func_00248F88(1);
-                        for (long i = 0x100000; i > 0; i--) {
-                        }
+                        for (long i = 0; i < 0x100000; i++) {}
                     } while (busy);
                     if (func_002497E0()) {
                         break;
                     }
+                    gDisc.Read.Sectors--;
                     gDisc.Read.Sector++;
                     gDisc.Read.Dest += 0x800;
                     gDisc.Read.Bytes -= 0x800;
-                    gDisc.Read.Sectors--;
                 }
             }
         }
         if (!func_002497E0()) {
             break;
         }
-        delay <<= 1;
     }
     SYNCTASK_del(recoverDiscRead);
     func_00247B40(0xB, gDiscInterruptStack, 0x800);
     func_002479D0(onDiscInterrupt);
     func_00264600(gDisc.Semaphore);
+    return 0;
 }
 #endif
 

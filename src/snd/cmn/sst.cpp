@@ -580,6 +580,8 @@ extern "C" void func_00227168(SNDSTREAMCHANNEL* stream, void* chunk)
 INCLUDE_ASM("snd/cmn/sst", SNDSTRMI_isheld);
 #ifdef SKIP_ASM
 // 81.3%: checked against the assembly; the same logic. Registers, instruction order or layout differ
+// Retail has the STREAM_state test laid out after the return 0. Tried one || condition, two nested forms and
+// other return types for STREAM_state (bool scores higher but cannot hold the 2).
 // Whether the request being parsed has to wait: until its hold time is buffered, or the file stream has nothing to add.
 extern "C" int SNDSTRMI_isheld(SNDSTREAMCHANNEL* stream)
 {
