@@ -247,7 +247,8 @@ int func_00165B28(int from, int to)
 
 INCLUDE_ASM("_Unknown/tu_00165A10", __14cUnknown165B58);
 #ifdef SKIP_ASM
-// 28.7%: the members are not all typed, so the stores are in another order
+// 28.7%: checked against the assembly; the same final values; retail builds the camera at 0x374 as a member object
+// (first 1.6 at 0x38C and zeroes, overwritten by the body) before the fonts, so most code is in another order
 // The front-end module's constructor: its archives, fonts and lists, and the riders' two big files.
 cUnknown165B58::cUnknown165B58()
 {
@@ -527,7 +528,9 @@ t3Vector func_00166510(const tDrawMatrix* matrix)
 
 INCLUDE_ASM("_Unknown/tu_00165A10", func_001665D0);
 #ifdef SKIP_ASM
-// 51.1%: the matrices are built from C++ and the shared inlines; the flat camera and the lights are laid out otherwise
+// 51.1%: checked against the assembly; the same calls, arguments and constants; the matrices are built from C++
+// and the shared inlines, the flat camera and the lights are laid out otherwise, and retail builds the last case's
+// lights over the first ones
 // Draws a frame of the front end: the camera from the node the module's list is at, the screen's scene and its own
 // things, the flat layer over it, and the fade in, out, or the flash of the screen change.
 extern "C" void func_001665D0(tFE3DModule* module)
