@@ -169,7 +169,7 @@ void func_0017EC78(cUnknown295E90* graphics, int value)
 
 INCLUDE_ASM("_Unknown/tu_0017EA00", __23cFE3DCharFlipbookScreenP11tFE3DModulei);
 #ifdef SKIP_ASM
-// 70%: the same steps; register use in the loop differs.
+// 70.6%: checked against the assembly; the same steps; register use in the loop differs
 cFE3DCharFlipbookScreen::cFE3DCharFlipbookScreen(tFE3DModule* module, int player)
     : cFE3DRiderScreen(module)
 {
@@ -210,7 +210,7 @@ cFE3DCharFlipbookScreen::~cFE3DCharFlipbookScreen()
 
 INCLUDE_ASM("_Unknown/tu_0017EA00", func_0017EE28);
 #ifdef SKIP_ASM
-// 0%: retail copies the pairs through the stack
+// 0.0%: checked against the assembly; the same loads and the same store; retail copies the pairs through the stack
 // Gives one object the texture of another's model.
 extern "C" void func_0017EE28(cFE3DScreen* screen, int from, int to)
 {
@@ -230,7 +230,7 @@ extern "C" void func_0017EE28(cFE3DScreen* screen, int from, int to)
 
 INCLUDE_ASM("_Unknown/tu_0017EA00", func_0017EF40__23cFE3DCharFlipbookScreen);
 #ifdef SKIP_ASM
-// 87%: the same steps; register use in the loop differs.
+// 87.3%: checked against the assembly; the same steps; register use in the loop differs
 void cFE3DCharFlipbookScreen::func_0017EF40()
 {
     if (!UnknownC94) {
@@ -243,7 +243,7 @@ void cFE3DCharFlipbookScreen::func_0017EF40()
 
 INCLUDE_ASM("_Unknown/tu_0017EA00", func_0017EFC8__23cFE3DCharFlipbookScreen);
 #ifdef SKIP_ASM
-// 64%: the same steps; register use in the loop differs.
+// 64.6%: checked against the assembly; the same steps; register use in the loop differs
 void cFE3DCharFlipbookScreen::func_0017EFC8()
 {
     for (int i = 0; i < 50; i++) {
@@ -269,7 +269,7 @@ void cFE3DCharFlipbookScreen::func_0017EFC8()
 
 INCLUDE_ASM("_Unknown/tu_0017EA00", func_0017F0F0__23cFE3DCharFlipbookScreen);
 #ifdef SKIP_ASM
-// 60%: the same steps; register use in the loop differs.
+// 60.2%: checked against the assembly; the same steps; register use in the loop differs
 void cFE3DCharFlipbookScreen::func_0017F0F0()
 {
     for (int i = 0; i < 10; i++) {
@@ -870,7 +870,7 @@ void func_00180C28(cUnknown295E90* graphics, int layer)
 
 INCLUDE_ASM("_Unknown/tu_0017EA00", func_00180C38__14cUnknown295E90);
 #ifdef SKIP_ASM
-// 30%: the same calls; the view is reloaded differently between them.
+// 30.4%: checked against the assembly; the same calls; the view is reloaded differently between them
 void cUnknown295E90::func_00180C38()
 {
     View--;
