@@ -820,3 +820,12 @@ these first when a ported function is a near-match.
     replay `Unknown38`). Points 202, 210 and 218 were written with the old names.
 223. The front end's zero-filled allocation is `new ("name", 0x80000010)`; plain `0x10` fills the block with 0xDEADC0DE and
     doesn't match.
+224. ee-gcc converts float to unsigned inline; where retail calls `fptoui` (0x258848), call it by name. The calls for a
+    constant black clear colour are the exception: ours folds them, with the same value stored.
+225. `cFont::text(int, int, const char*, ...)` with a double as the first value picks the overload with a scale. Call it
+    by its symbol (`text__5cFontiiPCce`).
+226. EA's libraries are older than Tricky's. File system: 0x40-byte names, 0x10-byte big-file entries, an int semaphore as
+    the mutex. File streams: 0x64-byte requests, a 0xAC header, buffers aligned to 0x80. Speech: 4 channels, no
+    re-entrancy locks. Sound: 8 fixed streams without filters, `SNDSYSOPTS` 0x50 bytes, `CHANPUB` 0x6C with 2 voices, no
+    IOP mixer voices, packet players with a 0x38 header and 0x10-byte entries, mix buffers of integers with 7 fraction bits.
+227. The sound library uses no small data: its scalars are declared as unsized arrays here to get the same addressing.

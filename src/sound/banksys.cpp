@@ -9,7 +9,7 @@
 #include "sound/controller.h"
 
 // The sound library's call that plays a bank's patch (unnamed here; Tricky's SNDBANK_play by its use).
-extern "C" int func_00225BB0(int bank, int patch, SNDPLAYOPTS* opts);
+extern "C" int SNDBANK_play(int bank, int patch, SNDPLAYOPTS* opts);
 
 // What every bank sound's volume is scaled by (unnamed; 1.0f in the executable).
 extern float D_002C5528;
@@ -61,7 +61,7 @@ int cBankSys::SFX_End()
     // A sound with a radius is started by its monitor instance once the listener is inside it.
     if (OPTS_GetRadius() == 0.0f) {
         int bankHandle = BANK_Handle(mBank[inst]);
-        handle = func_00225BB0(bankHandle, mPatch[inst], OPTS_Current());
+        handle = SNDBANK_play(bankHandle, mPatch[inst], OPTS_Current());
     }
     cBankMonitorInstance* monitor = BANKMONITOR_Create(handle, baseVol, MONITOR_BANK);
     if (monitor) {

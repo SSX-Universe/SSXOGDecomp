@@ -1,3 +1,36 @@
 #include "common.h"
 
-INCLUDE_ASM("snd/cmn/sautovol", func_00228528);
+#ifdef SKIP_ASM
+#include "snd_voice.h"
+#endif
+
+INCLUDE_ASM("snd/cmn/sautovol", SNDautovol);
+#ifdef SKIP_ASM
+// Fades a sound to a volume over some 100 Hz ticks (at least one).
+extern "C" int SNDautovol(int handle, int fadetime, int volume)
+{
+    int voice;
+    int key;
+
+    if (!D_0029A808.installed) {
+        return -10;
+    }
+    SNDSYS_entercritical();
+    voice = SNDVOICEI_get(handle);
+    if (voice >= 0) {
+        if (fadetime <= 0) {
+            fadetime = 1;
+        }
+        int target = volume << 16;
+        key = -1;
+        while (iSNDpatchkey(voice, &key)) {
+            CHANPUB* chan = &D_0029A808.chan[key];
+
+            chan->fadeTargetVol = target;
+            chan->fadePer100Hz = (target - chan->programmedVol) / fadetime;
+        }
+    }
+    SNDSYS_leavecritical();
+    return voice;
+}
+#endif

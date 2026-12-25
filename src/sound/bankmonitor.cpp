@@ -7,17 +7,17 @@
 #include "sound/bankmonitor.h"
 #include "sound/streamsys.h"
 
-// The sound library (unnamed here). By their use against Tricky's code: func_00228A10 is SNDover, func_00228A60
-// SND3dpos, func_002287A0 SNDpitchmult, func_00228918 SNDstop, func_00228610 SNDvol, func_00228528 SNDautovol and
-// func_00225BB0 SNDBANK_play.
+// The sound library (unnamed here). By their use against Tricky's code: SNDover is SNDover, SND3dpos
+// SND3dpos, SNDpitchmult SNDpitchmult, SNDstop SNDstop, SNDvol SNDvol, SNDautovol SNDautovol and
+// SNDBANK_play SNDBANK_play.
 extern "C" {
-int func_00228A10(int handle);
-int func_00228A60(int handle, int azimuth, int elevation);
-int func_002287A0(int handle, int pitch);
-int func_00228918(int handle);
-int func_00228610(int handle, int volume);
-int func_00228528(int handle, int fadetime, int volume);
-int func_00225BB0(int bank, int patch, SNDPLAYOPTS* opts);
+int SNDover(int handle);
+int SND3dpos(int handle, int azimuth, int elevation);
+int SNDpitchmult(int handle, int pitch);
+int SNDstop(int handle);
+int SNDvol(int handle, int volume);
+int SNDautovol(int handle, int fadetime, int volume);
+int SNDBANK_play(int bank, int patch, SNDPLAYOPTS* opts);
 }
 
 void func_0018DB98(const char* format, ...); // a print (unnamed)
@@ -48,7 +48,7 @@ bool cBankMonitorInstance::DonePlaying()
 {
     switch (mMonitorType) {
     case MONITOR_BANK:
-        return func_00228A10(mHandle) != 0;
+        return SNDover(mHandle) != 0;
     case MONITOR_STREAM: {
         SNDREQUESTSTATUS status;
         if (SNDSTRM_requeststatus(mHandle, &status) >= 0) {
@@ -173,7 +173,7 @@ void cBankMonitorInstance::PosUpdate(int Azimuth, int Elevation)
 {
     switch (mMonitorType) {
     case MONITOR_BANK:
-        func_00228A60(mHandle, Azimuth, Elevation);
+        SND3dpos(mHandle, Azimuth, Elevation);
         break;
     case MONITOR_STREAM:
         mStream->Set3DPosition(Azimuth, Elevation);
@@ -191,7 +191,7 @@ void cBankMonitorInstance::PitchUpdate(int Pitch)
     Pitch = Pitch > 0 ? Pitch : 1;
     switch (mMonitorType) {
     case MONITOR_BANK:
-        func_002287A0(mHandle, Pitch);
+        SNDpitchmult(mHandle, Pitch);
         break;
     case MONITOR_STREAM:
         mStream->SetPitch(Pitch);
@@ -210,9 +210,9 @@ void cBankMonitorInstance::VolUpdate(int Vol)
     case MONITOR_BANK:
         vol = (int)(D_002C5528 * vol);
         if (Vol == -1) {
-            func_00228918(mHandle);
+            SNDstop(mHandle);
         } else {
-            func_00228610(mHandle, vol);
+            SNDvol(mHandle, vol);
         }
         break;
     case MONITOR_STREAM:
@@ -233,7 +233,7 @@ void cBankMonitorInstance::StopSound()
 {
     mActive = false;
     if (mMonitorType == MONITOR_BANK) {
-        func_00228528(mHandle, 25, -1);
+        SNDautovol(mHandle, 25, -1);
     }
 }
 #endif
@@ -248,7 +248,7 @@ void cBankMonitorInstance::RestartSound(cBankMonitor* Monitor)
         Monitor->OPTS_Open();
         Monitor->OPTS_VolControl(mVolControl);
         Monitor->OPTS_Vol(0);
-        mHandle = func_00225BB0(mRestartBank, mRestartPatch, Monitor->OPTS_Current());
+        mHandle = SNDBANK_play(mRestartBank, mRestartPatch, Monitor->OPTS_Current());
         Monitor->OPTS_Close();
     }
 }
@@ -355,9 +355,9 @@ void cBankMonitorInstance::Fade(float Duration, int Level)
     switch (mMonitorType) {
     case MONITOR_BANK:
         if (mFading) {
-            func_00228528(mHandle, (int)(Duration * 100.0f), Level);
+            SNDautovol(mHandle, (int)(Duration * 100.0f), Level);
         } else {
-            func_00228610(mHandle, Level);
+            SNDvol(mHandle, Level);
         }
         break;
     case MONITOR_STREAM:
@@ -431,7 +431,7 @@ cBankMonitorInstance* cBankMonitor::BANKMONITOR_Create(int Handle, int Vol, eMon
     } else {
         func_0018DB98("************* WARNING: Out of BankMonitor instances\n");
         if (Type == MONITOR_BANK) {
-            func_00228918(Handle);
+            SNDstop(Handle);
         }
     }
     mReEntry--;

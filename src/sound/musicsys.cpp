@@ -15,16 +15,16 @@
 extern "C" int func_0025B630(char* out, const char* format, ...); // libc's sprintf
 
 // The sound library and its music player (unnamed here). By their use: func_00228098 gives the stream of a
-// player (Tricky reads it from its player table), func_002277C0 is Tricky's SNDSTRM_pitchmult, func_00227660
-// SNDSTRM_vol, func_002276C0 SNDSTRM_autovol, func_00227360 SNDSTRM_status, func_00227498
+// player (Tricky reads it from its player table), SNDSTRM_pitchmult is Tricky's SNDSTRM_pitchmult, SNDSTRM_vol
+// SNDSTRM_vol, SNDSTRM_autovol SNDSTRM_autovol, SNDSTRM_status SNDSTRM_status, func_00227498
 // SNDSTRM_requeststatus, func_00228138 PATH_event, func_00227F80 PATH_status,
 // func_002281C0 PATH_destroy, func_00227B10 PATH_createstream and func_00227F00 the memory a player needs.
 extern "C" {
 int func_00228098(int player);
-int func_002277C0(int stream, int pitch);
-int func_00227660(int stream, int volume);
-int func_002276C0(int stream, int fadetime, int volume);
-int func_00227360(int stream, SNDSTREAMSTATUS* status);
+int SNDSTRM_pitchmult(int stream, int pitch);
+int SNDSTRM_vol(int stream, int volume);
+int SNDSTRM_autovol(int stream, int fadetime, int volume);
+int SNDSTRM_status(int stream, SNDSTREAMSTATUS* status);
 int func_00228138(int player, int value, int flag);
 int func_00227DA8(int player, int value);
 int func_002280E8(int player, int value);
@@ -117,7 +117,7 @@ INCLUDE_ASM("sound/musicsys", func_00206248__12cMusicStream);
 #ifdef SKIP_ASM
 void cMusicStream::func_00206248()
 {
-    func_002277C0(func_00228098(mHandle), 0);
+    SNDSTRM_pitchmult(func_00228098(mHandle), 0);
 }
 #endif
 
@@ -125,7 +125,7 @@ INCLUDE_ASM("sound/musicsys", func_00206270__12cMusicStream);
 #ifdef SKIP_ASM
 void cMusicStream::func_00206270()
 {
-    func_002277C0(func_00228098(mHandle), 0x1000);
+    SNDSTRM_pitchmult(func_00228098(mHandle), 0x1000);
 }
 #endif
 
@@ -175,7 +175,7 @@ void cMusicStream::func_002062C0()
         volume *= D_002C552C;
         int handle = func_00228098(mHandle);
         signed char level = static_cast<signed char>(SNDOPTS_FMAX(SNDOPTS_MIN(volume, 127.0f), 0.0f));
-        func_00227660(handle, level);
+        SNDSTRM_vol(handle, level);
     }
 }
 #endif
@@ -184,7 +184,7 @@ INCLUDE_ASM("sound/musicsys", FadeOut__12cMusicStreamf);
 #ifdef SKIP_ASM
 void cMusicStream::FadeOut(float seconds)
 {
-    func_002276C0(func_00228098(mHandle), static_cast<int>(seconds * 1000.0f), 0);
+    SNDSTRM_autovol(func_00228098(mHandle), static_cast<int>(seconds * 1000.0f), 0);
     mFadingOut = 1;
 }
 #endif
@@ -219,7 +219,7 @@ INCLUDE_ASM("sound/musicsys", GetStatus__12cMusicStreamP15SNDSTREAMSTATUS);
 #ifdef SKIP_ASM
 int cMusicStream::GetStatus(SNDSTREAMSTATUS* overhead)
 {
-    return func_00227360(func_00228098(mHandle), overhead);
+    return SNDSTRM_status(func_00228098(mHandle), overhead);
 }
 #endif
 

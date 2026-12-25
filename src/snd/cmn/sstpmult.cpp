@@ -1,3 +1,25 @@
 #include "common.h"
 
-INCLUDE_ASM("snd/cmn/sstpmult", func_002277C0);
+#ifdef SKIP_ASM
+#include "snd_stream.h"
+#include "snd2.h"
+#endif
+
+INCLUDE_ASM("snd/cmn/sstpmult", SNDSTRM_pitchmult);
+#ifdef SKIP_ASM
+extern "C" int SNDSTRM_pitchmult(int handle, int pitch)
+{
+    SNDSTREAMCHANNEL* stream;
+
+    if (!D_0029A808.installed) {
+        return -10;
+    }
+    stream = SNDSTRMI_getstreamptr(handle);
+    if (stream == 0) {
+        return -8;
+    }
+    stream->po.pitchmult = pitch;
+    SNDpitchmult(stream->shandle, pitch);
+    return 0;
+}
+#endif

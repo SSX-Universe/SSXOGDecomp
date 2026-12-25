@@ -1,0 +1,117 @@
+#ifndef SND_MIX_H
+#define SND_MIX_H
+
+#include "snd_internal.h"
+#include "string.h"
+
+// The sound library's software mixer (snd/mix): 32-bit mix buffers, gains in floating point.
+
+// A filter in a voice's chain; the unpacker, the resampler and the effects all start with one. Lower priorities come
+// first.
+struct SFILTERNODE {
+    /* 0x0 */ SFILTERNODE* pfnnext;
+    /* 0x4 */ int (*filterfn)(SFILTERNODE* node, int frames, short* temp, short* out, int offset);
+    /* 0x8 */ void (*restorefn)(SFILTERNODE* node);
+    /* 0xC */ short priority;
+    /* 0xE */ short requester;
+};
+
+// A software voice (0x54 bytes).
+struct SNDMIXVOICE {
+    /* 0x00 */ volatile unsigned char status; // 0 unused, 1 set up, 2 playing
+    /* 0x01 */ volatile signed char gainchanged;
+    /* 0x02 */ char Unknown02[2];
+    /* 0x04 */ float fxlevel;
+    /* 0x08 */ float fxgain; // worked out from level and fxlevel
+    /* 0x0C */ float level;
+    /* 0x10 */ float targetlevel;
+    /* 0x14 */ float drybusgainprev[4];
+    /* 0x24 */ float drybusgain[4];
+    /* 0x34 */ SFILTERNODE* filterhead;
+    /* 0x38 */ int (*unpackgetframe)(void* state);
+    /* 0x3C */ SFILTERNODE* pups;
+    /* 0x40 */ int Unknown40;
+    /* 0x44 */ SFILTERNODE* prss; // resampler
+    /* 0x48 */ SFILTERNODE* pclip;
+    /* 0x4C */ SFILTERNODE* plps;
+    /* 0x50 */ SFILTERNODE* phps;
+};
+
+struct MIXCONFIG {
+    /* 0x0 */ int Unknown0;
+    /* 0x4 */ unsigned char numvoices;
+    /* 0x5 */ unsigned char numoutputs;
+    /* 0x6 */ char Unknown6[2];
+    /* 0x8 */ void (*stopped)(int voice);
+};
+
+// What a sample unpacker is set up with.
+struct UNPACKINITPARAMS {
+    /* 0x00 */ const void* psample;
+    /* 0x04 */ int numchan;
+    /* 0x08 */ int totalframes;
+    /* 0x0C */ int sustainstart;
+    /* 0x10 */ int sustainend;
+    /* 0x14 */ int bits16;
+    /* 0x18 */ int voice;
+    /* 0x1C */ int cpu;
+    /* 0x20 */ int (*unpackgetframe)(void* state); // filled in by the unpacker
+};
+
+typedef void (*SNDMIXFN)(int frames, const short* src, int* dest, float gain);
+
+struct SNDMIXSTATE {
+    /* 0x000 */ MIXCONFIG mc;
+    /* 0x00C */ volatile unsigned short outputframeincr; // bytes of output a slice of 256 frames takes
+    /* 0x00E */ char Unknown00E[6];
+    /* 0x014 */ void (*sendfn)(SNDMIXVOICE* voice, int frames, short* src, int offset);
+    /* 0x018 */ void (*fxadd)(int frames);
+    /* 0x01C */ void (*unpackinit[24])(SFILTERNODE* node, UNPACKINITPARAMS* params);
+    /* 0x07C */ int unpacksize[24];
+    /* 0x0DC */ void* punalignedtempbuf[2];
+    /* 0x0E4 */ short* ptempbuf[2];
+    /* 0x0EC */ void* punalignedmixbuf[4];
+    /* 0x0FC */ int* pmixbuf[4]; // samples with 7 bits below the point
+    /* 0x10C */ char Unknown10C[0x60];
+    /* 0x16C */ SNDMIXVOICE* smv;
+    /* 0x170 */ SNDMIXFN mix;
+};
+
+extern SNDMIXSTATE D_002A1B30;
+
+// The software effect's send buffer: 256 frames of floats, then how many slices it has gone without input.
+struct SNDFXSEND {
+    /* 0x000 */ int bus[3][256];
+    /* 0xC00 */ volatile int idle;
+};
+
+extern SNDFXSEND D_002A1CC0;
+
+extern "C" {
+void func_0022D8C8(void* dest, int size);
+int SNDMIXI_volramp(SNDMIXVOICE* psmv, int frames);
+void MIX_reset(void);
+void MIX_playinit(int voice, int samplerep, int playtype, const void* psample, void* ptsdata, int numchan,
+                  int totalframes, int sustainstart, int sustainend, int requester);
+void MIX_stop(int voice);
+void func_0022F290(int frames, short** output);
+void func_0022F8C8(int voice, float level, const float* gains);
+void func_0022F970(SNDMIXVOICE* psmv);
+void SFILTER_add(SFILTERNODE** head, SFILTERNODE* node);
+void SFILTER_remove(SFILTERNODE** head, SFILTERNODE* node);
+void func_002300E8(void);
+void func_00230130(void);
+void func_00230240(void);
+void func_00232B64(int frames, const int* src, short* dest);
+void func_00232BE8(SFILTERNODE* node);
+void func_00232C08(SFILTERNODE* node, float cutoff);
+void func_00232F68(SFILTERNODE* node);
+void func_00232F90(SFILTERNODE* node, int cutoff, int samplerate);
+void func_00233260(SFILTERNODE* node);
+void func_00233270(SFILTERNODE* node, int level);
+void func_00233790(SFILTERNODE* node, int cpu, int highquality);
+void func_00233800(SFILTERNODE* node, int pitch);
+void func_00233820(int frames, const short* src, int* dest, float gain);
+}
+
+#endif /* SND_MIX_H */

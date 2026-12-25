@@ -1,39 +1,609 @@
 #include "common.h"
 
+#ifdef SKIP_ASM
+#include "snd_platform.h"
+#include "snd_patch.h"
+#include "string.h"
+
+// A block of SPU2 memory and a transfer waiting for it; both count the state's own tables.
+struct SNDSPUBLOCK {
+    unsigned short addr; // in units of 64 bytes, as are the sizes
+    unsigned short size;
+};
+
+struct SNDSPUTRANSFER {
+    int id; // 0 for a free slot
+    const void* src;
+    int dest;
+    unsigned short size;
+    unsigned short priority;
+};
+
+struct SNDSPUSTATE {
+    /* 0x0000 */ char Unknown0000[8];
+    /* 0x0008 */ unsigned char reverbmode;
+    /* 0x0009 */ unsigned char reverbdepth;
+    /* 0x000A */ unsigned char reverbparam;
+    /* 0x000B */ unsigned char reverblevel;
+    /* 0x000C */ char Unknown000C[0x274];
+    /* 0x0280 */ volatile int transferid;
+    /* 0x0284 */ volatile signed char numtransfers;
+    /* 0x0285 */ volatile signed char curtransfer;
+    /* 0x0286 */ volatile unsigned char busy;
+    /* 0x0287 */ char Unknown0287;
+    /* 0x0288 */ volatile SNDSPUTRANSFER queue[8];
+    /* 0x0308 */ SNDSIFDMA dma; // to the IOP's buffer
+    /* 0x0318 */ char Unknown0318[0x68];
+    /* 0x0380 */ char bounce[0x3000]; // for data that is not 16-byte aligned
+    /* 0x3380 */ char Unknown3380[0x640];
+    /* 0x39C0 */ unsigned short numblocks;
+    /* 0x39C2 */ unsigned short start;
+    /* 0x39C4 */ unsigned short end;
+    /* 0x39C6 */ unsigned short reverbstart;
+    /* 0x39C8 */ SNDSPUBLOCK block[128];
+    /* 0x3BC8 */ char Unknown3BC8[0x10];
+    /* 0x3BD8 */ char* iopbuffer;
+};
+
+static inline SNDSPUSTATE* spustate()
+{
+    return reinterpret_cast<SNDSPUSTATE*>(&D_0029AD00);
+}
+
+extern int D_002A1AE0[];   // the size of each reverb mode's work area
+extern char D_002A1AC8[];  // the software effect's default parameters
+extern int D_002A1B30[];   // the software mixer's effect calls
+
+extern "C" {
+void func_0022D7D0(void* dest, const void* src, int size);
+int func_00246510(int wait, int command, ...); // sceSdRemote
+int func_002649A0(SNDSIFDMA* dma, int count);  // sceSifSetDma
+int func_00264980(int id);                     // sceSifDmaStat
+void FlushCache(int mode);
+void func_00233BE8(void);
+void func_00233918(int rate, const void* params);
+void func_0022F9C8(void);
+void func_0022F9E0(void);
+void func_0022FCE0(void);
+void func_0022BD38(int key);
+int func_0022C2A0(int key, int value);
+void func_0022C368(int key, int value);
+void func_0022C428(int key, int frequency);
+void func_0022C520(int key, int value);
+void func_0022AA80(int azimuth, signed char* levels);
+void MIX_playinit(int voice, int samplerep, int count, const char* data, void* tsdata, int numchan, int frames,
+                   int loopstart, int loopend, int channel);
+void MIX_play(int voice);
+void func_0022C6C0(int type, int depth, int param);
+void func_0022C7A0(int flags, int type);
+void func_0022C8F0(int angle, signed char* x, signed char* y, int dx, int dy);
+void func_0022CFF0(void);
+int func_0022D150(const void* src, int dest, int size, int priority);
+int func_0022D3C8(int id);
+void func_0022D418(void);
+int func_0022D4A0(void);
+}
+
+// Puts a transfer into a free slot and returns its id, 0 when there is none (the library then stays locked).
+static inline int queuetransfer(const void* src, int dest, int size, int priority)
+{
+    SNDSPUSTATE* state;
+    int i;
+
+    SNDSYS_entercritical();
+    state = spustate();
+    if (++state->transferid == 0) {
+        state->transferid = 1;
+    }
+    for (i = 0; i < 8; i++) {
+        if (state->queue[i].id == 0) {
+            state->numtransfers++;
+            state->queue[i].src = src;
+            state->queue[i].id = state->transferid;
+            state->queue[i].dest = dest;
+            state->queue[i].size = size;
+            state->queue[i].priority = priority;
+            SNDSYS_leavecritical();
+            return state->transferid;
+        }
+    }
+    return 0;
+}
+#endif
+
 INCLUDE_ASM("snd/ps2/snddrv", func_0022C6C0);
+#ifdef SKIP_ASM
+// 99.8%: registers and instruction order (behaviour_diff.py lists no difference)
+// Records the reverb asked for; its mode takes the top of SPU2 memory.
+extern "C" void func_0022C6C0(int type, int depth, int param)
+{
+    if (static_cast<unsigned int>(type) < 2) {
+        type = 0;
+    } else if (type == 5) {
+        type = 1;
+    } else if (type == 10) {
+        type = 2;
+    } else if (type == 20) {
+        type = 3;
+    } else if (type == 30) {
+        type = 4;
+    } else if (type == 40) {
+        type = 5;
+    } else if (type == 50) {
+        type = 6;
+    } else if (type == 100) {
+        type = 9;
+    } else if (type == 110) {
+        type = 8;
+    } else if (type == 120) {
+        type = 7;
+    }
+    spustate()->reverbparam = param;
+    spustate()->reverbmode = type;
+    spustate()->reverbdepth = depth;
+    spustate()->reverbstart = (0x200000 - D_002A1AE0[type]) >> 6;
+}
+#endif
 
 INCLUDE_ASM("snd/ps2/snddrv", func_0022C7A0);
+#ifdef SKIP_ASM
+// 78.6%: same calls as retail; how some values are loaded, stored or computed differs, and registers
+// Sets an effect bus up: bit 6 of flags for the SPU2's reverb, bit 5 for the software mixer's effect.
+extern "C" void func_0022C7A0(int flags, int type)
+{
+    SNDFXBUS* fx = &D_0029A808.fxbus[0];
+
+    SNDSYS_entercritical();
+    if (flags & 0x40) {
+        func_0022C6C0(type, fx->Unknown08, fx->Unknown0C);
+    }
+    if (flags & 0x20) {
+        if (type == 0) {
+            D_002A1B30[6] = 0;
+            D_002A1B30[4] = 0;
+            D_002A1B30[5] = 0;
+            func_00233BE8();
+        } else {
+            const void* params = D_002A1AC8;
+
+            if (type == 1) {
+                params = reinterpret_cast<const void*>(fx->Unknown08);
+            }
+            func_00233918(platsettings()->outputrate, params);
+            D_002A1B30[6] = reinterpret_cast<int>(func_0022F9E0);
+            D_002A1B30[4] = reinterpret_cast<int>(func_0022F9C8);
+            D_002A1B30[5] = reinterpret_cast<int>(func_0022FCE0);
+        }
+    }
+    SNDSYS_leavecritical();
+}
+#endif
 
 INCLUDE_ASM("snd/ps2/snddrv", func_0022C878);
+#ifdef SKIP_ASM
+// 95.3%: same calls as retail; how some values are loaded, stored or computed differs, and registers
+extern "C" int func_0022C878(int flags)
+{
+    int bus = flags & ~0xE0;
+
+    reinterpret_cast<unsigned char*>(&D_0029AD00)[0x3BD1 + bus] = flags;
+    D_0029AD00.Unknown3BC8 = func_0022C7A0;
+    if (D_0029A808.installed) {
+        func_0022C7A0(flags, D_0029A808.fxbus[bus].Unknown00);
+    }
+    return 0;
+}
+#endif
 
 INCLUDE_ASM("snd/ps2/snddrv", func_0022C8E0);
+#ifdef SKIP_ASM
+extern "C" int func_0022C8E0(int flags, int level)
+{
+    spustate()->reverblevel = level;
+    return 0;
+}
+#endif
 
 INCLUDE_ASM("snd/ps2/snddrv", func_0022C8F0);
+#ifdef SKIP_ASM
+// Mirrors a pair of speaker levels into the quadrant of a direction: the direction (dx, dy) falls into one of four
+// regions by its signs and larger part, and the levels into another by the azimuth's half and which level is larger;
+// x is negated for a negative dx and y for a negative dy, then one more when the two regions disagree.
+extern "C" void func_0022C8F0(int angle, signed char* x, signed char* y, int dx, int dy)
+{
+    int deltaregion;
+    int pointregion;
+    int flip;
 
-INCLUDE_ASM("snd/ps2/snddrv", func_0022CA48);
+    if (dx < 0 && dy < 0) {
+        deltaregion = dx < dy ? 1 : 2;
+    } else if (dx >= 0 && dy >= 0) {
+        deltaregion = dx < dy ? 2 : 1;
+    } else {
+        int ax = dx > -1 ? dx : -dx;
 
-INCLUDE_ASM("snd/ps2/snddrv", func_0022CC68);
+        if (dy < 0 ? -dy < ax : dy < ax) {
+            deltaregion = 4;
+        } else {
+            deltaregion = 3;
+        }
+    }
+    flip = 0;
+    if (static_cast<unsigned int>(angle - 0x4000) < 0x8000) {
+        pointregion = 4;
+        if (*x < *y) {
+            pointregion = 3;
+        }
+        if (deltaregion < 3) {
+            flip = (pointregion == 3 && deltaregion == 2) ? 1 : 2;
+        }
+    } else {
+        pointregion = 1;
+        if (*x < *y) {
+            pointregion = 2;
+        }
+        if (deltaregion >= 3) {
+            flip = (pointregion == 2 && deltaregion == 3) ? 1 : 2;
+        }
+    }
+    if (dx < 0) {
+        *x *= -1;
+    }
+    if (dy < 0) {
+        *y *= -1;
+    }
+    if (flip == 1) {
+        *x *= -1;
+    } else if (flip == 2) {
+        *y *= -1;
+    }
+}
+#endif
 
-INCLUDE_ASM("snd/ps2/snddrv", func_0022CCA8);
+INCLUDE_ASM("snd/ps2/snddrv", SNDPLATFORM_set3dpos);
+#ifdef SKIP_ASM
+// 72.2%: retail inlines, unrolls or names some calls differently; registers and order differ too
+// Works out each voice's speaker levels from the sound's azimuth, then sets the volume.
+extern "C" void SNDPLATFORM_set3dpos(int key)
+{
+    CHANPUB* chan = &D_0029A808.chan[key];
+    SNDPLATVOICE* plat = &D_0029AD00.voice[key];
+    int i;
 
-INCLUDE_ASM("snd/ps2/snddrv", func_0022CFB0);
+    if (platsettings()->outputchannels == 1) {
+        for (i = 0; i < plat->numchan; i++) {
+            D_0029AD00.voice[chan->voices[i]].left = 0x5F;
+            D_0029AD00.voice[chan->voices[i]].right = 0x5F;
+        }
+    } else if (plat->numchan == 1) {
+        func_0022AA80(chan->azimuth, &plat->left);
+        if (plat->rendermode & 0x40) {
+            func_0022C8F0(chan->azimuth, &plat->right, &plat->left, plat->prevright, plat->prevleft);
+            plat->prevright = plat->right;
+            plat->prevleft = plat->left;
+        }
+    } else {
+        for (i = 0; i < plat->numchan; i++) {
+            if (plat->numchan == 2 && platsettings()->outputchannels == 2) {
+                plat->azimuth[i] = 0;
+            }
+            func_0022AA80(plat->azimuth[i] + D_0029A808.srcchancfg3d[plat->numchan - 1][i],
+                          &D_0029AD00.voice[chan->voices[i]].left);
+        }
+    }
+    SNDPLATFORM_setvol(key);
+}
+#endif
 
-INCLUDE_ASM("snd/ps2/snddrv", func_0022CFD0);
+INCLUDE_ASM("snd/ps2/snddrv", SNDPLATFORM_asyncresolvetimbre);
+#ifdef SKIP_ASM
+// Gives a timbre in SPU2 memory its sample address within the block just allocated for the bank's samples.
+extern "C" int SNDPLATFORM_asyncresolvetimbre(SNDIPATCHHEADER* patch, char* mem, int* state)
+{
+    if (patch->rendermode & 8) {
+        if (*state == 0) {
+            *state = patch->sampleoffset[0];
+        }
+        *patch->paudioramaddr = reinterpret_cast<int>(mem + (patch->sampleoffset[0] - *state));
+    }
+    return 0;
+}
+#endif
+
+INCLUDE_ASM("snd/ps2/snddrv", SNDPLATFORM_playtimbre);
+#ifdef SKIP_ASM
+// 86.9%: same calls as retail; how some values are loaded, stored or computed differs, and registers
+extern "C" int SNDPLATFORM_playtimbre(SNDIPATCHHEADER* patch, int rendermode, void* bank, int voice, int timemult,
+                                      int pad2, int lowpass, int highpass)
+{
+    CHANPUB* chan = &D_0029A808.chan[voice];
+    SNDPLATVOICE* plat = &D_0029AD00.voice[voice];
+    int i;
+
+    chan->samplerate = patch->samplerate;
+    chan->frames = patch->totalframes;
+    plat->numchan = patch->numchan;
+    plat->rendermode = rendermode;
+    for (i = 0; i < 2; i++) {
+        plat->azimuth[i] = patch->Unknown88[i];
+    }
+    if (plat->rendermode & 8) {
+        int* counter = reinterpret_cast<int*>(reinterpret_cast<char*>(&D_0029AD00) + 0x3BD4);
+
+        SNDPLATFORM_setpitch(voice);
+        SNDPLATFORM_set3dpos(voice);
+        func_0022BD38(voice);
+        for (i = 0; i < plat->numchan; i++) {
+            int v = chan->voices[i];
+
+            D_0029AD00.voice[v].spuaddr = patch->paudioramaddr[0];
+            if (i == 1) {
+                D_0029AD00.voice[chan->voices[1]].spuaddr += (chan->frames << 4) / 28u;
+            }
+            *counter += 0x200000;
+            D_0029AD00.hw[v].active = D_0029AD00.voice[v].spuaddr | *counter;
+            D_0029AD00.Unknown0190[v] = D_0029AD00.voice[v].spuaddr;
+        }
+    } else {
+        if (D_0029AD00.iopbuffer == 0) {
+            return -9;
+        }
+        for (i = 0; i < plat->numchan; i++) {
+            MIX_playinit(chan->voices[i] - platsettings()->hwvoices, patch->samplerep, 1,
+                          static_cast<char*>(bank) + patch->sampleoffset[i], patch->ptsdata[i], plat->numchan,
+                          chan->frames, patch->sustainstart, patch->sustainend, i);
+        }
+        SNDPLATFORM_setpitch(chan->voices[0]);
+        SNDPLATFORM_set3dpos(chan->voices[0]);
+        func_0022BD38(chan->voices[0]);
+        func_0022C2A0(chan->voices[0], timemult);
+        func_0022C368(chan->voices[0], pad2);
+        func_0022C428(chan->voices[0], lowpass);
+        func_0022C520(chan->voices[0], highpass);
+        for (i = 0; i < plat->numchan; i++) {
+            MIX_play(chan->voices[i] - platsettings()->hwvoices);
+        }
+    }
+    return 0;
+}
+#endif
+
+INCLUDE_ASM("snd/ps2/snddrv", SNDPLATFORM_download);
+#ifdef SKIP_ASM
+extern "C" int SNDPLATFORM_download(const void* src, void* dest, int size)
+{
+    return func_0022D150(src, reinterpret_cast<int>(dest), size, 1);
+}
+#endif
+
+INCLUDE_ASM("snd/ps2/snddrv", SNDPLATFORM_downloadcomplete);
+#ifdef SKIP_ASM
+extern "C" int SNDPLATFORM_downloadcomplete(int transfer)
+{
+    return func_0022D3C8(transfer);
+}
+#endif
 
 INCLUDE_ASM("snd/ps2/snddrv", func_0022CFF0);
+#ifdef SKIP_ASM
+// 90.0%: same calls as retail; how some values are loaded, stored or computed differs, and registers
+// Starts the waiting transfer of highest priority, the oldest among equals: to the IOP, and from there to the SPU2.
+extern "C" void func_0022CFF0(void)
+{
+    unsigned int oldest = 0xFFFFFFFF;
+    int priority = 0;
+    int i;
+
+    spustate()->busy = 1;
+    for (i = 0; i < 8; i++) {
+        if (spustate()->queue[i].id != 0) {
+            if (spustate()->queue[i].priority > priority) {
+                spustate()->curtransfer = i;
+                oldest = spustate()->queue[i].id;
+                priority = spustate()->queue[i].priority;
+            } else if (spustate()->queue[i].priority == priority &&
+                       static_cast<unsigned int>(spustate()->queue[i].id) < oldest) {
+                spustate()->curtransfer = i;
+                oldest = spustate()->queue[i].id;
+            }
+        }
+    }
+    volatile SNDSPUTRANSFER* transfer = &spustate()->queue[spustate()->curtransfer];
+    const void* src = transfer->src;
+
+    if (reinterpret_cast<int>(src) & 0xF) {
+        func_0022D7D0(spustate()->bounce, src, transfer->size);
+        spustate()->dma.src = spustate()->bounce;
+    } else {
+        spustate()->dma.src = src;
+    }
+    spustate()->dma.size = transfer->size;
+    FlushCache(0);
+    int id = func_002649A0(&spustate()->dma, 1);
+    if (id != 0) {
+        while (func_00264980(id) >= 0) {
+        }
+    }
+    func_00246510(0, 0x80D0, 0, 0, spustate()->dma.dest, transfer->dest, transfer->size);
+}
+#endif
 
 INCLUDE_ASM("snd/ps2/snddrv", func_0022D150);
+#ifdef SKIP_ASM
+// 84.4%: same calls as retail; how some values are loaded, stored or computed differs, and registers
+extern "C" int func_0022D150(const void* src, int dest, int size, int priority)
+{
+    if (size & 0x3F) {
+        size = (size + 0x40) & ~0x3F;
+    }
+    return queuetransfer(src, dest, size, priority);
+}
+#endif
 
 INCLUDE_ASM("snd/ps2/snddrv", func_0022D248);
+#ifdef SKIP_ASM
+// 79.7%: same calls as retail; how some values are loaded, stored or computed differs, and registers
+// Queues a long transfer in pieces, leaving at least four slots free.
+extern "C" void func_0022D248(const char* src, int dest, int size, int priority)
+{
+    while (size > 0) {
+        int piece = size > 0x2FFF ? 0x3000 : size;
+        int rest = size - piece;
+        const char* nextsrc = src + piece;
+        int nextdest = dest + piece;
+
+        while (8 - spustate()->numtransfers < 5) {
+        }
+        if (piece & 0x3F) {
+            piece = (piece + 0x40) & ~0x3F;
+        }
+        queuetransfer(src, dest, piece, priority);
+        src = nextsrc;
+        dest = nextdest;
+        size = rest;
+    }
+}
+#endif
 
 INCLUDE_ASM("snd/ps2/snddrv", func_0022D3C8);
+#ifdef SKIP_ASM
+// 63.5%: same calls as retail; how some values are loaded, stored or computed differs, and registers
+// Whether a transfer has finished.
+extern "C" int func_0022D3C8(int id)
+{
+    if (spustate()->numtransfers > 0) {
+        for (int i = 0; i < 8; i++) {
+            if (spustate()->queue[i].id == id) {
+                return 0;
+            }
+        }
+    }
+    return 1;
+}
+#endif
 
 INCLUDE_ASM("snd/ps2/snddrv", func_0022D418);
+#ifdef SKIP_ASM
+// The transfers' 100 Hz client.
+extern "C" void func_0022D418(void)
+{
+    SNDSPUSTATE* state = spustate();
+
+    if (state->busy) {
+        if (func_00246510(1, 0x80F0, 0, 0) == 0) {
+            return;
+        }
+        state->busy = 0;
+        state->queue[state->curtransfer].id = 0;
+        state->numtransfers--;
+    }
+    if (state->numtransfers > 0) {
+        func_0022CFF0();
+    }
+}
+#endif
 
 INCLUDE_ASM("snd/ps2/snddrv", func_0022D4A0);
+#ifdef SKIP_ASM
+extern "C" int func_0022D4A0(void)
+{
+    return 8 - spustate()->numtransfers;
+}
+#endif
 
-INCLUDE_ASM("snd/ps2/snddrv", func_0022D4C0);
+INCLUDE_ASM("snd/ps2/snddrv", SNDPLATFORM_memalloc);
+#ifdef SKIP_ASM
+// 21.2%: same calls as retail; how some values are loaded, stored or computed differs, and registers
+// Allocates SPU2 memory: the first gap that is large enough between the start and the reverb's work area.
+extern "C" void* SNDPLATFORM_memalloc(int size)
+{
+    SNDSPUSTATE* state = spustate();
+    int i = 0;
+    int addr;
+    int gap;
 
-INCLUDE_ASM("snd/ps2/snddrv", func_0022D6B8);
+    if (state->numblocks >= 128) {
+        return 0;
+    }
+    size = (size + 0x3F) >> 6;
+    if (state->numblocks == 0) {
+        addr = state->start;
+        gap = state->end - addr;
+        if (addr + gap > state->reverbstart) {
+            gap = state->reverbstart - addr;
+        }
+        if (gap < size) {
+            return 0;
+        }
+    } else {
+        for (i = 0; i <= state->numblocks; i++) {
+            addr = i == 0 ? state->start : state->block[i - 1].addr + state->block[i - 1].size;
+            gap = (i < state->numblocks ? state->block[i].addr : state->end) - addr;
+            if (addr < state->start) {
+                gap -= state->start - addr;
+                addr = state->start;
+            }
+            if (addr + gap > state->end) {
+                gap = state->end - addr;
+            }
+            if (addr + gap > state->reverbstart) {
+                gap = state->reverbstart - addr;
+            }
+            if (gap >= size) {
+                break;
+            }
+        }
+        if (i > state->numblocks) {
+            return 0;
+        }
+        for (int n = state->numblocks; n > i; n--) {
+            state->block[n] = state->block[n - 1];
+        }
+    }
+    state->block[i].size = size;
+    state->block[i].addr = addr;
+    state->numblocks++;
+    return reinterpret_cast<void*>(addr << 6);
+}
+#endif
+
+INCLUDE_ASM("snd/ps2/snddrv", SNDPLATFORM_memfree);
+#ifdef SKIP_ASM
+// 76.8%: same calls as retail; how some values are loaded, stored or computed differs, and registers
+extern "C" void SNDPLATFORM_memfree(void* data)
+{
+    SNDSPUSTATE* state = spustate();
+    int mem = reinterpret_cast<int>(data) >> 6;
+    for (int i = 0; i < state->numblocks; i++) {
+        if (state->block[i].addr == mem) {
+            state->numblocks--;
+            for (; i < state->numblocks; i++) {
+                state->block[i] = state->block[i + 1];
+            }
+            return;
+        }
+    }
+}
+#endif
 
 INCLUDE_ASM("snd/ps2/snddrv", func_0022D758);
+#ifdef SKIP_ASM
+// Keeps a piece of SPU2 memory within the part that may be used.
+extern "C" void func_0022D758(int* addr, int* size)
+{
+    SNDSPUSTATE* state = spustate();
+
+    if (*addr < state->start) {
+        int below = state->start - *addr;
+
+        *addr = state->start;
+        *size -= below;
+    }
+    if (*addr + *size > state->end) {
+        *size = state->end - *addr;
+    }
+    if (*addr + *size > state->reverbstart) {
+        *size = state->reverbstart - *addr;
+    }
+}
+#endif

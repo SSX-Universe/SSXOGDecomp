@@ -11,11 +11,11 @@ hook runs it on main; by hand: `python3 scripts/matching_report.py`.
 | Compiler | `ee-gcc 2.9-ee-991111`, `-O2 -fno-edge-lcm` ([evidence](docs/notes/compiler_versions.md)) |
 | Functions | about 4,800 (the Ghidra server's count; splat labels 6,595 starts, which over-splits) |
 | Split into source files | 5769, in 287 units |
-| With C++ | 5452 |
-| Matching | 4637 |
-| Code matching | 639,172 of 1,483,352 bytes of `.text` (43.09%); 1,325,264 bytes (89.34%) are split into source files |
+| With C++ | 5707 |
+| Matching | 4770 |
+| Code matching | 657,272 of 1,483,352 bytes of `.text` (44.31%); 1,325,264 bytes (89.34%) are split into source files |
 | Data in C++ | 49,788 of 291,824 bytes of `.data`, `.rodata` and `.sdata` (17.06%), without the 16,000 that only Sony's code uses (`scripts/data_report.py` has the rules) |
-| Named functions | 1,861 of 5,769 (32.26%): 1,704 original names, 157 created (`scripts/name_progress.py`) |
+| Named functions | 2,003 of 5,769 (34.72%): 1,846 original names, 157 created (`scripts/name_progress.py`) |
 | Named variables | 108 of 840 (12.86%): 99 original names, 9 created (`scripts/name_progress.py`) |
 | Named files | 162 of 287 (56.45%): 147 original names, 15 created (`scripts/name_progress.py`) |
 
@@ -195,76 +195,76 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `_Unknown/tu_00221A08` | 45 | 42 | 34 |
 | `intersect/worldsphere` | 12 | 11 | 11 |
 | `intersect/worldsphtree` | 12 | 12 | 12 |
-| `snd/cmn/ssysinit` | 4 | 0 | 0 |
-| `snd/cmn/ssysreal` | 2 | 0 | 0 |
-| `snd/cmn/sserver` | 6 | 1 | 1 |
-| `snd/cmn/sclnt100` | 2 | 0 | 0 |
-| `snd/cmn/smemman` | 5 | 0 | 0 |
-| `snd/cmn/sbadd` | 2 | 0 | 0 |
-| `snd/cmn/sbremove` | 1 | 0 | 0 |
-| `snd/cmn/sbvalid` | 1 | 0 | 0 |
-| `snd/cmn/sbhdrsze` | 1 | 0 | 0 |
-| `snd/cmn/sbhdrcpy` | 1 | 0 | 0 |
-| `snd/cmn/sbnkuse` | 1 | 0 | 0 |
-| `_Unknown/tu_00225B30` | 1 | 0 | 0 |
-| `snd/cmn/sbplay` | 1 | 0 | 0 |
-| `snd/cmn/sst` | 20 | 0 | 0 |
-| `snd/cmn/sstovrhd` | 2 | 0 | 0 |
-| `snd/cmn/sststat` | 1 | 0 | 0 |
-| `snd/cmn/sstrstat` | 1 | 0 | 0 |
-| `snd/cmn/ssthold` | 1 | 0 | 0 |
-| `_Unknown/tu_00227600` | 2 | 0 | 0 |
-| `snd/cmn/sstvol` | 1 | 0 | 0 |
-| `snd/cmn/sstautov` | 1 | 0 | 0 |
-| `snd/cmn/sst3dpos` | 1 | 0 | 0 |
-| `snd/cmn/sstpmult` | 1 | 0 | 0 |
-| `snd/cmn/sstsetgl` | 1 | 0 | 0 |
-| `_Unknown/tu_00227878` | 15 | 0 | 0 |
-| `snd/cmn/smasterv` | 1 | 0 | 0 |
-| `snd/cmn/sautovol` | 1 | 0 | 0 |
-| `_Unknown/tu_00228610` | 1 | 0 | 0 |
-| `snd/cmn/svol` | 1 | 0 | 0 |
-| `snd/cmn/spitch` | 2 | 0 | 0 |
-| `snd/cmn/sstop` | 1 | 0 | 0 |
-| `snd/cmn/sstopall` | 1 | 0 | 0 |
-| `_Unknown/tu_00228A10` | 1 | 0 | 0 |
-| `snd/cmn/s3dlow` | 1 | 0 | 0 |
-| `snd/cmn/seffect` | 2 | 0 | 0 |
-| `snd/cmn/splysdef` | 1 | 0 | 0 |
-| `_Unknown/tu_00228D18` | 17 | 0 | 0 |
-| `_Unknown/tu_0022AB00` | 6 | 0 | 0 |
-| `_Unknown/tu_0022B020` | 21 | 0 | 0 |
-| `snd/ps2/snddrv` | 19 | 0 | 0 |
-| `_Unknown/tu_0022D7D0` | 2 | 0 | 0 |
-| `snd/cmn/ssysserv` | 1 | 0 | 0 |
-| `_Unknown/tu_0022DA10` | 3 | 0 | 0 |
-| `snd/cmn/smath64` | 2 | 0 | 0 |
-| `_Unknown/tu_0022DD50` | 1 | 0 | 0 |
-| `snd/cmn/spktplay` | 18 | 0 | 0 |
-| `snd/cmn/sfxlevel` | 1 | 0 | 0 |
-| `snd/cmn/sattrdef` | 2 | 0 | 0 |
-| `_Unknown/tu_0022EC28` | 2 | 0 | 0 |
-| `snd/mix/smixer` | 17 | 1 | 1 |
-| `snd/mix/smixptch` | 2 | 1 | 1 |
-| `snd/mix/smixclip` | 1 | 0 | 0 |
-| `snd/mix/smixhip` | 1 | 0 | 0 |
-| `_Unknown/tu_0022FF78` | 3 | 0 | 0 |
-| `snd/mix/sinit16` | 1 | 0 | 0 |
-| `snd/mix/sinitxa` | 2 | 0 | 0 |
-| `snd/mix/sinitut` | 1 | 0 | 0 |
-| `snd/mix/supmutf` | 3 | 0 | 0 |
-| `snd/mix/supmutlf` | 2 | 0 | 0 |
-| `snd/mix/supf` | 3 | 0 | 0 |
-| `snd/mix/suplf` | 2 | 0 | 0 |
-| `snd/mix/suppf` | 2 | 0 | 0 |
-| `_Unknown/tu_00230A30` | 10 | 0 | 0 |
-| `_Unknown/tu_00231850` | 4 | 0 | 0 |
-| `snd/extern/coda/ps2/lpcsynthesis` | 1 | 0 | 0 |
-| `_Unknown/tu_00232A10` | 2 | 0 | 0 |
-| `_Unknown/tu_00232A94` | 10 | 0 | 0 |
-| `snd/mix/sfclip` | 3 | 0 | 0 |
-| `_Unknown/tu_00233300` | 4 | 0 | 0 |
-| `_Unknown/tu_00233918` | 1 | 0 | 0 |
+| `snd/cmn/ssysinit` | 4 | 4 | 4 |
+| `snd/cmn/ssysreal` | 4 | 4 | 4 |
+| `snd/cmn/sserver` | 4 | 4 | 3 |
+| `snd/cmn/sclnt100` | 2 | 2 | 2 |
+| `snd/cmn/smemman` | 5 | 5 | 4 |
+| `snd/cmn/sbadd` | 2 | 2 | 1 |
+| `snd/cmn/sbremove` | 1 | 1 | 0 |
+| `snd/cmn/sbvalid` | 1 | 1 | 1 |
+| `snd/cmn/sbhdrsze` | 1 | 1 | 1 |
+| `snd/cmn/sbhdrcpy` | 1 | 1 | 1 |
+| `snd/cmn/sbnkuse` | 1 | 1 | 1 |
+| `_Unknown/tu_00225B30` | 1 | 1 | 1 |
+| `snd/cmn/sbplay` | 1 | 1 | 1 |
+| `snd/cmn/sst` | 20 | 20 | 13 |
+| `snd/cmn/sstovrhd` | 2 | 2 | 2 |
+| `snd/cmn/sststat` | 1 | 1 | 1 |
+| `snd/cmn/sstrstat` | 1 | 1 | 1 |
+| `snd/cmn/ssthold` | 1 | 1 | 1 |
+| `_Unknown/tu_00227600` | 2 | 2 | 2 |
+| `snd/cmn/sstvol` | 1 | 1 | 1 |
+| `snd/cmn/sstautov` | 1 | 1 | 1 |
+| `snd/cmn/sst3dpos` | 1 | 1 | 1 |
+| `snd/cmn/sstpmult` | 1 | 1 | 1 |
+| `snd/cmn/sstsetgl` | 1 | 1 | 1 |
+| `_Unknown/tu_00227878` | 15 | 15 | 10 |
+| `snd/cmn/smasterv` | 1 | 1 | 1 |
+| `snd/cmn/sautovol` | 1 | 1 | 1 |
+| `_Unknown/tu_00228610` | 1 | 1 | 1 |
+| `snd/cmn/svol` | 1 | 1 | 1 |
+| `snd/cmn/spitch` | 2 | 2 | 2 |
+| `snd/cmn/sstop` | 1 | 1 | 1 |
+| `snd/cmn/sstopall` | 1 | 1 | 1 |
+| `_Unknown/tu_00228A10` | 1 | 1 | 1 |
+| `snd/cmn/s3dlow` | 1 | 1 | 0 |
+| `snd/cmn/seffect` | 2 | 2 | 1 |
+| `snd/cmn/splysdef` | 1 | 1 | 1 |
+| `_Unknown/tu_00228D18` | 17 | 17 | 8 |
+| `_Unknown/tu_0022AB00` | 6 | 6 | 3 |
+| `_Unknown/tu_0022B020` | 21 | 21 | 2 |
+| `snd/ps2/snddrv` | 19 | 19 | 8 |
+| `_Unknown/tu_0022D7D0` | 2 | 2 | 0 |
+| `snd/cmn/ssysserv` | 1 | 1 | 1 |
+| `_Unknown/tu_0022DA10` | 3 | 3 | 2 |
+| `snd/cmn/smath64` | 2 | 2 | 0 |
+| `_Unknown/tu_0022DD50` | 1 | 1 | 0 |
+| `snd/cmn/spktplay` | 18 | 18 | 10 |
+| `snd/cmn/sfxlevel` | 1 | 1 | 0 |
+| `snd/cmn/sattrdef` | 2 | 2 | 1 |
+| `_Unknown/tu_0022EC28` | 2 | 2 | 1 |
+| `snd/mix/smixer` | 17 | 17 | 7 |
+| `snd/mix/smixptch` | 2 | 2 | 1 |
+| `snd/mix/smixclip` | 1 | 1 | 1 |
+| `snd/mix/smixhip` | 1 | 1 | 1 |
+| `_Unknown/tu_0022FF78` | 3 | 3 | 2 |
+| `snd/mix/sinit16` | 1 | 1 | 1 |
+| `snd/mix/sinitxa` | 2 | 2 | 1 |
+| `snd/mix/sinitut` | 1 | 1 | 1 |
+| `snd/mix/supmutf` | 3 | 3 | 1 |
+| `snd/mix/supmutlf` | 2 | 2 | 1 |
+| `snd/mix/supf` | 3 | 3 | 2 |
+| `snd/mix/suplf` | 2 | 2 | 2 |
+| `snd/mix/suppf` | 2 | 2 | 0 |
+| `_Unknown/tu_00230A30` | 10 | 10 | 1 |
+| `_Unknown/tu_00231850` | 4 | 4 | 1 |
+| `snd/extern/coda/ps2/lpcsynthesis` | 1 | 1 | 0 |
+| `_Unknown/tu_00232A10` | 2 | 2 | 2 |
+| `_Unknown/tu_00232A94` | 10 | 10 | 3 |
+| `snd/mix/sfclip` | 3 | 3 | 1 |
+| `_Unknown/tu_00233300` | 4 | 4 | 1 |
+| `_Unknown/tu_00233918` | 1 | 1 | 0 |
 | `_Unknown/tu_00233BE8` | 12 | 12 | 4 |
 | `realcore/std/cmn/ustrcore` | 8 | 8 | 6 |
 | `realcore/std/cmn/ustrspf` | 7 | 7 | 3 |
@@ -995,6 +995,128 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `_Unknown/tu_00221A08` | `func_00223530__17cObjUnknown346488RC8t4VectorPiT2` | 96.4% |
 | `_Unknown/tu_00221A08` | `func_002236E8__17cObjUnknown346488G11tInstanceId` | 91.7% |
 | `_Unknown/tu_00221A08` | `func_00223748` | 88.6% |
+| `snd/cmn/sserver` | `SNDSYSI_timerservice` | 91.0% |
+| `snd/cmn/smemman` | `SNDMEMI_allocz` | 38.5% |
+| `snd/cmn/sbadd` | `SNDbankadd` | 96.8% |
+| `snd/cmn/sbremove` | `SNDbankremove` | 95.9% |
+| `snd/cmn/sst` | `SNDSTRMI_framescallback` | 93.3% |
+| `snd/cmn/sst` | `SNDSTRMI_parseheader` | 95.3% |
+| `snd/cmn/sst` | `SNDSTRMI_parsechunk` | 89.9% |
+| `snd/cmn/sst` | `SNDSTRMI_service` | 94.0% |
+| `snd/cmn/sst` | `SNDSTRMI_create` | 65.7% |
+| `snd/cmn/sst` | `SNDSTRMI_parsedata` | 90.5% |
+| `snd/cmn/sst` | `SNDSTRMI_isheld` | 81.3% |
+| `_Unknown/tu_00227878` | `func_00227B10` | 72.7% |
+| `_Unknown/tu_00227878` | `func_00227F00` | 82.0% |
+| `_Unknown/tu_00227878` | `func_002281C0` | 95.9% |
+| `_Unknown/tu_00227878` | `func_002282F0` | 96.2% |
+| `_Unknown/tu_00227878` | `func_00228378` | 53.6% |
+| `snd/cmn/s3dlow` | `SND3dpos` | 99.6% |
+| `snd/cmn/seffect` | `SNDI_fxbuslevel` | 99.8% |
+| `_Unknown/tu_00228D18` | `SNDVOICEI_alloc` | 92.7% |
+| `_Unknown/tu_00228D18` | `SNDVOICEI_free` | 93.8% |
+| `_Unknown/tu_00228D18` | `iSNDpatchkey` | 97.5% |
+| `_Unknown/tu_00228D18` | `SNDI_getb` | 82.5% |
+| `_Unknown/tu_00228D18` | `SNDI_parsetimbre` | 96.8% |
+| `_Unknown/tu_00228D18` | `SNDBANKI_playtimbre` | 87.2% |
+| `_Unknown/tu_00228D18` | `SNDBANKI_playpatch` | 78.6% |
+| `_Unknown/tu_00228D18` | `SNDI_patchtohdr` | 95.3% |
+| `_Unknown/tu_00228D18` | `func_0022A770` | 40.9% |
+| `_Unknown/tu_0022AB00` | `iSNDrandom` | 84.0% |
+| `_Unknown/tu_0022AB00` | `SNDPLATFORM_outputcaps` | 85.1% |
+| `_Unknown/tu_0022AB00` | `SNDPLATFORM_outputset` | 75.4% |
+| `_Unknown/tu_0022B020` | `func_0022B020` | 75.0% |
+| `_Unknown/tu_0022B020` | `func_0022B060` | 56.3% |
+| `_Unknown/tu_0022B020` | `SNDPLATFORM_init` | 60.8% |
+| `_Unknown/tu_0022B020` | `iSNDserve` | 79.6% |
+| `_Unknown/tu_0022B020` | `SNDPLATFORM_stop` | 98.4% |
+| `_Unknown/tu_0022B020` | `SNDPLATFORM_setpitch` | 87.6% |
+| `_Unknown/tu_0022B020` | `func_0022BD38` | 95.6% |
+| `_Unknown/tu_0022B020` | `SNDPLATFORM_setvol` | 82.8% |
+| `_Unknown/tu_0022B020` | `SNDI_mutexfree` | 39.2% |
+| `_Unknown/tu_0022B020` | `SNDI_mutexunlock` | 61.2% |
+| `_Unknown/tu_0022B020` | `SNDI_mutexalloc` | 80.1% |
+| `_Unknown/tu_0022B020` | `SNDI_mutexlock` | 67.6% |
+| `_Unknown/tu_0022B020` | `func_0022C2A0` | 93.8% |
+| `_Unknown/tu_0022B020` | `func_0022C368` | 95.6% |
+| `_Unknown/tu_0022B020` | `func_0022C428` | 96.6% |
+| `_Unknown/tu_0022B020` | `func_0022C520` | 95.6% |
+| `_Unknown/tu_0022B020` | `func_0022C5E0` | 61.9% |
+| `_Unknown/tu_0022B020` | `func_0022C620` | 56.4% |
+| `_Unknown/tu_0022B020` | `func_0022C658` | 65.6% |
+| `snd/ps2/snddrv` | `func_0022C6C0` | 99.8% |
+| `snd/ps2/snddrv` | `func_0022C7A0` | 78.6% |
+| `snd/ps2/snddrv` | `func_0022C878` | 95.3% |
+| `snd/ps2/snddrv` | `SNDPLATFORM_set3dpos` | 72.2% |
+| `snd/ps2/snddrv` | `SNDPLATFORM_playtimbre` | 86.9% |
+| `snd/ps2/snddrv` | `func_0022CFF0` | 90.0% |
+| `snd/ps2/snddrv` | `func_0022D150` | 84.4% |
+| `snd/ps2/snddrv` | `func_0022D248` | 79.7% |
+| `snd/ps2/snddrv` | `func_0022D3C8` | 63.5% |
+| `snd/ps2/snddrv` | `SNDPLATFORM_memalloc` | 21.2% |
+| `snd/ps2/snddrv` | `SNDPLATFORM_memfree` | 76.8% |
+| `_Unknown/tu_0022D7D0` | `func_0022D7D0` | 5.4% |
+| `_Unknown/tu_0022D7D0` | `func_0022D8C8` | 0.0% |
+| `_Unknown/tu_0022DA10` | `SNDI_validrendermode` | 39.9% |
+| `snd/cmn/smath64` | `iSNDmulu64` | 47.5% |
+| `snd/cmn/smath64` | `iSNDdivu64` | 88.1% |
+| `_Unknown/tu_0022DD50` | `SNDBANKI_alloc` | 57.8% |
+| `snd/cmn/spktplay` | `SNDBANKI_getppatch` | 45.7% |
+| `snd/cmn/spktplay` | `SNDPKTPLAY_start` | 78.0% |
+| `snd/cmn/spktplay` | `SNDPKTPLAY_submit` | 71.2% |
+| `snd/cmn/spktplay` | `SNDPKTPLAYI_get` | 85.6% |
+| `snd/cmn/spktplay` | `SNDPKTPLAY_overhead` | 61.2% |
+| `snd/cmn/spktplay` | `SNDPKTPLAY_create` | 64.6% |
+| `snd/cmn/spktplay` | `SNDPKTPLAY_submitspace` | 79.2% |
+| `snd/cmn/spktplay` | `SNDPKTPLAYI_freeframes` | 85.0% |
+| `snd/cmn/sfxlevel` | `SNDfxlevel` | 98.0% |
+| `snd/cmn/sattrdef` | `SNDI_calcfxlevel` | 78.8% |
+| `_Unknown/tu_0022EC28` | `SNDI_gettag` | 83.3% |
+| `snd/mix/smixer` | `SNDMIXI_volramp` | 84.9% |
+| `snd/mix/smixer` | `MIX_create` | 95.2% |
+| `snd/mix/smixer` | `func_0022F290` | 91.0% |
+| `snd/mix/smixer` | `MIX_reset` | 80.0% |
+| `snd/mix/smixer` | `func_0022F4F8` | 99.1% |
+| `snd/mix/smixer` | `MIX_playinit` | 88.3% |
+| `snd/mix/smixer` | `MIX_stop` | 67.3% |
+| `snd/mix/smixer` | `func_0022F8C8` | 78.1% |
+| `snd/mix/smixer` | `func_0022F9C8` | 73.3% |
+| `snd/mix/smixer` | `func_0022F9E0` | 95.2% |
+| `snd/mix/smixptch` | `MIX_setpitch` | 57.4% |
+| `_Unknown/tu_0022FF78` | `SFILTER_remove` | 54.0% |
+| `snd/mix/sinitxa` | `func_00230130` | 96.1% |
+| `snd/mix/supmutf` | `func_00230278` | 86.5% |
+| `snd/mix/supmutf` | `func_002302E0` | 89.4% |
+| `snd/mix/supmutlf` | `func_00230468` | 0.0% |
+| `snd/mix/supf` | `func_00230678` | 98.4% |
+| `snd/mix/suppf` | `func_00230890` | 83.3% |
+| `snd/mix/suppf` | `func_00230908` | 43.7% |
+| `_Unknown/tu_00230A30` | `func_00230A30` | 79.2% |
+| `_Unknown/tu_00230A30` | `func_00230C58` | 74.4% |
+| `_Unknown/tu_00230A30` | `func_00230CA8` | 85.3% |
+| `_Unknown/tu_00230A30` | `func_00230F20` | 80.8% |
+| `_Unknown/tu_00230A30` | `func_00231180` | 45.9% |
+| `_Unknown/tu_00230A30` | `func_002311D0` | 92.0% |
+| `_Unknown/tu_00230A30` | `func_00231478` | 89.4% |
+| `_Unknown/tu_00230A30` | `func_00231500` | 56.2% |
+| `_Unknown/tu_00230A30` | `func_00231580` | 12.8% |
+| `_Unknown/tu_00231850` | `func_00231850` | 90.5% |
+| `_Unknown/tu_00231850` | `func_00231CE0` | 95.4% |
+| `_Unknown/tu_00231850` | `func_00231EF8` | 55.9% |
+| `snd/extern/coda/ps2/lpcsynthesis` | `func_00232660` | 7.3% |
+| `_Unknown/tu_00232A94` | `func_00232A94` | 0.0% |
+| `_Unknown/tu_00232A94` | `func_00232B64` | 0.0% |
+| `_Unknown/tu_00232A94` | `func_00232C08` | 86.7% |
+| `_Unknown/tu_00232A94` | `func_00232D18` | 69.8% |
+| `_Unknown/tu_00232A94` | `func_00232F68` | 89.5% |
+| `_Unknown/tu_00232A94` | `func_00232F90` | 68.8% |
+| `_Unknown/tu_00232A94` | `func_00233010` | 52.2% |
+| `snd/mix/sfclip` | `func_002330E0` | 42.4% |
+| `snd/mix/sfclip` | `func_00233270` | 90.4% |
+| `_Unknown/tu_00233300` | `func_00233300` | 68.8% |
+| `_Unknown/tu_00233300` | `func_00233800` | 95.8% |
+| `_Unknown/tu_00233300` | `func_00233820` | 0.9% |
+| `_Unknown/tu_00233918` | `func_00233918` | 50.8% |
 | `_Unknown/tu_00233BE8` | `func_00233BE8` | 74.0% |
 | `_Unknown/tu_00233BE8` | `func_00233C40` | 54.1% |
 | `_Unknown/tu_00233BE8` | `func_00233CC8` | 23.7% |
@@ -6275,264 +6397,264 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `intersect/worldsphtree` | `func_002245C0__13cWorldSphTree` | 8 | MATCH |
 | `intersect/worldsphtree` | `func_002245C8__13cWorldSphTreeRC8t4Vectorf` | 8 | MATCH |
 | `intersect/worldsphtree` | `func_002245D0__FPv` | 104 | MATCH |
-| `snd/cmn/ssysinit` | `func_00224638` | 776 | stub |
-| `snd/cmn/ssysinit` | `func_00224940` | 224 | stub |
-| `snd/cmn/ssysinit` | `func_00224A20` | 408 | stub |
-| `snd/cmn/ssysinit` | `func_00224BB8` | 256 | stub |
-| `snd/cmn/ssysreal` | `func_00224CB8` | 16 | stub |
-| `snd/cmn/ssysreal` | `func_00224CC8` | 80 | stub |
-| `snd/cmn/sserver` | `func_00224D18` | 32 | stub |
-| `snd/cmn/sserver` | `func_00224D38` | 8 | MATCH |
-| `snd/cmn/sserver` | `func_00224D40` | 240 | stub |
-| `snd/cmn/sserver` | `func_00224E30` | 624 | stub |
-| `snd/cmn/sserver` | `func_002250A0` | 32 | stub |
-| `snd/cmn/sserver` | `func_002250C0` | 48 | stub |
-| `snd/cmn/sclnt100` | `SNDSYS_remove100hzclient` | 240 | stub |
-| `snd/cmn/sclnt100` | `SNDSYS_add100hzclient` | 56 | stub |
-| `snd/cmn/smemman` | `func_00225218` | 440 | stub |
-| `snd/cmn/smemman` | `func_002253D0` | 184 | stub |
-| `snd/cmn/smemman` | `func_00225488` | 64 | stub |
-| `snd/cmn/smemman` | `func_002254C8` | 56 | stub |
-| `snd/cmn/smemman` | `func_00225500` | 48 | stub |
-| `snd/cmn/sbadd` | `func_00225530` | 376 | stub |
-| `snd/cmn/sbadd` | `func_002256A8` | 232 | stub |
-| `snd/cmn/sbremove` | `func_00225790` | 456 | stub |
-| `snd/cmn/sbvalid` | `func_00225958` | 80 | stub |
-| `snd/cmn/sbhdrsze` | `func_002259A8` | 56 | stub |
-| `snd/cmn/sbhdrcpy` | `func_002259E0` | 144 | stub |
-| `snd/cmn/sbnkuse` | `SNDbankinuse` | 192 | stub |
-| `_Unknown/tu_00225B30` | `func_00225B30` | 128 | stub |
-| `snd/cmn/sbplay` | `func_00225BB0` | 184 | stub |
-| `snd/cmn/sst` | `func_00225C68` | 40 | stub |
-| `snd/cmn/sst` | `func_00225C90` | 416 | stub |
-| `snd/cmn/sst` | `func_00225E30` | 840 | stub |
-| `snd/cmn/sst` | `func_00226178` | 504 | stub |
-| `snd/cmn/sst` | `func_00226370` | 704 | stub |
-| `snd/cmn/sst` | `func_00226630` | 616 | stub |
-| `snd/cmn/sst` | `func_00226898` | 360 | stub |
-| `snd/cmn/sst` | `func_00226A00` | 32 | stub |
-| `snd/cmn/sst` | `func_00226A20` | 264 | stub |
-| `snd/cmn/sst` | `func_00226B28` | 336 | stub |
-| `snd/cmn/sst` | `func_00226C78` | 376 | stub |
-| `snd/cmn/sst` | `func_00226DF0` | 40 | stub |
-| `snd/cmn/sst` | `func_00226E18` | 288 | stub |
-| `snd/cmn/sst` | `func_00226F38` | 136 | stub |
-| `snd/cmn/sst` | `func_00226FC0` | 56 | stub |
-| `snd/cmn/sst` | `func_00226FF8` | 88 | stub |
-| `snd/cmn/sst` | `func_00227050` | 280 | stub |
-| `snd/cmn/sst` | `func_00227168` | 56 | stub |
-| `snd/cmn/sst` | `func_002271A0` | 248 | stub |
-| `snd/cmn/sst` | `func_00227298` | 56 | stub |
-| `snd/cmn/sstovrhd` | `func_002272D0` | 88 | stub |
-| `snd/cmn/sstovrhd` | `func_00227328` | 56 | stub |
-| `snd/cmn/sststat` | `func_00227360` | 200 | stub |
-| `snd/cmn/sstrstat` | `SNDSTRM_requeststatus` | 352 | stub |
-| `snd/cmn/ssthold` | `func_00227588` | 120 | stub |
-| `_Unknown/tu_00227600` | `func_00227600` | 40 | stub |
-| `_Unknown/tu_00227600` | `func_00227628` | 56 | stub |
-| `snd/cmn/sstvol` | `func_00227660` | 96 | stub |
-| `snd/cmn/sstautov` | `func_002276C0` | 128 | stub |
-| `snd/cmn/sst3dpos` | `func_00227740` | 128 | stub |
-| `snd/cmn/sstpmult` | `func_002277C0` | 96 | stub |
-| `snd/cmn/sstsetgl` | `func_00227820` | 88 | stub |
-| `_Unknown/tu_00227878` | `func_00227878` | 664 | stub |
-| `_Unknown/tu_00227878` | `func_00227B10` | 664 | stub |
-| `_Unknown/tu_00227878` | `func_00227DA8` | 344 | stub |
-| `_Unknown/tu_00227878` | `func_00227F00` | 48 | stub |
-| `_Unknown/tu_00227878` | `func_00227F30` | 80 | stub |
-| `_Unknown/tu_00227878` | `func_00227F80` | 280 | stub |
-| `_Unknown/tu_00227878` | `func_00228098` | 80 | stub |
-| `_Unknown/tu_00227878` | `func_002280E8` | 80 | stub |
-| `_Unknown/tu_00227878` | `func_00228138` | 136 | stub |
-| `_Unknown/tu_00227878` | `func_002281C0` | 208 | stub |
-| `_Unknown/tu_00227878` | `func_00228290` | 56 | stub |
-| `_Unknown/tu_00227878` | `func_002282C8` | 40 | stub |
-| `_Unknown/tu_00227878` | `func_002282F0` | 80 | stub |
-| `_Unknown/tu_00227878` | `func_00228340` | 56 | stub |
-| `_Unknown/tu_00227878` | `func_00228378` | 232 | stub |
-| `snd/cmn/smasterv` | `func_00228460` | 200 | stub |
-| `snd/cmn/sautovol` | `func_00228528` | 232 | stub |
-| `_Unknown/tu_00228610` | `func_00228610` | 224 | stub |
-| `snd/cmn/svol` | `func_002286F0` | 176 | stub |
-| `snd/cmn/spitch` | `func_002287A0` | 208 | stub |
-| `snd/cmn/spitch` | `func_00228870` | 168 | stub |
-| `snd/cmn/sstop` | `func_00228918` | 128 | stub |
-| `snd/cmn/sstopall` | `func_00228998` | 120 | stub |
-| `_Unknown/tu_00228A10` | `func_00228A10` | 80 | stub |
-| `snd/cmn/s3dlow` | `func_00228A60` | 232 | stub |
-| `snd/cmn/seffect` | `func_00228B48` | 128 | stub |
-| `snd/cmn/seffect` | `func_00228BC8` | 248 | stub |
-| `snd/cmn/splysdef` | `func_00228CC0` | 88 | stub |
-| `_Unknown/tu_00228D18` | `func_00228D18` | 1200 | stub |
-| `_Unknown/tu_00228D18` | `func_002291C8` | 360 | stub |
-| `_Unknown/tu_00228D18` | `func_00229330` | 88 | stub |
-| `_Unknown/tu_00228D18` | `func_00229388` | 72 | stub |
-| `_Unknown/tu_00228D18` | `func_002293D0` | 176 | stub |
-| `_Unknown/tu_00228D18` | `func_00229480` | 344 | stub |
-| `_Unknown/tu_00228D18` | `func_002295D8` | 184 | stub |
-| `_Unknown/tu_00228D18` | `func_00229690` | 176 | stub |
-| `_Unknown/tu_00228D18` | `func_00229740` | 144 | stub |
-| `_Unknown/tu_00228D18` | `func_002297D0` | 1232 | stub |
-| `_Unknown/tu_00228D18` | `func_00229CA0` | 1096 | stub |
-| `_Unknown/tu_00228D18` | `func_0022A0E8` | 752 | stub |
-| `_Unknown/tu_00228D18` | `func_0022A3D8` | 112 | stub |
-| `_Unknown/tu_00228D18` | `func_0022A448` | 808 | stub |
-| `_Unknown/tu_00228D18` | `func_0022A770` | 784 | stub |
-| `_Unknown/tu_00228D18` | `func_0022AA80` | 88 | stub |
-| `_Unknown/tu_00228D18` | `func_0022AAD8` | 40 | stub |
-| `_Unknown/tu_0022AB00` | `func_0022AB00` | 240 | stub |
-| `_Unknown/tu_0022AB00` | `func_0022ABF0` | 232 | stub |
-| `_Unknown/tu_0022AB00` | `func_0022ACD8` | 184 | stub |
-| `_Unknown/tu_0022AB00` | `func_0022AD90` | 16 | stub |
-| `_Unknown/tu_0022AB00` | `func_0022ADA0` | 288 | stub |
-| `_Unknown/tu_0022AB00` | `func_0022AEC0` | 352 | stub |
-| `_Unknown/tu_0022B020` | `func_0022B020` | 64 | stub |
-| `_Unknown/tu_0022B020` | `func_0022B060` | 328 | stub |
-| `_Unknown/tu_0022B020` | `func_0022B1A8` | 1848 | stub |
-| `_Unknown/tu_0022B020` | `func_0022B8E0` | 464 | stub |
-| `_Unknown/tu_0022B020` | `func_0022BAB0` | 280 | stub |
-| `_Unknown/tu_0022B020` | `func_0022BBC8` | 368 | stub |
-| `_Unknown/tu_0022B020` | `func_0022BD38` | 344 | stub |
-| `_Unknown/tu_0022B020` | `func_0022BE90` | 464 | stub |
-| `_Unknown/tu_0022B020` | `func_0022C060` | 24 | stub |
-| `_Unknown/tu_0022B020` | `func_0022C078` | 112 | stub |
-| `_Unknown/tu_0022B020` | `func_0022C0E8` | 80 | stub |
-| `_Unknown/tu_0022B020` | `func_0022C138` | 96 | stub |
-| `_Unknown/tu_0022B020` | `func_0022C198` | 192 | stub |
-| `_Unknown/tu_0022B020` | `func_0022C258` | 72 | stub |
-| `_Unknown/tu_0022B020` | `func_0022C2A0` | 200 | stub |
-| `_Unknown/tu_0022B020` | `func_0022C368` | 192 | stub |
-| `_Unknown/tu_0022B020` | `func_0022C428` | 248 | stub |
-| `_Unknown/tu_0022B020` | `func_0022C520` | 192 | stub |
-| `_Unknown/tu_0022B020` | `func_0022C5E0` | 64 | stub |
-| `_Unknown/tu_0022B020` | `func_0022C620` | 56 | stub |
-| `_Unknown/tu_0022B020` | `func_0022C658` | 104 | stub |
-| `snd/ps2/snddrv` | `func_0022C6C0` | 224 | stub |
-| `snd/ps2/snddrv` | `func_0022C7A0` | 216 | stub |
-| `snd/ps2/snddrv` | `func_0022C878` | 104 | stub |
-| `snd/ps2/snddrv` | `func_0022C8E0` | 16 | stub |
-| `snd/ps2/snddrv` | `func_0022C8F0` | 344 | stub |
-| `snd/ps2/snddrv` | `func_0022CA48` | 544 | stub |
-| `snd/ps2/snddrv` | `func_0022CC68` | 64 | stub |
-| `snd/ps2/snddrv` | `func_0022CCA8` | 776 | stub |
-| `snd/ps2/snddrv` | `func_0022CFB0` | 32 | stub |
-| `snd/ps2/snddrv` | `func_0022CFD0` | 32 | stub |
-| `snd/ps2/snddrv` | `func_0022CFF0` | 352 | stub |
-| `snd/ps2/snddrv` | `func_0022D150` | 248 | stub |
-| `snd/ps2/snddrv` | `func_0022D248` | 384 | stub |
-| `snd/ps2/snddrv` | `func_0022D3C8` | 80 | stub |
-| `snd/ps2/snddrv` | `func_0022D418` | 136 | stub |
-| `snd/ps2/snddrv` | `func_0022D4A0` | 32 | stub |
-| `snd/ps2/snddrv` | `func_0022D4C0` | 504 | stub |
-| `snd/ps2/snddrv` | `func_0022D6B8` | 160 | stub |
-| `snd/ps2/snddrv` | `func_0022D758` | 120 | stub |
-| `_Unknown/tu_0022D7D0` | `func_0022D7D0` | 248 | stub |
-| `_Unknown/tu_0022D7D0` | `func_0022D8C8` | 216 | stub |
-| `snd/cmn/ssysserv` | `func_0022D9A0` | 112 | stub |
-| `_Unknown/tu_0022DA10` | `func_0022DA10` | 40 | stub |
-| `_Unknown/tu_0022DA10` | `func_0022DA38` | 160 | stub |
-| `_Unknown/tu_0022DA10` | `func_0022DAD8` | 232 | stub |
-| `snd/cmn/smath64` | `func_0022DBC0` | 312 | stub |
-| `snd/cmn/smath64` | `func_0022DCF8` | 88 | stub |
-| `_Unknown/tu_0022DD50` | `func_0022DD50` | 64 | stub |
-| `snd/cmn/spktplay` | `func_0022DD90` | 56 | stub |
-| `snd/cmn/spktplay` | `func_0022DDC8` | 976 | stub |
-| `snd/cmn/spktplay` | `func_0022E198` | 352 | stub |
-| `snd/cmn/spktplay` | `func_0022E2F8` | 552 | stub |
-| `snd/cmn/spktplay` | `func_0022E520` | 48 | stub |
-| `snd/cmn/spktplay` | `func_0022E550` | 256 | stub |
-| `snd/cmn/spktplay` | `func_0022E650` | 88 | stub |
-| `snd/cmn/spktplay` | `func_0022E6A8` | 184 | stub |
-| `snd/cmn/spktplay` | `func_0022E760` | 8 | stub |
-| `snd/cmn/spktplay` | `func_0022E768` | 80 | stub |
-| `snd/cmn/spktplay` | `func_0022E7B8` | 104 | stub |
-| `snd/cmn/spktplay` | `func_0022E820` | 56 | stub |
-| `snd/cmn/spktplay` | `func_0022E858` | 40 | stub |
-| `snd/cmn/spktplay` | `func_0022E880` | 96 | stub |
-| `snd/cmn/spktplay` | `func_0022E8E0` | 104 | stub |
-| `snd/cmn/spktplay` | `func_0022E948` | 16 | stub |
-| `snd/cmn/spktplay` | `func_0022E958` | 136 | stub |
-| `snd/cmn/spktplay` | `func_0022E9E0` | 96 | stub |
-| `snd/cmn/sfxlevel` | `func_0022EA40` | 224 | stub |
-| `snd/cmn/sattrdef` | `func_0022EB20` | 144 | stub |
-| `snd/cmn/sattrdef` | `func_0022EBB0` | 120 | stub |
-| `_Unknown/tu_0022EC28` | `func_0022EC28` | 88 | stub |
-| `_Unknown/tu_0022EC28` | `func_0022EC80` | 240 | stub |
-| `snd/mix/smixer` | `func_0022ED70` | 600 | stub |
-| `snd/mix/smixer` | `func_0022EFC8` | 520 | stub |
-| `snd/mix/smixer` | `func_0022F1D0` | 192 | stub |
-| `snd/mix/smixer` | `func_0022F290` | 576 | stub |
-| `snd/mix/smixer` | `func_0022F4D0` | 32 | stub |
-| `snd/mix/smixer` | `func_0022F4F0` | 8 | MATCH |
-| `snd/mix/smixer` | `func_0022F4F8` | 216 | stub |
-| `snd/mix/smixer` | `func_0022F5D0` | 464 | stub |
-| `snd/mix/smixer` | `func_0022F7A0` | 136 | stub |
-| `snd/mix/smixer` | `func_0022F828` | 160 | stub |
-| `snd/mix/smixer` | `func_0022F8C8` | 168 | stub |
-| `snd/mix/smixer` | `func_0022F970` | 32 | stub |
-| `snd/mix/smixer` | `func_0022F990` | 56 | stub |
-| `snd/mix/smixer` | `func_0022F9C8` | 24 | stub |
-| `snd/mix/smixer` | `func_0022F9E0` | 768 | stub |
-| `snd/mix/smixer` | `func_0022FCE0` | 88 | stub |
-| `snd/mix/smixer` | `func_0022FD38` | 32 | stub |
-| `snd/mix/smixptch` | `func_0022FD58` | 160 | stub |
-| `snd/mix/smixptch` | `func_0022FDF8` | 8 | MATCH |
-| `snd/mix/smixclip` | `func_0022FE00` | 184 | stub |
-| `snd/mix/smixhip` | `func_0022FEB8` | 192 | stub |
-| `_Unknown/tu_0022FF78` | `func_0022FF78` | 192 | stub |
-| `_Unknown/tu_0022FF78` | `func_00230038` | 96 | stub |
-| `_Unknown/tu_0022FF78` | `func_00230098` | 80 | stub |
-| `snd/mix/sinit16` | `func_002300E8` | 72 | stub |
-| `snd/mix/sinitxa` | `func_00230130` | 168 | stub |
-| `snd/mix/sinitxa` | `func_002301D8` | 104 | stub |
-| `snd/mix/sinitut` | `func_00230240` | 56 | stub |
-| `snd/mix/supmutf` | `func_00230278` | 104 | stub |
-| `snd/mix/supmutf` | `func_002302E0` | 384 | stub |
-| `snd/mix/supmutf` | `func_00230460` | 8 | stub |
-| `snd/mix/supmutlf` | `func_00230468` | 408 | stub |
-| `snd/mix/supmutlf` | `func_00230600` | 120 | stub |
-| `snd/mix/supf` | `func_00230678` | 56 | stub |
-| `snd/mix/supf` | `func_002306B0` | 216 | stub |
-| `snd/mix/supf` | `func_00230788` | 8 | stub |
-| `snd/mix/suplf` | `func_00230790` | 200 | stub |
-| `snd/mix/suplf` | `func_00230858` | 56 | stub |
-| `snd/mix/suppf` | `func_00230890` | 120 | stub |
-| `snd/mix/suppf` | `func_00230908` | 296 | stub |
-| `_Unknown/tu_00230A30` | `func_00230A30` | 552 | stub |
-| `_Unknown/tu_00230A30` | `func_00230C58` | 72 | stub |
-| `_Unknown/tu_00230A30` | `func_00230CA0` | 8 | stub |
-| `_Unknown/tu_00230A30` | `func_00230CA8` | 632 | stub |
-| `_Unknown/tu_00230A30` | `func_00230F20` | 608 | stub |
-| `_Unknown/tu_00230A30` | `func_00231180` | 80 | stub |
-| `_Unknown/tu_00230A30` | `func_002311D0` | 680 | stub |
-| `_Unknown/tu_00230A30` | `func_00231478` | 136 | stub |
-| `_Unknown/tu_00230A30` | `func_00231500` | 128 | stub |
-| `_Unknown/tu_00230A30` | `func_00231580` | 720 | stub |
-| `_Unknown/tu_00231850` | `func_00231850` | 888 | stub |
-| `_Unknown/tu_00231850` | `func_00231BC8` | 280 | stub |
-| `_Unknown/tu_00231850` | `func_00231CE0` | 536 | stub |
-| `_Unknown/tu_00231850` | `func_00231EF8` | 1896 | stub |
-| `snd/extern/coda/ps2/lpcsynthesis` | `func_00232660` | 944 | stub |
-| `_Unknown/tu_00232A10` | `func_00232A10` | 16 | stub |
-| `_Unknown/tu_00232A10` | `func_00232A20` | 116 | stub |
-| `_Unknown/tu_00232A94` | `func_00232A94` | 208 | stub |
-| `_Unknown/tu_00232A94` | `func_00232B64` | 132 | stub |
-| `_Unknown/tu_00232A94` | `func_00232BE8` | 32 | stub |
-| `_Unknown/tu_00232A94` | `func_00232C08` | 48 | stub |
-| `_Unknown/tu_00232A94` | `func_00232C38` | 144 | stub |
-| `_Unknown/tu_00232A94` | `func_00232CC8` | 80 | stub |
-| `_Unknown/tu_00232A94` | `func_00232D18` | 592 | stub |
-| `_Unknown/tu_00232A94` | `func_00232F68` | 40 | stub |
-| `_Unknown/tu_00232A94` | `func_00232F90` | 128 | stub |
-| `_Unknown/tu_00232A94` | `func_00233010` | 208 | stub |
-| `snd/mix/sfclip` | `func_002330E0` | 384 | stub |
-| `snd/mix/sfclip` | `func_00233260` | 16 | stub |
-| `snd/mix/sfclip` | `func_00233270` | 144 | stub |
-| `_Unknown/tu_00233300` | `func_00233300` | 1168 | stub |
-| `_Unknown/tu_00233300` | `func_00233790` | 112 | stub |
-| `_Unknown/tu_00233300` | `func_00233800` | 32 | stub |
-| `_Unknown/tu_00233300` | `func_00233820` | 248 | stub |
-| `_Unknown/tu_00233918` | `func_00233918` | 720 | stub |
+| `snd/cmn/ssysinit` | `SNDSYSI_init` | 776 | MATCH |
+| `snd/cmn/ssysinit` | `SNDSYS_restore` | 224 | MATCH |
+| `snd/cmn/ssysinit` | `SNDSYS_getopts` | 408 | MATCH |
+| `snd/cmn/ssysinit` | `SNDSYS_setopts` | 256 | MATCH |
+| `snd/cmn/ssysreal` | `SNDSYS_inited` | 16 | MATCH |
+| `snd/cmn/ssysreal` | `SNDSYS_vectortoreal` | 80 | MATCH |
+| `snd/cmn/ssysreal` | `SNDREAL_systemtask` | 32 | MATCH |
+| `snd/cmn/ssysreal` | `func_00224D38` | 8 | MATCH |
+| `snd/cmn/sserver` | `SNDSYSI_timerservice` | 240 | 91.0% |
+| `snd/cmn/sserver` | `SNDSYSI_100hzserver` | 624 | MATCH |
+| `snd/cmn/sserver` | `SNDSYS_leavecritical` | 32 | MATCH |
+| `snd/cmn/sserver` | `SNDSYS_entercritical` | 48 | MATCH |
+| `snd/cmn/sclnt100` | `SNDSYS_remove100hzclient` | 240 | MATCH |
+| `snd/cmn/sclnt100` | `SNDSYS_add100hzclient` | 56 | MATCH |
+| `snd/cmn/smemman` | `SNDMEMI_allocz` | 440 | 38.5% |
+| `snd/cmn/smemman` | `SNDMEMI_free` | 184 | MATCH |
+| `snd/cmn/smemman` | `SNDMEMI_init` | 64 | MATCH |
+| `snd/cmn/smemman` | `SNDMEMI_percentused` | 56 | MATCH |
+| `snd/cmn/smemman` | `SNDMEMI_constrain` | 48 | MATCH |
+| `snd/cmn/sbadd` | `SNDbankadd` | 376 | 96.8% |
+| `snd/cmn/sbadd` | `SNDBANKI_userdatacallback` | 232 | MATCH |
+| `snd/cmn/sbremove` | `SNDbankremove` | 456 | 95.9% |
+| `snd/cmn/sbvalid` | `SNDBANKI_valid` | 80 | MATCH |
+| `snd/cmn/sbhdrsze` | `SNDbankheadersize` | 56 | MATCH |
+| `snd/cmn/sbhdrcpy` | `SNDbankheadercopy` | 144 | MATCH |
+| `snd/cmn/sbnkuse` | `SNDbankinuse` | 192 | MATCH |
+| `_Unknown/tu_00225B30` | `SNDBANKI_asyncresolvepatch` | 128 | MATCH |
+| `snd/cmn/sbplay` | `SNDBANK_play` | 184 | MATCH |
+| `snd/cmn/sst` | `SNDSTRMI_releasecallback` | 40 | MATCH |
+| `snd/cmn/sst` | `SNDSTRMI_framescallback` | 416 | 93.3% |
+| `snd/cmn/sst` | `SNDSTRMI_parseheader` | 840 | 95.3% |
+| `snd/cmn/sst` | `SNDSTRMI_parsechunk` | 504 | 89.9% |
+| `snd/cmn/sst` | `SNDSTRMI_service` | 704 | 94.0% |
+| `snd/cmn/sst` | `SNDSTRMI_create` | 616 | 65.7% |
+| `snd/cmn/sst` | `SNDSTRM_purge` | 360 | MATCH |
+| `snd/cmn/sst` | `SNDSTRM_create` | 32 | MATCH |
+| `snd/cmn/sst` | `SNDSTRM_destroy` | 264 | MATCH |
+| `snd/cmn/sst` | `SNDSTRM_queuefile` | 336 | MATCH |
+| `snd/cmn/sst` | `SNDSTRMI_queue` | 376 | MATCH |
+| `snd/cmn/sst` | `SNDSTRMI_getstreamptr` | 40 | MATCH |
+| `snd/cmn/sst` | `SNDSTRMI_removerequest` | 288 | MATCH |
+| `snd/cmn/sst` | `SNDSTRMI_calcdatarate` | 136 | MATCH |
+| `snd/cmn/sst` | `SNDSTRMI_destroyall` | 56 | MATCH |
+| `snd/cmn/sst` | `func_00226FF8` | 88 | MATCH |
+| `snd/cmn/sst` | `SNDSTRMI_parsedata` | 280 | 90.5% |
+| `snd/cmn/sst` | `func_00227168` | 56 | MATCH |
+| `snd/cmn/sst` | `SNDSTRMI_isheld` | 248 | 81.3% |
+| `snd/cmn/sst` | `SNDSTRMI_numcreated` | 56 | MATCH |
+| `snd/cmn/sstovrhd` | `SNDSTRM_overhead` | 88 | MATCH |
+| `snd/cmn/sstovrhd` | `SNDSTRM_overheadtap` | 56 | MATCH |
+| `snd/cmn/sststat` | `SNDSTRM_status` | 200 | MATCH |
+| `snd/cmn/sstrstat` | `SNDSTRM_requeststatus` | 352 | MATCH |
+| `snd/cmn/ssthold` | `SNDSTRM_modifyhold` | 120 | MATCH |
+| `_Unknown/tu_00227600` | `SNDSTRM_queuerequestid` | 40 | MATCH |
+| `_Unknown/tu_00227600` | `SNDSTRM_createtap` | 56 | MATCH |
+| `snd/cmn/sstvol` | `SNDSTRM_vol` | 96 | MATCH |
+| `snd/cmn/sstautov` | `SNDSTRM_autovol` | 128 | MATCH |
+| `snd/cmn/sst3dpos` | `SNDSTRM_setazimuth` | 128 | MATCH |
+| `snd/cmn/sstpmult` | `SNDSTRM_pitchmult` | 96 | MATCH |
+| `snd/cmn/sstsetgl` | `SNDSTRM_setgreedylevel` | 88 | MATCH |
+| `_Unknown/tu_00227878` | `func_00227878` | 664 | MATCH |
+| `_Unknown/tu_00227878` | `func_00227B10` | 664 | 72.7% |
+| `_Unknown/tu_00227878` | `func_00227DA8` | 344 | MATCH |
+| `_Unknown/tu_00227878` | `func_00227F00` | 48 | 82.0% |
+| `_Unknown/tu_00227878` | `func_00227F30` | 80 | MATCH |
+| `_Unknown/tu_00227878` | `func_00227F80` | 280 | MATCH |
+| `_Unknown/tu_00227878` | `func_00228098` | 80 | MATCH |
+| `_Unknown/tu_00227878` | `func_002280E8` | 80 | MATCH |
+| `_Unknown/tu_00227878` | `func_00228138` | 136 | MATCH |
+| `_Unknown/tu_00227878` | `func_002281C0` | 208 | 95.9% |
+| `_Unknown/tu_00227878` | `func_00228290` | 56 | MATCH |
+| `_Unknown/tu_00227878` | `func_002282C8` | 40 | MATCH |
+| `_Unknown/tu_00227878` | `func_002282F0` | 80 | 96.2% |
+| `_Unknown/tu_00227878` | `func_00228340` | 56 | MATCH |
+| `_Unknown/tu_00227878` | `func_00228378` | 232 | 53.6% |
+| `snd/cmn/smasterv` | `SNDmastervol` | 200 | MATCH |
+| `snd/cmn/sautovol` | `SNDautovol` | 232 | MATCH |
+| `_Unknown/tu_00228610` | `SNDvol` | 224 | MATCH |
+| `snd/cmn/svol` | `func_002286F0` | 176 | MATCH |
+| `snd/cmn/spitch` | `SNDpitchmult` | 208 | MATCH |
+| `snd/cmn/spitch` | `func_00228870` | 168 | MATCH |
+| `snd/cmn/sstop` | `SNDstop` | 128 | MATCH |
+| `snd/cmn/sstopall` | `SNDstopall` | 120 | MATCH |
+| `_Unknown/tu_00228A10` | `SNDover` | 80 | MATCH |
+| `snd/cmn/s3dlow` | `SND3dpos` | 232 | 99.6% |
+| `snd/cmn/seffect` | `SNDI_fxrestore` | 128 | MATCH |
+| `snd/cmn/seffect` | `SNDI_fxbuslevel` | 248 | 99.8% |
+| `snd/cmn/splysdef` | `SNDplaysetdef` | 88 | MATCH |
+| `_Unknown/tu_00228D18` | `SNDVOICEI_alloc` | 1200 | 92.7% |
+| `_Unknown/tu_00228D18` | `SNDVOICEI_free` | 360 | 93.8% |
+| `_Unknown/tu_00228D18` | `SNDVOICEI_get` | 88 | MATCH |
+| `_Unknown/tu_00228D18` | `SNDVOICEI_isreserved` | 72 | MATCH |
+| `_Unknown/tu_00228D18` | `iSNDcalcvol` | 176 | MATCH |
+| `_Unknown/tu_00228D18` | `iSNDcalcpitch` | 344 | MATCH |
+| `_Unknown/tu_00228D18` | `iSNDdetunetolinear` | 184 | MATCH |
+| `_Unknown/tu_00228D18` | `iSNDpatchkey` | 176 | 97.5% |
+| `_Unknown/tu_00228D18` | `SNDI_getb` | 144 | 82.5% |
+| `_Unknown/tu_00228D18` | `SNDI_parsetimbre` | 1232 | 96.8% |
+| `_Unknown/tu_00228D18` | `SNDBANKI_playtimbre` | 1096 | 87.2% |
+| `_Unknown/tu_00228D18` | `SNDBANKI_playpatch` | 752 | 78.6% |
+| `_Unknown/tu_00228D18` | `SNDBANKI_findfreekey` | 112 | MATCH |
+| `_Unknown/tu_00228D18` | `SNDI_patchtohdr` | 808 | 95.3% |
+| `_Unknown/tu_00228D18` | `func_0022A770` | 784 | 40.9% |
+| `_Unknown/tu_00228D18` | `func_0022AA80` | 88 | MATCH |
+| `_Unknown/tu_00228D18` | `func_0022AAD8` | 40 | MATCH |
+| `_Unknown/tu_0022AB00` | `iSNDrandom` | 240 | 84.0% |
+| `_Unknown/tu_0022AB00` | `func_0022ABF0` | 232 | MATCH |
+| `_Unknown/tu_0022AB00` | `func_0022ACD8` | 184 | MATCH |
+| `_Unknown/tu_0022AB00` | `func_0022AD90` | 16 | MATCH |
+| `_Unknown/tu_0022AB00` | `SNDPLATFORM_outputcaps` | 288 | 85.1% |
+| `_Unknown/tu_0022AB00` | `SNDPLATFORM_outputset` | 352 | 75.4% |
+| `_Unknown/tu_0022B020` | `func_0022B020` | 64 | 75.0% |
+| `_Unknown/tu_0022B020` | `func_0022B060` | 328 | 56.3% |
+| `_Unknown/tu_0022B020` | `SNDPLATFORM_init` | 1848 | 60.8% |
+| `_Unknown/tu_0022B020` | `iSNDserve` | 464 | 79.6% |
+| `_Unknown/tu_0022B020` | `SNDPLATFORM_stop` | 280 | 98.4% |
+| `_Unknown/tu_0022B020` | `SNDPLATFORM_setpitch` | 368 | 87.6% |
+| `_Unknown/tu_0022B020` | `func_0022BD38` | 344 | 95.6% |
+| `_Unknown/tu_0022B020` | `SNDPLATFORM_setvol` | 464 | 82.8% |
+| `_Unknown/tu_0022B020` | `SNDI_mutexfree` | 24 | 39.2% |
+| `_Unknown/tu_0022B020` | `SNDI_mutexunlock` | 112 | 61.2% |
+| `_Unknown/tu_0022B020` | `SNDI_mutexalloc` | 80 | 80.1% |
+| `_Unknown/tu_0022B020` | `SNDI_mutexlock` | 96 | 67.6% |
+| `_Unknown/tu_0022B020` | `SNDPLATFORM_restore` | 192 | MATCH |
+| `_Unknown/tu_0022B020` | `SNDPLATFORM_getvoicerange` | 72 | MATCH |
+| `_Unknown/tu_0022B020` | `func_0022C2A0` | 200 | 93.8% |
+| `_Unknown/tu_0022B020` | `func_0022C368` | 192 | 95.6% |
+| `_Unknown/tu_0022B020` | `func_0022C428` | 248 | 96.6% |
+| `_Unknown/tu_0022B020` | `func_0022C520` | 192 | 95.6% |
+| `_Unknown/tu_0022B020` | `func_0022C5E0` | 64 | 61.9% |
+| `_Unknown/tu_0022B020` | `func_0022C620` | 56 | 56.4% |
+| `_Unknown/tu_0022B020` | `func_0022C658` | 104 | 65.6% |
+| `snd/ps2/snddrv` | `func_0022C6C0` | 224 | 99.8% |
+| `snd/ps2/snddrv` | `func_0022C7A0` | 216 | 78.6% |
+| `snd/ps2/snddrv` | `func_0022C878` | 104 | 95.3% |
+| `snd/ps2/snddrv` | `func_0022C8E0` | 16 | MATCH |
+| `snd/ps2/snddrv` | `func_0022C8F0` | 344 | MATCH |
+| `snd/ps2/snddrv` | `SNDPLATFORM_set3dpos` | 544 | 72.2% |
+| `snd/ps2/snddrv` | `SNDPLATFORM_asyncresolvetimbre` | 64 | MATCH |
+| `snd/ps2/snddrv` | `SNDPLATFORM_playtimbre` | 776 | 86.9% |
+| `snd/ps2/snddrv` | `SNDPLATFORM_download` | 32 | MATCH |
+| `snd/ps2/snddrv` | `SNDPLATFORM_downloadcomplete` | 32 | MATCH |
+| `snd/ps2/snddrv` | `func_0022CFF0` | 352 | 90.0% |
+| `snd/ps2/snddrv` | `func_0022D150` | 248 | 84.4% |
+| `snd/ps2/snddrv` | `func_0022D248` | 384 | 79.7% |
+| `snd/ps2/snddrv` | `func_0022D3C8` | 80 | 63.5% |
+| `snd/ps2/snddrv` | `func_0022D418` | 136 | MATCH |
+| `snd/ps2/snddrv` | `func_0022D4A0` | 32 | MATCH |
+| `snd/ps2/snddrv` | `SNDPLATFORM_memalloc` | 504 | 21.2% |
+| `snd/ps2/snddrv` | `SNDPLATFORM_memfree` | 160 | 76.8% |
+| `snd/ps2/snddrv` | `func_0022D758` | 120 | MATCH |
+| `_Unknown/tu_0022D7D0` | `func_0022D7D0` | 248 | 5.4% |
+| `_Unknown/tu_0022D7D0` | `func_0022D8C8` | 216 | 0.0% |
+| `snd/cmn/ssysserv` | `SNDSYS_service` | 112 | MATCH |
+| `_Unknown/tu_0022DA10` | `iSNDserveraddclient` | 40 | MATCH |
+| `_Unknown/tu_0022DA10` | `iSNDserverremoveclient` | 160 | MATCH |
+| `_Unknown/tu_0022DA10` | `SNDI_validrendermode` | 232 | 39.9% |
+| `snd/cmn/smath64` | `iSNDmulu64` | 312 | 47.5% |
+| `snd/cmn/smath64` | `iSNDdivu64` | 88 | 88.1% |
+| `_Unknown/tu_0022DD50` | `SNDBANKI_alloc` | 64 | 57.8% |
+| `snd/cmn/spktplay` | `SNDBANKI_getppatch` | 56 | 45.7% |
+| `snd/cmn/spktplay` | `SNDPKTPLAY_start` | 976 | 78.0% |
+| `snd/cmn/spktplay` | `SNDPKTPLAY_submit` | 352 | 71.2% |
+| `snd/cmn/spktplay` | `SNDPKTPLAYI_get` | 552 | 85.6% |
+| `snd/cmn/spktplay` | `SNDPKTPLAY_overhead` | 48 | 61.2% |
+| `snd/cmn/spktplay` | `SNDPKTPLAY_create` | 256 | 64.6% |
+| `snd/cmn/spktplay` | `SNDPKTPLAY_destroy` | 88 | MATCH |
+| `snd/cmn/spktplay` | `SNDPKTPLAY_stop` | 184 | MATCH |
+| `snd/cmn/spktplay` | `SNDPKTPLAY_purge` | 8 | MATCH |
+| `snd/cmn/spktplay` | `SNDPKTPLAY_submitspace` | 80 | 79.2% |
+| `snd/cmn/spktplay` | `SNDPKTPLAY_framesoutstanding` | 104 | MATCH |
+| `snd/cmn/spktplay` | `func_0022E820` | 56 | MATCH |
+| `snd/cmn/spktplay` | `SNDPKTPLAY_hardwareframesoutstanding` | 40 | MATCH |
+| `snd/cmn/spktplay` | `SNDPKTPLAYI_freeframes` | 96 | 85.0% |
+| `snd/cmn/spktplay` | `SNDPKTPLAYI_gethighchannel` | 104 | MATCH |
+| `snd/cmn/spktplay` | `SNDPKTPLAYI_overhead` | 16 | MATCH |
+| `snd/cmn/spktplay` | `SNDSTRMI_getrequestptr` | 136 | MATCH |
+| `snd/cmn/spktplay` | `func_0022E9E0` | 96 | MATCH |
+| `snd/cmn/sfxlevel` | `SNDfxlevel` | 224 | 98.0% |
+| `snd/cmn/sattrdef` | `SND_attrsetdef` | 144 | MATCH |
+| `snd/cmn/sattrdef` | `SNDI_calcfxlevel` | 120 | 78.8% |
+| `_Unknown/tu_0022EC28` | `randrange` | 88 | MATCH |
+| `_Unknown/tu_0022EC28` | `SNDI_gettag` | 240 | 83.3% |
+| `snd/mix/smixer` | `SNDMIXI_volramp` | 600 | 84.9% |
+| `snd/mix/smixer` | `MIX_create` | 520 | 95.2% |
+| `snd/mix/smixer` | `MIX_destroy` | 192 | MATCH |
+| `snd/mix/smixer` | `func_0022F290` | 576 | 91.0% |
+| `snd/mix/smixer` | `MIX_reset` | 32 | 80.0% |
+| `snd/mix/smixer` | `MIX_setresamplequality` | 8 | MATCH |
+| `snd/mix/smixer` | `func_0022F4F8` | 216 | 99.1% |
+| `snd/mix/smixer` | `MIX_playinit` | 464 | 88.3% |
+| `snd/mix/smixer` | `MIX_play` | 136 | MATCH |
+| `snd/mix/smixer` | `MIX_stop` | 160 | 67.3% |
+| `snd/mix/smixer` | `func_0022F8C8` | 168 | 78.1% |
+| `snd/mix/smixer` | `func_0022F970` | 32 | MATCH |
+| `snd/mix/smixer` | `MIXI_stop` | 56 | MATCH |
+| `snd/mix/smixer` | `func_0022F9C8` | 24 | 73.3% |
+| `snd/mix/smixer` | `func_0022F9E0` | 768 | 95.2% |
+| `snd/mix/smixer` | `func_0022FCE0` | 88 | MATCH |
+| `snd/mix/smixer` | `func_0022FD38` | 32 | MATCH |
+| `snd/mix/smixptch` | `MIX_setpitch` | 160 | 57.4% |
+| `snd/mix/smixptch` | `MIX_settimemult` | 8 | MATCH |
+| `snd/mix/smixclip` | `MIX_setclip` | 184 | MATCH |
+| `snd/mix/smixhip` | `MIX_sethighpass` | 192 | MATCH |
+| `_Unknown/tu_0022FF78` | `func_0022FF78` | 192 | MATCH |
+| `_Unknown/tu_0022FF78` | `SFILTER_add` | 96 | MATCH |
+| `_Unknown/tu_0022FF78` | `SFILTER_remove` | 80 | 54.0% |
+| `snd/mix/sinit16` | `func_002300E8` | 72 | MATCH |
+| `snd/mix/sinitxa` | `func_00230130` | 168 | 96.1% |
+| `snd/mix/sinitxa` | `func_002301D8` | 104 | MATCH |
+| `snd/mix/sinitut` | `func_00230240` | 56 | MATCH |
+| `snd/mix/supmutf` | `func_00230278` | 104 | 86.5% |
+| `snd/mix/supmutf` | `func_002302E0` | 384 | 89.4% |
+| `snd/mix/supmutf` | `func_00230460` | 8 | MATCH |
+| `snd/mix/supmutlf` | `func_00230468` | 408 | 0.0% |
+| `snd/mix/supmutlf` | `func_00230600` | 120 | MATCH |
+| `snd/mix/supf` | `func_00230678` | 56 | 98.4% |
+| `snd/mix/supf` | `func_002306B0` | 216 | MATCH |
+| `snd/mix/supf` | `func_00230788` | 8 | MATCH |
+| `snd/mix/suplf` | `func_00230790` | 200 | MATCH |
+| `snd/mix/suplf` | `func_00230858` | 56 | MATCH |
+| `snd/mix/suppf` | `func_00230890` | 120 | 83.3% |
+| `snd/mix/suppf` | `func_00230908` | 296 | 43.7% |
+| `_Unknown/tu_00230A30` | `func_00230A30` | 552 | 79.2% |
+| `_Unknown/tu_00230A30` | `func_00230C58` | 72 | 74.4% |
+| `_Unknown/tu_00230A30` | `func_00230CA0` | 8 | MATCH |
+| `_Unknown/tu_00230A30` | `func_00230CA8` | 632 | 85.3% |
+| `_Unknown/tu_00230A30` | `func_00230F20` | 608 | 80.8% |
+| `_Unknown/tu_00230A30` | `func_00231180` | 80 | 45.9% |
+| `_Unknown/tu_00230A30` | `func_002311D0` | 680 | 92.0% |
+| `_Unknown/tu_00230A30` | `func_00231478` | 136 | 89.4% |
+| `_Unknown/tu_00230A30` | `func_00231500` | 128 | 56.2% |
+| `_Unknown/tu_00230A30` | `func_00231580` | 720 | 12.8% |
+| `_Unknown/tu_00231850` | `func_00231850` | 888 | 90.5% |
+| `_Unknown/tu_00231850` | `func_00231BC8` | 280 | MATCH |
+| `_Unknown/tu_00231850` | `func_00231CE0` | 536 | 95.4% |
+| `_Unknown/tu_00231850` | `func_00231EF8` | 1896 | 55.9% |
+| `snd/extern/coda/ps2/lpcsynthesis` | `func_00232660` | 944 | 7.3% |
+| `_Unknown/tu_00232A10` | `func_00232A10` | 16 | MATCH |
+| `_Unknown/tu_00232A10` | `func_00232A20` | 116 | MATCH |
+| `_Unknown/tu_00232A94` | `func_00232A94` | 208 | 0.0% |
+| `_Unknown/tu_00232A94` | `func_00232B64` | 132 | 0.0% |
+| `_Unknown/tu_00232A94` | `func_00232BE8` | 32 | MATCH |
+| `_Unknown/tu_00232A94` | `func_00232C08` | 48 | 86.7% |
+| `_Unknown/tu_00232A94` | `func_00232C38` | 144 | MATCH |
+| `_Unknown/tu_00232A94` | `func_00232CC8` | 80 | MATCH |
+| `_Unknown/tu_00232A94` | `func_00232D18` | 592 | 69.8% |
+| `_Unknown/tu_00232A94` | `func_00232F68` | 40 | 89.5% |
+| `_Unknown/tu_00232A94` | `func_00232F90` | 128 | 68.8% |
+| `_Unknown/tu_00232A94` | `func_00233010` | 208 | 52.2% |
+| `snd/mix/sfclip` | `func_002330E0` | 384 | 42.4% |
+| `snd/mix/sfclip` | `func_00233260` | 16 | MATCH |
+| `snd/mix/sfclip` | `func_00233270` | 144 | 90.4% |
+| `_Unknown/tu_00233300` | `func_00233300` | 1168 | 68.8% |
+| `_Unknown/tu_00233300` | `func_00233790` | 112 | MATCH |
+| `_Unknown/tu_00233300` | `func_00233800` | 32 | 95.8% |
+| `_Unknown/tu_00233300` | `func_00233820` | 248 | 0.9% |
+| `_Unknown/tu_00233918` | `func_00233918` | 720 | 50.8% |
 | `_Unknown/tu_00233BE8` | `func_00233BE8` | 88 | 74.0% |
 | `_Unknown/tu_00233BE8` | `func_00233C40` | 136 | 54.1% |
 | `_Unknown/tu_00233BE8` | `func_00233CC8` | 560 | 23.7% |

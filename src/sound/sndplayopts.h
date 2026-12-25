@@ -95,11 +95,11 @@ public:
 };
 
 // The sound library's call that fills in its default play options (unnamed here; Tricky's SNDplaysetdef by its use).
-extern "C" int func_00228CC0(SNDPLAYOPTS* opts);
+extern "C" int SNDplaysetdef(SNDPLAYOPTS* opts);
 
 inline void cSndPlayOpts::OPTS_LibDefault()
 {
-    func_00228CC0(&mCurrent[mInst]);
+    SNDplaysetdef(&mCurrent[mInst]);
 }
 
 inline void cSndPlayOpts::OPTS_SetDefault()

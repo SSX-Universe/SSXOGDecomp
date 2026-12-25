@@ -52,18 +52,18 @@ extern UnknownSoundChannel D_0029E080[];
 extern void** D_002A1B10[8];
 
 extern "C" {
-void func_002253D0(void* block);
-int func_00229330(void* stream);
-void func_0022BBC8(int voice);
-void func_0022CA48(int voice);
+void SNDMEMI_free(void* block);
+int SNDVOICEI_get(void* stream);
+void SNDPLATFORM_setpitch(int voice);
+void SNDPLATFORM_set3dpos(int voice);
 void func_0022BD38(int voice, int arg1);
 void func_0022C2A0(int voice, int arg1);
 void func_0022C368(int voice, int arg1);
 void func_0022C428(int voice, int arg1);
 void func_0022C520(int voice, int arg1);
-void func_0022F5D0(int voice, int arg1, int arg2, int arg3, int arg4, int arg5, int arg6, int arg7, int arg8,
+void MIX_playinit(int voice, int arg1, int arg2, int arg3, int arg4, int arg5, int arg6, int arg7, int arg8,
                    int arg9);
-void func_0022F7A0(int voice);
+void MIX_play(int voice);
 }
 #endif
 
@@ -78,7 +78,7 @@ extern "C" void func_00233BE8(void)
         void* block = entry->block;
         if (block != 0) {
             entry->block = 0;
-            func_002253D0(block);
+            SNDMEMI_free(block);
         }
     }
 }
@@ -190,18 +190,18 @@ extern "C" int func_00233F88(int unused, int slot, int flags, int arg3, int arg4
     channel->count = header[2];
     if (!(channel->flags & 8) && (channel->flags & 4)) {
         for (i = 0; i < channel->count; i++) {
-            func_0022F5D0(voice->ids[i] - D_0029A808.base, header[3], 0, 0, data[i], channel->count,
+            MIX_playinit(voice->ids[i] - D_0029A808.base, header[3], 0, 0, data[i], channel->count,
                           voice->unknown0C, -1, -1, i);
         }
-        func_0022BBC8(voice->ids[0]);
-        func_0022CA48(voice->ids[0]);
+        SNDPLATFORM_setpitch(voice->ids[0]);
+        SNDPLATFORM_set3dpos(voice->ids[0]);
         func_0022BD38(voice->ids[0], 0);
         func_0022C2A0(voice->ids[0], arg3);
         func_0022C368(voice->ids[0], arg4);
         func_0022C428(voice->ids[0], arg5);
         func_0022C520(voice->ids[0], arg6);
         for (i = 0; i < channel->count; i++) {
-            func_0022F7A0(voice->ids[i] - D_0029A808.base);
+            MIX_play(voice->ids[i] - D_0029A808.base);
         }
     }
     return 0;
@@ -264,7 +264,7 @@ INCLUDE_ASM("_Unknown/tu_00233BE8", func_00234218);
 extern "C" int func_00234218(int handle)
 {
     for (int i = 0; i < 8; i++) {
-        if (D_002A1B10[i] != 0 && func_00229330(*D_002A1B10[i]) == handle) {
+        if (D_002A1B10[i] != 0 && SNDVOICEI_get(*D_002A1B10[i]) == handle) {
             return i;
         }
     }

@@ -77,12 +77,8 @@ void func_0024A2E0(void* player, void* memory, int size);
 void func_0024A740(void* player, int a, int (*callback)(void*), int b);
 int STREAM_gettable(void* movie);
 int STREAM_state(void* movie);
-int func_00227328(int a, int b);
-void* func_00227628(void* sound, void* header, int a, int b, void* buffer, int size);
-int func_00227600(void* stream, int a, int b);
 int func_0024A678(void* player);
 void func_0024A560(void* player, int picture, int a);
-void func_00226A20(void* stream);
 void STREAM_destroy(void* movie);
 void func_0024A520(void* player);
 void func_0024A528(void* stream, const void* data, int size);
@@ -251,13 +247,13 @@ int func_00170F50(const char* name)
         SYNCTASK_run(0);
     }
     SNDPLAYOPTS header;
-    func_00228CC0(&header);
-    int size = func_00227328(3, 0x1E);
+    SNDplaysetdef(&header);
+    int size = SNDSTRM_overheadtap(3, 0x1E);
     void* soundBuffer = REAL__MEM_alloc(D_002B0610, size, D_002C5AC0);
-    void* stream = func_00227628(sound, &header, 3, 0x1E, soundBuffer, size);
+    int stream = SNDSTRM_createtap(reinterpret_cast<int>(sound), &header, 3, 0x1E, soundBuffer, size);
     int request;
     if (STREAM_gettable(sound)) {
-        request = func_00227600(stream, 0, file);
+        request = SNDSTRM_queuerequestid(stream, 0, file);
     } else {
         request = -1;
     }
@@ -282,7 +278,7 @@ int func_00170F50(const char* name)
             func_00170CA0();
         } while (*reinterpret_cast<int*>(&status) != 3 && !D_002C5BA4);
     }
-    func_00226A20(stream);
+    SNDSTRM_destroy(stream);
     STREAM_destroy(D_002C5B98);
     func_0024A520(player);
     REAL__MEM_free(soundBuffer);

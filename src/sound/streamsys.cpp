@@ -7,22 +7,18 @@
 #include "sound/sndplayopts.h"
 #include "sound/streamsys.h"
 
-// The sound library and the file library (unnamed here). By their use against Tricky's code: func_002272D0 is
-// SNDSTRM_overhead, func_00226A00 SNDSTRM_create, func_00226A20 SNDSTRM_destroy, func_00227740
-// SNDSTRM_setazimuth, func_002277C0 SNDSTRM_pitchmult, func_00227660 SNDSTRM_vol, func_00227360 SNDSTRM_status,
-// func_00226B28 SNDSTRM_queuefile, func_00226898 SNDSTRM_purge, func_00227588 SNDSTRM_modifyhold,
-// FILE_loadbigheader FILE_loadbigheader and BIG_locateentry BIG_locateentry.
+// The sound library and the file library.
 extern "C" {
-int func_002272D0(int requests, int packets);
-int func_00226A00(SNDPLAYOPTS* opts, int requests, int packets, void* buffer, int size);
-int func_00226A20(int stream);
-int func_00227740(int stream, int azimuth, int elevation);
-int func_002277C0(int stream, int pitch);
-int func_00227660(int stream, int volume);
-int func_00227360(int stream, SNDSTREAMSTATUS* status);
-int func_00226B28(int stream, int holdtime, const char* name, int offset);
-int func_00226898(int stream);
-int func_00227588(int request, int hold);
+int SNDSTRM_overhead(int requests, int packets);
+int SNDSTRM_create(SNDPLAYOPTS* opts, int requests, int packets, void* buffer, int size);
+int SNDSTRM_destroy(int stream);
+int SNDSTRM_setazimuth(int stream, int azimuth, int elevation);
+int SNDSTRM_pitchmult(int stream, int pitch);
+int SNDSTRM_vol(int stream, int volume);
+int SNDSTRM_status(int stream, SNDSTREAMSTATUS* status);
+int SNDSTRM_queuefile(int stream, int holdtime, const char* name, int offset);
+int SNDSTRM_purge(int stream);
+int SNDSTRM_modifyhold(int request, int hold);
 void* FILE_loadbigheader(const char* name, int flags);
 int BIG_locateentry(void* header, const char* name, int index, int* offset, int* size);
 }
@@ -50,9 +46,9 @@ cStreamInstance::cStreamInstance(cSndPlayOpts* opts, int memflags, int size)
     if (mVolumeScale) {
         opts->OPTS_ScaleVol(*mVolumeScale);
     }
-    int bytes = func_002272D0(8, 300) + size;
+    int bytes = SNDSTRM_overhead(8, 300) + size;
     mBuffer = new ("Stream", memflags) char[bytes];
-    mHandle = func_00226A00(opts->OPTS_Current(), 8, 300, mBuffer, bytes);
+    mHandle = SNDSTRM_create(opts->OPTS_Current(), 8, 300, mBuffer, bytes);
 }
 #endif
 
@@ -72,7 +68,7 @@ INCLUDE_ASM("sound/streamsys", _$_15cStreamInstance);
 cStreamInstance::~cStreamInstance()
 {
     if (mBuffer) {
-        func_00226A20(mHandle);
+        SNDSTRM_destroy(mHandle);
         if (mBuffer) {
             delete[] mBuffer;
         }
@@ -109,7 +105,7 @@ INCLUDE_ASM("sound/streamsys", Set3DPosition__15cStreamInstanceii);
 #ifdef SKIP_ASM
 void cStreamInstance::Set3DPosition(int Azimuth, int Elevation)
 {
-    func_00227740(mHandle, Azimuth, Elevation);
+    SNDSTRM_setazimuth(mHandle, Azimuth, Elevation);
 }
 #endif
 
@@ -125,7 +121,7 @@ INCLUDE_ASM("sound/streamsys", SetPitch__15cStreamInstancei);
 #ifdef SKIP_ASM
 void cStreamInstance::SetPitch(int Pitch)
 {
-    func_002277C0(mHandle, Pitch);
+    SNDSTRM_pitchmult(mHandle, Pitch);
 }
 #endif
 
@@ -151,7 +147,7 @@ void cStreamInstance::Update()
         if (volume < 0) {
             volume = 0;
         }
-        func_00227660(mHandle, volume);
+        SNDSTRM_vol(mHandle, volume);
     }
 }
 #endif
@@ -160,7 +156,7 @@ INCLUDE_ASM("sound/streamsys", GetStatus__15cStreamInstanceP15SNDSTREAMSTATUS);
 #ifdef SKIP_ASM
 int cStreamInstance::GetStatus(SNDSTREAMSTATUS* status)
 {
-    return func_00227360(mHandle, status);
+    return SNDSTRM_status(mHandle, status);
 }
 #endif
 
@@ -229,7 +225,7 @@ INCLUDE_ASM("sound/streamsys", Pause__15cStreamInstance);
 // Stops playback by setting the pitch to zero.
 void cStreamInstance::Pause()
 {
-    func_002277C0(mHandle, 0);
+    SNDSTRM_pitchmult(mHandle, 0);
 }
 #endif
 
@@ -238,7 +234,7 @@ INCLUDE_ASM("sound/streamsys", Resume__15cStreamInstance);
 // Restores the normal pitch.
 void cStreamInstance::Resume()
 {
-    func_002277C0(mHandle, 0x1000);
+    SNDSTRM_pitchmult(mHandle, 0x1000);
 }
 #endif
 
@@ -255,9 +251,9 @@ int cStreamInstance::Queue(int priority, const char* name, int offset)
     if (mBigHeader) {
         int entryOffset;
         BIG_locateentry(mBigHeader, name, 0, &entryOffset, 0);
-        return func_00226B28(mHandle, priority, mFileName, offset + entryOffset);
+        return SNDSTRM_queuefile(mHandle, priority, mFileName, offset + entryOffset);
     }
-    return func_00226B28(mHandle, priority, name, offset);
+    return SNDSTRM_queuefile(mHandle, priority, name, offset);
 }
 #endif
 
@@ -275,7 +271,7 @@ int cStreamInstance::Queue(int priority, int index, int offset)
     if (mBigHeader) {
         int entryOffset;
         BIG_locateentry(mBigHeader, 0, index, &entryOffset, 0);
-        request = func_00226B28(mHandle, priority, mFileName, offset + entryOffset);
+        request = SNDSTRM_queuefile(mHandle, priority, mFileName, offset + entryOffset);
     } else {
         request = 0;
     }
@@ -287,7 +283,7 @@ INCLUDE_ASM("sound/streamsys", Purge__15cStreamInstance);
 #ifdef SKIP_ASM
 void cStreamInstance::Purge()
 {
-    func_00226898(mHandle);
+    SNDSTRM_purge(mHandle);
     mQueuedTimeout = 0;
 }
 #endif
@@ -497,7 +493,7 @@ INCLUDE_ASM("sound/streamsys", STREAM_ReleaseHoldCallback__10cStreamSysP16cMonit
 #ifdef SKIP_ASM
 int cStreamSys::STREAM_ReleaseHoldCallback(cMonitorInstance* instance)
 {
-    func_00227588(instance->mData1, 0);
+    SNDSTRM_modifyhold(instance->mData1, 0);
     return 1;
 }
 #endif

@@ -1,3 +1,26 @@
 #include "common.h"
 
-INCLUDE_ASM("snd/cmn/sst3dpos", func_00227740);
+#ifdef SKIP_ASM
+#include "snd_stream.h"
+#endif
+
+INCLUDE_ASM("snd/cmn/sst3dpos", SNDSTRM_setazimuth);
+#ifdef SKIP_ASM
+extern "C" int SNDSTRM_setazimuth(int handle, int azimuth, int elevation)
+{
+    SNDSTREAMCHANNEL* stream;
+
+    if (!D_0029A808.installed) {
+        return -10;
+    }
+    stream = SNDSTRMI_getstreamptr(handle);
+    if (stream == 0) {
+        return -8;
+    }
+    stream->po.Unknown03 = 1;
+    stream->po.azimuth = azimuth;
+    stream->po.elevation = elevation;
+    SND3dpos(stream->shandle, azimuth, elevation);
+    return 0;
+}
+#endif
