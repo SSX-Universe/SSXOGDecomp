@@ -27,12 +27,6 @@ extern cCourseData gCourseData;
 extern "C" int findRailCrossing(cCourseData* table, const t4Vector& position, const t4Vector& direction,
                              tIntersectInfo* info);
 extern "C" float evLand(cRiderMetrix* scoring, int which, int fakie, int steep);
-// A row of a matrix copied component by component (descriptive name).
-static inline t4Vector axisOf(const t4Matrix& matrix, int row)
-{
-    return t4Vector(matrix.Rows[row].Vector.X, matrix.Rows[row].Vector.Y, matrix.Rows[row].Vector.Z,
-                    matrix.Rows[row].Vector.W);
-}
 // What this file reads of a rider's entry.
 struct tUnitEntry {
     char Unknown00[0x12];
@@ -535,7 +529,7 @@ void cBoarder::catchRail()
     if (direction * info.Inorm < 0.0f) {
         info.Inorm *= -1.0f;
     }
-    t4Vector side = axisOf(BoardMatrix, 0);
+    t4Vector side = copyXAxis(BoardMatrix);
     if (BoardKind == 2) {
         if (reinterpret_cast<const tUnitEntry*>(Entry)->Unknown28) {
             side = -side;

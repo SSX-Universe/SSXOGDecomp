@@ -639,8 +639,6 @@ int RenderThreadEntry(void* graphics)
 
 INCLUDE_ASM("render/ps2graphicsman", RunDmaKickThread__15cPS2GraphicsMan);
 #ifdef SKIP_ASM
-// 98.44%: checked against the assembly; the behaviour is the same; the constants 2 and 0x185 are in each other's
-// registers.
 // SSX Tricky's RunDmaKickThread.
 int cPS2GraphicsMan::RunDmaKickThread()
 {
@@ -648,14 +646,14 @@ int cPS2GraphicsMan::RunDmaKickThread()
         WaitSema(SemaId);
         WaitSema(FrameSemaId);
         if (KickState == 5) {
-            ASSERT(VifBufState[ActiveVifBuf]);
+            ASSERT(VifBufState[ActiveVifBuf] == 3);
             VifBufState[ActiveVifBuf] = 0;
             KickState = 0;
             FlipDisplayBuffers(1, 0);
         }
         if (KickState == 0 && VifBufState[ReadyVifBuf] == 2) {
             ASSERT(ActiveVifBuf != ReadyVifBuf);
-            ASSERT(ActiveVifBuf < 0 || VifBufState[ActiveVifBuf] == 0);
+            ASSERT(ActiveVifBuf < 0 || VifBufState[ActiveVifBuf] != 2);
             ActiveVifBuf = ReadyVifBuf;
             VifBufState[ActiveVifBuf] = 3;
             KickState = 1;

@@ -398,6 +398,22 @@ inline void t4Matrix::preRotate(const t4Vector& axis, float angle)
     *this *= old;
 }
 
+// The first three rows, copied component by component (descriptive names).
+static inline t4Vector copyXAxis(const t4Matrix& m)
+{
+    return t4Vector(m.Rows[0].Vector.X, m.Rows[0].Vector.Y, m.Rows[0].Vector.Z, m.Rows[0].Vector.W);
+}
+
+static inline t4Vector copyYAxis(const t4Matrix& m)
+{
+    return t4Vector(m.Rows[1].Vector.X, m.Rows[1].Vector.Y, m.Rows[1].Vector.Z, m.Rows[1].Vector.W);
+}
+
+static inline t4Vector copyZAxis(const t4Matrix& m)
+{
+    return t4Vector(m.Rows[2].Vector.X, m.Rows[2].Vector.Y, m.Rows[2].Vector.Z, m.Rows[2].Vector.W);
+}
+
 // Descriptive name: a transform's position, by value. An inline of the original, inferred. In this game it builds the
 // vector from the row's four floats (cBoarderSphereTree::Update loads and stores them one by one); Tricky's copies the
 // row through a local.

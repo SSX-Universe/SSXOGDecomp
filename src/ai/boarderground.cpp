@@ -137,13 +137,6 @@ static inline void setEuler(t4Matrix& matrix, const t3Vector& turn, const t3Vect
     matrix.Rows[3].Vector.W = 1.0f;
 }
 
-// A row of a matrix copied component by component (descriptive name).
-static inline t4Vector axisOf(const t4Matrix& matrix, int row)
-{
-    return t4Vector(matrix.Rows[row].Vector.X, matrix.Rows[row].Vector.Y, matrix.Rows[row].Vector.Z,
-                    matrix.Rows[row].Vector.W);
-}
-
 #endif
 
 INCLUDE_ASM("ai/boarderground", leaveGround__8cBoarder);
@@ -164,7 +157,6 @@ void cBoarder::leaveGround()
 
 INCLUDE_ASM("ai/boarderground", applyJumpPop__8cBoarderf);
 #ifdef SKIP_ASM
-// 96%: retail stores the new speed before it loads the roster entry for the trick's arguments
 // Makes the rider jump, by how long the crouch lasted (SSX 3's cRider::applyJumpPop).
 // behaviour_diff: the two extra loads are the roster entry read again after the speed is stored; same behaviour.
 void cBoarder::applyJumpPop(float minimum)
@@ -206,6 +198,7 @@ void cBoarder::applyJumpPop(float minimum)
         }
     }
     Unknown160 = ~Velocity;
+    ASSERT(isPipe >= 0);
     flagEventBoostPowerUp(getScoring()->evTakeoff(IsRidingFakie != reinterpret_cast<const tUnitEntry*>(Entry)->Unknown28,
                                               RailslideMode, isPipe, 0));
 }
@@ -441,9 +434,9 @@ void cBoarder::updateSkeleton()
             front = back;
             back = swapped;
         }
-        t4Vector nose = centre + axisOf(board, 0) * (front * entry->Unknown48);
-        t4Vector tail = centre - axisOf(board, 0) * (back * entry->Unknown48);
-        t4Vector across = axisOf(board, 2) * (side * entry->Unknown48);
+        t4Vector nose = centre + copyXAxis(board) * (front * entry->Unknown48);
+        t4Vector tail = centre - copyXAxis(board) * (back * entry->Unknown48);
+        t4Vector across = copyZAxis(board) * (side * entry->Unknown48);
         BoardCorners.Rows[0] = nose + across;
         BoardCorners.Rows[1] = nose - across;
         BoardCorners.Rows[2] = tail + across;
@@ -472,7 +465,7 @@ void cBoarder::poseBoard(t4Matrix& matrix, float)
     setEuler(rotation, turn, place);
     matrix *= rotation;
     if (MotionState == MS_Ground) {
-        t4Vector row = axisOf(matrix, 0);
+        t4Vector row = copyXAxis(matrix);
         t4Vector axis = DampGroundNormal % row;
         float length = ~axis;
         if (length > 1e-8f) {
