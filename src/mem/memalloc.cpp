@@ -11,14 +11,13 @@ extern int (*MEM_allocfailcallback)(const char* name, int size, int flags);
 
 INCLUDE_ASM("mem/memalloc", REAL__MEM_alloc);
 #ifdef SKIP_ASM
-// 98.3%: checked against the assembly; the same logic. Stack slots and a few stores are ordered differently
 // Finds a free block (first fit, or with flag 0x20 the largest; flag 0x10 works from the top), places an aligned
 // block in it and frees what is left over.
 inline void* allocaligned(const char* name, int size, int align, int offset, int flags)
 {
     MEMCLASS* mem = memclass[flags & 0xF];
     char* result = 0;
-    int retry;
+    int retry = 0;
     int minsplit = 0x40; // the smallest left-over worth a free block
 
     if (size <= 0) {
@@ -54,8 +53,9 @@ inline void* allocaligned(const char* name, int size, int align, int offset, int
             if (largest < 0) {
                 largest = 0;
             }
+            int top = flags & 0x10;
             FREEBLOCK* found = 0;
-            if (!(flags & 0x10)) {
+            if (!top) {
                 FREEBLOCK* walk = head->nextfree;
                 for (;;) {
                     if (largest < walk->size) {
