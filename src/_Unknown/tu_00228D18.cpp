@@ -208,7 +208,6 @@ static inline void freevoice(CHANPUB* chan)
     chan->timestamp = sndgs.audiotick;
 }
 
-// 93.8%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 // Frees a voice. The voices of a multi-key patch share a patch key: the master one is kept (status 2) until the
 // others have gone.
 extern "C" void SNDVOICEI_free(int voice)
@@ -234,7 +233,9 @@ extern "C" void SNDVOICEI_free(int voice)
             freevoice(chan);
         } else if (sndgs.chan[master].status == 2 && voice != master && count == 2) {
             freevoice(chan);
-            freevoice(&sndgs.chan[master]);
+            sndgs.chan[master].status = 0;
+            sndgs.chan[master].patchkey = 0;
+            sndgs.chan[master].timestamp = sndgs.audiotick;
         } else if (sndgs.chan[master].status == 1 && voice == master) {
             sndgs.chan[master].status = 2;
         } else {

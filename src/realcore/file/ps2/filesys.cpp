@@ -146,23 +146,20 @@ inline int closefile(int handle, int priority, void* userdata)
 inline int readfile(int handle, int offset, void* data, int size, int priority, void* userdata)
 {
     FILEOPERATION_def* fop = reserveop();
-    HANDLE_def* file = reinterpret_cast<HANDLE_def*>(handle);
-
     fop->op.sep.type = FOPTYPE_read;
     fop->userdata = userdata;
     fop->priority = priority;
-    if (file == 0) {
+    if (handle == 0) {
         fop->error = 6;
         iFILE_perror(fop);
     }
-    int length = file->length;
-    fop->data = data;
-    fop->value = offset;
-    fop->handle = file;
-    if (length < offset + size) {
-        size = length - offset;
+    fop->handle = reinterpret_cast<HANDLE_def*>(handle);
+    if (fop->handle->length < offset + size) {
+        size = fop->handle->length - offset;
     }
     fop->amount = size;
+    fop->data = data;
+    fop->value = offset;
     iFILESYS_ExecCommand(fop);
     return fop->op.id;
 }
@@ -261,7 +258,7 @@ extern "C" void bigheadercallback(int op, int result, void* userdata)
 
 INCLUDE_ASM("realcore/file/ps2/filesys", bigopencallback);
 #ifdef SKIP_ASM
-// 91.9%: checked against the assembly; the same logic. Retail keeps one more register across the inlined read
+// 96.0%: checked against the assembly; the same logic. Retail keeps one more register across the inlined read
 // The big file of an addbig has been opened: reads its header.
 extern "C" void bigopencallback(int op, int result, void* userdata)
 {
