@@ -183,7 +183,6 @@ extern "C" void func_0022F290(int frames, short** output)
 
 INCLUDE_ASM("snd/mix/smixer", MIX_reset);
 #ifdef SKIP_ASM
-// 80.0%: same logic, checked against the assembly; register choice and instruction order differ
 extern "C" void MIX_reset(void)
 {
     sndmix.outputframeincr = 0x200;
@@ -364,7 +363,6 @@ extern "C" void MIXI_stop(int voice)
 
 INCLUDE_ASM("snd/mix/smixer", func_0022F9C8);
 #ifdef SKIP_ASM
-// 73.3%: same logic, checked against the assembly; register choice and instruction order differ
 // Clears the effect send.
 extern "C" void func_0022F9C8(void)
 {

@@ -62,7 +62,7 @@ typedef void (*SNDMIXFN)(int frames, const short* src, int* dest, float gain);
 
 struct SNDMIXSTATE {
     /* 0x000 */ MIXCONFIG mc;
-    /* 0x00C */ volatile unsigned short outputframeincr; // bytes of output a slice of 256 frames takes
+    /* 0x00C */ unsigned short outputframeincr; // bytes of output a slice of 256 frames takes
     /* 0x00E */ char Unknown00E[6];
     /* 0x014 */ void (*sendfn)(SNDMIXVOICE* voice, int frames, short* src, int offset);
     /* 0x018 */ void (*fxadd)(int frames);
@@ -82,7 +82,7 @@ extern SNDMIXSTATE sndmix;
 // The software effect's send buffer: 256 frames of floats, then how many slices it has gone without input.
 struct SNDFXSEND {
     /* 0x000 */ int bus[3][256];
-    /* 0xC00 */ volatile int idle;
+    /* 0xC00 */ int idle;
 };
 
 extern SNDFXSEND D_002A1CC0;
