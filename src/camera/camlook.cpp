@@ -2,6 +2,9 @@
 #ifdef SKIP_ASM
 #include "ui/overlaycolours.h"
 #include "camera/camera.h"
+#include "ai/boarderanim.h"
+#include "ai/ai.h"
+#include "ai/boarder.h"
 #include "math/eamath.h"
 #include "math/matrix.h"
 
@@ -13,20 +16,38 @@ static inline char* riderData(cBoarder* boarder, int offset)
 {
     return reinterpret_cast<char*>(boarder) + offset;
 }
-static inline float dot(const t3Vector& a, const t3Vector& b)
+static inline float dot(const t3vect& a, const t3vect& b)
 {
     return a.Vector.X * b.Vector.X + a.Vector.Y * b.Vector.Y + a.Vector.Z * b.Vector.Z;
 }
-// The vector at length 1, or unchanged when its length is 0.
-static inline t3Vector normalized(const t3Vector& v)
+static inline t3Vector operator*(float scale, const t3vect& v)
 {
-    float length = EA::Math::fSqrt(v.t3vect::operator*(v));
-    if (length == 0.0f) {
-        return v;
+    return t3Vector(scale * v.Vector.X, scale * v.Vector.Y, scale * v.Vector.Z);
+}
+static inline t3Vector operator-(const t3vect& a, const t3vect& b)
+{
+    return t3Vector(a.Vector.X - b.Vector.X, a.Vector.Y - b.Vector.Y, a.Vector.Z - b.Vector.Z);
+}
+static inline t3Vector operator-(const t3vect& v) { return t3Vector(-v.Vector.X, -v.Vector.Y, -v.Vector.Z); }
+// The unit vector, or the vector itself when its length is 0 (SSX Tricky's operator!).
+static inline t3vect operator!(const t3vect& v)
+{
+    float length = ~v;
+    if (length != 0.0f) {
+        return v / length;
     }
-    t3Vector result;
-    result = v.t3vect::operator/(length);
-    return result;
+    return v;
+}
+// The first three components as they lie: retail reads them through the address of the vector.
+static inline const t3Vector& toThree(const t4Vector& v)
+{
+    return reinterpret_cast<const t3Vector&>(v);
+}
+// The matrix's last row, which retail reads through a pointer to floats.
+static inline t4Vector getPosition(const t4Matrix& matrix)
+{
+    const float* f = reinterpret_cast<const float*>(&matrix);
+    return t4Vector(f[12], f[13], f[14], f[15]);
 }
 #endif
 
@@ -38,23 +59,20 @@ INCLUDE_ASM("camera/camlook", aimShot__8tCamLookP8tCamShotP10tCamTargetiPfii);
 // Turns the shot to what the camera looks at.
 void tCamLook::aimShot(tCamShot* shot, tCamTarget* targets, int arg2, float* arg3, int arg4, int arg5)
 {
-    t3Vector position = shot->Position;
-    t3Vector target(0.0f, 0.0f, 0.0f);
+    t3Vector target;
+    t3Vector position(shot->Position);
+    target = t3Vector(0.0f, 0.0f, 0.0f);
     target += t3Vector(Values->Offset.Vector.X, Values->Offset.Vector.Y, Values->Offset.Vector.Z);
     if (Values->LooksAtTarget) {
         target += targets[Values->Target].Position;
-        if (Values->LooksAtBone) {
-            cBoarder* boarder = targets[Values->Target].Boarder;
-            if (boarder) {
-                if (Values->Bone == -1) {
-                    t4Vector root = *reinterpret_cast<t4Vector*>(riderData(boarder, 0x75E0));
-                    target += t3Vector(root.x(), root.y(), root.z()) - targets[Values->Target].Position;
-                } else {
-                    t4Vector bone =
-                        reinterpret_cast<t4Matrix*>(riderData(boarder, 0x7630))[Values->Bone].Rows[3];
-                    target += t3Vector(bone.x(), bone.y(), bone.z());
-                    target -= targets[Values->Target].Position;
-                }
+        if (Values->LooksAtBone && targets[Values->Target].Boarder) {
+            if (Values->Bone == -1) {
+                t4Vector root = getPosition(targets[Values->Target].Boarder->BoardMatrix);
+                target += toThree(root) - targets[Values->Target].Position;
+            } else {
+                t4Vector bone = getPosition(targets[Values->Target].Boarder->DefaultBones[Values->Bone]);
+                target += toThree(bone);
+                target -= targets[Values->Target].Position;
             }
         }
 
@@ -70,28 +88,24 @@ void tCamLook::aimShot(tCamShot* shot, tCamTarget* targets, int arg2, float* arg
         shot->Yaw = 3.1415927f / 2.0f - EA::Math::fATan2(gLastTargetDirX, gLastTargetDirY);
         shot->Yaw += Values->Yaw;
 
-        cBoarder* boarder = targets[Values->Target].Boarder;
-        if (boarder) {
-            int motion = *reinterpret_cast<int*>(riderData(boarder, 0x34C));
-            if (motion == 1 && *reinterpret_cast<float*>(riderData(boarder, 0x8308)) < 1.0f / 30.0f) {
-                t3Vector velocity = *reinterpret_cast<t3Vector*>(riderData(boarder, 0x8320));
-                t4Vector normal = !*reinterpret_cast<t4Vector*>(riderData(boarder, 0x8330));
-                if (-velocity.Vector.X * normal.x() + -velocity.Vector.Y * normal.y() +
-                        -velocity.Vector.Z * normal.z() >
-                    1000.0f) {
+        if (targets[Values->Target].Boarder) {
+            if (targets[Values->Target].Boarder->MotionState == 1
+                && targets[Values->Target].Boarder->AirPredictor.getUnknown08() < 1.0f / 30.0f) {
+                t3Vector velocity(toThree(targets[Values->Target].Boarder->AirPredictor.GuessLandVelocity));
+                t3Vector normal(toThree(!targets[Values->Target].Boarder->AirPredictor.GuessLandNormal));
+                if (dot(-velocity, normal) > 1000.0f) {
                     *arg3 = 0.0f;
                 }
-            } else if (arg5 == 1 && motion == 2 && *arg3 < 1.0f / 12.0f) {
-                t3Vector velocity = *reinterpret_cast<t3Vector*>(riderData(boarder, 0x8320));
-                t4Vector normal = !*reinterpret_cast<t4Vector*>(riderData(boarder, 0x8330));
-                float amount = -velocity.Vector.X * normal.x() + -velocity.Vector.Y * normal.y() +
-                               -velocity.Vector.Z * normal.z();
+            } else if (arg5 == 1 && targets[Values->Target].Boarder->MotionState == 2 && *arg3 < 1.0f / 12.0f) {
+                t3Vector velocity(toThree(targets[Values->Target].Boarder->AirPredictor.GuessLandVelocity));
+                t3Vector normal(toThree(!targets[Values->Target].Boarder->AirPredictor.GuessLandNormal));
+                float amount = dot(-velocity, normal);
                 amount = (amount - 1000.0f) / 3000.0f;
                 if (amount > 1.0f) {
                     amount = 1.0f;
                 }
                 float height = 200.0f;
-                switch (*reinterpret_cast<int*>(riderData(boarder, 0x210))) {
+                switch (targets[Values->Target].Boarder->SurfaceType) {
                 case 3:
                     height = 166.0f;
                     break;
@@ -112,27 +126,26 @@ void tCamLook::aimShot(tCamShot* shot, tCamTarget* targets, int arg2, float* arg
         shot->Pitch += Values->Pitch;
         shot->Roll = 0.0f;
 
-        cBoarder* rider = targets[Values->Target].Boarder;
-        if (rider) {
-            int motion = *reinterpret_cast<int*>(riderData(rider, 0x34C));
+        if (targets[Values->Target].Boarder) {
+            int motion = targets[Values->Target].Boarder->MotionState;
             if ((Values->LeansWithRider == 1 || arg4 == 1) && motion != 1 && motion != 3 && motion != 5 &&
                 motion != 6) {
-                t3Vector up = *reinterpret_cast<t3Vector*>(riderData(rider, 0x220));
-                t3Vector direction = normalized(target - position);
-                t3Vector tipped = normalized(up - direction * dot(up, direction));
-                t3Vector level(0.0f, 0.0f, 1.0f);
-                level = normalized(level - direction * dot(level, direction));
+                t3Vector up(toThree(targets[Values->Target].Boarder->GroundNormal));
+                t3vect direction = !(target - position);
+                t3vect tipped = !(up - dot(up, direction) * direction);
+                t3vect level = t3Vector(0.0f, 0.0f, 1.0f);
+                level = !(level - dot(level, direction) * direction);
                 float cosine = dot(level, tipped);
                 if (cosine < -1.0f || cosine > 1.0f) {
                     cosine = 1.0f;
                 }
                 float angle = EA::Math::fACos(cosine);
-                if (dot(direction % level, tipped) < 0.0f) {
+                if (dot(static_cast<t3Vector&>(direction) % static_cast<t3Vector&>(level), tipped) < 0.0f) {
                     angle = -angle;
                 }
                 // Never used, but retail computes it, too.
-                const t4Vector& spin = *reinterpret_cast<t4Vector*>(riderData(targets[Values->Target].Boarder, 0x130));
-                float lean = dot(up, *reinterpret_cast<const t3Vector*>(&spin)) / (~up * ~spin);
+                const t4Vector& spin = targets[Values->Target].Boarder->Up;
+                float lean = dot(up, toThree(spin)) / (~up * ~spin);
                 if (lean > 1.0f) {
                     lean = 1.0f;
                 }

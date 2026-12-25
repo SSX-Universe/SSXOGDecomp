@@ -571,7 +571,7 @@ void cBoarder::func_00117190()
 static inline t4Vector getZAxis(const t4Matrix& matrix)
 {
     t4Vector axis;
-    axis.Quad = matrix.Rows[2].Quad;
+    axis.quad() = matrix.Rows[2].quad();
     return axis;
 }
 #endif

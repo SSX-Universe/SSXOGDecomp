@@ -58,39 +58,41 @@ INCLUDE_ASM("bx/math3d", __5tPoseRC8t4Matrix);
 #ifdef SKIP_ASM
 // The rotation as a quaternion: from the trace when positive, otherwise from the largest diagonal term (SSX 3's
 // matrixToQuat, which stands in a function of its own there).
+struct tRowsAsFloats { float M[4][4]; };
 tPose::tPose(const t4Matrix& m)
 {
+    const tRowsAsFloats& r = reinterpret_cast<const tRowsAsFloats&>(m);
     P.Vector.X = m.Rows[3].Vector.X;
     P.Vector.Y = m.Rows[3].Vector.Y;
     P.Vector.Z = m.Rows[3].Vector.Z;
     P.Vector.W = m.Rows[3].Vector.W;
-    float tr = m.Rows[0].Array.M[0] + m.Rows[1].Array.M[1] + m.Rows[2].Array.M[2];
+    float tr = r.M[0][0] + r.M[1][1] + r.M[2][2];
     if (0.0f < tr) {
         float scale = EA::Math::fSqrt(tr + 1.0f);
         Q.W = scale * 0.5f;
         scale = 0.5f / scale;
-        Q.X = (m.Rows[1].Array.M[2] - m.Rows[2].Array.M[1]) * scale;
-        Q.Y = (m.Rows[2].Array.M[0] - m.Rows[0].Array.M[2]) * scale;
-        Q.Z = (m.Rows[0].Array.M[1] - m.Rows[1].Array.M[0]) * scale;
+        Q.X = (r.M[1][2] - r.M[2][1]) * scale;
+        Q.Y = (r.M[2][0] - r.M[0][2]) * scale;
+        Q.Z = (r.M[0][1] - r.M[1][0]) * scale;
     } else {
         float quat[4];
         int i = 0;
-        if (m.Rows[0].Array.M[0] < m.Rows[1].Array.M[1]) {
+        if (r.M[0][0] < r.M[1][1]) {
             i = 1;
         }
-        if (m.Rows[i].Array.M[i] < m.Rows[2].Array.M[2]) {
+        if (r.M[i][i] < r.M[2][2]) {
             i = 2;
         }
         int j = (i + 1) % 3;
         int k = (j + 1) % 3;
-        float scale = EA::Math::fSqrt(m.Rows[i].Array.M[i] - m.Rows[j].Array.M[j] - m.Rows[k].Array.M[k] + 1.0f);
+        float scale = EA::Math::fSqrt(r.M[i][i] - r.M[j][j] - r.M[k][k] + 1.0f);
         quat[i] = scale * 0.5f;
         if (scale != 0.0f) {
             scale = 0.5f / scale;
         }
-        quat[3] = (m.Rows[j].Array.M[k] - m.Rows[k].Array.M[j]) * scale;
-        quat[j] = (m.Rows[i].Array.M[j] + m.Rows[j].Array.M[i]) * scale;
-        quat[k] = (m.Rows[i].Array.M[k] + m.Rows[k].Array.M[i]) * scale;
+        quat[3] = (r.M[j][k] - r.M[k][j]) * scale;
+        quat[j] = (r.M[i][j] + r.M[j][i]) * scale;
+        quat[k] = (r.M[i][k] + r.M[k][i]) * scale;
         Q.X = quat[0];
         Q.Y = quat[1];
         Q.Z = quat[2];

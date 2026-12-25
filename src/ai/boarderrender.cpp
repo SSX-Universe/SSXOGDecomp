@@ -107,7 +107,7 @@ inline t4Vector operator*(const t4Vector& v, const t4Matrix& m)
 static inline t4Vector getZAxis(const t4Matrix& matrix)
 {
     t4Vector axis;
-    axis.Quad = matrix.Rows[2].Quad;
+    axis.quad() = matrix.Rows[2].quad();
     return axis;
 }
 

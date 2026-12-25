@@ -160,7 +160,7 @@ INCLUDE_ASM("intersect/worldline", IntersectSubPatch__C10cWorldLinePC12tPatchRec
 // Component k of the four rows (SSX 3's helper).
 static inline t4Vector SubPatchColumn(const t4Matrix& rows, int k)
 {
-    return t4Vector(rows.Rows[0].Array.M[k], rows.Rows[1].Array.M[k], rows.Rows[2].Array.M[k], rows.Rows[3].Array.M[k]);
+    return t4Vector(rows.Rows[0].elements()[k], rows.Rows[1].elements()[k], rows.Rows[2].elements()[k], rows.Rows[3].elements()[k]);
 }
 
 // Refines (u, v) by four Newton steps on the patch towards the line. Each step solves [dP/du dP/dv -dp] * delta =

@@ -11,17 +11,14 @@
 #include "math/eamath.h"
 
 // The components of a t3Vector. Size 0xC.
+// A plain structure in this game, like t4vect and t2Vector, not SSX 3's union with an array: GCC 2.9 gives every access
+// through a union alias set 0, so each store of a component made it load pointers and integers again. Retail doesn't.
 struct t3vect {
-    union {
-        /* 0x0 */ struct {
-            float X;
-            float Y;
-            float Z;
-        } Vector;
-        /* 0x0 */ struct {
-            float M[3];
-        } Array;
-    };
+    struct {
+        float X;
+        float Y;
+        float Z;
+    } Vector;
 
     t3vect() {}
     t3vect(const t3vect& v)
@@ -126,22 +123,22 @@ typedef int tQuadWord __attribute__((mode(TI)));
 
 // The components of a t4Vector. Size 0x10, 16-byte aligned (the PS2 build copies it with lq/sq).
 struct __attribute__((aligned(16))) t4vect {
-    union {
-        /* 0x0 */ struct {
-            float X;
-            float Y;
-            float Z;
-            float W;
-        } Vector;
-        /* 0x0 */ struct {
-            float M[4];
-        } Array;
-        /* 0x0 */ tQuadWord Quad;
-    };
+    struct {
+        float X;
+        float Y;
+        float Z;
+        float W;
+    } Vector;
 
     // A store through this float reference can't alias a pointer, so GCC keeps the vector's address in a register
     // across it, as retail does in cPS2GraphicsMan::SetView(float, float, float, const t4Vector&).
-    float& operator[](int index) { return Array.M[index]; }
+    float& operator[](int index) { return (&Vector.X)[index]; }
+
+    // The 16 bytes as one quadword (descriptive name).
+    tQuadWord& quad() { return *reinterpret_cast<tQuadWord*>(this); }
+    const tQuadWord& quad() const { return *reinterpret_cast<const tQuadWord*>(this); }
+    float* elements() { return &Vector.X; }
+    const float* elements() const { return &Vector.X; }
 
     // The components, with the same effect (named x(), y(), z() and w() in the PSP build).
     float& x() { return Vector.X; }

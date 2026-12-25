@@ -2896,7 +2896,7 @@ void cPS2GraphicsMan::SetUpFlares()
 
     for (int i = 0; i < NumFlares[CurrentVifBuf][FlareView]; i++) {
         tFlareLight* light = &FlareLights[CurrentVifBuf][FlareView][i];
-        const float* place = light->Light->m_fvWorldPos.Array.M;
+        const float* place = &light->Light->m_fvWorldPos.Vector.X;
         t4Vector position(place[0], place[1], place[2], 1.0f);
         t4Vector onScreen = ProjectToScreen(position);
         int x = static_cast<int>(onScreen.x() -
@@ -2978,7 +2978,7 @@ void cPS2GraphicsMan::SetUpFlares()
         }
 
         // The first square, of the light's own size.
-        place = light->Light->m_fvWorldPos.Array.M;
+        place = &light->Light->m_fvWorldPos.Vector.X;
         t4Vector middle(place[0], place[1], place[2], 1.0f);
         t4Vector centre = ProjectToScreen(middle);
         t4Vector beside(middle.x() + right.x() * scale, middle.y() + right.y() * scale,
