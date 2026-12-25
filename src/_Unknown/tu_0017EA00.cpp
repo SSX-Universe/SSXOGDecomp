@@ -214,21 +214,62 @@ cFE3DCharFlipbookScreen::~cFE3DCharFlipbookScreen()
 
 INCLUDE_ASM("_Unknown/tu_0017EA00", copyObjectTexture);
 #ifdef SKIP_ASM
-// 0.0%: checked against the assembly; the same loads and the same store; retail copies the pairs through the stack
+// 82.16%: checked against the assembly; the same loads and the same store; retail copies the pairs through the stack
 // Gives one object the texture of another's model.
+// Two of a kind, passed about by value (descriptive names). Retail copies each pair through the stack.
+struct tObjectPair {
+    tObjectPair() {}
+    cFE3DObject* First;
+    cFE3DObject* Second;
+};
+struct tAddressPair {
+    tAddressPair() {}
+    char* First;
+    char* Second;
+};
+
+static inline char* modelOfObject(cFE3DObject* object)
+{
+    int index = object->Instance->UnknownCC;
+    return *reinterpret_cast<char**>(*reinterpret_cast<char**>(reinterpret_cast<char*>(&gCourseData) + 0x18)
+                                     + index * 8);
+}
+
+static inline tAddressPair modelsOf(tObjectPair objects)
+{
+    ASSERT(objects.First->Instance);
+    ASSERT(objects.Second->Instance->UnknownCC >= 0);
+    tAddressPair pair;
+    pair.First = modelOfObject(objects.First);
+    pair.Second = modelOfObject(objects.Second);
+    return pair;
+}
+
+static inline tAddressPair materialSlotsOf(tAddressPair models)
+{
+    tAddressPair pair;
+    pair.First = models.First + 0x24;
+    pair.Second = models.Second + 0x24;
+    return pair;
+}
+
+static inline tAddressPair materialsOf(tAddressPair slots)
+{
+    ASSERT(slots.First);
+    ASSERT(slots.Second);
+    tAddressPair pair;
+    pair.First = *reinterpret_cast<char**>(slots.First);
+    pair.Second = *reinterpret_cast<char**>(slots.Second);
+    return pair;
+}
+
 extern "C" void copyObjectTexture(cFE3DScreen* screen, int from, int to)
 {
-    cFE3DObject* objects[2];
-    objects[0] = screen->findObject(from);
-    objects[1] = screen->findObject(to);
-    char* materials[2];
-    for (int i = 0; i < 2; i++) {
-        int index = objects[i]->Instance->UnknownCC;
-        char* entry = *reinterpret_cast<char**>(*reinterpret_cast<char**>(reinterpret_cast<char*>(&gCourseData) + 0x18)
-                                                + index * 8);
-        materials[i] = *reinterpret_cast<char**>(entry + 0x24);
-    }
-    *reinterpret_cast<int*>(materials[1] + 0x24) = *reinterpret_cast<int*>(materials[0] + 0x24);
+    tObjectPair objects;
+    objects.First = screen->findObject(from);
+    objects.Second = screen->findObject(to);
+    tAddressPair materials = materialsOf(materialSlotsOf(modelsOf(objects)));
+    *reinterpret_cast<int*>(materials.Second + 0x24) = *reinterpret_cast<int*>(materials.First + 0x24);
 }
 #endif
 

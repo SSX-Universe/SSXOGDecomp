@@ -127,7 +127,7 @@ int func_0016C390(int number, int bits)
 
 INCLUDE_ASM("fe/fe3dscreen", __11cFE3DScreenP11tFE3DModule);
 #ifdef SKIP_ASM
-// 60.10%: checked against the assembly; the behaviour is the same; retail counts the two views up where ours counts
+// 67.13%: checked against the assembly; the behaviour is the same; retail counts the two views up where ours counts
 // down, reads the mark before writing it, and the registers
 cFE3DScreen::cFE3DScreen(tFE3DModule* module)
 {

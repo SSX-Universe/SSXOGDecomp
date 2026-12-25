@@ -636,12 +636,13 @@ int cFE3DTrackSelectScreen::inputChoice(int buttons)
 
 INCLUDE_ASM("_Unknown/tu_00177900", inputList__22cFE3DTrackSelectScreeni);
 #ifdef SKIP_ASM
-// 88.44%: checked against the assembly; the behaviour is the same; registers, and retail loads the count in a delay
+// 90.72%: checked against the assembly; the behaviour is the same; registers, and retail loads the count in a delay
 // slot
 int cFE3DTrackSelectScreen::inputList(int buttons)
 {
     int changed = 0;
     if (buttons & 0x60003) {
+        ASSERT(UnknownB6C);
         gpBXAudio->func_001FB018();
         if (buttons & 0x20001) {
             if (--UnknownB68 < 0) {
@@ -1495,7 +1496,7 @@ void cFE3DBoardObject::playRandomStateClip()
 
 INCLUDE_ASM("_Unknown/tu_00177900", loadRiderModel__16cFE3DBoardObject);
 #ifdef SKIP_ASM
-// 85.0%: checked against the assembly; the same calls and stores; registers
+// 86.04%: checked against the assembly; the same calls and stores; registers
 void cFE3DBoardObject::loadRiderModel()
 {
     Unknown334->UnknownB3C->func_00168030();
@@ -1523,6 +1524,7 @@ void cFE3DBoardObject::loadRiderModel()
         releaseRiderModel();
     }
     boarder->setEntry(0, reinterpret_cast<tRosterEntry*>(entry));
+    ASSERT(!Unknown2A0);
     Unknown2A0 = queueRiderLoad(&Unknown334->UnknownB3C->Unknown40, boarder, 1, Unknown294);
     Unknown29C = D_002C4910;
 }
@@ -1923,7 +1925,7 @@ cFE3DCharCustScreen::~cFE3DCharCustScreen()
 
 INCLUDE_ASM("_Unknown/tu_00177900", addScreenEntries__19cFE3DCharCustScreen);
 #ifdef SKIP_ASM
-// 86.2%: checked against the assembly; the same calls and stores; the order of some and the registers
+// 90.45%: checked against the assembly; the same calls and stores; the order of some and the registers
 void cFE3DCharCustScreen::addScreenEntries()
 {
     addScreenObjects(1, 0x1D);
@@ -1941,6 +1943,7 @@ void cFE3DCharCustScreen::addScreenEntries()
         addHiddenObject(0x13F, 8);
     }
     addRankingObjects();
+    ASSERT(!UnknownB90);
     cFE3DBoardObject* board = new ("3DCharObj", 0x10) cFE3DBoardObject(this, static_cast<char>(UnknownB3C->Unknown46C));
     board->Unknown2C8 = 1;
     UnknownB90 = board;
