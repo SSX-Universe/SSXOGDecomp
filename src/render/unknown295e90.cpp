@@ -150,8 +150,8 @@ INCLUDE_ASM("render/unknown295e90", func_001BE3C0__14cUnknown295E90P5SHAPEi);
 void cUnknown295E90::func_001BE3C0(SHAPE* shape, int textureId)
 {
     ASSERT(shape != 0);
-    ASSERT(D_002913B0.func_001C4EA8(textureId) == shape->width);
-    ASSERT(D_002913B0.func_001C4EC8(textureId) == shape->height);
+    ASSERT(D_002913B0.GetTextureWidth(textureId) == shape->width);
+    ASSERT(D_002913B0.GetTextureHeight(textureId) == shape->height);
     const SHAPE* clut = nextShape(shape);
     const char* palette = 0;
     if (clut) {
@@ -223,7 +223,7 @@ INCLUDE_ASM("render/unknown295e90", func_001BE688__14cUnknown295E90PviiiiPCcT1ii
 int cUnknown295E90::func_001BE688(void* pixels, int width, int height, int mipmaps, int bits, const char* name,
                                   void* palette, int one, int type)
 {
-    return D_002913B0.func_001C4E58(pixels, width, height, mipmaps, bits, name, palette, one, type);
+    return D_002913B0.AddTexture(pixels, width, height, mipmaps, bits, name, palette, one, type);
 }
 #endif
 
@@ -231,7 +231,7 @@ INCLUDE_ASM("render/unknown295e90", func_001BE6B8__14cUnknown295E90iii);
 #ifdef SKIP_ASM
 int cUnknown295E90::func_001BE6B8(int width, int height, int one)
 {
-    return D_002913B0.func_001C4E88(width, height, one);
+    return D_002913B0.AddLockedFrameTexture(width, height, one);
 }
 #endif
 
@@ -307,7 +307,7 @@ void cUnknown295E90::func_001BE6D8(tUVScrollModel* model, tWorldMaterial* materi
     for (int i = 0; i < model->NumMeshes; i++, meshes++, offset += 2, own++) {
         tUVScrollMesh* mesh = *meshes;
         const tWorldMaterial* material = &materials[mesh->Material];
-        D_002913B0.func_001C5048(material->Texture, 1);
+        D_002913B0.SetTexture(material->Texture, 1);
         int flags = *reinterpret_cast<const int*>(material);
         if (flags & 1) {
             if (flags & 0x20) {
@@ -400,7 +400,7 @@ void cUnknown295E90::func_001BED58(tUVScrollModel* model, tWorldMaterial* materi
     for (int i = 0; i < model->NumMeshes; i++, meshes++) {
         const tUVScrollMesh* mesh = *meshes;
         const tWorldMaterial* material = &materials[mesh->Material];
-        D_002913B0.func_001C5048(material->Texture, 1);
+        D_002913B0.SetTexture(material->Texture, 1);
         int flags = *reinterpret_cast<const int*>(material);
         if (flags & 1) {
             if (flags & 0x20) {
@@ -476,9 +476,9 @@ INCLUDE_ASM("render/unknown295e90", func_001BF290__14cUnknown295E90ii);
 void cUnknown295E90::func_001BF290(int textureId, int context)
 {
     if (textureId < 0) {
-        D_002913B0.func_001C5048(-1, context);
+        D_002913B0.SetTexture(-1, context);
     } else {
-        D_002913B0.func_001C5048(textureId, context);
+        D_002913B0.SetTexture(textureId, context);
     }
 }
 #endif
@@ -495,7 +495,7 @@ INCLUDE_ASM("render/unknown295e90", func_001BF2C0__14cUnknown295E90iPC9tBxVertex
 #ifdef SKIP_ASM
 void cUnknown295E90::func_001BF2C0(int numVertices, const tBxVertex* vertices, int unknown)
 {
-    D_002913B0.func_001C8688(numVertices, vertices, unknown);
+    D_002913B0.RenderLineStrip(numVertices, vertices, unknown);
 }
 #endif
 

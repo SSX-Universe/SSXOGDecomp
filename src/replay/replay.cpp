@@ -38,7 +38,7 @@ static inline char* replayPointerBase()
 }
 
 int func_00192D20(cBxReplayFrame* frame);
-extern "C" int func_00198AF0(cReplay* replay); // the bytes a save takes
+extern "C" int getReplaySaveSize(cReplay* replay); // the bytes a save takes
 
 // Descriptive name: the number of riders (the AI manager's word at 0x80; src/ai/aimanager.h is not yet right).
 static inline int riderCount(cGame* game)
@@ -82,19 +82,19 @@ int func_0015F828();
 #include "main/gametable.h"
 extern cGameData gGameData;
 void func_0015C970();
-extern "C" int func_00197110(const cReplayCache* cache);
-extern "C" int func_00197148(const cReplayCache* cache);
+extern "C" int countCmdBlocks(const cReplayCache* cache);
+extern "C" int getRecordingCmdBlock(const cReplayCache* cache);
 extern char D_002B5090[]; // the name the dead nodes are allocated under
 extern char D_002B5188[];
 extern char D_002B5198[];
 extern char D_002B5168[]; // the name the replay's blocks are allocated under
-extern "C" tReplayCmdBlock* func_00196C30(cReplayCache* cache, const tControlCmd& cmd);
-extern "C" tReplayCmdBlock* func_00196CE0(cReplayCache* cache);
-extern "C" void func_00196A80(cReplayCache* cache);
-extern "C" void func_00196D58(cReplayCache* cache, const tControlCmd& cmd);
-extern "C" void func_00196FE8(cReplayCache* cache, tReplayCmdBlock* block);
-extern "C" tReplayCmdBlock* func_00197190(tReplayCmdBlock* block, cReplayCache* cache, const tControlCmd* cmd);
-extern "C" tReplayCmdBlock* func_001971D8(tReplayCmdBlock* block, cReplayCache* cache);
+extern "C" tReplayCmdBlock* newContinuationCmdBlock(cReplayCache* cache, const tControlCmd& cmd);
+extern "C" tReplayCmdBlock* newEmptyCmdBlock(cReplayCache* cache);
+extern "C" void clearReplayCache(cReplayCache* cache);
+extern "C" void appendControlCmd(cReplayCache* cache, const tControlCmd& cmd);
+extern "C" void appendCmdBlock(cReplayCache* cache, tReplayCmdBlock* block);
+extern "C" tReplayCmdBlock* initContinuationCmdBlock(tReplayCmdBlock* block, cReplayCache* cache, const tControlCmd* cmd);
+extern "C" tReplayCmdBlock* initEmptyCmdBlock(tReplayCmdBlock* block, cReplayCache* cache);
 // The camera's saved offsets and rider.
 void getReplayCamera(float* a, float* b, float* c, float* d, int* rider);
 void setReplayCamera(float a, float b, float c, float d, int rider, int arg);
@@ -198,7 +198,7 @@ void cReplay::purge()
             record->freeHighlights();
         }
         for (int j = 0; j < NumHighlights[i]; j++) {
-            Highlights[i][j]->func_001987D0();
+            Highlights[i][j]->purge();
         }
         NumHighlights[i] = 0;
     }
@@ -209,11 +209,11 @@ void cReplay::purge()
 }
 #endif
 
-INCLUDE_ASM("replay/replay", func_00193C38__7cReplayiii);
+INCLUDE_ASM("replay/replay", saveFrame__7cReplayiii);
 #ifdef SKIP_ASM
 // 95.0%: checked against the assembly; register use
 // Saves a new frame, after the last or (when asked) in tick order; 0 once the replay has failed.
-cReplayFrame* cReplay::func_00193C38(int insert, int ticks, int arg)
+cReplayFrame* cReplay::saveFrame(int insert, int ticks, int arg)
 {
     if (!ReplayError || arg) {
         cReplayFrame* frame = allocReplayFrame();
@@ -377,7 +377,7 @@ INCLUDE_ASM("replay/replay", restoreObject__7cReplayP14cBxReplayFramei);
 // Makes the node the frame's next object record describes; the node's constructor reads the record.
 void cReplay::restoreObject(cBxReplayFrame* data, int bucket)
 {
-    switch (data->func_00197A98()) {
+    switch (data->peekObjNodeType()) {
     case 0x2:
         new (D_002B4B98, 0x40000000) cDebounceNode(bucket, data);
         break;
@@ -491,7 +491,7 @@ void cReplay::restoreDeadBucket(cBxReplayFrame* data)
     for (int i = 0; i < numobj.Count; i++) {
         tInstanceId id;
         data->read(reinterpret_cast<char*>(&id), sizeof(id));
-        new (D_002B5090, 0x40000000) cDeadNode(func_002237F8(&gCourseData, id), 0);
+        new (D_002B5090, 0x40000000) cDeadNode(findCourseInstance(&gCourseData, id), 0);
     }
 }
 #endif
@@ -516,11 +516,11 @@ void cReplay::stepFrame(int restart)
             }
         }
         restoreFrame(PlaybackFrame);
-        D_002852F8.getGame()->OverlayMan->func_001A32C8(7, -1);
-        D_002852F8.getGame()->OverlayMan->func_001A32C8(4, -1);
-        D_002852F8.getGame()->AI->func_00101488();
+        D_002852F8.getGame()->OverlayMan->hideOverlay(7, -1);
+        D_002852F8.getGame()->OverlayMan->hideOverlay(4, -1);
+        D_002852F8.getGame()->AI->resetAllEffects();
         if (AutoReplay && Playlist) {
-            int player = AutoPlaylist.func_0019A3C0()->Unknown10;
+            int player = AutoPlaylist.getCurrent()->Unknown10;
             ASSERT(static_cast<unsigned int>(player) < 4);
             cBoarder* rider = replayViewRider(D_002852F8.getGame(), player);
             float camera[4];
@@ -597,27 +597,27 @@ void cReplay::applyCamera()
 }
 #endif
 
-INCLUDE_ASM("replay/replay", func_001951A8__7cReplayUi);
+INCLUDE_ASM("replay/replay", addCameraCut__7cReplayUi);
 #ifdef SKIP_ASM
-int cReplay::func_001951A8(unsigned int tick)
+int cReplay::addCameraCut(unsigned int tick)
 {
     ASSERT(static_cast<unsigned int>(Player) < 4);
     return CameraTracks[Player].addCut(tick);
 }
 #endif
 
-INCLUDE_ASM("replay/replay", func_001951E0__7cReplayUi);
+INCLUDE_ASM("replay/replay", updateCameraCut__7cReplayUi);
 #ifdef SKIP_ASM
-void cReplay::func_001951E0(unsigned int tick)
+void cReplay::updateCameraCut(unsigned int tick)
 {
     ASSERT(static_cast<unsigned int>(Player) < 4);
     CameraTracks[Player].updateCut(tick);
 }
 #endif
 
-INCLUDE_ASM("replay/replay", func_00195200__7cReplay);
+INCLUDE_ASM("replay/replay", hasCameraRoom__7cReplay);
 #ifdef SKIP_ASM
-int cReplay::func_00195200()
+int cReplay::hasCameraRoom()
 {
     ASSERT(static_cast<unsigned int>(Player) < 4);
     return CameraTracks[Player].hasRoom();
@@ -777,9 +777,9 @@ int cReplay::countFrames()
 }
 #endif
 
-INCLUDE_ASM("replay/replay", func_001955E0__7cReplay);
+INCLUDE_ASM("replay/replay", getLastFrameIndex__7cReplay);
 #ifdef SKIP_ASM
-int cReplay::func_001955E0()
+int cReplay::getLastFrameIndex()
 {
     if (!LastFrame) {
         return 0;
@@ -859,11 +859,11 @@ void cReplay::startRace()
 }
 #endif
 
-INCLUDE_ASM("replay/replay", func_001957C8__7cReplay);
+INCLUDE_ASM("replay/replay", update__7cReplay);
 #ifdef SKIP_ASM
 // 98.75%: checked against the assembly; the behaviour is the same; register use differs
 // The replay's step, once a frame.
-void cReplay::func_001957C8()
+void cReplay::update()
 {
     if (D_002852F8.getGame()->isPausedOrInMenu()) {
         return;
@@ -894,12 +894,12 @@ void cReplay::func_001957C8()
             if (Loaded) {
                 break;
             }
-            func_00193C38(0, RecordTick, 1);
+            saveFrame(0, RecordTick, 1);
             State = 13;
         } else {
             if (RecordTick % SaveFrameTicks == 0) {
-                func_00193C38(0, RecordTick, 0);
-            } else if (RecordTick % 10 == 0 && !func_00195D60()) {
+                saveFrame(0, RecordTick, 0);
+            } else if (RecordTick % 10 == 0 && !startSnapShots()) {
                 D_002852F8.getGame()->OverlapMan->sortEdges();
                 D_002852F8.getGame()->OverlapMan->sortPairs();
             }
@@ -910,12 +910,12 @@ void cReplay::func_001957C8()
         }
         break;
     case 3:
-        func_00196768();
+        endHighlight();
         processInput();
         break;
     case 2:
         if (PlaybackTick % SaveFrameTicks != 0 && PlaybackTick % 10 == 0) {
-            State = func_001965B8() ? 1 : 3;
+            State = beginHighlight() ? 1 : 3;
         }
         processInput();
         break;
@@ -933,7 +933,7 @@ void cReplay::func_001957C8()
         if (*record) {
             for (int j = 0; j < 3; j++) {
                 if ((*record)->Highlights[j]) {
-                    AutoPlaylist.func_0019A558((*record)->Highlights[j]);
+                    AutoPlaylist.add((*record)->Highlights[j]);
                     count++;
                 }
             }
@@ -944,7 +944,7 @@ void cReplay::func_001957C8()
                 if (*other) {
                     for (int j = 0; j < 3; j++) {
                         if ((*other)->Highlights[j]) {
-                            AutoPlaylist.func_0019A558((*other)->Highlights[j]);
+                            AutoPlaylist.add((*other)->Highlights[j]);
                             count++;
                         }
                     }
@@ -954,9 +954,9 @@ void cReplay::func_001957C8()
         initCameras();
         func_0015F700(1);
         if (count > 0) {
-            func_00195F68(0, &AutoPlaylist);
+            startReplay(0, &AutoPlaylist);
         } else {
-            func_00195F68(0, 0);
+            startReplay(0, 0);
         }
         AutoReplay = 1;
         State = 1;
@@ -1073,18 +1073,18 @@ void cReplay::processInput()
 }
 #endif
 
-INCLUDE_ASM("replay/replay", func_00195D60__7cReplay);
+INCLUDE_ASM("replay/replay", startSnapShots__7cReplay);
 #ifdef SKIP_ASM
 // Starts marking the highlight a player's record asks for; whether one did.
-int cReplay::func_00195D60()
+int cReplay::startSnapShots()
 {
     ASSERT(State);
     ASSERT(RecordTick % SaveFrameTicks);
     ASSERT(RecordTick % 10);
     for (int i = 0; i < 4; i++) {
-        if (HighlightRecorders[i] && HighlightRecorders[i]->func_00198208()) {
-            cReplayFrame* frame = func_00193C38(1, RecordTick, 0);
-            HighlightRecorders[i]->func_001983E8(frame);
+        if (HighlightRecorders[i] && HighlightRecorders[i]->update()) {
+            cReplayFrame* frame = saveFrame(1, RecordTick, 0);
+            HighlightRecorders[i]->holdSlot(frame);
             return 1;
         }
     }
@@ -1139,14 +1139,14 @@ void cReplay::setPlaylist(cHighlightPlaylist* arg)
 }
 #endif
 
-INCLUDE_ASM("replay/replay", func_00195F68__7cReplayiP18cHighlightPlaylist);
+INCLUDE_ASM("replay/replay", startReplay__7cReplayiP18cHighlightPlaylist);
 #ifdef SKIP_ASM
 // Starts an instant replay, of the whole run or of the slots listed.
-void cReplay::func_00195F68(int unused, cHighlightPlaylist* list)
+void cReplay::startReplay(int unused, cHighlightPlaylist* list)
 {
     cancelSnapShots();
     if (!Loaded && !SaveFrame) {
-        SaveFrame = func_00193C38(1, RecordTick, 1);
+        SaveFrame = saveFrame(1, RecordTick, 1);
     }
     Playlist = list;
     Cmd = 0;
@@ -1157,10 +1157,10 @@ void cReplay::func_00195F68(int unused, cHighlightPlaylist* list)
 }
 #endif
 
-INCLUDE_ASM("replay/replay", func_00195FF0__7cReplay);
+INCLUDE_ASM("replay/replay", stopReplay__7cReplay);
 #ifdef SKIP_ASM
 // 88.3%: checked against the assembly
-void cReplay::func_00195FF0()
+void cReplay::stopReplay()
 {
     if (AutoReplay) {
         Player = 0;
@@ -1221,11 +1221,11 @@ void cReplay::removeCache(cReplayCache* cache)
 }
 #endif
 
-INCLUDE_ASM("replay/replay", func_00196198__7cReplayP15cReplaySaveInfo);
+INCLUDE_ASM("replay/replay", fillSaveInfo__7cReplayP15cReplaySaveInfo);
 #ifdef SKIP_ASM
-void cReplay::func_00196198(cReplaySaveInfo* info)
+void cReplay::fillSaveInfo(cReplaySaveInfo* info)
 {
-    info->func_0019A6A8();
+    info->clear();
     info->FrameCount = getNumFrames();
     info->Length = EndRecordTick;
     int i = 0;
@@ -1244,11 +1244,11 @@ void cReplay::func_00196198(cReplaySaveInfo* info)
 }
 #endif
 
-INCLUDE_ASM("replay/replay", func_001962B0__7cReplayUii);
+INCLUDE_ASM("replay/replay", allocHighlight__7cReplayUii);
 #ifdef SKIP_ASM
 // 91.3%: checked against the assembly; register use
 // Takes a free slot for the player and puts it in tick order; 0 when the player holds sixteen already.
-cHighlight* cReplay::func_001962B0(unsigned int tick, int player)
+cHighlight* cReplay::allocHighlight(unsigned int tick, int player)
 {
     ASSERT(static_cast<unsigned int>(player) < 4);
     if (NumHighlights[player] >= 16) {
@@ -1283,10 +1283,10 @@ cHighlight* cReplay::func_001962B0(unsigned int tick, int player)
 }
 #endif
 
-INCLUDE_ASM("replay/replay", func_001963E0__7cReplayiP10cHighlight);
+INCLUDE_ASM("replay/replay", freeHighlight__7cReplayiP10cHighlight);
 #ifdef SKIP_ASM
 // Gives a player's slot back to the free ones.
-void cReplay::func_001963E0(int player, cHighlight* slot)
+void cReplay::freeHighlight(int player, cHighlight* slot)
 {
     for (int i = 0; i < NumHighlights[player]; i++) {
         if (slot == Highlights[player][i]) {
@@ -1302,9 +1302,9 @@ void cReplay::func_001963E0(int player, cHighlight* slot)
 }
 #endif
 
-INCLUDE_ASM("replay/replay", func_001964A8__7cReplayiUi);
+INCLUDE_ASM("replay/replay", findHighlight__7cReplayiUi);
 #ifdef SKIP_ASM
-cHighlight* cReplay::func_001964A8(int player, unsigned int ticks)
+cHighlight* cReplay::findHighlight(int player, unsigned int ticks)
 {
     for (int i = 0; i < NumHighlights[player]; i++) {
         cHighlight* slot = Highlights[player][i];
@@ -1340,11 +1340,11 @@ int cReplay::canAddHighlight()
 }
 #endif
 
-INCLUDE_ASM("replay/replay", func_001965B8__7cReplay);
+INCLUDE_ASM("replay/replay", beginHighlight__7cReplay);
 #ifdef SKIP_ASM
 // 67.6%: checked against the assembly; register use and the loop's counters
 // Starts keeping a slot for the player being watched, from the current tick; whether it did.
-int cReplay::func_001965B8()
+int cReplay::beginHighlight()
 {
     if (RecordingHighlight) {
         return 0;
@@ -1368,11 +1368,11 @@ int cReplay::func_001965B8()
         RecordingHighlight->Unknown04 = PlaybackTick - RecordingHighlight->Frame->FrameStartTick;
         return 1;
     }
-    cHighlight* slot = func_001962B0(PlaybackTick, Player);
+    cHighlight* slot = allocHighlight(PlaybackTick, Player);
     if (slot) {
         RecordingHighlight = slot;
         RecordingStartTick = PlaybackTick;
-        cReplayFrame* frame = func_00193C38(1, PlaybackTick, 0);
+        cReplayFrame* frame = saveFrame(1, PlaybackTick, 0);
         slot->Unknown04 = 0;
         slot->Frame = frame;
         slot->Unknown08 = 0.0f;
@@ -1390,17 +1390,17 @@ void cReplay::cancelSnapShots()
     for (int i = 0; i < 4; i++) {
         cHighlightRecorder*& player = HighlightRecorders[i];
         if (player) {
-            player->func_001982B8();
+            player->cancel();
         }
     }
 }
 #endif
 
-INCLUDE_ASM("replay/replay", func_00196768__7cReplay);
+INCLUDE_ASM("replay/replay", endHighlight__7cReplay);
 #ifdef SKIP_ASM
 // 95.1%: checked against the assembly; register use
 // Ends the slot being recorded, taking in the later slots it now covers.
-void cReplay::func_00196768()
+void cReplay::endHighlight()
 {
     if (RecordingHighlight) {
         int player = RecordingHighlight->Unknown10;
@@ -1419,8 +1419,8 @@ void cReplay::func_00196768()
                         RecordingHighlight->Unknown04 += over;
                     }
                     HighlightRecorders[player]->forgetHighlight(Highlights[player][i]);
-                    Highlights[player][i]->func_001987D0();
-                    func_001963E0(player, Highlights[player][i]);
+                    Highlights[player][i]->purge();
+                    freeHighlight(player, Highlights[player][i]);
                     i--;
                 }
             }
@@ -1430,11 +1430,11 @@ void cReplay::func_00196768()
 }
 #endif
 
-INCLUDE_ASM("replay/replay", func_001968C0__7cReplay);
+INCLUDE_ASM("replay/replay", removeHighlight__7cReplay);
 #ifdef SKIP_ASM
 // 90.3%: checked against the assembly; register use
 // Gives up the slot that covers the current tick; whether there was one.
-int cReplay::func_001968C0()
+int cReplay::removeHighlight()
 {
     ASSERT(static_cast<unsigned int>(Player) < 4);
     for (int i = 0; i < NumHighlights[Player]; i++) {
@@ -1442,8 +1442,8 @@ int cReplay::func_001968C0()
         int ticks = PlaybackTick - slot->Frame->FrameStartTick;
         if (slot->Unknown04 >= ticks) {
             HighlightRecorders[Player]->forgetHighlight(slot);
-            Highlights[Player][i]->func_001987D0();
-            func_001963E0(Player, Highlights[Player][i]);
+            Highlights[Player][i]->purge();
+            freeHighlight(Player, Highlights[Player][i]);
             return 1;
         }
     }
@@ -1463,7 +1463,7 @@ INCLUDE_ASM("replay/replay", _$_12cReplayCache);
 #ifdef SKIP_ASM
 cReplayCache::~cReplayCache()
 {
-    func_00196A80(this);
+    clearReplayCache(this);
 }
 #endif
 
@@ -1481,18 +1481,18 @@ void cReplayCache::reset()
 }
 #endif
 
-INCLUDE_ASM("replay/replay", func_00196A58);
+INCLUDE_ASM("replay/replay", resetReplayCache);
 #ifdef SKIP_ASM
-extern "C" void func_00196A58(cReplayCache* cache)
+extern "C" void resetReplayCache(cReplayCache* cache)
 {
-    func_00196A80(cache);
+    clearReplayCache(cache);
     cache->reset();
 }
 #endif
 
-INCLUDE_ASM("replay/replay", func_00196A80);
+INCLUDE_ASM("replay/replay", clearReplayCache);
 #ifdef SKIP_ASM
-extern "C" void func_00196A80(cReplayCache* cache)
+extern "C" void clearReplayCache(cReplayCache* cache)
 {
     tReplayCmdBlock* block;
     while ((block = cache->First) != 0) {
@@ -1567,7 +1567,7 @@ bool cReplayCache::updateControlCmd(tControlCmd& cmd)
 }
 #endif
 
-INCLUDE_ASM("replay/replay", func_00196C30);
+INCLUDE_ASM("replay/replay", newContinuationCmdBlock);
 #ifdef SKIP_ASM
 // Descriptive name: marks the replay as failed for want of room.
 static inline void replayFull(cReplay* replay)
@@ -1577,9 +1577,9 @@ static inline void replayFull(cReplay* replay)
 }
 
 // A new block that carries the command on, or 0 (and the replay marked as failed) with the pool used up.
-extern "C" tReplayCmdBlock* func_00196C30(cReplayCache* cache, const tControlCmd& cmd)
+extern "C" tReplayCmdBlock* newContinuationCmdBlock(cReplayCache* cache, const tControlCmd& cmd)
 {
-    tReplayCmdBlock* block = func_00197190(
+    tReplayCmdBlock* block = initContinuationCmdBlock(
         static_cast<tReplayCmdBlock*>(operator new(sizeof(tReplayCmdBlock), D_002B5168, 0x28000000)), cache, &cmd);
     if (!block) {
         replayFull(D_002852F8.getGame()->Replay);
@@ -1588,19 +1588,19 @@ extern "C" tReplayCmdBlock* func_00196C30(cReplayCache* cache, const tControlCmd
 }
 #endif
 
-INCLUDE_ASM("replay/replay", func_00196CE0);
+INCLUDE_ASM("replay/replay", newEmptyCmdBlock);
 #ifdef SKIP_ASM
 // An empty block at the end of the cache.
-extern "C" tReplayCmdBlock* func_00196CE0(cReplayCache* cache)
+extern "C" tReplayCmdBlock* newEmptyCmdBlock(cReplayCache* cache)
 {
-    return func_001971D8(
+    return initEmptyCmdBlock(
         static_cast<tReplayCmdBlock*>(operator new(sizeof(tReplayCmdBlock), D_002B5168, 0x8000000)), cache);
 }
 #endif
 
-INCLUDE_ASM("replay/replay", func_00196D58);
+INCLUDE_ASM("replay/replay", appendControlCmd);
 #ifdef SKIP_ASM
-extern "C" void func_00196D58(cReplayCache* cache, const tControlCmd& cmd)
+extern "C" void appendControlCmd(cReplayCache* cache, const tControlCmd& cmd)
 {
     int index = cache->RecordCursor % 200;
     if ((cache->RecordCursor - 1) % 200 == 199) {
@@ -1608,7 +1608,7 @@ extern "C" void func_00196D58(cReplayCache* cache, const tControlCmd& cmd)
             replayFull(D_002852F8.getGame()->Replay);
             return;
         }
-        tReplayCmdBlock* block = func_00196C30(cache, cmd);
+        tReplayCmdBlock* block = newContinuationCmdBlock(cache, cmd);
         if (!block) {
             return;
         }
@@ -1642,12 +1642,12 @@ bool cReplayCache::addControlCmd(const tControlCmd& cmd)
         if (!differ(cmd, Current->Commands[index]) && Current->Counts[index] < 0xFF) {
             Current->Counts[index]++;
         } else {
-            func_00196D58(this, cmd);
+            appendControlCmd(this, cmd);
         }
         return true;
     }
     ASSERT(First == 0);
-    tReplayCmdBlock* block = func_00196C30(this, cmd);
+    tReplayCmdBlock* block = newContinuationCmdBlock(this, cmd);
     if (block) {
         Current = block;
         RecordCursor = 1;
@@ -1680,9 +1680,9 @@ bool cReplayCache::getControlCmd(tControlCmd& cmd)
 }
 #endif
 
-INCLUDE_ASM("replay/replay", func_00196FE8);
+INCLUDE_ASM("replay/replay", appendCmdBlock);
 #ifdef SKIP_ASM
-extern "C" void func_00196FE8(cReplayCache* self, tReplayCmdBlock* block)
+extern "C" void appendCmdBlock(cReplayCache* self, tReplayCmdBlock* block)
 {
     if (self->Last) {
         self->Last->Next = block;
@@ -1694,10 +1694,10 @@ extern "C" void func_00196FE8(cReplayCache* self, tReplayCmdBlock* block)
 }
 #endif
 
-INCLUDE_ASM("replay/replay", func_00197008);
+INCLUDE_ASM("replay/replay", getReplayCacheSaveSize);
 #ifdef SKIP_ASM
 // The bytes the cache takes when saved: a header and a thousand for each block.
-extern "C" int func_00197008(const cReplayCache* cache)
+extern "C" int getReplayCacheSaveSize(const cReplayCache* cache)
 {
     int size = 0x10;
     for (tReplayCmdBlock* block = cache->First; block; block = block->Next) {
@@ -1707,10 +1707,10 @@ extern "C" int func_00197008(const cReplayCache* cache)
 }
 #endif
 
-INCLUDE_ASM("replay/replay", func_00197040);
+INCLUDE_ASM("replay/replay", loadReplayCache);
 #ifdef SKIP_ASM
 // 97.31%: the loop's counter and block pointer are in each other's registers
-extern "C" bool func_00197040(cReplayCache* cache, char** data)
+extern "C" bool loadReplayCache(cReplayCache* cache, char** data)
 {
     int header[4];
     MEM_copy(header, *data, sizeof(header));
@@ -1719,7 +1719,7 @@ extern "C" bool func_00197040(cReplayCache* cache, char** data)
     cache->RecordCursor = header[1];
     int i;
     for (i = 0; i < header[2]; i++) {
-        tReplayCmdBlock* block = func_00196CE0(cache);
+        tReplayCmdBlock* block = newEmptyCmdBlock(cache);
         MEM_copy(block->Commands, *data, 0x3E8);
         *data += 0x3E8;
         if (i == header[3]) {
@@ -1731,9 +1731,9 @@ extern "C" bool func_00197040(cReplayCache* cache, char** data)
 }
 #endif
 
-INCLUDE_ASM("replay/replay", func_00197110);
+INCLUDE_ASM("replay/replay", countCmdBlocks);
 #ifdef SKIP_ASM
-extern "C" int func_00197110(const cReplayCache* cache)
+extern "C" int countCmdBlocks(const cReplayCache* cache)
 {
     int count = 0;
     for (tReplayCmdBlock* block = cache->First; block; block = block->Next) {
@@ -1743,10 +1743,10 @@ extern "C" int func_00197110(const cReplayCache* cache)
 }
 #endif
 
-INCLUDE_ASM("replay/replay", func_00197148);
+INCLUDE_ASM("replay/replay", getRecordingCmdBlock);
 #ifdef SKIP_ASM
 // The number of the block being recorded into, or -1.
-extern "C" int func_00197148(const cReplayCache* cache)
+extern "C" int getRecordingCmdBlock(const cReplayCache* cache)
 {
     int result = -1;
     int index = 0;
@@ -1761,37 +1761,37 @@ extern "C" int func_00197148(const cReplayCache* cache)
 }
 #endif
 
-INCLUDE_ASM("replay/replay", func_00197190);
+INCLUDE_ASM("replay/replay", initContinuationCmdBlock);
 #ifdef SKIP_ASM
-extern "C" tReplayCmdBlock* func_00197190(tReplayCmdBlock* block, cReplayCache* cache, const tControlCmd* cmd)
+extern "C" tReplayCmdBlock* initContinuationCmdBlock(tReplayCmdBlock* block, cReplayCache* cache, const tControlCmd* cmd)
 {
     if (block) {
         block->Next = 0;
         block->Counts[0] = 1;
         block->Commands[0] = *cmd;
-        func_00196FE8(cache, block);
+        appendCmdBlock(cache, block);
     }
     return block;
 }
 #endif
 
-INCLUDE_ASM("replay/replay", func_001971D8);
+INCLUDE_ASM("replay/replay", initEmptyCmdBlock);
 #ifdef SKIP_ASM
-extern "C" tReplayCmdBlock* func_001971D8(tReplayCmdBlock* block, cReplayCache* cache)
+extern "C" tReplayCmdBlock* initEmptyCmdBlock(tReplayCmdBlock* block, cReplayCache* cache)
 {
     if (block) {
         block->Next = 0;
         block->Counts[0] = 0;
         *reinterpret_cast<int*>(&block->Commands[0]) = 0;
-        func_00196FE8(cache, block);
+        appendCmdBlock(cache, block);
     }
     return block;
 }
 #endif
 
-INCLUDE_ASM("replay/replay", func_00197218__14cBxReplayFrame);
+INCLUDE_ASM("replay/replay", clear__14cBxReplayFrame);
 #ifdef SKIP_ASM
-void cBxReplayFrame::func_00197218()
+void cBxReplayFrame::clear()
 {
     Block = 0;
     WriteBlock = 0;
@@ -1806,10 +1806,10 @@ void cBxReplayFrame::func_00197218()
 }
 #endif
 
-INCLUDE_ASM("replay/replay", func_00197248__14cBxReplayFrame);
+INCLUDE_ASM("replay/replay", allocBlock__14cBxReplayFrame);
 #ifdef SKIP_ASM
 // A new block. When the replay's pool is full, the oldest frame that can go is freed first.
-tReplayFrameBlock* cBxReplayFrame::func_00197248()
+tReplayFrameBlock* cBxReplayFrame::allocBlock()
 {
     tReplayFrameBlock* block = new ("ReplayBlock", 0x28000000) tReplayFrameBlock;
     if (block == 0) {
@@ -1821,9 +1821,9 @@ tReplayFrameBlock* cBxReplayFrame::func_00197248()
 }
 #endif
 
-INCLUDE_ASM("replay/replay", func_00197320__14cBxReplayFrame);
+INCLUDE_ASM("replay/replay", newBlock__14cBxReplayFrame);
 #ifdef SKIP_ASM
-tReplayFrameBlock* cBxReplayFrame::func_00197320()
+tReplayFrameBlock* cBxReplayFrame::newBlock()
 {
     tReplayFrameBlock* block = new ("ReplayBlock", 0x08000000) tReplayFrameBlock;
     block->Next = 0;
@@ -1831,21 +1831,21 @@ tReplayFrameBlock* cBxReplayFrame::func_00197320()
 }
 #endif
 
-INCLUDE_ASM("replay/replay", func_00197388__14cBxReplayFrame);
+INCLUDE_ASM("replay/replay", readRewind__14cBxReplayFrame);
 #ifdef SKIP_ASM
-void cBxReplayFrame::func_00197388()
+void cBxReplayFrame::readRewind()
 {
     ReadBlock = Block;
     ReadData = Block->Data;
 }
 #endif
 
-INCLUDE_ASM("replay/replay", func_001973A0__14cBxReplayFrame);
+INCLUDE_ASM("replay/replay", writeRewind__14cBxReplayFrame);
 #ifdef SKIP_ASM
-void cBxReplayFrame::func_001973A0()
+void cBxReplayFrame::writeRewind()
 {
     if (Block == 0) {
-        Block = func_00197248();
+        Block = allocBlock();
     }
     Size = 0;
     WriteBlock = Block;
@@ -1892,10 +1892,10 @@ void cBxReplayFrame::write(const char* data, int size)
 }
 #endif
 
-INCLUDE_ASM("replay/replay", func_00197578__14cBxReplayFrameP14cBxReplayFramei);
+INCLUDE_ASM("replay/replay", copyFrom__14cBxReplayFrameP14cBxReplayFramei);
 #ifdef SKIP_ASM
 // Copies size bytes from another frame's read cursor.
-void cBxReplayFrame::func_00197578(cBxReplayFrame* from, int size)
+void cBxReplayFrame::copyFrom(cBxReplayFrame* from, int size)
 {
     char buffer[0x400];
     while (size >= 0x400) {
@@ -1910,11 +1910,11 @@ void cBxReplayFrame::func_00197578(cBxReplayFrame* from, int size)
 }
 #endif
 
-INCLUDE_ASM("replay/replay", func_00197610__14cBxReplayFramePCci);
+INCLUDE_ASM("replay/replay", overwrite__14cBxReplayFramePCci);
 #ifdef SKIP_ASM
 // 67.7%: checked against the assembly; layout of the branches and registers
 // Writes over what the frame holds from the write cursor on; no blocks are added.
-void cBxReplayFrame::func_00197610(const char* data, int size)
+void cBxReplayFrame::overwrite(const char* data, int size)
 {
     int room = writeRoom();
     if (room == 0) {
@@ -1948,16 +1948,16 @@ void cBxReplayFrame::func_00197610(const char* data, int size)
 }
 #endif
 
-INCLUDE_ASM("replay/replay", func_00197738__14cBxReplayFramei);
+INCLUDE_ASM("replay/replay", writeSkip__14cBxReplayFramei);
 #ifdef SKIP_ASM
 // 93.3%: checked against the assembly; register use and the order of two loads
 // Moves the write cursor on by size bytes, adding blocks where there are none.
-void cBxReplayFrame::func_00197738(int size)
+void cBxReplayFrame::writeSkip(int size)
 {
     int room = writeRoom();
     if (room == 0) {
         if (WriteBlock->Next == 0) {
-            WriteBlock->Next = func_00197248();
+            WriteBlock->Next = allocBlock();
         }
         WriteBlock = WriteBlock->Next;
         WriteData = WriteBlock->Data;
@@ -1972,7 +1972,7 @@ void cBxReplayFrame::func_00197738(int size)
         Size += room;
         while (size >= 0x3FC) {
             if (WriteBlock->Next == 0) {
-                WriteBlock->Next = func_00197248();
+                WriteBlock->Next = allocBlock();
             }
             size -= 0x3FC;
             Size += 0x3FC;
@@ -1981,7 +1981,7 @@ void cBxReplayFrame::func_00197738(int size)
         }
         if (size > 0) {
             if (WriteBlock->Next == 0) {
-                WriteBlock->Next = func_00197248();
+                WriteBlock->Next = allocBlock();
             }
             Size += size;
             WriteBlock = WriteBlock->Next;
@@ -2026,10 +2026,10 @@ void cBxReplayFrame::read(char* data, int size)
 }
 #endif
 
-INCLUDE_ASM("replay/replay", func_001979A0__14cBxReplayFramePci);
+INCLUDE_ASM("replay/replay", peekReplayData__14cBxReplayFramePci);
 #ifdef SKIP_ASM
 // Reads without moving the read cursor.
-void cBxReplayFrame::func_001979A0(char* data, int size)
+void cBxReplayFrame::peekReplayData(char* data, int size)
 {
     tReplayFrameBlock* readBlock = ReadBlock;
     char* readData = ReadData;
@@ -2039,11 +2039,11 @@ void cBxReplayFrame::func_001979A0(char* data, int size)
 }
 #endif
 
-INCLUDE_ASM("replay/replay", func_001979E8__14cBxReplayFramei);
+INCLUDE_ASM("replay/replay", readSkip__14cBxReplayFramei);
 #ifdef SKIP_ASM
 // 87.9%: checked against the assembly; register use and layout
 // Moves the read cursor on by size bytes.
-void cBxReplayFrame::func_001979E8(int size)
+void cBxReplayFrame::readSkip(int size)
 {
     int room = readRoom();
     if (room == 0) {
@@ -2067,11 +2067,11 @@ void cBxReplayFrame::func_001979E8(int size)
 }
 #endif
 
-INCLUDE_ASM("replay/replay", func_00197A98__14cBxReplayFrame);
+INCLUDE_ASM("replay/replay", peekObjNodeType__14cBxReplayFrame);
 #ifdef SKIP_ASM
 // 89.6%: checked against the assembly; the cursor is addressed from another base register
 // The third word of the 12-byte record at the read cursor (a node's type), without moving the cursor.
-int cBxReplayFrame::func_00197A98()
+int cBxReplayFrame::peekObjNodeType()
 {
     int record[3];
     ASSERT(ReadBlock != 0 && ReadData != 0);
@@ -2085,10 +2085,10 @@ int cBxReplayFrame::func_00197A98()
 }
 #endif
 
-INCLUDE_ASM("replay/replay", func_00197B20__14cBxReplayFrame);
+INCLUDE_ASM("replay/replay", getCapacity__14cBxReplayFrame);
 #ifdef SKIP_ASM
 // The room in the frame's blocks.
-int cBxReplayFrame::func_00197B20()
+int cBxReplayFrame::getCapacity()
 {
     int size = 0;
     for (tReplayFrameBlock* block = Block; block != 0; block = block->Next) {
@@ -2098,17 +2098,17 @@ int cBxReplayFrame::func_00197B20()
 }
 #endif
 
-INCLUDE_ASM("replay/replay", func_00197B58__14cBxReplayFramePPcPCc);
+INCLUDE_ASM("replay/replay", loadBlock__14cBxReplayFramePPcPCc);
 #ifdef SKIP_ASM
 // 95.4%: checked against the assembly; register use
 // Reads a saved frame's blocks: header is what was saved before them, *data moves past them.
-bool cBxReplayFrame::func_00197B58(char** data, const char* header)
+bool cBxReplayFrame::loadBlock(char** data, const char* header)
 {
     tReplayBlocksSave save;
     MEM_copy(&save, header, 0x10);
     ASSERT(save.Marker == 0x11111111);
     for (int i = 0; i < save.Count; i++) {
-        tReplayFrameBlock* block = func_00197320();
+        tReplayFrameBlock* block = newBlock();
         if (WriteBlock != 0) {
             WriteBlock->Next = block;
             WriteBlock = block;
@@ -2121,38 +2121,38 @@ bool cBxReplayFrame::func_00197B58(char** data, const char* header)
     }
     Size = save.Size;
     WriteData = reinterpret_cast<char*>(WriteBlock) + (save.Offset + 4);
-    func_00197388();
+    readRewind();
     return true;
 }
 #endif
 
-INCLUDE_ASM("replay/replay", func_00197C30__FP14cBxReplayFrameT0);
+INCLUDE_ASM("replay/replay", readReplayInstance__FP14cBxReplayFrameT0);
 #ifdef SKIP_ASM
 // 84.9%: checked against the assembly; how the instance id is copied to the call
 // Reads the id of a world instance and gives the instance, or 0 for none.
-cAIUnknownRefItem* func_00197C30(cBxReplayFrame* unused, cBxReplayFrame* data)
+cAIUnknownRefItem* readReplayInstance(cBxReplayFrame* unused, cBxReplayFrame* data)
 {
     tInstanceId id;
     data->read(reinterpret_cast<char*>(&id), 4);
     tInstanceRecord* instance = 0;
     if (id.Index != 0xFFFF) {
-        instance = func_002237F8(&gCourseData, id);
+        instance = findCourseInstance(&gCourseData, id);
     }
     return reinterpret_cast<cAIUnknownRefItem*>(instance);
 }
 #endif
 
-INCLUDE_ASM("replay/replay", func_00197CA0__FP14cBxReplayFrameP10cBxObjNodeT0);
+INCLUDE_ASM("replay/replay", readReplayInstance__FP14cBxReplayFrameP10cBxObjNodeT0);
 #ifdef SKIP_ASM
 // 86.7%: checked against the assembly; how the instance id is copied to the call
 // The same for an instance saved with its node: the node drives the instance again if it did when saved.
-cAIUnknownRefItem* func_00197CA0(cBxReplayFrame* unused, cBxObjNode* node, cBxReplayFrame* data)
+cAIUnknownRefItem* readReplayInstance(cBxReplayFrame* unused, cBxObjNode* node, cBxReplayFrame* data)
 {
     tReplayRefRecord record;
     data->read(reinterpret_cast<char*>(&record), 0xC);
     tInstanceRecord* instance = 0;
     if (record.Id.Index != 0xFFFF) {
-        instance = func_002237F8(&gCourseData, record.Id);
+        instance = findCourseInstance(&gCourseData, record.Id);
         ASSERT(instance->m_pActiveNode == 0);
         if (record.Valid) {
             instance->m_pActiveNode = static_cast<cControllerNode*>(node);
@@ -2199,10 +2199,10 @@ void writeReplayInstance(cBxReplayFrame* unused, cAIUnknownRefItem* item, cBxRep
 }
 #endif
 
-INCLUDE_ASM("replay/replay", func_00197E00__FP14cBxReplayFrameP10cBxObjNodeP17cAIUnknownRefItemT0);
+INCLUDE_ASM("replay/replay", writeReplayInstance__FP14cBxReplayFrameP10cBxObjNodeP17cAIUnknownRefItemT0);
 #ifdef SKIP_ASM
 // The same with the instance's flags and whether the node drives it.
-void func_00197E00(cBxReplayFrame* unused, cBxObjNode* node, cAIUnknownRefItem* item, cBxReplayFrame* data)
+void writeReplayInstance(cBxReplayFrame* unused, cBxObjNode* node, cAIUnknownRefItem* item, cBxReplayFrame* data)
 {
     tInstanceRecord* instance = reinterpret_cast<tInstanceRecord*>(item);
     tReplayRefRecord record;
@@ -2237,26 +2237,26 @@ void writeReplayNodeData(cBxReplayFrame* unused, char* pointer, cBxReplayFrame* 
 }
 #endif
 
-INCLUDE_ASM("replay/replay", func_00197ED8__14cBxReplayFrame);
+INCLUDE_ASM("replay/replay", purgeBlock__14cBxReplayFrame);
 #ifdef SKIP_ASM
 // Frees the frame's blocks.
-void cBxReplayFrame::func_00197ED8()
+void cBxReplayFrame::purgeBlock()
 {
     while (Block != 0) {
         tReplayFrameBlock* block = Block;
         Block = block->Next;
         delete block;
     }
-    func_00197218();
+    clear();
 }
 #endif
 
-INCLUDE_ASM("replay/replay", func_00197F28__14cBxReplayFrameP14cBxReplayFrame);
+INCLUDE_ASM("replay/replay", takeFrom__14cBxReplayFrameP14cBxReplayFrame);
 #ifdef SKIP_ASM
 // Takes over another frame's blocks and cursors.
-void cBxReplayFrame::func_00197F28(cBxReplayFrame* from)
+void cBxReplayFrame::takeFrom(cBxReplayFrame* from)
 {
-    func_00197218();
+    clear();
     Block = from->Block;
     WriteData = from->WriteData;
     WriteBlock = from->WriteBlock;
@@ -2266,12 +2266,12 @@ void cBxReplayFrame::func_00197F28(cBxReplayFrame* from)
 }
 #endif
 
-INCLUDE_ASM("replay/replay", func_00197F88__12cReplayFrame);
+INCLUDE_ASM("replay/replay", purge__12cReplayFrame);
 #ifdef SKIP_ASM
-void cReplayFrame::func_00197F88()
+void cReplayFrame::purge()
 {
     func_0019A6E8();
-    func_00197FD8();
+    resetFrame();
 }
 #endif
 
@@ -2280,27 +2280,27 @@ INCLUDE_ASM("replay/replay", clearFrame__12cReplayFrame);
 // Frees the frame's blocks and clears its fields (SSX 3's cReplayFrame::clearFrame).
 void cReplayFrame::clearFrame()
 {
-    func_00197ED8();
-    func_00197FD8();
+    purgeBlock();
+    resetFrame();
 }
 #endif
 
-INCLUDE_ASM("replay/replay", func_00197FD8__12cReplayFrame);
+INCLUDE_ASM("replay/replay", resetFrame__12cReplayFrame);
 #ifdef SKIP_ASM
-void cReplayFrame::func_00197FD8()
+void cReplayFrame::resetFrame()
 {
     FrameStartTick = 0;
-    func_00197218();
+    clear();
     HoldCount = 0;
 }
 #endif
 
-INCLUDE_ASM("replay/replay", func_00198008__12cReplayFrame);
+INCLUDE_ASM("replay/replay", getSaveSize__12cReplayFrame);
 #ifdef SKIP_ASM
 // The size the frame is saved in.
-int cReplayFrame::func_00198008()
+int cReplayFrame::getSaveSize()
 {
-    return func_00197B20() + 0x1C;
+    return getCapacity() + 0x1C;
 }
 #endif
 
@@ -2314,7 +2314,7 @@ bool cReplayFrame::loadFrame(char** d)
     *d = src + 0x1C;
     MEM_copy(&save, src, 0x1C);
     ASSERT(save.Marker == 0x11111113);
-    func_00197B58(d, src + 0xC);
+    loadBlock(d, src + 0xC);
     FrameStartTick = save.Tick;
     HoldCount = save.HoldCount;
     return true;
@@ -2356,87 +2356,87 @@ INCLUDE_ASM("replay/replay", freeHighlights__18cHighlightRecorder);
 // Gives every slot back to the replay.
 void cHighlightRecorder::freeHighlights()
 {
-    func_001982E0();
+    dropCurrent();
     for (int i = 0; i < 3; i++) {
         if (Highlights[i]) {
-            Highlights[i]->func_001987D0();
+            Highlights[i]->purge();
             ASSERT(Player >= 0 && Player < 4);
-            D_002852F8.getGame()->Replay->func_001963E0(Player, Highlights[i]);
+            D_002852F8.getGame()->Replay->freeHighlight(Player, Highlights[i]);
             Highlights[i] = 0;
         }
     }
 }
 #endif
 
-INCLUDE_ASM("replay/replay", func_001981F8__18cHighlightRecorder);
+INCLUDE_ASM("replay/replay", reset__18cHighlightRecorder);
 #ifdef SKIP_ASM
-void cHighlightRecorder::func_001981F8()
+void cHighlightRecorder::reset()
 {
     Current = 0;
     freeHighlights();
 }
 #endif
 
-INCLUDE_ASM("replay/replay", func_00198208__18cHighlightRecorder);
+INCLUDE_ASM("replay/replay", update__18cHighlightRecorder);
 #ifdef SKIP_ASM
 // Moves the marking of a snapshot on a step; 1 when one was started.
-int cHighlightRecorder::func_00198208()
+int cHighlightRecorder::update()
 {
     if (Current == 1) {
         if (D_002852F8.getGame()->Replay->ReplayError) {
-            func_001982B8();
+            cancel();
         } else {
-            func_001982E0();
+            dropCurrent();
             Current = 2;
             return 1;
         }
     } else if (Current == 3) {
         if (D_002852F8.getGame()->Replay->ReplayError) {
-            func_001982B8();
+            cancel();
         } else {
             Current = 0;
             if (HeldFrame) {
-                HeldFrame->func_00198810();
+                HeldFrame->setDuration();
             }
-            func_00198460();
+            keepHighlight();
         }
     }
     return 0;
 }
 #endif
 
-INCLUDE_ASM("replay/replay", func_001982B8__18cHighlightRecorder);
+INCLUDE_ASM("replay/replay", cancel__18cHighlightRecorder);
 #ifdef SKIP_ASM
-void cHighlightRecorder::func_001982B8()
+void cHighlightRecorder::cancel()
 {
-    func_001982E0();
+    dropCurrent();
     Current = 0;
 }
 #endif
 
-INCLUDE_ASM("replay/replay", func_001982E0__18cHighlightRecorder);
+INCLUDE_ASM("replay/replay", dropCurrent__18cHighlightRecorder);
 #ifdef SKIP_ASM
 // Gives the slot being marked back to the replay.
-void cHighlightRecorder::func_001982E0()
+void cHighlightRecorder::dropCurrent()
 {
     if (HeldFrame) {
-        HeldFrame->func_001987D0();
+        HeldFrame->purge();
         ASSERT(Player >= 0 && Player < 4);
-        D_002852F8.getGame()->Replay->func_001963E0(Player, HeldFrame);
+        D_002852F8.getGame()->Replay->freeHighlight(Player, HeldFrame);
         HeldFrame = 0;
     }
 }
 #endif
 
-INCLUDE_ASM("replay/replay", func_00198338__18cHighlightRecorder);
+INCLUDE_ASM("replay/replay", begin__18cHighlightRecorder);
 #ifdef SKIP_ASM
 // Starts marking a snapshot, if the replay is recording.
-void cHighlightRecorder::func_00198338()
+void cHighlightRecorder::begin()
 {
     if (!D_002852F8.getGame()->Replay->ReplayError && !D_002852F8.getGame()->Replay->isPlayback() &&
         !D_002852F8.getGame()->Replay->EndReplay) {
         if (Current != 0) {
-            func_001982B8();
+            cancel();
         } else {
             Current = 1;
         }
@@ -2444,14 +2444,14 @@ void cHighlightRecorder::func_00198338()
 }
 #endif
 
-INCLUDE_ASM("replay/replay", func_00198398__18cHighlightRecorder);
+INCLUDE_ASM("replay/replay", end__18cHighlightRecorder);
 #ifdef SKIP_ASM
 // Ends the marking of a snapshot.
-void cHighlightRecorder::func_00198398()
+void cHighlightRecorder::end()
 {
     if (!D_002852F8.getGame()->Replay->ReplayError && !D_002852F8.getGame()->Replay->isPlayback()) {
         if (Current != 2) {
-            func_001982B8();
+            cancel();
         } else {
             Current = 3;
         }
@@ -2459,27 +2459,27 @@ void cHighlightRecorder::func_00198398()
 }
 #endif
 
-INCLUDE_ASM("replay/replay", func_001983E8__18cHighlightRecorderP12cReplayFrame);
+INCLUDE_ASM("replay/replay", holdSlot__18cHighlightRecorderP12cReplayFrame);
 #ifdef SKIP_ASM
 // Takes a slot for the frame the snapshot starts at.
-void cHighlightRecorder::func_001983E8(cReplayFrame* frame)
+void cHighlightRecorder::holdSlot(cReplayFrame* frame)
 {
     ASSERT(Player >= 0 && Player < 4);
-    HeldFrame = D_002852F8.getGame()->Replay->func_001962B0(frame->FrameStartTick, Player);
+    HeldFrame = D_002852F8.getGame()->Replay->allocHighlight(frame->FrameStartTick, Player);
     if (HeldFrame == 0) {
         frame->clearFrame();
-        func_001982B8();
+        cancel();
     } else {
         HeldFrame->Frame = frame;
     }
 }
 #endif
 
-INCLUDE_ASM("replay/replay", func_00198460__18cHighlightRecorder);
+INCLUDE_ASM("replay/replay", keepHighlight__18cHighlightRecorder);
 #ifdef SKIP_ASM
 // 91.2%: checked against the assembly; register use in the loop
 // Keeps the marked slot if it is better than the worst of the three kept, then starts afresh.
-void cHighlightRecorder::func_00198460()
+void cHighlightRecorder::keepHighlight()
 {
     cHighlight* slot = HeldFrame;
     if (slot && slot->Frame) {
@@ -2498,15 +2498,15 @@ void cHighlightRecorder::func_00198460()
                 }
             }
             if (Highlights[worst]->Unknown08 < slot->Unknown08) {
-                Highlights[worst]->func_001987D0();
-                D_002852F8.getGame()->Replay->func_001963E0(player, Highlights[worst]);
+                Highlights[worst]->purge();
+                D_002852F8.getGame()->Replay->freeHighlight(player, Highlights[worst]);
                 Highlights[worst] = HeldFrame;
                 HeldFrame = 0;
                 return;
             }
         }
     }
-    func_001982B8();
+    cancel();
 }
 #endif
 
@@ -2522,15 +2522,15 @@ void cHighlightRecorder::forgetHighlight(cHighlight* slot)
 }
 #endif
 
-INCLUDE_ASM("replay/replay", func_001985C0__18cHighlightRecorder);
+INCLUDE_ASM("replay/replay", getSaveSize__18cHighlightRecorder);
 #ifdef SKIP_ASM
 // The size the record is saved in.
-int cHighlightRecorder::func_001985C0()
+int cHighlightRecorder::getSaveSize()
 {
     int size = 0x14;
     for (int i = 0; i < 3; i++) {
         if (Highlights[i]) {
-            size += Highlights[i]->func_00198840();
+            size += Highlights[i]->getSaveSize();
         }
     }
     return size;
@@ -2555,17 +2555,17 @@ void cHighlightRecorder::save(char** data)
     MEM_copy(dest, &save, sizeof(save));
     for (int j = 0; j < 3; j++) {
         if (Highlights[j]) {
-            Highlights[j]->func_00198848(data);
+            Highlights[j]->save(data);
         }
     }
 }
 #endif
 
-INCLUDE_ASM("replay/replay", func_001986F8__18cHighlightRecorderPPc);
+INCLUDE_ASM("replay/replay", load__18cHighlightRecorderPPc);
 #ifdef SKIP_ASM
 // 83%: the loads of the loop come in another order
 // Reads what save saved.
-bool cHighlightRecorder::func_001986F8(char** data)
+bool cHighlightRecorder::load(char** data)
 {
     char* src = *data;
     tUnknown193118Save save;
@@ -2574,18 +2574,18 @@ bool cHighlightRecorder::func_001986F8(char** data)
     ASSERT(save.Marker == 0x11111114);
     for (int i = 0; i < save.Count; i++) {
         ASSERT(static_cast<unsigned int>(Player) < 4);
-        Highlights[i] = D_002852F8.getGame()->Replay->func_001964A8(Player, save.Ticks[i]);
-        Highlights[i]->func_00198900(data);
+        Highlights[i] = D_002852F8.getGame()->Replay->findHighlight(Player, save.Ticks[i]);
+        Highlights[i]->load(data);
     }
     HeldFrame = 0;
     return true;
 }
 #endif
 
-INCLUDE_ASM("replay/replay", func_001987D0__10cHighlight);
+INCLUDE_ASM("replay/replay", purge__10cHighlight);
 #ifdef SKIP_ASM
 // Gives the slot's frame back to the replay.
-void cHighlight::func_001987D0()
+void cHighlight::purge()
 {
     if (Frame) {
         D_002852F8.getGame()->Replay->freeReplayFrame(Frame);
@@ -2594,28 +2594,28 @@ void cHighlight::func_001987D0()
 }
 #endif
 
-INCLUDE_ASM("replay/replay", func_00198810__10cHighlight);
+INCLUDE_ASM("replay/replay", setDuration__10cHighlight);
 #ifdef SKIP_ASM
 // Sets how long the snapshot runs: from its frame to now, and a second more.
-void cHighlight::func_00198810()
+void cHighlight::setDuration()
 {
     ASSERT(Frame != 0);
     Unknown04 = D_002852F8.getGame()->Replay->RecordTick - Frame->FrameStartTick + 0x3C;
 }
 #endif
 
-INCLUDE_ASM("replay/replay", func_00198840__10cHighlight);
+INCLUDE_ASM("replay/replay", getSaveSize__10cHighlight);
 #ifdef SKIP_ASM
 // The size a slot is saved in.
-int cHighlight::func_00198840()
+int cHighlight::getSaveSize()
 {
     return 0x18;
 }
 #endif
 
-INCLUDE_ASM("replay/replay", func_00198848__10cHighlightPPc);
+INCLUDE_ASM("replay/replay", save__10cHighlightPPc);
 #ifdef SKIP_ASM
-void cHighlight::func_00198848(char** data)
+void cHighlight::save(char** data)
 {
     char* dest = *data;
     tUnknown193A78Save save;
@@ -2638,10 +2638,10 @@ void cHighlight::func_00198848(char** data)
 }
 #endif
 
-INCLUDE_ASM("replay/replay", func_00198900__10cHighlightPPc);
+INCLUDE_ASM("replay/replay", load__10cHighlightPPc);
 #ifdef SKIP_ASM
 // 86%: one load comes a little earlier
-bool cHighlight::func_00198900(char** data)
+bool cHighlight::load(char** data)
 {
     char* src = *data;
     tUnknown193A78Save save;
@@ -2678,7 +2678,7 @@ INCLUDE_ASM("replay/replay", stopAutoReplay__7cReplay);
 void cReplay::stopAutoReplay()
 {
     if (AutoReplay) {
-        func_00195FF0();
+        stopReplay();
         gpBXAudio->StopAllRiderSounds();
     }
     State = kReplayEnd;
@@ -2710,18 +2710,18 @@ void cReplay::func_00198A88()
     Playlist = 0;
     if (!SaveFrame) {
         if (!D_002852F8.getGame()->Replay->Loaded) {
-            func_00196768();
-            SaveFrame = func_00193C38(0, RecordTick, 0);
+            endHighlight();
+            SaveFrame = saveFrame(0, RecordTick, 0);
         }
     }
 }
 #endif
 
-INCLUDE_ASM("replay/replay", func_00198AF0);
+INCLUDE_ASM("replay/replay", getReplaySaveSize);
 #ifdef SKIP_ASM
 // 93.1%: checked against the assembly; the two tables are kept in other registers
 // The bytes a save takes.
-extern "C" int func_00198AF0(cReplay* replay)
+extern "C" int getReplaySaveSize(cReplay* replay)
 {
     int size = sizeof(tReplayManSaveHeader);
     for (int player = 0; player < riderCount(D_002852F8.getGame()); player++) {
@@ -2729,20 +2729,20 @@ extern "C" int func_00198AF0(cReplay* replay)
     }
     for (cReplayFrame* frame = replay->FirstFrame; frame; frame = frame->Next) {
         if (frame != replay->SaveFrame) {
-            size += frame->func_00198008();
+            size += frame->getSaveSize();
         }
     }
     for (int i = 0; i < 4; i++) {
         if (replay->Caches[i]) {
-            size += func_00197008(replay->Caches[i]);
+            size += getReplayCacheSaveSize(replay->Caches[i]);
         }
     }
     for (int owner = 0; owner < 4; owner++) {
         if (replay->HighlightRecorders[owner]) {
-            size += replay->HighlightRecorders[owner]->func_001985C0();
+            size += replay->HighlightRecorders[owner]->getSaveSize();
         }
         for (int j = 0; j < replay->NumHighlights[owner]; j++) {
-            size += replay->HighlightPool[j].func_00198840();
+            size += replay->HighlightPool[j].getSaveSize();
         }
     }
     size += (size + 0x3FF7) / 0x3FF8 * 8;
@@ -2814,10 +2814,10 @@ bool cReplay::getSaveData(char** data, int& size)
             writeHeader();
             break;
         case 2:
-            func_001990C0();
+            writeCamerasStart();
             break;
         case 3:
-            func_001990F8();
+            writeCameras();
             break;
         case 4:
             writeFramesStart();
@@ -2826,10 +2826,10 @@ bool cReplay::getSaveData(char** data, int& size)
             writeFrames();
             break;
         case 6:
-            func_00199280();
+            writeHighlightsStart();
             break;
         case 7:
-            func_00199298();
+            writeHighlights();
             break;
         case 8:
             writeInputStart();
@@ -2838,7 +2838,7 @@ bool cReplay::getSaveData(char** data, int& size)
             writeInput();
             break;
         case 10:
-            func_001994C0();
+            writeSnapShotsStart();
             break;
         case 11:
             writeSnapShots();
@@ -2869,7 +2869,7 @@ INCLUDE_ASM("replay/replay", writeHeaderStart__7cReplay);
 void cReplay::writeHeaderStart()
 {
     tReplayManSaveHeader* header = reinterpret_cast<tReplayManSaveHeader*>(WriteTmp);
-    header->SaveSize = WriteSaveSize = func_00198AF0(this);
+    header->SaveSize = WriteSaveSize = getReplaySaveSize(this);
     header->NumSaveFrames = countFrames();
     header->SaveFrameTicks = SaveFrameTicks;
     header->ReplayError = ReplayError;
@@ -2897,10 +2897,10 @@ void cReplay::writeHeader()
 }
 #endif
 
-INCLUDE_ASM("replay/replay", func_001990C0__7cReplay);
+INCLUDE_ASM("replay/replay", writeCamerasStart__7cReplay);
 #ifdef SKIP_ASM
 // Gets ready to save the players' camera records.
-void cReplay::func_001990C0()
+void cReplay::writeCamerasStart()
 {
     WriteIndex = 0;
     WriteIndexMax = riderCount(D_002852F8.getGame());
@@ -2910,11 +2910,11 @@ void cReplay::func_001990C0()
 }
 #endif
 
-INCLUDE_ASM("replay/replay", func_001990F8__7cReplay);
+INCLUDE_ASM("replay/replay", writeCameras__7cReplay);
 #ifdef SKIP_ASM
 // Saves the next player's camera record.
 // 86.7%: checked against the assembly; the two stores of the queued data and the index are ordered differently
-void cReplay::func_001990F8()
+void cReplay::writeCameras()
 {
     if (WriteIndex < WriteIndexMax) {
         WriteSrcSize = sizeof(cCameraTrack);
@@ -2988,9 +2988,9 @@ void cReplay::writeFrames()
 }
 #endif
 
-INCLUDE_ASM("replay/replay", func_00199280__7cReplay);
+INCLUDE_ASM("replay/replay", writeHighlightsStart__7cReplay);
 #ifdef SKIP_ASM
-void cReplay::func_00199280()
+void cReplay::writeHighlightsStart()
 {
     WriteSrc = 0;
     WriteSrcSize = 0;
@@ -2998,15 +2998,15 @@ void cReplay::func_00199280()
 }
 #endif
 
-INCLUDE_ASM("replay/replay", func_00199298__7cReplay);
+INCLUDE_ASM("replay/replay", writeHighlights__7cReplay);
 #ifdef SKIP_ASM
 // Saves the slots every player holds.
-void cReplay::func_00199298()
+void cReplay::writeHighlights()
 {
     char* data = WriteTmp;
     for (int i = 0; i < 4; i++) {
         for (int j = 0; j < NumHighlights[i]; j++) {
-            Highlights[i][j]->func_00198848(&data);
+            Highlights[i][j]->save(&data);
         }
     }
     int size = data - WriteTmp;
@@ -3053,9 +3053,9 @@ void cReplay::writeInput()
             header->Type = 0x11111112;
             WriteCmdBlock = cache->First;
             WriteCacheSave = header;
-            WriteCacheSave->CurrentBlock = func_00197148(cache);
+            WriteCacheSave->CurrentBlock = getRecordingCmdBlock(cache);
             WriteCacheSave->RecordCursor = cache->RecordCursor;
-            WriteCacheSave->NumBlocks = func_00197110(cache);
+            WriteCacheSave->NumBlocks = countCmdBlocks(cache);
             WriteIndex++;
         } else {
             WriteSrc = 0;
@@ -3070,9 +3070,9 @@ void cReplay::writeInput()
 }
 #endif
 
-INCLUDE_ASM("replay/replay", func_001994C0__7cReplay);
+INCLUDE_ASM("replay/replay", writeSnapShotsStart__7cReplay);
 #ifdef SKIP_ASM
-void cReplay::func_001994C0()
+void cReplay::writeSnapShotsStart()
 {
     WriteSrc = 0;
     WriteSrcSize = 0;
@@ -3139,10 +3139,10 @@ void cReplay::writePad()
 }
 #endif
 
-INCLUDE_ASM("replay/replay", func_00199660__7cReplay);
+INCLUDE_ASM("replay/replay", freeSaveBuffers__7cReplay);
 #ifdef SKIP_ASM
 // Frees the save buffers.
-void cReplay::func_00199660()
+void cReplay::freeSaveBuffers()
 {
     if (WriteBlock) {
         delete[] WriteBlock;
@@ -3155,10 +3155,10 @@ void cReplay::func_00199660()
 }
 #endif
 
-INCLUDE_ASM("replay/replay", func_001996B0__7cReplay);
+INCLUDE_ASM("replay/replay", finishSave__7cReplay);
 #ifdef SKIP_ASM
-// The same code as func_00199660 again.
-void cReplay::func_001996B0()
+// The same code as freeSaveBuffers again.
+void cReplay::finishSave()
 {
     if (WriteBlock) {
         delete[] WriteBlock;
@@ -3171,14 +3171,14 @@ void cReplay::func_001996B0()
 }
 #endif
 
-INCLUDE_ASM("replay/replay", func_00199700);
+INCLUDE_ASM("replay/replay", writeReplaySetup);
 #ifdef SKIP_ASM
 // 83.4%: checked against the assembly; register use
 // Writes everything but the frames and the input of a save to *data, moving it past them.
-extern "C" void func_00199700(cReplay* replay, char** data)
+extern "C" void writeReplaySetup(cReplay* replay, char** data)
 {
     tReplayManSaveHeader* header = reinterpret_cast<tReplayManSaveHeader*>(*data);
-    header->SaveSize = func_00198AF0(replay);
+    header->SaveSize = getReplaySaveSize(replay);
     header->NumSaveFrames = replay->countFrames();
     header->ReplayError = replay->ReplayError;
     header->SaveFrameTicks = replay->SaveFrameTicks;
@@ -3192,7 +3192,7 @@ extern "C" void func_00199700(cReplay* replay, char** data)
     header->Version = 0x12300003;
     for (int owner = 0; owner < 4; owner++) {
         for (int j = 0; j < replay->NumHighlights[owner]; j++) {
-            replay->Highlights[owner][j]->func_00198848(data);
+            replay->Highlights[owner][j]->save(data);
         }
     }
     for (int record = 0; record < 4; record++) {
@@ -3261,18 +3261,18 @@ bool cReplay::load(char** data)
             slot->NextFree = 0;
             slot->Unknown08 = 0.0f;
             slot->Frame = 0;
-            Highlights[owner][NumHighlights[owner]]->func_00198900(data);
+            Highlights[owner][NumHighlights[owner]]->load(data);
             NumHighlights[owner]++;
         }
     }
     for (int cache = 0; cache < header->Players; cache++) {
         if (Caches[cache]) {
-            func_00197040(Caches[cache], data);
+            loadReplayCache(Caches[cache], data);
         }
     }
     for (int record = 0; record < header->Players; record++) {
         if (HighlightRecorders[record]) {
-            HighlightRecorders[record]->func_001986F8(data);
+            HighlightRecorders[record]->load(data);
         }
     }
     Cmd = 1;
@@ -3280,8 +3280,8 @@ bool cReplay::load(char** data)
     Playlist = 0;
     for (int rider = 0; rider < *reinterpret_cast<int*>(reinterpret_cast<char*>(D_002852F8.getGame()->AI) + 0x8C);
          rider++) {
-        char* boarder = reinterpret_cast<char*>(D_002852F8.getGame()->func_00189B78(rider));
-        (*reinterpret_cast<cBoarderRender**>(boarder + 0x8584))->func_0011DA60();
+        char* boarder = reinterpret_cast<char*>(D_002852F8.getGame()->getRider(rider));
+        (*reinterpret_cast<cBoarderRender**>(boarder + 0x8584))->updateLights();
     }
     return true;
 }
@@ -3524,9 +3524,9 @@ void cCameraTrack::applyCamera()
 }
 #endif
 
-INCLUDE_ASM("replay/replay", func_0019A3C0__18cHighlightPlaylist);
+INCLUDE_ASM("replay/replay", getCurrent__18cHighlightPlaylist);
 #ifdef SKIP_ASM
-cHighlight* cHighlightPlaylist::func_0019A3C0()
+cHighlight* cHighlightPlaylist::getCurrent()
 {
     ASSERT(Slots[Current]->Frame);
     return Slots[Current];
@@ -3615,9 +3615,9 @@ cReplayFrame* cHighlightPlaylist::getCurrentFrame()
 }
 #endif
 
-INCLUDE_ASM("replay/replay", func_0019A558__18cHighlightPlaylistP10cHighlight);
+INCLUDE_ASM("replay/replay", add__18cHighlightPlaylistP10cHighlight);
 #ifdef SKIP_ASM
-void cHighlightPlaylist::func_0019A558(cHighlight* slot)
+void cHighlightPlaylist::add(cHighlight* slot)
 {
     if (Count < 16) {
         Slots[Count++] = slot;
@@ -3625,10 +3625,10 @@ void cHighlightPlaylist::func_0019A558(cHighlight* slot)
 }
 #endif
 
-INCLUDE_ASM("replay/replay", func_0019A580__18cHighlightPlaylisti);
+INCLUDE_ASM("replay/replay", setCurrent__18cHighlightPlaylisti);
 #ifdef SKIP_ASM
 // Makes a slot the current one.
-void cHighlightPlaylist::func_0019A580(int index)
+void cHighlightPlaylist::setCurrent(int index)
 {
     ASSERT(index >= 0 && index < Count);
     Current = index;
@@ -3643,9 +3643,9 @@ INCLUDE_ASM("replay/replay", _GLOBAL_$I$isPauseAI__C7cReplay);
 cBlockMan ReplayBlockPool asm("gBlockMan");
 #endif
 
-INCLUDE_ASM("replay/replay", func_0019A688__18cHighlightPlaylist);
+INCLUDE_ASM("replay/replay", clear__18cHighlightPlaylist);
 #ifdef SKIP_ASM
-void cHighlightPlaylist::func_0019A688()
+void cHighlightPlaylist::clear()
 {
     Count = 0;
     Current = 0;
@@ -3653,9 +3653,9 @@ void cHighlightPlaylist::func_0019A688()
 }
 #endif
 
-INCLUDE_ASM("replay/replay", func_0019A6A8__15cReplaySaveInfo);
+INCLUDE_ASM("replay/replay", clear__15cReplaySaveInfo);
 #ifdef SKIP_ASM
-void cReplaySaveInfo::func_0019A6A8()
+void cReplaySaveInfo::clear()
 {
     MEM_fill(this, 0, 0x250);
 }
@@ -3665,7 +3665,7 @@ INCLUDE_ASM("replay/replay", func_0019A6B8__14cBxReplayFrame);
 #ifdef SKIP_ASM
 void cBxReplayFrame::func_0019A6B8()
 {
-    func_00197388();
+    readRewind();
 }
 #endif
 
@@ -3674,7 +3674,7 @@ INCLUDE_ASM("replay/replay", func_0019A6C0__14cBxReplayFrame);
 // The file's copies of three inline functions of the frame's header.
 void cBxReplayFrame::func_0019A6C0()
 {
-    func_001973A0();
+    writeRewind();
 }
 #endif
 
@@ -3689,7 +3689,7 @@ INCLUDE_ASM("replay/replay", func_0019A6E8__14cBxReplayFrame);
 #ifdef SKIP_ASM
 void cBxReplayFrame::func_0019A6E8()
 {
-    func_00197218();
+    clear();
 }
 #endif
 

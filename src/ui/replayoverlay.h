@@ -26,7 +26,7 @@ public:
     virtual void onShow(int arg);
     virtual void onHide(int arg);
 
-    void func_001E2570();
+    void snapPanel();
     void drawStateText(); // the texts
     void drawTimelineMarks(); // the close view of the recording
     void drawTimeline();
@@ -35,13 +35,13 @@ public:
     // Descriptive name (the member's class has a constructor this one does not call).
     cHighlightPlaylist* slots() { return reinterpret_cast<cHighlightPlaylist*>(Unknown3A8); }
     void slidePanel(); // slides the panel towards its target
-    void func_001E3C60(int value);
-    void func_001E44F8();
+    void showMessage(int value);
+    void endTimelineView();
     // In line in the original; the unit's tail holds the copies.
-    void func_001E6458();
-    void func_001E6460();
-    void func_001E6468();
-    void func_001E6478();
+    void unhide();
+    void undim();
+    void hide();
+    void dim();
 
     /* 0x0EC */ cFont* MessageFont; // descriptive name
     /* 0x0F0 */ float PanelTop; // the panel's height, and the heights it has; descriptive name
@@ -89,23 +89,23 @@ public:
     virtual void onShow(int arg);
     virtual void onHide(int arg);
     // The memory card dialogue's.
-    virtual void func_001DC4C0();
+    virtual void callbackWriteStart();
     virtual int callbackWriteUpdate(int remaining);
     virtual void callbackWriteEnd();
-    virtual void func_001DC4A8();
-    virtual int func_001DC460();
-    virtual void func_001DC450();
-    virtual void func_001DC448();
+    virtual void callbackWriteFailed();
+    virtual int getInput();
+    virtual void onAccept();
+    virtual void onCancel();
     virtual void func_001DC440();
 
-    void func_001E5608(int state);
-    void func_001E6280(int value); // in line in the original
+    void setState(int state);
+    void setNextOverlay(int value); // in line in the original
     void func_001E5998(int port);
     // Descriptive name (an inline of the original, inferred from the xori test).
     bool isUnknown44() const { return Unknown44 == 1; }
     void updateMenu();
     void func_001E5CB8();
-    void func_001E5D98();
+    void drawReplayMenu();
 
     /* 0x180 */ int State;
     /* 0x184 */ int SelectedLine; // the answer chosen; descriptive name

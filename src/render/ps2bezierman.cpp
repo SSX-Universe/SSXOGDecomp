@@ -191,12 +191,12 @@ void func_001D5D98(cCourseData* course)
             tBezierRef* refs = group->Refs + node->FirstPatch;
             for (int p = 0; p < node->NumPatches; p++) {
                 tPatchRecord* patch = &group->Patches[refs[p].Index];
-                int clip = D_002913B0.func_001C5B08(patch->Unknown190, patch->Unknown1A0);
+                int clip = D_002913B0.ClipBoxToView(patch->Unknown190, patch->Unknown1A0);
                 if (clip == 1) {
                     continue;
                 }
                 if (clip == 2) {
-                    clip = D_002913B0.func_001C5BC0(patch->Unknown190, patch->Unknown1A0);
+                    clip = D_002913B0.ClipBoxToGuardBand(patch->Unknown190, patch->Unknown1A0);
                 }
                 tPatchEntry* entry = &man->mPatchPool[man->mNumPatches++];
                 tBezierMaterial* material = &gCourseData.Materials[patch->Unknown1B0];
@@ -506,7 +506,7 @@ void cPS2BezierMan::DrawPatches()
     unsigned long* packet;
     texture = 0xFFFF;
     lightMap = 0xFFFF;
-    D_00295E90.func_0011ED28(1, 0, 0.08f);
+    D_00295E90.SetPixelTest(1, 0, 0.08f);
     func_001D7030();
     D_002913B0.func_001C5148(3, 1);
     D_002913B0.func_001C5148(6, 2);
@@ -520,12 +520,12 @@ void cPS2BezierMan::DrawPatches()
                 program = entry->Flag + 1;
                 int cache = entry->Cache;
                 if (cache != texture) {
-                    D_002913B0.func_001C5048(cache, 1);
+                    D_002913B0.SetTexture(cache, 1);
                     texture = entry->Cache;
                 }
                 int cache2 = entry->Cache2;
                 if (cache2 != lightMap) {
-                    D_002913B0.func_001C5048(cache2, 2);
+                    D_002913B0.SetTexture(cache2, 2);
                     lightMap = entry->Cache2;
                 }
                 packet = vifPtr;
@@ -546,12 +546,12 @@ void cPS2BezierMan::DrawPatches()
             program = entry->Flag + 1;
             int cache = entry->Cache;
             if (cache != texture) {
-                D_002913B0.func_001C5048(cache, 1);
+                D_002913B0.SetTexture(cache, 1);
                 texture = entry->Cache;
             }
             int cache2 = entry->Cache2;
             if (cache2 != lightMap) {
-                D_002913B0.func_001C5048(cache2, 2);
+                D_002913B0.SetTexture(cache2, 2);
                 lightMap = entry->Cache2;
             }
             packet = vifPtr;
@@ -566,7 +566,7 @@ void cPS2BezierMan::DrawPatches()
             world->AddDMA(packet, packet + 18, 0);
         }
     }
-    D_00295E90.func_0011ED28(0, 2, 0.08f);
+    D_00295E90.SetPixelTest(0, 2, 0.08f);
     D_002913B0.func_001C5198(0, 2);
     D_002913B0.func_001CB238(0, 0);
 }
@@ -617,12 +617,12 @@ void cPS2BezierMan::func_001D7030()
                     program = entry->Flag + 1;
                     int cache = entry->Cache;
                     if (cache != texture) {
-                        D_002913B0.func_001C5048(cache, 1);
+                        D_002913B0.SetTexture(cache, 1);
                         texture = entry->Cache;
                     }
                     int cache2 = entry->Cache2;
                     if (cache2 != lightMap) {
-                        D_002913B0.func_001C5048(cache2, 2);
+                        D_002913B0.SetTexture(cache2, 2);
                         lightMap = entry->Cache2;
                     }
                     packet = vifPtr;
@@ -656,7 +656,7 @@ void cPS2BezierMan::func_001D7030()
                         vifPtr = packet + 22;
                         end = packet + 20;
                         if (mQueued[hits[j]].Index != lightMap) {
-                            D_002913B0.func_001C5048(mQueued[hits[j]].Index, 2);
+                            D_002913B0.SetTexture(mQueued[hits[j]].Index, 2);
                             lightMap = static_cast<unsigned short>(mQueued[hits[j]].Index);
                         }
                         world->AddDMA(packet, end, 1);
@@ -689,12 +689,12 @@ void cPS2BezierMan::func_001D7030()
                 program = entry->Flag + 1;
                 int cache = entry->Cache;
                 if (cache != texture) {
-                    D_002913B0.func_001C5048(cache, 1);
+                    D_002913B0.SetTexture(cache, 1);
                     texture = entry->Cache;
                 }
                 int cache2 = entry->Cache2;
                 if (cache2 != lightMap) {
-                    D_002913B0.func_001C5048(cache2, 2);
+                    D_002913B0.SetTexture(cache2, 2);
                     lightMap = entry->Cache2;
                 }
                 packet = vifPtr;
@@ -732,7 +732,7 @@ void cPS2BezierMan::func_001D7030()
                     vifPtr = packet + 24;
                     unsigned long* passEnd = packet + 22;
                     if (mQueued[hits[j]].Index != lightMap) {
-                        D_002913B0.func_001C5048(mQueued[hits[j]].Index, 2);
+                        D_002913B0.SetTexture(mQueued[hits[j]].Index, 2);
                         lightMap = static_cast<unsigned short>(mQueued[hits[j]].Index);
                     }
                     world->AddDMA(packet, passEnd, 1);
@@ -757,10 +757,10 @@ INCLUDE_ASM("render/ps2bezierman", _GLOBAL_$I$func_001D5D98__FP11cCourseData);
 
 INCLUDE_ASM("render/ps2bezierman", func_001D7BD8__14cUnknown295E90iif);
 #ifdef SKIP_ASM
-// This file's copy of the inline function that passes func_0011ED28 on to the draw state.
+// This file's copy of the inline function that passes SetPixelTest on to the draw state.
 void cUnknown295E90::func_001D7BD8(int value, int value2, float f)
 {
-    D_002913B0.func_001C5238(value, value2, f, 1);
+    D_002913B0.SetPixelTest(value, value2, f, 1);
 }
 #endif
 

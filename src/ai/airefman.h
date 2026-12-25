@@ -113,7 +113,7 @@ struct tAIUnknownRef48 {
 };
 struct cSplineSegment;
 // A spline of the course (unnamed). This game's layout, checked against object/spline3d: the first segment is a
-// reference that func_002238B8 turns into a pointer on every use. object/railmannode.h's tRailResource is the same
+// reference that getSplineSegment turns into a pointer on every use. object/railmannode.h's tRailResource is the same
 // record.
 struct tSplineRecord {
     /* 0x00 */ t3Vector BoundMin; // descriptive names; the box around the spline

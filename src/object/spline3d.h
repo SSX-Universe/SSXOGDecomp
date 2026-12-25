@@ -8,7 +8,7 @@
 #include "common.h"
 #include "ai/airefman.h"
 #include "math/vector.h"
-#include "object/railmannode.h" // func_00223368
+#include "object/railmannode.h" // getRailResource
 #include "object/objunknown346488.h"
 
 class cBxReplayFrame;
@@ -25,17 +25,17 @@ struct tUnknown1FA108 {
 };
 
 // Turns a reference held in the course data into the segment's address.
-cSplineSegment* func_002238B8(cCourseRefMan* man, int* ref);
+cSplineSegment* getSplineSegment(cCourseRefMan* man, int* ref);
 
 // The spline with an id: the rail nodes read the same record as a tRailResource (object/railmannode.h), which is
-// where func_00223368 is declared. The two structures are one and should be merged.
+// where getRailResource is declared. The two structures are one and should be merged.
 // Retail makes the table's address before it reads the id, which is the order of an inline function's arguments (a
 // real call's are evaluated last to first), so the two look-ups are wrapped. Descriptive names.
 inline tSplineRecord* getSpline(cCourseRefMan* man, int index)
 {
-    return reinterpret_cast<tSplineRecord*>(func_00223368(man, index));
+    return reinterpret_cast<tSplineRecord*>(getRailResource(man, index));
 }
-inline cSplineSegment* getSegment(cCourseRefMan* man, int* ref) { return func_002238B8(man, ref); }
+inline cSplineSegment* getSegment(cCourseRefMan* man, int* ref) { return getSplineSegment(man, ref); }
 
 // A position on one of the course's spline paths (unnamed; Tricky's functions are at 0x2514C0). The first three
 // members are what is written to the replay. Size 0x18 (0x14 in Tricky, which has no Unknown10).

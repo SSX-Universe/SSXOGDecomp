@@ -36,7 +36,7 @@
 
 class cUnknown146910 {
 public:
-    void func_00146EC8();
+    void streamLessonBanks();
 
     char Unknown00[0x20]; // larger than small data
 };
@@ -139,28 +139,28 @@ static inline void popMatrix(cUnknown295E90& graphics)
 
 static inline cBackdropOverlay* backdrop()
 {
-    return static_cast<cBackdropOverlay*>(D_002852F8.getGame()->OverlayMan->func_001A3750());
+    return static_cast<cBackdropOverlay*>(D_002852F8.getGame()->OverlayMan->getLessonOverlay());
 }
 
 extern "C" {
-void func_0014C020(void* player, float value);
+void updateBoarderAnim(void* player, float value);
 void func_0014C0F0(void* player);
 void func_001E9070(tUnknown1E8970* loader, cBoarder* rider, int flag, tPartFlags flags);
-void func_001A90B8(cScreenOverlay* overlay, int picture, int flags, float x, float y, float width, float height);
-void func_001AA9D8(cScreenOverlay* overlay, const unsigned short* title, const unsigned short** lines, int count,
+void drawPicture(cScreenOverlay* overlay, int picture, int flags, float x, float y, float width, float height);
+void drawTitledList(cScreenOverlay* overlay, const unsigned short* title, const unsigned short** lines, int count,
                    int selected, int picture, float x, float y);
-void func_00131848(cUnknown295E90* graphics);
+void PopViewport(cUnknown295E90* graphics);
 void func_00131838(cUnknown295E90* graphics);
 void func_00131958(cUnknown295E90* graphics, float fov, float zNear, float zFar);
 }
 void func_001BD328(cUnknown295E90* graphics, const t4Vector* position, float pitch, float yaw, float roll);
 
 void func_00130728(cLessonMan* man, cScreenOverlay* overlay);
-void func_00130860(cLessonMan* man, cScreenOverlay* overlay);
-void func_00130868(cLessonMan* man, cScreenOverlay* overlay);
-void func_00130870(cLessonMan* man, cScreenOverlay* overlay);
-void func_00130990(cLessonMan* man, cScreenOverlay* overlay);
-void func_00130AB0(cLessonMan* man);
+void drawIntro(cLessonMan* man, cScreenOverlay* overlay);
+void drawStart(cLessonMan* man, cScreenOverlay* overlay);
+void drawWait(cLessonMan* man, cScreenOverlay* overlay);
+void drawEnd(cLessonMan* man, cScreenOverlay* overlay);
+void drawMenu(cLessonMan* man);
 
 #endif
 
@@ -168,13 +168,13 @@ INCLUDE_ASM("main/lessonman", func_0012F290__11tLessonAnim);
 #ifdef SKIP_ASM
 void tLessonAnim::func_0012F290()
 {
-    func_0012F298();
+    reset();
 }
 #endif
 
-INCLUDE_ASM("main/lessonman", func_0012F298__11tLessonAnim);
+INCLUDE_ASM("main/lessonman", reset__11tLessonAnim);
 #ifdef SKIP_ASM
-void tLessonAnim::func_0012F298()
+void tLessonAnim::reset()
 {
     Time = 0.0f;
     Frame = 0;
@@ -182,9 +182,9 @@ void tLessonAnim::func_0012F298()
 }
 #endif
 
-INCLUDE_ASM("main/lessonman", func_0012F2A8__11tLessonAnim);
+INCLUDE_ASM("main/lessonman", update__11tLessonAnim);
 #ifdef SKIP_ASM
-void tLessonAnim::func_0012F2A8()
+void tLessonAnim::update()
 {
     switch (State) {
     case 0:
@@ -217,9 +217,9 @@ void tLessonAnim::func_0012F2A8()
 }
 #endif
 
-INCLUDE_ASM("main/lessonman", func_0012F428__11tLessonAnim);
+INCLUDE_ASM("main/lessonman", play__11tLessonAnim);
 #ifdef SKIP_ASM
-void tLessonAnim::func_0012F428()
+void tLessonAnim::play()
 {
     if (State != 1) {
         State = 2;
@@ -227,9 +227,9 @@ void tLessonAnim::func_0012F428()
 }
 #endif
 
-INCLUDE_ASM("main/lessonman", func_0012F448__11tLessonAnim);
+INCLUDE_ASM("main/lessonman", playBackwards__11tLessonAnim);
 #ifdef SKIP_ASM
-void tLessonAnim::func_0012F448()
+void tLessonAnim::playBackwards()
 {
     if (State != 0) {
         State = 3;
@@ -237,40 +237,40 @@ void tLessonAnim::func_0012F448()
 }
 #endif
 
-INCLUDE_ASM("main/lessonman", func_0012F460__11tLessonAnimP14cScreenOverlayff);
+INCLUDE_ASM("main/lessonman", draw__11tLessonAnimP14cScreenOverlayff);
 #ifdef SKIP_ASM
-void tLessonAnim::func_0012F460(cScreenOverlay* overlay, float x, float y)
+void tLessonAnim::draw(cScreenOverlay* overlay, float x, float y)
 {
     if (State != 0) {
-        func_001A90B8(overlay, Frames[Frame], Flags, x + X, y + Y, 1.0f, 1.0f);
+        drawPicture(overlay, Frames[Frame], Flags, x + X, y + Y, 1.0f, 1.0f);
     }
 }
 #endif
 
-INCLUDE_ASM("main/lessonman", func_0012F4B8__14tLessonAnimSetP14cScreenOverlay);
+INCLUDE_ASM("main/lessonman", draw__14tLessonAnimSetP14cScreenOverlay);
 #ifdef SKIP_ASM
-void tLessonAnimSet::func_0012F4B8(cScreenOverlay* overlay)
+void tLessonAnimSet::draw(cScreenOverlay* overlay)
 {
     for (int i = 0; i < 18; i++) {
-        Anims[i]->func_0012F460(overlay, X, Y);
+        Anims[i]->draw(overlay, X, Y);
     }
 }
 #endif
 
-INCLUDE_ASM("main/lessonman", func_0012F528__11cLessonCuesi);
+INCLUDE_ASM("main/lessonman", playCue__11cLessonCuesi);
 #ifdef SKIP_ASM
-void cLessonCues::func_0012F528(int cue)
+void cLessonCues::playCue(int cue)
 {
     if (Current != cue) {
         Current = cue;
         if (static_cast<unsigned int>(cue) < 12) {
             tLessonCueList& list = kLessonCueLists[cue];
             tLessonCue& entry = list.Cues[BXrand() % list.Count];
-            gpBXAudio->func_001F2850(entry.Speech);
-            Script.func_0012F698();
+            gpBXAudio->SayLessonLine(entry.Speech);
+            Script.stopAll();
             for (int i = 0; i < 4; i++) {
                 if (entry.Scripts[i]) {
-                    Script.func_0012F708(entry.Scripts[i]);
+                    Script.startScript(entry.Scripts[i]);
                 }
             }
         }
@@ -290,41 +290,41 @@ INCLUDE_ASM("main/lessonman", func_0012F620__13cLessonScript);
 #ifdef SKIP_ASM
 void cLessonScript::func_0012F620()
 {
-    func_0012F628();
+    reset();
 }
 #endif
 
-INCLUDE_ASM("main/lessonman", func_0012F628__13cLessonScript);
+INCLUDE_ASM("main/lessonman", reset__13cLessonScript);
 #ifdef SKIP_ASM
-void cLessonScript::func_0012F628()
+void cLessonScript::reset()
 {
     Unknown00 = false;
     Unknown04 = false;
     Unknown08 = 0;
     MEM_fill(Tracks, 0, sizeof(Tracks));
     for (int i = 0; i < 18; i++) {
-        gLessonAnims.Anims[i]->func_0012F298();
+        gLessonAnims.Anims[i]->reset();
     }
 }
 #endif
 
-INCLUDE_ASM("main/lessonman", func_0012F698__13cLessonScript);
+INCLUDE_ASM("main/lessonman", stopAll__13cLessonScript);
 #ifdef SKIP_ASM
-void cLessonScript::func_0012F698()
+void cLessonScript::stopAll()
 {
     Unknown00 = false;
     Unknown04 = false;
     Unknown08 = 0;
     MEM_fill(Tracks, 0, sizeof(Tracks));
     for (int i = 0; i < 18; i++) {
-        gLessonAnims.Anims[i]->func_0012F298();
+        gLessonAnims.Anims[i]->reset();
     }
 }
 #endif
 
-INCLUDE_ASM("main/lessonman", func_0012F708__13cLessonScriptPi);
+INCLUDE_ASM("main/lessonman", startScript__13cLessonScriptPi);
 #ifdef SKIP_ASM
-void cLessonScript::func_0012F708(int* script)
+void cLessonScript::startScript(int* script)
 {
     for (int i = 0; i < 32; i++) {
         if (!Tracks[i].Script) {
@@ -339,13 +339,13 @@ void cLessonScript::func_0012F708(int* script)
 }
 #endif
 
-INCLUDE_ASM("main/lessonman", func_0012F748__13cLessonScript);
+INCLUDE_ASM("main/lessonman", update__13cLessonScript);
 #ifdef SKIP_ASM
 // 98.7%: in command 0x900000 the count and the program counter are stored in the other order
-void cLessonScript::func_0012F748()
+void cLessonScript::update()
 {
     for (int i = 0; i < 18; i++) {
-        gLessonAnims.Anims[i]->func_0012F2A8();
+        gLessonAnims.Anims[i]->update();
     }
     tLessonTrack* track_ = Tracks;
     for (int i = 0; i < 32; i++, track_++) {
@@ -363,11 +363,11 @@ void cLessonScript::func_0012F748()
                 break;
             case 0x100000:
                 track.Pc++;
-                func_0012FA08(command & 0xFFFF);
+                playAnim(command & 0xFFFF);
                 break;
             case 0x200000:
                 track.Pc++;
-                func_0012FA30(command & 0xFFFF);
+                playAnimBackwards(command & 0xFFFF);
                 break;
             case 0x300000:
                 track.Pc++;
@@ -428,9 +428,9 @@ void cLessonScript::func_0012F748()
 }
 #endif
 
-INCLUDE_ASM("main/lessonman", func_0012F9E0__13cLessonScripti);
+INCLUDE_ASM("main/lessonman", getAnimIndex__13cLessonScripti);
 #ifdef SKIP_ASM
-int cLessonScript::func_0012F9E0(int anim)
+int cLessonScript::getAnimIndex(int anim)
 {
     if (anim == 0x13) {
         anim = 7;
@@ -442,33 +442,33 @@ int cLessonScript::func_0012F9E0(int anim)
 }
 #endif
 
-INCLUDE_ASM("main/lessonman", func_0012FA08__13cLessonScripti);
+INCLUDE_ASM("main/lessonman", playAnim__13cLessonScripti);
 #ifdef SKIP_ASM
-void cLessonScript::func_0012FA08(int anim)
+void cLessonScript::playAnim(int anim)
 {
-    int index = func_0012F9E0(anim);
-    gLessonAnims.func_00131B00(index);
+    int index = getAnimIndex(anim);
+    gLessonAnims.play(index);
 }
 #endif
 
-INCLUDE_ASM("main/lessonman", func_0012FA30__13cLessonScripti);
+INCLUDE_ASM("main/lessonman", playAnimBackwards__13cLessonScripti);
 #ifdef SKIP_ASM
-void cLessonScript::func_0012FA30(int anim)
+void cLessonScript::playAnimBackwards(int anim)
 {
-    int index = func_0012F9E0(anim);
-    gLessonAnims.func_00131AC0(index);
+    int index = getAnimIndex(anim);
+    gLessonAnims.playBackwards(index);
 }
 #endif
 
-INCLUDE_ASM("main/lessonman", func_0012FA58__13cLessonScriptP14cScreenOverlay);
+INCLUDE_ASM("main/lessonman", draw__13cLessonScriptP14cScreenOverlay);
 #ifdef SKIP_ASM
-void cLessonScript::func_0012FA58(cScreenOverlay* overlay)
+void cLessonScript::draw(cScreenOverlay* overlay)
 {
     if (!Unknown00 && Unknown08 <= 0) {
         return;
     }
     {
-        D_00295E90.func_0011ED18(0xE);
+        D_00295E90.SetDrawLayer(0xE);
         D_00295E90.func_0011ED48(3);
         float alpha = 1.0f;
         if (Unknown08 > 0) {
@@ -485,12 +485,12 @@ void cLessonScript::func_0012FA58(cScreenOverlay* overlay)
         }
         gShapeRenderer.setColour(alpha, 1.0f, 1.0f, 1.0f);
         if (Unknown04) {
-            func_001A90B8(overlay, 0x7E, 0, 20.0f, 20.0f, 1.0f, 1.0f);
+            drawPicture(overlay, 0x7E, 0, 20.0f, 20.0f, 1.0f, 1.0f);
         } else {
-            func_001A90B8(overlay, 0x7D, 0, 20.0f, 20.0f, 1.0f, 1.0f);
+            drawPicture(overlay, 0x7D, 0, 20.0f, 20.0f, 1.0f, 1.0f);
         }
-        D_00295E90.func_0011ED18(0xF);
-        gLessonAnims.func_0012F4B8(overlay);
+        D_00295E90.SetDrawLayer(0xF);
+        gLessonAnims.draw(overlay);
     }
 }
 #endif
@@ -499,12 +499,12 @@ INCLUDE_ASM("main/lessonman", __10cLessonManP14tUnknown1E8970i);
 #ifdef SKIP_ASM
 cLessonMan::cLessonMan(tUnknown1E8970* loader, int bucket) : cBxObjNode(bucket)
 {
-    func_0012FDC8();
+    reset();
     Font = D_002852F8.getGame()->MenuFont;
     cBoarder* rider = new (D_002C4110, 0) cBoarder;
     Unknown3C = 0;
     Rider = rider;
-    rider->func_00105050(1, reinterpret_cast<tRosterEntry*>(lessonDemonstrator(&gGameData)));
+    rider->setEntry(1, reinterpret_cast<tRosterEntry*>(lessonDemonstrator(&gGameData)));
     tPartFlags flags;
     flags.func_001E93B8();
     func_001E9070(loader, Rider, 0, flags);
@@ -515,7 +515,7 @@ INCLUDE_ASM("main/lessonman", _$_10cLessonMan);
 #ifdef SKIP_ASM
 cLessonMan::~cLessonMan()
 {
-    Rider->func_00104FA8();
+    Rider->dropModel();
     delete Rider;
 }
 #endif
@@ -536,9 +536,9 @@ bool cLessonMan::func_0012FD90()
 }
 #endif
 
-INCLUDE_ASM("main/lessonman", func_0012FDC8__10cLessonMan);
+INCLUDE_ASM("main/lessonman", reset__10cLessonMan);
 #ifdef SKIP_ASM
-void cLessonMan::func_0012FDC8()
+void cLessonMan::reset()
 {
     PreviousState = 0;
     PreviousHandler = 0;
@@ -551,7 +551,7 @@ void cLessonMan::func_0012FDC8()
     Selected = 0;
     NumChoices = 0;
     MEM_fill(Choices, 0, sizeof(Choices));
-    func_0012FF48(1);
+    setNextState(1);
 }
 #endif
 
@@ -560,7 +560,7 @@ INCLUDE_ASM("main/lessonman", func_0012FE30__10cLessonMan);
 void cLessonMan::func_0012FE30()
 {
     Unknown2DC = 0;
-    Cues.Script.func_0012F628();
+    Cues.Script.reset();
     Cues.Current = -1;
 }
 #endif
@@ -591,12 +591,12 @@ void cLessonMan::update()
 }
 #endif
 
-INCLUDE_ASM("main/lessonman", func_0012FF48__10cLessonMani);
+INCLUDE_ASM("main/lessonman", setNextState__10cLessonMani);
 #ifdef SKIP_ASM
-void cLessonMan::func_0012FF48(int state)
+void cLessonMan::setNextState(int state)
 {
     if (state == 7) {
-        D_002852F8.getGame()->OverlayMan->func_001A32C8(0xA, -1);
+        D_002852F8.getGame()->OverlayMan->hideOverlay(0xA, -1);
     }
     NextState = state;
 }
@@ -661,7 +661,7 @@ void cLessonMan::render()
         float width = draw->Unknown240;
         float height = draw->Unknown244;
         pushView(*graphics);
-        graphics->func_001319B0(width * 0.018565060570836067f, height * 0.1f, width * 0.2828017473220825f,
+        graphics->SetViewportWindow(width * 0.018565060570836067f, height * 0.1f, width * 0.2828017473220825f,
                                 height * 0.3933350443840027f);
         func_00131958(graphics, 0.37021636962890625f, 10.0f, 100000.0f);
         pushMatrix(*graphics);
@@ -681,7 +681,7 @@ void cLessonMan::render()
         func_00131838(graphics);
         int layer = draw->Unknown14;
         graphics->func_0011ED48(0);
-        graphics->func_0011ED18(3);
+        graphics->SetDrawLayer(3);
         tLightMats lights;
         t4Vector ambient(1.0f, 0.4f, 0.4f, 0.4f);
         t4Vector direction0(0.0f, 0.0f, 0.0f, 0.0f);
@@ -694,18 +694,18 @@ void cLessonMan::render()
         draw->LightMats = *reinterpret_cast<const tDrawLightMats*>(&lights);
         Rider->Model.func_001EED60(0);
         Rider->Model.func_001EEE30();
-        graphics->func_0011ED18(layer);
+        graphics->SetDrawLayer(layer);
         popMatrix(*graphics);
-        func_00131848(graphics);
+        PopViewport(graphics);
         draw->func_001CB238(0, 0);
         func_00131838(graphics);
     }
 }
 #endif
 
-INCLUDE_ASM("main/lessonman", func_001304E8__10cLessonManP14cScreenOverlay);
+INCLUDE_ASM("main/lessonman", drawOverlay__10cLessonManP14cScreenOverlay);
 #ifdef SKIP_ASM
-void cLessonMan::func_001304E8(cScreenOverlay* overlay)
+void cLessonMan::drawOverlay(cScreenOverlay* overlay)
 {
     if (D_002852F8.getGame()->OverlayMan->getPauseMenuOverlay()->Flags) {
         return;
@@ -715,38 +715,38 @@ void cLessonMan::func_001304E8(cScreenOverlay* overlay)
     }
     switch (State) {
     case 2:
-        func_00130860(this, overlay);
+        drawIntro(this, overlay);
         break;
     case 3:
-        func_00130868(this, overlay);
+        drawStart(this, overlay);
         break;
     case 4:
-        func_00130870(this, overlay);
+        drawWait(this, overlay);
         break;
     case 5:
-        Cues.func_00131A38(overlay);
+        Cues.draw(overlay);
         break;
     case 6:
-        func_00130990(this, overlay);
+        drawEnd(this, overlay);
         break;
     case 7:
         break;
     }
     if (backdrop()->UnknownCC) {
-        D_00295E90.func_0011ED18(0x11);
+        D_00295E90.SetDrawLayer(0x11);
         D_00295E90.func_0011ED48(3);
         D_00295E90.func_0011ECD8(-1, 1);
         gShapeRenderer.setColour(0.8f, 0.1f, 0.1f, 0.1f);
         gShapeRenderer.drawRect(0.0f, 0.0f, 640.0f, 480.0f);
-        D_00295E90.func_0011ED18(0x12);
-        backdrop()->func_001AA010();
+        D_00295E90.SetDrawLayer(0x12);
+        backdrop()->drawPromptMessage();
     }
 }
 #endif
 
-INCLUDE_ASM("main/lessonman", func_00130688__FP10cLessonManP14cScreenOverlay);
+INCLUDE_ASM("main/lessonman", drawController__FP10cLessonManP14cScreenOverlay);
 #ifdef SKIP_ASM
-void func_00130688(cLessonMan* man, cScreenOverlay* overlay)
+void drawController(cLessonMan* man, cScreenOverlay* overlay)
 {
     if (D_002852F8.getGame()->OverlayMan->getPauseMenuOverlay()->Flags) {
         return;
@@ -760,7 +760,7 @@ void func_00130688(cLessonMan* man, cScreenOverlay* overlay)
     case 4:
         break;
     case 5:
-        man->Cues.func_00131A38(overlay);
+        man->Cues.draw(overlay);
         break;
     case 6:
     case 7:
@@ -780,36 +780,36 @@ INCLUDE_ASM("main/lessonman", func_00130728__FP10cLessonManP14cScreenOverlay);
 #ifdef SKIP_ASM
 void func_00130728(cLessonMan* man, cScreenOverlay* overlay)
 {
-    static_cast<cBackdropOverlay*>(overlay)->func_001A9810();
-    D_00295E90.func_0011ED18(5);
+    static_cast<cBackdropOverlay*>(overlay)->drawBackdrop();
+    D_00295E90.SetDrawLayer(5);
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 0.0f);
-    func_001A90B8(overlay, 0x91, 4, 40.0f, 70.0f, 1.0f, 1.0f);
+    drawPicture(overlay, 0x91, 4, 40.0f, 70.0f, 1.0f, 1.0f);
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
     D_00295E90.func_0011ECD8(-1, 1);
     D_00295E90.func_0011ED48(3);
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
     gShapeRenderer.drawRect(100.0f, 78.5f, 500.0f, 3.0f);
-    func_001A90B8(overlay, 0x6C, 0x20, 100.0f, 80.0f, 0.5f, 0.5f);
+    drawPicture(overlay, 0x6C, 0x20, 100.0f, 80.0f, 0.5f, 0.5f);
 }
 #endif
 
-INCLUDE_ASM("main/lessonman", func_00130860__FP10cLessonManP14cScreenOverlay);
+INCLUDE_ASM("main/lessonman", drawIntro__FP10cLessonManP14cScreenOverlay);
 #ifdef SKIP_ASM
-void func_00130860(cLessonMan* man, cScreenOverlay* overlay)
+void drawIntro(cLessonMan* man, cScreenOverlay* overlay)
 {
 }
 #endif
 
-INCLUDE_ASM("main/lessonman", func_00130868__FP10cLessonManP14cScreenOverlay);
+INCLUDE_ASM("main/lessonman", drawStart__FP10cLessonManP14cScreenOverlay);
 #ifdef SKIP_ASM
-void func_00130868(cLessonMan* man, cScreenOverlay* overlay)
+void drawStart(cLessonMan* man, cScreenOverlay* overlay)
 {
 }
 #endif
 
-INCLUDE_ASM("main/lessonman", func_00130870__FP10cLessonManP14cScreenOverlay);
+INCLUDE_ASM("main/lessonman", drawWait__FP10cLessonManP14cScreenOverlay);
 #ifdef SKIP_ASM
-void func_00130870(cLessonMan* man, cScreenOverlay* overlay)
+void drawWait(cLessonMan* man, cScreenOverlay* overlay)
 {
     func_00130728(man, overlay);
     cFont* font = D_002852F8.getGame()->MenuFont;
@@ -824,13 +824,13 @@ void func_00130870(cLessonMan* man, cScreenOverlay* overlay)
     box.func_0019AF58(func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x6B));
     box.func_0019B0E0();
     box.func_0019AA58();
-    func_00130AB0(man);
+    drawMenu(man);
 }
 #endif
 
-INCLUDE_ASM("main/lessonman", func_00130990__FP10cLessonManP14cScreenOverlay);
+INCLUDE_ASM("main/lessonman", drawEnd__FP10cLessonManP14cScreenOverlay);
 #ifdef SKIP_ASM
-void func_00130990(cLessonMan* man, cScreenOverlay* overlay)
+void drawEnd(cLessonMan* man, cScreenOverlay* overlay)
 {
     func_00130728(man, overlay);
     cFont* font = D_002852F8.getGame()->MenuFont;
@@ -845,16 +845,16 @@ void func_00130990(cLessonMan* man, cScreenOverlay* overlay)
     box.func_0019AF58(func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x6C));
     box.func_0019B0E0();
     box.func_0019AA58();
-    func_00130AB0(man);
+    drawMenu(man);
 }
 #endif
 
-INCLUDE_ASM("main/lessonman", func_00130AB0__FP10cLessonMan);
+INCLUDE_ASM("main/lessonman", drawMenu__FP10cLessonMan);
 #ifdef SKIP_ASM
-void func_00130AB0(cLessonMan* man)
+void drawMenu(cLessonMan* man)
 {
     if (!backdrop()->UnknownCC) {
-        D_00295E90.func_0011ED18(0xF);
+        D_00295E90.SetDrawLayer(0xF);
         float x = 490.0f;
         for (int i = 0; i < 4; i++) {
             if (man->Choices[i]) {
@@ -868,15 +868,15 @@ void func_00130AB0(cLessonMan* man)
         if (man->NumChoices == 1) {
             height = 65.0f;
         }
-        D_00295E90.func_0011ED18(0x10);
-        func_001AA9D8(backdrop(), 0, man->Choices, man->NumChoices, man->Selected, 0x58, x, 480.0f - height);
+        D_00295E90.SetDrawLayer(0x10);
+        drawTitledList(backdrop(), 0, man->Choices, man->NumChoices, man->Selected, 0x58, x, 480.0f - height);
     }
 }
 #endif
 
-INCLUDE_ASM("main/lessonman", func_00130C18__10cLessonMan);
+INCLUDE_ASM("main/lessonman", updateMenu__10cLessonMan);
 #ifdef SKIP_ASM
-int cLessonMan::func_00130C18()
+int cLessonMan::updateMenu()
 {
     if (backdrop()->UnknownCC) {
         int answer = backdrop()->getMessageAnswer(-1);
@@ -886,7 +886,7 @@ int cLessonMan::func_00130C18()
         if (answer == 2) {
             return 0;
         }
-        D_002852F8.getGame()->LessonMan->func_0012FF48(7);
+        D_002852F8.getGame()->LessonMan->setNextState(7);
         return 0;
     }
     cPadDevice* pad = humanPlayer()->Input->Pad;
@@ -894,12 +894,12 @@ int cLessonMan::func_00130C18()
     pad->LastButtons |= pad->Buttons & pressed;
     if (pressed & 1) {
         if (Selected > 0) {
-            backdrop()->func_001A9498();
+            backdrop()->playMoveSound();
             Selected--;
         }
     } else if (pressed & 2) {
         if (Selected < NumChoices - 1) {
-            backdrop()->func_001A9498();
+            backdrop()->playMoveSound();
             Selected++;
         }
     }
@@ -907,9 +907,9 @@ int cLessonMan::func_00130C18()
 }
 #endif
 
-INCLUDE_ASM("main/lessonman", func_00130D50__10cLessonMan);
+INCLUDE_ASM("main/lessonman", clearWorld__10cLessonMan);
 #ifdef SKIP_ASM
-void cLessonMan::func_00130D50()
+void cLessonMan::clearWorld()
 {
     gBucketMan.purgeBucket(3);
     gBucketMan.purgeBucket(0xD);
@@ -929,23 +929,23 @@ void cLessonMan::resetPlayer()
     cEventPath* first = paths->getMainPath();
     ASSERT(first);
     cAIPath* second = paths->getStartPath(0);
-    player->Rider->func_00106578(first, second);
+    player->Rider->setPaths(first, second);
     player->Rider->initAlways();
     player->Rider->putAtLessonGate();
 }
 #endif
 
-INCLUDE_ASM("main/lessonman", func_00130E40__10cLessonMani);
+INCLUDE_ASM("main/lessonman", playCue__10cLessonMani);
 #ifdef SKIP_ASM
-void cLessonMan::func_00130E40(int cue)
+void cLessonMan::playCue(int cue)
 {
-    Cues.func_0012F528(cue - 1);
+    Cues.playCue(cue - 1);
 }
 #endif
 
-INCLUDE_ASM("main/lessonman", func_00130E50__10cLessonMan);
+INCLUDE_ASM("main/lessonman", onFinishLine__10cLessonMan);
 #ifdef SKIP_ASM
-void cLessonMan::func_00130E50()
+void cLessonMan::onFinishLine()
 {
     if (!Unknown2DC) {
         Unknown2E0 = 0.0f;
@@ -954,26 +954,26 @@ void cLessonMan::func_00130E50()
 }
 #endif
 
-INCLUDE_ASM("main/lessonman", func_00130E70__10cLessonMan);
+INCLUDE_ASM("main/lessonman", setupLessonEndMenu__10cLessonMan);
 #ifdef SKIP_ASM
-void cLessonMan::func_00130E70()
+void cLessonMan::setupLessonEndMenu()
 {
     Selected = 0;
     NumChoices = 2;
     MEM_fill(Choices, 0, sizeof(Choices));
-    Choices[0] = func_001316F0(0x70);
-    Choices[1] = func_001316F0(0x72);
+    Choices[0] = getText(0x70);
+    Choices[1] = getText(0x72);
 }
 #endif
 
-INCLUDE_ASM("main/lessonman", func_00130ED0__10cLessonMan);
+INCLUDE_ASM("main/lessonman", setupWaitMenu__10cLessonMan);
 #ifdef SKIP_ASM
-void cLessonMan::func_00130ED0()
+void cLessonMan::setupWaitMenu()
 {
     Selected = 0;
     NumChoices = 1;
     MEM_fill(Choices, 0, sizeof(Choices));
-    Choices[0] = func_001316F0(0x70);
+    Choices[0] = getText(0x70);
 }
 #endif
 
@@ -989,7 +989,7 @@ INCLUDE_ASM("main/lessonman", OnGainState__19cLessonIntroHandlerR10cLessonMan);
 void cLessonIntroHandler::OnGainState(cLessonMan& man)
 {
     cBxCamera* camera = D_002852F8.getGame()->Views[0].Camera;
-    camera->func_0015DA00(D_002AA108);
+    camera->startScript(D_002AA108);
     man.func_0012FE30();
     int clip;
     switch (characterOf(man.Rider)) {
@@ -1007,7 +1007,7 @@ void cLessonIntroHandler::OnGainState(cLessonMan& man)
         clip = D_002C4130[BXrand() & 1];
         break;
     }
-    func_0014CD18(reinterpret_cast<int>(man.Rider->Unknown6CF4), clip, 0, 5);
+    playBoarderClip(reinterpret_cast<int>(man.Rider->Unknown6CF4), clip, 0, 5);
     if (characterOf(man.Rider) != 1) {
         man.Unknown3C = 1;
     }
@@ -1019,11 +1019,11 @@ INCLUDE_ASM("main/lessonman", OnUpdate__19cLessonIntroHandlerR10cLessonMan);
 #ifdef SKIP_ASM
 void cLessonIntroHandler::OnUpdate(cLessonMan& man)
 {
-    func_0014C020(man.Rider->Unknown6CF4, 1.0f);
+    updateBoarderAnim(man.Rider->Unknown6CF4, 1.0f);
     func_0014C0F0(man.Rider->Unknown6CF4);
-    if (playerOf(man.Rider)->func_00150F10()) {
+    if (playerOf(man.Rider)->isClipFinished()) {
         man.Unknown3C = 0;
-        man.func_0012FF48(3);
+        man.setNextState(3);
     }
 }
 #endif
@@ -1032,7 +1032,7 @@ INCLUDE_ASM("main/lessonman", OnGainState__19cLessonStartHandlerR10cLessonMan);
 #ifdef SKIP_ASM
 void cLessonStartHandler::OnGainState(cLessonMan& man)
 {
-    man.Cues.Script.func_0012F628();
+    man.Cues.Script.reset();
     man.Cues.Current = -1;
 }
 #endif
@@ -1042,7 +1042,7 @@ INCLUDE_ASM("main/lessonman", OnUpdate__19cLessonStartHandlerR10cLessonMan);
 void cLessonStartHandler::OnUpdate(cLessonMan& man)
 {
     if (!isScriptPlaying(D_002852F8.getGame()->Views[0].Camera)) {
-        man.func_0012FF48(4);
+        man.setNextState(4);
     }
 }
 #endif
@@ -1051,7 +1051,7 @@ INCLUDE_ASM("main/lessonman", OnGainState__18cLessonWaitHandlerR10cLessonMan);
 #ifdef SKIP_ASM
 void cLessonWaitHandler::OnGainState(cLessonMan& man)
 {
-    man.func_00130ED0();
+    man.setupWaitMenu();
 }
 #endif
 
@@ -1059,10 +1059,10 @@ INCLUDE_ASM("main/lessonman", OnUpdate__18cLessonWaitHandlerR10cLessonMan);
 #ifdef SKIP_ASM
 void cLessonWaitHandler::OnUpdate(cLessonMan& man)
 {
-    if (man.func_00130C18() & 0x800) {
+    if (man.updateMenu() & 0x800) {
         if (man.Selected == 0) {
             backdrop()->playConfirmSound();
-            man.func_0012FF48(5);
+            man.setNextState(5);
         }
     }
 }
@@ -1072,7 +1072,7 @@ INCLUDE_ASM("main/lessonman", OnGainState__22cLessonPracticeHandlerR10cLessonMan
 #ifdef SKIP_ASM
 void cLessonPracticeHandler::OnGainState(cLessonMan& man)
 {
-    D_002852F8.getGame()->OverlayMan->func_001A32C8(0xA, -1);
+    D_002852F8.getGame()->OverlayMan->hideOverlay(0xA, -1);
     D_002852F8.getGame()->OverlayMan->showOverlay(0xE, -1);
     D_002852F8.getGame()->AI->setAIState(AIS_Countdown);
 }
@@ -1082,7 +1082,7 @@ INCLUDE_ASM("main/lessonman", OnUpdate__22cLessonPracticeHandlerR10cLessonMan);
 #ifdef SKIP_ASM
 void cLessonPracticeHandler::OnUpdate(cLessonMan& man)
 {
-    man.Cues.func_00131A40();
+    man.Cues.update();
     if (man.Unknown2DC) {
         if (man.Unknown2E0 == 0.0f) {
             int clip;
@@ -1101,21 +1101,21 @@ void cLessonPracticeHandler::OnUpdate(cLessonMan& man)
                 clip = D_002AA148[BXrand() % 3];
                 break;
             }
-            func_0014CD18(reinterpret_cast<int>(man.Rider->Unknown6CF4), clip, 0, 5);
+            playBoarderClip(reinterpret_cast<int>(man.Rider->Unknown6CF4), clip, 0, 5);
             if (characterOf(man.Rider) != 1) {
                 man.Unknown3C = 1;
             }
-        } else if (playerOf(man.Rider)->func_00150F10()) {
+        } else if (playerOf(man.Rider)->isClipFinished()) {
             man.Unknown3C = 0;
         } else {
-            func_0014C020(man.Rider->Unknown6CF4, 1.0f);
+            updateBoarderAnim(man.Rider->Unknown6CF4, 1.0f);
             func_0014C0F0(man.Rider->Unknown6CF4);
         }
         man.Unknown2E0 += 1.0f / 60.0f;
         if (man.Unknown2E0 >= 8.0f) {
-            if (playerOf(man.Rider)->func_00150F10()) {
+            if (playerOf(man.Rider)->isClipFinished()) {
                 man.Unknown3C = 0;
-                man.func_0012FF48(6);
+                man.setNextState(6);
             }
         }
     }
@@ -1134,14 +1134,14 @@ INCLUDE_ASM("main/lessonman", OnGainState__17cLessonEndHandlerR10cLessonMan);
 void cLessonEndHandler::OnGainState(cLessonMan& man)
 {
     D_002852F8.getGame()->OverlayMan->showOverlay(0xA, -1);
-    D_002852F8.getGame()->OverlayMan->func_001A32C8(0xE, -1);
+    D_002852F8.getGame()->OverlayMan->hideOverlay(0xE, -1);
     cBxCamera* camera = D_002852F8.getGame()->Views[0].Camera;
-    camera->func_0015DA00(D_002C4138);
+    camera->startScript(D_002C4138);
     D_002852F8.getGame()->AI->endLesson();
     tLessonPlayerView* player = humanPlayer();
     player->Input->Pad->Key = 0;
-    player->Rider->func_0010A1B8();
-    man.func_00130E70();
+    player->Rider->doFinishEvent();
+    man.setupLessonEndMenu();
 }
 #endif
 
@@ -1149,15 +1149,15 @@ INCLUDE_ASM("main/lessonman", OnUpdate__17cLessonEndHandlerR10cLessonMan);
 #ifdef SKIP_ASM
 void cLessonEndHandler::OnUpdate(cLessonMan& man)
 {
-    if (man.func_00130C18() & 0x800) {
+    if (man.updateMenu() & 0x800) {
         if (man.Selected == 1) {
             backdrop()->playConfirmSound();
-            man.func_00130D50();
+            man.clearWorld();
             D_002852F8.getGame()->AI->setAIState(AIS_RestartLesson);
         } else if (man.Selected == 0) {
             D_0027BC08[0] = 0x10;
             backdrop()->playConfirmSound();
-            D_002852F8.getGame()->LessonMan->func_0012FF48(7);
+            D_002852F8.getGame()->LessonMan->setNextState(7);
         }
     }
 }
@@ -1175,8 +1175,8 @@ INCLUDE_ASM("main/lessonman", OnUpdate__18cLessonExitHandlerR10cLessonMan);
 void cLessonExitHandler::OnUpdate(cLessonMan& man)
 {
     D_002852F8.getGame()->IsLeaving = true;
-    D_002852F8.getGame()->OverlayMan->func_001A32C8(0xA, -1);
-    D_002852F8.getGame()->OverlayMan->func_001A32C8(0xE, -1);
+    D_002852F8.getGame()->OverlayMan->hideOverlay(0xA, -1);
+    D_002852F8.getGame()->OverlayMan->hideOverlay(0xE, -1);
 }
 #endif
 
@@ -1184,7 +1184,7 @@ INCLUDE_ASM("main/lessonman", OnGainState__21cRestartLessonHandlerR3cAI);
 #ifdef SKIP_ASM
 void cRestartLessonHandler::OnGainState(cAI& ai)
 {
-    D_002852F8.getGame()->LessonMan->func_0012FF48(2);
+    D_002852F8.getGame()->LessonMan->setNextState(2);
 }
 #endif
 
@@ -1192,7 +1192,7 @@ INCLUDE_ASM("main/lessonman", OnGainState__18cLoadLessonHandlerR3cAI);
 #ifdef SKIP_ASM
 void cLoadLessonHandler::OnGainState(cAI& ai)
 {
-    D_002795B8.func_00146EC8();
+    D_002795B8.streamLessonBanks();
     ai.IsLoading = 1;
 }
 #endif
@@ -1201,10 +1201,10 @@ INCLUDE_ASM("main/lessonman", OnUpdate__18cLoadLessonHandlerR3cAI);
 #ifdef SKIP_ASM
 void cLoadLessonHandler::OnUpdate(cAI& ai)
 {
-    ai.func_001014F0(0);
+    ai.updateModelLoad(0);
     if (ai.IsLoading == 0) {
         D_002852F8.getGame()->LessonMan->resetPlayer();
-        D_002852F8.getGame()->LessonMan->func_0012FF48(2);
+        D_002852F8.getGame()->LessonMan->setNextState(2);
         ai.forceAIState(AIS_PreLesson);
     }
 }
@@ -1240,9 +1240,9 @@ void cEndLessonHandler::OnUpdate(cAI& ai)
 }
 #endif
 
-INCLUDE_ASM("main/lessonman", func_001316F0__10cLessonMani);
+INCLUDE_ASM("main/lessonman", getText__10cLessonMani);
 #ifdef SKIP_ASM
-const unsigned short* cLessonMan::func_001316F0(int id)
+const unsigned short* cLessonMan::getText(int id)
 {
     return reinterpret_cast<const unsigned short*>(func_0019A998(id));
 }
@@ -1255,9 +1255,9 @@ INCLUDE_ASM("main/lessonman", func_001317F8);
 extern "C" void func_001317F8(cUnknown295E90* graphics, int textureId, int context)
 {
     if (textureId < 0) {
-        D_002913B0.func_001C5048(-1, context);
+        D_002913B0.SetTexture(-1, context);
     } else {
-        D_002913B0.func_001C5048(textureId, context);
+        D_002913B0.SetTexture(textureId, context);
     }
 }
 #endif
@@ -1266,7 +1266,7 @@ INCLUDE_ASM("main/lessonman", func_00131818);
 #ifdef SKIP_ASM
 extern "C" void func_00131818(cUnknown295E90* graphics, int layer)
 {
-    D_002913B0.func_001C52E8(layer);
+    D_002913B0.SetDrawLayer(layer);
 }
 #endif
 
@@ -1282,20 +1282,20 @@ INCLUDE_ASM("main/lessonman", func_00131838);
 #ifdef SKIP_ASM
 extern "C" void func_00131838(cUnknown295E90* graphics)
 {
-    D_002913B0.func_001C5918();
+    D_002913B0.ApplyView();
 }
 #endif
 
-INCLUDE_ASM("main/lessonman", func_00131848);
+INCLUDE_ASM("main/lessonman", PopViewport);
 #ifdef SKIP_ASM
 // 95.3%: the decrement and the loading of the view's size are in the other order
 // Goes back to the view before.
-extern "C" void func_00131848(cUnknown295E90* graphics)
+extern "C" void PopViewport(cUnknown295E90* graphics)
 {
     ASSERT(graphics);
     graphics->View--;
     cUnknown295E90::tView& view = graphics->Views[graphics->View];
-    graphics->func_001319B0(view.X, view.Y, view.W, view.H);
+    graphics->SetViewportWindow(view.X, view.Y, view.W, view.H);
     if (view.Unknown00 == 0) {
         func_00131958(graphics, view.Unknown1C, view.Unknown14, view.Unknown18);
     } else {
@@ -1313,7 +1313,7 @@ extern "C" void func_00131848(cUnknown295E90* graphics)
         current.Unknown2C = bottom;
         current.Unknown14 = zNear;
         current.Unknown18 = zFar;
-        D_002913B0.func_001C59C0(current.X, current.Y, current.W, current.H, current.Unknown14, current.Unknown18,
+        D_002913B0.SetViewportOrthographic(current.X, current.Y, current.W, current.H, current.Unknown14, current.Unknown18,
                                  current.Unknown20, current.Unknown24, current.Unknown28, current.Unknown2C);
     }
 }
@@ -1328,19 +1328,19 @@ extern "C" void func_00131958(cUnknown295E90* graphics, float fov, float zNear, 
     view.Unknown14 = zNear;
     view.Unknown18 = zFar;
     view.Unknown1C = fov;
-    D_002913B0.func_001C5358(view.X, view.Y, view.W, view.H, zNear, zFar, fov);
+    D_002913B0.SetViewportPerspective(view.X, view.Y, view.W, view.H, zNear, zFar, fov);
 }
 #endif
 
-INCLUDE_ASM("main/lessonman", func_001319B0__14cUnknown295E90ffff);
+INCLUDE_ASM("main/lessonman", SetViewportWindow__14cUnknown295E90ffff);
 #ifdef SKIP_ASM
-void cUnknown295E90::func_001319B0(float x, float y, float w, float h)
+void cUnknown295E90::SetViewportWindow(float x, float y, float w, float h)
 {
     Views[View].X = x;
     Views[View].Y = y;
     Views[View].W = w;
     Views[View].H = h;
-    D_002913B0.func_001C5860(x, y, w, h);
+    D_002913B0.SetViewportWindow(x, y, w, h);
 }
 #endif
 
@@ -1352,9 +1352,9 @@ void cLessonMan::func_00131A00(int value)
 }
 #endif
 
-INCLUDE_ASM("main/lessonman", func_00131A08__10cLessonMan);
+INCLUDE_ASM("main/lessonman", getCharacter__10cLessonMan);
 #ifdef SKIP_ASM
-int cLessonMan::func_00131A08()
+int cLessonMan::getCharacter()
 {
     return characterOf(Rider);
 }
@@ -1382,19 +1382,19 @@ void cLessonStateHandler::OnLoseState(cLessonMan& man)
 }
 #endif
 
-INCLUDE_ASM("main/lessonman", func_00131A38__11cLessonCuesP14cScreenOverlay);
+INCLUDE_ASM("main/lessonman", draw__11cLessonCuesP14cScreenOverlay);
 #ifdef SKIP_ASM
-void cLessonCues::func_00131A38(cScreenOverlay* overlay)
+void cLessonCues::draw(cScreenOverlay* overlay)
 {
-    Script.func_0012FA58(overlay);
+    Script.draw(overlay);
 }
 #endif
 
-INCLUDE_ASM("main/lessonman", func_00131A40__11cLessonCues);
+INCLUDE_ASM("main/lessonman", update__11cLessonCues);
 #ifdef SKIP_ASM
-void cLessonCues::func_00131A40()
+void cLessonCues::update()
 {
-    Script.func_0012F748();
+    Script.update();
 }
 #endif
 
@@ -1412,21 +1412,21 @@ cLessonScript::~cLessonScript()
 }
 #endif
 
-INCLUDE_ASM("main/lessonman", func_00131AC0__14tLessonAnimSeti);
+INCLUDE_ASM("main/lessonman", playBackwards__14tLessonAnimSeti);
 #ifdef SKIP_ASM
-void tLessonAnimSet::func_00131AC0(int index)
+void tLessonAnimSet::playBackwards(int index)
 {
     ASSERT(static_cast<unsigned int>(index) < 0x12 && Anims[index]);
-    Anims[index]->func_0012F448();
+    Anims[index]->playBackwards();
 }
 #endif
 
-INCLUDE_ASM("main/lessonman", func_00131B00__14tLessonAnimSeti);
+INCLUDE_ASM("main/lessonman", play__14tLessonAnimSeti);
 #ifdef SKIP_ASM
-void tLessonAnimSet::func_00131B00(int index)
+void tLessonAnimSet::play(int index)
 {
     ASSERT(static_cast<unsigned int>(index) < 0x12 && Anims[index]);
-    Anims[index]->func_0012F428();
+    Anims[index]->play();
 }
 #endif
 

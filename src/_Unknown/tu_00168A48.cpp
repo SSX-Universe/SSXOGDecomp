@@ -16,7 +16,7 @@ class cCourseData;
 extern cCourseData gCourseData;
 struct tInstanceRecord;
 #include "object/animobject.h"
-tInstanceRecord* func_002237F8(cCourseData* table, tInstanceId id);
+tInstanceRecord* findCourseInstance(cCourseData* table, tInstanceId id);
 extern float D_0028AD40[];
 extern "C" void func_00169508(cFE3DObject* object);
 // A list node: an object, the nodes before and after it, and its layer. Descriptive name.
@@ -135,7 +135,7 @@ void func_00168C10()
     D_00295E90.Unknown3D4[1] = D_00295E90.Unknown3D4[0];
     D_00295E90.Unknown3D4++;
     D_00295E90.Unknown3D0++;
-    D_00295E90.func_001319B0(0.0f, 0.0f, width, height);
+    D_00295E90.SetViewportWindow(0.0f, 0.0f, width, height);
     D_00295E90.setOrtho(-width * 0.5f, -height * 0.5f, width, height, 0.0f, 100000.0f);
     D_00295E90.Unknown3D4->identity();
     D_002913B0.setView(*D_00295E90.Unknown3D4);
@@ -172,7 +172,7 @@ int cFE3DObject::func_00168E88(int id, int value)
     tInstanceId ref;
     ref.Section = id >> 8;
     ref.Index = id & 0xFF;
-    tInstanceRecord* inst = func_002237F8(&gCourseData, ref);
+    tInstanceRecord* inst = findCourseInstance(&gCourseData, ref);
     if (inst) {
         if (!Unknown118.UnknownC) {
             Unknown118.UnknownC = reinterpret_cast<int>(this);
@@ -191,7 +191,7 @@ int cFE3DObject::func_00168F18(int id)
     tInstanceId ref;
     ref.Section = id >> 8;
     ref.Index = id & 0xFF;
-    return reinterpret_cast<int>(func_002237F8(&gCourseData, ref));
+    return reinterpret_cast<int>(findCourseInstance(&gCourseData, ref));
 }
 #endif
 
@@ -559,7 +559,7 @@ int cFE3DList::func_00169B50(int id)
     tInstanceId ref;
     ref.Section = (id & 0xFFFFFFF) >> 8;
     ref.Index = id & 0xFF;
-    tInstanceRecord* inst = func_002237F8(&gCourseData, ref);
+    tInstanceRecord* inst = findCourseInstance(&gCourseData, ref);
     if (!inst) {
         return 1;
     }
@@ -697,9 +697,9 @@ extern "C" void func_00169E50(cFE3DList* list, int lights)
     list->func_00169C98();
     while (list->Current) {
         int layer = D_002913B0.Unknown14;
-        D_00295E90.func_0011ED18(list->Current[3]);
+        D_00295E90.SetDrawLayer(list->Current[3]);
         reinterpret_cast<cFE3DObject*>(*list->Current)->func_001695F0(lights);
-        D_00295E90.func_0011ED18(layer);
+        D_00295E90.SetDrawLayer(layer);
         list->func_00169CB8();
     }
 }
@@ -903,7 +903,7 @@ INCLUDE_ASM("_Unknown/tu_00168A48", func_0016A4F8__11cFE3DObjecti);
 #ifdef SKIP_ASM
 void cFE3DObject::func_0016A4F8(int layer)
 {
-    D_002913B0.func_001C52E8(layer);
+    D_002913B0.SetDrawLayer(layer);
 }
 #endif
 
@@ -915,7 +915,7 @@ void cUnknown295E90::func_0016A508(float x, float y, float w, float h)
     Views[View].Y = y;
     Views[View].W = w;
     Views[View].H = h;
-    D_002913B0.func_001C5860(x, y, w, h);
+    D_002913B0.SetViewportWindow(x, y, w, h);
 }
 #endif
 

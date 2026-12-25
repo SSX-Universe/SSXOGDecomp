@@ -86,7 +86,7 @@ struct tInstanceRecord {
     union {
         /* 0xC0 */ int m_iModel;
         /* 0xC0 */ tModelRecord* m_Model;
-        /* 0xC0 */ tInstanceId UnknownC0; // this game: what func_002236E8 finds the collision trees with
+        /* 0xC0 */ tInstanceId UnknownC0; // this game: what getSphereTreeInfo finds the collision trees with
     };
     // The neighbours of a fence, as ids (Tricky has pointers here).
     /* 0xC4 */ tInstanceId UnknownC4; // the previous one
@@ -102,8 +102,8 @@ struct tInstanceRecord {
         /* 0xF0 */ int m_iMaterialBlock; // the block's number until the course is resolved
         /* 0xF0 */ tMaterialBlockRecord* m_MaterialBlock;
     };
-    /* 0xF4 */ short UnknownF4; // the index of its collision trees (cCourseData::func_002236E8)
-    /* 0xF6 */ short UnknownF6; // the instance's collision sound, or negative: a patch of bank 2, plus 1000 or 2000 (cBXAudio::func_001FEDD0)
+    /* 0xF4 */ short UnknownF4; // the index of its collision trees (cCourseData::getSphereTreeInfo)
+    /* 0xF6 */ short UnknownF6; // the instance's collision sound, or negative: a patch of bank 2, plus 1000 or 2000 (cBXAudio::CollisionSound)
     /* 0xF8 */ char UnknownF8[8];
     /* 0x100 */ cControllerNode* m_pActiveNode; // the node driving the instance
 

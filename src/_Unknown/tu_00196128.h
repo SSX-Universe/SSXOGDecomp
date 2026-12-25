@@ -41,8 +41,8 @@ public:
     void func_00195A48();
     void func_00195C88(int count, int cursor);
     void func_00195DE0(int count, int cursor);
-    void func_001965B8();
-    void func_00195FF0();
+    void beginHighlight();
+    void stopReplay();
     void func_00196028(cFont* font);
     void func_00196070(float x, float y, float width, float height);
     int func_00196088(const unsigned short* text);

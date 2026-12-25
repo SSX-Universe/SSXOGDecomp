@@ -60,21 +60,21 @@ public:
     cBxReplayFrame();
     void write(const char* data, int size); // 0x001973F0
     void read(char* data, int size);        // 0x001978A0
-    void func_001979A0(char* data, int size); // reads without moving the read cursor
-    void func_00197218(); // zeroes it
-    void func_00197388(); // puts the read cursor at the start
-    void func_001973A0(); // puts the write cursor at the start, with a first block
-    void func_00197578(cBxReplayFrame* from, int size); // copies size bytes from another frame
-    void func_00197610(const char* data, int size); // writes over what is there, without new blocks
-    void func_00197738(int size); // moves the write cursor on
-    void func_001979E8(int size); // moves the read cursor on
-    int func_00197A98(); // the third word of the record at the read cursor
-    int func_00197B20(); // the room in its blocks
-    bool func_00197B58(char** data, const char* header); // reads a saved frame's blocks
-    tReplayFrameBlock* func_00197248(); // a new block; frees the oldest replay frame if there is no room
-    tReplayFrameBlock* func_00197320(); // a new block
-    void func_00197ED8(); // frees the blocks
-    void func_00197F28(cBxReplayFrame* from); // takes over another frame's blocks
+    void peekReplayData(char* data, int size); // reads without moving the read cursor
+    void clear(); // zeroes it
+    void readRewind(); // puts the read cursor at the start
+    void writeRewind(); // puts the write cursor at the start, with a first block
+    void copyFrom(cBxReplayFrame* from, int size); // copies size bytes from another frame
+    void overwrite(const char* data, int size); // writes over what is there, without new blocks
+    void writeSkip(int size); // moves the write cursor on
+    void readSkip(int size); // moves the read cursor on
+    int peekObjNodeType(); // the third word of the record at the read cursor
+    int getCapacity(); // the room in its blocks
+    bool loadBlock(char** data, const char* header); // reads a saved frame's blocks
+    tReplayFrameBlock* allocBlock(); // a new block; frees the oldest replay frame if there is no room
+    tReplayFrameBlock* newBlock(); // a new block
+    void purgeBlock(); // frees the blocks
+    void takeFrom(cBxReplayFrame* from); // takes over another frame's blocks
     // replay/replay's copies of three inline functions (they end in a call, so they are not inlined).
     void func_0019A6B8();
     void func_0019A6C0();
@@ -95,7 +95,7 @@ public:
     }
     void nextWriteBlock()
     {
-        WriteBlock->Next = func_00197248();
+        WriteBlock->Next = allocBlock();
         WriteBlock = WriteBlock->Next;
         WriteData = WriteBlock->Data;
     }
@@ -111,7 +111,7 @@ public:
     /* 0x0C */ char* WriteData;
     /* 0x10 */ char* ReadData;
     /* 0x14 */ int Size; // bytes written
-    /* 0x18 */ tReplayFrameCursor Cursor18; // the read cursor func_00197A98 keeps
+    /* 0x18 */ tReplayFrameCursor Cursor18; // the read cursor peekObjNodeType keeps
     /* 0x20 */ tReplayFrameCursor Cursor20;
 };
 

@@ -69,7 +69,7 @@ INCLUDE_ASM("main/loadmodules", func_00216818__11cLoadModule);
 void cLoadModule::func_00216818()
 {
     D_00295E90.func_00168740();
-    while (!D_002913B0.func_001C3A08()) {
+    while (!D_002913B0.IsFrameReady()) {
     }
     ASSERT(D_002C58B4 == 0);
     D_002C58B4 = this;
@@ -83,7 +83,7 @@ void cLoadModule::func_00216870()
     func_002168F8();
     ASSERT(D_002C58B4 == this);
     D_002C58B4 = 0;
-    while (!D_002913B0.func_001C3A58()) {
+    while (!D_002913B0.isRenderThreadIdle()) {
     }
     D_00295E90.func_00168730();
 }
@@ -160,14 +160,14 @@ void cUnknown216900::func_00216B18()
             Fade = 0.0f;
         }
     }
-    if (D_002913B0.func_001C3A08()) {
-        D_00295E90.func_001319B0(0.0f, 0.0f, D_002913B0.Unknown240, D_002913B0.Unknown244);
+    if (D_002913B0.IsFrameReady()) {
+        D_00295E90.SetViewportWindow(0.0f, 0.0f, D_002913B0.Unknown240, D_002913B0.Unknown244);
         D_00295E90.setOrtho(0.0f, 0.0f, 640.0f, 480.0f, 0.0f, 1000.0f);
         D_00295E90.Unknown3D4->identity();
         D_002913B0.setView(*D_00295E90.Unknown3D4);
-        D_00295E90.func_0011ED18(4);
+        D_00295E90.SetDrawLayer(4);
         func_00217110();
-        D_00295E90.func_0011ED18(6);
+        D_00295E90.SetDrawLayer(6);
         tARGB* drawColour = &gShapeRenderer.Colour;
         drawColour->A = 1.0f;
         drawColour->R = 1.0f;
@@ -176,7 +176,7 @@ void cUnknown216900::func_00216B18()
         Font.func_001A1260(560.0f, 440.0f, "Loading...");
         func_00216E88(Unknown3C * (EA::Math::kPi / 2.0f));
         if (Fade > 0.0f) {
-            D_00295E90.func_0011ED18(0x13);
+            D_00295E90.SetDrawLayer(0x13);
             D_00295E90.func_0011ECD8(-1, 1);
             const tARGB* colour = &Unknown48;
             if (Unknown44 != 0) {
@@ -221,10 +221,10 @@ void cUnknown216900::func_00216E88(float angle)
     float w = fCos(angle) * 40.5f;
     float x = 540.0f - w * 0.5f;
     float h = 45.0f;
-    D_00295E90.func_0011ED18(6);
+    D_00295E90.SetDrawLayer(6);
     gShapeRenderer.setColour(1.0f, 0.0f, 0.0f, 0.0f);
     gShapeRenderer.func_0019FB08(x + 2.0f, 429.5f, w, h, top, left, right, bottom);
-    D_00295E90.func_0011ED18(7);
+    D_00295E90.SetDrawLayer(7);
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
     gShapeRenderer.func_0019FB08(x, 427.5f, w, h, top, left, right, bottom);
 }
@@ -266,7 +266,7 @@ INCLUDE_ASM("main/loadmodules", __14cUnknown2171B0i);
 #ifdef SKIP_ASM
 cUnknown2171B0::cUnknown2171B0(int track)
 {
-    gpBXAudio->func_001FC6C0();
+    gpBXAudio->LoadLoadingScreenBank();
     Track = track;
     switch (track) {
     case 0:
@@ -307,7 +307,7 @@ cUnknown2171B0::cUnknown2171B0(int track)
     Text.setUnknown1420(0, 0, 1);
     Text.func_0019B0B8(1.25f, 1.25f);
     if (D_002C58B0 == 0) {
-        Text.func_0019AF58(gGameData.func_00152CA8());
+        Text.func_0019AF58(gGameData.getNextTip());
     } else {
         Unknown14C0 = 0.0f;
         Unknown14C4 = 0;
@@ -324,7 +324,7 @@ INCLUDE_ASM("main/loadmodules", _$_14cUnknown2171B0);
 #ifdef SKIP_ASM
 cUnknown2171B0::~cUnknown2171B0()
 {
-    gpBXAudio->func_001FC918();
+    gpBXAudio->UnloadLoadingScreenBank();
 }
 #endif
 
@@ -379,7 +379,7 @@ cUnknown217618::cUnknown217618(int rider)
 {
     ASSERT(static_cast<unsigned int>(rider) < 8);
     void* file;
-    if (gGameData.func_00154C98(0)) {
+    if (gGameData.getPoints(0)) {
         file = REAL__loadfileadr_("data/textures/congrats.ssh", 0);
     } else {
         file = REAL__loadfileadr_(D_002BD938[rider], 0);
@@ -416,7 +416,7 @@ INCLUDE_ASM("main/loadmodules", func_00217810__14cUnknown295E90);
 #ifdef SKIP_ASM
 void cUnknown295E90::func_00217810()
 {
-    D_002913B0.func_001C4F10();
+    D_002913B0.PurgeTextures();
 }
 #endif
 
@@ -424,7 +424,7 @@ INCLUDE_ASM("main/loadmodules", func_00217820__14cUnknown295E90);
 #ifdef SKIP_ASM
 void cUnknown295E90::func_00217820()
 {
-    D_002913B0.func_001C4EF0();
+    D_002913B0.UploadTextures();
 }
 #endif
 
@@ -432,7 +432,7 @@ INCLUDE_ASM("main/loadmodules", func_00217830__14cUnknown295E90i);
 #ifdef SKIP_ASM
 void cUnknown295E90::func_00217830(int value)
 {
-    D_002913B0.func_001C4EE8(value);
+    D_002913B0.InitTextures(value);
 }
 #endif
 
@@ -441,9 +441,9 @@ INCLUDE_ASM("main/loadmodules", func_00217840__14cUnknown295E90ii);
 void cUnknown295E90::func_00217840(int textureId, int context)
 {
     if (textureId < 0) {
-        D_002913B0.func_001C5048(-1, context);
+        D_002913B0.SetTexture(-1, context);
     } else {
-        D_002913B0.func_001C5048(textureId, context);
+        D_002913B0.SetTexture(textureId, context);
     }
 }
 #endif
@@ -460,7 +460,7 @@ INCLUDE_ASM("main/loadmodules", func_00217870__14cUnknown295E90i);
 #ifdef SKIP_ASM
 void cUnknown295E90::func_00217870(int layer)
 {
-    D_002913B0.func_001C52E8(layer);
+    D_002913B0.SetDrawLayer(layer);
 }
 #endif
 
@@ -473,7 +473,7 @@ void cUnknown295E90::func_00217880(float x, float y, float w, float h)
     Views[View].Y = y;
     Views[View].W = w;
     Views[View].H = h;
-    D_002913B0.func_001C5860(x, y, w, h);
+    D_002913B0.SetViewportWindow(x, y, w, h);
 }
 #endif
 
@@ -481,7 +481,7 @@ INCLUDE_ASM("main/loadmodules", func_002178D0__14cUnknown295E90);
 #ifdef SKIP_ASM
 void cUnknown295E90::func_002178D0()
 {
-    D_002913B0.func_001C4CA0();
+    D_002913B0.DrawFrame();
 }
 #endif
 

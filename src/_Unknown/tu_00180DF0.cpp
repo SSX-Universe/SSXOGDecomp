@@ -22,7 +22,7 @@ cFE3DPlayerScreen::cFE3DPlayerScreen(tFE3DModule* module)
 {
     UnknownB50 = module;
     UnknownB38 = 9;
-    gGameData.func_00154218(1);
+    gGameData.clearSlot(1);
 }
 #endif
 
@@ -64,11 +64,11 @@ int cFE3DPlayerScreen::func_0016DC60()
         func_0016EAE0(0x12E);
     }
     if (input & 0x880) {
-        gpBXAudio->func_001FAEA0();
+        gpBXAudio->PlayFrontEndSelect();
         func_00170480(UnknownB50->Unknown46C);
         if (func_0016F348(0) == 0x12E) {
             UnknownB50->Unknown470 = 1;
-            gGameData.func_001540A8(1, 3);
+            gGameData.setupSlot(1, 3);
         }
         int screen;
         int value;
@@ -76,10 +76,10 @@ int cFE3DPlayerScreen::func_0016DC60()
         func_001707A8(screen, -1);
         return 4;
     } else if (input & 0x120) {
-        gpBXAudio->func_001FAEA0();
+        gpBXAudio->PlayFrontEndSelect();
         return 3;
     } else if (input & 0x10) {
-        gpBXAudio->func_001FAEA0();
+        gpBXAudio->PlayFrontEndSelect();
         func_001707A8(7, -1);
         UnknownB50->Unknown4F4 = 1;
         return 4;

@@ -30,13 +30,13 @@ public:
     cBackdropOverlay();
     virtual ~cBackdropOverlay() {}
 
-    void func_001AA010();
-    void func_001A99C0();
-    void func_001A9810();
-    void func_001A9AE0(float x, float y, float w, float h); // draws a box
+    void drawPromptMessage();
+    void drawPanels();
+    void drawBackdrop();
+    void drawBox(float x, float y, float w, float h); // draws a box
     void func_001A9CA0(int flags, float x, float y, float width, float height); // a box of pictures
-    void func_001AB130(int index); // moves an arrow
-    void func_001A9E20(const unsigned short* a, const unsigned short* b, const unsigned short* c, const unsigned short* d,
+    void updateArrow(int index); // moves an arrow
+    void setMessage(const unsigned short* a, const unsigned short* b, const unsigned short* c, const unsigned short* d,
                        const unsigned short* e);
     void func_001AAE20();
     int getMessageAnswer(int pad);
@@ -137,8 +137,8 @@ public:
     /* 0x3C */ int Unknown3C[2]; // per view: show the lines
     /* 0x44 */ int Unknown44[2]; // per view: the number of lines, the end mark among them
 
-    void func_001AE280(const tPopLine* lines, int view);
-    void func_001AE338(const tPopLine* line, int view);
+    void addPopLines(const tPopLine* lines, int view);
+    void addPopLine(const tPopLine* line, int view);
 };
 
 extern float gResultsRowPositions[]; // the columns' places
@@ -171,7 +171,7 @@ public:
     void setColumnWidth(int index, float delta) { gResultsColumnPositions[index + 1] = gResultsColumnPositions[index] + delta; }
     void setColumnAlign(int index, int align) { gResultsColumnAlign[index] = align; }
 
-    void func_001AB478(float x);
+    void setColumns(float x);
     void func_001AB548();
     void clear();
 
@@ -214,7 +214,7 @@ public:
 
 class cHiScoreRecordOverlay : public cResultsOverlay {
 public:
-    int func_001B4580(); // fills the next table; 0 when there is none
+    int showNextRecordTable(); // fills the next table; 0 when there is none
     cHiScoreRecordOverlay();
     virtual ~cHiScoreRecordOverlay() {}
     virtual void renderBack();
@@ -254,17 +254,17 @@ public:
     cSaveOverlay();
     virtual ~cSaveOverlay() {}
     // The memory card dialogue's drawing.
-    virtual void func_001DC478(const unsigned short* title, const unsigned short* yes, const unsigned short* no,
+    virtual void drawQuestion(const unsigned short* title, const unsigned short* yes, const unsigned short* no,
                                int flag); // a question with the answers under it
-    virtual void func_001DC470(const unsigned short* message); // draws it in a box
-    virtual void func_001DC468();
-    virtual void func_001D9078();
-    virtual int func_001DC460(); // the buttons pressed on the last pad that was read
-    virtual void func_001DC458();
+    virtual void drawMessage(const unsigned short* message); // draws it in a box
+    virtual void drawSaveScreen();
+    virtual void drawSaving();
+    virtual int getInput(); // the buttons pressed on the last pad that was read
+    virtual void drawCardWarning();
 
     bool func_001B7048();
     void drawRect(const tARGB& colour, float x, float y, float w, float h); // draws a rectangle
-    void func_001B7058(int arg);
+    void setTitleText(int arg);
 
     /* 0x178 */ int SaveState; // the screen shown; descriptive name
     /* 0x17C */ int TitleText; // descriptive name
@@ -310,21 +310,21 @@ public:
     virtual void updateOverlay();
     virtual void onShow(int arg);
 
-    void func_001AC838(tPauseMenu* menu); // sizes the menu's box
-    void func_001AC988(int index);
-    void func_001ACB18(); // closes the top menu
-    void func_001ACC50(); // makes the first menu
-    void func_001ACE70(); // the first menu's input
-    void func_001AD040();
-    void func_001AD3F0(); // the second menu's input
-    void func_001AD7D0(); // draws the second menu
-    void func_001ADA48(); // the options page
-    void func_001ACE08();
+    void measureMenu(tPauseMenu* menu); // sizes the menu's box
+    void pushMenu(int index);
+    void popMenu(); // closes the top menu
+    void setupMainMenu(); // makes the first menu
+    void updateMainMenu(); // the first menu's input
+    void setupOptionsMenu();
+    void drawOptionsMenuBack(); // the second menu's input
+    void drawOptionsMenu(); // draws the second menu
+    void updateOptionsMenu(); // the options page
+    void drawMainMenu();
     // Overrides of the memory card dialogue.
-    virtual void func_001DC4C0();
+    virtual void callbackWriteStart();
     virtual int callbackWriteUpdate(int remaining);
     virtual void callbackWriteEnd();
-    virtual void func_001DC4A8();
+    virtual void callbackWriteFailed();
 
     /* 0x180 */ tPauseMenu Menus[2];
     /* 0x3F0 */ tPauseMenu* Stack[2];
@@ -344,17 +344,17 @@ public:
     virtual void updateOverlay();
     virtual void onShow(int arg);
 
-    void func_001AEEE8();
-    void func_001B0FD0(tResultsRider* rider, int align, float x, float y, float width, float height);
+    void setupRaceStandings();
+    void drawRiderName(tResultsRider* rider, int align, float x, float y, float width, float height);
     void func_001AF5F0();
-    void func_001AFC30();
+    void setupRaceResults();
     void func_001B0688();
     void func_001B09B8();
     void func_001B0AA8();
-    virtual void func_001DC4C0();
+    virtual void callbackWriteStart();
     virtual int callbackWriteUpdate(int remaining);
     virtual void callbackWriteEnd();
-    virtual void func_001DC4A8();
+    virtual void callbackWriteFailed();
 
     char Unknown1C4[0xE0];
 };

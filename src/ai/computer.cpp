@@ -558,7 +558,7 @@ bool cComputer::checkForTargets(int* value)
         float best = 1e10f;
         for (int i = 0; i < D_002852F8.getGame()->AI->NumberOfRidersAllocated; i++) {
             if (i != AIIndex) {
-                cBoarder* other = D_002852F8.getGame()->func_00189B78(i);
+                cBoarder* other = D_002852F8.getGame()->getRider(i);
                 if (other->Entry->Unknown50 == Entry->Unknown50 && other->Entry->Unknown50 != 8) {
                     continue;
                 }
@@ -788,7 +788,7 @@ void cComputer::updateSkill()
         int index = CheckID;
         if (index < 0) {
             mAccuracy = BaseAccuracy;
-        } else if (game->func_00189B78(index)->RaceRanking < RaceRanking) {
+        } else if (game->getRider(index)->RaceRanking < RaceRanking) {
             mAccuracy = BaseAccuracy;
         } else {
             mAccuracy = LeadAccuracy;

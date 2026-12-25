@@ -24,10 +24,10 @@ struct tFinishRiderView {
     /* 0x6CF4 */ int Unknown6CF4;
 };
 // The rider's voice (unnamed; 0x0014CD18): plays a sound.
-// The animation player at 0x6CF4 of the rider (ai/riderplayer.h declares func_0014CD18 as this file can't).
+// The animation player at 0x6CF4 of the rider (ai/riderplayer.h declares playBoarderClip as this file can't).
 class cUnknown151980 {
 public:
-    int func_00150F10(); // whether the clip has ended
+    int isClipFinished(); // whether the clip has ended
 
     char Unknown00[8];
     int Unknown08; // the clip's id
@@ -37,9 +37,9 @@ extern int gReplayCameraRider;
 extern int gReplayCamera[];
 extern "C" int isScriptPlaying(void* camera);
 extern "C" void stopScript(void* camera);
-extern "C" void func_00107408__8cBoarderffi(cBoarder* rider, float first, float second);
+extern "C" void putAtDistance__8cBoarderffi(cBoarder* rider, float first, float second);
 extern "C" void func_0013D500(cFinishLineControl* control);
-int func_00159328(int value, int track);
+int getShowoffMedal(int value, int track);
 // Descriptive names.
 static inline tRaceRoster& getRace(cGameData& table) { return table.Roster; }
 static inline cReplay* getReplay()
@@ -50,7 +50,7 @@ static inline cReplay* getReplay()
     return replay;
 }
 static inline bool isPlayback(const cReplay* replay) { return replay->State && replay->State < 0xA; }
-int func_0014CD18(int voice, int sound, int delay, int priority);
+int playBoarderClip(int voice, int sound, int delay, int priority);
 int func_0013D320(cFinishLineControl& control, int rider);
 int func_0013D3C0(cFinishLineControl& control, int rider);
 extern int D_00279548[];
@@ -112,7 +112,7 @@ void cFinishLineControl::update(const tControlCmd& cmd)
         Velocity *= 0.93f;
         Unknown160 *= 0.93f;
         if (isLate || (Brake.X == 0.0f && Lean.X == 0.0f)) {
-            func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0xEC, 0, 5);
+            playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0xEC, 0, 5);
             cFinishLineControlState::FinishState = 2;
             Velocity = t4Vector(0.0f, 0.0f, 0.0f, 0.0f);
             Unknown160 = 0.0f;
@@ -121,11 +121,11 @@ void cFinishLineControl::update(const tControlCmd& cmd)
     case 2:
         Velocity = t4Vector(0.0f, 0.0f, 0.0f, 0.0f);
         Unknown160 = 0.0f;
-        if (isLate || reinterpret_cast<cUnknown151980*>(Unknown6CF4)->func_00150F10()) {
+        if (isLate || reinterpret_cast<cUnknown151980*>(Unknown6CF4)->isClipFinished()) {
             tRaceRoster& race = getRace(gGameData);
             int mode = race.Mode;
             if (mode == 5 || mode == 3) {
-                if (func_00159328(*reinterpret_cast<int*>(reinterpret_cast<char*>(&getUnknown83D0()) + 0x70),
+                if (getShowoffMedal(*reinterpret_cast<int*>(reinterpret_cast<char*>(&getUnknown83D0()) + 0x70),
                                   race.Track) == 3) {
                     func_0013D3C0(*this, Entry->Unknown44);
                 } else {
@@ -143,7 +143,7 @@ void cFinishLineControl::update(const tControlCmd& cmd)
         }
         break;
     case 3:
-        if (reinterpret_cast<cUnknown151980*>(Unknown6CF4)->func_00150F10()) {
+        if (reinterpret_cast<cUnknown151980*>(Unknown6CF4)->isClipFinished()) {
             func_0013D500(this);
             cFinishLineControlState::FinishState = 4;
         }
@@ -173,7 +173,7 @@ int func_0013D320(cFinishLineControl& control, int rider)
             line = 0;
         }
     }
-    return func_0014CD18(riderView(&static_cast<cBoarder&>(control))->Unknown6CF4, D_00279548[line], 0, 5);
+    return playBoarderClip(riderView(&static_cast<cBoarder&>(control))->Unknown6CF4, D_00279548[line], 0, 5);
 }
 #endif
 
@@ -189,7 +189,7 @@ int func_0013D3C0(cFinishLineControl& control, int rider)
             line = 7;
         }
     }
-    return func_0014CD18(riderView(&static_cast<cBoarder&>(control))->Unknown6CF4, D_00279548[line], 0, 5);
+    return playBoarderClip(riderView(&static_cast<cBoarder&>(control))->Unknown6CF4, D_00279548[line], 0, 5);
 }
 #endif
 
@@ -205,7 +205,7 @@ int func_0013D468(cFinishLineControl& control, int rider)
             line = 9;
         }
     }
-    return func_0014CD18(riderView(&static_cast<cBoarder&>(control))->Unknown6CF4, D_00279548[line], 0, 5);
+    return playBoarderClip(riderView(&static_cast<cBoarder&>(control))->Unknown6CF4, D_00279548[line], 0, 5);
 }
 #endif
 
@@ -216,64 +216,64 @@ extern "C" void func_0013D500(cFinishLineControl* control)
 {
     switch (reinterpret_cast<cUnknown151980*>(control->Unknown6CF4)->Unknown08) {
     case 0xED:
-        func_0014CD18(reinterpret_cast<int>(control->Unknown6CF4), 0xEE, 0, 5);
+        playBoarderClip(reinterpret_cast<int>(control->Unknown6CF4), 0xEE, 0, 5);
         break;
     case 0xEF:
-        func_0014CD18(reinterpret_cast<int>(control->Unknown6CF4), 0xF0, 0, 5);
+        playBoarderClip(reinterpret_cast<int>(control->Unknown6CF4), 0xF0, 0, 5);
         break;
     case 0xF1:
-        func_0014CD18(reinterpret_cast<int>(control->Unknown6CF4), 0xF2, 0, 5);
+        playBoarderClip(reinterpret_cast<int>(control->Unknown6CF4), 0xF2, 0, 5);
         break;
     case 0xF3:
-        func_0014CD18(reinterpret_cast<int>(control->Unknown6CF4), 0xF4, 0, 5);
+        playBoarderClip(reinterpret_cast<int>(control->Unknown6CF4), 0xF4, 0, 5);
         break;
     case 0xF5:
-        func_0014CD18(reinterpret_cast<int>(control->Unknown6CF4), 0xF6, 0, 5);
+        playBoarderClip(reinterpret_cast<int>(control->Unknown6CF4), 0xF6, 0, 5);
         break;
     case 0xF7:
-        func_0014CD18(reinterpret_cast<int>(control->Unknown6CF4), 0xF8, 0, 5);
+        playBoarderClip(reinterpret_cast<int>(control->Unknown6CF4), 0xF8, 0, 5);
         break;
     case 0xF9:
-        func_0014CD18(reinterpret_cast<int>(control->Unknown6CF4), 0xFA, 0, 5);
+        playBoarderClip(reinterpret_cast<int>(control->Unknown6CF4), 0xFA, 0, 5);
         break;
     case 0xFB:
-        func_0014CD18(reinterpret_cast<int>(control->Unknown6CF4), 0xFC, 0, 5);
+        playBoarderClip(reinterpret_cast<int>(control->Unknown6CF4), 0xFC, 0, 5);
         break;
     case 0xFD:
-        func_0014CD18(reinterpret_cast<int>(control->Unknown6CF4), 0xFE, 0, 5);
+        playBoarderClip(reinterpret_cast<int>(control->Unknown6CF4), 0xFE, 0, 5);
         break;
     case 0xFF:
-        func_0014CD18(reinterpret_cast<int>(control->Unknown6CF4), 0x100, 0, 5);
+        playBoarderClip(reinterpret_cast<int>(control->Unknown6CF4), 0x100, 0, 5);
         break;
     case 0x101:
-        func_0014CD18(reinterpret_cast<int>(control->Unknown6CF4), 0x102, 0, 5);
+        playBoarderClip(reinterpret_cast<int>(control->Unknown6CF4), 0x102, 0, 5);
         break;
     case 0x103:
-        func_0014CD18(reinterpret_cast<int>(control->Unknown6CF4), 0x104, 0, 5);
+        playBoarderClip(reinterpret_cast<int>(control->Unknown6CF4), 0x104, 0, 5);
         break;
     case 0x105:
-        func_0014CD18(reinterpret_cast<int>(control->Unknown6CF4), 0x106, 0, 5);
+        playBoarderClip(reinterpret_cast<int>(control->Unknown6CF4), 0x106, 0, 5);
         break;
     case 0x107:
-        func_0014CD18(reinterpret_cast<int>(control->Unknown6CF4), 0x108, 0, 5);
+        playBoarderClip(reinterpret_cast<int>(control->Unknown6CF4), 0x108, 0, 5);
         break;
     case 0x109:
-        func_0014CD18(reinterpret_cast<int>(control->Unknown6CF4), 0x10A, 0, 5);
+        playBoarderClip(reinterpret_cast<int>(control->Unknown6CF4), 0x10A, 0, 5);
         break;
     case 0x10B:
-        func_0014CD18(reinterpret_cast<int>(control->Unknown6CF4), 0x10C, 0, 5);
+        playBoarderClip(reinterpret_cast<int>(control->Unknown6CF4), 0x10C, 0, 5);
         break;
     case 0x10D:
-        func_0014CD18(reinterpret_cast<int>(control->Unknown6CF4), 0x10E, 0, 5);
+        playBoarderClip(reinterpret_cast<int>(control->Unknown6CF4), 0x10E, 0, 5);
         break;
     case 0x10F:
-        func_0014CD18(reinterpret_cast<int>(control->Unknown6CF4), 0x110, 0, 5);
+        playBoarderClip(reinterpret_cast<int>(control->Unknown6CF4), 0x110, 0, 5);
         break;
     case 0x111:
-        func_0014CD18(reinterpret_cast<int>(control->Unknown6CF4), 0x112, 0, 5);
+        playBoarderClip(reinterpret_cast<int>(control->Unknown6CF4), 0x112, 0, 5);
         break;
     case 0x113:
-        func_0014CD18(reinterpret_cast<int>(control->Unknown6CF4), 0x114, 0, 5);
+        playBoarderClip(reinterpret_cast<int>(control->Unknown6CF4), 0x114, 0, 5);
         break;
     }
 }
@@ -314,7 +314,7 @@ void cResetWaitControl::loseFocus(int next)
     rider->Unknown370 = 1.0f;
     rider->Unknown374 = 0.0f;
     if (rider->Unknown24 >= 0) {
-        D_002852F8.getGame()->OverlayMan->func_001A32C8(0xC, rider->Unknown24);
+        D_002852F8.getGame()->OverlayMan->hideOverlay(0xC, rider->Unknown24);
     }
 }
 #endif
@@ -354,9 +354,9 @@ void cResetWaitControl::update(const tControlCmd& cmd)
             }
         }
         if (ResetAhead < 0.0f) {
-            func_001071F0(ResetHeight);
+            putAtPath(ResetHeight);
         } else {
-            func_00107408__8cBoarderffi(this, ResetAhead, ResetHeight);
+            putAtDistance__8cBoarderffi(this, ResetAhead, ResetHeight);
         }
     }
     if (D_002852F8.getGame()->Replay && D_002852F8.getGame()->Replay->AutoReplay) {

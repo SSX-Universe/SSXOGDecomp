@@ -6,7 +6,7 @@
 #include "sound/bxaudio.h"
 #include "sound/bxspeech.h"
 
-int func_00159328(int value, int track); // main/raceprogress
+int getShowoffMedal(int value, int track); // main/raceprogress
 
 // The riders' and the announcer's speech: the events the speech library takes, and the members of cBXAudio that
 // send them. The unit's bounds: it starts after the copies of operator delete that end the file before it
@@ -80,7 +80,7 @@ void func_001F0AD0(int* p0, int* p1);
 #include "main/gametable.h"
 extern cGameData gGameData;
 
-// A list the game keeps (unnamed): func_001F2190 sends an event for each kind in it.
+// A list the game keeps (unnamed): SayResultsScreen sends an event for each kind in it.
 struct tSpeechUnknown27E9A8 {
     /* 0x0 */ int Unknown00;
     /* 0x4 */ unsigned int Unknown04; // the kind
@@ -100,13 +100,13 @@ void func_001F1460(int* flags, int place, int track, int mode);
 void func_001F1550(int* flags, int place, int track, int mode);
 void func_001F1608(int* flags, int track);
 void SetRankingBits(int* flags, int surface, int kind);
-int func_001F24D8(cBoarder* rider);
+int getSpeakerRiderBit(cBoarder* rider);
 int func_001F28D0(int value);
 int func_001F2978(int value);
 }
 void bxLogPrint(const char* format, ...); // a print (unnamed)
 
-// Descriptive name: the speech library's number for the game's language in func_001F2850.
+// Descriptive name: the speech library's number for the game's language in SayLessonLine.
 static inline int getSpeechLanguage()
 {
     switch (D_002852F8.Language) {
@@ -130,7 +130,7 @@ static inline cReplay* getReplay()
     return replay;
 }
 
-int func_001EF898();
+int getSpeechLanguageId();
 
 INCLUDE_ASM("sound/bxspeech", func_001EF838);
 #ifdef SKIP_ASM
@@ -145,10 +145,10 @@ void func_001EF838(int* p0, int* p1, int* p2)
 }
 #endif
 
-INCLUDE_ASM("sound/bxspeech", func_001EF898__Fv);
+INCLUDE_ASM("sound/bxspeech", getSpeechLanguageId__Fv);
 #ifdef SKIP_ASM
 // The speech library's number for the game's language (4 for the fourth, else 1).
-int func_001EF898()
+int getSpeechLanguageId()
 {
     switch (D_002852F8.Language) {
     case 0:
@@ -162,15 +162,15 @@ int func_001EF898()
 }
 #endif
 
-INCLUDE_ASM("sound/bxspeech", func_001EF8F0__8cBXAudioii);
+INCLUDE_ASM("sound/bxspeech", SayFrontEndLine__8cBXAudioii);
 #ifdef SKIP_ASM
 // 80.00%: checked against the assembly; the behaviour is the same; retail stores the language in the delay slot of the
 // call to func_001EF838
 // Sends event 0 with a value, a channel as a bit and the language, then plays what the speech library chose.
-void cBXAudio::func_001EF8F0(int value, int channel)
+void cBXAudio::SayFrontEndLine(int value, int channel)
 {
     int mask = 1 << channel;
-    int language = func_001EF898();
+    int language = getSpeechLanguageId();
     func_001EF838(&value, &mask, &language);
     func_002094C8();
 }
@@ -180,7 +180,7 @@ INCLUDE_ASM("sound/bxspeech", func_001EF940__Fii);
 #ifdef SKIP_ASM
 void func_001EF940(int unused, int channel)
 {
-    gpBXAudio->func_001EF8F0(0x100, channel);
+    gpBXAudio->SayFrontEndLine(0x100, channel);
 }
 #endif
 
@@ -188,7 +188,7 @@ INCLUDE_ASM("sound/bxspeech", func_001EF950__Fii);
 #ifdef SKIP_ASM
 void func_001EF950(int unused, int channel)
 {
-    gpBXAudio->func_001EF8F0(0x200, channel);
+    gpBXAudio->SayFrontEndLine(0x200, channel);
 }
 #endif
 
@@ -812,7 +812,7 @@ void func_001F0AD0(int* p0, int* p1)
 }
 #endif
 
-// What func_001F0B28 is told about a rider's trick (unnamed): three numbers in the first word's bytes and two words
+// What SayTrick is told about a rider's trick (unnamed): three numbers in the first word's bytes and two words
 // of flags.
 struct tSpeechTrick {
     union {
@@ -1112,11 +1112,11 @@ static inline int getTrickEventB(int id)
     return -1;
 }
 
-INCLUDE_ASM("sound/bxspeech", func_001F0B28__8cBXAudioP12tSpeechTricki);
+INCLUDE_ASM("sound/bxspeech", SayTrick__8cBXAudioP12tSpeechTricki);
 #ifdef SKIP_ASM
 // 95.37%: checked against the assembly; the behaviour is the same; retail forms the address of D_002852F8 again for
 // its second read of the game, and builds the first words of the event in another order
-void cBXAudio::func_001F0B28(tSpeechTrick* trick, int points)
+void cBXAudio::SayTrick(tSpeechTrick* trick, int points)
 {
     cReplay* replay = getReplay();
     if (replay != 0 && replay->AutoReplay != 0) {
@@ -1479,9 +1479,9 @@ void cBXAudio::func_001F1708()
 }
 #endif
 
-INCLUDE_ASM("sound/bxspeech", func_001F1760__8cBXAudio);
+INCLUDE_ASM("sound/bxspeech", SayEventStart__8cBXAudio);
 #ifdef SKIP_ASM
-void cBXAudio::func_001F1760()
+void cBXAudio::SayEventStart()
 {
     cReplay* replay = getReplay();
     if (replay == 0 || replay->AutoReplay == 0) {
@@ -1656,9 +1656,9 @@ void cBXAudio::func_001F1B08(cBoarder* rider)
 }
 #endif
 
-INCLUDE_ASM("sound/bxspeech", func_001F1B70__8cBXAudioP8cBoarder);
+INCLUDE_ASM("sound/bxspeech", SayTurboUse__8cBXAudioP8cBoarder);
 #ifdef SKIP_ASM
-void cBXAudio::func_001F1B70(cBoarder* rider)
+void cBXAudio::SayTurboUse(cBoarder* rider)
 {
     cReplay* replay = getReplay();
     if (replay == 0 || replay->AutoReplay == 0) {
@@ -1668,9 +1668,9 @@ void cBXAudio::func_001F1B70(cBoarder* rider)
 }
 #endif
 
-INCLUDE_ASM("sound/bxspeech", func_001F1BB8__8cBXAudio);
+INCLUDE_ASM("sound/bxspeech", SayTurboDeny__8cBXAudio);
 #ifdef SKIP_ASM
-void cBXAudio::func_001F1BB8()
+void cBXAudio::SayTurboDeny()
 {
     cReplay* replay = getReplay();
     if (replay == 0 || replay->AutoReplay == 0) {
@@ -1774,10 +1774,10 @@ cReplay* func_001F2128()
 }
 #endif
 
-INCLUDE_ASM("sound/bxspeech", func_001F2138__Fv);
+INCLUDE_ASM("sound/bxspeech", getAnnouncerLanguageId__Fv);
 #ifdef SKIP_ASM
 // The speech library's number for the game's language in the announcer's events (2 for the fourth, else 1).
-int func_001F2138()
+int getAnnouncerLanguageId()
 {
     switch (D_002852F8.Language) {
     case 0:
@@ -1791,7 +1791,7 @@ int func_001F2138()
 }
 #endif
 
-INCLUDE_ASM("sound/bxspeech", func_001F2190__8cBXAudio);
+INCLUDE_ASM("sound/bxspeech", SayResultsScreen__8cBXAudio);
 #ifdef SKIP_ASM
 // 85.75%: checked against the assembly; the behaviour is the same; the saved registers and the code of the kind test
 // in the inner loop
@@ -1801,11 +1801,11 @@ static inline tRaceRoster& getCourse(cGameData& data)
     return data.Roster;
 }
 
-void cBXAudio::func_001F2190()
+void cBXAudio::SayResultsScreen()
 {
     cReplay* replay = getReplay();
     if (replay == 0 || replay->AutoReplay == 0) {
-        int language = func_001F2138();
+        int language = getAnnouncerLanguageId();
         int mode = getCourse(gGameData).getMode();
         switch (mode) {
         case 4:
@@ -1813,7 +1813,7 @@ void cBXAudio::func_001F2190()
             int surface = GetFocusRider()->RaceRanking;
             if (mode == 5) {
                 if (GetFocusRider()->FinishTime > 0.0f) {
-                    switch (func_00159328(gGameData.Unknown1714[0], getCourse(gGameData).getTrack())) {
+                    switch (getShowoffMedal(gGameData.Unknown1714[0], getCourse(gGameData).getTrack())) {
                     case 0:
                         surface = 0;
                         break;
@@ -1900,9 +1900,9 @@ void cBXAudio::func_001F2190()
 }
 #endif
 
-INCLUDE_ASM("sound/bxspeech", func_001F24D8);
+INCLUDE_ASM("sound/bxspeech", getSpeakerRiderBit);
 #ifdef SKIP_ASM
-extern "C" int func_001F24D8(cBoarder* rider)
+extern "C" int getSpeakerRiderBit(cBoarder* rider)
 {
     switch (reinterpret_cast<tSpeechRiderInfo*>(rider->Entry)->Unknown4C) {
     case 5:
@@ -1931,7 +1931,7 @@ INCLUDE_ASM("sound/bxspeech", func_001F2550__8cBXAudioP8cBoarderf);
 void cBXAudio::func_001F2550(cBoarder* rider, float force)
 {
     if (rider->FinishTime < 0 && SPEECH_IsReady(1)) {
-        int who = func_001F24D8(rider);
+        int who = getSpeakerRiderBit(rider);
         if (CameraInRange(rider->Position, 20.0f)) {
             bxLogPrint("Boarder: %d in range. force = %f\n", who, force);
             func_00209700(1, static_cast<const t4vect*>(&rider->Position));
@@ -1947,7 +1947,7 @@ INCLUDE_ASM("sound/bxspeech", func_001F2610__8cBXAudioP8cBoarder);
 void cBXAudio::func_001F2610(cBoarder* rider)
 {
     if (rider->FinishTime < 0 && SPEECH_IsReady(1)) {
-        int who = func_001F24D8(rider);
+        int who = getSpeakerRiderBit(rider);
         if (CameraInRange(rider->Position, 20.0f)) {
             func_00209700(1, static_cast<const t4vect*>(&rider->Position));
             func_001F0728(&who);
@@ -1962,7 +1962,7 @@ INCLUDE_ASM("sound/bxspeech", func_001F26A0__8cBXAudioP8cBoarder);
 void cBXAudio::func_001F26A0(cBoarder* rider)
 {
     if (rider->FinishTime < 0 && SPEECH_IsReady(1)) {
-        int who = func_001F24D8(rider);
+        int who = getSpeakerRiderBit(rider);
         if (CameraInRange(rider->Position, 20.0f)) {
             func_00209700(1, static_cast<const t4vect*>(&rider->Position));
             func_001F0778(&who);
@@ -1977,7 +1977,7 @@ INCLUDE_ASM("sound/bxspeech", func_001F2730__8cBXAudioP8cBoarder);
 void cBXAudio::func_001F2730(cBoarder* rider)
 {
     if (rider->FinishTime < 0 && SPEECH_IsReady(1)) {
-        int who = func_001F24D8(rider);
+        int who = getSpeakerRiderBit(rider);
         if (CameraInRange(rider->Position, 20.0f)) {
             func_00209700(1, static_cast<const t4vect*>(&rider->Position));
             func_001F07C8(&who);
@@ -1992,7 +1992,7 @@ INCLUDE_ASM("sound/bxspeech", func_001F27C0__8cBXAudioP8cBoarder);
 void cBXAudio::func_001F27C0(cBoarder* rider)
 {
     if (rider->FinishTime < 0 && SPEECH_IsReady(1)) {
-        int who = func_001F24D8(rider);
+        int who = getSpeakerRiderBit(rider);
         if (CameraInRange(rider->Position, 8.0f)) {
             func_00209700(1, static_cast<const t4vect*>(&rider->Position));
             func_001F0818(&who);
@@ -2002,10 +2002,10 @@ void cBXAudio::func_001F27C0(cBoarder* rider)
 }
 #endif
 
-INCLUDE_ASM("sound/bxspeech", func_001F2850__8cBXAudioi);
+INCLUDE_ASM("sound/bxspeech", SayLessonLine__8cBXAudioi);
 #ifdef SKIP_ASM
 // 93.56%: checked against the assembly; the behaviour is the same; the order of the language switch's last two blocks
-void cBXAudio::func_001F2850(int speaker)
+void cBXAudio::SayLessonLine(int speaker)
 {
     int language = getSpeechLanguage();
     func_00209700(1, 0);
