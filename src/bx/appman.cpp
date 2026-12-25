@@ -658,7 +658,7 @@ int cUnknown184250::func_001847C8()
 
 INCLUDE_ASM("bx/appman", func_00184848__14cUnknown184250);
 #ifdef SKIP_ASM
-// 75.4%: the tint's clamps and the state switch are allocated differently; retail merges the calls of func_001851A8
+// 74.6%: the tint's clamps and the state switch are allocated differently; retail merges the calls of func_001851A8
 // into one, and reaches SaveData's members from the object (checked case by case against the jump table).
 void cUnknown184250::func_00184848()
 {
@@ -834,7 +834,8 @@ void cUnknown184250::func_00184848()
     case 14:
         if (pressed & 0x880) {
             func_001851A8(8);
-        } else if (pressed & 0x120) {
+        }
+        if (pressed & 0x120) {
             func_001851A8(0xA);
         }
         break;
@@ -843,7 +844,8 @@ void cUnknown184250::func_00184848()
     case 19:
         if (pressed & 0x880) {
             func_001851A8(0x14);
-        } else if (pressed & 0x120) {
+        }
+        if (pressed & 0x120) {
             func_001851A8(0xA);
         }
         break;
