@@ -287,7 +287,8 @@ extern "C" void REAL_vsprintf(char* dest, const char* format, va_list args)
 
 INCLUDE_ASM("realcore/std/cmn/vsprintf", REAL_sprintf);
 #ifdef SKIP_ASM
-// 68.9%: checked against the assembly; the same logic. Registers, instruction order or layout differ
+// 68.9%: retail stores the float argument registers; ee-990721 does that and matches this, but not the
+// rest of the file, so it needs a unit of its own built with that compiler
 // The library's sprintf.
 extern "C" void REAL_sprintf(char* dest, const char* format, ...)
 {
