@@ -2843,71 +2843,6 @@ void cUnknown2913B0::func_001CB6A0(int value, float depth)
 
 INCLUDE_ASM("render/ps2graphicsman", func_001CB7A0__14cUnknown2913B0);
 
-INCLUDE_ASM("render/ps2graphicsman", func_001CCA38);
-
-INCLUDE_ASM("render/ps2graphicsman", func_001CDA20__14cUnknown2913B0);
-#ifdef SKIP_ASM
-// 76.8%: registers and the order of the loads differ.
-// Reads back a 16 by 8 block of the z buffer under each entry of the two views' queues (for the lens flares): a
-// local to host transfer through the GS's FINISH signal and VIF1's reverse FIFO.
-void cUnknown2913B0::func_001CDA20()
-{
-    for (int view = 0; view < 2; view++) {
-        int count = Unknown14B8[Unknown28C][view];
-        if (!count) {
-            continue;
-        }
-        const tDepthEntry* entries = reinterpret_cast<const tDepthEntry*>(Unknown14D0) + Unknown28C * 20 + view * 10;
-        const tModeNumbers* mode = reinterpret_cast<const tModeNumbers*>(&DisplayModes[DisplayMode]);
-        for (int i = 0; i < count; i++) {
-            const int* entry = reinterpret_cast<const int*>(&entries[i]);
-            D_002CD740[0] = 0x1000000000008001UL;
-            D_002CD740[3] = 0x61; // FINISH
-            D_002CD740[4] = 0x1000000000008004UL;
-            D_002CD740[1] = 0xE;
-            D_002CD740[5] = 0xE;
-            D_002CD740[2] = 0;
-            D_002CD740[6] = static_cast<unsigned long>(static_cast<unsigned int>(ZBufferPage << 5))
-                            | (static_cast<unsigned long>(static_cast<unsigned int>(mode->ZFormat)) << 24)
-                            | (static_cast<long>(mode->Width >> 6) << 16)
-                            | (static_cast<unsigned long>(static_cast<unsigned int>(mode->ZFormat)) << 56);
-            D_002CD740[7] = 0x50; // BITBLTBUF
-            D_002CD740[8] = entry[10] | (static_cast<long>(entry[11]) << 16);
-            D_002CD740[9] = 0x51;               // TRXPOS
-            D_002CD740[10] = 0x800000010UL;     // 16 by 8
-            D_002CD740[11] = 0x52;              // TRXREG
-            D_002CD740[13] = 0x53;              // TRXDIR
-            D_002CD740[12] = 1;                 // local to host
-            FlushCache(0);
-            while (*reinterpret_cast<volatile int*>(0x10009000) & 0x100) {
-            }
-            while (*reinterpret_cast<volatile int*>(0x1000A000) & 0x100) {
-            }
-            while (*reinterpret_cast<volatile int*>(0x10003C00) & 0x1F000003) {
-            }
-            while ((*reinterpret_cast<volatile unsigned long*>(0x12001000) & 0xC000) != 0x4000) {
-            }
-            *reinterpret_cast<volatile unsigned long*>(0x12001000) = 2;
-            func_00243BB8(0, 0);
-            sendGifDma(D_002CD740, 2, 6);
-            while (!(*reinterpret_cast<volatile unsigned long*>(0x12001000) & 2)) {
-            }
-            *reinterpret_cast<volatile unsigned long*>(0x12001000) = 2;
-            sendGifDma(&D_002CD740[4], 5, 6);
-            *reinterpret_cast<volatile int*>(0x10003C00) = 0x800000;          // VIF1 FIFO reversed
-            *reinterpret_cast<volatile unsigned long*>(0x12001040) = 1;       // BUSDIR
-            *reinterpret_cast<volatile int*>(0x10009010) = entry[14];         // D1_MADR
-            *reinterpret_cast<volatile int*>(0x10009020) = 0x18;              // D1_QWC
-            *reinterpret_cast<volatile int*>(0x10009000) = 0x100;
-            while (*reinterpret_cast<volatile int*>(0x10009000) & 0x100) {
-            }
-            *reinterpret_cast<volatile int*>(0x10003C00) = 0;
-            *reinterpret_cast<volatile unsigned long*>(0x12001040) = 0;
-            func_00243BB8(0, 0);
-        }
-    }
-}
-#endif
 
 #ifdef SKIP_ASM
 // What the flares are drawn from (descriptive names).
@@ -2986,6 +2921,317 @@ static inline void writeCorners(unsigned long* q, const float* centre, const flo
 }
 extern "C" void func_001CE890(cUnknown2913B0* graphics, unsigned long** packet, int view);
 #endif
+
+INCLUDE_ASM("render/ps2graphicsman", func_001CCA38);
+#ifdef SKIP_ASM
+extern float D_002B73C8[]; // the angles round the sun at which a ray is drawn, ascending
+extern float D_002B7460[]; // how bright each is
+
+// NEW: written from the assembly; registers and layout differ.
+// Fills the current view's sun record: nothing unless the sun is in view, else its place and depth, the block of the
+// z buffer to read, the glare's square and the ends of the rays on the view's edges.
+extern "C" void func_001CCA38(cUnknown2913B0* graphics)
+{
+    char* members = reinterpret_cast<char*>(graphics);
+    char* game = *reinterpret_cast<char**>(reinterpret_cast<char*>(&D_002852F8) + 0x6EC);
+    const char* settings = *reinterpret_cast<const char* const*>(game + 0x24);
+    float view[4][4];
+    memcpy(view, D_00295E90.Unknown3D4, sizeof(view));
+    tFlareSun* sun = reinterpret_cast<tFlareSun*>(&graphics->Unknown3CD0[graphics->Unknown1468][graphics->Unknown1474]);
+
+    float heading = *reinterpret_cast<const float*>(settings + 0x28) * 0.0174532925f;
+    float rise = *reinterpret_cast<const float*>(settings + 0x2C) * 0.0174532925f;
+    float sinHeading;
+    float cosHeading;
+    float sinRise;
+    float cosRise;
+    func_00218128(heading, &sinHeading, &cosHeading);
+    func_00218128(rise, &sinRise, &cosRise);
+
+    // The eye: the view matrix's translation, turned back.
+    t4Vector place(view[3][0], view[3][1], view[3][2], view[3][3]);
+    t4Vector back = -place;
+    float eye[3];
+    for (int i = 0; i < 3; i++) {
+        eye[i] = back.x() * view[i][0] + back.y() * view[i][1] + back.z() * view[i][2] + back.w() * view[i][3];
+    }
+
+    float direction[3] = { cosHeading * cosRise, sinHeading * cosRise, sinRise };
+    float farthest = *reinterpret_cast<const float*>(settings + 0x30);
+    float reach = *reinterpret_cast<const float*>(members + 0x1EC);
+    float size = *reinterpret_cast<const float*>(settings + 0x14);
+    float distance = farthest;
+    if (reach < farthest) {
+        distance = reach - 1.0f;
+        size *= distance / farthest;
+    }
+    t4Vector position(direction[0] * distance + eye[0], direction[1] * distance + eye[1],
+                      direction[2] * distance + eye[2], 1.0f);
+
+    float(*product)[4] = reinterpret_cast<float(*)[4]>(members + 0x1380);
+    if (!graphics->Unknown13C0) {
+        graphics->Unknown13C0 = 1;
+        const float(*screen)[4] = reinterpret_cast<const float(*)[4]>(members + 0x1320);
+        const float(*world)[4] = reinterpret_cast<const float(*)[4]>(members + 0x12E0);
+        float result[4][4];
+        for (int row = 0; row < 4; row++) {
+            for (int column = 0; column < 4; column++) {
+                result[row][column] = screen[0][column] * world[row][0] + screen[1][column] * world[row][1] +
+                                      screen[2][column] * world[row][2] + screen[3][column] * world[row][3];
+            }
+        }
+        memcpy(product, result, sizeof(result));
+    }
+    float clip[4];
+    for (int column = 0; column < 4; column++) {
+        clip[column] = product[0][column] * position.x() + product[1][column] * position.y() +
+                       product[2][column] * position.z() + product[3][column] * position.w();
+    }
+    float depth = clip[2];
+    float inverse = 1.0f / clip[3];
+    float screenX = clip[0] * inverse;
+    float screenY = clip[1] * inverse;
+    const float* limits = reinterpret_cast<const float*>(members + 0x1360);
+    int outside = 0;
+    if (screenX < limits[0]) {
+        outside = 2;
+    }
+    if (limits[4] < screenX) {
+        outside |= 1;
+    }
+    if (screenY < limits[1]) {
+        outside |= 8;
+    }
+    if (limits[5] < screenY) {
+        outside |= 4;
+    }
+    if (inverse < 0.0f) {
+        outside ^= 0x2F;
+    } else {
+        if (limits[2] < depth) {
+            outside |= 0x20;
+        }
+        if (depth < limits[6]) {
+            outside |= 0x10;
+        }
+    }
+    if (outside) {
+        sun->Visible = 0;
+        return;
+    }
+    sun->Visible = 1;
+
+    t4Vector onScreen = graphics->func_001C5C20(position);
+    int x = static_cast<int>(onScreen.x() -
+                             (2048.0f - static_cast<float>(static_cast<unsigned int>(graphics->Unknown240) >> 1)));
+    int y = static_cast<int>(onScreen.y() -
+                             (2048.0f - static_cast<float>(static_cast<unsigned int>(graphics->Unknown244) >> 1)));
+    int z = static_cast<int>(onScreen.z());
+    if (z < 0) {
+        z = 0;
+    } else if (z > 0xFFFFFF) {
+        z = 0xFFFFFF;
+    }
+    const int* rect = reinterpret_cast<const int*>(&graphics->Unknown1478[graphics->Unknown1468][graphics->Unknown1474]);
+    int left = rect[0];
+    int top = rect[1];
+    int width = rect[2];
+    int height = rect[3];
+    if (x < left) {
+        x = left;
+    } else if (x > left + width - 1) {
+        x = left + width - 1;
+    }
+    if (y < top) {
+        y = top;
+    } else if (y > top + height - 1) {
+        y = top + height - 1;
+    }
+
+    // The 16 by 16 block round it, kept inside the view, and where in the block it is.
+    int blockX = x - 8;
+    int blockY = y - 8;
+    int readX = 8;
+    int readY = 8;
+    if (blockX < left) {
+        readX = 8 - (left - blockX);
+        blockX = left;
+    } else if (x + 8 > static_cast<int>(static_cast<float>(left + width))) {
+        int over = blockX - (left + width - 16);
+        blockX -= over;
+        readX = over + 8;
+    }
+    if (blockY < top) {
+        readY = 8 - (top - blockY);
+        blockY = top;
+    } else if (y + 8 > static_cast<int>(static_cast<float>(top + height))) {
+        int over = blockY - (top + height - 16);
+        blockY -= over;
+        readY = over + 8;
+    }
+    sun->X = x;
+    sun->Y = y;
+    sun->Limit = z;
+    sun->BlockX = blockX;
+    sun->BlockY = blockY;
+    sun->ReadX = readX;
+    sun->ReadY = readY;
+
+    // The glare: a square of the size facing the view, as it lands on the screen.
+    t4Vector right(view[0][0] * size, view[1][0] * size, view[2][0] * size, 0.0f);
+    t4Vector up(view[0][1] * size, view[1][1] * size, view[2][1] * size, 0.0f);
+    t4Vector centre = graphics->func_001C5C20(position);
+    t4Vector beside(position.x() + right.x(), position.y() + right.y(), position.z() + right.z(), 1.0f);
+    t4Vector besideOnScreen = graphics->func_001C5C20(beside);
+    t4Vector above(position.x() + up.x(), position.y() + up.y(), position.z() + up.z(), 1.0f);
+    t4Vector aboveOnScreen = graphics->func_001C5C20(above);
+    *reinterpret_cast<t4Vector*>(sun->GlareCentre) = centre * 16.0f;
+    *reinterpret_cast<t4Vector*>(sun->GlareSize) = (besideOnScreen - centre) * 16.0f;
+    *reinterpret_cast<t4Vector*>(sun->GlareSkew) = (aboveOnScreen - centre) * 16.0f;
+
+    // The angles from the sun to the view's corners, in the view's own coordinates (-1 to 1).
+    float sunX = static_cast<float>(x - left) * 2.0f / width - 1.0f;
+    float sunY = static_cast<float>(y - top) * 2.0f / height - 1.0f;
+    float corners[4][2] = { { 1.0f, 1.0f }, { -1.0f, 1.0f }, { -1.0f, -1.0f }, { 1.0f, -1.0f } };
+    float angles[4];
+    for (int i = 0; i < 4; i++) {
+        float dy = corners[i][1] - sunY;
+        float dx = corners[i][0] - sunX;
+        float angle;
+        if (dx > 0.0f) {
+            angle = EA::Math::fATan(dy / dx);
+        } else if (dx < 0.0f) {
+            angle = EA::Math::fATan(dy / dx) + 3.1415927f;
+        } else {
+            angle = dy > 0.0f ? 1.5707964f : -1.5707964f;
+        }
+        if (angle < 0.0f) {
+            angle += 6.2831855f;
+        }
+        angles[i] = angle;
+    }
+
+    // A ray at each angle of the table and at each corner, ending on the view's edge; shorter the farther it is.
+    int points = 0;
+    int corner = 0;
+    for (int k = 0; k < 37;) {
+        float angle;
+        float brightness;
+        if (corner < 4 && angles[corner] < D_002B73C8[k]) {
+            angle = angles[corner];
+            corner++;
+            brightness = D_002B7460[k - 1];
+        } else {
+            angle = D_002B73C8[k];
+            brightness = D_002B7460[k];
+            k++;
+        }
+        float sine;
+        float cosine;
+        func_00218128(angle, &sine, &cosine);
+        float alongX = 10.0f;
+        if (cosine > 0.0f) {
+            alongX = (1.0f - sunX) / cosine;
+        } else if (cosine < 0.0f) {
+            alongX = (-1.0f - sunX) / cosine;
+        }
+        float alongY = 10.0f;
+        if (sine > 0.0f) {
+            alongY = (1.0f - sunY) / sine;
+        } else if (sine < 0.0f) {
+            alongY = (-1.0f - sunY) / sine;
+        }
+        float edgeX;
+        float edgeY;
+        if (alongX < alongY) {
+            edgeY = sunY + alongX * sine;
+            edgeX = cosine > 0.0f ? 1.0f : -1.0f;
+        } else {
+            edgeX = sunX + alongY * cosine;
+            edgeY = sine > 0.0f ? 1.0f : -1.0f;
+        }
+        float away = (edgeX - sunX) * (edgeX - sunX) + (edgeY - sunY) * (edgeY - sunY);
+        if (away > 3.0f) {
+            away = 3.0f;
+        }
+        sun->Points[points][0] = left + (edgeX + 1.0f) * 0.5f * (width - 1);
+        sun->Points[points][1] = top + (edgeY + 1.0f) * 0.5f * (height - 1);
+        sun->Rays[points].Intensity = brightness;
+        sun->Rays[points].Length = (3.0f - away) / 3.0f;
+        points++;
+    }
+    // The fan is closed.
+    sun->Points[points][0] = sun->Points[0][0];
+    sun->Points[points][1] = sun->Points[0][1];
+    sun->NumPoints = points + 1;
+    sun->Rays[points] = sun->Rays[0];
+}
+#endif
+
+INCLUDE_ASM("render/ps2graphicsman", func_001CDA20__14cUnknown2913B0);
+#ifdef SKIP_ASM
+// 76.8%: registers and the order of the loads differ.
+// Reads back a 16 by 8 block of the z buffer under each entry of the two views' queues (for the lens flares): a
+// local to host transfer through the GS's FINISH signal and VIF1's reverse FIFO.
+void cUnknown2913B0::func_001CDA20()
+{
+    for (int view = 0; view < 2; view++) {
+        int count = Unknown14B8[Unknown28C][view];
+        if (!count) {
+            continue;
+        }
+        const tDepthEntry* entries = reinterpret_cast<const tDepthEntry*>(Unknown14D0) + Unknown28C * 20 + view * 10;
+        const tModeNumbers* mode = reinterpret_cast<const tModeNumbers*>(&DisplayModes[DisplayMode]);
+        for (int i = 0; i < count; i++) {
+            const int* entry = reinterpret_cast<const int*>(&entries[i]);
+            D_002CD740[0] = 0x1000000000008001UL;
+            D_002CD740[3] = 0x61; // FINISH
+            D_002CD740[4] = 0x1000000000008004UL;
+            D_002CD740[1] = 0xE;
+            D_002CD740[5] = 0xE;
+            D_002CD740[2] = 0;
+            D_002CD740[6] = static_cast<unsigned long>(static_cast<unsigned int>(ZBufferPage << 5))
+                            | (static_cast<unsigned long>(static_cast<unsigned int>(mode->ZFormat)) << 24)
+                            | (static_cast<long>(mode->Width >> 6) << 16)
+                            | (static_cast<unsigned long>(static_cast<unsigned int>(mode->ZFormat)) << 56);
+            D_002CD740[7] = 0x50; // BITBLTBUF
+            D_002CD740[8] = entry[10] | (static_cast<long>(entry[11]) << 16);
+            D_002CD740[9] = 0x51;               // TRXPOS
+            D_002CD740[10] = 0x800000010UL;     // 16 by 8
+            D_002CD740[11] = 0x52;              // TRXREG
+            D_002CD740[13] = 0x53;              // TRXDIR
+            D_002CD740[12] = 1;                 // local to host
+            FlushCache(0);
+            while (*reinterpret_cast<volatile int*>(0x10009000) & 0x100) {
+            }
+            while (*reinterpret_cast<volatile int*>(0x1000A000) & 0x100) {
+            }
+            while (*reinterpret_cast<volatile int*>(0x10003C00) & 0x1F000003) {
+            }
+            while ((*reinterpret_cast<volatile unsigned long*>(0x12001000) & 0xC000) != 0x4000) {
+            }
+            *reinterpret_cast<volatile unsigned long*>(0x12001000) = 2;
+            func_00243BB8(0, 0);
+            sendGifDma(D_002CD740, 2, 6);
+            while (!(*reinterpret_cast<volatile unsigned long*>(0x12001000) & 2)) {
+            }
+            *reinterpret_cast<volatile unsigned long*>(0x12001000) = 2;
+            sendGifDma(&D_002CD740[4], 5, 6);
+            *reinterpret_cast<volatile int*>(0x10003C00) = 0x800000;          // VIF1 FIFO reversed
+            *reinterpret_cast<volatile unsigned long*>(0x12001040) = 1;       // BUSDIR
+            *reinterpret_cast<volatile int*>(0x10009010) = entry[14];         // D1_MADR
+            *reinterpret_cast<volatile int*>(0x10009020) = 0x18;              // D1_QWC
+            *reinterpret_cast<volatile int*>(0x10009000) = 0x100;
+            while (*reinterpret_cast<volatile int*>(0x10009000) & 0x100) {
+            }
+            *reinterpret_cast<volatile int*>(0x10003C00) = 0;
+            *reinterpret_cast<volatile unsigned long*>(0x12001040) = 0;
+            func_00243BB8(0, 0);
+        }
+    }
+}
+#endif
+
 
 INCLUDE_ASM("render/ps2graphicsman", func_001CDDA8);
 #ifdef SKIP_ASM
