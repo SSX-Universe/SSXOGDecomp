@@ -177,9 +177,9 @@ cFE3DModeScreen::~cFE3DModeScreen()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", func_00170A90__15cFE3DModeScreen);
+INCLUDE_ASM("_Unknown/tu_001720C0", addScreenEntries__15cFE3DModeScreen);
 #ifdef SKIP_ASM
-void cFE3DModeScreen::func_00170A90()
+void cFE3DModeScreen::addScreenEntries()
 {
     addScreenObjects(1, 6);
     addObject(0x1A1, 8);
@@ -191,12 +191,12 @@ void cFE3DModeScreen::func_00170A90()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", func_0016DC60__15cFE3DModeScreen);
+INCLUDE_ASM("_Unknown/tu_001720C0", process__15cFE3DModeScreen);
 #ifdef SKIP_ASM
 // 97.30%: checked against the assembly; the behaviour is the same; registers and the order of two stores
-int cFE3DModeScreen::func_0016DC60()
+int cFE3DModeScreen::process()
 {
-    cFE3DScreen::func_0016DC60();
+    cFE3DScreen::process();
     int input = func_001703D0(-1);
     if (input & 0x880) {
         gpBXAudio->PlayFrontEndSelect();
@@ -273,9 +273,9 @@ cFE3DOptionScreen::~cFE3DOptionScreen()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", func_00170A90__17cFE3DOptionScreen);
+INCLUDE_ASM("_Unknown/tu_001720C0", addScreenEntries__17cFE3DOptionScreen);
 #ifdef SKIP_ASM
-void cFE3DOptionScreen::func_00170A90()
+void cFE3DOptionScreen::addScreenEntries()
 {
     addScreenObjects(1, 0x1F);
     setEntries(D_00281170, 0, -1);
@@ -360,12 +360,12 @@ void cFE3DOptionScreen::showMenuCursor()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", func_0016DC60__17cFE3DOptionScreen);
+INCLUDE_ASM("_Unknown/tu_001720C0", process__17cFE3DOptionScreen);
 #ifdef SKIP_ASM
 // 98.65%: checked against the assembly; the behaviour is the same; the order of some stores and one branch's sense
-int cFE3DOptionScreen::func_0016DC60()
+int cFE3DOptionScreen::process()
 {
-    cFE3DScreen::func_0016DC60();
+    cFE3DScreen::process();
     int arg;
     if (checkCheatCodes(&arg)) {
         toggleCheat(arg);
@@ -447,7 +447,7 @@ int cFE3DOptionScreen::func_0016DC60()
             UnknownB30 = 1;
             break;
         case 0x16D: {
-            UnknownB60->func_001770A0();
+            UnknownB60->open();
             cFE3DScreen* screen = UnknownB50->UnknownScreen488;
             UnknownB50->Unknown4EC = 3;
             screen->UnknownB48 = getTweenValue();
@@ -455,7 +455,7 @@ int cFE3DOptionScreen::func_0016DC60()
         }
         case 0x16F:
             openOptionPopup();
-            UnknownB60->func_001770A0();
+            UnknownB60->open();
             break;
         default:
             UnknownB34 = 1;
@@ -479,22 +479,22 @@ int cFE3DOptionScreen::func_0016DC60()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", func_0016CF38__17cFE3DOptionScreen);
+INCLUDE_ASM("_Unknown/tu_001720C0", update__17cFE3DOptionScreen);
 #ifdef SKIP_ASM
-void cFE3DOptionScreen::func_0016CF38()
+void cFE3DOptionScreen::update()
 {
-    cFE3DScreen::func_0016CF38();
+    cFE3DScreen::update();
     if (UnknownB60) {
         UnknownB60->update();
     }
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", func_0016CF98__17cFE3DOptionScreeni);
+INCLUDE_ASM("_Unknown/tu_001720C0", draw__17cFE3DOptionScreeni);
 #ifdef SKIP_ASM
-void cFE3DOptionScreen::func_0016CF98(int arg)
+void cFE3DOptionScreen::draw(int arg)
 {
-    cFE3DScreen::func_0016CF98(arg);
+    cFE3DScreen::draw(arg);
     if (UnknownB60) {
         UnknownB60->draw(arg);
     }
@@ -579,7 +579,7 @@ INCLUDE_ASM("_Unknown/tu_001720C0", drawColourRect);
 extern "C" void drawColourRect(void* self, int x, int y, int w, int h, const tARGB& colour)
 {
     D_00295E90.SetDrawLayer(0xC);
-    D_00295E90.func_0011ED48(3);
+    D_00295E90.SetBlendMode(3);
     D_00295E90.func_0011ECD8(-1, 1);
     gShapeRenderer.setColour(colour);
     gShapeRenderer.drawRect(x, y, w, h);
@@ -673,7 +673,7 @@ void cFE3DWidget::draw(cFont* font, int x, int y, float scale)
     if (UnknownC && Unknown14) {
         D_00295E90.SetDrawLayer(0xB);
         D_00295E90.func_0011ECD8(-1, 1);
-        D_00295E90.func_0011ED48(3);
+        D_00295E90.SetBlendMode(3);
         drawSelectionBar(x - 100, y - 1, 200, 19);
     }
 }
@@ -1473,10 +1473,10 @@ cFE3DControllerPopup::~cFE3DControllerPopup()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", func_001770A0__20cFE3DControllerPopup);
+INCLUDE_ASM("_Unknown/tu_001720C0", open__20cFE3DControllerPopup);
 #ifdef SKIP_ASM
 // Puts the screen's entries away and takes the popup's place.
-void cFE3DControllerPopup::func_001770A0()
+void cFE3DControllerPopup::open()
 {
     Unknown24 = -0x8A;
     Unknown28 = -0xC0;
@@ -1707,10 +1707,10 @@ cFE3DCreditsPopup::~cFE3DCreditsPopup()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", func_001770A0__17cFE3DCreditsPopup);
+INCLUDE_ASM("_Unknown/tu_001720C0", open__17cFE3DCreditsPopup);
 #ifdef SKIP_ASM
 // Puts the screen's entries away for the credits.
-void cFE3DCreditsPopup::func_001770A0()
+void cFE3DCreditsPopup::open()
 {
     Unknown10->showObject(0x361);
     Unknown10->showObject(0x360);
@@ -1774,7 +1774,7 @@ extern "C" void autoLoadOptions()
         card.Update();
         switch (state) {
         case 0:
-            card.func_00210F40(0);
+            card.SetDevice(0);
             state++;
             card.func_00210ED8(0);
             break;
@@ -1882,7 +1882,7 @@ INCLUDE_ASM("_Unknown/tu_001720C0", func_00176E80__FP14cUnknown295E90i);
 #ifdef SKIP_ASM
 void func_00176E80(cUnknown295E90* graphics, int value)
 {
-    D_002913B0.func_001C5148(value, 1);
+    D_002913B0.SetBlendMode(value, 1);
 }
 #endif
 
@@ -1895,25 +1895,25 @@ extern "C" void func_00176E90(cUnknown295E90* graphics)
     graphics->View--;
     cUnknown295E90::tView& view = graphics->Views[graphics->View];
     graphics->SetViewportWindow(view.X, view.Y, view.W, view.H);
-    if (view.Unknown00 == 0) {
-        func_00131958(graphics, view.Unknown1C, view.Unknown14, view.Unknown18);
+    if (view.IsOrthographic == 0) {
+        func_00131958(graphics, view.Fov, view.ZNear, view.ZFar);
     } else {
-        float left = view.Unknown20;
-        float top = view.Unknown24;
-        float right = view.Unknown28;
-        float bottom = view.Unknown2C;
-        float zNear = view.Unknown14;
-        float zFar = view.Unknown18;
+        float left = view.Left;
+        float top = view.Top;
+        float right = view.Right;
+        float bottom = view.Bottom;
+        float zNear = view.ZNear;
+        float zFar = view.ZFar;
         cUnknown295E90::tView& current = graphics->Views[graphics->View];
-        current.Unknown00 = 1;
-        current.Unknown20 = left;
-        current.Unknown24 = top;
-        current.Unknown28 = right;
-        current.Unknown2C = bottom;
-        current.Unknown14 = zNear;
-        current.Unknown18 = zFar;
-        D_002913B0.SetViewportOrthographic(current.X, current.Y, current.W, current.H, current.Unknown14, current.Unknown18,
-                                 current.Unknown20, current.Unknown24, current.Unknown28, current.Unknown2C);
+        current.IsOrthographic = 1;
+        current.Left = left;
+        current.Top = top;
+        current.Right = right;
+        current.Bottom = bottom;
+        current.ZNear = zNear;
+        current.ZFar = zFar;
+        D_002913B0.SetViewportOrthographic(current.X, current.Y, current.W, current.H, current.ZNear, current.ZFar,
+                                 current.Left, current.Top, current.Right, current.Bottom);
     }
 }
 #endif
@@ -1923,10 +1923,10 @@ INCLUDE_ASM("_Unknown/tu_001720C0", func_00176FA0__14cUnknown295E90fff);
 void cUnknown295E90::func_00176FA0(float fov, float zNear, float zFar)
 {
     tView& view = Views[View];
-    view.Unknown00 = 0;
-    view.Unknown14 = zNear;
-    view.Unknown18 = zFar;
-    view.Unknown1C = fov;
+    view.IsOrthographic = 0;
+    view.ZNear = zNear;
+    view.ZFar = zFar;
+    view.Fov = fov;
     D_002913B0.SetViewportPerspective(view.X, view.Y, view.W, view.H, zNear, zFar, fov);
 }
 #endif
@@ -2009,9 +2009,9 @@ void cFE3DPopup::func_00177098(int value)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", func_001770A0__10cFE3DPopup);
+INCLUDE_ASM("_Unknown/tu_001720C0", open__10cFE3DPopup);
 #ifdef SKIP_ASM
-void cFE3DPopup::func_001770A0()
+void cFE3DPopup::open()
 {
 }
 #endif

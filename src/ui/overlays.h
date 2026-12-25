@@ -38,7 +38,7 @@ public:
     void updateArrow(int index); // moves an arrow
     void setMessage(const unsigned short* a, const unsigned short* b, const unsigned short* c, const unsigned short* d,
                        const unsigned short* e);
-    void func_001AAE20();
+    void animateBackdrop();
     int getMessageAnswer(int pad);
 
     /* 0x1C */ tBackdropPanel Panels[5];
@@ -172,7 +172,7 @@ public:
     void setColumnAlign(int index, int align) { gResultsColumnAlign[index] = align; }
 
     void setColumns(float x);
-    void func_001AB548();
+    void drawResultsBackground();
     void clear();
 
     void addPrompt(int type, const unsigned short* label) // descriptive name (an inline of the original, inferred)

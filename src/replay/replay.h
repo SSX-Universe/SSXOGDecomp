@@ -72,7 +72,7 @@ struct tUnknown194D18Entry {
     /* 0x08 */ float Unknown08;
     /* 0x0C */ float Unknown0C;
     /* 0x10 */ int Rider;
-    /* 0x14 */ int Mode; // the camera (func_0015F828)
+    /* 0x14 */ int Mode; // the camera (getReplayCameraMode)
     /* 0x18 */ unsigned int Tick;
 };
 // One of the four camera records the replay keeps from 0x5C, one per player (unnamed): the camera settings chosen

@@ -59,7 +59,7 @@ extern int D_002AA138[3];
 extern int D_002AA148[3];
 
 const unsigned short* func_00234E80(cUnknownTextTable* table, int id);
-int func_0019A998(int id);
+int getUnquotedString(int id);
 void setLightMats(tLightMats* mats, const t4Vector* ambient, const t4Vector* direction0, const t4Vector* colour0,
                    const t4Vector* direction1, const t4Vector* colour1, const t4Vector* direction2,
                    const t4Vector* colour2);
@@ -469,7 +469,7 @@ void cLessonScript::draw(cScreenOverlay* overlay)
     }
     {
         D_00295E90.SetDrawLayer(0xE);
-        D_00295E90.func_0011ED48(3);
+        D_00295E90.SetBlendMode(3);
         float alpha = 1.0f;
         if (Unknown08 > 0) {
             Unknown08--;
@@ -679,8 +679,8 @@ void cLessonMan::render()
         Rider->Model.func_001EF098(reinterpret_cast<int>(&matrix));
         Rider->Model.func_001EF0B0(2);
         func_00131838(graphics);
-        int layer = draw->Unknown14;
-        graphics->func_0011ED48(0);
+        int layer = draw->DrawLayer;
+        graphics->SetBlendMode(0);
         graphics->SetDrawLayer(3);
         tLightMats lights;
         t4Vector ambient(1.0f, 0.4f, 0.4f, 0.4f);
@@ -697,7 +697,7 @@ void cLessonMan::render()
         graphics->SetDrawLayer(layer);
         popMatrix(*graphics);
         PopViewport(graphics);
-        draw->func_001CB238(0, 0);
+        draw->SetVu1Program(0, 0);
         func_00131838(graphics);
     }
 }
@@ -734,7 +734,7 @@ void cLessonMan::drawOverlay(cScreenOverlay* overlay)
     }
     if (backdrop()->UnknownCC) {
         D_00295E90.SetDrawLayer(0x11);
-        D_00295E90.func_0011ED48(3);
+        D_00295E90.SetBlendMode(3);
         D_00295E90.func_0011ECD8(-1, 1);
         gShapeRenderer.setColour(0.8f, 0.1f, 0.1f, 0.1f);
         gShapeRenderer.drawRect(0.0f, 0.0f, 640.0f, 480.0f);
@@ -786,7 +786,7 @@ void func_00130728(cLessonMan* man, cScreenOverlay* overlay)
     drawPicture(overlay, 0x91, 4, 40.0f, 70.0f, 1.0f, 1.0f);
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
     D_00295E90.func_0011ECD8(-1, 1);
-    D_00295E90.func_0011ED48(3);
+    D_00295E90.SetBlendMode(3);
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
     gShapeRenderer.drawRect(100.0f, 78.5f, 500.0f, 3.0f);
     drawPicture(overlay, 0x6C, 0x20, 100.0f, 80.0f, 0.5f, 0.5f);
@@ -814,16 +814,16 @@ void drawWait(cLessonMan* man, cScreenOverlay* overlay)
     func_00130728(man, overlay);
     cFont* font = D_002852F8.getGame()->MenuFont;
     cUnknown19AA08 box;
-    box.func_0019AF18(font);
-    box.func_0019AE30();
-    box.Unknown1430 = tARGB(1.0f, 1.0f, 1.0f, 1.0f);
-    box.func_0019B0B8(1.1f, 1.1f);
-    box.Unknown1420 = 1;
-    box.Unknown1424 = 0;
-    box.func_0019AF40(130.0f, 200.0f, 360.0f, 150.0f);
-    box.func_0019AF58(func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x6B));
-    box.func_0019B0E0();
-    box.func_0019AA58();
+    box.setFont(font);
+    box.init();
+    box.TextColour = tARGB(1.0f, 1.0f, 1.0f, 1.0f);
+    box.setScale(1.1f, 1.1f);
+    box.Centred = 1;
+    box.RightAligned = 0;
+    box.setRect(130.0f, 200.0f, 360.0f, 150.0f);
+    box.addText(func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x6B));
+    box.wrapText();
+    box.draw();
     drawMenu(man);
 }
 #endif
@@ -835,16 +835,16 @@ void drawEnd(cLessonMan* man, cScreenOverlay* overlay)
     func_00130728(man, overlay);
     cFont* font = D_002852F8.getGame()->MenuFont;
     cUnknown19AA08 box;
-    box.func_0019AF18(font);
-    box.func_0019AE30();
-    box.Unknown1430 = tARGB(1.0f, 1.0f, 1.0f, 1.0f);
-    box.func_0019B0B8(1.1f, 1.1f);
-    box.Unknown1420 = 1;
-    box.Unknown1424 = 0;
-    box.func_0019AF40(130.0f, 200.0f, 360.0f, 150.0f);
-    box.func_0019AF58(func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x6C));
-    box.func_0019B0E0();
-    box.func_0019AA58();
+    box.setFont(font);
+    box.init();
+    box.TextColour = tARGB(1.0f, 1.0f, 1.0f, 1.0f);
+    box.setScale(1.1f, 1.1f);
+    box.Centred = 1;
+    box.RightAligned = 0;
+    box.setRect(130.0f, 200.0f, 360.0f, 150.0f);
+    box.addText(func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x6C));
+    box.wrapText();
+    box.draw();
     drawMenu(man);
 }
 #endif
@@ -1244,7 +1244,7 @@ INCLUDE_ASM("main/lessonman", getText__10cLessonMani);
 #ifdef SKIP_ASM
 const unsigned short* cLessonMan::getText(int id)
 {
-    return reinterpret_cast<const unsigned short*>(func_0019A998(id));
+    return reinterpret_cast<const unsigned short*>(getUnquotedString(id));
 }
 #endif
 
@@ -1274,7 +1274,7 @@ INCLUDE_ASM("main/lessonman", func_00131828);
 #ifdef SKIP_ASM
 extern "C" void func_00131828(cUnknown295E90* graphics, int value)
 {
-    D_002913B0.func_001C5148(value, 1);
+    D_002913B0.SetBlendMode(value, 1);
 }
 #endif
 
@@ -1296,25 +1296,25 @@ extern "C" void PopViewport(cUnknown295E90* graphics)
     graphics->View--;
     cUnknown295E90::tView& view = graphics->Views[graphics->View];
     graphics->SetViewportWindow(view.X, view.Y, view.W, view.H);
-    if (view.Unknown00 == 0) {
-        func_00131958(graphics, view.Unknown1C, view.Unknown14, view.Unknown18);
+    if (view.IsOrthographic == 0) {
+        func_00131958(graphics, view.Fov, view.ZNear, view.ZFar);
     } else {
-        float left = view.Unknown20;
-        float top = view.Unknown24;
-        float right = view.Unknown28;
-        float bottom = view.Unknown2C;
-        float zNear = view.Unknown14;
-        float zFar = view.Unknown18;
+        float left = view.Left;
+        float top = view.Top;
+        float right = view.Right;
+        float bottom = view.Bottom;
+        float zNear = view.ZNear;
+        float zFar = view.ZFar;
         cUnknown295E90::tView& current = graphics->Views[graphics->View];
-        current.Unknown00 = 1;
-        current.Unknown20 = left;
-        current.Unknown24 = top;
-        current.Unknown28 = right;
-        current.Unknown2C = bottom;
-        current.Unknown14 = zNear;
-        current.Unknown18 = zFar;
-        D_002913B0.SetViewportOrthographic(current.X, current.Y, current.W, current.H, current.Unknown14, current.Unknown18,
-                                 current.Unknown20, current.Unknown24, current.Unknown28, current.Unknown2C);
+        current.IsOrthographic = 1;
+        current.Left = left;
+        current.Top = top;
+        current.Right = right;
+        current.Bottom = bottom;
+        current.ZNear = zNear;
+        current.ZFar = zFar;
+        D_002913B0.SetViewportOrthographic(current.X, current.Y, current.W, current.H, current.ZNear, current.ZFar,
+                                 current.Left, current.Top, current.Right, current.Bottom);
     }
 }
 #endif
@@ -1324,10 +1324,10 @@ INCLUDE_ASM("main/lessonman", func_00131958);
 extern "C" void func_00131958(cUnknown295E90* graphics, float fov, float zNear, float zFar)
 {
     cUnknown295E90::tView& view = graphics->Views[graphics->View];
-    view.Unknown00 = 0;
-    view.Unknown14 = zNear;
-    view.Unknown18 = zFar;
-    view.Unknown1C = fov;
+    view.IsOrthographic = 0;
+    view.ZNear = zNear;
+    view.ZFar = zFar;
+    view.Fov = fov;
     D_002913B0.SetViewportPerspective(view.X, view.Y, view.W, view.H, zNear, zFar, fov);
 }
 #endif

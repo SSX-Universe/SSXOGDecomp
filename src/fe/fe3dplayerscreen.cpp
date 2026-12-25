@@ -33,9 +33,9 @@ cFE3DPlayerScreen::~cFE3DPlayerScreen()
 }
 #endif
 
-INCLUDE_ASM("fe/fe3dplayerscreen", func_00170A90__17cFE3DPlayerScreen);
+INCLUDE_ASM("fe/fe3dplayerscreen", addScreenEntries__17cFE3DPlayerScreen);
 #ifdef SKIP_ASM
-void cFE3DPlayerScreen::func_00170A90()
+void cFE3DPlayerScreen::addScreenEntries()
 {
     addScreenObjects(1, D_002C4CF8);
     addObject(0x12B, 8);
@@ -45,11 +45,11 @@ void cFE3DPlayerScreen::func_00170A90()
 }
 #endif
 
-INCLUDE_ASM("fe/fe3dplayerscreen", func_0016DC60__17cFE3DPlayerScreen);
+INCLUDE_ASM("fe/fe3dplayerscreen", process__17cFE3DPlayerScreen);
 #ifdef SKIP_ASM
-int cFE3DPlayerScreen::func_0016DC60()
+int cFE3DPlayerScreen::process()
 {
-    int buttons = cFE3DScreen::func_0016DC60();
+    int buttons = cFE3DScreen::process();
     int input = func_001703D0(-1);
     int character = func_0016FF18(func_0016F2D8(0x12E, UnknownB50->Unknown46C) + 1, D_002C4CF8);
     if (!gPadCache.GetPad(1)->Connected) {

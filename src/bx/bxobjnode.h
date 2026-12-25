@@ -118,7 +118,7 @@ public:
 // The saved state of a node with a type, written to the replay as one block. Size 0xC.
 class cBxTypeObjNodeState : public cReplayRecordHeader {
 public:
-    /* 0x08 */ int ObjNodeType; // bit 8 is a flag (func_00186CA0)
+    /* 0x08 */ int ObjNodeType; // bit 8 is a flag (isAnimObject)
 };
 
 // The saved state of a node with a render sort index. Size 0x10.
@@ -169,8 +169,8 @@ public:
     virtual int shouldRebound() { return ObjNodeType != 0; } // slot 10
     virtual int getInstance() { return 0; }                // slot 11; cControllerNode returns its instance
 
-    bool func_00186CB0(int type) { return ObjNodeType == type; }
-    bool func_00186CA0() { return (ObjNodeType >> 8) & 1; }
+    bool isType(int type) { return ObjNodeType == type; }
+    bool isAnimObject() { return (ObjNodeType >> 8) & 1; }
 };
 
 // The base of the world's objects that update each frame (cBxSortObjNodeState). Size 0x28. Its retail vtable

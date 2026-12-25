@@ -14,10 +14,10 @@ int sprintf(char* out, const char* format, ...); // libc
 }
 int libc__strlen(const char* text); // the length of a text
 int textLength(const unsigned short* text); // the length of a 16-bit text
-unsigned short* func_0019A7F8(unsigned short* dest, const unsigned short* src); // copies a 16-bit string, returns dest
+unsigned short* copyText(unsigned short* dest, const unsigned short* src); // copies a 16-bit string, returns dest
 unsigned short* widenText(unsigned short* out, const char* text); // widens a string
 void func_0019A8F0(unsigned short* out, const char* format, ...); // sprintf into a 16-bit buffer
-const unsigned short* func_0019A998(int id); // the text of a string id without its quotes
+const unsigned short* getUnquotedString(int id); // the text of a string id without its quotes
 const unsigned short* func_00234E80(cUnknownTextTable* table, int id); // the text of a string id
 
 // This game's application object, as far as this file reads it: the text table. (bx/appman.h still has Tricky's
@@ -167,9 +167,9 @@ void cPS2MemCard::func_00210ED8(int mode)
 }
 #endif
 
-INCLUDE_ASM("util/bxps2memcard", func_00210F40__11cPS2MemCardi);
+INCLUDE_ASM("util/bxps2memcard", SetDevice__11cPS2MemCardi);
 #ifdef SKIP_ASM
-void cPS2MemCard::func_00210F40(int device)
+void cPS2MemCard::SetDevice(int device)
 {
     ASSERT(Unknown58 != 0);
     Device = device;
@@ -849,7 +849,7 @@ void cPS2MemCard::GetStatus(int device, unsigned short* text)
         if (!IsAvailable(device) || State == 3) {
             widenText(text, "");
         } else {
-            func_0019A7F8(text, func_00234E80(D_002852F8.TextTable, 0x8C));
+            copyText(text, func_00234E80(D_002852F8.TextTable, 0x8C));
         }
         return;
     }
@@ -858,10 +858,10 @@ void cPS2MemCard::GetStatus(int device, unsigned short* text)
     case -7:
     case -5 ... -3:
     case -1:
-        func_0019A7F8(text, func_00234E80(D_002852F8.TextTable, 0x8E));
+        copyText(text, func_00234E80(D_002852F8.TextTable, 0x8E));
         break;
     case -2:
-        func_0019A7F8(text, func_00234E80(D_002852F8.TextTable, 0x8C));
+        copyText(text, func_00234E80(D_002852F8.TextTable, 0x8C));
         break;
     case 0: {
         func_0019A8F0(text, "(%d KB Free)", maxInt(GetFreeSpace(device), 0));
@@ -914,22 +914,22 @@ void cPS2MemCard::GetTitleString(int slot, unsigned short* title)
         widenText(text, "");
     } else if (IsAvailable(Device)) {
         if (!IsFormatted(Device)) {
-            func_0019A7F8(text, func_00234E80(D_002852F8.TextTable, 0x91));
+            copyText(text, func_00234E80(D_002852F8.TextTable, 0x91));
         } else if (Files[slot].Broken) {
-            func_0019A7F8(text, Files[slot].Title);
+            copyText(text, Files[slot].Title);
         } else if (Files[slot].Disabled) {
-            func_0019A7F8(text, func_0019A998(0xB7));
+            copyText(text, getUnquotedString(0xB7));
         } else if (!HasFileName(slot)) {
-            func_0019A7F8(text, func_00234E80(D_002852F8.TextTable, 0x7E));
+            copyText(text, func_00234E80(D_002852F8.TextTable, 0x7E));
         } else {
-            func_0019A7F8(text, Files[slot].Title);
+            copyText(text, Files[slot].Title);
         }
     } else {
-        func_0019A7F8(text, func_00234E80(D_002852F8.TextTable, 0x7E));
+        copyText(text, func_00234E80(D_002852F8.TextTable, 0x7E));
     }
     ASSERT(textLength(text) <= 0x20);
     text[0x20] = 0;
-    func_0019A7F8(title, text);
+    copyText(title, text);
 }
 #endif
 
@@ -956,7 +956,7 @@ INCLUDE_ASM("util/bxps2memcard", SetBrokenFile__11cPS2MemCardi);
 void cPS2MemCard::SetBrokenFile(int slot)
 {
     ASSERT(slot >= 0 && slot < MaxFiles);
-    func_0019A7F8(Files[slot].Title, func_00234E80(D_002852F8.TextTable, 0xC9));
+    copyText(Files[slot].Title, func_00234E80(D_002852F8.TextTable, 0xC9));
     Files[slot].Broken = 1;
 }
 #endif
@@ -1313,7 +1313,7 @@ void cPS2MemCard::func_00213018(int slot)
     Files[slot].Broken = 0;
     Files[slot].Disabled = 0;
     libc__strcpy_newlib_(Files[slot].Name, FileName);
-    func_0019A7F8(Files[slot].Title, TitleString);
+    copyText(Files[slot].Title, TitleString);
 }
 #endif
 

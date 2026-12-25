@@ -15,11 +15,11 @@ int unpackRefPack(const unsigned char* source, char* dest, int unpack); // bx/ap
 
 #endif
 
-INCLUDE_ASM("render/unknown295e90", func_001BDB68__14cUnknown295E90RC8t4VectorfRC5tARGBi);
+INCLUDE_ASM("render/unknown295e90", DrawSphere__14cUnknown295E90RC8t4VectorfRC5tARGBi);
 #ifdef SKIP_ASM
 // 83.74%: checked against the assembly; the behaviour is the same; registers and layout differ.
 // Draws a circle of the radius around the point, facing the view (the outline of a sphere).
-void cUnknown295E90::func_001BDB68(const t4Vector& center, float radius, const tARGB& colour, int detail)
+void cUnknown295E90::DrawSphere(const t4Vector& center, float radius, const tARGB& colour, int detail)
 {
     t4Matrix m = Unknown3D4->matrix();
     t4Vector viewCenter = m * center;
@@ -49,7 +49,7 @@ void cUnknown295E90::func_001BDB68(const t4Vector& center, float radius, const t
     };
 
     D_00295E90.func_0011ECD8(-1, 1);
-    D_00295E90.func_0011ED48(0);
+    D_00295E90.SetBlendMode(0);
     ASSERT(D_00295E90.Unknown3D0 < 12);
     D_00295E90.Unknown3D4[1] = D_00295E90.Unknown3D4[0];
     D_00295E90.Unknown3D0++;
@@ -81,8 +81,8 @@ void cUnknown295E90::func_001BDB68(const t4Vector& center, float radius, const t
     last.Position = viewCenter + offset;
     count++;
 
-    D_00295E90.func_001A0390(count, vertices, 0);
-    D_00295E90.func_0011ED48(0);
+    D_00295E90.RenderLineStrip(count, vertices, 0);
+    D_00295E90.SetBlendMode(0);
 
     D_00295E90.Unknown3D0--;
     D_00295E90.Unknown3D4--;
@@ -90,13 +90,13 @@ void cUnknown295E90::func_001BDB68(const t4Vector& center, float radius, const t
 }
 #endif
 
-INCLUDE_ASM("render/unknown295e90", func_001BE110__14cUnknown295E90RC8t4VectorT1);
+INCLUDE_ASM("render/unknown295e90", ClipBoxToView__14cUnknown295E90RC8t4VectorT1);
 #ifdef SKIP_ASM
 // 86.55%: checked against the assembly; the behaviour is the same; retail keeps the two matrices' addresses in other
 // saved registers.
 // Which way the box is out of the view: 1 when every corner is outside the same side, 2 when some corner is
 // outside, 0 when the box is inside.
-int cUnknown295E90::func_001BE110(const t4Vector& min, const t4Vector& max)
+int cUnknown295E90::ClipBoxToView(const t4Vector& min, const t4Vector& max)
 {
     int all = -1;
     int any = 0;
@@ -143,11 +143,11 @@ int cUnknown295E90::func_001BE110(const t4Vector& min, const t4Vector& max)
 }
 #endif
 
-INCLUDE_ASM("render/unknown295e90", func_001BE3C0__14cUnknown295E90P5SHAPEi);
+INCLUDE_ASM("render/unknown295e90", SetNewTextureData__14cUnknown295E90P5SHAPEi);
 #ifdef SKIP_ASM
 // 69.85%: checked against the assembly; the behaviour is the same; the arguments and the address of D_002913B0 land
 // in other saved registers, and retail computes the decompressed data's address before func_0023BD30.
-void cUnknown295E90::func_001BE3C0(SHAPE* shape, int textureId)
+void cUnknown295E90::SetNewTextureData(SHAPE* shape, int textureId)
 {
     ASSERT(shape != 0);
     ASSERT(D_002913B0.GetTextureWidth(textureId) == shape->width);
@@ -171,16 +171,16 @@ void cUnknown295E90::func_001BE3C0(SHAPE* shape, int textureId)
 }
 #endif
 
-INCLUDE_ASM("render/unknown295e90", func_001BE538__14cUnknown295E90P5SHAPEPCci);
+INCLUDE_ASM("render/unknown295e90", AddTexture__14cUnknown295E90P5SHAPEPCci);
 #ifdef SKIP_ASM
-int cUnknown295E90::func_001BE538(SHAPE* shape, const char* name, int type)
+int cUnknown295E90::AddTexture(SHAPE* shape, const char* name, int type)
 {
     int bits = 1;
     switch (shape->type) {
     case 2: {
         const SHAPE* clut = nextShape(shape);
         ASSERT(clut->type == 0x21);
-        return func_001BE688(reinterpret_cast<char*>(shape + 1), shape->width, shape->height, shape->mipmaps, 4, name,
+        return AddTexture(reinterpret_cast<char*>(shape + 1), shape->width, shape->height, shape->mipmaps, 4, name,
                              const_cast<SHAPE*>(clut + 1), 1, type);
     }
     case 3:
@@ -191,15 +191,15 @@ int cUnknown295E90::func_001BE538(SHAPE* shape, const char* name, int type)
     default:
         break;
     }
-    return func_001BE688(reinterpret_cast<char*>(shape + 1), shape->width, shape->height, shape->mipmaps, bits, name, 0, 0, type);
+    return AddTexture(reinterpret_cast<char*>(shape + 1), shape->width, shape->height, shape->mipmaps, bits, name, 0, 0, type);
 }
 #endif
 
-INCLUDE_ASM("render/unknown295e90", func_001BE618__14cUnknown295E90P5SHAPET1PCci);
+INCLUDE_ASM("render/unknown295e90", AddTexture__14cUnknown295E90P5SHAPET1PCci);
 #ifdef SKIP_ASM
 // 51.18%: checked against the assembly; the behaviour is the same; retail sets both flags with branches; every form
 // tried compiles to movn/sltiu.
-int cUnknown295E90::func_001BE618(SHAPE* shape, SHAPE* clut, const char* name, int type)
+int cUnknown295E90::AddTexture(SHAPE* shape, SHAPE* clut, const char* name, int type)
 {
     int bits = 1;
     switch (shape->type) {
@@ -213,29 +213,29 @@ int cUnknown295E90::func_001BE618(SHAPE* shape, SHAPE* clut, const char* name, i
         one = 1;
         break;
     }
-    return func_001BE688(reinterpret_cast<char*>(shape + 1), shape->width, shape->height, shape->mipmaps, bits, name, const_cast<SHAPE*>(clut + 1),
+    return AddTexture(reinterpret_cast<char*>(shape + 1), shape->width, shape->height, shape->mipmaps, bits, name, const_cast<SHAPE*>(clut + 1),
                          one, type);
 }
 #endif
 
-INCLUDE_ASM("render/unknown295e90", func_001BE688__14cUnknown295E90PviiiiPCcT1ii);
+INCLUDE_ASM("render/unknown295e90", AddTexture__14cUnknown295E90PviiiiPCcT1ii);
 #ifdef SKIP_ASM
-int cUnknown295E90::func_001BE688(void* pixels, int width, int height, int mipmaps, int bits, const char* name,
+int cUnknown295E90::AddTexture(void* pixels, int width, int height, int mipmaps, int bits, const char* name,
                                   void* palette, int one, int type)
 {
     return D_002913B0.AddTexture(pixels, width, height, mipmaps, bits, name, palette, one, type);
 }
 #endif
 
-INCLUDE_ASM("render/unknown295e90", func_001BE6B8__14cUnknown295E90iii);
+INCLUDE_ASM("render/unknown295e90", AddLockedFrameTexture__14cUnknown295E90iii);
 #ifdef SKIP_ASM
-int cUnknown295E90::func_001BE6B8(int width, int height, int one)
+int cUnknown295E90::AddLockedFrameTexture(int width, int height, int one)
 {
     return D_002913B0.AddLockedFrameTexture(width, height, one);
 }
 #endif
 
-INCLUDE_ASM("render/unknown295e90", func_001BE6D8__14cUnknown295E90P14tUVScrollModelP14tWorldMaterialPC15tInstanceRecordPC8t4MatrixiPC8t2Vector);
+INCLUDE_ASM("render/unknown295e90", RenderModel__14cUnknown295E90P14tUVScrollModelP14tWorldMaterialPC15tInstanceRecordPC8t4MatrixiPC8t2Vector);
 #ifdef SKIP_ASM
 // Tricky's vu0CalcSortZ (math/vu0micro.h there): the point's depth under the matrix as a sort key, scaled by
 // range.w and held between 0 and range.x.
@@ -290,7 +290,7 @@ static inline t4Matrix scaleRows(const t4Matrix& m, const t4Vector& scale)
 // Draws each mesh of a world model: sets its material's texture and draw state, patches the UV offset into the
 // mesh's packet, and queues the packet behind the mesh's net matrix and the lighting matrices. The names in the
 // symbol are guesses: matrix is the lighting matrices and arg the address of a matrix for each mesh (or 0).
-void cUnknown295E90::func_001BE6D8(tUVScrollModel* model, tWorldMaterial* materials, const tInstanceRecord* inst,
+void cUnknown295E90::RenderModel(tUVScrollModel* model, tWorldMaterial* materials, const tInstanceRecord* inst,
                                    const t4Matrix* matrix, int arg, const t2Vector* offsets)
 {
     if (model->Flags & 1) {
@@ -298,7 +298,7 @@ void cUnknown295E90::func_001BE6D8(tUVScrollModel* model, tWorldMaterial* materi
     }
     const t4Matrix* transform = reinterpret_cast<const t4Matrix*>(inst);
     cPS2DrawStateMan* world = D_002913B0.Unknown08;
-    D_002913B0.func_001C5148(3, 1);
+    D_002913B0.SetBlendMode(3, 1);
     unsigned long*& vifPtr = D_002913B0.VifPtr;
     t3Vector scale = *reinterpret_cast<const t3Vector*>(&model->Unknown10);
     const float* offset = reinterpret_cast<const float*>(offsets);
@@ -312,13 +312,13 @@ void cUnknown295E90::func_001BE6D8(tUVScrollModel* model, tWorldMaterial* materi
         if (flags & 1) {
             if (flags & 0x20) {
                 t4Vector position = transform->Rows[3];
-                D_002913B0.func_001C5310(
+                D_002913B0.SetAlphaSort(
                     2, vu0CalcSortZ(position, D_002913B0.Unknown180.matrix(), D_002913B0.SortZScale));
             } else if (flags & 0x10) {
-                D_002913B0.func_001C5310(1, 0);
+                D_002913B0.SetAlphaSort(1, 0);
             }
         } else {
-            D_002913B0.func_001C5310(0, 0);
+            D_002913B0.SetAlphaSort(0, 0);
         }
         if (offsets) {
             unsigned long* words = reinterpret_cast<unsigned long*>(mesh->Unknown34);
@@ -374,11 +374,11 @@ void cUnknown295E90::func_001BE6D8(tUVScrollModel* model, tWorldMaterial* materi
         packet[15] = 0;
         world->AddDMA(start, packet + 16, 0);
     }
-    D_002913B0.func_001C5310(0, 0);
+    D_002913B0.SetAlphaSort(0, 0);
 }
 #endif
 
-INCLUDE_ASM("render/unknown295e90", func_001BED58__14cUnknown295E90P14tUVScrollModelP14tWorldMaterialPC8t4VectorP10tLightMatsPP8t4MatrixP8t4Vector);
+INCLUDE_ASM("render/unknown295e90", RenderModel__14cUnknown295E90P14tUVScrollModelP14tWorldMaterialPC8t4VectorP10tLightMatsPP8t4MatrixP8t4Vector);
 #ifdef SKIP_ASM
 // 63.67%: checked against the assembly; the behaviour is the same (retail also reads 0x18 of the draw state and drops
 // it); retail reaches the two temporaries of the scaled matrix through kept registers, walks the loop with other
@@ -386,14 +386,14 @@ INCLUDE_ASM("render/unknown295e90", func_001BED58__14cUnknown295E90P14tUVScrollM
 // Tricky's RenderModel for a model whose meshes each have a rotation and an offset of their own: each is scaled by
 // the model's scale and queued for the world's microprogram with the two lighting matrices.
 // behaviour_diff: retail also reads 0x18 of the draw state and drops it; the rest is the addressing above.
-void cUnknown295E90::func_001BED58(tUVScrollModel* model, tWorldMaterial* materials, const t4Vector* position,
+void cUnknown295E90::RenderModel(tUVScrollModel* model, tWorldMaterial* materials, const t4Vector* position,
                                    tLightMats* lights, t4Matrix** rotations, t4Vector* offsets)
 {
     if (model->Flags & 1) {
         return;
     }
     cPS2DrawStateMan* world = D_002913B0.Unknown08;
-    D_002913B0.func_001C5148(3, 1);
+    D_002913B0.SetBlendMode(3, 1);
     unsigned long*& vifPtr = D_002913B0.VifPtr;
     t3Vector scale = *reinterpret_cast<const t3Vector*>(&model->Unknown10);
     tUVScrollMesh* const* meshes = model->Meshes;
@@ -404,13 +404,13 @@ void cUnknown295E90::func_001BED58(tUVScrollModel* model, tWorldMaterial* materi
         int flags = *reinterpret_cast<const int*>(material);
         if (flags & 1) {
             if (flags & 0x20) {
-                D_002913B0.func_001C5310(
+                D_002913B0.SetAlphaSort(
                     2, vu0CalcSortZ(*position, D_002913B0.Unknown180.matrix(), D_002913B0.SortZScale));
             } else if (flags & 0x10) {
-                D_002913B0.func_001C5310(1, 0);
+                D_002913B0.SetAlphaSort(1, 0);
             }
         } else {
-            D_002913B0.func_001C5310(0, 0);
+            D_002913B0.SetAlphaSort(0, 0);
         }
         t4Vector meshScale(scale.Vector.X, scale.Vector.Y, scale.Vector.Z, 1.0f);
         t4Matrix matrix = scaleRows(*rotations[i], meshScale);
@@ -455,7 +455,7 @@ void cUnknown295E90::func_001BED58(tUVScrollModel* model, tWorldMaterial* materi
         packet[22] = 0;
         world->AddDMA(start, start + 28, 0);
     }
-    D_002913B0.func_001C5310(0, 0);
+    D_002913B0.SetAlphaSort(0, 0);
 }
 #endif
 
@@ -464,7 +464,7 @@ INCLUDE_ASM("render/unknown295e90", __14cUnknown2913B0);
 // The constructor is the compiler's own, made for the definition below.
 #endif
 
-INCLUDE_ASM("render/unknown295e90", _GLOBAL_$I$func_001BDB68__14cUnknown295E90RC8t4VectorfRC5tARGBi);
+INCLUDE_ASM("render/unknown295e90", _GLOBAL_$I$DrawSphere__14cUnknown295E90RC8t4VectorfRC5tARGBi);
 #ifdef SKIP_ASM
 // The static initialiser constructs the two graphics objects of these definitions.
 cUnknown2913B0 D_002913B0;
@@ -487,7 +487,7 @@ INCLUDE_ASM("render/unknown295e90", func_001BF2B0__14cUnknown295E90i);
 #ifdef SKIP_ASM
 void cUnknown295E90::func_001BF2B0(int value)
 {
-    D_002913B0.func_001C5148(value, 1);
+    D_002913B0.SetBlendMode(value, 1);
 }
 #endif
 

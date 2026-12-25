@@ -143,7 +143,7 @@ INCLUDE_ASM("fe/fe3dmcoverlay", draw__14cFE3DMCOverlayi);
 // register, so its frame is larger
 void cFE3DMCOverlay::draw(int arg)
 {
-    int layer = D_002913B0.Unknown14;
+    int layer = D_002913B0.DrawLayer;
     drawManagerState();
     D_00295E90.SetDrawLayer(layer);
 }
@@ -192,28 +192,28 @@ extern "C" void drawMenuLine(cFE3DMCOverlay* overlay, const unsigned short* text
 {
     D_00295E90.SetDrawLayer(0xC);
     cUnknown19AA08 box;
-    box.func_0019AE30();
-    box.func_0019AF18(reinterpret_cast<cFont*>(&overlay->Unknown174->Unknown400));
-    box.func_0019AF40(x, y, w, h);
-    box.func_0019B0B8(scale, height);
-    box.func_0019AF58(text);
+    box.init();
+    box.setFont(reinterpret_cast<cFont*>(&overlay->Unknown174->Unknown400));
+    box.setRect(x, y, w, h);
+    box.setScale(scale, height);
+    box.addText(text);
     if (right) {
-        box.Unknown1420 = 0;
-        box.Unknown1424 = 1;
+        box.Centred = 0;
+        box.RightAligned = 1;
     }
-    box.func_0019B0E0();
+    box.wrapText();
     if (highlight) {
         tARGB colour = *reinterpret_cast<const tARGB*>(D_00280F28);
-        box.Unknown1430 = colour;
+        box.TextColour = colour;
     } else if (dim) {
         tARGB colour;
         colour.A = 0.3f;
         colour.R = 1.0f;
         colour.G = 1.0f;
         colour.B = 1.0f;
-        box.Unknown1430 = colour;
+        box.TextColour = colour;
     }
-    box.func_0019AC28();
+    box.drawCentred();
 }
 #endif
 
@@ -224,7 +224,7 @@ INCLUDE_ASM("fe/fe3dmcoverlay", drawCardTitle);
 // Draws the screen's title when the card asks for it, and the card's status.
 extern "C" void drawCardTitle(cFE3DMCOverlay* overlay)
 {
-    D_00295E90.func_0011ED48(0);
+    D_00295E90.SetBlendMode(0);
     const unsigned short* title = 0;
     if (overlay->Unknown16C->func_00211DA0() == 2) {
         title = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x7A);
@@ -319,11 +319,11 @@ extern "C" void drawFileTitles(cFE3DMCOverlay* overlay, unsigned short** titles,
         if (i == selected) {
             D_00295E90.SetDrawLayer(0xB);
             D_00295E90.func_0011ECD8(-1, 1);
-            D_00295E90.func_0011ED48(3);
+            D_00295E90.SetBlendMode(3);
             if (textLength(titles[i])) {
                 drawFileSelectionBar(-130, static_cast<int>(y - 1.0f), 230, 21);
             }
-            D_00295E90.func_0011ED48(0);
+            D_00295E90.SetBlendMode(0);
             D_00295E90.SetDrawLayer(0xC);
             drawMenuLine(overlay, titles[i], -130.0f, y, 230.0f, 20.0f, 0, 0, 1, 1.0f, 1.0f);
         } else {
@@ -371,18 +371,18 @@ INCLUDE_ASM("fe/fe3dmcoverlay", drawCardWarning__14cFE3DMCOverlay);
 void cFE3DMCOverlay::drawCardWarning()
 {
     cUnknown19AA08 box;
-    box.func_0019AE30();
-    box.func_0019AF18(reinterpret_cast<cFont*>(&Unknown174->Unknown400));
-    box.Unknown1430 = tARGB(*reinterpret_cast<const float*>(reinterpret_cast<const char*>(this) + 0x3C), 1.0f,
+    box.init();
+    box.setFont(reinterpret_cast<cFont*>(&Unknown174->Unknown400));
+    box.TextColour = tARGB(*reinterpret_cast<const float*>(reinterpret_cast<const char*>(this) + 0x3C), 1.0f,
                             1.0f, 1.0f);
-    box.Unknown1420 = 1;
-    box.Unknown1424 = 0;
-    box.func_0019AF40(-180.0f, 115.0f, 360.0f, 25.0f);
-    box.Unknown1420 = 1;
-    box.Unknown1424 = 0;
-    box.func_0019B0B8(0.95f, 0.75f);
-    box.func_0019AF58(func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0xAC));
-    box.func_0019AC28();
+    box.Centred = 1;
+    box.RightAligned = 0;
+    box.setRect(-180.0f, 115.0f, 360.0f, 25.0f);
+    box.Centred = 1;
+    box.RightAligned = 0;
+    box.setScale(0.95f, 0.75f);
+    box.addText(func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0xAC));
+    box.drawCentred();
 }
 #endif
 
@@ -393,14 +393,14 @@ void cFE3DMCOverlay::drawMessage(const unsigned short* text)
 {
     D_00295E90.SetDrawLayer(0x12);
     cUnknown19AA08 box;
-    box.func_0019AE30();
-    box.func_0019AF18(reinterpret_cast<cFont*>(&Unknown174->Unknown400));
-    box.Unknown1420 = 1;
-    box.Unknown1424 = 0;
-    box.func_0019AF40(-211.0f, 170.0f, 344.0f, 40.0f);
-    box.func_0019AF58(text);
+    box.init();
+    box.setFont(reinterpret_cast<cFont*>(&Unknown174->Unknown400));
+    box.Centred = 1;
+    box.RightAligned = 0;
+    box.setRect(-211.0f, 170.0f, 344.0f, 40.0f);
+    box.addText(text);
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
-    box.func_0019AA58();
+    box.draw();
 }
 #endif
 
@@ -680,6 +680,6 @@ INCLUDE_ASM("fe/fe3dmcoverlay", func_0016C080__FP14cUnknown295E90i);
 #ifdef SKIP_ASM
 void func_0016C080(cUnknown295E90* graphics, int value)
 {
-    D_002913B0.func_001C5148(value, 1);
+    D_002913B0.SetBlendMode(value, 1);
 }
 #endif

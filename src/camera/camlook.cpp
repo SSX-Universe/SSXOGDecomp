@@ -31,12 +31,12 @@ static inline t3Vector normalized(const t3Vector& v)
 #endif
 
 // SSX Tricky's tCamLook (the half of a camera that says where it looks). Descriptive file name.
-INCLUDE_ASM("camera/camlook", func_00163F68__8tCamLookP8tCamShotP10tCamTargetiPfii);
+INCLUDE_ASM("camera/camlook", aimShot__8tCamLookP8tCamShotP10tCamTargetiPfii);
 #ifdef SKIP_ASM
 // 76.25%: checked against the assembly; the behaviour is the same; registers, the stack layout and the order of some
 // arithmetic differ.
 // Turns the shot to what the camera looks at.
-void tCamLook::func_00163F68(tCamShot* shot, tCamTarget* targets, int arg2, float* arg3, int arg4, int arg5)
+void tCamLook::aimShot(tCamShot* shot, tCamTarget* targets, int arg2, float* arg3, int arg4, int arg5)
 {
     t3Vector position = shot->Position;
     t3Vector target(0.0f, 0.0f, 0.0f);
@@ -183,7 +183,7 @@ void tCamLook::setAngles(float x, float y, float z, float value)
 }
 #endif
 
-INCLUDE_ASM("camera/camlook", _GLOBAL_$I$func_00163F68__8tCamLookP8tCamShotP10tCamTargetiPfii);
+INCLUDE_ASM("camera/camlook", _GLOBAL_$I$aimShot__8tCamLookP8tCamShotP10tCamTargetiPfii);
 
 INCLUDE_ASM("camera/camlook", func_00164B70__FRC8t3Vectorf);
 #ifdef SKIP_ASM

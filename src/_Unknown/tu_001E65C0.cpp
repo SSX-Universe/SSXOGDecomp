@@ -71,9 +71,9 @@ void func_001E6620(tBoarderRenderRecord* record, tBoarderRenderMatrix* newest)
 
     D_00295E90.func_0011ECD8(-1, 1);
     D_00295E90.SetPixelTest(0, 0, 0.08f);
-    D_00295E90.func_0011ED38(1);
-    D_00295E90.func_0011ED48(3);
-    D_00295E90.func_0011ED08(2, 0);
+    D_00295E90.SetDepthMask(1);
+    D_00295E90.SetBlendMode(3);
+    D_00295E90.SetAlphaSort(2, 0);
 
     // the first ribbon
     {
@@ -155,8 +155,8 @@ void func_001E6620(tBoarderRenderRecord* record, tBoarderRenderMatrix* newest)
     }
 
     D_00295E90.SetPixelTest(0, 2, 0.08f);
-    D_00295E90.func_0011ED38(0);
-    D_00295E90.func_0011ED08(0, 0);
+    D_00295E90.SetDepthMask(0);
+    D_00295E90.SetAlphaSort(0, 0);
 }
 #endif
 
@@ -177,7 +177,7 @@ INCLUDE_ASM("_Unknown/tu_001E65C0", func_001E6B18__FP14cUnknown295E90ii);
 #ifdef SKIP_ASM
 void func_001E6B18(cUnknown295E90*, int value, int value2)
 {
-    D_002913B0.func_001C5310(value, value2);
+    D_002913B0.SetAlphaSort(value, value2);
 }
 #endif
 
@@ -193,7 +193,7 @@ INCLUDE_ASM("_Unknown/tu_001E65C0", func_001E6B38__FP14cUnknown295E90i);
 #ifdef SKIP_ASM
 void func_001E6B38(cUnknown295E90*, int value)
 {
-    D_002913B0.func_001C51E8(value, 1);
+    D_002913B0.SetDepthMask(value, 1);
 }
 #endif
 
@@ -201,7 +201,7 @@ INCLUDE_ASM("_Unknown/tu_001E65C0", func_001E6B48__FP14cUnknown295E90i);
 #ifdef SKIP_ASM
 void func_001E6B48(cUnknown295E90*, int value)
 {
-    D_002913B0.func_001C5148(value, 1);
+    D_002913B0.SetBlendMode(value, 1);
 }
 #endif
 

@@ -55,8 +55,8 @@ tInstanceRecord* findCourseInstance(cCourseData* table, tInstanceId id);
 void setLightMats(tLightMats* lights, const t4Vector* ambient, const t4Vector* direction0, const t4Vector* colour0,
                    const t4Vector* direction1, const t4Vector* colour1, const t4Vector* direction2,
                    const t4Vector* colour2);
-void func_0019A7F8(unsigned short* to, const unsigned short* from);
-unsigned short* func_0019A998(int id);
+void copyText(unsigned short* to, const unsigned short* from);
+unsigned short* getUnquotedString(int id);
 void getTweenTime(float* value, float* period);
 void restoreTweenTime(float value, float period);
 void shiftTweenTime(float delta, float period);
@@ -221,25 +221,25 @@ void cFE3DScreen::openMessageBox(cFont* font, const unsigned short* message, con
     hideObject(0x358);
     hideObject(0x161);
     unsigned short* text = reinterpret_cast<unsigned short*>(Unknown18);
-    func_0019A7F8(text, message);
+    copyText(text, message);
     if (choice0) {
-        func_0019A7F8(text + 0x200, choice0);
+        copyText(text + 0x200, choice0);
     } else {
         text[0x200] = 0;
     }
     if (choice1) {
-        func_0019A7F8(text + 0x240, choice1);
+        copyText(text + 0x240, choice1);
     } else {
         text[0x240] = 0;
     }
     cUnknown19AA08 box;
-    box.func_0019AE30();
-    box.func_0019AF18(reinterpret_cast<cFont*>(&UnknownB3C->Unknown400));
-    box.func_0019AF40(-101.0f, -48.0f, 227.0f, 53.0f);
-    box.func_0019B0B8(1.0f, 0.8f);
-    box.func_0019AF58(text);
-    box.func_0019B0E0();
-    if (box.func_0019B358() < 4 && box.func_0019B388() < 0xF0) {
+    box.init();
+    box.setFont(reinterpret_cast<cFont*>(&UnknownB3C->Unknown400));
+    box.setRect(-101.0f, -48.0f, 227.0f, 53.0f);
+    box.setScale(1.0f, 0.8f);
+    box.addText(text);
+    box.wrapText();
+    if (box.getNumLines() < 4 && box.getWidth() < 0xF0) {
         showObject(0x348);
         hideObject(0x324);
         if (first) {
@@ -433,9 +433,9 @@ void cFE3DScreen::addViewObject(int index, int value)
 }
 #endif
 
-INCLUDE_ASM("fe/fe3dscreen", func_0016CF38__11cFE3DScreen);
+INCLUDE_ASM("fe/fe3dscreen", update__11cFE3DScreen);
 #ifdef SKIP_ASM
-void cFE3DScreen::func_0016CF38()
+void cFE3DScreen::update()
 {
     for (int i = 0; i < 2; i++) {
         Unknown550[i].func_00168BD8();
@@ -443,12 +443,12 @@ void cFE3DScreen::func_0016CF38()
 }
 #endif
 
-INCLUDE_ASM("fe/fe3dscreen", func_0016CF98__11cFE3DScreeni);
+INCLUDE_ASM("fe/fe3dscreen", draw__11cFE3DScreeni);
 #ifdef SKIP_ASM
 // 91.51%: checked against the assembly; the behaviour is the same; registers, the frame, and the order of the box
 // flags' stores
 // Draws the screen's own things over its models: the message box and the notice.
-void cFE3DScreen::func_0016CF98(int arg)
+void cFE3DScreen::draw(int arg)
 {
     float width = D_002913B0.Unknown240;
     float height = D_002913B0.Unknown244;
@@ -468,61 +468,61 @@ void cFE3DScreen::func_0016CF98(int arg)
         unsigned short* text = reinterpret_cast<unsigned short*>(Unknown18);
         D_00295E90.SetDrawLayer(0x12);
         cUnknown19AA08 box;
-        box.func_0019AE30();
-        box.func_0019AF18(reinterpret_cast<cFont*>(&UnknownB3C->Unknown400));
-        box.func_0019AF40(-101.0f, -48.0f, 227.0f, 53.0f);
-        box.func_0019B0B8(1.0f, 0.8f);
-        box.Unknown1420 = 0;
-        box.Unknown1424 = 0;
-        box.func_0019AF58(text);
-        box.Unknown1420 = 1;
-        box.func_0019B0E0();
-        if (box.func_0019B358() >= 4 || box.func_0019B388() >= 0xF0) {
-            box.func_0019AF40(-150.0f, -48.0f, 330.0f, 53.0f);
-            box.func_0019B0E0();
+        box.init();
+        box.setFont(reinterpret_cast<cFont*>(&UnknownB3C->Unknown400));
+        box.setRect(-101.0f, -48.0f, 227.0f, 53.0f);
+        box.setScale(1.0f, 0.8f);
+        box.Centred = 0;
+        box.RightAligned = 0;
+        box.addText(text);
+        box.Centred = 1;
+        box.wrapText();
+        if (box.getNumLines() >= 4 || box.getWidth() >= 0xF0) {
+            box.setRect(-150.0f, -48.0f, 330.0f, 53.0f);
+            box.wrapText();
         }
-        box.func_0019AC28();
+        box.drawCentred();
         if (text[0x240]) {
-            box.func_0019AE30();
-            box.func_0019AF18(reinterpret_cast<cFont*>(&UnknownB3C->Unknown400));
+            box.init();
+            box.setFont(reinterpret_cast<cFont*>(&UnknownB3C->Unknown400));
             if (isObjectShown(0x324)) {
-                box.func_0019AF40(60.0f, 32.0f, 63.0f, 1.0f);
+                box.setRect(60.0f, 32.0f, 63.0f, 1.0f);
             } else {
-                box.func_0019AF40(0.0f, 17.0f, 63.0f, 1.0f);
+                box.setRect(0.0f, 17.0f, 63.0f, 1.0f);
             }
-            box.func_0019B0B8(1.0f, 1.0f);
-            box.func_0019AF58(text + 0x200);
-            box.Unknown1424 = 1;
-            box.Unknown1420 = 0;
-            box.func_0019AC28();
-            box.func_0019AE30();
-            box.func_0019AF18(reinterpret_cast<cFont*>(&UnknownB3C->Unknown400));
+            box.setScale(1.0f, 1.0f);
+            box.addText(text + 0x200);
+            box.RightAligned = 1;
+            box.Centred = 0;
+            box.drawCentred();
+            box.init();
+            box.setFont(reinterpret_cast<cFont*>(&UnknownB3C->Unknown400));
             if (isObjectShown(0x324)) {
-                box.func_0019AF40(60.0f, 49.0f, 63.0f, 1.0f);
+                box.setRect(60.0f, 49.0f, 63.0f, 1.0f);
             } else {
-                box.func_0019AF40(0.0f, 34.0f, 63.0f, 1.0f);
+                box.setRect(0.0f, 34.0f, 63.0f, 1.0f);
             }
-            box.func_0019B0B8(1.0f, 1.0f);
-            box.func_0019AF58(text + 0x240);
-            box.Unknown1424 = 1;
-            box.Unknown1420 = 0;
-            box.func_0019AC28();
+            box.setScale(1.0f, 1.0f);
+            box.addText(text + 0x240);
+            box.RightAligned = 1;
+            box.Centred = 0;
+            box.drawCentred();
         } else {
-            box.func_0019AE30();
-            box.func_0019AF18(reinterpret_cast<cFont*>(&UnknownB3C->Unknown400));
+            box.init();
+            box.setFont(reinterpret_cast<cFont*>(&UnknownB3C->Unknown400));
             if (isObjectShown(0x324)) {
-                box.func_0019AF40(60.0f, 32.0f, 63.0f, 1.0f);
+                box.setRect(60.0f, 32.0f, 63.0f, 1.0f);
             } else {
-                box.func_0019AF40(0.0f, 17.0f, 63.0f, 1.0f);
+                box.setRect(0.0f, 17.0f, 63.0f, 1.0f);
             }
-            box.func_0019B0B8(1.0f, 1.0f);
-            box.func_0019AF58(text + 0x200);
-            box.Unknown1424 = 1;
-            box.Unknown1420 = 0;
-            box.func_0019AC28();
+            box.setScale(1.0f, 1.0f);
+            box.addText(text + 0x200);
+            box.RightAligned = 1;
+            box.Centred = 0;
+            box.drawCentred();
         }
         D_00295E90.SetDrawLayer(0x10);
-        D_00295E90.func_0011ED48(3);
+        D_00295E90.SetBlendMode(3);
         D_00295E90.func_0011ECD8(-1, 1);
         gShapeRenderer.Colour.A = 0.3f;
         gShapeRenderer.Colour.R = 0.0f;
@@ -534,15 +534,15 @@ void cFE3DScreen::func_0016CF98(int arg)
     if (Unknown518) {
         D_00295E90.SetDrawLayer(0x13);
         cUnknown19AA08 notice;
-        notice.func_0019AE30();
-        notice.func_0019AF18(reinterpret_cast<cFont*>(&UnknownB3C->Unknown400));
-        notice.func_0019AF40(-137.0f, -35.0f, 295.0f, 70.0f);
-        notice.func_0019B0B8(1.0f, 1.0f);
-        notice.Unknown1420 = 1;
-        notice.Unknown1424 = 0;
-        notice.func_0019AF58(reinterpret_cast<const unsigned short*>(Unknown51C));
-        notice.func_0019B0E0();
-        notice.func_0019AC28();
+        notice.init();
+        notice.setFont(reinterpret_cast<cFont*>(&UnknownB3C->Unknown400));
+        notice.setRect(-137.0f, -35.0f, 295.0f, 70.0f);
+        notice.setScale(1.0f, 1.0f);
+        notice.Centred = 1;
+        notice.RightAligned = 0;
+        notice.addText(reinterpret_cast<const unsigned short*>(Unknown51C));
+        notice.wrapText();
+        notice.drawCentred();
     }
 }
 #endif
@@ -562,17 +562,17 @@ void cFE3DScreen::drawHelpColumn(const int* list, int x, int y, int width, int h
     cUnknown19AA08 box;
     int i = 0;
     int raised = 0;
-    box.func_0019AE30();
-    box.func_0019AF18(reinterpret_cast<cFont*>(&UnknownB3C->Unknown400));
-    box.func_0019AF40(x, y, width, height);
-    box.func_0019B0B8(scale, lineHeight);
+    box.init();
+    box.setFont(reinterpret_cast<cFont*>(&UnknownB3C->Unknown400));
+    box.setRect(x, y, width, height);
+    box.setScale(scale, lineHeight);
     if (dim) {
         tARGB colour;
         colour.A = 0.3f;
         colour.R = 1.0f;
         colour.G = 1.0f;
         colour.B = 1.0f;
-        box.Unknown1430 = colour;
+        box.TextColour = colour;
     }
     while (list[i] != -999) {
         int skip = 0;
@@ -583,7 +583,7 @@ void cFE3DScreen::drawHelpColumn(const int* list, int x, int y, int width, int h
                 float size = list[i] * (1.0f / 256.0f);
                 i++;
                 if (list[i] != -999) {
-                    box.func_0019B0B8(size, list[i] * (1.0f / 256.0f));
+                    box.setScale(size, list[i] * (1.0f / 256.0f));
                 }
             }
             break;
@@ -594,7 +594,7 @@ void cFE3DScreen::drawHelpColumn(const int* list, int x, int y, int width, int h
             break;
         }
         case -5:
-            box.Unknown1448 = 20.0f;
+            box.ShiftX = 20.0f;
             raised = 1;
         case -4: {
             int chosen = getCursorId(UnknownB3C->Unknown46C);
@@ -605,7 +605,7 @@ void cFE3DScreen::drawHelpColumn(const int* list, int x, int y, int width, int h
             break;
         }
         case -7:
-            box.Unknown1448 = 20.0f;
+            box.ShiftX = 20.0f;
             raised = 1;
         case -6: {
             int chosen = getCursorId(UnknownB3C->Unknown46C);
@@ -616,16 +616,16 @@ void cFE3DScreen::drawHelpColumn(const int* list, int x, int y, int width, int h
             break;
         }
         case -8:
-            box.Unknown1420 = 0;
-            box.Unknown1424 = 1;
+            box.Centred = 0;
+            box.RightAligned = 1;
             break;
         case -9:
-            box.Unknown1424 = 0;
-            box.Unknown1420 = 1;
+            box.RightAligned = 0;
+            box.Centred = 1;
             break;
         case -10:
-            box.Unknown1420 = 0;
-            box.Unknown1424 = 0;
+            box.Centred = 0;
+            box.RightAligned = 0;
             break;
         case -11: {
             i++;
@@ -634,7 +634,7 @@ void cFE3DScreen::drawHelpColumn(const int* list, int x, int y, int width, int h
             break;
         }
         default:
-            box.func_0019AF58(func_0019A998(list[i]));
+            box.addText(getUnquotedString(list[i]));
             break;
         }
         i++;
@@ -643,13 +643,13 @@ void cFE3DScreen::drawHelpColumn(const int* list, int x, int y, int width, int h
             }
         }
     }
-    box.func_0019B0E0();
+    box.wrapText();
     if (raised) {
-        box.func_0019AD50();
+        box.drawVCentred();
     } else {
-        box.func_0019AC28();
+        box.drawCentred();
     }
-    box.Unknown1448 = 0.0f;
+    box.ShiftX = 0.0f;
 }
 #endif
 
@@ -696,9 +696,9 @@ void cFE3DScreen::func_0016DC58()
 }
 #endif
 
-INCLUDE_ASM("fe/fe3dscreen", func_0016DC60__11cFE3DScreen);
+INCLUDE_ASM("fe/fe3dscreen", process__11cFE3DScreen);
 #ifdef SKIP_ASM
-int cFE3DScreen::func_0016DC60()
+int cFE3DScreen::process()
 {
     UnknownB3C->func_00167FD8();
     UnknownB3C->func_00167F88();
@@ -779,10 +779,10 @@ void cFE3DScreen::func_0016DE18()
     UnknownB3C->Unknown4EC = 0;
     screen->UnknownB48 = getTweenValue();
     UnknownB3C->Unknown4C8.remAll();
-    func_00170A90();
+    addScreenEntries();
     navigate(0, 0, 1);
     UnknownB24 = 0;
-    func_0016F8F8();
+    animate();
 }
 #endif
 
@@ -945,7 +945,7 @@ INCLUDE_ASM("fe/fe3dscreen", renderObject__11cFE3DScreenii);
 #ifdef SKIP_ASM
 void cFE3DScreen::renderObject(int id, int value)
 {
-    findObject(id)->func_001695F0(value);
+    findObject(id)->render(value);
 }
 #endif
 
@@ -984,7 +984,7 @@ void cFE3DScreen::renderInstanceAt(int id, const t4Vector& position)
     t4Vector direction2(1.0f, 0.0f, 0.0f, 1.0f);
     t4Vector colour2(0.0f, 0.0f, 0.0f, 0.0f);
     setLightMats(&lights, &ambient, &direction0, &colour0, &direction1, &colour1, &direction2, &colour2);
-    func_001E8420(&gCourseData, reinterpret_cast<tInstanceRecord*>(reinterpret_cast<char*>(inst) + 0xC0),
+    drawRecordInstance(&gCourseData, reinterpret_cast<tInstanceRecord*>(reinterpret_cast<char*>(inst) + 0xC0),
                   reinterpret_cast<const t4Matrix*>(&matrix), &lights);
 }
 #endif
@@ -1518,11 +1518,11 @@ tFE3DColour& tFE3DColour::blend(const tFE3DColour& from, const tFE3DColour& to, 
 }
 #endif
 
-INCLUDE_ASM("fe/fe3dscreen", func_0016F8F8__11cFE3DScreen);
+INCLUDE_ASM("fe/fe3dscreen", animate__11cFE3DScreen);
 #ifdef SKIP_ASM
 // 95.06%: checked against the assembly; the behaviour is the same; register choice and two stores of the vector
 // The screens' animation: the two arrows that slide out and fade, and the pulse of the item under the cursor.
-void cFE3DScreen::func_0016F8F8()
+void cFE3DScreen::animate()
 {
     setTweenClock(D_002852F8.Unknown6DC / 60.0f);
     for (int i = 0; i < 2; i++) {
@@ -1805,7 +1805,7 @@ INCLUDE_ASM("fe/fe3dscreen", sayEntry__11cFE3DScreeni);
 // Says the line of the entry given, or of the one the module has picked.
 void cFE3DScreen::sayEntry(int index)
 {
-    reinterpret_cast<cSpeechSys*>(gpBXAudio)->func_00209730(0);
+    reinterpret_cast<cSpeechSys*>(gpBXAudio)->ClearAndPurge(0);
     if (index == -1) {
         int value = func_0016F2D8(getCursorId(UnknownB3C->Unknown46C), 0) + 1;
         gpBXAudio->SayFrontEndLine(getSpeechList(), value);
@@ -1955,7 +1955,7 @@ INCLUDE_ASM("fe/fe3dscreen", func_001708A0__FP14cUnknown295E90i);
 #ifdef SKIP_ASM
 void func_001708A0(cUnknown295E90* graphics, int value)
 {
-    D_002913B0.func_001C5148(value, 1);
+    D_002913B0.SetBlendMode(value, 1);
 }
 #endif
 
@@ -2103,9 +2103,9 @@ void cFE3DScreen::func_00170A88()
 }
 #endif
 
-INCLUDE_ASM("fe/fe3dscreen", func_00170A90__11cFE3DScreen);
+INCLUDE_ASM("fe/fe3dscreen", addScreenEntries__11cFE3DScreen);
 #ifdef SKIP_ASM
-void cFE3DScreen::func_00170A90()
+void cFE3DScreen::addScreenEntries()
 {
     addScreenObjects(1, 0xFF);
 }

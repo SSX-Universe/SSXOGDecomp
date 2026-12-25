@@ -34,7 +34,7 @@ public:
 
     void clear(); // clears both arrays
     void requestGroupsAround(const t4vect& position);
-    void func_001045A0();
+    void ageEntries();
     void updateGroups();
     void dropAll();
     void request(int id);

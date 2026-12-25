@@ -42,6 +42,9 @@ A function matches when objdiff reports 100%, or when the only differences are:
     the same function, and that address plus the distance between the two statics in the compiled object equals
     the raw address (for every such neighbour). Needs the object's symbols (compare's `statics`), so it applies
     in check_func.py and matching_report.py; the three overlay colours' static initialisers are the case.
+  - a named copy of such a static: retail's name may be <static>_<address> (OverlayRed_002CC390, one for each
+    unit's copy of the colours in ui/overlaycolours.h and overlaytextcolours.h) instead of D_<address>. It pairs
+    only with a compiled static of exactly that base name, and only at the address in its suffix.
   - a call to an identical linkonce copy: retail calls X (`jal func_001DC990`), the C++ calls Y
     (`jal textf__5cFontffPCce`), and docs/proto_linkonce_matches.txt lists X's and Y's addresses among the
     places of one group of byte-identical inline copies. A name can only have one address, so the other copies
@@ -269,9 +272,27 @@ def local_statics(path):
     return out
 
 
+# A named copy of a header static: <static>_<retail address>, e.g. OverlayRed_002CC390
+STATIC_COPY_NAME = re.compile(r"([A-Za-z_]\w*?)_([0-9A-F]{8})")
+
+
+def _copy_address(retail, static):
+    """The retail address that the retail-side name `retail` gives for the compiled file static `static`, or None.
+    A splat placeholder D_XXXXXXXX serves any static. A named copy (<static>_XXXXXXXX) serves only the static it
+    is named after, and only while symbol_addrs.txt has the name at the address in its suffix."""
+    d = re.fullmatch(r"D_([0-9A-Fa-f]{8})", retail)
+    if d:
+        return int(d.group(1), 16)
+    m = STATIC_COPY_NAME.fullmatch(retail)
+    if m and m.group(1) == static and _symbol_address(retail) == int(m.group(2), 16):
+        return int(m.group(2), 16)
+    return None
+
+
 def _static_pairs(lr, rr, statics=None, placed=None):
     """{file static: retail address} from the rows where retail names the address as a splat placeholder
-    (%hi/%lo(D_XXXXXXXX)) and the C++ names a file static in the same instruction. Only statics paired with
+    (%hi/%lo(D_XXXXXXXX), or the static's own copy name <static>_XXXXXXXX) and the C++ names a file static in the
+    same instruction. Only statics paired with
     exactly one address are kept. Every unit that includes a header with file statics (cfm_sav.h) gets its
     own copies, but symbol_addrs.txt can give a name only one address, so the static-initialiser copies are
     resolved from the function's own pairing instead."""
@@ -282,11 +303,10 @@ def _static_pairs(lr, rr, statics=None, placed=None):
             continue
         if a[:ma.start()].strip() != b[:mb.start()].strip() or a[ma.end():].strip() != b[mb.end():].strip():
             continue
-        d = re.fullmatch(r"D_([0-9A-Fa-f]{8})", ma.group(2))
-        if not d:
+        addr = _copy_address(ma.group(2), mb.group(2))
+        if addr is None:
             continue
-        addr = int(d.group(1), 16) + (int(ma.group(3), 16) if ma.group(3) else 0) \
-            - (int(mb.group(3), 16) if mb.group(3) else 0)
+        addr += (int(ma.group(3), 16) if ma.group(3) else 0) - (int(mb.group(3), 16) if mb.group(3) else 0)
         seen.setdefault(mb.group(2), set()).add(addr)
     out = {k: next(iter(v)) for k, v in seen.items() if len(v) == 1}
     # A static that retail only ever addresses raw (`lui rd, 0xNN` and `0xNNNN(reg)` or `addiu rd, rs, 0xNNNN`,
@@ -332,11 +352,10 @@ def _layout_pairs(lr, rr, statics, known, placed=None):
             continue
         if a[:ma.start()].strip() != b[:mb.start()].strip() or a[ma.end():].strip() != b[mb.end():].strip():
             continue
-        d = re.fullmatch(r"D_([0-9A-Fa-f]{8})", ma.group(2))
-        if not d:
+        addr = _copy_address(ma.group(2), mb.group(2))
+        if addr is None:
             continue
-        addr = int(d.group(1), 16) + (int(ma.group(3), 16) if ma.group(3) else 0) \
-            - (int(mb.group(3), 16) if mb.group(3) else 0)
+        addr += (int(ma.group(3), 16) if ma.group(3) else 0) - (int(mb.group(3), 16) if mb.group(3) else 0)
         near.setdefault(mb.group(2), set()).add(addr)
     near = {k: next(iter(v)) for k, v in near.items() if len(v) == 1}
     his, los, mixed = {}, {}, set()
@@ -388,6 +407,11 @@ def _same_static_copy(a, b, smap):
             return False
         got = _resolve(ma.group(2), ma.group(3))
         if got is None:
+            return False
+        # a named copy of another static is the wrong variable even at the right address
+        copy = STATIC_COPY_NAME.fullmatch(ma.group(2))
+        if copy and copy.group(1) not in ("D", "jtbl", "lit", "func") \
+                and _copy_address(ma.group(2), mb.group(2)) is None:
             return False
         return (((got + 0x8000) >> 16) if mb.group(1) == "hi" else got) & 0xFFFF == want
     tail = b[mb.end():].strip()            # "(reg)" for a load/store, "" for lui/addiu

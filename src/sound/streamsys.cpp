@@ -90,10 +90,10 @@ void cStreamInstance::SetBigFile(const char* path)
 }
 #endif
 
-INCLUDE_ASM("sound/streamsys", func_00209C38__15cStreamInstancef);
+INCLUDE_ASM("sound/streamsys", scaleBaseVolume__15cStreamInstancef);
 #ifdef SKIP_ASM
 // Scales the base volume.
-void cStreamInstance::func_00209C38(float scale)
+void cStreamInstance::scaleBaseVolume(float scale)
 {
     float volume = mBaseVol * scale;
     volume = SNDOPTS_FMAX(SNDOPTS_MIN(volume, 127.0f), 0.0f);
@@ -367,12 +367,12 @@ void cStreamSys::STREAM_Destroy(int stream)
 }
 #endif
 
-INCLUDE_ASM("sound/streamsys", func_0020A598__10cStreamSysif);
+INCLUDE_ASM("sound/streamsys", STREAM_ScaleBaseVolume__10cStreamSysif);
 #ifdef SKIP_ASM
-void cStreamSys::func_0020A598(int stream, float scale)
+void cStreamSys::STREAM_ScaleBaseVolume(int stream, float scale)
 {
     if (mStreamInstance[stream]) {
-        mStreamInstance[stream]->func_00209C38(scale);
+        mStreamInstance[stream]->scaleBaseVolume(scale);
     }
 }
 #endif

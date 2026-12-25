@@ -101,7 +101,7 @@ void cAirMotion::resolve()
         float hit = terrainIntersect(&gCourseData, &test, &info, 0);
         if (hit > 0.0f) {
             t4Vector push = info.Inorm * 1.1f * hit;
-            func_00110EA8(push);
+            moveFromCollision(push);
             Position += push;
             closing = info.Inorm * Velocity;
             if (closing < 0.0f) {
@@ -130,7 +130,7 @@ void cAirMotion::resolve()
                     wipeOut.Velocity = info.Inorm;
                     wipeOut.Unknown30 = closing;
                     rumbleOnHit(info.Ipos, Velocity, info.Inorm);
-                    func_0010A088(reinterpret_cast<const tRiderFrame*>(&wipeOut));
+                    startWipeout(reinterpret_cast<const tRiderFrame*>(&wipeOut));
                     flagEventBoostPowerUp(getScoring()->evWipeout(false));
                 }
             }
@@ -143,7 +143,7 @@ void cAirMotion::resolve()
         rumble(closing * -0.00072000007f);
         float first;
         float second;
-        if (func_00114F78(GroundNormal, first, second)) {
+        if (checkLanding(GroundNormal, first, second)) {
             LastLandSpeed = -closing;
             bool fakie = IsRidingFakie != reinterpret_cast<tRiderEntryView*>(Entry)->Unknown28;
             if (EA::Math::fAbs(first) > 1.57079637f) {
@@ -169,7 +169,7 @@ void cAirMotion::resolve()
             wipeOut.Velocity = info.Inorm;
             wipeOut.Unknown30 = closing;
             rumbleOnHit(info.Ipos, Velocity, info.Inorm);
-            func_0010A088(reinterpret_cast<const tRiderFrame*>(&wipeOut));
+            startWipeout(reinterpret_cast<const tRiderFrame*>(&wipeOut));
             flagEventBoostPowerUp(getScoring()->evWipeout(false));
         }
     }
@@ -200,7 +200,7 @@ void cAirMotion::playLandAnim(float turn, float lean, float fall)
             IsRidingFakie ^= 1;
             player->setHeadingOffset(IsRidingFakie ? 3.1415927f : 0.0f);
             rotateOrientation(Up, 3.1415927f);
-            reinterpret_cast<cUnknown151980*>(Unknown6CF4)->func_001110B8(-3.1415927f);
+            reinterpret_cast<cUnknown151980*>(Unknown6CF4)->changeHeadingOffset(-3.1415927f);
             SlipDir = -SlipDir;
             DigDir = -DigDir;
             if (IsRidingFakie != reinterpret_cast<tRiderEntryView*>(Entry)->Unknown28) {
@@ -280,7 +280,7 @@ INCLUDE_ASM("ai/motion/airmotion", func_0013F628);
 // The player's clip mixer is at 0x20.
 class cUnknown148998 {
 public:
-    void func_00148760(float amount);
+    void changeHeadingOffset(float amount);
 };
 struct tPlayerMixerView {
     char Unknown00[0x20];
@@ -288,7 +288,7 @@ struct tPlayerMixerView {
 };
 extern "C" void func_0013F628(tPlayerMixerView* player, float value)
 {
-    player->Mixer.func_00148760(value);
+    player->Mixer.changeHeadingOffset(value);
 }
 #endif
 

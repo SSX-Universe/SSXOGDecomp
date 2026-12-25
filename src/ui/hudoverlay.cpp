@@ -662,8 +662,8 @@ void cHUDOverlay::drawPictures(int index, float top, float left, float width, fl
     }
     float scaleX = width / 640.0f;
     float scaleY = height / 480.0f;
-    D_00295E90.func_0011ED48(3);
-    D_00295E90.func_0011ECF8(1);
+    D_00295E90.SetBlendMode(3);
+    D_00295E90.SetTextureClamp(1);
     if (ShownParts & 0x200) {
         const tHUDEntry& entry = hudEntry(1);
         const tHUDEntry& suffix = hudEntry(2);
@@ -1384,7 +1384,7 @@ INCLUDE_ASM("ui/hudoverlay", func_001BD168);
 // This file's copy of one of cUnknown295E90's inline forwarders.
 extern "C" void func_001BD168(cUnknown295E90* graphics, int value)
 {
-    D_002913B0.func_001C5198(value, 1);
+    D_002913B0.SetTextureClamp(value, 1);
 }
 #endif
 
@@ -1409,7 +1409,7 @@ INCLUDE_ASM("ui/hudoverlay", func_001BD198);
 // This file's copy of one of cUnknown295E90's inline forwarders.
 extern "C" void func_001BD198(cUnknown295E90* graphics, int value)
 {
-    D_002913B0.func_001C5148(value, 1);
+    D_002913B0.SetBlendMode(value, 1);
 }
 #endif
 

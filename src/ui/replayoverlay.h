@@ -104,7 +104,7 @@ public:
     // Descriptive name (an inline of the original, inferred from the xori test).
     bool isUnknown44() const { return Unknown44 == 1; }
     void updateMenu();
-    void func_001E5CB8();
+    void updateQuitMessage();
     void drawReplayMenu();
 
     /* 0x180 */ int State;

@@ -62,9 +62,9 @@ public:
     int freeParticle(tDynamicParticle* particle);
     int addSlot(const tParticleSettings* settings);
     tParticleSettings* getSettings(int index);
-    int func_001E0AE8(int index);
+    int updateSlot(int index);
     int updateSlot(int index, const t4Vector& position, const t4Vector& velocity);
-    int func_001E10C8(int index);
+    int renderSlot(int index);
     virtual void update(); // slot 1 of retail's table (0x00392D30)
     virtual void render();
 

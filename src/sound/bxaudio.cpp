@@ -236,7 +236,7 @@ int cBXAudio::MusicBeatCallback(cMonitorInstance* cue)
         SFX_Begin(bank, phraseStart + beat);
         OPTS_VolControl(&BeatVolume);
         OPTS_ScaleVol(level / 100.0f);
-        func_002076C8();
+        applySongDelay();
         SFX_End();
         (*beatIndex)++;
         cue->mCountReset = beatLength;
@@ -407,7 +407,7 @@ void cBXAudio::FrontEndLoad()
     SPEECH_CreateChannel(0, 0, "FE", &Unknown8B6E0, -1);
     SPEECH_SetSync(0, 0);
     MUSIC_Play("MENU", 6, &Unknown8B6DC);
-    func_002070B0(0);
+    sendUrgentEvent(0);
     ResumeAudio();
 }
 #endif
@@ -433,7 +433,7 @@ INCLUDE_ASM("sound/bxaudio", FrontEndPurge__8cBXAudio);
 void cBXAudio::FrontEndPurge()
 {
     MUSIC_Stop();
-    func_00209428();
+    SPEECH_Deinit();
     SetAudioUpdateState(0);
     ASYNCSYS_CancelCurrent();
     BANK_UnLoad(6);
@@ -504,7 +504,7 @@ void cBXAudio::SetAudioUpdateState(int value)
         switch (value) {
         case 3:
             func_001F2DD8();
-            func_00209728(0);
+            SPEECH_Play(0);
             break;
         case 5:
             STREAM_Queue(2, 0, 0x10, 0);
@@ -766,8 +766,8 @@ void cBXAudio::InGameInit()
         *p = toUpper(*p);
         length++;
     }
-    func_00206A00(course);
-    D_002852F8.getGame()->DebugMenu->SoundMenu.func_0018D378();
+    SetSectionSongs(course);
+    D_002852F8.getGame()->DebugMenu->SoundMenu.fillSongList();
     courseNumber = reinterpret_cast<tAudioGameCourse*>(D_002852F8.getGame())->Unknown08;
     libc__strcpy_newlib_(course, getModelEntryName(&D_002852F8.ModelNames, courseNumber));
     makeLower(course + length);
@@ -857,7 +857,7 @@ void cBXAudio::InGameInit()
         }
         int skip = (SndRand() & 0x7FFF) * 0x15 / 0x7FFF;
         while (skip != 0) {
-            func_00207268();
+            MUSIC_NextSong();
             skip--;
         }
         StartMusic();
@@ -865,7 +865,7 @@ void cBXAudio::InGameInit()
     } else {
         int skip = (SndRand() & 0x7FFF) * 0x15 / 0x7FFF;
         while (skip != 0) {
-            func_00207268();
+            MUSIC_NextSong();
             skip--;
         }
         StartMusic();
@@ -898,7 +898,7 @@ void cBXAudio::InGamePurge()
         Update(1.0f / 60.0f);
     }
     BANK_UnLoad(1);
-    func_00209428();
+    SPEECH_Deinit();
     ResumeAudio();
 }
 #endif
@@ -914,8 +914,8 @@ void cBXAudio::RestartEvent()
     BANKMONITOR_DestroyAll();
     StopAmbience();
     gpBXAudio->STREAM_Purge(2);
-    gpBXAudio->func_00209730(0);
-    gpBXAudio->func_00209730(1);
+    gpBXAudio->ClearAndPurge(0);
+    gpBXAudio->ClearAndPurge(1);
     gpBXAudio->STREAM_SetBaseVolume(2, 0x7F);
     gpBXAudio->STREAM_SetBaseVolume(0, 0x7F);
     gpBXAudio->STREAM_SetBaseVolume(3, 0x7F);
@@ -924,7 +924,7 @@ void cBXAudio::RestartEvent()
         MUSIC_Stop();
         int count = (SndRand() & 0x7FFF) * 21 / 0x7FFF;
         for (int i = 0; i < count; i++) {
-            func_00207268();
+            MUSIC_NextSong();
         }
         StartMusic();
         MUSIC_Pause();
@@ -1053,17 +1053,17 @@ void cBXAudio::PlayFrontEndSelect()
 }
 #endif
 
-INCLUDE_ASM("sound/bxaudio", func_001FAED8__8cBXAudio);
+INCLUDE_ASM("sound/bxaudio", PlayFrontEndForward__8cBXAudio);
 #ifdef SKIP_ASM
-void cBXAudio::func_001FAED8()
+void cBXAudio::PlayFrontEndForward()
 {
     SFX_Play2D(0, 0x20);
 }
 #endif
 
-INCLUDE_ASM("sound/bxaudio", func_001FAF10__8cBXAudio);
+INCLUDE_ASM("sound/bxaudio", PlayFrontEndBack__8cBXAudio);
 #ifdef SKIP_ASM
-void cBXAudio::func_001FAF10()
+void cBXAudio::PlayFrontEndBack()
 {
     SFX_Play2D(0, 0x20);
 }
@@ -1340,7 +1340,7 @@ INCLUDE_ASM("sound/bxaudio", StartMusic__8cBXAudio);
 void cBXAudio::StartMusic()
 {
     MUSIC_Play(0, 6, &Unknown8B6DC);
-    func_002070B0(0);
+    sendUrgentEvent(0);
     SetControl(0x50);
 }
 #endif
@@ -1359,7 +1359,7 @@ void cBXAudio::StartEvent()
         if (ReplayMode()) {
             StartMusic();
         } else {
-            func_002070B0(0);
+            sendUrgentEvent(0);
         }
         MUSIC_Resume();
     }
@@ -1528,7 +1528,7 @@ INCLUDE_ASM("sound/bxaudio", func_001FDF10__8cBXAudioi);
 void cBXAudio::func_001FDF10(int value)
 {
     if (value == 7) {
-        func_00207088(7);
+        MUSIC_Event(7);
         SetControl(99);
     }
 }
@@ -1545,7 +1545,7 @@ void cBXAudio::func_001FDF58(int value)
     if (value < 1) {
         value = 1;
     }
-    func_00207088(value);
+    MUSIC_Event(value);
     SetControl(99);
 }
 #endif

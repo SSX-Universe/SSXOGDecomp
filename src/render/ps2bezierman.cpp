@@ -268,7 +268,7 @@ INCLUDE_ASM("render/ps2bezierman", _$_13cPS2BezierMan);
 cPS2BezierMan::~cPS2BezierMan()
 {
     PurgePatchPool();
-    func_001D6510();
+    PurgeTables();
 }
 #endif
 
@@ -279,9 +279,9 @@ void cPS2BezierMan::func_001D6508()
 }
 #endif
 
-INCLUDE_ASM("render/ps2bezierman", func_001D6510__13cPS2BezierMan);
+INCLUDE_ASM("render/ps2bezierman", PurgeTables__13cPS2BezierMan);
 #ifdef SKIP_ASM
-void cPS2BezierMan::func_001D6510()
+void cPS2BezierMan::PurgeTables()
 {
     if (TableMemory) {
         delete[] reinterpret_cast<char*>(TableMemory);
@@ -459,9 +459,9 @@ void cPS2BezierMan::ClearPatches()
 }
 #endif
 
-INCLUDE_ASM("render/ps2bezierman", func_001D69C8__13cPS2BezierManPC8t4VectorPC11tDrawMatrixT2if);
+INCLUDE_ASM("render/ps2bezierman", QueueProjectiveTexture__13cPS2BezierManPC8t4VectorPC11tDrawMatrixT2if);
 #ifdef SKIP_ASM
-void cPS2BezierMan::func_001D69C8(const t4Vector* vector, const tDrawMatrix* first, const tDrawMatrix* second,
+void cPS2BezierMan::QueueProjectiveTexture(const t4Vector* vector, const tDrawMatrix* first, const tDrawMatrix* second,
                                   int index, float value)
 {
     ASSERT(static_cast<unsigned int>(mNumQueued) < 8);
@@ -507,15 +507,15 @@ void cPS2BezierMan::DrawPatches()
     texture = 0xFFFF;
     lightMap = 0xFFFF;
     D_00295E90.SetPixelTest(1, 0, 0.08f);
-    func_001D7030();
-    D_002913B0.func_001C5148(3, 1);
-    D_002913B0.func_001C5148(6, 2);
-    D_002913B0.func_001C5198(0, 1);
-    D_002913B0.func_001C5198(1, 2);
+    drawQueued();
+    D_002913B0.SetBlendMode(3, 1);
+    D_002913B0.SetBlendMode(6, 2);
+    D_002913B0.SetTextureClamp(0, 1);
+    D_002913B0.SetTextureClamp(1, 2);
     for (i = 0; i < PATCHLIST_MIXED; i++) {
         tPatchList* list = &mLists[i];
         if (list->NumPatches) {
-            D_002913B0.func_001CB238(list->Command, 0);
+            D_002913B0.SetVu1Program(list->Command, 0);
             for (tPatchEntry* entry = list->Patches; entry; entry = entry->Next) {
                 program = entry->Flag + 1;
                 int cache = entry->Cache;
@@ -541,7 +541,7 @@ void cPS2BezierMan::DrawPatches()
     }
     tPatchList* list = &mLists[PATCHLIST_MIXED];
     if (list->NumPatches) {
-        D_002913B0.func_001CB238(list->Command, 0);
+        D_002913B0.SetVu1Program(list->Command, 0);
         for (tPatchEntry* entry = list->Patches; entry; entry = entry->Next) {
             program = entry->Flag + 1;
             int cache = entry->Cache;
@@ -567,18 +567,18 @@ void cPS2BezierMan::DrawPatches()
         }
     }
     D_00295E90.SetPixelTest(0, 2, 0.08f);
-    D_002913B0.func_001C5198(0, 2);
-    D_002913B0.func_001CB238(0, 0);
+    D_002913B0.SetTextureClamp(0, 2);
+    D_002913B0.SetVu1Program(0, 0);
 }
 #endif
 
-INCLUDE_ASM("render/ps2bezierman", func_001D7030__13cPS2BezierMan);
+INCLUDE_ASM("render/ps2bezierman", drawQueued__13cPS2BezierMan);
 // 76.0%: checked against the assembly; the same packets and calls. The packet stores of the inlined patch writer
 // are scheduled in another order, and register choices differ
 #ifdef SKIP_ASM
 // Draws the patches that the queued entries' boxes fall on, a second pass for each entry over the patch, and takes them
 // off their lists.
-void cPS2BezierMan::func_001D7030()
+void cPS2BezierMan::drawQueued()
 {
     tPatchEntry* entry;
     tPatchEntry* previous;
@@ -596,14 +596,14 @@ void cPS2BezierMan::func_001D7030()
     }
     unsigned long*& vifPtr = D_002913B0.VifPtr;
     texture = 0xFFFF;
-    D_002913B0.func_001C5148(3, 1);
+    D_002913B0.SetBlendMode(3, 1);
     lightMap = 0xFFFF;
-    D_002913B0.func_001C5198(0, 1);
-    D_002913B0.func_001C5198(1, 2);
+    D_002913B0.SetTextureClamp(0, 1);
+    D_002913B0.SetTextureClamp(1, 2);
     for (int i = 0; i < 3; i++) {
         tPatchList* list = &mLists[i];
         if (list->NumPatches) {
-            D_002913B0.func_001CB238(list->Command, 0);
+            D_002913B0.SetVu1Program(list->Command, 0);
             previous = 0;
             for (entry = list->Patches; entry; entry = entry->Next) {
                 numHits = 0;
@@ -633,9 +633,9 @@ void cPS2BezierMan::func_001D7030()
                     writePatch(packet, 4, entry, list, program);
                     vifPtr = packet + 18;
                     end = packet + 16;
-                    D_002913B0.func_001C5148(6, 2);
+                    D_002913B0.SetBlendMode(6, 2);
                     world->AddDMA(packet, end, 0);
-                    D_002913B0.func_001C5148(7, 2);
+                    D_002913B0.SetBlendMode(7, 2);
                     int second = entry->Flag + 2;
                     for (j = 0; j < numHits; j++) {
                         packet = vifPtr;
@@ -675,7 +675,7 @@ void cPS2BezierMan::func_001D7030()
     }
     tPatchList* list = &mLists[3];
     if (list->NumPatches) {
-        D_002913B0.func_001CB238(list->Command, 0);
+        D_002913B0.SetVu1Program(list->Command, 0);
         previous = 0;
         for (entry = list->Patches; entry; entry = entry->Next) {
             numHits = 0;
@@ -707,9 +707,9 @@ void cPS2BezierMan::func_001D7030()
                 writePatch(packet, 6, entry, list, program);
                 vifPtr = packet + 20;
                 end = packet + 18;
-                D_002913B0.func_001C5148(6, 2);
+                D_002913B0.SetBlendMode(6, 2);
                 world->AddDMA(packet, end, 0);
-                D_002913B0.func_001C5148(7, 2);
+                D_002913B0.SetBlendMode(7, 2);
                 int second = entry->Flag + 2;
                 for (j = 0; j < numHits; j++) {
                     packet = vifPtr;
@@ -748,8 +748,8 @@ void cPS2BezierMan::func_001D7030()
             }
         }
     }
-    D_002913B0.func_001C5198(0, 2);
-    D_002913B0.func_001CB238(0, 0);
+    D_002913B0.SetTextureClamp(0, 2);
+    D_002913B0.SetVu1Program(0, 0);
 }
 #endif
 

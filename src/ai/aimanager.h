@@ -122,7 +122,7 @@ public:
     cPostAI(int bucket) : cBxObjNode(bucket) {}
     virtual ~cPostAI() {}
     virtual void update();
-    void func_001032D0();
+    void poseRiders();
 };
 
 #endif /* AI_AIMANAGER_H */

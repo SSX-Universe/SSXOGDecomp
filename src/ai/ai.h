@@ -185,7 +185,7 @@ public:
     void clearGraftingMask() { Unknown01C = 0xFFFFFFFF; } // SSX 3's name
     void func_0015F7C8();
     void func_0015EE30();
-    void func_0015F700();
+    void startReplayCamera();
     void func_0015F300(cBoarderSequence* sequence);
     void func_0015F390(float value);
     void func_0015F440(cBoarderSequence* sequence, float delta);

@@ -75,13 +75,13 @@ void restoreAIRandom(cBxReplayFrame* data);
 
 void func_0023D5B0(cBxReplayFrame* data);
 void func_0023D5C0(cBxReplayFrame* data);
-void func_0015F700(int on);
+void startReplayCamera(int on);
 void setReplayCameraMode(int value);
-int func_0015F828();
+int getReplayCameraMode();
 // Unknown076C of the table is set while the replay keeps more than one camera setting per player.
 #include "main/gametable.h"
 extern cGameData gGameData;
-void func_0015C970();
+void startFade();
 extern "C" int countCmdBlocks(const cReplayCache* cache);
 extern "C" int getRecordingCmdBlock(const cReplayCache* cache);
 extern char D_002B5090[]; // the name the dead nodes are allocated under
@@ -533,9 +533,9 @@ void cReplay::stepFrame(int restart)
             applyCamera();
         }
         if (Playlist) {
-            func_0015C970();
+            startFade();
         }
-        D_002852F8.getGame()->PostAI->func_001032D0();
+        D_002852F8.getGame()->PostAI->poseRiders();
         return;
     }
     if (PlaybackTick >= EndRecordTick) {
@@ -579,7 +579,7 @@ void cReplay::stepFrame(int restart)
         applyCamera();
     }
     if (PlaybackTick % SaveFrameTicks == 0) {
-        D_002852F8.getGame()->PostAI->func_001032D0();
+        D_002852F8.getGame()->PostAI->poseRiders();
     } else if (PlaybackTick % 10 == 0) {
         D_002852F8.getGame()->OverlapMan->sortEdges();
         D_002852F8.getGame()->OverlapMan->sortPairs();
@@ -953,7 +953,7 @@ void cReplay::update()
             }
         }
         initCameras();
-        func_0015F700(1);
+        startReplayCamera(1);
         if (count > 0) {
             startReplay(0, &AutoPlaylist);
         } else {
@@ -1005,7 +1005,7 @@ void cReplay::processInput()
         } else {
             State = 6;
         }
-        func_0015C970();
+        startFade();
         break;
     case kReplayCmd_LastFrame:
         Playlist = 0;
@@ -1016,7 +1016,7 @@ void cReplay::processInput()
         } else {
             State = 6;
         }
-        func_0015C970();
+        startFade();
         break;
     case kReplayCmd_PrevFrame: {
         Playlist = 0;
@@ -1033,7 +1033,7 @@ void cReplay::processInput()
         } else {
             State = 6;
         }
-        func_0015C970();
+        startFade();
         break;
     }
     case kReplayCmd_NextFrame:
@@ -1042,7 +1042,7 @@ void cReplay::processInput()
             nextFrame();
             stepFrame(1);
             State = kPlaybackUpdate;
-            func_0015C970();
+            startFade();
         }
         break;
     case kReplayCmd_Step:
@@ -1165,7 +1165,7 @@ void cReplay::stopReplay()
 {
     if (AutoReplay) {
         Player = 0;
-        func_0015F700(0);
+        startReplayCamera(0);
     }
     AutoReplay = 0;
     cancelSnapShots();
@@ -1176,12 +1176,12 @@ void cReplay::stopReplay()
         Playlist = 0;
         restoreFrame(SaveFrame);
         if (EndReplay) {
-            D_002852F8.getGame()->PostAI->func_001032D0();
+            D_002852F8.getGame()->PostAI->poseRiders();
             State = 13;
         } else {
             freeReplayFrame(SaveFrame);
             SaveFrame = 0;
-            D_002852F8.getGame()->PostAI->func_001032D0();
+            D_002852F8.getGame()->PostAI->poseRiders();
             State = 0;
         }
     }
@@ -3325,9 +3325,9 @@ INCLUDE_ASM("replay/replay", init__12cCameraTrack);
 void cCameraTrack::init()
 {
     reset();
-    func_0015F700(1);
+    startReplayCamera(1);
     addCut(0);
-    func_0015F700(0);
+    startReplayCamera(0);
     seek(0);
 }
 #endif
@@ -3342,7 +3342,7 @@ int cCameraTrack::addCut(unsigned int tick)
     int rider;
     getReplayCamera(&a, &b, &c, &d, &rider);
     if (!tick) {
-        Default.Mode = func_0015F828();
+        Default.Mode = getReplayCameraMode();
         Default.Unknown00 = a;
         Default.Unknown04 = b;
         Default.Unknown08 = c;
@@ -3351,7 +3351,7 @@ int cCameraTrack::addCut(unsigned int tick)
     }
     for (int i = 0; i < Count; i++) {
         if (Entries[i].Tick == tick) {
-            Entries[i].Mode = func_0015F828();
+            Entries[i].Mode = getReplayCameraMode();
             Entries[i].Unknown00 = a;
             Entries[i].Unknown04 = b;
             Entries[i].Unknown08 = c;
@@ -3368,7 +3368,7 @@ int cCameraTrack::addCut(unsigned int tick)
                     Entries[j + 1] = Entries[j];
                 }
                 i++;
-                Entries[i].Mode = func_0015F828();
+                Entries[i].Mode = getReplayCameraMode();
                 Entries[i].Unknown00 = a;
                 Entries[i].Unknown04 = b;
                 Entries[i].Unknown08 = c;
@@ -3380,7 +3380,7 @@ int cCameraTrack::addCut(unsigned int tick)
                 return 1;
             }
         }
-        Entries[Count].Mode = func_0015F828();
+        Entries[Count].Mode = getReplayCameraMode();
         Entries[Count].Unknown00 = a;
         Entries[Count].Unknown04 = b;
         Entries[Count].Unknown08 = c;
@@ -3405,7 +3405,7 @@ void cCameraTrack::updateCut(unsigned int tick)
     if (gGameData.Unknown076C) {
         for (int i = Count - 1; i >= 0; i--) {
             if (!(tick < Entries[i].Tick)) {
-                Entries[i].Mode = func_0015F828();
+                Entries[i].Mode = getReplayCameraMode();
                 Entries[i].Unknown00 = a;
                 Entries[i].Unknown04 = b;
                 Entries[i].Unknown08 = c;
@@ -3415,7 +3415,7 @@ void cCameraTrack::updateCut(unsigned int tick)
             }
         }
     } else {
-        Default.Mode = func_0015F828();
+        Default.Mode = getReplayCameraMode();
         Default.Unknown00 = a;
         Default.Unknown04 = b;
         Default.Unknown08 = c;

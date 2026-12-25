@@ -124,7 +124,7 @@ cUnknown216900::cUnknown216900()
     D_00295E90.func_00168750(0x10);
     void* file = REAL__loadfileadr_("data/textures/hud.ssh", 0);
     SHAPE* shape = func_0023BFF0(file, D_002C58A0);
-    Texture = D_00295E90.func_001BE538(shape, D_002C58A0, 0);
+    Texture = D_00295E90.AddTexture(shape, D_002C58A0, 0);
     REAL__MEM_free(file);
     Font.loadFont("data/fonts/locale.sfn", 0x10);
     Font.ScaleY = 1.0f;
@@ -223,10 +223,10 @@ void cUnknown216900::drawTurningPicture(float angle)
     float h = 45.0f;
     D_00295E90.SetDrawLayer(6);
     gShapeRenderer.setColour(1.0f, 0.0f, 0.0f, 0.0f);
-    gShapeRenderer.func_0019FB08(x + 2.0f, 429.5f, w, h, top, left, right, bottom);
+    gShapeRenderer.drawTexturedRect(x + 2.0f, 429.5f, w, h, top, left, right, bottom);
     D_00295E90.SetDrawLayer(7);
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
-    gShapeRenderer.func_0019FB08(x, 427.5f, w, h, top, left, right, bottom);
+    gShapeRenderer.drawTexturedRect(x, 427.5f, w, h, top, left, right, bottom);
 }
 #endif
 
@@ -235,7 +235,7 @@ INCLUDE_ASM("main/loadmodules", __14cUnknown216FF8);
 cUnknown216FF8::cUnknown216FF8()
 {
     void* file = REAL__loadfileadr_("data/textures/load.ssh", 0);
-    Background = D_00295E90.func_001BE538(static_cast<SHAPE*>(SHAPE_pointer(file, 0)), "back", 0);
+    Background = D_00295E90.AddTexture(static_cast<SHAPE*>(SHAPE_pointer(file, 0)), "back", 0);
     REAL__MEM_free(file);
     Unknown48 = tARGB(1.0f, 0.0f, 0.0f, 0.0f);
     Unknown58 = tARGB(1.0f, 0.0f, 0.0f, 0.0f);
@@ -256,9 +256,9 @@ void cUnknown216FF8::drawBackground()
 {
     D_00295E90.func_0011ECD8(Background, 1);
     gShapeRenderer.setColour(1.0f, 0.5f, 0.5f, 0.5f);
-    D_00295E90.func_0011ECF8(1);
+    D_00295E90.SetTextureClamp(1);
     gShapeRenderer.drawRect(0.0f, 0.0f, 640.0f, 480.0f);
-    D_00295E90.func_0011ECF8(0);
+    D_00295E90.SetTextureClamp(0);
 }
 #endif
 
@@ -300,18 +300,18 @@ cUnknown2171B0::cUnknown2171B0(int track)
     }
     ASSERT(static_cast<unsigned int>(Picture) < 9);
     void* file = REAL__loadfileadr_(D_002BDB10[Picture], 0);
-    Background = D_00295E90.func_001BE538(static_cast<SHAPE*>(SHAPE_pointer(file, 0)), "back", 0);
+    Background = D_00295E90.AddTexture(static_cast<SHAPE*>(SHAPE_pointer(file, 0)), "back", 0);
     REAL__MEM_free(file);
-    Text.func_0019AF18(&Font);
-    Text.func_0019AF40(200.0f, 192.0f, 340.0f, 248.0f);
+    Text.setFont(&Font);
+    Text.setRect(200.0f, 192.0f, 340.0f, 248.0f);
     Text.setUnknown1420(0, 0, 1);
-    Text.func_0019B0B8(1.25f, 1.25f);
+    Text.setScale(1.25f, 1.25f);
     if (gShowTrackTips == 0) {
-        Text.func_0019AF58(gGameData.getNextTip());
+        Text.addText(gGameData.getNextTip());
     } else {
         Unknown14C0 = 0.0f;
         Unknown14C4 = 0;
-        Text.func_0019AF58(
+        Text.addText(
             func_00234E80(reinterpret_cast<tLoadApplication*>(&D_002852F8)->TextTable, D_002BDB38[Unknown14C4]));
     }
     Unknown48 = tARGB(1.0f, 0.0f, 0.0f, 0.0f);
@@ -339,8 +339,8 @@ void cUnknown2171B0::draw()
             Unknown14C0 = 0.0f;
             Unknown14C4++;
             if (Unknown14C4 < 70) {
-                Text.func_0019AEE0();
-                Text.func_0019AF58(
+                Text.clearText();
+                Text.addText(
                     func_00234E80(reinterpret_cast<tLoadApplication*>(&D_002852F8)->TextTable, D_002BDB38[Unknown14C4]));
             }
         }
@@ -365,11 +365,11 @@ INCLUDE_ASM("main/loadmodules", drawBackground__14cUnknown2171B0);
 void cUnknown2171B0::drawBackground()
 {
     D_00295E90.func_0011ECD8(Background, 1);
-    D_00295E90.func_0011ECF8(1);
+    D_00295E90.SetTextureClamp(1);
     gShapeRenderer.setColour(1.0f, 0.5f, 0.5f, 0.5f);
     gShapeRenderer.drawRect(0.0f, 0.0f, 640.0f, 480.0f);
-    D_00295E90.func_0011ECF8(0);
-    Text.func_0019AA58();
+    D_00295E90.SetTextureClamp(0);
+    Text.draw();
 }
 #endif
 
@@ -384,7 +384,7 @@ cUnknown217618::cUnknown217618(int rider)
     } else {
         file = REAL__loadfileadr_(D_002BD938[rider], 0);
     }
-    Background = D_00295E90.func_001BE538(static_cast<SHAPE*>(SHAPE_pointer(file, 0)), "back", 0);
+    Background = D_00295E90.AddTexture(static_cast<SHAPE*>(SHAPE_pointer(file, 0)), "back", 0);
     REAL__MEM_free(file);
     Unknown48 = tARGB(1.0f, 0.0f, 0.0f, 0.0f);
     Unknown58 = tARGB(1.0f, 1.0f, 1.0f, 1.0f);
@@ -405,9 +405,9 @@ void cUnknown217618::drawBackground()
 {
     D_00295E90.func_0011ECD8(Background, 1);
     gShapeRenderer.setColour(1.0f, 0.5f, 0.5f, 0.5f);
-    D_00295E90.func_0011ECF8(1);
+    D_00295E90.SetTextureClamp(1);
     gShapeRenderer.drawRect(0.0f, 0.0f, 640.0f, 480.0f);
-    D_00295E90.func_0011ECF8(0);
+    D_00295E90.SetTextureClamp(0);
 }
 #endif
 
@@ -452,7 +452,7 @@ INCLUDE_ASM("main/loadmodules", func_00217860__14cUnknown295E90i);
 #ifdef SKIP_ASM
 void cUnknown295E90::func_00217860(int value)
 {
-    D_002913B0.func_001C5198(value, 1);
+    D_002913B0.SetTextureClamp(value, 1);
 }
 #endif
 

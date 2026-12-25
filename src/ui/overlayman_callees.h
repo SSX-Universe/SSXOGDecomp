@@ -36,7 +36,7 @@ class t4Vector;
 float func_00250D60(float angle); // a sine or cosine (range reduction by 1/pi)
 
 const unsigned short* func_002C5160(cUnknownTextTable* table, int id); // the text of a string id
-unsigned short* func_0019A7F8(unsigned short* dest, const unsigned short* src); // copies a 16-bit string, returns dest
+unsigned short* copyText(unsigned short* dest, const unsigned short* src); // copies a 16-bit string, returns dest
 // Descriptive name: appText. The text of a string id from the application's table.
 inline const unsigned short* appText(int id)
 {

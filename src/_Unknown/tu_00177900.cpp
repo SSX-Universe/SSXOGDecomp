@@ -63,7 +63,7 @@ float tweenFloat(float a, float b);
 float fSin(float angle);
 float fCos(float angle);
 extern "C" float fabsf(float value);
-unsigned short* func_0019A998(int id);
+unsigned short* getUnquotedString(int id);
 struct tUnknown283E00 {
     float X, Y, Z;
 };
@@ -227,11 +227,11 @@ cFE3DStartScreen::~cFE3DStartScreen()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", func_00170A90__16cFE3DStartScreen);
+INCLUDE_ASM("_Unknown/tu_00177900", addScreenEntries__16cFE3DStartScreen);
 #ifdef SKIP_ASM
 // 95.45%: checked against the assembly; the behaviour is the same; registers and order (retail also passes 1 to
 // addCommonObjects, which ignores it)
-void cFE3DStartScreen::func_00170A90()
+void cFE3DStartScreen::addScreenEntries()
 {
     addCommonObjects();
     hideObject(0x35A);
@@ -246,14 +246,14 @@ void cFE3DStartScreen::func_00170A90()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", func_0016F8F8__16cFE3DStartScreen);
+INCLUDE_ASM("_Unknown/tu_00177900", animate__16cFE3DStartScreen);
 #ifdef SKIP_ASM
 // 95.55%: checked against the assembly; the behaviour is the same; how the vectors are built and which saved float
 // registers hold the constants
 // The start screen's update: two of its objects slide in during the first second, and a six second cycle runs.
-void cFE3DStartScreen::func_0016F8F8()
+void cFE3DStartScreen::animate()
 {
-    cFE3DScreen::func_0016F8F8();
+    cFE3DScreen::animate();
     if (isInTweenWindow(0.0f, 1.0f, 1.0f)) {
         float value;
         float period;
@@ -292,11 +292,11 @@ void cFE3DStartScreen::func_0016F8F8()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", func_0016DC60__16cFE3DStartScreen);
+INCLUDE_ASM("_Unknown/tu_00177900", process__16cFE3DStartScreen);
 #ifdef SKIP_ASM
-int cFE3DStartScreen::func_0016DC60()
+int cFE3DStartScreen::process()
 {
-    cFE3DScreen::func_0016DC60();
+    cFE3DScreen::process();
     if (UnknownB50) {
         UnknownB50->process();
         if (func_0016AEF0(reinterpret_cast<const int*>(UnknownB50))) {
@@ -327,9 +327,9 @@ int cFE3DStartScreen::func_0016DC60()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", func_0016CF38__16cFE3DStartScreen);
+INCLUDE_ASM("_Unknown/tu_00177900", update__16cFE3DStartScreen);
 #ifdef SKIP_ASM
-void cFE3DStartScreen::func_0016CF38()
+void cFE3DStartScreen::update()
 {
     if (UnknownB50) {
         UnknownB50->func_0016AF90();
@@ -337,11 +337,11 @@ void cFE3DStartScreen::func_0016CF38()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", func_0016CF98__16cFE3DStartScreeni);
+INCLUDE_ASM("_Unknown/tu_00177900", draw__16cFE3DStartScreeni);
 #ifdef SKIP_ASM
-void cFE3DStartScreen::func_0016CF98(int arg)
+void cFE3DStartScreen::draw(int arg)
 {
-    cFE3DScreen::func_0016CF98(arg);
+    cFE3DScreen::draw(arg);
     if (UnknownB50) {
         UnknownB50->draw(arg);
     }
@@ -599,10 +599,10 @@ void cFE3DTrackSelectScreen::moveRankObjects()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", func_00170A90__22cFE3DTrackSelectScreen);
+INCLUDE_ASM("_Unknown/tu_00177900", addScreenEntries__22cFE3DTrackSelectScreen);
 #ifdef SKIP_ASM
 // 96.05%: checked against the assembly; the behaviour is the same; a few instructions in another order
-void cFE3DTrackSelectScreen::func_00170A90()
+void cFE3DTrackSelectScreen::addScreenEntries()
 {
     addScreenObjects(1, 0xFF);
     setEntries(D_002837D8, 0, -1);
@@ -713,11 +713,11 @@ int cFE3DTrackSelectScreen::inputList(int buttons)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", func_0016DC60__22cFE3DTrackSelectScreen);
+INCLUDE_ASM("_Unknown/tu_00177900", process__22cFE3DTrackSelectScreen);
 #ifdef SKIP_ASM
 // 87.28%: checked against the assembly; the behaviour is the same; retail merges the four func_001EF950 calls into
 // one; registers follow
-int cFE3DTrackSelectScreen::func_0016DC60()
+int cFE3DTrackSelectScreen::process()
 {
     hideObject(0x183);
     hideObject(0x184);
@@ -733,7 +733,7 @@ int cFE3DTrackSelectScreen::func_0016DC60()
         func_001786E8();
         if (buttons & 0x880) {
             gpBXAudio->PlayFrontEndSelect();
-            gpBXAudio->func_00209730(0);
+            gpBXAudio->ClearAndPurge(0);
             switch (gGameData.Roster.Mode) {
             case 2:
             case 4:
@@ -801,7 +801,7 @@ int cFE3DTrackSelectScreen::func_0016DC60()
         func_001786E8();
         if (buttons & 0x880) {
             gpBXAudio->PlayFrontEndSelect();
-            gpBXAudio->func_00209730(0);
+            gpBXAudio->ClearAndPurge(0);
             tRaceRoster* roster = gGameData.getRoster();
             func_001EF940(reinterpret_cast<int>(gpBXAudio), roster->Unknown28C + 1);
             UnknownB58 = gTrackSelectMode;
@@ -833,7 +833,7 @@ int cFE3DTrackSelectScreen::func_0016DC60()
         }
         return 0;
     }
-    cFE3DScreen::func_0016DC60();
+    cFE3DScreen::process();
     int course = 0;
     int buttons = func_001703D0(-1);
     switch (getCursorId(0)) {
@@ -933,22 +933,22 @@ int cFE3DTrackSelectScreen::func_0016DC60()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", func_0016F8F8__22cFE3DTrackSelectScreen);
+INCLUDE_ASM("_Unknown/tu_00177900", animate__22cFE3DTrackSelectScreen);
 #ifdef SKIP_ASM
-void cFE3DTrackSelectScreen::func_0016F8F8()
+void cFE3DTrackSelectScreen::animate()
 {
-    cFE3DScreen::func_0016F8F8();
+    cFE3DScreen::animate();
     moveRankObjects();
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", func_0016CF98__22cFE3DTrackSelectScreeni);
+INCLUDE_ASM("_Unknown/tu_00177900", draw__22cFE3DTrackSelectScreeni);
 #ifdef SKIP_ASM
 // 98.71%: checked against the assembly; the behaviour is the same; two instructions swapped before the notice loop
 // Draws the track screen: the list's items, or the notice for a course that is still locked.
-void cFE3DTrackSelectScreen::func_0016CF98(int arg)
+void cFE3DTrackSelectScreen::draw(int arg)
 {
-    cFE3DScreen::func_0016CF98(arg);
+    cFE3DScreen::draw(arg);
     if (gTrackSelectMode != 2) {
         if (gTrackSelectMode == 0 && (UnknownB50->Unknown4EC != 1 || UnknownB58 == 0)) {
             for (int i = 0; i < UnknownB6C; i++) {
@@ -969,15 +969,15 @@ void cFE3DTrackSelectScreen::func_0016CF98(int arg)
         if (getCursorId(0) == kTrackSelectCourses[i].Id) {
             if (!gGameData.isCourseOpen(kTrackSelectCourses[i].Course)) {
                 cUnknown19AA08 box;
-                box.func_0019AE30();
-                box.func_0019AF18(reinterpret_cast<cFont*>(reinterpret_cast<char*>(UnknownB50) + 0x400));
-                box.func_0019AF40(-95.0f, -50.0f, 90.0f, 76.0f);
-                box.func_0019B0B8(1.25f, 1.25f);
-                box.Unknown1420 = 1;
-                box.Unknown1424 = 0;
-                box.func_0019AF58(getUnquotedText(0x1E2));
-                box.func_0019B0E0();
-                box.func_0019AC28();
+                box.init();
+                box.setFont(reinterpret_cast<cFont*>(reinterpret_cast<char*>(UnknownB50) + 0x400));
+                box.setRect(-95.0f, -50.0f, 90.0f, 76.0f);
+                box.setScale(1.25f, 1.25f);
+                box.Centred = 1;
+                box.RightAligned = 0;
+                box.addText(getUnquotedText(0x1E2));
+                box.wrapText();
+                box.drawCentred();
             }
             break;
         }
@@ -1596,7 +1596,7 @@ struct tBoardCamera {
 extern tBoardCamera D_00283CC0[];
 extern tBoardCamera D_00283D60[];
 void func_001BD328(cUnknown295E90* graphics, const t4Vector* position, float pitch, float yaw, float roll);
-float func_0015BEC0(float angle, float centre);
+float angleFromCentre(float angle, float centre);
 void func_0017E980(struct tUnknown17E980* object);
 extern "C" void func_00131838(cUnknown295E90* graphics);
 extern "C" void func_00131958(cUnknown295E90* graphics, float fov, float zNear, float zFar);
@@ -1638,10 +1638,10 @@ void cFE3DBoardObject::func_00168BD8()
             Unknown300 = Unknown300 + (Unknown2B0 - Unknown300) / 20.0f;
         }
         if (Unknown310 != Unknown2C4) {
-            Unknown310 += func_0015BEC0(Unknown2C4, Unknown310) / 10.0f;
+            Unknown310 += angleFromCentre(Unknown2C4, Unknown310) / 10.0f;
         }
     }
-    float turn = func_0015BEC0(Unknown310, 0.0f);
+    float turn = angleFromCentre(Unknown310, 0.0f);
     Unknown310 = turn;
     t4Matrix matrix;
     for (int i = 0; i < 4; i++) {
@@ -1668,10 +1668,10 @@ void cFE3DBoardObject::func_00168BD8()
             Unknown320 = Unknown320 + (Unknown2D0 - Unknown320) / 20.0f;
         }
         if (Unknown330 != Unknown2E0) {
-            Unknown330 += func_0015BEC0(Unknown2E0, Unknown330) / 10.0f;
+            Unknown330 += angleFromCentre(Unknown2E0, Unknown330) / 10.0f;
         }
     }
-    Unknown330 = func_0015BEC0(Unknown330, 0.0f);
+    Unknown330 = angleFromCentre(Unknown330, 0.0f);
     t4Matrix boardMatrix;
     for (int j = 0; j < 4; j++) {
         boardMatrix.Rows[j] = t4Vector(j == 0 ? 1.0f : 0.0f, j == 1 ? 1.0f : 0.0f, j == 2 ? 1.0f : 0.0f,
@@ -1691,7 +1691,7 @@ void cFE3DBoardObject::func_00168BD8()
     D_00295E90.Unknown3D0--;
     D_00295E90.Unknown3D4--;
     D_002913B0.setView(*D_00295E90.Unknown3D4);
-    D_002913B0.func_001CB238(0, 0);
+    D_002913B0.SetVu1Program(0, 0);
     func_00131838(&D_00295E90);
 }
 #endif
@@ -1796,17 +1796,17 @@ void cFE3DRiderScreen::addRankingObjects()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", func_0016CF98__16cFE3DRiderScreeni);
+INCLUDE_ASM("_Unknown/tu_00177900", draw__16cFE3DRiderScreeni);
 #ifdef SKIP_ASM
 // The rider screen's draw: the heading and a marker under it.
-void cFE3DRiderScreen::func_0016CF98(int arg)
+void cFE3DRiderScreen::draw(int arg)
 {
-    cFE3DScreen::func_0016CF98(arg);
+    cFE3DScreen::draw(arg);
     if (!UnknownB50) {
         UnknownB54.draw(reinterpret_cast<cFont*>(arg), 0x2D, -0x3A, 0.8f);
         float x = UnknownB8C * 8.8f + -17.0f;
         D_00295E90.SetDrawLayer(0xC);
-        D_00295E90.func_0011ED48(3);
+        D_00295E90.SetBlendMode(3);
         D_00295E90.func_0011ECD8(-1, 1);
         tARGB colour;
         colour.A = 1.0f;
@@ -1814,7 +1814,7 @@ void cFE3DRiderScreen::func_0016CF98(int arg)
         colour.G = 1.0f;
         colour.B = 1.0f;
         gShapeRenderer.setColour(colour);
-        gShapeRenderer.func_001A0230(x - 3.5f, -83.0f, x, -79.0f, x + 3.5f, -83.0f);
+        gShapeRenderer.drawTriangle(x - 3.5f, -83.0f, x, -79.0f, x + 3.5f, -83.0f);
     }
 }
 #endif
@@ -1896,21 +1896,21 @@ void cFE3DRiderScreen::drawRider(int model, int shadow, int board)
     if (!locked && shadow) {
         return;
     }
-    int layer = D_002913B0.Unknown14;
+    int layer = D_002913B0.DrawLayer;
     float ambient;
     if (!shadow) {
         if (locked) {
             ambient = 0.0f;
-            D_00295E90.func_0011ED48(1);
+            D_00295E90.SetBlendMode(1);
             D_00295E90.SetDrawLayer(0xC);
         } else {
             ambient = 1.0f;
-            D_00295E90.func_0011ED48(0);
+            D_00295E90.SetBlendMode(0);
             D_00295E90.SetDrawLayer(0xD);
         }
     } else {
         ambient = 0.3f;
-        D_00295E90.func_0011ED48(3);
+        D_00295E90.SetBlendMode(3);
         D_00295E90.SetDrawLayer(0xD);
     }
     float level = brightness * 0.4f;
@@ -1925,13 +1925,13 @@ void cFE3DRiderScreen::drawRider(int model, int shadow, int board)
     setLightMats(&lights, &ambientColour, &direction0, &colour0, &direction1, &colour1, &direction2, &colour2);
     D_002913B0.LightMats = *reinterpret_cast<const tDrawLightMats*>(&lights);
     D_00295E90.SetPixelTest(1, 0, 0.08f);
-    D_00295E90.func_0011ED38(0);
+    D_00295E90.SetDepthMask(0);
     tUnknown1EE3E8* mesh = reinterpret_cast<tUnknown1EE3E8*>(reinterpret_cast<char*>(model) + 0x6CC);
     mesh->func_001EED60(board);
     if (!board) {
         mesh->func_001EEE30();
     }
-    D_00295E90.func_0011ED38(1);
+    D_00295E90.SetDepthMask(1);
     D_00295E90.SetPixelTest(2, 0, 0.08f);
     D_00295E90.SetDrawLayer(layer);
     clearLightMats(&lights);
@@ -1971,10 +1971,10 @@ cFE3DCharCustScreen::~cFE3DCharCustScreen()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", func_00170A90__19cFE3DCharCustScreen);
+INCLUDE_ASM("_Unknown/tu_00177900", addScreenEntries__19cFE3DCharCustScreen);
 #ifdef SKIP_ASM
 // 86.2%: checked against the assembly; the same calls and stores; the order of some and the registers
-void cFE3DCharCustScreen::func_00170A90()
+void cFE3DCharCustScreen::addScreenEntries()
 {
     addScreenObjects(1, 0x1D);
     setEntries(D_00283E88, UnknownB3C->Unknown46C, -1);
@@ -2315,13 +2315,13 @@ void cFE3DCharCustScreen::func_0017D480()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", func_0016DC60__19cFE3DCharCustScreen);
+INCLUDE_ASM("_Unknown/tu_00177900", process__19cFE3DCharCustScreen);
 #ifdef SKIP_ASM
 // 97.72%: checked against the assembly; the behaviour is the same; registers and two reloads of the popup and
 // overlay
 // The customising screen's input, by its state: the lists and the points popup, the save question, the save itself
 // and the return from it.
-int cFE3DCharCustScreen::func_0016DC60()
+int cFE3DCharCustScreen::process()
 {
     switch (UnknownBD0) {
     case 0: {
@@ -2411,7 +2411,7 @@ int cFE3DCharCustScreen::func_0016DC60()
         }
         int before = getCursorId(player);
         func_001703D0(player);
-        int result = cFE3DScreen::func_0016DC60();
+        int result = cFE3DScreen::process();
         if (getCursorId(player) != before) {
             delete UnknownBC8;
             UnknownBC8 = 0;
@@ -2502,11 +2502,11 @@ void cFE3DCharCustScreen::func_0017E8C0(int a, int b)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", func_0016CF38__19cFE3DCharCustScreen);
+INCLUDE_ASM("_Unknown/tu_00177900", update__19cFE3DCharCustScreen);
 #ifdef SKIP_ASM
-void cFE3DCharCustScreen::func_0016CF38()
+void cFE3DCharCustScreen::update()
 {
-    cFE3DScreen::func_0016CF38();
+    cFE3DScreen::update();
     switch (UnknownBD0) {
     case 0:
     case 1:
@@ -2549,33 +2549,33 @@ void cFE3DCharCustScreen::drawWrappedText(const char* text, int right, int until
                                         float height)
 {
     cUnknown19AA08 box;
-    box.func_0019AE30();
-    box.func_0019AF18(reinterpret_cast<cFont*>(reinterpret_cast<char*>(UnknownB3C) + 0x434));
-    box.func_0019AF40(x, y, width, height);
-    box.func_0019B0B8(1.5f, 1.0f);
-    box.func_0019B000(text);
+    box.init();
+    box.setFont(reinterpret_cast<cFont*>(reinterpret_cast<char*>(UnknownB3C) + 0x434));
+    box.setRect(x, y, width, height);
+    box.setScale(1.5f, 1.0f);
+    box.addText(text);
     if (right) {
-        box.Unknown1420 = 0;
-        box.Unknown1424 = 1;
+        box.Centred = 0;
+        box.RightAligned = 1;
     }
     if (D_002852F8.Unknown6DC < until) {
-        box.Unknown1430 = tARGB(1.0f, 1.0f, 0.0f, 0.0f);
+        box.TextColour = tARGB(1.0f, 1.0f, 0.0f, 0.0f);
     } else {
         float pulse = fCos((D_002852F8.Unknown6DC % 180) / 60.0f * 3.14159274f);
-        box.Unknown1430 = tARGB(fabsf(pulse) * 0.4f + 0.6f, 1.0f, 1.0f, 1.0f);
+        box.TextColour = tARGB(fabsf(pulse) * 0.4f + 0.6f, 1.0f, 1.0f, 1.0f);
     }
-    box.func_0019AA58();
+    box.draw();
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", func_0016CF98__19cFE3DCharCustScreeni);
+INCLUDE_ASM("_Unknown/tu_00177900", draw__19cFE3DCharCustScreeni);
 #ifdef SKIP_ASM
 // 94.12%: checked against the assembly; the behaviour is the same; the flag argument of the box draws is set up
 // later; D_00283E5C is named as an offset
 // Draws the character screen: the two hints over the board or item, the title, the buttons and the popup.
-void cFE3DCharCustScreen::func_0016CF98(int arg)
+void cFE3DCharCustScreen::draw(int arg)
 {
-    cFE3DRiderScreen::func_0016CF98(arg);
+    cFE3DRiderScreen::draw(arg);
     switch (UnknownBD0) {
     case 0:
     case 1:
@@ -2606,9 +2606,9 @@ void cFE3DCharCustScreen::func_0016CF98(int arg)
         D_00295E90.SetDrawLayer(0xC);
         UnknownBD4.draw(reinterpret_cast<cFont*>(arg), -0x2D, 0x76, 0.8f);
         if (UnknownBD0 == 2) {
-            const unsigned short* a = func_0019A998(0x177);
-            const unsigned short* b = func_0019A998(0x77);
-            const unsigned short* c = func_0019A998(0x78);
+            const unsigned short* a = getUnquotedString(0x177);
+            const unsigned short* b = getUnquotedString(0x77);
+            const unsigned short* c = getUnquotedString(0x78);
             openMessageBox(reinterpret_cast<cFont*>(arg), a, b, c, 1);
         }
         if (UnknownBD0 == 4) {
@@ -2743,7 +2743,7 @@ INCLUDE_ASM("_Unknown/tu_00177900", func_0017E7D8__FP14cUnknown295E90i);
 #ifdef SKIP_ASM
 void func_0017E7D8(cUnknown295E90* graphics, int value)
 {
-    D_002913B0.func_001C51E8(value, 1);
+    D_002913B0.SetDepthMask(value, 1);
 }
 #endif
 
@@ -2751,7 +2751,7 @@ INCLUDE_ASM("_Unknown/tu_00177900", func_0017E7E8__FP14cUnknown295E90i);
 #ifdef SKIP_ASM
 void func_0017E7E8(cUnknown295E90* graphics, int value)
 {
-    D_002913B0.func_001C5148(value, 1);
+    D_002913B0.SetBlendMode(value, 1);
 }
 #endif
 
@@ -2768,10 +2768,10 @@ INCLUDE_ASM("_Unknown/tu_00177900", func_0017E808__14cUnknown295E90fff);
 void cUnknown295E90::func_0017E808(float fov, float zNear, float zFar)
 {
     tView& view = Views[View];
-    view.Unknown00 = 0;
-    view.Unknown14 = zNear;
-    view.Unknown18 = zFar;
-    view.Unknown1C = fov;
+    view.IsOrthographic = 0;
+    view.ZNear = zNear;
+    view.ZFar = zFar;
+    view.Fov = fov;
     D_002913B0.SetViewportPerspective(view.X, view.Y, view.W, view.H, zNear, zFar, fov);
 }
 #endif

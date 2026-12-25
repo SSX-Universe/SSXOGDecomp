@@ -331,7 +331,7 @@ void cGroundMotion::resolve()
         wipeOut.Velocity = GroundNormal;
         wipeOut.Unknown30 = GroundNormal * Velocity;
         rumbleOnHit(Position, Velocity, GroundNormal);
-        func_0010A088(reinterpret_cast<const tRiderFrame*>(&wipeOut));
+        startWipeout(reinterpret_cast<const tRiderFrame*>(&wipeOut));
         flagEventBoostPowerUp(getScoring()->evWipeout(false));
         return;
     }

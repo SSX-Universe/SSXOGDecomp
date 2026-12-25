@@ -15,7 +15,7 @@
 
 class cUnknown148998 {
 public:
-    void func_00148A70(int value);
+    void clearHoldFramesOfType(int value);
 };
 unsigned int _AIrand(); // a random number
 void func_00150460(cUnknown151980* player);
@@ -160,7 +160,7 @@ INCLUDE_ASM("ai/boardercontrol", func_00111500__8cBoarder);
 // store in another register.
 void cBoarder::func_00111500()
 {
-    func_00115308();
+    endRailslide();
     switch (reinterpret_cast<cUnknown151980*>(Unknown6CF4)->Unknown08) {
     case 0x47:
     case 0xA0:
@@ -195,11 +195,11 @@ void cBoarder::func_00111500()
 }
 #endif
 
-INCLUDE_ASM("ai/boardercontrol", func_00111670__8cBoarderii);
+INCLUDE_ASM("ai/boardercontrol", updateTweak__8cBoarderii);
 #ifdef SKIP_ASM
 // Runs the grab trick held on the pad: starts its clip, holds it, lets it go and scores it. Returns whether the clip
 // of a trick is still playing.
-bool cBoarder::func_00111670(int hold, int trick)
+bool cBoarder::updateTweak(int hold, int trick)
 {
     if (TweakState == 3) {
         if (!(0.0f < Velocity.Vector.Z)) {
@@ -229,14 +229,14 @@ bool cBoarder::func_00111670(int hold, int trick)
             gpBXAudio->FadeRiderSound(this);
             player = reinterpret_cast<cUnknown151980*>(Unknown6CF4);
             if (isClipType(player->Unknown08, 0x10)) {
-                player->func_00111F90(0x10);
+                player->clearHoldFrame(0x10);
             } else {
                 if (!player->func_00150EE0()) {
                     if (playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x52, 0, 5) == 0x1A6) {
                         getScoring()->evGrabHold(reinterpret_cast<cUnknown151980*>(Unknown6CF4)->Unknown08);
                     }
                 }
-                reinterpret_cast<cUnknown151980*>(Unknown6CF4)->func_00111F90(0xF);
+                reinterpret_cast<cUnknown151980*>(Unknown6CF4)->clearHoldFrame(0xF);
             }
             TweakState = 0;
             CurGrab = 0x1A;
@@ -356,10 +356,10 @@ bool cBoarder::func_00111670(int hold, int trick)
 }
 #endif
 
-INCLUDE_ASM("ai/boardercontrol", func_00111AF8__8cBoarderii);
+INCLUDE_ASM("ai/boardercontrol", playPunchAnim__8cBoarderii);
 #ifdef SKIP_ASM
 // Starts one of the two grab animations, mirrored by the rider's stance.
-void cBoarder::func_00111AF8(int first, int second)
+void cBoarder::playPunchAnim(int first, int second)
 {
     if (!first && !second) {
         return;
@@ -393,9 +393,9 @@ void cBoarder::func_00111AF8(int first, int second)
 }
 #endif
 
-INCLUDE_ASM("ai/boardercontrol", func_00111C18__8cBoarder);
+INCLUDE_ASM("ai/boardercontrol", playLeanAnim__8cBoarder);
 #ifdef SKIP_ASM
-void cBoarder::func_00111C18()
+void cBoarder::playLeanAnim()
 {
     if (Unknown1E0 != 0) {
         return;
@@ -464,10 +464,10 @@ void cBoarder::func_00111E20()
 }
 #endif
 
-INCLUDE_ASM("ai/boardercontrol", func_00111E98__8cBoarder);
+INCLUDE_ASM("ai/boardercontrol", updateExtraAnim__8cBoarder);
 #ifdef SKIP_ASM
 // Forgets the extra animation once the player has moved on from it.
-void cBoarder::func_00111E98()
+void cBoarder::updateExtraAnim()
 {
     int id = reinterpret_cast<cUnknown151980*>(Unknown6CF4)->Unknown08;
     switch (Unknown1E0) {
@@ -511,10 +511,10 @@ void cBoarder::func_00111E98()
 
 INCLUDE_ASM("ai/boardercontrol", _GLOBAL_$I$setupLean__8cBoarderf);
 
-INCLUDE_ASM("ai/boardercontrol", func_00111F90__14cUnknown151980i);
+INCLUDE_ASM("ai/boardercontrol", clearHoldFrame__14cUnknown151980i);
 #ifdef SKIP_ASM
-void cUnknown151980::func_00111F90(int value)
+void cUnknown151980::clearHoldFrame(int value)
 {
-    reinterpret_cast<cUnknown148998*>(Unknown20)->func_00148A70(value);
+    reinterpret_cast<cUnknown148998*>(Unknown20)->clearHoldFramesOfType(value);
 }
 #endif

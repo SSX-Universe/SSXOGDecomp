@@ -198,23 +198,23 @@ struct tTexStateNode {
 // This game's draw state (Tricky's tPS2DrawState is another one): what the manager compares and caches. Only the
 // offsets and the types the comparison shows are known. Size 0x44.
 struct tRenderState {
-    /* 0x00 */ int Unknown00;
-    /* 0x04 */ int Unknown04;
-    /* 0x08 */ int Unknown08;
-    /* 0x0C */ int Unknown0C;
-    /* 0x10 */ int Unknown10;
-    /* 0x14 */ int Unknown14;
-    /* 0x18 */ int Unknown18;
-    /* 0x1C */ int Unknown1C;
-    /* 0x20 */ int Unknown20;
-    /* 0x24 */ int Unknown24;
-    /* 0x28 */ float Unknown28;
-    /* 0x2C */ int Unknown2C;
-    /* 0x30 */ int Unknown30;
-    /* 0x34 */ int Unknown34;
-    /* 0x38 */ int Unknown38;
-    /* 0x3C */ int Unknown3C;
-    /* 0x40 */ float Unknown40;
+    /* 0x00 */ int AlphaSort;
+    /* 0x04 */ int AlphaSortKey;
+    /* 0x08 */ int DrawLayer;
+    /* 0x0C */ int Shader;
+    /* 0x10 */ int Program;
+    /* 0x14 */ int TextureClamp1;
+    /* 0x18 */ int BlendMode1;
+    /* 0x1C */ int DepthMask1;
+    /* 0x20 */ int DepthTest1;
+    /* 0x24 */ int AlphaTest1;
+    /* 0x28 */ float AlphaReference1;
+    /* 0x2C */ int TextureClamp2;
+    /* 0x30 */ int BlendMode2;
+    /* 0x34 */ int DepthMask2;
+    /* 0x38 */ int DepthTest2;
+    /* 0x3C */ int AlphaTest2;
+    /* 0x40 */ float AlphaReference2;
 };
 
 // descriptive name: one draw state in the pool (0x68 bytes).

@@ -370,7 +370,7 @@ int cUnknown165B58::run()
                     Unknown488->readInput(-1);
                     Unknown488->readInput(0);
                     Unknown488->readInput(1);
-                    int result = Unknown488->func_0016DC60();
+                    int result = Unknown488->process();
                     if (result == 4) {
                         module->goForward();
                         Unknown4EC = 1;
@@ -383,7 +383,7 @@ int cUnknown165B58::run()
                         Unknown488->UnknownB48 = time;
                     }
                 }
-                Unknown488->func_0016F8F8();
+                Unknown488->animate();
             } else {
                 if (Unknown0) {
                     break;
@@ -573,7 +573,7 @@ extern "C" void renderFrontEnd(tFE3DModule* module)
     *matrix = *reinterpret_cast<const tDrawMatrix*>(&view);
     D_002913B0.setView(*matrix);
     *reinterpret_cast<t3Vector*>(reinterpret_cast<char*>(**reinterpret_cast<int***>(bytes + 0x4A8)) + 0xFC) = angles;
-    D_00295E90.func_0011ECF8(0);
+    D_00295E90.SetTextureClamp(0);
     t4Vector at(eye.Vector.X, eye.Vector.Y, eye.Vector.Z, 1.0f);
     listGroupsNear(&gCourseData, &at, 5);
     t4Vector from(kept[0], kept[1], kept[2], 1.0f);
@@ -589,17 +589,17 @@ extern "C" void renderFrontEnd(tFE3DModule* module)
     t4Vector colour2(0.0f, 0.0f, 0.0f, 0.0f);
     setLightMats(&lights, &ambient, &direction0, &colour0, &direction1, &colour1, &direction2, &colour2);
     int saved = *reinterpret_cast<int*>(reinterpret_cast<char*>(&D_002913B0) + 0xC);
-    D_00295E90.func_0011ED08(2, 0);
+    D_00295E90.SetAlphaSort(2, 0);
     *reinterpret_cast<float*>(reinterpret_cast<char*>(&gShapeRenderer) + 0x10) = 2.0f;
     D_00295E90.SetDrawLayer(8);
-    D_00295E90.func_0011ED38(1);
+    D_00295E90.SetDepthMask(1);
     D_00295E90.SetPixelTest(2, 0, 0.08f);
     renderObjectList(reinterpret_cast<cFE3DList*>(bytes + 0x4C8), &lights);
-    module->UnknownScreen488->func_0016CF38();
-    D_00295E90.func_0011ED38(1);
+    module->UnknownScreen488->update();
+    D_00295E90.SetDepthMask(1);
     D_00295E90.SetPixelTest(2, 0, 0.08f);
     D_00295E90.SetDrawLayer(0xC);
-    module->UnknownScreen488->func_0016CF98(reinterpret_cast<int>(bytes + 0x434));
+    module->UnknownScreen488->draw(reinterpret_cast<int>(bytes + 0x434));
     module->UnknownScreen488->drawHelp();
     ASSERT(D_00295E90.View < 3);
     D_00295E90.Views[D_00295E90.View + 1] = D_00295E90.Views[D_00295E90.View];
@@ -614,7 +614,7 @@ extern "C" void renderFrontEnd(tFE3DModule* module)
     D_00295E90.setOrtho(-flatWidth * 0.5f, -flatHeight * 0.5f, flatWidth, flatHeight, 1.0f, 7500.0f);
     D_00295E90.Unknown3D4->identity();
     D_002913B0.setView(*D_00295E90.Unknown3D4);
-    D_00295E90.func_0011ED38(1);
+    D_00295E90.SetDepthMask(1);
     D_00295E90.SetPixelTest(2, 0, 0.08f);
     int& state = *reinterpret_cast<int*>(bytes + 0x4EC);
     float& fade = *reinterpret_cast<float*>(bytes + 0x4F0);
@@ -674,7 +674,7 @@ extern "C" void renderFrontEnd(tFE3DModule* module)
     }
     if (black) {
         D_00295E90.SetDrawLayer(0x13);
-        D_00295E90.func_0011ED48(3);
+        D_00295E90.SetBlendMode(3);
         D_00295E90.func_0011ECD8(-1, 1);
         gShapeRenderer.setColour(1.0f - fade, 1.0f, 1.0f, 1.0f);
         gShapeRenderer.drawRect(-256.0f, -224.0f, 512.0f, 448.0f);
@@ -687,7 +687,7 @@ extern "C" void renderFrontEnd(tFE3DModule* module)
     D_00295E90.Unknown3D0--;
     D_00295E90.Unknown3D4--;
     D_002913B0.setView(*D_00295E90.Unknown3D4);
-    D_00295E90.func_0011ED08(saved, 0);
+    D_00295E90.SetAlphaSort(saved, 0);
     D_00295E90.func_001689A8();
 }
 #endif
@@ -828,7 +828,7 @@ extern "C" void loadFrontEnd(tFE3DModule* module)
     *reinterpret_cast<float*>(bytes + 0x41C) = 1.0f;
     void* file = REAL__loadfileadr_("data/textures/hud.ssh", 0);
     SHAPE* shape = reinterpret_cast<SHAPE*>(func_0023BFF0(file, "blay"));
-    *reinterpret_cast<int*>(bytes + 0x468) = D_00295E90.func_001BE538(shape, "blay", 0);
+    *reinterpret_cast<int*>(bytes + 0x468) = D_00295E90.AddTexture(shape, "blay", 0);
     REAL__MEM_free(file);
     for (int n = 0; n < 2; n++) {
         char loader[0x10];
@@ -887,19 +887,19 @@ void tFE3DModule::func_00167FD8()
 }
 #endif
 
-INCLUDE_ASM("fe/fe3dmodule", func_00168020__11tFE3DModule);
+INCLUDE_ASM("fe/fe3dmodule", playForwardSound__11tFE3DModule);
 #ifdef SKIP_ASM
-void tFE3DModule::func_00168020()
+void tFE3DModule::playForwardSound()
 {
-    gpBXAudio->func_001FAED8();
+    gpBXAudio->PlayFrontEndForward();
 }
 #endif
 
-INCLUDE_ASM("fe/fe3dmodule", func_00168028__11tFE3DModule);
+INCLUDE_ASM("fe/fe3dmodule", playBackSound__11tFE3DModule);
 #ifdef SKIP_ASM
-void tFE3DModule::func_00168028()
+void tFE3DModule::playBackSound()
 {
-    gpBXAudio->func_001FAF10();
+    gpBXAudio->PlayFrontEndBack();
 }
 #endif
 
@@ -970,7 +970,7 @@ void tFE3DModule::func_00168128()
             Unknown354 = 5;
             break;
         }
-        gpBXAudio->func_00207088(Unknown354);
+        gpBXAudio->MUSIC_Event(Unknown354);
     }
 }
 #endif
@@ -1030,7 +1030,7 @@ void tFE3DModule::goBack()
         break;
     }
     popHistory();
-    func_00168028();
+    playBackSound();
 }
 #endif
 
@@ -1039,7 +1039,7 @@ INCLUDE_ASM("fe/fe3dmodule", goForward__11tFE3DModule);
 void tFE3DModule::goForward()
 {
     pushHistory();
-    func_00168020();
+    playForwardSound();
 }
 #endif
 
@@ -1222,7 +1222,7 @@ INCLUDE_ASM("fe/fe3dmodule", func_00168780__FP14cUnknown295E90i);
 #ifdef SKIP_ASM
 void func_00168780(cUnknown295E90* graphics, int value)
 {
-    D_002913B0.func_001C5198(value, 1);
+    D_002913B0.SetTextureClamp(value, 1);
 }
 #endif
 
@@ -1230,7 +1230,7 @@ INCLUDE_ASM("fe/fe3dmodule", func_00168790__FP14cUnknown295E90ii);
 #ifdef SKIP_ASM
 void func_00168790(cUnknown295E90* graphics, int value, int value2)
 {
-    D_002913B0.func_001C5310(value, value2);
+    D_002913B0.SetAlphaSort(value, value2);
 }
 #endif
 
@@ -1254,7 +1254,7 @@ INCLUDE_ASM("fe/fe3dmodule", func_001687C0__FP14cUnknown295E90i);
 #ifdef SKIP_ASM
 void func_001687C0(cUnknown295E90* graphics, int value)
 {
-    D_002913B0.func_001C51E8(value, 1);
+    D_002913B0.SetDepthMask(value, 1);
 }
 #endif
 
@@ -1262,7 +1262,7 @@ INCLUDE_ASM("fe/fe3dmodule", func_001687D0__FP14cUnknown295E90i);
 #ifdef SKIP_ASM
 void func_001687D0(cUnknown295E90* graphics, int value)
 {
-    D_002913B0.func_001C5148(value, 1);
+    D_002913B0.SetBlendMode(value, 1);
 }
 #endif
 
@@ -1284,25 +1284,25 @@ extern "C" void func_001687F0(cUnknown295E90* graphics)
     graphics->View--;
     cUnknown295E90::tView& view = graphics->Views[graphics->View];
     graphics->SetViewportWindow(view.X, view.Y, view.W, view.H);
-    if (view.Unknown00 == 0) {
-        func_00131958(graphics, view.Unknown1C, view.Unknown14, view.Unknown18);
+    if (view.IsOrthographic == 0) {
+        func_00131958(graphics, view.Fov, view.ZNear, view.ZFar);
     } else {
-        float left = view.Unknown20;
-        float top = view.Unknown24;
-        float right = view.Unknown28;
-        float bottom = view.Unknown2C;
-        float zNear = view.Unknown14;
-        float zFar = view.Unknown18;
+        float left = view.Left;
+        float top = view.Top;
+        float right = view.Right;
+        float bottom = view.Bottom;
+        float zNear = view.ZNear;
+        float zFar = view.ZFar;
         cUnknown295E90::tView& current = graphics->Views[graphics->View];
-        current.Unknown00 = 1;
-        current.Unknown20 = left;
-        current.Unknown24 = top;
-        current.Unknown28 = right;
-        current.Unknown2C = bottom;
-        current.Unknown14 = zNear;
-        current.Unknown18 = zFar;
-        D_002913B0.SetViewportOrthographic(current.X, current.Y, current.W, current.H, current.Unknown14, current.Unknown18,
-                                 current.Unknown20, current.Unknown24, current.Unknown28, current.Unknown2C);
+        current.IsOrthographic = 1;
+        current.Left = left;
+        current.Top = top;
+        current.Right = right;
+        current.Bottom = bottom;
+        current.ZNear = zNear;
+        current.ZFar = zFar;
+        D_002913B0.SetViewportOrthographic(current.X, current.Y, current.W, current.H, current.ZNear, current.ZFar,
+                                 current.Left, current.Top, current.Right, current.Bottom);
     }
 }
 #endif
@@ -1312,10 +1312,10 @@ INCLUDE_ASM("fe/fe3dmodule", func_00168900__14cUnknown295E90fff);
 void cUnknown295E90::func_00168900(float fov, float zNear, float zFar)
 {
     tView& view = Views[View];
-    view.Unknown00 = 0;
-    view.Unknown14 = zNear;
-    view.Unknown18 = zFar;
-    view.Unknown1C = fov;
+    view.IsOrthographic = 0;
+    view.ZNear = zNear;
+    view.ZFar = zFar;
+    view.Fov = fov;
     D_002913B0.SetViewportPerspective(view.X, view.Y, view.W, view.H, zNear, zFar, fov);
 }
 #endif

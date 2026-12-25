@@ -193,9 +193,9 @@ void cCruiseControl::update(const tControlCmd& cmd)
     setupBoostWarp(cmd.CruiseCmd.getUnknown4(), cmd.CruiseCmd.getUnknown5Flag());
     setupLean(cmd.CruiseCmd.getUnknown5());
     setupCrouchBrake(cmd.CruiseCmd.getUnknown11(), cmd.CruiseCmd.getUnknown17());
-    func_00111AF8(cmd.CruiseCmd.getUnknown6(), cmd.CruiseCmd.getUnknown7());
-    func_00138C18();
-    func_00111C18();
+    playPunchAnim(cmd.CruiseCmd.getUnknown6(), cmd.CruiseCmd.getUnknown7());
+    lookBehind();
+    playLeanAnim();
     if (IsJumpHeld) {
         IsJumpHeld = cmd.CruiseCmd.Unknown1 || cmd.CruiseCmd.Unknown2;
     } else if (cmd.CruiseCmd.Unknown1) {
@@ -239,10 +239,10 @@ void cCruiseControl::loseFocus(int next)
 }
 #endif
 
-INCLUDE_ASM("ai/control/cruisecontrol", func_00138C18__14cCruiseControl);
+INCLUDE_ASM("ai/control/cruisecontrol", lookBehind__14cCruiseControl);
 #ifdef SKIP_ASM
 // Once a second, looks for a rider close behind to turn the head to.
-void cCruiseControl::func_00138C18()
+void cCruiseControl::lookBehind()
 {
     if (*reinterpret_cast<eRiderUnknown170*>(&Unknown1E0) != kRiderUnknown170_0) {
         cCruiseControlState::LookBehindSec = 0.0f;

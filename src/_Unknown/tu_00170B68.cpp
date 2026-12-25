@@ -472,12 +472,12 @@ int cFE3DCharSelScreen::getRiderForObject(int id)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00170B68", func_00170A90__18cFE3DCharSelScreen);
+INCLUDE_ASM("_Unknown/tu_00170B68", addScreenEntries__18cFE3DCharSelScreen);
 #ifdef SKIP_ASM
 // 93.6%: checked against the assembly; registers and two reloads
 // Sets the screen up: the board object with the chosen rider, the locked riders hidden and the items of the
 // riders' unlocks shown.
-void cFE3DCharSelScreen::func_00170A90()
+void cFE3DCharSelScreen::addScreenEntries()
 {
     addObject(0x182, 8);
     addObject(0x181, 8);
@@ -537,14 +537,14 @@ void cFE3DCharSelScreen::func_00170A90()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00170B68", func_0016DC60__18cFE3DCharSelScreen);
+INCLUDE_ASM("_Unknown/tu_00170B68", process__18cFE3DCharSelScreen);
 #ifdef SKIP_ASM
 // 92.58%: checked against the assembly; the behaviour is the same; registers and the loop over the riders
 // The screen's input: choosing a rider waits for the board object's animations, then leaves; returns the menu's
 // answer.
-int cFE3DCharSelScreen::func_0016DC60()
+int cFE3DCharSelScreen::process()
 {
-    cFE3DScreen::func_0016DC60();
+    cFE3DScreen::process();
     cFE3DBoardObject* board = UnknownB90;
     if (board) {
         setPlayerRider(UnknownB3C->Unknown46C, board);
@@ -617,12 +617,12 @@ int cFE3DCharSelScreen::func_0016DC60()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00170B68", func_0016CF38__18cFE3DCharSelScreen);
+INCLUDE_ASM("_Unknown/tu_00170B68", update__18cFE3DCharSelScreen);
 #ifdef SKIP_ASM
 // Updates the screen; while the gallery's banks are loading, keeps the model views' poses going.
-void cFE3DCharSelScreen::func_0016CF38()
+void cFE3DCharSelScreen::update()
 {
-    cFE3DScreen::func_0016CF38();
+    cFE3DScreen::update();
     if (gAnimBankMan.updateStreaming()) {
         cFE3DModelView* view = *reinterpret_cast<cFE3DModelView**>(reinterpret_cast<char*>(this) + 0xB90);
         if (view) {
@@ -642,11 +642,11 @@ void cFE3DCharSelScreen::func_0016CF38()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00170B68", func_0016CF98__18cFE3DCharSelScreeni);
+INCLUDE_ASM("_Unknown/tu_00170B68", draw__18cFE3DCharSelScreeni);
 #ifdef SKIP_ASM
-void cFE3DCharSelScreen::func_0016CF98(int arg)
+void cFE3DCharSelScreen::draw(int arg)
 {
-    cFE3DRiderScreen::func_0016CF98(arg);
+    cFE3DRiderScreen::draw(arg);
     UnknownB3C->func_001686C0(arg);
     UnknownBA4->draw(arg);
 }
@@ -661,11 +661,11 @@ int cFE3DCharSelScreen::func_00170AB0()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00170B68", func_0016F8F8__18cFE3DCharSelScreen);
+INCLUDE_ASM("_Unknown/tu_00170B68", animate__18cFE3DCharSelScreen);
 #ifdef SKIP_ASM
-void cFE3DCharSelScreen::func_0016F8F8()
+void cFE3DCharSelScreen::animate()
 {
-    cFE3DScreen::func_0016F8F8();
+    cFE3DScreen::animate();
     if (isInTweenWindow(0.0f, 4.0f, 0.0f)) {
         float value;
         float period;

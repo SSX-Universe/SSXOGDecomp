@@ -193,7 +193,7 @@ public:
     bool func_0021F730(int index);
     bool isGroupFree(int index); // world/coursedata's copy
     // Looks the patch up in FwdDiffCache (an inline wrapper: intersect/worldinttypes has the copy).
-    void func_00220608(const tPatchRecord* patch, tAIFwdDiff** diff);
+    void GetFwdDiff(const tPatchRecord* patch, tAIFwdDiff** diff);
     // The node of the grid the point is in, or 0; x and y are set to its cell, counted over the whole course.
     tPS2INode* getINodeAt(const t4Vector& position, int* x, int* y);
     tPS2INode* getINode(int x, int y);

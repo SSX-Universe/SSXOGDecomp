@@ -5,7 +5,7 @@
 #include "math/eamath.h"
 #include "ui/overlaycolours.h"
 
-float func_0015BEC0(float angle, float centre); // how far one angle is from another, less than half a turn
+float angleFromCentre(float angle, float centre); // how far one angle is from another, less than half a turn
 extern void* gpTrackCameraFile; // the two camera files (not checked which is which)
 extern void* gpCommonCameraFile;
 #endif
@@ -41,7 +41,7 @@ void CamPath::start(tCamTarget* targets)
         LastStep = 0.05f;
         tCamShot shot;
         CamCamera camera(Data->Names[0], &gpTrackCameraFile, &gpCommonCameraFile);
-        camera.getPosition()->func_00160D98(&shot, targets, 1);
+        camera.getPosition()->placeShot(&shot, targets, 1);
         Position = shot.Position;
     }
 }
@@ -110,32 +110,32 @@ tCamShot CamPath::getShot(const tCamShot& before, const tCamShot& from, const tC
     float to14;
     float to18;
     if (Index == 0) {
-        from0C = func_0015BEC0(to.Yaw, from.Yaw);
-        from10 = func_0015BEC0(to.Pitch, from.Pitch);
-        from14 = func_0015BEC0(to.Roll, from.Roll);
+        from0C = angleFromCentre(to.Yaw, from.Yaw);
+        from10 = angleFromCentre(to.Pitch, from.Pitch);
+        from14 = angleFromCentre(to.Roll, from.Roll);
         from18 = to.FieldOfView - from.FieldOfView;
     } else {
-        from0C = func_0015BEC0(to.Yaw, before.Yaw) * first;
-        from10 = func_0015BEC0(to.Pitch, before.Pitch) * first;
-        from14 = func_0015BEC0(to.Roll, before.Roll) * first;
+        from0C = angleFromCentre(to.Yaw, before.Yaw) * first;
+        from10 = angleFromCentre(to.Pitch, before.Pitch) * first;
+        from14 = angleFromCentre(to.Roll, before.Roll) * first;
         from18 = to.FieldOfView - before.FieldOfView;
     }
     if (Index >= Data->Count - 2) {
-        to0C = func_0015BEC0(to.Yaw, from.Yaw);
-        to10 = func_0015BEC0(to.Pitch, from.Pitch);
-        to14 = func_0015BEC0(to.Roll, from.Roll);
+        to0C = angleFromCentre(to.Yaw, from.Yaw);
+        to10 = angleFromCentre(to.Pitch, from.Pitch);
+        to14 = angleFromCentre(to.Roll, from.Roll);
         to18 = to.FieldOfView - from.FieldOfView;
     } else {
-        to0C = func_0015BEC0(after.Yaw, from.Yaw) * last;
-        to10 = func_0015BEC0(after.Pitch, from.Pitch) * last;
-        to14 = func_0015BEC0(after.Roll, from.Roll) * last;
+        to0C = angleFromCentre(after.Yaw, from.Yaw) * last;
+        to10 = angleFromCentre(after.Pitch, from.Pitch) * last;
+        to14 = angleFromCentre(after.Roll, from.Roll) * last;
         to18 = after.FieldOfView - from.FieldOfView;
     }
-    shot.Yaw = hermite(from.Yaw, from.Yaw + func_0015BEC0(to.Yaw, from.Yaw), from0C,
+    shot.Yaw = hermite(from.Yaw, from.Yaw + angleFromCentre(to.Yaw, from.Yaw), from0C,
                                     to0C, amount);
-    shot.Pitch = hermite(from.Pitch, from.Pitch + func_0015BEC0(to.Pitch, from.Pitch), from10,
+    shot.Pitch = hermite(from.Pitch, from.Pitch + angleFromCentre(to.Pitch, from.Pitch), from10,
                                     to10, amount);
-    shot.Roll = hermite(from.Roll, from.Roll + func_0015BEC0(to.Roll, from.Roll), from14,
+    shot.Roll = hermite(from.Roll, from.Roll + angleFromCentre(to.Roll, from.Roll), from14,
                                     to14, amount);
     shot.FieldOfView = hermite(from.FieldOfView, to.FieldOfView, from18, to18, amount);
     return shot;
@@ -164,9 +164,9 @@ tCamShot CamPath::update(tCamTarget* targets, int* ended)
             int index = i - 1;
             if (Index + index >= 0 && Index + index < Data->Count) {
                 CamCamera camera(Data->Names[Index - 1 + i], &gpTrackCameraFile, &gpCommonCameraFile);
-                camera.getPosition()->func_00160D98(&shots[i], targets, 1);
+                camera.getPosition()->placeShot(&shots[i], targets, 1);
                 float time = 0.0f;
-                camera.getLook()->func_00163F68(&shots[i], targets, 1, &time, 0, 0);
+                camera.getLook()->aimShot(&shots[i], targets, 1, &time, 0, 0);
             }
         }
         if (first) {

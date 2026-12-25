@@ -1191,8 +1191,8 @@ INCLUDE_ASM("render/ps2graphicsman", PurgeTextures__14cUnknown2913B0);
 #ifdef SKIP_ASM
 void cUnknown2913B0::PurgeTextures()
 {
-    Unknown50 = -1;
-    Unknown54 = -1;
+    Texture1 = -1;
+    Texture2 = -1;
     TexMan->freeTextures();
 }
 #endif
@@ -1240,15 +1240,15 @@ void cUnknown2913B0::SetTexture(int textureId, int context)
     }
     switch (context) {
     case 1:
-        if (Unknown50 != textureId) {
-            Unknown50 = textureId;
-            Unknown08->SetTextures(textureId, Unknown54);
+        if (Texture1 != textureId) {
+            Texture1 = textureId;
+            Unknown08->SetTextures(textureId, Texture2);
         }
         break;
     case 2:
-        if (Unknown54 != textureId) {
-            Unknown54 = textureId;
-            Unknown08->SetTextures(Unknown50, textureId);
+        if (Texture2 != textureId) {
+            Texture2 = textureId;
+            Unknown08->SetTextures(Texture1, textureId);
         }
         break;
     }
@@ -1259,86 +1259,86 @@ INCLUDE_ASM("render/ps2graphicsman", SetDefaultDrawState__14cUnknown2913B0);
 #ifdef SKIP_ASM
 void cUnknown2913B0::SetDefaultDrawState()
 {
-    Unknown0C = 0;
-    Unknown10 = 0;
-    Unknown14 = 3;
-    Unknown18 = 0;
-    Unknown1C = 0;
-    Unknown20 = 0;
-    Unknown24 = 0;
-    Unknown28 = 0;
-    Unknown38 = 0;
-    Unknown3C = 0;
-    Unknown40 = 0;
-    Unknown2C = 1;
-    Unknown30 = 2;
-    Unknown34 = 0.1f;
-    Unknown44 = 1;
-    Unknown48 = 2;
-    Unknown4C = 0.1f;
-    Unknown08->setState(*reinterpret_cast<tRenderState*>(&Unknown0C));
-    Unknown50 = -1;
-    Unknown54 = -1;
+    AlphaSort = 0;
+    AlphaSortKey = 0;
+    DrawLayer = 3;
+    Shader = 0;
+    Program = 0;
+    TextureClamp1 = 0;
+    BlendMode1 = 0;
+    DepthMask1 = 0;
+    TextureClamp2 = 0;
+    BlendMode2 = 0;
+    DepthMask2 = 0;
+    DepthTest1 = 1;
+    AlphaTest1 = 2;
+    AlphaReference1 = 0.1f;
+    DepthTest2 = 1;
+    AlphaTest2 = 2;
+    AlphaReference2 = 0.1f;
+    Unknown08->setState(*reinterpret_cast<tRenderState*>(&AlphaSort));
+    Texture1 = -1;
+    Texture2 = -1;
 }
 #endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001C5148__14cUnknown2913B0ii);
+INCLUDE_ASM("render/ps2graphicsman", SetBlendMode__14cUnknown2913B0ii);
 #ifdef SKIP_ASM
-void cUnknown2913B0::func_001C5148(int value, int context)
+void cUnknown2913B0::SetBlendMode(int value, int context)
 {
     switch (context) {
     case 1:
-        if (Unknown24 != value) {
-            Unknown24 = value;
-            Unknown08->setState(*reinterpret_cast<tRenderState*>(&Unknown0C));
+        if (BlendMode1 != value) {
+            BlendMode1 = value;
+            Unknown08->setState(*reinterpret_cast<tRenderState*>(&AlphaSort));
         }
         break;
     case 2:
-        if (Unknown3C != value) {
-            Unknown3C = value;
-            Unknown08->setState(*reinterpret_cast<tRenderState*>(&Unknown0C));
+        if (BlendMode2 != value) {
+            BlendMode2 = value;
+            Unknown08->setState(*reinterpret_cast<tRenderState*>(&AlphaSort));
         }
         break;
     }
 }
 #endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001C5198__14cUnknown2913B0ii);
+INCLUDE_ASM("render/ps2graphicsman", SetTextureClamp__14cUnknown2913B0ii);
 #ifdef SKIP_ASM
-void cUnknown2913B0::func_001C5198(int value, int context)
+void cUnknown2913B0::SetTextureClamp(int value, int context)
 {
     switch (context) {
     case 1:
-        if (Unknown20 != value) {
-            Unknown20 = value;
-            Unknown08->setState(*reinterpret_cast<tRenderState*>(&Unknown0C));
+        if (TextureClamp1 != value) {
+            TextureClamp1 = value;
+            Unknown08->setState(*reinterpret_cast<tRenderState*>(&AlphaSort));
         }
         break;
     case 2:
-        if (Unknown38 != value) {
-            Unknown38 = value;
-            Unknown08->setState(*reinterpret_cast<tRenderState*>(&Unknown0C));
+        if (TextureClamp2 != value) {
+            TextureClamp2 = value;
+            Unknown08->setState(*reinterpret_cast<tRenderState*>(&AlphaSort));
         }
         break;
     }
 }
 #endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001C51E8__14cUnknown2913B0ii);
+INCLUDE_ASM("render/ps2graphicsman", SetDepthMask__14cUnknown2913B0ii);
 #ifdef SKIP_ASM
-void cUnknown2913B0::func_001C51E8(int value, int context)
+void cUnknown2913B0::SetDepthMask(int value, int context)
 {
     switch (context) {
     case 1:
-        if (Unknown28 != value) {
-            Unknown28 = value;
-            Unknown08->setState(*reinterpret_cast<tRenderState*>(&Unknown0C));
+        if (DepthMask1 != value) {
+            DepthMask1 = value;
+            Unknown08->setState(*reinterpret_cast<tRenderState*>(&AlphaSort));
         }
         break;
     case 2:
-        if (Unknown40 != value) {
-            Unknown40 = value;
-            Unknown08->setState(*reinterpret_cast<tRenderState*>(&Unknown0C));
+        if (DepthMask2 != value) {
+            DepthMask2 = value;
+            Unknown08->setState(*reinterpret_cast<tRenderState*>(&AlphaSort));
         }
         break;
     }
@@ -1351,19 +1351,19 @@ void cUnknown2913B0::SetPixelTest(int value, int value2, float f, int context)
 {
     switch (context) {
     case 1:
-        if (Unknown2C != value || Unknown30 != value2 || Unknown34 != f) {
-            Unknown2C = value;
-            Unknown30 = value2;
-            Unknown34 = f;
-            Unknown08->setState(*reinterpret_cast<tRenderState*>(&Unknown0C));
+        if (DepthTest1 != value || AlphaTest1 != value2 || AlphaReference1 != f) {
+            DepthTest1 = value;
+            AlphaTest1 = value2;
+            AlphaReference1 = f;
+            Unknown08->setState(*reinterpret_cast<tRenderState*>(&AlphaSort));
         }
         break;
     case 2:
-        if (Unknown44 != value || Unknown48 != value2 || Unknown4C != f) {
-            Unknown44 = value;
-            Unknown48 = value2;
-            Unknown4C = f;
-            Unknown08->setState(*reinterpret_cast<tRenderState*>(&Unknown0C));
+        if (DepthTest2 != value || AlphaTest2 != value2 || AlphaReference2 != f) {
+            DepthTest2 = value;
+            AlphaTest2 = value2;
+            AlphaReference2 = f;
+            Unknown08->setState(*reinterpret_cast<tRenderState*>(&AlphaSort));
         }
         break;
     }
@@ -1374,21 +1374,21 @@ INCLUDE_ASM("render/ps2graphicsman", SetDrawLayer__14cUnknown2913B0i);
 #ifdef SKIP_ASM
 void cUnknown2913B0::SetDrawLayer(int layer)
 {
-    if (Unknown14 != layer) {
-        Unknown14 = layer;
-        Unknown08->setState(*reinterpret_cast<tRenderState*>(&Unknown0C));
+    if (DrawLayer != layer) {
+        DrawLayer = layer;
+        Unknown08->setState(*reinterpret_cast<tRenderState*>(&AlphaSort));
     }
 }
 #endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001C5310__14cUnknown2913B0ii);
+INCLUDE_ASM("render/ps2graphicsman", SetAlphaSort__14cUnknown2913B0ii);
 #ifdef SKIP_ASM
-void cUnknown2913B0::func_001C5310(int a, int b)
+void cUnknown2913B0::SetAlphaSort(int a, int b)
 {
-    if (Unknown0C != a || Unknown10 != b) {
-        Unknown0C = a;
-        Unknown10 = b;
-        Unknown08->setState(*reinterpret_cast<tRenderState*>(&Unknown0C));
+    if (AlphaSort != a || AlphaSortKey != b) {
+        AlphaSort = a;
+        AlphaSortKey = b;
+        Unknown08->setState(*reinterpret_cast<tRenderState*>(&AlphaSort));
     }
 }
 #endif
@@ -1835,7 +1835,7 @@ INCLUDE_ASM("render/ps2graphicsman", func_001C6BF8__14cUnknown2913B0iPC9tBxVerte
 void cUnknown2913B0::func_001C6BF8(int count, const tBxVertex* vertices)
 {
     unsigned int program = reinterpret_cast<unsigned int>(D_5D8) >> 3;
-    D_002913B0.func_001CB238(5, 0);
+    D_002913B0.SetVu1Program(5, 0);
     if (!Unknown04) {
         D_00295E90.func_0011ECD8(
             reinterpret_cast<tDefaultTexture*>(D_002852F8.getGame()->Unknown7C)->Texture, 1);
@@ -2638,86 +2638,86 @@ void cUnknown2913B0::FillRect(const int* rect, const float* colour)
 }
 #endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001CB238__14cUnknown2913B0ii);
+INCLUDE_ASM("render/ps2graphicsman", SetVu1Program__14cUnknown2913B0ii);
 #ifdef SKIP_ASM
 // Sets how what follows is drawn; 8 and 9 take a second value (descriptive account).
-void cUnknown2913B0::func_001CB238(int value, int value2)
+void cUnknown2913B0::SetVu1Program(int value, int value2)
 {
     switch (value) {
     case 3:
-        if (Unknown18 != 3) {
-            Unknown18 = 3;
-            Unknown1C = 0;
-            Unknown08->setState(*reinterpret_cast<tRenderState*>(&Unknown0C));
+        if (Shader != 3) {
+            Shader = 3;
+            Program = 0;
+            Unknown08->setState(*reinterpret_cast<tRenderState*>(&AlphaSort));
         }
         break;
     case 2:
-        if (Unknown18 != 2) {
-            Unknown18 = 2;
-            Unknown1C = 0;
-            Unknown08->setState(*reinterpret_cast<tRenderState*>(&Unknown0C));
+        if (Shader != 2) {
+            Shader = 2;
+            Program = 0;
+            Unknown08->setState(*reinterpret_cast<tRenderState*>(&AlphaSort));
         }
         break;
     case 1:
-        if (Unknown18 != 1) {
-            Unknown18 = 1;
-            Unknown1C = 0;
-            Unknown08->setState(*reinterpret_cast<tRenderState*>(&Unknown0C));
+        if (Shader != 1) {
+            Shader = 1;
+            Program = 0;
+            Unknown08->setState(*reinterpret_cast<tRenderState*>(&AlphaSort));
         }
         break;
     case 4:
-        if (Unknown18 != 4) {
-            Unknown18 = 4;
-            Unknown1C = 0;
-            Unknown08->setState(*reinterpret_cast<tRenderState*>(&Unknown0C));
+        if (Shader != 4) {
+            Shader = 4;
+            Program = 0;
+            Unknown08->setState(*reinterpret_cast<tRenderState*>(&AlphaSort));
         }
         break;
     case 5:
-        if (Unknown18 != 5) {
-            Unknown18 = 5;
-            Unknown1C = 0;
-            Unknown08->setState(*reinterpret_cast<tRenderState*>(&Unknown0C));
+        if (Shader != 5) {
+            Shader = 5;
+            Program = 0;
+            Unknown08->setState(*reinterpret_cast<tRenderState*>(&AlphaSort));
         }
         break;
     case 6:
-        if (Unknown18 != 6) {
-            Unknown18 = 6;
-            Unknown1C = 0;
-            Unknown08->setState(*reinterpret_cast<tRenderState*>(&Unknown0C));
+        if (Shader != 6) {
+            Shader = 6;
+            Program = 0;
+            Unknown08->setState(*reinterpret_cast<tRenderState*>(&AlphaSort));
         }
         break;
     case 7:
-        if (Unknown18 != 7) {
-            Unknown18 = 7;
-            Unknown1C = 0;
-            Unknown08->setState(*reinterpret_cast<tRenderState*>(&Unknown0C));
+        if (Shader != 7) {
+            Shader = 7;
+            Program = 0;
+            Unknown08->setState(*reinterpret_cast<tRenderState*>(&AlphaSort));
         }
         break;
     case 8:
-        if (Unknown18 != 8) {
-            Unknown18 = 8;
-            Unknown1C = value2;
-            Unknown08->setState(*reinterpret_cast<tRenderState*>(&Unknown0C));
-        } else if (Unknown1C != value2) {
-            Unknown1C = value2;
-            Unknown08->setState(*reinterpret_cast<tRenderState*>(&Unknown0C));
+        if (Shader != 8) {
+            Shader = 8;
+            Program = value2;
+            Unknown08->setState(*reinterpret_cast<tRenderState*>(&AlphaSort));
+        } else if (Program != value2) {
+            Program = value2;
+            Unknown08->setState(*reinterpret_cast<tRenderState*>(&AlphaSort));
         }
         break;
     case 9:
-        if (Unknown18 != 9) {
-            Unknown18 = 9;
-            Unknown1C = value2;
-            Unknown08->setState(*reinterpret_cast<tRenderState*>(&Unknown0C));
-        } else if (Unknown1C != value2) {
-            Unknown1C = value2;
-            Unknown08->setState(*reinterpret_cast<tRenderState*>(&Unknown0C));
+        if (Shader != 9) {
+            Shader = 9;
+            Program = value2;
+            Unknown08->setState(*reinterpret_cast<tRenderState*>(&AlphaSort));
+        } else if (Program != value2) {
+            Program = value2;
+            Unknown08->setState(*reinterpret_cast<tRenderState*>(&AlphaSort));
         }
         break;
     case 0:
-        if (Unknown18 != 0) {
-            Unknown18 = 0;
-            Unknown1C = 0;
-            Unknown08->setState(*reinterpret_cast<tRenderState*>(&Unknown0C));
+        if (Shader != 0) {
+            Shader = 0;
+            Program = 0;
+            Unknown08->setState(*reinterpret_cast<tRenderState*>(&AlphaSort));
         }
         break;
     case 10:

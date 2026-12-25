@@ -60,7 +60,7 @@ INCLUDE_ASM("object/keyframeanim", __14cUnknown1D7DF0PC11tAnimRecordf);
 cUnknown1D7DF0::cUnknown1D7DF0(const tAnimRecord* record, float time)
 {
     init();
-    func_001D7E00(record, time);
+    evaluate(record, time);
 }
 #endif
 
@@ -72,12 +72,12 @@ void cUnknown1D7DF0::init()
 }
 #endif
 
-INCLUDE_ASM("object/keyframeanim", func_001D7E00__14cUnknown1D7DF0PC11tAnimRecordf);
+INCLUDE_ASM("object/keyframeanim", evaluate__14cUnknown1D7DF0PC11tAnimRecordf);
 #ifdef SKIP_ASM
 // 65%: register choice for the frame matrix address, the identity and rotation stores are ordered differently, and
 // the channel mask is kept in a register differently.
 // Evaluates the animation at time into the frame matrix: scale, then turns about z, y and x, then position.
-void cUnknown1D7DF0::func_001D7E00(const tAnimRecord* animRecord, float time)
+void cUnknown1D7DF0::evaluate(const tAnimRecord* animRecord, float time)
 {
     ASSERT(time >= 0.5f);
     const tAnimFrameRecord* record = reinterpret_cast<const tAnimFrameRecord*>(animRecord);
@@ -90,7 +90,7 @@ void cUnknown1D7DF0::func_001D7E00(const tAnimRecord* animRecord, float time)
         if (static_cast<short>(record->ChannelMask) & bit) {
             tAnimFrameSegment* segment = &channel->Segments[*seg];
             if (!segment->checkTime(time)) {
-                segment = func_001D8598(*seg, channel, time);
+                segment = nextSegment(*seg, channel, time);
             }
             values[i] = segment->getValue(time);
             channel++;
@@ -132,10 +132,10 @@ void cUnknown1D7DF0::transform(const tFrameMatrix* transform)
 }
 #endif
 
-INCLUDE_ASM("object/keyframeanim", func_001D8598__14cUnknown1D7DF0RiPC17tAnimFrameChannelf);
+INCLUDE_ASM("object/keyframeanim", nextSegment__14cUnknown1D7DF0RiPC17tAnimFrameChannelf);
 #ifdef SKIP_ASM
 // Steps seg to the segment holding time (the next one, else a search from the start); returns it.
-tAnimFrameSegment* cUnknown1D7DF0::func_001D8598(int& seg, const tAnimFrameChannel* channel, float time)
+tAnimFrameSegment* cUnknown1D7DF0::nextSegment(int& seg, const tAnimFrameChannel* channel, float time)
 {
     tAnimFrameSegment* segment;
     seg++;
@@ -165,9 +165,9 @@ void cUnknown1D7DF0::writeToReplayFrame(cBxReplayFrame* data)
 }
 #endif
 
-INCLUDE_ASM("object/keyframeanim", func_001D8690__14cUnknown1D7DF0P14cBxReplayFrame);
+INCLUDE_ASM("object/keyframeanim", readFromReplayFrame__14cUnknown1D7DF0P14cBxReplayFrame);
 #ifdef SKIP_ASM
-void cUnknown1D7DF0::func_001D8690(cBxReplayFrame* data)
+void cUnknown1D7DF0::readFromReplayFrame(cBxReplayFrame* data)
 {
     data->read(reinterpret_cast<char*>(this), 0x2C);
     ASSERT(StateSize == 0x2C);

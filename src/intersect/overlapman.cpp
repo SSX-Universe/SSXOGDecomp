@@ -32,9 +32,9 @@ tOverlapPool::~tOverlapPool()
 }
 #endif
 
-INCLUDE_ASM("intersect/overlapman", func_00131CF0__12tOverlapPool);
+INCLUDE_ASM("intersect/overlapman", allocate__12tOverlapPool);
 #ifdef SKIP_ASM
-cBroadPhasePair* tOverlapPool::func_00131CF0()
+cBroadPhasePair* tOverlapPool::allocate()
 {
     ASSERT(Used < Capacity);
     cBroadPhasePair* item = Free;
@@ -44,9 +44,9 @@ cBroadPhasePair* tOverlapPool::func_00131CF0()
 }
 #endif
 
-INCLUDE_ASM("intersect/overlapman", func_00131D18__12tOverlapPoolP15cBroadPhasePair);
+INCLUDE_ASM("intersect/overlapman", free__12tOverlapPoolP15cBroadPhasePair);
 #ifdef SKIP_ASM
-void tOverlapPool::func_00131D18(cBroadPhasePair* item)
+void tOverlapPool::free(cBroadPhasePair* item)
 {
     ASSERT(Used > 0);
     Used--;
@@ -64,10 +64,10 @@ cBroadPhasePair* tOverlapPool::getPair(int index)
 }
 #endif
 
-INCLUDE_ASM("intersect/overlapman", func_00131D58__12tOverlapPoolP15cBroadPhasePair);
+INCLUDE_ASM("intersect/overlapman", getIndex__12tOverlapPoolP15cBroadPhasePair);
 #ifdef SKIP_ASM
 // The place of a pair in the pool.
-int tOverlapPool::func_00131D58(cBroadPhasePair* item)
+int tOverlapPool::getIndex(cBroadPhasePair* item)
 {
     int index = item - Items;
     ASSERT(index >= 0 && index < Capacity && &Items[index] == item);
@@ -152,18 +152,18 @@ tOverlapIndexPool::~tOverlapIndexPool()
 }
 #endif
 
-INCLUDE_ASM("intersect/overlapman", func_00131F20__17tOverlapIndexPool);
+INCLUDE_ASM("intersect/overlapman", allocate__17tOverlapIndexPool);
 #ifdef SKIP_ASM
-int tOverlapIndexPool::func_00131F20()
+int tOverlapIndexPool::allocate()
 {
     ASSERT(Used < Capacity);
     return Indices[Used++];
 }
 #endif
 
-INCLUDE_ASM("intersect/overlapman", func_00131F50__17tOverlapIndexPooli);
+INCLUDE_ASM("intersect/overlapman", free__17tOverlapIndexPooli);
 #ifdef SKIP_ASM
-void tOverlapIndexPool::func_00131F50(int index)
+void tOverlapIndexPool::free(int index)
 {
     ASSERT(index >= 0 && index < Capacity);
     ASSERT(Used > 0);
@@ -200,7 +200,7 @@ int cOverlapMan::addBox(cBroadPhaseBox* box)
         ASSERT(box->Lower[i].Box == box);
         ASSERT(box->Upper[i].Box == box);
     }
-    int index = Indices.func_00131F20();
+    int index = Indices.allocate();
     box->Index = index;
     for (int i = 0; i < 3; i++) {
         Edges[i].addLast(&box->Lower[i]);
@@ -253,7 +253,7 @@ void cOverlapMan::removeBox(cBroadPhaseBox* box)
         Edges[i].remove(&box->Lower[i]);
         Edges[i].remove(&box->Upper[i]);
     }
-    Indices.func_00131F50(index);
+    Indices.free(index);
 }
 #endif
 
@@ -271,7 +271,7 @@ void cOverlapMan::removePair(cBroadPhasePair* pair)
     } else {
         pair->PreviousActive->NextActive = pair->NextActive;
     }
-    Pool.func_00131D18(pair);
+    Pool.free(pair);
 }
 #endif
 
@@ -279,7 +279,7 @@ INCLUDE_ASM("intersect/overlapman", addPair__11cOverlapMan);
 #ifdef SKIP_ASM
 cBroadPhasePair* cOverlapMan::addPair()
 {
-    cBroadPhasePair* pair = Pool.func_00131CF0();
+    cBroadPhasePair* pair = Pool.allocate();
     if (!LastActive) {
         FirstActive = pair;
         LastActive = pair;
@@ -384,7 +384,7 @@ void cOverlapMan::changeOverlap(int axis, tBroadPhaseEdge* edge)
         removePair(pair);
     } else if (overlap->Axes == OVERLAP_ALL_AXES) {
         cBroadPhasePair* pair = addPair();
-        overlap->Pair = Pool.func_00131D58(pair);
+        overlap->Pair = Pool.getIndex(pair);
         pair->Boxes[0] = edge->Box;
         pair->Boxes[1] = edge->Next->Box;
         edge->Box->addPair(pair);

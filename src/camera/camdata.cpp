@@ -25,7 +25,7 @@ struct cUnknown162448 {
 };
 
 extern int D_002C47F0; // counts the calls of func_00161ED8
-float func_0015BEC0(float angle, float centre); // how far one angle is from another, less than half a turn
+float angleFromCentre(float angle, float centre); // how far one angle is from another, less than half a turn
 bool func_0021F668(cCourseData* table, cWorldIntersectType* test, tIntersectInfo* info);
 extern "C" int pushOffGround(t3Vector* position, t3Vector target, float size);
 extern "C" int func_00161ED8(t3Vector* position, t3Vector target, float distance);
@@ -60,13 +60,13 @@ static inline t3Vector xyz(const t4Vector& v)
 }
 #endif
 
-INCLUDE_ASM("camera/camdata", func_00160D98__8tCamDataP8tCamShotP10tCamTargeti);
+INCLUDE_ASM("camera/camdata", placeShot__8tCamDataP8tCamShotP10tCamTargeti);
 #ifdef SKIP_ASM
 // 76.8%: checked against the assembly; the behaviour is the same; registers and the order of the matrix and vector
 // arithmetic differ.
 // Places the shot's camera: behind the target it follows, or where the file says. snap: at once, not smoothly. Whether
 // the course was in the way.
-int tCamData::func_00160D98(tCamShot* shot, tCamTarget* targets, int snap)
+int tCamData::placeShot(tCamShot* shot, tCamTarget* targets, int snap)
 {
     shot->HasTargetDirection = CAMSHOTVALUE_0;
     t3Vector offset(0.0f, 0.0f, 0.0f);
@@ -119,7 +119,7 @@ int tCamData::func_00160D98(tCamShot* shot, tCamTarget* targets, int snap)
         rotation = t3Matrix(1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f);
         float yaw = Values->Yaw;
         if (Values->MirrorsForGoofy == 1 && boarderReversed(targets[Values->Target].Boarder)) {
-            yaw = func_0015BEC0(3.1415927f, yaw) + 3.1415927f;
+            yaw = angleFromCentre(3.1415927f, yaw) + 3.1415927f;
         }
         if (Values->TurnsWithTarget == 1 && Values->FollowsTarget == 1 && targets[Values->Target].Boarder) {
             const tCamTarget& target = targets[Values->Target];
@@ -137,7 +137,7 @@ int tCamData::func_00160D98(tCamShot* shot, tCamTarget* targets, int snap)
             follows = 1;
         }
         if (follows && !snap && Values->IsSmooth == 1 && Values->SmoothFrames != 0.0f) {
-            yaw = shot->PlaceYaw + func_0015BEC0(yaw, shot->PlaceYaw) / Values->SmoothFrames;
+            yaw = shot->PlaceYaw + angleFromCentre(yaw, shot->PlaceYaw) / Values->SmoothFrames;
         }
         shot->PlaceYaw = yaw;
         rotation.rotate(t3Vector(0.0f, 0.0f, 1.0f), -yaw);
@@ -265,7 +265,7 @@ void cUnknown162448::func_00162448(float a, float b, float c)
 }
 #endif
 
-INCLUDE_ASM("camera/camdata", _GLOBAL_$I$func_00160D98__8tCamDataP8tCamShotP10tCamTargeti);
+INCLUDE_ASM("camera/camdata", _GLOBAL_$I$placeShot__8tCamDataP8tCamShotP10tCamTargeti);
 
 #ifdef SKIP_ASM
 // The unit's small variables.

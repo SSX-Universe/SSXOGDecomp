@@ -29,7 +29,7 @@ extern int gNumNews;
 extern int D_0027BBFC[];
 extern int D_002AF8C0[4]; // what each medal is worth
 extern "C" void func_0015A890(cWorldCircuit* self, int amount);
-extern "C" void func_001599D8(cWorldCircuit* self, int before, int after, int medal);
+extern "C" void recordRaceRewards(cWorldCircuit* self, int before, int after, int medal);
 int getShowoffMedal(int value, int track);
 int getRaceMedal(int value);
 extern "C" void func_0025A770(void* base, int count, int size, int (*compare)(const void*, const void*));
@@ -340,7 +340,7 @@ void cWorldCircuit::endRace()
         now = 0;
         place = 3;
     }
-    func_001599D8(this, old, now, place);
+    recordRaceRewards(this, old, now, place);
     if (gNumNews) {
         ASSERT(gNumNews < 0x33);
         D_0027BBFC[0] = 1;
@@ -371,13 +371,13 @@ int cWorldCircuit::nextRace()
 }
 #endif
 
-INCLUDE_ASM("main/raceprogress", func_001599D8);
+INCLUDE_ASM("main/raceprogress", recordRaceRewards);
 #ifdef SKIP_ASM
 // 75.01%: checked against the assembly; the behaviour is the same; registers, the news entries' addressing and the
 // venue's outfit byte
 // Records what the race or heat just won: news entries for the trick goals, the next venue, the outfits, boards and
 // levels that the money reaches, and the mode's unlocks.
-extern "C" void func_001599D8(cWorldCircuit* self, int before, int after, int medal)
+extern "C" void recordRaceRewards(cWorldCircuit* self, int before, int after, int medal)
 {
     ASSERT(after >= before);
     if (medal != 3) {
@@ -385,7 +385,7 @@ extern "C" void func_001599D8(cWorldCircuit* self, int before, int after, int me
     }
     int player;
     for (player = 0; player < 4; player++) {
-        if (gGameData.func_00152EE8(player)) {
+        if (gGameData.hasCareer(player)) {
             tRiderCareer* career = gGameData.getProgress(player);
             tRiderDoneSet* done = reinterpret_cast<tRiderDoneSet*>(&career->Unknown18);
             int count = 0;
@@ -414,7 +414,7 @@ extern "C" void func_001599D8(cWorldCircuit* self, int before, int after, int me
         }
     }
     for (player = 0; player < 4; player++) {
-        if (gGameData.func_00152EE8(player)) {
+        if (gGameData.hasCareer(player)) {
             tRiderCareer* career = gGameData.getProgress(player);
             tRiderDoneSet* done = reinterpret_cast<tRiderDoneSet*>(&career->Unknown18);
             int count = 0;
@@ -561,11 +561,11 @@ int setupEntry(cWorldCircuit* self, int player, int rider)
     if (rider < 0) {
         tRiderSlot* slot = self->Slot;
         slot->Unknown04 = self->Options->Unknown740[slot->Index];
-        reinterpret_cast<cGameData*>(self)->func_00158808(slot, &self->Race->Players[player]);
+        reinterpret_cast<cGameData*>(self)->setupRacePlayer(slot, &self->Race->Players[player]);
         self->Race->Players[player].Unknown5C = self->Unknown18;
         return 1;
     }
-    reinterpret_cast<cGameData*>(self)->func_00158C78(
+    reinterpret_cast<cGameData*>(self)->setupRacePlayer(
         &gRiderRecords[rider], reinterpret_cast<const char*>(&self->Slot->Career->Unknown64[rider]),
         &self->Race->Players[player]);
     return 0;
@@ -582,7 +582,7 @@ void setupShowoff(cWorldCircuit* self)
     tRacePlayer* player = self->Race->Players;
     self->Race->NumPlayers = 1;
     slot->Unknown04 = self->Options->Unknown740[slot->Index];
-    reinterpret_cast<cGameData*>(self)->func_00158808(slot, player);
+    reinterpret_cast<cGameData*>(self)->setupRacePlayer(slot, player);
 }
 #endif
 

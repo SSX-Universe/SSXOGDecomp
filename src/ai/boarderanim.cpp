@@ -47,7 +47,7 @@ struct tUnknownRiderFloats {
     /* 0x1C8 */ float Unknown1C8;
     static tUnknownRiderFloats* get(cUnknown149138* state)
     {
-        return reinterpret_cast<tUnknownRiderFloats*>(state->Unknown220);
+        return reinterpret_cast<tUnknownRiderFloats*>(state->Rider);
     }
 };
 
@@ -92,56 +92,56 @@ struct tUnknownPointers {
 // A state a rider's animation is in: the clip it plays is found by its id in the list at 0x20.
 class cUnknown151980 {
 public:
-    int func_00151980();
-    int func_001519B8();
-    int func_001519F0();
-    int func_00151A28();
-    int func_00151A60();
-    int func_00151A98();
-    int func_00151AD0();
-    int func_00151B08();
-    int func_00151B40();
-    int func_00151B78();
-    int func_00151BB0();
-    int func_00151BE8();
-    int func_00151C20();
-    int func_00151C58();
-    int func_00151C90();
-    int func_00151CC8();
-    int func_00151D00();
-    int func_00151D38();
-    int func_00151D70();
-    int func_00151DA8();
-    int func_00151DE0();
-    int func_00151E18();
-    int func_00151E50();
-    int func_00151E88();
-    int func_00151EC0();
-    int func_00151EF8();
-    int func_00151F30();
-    int func_00151F68();
-    int func_00151FA0();
-    int func_00151FD8();
-    bool func_00152010();
-    bool func_00152038();
-    bool func_00152060();
-    bool func_00152088();
-    bool func_001520B0();
-    bool func_001520D8();
-    bool func_00152100();
-    bool func_00152128();
-    bool func_00152150();
-    bool func_00152178();
-    bool func_001521A0();
-    bool func_001521C8();
-    bool func_001521F0();
-    bool func_00152218();
-    bool func_00152240();
-    bool func_00152268();
-    bool func_00152290();
-    bool func_001522B8();
-    bool func_001522E0();
-    bool func_00152308();
+    int isCurrentAnimEvent14JustSet();
+    int isCurrentAnimEvent14Set();
+    int isCurrentAnimEvent13JustSet();
+    int isCurrentAnimEvent13Set();
+    int isCurrentAnimEvent12JustSet();
+    int isCurrentAnimEvent12Set();
+    int isCurrentAnimEvent11JustSet();
+    int isCurrentAnimEvent11Set();
+    int isCurrentAnimEvent10JustSet();
+    int isCurrentAnimEvent10Set();
+    int isCurrentAnimEvent9JustSet();
+    int isCurrentAnimEvent9Set();
+    int isCurrentAnimEvent8JustSet();
+    int isCurrentAnimEvent8Set();
+    int isCurrentAnimEvent7JustSet();
+    int isCurrentAnimEvent7Set();
+    int isCurrentAnimEvent6JustSet();
+    int isCurrentAnimEvent6Set();
+    int isCurrentAnimEvent5JustSet();
+    int isCurrentAnimEvent5Set();
+    int isCurrentAnimEvent4JustSet();
+    int isCurrentAnimEvent4Set();
+    int isCurrentAnimEvent3JustSet();
+    int isCurrentAnimEvent3Set();
+    int isCurrentAnimEvent2JustSet();
+    int isCurrentAnimEvent2Set();
+    int isCurrentAnimEvent1JustSet();
+    int isCurrentAnimEvent1Set();
+    int isCurrentAnimEvent0JustSet();
+    int isCurrentAnimEvent0Set();
+    bool isCurrentAnimCategory19();
+    bool isCurrentAnimCategory18();
+    bool isCurrentAnimCategory17();
+    bool isCurrentAnimCategory16();
+    bool isCurrentAnimCategory15();
+    bool isCurrentAnimCategory14();
+    bool isCurrentAnimCategory13();
+    bool isCurrentAnimCategory12();
+    bool isCurrentAnimCategory11();
+    bool isCurrentAnimCategory10();
+    bool isCurrentAnimCategory9();
+    bool isCurrentAnimCategory8();
+    bool isCurrentAnimCategory7();
+    bool isCurrentAnimCategory6();
+    bool isCurrentAnimCategory5();
+    bool isCurrentAnimCategory4();
+    bool isCurrentAnimCategory3();
+    bool isCurrentAnimCategory2();
+    bool isCurrentAnimCategory1();
+    bool isCurrentAnimCategory0();
     float getClipProgress();
     void reset();
     void func_00152330();
@@ -221,7 +221,7 @@ extern int D_002AD700[];
 // The animation player of the clip's rider.
 static inline cUnknown151980* riderPlayer(cUnknown149138* state)
 {
-    return *reinterpret_cast<cUnknown151980**>(reinterpret_cast<char*>(state->Unknown220) + 0x6CF4);
+    return *reinterpret_cast<cUnknown151980**>(reinterpret_cast<char*>(state->Rider) + 0x6CF4);
 }
 extern int D_002AD718[][4];
 extern const int D_002AD748[][6];
@@ -232,11 +232,11 @@ float fCos(float angle); // the cosine
 // Puts a layer's clip the given part of the way through.
 static inline void setClipPosition(cUnknown149138* state, int layer, float part)
 {
-    float frame = part * static_cast<float>(static_cast<int>(state->Unknown224[layer]->Unknown08->Count) - 1);
+    float frame = part * static_cast<float>(static_cast<int>(state->Anims[layer]->Unknown08->Count) - 1);
     if (frame < 0.0f) {
-        state->Unknown1E8[layer] = 0.0f;
+        state->Frames[layer] = 0.0f;
     } else {
-        state->Unknown1E8[layer] = frame;
+        state->Frames[layer] = frame;
     }
 }
 
@@ -325,12 +325,12 @@ int initClipState(int a, int b, int c, int d, int e, int f, int g)
 {
     cUnknown149138* state = reinterpret_cast<cUnknown149138*>(b);
     const tUnknownClipDesc* desc = reinterpret_cast<const tUnknownClipDesc*>(g);
-    state->Unknown210 = 1;
-    state->Unknown1DC = d;
+    state->Expired = 1;
+    state->Id = d;
     state->Unknown28 = 1;
     state->Unknown1E0 = desc->Kind;
     setStateClip(state, 0, desc->Clip);
-    state->Unknown1E4 = 1;
+    state->Count = 1;
     state->Unknown21C = 0;
     if (desc->Flags & 1) {
         state->Unknown200 = 1;
@@ -339,61 +339,61 @@ int initClipState(int a, int b, int c, int d, int e, int f, int g)
         state->Unknown20 = 1;
     }
     cUnknown151980* player = *reinterpret_cast<cUnknown151980**>(
-        reinterpret_cast<char*>(state->Unknown220) + 0x6CF4);
+        reinterpret_cast<char*>(state->Rider) + 0x6CF4);
     state->Unknown20C = player->Unknown0C;
     state->Unknown14 = *reinterpret_cast<float*>(&player->Unknown18);
     state->Unknown18 = player->Unknown14;
     int frame = 0;
     switch (f) {
     case 1:
-        frame = state->Unknown224[0]->Unknown08->Unknown10[3];
+        frame = state->Anims[0]->Unknown08->Unknown10[3];
         break;
     case 2:
-        frame = state->Unknown224[0]->Unknown08->Unknown10[4];
+        frame = state->Anims[0]->Unknown08->Unknown10[4];
         break;
     case 3:
-        frame = state->Unknown224[0]->Unknown08->Unknown10[5];
+        frame = state->Anims[0]->Unknown08->Unknown10[5];
         break;
     case 4:
-        frame = state->Unknown224[0]->Unknown08->Unknown10[6];
+        frame = state->Anims[0]->Unknown08->Unknown10[6];
         break;
     case 5:
         break;
     case 6:
-        frame = static_cast<int>(state->Unknown224[0]->Unknown08->Count) - 1;
+        frame = static_cast<int>(state->Anims[0]->Unknown08->Count) - 1;
         break;
     case 7:
-        frame = state->Unknown224[0]->Unknown08->Unknown10[1];
+        frame = state->Anims[0]->Unknown08->Unknown10[1];
         break;
     }
     float start = static_cast<float>(frame + e);
     if (start < 0.0f) {
-        state->Unknown1E8[0] = 0.0f;
+        state->Frames[0] = 0.0f;
     } else {
-        state->Unknown1E8[0] = start;
+        state->Frames[0] = start;
     }
     state->Unknown10 = player->Unknown10;
     switch (desc->Flags >> 4 & 7) {
     case 1:
-        state->Unknown208 = state->Unknown224[0]->Unknown08->Unknown10[3];
+        state->HoldFrame = state->Anims[0]->Unknown08->Unknown10[3];
         break;
     case 2:
-        state->Unknown208 = state->Unknown224[0]->Unknown08->Unknown10[4];
+        state->HoldFrame = state->Anims[0]->Unknown08->Unknown10[4];
         break;
     case 3:
-        state->Unknown208 = state->Unknown224[0]->Unknown08->Unknown10[5];
+        state->HoldFrame = state->Anims[0]->Unknown08->Unknown10[5];
         break;
     case 4:
-        state->Unknown208 = state->Unknown224[0]->Unknown08->Unknown10[6];
+        state->HoldFrame = state->Anims[0]->Unknown08->Unknown10[6];
         break;
     case 5:
-        state->Unknown208 = 0;
+        state->HoldFrame = 0;
         break;
     case 6:
-        state->Unknown208 = static_cast<int>(state->Unknown224[0]->Unknown08->Count) - 1;
+        state->HoldFrame = static_cast<int>(state->Anims[0]->Unknown08->Count) - 1;
         break;
     case 7:
-        state->Unknown208 = state->Unknown224[0]->Unknown08->Unknown10[1];
+        state->HoldFrame = state->Anims[0]->Unknown08->Unknown10[1];
         break;
     }
     return d;
@@ -422,7 +422,7 @@ int startClipState(int a, int b, int c, int d, int g, int one)
         reinterpret_cast<tUnknown1EAC20*>(list)->removeAll();
         break;
     case 2:
-        list->func_00148AA8();
+        list->clearAllExpired();
         frames = getClipStateFramesLeft(state);
         state->Unknown08 = 0.0f;
         break;
@@ -431,7 +431,7 @@ int startClipState(int a, int b, int c, int d, int g, int one)
             reinterpret_cast<cUnknownStateNode*>(state)->unknownSlot1();
             return 0x1A6;
         }
-        list->func_00148AA8();
+        list->clearAllExpired();
         frames = getClipStateFramesLeft(state);
         if (frames < 0) {
             reinterpret_cast<tUnknown1EAC20*>(list)->removeAll();
@@ -442,7 +442,7 @@ int startClipState(int a, int b, int c, int d, int g, int one)
         break;
     }
     if (one) {
-        cUnknown149138* previous = list->findState(state->Unknown1DC);
+        cUnknown149138* previous = list->findState(state->Id);
         if (previous && desc->Kind != 0xF) {
             list->fadeOutAll(3);
             fadeInClipState(previous, 3);
@@ -480,16 +480,16 @@ extern "C" int func_001498D8(int a, cUnknown149138* state, cUnknown148998* list,
     float frame = 0.0f;
     cUnknown149138* current = list->findState(0);
     if (current) {
-        frame = current->Unknown1E8[0];
+        frame = current->Frames[0];
         reinterpret_cast<tUnknown1EAC20*>(list)->func_001EACB0(reinterpret_cast<tUnknown1EAC20*>(current));
     }
     initClipState(a, reinterpret_cast<int>(state), reinterpret_cast<int>(list), d, e, f, g);
     setStateClip(state, 0, 0x3A);
-    state->Unknown1E4 = 1;
+    state->Count = 1;
     if (frame < 0.0f) {
-        state->Unknown1E8[0] = 0.0f;
+        state->Frames[0] = 0.0f;
     } else {
-        state->Unknown1E8[0] = frame;
+        state->Frames[0] = frame;
     }
     return startClipState(a, reinterpret_cast<int>(state), reinterpret_cast<int>(list), d, g, 1);
 }
@@ -561,7 +561,7 @@ INCLUDE_ASM("ai/boarderanim", func_00149D28);
 extern "C" int func_00149D28(int a, cUnknown149138* state, int c, int d, int e, int f, int g)
 {
     initClipState(a, reinterpret_cast<int>(state), c, d, e, f, g);
-    if (*reinterpret_cast<int*>(reinterpret_cast<char*>(state->Unknown220) + 0x344) == 2) {
+    if (*reinterpret_cast<int*>(reinterpret_cast<char*>(state->Rider) + 0x344) == 2) {
         setStateClip(state, 0, 0x95);
     } else {
         setStateClip(state, 0, 0x92);
@@ -592,16 +592,16 @@ INCLUDE_ASM("ai/boarderanim", func_00149EB0);
 #ifdef SKIP_ASM
 extern "C" void func_00149EB0(void* self, cUnknown149138* state)
 {
-    float amount = *reinterpret_cast<float*>(reinterpret_cast<char*>(state->Unknown220) + 0x180);
+    float amount = *reinterpret_cast<float*>(reinterpret_cast<char*>(state->Rider) + 0x180);
     setStateClip(state, 0, 0x42);
-    float frame = static_cast<float>(static_cast<int>(state->Unknown224[0]->Unknown08->Count) - 1) * amount;
+    float frame = static_cast<float>(static_cast<int>(state->Anims[0]->Unknown08->Count) - 1) * amount;
     if (frame < 0.0f) {
-        state->Unknown1E8[0] = 0.0f;
+        state->Frames[0] = 0.0f;
     } else {
-        state->Unknown1E8[0] = frame;
+        state->Frames[0] = frame;
     }
-    state->Unknown1E4 = 1;
-    state->Unknown1F4[0] = 1.0f;
+    state->Count = 1;
+    state->Weights[0] = 1.0f;
 }
 #endif
 
@@ -610,7 +610,7 @@ INCLUDE_ASM("ai/boarderanim", func_00149F48);
 // 94.5%: differing rows checked against the assembly; the two absolute values are worked out in another order.
 extern "C" void func_00149F48(void* self, cUnknown149138* state)
 {
-    char* rider = reinterpret_cast<char*>(state->Unknown220);
+    char* rider = reinterpret_cast<char*>(state->Rider);
     float x = *reinterpret_cast<float*>(rider + 0x1E0);
     float y = *reinterpret_cast<float*>(rider + 0x1EC);
     float weight;
@@ -635,21 +635,21 @@ extern "C" void func_00149F48(void* self, cUnknown149138* state)
     } else {
         setStateClip(state, 1, 0x1C);
     }
-    float frame = __builtin_fabsf(x) * static_cast<float>(static_cast<int>(state->Unknown224[0]->Unknown08->Count) - 1);
+    float frame = __builtin_fabsf(x) * static_cast<float>(static_cast<int>(state->Anims[0]->Unknown08->Count) - 1);
     if (frame < 0.0f) {
-        state->Unknown1E8[0] = 0.0f;
+        state->Frames[0] = 0.0f;
     } else {
-        state->Unknown1E8[0] = frame;
+        state->Frames[0] = frame;
     }
-    frame = across * static_cast<float>(static_cast<int>(state->Unknown224[1]->Unknown08->Count) - 1);
+    frame = across * static_cast<float>(static_cast<int>(state->Anims[1]->Unknown08->Count) - 1);
     if (frame < 0.0f) {
-        state->Unknown1E8[1] = 0.0f;
+        state->Frames[1] = 0.0f;
     } else {
-        state->Unknown1E8[1] = frame;
+        state->Frames[1] = frame;
     }
-    state->Unknown1F4[0] = weight;
-    state->Unknown1F4[1] = 1.0f - weight;
-    state->Unknown1E4 = 2;
+    state->Weights[0] = weight;
+    state->Weights[1] = 1.0f - weight;
+    state->Count = 2;
 }
 #endif
 
@@ -661,19 +661,19 @@ extern "C" void func_0014A0F8(void* self, cUnknown149138* state)
 {
     float amount = tUnknownRiderFloats::get(state)->Unknown198;
     setStateClip(state, 0, 0x65);
-    state->Unknown1E4 = 1;
-    state->Unknown1F4[0] = 1.0f - amount;
+    state->Count = 1;
+    state->Weights[0] = 1.0f - amount;
     advanceClipState(state, 1.0f);
     setStateClip(state, 1, 0x8B);
-    state->Unknown1F4[1] = amount;
-    int count = static_cast<int>(state->Unknown224[1]->Unknown08->Count) - 1;
+    state->Weights[1] = amount;
+    int count = static_cast<int>(state->Anims[1]->Unknown08->Count) - 1;
     float frame = static_cast<float>(count) * getClipStateProgress(state);
     if (frame < 0.0f) {
-        state->Unknown1E8[1] = 0.0f;
+        state->Frames[1] = 0.0f;
     } else {
-        state->Unknown1E8[1] = frame;
+        state->Frames[1] = frame;
     }
-    state->Unknown1E4 = 2;
+    state->Count = 2;
 }
 #endif
 
@@ -683,7 +683,7 @@ INCLUDE_ASM("ai/boarderanim", func_0014A1C8);
 // order.
 extern "C" void func_0014A1C8(void* self, cUnknown149138* state)
 {
-    char* rider = reinterpret_cast<char*>(state->Unknown220);
+    char* rider = reinterpret_cast<char*>(state->Rider);
     float x = *reinterpret_cast<float*>(rider + 0x1A4);
     float y = *reinterpret_cast<float*>(rider + 0x18C);
     float across = __builtin_fabsf(x);
@@ -708,9 +708,9 @@ extern "C" void func_0014A1C8(void* self, cUnknown149138* state)
     }
     int choice = state->Unknown21C;
     if (x == 0.0f && along == 0.0f) {
-        state->Unknown1F4[0] = 1.0f - blend;
-        state->Unknown1F4[1] = blend;
-        state->Unknown1E4 = 2;
+        state->Weights[0] = 1.0f - blend;
+        state->Weights[1] = blend;
+        state->Count = 2;
         setStateClip(state, 0, 0x6A);
         setStateClip(state, 1, 0x6B);
         state->Unknown20 = 1;
@@ -718,9 +718,9 @@ extern "C" void func_0014A1C8(void* self, cUnknown149138* state)
         return;
     }
     if (along == 0.0f) {
-        state->Unknown1F4[0] = 1.0f - blend;
-        state->Unknown1F4[1] = blend;
-        state->Unknown1E4 = 2;
+        state->Weights[0] = 1.0f - blend;
+        state->Weights[1] = blend;
+        state->Count = 2;
         if (0.0f < x) {
             setStateClip(state, 0, D_002AD718[choice][1]);
             setStateClip(state, 1, D_002AD718[choice][3]);
@@ -732,9 +732,9 @@ extern "C" void func_0014A1C8(void* self, cUnknown149138* state)
         setClipPosition(state, 1, across);
     } else {
         ASSERT(blend == 0.0f);
-        state->Unknown1F4[0] = 1.0f - along;
-        state->Unknown1F4[1] = along;
-        state->Unknown1E4 = 2;
+        state->Weights[0] = 1.0f - along;
+        state->Weights[1] = along;
+        state->Count = 2;
         if (0.0f < x) {
             setStateClip(state, 0, D_002AD718[choice][1]);
         } else {
@@ -756,7 +756,7 @@ INCLUDE_ASM("ai/boarderanim", func_0014A5C0);
 // 97.3%: differing rows checked against the assembly; load and store order differ.
 extern "C" void func_0014A5C0(void* self, cUnknown149138* state)
 {
-    char* rider = reinterpret_cast<char*>(state->Unknown220);
+    char* rider = reinterpret_cast<char*>(state->Rider);
     float x = *reinterpret_cast<float*>(rider + 0x1A4);
     float y = *reinterpret_cast<float*>(rider + 0x18C);
     float across = __builtin_fabsf(x);
@@ -781,22 +781,22 @@ extern "C" void func_0014A5C0(void* self, cUnknown149138* state)
     }
     int choice = state->Unknown21C;
     if (x == 0.0f && along == 0.0f && (blend == 1.0f || blend == 0.0f)) {
-        state->Unknown1F4[0] = 1.0f;
+        state->Weights[0] = 1.0f;
         if (blend == 0.0f) {
             setStateClip(state, 0, 0x6A);
         } else {
             setStateClip(state, 0, 0x6B);
         }
         state->Unknown20 = 1;
-        state->Unknown1E4 = 1;
+        state->Count = 1;
         advanceClipState(state, 1.0f);
         return;
     }
     if (along == 0.0f) {
         if (blend < 0.5f) {
             float amount = blend + blend;
-            state->Unknown1F4[0] = 1.0f - amount;
-            state->Unknown1F4[1] = amount;
+            state->Weights[0] = 1.0f - amount;
+            state->Weights[1] = amount;
             if (0.0f < x) {
                 setStateClip(state, 0, D_002AD748[choice][1]);
                 setStateClip(state, 1, D_002AD748[choice][5]);
@@ -806,8 +806,8 @@ extern "C" void func_0014A5C0(void* self, cUnknown149138* state)
             }
         } else {
             float amount = blend + blend;
-            state->Unknown1F4[0] = 2.0f - amount;
-            state->Unknown1F4[1] = amount - 1.0f;
+            state->Weights[0] = 2.0f - amount;
+            state->Weights[1] = amount - 1.0f;
             if (0.0f < x) {
                 setStateClip(state, 0, D_002AD748[choice][5]);
                 setStateClip(state, 1, D_002AD748[choice][3]);
@@ -816,14 +816,14 @@ extern "C" void func_0014A5C0(void* self, cUnknown149138* state)
                 setStateClip(state, 1, D_002AD748[choice][2]);
             }
         }
-        state->Unknown1E4 = 2;
+        state->Count = 2;
         setClipPosition(state, 0, across);
         setClipPosition(state, 1, across);
     } else {
         ASSERT(blend == 0.0f);
-        state->Unknown1F4[0] = 1.0f - along;
-        state->Unknown1F4[1] = along;
-        state->Unknown1E4 = 2;
+        state->Weights[0] = 1.0f - along;
+        state->Weights[1] = along;
+        state->Count = 2;
         if (0.0f < x) {
             setStateClip(state, 0, D_002AD748[choice][1]);
         } else {
@@ -852,7 +852,7 @@ INCLUDE_ASM("ai/boarderanim", func_0014AAB0);
 extern "C" void func_0014AAB0(void* self, cUnknown149138* state)
 {
     advanceClipState(state, 1.0f);
-    if (state->Unknown224[0]->Unknown08->Unknown10[1] < state->Unknown1E8[0]) {
+    if (state->Anims[0]->Unknown08->Unknown10[1] < state->Frames[0]) {
         state->Unknown10 = 1.0f;
     }
 }
@@ -863,11 +863,11 @@ INCLUDE_ASM("ai/boarderanim", func_0014AB18__FPvP14cUnknown149138);
 void func_0014AB18(void* self, cUnknown149138* state)
 {
     float frame = (1.0f - tUnknownRiderFloats::get(state)->Unknown1C8) *
-                  static_cast<float>(state->Unknown224[0]->Unknown08->Unknown10[1] - 1);
+                  static_cast<float>(state->Anims[0]->Unknown08->Unknown10[1] - 1);
     if (frame < 0.0f) {
-        state->Unknown1E8[0] = 0.0f;
+        state->Frames[0] = 0.0f;
     } else {
-        state->Unknown1E8[0] = frame;
+        state->Frames[0] = frame;
     }
 }
 #endif
@@ -877,11 +877,11 @@ INCLUDE_ASM("ai/boarderanim", func_0014AB70__FPvP14cUnknown149138);
 void func_0014AB70(void* self, cUnknown149138* state)
 {
     float frame = tUnknownRiderFloats::get(state)->Unknown198 *
-                  static_cast<float>(static_cast<int>(state->Unknown224[0]->Unknown08->Count) - 1);
+                  static_cast<float>(static_cast<int>(state->Anims[0]->Unknown08->Count) - 1);
     if (frame < 0.0f) {
-        state->Unknown1E8[0] = 0.0f;
+        state->Frames[0] = 0.0f;
     } else {
-        state->Unknown1E8[0] = frame;
+        state->Frames[0] = frame;
     }
 }
 #endif
@@ -891,7 +891,7 @@ void func_0014AB70(void* self, cUnknown149138* state)
 #define ADD_BLEND_LAYER(clip, offset)                                                                              \
     setStateClip(state, layer, clip);                                                                             \
     setClipPosition(state, layer, weight);                                                                         \
-    state->Unknown1F4[layer++] = (0.785398185f - __builtin_fabsf(offset)) / 0.785398185f;
+    state->Weights[layer++] = (0.785398185f - __builtin_fabsf(offset)) / 0.785398185f;
 #endif
 
 INCLUDE_ASM("ai/boarderanim", func_0014ABC8);
@@ -901,18 +901,18 @@ INCLUDE_ASM("ai/boarderanim", func_0014ABC8);
 // Blends up to three of the clips for eight directions by the rider's stick.
 extern "C" void func_0014ABC8(void* self, cUnknown149138* state)
 {
-    char* rider = reinterpret_cast<char*>(state->Unknown220);
+    char* rider = reinterpret_cast<char*>(state->Rider);
     float x = *reinterpret_cast<float*>(rider + 0x1B0);
     int surface = *reinterpret_cast<int*>(rider + 0x16C);
     float blend = *reinterpret_cast<float*>(rider + 0x198);
     float y = *reinterpret_cast<float*>(rider + 0x1BC);
     if (x == 0.0f && y == 0.0f) {
         setStateClip(state, 0, D_002AD790[0][surface]);
-        state->Unknown1F4[0] = 1.0f - blend;
+        state->Weights[0] = 1.0f - blend;
         setStateClip(state, 1, D_002AD790[1][surface]);
-        state->Unknown1F4[1] = blend;
+        state->Weights[1] = blend;
         setClipPosition(state, 1, blend);
-        state->Unknown1E4 = 2;
+        state->Count = 2;
         return;
     }
     float angle;
@@ -961,7 +961,7 @@ extern "C" void func_0014ABC8(void* self, cUnknown149138* state)
         ADD_BLEND_LAYER(D_002AD790[9][surface], angle + 2.35619450f)
     }
     ASSERT(layer < 4);
-    state->Unknown1E4 = layer;
+    state->Count = layer;
 }
 #endif
 
@@ -970,23 +970,23 @@ INCLUDE_ASM("ai/boarderanim", func_0014B550);
 // 94.9%: differing rows checked against the assembly; load and store order differ.
 extern "C" void func_0014B550(void* self, cUnknown149138* state)
 {
-    char* rider = reinterpret_cast<char*>(state->Unknown220);
+    char* rider = reinterpret_cast<char*>(state->Rider);
     int stance = *reinterpret_cast<int*>(rider + 0x344);
     int surface = *reinterpret_cast<int*>(rider + 0x16C);
     if (stance == 2 && surface == stance) {
-        state->Unknown1F4[0] = 1.0f;
+        state->Weights[0] = 1.0f;
         setStateClip(state, 0, 0x95);
         state->Unknown20 = 1;
-        state->Unknown1E4 = 1;
+        state->Count = 1;
         advanceClipState(state, 1.0f);
         return;
     }
     float blend = *reinterpret_cast<float*>(rider + 0x198);
     float x = *reinterpret_cast<float*>(rider + 0x1A4);
     float across = __builtin_fabsf(x);
-    state->Unknown1F4[0] = 1.0f - blend;
-    state->Unknown1F4[1] = blend;
-    state->Unknown1E4 = 2;
+    state->Weights[0] = 1.0f - blend;
+    state->Weights[1] = blend;
+    state->Count = 2;
     if (across == 0.0f || surface == 1 || surface == 2) {
         setStateClip(state, 0, D_002AD858[4][surface]);
         setStateClip(state, 1, D_002AD858[5][surface]);
@@ -1018,11 +1018,11 @@ INCLUDE_ASM("ai/boarderanim", func_0014B790__FPvP14cUnknown149138);
 void func_0014B790(void* self, cUnknown149138* state)
 {
     float frame = (1.0f - tUnknownRiderFloats::get(state)->Unknown198) *
-                  static_cast<float>(static_cast<int>(state->Unknown224[0]->Unknown08->Count) - 1);
+                  static_cast<float>(static_cast<int>(state->Anims[0]->Unknown08->Count) - 1);
     if (frame < 0.0f) {
-        state->Unknown1E8[0] = 0.0f;
+        state->Frames[0] = 0.0f;
     } else {
-        state->Unknown1E8[0] = frame;
+        state->Frames[0] = frame;
     }
 }
 #endif
@@ -1032,7 +1032,7 @@ INCLUDE_ASM("ai/boarderanim", func_0014B7F0__FPvP14cUnknown149138P14tUnknown1EAC
 int func_0014B7F0(void* self, cUnknown149138* state, tUnknown1EAC20* from)
 {
     from->func_001EACB0(reinterpret_cast<tUnknown1EAC20*>(state));
-    return playBoarderClip(reinterpret_cast<tUnknownRiderView*>(state->Unknown220)->Voice, 0x37, 0, 5);
+    return playBoarderClip(reinterpret_cast<tUnknownRiderView*>(state->Rider)->Voice, 0x37, 0, 5);
 }
 #endif
 
@@ -1041,7 +1041,7 @@ INCLUDE_ASM("ai/boarderanim", func_0014B830__FPvP14cUnknown149138P14tUnknown1EAC
 int func_0014B830(void* self, cUnknown149138* state, tUnknown1EAC20* from)
 {
     from->func_001EACB0(reinterpret_cast<tUnknown1EAC20*>(state));
-    return playBoarderClip(reinterpret_cast<tUnknownRiderView*>(state->Unknown220)->Voice, 0x10, 0, 5);
+    return playBoarderClip(reinterpret_cast<tUnknownRiderView*>(state->Rider)->Voice, 0x10, 0, 5);
 }
 #endif
 
@@ -1050,7 +1050,7 @@ INCLUDE_ASM("ai/boarderanim", func_0014B870__FPvP14cUnknown149138P14tUnknown1EAC
 int func_0014B870(void* self, cUnknown149138* state, tUnknown1EAC20* from)
 {
     from->func_001EACB0(reinterpret_cast<tUnknown1EAC20*>(state));
-    return playBoarderClip(reinterpret_cast<tUnknownRiderView*>(state->Unknown220)->Voice, 0x5, 0, 5);
+    return playBoarderClip(reinterpret_cast<tUnknownRiderView*>(state->Rider)->Voice, 0x5, 0, 5);
 }
 #endif
 
@@ -1059,7 +1059,7 @@ INCLUDE_ASM("ai/boarderanim", func_0014B8B0__FPvP14cUnknown149138P14tUnknown1EAC
 int func_0014B8B0(void* self, cUnknown149138* state, tUnknown1EAC20* from)
 {
     from->func_001EACB0(reinterpret_cast<tUnknown1EAC20*>(state));
-    return playBoarderClip(reinterpret_cast<tUnknownRiderView*>(state->Unknown220)->Voice, 0x2, 0, 5);
+    return playBoarderClip(reinterpret_cast<tUnknownRiderView*>(state->Rider)->Voice, 0x2, 0, 5);
 }
 #endif
 
@@ -1068,7 +1068,7 @@ INCLUDE_ASM("ai/boarderanim", func_0014B8F0);
 extern "C" int func_0014B8F0(void* self, cUnknown149138* state, tUnknown1EAC20* states)
 {
     states->func_001EACB0(reinterpret_cast<tUnknown1EAC20*>(state));
-    char* rider = reinterpret_cast<char*>(state->Unknown220);
+    char* rider = reinterpret_cast<char*>(state->Rider);
     float* first = reinterpret_cast<float*>(rider + 0x1A4);
     float* second = reinterpret_cast<float*>(rider + 0x18C);
     float* third = reinterpret_cast<float*>(rider + 0x198);
@@ -1090,7 +1090,7 @@ INCLUDE_ASM("ai/boarderanim", func_0014B960__FPvP14cUnknown149138P14tUnknown1EAC
 int func_0014B960(void* self, cUnknown149138* state, tUnknown1EAC20* from)
 {
     from->func_001EACB0(reinterpret_cast<tUnknown1EAC20*>(state));
-    return playBoarderClip(reinterpret_cast<tUnknownRiderView*>(state->Unknown220)->Voice, 0x50, 0, 5);
+    return playBoarderClip(reinterpret_cast<tUnknownRiderView*>(state->Rider)->Voice, 0x50, 0, 5);
 }
 #endif
 
@@ -1103,7 +1103,7 @@ static inline bool isState0xAF(int id) { return id == 0xAF; }
 
 extern "C" int func_0014B9A0(void* self, cUnknown149138* state, tUnknown1EAC20* list)
 {
-    int id = state->Unknown1DC;
+    int id = state->Id;
     list->func_001EACB0(reinterpret_cast<tUnknown1EAC20*>(state));
     if (id == 0x55) {
         return playBoarderClip(reinterpret_cast<int>(riderPlayer(state)), 0x5D, 0, 5);
@@ -1149,7 +1149,7 @@ INCLUDE_ASM("ai/boarderanim", func_0014BB48__FPvP14cUnknown149138P14tUnknown1EAC
 int func_0014BB48(void* self, cUnknown149138* state, tUnknown1EAC20* from)
 {
     from->func_001EACB0(reinterpret_cast<tUnknown1EAC20*>(state));
-    int result = playBoarderClip(reinterpret_cast<tUnknownRiderView*>(state->Unknown220)->Voice, 0x52, 0, 5);
+    int result = playBoarderClip(reinterpret_cast<tUnknownRiderView*>(state->Rider)->Voice, 0x52, 0, 5);
     ASSERT(result != 0x1A6);
     return result;
 }
@@ -1164,7 +1164,7 @@ static inline cUnknown151980* playerOf(char* rider) // descriptive name
 
 extern "C" int func_0014BB98(void* self, cUnknown149138* state, tUnknown1EAC20* list, int kind)
 {
-    char* rider = reinterpret_cast<char*>(state->Unknown220);
+    char* rider = reinterpret_cast<char*>(state->Rider);
     list->func_001EACB0(reinterpret_cast<tUnknown1EAC20*>(state));
     playerOf(rider)->Unknown10 = state->Unknown10;
     switch (kind) {
@@ -1237,7 +1237,7 @@ extern "C" int func_0014BD68(void* self, cUnknown149138* state, tUnknown1EAC20* 
         for (int i = 0; i < 10; i++) {
             cUnknown149138* other = states->getNode(i);
             if (other) {
-                return other->Unknown1DC;
+                return other->Id;
             }
         }
     }
@@ -1252,7 +1252,7 @@ INCLUDE_ASM("ai/boarderanim", func_0014BE28__FPvP14cUnknown149138P14tUnknown1EAC
 #ifdef SKIP_ASM
 int func_0014BE28(void* self, cUnknown149138* state, tUnknown1EAC20* from)
 {
-    tUnknownRiderView* rider = reinterpret_cast<tUnknownRiderView*>(state->Unknown220);
+    tUnknownRiderView* rider = reinterpret_cast<tUnknownRiderView*>(state->Rider);
     from->func_001EACB0(reinterpret_cast<tUnknown1EAC20*>(state));
     if (*reinterpret_cast<int*>(reinterpret_cast<char*>(rider) + 0x344) == 2) {
         return playBoarderClip(rider->Voice, 0x37, 0, 5);
@@ -1266,7 +1266,7 @@ INCLUDE_ASM("ai/boarderanim", func_0014BE78__FPvP14cUnknown149138P14tUnknown1EAC
 int func_0014BE78(void* self, cUnknown149138* state, tUnknown1EAC20* from)
 {
     from->func_001EACB0(reinterpret_cast<tUnknown1EAC20*>(state));
-    return playBoarderClip(reinterpret_cast<tUnknownRiderView*>(state->Unknown220)->Voice, 0x7C, 0, 5);
+    return playBoarderClip(reinterpret_cast<tUnknownRiderView*>(state->Rider)->Voice, 0x7C, 0, 5);
 }
 #endif
 
@@ -1275,7 +1275,7 @@ INCLUDE_ASM("ai/boarderanim", func_0014BEB8__FPvP14cUnknown149138P14tUnknown1EAC
 int func_0014BEB8(void* self, cUnknown149138* state, tUnknown1EAC20* from)
 {
     from->func_001EACB0(reinterpret_cast<tUnknown1EAC20*>(state));
-    return playBoarderClip(reinterpret_cast<tUnknownRiderView*>(state->Unknown220)->Voice, 0x7B, 0, 5);
+    return playBoarderClip(reinterpret_cast<tUnknownRiderView*>(state->Rider)->Voice, 0x7B, 0, 5);
 }
 #endif
 
@@ -1284,7 +1284,7 @@ INCLUDE_ASM("ai/boarderanim", func_0014BEF8__FPvP14cUnknown149138P14tUnknown1EAC
 int func_0014BEF8(void* self, cUnknown149138* state, tUnknown1EAC20* from, int sound)
 {
     int result = 0x1A6;
-    if (sound != state->Unknown1DC) {
+    if (sound != state->Id) {
         result = sound;
     }
     from->func_001EACB0(reinterpret_cast<tUnknown1EAC20*>(state));
@@ -1328,7 +1328,7 @@ extern "C" cUnknown149138* newBoarderClipState(cUnknown151980* self)
 {
     cUnknown146910* banks = &gAnimBankMan;
     cUnknown149138* state = static_cast<cUnknown149138*>(banks->PoolB.allocStateNode());
-    state->Unknown220 = reinterpret_cast<cUnknownRider*>(self->Unknown1C);
+    state->Rider = reinterpret_cast<cUnknownRider*>(self->Unknown1C);
     return state;
 }
 #endif
@@ -1374,7 +1374,7 @@ extern "C" void func_0014C0F0(cUnknown151980* self)
         }
         for (int i = 0; i < count; i++) {
             cUnknown149138* state = found[i];
-            if (state->Unknown210) {
+            if (state->Expired) {
                 tUnknownStateEnd* handler = reinterpret_cast<tUnknownStateEnd*>(state->Unknown23C);
                 if (handler) {
                     self->Unknown08 = handler->next(state, &self->Unknown20, self->Unknown08);
@@ -1587,10 +1587,10 @@ extern "C" void updateBoarderPose(cUnknown151980* self)
     cUnknown149138* state;
     cUnknown149138* next;
     for (state = self->Unknown20.Head; state != self->Unknown20.end(); state = next) {
-        const tUnknownClipHeader* header = state->Unknown224[0]->Unknown08;
+        const tUnknownClipHeader* header = state->Anims[0]->Unknown08;
         next = state->Next;
         int layers = reinterpret_cast<const unsigned int*>(header)[3] >> 15 & 0xF;
-        int clips = state->Unknown1E4;
+        int clips = state->Count;
         if (0.0f < *reinterpret_cast<const float*>(reinterpret_cast<const char*>(state) + 8) && layers != 0) {
             for (int layer = 0; layer < layers; layer++) {
                 ASSERT(layer < 8);
@@ -1600,7 +1600,7 @@ extern "C" void updateBoarderPose(cUnknown151980* self)
                 blend.Unknown04 = state->Unknown30;
                 blend.Unknown08 = state->Next;
                 blend.Count = 0;
-                unsigned int part = static_cast<tUnknownClipEntries*>(state->Unknown224[0])
+                unsigned int part = static_cast<tUnknownClipEntries*>(state->Anims[0])
                                         ->Entries[layer]->Unknown08->Unknown0C >> 24 & 0x1F;
                 ASSERT(part < 0x11);
                 ASSERT(static_cast<int>(part) < 0x11);
@@ -1611,7 +1611,7 @@ extern "C" void updateBoarderPose(cUnknown151980* self)
                     for (int i = 0; i < clips; i++) {
                         ASSERT(i < 3);
                         blend.Entries[i] =
-                            static_cast<tUnknownClipEntries*>(state->Unknown224[i])->Entries[layer];
+                            static_cast<tUnknownClipEntries*>(state->Anims[i])->Entries[layer];
                         blend.Count = i + 1;
                     }
                     blendBoarderPose(&blend);
@@ -1691,7 +1691,7 @@ int playBoarderClip(int self, int clip, int arg, int priority)
     cUnknown151980* player = reinterpret_cast<cUnknown151980*>(self);
     int result = 0x1A6;
     cUnknown149138* state = newBoarderClipState(player);
-    state->Unknown1DC = clip;
+    state->Id = clip;
     reinterpret_cast<cUnknownAnimStarter*>(player)->func_00(state);
     int stateArg = reinterpret_cast<int>(state);
     int sound = 0;
@@ -3397,7 +3397,7 @@ extern "C" void setClipHandlers(cUnknown151980* self, cUnknown149138* state)
 {
     char* base = reinterpret_cast<char*>(self);
     cUnknownAnimStarter* starter = reinterpret_cast<cUnknownAnimStarter*>(self);
-    switch (state->Unknown1DC) {
+    switch (state->Id) {
     case 0x0:
         state->Unknown238 = reinterpret_cast<cUnknownHandler*>(base + 0x40C);
         state->Unknown23C = reinterpret_cast<cUnknownHandler*>(base + 0x458);
@@ -4630,7 +4630,7 @@ INCLUDE_ASM("ai/boarderanim", isAtClipStart__14cUnknown151980);
 #ifdef SKIP_ASM
 int cUnknown151980::isAtClipStart()
 {
-    return Unknown20.findState(Unknown08)->Unknown1E8[0] == 0.0f;
+    return Unknown20.findState(Unknown08)->Frames[0] == 0.0f;
 }
 #endif
 
@@ -4647,7 +4647,7 @@ INCLUDE_ASM("ai/boarderanim", isClipFinished__14cUnknown151980);
 int cUnknown151980::isClipFinished()
 {
     cUnknown149138* state = Unknown20.findState(Unknown08);
-    return state->Unknown1E8[0] >= static_cast<float>(static_cast<int>(state->Unknown224[0]->Unknown08->Count) - 1);
+    return state->Frames[0] >= static_cast<float>(static_cast<int>(state->Anims[0]->Unknown08->Count) - 1);
 }
 #endif
 
@@ -4793,7 +4793,7 @@ int func_001512F0(void* object)
 {
     cBoarderAnim* player = static_cast<cBoarderAnim*>(object);
     cUnknown149138* state = newBoarderClipState(player);
-    state->Unknown1DC = 0;
+    state->Id = 0;
     player->func_00(state);
     int def[3];
     MEM_copy(def, D_002AEC68, sizeof(def));
@@ -4808,7 +4808,7 @@ INCLUDE_ASM("ai/boarderanim", func_00151390);
 extern "C" int func_00151390(cBoarderAnim* self)
 {
     cUnknown149138* state = newBoarderClipState(self);
-    state->Unknown1DC = 1;
+    state->Id = 1;
     self->func_00(state);
     int def[3];
     MEM_copy(def, D_002AEC68, sizeof(def));
@@ -4823,7 +4823,7 @@ INCLUDE_ASM("ai/boarderanim", func_00151438);
 extern "C" int func_00151438(cBoarderAnim* self)
 {
     cUnknown149138* state = newBoarderClipState(self);
-    state->Unknown1DC = 4;
+    state->Id = 4;
     self->func_00(state);
     int def[3];
     MEM_copy(def, D_002AEC68, sizeof(def));
@@ -4840,7 +4840,7 @@ int func_001514E0(void* object)
 {
     cBoarderAnim* player = static_cast<cBoarderAnim*>(object);
     cUnknown149138* state = newBoarderClipState(player);
-    state->Unknown1DC = 1;
+    state->Id = 1;
     player->func_00(state);
     int def[3];
     MEM_copy(def, D_002AEC68, sizeof(def));
@@ -4855,7 +4855,7 @@ INCLUDE_ASM("ai/boarderanim", func_00151588);
 extern "C" int func_00151588(cBoarderAnim* self)
 {
     cUnknown149138* state = newBoarderClipState(self);
-    state->Unknown1DC = 4;
+    state->Id = 4;
     self->func_00(state);
     int def[3];
     MEM_copy(def, D_002AEC68, sizeof(def));
@@ -4870,7 +4870,7 @@ INCLUDE_ASM("ai/boarderanim", func_00151630);
 extern "C" int func_00151630(cBoarderAnim* self)
 {
     cUnknown149138* state = newBoarderClipState(self);
-    state->Unknown1DC = 6;
+    state->Id = 6;
     self->func_00(state);
     int def[3];
     MEM_copy(def, D_002AEC68, sizeof(def));
@@ -4885,7 +4885,7 @@ INCLUDE_ASM("ai/boarderanim", func_001516D8);
 extern "C" int func_001516D8(cBoarderAnim* self)
 {
     cUnknown149138* state = newBoarderClipState(self);
-    state->Unknown1DC = 7;
+    state->Id = 7;
     self->func_00(state);
     int def[3];
     MEM_copy(def, D_002AEC68, sizeof(def));
@@ -4900,7 +4900,7 @@ INCLUDE_ASM("ai/boarderanim", func_00151780);
 extern "C" int func_00151780(cBoarderAnim* self)
 {
     cUnknown149138* state = newBoarderClipState(self);
-    state->Unknown1DC = 3;
+    state->Id = 3;
     self->func_00(state);
     int def[3];
     MEM_copy(def, D_002AEC68, sizeof(def));
@@ -4915,7 +4915,7 @@ INCLUDE_ASM("ai/boarderanim", func_00151828);
 extern "C" int func_00151828(cBoarderAnim* self)
 {
     cUnknown149138* state = newBoarderClipState(self);
-    state->Unknown1DC = 8;
+    state->Id = 8;
     self->func_00(state);
     int def[3];
     MEM_copy(def, D_002AEC68, sizeof(def));
@@ -5015,9 +5015,9 @@ int* cUnknown151928::func_00151978()
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", func_00151980__14cUnknown151980);
+INCLUDE_ASM("ai/boarderanim", isCurrentAnimEvent14JustSet__14cUnknown151980);
 #ifdef SKIP_ASM
-int cUnknown151980::func_00151980()
+int cUnknown151980::isCurrentAnimEvent14JustSet()
 {
     cUnknown149138* state = Unknown20.findState(Unknown08);
     if (state == 0) {
@@ -5027,9 +5027,9 @@ int cUnknown151980::func_00151980()
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", func_001519B8__14cUnknown151980);
+INCLUDE_ASM("ai/boarderanim", isCurrentAnimEvent14Set__14cUnknown151980);
 #ifdef SKIP_ASM
-int cUnknown151980::func_001519B8()
+int cUnknown151980::isCurrentAnimEvent14Set()
 {
     cUnknown149138* state = Unknown20.findState(Unknown08);
     if (state == 0) {
@@ -5039,9 +5039,9 @@ int cUnknown151980::func_001519B8()
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", func_001519F0__14cUnknown151980);
+INCLUDE_ASM("ai/boarderanim", isCurrentAnimEvent13JustSet__14cUnknown151980);
 #ifdef SKIP_ASM
-int cUnknown151980::func_001519F0()
+int cUnknown151980::isCurrentAnimEvent13JustSet()
 {
     cUnknown149138* state = Unknown20.findState(Unknown08);
     if (state == 0) {
@@ -5051,9 +5051,9 @@ int cUnknown151980::func_001519F0()
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", func_00151A28__14cUnknown151980);
+INCLUDE_ASM("ai/boarderanim", isCurrentAnimEvent13Set__14cUnknown151980);
 #ifdef SKIP_ASM
-int cUnknown151980::func_00151A28()
+int cUnknown151980::isCurrentAnimEvent13Set()
 {
     cUnknown149138* state = Unknown20.findState(Unknown08);
     if (state == 0) {
@@ -5063,9 +5063,9 @@ int cUnknown151980::func_00151A28()
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", func_00151A60__14cUnknown151980);
+INCLUDE_ASM("ai/boarderanim", isCurrentAnimEvent12JustSet__14cUnknown151980);
 #ifdef SKIP_ASM
-int cUnknown151980::func_00151A60()
+int cUnknown151980::isCurrentAnimEvent12JustSet()
 {
     cUnknown149138* state = Unknown20.findState(Unknown08);
     if (state == 0) {
@@ -5075,9 +5075,9 @@ int cUnknown151980::func_00151A60()
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", func_00151A98__14cUnknown151980);
+INCLUDE_ASM("ai/boarderanim", isCurrentAnimEvent12Set__14cUnknown151980);
 #ifdef SKIP_ASM
-int cUnknown151980::func_00151A98()
+int cUnknown151980::isCurrentAnimEvent12Set()
 {
     cUnknown149138* state = Unknown20.findState(Unknown08);
     if (state == 0) {
@@ -5087,9 +5087,9 @@ int cUnknown151980::func_00151A98()
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", func_00151AD0__14cUnknown151980);
+INCLUDE_ASM("ai/boarderanim", isCurrentAnimEvent11JustSet__14cUnknown151980);
 #ifdef SKIP_ASM
-int cUnknown151980::func_00151AD0()
+int cUnknown151980::isCurrentAnimEvent11JustSet()
 {
     cUnknown149138* state = Unknown20.findState(Unknown08);
     if (state == 0) {
@@ -5099,9 +5099,9 @@ int cUnknown151980::func_00151AD0()
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", func_00151B08__14cUnknown151980);
+INCLUDE_ASM("ai/boarderanim", isCurrentAnimEvent11Set__14cUnknown151980);
 #ifdef SKIP_ASM
-int cUnknown151980::func_00151B08()
+int cUnknown151980::isCurrentAnimEvent11Set()
 {
     cUnknown149138* state = Unknown20.findState(Unknown08);
     if (state == 0) {
@@ -5111,9 +5111,9 @@ int cUnknown151980::func_00151B08()
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", func_00151B40__14cUnknown151980);
+INCLUDE_ASM("ai/boarderanim", isCurrentAnimEvent10JustSet__14cUnknown151980);
 #ifdef SKIP_ASM
-int cUnknown151980::func_00151B40()
+int cUnknown151980::isCurrentAnimEvent10JustSet()
 {
     cUnknown149138* state = Unknown20.findState(Unknown08);
     if (state == 0) {
@@ -5123,9 +5123,9 @@ int cUnknown151980::func_00151B40()
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", func_00151B78__14cUnknown151980);
+INCLUDE_ASM("ai/boarderanim", isCurrentAnimEvent10Set__14cUnknown151980);
 #ifdef SKIP_ASM
-int cUnknown151980::func_00151B78()
+int cUnknown151980::isCurrentAnimEvent10Set()
 {
     cUnknown149138* state = Unknown20.findState(Unknown08);
     if (state == 0) {
@@ -5135,9 +5135,9 @@ int cUnknown151980::func_00151B78()
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", func_00151BB0__14cUnknown151980);
+INCLUDE_ASM("ai/boarderanim", isCurrentAnimEvent9JustSet__14cUnknown151980);
 #ifdef SKIP_ASM
-int cUnknown151980::func_00151BB0()
+int cUnknown151980::isCurrentAnimEvent9JustSet()
 {
     cUnknown149138* state = Unknown20.findState(Unknown08);
     if (state == 0) {
@@ -5147,9 +5147,9 @@ int cUnknown151980::func_00151BB0()
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", func_00151BE8__14cUnknown151980);
+INCLUDE_ASM("ai/boarderanim", isCurrentAnimEvent9Set__14cUnknown151980);
 #ifdef SKIP_ASM
-int cUnknown151980::func_00151BE8()
+int cUnknown151980::isCurrentAnimEvent9Set()
 {
     cUnknown149138* state = Unknown20.findState(Unknown08);
     if (state == 0) {
@@ -5159,9 +5159,9 @@ int cUnknown151980::func_00151BE8()
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", func_00151C20__14cUnknown151980);
+INCLUDE_ASM("ai/boarderanim", isCurrentAnimEvent8JustSet__14cUnknown151980);
 #ifdef SKIP_ASM
-int cUnknown151980::func_00151C20()
+int cUnknown151980::isCurrentAnimEvent8JustSet()
 {
     cUnknown149138* state = Unknown20.findState(Unknown08);
     if (state == 0) {
@@ -5171,9 +5171,9 @@ int cUnknown151980::func_00151C20()
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", func_00151C58__14cUnknown151980);
+INCLUDE_ASM("ai/boarderanim", isCurrentAnimEvent8Set__14cUnknown151980);
 #ifdef SKIP_ASM
-int cUnknown151980::func_00151C58()
+int cUnknown151980::isCurrentAnimEvent8Set()
 {
     cUnknown149138* state = Unknown20.findState(Unknown08);
     if (state == 0) {
@@ -5183,9 +5183,9 @@ int cUnknown151980::func_00151C58()
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", func_00151C90__14cUnknown151980);
+INCLUDE_ASM("ai/boarderanim", isCurrentAnimEvent7JustSet__14cUnknown151980);
 #ifdef SKIP_ASM
-int cUnknown151980::func_00151C90()
+int cUnknown151980::isCurrentAnimEvent7JustSet()
 {
     cUnknown149138* state = Unknown20.findState(Unknown08);
     if (state == 0) {
@@ -5195,9 +5195,9 @@ int cUnknown151980::func_00151C90()
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", func_00151CC8__14cUnknown151980);
+INCLUDE_ASM("ai/boarderanim", isCurrentAnimEvent7Set__14cUnknown151980);
 #ifdef SKIP_ASM
-int cUnknown151980::func_00151CC8()
+int cUnknown151980::isCurrentAnimEvent7Set()
 {
     cUnknown149138* state = Unknown20.findState(Unknown08);
     if (state == 0) {
@@ -5207,9 +5207,9 @@ int cUnknown151980::func_00151CC8()
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", func_00151D00__14cUnknown151980);
+INCLUDE_ASM("ai/boarderanim", isCurrentAnimEvent6JustSet__14cUnknown151980);
 #ifdef SKIP_ASM
-int cUnknown151980::func_00151D00()
+int cUnknown151980::isCurrentAnimEvent6JustSet()
 {
     cUnknown149138* state = Unknown20.findState(Unknown08);
     if (state == 0) {
@@ -5219,9 +5219,9 @@ int cUnknown151980::func_00151D00()
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", func_00151D38__14cUnknown151980);
+INCLUDE_ASM("ai/boarderanim", isCurrentAnimEvent6Set__14cUnknown151980);
 #ifdef SKIP_ASM
-int cUnknown151980::func_00151D38()
+int cUnknown151980::isCurrentAnimEvent6Set()
 {
     cUnknown149138* state = Unknown20.findState(Unknown08);
     if (state == 0) {
@@ -5231,9 +5231,9 @@ int cUnknown151980::func_00151D38()
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", func_00151D70__14cUnknown151980);
+INCLUDE_ASM("ai/boarderanim", isCurrentAnimEvent5JustSet__14cUnknown151980);
 #ifdef SKIP_ASM
-int cUnknown151980::func_00151D70()
+int cUnknown151980::isCurrentAnimEvent5JustSet()
 {
     cUnknown149138* state = Unknown20.findState(Unknown08);
     if (state == 0) {
@@ -5243,9 +5243,9 @@ int cUnknown151980::func_00151D70()
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", func_00151DA8__14cUnknown151980);
+INCLUDE_ASM("ai/boarderanim", isCurrentAnimEvent5Set__14cUnknown151980);
 #ifdef SKIP_ASM
-int cUnknown151980::func_00151DA8()
+int cUnknown151980::isCurrentAnimEvent5Set()
 {
     cUnknown149138* state = Unknown20.findState(Unknown08);
     if (state == 0) {
@@ -5255,9 +5255,9 @@ int cUnknown151980::func_00151DA8()
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", func_00151DE0__14cUnknown151980);
+INCLUDE_ASM("ai/boarderanim", isCurrentAnimEvent4JustSet__14cUnknown151980);
 #ifdef SKIP_ASM
-int cUnknown151980::func_00151DE0()
+int cUnknown151980::isCurrentAnimEvent4JustSet()
 {
     cUnknown149138* state = Unknown20.findState(Unknown08);
     if (state == 0) {
@@ -5267,9 +5267,9 @@ int cUnknown151980::func_00151DE0()
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", func_00151E18__14cUnknown151980);
+INCLUDE_ASM("ai/boarderanim", isCurrentAnimEvent4Set__14cUnknown151980);
 #ifdef SKIP_ASM
-int cUnknown151980::func_00151E18()
+int cUnknown151980::isCurrentAnimEvent4Set()
 {
     cUnknown149138* state = Unknown20.findState(Unknown08);
     if (state == 0) {
@@ -5279,9 +5279,9 @@ int cUnknown151980::func_00151E18()
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", func_00151E50__14cUnknown151980);
+INCLUDE_ASM("ai/boarderanim", isCurrentAnimEvent3JustSet__14cUnknown151980);
 #ifdef SKIP_ASM
-int cUnknown151980::func_00151E50()
+int cUnknown151980::isCurrentAnimEvent3JustSet()
 {
     cUnknown149138* state = Unknown20.findState(Unknown08);
     if (state == 0) {
@@ -5291,9 +5291,9 @@ int cUnknown151980::func_00151E50()
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", func_00151E88__14cUnknown151980);
+INCLUDE_ASM("ai/boarderanim", isCurrentAnimEvent3Set__14cUnknown151980);
 #ifdef SKIP_ASM
-int cUnknown151980::func_00151E88()
+int cUnknown151980::isCurrentAnimEvent3Set()
 {
     cUnknown149138* state = Unknown20.findState(Unknown08);
     if (state == 0) {
@@ -5303,9 +5303,9 @@ int cUnknown151980::func_00151E88()
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", func_00151EC0__14cUnknown151980);
+INCLUDE_ASM("ai/boarderanim", isCurrentAnimEvent2JustSet__14cUnknown151980);
 #ifdef SKIP_ASM
-int cUnknown151980::func_00151EC0()
+int cUnknown151980::isCurrentAnimEvent2JustSet()
 {
     cUnknown149138* state = Unknown20.findState(Unknown08);
     if (state == 0) {
@@ -5315,9 +5315,9 @@ int cUnknown151980::func_00151EC0()
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", func_00151EF8__14cUnknown151980);
+INCLUDE_ASM("ai/boarderanim", isCurrentAnimEvent2Set__14cUnknown151980);
 #ifdef SKIP_ASM
-int cUnknown151980::func_00151EF8()
+int cUnknown151980::isCurrentAnimEvent2Set()
 {
     cUnknown149138* state = Unknown20.findState(Unknown08);
     if (state == 0) {
@@ -5327,9 +5327,9 @@ int cUnknown151980::func_00151EF8()
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", func_00151F30__14cUnknown151980);
+INCLUDE_ASM("ai/boarderanim", isCurrentAnimEvent1JustSet__14cUnknown151980);
 #ifdef SKIP_ASM
-int cUnknown151980::func_00151F30()
+int cUnknown151980::isCurrentAnimEvent1JustSet()
 {
     cUnknown149138* state = Unknown20.findState(Unknown08);
     if (state == 0) {
@@ -5339,9 +5339,9 @@ int cUnknown151980::func_00151F30()
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", func_00151F68__14cUnknown151980);
+INCLUDE_ASM("ai/boarderanim", isCurrentAnimEvent1Set__14cUnknown151980);
 #ifdef SKIP_ASM
-int cUnknown151980::func_00151F68()
+int cUnknown151980::isCurrentAnimEvent1Set()
 {
     cUnknown149138* state = Unknown20.findState(Unknown08);
     if (state == 0) {
@@ -5351,9 +5351,9 @@ int cUnknown151980::func_00151F68()
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", func_00151FA0__14cUnknown151980);
+INCLUDE_ASM("ai/boarderanim", isCurrentAnimEvent0JustSet__14cUnknown151980);
 #ifdef SKIP_ASM
-int cUnknown151980::func_00151FA0()
+int cUnknown151980::isCurrentAnimEvent0JustSet()
 {
     cUnknown149138* state = Unknown20.findState(Unknown08);
     if (state == 0) {
@@ -5363,9 +5363,9 @@ int cUnknown151980::func_00151FA0()
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", func_00151FD8__14cUnknown151980);
+INCLUDE_ASM("ai/boarderanim", isCurrentAnimEvent0Set__14cUnknown151980);
 #ifdef SKIP_ASM
-int cUnknown151980::func_00151FD8()
+int cUnknown151980::isCurrentAnimEvent0Set()
 {
     cUnknown149138* state = Unknown20.findState(Unknown08);
     if (state == 0) {
@@ -5375,161 +5375,161 @@ int cUnknown151980::func_00151FD8()
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", func_00152010__14cUnknown151980);
+INCLUDE_ASM("ai/boarderanim", isCurrentAnimCategory19__14cUnknown151980);
 #ifdef SKIP_ASM
-bool cUnknown151980::func_00152010()
+bool cUnknown151980::isCurrentAnimCategory19()
 {
     return D_002AC2C0[Unknown08].Unknown04 == 0x13;
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", func_00152038__14cUnknown151980);
+INCLUDE_ASM("ai/boarderanim", isCurrentAnimCategory18__14cUnknown151980);
 #ifdef SKIP_ASM
-bool cUnknown151980::func_00152038()
+bool cUnknown151980::isCurrentAnimCategory18()
 {
     return D_002AC2C0[Unknown08].Unknown04 == 0x12;
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", func_00152060__14cUnknown151980);
+INCLUDE_ASM("ai/boarderanim", isCurrentAnimCategory17__14cUnknown151980);
 #ifdef SKIP_ASM
-bool cUnknown151980::func_00152060()
+bool cUnknown151980::isCurrentAnimCategory17()
 {
     return D_002AC2C0[Unknown08].Unknown04 == 0x11;
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", func_00152088__14cUnknown151980);
+INCLUDE_ASM("ai/boarderanim", isCurrentAnimCategory16__14cUnknown151980);
 #ifdef SKIP_ASM
-bool cUnknown151980::func_00152088()
+bool cUnknown151980::isCurrentAnimCategory16()
 {
     return D_002AC2C0[Unknown08].Unknown04 == 0x10;
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", func_001520B0__14cUnknown151980);
+INCLUDE_ASM("ai/boarderanim", isCurrentAnimCategory15__14cUnknown151980);
 #ifdef SKIP_ASM
-bool cUnknown151980::func_001520B0()
+bool cUnknown151980::isCurrentAnimCategory15()
 {
     return D_002AC2C0[Unknown08].Unknown04 == 0xF;
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", func_001520D8__14cUnknown151980);
+INCLUDE_ASM("ai/boarderanim", isCurrentAnimCategory14__14cUnknown151980);
 #ifdef SKIP_ASM
-bool cUnknown151980::func_001520D8()
+bool cUnknown151980::isCurrentAnimCategory14()
 {
     return D_002AC2C0[Unknown08].Unknown04 == 0xE;
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", func_00152100__14cUnknown151980);
+INCLUDE_ASM("ai/boarderanim", isCurrentAnimCategory13__14cUnknown151980);
 #ifdef SKIP_ASM
-bool cUnknown151980::func_00152100()
+bool cUnknown151980::isCurrentAnimCategory13()
 {
     return D_002AC2C0[Unknown08].Unknown04 == 0xD;
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", func_00152128__14cUnknown151980);
+INCLUDE_ASM("ai/boarderanim", isCurrentAnimCategory12__14cUnknown151980);
 #ifdef SKIP_ASM
-bool cUnknown151980::func_00152128()
+bool cUnknown151980::isCurrentAnimCategory12()
 {
     return D_002AC2C0[Unknown08].Unknown04 == 0xC;
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", func_00152150__14cUnknown151980);
+INCLUDE_ASM("ai/boarderanim", isCurrentAnimCategory11__14cUnknown151980);
 #ifdef SKIP_ASM
-bool cUnknown151980::func_00152150()
+bool cUnknown151980::isCurrentAnimCategory11()
 {
     return D_002AC2C0[Unknown08].Unknown04 == 0xB;
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", func_00152178__14cUnknown151980);
+INCLUDE_ASM("ai/boarderanim", isCurrentAnimCategory10__14cUnknown151980);
 #ifdef SKIP_ASM
-bool cUnknown151980::func_00152178()
+bool cUnknown151980::isCurrentAnimCategory10()
 {
     return D_002AC2C0[Unknown08].Unknown04 == 0xA;
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", func_001521A0__14cUnknown151980);
+INCLUDE_ASM("ai/boarderanim", isCurrentAnimCategory9__14cUnknown151980);
 #ifdef SKIP_ASM
-bool cUnknown151980::func_001521A0()
+bool cUnknown151980::isCurrentAnimCategory9()
 {
     return D_002AC2C0[Unknown08].Unknown04 == 0x9;
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", func_001521C8__14cUnknown151980);
+INCLUDE_ASM("ai/boarderanim", isCurrentAnimCategory8__14cUnknown151980);
 #ifdef SKIP_ASM
-bool cUnknown151980::func_001521C8()
+bool cUnknown151980::isCurrentAnimCategory8()
 {
     return D_002AC2C0[Unknown08].Unknown04 == 0x8;
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", func_001521F0__14cUnknown151980);
+INCLUDE_ASM("ai/boarderanim", isCurrentAnimCategory7__14cUnknown151980);
 #ifdef SKIP_ASM
-bool cUnknown151980::func_001521F0()
+bool cUnknown151980::isCurrentAnimCategory7()
 {
     return D_002AC2C0[Unknown08].Unknown04 == 0x7;
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", func_00152218__14cUnknown151980);
+INCLUDE_ASM("ai/boarderanim", isCurrentAnimCategory6__14cUnknown151980);
 #ifdef SKIP_ASM
-bool cUnknown151980::func_00152218()
+bool cUnknown151980::isCurrentAnimCategory6()
 {
     return D_002AC2C0[Unknown08].Unknown04 == 0x6;
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", func_00152240__14cUnknown151980);
+INCLUDE_ASM("ai/boarderanim", isCurrentAnimCategory5__14cUnknown151980);
 #ifdef SKIP_ASM
-bool cUnknown151980::func_00152240()
+bool cUnknown151980::isCurrentAnimCategory5()
 {
     return D_002AC2C0[Unknown08].Unknown04 == 0x5;
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", func_00152268__14cUnknown151980);
+INCLUDE_ASM("ai/boarderanim", isCurrentAnimCategory4__14cUnknown151980);
 #ifdef SKIP_ASM
-bool cUnknown151980::func_00152268()
+bool cUnknown151980::isCurrentAnimCategory4()
 {
     return D_002AC2C0[Unknown08].Unknown04 == 0x4;
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", func_00152290__14cUnknown151980);
+INCLUDE_ASM("ai/boarderanim", isCurrentAnimCategory3__14cUnknown151980);
 #ifdef SKIP_ASM
-bool cUnknown151980::func_00152290()
+bool cUnknown151980::isCurrentAnimCategory3()
 {
     return D_002AC2C0[Unknown08].Unknown04 == 0x3;
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", func_001522B8__14cUnknown151980);
+INCLUDE_ASM("ai/boarderanim", isCurrentAnimCategory2__14cUnknown151980);
 #ifdef SKIP_ASM
-bool cUnknown151980::func_001522B8()
+bool cUnknown151980::isCurrentAnimCategory2()
 {
     return D_002AC2C0[Unknown08].Unknown04 == 0x2;
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", func_001522E0__14cUnknown151980);
+INCLUDE_ASM("ai/boarderanim", isCurrentAnimCategory1__14cUnknown151980);
 #ifdef SKIP_ASM
-bool cUnknown151980::func_001522E0()
+bool cUnknown151980::isCurrentAnimCategory1()
 {
     return D_002AC2C0[Unknown08].Unknown04 == 0x1;
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", func_00152308__14cUnknown151980);
+INCLUDE_ASM("ai/boarderanim", isCurrentAnimCategory0__14cUnknown151980);
 #ifdef SKIP_ASM
-bool cUnknown151980::func_00152308()
+bool cUnknown151980::isCurrentAnimCategory0()
 {
     return D_002AC2C0[Unknown08].Unknown04 == 0x0;
 }

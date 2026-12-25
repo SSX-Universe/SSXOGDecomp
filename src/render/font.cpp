@@ -233,7 +233,7 @@ void cFont::downloadTexture(const SHAPE* shape)
         palette[i * 4 + 3] = (i << 7) / 15;
     }
 
-    TextureID = D_00295E90.func_001BE688(pixels, TextureWidth, TextureHeight, 0, 4, "font", palette, 1, 0);
+    TextureID = D_00295E90.AddTexture(pixels, TextureWidth, TextureHeight, 0, 4, "font", palette, 1, 0);
     delete[] pixels;
     delete[] palette;
 }
@@ -488,7 +488,7 @@ void cFont::text(float x, float y, const char* str, float scale)
 {
     float scaleX = scale * ScaleX;
     float scaleY = scale * ScaleY;
-    D_00295E90.func_0011ED48(GM_BLEND_ALPHA);
+    D_00295E90.SetBlendMode(GM_BLEND_ALPHA);
     D_00295E90.func_0011ECD8(TextureID, 1);
     x += OffsetX * scaleX;
     y += OffsetY * scaleY;
@@ -558,7 +558,7 @@ void cFont::text(float x, float y, const unsigned short* str, float scale)
 {
     float scaleX = scale * ScaleX;
     float scaleY = scale * ScaleY;
-    D_00295E90.func_0011ED48(GM_BLEND_ALPHA);
+    D_00295E90.SetBlendMode(GM_BLEND_ALPHA);
     D_00295E90.func_0011ECD8(TextureID, 1);
     x += OffsetX * scaleX;
     y += OffsetY * scaleY;
@@ -660,7 +660,7 @@ INCLUDE_ASM("render/font", func_001A2570__14cUnknown295E90i);
 #ifdef SKIP_ASM
 void cUnknown295E90::func_001A2570(int value)
 {
-    D_002913B0.func_001C5148(value, 1);
+    D_002913B0.SetBlendMode(value, 1);
 }
 #endif
 

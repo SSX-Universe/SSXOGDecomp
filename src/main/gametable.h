@@ -231,7 +231,7 @@ public:
     void clearAllNew();
     int isLastCourse();
     int hasOpenedUntracked();
-    bool func_00152EE8(int player);
+    bool hasCareer(int player);
     int takeSoundOptions();
     void applyOptions();
     void resetOptions();
@@ -316,14 +316,14 @@ public:
     void resetTrickBooks();
 
     // defined in main/riderstats
-    void func_00158808(tRiderSlot* slot, tRacePlayer* player);
-    void func_00158C78(tRiderDef* rider, const char* name, tRacePlayer* player);
+    void setupRacePlayer(tRiderSlot* slot, tRacePlayer* player);
+    void setupRacePlayer(tRiderDef* rider, const char* name, tRacePlayer* player);
     int getBoardTextureId(int rider, int board, int value);
     int getSuitTextureId(int rider, int board, int value);
     int getBodyModelId(int rider, int board, int value);
     int getHeadTextureId(int rider, int board, int value);
     int getHeadModelId(int rider, int board, int value);
-    void func_00159178(unsigned char* out, const int* values);
+    void averageStats(unsigned char* out, const int* values);
 
     // Descriptive names; retail forms the address of the table or of the roster first.
     tRaceRoster* getRoster() { return &Roster; }

@@ -94,68 +94,68 @@ struct tUnknownClipFlags {
 // unsplit base classes (tUnknown1EAAF0, tUnknown1EAC20).
 class cUnknown149138 {
 public:
-    int func_00148E18();
-    int func_00148E28();
-    int func_00148E38();
-    int func_00148E48();
-    int func_00148E58();
-    int func_00148E68();
-    int func_00148E78();
-    int func_00148E88();
-    int func_00148E98();
-    int func_00148EA8();
-    int func_00148EB8();
-    int func_00148EC8();
-    int func_00148ED8();
-    int func_00148EE8();
-    int func_00148EF8();
-    int func_00148F08();
-    int func_00148F18();
-    int func_00148F28();
-    int func_00148F38();
-    int func_00148F48();
-    int func_00148F58();
-    int func_00148F68();
-    int func_00148F78();
-    int func_00148F88();
-    int func_00148F98();
-    int func_00148FA8();
-    int func_00148FB8();
-    int func_00148FC8();
-    int func_00148FD8();
-    int func_00148FE8();
-    void func_00148DB0(int value);
-    void func_00148DB8();
-    bool func_00148DC8();
+    int isEvent14JustSet();
+    int isEvent14Set();
+    int isEvent13JustSet();
+    int isEvent13Set();
+    int isEvent12JustSet();
+    int isEvent12Set();
+    int isEvent11JustSet();
+    int isEvent11Set();
+    int isEvent10JustSet();
+    int isEvent10Set();
+    int isEvent9JustSet();
+    int isEvent9Set();
+    int isEvent8JustSet();
+    int isEvent8Set();
+    int isEvent7JustSet();
+    int isEvent7Set();
+    int isEvent6JustSet();
+    int isEvent6Set();
+    int isEvent5JustSet();
+    int isEvent5Set();
+    int isEvent4JustSet();
+    int isEvent4Set();
+    int isEvent3JustSet();
+    int isEvent3Set();
+    int isEvent2JustSet();
+    int isEvent2Set();
+    int isEvent1JustSet();
+    int isEvent1Set();
+    int isEvent0JustSet();
+    int isEvent0Set();
+    void setHoldFrame(int value);
+    void clearHoldFrame();
+    bool hasHoldFrame();
     void func_00148DD8(int value);
     int func_00148DE0();
     int func_00148DE8();
     void func_00148DF0(int value);
-    void func_00148DF8();
-    void func_00148E00();
-    int func_00148E10();
+    void clearExpired();
+    void setExpired();
+    int getExpired();
     void func_00148FF8(int value);
     int func_00149000();
-    void func_00149008(int index, float value);
-    float func_00149018(int index);
-    void func_00149028(int index, float value);
-    float func_00149058(int index);
+    void setWeight(int index, float value);
+    float getWeight(int index);
+    void setFrame(int index, float value);
+    float getFrame(int index);
     void func_00149068(int value);
     int func_00149070();
-    void func_00149078(int value);
-    int func_00149080();
-    void func_00149088(int value);
-    int func_00149090();
-    void func_00149098(int index, cUnknownClip* clip);
-    cUnknownClip* func_001490B0(int index);
+    void setId(int value);
+    int getId();
+    void setCount(int value);
+    int getCount();
+    void setAnim(int index, cUnknownClip* clip);
+    cUnknownClip* getAnim(int index);
     cUnknownClip* func_001490C0(int index);
-    cUnknownRider* func_00149128();
-    void func_00149130(cUnknownRider* rider);
+    cUnknownRider* getRider();
+    void setRider(cUnknownRider* rider);
     void setEndHandler(cUnknownHandler* handler);
     void setUpdateHandler(cUnknownHandler* handler);
     bool isAtClipStart();
     bool isAtClipEnd();
-    void func_00147CC8();
+    void holdLastFrame();
 
     void fadeOut(int frames);
     const int* words() const { return reinterpret_cast<const int*>(&Flags); } // the flags as two words
@@ -176,20 +176,20 @@ public:
     /* 0x038 */ char Unknown038[0x19C];
     /* 0x1D4 */ int Unknown1D4; // the start of the 0x4C bytes a replay keeps
     /* 0x1D8 */ int Unknown1D8;
-    /* 0x1DC */ int Unknown1DC; // the clip's id
+    /* 0x1DC */ int Id; // the clip's id
     /* 0x1E0 */ int Unknown1E0;
-    /* 0x1E4 */ int Unknown1E4;
-    /* 0x1E8 */ float Unknown1E8[3];
-    /* 0x1F4 */ float Unknown1F4[3];
+    /* 0x1E4 */ int Count;
+    /* 0x1E8 */ float Frames[3];
+    /* 0x1F4 */ float Weights[3];
     /* 0x200 */ int Unknown200;
     /* 0x204 */ int Unknown204;
-    /* 0x208 */ int Unknown208;
+    /* 0x208 */ int HoldFrame;
     /* 0x20C */ int Unknown20C;
-    /* 0x210 */ int Unknown210;
+    /* 0x210 */ int Expired;
     /* 0x214 */ tUnknownClipFlags Flags; // the events passed in the last step
     /* 0x21C */ int Unknown21C; // which of a state's variants was picked
-    /* 0x220 */ cUnknownRider* Unknown220;
-    /* 0x224 */ cUnknownClip* Unknown224[3];
+    /* 0x220 */ cUnknownRider* Rider;
+    /* 0x224 */ cUnknownClip* Anims[3];
     /* 0x230 */ unsigned short Unknown230[4]; // the clip code of each layer
     /* 0x238 */ cUnknownHandler* Unknown238;
     /* 0x23C */ cUnknownHandler* Unknown23C;
@@ -209,11 +209,11 @@ class cUnknown148998 {
 public:
     cUnknown149138* findState(int id);
     cUnknown149138* getState(int id);
-    void func_00148760(float amount);
+    void changeHeadingOffset(float amount);
     void func_00148798(int value);
-    void func_00148A38();
-    void func_00148A70(int value);
-    void func_00148AA8();
+    void clearHoldFrames();
+    void clearHoldFramesOfType(int value);
+    void clearAllExpired();
     void fadeOutAll(int frames);
 
     cUnknown149138* end() { return reinterpret_cast<cUnknown149138*>(&Unknown000[0x1D4]); }

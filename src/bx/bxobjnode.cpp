@@ -31,7 +31,7 @@ struct tApplicationUnknown {
 };
 extern tApplicationUnknown D_002852F8;
 
-// An animating course object, as far as func_00186198 needs it (Tricky's classes: the state precedes the
+// An animating course object, as far as asAnimObject needs it (Tricky's classes: the state precedes the
 // controller node, and is 0x30 bytes here too).
 class cAnimObjectNodeState : public cReplayRecordHeader {
 public:
@@ -140,24 +140,24 @@ unsigned int cBxSortObjNode::nextNoSortIndex()
 }
 #endif
 
-INCLUDE_ASM("bx/bxobjnode", func_00186198__FR15cControllerNode);
+INCLUDE_ASM("bx/bxobjnode", asAnimObject__FR15cControllerNode);
 #ifdef SKIP_ASM
 // The animated object a controller node is part of. The node must have bit 8 of its type set.
-cAnimObjectNode& func_00186198(cControllerNode& node)
+cAnimObjectNode& asAnimObject(cControllerNode& node)
 {
-    ASSERT(node.func_00186CA0());
+    ASSERT(node.isAnimObject());
     return static_cast<cAnimObjectNode&>(node);
 }
 #endif
 
 INCLUDE_ASM("bx/bxobjnode", func_001861B0__FR14cBxTypeObjNode);
 #ifdef SKIP_ASM
-// Nothing calls it. Perhaps the same cast as func_00186198 for a class that begins with its node: it reads the
+// Nothing calls it. Perhaps the same cast as asAnimObject for a class that begins with its node: it reads the
 // node's type for an assert and returns the node. What the assert compares the type with isn't in the code
 // any more; it is nothing that needed loading, so zero is the likeliest.
 cBxTypeObjNode& func_001861B0(cBxTypeObjNode& node)
 {
-    ASSERT(node.func_00186CB0(0));
+    ASSERT(node.isType(0));
     return node;
 }
 #endif
@@ -521,12 +521,12 @@ INCLUDE_ASM("bx/bxobjnode", update__14cBxSortObjNode);
 // Emitted by #pragma implementation "bxobjnode.h".
 #endif
 
-INCLUDE_ASM("bx/bxobjnode", func_00186CA0__14cBxTypeObjNode);
+INCLUDE_ASM("bx/bxobjnode", isAnimObject__14cBxTypeObjNode);
 #ifdef SKIP_ASM
 // Emitted by #pragma implementation "bxobjnode.h".
 #endif
 
-INCLUDE_ASM("bx/bxobjnode", func_00186CB0__14cBxTypeObjNodei);
+INCLUDE_ASM("bx/bxobjnode", isType__14cBxTypeObjNodei);
 #ifdef SKIP_ASM
 // Emitted by #pragma implementation "bxobjnode.h".
 #endif

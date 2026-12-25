@@ -18,7 +18,7 @@ public:
     cStreamInstance(class cSndPlayOpts* opts, int memflags, int size);
     ~cStreamInstance();
     void SetBigFile(const char* path);
-    void func_00209C38(float scale); // scales mBaseVol (unnamed)
+    void scaleBaseVolume(float scale); // scales mBaseVol (unnamed)
     void Set3DPosition(int Azimuth, int Elevation);
     void SetBaseVolume(int Vol);
     void SetPitch(int Pitch);
@@ -57,7 +57,7 @@ public:
     void STREAM_Create(int stream, float* volumeScale, int memflags, int size);
     void STREAM_SetBigFile(int stream, const char* path);
     void STREAM_Destroy(int stream); // deletes the stream's instance
-    void func_0020A598(int stream, float scale); // scales the stream's base volume (unnamed)
+    void STREAM_ScaleBaseVolume(int stream, float scale); // scales the stream's base volume (unnamed)
     void STREAM_Update();
     void STREAM_Pause();  // pauses every stream
     void STREAM_Resume(); // resumes every stream

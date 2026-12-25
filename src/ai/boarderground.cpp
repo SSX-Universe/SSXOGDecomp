@@ -147,7 +147,7 @@ static inline t4Vector axisOf(const t4Matrix& matrix, int row)
 
 class cUnknown148998 {
 public:
-    void func_00148760(float value);
+    void changeHeadingOffset(float value);
 };
 #endif
 
@@ -335,13 +335,13 @@ void cBoarder::updateLeanOffset()
 }
 #endif
 
-INCLUDE_ASM("ai/boarderground", func_00113180__8cBoarder);
+INCLUDE_ASM("ai/boarderground", updateSkeleton__8cBoarder);
 #ifdef SKIP_ASM
 // 72.6%: a larger frame (0x190 for 0x170), registers, and retail addresses the rotation matrices and row 0 of the
 // board matrix through other registers; behaviour_diff lists only those.
 // Builds the rider's matrix from his rotation and place, with the spin and flip about the model's middle, keeps the
 // board's copy of it, poses the model and finds the board's four corners (descriptive reading).
-void cBoarder::func_00113180()
+void cBoarder::updateSkeleton()
 {
     t4Matrix& body = RiderMatrix;
     Rotation.matrix(body);
@@ -368,7 +368,7 @@ void cBoarder::func_00113180()
     t4Vector place(scaledOffset, 1.0f);
     t4Matrix& board = BoardMatrix;
     *reinterpret_cast<tViewMatrix*>(&BoardMatrix) = *reinterpret_cast<const tViewMatrix*>(&RiderMatrix);
-    func_00114270(board, GroundAmount);
+    poseBoard(board, GroundAmount);
     if (reinterpret_cast<const tUnitEntry*>(Entry)->Unknown60) {
         t4Vector where = RiderMatrix * place;
         body.rotate(t4Vector(0.0f, 0.0f, 1.0f, 0.0f), -WalkTurn);
@@ -457,7 +457,7 @@ void cBoarder::func_00113180()
 }
 #endif
 
-INCLUDE_ASM("ai/boarderground", func_00114270__8cBoarderR8t4Matrixf);
+INCLUDE_ASM("ai/boarderground", poseBoard__8cBoarderR8t4Matrixf);
 #ifdef SKIP_ASM
 // 66.4% (168 bytes long): retail shares the end of the two turns to the normal, ours keeps both whole, and the angles'
 // sines are scheduled differently.
@@ -465,7 +465,7 @@ INCLUDE_ASM("ai/boarderground", func_00114270__8cBoarderR8t4Matrixf);
 // ground's normal and lifts it by the board's chatter.
 // behaviour_diff: the second copy of the rotation's stores (retail has one), and retail copies the old matrix through
 // a register; the same values go to the same places.
-void cBoarder::func_00114270(t4Matrix& matrix, float)
+void cBoarder::poseBoard(t4Matrix& matrix, float)
 {
     const char* model = reinterpret_cast<const char*>(this);
     const short* angles = reinterpret_cast<const short*>(model + 0x4754);
@@ -524,10 +524,10 @@ void cBoarder::predictFlight(float time, t4Vector& position, t4Vector& velocity)
 }
 #endif
 
-INCLUDE_ASM("ai/boarderground", func_00114F78__8cBoarderRC8t4VectorRfT2);
+INCLUDE_ASM("ai/boarderground", checkLanding__8cBoarderRC8t4VectorRfT2);
 #ifdef SKIP_ASM
 // Whether the rider lands on his feet; gives how far the board is off the snow's direction and off its way up.
-bool cBoarder::func_00114F78(const t4Vector& normal, float& angle, float& turn)
+bool cBoarder::checkLanding(const t4Vector& normal, float& angle, float& turn)
 {
     cUnknown151980* player = reinterpret_cast<cUnknown151980*>(Unknown6CF4);
     if (isClipType(player->Unknown08, 0x10) || isClipType(player->Unknown08, 0xF)) {
@@ -567,16 +567,16 @@ bool cBoarder::func_00114F78(const t4Vector& normal, float& angle, float& turn)
 }
 #endif
 
-INCLUDE_ASM("ai/boarderground", func_00115308__8cBoarder);
+INCLUDE_ASM("ai/boarderground", endRailslide__8cBoarder);
 #ifdef SKIP_ASM
 // 88.8%: retail keeps the last call as a jal (no sibling call) and loads the player later.
-void cBoarder::func_00115308()
+void cBoarder::endRailslide()
 {
     if (RailslideMode) {
         cUnknown151980* player = reinterpret_cast<cUnknown151980*>(Unknown6CF4);
         player->setHeadingOffset(IsRidingFakie ? 3.1415927f : 0.0f);
         if (static_cast<unsigned int>(player->Unknown08 - 0xAA) < 2) {
-            player->func_001110B8(-3.1415927f);
+            player->changeHeadingOffset(-3.1415927f);
             rotateOrientation(Up, 3.1415927f);
         }
     }
@@ -589,7 +589,7 @@ INCLUDE_ASM("ai/boarderground", func_00115420__14cUnknown151980f);
 #ifdef SKIP_ASM
 void cUnknown151980::func_00115420(float value)
 {
-    reinterpret_cast<cUnknown148998*>(Unknown20)->func_00148760(value);
+    reinterpret_cast<cUnknown148998*>(Unknown20)->changeHeadingOffset(value);
 }
 #endif
 
