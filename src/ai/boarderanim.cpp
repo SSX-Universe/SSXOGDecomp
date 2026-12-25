@@ -2,6 +2,7 @@
 #include "common.h"
 #ifdef SKIP_ASM
 #include "animation/animbank.h"
+#include "ai/ridersequenceinfo.h"
 #include "bx/bxobjnode.h"
 #include "math/vector.h"
 #include "bxassert.h"
@@ -17,17 +18,17 @@ class cUnknown1EAC20Base;
 // What a state's two handlers are (descriptive names).
 class tUnknownStateHandler {
 public:
-    virtual void update(cUnknown149138* state);
+    virtual void update(cBoarderSequence* state);
 };
 class tUnknownStateEnd {
 public:
-    virtual int next(cUnknown149138* state, cUnknown148998* list, int clip);
+    virtual int next(cBoarderSequence* state, cSkelSequenceList* list, int clip);
 };
 
 class tUnknown1EAC20 {
 public:
     bool getCount();
-    cUnknown149138* getNode(int index);
+    cBoarderSequence* getNode(int index);
     void func_001EACB0(tUnknown1EAC20* other);
     void removeAll();
     void initList();
@@ -45,7 +46,7 @@ struct tUnknownRiderFloats {
     /* 0x198 */ float Unknown198;
     /* 0x19C */ char Unknown19C[0x2C];
     /* 0x1C8 */ float Unknown1C8;
-    static tUnknownRiderFloats* get(cUnknown149138* state)
+    static tUnknownRiderFloats* get(cBoarderSequence* state)
     {
         return reinterpret_cast<tUnknownRiderFloats*>(state->Rider);
     }
@@ -90,7 +91,7 @@ struct tUnknownPointers {
 };
 
 // A state a rider's animation is in: the clip it plays is found by its id in the list at 0x20.
-class cUnknown151980 {
+class cAnimPlayer {
 public:
     int isCurrentAnimEvent14JustSet();
     int isCurrentAnimEvent14Set();
@@ -151,33 +152,25 @@ public:
 
     /* 0x00 */ int Unknown00;
     /* 0x04 */ int Unknown04;
-    /* 0x08 */ int Unknown08; // the clip's id, and an index into D_002AC2C0
+    /* 0x08 */ int Unknown08; // the clip's id, and an index into gRiderSequenceInfo
     /* 0x0C */ int Unknown0C;
     /* 0x10 */ float Unknown10;
     /* 0x14 */ unsigned int Unknown14;
     /* 0x18 */ int Unknown18;
     /* 0x1C */ char* Unknown1C;
-    /* 0x20 */ cUnknown148998 Unknown20;
+    /* 0x20 */ cSkelSequenceList Unknown20;
 };
-
-struct tUnknownAnimDef {
-    /* 0x0 */ int Unknown00;
-    /* 0x4 */ int Unknown04;
-    /* 0x8 */ int Unknown08;
-};
-
-extern const tUnknownAnimDef D_002AC2C0[];
 
 int playBoarderClip(int player, int clip, int arg, int priority);
-float getClipStateProgress(cUnknown149138* state);
+float getClipStateProgress(cBoarderSequence* state);
 int initClipState(int a, int b, int c, int d, int e, int f, int g);
 int startClipState(int a, int b, int c, int d, int g, int one);
 // The animation player again, as the class that starts a clip (SSX Tricky's cBoarderAnim; src/ai/ai.h still
 // has Tricky's layout of it, which this file does not include): the first virtual prepares a new state.
-class cUnknownAnimStarter : public cUnknown151980 {
+class cUnknownAnimStarter : public cAnimPlayer {
 public:
-    /* ..... */ char UnknownPad[0x3D4 - sizeof(cUnknown151980)];
-    virtual void func_00(cUnknown149138* state);
+    /* ..... */ char UnknownPad[0x3D4 - sizeof(cAnimPlayer)];
+    virtual void func_00(cBoarderSequence* state);
     virtual void unknownSlot2();
     virtual int handlerA();
     virtual int handlerB();
@@ -198,30 +191,24 @@ struct tUnknownStartRow {
 extern tUnknownStartRow kCharacterStateAnims[];
 extern int D_002AEC68[3]; // what a clip's description starts as
 
-// A clip's description: the clip, what kind of state plays it, and its flags.
-struct tUnknownClipDesc {
-    /* 0x0 */ int Clip;
-    /* 0x4 */ int Kind;
-    /* 0x8 */ unsigned int Flags;
-};
 // The part of a played clip that its virtual (vtable at 0x1D0) frees it through.
 class cUnknownStateNode {
 public:
     /* 0x000 */ char Unknown000[0x1D0];
     virtual void unknownSlot1();
 };
-extern "C" void crossFadeClipState(cUnknown148998* list, cUnknown149138* state, int frames);
-extern "C" int getMinFramesLeft(cUnknown148998* list);
-extern "C" int getClipStateFramesLeft(cUnknown149138* state);
-extern "C" void fadeInClipState(cUnknown149138* state, int frames);
+extern "C" void crossFadeClipState(cSkelSequenceList* list, cBoarderSequence* state, int frames);
+extern "C" int getMinFramesLeft(cSkelSequenceList* list);
+extern "C" int getClipStateFramesLeft(cBoarderSequence* state);
+extern "C" void fadeInClipState(cBoarderSequence* state, int frames);
 extern const int D_002AD6C0[];
 extern const int D_002AD6D0[][3];
 extern const int D_002AD6E8[][2];
 extern const int D_002AD700[];
 // The animation player of the clip's rider.
-static inline cUnknown151980* riderPlayer(cUnknown149138* state)
+static inline cAnimPlayer* riderPlayer(cBoarderSequence* state)
 {
-    return *reinterpret_cast<cUnknown151980**>(reinterpret_cast<char*>(state->Rider) + 0x6CF4);
+    return *reinterpret_cast<cAnimPlayer**>(reinterpret_cast<char*>(state->Rider) + 0x6CF4);
 }
 extern int D_002AD718[][4];
 extern const int D_002AD748[][6];
@@ -230,7 +217,7 @@ extern const int D_002AD790[10][5];
 float fCos(float angle); // the cosine
 
 // Puts a layer's clip the given part of the way through.
-static inline void setClipPosition(cUnknown149138* state, int layer, float part)
+static inline void setClipPosition(cBoarderSequence* state, int layer, float part)
 {
     float frame = part * static_cast<float>(static_cast<int>(state->Anims[layer]->Unknown08->Count) - 1);
     if (frame < 0.0f) {
@@ -241,14 +228,14 @@ static inline void setClipPosition(cUnknown149138* state, int layer, float part)
 }
 
 extern "C" void MEM_copy(void* dest, const void* src, unsigned int size);
-extern "C" cUnknown149138* newBoarderClipState(cUnknown151980* self);
-extern "C" void setStateClip(cUnknown149138* state, int layer, int clip);
-extern "C" void advanceClipState(cUnknown149138* state, float weight);
+extern "C" cBoarderSequence* newBoarderClipState(cAnimPlayer* self);
+extern "C" void setStateClip(cBoarderSequence* state, int layer, int clip);
+extern "C" void advanceClipState(cBoarderSequence* state, float weight);
 extern "C" void writeClipStates(void* states, cBxReplayFrame* frame);
 extern "C" void readClipStates(void* states, cBxReplayFrame* frame);
 int func_00149E40(int a, int b, int c, int d, int e, int f, int g);
 unsigned int _AIrand(); // a random number
-extern "C" void updateBoarderPose(cUnknown151980* self);
+extern "C" void updateBoarderPose(cAnimPlayer* self);
 
 // One joint's three angles, as a clip's frames hold them (descriptive names).
 struct tJointAngles {
@@ -258,7 +245,7 @@ struct tJointAngles {
 };
 extern tJointAngles gBlendJointAngles[];
 
-// The members of a clip state (cUnknown149138) that the pose blend reads and writes (descriptive names).
+// The members of a clip state (cBoarderSequence) that the pose blend reads and writes (descriptive names).
 struct tPoseState {
     /* 0x000 */ char Unknown000[0x14];
     /* 0x014 */ float Heading;
@@ -266,8 +253,8 @@ struct tPoseState {
     /* 0x01C */ char JointCount;
     /* 0x020 */ char Unknown020[0xC];
     /* 0x02C */ int HasExtras;
-    /* 0x030 */ cUnknown149138* Unknown30;
-    /* 0x034 */ cUnknown149138* Next;
+    /* 0x030 */ cBoarderSequence* Unknown30;
+    /* 0x034 */ cBoarderSequence* Next;
     /* 0x038 */ tJointAngles Joints[22];
     /* 0x0BC */ t3Vector Extras[22];
     /* 0x1C4 */ t3Vector Position;
@@ -290,13 +277,13 @@ public:
     void func_001EE548();
     void func_001EE588();
 };
-extern "C" void addAnimToPose(void* joint, cUnknown149138* state);
+extern "C" void addAnimToPose(void* joint, cBoarderSequence* state);
 
 // What updateBoarderPose hands the pose blend: a state and its layers' clips.
 struct tPoseBlend {
     /* 0x00 */ tPoseState* State;
-    /* 0x04 */ cUnknown149138* Unknown04;
-    /* 0x08 */ cUnknown149138* Unknown08;
+    /* 0x04 */ cBoarderSequence* Unknown04;
+    /* 0x08 */ cBoarderSequence* Unknown08;
     /* 0x0C */ int Count;
     /* 0x10 */ cUnknown147658* Entries[3];
 };
@@ -323,13 +310,13 @@ INCLUDE_ASM("ai/boarderanim", initClipState__Fiiiiiii);
 // 88.3%: differing rows checked against the assembly; register use differs.
 int initClipState(int a, int b, int c, int d, int e, int f, int g)
 {
-    cUnknown149138* state = reinterpret_cast<cUnknown149138*>(b);
-    const tUnknownClipDesc* desc = reinterpret_cast<const tUnknownClipDesc*>(g);
+    cBoarderSequence* state = reinterpret_cast<cBoarderSequence*>(b);
+    const tRiderSequenceInfo* desc = reinterpret_cast<const tRiderSequenceInfo*>(g);
     state->Expired = 1;
     state->Id = d;
     state->Unknown28 = 1;
-    state->Unknown1E0 = desc->Kind;
-    setStateClip(state, 0, desc->Clip);
+    state->Unknown1E0 = desc->AnimCategory;
+    setStateClip(state, 0, desc->Anim);
     state->Count = 1;
     state->Unknown21C = 0;
     if (desc->Flags & 1) {
@@ -338,7 +325,7 @@ int initClipState(int a, int b, int c, int d, int e, int f, int g)
     if (desc->Flags & 8) {
         state->Unknown20 = 1;
     }
-    cUnknown151980* player = *reinterpret_cast<cUnknown151980**>(
+    cAnimPlayer* player = *reinterpret_cast<cAnimPlayer**>(
         reinterpret_cast<char*>(state->Rider) + 0x6CF4);
     state->Unknown20C = player->Unknown0C;
     state->Unknown14 = *reinterpret_cast<float*>(&player->Unknown18);
@@ -406,11 +393,11 @@ INCLUDE_ASM("ai/boarderanim", startClipState__Fiiiiii);
 // other's registers.
 int startClipState(int a, int b, int c, int d, int g, int one)
 {
-    cUnknown149138* state = reinterpret_cast<cUnknown149138*>(b);
-    cUnknown148998* list = reinterpret_cast<cUnknown148998*>(c);
-    const tUnknownClipDesc* desc = reinterpret_cast<const tUnknownClipDesc*>(g);
+    cBoarderSequence* state = reinterpret_cast<cBoarderSequence*>(b);
+    cSkelSequenceList* list = reinterpret_cast<cSkelSequenceList*>(c);
+    const tRiderSequenceInfo* desc = reinterpret_cast<const tRiderSequenceInfo*>(g);
     int frames = 0;
-    if (desc->Kind == 6) {
+    if (desc->AnimCategory == 6) {
         crossFadeClipState(list, state, 0);
         int left = getClipStateFramesLeft(state);
         state->Unknown08 = 0.0f;
@@ -442,8 +429,8 @@ int startClipState(int a, int b, int c, int d, int g, int one)
         break;
     }
     if (one) {
-        cUnknown149138* previous = list->findState(state->Id);
-        if (previous && desc->Kind != 0xF) {
+        cBoarderSequence* previous = list->findState(state->Id);
+        if (previous && desc->AnimCategory != 0xF) {
             list->fadeOutAll(3);
             fadeInClipState(previous, 3);
             reinterpret_cast<cUnknownStateNode*>(state)->unknownSlot1();
@@ -475,10 +462,10 @@ int func_00149868(int a, int b, int c, int d, int e, int f, int g)
 
 INCLUDE_ASM("ai/boarderanim", func_001498D8);
 #ifdef SKIP_ASM
-extern "C" int func_001498D8(int a, cUnknown149138* state, cUnknown148998* list, int d, int e, int f, int g)
+extern "C" int func_001498D8(int a, cBoarderSequence* state, cSkelSequenceList* list, int d, int e, int f, int g)
 {
     float frame = 0.0f;
-    cUnknown149138* current = list->findState(0);
+    cBoarderSequence* current = list->findState(0);
     if (current) {
         frame = current->Frames[0];
         reinterpret_cast<tUnknown1EAC20*>(list)->func_001EACB0(reinterpret_cast<tUnknown1EAC20*>(current));
@@ -499,7 +486,7 @@ INCLUDE_ASM("ai/boarderanim", func_001499E0);
 #ifdef SKIP_ASM
 // 90.9%: differing rows checked against the assembly; the choice is stored a little earlier, before the table's
 // address is complete.
-extern "C" int func_001499E0(int a, cUnknown149138* state, int c, int d, int e, int f, int g)
+extern "C" int func_001499E0(int a, cBoarderSequence* state, int c, int d, int e, int f, int g)
 {
     initClipState(a, reinterpret_cast<int>(state), c, d, e, f, g);
     int choice = _AIrand() % 3;
@@ -511,7 +498,7 @@ extern "C" int func_001499E0(int a, cUnknown149138* state, int c, int d, int e, 
 
 INCLUDE_ASM("ai/boarderanim", func_00149A90);
 #ifdef SKIP_ASM
-extern "C" int func_00149A90(int a, cUnknown149138* state, int c, int d, int e, int f, int g)
+extern "C" int func_00149A90(int a, cBoarderSequence* state, int c, int d, int e, int f, int g)
 {
     initClipState(a, reinterpret_cast<int>(state), c, d, e, f, g);
     int choice = state->Unknown21C = _AIrand() % 2;
@@ -528,7 +515,7 @@ extern "C" int func_00149A90(int a, cUnknown149138* state, int c, int d, int e, 
 
 INCLUDE_ASM("ai/boarderanim", func_00149B98);
 #ifdef SKIP_ASM
-extern "C" int func_00149B98(int a, cUnknown149138* state, int c, int d, int e, int f, int g)
+extern "C" int func_00149B98(int a, cBoarderSequence* state, int c, int d, int e, int f, int g)
 {
     initClipState(a, reinterpret_cast<int>(state), c, d, e, f, g);
     int choice = _AIrand() % 3;
@@ -545,7 +532,7 @@ extern "C" int func_00149B98(int a, cUnknown149138* state, int c, int d, int e, 
 INCLUDE_ASM("ai/boarderanim", func_00149C78);
 #ifdef SKIP_ASM
 // 90.9%: differing rows checked against the assembly; as func_001499E0.
-extern "C" int func_00149C78(int a, cUnknown149138* state, int c, int d, int e, int f, int g)
+extern "C" int func_00149C78(int a, cBoarderSequence* state, int c, int d, int e, int f, int g)
 {
     initClipState(a, reinterpret_cast<int>(state), c, d, e, f, g);
     int choice = _AIrand() % 5;
@@ -558,7 +545,7 @@ extern "C" int func_00149C78(int a, cUnknown149138* state, int c, int d, int e, 
 INCLUDE_ASM("ai/boarderanim", func_00149D28);
 #ifdef SKIP_ASM
 // 97.14%: register choice only
-extern "C" int func_00149D28(int a, cUnknown149138* state, int c, int d, int e, int f, int g)
+extern "C" int func_00149D28(int a, cBoarderSequence* state, int c, int d, int e, int f, int g)
 {
     initClipState(a, reinterpret_cast<int>(state), c, d, e, f, g);
     if (*reinterpret_cast<int*>(reinterpret_cast<char*>(state->Rider) + 0x344) == 2) {
@@ -590,7 +577,7 @@ int func_00149E40(int a, int b, int c, int d, int e, int f, int g)
 
 INCLUDE_ASM("ai/boarderanim", func_00149EB0);
 #ifdef SKIP_ASM
-extern "C" void func_00149EB0(void* self, cUnknown149138* state)
+extern "C" void func_00149EB0(void* self, cBoarderSequence* state)
 {
     float amount = *reinterpret_cast<float*>(reinterpret_cast<char*>(state->Rider) + 0x180);
     setStateClip(state, 0, 0x42);
@@ -608,7 +595,7 @@ extern "C" void func_00149EB0(void* self, cUnknown149138* state)
 INCLUDE_ASM("ai/boarderanim", func_00149F48);
 #ifdef SKIP_ASM
 // 94.5%: differing rows checked against the assembly; the two absolute values are worked out in another order.
-extern "C" void func_00149F48(void* self, cUnknown149138* state)
+extern "C" void func_00149F48(void* self, cBoarderSequence* state)
 {
     char* rider = reinterpret_cast<char*>(state->Rider);
     float x = *reinterpret_cast<float*>(rider + 0x1E0);
@@ -657,7 +644,7 @@ INCLUDE_ASM("ai/boarderanim", func_0014A0F8);
 #ifdef SKIP_ASM
 // 92.3%: differing rows checked against the assembly; the call is made before the frame count is taken from the
 // clip.
-extern "C" void func_0014A0F8(void* self, cUnknown149138* state)
+extern "C" void func_0014A0F8(void* self, cBoarderSequence* state)
 {
     float amount = tUnknownRiderFloats::get(state)->Unknown198;
     setStateClip(state, 0, 0x65);
@@ -681,7 +668,7 @@ INCLUDE_ASM("ai/boarderanim", func_0014A1C8);
 #ifdef SKIP_ASM
 // 98.9%: differing rows checked against the assembly; the two absolute values and the blend are loaded in another
 // order.
-extern "C" void func_0014A1C8(void* self, cUnknown149138* state)
+extern "C" void func_0014A1C8(void* self, cBoarderSequence* state)
 {
     char* rider = reinterpret_cast<char*>(state->Rider);
     float x = *reinterpret_cast<float*>(rider + 0x1A4);
@@ -754,7 +741,7 @@ extern "C" void func_0014A1C8(void* self, cUnknown149138* state)
 INCLUDE_ASM("ai/boarderanim", func_0014A5C0);
 #ifdef SKIP_ASM
 // 97.3%: differing rows checked against the assembly; load and store order differ.
-extern "C" void func_0014A5C0(void* self, cUnknown149138* state)
+extern "C" void func_0014A5C0(void* self, cBoarderSequence* state)
 {
     char* rider = reinterpret_cast<char*>(state->Rider);
     float x = *reinterpret_cast<float*>(rider + 0x1A4);
@@ -849,7 +836,7 @@ void func_0014AAA8()
 
 INCLUDE_ASM("ai/boarderanim", func_0014AAB0);
 #ifdef SKIP_ASM
-extern "C" void func_0014AAB0(void* self, cUnknown149138* state)
+extern "C" void func_0014AAB0(void* self, cBoarderSequence* state)
 {
     advanceClipState(state, 1.0f);
     if (state->Anims[0]->Unknown08->Unknown10[1] < state->Frames[0]) {
@@ -858,9 +845,9 @@ extern "C" void func_0014AAB0(void* self, cUnknown149138* state)
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", func_0014AB18__FPvP14cUnknown149138);
+INCLUDE_ASM("ai/boarderanim", func_0014AB18__FPvP16cBoarderSequence);
 #ifdef SKIP_ASM
-void func_0014AB18(void* self, cUnknown149138* state)
+void func_0014AB18(void* self, cBoarderSequence* state)
 {
     float frame = (1.0f - tUnknownRiderFloats::get(state)->Unknown1C8) *
                   static_cast<float>(state->Anims[0]->Unknown08->Unknown10[1] - 1);
@@ -872,9 +859,9 @@ void func_0014AB18(void* self, cUnknown149138* state)
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", func_0014AB70__FPvP14cUnknown149138);
+INCLUDE_ASM("ai/boarderanim", func_0014AB70__FPvP16cBoarderSequence);
 #ifdef SKIP_ASM
-void func_0014AB70(void* self, cUnknown149138* state)
+void func_0014AB70(void* self, cBoarderSequence* state)
 {
     float frame = tUnknownRiderFloats::get(state)->Unknown198 *
                   static_cast<float>(static_cast<int>(state->Anims[0]->Unknown08->Count) - 1);
@@ -899,7 +886,7 @@ INCLUDE_ASM("ai/boarderanim", func_0014ABC8);
 // 91.0%: differing rows checked against the assembly; the frame slot is addressed from another base register and
 // the counter steps a little later.
 // Blends up to three of the clips for eight directions by the rider's stick.
-extern "C" void func_0014ABC8(void* self, cUnknown149138* state)
+extern "C" void func_0014ABC8(void* self, cBoarderSequence* state)
 {
     char* rider = reinterpret_cast<char*>(state->Rider);
     float x = *reinterpret_cast<float*>(rider + 0x1B0);
@@ -968,7 +955,7 @@ extern "C" void func_0014ABC8(void* self, cUnknown149138* state)
 INCLUDE_ASM("ai/boarderanim", func_0014B550);
 #ifdef SKIP_ASM
 // 94.9%: differing rows checked against the assembly; load and store order differ.
-extern "C" void func_0014B550(void* self, cUnknown149138* state)
+extern "C" void func_0014B550(void* self, cBoarderSequence* state)
 {
     char* rider = reinterpret_cast<char*>(state->Rider);
     int stance = *reinterpret_cast<int*>(rider + 0x344);
@@ -1013,9 +1000,9 @@ void func_0014B788()
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", func_0014B790__FPvP14cUnknown149138);
+INCLUDE_ASM("ai/boarderanim", func_0014B790__FPvP16cBoarderSequence);
 #ifdef SKIP_ASM
-void func_0014B790(void* self, cUnknown149138* state)
+void func_0014B790(void* self, cBoarderSequence* state)
 {
     float frame = (1.0f - tUnknownRiderFloats::get(state)->Unknown198) *
                   static_cast<float>(static_cast<int>(state->Anims[0]->Unknown08->Count) - 1);
@@ -1027,36 +1014,36 @@ void func_0014B790(void* self, cUnknown149138* state)
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", func_0014B7F0__FPvP14cUnknown149138P14tUnknown1EAC20);
+INCLUDE_ASM("ai/boarderanim", func_0014B7F0__FPvP16cBoarderSequenceP14tUnknown1EAC20);
 #ifdef SKIP_ASM
-int func_0014B7F0(void* self, cUnknown149138* state, tUnknown1EAC20* from)
+int func_0014B7F0(void* self, cBoarderSequence* state, tUnknown1EAC20* from)
 {
     from->func_001EACB0(reinterpret_cast<tUnknown1EAC20*>(state));
     return playBoarderClip(reinterpret_cast<tUnknownRiderView*>(state->Rider)->Voice, 0x37, 0, 5);
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", func_0014B830__FPvP14cUnknown149138P14tUnknown1EAC20);
+INCLUDE_ASM("ai/boarderanim", func_0014B830__FPvP16cBoarderSequenceP14tUnknown1EAC20);
 #ifdef SKIP_ASM
-int func_0014B830(void* self, cUnknown149138* state, tUnknown1EAC20* from)
+int func_0014B830(void* self, cBoarderSequence* state, tUnknown1EAC20* from)
 {
     from->func_001EACB0(reinterpret_cast<tUnknown1EAC20*>(state));
     return playBoarderClip(reinterpret_cast<tUnknownRiderView*>(state->Rider)->Voice, 0x10, 0, 5);
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", func_0014B870__FPvP14cUnknown149138P14tUnknown1EAC20);
+INCLUDE_ASM("ai/boarderanim", func_0014B870__FPvP16cBoarderSequenceP14tUnknown1EAC20);
 #ifdef SKIP_ASM
-int func_0014B870(void* self, cUnknown149138* state, tUnknown1EAC20* from)
+int func_0014B870(void* self, cBoarderSequence* state, tUnknown1EAC20* from)
 {
     from->func_001EACB0(reinterpret_cast<tUnknown1EAC20*>(state));
     return playBoarderClip(reinterpret_cast<tUnknownRiderView*>(state->Rider)->Voice, 0x5, 0, 5);
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", func_0014B8B0__FPvP14cUnknown149138P14tUnknown1EAC20);
+INCLUDE_ASM("ai/boarderanim", func_0014B8B0__FPvP16cBoarderSequenceP14tUnknown1EAC20);
 #ifdef SKIP_ASM
-int func_0014B8B0(void* self, cUnknown149138* state, tUnknown1EAC20* from)
+int func_0014B8B0(void* self, cBoarderSequence* state, tUnknown1EAC20* from)
 {
     from->func_001EACB0(reinterpret_cast<tUnknown1EAC20*>(state));
     return playBoarderClip(reinterpret_cast<tUnknownRiderView*>(state->Rider)->Voice, 0x2, 0, 5);
@@ -1065,7 +1052,7 @@ int func_0014B8B0(void* self, cUnknown149138* state, tUnknown1EAC20* from)
 
 INCLUDE_ASM("ai/boarderanim", func_0014B8F0);
 #ifdef SKIP_ASM
-extern "C" int func_0014B8F0(void* self, cUnknown149138* state, tUnknown1EAC20* states)
+extern "C" int func_0014B8F0(void* self, cBoarderSequence* state, tUnknown1EAC20* states)
 {
     states->func_001EACB0(reinterpret_cast<tUnknown1EAC20*>(state));
     char* rider = reinterpret_cast<char*>(state->Rider);
@@ -1085,9 +1072,9 @@ extern "C" int func_0014B8F0(void* self, cUnknown149138* state, tUnknown1EAC20* 
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", func_0014B960__FPvP14cUnknown149138P14tUnknown1EAC20);
+INCLUDE_ASM("ai/boarderanim", func_0014B960__FPvP16cBoarderSequenceP14tUnknown1EAC20);
 #ifdef SKIP_ASM
-int func_0014B960(void* self, cUnknown149138* state, tUnknown1EAC20* from)
+int func_0014B960(void* self, cBoarderSequence* state, tUnknown1EAC20* from)
 {
     from->func_001EACB0(reinterpret_cast<tUnknown1EAC20*>(state));
     return playBoarderClip(reinterpret_cast<tUnknownRiderView*>(state->Rider)->Voice, 0x50, 0, 5);
@@ -1101,7 +1088,7 @@ INCLUDE_ASM("ai/boarderanim", func_0014B9A0);
 static inline bool isState0xAE(int id) { return id == 0xAE; } // descriptive names
 static inline bool isState0xAF(int id) { return id == 0xAF; }
 
-extern "C" int func_0014B9A0(void* self, cUnknown149138* state, tUnknown1EAC20* list)
+extern "C" int func_0014B9A0(void* self, cBoarderSequence* state, tUnknown1EAC20* list)
 {
     int id = state->Id;
     list->func_001EACB0(reinterpret_cast<tUnknown1EAC20*>(state));
@@ -1144,9 +1131,9 @@ extern "C" int func_0014B9A0(void* self, cUnknown149138* state, tUnknown1EAC20* 
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", func_0014BB48__FPvP14cUnknown149138P14tUnknown1EAC20);
+INCLUDE_ASM("ai/boarderanim", func_0014BB48__FPvP16cBoarderSequenceP14tUnknown1EAC20);
 #ifdef SKIP_ASM
-int func_0014BB48(void* self, cUnknown149138* state, tUnknown1EAC20* from)
+int func_0014BB48(void* self, cBoarderSequence* state, tUnknown1EAC20* from)
 {
     from->func_001EACB0(reinterpret_cast<tUnknown1EAC20*>(state));
     int result = playBoarderClip(reinterpret_cast<tUnknownRiderView*>(state->Rider)->Voice, 0x52, 0, 5);
@@ -1157,12 +1144,12 @@ int func_0014BB48(void* self, cUnknown149138* state, tUnknown1EAC20* from)
 
 INCLUDE_ASM("ai/boarderanim", func_0014BB98);
 #ifdef SKIP_ASM
-static inline cUnknown151980* playerOf(char* rider) // descriptive name
+static inline cAnimPlayer* playerOf(char* rider) // descriptive name
 {
-    return *reinterpret_cast<cUnknown151980**>(rider + 0x6CF4);
+    return *reinterpret_cast<cAnimPlayer**>(rider + 0x6CF4);
 }
 
-extern "C" int func_0014BB98(void* self, cUnknown149138* state, tUnknown1EAC20* list, int kind)
+extern "C" int func_0014BB98(void* self, cBoarderSequence* state, tUnknown1EAC20* list, int kind)
 {
     char* rider = reinterpret_cast<char*>(state->Rider);
     list->func_001EACB0(reinterpret_cast<tUnknown1EAC20*>(state));
@@ -1229,13 +1216,13 @@ extern "C" int func_0014BB98(void* self, cUnknown149138* state, tUnknown1EAC20* 
 
 INCLUDE_ASM("ai/boarderanim", func_0014BD68);
 #ifdef SKIP_ASM
-extern "C" int func_0014BD68(void* self, cUnknown149138* state, tUnknown1EAC20* states, int fallback)
+extern "C" int func_0014BD68(void* self, cBoarderSequence* state, tUnknown1EAC20* states, int fallback)
 {
     float amount = *reinterpret_cast<float*>(reinterpret_cast<char*>(state) + 0x8);
     if (amount == 0.0f) {
         states->func_001EACB0(reinterpret_cast<tUnknown1EAC20*>(state));
         for (int i = 0; i < 10; i++) {
-            cUnknown149138* other = states->getNode(i);
+            cBoarderSequence* other = states->getNode(i);
             if (other) {
                 return other->Id;
             }
@@ -1248,9 +1235,9 @@ extern "C" int func_0014BD68(void* self, cUnknown149138* state, tUnknown1EAC20* 
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", func_0014BE28__FPvP14cUnknown149138P14tUnknown1EAC20);
+INCLUDE_ASM("ai/boarderanim", func_0014BE28__FPvP16cBoarderSequenceP14tUnknown1EAC20);
 #ifdef SKIP_ASM
-int func_0014BE28(void* self, cUnknown149138* state, tUnknown1EAC20* from)
+int func_0014BE28(void* self, cBoarderSequence* state, tUnknown1EAC20* from)
 {
     tUnknownRiderView* rider = reinterpret_cast<tUnknownRiderView*>(state->Rider);
     from->func_001EACB0(reinterpret_cast<tUnknown1EAC20*>(state));
@@ -1261,27 +1248,27 @@ int func_0014BE28(void* self, cUnknown149138* state, tUnknown1EAC20* from)
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", func_0014BE78__FPvP14cUnknown149138P14tUnknown1EAC20);
+INCLUDE_ASM("ai/boarderanim", func_0014BE78__FPvP16cBoarderSequenceP14tUnknown1EAC20);
 #ifdef SKIP_ASM
-int func_0014BE78(void* self, cUnknown149138* state, tUnknown1EAC20* from)
+int func_0014BE78(void* self, cBoarderSequence* state, tUnknown1EAC20* from)
 {
     from->func_001EACB0(reinterpret_cast<tUnknown1EAC20*>(state));
     return playBoarderClip(reinterpret_cast<tUnknownRiderView*>(state->Rider)->Voice, 0x7C, 0, 5);
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", func_0014BEB8__FPvP14cUnknown149138P14tUnknown1EAC20);
+INCLUDE_ASM("ai/boarderanim", func_0014BEB8__FPvP16cBoarderSequenceP14tUnknown1EAC20);
 #ifdef SKIP_ASM
-int func_0014BEB8(void* self, cUnknown149138* state, tUnknown1EAC20* from)
+int func_0014BEB8(void* self, cBoarderSequence* state, tUnknown1EAC20* from)
 {
     from->func_001EACB0(reinterpret_cast<tUnknown1EAC20*>(state));
     return playBoarderClip(reinterpret_cast<tUnknownRiderView*>(state->Rider)->Voice, 0x7B, 0, 5);
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", func_0014BEF8__FPvP14cUnknown149138P14tUnknown1EAC20i);
+INCLUDE_ASM("ai/boarderanim", func_0014BEF8__FPvP16cBoarderSequenceP14tUnknown1EAC20i);
 #ifdef SKIP_ASM
-int func_0014BEF8(void* self, cUnknown149138* state, tUnknown1EAC20* from, int sound)
+int func_0014BEF8(void* self, cBoarderSequence* state, tUnknown1EAC20* from, int sound)
 {
     int result = 0x1A6;
     if (sound != state->Id) {
@@ -1324,10 +1311,10 @@ extern "C" void readBoarderAnimStates(tUnknownStateRecord* self, cBxReplayFrame*
 
 INCLUDE_ASM("ai/boarderanim", newBoarderClipState);
 #ifdef SKIP_ASM
-extern "C" cUnknown149138* newBoarderClipState(cUnknown151980* self)
+extern "C" cBoarderSequence* newBoarderClipState(cAnimPlayer* self)
 {
     cUnknown146910* banks = &gAnimBankMan;
-    cUnknown149138* state = static_cast<cUnknown149138*>(banks->PoolB.allocStateNode());
+    cBoarderSequence* state = static_cast<cBoarderSequence*>(banks->PoolB.allocStateNode());
     state->Rider = reinterpret_cast<cUnknownRider*>(self->Unknown1C);
     return state;
 }
@@ -1335,12 +1322,12 @@ extern "C" cUnknown149138* newBoarderClipState(cUnknown151980* self)
 
 INCLUDE_ASM("ai/boarderanim", updateBoarderAnim);
 #ifdef SKIP_ASM
-extern "C" void updateBoarderAnim(cUnknown151980* self, float delta)
+extern "C" void updateBoarderAnim(cAnimPlayer* self, float delta)
 {
-    cUnknown148998* list = &self->Unknown20;
+    cSkelSequenceList* list = &self->Unknown20;
     if (reinterpret_cast<tUnknown1EAC20*>(list)->getCount()) {
-        cUnknown149138* end = self->Unknown20.end();
-        for (cUnknown149138* state = list->Head; state != end; state = state->Next) {
+        cBoarderSequence* end = self->Unknown20.end();
+        for (cBoarderSequence* state = list->Head; state != end; state = state->Next) {
             if (state->Unknown200) {
                 tUnknownStateHandler* handler = reinterpret_cast<tUnknownStateHandler*>(state->Unknown238);
                 if (handler) {
@@ -1360,20 +1347,20 @@ INCLUDE_ASM("ai/boarderanim", func_0014C0F0);
 #ifdef SKIP_ASM
 // 84.3%: checked against the assembly; the behaviour is the same; the constant 0x1A6 is hoisted out of the loop,
 // which retail does not do.
-extern "C" void func_0014C0F0(cUnknown151980* self)
+extern "C" void func_0014C0F0(cAnimPlayer* self)
 {
-    cUnknown148998* list = &self->Unknown20;
+    cSkelSequenceList* list = &self->Unknown20;
     if (reinterpret_cast<tUnknown1EAC20*>(list)->getCount()) {
-        cUnknown149138* found[10];
+        cBoarderSequence* found[10];
         int count = 0;
-        cUnknown149138* end = self->Unknown20.end();
-        for (cUnknown149138* state = list->Head; state != end; state = state->Next) {
+        cBoarderSequence* end = self->Unknown20.end();
+        for (cBoarderSequence* state = list->Head; state != end; state = state->Next) {
             if (*reinterpret_cast<int*>(reinterpret_cast<char*>(state) + 0x24)) {
                 found[count++] = state;
             }
         }
         for (int i = 0; i < count; i++) {
-            cUnknown149138* state = found[i];
+            cBoarderSequence* state = found[i];
             if (state->Expired) {
                 tUnknownStateEnd* handler = reinterpret_cast<tUnknownStateEnd*>(state->Unknown23C);
                 if (handler) {
@@ -1576,7 +1563,7 @@ INCLUDE_ASM("ai/boarderanim", updateBoarderPose);
 // 69.7%: checked against the assembly; the behaviour is the same; registers and the set-up of the two loops (the
 // clip count is stored after the loop).
 // Poses the rider's model from the clips being played: each active clip state, layer by layer.
-extern "C" void updateBoarderPose(cUnknown151980* self)
+extern "C" void updateBoarderPose(cAnimPlayer* self)
 {
     tUnknown1EAC20* list = reinterpret_cast<tUnknown1EAC20*>(&self->Unknown20);
     if (!list->getCount()) {
@@ -1584,8 +1571,8 @@ extern "C" void updateBoarderPose(cUnknown151980* self)
     }
     ASSERT(list->getCount());
     reinterpret_cast<tUnknown1EE3E8*>(self->Unknown1C + 0x6CC)->func_001EE548();
-    cUnknown149138* state;
-    cUnknown149138* next;
+    cBoarderSequence* state;
+    cBoarderSequence* next;
     for (state = self->Unknown20.Head; state != self->Unknown20.end(); state = next) {
         const tUnknownClipHeader* header = state->Anims[0]->Unknown08;
         next = state->Next;
@@ -1627,7 +1614,7 @@ extern "C" void updateBoarderPose(cUnknown151980* self)
 #endif
 
 #ifdef SKIP_ASM
-// The clips' descriptions (D_002AC2C0, at the end of the file) have one for each case of the switch below.
+// The clips' descriptions (gRiderSequenceInfo, at the end of the file) have one for each case of the switch below.
 #endif
 
 INCLUDE_ASM("ai/boarderanim", playBoarderClip__Fiiii);
@@ -1635,1696 +1622,1696 @@ INCLUDE_ASM("ai/boarderanim", playBoarderClip__Fiiii);
 // Starts a clip on a player: one of the handlers per clip id, with that clip's description, then the voice's event.
 int playBoarderClip(int self, int clip, int arg, int priority)
 {
-    cUnknown151980* player = reinterpret_cast<cUnknown151980*>(self);
+    cAnimPlayer* player = reinterpret_cast<cAnimPlayer*>(self);
     int result = 0x1A6;
-    cUnknown149138* state = newBoarderClipState(player);
+    cBoarderSequence* state = newBoarderClipState(player);
     state->Id = clip;
     reinterpret_cast<cUnknownAnimStarter*>(player)->func_00(state);
     int stateArg = reinterpret_cast<int>(state);
     int sound = 0;
     switch (clip) {
     case 0x0:
-        result = func_001497F8(self + 0x3D8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0));
+        result = func_001497F8(self + 0x3D8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo));
         sound = 14;
         break;
     case 0x1:
-        result = func_001498D8(self + 0x3E0, state, &player->Unknown20, clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[1]));
+        result = func_001498D8(self + 0x3E0, state, &player->Unknown20, clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[1]));
         sound = 14;
         break;
     case 0x2:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[2]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[2]));
         sound = 14;
         break;
     case 0x3:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[3]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[3]));
         sound = 14;
         break;
     case 0x4:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[4]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[4]));
         sound = 14;
         break;
     case 0x5:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[5]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[5]));
         sound = 14;
         break;
     case 0x6:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[6]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[6]));
         sound = 14;
         break;
     case 0x7:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[7]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[7]));
         sound = 14;
         break;
     case 0x8:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[8]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[8]));
         sound = 14;
         break;
     case 0x9:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[9]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[9]));
         sound = 14;
         break;
     case 0xA:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[10]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[10]));
         sound = 14;
         break;
     case 0xB:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[11]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[11]));
         sound = 14;
         break;
     case 0xC:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[12]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[12]));
         sound = 14;
         break;
     case 0xD:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[13]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[13]));
         sound = 14;
         break;
     case 0xE:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[14]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[14]));
         sound = 14;
         break;
     case 0xF:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[15]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[15]));
         sound = 14;
         break;
     case 0x10:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[16]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[16]));
         sound = 14;
         break;
     case 0x11:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[17]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[17]));
         sound = 14;
         break;
     case 0x12:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[18]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[18]));
         sound = 14;
         break;
     case 0x13:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[19]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[19]));
         sound = 14;
         break;
     case 0x14:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[20]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[20]));
         sound = 14;
         break;
     case 0x15:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[21]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[21]));
         sound = 14;
         break;
     case 0x16:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[22]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[22]));
         sound = 14;
         break;
     case 0x17:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[23]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[23]));
         sound = 14;
         break;
     case 0x18:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[24]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[24]));
         sound = 14;
         break;
     case 0x19:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[25]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[25]));
         sound = 14;
         break;
     case 0x1A:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[26]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[26]));
         sound = 14;
         break;
     case 0x1B:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[27]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[27]));
         sound = 14;
         break;
     case 0x1C:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[28]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[28]));
         sound = 14;
         break;
     case 0x1D:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[29]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[29]));
         sound = 14;
         break;
     case 0x1E:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[30]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[30]));
         sound = 14;
         break;
     case 0x1F:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[31]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[31]));
         sound = 14;
         break;
     case 0x20:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[32]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[32]));
         sound = 14;
         break;
     case 0x21:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[33]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[33]));
         sound = 14;
         break;
     case 0x22:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[34]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[34]));
         sound = 14;
         break;
     case 0x23:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[35]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[35]));
         sound = 14;
         break;
     case 0x24:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[36]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[36]));
         sound = 14;
         break;
     case 0x25:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[37]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[37]));
         sound = 14;
         break;
     case 0x26:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[38]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[38]));
         sound = 14;
         break;
     case 0x27:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[39]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[39]));
         sound = 14;
         break;
     case 0x28:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[40]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[40]));
         sound = 14;
         break;
     case 0x29:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[41]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[41]));
         sound = 14;
         break;
     case 0x2A:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[42]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[42]));
         sound = 14;
         break;
     case 0x2B:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[43]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[43]));
         sound = 14;
         break;
     case 0x2C:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[44]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[44]));
         sound = 14;
         break;
     case 0x2D:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[45]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[45]));
         sound = 14;
         break;
     case 0x2E:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[46]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[46]));
         sound = 14;
         break;
     case 0x2F:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[47]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[47]));
         sound = 14;
         break;
     case 0x30:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[48]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[48]));
         sound = 14;
         break;
     case 0x31:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[49]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[49]));
         sound = 14;
         break;
     case 0x32:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[50]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[50]));
         sound = 14;
         break;
     case 0x33:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[51]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[51]));
         sound = 14;
         break;
     case 0x34:
-        result = func_00149868(self + 0x3DC, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[52]));
+        result = func_00149868(self + 0x3DC, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[52]));
         sound = 2;
         break;
     case 0x35:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[53]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[53]));
         sound = 2;
         break;
     case 0x36:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[54]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[54]));
         sound = 2;
         break;
     case 0x37:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[55]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[55]));
         sound = 2;
         break;
     case 0x38:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[56]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[56]));
         sound = 2;
         break;
     case 0x39:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[57]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[57]));
         sound = 2;
         break;
     case 0x3A:
-        result = func_00149B98(self + 0x3E8, state, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[58]));
+        result = func_00149B98(self + 0x3E8, state, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[58]));
         sound = 6;
         break;
     case 0x3B:
-        result = func_00149B98(self + 0x3E8, state, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[59]));
+        result = func_00149B98(self + 0x3E8, state, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[59]));
         sound = 6;
         break;
     case 0x3C:
-        result = func_00149A90(self + 0x3EC, state, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[60]));
+        result = func_00149A90(self + 0x3EC, state, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[60]));
         sound = 6;
         break;
     case 0x3D:
-        result = func_00149A90(self + 0x3EC, state, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[61]));
+        result = func_00149A90(self + 0x3EC, state, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[61]));
         sound = 6;
         break;
     case 0x3E:
-        result = func_00149A90(self + 0x3EC, state, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[62]));
+        result = func_00149A90(self + 0x3EC, state, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[62]));
         sound = 6;
         break;
     case 0x3F:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[63]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[63]));
         sound = 6;
         break;
     case 0x40:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[64]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[64]));
         sound = 6;
         break;
     case 0x41:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[65]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[65]));
         sound = 6;
         break;
     case 0x42:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[66]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[66]));
         sound = 6;
         break;
     case 0x43:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[67]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[67]));
         sound = 6;
         break;
     case 0x44:
-        result = func_00149C78(self + 0x3F0, state, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[68]));
+        result = func_00149C78(self + 0x3F0, state, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[68]));
         sound = 6;
         break;
     case 0x45:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[69]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[69]));
         sound = 6;
         break;
     case 0x46:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[70]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[70]));
         sound = 7;
         break;
     case 0x47:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[71]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[71]));
         sound = 7;
         break;
     case 0x48:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[72]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[72]));
         sound = 7;
         break;
     case 0x49:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[73]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[73]));
         sound = 7;
         break;
     case 0x4A:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[74]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[74]));
         sound = 7;
         break;
     case 0x4B:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[75]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[75]));
         sound = 7;
         break;
     case 0x4C:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[76]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[76]));
         sound = 7;
         break;
     case 0x4D:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[77]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[77]));
         sound = 7;
         break;
     case 0x4E:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[78]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[78]));
         sound = 7;
         break;
     case 0x4F:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[79]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[79]));
         sound = 7;
         break;
     case 0x50:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[80]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[80]));
         sound = 2;
         break;
     case 0x51:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[81]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[81]));
         sound = 0;
         break;
     case 0x52:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[82]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[82]));
         sound = 0;
         break;
     case 0x53:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[83]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[83]));
         sound = 0;
         break;
     case 0x54:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[84]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[84]));
         sound = 0;
         break;
     case 0x55:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[85]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[85]));
         sound = 12;
         break;
     case 0x56:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[86]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[86]));
         sound = 12;
         break;
     case 0x57:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[87]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[87]));
         sound = 12;
         break;
     case 0x58:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[88]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[88]));
         sound = 12;
         break;
     case 0x59:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[89]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[89]));
         sound = 12;
         break;
     case 0x5A:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[90]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[90]));
         sound = 12;
         break;
     case 0x5B:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[91]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[91]));
         sound = 12;
         break;
     case 0x5C:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[92]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[92]));
         sound = 12;
         break;
     case 0x5D:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[93]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[93]));
         sound = 13;
         break;
     case 0x5E:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[94]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[94]));
         sound = 13;
         break;
     case 0x5F:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[95]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[95]));
         sound = 13;
         break;
     case 0x60:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[96]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[96]));
         sound = 13;
         break;
     case 0x61:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[97]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[97]));
         sound = 13;
         break;
     case 0x62:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[98]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[98]));
         sound = 13;
         break;
     case 0x63:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[99]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[99]));
         sound = 13;
         break;
     case 0x64:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[100]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[100]));
         sound = 13;
         break;
     case 0x65:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[101]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[101]));
         sound = 12;
         break;
     case 0x66:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[102]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[102]));
         sound = 12;
         break;
     case 0x67:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[103]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[103]));
         sound = 12;
         break;
     case 0x68:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[104]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[104]));
         sound = 12;
         break;
     case 0x69:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[105]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[105]));
         sound = 12;
         break;
     case 0x6A:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[106]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[106]));
         sound = 12;
         break;
     case 0x6B:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[107]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[107]));
         sound = 12;
         break;
     case 0x6C:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[108]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[108]));
         sound = 12;
         break;
     case 0x6D:
-        result = func_001499E0(self + 0x3E4, state, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[109]));
+        result = func_001499E0(self + 0x3E4, state, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[109]));
         sound = 8;
         break;
     case 0x6E:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[110]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[110]));
         sound = 8;
         break;
     case 0x6F:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[111]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[111]));
         sound = 8;
         break;
     case 0x70:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[112]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[112]));
         sound = 8;
         break;
     case 0x71:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[113]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[113]));
         sound = 8;
         break;
     case 0x72:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[114]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[114]));
         sound = 8;
         break;
     case 0x73:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[115]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[115]));
         sound = 1;
         break;
     case 0x74:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[116]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[116]));
         sound = 1;
         break;
     case 0x75:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[117]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[117]));
         sound = 1;
         break;
     case 0x76:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[118]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[118]));
         sound = 1;
         break;
     case 0x77:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[119]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[119]));
         sound = 1;
         break;
     case 0x78:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[120]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[120]));
         sound = 1;
         break;
     case 0x79:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[121]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[121]));
         sound = 18;
         break;
     case 0x7A:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[122]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[122]));
         sound = 18;
         break;
     case 0x7B:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[123]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[123]));
         sound = 18;
         break;
     case 0x7C:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[124]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[124]));
         sound = 17;
         break;
     case 0x7D:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[125]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[125]));
         sound = 17;
         break;
     case 0x7E:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[126]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[126]));
         sound = 17;
         break;
     case 0x7F:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[127]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[127]));
         sound = 17;
         break;
     case 0x80:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[128]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[128]));
         sound = 17;
         break;
     case 0x81:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[129]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[129]));
         sound = 17;
         break;
     case 0x82:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[130]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[130]));
         sound = 17;
         break;
     case 0x83:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[131]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[131]));
         sound = 17;
         break;
     case 0x84:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[132]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[132]));
         sound = 18;
         break;
     case 0x85:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[133]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[133]));
         sound = 18;
         break;
     case 0x86:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[134]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[134]));
         sound = 18;
         break;
     case 0x87:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[135]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[135]));
         sound = 18;
         break;
     case 0x88:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[136]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[136]));
         sound = 18;
         break;
     case 0x89:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[137]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[137]));
         sound = 18;
         break;
     case 0x8A:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[138]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[138]));
         sound = 5;
         break;
     case 0x8B:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[139]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[139]));
         sound = 5;
         break;
     case 0x8C:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[140]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[140]));
         sound = 5;
         break;
     case 0x8D:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[141]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[141]));
         sound = 5;
         break;
     case 0x8E:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[142]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[142]));
         sound = 5;
         break;
     case 0x8F:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[143]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[143]));
         sound = 5;
         break;
     case 0x90:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[144]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[144]));
         sound = 5;
         break;
     case 0x91:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[145]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[145]));
         sound = 5;
         break;
     case 0x92:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[146]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[146]));
         sound = 5;
         break;
     case 0x93:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[147]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[147]));
         sound = 5;
         break;
     case 0x94:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[148]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[148]));
         sound = 10;
         break;
     case 0x95:
-        result = func_00149D28(self + 0x3F4, state, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[149]));
+        result = func_00149D28(self + 0x3F4, state, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[149]));
         sound = 10;
         break;
     case 0x96:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[150]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[150]));
         sound = 10;
         break;
     case 0x97:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[151]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[151]));
         sound = 10;
         break;
     case 0x98:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[152]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[152]));
         sound = 11;
         break;
     case 0x99:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[153]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[153]));
         sound = 11;
         break;
     case 0x9A:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[154]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[154]));
         sound = 11;
         break;
     case 0x9B:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[155]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[155]));
         sound = 11;
         break;
     case 0x9C:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[156]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[156]));
         sound = 11;
         break;
     case 0x9D:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[157]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[157]));
         sound = 11;
         break;
     case 0x9E:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[158]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[158]));
         sound = 11;
         break;
     case 0x9F:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[159]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[159]));
         sound = 11;
         break;
     case 0xA0:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[160]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[160]));
         sound = 10;
         break;
     case 0xA1:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[161]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[161]));
         sound = 10;
         break;
     case 0xA2:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[162]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[162]));
         sound = 10;
         break;
     case 0xA3:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[163]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[163]));
         sound = 10;
         break;
     case 0xA4:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[164]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[164]));
         sound = 10;
         break;
     case 0xA5:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[165]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[165]));
         sound = 10;
         break;
     case 0xA6:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[166]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[166]));
         sound = 10;
         break;
     case 0xA7:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[167]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[167]));
         sound = 10;
         break;
     case 0xA8:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[168]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[168]));
         sound = 10;
         break;
     case 0xA9:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[169]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[169]));
         sound = 10;
         break;
     case 0xAA:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[170]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[170]));
         sound = 10;
         break;
     case 0xAB:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[171]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[171]));
         sound = 10;
         break;
     case 0xAC:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[172]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[172]));
         sound = 10;
         break;
     case 0xAD:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[173]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[173]));
         sound = 10;
         break;
     case 0xAE:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[174]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[174]));
         sound = 12;
         break;
     case 0xAF:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[175]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[175]));
         sound = 12;
         break;
     case 0xB0:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[176]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[176]));
         sound = 12;
         break;
     case 0xB1:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[177]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[177]));
         sound = 12;
         break;
     case 0xB2:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[178]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[178]));
         sound = 12;
         break;
     case 0xB3:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[179]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[179]));
         sound = 12;
         break;
     case 0xB4:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[180]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[180]));
         sound = 12;
         break;
     case 0xB5:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[181]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[181]));
         sound = 12;
         break;
     case 0xB6:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[182]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[182]));
         sound = 12;
         break;
     case 0xB7:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[183]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[183]));
         sound = 12;
         break;
     case 0xB8:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[184]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[184]));
         sound = 15;
         break;
     case 0xB9:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[185]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[185]));
         sound = 15;
         break;
     case 0xBA:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[186]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[186]));
         sound = 15;
         break;
     case 0xBB:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[187]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[187]));
         sound = 15;
         break;
     case 0xBC:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[188]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[188]));
         sound = 15;
         break;
     case 0xBD:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[189]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[189]));
         sound = 15;
         break;
     case 0xBE:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[190]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[190]));
         sound = 15;
         break;
     case 0xBF:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[191]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[191]));
         sound = 15;
         break;
     case 0xC0:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[192]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[192]));
         sound = 15;
         break;
     case 0xC1:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[193]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[193]));
         sound = 15;
         break;
     case 0xC2:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[194]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[194]));
         sound = 15;
         break;
     case 0xC3:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[195]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[195]));
         sound = 15;
         break;
     case 0xC4:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[196]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[196]));
         sound = 15;
         break;
     case 0xC5:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[197]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[197]));
         sound = 15;
         break;
     case 0xC6:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[198]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[198]));
         sound = 15;
         break;
     case 0xC7:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[199]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[199]));
         sound = 15;
         break;
     case 0xC8:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[200]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[200]));
         sound = 15;
         break;
     case 0xC9:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[201]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[201]));
         sound = 15;
         break;
     case 0xCA:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[202]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[202]));
         sound = 15;
         break;
     case 0xCB:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[203]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[203]));
         sound = 15;
         break;
     case 0xCC:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[204]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[204]));
         sound = 15;
         break;
     case 0xCD:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[205]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[205]));
         sound = 15;
         break;
     case 0xCE:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[206]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[206]));
         sound = 15;
         break;
     case 0xCF:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[207]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[207]));
         sound = 15;
         break;
     case 0xD0:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[208]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[208]));
         sound = 15;
         break;
     case 0xD1:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[209]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[209]));
         sound = 15;
         break;
     case 0xD2:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[210]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[210]));
         sound = 16;
         break;
     case 0xD3:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[211]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[211]));
         sound = 16;
         break;
     case 0xD4:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[212]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[212]));
         sound = 16;
         break;
     case 0xD5:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[213]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[213]));
         sound = 16;
         break;
     case 0xD6:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[214]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[214]));
         sound = 16;
         break;
     case 0xD7:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[215]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[215]));
         sound = 16;
         break;
     case 0xD8:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[216]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[216]));
         sound = 16;
         break;
     case 0xD9:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[217]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[217]));
         sound = 16;
         break;
     case 0xDA:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[218]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[218]));
         sound = 16;
         break;
     case 0xDB:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[219]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[219]));
         sound = 16;
         break;
     case 0xDC:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[220]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[220]));
         sound = 16;
         break;
     case 0xDD:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[221]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[221]));
         sound = 16;
         break;
     case 0xDE:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[222]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[222]));
         sound = 16;
         break;
     case 0xDF:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[223]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[223]));
         sound = 16;
         break;
     case 0xE0:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[224]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[224]));
         sound = 16;
         break;
     case 0xE1:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[225]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[225]));
         sound = 16;
         break;
     case 0xE2:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[226]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[226]));
         sound = 16;
         break;
     case 0xE3:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[227]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[227]));
         sound = 16;
         break;
     case 0xE4:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[228]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[228]));
         sound = 16;
         break;
     case 0xE5:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[229]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[229]));
         sound = 16;
         break;
     case 0xE6:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[230]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[230]));
         sound = 16;
         break;
     case 0xE7:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[231]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[231]));
         sound = 16;
         break;
     case 0xE8:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[232]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[232]));
         sound = 16;
         break;
     case 0xE9:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[233]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[233]));
         sound = 16;
         break;
     case 0xEA:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[234]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[234]));
         sound = 16;
         break;
     case 0xEB:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[235]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[235]));
         sound = 16;
         break;
     case 0xEC:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[236]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[236]));
         sound = 3;
         break;
     case 0xED:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[237]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[237]));
         sound = 3;
         break;
     case 0xEE:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[238]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[238]));
         sound = 3;
         break;
     case 0xEF:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[239]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[239]));
         sound = 3;
         break;
     case 0xF0:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[240]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[240]));
         sound = 3;
         break;
     case 0xF1:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[241]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[241]));
         sound = 3;
         break;
     case 0xF2:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[242]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[242]));
         sound = 3;
         break;
     case 0xF3:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[243]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[243]));
         sound = 3;
         break;
     case 0xF4:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[244]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[244]));
         sound = 3;
         break;
     case 0xF5:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[245]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[245]));
         sound = 3;
         break;
     case 0xF6:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[246]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[246]));
         sound = 3;
         break;
     case 0xF7:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[247]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[247]));
         sound = 3;
         break;
     case 0xF8:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[248]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[248]));
         sound = 3;
         break;
     case 0xF9:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[249]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[249]));
         sound = 3;
         break;
     case 0xFA:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[250]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[250]));
         sound = 3;
         break;
     case 0xFB:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[251]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[251]));
         sound = 3;
         break;
     case 0xFC:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[252]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[252]));
         sound = 3;
         break;
     case 0xFD:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[253]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[253]));
         sound = 3;
         break;
     case 0xFE:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[254]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[254]));
         sound = 3;
         break;
     case 0xFF:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[255]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[255]));
         sound = 3;
         break;
     case 0x100:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[256]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[256]));
         sound = 3;
         break;
     case 0x101:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[257]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[257]));
         sound = 3;
         break;
     case 0x102:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[258]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[258]));
         sound = 3;
         break;
     case 0x103:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[259]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[259]));
         sound = 3;
         break;
     case 0x104:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[260]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[260]));
         sound = 3;
         break;
     case 0x105:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[261]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[261]));
         sound = 3;
         break;
     case 0x106:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[262]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[262]));
         sound = 3;
         break;
     case 0x107:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[263]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[263]));
         sound = 3;
         break;
     case 0x108:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[264]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[264]));
         sound = 3;
         break;
     case 0x109:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[265]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[265]));
         sound = 3;
         break;
     case 0x10A:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[266]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[266]));
         sound = 3;
         break;
     case 0x10B:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[267]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[267]));
         sound = 3;
         break;
     case 0x10C:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[268]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[268]));
         sound = 3;
         break;
     case 0x10D:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[269]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[269]));
         sound = 3;
         break;
     case 0x10E:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[270]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[270]));
         sound = 3;
         break;
     case 0x10F:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[271]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[271]));
         sound = 3;
         break;
     case 0x110:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[272]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[272]));
         sound = 3;
         break;
     case 0x111:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[273]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[273]));
         sound = 3;
         break;
     case 0x112:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[274]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[274]));
         sound = 3;
         break;
     case 0x113:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[275]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[275]));
         sound = 3;
         break;
     case 0x114:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[276]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[276]));
         sound = 3;
         break;
     case 0x115:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[277]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[277]));
         sound = 14;
         break;
     case 0x116:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[278]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[278]));
         sound = 14;
         break;
     case 0x117:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[279]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[279]));
         sound = 14;
         break;
     case 0x118:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[280]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[280]));
         sound = 14;
         break;
     case 0x119:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[281]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[281]));
         sound = 14;
         break;
     case 0x11A:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[282]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[282]));
         sound = 14;
         break;
     case 0x11B:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[283]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[283]));
         sound = 14;
         break;
     case 0x11C:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[284]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[284]));
         sound = 14;
         break;
     case 0x11D:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[285]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[285]));
         sound = 14;
         break;
     case 0x11E:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[286]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[286]));
         sound = 14;
         break;
     case 0x11F:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[287]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[287]));
         sound = 14;
         break;
     case 0x120:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[288]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[288]));
         sound = 14;
         break;
     case 0x121:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[289]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[289]));
         sound = 14;
         break;
     case 0x122:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[290]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[290]));
         sound = 14;
         break;
     case 0x123:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[291]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[291]));
         sound = 14;
         break;
     case 0x124:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[292]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[292]));
         sound = 14;
         break;
     case 0x125:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[293]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[293]));
         sound = 14;
         break;
     case 0x126:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[294]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[294]));
         sound = 14;
         break;
     case 0x127:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[295]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[295]));
         sound = 14;
         break;
     case 0x128:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[296]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[296]));
         sound = 14;
         break;
     case 0x129:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[297]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[297]));
         sound = 14;
         break;
     case 0x12A:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[298]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[298]));
         sound = 14;
         break;
     case 0x12B:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[299]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[299]));
         sound = 14;
         break;
     case 0x12C:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[300]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[300]));
         sound = 14;
         break;
     case 0x12D:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[301]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[301]));
         sound = 14;
         break;
     case 0x12E:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[302]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[302]));
         sound = 14;
         break;
     case 0x12F:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[303]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[303]));
         sound = 14;
         break;
     case 0x130:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[304]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[304]));
         sound = 14;
         break;
     case 0x131:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[305]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[305]));
         sound = 14;
         break;
     case 0x132:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[306]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[306]));
         sound = 14;
         break;
     case 0x133:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[307]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[307]));
         sound = 14;
         break;
     case 0x134:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[308]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[308]));
         sound = 14;
         break;
     case 0x135:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[309]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[309]));
         sound = 14;
         break;
     case 0x136:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[310]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[310]));
         sound = 14;
         break;
     case 0x137:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[311]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[311]));
         sound = 14;
         break;
     case 0x138:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[312]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[312]));
         sound = 14;
         break;
     case 0x139:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[313]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[313]));
         sound = 14;
         break;
     case 0x13A:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[314]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[314]));
         sound = 14;
         break;
     case 0x13B:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[315]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[315]));
         sound = 14;
         break;
     case 0x13C:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[316]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[316]));
         sound = 14;
         break;
     case 0x13D:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[317]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[317]));
         sound = 14;
         break;
     case 0x13E:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[318]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[318]));
         sound = 14;
         break;
     case 0x13F:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[319]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[319]));
         sound = 14;
         break;
     case 0x140:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[320]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[320]));
         sound = 14;
         break;
     case 0x141:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[321]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[321]));
         sound = 14;
         break;
     case 0x142:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[322]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[322]));
         sound = 14;
         break;
     case 0x143:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[323]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[323]));
         sound = 14;
         break;
     case 0x144:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[324]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[324]));
         sound = 14;
         break;
     case 0x145:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[325]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[325]));
         sound = 14;
         break;
     case 0x146:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[326]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[326]));
         sound = 14;
         break;
     case 0x147:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[327]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[327]));
         sound = 14;
         break;
     case 0x148:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[328]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[328]));
         sound = 14;
         break;
     case 0x149:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[329]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[329]));
         sound = 14;
         break;
     case 0x14A:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[330]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[330]));
         sound = 14;
         break;
     case 0x14B:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[331]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[331]));
         sound = 14;
         break;
     case 0x14C:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[332]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[332]));
         sound = 14;
         break;
     case 0x14D:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[333]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[333]));
         sound = 14;
         break;
     case 0x14E:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[334]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[334]));
         sound = 14;
         break;
     case 0x14F:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[335]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[335]));
         sound = 14;
         break;
     case 0x150:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[336]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[336]));
         sound = 14;
         break;
     case 0x151:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[337]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[337]));
         sound = 14;
         break;
     case 0x152:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[338]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[338]));
         sound = 14;
         break;
     case 0x153:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[339]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[339]));
         sound = 14;
         break;
     case 0x154:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[340]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[340]));
         sound = 14;
         break;
     case 0x155:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[341]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[341]));
         sound = 14;
         break;
     case 0x156:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[342]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[342]));
         sound = 14;
         break;
     case 0x157:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[343]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[343]));
         sound = 14;
         break;
     case 0x158:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[344]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[344]));
         sound = 14;
         break;
     case 0x159:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[345]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[345]));
         sound = 14;
         break;
     case 0x15A:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[346]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[346]));
         sound = 14;
         break;
     case 0x15B:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[347]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[347]));
         sound = 14;
         break;
     case 0x15C:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[348]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[348]));
         sound = 14;
         break;
     case 0x15D:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[349]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[349]));
         sound = 14;
         break;
     case 0x15E:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[350]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[350]));
         sound = 14;
         break;
     case 0x15F:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[351]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[351]));
         sound = 14;
         break;
     case 0x160:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[352]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[352]));
         sound = 14;
         break;
     case 0x161:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[353]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[353]));
         sound = 14;
         break;
     case 0x162:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[354]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[354]));
         sound = 14;
         break;
     case 0x163:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[355]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[355]));
         sound = 14;
         break;
     case 0x164:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[356]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[356]));
         sound = 14;
         break;
     case 0x165:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[357]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[357]));
         sound = 14;
         break;
     case 0x166:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[358]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[358]));
         sound = 14;
         break;
     case 0x167:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[359]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[359]));
         sound = 14;
         break;
     case 0x168:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[360]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[360]));
         sound = 14;
         break;
     case 0x169:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[361]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[361]));
         sound = 14;
         break;
     case 0x16A:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[362]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[362]));
         sound = 14;
         break;
     case 0x16B:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[363]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[363]));
         sound = 14;
         break;
     case 0x16C:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[364]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[364]));
         sound = 14;
         break;
     case 0x16D:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[365]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[365]));
         sound = 14;
         break;
     case 0x16E:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[366]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[366]));
         sound = 14;
         break;
     case 0x16F:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[367]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[367]));
         sound = 14;
         break;
     case 0x170:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[368]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[368]));
         sound = 14;
         break;
     case 0x171:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[369]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[369]));
         sound = 14;
         break;
     case 0x172:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[370]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[370]));
         sound = 14;
         break;
     case 0x173:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[371]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[371]));
         sound = 14;
         break;
     case 0x174:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[372]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[372]));
         sound = 14;
         break;
     case 0x175:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[373]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[373]));
         sound = 14;
         break;
     case 0x176:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[374]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[374]));
         sound = 14;
         break;
     case 0x177:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[375]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[375]));
         sound = 14;
         break;
     case 0x178:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[376]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[376]));
         sound = 14;
         break;
     case 0x179:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[377]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[377]));
         sound = 14;
         break;
     case 0x17A:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[378]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[378]));
         sound = 14;
         break;
     case 0x17B:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[379]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[379]));
         sound = 14;
         break;
     case 0x17C:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[380]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[380]));
         sound = 14;
         break;
     case 0x17D:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[381]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[381]));
         sound = 14;
         break;
     case 0x17E:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[382]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[382]));
         sound = 14;
         break;
     case 0x17F:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[383]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[383]));
         sound = 14;
         break;
     case 0x180:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[384]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[384]));
         sound = 14;
         break;
     case 0x181:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[385]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[385]));
         sound = 14;
         break;
     case 0x182:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[386]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[386]));
         sound = 14;
         break;
     case 0x183:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[387]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[387]));
         sound = 14;
         break;
     case 0x184:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[388]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[388]));
         sound = 14;
         break;
     case 0x185:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[389]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[389]));
         sound = 14;
         break;
     case 0x186:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[390]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[390]));
         sound = 14;
         break;
     case 0x187:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[391]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[391]));
         sound = 14;
         break;
     case 0x188:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[392]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[392]));
         sound = 14;
         break;
     case 0x189:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[393]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[393]));
         sound = 14;
         break;
     case 0x18A:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[394]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[394]));
         sound = 14;
         break;
     case 0x18B:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[395]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[395]));
         sound = 14;
         break;
     case 0x18C:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[396]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[396]));
         sound = 14;
         break;
     case 0x18D:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[397]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[397]));
         sound = 14;
         break;
     case 0x18E:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[398]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[398]));
         sound = 14;
         break;
     case 0x18F:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[399]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[399]));
         sound = 14;
         break;
     case 0x190:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[400]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[400]));
         sound = 14;
         break;
     case 0x191:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[401]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[401]));
         sound = 14;
         break;
     case 0x192:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[402]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[402]));
         sound = 14;
         break;
     case 0x193:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[403]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[403]));
         sound = 14;
         break;
     case 0x194:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[404]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[404]));
         sound = 14;
         break;
     case 0x195:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[405]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[405]));
         sound = 14;
         break;
     case 0x196:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[406]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[406]));
         sound = 14;
         break;
     case 0x197:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[407]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[407]));
         sound = 14;
         break;
     case 0x198:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[408]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[408]));
         sound = 14;
         break;
     case 0x199:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[409]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[409]));
         sound = 14;
         break;
     case 0x19A:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[410]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[410]));
         sound = 14;
         break;
     case 0x19B:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[411]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[411]));
         sound = 14;
         break;
     case 0x19C:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[412]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[412]));
         sound = 14;
         break;
     case 0x19D:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[413]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[413]));
         sound = 14;
         break;
     case 0x19E:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[414]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[414]));
         sound = 14;
         break;
     case 0x19F:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[415]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[415]));
         sound = 14;
         break;
     case 0x1A0:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[416]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[416]));
         sound = 14;
         break;
     case 0x1A1:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[417]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[417]));
         sound = 14;
         break;
     case 0x1A2:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[418]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[418]));
         sound = 14;
         break;
     case 0x1A3:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[419]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[419]));
         sound = 14;
         break;
     case 0x1A4:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[420]));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&gRiderSequenceInfo[420]));
         sound = 14;
         break;
     }
@@ -3340,7 +3327,7 @@ int playBoarderClip(int self, int clip, int arg, int priority)
 INCLUDE_ASM("ai/boarderanim", setClipHandlers);
 #ifdef SKIP_ASM
 // Gives a playing state its two handlers (objects inside the player), by its clip id.
-extern "C" void setClipHandlers(cUnknown151980* self, cUnknown149138* state)
+extern "C" void setClipHandlers(cAnimPlayer* self, cBoarderSequence* state)
 {
     char* base = reinterpret_cast<char*>(self);
     cUnknownAnimStarter* starter = reinterpret_cast<cUnknownAnimStarter*>(self);
@@ -4256,24 +4243,24 @@ extern "C" void setClipHandlers(cUnknown151980* self, cUnknown149138* state)
 INCLUDE_ASM("ai/boarderanim", func_001503F8);
 #ifdef SKIP_ASM
 // 97.2%: differing rows checked against the assembly; register choice only.
-extern "C" int func_001503F8(cUnknown151980* self)
+extern "C" int func_001503F8(cAnimPlayer* self)
 {
-    return kPlayerClipCodes[D_002AC2C0[self->Unknown08].Unknown00]
+    return kPlayerClipCodes[gRiderSequenceInfo[self->Unknown08].Anim]
                      [*reinterpret_cast<int*>(self->Unknown1C + 0x344)];
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", getClipState__FP14cUnknown151980i);
+INCLUDE_ASM("ai/boarderanim", getClipState__FP11cAnimPlayeri);
 #ifdef SKIP_ASM
-cUnknown149138* getClipState(cUnknown151980* self, int id)
+cBoarderSequence* getClipState(cAnimPlayer* self, int id)
 {
     return self->Unknown20.getState(id);
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", func_00150460__FP14cUnknown151980);
+INCLUDE_ASM("ai/boarderanim", func_00150460__FP11cAnimPlayer);
 #ifdef SKIP_ASM
-void func_00150460(cUnknown151980* self)
+void func_00150460(cAnimPlayer* self)
 {
     switch (*reinterpret_cast<int*>(self->Unknown1C + 0x16C)) {
     case 4:
@@ -4291,7 +4278,7 @@ void func_00150460(cUnknown151980* self)
 INCLUDE_ASM("ai/boarderanim", func_001504A8);
 #ifdef SKIP_ASM
 // 97.5%: differing rows checked against the assembly; register use differs.
-extern "C" void func_001504A8(cUnknown151980* player)
+extern "C" void func_001504A8(cAnimPlayer* player)
 {
     int clips[9][5] = {
         { 0x47, 0x47, 0x47, 0xA1, 0xA0 },
@@ -4338,7 +4325,7 @@ extern "C" void func_001504A8(cUnknown151980* player)
 
 INCLUDE_ASM("ai/boarderanim", func_00150848);
 #ifdef SKIP_ASM
-extern "C" void func_00150848(cUnknown151980* player)
+extern "C" void func_00150848(cAnimPlayer* player)
 {
     switch (player->Unknown08) {
     case 0x49:
@@ -4407,7 +4394,7 @@ extern "C" void func_00150848(cUnknown151980* player)
 
 INCLUDE_ASM("ai/boarderanim", func_00150A10);
 #ifdef SKIP_ASM
-extern "C" void func_00150A10(cUnknown151980* player)
+extern "C" void func_00150A10(cAnimPlayer* player)
 {
     int id = player->Unknown08;
     if (id == 0x56) {
@@ -4464,7 +4451,7 @@ extern "C" void func_00150A10(cUnknown151980* player)
 
 INCLUDE_ASM("ai/boarderanim", func_00150C60);
 #ifdef SKIP_ASM
-extern "C" void func_00150C60(cUnknown151980* player)
+extern "C" void func_00150C60(cAnimPlayer* player)
 {
     int id = player->Unknown08;
     player->Unknown10 = player->Unknown20.findState(id)->Unknown10;
@@ -4552,9 +4539,9 @@ extern "C" void func_00150C60(cUnknown151980* player)
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", reset__14cUnknown151980);
+INCLUDE_ASM("ai/boarderanim", reset__11cAnimPlayer);
 #ifdef SKIP_ASM
-void cUnknown151980::reset()
+void cAnimPlayer::reset()
 {
     reinterpret_cast<tUnknown1EAC20*>(&Unknown20)->removeAll();
     Unknown08 = 0x1A6;
@@ -4565,35 +4552,35 @@ void cUnknown151980::reset()
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", getClipProgress__14cUnknown151980);
+INCLUDE_ASM("ai/boarderanim", getClipProgress__11cAnimPlayer);
 #ifdef SKIP_ASM
-float cUnknown151980::getClipProgress()
+float cAnimPlayer::getClipProgress()
 {
     return getClipStateProgress(Unknown20.findState(Unknown08));
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", isAtClipStart__14cUnknown151980);
+INCLUDE_ASM("ai/boarderanim", isAtClipStart__11cAnimPlayer);
 #ifdef SKIP_ASM
-int cUnknown151980::isAtClipStart()
+int cAnimPlayer::isAtClipStart()
 {
     return Unknown20.findState(Unknown08)->Frames[0] == 0.0f;
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", func_00150EE0__14cUnknown151980);
+INCLUDE_ASM("ai/boarderanim", func_00150EE0__11cAnimPlayer);
 #ifdef SKIP_ASM
-int cUnknown151980::func_00150EE0()
+int cAnimPlayer::func_00150EE0()
 {
     return Unknown20.findState(Unknown08)->words()[1] >> 1 & 1;
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", isClipFinished__14cUnknown151980);
+INCLUDE_ASM("ai/boarderanim", isClipFinished__11cAnimPlayer);
 #ifdef SKIP_ASM
-int cUnknown151980::isClipFinished()
+int cAnimPlayer::isClipFinished()
 {
-    cUnknown149138* state = Unknown20.findState(Unknown08);
+    cBoarderSequence* state = Unknown20.findState(Unknown08);
     return state->Frames[0] >= static_cast<float>(static_cast<int>(state->Anims[0]->Unknown08->Count) - 1);
 }
 #endif
@@ -4601,27 +4588,27 @@ int cUnknown151980::isClipFinished()
 INCLUDE_ASM("ai/boarderanim", func_00150F70);
 #ifdef SKIP_ASM
 // 92.7%: differing rows checked against the assembly; only the first case's branch is laid out the other way round.
-extern "C" int func_00150F70(cUnknown151980* self, int kind)
+extern "C" int func_00150F70(cAnimPlayer* self, int kind)
 {
     switch (kind) {
     case 1: {
-        cUnknown149138* state = self->Unknown20.findState(self->Unknown08);
+        cBoarderSequence* state = self->Unknown20.findState(self->Unknown08);
         return state ? (state->words()[1] >> 3) & 1 : 1;
     }
     case 2: {
-        cUnknown149138* state = self->Unknown20.findState(self->Unknown08);
+        cBoarderSequence* state = self->Unknown20.findState(self->Unknown08);
         return state ? (state->words()[1] >> 4) & 1 : 1;
     }
     case 3: {
-        cUnknown149138* state = self->Unknown20.findState(self->Unknown08);
+        cBoarderSequence* state = self->Unknown20.findState(self->Unknown08);
         return state ? (state->words()[1] >> 5) & 1 : 1;
     }
     case 4: {
-        cUnknown149138* state = self->Unknown20.findState(self->Unknown08);
+        cBoarderSequence* state = self->Unknown20.findState(self->Unknown08);
         return state ? (state->words()[1] >> 6) & 1 : 1;
     }
     case 7: {
-        cUnknown149138* state = self->Unknown20.findState(self->Unknown08);
+        cBoarderSequence* state = self->Unknown20.findState(self->Unknown08);
         return state ? (state->words()[1] >> 1) & 1 : 1;
     }
     case 5:
@@ -4635,27 +4622,27 @@ extern "C" int func_00150F70(cUnknown151980* self, int kind)
 INCLUDE_ASM("ai/boarderanim", func_00151070);
 #ifdef SKIP_ASM
 // 92.7%: differing rows checked against the assembly; as func_00150F70.
-extern "C" int func_00151070(cUnknown151980* self, int kind)
+extern "C" int func_00151070(cAnimPlayer* self, int kind)
 {
     switch (kind) {
     case 1: {
-        cUnknown149138* state = self->Unknown20.findState(self->Unknown08);
+        cBoarderSequence* state = self->Unknown20.findState(self->Unknown08);
         return state ? (state->words()[0] >> 3) & 1 : 1;
     }
     case 2: {
-        cUnknown149138* state = self->Unknown20.findState(self->Unknown08);
+        cBoarderSequence* state = self->Unknown20.findState(self->Unknown08);
         return state ? (state->words()[0] >> 4) & 1 : 1;
     }
     case 3: {
-        cUnknown149138* state = self->Unknown20.findState(self->Unknown08);
+        cBoarderSequence* state = self->Unknown20.findState(self->Unknown08);
         return state ? (state->words()[0] >> 5) & 1 : 1;
     }
     case 4: {
-        cUnknown149138* state = self->Unknown20.findState(self->Unknown08);
+        cBoarderSequence* state = self->Unknown20.findState(self->Unknown08);
         return state ? (state->words()[0] >> 6) & 1 : 1;
     }
     case 7: {
-        cUnknown149138* state = self->Unknown20.findState(self->Unknown08);
+        cBoarderSequence* state = self->Unknown20.findState(self->Unknown08);
         return state ? (state->words()[0] >> 1) & 1 : 1;
     }
     case 5:
@@ -4678,7 +4665,7 @@ INCLUDE_ASM("ai/boarderanim", func_00151170);
 #ifdef SKIP_ASM
 // 94.3%: differing rows checked against the assembly; the order of the cases' code and one instruction in the
 // vtables' set-up; agrees with retail when run (600 trials, 100% covered).
-// The animation player's constructor (cUnknown151980, cBoarderAnim in src/ai): the two clip lists, the reset, the
+// The animation player's constructor (cAnimPlayer, cBoarderAnim in src/ai): the two clip lists, the reset, the
 // vtables and the character's row.
 extern "C" void* func_00151170(char* self, int character)
 {
@@ -4739,7 +4726,7 @@ INCLUDE_ASM("ai/boarderanim", func_001512F0__FPv);
 int func_001512F0(void* object)
 {
     cBoarderAnim* player = static_cast<cBoarderAnim*>(object);
-    cUnknown149138* state = newBoarderClipState(player);
+    cBoarderSequence* state = newBoarderClipState(player);
     state->Id = 0;
     player->func_00(state);
     int def[3];
@@ -4754,7 +4741,7 @@ INCLUDE_ASM("ai/boarderanim", func_00151390);
 #ifdef SKIP_ASM
 extern "C" int func_00151390(cBoarderAnim* self)
 {
-    cUnknown149138* state = newBoarderClipState(self);
+    cBoarderSequence* state = newBoarderClipState(self);
     state->Id = 1;
     self->func_00(state);
     int def[3];
@@ -4769,7 +4756,7 @@ INCLUDE_ASM("ai/boarderanim", func_00151438);
 #ifdef SKIP_ASM
 extern "C" int func_00151438(cBoarderAnim* self)
 {
-    cUnknown149138* state = newBoarderClipState(self);
+    cBoarderSequence* state = newBoarderClipState(self);
     state->Id = 4;
     self->func_00(state);
     int def[3];
@@ -4786,7 +4773,7 @@ INCLUDE_ASM("ai/boarderanim", func_001514E0__FPv);
 int func_001514E0(void* object)
 {
     cBoarderAnim* player = static_cast<cBoarderAnim*>(object);
-    cUnknown149138* state = newBoarderClipState(player);
+    cBoarderSequence* state = newBoarderClipState(player);
     state->Id = 1;
     player->func_00(state);
     int def[3];
@@ -4801,7 +4788,7 @@ INCLUDE_ASM("ai/boarderanim", func_00151588);
 #ifdef SKIP_ASM
 extern "C" int func_00151588(cBoarderAnim* self)
 {
-    cUnknown149138* state = newBoarderClipState(self);
+    cBoarderSequence* state = newBoarderClipState(self);
     state->Id = 4;
     self->func_00(state);
     int def[3];
@@ -4816,7 +4803,7 @@ INCLUDE_ASM("ai/boarderanim", func_00151630);
 #ifdef SKIP_ASM
 extern "C" int func_00151630(cBoarderAnim* self)
 {
-    cUnknown149138* state = newBoarderClipState(self);
+    cBoarderSequence* state = newBoarderClipState(self);
     state->Id = 6;
     self->func_00(state);
     int def[3];
@@ -4831,7 +4818,7 @@ INCLUDE_ASM("ai/boarderanim", func_001516D8);
 #ifdef SKIP_ASM
 extern "C" int func_001516D8(cBoarderAnim* self)
 {
-    cUnknown149138* state = newBoarderClipState(self);
+    cBoarderSequence* state = newBoarderClipState(self);
     state->Id = 7;
     self->func_00(state);
     int def[3];
@@ -4846,7 +4833,7 @@ INCLUDE_ASM("ai/boarderanim", func_00151780);
 #ifdef SKIP_ASM
 extern "C" int func_00151780(cBoarderAnim* self)
 {
-    cUnknown149138* state = newBoarderClipState(self);
+    cBoarderSequence* state = newBoarderClipState(self);
     state->Id = 3;
     self->func_00(state);
     int def[3];
@@ -4861,7 +4848,7 @@ INCLUDE_ASM("ai/boarderanim", func_00151828);
 #ifdef SKIP_ASM
 extern "C" int func_00151828(cBoarderAnim* self)
 {
-    cUnknown149138* state = newBoarderClipState(self);
+    cBoarderSequence* state = newBoarderClipState(self);
     state->Id = 8;
     self->func_00(state);
     int def[3];
@@ -4962,11 +4949,11 @@ int* cUnknown151928::func_00151978()
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", isCurrentAnimEvent14JustSet__14cUnknown151980);
+INCLUDE_ASM("ai/boarderanim", isCurrentAnimEvent14JustSet__11cAnimPlayer);
 #ifdef SKIP_ASM
-int cUnknown151980::isCurrentAnimEvent14JustSet()
+int cAnimPlayer::isCurrentAnimEvent14JustSet()
 {
-    cUnknown149138* state = Unknown20.findState(Unknown08);
+    cBoarderSequence* state = Unknown20.findState(Unknown08);
     if (state == 0) {
         return 1;
     }
@@ -4974,11 +4961,11 @@ int cUnknown151980::isCurrentAnimEvent14JustSet()
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", isCurrentAnimEvent14Set__14cUnknown151980);
+INCLUDE_ASM("ai/boarderanim", isCurrentAnimEvent14Set__11cAnimPlayer);
 #ifdef SKIP_ASM
-int cUnknown151980::isCurrentAnimEvent14Set()
+int cAnimPlayer::isCurrentAnimEvent14Set()
 {
-    cUnknown149138* state = Unknown20.findState(Unknown08);
+    cBoarderSequence* state = Unknown20.findState(Unknown08);
     if (state == 0) {
         return 1;
     }
@@ -4986,11 +4973,11 @@ int cUnknown151980::isCurrentAnimEvent14Set()
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", isCurrentAnimEvent13JustSet__14cUnknown151980);
+INCLUDE_ASM("ai/boarderanim", isCurrentAnimEvent13JustSet__11cAnimPlayer);
 #ifdef SKIP_ASM
-int cUnknown151980::isCurrentAnimEvent13JustSet()
+int cAnimPlayer::isCurrentAnimEvent13JustSet()
 {
-    cUnknown149138* state = Unknown20.findState(Unknown08);
+    cBoarderSequence* state = Unknown20.findState(Unknown08);
     if (state == 0) {
         return 1;
     }
@@ -4998,11 +4985,11 @@ int cUnknown151980::isCurrentAnimEvent13JustSet()
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", isCurrentAnimEvent13Set__14cUnknown151980);
+INCLUDE_ASM("ai/boarderanim", isCurrentAnimEvent13Set__11cAnimPlayer);
 #ifdef SKIP_ASM
-int cUnknown151980::isCurrentAnimEvent13Set()
+int cAnimPlayer::isCurrentAnimEvent13Set()
 {
-    cUnknown149138* state = Unknown20.findState(Unknown08);
+    cBoarderSequence* state = Unknown20.findState(Unknown08);
     if (state == 0) {
         return 1;
     }
@@ -5010,11 +4997,11 @@ int cUnknown151980::isCurrentAnimEvent13Set()
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", isCurrentAnimEvent12JustSet__14cUnknown151980);
+INCLUDE_ASM("ai/boarderanim", isCurrentAnimEvent12JustSet__11cAnimPlayer);
 #ifdef SKIP_ASM
-int cUnknown151980::isCurrentAnimEvent12JustSet()
+int cAnimPlayer::isCurrentAnimEvent12JustSet()
 {
-    cUnknown149138* state = Unknown20.findState(Unknown08);
+    cBoarderSequence* state = Unknown20.findState(Unknown08);
     if (state == 0) {
         return 1;
     }
@@ -5022,11 +5009,11 @@ int cUnknown151980::isCurrentAnimEvent12JustSet()
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", isCurrentAnimEvent12Set__14cUnknown151980);
+INCLUDE_ASM("ai/boarderanim", isCurrentAnimEvent12Set__11cAnimPlayer);
 #ifdef SKIP_ASM
-int cUnknown151980::isCurrentAnimEvent12Set()
+int cAnimPlayer::isCurrentAnimEvent12Set()
 {
-    cUnknown149138* state = Unknown20.findState(Unknown08);
+    cBoarderSequence* state = Unknown20.findState(Unknown08);
     if (state == 0) {
         return 1;
     }
@@ -5034,11 +5021,11 @@ int cUnknown151980::isCurrentAnimEvent12Set()
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", isCurrentAnimEvent11JustSet__14cUnknown151980);
+INCLUDE_ASM("ai/boarderanim", isCurrentAnimEvent11JustSet__11cAnimPlayer);
 #ifdef SKIP_ASM
-int cUnknown151980::isCurrentAnimEvent11JustSet()
+int cAnimPlayer::isCurrentAnimEvent11JustSet()
 {
-    cUnknown149138* state = Unknown20.findState(Unknown08);
+    cBoarderSequence* state = Unknown20.findState(Unknown08);
     if (state == 0) {
         return 1;
     }
@@ -5046,11 +5033,11 @@ int cUnknown151980::isCurrentAnimEvent11JustSet()
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", isCurrentAnimEvent11Set__14cUnknown151980);
+INCLUDE_ASM("ai/boarderanim", isCurrentAnimEvent11Set__11cAnimPlayer);
 #ifdef SKIP_ASM
-int cUnknown151980::isCurrentAnimEvent11Set()
+int cAnimPlayer::isCurrentAnimEvent11Set()
 {
-    cUnknown149138* state = Unknown20.findState(Unknown08);
+    cBoarderSequence* state = Unknown20.findState(Unknown08);
     if (state == 0) {
         return 1;
     }
@@ -5058,11 +5045,11 @@ int cUnknown151980::isCurrentAnimEvent11Set()
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", isCurrentAnimEvent10JustSet__14cUnknown151980);
+INCLUDE_ASM("ai/boarderanim", isCurrentAnimEvent10JustSet__11cAnimPlayer);
 #ifdef SKIP_ASM
-int cUnknown151980::isCurrentAnimEvent10JustSet()
+int cAnimPlayer::isCurrentAnimEvent10JustSet()
 {
-    cUnknown149138* state = Unknown20.findState(Unknown08);
+    cBoarderSequence* state = Unknown20.findState(Unknown08);
     if (state == 0) {
         return 1;
     }
@@ -5070,11 +5057,11 @@ int cUnknown151980::isCurrentAnimEvent10JustSet()
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", isCurrentAnimEvent10Set__14cUnknown151980);
+INCLUDE_ASM("ai/boarderanim", isCurrentAnimEvent10Set__11cAnimPlayer);
 #ifdef SKIP_ASM
-int cUnknown151980::isCurrentAnimEvent10Set()
+int cAnimPlayer::isCurrentAnimEvent10Set()
 {
-    cUnknown149138* state = Unknown20.findState(Unknown08);
+    cBoarderSequence* state = Unknown20.findState(Unknown08);
     if (state == 0) {
         return 1;
     }
@@ -5082,11 +5069,11 @@ int cUnknown151980::isCurrentAnimEvent10Set()
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", isCurrentAnimEvent9JustSet__14cUnknown151980);
+INCLUDE_ASM("ai/boarderanim", isCurrentAnimEvent9JustSet__11cAnimPlayer);
 #ifdef SKIP_ASM
-int cUnknown151980::isCurrentAnimEvent9JustSet()
+int cAnimPlayer::isCurrentAnimEvent9JustSet()
 {
-    cUnknown149138* state = Unknown20.findState(Unknown08);
+    cBoarderSequence* state = Unknown20.findState(Unknown08);
     if (state == 0) {
         return 1;
     }
@@ -5094,11 +5081,11 @@ int cUnknown151980::isCurrentAnimEvent9JustSet()
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", isCurrentAnimEvent9Set__14cUnknown151980);
+INCLUDE_ASM("ai/boarderanim", isCurrentAnimEvent9Set__11cAnimPlayer);
 #ifdef SKIP_ASM
-int cUnknown151980::isCurrentAnimEvent9Set()
+int cAnimPlayer::isCurrentAnimEvent9Set()
 {
-    cUnknown149138* state = Unknown20.findState(Unknown08);
+    cBoarderSequence* state = Unknown20.findState(Unknown08);
     if (state == 0) {
         return 1;
     }
@@ -5106,11 +5093,11 @@ int cUnknown151980::isCurrentAnimEvent9Set()
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", isCurrentAnimEvent8JustSet__14cUnknown151980);
+INCLUDE_ASM("ai/boarderanim", isCurrentAnimEvent8JustSet__11cAnimPlayer);
 #ifdef SKIP_ASM
-int cUnknown151980::isCurrentAnimEvent8JustSet()
+int cAnimPlayer::isCurrentAnimEvent8JustSet()
 {
-    cUnknown149138* state = Unknown20.findState(Unknown08);
+    cBoarderSequence* state = Unknown20.findState(Unknown08);
     if (state == 0) {
         return 1;
     }
@@ -5118,11 +5105,11 @@ int cUnknown151980::isCurrentAnimEvent8JustSet()
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", isCurrentAnimEvent8Set__14cUnknown151980);
+INCLUDE_ASM("ai/boarderanim", isCurrentAnimEvent8Set__11cAnimPlayer);
 #ifdef SKIP_ASM
-int cUnknown151980::isCurrentAnimEvent8Set()
+int cAnimPlayer::isCurrentAnimEvent8Set()
 {
-    cUnknown149138* state = Unknown20.findState(Unknown08);
+    cBoarderSequence* state = Unknown20.findState(Unknown08);
     if (state == 0) {
         return 1;
     }
@@ -5130,11 +5117,11 @@ int cUnknown151980::isCurrentAnimEvent8Set()
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", isCurrentAnimEvent7JustSet__14cUnknown151980);
+INCLUDE_ASM("ai/boarderanim", isCurrentAnimEvent7JustSet__11cAnimPlayer);
 #ifdef SKIP_ASM
-int cUnknown151980::isCurrentAnimEvent7JustSet()
+int cAnimPlayer::isCurrentAnimEvent7JustSet()
 {
-    cUnknown149138* state = Unknown20.findState(Unknown08);
+    cBoarderSequence* state = Unknown20.findState(Unknown08);
     if (state == 0) {
         return 1;
     }
@@ -5142,11 +5129,11 @@ int cUnknown151980::isCurrentAnimEvent7JustSet()
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", isCurrentAnimEvent7Set__14cUnknown151980);
+INCLUDE_ASM("ai/boarderanim", isCurrentAnimEvent7Set__11cAnimPlayer);
 #ifdef SKIP_ASM
-int cUnknown151980::isCurrentAnimEvent7Set()
+int cAnimPlayer::isCurrentAnimEvent7Set()
 {
-    cUnknown149138* state = Unknown20.findState(Unknown08);
+    cBoarderSequence* state = Unknown20.findState(Unknown08);
     if (state == 0) {
         return 1;
     }
@@ -5154,11 +5141,11 @@ int cUnknown151980::isCurrentAnimEvent7Set()
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", isCurrentAnimEvent6JustSet__14cUnknown151980);
+INCLUDE_ASM("ai/boarderanim", isCurrentAnimEvent6JustSet__11cAnimPlayer);
 #ifdef SKIP_ASM
-int cUnknown151980::isCurrentAnimEvent6JustSet()
+int cAnimPlayer::isCurrentAnimEvent6JustSet()
 {
-    cUnknown149138* state = Unknown20.findState(Unknown08);
+    cBoarderSequence* state = Unknown20.findState(Unknown08);
     if (state == 0) {
         return 1;
     }
@@ -5166,11 +5153,11 @@ int cUnknown151980::isCurrentAnimEvent6JustSet()
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", isCurrentAnimEvent6Set__14cUnknown151980);
+INCLUDE_ASM("ai/boarderanim", isCurrentAnimEvent6Set__11cAnimPlayer);
 #ifdef SKIP_ASM
-int cUnknown151980::isCurrentAnimEvent6Set()
+int cAnimPlayer::isCurrentAnimEvent6Set()
 {
-    cUnknown149138* state = Unknown20.findState(Unknown08);
+    cBoarderSequence* state = Unknown20.findState(Unknown08);
     if (state == 0) {
         return 1;
     }
@@ -5178,11 +5165,11 @@ int cUnknown151980::isCurrentAnimEvent6Set()
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", isCurrentAnimEvent5JustSet__14cUnknown151980);
+INCLUDE_ASM("ai/boarderanim", isCurrentAnimEvent5JustSet__11cAnimPlayer);
 #ifdef SKIP_ASM
-int cUnknown151980::isCurrentAnimEvent5JustSet()
+int cAnimPlayer::isCurrentAnimEvent5JustSet()
 {
-    cUnknown149138* state = Unknown20.findState(Unknown08);
+    cBoarderSequence* state = Unknown20.findState(Unknown08);
     if (state == 0) {
         return 1;
     }
@@ -5190,11 +5177,11 @@ int cUnknown151980::isCurrentAnimEvent5JustSet()
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", isCurrentAnimEvent5Set__14cUnknown151980);
+INCLUDE_ASM("ai/boarderanim", isCurrentAnimEvent5Set__11cAnimPlayer);
 #ifdef SKIP_ASM
-int cUnknown151980::isCurrentAnimEvent5Set()
+int cAnimPlayer::isCurrentAnimEvent5Set()
 {
-    cUnknown149138* state = Unknown20.findState(Unknown08);
+    cBoarderSequence* state = Unknown20.findState(Unknown08);
     if (state == 0) {
         return 1;
     }
@@ -5202,11 +5189,11 @@ int cUnknown151980::isCurrentAnimEvent5Set()
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", isCurrentAnimEvent4JustSet__14cUnknown151980);
+INCLUDE_ASM("ai/boarderanim", isCurrentAnimEvent4JustSet__11cAnimPlayer);
 #ifdef SKIP_ASM
-int cUnknown151980::isCurrentAnimEvent4JustSet()
+int cAnimPlayer::isCurrentAnimEvent4JustSet()
 {
-    cUnknown149138* state = Unknown20.findState(Unknown08);
+    cBoarderSequence* state = Unknown20.findState(Unknown08);
     if (state == 0) {
         return 1;
     }
@@ -5214,11 +5201,11 @@ int cUnknown151980::isCurrentAnimEvent4JustSet()
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", isCurrentAnimEvent4Set__14cUnknown151980);
+INCLUDE_ASM("ai/boarderanim", isCurrentAnimEvent4Set__11cAnimPlayer);
 #ifdef SKIP_ASM
-int cUnknown151980::isCurrentAnimEvent4Set()
+int cAnimPlayer::isCurrentAnimEvent4Set()
 {
-    cUnknown149138* state = Unknown20.findState(Unknown08);
+    cBoarderSequence* state = Unknown20.findState(Unknown08);
     if (state == 0) {
         return 1;
     }
@@ -5226,11 +5213,11 @@ int cUnknown151980::isCurrentAnimEvent4Set()
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", isCurrentAnimEvent3JustSet__14cUnknown151980);
+INCLUDE_ASM("ai/boarderanim", isCurrentAnimEvent3JustSet__11cAnimPlayer);
 #ifdef SKIP_ASM
-int cUnknown151980::isCurrentAnimEvent3JustSet()
+int cAnimPlayer::isCurrentAnimEvent3JustSet()
 {
-    cUnknown149138* state = Unknown20.findState(Unknown08);
+    cBoarderSequence* state = Unknown20.findState(Unknown08);
     if (state == 0) {
         return 1;
     }
@@ -5238,11 +5225,11 @@ int cUnknown151980::isCurrentAnimEvent3JustSet()
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", isCurrentAnimEvent3Set__14cUnknown151980);
+INCLUDE_ASM("ai/boarderanim", isCurrentAnimEvent3Set__11cAnimPlayer);
 #ifdef SKIP_ASM
-int cUnknown151980::isCurrentAnimEvent3Set()
+int cAnimPlayer::isCurrentAnimEvent3Set()
 {
-    cUnknown149138* state = Unknown20.findState(Unknown08);
+    cBoarderSequence* state = Unknown20.findState(Unknown08);
     if (state == 0) {
         return 1;
     }
@@ -5250,11 +5237,11 @@ int cUnknown151980::isCurrentAnimEvent3Set()
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", isCurrentAnimEvent2JustSet__14cUnknown151980);
+INCLUDE_ASM("ai/boarderanim", isCurrentAnimEvent2JustSet__11cAnimPlayer);
 #ifdef SKIP_ASM
-int cUnknown151980::isCurrentAnimEvent2JustSet()
+int cAnimPlayer::isCurrentAnimEvent2JustSet()
 {
-    cUnknown149138* state = Unknown20.findState(Unknown08);
+    cBoarderSequence* state = Unknown20.findState(Unknown08);
     if (state == 0) {
         return 1;
     }
@@ -5262,11 +5249,11 @@ int cUnknown151980::isCurrentAnimEvent2JustSet()
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", isCurrentAnimEvent2Set__14cUnknown151980);
+INCLUDE_ASM("ai/boarderanim", isCurrentAnimEvent2Set__11cAnimPlayer);
 #ifdef SKIP_ASM
-int cUnknown151980::isCurrentAnimEvent2Set()
+int cAnimPlayer::isCurrentAnimEvent2Set()
 {
-    cUnknown149138* state = Unknown20.findState(Unknown08);
+    cBoarderSequence* state = Unknown20.findState(Unknown08);
     if (state == 0) {
         return 1;
     }
@@ -5274,11 +5261,11 @@ int cUnknown151980::isCurrentAnimEvent2Set()
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", isCurrentAnimEvent1JustSet__14cUnknown151980);
+INCLUDE_ASM("ai/boarderanim", isCurrentAnimEvent1JustSet__11cAnimPlayer);
 #ifdef SKIP_ASM
-int cUnknown151980::isCurrentAnimEvent1JustSet()
+int cAnimPlayer::isCurrentAnimEvent1JustSet()
 {
-    cUnknown149138* state = Unknown20.findState(Unknown08);
+    cBoarderSequence* state = Unknown20.findState(Unknown08);
     if (state == 0) {
         return 1;
     }
@@ -5286,11 +5273,11 @@ int cUnknown151980::isCurrentAnimEvent1JustSet()
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", isCurrentAnimEvent1Set__14cUnknown151980);
+INCLUDE_ASM("ai/boarderanim", isCurrentAnimEvent1Set__11cAnimPlayer);
 #ifdef SKIP_ASM
-int cUnknown151980::isCurrentAnimEvent1Set()
+int cAnimPlayer::isCurrentAnimEvent1Set()
 {
-    cUnknown149138* state = Unknown20.findState(Unknown08);
+    cBoarderSequence* state = Unknown20.findState(Unknown08);
     if (state == 0) {
         return 1;
     }
@@ -5298,11 +5285,11 @@ int cUnknown151980::isCurrentAnimEvent1Set()
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", isCurrentAnimEvent0JustSet__14cUnknown151980);
+INCLUDE_ASM("ai/boarderanim", isCurrentAnimEvent0JustSet__11cAnimPlayer);
 #ifdef SKIP_ASM
-int cUnknown151980::isCurrentAnimEvent0JustSet()
+int cAnimPlayer::isCurrentAnimEvent0JustSet()
 {
-    cUnknown149138* state = Unknown20.findState(Unknown08);
+    cBoarderSequence* state = Unknown20.findState(Unknown08);
     if (state == 0) {
         return 1;
     }
@@ -5310,11 +5297,11 @@ int cUnknown151980::isCurrentAnimEvent0JustSet()
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", isCurrentAnimEvent0Set__14cUnknown151980);
+INCLUDE_ASM("ai/boarderanim", isCurrentAnimEvent0Set__11cAnimPlayer);
 #ifdef SKIP_ASM
-int cUnknown151980::isCurrentAnimEvent0Set()
+int cAnimPlayer::isCurrentAnimEvent0Set()
 {
-    cUnknown149138* state = Unknown20.findState(Unknown08);
+    cBoarderSequence* state = Unknown20.findState(Unknown08);
     if (state == 0) {
         return 1;
     }
@@ -5322,169 +5309,169 @@ int cUnknown151980::isCurrentAnimEvent0Set()
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", isCurrentAnimCategory19__14cUnknown151980);
+INCLUDE_ASM("ai/boarderanim", isCurrentAnimCategory19__11cAnimPlayer);
 #ifdef SKIP_ASM
-bool cUnknown151980::isCurrentAnimCategory19()
+bool cAnimPlayer::isCurrentAnimCategory19()
 {
-    return D_002AC2C0[Unknown08].Unknown04 == 0x13;
+    return gRiderSequenceInfo[Unknown08].AnimCategory == 0x13;
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", isCurrentAnimCategory18__14cUnknown151980);
+INCLUDE_ASM("ai/boarderanim", isCurrentAnimCategory18__11cAnimPlayer);
 #ifdef SKIP_ASM
-bool cUnknown151980::isCurrentAnimCategory18()
+bool cAnimPlayer::isCurrentAnimCategory18()
 {
-    return D_002AC2C0[Unknown08].Unknown04 == 0x12;
+    return gRiderSequenceInfo[Unknown08].AnimCategory == 0x12;
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", isCurrentAnimCategory17__14cUnknown151980);
+INCLUDE_ASM("ai/boarderanim", isCurrentAnimCategory17__11cAnimPlayer);
 #ifdef SKIP_ASM
-bool cUnknown151980::isCurrentAnimCategory17()
+bool cAnimPlayer::isCurrentAnimCategory17()
 {
-    return D_002AC2C0[Unknown08].Unknown04 == 0x11;
+    return gRiderSequenceInfo[Unknown08].AnimCategory == 0x11;
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", isCurrentAnimCategory16__14cUnknown151980);
+INCLUDE_ASM("ai/boarderanim", isCurrentAnimCategory16__11cAnimPlayer);
 #ifdef SKIP_ASM
-bool cUnknown151980::isCurrentAnimCategory16()
+bool cAnimPlayer::isCurrentAnimCategory16()
 {
-    return D_002AC2C0[Unknown08].Unknown04 == 0x10;
+    return gRiderSequenceInfo[Unknown08].AnimCategory == 0x10;
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", isCurrentAnimCategory15__14cUnknown151980);
+INCLUDE_ASM("ai/boarderanim", isCurrentAnimCategory15__11cAnimPlayer);
 #ifdef SKIP_ASM
-bool cUnknown151980::isCurrentAnimCategory15()
+bool cAnimPlayer::isCurrentAnimCategory15()
 {
-    return D_002AC2C0[Unknown08].Unknown04 == 0xF;
+    return gRiderSequenceInfo[Unknown08].AnimCategory == 0xF;
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", isCurrentAnimCategory14__14cUnknown151980);
+INCLUDE_ASM("ai/boarderanim", isCurrentAnimCategory14__11cAnimPlayer);
 #ifdef SKIP_ASM
-bool cUnknown151980::isCurrentAnimCategory14()
+bool cAnimPlayer::isCurrentAnimCategory14()
 {
-    return D_002AC2C0[Unknown08].Unknown04 == 0xE;
+    return gRiderSequenceInfo[Unknown08].AnimCategory == 0xE;
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", isCurrentAnimCategory13__14cUnknown151980);
+INCLUDE_ASM("ai/boarderanim", isCurrentAnimCategory13__11cAnimPlayer);
 #ifdef SKIP_ASM
-bool cUnknown151980::isCurrentAnimCategory13()
+bool cAnimPlayer::isCurrentAnimCategory13()
 {
-    return D_002AC2C0[Unknown08].Unknown04 == 0xD;
+    return gRiderSequenceInfo[Unknown08].AnimCategory == 0xD;
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", isCurrentAnimCategory12__14cUnknown151980);
+INCLUDE_ASM("ai/boarderanim", isCurrentAnimCategory12__11cAnimPlayer);
 #ifdef SKIP_ASM
-bool cUnknown151980::isCurrentAnimCategory12()
+bool cAnimPlayer::isCurrentAnimCategory12()
 {
-    return D_002AC2C0[Unknown08].Unknown04 == 0xC;
+    return gRiderSequenceInfo[Unknown08].AnimCategory == 0xC;
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", isCurrentAnimCategory11__14cUnknown151980);
+INCLUDE_ASM("ai/boarderanim", isCurrentAnimCategory11__11cAnimPlayer);
 #ifdef SKIP_ASM
-bool cUnknown151980::isCurrentAnimCategory11()
+bool cAnimPlayer::isCurrentAnimCategory11()
 {
-    return D_002AC2C0[Unknown08].Unknown04 == 0xB;
+    return gRiderSequenceInfo[Unknown08].AnimCategory == 0xB;
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", isCurrentAnimCategory10__14cUnknown151980);
+INCLUDE_ASM("ai/boarderanim", isCurrentAnimCategory10__11cAnimPlayer);
 #ifdef SKIP_ASM
-bool cUnknown151980::isCurrentAnimCategory10()
+bool cAnimPlayer::isCurrentAnimCategory10()
 {
-    return D_002AC2C0[Unknown08].Unknown04 == 0xA;
+    return gRiderSequenceInfo[Unknown08].AnimCategory == 0xA;
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", isCurrentAnimCategory9__14cUnknown151980);
+INCLUDE_ASM("ai/boarderanim", isCurrentAnimCategory9__11cAnimPlayer);
 #ifdef SKIP_ASM
-bool cUnknown151980::isCurrentAnimCategory9()
+bool cAnimPlayer::isCurrentAnimCategory9()
 {
-    return D_002AC2C0[Unknown08].Unknown04 == 0x9;
+    return gRiderSequenceInfo[Unknown08].AnimCategory == 0x9;
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", isCurrentAnimCategory8__14cUnknown151980);
+INCLUDE_ASM("ai/boarderanim", isCurrentAnimCategory8__11cAnimPlayer);
 #ifdef SKIP_ASM
-bool cUnknown151980::isCurrentAnimCategory8()
+bool cAnimPlayer::isCurrentAnimCategory8()
 {
-    return D_002AC2C0[Unknown08].Unknown04 == 0x8;
+    return gRiderSequenceInfo[Unknown08].AnimCategory == 0x8;
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", isCurrentAnimCategory7__14cUnknown151980);
+INCLUDE_ASM("ai/boarderanim", isCurrentAnimCategory7__11cAnimPlayer);
 #ifdef SKIP_ASM
-bool cUnknown151980::isCurrentAnimCategory7()
+bool cAnimPlayer::isCurrentAnimCategory7()
 {
-    return D_002AC2C0[Unknown08].Unknown04 == 0x7;
+    return gRiderSequenceInfo[Unknown08].AnimCategory == 0x7;
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", isCurrentAnimCategory6__14cUnknown151980);
+INCLUDE_ASM("ai/boarderanim", isCurrentAnimCategory6__11cAnimPlayer);
 #ifdef SKIP_ASM
-bool cUnknown151980::isCurrentAnimCategory6()
+bool cAnimPlayer::isCurrentAnimCategory6()
 {
-    return D_002AC2C0[Unknown08].Unknown04 == 0x6;
+    return gRiderSequenceInfo[Unknown08].AnimCategory == 0x6;
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", isCurrentAnimCategory5__14cUnknown151980);
+INCLUDE_ASM("ai/boarderanim", isCurrentAnimCategory5__11cAnimPlayer);
 #ifdef SKIP_ASM
-bool cUnknown151980::isCurrentAnimCategory5()
+bool cAnimPlayer::isCurrentAnimCategory5()
 {
-    return D_002AC2C0[Unknown08].Unknown04 == 0x5;
+    return gRiderSequenceInfo[Unknown08].AnimCategory == 0x5;
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", isCurrentAnimCategory4__14cUnknown151980);
+INCLUDE_ASM("ai/boarderanim", isCurrentAnimCategory4__11cAnimPlayer);
 #ifdef SKIP_ASM
-bool cUnknown151980::isCurrentAnimCategory4()
+bool cAnimPlayer::isCurrentAnimCategory4()
 {
-    return D_002AC2C0[Unknown08].Unknown04 == 0x4;
+    return gRiderSequenceInfo[Unknown08].AnimCategory == 0x4;
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", isCurrentAnimCategory3__14cUnknown151980);
+INCLUDE_ASM("ai/boarderanim", isCurrentAnimCategory3__11cAnimPlayer);
 #ifdef SKIP_ASM
-bool cUnknown151980::isCurrentAnimCategory3()
+bool cAnimPlayer::isCurrentAnimCategory3()
 {
-    return D_002AC2C0[Unknown08].Unknown04 == 0x3;
+    return gRiderSequenceInfo[Unknown08].AnimCategory == 0x3;
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", isCurrentAnimCategory2__14cUnknown151980);
+INCLUDE_ASM("ai/boarderanim", isCurrentAnimCategory2__11cAnimPlayer);
 #ifdef SKIP_ASM
-bool cUnknown151980::isCurrentAnimCategory2()
+bool cAnimPlayer::isCurrentAnimCategory2()
 {
-    return D_002AC2C0[Unknown08].Unknown04 == 0x2;
+    return gRiderSequenceInfo[Unknown08].AnimCategory == 0x2;
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", isCurrentAnimCategory1__14cUnknown151980);
+INCLUDE_ASM("ai/boarderanim", isCurrentAnimCategory1__11cAnimPlayer);
 #ifdef SKIP_ASM
-bool cUnknown151980::isCurrentAnimCategory1()
+bool cAnimPlayer::isCurrentAnimCategory1()
 {
-    return D_002AC2C0[Unknown08].Unknown04 == 0x1;
+    return gRiderSequenceInfo[Unknown08].AnimCategory == 0x1;
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", isCurrentAnimCategory0__14cUnknown151980);
+INCLUDE_ASM("ai/boarderanim", isCurrentAnimCategory0__11cAnimPlayer);
 #ifdef SKIP_ASM
-bool cUnknown151980::isCurrentAnimCategory0()
+bool cAnimPlayer::isCurrentAnimCategory0()
 {
-    return D_002AC2C0[Unknown08].Unknown04 == 0x0;
+    return gRiderSequenceInfo[Unknown08].AnimCategory == 0x0;
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", func_00152330__14cUnknown151980);
+INCLUDE_ASM("ai/boarderanim", func_00152330__11cAnimPlayer);
 #ifdef SKIP_ASM
-void cUnknown151980::func_00152330()
+void cAnimPlayer::func_00152330()
 {
     reinterpret_cast<tUnknown1EAC20*>(&Unknown20)->removeAll();
     Unknown08 = 0x1A6;
@@ -5549,8 +5536,8 @@ extern const int D_002AD858[6][5] = {
 #endif
 
 #ifdef SKIP_ASM
-// One description for each clip: {Unknown00, Unknown04 (its kind), Unknown08 (flags)}.
-const tUnknownAnimDef D_002AC2C0[421] = {
+// One description for each clip: {Anim, AnimCategory, Flags}.
+const tRiderSequenceInfo gRiderSequenceInfo[421] = {
     { 58, 14, 0x81 },
     { 58, 14, 0x81 },
     { 57, 14, 0x80 },

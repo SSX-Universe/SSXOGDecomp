@@ -25,7 +25,7 @@ struct tFinishRiderView {
 };
 // The rider's voice (unnamed; 0x0014CD18): plays a sound.
 // The animation player at 0x6CF4 of the rider (ai/riderplayer.h declares playBoarderClip as this file can't).
-class cUnknown151980 {
+class cAnimPlayer {
 public:
     int isClipFinished(); // whether the clip has ended
 
@@ -121,7 +121,7 @@ void cFinishLineControl::update(const tControlCmd& cmd)
     case 2:
         Velocity = t4Vector(0.0f, 0.0f, 0.0f, 0.0f);
         Unknown160 = 0.0f;
-        if (isLate || reinterpret_cast<cUnknown151980*>(Unknown6CF4)->isClipFinished()) {
+        if (isLate || reinterpret_cast<cAnimPlayer*>(Unknown6CF4)->isClipFinished()) {
             tRaceRoster& race = getRace(gGameData);
             int mode = race.Mode;
             if (mode == 5 || mode == 3) {
@@ -143,7 +143,7 @@ void cFinishLineControl::update(const tControlCmd& cmd)
         }
         break;
     case 3:
-        if (reinterpret_cast<cUnknown151980*>(Unknown6CF4)->isClipFinished()) {
+        if (reinterpret_cast<cAnimPlayer*>(Unknown6CF4)->isClipFinished()) {
             playFinishHoldClip(this);
             cFinishLineControlState::FinishState = 4;
         }
@@ -214,7 +214,7 @@ INCLUDE_ASM("ai/control/finishlinecontrol", playFinishHoldClip);
 // Starts the second half of the pose he holds at the finish.
 extern "C" void playFinishHoldClip(cFinishLineControl* control)
 {
-    switch (reinterpret_cast<cUnknown151980*>(control->Unknown6CF4)->Unknown08) {
+    switch (reinterpret_cast<cAnimPlayer*>(control->Unknown6CF4)->Unknown08) {
     case 0xED:
         playBoarderClip(reinterpret_cast<int>(control->Unknown6CF4), 0xEE, 0, 5);
         break;

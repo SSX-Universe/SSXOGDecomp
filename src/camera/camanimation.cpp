@@ -16,7 +16,7 @@ public:
 };
 
 int playBoarderClip(int player, int animation, int arg2, int arg3); // ai/boarderanim; the first is an address
-class cUnknown151980 { // ai/boarderanim
+class cAnimPlayer { // ai/boarderanim
 public:
     float getClipProgress(); // how far the animation is, 1 at its end
 };
@@ -71,7 +71,7 @@ void CamAnimation::update()
         boarder->putAt(Position, zero, 1, Angle, 0.0f);
     }
     if (boarder->Unknown6CF4) {
-        if (reinterpret_cast<cUnknown151980*>(boarder->Unknown6CF4)->getClipProgress() >= 1.0f) {
+        if (reinterpret_cast<cAnimPlayer*>(boarder->Unknown6CF4)->getClipProgress() >= 1.0f) {
             Index++;
             if (!Animations->Ids[Index]) {
                 Index = 0;
@@ -87,7 +87,7 @@ INCLUDE_ASM("camera/camanimation", isDone__12CamAnimation);
 bool CamAnimation::isDone()
 {
     cBoarder* boarder = D_002852F8.getGame()->getRider(Rider);
-    if (boarder && boarder->Unknown6CF4 && reinterpret_cast<cUnknown151980*>(boarder->Unknown6CF4)->getClipProgress() < 1.0f) {
+    if (boarder && boarder->Unknown6CF4 && reinterpret_cast<cAnimPlayer*>(boarder->Unknown6CF4)->getClipProgress() < 1.0f) {
         return false;
     }
     return true;

@@ -95,9 +95,9 @@ static inline int characterOf(cBoarder* rider)
     return reinterpret_cast<tLessonRosterView*>(rider->Entry)->Character;
 }
 
-static inline cUnknown151980* playerOf(cBoarder* rider)
+static inline cAnimPlayer* playerOf(cBoarder* rider)
 {
-    return static_cast<cUnknown151980*>(rider->Unknown6CF4);
+    return static_cast<cAnimPlayer*>(rider->Unknown6CF4);
 }
 
 static inline tLessonPlayerView* humanPlayer()

@@ -136,7 +136,7 @@ extern int D_00283768[];
 extern int D_00283E60[];
 void func_001EF940(int unused, int channel);
 void func_001EF950(int unused, int channel);
-class cUnknown151980 {
+class cAnimPlayer {
 public:
     int isClipFinished();
 };
@@ -144,7 +144,7 @@ struct tFE3DRider { // only what the board object reads; descriptive name
     char Unknown0[0x6C4C];
     int Unknown6C4C;
     char Unknown6C50[0xA4];
-    cUnknown151980* Unknown6CF4;
+    cAnimPlayer* Unknown6CF4;
 };
 class tUnknown1E9478 {
 public:

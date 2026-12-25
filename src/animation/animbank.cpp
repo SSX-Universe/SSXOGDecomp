@@ -40,7 +40,7 @@ public:
 class cUnknownStatePreparer {
 public:
     char Unknown000[0x3D4];
-    virtual void func_00(cUnknown149138* state);
+    virtual void func_00(cBoarderSequence* state);
 };
 
 // The list of a player's states as its virtual (vtable at 0x3B0) makes new ones.
@@ -57,11 +57,11 @@ public:
 
 class tUnknownStateHandler {
 public:
-    virtual void update(cUnknown149138* state);
+    virtual void update(cBoarderSequence* state);
 };
 class tUnknownStateEnd {
 public:
-    virtual int next(cUnknown149138* state, cUnknown148998* list, int clip);
+    virtual int next(cBoarderSequence* state, cSkelSequenceList* list, int clip);
 };
 
 class tUnknown1EAC20 {
@@ -85,10 +85,10 @@ public:
     /* 0x0C */ cUnknownClipNode* Child[1];
 };
 
-extern "C" cUnknown149138* newBoarderClipState(void* self);
-extern "C" void fadeInClipState(cUnknown149138* state, int frames);
+extern "C" cBoarderSequence* newBoarderClipState(void* self);
+extern "C" void fadeInClipState(cBoarderSequence* state, int frames);
 extern "C" void freeClipTree(cUnknownClipNode* self);
-extern "C" int getClipStateFramesLeft(cUnknown149138* state);
+extern "C" int getClipStateFramesLeft(cBoarderSequence* state);
 #endif
 
 INCLUDE_ASM("animation/animbank", func_00145CC8);
@@ -843,7 +843,7 @@ INCLUDE_ASM("animation/animbank", setStateClip);
 #ifdef SKIP_ASM
 // 79.13%: differing rows checked against the assembly; the behaviour is the same; register allocation and one saved register more in
 // retail
-extern "C" void setStateClip(cUnknown149138* state, int layer, int clip)
+extern "C" void setStateClip(cBoarderSequence* state, int layer, int clip)
 {
     unsigned short* code = &kPlayerClipCodes[clip][*reinterpret_cast<int*>(
         reinterpret_cast<char*>(state->Rider) + 0x344)];
@@ -861,9 +861,9 @@ extern "C" void setStateClip(cUnknown149138* state, int layer, int clip)
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", fadeOut__14cUnknown149138i);
+INCLUDE_ASM("animation/animbank", fadeOut__16cBoarderSequencei);
 #ifdef SKIP_ASM
-void cUnknown149138::fadeOut(int frames)
+void cBoarderSequence::fadeOut(int frames)
 {
     float speed = Unknown10;
     float rate;
@@ -882,7 +882,7 @@ INCLUDE_ASM("animation/animbank", fadeInClipState);
 #ifdef SKIP_ASM
 // 86.67%: differing rows checked against the assembly; the behaviour is the same; the clip count goes through another conversion and
 // the float registers differ
-extern "C" void fadeInClipState(cUnknown149138* state, int frames)
+extern "C" void fadeInClipState(cBoarderSequence* state, int frames)
 {
     if (state->Unknown200 == 0) {
         tUnknownClipHeader* clip = state->Anims[0]->Unknown08;
@@ -904,7 +904,7 @@ INCLUDE_ASM("animation/animbank", getClipStateFramesLeft);
 #ifdef SKIP_ASM
 // 61.41%: differing rows checked against the assembly; the behaviour is the same; retail works the frames left out twice and keeps
 // the loop in other registers
-extern "C" int getClipStateFramesLeft(cUnknown149138* state)
+extern "C" int getClipStateFramesLeft(cBoarderSequence* state)
 {
     if (state->Unknown200 != 0) {
         return 3;
@@ -935,7 +935,7 @@ INCLUDE_ASM("animation/animbank", func_00147BF8);
 #ifdef SKIP_ASM
 // 62.48%: differing rows checked against the assembly; the behaviour is the same; retail works the frames left out twice and keeps
 // the loop in other registers
-extern "C" int func_00147BF8(cUnknown149138* state)
+extern "C" int func_00147BF8(cBoarderSequence* state)
 {
     if (state->Unknown200 != 0) {
         return 3;
@@ -962,17 +962,17 @@ extern "C" int func_00147BF8(cUnknown149138* state)
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", holdLastFrame__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", holdLastFrame__16cBoarderSequence);
 #ifdef SKIP_ASM
-void cUnknown149138::holdLastFrame()
+void cBoarderSequence::holdLastFrame()
 {
     HoldFrame = static_cast<int>(Anims[0]->Unknown08->Count) - 1;
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", getClipStateProgress__FP14cUnknown149138);
+INCLUDE_ASM("animation/animbank", getClipStateProgress__FP16cBoarderSequence);
 #ifdef SKIP_ASM
-float getClipStateProgress(cUnknown149138* state)
+float getClipStateProgress(cBoarderSequence* state)
 {
     float frame = state->Frames[0];
     float length = static_cast<float>(static_cast<int>(state->Anims[0]->Unknown08->Count) - 1);
@@ -988,7 +988,7 @@ float getClipStateProgress(cUnknown149138* state)
 
 INCLUDE_ASM("animation/animbank", writeClipState);
 #ifdef SKIP_ASM
-extern "C" void writeClipState(cUnknown149138* state, cBxReplayFrame* frame)
+extern "C" void writeClipState(cBoarderSequence* state, cBxReplayFrame* frame)
 {
     reinterpret_cast<tUnknown1EAAF0*>(state)->tUnknown1EAAF0::writeToReplayFrame(frame);
     tUnknownClipStateRecord* record = reinterpret_cast<tUnknownClipStateRecord*>(&state->Unknown1D4);
@@ -1004,7 +1004,7 @@ extern "C" void writeClipState(cUnknown149138* state, cBxReplayFrame* frame)
 
 INCLUDE_ASM("animation/animbank", readClipState);
 #ifdef SKIP_ASM
-extern "C" void readClipState(cUnknown149138* state, cBxReplayFrame* frame)
+extern "C" void readClipState(cBoarderSequence* state, cBxReplayFrame* frame)
 {
     for (int i = 0; i < state->Count; i++) {
         freeClipTree(reinterpret_cast<cUnknownClipNode*>(state->Anims[i]));
@@ -1062,7 +1062,7 @@ INCLUDE_ASM("animation/animbank", resetClipState);
 #ifdef SKIP_ASM
 // 63.79%: differing rows checked against the assembly; the behaviour is the same; the two first loops are not unrolled as retail's
 // are, so the registers differ throughout
-extern "C" void resetClipState(cUnknown149138* state)
+extern "C" void resetClipState(cBoarderSequence* state)
 {
     state->Unknown0C = 0.0f;
     state->Unknown14 = 0.0f;
@@ -1115,7 +1115,7 @@ INCLUDE_ASM("animation/animbank", advanceClipState);
 #ifdef SKIP_ASM
 // 96.06%: differing rows checked against the assembly; the behaviour is the same; retail keeps 30.0f in a saved register over the
 // loop
-extern "C" void advanceClipState(cUnknown149138* state, float weight)
+extern "C" void advanceClipState(cBoarderSequence* state, float weight)
 {
     if (state->Unknown20 != 0) {
         bool done = static_cast<float>(static_cast<int>(state->Anims[0]->Unknown08->Count) - 1)
@@ -1202,10 +1202,10 @@ extern "C" void advanceClipState(cUnknown149138* state, float weight)
 
 INCLUDE_ASM("animation/animbank", getMinFramesLeft);
 #ifdef SKIP_ASM
-extern "C" int getMinFramesLeft(cUnknown148998* self)
+extern "C" int getMinFramesLeft(cSkelSequenceList* self)
 {
     int frames = 1000;
-    for (cUnknown149138* state = self->Head; state != self->end(); state = state->Next) {
+    for (cBoarderSequence* state = self->Head; state != self->end(); state = state->Next) {
         ASSERT(state->Unknown28);
         if (state->Unknown200 == 0 && state->Unknown1E0 != 6) {
             frames = getClipStateFramesLeft(state) <= frames ? getClipStateFramesLeft(state) : frames;
@@ -1218,11 +1218,11 @@ extern "C" int getMinFramesLeft(cUnknown148998* self)
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", fadeOutAll__14cUnknown148998i);
+INCLUDE_ASM("animation/animbank", fadeOutAll__17cSkelSequenceListi);
 #ifdef SKIP_ASM
-void cUnknown148998::fadeOutAll(int frames)
+void cSkelSequenceList::fadeOutAll(int frames)
 {
-    for (cUnknown149138* state = Head; state != end(); state = state->Next) {
+    for (cBoarderSequence* state = Head; state != end(); state = state->Next) {
         ASSERT(state->Unknown28 != 0);
         state->fadeOut(frames);
     }
@@ -1231,11 +1231,11 @@ void cUnknown148998::fadeOutAll(int frames)
 
 INCLUDE_ASM("animation/animbank", func_001486C8);
 #ifdef SKIP_ASM
-extern "C" int func_001486C8(cUnknown148998* self)
+extern "C" int func_001486C8(cSkelSequenceList* self)
 {
     int clip = 0x1A6;
-    for (cUnknown149138* state = self->Head; state != self->end();) {
-        cUnknown149138* current = state;
+    for (cBoarderSequence* state = self->Head; state != self->end();) {
+        cBoarderSequence* current = state;
         ASSERT(current->Unknown28);
         if (current->Unknown1E0 == 6) {
             state = state->Next;
@@ -1249,22 +1249,22 @@ extern "C" int func_001486C8(cUnknown148998* self)
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", changeHeadingOffset__14cUnknown148998f);
+INCLUDE_ASM("animation/animbank", changeHeadingOffset__17cSkelSequenceListf);
 #ifdef SKIP_ASM
-void cUnknown148998::changeHeadingOffset(float amount)
+void cSkelSequenceList::changeHeadingOffset(float amount)
 {
-    for (cUnknown149138* state = Head; state != end(); state = state->Next) {
+    for (cBoarderSequence* state = Head; state != end(); state = state->Next) {
         ASSERT(state->Unknown28 != 0);
         state->Unknown14 += amount;
     }
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", func_00148798__14cUnknown148998i);
+INCLUDE_ASM("animation/animbank", func_00148798__17cSkelSequenceListi);
 #ifdef SKIP_ASM
-void cUnknown148998::func_00148798(int value)
+void cSkelSequenceList::func_00148798(int value)
 {
-    for (cUnknown149138* state = Head; state != end(); state = state->Next) {
+    for (cBoarderSequence* state = Head; state != end(); state = state->Next) {
         ASSERT(state->Unknown28 != 0);
         state->Unknown20C = value;
     }
@@ -1273,7 +1273,7 @@ void cUnknown148998::func_00148798(int value)
 
 INCLUDE_ASM("animation/animbank", writeClipStates);
 #ifdef SKIP_ASM
-extern "C" void writeClipStates(cUnknown148998* self, cBxReplayFrame* frame)
+extern "C" void writeClipStates(cSkelSequenceList* self, cBxReplayFrame* frame)
 {
     int count = reinterpret_cast<tUnknown1EAC20*>(self)->getCount();
     frame->write(reinterpret_cast<const char*>(&count), sizeof(count));
@@ -1294,7 +1294,7 @@ extern "C" void readClipStates(cUnknownStateList* self, cBxReplayFrame* frame)
     for (int i = 0; i < count; i++) {
         cUnknownStateNode* state = self->newState();
         state->load(frame);
-        self->Unknown3AC->func_00(reinterpret_cast<cUnknown149138*>(state));
+        self->Unknown3AC->func_00(reinterpret_cast<cBoarderSequence*>(state));
         state->Unknown30 = reinterpret_cast<cUnknownStateNode*>(self);
         state->Unknown34 = self->Unknown34;
         self->Unknown34->Unknown30 = state;
@@ -1305,7 +1305,7 @@ extern "C" void readClipStates(cUnknownStateList* self, cBxReplayFrame* frame)
 
 INCLUDE_ASM("animation/animbank", crossFadeClipState);
 #ifdef SKIP_ASM
-extern "C" void crossFadeClipState(cUnknown148998* self, cUnknown149138* state, int frames)
+extern "C" void crossFadeClipState(cSkelSequenceList* self, cBoarderSequence* state, int frames)
 {
     tUnknown1EAC20* list = reinterpret_cast<tUnknown1EAC20*>(self);
     if (list->getCount() > 0 && frames > 0) {
@@ -1318,11 +1318,11 @@ extern "C" void crossFadeClipState(cUnknown148998* self, cUnknown149138* state, 
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", findState__14cUnknown148998i);
+INCLUDE_ASM("animation/animbank", findState__17cSkelSequenceListi);
 #ifdef SKIP_ASM
-cUnknown149138* cUnknown148998::findState(int id)
+cBoarderSequence* cSkelSequenceList::findState(int id)
 {
-    for (cUnknown149138* state = Head; state != end(); state = state->Next) {
+    for (cBoarderSequence* state = Head; state != end(); state = state->Next) {
         ASSERT(state->Unknown28 != 0);
         if (state->Id == id) {
             return state;
@@ -1332,11 +1332,11 @@ cUnknown149138* cUnknown148998::findState(int id)
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", getState__14cUnknown148998i);
+INCLUDE_ASM("animation/animbank", getState__17cSkelSequenceListi);
 #ifdef SKIP_ASM
-cUnknown149138* cUnknown148998::getState(int id)
+cBoarderSequence* cSkelSequenceList::getState(int id)
 {
-    for (cUnknown149138* state = Head; state != end(); state = state->Next) {
+    for (cBoarderSequence* state = Head; state != end(); state = state->Next) {
         ASSERT(state->Unknown28 != 0);
         if (state->Id == id) {
             return state;
@@ -1348,28 +1348,28 @@ cUnknown149138* cUnknown148998::getState(int id)
 
 INCLUDE_ASM("animation/animbank", newState);
 #ifdef SKIP_ASM
-extern "C" cUnknown149138* newState(cUnknownStateList* self)
+extern "C" cBoarderSequence* newState(cUnknownStateList* self)
 {
     return newBoarderClipState(self->Unknown3AC);
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", clearHoldFrames__14cUnknown148998);
+INCLUDE_ASM("animation/animbank", clearHoldFrames__17cSkelSequenceList);
 #ifdef SKIP_ASM
-void cUnknown148998::clearHoldFrames()
+void cSkelSequenceList::clearHoldFrames()
 {
-    for (cUnknown149138* state = Head; state != end(); state = state->Next) {
+    for (cBoarderSequence* state = Head; state != end(); state = state->Next) {
         ASSERT(state->Unknown28 != 0);
         state->HoldFrame = 1000;
     }
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", clearHoldFramesOfType__14cUnknown148998i);
+INCLUDE_ASM("animation/animbank", clearHoldFramesOfType__17cSkelSequenceListi);
 #ifdef SKIP_ASM
-void cUnknown148998::clearHoldFramesOfType(int value)
+void cSkelSequenceList::clearHoldFramesOfType(int value)
 {
-    for (cUnknown149138* state = Head; state != end(); state = state->Next) {
+    for (cBoarderSequence* state = Head; state != end(); state = state->Next) {
         ASSERT(state->Unknown28 != 0);
         if (state->Unknown1E0 == value) {
             state->HoldFrame = 1000;
@@ -1378,11 +1378,11 @@ void cUnknown148998::clearHoldFramesOfType(int value)
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", clearAllExpired__14cUnknown148998);
+INCLUDE_ASM("animation/animbank", clearAllExpired__17cSkelSequenceList);
 #ifdef SKIP_ASM
-void cUnknown148998::clearAllExpired()
+void cSkelSequenceList::clearAllExpired()
 {
-    for (cUnknown149138* state = Head; state != end(); state = state->Next) {
+    for (cBoarderSequence* state = Head; state != end(); state = state->Next) {
         ASSERT(state->Unknown28 != 0);
         state->Expired = 0;
     }
@@ -1434,7 +1434,7 @@ extern "C" void* func_00148BE8(char* self)
 
 INCLUDE_ASM("animation/animbank", getNextClip);
 #ifdef SKIP_ASM
-extern "C" int getNextClip(cUnknown149138* self, cUnknown148998* list, int clip)
+extern "C" int getNextClip(cBoarderSequence* self, cSkelSequenceList* list, int clip)
 {
     tUnknownStateEnd* handler = reinterpret_cast<tUnknownStateEnd*>(self->Unknown23C);
     if (handler) {
@@ -1446,7 +1446,7 @@ extern "C" int getNextClip(cUnknown149138* self, cUnknown148998* list, int clip)
 
 INCLUDE_ASM("animation/animbank", runUpdateHandler);
 #ifdef SKIP_ASM
-extern "C" void runUpdateHandler(cUnknown149138* self)
+extern "C" void runUpdateHandler(cBoarderSequence* self)
 {
     tUnknownStateHandler* handler = reinterpret_cast<tUnknownStateHandler*>(self->Unknown238);
     if (handler) {
@@ -1455,474 +1455,474 @@ extern "C" void runUpdateHandler(cUnknown149138* self)
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", setEndHandler__14cUnknown149138P15cUnknownHandler);
+INCLUDE_ASM("animation/animbank", setEndHandler__16cBoarderSequenceP15cUnknownHandler);
 #ifdef SKIP_ASM
-void cUnknown149138::setEndHandler(cUnknownHandler* handler)
+void cBoarderSequence::setEndHandler(cUnknownHandler* handler)
 {
     Unknown23C = handler;
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", setUpdateHandler__14cUnknown149138P15cUnknownHandler);
+INCLUDE_ASM("animation/animbank", setUpdateHandler__16cBoarderSequenceP15cUnknownHandler);
 #ifdef SKIP_ASM
-void cUnknown149138::setUpdateHandler(cUnknownHandler* handler)
+void cBoarderSequence::setUpdateHandler(cUnknownHandler* handler)
 {
     Unknown238 = handler;
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", isAtClipEnd__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", isAtClipEnd__16cBoarderSequence);
 #ifdef SKIP_ASM
-bool cUnknown149138::isAtClipEnd()
+bool cBoarderSequence::isAtClipEnd()
 {
     return Frames[0] >= static_cast<float>(static_cast<int>(Anims[0]->Unknown08->Count) - 1);
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", isAtClipStart__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", isAtClipStart__16cBoarderSequence);
 #ifdef SKIP_ASM
-bool cUnknown149138::isAtClipStart()
+bool cBoarderSequence::isAtClipStart()
 {
     return Frames[0] == 0.0f;
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", setHoldFrame__14cUnknown149138i);
+INCLUDE_ASM("animation/animbank", setHoldFrame__16cBoarderSequencei);
 #ifdef SKIP_ASM
-void cUnknown149138::setHoldFrame(int value)
+void cBoarderSequence::setHoldFrame(int value)
 {
     HoldFrame = value;
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", clearHoldFrame__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", clearHoldFrame__16cBoarderSequence);
 #ifdef SKIP_ASM
-void cUnknown149138::clearHoldFrame()
+void cBoarderSequence::clearHoldFrame()
 {
     HoldFrame = 1000;
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", hasHoldFrame__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", hasHoldFrame__16cBoarderSequence);
 #ifdef SKIP_ASM
-bool cUnknown149138::hasHoldFrame()
+bool cBoarderSequence::hasHoldFrame()
 {
     return HoldFrame < 1000;
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", func_00148DD8__14cUnknown149138i);
+INCLUDE_ASM("animation/animbank", func_00148DD8__16cBoarderSequencei);
 #ifdef SKIP_ASM
-void cUnknown149138::func_00148DD8(int value)
+void cBoarderSequence::func_00148DD8(int value)
 {
     Unknown204 = value;
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", func_00148DE0__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", func_00148DE0__16cBoarderSequence);
 #ifdef SKIP_ASM
-int cUnknown149138::func_00148DE0()
+int cBoarderSequence::func_00148DE0()
 {
     return Unknown204;
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", func_00148DE8__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", func_00148DE8__16cBoarderSequence);
 #ifdef SKIP_ASM
-int cUnknown149138::func_00148DE8()
+int cBoarderSequence::func_00148DE8()
 {
     return Unknown20C;
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", func_00148DF0__14cUnknown149138i);
+INCLUDE_ASM("animation/animbank", func_00148DF0__16cBoarderSequencei);
 #ifdef SKIP_ASM
-void cUnknown149138::func_00148DF0(int value)
+void cBoarderSequence::func_00148DF0(int value)
 {
     Unknown20C = value;
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", clearExpired__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", clearExpired__16cBoarderSequence);
 #ifdef SKIP_ASM
-void cUnknown149138::clearExpired()
+void cBoarderSequence::clearExpired()
 {
     Expired = 0;
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", setExpired__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", setExpired__16cBoarderSequence);
 #ifdef SKIP_ASM
-void cUnknown149138::setExpired()
+void cBoarderSequence::setExpired()
 {
     Expired = 1;
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", getExpired__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", getExpired__16cBoarderSequence);
 #ifdef SKIP_ASM
-int cUnknown149138::getExpired()
+int cBoarderSequence::getExpired()
 {
     return Expired;
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", isEvent14JustSet__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", isEvent14JustSet__16cBoarderSequence);
 #ifdef SKIP_ASM
-int cUnknown149138::isEvent14JustSet()
+int cBoarderSequence::isEvent14JustSet()
 {
     return words()[0] >> 14 & 1;
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", isEvent14Set__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", isEvent14Set__16cBoarderSequence);
 #ifdef SKIP_ASM
-int cUnknown149138::isEvent14Set()
+int cBoarderSequence::isEvent14Set()
 {
     return words()[1] >> 14 & 1;
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", isEvent13JustSet__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", isEvent13JustSet__16cBoarderSequence);
 #ifdef SKIP_ASM
-int cUnknown149138::isEvent13JustSet()
+int cBoarderSequence::isEvent13JustSet()
 {
     return words()[0] >> 13 & 1;
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", isEvent13Set__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", isEvent13Set__16cBoarderSequence);
 #ifdef SKIP_ASM
-int cUnknown149138::isEvent13Set()
+int cBoarderSequence::isEvent13Set()
 {
     return words()[1] >> 13 & 1;
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", isEvent12JustSet__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", isEvent12JustSet__16cBoarderSequence);
 #ifdef SKIP_ASM
-int cUnknown149138::isEvent12JustSet()
+int cBoarderSequence::isEvent12JustSet()
 {
     return words()[0] >> 12 & 1;
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", isEvent12Set__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", isEvent12Set__16cBoarderSequence);
 #ifdef SKIP_ASM
-int cUnknown149138::isEvent12Set()
+int cBoarderSequence::isEvent12Set()
 {
     return words()[1] >> 12 & 1;
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", isEvent11JustSet__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", isEvent11JustSet__16cBoarderSequence);
 #ifdef SKIP_ASM
-int cUnknown149138::isEvent11JustSet()
+int cBoarderSequence::isEvent11JustSet()
 {
     return words()[0] >> 11 & 1;
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", isEvent11Set__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", isEvent11Set__16cBoarderSequence);
 #ifdef SKIP_ASM
-int cUnknown149138::isEvent11Set()
+int cBoarderSequence::isEvent11Set()
 {
     return words()[1] >> 11 & 1;
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", isEvent10JustSet__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", isEvent10JustSet__16cBoarderSequence);
 #ifdef SKIP_ASM
-int cUnknown149138::isEvent10JustSet()
+int cBoarderSequence::isEvent10JustSet()
 {
     return words()[0] >> 10 & 1;
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", isEvent10Set__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", isEvent10Set__16cBoarderSequence);
 #ifdef SKIP_ASM
-int cUnknown149138::isEvent10Set()
+int cBoarderSequence::isEvent10Set()
 {
     return words()[1] >> 10 & 1;
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", isEvent9JustSet__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", isEvent9JustSet__16cBoarderSequence);
 #ifdef SKIP_ASM
-int cUnknown149138::isEvent9JustSet()
+int cBoarderSequence::isEvent9JustSet()
 {
     return words()[0] >> 9 & 1;
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", isEvent9Set__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", isEvent9Set__16cBoarderSequence);
 #ifdef SKIP_ASM
-int cUnknown149138::isEvent9Set()
+int cBoarderSequence::isEvent9Set()
 {
     return words()[1] >> 9 & 1;
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", isEvent8JustSet__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", isEvent8JustSet__16cBoarderSequence);
 #ifdef SKIP_ASM
-int cUnknown149138::isEvent8JustSet()
+int cBoarderSequence::isEvent8JustSet()
 {
     return words()[0] >> 8 & 1;
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", isEvent8Set__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", isEvent8Set__16cBoarderSequence);
 #ifdef SKIP_ASM
-int cUnknown149138::isEvent8Set()
+int cBoarderSequence::isEvent8Set()
 {
     return words()[1] >> 8 & 1;
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", isEvent7JustSet__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", isEvent7JustSet__16cBoarderSequence);
 #ifdef SKIP_ASM
-int cUnknown149138::isEvent7JustSet()
+int cBoarderSequence::isEvent7JustSet()
 {
     return (words()[0] & 0x80) != 0;
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", isEvent7Set__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", isEvent7Set__16cBoarderSequence);
 #ifdef SKIP_ASM
-int cUnknown149138::isEvent7Set()
+int cBoarderSequence::isEvent7Set()
 {
     return (words()[1] & 0x80) != 0;
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", isEvent6JustSet__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", isEvent6JustSet__16cBoarderSequence);
 #ifdef SKIP_ASM
-int cUnknown149138::isEvent6JustSet()
+int cBoarderSequence::isEvent6JustSet()
 {
     return words()[0] >> 6 & 1;
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", isEvent6Set__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", isEvent6Set__16cBoarderSequence);
 #ifdef SKIP_ASM
-int cUnknown149138::isEvent6Set()
+int cBoarderSequence::isEvent6Set()
 {
     return words()[1] >> 6 & 1;
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", isEvent5JustSet__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", isEvent5JustSet__16cBoarderSequence);
 #ifdef SKIP_ASM
-int cUnknown149138::isEvent5JustSet()
+int cBoarderSequence::isEvent5JustSet()
 {
     return words()[0] >> 5 & 1;
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", isEvent5Set__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", isEvent5Set__16cBoarderSequence);
 #ifdef SKIP_ASM
-int cUnknown149138::isEvent5Set()
+int cBoarderSequence::isEvent5Set()
 {
     return words()[1] >> 5 & 1;
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", isEvent4JustSet__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", isEvent4JustSet__16cBoarderSequence);
 #ifdef SKIP_ASM
-int cUnknown149138::isEvent4JustSet()
+int cBoarderSequence::isEvent4JustSet()
 {
     return words()[0] >> 4 & 1;
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", isEvent4Set__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", isEvent4Set__16cBoarderSequence);
 #ifdef SKIP_ASM
-int cUnknown149138::isEvent4Set()
+int cBoarderSequence::isEvent4Set()
 {
     return words()[1] >> 4 & 1;
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", isEvent3JustSet__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", isEvent3JustSet__16cBoarderSequence);
 #ifdef SKIP_ASM
-int cUnknown149138::isEvent3JustSet()
+int cBoarderSequence::isEvent3JustSet()
 {
     return words()[0] >> 3 & 1;
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", isEvent3Set__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", isEvent3Set__16cBoarderSequence);
 #ifdef SKIP_ASM
-int cUnknown149138::isEvent3Set()
+int cBoarderSequence::isEvent3Set()
 {
     return words()[1] >> 3 & 1;
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", isEvent2JustSet__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", isEvent2JustSet__16cBoarderSequence);
 #ifdef SKIP_ASM
-int cUnknown149138::isEvent2JustSet()
+int cBoarderSequence::isEvent2JustSet()
 {
     return words()[0] >> 2 & 1;
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", isEvent2Set__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", isEvent2Set__16cBoarderSequence);
 #ifdef SKIP_ASM
-int cUnknown149138::isEvent2Set()
+int cBoarderSequence::isEvent2Set()
 {
     return words()[1] >> 2 & 1;
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", isEvent1JustSet__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", isEvent1JustSet__16cBoarderSequence);
 #ifdef SKIP_ASM
-int cUnknown149138::isEvent1JustSet()
+int cBoarderSequence::isEvent1JustSet()
 {
     return words()[0] >> 1 & 1;
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", isEvent1Set__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", isEvent1Set__16cBoarderSequence);
 #ifdef SKIP_ASM
-int cUnknown149138::isEvent1Set()
+int cBoarderSequence::isEvent1Set()
 {
     return words()[1] >> 1 & 1;
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", isEvent0JustSet__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", isEvent0JustSet__16cBoarderSequence);
 #ifdef SKIP_ASM
-int cUnknown149138::isEvent0JustSet()
+int cBoarderSequence::isEvent0JustSet()
 {
     return words()[0] & 1;
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", isEvent0Set__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", isEvent0Set__16cBoarderSequence);
 #ifdef SKIP_ASM
-int cUnknown149138::isEvent0Set()
+int cBoarderSequence::isEvent0Set()
 {
     return words()[1] & 1;
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", func_00148FF8__14cUnknown149138i);
+INCLUDE_ASM("animation/animbank", func_00148FF8__16cBoarderSequencei);
 #ifdef SKIP_ASM
-void cUnknown149138::func_00148FF8(int value)
+void cBoarderSequence::func_00148FF8(int value)
 {
     Unknown200 = value;
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", func_00149000__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", func_00149000__16cBoarderSequence);
 #ifdef SKIP_ASM
-int cUnknown149138::func_00149000()
+int cBoarderSequence::func_00149000()
 {
     return Unknown200;
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", setWeight__14cUnknown149138if);
+INCLUDE_ASM("animation/animbank", setWeight__16cBoarderSequenceif);
 #ifdef SKIP_ASM
-void cUnknown149138::setWeight(int index, float value)
+void cBoarderSequence::setWeight(int index, float value)
 {
     Weights[index] = value;
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", getWeight__14cUnknown149138i);
+INCLUDE_ASM("animation/animbank", getWeight__16cBoarderSequencei);
 #ifdef SKIP_ASM
-float cUnknown149138::getWeight(int index)
+float cBoarderSequence::getWeight(int index)
 {
     return Weights[index];
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", setFrame__14cUnknown149138if);
+INCLUDE_ASM("animation/animbank", setFrame__16cBoarderSequenceif);
 #ifdef SKIP_ASM
-void cUnknown149138::setFrame(int index, float value)
+void cBoarderSequence::setFrame(int index, float value)
 {
     Frames[index] = value < 0.0f ? 0.0f : value;
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", getFrame__14cUnknown149138i);
+INCLUDE_ASM("animation/animbank", getFrame__16cBoarderSequencei);
 #ifdef SKIP_ASM
-float cUnknown149138::getFrame(int index)
+float cBoarderSequence::getFrame(int index)
 {
     return Frames[index];
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", func_00149068__14cUnknown149138i);
+INCLUDE_ASM("animation/animbank", func_00149068__16cBoarderSequencei);
 #ifdef SKIP_ASM
-void cUnknown149138::func_00149068(int value)
+void cBoarderSequence::func_00149068(int value)
 {
     Unknown1E0 = value;
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", func_00149070__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", func_00149070__16cBoarderSequence);
 #ifdef SKIP_ASM
-int cUnknown149138::func_00149070()
+int cBoarderSequence::func_00149070()
 {
     return Unknown1E0;
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", setId__14cUnknown149138i);
+INCLUDE_ASM("animation/animbank", setId__16cBoarderSequencei);
 #ifdef SKIP_ASM
-void cUnknown149138::setId(int value)
+void cBoarderSequence::setId(int value)
 {
     Id = value;
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", getId__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", getId__16cBoarderSequence);
 #ifdef SKIP_ASM
-int cUnknown149138::getId()
+int cBoarderSequence::getId()
 {
     return Id;
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", setCount__14cUnknown149138i);
+INCLUDE_ASM("animation/animbank", setCount__16cBoarderSequencei);
 #ifdef SKIP_ASM
-void cUnknown149138::setCount(int value)
+void cBoarderSequence::setCount(int value)
 {
     Count = value;
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", getCount__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", getCount__16cBoarderSequence);
 #ifdef SKIP_ASM
-int cUnknown149138::getCount()
+int cBoarderSequence::getCount()
 {
     return Count;
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", setAnim__14cUnknown149138iP12cUnknownClip);
+INCLUDE_ASM("animation/animbank", setAnim__16cBoarderSequenceiP12cUnknownClip);
 #ifdef SKIP_ASM
-void cUnknown149138::setAnim(int index, cUnknownClip* clip)
+void cBoarderSequence::setAnim(int index, cUnknownClip* clip)
 {
     ASSERT(index < 3);
     Anims[index] = clip;
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", getAnim__14cUnknown149138i);
+INCLUDE_ASM("animation/animbank", getAnim__16cBoarderSequencei);
 #ifdef SKIP_ASM
-cUnknownClip* cUnknown149138::getAnim(int index)
+cUnknownClip* cBoarderSequence::getAnim(int index)
 {
     return Anims[index];
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", func_001490C0__14cUnknown149138i);
+INCLUDE_ASM("animation/animbank", func_001490C0__16cBoarderSequencei);
 #ifdef SKIP_ASM
-cUnknownClip* cUnknown149138::func_001490C0(int index)
+cUnknownClip* cBoarderSequence::func_001490C0(int index)
 {
     return Anims[index];
 }
@@ -1938,17 +1938,17 @@ extern "C" void initStateNode(cUnknownStateNode* self)
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", getRider__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", getRider__16cBoarderSequence);
 #ifdef SKIP_ASM
-cUnknownRider* cUnknown149138::getRider()
+cUnknownRider* cBoarderSequence::getRider()
 {
     return Rider;
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", setRider__14cUnknown149138P13cUnknownRider);
+INCLUDE_ASM("animation/animbank", setRider__16cBoarderSequenceP13cUnknownRider);
 #ifdef SKIP_ASM
-void cUnknown149138::setRider(cUnknownRider* rider)
+void cBoarderSequence::setRider(cUnknownRider* rider)
 {
     Rider = rider;
 }

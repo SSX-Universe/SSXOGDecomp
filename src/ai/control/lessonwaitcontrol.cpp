@@ -22,7 +22,7 @@ INCLUDE_ASM("ai/control/lessonwaitcontrol", update__18cLessonWaitControlRC11tCon
 // While the rider waits in a lesson: a new idle clip, picked at random, a second after the last one ended.
 void cLessonWaitControl::update(const tControlCmd& cmd)
 {
-    if (reinterpret_cast<cUnknown151980*>(Unknown6CF4)->Unknown08 == 0x10) {
+    if (reinterpret_cast<cAnimPlayer*>(Unknown6CF4)->Unknown08 == 0x10) {
         cLessonWaitControlState::Unknown08 += 1.0f / 60.0f;
         if (cLessonWaitControlState::Unknown08 > 1.0f) {
             cLessonWaitControlState::Unknown08 = 0.0f;

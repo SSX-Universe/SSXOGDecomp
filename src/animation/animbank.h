@@ -92,7 +92,7 @@ struct tUnknownClipFlags {
 
 // A clip being played (constructor 0x149138, vtable pointer at 0x1D0). The members up to 0x1D0 are those of the
 // unsplit base classes (tUnknown1EAAF0, tUnknown1EAC20).
-class cUnknown149138 {
+class cBoarderSequence {
 public:
     int isEvent14JustSet();
     int isEvent14Set();
@@ -171,8 +171,8 @@ public:
     /* 0x024 */ int Unknown24;
     /* 0x028 */ int Unknown28;
     /* 0x02C */ int Unknown2C;
-    /* 0x030 */ cUnknown149138* Unknown30;
-    /* 0x034 */ cUnknown149138* Next;
+    /* 0x030 */ cBoarderSequence* Unknown30;
+    /* 0x034 */ cBoarderSequence* Next;
     /* 0x038 */ char Unknown038[0x19C];
     /* 0x1D4 */ int Unknown1D4; // the start of the 0x4C bytes a replay keeps
     /* 0x1D8 */ int Unknown1D8;
@@ -195,7 +195,7 @@ public:
     /* 0x23C */ cUnknownHandler* Unknown23C;
 };
 
-// The list of the clips a rider is playing: a ring of cUnknown149138 whose head is the node inside the list.
+// The list of the clips a rider is playing: a ring of cBoarderSequence whose head is the node inside the list.
 extern "C" void blendAngleList(void* out, const void* next, int count, float amount);
 
 // The part of a state a replay keeps (from 0x1D4).
@@ -205,10 +205,10 @@ struct tUnknownClipStateRecord {
     char Unknown08[0x44];
 };
 
-class cUnknown148998 {
+class cSkelSequenceList {
 public:
-    cUnknown149138* findState(int id);
-    cUnknown149138* getState(int id);
+    cBoarderSequence* findState(int id);
+    cBoarderSequence* getState(int id);
     void changeHeadingOffset(float amount);
     void func_00148798(int value);
     void clearHoldFrames();
@@ -216,10 +216,10 @@ public:
     void clearAllExpired();
     void fadeOutAll(int frames);
 
-    cUnknown149138* end() { return reinterpret_cast<cUnknown149138*>(&Unknown000[0x1D4]); }
+    cBoarderSequence* end() { return reinterpret_cast<cBoarderSequence*>(&Unknown000[0x1D4]); }
 
     /* 0x000 */ char Unknown000[0x34];
-    /* 0x034 */ cUnknown149138* Head;
+    /* 0x034 */ cBoarderSequence* Head;
 };
 
 struct tUnknownClipInfo {
@@ -373,6 +373,6 @@ public:
 };
 
 void loadStartGateBanks(void* self, int unknown);
-float getClipStateProgress(cUnknown149138* state);
+float getClipStateProgress(cBoarderSequence* state);
 
 #endif /* ANIMATION_ANIMBANK_H */

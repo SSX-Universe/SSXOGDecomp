@@ -11,8 +11,8 @@
 #include "ai/ai.h"
 
 #ifdef SKIP_ASM
-void func_00150460(cUnknown151980* player);
-extern "C" void func_00150A10(cUnknown151980* player);
+void func_00150460(cAnimPlayer* player);
+extern "C" void func_00150A10(cAnimPlayer* player);
 
 // The spin command as this game lays it out (descriptive names).
 struct tSpinCmdView {
@@ -78,7 +78,7 @@ static inline float arcTangent(float y, float x)
 }
 
 // Descriptive name.
-static inline bool isClipType(int clip, int type) { return D_002AC2C0[clip].Unknown04 == type; }
+static inline bool isClipType(int clip, int type) { return gRiderSequenceInfo[clip].AnimCategory == type; }
 tquat multiplyQuats(const tquat& a, const tquat& b); // the quaternion product, out of line
 
 // The part of the rider's model object that his middle is worked out from (descriptive name).
@@ -192,7 +192,7 @@ INCLUDE_ASM("ai/control/spincontrol", update__18cNaturalAirControlRC11tControlCm
 #ifdef SKIP_ASM
 void cNaturalAirControl::update(const tControlCmd& cmd)
 {
-    int animation = reinterpret_cast<cUnknown151980*>(Unknown6CF4)->Unknown08;
+    int animation = reinterpret_cast<cAnimPlayer*>(Unknown6CF4)->Unknown08;
     if (animation == 0x53) {
         Crouch.set(1.0f);
     } else {
@@ -204,7 +204,7 @@ void cNaturalAirControl::update(const tControlCmd& cmd)
             if (animation != 0x53) {
                 AirCycle.set(1.0f - Crouch.X);
                 if (AirPredictor.getUnknown44() > 0.35f) {
-                    func_00150460(reinterpret_cast<cUnknown151980*>(Unknown6CF4));
+                    func_00150460(reinterpret_cast<cAnimPlayer*>(Unknown6CF4));
                 }
                 setControlState(0x13);
             }
@@ -341,10 +341,10 @@ void cSpinControl::update(const tControlCmd& cmd)
     }
     if ((spin == 0.0f && flip == 0.0f) || cSpinControlState::SpinState == 2) {
         if (cSpinControlState::SpinState != 2) {
-            cUnknown151980* clip = reinterpret_cast<cUnknown151980*>(Unknown6CF4);
+            cAnimPlayer* clip = reinterpret_cast<cAnimPlayer*>(Unknown6CF4);
             clip->Unknown10Rate = Entry->Stats[12] * 0.674178123f * (1.0f / 255.0f) + 0.544913888f;
             func_00150A10(clip);
-            reinterpret_cast<cUnknown151980*>(Unknown6CF4)->Unknown10Rate = 1.0f;
+            reinterpret_cast<cAnimPlayer*>(Unknown6CF4)->Unknown10Rate = 1.0f;
             cSpinControlState::SpinState = 2;
             if (cSpinControlState::MaxSpinSpeed < 0.0f) {
                 cSpinControlState::MaxSpinSpeed = 0.0f;
@@ -358,7 +358,7 @@ void cSpinControl::update(const tControlCmd& cmd)
                 cSpinControlState::MinFlipSpeed = cSpinControlState::LeastSpinSpeed;
             }
             LeastFlipSpeed = 0.0f;
-            int animation = reinterpret_cast<cUnknown151980*>(Unknown6CF4)->Unknown08;
+            int animation = reinterpret_cast<cAnimPlayer*>(Unknown6CF4)->Unknown08;
             if (animation == 0x6B || animation == 0x6C) {
                 cSpinControlState::OutOfSpinPercent = 0.0f;
                 cSpinControlState::OutOfSpinAngle = 3.1415927f;
@@ -372,7 +372,7 @@ void cSpinControl::update(const tControlCmd& cmd)
                 cSpinControlState::OutOfSpinAngle = 0.0f;
             }
         } else {
-            cUnknown151980* player = reinterpret_cast<cUnknown151980*>(Unknown6CF4);
+            cAnimPlayer* player = reinterpret_cast<cAnimPlayer*>(Unknown6CF4);
             int animation = player->Unknown08;
             if (animation == 0x6B || animation == 0x6C) {
                 float frame = player->getClipProgress();
@@ -436,20 +436,20 @@ void cSpinControl::update(const tControlCmd& cmd)
 
     switch (cSpinControlState::SpinState) {
     case 0:
-        if (isClipType(reinterpret_cast<cUnknown151980*>(Unknown6CF4)->Unknown08, 0xD)) {
+        if (isClipType(reinterpret_cast<cAnimPlayer*>(Unknown6CF4)->Unknown08, 0xD)) {
             cSpinControlState::SpinState = 1;
         }
         break;
     case 2:
         if (EA::Math::fAbs(SpinSpeed) < 0.7f && EA::Math::fAbs(FlipSpeed) < 0.7f) {
-            cUnknown151980* player = reinterpret_cast<cUnknown151980*>(Unknown6CF4);
+            cAnimPlayer* player = reinterpret_cast<cAnimPlayer*>(Unknown6CF4);
             if (player->Unknown08 == 0x6B || player->Unknown08 == 0x6C) {
                 if (!player->isClipFinished()) {
                     break;
                 }
             }
-            if (isClipType(reinterpret_cast<cUnknown151980*>(Unknown6CF4)->Unknown08, 0xC) ||
-                isClipType(reinterpret_cast<cUnknown151980*>(Unknown6CF4)->Unknown08, 0xD)) {
+            if (isClipType(reinterpret_cast<cAnimPlayer*>(Unknown6CF4)->Unknown08, 0xC) ||
+                isClipType(reinterpret_cast<cAnimPlayer*>(Unknown6CF4)->Unknown08, 0xD)) {
                 playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x52, 0, 5);
             }
             getScoring()->func_001377B8();
@@ -594,7 +594,7 @@ INCLUDE_ASM("ai/control/spincontrol", update__18cUnknown7E0ControlRC11tControlCm
 void cUnknown7E0Control::update(const tControlCmd& cmd)
 {
     const tSpinCmdView& stick = reinterpret_cast<const tSpinCmdView&>(cmd);
-    int animation = reinterpret_cast<cUnknown151980*>(Unknown6CF4)->Unknown08;
+    int animation = reinterpret_cast<cAnimPlayer*>(Unknown6CF4)->Unknown08;
     if (animation != 0x52 && animation != 0x45) {
         AirCycle.clear();
         if (animation == 0x54) {
@@ -610,7 +610,7 @@ void cUnknown7E0Control::update(const tControlCmd& cmd)
         tUnknown7E0ControlState::Unknown18 ^= 1;
         IsRidingFakie ^= 1;
         rotateOrientation(Up, 3.1415927f);
-        cUnknown151980* player = reinterpret_cast<cUnknown151980*>(Unknown6CF4);
+        cAnimPlayer* player = reinterpret_cast<cAnimPlayer*>(Unknown6CF4);
         player->setHeadingOffset(IsRidingFakie ? 3.1415927f : 0.0f);
         player->Unknown0C = IsRidingFakie != 0;
         playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x54, 0, 5);

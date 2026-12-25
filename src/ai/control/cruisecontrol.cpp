@@ -185,7 +185,7 @@ INCLUDE_ASM("ai/control/cruisecontrol", update__14cCruiseControlRC11tControlCmd)
 // 99.7%: two registers are swapped where the three values are cleared.
 void cCruiseControl::update(const tControlCmd& cmd)
 {
-    int anim = reinterpret_cast<cUnknown151980*>(Unknown6CF4)->Unknown08;
+    int anim = reinterpret_cast<cAnimPlayer*>(Unknown6CF4)->Unknown08;
     if (FinishTime >= 0 && anim != 0x50) {
         setControlState(6);
         return;
@@ -207,7 +207,7 @@ void cCruiseControl::update(const tControlCmd& cmd)
         prewind.setUnknown0C(0);
     }
     if (anim == 0x50) {
-        if (reinterpret_cast<cUnknown151980*>(Unknown6CF4)->isClipFinished()) {
+        if (reinterpret_cast<cAnimPlayer*>(Unknown6CF4)->isClipFinished()) {
             playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x34, 0, 5);
             Lean.clear();
             Crouch.clear();
@@ -257,13 +257,13 @@ void cCruiseControl::lookBehind()
             float angle = minradian(Slots[i].Theta - Heading);
             if (Slots[i].XYDist < 1000.6453f && EA::Math::fAbs(angle) > 2.0943952f) {
                 *reinterpret_cast<eRiderUnknown170*>(&Unknown1E0) = kRiderUnknown170_5;
-                reinterpret_cast<cUnknown151980*>(Unknown6CF4)->Unknown14 = 0x238;
+                reinterpret_cast<cAnimPlayer*>(Unknown6CF4)->Unknown14 = 0x238;
                 if ((angle < 0.0f) == IsRidingFakie) {
                     playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x43, 0, 5);
                 } else {
                     playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x42, 0, 5);
                 }
-                reinterpret_cast<cUnknown151980*>(Unknown6CF4)->Unknown14 = 0xFFFFFFFF;
+                reinterpret_cast<cAnimPlayer*>(Unknown6CF4)->Unknown14 = 0xFFFFFFFF;
                 return;
             }
         }
@@ -308,8 +308,8 @@ void cChangeFakieControl::gainFocus(int previous)
 {
     IsRidingFakie ^= 1;
     rotateOrientation(Up, 3.1415927f);
-    reinterpret_cast<cUnknown151980*>(Unknown6CF4)->setHeadingOffset(IsRidingFakie ? 3.1415927f : 0.0f);
-    cUnknown151980* player = reinterpret_cast<cUnknown151980*>(Unknown6CF4);
+    reinterpret_cast<cAnimPlayer*>(Unknown6CF4)->setHeadingOffset(IsRidingFakie ? 3.1415927f : 0.0f);
+    cAnimPlayer* player = reinterpret_cast<cAnimPlayer*>(Unknown6CF4);
     if (BoardKind == 2) {
         if (IsRidingFakie != reinterpret_cast<tRiderEntryView*>(Entry)->Unknown28) {
             playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x35, 0, 5);
@@ -327,7 +327,7 @@ INCLUDE_ASM("ai/control/cruisecontrol", update__19cChangeFakieControlRC11tContro
 #ifdef SKIP_ASM
 void cChangeFakieControl::update(const tControlCmd& cmd)
 {
-    int anim = reinterpret_cast<cUnknown151980*>(Unknown6CF4)->Unknown08;
+    int anim = reinterpret_cast<cAnimPlayer*>(Unknown6CF4)->Unknown08;
     if (anim == 0x37) {
         setControlState(5);
     } else if (anim == 0x34 || anim == 0x50) {
@@ -371,8 +371,8 @@ void cBumpControl::update(const tControlCmd& cmd)
 {
     setupLean(cmd.CruiseCmd.getUnknown5());
     setupCrouchBrake(0.0f, cmd.CruiseCmd.getUnknown17());
-    cUnknown151980* player = reinterpret_cast<cUnknown151980*>(Unknown6CF4);
-    if ((D_002AC2C0 + player->Unknown08)->isTurn()) {
+    cAnimPlayer* player = reinterpret_cast<cAnimPlayer*>(Unknown6CF4);
+    if ((gRiderSequenceInfo + player->Unknown08)->isTurn()) {
         float angle = cBumpControlState::BumpAngle * player->getClipProgress();
         rotateOrientation(Up, BumpAngleDone - angle);
         BumpAngleDone = angle;
@@ -436,7 +436,7 @@ INCLUDE_ASM("ai/control/cruisecontrol", update__19cFakieCruiseControlRC11tContro
 #ifdef SKIP_ASM
 void cFakieCruiseControl::update(const tControlCmd& cmd)
 {
-    cUnknown151980* player = reinterpret_cast<cUnknown151980*>(Unknown6CF4);
+    cAnimPlayer* player = reinterpret_cast<cAnimPlayer*>(Unknown6CF4);
     int anim = player->Unknown08;
     if (anim == 0x38 || anim == 0x39) {
         Velocity *= 0.98f;
@@ -535,7 +535,7 @@ INCLUDE_ASM("ai/control/cruisecontrol", update__16cLandHardControlRC11tControlCm
 #ifdef SKIP_ASM
 void cLandHardControl::update(const tControlCmd& cmd)
 {
-    cUnknown151980* player = reinterpret_cast<cUnknown151980*>(Unknown6CF4);
+    cAnimPlayer* player = reinterpret_cast<cAnimPlayer*>(Unknown6CF4);
     int anim = player->Unknown08;
     if (anim == 0x34) {
         if (cmd.CruiseCmd.Unknown2 || cmd.CruiseCmd.Unknown3) {
@@ -583,12 +583,12 @@ void cLandNormalControl::gainFocus(int previous)
     if (cLandNormalControlState::LandCrouch > 0.25f) {
         // The word at 0x170 (boarderstate.h has it as the float Unknown1E0) holds an enum.
         if (*reinterpret_cast<eRiderUnknown170*>(&Unknown1E0) != 0) {
-            cUnknown151980* player = reinterpret_cast<cUnknown151980*>(Unknown6CF4);
+            cAnimPlayer* player = reinterpret_cast<cAnimPlayer*>(Unknown6CF4);
             player->Unknown08 = func_001486C8(player->Unknown20);
         }
         unsigned int mask = 0x1FFE;
         *reinterpret_cast<eRiderUnknown170*>(&Unknown1E0) = kRiderUnknown170_7;
-        reinterpret_cast<cUnknown151980*>(Unknown6CF4)->Unknown14 = mask;
+        reinterpret_cast<cAnimPlayer*>(Unknown6CF4)->Unknown14 = mask;
         t4Vector direction = Velocity * (1.0f / Unknown160);
         direction = !(direction - Up * (direction * Up));
         if (EA::Math::fAbs(Forward * direction) > 0.866f) {
@@ -604,7 +604,7 @@ void cLandNormalControl::gainFocus(int previous)
                 playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x41, 0, 5);
             }
         }
-        reinterpret_cast<cUnknown151980*>(Unknown6CF4)->Unknown14 = 0xFFFFFFFF;
+        reinterpret_cast<cAnimPlayer*>(Unknown6CF4)->Unknown14 = 0xFFFFFFFF;
     }
 }
 #endif
@@ -684,7 +684,7 @@ void cPrewindControl::gainFocus(int previous)
 {
     Lean.RateSlide(0.0f, 6.6666665f);
     Brake.clear();
-    cUnknown151980* player = reinterpret_cast<cUnknown151980*>(Unknown6CF4);
+    cAnimPlayer* player = reinterpret_cast<cAnimPlayer*>(Unknown6CF4);
     player->Unknown08 = func_001486C8(player->Unknown20);
     *reinterpret_cast<eRiderUnknown170*>(&Unknown1E0) = kRiderUnknown170_0;
     playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x46, 0, 5);
@@ -728,7 +728,7 @@ void cPrewindControl::update(const tControlCmd& cmd)
                 PrewindFlip.clear();
             }
         }
-        func_001504A8(reinterpret_cast<cUnknown151980*>(Unknown6CF4));
+        func_001504A8(reinterpret_cast<cAnimPlayer*>(Unknown6CF4));
         setControlState(0xA);
         return;
     } else {

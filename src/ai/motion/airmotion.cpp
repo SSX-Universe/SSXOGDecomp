@@ -179,7 +179,7 @@ void cAirMotion::resolve()
 INCLUDE_ASM("ai/motion/airmotion", playLandAnim__10cAirMotionfff);
 #ifdef SKIP_ASM
 // Descriptive names.
-static inline bool isClipType(int clip, int type) { return D_002AC2C0[clip].Unknown04 == type; }
+static inline bool isClipType(int clip, int type) { return gRiderSequenceInfo[clip].AnimCategory == type; }
 
 // Starts the landing: picks the animation by how far the rider is turned and leans, and how fast he falls.
 void cAirMotion::playLandAnim(float turn, float lean, float fall)
@@ -188,7 +188,7 @@ void cAirMotion::playLandAnim(float turn, float lean, float fall)
     bool leaning = lean < -0.7853982f;
     bool hard = fall < -2777.1052f;
     setMotionState(2);
-    cUnknown151980* player = reinterpret_cast<cUnknown151980*>(Unknown6CF4);
+    cAnimPlayer* player = reinterpret_cast<cAnimPlayer*>(Unknown6CF4);
     if (isClipType(player->Unknown08, 0xF)) {
         Crouch.set(1.0f);
         Brake.clear();
@@ -200,7 +200,7 @@ void cAirMotion::playLandAnim(float turn, float lean, float fall)
             IsRidingFakie ^= 1;
             player->setHeadingOffset(IsRidingFakie ? 3.1415927f : 0.0f);
             rotateOrientation(Up, 3.1415927f);
-            reinterpret_cast<cUnknown151980*>(Unknown6CF4)->changeHeadingOffset(-3.1415927f);
+            reinterpret_cast<cAnimPlayer*>(Unknown6CF4)->changeHeadingOffset(-3.1415927f);
             SlipDir = -SlipDir;
             DigDir = -DigDir;
             if (IsRidingFakie != reinterpret_cast<tRiderEntryView*>(Entry)->Unknown28) {
@@ -278,13 +278,13 @@ INCLUDE_ASM("ai/motion/airmotion", _GLOBAL_$I$gainFocus__10cAirMotioni);
 INCLUDE_ASM("ai/motion/airmotion", func_0013F628);
 #ifdef SKIP_ASM
 // The player's clip mixer is at 0x20.
-class cUnknown148998 {
+class cSkelSequenceList {
 public:
     void changeHeadingOffset(float amount);
 };
 struct tPlayerMixerView {
     char Unknown00[0x20];
-    cUnknown148998 Mixer;
+    cSkelSequenceList Mixer;
 };
 extern "C" void func_0013F628(tPlayerMixerView* player, float value)
 {

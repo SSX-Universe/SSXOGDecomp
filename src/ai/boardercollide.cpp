@@ -42,7 +42,7 @@ struct tUnitEntry {
     char Unknown2C[0x1C];
     float Unknown48;
 };
-extern "C" int func_00150F70(cUnknown151980* self, int kind);
+extern "C" int func_00150F70(cAnimPlayer* self, int kind);
 // The tick of the race, from the AI manager (the game asked with its check).
 static inline int getTick() { return reinterpret_cast<const int*>(D_002852F8.getGame()->AI)[0x18 / 4]; }
 // The part of the settings object that the mode is in (gGameData + 0x1278).
@@ -118,7 +118,7 @@ static inline float clampTurn(float value, float low, float high)
 extern float kBumpSpins[5];
 unsigned int _AIrand();
 
-class cUnknown148998 {
+class cSkelSequenceList {
 public:
     void changeHeadingOffset(float value);
 };
@@ -220,8 +220,8 @@ void cBoarder::checkOpponentCollisions()
         if (getTick() - 3 < mine->CollideTick) {
             continue;
         }
-        if (!func_00150F70(reinterpret_cast<cUnknown151980*>(Unknown6CF4), 1) ||
-            func_00150F70(reinterpret_cast<cUnknown151980*>(Unknown6CF4), 2)) {
+        if (!func_00150F70(reinterpret_cast<cAnimPlayer*>(Unknown6CF4), 1) ||
+            func_00150F70(reinterpret_cast<cAnimPlayer*>(Unknown6CF4), 2)) {
             continue;
         }
         float angle = minradian(mine->Theta - Heading);
@@ -618,12 +618,12 @@ void cBoarder::func_00110148()
                 if (IsRidingFakie) {
                     heading = 3.1415927f;
                 }
-                reinterpret_cast<cUnknown151980*>(Unknown6CF4)->Unknown18 = minradian(heading);
+                reinterpret_cast<cAnimPlayer*>(Unknown6CF4)->Unknown18 = minradian(heading);
                 rotateOrientation(Up, 3.1415927f);
                 if (BoardKind == 2) {
-                    reinterpret_cast<cUnknown151980*>(Unknown6CF4)->changeHeadingOffset(-3.1415927f);
+                    reinterpret_cast<cAnimPlayer*>(Unknown6CF4)->changeHeadingOffset(-3.1415927f);
                 } else {
-                    reinterpret_cast<cUnknown151980*>(Unknown6CF4)->Unknown0C = IsRidingFakie != 0;
+                    reinterpret_cast<cAnimPlayer*>(Unknown6CF4)->Unknown0C = IsRidingFakie != 0;
                 }
             }
             RailslideMode = type;
@@ -772,12 +772,12 @@ int cBroadPhasePair::isSecond(cBroadPhaseBox* box)
 }
 #endif
 
-INCLUDE_ASM("ai/boardercollide", changeHeadingOffset__14cUnknown151980f);
+INCLUDE_ASM("ai/boardercollide", changeHeadingOffset__11cAnimPlayerf);
 #ifdef SKIP_ASM
 // Descriptive name of the class from the animation code.
-void cUnknown151980::changeHeadingOffset(float value)
+void cAnimPlayer::changeHeadingOffset(float value)
 {
-    reinterpret_cast<cUnknown148998*>(Unknown20)->changeHeadingOffset(value);
+    reinterpret_cast<cSkelSequenceList*>(Unknown20)->changeHeadingOffset(value);
 }
 #endif
 

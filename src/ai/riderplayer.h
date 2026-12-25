@@ -4,6 +4,7 @@
 // What the rider's controls and motions use of objects that other units declare (descriptive file name).
 
 #include "math/eamath.h"
+#include "ai/ridersequenceinfo.h"
 
 class cBoarder;
 
@@ -12,7 +13,7 @@ enum eRiderUnknown170 { kRiderUnknown170_0 = 0, kRiderUnknown170_5 = 5, kRiderUn
 
 // The animation player at 0x6CF4 of the rider, as far as the controls use it (ai/boarderanim declares the
 // whole class).
-class cUnknown151980 {
+class cAnimPlayer {
 public:
     int func_00150EE0();
     int isClipFinished(); // whether the clip has ended
@@ -45,17 +46,8 @@ struct tRiderEntryView {
     int Unknown28;
 };
 
-// One record for each clip.
-struct tUnknown2AC2C0 {
-    int Unknown00;
-    int Unknown04;
-    int Unknown08;
-    bool isTurn() const { return Unknown04 == 1; } // descriptive name
-};
-extern tUnknown2AC2C0 D_002AC2C0[];
-
 extern "C" int func_001486C8(void* clips);
-extern "C" void func_001504A8(cUnknown151980* player);
+extern "C" void func_001504A8(cAnimPlayer* player);
 int playBoarderClip(int player, int anim, int arg, int layer); // returns the clip started, 0x1A6 for none
 
 #endif

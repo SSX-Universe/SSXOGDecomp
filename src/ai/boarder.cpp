@@ -3724,7 +3724,7 @@ int* cUnknown10DE38::func_0010DE50()
 
 INCLUDE_ASM("ai/boarder", func_0010DE58);
 #ifdef SKIP_ASM
-// The animation player's constructor (cUnknown151980's derived class, made twice by initAnimation): the base's vtable,
+// The animation player's constructor (cAnimPlayer's derived class, made twice by initAnimation): the base's vtable,
 // the two clip lists with their (empty) element constructors, the reset, then the derived vtable and the 33 one-method
 // callback members, each of which is only a vtable pointer.
 extern "C" void* func_0010DE58(tUnknown10DE58* self)
