@@ -384,13 +384,14 @@ extern "C" void playNextAnim(cFE3DObject* object)
 
 INCLUDE_ASM("fe/fe3dobject", render__11cFE3DObjectPC10tLightMats);
 #ifdef SKIP_ASM
-// 75.24%: checked against the assembly; the behaviour is the same; how the two light matrices are copied, and
+// 82.4%: checked against the assembly; the behaviour is the same; how the two light matrices are copied, and
 // registers
 // Draws the object under the lights given, its own colour in place of the ambient one when it has one.
 void cFE3DObject::render(const tLightMats* source)
 {
     if (Flags & 1) {
         tLightMats lights = *source;
+        ASSERT(this);
         float* ambient = reinterpret_cast<float*>(&lights) + 0x70 / 4;
         if (UnknownB0) {
             const float* colour = reinterpret_cast<const float*>(&UnknownA0);

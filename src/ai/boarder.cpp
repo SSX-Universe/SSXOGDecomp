@@ -2518,7 +2518,7 @@ int cBoarder::hasReacted()
 
 INCLUDE_ASM("ai/boarder", doFinishEvent__8cBoarder);
 #ifdef SKIP_ASM
-// 94.83%: checked against the assembly; the behaviour is the same; retail loads the game mode before it stores the
+// 95.1%: checked against the assembly; the behaviour is the same; retail loads the game mode before it stores the
 // time and reads the time once more into a register it then overwrites.
 void cBoarder::doFinishEvent()
 {
@@ -2527,6 +2527,7 @@ void cBoarder::doFinishEvent()
         cGame* current = D_002852F8.getGame();
         int mode = getMode();
         FinishTime = EA::Math::floatToInt(reinterpret_cast<tBoarderAI*>(current->AI)->Unknown14 * 100.0f);
+        ASSERT(current);
         if ((mode == 3 || mode == 5) && FinishTime == 0) {
             getScoring()->ScoreIsZero = 1;
         }

@@ -350,9 +350,10 @@ int GetBufferBlocks(int width, int height, int frameFormat, int zFormat)
 
 INCLUDE_ASM("render/ps2graphicsman", EnumerateDisplayModes__15cPS2GraphicsMan);
 #ifdef SKIP_ASM
-// 85.90%: checked against the assembly; the behaviour is the same; the registers of the list loop differ.
+// 89.4%: checked against the assembly; the behaviour is the same; the registers of the list loop differ.
 void cPS2GraphicsMan::EnumerateDisplayModes()
 {
+    __typeof__(D_002B70C0)& format = D_002B70C0;
     NumDisplayModes = 6;
     DisplayModes = modes;
     for (int i = 0; i < NumDisplayModes; i++) {
@@ -361,7 +362,7 @@ void cPS2GraphicsMan::EnumerateDisplayModes()
         float megabytes = static_cast<float>(GetBufferBlocks(mode->FrameWidth, mode->FrameHeight, mode->FramePSM, mode->ZPSM)
                                              << 8)
                           * (1.0f / 1024.0f);
-        sprintf(modes[i].Name, D_002B70C0, mode->FrameWidth, mode->FrameHeight, bits, megabytes);
+        sprintf(modes[i].Name, format, mode->FrameWidth, mode->FrameHeight, bits, megabytes);
     }
 }
 #endif
@@ -1169,11 +1170,12 @@ void cPS2GraphicsMan::PurgeTextures()
 
 INCLUDE_ASM("render/ps2graphicsman", RestoreFrameLock__15cPS2GraphicsMan);
 #ifdef SKIP_ASM
-// 71.93%: checked against the assembly; the same stores; constants and window fields are loaded in another order.
+// 76.2%: checked against the assembly; the same stores; constants and window fields are loaded in another order.
 // Queues a packet that draws into the whole frame: the frame buffer, the window as the scissor and the screen's
 // centre as the offset.
 void cPS2GraphicsMan::RestoreFrameLock()
 {
+    __typeof__(Scissor.X) left = Scissor.X;
     unsigned long* packet = VifPtr;
     packet[2] = 0x1300000000000000UL;
     packet[0] = 0x10000005;
@@ -1185,10 +1187,7 @@ void cPS2GraphicsMan::RestoreFrameLock()
     packet[1] = 0;
     packet[7] = 0x4C; // FRAME_1
     packet[5] = 0xE;
-    packet[8] = static_cast<unsigned long>(Scissor.X) |
-                (static_cast<unsigned long>(Scissor.X + Scissor.W - 1) << 16) |
-                (static_cast<unsigned long>(Scissor.Y) << 32) |
-                (static_cast<unsigned long>(Scissor.Y + Scissor.H - 1) << 48);
+    packet[8] = static_cast<unsigned long>(left) | (static_cast<unsigned long>(left + Scissor.W - 1) << 16) | (static_cast<unsigned long>(Scissor.Y) << 32) | (static_cast<unsigned long>(Scissor.Y + Scissor.H - 1) << 48);
     packet[9] = 0x40; // SCISSOR_1
     packet[10] = static_cast<unsigned long>(static_cast<unsigned int>(
                      (0x800 - (static_cast<unsigned int>(FrameWidth) >> 1)) << 4)) |
@@ -2790,10 +2789,11 @@ extern "C" void clearFlareCounts(cPS2GraphicsMan* graphics)
 
 INCLUDE_ASM("render/ps2graphicsman", QueueFlare__15cPS2GraphicsManP12tLightRecordf);
 #ifdef SKIP_ASM
-// 51.6%: checked against the assembly; the behaviour is the same; registers and the entry addressing differ widely.
+// 73.6%: checked against the assembly; the behaviour is the same; registers and the entry addressing differ widely.
 // Queues an entry at a depth for the current view: when its ten are full, over the deepest.
 void cPS2GraphicsMan::QueueFlare(tLightRecord* light, float depth)
 {
+    ASSERT(D_002852F8.Game->CourseConf);
     ASSERT(depth > 0.0f && depth < D_002852F8.Game->CourseConf->HaloDistance);
     int view = FlareView;
     ASSERT(static_cast<unsigned int>(view) < 2);

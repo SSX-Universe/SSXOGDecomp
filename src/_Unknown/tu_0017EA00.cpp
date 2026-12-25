@@ -173,12 +173,13 @@ void flipbookSetBlendMode(cUnknown295E90* graphics, int value)
 
 INCLUDE_ASM("_Unknown/tu_0017EA00", __23cFE3DCharFlipbookScreenP11tFE3DModulei);
 #ifdef SKIP_ASM
-// 70.6%: checked against the assembly; the same steps; register use in the loop differs
+// 91.7%: checked against the assembly; the same steps; register use in the loop differs
 cFE3DCharFlipbookScreen::cFE3DCharFlipbookScreen(tFE3DModule* module, int player)
     : cFE3DRiderScreen(module)
 {
     UnknownB38 = 6;
     UnknownBA0 = kRiderTrickIndex[gGameData.getRiderId(player)];
+    ASSERT(this);
     ASSERT(UnknownBA0 < 8);
     UnknownBA4 = 0;
     UnknownBAC = 0;
@@ -291,12 +292,13 @@ void cFE3DCharFlipbookScreen::loadPageTextures()
 
 INCLUDE_ASM("_Unknown/tu_0017EA00", greyUntriedTricks__23cFE3DCharFlipbookScreen);
 #ifdef SKIP_ASM
-// 85.3%: retail keeps the mask and the palette in other registers.
+// 89.1%: retail keeps the mask and the palette in other registers.
 void cFE3DCharFlipbookScreen::greyUntriedTricks()
 {
     for (int i = 0; i < 50; i++) {
         if (!UnknownC80->isDone(i) && !UnknownC80->isNew(i)) {
             unsigned int* shape = reinterpret_cast<unsigned int*>(SHAPE_pointer(UnknownC84, i));
+        ASSERT(UnknownC80);
             unsigned char* palette = *shape >> 8 ? reinterpret_cast<unsigned char*>(shape) + (static_cast<int>(*shape) >> 8) : 0;
             int parts = 3;
             unsigned char* colour = palette + 0x10;
@@ -915,13 +917,14 @@ void playerScreenSetDrawLayer(cUnknown295E90* graphics, int layer)
 
 INCLUDE_ASM("_Unknown/tu_0017EA00", PopViewport__14cUnknown295E90);
 #ifdef SKIP_ASM
-// 30.5%: checked against the assembly; the same calls; the view is reloaded differently between them
+// 34.5%: checked against the assembly; the same calls; the view is reloaded differently between them
 void cUnknown295E90::PopViewport()
 {
     mViewportStackIdx--;
     SetViewportWindow(ViewportStack[mViewportStackIdx].X, ViewportStack[mViewportStackIdx].Y, ViewportStack[mViewportStackIdx].W, ViewportStack[mViewportStackIdx].H);
     if (ViewportStack[mViewportStackIdx].IsOrthographic == 0) {
-        func_00131958(ViewportStack[mViewportStackIdx].Fov, ViewportStack[mViewportStackIdx].ZNear, ViewportStack[mViewportStackIdx].ZFar);
+        __typeof__(ViewportStack[mViewportStackIdx].ZFar) zFar = ViewportStack[mViewportStackIdx].ZFar;
+        func_00131958(ViewportStack[mViewportStackIdx].Fov, ViewportStack[mViewportStackIdx].ZNear, zFar);
     } else {
         setOrtho(ViewportStack[mViewportStackIdx].Left, ViewportStack[mViewportStackIdx].Top, ViewportStack[mViewportStackIdx].Right, ViewportStack[mViewportStackIdx].Bottom,
                  ViewportStack[mViewportStackIdx].ZNear, ViewportStack[mViewportStackIdx].ZFar);

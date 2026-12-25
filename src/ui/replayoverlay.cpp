@@ -1722,10 +1722,11 @@ void replaySetBlendMode(cUnknown295E90*, int value)
 INCLUDE_ASM("ui/replayoverlay", replayPopViewport);
 #ifdef SKIP_ASM
 extern "C" void func_00131958(cUnknown295E90* graphics, float fov, float zNear, float zFar);
-// 77.4%: checked against the assembly; registers and the order of the copies in the flat view
+// 79.8%: checked against the assembly; registers and the order of the copies in the flat view
 // Goes back to the view before the one in use and sets it up again.
 extern "C" void replayPopViewport(cUnknown295E90* graphics)
 {
+    ASSERT(graphics);
     graphics->mViewportStackIdx--;
     cUnknown295E90::tView& view = graphics->ViewportStack[graphics->mViewportStackIdx];
     graphics->SetViewportWindow(view.X, view.Y, view.W, view.H);

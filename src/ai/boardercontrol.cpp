@@ -412,7 +412,7 @@ void cBoarder::playLeanAnim()
 
 INCLUDE_ASM("ai/boardercontrol", func_00111D30__8cBoarder);
 #ifdef SKIP_ASM
-// 85.1%: checked against the assembly; the behaviour is the same; retail takes the trick list's address again
+// 89.9%: checked against the assembly; the behaviour is the same; retail takes the trick list's address again
 // inside the loop.
 void cBoarder::func_00111D30()
 {
@@ -423,9 +423,8 @@ void cBoarder::func_00111D30()
         cRiderAnim* player = Unknown6CF4;
         if (player->CurrentAnimID == 0x34) {
             int found = 0;
-            tRiderScoringView* scoring = reinterpret_cast<tRiderScoringView*>(reinterpret_cast<char*>(this) + 0x8370);
             for (int i = 0; i < 10; i++) {
-                if (scoring->Tricks[i].Kind == 2) {
+                if ((reinterpret_cast<tRiderScoringView*>(reinterpret_cast<char*>(this) + 0x8370))->Tricks[i].Kind == 2) {
                     found = 1;
                     break;
                 }

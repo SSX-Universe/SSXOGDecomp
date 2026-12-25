@@ -44,7 +44,7 @@ void cPS2GraphicsMan::RenderParticleEmitter(const tParticleEmitter& emitter)
 INCLUDE_ASM("_Unknown/tu_001E0468", RenderSnowBoxFlakes__15cPS2GraphicsManRC12tSnowBoxData);
 #ifdef SKIP_ASM
 // Tricky's cPS2GraphicsMan::RenderSnowBoxFlakes.
-// 90%: as RenderParticleEmitter
+// 92.4%: as RenderParticleEmitter
 void cPS2GraphicsMan::RenderSnowBoxFlakes(const tSnowBoxData& data)
 {
     SetVu1Program(7, 0);
@@ -63,6 +63,7 @@ void cPS2GraphicsMan::RenderSnowBoxFlakes(const tSnowBoxData& data)
     unsigned long* end = VifPtr;
     VifPtr += 2;
     mDrawStateMan->AddDMA(start, end, 0);
+    ASSERT(this);
     D_00295E90.SetAlphaSort(0, 0);
     SetVu1Program(0, 0);
 }

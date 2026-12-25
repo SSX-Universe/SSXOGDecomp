@@ -466,7 +466,7 @@ void cFE3DTrackSelectScreen::fillList()
             case 5:
                 setTextId(UnknownB78[i], getUnquotedText(0x116));
                 break;
-            case 1:
+        case 1:
                 setTextId(UnknownB78[i], getUnquotedText(0x117));
                 break;
             case 6:
@@ -504,7 +504,7 @@ void cFE3DTrackSelectScreen::fillList()
 
 INCLUDE_ASM("_Unknown/tu_00177900", updateModeItems__22cFE3DTrackSelectScreen);
 #ifdef SKIP_ASM
-// 82.0%: checked against the assembly; the same calls; the two calls of each case are laid out differently
+// 87.4%: checked against the assembly; the same calls; the two calls of each case are laid out differently
 void cFE3DTrackSelectScreen::updateModeItems()
 {
     for (int i = 0; i < 4; i++) {
@@ -516,11 +516,11 @@ void cFE3DTrackSelectScreen::updateModeItems()
                 UnknownB78[i]->selectItem(1);
             }
             break;
-        case 1:
-            if (i < 3 && i == D_0027B810.Unknown28C) {
-                UnknownB78[i]->selectItem(0);
-            } else {
+            case 1:
+            if (!(i < 3 && i == D_0027B810.Unknown28C)) {
                 UnknownB78[i]->selectItem(1);
+            } else {
+                UnknownB78[i]->selectItem(0);
             }
             break;
         }
@@ -1016,7 +1016,7 @@ cFE3DPopup17E728::cFE3DPopup17E728(tFE3DModule* module, cFE3DScreen* screen)
 
 INCLUDE_ASM("_Unknown/tu_00177900", fillDetails__16cFE3DPopup17E728);
 #ifdef SKIP_ASM
-// 67.1%: checked against the assembly; code layout and register choice
+// 83.9%: checked against the assembly; code layout and register choice
 // Fills the rider's details for the module's player.
 void cFE3DPopup17E728::fillDetails()
 {
@@ -1024,8 +1024,9 @@ void cFE3DPopup17E728::fillDetails()
     Unknown48.Text = D_00283C60[gGameData.getRiderId(player)];
     Unknown80.WideText = gGameData.getRankText(player);
     UnknownB8.Text = D_00283C40[gGameData.func_00155BB0(player)];
-    UnknownF0.Text = D_00283C30[gBoardInfo[gGameData.getRiderId(player)]
-                                         .Courses[gGameData.getBoard(player)].Unknown00[2]];
+    __typeof__(D_00283C30)& names = D_00283C30;
+    UnknownF0.Text = names[gBoardInfo[gGameData.getRiderId(player)]
+                               .Courses[gGameData.getBoard(player)].Unknown00[2]];
 }
 #endif
 
@@ -1061,7 +1062,7 @@ cFE3DPopup17E6A8::cFE3DPopup17E6A8(tFE3DModule* module, cFE3DScreen* screen)
 
 INCLUDE_ASM("_Unknown/tu_00177900", fillDetails__16cFE3DPopup17E6A8);
 #ifdef SKIP_ASM
-// 64.5%: checked against the assembly; code layout and register choice
+// 79.8%: checked against the assembly; code layout and register choice
 // Fills the details for the module's player.
 void cFE3DPopup17E6A8::fillDetails()
 {
@@ -1069,8 +1070,9 @@ void cFE3DPopup17E6A8::fillDetails()
     Unknown48.Text = D_00283C60[gGameData.getRiderId(player)];
     Unknown80.WideText = gGameData.getRankText(player);
     UnknownB8.Text = D_00283C40[gGameData.func_00155BB0(player)];
-    UnknownF0.Text = D_00283C30[gBoardInfo[gGameData.getRiderId(player)]
-                                         .Courses[gGameData.getBoard(player)].Unknown00[2]];
+    __typeof__(D_00283C30)& names = D_00283C30;
+    UnknownF0.Text = names[gBoardInfo[gGameData.getRiderId(player)]
+                               .Courses[gGameData.getBoard(player)].Unknown00[2]];
     Unknown128.Text = Unknown160;
 }
 #endif
@@ -1219,7 +1221,7 @@ void cFE3DPopup17A710::refreshPoints()
 
 INCLUDE_ASM("_Unknown/tu_00177900", __16cFE3DBoardObjectP11cFE3DScreenc);
 #ifdef SKIP_ASM
-// 86.84%: checked against the assembly; the behaviour is the same; register choice around the three vector copies
+// 89.0%: checked against the assembly; the behaviour is the same; register choice around the three vector copies
 // and two stores
 // The board shown beside the rider of one player.
 cFE3DBoardObject::cFE3DBoardObject(cFE3DScreen* screen, char player)
@@ -1242,6 +1244,7 @@ cFE3DBoardObject::cFE3DBoardObject(cFE3DScreen* screen, char player)
     Unknown300 = Unknown2B0;
     Unknown2E4 = 0;
     Unknown310 = 1.5707964f;
+    ASSERT(this);
     Unknown2C4 = 1.5707964f;
     Unknown2C0 = 0;
     Unknown2F0 = 0;
@@ -1904,17 +1907,17 @@ void cFE3DRiderScreen::drawRider(cBoarder* rider, int shadow, int board)
 
 INCLUDE_ASM("_Unknown/tu_00177900", __19cFE3DCharCustScreenP11tFE3DModulei);
 #ifdef SKIP_ASM
-// 66.0%: checked against the assembly; the order of the text widget's inline constructor
+// 70.2%: checked against the assembly; the order of the text widget's inline constructor
 cFE3DCharCustScreen::cFE3DCharCustScreen(tFE3DModule* module, int player)
     : cFE3DRiderScreen(module), UnknownBD4("BOARDNAME", D_002C4A28)
 {
     UnknownBB0 = 0;
     UnknownBC4 = 0;
-    UnknownBA0 = player;
     UnknownBB4 = 0;
     UnknownBB8 = 0;
     UnknownBC8 = 0;
     UnknownB3C->Unknown40.setFileManagers(&UnknownB3C->Unknown10, &UnknownB3C->Unknown28);
+    UnknownBA0 = player;
     UnknownBD4.Unknown18 = 0;
     UnknownB38 = 5;
     UnknownB90 = 0;
@@ -2636,17 +2639,17 @@ int cFE3DCharCustScreen::isChoiceLocked()
 
 INCLUDE_ASM("_Unknown/tu_00177900", initBoardObjectValues__Fv);
 #ifdef SKIP_ASM
-// 28.7%: checked against the assembly; the same values; retail stores the vectors float by float, ours copies them
+// 47.6%: checked against the assembly; the same values; retail stores the vectors float by float, ours copies them
 // whole
 // Sets up the board object's three start positions and the three colours it is lit with.
 void initBoardObjectValues()
 {
-    D_002C8010 = t4Vector(-100.0f, 135.0f, -100.0f, 1.0f);
     D_002C8020 = t4Vector(-30.0f, 200.0f, -100.0f, 1.0f);
     D_002C8030 = t4Vector(-30.0f, 250.0f, -100.0f, 1.0f);
     D_002C8040 = t4Vector(-100.0f, 200.0f, -100.0f, 1.0f);
     D_002C8050 = t4Vector(-100.0f, 250.0f, -100.0f, 1.0f);
     D_002C8060.R = 1.0f;
+    D_002C8010 = t4Vector(-100.0f, 135.0f, -100.0f, 1.0f);
     D_002C8060.G = 0.9645f;
     D_002C8060.B = 0.0f;
     D_002C8070.R = 1.0f;

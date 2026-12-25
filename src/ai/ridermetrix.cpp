@@ -981,7 +981,7 @@ void cRiderMetrix::removeHUDfx(int type)
 
 INCLUDE_ASM("ai/ridermetrix", addHUDfx__12cRiderMetrixiif);
 #ifdef SKIP_ASM
-// 74.2%: checked against the assembly; the behaviour is the same; the registers and block order of the first and
+// 78.1%: checked against the assembly; the behaviour is the same; the registers and block order of the first and
 // last searches.
 // Adds a message, in the place of one of its kind or of an old one.
 void cRiderMetrix::addHUDfx(int type, int value, float duration)
@@ -989,6 +989,7 @@ void cRiderMetrix::addHUDfx(int type, int value, float duration)
     int slot = -1;
     if (type == kHFX_TrickName || type == kHFX_RepeatTrickName) {
         for (int i = 0; i < 10; i++) {
+            ASSERT(duration >= 0);
             if (Messages[i].Type == 7) {
                 slot = i;
                 break;

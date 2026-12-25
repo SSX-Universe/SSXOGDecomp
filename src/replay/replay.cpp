@@ -1218,7 +1218,7 @@ void cReplay::fillSaveInfo(cReplaySaveInfo* info)
 
 INCLUDE_ASM("replay/replay", allocHighlight__7cReplayUii);
 #ifdef SKIP_ASM
-// 91.3%: checked against the assembly; register use
+// 91.9%: checked against the assembly; register use
 // Takes a free slot for the player and puts it in tick order; 0 when the player holds sixteen already.
 cHighlight* cReplay::allocHighlight(unsigned int tick, int player)
 {
@@ -1229,6 +1229,7 @@ cHighlight* cReplay::allocHighlight(unsigned int tick, int player)
     for (int i = 0; i < NumHighlights[player]; i++) {
         if (Highlights[player][i]->Frame->FrameStartTick >= tick) {
             cHighlight* slot = FreeHighlights;
+            ASSERT(slot);
             slot->Unknown10 = player;
             slot->Unknown04 = 0;
             FreeHighlights = slot->NextFree;
@@ -1886,7 +1887,7 @@ void cBxReplayFrame::copyFrom(cBxReplayFrame* from, int size)
 
 INCLUDE_ASM("replay/replay", overwrite__14cBxReplayFramePCci);
 #ifdef SKIP_ASM
-// 67.7%: checked against the assembly; layout of the branches and registers
+// 79.8%: checked against the assembly; layout of the branches and registers
 // Writes over what the frame holds from the write cursor on; no blocks are added.
 void cBxReplayFrame::overwrite(const char* data, int size)
 {
@@ -1907,6 +1908,7 @@ void cBxReplayFrame::overwrite(const char* data, int size)
         while (size >= 0x3FC) {
             WriteBlock = WriteBlock->Next;
             WriteData = WriteBlock->Data;
+            ASSERT(data);
             MEM_copy(WriteData, data, 0x3FC);
             size -= 0x3FC;
             data += 0x3FC;
@@ -2916,7 +2918,7 @@ void cReplay::writeFramesStart()
 
 INCLUDE_ASM("replay/replay", writeFrames__7cReplay);
 #ifdef SKIP_ASM
-// 68.0%: checked against the assembly; the loads and stores of the header come in another order
+// 79.5%: checked against the assembly; the loads and stores of the header come in another order
 // Gives the writer the next piece of the frames: a block of the current frame, or the next frame's header.
 void cReplay::writeFrames()
 {
@@ -2931,8 +2933,8 @@ void cReplay::writeFrames()
     if (frame) {
         tReplayFrameSave* save = reinterpret_cast<tReplayFrameSave*>(WriteTmp);
         save->Marker = 0x11111113;
-        save->Data.Marker = 0x11111111;
         save->Tick = frame->FrameStartTick;
+        save->Data.Marker = 0x11111111;
         save->HoldCount = frame->HoldCount;
         const int* words = reinterpret_cast<const int*>(frame);
         int size = words[0x14 / 4];

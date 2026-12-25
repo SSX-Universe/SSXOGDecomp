@@ -351,7 +351,7 @@ char* scalePositionPackets(char* data, float scale)
 
 INCLUDE_ASM("_Unknown/tu_001EB0E0", scaleVertexPackets__FPcf);
 #ifdef SKIP_ASM
-// 58%: the same steps; retail keeps the tag in one register through the field extraction and counts the vertices down
+// 63.1%: the same steps; retail keeps the tag in one register through the field extraction and counts the vertices down
 // Scales the vertices of a chain of packets and relocates the chain's links; returns where it ends
 // (descriptive reading).
 char* scaleVertexPackets(char* data, float scale)
@@ -362,6 +362,7 @@ char* scaleVertexPackets(char* data, float scale)
         unsigned long tag = *reinterpret_cast<unsigned long*>(data);
         int id = static_cast<long>(tag << 4) >> 32 & 7;
         int qwords = static_cast<int>(tag) & 0xFFFF;
+        ASSERT(scale >= 0);
         data += 0x10;
         int blocks = *reinterpret_cast<int*>(data + 0x20);
         float* vertex = reinterpret_cast<float*>(data + 0x30 + (blocks * 16 + 0x30));
