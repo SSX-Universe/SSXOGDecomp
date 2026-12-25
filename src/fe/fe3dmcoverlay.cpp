@@ -227,7 +227,7 @@ extern "C" void drawCardTitle(cFE3DMCOverlay* overlay)
     D_00295E90.SetBlendMode(0);
     const unsigned short* title = 0;
     ASSERT(overlay->Unknown16C->Device >= 0);
-    if (overlay->Unknown16C->func_00211DA0() == 2) {
+    if (overlay->Unknown16C->func_00211DA0(overlay->Unknown16C->Device) == 2) {
         title = LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x7A);
     }
     if (title) {

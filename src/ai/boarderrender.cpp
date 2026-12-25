@@ -1969,6 +1969,7 @@ void cPlayerIndicator::render()
     D_00295E90.SetAlphaSort(2, 0);
     D_00295E90.SetBlendMode(3);
     t4Matrix view = D_00295E90.CurrentView->matrix();
+    ASSERT(this);
     t4Vector seen = Unknown020 * view;
     float size;
     if (seen.Vector.Z <= 0.0f) {

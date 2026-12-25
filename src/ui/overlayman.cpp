@@ -4590,7 +4590,7 @@ void cSaveOverlay::drawSaveScreen()
     font->textf(1.3f, 38.399998f, 19.2f, text(TitleText));
 
     // The results of these are not used.
-    switch (cMCOverlayManager::Unknown16C->func_00211DA0()) {
+    switch (cMCOverlayManager::Unknown16C->func_00211DA0(cMCOverlayManager::Unknown16C->Device)) {
     case 1:
         text(0x98);
         break;
