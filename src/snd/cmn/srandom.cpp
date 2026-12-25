@@ -150,12 +150,12 @@ extern "C" int SNDPLATFORM_outputcaps(void)
 
 INCLUDE_ASM("snd/cmn/srandom", SNDPLATFORM_outputset);
 #ifdef SKIP_ASM
-// 75.4%: same logic, checked against the assembly; register choice and instruction order differ
+// 98.8%: same logic, checked against the assembly; register choice and instruction order differ
 // Brings the settings within the capabilities, and sets every voice's volume again if the channel count changed.
 extern "C" int SNDPLATFORM_outputset(void)
 {
-    SNDPLATSETTINGS* s = platsettings();
     int i;
+#define s platsettings()
 
     if (s->maxhwvoices < s->hwvoices) {
         s->hwvoices = s->maxhwvoices;
@@ -170,7 +170,11 @@ extern "C" int SNDPLATFORM_outputset(void)
     if (s->maxchannels < s->outputchannels) {
         s->outputchannels = s->maxchannels;
     }
-    s->outputrate = s->outputrate <= 24000 ? 24000 : 48000;
+    if (s->outputrate <= 24000) {
+        s->outputrate = 24000;
+    } else {
+        s->outputrate = 48000;
+    }
     if (sndgs.installed && SndDrvPs2.outputchannels != s->outputchannels) {
         for (i = 0; i < sndgs.voicestotal; i++) {
             CHANPUB* chan = &sndgs.chan[i];
@@ -181,6 +185,7 @@ extern "C" int SNDPLATFORM_outputset(void)
         }
     }
     SndDrvPs2.outputchannels = s->outputchannels;
+#undef s
     return 0;
 }
 #endif

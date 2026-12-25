@@ -74,12 +74,14 @@ extern "C" void MIX_freereverb(void)
 {
     Unknown233BE8Entry* entry = reinterpret_cast<Unknown233BE8Entry*>(D_002A31B8);
 
-    for (int i = 10; i >= 0; i--, entry++) {
-        void* block = entry->block;
-        if (block != 0) {
-            entry->block = 0;
-            SNDMEMI_free(block);
+    void** block = &entry->block;
+
+    for (int i = 10; i >= 0; i--) {
+        if (*block != 0) {
+            SNDMEMI_free(*block);
+            *block = 0;
         }
+        block = reinterpret_cast<void**>(reinterpret_cast<char*>(block) + sizeof(*entry));
     }
 }
 #endif
