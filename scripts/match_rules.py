@@ -25,6 +25,8 @@ A function matches when objdiff reports 100%, or when the only differences are:
     compared by resolved address.
   - the same for a raw `lui rd, 0xNN` against `lui rd, %hi(symbol)`: accepted when 0xNN is the symbol's
     carry-adjusted high half (splat leaves a %hi raw when two branch paths share one lui).
+  - a compiled `lui rd, %hi(X)` that shares its %lo with others (objdiff then names the wrong function): accepted when
+    every %lo of rd names one symbol on both sides and retail's lui is that symbol's %hi.
   - a raw `op rt, 0xNNNN(reg)` against `op rt, %lo(symbol)(reg)` (a load/store whose %lo splat left raw):
     accepted when the low 16 bits are the symbol's address and the function also uses the symbol's %hi.
   - static-initialiser file statics (a mangled `_N<file>$name`, e.g. include/cfm_sav.h's colours): every
@@ -169,8 +171,8 @@ def _same_raw_hi(a, b):
     return (int(r.group(1), 16) & 0xFFFF) == (((addr + 0x8000) >> 16) & 0xFFFF)
 
 
-# Retail's data, from the first data segment (0x43CE00) to the end of bss: a raw lui's high half must point here.
-DATA_START, DATA_END = 0x0043CE00, 0x0054ED3C
+# Retail's data, from the first data segment (0x26A280) to the end of bss: a raw lui's high half must point here.
+DATA_START, DATA_END = 0x0026A280, 0x002D7F0C
 OWN_SECTION_HI = re.compile(r"%hi\(\[\.[a-z0-9.]+\](?:\+0x[0-9a-fA-F]+)?\)$")
 
 
@@ -186,6 +188,36 @@ def _raw_hi_own_section(a, b):
     hi = int(r.group(1), 16) & 0xFFFF
     lo_addr, hi_addr = (hi << 16) - 0x8000, (hi << 16) + 0x7FFF
     return lo_addr <= DATA_END and hi_addr >= DATA_START
+
+
+LO_BASE_SYM = re.compile(r", (\w+), %lo\(([A-Za-z_$][\w$]*)\)$|, %lo\(([A-Za-z_$][\w$]*)\)\((\w+)\)$")
+
+
+def _same_shared_hi(lr, rr, i):
+    """`lui rd, %hi(X)` in the C++ where X is only objdiff's guess. When several lui share one %lo of a function of the
+    same object, the compiled relocations are against .text and objdiff can't tell what each %hi belongs to: it names
+    the function at offset 0. What rd is used for says it: accepted when both sides have the same rows with a %lo of rd
+    after this one, all naming one symbol, and retail's lui is that symbol's %hi or its raw high half.
+    FILESYS_delbig is the case."""
+    a, b = lr[i][0].strip(), rr[i][0].strip()
+    m = HI_SYM.search(b)
+    if not m or not a.startswith("lui") or not b.startswith("lui") or len(lr) < len(rr):
+        return False
+    reg = b[:m.start()].split()[-1].rstrip(",")
+
+    def uses(side):
+        out = []
+        for j in range(i + 1, len(rr)):
+            u = LO_BASE_SYM.search(side[j][0].strip())
+            if u and reg in (u.group(1), u.group(4)):
+                out.append((j, side[j][0].strip(), u.group(2) or u.group(3)))
+        return out
+    used = uses(rr)
+    names = {u[2] for u in used}
+    if len(names) != 1 or uses(lr) != used:
+        return False
+    right = b[:m.start()] + f"%hi({names.pop()})"
+    return a == right or _same_raw_hi(a, right)
 
 
 SYM_OPERAND = re.compile(r"%(hi|lo)\(([A-Za-z_$][\w$:.]*)([+-]0x[0-9a-fA-F]+)?\)")
@@ -625,6 +657,8 @@ def compare(left, right, statics=None):
         a, b = lr[i][0], rr[i][0]
         if a != b and _same_address(a, b):
             data_renames.add((SYM_OPERAND.search(a).group(0), SYM_OPERAND.search(b).group(0)))
+            return True
+        if _same_shared_hi(lr, rr, i):
             return True
         if _same_raw_hi(a, b):
             raw, sym = (a, b) if HI_SYM.search(b) else (b, a)

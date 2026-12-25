@@ -13,8 +13,8 @@ hook runs it on main; by hand: `python3 scripts/matching_report.py`.
 | Split into source files | 5752 compiled functions, in 287 units |
 | Hand-written assembly | 17 more (3,888 bytes) in those units, by EA: not counted (`config/handwritten_asm.txt`) |
 | With C++ | 5752 |
-| Matching | 5029 |
-| Code matching | 728,412 of 1,483,352 bytes of `.text` (49.11%); 1,325,264 bytes (89.34%) are split into source files |
+| Matching | 5030 |
+| Code matching | 729,020 of 1,483,352 bytes of `.text` (49.15%); 1,325,264 bytes (89.34%) are split into source files |
 | Data in C++ | 254,885 of 290,792 bytes of `.data`, `.rodata` and `.sdata` (87.65%), without the 17,032 that only Sony's code uses (`scripts/data_report.py` has the rules) |
 | Named functions | 5,457 of 5,769 (94.59%): 2,241 original names, 3,216 created (`scripts/name_progress.py`) |
 | Named variables | 842 of 1,000 (84.20%): 295 original names, 547 created (`scripts/name_progress.py`) |
@@ -275,7 +275,7 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `realcore/file/cmn/hlsfile` | 13 | 13 | 12 |
 | `realcore/file/cmn/nsync` | 25 | 25 | 24 |
 | `realcore/file/ps2/filedev` | 9 | 9 | 9 |
-| `realcore/file/ps2/filesys` | 35 | 35 | 31 |
+| `realcore/file/ps2/filesys` | 35 | 35 | 32 |
 | `realcore/file/cmn/locatbig` | 10 | 10 | 10 |
 | `realcore/file/cmn/syncfile` | 12 | 12 | 11 |
 | `mem/galloc` | 1 | 1 | 1 |
@@ -1018,7 +1018,6 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `realcore/file/cmn/nsync` | `func_00237278` | 95.8% |
 | `realcore/file/ps2/filesys` | `bigheadercallback` | 94.6% |
 | `realcore/file/ps2/filesys` | `bigopencallback` | 96.0% |
-| `realcore/file/ps2/filesys` | `FILESYS_delbig` | 99.3% |
 | `realcore/file/ps2/filesys` | `reserveop` | 90.2% |
 | `realcore/file/cmn/syncfile` | `func_0023A3A8` | 90.9% |
 | `mem/memalloc` | `REAL__MEM_alloc` | 98.4% |
@@ -6576,7 +6575,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `realcore/file/ps2/filesys` | `bigheadercallback` | 616 | 94.6% |
 | `realcore/file/ps2/filesys` | `bigopencallback` | 544 | 96.0% |
 | `realcore/file/ps2/filesys` | `FILESYS_addbig` | 448 | MATCH |
-| `realcore/file/ps2/filesys` | `FILESYS_delbig` | 608 | 99.3% |
+| `realcore/file/ps2/filesys` | `FILESYS_delbig` | 608 | MATCH |
 | `realcore/file/ps2/filesys` | `FILESYS_setminpriority` | 16 | MATCH |
 | `realcore/file/ps2/filesys` | `FILESYS_setcurrentpath` | 200 | MATCH |
 | `realcore/file/ps2/filesys` | `FILESYS_getcurrentpath` | 16 | MATCH |
