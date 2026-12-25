@@ -89,11 +89,14 @@ inline void invertRigid(t4Matrix& m)
     swapped = m.Rows[1].Vector.Z;
     m.Rows[1].Vector.Z = m.Rows[2].Vector.Y;
     m.Rows[2].Vector.Y = swapped;
-    t4Vector position = -m.Rows[3];
+    t4Vector position = -getMatrixPosition(m);
     position.Vector.W = 0.0f;
     position = intersectTransformVector(m, position);
     position.Vector.W = 1.0f;
-    m.Rows[3] = position;
+    m.Rows[3].Vector.X = position.Vector.X;
+    m.Rows[3].Vector.Y = position.Vector.Y;
+    m.Rows[3].Vector.Z = position.Vector.Z;
+    m.Rows[3].Vector.W = position.Vector.W;
 }
 
 // An instance's surface type, or -1 (the short at 0xFE).
@@ -254,7 +257,7 @@ static inline void setWorld(tMatrixBy8& world, const t4Matrix& product)
 }
 
 // The nearest hit on one instance's model, mesh by mesh (Tricky's func_0025BF48). The model is this game's.
-// 61%: retail makes three more lq/sq matrix and vector copies through the stack than ours, and keeps &model->Meshes
+// 88.50%: which stack slots the matrix products share, and with them the registers
 float instanceIntersect(cCourseData* table, cWorldIntersectType* test, tIntersectInfo* info, tInstanceRecord* inst)
 {
     int method = *reinterpret_cast<const short*>(&inst->m_iMaterialBlock);
@@ -267,36 +270,36 @@ float instanceIntersect(cCourseData* table, cWorldIntersectType* test, tIntersec
     float ideal = test->GetIdealParam();
     float best = 1.0e20f;
     tMatrixBy8 world;
-    t4Matrix inverse;
-    t4Vector point;
-    t4Vector normal;
     float t;
     if (model->Unknown0C == 0.0f) {
+        t4Matrix inverse;
         world = *reinterpret_cast<const tMatrixBy8*>(root);
         inverse = *reinterpret_cast<const t4Matrix*>(&world);
         invertRigid(inverse);
         test->Transform(inverse);
     }
+    tCourseModelMesh** meshes = &model->Meshes[0];
     int frame = 0;
     for (int i = 0; i < model->NumMeshes; i++) {
-        tCourseModelMesh* mesh = model->Meshes[i];
+        tCourseModelMesh* mesh = meshes[i];
         if (model->Unknown0C != 0.0f) {
+            t4Matrix inverse;
             if (mesh->Data) {
                 cControllerNode* node = inst->m_pActiveNode;
                 if (node && ((*reinterpret_cast<int*>(reinterpret_cast<char*>(node) + 0x14) >> 8) & 1)) {
                     if (node->hasBounds()) {
                         static_cast<cNodeTransform*>(static_cast<void*>(inst->m_pActiveNode))->getTransform(inverse);
                         t4Matrix* anim = asAnimObject(*inst->m_pActiveNode).getFrameMatrix(frame++);
-                        setWorld(world, inverse * *anim);
+                        world = reinterpret_cast<const tMatrixBy8&>(static_cast<const t4Matrix&>(inverse * *anim));
                     } else {
                         t4Matrix* anim = asAnimObject(*inst->m_pActiveNode).getFrameMatrix(frame++);
-                        setWorld(world, *root * *anim);
+                        world = reinterpret_cast<const tMatrixBy8&>(static_cast<const t4Matrix&>(*root * *anim));
                     }
                 } else {
                     t4Matrix* anim = reinterpret_cast<t4Matrix*>(
                         getMeshData(reinterpret_cast<tMdrModelFile*>(model), frame++));
                     ASSERT((reinterpret_cast<unsigned int>(anim) & 0xF) == 0);
-                    setWorld(world, *root * *anim);
+                    world = reinterpret_cast<const tMatrixBy8&>(static_cast<const t4Matrix&>(*root * *anim));
                 }
             } else {
                 world = *reinterpret_cast<const tMatrixBy8*>(root);
@@ -308,6 +311,8 @@ float instanceIntersect(cCourseData* table, cWorldIntersectType* test, tIntersec
             }
             test->Transform(inverse);
         }
+        t4Vector point;
+        t4Vector normal;
         bxSphereTree* tree = 0;
         bool hit;
         if (method == 2) {
@@ -324,12 +329,8 @@ float instanceIntersect(cCourseData* table, cWorldIntersectType* test, tIntersec
         if (hit) {
             ASSERT(t >= 0.0f);
             if (EA::Math::fAbs(t - ideal) < EA::Math::fAbs(best - ideal)) {
-                t4Vector hitPoint;
-                hitPoint = *reinterpret_cast<const t4Matrix*>(&world) * point;
-                info->Ipos = hitPoint;
-                t4Vector hitNormal;
-                hitNormal = *reinterpret_cast<const t4Matrix*>(&world) * normal;
-                info->Inorm = hitNormal;
+                info->Ipos = *reinterpret_cast<const t4Matrix*>(&world) * point;
+                info->Inorm = *reinterpret_cast<const t4Matrix*>(&world) * normal;
                 if (getSurfaceType(inst) != -1) {
                     if (model->Unknown0C == 0.0f) {
                         info->HitType = tUnknown2E0_0;

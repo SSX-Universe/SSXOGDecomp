@@ -89,18 +89,20 @@ void clearLightMats(tLightMats* mats)
 
 INCLUDE_ASM("render/lightman", turnLightMats__FP10tLightMatsPC8t4Matrix);
 #ifdef SKIP_ASM
-// 57.10%: same size as retail. Retail keeps the product's address in v0 and the registers of the two matrix copies differ;
-// its last row is stored from one zero register after the temporary's x, which no form tried reproduces.
+// Descriptive name: stores a matrix's last row one component at a time.
+static inline void setLastRow(t4Matrix& m, const t4Vector& value)
+{
+    m.Rows[3].Vector.X = value.Vector.X;
+    m.Rows[3].Vector.Y = value.Vector.Y;
+    m.Rows[3].Vector.Z = value.Vector.Z;
+    m.Rows[3].Vector.W = value.Vector.W;
+}
+
 // Turns the light directions by a model's matrix, whose position is left out.
 void turnLightMats(tLightMats* mats, const t4Matrix* transform)
 {
-    t4Matrix product = mats->Matrix0 * *transform;
-    reinterpret_cast<tDrawMatrix*>(&mats->Matrix0)->set(product);
-    t4Vector last(0.0f, 0.0f, 0.0f, 1.0f);
-    float* row = &mats->Matrix0.Rows[3].Vector.X;
-    row[3] = 1.0f;
-    row[2] = last.Vector.X;
-    row[0] = last.Vector.X;
-    row[1] = last.Vector.X;
+    reinterpret_cast<tDrawMatrix&>(mats->Matrix0) =
+        reinterpret_cast<const tDrawMatrix&>(static_cast<const t4Matrix&>(mats->Matrix0 * *transform));
+    setLastRow(mats->Matrix0, t4Vector(0.0f, 0.0f, 0.0f, 1.0f));
 }
 #endif
