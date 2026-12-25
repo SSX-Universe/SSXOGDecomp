@@ -1271,7 +1271,6 @@ void func_00138540(cRiderMetrix* scoring, const tTrickName* trick)
 
 INCLUDE_ASM("ai/ridermetrix", isCommentedOn__12cRiderMetrix);
 #ifdef SKIP_ASM
-// 97.3%: checked against the assembly; the behaviour is the same; a few instructions differ.
 // Whether the rider is the one followed and not in a replayed part.
 bool cRiderMetrix::isCommentedOn()
 {
@@ -1279,7 +1278,10 @@ bool cRiderMetrix::isCommentedOn()
     bool result = false;
     cBoarder* rider = Rider;
     if (D_002852F8.getGame()->isFocusRider(rider->AIIndex)) {
-        result = Rider->FinishTime < 0;
+        result = false;
+        if (Rider->FinishTime < 0) {
+            result = true;
+        }
     }
     return result;
 }
