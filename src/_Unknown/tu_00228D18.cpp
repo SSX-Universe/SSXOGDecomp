@@ -20,7 +20,6 @@ void iSNDcalcvol(int key);
 void iSNDcalcpitch(int key);
 int iSNDdetunetolinear(int detune);
 int SNDI_getb(const void* src, int size);
-// 87.2%: same calls as retail; how some values are loaded, stored or computed differs, and registers
 int SNDBANKI_playtimbre(int bhandle, int patnum, void* bank, SNDPLAYOPTS* options, SNDIPATCHHEADER* patch,
                         int keynum, int velocity, int detune);
 int SNDBANKI_findfreekey(void);

@@ -30,7 +30,7 @@ extern "C" void SFILTER_unpackmtfinit(SFILTERNODE* node, UNPACKINITPARAMS* param
 
 INCLUDE_ASM("snd/mix/supmutf", SFILTER_unpackmtf);
 #ifdef SKIP_ASM
-// 95.6%: retail copies the 432 to the count before storing it
+// 96.9%: one instruction is in another place (the output pointer advances before the count is copied in ours)
 // Decodes speech, clearing what lies past the end of the sample; -1 once it has ended.
 extern "C" int SFILTER_unpackmtf(SFILTERNODE* node, int frames, short* temp, short* out, int offset)
 {
@@ -58,8 +58,8 @@ extern "C" int SFILTER_unpackmtf(SFILTERNODE* node, int frames, short* temp, sho
     while (frames > 0) {
         MUT_decodeframe(&state->decoder, 0);
         state->bufframes = 432;
-        n = 432;
-        if (frames <= 432) {
+        n = state->bufframes; // read back, as retail keeps the 432 in a register of its own
+        if (frames < n) {
             n = frames;
         }
         reinterpret_cast<CONVERTFN>(state->convert.filterfn)(&state->convert, n, state->samples, out, 0);

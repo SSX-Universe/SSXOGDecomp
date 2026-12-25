@@ -584,7 +584,6 @@ void SPCH_PlaySpeech(void)
 
 INCLUDE_ASM("lib/spch/spchevnt", SPCH_Choose);
 #ifdef SKIP_ASM
-// done and the loop forms.
 int SPCH_Choose(int slot)
 {
     int result = 0;

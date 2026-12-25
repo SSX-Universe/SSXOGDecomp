@@ -710,7 +710,6 @@ extern "C" int iSPCH_PlayChosen(int channel)
 
 INCLUDE_ASM("lib/spch/spchpick", iSPCH_ChooseSentence);
 #ifdef SKIP_ASM
-// 85.9%: retail keeps rec->index in a stack slot and masks the sentence count with -4 (ours 0x3FC); the loop that
 // builds the context mask is compiled differently
 // Whether a parameter is what the context data asks for, 2 bits for each: 1 for not 0, 2 for not -1.
 inline int spchParmFits(unsigned int context, unsigned int value, int parm)
@@ -742,7 +741,7 @@ inline char* spchContextData(UnkEventRec* rec, int count)
 inline int spchValidParms(unsigned int word, int* data)
 {
     unsigned short bit = 1;
-    int bits = 0;
+    unsigned short bits = 0;
 
     for (int i = 0; i < 12; i++) {
         if (spchParmFits(word, data[i + 1], i)) {
@@ -752,6 +751,7 @@ inline int spchValidParms(unsigned int word, int* data)
     }
     return bits;
 }
+// 93.0%: retail masks the sentence count with -4 (ours 0x3FC); a few registers differ
 // Chooses a sentence of an event and saves it for its channel; -1 when the event has none.
 extern "C" int iSPCH_ChooseSentence(int* data)
 {
@@ -794,7 +794,7 @@ extern "C" int iSPCH_ChooseSentence(int* data)
             if (hasContext) {
                 mask = spchValidParms(*reinterpret_cast<unsigned int*>(reinterpret_cast<char*>(eventRules(rec)) + ((rec->extra * 2 + 3) & ~3)), data);
             }
-            unsigned short* index = rec->index;
+            result = 0;
             while (result == 0 && i < n) {
                 int which = order[i];
                 int fits = 1;
@@ -803,7 +803,7 @@ extern "C" int iSPCH_ChooseSentence(int* data)
                 if (which < 0 || which >= n) {
                     return result;
                 }
-                sentence = reinterpret_cast<VoxSentence*>(reinterpret_cast<char*>(rec) + index[which] * 4);
+                sentence = reinterpret_cast<VoxSentence*>(reinterpret_cast<char*>(rec) + rec->index[which] * 4);
                 if (hasContext && reinterpret_cast<unsigned short*>(reinterpret_cast<char*>(eventRules(rec)) + ((rec->extra * 2 + 3) & ~3) + 4)[which] != mask) {
                     fits = 0;
                 }

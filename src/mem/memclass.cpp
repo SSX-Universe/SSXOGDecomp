@@ -57,7 +57,7 @@ extern "C" int MEMCLASS_reset(void)
 
 INCLUDE_ASM("mem/memclass", MEMCLASS_create__FiPCcPviiiiiiiiPFv_i);
 #ifdef SKIP_ASM
-// 78.5%: the same logic; retail spills alignment too and keeps &mem->freehead in a saved register
+// 83.3%: the same logic; retail spills alignment too and keeps &mem->freehead in a saved register
 // Lays out a class over the memory: a low block holding the class, one free block and a high end block. Returns the
 // free block's size.
 int MEMCLASS_create(int classID, const char* name, void* memory, int size, int minBlock, int alignment, int infosize,
@@ -74,7 +74,7 @@ int MEMCLASS_create(int classID, const char* name, void* memory, int size, int m
     MEMBLOCK* bottom = static_cast<MEMBLOCK*>(memory);
     MEMCLASS* mem = reinterpret_cast<MEMCLASS*>(bottom + 1);
     MEMBLOCK* block = reinterpret_cast<MEMBLOCK*>(
-        ((reinterpret_cast<int>(&mem->freehead) + (infosize + 0x50) + (alignment + 0xF)) & -alignment) - 0x10);
+        ((reinterpret_cast<int>(&mem->freehead) + (infosize + 0x50) + (alignment - 1) + 0x10) & -alignment) - 0x10);
     MEMBLOCK* top = reinterpret_cast<MEMBLOCK*>(reinterpret_cast<char*>(bottom) + size - (infosize + 0x30));
     sprintf(buf, D_002C5A10, name);
     MEM_initblock(bottom, buf, sizeof(MEMCLASS), infosize, flags | 0x8000, 0, block);
