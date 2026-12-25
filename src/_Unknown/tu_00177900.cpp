@@ -1148,8 +1148,6 @@ void cFE3DPopup17A710::refreshPoints()
 
 INCLUDE_ASM("_Unknown/tu_00177900", __16cFE3DBoardObjectP11cFE3DScreenc);
 #ifdef SKIP_ASM
-// 89.0%: checked against the assembly; the behaviour is the same; register choice around the three vector copies
-// and two stores
 // The board shown beside the rider of one player.
 cFE3DBoardObject::cFE3DBoardObject(cFE3DScreen* screen, char player)
 {
@@ -1168,18 +1166,18 @@ cFE3DBoardObject::cFE3DBoardObject(cFE3DScreen* screen, char player)
     } else {
         Unknown2B0 = D_002C8010;
     }
+    ASSERT(this);
     Unknown300 = Unknown2B0;
+    Unknown2C4 = 1.5707964f;
     Unknown2E4 = 0;
     Unknown310 = 1.5707964f;
-    ASSERT(this);
-    Unknown2C4 = 1.5707964f;
     Unknown2C0 = 0;
     Unknown2F0 = static_cast<tBoardTurn>(0);
     Unknown2F4 = 0;
     Unknown2D0 = D_002C8030;
     Unknown320 = Unknown2D0;
-    Unknown330 = 3.1415927f;
     Unknown2E0 = 3.1415927f;
+    Unknown330 = 3.1415927f;
 }
 #endif
 
@@ -1904,7 +1902,31 @@ void cFE3DCharCustScreen::addScreenEntries()
 
 INCLUDE_ASM("_Unknown/tu_00177900", onInput__19cFE3DCharCustScreeni);
 #ifdef SKIP_ASM
-// 87.3%: checked against the assembly; retail shares more of the tails between cases; registers
+// 98.6%: the operands of two additions for the board's name; what the branches at the first tests carry in their delay slots
+// Gives a text widget its label (an inline here; the descriptive name is setLabel's, which is the same).
+static inline void setText(cFE3DTextWidget* widget, const char* label)
+{
+    widget->WideLabel = 0;
+    widget->Unknown0 = label;
+}
+// Descriptive names, as is that these are inlines: starts turning the rider unless it turns that way already.
+static inline void turnPitch(cFE3DBoardObject* board, int way)
+{
+    if (board->Unknown2E4 != way) {
+        board->Unknown2EC = board->Unknown2C4;
+        board->Unknown2E8 = D_002852F8.Unknown6DC;
+        board->Unknown2E4 = way;
+    }
+}
+static inline void turnYaw(cFE3DBoardObject* board, tBoardTurn way)
+{
+    board->Unknown2F4 = 0;
+    if (board->Unknown2F0 != way) {
+        board->Unknown2FC = board->Unknown2E0;
+        board->Unknown2F8 = D_002852F8.Unknown6DC;
+        board->Unknown2F0 = way;
+    }
+}
 // The customising screen's input while the preview is used: turning and zooming the rider, and on the three lists
 // choosing a rider's part.
 int cFE3DCharCustScreen::onInput(int arg)
@@ -1922,19 +1944,11 @@ int cFE3DCharCustScreen::onInput(int arg)
         if (UnknownBB0) {
             int held = gPadCache.GetPad(player)->Buttons;
             switch (getCursorId(player)) {
-            case 0x175: {
+            case 0x175:
                 if (held & 0x2000) {
-                    if (UnknownB90->Unknown2E4 != 1) {
-                        UnknownB90->Unknown2EC = UnknownB90->Unknown2C4;
-                        UnknownB90->Unknown2E8 = D_002852F8.Unknown6DC;
-                        UnknownB90->Unknown2E4 = 1;
-                    }
+                    turnPitch(UnknownB90, 1);
                 } else if (held & 0x1000) {
-                    if (UnknownB90->Unknown2E4 != -1) {
-                        UnknownB90->Unknown2EC = UnknownB90->Unknown2C4;
-                        UnknownB90->Unknown2E8 = D_002852F8.Unknown6DC;
-                        UnknownB90->Unknown2E4 = -1;
-                    }
+                    turnPitch(UnknownB90, -1);
                 } else {
                     UnknownB90->Unknown2E4 = 0;
                 }
@@ -1943,22 +1957,11 @@ int cFE3DCharCustScreen::onInput(int arg)
                 UnknownB90->Unknown2B0 = D_002C8040;
                 UnknownB90->Unknown2D0 = D_002C8030;
                 break;
-            }
-            case 0x174: {
+            case 0x174:
                 if (held & 0x2000) {
-                    UnknownB90->Unknown2F4 = 0;
-                    if (UnknownB90->Unknown2F0 != 1) {
-                        UnknownB90->Unknown2FC = UnknownB90->Unknown2E0;
-                        UnknownB90->Unknown2F8 = D_002852F8.Unknown6DC;
-                        UnknownB90->Unknown2F0 = static_cast<tBoardTurn>(1);
-                    }
+                    turnYaw(UnknownB90, static_cast<tBoardTurn>(1));
                 } else if (held & 0x1000) {
-                    UnknownB90->Unknown2F4 = 0;
-                    if (UnknownB90->Unknown2F0 != -1) {
-                        UnknownB90->Unknown2FC = UnknownB90->Unknown2E0;
-                        UnknownB90->Unknown2F8 = D_002852F8.Unknown6DC;
-                        UnknownB90->Unknown2F0 = static_cast<tBoardTurn>(-1);
-                    }
+                    turnYaw(UnknownB90, static_cast<tBoardTurn>(-1));
                 } else if (!UnknownB90->Unknown2F4) {
                     UnknownB90->Unknown2F0 = static_cast<tBoardTurn>(0);
                 }
@@ -1967,7 +1970,6 @@ int cFE3DCharCustScreen::onInput(int arg)
                 UnknownB90->Unknown2B0 = D_002C8050;
                 UnknownB90->Unknown2D0 = D_002C8020;
                 break;
-            }
             default:
                 UnknownB90->Unknown2C4 = 1.5707964f;
                 UnknownB90->Unknown2E0 = 3.1415927f;
@@ -1978,13 +1980,13 @@ int cFE3DCharCustScreen::onInput(int arg)
                 break;
             }
         } else {
-            board->Unknown2C4 = 1.5707964f;
-            board->Unknown2E0 = 3.1415927f;
-            board->Unknown2E4 = 0;
-            board->Unknown2F0 = static_cast<tBoardTurn>(0);
-            board->Unknown2F4 = 0;
-            board->Unknown2B0 = D_002C8050;
-            board->Unknown2D0 = D_002C8030;
+            UnknownB90->Unknown2C4 = 1.5707964f;
+            UnknownB90->Unknown2E0 = 3.1415927f;
+            UnknownB90->Unknown2E4 = 0;
+            UnknownB90->Unknown2F0 = static_cast<tBoardTurn>(0);
+            UnknownB90->Unknown2F4 = 0;
+            UnknownB90->Unknown2B0 = D_002C8050;
+            UnknownB90->Unknown2D0 = D_002C8030;
         }
     }
     if (!buttons) {
@@ -2006,14 +2008,6 @@ int cFE3DCharCustScreen::onInput(int arg)
         }
     }
     switch (getCursorId(player)) {
-    case 0x172:
-        if (buttons & 0x880) {
-            sayEntry(UnknownB3C->Unknown46C);
-            changeScreen(6, 0);
-            UnknownB3C->Unknown4F4 = 1;
-            return 4;
-        }
-        break;
     case 0x173:
         if (buttons & 0x880) {
             gpBXAudio->PlayFrontEndSelect();
@@ -2027,6 +2021,14 @@ int cFE3DCharCustScreen::onInput(int arg)
                 gGameData.saveRecords();
                 gGameData.applyOptions();
             }
+            UnknownB3C->Unknown4F4 = 1;
+            return 4;
+        }
+        break;
+    case 0x172:
+        if (buttons & 0x880) {
+            sayEntry(UnknownB3C->Unknown46C);
+            changeScreen(6, 0);
             UnknownB3C->Unknown4F4 = 1;
             return 4;
         }
@@ -2095,11 +2097,13 @@ int cFE3DCharCustScreen::onInput(int arg)
                 if (!UnknownBB0) {
                     UnknownBA8 = UnknownB90->Board;
                 }
+                int now = D_002852F8.Unknown6DC;
                 UnknownBB0 = (UnknownBB0 ^ 1) != 0;
-                UnknownB90->Unknown2F0 = static_cast<tBoardTurn>(1);
-                UnknownB90->Unknown2F8 = D_002852F8.Unknown6DC;
-                UnknownB90->Unknown2FC = UnknownB90->Unknown2E0;
-                UnknownB90->Unknown2F4 = 1;
+                cFE3DBoardObject* board = UnknownB90;
+                board->Unknown2F8 = now;
+                board->Unknown2FC = board->Unknown2E0;
+                board->Unknown2F4 = 1;
+                board->Unknown2F0 = static_cast<tBoardTurn>(1);
             } else {
                 gpBXAudio->PlayValueLimit();
             }
@@ -2119,10 +2123,9 @@ int cFE3DCharCustScreen::onInput(int arg)
             UnknownB90->storeChoice();
             UnknownB90->loadRiderModel();
             int rider = gGameData.getRiderId(UnknownB3C->Unknown46C);
-            UnknownBD4.WideLabel = 0;
             UnknownBB0 = 0;
-            UnknownBD4.Unknown0 =
-                reinterpret_cast<const char*>(gBoardInfo[rider].Courses[UnknownB90->Board].Unknown00[0]);
+            setText(&UnknownBD4,
+                    reinterpret_cast<const char*>(gBoardInfo[rider].Courses[UnknownB90->Board].Unknown00[0]));
         } else if (UnknownBB0 == 1) {
             int index = UnknownB90->Board;
             if (buttons & 0x18000C) {
@@ -2158,6 +2161,7 @@ int cFE3DCharCustScreen::onInput(int arg)
     }
     return 0;
 }
+
 #endif
 
 INCLUDE_ASM("_Unknown/tu_00177900", openItemPopup__19cFE3DCharCustScreen);

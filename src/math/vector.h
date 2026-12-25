@@ -151,13 +151,15 @@ struct __attribute__((aligned(16))) t4vect {
     // next copy (cPath::intersectPath), never has the sq in a branch's delay slot (cPath::getPathPos), and gives the
     // pair a register of its own next to the VU0 operators' scratch register. With `Quad = v.Quad`, which is what
     // Tricky's source has here, none of the three comes out.
+    // The source is an offsettable operand ("o"), like the operators': retail never reads a global vector with
+    // lq %lo(symbol), it builds the address in a register first (cFE3DBoardObject, cFE3DCharCustScreen::onInput).
     void copyQuad(const t4vect& v)
     {
         int scratch;
         asm("lq %1, %2\n"
             "sq %1, %0"
             : "=m"(*this), "=&r"(scratch)
-            : "m"(v));
+            : "o"(v));
     }
 
     // Retail copies a vector with one lq and one sq.
