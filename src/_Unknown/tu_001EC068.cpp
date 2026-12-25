@@ -884,32 +884,31 @@ void tUnknown1EE3E8::drawPartUntextured(int slot)
 
 INCLUDE_ASM("_Unknown/tu_001EC068", sendMatrices__14tUnknown1EE3E8Pc);
 #ifdef SKIP_ASM
-// 83.4%: the loop and the end match; the setup of the first tag and the last call differ.
 // Sends the particles' matrices to VU1.
+#define NET (reinterpret_cast<const unsigned long*>(reinterpret_cast<char*>(&D_002913B0) + 0x13D0))
 void tUnknown1EE3E8::sendMatrices(char* data)
 {
+    int done;
     unsigned long* start = D_002913B0.VifPtr;
-    unsigned long* tag = start;
-    *tag++ = 0x6000006D;
-    tag[1] = 0x1100000000000000;
-    tag[2] = 0x6C6B000700000000;
-    tag[0] = 0;
-    const unsigned long* net = reinterpret_cast<const unsigned long*>(reinterpret_cast<char*>(&D_002913B0) + 0x13D0);
-    tag[3] = net[0];
-    tag[4] = net[1];
-    tag[5] = net[2];
-    tag[6] = net[3];
-    tag[7] = net[4];
-    tag[8] = net[5];
-    tag[9] = net[8];
-    tag[10] = net[9];
-    tag[11] = net[10];
-    tag[12] = net[11];
-    tag[13] = net[12];
-    tag[14] = net[13];
-    tag[15] = net[14];
-    tag[16] = net[15];
-    D_002913B0.VifPtr = tag + 17;
+    start[0] = 0x6000006D;
+    start[2] = 0x1100000000000000;
+    start[3] = 0x6C6B000700000000;
+    start[1] = 0;
+    start[4] = NET[0];
+    start[5] = NET[1];
+    start[6] = NET[2];
+    start[7] = NET[3];
+    start[8] = NET[4];
+    start[9] = NET[5];
+    start[10] = NET[8];
+    start[11] = NET[9];
+    start[12] = NET[10];
+    start[13] = NET[11];
+    start[14] = NET[12];
+    start[15] = NET[13];
+    start[16] = NET[14];
+    start[17] = NET[15];
+    D_002913B0.VifPtr = start + 18;
     unsigned long*& vif = D_002913B0.VifPtr;
     for (int i = 0; i < 25; i++) {
         const unsigned long* in = reinterpret_cast<const unsigned long*>(data) + i * 8;
@@ -929,7 +928,9 @@ void tUnknown1EE3E8::sendMatrices(char* data)
     vif = end + 1;
     *end = programCall(D_00001878);
     D_002913B0.SetVu1Program(8, reinterpret_cast<int>(start));
+    done = 1;
 }
+#undef NET
 #endif
 
 INCLUDE_ASM("_Unknown/tu_001EC068", sendShadowMatrices__14tUnknown1EE3E8PCcPv);

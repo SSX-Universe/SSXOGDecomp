@@ -2471,10 +2471,10 @@ void cCountdownOverlay::updateOverlay()
 
 INCLUDE_ASM("ui/overlayman", renderBack__17cCountdownOverlay);
 #ifdef SKIP_ASM
-// 93.5%: checked against the assembly; retail calls drawPicture and drawNumber where ours tail-jumps
 void cCountdownOverlay::renderBack()
 {
     if (!D_002852F8.getGame()->OverlayMan->isGamePaused()) {
+        int done;
         ASSERT((unsigned int)Number < 10);
         D_00295E90.SetDrawLayer(9);
         if (Number == 0) {
@@ -2488,6 +2488,8 @@ void cCountdownOverlay::renderBack()
         } else {
             gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
             drawNumber(this, 1, Number, 0x20, 320.0f, 240.0f, Progress, Progress, 0.0f);
+            // Retail calls rather than tail-jumps: a dead local is assigned after the call.
+            done = 1;
         }
     }
 }
@@ -4147,11 +4149,11 @@ cHiScoreRecordOverlay::cHiScoreRecordOverlay()
 
 INCLUDE_ASM("ui/overlayman", onShow__21cHiScoreRecordOverlayi);
 #ifdef SKIP_ASM
-// 78.4%: checked against the assembly; the same size; retail calls showNextRecordTable where ours tail-jumps, and the
-// column places are stored in another order
+// 81.3%: the same behaviour; the column places and alignments are stored in another order.
 // Sets the screen up: the columns, the colours of the cells, the title by the event and the three headings.
 void cHiScoreRecordOverlay::onShow(int arg)
 {
+    int done;
     clear();
     setColumns(125.0f);
     setColumnAlign(4, 2);
@@ -4195,6 +4197,7 @@ void cHiScoreRecordOverlay::onShow(int arg)
     NumRows = 5;
     Player = -1;
     showNextRecordTable();
+    done = 1;
 }
 #endif
 
