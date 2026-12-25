@@ -645,7 +645,7 @@ public:
     virtual void func_00177720();            // update
     virtual void func_00177718();
     virtual void func_00177710();
-    void func_00173148(int x, int y, int width, int height);
+    static void func_00173148(int x, int y, int width, int height); // no this: x is in a0
     void func_00177698(int value);
     int func_001776A0();
     void func_001776A8(int value);
