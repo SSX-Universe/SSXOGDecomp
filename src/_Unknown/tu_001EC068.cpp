@@ -934,35 +934,34 @@ void tUnknown1EE3E8::sendMatrices(char* data)
 
 INCLUDE_ASM("_Unknown/tu_001EC068", sendShadowMatrices__14tUnknown1EE3E8PCcPv);
 #ifdef SKIP_ASM
-// 65.1%: checked against the assembly; as sendMatrices
 void tUnknown1EE3E8::sendShadowMatrices(const char* data, void* object)
 {
     unsigned long* first = D_002913B0.VifPtr;
     static_cast<cPlayerShadow*>(object)->writeProjectionPacket(D_002913B0.VifPtr);
     unsigned long* start = D_002913B0.VifPtr;
-    start[0] = 0x60000066;
-    start[2] = 0x1100000000000000;
-    start[3] = 0x6C64000E00000000;
-    start[1] = 0;
-    D_002913B0.VifPtr = start + 4;
-    const unsigned long* src = reinterpret_cast<const unsigned long*>(data);
+    *start++ = 0x60000066;
+    D_002913B0.VifPtr = start + 3;
+    start[1] = 0x1100000000000000;
+    start[2] = 0x6C64000E00000000;
+    start[0] = 0;
+    unsigned long*& vif = D_002913B0.VifPtr;
     for (int i = 0; i < 25; i++) {
-        unsigned long* out = D_002913B0.VifPtr;
-        out[0] = src[0];
-        out[1] = src[1];
-        out[2] = src[2];
-        out[3] = src[3];
-        out[4] = src[4];
-        out[5] = src[5];
-        out[6] = src[6];
-        out[7] = src[7];
-        src += 8;
-        D_002913B0.VifPtr = out + 8;
+        const unsigned long* in = reinterpret_cast<const unsigned long*>(data) + i * 8;
+        unsigned long* out = vif;
+        *out++ = *in++;
+        vif = out + 7;
+        out[0] = *in++;
+        out[1] = *in++;
+        out[2] = *in++;
+        out[3] = *in++;
+        out[4] = *in++;
+        out[5] = *in++;
+        out[6] = *in;
     }
-    unsigned long* end = D_002913B0.VifPtr;
-    D_002913B0.VifPtr = end + 2;
-    end[1] = programCall(D_000018B8);
-    end[0] = 0;
+    unsigned long* end = vif;
+    *end++ = 0;
+    vif = end + 1;
+    *end = programCall(D_000018B8);
     D_002913B0.SetVu1Program(9, reinterpret_cast<int>(first));
 }
 #endif
