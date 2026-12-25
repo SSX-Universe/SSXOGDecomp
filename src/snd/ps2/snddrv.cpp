@@ -148,7 +148,6 @@ extern "C" void SNDDRV_reverbmode(int type, int depth, int param)
 
 INCLUDE_ASM("snd/ps2/snddrv", SNDDRV_initfx);
 #ifdef SKIP_ASM
-// 78.8%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 // Sets an effect bus up: bit 6 of flags for the SPU2's reverb, bit 5 for the software mixer's effect.
 extern "C" void SNDDRV_initfx(int flags, int type)
 {
@@ -448,7 +447,7 @@ extern "C" int SNDDRV_queuedownload(const void* src, int dest, int size, int pri
 
 INCLUDE_ASM("snd/ps2/snddrv", SNDDRV_queuelongtransfer);
 #ifdef SKIP_ASM
-// 94.2%: as SNDDRV_queuedownload, and the order of the piece's three sums
+// 96.0%: registers differ
 // Queues a long transfer in pieces, leaving at least four slots free. Returns the last piece's id.
 extern "C" int SNDDRV_queuelongtransfer(const char* src, int dest, int size, int priority)
 {

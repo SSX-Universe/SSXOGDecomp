@@ -35,7 +35,6 @@ int loadbigheaderatom(int priority, void* data);
 
 INCLUDE_ASM("realcore/file/cmn/hlsfile", loadfileatom);
 #ifdef SKIP_ASM
-// 77.7%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 // Loads a whole file into a new block, then passes it through the load hook.
 extern "C" int loadfileatom(int priority, void* data)
 {

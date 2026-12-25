@@ -209,7 +209,7 @@ extern "C" void loadfileopencallback(int op, int result, void* data)
 
 INCLUDE_ASM("realcore/file/cmn/hlafile", ASYNCFILE_init__Fii);
 #ifdef SKIP_ASM
-// 77.3%: checked against the assembly; the same logic. Registers, instruction order or layout differ
+// 94.0%: retail copies the thread lock to a second register before the loop
 // Allocates the requests, 256 at most.
 void ASYNCFILE_init(int requests, int memtype)
 {

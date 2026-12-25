@@ -26,7 +26,7 @@ INCLUDE_ASM("snd/mix/sfclip", SFILTER_clip);
         clipped = (sample);                 \
     }
 
-// 74.4%: same logic, checked against the assembly (all four lanes use entry 0, as in retail); register use differs
+// All four lanes use entry 0, as in retail.
 // Clamps the samples of the filter below and scales them back up, four at a time.
 extern "C" int SFILTER_clip(SFILTERNODE* node, int frames, short* temp, short* out, int offset)
 {

@@ -865,25 +865,23 @@ extern "C" void SNDI_patchtohdr(void* data, SNDSAMPLEFORMAT* format, SNDSAMPLEAT
 
 INCLUDE_ASM("_Unknown/tu_00228D18", SNDI_buildazimuthgains);
 #ifdef SKIP_ASM
-// 76.0%: checked against the assembly; the same logic. Registers, instruction order or layout differ
+// 91.8%: registers differ, and the first branch keeps one store out of its jump's delay slot
 // Builds the table of how loud each output channel is for each of 256 azimuths, from where the speakers are.
 extern "C" void SNDI_buildazimuthgains(void)
 {
-    int count;
     int i;
 
     for (i = 0; i < 256; i++) {
         int azimuth = i << 8;
+        int count;
+        int ch;
 
         if (sndgs.sso.set.outputchannels == 1) {
             gPanLevels[i][0] = 127;
             continue;
         }
-        signed char* out = &gPanLevels[i][0];
-        int ch;
-
         for (ch = 0; ch < sndgs.sso.set.outputchannels; ch++) {
-            out[ch] = 0;
+            gPanLevels[i][ch] = 0;
         }
         count = sndgs.sso.set.outputchannels;
         const unsigned short* speaker =
@@ -891,25 +889,27 @@ extern "C" void SNDI_buildazimuthgains(void)
         if (azimuth <= speaker[0]) {
             // between the last speaker and the first, below the first
             int near = speaker[0] - azimuth;
-            int far = azimuth + 0x10000 - speaker[count - 1];
+            int wrap = azimuth + 0x10000;
+            int far = wrap - speaker[count - 1];
 
-            out[0] = levelcurve(far * 127 / (near + far));
-            out[count - 1] = levelcurve(near * 127 / (near + far));
+            gPanLevels[i][0] = levelcurve(far * 127 / (near + far));
+            gPanLevels[i][count - 1] = levelcurve(near * 127 / (near + far));
         } else if (azimuth >= speaker[count - 1]) {
             // the same gap, above the last
             int far = azimuth - speaker[count - 1];
-            int near = speaker[0] + 0x10000 - azimuth;
+            int wrap = speaker[0] + 0x10000;
+            int near = wrap - azimuth;
 
-            out[0] = levelcurve(far * 127 / (near + far));
-            out[count - 1] = levelcurve(near * 127 / (near + far));
+            gPanLevels[i][0] = levelcurve(far * 127 / (near + far));
+            gPanLevels[i][count - 1] = levelcurve(near * 127 / (near + far));
         } else {
-            for (ch = 0; ch < count; ch++) {
+            for (ch = 0; ch < sndgs.sso.set.outputchannels; ch++) {
                 if (azimuth >= speaker[ch] && speaker[ch + 1] >= azimuth) {
                     int below = azimuth - speaker[ch];
                     int above = speaker[ch + 1] - azimuth;
 
-                    out[ch] = levelcurve(above * 127 / (below + above));
-                    out[ch + 1] = levelcurve(below * 127 / (below + above));
+                    gPanLevels[i][ch] = levelcurve(above * 127 / (below + above));
+                    gPanLevels[i][ch + 1] = levelcurve(below * 127 / (below + above));
                 }
             }
         }
