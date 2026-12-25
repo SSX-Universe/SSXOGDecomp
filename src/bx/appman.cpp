@@ -245,7 +245,8 @@ int func_00183540(int cause)
 
 INCLUDE_ASM("bx/appman", func_001837F0__14cUnknown1837F0);
 #ifdef SKIP_ASM
-// 95.1%: the ThreadParam stores are scheduled in another order
+// 95.06%: checked against the assembly; the behaviour is the same; the ThreadParam stores are scheduled in another
+// order
 void cUnknown1837F0::func_001837F0()
 {
     Read = 0;
@@ -311,7 +312,8 @@ int cUnknown1837F0::func_00183920()
 
 INCLUDE_ASM("bx/appman", func_00183960__12cApplication);
 #ifdef SKIP_ASM
-// 81.7%: retail loads the counter before the first conversion and converts into another register
+// 81.71%: checked against the assembly; the behaviour is the same; retail loads the counter before the first
+// conversion and converts into another register
 void cApplication::func_00183960()
 {
     float current = Unknown6E4;
@@ -422,7 +424,8 @@ void cApplication::Purge()
 
 INCLUDE_ASM("bx/appman", Run__12cApplication);
 #ifdef SKIP_ASM
-// 86.0%: retail keeps the race settings' address for the whole loop and loads the track through it
+// 85.98%: checked against the assembly; the behaviour is the same; retail keeps the race settings' address for the
+// whole loop and loads the track through it
 void cApplication::Run()
 {
     debug_printf("cApplication::Run\n");
@@ -485,7 +488,8 @@ void cApplication::func_00184088()
 
 INCLUDE_ASM("bx/appman", func_001840E0__12cApplication);
 #ifdef SKIP_ASM
-// 86.4%: the store of the size comes before the call, not in its delay slot
+// 86.38%: checked against the assembly; the behaviour is the same; the store of the size comes before the call, not in
+// its delay slot
 void cApplication::func_001840E0()
 {
     if (Unknown50) {
@@ -517,7 +521,8 @@ void cApplication::freeTextTable()
 
 INCLUDE_ASM("bx/appman", func_001841B8__12cApplicationi);
 #ifdef SKIP_ASM
-// 71.5%: the language is in another register (retail keeps a3 = this, v1 = the value)
+// 71.46%: checked against the assembly; the behaviour is the same; the language is in another register (retail keeps
+// a3 = this, v1 = the value)
 // The argument isn't used: the language is read from the member.
 void cApplication::func_001841B8(int language)
 {
@@ -560,7 +565,8 @@ void cApplication::func_00184218(int language)
 
 INCLUDE_ASM("bx/appman", __14cUnknown184250);
 #ifdef SKIP_ASM
-// 93.8%: `this` and the draw state's address are in each other's saved registers
+// 93.77%: checked against the assembly; the behaviour is the same; this and the draw state's address are in each
+// other's saved registers
 cUnknown184250::cUnknown184250()
 {
     D_00295E90.func_00168750(0);
@@ -605,7 +611,8 @@ cUnknown184250::~cUnknown184250()
 
 INCLUDE_ASM("bx/appman", func_001844E8__14cUnknown184250);
 #ifdef SKIP_ASM
-// 86.1%: the loop keeps the addresses of its globals in other registers and orders their loads differently
+// 86.11%: checked against the assembly; the behaviour is the same; the loop keeps the addresses of its globals in
+// other registers and orders their loads differently
 void cUnknown184250::func_001844E8()
 {
     D_002852F8.func_001839D0(1);
@@ -658,8 +665,9 @@ int cUnknown184250::func_001847C8()
 
 INCLUDE_ASM("bx/appman", func_00184848__14cUnknown184250);
 #ifdef SKIP_ASM
-// 74.6%: the tint's clamps and the state switch are allocated differently; retail merges the calls of func_001851A8
-// into one, and reaches SaveData's members from the object (checked case by case against the jump table).
+// 74.57%: checked against the assembly; the behaviour is the same; the tint's clamps and the state switch are
+// allocated differently; retail merges the calls of func_001851A8 into one, and reaches SaveData's members from the
+// object (both jump tables have the same shape)
 void cUnknown184250::func_00184848()
 {
     Card.Update();
@@ -951,7 +959,8 @@ void cUnknown184250::func_001851A8(int state)
 
 INCLUDE_ASM("bx/appman", func_00185320__14cUnknown184250);
 #ifdef SKIP_ASM
-// 80.1%: retail keeps Box's address (this + 0xD00) and merges two more calls of func_001855B0.
+// 80.10%: checked against the assembly; the behaviour is the same; retail keeps Box's address (this + 0xD00) and
+// merges two more calls of func_001855B0
 void cUnknown184250::func_00185320()
 {
     Box.func_0019AE30();
@@ -1037,7 +1046,7 @@ void cUnknown184250::func_00185320()
 
 INCLUDE_ASM("bx/appman", func_001855B0__14cUnknown184250PCUsT1T1);
 #ifdef SKIP_ASM
-// 99.0%: 4 bytes shorter
+// 98.95%: checked against the assembly; the behaviour is the same; 4 bytes shorter
 void cUnknown184250::func_001855B0(const unsigned short* title, const unsigned short* message,
                                    const unsigned short* footer)
 {
@@ -1148,7 +1157,7 @@ char* func_00185988(char* dest, unsigned long distance, int length)
 
 INCLUDE_ASM("bx/appman", func_001859F8__FPCUcPci);
 #ifdef SKIP_ASM
-// 61.6%: not worked through: the unpacker's variables are allocated differently
+// 61.60%: checked against the assembly; the behaviour is the same; the unpacker's variables are allocated differently
 // Unpacks a RefPack stream (EA's compression) and returns the size of the data.
 int func_001859F8(const unsigned char* source, char* dest, int unpack)
 {
