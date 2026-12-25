@@ -1887,7 +1887,7 @@ void cBxReplayFrame::copyFrom(cBxReplayFrame* from, int size)
 
 INCLUDE_ASM("replay/replay", overwrite__14cBxReplayFramePCci);
 #ifdef SKIP_ASM
-// 79.8%: checked against the assembly; layout of the branches and registers
+// 82.7%: checked against the assembly; layout of the branches and registers
 // Writes over what the frame holds from the write cursor on; no blocks are added.
 void cBxReplayFrame::overwrite(const char* data, int size)
 {
@@ -2016,7 +2016,7 @@ void cBxReplayFrame::peekReplayData(char* data, int size)
 
 INCLUDE_ASM("replay/replay", readSkip__14cBxReplayFramei);
 #ifdef SKIP_ASM
-// 87.9%: checked against the assembly; register use and layout
+// 92.7%: checked against the assembly; register use and layout
 // Moves the read cursor on by size bytes.
 void cBxReplayFrame::readSkip(int size)
 {

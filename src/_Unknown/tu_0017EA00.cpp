@@ -328,7 +328,8 @@ void cFE3DCharFlipbookScreen::updateTrickMarks()
 
 INCLUDE_ASM("_Unknown/tu_0017EA00", addScreenEntries__23cFE3DCharFlipbookScreen);
 #ifdef SKIP_ASM
-// 93.5%: checked against the assembly; register choice and the loops over the pages (retail also passes 1 to addCommonObjects, which ignores it)
+// 96.7%: checked against the assembly; retail forms the address of gCourseData in the loop over the pages, ours before
+// it, and the registers that follow from that
 // Sets the flipbook up: the ten tricks shown, the file of the pages' pictures being read, and every other object of
 // the screen put away.
 void cFE3DCharFlipbookScreen::addScreenEntries()
@@ -357,8 +358,11 @@ void cFE3DCharFlipbookScreen::addScreenEntries()
         cFE3DObject* object = findObject(D_00284DC8[j]);
         int index = object->Instance->UnknownCC;
         char* data = reinterpret_cast<char*>(&gCourseData);
+        ASSERT(data);
         char* entry = *reinterpret_cast<char**>(*reinterpret_cast<char**>(data + 0x18) + index * 8);
-        char* material = *reinterpret_cast<char**>(entry + 0x24);
+        char** materials = reinterpret_cast<char**>(entry + 0x24);
+        ASSERT(materials);
+        char* material = materials[0];
         int texture = *reinterpret_cast<int*>(material + 0x24);
         gTrickPageTextureIds[j] = *reinterpret_cast<short*>(*reinterpret_cast<char**>(data + 0x20) + texture * 0xC + 4);
     }

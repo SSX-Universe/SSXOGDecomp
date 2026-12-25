@@ -1083,10 +1083,9 @@ int cPS2TexMan::EvictSlot(int skip)
 #endif
 
 INCLUDE_ASM("render/bxps2tex", EnsureResident__10cPS2TexManiiRPUl);
-// 98.1%: the order of the last mipmap register writes
 #ifdef SKIP_ASM
-// 98.10%: checked against the assembly; the behaviour is the same; the order of the last two stores and a dead
-// constant load
+// 98.4%: checked against the assembly; the order of the last two register writes and the store of the packet's end;
+// agrees with retail when run (200 trials, 92% covered)
 int cPS2TexMan::EnsureResident(int textureId, int slot, unsigned long*& packet)
 {
     tPS2TexEntry* texture = &Textures[textureId];

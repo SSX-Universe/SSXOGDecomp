@@ -826,7 +826,8 @@ struct tSpeechAIManager {
     /* 0x24 */ int Unknown24;
 };
 
-// Descriptive name: the announcer's number for a trick's second byte.
+// Descriptive name: sets event to the announcer's number for a trick's second byte, or leaves it. Macros, as retail
+// assigns the caller's variable directly: an inline function's result gets a register of its own.
 #define TRICK_EVENT_A(id, event) \
     switch (id) { \
     case 0: \
@@ -940,6 +941,7 @@ struct tSpeechAIManager {
         break; \
     }
 
+// Descriptive name: the same for its first byte.
 #define TRICK_EVENT_B(id, event) \
     switch (id) { \
     case 0: \
@@ -1226,8 +1228,8 @@ struct tSpeechAIManager {
 
 INCLUDE_ASM("sound/bxspeech", SayTrick__8cBXAudioP12tSpeechTricki);
 #ifdef SKIP_ASM
-// 97.1%: checked against the assembly; the behaviour is the same; retail forms the address of D_002852F8 again for
-// its second read of the game, and builds the first words of the event in another order; agrees with retail when run (600 trials, 52% covered).
+// 99.6%: checked against the assembly; only the two registers of the read of NumTrickNamesSaid are swapped; agrees
+// with retail when run (200 trials, 47% covered).
 void cBXAudio::SayTrick(tSpeechTrick* trick, int points)
 {
     cReplay* replay = getReplay();

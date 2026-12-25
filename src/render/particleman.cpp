@@ -177,8 +177,8 @@ int cParticleMan::updateSlot(int index)
 
 INCLUDE_ASM("render/particleman", updateSlot__12cParticleManiRC8t4VectorT2);
 #ifdef SKIP_ASM
-// 97.3%: checked against the assembly; the behaviour is the same; retail computes the slot and reads ActiveSlots
-// before the range test, and two stores of the new particle are in another order; agrees with retail when run (300 trials, 100% covered).
+// 99.5%: checked against the assembly; only the branch around the store to the old head's Prev differs (ours is a
+// likely branch with the store in its slot); run against retail: 199 of 200 trials agree, one differs after an invalid pointer.
 // Moves an emitter to position, moves its particles on a tick, removes those whose time is up and makes new ones.
 int cParticleMan::updateSlot(int index, const t4Vector& position, const t4Vector& velocity)
 {
@@ -251,8 +251,8 @@ int cParticleMan::updateSlot(int index, const t4Vector& position, const t4Vector
         particle->Prev = 0;
         particle->Next = slot->Head;
         ASSERT(particle->Next == slot->Head);
-        if (particle->Next) {
-            particle->Next->Prev = particle;
+        if (slot->Head) {
+            slot->Head->Prev = particle;
         }
         slot->Head = particle;
         slot->Count++;

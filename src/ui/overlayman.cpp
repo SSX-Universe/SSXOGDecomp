@@ -3437,7 +3437,7 @@ void cRaceResultsOverlay::renderFront()
 
 INCLUDE_ASM("ui/overlayman", updateOverlay__19cRaceResultsOverlay);
 #ifdef SKIP_ASM
-// 98.3%: checked against the assembly; retail forms the address of the results base later; registers
+// 99.9%: checked against the assembly; one addu, the address of the chosen prompt, has its operands swapped
 void cRaceResultsOverlay::updateOverlay()
 {
     if (D_002852F8.getGame()->AI->IsLoading) {
