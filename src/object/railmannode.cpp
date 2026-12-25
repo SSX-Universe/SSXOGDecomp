@@ -1371,11 +1371,12 @@ cTexFlip::cTexFlip()
 
 INCLUDE_ASM("object/railmannode", init__8cTexFlipP15tInstanceRecordi);
 #ifdef SKIP_ASM
-// 85.04%: differing rows checked against the assembly; the behaviour is the same; retail keeps the address of Materials in a register
+// 90.8%: differing rows checked against the assembly; the behaviour is the same; retail keeps the address of Materials in a register
 // and texIndex on the stack
 // Finds the materials of the instance's model that flip, four at most, and picks the texture.
 void cTexFlip::init(tInstanceRecord* inst, int texIndex)
 {
+    ASSERT(this);
     Instance = inst;
     tUVScrollModel* model = getWorldModel(inst);
     NumMaterials = 0;

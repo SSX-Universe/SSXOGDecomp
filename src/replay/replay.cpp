@@ -3517,10 +3517,11 @@ unsigned int cHighlightPlaylist::getStartTick()
 
 INCLUDE_ASM("replay/replay", getEndTick__18cHighlightPlaylist);
 #ifdef SKIP_ASM
-// 87.5%: checked against the assembly; registers only
+// 89.0%: checked against the assembly; registers only
 // The tick the current slot ends at.
 unsigned int cHighlightPlaylist::getEndTick()
 {
+    ASSERT(this);
     cHighlight* slot = Slots[Current];
     ASSERT(slot->Frame);
     return slot->Frame->FrameStartTick + slot->Unknown04;
