@@ -146,11 +146,14 @@ struct tFE3DRider { // only what the board object reads; descriptive name
     char Unknown6C50[0xA4];
     cUnknown151980* Unknown6CF4;
 };
+class tUnknown1E9478 {
+public:
+    void func_001E9528(int first, int second);
+};
 class tUnknown1E8970 {
 public:
     int func_001E95F8(int request);
     void func_001E9AE8(int request);
-    void func_001E9528(int first, int second);
     void func_001E9538(int index);
 };
 class tRosterEntry;
@@ -1949,7 +1952,7 @@ cFE3DCharCustScreen::cFE3DCharCustScreen(tFE3DModule* module, int player)
     UnknownBB8 = 0;
     UnknownBC8 = 0;
     char* loader = reinterpret_cast<char*>(UnknownB3C);
-    reinterpret_cast<tUnknown1E8970*>(loader + 0x40)
+    reinterpret_cast<tUnknown1E9478*>(loader + 0x40)
         ->func_001E9528(reinterpret_cast<int>(loader + 0x10), reinterpret_cast<int>(loader + 0x28));
     UnknownBD4.Unknown18 = 0;
     UnknownB38 = 5;
