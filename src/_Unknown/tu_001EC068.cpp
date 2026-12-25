@@ -136,8 +136,8 @@ struct tUnknown1EC068Record {
     char Unknown00[0x10];
 };
 struct tUnknown1EC068 {
-    void func_001EC068(void* arg);
-    void func_001EC0D8(void* arg);
+    void addTextureTags(void* arg);
+    void resolveTextures(void* arg);
     char Unknown00[0x18];
     tUnknown1EC068Header* Header; // 0x18
     char Unknown1C[4];
@@ -174,20 +174,20 @@ struct tUnknown1EF140 {
     char* Unknown0C;
 };
 struct tUnknown1EAC20 {
-    void func_001EABB8(tUnknown1EAC20* node);
+    void insertBefore(tUnknown1EAC20* node);
     void func_001EA750();
-    void func_001EAC20();
+    void initList();
 };
 struct tUnknown1EB0E0 { // the texture loader of tu_001EB0E0
-    int func_001EB468(const char* tag);
-    int func_001EB548(const char* tag);
+    int addTag(const char* tag);
+    int findTexture(const char* tag);
 };
 struct tUnknown1EA768 { // tu_001E9D98
     void func_001EA768();
 };
 struct tUnknown1EBC68Header;
 struct tUnknown1EBC48 {
-    char* func_001EBC48(int size);
+    char* allocate(int size);
 };
 struct tUnknown1EDBA8Entry;
 struct tUnknown1EDBA8Header {
@@ -195,14 +195,14 @@ struct tUnknown1EDBA8Header {
     short NumEntries;
 };
 struct tUnknown1EBC68 { // tu_001EB0E0: what an owner's items are
-    void func_001EBD88(int arg);
+    void buildPackets(int arg);
     void func_001EDBA8();
     char Unknown00[0x18];
     tUnknown1EDBA8Header* Header;
     char Unknown1C[0x10];
     tUnknown1EDBA8Entry* Entries;
-    void func_001EBC68(const tUnknown1EBC68Header* header, const void* data);
-    void func_001EBF28(const float* scale);
+    void initModel(const tUnknown1EBC68Header* header, const void* data);
+    void scaleModel(const float* scale);
 };
 void func_001EAE80(int pool);
 extern "C" {
@@ -320,7 +320,7 @@ inline tUnknown1EAAF0::tUnknown1EAAF0()
 }
 inline tRiderModelSkeleton::tRiderModelSkeleton()
 {
-    reinterpret_cast<tUnknown1EAC20*>(this)->func_001EAC20();
+    reinterpret_cast<tUnknown1EAC20*>(this)->initList();
 }
 inline tRiderModelPose::tRiderModelPose()
 {
@@ -330,26 +330,26 @@ inline tRiderModelPose::tRiderModelPose()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", func_001EC068__14tUnknown1EC068Pv);
+INCLUDE_ASM("_Unknown/tu_001EC068", addTextureTags__14tUnknown1EC068Pv);
 #ifdef SKIP_ASM
-void tUnknown1EC068::func_001EC068(void* arg)
+void tUnknown1EC068::addTextureTags(void* arg)
 {
     for (int i = 0; i < Header->Unknown2E; i++) {
-        static_cast<tUnknown1EB0E0*>(arg)->func_001EB468(Records[i].Unknown00);
+        static_cast<tUnknown1EB0E0*>(arg)->addTag(Records[i].Unknown00);
     }
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", func_001EC0D8__14tUnknown1EC068Pv);
+INCLUDE_ASM("_Unknown/tu_001EC068", resolveTextures__14tUnknown1EC068Pv);
 #ifdef SKIP_ASM
-void tUnknown1EC068::func_001EC0D8(void* arg)
+void tUnknown1EC068::resolveTextures(void* arg)
 {
     tUnknown1EC068Entry* entries = Entries;
     for (int i = 0; i < Header->Unknown28; i++) {
         tUnknown1EC068Entry& entry = entries[i];
-        entry.Unknown04 = static_cast<tUnknown1EB0E0*>(arg)->func_001EB548(Records[entry.Unknown04].Unknown00);
+        entry.Unknown04 = static_cast<tUnknown1EB0E0*>(arg)->findTexture(Records[entry.Unknown04].Unknown00);
         if (entry.Unknown08 >= 0) {
-            entry.Unknown08 = static_cast<tUnknown1EB0E0*>(arg)->func_001EB548(Records[entry.Unknown08].Unknown00);
+            entry.Unknown08 = static_cast<tUnknown1EB0E0*>(arg)->findTexture(Records[entry.Unknown08].Unknown00);
         }
     }
 }
@@ -521,7 +521,7 @@ INCLUDE_ASM("_Unknown/tu_001EC068", func_001EDB88__19tUnknown1EF560Owneri);
 void tUnknown1EF560Owner::func_001EDB88(int arg)
 {
     if (!Items) {
-        reinterpret_cast<tUnknown1EBC68*>(this)->func_001EBD88(arg);
+        reinterpret_cast<tUnknown1EBC68*>(this)->buildPackets(arg);
     }
 }
 #endif
@@ -580,7 +580,7 @@ extern "C" void drawBlendedModel(tUnknown1EF560* item, int arg, tUnknown1EE3E8* 
             model->copyMatrix(blended++, pair[0], pair[1]);
         }
         model->sendMatrices(reinterpret_cast<char*>(matrices));
-        reinterpret_cast<tUnknown1EBC68*>(item)->func_001EBD88(arg);
+        reinterpret_cast<tUnknown1EBC68*>(item)->buildPackets(arg);
     }
 }
 #endif
@@ -623,7 +623,7 @@ void tUnknown1EF560Owner::createItems(int count)
 {
     ASSERT(!Count);
     ASSERT(!Items);
-    Items = reinterpret_cast<tUnknown1EF560*>(reinterpret_cast<tUnknown1EBC48*>(this)->func_001EBC48(
+    Items = reinterpret_cast<tUnknown1EF560*>(reinterpret_cast<tUnknown1EBC48*>(this)->allocate(
         static_cast<unsigned int>(count * sizeof(tUnknown1EF560) * 8) >> 3));
     for (int i = 0; i < count; i++) {
         new (&Items[i]) tUnknown1EF560;
@@ -691,7 +691,7 @@ INCLUDE_ASM("_Unknown/tu_001EC068", func_001EE1B8__19tUnknown1EF560OwnerPCf);
 void tUnknown1EF560Owner::func_001EE1B8(const float* scale)
 {
     for (int i = 0; i < Count; i++) {
-        reinterpret_cast<tUnknown1EBC68*>(&Items[i])->func_001EBF28(scale);
+        reinterpret_cast<tUnknown1EBC68*>(&Items[i])->scaleModel(scale);
     }
 }
 #endif
@@ -777,7 +777,7 @@ INCLUDE_ASM("_Unknown/tu_001EC068", func_001EE450__14tUnknown1EE430iPv);
 #ifdef SKIP_ASM
 void tUnknown1EE430::func_001EE450(int index, void* node)
 {
-    reinterpret_cast<tUnknown1EAC20*>(Unknown08[index])->func_001EABB8(reinterpret_cast<tUnknown1EAC20*>(node));
+    reinterpret_cast<tUnknown1EAC20*>(Unknown08[index])->insertBefore(reinterpret_cast<tUnknown1EAC20*>(node));
 }
 #endif
 
@@ -785,7 +785,7 @@ INCLUDE_ASM("_Unknown/tu_001EC068", func_001EE468__14tUnknown1EE430i);
 #ifdef SKIP_ASM
 void tUnknown1EE430::func_001EE468(int index)
 {
-    reinterpret_cast<tUnknown1EAC20*>(Unknown08[index])->func_001EAC20();
+    reinterpret_cast<tUnknown1EAC20*>(Unknown08[index])->initList();
 }
 #endif
 
@@ -829,7 +829,7 @@ void tUnknown1EE3E8::createOwners(int count)
 {
     ASSERT(NumOwners || !Owners);
     NumOwners = count;
-    Owners = reinterpret_cast<tUnknown1EF560Owner*>(reinterpret_cast<tUnknown1EBC48*>(this)->func_001EBC48(
+    Owners = reinterpret_cast<tUnknown1EF560Owner*>(reinterpret_cast<tUnknown1EBC48*>(this)->allocate(
         static_cast<unsigned int>(count * sizeof(tUnknown1EF560Owner) * 8) >> 3));
     for (int i = 0; i < count; i++) {
         new (&Owners[i]) tUnknown1EF560Owner;
@@ -1194,7 +1194,7 @@ void tUnknown1EF140::loadModel(const char* name, int id, tUnknown1EBC68* model)
     for (int i = 0; i < Unknown04->NumEntries; i++) {
         tUnknown1EF168Entry* entry = &Unknown08[i];
         if (entry->Id == id && func_0025BE30(entry->Name, name, 0xF) == 0) {
-            model->func_001EBC68(reinterpret_cast<const tUnknown1EBC68Header*>(entry), Unknown0C + entry->Offset);
+            model->initModel(reinterpret_cast<const tUnknown1EBC68Header*>(entry), Unknown0C + entry->Offset);
             return;
         }
     }

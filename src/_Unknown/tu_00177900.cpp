@@ -111,7 +111,7 @@ public:
     void func_001E9480();
     int Unknown0;
 };
-extern "C" int func_001E9718(void* loader, cBoarder* rider, int flag, tPartFlags flags);
+extern "C" int queueRiderLoad(void* loader, cBoarder* rider, int flag, tPartFlags flags);
 extern tRiderDef gRiderRecords[];
 extern tRiderCourseDefs gBoardInfo[];
 extern int D_002C4910;
@@ -152,9 +152,9 @@ public:
 };
 class tUnknown1E8970 {
 public:
-    int func_001E95F8(int request);
+    int isSlotLoaded(int request);
     void func_001E9AE8(int request);
-    void func_001E9538(int index);
+    void freeSlot(int index);
 };
 class tRosterEntry;
 class cBoarder { // ai/boarder.h
@@ -1567,7 +1567,7 @@ void cFE3DBoardObject::loadRiderModel()
         releaseRiderModel();
     }
     boarder->setEntry(0, reinterpret_cast<tRosterEntry*>(entry));
-    Unknown2A0 = func_001E9718(reinterpret_cast<char*>(Unknown334->UnknownB3C) + 0x40, boarder, 1,
+    Unknown2A0 = queueRiderLoad(reinterpret_cast<char*>(Unknown334->UnknownB3C) + 0x40, boarder, 1,
                                *reinterpret_cast<tPartFlags*>(&Unknown294));
     Unknown29C = D_002C4910;
 }
@@ -1583,7 +1583,7 @@ void cFE3DBoardObject::releaseRiderModel()
     }
     if (Unknown2A0 >= 0) {
         reinterpret_cast<tUnknown1E8970*>(reinterpret_cast<char*>(Unknown334->UnknownB3C) + 0x40)
-            ->func_001E9538(Unknown2A0);
+            ->freeSlot(Unknown2A0);
         Unknown2A0 = -1;
     }
 }
@@ -1711,11 +1711,11 @@ void cFE3DBoardObject::updateBoardClip()
     }
     if (Unknown2A0 >= 0) {
         tUnknown1E8970* loader = reinterpret_cast<tUnknown1E8970*>(reinterpret_cast<char*>(Unknown334->UnknownB3C) + 0x40);
-        if (loader->func_001E95F8(Unknown2A0)) {
+        if (loader->isSlotLoaded(Unknown2A0)) {
             reinterpret_cast<tUnknown1E8970*>(reinterpret_cast<char*>(Unknown334->UnknownB3C) + 0x40)
                 ->func_001E9AE8(Unknown2A0);
             reinterpret_cast<tUnknown1E8970*>(reinterpret_cast<char*>(Unknown334->UnknownB3C) + 0x40)
-                ->func_001E9538(Unknown2A0);
+                ->freeSlot(Unknown2A0);
             Unknown2A0 = -1;
             playRandomStateClip();
             float from = Unknown2C4;

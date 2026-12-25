@@ -310,8 +310,8 @@ struct tUnknown10E0F8 {
     char Unknown20[1];
 };
 struct tUnknown1EAC20 {
-    void func_001EACF8();
-    void func_001EAC20();
+    void removeAll();
+    void initList();
 };
 // One of the animation player's two clip lists, and the player as its constructor sees it.
 struct tUnknownList1D4 {
@@ -382,7 +382,7 @@ inline tUnknown1EAAF0::tUnknown1EAAF0()
 }
 inline tRiderModelSkeleton::tRiderModelSkeleton()
 {
-    reinterpret_cast<tUnknown1EAC20*>(this)->func_001EAC20();
+    reinterpret_cast<tUnknown1EAC20*>(this)->initList();
 }
 inline tRiderModelPose::tRiderModelPose()
 {
@@ -3740,7 +3740,7 @@ extern "C" void* func_0010DE58(tUnknown10DE58* self)
     for (int j = 0x15; j != -1; j--) {
     }
     reinterpret_cast<tUnknown1EAAF0*>(second)->tUnknown1EAAF0::func_001EADD0();
-    reinterpret_cast<tUnknown1EAC20*>(first)->func_001EAC20();
+    reinterpret_cast<tUnknown1EAC20*>(first)->initList();
     int* state = reinterpret_cast<int*>(first);
     state[0x3AC / 4] = 0;
     state[0x3A8 / 4] = 0;
@@ -3788,7 +3788,7 @@ INCLUDE_ASM("ai/boarder", func_0010E0F8__14tUnknown10E0F8);
 #ifdef SKIP_ASM
 void tUnknown10E0F8::func_0010E0F8()
 {
-    reinterpret_cast<tUnknown1EAC20*>(Unknown20)->func_001EACF8();
+    reinterpret_cast<tUnknown1EAC20*>(Unknown20)->removeAll();
     Unknown08 = 0x1A6;
     Unknown10 = 1.0f;
     Unknown14 = 0xFFFFFFFF;

@@ -89,7 +89,7 @@ struct tUnknown1EE3E8Table {
     }
 };
 struct tUnknown1EB0E0 { // the texture loader of tu_001EB0E0
-    void func_001EB0E0();
+    void addFixedTextures();
 };
 struct tUnknown1EBC68; // tu_001EB0E0
 struct tUnknown1EF140 { // tu_001EC068
@@ -97,12 +97,12 @@ struct tUnknown1EF140 { // tu_001EC068
     void loadModel(const char* name, int id, tUnknown1EBC68* model);
 };
 struct tUnknown1E8970 {
-    void func_001E8970(char* rider, int flag);
-    void func_001E89C8(int type, tUnknown1E8970Data* data, void* file, tUnknown1EE3E8Table* table, int* count);
-    void func_001E8A90(tUnknown1E9538Slot* slot);
-    tUnknown1E8970* func_001E94D0();
-    void func_001E9538(int index);
-    int func_001E95F8(int index);
+    void initRiderTextures(char* rider, int flag);
+    void loadPartModel(int type, tUnknown1E8970Data* data, void* file, tUnknown1EE3E8Table* table, int* count);
+    void createRiderModels(tUnknown1E9538Slot* slot);
+    tUnknown1E8970* init();
+    void freeSlot(int index);
+    int isSlotLoaded(int index);
     void func_001E9AE8(int index);
     tPartFlags Flags;
     void* VTable; // D_002BBD20
@@ -134,7 +134,7 @@ struct tUnknown1EF560Owner { // a model of tu_001EDD50's (one for each level of 
     void createItems(int count);
 };
 struct tUnknown1EB258 { // the texture loader again (tu_001EB0E0)
-    void func_001EB2A0(void* texture);
+    void loadShapes(void* texture);
     void func_001EB3B8(void* texture);
 };
 extern "C" void initAnimation(char* rider);
@@ -165,20 +165,20 @@ extern int D_002972B0[][5][2];
 extern void* D_002BBD20[];
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E8970", func_001E8970__14tUnknown1E8970Pci);
+INCLUDE_ASM("_Unknown/tu_001E8970", initRiderTextures__14tUnknown1E8970Pci);
 #ifdef SKIP_ASM
-void tUnknown1E8970::func_001E8970(char* rider, int flag)
+void tUnknown1E8970::initRiderTextures(char* rider, int flag)
 {
-    reinterpret_cast<tUnknown1EB0E0*>(rider + 0x6CFC)->func_001EB0E0();
+    reinterpret_cast<tUnknown1EB0E0*>(rider + 0x6CFC)->addFixedTextures();
     if (flag) {
         (*reinterpret_cast<cPlayerShadow**>(*reinterpret_cast<char**>(rider + 0x8584) + 0x8))->LockShadowTexture();
     }
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E8970", func_001E89C8__14tUnknown1E8970iP18tUnknown1E8970DataPvP19tUnknown1EE3E8TablePi);
+INCLUDE_ASM("_Unknown/tu_001E8970", loadPartModel__14tUnknown1E8970iP18tUnknown1E8970DataPvP19tUnknown1EE3E8TablePi);
 #ifdef SKIP_ASM
-void tUnknown1E8970::func_001E89C8(int type, tUnknown1E8970Data* data, void* file, tUnknown1EE3E8Table* table,
+void tUnknown1E8970::loadPartModel(int type, tUnknown1E8970Data* data, void* file, tUnknown1EE3E8Table* table,
                                   int* count)
 {
     if (type != 0x34 && file) {
@@ -196,11 +196,11 @@ void tUnknown1E8970::func_001E89C8(int type, tUnknown1E8970Data* data, void* fil
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E8970", func_001E8A90__14tUnknown1E8970P18tUnknown1E9538Slot);
+INCLUDE_ASM("_Unknown/tu_001E8970", createRiderModels__14tUnknown1E8970P18tUnknown1E9538Slot);
 #ifdef SKIP_ASM
 // 78.7%: registers and the frame's layout (retail keeps one more slot), and it loads the loop bounds in another order; agrees with retail when run (100 trials, 98% covered)
 // Makes the rider's models from what the slot has loaded: the parts of each level of detail and their textures.
-void tUnknown1E8970::func_001E8A90(tUnknown1E9538Slot* slot)
+void tUnknown1E8970::createRiderModels(tUnknown1E9538Slot* slot)
 {
     char* rider = slot->Data;
     unsigned int kind = *reinterpret_cast<unsigned int*>(&slot->Unknown08[4]);
@@ -269,12 +269,12 @@ void tUnknown1E8970::func_001E8A90(tUnknown1E9538Slot* slot)
             model->createItems(parts);
             tUnknown1E8970Data* data = reinterpret_cast<tUnknown1E8970Data*>(model);
             tUnknown1EE3E8Table* slots = reinterpret_cast<tUnknown1EE3E8Table*>(table);
-            func_001E89C8(D_00296EF0[looks->Unknown38][first][0], data, bodyFile, slots, &count);
-            func_001E89C8(boardPart, data, boardFile, slots, &count);
-            func_001E89C8(D_002972B0[looks->Unknown40][first][0], data, headFile, slots, &count);
-            func_001E89C8(D_00296EF0[looks->Unknown38][first][1], data, bodyFile, slots, &count);
-            func_001E89C8(D_002972B0[looks->Unknown40][first][1], data, headFile, slots, &count);
-            func_001E89C8(D_00296EF0[looks->Unknown38][first][2], data, bodyFile, slots, &count);
+            loadPartModel(D_00296EF0[looks->Unknown38][first][0], data, bodyFile, slots, &count);
+            loadPartModel(boardPart, data, boardFile, slots, &count);
+            loadPartModel(D_002972B0[looks->Unknown40][first][0], data, headFile, slots, &count);
+            loadPartModel(D_00296EF0[looks->Unknown38][first][1], data, bodyFile, slots, &count);
+            loadPartModel(D_002972B0[looks->Unknown40][first][1], data, headFile, slots, &count);
+            loadPartModel(D_00296EF0[looks->Unknown38][first][2], data, bodyFile, slots, &count);
             first++;
             if (low) {
                 first = 4;
@@ -291,7 +291,7 @@ void tUnknown1E8970::func_001E8A90(tUnknown1E9538Slot* slot)
         if (!*reinterpret_cast<int*>(&slot->Unknown08[0])) {
             for (int i = 0; i < 7; i++) {
                 if (slot->MoreHandles[i]) {
-                    loader->func_001EB2A0(reinterpret_cast<void*>(slot->MoreHandles[i]));
+                    loader->loadShapes(reinterpret_cast<void*>(slot->MoreHandles[i]));
                 }
             }
             if (shadow) {
@@ -326,7 +326,7 @@ void tUnknown1E8970::func_001E8A90(tUnknown1E9538Slot* slot)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E8970", func_001E9070);
+INCLUDE_ASM("_Unknown/tu_001E8970", loadRiderNow);
 #ifdef SKIP_ASM
 // A slot of its own for loading at once: what it loads is freed with it.
 struct tUnknownLoadSlot : tUnknown1E9538Slot {
@@ -355,7 +355,7 @@ struct tUnknownLoadSlot : tUnknown1E9538Slot {
 };
 // 81.0%: retail stores the slot's fields through a register holding its address, and registers differ.
 // Loads the files of a rider's parts, makes the models from them and frees them again.
-extern "C" void func_001E9070(tUnknown1E8970* object, cBoarder* boarder, int kind, tPartFlags flags)
+extern "C" void loadRiderNow(tUnknown1E8970* object, cBoarder* boarder, int kind, tPartFlags flags)
 {
     MEM_copy(&object->Flags, &flags, sizeof(flags));
     tUnknownLoadSlot slot;
@@ -397,7 +397,7 @@ extern "C" void func_001E9070(tUnknown1E8970* object, cBoarder* boarder, int kin
     slot.State = 2;
     *reinterpret_cast<int*>(&slot.Unknown08[0]) = kind;
     *reinterpret_cast<tPartFlags*>(&slot.Unknown08[4]) = flags;
-    object->func_001E8A90(&slot);
+    object->createRiderModels(&slot);
     slot.release();
 }
 #endif
@@ -512,9 +512,9 @@ void tUnknown1E9478::func_001E94C8()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E8970", func_001E94D0__14tUnknown1E8970);
+INCLUDE_ASM("_Unknown/tu_001E8970", init__14tUnknown1E8970);
 #ifdef SKIP_ASM
-tUnknown1E8970* tUnknown1E8970::func_001E94D0()
+tUnknown1E8970* tUnknown1E8970::init()
 {
     VTable = D_002BBD20;
     for (int i = 7; i >= 0; i--) {
@@ -542,9 +542,9 @@ void tUnknown1E9478::func_001E9528(int a, int b)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E8970", func_001E9538__14tUnknown1E8970i);
+INCLUDE_ASM("_Unknown/tu_001E8970", freeSlot__14tUnknown1E8970i);
 #ifdef SKIP_ASM
-void tUnknown1E8970::func_001E9538(int index)
+void tUnknown1E8970::freeSlot(int index)
 {
     ASSERT(static_cast<unsigned int>(index) < 8);
     tUnknown1E9538Slot* slot = &Slots[index];
@@ -562,11 +562,11 @@ void tUnknown1E8970::func_001E9538(int index)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E8970", func_001E95F8__14tUnknown1E8970i);
+INCLUDE_ASM("_Unknown/tu_001E8970", isSlotLoaded__14tUnknown1E8970i);
 #ifdef SKIP_ASM
 // 96%: retail stores the new state from v0, ours from v1, with the returned 1 loaded first
 // Returns 1 once nothing the slot plays is still loading (descriptive reading).
-int tUnknown1E8970::func_001E95F8(int index)
+int tUnknown1E8970::isSlotLoaded(int index)
 {
     ASSERT(static_cast<unsigned int>(index) < 8);
     ASSERT(Slots[index].State);
@@ -601,11 +601,11 @@ int tUnknown1E8970::func_001E95F8(int index)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E8970", func_001E9718);
+INCLUDE_ASM("_Unknown/tu_001E8970", queueRiderLoad);
 #ifdef SKIP_ASM
 // 88.0%: registers and the order the loop's constants are set up.
 // Takes a free slot and queues the files of a rider's parts; returns the slot, or -1 when there is none.
-extern "C" int func_001E9718(tUnknown1E8970* object, cBoarder* boarder, int kind, tPartFlags flags)
+extern "C" int queueRiderLoad(tUnknown1E8970* object, cBoarder* boarder, int kind, tPartFlags flags)
 {
     MEM_copy(&object->Flags, &flags, sizeof(flags));
     char* rider = reinterpret_cast<char*>(boarder);
@@ -693,11 +693,11 @@ void tUnknown1E8970::func_001E9AE8(int index)
             reinterpret_cast<cBoarder*>(rider)->dropModel();
         }
     }
-    func_001E8A90(slot);
+    createRiderModels(slot);
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E8970", _GLOBAL_$I$func_001E8970__14tUnknown1E8970Pci);
+INCLUDE_ASM("_Unknown/tu_001E8970", _GLOBAL_$I$initRiderTextures__14tUnknown1E8970Pci);
 
 INCLUDE_ASM("_Unknown/tu_001E8970", _$_14tUnknown1E9CB0);
 #ifdef SKIP_ASM

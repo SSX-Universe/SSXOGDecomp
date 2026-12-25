@@ -297,7 +297,7 @@ void func_001934D0(cReplay* replay, int riders);
 
 inline cAI::cAI(int bucket) : cBxObjNode(bucket)
 {
-    BoarderLoad.func_001E94D0();
+    BoarderLoad.init();
 }
 
 // The part of the game-data table at 0x714 Init reads: whether each pad rumbles (SSX Tricky's Unknown1670 and

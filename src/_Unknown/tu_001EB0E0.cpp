@@ -5,8 +5,8 @@
 #include "render/unknown295e90.h"
 #include "render/bxps2tex.h"
 struct tUnknown1EB258 {
-    void func_001EB258(const char* name);
-    void func_001EB2A0(void* data);
+    void loadShapeFile(const char* name);
+    void loadShapes(void* data);
     void func_001EB370(const char* name);
     void func_001EB3B8(void* data);
 };
@@ -15,29 +15,29 @@ void* FILE_loadpack(const char* name, int flags);
 
 }
 struct tUnknown1EB530 {
-    int func_001EB530(int index);
+    int getTextureIndex(int index);
     int Count;
     int Unknown04[13];
     int Unknown38[1];
 };
 struct tUnknown1EBC48 {
-    char* func_001EBC48(int size);
+    char* allocate(int size);
     int Unknown00;
 };
 char* func_001EAFD8(unsigned int pool, int size);
 // The members of the loader below that these functions use: up to ten four-letter tags and their textures
 // (descriptive names).
 struct tUnknown1EB0E0 {
-    void func_001EB0E0();
-    int func_001EB468(const char* tag);
-    int func_001EB548(const char* tag);
+    void addFixedTextures();
+    int addTag(const char* tag);
+    int findTexture(const char* tag);
     int Count;
     char Tags[10][5];
     int Textures[10];
 };
 // A block of packets and vertex data (descriptive names); the four offsets become pointers.
 struct tUnknown1EBB68 {
-    void func_001EBB68(int base, float scale);
+    void relocateAndScale(int base, float scale);
     int Flags;
     int Unknown04;
     int Unknown08;
@@ -49,9 +49,9 @@ struct tUnknown1EBB68 {
 extern "C" {
 void* func_0023C088(void* file, const char* tag);
 int func_0025BF10(const char* a, const char* b, int length);
-char* func_001EB900(char* data, float scale);
-char* func_001EB5D8(char* data, float scale);
-char* func_001EB7C0(char* data, float scale);
+char* scalePositionPackets(char* data, float scale);
+char* scaleColourPackets(char* data, float scale);
+char* scaleStripPackets(char* data, float scale);
 }
 extern char D_002C5488[];
 extern char D_002C5490[];
@@ -66,7 +66,7 @@ struct tUnknown1EB2A0Name { // "plr": three bytes are copied
     char Text[3];
 };
 extern tUnknown1EB2A0Name D_002C54D0[];
-char* func_001EBA48(char* data, float scale);
+char* scaleVertexPackets(char* data, float scale);
 // The length of a packet, from a tag of a chain (descriptive names).
 static inline int tagQwords(unsigned long tag) { return static_cast<int>(tag) & 0xFFFF; }
 static inline int tagId(unsigned long tag) { return static_cast<int>(tag >> 28) & 7; }
@@ -110,9 +110,9 @@ struct tUnknown1EBC68Header {
     char Unknown30[0x10];
 };
 struct tUnknown1EBC68 {
-    void func_001EBC68(const tUnknown1EBC68Header* header, const void* data);
-    void func_001EBD88(int arg);
-    void func_001EBF28(const float* scale);
+    void initModel(const tUnknown1EBC68Header* header, const void* data);
+    void buildPackets(int arg);
+    void scaleModel(const float* scale);
     char Unknown00[0x14];
     char* Buffer;
     tUnknown1EBC68Header* Header;
@@ -129,17 +129,17 @@ extern "C" char D_00000000[]; // the two VU1 programs, by their addresses in mic
 extern "C" char D_00000580[];
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EB0E0", func_001EB0E0__14tUnknown1EB0E0);
+INCLUDE_ASM("_Unknown/tu_001EB0E0", addFixedTextures__14tUnknown1EB0E0);
 #ifdef SKIP_ASM
-void tUnknown1EB0E0::func_001EB0E0()
+void tUnknown1EB0E0::addFixedTextures()
 {
-    func_001EB468(D_002C5488);
-    func_001EB468(D_002C5490);
-    func_001EB468(D_002C5498);
-    func_001EB468(D_002C54A0);
-    func_001EB468(D_002C54A8);
-    func_001EB468(D_002C54B0);
-    func_001EB468(D_002C54B8);
+    addTag(D_002C5488);
+    addTag(D_002C5490);
+    addTag(D_002C5498);
+    addTag(D_002C54A0);
+    addTag(D_002C54A8);
+    addTag(D_002C54B0);
+    addTag(D_002C54B8);
     char* pixels = new (D_002C54C0, 0x10) char[0x4000];
     for (int i = 0; i < Count; i++) {
         Textures[i] = D_00295E90.func_001BE688(pixels, 0x80, 0x80, 3, 4, D_002C54C8, pixels, 1, 0);
@@ -150,20 +150,20 @@ void tUnknown1EB0E0::func_001EB0E0()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EB0E0", func_001EB258__14tUnknown1EB258PCc);
+INCLUDE_ASM("_Unknown/tu_001EB0E0", loadShapeFile__14tUnknown1EB258PCc);
 #ifdef SKIP_ASM
 // Loads a file and hands it to the reader above.
-void tUnknown1EB258::func_001EB258(const char* name)
+void tUnknown1EB258::loadShapeFile(const char* name)
 {
     void* data = FILE_loadpack(name, 0x10);
-    func_001EB2A0(data);
+    loadShapes(data);
     REAL__MEM_free(data);
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EB0E0", func_001EB2A0__14tUnknown1EB258Pv);
+INCLUDE_ASM("_Unknown/tu_001EB0E0", loadShapes__14tUnknown1EB258Pv);
 #ifdef SKIP_ASM
-void tUnknown1EB258::func_001EB2A0(void* data)
+void tUnknown1EB258::loadShapes(void* data)
 {
     tUnknown1EB0E0* self = reinterpret_cast<tUnknown1EB0E0*>(this);
     for (int i = 0; i < self->Count; i++) {
@@ -194,7 +194,7 @@ void tUnknown1EB258::func_001EB3B8(void* data)
     tUnknown1EB0E0* self = reinterpret_cast<tUnknown1EB0E0*>(this);
     int count = self->Count;
     for (int i = 0; i < count; i++) {
-        int texture = reinterpret_cast<tUnknown1EB530*>(this)->func_001EB530(i);
+        int texture = reinterpret_cast<tUnknown1EB530*>(this)->getTextureIndex(i);
         void* shape = func_0023C088(data, self->Tags[i]);
         if (shape && texture >= 0) {
             D_00295E90.func_001BE3C0(static_cast<SHAPE*>(shape), texture);
@@ -203,9 +203,9 @@ void tUnknown1EB258::func_001EB3B8(void* data)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EB0E0", func_001EB468__14tUnknown1EB0E0PCc);
+INCLUDE_ASM("_Unknown/tu_001EB0E0", addTag__14tUnknown1EB0E0PCc);
 #ifdef SKIP_ASM
-int tUnknown1EB0E0::func_001EB468(const char* tag)
+int tUnknown1EB0E0::addTag(const char* tag)
 {
     for (int i = 0; i < Count; i++) {
         if (func_0025BF10(Tags[i], tag, 4) == 0) {
@@ -219,18 +219,18 @@ int tUnknown1EB0E0::func_001EB468(const char* tag)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EB0E0", func_001EB530__14tUnknown1EB530i);
+INCLUDE_ASM("_Unknown/tu_001EB0E0", getTextureIndex__14tUnknown1EB530i);
 #ifdef SKIP_ASM
-int tUnknown1EB530::func_001EB530(int index)
+int tUnknown1EB530::getTextureIndex(int index)
 {
     ASSERT(index < Count);
     return Unknown38[index];
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EB0E0", func_001EB548__14tUnknown1EB0E0PCc);
+INCLUDE_ASM("_Unknown/tu_001EB0E0", findTexture__14tUnknown1EB0E0PCc);
 #ifdef SKIP_ASM
-int tUnknown1EB0E0::func_001EB548(const char* tag)
+int tUnknown1EB0E0::findTexture(const char* tag)
 {
     for (int i = 0; i < Count; i++) {
         if (func_0025BF10(Tags[i], tag, 4) == 0) {
@@ -241,12 +241,12 @@ int tUnknown1EB0E0::func_001EB548(const char* tag)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EB0E0", func_001EB5D8);
+INCLUDE_ASM("_Unknown/tu_001EB0E0", scaleColourPackets);
 #ifdef SKIP_ASM
 // Scales the positions of a chain of packets that carry colours and a second array before them, and relocates the
 // links; returns where the chain ends (descriptive reading).
 // 54.53%: registers, the packet-length arithmetic and the assertions operands
-char* func_001EB5D8(char* data, float scale)
+char* scaleColourPackets(char* data, float scale)
 {
     char* start = data;
     int done = 0;
@@ -284,12 +284,12 @@ char* func_001EB5D8(char* data, float scale)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EB0E0", func_001EB7C0);
+INCLUDE_ASM("_Unknown/tu_001EB0E0", scaleStripPackets);
 #ifdef SKIP_ASM
 // The same for a chain whose first packet lists strips: each entry gives how many positions to scale and how many
 // to pass over.
 // 52.14%: registers, the packet-length arithmetic and the assertions operands
-char* func_001EB7C0(char* data, float scale)
+char* scaleStripPackets(char* data, float scale)
 {
     char* start = data;
     int done = 0;
@@ -319,11 +319,11 @@ char* func_001EB7C0(char* data, float scale)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EB0E0", func_001EB900);
+INCLUDE_ASM("_Unknown/tu_001EB0E0", scalePositionPackets);
 #ifdef SKIP_ASM
 // The same for a chain whose second packet holds only positions.
 // 60.84%: registers, the packet-length arithmetic and the assertions operands
-char* func_001EB900(char* data, float scale)
+char* scalePositionPackets(char* data, float scale)
 {
     char* start = data;
     int done = 0;
@@ -357,12 +357,12 @@ char* func_001EB900(char* data, float scale)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EB0E0", func_001EBA48__FPcf);
+INCLUDE_ASM("_Unknown/tu_001EB0E0", scaleVertexPackets__FPcf);
 #ifdef SKIP_ASM
 // 58%: the same steps; retail keeps the tag in one register through the field extraction and counts the vertices down
 // Scales the vertices of a chain of packets and relocates the chain's links; returns where it ends
 // (descriptive reading).
-char* func_001EBA48(char* data, float scale)
+char* scaleVertexPackets(char* data, float scale)
 {
     char* start = data;
     int done = 0;
@@ -399,9 +399,9 @@ char* func_001EBA48(char* data, float scale)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EB0E0", func_001EBB68__14tUnknown1EBB68if);
+INCLUDE_ASM("_Unknown/tu_001EB0E0", relocateAndScale__14tUnknown1EBB68if);
 #ifdef SKIP_ASM
-void tUnknown1EBB68::func_001EBB68(int base, float scale)
+void tUnknown1EBB68::relocateAndScale(int base, float scale)
 {
     Unknown0C = base + Unknown0C;
     Unknown10 = base + Unknown10;
@@ -409,43 +409,43 @@ void tUnknown1EBB68::func_001EBB68(int base, float scale)
     Unknown18 = base + Unknown18;
     if (Flags & 0x10) {
         if (Flags & 1) {
-            char* end = func_001EB900(reinterpret_cast<char*>(Unknown0C), scale);
+            char* end = scalePositionPackets(reinterpret_cast<char*>(Unknown0C), scale);
             ASSERT(end == reinterpret_cast<char*>(Unknown10));
         }
         if (Flags & 2) {
-            char* end = func_001EBA48(reinterpret_cast<char*>(Unknown14), scale);
+            char* end = scaleVertexPackets(reinterpret_cast<char*>(Unknown14), scale);
             ASSERT(end == reinterpret_cast<char*>(Unknown18));
         }
     } else {
         if (Flags & 1) {
-            char* end = func_001EB5D8(reinterpret_cast<char*>(Unknown0C), scale);
+            char* end = scaleColourPackets(reinterpret_cast<char*>(Unknown0C), scale);
             ASSERT(end == reinterpret_cast<char*>(Unknown10));
         }
         if (Flags & 2) {
-            char* end = func_001EB7C0(reinterpret_cast<char*>(Unknown14), scale);
+            char* end = scaleStripPackets(reinterpret_cast<char*>(Unknown14), scale);
             ASSERT(end == reinterpret_cast<char*>(Unknown18));
         }
     }
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EB0E0", func_001EBC48__14tUnknown1EBC48i);
+INCLUDE_ASM("_Unknown/tu_001EB0E0", allocate__14tUnknown1EBC48i);
 #ifdef SKIP_ASM
-char* tUnknown1EBC48::func_001EBC48(int size)
+char* tUnknown1EBC48::allocate(int size)
 {
     return func_001EAFD8(Unknown00, size);
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EB0E0", func_001EBC68__14tUnknown1EBC68PC20tUnknown1EBC68HeaderPCv);
+INCLUDE_ASM("_Unknown/tu_001EB0E0", initModel__14tUnknown1EBC68PC20tUnknown1EBC68HeaderPCv);
 #ifdef SKIP_ASM
 // 98%: two of the pointers made from the base are added in the other order
-void tUnknown1EBC68::func_001EBC68(const tUnknown1EBC68Header* header, const void* data)
+void tUnknown1EBC68::initModel(const tUnknown1EBC68Header* header, const void* data)
 {
     ASSERT(!Buffer);
-    Header = reinterpret_cast<tUnknown1EBC68Header*>(reinterpret_cast<tUnknown1EBC48*>(this)->func_001EBC48(0x40));
+    Header = reinterpret_cast<tUnknown1EBC68Header*>(reinterpret_cast<tUnknown1EBC48*>(this)->allocate(0x40));
     *Header = *header;
-    char* buffer = reinterpret_cast<tUnknown1EBC48*>(this)->func_001EBC48(header->Size);
+    char* buffer = reinterpret_cast<tUnknown1EBC48*>(this)->allocate(header->Size);
     Buffer = buffer;
     Base = buffer;
     func_0025A55C(buffer, data, header->Size);
@@ -457,10 +457,10 @@ void tUnknown1EBC68::func_001EBC68(const tUnknown1EBC68Header* header, const voi
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EB0E0", func_001EBD88__14tUnknown1EBC68i);
+INCLUDE_ASM("_Unknown/tu_001EB0E0", buildPackets__14tUnknown1EBC68i);
 #ifdef SKIP_ASM
 // 57%: the same packets; retail holds the two packet words and the draw state's members in saved registers
-void tUnknown1EBC68::func_001EBD88(int arg)
+void tUnknown1EBC68::buildPackets(int arg)
 {
     unsigned long second = static_cast<unsigned long>((reinterpret_cast<unsigned int>(D_00000580) >> 3) | 0x14000000) << 32;
     unsigned long first = static_cast<unsigned long>((reinterpret_cast<unsigned int>(D_00000000) >> 3) | 0x14000000) << 32;
@@ -493,10 +493,10 @@ void tUnknown1EBC68::func_001EBD88(int arg)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EB0E0", func_001EBF28__14tUnknown1EBC68PCf);
+INCLUDE_ASM("_Unknown/tu_001EB0E0", scaleModel__14tUnknown1EBC68PCf);
 #ifdef SKIP_ASM
 // 92%: the same steps; retail keeps the vertex loops' pointer and count in other registers
-void tUnknown1EBC68::func_001EBF28(const float* pscale)
+void tUnknown1EBC68::scaleModel(const float* pscale)
 {
     float scale = *pscale;
     if (scale < 0.0f) {
@@ -508,7 +508,7 @@ void tUnknown1EBC68::func_001EBF28(const float* pscale)
     }
     tUnknown1EBB68* entries = Entries;
     for (int i = 0; i < Header->NumEntries; i++) {
-        entries[i].func_001EBB68(reinterpret_cast<int>(Base), scale);
+        entries[i].relocateAndScale(reinterpret_cast<int>(Base), scale);
     }
     for (int j = 0; j < Header->NumPositions; j++) {
         float* position = reinterpret_cast<float*>(Positions + j * 0x20 + 0x14);

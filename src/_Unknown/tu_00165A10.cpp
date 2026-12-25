@@ -68,8 +68,8 @@ extern "C" void loadCourse(cCourseData* table, int index);
 void listGroupsNear(cCourseData* table, const t4Vector* position, int count);
 class tUnknown1E8970 {
 public:
-    void func_001E94D0(); // the constructor
-    void func_001E8970(char* rider, int flag);
+    void init(); // the constructor
+    void initRiderTextures(char* rider, int flag);
 };
 void func_001E9510(tUnknown1E8970* loader, int flags);
 extern "C" {
@@ -103,7 +103,7 @@ struct tFE3DModelData { // descriptive name: what the loop over the level's mode
 };
 struct cModuleLoader { // the member at 0x40, a tUnknown1E8970 (descriptive name)
     char Unknown0[0x324];
-    cModuleLoader() { reinterpret_cast<tUnknown1E8970*>(this)->func_001E94D0(); }
+    cModuleLoader() { reinterpret_cast<tUnknown1E8970*>(this)->init(); }
     ~cModuleLoader() { func_001E9510(reinterpret_cast<tUnknown1E8970*>(this), 2); }
 };
 struct tFE3DRiderObject { // descriptive name: a rider, of which only the destructor is needed
@@ -835,7 +835,7 @@ extern "C" void loadFrontEnd(tFE3DModule* module)
         *reinterpret_cast<char**>(loader + 4) = D_002B0258;
         module->Unknown364[n] = reinterpret_cast<tFE3DRider*>(__8cBoarder(
             operator new(0x8590, "FeBdr", 0x10)));
-        reinterpret_cast<tUnknown1E8970*>(loader)->func_001E8970(reinterpret_cast<char*>(module->Unknown364[n]), 0);
+        reinterpret_cast<tUnknown1E8970*>(loader)->initRiderTextures(reinterpret_cast<char*>(module->Unknown364[n]), 0);
         func_001689B8(loader, 2);
     }
     reinterpret_cast<cFE3DList*>(bytes + 0x4C8)->remAll();
