@@ -69,7 +69,7 @@ class Check:
         self.objects = {used: read_elf(os.path.join(ROOT, used)) for used in self.used.values()}
         self.retail_sections = input_sections(os.path.join(ROOT, "out", "SLUS_200.95.map"))
         self.cpp_paths = {used for orig, used in self.used.items()
-                          if orig.startswith("obj/src/") and orig[8:-6] in self.chosen}
+                          if orig.startswith("obj/src/") and orig[8:].rsplit(".", 2)[0] in self.chosen}
         self.numbers = []
         for kind, a, end in read_pointers():
             if kind == "number":
