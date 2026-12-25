@@ -141,6 +141,19 @@ enum eMotionState {
     MS_WipeoutRecover = 6, // descriptive name, from cWipeOutRecoverMotion
 };
 
+// What the rider keeps at 0x170 (unnamed): the direction func_00127918 was given. An enum: retail moves the stores
+// past it.
+enum eRiderUnknown170 {
+    kRiderUnknown170_0 = 0,
+    kRiderUnknown170_1 = 1,
+    kRiderUnknown170_2 = 2,
+    kRiderUnknown170_3 = 3,
+    kRiderUnknown170_4 = 4,
+    kRiderUnknown170_5 = 5,
+    kRiderUnknown170_6 = 6,
+    kRiderUnknown170_7 = 7
+};
+
 // THIS GAME's layout: 0x390 bytes, at 0x10 of the rider (the rider's own members start at 0x3A0); 0x380 of them are
 // what the replay writes (cBoarderHandler's writeToReplayFrame). The comments give the offset IN THE RIDER, which is
 // what retail's code shows; the member names are SSX Tricky's (its offsets). "checked": a retail function of this game
@@ -192,8 +205,8 @@ public:
     /* 0x160 */ float SpinAngle; // unchecked. the spin's angle, in radians; descriptive name
     /* 0x164 */ float FlipAngle; // unchecked. the flip's; descriptive name
     /* 0x168 */ float LeanAngle; // checked. how far the rider leans, in radians; descriptive name
-    /* 0x16C */ int RailslideMode; // checked
-    /* 0x170 */ int Unknown1E0; // checked. the direction func_00127918 was given
+    /* 0x16C */ eRailslideMode RailslideMode; // checked
+    /* 0x170 */ eRiderUnknown170 Unknown1E0; // checked. the direction func_00127918 was given
     /* 0x174 */ int CurGrab; // checked; descriptive name
     /* 0x178 */ int TweakState; // checked; descriptive name
     /* 0x17C */ int GrabHoldTicks; // checked

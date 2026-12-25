@@ -136,7 +136,6 @@ void cRailSlideControl::gainFocus(int previous)
 
 INCLUDE_ASM("ai/control/railslidecontrol", gainFocus__17cRailSlideControli);
 #ifdef SKIP_ASM
-// 99.1%: one load (RailslideMode, before the first test) is scheduled two instructions earlier in retail
 void cRailSlideControl::gainFocus(int previous)
 {
     cRailSlideControlState::RailTurn = 0;
@@ -145,7 +144,7 @@ void cRailSlideControl::gainFocus(int previous)
     getScoring()->evSpin(0);
     IsJumpHeld = 0;
     Brake.clear();
-    if (RailslideMode == 3) {
+    if (RailslideMode == kRSM_FS) {
         rotateOrientation(Up, -1.5707964f);
         if (IsRidingFakie) {
             if (BoardKind == 2) {
@@ -155,13 +154,13 @@ void cRailSlideControl::gainFocus(int previous)
                 Unknown6CF4->setHeadingOffset(heading - 1.5707964f);
                 Unknown6CF4->IsFlipped = 0;
             }
-            RailslideMode = 4;
+            RailslideMode = kRSM_BS;
             Unknown6CF4->play(0x97, 0, 5);
         } else {
             Unknown6CF4->setHeadingOffset(heading - 1.5707964f);
             Unknown6CF4->play(0x96, 0, 5);
         }
-    } else if (RailslideMode == 4) {
+    } else if (RailslideMode == kRSM_BS) {
         rotateOrientation(Up, 1.5707964f);
         if (IsRidingFakie) {
             if (BoardKind == 2) {
@@ -171,7 +170,7 @@ void cRailSlideControl::gainFocus(int previous)
                 Unknown6CF4->setHeadingOffset(heading + 1.5707964f);
                 Unknown6CF4->IsFlipped = 0;
             }
-            RailslideMode = 3;
+            RailslideMode = kRSM_FS;
             Unknown6CF4->play(0x96, 0, 5);
         } else {
             Unknown6CF4->setHeadingOffset(heading + 1.5707964f);
@@ -249,7 +248,7 @@ void cRailSlideControl::updateTurn()
 {
     switch (cRailSlideControlState::RailTurn) {
     case 3:
-        RailslideMode = 1;
+        RailslideMode = kRSM_Riding;
         Unknown6CF4->play(0x94, 0, 5);
         break;
     case 4:
@@ -261,15 +260,15 @@ void cRailSlideControl::updateTurn()
             IsRidingFakie = 1;
             player->IsFlipped = 1;
         }
-        RailslideMode = 2;
+        RailslideMode = kRSM_Fakie;
         Unknown6CF4->play(0x95, 0, 5);
         break;
     case 2:
-        RailslideMode = 3;
+        RailslideMode = kRSM_FS;
         Unknown6CF4->play(0x96, 0, 5);
         break;
     case 1:
-        RailslideMode = 4;
+        RailslideMode = kRSM_BS;
         Unknown6CF4->play(0x97, 0, 5);
         break;
     case 0:

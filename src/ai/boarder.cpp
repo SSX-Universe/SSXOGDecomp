@@ -514,7 +514,7 @@ void cBoarder::initAlways()
     scoring->reset();
     reinterpret_cast<tRiderScoring*>(scoring)->Rider = this;
     RailslideMode = kRSM_None;
-    Unknown1E0 = 0;
+    Unknown1E0 = kRiderUnknown170_0;
 }
 #endif
 
@@ -2155,8 +2155,8 @@ void cBoarder::putAt(const t4Vector& position, const t4Vector& velocity, int fla
     AirCycle.clear();
     GateRock.clear();
     BoostPulse.clear();
-    RailslideMode = 0;
-    Unknown1E0 = 0;
+    RailslideMode = kRSM_None;
+    Unknown1E0 = kRiderUnknown170_0;
     BoostPulseHold.clear();
     LeanOffset.clear();
     AnimLean.clear();

@@ -2528,7 +2528,6 @@ void cPopAsyncLoadOverlay::renderFront()
 
 INCLUDE_ASM("ui/overlayman", addPopLines__17cPopFinishOverlayPC8tPopLinei);
 #ifdef SKIP_ASM
-// 91.3%: checked against the assembly; the line pointer's copy and the two index registers differ
 void cPopFinishOverlay::addPopLines(const tPopLine* line, int view)
 {
     ASSERT(line);
@@ -2568,7 +2567,7 @@ void cPopFinishOverlay::addPopLine(const tPopLine* line, int view)
     lines[count].Unknown08 = line->Unknown08 * Unknown24;
     lines[count].Unknown0C = line->Unknown0C * Unknown28;
     count++;
-    lines[count].Type = -1;
+    lines[count].Type = kPopLineEnd;
     count++;
     counts[view] = count;
 }
@@ -2595,7 +2594,7 @@ void cPopFinishOverlay::onShow(int arg)
 
 INCLUDE_ASM("ui/overlayman", updateOverlay__17cPopFinishOverlay);
 #ifdef SKIP_ASM
-// 89.1%: checked against the assembly; registers, and where the tables' addresses are made
+// 96.3%: the register of the rider's counts
 extern tPopLine D_002B63B8[]; // the medals' lines
 extern tPopLine D_002B63E8[];
 extern const tPopLine* kPlacePopLines[];
@@ -2609,21 +2608,22 @@ void cPopFinishOverlay::updateOverlay()
     for (int i = 0; i < 2; i++) {
         if (Unknown34[i] && --Unknown2C[i] == 0) {
             Unknown34[i] = 0;
-            Unknown3C[i] = 0;
+            Unknown3C[i] = kPopHidden;
             Unknown44[i] = 0;
             gViewPopText[i][0] = 0;
             switch (gGameData.Roster.Mode) {
             case 3:
             case 5: {
-                cBoarder* rider = D_002852F8.getGame()->Views[i].Boarder;
-                if (!(static_cast<float>(rider->FinishTime) <= 0.0f)) {
-                    int score = rider->RiderMetrix.UnknownD0;
+                cBoarder* rider = D_002852F8.getGame()->func_00181D40(i)->Boarder;
+                tAIUnknown5894& run = rider->getUnknown83D0();
+if (!(static_cast<float>(rider->FinishTime) <= 0.0f)) {
+                    int score = rider->getUnknown83D0().Unknown70;
                     USTR_asciisprintf(gViewPopText[i], "%d", score);
                     tRaceRoster* roster = gGameData.getRoster();
                     if (roster->NumPlayers < 2) {
                         int place = getShowoffMedal(score, roster->Track);
                         if (place != 3) {
-                            Unknown3C[i] = 1;
+                            Unknown3C[i] = kPopShown;
                             addPopLine(&D_002B63B8[place], i);
                             addPopLines(kPlacePopLines[place], i);
                             addPopLines(D_002B63E8, i);
@@ -2634,16 +2634,16 @@ void cPopFinishOverlay::updateOverlay()
             }
             case 2:
             case 8: {
-                cBoarder* rider = D_002852F8.getGame()->Views[i].Boarder;
-                Unknown3C[i] = 1;
+                cBoarder* rider = D_002852F8.getGame()->func_00181D40(i)->Boarder;
+                Unknown3C[i] = kPopShown;
                 addPopLines(kPlacePopLines[rider->RaceRanking], i);
                 addPopLines(D_002B63E8, i);
                 formatTime(rider->estimateFinishTime(), gViewPopText[i]);
                 break;
             }
             case 4: {
-                Unknown3C[i] = 1;
-                cBoarder* rider = D_002852F8.getGame()->Views[i].Boarder;
+                Unknown3C[i] = kPopShown;
+                cBoarder* rider = D_002852F8.getGame()->func_00181D40(i)->Boarder;
                 int place = rider->RaceRanking;
                 int event = func_00154078(&gGameData);
                 if (event == 3) {
@@ -2661,6 +2661,7 @@ void cPopFinishOverlay::updateOverlay()
         }
     }
 }
+
 #endif
 
 INCLUDE_ASM("ui/overlayman", renderBack__17cPopFinishOverlay);
@@ -5123,7 +5124,7 @@ extern "C" void overlaySetColourValues(float* colour, float a, float r, float g,
 // The unit's initialised data (retail's values; scripts/check_data.py compares them).
 unsigned short gViewPopText[2][16] = { 0 };
 
-tPopLine gPopLines[2][6] = { 0 };
+tPopLine gPopLines[2][6] = { { { kPopLine0 } } };
 
 const unsigned short* gPauseOptionTexts[4] = { 0 };
 
@@ -5177,17 +5178,17 @@ tOverlayPicture D_00290B10[42] = { 0 };
 
 tOverlayPicture D_00291050[18] = { 0 };
 
-const tPopLine D_002B6298[3] = { { 1, 0.0f, 1.0f, 1.0f }, { 16, 0.0f, 1.0f, 1.0f }, { -1, 0.0f, 1.0f, 1.0f } };
+const tPopLine D_002B6298[3] = { { kPopLine1, 0.0f, 1.0f, 1.0f }, { kPopLine16, 0.0f, 1.0f, 1.0f }, { kPopLineEnd, 0.0f, 1.0f, 1.0f } };
 
-const tPopLine D_002B62C8[3] = { { 2, 0.0f, 1.0f, 1.0f }, { 17, 0.0f, 1.0f, 1.0f }, { -1, 0.0f, 1.0f, 1.0f } };
+const tPopLine D_002B62C8[3] = { { kPopLine2, 0.0f, 1.0f, 1.0f }, { kPopLine17, 0.0f, 1.0f, 1.0f }, { kPopLineEnd, 0.0f, 1.0f, 1.0f } };
 
-const tPopLine D_002B62F8[3] = { { 3, 0.0f, 1.0f, 1.0f }, { 18, 0.0f, 1.0f, 1.0f }, { -1, 0.0f, 1.0f, 1.0f } };
+const tPopLine D_002B62F8[3] = { { kPopLine3, 0.0f, 1.0f, 1.0f }, { kPopLine18, 0.0f, 1.0f, 1.0f }, { kPopLineEnd, 0.0f, 1.0f, 1.0f } };
 
-const tPopLine D_002B6328[3] = { { 4, 0.0f, 1.0f, 1.0f }, { 19, 0.0f, 1.0f, 1.0f }, { -1, 0.0f, 1.0f, 1.0f } };
+const tPopLine D_002B6328[3] = { { kPopLine4, 0.0f, 1.0f, 1.0f }, { kPopLine19, 0.0f, 1.0f, 1.0f }, { kPopLineEnd, 0.0f, 1.0f, 1.0f } };
 
-const tPopLine D_002B6358[3] = { { 5, 0.0f, 1.0f, 1.0f }, { 19, 0.0f, 1.0f, 1.0f }, { -1, 0.0f, 1.0f, 1.0f } };
+const tPopLine D_002B6358[3] = { { kPopLine5, 0.0f, 1.0f, 1.0f }, { kPopLine19, 0.0f, 1.0f, 1.0f }, { kPopLineEnd, 0.0f, 1.0f, 1.0f } };
 
-const tPopLine D_002B6388[3] = { { 6, 0.0f, 1.0f, 1.0f }, { 19, 0.0f, 1.0f, 1.0f }, { -1, 0.0f, 1.0f, 1.0f } };
+const tPopLine D_002B6388[3] = { { kPopLine6, 0.0f, 1.0f, 1.0f }, { kPopLine19, 0.0f, 1.0f, 1.0f }, { kPopLineEnd, 0.0f, 1.0f, 1.0f } };
 
 const tPopLine* kPlacePopLines[6] = { D_002B6298, D_002B62C8, D_002B62F8, D_002B6328, D_002B6358, D_002B6388 };
 
