@@ -2719,25 +2719,20 @@ void cPopFinishOverlay::renderFront()
 
 INCLUDE_ASM("ui/overlayman", renderBack__17cBlackFadeOverlay);
 #ifdef SKIP_ASM
-// 88.6%: checked against the assembly; the 0.0f of the test is kept in a saved register for the rectangle
 void cBlackFadeOverlay::renderBack()
 {
     cGame* game = D_002852F8.getGame();
     cBoarder* rider = game->Views[game->CurrentView].Boarder;
-    float fade = rider->FadeAlpha;
-    if (fade > 0.0f) {
+    if (rider->FadeAlpha > 0.0f) {
         cReplay* replay = game->Replay;
-        if (replay) {
-            if (replay->isPlayback() && replay->isCameraTarget(rider)) {
-                D_00295E90.SetDrawLayer(9);
-                D_00295E90.BoarderRenderSetTexture(-1, 1);
-                D_00295E90.SetBlendMode(GM_BLEND_ALPHA);
-                gShapeRenderer.setColour(rider->FadeAlpha, 1.0f, 1.0f,
-                                     1.0f);
-                D_00295E90.SetDepthMask(0);
-                gShapeRenderer.drawRect(0.0f, 0.0f, 640.0f, 480.0f);
-                D_00295E90.SetDepthMask(1);
-            }
+        if (!replay || !replay->isPlayback() || replay->isCameraTarget(rider)) {
+            D_00295E90.SetDrawLayer(9);
+            D_00295E90.BoarderRenderSetTexture(-1, 1);
+            D_00295E90.SetBlendMode(GM_BLEND_ALPHA);
+            gShapeRenderer.setColour(rider->FadeAlpha, 1.0f, 1.0f, 1.0f);
+            D_00295E90.SetDepthMask(0);
+            gShapeRenderer.drawRect(0.0f, 0.0f, 640.0f, 480.0f);
+            D_00295E90.SetDepthMask(1);
         }
     }
 }
