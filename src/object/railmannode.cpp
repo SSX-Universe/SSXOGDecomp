@@ -1406,7 +1406,7 @@ void cTexFlip::init(tInstanceRecord* inst, int texIndex)
 
 INCLUDE_ASM("object/railmannode", findFlipMeshes__8cTexFlipPiT1);
 #ifdef SKIP_ASM
-// 90.79%: differing rows checked against the assembly; the behaviour is the same; the registers of the loop counter and the count
+// 92.9%: differing rows checked against the assembly; the behaviour is the same; the registers of the loop counter and the count
 // found are swapped
 // Lists the meshes of the instance's model whose material flips, nine at most.
 void cTexFlip::findFlipMeshes(int* meshes, int* count)
@@ -1417,8 +1417,9 @@ void cTexFlip::findFlipMeshes(int* meshes, int* count)
     }
     tUVScrollModel* model = getWorldModel(Instance);
     int found = 0;
+    __typeof__(model->Meshes)& list = model->Meshes;
     for (i = 0; i < model->NumMeshes && found < 9; i++) {
-        if (getWorldMaterials()[model->Meshes[i]->Material].TexFlip != -1) {
+        if (getWorldMaterials()[list[i]->Material].TexFlip != -1) {
             *meshes++ = i;
             found++;
         }
@@ -1473,11 +1474,10 @@ void cTexFlip::restoreTextures(int* saved)
 
 INCLUDE_ASM("object/railmannode", render__8cTexFlip);
 #ifdef SKIP_ASM
-// 64.55%: differing rows checked against the assembly; the behaviour is the same; the manager's address and the box's second corner
-// are set up in another order
 // Draws the instance with the flip's texture, if it is in view.
 void cTexFlip::render()
 {
+    ASSERT(Instance);
     {
         t4Vector min(Instance->m_fvMin, 1.0f);
         t4Vector max(Instance->m_fvMax, 1.0f);

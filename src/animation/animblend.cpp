@@ -409,7 +409,7 @@ void tUnknown1EAC20::clearBlend()
 
 INCLUDE_ASM("animation/animblend", applyBlend__14tUnknown1EA768);
 #ifdef SKIP_ASM
-// 67.67%: checked against the assembly; the behaviour is the same; retail saves registers with sq/lq (this compiler
+// 68.2%: checked against the assembly; the behaviour is the same; retail saves registers with sq/lq (this compiler
 // uses sd) and orders the loop's steps otherwise.
 void tUnknown1EA768::applyBlend()
 {
@@ -418,7 +418,7 @@ void tUnknown1EA768::applyBlend()
     unsigned short volume = level;
     if (Active) {
         unsigned int mask = Mask;
-        for (int i = 0; i < Count; i++, mask >>= 1) {
+        for (int i = 0; i != Count; i++, mask >>= 1) {
             if (mask & 1) {
                 blendAngles(Items[i], Targets[i], volume);
             }

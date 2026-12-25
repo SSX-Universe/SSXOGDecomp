@@ -2044,7 +2044,7 @@ void cBxReplayFrame::readSkip(int size)
 
 INCLUDE_ASM("replay/replay", peekObjNodeType__14cBxReplayFrame);
 #ifdef SKIP_ASM
-// 89.6%: checked against the assembly; the cursor is addressed from another base register
+// 90.0%: checked against the assembly; the cursor is addressed from another base register
 // The third word of the 12-byte record at the read cursor (a node's type), without moving the cursor.
 int cBxReplayFrame::peekObjNodeType()
 {
@@ -2054,8 +2054,8 @@ int cBxReplayFrame::peekObjNodeType()
     Cursor18.Block = ReadBlock;
     read(reinterpret_cast<char*>(record), 0xC);
     ASSERT(Cursor18.Block != 0 && Cursor18.Data != 0);
-    ReadData = Cursor18.Data;
     ReadBlock = Cursor18.Block;
+    ReadData = Cursor18.Data;
     return record[2];
 }
 #endif
@@ -2103,13 +2103,12 @@ bool cBxReplayFrame::loadBlock(char** data, const char* header)
 
 INCLUDE_ASM("replay/replay", readReplayInstance__FP14cBxReplayFrameT0);
 #ifdef SKIP_ASM
-// 84.9%: checked against the assembly; how the instance id is copied to the call
 // Reads the id of a world instance and gives the instance, or 0 for none.
 cAIUnknownRefItem* readReplayInstance(cBxReplayFrame* unused, cBxReplayFrame* data)
 {
     tInstanceId id;
-    data->read(reinterpret_cast<char*>(&id), 4);
     tInstanceRecord* instance = 0;
+    data->read(reinterpret_cast<char*>(&id), 4);
     if (id.Index != 0xFFFF) {
         instance = findCourseInstance(&gCourseData, id);
     }
@@ -2119,13 +2118,12 @@ cAIUnknownRefItem* readReplayInstance(cBxReplayFrame* unused, cBxReplayFrame* da
 
 INCLUDE_ASM("replay/replay", readReplayInstance__FP14cBxReplayFrameP10cBxObjNodeT0);
 #ifdef SKIP_ASM
-// 86.7%: checked against the assembly; how the instance id is copied to the call
 // The same for an instance saved with its node: the node drives the instance again if it did when saved.
 cAIUnknownRefItem* readReplayInstance(cBxReplayFrame* unused, cBxObjNode* node, cBxReplayFrame* data)
 {
     tReplayRefRecord record;
-    data->read(reinterpret_cast<char*>(&record), 0xC);
     tInstanceRecord* instance = 0;
+    data->read(reinterpret_cast<char*>(&record), 0xC);
     if (record.Id.Index != 0xFFFF) {
         instance = findCourseInstance(&gCourseData, record.Id);
         ASSERT(instance->m_pActiveNode == 0);

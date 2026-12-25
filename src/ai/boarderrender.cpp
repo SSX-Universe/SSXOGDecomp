@@ -1473,12 +1473,13 @@ void cBoardTrailRing::reset()
 
 INCLUDE_ASM("ai/boarderrender", getLight__15cBoardTrailRingP15cBoarderHandlerRC8t4Vector);
 #ifdef SKIP_ASM
-// 83.9%: checked against the assembly; the behaviour is the same; retail steps a pointer to 0x40C (the lights'
+// 97.1%: checked against the assembly; the behaviour is the same; retail steps a pointer to 0x40C (the lights'
 // colours, with the directions 0x34 above), ours one to the directions.
 // How much light the rider gets from a direction: the ambient colour, and each light that shines from that side.
 float cBoardTrailRing::getLight(cBoarderHandler* handler, const t4Vector& direction)
 {
-    float total = handler->Ambient.Values[1] + handler->Ambient.Values[2] + handler->Ambient.Values[3];
+    __typeof__(handler->Ambient.Values)& ambient = handler->Ambient.Values;
+    float total = ambient[1] + ambient[2] + ambient[3];
     for (int i = 0; i < 3; i++) {
         float facing = direction * reinterpret_cast<const t4Vector&>(handler->LightDirections[i]); // the light's direction
         if (facing > 0.0f) {

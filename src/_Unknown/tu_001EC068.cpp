@@ -355,12 +355,11 @@ extern "C" void poseChildBones(tUnknown1EF6C0* item, int parent, const tDrawMatr
 
 INCLUDE_ASM("_Unknown/tu_001EC068", getNormal__14tUnknown1EC448iPC8t4Matrix);
 #ifdef SKIP_ASM
-// 72.0%: checked against the assembly; registers
+// 77.4%: checked against the assembly; registers
 t4Vector tUnknown1EC448::getNormal(int index, const t4Matrix* matrices)
 {
     ASSERT(index < Header->NumNormals);
-    const tUnknown1EC448Normal* normal = &Normals[index];
-    return matrices[normal->Bone] * t4Vector(normal->x, normal->y, normal->z, 1.0f);
+    return matrices[Normals[index].Bone] * t4Vector(Normals[index].x, Normals[index].y, Normals[index].z, 1.0f);
 }
 #endif
 
@@ -604,7 +603,7 @@ void tUnknown1EF560Owner::setMatrixBuffers(char* data)
 
 INCLUDE_ASM("_Unknown/tu_001EC068", createItems__19tUnknown1EF560Owneri);
 #ifdef SKIP_ASM
-// 83.9%: checked against the assembly; the virtual call's operands are made in another order
+// 91.0%: checked against the assembly; the virtual call's operands are made in another order
 // Makes count items in the pool.
 void tUnknown1EF560Owner::createItems(int count)
 {
@@ -614,6 +613,7 @@ void tUnknown1EF560Owner::createItems(int count)
         static_cast<unsigned int>(count * sizeof(tUnknown1EF6C0) * 8) >> 3));
     for (int i = 0; i < count; i++) {
         new (&Items[i]) tUnknown1EF6C0(0);
+        ASSERT(this);
         Items[i].setPool(Unknown00);
     }
     Count = count;

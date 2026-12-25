@@ -391,7 +391,6 @@ void wrapAngle(float* angle)
 
 INCLUDE_ASM("fe/fe3dmodule", wrapEulerAngles__FPf);
 #ifdef SKIP_ASM
-// 93.9%: checked against the assembly; the order of the loads and stores in the second arm
 // The same rotation with its second angle brought within a quarter turn.
 t3Vector wrapEulerAngles(float* angles)
 {
@@ -402,8 +401,8 @@ t3Vector wrapEulerAngles(float* angles)
         angles[0] += 3.1415927f;
         angles[2] += 3.1415927f;
     } else if (y < -1.5707964f) {
-        angles[1] = -y - 3.1415927f;
         angles[0] += 3.1415927f;
+        angles[1] = -y - 3.1415927f;
         angles[2] += 3.1415927f;
     }
     wrapAngle(&angles[0]);

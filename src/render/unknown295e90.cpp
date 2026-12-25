@@ -197,7 +197,7 @@ int cUnknown295E90::AddTexture(SHAPE* shape, const char* name, int type)
 
 INCLUDE_ASM("render/unknown295e90", AddTexture__14cUnknown295E90P5SHAPET1PCci);
 #ifdef SKIP_ASM
-// 51.18%: checked against the assembly; the behaviour is the same; retail sets both flags with branches; every form
+// 69.1%: checked against the assembly; the behaviour is the same; retail sets both flags with branches; every form
 // tried compiles to movn/sltiu.
 int cUnknown295E90::AddTexture(SHAPE* shape, SHAPE* clut, const char* name, int type)
 {
@@ -213,6 +213,7 @@ int cUnknown295E90::AddTexture(SHAPE* shape, SHAPE* clut, const char* name, int 
         one = 1;
         break;
     }
+    ASSERT(this);
     return AddTexture(reinterpret_cast<char*>(shape + 1), shape->width, shape->height, shape->mipmaps, bits, name, const_cast<SHAPE*>(clut + 1),
                          one, type);
 }

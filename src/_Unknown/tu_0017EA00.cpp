@@ -312,10 +312,11 @@ void cFE3DCharFlipbookScreen::greyUntriedTricks()
 
 INCLUDE_ASM("_Unknown/tu_0017EA00", updateTrickMarks__23cFE3DCharFlipbookScreen);
 #ifdef SKIP_ASM
-// 60.2%: checked against the assembly; the same steps; register use in the loop differs
+// 60.3%: checked against the assembly; the same steps; register use in the loop differs
 void cFE3DCharFlipbookScreen::updateTrickMarks()
 {
     for (int i = 0; i < 10; i++) {
+        ASSERT(UnknownC80);
         int trick = UnknownBAC + i;
         if (UnknownC80->UnknownC[trick >= 31] & (1 << (trick >= 31 ? trick - 30 : trick))) {
             showObject(D_00284DF0[i]);

@@ -1753,14 +1753,12 @@ void tUnknownView::ReplaySetViewportPerspective(float x, float y, float z)
 
 INCLUDE_ASM("ui/replayoverlay", ReplaySetViewportWindow__12tUnknownViewffff);
 #ifdef SKIP_ASM
-// 45.5%: checked against the assembly; retail writes each member through a separate copy of the view's address
 void tUnknownView::ReplaySetViewportWindow(float x, float y, float w, float h)
 {
-    cUnknown295E90::tView& view = Views[View];
-    view.X = x;
-    view.Y = y;
-    view.W = w;
-    view.H = h;
+    Views[View].X = x;
+    Views[View].Y = y;
+    Views[View].W = w;
+    Views[View].H = h;
     D_002913B0.SetViewportWindow(x, y, w, h);
 }
 #endif

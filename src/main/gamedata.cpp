@@ -1209,8 +1209,6 @@ void cGameData::getStats(int player, tAIUnknownStat* stat)
 
 INCLUDE_ASM("main/gamedata", getStatsWithBoard__9cGameDataiiP14tAIUnknownStat);
 #ifdef SKIP_ASM
-// 82.13%: checked against the assembly; the behaviour is the same; registers and the order of the two multiplies of
-// the course index
 void cGameData::getStatsWithBoard(int player, int course, tAIUnknownStat* stat)
 {
     int index = findSlot(player);
@@ -1218,7 +1216,8 @@ void cGameData::getStatsWithBoard(int player, int course, tAIUnknownStat* stat)
     ASSERT(record != 0);
     int board = Slots[index].Career->SpecialBoard;
     tBoardDef* def = board != 8 ? &kBoardDefs[board] : 0;
-    fillStats(&Slots[index], def, &gBoardInfo[record->Rider].Courses[course], stat);
+    __typeof__(&gBoardInfo[record->Rider].Courses[course]) courseInfo = &gBoardInfo[record->Rider].Courses[course];
+    fillStats(&Slots[index], def, courseInfo, stat);
 }
 #endif
 

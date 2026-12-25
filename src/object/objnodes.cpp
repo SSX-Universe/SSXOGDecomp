@@ -263,19 +263,20 @@ void renderGame(cGame* game)
 
 INCLUDE_ASM("object/objnodes", render__15cTerrainObjNode);
 #ifdef SKIP_ASM
-// 68.02%: checked against the assembly; the behaviour is the same; retail forms the address of D_002852F8 once as a
+// 78.2%: checked against the assembly; the behaviour is the same; retail forms the address of D_002852F8 once as a
 // base, computes the view position between the game test and its branch, and branches on the 0x298 test the other
 // way. Retail tests the game OR the course settings (game non-null skips the second test), as written here.
 // Updates the course data for the current view.
 void cTerrainObjNode::render()
 {
+    __typeof__(D_002852F8.getGame()->CourseConf) conf = D_002852F8.getGame()->CourseConf;
     const t4Vector* position = &D_002852F8.getGame()->Views[D_002852F8.getGame()->CurrentView].View.Position;
     float range = 30000.0f;
-    if (D_002852F8.getGame() || D_002852F8.getGame()->CourseConf) {
+    if (D_002852F8.getGame() || conf) {
         if (D_002852F8.getGame()->NumViews < 2) {
-            range = D_002852F8.getGame()->CourseConf->FarClip;
+            range = conf->FarClip;
         } else {
-            range = D_002852F8.getGame()->CourseConf->SplitFarClip;
+            range = conf->SplitFarClip;
         }
     }
     listGroupsNear(&gCourseData, position, 4);

@@ -1166,7 +1166,7 @@ void cAnimPlayer::updateAnimation(float delta)
 
 INCLUDE_ASM("ai/boarderanim", expireAnimation__11cAnimPlayer);
 #ifdef SKIP_ASM
-// 84.3%: checked against the assembly; the behaviour is the same; the constant 0x1A6 is hoisted out of the loop,
+// 96.8%: checked against the assembly; the behaviour is the same; the constant 0x1A6 is hoisted out of the loop,
 // which retail does not do.
 void cAnimPlayer::expireAnimation()
 {
@@ -1184,11 +1184,7 @@ void cAnimPlayer::expireAnimation()
             cBoarderSequence* state = found[i];
             if (state->HasExpireRule) {
                 cSequenceExpire* handler = state->Expire;
-                if (handler) {
-                    CurrentAnimID = handler->expire(state, &List, CurrentAnimID);
-                } else {
-                    CurrentAnimID = 0x1A6;
-                }
+                CurrentAnimID = handler ? handler->expire(state, &List, CurrentAnimID) : 0x1A6;
             } else {
                 List.ring()->removeNode(state->ring());
             }

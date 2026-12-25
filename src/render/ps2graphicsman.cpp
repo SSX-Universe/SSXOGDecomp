@@ -313,7 +313,7 @@ void cPS2GraphicsMan::Purge()
 
 INCLUDE_ASM("render/ps2graphicsman", GetBufferBlocks__Fiiii);
 #ifdef SKIP_ASM
-// 65.00%: checked against the assembly; the behaviour is the same; the switch table and the z-format tests are laid
+// 75.2%: checked against the assembly; the behaviour is the same; the switch table and the z-format tests are laid
 // out differently.
 // The number of 2 Kbyte pages a frame and its z buffer take, in 32-byte units (descriptive account).
 int GetBufferBlocks(int width, int height, int frameFormat, int zFormat)
@@ -336,10 +336,12 @@ int GetBufferBlocks(int width, int height, int frameFormat, int zFormat)
     }
     int depth = 0;
     if (zFormat >= 0x30) {
-        if (zFormat < 0x32) {
+        if (zFormat >= 0x32) {
+            if (zFormat == 0x32 || zFormat == 0x3A) {
+                depth = columns * ((height + 0x3F) >> 6);
+            }
+        } else {
             depth = columns * ((height + 0x1F) >> 5);
-        } else if (zFormat == 0x32 || zFormat == 0x3A) {
-            depth = columns * ((height + 0x3F) >> 6);
         }
     }
     return (frame * 2 + depth) << 5;

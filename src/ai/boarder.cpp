@@ -1615,7 +1615,7 @@ void cBoarder::func_0011AFA8()
 
 INCLUDE_ASM("ai/boarder", putAtGate__8cBoarderi);
 #ifdef SKIP_ASM
-// 78.9%: checked against the assembly; the behaviour is the same; the rounding of the 1.0f (an inline floor?) and
+// 83.6%: checked against the assembly; the behaviour is the same; the rounding of the 1.0f (an inline floor?) and
 // its branch are laid out differently; retail's last call passes only the player.
 void cBoarder::putAtGate(int flag)
 {
@@ -1623,10 +1623,10 @@ void cBoarder::putAtGate(int flag)
         cRiderAnim* player = Unknown6CF4;
         float time = 1.0f;
         float whole = EA::Math::floatToInt(time);
+        IsRidingFakie = 1;
         if (time < whole) {
             whole -= time;
         }
-        IsRidingFakie = 1;
         player->IsFlipped = 1;
         player->HeadingOffset = 3.1415927f - whole * 6.2831855f;
     }
@@ -2374,7 +2374,7 @@ void cBoarder::setModelMatrixData(char* name)
 
 INCLUDE_ASM("ai/boarder", updateGridCell__8cBoarder);
 #ifdef SKIP_ASM
-// 81.4%: differing rows checked against the assembly; the same work with the loads of the position and the course's
+// 93.9%: differing rows checked against the assembly; the same work with the loads of the position and the course's
 // header in another order.
 void cBoarder::updateGridCell()
 {
@@ -2384,6 +2384,7 @@ void cBoarder::updateGridCell()
     tBoarderCourseHeader* header = data->Header;
     int column = EA::Math::floatToInt((x - header->Unknown0C + header->Unknown24) / header->Unknown24) - 1;
     int row = EA::Math::floatToInt((y - header->Unknown10 + header->Unknown24) / header->Unknown24) - 1;
+    ASSERT(this);
     int cell = row * header->Unknown28 + column;
     ASSERT(cell >= 0 && cell < data->Unknown0AE4);
     GridCell = cell;

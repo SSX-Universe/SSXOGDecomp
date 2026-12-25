@@ -630,7 +630,7 @@ void cBxCamera::blendTimed(const char* from, const char* to, float start, float 
 
 INCLUDE_ASM("camera/bxcamera", startPath__9cBxCameraPCcfi);
 #ifdef SKIP_ASM
-// 77.93%: checked against the assembly; the behaviour is the same; retail saves one register more; the order of the
+// 85.3%: checked against the assembly; the behaviour is the same; retail saves one register more; the order of the
 // copies differs.
 // Follows the camera path of the name.
 void cBxCamera::startPath(const char* name, float value, int arg)
@@ -639,8 +639,8 @@ void cBxCamera::startPath(const char* name, float value, int arg)
     CamPath path(name, &gpTrackCameraFile, &gpCommonCameraFile);
     Path = path;
     Path.start(Targets);
-    Path.EaseMode = arg;
     Path.Speed = value;
+    Path.EaseMode = arg;
 }
 #endif
 

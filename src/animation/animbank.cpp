@@ -759,18 +759,18 @@ extern "C" void freeClipTree(cUnknownClip* self)
 
 INCLUDE_ASM("animation/animbank", setStateClip);
 #ifdef SKIP_ASM
-// 79.13%: differing rows checked against the assembly; the behaviour is the same; register allocation and one saved register more in
+// 86.8%: differing rows checked against the assembly; the behaviour is the same; register allocation and one saved register more in
 // retail
 extern "C" void setStateClip(cBoarderSequence* state, int layer, int clip)
 {
     unsigned short* code = &kPlayerClipCodes[clip][state->getBoarder()->BoardKind];
     if (*code != state->Unknown230[layer]) {
         state->Unknown230[layer] = *code;
+        ASSERT(state);
         if (state->Anims[layer] != 0) {
             freeClipTree(state->Anims[layer]);
         }
-        state->Anims[layer] =
-            gAnimBankMan.createClipNode(*code & 0x3F, *code >> 6);
+        state->Anims[layer] = gAnimBankMan.createClipNode(*code & 0x3F, *code >> 6);
         if (layer == 0) {
             state->HoldFrame = state->Anims[0]->Unknown08->Count;
         }
@@ -797,7 +797,7 @@ void cBoarderSequence::fadeOut(int frames)
 
 INCLUDE_ASM("animation/animbank", fadeInClipState);
 #ifdef SKIP_ASM
-// 86.67%: differing rows checked against the assembly; the behaviour is the same; the clip count goes through another conversion and
+// 87.1%: differing rows checked against the assembly; the behaviour is the same; the clip count goes through another conversion and
 // the float registers differ
 extern "C" void fadeInClipState(cBoarderSequence* state, int frames)
 {
@@ -808,6 +808,7 @@ extern "C" void fadeInClipState(cBoarderSequence* state, int frames)
                 int left = EA::Math::floatToInt(
                     static_cast<float>(static_cast<int>(state->Anims[i]->Unknown08->Count) - 1)
                     - state->Frames[i]);
+                ASSERT(state);
                 frames = frames < left ? frames : left;
             }
         }
@@ -819,7 +820,7 @@ extern "C" void fadeInClipState(cBoarderSequence* state, int frames)
 
 INCLUDE_ASM("animation/animbank", getClipStateFramesLeft);
 #ifdef SKIP_ASM
-// 61.41%: differing rows checked against the assembly; the behaviour is the same; retail works the frames left out twice and keeps
+// 63.4%: differing rows checked against the assembly; the behaviour is the same; retail works the frames left out twice and keeps
 // the loop in other registers
 extern "C" int getClipStateFramesLeft(cBoarderSequence* state)
 {
@@ -834,6 +835,7 @@ extern "C" int getClipStateFramesLeft(cBoarderSequence* state)
         left = left < static_cast<int>(clip->Count) - frame ? left : static_cast<int>(clip->Count) - frame;
         if (clip->Unknown10[0] == 0) {
             if (clip->Unknown10[2] == 0) {
+                ASSERT(clip);
                 return 3;
             }
         }
