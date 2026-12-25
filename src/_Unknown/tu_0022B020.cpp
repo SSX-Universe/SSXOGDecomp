@@ -498,16 +498,17 @@ extern "C" void SNDI_mutexalloc(void)
 
 INCLUDE_ASM("_Unknown/tu_0022B020", SNDI_mutexlock);
 #ifdef SKIP_ASM
-// 83.3%: checked against the assembly; the same logic. Registers, instruction order or layout differ
+
 extern "C" void SNDI_mutexlock(void)
 {
     int thread = func_002644D0();
-
-    if (platstate()->mutexowner != thread) {
-        WaitSema(platstate()->mutex);
-        platstate()->mutexowner = thread;
+    __typeof__(platstate()) tmp = platstate();
+    if (tmp->mutexowner != thread) {
+        WaitSema(tmp->mutex);
+        tmp->mutexowner = thread;
     }
-    platstate()->mutexcount++;
+    tmp->mutexcount++;
+
 }
 #endif
 

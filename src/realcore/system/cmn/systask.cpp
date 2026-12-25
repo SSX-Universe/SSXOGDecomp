@@ -49,6 +49,8 @@ extern "C" void SYNCTASK_add(int (*func)(void), int interval, int delay)
     int i;
     // A nested call skips one free slot per level, so it doesn't take the slot the outer call is filling.
     // The count goes up and down again in a local: only this gives retail's code.
+    // A nested call skips one free slot per level, so it doesn't take the slot the outer call is filling.
+    // The count goes up and down again in a local: only this gives retail's code.
     int depth = reentry;
     skip = depth;
     for (i = 0; i < 16; i++) {
