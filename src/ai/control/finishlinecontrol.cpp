@@ -386,3 +386,13 @@ void cResetWaitControl::readFromReplayFrame(cBxReplayFrame* frame)
 #endif
 
 INCLUDE_ASM("ai/control/finishlinecontrol", _GLOBAL_$I$isFinishWaitOver__18cFinishLineControl);
+
+#ifdef SKIP_ASM
+// The unit's initialised data (retail's values; scripts/check_data.py compares them).
+int D_00279548[20] = {
+    237, 239, 241, 243, 245, 247, 249, 251, 253, 255, 257, 259, 261, 263, 265, 267, 269, 271, 273, 275,
+};
+
+// A bit for each of D_00279548's lines that a rider has.
+int D_00279598[8] = { 0xF7FBF, 0xF7FEB, 0xF7FBB, 0xFFFFF, 0xFFFFF, 0xF7FEF, 0xFFFFF, 0xF7FEB };
+#endif

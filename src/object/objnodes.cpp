@@ -750,3 +750,8 @@ void func_001C0B68(float* colour, float r, float g, float b)
 }
 #endif
 
+#ifdef SKIP_ASM
+// The unit's initialised data (retail's values; scripts/check_data.py compares them).
+// The buckets to draw.
+int D_00296270[13] = { 0, 1, 2, 3, 5, 7, 8, 4, 9, 10, 11, 6, 12 };
+#endif

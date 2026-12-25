@@ -1472,3 +1472,14 @@ void func_00159200(void* block)
     }
 }
 #endif
+
+#ifdef SKIP_ASM
+// The unit's initialised data (retail's values; scripts/check_data.py compares them).
+tUnknownAverage D_0027E808[4] = {
+    { 2, { 3, 5, 16 } }, { 2, { 0, 11, 16 } }, { 2, { 4, 8, 16 } }, { 3, { 6, 12, 15 } },
+};
+
+tUnknownNamed* D_0027E848[8] = { 0 };
+
+tUnknownNamed* D_0027E868[8] = { 0 };
+#endif

@@ -401,3 +401,10 @@ float cPS2Device::getPressure(int button)
     return Pressures[button] / 255.0f;
 }
 #endif
+
+#ifdef SKIP_ASM
+// The unit's initialised data (retail's values; scripts/check_data.py compares them).
+int D_002852B8[16] = {
+    0x1000, 0x4000, 0x2000, 0x8000, 0x80, 0x10, 0x20, 0x800, 0x100, 4, 8, 0x40, 1, 2, 0x200, 0x400,
+};
+#endif

@@ -2190,3 +2190,113 @@ void cGameData::func_001571E8()
 INCLUDE_ASM("main/gamedata", _GLOBAL_$D$gGameData);
 
 INCLUDE_ASM("main/gamedata", _GLOBAL_$I$gGameData);
+
+#ifdef SKIP_ASM
+// A course, as gVenueRecords lists them (descriptive names).
+struct tVenueRecord {
+    /* 0x00 */ int Id;
+    /* 0x04 */ const char* Name;
+    /* 0x08 */ const char* ShortName;
+    /* 0x0C */ int TimeLimit; // in hundredths
+    /* 0x10 */ const char* ModelName;
+    /* 0x14 */ const char* FileName;
+};
+// The unit's initialised data (retail's values; scripts/check_data.py compares them).
+tTip D_0027BFE8[70] = { 0 };
+
+tNewRecord D_0027C330[5] = { 0 };
+
+// The riders.
+tRiderDef D_0027C380[24] = {
+    { 0, reinterpret_cast<int>("Hiro"), 676354096, 1075325464, 707278868, 405815323, { 0x5A, 0x63, 0x40, 0x3C }, 0, { -93, 80, 0 }, 0x3F4CCCCD, 0, 2, 0, 0, 0, 5 },
+    { 1, reinterpret_cast<int>("Kaori"), 341717016, 1210851358, 543049768, 607268910, { 0x49, 0x4C, 0x3F, 0x63 }, 0, { -106, 60, 0 }, 0x3F333333, 0, 1, 11, 1, 1, 2 },
+    { 2, reinterpret_cast<int>("Jurgen"), 793782292, 1075189038, 607135772, 425680409, { 0x48, 0x52, 0x63, 0x32 }, 0, { -61, 95, 0 }, 0x3F800000, 0, 0, 22, 2, 2, 8 },
+    { 3, reinterpret_cast<int>("Mac"), 542652444, 674176032, 441998896, 792209449, { 0x44, 0x46, 0x55, 0x63 }, 0, { -91, 65, 0 }, 0x3F570A3D, 0, 1, 33, 3, 3, 7 },
+    { 4, reinterpret_cast<int>("Moby"), 608722732, 1025254442, 441462806, 424952348, { 0x41, 0x4E, 0x4A, 0x5D }, 0, { -84, 75, 0 }, 0x3F5EB852, 1, 0, 44, 4, 4, 1 },
+    { 5, reinterpret_cast<int>("Zoe"), 473712672, 1378101288, 608059940, 676476972, { 0x54, 0x54, 0x4E, 0x50 }, 0, { -88, 65, 0 }, 0x3F59999A, 0, 0, 55, 5, 5, 4 },
+    { 6, reinterpret_cast<int>("JP"), 339228452, 1479021596, 641224754, 742936618, { 0x4D, 0x48, 0x4B, 0x5E }, 0, { -79, 85, 0 }, 0x3F666666, 1, 1, 66, 6, 6, 3 },
+    { 7, reinterpret_cast<int>("Elise"), 741359656, 806890524, 674775084, 457201700, { 0x63, 0x5B, 0x40, 0x4B }, 0, { -76, 70, 0 }, 0x3F70A3D7, 1, 0, 77, 7, 7, 6 },
+    { 8, reinterpret_cast<int>("Luther"), 505287700, 169743380, 673057310, 503974430, { 0x41, 0x41, 0x41, 0x41 }, 0, { -96, 50, 0 }, 0x3F400000, 1, 0, 96, 1, 7, 0 },
+    { 9, reinterpret_cast<int>("Anton"), 336862750, 505290270, 503979550, 504634890, { 0x41, 0x3C, 0x41, 0x41 }, 0, { -106, 55, 0 }, 0x3F4CCCCD, 0, 0, 97, 7, 7, 0 },
+    { 10, reinterpret_cast<int>("Claude"), 505290260, 169743380, 673062430, 503979550, { 0x41, 0x37, 0x41, 0x41 }, 0, { -116, 40, 0 }, 0x3F733333, 0, 2, 98, 7, 7, 0 },
+    { 11, reinterpret_cast<int>("Moses"), 505290270, 336862750, 505290270, 503979550, { 0x3C, 0x37, 0x41, 0x41 }, 0, { -79, 80, 0 }, 0x3F400000, 1, 1, 99, 5, 7, 0 },
+    { 12, reinterpret_cast<int>("Guy"), 503979550, 337518090, 840176660, 168435230, { 0x3C, 0x37, 0x3C, 0x41 }, 0, { -81, 60, 0 }, 0x3F4CCCCD, 0, 2, 100, 4, 7, 0 },
+    { 13, reinterpret_cast<int>("Spike"), 337518110, 337518100, 840179210, 169090590, { 0x32, 0x37, 0x41, 0x41 }, 0, { -101, 85, 0 }, 0x3F733333, 0, 0, 101, 6, 7, 0 },
+    { 14, reinterpret_cast<int>("Mike"), 169745960, 168435230, 1008601630, 503979530, { 0x37, 0x3C, 0x41, 0x41 }, 0, { -61, 105, 0 }, 0x3F800000, 1, 0, 102, 2, 7, 0 },
+    { 15, reinterpret_cast<int>("Ron"), 505290270, 505290270, 505290270, 503979550, { 0x37, 0x41, 0x3C, 0x32 }, 0, { -76, 103, 0 }, 0x3F400000, 0, 2, 103, 5, 7, 0 },
+    { 16, reinterpret_cast<int>("Troy"), 336860180, 336860180, 672404500, 336860180, { 0x3C, 0x41, 0x37, 0x32 }, 0, { -81, 83, 0 }, 0x3F4CCCCD, 1, 0, 104, 7, 7, 0 },
+    { 17, reinterpret_cast<int>("Willy"), 336860180, 336860180, 840176660, 336860180, { 0x3C, 0x3C, 0x37, 0x37 }, 0, { -61, 105, 0 }, 0x3F666666, 1, 1, 105, 2, 7, 0 },
+    { 18, reinterpret_cast<int>("Polly"), 336204820, 169088020, 336204820, 336204820, { 0x37, 0x37, 0x37, 0x37 }, 0, { -56, 88, 0 }, 0x3F400000, 0, 2, 106, 1, 7, 0 },
+    { 19, reinterpret_cast<int>("Macy"), 336860190, 336204810, 504629780, 336204820, { 0x32, 0x3C, 0x3C, 0x37 }, 0, { -81, 99, 0 }, 0x3F666666, 0, 0, 107, 0, 7, 0 },
+    { 20, reinterpret_cast<int>("Molly"), 336204830, 336204810, 336202260, 336204810, { 0x37, 0x41, 0x32, 0x32 }, 0, { -76, 88, 0 }, 0x3F400000, 1, 0, 108, 1, 7, 0 },
+    { 21, reinterpret_cast<int>("Chase"), 169085460, 168432650, 336857610, 336202260, { 0x32, 0x37, 0x32, 0x37 }, 0, { -81, 73, 0 }, 0x3F4CCCCD, 0, 1, 109, 5, 7, 0 },
+    { 22, reinterpret_cast<int>("Saskia"), 168430110, 169085450, 336202260, 168432650, { 0x37, 0x32, 0x32, 0x32 }, 0, { -96, 55, 0 }, 0x3F666666, 0, 2, 110, 5, 7, 0 },
+    { 23, reinterpret_cast<int>("Ruby"), 168430120, 168430090, 503974410, 168430090, { 0x32, 0x32, 0x32, 0x32 }, 0, { -106, 55, 0 }, 0x3F4CCCCD, 1, 1, 111, 7, 7, 0 },
+};
+
+// The boards each rider can have.
+tRiderCourseDefs D_0027C920[24] = {
+    { { { { reinterpret_cast<int>("Absolute Zero (Alpine)"), 0, 2, 0 }, { 0x28, 0x29, 0x1A, 0x19 } }, { { reinterpret_cast<int>("Titanium TX (Alpine)"), 1, 2, 0 }, { 0x28, 0x29, 0x1A, 0x19 } }, { { reinterpret_cast<int>("Graphiter (Alpine)"), 2, 2, 5 }, { 0x37, 0x39, 0x25, 0x23 } }, { { reinterpret_cast<int>("Shogun Slinger (Alpine)"), 3, 2, 10 }, { 0x49, 0x4A, 0x30, 0x2D } }, { { reinterpret_cast<int>("Magnate Split (Freestyle)"), 4, 1, 20 }, { 0x26, 0x31, 0x3B, 0x58 } }, { { reinterpret_cast<int>("SSX Chromium (Alpine)"), 5, 2, 35 }, { 0x58, 0x5A, 0x3A, 0x38 } }, { { reinterpret_cast<int>("Corporate (Freestyle)"), 6, 1, 45 }, { 0x3B, 0x3E, 0x4E, 0x5D } }, { { reinterpret_cast<int>("Hiranimo C-Type (Alpine)"), 7, 2, 60 }, { 0x63, 0x63, 0x50, 0x4C } }, { { reinterpret_cast<int>("Metal Opus (Alpine)"), 8, 2, 90 }, { 0x63, 0x63, 0x50, 0x4C } }, { { reinterpret_cast<int>("Technician AK (Alpine)"), 9, 2, 120 }, { 0x63, 0x63, 0x50, 0x4C } }, { { reinterpret_cast<int>("Sunflakez (Alpine)"), 10, 2, 180 }, { 0x63, 0x63, 0x63, 0x63 } } } },
+    { { { { reinterpret_cast<int>("Neo-Vixen (Freestyle)"), 0, 1, 0 }, { 0x1B, 0x1C, 0x23, 0x2A } }, { { reinterpret_cast<int>("Lady Love Bug (Freestyle)"), 1, 1, 0 }, { 0x1B, 0x1C, 0x23, 0x2A } }, { { reinterpret_cast<int>("Skyhopper (Freestyle)"), 2, 1, 5 }, { 0x26, 0x27, 0x31, 0x3A } }, { { reinterpret_cast<int>("Moo Moo 22 (Freestyle)"), 3, 1, 10 }, { 0x31, 0x33, 0x40, 0x4C } }, { { reinterpret_cast<int>("Alpha (BX)"), 4, 0, 20 }, { 0x43, 0x4A, 0x3C, 0x2B } }, { { reinterpret_cast<int>("Princes Pie (Freestyle)"), 5, 1, 35 }, { 0x3B, 0x3E, 0x4E, 0x5D } }, { { reinterpret_cast<int>("Corporate (BX)"), 6, 0, 45 }, { 0x4B, 0x45, 0x50, 0x44 } }, { { reinterpret_cast<int>("Kaori-animai (Freestyle)"), 7, 1, 60 }, { 0x51, 0x55, 0x63, 0x63 } }, { { reinterpret_cast<int>("Banana Peeler (Freestyle)"), 8, 1, 90 }, { 0x51, 0x55, 0x63, 0x63 } }, { { reinterpret_cast<int>("Sumo Trick Stick (Freestyle)"), 9, 1, 120 }, { 0x51, 0x55, 0x63, 0x63 } }, { { reinterpret_cast<int>("Perpa Traitor (Freestyle)"), 10, 1, 180 }, { 0x63, 0x63, 0x63, 0x63 } } } },
+    { { { { reinterpret_cast<int>("RedBase (BX)"), 0, 0, 0 }, { 0x22, 0x1F, 0x24, 0x1F } }, { { reinterpret_cast<int>("German Scissor (BX)"), 1, 0, 0 }, { 0x22, 0x1F, 0x24, 0x1F } }, { { reinterpret_cast<int>("Otis (BX)"), 2, 0, 5 }, { 0x2F, 0x2C, 0x32, 0x2B } }, { { reinterpret_cast<int>("Metaplate (BX)"), 3, 0, 10 }, { 0x3E, 0x39, 0x41, 0x38 } }, { { reinterpret_cast<int>("Alpenshusser (Alpine)"), 4, 2, 20 }, { 0x4B, 0x4D, 0x25, 0x2D } }, { { reinterpret_cast<int>("Chaotic Crippler (BX)"), 5, 0, 35 }, { 0x4B, 0x45, 0x50, 0x44 } }, { { reinterpret_cast<int>("Corporate (Alpine)"), 6, 2, 45 }, { 0x58, 0x5A, 0x3A, 0x38 } }, { { reinterpret_cast<int>("Jurganim (BX)"), 7, 0, 60 }, { 0x63, 0x5F, 0x63, 0x5D } }, { { reinterpret_cast<int>("Aionic (BX)"), 8, 0, 90 }, { 0x63, 0x5F, 0x63, 0x5D } }, { { reinterpret_cast<int>("The Boot (BX)"), 9, 0, 120 }, { 0x63, 0x5F, 0x63, 0x5D } }, { { reinterpret_cast<int>("HairSuit (BX)"), 10, 0, 180 }, { 0x63, 0x63, 0x63, 0x63 } } } },
+    { { { { reinterpret_cast<int>("Weiner (Freestyle)"), 0, 1, 0 }, { 0x1B, 0x1C, 0x23, 0x2A } }, { { reinterpret_cast<int>("Devilstick (Freestyle)"), 1, 1, 0 }, { 0x1B, 0x1C, 0x23, 0x2A } }, { { reinterpret_cast<int>("Razorwire (Freestyle)"), 2, 1, 5 }, { 0x26, 0x27, 0x31, 0x3A } }, { { reinterpret_cast<int>("Boo Boo (Freestyle)"), 3, 1, 10 }, { 0x31, 0x33, 0x40, 0x4C } }, { { reinterpret_cast<int>("Spirit (Alpine)"), 4, 2, 20 }, { 0x37, 0x4D, 0x43, 0x23 } }, { { reinterpret_cast<int>("Benjamin (Freestyle)"), 5, 1, 35 }, { 0x3B, 0x3E, 0x4E, 0x5D } }, { { reinterpret_cast<int>("Buzzsaw (BX)"), 6, 0, 45 }, { 0x4B, 0x45, 0x50, 0x44 } }, { { reinterpret_cast<int>("AnimMac (Freestyle)"), 7, 1, 60 }, { 0x51, 0x55, 0x63, 0x63 } }, { { reinterpret_cast<int>("VeloCity (Freestyle)"), 8, 1, 90 }, { 0x51, 0x55, 0x63, 0x63 } }, { { reinterpret_cast<int>("WildWest (Freestyle)"), 9, 1, 120 }, { 0x51, 0x55, 0x63, 0x63 } }, { { reinterpret_cast<int>("Interrupting Pirate (Freestyle)"), 10, 1, 180 }, { 0x63, 0x63, 0x63, 0x63 } } } },
+    { { { { reinterpret_cast<int>("Plasmatic (BX)"), 0, 0, 0 }, { 0x22, 0x1F, 0x24, 0x1F } }, { { reinterpret_cast<int>("Patriot (BX)"), 1, 0, 0 }, { 0x22, 0x1F, 0x24, 0x1F } }, { { reinterpret_cast<int>("Cutting (BX)"), 2, 0, 5 }, { 0x2F, 0x2C, 0x32, 0x2B } }, { { reinterpret_cast<int>("Entomology (BX)"), 3, 0, 10 }, { 0x3E, 0x39, 0x41, 0x38 } }, { { reinterpret_cast<int>("Essence (Freestyle)"), 4, 1, 20 }, { 0x4E, 0x31, 0x45, 0x58 } }, { { reinterpret_cast<int>("Greenblade (BX)"), 5, 0, 35 }, { 0x4B, 0x45, 0x50, 0x44 } }, { { reinterpret_cast<int>("Kinoptic (Alpine)"), 6, 2, 45 }, { 0x58, 0x32, 0x3A, 0x56 } }, { { reinterpret_cast<int>("AnimMoby (BX)"), 7, 0, 60 }, { 0x63, 0x5F, 0x63, 0x5D } }, { { reinterpret_cast<int>("Datum (BX)"), 8, 0, 90 }, { 0x63, 0x5F, 0x63, 0x5D } }, { { reinterpret_cast<int>("Sloppy Bite (BX)"), 9, 0, 120 }, { 0x63, 0x5F, 0x63, 0x5D } }, { { reinterpret_cast<int>("BlooGoo (BX)"), 10, 0, 180 }, { 0x63, 0x63, 0x63, 0x63 } } } },
+    { { { { reinterpret_cast<int>("Seratonin Screwball (BX)"), 0, 0, 0 }, { 0x22, 0x1F, 0x24, 0x1F } }, { { reinterpret_cast<int>("Anarchy (BX)"), 1, 0, 0 }, { 0x22, 0x1F, 0x24, 0x1F } }, { { reinterpret_cast<int>("Bad Girl (BX)"), 2, 0, 5 }, { 0x2F, 0x2C, 0x32, 0x2B } }, { { reinterpret_cast<int>("Lethium Surprise (BX)"), 3, 0, 10 }, { 0x3E, 0x39, 0x41, 0x38 } }, { { reinterpret_cast<int>("Plastic You (Freestyle)"), 4, 1, 20 }, { 0x30, 0x45, 0x4F, 0x58 } }, { { reinterpret_cast<int>("Alien Blues (BX)"), 5, 0, 35 }, { 0x4B, 0x45, 0x50, 0x44 } }, { { reinterpret_cast<int>("Chaos (Freestyle)"), 6, 1, 45 }, { 0x3B, 0x3E, 0x4E, 0x5D } }, { { reinterpret_cast<int>("Zoanim (BX)"), 7, 0, 60 }, { 0x63, 0x5F, 0x63, 0x5D } }, { { reinterpret_cast<int>("Atomic Crush (BX)"), 8, 0, 90 }, { 0x63, 0x5F, 0x63, 0x5D } }, { { reinterpret_cast<int>("Bomb Dropper (BX)"), 9, 0, 120 }, { 0x63, 0x5F, 0x63, 0x5D } }, { { reinterpret_cast<int>("Righteous Path (BX)"), 10, 0, 180 }, { 0x63, 0x63, 0x63, 0x63 } } } },
+    { { { { reinterpret_cast<int>("ShowStopper (Freestyle)"), 0, 1, 0 }, { 0x1B, 0x1C, 0x23, 0x2A } }, { { reinterpret_cast<int>("JetSetter (Freestyle)"), 1, 1, 0 }, { 0x1B, 0x26, 0x23, 0x2A } }, { { reinterpret_cast<int>("Magnate Split (Freestyle)"), 2, 1, 5 }, { 0x26, 0x27, 0x31, 0x3A } }, { { reinterpret_cast<int>("Eurotech (Freestyle)"), 3, 1, 10 }, { 0x31, 0x33, 0x40, 0x4C } }, { { reinterpret_cast<int>("Suave (BX)"), 4, 0, 20 }, { 0x4D, 0x2C, 0x32, 0x49 } }, { { reinterpret_cast<int>("Resonance (Freestyle)"), 5, 1, 35 }, { 0x3B, 0x3E, 0x4E, 0x5D } }, { { reinterpret_cast<int>("Chaos Crippler (BX)"), 6, 0, 45 }, { 0x4B, 0x45, 0x50, 0x44 } }, { { reinterpret_cast<int>("JP Ego-anim (Freestyle)"), 7, 1, 60 }, { 0x51, 0x55, 0x63, 0x63 } }, { { reinterpret_cast<int>("Hucker Special (Freestyle)"), 8, 1, 90 }, { 0x51, 0x55, 0x63, 0x63 } }, { { reinterpret_cast<int>("Big Poppa (Freestyle)"), 9, 1, 120 }, { 0x51, 0x55, 0x63, 0x63 } }, { { reinterpret_cast<int>("Crazy Ates (Freestyle)"), 10, 1, 180 }, { 0x63, 0x63, 0x63, 0x63 } } } },
+    { { { { reinterpret_cast<int>("Kamoniwana (BX)"), 0, 0, 0 }, { 0x28, 0x29, 0x1A, 0x19 } }, { { reinterpret_cast<int>("Angel (BX)"), 1, 0, 0 }, { 0x28, 0x29, 0x1A, 0x19 } }, { { reinterpret_cast<int>("SmoothMaker (BX)"), 2, 0, 5 }, { 0x37, 0x39, 0x25, 0x23 } }, { { reinterpret_cast<int>("Butterfly High (BX)"), 3, 0, 10 }, { 0x49, 0x4A, 0x30, 0x2D } }, { { reinterpret_cast<int>("True Colours (Alpine)"), 4, 2, 20 }, { 0x2F, 0x5E, 0x32, 0x21 } }, { { reinterpret_cast<int>("Buttercup (BX)"), 5, 0, 35 }, { 0x58, 0x5A, 0x3A, 0x38 } }, { { reinterpret_cast<int>("Baby Doll (Freestyle)"), 6, 1, 45 }, { 0x3B, 0x3E, 0x4E, 0x5D } }, { { reinterpret_cast<int>("Eliseanime (BX)"), 7, 0, 60 }, { 0x63, 0x63, 0x50, 0x4C } }, { { reinterpret_cast<int>("First Date (BX)"), 8, 0, 90 }, { 0x63, 0x63, 0x50, 0x4C } }, { { reinterpret_cast<int>("Last Date (BX)"), 9, 0, 120 }, { 0x63, 0x63, 0x50, 0x4C } }, { { reinterpret_cast<int>("Snobubbles (BX)"), 10, 0, 180 }, { 0x63, 0x63, 0x63, 0x63 } } } },
+    { { { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } } } },
+    { { { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } } } },
+    { { { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } } } },
+    { { { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } } } },
+    { { { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } } } },
+    { { { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } } } },
+    { { { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } } } },
+    { { { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } } } },
+    { { { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } } } },
+    { { { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } } } },
+    { { { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } } } },
+    { { { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } } } },
+    { { { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } } } },
+    { { { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } } } },
+    { { { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } } } },
+    { { { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } } } },
+};
+
+tBoardDef D_0027E0C0[8] = {
+    { 0, reinterpret_cast<int>("Rammstein"), 5, { 0, 0, 0x63, 0 } },
+    { 1, reinterpret_cast<int>("Volt"), 20, { 0, 0x27, 0, 0 } },
+    { 2, reinterpret_cast<int>("Vite 2"), 35, { 0, 0, 0, 0x27 } },
+    { 3, reinterpret_cast<int>("Jacked"), 50, { 0, 0, 0, 0x63 } },
+    { 4, reinterpret_cast<int>("Kikomota"), 65, { 0x27, 0, 0, 0 } },
+    { 5, reinterpret_cast<int>("Omatic"), 80, { 0, 0, 0x27, 0 } },
+    { 6, reinterpret_cast<int>("Peel"), 95, { 0x63, 0, 0, 0 } },
+    { 7, reinterpret_cast<int>("Merqury Wax"), 100, { 0, 0x63, 0, 0 } },
+};
+
+// The courses (other units read the same table through their own views of it).
+tVenueRecord gVenueRecords[11] = {
+    { 0, "Snow Dream", "SNOWDREAM", 8845, "snowdream", "snow" },
+    { 1, "Mesa Blanca", "MESABLANCA", 8345, "mesablanca", "mesa" },
+    { 2, "Ramstein Blitzschlag", "RAMBL", 8345, "ramstein_blitzschlag", "ramstein" },
+    { 3, "Pipe Dream", "PIPEDREAM", 15456, "pipedream", "pipe" },
+    { 4, "Tokyo Megaplex", "MEGAPLEX", 6000, "tokyo_megaplex", "megaplex" },
+    { 5, "Elysium Alps", "ELYSIUM", 8345, "elysium_alps", "elysium" },
+    { 6, "Aloha Ice Jam", "ICEJAM", 8345, "aloha_ice_jam", "aloha" },
+    { 7, "Big Air Dome", "BIGAD", 30000, "big_air_dome", "bigair" },
+    { 8, "Merquery City", "MERQCITY", 14000, "merquery_city", "merquery" },
+    { 9, "Untracked", "UNTRACKED", 66000, "untracked", "untrack" },
+    { 10, "Warm Up", "WARMUP", 30000, "warmup", "warmup" },
+};
+
+// The button rows of the tricks, by board kind and control layout.
+int kTrickInputs[8][3][15] = {
+    { { 7, 11, 12, 22, 13, 25, 14, 9, 5, 8, 21, 0, 2, 16, 4 }, { 7, 11, 12, 22, 13, 25, 14, 9, 5, 8, 2, 0, 6, 16, 4 }, { 11, 7, 22, 12, 25, 13, 14, 8, 5, 9, 4, 18, 2, 16, 3 } },
+    { { 7, 11, 12, 22, 13, 25, 17, 15, 5, 0, 24, 10, 8, 16, 4 }, { 11, 7, 22, 12, 25, 13, 14, 5, 21, 10, 0, 8, 2, 16, 4 }, { 11, 7, 22, 12, 25, 13, 14, 8, 5, 9, 4, 18, 2, 6, 21 } },
+    { { 11, 7, 22, 12, 25, 13, 14, 5, 21, 9, 2, 8, 19, 16, 4 }, { 7, 11, 12, 22, 13, 25, 20, 21, 6, 9, 16, 1, 2, 8, 19 }, { 11, 7, 22, 12, 25, 13, 14, 8, 5, 9, 4, 18, 2, 16, 3 } },
+    { { 7, 11, 12, 22, 13, 25, 0, 21, 15, 16, 2, 9, 14, 8, 4 }, { 11, 7, 22, 12, 25, 13, 24, 5, 21, 23, 20, 19, 9, 2, 4 }, { 11, 7, 22, 12, 25, 13, 14, 8, 5, 9, 4, 18, 2, 16, 3 } },
+    { { 11, 7, 22, 12, 25, 13, 1, 5, 21, 23, 0, 16, 2, 8, 4 }, { 7, 11, 12, 22, 13, 25, 23, 15, 5, 8, 2, 10, 19, 9, 4 }, { 11, 7, 22, 12, 25, 13, 14, 8, 5, 9, 4, 18, 2, 16, 3 } },
+    { { 11, 7, 22, 12, 25, 13, 15, 5, 21, 10, 2, 19, 8, 24, 4 }, { 7, 11, 12, 22, 13, 25, 17, 0, 5, 24, 6, 10, 2, 23, 4 }, { 11, 7, 22, 12, 25, 13, 14, 8, 5, 9, 4, 18, 2, 6, 21 } },
+    { { 7, 11, 12, 22, 13, 25, 20, 14, 15, 8, 1, 9, 2, 16, 19 }, { 11, 7, 22, 12, 25, 13, 15, 5, 21, 9, 2, 16, 6, 8, 4 }, { 11, 7, 22, 12, 25, 13, 14, 8, 5, 9, 4, 18, 2, 16, 3 } },
+    { { 7, 11, 12, 22, 13, 25, 16, 21, 6, 8, 2, 0, 9, 15, 4 }, { 7, 11, 12, 22, 13, 25, 16, 21, 6, 8, 2, 0, 9, 15, 4 }, { 11, 7, 22, 12, 25, 13, 14, 8, 5, 9, 4, 18, 2, 6, 21 } },
+};
+#endif

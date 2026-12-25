@@ -85,3 +85,11 @@ void tUnknown1EB0C0::func_001EB0C0()
     MEM_fill(Unknown38, -1, sizeof(Unknown38));
 }
 #endif
+
+#ifdef SKIP_ASM
+// The unit's initialised data (retail's values; scripts/check_data.py compares them).
+// Each pool's size.
+int D_00298070[6] = { 400000, 400000, 400000, 400000, 400000, 400000 };
+
+int D_00298088[6] = { 0 };
+#endif

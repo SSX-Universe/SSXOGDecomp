@@ -780,3 +780,8 @@ void cUnknown151980::func_001110B8(float value)
 #endif
 
 INCLUDE_ASM("ai/boardercollide", __ml__FRC8t4Vectorf);
+
+#ifdef SKIP_ASM
+// The unit's initialised data (retail's values; scripts/check_data.py compares them).
+float kBumpSpins[5] = { 0.0f, 3.1415927f, -3.1415927f, 6.2831855f, -6.2831855f };
+#endif

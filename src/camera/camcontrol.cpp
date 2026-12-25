@@ -438,3 +438,8 @@ CamAnimation D_0027FCA0[8]; // of the riders a camera scene places
 cBxCamera gReplayCamera; // the replay camera
 
 #endif
+
+#ifdef SKIP_ASM
+// The unit's initialised data (retail's values; scripts/check_data.py compares them).
+cBxCamera* gPlayerCameras[4] = { 0 };
+#endif

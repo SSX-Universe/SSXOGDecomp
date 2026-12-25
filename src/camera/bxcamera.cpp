@@ -1498,3 +1498,12 @@ void func_0015F3E0(void* block)
 cBxCamera D_0027ECC0; // the file's own camera
 
 #endif
+
+#ifdef SKIP_ASM
+// The unit's initialised data (retail's values; scripts/check_data.py compares them).
+// The camera modes by name; mode 13 ends the list.
+tCamModeName D_0027FC60[8] = {
+    { 1, "chase reverse" }, { 2, "chase board" }, { 3, "chase eyes" }, { 4, "chase near" }, { 5, "chase far" },
+    { 6, "chase over" }, { 8, "replay start" }, { 13, "" },
+};
+#endif

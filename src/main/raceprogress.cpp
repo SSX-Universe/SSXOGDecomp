@@ -727,3 +727,21 @@ extern "C" void func_0015A890(cWorldCircuit* self, int amount)
 #endif
 
 INCLUDE_ASM("main/raceprogress", _GLOBAL_$I$func_00159268__Fi);
+
+#ifdef SKIP_ASM
+// The unit's initialised data (retail's values; scripts/check_data.py compares them).
+tHeatDef D_0027E888[6] = {
+    { 0, 0, 0, { 1, 2, 3 } }, { 5, 5, 5, { 1, 2, 3 } }, { 8, 10, 10, { 1, 2, 3 } }, { 1, 15, 15, { 1, 2, 3 } },
+    { 4, 20, 20, { 1, 2, 3 } }, { 6, 25, 25, { 1, 2, 3 } },
+};
+
+tHeatDef D_0027E918[6] = {
+    { 0, 0, 0, { 100000, 50000, 10000 } }, { 5, 5, 5, { 150000, 100000, 50000 } },
+    { 8, 10, 10, { 90000, 60000, 40000 } }, { 1, 15, 15, { 90000, 60000, 30000 } },
+    { 4, 20, 20, { 120000, 80000, 50000 } }, { 3, 25, 25, { 150000, 100000, 75000 } },
+};
+
+tNews D_0027E9A8[50] = { 0 };
+
+tUnknownKey D_0027EC00[4][6] = { 0 };
+#endif

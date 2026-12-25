@@ -212,3 +212,9 @@ void func_001E6B58(cUnknown295E90*, int count, const tBxVertex* vertices)
     D_002913B0.func_001C6BF8(count, vertices);
 }
 #endif
+
+#ifdef SKIP_ASM
+// The unit's initialised data (retail's values; scripts/check_data.py compares them).
+// The trail's alpha along its length, eight steps.
+float D_00296B90[8] = { 0.65f, 0.45499998f, 0.31849998f, 0.22294998f, 0.15606499f, 0.10924549f, 0.07647184f, 0.0f };
+#endif

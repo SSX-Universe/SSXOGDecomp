@@ -2426,3 +2426,39 @@ void func_00177898(void* block)
     }
 }
 #endif
+
+#ifdef SKIP_ASM
+// The unit's initialised data (retail's values; scripts/check_data.py compares them).
+// The mode screen's objects, ending with -1.
+int D_002810E8[11] = { 414, 834, 779, 778, -1, 415, 833, 777, 776, -1, -1 };
+
+tFE3DChoice D_00281118[2] = { { 2, 414 }, { 4, 415 } };
+
+int D_00281128[7] = { -3, 414, -999, -3, 415, -999, -999 };
+
+int D_00281148[9] = { -3, 414, 282, -999, -3, 415, 283, -999, -999 };
+
+// The option screen's objects.
+int D_00281170[16] = { 364, 826, -1, 365, 846, -1, 366, 828, -1, 256, 775, -1, 367, 830, -1, -1 };
+
+int D_002811B0[138] = {
+    -2, 224, 192, -3, 364, -11, 0, 381, -999, -3, 364, -11, 1, 382, -999, -3, 364, -11, 2, 383, -999, -3, 364, -11,
+    3, 384, -999, -3, 364, -11, 4, 385, -999, -3, 364, 372, -999, -3, 365, -11, 0, 386, -999, -3, 365, -11, 1, 386,
+    -999, -3, 365, -11, 2, 373, -999, -3, 365, -11, 3, 373, -999, -3, 365, 373, -999, -3, 366, -11, 0, 387, -999,
+    -3, 366, -11, 1, 388, -999, -3, 366, -11, 2, 391, -999, -3, 366, -11, 3, 390, -999, -3, 366, -11, 4, 392, -999,
+    -3, 366, -11, 5, 393, -999, -3, 366, 374, -999, -3, 256, -11, 0, 375, -999, -3, 256, -11, 1, 376, -999, -3,
+    256, -11, 2, 377, -999, -3, 256, -11, 3, -999, -3, 256, 394, -999, -3, 367, 378, -999, -999, 0,
+};
+
+// The names of the sound presets.
+int D_002813D8[6] = {
+    reinterpret_cast<int>("Tasty Mix"), reinterpret_cast<int>("No Speech"), reinterpret_cast<int>("No Music"),
+    reinterpret_cast<int>("SFX Only"), reinterpret_cast<int>("Music Only"), reinterpret_cast<int>("No Sound"),
+};
+
+// The choices of the most boarders in a race.
+int D_002813F0[7] = {
+    0, 0, reinterpret_cast<int>("2"), reinterpret_cast<int>("3"), reinterpret_cast<int>("4"),
+    reinterpret_cast<int>("5"), reinterpret_cast<int>("6"),
+};
+#endif

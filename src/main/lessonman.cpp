@@ -1479,3 +1479,56 @@ void func_00131B68(void* block)
     }
 }
 #endif
+
+#ifdef SKIP_ASM
+// A tLessonAnim as it is written out, with room for eight frames (descriptive name).
+struct tLessonAnimData {
+    int NumFrames;
+    float X;
+    float Y;
+    int Flags;
+    float Duration;
+    int Frame;
+    int State;
+    float Time;
+    int Frames[8];
+};
+// The unit's initialised data (retail's values; scripts/check_data.py compares them).
+tLessonAnimData D_00277BE8 = { 1, 38.0f, 37.0f, 0, 0.0f, 0, 0, 0.0f, { 136, 0, 0, 0, 0, 0, 0, 0 } };
+
+tLessonAnimData D_00277C28 = { 1, 38.0f, 68.0f, 0, 0.0f, 0, 0, 0.0f, { 138, 0, 0, 0, 0, 0, 0, 0 } };
+
+tLessonAnimData D_00277C68 = { 1, 22.0f, 54.0f, 0, 0.0f, 0, 0, 0.0f, { 135, 0, 0, 0, 0, 0, 0, 0 } };
+
+tLessonAnimData D_00277CA8 = { 1, 51.0f, 54.0f, 0, 0.0f, 0, 0, 0.0f, { 137, 0, 0, 0, 0, 0, 0, 0 } };
+
+tLessonAnimData D_00277CE8 = { 1, 179.0f, 54.0f, 0, 0.0f, 0, 0, 0.0f, { 127, 0, 0, 0, 0, 0, 0, 0 } };
+
+tLessonAnimData D_00277D28 = { 1, 196.0f, 31.0f, 0, 0.0f, 0, 0, 0.0f, { 128, 0, 0, 0, 0, 0, 0, 0 } };
+
+tLessonAnimData D_00277D68 = { 1, 216.0f, 54.0f, 0, 0.0f, 0, 0, 0.0f, { 129, 0, 0, 0, 0, 0, 0, 0 } };
+
+tLessonAnimData D_00277DA8 = { 1, 196.0f, 75.0f, 0, 0.0f, 0, 0, 0.0f, { 130, 0, 0, 0, 0, 0, 0, 0 } };
+
+tLessonAnimData D_00277DE8 = { 1, 192.0f, 12.0f, 0, 0.0f, 0, 0, 0.0f, { 139, 0, 0, 0, 0, 0, 0, 0 } };
+
+tLessonAnimData D_00277E28 = { 1, 37.0f, 12.0f, 0, 0.0f, 0, 0, 0.0f, { 141, 0, 0, 0, 0, 0, 0, 0 } };
+
+tLessonAnimData D_00277E68 = { 1, 194.0f, 31.0f, 0, 0.0f, 0, 0, 0.0f, { 140, 0, 0, 0, 0, 0, 0, 0 } };
+
+tLessonAnimData D_00277EA8 = { 1, 38.0f, 31.0f, 0, 0.0f, 0, 0, 0.0f, { 142, 0, 0, 0, 0, 0, 0, 0 } };
+
+tLessonAnimData D_00277EE8 = { 1, 71.0f, 68.0f, 0, 0.0f, 0, 0, 0.0f, { 132, 0, 0, 0, 0, 0, 0, 0 } };
+
+tLessonAnimData D_00277F28 = { 1, 71.0f, 8e+01f, 0, 0.0f, 0, 0, 0.0f, { 134, 0, 0, 0, 0, 0, 0, 0 } };
+
+tLessonAnimData D_00277F68 = { 1, 55.0f, 79.0f, 0, 0.0f, 0, 0, 0.0f, { 131, 0, 0, 0, 0, 0, 0, 0 } };
+
+tLessonAnimData D_00277FA8 = { 1, 75.0f, 79.0f, 0, 0.0f, 0, 0, 0.0f, { 133, 0, 0, 0, 0, 0, 0, 0 } };
+
+tLessonAnimData D_00277FE8 = { 1, 95.0f, 51.0f, 0, 0.0f, 0, 0, 0.0f, { 143, 0, 0, 0, 0, 0, 0, 0 } };
+
+tLessonAnimData D_00278028 = { 1, 144.0f, 51.0f, 0, 0.0f, 0, 0, 0.0f, { 144, 0, 0, 0, 0, 0, 0, 0 } };
+
+tLessonAnimSet D_00278068 = { 2e+01f, 2e+01f, { reinterpret_cast<tLessonAnim*>(&D_00277BE8), reinterpret_cast<tLessonAnim*>(&D_00277C28), reinterpret_cast<tLessonAnim*>(&D_00277C68), reinterpret_cast<tLessonAnim*>(&D_00277CA8), reinterpret_cast<tLessonAnim*>(&D_00277CE8), reinterpret_cast<tLessonAnim*>(&D_00277D28), reinterpret_cast<tLessonAnim*>(&D_00277D68), reinterpret_cast<tLessonAnim*>(&D_00277DA8), reinterpret_cast<tLessonAnim*>(&D_00277EE8), reinterpret_cast<tLessonAnim*>(&D_00277F28), reinterpret_cast<tLessonAnim*>(&D_00277F68), reinterpret_cast<tLessonAnim*>(&D_00277FA8), reinterpret_cast<tLessonAnim*>(&D_00277FE8), reinterpret_cast<tLessonAnim*>(&D_00278028), reinterpret_cast<tLessonAnim*>(&D_00277DE8), reinterpret_cast<tLessonAnim*>(&D_00277E28), reinterpret_cast<tLessonAnim*>(&D_00277E68), reinterpret_cast<tLessonAnim*>(&D_00277EA8) } };
+#endif

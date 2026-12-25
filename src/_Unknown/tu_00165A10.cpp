@@ -1365,3 +1365,8 @@ void func_001689E0(void* block)
     }
 }
 #endif
+
+#ifdef SKIP_ASM
+// The unit's initialised data (retail's values; scripts/check_data.py compares them).
+tFE3DHistory D_00280E50[10] = { 0 };
+#endif

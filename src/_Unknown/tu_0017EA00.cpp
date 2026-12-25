@@ -908,3 +908,30 @@ void cUnknown295E90::func_00180DA0(float x, float y, float w, float h)
     D_002913B0.func_001C5860(x, y, w, h);
 }
 #endif
+
+#ifdef SKIP_ASM
+// The unit's initialised data (retail's values; scripts/check_data.py compares them).
+int D_00284118[3] = { 364, -1, -1 };
+
+int D_00284DA8[8] = { 560, 610, 660, 710, 760, 810, 860, 910 };
+
+int D_00284DC8[10] = { 352, 351, 350, 349, 348, 816, 815, 814, 813, 812 };
+
+int D_00284DF0[10] = { 347, 346, 345, 344, 343, 811, 810, 809, 808, 807 };
+
+// Per rider: which run of 50 entries of D_00284128 is theirs.
+int D_00284E18[8] = { 2, 3, 7, 0, 1, 6, 5, 4 };
+
+int D_00284E38[8] = { 341, 340, 334, 339, 336, 338, 337, 335 };
+
+// Each rider's trick book picture.
+const char* D_00284E58[8] = {
+    "data/textures/tb_mac.ssh", "data/textures/tb_moby.ssh", "data/textures/tb_hiro.ssh",
+    "data/textures/tb_kaori.ssh", "data/textures/tb_elise.ssh", "data/textures/tb_jp.ssh",
+    "data/textures/tb_zoe.ssh", "data/textures/tb_jurg.ssh",
+};
+
+int D_00284E78[7] = { -3, 371, -11, 0, 484, 560, -999 };
+
+int D_00284E98[3] = { 794, -1, -1 };
+#endif

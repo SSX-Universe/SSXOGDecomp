@@ -29,3 +29,13 @@ int interpolateSoundCurve(int curve, int input)
     return 0;
 }
 #endif
+
+#ifdef SKIP_ASM
+// The unit's initialised data (retail's values; scripts/check_data.py compares them).
+tSoundCurve kSoundCurves[7] = {
+    { { 100, 300, 800, 1200 }, { 22, 60, 100, 127 } }, { { 100, 300, 800, 2000 }, { 11, 30, 60, 120 } },
+    { { 200, 400, 550, 800 }, { 33, 70, 100, 127 } }, { { 100, 1000, 2000, 4000 }, { 20, 70, 100, 127 } },
+    { { 2000, 3000, 4000, 5000 }, { 0, 20, 25, 30 } }, { { 10, 60, 200, 300 }, { 0, 127, 100, 0 } },
+    { { 10, 30, 500, 900 }, { 0, 30, 80, 127 } },
+};
+#endif

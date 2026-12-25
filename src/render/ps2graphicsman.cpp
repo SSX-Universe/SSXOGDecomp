@@ -3832,3 +3832,12 @@ void func_001CF428(void* block)
     }
 }
 #endif
+
+#ifdef SKIP_ASM
+// The unit's initialised data (retail's values; scripts/check_data.py compares them).
+// The display modes: name (empty), width, height and three more.
+tUnknown2913B0Mode D_002962A8[6] = {
+    { "", 512, 448, 0, 49, 1 }, { "", 640, 448, 0, 49, 1 }, { "", 640, 480, 0, 49, 1 }, { "", 512, 448, 1, 49, 1 },
+    { "", 640, 448, 1, 49, 1 }, { "", 640, 480, 1, 49, 1 },
+};
+#endif

@@ -1172,3 +1172,8 @@ void func_0018A210(void* block)
     }
 }
 #endif
+
+#ifdef SKIP_ASM
+// The unit's initialised data (retail's values; scripts/check_data.py compares them).
+int D_00285A80[11] = { 0, 1, 2, 3, 5, 6, 7, 8, 4, 10, 11 };
+#endif

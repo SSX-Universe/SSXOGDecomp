@@ -92,3 +92,12 @@ INCLUDE_ASM("_Unknown/tu_00180DF0", func_00170AA0__17cFE3DPlayerScreen);
 #ifdef SKIP_ASM
 // emitted in line by the header (cFE3DPlayerScreen::func_00170AA0)
 #endif
+
+#ifdef SKIP_ASM
+// The unit's initialised data (retail's values; scripts/check_data.py compares them).
+int D_00285090[11] = { 303, 803, 771, 770, -1, 302, 802, 769, 768, -1, -1 };
+
+int D_002850C0[7] = { -3, 303, -999, -3, 302, -999, -999 };
+
+int D_002850E0[9] = { -3, 303, 486, -999, -3, 302, 487, -999, -999 };
+#endif
