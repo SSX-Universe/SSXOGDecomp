@@ -2501,7 +2501,6 @@ void cFE3DRiderScreen::func_0017E8C0(int a, int b)
 
 INCLUDE_ASM("_Unknown/tu_00177900", func_0016CF38__19cFE3DCharCustScreen);
 #ifdef SKIP_ASM
-// 75.9%: checked against the assembly; retail switches through a jump table
 void cFE3DCharCustScreen::func_0016CF38()
 {
     cFE3DScreen::func_0016CF38();
@@ -2515,7 +2514,8 @@ void cFE3DCharCustScreen::func_0016CF38()
         if (D_002795B8.func_00146C50()) {
             cFE3DBoardObject* board = UnknownB90;
             if (board) {
-                for (int i = 1; i <= 2; i++) {
+                int i = 1;
+                do {
                     if (i == 2) {
                         board->Unknown2C0 = 1;
                     } else {
@@ -2523,9 +2523,11 @@ void cFE3DCharCustScreen::func_0016CF38()
                     }
                     board->func_00168BD8();
                     board->Unknown2C0 = 0;
-                }
+                } while (i++ < 2);
             }
         }
+        break;
+    case 2:
         break;
     case 3:
         if (UnknownBCC) {
