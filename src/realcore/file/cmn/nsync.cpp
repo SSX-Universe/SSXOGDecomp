@@ -144,6 +144,7 @@ extern "C" int scatterloadatom(int priority, int* request)
     // the request, typed: with int results the compiler cannot move the count load above the store
     // the request, typed: with int results the compiler cannot move the count load above the store
     // the request, typed: with int results the compiler cannot move the count load above the store
+    // the request, typed: with int results the compiler cannot move the count load above the store
     struct REQ { int count; const char** names; void** results; int value; };
     REQ* r = reinterpret_cast<REQ*>(request);
     int ok = 1;
