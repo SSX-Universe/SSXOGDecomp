@@ -184,8 +184,8 @@ static inline void setPauseItem(tPauseMenuItem& item, int type, const unsigned s
 }
 
 // Descriptive names (header inlines of the original, inferred).
-static inline bool IsActive04(const cScreenOverlay* overlay) { return overlay->Flags && overlay->Unknown04; }
-static inline bool IsActive08(const cScreenOverlay* overlay) { return overlay->Flags && overlay->Unknown08; }
+static inline bool IsActive04(const cScreenOverlay* overlay) { return overlay->Flags && overlay->BlocksInput; }
+static inline bool IsActive08(const cScreenOverlay* overlay) { return overlay->Flags && overlay->PausesGame; }
 // Descriptive name: a member of an overlay whose layout is not declared yet, by its offset.
 #define FIELD(type, offset) (*reinterpret_cast<type*>(reinterpret_cast<char*>(this) + (offset)))
 // A digit of a number drawn out of pictures (descriptive name).
@@ -1130,8 +1130,8 @@ int cScreenOverlay::getPressed(int pad)
     tOverlayPadView* device = reinterpret_cast<tOverlayPadView*>(D_00285290.GetPad(pad));
     int pressed = device->Buttons & ~device->Previous;
     if (pressed) {
-        Unknown0C = 0;
-        Unknown10 = 0;
+        HeldFrames = 0;
+        HeldButtons = 0;
     }
     device->Previous |= device->Buttons & pressed;
     D_002C5128 = reinterpret_cast<cPadDevice*>(device);
@@ -1154,7 +1154,7 @@ int cScreenOverlay::func_001A95B0(int pad)
                     buttons = reinterpret_cast<tOverlayPadView*>(D_00285290.GetPad(i))->Buttons;
                     if (buttons != 0) {
                         pad = i;
-                        if (buttons == Unknown10) {
+                        if (buttons == HeldButtons) {
                             break;
                         }
                     }
@@ -1163,25 +1163,25 @@ int cScreenOverlay::func_001A95B0(int pad)
             } while (i < D_00285290.NumPads);
         }
         if (pad < 0) {
-            Unknown0C = 0;
-            Unknown10 = 0;
+            HeldFrames = 0;
+            HeldButtons = 0;
             return 0;
         }
     }
     tOverlayPadView* device = reinterpret_cast<tOverlayPadView*>(D_00285290.GetPad(pad));
     buttons = device->Buttons;
-    if (buttons != 0 && buttons == Unknown10) {
-        Unknown0C = Unknown0C + 1;
-        if (Unknown0C > 60) {
-            if (Unknown0C & 1) {
+    if (buttons != 0 && buttons == HeldButtons) {
+        HeldFrames = HeldFrames + 1;
+        if (HeldFrames > 60) {
+            if (HeldFrames & 1) {
                 buttons = 0;
             }
-        } else if (Unknown0C % 12) {
+        } else if (HeldFrames % 12) {
             buttons = 0;
         }
     } else {
-        Unknown0C = 0;
-        Unknown10 = buttons;
+        HeldFrames = 0;
+        HeldButtons = buttons;
     }
     D_002C5128 = reinterpret_cast<cPadDevice*>(device);
     return buttons;
@@ -1641,8 +1641,8 @@ cResultsOverlay::cResultsOverlay()
     D_0028B150[1] = text(0x22);
     D_0028B150[2] = text(0x23);
     func_001AB478(125.0f);
-    Unknown3C = 0;
-    Unknown40 = 0;
+    BlinkOn = 0;
+    BlinkTicks = 0;
 }
 #endif
 
@@ -1731,12 +1731,12 @@ INCLUDE_ASM("ui/overlayman", updateOverlay__15cResultsOverlay);
 void cResultsOverlay::updateOverlay()
 {
     func_001AAE20();
-    Unknown3C = 0;
-    Unknown40++;
-    if (Unknown40 < 36) {
-        Unknown3C = 1;
-    } else if (Unknown40 >= 55) {
-        Unknown40 = 0;
+    BlinkOn = 0;
+    BlinkTicks++;
+    if (BlinkTicks < 36) {
+        BlinkOn = 1;
+    } else if (BlinkTicks >= 55) {
+        BlinkTicks = 0;
     }
 }
 #endif
@@ -1754,7 +1754,7 @@ void cResultsOverlay::renderFront()
     menu->textf(1.2f, 110.0f, 85.0f, D_0028F670);
 
     unsigned short* headings = reinterpret_cast<unsigned short*>(gResultsHeadings);
-    for (int i = 0; i < Unknown08; i++) {
+    for (int i = 0; i < NumColumns; i++) {
         const unsigned short* heading = headings + i * 0x40;
         if (heading) {
             float x;
@@ -1783,8 +1783,8 @@ void cResultsOverlay::renderFront()
         }
     }
 
-    for (int row = 0; row < Unknown04; row++) {
-        for (int column = 0; column < Unknown08; column++) {
+    for (int row = 0; row < NumRows; row++) {
+        for (int column = 0; column < NumColumns; column++) {
             gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
             if (D_0028B1C0[row] != -1 || D_0028B1A0[column] != -1) {
                 int colour = D_0028B1A0[column];
@@ -2893,8 +2893,8 @@ void cRaceResultsOverlay::func_001AEEE8()
     func_0019A7F8(headings + 0x40, text(0x12));
     func_0019A7F8(headings + 0x80, text(0x44));
     func_0019A7F8(headings + 0xC0, text(0x14));
-    cResultsOverlay::Unknown08 = 4;
-    cResultsOverlay::Unknown04 = *reinterpret_cast<int*>(roster);
+    cResultsOverlay::NumColumns = 4;
+    cResultsOverlay::NumRows = *reinterpret_cast<int*>(roster);
     FIELD(float, 0x1CC) = 345.0f;
     FIELD(float, 0x1D0) = 320.0f;
 
@@ -2993,9 +2993,9 @@ void cRaceResultsOverlay::func_001AF5F0()
     func_0019A7F8(heading + 0x40, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x12));
     func_0019A7F8(heading + 0x80, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x17));
     func_0019A7F8(heading + 0xC0, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x18));
-    cResultsOverlay::Unknown08 = 4;
+    cResultsOverlay::NumColumns = 4;
     int* roster = reinterpret_cast<int*>(reinterpret_cast<char*>(&gGameData) + 0x1278);
-    cResultsOverlay::Unknown04 = *roster;
+    cResultsOverlay::NumRows = *roster;
     for (int i = 0; i < *roster; i++) {
         int place = D_0027BC0C[i];
         const char* result = reinterpret_cast<const char*>(D_0027BC0C) + place * 0x74 + 0x30;
@@ -3108,7 +3108,7 @@ void cRaceResultsOverlay::func_001AFC30()
         gGenTrickName(reinterpret_cast<char*>(D_0028AF60[i].Unknown08),
                       reinterpret_cast<const tTrickName*>(records + 0x98 + i * 0x74));
     }
-    cResultsOverlay::Unknown08 = *reinterpret_cast<int*>(roster) * 4;
+    cResultsOverlay::NumColumns = *reinterpret_cast<int*>(roster) * 4;
     func_0019A7F8(D_0028F670, text(0xC));
 
     if (*reinterpret_cast<int*>(roster) == 1) {
@@ -3156,14 +3156,14 @@ void cRaceResultsOverlay::func_001AFC30()
 
     D_0028AF60[1].Unknown04 = 4;
     D_0028AF60[0].Unknown04 = 1;
-    cResultsOverlay::Unknown04 = 2;
+    cResultsOverlay::NumRows = 2;
     D_0028B1C0[0] = 0;
     D_0028B1C0[2] = 1;
     for (int i = 0; i < *reinterpret_cast<int*>(roster); i++) {
         int rows = func_001AF8E8(reinterpret_cast<cScreenOverlay*>(this),
                                  reinterpret_cast<const int*>(&D_0028AF60[i]), 2);
-        if (cResultsOverlay::Unknown04 < rows) {
-            cResultsOverlay::Unknown04 = rows;
+        if (cResultsOverlay::NumRows < rows) {
+            cResultsOverlay::NumRows = rows;
         }
     }
 
@@ -3249,7 +3249,7 @@ void cRaceResultsOverlay::func_001B0688()
 {
     char* roster = reinterpret_cast<char*>(&gGameData) + 0x1278;
     int i;
-    for (i = 0; i < cResultsOverlay::Unknown04; i++) {
+    for (i = 0; i < cResultsOverlay::NumRows; i++) {
         D_0028B1C0[i] = -1;
     }
     for (i = 0; i < 8; i++) {
@@ -3262,21 +3262,21 @@ void cRaceResultsOverlay::func_001B0688()
     func_001AB478(87.0f);
     if (*reinterpret_cast<int*>(roster) == 1) {
         gResultsColumnPositions[0] = 180.0f;
-        cResultsOverlay::Unknown08 = 3;
+        cResultsOverlay::NumColumns = 3;
         widenText(reinterpret_cast<unsigned short*>(D_0028B270), roster + 8);
     } else {
         gResultsColumnPositions[0] = 40.0f;
-        cResultsOverlay::Unknown08 = 7;
+        cResultsOverlay::NumColumns = 7;
         widenText(reinterpret_cast<unsigned short*>(D_0028B270), roster + 8);
         widenText(reinterpret_cast<unsigned short*>(D_0028B270) + 0x1000, roster + 0x70);
     }
     D_0028AF60[0].Unknown04 = 1;
     D_0028AF60[1].Unknown04 = 5;
-    cResultsOverlay::Unknown04 = 2;
+    cResultsOverlay::NumRows = 2;
     for (i = 0; i < *reinterpret_cast<int*>(roster); i++) {
         int rows = func_001B0298(this, &D_0028AF60[i], 2);
-        if (cResultsOverlay::Unknown04 < rows) {
-            cResultsOverlay::Unknown04 = rows;
+        if (cResultsOverlay::NumRows < rows) {
+            cResultsOverlay::NumRows = rows;
         }
     }
     D_0028B1C0[0] = 0;
@@ -3311,9 +3311,9 @@ void cRaceResultsOverlay::func_001B09B8()
     gResultsColumnPositions[0] = 110.0f;
     gResultsColumnPositions[1] = 400.0f;
     func_0019A7F8(D_0028F670, text(0xE));
-    cResultsOverlay::Unknown04 = 0;
+    cResultsOverlay::NumRows = 0;
     NumPrompts = 0;
-    cResultsOverlay::Unknown08 = 1;
+    cResultsOverlay::NumColumns = 1;
     Prompts[0].Type = 2;
     Prompts[0].Text = text(0x72);
     NumPrompts++;
@@ -3370,14 +3370,14 @@ void cRaceResultsOverlay::renderBack()
     if (FIELD(int, 0x280)) {
         if (D_0027B810[0] == 2) {
             func_001AB870();
-            if (FIELD(int, 0x2A0) && cResultsOverlay::Unknown3C) {
+            if (FIELD(int, 0x2A0) && cResultsOverlay::BlinkOn) {
                 D_00295E90.func_0011ED18(7);
                 gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
                 for (int i = 0; i < FIELD(int, 0x2A0); i++) {
                     func_001A90B8(backdrop, 0x23, 0, D_002B6428[(&FIELD(int, 0x288))[i]], 118.0f, 0.5f, 0.5f);
                 }
             }
-        } else if (FIELD(int, 0x1D4) != 3 && cResultsOverlay::Unknown3C) {
+        } else if (FIELD(int, 0x1D4) != 3 && cResultsOverlay::BlinkOn) {
             func_001A90B8(backdrop, D_002B6418[FIELD(int, 0x1D4)], 8, FIELD(float, 0x284), 117.0f, 0.5f, 0.5f);
         }
     } else if (FIELD(int, 0x27C)) {
@@ -3389,7 +3389,7 @@ void cRaceResultsOverlay::renderBack()
         D_00295E90.func_0011ED18(6);
         float y = 145.0f;
         for (int i = 0; i < 3; i++) {
-            if (FIELD(int, 0x1D4) == i && cResultsOverlay::Unknown3C) {
+            if (FIELD(int, 0x1D4) == i && cResultsOverlay::BlinkOn) {
                 gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
             } else {
                 gShapeRenderer.setColour(1.0f, 0.6f, 0.6f, 0.6f);
@@ -3631,8 +3631,8 @@ void cViewHiScoresOverlay::onShow(int arg)
     func_0019A7F8(heading + 0x80, text(0x44));
     const tCoursePart* part = 0;
     int mode = *reinterpret_cast<int*>(reinterpret_cast<char*>(&gGameData) + 0x14F0);
-    Unknown04 = 5;
-    Unknown08 = 4;
+    NumRows = 5;
+    NumColumns = 4;
     switch (mode) {
     case 3:
     case 5:
@@ -3732,7 +3732,7 @@ void cNextRaceOverlay::onShow(int arg)
     gResultsColumnAlign[0] = 0;
     Selected = 0;
     NumPrompts = 0;
-    cResultsOverlay::Unknown08 = 1;
+    cResultsOverlay::NumColumns = 1;
     Prompts[0].Text = text(0x70);
     Prompts[0].Type = 0;
     for (int i = 0; i < 16; i++) {
@@ -3776,7 +3776,7 @@ void cNextRaceOverlay::func_001B1F60()
         *reinterpret_cast<const unsigned short**>(Unknown44 + 0xC4) = text(D_002B6440[event]);
     }
     func_0019A7F8(reinterpret_cast<unsigned short*>(gResultsHeadings), text(0x51));
-    cResultsOverlay::Unknown04 = settings.Count;
+    cResultsOverlay::NumRows = settings.Count;
     for (int i = 0; i < settings.Count; i++) {
         widenText(reinterpret_cast<unsigned short*>(D_0028B270 + i * 0x20), settings.Riders[i].Name);
         D_0028B1C0[i] = settings.Riders[i].Unknown50 == -1 ? -1 : 0;
@@ -3792,8 +3792,8 @@ void cNextRaceOverlay::setupNextShowoff()
 {
     gResultsColumnPositions[0] = 110.0f;
     gResultsColumnPositions[1] = 410.0f;
-    Unknown08 = 1;
-    Unknown04 = 0;
+    NumColumns = 1;
+    NumRows = 0;
     char* settings = reinterpret_cast<char*>(&gGameData);
     char* roster = settings + 0x1278;
     char* members = reinterpret_cast<char*>(this);
@@ -4024,8 +4024,8 @@ void cUnlockedOverlay::onShow(int arg)
         used[player] = 1;
     }
 
-    cResultsOverlay::Unknown08 = 0;
-    cResultsOverlay::Unknown04 = 0;
+    cResultsOverlay::NumColumns = 0;
+    cResultsOverlay::NumRows = 0;
     // The order the kinds are listed in; a line is left empty after the first two.
     int columns = 0;
     int column = 0;
@@ -4051,14 +4051,14 @@ void cUnlockedOverlay::onShow(int arg)
             LIST(0)
             LIST(9)
             LIST(10)
-            cResultsOverlay::Unknown08++;
+            cResultsOverlay::NumColumns++;
             names[column] = gGameData.func_00155370(i);
             if (counts[i][5] > 0 || counts[i][4] > 0) {
                 details[column] =
                     *reinterpret_cast<char**>(D_0027C380 + gGameData.func_00154C60(i) * 0x3C + 4);
             }
-            if (cResultsOverlay::Unknown04 < line) {
-                cResultsOverlay::Unknown04 = line;
+            if (cResultsOverlay::NumRows < line) {
+                cResultsOverlay::NumRows = line;
             }
             column++;
             line = 0;
@@ -4212,7 +4212,7 @@ void cHiScoreRecordOverlay::onShow(int arg)
     gResultsColumnPositions[2] = 335.0f;
     gResultsColumnPositions[3] = 455.0f;
     setColumnAlign(3, 1);
-    Unknown08 = 4;
+    NumColumns = 4;
     setColumnAlign(1, 0);
     setColumnAlign(2, 1);
     Selected = 0;
@@ -4242,7 +4242,7 @@ void cHiScoreRecordOverlay::onShow(int arg)
     func_0019A7F8(heading + 0x80, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x44));
     func_0019A7F8(heading + 0xC0, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x15));
     *reinterpret_cast<int*>(reinterpret_cast<char*>(this) + 0x100) = 0;
-    Unknown04 = 5;
+    NumRows = 5;
     *reinterpret_cast<int*>(reinterpret_cast<char*>(this) + 0x104) = -1;
     func_001B4580();
 }
@@ -4264,7 +4264,7 @@ void cHiScoreRecordOverlay::renderBack()
         func_001A90B8(this, 0x58, 0, 540.0f, 430.0f, 1.0f, 1.0f);
         func_001A90B8(this, 0x57, 0, 540.0f, 450.0f, 1.0f, 1.0f);
     }
-    if (Unknown3C) {
+    if (BlinkOn) {
         char* members = reinterpret_cast<char*>(this);
         cFont* font = D_002852F8.getGame()->TitleFont;
         char letter[2];

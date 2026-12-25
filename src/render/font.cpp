@@ -40,7 +40,7 @@ void cFont::linkFont(const char* data, int advance, int offsetY)
     OffsetX = file->OffsetX;
     OffsetY = file->OffsetY + offsetY;
     NumGlyphs = file->NumGlyphs;
-    Glyphs = new ("Glyphs", Unknown00) tGlyph[NumGlyphs];
+    Glyphs = new ("Glyphs", MemFlags) tGlyph[NumGlyphs];
 
     const tPackedGlyph* src = reinterpret_cast<const tPackedGlyph*>(data + file->GlyphTableOffset);
     for (int i = 0; i < NumGlyphs; i++) {
@@ -208,8 +208,8 @@ void cFont::downloadTexture(const SHAPE* shape)
     } while (!(shape->height < size));
     Unknown2C = Unknown28 = shape->width < size ? size : shape->width;
 
-    char* pixels = new ("FontTemp", Unknown00 ? 0 : 0x10) char[Unknown28 * Unknown2C];
-    char* palette = new ("FontPalTemp", Unknown00 ? 0 : 0x10) char[0x400];
+    char* pixels = new ("FontTemp", MemFlags ? 0 : 0x10) char[Unknown28 * Unknown2C];
+    char* palette = new ("FontPalTemp", MemFlags ? 0 : 0x10) char[0x400];
     MEM_fill(pixels, 0, Unknown28 * Unknown2C);
     MEM_fill(pixels, 0, 0x400); // the palette was probably meant
 

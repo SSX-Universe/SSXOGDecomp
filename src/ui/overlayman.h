@@ -31,8 +31,8 @@ public:
     virtual cPauseMenuOverlay* getPauseMenuOverlay() { return 0; }
     virtual cRaceResultsOverlay* getRaceResultsOverlay() { return 0; }
     virtual cPopFinishOverlay* getPopFinishOverlay() { return 0; }
-    virtual void saveFlags() { Unknown14 = Flags; }
-    virtual void restoreFlags() { Flags = Unknown14; }
+    virtual void saveFlags() { SavedFlags = Flags; }
+    virtual void restoreFlags() { Flags = SavedFlags; }
     virtual void renderBack() {} // draws
     virtual void renderFront() {}
     virtual void updateOverlay() {} // the update
@@ -42,8 +42,8 @@ public:
 
     void SetUnknown04(bool a, bool b) // descriptive name (inline in the manager's constructor)
     {
-        Unknown04 = a;
-        Unknown08 = b;
+        BlocksInput = a;
+        PausesGame = b;
     }
     void func_001C0068(int index, float a, float b, int arg, float c, float d); // not found in this game yet
     void func_001A37C0(int arg);
@@ -56,11 +56,11 @@ public:
     void playConfirmSound();
 
     /* 0x00 */ int Flags;
-    /* 0x04 */ bool Unknown04;
-    /* 0x08 */ bool Unknown08;
-    /* 0x0C */ int Unknown0C; // how long the buttons have been held
-    /* 0x10 */ int Unknown10; // the buttons held
-    /* 0x14 */ int Unknown14; // Flags saved by saveFlags
+    /* 0x04 */ bool BlocksInput; // descriptive name
+    /* 0x08 */ bool PausesGame; // descriptive name
+    /* 0x0C */ int HeldFrames; // how long the buttons have been held; descriptive name
+    /* 0x10 */ int HeldButtons; // the buttons held; descriptive name
+    /* 0x14 */ int SavedFlags; // Flags saved by saveFlags; descriptive name
     /* 0x18 */ // vtable pointer
 };
 

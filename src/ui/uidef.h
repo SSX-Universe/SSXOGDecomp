@@ -112,75 +112,75 @@ public:
     virtual int unknownSlot26();
     virtual int unknownSlot27();
 
-    void func_002ACBF8(int value) { Unknown74 = value; }
-    int func_002ACBF0() { return Unknown74; }
-    void func_002ACC00(int value) { Unknown70 = value; }
-    int func_002ACC08() { return Unknown70; }
-    void func_002ACC10(tVec4F* out) { *out = Unknown60; }
-    tVec4F* func_002ACC38() { return &Unknown60; }
-    void func_002ACCB0(int value) { Unknown28 = value; }
-    int func_002ACCB8() { return Unknown28; }
-    void func_002ACCC0(int value) { Unknown24 = value; }
-    int func_002ACCC8() { return Unknown24; }
-    void func_002ACCD0(int value) { Unknown20 = value; }
-    int func_002ACCD8() { return Unknown20; }
-    void func_002ACCE0(int value) { Unknown30 = value; }
-    int func_002ACCE8() { return Unknown30; }
-    int func_002ACD00() { return Unknown14; }
-    int func_002ACD08() { return Unknown10; }
+    void func_002ACBF8(int value) { HashName = value; }
+    int func_002ACBF0() { return HashName; }
+    void func_002ACC00(int value) { DrawLayer = value; }
+    int func_002ACC08() { return DrawLayer; }
+    void func_002ACC10(tVec4F* out) { *out = Colour; }
+    tVec4F* func_002ACC38() { return &Colour; }
+    void func_002ACCB0(int value) { TweenDuration = value; }
+    int func_002ACCB8() { return TweenDuration; }
+    void func_002ACCC0(int value) { TweenTime = value; }
+    int func_002ACCC8() { return TweenTime; }
+    void func_002ACCD0(int value) { TweenKind = value; }
+    int func_002ACCD8() { return TweenKind; }
+    void func_002ACCE0(int value) { TweenReversed = value; }
+    int func_002ACCE8() { return TweenReversed; }
+    int func_002ACD00() { return Visible; }
+    int func_002ACD08() { return Active; }
     t3Vector& func_002ACA88(const t3Vector& value);
     void func_002ACAA8(float x, float y, float z) { func_002ACA88(t3Vector(x, y, z)); }
-    void func_002ACAD0(t3Vector* out) { *out = Unknown90; }
-    t3Vector* func_002ACAF0() { return &Unknown90; }
-    void func_002ACBA0(t4Vector* out) { *out = Unknown80; }
-    t4Vector* func_002ACBB0() { return &Unknown80; }
+    void func_002ACAD0(t3Vector* out) { *out = Rotation; }
+    t3Vector* func_002ACAF0() { return &Rotation; }
+    void func_002ACBA0(t4Vector* out) { *out = Position; }
+    t4Vector* func_002ACBB0() { return &Position; }
     void func_002AC348(int index, const t4Vector& value);
-    // Sets up a tween of the given kind to a target: Unknown20 = kind, Unknown28 = duration, Unknown2C = loop flag,
-    // and resets Unknown18/24/30 (the update slot counts Unknown24 up to Unknown28). Callers pass a 0 or 1 loop flag.
+    // Sets up a tween of the given kind to a target: TweenKind = kind, TweenDuration = duration, TweenRepeat = loop flag,
+    // and resets TweenStarted/24/30 (the update slot counts TweenTime up to TweenDuration). Callers pass a 0 or 1 loop flag.
     void func_002AC3B0(int kind, const t4Vector& target, int duration, int loop);
     void func_002ACC40(float x, float y, float z, float w) { unknownSlot9(tVec4F(x, y, z, w)); }
     void func_002ACB20(const t4Vector& value); // moves the thing so that its position becomes value
     void func_002ACB70(float x, float y, float z, float w) { func_002ACB20(t4Vector(x, y, z, w)); }
 
-    /* 0x10 */ int Unknown10;
-    /* 0x14 */ int Unknown14;
-    /* 0x18 */ int Unknown18;
-    /* 0x1C */ int Unknown1C;
-    /* 0x20 */ int Unknown20;
-    /* 0x24 */ int Unknown24;
-    /* 0x28 */ int Unknown28;
-    /* 0x2C */ int Unknown2C;
-    /* 0x30 */ int Unknown30;
+    /* 0x10 */ int Active;
+    /* 0x14 */ int Visible;
+    /* 0x18 */ int TweenStarted;
+    /* 0x1C */ int HasTweenStart;
+    /* 0x20 */ int TweenKind;
+    /* 0x24 */ int TweenTime;
+    /* 0x28 */ int TweenDuration;
+    /* 0x2C */ int TweenRepeat;
+    /* 0x30 */ int TweenReversed;
     /* 0x34 */ int Unknown34[3];
-    /* 0x40 */ t4Vector Unknown40;
-    /* 0x50 */ t4Vector Unknown50;
-    /* 0x60 */ tVec4F Unknown60;
-    /* 0x70 */ int Unknown70;
-    /* 0x74 */ int Unknown74;
+    /* 0x40 */ t4Vector TweenStart;
+    /* 0x50 */ t4Vector TweenTarget;
+    /* 0x60 */ tVec4F Colour;
+    /* 0x70 */ int DrawLayer;
+    /* 0x74 */ int HashName;
     /* 0x78 */ int Unknown78[2];
-    /* 0x80 */ t4Vector Unknown80;
-    /* 0x90 */ t3Vector Unknown90;
+    /* 0x80 */ t4Vector Position;
+    /* 0x90 */ t3Vector Rotation;
     /* 0x9C */ int Unknown9C;
 };
 
 inline cFE3DThing::cFE3DThing()
-    : Unknown10(0),
-      Unknown14(1),
-      Unknown18(0),
-      Unknown1C(0),
-      Unknown20(0),
-      Unknown24(0),
-      Unknown28(1),
-      Unknown2C(0),
-      Unknown30(0),
-      Unknown40(0.0f, 0.0f, 0.0f, 0.0f),
-      Unknown50(0.0f, 0.0f, 0.0f, 0.0f),
-      Unknown60(1.0f, 1.0f, 1.0f, 1.0f),
-      Unknown70(0),
-      Unknown74(0)
+    : Active(0),
+      Visible(1),
+      TweenStarted(0),
+      HasTweenStart(0),
+      TweenKind(0),
+      TweenTime(0),
+      TweenDuration(1),
+      TweenRepeat(0),
+      TweenReversed(0),
+      TweenStart(0.0f, 0.0f, 0.0f, 0.0f),
+      TweenTarget(0.0f, 0.0f, 0.0f, 0.0f),
+      Colour(1.0f, 1.0f, 1.0f, 1.0f),
+      DrawLayer(0),
+      HashName(0)
 {
-    Unknown80 = t4Vector(0.0f, 0.0f, 0.0f, 1.0f);
-    Unknown90 = t3Vector(0.0f, 0.0f, 0.0f);
+    Position = t4Vector(0.0f, 0.0f, 0.0f, 1.0f);
+    Rotation = t3Vector(0.0f, 0.0f, 0.0f);
 }
 
 struct t4Matrix;

@@ -177,13 +177,13 @@ public:
         NumPrompts++;
     }
 
-    /* 0x04 */ int Unknown04;
-    /* 0x08 */ int Unknown08;
+    /* 0x04 */ int NumRows; // descriptive name
+    /* 0x08 */ int NumColumns; // descriptive name
     /* 0x0C */ tResultsPrompt Prompts[5];
     /* 0x34 */ int NumPrompts;
     /* 0x38 */ int Selected;
-    /* 0x3C */ int Unknown3C; // the blinking cursor's state
-    /* 0x40 */ int Unknown40; // and its frame
+    /* 0x3C */ int BlinkOn; // the blinking cursor's state; descriptive name
+    /* 0x40 */ int BlinkTicks; // and its frame; descriptive name
 };
 
 class cViewHiScoresOverlay : public cResultsOverlay {

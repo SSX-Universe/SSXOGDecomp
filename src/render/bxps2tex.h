@@ -46,27 +46,27 @@ struct tARGB {
 
 // One texture of the PS2 texture manager (0x58 bytes; Tricky's is 0x5C). Only what decompiled code uses is named.
 struct tPS2TexEntry {
-    /* 0x00 */ eGMTexLockType Unknown00;
+    /* 0x00 */ eGMTexLockType LockType;
     /* 0x04 */ char Name[8];
-    /* 0x0C */ int Unknown0C; // its size in 256 byte units
+    /* 0x0C */ int Size; // its size in 256 byte units
     /* 0x10 */ int Width;
     /* 0x14 */ int WidthLog2; // -1 unless the width is a power of two up to 512
     /* 0x18 */ int Height;
     /* 0x1C */ int HeightLog2;
     /* 0x20 */ int TexelFormat; // 0 is 32 bit, 2 is 16 bit, 0x13 is 8 bit with a palette
     /* 0x24 */ int Block; // the texture's block in the manager's block table, or -1
-    /* 0x28 */ char* Unknown28; // freed with the texture
+    /* 0x28 */ char* DataMemory; // freed with the texture
     /* 0x2C */ char* Data;
     /* 0x30 */ int Slot; // its slot in the manager's slot list, or -1
-    /* 0x34 */ char* Unknown34; // freed with the texture
+    /* 0x34 */ char* PaletteMemory; // freed with the texture
     /* 0x38 */ char* Palette;
-    /* 0x3C */ int Unknown40; // Tricky's members from here on are 4 lower (its swizzle flag is not here)
-    /* 0x40 */ eGMTexLockType Unknown44;
-    /* 0x44 */ eGMTexLockType Unknown48;
-    /* 0x48 */ int Unknown4C;
-    /* 0x4C */ int Unknown50;
-    /* 0x50 */ int Unknown54;
-    /* 0x54 */ float Unknown58; // how much the texture is wanted; it decays each update
+    /* 0x3C */ int NumMipLevels; // Tricky's members from here on are 4 lower (its swizzle flag is not here)
+    /* 0x40 */ eGMTexLockType MipKind;
+    /* 0x44 */ eGMTexLockType Kind;
+    /* 0x48 */ int LodLCM;
+    /* 0x4C */ int LodL;
+    /* 0x50 */ int LodK;
+    /* 0x54 */ float Priority; // how much the texture is wanted; it decays each update
 };
 
 // One block of GS memory in the manager's block table (0x14 bytes).
@@ -80,7 +80,7 @@ struct tPS2TexBlock {
 
 // descriptive name: the blocks of one size (0x18 bytes).
 struct tPS2TexBlockSize {
-    /* 0x00 */ int Unknown00;
+    /* 0x00 */ int Flags;
     /* 0x04 */ int Size; // in 256 byte units
     /* 0x08 */ int Count;
     /* 0x0C */ tPS2TexBlock* Unknown0C; // set to the first block too
@@ -100,8 +100,8 @@ struct tPS2TexBucket {
 
 // One slot of the manager's slot list (0x10 bytes).
 struct tPS2TexSlot {
-    /* 0x00 */ int Unknown00;
-    /* 0x04 */ int Unknown04;
+    /* 0x00 */ int Address;
+    /* 0x04 */ int Size;
     /* 0x08 */ int Unknown08;
     /* 0x0C */ int Texture; // the texture in the slot, or -1
 };
@@ -148,26 +148,26 @@ public:
     } Settings[3];
     /* 0x24 */ int NumTextures;
     /* 0x28 */ tPS2TexEntry* Textures; // one entry per texture id, 2000 of them
-    /* 0x2C */ int Unknown14;
-    /* 0x30 */ int Unknown18;
+    /* 0x2C */ int NumPalettes;
+    /* 0x30 */ int LoadMemFlags;
     /* 0x34 */ int NumLoadTextures;
-    /* 0x38 */ int Unknown20;
+    /* 0x38 */ int NumLoadPalettes;
     /* 0x3C */ tPS2TexEntry* LoadTextures;
     /* 0x40 */ int NumLockedTextures;
-    /* 0x44 */ int Unknown2C;
-    /* 0x48 */ int Unknown30;
+    /* 0x44 */ int NumBlockSizes;
+    /* 0x48 */ int BlockMemory;
     /* 0x4C */ tPS2TexBlockSize* BlockSizes; // descriptive name
-    /* 0x50 */ int Unknown38;
+    /* 0x50 */ int NumBlocks;
     /* 0x54 */ tPS2TexBlock* Blocks;
-    /* 0x58 */ int Unknown40;
-    /* 0x5C */ int Unknown44;
-    /* 0x60 */ int Unknown48;
-    /* 0x64 */ int Unknown4C;
-    /* 0x68 */ long MipAddresses[3]; // descriptive name: MIPTBP1 values, picked by the texture's Unknown44
+    /* 0x58 */ int NumFixedBlockSizes;
+    /* 0x5C */ int MipTextureHigh8;
+    /* 0x60 */ int MipTexture8Bit;
+    /* 0x64 */ int MipTexture32Bit;
+    /* 0x68 */ long MipAddresses[3]; // descriptive name: MIPTBP1 values, picked by the texture's MipTextureHigh8
     /* 0x80 */ int NumSlots;
     /* 0x84 */ tPS2TexSlot* Slots;
-    /* 0x88 */ int Unknown70;
-    /* 0x8C */ int Unknown74;
+    /* 0x88 */ int BoundTexture1;
+    /* 0x8C */ int BoundTexture2;
 }; // 0x90 bytes, by cPS2GraphicsMan::Init's allocation
 
 // descriptive name: one pair of textures with the draw states used with it (0x10 bytes).
@@ -287,8 +287,8 @@ public:
     /* 0xD080 */ tDrawStateNode* CurrentDrawState;
     /* 0xD084 */ int CurrentUnknown1C;
     /* 0xD088 */ int CurrentUnknown20;
-    /* 0xD08C */ unsigned int Unknown_FA64;
-    /* 0xD090 */ unsigned int Unknown_FA68;
+    /* 0xD08C */ unsigned int ZBufferFormat;
+    /* 0xD090 */ unsigned int ZBufferPage;
     /* 0xD094 */ char UnknownFA6C[4];
 };
 
