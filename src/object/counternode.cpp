@@ -351,7 +351,7 @@ void cCounterNode::writeToReplayFrame(cBxReplayFrame* data)
 // The static initialiser: builds the three colours of ui/overlaycolours.h.
 INCLUDE_ASM("object/counternode", _GLOBAL_$I$__15cControllerNodeiiP15tInstanceRecord);
 #ifdef SKIP_ASM
-// 98%: the same code. Emitted for the statics of ui/overlaycolours.h; splat leaves the address of the third
+// 100%: the same code. Emitted for the statics of ui/overlaycolours.h; splat leaves the address of the third
 // (0x002C6150) as raw numbers in retail's listing, which the checker can't pair with OverlayYellow.
 #endif
 

@@ -119,11 +119,6 @@ static inline float clampUnit(float value)
 // ee-gcc converts inline; retail calls libgcc's routine for these (constant) ones.
 extern "C" unsigned int fptoui(float value);
 
-static inline unsigned int colourByte(float value)
-{
-    return static_cast<unsigned int>(value * 128.0f);
-}
-
 static inline void setColourScale(cUnknown2913B0& graphics, const tRGB& colour)
 {
     graphics.Unknown22C[0] = static_cast<unsigned int>(clampUnit(colour.R) * 128.0f);

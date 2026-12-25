@@ -110,7 +110,7 @@ void func_001E8018(cObjUnknown346488* course)
 
 INCLUDE_ASM("_Unknown/tu_001E8018", func_001E8420__FP17cObjUnknown346488P15tInstanceRecordPC8t4MatrixP10tLightMats);
 #ifdef SKIP_ASM
-// 95%: the same calls; retail keeps the arguments in other registers
+// 95.2%: the same calls; retail keeps the arguments in other registers
 // Draws the model of the instance the record names, unless it is hidden.
 void func_001E8420(cObjUnknown346488* course, tInstanceRecord* record, const t4Matrix* matrix, tLightMats* lights)
 {
@@ -204,7 +204,7 @@ void func_001E84F8(cObjUnknown346488* course)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E8018", _GLOBAL_$I$func_001E8420__FP17cObjUnknown346488P15tInstanceRecordPC8t4MatrixP10tLightMats);
+INCLUDE_ASM("_Unknown/tu_001E8018", _GLOBAL_$I$func_001E8018__FP17cObjUnknown346488);
 
 INCLUDE_ASM("_Unknown/tu_001E8018", func_001E8960__FP14cUnknown295E90iif);
 #ifdef SKIP_ASM

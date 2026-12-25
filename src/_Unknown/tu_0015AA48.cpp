@@ -293,7 +293,7 @@ cBoarder* cBxCamera::func_0015BD28()
 
 INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015BD30__9cBxCamera);
 #ifdef SKIP_ASM
-// 91.3%: the copies of the targets load and store their members in another order.
+// 91.4%: the copies of the targets load and store their members in another order.
 // Keeps the targets of the last frame and brings them up to date.
 void cBxCamera::func_0015BD30()
 {
@@ -1448,7 +1448,7 @@ INCLUDE_ASM("_Unknown/tu_0015AA48", _$_14cOfflineObject);
 
 INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015F380);
 #ifdef SKIP_ASM
-// 14%: retail returns the t3Vector through $a0 with the scale in $f12; this is only the arithmetic.
+// 14.2%: retail returns the t3Vector through $a0 with the scale in $f12; this is only the arithmetic.
 // This file's copy of a vector divided by a number.
 extern "C" void func_0015F380(t3Vector* out, const t3Vector* v, float scale)
 {

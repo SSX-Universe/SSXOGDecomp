@@ -92,7 +92,7 @@ void cUnknown295E90::func_001BDB68(const t4Vector& center, float radius, const t
 
 INCLUDE_ASM("render/unknown295e90", func_001BE110__14cUnknown295E90RC8t4VectorT1);
 #ifdef SKIP_ASM
-// 86.5%: retail keeps the two matrices' addresses in other saved registers.
+// 86.6%: retail keeps the two matrices' addresses in other saved registers.
 // Which way the box is out of the view: 1 when every corner is outside the same side, 2 when some corner is
 // outside, 0 when the box is inside.
 int cUnknown295E90::func_001BE110(const t4Vector& min, const t4Vector& max)
@@ -144,7 +144,7 @@ int cUnknown295E90::func_001BE110(const t4Vector& min, const t4Vector& max)
 
 INCLUDE_ASM("render/unknown295e90", func_001BE3C0__14cUnknown295E90P5SHAPEi);
 #ifdef SKIP_ASM
-// 70%: the arguments and the address of D_002913B0 land in other saved registers, and retail computes the
+// 69.9%: the arguments and the address of D_002913B0 land in other saved registers, and retail computes the
 // decompressed data's address before func_0023BD30. Behaviour read from the assembly.
 void cUnknown295E90::func_001BE3C0(SHAPE* shape, int textureId)
 {
@@ -196,7 +196,7 @@ int cUnknown295E90::func_001BE538(SHAPE* shape, const char* name, int type)
 
 INCLUDE_ASM("render/unknown295e90", func_001BE618__14cUnknown295E90P5SHAPET1PCci);
 #ifdef SKIP_ASM
-// 51%: retail sets both flags with branches; every form tried compiles to movn/sltiu.
+// 51.2%: retail sets both flags with branches; every form tried compiles to movn/sltiu.
 int cUnknown295E90::func_001BE618(SHAPE* shape, SHAPE* clut, const char* name, int type)
 {
     int bits = 1;
@@ -453,7 +453,7 @@ INCLUDE_ASM("render/unknown295e90", __14cUnknown2913B0);
 // The constructor is the compiler's own, made for the definition below.
 #endif
 
-INCLUDE_ASM("render/unknown295e90", _GLOBAL_$I$func_001BE110__14cUnknown295E90RC8t4VectorT1);
+INCLUDE_ASM("render/unknown295e90", _GLOBAL_$I$func_001BDB68__14cUnknown295E90RC8t4VectorfRC5tARGBi);
 #ifdef SKIP_ASM
 // The static initialiser constructs the two graphics objects of these definitions.
 cUnknown2913B0 D_002913B0;

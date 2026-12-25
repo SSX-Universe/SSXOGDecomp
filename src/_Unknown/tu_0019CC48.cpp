@@ -392,7 +392,7 @@ void cAnimObjectNode::writeToReplayFrame(cBxReplayFrame* data)
 
 INCLUDE_ASM("_Unknown/tu_0019CC48", func_00122C30__15cAnimObjectNode);
 #ifdef SKIP_ASM
-// 55%: retail copies the vectors member by member and asserts the matrix's alignment three times; the calls match
+// 54.8%: retail copies the vectors member by member and asserts the matrix's alignment three times; the calls match
 // Makes the bounds: a cube around the instance that holds it whichever way it is turned.
 void cAnimObjectNode::func_00122C30()
 {
@@ -432,7 +432,7 @@ void cAnimObjectNode::func_00122C30()
 
 INCLUDE_ASM("_Unknown/tu_0019CC48", func_0019E598__15cAnimObjectNodeRC8t4VectorRC8t3Vector);
 #ifdef SKIP_ASM
-// 77.5%: retail loads value.X before it loads Bounds again; here after.
+// 100%: retail loads value.X before it loads Bounds again; here after.
 void cAnimObjectNode::func_0019E598(const t4Vector& center, const t3Vector& value)
 {
     if (Bounds) {
@@ -780,7 +780,7 @@ INCLUDE_ASM("_Unknown/tu_0019CC48", func_0019F3B8__15cAnimObjectNode);
 // This file's copy of the frame class's empty inline destructor (calls go to 0x0016A558).
 INCLUDE_ASM("_Unknown/tu_0019CC48", func_0019F4E8);
 #ifdef SKIP_ASM
-// 100% as a plain function: the class has another name at another address.
+// Written as a plain function: the class has another name at another address.
 extern "C" void func_0019F4E8(void* self, int flags)
 {
     if (flags & 1) {
@@ -820,7 +820,7 @@ int cAnimObjectNode::func_00122C80()
 // This file's copy of cTexFlip's inline destructor (calls go to _$_8cTexFlip).
 INCLUDE_ASM("_Unknown/tu_0019CC48", func_0019F5A8);
 #ifdef SKIP_ASM
-// 97%: the vtable has to be named by its address here (the compiler's own name for it can't be declared).
+// The vtable has to be named by its address here (the compiler's own name for it can't be declared).
 extern int D_002A98B8[]; // _vt$8cTexFlip
 extern "C" void func_0019F5A8(void* self, int flags)
 {

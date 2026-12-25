@@ -296,7 +296,7 @@ extern "C" void func_001BFA48() { func_001E84F8(&D_00299CC8); }
 
 INCLUDE_ASM("_Unknown/tu_001BF300", __14cUnknown2B6DB0i);
 #ifdef SKIP_ASM
-// 95%: retail keeps the format string's address in a saved register before the model name lookup.
+// 95.0%: retail keeps the format string's address in a saved register before the model name lookup.
 cUnknown2B6DB0::cUnknown2B6DB0(int bucket) : cBxObjNode(bucket)
 {
     char path[0x100];
@@ -359,7 +359,7 @@ void cUnknown2B6DB0::func_001BFB38()
 
 INCLUDE_ASM("_Unknown/tu_001BF300", __14cUnknownGame34i);
 #ifdef SKIP_ASM
-// 94%: the prologue saves registers in another order (retail forms the file name's address in v0 first).
+// 94.4%: the prologue saves registers in another order (retail forms the file name's address in v0 first).
 cUnknownGame34::cUnknownGame34(int count)
 {
     Count = count;
@@ -384,7 +384,7 @@ cUnknownGame34::~cUnknownGame34()
 
 INCLUDE_ASM("_Unknown/tu_001BF300", func_001BFE80__14cUnknownGame34);
 #ifdef SKIP_ASM
-// 75%: retail keeps the count in a second register and steps the pointer and the offset separately.
+// 75.2%: retail keeps the count in a second register and steps the pointer and the offset separately.
 tFenceMesh* cUnknownGame34::func_001BFE80()
 {
     tFenceMesh* mesh = Meshes;
@@ -400,7 +400,7 @@ tFenceMesh* cUnknownGame34::func_001BFE80()
 
 INCLUDE_ASM("_Unknown/tu_001BF300", func_001BFED8__14cUnknownGame34P10tFenceMesh);
 #ifdef SKIP_ASM
-// 67%: as func_001BFE80.
+// 66.9%: as func_001BFE80.
 void cUnknownGame34::func_001BFED8(tFenceMesh* mesh)
 {
     tFenceMesh* m = Meshes;

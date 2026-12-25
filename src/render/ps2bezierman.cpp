@@ -750,7 +750,7 @@ void cPS2BezierMan::func_001D7030()
 }
 #endif
 
-INCLUDE_ASM("render/ps2bezierman", _GLOBAL_$I$__13cPS2BezierMan);
+INCLUDE_ASM("render/ps2bezierman", _GLOBAL_$I$func_001D5D98__FP17cObjUnknown346488);
 
 INCLUDE_ASM("render/ps2bezierman", func_001D7BD8__14cUnknown295E90iif);
 #ifdef SKIP_ASM
