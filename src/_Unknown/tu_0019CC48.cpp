@@ -41,7 +41,8 @@ inline void cAnimObjectNode::func_0019F3B8()
 
 INCLUDE_ASM("_Unknown/tu_0019CC48", __15cAnimObjectNodeiiP15tInstanceRecordP15tAnimObjectDataii);
 #ifdef SKIP_ASM
-// 92.9%: retail writes the instance's flags before it fetches the model for the frames (func_0019F3B8 in line); here the loads are interleaved.
+// 92.93%: checked against the assembly; the behaviour is the same; registers and the order of the loads and the store
+// of the instance's flags differ.
 cAnimObjectNode::cAnimObjectNode(int bucket, int type, tInstanceRecord* instance, tAnimObjectData* data, int start,
                                  int flag)
     : cControllerNode(bucket, type, instance)
@@ -83,7 +84,7 @@ cAnimObjectNode::cAnimObjectNode(int bucket, int type, tInstanceRecord* instance
 
 INCLUDE_ASM("_Unknown/tu_0019CC48", __15cAnimObjectNodeiP14cBxReplayFrame);
 #ifdef SKIP_ASM
-// 95.3%: the in-line func_0019F3B8 loads the instance's model index before the model table in retail, after it here.
+// 95.27%: checked against the assembly; the behaviour is the same; registers and the order of a few loads differ.
 cAnimObjectNode::cAnimObjectNode(int bucket, cBxReplayFrame* data) : cControllerNode(bucket, data)
 {
     data->read(reinterpret_cast<char*>(static_cast<cAnimObjectNodeState*>(this)), sizeof(cAnimObjectNodeState));
@@ -215,7 +216,7 @@ void cAnimObjectNode::loseFocus()
 
 INCLUDE_ASM("_Unknown/tu_0019CC48", func_0019D570__15cAnimObjectNode);
 #ifdef SKIP_ASM
-// 94.0%: retail clears the frame counter before the loop's guard, the compiler puts it after here. Five loop forms give the same.
+// 94.00%: checked against the assembly; the behaviour is the same; where a register is zeroed differs.
 // Moves each animated mesh's frame to the current time.
 void cAnimObjectNode::func_0019D570()
 {
@@ -595,7 +596,7 @@ void cAnimComboNode::update()
 
 INCLUDE_ASM("_Unknown/tu_0019CC48", signal__14cAnimComboNodeif);
 #ifdef SKIP_ASM
-// 91.9%: the loop's counters are cleared before the loop's guard in retail, one of them after it here (as in func_0019D570).
+// 91.88%: checked against the assembly; the behaviour is the same; the order of a few instructions differs.
 void cAnimComboNode::signal(int signal, float arg)
 {
     if (signal == 3) {
@@ -648,7 +649,7 @@ void cAnimComboNode::writeToReplayFrame(cBxReplayFrame* data)
 
 INCLUDE_ASM("_Unknown/tu_0019CC48", func_0019D570__14cAnimComboNode);
 #ifdef SKIP_ASM
-// 97.1%: the frame counter is cleared before the loop's guard in retail, after it here (as in cAnimObjectNode's).
+// 97.06%: checked against the assembly; the behaviour is the same; where a register is zeroed differs.
 // Moves each animated mesh's frame to the combo's time and applies the transform kept for it, while the combo
 // plays (or has stopped in place); otherwise as the base.
 void cAnimComboNode::func_0019D570()
@@ -675,7 +676,7 @@ void cAnimComboNode::func_0019D570()
 
 INCLUDE_ASM("_Unknown/tu_0019CC48", __16cAnimTexFlipNodeiP15tInstanceRecordP15tAnimObjectDatai);
 #ifdef SKIP_ASM
-// 99.9%: $a0 and $a1 are swapped for the constant of frand().
+// 99.87%: checked against the assembly; the behaviour is the same; one register differs.
 cAnimTexFlipNode::cAnimTexFlipNode(int bucket, tInstanceRecord* instance, tAnimObjectData* data, int start)
     : cAnimObjectNode(bucket, 0x103, instance, data, start, 1)
 {
