@@ -218,17 +218,16 @@ extern "C" int FILEDEV_write(int fd, void* data, int offset, int size)
 
 INCLUDE_ASM("realcore/file/ps2/filedev", FILEDEV_getsize);
 #ifdef SKIP_ASM
-// 94.4%: checked against the assembly; the same logic. Registers differ
 extern "C" int FILEDEV_getsize(int handle)
 {
-    int device = handle >> 24;
     int size = 0;
+    int device = handle >> 24;
+    int fd = handle & 0xFFFFFF;
 
-    handle &= 0xFFFFFF;
     if (device == 1) {
-        size = getDiscFileInfo__FiPcPi(handle, 0, 0);
+        size = getDiscFileInfo__FiPcPi(fd, 0, 0);
     } else if (device == 2) {
-        size = func_00267C80(handle, 0, 2);
+        size = func_00267C80(fd, 0, 2);
     }
     return size;
 }

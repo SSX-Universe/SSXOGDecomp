@@ -45,7 +45,6 @@ inline int bigsize(const void* data)
 
 INCLUDE_ASM("realcore/file/cmn/locatbig", BIG_locateentryz);
 #ifdef SKIP_ASM
-// 93.9%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 // Finds the member with this name (or, with a null name, this index) in a BIG header. Stores its offset and size
 // and returns its name, or 0.
 extern "C" char* BIG_locateentryz(const void* data, const char* name, int index, int* offset, int* size)
@@ -59,35 +58,33 @@ extern "C" char* BIG_locateentryz(const void* data, const char* name, int index,
     case 1:
         entry = header + 6;
         while (entry < end) {
-            char* entryname = const_cast<char*>(entry) + 6;
-            if ((name == 0 && i == index) || (name != 0 && stricmp_(entryname, name) == 0)) {
+            if ((name == 0 && i == index) || (name != 0 && stricmp_(entry + 6, name) == 0)) {
                 if (offset != 0) {
                     *offset = getm(entry, 3);
                 }
                 if (size != 0) {
                     *size = getm(entry + 3, 3);
                 }
-                return entryname;
+                return const_cast<char*>(entry + 6);
             }
             i++;
-            entry = entry + libc__strlen__FPCc(entryname) + 7;
+            entry = entry + libc__strlen__FPCc(entry + 6) + 7;
         }
         break;
     case 2:
         entry = header + 16;
         while (entry < end) {
-            char* entryname = const_cast<char*>(entry) + 8;
-            if ((name == 0 && i == index) || (name != 0 && stricmp_(entryname, name) == 0)) {
+            if ((name == 0 && i == index) || (name != 0 && stricmp_(entry + 8, name) == 0)) {
                 if (offset != 0) {
                     *offset = getm(entry, 4);
                 }
                 if (size != 0) {
                     *size = getm(entry + 4, 4);
                 }
-                return entryname;
+                return const_cast<char*>(entry + 8);
             }
             i++;
-            entry = entry + libc__strlen__FPCc(entryname) + 9;
+            entry = entry + libc__strlen__FPCc(entry + 8) + 9;
         }
         break;
     }

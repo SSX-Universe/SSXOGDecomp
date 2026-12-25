@@ -163,50 +163,47 @@ extern "C" void* REAL__MEM_alloc(const char* name, int size, int flags)
 
 INCLUDE_ASM("mem/memalloc", REAL__MEM_free);
 #ifdef SKIP_ASM
-// 96.8%: checked against the assembly; the same logic. Registers and the order of the first merge differ
-// Frees a block: joins it with free neighbours and puts it on its class's free list.
 extern "C" int REAL__MEM_free(void* data)
 {
-    if (data == 0) {
-        return 1;
-    }
-    MEMCLASS* mem = memclass[static_cast<MEMBLOCK*>(data)[-1].type & 0xF];
-    if (mem->mutex) {
-        takeThreadLock(mem->mutex);
-    }
-    MEMBLOCK* block = static_cast<MEMBLOCK*>(data) - 1;
-    MEMBLOCK* prev = block->prev;
-    MEMBLOCK* next = block->next;
-    if (prev->type & 0x4000) {
-        FREEBLOCK* free = reinterpret_cast<FREEBLOCK*>(prev);
-        prev->type &= ~0x4000;
-        FREEBLOCK* before = free->prevfree;
-        FREEBLOCK* after = free->nextfree;
-        prev->signature = 0x424F;
-        block = prev;
-        prev = block->prev;
-        block->next = next;
-        before->nextfree = after;
-        prev->next = block;
-        after->prevfree = before;
-        next->prev = block;
-    }
-    if (next->type & 0x4000) {
-        FREEBLOCK* free = reinterpret_cast<FREEBLOCK*>(next);
-        FREEBLOCK* before = free->prevfree;
-        next->type &= ~0x4000;
-        next->signature = 0x424F;
-        FREEBLOCK* after = free->nextfree;
-        next = next->next;
-        block->prev = prev;
-        before->nextfree = after;
-        block->next = next;
-        after->prevfree = before;
-        next->prev = block;
-    }
-    FREE_add(mem, block);
-    if (mem->mutex) {
-        releaseThreadLock(mem->mutex);
+    if (data) {
+        MEMCLASS* mem = memclass[static_cast<MEMBLOCK*>(data)[-1].type & 0xF];
+        if (mem->mutex) {
+            takeThreadLock(mem->mutex);
+        }
+        MEMBLOCK* block = static_cast<MEMBLOCK*>(data) - 1;
+        MEMBLOCK* prev = block->prev;
+        MEMBLOCK* next = block->next;
+        if (prev->type & 0x4000) {
+            FREEBLOCK* free = reinterpret_cast<FREEBLOCK*>(prev);
+            FREEBLOCK* before = free->prevfree;
+            FREEBLOCK* after = free->nextfree;
+            before->nextfree = after;
+            after->prevfree = before;
+            prev->type &= ~0x4000;
+            prev->signature = 0x424F;
+            block = prev;
+            prev = block->prev;
+            block->next = next;
+            prev->next = block;
+            next->prev = block;
+        }
+        if (next->type & 0x4000) {
+            FREEBLOCK* free = reinterpret_cast<FREEBLOCK*>(next);
+            next->type &= ~0x4000;
+            next->signature = 0x424F;
+            FREEBLOCK* before = free->prevfree;
+            FREEBLOCK* after = free->nextfree;
+            before->nextfree = after;
+            after->prevfree = before;
+            next = next->next;
+            block->prev = prev;
+            block->next = next;
+            next->prev = block;
+        }
+        FREE_add(mem, block);
+        if (mem->mutex) {
+            releaseThreadLock(mem->mutex);
+        }
     }
     return 1;
 }

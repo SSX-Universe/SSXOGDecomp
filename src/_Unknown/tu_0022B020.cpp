@@ -108,7 +108,6 @@ static inline int loadmodule(const char* name, const char* fallback)
 
 INCLUDE_ASM("_Unknown/tu_0022B020", SNDDRV_sifcmdhandler);
 #ifdef SKIP_ASM
-// 75.0%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 // Commands from the IOP module: its buffer's address, or the state of its voices.
 extern "C" void SNDDRV_sifcmdhandler(void* packet, void* data)
 {
@@ -119,7 +118,10 @@ extern "C" void SNDDRV_sifcmdhandler(void* packet, void* data)
         static_cast<int*>(data)[200] = command[5];
         break;
     case 1:
-        SNDI_memcpy(D_0029AE90, reinterpret_cast<void*>(command[1] | 0x20000000), 0xC0);
+        {
+            int source = command[1] | 0x20000000;
+            SNDI_memcpy(D_0029AE90, reinterpret_cast<void*>(source), 0xC0);
+        }
         break;
     }
 }

@@ -122,7 +122,6 @@ void iSPCH_InitRandom(unsigned int seed)
 
 INCLUDE_ASM("lib/spch/spchrand", iSPCH_Rand);
 #ifdef SKIP_ASM
-// 99.0%: same logic, checked against the assembly; register choice and instruction order differ
 int iSPCH_Rand(int range, int tag)
 {
     int lim = range / 2;
@@ -150,7 +149,8 @@ int iSPCH_Rand(int range, int tag)
             stop = 1;
         }
     } while (!stop);
-    iSPCH_AddRecentRand(best, tag);
+    // passed as an int, as retail: it does not narrow best before the call
+    reinterpret_cast<void (*)(int, unsigned short)>(iSPCH_AddRecentRand)(best, tag);
     return v;
 }
 #endif
