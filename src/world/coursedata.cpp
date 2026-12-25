@@ -145,6 +145,9 @@ cCourseData::~cCourseData()
 
 INCLUDE_ASM("world/coursedata", func_00221B88);
 #ifdef SKIP_ASM
+// 93.0%: differing rows checked against the assembly; the three string buffers of the path names take each other's
+// stack slots, the header's offsets are worked out with other registers, and retail multiplies by the size of a
+// texture flip where ours shifts.
 // Loads a course, or the front end's when course is -1 (Tricky's loader).
 // 92.3%: retail multiplies by the size of a texture flip where ours shifts
 extern "C" void func_00221B88(cCourseData* table, int course)
@@ -255,8 +258,8 @@ extern "C" void func_00221B88(cCourseData* table, int course)
     ASSERT(table->Unknown010);
     for (int m = 0; m < table->Header->Unknown30; m++) {
         int* model = reinterpret_cast<int*>(table->Unknown018 + m * 8);
-        *model = reinterpret_cast<int>(
-            func_0021A870(reinterpret_cast<tMdrModelFile*>(*model + table->Unknown010)));
+        *model += table->Unknown010;
+        func_0021A870(reinterpret_cast<tMdrModelFile*>(*model));
     }
     func_00223258(table, ssh);
     if (course != -1) {
@@ -311,6 +314,8 @@ extern "C" void func_00222170(cCourseData* table)
 
 INCLUDE_ASM("world/coursedata", loadCourseScripts);
 #ifdef SKIP_ASM
+// 81.4%: checked against the assembly; the behaviour is the same; retail reloads the course data's pointer more
+// often; registers.
 // Loads the collision shapes of the course's models (the .wfx file): sphere trees and polygon meshes.
 // 81.3%: retail reloads the course data's pointer more often; registers
 extern "C" void loadCourseScripts(cCourseData* table, const char* name)
@@ -573,8 +578,8 @@ void deactivateGroup(cCourseData* table, tPS2TGroup* group)
 
 INCLUDE_ASM("world/coursedata", func_00222E98__FP11cCourseDataPC8t4Vectori);
 #ifdef SKIP_ASM
-// 83%: SSX Tricky's source with this game's members. Retail loads the position's y before its x, and its four
-// limits are selected the other way round (movz of zero or of the old limit where this has movn of the new one).
+// 83.3%: checked against the assembly; the behaviour is the same; retail loads the position's y before its x, and
+// its four limits are selected the other way round.
 // Lists the groups within count cells of a position as the groups in view (Tricky's func_00260278).
 void func_00222E98(cCourseData* obj, const t4Vector* position, int count)
 {
@@ -612,6 +617,7 @@ void func_00222E98(cCourseData* obj, const t4Vector* position, int count)
 
 INCLUDE_ASM("world/coursedata", func_00223058);
 #ifdef SKIP_ASM
+// 81.0%: checked against the assembly; the behaviour is the same; registers and the vectors' copies.
 // Clips the groups in view and their nodes against the view.
 // 81.0%: registers and the vectors' copies
 extern "C" void func_00223058(cCourseData* table)
@@ -760,7 +766,8 @@ int loadShapeTextures(cCourseData* table, const char* name)
 
 INCLUDE_ASM("world/coursedata", func_00223530__11cCourseDataRC8t4VectorPiT2);
 #ifdef SKIP_ASM
-// 96%: retail loads the origin's X before the position's X; the rest is the same.
+// 96.4%: checked against the assembly; the behaviour is the same; retail loads the origin's X before the position's
+// X.
 tPS2INode* cCourseData::func_00223530(const t4Vector& position, int* x, int* y)
 {
     tWorldHeader* header = Header;
@@ -795,7 +802,8 @@ tPS2INode* cCourseData::func_002235B8(int x, int y)
 
 INCLUDE_ASM("world/coursedata", func_002236E8__11cCourseDataG11tInstanceId);
 #ifdef SKIP_ASM
-// 92%: retail stores the id argument to its slot before it copies this to $s0, this after; the rest is the same.
+// 91.7%: checked against the assembly; the behaviour is the same; retail stores the id argument to its slot before
+// it copies this to s0.
 // The collision trees of an instance's model.
 tSphereTreeList* cCourseData::func_002236E8(tInstanceId id)
 {
@@ -806,7 +814,8 @@ tSphereTreeList* cCourseData::func_002236E8(tInstanceId id)
 
 INCLUDE_ASM("world/coursedata", func_00223748);
 #ifdef SKIP_ASM
-// 88.6%: the result is always 0 (only the look-up is left of the function)
+// 88.6%: checked against the assembly; the behaviour is the same; the result is always 0 (only the look-up is left
+// of the function).
 extern "C" int func_00223748(cCourseData* table, tInstanceId id)
 {
     tPS2TGroup* group = table->getSection(id.Section);
