@@ -6,7 +6,7 @@ extern "C" char D_00000000[]; // the VU1 program, at the start of micro memory
 #include "realmem.h"
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E0468", RenderParticleEmitter__14cUnknown2913B0RC16tParticleEmitter);
+INCLUDE_ASM("_Unknown/tu_001E0468", RenderParticleEmitter__15cPS2GraphicsManRC16tParticleEmitter);
 #ifdef SKIP_ASM
 static inline void copyQuadwords(unsigned long*& dst, const unsigned long* src, int count)
 {
@@ -18,7 +18,7 @@ static inline void copyQuadwords(unsigned long*& dst, const unsigned long* src, 
 
 // Tricky's cPS2GraphicsMan::RenderParticleEmitter: sends the emitter to VU1 and runs the particle program.
 // 90%: retail keeps the address of VifPtr in a register and orders the packet header's stores otherwise
-void cUnknown2913B0::RenderParticleEmitter(const tParticleEmitter& emitter)
+void cPS2GraphicsMan::RenderParticleEmitter(const tParticleEmitter& emitter)
 {
     SetVu1Program(6, 0);
     D_00295E90.SetAlphaSort(2, 0);
@@ -35,17 +35,17 @@ void cUnknown2913B0::RenderParticleEmitter(const tParticleEmitter& emitter)
     *VifPtr++ = 0;
     unsigned long* end = VifPtr;
     VifPtr += 2;
-    Unknown08->AddDMA(start, end, 0);
+    mDrawStateMan->AddDMA(start, end, 0);
     D_00295E90.SetAlphaSort(0, 0);
     SetVu1Program(0, 0);
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E0468", RenderSnowBoxFlakes__14cUnknown2913B0RC12tSnowBoxData);
+INCLUDE_ASM("_Unknown/tu_001E0468", RenderSnowBoxFlakes__15cPS2GraphicsManRC12tSnowBoxData);
 #ifdef SKIP_ASM
 // Tricky's cPS2GraphicsMan::RenderSnowBoxFlakes.
 // 90%: as RenderParticleEmitter
-void cUnknown2913B0::RenderSnowBoxFlakes(const tSnowBoxData& data)
+void cPS2GraphicsMan::RenderSnowBoxFlakes(const tSnowBoxData& data)
 {
     SetVu1Program(7, 0);
     D_00295E90.SetAlphaSort(2, 0);
@@ -62,7 +62,7 @@ void cUnknown2913B0::RenderSnowBoxFlakes(const tSnowBoxData& data)
     *VifPtr++ = 0;
     unsigned long* end = VifPtr;
     VifPtr += 2;
-    Unknown08->AddDMA(start, end, 0);
+    mDrawStateMan->AddDMA(start, end, 0);
     D_00295E90.SetAlphaSort(0, 0);
     SetVu1Program(0, 0);
 }

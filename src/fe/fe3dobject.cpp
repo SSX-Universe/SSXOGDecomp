@@ -129,8 +129,8 @@ INCLUDE_ASM("fe/fe3dobject", func_00168C10__Fv);
 // Pushes the matrix, sets up a flat view of the whole screen and makes the matrix the view's.
 void func_00168C10()
 {
-    float width = D_002913B0.Unknown240;
-    float height = D_002913B0.Unknown244;
+    float width = D_002913B0.FrameWidth;
+    float height = D_002913B0.FrameHeight;
     ASSERT(D_00295E90.Unknown3D0 < 12);
     D_00295E90.Unknown3D4[1] = D_00295E90.Unknown3D4[0];
     D_00295E90.Unknown3D4++;
@@ -696,7 +696,7 @@ extern "C" void renderObjectList(cFE3DList* list, int lights)
 {
     list->toHead();
     while (list->Current) {
-        int layer = D_002913B0.DrawLayer;
+        int layer = D_002913B0.State.DrawLayer;
         D_00295E90.SetDrawLayer(list->Current[3]);
         reinterpret_cast<cFE3DObject*>(*list->Current)->render(lights);
         D_00295E90.SetDrawLayer(layer);

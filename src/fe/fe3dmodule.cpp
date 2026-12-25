@@ -545,8 +545,8 @@ extern "C" void renderFrontEnd(tFE3DModule* module)
     if (!module->Unknown484) {
         return;
     }
-    float width = D_002913B0.Unknown240;
-    float height = D_002913B0.Unknown244;
+    float width = D_002913B0.FrameWidth;
+    float height = D_002913B0.FrameHeight;
     D_00295E90.SetViewportWindow(0.0f, 0.0f, width, height);
     func_00131958(&D_00295E90, *reinterpret_cast<float*>(bytes + 0x36C), 1.0f, 7500.0f);
     char* object = reinterpret_cast<char*>(**reinterpret_cast<int***>(bytes + 0x4A8));
@@ -608,8 +608,8 @@ extern "C" void renderFrontEnd(tFE3DModule* module)
     D_00295E90.Unknown3D4[1] = D_00295E90.Unknown3D4[0];
     D_00295E90.Unknown3D4++;
     D_00295E90.Unknown3D0++;
-    float flatWidth = D_002913B0.Unknown240;
-    float flatHeight = D_002913B0.Unknown244;
+    float flatWidth = D_002913B0.FrameWidth;
+    float flatHeight = D_002913B0.FrameHeight;
     D_00295E90.SetViewportWindow(0.0f, 0.0f, flatWidth, flatHeight);
     D_00295E90.setOrtho(-flatWidth * 0.5f, -flatHeight * 0.5f, flatWidth, flatHeight, 1.0f, 7500.0f);
     D_00295E90.Unknown3D4->identity();

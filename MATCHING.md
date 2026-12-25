@@ -12,10 +12,10 @@ hook runs it on main; by hand: `python3 scripts/matching_report.py`.
 | Functions | about 4,800 (the Ghidra server's count; splat labels 6,595 starts, which over-splits) |
 | Split into source files | 5769, in 287 units |
 | With C++ | 5769 |
-| Matching | 4890 |
-| Code matching | 686,872 of 1,483,352 bytes of `.text` (46.31%); 1,325,264 bytes (89.34%) are split into source files |
-| Data in C++ | 254,677 of 290,792 bytes of `.data`, `.rodata` and `.sdata` (87.58%), without the 17,032 that only Sony's code uses (`scripts/data_report.py` has the rules) |
-| Named functions | 4,588 of 5,769 (79.53%): 2,232 original names, 2,356 created (`scripts/name_progress.py`) |
+| Matching | 4891 |
+| Code matching | 691,144 of 1,483,352 bytes of `.text` (46.59%); 1,325,264 bytes (89.34%) are split into source files |
+| Data in C++ | 254,725 of 290,792 bytes of `.data`, `.rodata` and `.sdata` (87.60%), without the 17,032 that only Sony's code uses (`scripts/data_report.py` has the rules) |
+| Named functions | 4,588 of 5,769 (79.53%): 2,238 original names, 2,350 created (`scripts/name_progress.py`) |
 | Named variables | 842 of 1,000 (84.20%): 295 original names, 547 created (`scripts/name_progress.py`) |
 | Named files | 240 of 287 (83.62%): 181 original names, 59 created (`scripts/name_progress.py`) |
 
@@ -127,7 +127,7 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `visualfx/snowfall` | 19 | 19 | 19 |
 | `render/ps2graphicsman` | 87 | 87 | 54 |
 | `render/bxps2intc` | 9 | 9 | 9 |
-| `render/bxps2tex` | 45 | 45 | 31 |
+| `render/bxps2tex` | 45 | 45 | 32 |
 | `render/ps2bezierman` | 18 | 18 | 15 |
 | `visualfx/fxloader` | 1 | 1 | 1 |
 | `object/keyframeanim` | 7 | 7 | 5 |
@@ -826,39 +826,39 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `object/objnodes` | `freeMesh__14cUnknownGame34P10tFenceMesh` | 66.9% |
 | `object/objnodes` | `init__10tFenceMeshP15tInstanceRecordP8t4VectorT2` | 62.7% |
 | `render/bxshadow` | `CalculateShadowProjection__13cPlayerShadowRC8t3VectorT1T1PC8t4MatrixPC8t4Vector` | 70.1% |
-| `render/ps2graphicsman` | `Init__14cUnknown2913B0` | 84.8% |
+| `render/ps2graphicsman` | `Init__15cPS2GraphicsMan` | 84.8% |
 | `render/ps2graphicsman` | `GetBufferBlocks__Fiiii` | 65.0% |
-| `render/ps2graphicsman` | `EnumerateDisplayModes__14cUnknown2913B0` | 85.9% |
-| `render/ps2graphicsman` | `RunDmaKickThread__14cUnknown2913B0` | 95.2% |
-| `render/ps2graphicsman` | `FlipDisplayBuffers__14cUnknown2913B0ii` | 85.0% |
-| `render/ps2graphicsman` | `CopyImage__14cUnknown2913B0iiiiiiii` | 47.4% |
-| `render/ps2graphicsman` | `QueueImageUpload__14cUnknown2913B0iiiiiiii` | 94.6% |
-| `render/ps2graphicsman` | `UploadImageRows__14cUnknown2913B0iiiiiiii` | 99.8% |
-| `render/ps2graphicsman` | `DrawFrame__14cUnknown2913B0` | 96.8% |
-| `render/ps2graphicsman` | `RestoreFrameLock__14cUnknown2913B0` | 71.9% |
-| `render/ps2graphicsman` | `SetViewportWindow__14cUnknown2913B0ffff` | 92.0% |
-| `render/ps2graphicsman` | `SetViewportOrthographic__14cUnknown2913B0ffffffffff` | 97.5% |
-| `render/ps2graphicsman` | `TransformVertices__14cUnknown2913B0iPC8t4VectorPC13tVertexColour` | 95.9% |
-| `render/ps2graphicsman` | `TransformVertices__14cUnknown2913B0iPC8t4VectorPC13tVertexColourPC9tVertexUV` | 96.7% |
-| `render/ps2graphicsman` | `TransformVertices__14cUnknown2913B0iPC8t4Vector` | 96.7% |
-| `render/ps2graphicsman` | `TransformVertices__14cUnknown2913B0iPC7tFloat3` | 96.0% |
-| `render/ps2graphicsman` | `TransformVertices__14cUnknown2913B0iPC7tFloat3iPC9tVertexUV` | 96.7% |
-| `render/ps2graphicsman` | `TransformVertices__14cUnknown2913B0iPC8t4VectoriPC9tVertexUV` | 96.1% |
-| `render/ps2graphicsman` | `func_001C6BF8__14cUnknown2913B0iPC9tBxVertex` | 78.1% |
-| `render/ps2graphicsman` | `DrawMenuStrip__14cUnknown2913B0iPC9tBxVertex` | 90.9% |
-| `render/ps2graphicsman` | `RenderLineStrip__14cUnknown2913B0iPC9tBxVertexi` | 67.5% |
-| `render/ps2graphicsman` | `ClipPolygonByPlane__14cUnknown2913B0iii` | 92.8% |
-| `render/ps2graphicsman` | `DrawTransformedStrip__14cUnknown2913B0iPCi` | 68.5% |
-| `render/ps2graphicsman` | `DrawClippedStrip__14cUnknown2913B0iPCii` | 79.8% |
-| `render/ps2graphicsman` | `DrawSprite__14cUnknown2913B0RC8t4VectorRC8t2VectorT2T2RC5tARGB` | 71.9% |
-| `render/ps2graphicsman` | `FillRect__14cUnknown2913B0PCiPCf` | 50.7% |
-| `render/ps2graphicsman` | `InitFlareQueues__14cUnknown2913B0` | 77.7% |
-| `render/ps2graphicsman` | `QueueFlare__14cUnknown2913B0if` | 43.0% |
-| `render/ps2graphicsman` | `SetUpFlares__14cUnknown2913B0` | 43.8% |
-| `render/ps2graphicsman` | `SetUpSunFlare` | 37.4% |
-| `render/ps2graphicsman` | `ReadFlareDepth__14cUnknown2913B0` | 76.8% |
-| `render/ps2graphicsman` | `BuildFlarePacket` | 16.6% |
-| `render/ps2graphicsman` | `BuildSunFlarePacket` | 46.8% |
+| `render/ps2graphicsman` | `EnumerateDisplayModes__15cPS2GraphicsMan` | 85.9% |
+| `render/ps2graphicsman` | `RunDmaKickThread__15cPS2GraphicsMan` | 95.2% |
+| `render/ps2graphicsman` | `FlipDisplayBuffers__15cPS2GraphicsManii` | 85.0% |
+| `render/ps2graphicsman` | `CopyImage__15cPS2GraphicsManiiiiiiii` | 47.4% |
+| `render/ps2graphicsman` | `QueueImageUpload__15cPS2GraphicsManiiiiiiii` | 94.6% |
+| `render/ps2graphicsman` | `UploadImageRows__15cPS2GraphicsManiiiiiiii` | 99.8% |
+| `render/ps2graphicsman` | `DrawFrame__15cPS2GraphicsMan` | 96.8% |
+| `render/ps2graphicsman` | `RestoreFrameLock__15cPS2GraphicsMan` | 71.9% |
+| `render/ps2graphicsman` | `SetViewportWindow__15cPS2GraphicsManffff` | 92.0% |
+| `render/ps2graphicsman` | `SetViewportOrthographic__15cPS2GraphicsManffffffffff` | 97.5% |
+| `render/ps2graphicsman` | `TransformVertices__15cPS2GraphicsManiPC8t4VectorPC13tVertexColour` | 95.9% |
+| `render/ps2graphicsman` | `TransformVertices__15cPS2GraphicsManiPC8t4VectorPC13tVertexColourPC9tVertexUV` | 96.7% |
+| `render/ps2graphicsman` | `TransformVertices__15cPS2GraphicsManiPC8t4Vector` | 96.7% |
+| `render/ps2graphicsman` | `TransformVertices__15cPS2GraphicsManiPC7tFloat3` | 96.0% |
+| `render/ps2graphicsman` | `TransformVertices__15cPS2GraphicsManiPC7tFloat3iPC9tVertexUV` | 96.7% |
+| `render/ps2graphicsman` | `TransformVertices__15cPS2GraphicsManiPC8t4VectoriPC9tVertexUV` | 96.1% |
+| `render/ps2graphicsman` | `func_001C6BF8__15cPS2GraphicsManiPC9tBxVertex` | 78.1% |
+| `render/ps2graphicsman` | `DrawMenuStrip__15cPS2GraphicsManiPC9tBxVertex` | 90.9% |
+| `render/ps2graphicsman` | `RenderLineStrip__15cPS2GraphicsManiPC9tBxVertexi` | 67.5% |
+| `render/ps2graphicsman` | `ClipPolygonByPlane__15cPS2GraphicsManiii` | 92.8% |
+| `render/ps2graphicsman` | `DrawTransformedStrip__15cPS2GraphicsManiPCi` | 68.5% |
+| `render/ps2graphicsman` | `DrawClippedStrip__15cPS2GraphicsManiPCii` | 79.8% |
+| `render/ps2graphicsman` | `DrawSprite__15cPS2GraphicsManRC8t4VectorRC8t2VectorT2T2RC5tARGB` | 71.9% |
+| `render/ps2graphicsman` | `FillRect__15cPS2GraphicsManPCiPCf` | 50.7% |
+| `render/ps2graphicsman` | `InitFlareQueues__15cPS2GraphicsMan` | 95.5% |
+| `render/ps2graphicsman` | `QueueFlare__15cPS2GraphicsManP12tLightRecordf` | 51.6% |
+| `render/ps2graphicsman` | `SetUpFlares__15cPS2GraphicsMan` | 43.0% |
+| `render/ps2graphicsman` | `SetUpSunFlare` | 35.9% |
+| `render/ps2graphicsman` | `ReadFlareDepth__15cPS2GraphicsMan` | 82.9% |
+| `render/ps2graphicsman` | `BuildFlarePacket` | 16.8% |
+| `render/ps2graphicsman` | `BuildSunFlarePacket` | 48.2% |
 | `render/bxps2tex` | `AddLockedFrameTexture__10cPS2TexManiii` | 91.8% |
 | `render/bxps2tex` | `AddFrameTargetPacket__10cPS2TexManiRPUl` | 39.2% |
 | `render/bxps2tex` | `AddClearPacket__10cPS2TexManiRC5tARGBRPUl` | 59.5% |
@@ -871,7 +871,6 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `render/bxps2tex` | `BuildChain__16cPS2DrawStateManRPUl` | 73.7% |
 | `render/bxps2tex` | `SetupDrawState__16cPS2DrawStateManP14tDrawStateNodeiiRPUl` | 93.8% |
 | `render/bxps2tex` | `WriteAlpha__16cPS2DrawStateManiiRPUl` | 0.0% |
-| `render/bxps2tex` | `WriteVu1ProgramSetup__16cPS2DrawStateManiiiRPUl` | 98.1% |
 | `render/bxps2tex` | `getSortKey__16cPS2DrawStateMan` | 91.4% |
 | `render/ps2bezierman` | `func_001D5D98__FP11cCourseData` | 56.5% |
 | `render/ps2bezierman` | `DrawPatches__13cPS2BezierMan` | 98.0% |
@@ -883,8 +882,8 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `main/memcard` | `update__17cMCOverlayManager` | 90.7% |
 | `main/memcard` | `UpdateDeleteConfirm__17cMCOverlayManager` | 97.3% |
 | `render/particle` | `calcBoundBox__16tParticleEmitterR9tBoundBox` | 99.9% |
-| `_Unknown/tu_001E0468` | `RenderParticleEmitter__14cUnknown2913B0RC16tParticleEmitter` | 89.9% |
-| `_Unknown/tu_001E0468` | `RenderSnowBoxFlakes__14cUnknown2913B0RC12tSnowBoxData` | 89.9% |
+| `_Unknown/tu_001E0468` | `RenderParticleEmitter__15cPS2GraphicsManRC16tParticleEmitter` | 89.9% |
+| `_Unknown/tu_001E0468` | `RenderSnowBoxFlakes__15cPS2GraphicsManRC12tSnowBoxData` | 89.9% |
 | `render/particleman` | `getSettings__12cParticleMani` | 58.8% |
 | `render/particleman` | `updateSlot__12cParticleMani` | 87.2% |
 | `render/particleman` | `updateSlot__12cParticleManiRC8t4VectorT2` | 96.7% |
@@ -3272,7 +3271,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `_Unknown/tu_00170B68` | `uploadMovieFrame__FPCii` | 192 | 88.1% |
 | `_Unknown/tu_00170B68` | `feedMovieData` | 288 | 92.5% |
 | `_Unknown/tu_00170B68` | `playMovie__FPCc` | 880 | 90.6% |
-| `_Unknown/tu_00170B68` | `func_001712C0__FP14cUnknown2913B0i` | 8 | MATCH |
+| `_Unknown/tu_00170B68` | `func_001712C0__FP15cPS2GraphicsMani` | 8 | MATCH |
 | `_Unknown/tu_00170B68` | `resetCheatProgress__Fv` | 56 | MATCH |
 | `_Unknown/tu_00170B68` | `checkCheatCodes` | 416 | 72.6% |
 | `_Unknown/tu_00170B68` | `toggleCheat__Fi` | 160 | MATCH |
@@ -4649,7 +4648,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `render/unknown295e90` | `AddLockedFrameTexture__14cUnknown295E90iii` | 32 | MATCH |
 | `render/unknown295e90` | `RenderModel__14cUnknown295E90P14tUVScrollModelP14tWorldMaterialPC15tInstanceRecordPC8t4MatrixiPC8t2Vector` | 1664 | 76.1% |
 | `render/unknown295e90` | `RenderModel__14cUnknown295E90P14tUVScrollModelP14tWorldMaterialPC8t4VectorP10tLightMatsPP8t4MatrixP8t4Vector` | 984 | 63.7% |
-| `render/unknown295e90` | `__14cUnknown2913B0` | 280 | MATCH |
+| `render/unknown295e90` | `__15cPS2GraphicsMan` | 280 | MATCH |
 | `render/unknown295e90` | `_GLOBAL_$I$DrawSphere__14cUnknown295E90RC8t4VectorfRC5tARGBi` | 72 | MATCH |
 | `render/unknown295e90` | `func_001BF290__14cUnknown295E90ii` | 32 | MATCH |
 | `render/unknown295e90` | `func_001BF2B0__14cUnknown295E90i` | 16 | MATCH |
@@ -4722,88 +4721,88 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `visualfx/snowfall` | `func_001C2828__14cUnknown295E90i` | 16 | MATCH |
 | `visualfx/snowfall` | `RenderSnowBoxFlakes__14cUnknown295E90RC12tSnowBoxData` | 16 | MATCH |
 | `visualfx/snowfall` | `_$_12cSnowFallMan` | 8 | MATCH |
-| `render/ps2graphicsman` | `Init__14cUnknown2913B0` | 1688 | 84.8% |
-| `render/ps2graphicsman` | `Purge__14cUnknown2913B0` | 176 | MATCH |
+| `render/ps2graphicsman` | `Init__15cPS2GraphicsMan` | 1688 | 84.8% |
+| `render/ps2graphicsman` | `Purge__15cPS2GraphicsMan` | 176 | MATCH |
 | `render/ps2graphicsman` | `GetBufferBlocks__Fiiii` | 176 | 65.0% |
-| `render/ps2graphicsman` | `EnumerateDisplayModes__14cUnknown2913B0` | 280 | 85.9% |
+| `render/ps2graphicsman` | `EnumerateDisplayModes__15cPS2GraphicsMan` | 280 | 85.9% |
 | `render/ps2graphicsman` | `SetDisplayMode` | 152 | MATCH |
-| `render/ps2graphicsman` | `SetDitherMatrix__14cUnknown2913B0PCl` | 984 | MATCH |
-| `render/ps2graphicsman` | `IsZFormatCompatible__14cUnknown2913B0ii` | 96 | MATCH |
-| `render/ps2graphicsman` | `ApplyDisplayMode__14cUnknown2913B0iiiiiii` | 736 | MATCH |
+| `render/ps2graphicsman` | `SetDitherMatrix__15cPS2GraphicsManPCl` | 984 | MATCH |
+| `render/ps2graphicsman` | `IsZFormatCompatible__15cPS2GraphicsManii` | 96 | MATCH |
+| `render/ps2graphicsman` | `ApplyDisplayMode__15cPS2GraphicsManiiiiiii` | 736 | MATCH |
 | `render/ps2graphicsman` | `GSInterruptHandler__FiPvT1` | 56 | MATCH |
-| `render/ps2graphicsman` | `OnGSInterrupt__14cUnknown2913B0` | 72 | MATCH |
+| `render/ps2graphicsman` | `OnGSInterrupt__15cPS2GraphicsMan` | 72 | MATCH |
 | `render/ps2graphicsman` | `DMAInterruptHandler__FiPvT1` | 56 | MATCH |
-| `render/ps2graphicsman` | `OnDMAInterrupt__14cUnknown2913B0` | 64 | MATCH |
-| `render/ps2graphicsman` | `IsFrameReady__14cUnknown2913B0` | 80 | MATCH |
-| `render/ps2graphicsman` | `isRenderThreadIdle__14cUnknown2913B0` | 16 | MATCH |
+| `render/ps2graphicsman` | `OnDMAInterrupt__15cPS2GraphicsMan` | 64 | MATCH |
+| `render/ps2graphicsman` | `IsFrameReady__15cPS2GraphicsMan` | 80 | MATCH |
+| `render/ps2graphicsman` | `isRenderThreadIdle__15cPS2GraphicsMan` | 16 | MATCH |
 | `render/ps2graphicsman` | `RenderThreadEntry__FPv` | 32 | MATCH |
-| `render/ps2graphicsman` | `RunDmaKickThread__14cUnknown2913B0` | 360 | 95.2% |
-| `render/ps2graphicsman` | `FlipDisplayBuffers__14cUnknown2913B0ii` | 2344 | 85.0% |
-| `render/ps2graphicsman` | `CopyFrameBuffer__14cUnknown2913B0iiiiii` | 208 | MATCH |
-| `render/ps2graphicsman` | `CopyImage__14cUnknown2913B0iiiiiiii` | 312 | 47.4% |
-| `render/ps2graphicsman` | `QueueImageUpload__14cUnknown2913B0iiiiiiii` | 760 | 94.6% |
-| `render/ps2graphicsman` | `UploadImage__14cUnknown2913B0iiiii` | 152 | MATCH |
-| `render/ps2graphicsman` | `UploadImageRows__14cUnknown2913B0iiiiiiii` | 496 | 99.8% |
-| `render/ps2graphicsman` | `DrawFrame__14cUnknown2913B0` | 232 | 96.8% |
-| `render/ps2graphicsman` | `LockFrameToTexture__14cUnknown2913B0i` | 80 | MATCH |
-| `render/ps2graphicsman` | `ShadowClearLockTexture__14cUnknown2913B0iRC5tARGB` | 128 | MATCH |
-| `render/ps2graphicsman` | `AddTexture__14cUnknown2913B0PviiiiPCcT1ii` | 48 | MATCH |
-| `render/ps2graphicsman` | `AddLockedFrameTexture__14cUnknown2913B0iii` | 32 | MATCH |
-| `render/ps2graphicsman` | `GetTextureWidth__14cUnknown2913B0i` | 32 | MATCH |
-| `render/ps2graphicsman` | `GetTextureHeight__14cUnknown2913B0i` | 32 | MATCH |
-| `render/ps2graphicsman` | `InitTextures__14cUnknown2913B0i` | 8 | MATCH |
-| `render/ps2graphicsman` | `UploadTextures__14cUnknown2913B0` | 32 | MATCH |
-| `render/ps2graphicsman` | `PurgeTextures__14cUnknown2913B0` | 24 | MATCH |
-| `render/ps2graphicsman` | `RestoreFrameLock__14cUnknown2913B0` | 288 | 71.9% |
-| `render/ps2graphicsman` | `SetTexture__14cUnknown2913B0ii` | 112 | MATCH |
-| `render/ps2graphicsman` | `SetDefaultDrawState__14cUnknown2913B0` | 144 | MATCH |
-| `render/ps2graphicsman` | `SetBlendMode__14cUnknown2913B0ii` | 80 | MATCH |
-| `render/ps2graphicsman` | `SetTextureClamp__14cUnknown2913B0ii` | 80 | MATCH |
-| `render/ps2graphicsman` | `SetDepthMask__14cUnknown2913B0ii` | 80 | MATCH |
-| `render/ps2graphicsman` | `SetPixelTest__14cUnknown2913B0iifi` | 176 | MATCH |
-| `render/ps2graphicsman` | `SetDrawLayer__14cUnknown2913B0i` | 40 | MATCH |
-| `render/ps2graphicsman` | `SetAlphaSort__14cUnknown2913B0ii` | 64 | MATCH |
-| `render/ps2graphicsman` | `func_001C5350__14cUnknown2913B0` | 8 | MATCH |
-| `render/ps2graphicsman` | `SetViewportPerspective__14cUnknown2913B0fffffff` | 1288 | MATCH |
-| `render/ps2graphicsman` | `SetViewportWindow__14cUnknown2913B0ffff` | 184 | 92.0% |
-| `render/ps2graphicsman` | `ApplyView__14cUnknown2913B0` | 168 | MATCH |
-| `render/ps2graphicsman` | `SetViewportOrthographic__14cUnknown2913B0ffffffffff` | 328 | 97.5% |
-| `render/ps2graphicsman` | `ClipBoxToView__14cUnknown2913B0RC8t4VectorT1` | 96 | MATCH |
-| `render/ps2graphicsman` | `ClipBoundBox__14cUnknown2913B0RC8t4VectorT1RC11tDrawMatrix` | 88 | MATCH |
-| `render/ps2graphicsman` | `ClipBoxToGuardBand__14cUnknown2913B0RC8t4VectorT1` | 96 | MATCH |
-| `render/ps2graphicsman` | `ProjectToScreen__14cUnknown2913B0RC8t4Vector` | 96 | MATCH |
-| `render/ps2graphicsman` | `ProjectToClip__14cUnknown2913B0RC8t4Vector` | 72 | MATCH |
-| `render/ps2graphicsman` | `TransformVertices__14cUnknown2913B0iPC8t4VectorPC13tVertexColour` | 616 | 95.9% |
-| `render/ps2graphicsman` | `TransformVertices__14cUnknown2913B0iPC8t4VectorPC13tVertexColourPC9tVertexUV` | 648 | 96.7% |
-| `render/ps2graphicsman` | `TransformVertices__14cUnknown2913B0iPC8t4Vector` | 624 | 96.7% |
-| `render/ps2graphicsman` | `TransformVertices__14cUnknown2913B0iPC7tFloat3` | 656 | 96.0% |
-| `render/ps2graphicsman` | `TransformVertices__14cUnknown2913B0iPC7tFloat3iPC9tVertexUV` | 688 | 96.7% |
-| `render/ps2graphicsman` | `TransformVertices__14cUnknown2913B0iPC8t4VectoriPC9tVertexUV` | 656 | 96.1% |
-| `render/ps2graphicsman` | `func_001C6BF8__14cUnknown2913B0iPC9tBxVertex` | 616 | 78.1% |
-| `render/ps2graphicsman` | `DrawMenuStrip__14cUnknown2913B0iPC9tBxVertex` | 944 | 90.9% |
-| `render/ps2graphicsman` | `ClipLineSegment__14cUnknown2913B0P9tBxVertexP8t4VectorPi` | 5240 | MATCH |
-| `render/ps2graphicsman` | `RenderLineStrip__14cUnknown2913B0iPC9tBxVertexi` | 3624 | 67.5% |
-| `render/ps2graphicsman` | `ClipPolygonByPlane__14cUnknown2913B0iii` | 3656 | 92.8% |
-| `render/ps2graphicsman` | `DrawTransformedStrip__14cUnknown2913B0iPCi` | 1032 | 68.5% |
-| `render/ps2graphicsman` | `DrawClippedStrip__14cUnknown2913B0iPCii` | 400 | 79.8% |
-| `render/ps2graphicsman` | `DrawSprite__14cUnknown2913B0RC8t4VectorRC8t2VectorT2T2RC5tARGB` | 1256 | 71.9% |
-| `render/ps2graphicsman` | `FillRect__14cUnknown2913B0PCiPCf` | 1216 | 50.7% |
-| `render/ps2graphicsman` | `SetVu1Program__14cUnknown2913B0ii` | 416 | MATCH |
-| `render/ps2graphicsman` | `InitFlareQueues__14cUnknown2913B0` | 272 | 77.7% |
-| `render/ps2graphicsman` | `HasQueuedFlares__14cUnknown2913B0` | 120 | MATCH |
-| `render/ps2graphicsman` | `SetFlareView__14cUnknown2913B0i` | 144 | MATCH |
-| `render/ps2graphicsman` | `func_001CB5F0__14cUnknown2913B0` | 32 | MATCH |
-| `render/ps2graphicsman` | `ClearFlareQueues__14cUnknown2913B0` | 96 | MATCH |
+| `render/ps2graphicsman` | `RunDmaKickThread__15cPS2GraphicsMan` | 360 | 95.2% |
+| `render/ps2graphicsman` | `FlipDisplayBuffers__15cPS2GraphicsManii` | 2344 | 85.0% |
+| `render/ps2graphicsman` | `CopyFrameBuffer__15cPS2GraphicsManiiiiii` | 208 | MATCH |
+| `render/ps2graphicsman` | `CopyImage__15cPS2GraphicsManiiiiiiii` | 312 | 47.4% |
+| `render/ps2graphicsman` | `QueueImageUpload__15cPS2GraphicsManiiiiiiii` | 760 | 94.6% |
+| `render/ps2graphicsman` | `UploadImage__15cPS2GraphicsManiiiii` | 152 | MATCH |
+| `render/ps2graphicsman` | `UploadImageRows__15cPS2GraphicsManiiiiiiii` | 496 | 99.8% |
+| `render/ps2graphicsman` | `DrawFrame__15cPS2GraphicsMan` | 232 | 96.8% |
+| `render/ps2graphicsman` | `LockFrameToTexture__15cPS2GraphicsMani` | 80 | MATCH |
+| `render/ps2graphicsman` | `ShadowClearLockTexture__15cPS2GraphicsManiRC5tARGB` | 128 | MATCH |
+| `render/ps2graphicsman` | `AddTexture__15cPS2GraphicsManPviiiiPCcT1ii` | 48 | MATCH |
+| `render/ps2graphicsman` | `AddLockedFrameTexture__15cPS2GraphicsManiii` | 32 | MATCH |
+| `render/ps2graphicsman` | `GetTextureWidth__15cPS2GraphicsMani` | 32 | MATCH |
+| `render/ps2graphicsman` | `GetTextureHeight__15cPS2GraphicsMani` | 32 | MATCH |
+| `render/ps2graphicsman` | `InitTextures__15cPS2GraphicsMani` | 8 | MATCH |
+| `render/ps2graphicsman` | `UploadTextures__15cPS2GraphicsMan` | 32 | MATCH |
+| `render/ps2graphicsman` | `PurgeTextures__15cPS2GraphicsMan` | 24 | MATCH |
+| `render/ps2graphicsman` | `RestoreFrameLock__15cPS2GraphicsMan` | 288 | 71.9% |
+| `render/ps2graphicsman` | `SetTexture__15cPS2GraphicsManii` | 112 | MATCH |
+| `render/ps2graphicsman` | `SetDefaultDrawState__15cPS2GraphicsMan` | 144 | MATCH |
+| `render/ps2graphicsman` | `SetBlendMode__15cPS2GraphicsManii` | 80 | MATCH |
+| `render/ps2graphicsman` | `SetTextureClamp__15cPS2GraphicsManii` | 80 | MATCH |
+| `render/ps2graphicsman` | `SetDepthMask__15cPS2GraphicsManii` | 80 | MATCH |
+| `render/ps2graphicsman` | `SetPixelTest__15cPS2GraphicsManiifi` | 176 | MATCH |
+| `render/ps2graphicsman` | `SetDrawLayer__15cPS2GraphicsMani` | 40 | MATCH |
+| `render/ps2graphicsman` | `SetAlphaSort__15cPS2GraphicsManii` | 64 | MATCH |
+| `render/ps2graphicsman` | `func_001C5350__15cPS2GraphicsMan` | 8 | MATCH |
+| `render/ps2graphicsman` | `SetViewportPerspective__15cPS2GraphicsManfffffff` | 1288 | MATCH |
+| `render/ps2graphicsman` | `SetViewportWindow__15cPS2GraphicsManffff` | 184 | 92.0% |
+| `render/ps2graphicsman` | `ApplyView__15cPS2GraphicsMan` | 168 | MATCH |
+| `render/ps2graphicsman` | `SetViewportOrthographic__15cPS2GraphicsManffffffffff` | 328 | 97.5% |
+| `render/ps2graphicsman` | `ClipBoxToView__15cPS2GraphicsManRC8t4VectorT1` | 96 | MATCH |
+| `render/ps2graphicsman` | `ClipBoundBox__15cPS2GraphicsManRC8t4VectorT1RC11tDrawMatrix` | 88 | MATCH |
+| `render/ps2graphicsman` | `ClipBoxToGuardBand__15cPS2GraphicsManRC8t4VectorT1` | 96 | MATCH |
+| `render/ps2graphicsman` | `ProjectToScreen__15cPS2GraphicsManRC8t4Vector` | 96 | MATCH |
+| `render/ps2graphicsman` | `ProjectToClip__15cPS2GraphicsManRC8t4Vector` | 72 | MATCH |
+| `render/ps2graphicsman` | `TransformVertices__15cPS2GraphicsManiPC8t4VectorPC13tVertexColour` | 616 | 95.9% |
+| `render/ps2graphicsman` | `TransformVertices__15cPS2GraphicsManiPC8t4VectorPC13tVertexColourPC9tVertexUV` | 648 | 96.7% |
+| `render/ps2graphicsman` | `TransformVertices__15cPS2GraphicsManiPC8t4Vector` | 624 | 96.7% |
+| `render/ps2graphicsman` | `TransformVertices__15cPS2GraphicsManiPC7tFloat3` | 656 | 96.0% |
+| `render/ps2graphicsman` | `TransformVertices__15cPS2GraphicsManiPC7tFloat3iPC9tVertexUV` | 688 | 96.7% |
+| `render/ps2graphicsman` | `TransformVertices__15cPS2GraphicsManiPC8t4VectoriPC9tVertexUV` | 656 | 96.1% |
+| `render/ps2graphicsman` | `func_001C6BF8__15cPS2GraphicsManiPC9tBxVertex` | 616 | 78.1% |
+| `render/ps2graphicsman` | `DrawMenuStrip__15cPS2GraphicsManiPC9tBxVertex` | 944 | 90.9% |
+| `render/ps2graphicsman` | `ClipLineSegment__15cPS2GraphicsManP9tBxVertexP8t4VectorPi` | 5240 | MATCH |
+| `render/ps2graphicsman` | `RenderLineStrip__15cPS2GraphicsManiPC9tBxVertexi` | 3624 | 67.5% |
+| `render/ps2graphicsman` | `ClipPolygonByPlane__15cPS2GraphicsManiii` | 3656 | 92.8% |
+| `render/ps2graphicsman` | `DrawTransformedStrip__15cPS2GraphicsManiPCi` | 1032 | 68.5% |
+| `render/ps2graphicsman` | `DrawClippedStrip__15cPS2GraphicsManiPCii` | 400 | 79.8% |
+| `render/ps2graphicsman` | `DrawSprite__15cPS2GraphicsManRC8t4VectorRC8t2VectorT2T2RC5tARGB` | 1256 | 71.9% |
+| `render/ps2graphicsman` | `FillRect__15cPS2GraphicsManPCiPCf` | 1216 | 50.7% |
+| `render/ps2graphicsman` | `SetVu1Program__15cPS2GraphicsManii` | 416 | MATCH |
+| `render/ps2graphicsman` | `InitFlareQueues__15cPS2GraphicsMan` | 272 | 95.5% |
+| `render/ps2graphicsman` | `HasQueuedFlares__15cPS2GraphicsMan` | 120 | MATCH |
+| `render/ps2graphicsman` | `SetFlareView__15cPS2GraphicsMani` | 144 | MATCH |
+| `render/ps2graphicsman` | `func_001CB5F0__15cPS2GraphicsMan` | 32 | MATCH |
+| `render/ps2graphicsman` | `ClearFlareQueues__15cPS2GraphicsMan` | 96 | MATCH |
 | `render/ps2graphicsman` | `func_001CB670` | 48 | MATCH |
-| `render/ps2graphicsman` | `QueueFlare__14cUnknown2913B0if` | 256 | 43.0% |
-| `render/ps2graphicsman` | `SetUpFlares__14cUnknown2913B0` | 4760 | 43.8% |
-| `render/ps2graphicsman` | `SetUpSunFlare` | 4072 | 37.4% |
-| `render/ps2graphicsman` | `ReadFlareDepth__14cUnknown2913B0` | 904 | 76.8% |
-| `render/ps2graphicsman` | `BuildFlarePacket` | 2792 | 16.6% |
-| `render/ps2graphicsman` | `BuildSunFlarePacket` | 2320 | 46.8% |
+| `render/ps2graphicsman` | `QueueFlare__15cPS2GraphicsManP12tLightRecordf` | 256 | 51.6% |
+| `render/ps2graphicsman` | `SetUpFlares__15cPS2GraphicsMan` | 4760 | 43.0% |
+| `render/ps2graphicsman` | `SetUpSunFlare` | 4072 | 35.9% |
+| `render/ps2graphicsman` | `ReadFlareDepth__15cPS2GraphicsMan` | 904 | 82.9% |
+| `render/ps2graphicsman` | `BuildFlarePacket` | 2792 | 16.8% |
+| `render/ps2graphicsman` | `BuildSunFlarePacket` | 2320 | 48.2% |
 | `render/ps2graphicsman` | `_$_12cLineBuilder` | 360 | MATCH |
 | `render/ps2graphicsman` | `SetTexture__14cUnknown295E90ii` | 32 | MATCH |
-| `render/ps2graphicsman` | `func_001CF328__FP14cUnknown2913B0i` | 8 | MATCH |
+| `render/ps2graphicsman` | `func_001CF328__FP15cPS2GraphicsMani` | 8 | MATCH |
 | `render/ps2graphicsman` | `func_001CF330__FRC8t4Vectorf` | 48 | MATCH |
 | `render/ps2graphicsman` | `func_001CF360__FRC8t3Vectorf` | 48 | MATCH |
 | `render/ps2graphicsman` | `func_001CF390__FRC8t3VectorT0` | 48 | MATCH |
@@ -4858,7 +4857,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `render/bxps2tex` | `WriteClamp__16cPS2DrawStateManiiRPUl` | 184 | MATCH |
 | `render/bxps2tex` | `WriteZBuffer__16cPS2DrawStateManiiRPUl` | 200 | MATCH |
 | `render/bxps2tex` | `WriteTest__16cPS2DrawStateManiiifRPUl` | 288 | MATCH |
-| `render/bxps2tex` | `WriteVu1ProgramSetup__16cPS2DrawStateManiiiRPUl` | 4272 | 98.1% |
+| `render/bxps2tex` | `WriteVu1ProgramSetup__16cPS2DrawStateManiiiRPUl` | 4272 | MATCH |
 | `render/bxps2tex` | `isSameDrawState__FPC12tRenderStateT0` | 304 | MATCH |
 | `render/bxps2tex` | `hasTextures__FP13tTexStateNodeii` | 32 | MATCH |
 | `render/bxps2tex` | `getSortKey__16cPS2DrawStateMan` | 328 | 91.4% |
@@ -5022,8 +5021,8 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `render/particle` | `render__11tNodeEffect` | 344 | MATCH |
 | `render/particle` | `writeToReplayFrame__11tNodeEffectP14cBxReplayFrame` | 56 | MATCH |
 | `render/particle` | `readFromReplayFrame__11tNodeEffectP14cBxReplayFrame` | 64 | MATCH |
-| `_Unknown/tu_001E0468` | `RenderParticleEmitter__14cUnknown2913B0RC16tParticleEmitter` | 304 | 89.9% |
-| `_Unknown/tu_001E0468` | `RenderSnowBoxFlakes__14cUnknown2913B0RC12tSnowBoxData` | 304 | 89.9% |
+| `_Unknown/tu_001E0468` | `RenderParticleEmitter__15cPS2GraphicsManRC16tParticleEmitter` | 304 | 89.9% |
+| `_Unknown/tu_001E0468` | `RenderSnowBoxFlakes__15cPS2GraphicsManRC12tSnowBoxData` | 304 | 89.9% |
 | `_Unknown/tu_001E0468` | `func_001E06C8__FP14cUnknown295E90ii` | 32 | MATCH |
 | `_Unknown/tu_001E0468` | `func_001E06E8__FP14cUnknown295E90ii` | 16 | MATCH |
 | `_Unknown/tu_001E0468` | `func_001E06F8__FP14cUnknown295E90iif` | 16 | MATCH |

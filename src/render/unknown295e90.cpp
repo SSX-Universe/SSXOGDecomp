@@ -108,7 +108,7 @@ int cUnknown295E90::ClipBoxToView(const t4Vector& min, const t4Vector& max)
         projected.x() *= inverseW;
         projected.y() *= inverseW;
         projected.w() = inverseW;
-        const float* high = D_002913B0.Unknown1360;
+        const float* high = D_002913B0.ScreenBounds;
         const float* low = high + 4;
         int outside = 0;
         if (projected.x() < high[0]) {
@@ -163,10 +163,10 @@ void cUnknown295E90::SetNewTextureData(SHAPE* shape, int textureId)
         func_0023BD30(shape, buffer, 0x10);
         unpackRefPack(reinterpret_cast<unsigned char*>(shape + 1), buffer + 0x10, 1);
         buffer[0] &= 0x7F;
-        D_002913B0.TexMan->SetNewTextureData(buffer + 0x10, palette, textureId);
+        D_002913B0.mTexMan->SetNewTextureData(buffer + 0x10, palette, textureId);
         REAL__MEM_free(buffer);
     } else {
-        D_002913B0.TexMan->SetNewTextureData(reinterpret_cast<const char*>(reinterpret_cast<char*>(shape + 1)), palette, textureId);
+        D_002913B0.mTexMan->SetNewTextureData(reinterpret_cast<const char*>(reinterpret_cast<char*>(shape + 1)), palette, textureId);
     }
 }
 #endif
@@ -297,7 +297,7 @@ void cUnknown295E90::RenderModel(tUVScrollModel* model, tWorldMaterial* material
         return;
     }
     const t4Matrix* transform = reinterpret_cast<const t4Matrix*>(inst);
-    cPS2DrawStateMan* world = D_002913B0.Unknown08;
+    cPS2DrawStateMan* world = D_002913B0.mDrawStateMan;
     D_002913B0.SetBlendMode(3, 1);
     unsigned long*& vifPtr = D_002913B0.VifPtr;
     t3Vector scale = *reinterpret_cast<const t3Vector*>(&model->Unknown10);
@@ -313,7 +313,7 @@ void cUnknown295E90::RenderModel(tUVScrollModel* model, tWorldMaterial* material
             if (flags & 0x20) {
                 t4Vector position = transform->Rows[3];
                 D_002913B0.SetAlphaSort(
-                    2, vu0CalcSortZ(position, D_002913B0.Unknown180.matrix(), D_002913B0.SortZScale));
+                    2, vu0CalcSortZ(position, D_002913B0.ViewState.CurrentNetMatrix.matrix(), D_002913B0.SortZScale));
             } else if (flags & 0x10) {
                 D_002913B0.SetAlphaSort(1, 0);
             }
@@ -392,7 +392,7 @@ void cUnknown295E90::RenderModel(tUVScrollModel* model, tWorldMaterial* material
     if (model->Flags & 1) {
         return;
     }
-    cPS2DrawStateMan* world = D_002913B0.Unknown08;
+    cPS2DrawStateMan* world = D_002913B0.mDrawStateMan;
     D_002913B0.SetBlendMode(3, 1);
     unsigned long*& vifPtr = D_002913B0.VifPtr;
     t3Vector scale = *reinterpret_cast<const t3Vector*>(&model->Unknown10);
@@ -405,7 +405,7 @@ void cUnknown295E90::RenderModel(tUVScrollModel* model, tWorldMaterial* material
         if (flags & 1) {
             if (flags & 0x20) {
                 D_002913B0.SetAlphaSort(
-                    2, vu0CalcSortZ(*position, D_002913B0.Unknown180.matrix(), D_002913B0.SortZScale));
+                    2, vu0CalcSortZ(*position, D_002913B0.ViewState.CurrentNetMatrix.matrix(), D_002913B0.SortZScale));
             } else if (flags & 0x10) {
                 D_002913B0.SetAlphaSort(1, 0);
             }
@@ -459,7 +459,7 @@ void cUnknown295E90::RenderModel(tUVScrollModel* model, tWorldMaterial* material
 }
 #endif
 
-INCLUDE_ASM("render/unknown295e90", __14cUnknown2913B0);
+INCLUDE_ASM("render/unknown295e90", __15cPS2GraphicsMan);
 #ifdef SKIP_ASM
 // The constructor is the compiler's own, made for the definition below.
 #endif
@@ -467,7 +467,7 @@ INCLUDE_ASM("render/unknown295e90", __14cUnknown2913B0);
 INCLUDE_ASM("render/unknown295e90", _GLOBAL_$I$DrawSphere__14cUnknown295E90RC8t4VectorfRC5tARGBi);
 #ifdef SKIP_ASM
 // The static initialiser constructs the two graphics objects of these definitions.
-cUnknown2913B0 D_002913B0;
+cPS2GraphicsMan D_002913B0;
 cUnknown295E90 D_00295E90;
 #endif
 

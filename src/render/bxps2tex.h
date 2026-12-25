@@ -159,9 +159,9 @@ public:
     // Three texture settings, picked by the first letters of a name (AddTexture): [0] is the one the
     // course's filter bias goes to.
     /* 0x00 */ struct tSettings {
-        int Unknown00;
-        int Unknown04;
-        int Unknown08;
+        int LodLCM; // TEX1's three level-of-detail fields (descriptive names, as tPS2TexEntry's)
+        int LodL;
+        int LodK;
     } Settings[3];
     /* 0x24 */ int NumTextures;
     /* 0x28 */ tPS2TexEntry* Textures; // one entry per texture id, 2000 of them
@@ -195,28 +195,6 @@ struct tTexStateNode {
     /* 0x0C */ tTexStateNode* Next; // the next node of its hash bucket
 };
 
-// This game's draw state (Tricky's tPS2DrawState is another one): what the manager compares and caches. Only the
-// offsets and the types the comparison shows are known. Size 0x44.
-struct tRenderState {
-    /* 0x00 */ int AlphaSort;
-    /* 0x04 */ int AlphaSortKey;
-    /* 0x08 */ int DrawLayer;
-    /* 0x0C */ int Shader;
-    /* 0x10 */ int Program;
-    /* 0x14 */ int TextureClamp1;
-    /* 0x18 */ int BlendMode1;
-    /* 0x1C */ int DepthMask1;
-    /* 0x20 */ int DepthTest1;
-    /* 0x24 */ int AlphaTest1;
-    /* 0x28 */ float AlphaReference1;
-    /* 0x2C */ int TextureClamp2;
-    /* 0x30 */ int BlendMode2;
-    /* 0x34 */ int DepthMask2;
-    /* 0x38 */ int DepthTest2;
-    /* 0x3C */ int AlphaTest2;
-    /* 0x40 */ float AlphaReference2;
-};
-
 // descriptive name: one draw state in the pool (0x68 bytes).
 struct tDrawStateNode {
     /* 0x00 */ tRenderState State;
@@ -233,25 +211,6 @@ struct tDrawStateNode {
 
 bool isSameDrawState(const tRenderState* a, const tRenderState* b); // whether the two states are the same
 bool hasTextures(tTexStateNode* node, int a, int b); // whether the node holds this texture pair
-
-// Descriptive name: a matrix as the view cache copies it, eight 8 byte moves.
-struct tDeferMatrix {
-    long Rows[8];
-};
-
-// One cached set of view matrices, the graphics manager's from ViewMatrix to ScreenOffset (SSX 3's stand-in names,
-// where its PS2 defer manager keeps them). Size 0x180.
-struct tDeferViewState {
-    /* 0x000 */ tDeferMatrix World;
-    /* 0x040 */ tDeferMatrix View;
-    /* 0x080 */ tDeferMatrix WorldView;
-    /* 0x0C0 */ t4Vector GuardScale;
-    /* 0x0D0 */ t4Vector GuardOffset;
-    /* 0x0E0 */ tDeferMatrix ViewProj;
-    /* 0x120 */ tDeferMatrix WorldClip;
-    /* 0x160 */ t4Vector ScreenScale;
-    /* 0x170 */ t4Vector ScreenOffset;
-};
 
 // descriptive name: the PS2 draw state manager. It pools the texture pairs and draw states of the frame's draw calls,
 // remembers the state last applied (Current) and builds the GS packets that change it. Size 0xD098 or more.

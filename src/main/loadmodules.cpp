@@ -32,11 +32,11 @@ static inline float clampColour(float value, float max)
 }
 static inline void setClearColour(tRGB colour)
 {
-    D_002913B0.Unknown12D4 = static_cast<unsigned int>(colour.B * 255.0f) << 16;
+    D_002913B0.ScreenClearColour = static_cast<unsigned int>(colour.B * 255.0f) << 16;
 }
 static inline void setTintAlpha(float alpha)
 {
-    D_002913B0.Unknown22C[3] = static_cast<unsigned int>(clampColour(alpha, 1.0f) * 128.0f);
+    D_002913B0.RGBAScale[3] = static_cast<unsigned int>(clampColour(alpha, 1.0f) * 128.0f);
 }
 #endif
 // (unnamed) Asked whether the game was finished: the rider screen then shows data/textures/congrats.ssh.
@@ -161,7 +161,7 @@ void cUnknown216900::draw()
         }
     }
     if (D_002913B0.IsFrameReady()) {
-        D_00295E90.SetViewportWindow(0.0f, 0.0f, D_002913B0.Unknown240, D_002913B0.Unknown244);
+        D_00295E90.SetViewportWindow(0.0f, 0.0f, D_002913B0.FrameWidth, D_002913B0.FrameHeight);
         D_00295E90.setOrtho(0.0f, 0.0f, 640.0f, 480.0f, 0.0f, 1000.0f);
         D_00295E90.Unknown3D4->identity();
         D_002913B0.setView(*D_00295E90.Unknown3D4);

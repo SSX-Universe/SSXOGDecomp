@@ -137,7 +137,7 @@ void addPlayerCamera(void* control, void* camera);
 extern "C" {
 void setCameraRider(cBxCamera* camera, cBoarder* rider);
 void update__7cReplay(cReplay* replay);
-void func_001CB670(cUnknown2913B0* state);
+void func_001CB670(cPS2GraphicsMan* state);
 int SYNCTASK_run(int value);
 }
 void renderGame(cGame* game);
@@ -145,21 +145,21 @@ extern cPadCache gPadCache;
 
 // Descriptive names: inlines of the original, inferred from the repeated code (also in the debug menu's file). The
 // draw state's colour is read before the brightness is set and put back after it.
-static inline tRGB getStateColour(cUnknown2913B0* state)
+static inline tRGB getStateColour(cPS2GraphicsMan* state)
 {
-    return tRGB(state->Unknown22C[0] * (1.0f / 128.0f), state->Unknown22C[1] * (1.0f / 128.0f),
-                state->Unknown22C[2] * (1.0f / 128.0f));
+    return tRGB(state->RGBAScale[0] * (1.0f / 128.0f), state->RGBAScale[1] * (1.0f / 128.0f),
+                state->RGBAScale[2] * (1.0f / 128.0f));
 }
-static inline void setStateColour(cUnknown2913B0* state, tRGB colour)
+static inline void setStateColour(cPS2GraphicsMan* state, tRGB colour)
 {
-    state->Unknown22C[0] = static_cast<unsigned int>(bracket(0.0f, colour.R, 1.0f) * 128.0f);
-    state->Unknown22C[1] = static_cast<unsigned int>(bracket(0.0f, colour.G, 1.0f) * 128.0f);
-    state->Unknown22C[2] = static_cast<unsigned int>(bracket(0.0f, colour.B, 1.0f) * 128.0f);
+    state->RGBAScale[0] = static_cast<unsigned int>(bracket(0.0f, colour.R, 1.0f) * 128.0f);
+    state->RGBAScale[1] = static_cast<unsigned int>(bracket(0.0f, colour.G, 1.0f) * 128.0f);
+    state->RGBAScale[2] = static_cast<unsigned int>(bracket(0.0f, colour.B, 1.0f) * 128.0f);
 }
 // The colour the screen is cleared to, packed (SSX Tricky's SetScreenClearColour).
-static inline void setClearColour(cUnknown2913B0* state, tRGB colour)
+static inline void setClearColour(cPS2GraphicsMan* state, tRGB colour)
 {
-    state->Unknown12D4 = static_cast<unsigned int>(colour.R * 255.0f) |
+    state->ScreenClearColour = static_cast<unsigned int>(colour.R * 255.0f) |
                          (static_cast<unsigned int>(colour.G * 255.0f) << 8) |
                          (static_cast<unsigned int>(colour.B * 255.0f) << 16);
 }
@@ -179,7 +179,7 @@ static inline cBoarder* getViewRider(cAI* ai, int view)
 extern "C" {
 // Deleting destructors in units that are not split.
 void func_0021B420__14cSurfPropCache(cSurfPropCache* object);
-void func_0021C648(cAIUnknown2C* object);
+void func_0021C648(cCourseConf* object);
 void freeCourse(void* object);
 void purge__9cBlockMan(tMemPool* pool); // cBlockMan frees the pool's blocks
 }
@@ -405,8 +405,8 @@ void cGame::Init()
     int course = bracket(0, gGameData.getTrack(), 10);
     ASSERT((unsigned int)course < 11);
     CourseConf = &WorldConf->Configs[course];
-    ClearColour = tRGB(CourseConf->Unknown48[0] / 255.0f, CourseConf->Unknown48[1] / 255.0f,
-                     CourseConf->Unknown48[2] / 255.0f);
+    ClearColour = tRGB(CourseConf->ScreenColour[0] / 255.0f, CourseConf->ScreenColour[1] / 255.0f,
+                     CourseConf->ScreenColour[2] / 255.0f);
     initWorld(AIWorld);
     AI->init();
     SideBySide = 0;
@@ -423,7 +423,7 @@ void cGame::Init()
     PostAI = new ("PostAI", 0) cPostAI(kBucket_PostAI);
     ParticleMan = new ("PowerFX Particles", 0) cParticleMan(kBucket_Effects);
     if (AI->NumberOfRidersAllocated < 3) {
-        IsSnowing = frand(0.0f, 1.0f) < CourseConf->Unknown54;
+        IsSnowing = frand(0.0f, 1.0f) < CourseConf->SnowChance;
     } else {
         IsSnowing = false;
     }
@@ -504,7 +504,7 @@ cGame::~cGame()
     func_0021B420__14cSurfPropCache(SnowCache);
     delete SnowCache;
     CourseConf = 0;
-    func_0021C648(reinterpret_cast<cAIUnknown2C*>(WorldConf));
+    func_0021C648(reinterpret_cast<cCourseConf*>(WorldConf));
     delete WorldConf;
     WorldConf = 0;
     delete reinterpret_cast<cUnknownWorldBase*>(PostAI);
@@ -519,7 +519,7 @@ cGame::~cGame()
     freeCourse(&gCourseData);
     delete reinterpret_cast<cUnknownGame34*>(Unknown34);
     purge__9cBlockMan(&gBlockMan);
-    D_002913B0.Unknown298 = 1;
+    D_002913B0.MinFlipWait = 1;
     reinterpret_cast<cUnknown146910*>(gAnimBankMan)->unloadBanks(1);
 }
 #endif
@@ -583,7 +583,7 @@ INCLUDE_ASM("main/game", setBrightness__5cGamef);
 void cGame::setBrightness(float brightness)
 {
     tRGB colour = getStateColour(&D_002913B0);
-    D_002913B0.Brightness = bracket(0.0f, brightness + 0.5f, 2.0f);
+    D_002913B0.FilterBrightness = bracket(0.0f, brightness + 0.5f, 2.0f);
     setStateColour(&D_002913B0, colour);
     if (brightness != gGameData.getOptions()->Unknown760) {
         gGameData.getOptions()->Unknown760 = brightness;
@@ -751,8 +751,8 @@ INCLUDE_ASM("main/game", divideScreen__FP5cGame);
 // Divides the screen between the views.
 void divideScreen(cGame* game)
 {
-    int width = D_002913B0.Unknown240;
-    int height = D_002913B0.Unknown244;
+    int width = D_002913B0.FrameWidth;
+    int height = D_002913B0.FrameHeight;
     switch (game->NumViews) {
     case 1:
         game->func_00181D40(0)->Window = tRect(0, 0, width, height);

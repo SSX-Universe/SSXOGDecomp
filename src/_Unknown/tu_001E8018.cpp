@@ -2,12 +2,13 @@
 #ifdef SKIP_ASM
 #include "world/coursedata.h" // first: see its own comment
 #include "ui/overlaycolours.h"
+#include "render/lightman.h"
 #include "render/unknown295e90.h"
 #include "bx/appman.h"
 #include "main/game.h"
 #include "object/counternode.h"
 extern "C" {
-void SetDepthMask(cUnknown2913B0*, int value, int one);
+void SetDepthMask(cPS2GraphicsMan*, int value, int one);
 }
 class tUVScrollModel;
 class tWorldMaterial;
@@ -32,12 +33,6 @@ static inline tUnknown1E8420Entry* courseModels(cCourseData* course)
 {
     return *reinterpret_cast<tUnknown1E8420Entry**>(&course->Unknown018);
 }
-// What the flares list holds (descriptive name). Size 0x58.
-struct tUnknown1E84F8Item {
-    char Unknown00[0x24];
-    t3Vector Position;
-    char Unknown30[0x28];
-};
 struct tMdrModelFile;
 struct tMdrMeshData;
 tMdrMeshData* getMeshData(tMdrModelFile* file, int index);
@@ -156,16 +151,16 @@ void func_001E84F8(cCourseData* course)
             }
             tGroupRef* refs = group->Refs + *reinterpret_cast<short*>(node->Unknown12);
             for (int j = 0; j < count; j++) {
-                tUnknown1E84F8Item* item =
-                    &reinterpret_cast<tUnknown1E84F8Item*>(group->Unknown14)[refs[j].Index];
-                t4Vector position(item->Position, 1.0f);
+                tLightRecord* item =
+                    &reinterpret_cast<tLightRecord*>(group->Unknown14)[refs[j].Index];
+                t4Vector position(item->m_fvWorldPos, 1.0f);
                 D_002913B0.computeNetMatrix();
                 t4Vector projected = D_002913B0.ScreenNetMatrix.matrix() * position;
                 float inverseW = 1.0f / projected.w();
                 projected.x() *= inverseW;
                 projected.y() *= inverseW;
                 projected.w() = inverseW;
-                const float* high = D_002913B0.Unknown1360;
+                const float* high = D_002913B0.ScreenBounds;
                 const float* low = high + 4;
                 int outside = 0;
                 if (projected.x() < high[0]) {
@@ -193,11 +188,11 @@ void func_001E84F8(cCourseData* course)
                 if (outside) {
                     continue;
                 }
-                t4Vector point(item->Position, 1.0f);
+                t4Vector point(item->m_fvWorldPos, 1.0f);
                 position = D_002913B0.ProjectToClip(point);
                 float depth = position.w();
                 if (0.0f < depth && depth < *reinterpret_cast<float*>(view + 0x5C)) {
-                    D_002913B0.QueueFlare(reinterpret_cast<int>(item), depth);
+                    D_002913B0.QueueFlare(item, depth);
                 }
             }
         }

@@ -1127,8 +1127,8 @@ extern "C" void beginTimelineView()
     D_00295E90.View++;
     D_00295E90.setOrtho(0.0f, 0.0f, 512.0f, 448.0f, 0.0f, 1000.0f);
     D_00295E90.Unknown3D4->identity();
-    D_002913B0.Unknown12E0 = *D_00295E90.Unknown3D4;
-    D_002913B0.Unknown13C0 = 0;
+    D_002913B0.ScreenView = *D_00295E90.Unknown3D4;
+    D_002913B0.NetMatrixValid = 0;
 }
 #endif
 
@@ -1381,7 +1381,7 @@ void cReplayOverlay::onShow(int arg)
     writeSetFileType(0);
     Port = reinterpret_cast<int>(
         reinterpret_cast<cBxCamera**>(D_002852F8.getGame())[0xA0 / 4]->getRider());
-    D_002913B0.Unknown298 = 2;
+    D_002913B0.MinFlipWait = 2;
 }
 #endif
 
@@ -1395,7 +1395,7 @@ void cReplayOverlay::onHide(int arg)
         D_002852F8.getGame()->restoreViews();
     }
     setCameraRider(reinterpret_cast<cBxCamera**>(D_002852F8.getGame())[0xA0 / 4], reinterpret_cast<cBoarder*>(Port));
-    D_002913B0.Unknown298 = 1;
+    D_002913B0.MinFlipWait = 1;
 }
 #endif
 

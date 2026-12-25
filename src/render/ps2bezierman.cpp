@@ -484,7 +484,7 @@ void cPS2BezierMan::DrawPatches()
     int i;
     int texture;
     int lightMap;
-    cPS2DrawStateMan* world = D_002913B0.Unknown08;
+    cPS2DrawStateMan* world = D_002913B0.mDrawStateMan;
     unsigned long*& vifPtr = D_002913B0.VifPtr;
     mLists[PATCHLIST_4X4].NumPatches = mNum4x4Patches;
     mLists[PATCHLIST_4X4].Patches = m4x4Patches;
@@ -590,7 +590,7 @@ void cPS2BezierMan::drawQueued()
     unsigned long* packet;
     int texture;
     int lightMap;
-    cPS2DrawStateMan* world = D_002913B0.Unknown08;
+    cPS2DrawStateMan* world = D_002913B0.mDrawStateMan;
     if (mNumQueued == 0) {
         return;
     }

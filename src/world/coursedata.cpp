@@ -58,7 +58,7 @@ extern const char D_002C5980[]; // "TGroups"
 extern "C" void loadCourseScripts(cCourseData* table, const char* name);
 extern const char D_002BE100[]; // "SphereTrees"
 extern const char D_002BE110[]; // "Poly Models"
-extern cUnknown2913B0 D_002913B0;
+extern cPS2GraphicsMan D_002913B0;
 
 // A script of the .wfx file.
 struct tWorldScriptEntry {

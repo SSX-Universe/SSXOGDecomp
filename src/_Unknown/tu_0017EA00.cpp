@@ -86,9 +86,9 @@ INCLUDE_ASM("_Unknown/tu_0017EA00", _$_15cFE3DLoadScreen);
 cFE3DLoadScreen::~cFE3DLoadScreen()
 {
     if (gGameData.Unknown073C) {
-        D_002913B0.Unknown13C4 = 1;
+        D_002913B0.Widescreen = 1;
     } else {
-        D_002913B0.Unknown13C4 = 0;
+        D_002913B0.Widescreen = 0;
     }
 }
 #endif
@@ -813,8 +813,8 @@ extern "C" void drawLoadingNotice(cFE3DCharFlipbookScreen* screen)
 {
     ASSERT(D_00295E90.View < 3);
     D_00295E90.Views[D_00295E90.View + 1] = D_00295E90.Views[D_00295E90.View];
-    float width = D_002913B0.Unknown240;
-    float height = D_002913B0.Unknown244;
+    float width = D_002913B0.FrameWidth;
+    float height = D_002913B0.FrameHeight;
     D_00295E90.View++;
     D_00295E90.SetViewportWindow(0.0f, 0.0f, width, height);
     D_00295E90.setOrtho(0.0f, 0.0f, 640.0f, 480.0f, 0.0f, 1000.0f);

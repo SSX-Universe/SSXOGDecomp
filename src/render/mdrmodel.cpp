@@ -20,13 +20,13 @@ extern cCourseData gCourseData;
 
 // This game's graphics objects, as far as this file calls them (render/unknown295e90.h has the classes; it is not
 // used here because object/railmannode.h, which has the model's types, comes with declarations of its own).
-class cUnknown2913B0 {
+class cPS2GraphicsMan {
 public:
     void SetVu1Program(int value, int value2);
 
     /* 0x00 */ char Unknown00[0x18];
 };
-extern cUnknown2913B0 D_002913B0;
+extern cPS2GraphicsMan D_002913B0;
 
 class cUnknown295E90 {
 public:

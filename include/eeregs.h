@@ -32,5 +32,21 @@
 #define D_PCR EE_REG(0x1000E020)
 #define GS_CSR GS_REG(0x12001000)
 #define GS_BUSDIR GS_REG(0x12001040)
+#define T1_COUNT EE_REG(0x10000800)
+#define T1_MODE EE_REG(0x10000810)
+#define T1_COMP EE_REG(0x10000820)
+#define GIF_CTRL EE_REG(0x10003000)
+#define VIF1_FBRST EE_REG(0x10003C10)
+#define VIF1_ERR EE_REG(0x10003C20)
+#define D0_TADR EE_REG(0x10008030)
+#define D_STAT EE_REG(0x1000E010)
+#define GS_PMODE GS_REG(0x12000000)
+#define GS_SMODE2 GS_REG(0x12000020)
+#define GS_DISPFB1 GS_REG(0x12000070)
+#define GS_DISPLAY1 GS_REG(0x12000080)
+#define GS_BGCOLOR GS_REG(0x120000E0)
+
+// The scratchpad, as 64-bit words.
+#define SPR_REG(addr) reinterpret_cast<unsigned long*>(addr)
 
 #endif /* EEREGS_H */

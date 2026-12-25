@@ -446,7 +446,7 @@ INCLUDE_ASM("ui/overlayman", render__11cOverlayMan);
 // Draws every overlay over the screen: the first layers, then the second ones.
 void cOverlayMan::render()
 {
-    int layer = D_002913B0.DrawLayer;
+    int layer = D_002913B0.State.DrawLayer;
     cUnknown295E90& graphics = D_00295E90;
     ASSERT(graphics.View < 3);
     graphics.Views[graphics.View + 1] = graphics.Views[graphics.View];
@@ -646,7 +646,7 @@ static inline void pushScreenView(cUnknown295E90& graphics)
     graphics.Views[graphics.View + 1] = graphics.Views[graphics.View];
     graphics.View++;
     float origin = 0.0f;
-    graphics.SetViewportWindow(origin, origin, D_002913B0.Unknown240, D_002913B0.Unknown244);
+    graphics.SetViewportWindow(origin, origin, D_002913B0.FrameWidth, D_002913B0.FrameHeight);
     graphics.setOrtho(origin, origin, 640.0f, 480.0f, origin, 1000.0f);
 }
 // 81.0%: checked against the assembly; retail keeps the 0.0f in a saved register and takes the view's address into
@@ -1290,7 +1290,7 @@ void cBackdropOverlay::func_001A9CA0(int flags, float x, float y, float width, f
     }
     if (flags & 2) {
         float scale = height / picture->Height;
-        D_00295E90.SetDrawLayer(D_002913B0.DrawLayer + 1);
+        D_00295E90.SetDrawLayer(D_002913B0.State.DrawLayer + 1);
         drawPicture(this, 0x55, 0, x - 9.0f, y, 0.7f, scale);
         drawPicture(this, 0x55, 0xB, right + 9.0f, y, 0.7f, scale);
     }
@@ -1348,7 +1348,7 @@ void cBackdropOverlay::drawPromptMessage()
 {
     D_00295E90.SetBlendMode(3);
     D_00295E90.SetTextureClamp(1);
-    int layer = D_002913B0.DrawLayer;
+    int layer = D_002913B0.State.DrawLayer;
     D_00295E90.SetDrawLayer(0x12);
     float left = 320.0f - UnknownE0 * 0.5f;
     float top = 240.0f - UnknownE4 * 0.5f;
@@ -1446,7 +1446,7 @@ void drawDialogue(cBackdropOverlay* overlay, void* title, const unsigned short**
     overlay->UnknownBC = top;
     overlay->UnknownC0 = left;
     drawPictureBox(overlay, left + 45.0f, top, width - 90.0f, height);
-    int layer = D_002913B0.DrawLayer;
+    int layer = D_002913B0.State.DrawLayer;
     if (selected >= 0) {
         float bar = font->MaxCharHeight;
         float y = top + 30.0f + selected * line;
@@ -1505,7 +1505,7 @@ extern "C" void drawTitledList(cScreenOverlay* overlay, const unsigned short* ti
             widest = width;
         }
     }
-    int layer = D_002913B0.DrawLayer;
+    int layer = D_002913B0.State.DrawLayer;
     float width = widest + 90.0f;
     if (selected >= 0) {
         float barHeight = font->MaxCharHeight;

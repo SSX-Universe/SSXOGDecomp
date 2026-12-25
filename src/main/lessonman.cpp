@@ -652,10 +652,10 @@ INCLUDE_ASM("main/lessonman", render__10cLessonMan);
 void cLessonMan::render()
 {
     if (Unknown3C) {
-        cUnknown2913B0* draw = &D_002913B0;
+        cPS2GraphicsMan* draw = &D_002913B0;
         cUnknown295E90* graphics = &D_00295E90;
-        float width = draw->Unknown240;
-        float height = draw->Unknown244;
+        float width = draw->FrameWidth;
+        float height = draw->FrameHeight;
         pushView(*graphics);
         graphics->SetViewportWindow(width * 0.018565060570836067f, height * 0.1f, width * 0.2828017473220825f,
                                 height * 0.3933350443840027f);
@@ -675,7 +675,7 @@ void cLessonMan::render()
         Rider->Model.func_001EF098(reinterpret_cast<int>(&matrix));
         Rider->Model.func_001EF0B0(2);
         func_00131838(graphics);
-        int layer = draw->DrawLayer;
+        int layer = draw->State.DrawLayer;
         graphics->SetBlendMode(0);
         graphics->SetDrawLayer(3);
         tLightMats lights;
