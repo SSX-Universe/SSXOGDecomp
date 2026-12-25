@@ -4286,9 +4286,8 @@ void cHiScoreRecordOverlay::renderFront()
 
 INCLUDE_ASM("ui/overlayman", updateOverlay__21cHiScoreRecordOverlay);
 #ifdef SKIP_ASM
-// 82.4%: checked against the assembly; the same calls (retail keeps two calls of showOverlay apart where ours
-// merges them); loop layout
-#define LETTER(row, column) gNameEntryCharacters[(row) * 14 + (column)] // 3 rows of 14; 0x65 ends the name
+#define LETTER(row, column) gNameEntryCharacters[(column) + (row) * 14]
+ // 3 rows of 14; 0x65 ends the name
 void cHiScoreRecordOverlay::updateOverlay()
 {
     cResultsOverlay::updateOverlay();
@@ -4342,23 +4341,7 @@ void cHiScoreRecordOverlay::updateOverlay()
     } else if (buttons & 0x800) {
         char character = LETTER(CursorRow, CursorColumn);
         playConfirmSound();
-        if (character == 0x65) {
-            if (!showNextRecordTable()) {
-                int unlocked = 0;
-                int count = gNumNews;
-                for (int i = 0; i < count; i++) {
-                    if (static_cast<unsigned int>(gNews[i].Unknown04 - 6) >= 3) {
-                        unlocked++;
-                    }
-                }
-                D_002852F8.getGame()->OverlayMan->hideOverlay(2, -1);
-                if (unlocked) {
-                    D_002852F8.getGame()->OverlayMan->showOverlay(0xD, -1);
-                } else {
-                    D_002852F8.getGame()->OverlayMan->showOverlay(1, -1);
-                }
-            }
-        } else {
+        if (character != 0x65) {
             if (ReplaceName) {
                 ReplaceName = 0;
                 MEM_fill(Name, 0, 0xB);
@@ -4370,9 +4353,27 @@ void cHiScoreRecordOverlay::updateOverlay()
             } else {
                 Name[NameLength - 1] = character;
             }
+        } else {
+            if (!showNextRecordTable()) {
+                int unlocked = 0;
+                const tAIUnknown27E9A8Entry* news = gNews;
+                int count = gNumNews;
+                for (int i = 0; i < count; i++) {
+                    if (static_cast<unsigned int>(news[i].Unknown04 - 6) >= 3) {
+                        unlocked++;
+                    }
+                }
+                D_002852F8.getGame()->OverlayMan->hideOverlay(2, -1);
+                if (unlocked) {
+                    D_002852F8.getGame()->OverlayMan->showOverlay(0xD, -1);
+                } else {
+                    D_002852F8.getGame()->OverlayMan->showOverlay(1, -1);
+                }
+            }
         }
     }
 }
+
 #endif
 
 INCLUDE_ASM("ui/overlayman", showNextRecordTable__21cHiScoreRecordOverlay);
@@ -4479,45 +4480,45 @@ void cSaveOverlay::drawRect(const tARGB& colour, float x, float y, float w, floa
 
 INCLUDE_ASM("ui/overlayman", drawSaving__12cSaveOverlay);
 #ifdef SKIP_ASM
-// 80.6%: 24 bytes shorter; retail loads the constants in another order (checked against the assembly; the
-// checker's constant message is from the order of the literals)
+// 99.4%: three saved float registers are handed out in another order.
 // Draws the box shown while the memory card is written: the message, a bar of fifteen divisions filled to the
 // progress, and whatever the dialogue draws over it.
 void cSaveOverlay::drawSaving()
 {
+    float height = 120.0f;
+    float top = 180.0f;
+    float left = 136.0f;
     D_00295E90.SetBlendMode(3);
     D_00295E90.BoarderRenderSetTexture(-1, 1);
     D_00295E90.SetDrawLayer(0x10);
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
-    drawBox(96.0f, 120.0f, 448.0f, 120.0f);
-    tOverlayPicture* picture = getOverlayPicture(&static_cast<cBackdropOverlay&>(*this), 0x54);
-    float height = picture->Height * 0.8f;
+    drawBox(96.0f, height, 448.0f, height);
+    float half = 0.5f;
+    height = getOverlayPicture(&static_cast<cBackdropOverlay&>(*this), 0x54)->Height * 0.8f;
     D_00295E90.SetDrawLayer(0x11);
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
-    drawBar(1, 136.0f, 180.0f, 348.0f, height);
+    drawBar(1, left, top, 348.0f, height);
     cFont* font = D_002852F8.getGame()->MenuFont;
     unsigned short text[256];
+    float bottom = top + height;
     formatText(text, getUnquotedString(0x75), Unknown0E8);
-    float bottom = height + 180.0f;
-    float half = 0.5f;
-    float step = 23.2f;
-    float width = font->textExtent(text, 0, 1.0f);
+    float step = 348.0f / 15.0f;
+    float width = font->textExtent(text, 0, 1.0f) * half;
     float x = 159.2f;
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
-    font->textShadowed(320.0f - width * 0.5f, 147.0f, text);
+    font->textShadowed(320.0f - width, 147.0f, text);
     D_00295E90.BoarderRenderSetTexture(-1, 1);
     gShapeRenderer.setColour(1.0f, 0.0f, 0.0f, 0.0f);
-    for (int i = 0; i < 14; i++) {
-        gShapeRenderer.drawLine(x, 180.0f + half, x, bottom - 1.0f);
-        x += step;
+    for (int i = 0; i < 14; i++, x += step) {
+        gShapeRenderer.drawLine(x, top + 0.5f, x, bottom - 1.0f);
     }
     float progress = Unknown38;
     if (0.0f < progress) {
         gShapeRenderer.setColour(0.8f, 0.0f, 0.9f, 0.0f);
-        drawBar(1, 136.0f - 1.0f, 180.0f, step * 14.0f * progress + step, height);
+        drawBar(1, left - 1.0f, top, step * 14.0f * progress + step, height);
     }
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
-    drawBar(2, 136.0f, 180.0f - 0.5f, 348.0f, height);
+    drawBar(2, left, top - 0.5f, 348.0f, height);
     drawCardWarning();
 }
 #endif

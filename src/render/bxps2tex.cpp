@@ -1904,10 +1904,7 @@ void cPS2DrawStateMan::WriteScissor(int window, unsigned long*& packet)
 #endif
 
 INCLUDE_ASM("render/bxps2tex", WriteAlpha__16cPS2DrawStateManiiRPUl);
-// 0.0% (624 bytes of 632): the shared tail of the cases is placed after the last case, retail has it after the first
 #ifdef SKIP_ASM
-// 0.00%: checked against the assembly; the behaviour is the same; retail places the shared tail of the cases after the
-// first case, here it follows the last
 void cPS2DrawStateMan::WriteAlpha(int mode, int context, unsigned long*& packet)
 {
     int reg;
@@ -2041,6 +2038,8 @@ void cPS2DrawStateMan::WriteAlpha(int mode, int context, unsigned long*& packet)
         packet = p + 7;
         break;
     }
+    default:
+        ASSERT(0);
     }
 }
 #endif

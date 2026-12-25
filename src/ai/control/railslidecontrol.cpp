@@ -136,8 +136,7 @@ void cRailSlideControl::gainFocus(int previous)
 
 INCLUDE_ASM("ai/control/railslidecontrol", gainFocus__17cRailSlideControli);
 #ifdef SKIP_ASM
-// 85.6%: checked against the assembly; the behaviour is the same; registers and the order of the float work around
-// the new heading.
+// 99.1%: one load (RailslideMode, before the first test) is scheduled two instructions earlier in retail
 void cRailSlideControl::gainFocus(int previous)
 {
     cRailSlideControlState::RailTurn = 0;
@@ -152,10 +151,9 @@ void cRailSlideControl::gainFocus(int previous)
             if (BoardKind == 2) {
                 Unknown6CF4->setHeadingOffset(heading + 1.5707964f);
             } else {
-                cRiderAnim* player = Unknown6CF4;
                 IsRidingFakie = 0;
-                player->IsFlipped = 0;
-                player->setHeadingOffset(heading - 1.5707964f);
+                Unknown6CF4->setHeadingOffset(heading - 1.5707964f);
+                Unknown6CF4->IsFlipped = 0;
             }
             RailslideMode = 4;
             Unknown6CF4->play(0x97, 0, 5);
@@ -169,10 +167,9 @@ void cRailSlideControl::gainFocus(int previous)
             if (BoardKind == 2) {
                 Unknown6CF4->setHeadingOffset(heading - 1.5707964f);
             } else {
-                cRiderAnim* player = Unknown6CF4;
                 IsRidingFakie = 0;
-                player->IsFlipped = 0;
-                player->setHeadingOffset(heading + 1.5707964f);
+                Unknown6CF4->setHeadingOffset(heading + 1.5707964f);
+                Unknown6CF4->IsFlipped = 0;
             }
             RailslideMode = 3;
             Unknown6CF4->play(0x96, 0, 5);
@@ -184,6 +181,7 @@ void cRailSlideControl::gainFocus(int previous)
         Unknown6CF4->play(0x94, 0, 5);
     }
 }
+
 #endif
 
 INCLUDE_ASM("ai/control/railslidecontrol", update__17cRailSlideControlRC11tControlCmd);
