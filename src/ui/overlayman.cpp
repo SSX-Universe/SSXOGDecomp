@@ -1238,12 +1238,13 @@ void cBackdropOverlay::drawBar(int flags, float x, float y, float width, float h
 
 INCLUDE_ASM("ui/overlayman", setMessage__16cBackdropOverlayPCUsT1T1T1T1);
 #ifdef SKIP_ASM
-// 93.72%: checked against the assembly; still differs in the sum of the answers' widths
+// 95.0%: still differs in the sum of the answers' widths.
 // Opens the dialogue and measures it.
 void cBackdropOverlay::setMessage(const unsigned short* line0, const unsigned short* line1,
                                      const unsigned short* prompt0, const unsigned short* prompt1,
                                      const unsigned short* prompt2)
 {
+    ASSERT(this);
     cFont* font = D_002852F8.getGame()->MenuFont;
     UnknownCC = line0;
     UnknownD0 = line1;

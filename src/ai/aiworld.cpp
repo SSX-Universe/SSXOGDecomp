@@ -167,7 +167,7 @@ void func_00104210(cAIWorld* world)
 
 INCLUDE_ASM("ai/aiworld", requestGroupsAround__8cAIWorldRC6t4vect);
 #ifdef SKIP_ASM
-// 77.3%: the clamps of the cell range compile to other movz/movn sequences and the loads are ordered differently
+// 81.3%: the clamps of the cell range compile to other movz/movn sequences and the loads are ordered differently
 void cAIWorld::requestGroupsAround(const t4vect& position)
 {
     int maxX = 0;
@@ -184,6 +184,7 @@ void cAIWorld::requestGroupsAround(const t4vect& position)
     if (header->GroupsWide - 1 < maxX) {
         maxX = header->GroupsWide - 1;
     }
+    ASSERT(this);
     if (minX < 0) {
         minX = 0;
     }

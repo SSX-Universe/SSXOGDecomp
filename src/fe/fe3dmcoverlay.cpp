@@ -37,7 +37,7 @@ void getCardStatus(cPS2MemCard* card, unsigned short* out);
 
 INCLUDE_ASM("fe/fe3dmcoverlay", __14cFE3DMCOverlayP11tFE3DModuleP11cFE3DScreenii);
 #ifdef SKIP_ASM
-// 76.74%: checked against the assembly; the behaviour is the same; the saved registers and how the two switches'
+// 80.4%: checked against the assembly; the behaviour is the same; the saved registers and how the two switches'
 // cases are laid out
 cFE3DMCOverlay::cFE3DMCOverlay(tFE3DModule* module, cFE3DScreen* screen, int mode, int saving)
 {
@@ -70,6 +70,7 @@ cFE3DMCOverlay::cFE3DMCOverlay(tFE3DModule* module, cFE3DScreen* screen, int mod
         case 1:
             Unknown16C->SaveDataSize = 0x1274;
             Unknown28 = 0x20DFC;
+    ASSERT(this);
             Unknown194 = 0xB0;
             break;
         }

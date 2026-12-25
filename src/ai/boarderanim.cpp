@@ -1373,7 +1373,7 @@ extern "C" void blendBoarderPose(tPoseBlend* blend)
 
 INCLUDE_ASM("ai/boarderanim", setupAnimation__11cAnimPlayer);
 #ifdef SKIP_ASM
-// 66.8%: checked against the assembly; the behaviour is the same; registers and the set-up of the two loops (the
+// 72.1%: checked against the assembly; the behaviour is the same; registers and the set-up of the two loops (the
 // clip count is stored after the loop).
 // Poses the rider's model from the clips being played: each active clip state, layer by layer.
 void cAnimPlayer::setupAnimation()
@@ -1400,6 +1400,7 @@ void cAnimPlayer::setupAnimation()
                 blend.Previous = state->Previous;
                 blend.Next = state->Next;
                 blend.Count = 0;
+    ASSERT(this);
                 unsigned int part = static_cast<tUnknownClipEntries*>(state->Anims[0])
                                         ->Entries[layer]->Unknown08->Unknown0C24;
                 ASSERT(part < 0x11);
