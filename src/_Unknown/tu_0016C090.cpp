@@ -126,7 +126,8 @@ int func_0016C390(int number, int bits)
 
 INCLUDE_ASM("_Unknown/tu_0016C090", __11cFE3DScreenP11tFE3DModule);
 #ifdef SKIP_ASM
-// 60%: the same calls and stores; retail counts the views up and reads the time twice.
+// 60.10%: checked against the assembly; the behaviour is the same; retail counts the two views up where ours counts
+// down, reads the mark before writing it, and the registers
 cFE3DScreen::cFE3DScreen(tFE3DModule* module)
 {
     Unknown8 = 0.0f;
@@ -162,7 +163,7 @@ cFE3DScreen::cFE3DScreen(tFE3DModule* module)
 
 INCLUDE_ASM("_Unknown/tu_0016C090", func_0016C598__11cFE3DScreeni);
 #ifdef SKIP_ASM
-// 49%: the same stores, but retail walks one pointer for the three arrays.
+// 50.85%: checked against the assembly; the behaviour is the same; retail walks one pointer for the three arrays
 int cFE3DScreen::func_0016C598(int value)
 {
     int previous = Unknown544;
@@ -187,7 +188,8 @@ cFE3DScreen::~cFE3DScreen()
 
 INCLUDE_ASM("_Unknown/tu_0016C090", func_0016C668);
 #ifdef SKIP_ASM
-// 75%: retail reads the mark before writing it and loads the pointer once more.
+// 74.82%: checked against the assembly; the behaviour is the same; retail reads the mark before writing it and
+// loads the pointer once less
 // Marks the screen, lets it react and tells its two model views.
 extern "C" void func_0016C668(int value, cFE3DScreen** screen)
 {
@@ -201,7 +203,8 @@ extern "C" void func_0016C668(int value, cFE3DScreen** screen)
 
 INCLUDE_ASM("_Unknown/tu_0016C090", func_0016C6F0__11cFE3DScreenP5cFontPCUsT2T2i);
 #ifdef SKIP_ASM
-// 98%: the text buffer is addressed from its start; registers
+// 97.96%: checked against the assembly; the behaviour is the same; the text buffer is addressed from the screen
+// where ours takes its start, the frame and the registers
 // Opens the message box: the message and up to two choices, `first` choosing which of the two places is the first.
 void cFE3DScreen::func_0016C6F0(cFont* font, const unsigned short* message, const unsigned short* choice0,
                                 const unsigned short* choice1, int first)
@@ -442,7 +445,8 @@ void cFE3DScreen::func_0016CF38()
 
 INCLUDE_ASM("_Unknown/tu_0016C090", func_0016CF98__11cFE3DScreeni);
 #ifdef SKIP_ASM
-// 91.5%: registers, the frame and the order of the box flags
+// 91.51%: checked against the assembly; the behaviour is the same; registers, the frame, and the order of the box
+// flags' stores
 // Draws the screen's own things over its models: the message box and the notice.
 void cFE3DScreen::func_0016CF98(int arg)
 {
@@ -545,7 +549,7 @@ void cFE3DScreen::func_0016CF98(int arg)
 
 INCLUDE_ASM("_Unknown/tu_0016C090", func_0016D5D0__11cFE3DScreenPCiiiiiiff);
 #ifdef SKIP_ASM
-// 93.9%: register choice and the vector copy
+// 93.89%: checked against the assembly; the behaviour is the same; registers, and how the dimmed colour is stored
 // Draws one column of a screen's help text. The list has text ids and, below zero, commands (the text's scale, its
 // alignment, and whether the group of items that follows is left out), each group ending in -999, and another -999
 // after the last.
@@ -651,7 +655,8 @@ void cFE3DScreen::func_0016D5D0(const int* list, int x, int y, int width, int he
 
 INCLUDE_ASM("_Unknown/tu_0016C090", func_0016D9A8__11cFE3DScreen);
 #ifdef SKIP_ASM
-// 86.5%: retail loads two words where ours loads a doubleword
+// 86.51%: checked against the assembly; the behaviour is the same; retail loads two words where ours loads a
+// doubleword, and the order the arguments are set up
 // Draws the screen's help: its two lists, and under the menus the button legend.
 void cFE3DScreen::func_0016D9A8()
 {
@@ -878,7 +883,8 @@ void cFE3DScreen::func_0016E168(int id)
 
 INCLUDE_ASM("_Unknown/tu_0016C090", func_0016E1D0__11cFE3DScreenifff);
 #ifdef SKIP_ASM
-// 80%: the same matrix product; retail also keeps a stack copy of the translation vector before the matrix is built.
+// 80.60%: checked against the assembly; the behaviour is the same; where the matrix and the translation vector are
+// on the stack, and the order of their stores
 void cFE3DScreen::func_0016E1D0(int id, float a, float b, float c)
 {
     cFE3DObject* object = func_0016DD88(id);
@@ -903,7 +909,8 @@ void cFE3DScreen::func_0016E2F8(int id, const t4vect& v)
 
 INCLUDE_ASM("_Unknown/tu_0016C090", func_0016E340__11cFE3DScreenif);
 #ifdef SKIP_ASM
-// 92%: retail stores the diagonal's first two elements after the zeros (the constructor's order here puts them first).
+// 92.85%: checked against the assembly; the behaviour is the same; retail stores the diagonal's first two elements
+// after the zeros
 void cFE3DScreen::func_0016E340(int id, float scale)
 {
     cFE3DObject* object = func_0016DD88(id);
@@ -914,7 +921,8 @@ void cFE3DScreen::func_0016E340(int id, float scale)
 
 INCLUDE_ASM("_Unknown/tu_0016C090", func_0016E420__11cFE3DScreenifRC6t4vect);
 #ifdef SKIP_ASM
-// 96%: the same operations; the float registers and the order of the matrix element stores differ.
+// 96.30%: checked against the assembly; the behaviour is the same; float registers and the order of the element
+// stores
 void cFE3DScreen::func_0016E420(int id, float angle, const t4vect& axis)
 {
     cFE3DObject* object = func_0016DD88(id);
@@ -943,7 +951,7 @@ void cFE3DScreen::func_0016E5B0(int id, int value)
 
 INCLUDE_ASM("_Unknown/tu_0016C090", func_0016E5E0__11cFE3DScreeniRC8t4Vector);
 #ifdef SKIP_ASM
-// 95.7%: register choice
+// 95.68%: checked against the assembly; the behaviour is the same; registers and the rows' loop
 // Draws an instance at a place, unturned and fully lit.
 void cFE3DScreen::func_0016E5E0(int id, const t4Vector& position)
 {
@@ -1034,7 +1042,7 @@ void cFE3DScreen::func_0016E990(int id, int value)
 
 INCLUDE_ASM("_Unknown/tu_0016C090", func_0016E9C0__11cFE3DScreeniiiiiiiiiii);
 #ifdef SKIP_ASM
-// 90%: the same stores; retail keeps the last two stack arguments in saved registers where this keeps another pair.
+// 90.50%: checked against the assembly; the behaviour is the same; registers and order
 void cFE3DScreen::func_0016E9C0(int id, int a, int b, int c, int d, int e, int f, int g, int h, int i, int j)
 {
     func_0016E858(id, 0xB);
@@ -1134,7 +1142,8 @@ void cFE3DScreen::func_0016EC40(int* ids)
 
 INCLUDE_ASM("_Unknown/tu_0016C090", func_0016ECA0__11cFE3DScreenPiii);
 #ifdef SKIP_ASM
-// 88%: the same calls; retail keeps an unused range check of the second mode.
+// 88.10%: checked against the assembly; the behaviour is the same; registers; retail keeps an unused range check of
+// the second mode
 void cFE3DScreen::func_0016ECA0(int* list, int side, int count)
 {
     UnknownB14[side] = list;
@@ -1382,7 +1391,8 @@ int cFE3DScreen::func_0016F348(int index)
 
 INCLUDE_ASM("_Unknown/tu_0016C090", func_0016F368__11cFE3DScreenif);
 #ifdef SKIP_ASM
-// 79%: the same rotation; the two stack vectors are built in another order.
+// 79.80%: checked against the assembly; the behaviour is the same; registers and which address the vector is
+// reached through
 void cFE3DScreen::func_0016F368(int id, float angle)
 {
     float* row = func_0016DD88(id)->Unknown50.M[3];
@@ -1397,7 +1407,7 @@ void cFE3DScreen::func_0016F368(int id, float angle)
 
 INCLUDE_ASM("_Unknown/tu_0016C090", func_0016F448__11cFE3DScreeniff);
 #ifdef SKIP_ASM
-// 76%: the same calls; the stack vector is built and reloaded in another order.
+// 76.78%: checked against the assembly; the behaviour is the same; registers and order
 void cFE3DScreen::func_0016F448(int id, float from, float to)
 {
     if (func_0016DD88(id)) {
@@ -1510,7 +1520,7 @@ tFE3DColour& tFE3DColour::func_0016F858(const tFE3DColour& from, const tFE3DColo
 
 INCLUDE_ASM("_Unknown/tu_0016C090", func_0016F8F8__11cFE3DScreen);
 #ifdef SKIP_ASM
-// 95.1%: register choice and two stores of the vector
+// 95.06%: checked against the assembly; the behaviour is the same; register choice and two stores of the vector
 // The screens' animation: the two arrows that slide out and fade, and the pulse of the item under the cursor.
 void cFE3DScreen::func_0016F8F8()
 {
@@ -1720,7 +1730,7 @@ int cFE3DScreen::func_00170168(int buttons, int held)
 
 INCLUDE_ASM("_Unknown/tu_0016C090", func_001701F0__11cFE3DScreeni);
 #ifdef SKIP_ASM
-// 96.6%: register choice
+// 96.57%: checked against the assembly; the behaviour is the same; register choice
 // Reads the pads for one player, or for all with -1: what was pressed, with a repeat while a direction is held.
 void cFE3DScreen::func_001701F0(int player)
 {
@@ -1809,7 +1819,8 @@ void cFE3DScreen::func_00170480(int index)
 
 INCLUDE_ASM("_Unknown/tu_0016C090", func_00170590__11cFE3DScreeniii);
 #ifdef SKIP_ASM
-// 22%: the same calls and tests; the loop is laid out another way (retail tests the move first).
+// 22.23%: checked against the assembly; the behaviour is the same; the loop and the switch are laid out another
+// way, with the same calls and tests
 void cFE3DScreen::func_00170590(int buttons, int player, int skip)
 {
     int current = func_0016F348(player);
