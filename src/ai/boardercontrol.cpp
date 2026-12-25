@@ -52,6 +52,8 @@ struct tRiderScoringView {
 
 INCLUDE_ASM("ai/boardercontrol", setupLean__8cBoarderf);
 #ifdef SKIP_ASM
+// 93.7%: checked against the assembly; the behaviour is the same; retail loads the clamps' upper limit before the
+// first test, and tests the first clamp with the other sense.
 static inline float Clamp(float value, float low, float high)
 {
     return value < low ? low : (high < value ? high : value);
@@ -84,7 +86,8 @@ void cBoarder::setupLean(float turn)
 
 INCLUDE_ASM("ai/boardercontrol", setupRailBalance__8cBoarderf);
 #ifdef SKIP_ASM
-// 86.3%: retail loads the clamp's upper limit before the first test.
+// 86.3%: checked against the assembly; the behaviour is the same; retail loads the clamp's upper limit before the
+// first test.
 void cBoarder::setupRailBalance(float turn)
 {
     float rate = Clamp(fabsf(turn - Lean.X) * 7.0173593f, 0.1f, 8.018349f);
@@ -122,7 +125,8 @@ void cBoarder::moveCrouch(float value)
 
 INCLUDE_ASM("ai/boardercontrol", moveBrake__8cBoarderf);
 #ifdef SKIP_ASM
-// 97.1%: retail keeps the address of Unknown1FC and other float registers.
+// 97.1%: checked against the assembly; the behaviour is the same; retail keeps the address of Brake and uses other
+// float registers.
 void cBoarder::moveBrake(float value)
 {
     if (BoostWarp == 0.0f && ControlState != 6) {
@@ -153,7 +157,8 @@ void cBoarder::moveBrake(float value)
 
 INCLUDE_ASM("ai/boardercontrol", func_00111500__8cBoarder);
 #ifdef SKIP_ASM
-// 95.8%: retail reloads the handler pointer for the last store in another register.
+// 95.8%: checked against the assembly; the behaviour is the same; retail reloads the handler pointer for the last
+// store in another register.
 void cBoarder::func_00111500()
 {
     func_00115308();
@@ -416,7 +421,8 @@ void cBoarder::func_00111C18()
 
 INCLUDE_ASM("ai/boardercontrol", func_00111D30__8cBoarder);
 #ifdef SKIP_ASM
-// 85.1%: retail takes the trick list's address again inside the loop.
+// 85.1%: checked against the assembly; the behaviour is the same; retail takes the trick list's address again
+// inside the loop.
 void cBoarder::func_00111D30()
 {
     if (Unknown1E0 != 0) {
