@@ -150,6 +150,9 @@ static inline const unsigned short* text(int id)
     return func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), id);
 }
 
+// Retail takes the slot's address before it looks up the string.
+#define ADD_PROMPT(type, label) (Prompts[NumPrompts].set(type, label), NumPrompts++)
+
 extern "C" {
 tOverlayPicture* func_001A8DF8(cScreenOverlay* overlay, int index);
 void func_001A9220(cScreenOverlay* overlay, tPopLine* lines, int flags, float x, float y);
@@ -2869,8 +2872,7 @@ void cRaceResultsOverlay::func_001B7180(int arg)
 
 INCLUDE_ASM("ui/overlayman", func_001AEEE8__19cRaceResultsOverlay);
 #ifdef SKIP_ASM
-// 53.8%: retail addresses the prompts from the object itself (ours from the results part) and merges the branches
-// differently; registers
+// 81.4%: checked against the assembly; retail keeps the roster's address and the order's in registers of their own
 // Sets up a race's final standings: the headings, the prompts for the game's mode and a line per rider.
 void cRaceResultsOverlay::func_001AEEE8()
 {
@@ -2900,21 +2902,21 @@ void cRaceResultsOverlay::func_001AEEE8()
 
     int mode = *reinterpret_cast<int*>(roster + 0x278);
     if (mode == 2 || mode == 8) {
-        addPrompt(2, text(0x72));
-        addPrompt(1, text(0x71));
-        addPrompt(4, text(0x29));
-        addPrompt(3, text(0x73));
+        ADD_PROMPT(2, text(0x72));
+        ADD_PROMPT(1, text(0x71));
+        ADD_PROMPT(4, text(0x29));
+        ADD_PROMPT(3, text(0x73));
         func_0019A7F8(D_0028F670, text(0xF));
     } else {
         int event = func_00154078(&D_0027A598);
         func_0019A7F8(D_0028F670, D_0028B140[event]);
         if (FIELD(int, 0x1C4) || event == 3) {
-            addPrompt(0, text(0x70));
+            ADD_PROMPT(0, text(0x70));
             if (event == 3) {
-                addPrompt(5, text(0x72));
+                ADD_PROMPT(5, text(0x72));
             }
-            addPrompt(1, text(0x71));
-            addPrompt(4, text(0x29));
+            ADD_PROMPT(1, text(0x71));
+            ADD_PROMPT(4, text(0x29));
             func_001B6F00(0, 40.0f);
             func_001B6F00(1, 40.0f);
             func_001B6F00(2, 40.0f);
@@ -2937,15 +2939,15 @@ void cRaceResultsOverlay::func_001AEEE8()
             ASSERT(func_0019A7C0(better) < 0x50);
             ASSERT(func_0019A7C0(worse) < 0x50);
             if (beaten) {
-                addPrompt(5, text(0x72));
+                ADD_PROMPT(5, text(0x72));
                 func_0019A7F8(message, worse);
             } else {
-                addPrompt(0, text(0x70));
+                ADD_PROMPT(0, text(0x70));
                 func_0019A7F8(message, better);
             }
-            addPrompt(1, text(0x71));
-            addPrompt(4, text(0x29));
-            addPrompt(3, text(0x73));
+            ADD_PROMPT(1, text(0x71));
+            ADD_PROMPT(4, text(0x29));
+            ADD_PROMPT(3, text(0x73));
         }
     }
 
@@ -2970,7 +2972,7 @@ void cRaceResultsOverlay::func_001AEEE8()
 
 INCLUDE_ASM("ui/overlayman", func_001AF5F0__19cRaceResultsOverlay);
 #ifdef SKIP_ASM
-// 63.4%: 32 bytes longer; the offered lines and the riders' loop take other registers (checked against the assembly)
+// 68.4%: checked against the assembly; the offered lines and the riders' loop take other registers
 // Sets the result screen up: the columns, the lines offered, the headings and each rider's cells.
 void cRaceResultsOverlay::func_001AF5F0()
 {
@@ -2984,9 +2986,9 @@ void cRaceResultsOverlay::func_001AF5F0()
     D_0028B248[1] = 180.0f;
     D_0028B248[2] = 360.0f;
     D_0028B248[3] = 450.0f;
-    addPrompt(2, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x72));
-    addPrompt(1, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x71));
-    addPrompt(3, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x73));
+    ADD_PROMPT(2, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x72));
+    ADD_PROMPT(1, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x71));
+    ADD_PROMPT(3, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x73));
     func_0019A7F8(D_0028F670, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x10));
     unsigned short* heading = reinterpret_cast<unsigned short*>(D_0028F270);
     func_0019A7F8(heading, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x11));
@@ -3068,7 +3070,7 @@ extern "C" int func_001AF8E8(cScreenOverlay* overlay, const int* record, int row
 
 INCLUDE_ASM("ui/overlayman", func_001AFC30__19cRaceResultsOverlay);
 #ifdef SKIP_ASM
-// 61.4%: retail addresses the prompts from the object itself and merges the branches differently; registers
+// 74.2%: checked against the assembly; merges the branches differently; registers
 struct tTrickName;
 void func_001367F8(char* text, const tTrickName* trick);
 extern "C" int func_001AF8E8(cScreenOverlay* overlay, const int* record, int row);
@@ -3089,19 +3091,19 @@ void cRaceResultsOverlay::func_001AFC30()
     }
 
     if (FIELD(int, 0x1C4)) {
-        addPrompt(0, text(0x70));
-        addPrompt(1, text(0x71));
-        addPrompt(4, text(0x29));
+        ADD_PROMPT(0, text(0x70));
+        ADD_PROMPT(1, text(0x71));
+        ADD_PROMPT(4, text(0x29));
     } else if (*reinterpret_cast<int*>(roster + 0x278) == 3) {
-        addPrompt(2, text(0x72));
-        addPrompt(1, text(0x71));
-        addPrompt(4, text(0x29));
-        addPrompt(3, text(0x73));
+        ADD_PROMPT(2, text(0x72));
+        ADD_PROMPT(1, text(0x71));
+        ADD_PROMPT(4, text(0x29));
+        ADD_PROMPT(3, text(0x73));
     } else {
-        addPrompt(0, text(0x70));
-        addPrompt(2, text(0x72));
-        addPrompt(1, text(0x71));
-        addPrompt(4, text(0x29));
+        ADD_PROMPT(0, text(0x70));
+        ADD_PROMPT(2, text(0x72));
+        ADD_PROMPT(1, text(0x71));
+        ADD_PROMPT(4, text(0x29));
     }
 
     for (int i = 0; i < *reinterpret_cast<int*>(roster); i++) {
@@ -3197,7 +3199,8 @@ void cRaceResultsOverlay::func_001AFC30()
 
 INCLUDE_ASM("ui/overlayman", func_001B0298);
 #ifdef SKIP_ASM
-// 59.7%: retail shifts each row number on its own; registers
+// 59.7%: checked against the assembly; retail keeps each line number (row + n) from the labels for the values;
+// registers
 // Writes a rider's result as eleven lines, labels in one column and values in the next, and returns the line after.
 extern "C" int func_001B0298(cRaceResultsOverlay* overlay, tResultsName* rider, int row)
 {
@@ -3243,7 +3246,7 @@ extern "C" int func_001B0298(cRaceResultsOverlay* overlay, tResultsName* rider, 
 
 INCLUDE_ASM("ui/overlayman", func_001B0688__19cRaceResultsOverlay);
 #ifdef SKIP_ASM
-// 63.8%: 24 bytes longer; the column places are stored in another order (checked against the assembly)
+// 80.4%: checked against the assembly; the column places are stored in another order
 // Sets the results up: the lines offered, the riders' columns and the table's places.
 void cRaceResultsOverlay::func_001B0688()
 {
@@ -3255,9 +3258,9 @@ void cRaceResultsOverlay::func_001B0688()
     for (i = 0; i < 8; i++) {
         D_0028B1A0[i] = -1;
     }
-    addPrompt(2, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x72));
-    addPrompt(1, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x71));
-    addPrompt(3, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x73));
+    ADD_PROMPT(2, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x72));
+    ADD_PROMPT(1, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x71));
+    ADD_PROMPT(3, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x73));
     func_0019A7F8(D_0028F670, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0xD));
     func_001AB478(87.0f);
     if (*reinterpret_cast<int*>(roster) == 1) {
@@ -3303,25 +3306,18 @@ void cRaceResultsOverlay::func_001B0688()
 
 INCLUDE_ASM("ui/overlayman", func_001B09B8__19cRaceResultsOverlay);
 #ifdef SKIP_ASM
-// 83%: the order of the stores around the two string lookups.
-//    (checked against the assembly)
+// Sets the screen up with its two offered lines alone.
 void cRaceResultsOverlay::func_001B09B8()
 {
     cResultsOverlay::func_001AB478(125.0f);
     D_0028B248[0] = 110.0f;
     D_0028B248[1] = 400.0f;
     func_0019A7F8(D_0028F670, text(0xE));
+    cResultsOverlay::Unknown08 = 1;
     cResultsOverlay::Unknown04 = 0;
     NumPrompts = 0;
-    cResultsOverlay::Unknown08 = 1;
-    Prompts[0].Type = 2;
-    Prompts[0].Text = text(0x72);
-    NumPrompts++;
-    int count = NumPrompts;
-    const unsigned short* label = text(0x73);
-    Prompts[count].Type = 3;
-    Prompts[count].Text = label;
-    NumPrompts++;
+    ADD_PROMPT(2, text(0x72));
+    ADD_PROMPT(3, text(0x73));
 }
 #endif
 
@@ -3619,7 +3615,7 @@ void cViewHiScoresOverlay::func_001B7180(int arg)
     D_0028B160[1] = 0;
     Selected = 0;
     NumPrompts = 0;
-    addPrompt(0, text(0x1C8));
+    ADD_PROMPT(0, text(0x1C8));
     for (int i = 0; i < 16; i++) {
         D_0028B1C0[i] = -1;
     }

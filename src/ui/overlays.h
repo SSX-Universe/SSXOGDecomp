@@ -150,6 +150,12 @@ extern int D_0028B160[];
 struct tResultsPrompt {
     /* 0x00 */ int Type;
     /* 0x04 */ const unsigned short* Text;
+
+    void set(int type, const unsigned short* text) // descriptive name (an inline of the original, inferred)
+    {
+        Type = type;
+        Text = text;
+    }
 };
 
 // The base of the result screens: its data (0x44 bytes), then the virtual base.
