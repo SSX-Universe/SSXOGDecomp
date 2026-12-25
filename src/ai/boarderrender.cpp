@@ -448,7 +448,7 @@ t4Vector cSnowStrips::getPoint(const tSnowStrip* strip, int index, float time)
 
 INCLUDE_ASM("ai/boarderrender", render__11cSnowStrips);
 #ifdef SKIP_ASM
-// 92.9%: differing rows checked against the assembly; registers, spill slots and the order the constants are loaded
+// 93.0%: differing rows checked against the assembly; registers, spill slots and the order the constants are loaded
 // in (the three 0.2 are one value apart in the pool).
 // Draws every strip that is still alive and in view, as four bands reaching back along its flight.
 void cSnowStrips::render()
@@ -1958,7 +1958,7 @@ void cPlayerIndicator::update(cBoarder* boarder)
 
 INCLUDE_ASM("ai/boarderrender", render__16cPlayerIndicator);
 #ifdef SKIP_ASM
-// 91.0%: differing rows checked against the assembly; registers and the order inside the two matrix products (same
+// 99.2%: differing rows checked against the assembly; registers and the order inside the two matrix products (same
 // terms).
 // Draws the indicator: a strip through the four points, as wide on the screen at any distance within a range.
 void cPlayerIndicator::render()

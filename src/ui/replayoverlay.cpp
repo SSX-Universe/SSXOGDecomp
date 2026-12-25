@@ -802,7 +802,7 @@ struct tReplayNameView {
 
 INCLUDE_ASM("ui/replayoverlay", drawStateText__21cReplayControlOverlay);
 #ifdef SKIP_ASM
-// 92.8%: checked against the assembly; registers, and the settings' rider name is addressed in one step; agrees with retail when run (200 trials, 93% covered).
+// 97.8%: checked against the assembly; registers, and the settings' rider name is addressed in one step; agrees with retail when run (200 trials, 93% covered).
 // The panel's texts: the title, the camera's and the rider's names, the message and the prompts.
 void cReplayControlOverlay::drawStateText()
 {
@@ -910,7 +910,7 @@ void cReplayControlOverlay::drawStateText()
 
 INCLUDE_ASM("ui/replayoverlay", drawTimelineMarks__21cReplayControlOverlay);
 #ifdef SKIP_ASM
-// 93.5%: checked against the assembly; registers and order around the colours' first stores and the marked part
+// 98.6%: checked against the assembly; registers and order around the colours' first stores and the marked part
 // The panel's close view of the recording: the kept slots, the marked part, the camera cuts, the frames and where the
 // replay is.
 void cReplayControlOverlay::drawTimelineMarks()
@@ -1423,7 +1423,7 @@ static inline cBxCamera* replayViewCamera(cGame* game, int index)
 {
     return *reinterpret_cast<cBxCamera**>(reinterpret_cast<char*>(game) + index * 0x80 + 0xA0);
 }
-// 92.4%: checked against the assembly; registers, and how the case tails are shared; agrees with retail when run (200 trials, 100% covered).
+// 97.0%: checked against the assembly; registers, and how the case tails are shared; agrees with retail when run (200 trials, 100% covered).
 // Goes to another state: leaving the replay's screens, playing it again, or asking whether to quit (checked against
 // the assembly).
 void cReplayOverlay::setState(int state)

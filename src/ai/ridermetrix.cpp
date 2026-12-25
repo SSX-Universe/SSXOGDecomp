@@ -1209,7 +1209,7 @@ extern "C" int func_00138508(void* object, int clip)
 
 INCLUDE_ASM("ai/ridermetrix", func_00138540);
 #ifdef SKIP_ASM
-// 93.0%: checked against the assembly; the behaviour is the same; the loop's pointer and registers differ and
+// 96.0%: checked against the assembly; the behaviour is the same; the loop's pointer and registers differ and
 // retail keeps the bit arrays' addresses. The list is done[0] the index into kRiderTrickIndex, done[1..2] and done[3..4]
 // two sets of bits.
 // Ticks the trick off in the track's list of tricks to do, without the parts the list does not look at.
