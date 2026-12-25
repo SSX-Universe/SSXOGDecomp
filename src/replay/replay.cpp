@@ -188,7 +188,7 @@ void cReplay::func_00193A88()
 
 INCLUDE_ASM("replay/replay", purge__7cReplay);
 #ifdef SKIP_ASM
-// 90.6%: the table of the players' records is kept in another register
+// 90.6%: checked against the assembly; the table of the players' records is kept in another register
 // Empties the replay: the players' slots, then the blocks of its frames.
 void cReplay::purge()
 {
@@ -211,7 +211,7 @@ void cReplay::purge()
 
 INCLUDE_ASM("replay/replay", func_00193C38__7cReplayiii);
 #ifdef SKIP_ASM
-// 95%: register use differs
+// 95.0%: checked against the assembly; register use
 // Saves a new frame, after the last or (when asked) in tick order; 0 once the replay has failed.
 cReplayFrame* cReplay::func_00193C38(int insert, int ticks, int arg)
 {
@@ -498,7 +498,7 @@ void cReplay::restoreDeadBucket(cBxReplayFrame* data)
 
 INCLUDE_ASM("replay/replay", func_00194DE8__7cReplayi);
 #ifdef SKIP_ASM
-// 94%: register use differs
+// 94.0%: checked against the assembly; register use
 // Plays the replay on by one frame; when asked, first restores the frame the playback starts from.
 void cReplay::func_00194DE8(int restart)
 {
@@ -1158,7 +1158,7 @@ void cReplay::func_00195F68(int unused, cUnknown195440* list)
 
 INCLUDE_ASM("replay/replay", func_00195FF0__7cReplay);
 #ifdef SKIP_ASM
-// 85.0%: SSX Tricky's source, not yet checked against this game's assembly.
+// 88.3%: checked against the assembly; func_0015F700 is passed a second value retail leaves unset, which moves one delay slot
 void cReplay::func_00195FF0()
 {
     if (AutoReplay) {
@@ -1167,7 +1167,9 @@ void cReplay::func_00195FF0()
     }
     AutoReplay = 0;
     func_00196720();
-    if (!Loaded) {
+    if (Loaded) {
+        ASSERT(Unknown14);
+    } else {
         ASSERT(State != 0xD);
         Unknown3928 = 0;
         restoreFrame(Unknown14);
@@ -1180,8 +1182,6 @@ void cReplay::func_00195FF0()
             D_002852F8.getGame()->PostAI->func_001032D0();
             State = 0;
         }
-    } else {
-        ASSERT(Unknown14);
     }
 }
 #endif
@@ -1245,7 +1245,7 @@ void cReplay::func_00196198(cUnknown1956B0* info)
 
 INCLUDE_ASM("replay/replay", func_001962B0__7cReplayUii);
 #ifdef SKIP_ASM
-// 91%: register use differs
+// 91.3%: checked against the assembly; register use
 // Takes a free slot for the player and puts it in tick order; 0 when the player holds sixteen already.
 cUnknown193A78* cReplay::func_001962B0(unsigned int tick, int player)
 {
@@ -1341,7 +1341,7 @@ int cReplay::func_00196500()
 
 INCLUDE_ASM("replay/replay", func_001965B8__7cReplay);
 #ifdef SKIP_ASM
-// 68%: register use differs
+// 67.6%: checked against the assembly; register use and the loop's counters
 // Starts keeping a slot for the player being watched, from the current tick; whether it did.
 int cReplay::func_001965B8()
 {
@@ -1397,7 +1397,7 @@ void cReplay::func_00196720()
 
 INCLUDE_ASM("replay/replay", func_00196768__7cReplay);
 #ifdef SKIP_ASM
-// 95%: register use differs
+// 95.1%: checked against the assembly; register use
 // Ends the slot being recorded, taking in the later slots it now covers.
 void cReplay::func_00196768()
 {
@@ -1431,7 +1431,7 @@ void cReplay::func_00196768()
 
 INCLUDE_ASM("replay/replay", func_001968C0__7cReplay);
 #ifdef SKIP_ASM
-// 90%: register use differs
+// 90.3%: checked against the assembly; register use
 // Gives up the slot that covers the current tick; whether there was one.
 int cReplay::func_001968C0()
 {
@@ -1623,7 +1623,7 @@ extern "C" void func_00196D58(cReplayCache* cache, const tControlCmd& cmd)
 INCLUDE_ASM("replay/replay", addControlCmd__12cReplayCacheRC11tControlCmd);
 #ifdef SKIP_ASM
 // Descriptive name: the command is one word.
-// 82.28%: the compare of the two commands is laid out differently
+// 82.3%: checked against the assembly; the compare of the two commands is laid out differently
 static inline bool differ(const tControlCmd& a, const tControlCmd& b)
 {
     for (int i = 0; i < 1; i++) {
@@ -1911,7 +1911,7 @@ void cBxReplayFrame::func_00197578(cBxReplayFrame* from, int size)
 
 INCLUDE_ASM("replay/replay", func_00197610__14cBxReplayFramePCci);
 #ifdef SKIP_ASM
-// 67.7%: written from this game's assembly; the instructions still differ (see check_func.py).
+// 67.7%: checked against the assembly; layout of the branches and registers
 // Writes over what the frame holds from the write cursor on; no blocks are added.
 void cBxReplayFrame::func_00197610(const char* data, int size)
 {
@@ -1949,7 +1949,7 @@ void cBxReplayFrame::func_00197610(const char* data, int size)
 
 INCLUDE_ASM("replay/replay", func_00197738__14cBxReplayFramei);
 #ifdef SKIP_ASM
-// 2.6%: written from this game's assembly; the instructions still differ (see check_func.py).
+// 93.3%: checked against the assembly; register use and the order of two loads
 // Moves the write cursor on by size bytes, adding blocks where there are none.
 void cBxReplayFrame::func_00197738(int size)
 {
@@ -1962,7 +1962,10 @@ void cBxReplayFrame::func_00197738(int size)
         WriteData = WriteBlock->Data;
         room = 0x3FC;
     }
-    if (room < size) {
+    if (room >= size) {
+        WriteData += size;
+        Size += size;
+    } else {
         size -= room;
         WriteData += room;
         Size += room;
@@ -1983,16 +1986,13 @@ void cBxReplayFrame::func_00197738(int size)
             WriteBlock = WriteBlock->Next;
             WriteData = WriteBlock->Data + size;
         }
-    } else {
-        WriteData += size;
-        Size += size;
     }
 }
 #endif
 
 INCLUDE_ASM("replay/replay", read__14cBxReplayFramePci);
 #ifdef SKIP_ASM
-// 95.1%: written from this game's assembly; the instructions still differ (see check_func.py).
+// 95.1%: checked against the assembly; register use and layout
 // Reads from the read cursor on, following the chain of blocks.
 void cBxReplayFrame::read(char* data, int size)
 {
@@ -2040,7 +2040,7 @@ void cBxReplayFrame::func_001979A0(char* data, int size)
 
 INCLUDE_ASM("replay/replay", func_001979E8__14cBxReplayFramei);
 #ifdef SKIP_ASM
-// 87.9%: written from this game's assembly; the instructions still differ (see check_func.py).
+// 87.9%: checked against the assembly; register use and layout
 // Moves the read cursor on by size bytes.
 void cBxReplayFrame::func_001979E8(int size)
 {
@@ -2068,7 +2068,7 @@ void cBxReplayFrame::func_001979E8(int size)
 
 INCLUDE_ASM("replay/replay", func_00197A98__14cBxReplayFrame);
 #ifdef SKIP_ASM
-// 89.6%: written from this game's assembly; the instructions still differ (see check_func.py).
+// 89.6%: checked against the assembly; the cursor is addressed from another base register
 // The third word of the 12-byte record at the read cursor (a node's type), without moving the cursor.
 int cBxReplayFrame::func_00197A98()
 {
@@ -2099,7 +2099,7 @@ int cBxReplayFrame::func_00197B20()
 
 INCLUDE_ASM("replay/replay", func_00197B58__14cBxReplayFramePPcPCc);
 #ifdef SKIP_ASM
-// 95.4%: written from this game's assembly; the instructions still differ (see check_func.py).
+// 95.4%: checked against the assembly; register use
 // Reads a saved frame's blocks: header is what was saved before them, *data moves past them.
 bool cBxReplayFrame::func_00197B58(char** data, const char* header)
 {
@@ -2127,7 +2127,7 @@ bool cBxReplayFrame::func_00197B58(char** data, const char* header)
 
 INCLUDE_ASM("replay/replay", func_00197C30__FP14cBxReplayFrameT0);
 #ifdef SKIP_ASM
-// 84.9%: written from this game's assembly; the instructions still differ (see check_func.py).
+// 84.9%: checked against the assembly; how the instance id is copied to the call
 // Reads the id of a world instance and gives the instance, or 0 for none.
 cAIUnknownRefItem* func_00197C30(cBxReplayFrame* unused, cBxReplayFrame* data)
 {
@@ -2143,7 +2143,7 @@ cAIUnknownRefItem* func_00197C30(cBxReplayFrame* unused, cBxReplayFrame* data)
 
 INCLUDE_ASM("replay/replay", func_00197CA0__FP14cBxReplayFrameP10cBxObjNodeT0);
 #ifdef SKIP_ASM
-// 86.7%: written from this game's assembly; the instructions still differ (see check_func.py).
+// 86.7%: checked against the assembly; how the instance id is copied to the call
 // The same for an instance saved with its node: the node drives the instance again if it did when saved.
 cAIUnknownRefItem* func_00197CA0(cBxReplayFrame* unused, cBxObjNode* node, cBxReplayFrame* data)
 {
@@ -2476,7 +2476,7 @@ void cUnknown193118::func_001983E8(cReplayFrame* frame)
 
 INCLUDE_ASM("replay/replay", func_00198460__14cUnknown193118);
 #ifdef SKIP_ASM
-// 91%: register use differs
+// 91.2%: checked against the assembly; register use in the loop
 // Keeps the marked slot if it is better than the worst of the three kept, then starts afresh.
 void cUnknown193118::func_00198460()
 {
@@ -2562,7 +2562,7 @@ void cUnknown193118::func_00198620(char** data)
 
 INCLUDE_ASM("replay/replay", func_001986F8__14cUnknown193118PPc);
 #ifdef SKIP_ASM
-// 83%: the loads of the loop come in another order
+// 83.1%: checked against the assembly; the loads of the loop come in another order
 // Reads what func_00198620 saved.
 bool cUnknown193118::func_001986F8(char** data)
 {
@@ -2639,7 +2639,7 @@ void cUnknown193A78::func_00198848(char** data)
 
 INCLUDE_ASM("replay/replay", func_00198900__14cUnknown193A78PPc);
 #ifdef SKIP_ASM
-// 86%: one load comes a little earlier
+// 85.9%: checked against the assembly; one load comes a little earlier
 bool cUnknown193A78::func_00198900(char** data)
 {
     char* src = *data;
@@ -2661,7 +2661,7 @@ bool cUnknown193A78::func_00198900(char** data)
 
 INCLUDE_ASM("replay/replay", startAutoReplay__7cReplay);
 #ifdef SKIP_ASM
-// 95%: the camera function is declared with a type here and has no name in retail
+// 94.7%: checked against the assembly; the camera function is declared with a type here and has no name in retail
 void cReplay::startAutoReplay()
 {
     if (!AutoReplay && State != 9) {
@@ -2686,7 +2686,7 @@ void cReplay::stopAutoReplay()
 
 INCLUDE_ASM("replay/replay", func_00198A28__7cReplayP8cBoarder);
 #ifdef SKIP_ASM
-// 95.6%: retail keeps the unused result of the state test (one instruction)
+// 95.6%: checked against the assembly; retail keeps the unused result of the state test (one instruction)
 bool cReplay::func_00198A28(cBoarder* rider)
 {
     ASSERT(State != 0 && State < 10);
@@ -2718,7 +2718,7 @@ void cReplay::func_00198A88()
 
 INCLUDE_ASM("replay/replay", func_00198AF0);
 #ifdef SKIP_ASM
-// 93%: the two tables are kept in other registers
+// 93.1%: checked against the assembly; the two tables are kept in other registers
 // The bytes a save takes.
 extern "C" int func_00198AF0(cReplay* replay)
 {
@@ -2794,7 +2794,7 @@ void cReplay::writeBuffered()
 
 INCLUDE_ASM("replay/replay", getSaveData__7cReplayPPcRi);
 #ifdef SKIP_ASM
-// 92.84%: the loop is entered at its test where retail enters at its top
+// 92.8%: checked against the assembly; the loop is entered at its test where retail enters at its top
 bool cReplay::getSaveData(char** data, int& size)
 {
     if (WriteState == 15) {
@@ -2912,7 +2912,7 @@ void cReplay::func_001990C0()
 INCLUDE_ASM("replay/replay", func_001990F8__7cReplay);
 #ifdef SKIP_ASM
 // Saves the next player's camera record.
-// 86.65%: the two stores of the queued data and the index are ordered differently
+// 86.7%: checked against the assembly; the two stores of the queued data and the index are ordered differently
 void cReplay::func_001990F8()
 {
     if (WriteIndex < WriteIndexMax) {
@@ -2944,7 +2944,7 @@ void cReplay::writeFramesStart()
 
 INCLUDE_ASM("replay/replay", writeFrames__7cReplay);
 #ifdef SKIP_ASM
-// 68%: the loads and stores of the header come in another order
+// 68.0%: checked against the assembly; the loads and stores of the header come in another order
 // Gives the writer the next piece of the frames: a block of the current frame, or the next frame's header.
 void cReplay::writeFrames()
 {
@@ -3172,7 +3172,7 @@ void cReplay::func_001996B0()
 
 INCLUDE_ASM("replay/replay", func_00199700);
 #ifdef SKIP_ASM
-// 83%: register use differs
+// 83.4%: checked against the assembly; register use
 // Writes everything but the frames and the input of a save to *data, moving it past them.
 extern "C" void func_00199700(cReplay* replay, char** data)
 {
@@ -3211,7 +3211,7 @@ extern "C" void func_00199700(cReplay* replay, char** data)
 
 INCLUDE_ASM("replay/replay", load__7cReplayPPc);
 #ifdef SKIP_ASM
-// 95%: register use differs
+// 94.8%: checked against the assembly; register use
 // Loads a saved replay, moving *data past it, and gets ready to play it back. Fails if it was saved with a
 // different number of riders.
 bool cReplay::load(char** data)
@@ -3319,7 +3319,7 @@ void cUnknown194D18::func_00199C98()
 
 INCLUDE_ASM("replay/replay", func_00199CA0__14cUnknown194D18);
 #ifdef SKIP_ASM
-// 76.9%: SSX Tricky's source, not yet checked against this game's assembly.
+// 76.9%: checked against the assembly; func_0015F700 is passed a second value retail leaves unset
 // Starts the record with the replay camera's first settings.
 void cUnknown194D18::func_00199CA0()
 {
@@ -3477,7 +3477,7 @@ void cUnknown194D18::func_0019A240(unsigned int tick)
 
 INCLUDE_ASM("replay/replay", func_0019A2A8__14cUnknown194D18Ui);
 #ifdef SKIP_ASM
-// 90.7%: SSX Tricky's source, not yet checked against this game's assembly.
+// 90.7%: checked against the assembly; registers, and one unused constant in a delay slot
 // Moves to the next entry once its tick is reached.
 int cUnknown194D18::func_0019A2A8(unsigned int tick)
 {
@@ -3534,27 +3534,29 @@ cUnknown193A78* cUnknown195440::func_0019A3C0()
 
 INCLUDE_ASM("replay/replay", func_0019A3E0__14cUnknown195440);
 #ifdef SKIP_ASM
-// 85.0%: SSX Tricky's source, not yet checked against this game's assembly.
+// 85.0%: checked against the assembly; registers only
 // The tick the current slot's frame starts at.
 unsigned int cUnknown195440::func_0019A3E0()
 {
-    return Slots[Current]->Unknown00->Unknown38;
+    cUnknown193A78* slot = Slots[Current];
+    return slot->Unknown00->Unknown38;
 }
 #endif
 
 INCLUDE_ASM("replay/replay", func_0019A400__14cUnknown195440);
 #ifdef SKIP_ASM
-// 86.3%: SSX Tricky's source, not yet checked against this game's assembly.
+// 86.3%: checked against the assembly; registers only
 // The tick the current slot ends at.
 unsigned int cUnknown195440::func_0019A400()
 {
-    return Slots[Current]->Unknown00->Unknown38 + Slots[Current]->Unknown04;
+    cUnknown193A78* slot = Slots[Current];
+    return slot->Unknown00->Unknown38 + slot->Unknown04;
 }
 #endif
 
 INCLUDE_ASM("replay/replay", func_0019A428__14cUnknown195440);
 #ifdef SKIP_ASM
-// 68.12%: the two returns are laid out the other way round
+// 68.1%: checked against the assembly; the two returns are laid out the other way round
 int cUnknown195440::func_0019A428()
 {
     ASSERT(Slots[Current]->Unknown00);
