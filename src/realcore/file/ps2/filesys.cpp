@@ -452,8 +452,8 @@ void iFILESYS_ExecCommand(FILEOPERATION_def* command)
     switch (command->op.sep.type) {
     case FOPTYPE_open:
     case FOPTYPE_exist: {
-        char bigName[0x100];
-        char memberName[0x100];
+        char bigName[0x40];
+        char memberName[0x40];
         int offset;
         int size;
         int found;
