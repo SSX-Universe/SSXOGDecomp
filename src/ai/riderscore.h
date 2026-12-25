@@ -8,6 +8,20 @@
 #include "ai/trickname.h"
 #include "replay/recordheader.h"
 
+// Descriptive names (SSX Tricky's); only the values this game's code was seen to share.
+enum eHUDFXID {
+    kHFX_None = 0,
+    kHFX_LosePoints = 1,
+    kHFX_EarnPoints = 2,
+    kHFX_EarnRepeatPoints = 3,
+    kHFX_AwardPoints = 6,
+    kHFX_TrickName = 7,
+    kHFX_RepeatTrickName = 8,
+    kHFX_TimeBonus = 9,
+    kHFX_TrickMultiplier = 12,
+    kHFX_LapsLeft = 13,
+};
+
 class cBoarder;
 class cBxReplayFrame;
 

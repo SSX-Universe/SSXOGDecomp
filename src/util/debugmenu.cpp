@@ -359,14 +359,14 @@ void cDebugMenu::onLoseFocus()
 INCLUDE_ASM("util/debugmenu", __16cSoundVolumeMenu);
 #ifdef SKIP_ASM
 cSoundVolumeMenu::cSoundVolumeMenu()
-    : MusicVolumeItem(0, &MusicVolume, 0, 11, "Music Volume"), SFXVolumeItem(1, &SFXVolume, 0, 11, "SFX Volume"),
-      PAVolumeItem(2, &PAVolume, 0, 11, "PA Volume"), MCVolumeItem(3, &MCVolume, 0, 11, "MC Volume"),
-      SpeechVolumeItem(4, &SpeechVolume, 0, 11, "Character Speech Volume"),
-      DSPVolumeItem(5, &DSPVolume, 0, 11, "DSP Volume"), BassVolumeItem(6, &BassVolume, 0, 11, "Bass Volume"),
-      MasterVolumeItem(7, &MasterVolume, 0, 11, "Master Volume"),
-      StereoModeItem(8, &StereoMode, "Stereo Mode", 3, StereoModeNames),
-      PresetItem(9, &Preset, "Presets", 6, PresetNames), LanguageItem(10, &Language, "Language", 4, LanguageNames),
-      SongItem(11)
+    : MusicVolumeItem(kSoundItem_MusicVolume, &MusicVolume, 0, 11, "Music Volume"), SFXVolumeItem(kSoundItem_SFXVolume, &SFXVolume, 0, 11, "SFX Volume"),
+      PAVolumeItem(kSoundItem_PAVolume, &PAVolume, 0, 11, "PA Volume"), MCVolumeItem(3, &MCVolume, 0, 11, "MC Volume"),
+      SpeechVolumeItem(kSoundItem_SpeechVolume, &SpeechVolume, 0, 11, "Character Speech Volume"),
+      DSPVolumeItem(kSoundItem_DSPVolume, &DSPVolume, 0, 11, "DSP Volume"), BassVolumeItem(kSoundItem_BassVolume, &BassVolume, 0, 11, "Bass Volume"),
+      MasterVolumeItem(kSoundItem_MasterVolume, &MasterVolume, 0, 11, "Master Volume"),
+      StereoModeItem(kSoundItem_StereoMode, &StereoMode, "Stereo Mode", 3, StereoModeNames),
+      PresetItem(kSoundItem_Preset, &Preset, "Presets", 6, PresetNames), LanguageItem(kSoundItem_Language, &Language, "Language", 4, LanguageNames),
+      SongItem(kSoundItem_Song)
 {
     Preset = D_002C56E8->mPreset;
     MasterVolume = static_cast<int>(D_002C56E8->Unknown8B6D8);
@@ -415,26 +415,26 @@ INCLUDE_ASM("util/debugmenu", onChange__16cSoundVolumeMenuP9cMenuItem);
 void cSoundVolumeMenu::onChange(cMenuItem* item)
 {
     switch (item->ID) {
-    case 7:
+    case kSoundItem_MasterVolume:
         D_002C56E8->func_001FABC8(bracket(0.0f, MasterVolume * (1.0f / 11.0f), 1.0f));
         break;
-    case 0:
+    case kSoundItem_MusicVolume:
         D_002C56E8->func_001FAC48(bracket(0.0f, MusicVolume * (1.0f / 11.0f), 1.0f));
         break;
-    case 1:
+    case kSoundItem_SFXVolume:
         D_002C56E8->SetSpeechAmount(bracket(0.0f, SFXVolume * (1.0f / 11.0f), 1.0f));
         break;
-    case 2:
+    case kSoundItem_PAVolume:
         D_002C56E8->func_001FACA0(bracket(0.0f, PAVolume * (1.0f / 11.0f), 1.0f));
         break;
-    case 9:
+    case kSoundItem_Preset:
         D_002C56E8->func_00204108(Preset);
         MasterVolume = static_cast<int>(D_002C56E8->Unknown8B6D8);
         MusicVolume = static_cast<int>(D_002C56E8->Unknown8B6DC);
         SFXVolume = static_cast<int>(D_002C56E8->Unknown8B6E4);
         PAVolume = static_cast<int>(D_002C56E8->Unknown8B6E0);
         break;
-    case 11:
+    case kSoundItem_Song:
         D_002C56E8->MUSIC_SelectSong(Song);
         D_002C56E8->func_001FCDA0();
         break;

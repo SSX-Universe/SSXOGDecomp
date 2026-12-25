@@ -41,13 +41,13 @@ void cRailSlideControl::gainFocus(int previous)
     Unknown1F0.RateSlide(0.0f, 3.3333333f);
     Unknown46C0.func_0015F050();
     if (Unknown420 == 2 && Unknown464->Unknown40) {
-        if (Unknown1DC == 2) {
-            Unknown1DC = 1;
-        } else if (Unknown1DC == 1) {
-            Unknown1DC = 2;
+        if (Unknown1DC == kRSM_Fakie) {
+            Unknown1DC = kRSM_Riding;
+        } else if (Unknown1DC == kRSM_Riding) {
+            Unknown1DC = kRSM_Fakie;
         }
     }
-    if (Unknown1DC == 4) {
+    if (Unknown1DC == kRSM_BS) {
         if (Unknown420 == 2 && Unknown464->Unknown40) {
             if (!Unknown1B4) {
                 func_00107FC8();
@@ -70,7 +70,7 @@ void cRailSlideControl::gainFocus(int previous)
             Unknown46C0.setHeadingOffset(1.5707964f);
         }
         Unknown46C0.func_001514E0(0x257, 0, 5);
-    } else if (Unknown1DC == 3) {
+    } else if (Unknown1DC == kRSM_FS) {
         if (Unknown420 == 2 && Unknown464->Unknown40) {
             if (!Unknown1B4) {
                 func_00107FC8();
@@ -93,7 +93,7 @@ void cRailSlideControl::gainFocus(int previous)
             Unknown46C0.setHeadingOffset(-1.5707964f);
         }
         Unknown46C0.func_001514E0(0x256, 0, 5);
-    } else if (Unknown1DC == 2) {
+    } else if (Unknown1DC == kRSM_Fakie) {
         if (Unknown420 == 2) {
             if (Unknown464->Unknown40) {
                 if (Unknown1B4) {

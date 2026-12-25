@@ -11,6 +11,16 @@
 #include "render/bxps2tex.h"
 #include "render/particle.h"
 
+// SSX Tricky's names; only the values this game's code was seen to share.
+enum  {
+    kMaxStrips = 5,
+    kMaxBursts = 30,
+    kMaxEmitters = 40,
+    kMaxPuffs = 64,
+    kMaxPoints = 75,
+    kMaxRecords = 100,
+};
+
 class cBoarder;
 class cBoarderHandler;
 

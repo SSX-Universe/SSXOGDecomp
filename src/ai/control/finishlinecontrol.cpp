@@ -138,7 +138,7 @@ void cFinishLineControl::update(const tControlCmd& cmd)
                     func_0013D3C0(*this, Entry->Unknown44);
                 }
             }
-            setMotionState(4);
+            setMotionState(MS_Static);
             cFinishLineControlState::FinishState = 3;
         }
         break;

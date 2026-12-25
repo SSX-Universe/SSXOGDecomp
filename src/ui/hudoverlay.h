@@ -6,6 +6,13 @@
 
 #include "ui/overlayman.h"
 
+// Descriptive names (SSX Tricky's); only the values this game's code was seen to share.
+enum tHUDLayout {
+    HUD_LAYOUT_FULL = 0,
+    HUD_LAYOUT_LEFT = 1,
+    HUD_LAYOUT_RIGHT = 2,
+};
+
 // A piece of the display's layout. Size 0x14.
 struct tHUDEntry {
     /* 0x00 */ float Unknown00; // x

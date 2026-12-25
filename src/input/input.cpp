@@ -205,16 +205,16 @@ float cInput::readAxis(int index)
     unsigned int flags = Axes[index].Flags;
     float value = 0.0f;
 
-    if (flags & 0x3F000) {
-        value = -((flags & 0x71C7) ? Pad->DirectionX : Pad->DirectionY);
+    if (flags & ANALOG_PAD_ALL) {
+        value = -((flags & ANALOG_ALL_X) ? Pad->DirectionX : Pad->DirectionY);
     }
-    if (value == 0.0f && (flags & 0x3F)) {
-        value = -((flags & 0x71C7) ? Pad->LeftStickX : Pad->LeftStickY);
+    if (value == 0.0f && (flags & ANALOG_JOY_L_ALL)) {
+        value = -((flags & ANALOG_ALL_X) ? Pad->LeftStickX : Pad->LeftStickY);
     }
-    if (value == 0.0f && (flags & 0xFC0)) {
-        value = -((flags & 0x71C7) ? Pad->RightStickX : Pad->RightStickY);
+    if (value == 0.0f && (flags & ANALOG_JOY_R_ALL)) {
+        value = -((flags & ANALOG_ALL_X) ? Pad->RightStickX : Pad->RightStickY);
     }
-    if (((flags & 0x12492) && value < 0.0f) || ((flags & 0x24924) && value > 0.0f)
+    if (((flags & ANALOG_ALL_POS) && value < 0.0f) || ((flags & ANALOG_ALL_NEG) && value > 0.0f)
         || 0.38046828f > EA::Math::fAbs(value)) {
         value = 0.0f;
     } else if (Axes[index].Inverted) {

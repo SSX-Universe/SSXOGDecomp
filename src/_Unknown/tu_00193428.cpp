@@ -50,9 +50,9 @@ INCLUDE_ASM("_Unknown/tu_00193428", reset__7cReplay);
 // Clears the recording and gets ready for a new race (SSX 3's reset).
 void cReplay::reset()
 {
-    State = 10;
+    State = kPreRace;
     RecordingStartTick = 0xFFFFFFFF;
-    Cmd = 0;
+    Cmd = kReplayCmd_None;
     AutoReplay = 0;
     Loaded = 0;
     ReplayError = false;

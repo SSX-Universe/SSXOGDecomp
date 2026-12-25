@@ -5,6 +5,13 @@
 #ifndef RENDER_GRAPHICSTYPES_H
 #define RENDER_GRAPHICSTYPES_H
 
+// SSX Tricky's names; only the values this game's code was seen to share.
+enum eGMBlendMode {
+    GM_BLEND_OPAQUE = 0,
+    GM_BLEND_ALPHA = 3,
+    GM_BLEND_ADD = 5,
+};
+
 // The display format the TV is set to (SSX 3 name, size 0x14).
 struct tTVDisplayFormat {
     /* 0x00 */ int mDisplayFormat;

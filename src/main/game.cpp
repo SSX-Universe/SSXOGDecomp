@@ -383,11 +383,11 @@ void cGame::Init()
     UpdatesSinceAudio = 0;
     reinterpret_cast<cBlockMan*>(&D_00298590)->init(12, D_002B37C0);
     reinterpret_cast<cBlockMan*>(&gBlockMan)->init(4, D_002B3820);
-    gBucketMan.init(14);
+    gBucketMan.init(kNumBuckets);
     gBucketMan.setsortflag(3);
-    AIWorld = new ("AIWorld", kZeroFill) cAIWorld(2);
-    AI = new ("AI", kZeroFill) cAI(7);
-    PreAI = new ("PREAI", kZeroFill) cPreAI(5);
+    AIWorld = new ("AIWorld", kZeroFill) cAIWorld(kBucket_Effects);
+    AI = new ("AI", kZeroFill) cAI(kBucket_AI);
+    PreAI = new ("PREAI", kZeroFill) cPreAI(kBucket_PreAI);
     if (D_0027B810.Mode != 6) {
         tUnknownNewReplay* replay = new ("ReplayMan", kZeroFill) tUnknownNewReplay;
         Replay = reinterpret_cast<cReplay*>(replay);
@@ -419,14 +419,14 @@ void cGame::Init()
     textures->Effect[0] = loader->Unknown78[0];
     textures->Effect[1] = loader->Unknown78[1];
     textures->Effect[2] = loader->Unknown78[2];
-    PostAI = new ("PostAI", 0) cPostAI(11);
-    ParticleMan = new ("PowerFX Particles", 0) cParticleMan(2);
+    PostAI = new ("PostAI", 0) cPostAI(kBucket_PostAI);
+    ParticleMan = new ("PowerFX Particles", 0) cParticleMan(kBucket_Effects);
     if (AI->NumberOfRidersAllocated < 3) {
         IsSnowing = frand(0.0f, 1.0f) < CourseConf->Unknown54;
     } else {
         IsSnowing = false;
     }
-    cSnowFallMan* snow = new ("SnowFallMan", 0) cSnowFallMan(2);
+    cSnowFallMan* snow = new ("SnowFallMan", 0) cSnowFallMan(kBucket_Effects);
     SnowDensity = frand(0.0f, 1.0f) * 0.15f + 0.05f;
     snow->setDensity(SnowDensity);
     float slow = frand(0.0f, 1.0f) + 5.0f;
@@ -457,15 +457,15 @@ void cGame::Init()
     }
     D_002C56E8->func_00206A00(name);
     if (D_0027B810.Mode == 6) {
-        LessonMan = new ("LessonMan", 0) cLessonMan(&AI->BoarderLoad, 6);
+        LessonMan = new ("LessonMan", 0) cLessonMan(&AI->BoarderLoad, kBucket_Lesson);
     } else {
         LessonMan = 0;
     }
     OverlayMan = new ("OverlayNode", 0) cOverlayMan(12);
-    new ("ModelsNode", 0) cModelsObjNode(1);
-    new ("SkyNode", 0) cUnknown2B6DB0(0);
+    new ("ModelsNode", 0) cModelsObjNode(kBucket_Models);
+    new ("SkyNode", 0) cUnknown2B6DB0(kBucket_Background);
     new ("TerrainNode", 0) cTerrainObjNode(0);
-    new ("LensFlares", 0) cUnknown2B6D60(1);
+    new ("LensFlares", 0) cUnknown2B6D60(kBucket_Models);
     Unknown34 = new ("FlexPanelMan", 0) cUnknownGame34(0x28);
     func_00187DD8(getHUDDetail());
     func_00187E10(getBrightness());
@@ -711,7 +711,7 @@ void cGame::createViews()
         }
     }
     UsualNumViews = NumViews;
-    CamControl = new ("CamController", 0x80000000) cCamControl(9);
+    CamControl = new ("CamController", 0x80000000) cCamControl(kBucket_Cameras);
     ASSERT(NumViews <= 4);
     for (int i = 0; i < NumViews; i++) {
         Views[i].Camera = new ("Camera", 0x80000000) cBxCamera;

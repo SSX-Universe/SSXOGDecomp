@@ -14,6 +14,21 @@
 #include "math/vector.h"
 #include "path/pathsys.h"
 
+// SSX Tricky's names; only the values this game's code was seen to share.
+enum eRailslideMode {
+    kRSM_None = 0,
+    kRSM_Riding = 1,
+    kRSM_Fakie = 2,
+    kRSM_FS = 3,
+    kRSM_BS = 4,
+};
+
+// Descriptive names (SSX Tricky's); only the values this game's code was seen to share.
+enum tRiderDriver {
+    kDriver_Computer = 0,
+    kDriver_Player = 1,
+};
+
 // tPathIntersectInfo (where a search along a path ended) is in path/pathsys.h, checked against this game there.
 
 // Who steers a rider (unnamed): the computer (cComputer sets 0) or a player (cPlayer sets 1). That it's an enum is

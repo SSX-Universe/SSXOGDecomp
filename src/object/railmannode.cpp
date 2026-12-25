@@ -335,9 +335,9 @@ void cRollerNode::startRolling(cBoarder* rider)
         Life = 0.0f;
         HitFrequency = 0.0f;
         StateUnknown08 = Vel * BodyUnknown50 + AngVel * BodyUnknown60;
-        int script = getWScriptHeaderId(&gCourseData, Instance, 1);
+        int script = getWScriptHeaderId(&gCourseData, Instance, kInstanceScript_OnCollide);
         if (script != -1) {
-            new ("Script", 0x40000000) cScriptNode(3, script, Instance, 0, 0, 0);
+            new ("Script", 0x40000000) cScriptNode(kBucket_Objects, script, Instance, 0, 0, 0);
         } else {
             wakeUp();
         }
@@ -507,9 +507,9 @@ void cTimerNode::update()
 {
     StateUnknown0C--;
     if (StateUnknown0C <= 0) {
-        int script = getWScriptHeaderId(&gCourseData, Instance, 4);
+        int script = getWScriptHeaderId(&gCourseData, Instance, kInstanceScript_OnTrigger);
         if (script != -1) {
-            new ("Script", 0x40000000) cScriptNode(3, script, Instance, 0, 0, 0);
+            new ("Script", 0x40000000) cScriptNode(kBucket_Objects, script, Instance, 0, 0, 0);
         }
         expire(false);
     }
@@ -860,11 +860,11 @@ void cLapBoostNode::update()
         if (StateUnknown28[rider->AIIndex] < 0) {
             continue;
         }
-        if (rider->MotionState == 6) {
+        if (rider->MotionState == MS_WipeoutRecover) {
             static_cast<t4Vector&>(rider->Velocity) *= 0.95f;
             continue;
         }
-        if (rider->MotionState == 5) {
+        if (rider->MotionState == MS_Wipeout) {
             rider->Velocity.Vector.X *= 0.95f;
             rider->Velocity.Vector.Y *= 0.95f;
             // The rider's body while he wipes out.
@@ -1085,7 +1085,7 @@ void cZBoostNode::update()
                 if (StateUnknown2C - height < 40000.0f) {
                     rider->Position.Vector.Z = StateUnknown2C;
                 } else {
-                    if (rider->MotionState == 5) {
+                    if (rider->MotionState == MS_Wipeout) {
                         rider->func_00109448(t4Vector(rider->Position), t4Vector(rider->Velocity), 0,
                                              rider->Heading, 0.0f);
                     }
@@ -1652,8 +1652,8 @@ cFenceNode::cFenceNode(const int bucket, tInstanceRecord* inst, tMakeFenceData* 
     FenceData = data;
     setupFence();
     setForce(force);
-    NextPropTime = 4;
-    PrevPropTime = 4;
+    NextPropTime = FENCE_WAVE_TICKS;
+    PrevPropTime = FENCE_WAVE_TICKS;
 }
 #endif
 
@@ -1707,7 +1707,7 @@ void cFenceNode::makeNeighbour(tInstanceRecord* pInst, bool bNext)
                 }
             }
         } else {
-            new ("Fence", 0x40000000) cFenceNode(3, pInst, FenceData, bNext, force);
+            new ("Fence", 0x40000000) cFenceNode(kBucket_Objects, pInst, FenceData, bNext, force);
         }
     }
 }
@@ -1720,11 +1720,11 @@ void cFenceNode::neighbourCollide(bool bNext, float force)
     setForce(force);
     if (bNext) {
         if (!NextPropTime) {
-            NextPropTime = 4;
+            NextPropTime = FENCE_WAVE_TICKS;
         }
     } else {
         if (!PrevPropTime) {
-            PrevPropTime = 4;
+            PrevPropTime = FENCE_WAVE_TICKS;
         }
     }
 }
@@ -1801,7 +1801,7 @@ void cFenceNode::updateGrid()
     amplitude *= Force * Flexibility;
     t4Vector* offset = &Offsets[1];
     int i;
-    for (i = 1; i < 8; i++) {
+    for (i = 1; i < GRID_COLUMNS; i++) {
         *offset++ = amplitude * D_00277BC0[i];
     }
     for (int j = 0; j < 7; j++) {
@@ -1822,11 +1822,11 @@ void cFenceNode::onCollide(const tScriptPose* start, const tScriptPose* end, tSc
     }
     setForce(collide->Reflect * collide->Direct * (collide->Vel * 0.001f));
     if (NextPropTime == 0) {
-        NextPropTime = 4;
+        NextPropTime = FENCE_WAVE_TICKS;
     }
     // This game sets the first timer here too (SSX Tricky sets PrevPropTime).
     if (PrevPropTime == 0) {
-        NextPropTime = 4;
+        NextPropTime = FENCE_WAVE_TICKS;
     }
 }
 #endif
@@ -2115,7 +2115,7 @@ cCrackedNode::cCrackedNode(const int bucket, tInstanceRecord* inst, tMakeCracked
     ASSERT(collide != 0);
     StateUnknown08 = EA::Math::floatToInt(data->Time * 60.0f);
     StateUnknown10 = data->Strength;
-    StateUnknown0C = 30;
+    StateUnknown0C = HIT_DELAY_TICKS;
     applyHit(collide);
     Instance->m_iFlags &= ~2u;
     Instance->m_iFlags |= 4;
@@ -2148,9 +2148,9 @@ void cCrackedNode::update()
         StateUnknown0C--;
     }
     if (StateUnknown10 <= 0.0f) {
-        int script = getWScriptHeaderId(&gCourseData, Instance, 4);
+        int script = getWScriptHeaderId(&gCourseData, Instance, kInstanceScript_OnTrigger);
         if (script != -1) {
-            new ("Script", 0x40000000) cScriptNode(3, script, Instance, 0, 0, 0);
+            new ("Script", 0x40000000) cScriptNode(kBucket_Objects, script, Instance, 0, 0, 0);
         } else {
             makeThisDead();
         }
@@ -2224,7 +2224,7 @@ void cCrackedNode::applyHit(const tCollideInfo* collide)
 {
     if (collide != 0 && StateUnknown10 > 0.0f) {
         StateUnknown10 -= __builtin_fabsf(collide->Direct * collide->Reflect * collide->Vel) * (36.0f * 0.001f);
-        StateUnknown0C = 30;
+        StateUnknown0C = HIT_DELAY_TICKS;
     }
 }
 #endif
@@ -3158,13 +3158,13 @@ void cTrickTriggerNode::update()
             if (owner->ObjNodeType == 0x1A) {
                 cBoarder* rider = static_cast<cBoarderHandler*>(owner);
                 if (rider == Rider) {
-                    if (rider->MotionState == 1) {
+                    if (rider->MotionState == MS_Air) {
                         return;
                     }
                     if (rider->getUnknown83D0().Unknown70 - StateUnknown10 >= StateUnknown0C) {
-                        int script = getWScriptHeaderId(&gCourseData, Instance, 4);
+                        int script = getWScriptHeaderId(&gCourseData, Instance, kInstanceScript_OnTrigger);
                         if (script != -1) {
-                            new ("Script", 0x40000000) cScriptNode(3, script, Instance, 0, 0, 0);
+                            new ("Script", 0x40000000) cScriptNode(kBucket_Objects, script, Instance, 0, 0, 0);
                             Rider = 0;
                             return;
                         }

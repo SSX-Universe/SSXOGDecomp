@@ -7,6 +7,13 @@
 #include "ui/overlays.h"
 #include "replay/replay.h"
 
+// Descriptive names (SSX Tricky's); only the values this game's code was seen to share.
+enum tReplayMenuLine {
+    REPLAY_MENU_SAVE = 0,
+    REPLAY_MENU_EXIT = 1,
+    REPLAY_MENU_CONTINUE = 2,
+};
+
 class cFont;
 
 // The replay's controls: the panel that slides up from the foot of the screen. Size 0x43C, cOverlayMan's Items[5].

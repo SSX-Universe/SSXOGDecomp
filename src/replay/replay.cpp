@@ -107,9 +107,9 @@ bool cReplay::isPauseAI() const
 {
     bool ret = false;
     switch (State) {
-    case 1:
-    case 2:
-    case 7:
+    case kGamePlayback:
+    case kInstantPlayback:
+    case kPlaybackStart:
         if (!NextFrame) {
             ret = true;
         }
@@ -120,23 +120,23 @@ bool cReplay::isPauseAI() const
             return true;
         }
         break;
-    case 4:
+    case kPlaybackStep:
         if (!(PlaybackTick < EndRecordTick)) {
             ret = true;
         }
         break;
-    case 3:
-    case 5:
-    case 6:
-    case 8:
-    case 9:
+    case kPlaybackInput:
+    case kPlaybackUpdate:
+    case kPlaybackStepUpdate:
+    case kPlaybackLoad:
+    case kStartAutoReplay:
         ret = true;
         break;
-    case 0:
-    case 10:
-    case 11:
-    case 12:
-    case 13:
+    case kGameRecording:
+    case kPreRace:
+    case kStartRace:
+    case kStartRace1:
+    case kReplayEnd:
         break;
     }
     return ret;
@@ -272,8 +272,8 @@ void cReplay::saveFrame(cReplayFrame* frame, int unused, int ticks)
             node->writeToReplayFrame(frame);
         }
     }
-    saveBucket(frame, 3);
-    saveBucket(frame, 4);
+    saveBucket(frame, kBucket_Objects);
+    saveBucket(frame, kBucket_Emitters);
     saveDeadBucket(frame);
     frame->FrameType = 0;
 }
@@ -324,8 +324,8 @@ void cReplay::restoreFrame(cBxReplayFrame* data)
             node->readFromReplayFrame(data);
         }
     }
-    restoreBucket(data, 3);
-    restoreBucket(data, 4);
+    restoreBucket(data, kBucket_Objects);
+    restoreBucket(data, kBucket_Emitters);
     restoreDeadBucket(data);
 }
 #endif
@@ -466,13 +466,13 @@ void cReplay::saveDeadBucket(cBxReplayFrame* data)
 {
     tNumObj numobj;
     numobj.clear();
-    cBxObjNode* node = gBucketMan.first(0xD);
-    for (; node; node = gBucketMan.next(node, 0xD)) {
+    cBxObjNode* node = gBucketMan.first(kBucket_Dead);
+    for (; node; node = gBucketMan.next(node, kBucket_Dead)) {
         numobj.Count++;
     }
     data->write(reinterpret_cast<const char*>(&numobj), sizeof(numobj));
     if (numobj.Count > 0) {
-        for (node = gBucketMan.first(0xD); node; node = gBucketMan.next(node, 0xD)) {
+        for (node = gBucketMan.first(kBucket_Dead); node; node = gBucketMan.next(node, kBucket_Dead)) {
             // Slot 11 gives the instance a controller node drives; its id is at 0xC0.
             const char* instance =
                 reinterpret_cast<const char*>(static_cast<cBxTypeObjNode*>(node)->getInstance());
@@ -546,7 +546,7 @@ void cReplay::stepFrame(int restart)
             stepFrame(1);
         } else {
             PlaybackTick = EndRecordTick;
-            State = 3;
+            State = kPlaybackInput;
         }
         return;
     }
@@ -568,7 +568,7 @@ void cReplay::stepFrame(int restart)
                 getReplayCamera(&camera[0], &camera[1], &camera[2], &camera[3], &mode);
                 setReplayCamera(camera[0], camera[1], camera[2], camera[3], replayRiderIndex(rider), 0);
             } else {
-                State = 3;
+                State = kPlaybackInput;
             }
             return;
         }
@@ -853,8 +853,8 @@ INCLUDE_ASM("replay/replay", startRace__7cReplay);
 #ifdef SKIP_ASM
 void cReplay::startRace()
 {
-    if (State == 10) {
-        State = 11;
+    if (State == kPreRace) {
+        State = kStartRace;
     }
 }
 #endif
@@ -988,13 +988,13 @@ INCLUDE_ASM("replay/replay", processInput__7cReplay);
 void cReplay::processInput()
 {
     switch (Cmd) {
-    case 9:
-    case 10:
+    case kReplayCmd_NextHighlight:
+    case kReplayCmd_PrevHighlight:
         rewind();
         stepFrame(1);
-        State = 5;
+        State = kPlaybackUpdate;
         break;
-    case 1:
+    case kReplayCmd_FirstFrame:
         Playlist = 0;
         rewind();
         stepFrame(1);
@@ -1005,7 +1005,7 @@ void cReplay::processInput()
         }
         func_0015C970();
         break;
-    case 2:
+    case kReplayCmd_LastFrame:
         Playlist = 0;
         lastFrame();
         stepFrame(1);
@@ -1016,7 +1016,7 @@ void cReplay::processInput()
         }
         func_0015C970();
         break;
-    case 3: {
+    case kReplayCmd_PrevFrame: {
         Playlist = 0;
         cReplayFrame* frame = findFrame(PlaybackTick);
         PlaybackFrame = frame;
@@ -1034,41 +1034,41 @@ void cReplay::processInput()
         func_0015C970();
         break;
     }
-    case 4:
+    case kReplayCmd_NextFrame:
         Playlist = 0;
         if (PlaybackFrame->Next) {
             nextFrame();
             stepFrame(1);
-            State = 5;
+            State = kPlaybackUpdate;
             func_0015C970();
         }
         break;
-    case 5:
+    case kReplayCmd_Step:
         Playlist = 0;
         stepFrame(0);
-        State = 4;
+        State = kPlaybackStep;
         break;
-    case 7:
-        State = 3;
+    case kReplayCmd_Pause:
+        State = kPlaybackInput;
         break;
-    case 6:
-        if (State == 3) {
-            State = 1;
+    case kReplayCmd_PlayPause:
+        if (State == kPlaybackInput) {
+            State = kGamePlayback;
         } else {
-            State = 3;
+            State = kPlaybackInput;
         }
         break;
-    case 8:
-        State = 2;
+    case kReplayCmd_RecordHighlight:
+        State = kInstantPlayback;
         break;
     default:
-        if (State != 3) {
+        if (State != kPlaybackInput) {
             NextFrame = 1;
             stepFrame(0);
         }
         break;
     }
-    Cmd = 0;
+    Cmd = kReplayCmd_None;
 }
 #endif
 
@@ -1538,27 +1538,27 @@ bool cReplayCache::updateControlCmd(tControlCmd& cmd)
 {
     bool ret = false;
     switch (D_002852F8.getGame()->Replay->State) {
-    case 0:
+    case kGameRecording:
         if (D_002852F8.getGame()->Replay->EndReplay || D_002852F8.getGame()->Replay->Loaded
             || D_002852F8.getGame()->Replay->ReplayError) {
             break;
         }
         addControlCmd(cmd);
         ret = true;
-    case 3:
-    case 5:
-    case 6:
-    case 7:
-    case 8:
-    case 9:
-    case 10:
-    case 11:
-    case 12:
-    case 13:
+    case kPlaybackInput:
+    case kPlaybackUpdate:
+    case kPlaybackStepUpdate:
+    case kPlaybackStart:
+    case kPlaybackLoad:
+    case kStartAutoReplay:
+    case kPreRace:
+    case kStartRace:
+    case kStartRace1:
+    case kReplayEnd:
         break;
-    case 1:
-    case 2:
-    case 4:
+    case kGamePlayback:
+    case kInstantPlayback:
+    case kPlaybackStep:
         ret = getControlCmd(cmd);
         break;
     }
@@ -2664,8 +2664,8 @@ INCLUDE_ASM("replay/replay", startAutoReplay__7cReplay);
 // 94.7%: checked against the assembly; the camera function is declared with a type here and has no name in retail
 void cReplay::startAutoReplay()
 {
-    if (!AutoReplay && State != 9) {
-        State = 9;
+    if (!AutoReplay && State != kStartAutoReplay) {
+        State = kStartAutoReplay;
         stopScript(reinterpret_cast<cBxCamera**>(D_002852F8.getGame())[0xA0 / 4]);
         D_002C56E8->BeginAllRiderSound();
     }
@@ -2680,7 +2680,7 @@ void cReplay::stopAutoReplay()
         func_00195FF0();
         D_002C56E8->StopAllRiderSounds();
     }
-    State = 13;
+    State = kReplayEnd;
 }
 #endif
 

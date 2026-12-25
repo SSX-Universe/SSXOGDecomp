@@ -48,7 +48,7 @@ void cGetupFromSitControl::update(const tControlCmd& cmd)
             func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x50, 0, 5);
         }
         setControlState(3);
-        setMotionState(2);
+        setMotionState(MS_Ground);
         Velocity += Forward * 416.66666f;
         Unknown160 = ~Velocity;
     } else {
@@ -81,7 +81,7 @@ INCLUDE_ASM("ai/control/gatecontrol", update__17cGate2BaseControlRC11tControlCmd
 void cGate2BaseControl::update(const tControlCmd& cmd)
 {
     if (reinterpret_cast<cUnknown151980*>(Unknown6CF4)->Unknown08 != 2) {
-        setMotionState(2);
+        setMotionState(MS_Ground);
         setControlState(3);
     }
 }
@@ -105,7 +105,7 @@ void cGateAnticipateControl::update(const tControlCmd& cmd)
     float previous = GateRock.X;
     float target = 0.5f - cmd.GateCmd.getUnknown0() * 0.5f;
     KneeOffset = func_0010AF30();
-    float rate = (Entry->Stats[7] * 0.71808594f * (1.0f / 255.0f) + 0.4875571f) * 4.437673f;
+    float rate = (Entry->Stats[kAbility_GateStart] * 0.71808594f * (1.0f / 255.0f) + 0.4875571f) * 4.437673f;
     float difference = EA::Math::fAbs(target - GateRock.X);
     GateRock.RateSlide(target, rate * (difference < 0.2146618f ? 0.2146618f : difference));
     GateRock.update();

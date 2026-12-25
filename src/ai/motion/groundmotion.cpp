@@ -23,7 +23,7 @@ extern float D_0031D308;
 #ifdef SKIP_ASM
 void cGroundMotion::gainFocus(int previous)
 {
-    Unknown1DC = 0;
+    Unknown1DC = kRSM_None;
     Unknown08 = 0.0f;
     D_00343050->func_00218B68(this);
 }
@@ -127,8 +127,8 @@ float cGroundMotion::getSlipForce(const tSurfData* surface, float slipSpeed, flo
 {
     grip = grip < 1.0f ? 1.0f : grip;
     float speed = EA::Math::fAbs(slipSpeed) * 0.001f;
-    float fast = Entry->Stats[11] * -0.29035342f * (1.0f / 255.0f) + 1.2848105f;
-    float slow = Entry->Stats[0] * -0.30845523f * (1.0f / 255.0f) + 1.0649822f;
+    float fast = Entry->Stats[kAbility_Speed] * -0.29035342f * (1.0f / 255.0f) + 1.2848105f;
+    float slow = Entry->Stats[kAbility_Acceleration] * -0.30845523f * (1.0f / 255.0f) + 1.0649822f;
     float brake = Entry->Stats[3] * 0.9181778f * (1.0f / 255.0f) + 0.6150995f;
     // The entry's word at 0x28 (which foot is forward) is Unknown20[2] in main/gamedata.h.
     if (IsRidingFakie != *reinterpret_cast<const int*>(&Entry->Unknown20[2]) && BoardKind != 1) {
@@ -165,7 +165,7 @@ float cGroundMotion::getDigForce(const tSurfData* surface, float speed, float sl
     }
     float edge = EA::Math::fAbs(lean) * 1.0001484f + 0.0f;
     speed *= edge < 1.0f ? 1.0f : edge;
-    float attribute = Entry->Stats[5] * 1.1412175f * (1.0f / 255.0f) + 0.001f;
+    float attribute = Entry->Stats[kAbility_Edging] * 1.1412175f * (1.0f / 255.0f) + 0.001f;
     speed *= -surface->Dig;
     if (IsRidingFakie != *reinterpret_cast<const int*>(&Entry->Unknown20[2]) && BoardKind != 1) {
         attribute *= BoardKind == 0 ? 0.84998363f : 0.69987833f;

@@ -12,6 +12,14 @@
 #include "replay/recordheader.h"
 #include "bxassert.h"
 
+// Descriptive names (SSX Tricky's); only the values this game's code was seen to share.
+enum tInstanceScriptEvent {
+    kInstanceScript_OnCollide = 1,
+    kInstanceScript_OnLoseFocus = 2,
+    kInstanceScript_OnExpire = 3,
+    kInstanceScript_OnTrigger = 4,
+};
+
 // A pose's pointer is saved relative to its table (descriptive names). In this game the table's address is the
 // word at 0x2C of gCourseData (checked in object/scriptnode); the class in object/objunknown346488.h has Tricky's
 // layout, with SphereTrees at 0x18, so the word is read by its offset here.

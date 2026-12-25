@@ -8,6 +8,39 @@
 #include "replay/frame.h"
 #include "replay/replaycache.h"
 
+// Descriptive names (SSX Tricky's); only the values this game's code was seen to share.
+enum tReplayCommand {
+    kReplayCmd_None = 0,
+    kReplayCmd_FirstFrame = 1,
+    kReplayCmd_LastFrame = 2,
+    kReplayCmd_PrevFrame = 3,
+    kReplayCmd_NextFrame = 4,
+    kReplayCmd_Step = 5,
+    kReplayCmd_PlayPause = 6,
+    kReplayCmd_Pause = 7,
+    kReplayCmd_RecordHighlight = 8,
+    kReplayCmd_NextHighlight = 9,
+    kReplayCmd_PrevHighlight = 10,
+};
+
+// SSX Tricky's names; only the values this game's code was seen to share.
+enum tReplayState {
+    kGameRecording = 0,
+    kGamePlayback = 1,
+    kInstantPlayback = 2,
+    kPlaybackInput = 3,
+    kPlaybackStep = 4,
+    kPlaybackUpdate = 5,
+    kPlaybackStepUpdate = 6,
+    kPlaybackStart = 7,
+    kPlaybackLoad = 8,
+    kStartAutoReplay = 9,
+    kPreRace = 10,
+    kStartRace = 11,
+    kStartRace1 = 12,
+    kReplayEnd = 13,
+};
+
 class cBoarder;
 
 // The thing the replay follows through the frames, set with setPlaylist (unnamed; no name evidence).

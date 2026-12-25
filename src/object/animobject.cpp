@@ -128,10 +128,10 @@ INCLUDE_ASM("object/animobject", onCollide__15cAnimObjectNodePC11tScriptPoseT1P1
 void cAnimObjectNode::onCollide(const tScriptPose* start, const tScriptPose* end, tScriptRider* rider)
 {
     if (ScriptDelay == 0) {
-        int script = getWScriptHeaderId(&gCourseData, Instance, 1);
+        int script = getWScriptHeaderId(&gCourseData, Instance, kInstanceScript_OnCollide);
         ScriptDelay = ScriptInterval;
         if (script != -1) {
-            new ("Script", 0x40000000) cScriptNode(3, script, Instance, rider, 0, 0);
+            new ("Script", 0x40000000) cScriptNode(kBucket_Objects, script, Instance, rider, 0, 0);
         }
     }
 }

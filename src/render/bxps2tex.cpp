@@ -55,9 +55,9 @@ void cPS2TexMan::Init()
     MipTextureHigh8 = -1;
     MipTexture8Bit = -1;
     MipTexture32Bit = -1;
-    MipAddresses[0] = 0;
-    MipAddresses[1] = 0;
-    MipAddresses[2] = 0;
+    MipAddresses[MIP_8BIT_HIGH] = 0;
+    MipAddresses[MIP_8BIT] = 0;
+    MipAddresses[MIP_32BIT] = 0;
     func_001CF988();
 }
 #endif
@@ -137,9 +137,9 @@ void cPS2TexMan::Purge()
     MipTextureHigh8 = -1;
     MipTexture8Bit = -1;
     MipTexture32Bit = -1;
-    MipAddresses[0] = 0;
-    MipAddresses[1] = 0;
-    MipAddresses[2] = 0;
+    MipAddresses[MIP_8BIT_HIGH] = 0;
+    MipAddresses[MIP_8BIT] = 0;
+    MipAddresses[MIP_32BIT] = 0;
     if (Slots) {
         Slots = 0;
     }
@@ -519,9 +519,9 @@ void cPS2TexMan::layOutMemory(int a, int b, int c, int d)
         MipTextureHigh8 = -1;
         MipTexture8Bit = -1;
         MipTexture32Bit = -1;
-        MipAddresses[0] = 0;
-        MipAddresses[1] = 0;
-        MipAddresses[2] = 0;
+        MipAddresses[MIP_8BIT_HIGH] = 0;
+        MipAddresses[MIP_8BIT] = 0;
+        MipAddresses[MIP_32BIT] = 0;
     }
     if (NumBlockSizes) {
         BlockMemory = 0;
@@ -564,20 +564,20 @@ void cPS2TexMan::layOutMemory(int a, int b, int c, int d)
                 if (Textures[i].LockType == GM_TEXTYPE_LOCKED) {
                     buckets[j].Flags = 0x21;
                 } else if (Textures[i].LockType == GM_TEXTYPE_WINDOW) {
-                    buckets[j].Flags = 4;
+                    buckets[j].Flags = BUCKET_TARGET;
                 } else if (Textures[i].LockType == GM_TEXTYPE_LOCKED8H) {
                     ASSERT(Textures[i].TexelFormat == 0x13);
-                    buckets[j].Flags |= 2;
+                    buckets[j].Flags |= BUCKET_LOCKED_HIGH8;
                 }
                 if (Textures[i].TexelFormat == 0x13) {
-                    buckets[j].Flags |= 8;
+                    buckets[j].Flags |= BUCKET_8BIT;
                 }
                 if (Textures[i].TexelFormat == 0x1B) {
                     Textures[i].TexelFormat = 0x13;
-                    buckets[j].Flags |= 8;
+                    buckets[j].Flags |= BUCKET_8BIT;
                 }
                 if (Textures[i].Kind == GM_TEXTYPE_LOCKED8H) {
-                    buckets[j].Flags |= 0x20;
+                    buckets[j].Flags |= BUCKET_RIDER;
                 }
                 buckets[j].NumBlocks = buckets[j].NumTextures = 1;
                 numBuckets++;
@@ -587,20 +587,20 @@ void cPS2TexMan::layOutMemory(int a, int b, int c, int d)
                 if (Textures[i].LockType == GM_TEXTYPE_LOCKED) {
                     flags = 0x21;
                 } else if (Textures[i].LockType == GM_TEXTYPE_WINDOW) {
-                    flags = 4;
+                    flags = BUCKET_TARGET;
                 } else if (Textures[i].LockType == GM_TEXTYPE_LOCKED8H) {
                     ASSERT(Textures[i].TexelFormat == 0x13);
-                    flags = 2;
+                    flags = BUCKET_LOCKED_HIGH8;
                 }
                 if (Textures[i].TexelFormat == 0x13) {
-                    flags |= 8;
+                    flags |= BUCKET_8BIT;
                 }
                 if (Textures[i].TexelFormat == 0x1B) {
                     Textures[i].TexelFormat = 0x13;
-                    flags |= 8;
+                    flags |= BUCKET_8BIT;
                 }
                 if (Textures[i].Kind == GM_TEXTYPE_LOCKED8H) {
-                    flags |= 0x20;
+                    flags |= BUCKET_RIDER;
                 }
                 if (Textures[i].Size == buckets[j].Size && flags == buckets[j].Flags) {
                     buckets[j].NumTextures++;
@@ -625,22 +625,22 @@ void cPS2TexMan::layOutMemory(int a, int b, int c, int d)
                 int size = buckets[i].NumTextures * buckets[i].Size;
                 if (size < left) {
                     left -= size;
-                    buckets[i].Flags |= 0x10;
+                    buckets[i].Flags |= BUCKET_IN_HIGH8;
                     debug_printf("Assigning locked high8 to high8 area\n");
                 }
             }
         }
         for (int i = 0; i < numBuckets; i++) {
-            if ((buckets[i].Flags & 0x38) == 8) {
+            if ((buckets[i].Flags & 0x38) == BUCKET_8BIT) {
                 int size = buckets[i].NumTextures * buckets[i].Size;
                 if (size < left) {
                     left -= size;
-                    buckets[i].Flags |= 0x10;
+                    buckets[i].Flags |= BUCKET_IN_HIGH8;
                 }
             }
         }
         for (int i = 0; i < numBuckets && left; i++) {
-            if ((buckets[i].Flags & 0x38) == 8) {
+            if ((buckets[i].Flags & 0x38) == BUCKET_8BIT) {
                 int count = left / buckets[i].Size;
                 int size = count * buckets[i].Size;
                 if (count > 0) {
@@ -648,7 +648,7 @@ void cPS2TexMan::layOutMemory(int a, int b, int c, int d)
                     buckets[numBuckets] = buckets[i];
                     buckets[numBuckets].NumTextures = count;
                     buckets[numBuckets].NumBlocks = count;
-                    buckets[numBuckets].Flags |= 0x10;
+                    buckets[numBuckets].Flags |= BUCKET_IN_HIGH8;
                     numBuckets++;
                     buckets[i].NumTextures -= count;
                     buckets[i].NumBlocks -= count;
@@ -733,14 +733,14 @@ void cPS2TexMan::layOutMemory(int a, int b, int c, int d)
         BlockSizes[i].Size = buckets[i].Size;
         BlockSizes[i].Count = buckets[i].NumBlocks;
         BlockSizes[i].Flags = 0;
-        if (buckets[i].Flags & 0x10) {
+        if (buckets[i].Flags & BUCKET_IN_HIGH8) {
             BlockSizes[i].Flags = 2;
         }
-        if (buckets[i].Flags & 1) {
+        if (buckets[i].Flags & BUCKET_LOCKED) {
             BlockSizes[i].Flags |= 4;
-        } else if (buckets[i].Flags & 2) {
+        } else if (buckets[i].Flags & BUCKET_LOCKED_HIGH8) {
             BlockSizes[i].Flags |= 8;
-        } else if (buckets[i].Flags & 4) {
+        } else if (buckets[i].Flags & BUCKET_TARGET) {
             BlockSizes[i].Flags |= 0x10;
         }
         BlockSizes[i].Unknown10 = BlockSizes[i].Unknown0C = BlockSizes[i].First = &Blocks[index];

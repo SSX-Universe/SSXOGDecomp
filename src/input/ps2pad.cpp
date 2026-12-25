@@ -46,7 +46,7 @@ cPS2Device::cPS2Device(int port, int slot, int a, int b)
     HasPressure = 0;
     IsDualShock2 = 0;
     MotorsReady = 0;
-    State = 0;
+    State = kPadSetup_Closed;
     ReadsSinceRequest = 0;
     SmallMotorFrames = -1;
     LargeMotorFrames = -1;
@@ -84,7 +84,7 @@ void cPS2Device::PadReadImpl(void* buffer)
     tPS2PadInput* input = static_cast<tPS2PadInput*>(buffer);
     unsigned char data[32];
     int read = 0;
-    if (State == 0) {
+    if (State == kPadSetup_Closed) {
         int result = func_00246BF0(Port, Slot, PadDMABuf);
         if (result == 1) {
             State = result;
@@ -94,10 +94,10 @@ void cPS2Device::PadReadImpl(void* buffer)
     int state = func_00246ED0(Port, Slot);
     if (state == 0) {
         Reconnecting = 0;
-        State = 1;
+        State = kPadSetup_FindMode;
     }
     switch (State) {
-    case 1:
+    case kPadSetup_FindMode:
         if (state == 6) {
             HasPressure = 0;
             IsDualShock2 = 0;
@@ -107,21 +107,21 @@ void cPS2Device::PadReadImpl(void* buffer)
                 switch (func_002472B0(Port, Slot, 2, 0)) {
                 case 0:
                     if (id == 4) {
-                        State = 10;
+                        State = kPadSetup_Ready;
                     }
                     break;
                 case 4:
-                    State = 2;
+                    State = kPadSetup_SetMode;
                     break;
                 case 7:
                     IsDualShock2 = 1;
-                    State = 2;
+                    State = kPadSetup_SetMode;
                     break;
                 }
             }
         }
         break;
-    case 2:
+    case kPadSetup_SetMode:
         if (IsDualShock2 != WantAnalog && (LockMode || !Reconnecting)) {
             int lock = 2;
             if (LockMode) {
@@ -132,76 +132,76 @@ void cPS2Device::PadReadImpl(void* buffer)
                 mode = 1;
             }
             if (func_002473B8(Port, Slot, mode, lock) == 1) {
-                State = 3;
+                State = kPadSetup_WaitMode;
             }
         } else if (IsDualShock2) {
-            State = 4;
+            State = kPadSetup_CheckPressure;
         } else {
-            State = 7;
+            State = kPadSetup_CheckMotors;
         }
         break;
-    case 3:
+    case kPadSetup_WaitMode:
         if (func_00246ED0(Port, Slot) != 5) {
-            State = 1;
+            State = kPadSetup_FindMode;
         }
         break;
-    case 4:
+    case kPadSetup_CheckPressure:
         if (func_002476F0(Port, Slot) == 1) {
-            State = 5;
+            State = kPadSetup_SetPressure;
         } else {
             State = 10;
         }
         break;
-    case 5:
+    case kPadSetup_SetPressure:
         if (func_00247720(Port, Slot) == 1) {
             ReadsSinceRequest = 0;
-            State = 6;
+            State = kPadSetup_WaitPressure;
         }
         break;
-    case 6: {
+    case kPadSetup_WaitPressure: {
         int result = func_00247038(Port, Slot);
         if (result == 1) {
-            State = 5;
+            State = kPadSetup_SetPressure;
         } else if (result == 0) {
             if (++ReadsSinceRequest >= 5) {
                 HasPressure = 1;
-                State = 7;
+                State = kPadSetup_CheckMotors;
             }
         } else {
             ReadsSinceRequest = 0;
         }
         break;
     }
-    case 7:
+    case kPadSetup_CheckMotors:
         if (func_002470D8(Port, Slot, -1, 0) != 0) {
-            State = 8;
+            State = kPadSetup_SetMotors;
         } else {
-            State = 10;
+            State = kPadSetup_Ready;
         }
         break;
-    case 8:
+    case kPadSetup_SetMotors:
         if (func_00247500(Port, Slot, D_002C4D88) == 1) {
             ReadsSinceRequest = 0;
-            State = 9;
+            State = kPadSetup_WaitMotors;
         }
         break;
-    case 9: {
+    case kPadSetup_WaitMotors: {
         int result = func_00247038(Port, Slot);
         if (result == 1) {
-            State = 8;
+            State = kPadSetup_SetMotors;
         } else if (result == 0) {
             if (++ReadsSinceRequest >= 5) {
                 MotorsReady = 1;
-                State = 10;
+                State = kPadSetup_Ready;
             }
         } else {
             ReadsSinceRequest = 0;
         }
         break;
     }
-    case 10:
+    case kPadSetup_Ready:
         if (func_00246E40(Port, Slot, data) == 0 || data[0] != 0) {
-            State = 1;
+            State = kPadSetup_FindMode;
             Reconnecting = 1;
         } else {
             Reconnecting = 0;
@@ -247,7 +247,7 @@ void cPS2Device::PadReadImpl(void* buffer)
         }
     }
 
-    if (State == 10) {
+    if (State == kPadSetup_Ready) {
         if (SmallMotorFrames > 0) {
             SmallMotorFrames--;
         } else if (SmallMotorFrames == 0) {

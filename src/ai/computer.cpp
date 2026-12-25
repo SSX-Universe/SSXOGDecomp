@@ -151,15 +151,15 @@ void cComputer::Init()
     Driver = tUnknown41C_0;
     mSpinAxis = 0.0f;
     mFlipAxis = 0.0f;
-    mGrabID = 26;
+    mGrabID = kIS_NoGrab;
     mDesiredSpeed = 0.0f;
     mWanderTime = 0;
     mBadHeadingTime = 0;
     func_00121CB0();
     mTargetID = -1;
     mAccuracy = BaseAccuracy;
-    CurrentHandler = D_00277BA0[1];
-    HandlerIndex = 1;
+    CurrentHandler = D_00277BA0[kCruise_FollowPath];
+    HandlerIndex = kCruise_FollowPath;
 }
 #endif
 
@@ -195,7 +195,7 @@ void cComputer::getControlCmd(tComputerInput* input)
     updateTimeWarp(setupWarp());
     switch (ControlState) {
     case 5:
-        input->Sit.Unknown8 = 31;
+        input->Sit.Unknown8 = kFullStick;
         break;
     case 2:
     case 3:
@@ -234,7 +234,7 @@ void cComputer::getControlCmd(tComputerInput* input)
         break;
     case 9:
     case 17:
-        input->Rail.Unknown0 = 31;
+        input->Rail.Unknown0 = kFullStick;
         break;
     case 1:
     case 6:
@@ -253,11 +253,11 @@ void cComputer::getGateCmd(tComputerInput* input)
 {
     float left = -D_002852F8.getGame()->AI->EventTimer;
     if (left < (mAccuracy == 1.0f ? 30.0f : mAccuracy / 3.2585914f * 30.0f)) {
-        input->Rail.Unknown0 = 31;
+        input->Rail.Unknown0 = kFullStick;
         return;
     }
     if (left < (mAccuracy == 1.0f ? 60.0f : mAccuracy / 3.2585914f * 60.0f)) {
-        input->Rail.Unknown0 = -31;
+        input->Rail.Unknown0 = -kFullStick;
         return;
     }
     if (GateRock.X == 0.0f || mDesiredSpeed == 0.0f) {
@@ -325,7 +325,7 @@ void cComputer::getNaturalAirCmd(tComputerInput* input)
     mIsGonnaMessUp = 0;
     if (AirPredictor.getUnknown08() < 0.5f) {
         input->Sit.Unknown8 = static_cast<int>(-calcTurn(IntersectPos) * 31.0f);
-        mGrabID = 26;
+        mGrabID = kIS_NoGrab;
     }
 }
 #endif
@@ -356,7 +356,7 @@ void cComputer::getRailslideCmd(tComputerInput* input)
     float size = EA::Math::fAbs(turn);
     if (size > 0.1f) {
         input->Air.Unknown5 = static_cast<int>(turn * 31.0f);
-    } else if (rollSkill(Entry->Stats[15])) {
+    } else if (rollSkill(Entry->Stats[kAbility_Trick])) {
         input->Air.Unknown3 = 1;
         if (mSpinAxis == 0.0f) {
             mSpinAxis = turn;
@@ -689,17 +689,17 @@ INCLUDE_ASM("ai/computer", setupPrewindState__9cComputerii);
 void cComputer::setupPrewindState(int left, int right)
 {
     int spin = 0;
-    mGrabID = 26;
+    mGrabID = kIS_NoGrab;
     if (left || right) {
-        spin = rollSkill(Entry->Stats[15]);
+        spin = rollSkill(Entry->Stats[kAbility_Trick]);
     }
     mIsSpinTrick = spin;
     mIsGonnaMessUp = (_AIrand() % 100) * (mAccuracy == 1.0f ? 0.0f : 1.0f - mAccuracy / 14.454015f) > 20.0f;
     mIsNaturalAir = 0;
-    if (rollSkill(Entry->Stats[15])) {
+    if (rollSkill(Entry->Stats[kAbility_Trick])) {
         mGrabID = chooseRandomGrab();
     } else {
-        mGrabID = 26;
+        mGrabID = kIS_NoGrab;
     }
     if (mIsSpinTrick) {
         mSpinAxis = left ? 1.0f : 0.0f;

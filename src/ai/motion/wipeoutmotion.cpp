@@ -42,7 +42,7 @@ void cWipeOutMotion::gainFocus(int previous)
     cWipeoutMotionState::Unknown10 = 0.0f;
     Unknown310 = Unknown290;
     Unknown290 = 10;
-    Unknown1DC = 0;
+    Unknown1DC = kRSM_None;
     func_00144DF0();
     cBoarder* rider = this;
     rider->Unknown208.RateSlide(0.0f, 2.0f);
@@ -157,7 +157,7 @@ void cWipeOutMotion::gainFocus(int previous)
     cWipeoutMotionState::WipeoutSec = 0.0f;
     cWipeoutMotionState::OnGroundSec = 0.0f;
     SurfaceType = 0xA;
-    RailslideMode = 0;
+    RailslideMode = kRSM_None;
     func_00144DF0();
 }
 #endif
@@ -277,7 +277,7 @@ void cWipeOutMotion::resolve()
                         if (facing > 0.9f && spin < 4.0f) {
                             AirCycle.clear();
                             func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x53, 0, 5);
-                            setMotionState(1);
+                            setMotionState(MS_Air);
                             setControlState(0xD);
                             return;
                         }
@@ -316,7 +316,7 @@ void cWipeOutMotion::resolve()
                 } else {
                     func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x91, 0, 5);
                 }
-                setMotionState(2);
+                setMotionState(MS_Ground);
                 setControlState(3);
                 return;
             }
@@ -352,7 +352,7 @@ void cWipeOutMotion::resolve()
 void cWipeOutMotion::loseFocus(int next)
 {
     D_00343050->WipeoutSlideEnd(this);
-    if (next != 6) {
+    if (next != MS_WipeoutRecover) {
         D_00343050->func_00218B68(this);
     }
     func_0010DB80();

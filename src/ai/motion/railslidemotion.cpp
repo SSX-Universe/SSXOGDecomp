@@ -158,7 +158,7 @@ void cRailSlideMotion::resolve()
         func_00115308();
         AirCycle.set(1.0f - Crouch.X);
         func_00150460(reinterpret_cast<cUnknown151980*>(Unknown6CF4));
-        setMotionState(1);
+        setMotionState(MS_Air);
         setControlState(0x13);
     } else {
         SphereTree.setSphMask(3);

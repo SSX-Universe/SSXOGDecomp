@@ -1290,7 +1290,7 @@ void cBxCamera::update()
     int mode = Mode;
     char* rider = reinterpret_cast<char*>(Targets[0].Boarder);
     if (mode != 1 && !D_002C473C && rider && *reinterpret_cast<int*>(rider + 0x350) != 18) {
-        if (!IsBlocked && (*reinterpret_cast<int*>(rider + 0x34C) == 5 || *reinterpret_cast<int*>(rider + 0x34C) == 6)) {
+        if (!IsBlocked && (*reinterpret_cast<int*>(rider + 0x34C) == MS_Wipeout || *reinterpret_cast<int*>(rider + 0x34C) == MS_WipeoutRecover)) {
             WipeoutAmount += 0.029166667f;
             if (WipeoutAmount > 0.98f) {
                 WipeoutAmount = 0.98f;
@@ -1302,7 +1302,7 @@ void cBxCamera::update()
             }
         }
     }
-    if (*reinterpret_cast<int*>(rider + 0x34C) != 5 && *reinterpret_cast<int*>(rider + 0x34C) != 6) {
+    if (*reinterpret_cast<int*>(rider + 0x34C) != MS_Wipeout && *reinterpret_cast<int*>(rider + 0x34C) != MS_WipeoutRecover) {
         IsBlocked = 0;
     }
 

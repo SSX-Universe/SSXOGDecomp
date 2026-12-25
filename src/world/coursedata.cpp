@@ -473,7 +473,7 @@ void restartScript(cCourseData* table, int script)
 {
     if (table->Scripts) {
         ASSERT(script >= 0 && script < 9);
-        new ("Script", 0x40000000) cScriptNode(3, script, 0, 0, 0, 0);
+        new ("Script", 0x40000000) cScriptNode(kBucket_Objects, script, 0, 0, 0, 0);
     }
 }
 #endif
@@ -559,7 +559,7 @@ void deactivateGroup(cCourseData* table, tPS2TGroup* group)
                 if (inst->m_pActiveNode && inst->m_pActiveNode->ObjNodeType == 5) {
                     continue;
                 }
-                int script = getWScriptHeaderId(table, inst, 2);
+                int script = getWScriptHeaderId(table, inst, kInstanceScript_OnLoseFocus);
                 if (script != -1) {
                     startScript(script, inst);
                 } else if (inst->m_pActiveNode) {

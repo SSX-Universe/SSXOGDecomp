@@ -6,6 +6,21 @@
 
 #include "common.h"
 
+// Descriptive names (SSX Tricky's); only the values this game's code was seen to share.
+enum tPadSetup {
+    kPadSetup_Closed = 0,
+    kPadSetup_FindMode = 1,
+    kPadSetup_SetMode = 2,
+    kPadSetup_WaitMode = 3,
+    kPadSetup_CheckPressure = 4,
+    kPadSetup_SetPressure = 5,
+    kPadSetup_WaitPressure = 6,
+    kPadSetup_CheckMotors = 7,
+    kPadSetup_SetMotors = 8,
+    kPadSetup_WaitMotors = 9,
+    kPadSetup_Ready = 10,
+};
+
 struct tPadDeviceState;
 
 // A pad as the menu system reads it. The vtable pointer sits at 0x38 (GCC 2.x layout). Virtuals are in the order

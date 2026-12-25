@@ -25,6 +25,46 @@ void* func_0025A55C(void* dest, const void* src, int size); // libc's memcpy by 
 }
 
 #include "main/gametable.h"
+
+// SSX Tricky's names; only the values this game's code was seen to share.
+enum tBoardOp {
+    BOARD_OP_LOAD = 0,
+    BOARD_OP_LOAD_CONST = 1,
+    BOARD_OP_MAP = 2,
+    BOARD_OP_SQUARE = 3,
+    BOARD_OP_SQRT = 4,
+    BOARD_OP_LOG = 5,
+    BOARD_OP_ADD = 6,
+    BOARD_OP_SUB = 7,
+    BOARD_OP_MUL = 8,
+    BOARD_OP_DIV = 9,
+    BOARD_OP_NEG = 10,
+    BOARD_OP_ABS = 11,
+    BOARD_OP_BOUND = 12,
+    BOARD_OP_PUSH = 13,
+    BOARD_OP_POP = 14,
+    BOARD_OP_SADD = 15,
+    BOARD_OP_SSUB = 16,
+    BOARD_OP_SMUL = 17,
+    BOARD_OP_SDIV = 18,
+    BOARD_OP_ASSIGN_VOL = 19,
+    BOARD_OP_ASSIGN_BEND = 20,
+    BOARD_OP_END = 127,
+};
+
+// SSX Tricky's names; only the values this game's code was seen to share.
+enum tSoundSurface {
+    SOUND_SURFACE_PACK = 0,
+    SOUND_SURFACE_POWDER = 1,
+    SOUND_SURFACE_LOOSE = 2,
+    SOUND_SURFACE_ICE = 3,
+    SOUND_SURFACE_METAL = 4,
+    SOUND_SURFACE_WOOD = 5,
+    SOUND_SURFACE_RAIL = 6,
+    SOUND_SURFACE_ROCK = 7,
+    SOUND_SURFACE_GLASS = 8,
+};
+
 extern cGameData gGameData;
 
 extern float D_002C5528;
@@ -419,7 +459,7 @@ INCLUDE_ASM("sound/bxaudio", Surface__8cBXAudioP8cBoarder);
 int cBXAudio::Surface(cBoarder* rider)
 {
     int surface;
-    if (rider->MotionState == 3) {
+    if (rider->MotionState == MS_Railslide) {
         surface = RailSurface;
     } else {
         surface = rider->SurfaceType;
@@ -427,30 +467,30 @@ int cBXAudio::Surface(cBoarder* rider)
     switch (surface) {
     case 0:
     case 3:
-        return 1;
+        return SOUND_SURFACE_POWDER;
     case -1:
     case 1:
     case 7:
     case 8:
     case 18:
-        return 0;
+        return SOUND_SURFACE_PACK;
     case 2:
-        return 2;
+        return SOUND_SURFACE_LOOSE;
     case 5:
     case 6:
-        return 3;
+        return SOUND_SURFACE_ICE;
     case 9:
     case 10:
     case 11:
-        return 7;
+        return SOUND_SURFACE_ROCK;
     case 12:
-        return 5;
+        return SOUND_SURFACE_WOOD;
     case 13:
-        return 4;
+        return SOUND_SURFACE_METAL;
     case 14:
         return 8;
     }
-    return 0;
+    return SOUND_SURFACE_PACK;
 }
 #endif
 
@@ -536,7 +576,7 @@ INCLUDE_ASM("sound/bxaudio", GetClosestCamera__8cBXAudioPC8cBoarder);
 // 83%: retail leaves this in $a0 and reads the number of views through $v0
 int cBXAudio::GetClosestCamera(const cBoarder* rider)
 {
-    if (rider->Driver == 1) {
+    if (rider->Driver == kDriver_Player) {
         return rider->ViewIndex;
     }
     if (D_002852F8.getGame()->NumViews != 1) {
@@ -550,7 +590,7 @@ INCLUDE_ASM("sound/bxaudio", BeginChatter__8cBXAudioP8cBoarder);
 #ifdef SKIP_ASM
 void cBXAudio::BeginChatter(cBoarder* rider)
 {
-    if (rider->Driver == 1) {
+    if (rider->Driver == kDriver_Player) {
         SFX_Begin(1, 0);
         OPTS_Vol(0);
         OPTS_VolControl(&Unknown8B6E4);
@@ -569,8 +609,8 @@ INCLUDE_ASM("sound/bxaudio", BeginGlide__8cBXAudioP8cBoarderi);
 #ifdef SKIP_ASM
 void cBXAudio::BeginGlide(cBoarder* rider, int surface)
 {
-    if (rider->Driver == 1) {
-        SFX_Begin(1, surface * 8 + 4);
+    if (rider->Driver == kDriver_Player) {
+        SFX_Begin(1, surface * kBoardSoundsPerSurface + kBoardSound_PlayerGlide);
         OPTS_Vol(0);
         OPTS_VolControl(&Unknown8B6E4);
         OPTS_Position(&rider->Position);
@@ -581,7 +621,7 @@ void cBXAudio::BeginGlide(cBoarder* rider, int surface)
         OPTS_Radius(45.0f);
         SFX_End();
     } else {
-        SFX_Begin(1, surface * 8 + 6);
+        SFX_Begin(1, surface * kBoardSoundsPerSurface + kBoardSound_AIGlide);
         OPTS_Vol(0);
         OPTS_VolControl(&Unknown8B6E4);
         OPTS_Position(&rider->Position);
@@ -598,8 +638,8 @@ INCLUDE_ASM("sound/bxaudio", BeginCarve__8cBXAudioP8cBoarderi);
 #ifdef SKIP_ASM
 void cBXAudio::BeginCarve(cBoarder* rider, int surface)
 {
-    if (rider->Driver == 1) {
-        SFX_Begin(1, surface * 8 + 3);
+    if (rider->Driver == kDriver_Player) {
+        SFX_Begin(1, surface * kBoardSoundsPerSurface + kBoardSound_Carve);
         OPTS_Vol(0);
         OPTS_VolControl(&Unknown8B6E4);
         OPTS_Position(&rider->Position);
@@ -661,33 +701,33 @@ void cBXAudio::LoadBoardPrograms()
 {
     FileParser file("data/config/snow.inf", 0);
     FreeBoardPrograms();
-    CompileBoardProgram(&GlidePrograms[0], &file, "PACK", "GLIDE");
-    CompileBoardProgram(&GlidePrograms[1], &file, "POWDER", "GLIDE");
-    CompileBoardProgram(&GlidePrograms[2], &file, "LOOSE", "GLIDE");
-    CompileBoardProgram(&GlidePrograms[3], &file, "ICE", "GLIDE");
-    CompileBoardProgram(&GlidePrograms[4], &file, "METAL", "GLIDE");
-    CompileBoardProgram(&GlidePrograms[5], &file, "WOOD", "GLIDE");
-    CompileBoardProgram(&GlidePrograms[6], &file, "RAIL", "GLIDE");
-    CompileBoardProgram(&GlidePrograms[7], &file, "ROCK", "GLIDE");
-    CompileBoardProgram(&GlidePrograms[8], &file, "GLASS", "GLIDE");
-    CompileBoardProgram(&AIGlidePrograms[0], &file, "PACK", "AIGLIDE");
-    CompileBoardProgram(&AIGlidePrograms[1], &file, "POWDER", "AIGLIDE");
-    CompileBoardProgram(&AIGlidePrograms[2], &file, "LOOSE", "AIGLIDE");
-    CompileBoardProgram(&AIGlidePrograms[3], &file, "ICE", "AIGLIDE");
-    CompileBoardProgram(&AIGlidePrograms[4], &file, "METAL", "AIGLIDE");
-    CompileBoardProgram(&AIGlidePrograms[5], &file, "WOOD", "AIGLIDE");
-    CompileBoardProgram(&AIGlidePrograms[6], &file, "RAIL", "AIGLIDE");
-    CompileBoardProgram(&AIGlidePrograms[7], &file, "ROCK", "AIGLIDE");
-    CompileBoardProgram(&AIGlidePrograms[8], &file, "GLASS", "AIGLIDE");
-    CompileBoardProgram(&CarvePrograms[0], &file, "PACK", "CARVE");
-    CompileBoardProgram(&CarvePrograms[1], &file, "POWDER", "CARVE");
-    CompileBoardProgram(&CarvePrograms[2], &file, "LOOSE", "CARVE");
-    CompileBoardProgram(&CarvePrograms[3], &file, "ICE", "CARVE");
-    CompileBoardProgram(&CarvePrograms[4], &file, "METAL", "CARVE");
-    CompileBoardProgram(&CarvePrograms[5], &file, "WOOD", "CARVE");
-    CompileBoardProgram(&CarvePrograms[6], &file, "RAIL", "CARVE");
-    CompileBoardProgram(&CarvePrograms[7], &file, "ROCK", "CARVE");
-    CompileBoardProgram(&CarvePrograms[8], &file, "GLASS", "CARVE");
+    CompileBoardProgram(&GlidePrograms[SOUND_SURFACE_PACK], &file, "PACK", "GLIDE");
+    CompileBoardProgram(&GlidePrograms[SOUND_SURFACE_POWDER], &file, "POWDER", "GLIDE");
+    CompileBoardProgram(&GlidePrograms[SOUND_SURFACE_LOOSE], &file, "LOOSE", "GLIDE");
+    CompileBoardProgram(&GlidePrograms[SOUND_SURFACE_ICE], &file, "ICE", "GLIDE");
+    CompileBoardProgram(&GlidePrograms[SOUND_SURFACE_METAL], &file, "METAL", "GLIDE");
+    CompileBoardProgram(&GlidePrograms[SOUND_SURFACE_WOOD], &file, "WOOD", "GLIDE");
+    CompileBoardProgram(&GlidePrograms[SOUND_SURFACE_RAIL], &file, "RAIL", "GLIDE");
+    CompileBoardProgram(&GlidePrograms[SOUND_SURFACE_ROCK], &file, "ROCK", "GLIDE");
+    CompileBoardProgram(&GlidePrograms[SOUND_SURFACE_GLASS], &file, "GLASS", "GLIDE");
+    CompileBoardProgram(&AIGlidePrograms[SOUND_SURFACE_PACK], &file, "PACK", "AIGLIDE");
+    CompileBoardProgram(&AIGlidePrograms[SOUND_SURFACE_POWDER], &file, "POWDER", "AIGLIDE");
+    CompileBoardProgram(&AIGlidePrograms[SOUND_SURFACE_LOOSE], &file, "LOOSE", "AIGLIDE");
+    CompileBoardProgram(&AIGlidePrograms[SOUND_SURFACE_ICE], &file, "ICE", "AIGLIDE");
+    CompileBoardProgram(&AIGlidePrograms[SOUND_SURFACE_METAL], &file, "METAL", "AIGLIDE");
+    CompileBoardProgram(&AIGlidePrograms[SOUND_SURFACE_WOOD], &file, "WOOD", "AIGLIDE");
+    CompileBoardProgram(&AIGlidePrograms[SOUND_SURFACE_RAIL], &file, "RAIL", "AIGLIDE");
+    CompileBoardProgram(&AIGlidePrograms[SOUND_SURFACE_ROCK], &file, "ROCK", "AIGLIDE");
+    CompileBoardProgram(&AIGlidePrograms[SOUND_SURFACE_GLASS], &file, "GLASS", "AIGLIDE");
+    CompileBoardProgram(&CarvePrograms[SOUND_SURFACE_PACK], &file, "PACK", "CARVE");
+    CompileBoardProgram(&CarvePrograms[SOUND_SURFACE_POWDER], &file, "POWDER", "CARVE");
+    CompileBoardProgram(&CarvePrograms[SOUND_SURFACE_LOOSE], &file, "LOOSE", "CARVE");
+    CompileBoardProgram(&CarvePrograms[SOUND_SURFACE_ICE], &file, "ICE", "CARVE");
+    CompileBoardProgram(&CarvePrograms[SOUND_SURFACE_METAL], &file, "METAL", "CARVE");
+    CompileBoardProgram(&CarvePrograms[SOUND_SURFACE_WOOD], &file, "WOOD", "CARVE");
+    CompileBoardProgram(&CarvePrograms[SOUND_SURFACE_RAIL], &file, "RAIL", "CARVE");
+    CompileBoardProgram(&CarvePrograms[SOUND_SURFACE_ROCK], &file, "ROCK", "CARVE");
+    CompileBoardProgram(&CarvePrograms[SOUND_SURFACE_GLASS], &file, "GLASS", "CARVE");
 }
 #endif
 
@@ -1664,11 +1704,11 @@ INCLUDE_ASM("sound/bxaudio", PlayLiftSound__8cBXAudioP8cBoarder);
 // The surface's sound for the player's landing (unnamed), louder the harder the board digs in.
 void cBXAudio::PlayLiftSound(cBoarder* rider)
 {
-    if (rider->Driver != 1) {
+    if (rider->Driver != kDriver_Player) {
         return;
     }
     int vol = BXAUDIO_CLAMP(BXAUDIO_SCALE(GetSlipSpeed(rider), 1000), 64, 127);
-    SFX_Begin(1, Surface(rider) * 8 + 2);
+    SFX_Begin(1, Surface(rider) * kBoardSoundsPerSurface + kBoardSound_Lift);
     OPTS_Vol(vol);
     OPTS_VolControl(&Unknown8B6E4);
     OPTS_Position(&rider->Position);
@@ -1689,7 +1729,7 @@ void cBXAudio::Lift(cBoarder* rider)
         return;
     }
     int vol = BXAUDIO_CLAMP(BXAUDIO_SCALE(GetSlipSpeed(rider), 1000), 64, 127);
-    SFX_Begin(1, Surface(rider) * 8 + 2);
+    SFX_Begin(1, Surface(rider) * kBoardSoundsPerSurface + kBoardSound_Lift);
     OPTS_Vol(vol);
     OPTS_VolControl(&Unknown8B6E4);
     OPTS_Position(&rider->Position);
@@ -1702,11 +1742,11 @@ INCLUDE_ASM("sound/bxaudio", Land__8cBXAudioP8cBoarder);
 #ifdef SKIP_ASM
 void cBXAudio::Land(cBoarder* rider)
 {
-    if (rider->Driver != 1 && !CameraInRange(rider->Position, 45.0f)) {
+    if (rider->Driver != kDriver_Player && !CameraInRange(rider->Position, 45.0f)) {
         return;
     }
     int curve = 0;
-    if (rider->Driver != 1) {
+    if (rider->Driver != kDriver_Player) {
         curve = 1;
     }
     int vol = interpolateSoundCurve(curve, static_cast<int>(rider->LastLandSpeed));
@@ -1717,10 +1757,10 @@ void cBXAudio::Land(cBoarder* rider)
         vol = 0;
     }
     int patch;
-    if (rider->Driver == 1) {
-        patch = Surface(rider) * 8 + 1;
+    if (rider->Driver == kDriver_Player) {
+        patch = Surface(rider) * kBoardSoundsPerSurface + kBoardSound_PlayerLand;
     } else {
-        patch = Surface(rider) * 8 + 5;
+        patch = Surface(rider) * kBoardSoundsPerSurface + kBoardSound_AILand;
     }
     SFX_Begin(1, patch);
     OPTS_Vol(vol);
@@ -1846,7 +1886,7 @@ void cBXAudio::StartTurboUseCheck(cBoarder* rider)
     if (ReplayMode() != 0) {
         return;
     }
-    if (rider->Driver == 1) {
+    if (rider->Driver == kDriver_Player) {
         MONITOR_Create(500, static_cast<tMonitorCallback>(&cBankSys::Play2DCallback), &Unknown8B6E4, 1, 0x6B, 0x7F,
                        0);
         MONITOR_DestroyAll(reinterpret_cast<tMonitorCallback>(&cBXAudio::TurboUseCheck));
@@ -2246,7 +2286,7 @@ void RunBoardProgram(tBoardProg* program, cBoarder* rider, int* vol, int* bend)
     program->StackDepth = 0;
     while (!done) {
         switch (program->Code[program->CodePos++]) {
-        case 0:
+        case BOARD_OP_LOAD:
             switch (program->Code[program->CodePos++]) {
             case 0:
                 program->Value = GetSlipSpeed(rider);
@@ -2265,87 +2305,87 @@ void RunBoardProgram(tBoardProg* program, cBoarder* rider, int* vol, int* bend)
                 break;
             }
             break;
-        case 1:
+        case BOARD_OP_LOAD_CONST:
             program->Value = readInt(program);
             break;
-        case 2: {
+        case BOARD_OP_MAP: {
             int range = readInt(program);
             program->Value = BXAUDIO_SCALE(program->Value, range);
             break;
         }
-        case 3:
+        case BOARD_OP_SQUARE:
             program->Value = program->Value * program->Value;
             break;
-        case 4:
+        case BOARD_OP_SQRT:
             program->Value = EA::Math::floatToInt(EA::Math::fSqrt(static_cast<float>(program->Value)));
             break;
-        case 5:
+        case BOARD_OP_LOG:
             break;
-        case 6:
+        case BOARD_OP_ADD:
             program->Value += readInt(program);
             break;
-        case 7:
+        case BOARD_OP_SUB:
             program->Value -= readInt(program);
             break;
-        case 8:
+        case BOARD_OP_MUL:
             program->Value *= readInt(program);
             break;
-        case 9:
+        case BOARD_OP_DIV:
             program->Value /= readInt(program);
             break;
-        case 10:
+        case BOARD_OP_NEG:
             program->Value = -program->Value;
             break;
-        case 11:
+        case BOARD_OP_ABS:
             value = program->Value;
             if (value < 0) {
                 program->Value = -value;
             }
             break;
-        case 12: {
+        case BOARD_OP_BOUND: {
             int low = readInt(program);
             value = program->Value;
             int high = readInt(program);
             program->Value = BXAUDIO_CLAMP(value, low, high);
             break;
         }
-        case 13:
+        case BOARD_OP_PUSH:
             push(program, program->Value);
             break;
-        case 14:
+        case BOARD_OP_POP:
             program->Value = pop(program);
             break;
-        case 15: {
+        case BOARD_OP_SADD: {
             int a = pop(program);
             int b = pop(program);
             push(program, a + b);
             break;
         }
-        case 16: {
+        case BOARD_OP_SSUB: {
             int a = pop(program);
             int b = pop(program);
             push(program, a - b);
             break;
         }
-        case 17: {
+        case BOARD_OP_SMUL: {
             int a = pop(program);
             int b = pop(program);
             push(program, a * b);
             break;
         }
-        case 18: {
+        case BOARD_OP_SDIV: {
             int a = pop(program);
             int b = pop(program);
             push(program, a / b);
             break;
         }
-        case 19:
+        case BOARD_OP_ASSIGN_VOL:
             *vol = program->Value;
             break;
-        case 20:
+        case BOARD_OP_ASSIGN_BEND:
             *bend = program->Value;
             break;
-        case 0x7F:
+        case BOARD_OP_END:
             done = 1;
             break;
         }
@@ -2374,7 +2414,7 @@ void cBXAudio::HandleChatter(cBankMonitorInstance* Inst, float Time)
     cBoarder* rider = static_cast<cBoarder*>(Inst->mPtr);
     int vol = 0;
     int pitch = 0x40;
-    if (rider->MotionState == 2) {
+    if (rider->MotionState == MS_Ground) {
         int speed = GetSlipSpeed(rider);
         vol = interpolateSoundCurve(5, speed);
         pitch = interpolateSoundCurve(6, speed);
@@ -2415,7 +2455,7 @@ void cBXAudio::HandleGlide(cBankMonitorInstance* Inst, float Time)
     }
     int vol = 0;
     int pitch = 0x40;
-    if (state != 1) {
+    if (state != MS_Air) {
         int surface = Surface(rider);
         if (surface != rider->GlideSurface) {
             rider->GlideSurface = surface;
@@ -2455,8 +2495,8 @@ void cBXAudio::HandleAIGlide(cBankMonitorInstance* Inst, float Time)
     }
     int vol = 0;
     int pitch = 0x40;
-    if (state < 4) {
-        if (state >= 2) {
+    if (state < MS_Static) {
+        if (state >= MS_Ground) {
             int surface = Surface(rider);
             if (surface != rider->GlideSurface) {
                 rider->GlideSurface = surface;
@@ -2478,7 +2518,7 @@ void cBXAudio::HandleCarve(cBankMonitorInstance* Inst, float Time)
     cBoarder* rider = static_cast<cBoarder*>(Inst->mPtr);
     int vol = 0;
     int pitch = 0x40;
-    if (rider->MotionState != 1) {
+    if (rider->MotionState != MS_Air) {
         int surface = Surface(rider);
         if (surface != rider->CarveSurface) {
             rider->CarveSurface = surface;

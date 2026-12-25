@@ -11,6 +11,13 @@
 #include "bxassert.h"
 #include "render/ps2graphicsman.h"
 
+// SSX Tricky's names; only the values this game's code was seen to share.
+enum  {
+    kMenuItemActive = 1,
+    kMenuItemLocked = 8,
+    kMaxItems = 64,
+};
+
 class cMenu;
 class cMenuItem;
 class cMenuSys;

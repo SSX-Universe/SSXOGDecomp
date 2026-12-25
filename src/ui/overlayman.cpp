@@ -2733,7 +2733,7 @@ void cPopFinishOverlay::renderBack()
         return;
     }
     D_00295E90.func_0011ED28(0, 2, 0.0f);
-    D_00295E90.func_0011ED48(3);
+    D_00295E90.func_0011ED48(GM_BLEND_ALPHA);
     D_00295E90.func_0011ED18(0xD);
     if (Unknown3C[view]) {
         gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
@@ -2784,7 +2784,7 @@ void cBlackFadeOverlay::renderBack()
             if (isReplayShown(replay) && replay->isCameraTarget(rider)) {
                 D_00295E90.func_0011ED18(9);
                 D_00295E90.func_0011ECD8(-1, 1);
-                D_00295E90.func_0011ED48(3);
+                D_00295E90.func_0011ED48(GM_BLEND_ALPHA);
                 gShapeRenderer.setColour(*reinterpret_cast<float*>(reinterpret_cast<char*>(rider) + 0x374), 1.0f, 1.0f,
                                      1.0f);
                 D_00295E90.func_0011ED38(0);
@@ -4524,7 +4524,7 @@ INCLUDE_ASM("ui/overlayman", drawRect__12cSaveOverlayRC5tARGBffff);
 #ifdef SKIP_ASM
 void cSaveOverlay::drawRect(const tARGB& colour, float x, float y, float w, float h)
 {
-    D_00295E90.func_0011ED48(0);
+    D_00295E90.func_0011ED48(GM_BLEND_OPAQUE);
     D_00295E90.func_0011ECD8(-1, 1);
     gShapeRenderer.setColour(colour);
     gShapeRenderer.drawRect(x, y, w, h);

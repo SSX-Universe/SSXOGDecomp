@@ -113,7 +113,7 @@ void cGate2BaseControl::update(const tControlCmd& cmd)
         Unknown304 = !cmd.CruiseCmd.Reset;
         func_00118F10(101.46069f);
     } else if (getUnknown46C0().func_001512F0(0) != 0x1FD) {
-        func_0011F610(2);
+        func_0011F610(MS_Ground);
         func_0011F608(3);
     }
 }
@@ -150,7 +150,7 @@ void cGateAnticipateControl::update(const tControlCmd& cmd)
     }
     Unknown1C0 = func_0011E9D8();
     cBoarder* rider = this;
-    float rate = (rider->Unknown464->Unknown0E[7] * 0.71808594f * (1.0f / 255.0f) + 0.4875571f) * 4.437673f;
+    float rate = (rider->Unknown464->Unknown0E[kAbility_GateStart] * 0.71808594f * (1.0f / 255.0f) + 0.4875571f) * 4.437673f;
     float difference = EA::Math::fAbs(target - rider->Unknown238.X);
     rider->Unknown238.RateSlide(target, rate * (difference < 0.2146618f ? 0.2146618f : difference));
     rider->Unknown238.update();
@@ -413,7 +413,7 @@ void cSpinControl::update(const tControlCmd& cmd)
                 flipLeft -= 6.2831855f;
             }
         }
-        float speed = (Entry->Stats[12] * 0.674178123f * (1.0f / 255.0f) + 0.544913888f) * 150.536652f;
+        float speed = (Entry->Stats[kAbility_Spin] * 0.674178123f * (1.0f / 255.0f) + 0.544913888f) * 150.536652f;
         SpinSpeed = speed * spinLeft * time;
         FlipSpeed = speed * flipLeft * time;
     } else {
@@ -423,7 +423,7 @@ void cSpinControl::update(const tControlCmd& cmd)
         FlipSpeed = rateslide(FlipSpeed, flip, time * 75.0f);
     }
 
-    float decay = Entry->Stats[12] * 0.00201433897f * (1.0f / 255.0f) + 0.99301171f;
+    float decay = Entry->Stats[kAbility_Spin] * 0.00201433897f * (1.0f / 255.0f) + 0.99301171f;
     cSpinControlState::MinSpinSpeed *= decay;
     cSpinControlState::MaxSpinSpeed *= decay;
     cSpinControlState::MinFlipSpeed *= decay;
@@ -524,7 +524,7 @@ void cGateAnticipateControl::readFromReplayFrame(cBxReplayFrame* frame)
 #ifdef SKIP_ASM
 void cGateLaunchControl::gainFocus(int previous)
 {
-    Unknown238.RateSlide(1.0f, (Unknown464->Unknown0E[7] * 0.71808594f * (1.0f / 255.0f) + 0.4875571f) * 4.437673f * 0.2146618f);
+    Unknown238.RateSlide(1.0f, (Unknown464->Unknown0E[kAbility_GateStart] * 0.71808594f * (1.0f / 255.0f) + 0.4875571f) * 4.437673f * 0.2146618f);
 }
 #endif
 #endif
@@ -541,14 +541,14 @@ void cGateLaunchControl::update(const tControlCmd& cmd)
         if (rider->getUnknown46C0().func_0015FDE0(2, 0) <= rider->Unknown238.X) {
             cBoarder* mover = this;
             mover->Unknown150 = mover->Unknown180 *
-                ((mover->Unknown464->Unknown0E[7] * 0.71808594f * (1.0f / 255.0f) + 0.4875571f) * mover->Unknown1C8);
-            func_0011F610(2);
+                ((mover->Unknown464->Unknown0E[kAbility_GateStart] * 0.71808594f * (1.0f / 255.0f) + 0.4875571f) * mover->Unknown1C8);
+            func_0011F610(MS_Ground);
         }
         rider = this;
     }
     if (rider->Unknown238.X == 1.0f) {
-        if (rider->Unknown424 != 2) {
-            rider->setMotionState(2);
+        if (rider->Unknown424 != MS_Ground) {
+            rider->setMotionState(MS_Ground);
             rider = this;
         }
         rider->getUnknown46C0().func_001514E0(0x1FD, 0, 5);
@@ -811,7 +811,7 @@ void cSitAndWaitControl::update(const tControlCmd& cmd)
             (game->Views + Unknown38)->Unknown10->func_00175DE0("RaceStarted2", 0);
         }
         getUnknown46C0().func_001514E0(0x1FE, 0, 5);
-        func_0011F610(6);
+        func_0011F610(MS_WipeoutRecover);
         func_0011F608(0x12);
     }
 }
@@ -829,7 +829,7 @@ void cGetupFromSitControl::update(const tControlCmd& cmd)
             getUnknown46C0().func_001514E0(0x221, 0, 5);
         }
         func_0011F608(3);
-        func_0011F610(2);
+        func_0011F610(MS_Ground);
         cBoarder* rider = this;
         rider->Unknown150 += rider->Unknown180 * 416.66666f;
     } else {

@@ -221,12 +221,12 @@ void cAI::InitPlayers()
         if (rider->Pad < 0) {
             ASSERT(rider->Pad < 4);
             ASSERT(NumberOfComputersAllocated < 6);
-            Computers[NumberOfComputersAllocated] = new ("Computer", 0) cComputer(8);
+            Computers[NumberOfComputersAllocated] = new ("Computer", 0) cComputer(kBucket_Riders);
             Computers[NumberOfComputersAllocated]->func_00105050(NumberOfRidersAllocated, reinterpret_cast<tRosterEntry*>(rider));
             Boarders[NumberOfRidersAllocated++] = Computers[NumberOfComputersAllocated++];
         } else {
             setDefaults(Inputs[NumberOfPlayersAllocated], D_00285290.GetPad(rider->Pad));
-            Players[NumberOfPlayersAllocated] = new ("Player", 0) cPlayer(8);
+            Players[NumberOfPlayersAllocated] = new ("Player", 0) cPlayer(kBucket_Riders);
             Players[NumberOfPlayersAllocated]->func_00105050(NumberOfRidersAllocated, reinterpret_cast<tRosterEntry*>(rider));
             Players[NumberOfPlayersAllocated]->setInput(Inputs[NumberOfPlayersAllocated]);
             Boarders[NumberOfRidersAllocated++] = Players[NumberOfPlayersAllocated++];
@@ -375,9 +375,9 @@ INCLUDE_ASM("ai/ai", restart__3cAI);
 #ifdef SKIP_ASM
 void cAI::restart()
 {
-    gBucketMan.purgeBucket(3);
-    gBucketMan.purgeBucket(0xD);
-    gBucketMan.purgeBucket(4);
+    gBucketMan.purgeBucket(kBucket_Objects);
+    gBucketMan.purgeBucket(kBucket_Dead);
+    gBucketMan.purgeBucket(kBucket_Emitters);
     raceSettings(gGameData).Race.Seed = BXrand();
     IsRestart = 1;
     HasNewEntries = 0;

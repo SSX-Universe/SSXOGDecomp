@@ -140,8 +140,8 @@ char* cRiderMetrix::getShownTrickName(int* flag)
     *flag = 0;
     for (int i = 0; i < 10; i++) {
         int type = Messages[i].Type;
-        *flag = type == 8;
-        if (*flag || type == 7) {
+        *flag = type == kHFX_RepeatTrickName;
+        if (*flag || type == kHFX_TrickName) {
             return Text;
         }
     }
@@ -157,7 +157,7 @@ void cRiderMetrix::reset()
     UnknownC4 = -1;
     tScoreMessage* message = Messages;
     for (int i = 0; i < 10; i++, message++) {
-        message->Type = 0;
+        message->Type = kHFX_None;
     }
     MEM_fill(History, 0, 0x28);
     ScoreIsZero = 0;
@@ -173,7 +173,7 @@ float cRiderMetrix::evReset()
 {
     int score = getCurTrickPointsWithMult();
     if (score > 0) {
-        addHUDfx(1, score, 1.5f);
+        addHUDfx(kHFX_LosePoints, score, 1.5f);
     }
     func_00137BC0();
     Unknown74++;
@@ -186,7 +186,7 @@ INCLUDE_ASM("ai/ridermetrix", evAddPoints__12cRiderMetrixi);
 float cRiderMetrix::evAddPoints(int points)
 {
     Unknown7C += points;
-    addHUDfx(6, points, 2.5f);
+    addHUDfx(kHFX_AwardPoints, points, 2.5f);
     if (points == 500) {
         Unknown80++;
     }
@@ -204,7 +204,7 @@ INCLUDE_ASM("ai/ridermetrix", addTimeBonus__12cRiderMetrixf);
 #ifdef SKIP_ASM
 void cRiderMetrix::addTimeBonus(float value)
 {
-    addHUDfx(9, EA::Math::floatToInt(value), 2.5f);
+    addHUDfx(kHFX_TimeBonus, EA::Math::floatToInt(value), 2.5f);
     if (EA::Math::floatToInt(value) == 1) {
         Unknown8C++;
     }
@@ -235,7 +235,7 @@ INCLUDE_ASM("ai/ridermetrix", showLapsLeft__12cRiderMetrixi);
 void cRiderMetrix::showLapsLeft(int count)
 {
     if (count >= 2) {
-        addHUDfx(0xD, count, 2.5f);
+        addHUDfx(kHFX_LapsLeft, count, 2.5f);
     }
 }
 #endif
@@ -714,7 +714,7 @@ float cRiderMetrix::evTakeoff(int arg, int a, int b, int c)
         result = getCurTrickPower();
         int points = getCurTrickPointsWithMult();
         if (points > 0) {
-            addHUDfx(2, points, 2.5f);
+            addHUDfx(kHFX_EarnPoints, points, 2.5f);
             UnknownD0 += points;
             if (UnknownC4 < points) {
                 UnknownC4 = points;
@@ -823,7 +823,7 @@ float cRiderMetrix::evWipeout(bool value)
     }
     int score = getCurTrickPointsWithMult();
     if (score > 0) {
-        addHUDfx(1, score, 1.5f);
+        addHUDfx(kHFX_LosePoints, score, 1.5f);
     }
     func_00137BC0();
     return D_002C4308[0];
@@ -902,9 +902,9 @@ void cRiderMetrix::addTrick(const tTrickName* trick, bool bonus)
         }
     }
     if (bonus) {
-        addHUDfx(8, 0, 3.000296f);
+        addHUDfx(kHFX_RepeatTrickName, 0, 3.000296f);
     } else {
-        addHUDfx(7, 0, 3.000296f);
+        addHUDfx(kHFX_TrickName, 0, 3.000296f);
     }
     if ((trick->Word1 & 0xF00000) == 0x300000 || (trick->Word1 & 0xF0000) == 0x20000 ||
         (trick->Word1 & 0xF0000) == 0x30000 || (trick->Word1 & 0xC0000000) == 0x40000000) {
@@ -972,7 +972,7 @@ void cRiderMetrix::removeHUDfx(int type)
 {
     for (int i = 9; i >= 0; i--) {
         if (Messages[9 - i].Type == type) {
-            Messages[9 - i].Type = 0;
+            Messages[9 - i].Type = kHFX_None;
         }
     }
 }
@@ -985,19 +985,19 @@ INCLUDE_ASM("ai/ridermetrix", addHUDfx__12cRiderMetrixiif);
 void cRiderMetrix::addHUDfx(int type, int value, float duration)
 {
     int slot = -1;
-    if (type == 7 || type == 8) {
+    if (type == kHFX_TrickName || type == kHFX_RepeatTrickName) {
         for (int i = 0; i < 10; i++) {
             if (Messages[i].Type == 7) {
                 slot = i;
                 break;
             }
-            if (Messages[i].Type == 8) {
+            if (Messages[i].Type == kHFX_RepeatTrickName) {
                 slot = i;
                 break;
             }
         }
     }
-    if (type == 0xC) {
+    if (type == kHFX_TrickMultiplier) {
         for (int i = 0; i < 10; i++) {
             if (Messages[i].Type == type) {
                 slot = i;
@@ -1007,7 +1007,7 @@ void cRiderMetrix::addHUDfx(int type, int value, float duration)
     }
     if (slot < 0) {
         for (int i = 0; i < 10; i++) {
-            if (Messages[i].Type == 0) {
+            if (Messages[i].Type == kHFX_None) {
                 slot = i;
                 break;
             }
@@ -1031,7 +1031,7 @@ int cRiderMetrix::buildTrickName(tTrickName* trick, int which, int fakie, int st
     if (InitTrickIsFakie) {
         Spin = -Spin;
     }
-    if (InitTrickRailslideMode == 4) {
+    if (InitTrickRailslideMode == kRSM_BS) {
         Flip = -Flip;
     }
     Spin = roundToHalfTurn(Spin);

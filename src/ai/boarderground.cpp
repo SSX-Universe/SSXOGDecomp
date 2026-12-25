@@ -155,7 +155,7 @@ INCLUDE_ASM("ai/boarderground", leaveGround__8cBoarder);
 #ifdef SKIP_ASM
 void cBoarder::leaveGround()
 {
-    setMotionState(1);
+    setMotionState(MS_Air);
     if (ControlState == 0xA) {
         applyJumpPop(0.0f);
         func_00111500();

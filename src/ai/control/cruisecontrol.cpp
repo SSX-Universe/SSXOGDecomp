@@ -493,7 +493,7 @@ void cJumpControl::update(const tControlCmd& cmd)
 {
     if (Crouch.X == 0.0f) {
         applyJumpPop(630.8786f);
-        setMotionState(1);
+        setMotionState(MS_Air);
         func_00111500();
     } else {
         setupLean(0.0f);
@@ -767,7 +767,7 @@ void cPrewindControl::slidePrewind(float target, int flip, tBoarderValue* value,
         target = -target;
     }
     value->RateSlide(target, rate * EA::Math::fAbs(target - value->X) *
-                                 (Entry->Stats[10] * 0.32901537f * (1.0f / 255.0f) + 0.8124317f));
+                                 (Entry->Stats[kAbility_Prewind] * 0.32901537f * (1.0f / 255.0f) + 0.8124317f));
 }
 #endif
 

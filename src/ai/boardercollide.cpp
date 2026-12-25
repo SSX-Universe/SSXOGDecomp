@@ -273,7 +273,7 @@ int cBoarder::doOpponentCollision(cBoarder* other, tOpponentInfo* slot, const t4
     if (1000.0f < hardness && MotionState == MS_Ground && EA::Math::fAbs(turn) < 0.7853982f && into > 0.0f) {
         LaunchAmount = 1.0f;
         applyJumpPop(0.0f);
-        setMotionState(1);
+        setMotionState(MS_Air);
         setControlState(0xD);
         return 0;
     }

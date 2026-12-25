@@ -486,7 +486,7 @@ void cFont::text(float x, float y, const char* str, float scale)
 {
     float scaleX = scale * ScaleX;
     float scaleY = scale * ScaleY;
-    D_00295E90.func_0011ED48(3);
+    D_00295E90.func_0011ED48(GM_BLEND_ALPHA);
     D_00295E90.func_0011ECD8(TextureID, 1);
     x += OffsetX * scaleX;
     y += OffsetY * scaleY;
@@ -556,7 +556,7 @@ void cFont::text(float x, float y, const unsigned short* str, float scale)
 {
     float scaleX = scale * ScaleX;
     float scaleY = scale * ScaleY;
-    D_00295E90.func_0011ED48(3);
+    D_00295E90.func_0011ED48(GM_BLEND_ALPHA);
     D_00295E90.func_0011ECD8(TextureID, 1);
     x += OffsetX * scaleX;
     y += OffsetY * scaleY;

@@ -537,7 +537,7 @@ void cBoarder::initAlways()
     this->func_00113180();
 
     SnowDensity = D_002852F8.getGame()->SnowDensity;
-    CurGrab = 0x1A;
+    CurGrab = kIS_NoGrab;
     TweakState = 0;
     GrabHoldTicks = 0;
     for (int i = 0; i < 6; i++) {
@@ -604,7 +604,7 @@ void cBoarder::initAlways()
     scoring->evReset();
     scoring->reset();
     reinterpret_cast<tRiderScoring*>(scoring)->Rider = this;
-    RailslideMode = 0;
+    RailslideMode = kRSM_None;
     Unknown1E0 = 0;
 }
 #endif
@@ -1087,7 +1087,7 @@ void cBoarder::checkAIPathSwitch(int leave)
     float best = 1e37f;
     cAIPath* found = 0;
     int wanted = 50;
-    if (Driver == 0) {
+    if (Driver == kDriver_Computer) {
         if (BoardKind == 2) {
             if (RaceRanking == 0) {
                 wanted = 0;
@@ -1125,7 +1125,7 @@ void cBoarder::checkAIPathSwitch(int leave)
         t4Vector ahead = position - paths[i]->getPathPos(along + 800.0f, 0);
         t4Vector away = Position - nearest;
         float total = away * away + ahead * ahead;
-        if (Driver == 0) {
+        if (Driver == kDriver_Computer) {
             int difference = paths[i]->PathAttributes - wanted;
             if (difference < 0) {
                 difference = -difference;
@@ -1221,7 +1221,7 @@ void cBoarder::resetToPath(float time)
     }
     reinterpret_cast<tRiderResetWait*>(reinterpret_cast<char*>(Handler) + 0x850)->Unknown10 = -1.0f;
     reinterpret_cast<tRiderResetWait*>(reinterpret_cast<char*>(Handler) + 0x850)->Unknown0C = time;
-    setMotionState(4);
+    setMotionState(MS_Static);
     setControlState(0x17);
 }
 #endif
@@ -1911,12 +1911,12 @@ INCLUDE_ASM("ai/boarder", loseMotionState__15cBoarderHandleri);
 void cBoarderHandler::loseMotionState(int next)
 {
     switch (MotionState) {
-    case 0:
+    case MS_None:
         break;
-    case 1:
+    case MS_Air:
         cAirMotion::loseFocus(next);
         break;
-    case 2:
+    case MS_Ground:
         cGroundMotion::loseFocus(next);
         break;
     case 3:
@@ -1926,7 +1926,7 @@ void cBoarderHandler::loseMotionState(int next)
     case 5:
         cWipeOutMotion::loseFocus(next);
         break;
-    case 6:
+    case MS_WipeoutRecover:
         cWipeOutRecoverMotion::loseFocus(next);
         break;
     }
@@ -1938,23 +1938,23 @@ INCLUDE_ASM("ai/boarder", gainMotionState__15cBoarderHandleri);
 void cBoarderHandler::gainMotionState(int previous)
 {
     switch (MotionState) {
-    case 0:
+    case MS_None:
         break;
-    case 1:
+    case MS_Air:
         cAirMotion::gainFocus(previous);
         break;
-    case 2:
+    case MS_Ground:
         cGroundMotion::gainFocus(previous);
         break;
-    case 3:
+    case MS_Railslide:
         cRailSlideMotion::gainFocus(previous);
         break;
-    case 4:
+    case MS_Static:
         break;
-    case 5:
+    case MS_Wipeout:
         cWipeOutMotion::gainFocus(previous);
         break;
-    case 6:
+    case MS_WipeoutRecover:
         cWipeOutRecoverMotion::gainFocus(previous);
         break;
     }
@@ -1966,24 +1966,24 @@ INCLUDE_ASM("ai/boarder", resolveMotion__15cBoarderHandler);
 void cBoarderHandler::resolveMotion()
 {
     switch (MotionState) {
-    case 0:
+    case MS_None:
         break;
-    case 1:
+    case MS_Air:
         cAirMotion::resolve();
         break;
-    case 2:
+    case MS_Ground:
         cGroundMotion::resolve();
         break;
-    case 3:
+    case MS_Railslide:
         cRailSlideMotion::resolve();
         break;
-    case 4:
+    case MS_Static:
         cStaticMotion::resolve();
         break;
-    case 5:
+    case MS_Wipeout:
         cWipeOutMotion::resolve();
         break;
-    case 6:
+    case MS_WipeoutRecover:
         cWipeOutRecoverMotion::resolve();
         break;
     }
@@ -2766,11 +2766,11 @@ INCLUDE_ASM("ai/boarder", flagEventTrickMultiplier__8cBoarderf);
 void cBoarder::flagEventTrickMultiplier(float value)
 {
     if (getMode() == 3 || getMode() == 5) {
-        if (MotionState == 1 || MotionState == 3) {
+        if (MotionState == MS_Air || MotionState == MS_Railslide) {
             getScoring()->func_00136EC8(value);
         }
     }
-    if (Driver == 1) {
+    if (Driver == kDriver_Player) {
         D_002C56E8->func_00201DC0(value);
     }
 }

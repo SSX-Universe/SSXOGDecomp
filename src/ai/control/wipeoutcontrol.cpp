@@ -44,10 +44,10 @@ void cWipeOutRecoverControl::update(const tControlCmd& cmd)
     int anim = reinterpret_cast<cUnknown151980*>(Unknown6CF4)->Unknown08;
     if (anim == 0x34 || anim == 0x50) {
         setControlState(3);
-        setMotionState(2);
+        setMotionState(MS_Ground);
     } else if (anim == 0x37) {
         setControlState(5);
-        setMotionState(2);
+        setMotionState(MS_Ground);
     }
     if (cmd.CruiseCmd.Reset || !SurfaceType) {
         IsResetFree = !cmd.CruiseCmd.Reset;

@@ -231,7 +231,7 @@ void cPlayer::getControlCmd(tComputerInput* input)
     } else if (D_002852F8.getGame()->OverlayMan->isInputBlocked() &&
                (!D_002852F8.getGame()->Replay || !D_002852F8.getGame()->Replay->AutoReplay)) {
         if (ControlState == 0x10 || ControlState == 0x13) {
-            word->Spin.Trick = 0x1A;
+            word->Spin.Trick = kIS_NoGrab;
         }
         ASSERT(getReplay() == 0 || getReplay()->EndReplay);
         return;
@@ -262,7 +262,7 @@ void cPlayer::getControlCmd(tComputerInput* input)
         word->Air.LeanX = static_cast<int>(Input->getAxis(1) * scale);
         word->Air.Unknown6 = func_00181638(Input, 45) || Input->getAxis(5) > 0.0f;
         word->Air.Unknown7 = func_00181638(Input, 46) || Input->getAxis(5) < 0.0f;
-        State.Unknown08 = 0x1A;
+        State.Unknown08 = kIS_NoGrab;
         break;
     }
     case 15: {
@@ -602,7 +602,7 @@ void cPlayer::getControlCmd(tComputerInput* input)
             }
             word->Spin.Trick = State.Unknown08;
         } else {
-            State.Unknown08 = 0x1A;
+            State.Unknown08 = kIS_NoGrab;
         }
         word->Spin.Grab = 0;
         break;

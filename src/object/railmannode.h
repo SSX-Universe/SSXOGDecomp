@@ -25,6 +25,13 @@
 #include "object/objunknown346488.h"
 #include "video/videostreamman.h"
 
+// SSX Tricky's names; only the values this game's code was seen to share.
+enum  {
+    FENCE_WAVE_TICKS = 4,
+    GRID_COLUMNS = 8,
+    HIT_DELAY_TICKS = 30,
+};
+
 class cBoarder;
 class cGridMesh;
 

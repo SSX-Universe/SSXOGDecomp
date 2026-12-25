@@ -257,7 +257,7 @@ void cReplayControlOverlay::updateOverlay()
     if (D_002852F8.getGame()->Replay->isInstantPlayback()) {
         return;
     }
-    int command = 0;
+    int command = kReplayCmd_None;
     int pressed = reinterpret_cast<tUnknownPad*>(D_002C5128)->Now & ~reinterpret_cast<tUnknownPad*>(D_002C5128)->Held;
     int held = reinterpret_cast<tUnknownPad*>(D_002C5128)->Now;
     int repeat = RepeatFrames;
@@ -291,11 +291,11 @@ void cReplayControlOverlay::updateOverlay()
             if (D_002852F8.getGame()->Replay->isPlaybackInput()) {
                 if (D_002852F8.getGame()->Replay->PlaybackTick) {
                     func_001A9498();
-                    command = 1;
+                    command = kReplayCmd_FirstFrame;
                 }
             } else {
                 func_001A9498();
-                command = 7;
+                command = kReplayCmd_Pause;
             }
         } else if (pressed & 0x2000) {
             D_002C56E8->func_00209730(0);
@@ -304,11 +304,11 @@ void cReplayControlOverlay::updateOverlay()
                 if (!D_002852F8.getGame()->Replay->isEndOfPlayback() &&
                     D_002852F8.getGame()->Replay->PlaybackTick != D_002852F8.getGame()->Replay->RecordTick) {
                     func_001A9498();
-                    command = 2;
+                    command = kReplayCmd_LastFrame;
                 }
             } else {
                 func_001A9498();
-                command = 7;
+                command = kReplayCmd_Pause;
             }
         }
     }
@@ -360,12 +360,12 @@ void cReplayControlOverlay::updateOverlay()
                         if (pressed & 0x1000) {
                             func_001A9498();
                         }
-                        command = 3;
+                        command = kReplayCmd_PrevFrame;
                         RepeatFrames = 1;
                     }
                 } else {
                     func_001A9498();
-                    command = 7;
+                    command = kReplayCmd_Pause;
                     RepeatButton = 0;
                 }
             }
@@ -383,12 +383,12 @@ void cReplayControlOverlay::updateOverlay()
                         if (pressed & 0x2000) {
                             func_001A9498();
                         }
-                        command = 4;
+                        command = kReplayCmd_NextFrame;
                         RepeatFrames = 1;
                     }
                 } else {
                     func_001A9498();
-                    command = 7;
+                    command = kReplayCmd_Pause;
                     RepeatButton = 0;
                 }
             }
@@ -398,7 +398,7 @@ void cReplayControlOverlay::updateOverlay()
                     if (pressed & 0x400) {
                         func_001A9498();
                     }
-                    command = 5;
+                    command = kReplayCmd_Step;
                 }
                 RepeatButton = 0x400;
                 RepeatFrames = ++repeat;
@@ -416,7 +416,7 @@ void cReplayControlOverlay::updateOverlay()
                     }
                 } else {
                     func_001A9498();
-                    command = 7;
+                    command = kReplayCmd_Pause;
                 }
             }
         } else if (pressed & 0x10) {
@@ -450,7 +450,7 @@ void cReplayControlOverlay::updateOverlay()
                     }
                 } else {
                     func_001A9498();
-                    command = 7;
+                    command = kReplayCmd_Pause;
                 }
             }
         } else if (pressed & 0x800) {
@@ -559,7 +559,7 @@ void cReplayControlOverlay::updateOverlay()
                 D_002852F8.getGame()->Replay->setPlaylist(0);
                 if (!D_002852F8.getGame()->Replay->isPlaybackInput()) {
                     func_001A9498();
-                    command = 7;
+                    command = kReplayCmd_Pause;
                 }
             }
         } else if (pressed & 0x8000) {
@@ -575,7 +575,7 @@ void cReplayControlOverlay::updateOverlay()
                         func_001E3C60(0xCD);
                     }
                 } else {
-                    command = 7;
+                    command = kReplayCmd_Pause;
                 }
             }
         }
@@ -583,11 +583,11 @@ void cReplayControlOverlay::updateOverlay()
     if ((held & 0x1E00000) && FullControls && func_0015F828() == 8) {
         D_002852F8.getGame()->Replay->func_001951E0(D_002852F8.getGame()->Replay->PlaybackTick);
     }
-    if (command == 0) {
+    if (command == kReplayCmd_None) {
         if (D_002852F8.getGame()->Replay->isPlaybackInput()) {
             D_002C56E8->PauseAudio();
         }
-    } else if (command == 6) {
+    } else if (command == kReplayCmd_PlayPause) {
         D_002C56E8->ResumeAudio();
     } else {
         D_002C56E8->PauseAudio();
@@ -623,7 +623,7 @@ void cReplayControlOverlay::onShow(int arg)
     setViewIfLive(D_002852F8.getGame()->Replay, Player);
     Player = D_002852F8.getGame()->Replay->Player;
     D_002852F8.getGame()->Replay->func_00196198(&SaveInfo);
-    D_002852F8.getGame()->Replay->Cmd = 1;
+    D_002852F8.getGame()->Replay->Cmd = kReplayCmd_FirstFrame;
     if (FullControls) {
         ControlsTop = 360.0f;
         FullTop = 80.0f;
@@ -714,7 +714,7 @@ void cReplayControlOverlay::renderBack()
     if (Unknown428) {
         return;
     }
-    D_00295E90.func_0011ED48(3);
+    D_00295E90.func_0011ED48(GM_BLEND_ALPHA);
     D_00295E90.func_0011ECF8(1);
     D_00295E90.func_0011ED38(0);
     tARGB shadow(0.35f, 1.0f, 1.0f, 1.0f);
@@ -800,7 +800,7 @@ void cReplayControlOverlay::drawStateText()
     if (IsDimmed) {
         alpha = 0.5f;
     }
-    D_00295E90.func_0011ED48(3);
+    D_00295E90.func_0011ED48(GM_BLEND_ALPHA);
     tARGB white(1.0f, 1.0f, 1.0f, 1.0f);
     tARGB yellow(1.0f, 1.0f, 0.8784314f, 0.13725491f);
     if (IsDimmed) {
@@ -923,7 +923,7 @@ void cReplayControlOverlay::drawTimelineMarks()
         green = tARGB(0.1f, 0.0f, 0.4f, 0.0f);
         marked = tARGB(0.5f, 0.4f, 0.0f, 0.0f);
     }
-    D_00295E90.func_0011ED48(3);
+    D_00295E90.func_0011ED48(GM_BLEND_ALPHA);
     D_00295E90.func_0011ECF8(1);
     if (ViewStart + ViewTicks < now) {
         ScrollOffset = 1 - ScrollTicks;
@@ -1065,7 +1065,7 @@ void cReplayControlOverlay::drawTimeline()
     float left = PanelCentre * 0.8f - 204.8f;
     float y = PanelTop * (448.0f / 480.0f) + 26.046511f;
     float progress = now / total;
-    D_00295E90.func_0011ED48(3);
+    D_00295E90.func_0011ED48(GM_BLEND_ALPHA);
     gShapeRenderer.setColour(white);
     func_001A9CA0(1, left, y, 409.6f, 9.0f);
     D_00295E90.func_0011ECD8(-1, 1);
@@ -1161,7 +1161,7 @@ void cReplayControlOverlay::drawShortHelp()
     float textX2 = 420.0f;
     float pictureX2 = 575.0f;
     D_00295E90.func_0011ED18(0xD);
-    D_00295E90.func_0011ED48(3);
+    D_00295E90.func_0011ED48(GM_BLEND_ALPHA);
     gShapeRenderer.setColour(white);
     float shift = MessageFont->MaxCharHeight * 0.5f;
     if (D_002852F8.Language == 1) {
@@ -1240,7 +1240,7 @@ void cReplayControlOverlay::drawHelp()
         func_001A90B8(this, kReplayHelpPictures[i].Picture, 0x20, centre + kReplayHelpPictures[i].X, top + kReplayHelpPictures[i].Y, 1.0f, 1.0f);
     }
     D_00295E90.func_0011ED18(0xD);
-    D_00295E90.func_0011ED48(3);
+    D_00295E90.func_0011ED48(GM_BLEND_ALPHA);
     for (i = 0; i < 18; i++) {
         float offset = MessageFont->textExtent(appText(D_00296950[i].Text), 0, 1.0f);
         if (D_00296950[i].Align == 0) {
@@ -1253,7 +1253,7 @@ void cReplayControlOverlay::drawHelp()
         float y = top + D_00296950[i].Y;
         MessageFont->func_001A1368(x, y, appText(D_00296950[i].Text));
     }
-    D_00295E90.func_0011ED48(3);
+    D_00295E90.func_0011ED48(GM_BLEND_ALPHA);
     gShapeRenderer.setColour(lineColour);
     for (i = 0; i < 18; i++) {
         if (D_00296950[i].Length > 0.0f) {
@@ -1546,12 +1546,12 @@ void cReplayOverlay::updateMenu()
         func_001A94A0();
         func_001E5608(3);
     } else if (buttons & 0x800) {
-        if (SelectedLine == 0) {
+        if (SelectedLine == REPLAY_MENU_SAVE) {
             playConfirmSound();
             func_001E5608(0);
             static_cast<cReplayControlOverlay*>(D_002852F8.getGame()->OverlayMan->func_001A3748())->Unknown428 = 1;
             func_001DC3C8();
-        } else if (SelectedLine == 1) {
+        } else if (SelectedLine == REPLAY_MENU_EXIT) {
             playConfirmSound();
             if (D_002852F8.getGame()->Replay->Loaded) {
                 func_001E5608(4);
@@ -1563,20 +1563,20 @@ void cReplayOverlay::updateMenu()
             func_001E5608(3);
         }
     } else if (buttons & 0x20001) {
-        if (SelectedLine == 2) {
+        if (SelectedLine == REPLAY_MENU_CONTINUE) {
             func_001A9498();
-            SelectedLine = 1;
-        } else if (SelectedLine == 1) {
+            SelectedLine = REPLAY_MENU_EXIT;
+        } else if (SelectedLine == REPLAY_MENU_EXIT) {
             func_001A9498();
-            SelectedLine = 0;
+            SelectedLine = REPLAY_MENU_SAVE;
         }
     } else if (buttons & 0x40002) {
-        if (SelectedLine == 0) {
+        if (SelectedLine == REPLAY_MENU_SAVE) {
             func_001A9498();
-            SelectedLine = 1;
-        } else if (SelectedLine == 1) {
+            SelectedLine = REPLAY_MENU_EXIT;
+        } else if (SelectedLine == REPLAY_MENU_EXIT) {
             func_001A9498();
-            SelectedLine = 2;
+            SelectedLine = REPLAY_MENU_CONTINUE;
         }
     }
 }

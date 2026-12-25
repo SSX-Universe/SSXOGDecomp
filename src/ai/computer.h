@@ -8,6 +8,14 @@
 #include "ai/boarderhandler.h"
 #include "replay/recordheader.h"
 
+// Descriptive names (SSX Tricky's); only the values this game's code was seen to share.
+enum tCruiseLogicID {
+    kCruise_JumpSetup = 0,
+    kCruise_FollowPath = 1,
+    kCruise_AvoidTarget = 2,
+    kCruise_AttackTarget = 3,
+};
+
 // The input word a computer rider makes each frame, in place of the pad's. Each handler fills it in its own way.
 union tComputerInput {
     // Descriptive name: which side to hit a rider on. An inline setter, inferred: getCruiseCmd has it in line, and

@@ -6,6 +6,23 @@
 
 #include "render/ps2graphicsman.h"
 
+// Descriptive names (SSX Tricky's); only the values this game's code was seen to share.
+enum eMipKind {
+    MIP_8BIT_HIGH = 0,
+    MIP_8BIT = 1,
+    MIP_32BIT = 2,
+};
+
+// Descriptive names (SSX Tricky's); only the values this game's code was seen to share.
+enum eTexBucketFlags {
+    BUCKET_LOCKED = 1,
+    BUCKET_LOCKED_HIGH8 = 2,
+    BUCKET_TARGET = 4,
+    BUCKET_8BIT = 8,
+    BUCKET_IN_HIGH8 = 16,
+    BUCKET_RIDER = 32,
+};
+
 // The game's debug print (0x0023D5D0).
 void debug_printf(const char* format, ...);
 

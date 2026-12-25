@@ -8,6 +8,17 @@
 #include "ai/trickname.h"
 #include "main/gametable.h"
 
+// Descriptive names (SSX Tricky's); only the values this game's code was seen to share.
+enum tRiderAbility {
+    kAbility_Acceleration = 0,
+    kAbility_Edging = 5,
+    kAbility_GateStart = 7,
+    kAbility_Prewind = 10,
+    kAbility_Speed = 11,
+    kAbility_Spin = 12,
+    kAbility_Trick = 15,
+};
+
 // SSX Tricky's layout of the game-data table and its parts, for the drafts that still read it (tTrickyTable at
 // Tricky's D_0032B390) and for the rider's entry that src/ai uses. This game's table is cGameData in
 // main/gametable.h; move a draft over to it as it is checked.

@@ -72,9 +72,9 @@ INCLUDE_ASM("object/scriptnode", onInstanceCollide__FP15tInstanceRecordP12tScrip
 void onInstanceCollide(tInstanceRecord* inst, tScriptRider* rider, const tScriptPose* start, const tScriptPose* end)
 {
     if (inst->m_pActiveNode == 0 || inst->m_pActiveNode->isIdle()) {
-        int script = getWScriptHeaderId(&gCourseData, inst, 1);
+        int script = getWScriptHeaderId(&gCourseData, inst, kInstanceScript_OnCollide);
         if (script != -1) {
-            new ("Script", 0x40000000) cScriptNode(3, script, inst, rider, start, end);
+            new ("Script", 0x40000000) cScriptNode(kBucket_Objects, script, inst, rider, start, end);
         }
     } else {
         inst->m_pActiveNode->onCollide(start, end, rider);
@@ -216,7 +216,7 @@ int cScriptNode::runCommand()
         if (other) {
             const tScriptPose* start = Flag0D0 ? &Start : 0;
             const tScriptPose* end = Flag0D4 ? &End : 0;
-            new ("Script", 0x40000000) cScriptNode(3, command->Args[2].Integer, other, Rider, start, end);
+            new ("Script", 0x40000000) cScriptNode(kBucket_Objects, command->Args[2].Integer, other, Rider, start, end);
         }
         break;
     }
@@ -283,90 +283,90 @@ void cScriptNode::makeNode(tScriptArgCommand* command)
     switch (command->Args[0].Integer) {
     case 0:
         new ("Roller", 0x40000000)
-            cRollerNode(3, Instance, reinterpret_cast<cBoarder*>(Rider), collide, &End,
+            cRollerNode(kBucket_Objects, Instance, reinterpret_cast<cBoarder*>(Rider), collide, &End,
                         reinterpret_cast<tMakeRollerData*>(command));
         break;
     case 2:
-        new ("Debounce", 0x40000000) cDebounceNode(3, Instance, reinterpret_cast<tMakeDebounceData*>(command));
+        new ("Debounce", 0x40000000) cDebounceNode(kBucket_Objects, Instance, reinterpret_cast<tMakeDebounceData*>(command));
         break;
     case 0x100:
         new ("AnimObject", 0x40000000)
-            cAnimObjectNode(3, 0x100, Instance, reinterpret_cast<tAnimObjectData*>(command),
+            cAnimObjectNode(kBucket_Objects, 0x100, Instance, reinterpret_cast<tAnimObjectData*>(command),
                             reinterpret_cast<int>(start), 1);
         break;
     case 0x101:
         new ("AnimDelta", 0x40000000)
-            cAnimDeltaNode(3, Instance, reinterpret_cast<tAnimObjectData*>(command), reinterpret_cast<int>(start));
+            cAnimDeltaNode(kBucket_Objects, Instance, reinterpret_cast<tAnimObjectData*>(command), reinterpret_cast<int>(start));
         break;
     case 0x102:
         new ("AnimCombo", 0x40000000)
-            cAnimComboNode(3, Instance, reinterpret_cast<tAnimObjectData*>(command), reinterpret_cast<int>(start));
+            cAnimComboNode(kBucket_Objects, Instance, reinterpret_cast<tAnimObjectData*>(command), reinterpret_cast<int>(start));
         break;
     case 5:
         makeDead(Instance, reinterpret_cast<tMakeDeadData*>(command));
         break;
     case 6:
-        new ("Counter", 0x40000000) cCounterNode(3, Instance, reinterpret_cast<tMakeCounterData*>(command));
+        new ("Counter", 0x40000000) cCounterNode(kBucket_Objects, Instance, reinterpret_cast<tMakeCounterData*>(command));
         break;
     case 7:
-        new ("Boost", 0x40000000) cBoostNode(3, 7, Instance, reinterpret_cast<tMakeBoostData*>(command));
+        new ("Boost", 0x40000000) cBoostNode(kBucket_Objects, 7, Instance, reinterpret_cast<tMakeBoostData*>(command));
         break;
     case 8:
-        new ("Timer", 0x40000000) cTimerNode(3, Instance, reinterpret_cast<tMakeTimerData*>(command));
+        new ("Timer", 0x40000000) cTimerNode(kBucket_Objects, Instance, reinterpret_cast<tMakeTimerData*>(command));
         break;
     case 9:
-        new ("Rail", 0x40000000) cRailNode(3, Instance, reinterpret_cast<tMakeRailData*>(command));
+        new ("Rail", 0x40000000) cRailNode(kBucket_Objects, Instance, reinterpret_cast<tMakeRailData*>(command));
         break;
     case 10:
-        new ("UVScroll", 0x40000000) cUVScrollNode(3, 10, Instance, reinterpret_cast<tMakeUVScrollData*>(command));
+        new ("UVScroll", 0x40000000) cUVScrollNode(kBucket_Objects, 10, Instance, reinterpret_cast<tMakeUVScrollData*>(command));
         break;
     case 11:
-        new ("TexFlip", 0x40000000) cTexFlipNode(3, Instance, reinterpret_cast<tMakeTexFlipData*>(command));
+        new ("TexFlip", 0x40000000) cTexFlipNode(kBucket_Objects, Instance, reinterpret_cast<tMakeTexFlipData*>(command));
         break;
     case 19:
         new ("UVScrollTexFlip", 0x40000000)
-            cUVScrollTexFlipNode(3, Instance, reinterpret_cast<tMakeUVScrollTexFlipData*>(command));
+            cUVScrollTexFlipNode(kBucket_Objects, Instance, reinterpret_cast<tMakeUVScrollTexFlipData*>(command));
         break;
     case 12:
-        new ("Fence", 0x40000000) cFenceNode(3, Instance, reinterpret_cast<tMakeFenceData*>(command), collide);
+        new ("Fence", 0x40000000) cFenceNode(kBucket_Objects, Instance, reinterpret_cast<tMakeFenceData*>(command), collide);
         break;
     case 13:
-        new ("Flag", 0x40000000) cFlagNode(3, Instance, reinterpret_cast<tMakeFlagData*>(command));
+        new ("Flag", 0x40000000) cFlagNode(kBucket_Objects, Instance, reinterpret_cast<tMakeFlagData*>(command));
         break;
     case 14:
-        new ("Cracked", 0x40000000) cCrackedNode(3, Instance, reinterpret_cast<tMakeCrackedData*>(command),
+        new ("Cracked", 0x40000000) cCrackedNode(kBucket_Objects, Instance, reinterpret_cast<tMakeCrackedData*>(command),
                                                 reinterpret_cast<const tCollideInfo*>(&Start));
         break;
     case 15:
-        new ("LapBoost", 0x40000000) cLapBoostNode(3, Instance, reinterpret_cast<tMakeLapBoostData*>(command));
+        new ("LapBoost", 0x40000000) cLapBoostNode(kBucket_Objects, Instance, reinterpret_cast<tMakeLapBoostData*>(command));
         break;
     case 16:
         new ("RandomBoost", 0x40000000)
-            cRandomBoostNode(3, Instance, reinterpret_cast<tMakeRandomBoostData*>(command));
+            cRandomBoostNode(kBucket_Objects, Instance, reinterpret_cast<tMakeRandomBoostData*>(command));
         break;
     case 17:
-        new ("CrowdBox", 0x40000000) cCrowdBoxNode(3, Instance, reinterpret_cast<tMakeCrowdBoxData*>(command));
+        new ("CrowdBox", 0x40000000) cCrowdBoxNode(kBucket_Objects, Instance, reinterpret_cast<tMakeCrowdBoxData*>(command));
         break;
     case 18:
-        new ("ZBoost", 0x40000000) cZBoostNode(3, Instance, reinterpret_cast<tMakeZBoostData*>(command));
+        new ("ZBoost", 0x40000000) cZBoostNode(kBucket_Objects, Instance, reinterpret_cast<tMakeZBoostData*>(command));
         break;
     case 0x103:
         new ("AnimTexFlip", 0x40000000)
-            cAnimTexFlipNode(3, Instance, reinterpret_cast<tAnimObjectData*>(command), reinterpret_cast<int>(start));
+            cAnimTexFlipNode(kBucket_Objects, Instance, reinterpret_cast<tAnimObjectData*>(command), reinterpret_cast<int>(start));
         break;
     case 20:
         new (new ("cMeshAnim", 0x60000000) char[sizeof(cMeshAnimNode)])
-            cMeshAnimNode(3, Instance, reinterpret_cast<tMakeMeshAnimData*>(command), start);
+            cMeshAnimNode(kBucket_Objects, Instance, reinterpret_cast<tMakeMeshAnimData*>(command), start);
         break;
     case 21:
         if (Rider) {
             new ("TrickTrigger", 0x40000000)
-                cTrickTriggerNode(3, Instance, reinterpret_cast<tMakeTrickTriggerData*>(command),
+                cTrickTriggerNode(kBucket_Objects, Instance, reinterpret_cast<tMakeTrickTriggerData*>(command),
                                   reinterpret_cast<cBoarder*>(Rider));
         }
         break;
     case 22:
-        new ("Particle", 0x40000000) cParticleNode(3, Instance, reinterpret_cast<tMakeParticleData*>(command));
+        new ("Particle", 0x40000000) cParticleNode(kBucket_Objects, Instance, reinterpret_cast<tMakeParticleData*>(command));
         break;
     }
 }
@@ -384,10 +384,10 @@ void cScriptNode::makeEffect(tScriptArgCommand* command)
     switch (command->Args[0].Integer) {
     case 0:
         new (new ("Emitter", 0x60000000) char[sizeof(cEmitterNode)])
-            cEmitterNode(4, Instance, reinterpret_cast<tMakeParticleData*>(command));
+            cEmitterNode(kBucket_Emitters, Instance, reinterpret_cast<tMakeParticleData*>(command));
         break;
     case 1:
-        new ("SplinePath", 0x40000000) cSplinePathNode(3, Instance, reinterpret_cast<tSplinePathData*>(command));
+        new ("SplinePath", 0x40000000) cSplinePathNode(kBucket_Objects, Instance, reinterpret_cast<tSplinePathData*>(command));
         break;
     case 2: {
         ASSERT(Instance != 0);

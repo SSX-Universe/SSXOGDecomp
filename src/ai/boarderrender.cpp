@@ -307,10 +307,10 @@ void cSnowStrips::addTrail(cBoarder* boarder, const t4Vector& position, const t4
     }
     LastPosition = position;
     RecentTrail += 100.0f / distance;
-    if (NumStrips < 5) {
+    if (NumStrips < kMaxStrips) {
         NumStrips++;
     }
-    NewestStrip = (NewestStrip + 4) % 5;
+    NewestStrip = (NewestStrip + 4) % kMaxStrips;
     tSnowStrip& strip = Strips[NewestStrip];
     t4Vector flat = a - b * (a * b);
     t4Vector side = !(flat % b);
@@ -377,10 +377,10 @@ void cSnowStrips::update(cBoarder* boarder)
                 if (speed > kStripMaxSpeed) {
                     speed = kStripMaxSpeed;
                 }
-                if (NumStrips < 5) {
+                if (NumStrips < kMaxStrips) {
                     NumStrips++;
                 }
-                NewestStrip = (NewestStrip + 4) % 5;
+                NewestStrip = (NewestStrip + 4) % kMaxStrips;
                 tSnowStrip& strip = Strips[NewestStrip];
                 const t4Vector& normal = boarder->GroundNormal;
                 t4Vector flat = boarder->Velocity - normal * (boarder->Velocity * normal);
@@ -409,7 +409,7 @@ void cSnowStrips::update(cBoarder* boarder)
         NextStripTime = 0.0f;
     }
     for (int i = 0; i < NumStrips; i++) {
-        tSnowStrip& strip = Strips[(NewestStrip + i) % 5];
+        tSnowStrip& strip = Strips[(NewestStrip + i) % kMaxStrips];
         strip.Age += 1.0f / 60.0f;
         if (strip.Age > kStripLife) {
             NumStrips = i;
@@ -593,11 +593,11 @@ INCLUDE_ASM("ai/boarderrender", addParticle__11cSnowBurstsRC20tBoarderRenderVect
 void cSnowBursts::addParticle(const tBoarderRenderVector& colour, const t4Vector& position,
                                          const t4Vector& a, const t4Vector& b, float amount)
 {
-    if (NumBursts == 30) {
-        OldestBurst = (OldestBurst + 1) % 30;
+    if (NumBursts == kMaxBursts) {
+        OldestBurst = (OldestBurst + 1) % kMaxBursts;
         NumBursts = 29;
     }
-    tBoardSprayParticle99B0& particle = Bursts[(OldestBurst + NumBursts) % 30];
+    tBoardSprayParticle99B0& particle = Bursts[(OldestBurst + NumBursts) % kMaxBursts];
     NumBursts++;
     int flipX = BXrand() & 1;
     int flipY = BXrand() & 1;
@@ -717,11 +717,11 @@ void cSnowPuffs::update(cBoarder* boarder)
 {
     for (int i = NumPuffs - 1; i >= 0; i--) {
         int index = OldestPuff + i;
-        tBoardSprayParticle0& particle = Puffs[index % 64];
+        tBoardSprayParticle0& particle = Puffs[index % kMaxPuffs];
         particle.Unknown00 += 1.0f / 60.0f;
         if (particle.Unknown00 > 2.0f) {
             NumPuffs -= i + 1;
-            OldestPuff = (index + 1) % 64;
+            OldestPuff = (index + 1) % kMaxPuffs;
             break;
         }
     }
@@ -735,11 +735,11 @@ void cSnowPuffs::update(cBoarder* boarder)
         return;
     }
     if (~(position - LastPosition) > 70.0f) {
-        if (NumPuffs == 64) {
-            OldestPuff = (OldestPuff + 1) % 64;
+        if (NumPuffs == kMaxPuffs) {
+            OldestPuff = (OldestPuff + 1) % kMaxPuffs;
             NumPuffs = 63;
         }
-        tBoardSprayParticle0& particle = Puffs[(OldestPuff + NumPuffs) % 64];
+        tBoardSprayParticle0& particle = Puffs[(OldestPuff + NumPuffs) % kMaxPuffs];
         NumPuffs++;
         float amount = EA::Math::fAbs(boarder->Lean.X);
         if (isPowder) {
@@ -836,11 +836,11 @@ void cPowderPuffs::update(cBoarder* boarder)
 {
     for (int i = NumPuffs - 1; i >= 0; i--) {
         int index = OldestPuff + i;
-        tBoardSprayParticleB600& particle = Puffs[index % 64];
+        tBoardSprayParticleB600& particle = Puffs[index % kMaxPuffs];
         particle.Unknown00 += 1.0f / 60.0f;
         if (particle.Unknown00 > 1.0f) {
             NumPuffs -= i + 1;
-            OldestPuff = (index + 1) % 64;
+            OldestPuff = (index + 1) % kMaxPuffs;
             break;
         }
     }
@@ -866,11 +866,11 @@ void cPowderPuffs::update(cBoarder* boarder)
         count = 1;
     }
     for (int i = 0; i < count; i++) {
-        if (NumPuffs == 64) {
-            OldestPuff = (OldestPuff + 1) % 64;
+        if (NumPuffs == kMaxPuffs) {
+            OldestPuff = (OldestPuff + 1) % kMaxPuffs;
             NumPuffs = 63;
         }
-        tBoardSprayParticleB600& particle = Puffs[(OldestPuff + NumPuffs++) % 64];
+        tBoardSprayParticleB600& particle = Puffs[(OldestPuff + NumPuffs++) % kMaxPuffs];
         int flipX = BXrand() & 1;
         int flipY = BXrand() & 1;
         particle.Unknown00 = 0.0f;
@@ -962,7 +962,7 @@ static inline t4Vector flipped(const t4Vector& v, int flip)
 void cCarveSpray::update(cBoarder* boarder)
 {
     for (int i = 0; i < NumPoints; i++) {
-        tBoardSprayParticle1C20& particle = Points[(NewestPoint + i) % 75];
+        tBoardSprayParticle1C20& particle = Points[(NewestPoint + i) % kMaxPoints];
         particle.Unknown94 += 1.0f / 60.0f;
         if (particle.Unknown94 > 0.9f) {
             NumPoints = i;
@@ -1058,10 +1058,10 @@ void cCarveSpray::addParticle(const tBoarderRenderVector& colour, int arg)
     if (Jitter < -0.3f) {
         Jitter = -0.6f - Jitter;
     }
-    if (NumPoints < 75) {
+    if (NumPoints < kMaxPoints) {
         NumPoints++;
     }
-    NewestPoint = (NewestPoint + 74) % 75;
+    NewestPoint = (NewestPoint + 74) % kMaxPoints;
     tBoardSprayParticle1C20& particle = Points[NewestPoint];
     particle.Unknown80 = colour;
     greyOut(particle.Unknown80, 0.8f);
@@ -1232,10 +1232,10 @@ INCLUDE_ASM("ai/boarderrender", update__14cBoardEmittersP8cBoarder);
 void cBoardEmitters::update(cBoarder* boarder)
 {
     for (int i = 0; i < NumEmitters; i++) {
-        Emitters[(OldestEmitter + i) % 40].Unknown000.step(1.0f / 60.0f);
+        Emitters[(OldestEmitter + i) % kMaxEmitters].Unknown000.step(1.0f / 60.0f);
     }
 
-    int blend = 5;
+    int blend = GM_BLEND_ADD;
     float upSpeed = 400.0f;   // the spread of the velocities along the board's up,
     int texture = 0;
     float forwardSpeed = 50.0f; // along its heading
@@ -1314,11 +1314,11 @@ void cBoardEmitters::update(cBoarder* boarder)
 
     int count = static_cast<int>(rate * (1.0f / 60.0f) + frand(0.0f, 1.0f));
     if (count != 0) {
-        if (NumEmitters == 40) {
-            OldestEmitter = (OldestEmitter + 1) % 40;
+        if (NumEmitters == kMaxEmitters) {
+            OldestEmitter = (OldestEmitter + 1) % kMaxEmitters;
             NumEmitters--;
         }
-        int index = (OldestEmitter + NumEmitters++) % 40;
+        int index = (OldestEmitter + NumEmitters++) % kMaxEmitters;
         t4Vector position;
         if (boarder->MotionState != MS_Ground) {
             position = rowOf(*matrix, 3);
@@ -1381,11 +1381,11 @@ void cBoardEmitters::update(cBoarder* boarder)
         }
         int count = static_cast<int>(sparkRate * (1.0f / 60.0f) + frand(0.0f, 1.0f));
         if (count != 0) {
-            if (NumEmitters == 40) {
+            if (NumEmitters == kMaxEmitters) {
                 NumEmitters--;
                 OldestEmitter = (OldestEmitter + 1) % 40;
             }
-            int index = (OldestEmitter + NumEmitters++) % 40;
+            int index = (OldestEmitter + NumEmitters++) % kMaxEmitters;
             float spread = widening * (boarder->Unknown160 < 1666.6666f ? boarder->Unknown160 : 1666.6666f);
             float upSpread = minFloat(spread * 0.35f, 1111.1111f);
                 Emitters[index].Unknown000.init(count, 7, 0.025f, 0.007f, t4Vector(0.0f, 0.0f, -2000.0f, 0.0f), 12.0f);
@@ -1404,7 +1404,7 @@ void cBoardEmitters::update(cBoarder* boarder)
             Emitters[index].Unknown000.setColour(t4Vector(200.0f, 90.0f, 0.0f, 80.0f), t4Vector(200.0f, 90.0f, 90.0f, 0.0f),
                               t4Vector(0.0f, 50.0f, 0.0f, 0.0f), t4Vector(0.0f, 0.0f, 50.0f, 0.0f), sparkLife);
             Emitters[index].Unknown000.setTime(0.03f);
-            Emitters[index].Unknown144 = 5;
+            Emitters[index].Unknown144 = GM_BLEND_ADD;
             Emitters[index].Unknown140 = particleTexture(0);
         }
         LastSparkPosition = position;
@@ -1457,7 +1457,7 @@ void cBoardTrailRing::reset()
     NumRecords = 0;
     NextRecord = 0;
     TrailFade = 0.0f;
-    for (int i = 0; i < 100; i++) {
+    for (int i = 0; i < kMaxRecords; i++) {
         Records[i].Unknown28 = Records[i].Unknown20 = Records[i].Unknown24 = Records[i].LeftAlpha =
             Records[i].RightAlpha = LightSide;
     }
@@ -1548,7 +1548,7 @@ void cBoardTrailRing::update(cBoarder* boarder)
         isMade = false;
         break;
     }
-    if (boarder->MotionState != 2 && boarder->MotionState != 5 && boarder->MotionState != 6) {
+    if (boarder->MotionState != MS_Ground && boarder->MotionState != MS_Wipeout && boarder->MotionState != MS_WipeoutRecover) {
         isMade = false;
     }
     if (boarder->HitType == 2 || boarder->HitType == 3) {
@@ -1560,7 +1560,7 @@ void cBoardTrailRing::update(cBoarder* boarder)
             int index = NextRecord - 1;
             for (int i = 0; i < NumRecords; i++) {
                 if (index < 0) {
-                    index += 100;
+                    index += kMaxRecords;
                 }
                 ASSERT(static_cast<unsigned int>(index) < 100);
                 Records[index].Unknown28 *= fade;
@@ -1585,7 +1585,7 @@ void cBoardTrailRing::update(cBoarder* boarder)
     t4Vector leftFront;
     t4Vector leftBack;
     t4Vector rightBack;
-    if (boarder->MotionState == 2) {
+    if (boarder->MotionState == MS_Ground) {
         rightFront = boarder->BoardCorners.Rows[0];
         leftFront = boarder->BoardCorners.Rows[1];
         leftBack = boarder->BoardCorners.Rows[2];
@@ -1647,7 +1647,7 @@ void cBoardTrailRing::update(cBoarder* boarder)
         Records[NextRecord].Width = width * textureScale;
         Records[NextRecord].Unknown34 = static_cast<tAIUnknownSurface>(boarder->SurfaceType);
         Records[NextRecord].IsEnd = TrailFade == 0.0f;
-        NextRecord = (NextRecord + 1) % 100;
+        NextRecord = (NextRecord + 1) % kMaxRecords;
         TrailFade += 0.3f;
         if (TrailFade > 1.0f) {
             TrailFade = 1.0f;
@@ -1658,7 +1658,7 @@ void cBoardTrailRing::update(cBoarder* boarder)
         Records[NextRecord].Unknown28 = fade;
         Records[NextRecord].Unknown24 = right;
         Records[NextRecord].Unknown20 = left;
-        if (NumRecords < 100) {
+        if (NumRecords < kMaxRecords) {
             NumRecords++;
         }
         fadeEnd(NumRecords - 90);
@@ -1687,7 +1687,7 @@ void cBoardTrailRing::update(cBoarder* boarder)
     if (NumRecords >= 2) {
         int index = NextRecord - 1;
         if (index < 0) {
-            index += 100;
+            index += kMaxRecords;
         }
         tAIUnknownTrail& last = Records[index];
         t4Vector step = Current.Left - last.Left;
@@ -1791,7 +1791,7 @@ void cBoardTrailRing::renderSide(int side)
     int index = NextRecord - 1;
     for (int i = 0; i < NumRecords - 1; i++) {
         if (index < 0) {
-            index += 100;
+            index += kMaxRecords;
         }
         int left = static_cast<int>(Records[index].LeftAlpha * brightness);
         int right = static_cast<int>(Records[index].RightAlpha * brightness);
@@ -2185,7 +2185,7 @@ void cBoarderRender::update()
                 HandParticles[1], front1 + 3.0679526f * heading1, Velocity * (1.0f / 60.0f));
         }
     }
-    if (getUnknown41C(this) == 1) {
+    if (getUnknown41C(this) == kDriver_Player) {
         Indicator->func_0011C400(this);
     }
 }

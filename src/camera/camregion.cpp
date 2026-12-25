@@ -1,3 +1,4 @@
+#include "ai/boarderstate.h"
 #include "common.h"
 #ifdef SKIP_ASM
 #include "realmem.h"
@@ -54,7 +55,7 @@ int CamRegion::isInState(tCamTarget* targets)
         }
     } else if (Data->IsForWipeout) {
         tCamRiderView* boarder = reinterpret_cast<tCamRiderView*>(targets[Data->Target].Boarder);
-        if (boarder && (boarder->getState() == 5 || boarder->getState() == 6)) {
+        if (boarder && (boarder->getState() == MS_Wipeout || boarder->getState() == MS_WipeoutRecover)) {
             return 1;
         }
     } else {

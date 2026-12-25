@@ -12,6 +12,17 @@
 #include "sound/bankmanager.h"
 #include "math/vector.h"
 
+// Descriptive names (SSX Tricky's); only the values this game's code was seen to share.
+enum tBoardSound {
+    kBoardSound_PlayerLand = 1,
+    kBoardSound_Lift = 2,
+    kBoardSound_Carve = 3,
+    kBoardSound_PlayerGlide = 4,
+    kBoardSound_AILand = 5,
+    kBoardSound_AIGlide = 6,
+    kBoardSoundsPerSurface = 8,
+};
+
 class cBoarder;
 class FileParser;
 struct tAudioEmitter;

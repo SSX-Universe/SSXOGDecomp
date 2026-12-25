@@ -17,7 +17,7 @@ INCLUDE_ASM("render/dmautil", sendGifDma__FPvii);
 void sendGifDma(void* data, int qwc, int flags)
 {
     unsigned int madr = reinterpret_cast<unsigned int>(data);
-    if (flags & 4) {
+    if (flags & DMA_WAIT_IDLE) {
         while (*D2_CHCR & 0x100) {
         }
     }
@@ -29,7 +29,7 @@ void sendGifDma(void* data, int qwc, int flags)
     }
     *D2_QWC = qwc;
     *D2_CHCR = 0x101;
-    if (flags & 2) {
+    if (flags & DMA_WAIT_END) {
         while (*D2_CHCR & 0x100) {
         }
     }
@@ -40,7 +40,7 @@ INCLUDE_ASM("render/dmautil", sendVif0Dma__FUiii);
 #ifdef SKIP_ASM
 void sendVif0Dma(unsigned int madr, int qwc, int flags)
 {
-    if (flags & 4) {
+    if (flags & DMA_WAIT_IDLE) {
         while (*D0_CHCR & 0x100) {
         }
     }
@@ -51,7 +51,7 @@ void sendVif0Dma(unsigned int madr, int qwc, int flags)
     }
     *D0_QWC = qwc;
     *D0_CHCR = 0x100;
-    if (flags & 2) {
+    if (flags & DMA_WAIT_END) {
         while (*D0_CHCR & 0x100) {
         }
     }
@@ -62,7 +62,7 @@ INCLUDE_ASM("render/dmautil", dmaSendVif1Normal__FUiii);
 #ifdef SKIP_ASM
 void dmaSendVif1Normal(unsigned int madr, int qwc, int flags)
 {
-    if (flags & 4) {
+    if (flags & DMA_WAIT_IDLE) {
         while (*D1_CHCR & 0x100) {
         }
     }
@@ -73,7 +73,7 @@ void dmaSendVif1Normal(unsigned int madr, int qwc, int flags)
     }
     *D1_QWC = qwc;
     *D1_CHCR = 0x101;
-    if (flags & 2) {
+    if (flags & DMA_WAIT_END) {
         while (*D1_CHCR & 0x100) {
         }
     }
@@ -84,7 +84,7 @@ INCLUDE_ASM("render/dmautil", dmaRecvVif1Normal__FUiii);
 #ifdef SKIP_ASM
 void dmaRecvVif1Normal(unsigned int madr, int qwc, int flags)
 {
-    if (flags & 4) {
+    if (flags & DMA_WAIT_IDLE) {
         while (*D1_CHCR & 0x100) {
         }
     }
@@ -95,7 +95,7 @@ void dmaRecvVif1Normal(unsigned int madr, int qwc, int flags)
     }
     *D1_QWC = qwc;
     *D1_CHCR = 0x100;
-    if (flags & 2) {
+    if (flags & DMA_WAIT_END) {
         while (*D1_CHCR & 0x100) {
         }
     }
@@ -106,7 +106,7 @@ INCLUDE_ASM("render/dmautil", dmaToScratchpad__FPvT0ii);
 #ifdef SKIP_ASM
 void dmaToScratchpad(void* madr, void* sadr, int qwc, int flags)
 {
-    if (flags & 4) {
+    if (flags & DMA_WAIT_IDLE) {
         while (*D9_CHCR & 0x100) {
         }
     }
@@ -114,7 +114,7 @@ void dmaToScratchpad(void* madr, void* sadr, int qwc, int flags)
     *D9_SADR = reinterpret_cast<unsigned int>(sadr);
     *D9_QWC = qwc;
     *D9_CHCR = 0x100;
-    if (flags & 2) {
+    if (flags & DMA_WAIT_END) {
         while (*D9_CHCR & 0x100) {
         }
     }
@@ -125,7 +125,7 @@ INCLUDE_ASM("render/dmautil", dmaFromScratchpad__FPvT0ii);
 #ifdef SKIP_ASM
 void dmaFromScratchpad(void* sadr, void* madr, int qwc, int flags)
 {
-    if (flags & 4) {
+    if (flags & DMA_WAIT_IDLE) {
         while (*D8_CHCR & 0x100) {
         }
     }
@@ -133,7 +133,7 @@ void dmaFromScratchpad(void* sadr, void* madr, int qwc, int flags)
     *D8_SADR = reinterpret_cast<unsigned int>(sadr);
     *D8_QWC = qwc;
     *D8_CHCR = 0x100;
-    if (flags & 2) {
+    if (flags & DMA_WAIT_END) {
         while (*D8_CHCR & 0x100) {
         }
     }
@@ -144,7 +144,7 @@ INCLUDE_ASM("render/dmautil", sendVif1Chain__FPvi);
 #ifdef SKIP_ASM
 void sendVif1Chain(void* data, int flags)
 {
-    if (flags & 4) {
+    if (flags & DMA_WAIT_IDLE) {
         while (*D1_CHCR & 0x100) {
         }
     }
@@ -154,12 +154,12 @@ void sendVif1Chain(void* data, int flags)
         *D1_TADR = reinterpret_cast<unsigned int>(data);
     }
     *D1_QWC = 0;
-    if (flags & 1) {
+    if (flags & DMA_SEND_TAGS) {
         *D1_CHCR = 0x145;
     } else {
         *D1_CHCR = 0x105;
     }
-    if (flags & 2) {
+    if (flags & DMA_WAIT_END) {
         while (*D1_CHCR & 0x100) {
         }
     }
@@ -170,7 +170,7 @@ INCLUDE_ASM("render/dmautil", sendGifChain__FPvi);
 #ifdef SKIP_ASM
 void sendGifChain(void* data, int flags)
 {
-    if (flags & 4) {
+    if (flags & DMA_WAIT_IDLE) {
         while (*D2_CHCR & 0x100) {
         }
     }
@@ -180,12 +180,12 @@ void sendGifChain(void* data, int flags)
     } else {
         *D2_TADR = reinterpret_cast<unsigned int>(data);
     }
-    if (flags & 1) {
+    if (flags & DMA_SEND_TAGS) {
         *D2_CHCR = 0x144;
     } else {
         *D2_CHCR = 0x104;
     }
-    if (flags & 2) {
+    if (flags & DMA_WAIT_END) {
         while (*D2_CHCR & 0x100) {
         }
     }

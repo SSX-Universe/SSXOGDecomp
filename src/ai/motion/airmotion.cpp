@@ -1,3 +1,4 @@
+#include "input/input.h"
 #include "common.h"
 #ifdef SKIP_ASM
 #include "ai/boarderhandler.h"
@@ -39,7 +40,7 @@ INCLUDE_ASM("ai/motion/airmotion", gainFocus__10cAirMotioni);
 void cAirMotion::gainFocus(int previous)
 {
     AirPredictor.startLaunchIntoAir();
-    CurGrab = 0x1A;
+    CurGrab = kIS_NoGrab;
     TweakState = 0;
     GrabHoldTicks = 0;
 }
@@ -306,7 +307,7 @@ INCLUDE_ASM("ai/motion/airmotion", gainFocus__13cGroundMotioni);
 void cGroundMotion::gainFocus(int previous)
 {
     KneeOffset = 0.0f;
-    RailslideMode = 0;
+    RailslideMode = kRSM_None;
     cGroundMotionState::ChatterTime = 0.0f;
 }
 #endif
