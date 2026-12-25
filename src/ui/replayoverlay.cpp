@@ -192,7 +192,7 @@ cReplayControlOverlay::cReplayControlOverlay()
     Target = 1;
     RepeatFrames = 0;
     RepeatButton = 0;
-    Unknown3FC = 0;
+    MarkStartTick = 0;
     FrameCount = 0;
     MessageAlpha = 0;
     MessageFrames = 0;
@@ -441,7 +441,7 @@ void cReplayControlOverlay::updateOverlay()
                         if (result == 1) {
                             func_001A9498();
                             Marking = result;
-                            Unknown3FC = D_002852F8.getGame()->Replay->PlaybackTick;
+                            MarkStartTick = D_002852F8.getGame()->Replay->PlaybackTick;
                             command = 8;
                         } else if (!D_002852F8.getGame()->Replay->canAddHighlight()) {
                             func_001A9498();
@@ -638,7 +638,7 @@ void cReplayControlOverlay::onShow(int arg)
     PanelLeft = 0.0f;
     IsDimmed = 0;
     Unknown428 = 0;
-    Unknown3FC = 0;
+    MarkStartTick = 0;
     ScrollOffset = 0;
     PanelRight = 640.0f;
     Unknown104 = 640.0f;
@@ -971,7 +971,7 @@ void cReplayControlOverlay::drawTimelineMarks()
     if (FullControls && Marking) {
         gShapeRenderer.setColour(marked);
         int to = first + ViewTicks;
-        int from = first < Unknown3FC ? Unknown3FC : first;
+        int from = first < MarkStartTick ? MarkStartTick : first;
         int tick = D_002852F8.getGame()->Replay->PlaybackTick;
         if (tick < to) {
             to = tick;
@@ -1100,8 +1100,8 @@ void cReplayControlOverlay::drawTimeline()
     }
     if (FullControls && Marking) {
         gShapeRenderer.setColour(marked);
-        func_001A9CA0(1, left + Unknown3FC / total * 409.6f, y,
-                      static_cast<int>(D_002852F8.getGame()->Replay->PlaybackTick - Unknown3FC) / total * 409.6f, 9.0f);
+        func_001A9CA0(1, left + MarkStartTick / total * 409.6f, y,
+                      static_cast<int>(D_002852F8.getGame()->Replay->PlaybackTick - MarkStartTick) / total * 409.6f, 9.0f);
     }
     gShapeRenderer.setColour(white);
     func_001A9CA0(2, left, y, 409.6f, 9.0f);
