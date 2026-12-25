@@ -45,24 +45,21 @@ static inline int levelcurve(int level)
 
 static inline int findfreekey(void)
 {
-    for (;;) {
-        int i;
+    int i;
 
+again:
+    gLastPatchKey[0]++;
+    if (gLastPatchKey[0] == 0) {
         gLastPatchKey[0]++;
-        if (gLastPatchKey[0] == 0) {
-            gLastPatchKey[0]++;
-        }
-        for (i = 0; i < sndgs.voicestotal; i++) {
-            CHANPUB* chan = &sndgs.chan[i];
+    }
+    for (i = 0; i < sndgs.voicestotal; i++) {
+        CHANPUB* chan = &sndgs.chan[i];
 
-            if (chan->status != 0 && chan->patchkey == gLastPatchKey[0]) {
-                break;
-            }
-        }
-        if (i >= sndgs.voicestotal) {
-            return gLastPatchKey[0];
+        if (chan->status != 0 && chan->patchkey == gLastPatchKey[0]) {
+            goto again;
         }
     }
+    return gLastPatchKey[0];
 }
 
 static inline int detunetolinear(int detune)
@@ -675,7 +672,6 @@ extern "C" int SNDBANKI_playtimbre(int bhandle, int patnum, void* bank, SNDPLAYO
 
 INCLUDE_ASM("_Unknown/tu_00228D18", SNDBANKI_playpatch);
 #ifdef SKIP_ASM
-// 77.1%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 // Plays every timbre of a patch that takes the key and velocity. The ones still playing share a patch key, the last
 // being the master. Returns the last handle, or a negative error.
 extern "C" int SNDBANKI_playpatch(BANKVER5* bank, void* patchdata, int bhandle, int patnum, SNDPLAYOPTS* options)
@@ -691,7 +687,6 @@ extern "C" int SNDBANKI_playpatch(BANKVER5* bank, void* patchdata, int bhandle, 
     int more;
     int voice;
     TAGGEDPATCH* patch = static_cast<TAGGEDPATCH*>(patchdata);
-    void* timbres;
     void* base = bank;
 
     if (patch == 0) {
@@ -700,14 +695,14 @@ extern "C" int SNDBANKI_playpatch(BANKVER5* bank, void* patchdata, int bhandle, 
     if (base == 0) {
         base = patch;
     }
-    timbres = patch + 1;
+    patchdata = patch + 1;
     int keynum = options->keynum;
     int velocity = options->velocity;
 
     SNDSYS_entercritical();
     int patchkey = findfreekey();
     do {
-        more = SNDI_parsetimbre(&timbres, &header);
+        more = SNDI_parsetimbre(&patchdata, &header);
         if (!randomized) {
             if (header.masterranddetune != 0) {
                 detune = randrange(header.masterranddetune);
@@ -718,27 +713,27 @@ extern "C" int SNDBANKI_playpatch(BANKVER5* bank, void* patchdata, int bhandle, 
             keynum <= header.keymax) {
             result = SNDBANKI_playtimbre(bhandle, patnum, base, options, &header, keynum, velocity, detune);
             if (result < 0) {
-                break;
+                goto fail;
             }
             handles[count++] = result;
             SNDBANKI_userdatacallback(&header, 1);
         }
     } while (more);
-    if (result >= 0 && count != 0) {
+    if (count != 0) {
         if (count == 1) {
             voice = SNDVOICEI_get(handles[0]);
             if (voice >= 0) {
                 chan = &sndgs.chan[voice];
-                chan->ismaster = 0;
                 chan->patchkey = 0;
+                chan->ismaster = 0;
             }
         } else {
             for (i = 0; i < count; i++) {
                 voice = SNDVOICEI_get(handles[i]);
                 if (voice >= 0) {
                     chan = &sndgs.chan[voice];
-                    chan->ismaster = 0;
                     chan->patchkey = patchkey;
+                    chan->ismaster = 0;
                 }
             }
             chan->ismaster = 1;
@@ -746,6 +741,7 @@ extern "C" int SNDBANKI_playpatch(BANKVER5* bank, void* patchdata, int bhandle, 
         SNDSYS_leavecritical();
         return result;
     }
+fail:
     SNDSYS_leavecritical();
     for (i = 0; i < count; i++) {
         SNDstop(handles[i]);
