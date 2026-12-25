@@ -1732,7 +1732,6 @@ void cFE3DBoardObject::loadChoice()
 
 INCLUDE_ASM("_Unknown/tu_00177900", __16cFE3DRiderScreenP11tFE3DModule);
 #ifdef SKIP_ASM
-// 58.2%: checked against the assembly; the text widget's members are stored in another order
 cFE3DRiderScreen::cFE3DRiderScreen(tFE3DModule* module)
     : cFE3DScreen(module),
       UnknownB54(D_002C4B00, D_002C4A28, &module->Unknown400)
