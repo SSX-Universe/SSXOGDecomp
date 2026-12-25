@@ -51,3 +51,6 @@ Goal (user, 2026-12-25): every function gets C++, EA's libraries included. Sony'
   functions). Such a function still gets C++ that does the same, as a near-match, with a note that the original is
   assembly; it can't match.
 - No assertions are expected here: those belong to the game's build.
+
+The sound library (up to 0x234290) was assembled with `as -G0`; REAL was not (measured 2026-12-25, `SOUND_RANGE` in configure.py and
+point 246 of tricky_differences.md).

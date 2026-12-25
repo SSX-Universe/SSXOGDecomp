@@ -883,3 +883,9 @@ these first when a ported function is a near-match.
      `~cBxCamera` is right at 99.9%: retail calls this file's own copy of `~CamPath`.
 245. **Five node classes of Tricky's aren't in this game**: `cMovieNode`, `cCameraNode`, `cRailManNode`, `cTubeEndBoostNode` and
      `cCollideEmitterNode` have neither a virtual table nor functions here.
+246. **EA's sound library was assembled with `-G0`** (0x224638 to 0x234290; `SOUND_AS` in configure.py): float constants are built
+     with `lui`/`ori` instead of loaded from `.lit4`. Tried on all library units on 2026-12-25: 7 functions of the sound library
+     rise and none falls, while in REAL 24 fall and none rises. Worth trying on Tricky's sound library.
+247. **Return types and `volatile` found by sweeping**: a wrapper that returns nothing ends in a tail call; `memcpy` returns `void*`;
+     `func_00208800` returns `long`. Three `volatile`s in `snd_mix.h` were not in the original. One exit (`goto done`, `break`)
+     instead of a `return` inside a loop often matches.
