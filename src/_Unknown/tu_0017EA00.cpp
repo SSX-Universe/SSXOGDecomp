@@ -931,7 +931,7 @@ const char* D_00284E58[8] = {
     "data/textures/tb_zoe.ssh", "data/textures/tb_jurg.ssh",
 };
 
-int D_00284E78[7] = { -3, 371, -11, 0, 484, 560, -999 };
+int D_00284E78[8] = { -3, 371, -11, 0, 484, 560, -999, -999 };
 
 int D_00284E98[3] = { 794, -1, -1 };
 #endif
