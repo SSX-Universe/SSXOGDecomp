@@ -57,7 +57,6 @@ int SNDDRV_wakethread(void);
 extern int gSndPlatformStarted[];      // set once the PS2 side has been started
 extern char D_0029AC80[];
 extern char D_0029AE90[];
-extern unsigned int gSndStartCmd[];
 extern unsigned int gSndServeCmd[];
 extern char gSndMixBuffer[];
 extern int D_0029FAB8[];
@@ -76,8 +75,11 @@ extern char gSndSifCmdBuffer[];
 extern unsigned int snddrvcmdbuffer[];
 extern char D_002D0220[];
 
-static inline void append(char* dest, const char* src)
+static inline void append(void* to, const void* from)
 {
+    unsigned char* dest = static_cast<unsigned char*>(to);
+    const unsigned char* src = static_cast<const unsigned char*>(from);
+
     while (*dest != 0) {
         dest++;
     }
@@ -87,23 +89,29 @@ static inline void append(char* dest, const char* src)
     *dest = 0;
 }
 
-// Loads an IOP module from the module path, or else from the second place.
-static inline int loadmodule(const char* name, const char* fallback)
-{
-    char path[0x80];
-    char* d = path;
-    const char* s = platsettings()->modulepath;
+// the packet that starts the IOP's side (a SIF command: its size, then its number)
+struct SNDSTARTCMD {
+    unsigned int psize : 8;
+    unsigned int dsize : 24;
+    void* dest;
+    int Unknown08; // the command number goes here, filled in by the send
+    int command;
+    int opt;
+    unsigned int reply;
+    int Unknown18[2];
+};
 
-    while (*s != 0) {
-        *d++ = *s++;
-    }
-    *d = 0;
-    append(path, name);
-    if (func_00268630(path, 0, 0) >= 0) {
-        return 0;
-    }
-    return func_00268630(fallback, 0, 0) < 0 ? -1 : 0;
-}
+extern SNDSTARTCMD gSndStartCmd;
+
+// what MIX_create is given
+struct SNDMIXSETUP {
+    int rate;
+    unsigned char voices;
+    unsigned char channels;
+    unsigned char Unknown06;
+    void (*finished)(int);
+};
+
 #endif
 
 INCLUDE_ASM("_Unknown/tu_0022B020", SNDDRV_sifcmdhandler);
@@ -187,28 +195,37 @@ extern "C" void SNDDRV_thread(void)
 
 INCLUDE_ASM("_Unknown/tu_0022B020", SNDPLATFORM_init);
 #ifdef SKIP_ASM
-// 63.4%: checked against the assembly; the same calls and stores, and retail's size. Registers, instruction order and
-//   // layout differ
+// 99.6%: only the sb of the start packet's size is one instruction earlier than retail's
 // Loads the IOP modules, sets the SPU2 up, starts the server thread, the software mix and the link with the IOP.
 extern "C" int SNDPLATFORM_init(void)
 {
-    SNDPLATSETTINGS* s = platsettings();
+    SNDMIXSETUP output;
+    char path[0x80];
     int i;
 
-    SndDrvPs2.Unknown39C4 = 0x8000;
     SndDrvPs2.Unknown39C2 = 0x141;
+    SndDrvPs2.Unknown39C4 = 0x8000;
     if (gSndPlatformStarted[0] == 0) {
         func_00266A80(0);
         func_00268138();
     }
-    if (s->loadmodules != 0 && gSndPlatformStarted[0] == 0) {
-        if (loadmodule(D_002BE1E0, D_002BE1F0) < 0) {
+    if (platsettings()->loadmodules != 0 && gSndPlatformStarted[0] == 0) {
+        path[0] = 0;
+        append(path, platsettings()->modulepath);
+        append(path, D_002BE1E0);
+        if (func_00268630(path, 0, 0) < 0 && func_00268630(D_002BE1F0, 0, 0) < 0) {
             return -1;
         }
-        if (loadmodule(D_002BE220, D_002BE230) < 0) {
+        path[0] = 0;
+        append(path, platsettings()->modulepath);
+        append(path, D_002BE220);
+        if (func_00268630(path, 0, 0) < 0 && func_00268630(D_002BE230, 0, 0) < 0) {
             return -1;
         }
-        if (loadmodule(D_002BE260, D_002BE270) < 0) {
+        path[0] = 0;
+        append(path, platsettings()->modulepath);
+        append(path, D_002BE260);
+        if (func_00268630(path, 0, 0) < 0 && func_00268630(D_002BE270, 0, 0) < 0) {
             return -1;
         }
     }
@@ -244,34 +261,27 @@ extern "C" int SNDPLATFORM_init(void)
     SNDDRV_initfx(static_cast<signed char>(SndDrvPs2.Unknown3BD1 | 0x40),
                   *reinterpret_cast<int*>(&sndgs.fxbus[0]));
 
-    for (i = 0; i < s->numoutputs; i++) {
-        if (s->outputflags[i] & 4) {
-            struct {
-                int rate;
-                unsigned char voices;
-                unsigned char channels;
-                unsigned char Unknown06;
-                void (*finished)(int);
-            } output;
+    for (i = 0; i < platsettings()->numoutputs; i++) {
+        if (platsettings()->outputflags[i] & 4) {
             char* buffer;
             int id;
 
             output.channels = 2;
-            output.voices = s->swvoices;
-            output.rate = s->outputrate;
+            output.voices = platsettings()->swvoices;
+            output.rate = platsettings()->outputrate;
             output.finished = SNDI_mixervoicedone;
             output.Unknown06 = 0;
             MIX_create(&output);
             D_0029FAB8[0] = 0;
             SndDrvPs2.iopbuffer = static_cast<char*>(func_002681C8(0x800));
-            SndDrvPs2.dma.size = 0x400;
-            SndDrvPs2.dma.attr = 0;
             buffer = reinterpret_cast<char*>(reinterpret_cast<unsigned int>(gSndMixBuffer) & ~0x3F);
             SndDrvPs2.dma.src = reinterpret_cast<void*>(reinterpret_cast<unsigned int>(buffer) | 0x20000000);
+            SndDrvPs2.dma.size = 0x400;
+            SndDrvPs2.dma.attr = 0;
             SndDrvPs2.mix[1] =
                 reinterpret_cast<short*>(reinterpret_cast<unsigned int>(buffer) | 0x20000000);
-            SndDrvPs2.mix[0] =
-                reinterpret_cast<short*>(reinterpret_cast<unsigned int>(buffer + 0x200) | 0x20000000);
+            SndDrvPs2.mix[0] = reinterpret_cast<short*>(
+                (reinterpret_cast<unsigned int>(buffer) | 0x20000000) + 0x200 | 0x20000000);
             SNDI_memclear(buffer, 0x400);
             FlushCache(0);
             gSndMixSifDma.src = buffer;
@@ -312,12 +322,13 @@ extern "C" int SNDPLATFORM_init(void)
         func_00266668(gSndSifCmdBuffer, 0x10);
         func_00266698(1, SNDDRV_sifcmdhandler, snddrvcmdbuffer);
         EE_EI();
-        reinterpret_cast<unsigned char*>(gSndStartCmd)[0] = 0x18;
-        gSndStartCmd[3] = 0x601;
-        gSndStartCmd[4] = 0;
-        gSndStartCmd[5] = reinterpret_cast<unsigned int>(snddrvcmdbuffer) + 0x190;
-        func_00266830(0, gSndStartCmd, 0x18, 0, 0, 0);
-        while (D_002D0220 == 0) {
+        gSndStartCmd.psize = 0x18;
+        gSndStartCmd.command = 0x601;
+        gSndStartCmd.opt = 0;
+        gSndStartCmd.reply = reinterpret_cast<unsigned int>(snddrvcmdbuffer + 100);
+        func_00266830(0, &gSndStartCmd, 0x18, 0, 0, 0);
+        // the address is tested, not the reply at it
+        while (snddrvcmdbuffer + 100 == 0) {
             FlushCache(0);
         }
     }
@@ -675,7 +686,7 @@ char D_0029AC80[16] = { 0, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 
 int gSndPlatformStarted[27] = { 0 };
 
-unsigned int gSndStartCmd[8] = { 0 };
+SNDSTARTCMD gSndStartCmd = { 0 };
 
 unsigned int gSndServeCmd[22] = { 0 };
 

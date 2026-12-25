@@ -49,7 +49,7 @@ int THREAD_iscurrent(void* thread);
 int SYNCTASK_run(int arg);
 void THREAD_yield(int ms);
 int unpackRefPack__FPCUcPci(const void* data, void* dest, int flag);
-int UNDXT_decode(const void* data, void* dest, int flag);
+int UNDXT_decode(const void* data, unsigned int dest, int flag);
 int UNHUFF_decode(const void* data, void* dest, int flag);
 int UNBTREE_decode(const void* data, void* dest);
 unsigned int getm(const void* data, int bytes);
@@ -575,7 +575,7 @@ extern "C" int REAL__unpack_wrapper_(const unsigned char* data, void* dest)
             result = unpackRefPack__FPCUcPci(data, dest, 1);
             break;
         case 0x18:
-            result = UNDXT_decode(data, dest, 1);
+            result = UNDXT_decode(data, reinterpret_cast<unsigned int>(dest), 1);
             break;
         case 0x1E:
             if (gType1EUnpacker != 0) {
@@ -609,7 +609,7 @@ extern "C" int FILE_unpack(const unsigned char* data, void* dest)
             result = unpackRefPack__FPCUcPci(data, dest, 1);
             break;
         case 0x18:
-            result = UNDXT_decode(data, dest, 1);
+            result = UNDXT_decode(data, reinterpret_cast<unsigned int>(dest), 1);
             break;
         case 0x1E:
             if (gType1EUnpacker != 0) {

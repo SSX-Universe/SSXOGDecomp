@@ -73,14 +73,15 @@ struct SNDPLATSTATE {
     /* 0x0250 */ char Unknown0250[0x3130];
     /* 0x3380 */ SNDPLATVOICE voice[80];
     /* 0x39C0 */ char Unknown39C0[2];
-    /* 0x39C2 */ short Unknown39C2;
-    /* 0x39C4 */ short Unknown39C4;
+    /* 0x39C2 */ unsigned short Unknown39C2;
+    /* 0x39C4 */ unsigned short Unknown39C4;
     /* 0x39C6 */ char Unknown39C6[0x202];
     /* 0x3BC8 */ void (*Unknown3BC8)(int, int);
     /* 0x3BCC */ int Unknown3BCC;
     /* 0x3BD0 */ unsigned char outputchannels; // the channels the voices' levels were set for
     /* 0x3BD1 */ unsigned char Unknown3BD1;
-    /* 0x3BD2 */ char Unknown3BD2[6];
+    /* 0x3BD2 */ char Unknown3BD2[2];
+    /* 0x3BD4 */ int keyoncount; // the hardware voices started, in the upper bits of the active word
     /* 0x3BD8 */ char* iopbuffer;  // the software mix's two halves on the IOP
     /* 0x3BDC */ short* mix[2];    // where the mixer writes, uncached
     /* 0x3BE4 */ int mixhalf;

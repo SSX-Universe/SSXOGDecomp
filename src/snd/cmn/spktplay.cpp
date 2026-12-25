@@ -80,7 +80,7 @@ extern "C" void* SNDBANKI_getppatch(BANKVER5* header, int patch)
 
 INCLUDE_ASM("snd/cmn/spktplay", SNDPKTPLAY_start);
 #ifdef SKIP_ASM
-// 94.0%: checked against the assembly; the same logic. Registers, instruction order or layout differ
+// 95.2%: checked against the assembly; retail masks the computed azimuth to 16 bits, and some stores are in another order
 // Sets a voice up for the player's packets and starts it, trying each render mode until one plays.
 // Returns the sound's handle, or a negative error.
 extern "C" int SNDPKTPLAY_start(int channel, SNDSAMPLEFORMAT* format, SNDSAMPLEATTR* attr, SNDPLAYOPTS* options)
@@ -101,8 +101,8 @@ extern "C" int SNDPKTPLAY_start(int channel, SNDSAMPLEFORMAT* format, SNDSAMPLEA
 
     numchan = format->channels;
     SNDSYS_entercritical();
-    patch.rendermode = attr->rendermode;
     patch.numchan = format->channels;
+    patch.rendermode = attr->rendermode;
     index = 0;
     pc->sampleformat = *format;
     pc->lastpackethandle = 0;
@@ -127,7 +127,7 @@ extern "C" int SNDPKTPLAY_start(int channel, SNDSAMPLEFORMAT* format, SNDSAMPLEA
         pc->masterpacketchan = gethighchannel(voice, format->channels);
         CHANPUB* chan = &sndgs.chan[voice];
         chan->azimuth = options->Unknown03 != 0 ? options->azimuth
-                                                : static_cast<unsigned short>((options->Unknown04 - 0x40) << 8);
+                                                : static_cast<unsigned short>((options->Unknown04 - 0x40) * 256);
         chan->bhandle = -1;
         chan->fadePer100Hz = 0;
         chan->initialdetune = *reinterpret_cast<unsigned short*>(attr);
