@@ -1,6 +1,6 @@
 #include "common.h"
 #ifdef SKIP_ASM
-#pragma implementation "animobject.h"
+#pragma implementation "tu_0019CC48.h"
 #endif
 #include "bxassert.h"
 #ifdef SKIP_ASM
