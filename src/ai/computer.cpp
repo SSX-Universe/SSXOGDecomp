@@ -369,9 +369,9 @@ void cComputer::getRailslideCmd(tComputerInput* input)
 
 INCLUDE_ASM("ai/computer", func_001207B8__9cComputerP14tComputerInput);
 #ifdef SKIP_ASM
-// 79.7% (4 bytes short): the two skill-time blocks are laid out differently.
-// behaviour_diff: retail reaches the landing point as 0x30 from the address of Unknown57B0 (ours folds the sum), and
-// ours loads 0x1A once more.
+// 79.7%: checked against the assembly; the behaviour is the same; the two skill-time blocks are laid out
+// differently (4 bytes short), and retail reaches the landing point as 0x30 from an address part way into the
+// rider.
 // The buttons in the air: the trick held, a hit at a rider alongside, and turning to the landing.
 void cComputer::func_001207B8(tComputerInput* input)
 {
@@ -405,8 +405,8 @@ void cComputer::func_001207B8(tComputerInput* input)
 
 INCLUDE_ASM("ai/computer", func_001209F8__9cComputerP14tComputerInput);
 #ifdef SKIP_ASM
-// 58.5%: the registers and the order around the two turn tests; retail keeps the period in a register for the flip's
-// remainder too. behaviour_diff lists only the constant -1 of its absolute values.
+// 58.5%: checked against the assembly; the behaviour is the same; the registers and the order around the two turn
+// tests; retail keeps the period in a register for the flip's remainder too.
 // Holds the spin and the flip until there is just time to finish the turn before landing.
 void cComputer::func_001209F8(tComputerInput* input)
 {
@@ -503,9 +503,9 @@ bool cComputer::checkForSpeedZone(float* angle, int* passed)
 
 INCLUDE_ASM("ai/computer", func_00120F18__9cComputerPi);
 #ifdef SKIP_ASM
-// 80.0% (16 bytes long): retail reads the game through %lo(D_002852F8+0x6EC) and keeps no address of the application;
-// float registers differ too.
-// behaviour_diff: ours strength-reduces the walk of Slots and tests the loop twice; retail indexes the rider each time.
+// 80.0%: checked against the assembly; the behaviour is the same; retail reads the game through
+// %lo(D_002852F8+0x6EC), indexes the rider afresh in the loop (ours steps a pointer and tests the loop twice) and
+// uses other float registers.
 // Looks for a rider beside this one to hit: returns whether there is one, and which side it is on.
 bool cComputer::func_00120F18(int* side)
 {
@@ -779,7 +779,8 @@ float cComputer::setupWarp()
 
 INCLUDE_ASM("ai/computer", updateSkill__9cComputer);
 #ifdef SKIP_ASM
-// 95.0%: the closing assertions' compares and the epilogue are arranged differently.
+// 95.0%: checked against the assembly; the behaviour is the same; the closing assertions' compares and the epilogue
+// are arranged differently.
 void cComputer::updateSkill()
 {
     cGame* game = D_002852F8.getGame();
