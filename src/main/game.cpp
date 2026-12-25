@@ -363,8 +363,9 @@ struct tUnknownNewReplay {
 
 INCLUDE_ASM("main/game", Init__5cGame);
 #ifdef SKIP_ASM
-// 91.9%: saved registers and the order of the first stores; retail forms the pad options' address before the first call,
-// the list at 0x38E0 is made before the 64 slots, and the vtable stores name this unit's vtables by address.
+// 92.2%: differing rows checked against the assembly; saved registers, the order of the first stores and of two
+// stores that put 1 in the draw state, and the upper-casing loop's copies; retail forms the pad options' address
+// before the first call and names this unit's vtables by address.
 // Loads a race: makes the game's managers, its views, its fonts and overlays (SSX Tricky's Init).
 void cGame::Init()
 {
@@ -476,7 +477,8 @@ void cGame::Init()
 
 INCLUDE_ASM("main/game", _$_5cGame);
 #ifdef SKIP_ASM
-// 97.1%: the temporaries of the clear colour take 0x10 bytes more in retail; func_00258848 is the float to unsigned conversion (fptoui).
+// 97.1%: differing rows checked against the assembly; the order of one load and store around the first font's
+// purge, and retail forms gBucketMan's address without a relocation.
 // The end of a race (the counterpart of SSX Tricky's destructor).
 cGame::~cGame()
 {
@@ -575,7 +577,8 @@ float cGame::getBrightness()
 
 INCLUDE_ASM("main/game", func_00187E10__5cGamef);
 #ifdef SKIP_ASM
-// 90.7%: retail builds the saved colour at sp+0x10 and copies it to sp+0 (as in the render options handler).
+// 90.8%: checked against the assembly; the behaviour is the same; retail builds the saved colour at sp+0x10 and
+// copies it to sp+0 (as in the render options handler).
 // Sets the screen's brightness and remembers it.
 void cGame::func_00187E10(float brightness)
 {
@@ -649,8 +652,8 @@ void cGame::restartCameras()
 
 INCLUDE_ASM("main/game", func_00188270__5cGame);
 #ifdef SKIP_ASM
-// 76.3%: registers and the frame's layout (retail reaches the matrices through saved registers, ours from sp); one
-// extra copy of the product.
+// 76.3%: checked against the assembly; the behaviour is the same; registers, the frame's layout (retail reaches the
+// matrices through saved registers, ours from sp) and one extra copy of the product.
 // The views' matrices from their cameras' shots.
 void cGame::func_00188270()
 {
@@ -769,7 +772,8 @@ void divideScreen(cGame* game)
 
 INCLUDE_ASM("main/game", func_001890D0__5cGame);
 #ifdef SKIP_ASM
-// 87.9%: retail computes the second view's address after the copy, reading the index again.
+// 87.9%: checked against the assembly; the behaviour is the same; retail computes the second view's address after
+// the copy, reading the index again.
 // Puts the views back in their order and the cameras on their riders (SSX Tricky's func_00180518).
 void cGame::func_001890D0()
 {
@@ -818,7 +822,8 @@ int cGame::getLeader()
 
 INCLUDE_ASM("main/game", func_00189438__5cGame);
 #ifdef SKIP_ASM
-// 83.6%: retail computes the second view's address after the copy, reading the index again.
+// 83.6%: checked against the assembly; the behaviour is the same; retail computes the second view's address after
+// the copy, reading the index again.
 // Gives the leading rider the first view (SSX Tricky's func_00180848).
 void cGame::func_00189438()
 {
@@ -907,7 +912,8 @@ void cGame::func_00189820()
 
 INCLUDE_ASM("main/game", func_00189900__5cGame);
 #ifdef SKIP_ASM
-// 79.2%: one register more is saved here: the loop keeps the addresses differently. func_00258848 is the float to unsigned conversion (fptoui).
+// 79.3%: checked against the assembly; the behaviour is the same; one register more is saved and the loop keeps the
+// addresses differently.
 // Runs the race until it is left.
 void cGame::func_00189900()
 {
