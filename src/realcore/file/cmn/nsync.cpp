@@ -3,7 +3,7 @@
 #ifdef SKIP_ASM
 // The synchronous file calls of EA's library.
 extern const char D_002C59A8[];  // "host0:"
-extern const char D_002C59B0[];  // ".viv"
+extern const char D_002C59B0[5];  // ".viv"; the size makes it gp-relative
 extern const char* kCdPrefix;   // "cd:"
 extern const char* kHostPrefix;   // "host0:"
 extern const char currentdirectory[];  // the separator put before a relative path
@@ -393,7 +393,6 @@ extern "C" int FILESYNC_savez(const char* path, const void* data, int size)
 
 INCLUDE_ASM("realcore/file/cmn/nsync", FILESYNC_setaddbig);
 #ifdef SKIP_ASM
-// 90.8%: checked against the assembly; the same logic. Registers or instruction order differ
 // Swaps the added big file for the named one (".viv" when it has no extension); returns its name, or 0.
 extern "C" char* FILESYNC_setaddbig(const char* name)
 {

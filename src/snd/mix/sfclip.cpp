@@ -78,7 +78,7 @@ extern "C" void SFILTER_clipinit(SFILTERNODE* node)
 
 INCLUDE_ASM("snd/mix/sfclip", SFILTER_clipsetlevel);
 #ifdef SKIP_ASM
-// 90.4%: same logic, checked against the assembly; register choice and instruction order differ
+// 96.3%: same logic, checked against the assembly; register choice and instruction order differ
 extern "C" void SFILTER_clipsetlevel(SFILTERNODE* node, int level)
 {
     CLIPSTATE* state = reinterpret_cast<CLIPSTATE*>(node);
@@ -88,10 +88,10 @@ extern "C" void SFILTER_clipsetlevel(SFILTERNODE* node, int level)
     state->low[0] = amount - 0x8000;
     state->high[0] = high;
     state->gain[0] = 0x3FDE00 / static_cast<short>(high);
-    for (int i = 0; i < 7; i++) {
-        state->low[i + 1] = state->low[0];
-        state->high[i + 1] = state->high[0];
-        state->gain[i + 1] = state->gain[0];
+    for (int i = 6, j = 0; i >= 0; i--, j++) {
+        state->low[j + 1] = state->low[0];
+        state->high[j + 1] = state->high[0];
+        state->gain[j + 1] = state->gain[0];
     }
 }
 #endif

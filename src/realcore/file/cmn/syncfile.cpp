@@ -127,7 +127,6 @@ extern "C" int FILESYS_readsync(int handle, int offset, void* data, int size, in
 
 INCLUDE_ASM("realcore/file/cmn/syncfile", FILESYS_writesync);
 #ifdef SKIP_ASM
-// 90.6%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 extern "C" int FILESYS_writesync(int handle, int offset, void* data, int size, int priority)
 {
     SYNC_TRANSFER_OP io;
@@ -139,11 +138,12 @@ extern "C" int FILESYS_writesync(int handle, int offset, void* data, int size, i
     io.result = 0;
     io.requested = size;
     io.buffer = data;
-    io.opfunc = FILESYS_write;
+    __typeof__(io.opfunc) opfunc = FILESYS_write;
+    io.opfunc = opfunc;
     if (io.requested > 0x8000) {
         io.requested = 0x8000;
     }
-    int op = io.opfunc(handle, offset, const_cast<void*>(io.buffer), io.requested, priority, &io);
+    int op = opfunc(handle, offset, const_cast<void*>(io.buffer), io.requested, priority, &io);
     io.fileop = op;
     if (op != 0) {
         FILESYS_callbackop(op, synctransfercallback);
