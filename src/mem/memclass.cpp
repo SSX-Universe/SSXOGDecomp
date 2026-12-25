@@ -3,41 +3,34 @@
 #ifdef SKIP_ASM
 #include "memclass.h"
 #include "realthread.h"
-#include "stdio.h"
 
 extern int D_002C5AC0; // the default memory flags
+extern const char D_002C5A10[]; // "%s LOW"
+extern const char D_002C5A18[]; // "%s HIGH"
+extern "C" int func_0025B630(char* dest, const char* format, ...); // sprintf
 #endif
 
 INCLUDE_ASM("mem/memclass", func_0023AB60);
 #ifdef SKIP_ASM
-// 99.8%: same calls, offsets and constants; registers, instruction order or layout differ
 // The bytes a block of this class takes after its data: the class's extra, and the name when the class keeps names.
 extern "C" int func_0023AB60(const char* name, int flags)
 {
-    MEMCLASS* mem = D_002A33C8[flags & 0xF];
-    int length = 0;
-
-    if (name != 0 && (mem->flags & 0x100)) {
-        length = func_0025BCF8(name) + 1;
-    }
-    return mem->infosize + length;
+    return MEM_infosize(name, flags);
 }
 #endif
 
 INCLUDE_ASM("mem/memclass", MEM_initblock);
 #ifdef SKIP_ASM
-// 80.8%: the constants still differ (scripts/behaviour_diff.py)
 // Writes a block's header, end mark and name; returns the length of it all.
 extern "C" int MEM_initblock(MEMBLOCK* block, const char* name, int size, int infosize, int type, MEMBLOCK* prev,
                              MEMBLOCK* next)
 {
-    char* tail = reinterpret_cast<char*>(block) + size + sizeof(MEMBLOCK);
-
     block->signature = 0x424D;
     block->next = next;
     block->prev = prev;
     block->type = type;
     block->size = size;
+    char* tail = reinterpret_cast<char*>(block + 1) + size;
     if (type & 0x200) {
         func_0023BA74(tail, 0x42454E44, 4);
     }
@@ -47,7 +40,7 @@ extern "C" int MEM_initblock(MEMBLOCK* block, const char* name, int size, int in
     tail += infosize;
     if (name != 0 && (type & 0x100)) {
         libc__strcpy_newlib_(tail, name);
-        tail += func_0025BCF8(name) + 1;
+        tail += func_0025BCF8(tail) + 1;
     }
     return tail - reinterpret_cast<char*>(block);
 }
@@ -64,7 +57,7 @@ extern "C" int func_0023AC98(void)
 
 INCLUDE_ASM("mem/memclass", func_0023ACC8__FiPCcPviiiiiiiiPFv_i);
 #ifdef SKIP_ASM
-// 77.8%: the calls and constants still differ (scripts/behaviour_diff.py)
+// 78.0%: checked against the assembly; the same logic. Retail sums the first block's address from &mem->freehead
 // Lays out a class over the memory: a low block holding the class, one free block and a high end block. Returns the
 // free block's size.
 int func_0023ACC8(int classID, const char* name, void* memory, int size, int minBlock, int alignment, int infosize,
@@ -81,15 +74,15 @@ int func_0023ACC8(int classID, const char* name, void* memory, int size, int min
     MEMBLOCK* bottom = static_cast<MEMBLOCK*>(memory);
     MEMCLASS* mem = reinterpret_cast<MEMCLASS*>(bottom + 1);
     MEMBLOCK* block = reinterpret_cast<MEMBLOCK*>(
-        ((reinterpret_cast<int>(reinterpret_cast<char*>(bottom) + (infosize + 0x54)) + 0x30 + (alignment - 1)) &
+        ((reinterpret_cast<int>(reinterpret_cast<char*>(bottom) + (infosize + 0x50)) + 0x20 + (alignment + 0xF)) &
          -alignment) -
         0x10);
     MEMBLOCK* top = reinterpret_cast<MEMBLOCK*>(reinterpret_cast<char*>(bottom) + size - (infosize + 0x30));
-    sprintf(buf, "%s LOW", name);
+    func_0025B630(buf, D_002C5A10, name);
     MEM_initblock(bottom, buf, sizeof(MEMCLASS), infosize, flags | 0x8000, 0, block);
     MEM_initblock(block, 0, reinterpret_cast<char*>(top) - reinterpret_cast<char*>(block) - sizeof(MEMBLOCK), infosize,
                   flags, bottom, top);
-    sprintf(buf, "%s HIGH", name);
+    func_0025B630(buf, D_002C5A18, name);
     MEM_initblock(top, buf, 0, infosize, flags | 0x8010, block, 0);
     D_002A33C8[classID & 0xF] = mem;
     MEM_fill(mem, 0, sizeof(MEMCLASS));
@@ -165,48 +158,42 @@ int func_0023B030(void)
 
 INCLUDE_ASM("mem/memclass", func_0023B070__Fv);
 #ifdef SKIP_ASM
-// 81.1%: the constants still differ (scripts/behaviour_diff.py)
-// The size of the default class's largest free block with its header, or 0. The list's head (signature 0x4253) has
-// the largest size of all, so it ends the walk.
-int func_0023B070(void)
-{
-    FREEBLOCK* block = D_002A33C8[D_002C5AC0 & 0xF]->freehead.nextfree;
-    FREEBLOCK* found = 0;
-    int largest = 0;
-    for (;;) {
-        if (block->size - 16 > largest) {
-            if (block->signature == 0x4253) {
-                break;
-            }
-            found = block;
-            largest = found->size - 16;
-        }
-        block = block->nextfree;
-    }
-    return found ? found->size : 0;
-}
-#endif
-
-INCLUDE_ASM("mem/memclass", func_0023B0F0__Fi);
-#ifdef SKIP_ASM
-// 81.1%: the constants still differ (scripts/behaviour_diff.py)
-// func_0023B070 for the class of classID.
-int func_0023B0F0(int classID)
+// The size of the largest free block of the class of classID, or 0. The list's head (signature 0x4253) has the
+// largest size of all, so it ends the walk.
+inline int MEM_largest(int classID)
 {
     FREEBLOCK* block = D_002A33C8[classID & 0xF]->freehead.nextfree;
     FREEBLOCK* found = 0;
     int largest = 0;
     for (;;) {
-        if (block->size - 16 > largest) {
+        if (block->size > largest) {
             if (block->signature == 0x4253) {
                 break;
             }
             found = block;
-            largest = found->size - 16;
+            largest = found->size;
         }
         block = block->nextfree;
     }
     return found ? found->size : 0;
+}
+
+// 96.8%: checked against the assembly; only a nop before the return is missing
+// The size of the default class's largest free block with its header, or 0. The list's head (signature 0x4253) has
+// the largest size of all, so it ends the walk.
+int func_0023B070(void)
+{
+    return MEM_largest(D_002C5AC0);
+}
+#endif
+
+INCLUDE_ASM("mem/memclass", func_0023B0F0__Fi);
+#ifdef SKIP_ASM
+// 96.9%: checked against the assembly; only a nop before the return is missing
+// func_0023B070 for the class of classID.
+int func_0023B0F0(int classID)
+{
+    return MEM_largest(classID);
 }
 #endif
 
