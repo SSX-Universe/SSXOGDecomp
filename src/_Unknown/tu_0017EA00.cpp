@@ -97,12 +97,9 @@ cFE3DLoadScreen::~cFE3DLoadScreen()
 
 INCLUDE_ASM("_Unknown/tu_0017EA00", addScreenEntries__15cFE3DLoadScreen);
 #ifdef SKIP_ASM
-// 95.9%: checked against the assembly; the behaviour is the same; retail sets $a1 to 0 before the first call,
-// whose callee ignores it
 void cFE3DLoadScreen::addScreenEntries()
 {
-    ASSERT(this);
-    addCommonObjects();
+    addCommonObjects(0);
     for (int i = 0; i < 2; i++) {
         hideObject((i << 24) | 0x1B0);
         hideObject((i << 24) | 0x364);
@@ -331,12 +328,12 @@ void cFE3DCharFlipbookScreen::updateTrickMarks()
 
 INCLUDE_ASM("_Unknown/tu_0017EA00", addScreenEntries__23cFE3DCharFlipbookScreen);
 #ifdef SKIP_ASM
-// 93.5%: checked against the assembly; register choice and the loops over the pages (retail also passes 1 to addCommonObjects, which ignores it)
+// 93.5%: checked against the assembly; register choice and the loops over the pages
 // Sets the flipbook up: the ten tricks shown, the file of the pages' pictures being read, and every other object of
 // the screen put away.
 void cFE3DCharFlipbookScreen::addScreenEntries()
 {
-    addCommonObjects();
+    addCommonObjects(1);
     addObject(0x362, 0xE);
     addObject(0x363, 0xE);
     setEntries(D_00284E98, UnknownB3C->Unknown46C, -1);
