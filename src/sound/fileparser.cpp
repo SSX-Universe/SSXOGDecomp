@@ -11,10 +11,10 @@ FileParser::FileParser(const char* Filename, int MemType)
 {
     mStart = 0;
     mCursor = 0;
-    mSize = func_00236908(Filename);
+    mSize = FILE_size(Filename);
     if (mSize) {
         mStart = new ("ConfigFile", MemType) char[mSize + 1];
-        func_00236A40(Filename, mStart, mSize + 1);
+        FILE_loadat(Filename, mStart, mSize + 1);
         mCursor = mStart;
         mStart[mSize] = 0;
     }

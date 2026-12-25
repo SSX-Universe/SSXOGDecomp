@@ -17,7 +17,6 @@ extern int D_00284118[];
 extern int D_00284DF0[];
 extern int D_00284E18[];
 extern int D_00285048[];
-SHAPE* func_0023C128(void* file, int index);
 #include "sound/bxaudio.h"
 #include "render/font.h"
 #include "render/ps2graphicsman.h"
@@ -53,7 +52,7 @@ extern char D_00285070[];
 extern char D_002C4CE8[];
 int ASYNCFILE_load(const char* name, int flags);
 int ASYNCFILE_release(int handle, void** out, int* size);
-int func_00235E28(int handle);
+int ASYNCFILE_getstatus(int handle);
 bool func_00165A30(float x, float length, float rate);
 void func_00165A98(float* value, float* period);
 void func_00165AB0(float value, float period);
@@ -63,8 +62,8 @@ float func_00218240(float angle);
 float func_00218328(float angle);
 unsigned short* func_0019A998(int id);
 extern "C" {
-void func_00234428(unsigned short* to, const unsigned short* from);
-int func_00234290(const unsigned short* text);
+void USTR_copy(unsigned short* to, const unsigned short* from);
+int USTR_length(const unsigned short* text);
 void func_001A1260__5cFontffPCce(cFont* font, float x, float y, const char* format, ...);
 void func_0017EE28(cFE3DScreen* screen, int from, int to);
 void func_001808C8(cFE3DCharFlipbookScreen* screen);
@@ -236,7 +235,7 @@ void cFE3DCharFlipbookScreen::func_0017EF40()
 {
     if (!UnknownC94) {
         for (int i = 0; i < 10; i++) {
-            D_00295E90.func_001BE3C0(func_0023C128(UnknownC84, UnknownBAC + i), D_00285048[i]);
+            D_00295E90.func_001BE3C0(static_cast<SHAPE*>(SHAPE_pointer(UnknownC84, UnknownBAC + i)), D_00285048[i]);
         }
     }
 }
@@ -249,7 +248,7 @@ void cFE3DCharFlipbookScreen::func_0017EFC8()
 {
     for (int i = 0; i < 50; i++) {
         if (!UnknownC80->isDone(i) && !UnknownC80->isNew(i)) {
-            unsigned int* shape = reinterpret_cast<unsigned int*>(func_0023C128(UnknownC84, i));
+            unsigned int* shape = reinterpret_cast<unsigned int*>(SHAPE_pointer(UnknownC84, i));
             unsigned char* palette = 0;
             if (*shape & 0xFFFFFF00) {
                 palette = reinterpret_cast<unsigned char*>(shape) + (static_cast<int>(*shape) >> 8);
@@ -630,7 +629,7 @@ int cFE3DCharFlipbookScreen::func_0016DC60()
         func_0016EAE0(0x320);
         func_0016EB08(0x321);
     }
-    if (UnknownC94 && func_00235E28(UnknownC90) == 1) {
+    if (UnknownC94 && ASYNCFILE_getstatus(UnknownC90) == 1) {
         int size = 0;
         ASYNCFILE_release(UnknownC90, reinterpret_cast<void**>(&UnknownC84), &size);
         UnknownC94 = 0;
@@ -754,8 +753,8 @@ void cFE3DCharFlipbookScreen::func_0016CF98(int arg)
     if (!UnknownC94) {
         unsigned short text[0x200];
         ASSERT(UnknownBA0 < 8);
-        func_00234428(text, func_0019A998(D_00284DA8[UnknownBA0] + UnknownBA4));
-        unsigned short* end = text + func_00234290(text);
+        USTR_copy(text, func_0019A998(D_00284DA8[UnknownBA0] + UnknownBA4));
+        unsigned short* end = text + USTR_length(text);
         while (end > text && end[-1] == ' ') {
             end--;
         }

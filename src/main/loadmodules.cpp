@@ -39,7 +39,6 @@ static inline void setTintAlpha(float alpha)
     D_002913B0.Unknown22C[3] = static_cast<unsigned int>(clampColour(alpha, 1.0f) * 128.0f);
 }
 #endif
-SHAPE* func_0023C128(void* file, int index); // a shape of a loaded shape file
 // (unnamed) Asked whether the game was finished: the rider screen then shows data/textures/congrats.ssh.
 #include "main/gametable.h"
 extern tAIUnknownTable D_0027A598;
@@ -236,7 +235,7 @@ INCLUDE_ASM("main/loadmodules", __14cUnknown216FF8);
 cUnknown216FF8::cUnknown216FF8()
 {
     void* file = REAL__loadfileadr_("data/textures/load.ssh", 0);
-    Background = D_00295E90.func_001BE538(func_0023C128(file, 0), "back", 0);
+    Background = D_00295E90.func_001BE538(static_cast<SHAPE*>(SHAPE_pointer(file, 0)), "back", 0);
     REAL__MEM_free(file);
     Unknown48 = tARGB(1.0f, 0.0f, 0.0f, 0.0f);
     Unknown58 = tARGB(1.0f, 0.0f, 0.0f, 0.0f);
@@ -301,7 +300,7 @@ cUnknown2171B0::cUnknown2171B0(int track)
     }
     ASSERT(static_cast<unsigned int>(Picture) < 9);
     void* file = REAL__loadfileadr_(D_002BDB10[Picture], 0);
-    Background = D_00295E90.func_001BE538(func_0023C128(file, 0), "back", 0);
+    Background = D_00295E90.func_001BE538(static_cast<SHAPE*>(SHAPE_pointer(file, 0)), "back", 0);
     REAL__MEM_free(file);
     Text.func_0019AF18(&Font);
     Text.func_0019AF40(200.0f, 192.0f, 340.0f, 248.0f);
@@ -385,7 +384,7 @@ cUnknown217618::cUnknown217618(int rider)
     } else {
         file = REAL__loadfileadr_(D_002BD938[rider], 0);
     }
-    Background = D_00295E90.func_001BE538(func_0023C128(file, 0), "back", 0);
+    Background = D_00295E90.func_001BE538(static_cast<SHAPE*>(SHAPE_pointer(file, 0)), "back", 0);
     REAL__MEM_free(file);
     Unknown48 = tARGB(1.0f, 0.0f, 0.0f, 0.0f);
     Unknown58 = tARGB(1.0f, 1.0f, 1.0f, 1.0f);

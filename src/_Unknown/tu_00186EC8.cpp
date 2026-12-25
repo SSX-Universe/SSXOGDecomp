@@ -139,7 +139,7 @@ void func_0015BBE0(cBxCamera* camera, cBoarder* rider);
 void func_001957C8__7cReplay(cReplay* replay);
 void func_001BF350(cGame* game);
 void func_001CB670(cUnknown2913B0* state);
-void func_0023E608(int value);
+int SYNCTASK_run(int value);
 }
 extern cPadCache D_00285290;
 
@@ -929,7 +929,7 @@ void cGame::func_00189900()
         } else if (!Unknown44 && frames) {
             if (D_002913B0.func_001C3A08() && !Unknown44) {
                 func_001BF350(this);
-                func_0023E608(0);
+                SYNCTASK_run(0);
                 reinterpret_cast<cUnknownAudioBase*>(D_002C56E8)->update(frames / 60.0f);
                 frames = 0;
             }

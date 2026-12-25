@@ -16,6 +16,6 @@ struct tSpeechEvent {
     /* 0x00 */ int Data[12];
 };
 
-extern "C" int func_002407D0(tSpeechEvent* event); // the speech library takes an event (unnamed)
+extern "C" int iSPCH_AddEvent(tSpeechEvent* event); // the speech library takes an event (unnamed)
 
 #endif /* SOUND_BXSPEECH_H */

@@ -19,7 +19,7 @@ extern "C" {
 int func_00228460(signed char vol);
 int func_0022ABF0(int handle, int bend);
 int func_00240E48(int value); // (unnamed)
-int func_0023E608(int value); // Tricky's SYNCTASK_run by its use
+int SYNCTASK_run(int value); // Tricky's SYNCTASK_run by its use
 int func_0025B630(char* out, const char* format, ...); // libc's sprintf
 void* func_0025A55C(void* dest, const void* src, int size); // libc's memcpy by its use
 }
@@ -852,7 +852,7 @@ void cBXAudio::func_001FA8A8()
     BANK_UnLoad(3);
     BANK_UnLoad(2);
     while (BANKMONITOR_GetHandle(UnknownA4220)) {
-        func_0023E608(0);
+        SYNCTASK_run(0);
         Update(1.0f / 60.0f);
     }
     BANK_UnLoad(1);
@@ -1193,7 +1193,7 @@ void cBXAudio::func_001FC6C0()
 {
     ASYNCSYS_QueueLoad("|data\\audio\\loadscreen.bnk", 4, mLoopBank, sizeof(mLoopBank));
     while (cBankManager::mBank[4].mBankStatus == LOADING) {
-        func_0023E608(0);
+        SYNCTASK_run(0);
         Update(1.0f / 60.0f);
     }
     SFX_Begin(4, 0);

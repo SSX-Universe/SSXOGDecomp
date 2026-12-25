@@ -11,7 +11,7 @@
 // SNDSTRM_overhead, func_00226A00 SNDSTRM_create, func_00226A20 SNDSTRM_destroy, func_00227740
 // SNDSTRM_setazimuth, func_002277C0 SNDSTRM_pitchmult, func_00227660 SNDSTRM_vol, func_00227360 SNDSTRM_status,
 // func_00226B28 SNDSTRM_queuefile, func_00226898 SNDSTRM_purge, func_00227588 SNDSTRM_modifyhold,
-// func_00236BB8 FILE_loadbigheader and func_00239D78 BIG_locateentry.
+// FILE_loadbigheader FILE_loadbigheader and BIG_locateentry BIG_locateentry.
 extern "C" {
 int func_002272D0(int requests, int packets);
 int func_00226A00(SNDPLAYOPTS* opts, int requests, int packets, void* buffer, int size);
@@ -23,8 +23,8 @@ int func_00227360(int stream, SNDSTREAMSTATUS* status);
 int func_00226B28(int stream, int holdtime, const char* name, int offset);
 int func_00226898(int stream);
 int func_00227588(int request, int hold);
-void* func_00236BB8(const char* name, int flags);
-int func_00239D78(void* header, const char* name, int index, int* offset, int* size);
+void* FILE_loadbigheader(const char* name, int flags);
+int BIG_locateentry(void* header, const char* name, int index, int* offset, int* size);
 }
 
 INCLUDE_ASM("sound/streamsys", func_002097F0__FPce);
@@ -90,7 +90,7 @@ void cStreamInstance::SetBigFile(const char* path)
 {
     D_002C5778->Unknown_2(!mBigHeader, "!mBigHeader", "source/sound/newsound/streamsys.cpp", 61);
     libc__strcpy_newlib_(mFileName, path);
-    mBigHeader = func_00236BB8(mFileName, 0x10);
+    mBigHeader = FILE_loadbigheader(mFileName, 0x10);
 }
 #endif
 
@@ -254,7 +254,7 @@ int cStreamInstance::Queue(int priority, const char* name, int offset)
     }
     if (mBigHeader) {
         int entryOffset;
-        func_00239D78(mBigHeader, name, 0, &entryOffset, 0);
+        BIG_locateentry(mBigHeader, name, 0, &entryOffset, 0);
         return func_00226B28(mHandle, priority, mFileName, offset + entryOffset);
     }
     return func_00226B28(mHandle, priority, name, offset);
@@ -274,7 +274,7 @@ int cStreamInstance::Queue(int priority, int index, int offset)
     int request;
     if (mBigHeader) {
         int entryOffset;
-        func_00239D78(mBigHeader, 0, index, &entryOffset, 0);
+        BIG_locateentry(mBigHeader, 0, index, &entryOffset, 0);
         request = func_00226B28(mHandle, priority, mFileName, offset + entryOffset);
     } else {
         request = 0;

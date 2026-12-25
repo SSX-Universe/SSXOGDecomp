@@ -18,7 +18,7 @@
 
 extern "C" {
 int func_0025E858(char* dest, const char* format, va_list args); // vsprintf
-int func_002348D8(unsigned short* dest, const unsigned short* format, va_list args); // the same for 16-bit text
+int USTR_vsprintf(unsigned short* dest, const unsigned short* format, va_list args); // the same for 16-bit text
 // Adds a finished packet to the draw list (Tricky's cPS2GraphicsMan::AddDMAToWorld).
 }
 
@@ -377,7 +377,7 @@ void cFont::func_001A1368(float x, float y, const unsigned short* format, ...)
     unsigned short buffer[0x800];
     va_list args;
     va_start(args, format);
-    func_002348D8(buffer, format, args);
+    USTR_vsprintf(buffer, format, args);
 
     tARGB colour = D_0028AD30.Colour;
     D_0028AD30.Colour.R = 0.0f;
@@ -425,7 +425,7 @@ void cFont::func_001A1578(float scale, float x, float y, const unsigned short* f
     unsigned short buffer[0x800];
     va_list args;
     va_start(args, format);
-    func_002348D8(buffer, format, args);
+    USTR_vsprintf(buffer, format, args);
 
     tARGB colour = D_0028AD30.Colour;
     D_0028AD30.Colour.R = 0.0f;
@@ -470,7 +470,7 @@ INCLUDE_ASM("render/font", func_001A1718__5cFontfffPCUsPc);
 void cFont::func_001A1718(float scale, float x, float y, const unsigned short* format, va_list args)
 {
     unsigned short buffer[0x800];
-    func_002348D8(buffer, format, args);
+    USTR_vsprintf(buffer, format, args);
     text(x, y, buffer, scale);
 }
 #endif

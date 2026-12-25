@@ -19,7 +19,7 @@ extern "C" void func_001D5D98(cObjUnknown346488* course);
 extern "C" void func_001E8018(cObjUnknown346488* course);
 extern "C" void func_001E84F8(cObjUnknown346488* course);
 extern "C" int func_0025B630(char* out, const char* format, ...); // sprintf
-extern "C" void func_002368E8(const char* name);
+extern "C" void FILE_exists(const char* name);
 extern "C" void* func_00237128(const char* name, int flags); // loads a file
 void func_001BD9C0(tLightMats* mats); // render/lightman
 
@@ -210,7 +210,7 @@ INCLUDE_ASM("_Unknown/tu_001BF300", __14cUnknownGame34i);
 cUnknownGame34::cUnknownGame34(int count)
 {
     Count = count;
-    func_002368E8(D_002B6D28);
+    FILE_exists(D_002B6D28);
     void* data = func_00237128(D_002B6D28, 0x10);
     int size = func_0023B460(data); // the file's size
     Meshes = new (D_002B6D40, 0) tFenceMesh[count];

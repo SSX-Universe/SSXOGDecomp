@@ -10,14 +10,14 @@ hook runs it on main; by hand: `python3 scripts/matching_report.py`.
 | Full link | byte-identical |
 | Compiler | `ee-gcc 2.9-ee-991111`, `-O2 -fno-edge-lcm` ([evidence](docs/notes/compiler_versions.md)) |
 | Functions | about 4,800 (the Ghidra server's count; splat labels 6,595 starts, which over-splits) |
-| Split into source files | 5769, in 285 units |
-| With C++ | 5080 |
-| Matching | 4403 |
-| Code matching | 616,496 of 1,483,352 bytes of `.text` (41.56%); 1,325,264 bytes (89.34%) are split into source files |
-| Data in C++ | 49,292 of 291,824 bytes of `.data`, `.rodata` and `.sdata` (16.89%), without the 16,000 that only Sony's code uses (`scripts/data_report.py` has the rules) |
-| Named functions | 1,647 of 5,769 (28.55%): 1,490 original names, 157 created (`scripts/name_progress.py`) |
+| Split into source files | 5769, in 287 units |
+| With C++ | 5452 |
+| Matching | 4637 |
+| Code matching | 639,172 of 1,483,352 bytes of `.text` (43.09%); 1,325,264 bytes (89.34%) are split into source files |
+| Data in C++ | 49,788 of 291,824 bytes of `.data`, `.rodata` and `.sdata` (17.06%), without the 16,000 that only Sony's code uses (`scripts/data_report.py` has the rules) |
+| Named functions | 1,861 of 5,769 (32.26%): 1,704 original names, 157 created (`scripts/name_progress.py`) |
 | Named variables | 108 of 840 (12.86%): 99 original names, 9 created (`scripts/name_progress.py`) |
-| Named files | 158 of 285 (55.44%): 143 original names, 15 created (`scripts/name_progress.py`) |
+| Named files | 162 of 287 (56.45%): 147 original names, 15 created (`scripts/name_progress.py`) |
 
 24 of the matching functions are compiled under another name (a `// compiled as:` line in the source): their code is retail's.
 
@@ -88,7 +88,7 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `_Unknown/tu_00170B68` | 24 | 24 | 14 |
 | `_Unknown/tu_001720C0` | 144 | 144 | 115 |
 | `_Unknown/tu_00177900` | 93 | 93 | 61 |
-| `_Unknown/tu_0017EA00` | 30 | 30 | 17 |
+| `_Unknown/tu_0017EA00` | 30 | 30 | 18 |
 | `_Unknown/tu_00180DF0` | 5 | 5 | 5 |
 | `input/input` | 33 | 33 | 33 |
 | `_Unknown/tu_00182220` | 33 | 33 | 33 |
@@ -265,53 +265,55 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `snd/mix/sfclip` | 3 | 0 | 0 |
 | `_Unknown/tu_00233300` | 4 | 0 | 0 |
 | `_Unknown/tu_00233918` | 1 | 0 | 0 |
-| `_Unknown/tu_00233BE8` | 12 | 1 | 1 |
-| `realcore/std/cmn/ustrcore` | 8 | 0 | 0 |
-| `realcore/std/cmn/ustrspf` | 7 | 0 | 0 |
-| `realcore/std/cmn/locale` | 5 | 0 | 0 |
-| `realcore/system/ps2/inittmr` | 2 | 0 | 0 |
-| `_Unknown/tu_00235070` | 3 | 0 | 0 |
-| `realcore/file/cmn/hlafile` | 21 | 0 | 0 |
-| `realcore/file/cmn/hlsfile` | 13 | 0 | 0 |
-| `realcore/file/cmn/nsync` | 31 | 0 | 0 |
-| `realcore/file/ps2/filedev` | 3 | 0 | 0 |
-| `realcore/file/ps2/filesys` | 35 | 1 | 1 |
-| `realcore/file/cmn/locatbig` | 7 | 0 | 0 |
-| `realcore/file/cmn/syncfile` | 15 | 0 | 0 |
-| `mem/galloc` | 1 | 0 | 0 |
-| `mem/memalloc` | 3 | 0 | 0 |
-| `mem/memclass` | 10 | 0 | 0 |
-| `mem/meminit` | 3 | 0 | 0 |
-| `mem/memstd` | 6 | 0 | 0 |
-| `mem/memvalid` | 3 | 0 | 0 |
-| `_Unknown/tu_0023B8C8` | 9 | 0 | 0 |
-| `realcore/system/cmn/memcopy` | 1 | 0 | 0 |
-| `realcore/system/cmn/memfill` | 1 | 0 | 0 |
-| `realcore/system/cmn/memmove` | 1 | 0 | 0 |
-| `realcore/system/cmn/radix` | 2 | 0 | 0 |
-| `realcore/system/cmn/ssort` | 1 | 0 | 0 |
-| `realcore/system/cmn/validadr` | 1 | 0 | 0 |
-| `shape/cmn/locatshp` | 3 | 0 | 0 |
-| `shape/cmn/shpsubs` | 2 | 0 | 0 |
-| `realcore/file/cmn/stream` | 30 | 0 | 0 |
-| `realcore/std/cmn/vsprintf` | 2 | 0 | 0 |
-| `realcore/system/cmn/exit` | 3 | 0 | 0 |
-| `realcore/system/cmn/nullfunc` | 1 | 0 | 0 |
-| `realcore/system/cmn/systask` | 4 | 0 | 0 |
-| `realcore/system/ps2/threads` | 23 | 0 | 0 |
-| `realcore/system/cmn/timer` | 9 | 0 | 0 |
-| `realcore/codec/cmn/unbtree` | 2 | 0 | 0 |
-| `realcore/codec/cmn/undxt` | 1 | 0 | 0 |
-| `realcore/codec/cmn/unhuff` | 2 | 0 | 0 |
-| `realcore/system/cmn/callback` | 3 | 1 | 1 |
-| `lib/spch/spchevnt` | 24 | 0 | 0 |
-| `lib/spch/spchpick` | 29 | 0 | 0 |
-| `lib/spch/spchrule` | 5 | 0 | 0 |
-| `lib/spch/spchinit` | 10 | 0 | 0 |
-| `lib/spch/spchbank` | 9 | 0 | 0 |
-| `lib/spch/spchrand` | 6 | 0 | 0 |
-| `lib/spch/spchrslv` | 3 | 0 | 0 |
-| `lib/spch/spchsamp` | 2 | 0 | 0 |
+| `_Unknown/tu_00233BE8` | 12 | 12 | 4 |
+| `realcore/std/cmn/ustrcore` | 8 | 8 | 6 |
+| `realcore/std/cmn/ustrspf` | 7 | 7 | 3 |
+| `realcore/std/cmn/locale` | 5 | 5 | 4 |
+| `realcore/system/ps2/inittmr` | 5 | 3 | 1 |
+| `realcore/file/cmn/hlafile` | 21 | 21 | 7 |
+| `realcore/file/cmn/hlsfile` | 13 | 13 | 12 |
+| `realcore/file/cmn/nsync` | 25 | 25 | 17 |
+| `realcore/file/ps2/filedev` | 9 | 9 | 5 |
+| `realcore/file/ps2/filesys` | 35 | 35 | 20 |
+| `realcore/file/cmn/locatbig` | 10 | 10 | 5 |
+| `realcore/file/cmn/syncfile` | 12 | 12 | 9 |
+| `mem/galloc` | 1 | 1 | 0 |
+| `mem/memalloc` | 3 | 3 | 1 |
+| `mem/memclass` | 10 | 10 | 5 |
+| `mem/meminit` | 3 | 3 | 0 |
+| `mem/memstd` | 6 | 6 | 6 |
+| `mem/memvalid` | 3 | 3 | 0 |
+| `realcore/system/cmn/blkfill` | 4 | 4 | 3 |
+| `realcore/system/cmn/crc` | 1 | 1 | 0 |
+| `realcore/system/cmn/getm` | 4 | 4 | 0 |
+| `realcore/system/cmn/memcopy` | 1 | 1 | 0 |
+| `realcore/system/cmn/memfill` | 1 | 1 | 0 |
+| `realcore/system/cmn/memmove` | 1 | 1 | 1 |
+| `realcore/system/cmn/radix` | 2 | 2 | 1 |
+| `realcore/system/cmn/ssort` | 1 | 1 | 1 |
+| `realcore/system/cmn/validadr` | 1 | 1 | 1 |
+| `shape/cmn/locatshp` | 3 | 3 | 0 |
+| `shape/cmn/shpsubs` | 2 | 2 | 0 |
+| `realcore/file/cmn/stream` | 30 | 30 | 19 |
+| `realcore/std/cmn/vsprintf` | 2 | 2 | 0 |
+| `realcore/system/cmn/exit` | 3 | 3 | 3 |
+| `realcore/system/cmn/nullfunc` | 1 | 1 | 1 |
+| `realcore/system/cmn/systask` | 4 | 4 | 3 |
+| `realcore/system/ps2/threads` | 23 | 23 | 18 |
+| `realcore/system/ps2/addtimer` | 2 | 2 | 2 |
+| `realcore/system/cmn/timer` | 7 | 7 | 7 |
+| `realcore/codec/cmn/unbtree` | 2 | 2 | 1 |
+| `realcore/codec/cmn/undxt` | 1 | 1 | 0 |
+| `realcore/codec/cmn/unhuff` | 2 | 2 | 1 |
+| `realcore/system/cmn/callback` | 1 | 1 | 1 |
+| `lib/spch/spchevnt` | 26 | 26 | 21 |
+| `lib/spch/spchpick` | 29 | 29 | 20 |
+| `lib/spch/spchrule` | 5 | 5 | 5 |
+| `lib/spch/spchinit` | 10 | 10 | 8 |
+| `lib/spch/spchbank` | 9 | 9 | 4 |
+| `lib/spch/spchrand` | 6 | 6 | 5 |
+| `lib/spch/spchrslv` | 3 | 3 | 3 |
+| `lib/spch/spchsamp` | 2 | 2 | 2 |
 
 ## Not matching yet
 
@@ -591,9 +593,9 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `_Unknown/tu_0016C090` | `func_00170590__11cFE3DScreeniii` | 22.2% |
 | `_Unknown/tu_00170B68` | `func_00170BB8__Fv` | 48.3% |
 | `_Unknown/tu_00170B68` | `func_00170C30__Fv` | 26.7% |
-| `_Unknown/tu_00170B68` | `func_00170D70__FPCii` | 87.9% |
+| `_Unknown/tu_00170B68` | `func_00170D70__FPCii` | 88.1% |
 | `_Unknown/tu_00170B68` | `func_00170E30` | 92.5% |
-| `_Unknown/tu_00170B68` | `func_00170F50__FPCc` | 90.5% |
+| `_Unknown/tu_00170B68` | `func_00170F50__FPCc` | 90.6% |
 | `_Unknown/tu_00170B68` | `func_00171300` | 73.1% |
 | `_Unknown/tu_00170B68` | `__18cFE3DCharSelScreenP11tFE3DModule` | 89.2% |
 | `_Unknown/tu_00170B68` | `func_00171688__18cFE3DCharSelScreeniP16cFE3DBoardObject` | 94.8% |
@@ -669,7 +671,6 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `_Unknown/tu_0017EA00` | `func_0017F0F0__23cFE3DCharFlipbookScreen` | 60.2% |
 | `_Unknown/tu_0017EA00` | `func_00170A90__23cFE3DCharFlipbookScreen` | 93.5% |
 | `_Unknown/tu_0017EA00` | `func_001709F8__23cFE3DCharFlipbookScreeni` | 95.6% |
-| `_Unknown/tu_0017EA00` | `func_0016DC60__23cFE3DCharFlipbookScreen` | 99.3% |
 | `_Unknown/tu_0017EA00` | `func_0016CF98__23cFE3DCharFlipbookScreeni` | 68.0% |
 | `_Unknown/tu_0017EA00` | `func_001808C8` | 91.5% |
 | `_Unknown/tu_0017EA00` | `func_00180C38__14cUnknown295E90` | 30.4% |
@@ -994,6 +995,145 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `_Unknown/tu_00221A08` | `func_00223530__17cObjUnknown346488RC8t4VectorPiT2` | 96.4% |
 | `_Unknown/tu_00221A08` | `func_002236E8__17cObjUnknown346488G11tInstanceId` | 91.7% |
 | `_Unknown/tu_00221A08` | `func_00223748` | 88.6% |
+| `_Unknown/tu_00233BE8` | `func_00233BE8` | 74.0% |
+| `_Unknown/tu_00233BE8` | `func_00233C40` | 54.1% |
+| `_Unknown/tu_00233BE8` | `func_00233CC8` | 23.7% |
+| `_Unknown/tu_00233BE8` | `func_00233EF8` | 0.0% |
+| `_Unknown/tu_00233BE8` | `func_00233F88` | 87.7% |
+| `_Unknown/tu_00233BE8` | `func_00234168` | 96.2% |
+| `_Unknown/tu_00233BE8` | `func_00234198` | 96.3% |
+| `_Unknown/tu_00233BE8` | `func_00234218` | 94.7% |
+| `realcore/std/cmn/ustrcore` | `USTR_ncompare` | 66.5% |
+| `realcore/std/cmn/ustrcore` | `USTR_copycstr` | 68.3% |
+| `realcore/std/cmn/ustrspf` | `USTR_format2` | 91.9% |
+| `realcore/std/cmn/ustrspf` | `output_number` | 84.9% |
+| `realcore/std/cmn/ustrspf` | `USTR_vsprintf` | 93.7% |
+| `realcore/std/cmn/ustrspf` | `USTR_sprintf` | 68.9% |
+| `realcore/std/cmn/locale` | `func_00234E80__FP17cUnknownTextTablei` | 92.5% |
+| `realcore/system/ps2/inittmr` | `REAL__inittimer` | 80.6% |
+| `realcore/system/ps2/inittmr` | `tmrint` | 18.2% |
+| `realcore/file/cmn/hlafile` | `func_002356E0` | 86.8% |
+| `realcore/file/cmn/hlafile` | `func_002357A8` | 74.3% |
+| `realcore/file/cmn/hlafile` | `ASYNCFILE_init__Fii` | 77.3% |
+| `realcore/file/cmn/hlafile` | `ASYNCFILE_restore__Fv` | 49.5% |
+| `realcore/file/cmn/hlafile` | `ASYNCFILE_load__FPCci` | 84.6% |
+| `realcore/file/cmn/hlafile` | `ASYNCFILE_loadat__FPCcPvi` | 92.3% |
+| `realcore/file/cmn/hlafile` | `ASYNCFILE_read__FiiPvi` | 86.5% |
+| `realcore/file/cmn/hlafile` | `ASYNCFILE_release__FiPPvPi` | 93.8% |
+| `realcore/file/cmn/hlafile` | `ASYNCFILE_cancel__Fi` | 93.7% |
+| `realcore/file/cmn/hlafile` | `func_002360E8` | 81.1% |
+| `realcore/file/cmn/hlafile` | `func_002361D8` | 80.0% |
+| `realcore/file/cmn/hlafile` | `func_002362A8` | 78.7% |
+| `realcore/file/cmn/hlafile` | `REAL__unpacksize_wrapper_` | 42.4% |
+| `realcore/file/cmn/hlafile` | `func_002365E8` | 42.4% |
+| `realcore/file/cmn/hlsfile` | `loadfileatom` | 77.7% |
+| `realcore/file/cmn/nsync` | `FILE_save` | 73.6% |
+| `realcore/file/cmn/nsync` | `FILE_savez` | 73.6% |
+| `realcore/file/cmn/nsync` | `loadfileatatom` | 98.1% |
+| `realcore/file/cmn/nsync` | `scatterloadatom` | 88.7% |
+| `realcore/file/cmn/nsync` | `func_00236FA0` | 85.3% |
+| `realcore/file/cmn/nsync` | `func_00237148` | 82.4% |
+| `realcore/file/cmn/nsync` | `func_00237278` | 82.4% |
+| `realcore/file/cmn/nsync` | `func_00237528` | 90.8% |
+| `realcore/file/ps2/filedev` | `FILEDEV_resolvename` | 80.3% |
+| `realcore/file/ps2/filedev` | `FILEDEV_init` | 65.1% |
+| `realcore/file/ps2/filedev` | `FILEDEV_open` | 80.8% |
+| `realcore/file/ps2/filedev` | `FILEDEV_getsize` | 94.4% |
+| `realcore/file/ps2/filesys` | `FILESYS_priorityop` | 86.5% |
+| `realcore/file/ps2/filesys` | `func_00237C50` | 80.4% |
+| `realcore/file/ps2/filesys` | `func_00237EB8` | 75.5% |
+| `realcore/file/ps2/filesys` | `FILESYS_addbig` | 96.7% |
+| `realcore/file/ps2/filesys` | `FILESYS_delbig` | 91.1% |
+| `realcore/file/ps2/filesys` | `FILESYS_setcurrentpath` | 75.2% |
+| `realcore/file/ps2/filesys` | `iFILESYS_ExecCommand` | 99.3% |
+| `realcore/file/ps2/filesys` | `func_00238A38` | 81.3% |
+| `realcore/file/ps2/filesys` | `FILESYS_init` | 15.7% |
+| `realcore/file/ps2/filesys` | `FILESYS_initadr` | 17.7% |
+| `realcore/file/ps2/filesys` | `func_00238DB8` | 54.9% |
+| `realcore/file/ps2/filesys` | `FILESYS_completeop` | 3.1% |
+| `realcore/file/ps2/filesys` | `FILESYS_read` | 88.8% |
+| `realcore/file/ps2/filesys` | `iFILESYS_CommandCompleteCallback` | 89.8% |
+| `realcore/file/ps2/filesys` | `func_002397B8` | 15.1% |
+| `realcore/file/cmn/locatbig` | `BIG_locateentryz` | 88.5% |
+| `realcore/file/cmn/locatbig` | `BIG_count` | 91.4% |
+| `realcore/file/cmn/locatbig` | `BIG_locatemany` | 91.2% |
+| `realcore/file/cmn/locatbig` | `BIG_typeofheader` | 80.8% |
+| `realcore/file/cmn/locatbig` | `BIG_sizeofheader` | 91.4% |
+| `realcore/file/cmn/syncfile` | `FILESYS_readsync` | 84.5% |
+| `realcore/file/cmn/syncfile` | `FILESYS_writesync` | 84.5% |
+| `realcore/file/cmn/syncfile` | `func_0023A3A8` | 90.9% |
+| `mem/galloc` | `func_0023A428` | 17.5% |
+| `mem/memalloc` | `REAL__MEM_alloc` | 83.1% |
+| `mem/memalloc` | `REAL__MEM_free` | 86.9% |
+| `mem/memclass` | `func_0023AB60` | 99.8% |
+| `mem/memclass` | `MEM_initblock` | 80.8% |
+| `mem/memclass` | `func_0023ACC8__FiPCcPviiiiiiiiPFv_i` | 77.8% |
+| `mem/memclass` | `func_0023B070__Fv` | 81.1% |
+| `mem/memclass` | `func_0023B0F0__Fi` | 81.1% |
+| `mem/meminit` | `func_0023B1C8` | 77.1% |
+| `mem/meminit` | `func_0023B2A0` | 99.8% |
+| `mem/meminit` | `func_0023B328` | 84.1% |
+| `mem/memvalid` | `func_0023B4D8` | 85.6% |
+| `mem/memvalid` | `func_0023B638` | 80.5% |
+| `mem/memvalid` | `func_0023B858` | 42.5% |
+| `realcore/system/cmn/blkfill` | `func_0023B8C8` | 85.5% |
+| `realcore/system/cmn/crc` | `func_0023B924` | 53.9% |
+| `realcore/system/cmn/getm` | `func_0023B9EC` | 30.7% |
+| `realcore/system/cmn/getm` | `func_0023BA54` | 68.8% |
+| `realcore/system/cmn/getm` | `func_0023BA74` | 57.5% |
+| `realcore/system/cmn/getm` | `func_0023BA9C` | 41.7% |
+| `realcore/system/cmn/memcopy` | `MEM_copy` | 0.0% |
+| `realcore/system/cmn/memfill` | `MEM_fill` | 0.0% |
+| `realcore/system/cmn/radix` | `func_0023BD40` | 91.6% |
+| `shape/cmn/locatshp` | `func_0023BFF0` | 56.4% |
+| `shape/cmn/locatshp` | `func_0023C088` | 57.9% |
+| `shape/cmn/locatshp` | `func_0023C11C` | 46.7% |
+| `shape/cmn/shpsubs` | `SHAPE_pointer__FPvi` | 70.5% |
+| `shape/cmn/shpsubs` | `SHAPE_name` | 3.4% |
+| `realcore/file/cmn/stream` | `queuerequest__FP15STREAMHEADERtagP16REQUESTSTRUCTtag` | 89.1% |
+| `realcore/file/cmn/stream` | `startnextrequest__FP15STREAMHEADERtagi` | 98.7% |
+| `realcore/file/cmn/stream` | `restartstream__FP15STREAMHEADERtagi` | 69.5% |
+| `realcore/file/cmn/stream` | `STREAM_create` | 99.8% |
+| `realcore/file/cmn/stream` | `STREAM_queuefile` | 97.0% |
+| `realcore/file/cmn/stream` | `STREAM_cancelrequest` | 67.2% |
+| `realcore/file/cmn/stream` | `STREAM_kill` | 96.5% |
+| `realcore/file/cmn/stream` | `STREAM_get` | 97.1% |
+| `realcore/file/cmn/stream` | `STREAM_setfilter` | 97.4% |
+| `realcore/file/cmn/stream` | `STREAM_setpriority` | 99.2% |
+| `realcore/file/cmn/stream` | `STREAM_queuemem` | 96.2% |
+| `realcore/std/cmn/vsprintf` | `func_0023DD38` | 55.1% |
+| `realcore/std/cmn/vsprintf` | `func_0023E498` | 68.9% |
+| `realcore/system/cmn/systask` | `SYNCTASK_add` | 86.6% |
+| `realcore/system/ps2/threads` | `THREAD_setpriority` | 79.0% |
+| `realcore/system/ps2/threads` | `func_0023EA40` | 0.0% |
+| `realcore/system/ps2/threads` | `func_0023EA48` | 0.0% |
+| `realcore/system/ps2/threads` | `func_0023EA50` | 0.0% |
+| `realcore/system/ps2/threads` | `func_0023EA58` | 0.0% |
+| `realcore/codec/cmn/unbtree` | `func_0023F100` | 35.7% |
+| `realcore/codec/cmn/undxt` | `func_0023F310` | 41.6% |
+| `realcore/codec/cmn/unhuff` | `func_0023F678` | 16.8% |
+| `lib/spch/spchevnt` | `iSPCH_FindEventSlot` | 90.2% |
+| `lib/spch/spchevnt` | `iSPCH_AddEvent` | 89.0% |
+| `lib/spch/spchevnt` | `iSPCH_ChooseEventSearch` | 97.9% |
+| `lib/spch/spchevnt` | `iSPCH_ChooseEvent` | 81.0% |
+| `lib/spch/spchevnt` | `SPCH_Choose` | 98.0% |
+| `lib/spch/spchpick` | `iSPCH_MatchSample` | 75.8% |
+| `lib/spch/spchpick` | `iSPCH_GetPhraseBank` | 73.9% |
+| `lib/spch/spchpick` | `iSPCH_SampleExists` | 94.7% |
+| `lib/spch/spchpick` | `iSPCH_SentenceGetChoices` | 90.3% |
+| `lib/spch/spchpick` | `iSPCH_SentenceMakeChoice` | 80.2% |
+| `lib/spch/spchpick` | `iSPCH_ConstantRuleSet` | 81.3% |
+| `lib/spch/spchpick` | `iSPCH_MakeSampleRequests` | 99.5% |
+| `lib/spch/spchpick` | `iSPCH_PlayChosen` | 84.2% |
+| `lib/spch/spchpick` | `iSPCH_ChooseSentence` | 39.3% |
+| `lib/spch/spchinit` | `SPCH_InitRuleCallbacks` | 79.7% |
+| `lib/spch/spchinit` | `func_00242E28` | 71.1% |
+| `lib/spch/spchbank` | `SPCH_InitBankMem` | 91.4% |
+| `lib/spch/spchbank` | `iSPCH_TestSubBankBounds` | 83.7% |
+| `lib/spch/spchbank` | `iSPCHBank_GetSampleTimeInQueue` | 96.2% |
+| `lib/spch/spchbank` | `iSPCH_SetCycleBits` | 84.5% |
+| `lib/spch/spchbank` | `SPCH_AddBank` | 95.3% |
+| `lib/spch/spchrand` | `func_00243638` | 95.1% |
 
 ## Every function
 
@@ -3065,9 +3205,9 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `_Unknown/tu_00170B68` | `func_00170C30__Fv` | 112 | 26.7% |
 | `_Unknown/tu_00170B68` | `func_00170CA0__Fv` | 136 | MATCH |
 | `_Unknown/tu_00170B68` | `func_00170D28__FPv` | 72 | MATCH |
-| `_Unknown/tu_00170B68` | `func_00170D70__FPCii` | 192 | 87.9% |
+| `_Unknown/tu_00170B68` | `func_00170D70__FPCii` | 192 | 88.1% |
 | `_Unknown/tu_00170B68` | `func_00170E30` | 288 | 92.5% |
-| `_Unknown/tu_00170B68` | `func_00170F50__FPCc` | 880 | 90.5% |
+| `_Unknown/tu_00170B68` | `func_00170F50__FPCc` | 880 | 90.6% |
 | `_Unknown/tu_00170B68` | `func_001712C0__FP14cUnknown2913B0i` | 8 | MATCH |
 | `_Unknown/tu_00170B68` | `func_001712C8__Fv` | 56 | MATCH |
 | `_Unknown/tu_00170B68` | `func_00171300` | 416 | 73.1% |
@@ -3338,7 +3478,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `_Unknown/tu_0017EA00` | `func_00170A90__23cFE3DCharFlipbookScreen` | 1440 | 93.5% |
 | `_Unknown/tu_0017EA00` | `func_0017F748__23cFE3DCharFlipbookScreen` | 256 | MATCH |
 | `_Unknown/tu_0017EA00` | `func_001709F8__23cFE3DCharFlipbookScreeni` | 1736 | 95.6% |
-| `_Unknown/tu_0017EA00` | `func_0016DC60__23cFE3DCharFlipbookScreen` | 600 | 99.3% |
+| `_Unknown/tu_0017EA00` | `func_0016DC60__23cFE3DCharFlipbookScreen` | 600 | MATCH |
 | `_Unknown/tu_0017EA00` | `func_00180168__Fv` | 8 | MATCH |
 | `_Unknown/tu_0017EA00` | `func_00180170__Fv` | 8 | MATCH |
 | `_Unknown/tu_0017EA00` | `func_0016CF98__23cFE3DCharFlipbookScreeni` | 1872 | 68.0% |
@@ -6393,380 +6533,380 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `_Unknown/tu_00233300` | `func_00233800` | 32 | stub |
 | `_Unknown/tu_00233300` | `func_00233820` | 248 | stub |
 | `_Unknown/tu_00233918` | `func_00233918` | 720 | stub |
-| `_Unknown/tu_00233BE8` | `func_00233BE8` | 88 | stub |
-| `_Unknown/tu_00233BE8` | `func_00233C40` | 136 | stub |
-| `_Unknown/tu_00233BE8` | `func_00233CC8` | 560 | stub |
-| `_Unknown/tu_00233BE8` | `func_00233EF8` | 128 | stub |
-| `_Unknown/tu_00233BE8` | `func_00233F78` | 8 | stub |
-| `_Unknown/tu_00233BE8` | `func_00233F80` | 8 | stub |
-| `_Unknown/tu_00233BE8` | `func_00233F88` | 472 | stub |
-| `_Unknown/tu_00233BE8` | `func_00234160` | 8 | stub |
-| `_Unknown/tu_00233BE8` | `func_00234168` | 48 | stub |
-| `_Unknown/tu_00233BE8` | `func_00234198` | 120 | stub |
+| `_Unknown/tu_00233BE8` | `func_00233BE8` | 88 | 74.0% |
+| `_Unknown/tu_00233BE8` | `func_00233C40` | 136 | 54.1% |
+| `_Unknown/tu_00233BE8` | `func_00233CC8` | 560 | 23.7% |
+| `_Unknown/tu_00233BE8` | `func_00233EF8` | 128 | 0.0% |
+| `_Unknown/tu_00233BE8` | `func_00233F78` | 8 | MATCH |
+| `_Unknown/tu_00233BE8` | `func_00233F80` | 8 | MATCH |
+| `_Unknown/tu_00233BE8` | `func_00233F88` | 472 | 87.7% |
+| `_Unknown/tu_00233BE8` | `func_00234160` | 8 | MATCH |
+| `_Unknown/tu_00233BE8` | `func_00234168` | 48 | 96.2% |
+| `_Unknown/tu_00233BE8` | `func_00234198` | 120 | 96.3% |
 | `_Unknown/tu_00233BE8` | `func_00234210` | 8 | MATCH |
-| `_Unknown/tu_00233BE8` | `func_00234218` | 120 | stub |
-| `realcore/std/cmn/ustrcore` | `func_00234290` | 56 | stub |
-| `realcore/std/cmn/ustrcore` | `func_002342C8` | 80 | stub |
-| `realcore/std/cmn/ustrcore` | `func_00234318` | 160 | stub |
-| `realcore/std/cmn/ustrcore` | `func_002343B8` | 32 | stub |
-| `realcore/std/cmn/ustrcore` | `func_002343D8` | 80 | stub |
-| `realcore/std/cmn/ustrcore` | `func_00234428` | 16 | stub |
-| `realcore/std/cmn/ustrcore` | `func_00234438` | 104 | stub |
-| `realcore/std/cmn/ustrcore` | `func_002344A0` | 72 | stub |
-| `realcore/std/cmn/ustrspf` | `func_002344E8` | 8 | stub |
-| `realcore/std/cmn/ustrspf` | `func_002344F0` | 240 | stub |
-| `realcore/std/cmn/ustrspf` | `func_002345E0` | 96 | stub |
-| `realcore/std/cmn/ustrspf` | `func_00234640` | 48 | stub |
-| `realcore/std/cmn/ustrspf` | `func_00234670` | 616 | stub |
-| `realcore/std/cmn/ustrspf` | `func_002348D8` | 1184 | stub |
-| `realcore/std/cmn/ustrspf` | `func_00234D78` | 72 | stub |
-| `realcore/std/cmn/locale` | `func_00234DC0` | 96 | stub |
-| `realcore/std/cmn/locale` | `func_00234E20` | 16 | stub |
-| `realcore/std/cmn/locale` | `func_00234E30` | 16 | stub |
-| `realcore/std/cmn/locale` | `func_00234E40` | 64 | stub |
-| `realcore/std/cmn/locale` | `func_00234E80__FP17cUnknownTextTablei` | 136 | stub |
-| `realcore/system/ps2/inittmr` | `func_00234F08` | 280 | stub |
-| `realcore/system/ps2/inittmr` | `func_00235020` | 80 | stub |
-| `_Unknown/tu_00235070` | `func_00235070` | 816 | stub |
-| `_Unknown/tu_00235070` | `func_002353A0` | 392 | stub |
-| `_Unknown/tu_00235070` | `func_00235528` | 264 | stub |
-| `realcore/file/cmn/hlafile` | `func_00235630` | 88 | stub |
-| `realcore/file/cmn/hlafile` | `func_00235688` | 88 | stub |
-| `realcore/file/cmn/hlafile` | `func_002356E0` | 152 | stub |
-| `realcore/file/cmn/hlafile` | `func_00235778` | 48 | stub |
-| `realcore/file/cmn/hlafile` | `func_002357A8` | 264 | stub |
-| `realcore/file/cmn/hlafile` | `func_002358B0` | 224 | stub |
-| `realcore/file/cmn/hlafile` | `func_00235990` | 224 | stub |
-| `realcore/file/cmn/hlafile` | `ASYNCFILE_load__FPCci` | 232 | stub |
-| `realcore/file/cmn/hlafile` | `func_00235B58` | 256 | stub |
-| `realcore/file/cmn/hlafile` | `func_00235C58` | 272 | stub |
-| `realcore/file/cmn/hlafile` | `ASYNCFILE_setcallback__FiPFi_v` | 192 | stub |
-| `realcore/file/cmn/hlafile` | `func_00235E28` | 136 | stub |
-| `realcore/file/cmn/hlafile` | `ASYNCFILE_release__FiPPvPi` | 320 | stub |
-| `realcore/file/cmn/hlafile` | `ASYNCFILE_cancel__Fi` | 248 | stub |
-| `realcore/file/cmn/hlafile` | `func_002360E8` | 240 | stub |
-| `realcore/file/cmn/hlafile` | `func_002361D8` | 208 | stub |
-| `realcore/file/cmn/hlafile` | `func_002362A8` | 200 | stub |
-| `realcore/file/cmn/hlafile` | `REAL__unpack_wrapper_` | 208 | stub |
-| `realcore/file/cmn/hlafile` | `func_00236440` | 208 | stub |
-| `realcore/file/cmn/hlafile` | `REAL__unpacksize_wrapper_` | 216 | stub |
-| `realcore/file/cmn/hlafile` | `func_002365E8` | 216 | stub |
-| `realcore/file/cmn/hlsfile` | `func_002366C0` | 232 | stub |
-| `realcore/file/cmn/hlsfile` | `func_002367A8` | 320 | stub |
-| `realcore/file/cmn/hlsfile` | `func_002368E8` | 32 | stub |
-| `realcore/file/cmn/hlsfile` | `func_00236908` | 80 | stub |
-| `realcore/file/cmn/hlsfile` | `func_00236958` | 72 | stub |
-| `realcore/file/cmn/hlsfile` | `REAL__loadfileadr_` | 80 | stub |
-| `realcore/file/cmn/hlsfile` | `func_002369F0` | 80 | stub |
-| `realcore/file/cmn/hlsfile` | `func_00236A40` | 88 | stub |
-| `realcore/file/cmn/hlsfile` | `func_00236A98` | 80 | stub |
-| `realcore/file/cmn/hlsfile` | `func_00236AE8` | 104 | stub |
-| `realcore/file/cmn/hlsfile` | `func_00236B50` | 104 | stub |
-| `realcore/file/cmn/hlsfile` | `func_00236BB8` | 80 | stub |
-| `realcore/file/cmn/hlsfile` | `func_00236C08` | 80 | stub |
-| `realcore/file/cmn/nsync` | `func_00236C58` | 192 | stub |
-| `realcore/file/cmn/nsync` | `func_00236D18` | 192 | stub |
-| `realcore/file/cmn/nsync` | `func_00236DD8` | 112 | stub |
-| `realcore/file/cmn/nsync` | `func_00236E48` | 152 | stub |
-| `realcore/file/cmn/nsync` | `func_00236EE0` | 192 | stub |
-| `realcore/file/cmn/nsync` | `func_00236FA0` | 304 | stub |
-| `realcore/file/cmn/nsync` | `func_002370D0` | 40 | stub |
-| `realcore/file/cmn/nsync` | `func_002370F8` | 48 | stub |
-| `realcore/file/cmn/nsync` | `func_00237128` | 32 | stub |
-| `realcore/file/cmn/nsync` | `func_00237148` | 304 | stub |
-| `realcore/file/cmn/nsync` | `func_00237278` | 304 | stub |
-| `realcore/file/cmn/nsync` | `func_002373A8` | 32 | stub |
-| `realcore/file/cmn/nsync` | `func_002373C8` | 32 | stub |
-| `realcore/file/cmn/nsync` | `func_002373E8` | 32 | stub |
-| `realcore/file/cmn/nsync` | `func_00237408` | 32 | stub |
-| `realcore/file/cmn/nsync` | `func_00237428` | 32 | stub |
-| `realcore/file/cmn/nsync` | `func_00237448` | 48 | stub |
-| `realcore/file/cmn/nsync` | `func_00237478` | 48 | stub |
-| `realcore/file/cmn/nsync` | `func_002374A8` | 32 | stub |
-| `realcore/file/cmn/nsync` | `func_002374C8` | 32 | stub |
-| `realcore/file/cmn/nsync` | `func_002374E8` | 32 | stub |
-| `realcore/file/cmn/nsync` | `func_00237508` | 32 | stub |
-| `realcore/file/cmn/nsync` | `func_00237528` | 160 | stub |
-| `realcore/file/cmn/nsync` | `func_002375C8` | 32 | stub |
-| `realcore/file/cmn/nsync` | `func_002375E8` | 32 | stub |
-| `realcore/file/cmn/nsync` | `func_00237608` | 8 | stub |
-| `realcore/file/cmn/nsync` | `func_00237610` | 8 | stub |
-| `realcore/file/cmn/nsync` | `func_00237618` | 320 | stub |
-| `realcore/file/cmn/nsync` | `func_00237758` | 96 | stub |
-| `realcore/file/cmn/nsync` | `func_002377B8` | 224 | stub |
-| `realcore/file/cmn/nsync` | `func_00237898` | 88 | stub |
-| `realcore/file/ps2/filedev` | `func_002378F0` | 128 | stub |
-| `realcore/file/ps2/filedev` | `func_00237970` | 112 | stub |
-| `realcore/file/ps2/filedev` | `func_002379E0` | 96 | stub |
-| `realcore/file/ps2/filesys` | `func_00237A40` | 168 | stub |
-| `realcore/file/ps2/filesys` | `func_00237AE8` | 360 | stub |
-| `realcore/file/ps2/filesys` | `func_00237C50` | 616 | stub |
-| `realcore/file/ps2/filesys` | `func_00237EB8` | 544 | stub |
-| `realcore/file/ps2/filesys` | `func_002380D8` | 448 | stub |
-| `realcore/file/ps2/filesys` | `func_00238298` | 608 | stub |
-| `realcore/file/ps2/filesys` | `func_002384F8` | 16 | stub |
-| `realcore/file/ps2/filesys` | `func_00238508` | 200 | stub |
-| `realcore/file/ps2/filesys` | `func_002385D0` | 16 | stub |
-| `realcore/file/ps2/filesys` | `func_002385E0` | 1112 | stub |
-| `realcore/file/ps2/filesys` | `func_00238A38` | 320 | stub |
-| `realcore/file/ps2/filesys` | `func_00238B78` | 80 | stub |
-| `realcore/file/ps2/filesys` | `func_00238BC8` | 80 | stub |
-| `realcore/file/ps2/filesys` | `func_00238C18` | 136 | stub |
-| `realcore/file/ps2/filesys` | `func_00238CA0` | 280 | stub |
-| `realcore/file/ps2/filesys` | `func_00238DB8` | 64 | stub |
-| `realcore/file/ps2/filesys` | `func_00238DF8` | 72 | stub |
-| `realcore/file/ps2/filesys` | `func_00238E40` | 48 | stub |
-| `realcore/file/ps2/filesys` | `func_00238E70` | 48 | stub |
-| `realcore/file/ps2/filesys` | `func_00238EA0` | 80 | stub |
-| `realcore/file/ps2/filesys` | `func_00238EF0` | 104 | stub |
-| `realcore/file/ps2/filesys` | `func_00238F58` | 208 | stub |
-| `realcore/file/ps2/filesys` | `FILESYS_completeop` | 248 | stub |
-| `realcore/file/ps2/filesys` | `func_00239120` | 176 | stub |
-| `realcore/file/ps2/filesys` | `func_002391D0` | 184 | stub |
-| `realcore/file/ps2/filesys` | `func_00239288` | 168 | stub |
-| `realcore/file/ps2/filesys` | `func_00239330` | 216 | stub |
-| `realcore/file/ps2/filesys` | `func_00239408` | 192 | stub |
-| `realcore/file/ps2/filesys` | `func_002394C8` | 144 | stub |
-| `realcore/file/ps2/filesys` | `func_00239558` | 112 | stub |
-| `realcore/file/ps2/filesys` | `func_002395C8` | 96 | stub |
-| `realcore/file/ps2/filesys` | `func_00239628` | 160 | stub |
+| `_Unknown/tu_00233BE8` | `func_00234218` | 120 | 94.7% |
+| `realcore/std/cmn/ustrcore` | `USTR_length` | 56 | MATCH |
+| `realcore/std/cmn/ustrcore` | `USTR_findchar` | 80 | MATCH |
+| `realcore/std/cmn/ustrcore` | `USTR_find` | 160 | MATCH |
+| `realcore/std/cmn/ustrcore` | `USTR_compare` | 32 | MATCH |
+| `realcore/std/cmn/ustrcore` | `USTR_ncompare` | 80 | 66.5% |
+| `realcore/std/cmn/ustrcore` | `USTR_copy` | 16 | MATCH |
+| `realcore/std/cmn/ustrcore` | `USTR_ncopy` | 104 | MATCH |
+| `realcore/std/cmn/ustrcore` | `USTR_copycstr` | 72 | 68.3% |
+| `realcore/std/cmn/ustrspf` | `USTR_format1` | 8 | MATCH |
+| `realcore/std/cmn/ustrspf` | `USTR_format2` | 240 | 91.9% |
+| `realcore/std/cmn/ustrspf` | `format_uint` | 96 | MATCH |
+| `realcore/std/cmn/ustrspf` | `format_int` | 48 | MATCH |
+| `realcore/std/cmn/ustrspf` | `output_number` | 616 | 84.9% |
+| `realcore/std/cmn/ustrspf` | `USTR_vsprintf` | 1184 | 93.7% |
+| `realcore/std/cmn/ustrspf` | `USTR_sprintf` | 72 | 68.9% |
+| `realcore/std/cmn/locale` | `LOCALE_getstate` | 96 | MATCH |
+| `realcore/std/cmn/locale` | `LOCALE_setstate` | 16 | MATCH |
+| `realcore/std/cmn/locale` | `func_00234E30` | 16 | MATCH |
+| `realcore/std/cmn/locale` | `func_00234E40` | 64 | MATCH |
+| `realcore/std/cmn/locale` | `func_00234E80__FP17cUnknownTextTablei` | 136 | 92.5% |
+| `realcore/system/ps2/inittmr` | `REAL__inittimer` | 280 | 80.6% |
+| `realcore/system/ps2/inittmr` | `TIMER_restore` | 80 | MATCH |
+| `realcore/system/ps2/inittmr` | `tmrint` | 816 | 18.2% |
+| `realcore/system/ps2/inittmr` | `func_002353A0` | 392 | stub |
+| `realcore/system/ps2/inittmr` | `func_00235528` | 264 | stub |
+| `realcore/file/cmn/hlafile` | `func_00235630` | 88 | MATCH |
+| `realcore/file/cmn/hlafile` | `func_00235688` | 88 | MATCH |
+| `realcore/file/cmn/hlafile` | `func_002356E0` | 152 | 86.8% |
+| `realcore/file/cmn/hlafile` | `func_00235778` | 48 | MATCH |
+| `realcore/file/cmn/hlafile` | `func_002357A8` | 264 | 74.3% |
+| `realcore/file/cmn/hlafile` | `ASYNCFILE_init__Fii` | 224 | 77.3% |
+| `realcore/file/cmn/hlafile` | `ASYNCFILE_restore__Fv` | 224 | 49.5% |
+| `realcore/file/cmn/hlafile` | `ASYNCFILE_load__FPCci` | 232 | 84.6% |
+| `realcore/file/cmn/hlafile` | `ASYNCFILE_loadat__FPCcPvi` | 256 | 92.3% |
+| `realcore/file/cmn/hlafile` | `ASYNCFILE_read__FiiPvi` | 272 | 86.5% |
+| `realcore/file/cmn/hlafile` | `ASYNCFILE_setcallback__FiPFi_v` | 192 | MATCH |
+| `realcore/file/cmn/hlafile` | `ASYNCFILE_getstatus__Fi` | 136 | MATCH |
+| `realcore/file/cmn/hlafile` | `ASYNCFILE_release__FiPPvPi` | 320 | 93.8% |
+| `realcore/file/cmn/hlafile` | `ASYNCFILE_cancel__Fi` | 248 | 93.7% |
+| `realcore/file/cmn/hlafile` | `func_002360E8` | 240 | 81.1% |
+| `realcore/file/cmn/hlafile` | `func_002361D8` | 208 | 80.0% |
+| `realcore/file/cmn/hlafile` | `func_002362A8` | 200 | 78.7% |
+| `realcore/file/cmn/hlafile` | `REAL__unpack_wrapper_` | 208 | MATCH |
+| `realcore/file/cmn/hlafile` | `func_00236440` | 208 | MATCH |
+| `realcore/file/cmn/hlafile` | `REAL__unpacksize_wrapper_` | 216 | 42.4% |
+| `realcore/file/cmn/hlafile` | `func_002365E8` | 216 | 42.4% |
+| `realcore/file/cmn/hlsfile` | `loadfileatom` | 232 | 77.7% |
+| `realcore/file/cmn/hlsfile` | `loadbigheaderatom` | 320 | MATCH |
+| `realcore/file/cmn/hlsfile` | `FILE_exists` | 32 | MATCH |
+| `realcore/file/cmn/hlsfile` | `FILE_size` | 80 | MATCH |
+| `realcore/file/cmn/hlsfile` | `FILE_sizez` | 72 | MATCH |
+| `realcore/file/cmn/hlsfile` | `REAL__loadfileadr_` | 80 | MATCH |
+| `realcore/file/cmn/hlsfile` | `FILE_loadz` | 80 | MATCH |
+| `realcore/file/cmn/hlsfile` | `FILE_loadat` | 88 | MATCH |
+| `realcore/file/cmn/hlsfile` | `FILE_loadatz` | 80 | MATCH |
+| `realcore/file/cmn/hlsfile` | `FILE_scatterload` | 104 | MATCH |
+| `realcore/file/cmn/hlsfile` | `FILE_scatterloadz` | 104 | MATCH |
+| `realcore/file/cmn/hlsfile` | `FILE_loadbigheader` | 80 | MATCH |
+| `realcore/file/cmn/hlsfile` | `FILE_loadbigheaderz` | 80 | MATCH |
+| `realcore/file/cmn/nsync` | `FILE_save` | 192 | 73.6% |
+| `realcore/file/cmn/nsync` | `FILE_savez` | 192 | 73.6% |
+| `realcore/file/cmn/nsync` | `filesizeatom` | 112 | MATCH |
+| `realcore/file/cmn/nsync` | `loadfileatatom` | 152 | 98.1% |
+| `realcore/file/cmn/nsync` | `scatterloadatom` | 192 | 88.7% |
+| `realcore/file/cmn/nsync` | `func_00236FA0` | 304 | 85.3% |
+| `realcore/file/cmn/nsync` | `FILE_unpacksize` | 40 | MATCH |
+| `realcore/file/cmn/nsync` | `FILE_unpacksizez` | 48 | MATCH |
+| `realcore/file/cmn/nsync` | `func_00237128` | 32 | MATCH |
+| `realcore/file/cmn/nsync` | `func_00237148` | 304 | 82.4% |
+| `realcore/file/cmn/nsync` | `func_00237278` | 304 | 82.4% |
+| `realcore/file/cmn/nsync` | `func_002373A8` | 32 | MATCH |
+| `realcore/file/cmn/nsync` | `func_002373C8` | 32 | MATCH |
+| `realcore/file/cmn/nsync` | `func_002373E8` | 32 | MATCH |
+| `realcore/file/cmn/nsync` | `func_00237408` | 32 | MATCH |
+| `realcore/file/cmn/nsync` | `func_00237428` | 32 | MATCH |
+| `realcore/file/cmn/nsync` | `func_00237448` | 48 | MATCH |
+| `realcore/file/cmn/nsync` | `func_00237478` | 48 | MATCH |
+| `realcore/file/cmn/nsync` | `func_002374A8` | 32 | MATCH |
+| `realcore/file/cmn/nsync` | `func_002374C8` | 32 | MATCH |
+| `realcore/file/cmn/nsync` | `func_002374E8` | 32 | MATCH |
+| `realcore/file/cmn/nsync` | `func_00237508` | 32 | MATCH |
+| `realcore/file/cmn/nsync` | `func_00237528` | 160 | 90.8% |
+| `realcore/file/cmn/nsync` | `func_002375C8` | 32 | MATCH |
+| `realcore/file/cmn/nsync` | `func_002375E8` | 32 | MATCH |
+| `realcore/file/ps2/filedev` | `func_00237608` | 8 | MATCH |
+| `realcore/file/ps2/filedev` | `func_00237610` | 8 | MATCH |
+| `realcore/file/ps2/filedev` | `FILEDEV_resolvename` | 320 | 80.3% |
+| `realcore/file/ps2/filedev` | `FILEDEV_init` | 96 | 65.1% |
+| `realcore/file/ps2/filedev` | `FILEDEV_open` | 224 | 80.8% |
+| `realcore/file/ps2/filedev` | `FILEDEV_close` | 88 | MATCH |
+| `realcore/file/ps2/filedev` | `FILEDEV_readreq` | 128 | MATCH |
+| `realcore/file/ps2/filedev` | `FILEDEV_write` | 112 | MATCH |
+| `realcore/file/ps2/filedev` | `FILEDEV_getsize` | 96 | 94.4% |
+| `realcore/file/ps2/filesys` | `func_00237A40` | 168 | MATCH |
+| `realcore/file/ps2/filesys` | `FILESYS_priorityop` | 360 | 86.5% |
+| `realcore/file/ps2/filesys` | `func_00237C50` | 616 | 80.4% |
+| `realcore/file/ps2/filesys` | `func_00237EB8` | 544 | 75.5% |
+| `realcore/file/ps2/filesys` | `FILESYS_addbig` | 448 | 96.7% |
+| `realcore/file/ps2/filesys` | `FILESYS_delbig` | 608 | 91.1% |
+| `realcore/file/ps2/filesys` | `FILESYS_setminpriority` | 16 | MATCH |
+| `realcore/file/ps2/filesys` | `FILESYS_setcurrentpath` | 200 | 75.2% |
+| `realcore/file/ps2/filesys` | `FILESYS_getcurrentpath` | 16 | MATCH |
+| `realcore/file/ps2/filesys` | `iFILESYS_ExecCommand` | 1112 | 99.3% |
+| `realcore/file/ps2/filesys` | `func_00238A38` | 320 | 81.3% |
+| `realcore/file/ps2/filesys` | `func_00238B78` | 80 | MATCH |
+| `realcore/file/ps2/filesys` | `func_00238BC8` | 80 | MATCH |
+| `realcore/file/ps2/filesys` | `FILESYS_init` | 136 | 15.7% |
+| `realcore/file/ps2/filesys` | `FILESYS_initadr` | 280 | 17.7% |
+| `realcore/file/ps2/filesys` | `func_00238DB8` | 64 | 54.9% |
+| `realcore/file/ps2/filesys` | `FILESYS_opstatus` | 72 | MATCH |
+| `realcore/file/ps2/filesys` | `FILESYS_operror` | 48 | MATCH |
+| `realcore/file/ps2/filesys` | `FILESYS_opuserdata` | 48 | MATCH |
+| `realcore/file/ps2/filesys` | `FILESYS_callbackop` | 80 | MATCH |
+| `realcore/file/ps2/filesys` | `FILESYS_cancelop` | 104 | MATCH |
+| `realcore/file/ps2/filesys` | `FILESYS_waitop` | 208 | MATCH |
+| `realcore/file/ps2/filesys` | `FILESYS_completeop` | 248 | 3.1% |
+| `realcore/file/ps2/filesys` | `FILESYS_exists` | 176 | MATCH |
+| `realcore/file/ps2/filesys` | `FILESYS_open` | 184 | MATCH |
+| `realcore/file/ps2/filesys` | `FILESYS_close` | 168 | MATCH |
+| `realcore/file/ps2/filesys` | `FILESYS_read` | 216 | 88.8% |
+| `realcore/file/ps2/filesys` | `FILESYS_write` | 192 | MATCH |
+| `realcore/file/ps2/filesys` | `FILESYS_size` | 144 | MATCH |
+| `realcore/file/ps2/filesys` | `FILESYS_null` | 112 | MATCH |
+| `realcore/file/ps2/filesys` | `FILESYS_atomic` | 96 | MATCH |
+| `realcore/file/ps2/filesys` | `iFILESYS_CommandCompleteCallback` | 160 | 89.8% |
 | `realcore/file/ps2/filesys` | `func_002396C8` | 8 | MATCH |
-| `realcore/file/ps2/filesys` | `func_002396D0` | 232 | stub |
-| `realcore/file/ps2/filesys` | `func_002397B8` | 232 | stub |
-| `realcore/file/cmn/locatbig` | `func_002398A0` | 616 | stub |
-| `realcore/file/cmn/locatbig` | `func_00239B08` | 168 | stub |
-| `realcore/file/cmn/locatbig` | `func_00239BB0` | 88 | stub |
-| `realcore/file/cmn/locatbig` | `func_00239C08` | 72 | stub |
-| `realcore/file/cmn/locatbig` | `BIG_locate` | 72 | stub |
-| `realcore/file/cmn/locatbig` | `func_00239C98` | 48 | stub |
-| `realcore/file/cmn/locatbig` | `func_00239CC8` | 176 | stub |
-| `realcore/file/cmn/syncfile` | `func_00239D78` | 32 | stub |
-| `realcore/file/cmn/syncfile` | `func_00239D98` | 96 | stub |
-| `realcore/file/cmn/syncfile` | `func_00239DF8` | 168 | stub |
-| `realcore/file/cmn/syncfile` | `func_00239EA0` | 272 | stub |
-| `realcore/file/cmn/syncfile` | `func_00239FB0` | 112 | stub |
-| `realcore/file/cmn/syncfile` | `func_0023A020` | 176 | stub |
-| `realcore/file/cmn/syncfile` | `func_0023A0D0` | 176 | stub |
-| `realcore/file/cmn/syncfile` | `func_0023A180` | 88 | stub |
-| `realcore/file/cmn/syncfile` | `func_0023A1D8` | 88 | stub |
-| `realcore/file/cmn/syncfile` | `func_0023A230` | 88 | stub |
-| `realcore/file/cmn/syncfile` | `FILESYS_addbigsync` | 112 | stub |
-| `realcore/file/cmn/syncfile` | `FILESYS_delbigsync` | 88 | stub |
-| `realcore/file/cmn/syncfile` | `FILESYS_existssync` | 88 | stub |
-| `realcore/file/cmn/syncfile` | `func_0023A3A8` | 88 | stub |
-| `realcore/file/cmn/syncfile` | `func_0023A400` | 40 | stub |
-| `mem/galloc` | `func_0023A428` | 32 | stub |
-| `mem/memalloc` | `REAL__MEM_alloc` | 1360 | stub |
-| `mem/memalloc` | `REAL__MEM_free` | 424 | stub |
-| `mem/memalloc` | `func_0023AB40` | 32 | stub |
-| `mem/memclass` | `func_0023AB60` | 96 | stub |
-| `mem/memclass` | `func_0023ABC0` | 216 | stub |
-| `mem/memclass` | `func_0023AC98` | 48 | stub |
-| `mem/memclass` | `func_0023ACC8` | 656 | stub |
-| `mem/memclass` | `func_0023AF58` | 104 | stub |
-| `mem/memclass` | `func_0023AFC0` | 112 | stub |
-| `mem/memclass` | `func_0023B030` | 64 | stub |
-| `mem/memclass` | `func_0023B070` | 128 | stub |
-| `mem/memclass` | `func_0023B0F0` | 128 | stub |
-| `mem/memclass` | `func_0023B170` | 88 | stub |
-| `mem/meminit` | `func_0023B1C8` | 216 | stub |
-| `mem/meminit` | `func_0023B2A0` | 136 | stub |
-| `mem/meminit` | `func_0023B328` | 192 | stub |
-| `mem/memstd` | `func_0023B3E8` | 112 | stub |
-| `mem/memstd` | `func_0023B458` | 8 | stub |
-| `mem/memstd` | `func_0023B460` | 8 | stub |
-| `mem/memstd` | `func_0023B468` | 72 | stub |
-| `mem/memstd` | `func_0023B4B0` | 8 | stub |
-| `mem/memstd` | `func_0023B4B8` | 32 | stub |
-| `mem/memvalid` | `func_0023B4D8` | 352 | stub |
-| `mem/memvalid` | `func_0023B638` | 544 | stub |
-| `mem/memvalid` | `func_0023B858` | 112 | stub |
-| `_Unknown/tu_0023B8C8` | `func_0023B8C8` | 40 | stub |
-| `_Unknown/tu_0023B8C8` | `func_0023B8F0` | 24 | stub |
-| `_Unknown/tu_0023B8C8` | `func_0023B908` | 16 | stub |
-| `_Unknown/tu_0023B8C8` | `func_0023B918` | 12 | stub |
-| `_Unknown/tu_0023B8C8` | `func_0023B924` | 200 | stub |
-| `_Unknown/tu_0023B8C8` | `func_0023B9EC` | 104 | stub |
-| `_Unknown/tu_0023B8C8` | `func_0023BA54` | 32 | stub |
-| `_Unknown/tu_0023B8C8` | `func_0023BA74` | 40 | stub |
-| `_Unknown/tu_0023B8C8` | `func_0023BA9C` | 36 | stub |
-| `realcore/system/cmn/memcopy` | `MEM_copy` | 272 | stub |
-| `realcore/system/cmn/memfill` | `MEM_fill` | 256 | stub |
-| `realcore/system/cmn/memmove` | `func_0023BCD0` | 96 | stub |
-| `realcore/system/cmn/radix` | `func_0023BD30` | 16 | stub |
-| `realcore/system/cmn/radix` | `func_0023BD40` | 408 | stub |
-| `realcore/system/cmn/ssort` | `SORT_shell` | 272 | stub |
-| `realcore/system/cmn/validadr` | `func_0023BFE8` | 8 | stub |
-| `shape/cmn/locatshp` | `func_0023BFF0` | 152 | stub |
-| `shape/cmn/locatshp` | `func_0023C088` | 148 | stub |
-| `shape/cmn/locatshp` | `func_0023C11C` | 12 | stub |
-| `shape/cmn/shpsubs` | `func_0023C128__FPvi` | 40 | stub |
-| `shape/cmn/shpsubs` | `func_0023C150` | 64 | stub |
-| `realcore/file/cmn/stream` | `func_0023C190` | 152 | stub |
-| `realcore/file/cmn/stream` | `func_0023C228` | 112 | stub |
-| `realcore/file/cmn/stream` | `func_0023C298` | 504 | stub |
-| `realcore/file/cmn/stream` | `func_0023C490` | 72 | stub |
-| `realcore/file/cmn/stream` | `func_0023C4D8` | 96 | stub |
-| `realcore/file/cmn/stream` | `func_0023C538` | 296 | stub |
-| `realcore/file/cmn/stream` | `func_0023C660` | 400 | stub |
-| `realcore/file/cmn/stream` | `func_0023C7F0` | 704 | stub |
-| `realcore/file/cmn/stream` | `func_0023CAB0` | 584 | stub |
-| `realcore/file/cmn/stream` | `func_0023CCF8` | 328 | stub |
-| `realcore/file/cmn/stream` | `func_0023CE40` | 912 | stub |
-| `realcore/file/cmn/stream` | `func_0023D1D0` | 440 | stub |
-| `realcore/file/cmn/stream` | `func_0023D388` | 288 | stub |
-| `realcore/file/cmn/stream` | `func_0023D4A8` | 240 | stub |
-| `realcore/file/cmn/stream` | `func_0023D598` | 248 | stub |
-| `realcore/file/cmn/stream` | `func_0023D690` | 40 | stub |
-| `realcore/file/cmn/stream` | `func_0023D6B8` | 184 | stub |
-| `realcore/file/cmn/stream` | `func_0023D770` | 184 | stub |
-| `realcore/file/cmn/stream` | `func_0023D828` | 64 | stub |
-| `realcore/file/cmn/stream` | `func_0023D868` | 104 | stub |
-| `realcore/file/cmn/stream` | `func_0023D8D0` | 104 | stub |
-| `realcore/file/cmn/stream` | `func_0023D938` | 96 | stub |
-| `realcore/file/cmn/stream` | `func_0023D998` | 72 | stub |
-| `realcore/file/cmn/stream` | `func_0023D9E0` | 360 | stub |
-| `realcore/file/cmn/stream` | `func_0023DB48` | 72 | stub |
-| `realcore/file/cmn/stream` | `func_0023DB90` | 64 | stub |
-| `realcore/file/cmn/stream` | `func_0023DBD0` | 88 | stub |
-| `realcore/file/cmn/stream` | `func_0023DC28` | 72 | stub |
-| `realcore/file/cmn/stream` | `func_0023DC70` | 64 | stub |
-| `realcore/file/cmn/stream` | `func_0023DCB0` | 136 | stub |
-| `realcore/std/cmn/vsprintf` | `func_0023DD38` | 1888 | stub |
-| `realcore/std/cmn/vsprintf` | `func_0023E498` | 72 | stub |
-| `realcore/system/cmn/exit` | `func_0023E4E0` | 96 | stub |
-| `realcore/system/cmn/exit` | `func_0023E540` | 112 | stub |
-| `realcore/system/cmn/exit` | `func_0023E5B0` | 80 | stub |
-| `realcore/system/cmn/nullfunc` | `func_0023E600` | 8 | stub |
-| `realcore/system/cmn/systask` | `func_0023E608` | 216 | stub |
-| `realcore/system/cmn/systask` | `func_0023E6E0` | 176 | stub |
-| `realcore/system/cmn/systask` | `func_0023E790` | 104 | stub |
-| `realcore/system/cmn/systask` | `func_0023E7F8` | 104 | stub |
-| `realcore/system/ps2/threads` | `func_0023E860` | 152 | stub |
-| `realcore/system/ps2/threads` | `func_0023E8F8` | 176 | stub |
-| `realcore/system/ps2/threads` | `func_0023E9A8` | 64 | stub |
-| `realcore/system/ps2/threads` | `func_0023E9E8` | 88 | stub |
-| `realcore/system/ps2/threads` | `func_0023EA40` | 8 | stub |
-| `realcore/system/ps2/threads` | `func_0023EA48` | 8 | stub |
-| `realcore/system/ps2/threads` | `func_0023EA50` | 8 | stub |
-| `realcore/system/ps2/threads` | `func_0023EA58` | 8 | stub |
-| `realcore/system/ps2/threads` | `func_0023EA60` | 56 | stub |
-| `realcore/system/ps2/threads` | `func_0023EA98` | 56 | stub |
-| `realcore/system/ps2/threads` | `func_0023EAD0` | 56 | stub |
-| `realcore/system/ps2/threads` | `func_0023EB08` | 216 | stub |
-| `realcore/system/ps2/threads` | `func_0023EBE0` | 88 | stub |
-| `realcore/system/ps2/threads` | `func_0023EC38` | 80 | stub |
-| `realcore/system/ps2/threads` | `func_0023EC88` | 96 | stub |
-| `realcore/system/ps2/threads` | `func_0023ECE8` | 32 | stub |
-| `realcore/system/ps2/threads` | `func_0023ED08` | 64 | stub |
-| `realcore/system/ps2/threads` | `func_0023ED48` | 128 | stub |
-| `realcore/system/ps2/threads` | `func_0023EDC8` | 40 | stub |
-| `realcore/system/ps2/threads` | `func_0023EDF0` | 32 | stub |
-| `realcore/system/ps2/threads` | `func_0023EE10` | 72 | stub |
-| `realcore/system/ps2/threads` | `func_0023EE58` | 128 | stub |
-| `realcore/system/ps2/threads` | `func_0023EED8` | 56 | stub |
-| `realcore/system/cmn/timer` | `func_0023EF10` | 96 | stub |
-| `realcore/system/cmn/timer` | `func_0023EF70` | 56 | stub |
-| `realcore/system/cmn/timer` | `func_0023EFA8` | 24 | stub |
-| `realcore/system/cmn/timer` | `func_0023EFC0` | 16 | stub |
-| `realcore/system/cmn/timer` | `func_0023EFD0` | 24 | stub |
-| `realcore/system/cmn/timer` | `func_0023EFE8` | 72 | stub |
-| `realcore/system/cmn/timer` | `func_0023F030` | 16 | stub |
-| `realcore/system/cmn/timer` | `func_0023F040` | 24 | stub |
-| `realcore/system/cmn/timer` | `func_0023F058` | 56 | stub |
-| `realcore/codec/cmn/unbtree` | `func_0023F090` | 112 | stub |
-| `realcore/codec/cmn/unbtree` | `func_0023F100` | 528 | stub |
-| `realcore/codec/cmn/undxt` | `func_0023F310` | 840 | stub |
-| `realcore/codec/cmn/unhuff` | `func_0023F658` | 32 | stub |
-| `realcore/codec/cmn/unhuff` | `func_0023F678` | 3312 | stub |
+| `realcore/file/ps2/filesys` | `func_002396D0` | 232 | MATCH |
+| `realcore/file/ps2/filesys` | `func_002397B8` | 232 | 15.1% |
+| `realcore/file/cmn/locatbig` | `BIG_locateentryz` | 616 | 88.5% |
+| `realcore/file/cmn/locatbig` | `BIG_count` | 168 | 91.4% |
+| `realcore/file/cmn/locatbig` | `BIG_name` | 88 | MATCH |
+| `realcore/file/cmn/locatbig` | `BIG_pointer` | 72 | MATCH |
+| `realcore/file/cmn/locatbig` | `BIG_locate` | 72 | MATCH |
+| `realcore/file/cmn/locatbig` | `BIG_locateoffset` | 48 | MATCH |
+| `realcore/file/cmn/locatbig` | `BIG_locatemany` | 176 | 91.2% |
+| `realcore/file/cmn/locatbig` | `BIG_locateentry` | 32 | MATCH |
+| `realcore/file/cmn/locatbig` | `BIG_typeofheader` | 96 | 80.8% |
+| `realcore/file/cmn/locatbig` | `BIG_sizeofheader` | 168 | 91.4% |
+| `realcore/file/cmn/syncfile` | `func_00239EA0` | 272 | MATCH |
+| `realcore/file/cmn/syncfile` | `FILESYS_opensync` | 112 | MATCH |
+| `realcore/file/cmn/syncfile` | `FILESYS_readsync` | 176 | 84.5% |
+| `realcore/file/cmn/syncfile` | `FILESYS_writesync` | 176 | 84.5% |
+| `realcore/file/cmn/syncfile` | `FILESYS_closesync` | 88 | MATCH |
+| `realcore/file/cmn/syncfile` | `FILESYS_sizesync` | 88 | MATCH |
+| `realcore/file/cmn/syncfile` | `func_0023A230` | 88 | MATCH |
+| `realcore/file/cmn/syncfile` | `FILESYS_addbigsync` | 112 | MATCH |
+| `realcore/file/cmn/syncfile` | `FILESYS_delbigsync` | 88 | MATCH |
+| `realcore/file/cmn/syncfile` | `FILESYS_existssync` | 88 | MATCH |
+| `realcore/file/cmn/syncfile` | `func_0023A3A8` | 88 | 90.9% |
+| `realcore/file/cmn/syncfile` | `func_0023A400` | 40 | MATCH |
+| `mem/galloc` | `func_0023A428` | 32 | 17.5% |
+| `mem/memalloc` | `REAL__MEM_alloc` | 1360 | 83.1% |
+| `mem/memalloc` | `REAL__MEM_free` | 424 | 86.9% |
+| `mem/memalloc` | `func_0023AB40` | 32 | MATCH |
+| `mem/memclass` | `func_0023AB60` | 96 | 99.8% |
+| `mem/memclass` | `MEM_initblock` | 216 | 80.8% |
+| `mem/memclass` | `func_0023AC98` | 48 | MATCH |
+| `mem/memclass` | `func_0023ACC8__FiPCcPviiiiiiiiPFv_i` | 656 | 77.8% |
+| `mem/memclass` | `func_0023AF58__Fi` | 104 | MATCH |
+| `mem/memclass` | `MEMCLASS_remove` | 112 | MATCH |
+| `mem/memclass` | `func_0023B030__Fv` | 64 | MATCH |
+| `mem/memclass` | `func_0023B070__Fv` | 128 | 81.1% |
+| `mem/memclass` | `func_0023B0F0__Fi` | 128 | 81.1% |
+| `mem/memclass` | `MEM_totalunused` | 88 | MATCH |
+| `mem/meminit` | `func_0023B1C8` | 216 | 77.1% |
+| `mem/meminit` | `func_0023B2A0` | 136 | 99.8% |
+| `mem/meminit` | `func_0023B328` | 192 | 84.1% |
+| `mem/memstd` | `func_0023B3E8` | 112 | MATCH |
+| `mem/memstd` | `func_0023B458` | 8 | MATCH |
+| `mem/memstd` | `func_0023B460` | 8 | MATCH |
+| `mem/memstd` | `func_0023B468` | 72 | MATCH |
+| `mem/memstd` | `func_0023B4B0` | 8 | MATCH |
+| `mem/memstd` | `MEM_tailsize` | 32 | MATCH |
+| `mem/memvalid` | `func_0023B4D8` | 352 | 85.6% |
+| `mem/memvalid` | `func_0023B638` | 544 | 80.5% |
+| `mem/memvalid` | `func_0023B858` | 112 | 42.5% |
+| `realcore/system/cmn/blkfill` | `func_0023B8C8` | 40 | 85.5% |
+| `realcore/system/cmn/blkfill` | `func_0023B8F0` | 24 | MATCH |
+| `realcore/system/cmn/blkfill` | `func_0023B908` | 16 | MATCH |
+| `realcore/system/cmn/blkfill` | `func_0023B918` | 12 | MATCH |
+| `realcore/system/cmn/crc` | `func_0023B924` | 200 | 53.9% |
+| `realcore/system/cmn/getm` | `func_0023B9EC` | 104 | 30.7% |
+| `realcore/system/cmn/getm` | `func_0023BA54` | 32 | 68.8% |
+| `realcore/system/cmn/getm` | `func_0023BA74` | 40 | 57.5% |
+| `realcore/system/cmn/getm` | `func_0023BA9C` | 36 | 41.7% |
+| `realcore/system/cmn/memcopy` | `MEM_copy` | 272 | 0.0% |
+| `realcore/system/cmn/memfill` | `MEM_fill` | 256 | 0.0% |
+| `realcore/system/cmn/memmove` | `MEM_move` | 96 | MATCH |
+| `realcore/system/cmn/radix` | `func_0023BD30` | 16 | MATCH |
+| `realcore/system/cmn/radix` | `func_0023BD40` | 408 | 91.6% |
+| `realcore/system/cmn/ssort` | `SORT_shell` | 272 | MATCH |
+| `realcore/system/cmn/validadr` | `func_0023BFE8` | 8 | MATCH |
+| `shape/cmn/locatshp` | `func_0023BFF0` | 152 | 56.4% |
+| `shape/cmn/locatshp` | `func_0023C088` | 148 | 57.9% |
+| `shape/cmn/locatshp` | `func_0023C11C` | 12 | 46.7% |
+| `shape/cmn/shpsubs` | `SHAPE_pointer__FPvi` | 40 | 70.5% |
+| `shape/cmn/shpsubs` | `SHAPE_name` | 64 | 3.4% |
+| `realcore/file/cmn/stream` | `decbufferusage__FP15STREAMHEADERtagi` | 152 | MATCH |
+| `realcore/file/cmn/stream` | `queuerequest__FP15STREAMHEADERtagP16REQUESTSTRUCTtag` | 112 | 89.1% |
+| `realcore/file/cmn/stream` | `parsechunks__FP15STREAMHEADERtag` | 504 | MATCH |
+| `realcore/file/cmn/stream` | `opencallback__FiiPv` | 72 | MATCH |
+| `realcore/file/cmn/stream` | `closecallback__FiiPv` | 96 | MATCH |
+| `realcore/file/cmn/stream` | `readcallback__FiiPv` | 296 | MATCH |
+| `realcore/file/cmn/stream` | `startnextrequest__FP15STREAMHEADERtagi` | 400 | 98.7% |
+| `realcore/file/cmn/stream` | `restartstream__FP15STREAMHEADERtagi` | 704 | 69.5% |
+| `realcore/file/cmn/stream` | `STREAM_create` | 584 | 99.8% |
+| `realcore/file/cmn/stream` | `STREAM_queuefile` | 328 | 97.0% |
+| `realcore/file/cmn/stream` | `STREAM_cancelrequest` | 912 | 67.2% |
+| `realcore/file/cmn/stream` | `STREAM_kill` | 440 | 96.5% |
+| `realcore/file/cmn/stream` | `STREAM_get` | 288 | 97.1% |
+| `realcore/file/cmn/stream` | `STREAM_release` | 240 | MATCH |
+| `realcore/file/cmn/stream` | `STREAM_taprequestid` | 248 | MATCH |
+| `realcore/file/cmn/stream` | `STREAM_overhead` | 40 | MATCH |
+| `realcore/file/cmn/stream` | `STREAM_setfilter` | 184 | 97.4% |
+| `realcore/file/cmn/stream` | `STREAM_destroy` | 184 | MATCH |
+| `realcore/file/cmn/stream` | `STREAM_setpriority` | 64 | 99.2% |
+| `realcore/file/cmn/stream` | `STREAM_setgreedylevel` | 104 | MATCH |
+| `realcore/file/cmn/stream` | `STREAM_setgreedystate` | 104 | MATCH |
+| `realcore/file/cmn/stream` | `STREAM_taphandle` | 96 | MATCH |
+| `realcore/file/cmn/stream` | `STREAM_tapnum` | 72 | MATCH |
+| `realcore/file/cmn/stream` | `STREAM_queuemem` | 360 | 96.2% |
+| `realcore/file/cmn/stream` | `STREAM_gettable` | 72 | MATCH |
+| `realcore/file/cmn/stream` | `STREAM_state` | 64 | MATCH |
+| `realcore/file/cmn/stream` | `STREAM_isendofstream` | 88 | MATCH |
+| `realcore/file/cmn/stream` | `STREAM_buffersize` | 72 | MATCH |
+| `realcore/file/cmn/stream` | `STREAM_bufferusage` | 64 | MATCH |
+| `realcore/file/cmn/stream` | `STREAM_requeststate` | 136 | MATCH |
+| `realcore/std/cmn/vsprintf` | `func_0023DD38` | 1888 | 55.1% |
+| `realcore/std/cmn/vsprintf` | `func_0023E498` | 72 | 68.9% |
+| `realcore/system/cmn/exit` | `REAL_exit` | 96 | MATCH |
+| `realcore/system/cmn/exit` | `REAL_addexit` | 112 | MATCH |
+| `realcore/system/cmn/exit` | `REAL_removeexit` | 80 | MATCH |
+| `realcore/system/cmn/nullfunc` | `func_0023E600` | 8 | MATCH |
+| `realcore/system/cmn/systask` | `SYNCTASK_run` | 216 | MATCH |
+| `realcore/system/cmn/systask` | `SYNCTASK_add` | 176 | 86.6% |
+| `realcore/system/cmn/systask` | `SYNCTASK_del` | 104 | MATCH |
+| `realcore/system/cmn/systask` | `SYNCTASK_runticks` | 104 | MATCH |
+| `realcore/system/ps2/threads` | `func_0023E860` | 152 | MATCH |
+| `realcore/system/ps2/threads` | `THREAD_yieldticks` | 176 | MATCH |
+| `realcore/system/ps2/threads` | `THREAD_yield` | 64 | MATCH |
+| `realcore/system/ps2/threads` | `THREAD_setpriority` | 88 | 79.0% |
+| `realcore/system/ps2/threads` | `func_0023EA40` | 8 | 0.0% |
+| `realcore/system/ps2/threads` | `func_0023EA48` | 8 | 0.0% |
+| `realcore/system/ps2/threads` | `func_0023EA50` | 8 | 0.0% |
+| `realcore/system/ps2/threads` | `func_0023EA58` | 8 | 0.0% |
+| `realcore/system/ps2/threads` | `func_0023EA60` | 56 | MATCH |
+| `realcore/system/ps2/threads` | `THREAD_init` | 56 | MATCH |
+| `realcore/system/ps2/threads` | `THREAD_create` | 56 | MATCH |
+| `realcore/system/ps2/threads` | `THREAD_createparam` | 216 | MATCH |
+| `realcore/system/ps2/threads` | `THREAD_iscurrent` | 88 | MATCH |
+| `realcore/system/ps2/threads` | `THREAD_getpriority` | 80 | MATCH |
+| `realcore/system/ps2/threads` | `THREAD_destroy` | 96 | MATCH |
+| `realcore/system/ps2/threads` | `THREAD_testexit` | 32 | MATCH |
+| `realcore/system/ps2/threads` | `THREAD_waitexit` | 64 | MATCH |
+| `realcore/system/ps2/threads` | `THREAD_exit` | 128 | MATCH |
+| `realcore/system/ps2/threads` | `func_0023EDC8` | 40 | MATCH |
+| `realcore/system/ps2/threads` | `func_0023EDF0` | 32 | MATCH |
+| `realcore/system/ps2/threads` | `func_0023EE10` | 72 | MATCH |
+| `realcore/system/ps2/threads` | `func_0023EE58` | 128 | MATCH |
+| `realcore/system/ps2/threads` | `func_0023EED8` | 56 | MATCH |
+| `realcore/system/ps2/addtimer` | `TIMER_addtask` | 96 | MATCH |
+| `realcore/system/ps2/addtimer` | `TIMER_removetask` | 56 | MATCH |
+| `realcore/system/cmn/timer` | `TIMER_reset` | 24 | MATCH |
+| `realcore/system/cmn/timer` | `TIMER_gettick` | 16 | MATCH |
+| `realcore/system/cmn/timer` | `TIMER_elapsedticks` | 24 | MATCH |
+| `realcore/system/cmn/timer` | `TIMER_waitticks` | 72 | MATCH |
+| `realcore/system/cmn/timer` | `TIMER_settimeout` | 16 | MATCH |
+| `realcore/system/cmn/timer` | `TIMER_testtimeout` | 24 | MATCH |
+| `realcore/system/cmn/timer` | `TIMER_waittimeout` | 56 | MATCH |
+| `realcore/codec/cmn/unbtree` | `func_0023F090` | 112 | MATCH |
+| `realcore/codec/cmn/unbtree` | `func_0023F100` | 528 | 35.7% |
+| `realcore/codec/cmn/undxt` | `func_0023F310` | 840 | 41.6% |
+| `realcore/codec/cmn/unhuff` | `func_0023F658` | 32 | MATCH |
+| `realcore/codec/cmn/unhuff` | `func_0023F678` | 3312 | 16.8% |
 | `realcore/system/cmn/callback` | `func_00240368` | 8 | MATCH |
-| `realcore/system/cmn/callback` | `func_00240370` | 24 | stub |
-| `realcore/system/cmn/callback` | `func_00240388` | 16 | stub |
-| `lib/spch/spchevnt` | `func_00240398` | 64 | stub |
-| `lib/spch/spchevnt` | `func_002403D8` | 96 | stub |
-| `lib/spch/spchevnt` | `func_00240438` | 96 | stub |
-| `lib/spch/spchevnt` | `func_00240498` | 96 | stub |
-| `lib/spch/spchevnt` | `func_002404F8` | 48 | stub |
-| `lib/spch/spchevnt` | `func_00240528` | 80 | stub |
-| `lib/spch/spchevnt` | `func_00240578` | 176 | stub |
-| `lib/spch/spchevnt` | `func_00240628` | 376 | stub |
-| `lib/spch/spchevnt` | `func_002407A0` | 48 | stub |
-| `lib/spch/spchevnt` | `func_002407D0` | 544 | stub |
-| `lib/spch/spchevnt` | `func_002409F0` | 16 | stub |
-| `lib/spch/spchevnt` | `func_00240A00` | 88 | stub |
-| `lib/spch/spchevnt` | `func_00240A58` | 592 | stub |
-| `lib/spch/spchevnt` | `func_00240CA8` | 304 | stub |
-| `lib/spch/spchevnt` | `func_00240DD8` | 112 | stub |
-| `lib/spch/spchevnt` | `func_00240E48` | 24 | stub |
-| `lib/spch/spchevnt` | `func_00240E60` | 272 | stub |
-| `lib/spch/spchevnt` | `func_00240F70` | 368 | stub |
-| `lib/spch/spchevnt` | `func_002410E0` | 40 | stub |
-| `lib/spch/spchevnt` | `func_00241108` | 104 | stub |
-| `lib/spch/spchevnt` | `func_00241170` | 8 | stub |
-| `lib/spch/spchevnt` | `func_00241178` | 264 | stub |
-| `lib/spch/spchevnt` | `func_00241280` | 32 | stub |
-| `lib/spch/spchevnt` | `func_002412A0` | 8 | stub |
-| `lib/spch/spchpick` | `func_002412A8` | 8 | stub |
-| `lib/spch/spchpick` | `func_002412B0` | 168 | stub |
-| `lib/spch/spchpick` | `func_00241358` | 288 | stub |
-| `lib/spch/spchpick` | `func_00241478` | 96 | stub |
-| `lib/spch/spchpick` | `func_002414D8` | 56 | stub |
-| `lib/spch/spchpick` | `func_00241510` | 152 | stub |
-| `lib/spch/spchpick` | `func_002415A8` | 152 | stub |
-| `lib/spch/spchpick` | `func_00241640` | 416 | stub |
-| `lib/spch/spchpick` | `func_002417E0` | 48 | stub |
-| `lib/spch/spchpick` | `func_00241810` | 160 | stub |
-| `lib/spch/spchpick` | `func_002418B0` | 40 | stub |
-| `lib/spch/spchpick` | `func_002418D8` | 368 | stub |
-| `lib/spch/spchpick` | `func_00241A48` | 72 | stub |
-| `lib/spch/spchpick` | `func_00241A90` | 72 | stub |
-| `lib/spch/spchpick` | `func_00241AD8` | 320 | stub |
-| `lib/spch/spchpick` | `func_00241C18` | 208 | stub |
-| `lib/spch/spchpick` | `func_00241CE8` | 136 | stub |
-| `lib/spch/spchpick` | `func_00241D70` | 192 | stub |
-| `lib/spch/spchpick` | `func_00241E30` | 200 | stub |
-| `lib/spch/spchpick` | `func_00241EF8` | 368 | stub |
-| `lib/spch/spchpick` | `func_00242068` | 360 | stub |
-| `lib/spch/spchpick` | `func_002421D0` | 16 | stub |
-| `lib/spch/spchpick` | `func_002421E0` | 136 | stub |
-| `lib/spch/spchpick` | `func_00242268` | 264 | stub |
-| `lib/spch/spchpick` | `func_00242370` | 40 | stub |
-| `lib/spch/spchpick` | `func_00242398` | 312 | stub |
-| `lib/spch/spchpick` | `func_002424D0` | 760 | stub |
-| `lib/spch/spchpick` | `func_002427C8` | 176 | stub |
-| `lib/spch/spchpick` | `func_00242878` | 8 | stub |
-| `lib/spch/spchrule` | `func_00242880` | 176 | stub |
-| `lib/spch/spchrule` | `func_00242930` | 96 | stub |
-| `lib/spch/spchrule` | `func_00242990` | 304 | stub |
-| `lib/spch/spchrule` | `func_00242AC0` | 456 | stub |
-| `lib/spch/spchrule` | `func_00242C88` | 40 | stub |
-| `lib/spch/spchinit` | `func_00242CB0` | 72 | stub |
-| `lib/spch/spchinit` | `func_00242CF8` | 72 | stub |
-| `lib/spch/spchinit` | `func_00242D40` | 128 | stub |
-| `lib/spch/spchinit` | `func_00242DC0` | 40 | stub |
-| `lib/spch/spchinit` | `func_00242DE8` | 32 | stub |
-| `lib/spch/spchinit` | `func_00242E08` | 32 | stub |
-| `lib/spch/spchinit` | `func_00242E28` | 72 | stub |
-| `lib/spch/spchinit` | `func_00242E70` | 120 | stub |
-| `lib/spch/spchinit` | `func_00242EE8` | 16 | stub |
-| `lib/spch/spchinit` | `func_00242EF8` | 48 | stub |
-| `lib/spch/spchbank` | `func_00242F28` | 96 | stub |
-| `lib/spch/spchbank` | `func_00242F88` | 96 | stub |
-| `lib/spch/spchbank` | `func_00242FE8` | 104 | stub |
-| `lib/spch/spchbank` | `func_00243050` | 64 | stub |
-| `lib/spch/spchbank` | `func_00243090` | 32 | stub |
-| `lib/spch/spchbank` | `func_002430B0` | 136 | stub |
-| `lib/spch/spchbank` | `func_00243138` | 176 | stub |
-| `lib/spch/spchbank` | `func_002431E8` | 192 | stub |
-| `lib/spch/spchbank` | `func_002432A8` | 256 | stub |
-| `lib/spch/spchrand` | `func_002433A8` | 240 | stub |
-| `lib/spch/spchrand` | `func_00243498` | 112 | stub |
-| `lib/spch/spchrand` | `func_00243508` | 168 | stub |
-| `lib/spch/spchrand` | `func_002435B0` | 72 | stub |
-| `lib/spch/spchrand` | `func_002435F8` | 64 | stub |
-| `lib/spch/spchrand` | `func_00243638` | 264 | stub |
-| `lib/spch/spchrslv` | `func_00243740` | 224 | stub |
-| `lib/spch/spchrslv` | `func_00243820` | 48 | stub |
-| `lib/spch/spchrslv` | `func_00243850` | 32 | stub |
-| `lib/spch/spchsamp` | `func_00243870` | 40 | stub |
-| `lib/spch/spchsamp` | `func_00243898` | 360 | stub |
+| `lib/spch/spchevnt` | `func_00240370` | 24 | MATCH |
+| `lib/spch/spchevnt` | `func_00240388` | 16 | MATCH |
+| `lib/spch/spchevnt` | `iSPCH_SearchEventDat` | 64 | MATCH |
+| `lib/spch/spchevnt` | `iSPCH_FindEventDatInfo` | 96 | MATCH |
+| `lib/spch/spchevnt` | `iSPCH_FindEvent` | 96 | MATCH |
+| `lib/spch/spchevnt` | `func_00240498` | 96 | MATCH |
+| `lib/spch/spchevnt` | `iSPCH_InitEventDat` | 48 | MATCH |
+| `lib/spch/spchevnt` | `func_00240528` | 80 | MATCH |
+| `lib/spch/spchevnt` | `iSPCH_InitEventQueue` | 176 | MATCH |
+| `lib/spch/spchevnt` | `iSPCH_FindEventSlot` | 376 | 90.2% |
+| `lib/spch/spchevnt` | `iSPCH_CheckLastEventIndex` | 48 | MATCH |
+| `lib/spch/spchevnt` | `iSPCH_AddEvent` | 544 | 89.0% |
+| `lib/spch/spchevnt` | `func_002409F0` | 16 | MATCH |
+| `lib/spch/spchevnt` | `iSPCH_EventInFollowGroup` | 88 | MATCH |
+| `lib/spch/spchevnt` | `iSPCH_ChooseEventSearch` | 592 | 97.9% |
+| `lib/spch/spchevnt` | `iSPCH_ChooseEvent` | 304 | 81.0% |
+| `lib/spch/spchevnt` | `func_00240DD8` | 112 | MATCH |
+| `lib/spch/spchevnt` | `func_00240E48` | 24 | MATCH |
+| `lib/spch/spchevnt` | `iSPCH_ClearEvent` | 272 | MATCH |
+| `lib/spch/spchevnt` | `iSPCH_ClearOldEvents` | 368 | MATCH |
+| `lib/spch/spchevnt` | `func_002410E0` | 40 | MATCH |
+| `lib/spch/spchevnt` | `SPCH_Play` | 104 | MATCH |
+| `lib/spch/spchevnt` | `func_00241170` | 8 | MATCH |
+| `lib/spch/spchevnt` | `SPCH_Choose` | 264 | 98.0% |
+| `lib/spch/spchevnt` | `func_00241280` | 32 | MATCH |
+| `lib/spch/spchevnt` | `func_002412A0` | 8 | MATCH |
+| `lib/spch/spchpick` | `func_002412A8` | 8 | MATCH |
+| `lib/spch/spchpick` | `iSPCH_MatchSample` | 168 | 75.8% |
+| `lib/spch/spchpick` | `iSPCH_GetPhraseBank` | 288 | 73.9% |
+| `lib/spch/spchpick` | `iSPCH_ClearCycleBit` | 96 | MATCH |
+| `lib/spch/spchpick` | `iSPCH_TestBit` | 56 | MATCH |
+| `lib/spch/spchpick` | `iSPCH_CheckTemplateSample` | 152 | MATCH |
+| `lib/spch/spchpick` | `iSPCH_SampleExists` | 152 | 94.7% |
+| `lib/spch/spchpick` | `iSPCH_ChooseSamples` | 416 | MATCH |
+| `lib/spch/spchpick` | `func_002417E0` | 48 | MATCH |
+| `lib/spch/spchpick` | `iSPCH_SentenceLength` | 160 | MATCH |
+| `lib/spch/spchpick` | `iSPCH_DecodeWeight` | 40 | MATCH |
+| `lib/spch/spchpick` | `iSPCH_OrderSentences` | 368 | MATCH |
+| `lib/spch/spchpick` | `iSPCH_RepeatEvent` | 72 | MATCH |
+| `lib/spch/spchpick` | `func_00241A90` | 72 | MATCH |
+| `lib/spch/spchpick` | `iSPCH_SentenceGetChoices` | 320 | 90.3% |
+| `lib/spch/spchpick` | `iSPCH_RandomizeSentencePicks` | 208 | MATCH |
+| `lib/spch/spchpick` | `iSPCH_IterateChoice` | 136 | MATCH |
+| `lib/spch/spchpick` | `iSPCH_ChooseSentenceIteratively` | 192 | MATCH |
+| `lib/spch/spchpick` | `iSPCH_SentenceMakeChoice` | 200 | 80.2% |
+| `lib/spch/spchpick` | `iSPCH_ConstantRuleSet` | 368 | 81.3% |
+| `lib/spch/spchpick` | `iSPCH_MakeSampleRequests` | 360 | 99.5% |
+| `lib/spch/spchpick` | `func_002421D0` | 16 | MATCH |
+| `lib/spch/spchpick` | `iSPCH_InitSentenceChoice` | 136 | MATCH |
+| `lib/spch/spchpick` | `iSPCH_SaveChosenSentence` | 264 | MATCH |
+| `lib/spch/spchpick` | `iSPCH_OneChosen` | 40 | MATCH |
+| `lib/spch/spchpick` | `iSPCH_PlayChosen` | 312 | 84.2% |
+| `lib/spch/spchpick` | `iSPCH_ChooseSentence` | 760 | 39.3% |
+| `lib/spch/spchpick` | `iSPCH_ChooseSingleSentence` | 176 | MATCH |
+| `lib/spch/spchpick` | `func_00242878` | 8 | MATCH |
+| `lib/spch/spchrule` | `iSPCH_SentenceUsesParm` | 176 | MATCH |
+| `lib/spch/spchrule` | `iSPCH_GetRuleID` | 96 | MATCH |
+| `lib/spch/spchrule` | `iSPCH_RuleSet` | 304 | MATCH |
+| `lib/spch/spchrule` | `iSPCH_GetRuleSettings` | 456 | MATCH |
+| `lib/spch/spchrule` | `iSPCH_TestRuleBits` | 40 | MATCH |
+| `lib/spch/spchinit` | `SPCH_Deinit` | 72 | MATCH |
+| `lib/spch/spchinit` | `iSPCH_InitInGame` | 72 | MATCH |
+| `lib/spch/spchinit` | `SPCH_GetSampleDataRate` | 128 | MATCH |
+| `lib/spch/spchinit` | `SPCH_InitRuleCallbacks` | 40 | 79.7% |
+| `lib/spch/spchinit` | `func_00242DE8` | 32 | MATCH |
+| `lib/spch/spchinit` | `func_00242E08` | 32 | MATCH |
+| `lib/spch/spchinit` | `func_00242E28` | 72 | 71.1% |
+| `lib/spch/spchinit` | `SPCH_Init` | 120 | MATCH |
+| `lib/spch/spchinit` | `func_00242EE8` | 16 | MATCH |
+| `lib/spch/spchinit` | `func_00242EF8` | 48 | MATCH |
+| `lib/spch/spchbank` | `SPCH_InitBankMem` | 96 | 91.4% |
+| `lib/spch/spchbank` | `func_00242F88` | 96 | MATCH |
+| `lib/spch/spchbank` | `iSPCH_FindBank` | 104 | MATCH |
+| `lib/spch/spchbank` | `iSPCH_TestSubBankBounds` | 64 | 83.7% |
+| `lib/spch/spchbank` | `SPCH_FreeBank` | 32 | MATCH |
+| `lib/spch/spchbank` | `iSPCHBank_AddToQueue` | 136 | MATCH |
+| `lib/spch/spchbank` | `iSPCHBank_GetSampleTimeInQueue` | 176 | 96.2% |
+| `lib/spch/spchbank` | `iSPCH_SetCycleBits` | 192 | 84.5% |
+| `lib/spch/spchbank` | `SPCH_AddBank` | 256 | 95.3% |
+| `lib/spch/spchrand` | `iSPCH_EACrandom` | 240 | MATCH |
+| `lib/spch/spchrand` | `func_00243498` | 112 | MATCH |
+| `lib/spch/spchrand` | `func_00243508` | 168 | MATCH |
+| `lib/spch/spchrand` | `func_002435B0` | 72 | MATCH |
+| `lib/spch/spchrand` | `func_002435F8` | 64 | MATCH |
+| `lib/spch/spchrand` | `func_00243638` | 264 | 95.1% |
+| `lib/spch/spchrslv` | `func_00243740` | 224 | MATCH |
+| `lib/spch/spchrslv` | `func_00243820` | 48 | MATCH |
+| `lib/spch/spchrslv` | `func_00243850` | 32 | MATCH |
+| `lib/spch/spchsamp` | `iSPCH_InitSampleRequest` | 40 | MATCH |
+| `lib/spch/spchsamp` | `iSPCH_GetSampleSizeData` | 360 | MATCH |

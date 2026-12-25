@@ -7,11 +7,11 @@
 extern "C" {
 #endif
 
-int func_00236908(const char* name); // the file's size; Tricky's FILE_size
-int func_00236A40(const char* name, void* address, int maxsize); // loads it at address; Tricky's FILE_loadat
+int FILE_size(const char* name); // the file's size; Tricky's FILE_size
+int FILE_loadat(const char* name, void* address, int maxsize); // loads it at address; Tricky's FILE_loadat
 // What the .mdr model loader (_Unknown/tu_0021A378) calls; the names are not known.
-int func_002368E8(const char* name);
-int func_002370D0(const char* name); // a size for the file, 0 when func_00236908 has to be asked
+int FILE_exists(const char* name);
+int FILE_unpacksize(const char* name); // a size for the file, 0 when FILE_size has to be asked
 int func_00237148(const char* name, void* address, int unknown); // loads it at address
 
 // What bx/asyncbigfile calls, under Tricky's names for the functions its source calls in the same places

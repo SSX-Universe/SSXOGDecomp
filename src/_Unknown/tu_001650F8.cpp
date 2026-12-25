@@ -66,7 +66,7 @@ struct tUnknown165568Data {
     tUnknown165568Cell Cells[1]; // at +0x70
 };
 extern "C" int func_00165568(struct tUnknown165520* grid, tUnknown165568Data* data);
-extern "C" int func_002368E8(const char* name);
+extern "C" int FILE_exists(const char* name);
 extern "C" void* func_00237128(const char* name, int flags);
 struct tUnknown165520 {
     /* 0x00 */ char* Unknown0;
@@ -277,7 +277,7 @@ INCLUDE_ASM("_Unknown/tu_001650F8", func_001654B0);
 extern "C" int func_001654B0(tUnknown165520* boxes, const char* name)
 {
     float* data = 0;
-    if (func_002368E8(name)) {
+    if (FILE_exists(name)) {
         data = static_cast<float*>(func_00237128(name, 0));
         ASSERT(data[1] == 0.01f); // the file's version
     }

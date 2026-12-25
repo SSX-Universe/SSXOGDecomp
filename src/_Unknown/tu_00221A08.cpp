@@ -18,9 +18,8 @@
 // destructor calls the tail's copy of cUnknown25EC60's.
 extern "C" {
 void* func_00237128(const char* name, int flags);                // loads a file whole; Tricky's FILE_loadpack
-void func_0023C150(void* file, int index, char* name);           // Tricky's SHAPE_name
+char* SHAPE_name(void* file, int index, char* name);           // Tricky's SHAPE_name
 }
-void* func_0023C128(void* file, int index); // Tricky's SHAPE_pointer
 
 #include "main/gametable.h"
 extern tAIUnknownRoster D_0027B810;
@@ -42,8 +41,8 @@ struct tUnknown165520 {
 };
 extern "C" {
 void func_001654B0(tUnknown165520* self, const char* path);
-int func_002370D0(const char* path);                          // the size of a file in a big file
-int func_00236908(const char* path);                          // the size of a file
+int FILE_unpacksize(const char* path);                          // the size of a file in a big file
+int FILE_size(const char* path);                          // the size of a file
 void func_0021B4F0(tPS2TGroup* group, int nodes);
 }
 struct tMdrModelFile;
@@ -240,9 +239,9 @@ extern "C" void func_00221B88(cObjUnknown346488* table, int course)
         }
     }
 
-    int size = func_002370D0(wdr);
+    int size = FILE_unpacksize(wdr);
     if (!size) {
-        size = func_00236908(wdr);
+        size = FILE_size(wdr);
     }
     size += 0x7F;
     char* block = new ("WDR-128-align", 0) char[size];
@@ -313,7 +312,7 @@ INCLUDE_ASM("_Unknown/tu_00221A08", func_00222288);
 // 81.3%: retail reloads the course data's pointer more often; registers
 extern "C" void func_00222288(cObjUnknown346488* table, const char* name)
 {
-    if (func_002368E8(name)) {
+    if (FILE_exists(name)) {
         table->Scripts = static_cast<tWorldScripts*>(func_00237128(name, 0));
     } else {
         table->Scripts = 0;
@@ -715,8 +714,8 @@ int func_00223380(cObjUnknown346488* table, const char* name)
     for (int i = 0; i < file->num; i++) {
         char shapeName[5];
         memset(shapeName, 0, sizeof(shapeName));
-        func_0023C150(file, i, shapeName);
-        SHAPE* shape = static_cast<SHAPE*>(func_0023C128(file, i));
+        SHAPE_name(file, i, shapeName);
+        SHAPE* shape = static_cast<SHAPE*>(SHAPE_pointer(file, i));
         if (shape) {
             int texture = D_00295E90.func_001BE538(shape, shapeName, 0);
             if (first == -1) {
@@ -733,7 +732,7 @@ INCLUDE_ASM("_Unknown/tu_00221A08", func_00223450__FP17cObjUnknown346488PCc);
 #ifdef SKIP_ASM
 int func_00223450(cObjUnknown346488* table, const char* name)
 {
-    if (!func_002368E8(name)) {
+    if (!FILE_exists(name)) {
         return -1;
     }
     SHAPEFILE* file = static_cast<SHAPEFILE*>(func_00237128(name, 0x10));
@@ -742,8 +741,8 @@ int func_00223450(cObjUnknown346488* table, const char* name)
     for (int i = 0; i < file->num; i++) {
         char shapeName[5];
         memset(shapeName, 0, sizeof(shapeName));
-        func_0023C150(file, i, shapeName);
-        SHAPE* shape = static_cast<SHAPE*>(func_0023C128(file, i));
+        SHAPE_name(file, i, shapeName);
+        SHAPE* shape = static_cast<SHAPE*>(SHAPE_pointer(file, i));
         if (shape) {
             int texture = D_00295E90.func_001BE538(shape, shapeName, 0);
             if (first == -1) {

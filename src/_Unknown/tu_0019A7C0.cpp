@@ -10,7 +10,7 @@ class cUnknownTextTable;
 
 extern "C" {
 // Formats into a 16-bit buffer from an argument list (Tricky's USTR_vsprintf).
-int func_002348D8(unsigned short* dest, const unsigned short* format, va_list args);
+int USTR_vsprintf(unsigned short* dest, const unsigned short* format, va_list args);
 }
 int func_0025BCF8(const char* text); // the length of a text
 const unsigned short* func_00234E80(cUnknownTextTable* table, int id); // the text of a string id
@@ -87,7 +87,7 @@ void func_0019A8A8(unsigned short* dest, const unsigned short* format, ...)
 {
     va_list args;
     va_start(args, format);
-    func_002348D8(dest, format, args);
+    USTR_vsprintf(dest, format, args);
     va_end(args);
 }
 #endif
@@ -109,7 +109,7 @@ void func_0019A8F0(unsigned short* dest, const char* format, ...)
 
     va_list args;
     va_start(args, format);
-    func_002348D8(dest, wideFormat, args);
+    USTR_vsprintf(dest, wideFormat, args);
 }
 #endif
 

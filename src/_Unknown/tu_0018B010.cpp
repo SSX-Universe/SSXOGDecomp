@@ -102,8 +102,8 @@ struct tSemaParam {
 
 extern "C" {
 // Not named yet, in units that are not split.
-void func_0023E6E0(void* handler, int a, int b);
-void func_0023E790(void* handler);
+void SYNCTASK_add(void* handler, int a, int b);
+void SYNCTASK_del(void* handler);
 void func_002479D0(void (*handler)(int reason));
 void func_00247B40(int type, void* stack, int size);
 int func_002486D0(int sector, int sectors, void* dest, tDiscMode* mode); // starts a read
@@ -410,7 +410,7 @@ void func_0018B628()
         }
         delay <<= 1;
     }
-    func_0023E790(func_0018B628);
+    SYNCTASK_del(func_0018B628);
     func_00247B40(0xB, D_00286380, 0x800);
     func_002479D0(func_0018B358);
     func_00264600(D_00285B00.Semaphore);
@@ -424,7 +424,7 @@ int func_0018B850()
 {
     if (D_00285B00.Timeout != -1 && D_00285B00.Timeout < D_002C5AA0) {
         D_00285B00.Timeout = -1;
-        func_0023E6E0(func_0018B628, 0, 0);
+        SYNCTASK_add(func_0018B628, 0, 0);
     }
     return 0;
 }
@@ -487,7 +487,7 @@ int func_0018B8A8(int unused, int maxFiles, tDiscFile* files, void (*callback)(i
             D_00285B00.Buffer = D_00285B80;
             D_00285B00.Timeout = -1;
             D_00285B00.Callback = callback;
-            func_0023E6E0(func_0018B850, 0, 0);
+            SYNCTASK_add(func_0018B850, 0, 0);
             return D_00285B00.NumFiles;
         }
     }

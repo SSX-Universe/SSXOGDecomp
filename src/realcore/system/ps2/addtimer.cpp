@@ -1,1 +1,40 @@
-//Known file in project
+#include "common.h"
+
+#ifdef SKIP_ASM
+#include "realthread.h"
+extern void (*D_002A4750[8])(void); // the functions the timer interrupt calls (SSX 3's tmrsub)
+#endif
+
+INCLUDE_ASM("realcore/system/ps2/addtimer", TIMER_addtask);
+#ifdef SKIP_ASM
+// Adds func to the timer's client functions, unless it is there already or all eight slots are taken.
+extern "C" void TIMER_addtask(void (*func)(void))
+{
+    int i;
+
+    for (i = 0; i < 8; i++) {
+        if (D_002A4750[i] == func) {
+            return;
+        }
+    }
+    for (i = 0; i < 8; i++) {
+        if (D_002A4750[i] == 0) {
+            D_002A4750[i] = func;
+            return;
+        }
+    }
+}
+#endif
+
+INCLUDE_ASM("realcore/system/ps2/addtimer", TIMER_removetask);
+#ifdef SKIP_ASM
+extern "C" void TIMER_removetask(void (*func)(void))
+{
+    for (int i = 0; i < 8; i++) {
+        if (D_002A4750[i] == func) {
+            D_002A4750[i] = 0;
+            return;
+        }
+    }
+}
+#endif

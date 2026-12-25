@@ -88,9 +88,9 @@ cMusicStream::cMusicStream(const char* path, const char* name, cMonitor* monitor
     }
     char file[0x100];
     func_0025B630(file, "%s%s", path, mPathData);
-    D_002C5778->Unknown_2(func_00236908(file) <= 0x2000, "FILE_size(filename) <= MAXMPFSIZE",
+    D_002C5778->Unknown_2(FILE_size(file) <= 0x2000, "FILE_size(filename) <= MAXMPFSIZE",
                           "source/sound/newsound/musicsys.cpp", 84);
-    func_00236A40(file, mPathFile, sizeof(mPathFile));
+    FILE_loadat(file, mPathFile, sizeof(mPathFile));
     func_0025B630(file, "%s%s", path, mMusData);
     monitor->OPTS_ScaleVol(mPathLevel / 100.0f);
     monitor->OPTS_ScaleVol(0.75f);

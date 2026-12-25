@@ -69,7 +69,7 @@ extern const char D_002986E0[0x30];
 extern const char D_00298710[0x10];
 int ASYNCFILE_load(const char* name, int flags);
 int ASYNCFILE_release(int handle, void** data, int* size);
-int func_00235E28(int handle);
+int ASYNCFILE_getstatus(int handle);
 
 short asciiToShiftJIS(unsigned char c);
 
@@ -1222,7 +1222,7 @@ void cPS2MemCard::Update()
         }
         break;
     case 33: {
-        int result = func_00235E28(Unknown48);
+        int result = ASYNCFILE_getstatus(Unknown48);
         ASSERT(result != -1);
         if (result != 1) {
             return;

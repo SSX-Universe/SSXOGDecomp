@@ -38,19 +38,19 @@ void BXsrand(unsigned int seed);
 void SSXAUDIO_Init();
 void SSXAUDIO_DeInit();
 
+void ASYNCFILE_restore();
+void ASYNCFILE_init(int a, int b);
 extern "C" {
 // Not named yet, in units that are not split.
 void func_001BD2F8(cUnknown295E90* graphics);
 void func_001BD318(cUnknown295E90* graphics);
-void func_00234F08(int rate);
-void func_00235990();
-void func_002358B0(int a, int b);
+void REAL__inittimer(int rate);
 void func_00237608(const char* path); // the file system's current path
-void func_00238C18(int a, int b, int c);
+void FILESYS_init(int a, int b, int c);
 void func_0023B2A0(void* start, int size); // the heap
-void func_0023E4E0();
-void func_0023E608(int value);
-void func_0023EA98(int value);
+void REAL_exit();
+void SYNCTASK_run(int value);
+void THREAD_init(int value);
 void* func_00243F08(int value); // the registers of a DMA channel
 void func_002469C8(int value);
 void func_00249218(int value);
@@ -141,7 +141,7 @@ void func_0018A648()
     func_0018A858(0x808000);
     D_002C5ACC = func_0018A548;
     func_0018A858(0x808080);
-    func_0023EA98(0);
+    THREAD_init(0);
     func_0018A858(0x8000);
 
     // The heap starts 0x800 bytes above where malloc's own begins.
@@ -159,21 +159,21 @@ void func_0018A648()
     func_0018A280(reinterpret_cast<unsigned int*>(heapStart), static_cast<unsigned int*>(mallocHeap),
                   reinterpret_cast<unsigned int*>(heapStart + heapSize));
     func_0018A858(0x20);
-    func_00234F08(0x3C);
+    REAL__inittimer(0x3C);
     func_0018A858(0x2000);
     D_002C5A50 = 0;
-    func_00238C18(0x30, 0, 0x20);
+    FILESYS_init(0x30, 0, 0x20);
     func_00237608("cd:");
     func_0018A858(0x200000);
     func_0018AC08("REAL file system initialised\n");
-    func_002358B0(0x10, 0);
+    ASYNCFILE_init(0x10, 0);
     func_0018A858(0x200020);
     D_002C5938.Channel = func_00243F08(0);
     D_002C5938.func_0021B5A8();
     func_0018A858(0x2020);
     func_001BD2F8(&D_00295E90);
     func_0018AC08("Renderer initialised\n");
-    func_0023E608(0);
+    SYNCTASK_run(0);
     SSXAUDIO_Init();
     func_0018AC08("audio initialised\n");
 }
@@ -194,10 +194,10 @@ INCLUDE_ASM("_Unknown/tu_0018A278", func_0018A828__Fv);
 #ifdef SKIP_ASM
 void func_0018A828()
 {
-    func_00235990();
+    ASYNCFILE_restore();
     func_001BD318(&D_00295E90);
     SSXAUDIO_DeInit();
-    func_0023E4E0();
+    REAL_exit();
 }
 #endif
 

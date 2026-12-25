@@ -121,10 +121,10 @@ void cMdrModel::func_0021A398(const char* name, int hasTextures, const char* tex
     char path[256];
 
     func_0025B630(path, "%s.mdr", name);
-    func_002368E8(path);
-    int size = func_002370D0(path);
+    FILE_exists(path);
+    int size = FILE_unpacksize(path);
     if (size == 0) {
-        size = func_00236908(path);
+        size = FILE_size(path);
     }
     char* block = new ("MDR memory 128 align", 0) char[size + 0x7F];
     Block = block;

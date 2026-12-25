@@ -13,7 +13,7 @@
 // The sort the draw list goes through (not decompiled).
 extern "C" void func_0023BD40(int count, int* keys, int* temp);
 // memmove
-extern "C" void func_0023BCD0(void* dest, const void* source, int size);
+extern "C" void MEM_move(void* dest, const void* source, int size);
 // The game's printf.
 void func_0018AC08(const char* format, ...);
 extern "C" char* func_0025C0C8(char* dest, const char* src, int count); // strncpy
@@ -557,7 +557,7 @@ void cPS2TexMan::func_001D0DF8(int a, int b, int c, int d)
         int j = 0;
         while (1) {
             if (Textures[i].Unknown0C < buckets[j].Size || j == numBuckets) {
-                func_0023BCD0(&buckets[j + 1], &buckets[j], (numBuckets - j) * sizeof(tPS2TexBucket));
+                MEM_move(&buckets[j + 1], &buckets[j], (numBuckets - j) * sizeof(tPS2TexBucket));
                 buckets[j].Size = Textures[i].Unknown0C;
                 buckets[j].Flags = 0;
                 if (Textures[i].Unknown00 == GM_TEXTYPE_LOCKED) {
@@ -703,7 +703,7 @@ void cPS2TexMan::func_001D0DF8(int a, int b, int c, int d)
         if (buckets[i].Flags & 0x17) {
             if (i > 0 && numSpecial < i) {
                 tPS2TexBucket bucket = buckets[i];
-                func_0023BCD0(&buckets[1], &buckets[0], i * sizeof(tPS2TexBucket));
+                MEM_move(&buckets[1], &buckets[0], i * sizeof(tPS2TexBucket));
                 buckets[0] = bucket;
             }
             numSpecial++;

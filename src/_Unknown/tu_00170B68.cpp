@@ -6,8 +6,8 @@
 #include "render/unknown295e90.h"
 #include "bxassert.h"
 #include "fe/fe3dscreen.h"
-extern "C" void* func_0023D388(void* movie);
-extern "C" void func_0023D4A8(void* movie, void* frame);
+extern "C" void* STREAM_get(void* movie);
+extern "C" void STREAM_release(void* movie, void* frame);
 extern int D_002C7F88[12];
 #include "realmem.h"
 #include "input/padcache.h"
@@ -67,23 +67,23 @@ void func_00170D70(const int* size, int address);
 void func_0017C2A8(cFE3DRiderScreen* screen);
 extern "C" {
 int func_00170E30(void* stream);
-int func_0023DBD0(void* movie);
-void* func_0023CAB0(int a, int b, int c, void* buffer, int size);
-void* func_0023D938(void* movie, int a);
-void func_0023D6B8(void* movie, int a, int b, int c, int d);
-int func_0023CCF8(void* movie, const char* name, int a, int b);
+int STREAM_isendofstream(void* movie);
+void* STREAM_create(int a, int b, int c, void* buffer, int size);
+void* STREAM_taphandle(void* movie, int a);
+void STREAM_setfilter(void* movie, int a, int b, int c, int d);
+int STREAM_queuefile(void* movie, const char* name, int a, int b);
 void func_0024A290(void);
 void func_0024A2E0(void* player, void* memory, int size);
 void func_0024A740(void* player, int a, int (*callback)(void*), int b);
-int func_0023DB48(void* movie);
-int func_0023DB90(void* movie);
+int STREAM_gettable(void* movie);
+int STREAM_state(void* movie);
 int func_00227328(int a, int b);
 void* func_00227628(void* sound, void* header, int a, int b, void* buffer, int size);
 int func_00227600(void* stream, int a, int b);
 int func_0024A678(void* player);
 void func_0024A560(void* player, int picture, int a);
 void func_00226A20(void* stream);
-void func_0023D770(void* movie);
+void STREAM_destroy(void* movie);
 void func_0024A520(void* player);
 void func_0024A528(void* stream, const void* data, int size);
 }
@@ -92,7 +92,7 @@ struct tFE3DSlot { // descriptive name
     int Object;
 };
 extern tFE3DSlot D_00280FE0[8];
-extern "C" void func_0023E608(int mode);
+extern "C" int SYNCTASK_run(int mode);
 class tUnknown1E9478 {
 public:
     void func_001E9528(int a, int b);
@@ -159,11 +159,11 @@ INCLUDE_ASM("_Unknown/tu_00170B68", func_00170D28__FPv);
 #ifdef SKIP_ASM
 void func_00170D28(void* movie)
 {
-    void* frame = func_0023D388(movie);
+    void* frame = STREAM_get(movie);
     if (frame) {
         do {
-            func_0023D4A8(movie, frame);
-            frame = func_0023D388(movie);
+            STREAM_release(movie, frame);
+            frame = STREAM_get(movie);
         } while (frame);
     }
 }
@@ -186,7 +186,7 @@ void func_00170D70(const int* size, int address)
     }
     for (int i = 0; i < columns; i++) {
         D_002913B0.func_001C4A18(i << 4, 0, 0x10, height, address);
-        func_0023E608(0);
+        SYNCTASK_run(0);
         address += step;
     }
 }
@@ -200,11 +200,11 @@ INCLUDE_ASM("_Unknown/tu_00170B68", func_00170E30);
 extern "C" int func_00170E30(void* stream)
 {
     void* frame;
-    while (!(frame = func_0023D388(D_002C5B98))) {
-        if (func_0023DBD0(D_002C5B98)) {
+    while (!(frame = STREAM_get(D_002C5B98))) {
+        if (STREAM_isendofstream(D_002C5B98)) {
             break;
         }
-        func_0023E608(0);
+        SYNCTASK_run(0);
     }
     int total;
     if (frame) {
@@ -215,7 +215,7 @@ extern "C" int func_00170E30(void* stream)
         for (; size < total; size += 4) {
             *reinterpret_cast<int*>(D_002C5BA0 + size) = 0;
         }
-        func_0023D4A8(D_002C5B98, frame);
+        STREAM_release(D_002C5B98, frame);
     } else {
         total = 0x10;
         for (int i = 0; i < 4; i++) {
@@ -239,16 +239,16 @@ int func_00170F50(const char* name)
     char* feed = static_cast<char*>(REAL__MEM_alloc(D_002B0600, 0x32000, D_002C5AC0 | 0x40));
     D_002C5B9C = feed;
     D_002C5BA0 = reinterpret_cast<char*>((reinterpret_cast<unsigned int>(feed) & 0xFFFFFFF) | 0x30000000);
-    D_002C5B98 = func_0023CAB0(2, 2, 2, streamBuffer, 0x12C000);
-    void* sound = func_0023D938(D_002C5B98, 2);
-    func_0023D6B8(D_002C5B98, 1, 0xFFFF, 0x4353, 2);
-    int file = func_0023CCF8(D_002C5B98, name, 0, 0);
+    D_002C5B98 = STREAM_create(2, 2, 2, streamBuffer, 0x12C000);
+    void* sound = STREAM_taphandle(D_002C5B98, 2);
+    STREAM_setfilter(D_002C5B98, 1, 0xFFFF, 0x4353, 2);
+    int file = STREAM_queuefile(D_002C5B98, name, 0, 0);
     func_0024A290();
     int player[0x14];
     func_0024A2E0(player, memory, 0x152000);
     func_0024A740(player, 1, func_00170E30, 0);
-    while (func_0023DB48(D_002C5B98) <= 0x63FFF && func_0023DB90(D_002C5B98) == 1) {
-        func_0023E608(0);
+    while (STREAM_gettable(D_002C5B98) <= 0x63FFF && STREAM_state(D_002C5B98) == 1) {
+        SYNCTASK_run(0);
     }
     SNDPLAYOPTS header;
     func_00228CC0(&header);
@@ -256,7 +256,7 @@ int func_00170F50(const char* name)
     void* soundBuffer = REAL__MEM_alloc(D_002B0610, size, D_002C5AC0);
     void* stream = func_00227628(sound, &header, 3, 0x1E, soundBuffer, size);
     int request;
-    if (func_0023DB48(sound)) {
+    if (STREAM_gettable(sound)) {
         request = func_00227600(stream, 0, file);
     } else {
         request = -1;
@@ -269,7 +269,7 @@ int func_00170F50(const char* name)
             func_00170D28(sound);
         }
         while (*reinterpret_cast<volatile long*>(0x12001000) & 0x2000) {
-            func_0023E608(0);
+            SYNCTASK_run(0);
         }
         func_001712C0(&D_002913B0, 1);
         func_00170CA0();
@@ -278,12 +278,12 @@ int func_00170F50(const char* name)
         SNDREQUESTSTATUS status;
         do {
             SNDSTRM_requeststatus(request, &status);
-            func_0023E608(0);
+            SYNCTASK_run(0);
             func_00170CA0();
         } while (*reinterpret_cast<int*>(&status) != 3 && !D_002C5BA4);
     }
     func_00226A20(stream);
-    func_0023D770(D_002C5B98);
+    STREAM_destroy(D_002C5B98);
     func_0024A520(player);
     REAL__MEM_free(soundBuffer);
     REAL__MEM_free(D_002C5B9C);

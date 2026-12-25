@@ -1,63 +1,431 @@
 #include "common.h"
 
-INCLUDE_ASM("realcore/file/cmn/nsync", func_00236C58);
+#ifdef SKIP_ASM
+// The synchronous file calls of EA's library.
+extern const char D_002C59A8[];  // "host0:"
+extern const char D_002C59B0[];  // ".viv"
+extern const char* D_002C59BC;   // "cd:"
+extern const char* D_002C59C8;   // "host0:"
+extern const char D_002A3388[];  // the separator put before a relative path
+extern int D_002C59A0;           // the priority of the loads
+extern int D_002C59CC;           // a host file that is open, or -1
+extern int D_002C5A54;           // the device a path with no prefix is on: 1 the disc, 2 the host
+extern int D_002C5A58;           // the devices that can be used
+extern int D_002C5AC0;           // the default memory flags
+extern int D_002C5BE8;           // the big file func_00237528 added
+extern char D_002D03C0[];        // and its name
 
-INCLUDE_ASM("realcore/file/cmn/nsync", func_00236D18);
+extern "C" {
+int func_0025BF10(const char* a, const char* b, int count); // strncmp
+int func_0025BCF8(const char* text);                        // strlen
+char* func_0025B910(const char* text, int ch);              // strchr
+char* libc__strcat(char* dest, const char* src);
+char* libc__strcpy_newlib_(char* dest, const char* src);
+int func_00267A70(const char* name, int flags);              // sceOpen
+int func_00267F20(int fd, const void* data, int size);       // sceWrite
+int func_00267BC8(int fd);                                   // sceClose
+void FlushCache(int mode);
+void* REAL__MEM_alloc(const char* name, int size, int flags);
+void REAL__MEM_free(void* block);
+void MEM_copy(void* dest, const void* src, int size);
+int func_0023B460(void* block);     // an allocated block's size
+int func_002365E8(const void* data); // the unpacked size, 0 when not packed
+int func_00236440(const void* data, void* dest); // unpacks
+void* FILE_loadz(const char* name, int flags); // loads a file into a new block
+int FILE_loadatz(const char* name, void* buffer, int size);
+int FILE_loadat(const char* name, void* address, int maxsize);
+int func_0023E600(const char* name);
+int FILESYS_atomic(void (*callback)(int, int, void*), int a1, int priority, void* userdata);
+void loadfileatom(int op, int status, void* userdata);
+int FILESYS_opensync(const char* name, int mode, int priority, int* handle);
+int FILESYS_readsync(int handle, int offset, void* data, int size, int priority);
+int FILESYS_closesync(int handle, int priority);
+int FILESYS_sizesync(int handle, int priority);
+int FILESYS_addbigsync(const char* name, int flags, int priority, int* handle);
+int FILESYS_delbigsync(int handle, int priority);
+void FILESYS_setcurrentpath(const char* path);
+void FILESYS_getcurrentpath(void);
+int func_00237A40(void);
+void SYNCTASK_add(int (*func)(void), int interval, int delay);
+int func_0018BB30__FPCciPi(const char* name, int mode, int* handle);
+}
+#endif
 
-INCLUDE_ASM("realcore/file/cmn/nsync", func_00236DD8);
+INCLUDE_ASM("realcore/file/cmn/nsync", FILE_save);
+#ifdef SKIP_ASM
+// 73.6%: the calls and offsets still differ (scripts/behaviour_diff.py)
+// Writes data to a new file on the host.
+extern "C" int FILE_save(const char* path, const void* data, int size)
+{
+    char name[0x100];
 
-INCLUDE_ASM("realcore/file/cmn/nsync", func_00236E48);
+    name[0] = 0;
+    if (func_0025BF10(path, D_002C59A8, 6) != 0) {
+        libc__strcpy_newlib_(name, D_002C59A8);
+    }
+    libc__strcat(name, path);
+    int fd = func_00267A70(name, 0x603);
+    if (fd >= 0) {
+        func_00267F20(fd, data, size);
+        func_00267BC8(fd);
+    }
+    return fd >= 0;
+}
+#endif
 
-INCLUDE_ASM("realcore/file/cmn/nsync", func_00236EE0);
+INCLUDE_ASM("realcore/file/cmn/nsync", FILE_savez);
+#ifdef SKIP_ASM
+// 73.6%: the calls and offsets still differ (scripts/behaviour_diff.py)
+// The same as FILE_save.
+extern "C" int FILE_savez(const char* path, const void* data, int size)
+{
+    char name[0x100];
+
+    name[0] = 0;
+    if (func_0025BF10(path, D_002C59A8, 6) != 0) {
+        libc__strcpy_newlib_(name, D_002C59A8);
+    }
+    libc__strcat(name, path);
+    int fd = func_00267A70(name, 0x603);
+    if (fd >= 0) {
+        func_00267F20(fd, data, size);
+        func_00267BC8(fd);
+    }
+    return fd >= 0;
+}
+#endif
+
+INCLUDE_ASM("realcore/file/cmn/nsync", filesizeatom);
+#ifdef SKIP_ASM
+// A file's size; 0 when it can't be opened.
+extern "C" int filesizeatom(int priority, const char** name)
+{
+    int handle;
+
+    if (FILESYS_opensync(*name, 1, priority, &handle)) {
+        int size = FILESYS_sizesync(handle, priority - 1);
+        FILESYS_closesync(handle, priority - 1);
+        return size;
+    }
+    return 0;
+}
+#endif
+
+INCLUDE_ASM("realcore/file/cmn/nsync", loadfileatatom);
+#ifdef SKIP_ASM
+// 98.1%: same calls, offsets and constants; registers, instruction order or layout differ
+// Reads a file into the caller's buffer; returns the bytes read.
+extern "C" int loadfileatatom(int priority, void** request)
+{
+    int handle;
+    int size = reinterpret_cast<int>(request[2]);
+
+    if (size <= 0) {
+        size = 0x7FFFFFFF;
+    }
+    if (FILESYS_opensync(static_cast<char*>(request[0]), 1, priority, &handle)) {
+        int read = FILESYS_readsync(handle, 0, request[1], size, priority - 1);
+        FILESYS_closesync(handle, priority - 1);
+        return read;
+    }
+    return 0;
+}
+#endif
+
+INCLUDE_ASM("realcore/file/cmn/nsync", scatterloadatom);
+#ifdef SKIP_ASM
+// 88.7%: the offsets still differ (scripts/behaviour_diff.py)
+// Queues an operation for each of a list of files; 0 when one of them couldn't be queued.
+extern "C" int scatterloadatom(int priority, int* request)
+{
+    struct {
+        const char* name;
+        int Unknown04;
+        int value;
+        int Unknown0C;
+    } args;
+    int ok = 1;
+
+    for (int i = 0; i < request[0]; i++) {
+        args.value = request[3];
+        args.Unknown0C = 0;
+        args.name = reinterpret_cast<const char**>(request[1])[i];
+        int op = FILESYS_atomic(loadfileatom, func_0023E600(args.name), D_002C59A0, &args);
+        if (op == 0) {
+            ok = 0;
+        }
+        reinterpret_cast<int*>(request[2])[i] = op;
+    }
+    return ok;
+}
+#endif
 
 INCLUDE_ASM("realcore/file/cmn/nsync", func_00236FA0);
+#ifdef SKIP_ASM
+// 85.3%: the calls and constants still differ (scripts/behaviour_diff.py)
+// Loads a file into a new block, unpacking it when it is packed.
+extern "C" void* func_00236FA0(const char* name, int flags)
+{
+    void* block = FILE_loadz(name, flags);
 
-INCLUDE_ASM("realcore/file/cmn/nsync", func_002370D0);
+    if (block == 0) {
+        return 0;
+    }
+    int packed = func_0023B460(block);
+    int size = func_002365E8(block);
+    if (packed != 0 && size != 0) {
+        void* copy = REAL__MEM_alloc(name, packed, flags ^ 0x10);
+        if (copy == 0) {
+            REAL__MEM_free(block);
+            return 0;
+        }
+        MEM_copy(copy, block, packed);
+        REAL__MEM_free(block);
+        block = REAL__MEM_alloc(name, size, flags);
+        if (block != 0 && !func_00236440(copy, block)) {
+            REAL__MEM_free(block);
+            block = 0;
+        }
+        REAL__MEM_free(copy);
+        FlushCache(0); // the original has the cache instructions inline
+    }
+    return block;
+}
+#endif
 
-INCLUDE_ASM("realcore/file/cmn/nsync", func_002370F8);
+INCLUDE_ASM("realcore/file/cmn/nsync", FILE_unpacksize);
+#ifdef SKIP_ASM
+// The unpacked size of a file, from its first 128 bytes.
+extern "C" int FILE_unpacksize(const char* name)
+{
+    char header[0x80];
+
+    FILE_loadatz(name, header, sizeof(header));
+    return func_002365E8(header);
+}
+#endif
+
+INCLUDE_ASM("realcore/file/cmn/nsync", FILE_unpacksizez);
+#ifdef SKIP_ASM
+extern "C" int FILE_unpacksizez(const char* name)
+{
+    char header[0x80];
+
+    if (FILE_loadatz(name, header, sizeof(header)) == 0) {
+        return 0;
+    }
+    return func_002365E8(header);
+}
+#endif
 
 INCLUDE_ASM("realcore/file/cmn/nsync", func_00237128);
+#ifdef SKIP_ASM
+extern "C" void* func_00237128(const char* name, int flags)
+{
+    return func_00236FA0(name, flags);
+}
+#endif
 
 INCLUDE_ASM("realcore/file/cmn/nsync", func_00237148);
+#ifdef SKIP_ASM
+// 82.4%: the calls and constants still differ (scripts/behaviour_diff.py)
+// Loads a file into the caller's buffer, unpacking it when it is packed; returns the bytes copied.
+extern "C" int func_00237148(const char* name, void* dest, int maxsize)
+{
+    void* block = FILE_loadz(name, 0x10);
+
+    if (block == 0) {
+        return 0;
+    }
+    int size = func_0023B460(block);
+    int unpacked = func_002365E8(block);
+    if (size > 0 && unpacked > 0) {
+        void* out = REAL__MEM_alloc(name, unpacked, 0x10);
+        if (out != 0 && !func_00236440(block, out)) {
+            REAL__MEM_free(out);
+            out = 0;
+        }
+        REAL__MEM_free(block);
+        block = out;
+        if (out == 0) {
+            return 0;
+        }
+        size = unpacked;
+    }
+    if (maxsize > 0 && maxsize < size) {
+        size = maxsize;
+    }
+    MEM_copy(dest, block, size);
+    REAL__MEM_free(block);
+    FlushCache(0); // the original has the cache instructions inline
+    return size;
+}
+#endif
 
 INCLUDE_ASM("realcore/file/cmn/nsync", func_00237278);
+#ifdef SKIP_ASM
+// 82.4%: the calls and constants still differ (scripts/behaviour_diff.py)
+// The same as func_00237148.
+extern "C" int func_00237278(const char* name, void* dest, int maxsize)
+{
+    void* block = FILE_loadz(name, 0x10);
+
+    if (block == 0) {
+        return 0;
+    }
+    int size = func_0023B460(block);
+    int unpacked = func_002365E8(block);
+    if (size > 0 && unpacked > 0) {
+        void* out = REAL__MEM_alloc(name, unpacked, 0x10);
+        if (out != 0 && !func_00236440(block, out)) {
+            REAL__MEM_free(out);
+            out = 0;
+        }
+        REAL__MEM_free(block);
+        block = out;
+        if (out == 0) {
+            return 0;
+        }
+        size = unpacked;
+    }
+    if (maxsize > 0 && maxsize < size) {
+        size = maxsize;
+    }
+    MEM_copy(dest, block, size);
+    REAL__MEM_free(block);
+    FlushCache(0);
+    return size;
+}
+#endif
 
 INCLUDE_ASM("realcore/file/cmn/nsync", func_002373A8);
+#ifdef SKIP_ASM
+extern "C" int FILE_exists(const char* name);
+extern "C" int func_002373A8(const char* name)
+{
+    return FILE_exists(name);
+}
+#endif
 
 INCLUDE_ASM("realcore/file/cmn/nsync", func_002373C8);
+#ifdef SKIP_ASM
+extern "C" int FILE_size(const char* name);
+extern "C" int func_002373C8(const char* name)
+{
+    return FILE_size(name);
+}
+#endif
 
 INCLUDE_ASM("realcore/file/cmn/nsync", func_002373E8);
+#ifdef SKIP_ASM
+extern "C" int FILE_sizez(const char* name);
+extern "C" int func_002373E8(const char* name)
+{
+    return FILE_sizez(name);
+}
+#endif
 
 INCLUDE_ASM("realcore/file/cmn/nsync", func_00237408);
+#ifdef SKIP_ASM
+extern "C" void* REAL__loadfileadr_(const char* path, int flags);
+extern "C" void* func_00237408(const char* path, int flags)
+{
+    return REAL__loadfileadr_(path, flags);
+}
+#endif
 
 INCLUDE_ASM("realcore/file/cmn/nsync", func_00237428);
+#ifdef SKIP_ASM
+extern "C" void* func_00237428(const char* name, int flags)
+{
+    return FILE_loadz(name, flags);
+}
+#endif
 
 INCLUDE_ASM("realcore/file/cmn/nsync", func_00237448);
+#ifdef SKIP_ASM
+extern "C" void* func_00237448(const char* name, void* address)
+{
+    return FILE_loadat(name, address, 0) ? address : 0;
+}
+#endif
 
 INCLUDE_ASM("realcore/file/cmn/nsync", func_00237478);
+#ifdef SKIP_ASM
+extern "C" void* func_00237478(const char* name, void* address)
+{
+    return FILE_loadatz(name, address, 0) ? address : 0;
+}
+#endif
 
 INCLUDE_ASM("realcore/file/cmn/nsync", func_002374A8);
+#ifdef SKIP_ASM
+extern "C" int FILE_scatterload(int count, const char** names, void** results, int flags);
+extern "C" int func_002374A8(int count, const char** names, void** results, int flags)
+{
+    return FILE_scatterload(count, names, results, flags);
+}
+#endif
 
 INCLUDE_ASM("realcore/file/cmn/nsync", func_002374C8);
+#ifdef SKIP_ASM
+extern "C" int FILE_scatterloadz(int count, const char** names, void** results, int flags);
+extern "C" int func_002374C8(int count, const char** names, void** results, int flags)
+{
+    return FILE_scatterloadz(count, names, results, flags);
+}
+#endif
 
 INCLUDE_ASM("realcore/file/cmn/nsync", func_002374E8);
+#ifdef SKIP_ASM
+extern "C" int func_002374E8(const char* path, const void* data, int size)
+{
+    return FILE_save(path, data, size);
+}
+#endif
 
 INCLUDE_ASM("realcore/file/cmn/nsync", func_00237508);
+#ifdef SKIP_ASM
+extern "C" int func_00237508(const char* path, const void* data, int size)
+{
+    return FILE_savez(path, data, size);
+}
+#endif
 
 INCLUDE_ASM("realcore/file/cmn/nsync", func_00237528);
+#ifdef SKIP_ASM
+// 90.8%: same calls, offsets and constants; registers, instruction order or layout differ
+// Swaps the added big file for the named one (".viv" when it has no extension); returns its name, or 0.
+extern "C" char* func_00237528(const char* name)
+{
+    if (D_002C5BE8 != 0) {
+        FILESYS_delbigsync(D_002C5BE8, 100);
+        D_002C5BE8 = 0;
+    }
+    if (name != 0) {
+        libc__strcpy_newlib_(D_002D03C0, name);
+        if (func_0025B910(D_002D03C0, '.') == 0) {
+            libc__strcat(D_002D03C0, D_002C59B0);
+        }
+        FILESYS_addbigsync(D_002D03C0, D_002C5AC0 ^ 0x10, 100, &D_002C5BE8);
+    }
+    return D_002C5BE8 != 0 ? D_002D03C0 : 0;
+}
+#endif
 
 INCLUDE_ASM("realcore/file/cmn/nsync", func_002375C8);
+#ifdef SKIP_ASM
+extern "C" char* func_002375C8(void)
+{
+    return D_002C5BE8 != 0 ? D_002D03C0 : 0;
+}
+#endif
 
 INCLUDE_ASM("realcore/file/cmn/nsync", func_002375E8);
-
-INCLUDE_ASM("realcore/file/cmn/nsync", func_00237608);
-
-INCLUDE_ASM("realcore/file/cmn/nsync", func_00237610);
-
-INCLUDE_ASM("realcore/file/cmn/nsync", func_00237618);
-
-INCLUDE_ASM("realcore/file/cmn/nsync", func_00237758);
-
-INCLUDE_ASM("realcore/file/cmn/nsync", func_002377B8);
-
-INCLUDE_ASM("realcore/file/cmn/nsync", func_00237898);
+#ifdef SKIP_ASM
+extern "C" int FILE_loadbigheader(const char* name);
+extern "C" int func_002375E8(const char* name)
+{
+    return FILE_loadbigheader(name);
+}
+#endif

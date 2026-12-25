@@ -90,7 +90,7 @@ extern cUnknown146910 D_002795B8;
 void func_00147138(void* self, int arg);
 void func_00147438(void* self);
 extern "C" void func_00147440(void* self);
-extern "C" void func_0023E608(int arg);
+extern "C" int SYNCTASK_run(int arg);
 
 // The settings object's race through a pointer: retail builds the object's address and adds 0x1278 to it.
 static inline tRaceSettingsAll& raceSettings(tAIUnknownTable& table)
@@ -148,8 +148,8 @@ extern "C" int func_0015DA60(cBxCamera* camera);
 extern "C" void func_0015DAC8(cBxCamera* camera);
 extern "C" void func_0015C980();
 extern "C" void func_00152DF8__15tAIUnknownTable(tAIUnknownTable* table);
-extern "C" int func_0023B170();
-extern "C" int func_0023B070();
+extern "C" int MEM_totalunused();
+int func_0023B070();
 extern "C" void func_0015BBE0(cBxCamera* camera, cBoarder* rider);
 
 // The sound banks' first instance, +0x8C (2 while it loads).
@@ -361,7 +361,7 @@ void cAI::func_001006F0(int load, int restart)
             D_002C56E8->ASYNCSYS_QueueLoad("|data\\audio\\startcharsp.bnk", 5, Unknown504, 0x41000);
             if (soundBankState() == 2) {
                 do {
-                    func_0023E608(0);
+                    SYNCTASK_run(0);
                     D_002C56E8->Update(1.0f / 60.0f);
                 } while (soundBankState() == 2);
                 func_00101488();
@@ -940,7 +940,7 @@ void cPreRaceHandler::func_00101E30(cAI& ai)
         cBxCamera* camera = gameCamera();
         camera->func_0015DA00((D_00277AC8 + Unknown08)->Names[2]);
     }
-    func_0018AC08("Free Memory: %d, Largest Chunk: %d\n", func_0023B170(), func_0023B070());
+    func_0018AC08("Free Memory: %d, Largest Chunk: %d\n", MEM_totalunused(), func_0023B070());
 }
 #endif
 
@@ -1026,7 +1026,7 @@ INCLUDE_ASM("ai/ai", OnGainState__17cStartRaceHandlerR3cAI);
 #ifdef SKIP_ASM
 void cStartRaceHandler::OnGainState(cAI& ai)
 {
-    func_0018AC08("Free Memory: %d, Largest Chunk: %d\n", func_0023B170(), func_0023B070());
+    func_0018AC08("Free Memory: %d, Largest Chunk: %d\n", MEM_totalunused(), func_0023B070());
     cReplay* replay = gameReplay();
     if (replay) {
         replay->startRace();
@@ -1423,7 +1423,7 @@ void cEndRaceHandler::OnUpdate(cAI& ai)
                 }
             }
             Unknown04 = kEndRaceStep2;
-            func_0018AC08("Free Memory: %d, Largest Chunk: %d\n", func_0023B170(), func_0023B070());
+            func_0018AC08("Free Memory: %d, Largest Chunk: %d\n", MEM_totalunused(), func_0023B070());
         }
     } else if (step == kEndRaceStep2) {
         ASSERT(!ai.Unknown4F8);

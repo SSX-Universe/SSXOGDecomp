@@ -1,7 +1,234 @@
 #include "common.h"
 
-INCLUDE_ASM("realcore/file/ps2/filedev", func_002378F0);
+#ifdef SKIP_ASM
+// The host read FILEDEV_readreq queues for the sync task (SSX 3's gReadRequest).
+struct FILEDEV_READREQ {
+    /* 0x00 */ int pending;
+    /* 0x04 */ int fd;
+    /* 0x08 */ void* data;
+    /* 0x0C */ int offset;
+    /* 0x10 */ int size;
+};
 
-INCLUDE_ASM("realcore/file/ps2/filedev", func_00237970);
+extern volatile FILEDEV_READREQ D_002D0400;
+extern const char* D_002C59BC;  // "cd:"
+extern const char* D_002C59C8;  // "host0:"
+extern const char D_002A3388[]; // the current directory
+extern int D_002C59CC;          // the host file last read, or -1
+extern int D_002C5A54;          // the device a path with no prefix is on: 1 the disc, 2 the host
+extern int D_002C5A58;          // the devices that can be used
 
-INCLUDE_ASM("realcore/file/ps2/filedev", func_002379E0);
+extern "C" {
+int func_0025BF10(const char* a, const char* b, int count); // strncmp
+char* func_0025B910(const char* text, int ch);              // strchr
+char* libc__strcat(char* dest, const char* src);
+int func_00267A70(const char* name, int flags);              // sceOpen
+int func_00267BC8(int fd);                                   // sceClose
+int func_00267C80(int fd, int offset, int whence);           // sceLseek
+int func_00267F20(int fd, const void* data, int size);       // sceWrite
+void FILESYS_setcurrentpath(const char* path);
+void FILESYS_getcurrentpath(void);
+int func_00237A40(void);
+void SYNCTASK_add(int (*func)(void), int interval, int delay);
+void iFILESYS_CommandCompleteCallback(int ok);
+int func_0018BB30__FPCciPi(const char* name, int mode, int* handle);
+int func_0018BC78__FiPcii(int handle, char* data, int offset, int size);
+int func_0018BF30__FiPcPi(int handle, char* a1, int* a2);
+}
+#endif
+
+INCLUDE_ASM("realcore/file/ps2/filedev", func_00237608);
+#ifdef SKIP_ASM
+extern "C" void func_00237608(const char* path)
+{
+    FILESYS_setcurrentpath(path);
+}
+#endif
+
+INCLUDE_ASM("realcore/file/ps2/filedev", func_00237610);
+#ifdef SKIP_ASM
+// 97.5%: same calls, offsets and constants; registers, instruction order or layout differ
+extern "C" void func_00237610(void)
+{
+    FILESYS_getcurrentpath();
+}
+#endif
+
+INCLUDE_ASM("realcore/file/ps2/filedev", FILEDEV_resolvename);
+#ifdef SKIP_ASM
+// 80.3%: the constants and offsets still differ (scripts/behaviour_diff.py)
+// Turns a file name into a device path ('/' separators) and says which device it is on. A name with a ':' must
+// start with the disc or the host prefix (dropped); another prefix is refused if the disc is the default, or unless
+// its third character is the ':'.
+extern "C" void FILEDEV_resolvename(const char* path, char* out, int* kind)
+{
+    int device;
+
+    *out = 0;
+    device = D_002C5A54;
+    if (func_0025B910(path, ':') != 0) {
+        if (func_0025BF10(path, D_002C59BC, 3) == 0) {
+            device = 1;
+            path += 3;
+        } else if (func_0025BF10(path, D_002C59C8, 6) == 0) {
+            device = 2;
+            path += 6;
+        } else {
+            if (D_002C5A54 == 1) {
+                return;
+            }
+            if (path[2] != ':') {
+                return;
+            }
+        }
+    }
+    if (device == 2) {
+        libc__strcat(out, D_002C59C8);
+    }
+    if (*path != '\\' && *path != '/' && *path != '~') {
+        libc__strcat(out, D_002A3388);
+    }
+    libc__strcat(out, path);
+    for (; *out != 0; out++) {
+        if (*out == '\\') {
+            *out = '/';
+        }
+    }
+    if (kind != 0) {
+        *kind = device;
+    }
+}
+#endif
+
+INCLUDE_ASM("realcore/file/ps2/filedev", FILEDEV_init);
+#ifdef SKIP_ASM
+// 65.1%: same calls, offsets and constants; registers, instruction order or layout differ
+// Starts the read task and picks the device: the host always, the disc too (and first) when names is nonzero.
+extern "C" void FILEDEV_init(int handles, int names)
+{
+    D_002C5A58 = 0;
+    SYNCTASK_add(func_00237A40, 0, 0);
+    D_002C5A58 |= 2;
+    if (names != 0) {
+        D_002C5A58 |= 1;
+        D_002C5A54 = 1;
+    } else {
+        D_002C5A54 = 2;
+    }
+}
+#endif
+
+INCLUDE_ASM("realcore/file/ps2/filedev", FILEDEV_open);
+#ifdef SKIP_ASM
+// 80.8%: the offsets still differ (scripts/behaviour_diff.py)
+// Opens a file on the disc or the host; the handle's top byte is the device.
+extern "C" int FILEDEV_open(const char* path, unsigned int mode, int* handle)
+{
+    char name[0x40];
+    int device;
+    int flags;
+
+    FILEDEV_resolvename(path, name, &device);
+    if (device == 1) {
+        if (func_0018BB30__FPCciPi(name, mode, handle) == 0) {
+            return 0;
+        }
+        *handle |= 0x1000000;
+        return 1;
+    }
+    if (device != 2) {
+        return 0;
+    }
+    switch (mode & 7) {
+    case 1:
+        flags = 1;
+        break;
+    case 0:
+        flags = 0x103;
+        break;
+    case 6:
+        flags = 0x603;
+        break;
+    default:
+        *handle = -1;
+        return 0;
+    }
+    *handle = func_00267A70(name, flags);
+    if (*handle < 0) {
+        *handle = 0;
+        return 0;
+    }
+    *handle |= device << 24;
+    return 1;
+}
+#endif
+
+INCLUDE_ASM("realcore/file/ps2/filedev", FILEDEV_close);
+#ifdef SKIP_ASM
+extern "C" int FILEDEV_close(int handle)
+{
+    int device = handle >> 24;
+    int fd = handle & 0xFFFFFF;
+
+    if (device == 2) {
+        func_00267BC8(fd);
+        if (D_002C59CC == fd) {
+            D_002C59CC = -1;
+        }
+    }
+    return 0;
+}
+#endif
+
+INCLUDE_ASM("realcore/file/ps2/filedev", FILEDEV_readreq);
+#ifdef SKIP_ASM
+// Starts a read: at once on the disc, else queued for the sync task. 0 when a host read is already pending.
+extern "C" int FILEDEV_readreq(int fd, void* data, int offset, int size)
+{
+    int device = fd >> 24;
+    int handle = fd & 0xFFFFFF;
+
+    if (device == 1) {
+        return func_0018BC78__FiPcii(handle, static_cast<char*>(data), offset, size);
+    }
+    if (device == 2 && D_002D0400.pending == 0) {
+        D_002D0400.pending = 1;
+        D_002D0400.fd = handle;
+        D_002D0400.data = data;
+        D_002D0400.offset = offset;
+        D_002D0400.size = size;
+        return 1;
+    }
+    return 0;
+}
+#endif
+
+INCLUDE_ASM("realcore/file/ps2/filedev", FILEDEV_write);
+#ifdef SKIP_ASM
+extern "C" int FILEDEV_write(int fd, void* data, int offset, int size)
+{
+    fd &= 0xFFFFFF;
+    func_00267C80(fd, offset, 0);
+    func_00267F20(fd, data, size);
+    iFILESYS_CommandCompleteCallback(1);
+    return 0;
+}
+#endif
+
+INCLUDE_ASM("realcore/file/ps2/filedev", FILEDEV_getsize);
+#ifdef SKIP_ASM
+// 94.4%: same calls, offsets and constants; registers, instruction order or layout differ
+extern "C" int FILEDEV_getsize(int handle)
+{
+    int device = handle >> 24;
+    int size = 0;
+
+    handle &= 0xFFFFFF;
+    if (device == 1) {
+        size = func_0018BF30__FiPcPi(handle, 0, 0);
+    } else if (device == 2) {
+        size = func_00267C80(handle, 0, 2);
+    }
+    return size;
+}
+#endif

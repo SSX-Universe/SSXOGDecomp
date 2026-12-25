@@ -6,12 +6,10 @@
 #include "string.h"
 #include "sound/asyncsys.h"
 
-// The asynchronous file loader (bx/asyncbigfile). func_00235B58 starts a load of a file into a buffer and
-// func_00235E28 gives a load's state (unnamed here).
-extern "C" {
-int func_00235B58(const char* name, void* buffer, int size);
-int func_00235E28(int handle);
-}
+// The asynchronous file loader (bx/asyncbigfile). ASYNCFILE_loadat starts a load of a file into a buffer and
+// ASYNCFILE_getstatus gives a load's state (unnamed here).
+int ASYNCFILE_loadat(const char* name, void* buffer, int size);
+int ASYNCFILE_getstatus(int handle);
 int ASYNCFILE_cancel(int handle);
 int ASYNCFILE_release(int handle, void** out, int* size);
 
@@ -50,7 +48,7 @@ void cAsyncSys::ASYNCSYS_StartLoad()
     if (!mBusy && !mBankID.Empty()) {
         mBusy = 1;
         ASYNCSYS_OnBeginAsyncLoad(mBankID.Peek());
-        mHandle = func_00235B58(mFilename[mFilenameIndex.Peek()], (void*)mBufferPtr.Peek(), mBufferSize.Peek());
+        mHandle = ASYNCFILE_loadat(mFilename[mFilenameIndex.Peek()], (void*)mBufferPtr.Peek(), mBufferSize.Peek());
     }
 }
 #endif
@@ -141,7 +139,7 @@ INCLUDE_ASM("sound/asyncsys", ASYNCSYS_Update__9cAsyncSys);
 void cAsyncSys::ASYNCSYS_Update()
 {
     if (mBusy) {
-        switch (func_00235E28(mHandle)) {
+        switch (ASYNCFILE_getstatus(mHandle)) {
         case 0: // still loading
             break;
         case 1: {

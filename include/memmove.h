@@ -1,0 +1,17 @@
+// From the SSX Tricky decomp (GlitcherOG/SSXTrickyDecomp, commit 14b0829, 2026-12-24), copied for EA's
+// libraries. Layouts, offsets and placeholder names are Tricky's: only what a matching function of
+// this game uses has been checked here.
+#ifndef MEMMOVE_H
+#define MEMMOVE_H
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+void MEM_move(void* dest, const void* src, int size); // EA realcore (memmove)
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif /* MEMMOVE_H */

@@ -491,9 +491,9 @@ void cApplication::func_001840E0()
     if (Unknown50) {
         REAL__MEM_free(Unknown50);
     }
-    int american = func_00236908("data/lang/american.loc");
-    int french = func_00236908("data/lang/french.loc");
-    int german = func_00236908("data/lang/german.loc");
+    int american = FILE_size("data/lang/american.loc");
+    int french = FILE_size("data/lang/french.loc");
+    int german = FILE_size("data/lang/german.loc");
     if (french < american) {
         french = american;
     }
@@ -525,13 +525,13 @@ void cApplication::func_001841B8(int language)
     default:
     case 0:
     case 1:
-        func_00236A40("data/lang/american.loc", Unknown50, Unknown54);
+        FILE_loadat("data/lang/american.loc", Unknown50, Unknown54);
         break;
     case 2:
-        func_00236A40("data/lang/german.loc", Unknown50, Unknown54);
+        FILE_loadat("data/lang/german.loc", Unknown50, Unknown54);
         break;
     case 3:
-        func_00236A40("data/lang/french.loc", Unknown50, Unknown54);
+        FILE_loadat("data/lang/french.loc", Unknown50, Unknown54);
         break;
     }
 }

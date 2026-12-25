@@ -10,20 +10,20 @@
 int func_0025BCF8(const char* text); // the length of a text
 void func_0018DB98(const char* format, ...); // a print (unnamed)
 
-// The speech library and libc (unnamed here). By their use against Tricky's code: func_002432A8 is
-// SPCH_AddBank, func_00243090 SPCH_FreeBank, func_00241108 SPCH_Play, func_00242D40 SPCH_GetSampleDataRate,
-// func_00242E70 SPCH_Init, func_00242CB0 SPCH_Deinit; func_00243820 takes a loaded event file and the channel.
+// The speech library and libc (unnamed here). By their use against Tricky's code: SPCH_AddBank is
+// SPCH_AddBank, SPCH_FreeBank SPCH_FreeBank, SPCH_Play SPCH_Play, SPCH_GetSampleDataRate SPCH_GetSampleDataRate,
+// SPCH_Init SPCH_Init, SPCH_Deinit SPCH_Deinit; func_00243820 takes a loaded event file and the channel.
 extern "C" {
 int func_0025B630(char* out, const char* format, ...); // libc's sprintf
 int func_0025E858(char* dest, const char* format, va_list args); // vsprintf
 void* func_0023BD30(void* dest, const void* src, int size);
-int func_002432A8(void* header);
-void func_00243090(int bank);
-void func_00241108(int index);
-int func_00242D40(int rate, int bits, int channels);
-void func_00242E70(int (*play)(tSpeechSample*), int random, int sampleDataRate);
+int SPCH_AddBank(void* header);
+void SPCH_FreeBank(int bank);
+void SPCH_Play(int index);
+int SPCH_GetSampleDataRate(int rate, int bits, int channels);
+void SPCH_Init(int (*play)(tSpeechSample*), int random, int sampleDataRate);
 void func_00242E28(int count);
-void func_00242CB0();
+void SPCH_Deinit();
 void func_00243820(void* events, int index);
 }
 
@@ -101,7 +101,7 @@ cSpeechBank::cSpeechBank(const char* path, const char* name)
     func_0025B630(file, "%s.hdr", mName);
     mHeader = REAL__loadfileadr_(file, 0);
     D_002C5778->Unknown_2(mHeader != 0, "mHeader != 0", "source/sound/newsound/speechsys.cpp", 42);
-    mBank = func_002432A8(mHeader);
+    mBank = SPCH_AddBank(mHeader);
 }
 #endif
 
@@ -109,7 +109,7 @@ INCLUDE_ASM("sound/speechsys", _$_11cSpeechBank);
 #ifdef SKIP_ASM
 cSpeechBank::~cSpeechBank()
 {
-    func_00243090(mBank);
+    SPCH_FreeBank(mBank);
     REAL__MEM_free(mHeader);
 }
 #endif
@@ -222,7 +222,7 @@ INCLUDE_ASM("sound/speechsys", func_00208F80__15cSpeechInstancei);
 void cSpeechInstance::func_00208F80(int value)
 {
     if (func_00208F00()) {
-        func_00241108(value);
+        SPCH_Play(value);
     }
 }
 #endif
@@ -335,10 +335,10 @@ INCLUDE_ASM("sound/speechsys", SPEECH_Init__10cSpeechSys);
 #ifdef SKIP_ASM
 void cSpeechSys::SPEECH_Init()
 {
-    int sampleDataRate = func_00242D40(0x5622, 0x10, 1);
+    int sampleDataRate = SPCH_GetSampleDataRate(0x5622, 0x10, 1);
     int random = D_002C5BCC->SndRand();
     func_0018DB98("SPCH_Init: rNum=%d\n", random);
-    func_00242E70(func_002088F8, random, sampleDataRate);
+    SPCH_Init(func_002088F8, random, sampleDataRate);
     func_00242E28(60);
 }
 #endif
@@ -353,7 +353,7 @@ void cSpeechSys::func_00209428()
         }
         mSpeechInstance[i] = 0;
     }
-    func_00242CB0();
+    SPCH_Deinit();
 }
 #endif
 
@@ -441,7 +441,7 @@ INCLUDE_ASM("sound/speechsys", func_00209728__10cSpeechSysi);
 #ifdef SKIP_ASM
 void cSpeechSys::func_00209728(int index)
 {
-    func_00241108(index);
+    SPCH_Play(index);
 }
 #endif
 

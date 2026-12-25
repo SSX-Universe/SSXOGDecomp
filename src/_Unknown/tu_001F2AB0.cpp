@@ -51,7 +51,7 @@ void func_001F2AB0(int* p0, int* p1, int* p2)
     event.Data[1] = *p0;
     event.Data[2] = *p1;
     event.Data[3] = *p2;
-    func_002407D0(&event);
+    iSPCH_AddEvent(&event);
 }
 #endif
 
@@ -62,7 +62,7 @@ void func_001F2B18(int* p0)
     tSpeechEvent event;
     event.Data[0] = 0x400D;
     event.Data[1] = *p0;
-    func_002407D0(&event);
+    iSPCH_AddEvent(&event);
 }
 #endif
 
@@ -75,7 +75,7 @@ void func_001F2B68(int* p0, int* p1, int* p2)
     event.Data[1] = *p0;
     event.Data[2] = *p1;
     event.Data[3] = *p2;
-    func_002407D0(&event);
+    iSPCH_AddEvent(&event);
 }
 #endif
 
@@ -89,7 +89,7 @@ void func_001F2BD0(int* p0, int* p1, int* p2, int* p3)
     event.Data[2] = *p1;
     event.Data[3] = *p2;
     event.Data[4] = *p3;
-    func_002407D0(&event);
+    iSPCH_AddEvent(&event);
 }
 #endif
 
@@ -102,7 +102,7 @@ void func_001F2C40(int* p0, int* p1, int* p2)
     event.Data[1] = *p0;
     event.Data[2] = *p1;
     event.Data[3] = *p2;
-    func_002407D0(&event);
+    iSPCH_AddEvent(&event);
 }
 #endif
 
@@ -114,7 +114,7 @@ void func_001F2CA8(int* p0, int* p1)
     event.Data[0] = 0x4018;
     event.Data[1] = *p0;
     event.Data[2] = *p1;
-    func_002407D0(&event);
+    iSPCH_AddEvent(&event);
 }
 #endif
 
@@ -129,7 +129,7 @@ void func_001F2D00(int* p0, int* p1, int p2, int* p3, int* p4)
     event.Data[3] = p2;
     event.Data[4] = *p3;
     event.Data[5] = *p4;
-    func_002407D0(&event);
+    iSPCH_AddEvent(&event);
 }
 #endif
 

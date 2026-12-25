@@ -1,0 +1,126 @@
+#ifndef SPCH_INTERNAL_H
+#define SPCH_INTERNAL_H
+
+#include "spch.h"
+#include "lib/spch/spchpriv.h"
+
+struct EventDat;
+struct EventKey;
+struct EventSpec;
+struct PhraseKey;
+struct PhrasePickInfo;
+struct RuleTable;
+struct SampleRequest;
+struct SentencePickInfo;
+struct UnkEventRec;
+struct UnkIdList;
+struct UnkSlotRef;
+struct VoxDat;
+struct VoxPhrase;
+struct VoxSentence;
+
+extern "C" {
+void func_00242EF8(void);
+void func_00242EE8(void);
+VOXBANKHDR** SPCH_InitBankMem(int count);
+int func_00242E28(int count);
+unsigned short* iSPCH_FindEvent(int key);
+void SPCH_AddEventV(int first, int count, ...);
+void func_00240DD8(void);
+void func_002BC4C0(int index);
+int iSPCH_AddEvent(int* data);
+int iSPCH_ChooseSingleSentence(int index);
+int func_00243740(VoxDat* bank, int key);
+int func_00243820(VoxDat* bank, unsigned int key);
+int func_00243850(VoxDat* bank);
+void func_002BB060(void);
+void func_002BB078(void);
+VOXBANKHDR* SPCH_GetBankPtr(int index);
+int func_00242F88(void);
+int iSPCH_FindBank(unsigned short id);
+int iSPCH_FindSubBank(unsigned short id, unsigned short subId);
+int iSPCH_TestSubBankBounds(int index, unsigned int value);
+void iSPCHBank_AddToQueue(VOXBANKHDR* slot, int value);
+int iSPCHBank_GetSampleTimeInQueue(VOXBANKHDR* slot, int value);
+int SPCH_Choose(int);
+int iSPCH_PlayChosen(int);
+int iSPCH_OneChosen(int a);
+unsigned int func_00208800(void);
+void iSPCH_ClearEvent(unsigned int index);
+unsigned short* iSPCH_SearchEventDat(VoxDat* b, unsigned int id);
+int iSPCH_FindEventDatInfo(int bank, EventDat** out);
+void func_00240370(int key, int* bank, int* event);
+int func_00240388(int bank, int event);
+int func_00240498(int key, int* out);
+int func_002BB750(EventKey* key, int* out);
+int func_00240528(int key);
+void iSPCH_InitEventQueue(void);
+int iSPCH_FindEventSlot(unsigned int level, int slot, int flag);
+int iSPCH_CheckLastEventIndex(int index);
+void func_002409F0(UnkIdList* list);
+int iSPCH_EventInFollowGroup(unsigned short id, UnkIdList* list);
+int func_00240E48(int index);
+int func_002410E0(int a);
+void func_00241170(void);
+int func_00241280(void);
+void func_002BC720(int value, int index);
+void func_002BC738(VoxDat* bank, int* a, int* b);
+void func_002BC750(int key, int value);
+int func_002BC768(int key);
+void func_002BC788(void);
+void iSPCH_InitEventDat(void);
+void iSPCH_InitInGame(void);
+void SPCH_InitRuleCallbacks(int a, int b);
+void func_002BAEB8(void);
+void func_002BAED0(void);
+void func_00242DE8(int callback);
+void func_00242E08(int callback);
+int func_00243638(int range, int tag);
+int iSPCH_GetPhraseBank(PhraseKey* key, unsigned int* table, UnkSlotRef* out);
+void iSPCH_ClearCycleBit(VOXBANKHDR* bank, int bit);
+int iSPCH_TestBit(unsigned char* map, int bit);
+int func_002417E0(int a);
+int iSPCH_DecodeWeight(unsigned char a);
+int iSPCH_RepeatEvent(UnkEventRec* rec, int channel);
+int func_00241A90(VoxSentence* r, int kind);
+void func_002BD198(unsigned char* order, int count);
+int iSPCH_IterateChoice(VoxSentence* r, PhrasePickInfo* entries);
+void func_002421D0(SentencePickInfo* q);
+void iSPCH_InitSentenceChoice(void);
+void iSPCH_SaveChosenSentence(SentencePickInfo* q, int key, int w0, VoxSentence* rec, int b8, int* data);
+int func_002BDDF0(unsigned int word, unsigned int v, int j);
+void func_00242878(int value);
+unsigned int iSPCH_EACrandom(void);
+void func_00243498(unsigned int seed);
+int func_00243508(unsigned short v, int n, unsigned short t);
+void func_002435B0(unsigned short value, unsigned short tag);
+void func_002435F8(unsigned int seed);
+int iSPCH_GetRuleID(RuleTable* table, unsigned int index);
+int iSPCH_TestRuleBits(unsigned char value, unsigned char ignore, EventSpec* key);
+void iSPCH_InitSampleRequest(SampleRequest* obj);
+int iSPCH_GetSampleSizeData(VOXBANKHDR* bank, int index, SampleRequest* out);
+void iSPCH_SetCycleBits(VOXBANKHDR* bank);
+int iSPCH_ChooseEventSearch(UnkIdList* follow, int slot);
+int iSPCH_ChooseEvent(int slot);
+void iSPCH_ClearOldEvents(int index);
+int iSPCH_SentenceUsesParm(VoxSentence* sentence, int id);
+void iSPCH_RuleSet(UnkEventRec* rec, int which, int* args);
+int iSPCH_GetRuleSettings(UnkEventRec* rec, int* args, unsigned char* missed);
+int iSPCH_MatchSample(int bank, SampleRequest* sample, VoxPhrase* phrase, int* values);
+int iSPCH_CheckTemplateSample(PhrasePickInfo* pick, VOXBANKHDR* bank, int sample);
+int iSPCH_SampleExists(PhrasePickInfo* pick, VOXBANKHDR* bank, int sample);
+int iSPCH_ChooseSamples(SentencePickInfo* q, PhrasePickInfo* pick, VoxPhrase* phrase, int* values);
+int iSPCH_SentenceLength(VoxSentence* sentence, SentencePickInfo* q);
+void iSPCH_OrderSentences(UnkEventRec* rec, unsigned char* order);
+int func_002BCFD8(int bank, int column);
+int iSPCH_SentenceGetChoices(SentencePickInfo* q, VoxSentence* sentence, int* values, int settings, int missed, int mode);
+void iSPCH_RandomizeSentencePicks(VoxSentence* sentence, SentencePickInfo* q);
+int iSPCH_ChooseSentenceIteratively(VoxSentence* sentence, SentencePickInfo* q, int limit);
+int iSPCH_PickPhraseSample(SentencePickInfo* q, VoxPhrase* phrase, PhrasePickInfo* pick);
+int iSPCH_SentenceMakeChoice(SentencePickInfo* q, VoxSentence* sentence, int mode, int limit);
+void iSPCH_ConstantRuleSet(UnkEventRec* rec, VoxSentence* sentence, int first);
+int iSPCH_MakeSampleRequests(VoxSentence* sentence, int key, int first);
+int iSPCH_ChooseSentence(int* data);
+}
+
+#endif

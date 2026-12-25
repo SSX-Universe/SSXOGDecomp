@@ -75,8 +75,8 @@ extern "C" {
 void func_00167BE0(tFE3DModule* module);
 void func_001665D0(tFE3DModule* module);
 void func_001689B8(void* loader, int flags);
-void func_0023E608(int mode);
-int func_0023B170(void);
+int SYNCTASK_run(int mode);
+int MEM_totalunused(void);
 void* func_0023BFF0(void* file, const char* name);
 void* __8cBoarder(void* memory);
 }
@@ -395,7 +395,7 @@ int cUnknown165B58::func_00165F18()
             break;
         }
         module->func_00168038();
-        func_0023E608(0);
+        SYNCTASK_run(0);
         func_001665D0(module);
     }
     D_002852F8.func_001839D0(0);
@@ -841,8 +841,8 @@ extern "C" void func_00167BE0(tFE3DModule* module)
     reinterpret_cast<cFE3DList*>(bytes + 0x4C8)->func_00169BE8();
     t4Vector position(0.0f, 0.0f, 0.0f, 1.0f);
     func_00222E98(&D_00299CC8, &position, 0x14);
-    int used = func_0023B170();
-    func_0018AC08("FE memory unused(%d) used(%d)\n", used, 0x8000002 - func_0023B170());
+    int used = MEM_totalunused();
+    func_0018AC08("FE memory unused(%d) used(%d)\n", used, 0x8000002 - MEM_totalunused());
 }
 #endif
 
