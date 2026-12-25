@@ -33,42 +33,48 @@ extern "C" void iSNDserverremoveclient(void (*client)(void))
 
 INCLUDE_ASM("_Unknown/tu_0022DA10", SNDI_validrendermode);
 #ifdef SKIP_ASM
-// 91.5%: retail keeps the address of the mode list in a register and sets the result up in another order
+// Steps *index through the render modes of the sound options and returns the next one the patch can be played
+// in (its players and speaker bits must agree with the patch's), 0 when there are no more.
 extern "C" int SNDI_validrendermode(int* index, SNDIPATCHHEADER* patch)
 {
-    const unsigned char* globals = reinterpret_cast<const unsigned char*>(&sndgs);
     int result = 0;
 
-    for (; *index < globals[0x2F]; (*index)++) {
-        int kind = globals[0x30 + *index] & 0x1C;
+    while (*index < sndgs.sso.set.numrendermodes) {
+        int kind = sndgs.sso.set.rendermode[*index] & 0x1C;
         if (patch->rendermode & 0x1C) {
             result = patch->rendermode & kind;
-            if (result == 0) {
-                continue;
+            if (result != 0) {
+                goto kindOk;
             }
+            goto next;
         } else {
             result = kind;
         }
-        int format = globals[0x30 + *index] & 0xE0;
+    kindOk : {
+        int format = sndgs.sso.set.rendermode[*index] & 0xE0;
         if (patch->rendermode & 0xE0) {
             int match = patch->rendermode & format;
             result |= match;
             if (match == 0) {
                 result = 0;
-                continue;
+                goto next;
             }
         } else {
             result |= format;
         }
+    }
         if (patch->numchan != 1 && (result & 0xC0)) {
             result = 0;
-            continue;
+            goto next;
         }
-        if (result != 0) {
+        if (result) {
             (*index)++;
             break;
         }
+    next:
+        (*index)++;
     }
     return result;
 }
+
 #endif
