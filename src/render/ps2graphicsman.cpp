@@ -880,22 +880,19 @@ int cPS2GraphicsMan::CopyFrameBuffer(int a, int b, int c, int d, int e, int f)
 
 INCLUDE_ASM("render/ps2graphicsman", CopyImage__15cPS2GraphicsManiiiiiiii);
 #ifdef SKIP_ASM
-// 47.42%: checked against the assembly; the same stores and size; the constants are built in another order and sit in
-// other registers.
 // Copies a rectangle from one place in GS memory to another: both buffers have the width and format given.
 void cPS2GraphicsMan::CopyImage(int src, int dst, int w, int h, int width, int psm, int x, int y)
 {
     unsigned long* packet = VifPtr;
-    VifPtr = packet + 20;
+    packet[0] = 0x10000008;
     packet[1] = 0;
     packet[2] = 0;
     packet[3] = 0x5000000600000000UL;
-    packet[0] = 0x10000008;
+    packet[4] = 0x1000000000008005UL;
     packet[5] = 0xE;
     packet[6] = static_cast<unsigned long>(src) | (static_cast<unsigned long>(width >> 6) << 16) |
                 (static_cast<unsigned long>(psm) << 24) | (static_cast<unsigned long>(dst) << 32) |
                 (static_cast<unsigned long>(width >> 6) << 48) | (static_cast<unsigned long>(psm) << 56);
-    packet[4] = 0x1000000000008005UL;
     packet[7] = 0x50; // BITBLTBUF
     packet[8] = static_cast<unsigned long>(x) | (static_cast<unsigned long>(y) << 16) |
                 (static_cast<unsigned long>(x) << 32) | (static_cast<unsigned long>(y) << 48);
@@ -908,6 +905,7 @@ void cPS2GraphicsMan::CopyImage(int src, int dst, int w, int h, int width, int p
     packet[15] = 0x3F; // TEXFLUSH
     packet[16] = 0;
     packet[17] = 0x1300000000000000UL;
+    VifPtr = packet + 20;
     mDrawStateMan->AddDMA(packet, packet + 18, 0);
 }
 #endif
@@ -2403,8 +2401,6 @@ void cPS2GraphicsMan::DrawTransformedStrip(int count, const int* indices)
 
 INCLUDE_ASM("render/ps2graphicsman", DrawClippedStrip__15cPS2GraphicsManiPCii);
 #ifdef SKIP_ASM
-// 81.7%: checked against the assembly; the behaviour is the same; the triangle's indices and codes are read in
-// another order.
 // Draws a strip of the transformed vertices, clipping the triangles that leave the view.
 void cPS2GraphicsMan::DrawClippedStrip(int count, const int* indices, int clip)
 {
@@ -2416,8 +2412,8 @@ void cPS2GraphicsMan::DrawClippedStrip(int count, const int* indices, int clip)
     int any = 0;
     for (int i = 0; i < count; i++) {
         int code = Vertices[indices[i]].Code;
-        all &= code;
         any |= code;
+        all &= code;
     }
     if (all) {
         return;
@@ -2431,8 +2427,7 @@ void cPS2GraphicsMan::DrawClippedStrip(int count, const int* indices, int clip)
         int odd = j & 1;
         triangle[0] = indices[j];
         triangle[1] = indices[j + odd + 1];
-        (*(triangle + 2)) = indices[j - odd + 2];
-        ASSERT(this);
+        triangle[2] = indices[j + 2 - odd];
         int first = Vertices[triangle[0]].Code;
         int second = Vertices[triangle[1]].Code;
         int third = Vertices[triangle[2]].Code;
