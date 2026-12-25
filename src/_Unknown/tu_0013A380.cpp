@@ -31,8 +31,8 @@ void cSitAndWaitControl::update(const tControlCmd& cmd)
             }
         }
         func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 3, 0, 5);
-        func_0010B340(6);
-        func_0010B330(0x12);
+        setMotionState(6);
+        setControlState(0x12);
     }
 }
 #endif
@@ -47,8 +47,8 @@ void cGetupFromSitControl::update(const tControlCmd& cmd)
         if (anim != 0x50) {
             func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x50, 0, 5);
         }
-        func_0010B330(3);
-        func_0010B340(2);
+        setControlState(3);
+        setMotionState(2);
         Unknown150 += Unknown180 * 416.66666f;
         Unknown160 = ~Unknown150;
     } else {
@@ -81,8 +81,8 @@ INCLUDE_ASM("_Unknown/tu_0013A380", update__17cGate2BaseControlRC11tControlCmd);
 void cGate2BaseControl::update(const tControlCmd& cmd)
 {
     if (reinterpret_cast<cUnknown151980*>(Unknown6CF4)->Unknown08 != 2) {
-        func_0010B340(2);
-        func_0010B330(3);
+        setMotionState(2);
+        setControlState(3);
     }
 }
 #endif
@@ -168,8 +168,8 @@ void cGateLaunchControl::update(const tControlCmd& cmd)
         func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 1, 0, 5);
         Unknown238.RateSlide(1.0f, scale * 4.437673f * 0.2146618f);
     } else if (anim != 1) {
-        func_0010B340(2);
-        func_0010B330(7);
+        setMotionState(2);
+        setControlState(7);
         Unknown150 = Unknown180 * (scale * Unknown1C8);
         Unknown160 = ~Unknown150;
     }

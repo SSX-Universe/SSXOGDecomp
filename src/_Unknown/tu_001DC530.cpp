@@ -77,9 +77,9 @@ class tNodeEffect {
 public:
     tNodeEffect();
     ~tNodeEffect();
-    void func_001DFB38(const t4Matrix& transform, const tParticleData* data); // sets the effect up
-    void func_001E01A8(float value);
-    void func_001E0200();
+    void init(const t4Matrix& transform, const tParticleData* data); // sets the effect up
+    void setTime(float value);
+    void update();
     void func_001E0298();
     void writeToReplayFrame(cBxReplayFrame* data);
     void readFromReplayFrame(cBxReplayFrame* data);
@@ -107,7 +107,7 @@ public:
 };
 extern cUnknown295E90 D_00295E90;
 
-// The particle textures (bx/appman.h's cUnknown1CAEF8 in Tricky, which has 38): this game has 34 and checks the
+// The particle textures (bx/appman.h's cEffectsLoader in Tricky, which has 38): this game has 34 and checks the
 // index. (The real name isn't known.)
 struct tParticleTextures {
     int get(int index) const
@@ -448,7 +448,7 @@ tNodeEffect::tNodeEffect()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001DC530", func_001DFB38__11tNodeEffectRC8t4MatrixPC13tParticleData);
+INCLUDE_ASM("_Unknown/tu_001DC530", init__11tNodeEffectRC8t4MatrixPC13tParticleData);
 #ifdef SKIP_ASM
 // Descriptive name: a matrix that must sit on a 16-byte boundary. Inferred: retail tests the matrix's address
 // before it builds the vector for each of the seven products below (only the first test leaves an instruction).
@@ -460,7 +460,7 @@ static inline const t4Matrix& alignedMatrix(const t4Matrix& m)
 
 // Sets the effect up from a particle effect's data, in the space of transform. A negative duration plays forever and
 // starts at the longest life.
-void tNodeEffect::func_001DFB38(const t4Matrix& transform, const tParticleData* data)
+void tNodeEffect::init(const t4Matrix& transform, const tParticleData* data)
 {
     TextureId = data->TextureId;
     BlendMode = data->BlendMode;
@@ -496,10 +496,10 @@ void tNodeEffect::func_001DFB38(const t4Matrix& transform, const tParticleData* 
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001DC530", func_001E01A8__11tNodeEffectf);
+INCLUDE_ASM("_Unknown/tu_001DC530", setTime__11tNodeEffectf);
 #ifdef SKIP_ASM
 // Sets how long the effect lasts; 0 stops the emitter without changing it.
-void tNodeEffect::func_001E01A8(float duration)
+void tNodeEffect::setTime(float duration)
 {
     if (duration == 0.0f) {
         Emitter.setTime(0.0f);
@@ -517,10 +517,10 @@ tNodeEffect::~tNodeEffect()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001DC530", func_001E0200__11tNodeEffect);
+INCLUDE_ASM("_Unknown/tu_001DC530", update__11tNodeEffect);
 #ifdef SKIP_ASM
 // Moves the particles on a sixtieth of a second; a negative duration never runs out.
-void tNodeEffect::func_001E0200()
+void tNodeEffect::update()
 {
     if (Unknown00 == 0.0f) {
         return;

@@ -10,13 +10,13 @@
 
 // The sound library and the memory library (unnamed here). By their use against Tricky's code: SNDbankadd
 // is SNDBANK_add, SNDbankheadersize SNDBANK_headersize, SNDbankheadercopy SNDBANK_moveheader, SNDbankremove
-// SNDBANK_remove and func_0023B460 the size of a memory block.
+// SNDBANK_remove and MEM_size the size of a memory block.
 extern "C" {
 int SNDbankadd(int* handle, void* data);
 int SNDbankheadersize(int bank);
 int SNDbankheadercopy(void* dest, int bank);
 int SNDbankremove(int bank);
-int func_0023B460(void* block);
+int MEM_size(void* block);
 }
 
 INCLUDE_ASM("sound/bankmanager", __13cBankInstance);
@@ -97,7 +97,7 @@ void cBankInstance::SyncLoad(char* Filename, int mainMemFlag)
     Unload();
     void* Data = REAL__loadfileadr_(Filename, mainMemFlag);
     D_002C5778->Unknown_2((int)Data, "(int)Data", "source/sound/newsound/bankmanager.cpp", 82);
-    func_001F4500(Data, mainMemFlag ? 0 : 0x10, func_0023B460(Data));
+    func_001F4500(Data, mainMemFlag ? 0 : 0x10, MEM_size(Data));
 }
 #endif
 
@@ -223,9 +223,9 @@ INCLUDE_ASM("sound/bankmanager", func_001F4D70__FPv);
 void func_001F4D70(void* block)
 {
     if (isInPool(&D_00298590, block)) {
-        func_002108C0(&D_00298590, block);
-    } else if (isInPool(&D_0028AC20, block)) {
-        func_002108C0(&D_0028AC20, block);
+        MemPool_Free(&D_00298590, block);
+    } else if (isInPool(&gBlockMan, block)) {
+        MemPool_Free(&gBlockMan, block);
     } else {
         REAL__MEM_free(block);
     }
@@ -237,9 +237,9 @@ INCLUDE_ASM("sound/bankmanager", func_001F4DD8__FPv);
 void func_001F4DD8(void* block)
 {
     if (isInPool(&D_00298590, block)) {
-        func_002108C0(&D_00298590, block);
-    } else if (isInPool(&D_0028AC20, block)) {
-        func_002108C0(&D_0028AC20, block);
+        MemPool_Free(&D_00298590, block);
+    } else if (isInPool(&gBlockMan, block)) {
+        MemPool_Free(&gBlockMan, block);
     } else {
         REAL__MEM_free(block);
     }

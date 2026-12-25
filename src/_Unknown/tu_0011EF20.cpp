@@ -56,17 +56,17 @@ float cComputer::calcTurn(const t4vect& target)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0011EF20", func_0011F270__9cComputerP14tComputerInput);
+INCLUDE_ASM("_Unknown/tu_0011EF20", followPathCruise__9cComputerP14tComputerInput);
 #ifdef SKIP_ASM
 // 93% (24 bytes short): the branch over the two boost tests is laid out differently and registers follow
 // Steers along the path at the speed its marker asks for, then picks who to go after.
 // behaviour_diff: retail reads the speed again and the charge from the rider's address (ours from the state at
 // 0x10, offset 0xC: the same member); same behaviour.
-void cComputer::func_0011F270(tComputerInput* input)
+void cComputer::followPathCruise(tComputerInput* input)
 {
     input->Sit.Unknown8 = static_cast<int>(calcTurn(Unknown360) * 31.0f);
     int marked;
-    if (func_00120E20(&Unknown868, &marked)) {
+    if (checkForSpeedZone(&Unknown868, &marked)) {
         float speed = Unknown868;
         if (speed + 138.88889f < Unknown160) {
             if (marked) {
@@ -79,9 +79,9 @@ void cComputer::func_0011F270(tComputerInput* input)
             }
             if (Unknown160 < limit) {
                 if (marked) {
-                    func_00121A60(input);
+                    setupRecklessCrouch(input);
                 } else {
-                    func_001219D8(input);
+                    setupCrouch(input);
                 }
             }
         }
@@ -95,58 +95,58 @@ void cComputer::func_0011F270(tComputerInput* input)
         } else if (1.0f <= charge) {
             input->Tuck.Unknown4 = 1;
         }
-        func_001219D8(input);
+        setupCrouch(input);
     }
     int passed;
     int left;
     int right;
-    if (func_00120CF0(&Unknown868, &passed, &left, &right)) {
+    if (checkForJumpEvent(&Unknown868, &passed, &left, &right)) {
         Unknown890 = -1;
-        func_00121F50(0);
+        setCruiseLogic(0);
     } else {
         int attack;
-        if (func_001211A8(&attack)) {
+        if (checkForTargets(&attack)) {
             if (attack) {
-                func_00121F50(3);
+                setCruiseLogic(3);
             } else {
-                func_00121F50(2);
+                setCruiseLogic(2);
             }
         }
     }
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0011EF20", func_0011F4A8__9cComputerP14tComputerInput);
+INCLUDE_ASM("_Unknown/tu_0011EF20", jumpSetupCruise__9cComputerP14tComputerInput);
 #ifdef SKIP_ASM
 // Follows the path at the speed its next marker gives (a descriptive reading).
-void cComputer::func_0011F4A8(tComputerInput* input)
+void cComputer::jumpSetupCruise(tComputerInput* input)
 {
     int passed;
     int left;
     int right;
-    if (!func_00120CF0(&Unknown868, &passed, &left, &right)) {
-        func_00121F50(1);
-        func_0011F270(input);
+    if (!checkForJumpEvent(&Unknown868, &passed, &left, &right)) {
+        setCruiseLogic(1);
+        followPathCruise(input);
         return;
     }
     float turn = calcTurn(Unknown360);
     input->Sit.Unknown8 = static_cast<int>(turn * 31.0f);
     if (passed && Unknown348 < 153.10213f && EA::Math::fAbs(turn) < 0.53616524f) {
-        func_001217D8(left, right);
+        setupPrewindState(left, right);
         input->Steer.Unknown1 = 1;
     } else if (Unknown160 < Unknown868 - 138.88889f) {
-        func_00121A60(input);
+        setupRecklessCrouch(input);
     } else if (Unknown868 + 138.88889f < Unknown160) {
         input->Tuck.Unknown20 = 31;
     }
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0011EF20", func_0011F620__9cComputerP14tComputerInput);
+INCLUDE_ASM("_Unknown/tu_0011EF20", attackTargetCruise__9cComputerP14tComputerInput);
 #ifdef SKIP_ASM
 // 98% (4 bytes short): the rider is saved to its register a little later in retail's prologue
 // Goes after the rider it has picked to attack: beside and just ahead of him.
-void cComputer::func_0011F620(tComputerInput* input)
+void cComputer::attackTargetCruise(tComputerInput* input)
 {
     int index = Unknown890;
     cBoarder* target = D_002852F8.getGame()->func_00189B78(index);
@@ -162,12 +162,12 @@ void cComputer::func_0011F620(tComputerInput* input)
         t4Vector point = target->Unknown140 + 300.0f * direction;
         if (EA::Math::fAbs(angle) < 0.87266463f) {
             if (EA::Math::fAbs(angle) < 0.2617994f) {
-                func_00121A60(input);
+                setupRecklessCrouch(input);
             } else {
-                func_001219D8(input);
+                setupCrouch(input);
             }
         } else if (Unknown160 < target->Unknown160 - 277.77777f) {
-            func_001219D8(input);
+            setupCrouch(input);
         } else if (target->Unknown160 + 277.77777f < Unknown160) {
             input->Tuck.Unknown20 = 31;
         }
@@ -178,22 +178,22 @@ void cComputer::func_0011F620(tComputerInput* input)
     int passed;
     int left;
     int right;
-    if (func_00120CF0(&Unknown868, &passed, &left, &right)) {
+    if (checkForJumpEvent(&Unknown868, &passed, &left, &right)) {
         Unknown890 = -1;
-        func_00121F50(0);
-    } else if (!func_001211A8(&attack)) {
-        func_00121F50(1);
+        setCruiseLogic(0);
+    } else if (!checkForTargets(&attack)) {
+        setCruiseLogic(1);
     } else if (attack == 0) {
-        func_00121F50(2);
+        setCruiseLogic(2);
     }
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0011EF20", func_0011F940__9cComputerP14tComputerInput);
+INCLUDE_ASM("_Unknown/tu_0011EF20", avoidTargetCruise__9cComputerP14tComputerInput);
 #ifdef SKIP_ASM
 // 97% (12 bytes long): the side picked for the turned point compiles with one more branch
 // Keeps clear of the rider it has picked: steers past him, or falls in behind.
-void cComputer::func_0011F940(tComputerInput* input)
+void cComputer::avoidTargetCruise(tComputerInput* input)
 {
     int index = Unknown890;
     cBoarder* target = D_002852F8.getGame()->func_00189B78(index);
@@ -202,15 +202,15 @@ void cComputer::func_0011F940(tComputerInput* input)
     if (1.5707964f < EA::Math::fAbs(angle)) {
         turn = calcTurn(Unknown360);
         if (Unknown160 < target->Unknown160) {
-            func_00121A60(input);
+            setupRecklessCrouch(input);
         } else {
-            func_001219D8(input);
+            setupCrouch(input);
         }
     } else {
         float limit = EA::Math::fATan2(150.0f, Slots[Unknown890].Unknown00);
         if (limit < EA::Math::fAbs(angle) || Unknown160 <= target->Unknown160) {
             turn = calcTurn(Unknown360);
-            func_001219D8(input);
+            setupCrouch(input);
         } else {
             float away;
             if (0.0f < angle) {
@@ -220,7 +220,7 @@ void cComputer::func_0011F940(tComputerInput* input)
             }
             float sine;
             float cosine;
-            func_00218128(away, &sine, &cosine);
+            fSinCos(away, &sine, &cosine);
             float x = Unknown360.Vector.X - Unknown140.Vector.X;
             float y = Unknown360.Vector.Y - Unknown140.Vector.Y;
             t4Vector point;
@@ -229,7 +229,7 @@ void cComputer::func_0011F940(tComputerInput* input)
             point.Vector.Z = Unknown360.Vector.Z;
             point.Vector.W = 1.0f;
             turn = calcTurn(point);
-            func_00121A60(input);
+            setupRecklessCrouch(input);
         }
     }
     input->Sit.Unknown8 = static_cast<int>(turn * 31.0f);
@@ -237,13 +237,13 @@ void cComputer::func_0011F940(tComputerInput* input)
     int passed;
     int left;
     int right;
-    if (func_00120CF0(&Unknown868, &passed, &left, &right)) {
+    if (checkForJumpEvent(&Unknown868, &passed, &left, &right)) {
         Unknown890 = -1;
-        func_00121F50(0);
-    } else if (!func_001211A8(&attack)) {
-        func_00121F50(1);
+        setCruiseLogic(0);
+    } else if (!checkForTargets(&attack)) {
+        setCruiseLogic(1);
     } else if (attack != 0) {
-        func_00121F50(3);
+        setCruiseLogic(3);
     }
 }
 #endif

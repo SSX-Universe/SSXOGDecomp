@@ -29,14 +29,14 @@ struct tCamFileNode {
     /* 0x10 */ char Name[16];
 };
 
-int func_00160688(const char* name, int length); // the hash of a name; length 0: all of it
-void* func_001606D8(void** file, int offset);
-int func_001606E8(void** file, int offset, const char* name, int hash); // the node with this name
-int func_001607B8(void** file, const char* name);
-void* func_00160828(void** file, const char* name, int kind); // the data of a record
-void* func_001608F0(void** file, const char* name, const char* suffix, int kind); // the same with a suffix
-void* func_001609C8(void** file, int kind); // the data of the kind's first record
-void* func_00160A20(void** file, void* data, int kind); // the data after it
+int getHash(const char* name, int length); // the hash of a name; length 0: all of it
+void* getAddress(void** file, int offset);
+int findNode(void** file, int offset, const char* name, int hash); // the node with this name
+int findByName(void** file, const char* name);
+void* findRecord(void** file, const char* name, int kind); // the data of a record
+void* findRecordOfNode(void** file, const char* name, const char* suffix, int kind); // the same with a suffix
+void* getFirstRecord(void** file, int kind); // the data of the kind's first record
+void* getNextRecord(void** file, void* data, int kind); // the data after it
 extern "C" void func_00160A70(void** file, const char* name); // loads a file
 
 #endif /* UNKNOWN_TU_00160688_H */

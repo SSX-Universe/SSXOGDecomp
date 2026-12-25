@@ -13,7 +13,7 @@ extern "C" int SNDSTRM_status(int handle, SNDSTREAMSTATUS* status)
     status->timebuffered = 0;
     status->currentrequest = 0;
     status->outstandingrequests = 0;
-    if (!D_0029A808.installed) {
+    if (!sndgs.installed) {
         return -10;
     }
     stream = SNDSTRMI_getstreamptr(handle);

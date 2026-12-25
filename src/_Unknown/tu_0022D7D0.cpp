@@ -7,11 +7,11 @@
 typedef int quad __attribute__((mode(TI))); // 128 bits: lq and sq
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0022D7D0", func_0022D7D0);
+INCLUDE_ASM("_Unknown/tu_0022D7D0", SNDI_memcpy);
 #ifdef SKIP_ASM
 // 5.4%: the original is hand-written assembly; this C++ does the same, checked against the assembly
 // The original is assembly (lq/sq), with a second entry (func_0022D8A0) for an unaligned destination.
-extern "C" void func_0022D7D0(void* dest, const void* src, int size)
+extern "C" void SNDI_memcpy(void* dest, const void* src, int size)
 {
     char* to = static_cast<char*>(dest);
     const char* from = static_cast<const char*>(src);

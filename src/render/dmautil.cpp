@@ -2,9 +2,9 @@
 #include "render/dmautil.h"
 #include "eeregs.h"
 
-INCLUDE_ASM("render/dmautil", func_00216160__Fv);
+INCLUDE_ASM("render/dmautil", waitGifDma__Fv);
 #ifdef SKIP_ASM
-void func_00216160()
+void waitGifDma()
 {
     while (*D2_CHCR & 0x100) {
     }
@@ -166,9 +166,9 @@ void sendVif1Chain(void* data, int flags)
 }
 #endif
 
-INCLUDE_ASM("render/dmautil", func_002166B0__FPvi);
+INCLUDE_ASM("render/dmautil", sendGifChain__FPvi);
 #ifdef SKIP_ASM
-void func_002166B0(void* data, int flags)
+void sendGifChain(void* data, int flags)
 {
     if (flags & 4) {
         while (*D2_CHCR & 0x100) {

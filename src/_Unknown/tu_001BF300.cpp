@@ -16,7 +16,7 @@
 #include "ui/overlayman.h"
 #include "util/menu.h"
 extern "C" unsigned int fptoui(float value);
-extern cMenuSys D_0028ABE0;
+extern cMenuSys gMenuSystem;
 // The parts of an instance's model that the fence mesh reads (descriptive names; object/railmannode's tUVScrollModel).
 struct tFenceShort2 {
     short X, Y;
@@ -43,19 +43,19 @@ struct tFenceSourceEntry {
 };
 extern "C" void func_00131838(cUnknown295E90* graphics);
 extern "C" void func_00131958(cUnknown295E90* graphics, float fov, float zNear, float zFar);
-extern cUnknown337FE8 D_0028AD30;
+extern c2DRender gShapeRenderer;
 
-class cObjUnknown346488;
-extern cObjUnknown346488 D_00299CC8; // the course data
-void func_00222E98(cObjUnknown346488* course, const t4Vector* position, int count);
-extern "C" void func_00223058(cObjUnknown346488* course, const t4Vector* position, float range);
-void func_001D5D98(cObjUnknown346488* course);
-void func_001E8018(cObjUnknown346488* course);
-void func_001E84F8(cObjUnknown346488* course);
+class cCourseData;
+extern cCourseData gCourseData; // the course data
+void func_00222E98(cCourseData* course, const t4Vector* position, int count);
+extern "C" void func_00223058(cCourseData* course, const t4Vector* position, float range);
+void func_001D5D98(cCourseData* course);
+void func_001E8018(cCourseData* course);
+void func_001E84F8(cCourseData* course);
 extern "C" int func_0025B630(char* out, const char* format, ...); // sprintf
 extern "C" void FILE_exists(const char* name);
-extern "C" void* func_00237128(const char* name, int flags); // loads a file
-void func_001BD9C0(tLightMats* mats); // render/lightman
+extern "C" void* FILE_loadpack(const char* name, int flags); // loads a file
+void clearLightMats(tLightMats* mats); // render/lightman
 
 extern int D_00296270[13]; // the buckets to draw
 extern const char D_002B6D10[];
@@ -119,15 +119,15 @@ public:
     cUnknown2B6D60(int bucket);
     virtual ~cUnknown2B6D60();
 };
-class cUnknown2B6E00 : public cBxObjNode {
+class cModelsObjNode : public cBxObjNode {
 public:
-    cUnknown2B6E00(int bucket);
-    virtual ~cUnknown2B6E00();
+    cModelsObjNode(int bucket);
+    virtual ~cModelsObjNode();
 };
-class cUnknown2B6E50 : public cBxObjNode {
+class cTerrainObjNode : public cBxObjNode {
 public:
-    cUnknown2B6E50(int bucket);
-    virtual ~cUnknown2B6E50();
+    cTerrainObjNode(int bucket);
+    virtual ~cTerrainObjNode();
 };
 #endif
 
@@ -136,7 +136,7 @@ INCLUDE_ASM("_Unknown/tu_001BF300", func_001BF300);
 extern "C" void func_001BF300()
 {
     for (int i = 0; i < 13; i++) {
-        gBucketMan.func_00186990(D_00296270[i]);
+        gBucketMan.renderBucket(D_00296270[i]);
     }
 }
 #endif
@@ -221,7 +221,7 @@ void func_001BF350(cGame* game)
 
     cOverlayMan* overlays =
         *reinterpret_cast<cOverlayMan**>(reinterpret_cast<char*>(D_002852F8.getGame()) + 0x30);
-    if (overlays->func_001A3260()) {
+    if (overlays->isGamePaused()) {
         fptoui(128.0f);
         D_002913B0.Unknown22C[3] = 128;
     } else {
@@ -239,23 +239,23 @@ void func_001BF350(cGame* game)
         D_00295E90.func_0011ED38(1);
         D_00295E90.func_0011ED28(2, 2, 0.08f);
         tRGB yellow;
-        *reinterpret_cast<float*>(reinterpret_cast<char*>(&D_0028AD30) + 0x10) = 0.002f;
+        *reinterpret_cast<float*>(reinterpret_cast<char*>(&gShapeRenderer) + 0x10) = 0.002f;
         yellow.R = 1.0f;
         yellow.G = 1.0f;
         yellow.B = 0.0f;
-        D_0028AD30.func_00168720(yellow);
+        gShapeRenderer.setColour(yellow);
         (*reinterpret_cast<cFont**>(members + 0x58))->func_001A1260(10.0f, 100.0f, "FPS=%4.2f", rate);
         D_00295E90.func_0011ED28(1, 2, 0.08f);
         D_00295E90.func_0011ED38(0);
         D_00295E90.func_0011ED18(layer);
     }
 
-    if (D_0028ABE0.isActive()) {
-        D_0028ABE0.render();
+    if (gMenuSystem.isActive()) {
+        gMenuSystem.render();
     }
     cBxObjNode* node = *reinterpret_cast<cBxObjNode**>(members + 0x2C);
     if (node) {
-        node->func_00186DC8();
+        node->render();
     }
     D_00295E90.func_001689A8();
 }
@@ -278,20 +278,20 @@ extern "C" void func_001BF988()
             range = D_002852F8.getGame()->Unknown24->Unknown64;
         }
     }
-    func_00222E98(&D_00299CC8, position, 4);
-    func_00223058(&D_00299CC8, position, range);
-    func_001D5D98(&D_00299CC8);
+    func_00222E98(&gCourseData, position, 4);
+    func_00223058(&gCourseData, position, range);
+    func_001D5D98(&gCourseData);
 }
 #endif
 
 INCLUDE_ASM("_Unknown/tu_001BF300", func_001BFA38);
 #ifdef SKIP_ASM
-extern "C" void func_001BFA38() { func_001E8018(&D_00299CC8); }
+extern "C" void func_001BFA38() { func_001E8018(&gCourseData); }
 #endif
 
 INCLUDE_ASM("_Unknown/tu_001BF300", func_001BFA48);
 #ifdef SKIP_ASM
-extern "C" void func_001BFA48() { func_001E84F8(&D_00299CC8); }
+extern "C" void func_001BFA48() { func_001E84F8(&gCourseData); }
 #endif
 
 INCLUDE_ASM("_Unknown/tu_001BF300", __14cUnknown2B6DB0i);
@@ -300,7 +300,7 @@ INCLUDE_ASM("_Unknown/tu_001BF300", __14cUnknown2B6DB0i);
 cUnknown2B6DB0::cUnknown2B6DB0(int bucket) : cBxObjNode(bucket)
 {
     char path[0x100];
-    func_0025B630(path, D_002B6D10, func_0018ADA0(&D_002852F8.Unknown64, D_002852F8.getGame()->Unknown08));
+    func_0025B630(path, D_002B6D10, getModelEntryName(&D_002852F8.Unknown64, D_002852F8.getGame()->Unknown08));
     func_0021A398(path, 1, 0);
 }
 #endif
@@ -343,7 +343,7 @@ void cUnknown2B6DB0::func_001BFB38()
     reinterpret_cast<float*>(&matrix.Rows[3])[2] = position[2];
     reinterpret_cast<float*>(&matrix.Rows[3])[3] = position[3];
     tLightMats lights;
-    func_001BD9C0(&lights);
+    clearLightMats(&lights);
     int layer = D_00295E90.getDrawLayer();
     D_00295E90.func_0011ED18(0);
     D_00295E90.func_0011ECF8(1);
@@ -364,8 +364,8 @@ cUnknownGame34::cUnknownGame34(int count)
 {
     Count = count;
     FILE_exists(D_002B6D28);
-    void* data = func_00237128(D_002B6D28, 0x10);
-    int size = func_0023B460(data); // the file's size
+    void* data = FILE_loadpack(D_002B6D28, 0x10);
+    int size = MEM_size(data); // the file's size
     Meshes = new (D_002B6D40, 0) tFenceMesh[count];
     for (int i = 0; i < count; i++) {
         Meshes[i].func_0021A560(data, size);
@@ -438,7 +438,7 @@ void tFenceMesh::func_001BFF98(tInstanceRecord* inst, t4Vector* top, t4Vector* b
 {
     char* file = cMdrModel::File;
     // the course's table of models is at 0x299CE0
-    tFenceSourceModel* model = (*reinterpret_cast<tFenceSourceEntry**>(reinterpret_cast<char*>(&D_00299CC8) + 0x18))
+    tFenceSourceModel* model = (*reinterpret_cast<tFenceSourceEntry**>(reinterpret_cast<char*>(&gCourseData) + 0x18))
         [*reinterpret_cast<const int*>(reinterpret_cast<const char*>(inst) + 0xCC)].Model;
     tFenceSourceMesh* mesh = model->Meshes[0];
     *reinterpret_cast<float*>(file + 0x10) = model->Scale[0];
@@ -545,7 +545,7 @@ void tFenceMesh::func_001C06F0(const tInstanceRecord* inst, const t4Matrix* matr
     char* mesh = *reinterpret_cast<char**>(File + 0x24);
     void* materials = Materials;
     *reinterpret_cast<int*>(mesh + 0x24) = Unknown34;
-    Materials = *reinterpret_cast<void**>(reinterpret_cast<char*>(&D_00299CC8) + 0x20);
+    Materials = *reinterpret_cast<void**>(reinterpret_cast<char*>(&gCourseData) + 0x20);
     *reinterpret_cast<int*>(mesh + 0x28) = Unknown38;
     func_0021A7E8(inst, matrix);
     Materials = materials;
@@ -554,9 +554,9 @@ void tFenceMesh::func_001C06F0(const tInstanceRecord* inst, const t4Matrix* matr
 
 INCLUDE_ASM("_Unknown/tu_001BF300", _GLOBAL_$I$func_001BF300);
 
-INCLUDE_ASM("_Unknown/tu_001BF300", func_001C0830__FP14cUnknown337FE8RC8t3Vector);
+INCLUDE_ASM("_Unknown/tu_001BF300", func_001C0830__FP9c2DRenderRC8t3Vector);
 #ifdef SKIP_ASM
-void func_001C0830(cUnknown337FE8* renderer, const t3Vector& colour)
+void func_001C0830(c2DRender* renderer, const t3Vector& colour)
 {
     renderer->func_00168A48(colour.Vector.X, colour.Vector.Y, colour.Vector.Z);
 }
@@ -674,30 +674,30 @@ cUnknown2B6D60::cUnknown2B6D60(int bucket) : cBxObjNode(bucket)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001BF300", _$_14cUnknown2B6E00);
+INCLUDE_ASM("_Unknown/tu_001BF300", _$_14cModelsObjNode);
 #ifdef SKIP_ASM
-cUnknown2B6E00::~cUnknown2B6E00()
+cModelsObjNode::~cModelsObjNode()
 {
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001BF300", __14cUnknown2B6E00i);
+INCLUDE_ASM("_Unknown/tu_001BF300", __14cModelsObjNodei);
 #ifdef SKIP_ASM
-cUnknown2B6E00::cUnknown2B6E00(int bucket) : cBxObjNode(bucket)
+cModelsObjNode::cModelsObjNode(int bucket) : cBxObjNode(bucket)
 {
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001BF300", _$_14cUnknown2B6E50);
+INCLUDE_ASM("_Unknown/tu_001BF300", _$_15cTerrainObjNode);
 #ifdef SKIP_ASM
-cUnknown2B6E50::~cUnknown2B6E50()
+cTerrainObjNode::~cTerrainObjNode()
 {
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001BF300", __14cUnknown2B6E50i);
+INCLUDE_ASM("_Unknown/tu_001BF300", __15cTerrainObjNodei);
 #ifdef SKIP_ASM
-cUnknown2B6E50::cUnknown2B6E50(int bucket) : cBxObjNode(bucket)
+cTerrainObjNode::cTerrainObjNode(int bucket) : cBxObjNode(bucket)
 {
 }
 #endif
@@ -715,9 +715,9 @@ INCLUDE_ASM("_Unknown/tu_001BF300", func_001C0A98__FPv);
 void func_001C0A98(void* block)
 {
     if (isInPool(&D_00298590, block)) {
-        func_002108C0(&D_00298590, block);
-    } else if (isInPool(&D_0028AC20, block)) {
-        func_002108C0(&D_0028AC20, block);
+        MemPool_Free(&D_00298590, block);
+    } else if (isInPool(&gBlockMan, block)) {
+        MemPool_Free(&gBlockMan, block);
     } else {
         REAL__MEM_free(block);
     }
@@ -730,9 +730,9 @@ INCLUDE_ASM("_Unknown/tu_001BF300", func_001C0B00__FPv);
 void func_001C0B00(void* block)
 {
     if (isInPool(&D_00298590, block)) {
-        func_002108C0(&D_00298590, block);
-    } else if (isInPool(&D_0028AC20, block)) {
-        func_002108C0(&D_0028AC20, block);
+        MemPool_Free(&D_00298590, block);
+    } else if (isInPool(&gBlockMan, block)) {
+        MemPool_Free(&gBlockMan, block);
     } else {
         REAL__MEM_free(block);
     }

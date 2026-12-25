@@ -19,14 +19,14 @@
 #include "ai/boardercmd.h"
 #include "ui/overlayman.h"
 
-class cUnknown133240 {
+class cPadRumble {
 public:
-    cUnknown133240(cPadDevice* pad);
+    cPadRumble(cPadDevice* pad);
 
     char Unknown00[8];
-    void func_00133250(const t4Vector& velocity, const t4Vector& normal);
-    void func_00133388(float amount);
-    void func_00133498();
+    void addHit(const t4Vector& velocity, const t4Vector& normal);
+    void addAmount(float amount);
+    void update();
 };
 
 class cBoarder;
@@ -44,7 +44,7 @@ static inline const tPadEntryView* padEntry(const cBoarder* rider)
 {
     return reinterpret_cast<const tPadEntryView*>(rider->Unknown464);
 }
-extern int D_0027E248[][3][15]; // the button rows, by board kind and control layout
+extern int kTrickInputs[][3][15]; // the button rows, by board kind and control layout
 
 // The frame's input word as the control states pack it (this game's layout), and the record of it that a rider who
 // asks for one gets. Field names are descriptive or the offset in bits.
@@ -129,9 +129,9 @@ struct tPadRecord {
     tPadInput Input;
 };
 extern "C" int func_00181638(cInput* input, int button); // pressed
-extern "C" int func_00181660(cInput* input, int button);
+extern "C" int isAny(cInput* input, int button);
 extern "C" int func_00181688(cInput* input, int button); // held
-extern "C" int func_001816B0(cInput* input, int button);
+extern "C" int isAnyPressed(cInput* input, int button);
 
 // The replay, asked through the game with its check.
 static inline cReplay* getReplay()
@@ -151,7 +151,7 @@ struct tPlayerState {
 
 // This game's layout of the human player's rider handler, as far as used here (SSX Tricky's cPlayer; its header
 // isn't written for this game).
-float func_00218328(float angle); // the cosine
+float fCos(float angle); // the cosine
 
 class cPlayer : public cBoarderHandler {
 public:
@@ -159,36 +159,29 @@ public:
     virtual ~cPlayer();
     // The rider himself, the handler's virtual base (descriptive name).
     cBoarder* Rider() { return this; }
-    void func_00133930(tComputerInput* input);
-    void func_00134C40(cInput* input);
-    void func_001354F0();
-    bool func_001355D0(int type, float ahead);
-    void func_00135668(const t4Vector& position, const t4Vector& a, const t4Vector& b);
-    void func_001356F8(float amount);
+    void setInput(cInput* input);
+    void updateSpeedScale();
+    bool isEventAhead(int type, float ahead);
     virtual void update();
-    virtual void func_0010DC60(tComputerInput* input);
-    virtual void func_00107A40(const t4Vector& position, const t4Vector& a, const t4Vector& b);
-    virtual void func_00107A50(float value);
-    virtual void func_0010DBA0();
-    virtual void func_0010DB98(float value);
-    virtual void func_0010DB90();
-    virtual void func_0010DB88();
+    virtual void getControlCmd(tComputerInput* input);
+    virtual void rumbleOnHit(const t4Vector& position, const t4Vector& a, const t4Vector& b);
+    virtual void rumble(float value);
+    virtual void beginHighlight();
+    virtual void setTrickScore(float value);
+    virtual void endHighlight();
+    virtual void clearHighlights();
     virtual void writeToReplayFrame(cBxReplayFrame* data);
     virtual void readFromReplayFrame(cBxReplayFrame* data);
-    cUnknown193A78* func_00135928(int index);
-    bool func_00135948(int index);
-    void func_00135980();
-    void func_001359A0();
-    void func_001359C0(float value);
-    void func_001359E0(int value);
+    cHighlight* getHighlight(int index);
+    bool hasHighlight(int index);
     cInput* func_00135A00();
 
     /* 0x890 */ tPlayerState State;
     /* 0x89C */ int Unknown89C;
     /* 0x8A0 */ cInput* Input;
-    /* 0x8A4 */ cUnknown133240* Rumble;
+    /* 0x8A4 */ cPadRumble* Rumble;
     /* 0x8A8 */ void* ReplayCache;
-    /* 0x8AC */ cUnknown193118* Snapshots;
+    /* 0x8AC */ cHighlightRecorder* Snapshots;
 };
 #endif
 
@@ -198,7 +191,7 @@ cPlayer::cPlayer(int bucket) : cBoarderHandler(bucket)
 {
     if (D_002852F8.getGame()->Unknown38) {
         ReplayCache = D_002852F8.getGame()->Unknown38->addCache();
-        Snapshots = D_002852F8.getGame()->Unknown38->func_00195E20(D_002852F8.getGame()->Unknown14->Unknown7C);
+        Snapshots = D_002852F8.getGame()->Unknown38->addSnapShot(D_002852F8.getGame()->Unknown14->Unknown7C);
     } else {
         ReplayCache = 0;
         Snapshots = 0;
@@ -215,27 +208,27 @@ cPlayer::~cPlayer()
         D_002852F8.getGame()->Unknown38->removeCache(static_cast<cReplayCache*>(ReplayCache));
     }
     if (Snapshots) {
-        D_002852F8.getGame()->Unknown38->func_00195EC8(Snapshots);
+        D_002852F8.getGame()->Unknown38->removeSnapShot(Snapshots);
     }
     delete Rumble;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001335A8", func_00133930__7cPlayerP14tComputerInput);
+INCLUDE_ASM("_Unknown/tu_001335A8", getControlCmd__7cPlayerP14tComputerInput);
 #ifdef SKIP_ASM
 // 99.9%: only the two loads that start the record are in the other order.
 // Reads the pad into the frame's input word, for the control state the rider is in (SSX 3's getControlCmd).
-void cPlayer::func_00133930(tComputerInput* input)
+void cPlayer::getControlCmd(tComputerInput* input)
 {
     MEM_fill(input, 0, sizeof(tPadInput));
     tPadInput* word = reinterpret_cast<tPadInput*>(input);
-    tPadRecord* record = reinterpret_cast<tPadRecord*>(Rider()->func_0010DD78());
+    tPadRecord* record = reinterpret_cast<tPadRecord*>(Rider()->getInputRecord());
     if (record) {
         MEM_fill(record, 0, sizeof(tPadRecord));
         int motion = Unknown424;
         record->Control = Unknown428;
         record->Motion = motion;
-    } else if (D_002852F8.getGame()->Unknown30->func_001A3210() &&
+    } else if (D_002852F8.getGame()->Unknown30->isInputBlocked() &&
                (!D_002852F8.getGame()->Unknown38 || !D_002852F8.getGame()->Unknown38->AutoReplay)) {
         if (Unknown428 == 0x10 || Unknown428 == 0x13) {
             word->Spin.Trick = 0x1A;
@@ -257,44 +250,44 @@ void cPlayer::func_00133930(tComputerInput* input)
     case 12:
     case 18: {
         float scale = 31.0f;
-        func_001354F0();
-        word->Air.Spin = static_cast<int>(Input->func_001816D8(4) * scale);
+        updateSpeedScale();
+        word->Air.Spin = static_cast<int>(Input->getAxis(4) * scale);
         word->Air.Jump = func_00181688(Input, 28);
         word->Air.Release = func_00181638(Input, 28);
         word->Air.Unknown3 = func_00181638(Input, 30);
         word->Air.Unknown0 = func_00181688(Input, 41);
-        word->Air.Unknown4 = func_00181660(Input, 36);
-        word->Air.Unknown5 = func_001816B0(Input, 36);
-        word->Air.LeanY = static_cast<int>(Input->func_001816D8(0) * scale);
-        word->Air.LeanX = static_cast<int>(Input->func_001816D8(1) * scale);
-        word->Air.Unknown6 = func_00181638(Input, 45) || Input->func_001816D8(5) > 0.0f;
-        word->Air.Unknown7 = func_00181638(Input, 46) || Input->func_001816D8(5) < 0.0f;
+        word->Air.Unknown4 = isAny(Input, 36);
+        word->Air.Unknown5 = isAnyPressed(Input, 36);
+        word->Air.LeanY = static_cast<int>(Input->getAxis(0) * scale);
+        word->Air.LeanX = static_cast<int>(Input->getAxis(1) * scale);
+        word->Air.Unknown6 = func_00181638(Input, 45) || Input->getAxis(5) > 0.0f;
+        word->Air.Unknown7 = func_00181638(Input, 46) || Input->getAxis(5) < 0.0f;
         State.Unknown08 = 0x1A;
         break;
     }
     case 15: {
         float scale = 31.0f;
-        func_001354F0();
-        word->Prewind.Spin = static_cast<int>(Input->func_001816D8(4) * scale);
-        word->Prewind.LeanX = static_cast<int>(Input->func_001816D8(1) * scale);
-        word->Prewind.Flip = static_cast<int>(Input->func_001816D8(6) * scale);
+        updateSpeedScale();
+        word->Prewind.Spin = static_cast<int>(Input->getAxis(4) * scale);
+        word->Prewind.LeanX = static_cast<int>(Input->getAxis(1) * scale);
+        word->Prewind.Flip = static_cast<int>(Input->getAxis(6) * scale);
         word->Prewind.Jump = func_00181688(Input, 28);
         word->Prewind.Release = func_00181638(Input, 28);
         word->Prewind.Unknown3 = func_00181638(Input, 30);
         word->Prewind.Unknown0 = func_00181688(Input, 41);
-        word->Prewind.Unknown4 = func_00181660(Input, 39);
-        word->Prewind.Unknown5 = func_00181660(Input, 36);
+        word->Prewind.Unknown4 = isAny(Input, 39);
+        word->Prewind.Unknown5 = isAny(Input, 36);
         break;
     }
     case 14: {
         float scale = 31.0f;
-        word->Rail.Unknown16 = static_cast<int>(Input->func_001816D8(11) * scale);
-        word->Rail.Unknown4 = static_cast<int>(Input->func_001816D8(12) * scale);
-        word->Rail.Unknown10 = static_cast<int>(Input->func_001816D8(13) * scale);
+        word->Rail.Unknown16 = static_cast<int>(Input->getAxis(11) * scale);
+        word->Rail.Unknown4 = static_cast<int>(Input->getAxis(12) * scale);
+        word->Rail.Unknown10 = static_cast<int>(Input->getAxis(13) * scale);
         word->Rail.Unknown0 = func_00181688(Input, 41);
         word->Rail.Unknown1 = func_00181638(Input, 28);
         word->Rail.Unknown2 = func_00181638(Input, 29);
-        word->Rail.Unknown3 = func_00181660(Input, 36);
+        word->Rail.Unknown3 = isAny(Input, 36);
         break;
     }
     case 10:
@@ -305,10 +298,10 @@ void cPlayer::func_00133930(tComputerInput* input)
         word->Spin.Unknown8 = func_00181688(Input, 41);
         word->Spin.Unknown9 = func_00181638(Input, 37);
         word->Spin.Unknown10 = func_00181638(Input, 38);
-        word->Spin.Unknown12 = static_cast<int>(Input->func_001816D8(2) * 31.0f);
-        word->Spin.Unknown18 = static_cast<int>(Input->func_001816D8(3) * 31.0f);
-        word->Spin.Unknown24 = static_cast<int>(Input->func_001816D8(7));
-        word->Spin.Unknown26 = static_cast<int>(Input->func_001816D8(8));
+        word->Spin.Unknown12 = static_cast<int>(Input->getAxis(2) * 31.0f);
+        word->Spin.Unknown18 = static_cast<int>(Input->getAxis(3) * 31.0f);
+        word->Spin.Unknown24 = static_cast<int>(Input->getAxis(7));
+        word->Spin.Unknown26 = static_cast<int>(Input->getAxis(8));
         word->Spin.Trick = 0x1A;
         word->Spin.Grab = func_00181638(Input, 40);
         if (!word->Spin.Grab) {
@@ -396,12 +389,12 @@ void cPlayer::func_00133930(tComputerInput* input)
         word->Trick.Unknown8 = func_00181688(Input, 41);
         word->Trick.Unknown9 = func_00181638(Input, 37);
         word->Trick.Unknown10 = func_00181638(Input, 38);
-        word->Trick.Unknown11 = Input->func_001816D8(5) > 0.0f;
-        word->Trick.Unknown12 = Input->func_001816D8(5) < 0.0f;
-        word->Trick.Unknown14 = static_cast<int>(Input->func_001816D8(9) * 31.0f);
-        word->Trick.Unknown20 = static_cast<int>(Input->func_001816D8(10) * 31.0f);
-        word->Trick.Unknown26 = static_cast<int>(Input->func_001816D8(7));
-        word->Trick.Unknown28 = static_cast<int>(Input->func_001816D8(8));
+        word->Trick.Unknown11 = Input->getAxis(5) > 0.0f;
+        word->Trick.Unknown12 = Input->getAxis(5) < 0.0f;
+        word->Trick.Unknown14 = static_cast<int>(Input->getAxis(9) * 31.0f);
+        word->Trick.Unknown20 = static_cast<int>(Input->getAxis(10) * 31.0f);
+        word->Trick.Unknown26 = static_cast<int>(Input->getAxis(7));
+        word->Trick.Unknown28 = static_cast<int>(Input->getAxis(8));
         word->Trick.Trick = 0x1A;
         word->Trick.Grab = func_00181638(Input, 40);
         if (!word->Trick.Grab) {
@@ -488,10 +481,10 @@ void cPlayer::func_00133930(tComputerInput* input)
     case 13: {
         float scale = 31.0f;
         word->Grind.Unknown1 = func_00181688(Input, 41);
-        word->Grind.Unknown8 = static_cast<int>(Input->func_001816D8(4) * scale);
-        word->Grind.Unknown14 = static_cast<int>(Input->func_001816D8(12) * scale);
-        word->Grind.Unknown20 = static_cast<int>(Input->func_001816D8(13) * scale);
-        word->Grind.Unknown2 = static_cast<int>(Input->func_001816D8(1) * scale);
+        word->Grind.Unknown8 = static_cast<int>(Input->getAxis(4) * scale);
+        word->Grind.Unknown14 = static_cast<int>(Input->getAxis(12) * scale);
+        word->Grind.Unknown20 = static_cast<int>(Input->getAxis(13) * scale);
+        word->Grind.Unknown2 = static_cast<int>(Input->getAxis(1) * scale);
         State.Unknown08 = 0x1A;
         if (func_00181638(Input, 40)) {
             word->Grind.Unknown0 = 1;
@@ -578,8 +571,8 @@ void cPlayer::func_00133930(tComputerInput* input)
         break;
     }
     case 20:
-        word->Wipeout.Unknown1 = static_cast<int>(Input->func_001816D8(9) * 31.0f);
-        word->Wipeout.Unknown7 = static_cast<int>(Input->func_001816D8(10) * 31.0f);
+        word->Wipeout.Unknown1 = static_cast<int>(Input->getAxis(9) * 31.0f);
+        word->Wipeout.Unknown7 = static_cast<int>(Input->getAxis(10) * 31.0f);
         word->Wipeout.Unknown0 = func_00181688(Input, 41);
         break;
     case 21:
@@ -588,10 +581,10 @@ void cPlayer::func_00133930(tComputerInput* input)
     case 8:
     case 9:
     case 17:
-        word->Slide.Unknown0 = static_cast<int>(Input->func_001816D8(14) * 31.0f);
+        word->Slide.Unknown0 = static_cast<int>(Input->getAxis(14) * 31.0f);
         break;
     case 22:
-        word->Wipeout.Unknown0 = func_001816B0(Input, 47);
+        word->Wipeout.Unknown0 = isAnyPressed(Input, 47);
         break;
     }
     if (ReplayCache &&
@@ -605,7 +598,7 @@ void cPlayer::func_00133930(tComputerInput* input)
     case 0x10:
         if (word->Spin.Grab) {
             if (State.Unknown08 == 0x1A) {
-                State.Unknown08 = Rider()->func_00109CC0();
+                State.Unknown08 = Rider()->chooseBasicGrab();
             }
             word->Spin.Trick = State.Unknown08;
         } else {
@@ -616,7 +609,7 @@ void cPlayer::func_00133930(tComputerInput* input)
     case 0x13:
         if (word->Trick.Grab) {
             if (State.Unknown08 == 0x1A) {
-                State.Unknown08 = Rider()->func_00109CC0();
+                State.Unknown08 = Rider()->chooseBasicGrab();
             }
             word->Trick.Trick = State.Unknown08;
         } else {
@@ -628,82 +621,82 @@ void cPlayer::func_00133930(tComputerInput* input)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001335A8", func_00134C40__7cPlayerP6cInput);
+INCLUDE_ASM("_Unknown/tu_001335A8", setInput__7cPlayerP6cInput);
 #ifdef SKIP_ASM
 // 99.4% (12 bytes long): the parser's destructor is this file's copy func_00135A38 in retail; the empty inline one of
 // input/input.h comes out as a call by its own name.
 // Sets up the player's pad from a button map file, and the rumble with it.
 // behaviour_diff: the one call that differs is the parser's destructor, described above (same code, other name).
-void cPlayer::func_00134C40(cInput* input)
+void cPlayer::setInput(cInput* input)
 {
     int buttons[] = { 0x1000, 0x400, 0x2000, 0x200, 0x2400, 0x1200, 0x2200, 0x3000,
                       0x600, 0x1400, 0x2600, 0x3400, 0x1600, 0x3200, 0x3600, 0 };
-    cInputParserUnknown parser;
+    cPadConfigParser parser;
 
     Input = input;
-    if (parser.func_00181950(padEntry(Rider())->Unknown58)) {
-        int* row = D_0027E248[padEntry(Rider())->Unknown44][padEntry(Rider())->Unknown2C];
+    if (parser.loadFile(padEntry(Rider())->Unknown58)) {
+        int* row = kTrickInputs[padEntry(Rider())->Unknown44][padEntry(Rider())->Unknown2C];
         for (int i = 0; buttons[i] != 0; i++) {
-            Input->func_001816F8(row[i], parser.func_00182000(i), parser.func_00182018(i));
+            Input->setButtons(row[i], parser.getBoolGrabButtons(i), parser.getBoolGrabOthers(i));
         }
-        Input->func_001816F8(27, parser.func_00181EB0(0), parser.func_00181EC8(0));
-        Input->func_001816F8(28, parser.func_00181EB0(1), parser.func_00181EC8(1));
-        Input->func_001816F8(29, parser.func_00181EB0(2), parser.func_00181EC8(2));
-        Input->func_001816F8(30, parser.func_00181EB0(3), parser.func_00181EC8(3));
-        Input->func_001816F8(31, parser.func_00181EB0(4), parser.func_00181EC8(4));
-        Input->func_001816F8(32, parser.func_00181EB0(5), parser.func_00181EC8(5));
-        Input->func_001816F8(33, parser.func_00181EB0(6), parser.func_00181EC8(6));
-        Input->func_001816F8(34, parser.func_00181EB0(7), parser.func_00181EC8(7));
-        Input->func_001816F8(35, parser.func_00181EB0(8), parser.func_00181EC8(8));
-        Input->func_001816F8(36, parser.func_00181EB0(9), parser.func_00181EC8(9));
-        Input->func_001816F8(37, parser.func_00181EB0(10), parser.func_00181EC8(10));
-        Input->func_001816F8(38, parser.func_00181EB0(11), parser.func_00181EC8(11));
-        Input->func_001816F8(39, parser.func_00181EB0(12), parser.func_00181EC8(12));
-        Input->func_001816F8(40, parser.func_00181EB0(13), parser.func_00181EC8(13));
-        Input->func_001816F8(41, parser.func_00181EB0(14), parser.func_00181EC8(14));
-        Input->func_001816F8(42, parser.func_00181EB0(15), parser.func_00181EC8(15));
-        Input->func_001816F8(43, parser.func_00181EB0(16), parser.func_00181EC8(16));
-        Input->func_001816F8(44, parser.func_00181EB0(17), parser.func_00181EC8(17));
-        Input->func_001816F8(45, parser.func_00181EB0(18), parser.func_00181EC8(18));
-        Input->func_001816F8(46, parser.func_00181EB0(19), parser.func_00181EC8(19));
-        Input->func_001816F8(47, parser.func_00181EB0(20), parser.func_00181EC8(20));
-        Input->func_00181718(0, parser.func_00181FD0(0), parser.func_00181FE8(0));
-        Input->func_00181718(1, parser.func_00181FD0(1), parser.func_00181FE8(1));
-        Input->func_00181718(2, parser.func_00181FD0(2), parser.func_00181FE8(2));
-        Input->func_00181718(3, parser.func_00181FD0(3), parser.func_00181FE8(3));
-        Input->func_00181718(4, parser.func_00181FD0(4), parser.func_00181FE8(4));
-        Input->func_00181718(5, parser.func_00181FD0(5), parser.func_00181FE8(5));
-        Input->func_00181718(6, parser.func_00181FD0(6), parser.func_00181FE8(6));
-        Input->func_00181718(7, parser.func_00181FD0(7), parser.func_00181FE8(7));
-        Input->func_00181718(8, parser.func_00181FD0(8), parser.func_00181FE8(8));
-        Input->func_00181718(9, parser.func_00181FD0(9), parser.func_00181FE8(9));
-        Input->func_00181718(10, parser.func_00181FD0(10), parser.func_00181FE8(10));
-        Input->func_00181718(11, parser.func_00181FD0(11), parser.func_00181FE8(11));
-        Input->func_00181718(12, parser.func_00181FD0(12), parser.func_00181FE8(12));
-        Input->func_00181718(13, parser.func_00181FD0(13), parser.func_00181FE8(13));
-        Input->func_00181718(14, parser.func_00181FD0(14), parser.func_00181FE8(14));
+        Input->setButtons(27, parser.getBoolButtons(0), parser.getBoolOthers(0));
+        Input->setButtons(28, parser.getBoolButtons(1), parser.getBoolOthers(1));
+        Input->setButtons(29, parser.getBoolButtons(2), parser.getBoolOthers(2));
+        Input->setButtons(30, parser.getBoolButtons(3), parser.getBoolOthers(3));
+        Input->setButtons(31, parser.getBoolButtons(4), parser.getBoolOthers(4));
+        Input->setButtons(32, parser.getBoolButtons(5), parser.getBoolOthers(5));
+        Input->setButtons(33, parser.getBoolButtons(6), parser.getBoolOthers(6));
+        Input->setButtons(34, parser.getBoolButtons(7), parser.getBoolOthers(7));
+        Input->setButtons(35, parser.getBoolButtons(8), parser.getBoolOthers(8));
+        Input->setButtons(36, parser.getBoolButtons(9), parser.getBoolOthers(9));
+        Input->setButtons(37, parser.getBoolButtons(10), parser.getBoolOthers(10));
+        Input->setButtons(38, parser.getBoolButtons(11), parser.getBoolOthers(11));
+        Input->setButtons(39, parser.getBoolButtons(12), parser.getBoolOthers(12));
+        Input->setButtons(40, parser.getBoolButtons(13), parser.getBoolOthers(13));
+        Input->setButtons(41, parser.getBoolButtons(14), parser.getBoolOthers(14));
+        Input->setButtons(42, parser.getBoolButtons(15), parser.getBoolOthers(15));
+        Input->setButtons(43, parser.getBoolButtons(16), parser.getBoolOthers(16));
+        Input->setButtons(44, parser.getBoolButtons(17), parser.getBoolOthers(17));
+        Input->setButtons(45, parser.getBoolButtons(18), parser.getBoolOthers(18));
+        Input->setButtons(46, parser.getBoolButtons(19), parser.getBoolOthers(19));
+        Input->setButtons(47, parser.getBoolButtons(20), parser.getBoolOthers(20));
+        Input->setAxis(0, parser.getAnalogInputs(0), parser.getAnalogInverted(0));
+        Input->setAxis(1, parser.getAnalogInputs(1), parser.getAnalogInverted(1));
+        Input->setAxis(2, parser.getAnalogInputs(2), parser.getAnalogInverted(2));
+        Input->setAxis(3, parser.getAnalogInputs(3), parser.getAnalogInverted(3));
+        Input->setAxis(4, parser.getAnalogInputs(4), parser.getAnalogInverted(4));
+        Input->setAxis(5, parser.getAnalogInputs(5), parser.getAnalogInverted(5));
+        Input->setAxis(6, parser.getAnalogInputs(6), parser.getAnalogInverted(6));
+        Input->setAxis(7, parser.getAnalogInputs(7), parser.getAnalogInverted(7));
+        Input->setAxis(8, parser.getAnalogInputs(8), parser.getAnalogInverted(8));
+        Input->setAxis(9, parser.getAnalogInputs(9), parser.getAnalogInverted(9));
+        Input->setAxis(10, parser.getAnalogInputs(10), parser.getAnalogInverted(10));
+        Input->setAxis(11, parser.getAnalogInputs(11), parser.getAnalogInverted(11));
+        Input->setAxis(12, parser.getAnalogInputs(12), parser.getAnalogInverted(12));
+        Input->setAxis(13, parser.getAnalogInputs(13), parser.getAnalogInverted(13));
+        Input->setAxis(14, parser.getAnalogInputs(14), parser.getAnalogInverted(14));
     }
     ASSERT(Rumble == 0);
-    Rumble = new ("Vibration", 0) cUnknown133240(Input->Pad);
+    Rumble = new ("Vibration", 0) cPadRumble(Input->Pad);
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001335A8", func_001354F0__7cPlayer);
+INCLUDE_ASM("_Unknown/tu_001335A8", updateSpeedScale__7cPlayer);
 #ifdef SKIP_ASM
 // Speeds the player up when a rival is ahead of him.
-void cPlayer::func_001354F0()
+void cPlayer::updateSpeedScale()
 {
     float value = 1.0f;
     if (Unknown100 >= 0) {
-        tAIUnknownSlot* slot = &Slots[Unknown100];
+        tOpponentInfo* slot = &Slots[Unknown100];
         ASSERT(Unknown104 < Unknown108);
-        float ahead = slot->Unknown00 * func_00218328(slot->Unknown04 - Unknown370 + 3.1415927f);
+        float ahead = slot->Unknown00 * fCos(slot->Unknown04 - Unknown370 + 3.1415927f);
         if (ahead < Unknown104) {
             value += (ahead - Unknown104) / Unknown104;
             value *= 1.1792631f;
         }
     }
-    func_001099B0(bracket(1.0f, value, 1.1657194f));
+    updateTimeWarp(bracket(1.0f, value, 1.1657194f));
 }
 #endif
 #if 0 // SSX Tricky's source: does not compile against this game's headers yet
@@ -713,11 +706,11 @@ static inline float clamp(float value, float low, float high)
     return value < low ? low : (value > high ? high : value);
 }
 // Changes the rider's speed by how close the rider of the slot in use is, and in which direction.
-void cPlayer::func_001354F0()
+void cPlayer::updateSpeedScale()
 {
     float scale = 1.0f;
     if (Unknown100 >= 0) {
-        tAIUnknownSlot& slot = Slots[Unknown100];
+        tOpponentInfo& slot = Slots[Unknown100];
         float amount = slot.Unknown00 * func_00250E98(slot.Unknown04 - Unknown370 + 3.1415927f);
         if (amount < Unknown104) {
             scale += (amount - Unknown104) / Unknown104;
@@ -728,10 +721,10 @@ void cPlayer::func_001354F0()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001335A8", func_001355D0__7cPlayerif);
+INCLUDE_ASM("_Unknown/tu_001335A8", isEventAhead__7cPlayerif);
 #ifdef SKIP_ASM
 // Whether an event of the given type lies ahead on the player's AI path.
-bool cPlayer::func_001355D0(int type, float ahead)
+bool cPlayer::isEventAhead(int type, float ahead)
 {
     tPathEventNode** list;
     int typeMask = 0;
@@ -745,7 +738,7 @@ bool cPlayer::func_001355D0(int type, float ahead)
 }
 #endif
 #if 0 // SSX Tricky's source: does not compile against this game's headers yet
-bool cPlayer::func_001355D0(int type, float distance)
+bool cPlayer::isEventAhead(int type, float distance)
 {
     tPathEventNode** events;
     int typeMask = 0;
@@ -760,25 +753,25 @@ bool cPlayer::func_001355D0(int type, float distance)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001335A8", func_00135668__7cPlayerRC8t4VectorT1T1);
+INCLUDE_ASM("_Unknown/tu_001335A8", rumbleOnHit__7cPlayerRC8t4VectorT1T1);
 #ifdef SKIP_ASM
-void cPlayer::func_00135668(const t4Vector& position, const t4Vector& a, const t4Vector& b)
+void cPlayer::rumbleOnHit(const t4Vector& position, const t4Vector& a, const t4Vector& b)
 {
-    Rider()->cBoarder::func_00107A40(position, a, b);
+    Rider()->cBoarder::rumbleOnHit(position, a, b);
     cReplay* replay = getReplay();
     if (!replay || !replay->isPlayback()) {
-        Rumble->func_00133250(a, b);
+        Rumble->addHit(a, b);
     }
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001335A8", func_001356F8__7cPlayerf);
+INCLUDE_ASM("_Unknown/tu_001335A8", rumble__7cPlayerf);
 #ifdef SKIP_ASM
-void cPlayer::func_001356F8(float amount)
+void cPlayer::rumble(float amount)
 {
     cReplay* replay = getReplay();
     if (!replay || !replay->isPlayback()) {
-        Rumble->func_00133388(amount);
+        Rumble->addAmount(amount);
     }
 }
 #endif
@@ -790,7 +783,7 @@ void cPlayer::update()
     Rider()->cBoarder::update();
     cReplay* replay = getReplay();
     if (!replay || !replay->isPlayback()) {
-        Rumble->func_00133498();
+        Rumble->update();
     }
 }
 #endif
@@ -819,9 +812,9 @@ void cPlayer::readFromReplayFrame(cBxReplayFrame* data)
 
 INCLUDE_ASM("_Unknown/tu_001335A8", _GLOBAL_$I$__7cPlayerii);
 
-INCLUDE_ASM("_Unknown/tu_001335A8", func_00135928__7cPlayeri);
+INCLUDE_ASM("_Unknown/tu_001335A8", getHighlight__7cPlayeri);
 #ifdef SKIP_ASM
-cUnknown193A78* cPlayer::func_00135928(int index)
+cHighlight* cPlayer::getHighlight(int index)
 {
     if (Snapshots) {
         return Snapshots->Unknown0C[index];
@@ -830,21 +823,21 @@ cUnknown193A78* cPlayer::func_00135928(int index)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001335A8", func_00135948__7cPlayeri);
+INCLUDE_ASM("_Unknown/tu_001335A8", hasHighlight__7cPlayeri);
 #ifdef SKIP_ASM
-bool cPlayer::func_00135948(int index)
+bool cPlayer::hasHighlight(int index)
 {
     if (Snapshots) {
-        cUnknown193A78* slot = Snapshots->Unknown0C[index];
+        cHighlight* slot = Snapshots->Unknown0C[index];
         return slot && slot->Unknown00;
     }
     return false;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001335A8", func_00135980__7cPlayer);
+INCLUDE_ASM("_Unknown/tu_001335A8", clearHighlights__7cPlayer);
 #ifdef SKIP_ASM
-void cPlayer::func_00135980()
+void cPlayer::clearHighlights()
 {
     if (Snapshots) {
         Snapshots->func_001981F8();
@@ -852,9 +845,9 @@ void cPlayer::func_00135980()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001335A8", func_001359A0__7cPlayer);
+INCLUDE_ASM("_Unknown/tu_001335A8", endHighlight__7cPlayer);
 #ifdef SKIP_ASM
-void cPlayer::func_001359A0()
+void cPlayer::endHighlight()
 {
     if (Snapshots) {
         Snapshots->func_00198398();
@@ -862,12 +855,12 @@ void cPlayer::func_001359A0()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001335A8", func_001359C0__7cPlayerf);
+INCLUDE_ASM("_Unknown/tu_001335A8", setTrickScore__7cPlayerf);
 #ifdef SKIP_ASM
-void cPlayer::func_001359C0(float value)
+void cPlayer::setTrickScore(float value)
 {
     if (Snapshots) {
-        cUnknown193A78* slot = Snapshots->Unknown08;
+        cHighlight* slot = Snapshots->Unknown08;
         if (slot) {
             slot->Unknown08 = value;
         }
@@ -875,9 +868,9 @@ void cPlayer::func_001359C0(float value)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001335A8", func_001359E0__7cPlayeri);
+INCLUDE_ASM("_Unknown/tu_001335A8", beginHighlight__7cPlayer);
 #ifdef SKIP_ASM
-void cPlayer::func_001359E0(int value)
+void cPlayer::beginHighlight()
 {
     if (Snapshots) {
         Snapshots->func_00198338();
@@ -937,7 +930,7 @@ void func_00135A30()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001335A8", _$_19cInputParserUnknown);
+INCLUDE_ASM("_Unknown/tu_001335A8", _$_16cPadConfigParser);
 
 INCLUDE_ASM("_Unknown/tu_001335A8", func_00135A58__FPv);
 #ifdef SKIP_ASM
@@ -945,9 +938,9 @@ INCLUDE_ASM("_Unknown/tu_001335A8", func_00135A58__FPv);
 void func_00135A58(void* block)
 {
     if (isInPool(&D_00298590, block)) {
-        func_002108C0(&D_00298590, block);
-    } else if (isInPool(&D_0028AC20, block)) {
-        func_002108C0(&D_0028AC20, block);
+        MemPool_Free(&D_00298590, block);
+    } else if (isInPool(&gBlockMan, block)) {
+        MemPool_Free(&gBlockMan, block);
     } else {
         REAL__MEM_free(block);
     }

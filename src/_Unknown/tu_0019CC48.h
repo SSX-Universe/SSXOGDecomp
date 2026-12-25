@@ -48,7 +48,7 @@ struct tAnimTexFlipData : tAnimObjectData {
 
 // render/lightman's functions for a model's lights. Column i of the first matrix is light i's direction, and the last
 // row of the second, which has their colours, is the ambient colour.
-void func_001BD888(tLightMats* lights, const t4Vector* ambient, const t4Vector* direction0, const t4Vector* colour0,
+void setLightMats(tLightMats* lights, const t4Vector* ambient, const t4Vector* direction0, const t4Vector* colour0,
                    const t4Vector* direction1, const t4Vector* colour1, const t4Vector* direction2,
                    const t4Vector* colour2);
 void func_001CE310(tLightMats* lights, const t4Matrix* transform); // turns the directions into the model's space
@@ -72,9 +72,9 @@ public:
     ~cUnknown1D7DF0(); // inline in retail: every file that deletes frames has a copy (0x0016A558 is the first)
     void init(); // clears the segment numbers
     void func_001D7E00(const tAnimRecord* record, float time); // moves it to a time of the animation
-    void func_001D84B0(const tFrameMatrix* matrix);
+    void transform(const tFrameMatrix* matrix);
     tAnimFrameSegment* func_001D8598(int& seg, const tAnimFrameChannel* channel, float time);
-    void func_001D8668(cBxReplayFrame* data); // writes it
+    void writeToReplayFrame(cBxReplayFrame* data); // writes it
     void func_001D8690(cBxReplayFrame* data); // reads it
 
     /* 0x00 */ int StateSize; // the replay record's header
@@ -102,7 +102,7 @@ struct tAnimModelEntry {
     /* 0x0 */ tAnimModel* Model;
     /* 0x4 */ int Unknown4;
 };
-// The world's tables (D_00299CC8) in this game, as far as this unit reads them (descriptive name;
+// The world's tables (gCourseData) in this game, as far as this unit reads them (descriptive name;
 // object/objunknown346488.h has Tricky's layout).
 struct tWorldRecordC {
     /* 0x00 */ char Unknown00[0x24];
@@ -130,7 +130,7 @@ struct tWorldTables {
     /* 0x01C */ char Unknown01C[0xAC8];
     /* 0xAE4 */ int UnknownAE4;
 };
-inline tWorldTables& worldTables() { return *reinterpret_cast<tWorldTables*>(&D_00299CC8); }
+inline tWorldTables& worldTables() { return *reinterpret_cast<tWorldTables*>(&gCourseData); }
 
 // Animating course objects. The state precedes the controller in each replay constructor.
 class cAnimObjectNodeState : public cReplayRecordHeader {
@@ -163,11 +163,11 @@ public:
     cAnimObjectNode(int bucket, cBxReplayFrame* data);
     virtual ~cAnimObjectNode();
     virtual void update();
-    virtual void func_00186DC8();
+    virtual void render();
     virtual void writeToReplayFrame(cBxReplayFrame* data);
     virtual void signal(int signal, float arg);
-    virtual void func_00122C68(const tScriptPose* start, const tScriptPose* end, tScriptRider* rider);
-    void func_0019D2D0();
+    virtual void onCollide(const tScriptPose* start, const tScriptPose* end, tScriptRider* rider);
+    void updateBounds();
     // Counts down the ticks until the instance's script may run again. Descriptive name: Tricky has it out of
     // line (func_00199030); this game has no copy.
     void tickScriptDelay()
@@ -180,10 +180,10 @@ public:
     virtual void func_0019D570();
     virtual void func_0019D688(const t4Matrix* transform, int flag);
     tFrameMatrix* func_0019E140(int index);
-    void func_0019E598(const t4Vector& center, const t3Vector& value);
-    virtual tAnimObjectBounds* func_00122C18();
-    virtual int func_00122C80(); // whether it has bounds
-    virtual void func_00122C28(const t4Vector& center, const t3Vector& value);
+    void setBoundsPose(const t4Vector& center, const t3Vector& value);
+    virtual tAnimObjectBounds* getBounds();
+    virtual int hasBounds(); // whether it has bounds
+    virtual void setPosition(const t4Vector& center, const t3Vector& value);
     // Whether the instance is in view.
     bool func_0019F2E8()
     {
@@ -197,7 +197,7 @@ public:
     void func_0019F3B8(); // makes the frames of the meshes that have an animation
     // Descriptive name: the instance's model.
     static tAnimModel* getModel(int index) { return worldTables().Models[index].Model; }
-    virtual void func_00122C30(); // makes the bounds
+    virtual void makeBounds(); // makes the bounds
     virtual void func_00122C10(t4Matrix* out); // slot 28: where its bounds put it
 
     /* 0x5C */ int FrameCount;
@@ -257,7 +257,7 @@ public:
     cAnimTexFlipNode(int bucket, cBxReplayFrame* data);
     virtual ~cAnimTexFlipNode();
     virtual void update();
-    virtual void func_00186DC8();
+    virtual void render();
     virtual void func_0019D688(const t4Matrix* transform, int flag);
     virtual void writeToReplayFrame(cBxReplayFrame* data);
 

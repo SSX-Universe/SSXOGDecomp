@@ -316,8 +316,8 @@ public:
     ~cAsyncBigFile();
     int func_002196A0(const char* name, int priority, int unknown, int flags);
     void func_002193F0(const char* path, int flags);
-    void func_002193F8();
-    void* func_00219AC0(int handle, int flags, const char* name);
+    void close();
+    void* takeFile(int handle, int flags, const char* name);
 
     /* 0x00 */ int Unknown00;
     /* 0x04 */ char Unknown04[0xC];
@@ -394,7 +394,7 @@ public:
 extern cUnknown146910 D_002795B8;
 extern unsigned short D_00279920[][3]; // clip codes (by stance) for each of the player's clips
 extern const char* D_00279898[];
-extern "C" void* func_00237128(const char* name, int flags);
+extern "C" void* FILE_loadpack(const char* name, int flags);
 
 class cUnknown148BD8 {
 public:

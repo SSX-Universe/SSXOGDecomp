@@ -32,20 +32,20 @@ void cGroundMotion::gainFocus(int previous)
 #endif
 
 #ifdef SKIP_ASM
-float func_00218328(float angle);
+float fCos(float angle);
 
 
-static inline const tAIUnknown24* getSurface(const cAIUnknown24* table, int surface)
+static inline const tSurfData* getSurface(const cSurfPropCache* table, int surface)
 {
     ASSERT(static_cast<unsigned int>(surface) < 0x12);
     return &table->Unknown000[surface];
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0013F678", getSnowForce__13cGroundMotionPC12tAIUnknown24fff);
+INCLUDE_ASM("_Unknown/tu_0013F678", getSnowForce__13cGroundMotionPC9tSurfDatafff);
 #ifdef SKIP_ASM
 // The snow's push at a depth (negative is under the surface): spring and damping.
-float cGroundMotion::getSnowForce(const tAIUnknown24* surface, float depth, float depthSpeed, float time)
+float cGroundMotion::getSnowForce(const tSurfData* surface, float depth, float depthSpeed, float time)
 {
     float force;
     if (depth > 0.0f) {
@@ -73,11 +73,11 @@ static inline float least(float a, float b)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0013F678", getBoostForce__13cGroundMotionPC12tAIUnknown24);
+INCLUDE_ASM("_Unknown/tu_0013F678", getBoostForce__13cGroundMotionPC9tSurfData);
 #ifdef SKIP_ASM
 // 86.8%: retail subtracts the angle wrap in other registers and lays the two minimum tests out the other way.
 // The push of the rider's boost and of his carving, towards the speed the surface lets him reach.
-float cGroundMotion::getBoostForce(const tAIUnknown24* surface)
+float cGroundMotion::getBoostForce(const tSurfData* surface)
 {
     if (Unknown1FC.X > 0.0f || Unknown428 == 0xB || Unknown428 == 0xC) {
         return 0.0f;
@@ -120,10 +120,10 @@ float cGroundMotion::getBoostForce(const tAIUnknown24* surface)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0013F678", getSlipForce__13cGroundMotionPC12tAIUnknown24ff);
+INCLUDE_ASM("_Unknown/tu_0013F678", getSlipForce__13cGroundMotionPC9tSurfDataff);
 #ifdef SKIP_ASM
 // The friction against slipping at slipSpeed.
-float cGroundMotion::getSlipForce(const tAIUnknown24* surface, float slipSpeed, float grip)
+float cGroundMotion::getSlipForce(const tSurfData* surface, float slipSpeed, float grip)
 {
     grip = grip < 1.0f ? 1.0f : grip;
     float speed = EA::Math::fAbs(slipSpeed) * 0.001f;
@@ -150,10 +150,10 @@ float cGroundMotion::getSlipForce(const tAIUnknown24* surface, float slipSpeed, 
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0013F678", getDigForce__13cGroundMotionPC12tAIUnknown24fff);
+INCLUDE_ASM("_Unknown/tu_0013F678", getDigForce__13cGroundMotionPC9tSurfDatafff);
 #ifdef SKIP_ASM
 // The sideways push of a dug-in edge, by the forward speed and the lean.
-float cGroundMotion::getDigForce(const tAIUnknown24* surface, float speed, float slipSpeed, float lean)
+float cGroundMotion::getDigForce(const tSurfData* surface, float speed, float slipSpeed, float lean)
 {
     float size = EA::Math::fAbs(slipSpeed);
     if (size < 555.55554f) {
@@ -191,7 +191,7 @@ INCLUDE_ASM("_Unknown/tu_0013F678", resolve__13cGroundMotion);
 void cGroundMotion::resolve()
 {
     float time = Unknown12C * (1.0f / 60.0f);
-    const tAIUnknown24* surface = getSurface(D_002852F8.getGame()->Unknown1C, Unknown290);
+    const tSurfData* surface = getSurface(D_002852F8.getGame()->Unknown1C, Unknown290);
     float lean = Unknown214.X;
     float slipSpeed = Unknown150 * Unknown320;
     float digSpeed = Unknown150 * Unknown330;
@@ -206,7 +206,7 @@ void cGroundMotion::resolve()
     float sine;
     float cosine;
     UnknownE4 = slipForce;
-    func_00218128(Unknown1D8, &sine, &cosine);
+    fSinCos(Unknown1D8, &sine, &cosine);
     float leanForce;
     if (surface->Unknown00 * 2.0f < snowForce) {
         leanForce = surface->Unknown00 * 2.0f / cosine;
@@ -217,7 +217,7 @@ void cGroundMotion::resolve()
     t4Vector leanDirection = Unknown2A0 * cosine + Unknown330 * sine;
     if (Unknown1FC.X == 0.0f && slipSpeed < -111.11111f &&
         (Unknown428 == 3 || Unknown428 == 5 || Unknown428 == 0xC)) {
-        func_0010B330(4);
+        setControlState(4);
     }
     t4Vector accel = Unknown2A0 * snowForce + leanDirection * leanForce + Unknown320 * (slipForce + boostForce) +
                      Unknown330 * digForce + t4Vector(0.0f, 0.0f, -surface->Unknown00, 0.0f);
@@ -291,12 +291,12 @@ void cGroundMotion::resolve()
         } else {
             rate *= head;
         }
-        func_001129E8(Unknown2A0, angle * rate);
+        rotateOrientation(Unknown2A0, angle * rate);
     }
     Unknown470.setSphMask(D_0031D300);
-    int hit = func_00110940();
+    int hit = checkTerrainCollision();
     Unknown470.setSphMask(0xFFFFFFFF);
-    bool onGround = func_001125E8();
+    bool onGround = updateGround();
 
     // Hard surfaces take some of the speed into the ground away, keeping the speed.
     if (Unknown290 != 3 && Unknown290 != 4) {
@@ -308,7 +308,7 @@ void cGroundMotion::resolve()
         }
     }
     if (!hit && (!onGround || surface->Unknown14 < Unknown1BC)) {
-        func_00111F98();
+        leaveGround();
         return;
     }
     bool safe = Unknown290 != 6 && Unknown290 != 9 && Unknown290 != 0xA;
@@ -318,9 +318,9 @@ void cGroundMotion::resolve()
         wipeOut.Unknown10 = !Unknown150;
         wipeOut.Velocity = Unknown2A0;
         wipeOut.Unknown30 = Unknown2A0 * Unknown150;
-        func_00107A40(Unknown140, Unknown150, Unknown2A0);
+        rumbleOnHit(Unknown140, Unknown150, Unknown2A0);
         func_0010A088(reinterpret_cast<const tRiderFrame*>(&wipeOut));
-        func_00107CB0(getScoring()->func_00137A48(false));
+        flagEventBoostPowerUp(getScoring()->evWipeout(false));
         return;
     }
 
@@ -334,7 +334,7 @@ void cGroundMotion::resolve()
             tilt = 0.99999f;
         }
         float turn = -EA::Math::fASin(tilt) * 0.23333861f;
-        func_001129E8(axis, turn);
+        rotateOrientation(axis, turn);
     }
 
     // The board chatters with speed, lean and braking.
@@ -348,9 +348,9 @@ void cGroundMotion::resolve()
     if (Unknown08 >= 6.2831855f) {
         Unknown08 -= 6.2831855f;
     }
-    Unknown1CC = amount * 7.5f * func_00218328(Unknown08);
+    Unknown1CC = amount * 7.5f * fCos(Unknown08);
     func_00110148();
-    func_0010F4D8();
+    checkObjectCollisions();
 }
 #endif
 
@@ -392,7 +392,7 @@ void cGroundMotion::readFromReplayFrame(cBxReplayFrame* frame)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0013F678", _GLOBAL_$I$getSnowForce__13cGroundMotionPC12tAIUnknown24fff);
+INCLUDE_ASM("_Unknown/tu_0013F678", _GLOBAL_$I$getSnowForce__13cGroundMotionPC9tSurfDatafff);
 
 
 INCLUDE_ASM("_Unknown/tu_0013F678", resolve__13cStaticMotion);

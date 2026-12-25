@@ -32,16 +32,16 @@ public:
     char Unknown00[8];
     int Unknown08; // the clip's id
 };
-extern tAIUnknownTable D_0027A598;
+extern cGameData gGameData;
 extern int D_002C4738;
-extern int D_0027FEA0[];
-extern "C" int func_0015DA60(void* camera);
-extern "C" void func_0015DAC8(void* camera);
+extern int gReplayCamera[];
+extern "C" int isScriptPlaying(void* camera);
+extern "C" void stopScript(void* camera);
 extern "C" void func_00107408__8cBoarderffi(cBoarder* rider, float first, float second);
 extern "C" void func_0013D500(cFinishLineControl* control);
 int func_00159328(int value, int track);
 // Descriptive names.
-static inline tAIUnknownRoster& getRace(tAIUnknownTable& table) { return table.Roster; }
+static inline tRaceRoster& getRace(cGameData& table) { return table.Roster; }
 static inline cReplay* getReplay()
 {
     cGame* game = D_002852F8.getGame();
@@ -56,21 +56,21 @@ int func_0013D3C0(cFinishLineControl& control, int rider);
 extern int D_00279548[];
 extern int D_00279598[];
 
-unsigned int func_002109E0();
+unsigned int _AIrand();
 static inline tFinishRiderView* riderView(cBoarder* rider) { return reinterpret_cast<tFinishRiderView*>(rider); }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0013CFF8", func_0013CFF8__18cFinishLineControl);
+INCLUDE_ASM("_Unknown/tu_0013CFF8", isFinishWaitOver__18cFinishLineControl);
 #ifdef SKIP_ASM
-int cFinishLineControl::func_0013CFF8()
+int cFinishLineControl::isFinishWaitOver()
 {
     return cFinishLineControlState::Unknown08 > 1 && Unknown0C > 0xF0;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0013CFF8", func_0013D020__18cFinishLineControl);
+INCLUDE_ASM("_Unknown/tu_0013CFF8", isReactionDone__18cFinishLineControl);
 #ifdef SKIP_ASM
-int cFinishLineControl::func_0013D020()
+int cFinishLineControl::isReactionDone()
 {
     return cFinishLineControlState::Unknown08 == 4;
 }
@@ -99,16 +99,16 @@ void cFinishLineControl::update(const tControlCmd& cmd)
     bool isLate = Unknown0C > 0x12C;
     switch (cFinishLineControlState::Unknown08) {
     case 0:
-        func_00111248(0.0f, 1.0f);
+        setupCrouchBrake(0.0f, 1.0f);
         if (isLate || EA::Math::fAbs(Unknown1FC.X) == 1.0f || Unknown160 < 277.77777f) {
-            func_001110F0(0.0f);
+            setupLean(0.0f);
             cFinishLineControlState::Unknown08 = 1;
         }
         break;
     case 1:
-        func_001112F8(0.0f);
-        func_001110F0(0.0f);
-        func_00111360(0.0f);
+        moveCrouch(0.0f);
+        setupLean(0.0f);
+        moveBrake(0.0f);
         Unknown150 *= 0.93f;
         Unknown160 *= 0.93f;
         if (isLate || (Unknown1FC.X == 0.0f && Unknown214.X == 0.0f)) {
@@ -122,7 +122,7 @@ void cFinishLineControl::update(const tControlCmd& cmd)
         Unknown150 = t4Vector(0.0f, 0.0f, 0.0f, 0.0f);
         Unknown160 = 0.0f;
         if (isLate || reinterpret_cast<cUnknown151980*>(Unknown6CF4)->func_00150F10()) {
-            tAIUnknownRoster& race = getRace(D_0027A598);
+            tRaceRoster& race = getRace(gGameData);
             int mode = race.Mode;
             if (mode == 5 || mode == 3) {
                 if (func_00159328(*reinterpret_cast<int*>(reinterpret_cast<char*>(&getUnknown83D0()) + 0x70),
@@ -132,13 +132,13 @@ void cFinishLineControl::update(const tControlCmd& cmd)
                     func_0013D320(*this, Unknown464->Unknown44);
                 }
             } else {
-                if (Unknown110 < (*reinterpret_cast<int*>(&getRace(D_0027A598)) + 1) / 2) {
+                if (Unknown110 < (*reinterpret_cast<int*>(&getRace(gGameData)) + 1) / 2) {
                     func_0013D320(*this, Unknown464->Unknown44);
                 } else {
                     func_0013D3C0(*this, Unknown464->Unknown44);
                 }
             }
-            func_0010B340(4);
+            setMotionState(4);
             cFinishLineControlState::Unknown08 = 3;
         }
         break;
@@ -166,7 +166,7 @@ static inline int riderHasLine(int rider, int line)
 // Says one of the lines the rider has, picked at random.
 int func_0013D320(cFinishLineControl& control, int rider)
 {
-    int line = func_002109E0() % 7;
+    int line = _AIrand() % 7;
     while (!riderHasLine(rider, line)) {
         line++;
         if (line == 7) {
@@ -182,7 +182,7 @@ INCLUDE_ASM("_Unknown/tu_0013CFF8", func_0013D3C0__FR18cFinishLineControli);
 // Says one of the lines the rider has, picked at random.
 int func_0013D3C0(cFinishLineControl& control, int rider)
 {
-    int line = func_002109E0() % 9 + 7;
+    int line = _AIrand() % 9 + 7;
     while (!riderHasLine(rider, line)) {
         line++;
         if (line == 9) {
@@ -198,7 +198,7 @@ INCLUDE_ASM("_Unknown/tu_0013CFF8", func_0013D468__FR18cFinishLineControli);
 // Says one of the lines the rider has, picked at random.
 int func_0013D468(cFinishLineControl& control, int rider)
 {
-    int line = (func_002109E0() & 3) + 9;
+    int line = (_AIrand() & 3) + 9;
     while (!riderHasLine(rider, line)) {
         line++;
         if (line == 4) {
@@ -336,7 +336,7 @@ void cResetWaitControl::update(const tControlCmd& cmd)
     Unknown448 = bracket(0.0f, (0.5f - cResetWaitControlState::Unknown08) * 2.0f, 1.0f);
     if (cResetWaitControlState::Unknown08 > 0.2f) {
         if (Unknown38 >= 0) {
-            D_002852F8.getGame()->Unknown30->func_001A32B0(0xC, Unknown38);
+            D_002852F8.getGame()->Unknown30->showOverlay(0xC, Unknown38);
         }
         Unknown44C = bracket(0.0f, 1.0f - (0.5f - cResetWaitControlState::Unknown08) / 0.3f, 1.0f);
     }
@@ -344,12 +344,12 @@ void cResetWaitControl::update(const tControlCmd& cmd)
         cReplay* replay = getReplay();
         if (replay) {
             if (isPlayback(replay) && D_002C4738 == Unknown460) {
-                if (func_0015DA60(D_0027FEA0) || D_0027FEA0[0xC]) {
-                    func_0015DAC8(D_0027FEA0);
+                if (isScriptPlaying(gReplayCamera) || gReplayCamera[0xC]) {
+                    stopScript(gReplayCamera);
                 }
-                if (func_0015DA60(D_002852F8.getGame()->Views[0].Unknown10) ||
+                if (isScriptPlaying(D_002852F8.getGame()->Views[0].Unknown10) ||
                     reinterpret_cast<int*>(D_002852F8.getGame()->Views[0].Unknown10)[0xC]) {
-                    func_0015DAC8(D_002852F8.getGame()->Views[0].Unknown10);
+                    stopScript(D_002852F8.getGame()->Views[0].Unknown10);
                 }
             }
         }
@@ -385,4 +385,4 @@ void cResetWaitControl::readFromReplayFrame(cBxReplayFrame* frame)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0013CFF8", _GLOBAL_$I$func_0013CFF8__18cFinishLineControl);
+INCLUDE_ASM("_Unknown/tu_0013CFF8", _GLOBAL_$I$isFinishWaitOver__18cFinishLineControl);

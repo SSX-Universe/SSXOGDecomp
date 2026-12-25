@@ -12,8 +12,8 @@
 #include "math/vector.h"
 
 struct bxSphereTree;
-class cAIUnknownRefMan;
-struct tAIUnknownRef80;
+class cCourseRefMan;
+struct cSplineSegment;
 struct tInstanceRecord; // object/counternode.h
 struct tPolyModelMesh;  // intersect/worldinttypes.h
 struct tRailResource;
@@ -78,8 +78,8 @@ struct tPS2TGroup {
     /* 0x0C */ tInstanceRecord* Instances; // 0x110 bytes each
     /* 0x10 */ tPatchRecord* Patches;      // 0x1C0 bytes each
     /* 0x14 */ int Unknown14;
-    /* 0x18 */ tAIUnknownRef80* Unknown18; // 0x80 bytes each
-    /* 0x1C */ tAIUnknownRef80* Segments;  // the spline segments, 0x80 bytes each
+    /* 0x18 */ cSplineSegment* Unknown18; // 0x80 bytes each
+    /* 0x1C */ cSplineSegment* Segments;  // the spline segments, 0x80 bytes each
     /* 0x20 */ int NodesInView;            // a bit for each node
     /* 0x24 */ int InView;
 };
@@ -142,23 +142,23 @@ struct tPolyModelMeshList {
 };
 
 // A list of up to 0xA2 terrain groups (unnamed). A null entry ends it. Size 0x28C.
-class cUnknown25EC60 {
+class cPatchGroupList {
 public:
-    cUnknown25EC60();
-    ~cUnknown25EC60();
-    void func_00221A30(); // empties it
-    tPS2TGroup* func_00221A60(int index);
-    void func_00221A78(tPS2TGroup* group); // adds one
+    cPatchGroupList();
+    ~cPatchGroupList();
+    void clear(); // empties it
+    tPS2TGroup* getGroup(int index);
+    void addGroup(tPS2TGroup* group); // adds one
 
     /* 0x000 */ tPS2TGroup* Groups[0xA2];
     /* 0x288 */ int Count;
 };
 
 // The course data the world nodes read (unnamed). 0xAEC bytes or more (the purge reads 0xAE8).
-class cObjUnknown346488 {
+class cCourseData {
 public:
-    cObjUnknown346488();
-    ~cObjUnknown346488();
+    cCourseData();
+    ~cCourseData();
 
     // The nodes of a group. An inline function with an assertion: retail's loops over the nodes jump to their test,
     // which the compiler does when the test holds a label and so cannot be copied in front of the loop.
@@ -219,36 +219,36 @@ public:
     /* 0x034 */ tPolyModelMeshList* PolyModelMeshes;
     /* 0x038 */ tPolyModelMesh* AllPolyModelMeshes;
     /* 0x03C */ cAIFwdDiffCache FwdDiffCache; // descriptive name
-    /* 0x050 */ cUnknown25EC60 Unknown050;    // the groups in view
+    /* 0x050 */ cPatchGroupList Unknown050;    // the groups in view
     /* 0x2DC */ int Unknown2DC[512];          // -1 when it is built and when the course is purged
     /* 0xADC */ int UnknownADC;
     /* 0xAE0 */ int UnknownAE0; // the first texture of the second shape file
     /* 0xAE4 */ int NumGroups;
     /* 0xAE8 */ struct tUnknown165520* SoundBoxes;
 };
-extern cObjUnknown346488 D_00299CC8;
+extern cCourseData gCourseData;
 
 // The functions below are plain functions in SSX Tricky's decomp, which this one follows; they take the course data
-// as their first argument. Three of them were named with Tricky's cAIUnknownRefMan as that argument's type before
+// as their first argument. Three of them were named with Tricky's cCourseRefMan as that argument's type before
 // this file was split (func_00223350, func_00223368, func_002238B8): it is the same object.
 
 // The script of one kind for an instance, or -1.
-int func_00222970(cObjUnknown346488* table, tInstanceRecord* inst, int kind);
-tScriptData* func_002229B8(cObjUnknown346488* table, int script);
-void func_002229E8(cObjUnknown346488* table, int script);
-void func_00222C40(cObjUnknown346488* table, tPS2TGroup* group);
-void func_002227F8(cObjUnknown346488* table);
-void func_00223258(cObjUnknown346488* table, const char* name);
-void func_00223320(cObjUnknown346488* table, const char* name);
+int getWScriptHeaderId(cCourseData* table, tInstanceRecord* inst, int kind);
+tScriptData* func_002229B8(cCourseData* table, int script);
+void restartScript(cCourseData* table, int script);
+void func_00222C40(cCourseData* table, tPS2TGroup* group);
+void freeCourseScripts(cCourseData* table);
+void func_00223258(cCourseData* table, const char* name);
+void func_00223320(cCourseData* table, const char* name);
 void func_00223348();
-tTexFlipRecord* func_00223350(cAIUnknownRefMan* man, int id);
-tRailResource* func_00223368(cAIUnknownRefMan* man, int id);
+tTexFlipRecord* func_00223350(cCourseRefMan* man, int id);
+tRailResource* func_00223368(cCourseRefMan* man, int id);
 // Loads every image of a shape file as a texture; returns the first one's number.
-int func_00223380(cObjUnknown346488* table, const char* name);
-int func_00223450(cObjUnknown346488* table, const char* name); // the same, or -1 without the file
-tPatchRecord* func_00223790(cObjUnknown346488* table, int section, int node, int patch);
-tInstanceRecord* func_002237F8(cObjUnknown346488* table, tInstanceId id);
-tAIUnknownRef80* func_00223870(cObjUnknown346488* table, const tInstanceId* ref);
-tAIUnknownRef80* func_002238B8(cAIUnknownRefMan* man, int* ref);
+int func_00223380(cCourseData* table, const char* name);
+int loadShapeTextures(cCourseData* table, const char* name); // the same, or -1 without the file
+tPatchRecord* func_00223790(cCourseData* table, int section, int node, int patch);
+tInstanceRecord* func_002237F8(cCourseData* table, tInstanceId id);
+cSplineSegment* func_00223870(cCourseData* table, const tInstanceId* ref);
+cSplineSegment* func_002238B8(cCourseRefMan* man, int* ref);
 
 #endif /* OBJECT_OBJUNKNOWN346488_H */

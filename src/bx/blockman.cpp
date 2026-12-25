@@ -47,9 +47,9 @@ void cBlockMan::init(int numPools, const tBlockPoolDesc* descs)
 }
 #endif
 
-INCLUDE_ASM("bx/blockman", func_00210780__9cBlockMan);
+INCLUDE_ASM("bx/blockman", purge__9cBlockMan);
 #ifdef SKIP_ASM
-void cBlockMan::func_00210780()
+void cBlockMan::purge()
 {
     if (Start) {
         delete[] reinterpret_cast<char*>(Start);
@@ -109,10 +109,10 @@ void* func_00210840(tMemPool* pool, int size, int flags, const char* name, int a
 }
 #endif
 
-INCLUDE_ASM("bx/blockman", func_002108C0);
+INCLUDE_ASM("bx/blockman", MemPool_Free);
 #ifdef SKIP_ASM
 // Puts a block back on the free list of its group.
-void func_002108C0(tMemPool* pool, void* data)
+void MemPool_Free(tMemPool* pool, void* data)
 {
     cBlockMan* man = static_cast<cBlockMan*>(pool);
     ASSERT(man->Start != 0);
@@ -131,7 +131,7 @@ void func_002108C0(tMemPool* pool, void* data)
 
 INCLUDE_ASM("bx/blockman", _GLOBAL_$I$__9cBlockMan);
 #ifdef SKIP_ASM
-// The first pool, constructed here; the second (D_0028AC20) has no constructor call. realmem.h declares both as
+// The first pool, constructed here; the second (gBlockMan) has no constructor call. realmem.h declares both as
 // plain tMemPool for its C interface, so the object is defined under another C++ name with retail's symbol.
 // To be removed when the pools are declared as cBlockMan in a header of the game's own.
 cBlockMan BlockManPool asm("D_00298590");
@@ -144,9 +144,9 @@ INCLUDE_ASM("bx/blockman", func_00210938__FPv);
 void func_00210938(void* block)
 {
     if (isInPool(&D_00298590, block)) {
-        func_002108C0(&D_00298590, block);
-    } else if (isInPool(&D_0028AC20, block)) {
-        func_002108C0(&D_0028AC20, block);
+        MemPool_Free(&D_00298590, block);
+    } else if (isInPool(&gBlockMan, block)) {
+        MemPool_Free(&gBlockMan, block);
     } else {
         REAL__MEM_free(block);
     }

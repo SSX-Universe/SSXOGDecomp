@@ -6,18 +6,18 @@ extern const char D_002C59A8[];  // "host0:"
 extern const char D_002C59B0[];  // ".viv"
 extern const char* D_002C59BC;   // "cd:"
 extern const char* D_002C59C8;   // "host0:"
-extern const char D_002A3388[];  // the separator put before a relative path
+extern const char currentdirectory[];  // the separator put before a relative path
 extern int D_002C59A0;           // the priority of the loads
-extern int D_002C59CC;           // a host file that is open, or -1
-extern int D_002C5A54;           // the device a path with no prefix is on: 1 the disc, 2 the host
-extern int D_002C5A58;           // the devices that can be used
+extern int hostreadfd;           // a host file that is open, or -1
+extern int currentfilesystem;           // the device a path with no prefix is on: 1 the disc, 2 the host
+extern int availablefilesystems;           // the devices that can be used
 extern int D_002C5AC0;           // the default memory flags
 extern int D_002C5BE8;           // the big file func_00237528 added
 extern char D_002D03C0[];        // and its name
 
 extern "C" {
 int func_0025BF10(const char* a, const char* b, int count); // strncmp
-int func_0025BCF8(const char* text);                        // strlen
+int libc__strlen(const char* text);                        // strlen
 char* func_0025B910(const char* text, int ch);              // strchr
 char* libc__strcat(char* dest, const char* src);
 char* libc__strcpy_newlib_(char* dest, const char* src);
@@ -28,13 +28,13 @@ void FlushCache(int mode);
 void* REAL__MEM_alloc(const char* name, int size, int flags);
 void REAL__MEM_free(void* block);
 void MEM_copy(void* dest, const void* src, int size);
-int func_0023B460(void* block);     // an allocated block's size
+int MEM_size(void* block);     // an allocated block's size
 int func_002365E8(const void* data); // the unpacked size, 0 when not packed
 int func_00236440(const void* data, void* dest); // unpacks
 void* FILE_loadz(const char* name, int flags); // loads a file into a new block
 int FILE_loadatz(const char* name, void* buffer, int size);
 int FILE_loadat(const char* name, void* address, int maxsize);
-int func_0023E600(const char* name);
+int returnZero(const char* name);
 int FILESYS_atomic(void (*callback)(int, int, void*), int a1, int priority, void* userdata);
 void loadfileatom(int op, int status, void* userdata);
 int FILESYS_opensync(const char* name, int mode, int priority, int* handle);
@@ -149,7 +149,7 @@ extern "C" int scatterloadatom(int priority, int* request)
         args.Unknown0C = 0;
         const char* name = reinterpret_cast<const char**>(request[1])[i];
         args.name = name;
-        int op = FILESYS_atomic(loadfileatom, func_0023E600(name), D_002C59A0, &args);
+        int op = FILESYS_atomic(loadfileatom, returnZero(name), D_002C59A0, &args);
         if (op == 0) {
             ok = 0;
         }
@@ -159,18 +159,18 @@ extern "C" int scatterloadatom(int priority, int* request)
 }
 #endif
 
-INCLUDE_ASM("realcore/file/cmn/nsync", func_00236FA0);
+INCLUDE_ASM("realcore/file/cmn/nsync", FILE_loadpackz);
 #ifdef SKIP_ASM
 // 85.3%: checked against the assembly; the same logic. Retail writes the data cache back with cache instructions inline; this calls FlushCache
 // Loads a file into a new block, unpacking it when it is packed.
-extern "C" void* func_00236FA0(const char* name, int flags)
+extern "C" void* FILE_loadpackz(const char* name, int flags)
 {
     void* block = FILE_loadz(name, flags);
 
     if (block == 0) {
         return 0;
     }
-    int packed = func_0023B460(block);
+    int packed = MEM_size(block);
     int size = func_002365E8(block);
     if (packed != 0 && size != 0) {
         void* copy = REAL__MEM_alloc(name, packed, flags ^ 0x10);
@@ -217,11 +217,11 @@ extern "C" int FILE_unpacksizez(const char* name)
 }
 #endif
 
-INCLUDE_ASM("realcore/file/cmn/nsync", func_00237128);
+INCLUDE_ASM("realcore/file/cmn/nsync", FILE_loadpack);
 #ifdef SKIP_ASM
-extern "C" void* func_00237128(const char* name, int flags)
+extern "C" void* FILE_loadpack(const char* name, int flags)
 {
-    return func_00236FA0(name, flags);
+    return FILE_loadpackz(name, flags);
 }
 #endif
 
@@ -236,7 +236,7 @@ extern "C" int func_00237148(const char* name, void* dest, int maxsize)
     if (block == 0) {
         return 0;
     }
-    int size = func_0023B460(block);
+    int size = MEM_size(block);
     int unpacked = func_002365E8(block);
     if (size > 0 && unpacked > 0) {
         void* out = REAL__MEM_alloc(name, unpacked, 0x10);
@@ -272,7 +272,7 @@ extern "C" int func_00237278(const char* name, void* dest, int maxsize)
     if (block == 0) {
         return 0;
     }
-    int size = func_0023B460(block);
+    int size = MEM_size(block);
     int unpacked = func_002365E8(block);
     if (size > 0 && unpacked > 0) {
         void* out = REAL__MEM_alloc(name, unpacked, 0x10);

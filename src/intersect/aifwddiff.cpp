@@ -18,15 +18,15 @@ INCLUDE_ASM("intersect/aifwddiff", _$_8cBxCache);
 #ifdef SKIP_ASM
 cBxCache::~cBxCache()
 {
-    func_0021DCA8();
+    release();
 }
 #endif
 
-INCLUDE_ASM("intersect/aifwddiff", func_0021DBB8__8cBxCacheii);
+INCLUDE_ASM("intersect/aifwddiff", allocate__8cBxCacheii);
 #ifdef SKIP_ASM
-void cBxCache::func_0021DBB8(int numSlots, int slotSize)
+void cBxCache::allocate(int numSlots, int slotSize)
 {
-    func_0021DCA8();
+    release();
     SlotSize = slotSize;
     NumSlots = numSlots;
     Data = new ("CacheBuffer", 0) char[numSlots * slotSize];
@@ -38,9 +38,9 @@ void cBxCache::func_0021DBB8(int numSlots, int slotSize)
 }
 #endif
 
-INCLUDE_ASM("intersect/aifwddiff", func_0021DCA8__8cBxCache);
+INCLUDE_ASM("intersect/aifwddiff", release__8cBxCache);
 #ifdef SKIP_ASM
-void cBxCache::func_0021DCA8()
+void cBxCache::release()
 {
     if (Slots) {
         delete[] Slots;
@@ -55,9 +55,9 @@ void cBxCache::func_0021DCA8()
 }
 #endif
 
-INCLUDE_ASM("intersect/aifwddiff", func_0021DD00__8cBxCache);
+INCLUDE_ASM("intersect/aifwddiff", ageHits__8cBxCache);
 #ifdef SKIP_ASM
-void cBxCache::func_0021DD00()
+void cBxCache::ageHits()
 {
     for (int i = 0; i < NumSlots; i++) {
         int hits = Slots[i].Hits;
@@ -67,9 +67,9 @@ void cBxCache::func_0021DD00()
 }
 #endif
 
-INCLUDE_ASM("intersect/aifwddiff", func_0021DD40__8cBxCache);
+INCLUDE_ASM("intersect/aifwddiff", takeSlot__8cBxCache);
 #ifdef SKIP_ASM
-char* cBxCache::func_0021DD40()
+char* cBxCache::takeSlot()
 {
     int smallest = 2000000000;
     int best = 0;
@@ -93,9 +93,9 @@ char* cBxCache::func_0021DD40()
 }
 #endif
 
-INCLUDE_ASM("intersect/aifwddiff", func_0021DDD0__8cBxCachei);
+INCLUDE_ASM("intersect/aifwddiff", countHit__8cBxCachei);
 #ifdef SKIP_ASM
-void cBxCache::func_0021DDD0(int slot)
+void cBxCache::countHit(int slot)
 {
     if (slot >= 0 && slot < NumSlots) {
         if (Slots[slot].Hits <= 1999999999) {
@@ -119,12 +119,12 @@ cAIFwdDiffCache::~cAIFwdDiffCache()
 }
 #endif
 
-INCLUDE_ASM("intersect/aifwddiff", func_0021DE68__15cAIFwdDiffCachei);
+INCLUDE_ASM("intersect/aifwddiff", Init__15cAIFwdDiffCachei);
 #ifdef SKIP_ASM
 // Makes room for count patches, all of them free.
-void cAIFwdDiffCache::func_0021DE68(int count)
+void cAIFwdDiffCache::Init(int count)
 {
-    func_0021DBB8(count, sizeof(tAIFwdDiff));
+    allocate(count, sizeof(tAIFwdDiff));
     tAIFwdDiff* diff = reinterpret_cast<tAIFwdDiff*>(Data);
     for (int i = 0; i < NumSlots; i++, diff++) {
         diff->mPatch = 0;
@@ -142,7 +142,7 @@ void cAIFwdDiffCache::func_0021DEC0(const tPatchRecord* patch, tAIFwdDiff** diff
     int i;
     for (i = 0; i < NumSlots; i++, entry++) {
         if (entry->mPatch == patch) {
-            func_0021DDD0(i);
+            countHit(i);
             break;
         }
     }
@@ -150,11 +150,11 @@ void cAIFwdDiffCache::func_0021DEC0(const tPatchRecord* patch, tAIFwdDiff** diff
         *diff = entry;
         return;
     }
-    entry = reinterpret_cast<tAIFwdDiff*>(func_0021DD40());
+    entry = reinterpret_cast<tAIFwdDiff*>(takeSlot());
     entry->mPatch = patch;
-    D_002C5938.func_0021B6B8(&patch->m_fBm0);
+    D_002C5938.LoadBasis(&patch->m_fBm0);
     func_0021DF98(entry);
-    D_002C5938.func_0021B7D8();
+    D_002C5938.GetVi1();
     D_002C5938.func_0021B718(entry->mVertex[0]);
     *diff = entry;
 }

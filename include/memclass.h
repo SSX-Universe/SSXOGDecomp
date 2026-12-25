@@ -37,21 +37,21 @@ struct MEMCLASS {
     /* 0x2C */ int align;
     /* 0x30 */ int infosize;
     /* 0x34 */ int flags;
-    /* 0x38 */ int mutex; // a semaphore of func_0023EE10, or 0
+    /* 0x38 */ int mutex; // a semaphore of createThreadLock, or 0
     /* 0x3C */ int (*Unknown3C)(void); // the last argument of func_002CD278 (func_002CD790)
 };
 
 // The memory classes by class id (SSX 3's memclass).
 extern MEMCLASS* D_002A33C8[16];
 
-int func_0025BCF8(const char* text); // strlen
+int libc__strlen(const char* text); // strlen
 
 extern "C" {
 // This game's names.
 void func_0023EA58(int mutex);
-void func_0023EE58(int mutex);
+void takeThreadLock(int mutex);
 void func_0023EA60(int mutex);
-int func_0023EE10(void);
+int createThreadLock(void);
 char* libc__strcpy_newlib_(char* dest, const char* src);
 void MEM_fill(void* dest, unsigned int value, int size);
 void func_0023BA74(void* dest, unsigned int value, int bytes);
@@ -106,7 +106,7 @@ inline int MEM_infosize(const char* name, int flags)
     int length = 0;
 
     if (name != 0 && (mem->flags & 0x100)) {
-        length = func_0025BCF8(name) + 1;
+        length = libc__strlen(name) + 1;
     }
     return mem->infosize + length;
 }

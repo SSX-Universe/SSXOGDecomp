@@ -5,7 +5,7 @@
 #include "ai/riderplayer.h"
 #include "ui/overlaycolours.h"
 
-unsigned int func_002109E0();
+unsigned int _AIrand();
 #endif
 
 INCLUDE_ASM("_Unknown/tu_0013CCA8", gainFocus__18cLessonWaitControli);
@@ -26,7 +26,7 @@ void cLessonWaitControl::update(const tControlCmd& cmd)
         cLessonWaitControlState::Unknown08 += 1.0f / 60.0f;
         if (cLessonWaitControlState::Unknown08 > 1.0f) {
             cLessonWaitControlState::Unknown08 = 0.0f;
-            switch (func_002109E0() % 15) {
+            switch (_AIrand() % 15) {
             case 0:
                 func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x17, 0, 5);
                 break;

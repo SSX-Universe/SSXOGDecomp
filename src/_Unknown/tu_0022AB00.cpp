@@ -3,7 +3,7 @@
 #ifdef SKIP_ASM
 #include "snd_platform.h"
 
-extern unsigned int D_0029AC48[6]; // the random generator's state
+extern unsigned int SNDIrandseed[6]; // the random generator's state
 extern int D_0029AC90[];           // the default module path
 
 static inline int setbend(int handle, int bend)
@@ -14,7 +14,7 @@ static inline int setbend(int handle, int bend)
         int key = -1;
 
         while (iSNDpatchkey(voice, &key)) {
-            CHANPUB* chan = &D_0029A808.chan[key];
+            CHANPUB* chan = &sndgs.chan[key];
 
             if (chan->pitchbend == bend || chan->bendrange == 0) {
                 return 0;
@@ -35,28 +35,28 @@ INCLUDE_ASM("_Unknown/tu_0022AB00", iSNDrandom);
 // Adds the words of the state into each other with carry, then counts the state up.
 extern "C" unsigned int iSNDrandom(void)
 {
-    unsigned int a = D_0029AC48[5] + D_0029AC48[4];
-    unsigned int carry = a < D_0029AC48[5] || a < D_0029AC48[4];
+    unsigned int a = SNDIrandseed[5] + SNDIrandseed[4];
+    unsigned int carry = a < SNDIrandseed[5] || a < SNDIrandseed[4];
 
-    D_0029AC48[4] = a;
-    a += D_0029AC48[3] + carry;
-    carry = a < D_0029AC48[3];
-    D_0029AC48[3] = a;
-    a += D_0029AC48[2] + carry;
-    carry = a < D_0029AC48[2];
-    D_0029AC48[2] = a;
-    D_0029AC48[5]++;
-    a += D_0029AC48[1] + carry;
-    carry = a < D_0029AC48[1];
-    D_0029AC48[1] = a;
-    a += D_0029AC48[0] + carry;
-    D_0029AC48[0] = a;
-    if (D_0029AC48[5] == 0) {
-        if (++D_0029AC48[4] == 0) {
-            if (++D_0029AC48[3] == 0) {
-                if (++D_0029AC48[2] == 0) {
-                    if (++D_0029AC48[1] == 0) {
-                        a = D_0029AC48[0] = a + 1;
+    SNDIrandseed[4] = a;
+    a += SNDIrandseed[3] + carry;
+    carry = a < SNDIrandseed[3];
+    SNDIrandseed[3] = a;
+    a += SNDIrandseed[2] + carry;
+    carry = a < SNDIrandseed[2];
+    SNDIrandseed[2] = a;
+    SNDIrandseed[5]++;
+    a += SNDIrandseed[1] + carry;
+    carry = a < SNDIrandseed[1];
+    SNDIrandseed[1] = a;
+    a += SNDIrandseed[0] + carry;
+    SNDIrandseed[0] = a;
+    if (SNDIrandseed[5] == 0) {
+        if (++SNDIrandseed[4] == 0) {
+            if (++SNDIrandseed[3] == 0) {
+                if (++SNDIrandseed[2] == 0) {
+                    if (++SNDIrandseed[1] == 0) {
+                        a = SNDIrandseed[0] = a + 1;
                     }
                 }
             }
@@ -73,7 +73,7 @@ extern "C" int func_0022ABF0(int handle, int bend)
 {
     int result;
 
-    if (!D_0029A808.installed) {
+    if (!sndgs.installed) {
         return -10;
     }
     SNDSYS_entercritical();
@@ -107,7 +107,7 @@ INCLUDE_ASM("_Unknown/tu_0022AB00", SNDPLATFORM_outputcaps);
 // Fills in what the PS2 can do and the default settings.
 extern "C" int SNDPLATFORM_outputcaps(void)
 {
-    unsigned char* g = reinterpret_cast<unsigned char*>(&D_0029A808);
+    unsigned char* g = reinterpret_cast<unsigned char*>(&sndgs);
     SNDPLATSETTINGS* s = platsettings();
 
     s->minrate = 24000;
@@ -161,7 +161,7 @@ extern "C" int SNDPLATFORM_outputset(void)
     if (s->maxswvoices < s->swvoices) {
         s->swvoices = s->maxswvoices;
     }
-    D_0029A808.voicestotal = s->hwvoices + s->swvoices;
+    sndgs.voicestotal = s->hwvoices + s->swvoices;
     if (s->outputchannels < s->minchannels) {
         s->outputchannels = s->minchannels;
     }
@@ -169,9 +169,9 @@ extern "C" int SNDPLATFORM_outputset(void)
         s->outputchannels = s->maxchannels;
     }
     s->outputrate = s->outputrate <= 24000 ? 24000 : 48000;
-    if (D_0029A808.installed && D_0029AD00.outputchannels != s->outputchannels) {
-        for (i = 0; i < D_0029A808.voicestotal; i++) {
-            CHANPUB* chan = &D_0029A808.chan[i];
+    if (sndgs.installed && D_0029AD00.outputchannels != s->outputchannels) {
+        for (i = 0; i < sndgs.voicestotal; i++) {
+            CHANPUB* chan = &sndgs.chan[i];
 
             if (chan->status == 1 && chan->masterchan >= 0) {
                 SNDPLATFORM_setvol(i);

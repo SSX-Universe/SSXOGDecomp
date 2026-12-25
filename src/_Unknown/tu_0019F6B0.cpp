@@ -16,9 +16,9 @@ static inline void setVertex(tBxVertex& vert, const t4Vector& pos, float r, floa
     vert.Position = pos;
 }
 
-INCLUDE_ASM("_Unknown/tu_0019F6B0", __14cUnknown337FE8);
+INCLUDE_ASM("_Unknown/tu_0019F6B0", __9c2DRender);
 #ifdef SKIP_ASM
-cUnknown337FE8::cUnknown337FE8()
+c2DRender::c2DRender()
 {
     Colour.A = 1.0f;
     Colour.R = 1.0f;
@@ -28,10 +28,10 @@ cUnknown337FE8::cUnknown337FE8()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0019F6B0", func_0019F6D8__14cUnknown337FE8ffff);
+INCLUDE_ASM("_Unknown/tu_0019F6B0", drawRect__9c2DRenderffff);
 #ifdef SKIP_ASM
 // 96%: the second vertex only: retail stores its blue first and its w last.
-void cUnknown337FE8::func_0019F6D8(float x, float y, float w, float h)
+void c2DRender::drawRect(float x, float y, float w, float h)
 {
     tBxVertex verts[4];
     float x2 = x + w;
@@ -61,11 +61,11 @@ void cUnknown337FE8::func_0019F6D8(float x, float y, float w, float h)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0019F6B0", func_0019F868__14cUnknown337FE8ffffG5tARGBT5T5T5);
+INCLUDE_ASM("_Unknown/tu_0019F6B0", func_0019F868__9c2DRenderffffG5tARGBT5T5T5);
 #ifdef SKIP_ASM
 // 92.4%: the same code; the conversions of each vertex's colour are in another order. Written with setVertex()
 // as the others are it is further off (67%).
-void cUnknown337FE8::func_0019F868(float x, float y, float w, float h, tARGB topLeft, tARGB topRight, tARGB bottomLeft,
+void c2DRender::func_0019F868(float x, float y, float w, float h, tARGB topLeft, tARGB topRight, tARGB bottomLeft,
                                    tARGB bottomRight)
 {
     tBxVertex verts[4];
@@ -108,10 +108,10 @@ void cUnknown337FE8::func_0019F868(float x, float y, float w, float h, tARGB top
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0019F6B0", func_0019FB08__14cUnknown337FE8ffffffff);
+INCLUDE_ASM("_Unknown/tu_0019F6B0", func_0019FB08__9c2DRenderffffffff);
 #ifdef SKIP_ASM
-// 95.7%: the second vertex only, as in func_0019F6D8.
-void cUnknown337FE8::func_0019FB08(float x, float y, float w, float h, float top, float left, float right, float bottom)
+// 95.7%: the second vertex only, as in drawRect.
+void c2DRender::func_0019FB08(float x, float y, float w, float h, float top, float left, float right, float bottom)
 {
     tBxVertex verts[4];
     float x2 = x + w;
@@ -141,10 +141,10 @@ void cUnknown337FE8::func_0019FB08(float x, float y, float w, float h, float top
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0019F6B0", func_0019FC90__14cUnknown337FE8ffffffff);
+INCLUDE_ASM("_Unknown/tu_0019F6B0", func_0019FC90__9c2DRenderffffffff);
 #ifdef SKIP_ASM
-// 95.4%: the second vertex only, as in func_0019F6D8.
-void cUnknown337FE8::func_0019FC90(float x, float y, float w, float h, float top, float left, float right, float bottom)
+// 95.4%: the second vertex only, as in drawRect.
+void c2DRender::func_0019FC90(float x, float y, float w, float h, float top, float left, float right, float bottom)
 {
     tBxVertex verts[4];
     float x2 = x + w;
@@ -174,9 +174,9 @@ void cUnknown337FE8::func_0019FC90(float x, float y, float w, float h, float top
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0019F6B0", func_0019FE18__14cUnknown337FE8ffff);
+INCLUDE_ASM("_Unknown/tu_0019F6B0", drawLine__9c2DRenderffff);
 #ifdef SKIP_ASM
-void cUnknown337FE8::func_0019FE18(float x1, float y1, float x2, float y2)
+void c2DRender::drawLine(float x1, float y1, float x2, float y2)
 {
     tBxVertex verts[2];
     float r = Colour.R;
@@ -196,10 +196,10 @@ void cUnknown337FE8::func_0019FE18(float x1, float y1, float x2, float y2)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0019F6B0", func_0019FF30__14cUnknown337FE8ffffRC5tARGBT5);
+INCLUDE_ASM("_Unknown/tu_0019F6B0", func_0019FF30__9c2DRenderffffRC5tARGBT5);
 #ifdef SKIP_ASM
 // 99.5%: the two alphas are in each other's registers. With setVertex() it is further off (61%).
-void cUnknown337FE8::func_0019FF30(float x1, float y1, float x2, float y2, const tARGB& start, const tARGB& end)
+void c2DRender::func_0019FF30(float x1, float y1, float x2, float y2, const tARGB& start, const tARGB& end)
 {
     tBxVertex verts[2];
     float z = Unknown10;
@@ -231,10 +231,10 @@ void cUnknown337FE8::func_0019FF30(float x1, float y1, float x2, float y2, const
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0019F6B0", func_001A0070__14cUnknown337FE8ffff);
+INCLUDE_ASM("_Unknown/tu_0019F6B0", func_001A0070__9c2DRenderffff);
 #ifdef SKIP_ASM
 // 74.9%: the same code; the four colour values are in other registers and so their stores are in another order.
-void cUnknown337FE8::func_001A0070(float x, float y, float w, float h)
+void c2DRender::func_001A0070(float x, float y, float w, float h)
 {
     tBxVertex verts[5];
     float x2 = x + w;
@@ -268,10 +268,10 @@ void cUnknown337FE8::func_001A0070(float x, float y, float w, float h)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0019F6B0", func_001A0230__14cUnknown337FE8ffffff);
+INCLUDE_ASM("_Unknown/tu_0019F6B0", func_001A0230__9c2DRenderffffff);
 #ifdef SKIP_ASM
-// 95.2%: the second vertex only, as in func_0019F6D8.
-void cUnknown337FE8::func_001A0230(float x1, float y1, float x2, float y2, float x3, float y3)
+// 95.2%: the second vertex only, as in drawRect.
+void c2DRender::func_001A0230(float x1, float y1, float x2, float y2, float x3, float y3)
 {
     tBxVertex verts[3];
     float r = Colour.R;
@@ -295,9 +295,9 @@ void cUnknown337FE8::func_001A0230(float x1, float y1, float x2, float y2, float
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0019F6B0", _GLOBAL_$I$__14cUnknown337FE8);
+INCLUDE_ASM("_Unknown/tu_0019F6B0", _GLOBAL_$I$__9c2DRender);
 #ifdef SKIP_ASM
-cUnknown337FE8 D_0028AD30;
+c2DRender gShapeRenderer;
 #endif
 
 // This file's copies of two of the graphics manager's inline functions.

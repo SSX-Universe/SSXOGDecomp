@@ -128,15 +128,18 @@ script, a doc section, a process), port it; don't design a new one. Read SSX 3's
 ## Keeping up with the SSX Tricky decomp
 
 The Tricky decomp is still improving its structure and naming, and this project's units, headers and names come
-from it. **Last synced with Tricky commit `14b0829` (checked 2026-12-24).** At the start of a session and before
+from it. **Last synced with Tricky commit `74cfed23` (2026-12-25: names of
+classes, functions, variables and vtables; members, enums and constants are still to do).** At the start of a session and before
 merging a batch:
 
-1. `git -C ~/ssxtricky log --oneline 14b0829..HEAD` (use the commit recorded above). If nothing is new, stop.
-2. Re-run `python3 scripts/match_tricky.py` and commit the new `docs/evidence/og_vs_tricky_exact.tsv`.
+1. `git -C ~/ssxtricky log --oneline 74cfed23..HEAD` (use the commit recorded above). If nothing is new, stop.
+2. Re-run `python3 scripts/match_tricky.py`, then `python3 scripts/pair_tricky.py` (it also pairs functions whose code
+   changed), and commit the new `docs/evidence/og_vs_tricky_*.tsv`.
 3. Carry over what changed for the units split here: real names that replaced `func_<addr>`, `tu_<addr>` and
    `cUnknown<addr>` placeholders (`config/symbol_addrs.txt`, sources, headers; `scripts/rename_symbol.py`),
    unit names and splits, and header structure. Names tagged `tricky` in `symbol_addrs.txt` are the ones to
-   re-check.
+   re-check. A pair is a lead: compare virtual functions slot by slot (Tricky's classes often have more slots), and
+   run `python3 scripts/check_refs.py` afterwards.
 4. Update the commit recorded above.
 
 ## State on 2026-12-25

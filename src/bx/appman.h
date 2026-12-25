@@ -13,7 +13,7 @@
 #include "_Unknown/tu_001F8C98.h"
 
 class cPS2GraphicsMan;
-class cAIUnknown72C;
+class cTransitionMan;
 
 // What the application points to at 0x6D8 (unnamed; this game only): the settings the debug menu's "Bezier
 // Options" change. Only what decompiled code uses is declared.
@@ -43,28 +43,28 @@ struct tAIUnknown64Entry {
 };
 
 // What the application keeps (unnamed): the list of the models' names. Size 0x638 (0x634 in SSX Tricky).
-class cAIUnknown64 {
+class cModelNameList {
 public:
-    cAIUnknown64();
-    ~cAIUnknown64();
+    cModelNameList();
+    ~cModelNameList();
     void func_0018AD90();
-    int func_0018ADF0(const char* name);
-    int func_0018ACC8();
-    char* func_0018ADC8(int index);
-    int func_0018AE70(int value);
+    int findName(const char* name);
+    int fill();
+    char* getPath(int index);
+    int findId(int value);
     int func_0018AEA8(int index);
 
     /* 0x000 */ int Unknown000; // how many entries are filled in
     /* 0x004 */ tAIUnknown64Entry Unknown004[12];
     /* 0x634 */ int Unknown634; // this game only; cleared with the count
 };
-const char* func_0018ADA0(cAIUnknown64* list, int index);
+const char* getModelEntryName(cModelNameList* list, int index);
 
 // The particle textures (unnamed; the application keeps it at 0x30, allocated as "EffectsLoader"). Size 0x98.
-class cUnknown1CAEF8 {
+class cEffectsLoader {
 public:
-    cUnknown1CAEF8();
-    ~cUnknown1CAEF8() {}
+    cEffectsLoader();
+    ~cEffectsLoader() {}
 
     /* 0x00 */ int Textures[38];
 };
@@ -146,10 +146,10 @@ public:
     void Run();
     void func_00183960(); // the end of the vertical blank
     void func_001839D0(int value);
-    void func_00183A08(int index);
+    void openCourseArchive(int index);
     void func_00184088();
     void func_001840E0(); // loads the text table
-    void func_00184180();
+    void freeTextTable();
     void func_001841B8(int language);
     void func_00184218(int language);
     void func_00185178(); // runs the start-up memory card screen
@@ -174,7 +174,7 @@ public:
     void* func_0017C300();
     bool func_0017C308();
     bool func_0017C318();
-    cAIUnknown72C* func_0017C328();
+    cTransitionMan* func_0017C328();
     void* func_0017C330();
     cPS2GraphicsMan* func_0017C338();
     cFE3D* func_0017C340();
@@ -202,13 +202,13 @@ public:
     /* 0x008 */ int Unknown54;
     /* 0x00C */ const char* Unknown00C; // what Init is given
     /* 0x010 */ tLanguage Unknown58; // the language
-    /* 0x014 */ cAIUnknown64 Unknown64; // the list of the models' names
-    /* 0x64C */ cUnknown23BB70 Unknown698; // a big file's record
+    /* 0x014 */ cModelNameList Unknown64; // the list of the models' names
+    /* 0x64C */ cBigFile Unknown698; // a big file's record
     /* 0x6D8 */ cUnknown6D8* Unknown6D8; // the patch renderer's settings (this game only)
     /* 0x6DC */ int Unknown6DC; // a tick count (sound/bxaudio times the punch sound with it)
     /* 0x6E0 */ float Unknown6E0; // the debug menu's "Game Rate" (this game only)
     union {
-        /* 0x6E4 */ cUnknown1F8C98* Unknown728; // SSX Tricky's
+        /* 0x6E4 */ cPictureMan* Unknown728; // SSX Tricky's
         /* 0x6E4 */ float Unknown6E4; // this game: the loading screen's frames owed
     };
     /* 0x6E8 */ int Unknown6E8; // nonzero: the vertical blank reads the pads (SSX Tricky's Unknown72C is here)

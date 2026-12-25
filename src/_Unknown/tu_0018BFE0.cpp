@@ -15,13 +15,13 @@
 // This game's debug menus. SSX Tricky's _Unknown/tu_00186BB0 has the same six classes, but most of their members
 // and what they change differ, so the functions are written from this game's code.
 
-extern cMenuSys D_0028ABE0;
-extern char D_0028ABC0[]; // the caption of the debug menu's second line
+extern cMenuSys gMenuSystem;
+extern char gDebugMenuCaption[]; // the caption of the debug menu's second line
 #include "main/gametable.h"
-extern tAIUnknownTable D_0027A598;
+extern cGameData gGameData;
 
-void func_0018DB98(const char* format, ...); // an empty log function; this file's copy
-void func_00188F68(cGame* game);
+void bxLogPrint(const char* format, ...); // an empty log function; this file's copy
+void divideScreen(cGame* game);
 
 extern "C" {
 int func_0025B630(char* out, const char* format, ...); // sprintf
@@ -94,7 +94,7 @@ tMIR cResolutionMenu::onCommand(cMenuItem* item, int command)
 {
     D_002852F8.func_001839D0(0);
     func_001C3160(&D_002913B0, item->ID);
-    func_00188F68(D_002852F8.getGame());
+    divideScreen(D_002852F8.getGame());
     D_002852F8.func_001839D0(1);
     return MIR_PopMenu;
 }
@@ -163,7 +163,7 @@ void cRenderOptionsMenu::onChange(cMenuItem* item)
         break;
     case 2:
         D_002852F8.getGame()->Unknown29C = SplitScreen;
-        func_00188F68(D_002852F8.getGame());
+        divideScreen(D_002852F8.getGame());
         break;
     case 3: {
         tRGB colour = getStateColour(&D_002913B0);
@@ -244,7 +244,7 @@ cGameOptionsMenu::cGameOptionsMenu()
       AIPausedItem(0, &AIPaused, "AI Paused:", "On", "Off"), EndRankItem(1, &EndRank, 1, 6, "End Race: User Rank"),
       EndGameItem(2, "Force End Game", 0)
 {
-    AIPaused = D_002852F8.getGame()->func_00187CE8();
+    AIPaused = D_002852F8.getGame()->isPaused();
     EndRank = 1;
     EndRankItem.setMinMax(1, D_002852F8.getGame()->Unknown14->Unknown88);
     addItem(&Title, -1);
@@ -261,7 +261,7 @@ INCLUDE_ASM("_Unknown/tu_0018BFE0", onCommand__16cGameOptionsMenuP9cMenuItemi);
 tMIR cGameOptionsMenu::onCommand(cMenuItem* item, int command)
 {
     if (item->ID == 2) {
-        D_002852F8.getGame()->Unknown14->func_00100DB0(EndRank - 1);
+        D_002852F8.getGame()->Unknown14->finishRace(EndRank - 1);
         return MIR_ExitMenu;
     }
     return MIR_Null;
@@ -281,12 +281,12 @@ void cGameOptionsMenu::onChange(cMenuItem* item)
 INCLUDE_ASM("_Unknown/tu_0018BFE0", __10cDebugMenu);
 #ifdef SKIP_ASM
 cDebugMenu::cDebugMenu()
-    : Title("BX Debug Menu"), NameItem(D_0028ABC0), Space(10), ReturnItem("Return To Race"),
+    : Title("BX Debug Menu"), NameItem(gDebugMenuCaption), Space(10), ReturnItem("Return To Race"),
       ReplayItem(2, "Instant Replay", 0), RestartItem(1, "Restart Race", 0), RenderItem(&RenderMenu, "Render Options"),
       GameItem(&GameMenu, "Game Options"), SoundItem(&SoundMenu, "Sound Options"), ExitItem(0, "Exit the Game", 0)
 {
-    func_0025B630(D_0028ABC0, "BX(%2.2f) Data(%2.2f)", 0.21f, 9.71f);
-    NameItem.setCaption(D_0028ABC0);
+    func_0025B630(gDebugMenuCaption, "BX(%2.2f) Data(%2.2f)", 0.21f, 9.71f);
+    NameItem.setCaption(gDebugMenuCaption);
     addItem(&Title, -1);
     addItem(&NameItem, -1);
     addItem(&Space, -1);
@@ -317,15 +317,15 @@ tMIR cDebugMenu::onCommand(cMenuItem* item, int command)
     switch (item->ID) {
     case 0:
         D_002852F8.getGame()->Unknown44 = true;
-        D_0027A598.func_00152DF8();
+        gGameData.func_00152DF8();
         return MIR_PopMenu;
     case 1:
         D_002852F8.getGame()->func_00189640();
         return MIR_PopMenu;
     case 2:
-        D_0028ABE0.activate(0);
-        D_002852F8.getGame()->Unknown30->func_001A32B0(9, -1);
-        D_002852F8.getGame()->Unknown30->func_001A36E8()->func_001E5608(1);
+        gMenuSystem.activate(0);
+        D_002852F8.getGame()->Unknown30->showOverlay(9, -1);
+        D_002852F8.getGame()->Unknown30->getReplayOverlay()->func_001E5608(1);
         return MIR_Null;
     }
     return MIR_Null;
@@ -347,11 +347,11 @@ INCLUDE_ASM("_Unknown/tu_0018BFE0", onLoseFocus__10cDebugMenu);
 void cDebugMenu::onLoseFocus()
 {
     if (!MenuSys->MenuDepth && !D_002852F8.getGame()->Unknown44) {
-        func_0018DB98("Resume\n");
+        bxLogPrint("Resume\n");
         D_002C56E8->ResumeAudio();
     }
     if (D_002852F8.getGame()->Unknown38 && D_002852F8.getGame()->Unknown38->Loaded) {
-        D_002852F8.getGame()->Unknown30->func_001A32B0(9, -1);
+        D_002852F8.getGame()->Unknown30->showOverlay(9, -1);
     }
 }
 #endif
@@ -387,14 +387,14 @@ INCLUDE_ASM("_Unknown/tu_0018BFE0", func_0018D378__16cSoundVolumeMenu);
 #ifdef SKIP_ASM
 void cSoundVolumeMenu::func_0018D378()
 {
-    int count = D_002C56E8->func_00207178();
+    int count = D_002C56E8->getNumActiveSongs();
     for (int i = 0; i < count; i++) {
         Songs[i].Text = D_002C56E8->SongNames[D_002C56E8->CurrentSong];
         Songs[i].Value = i;
         D_002C56E8->func_00207268();
     }
     Song = 0;
-    D_002C56E8->func_002071B8(0);
+    D_002C56E8->MUSIC_SelectSong(0);
     SongItem.setEnumTags(count, Songs);
     SongItem.setEnum(&Song);
     SongItem.setCaption("Music Selection");
@@ -422,7 +422,7 @@ void cSoundVolumeMenu::onChange(cMenuItem* item)
         D_002C56E8->func_001FAC48(bracket(0.0f, MusicVolume * (1.0f / 11.0f), 1.0f));
         break;
     case 1:
-        D_002C56E8->func_001FAD00(bracket(0.0f, SFXVolume * (1.0f / 11.0f), 1.0f));
+        D_002C56E8->SetSpeechAmount(bracket(0.0f, SFXVolume * (1.0f / 11.0f), 1.0f));
         break;
     case 2:
         D_002C56E8->func_001FACA0(bracket(0.0f, PAVolume * (1.0f / 11.0f), 1.0f));
@@ -435,7 +435,7 @@ void cSoundVolumeMenu::onChange(cMenuItem* item)
         PAVolume = static_cast<int>(D_002C56E8->Unknown8B6E0);
         break;
     case 11:
-        D_002C56E8->func_002071B8(Song);
+        D_002C56E8->MUSIC_SelectSong(Song);
         D_002C56E8->func_001FCDA0();
         break;
     }
@@ -468,15 +468,15 @@ INCLUDE_ASM("_Unknown/tu_0018BFE0", _$_18cBezierOptionsMenu);
 
 // An empty variadic log function: a copy of an inline, as util/menu's at 0x193020 is. A variadic function
 // cannot match yet (docs/notes/tricky_differences.md, point 50).
-INCLUDE_ASM("_Unknown/tu_0018BFE0", func_0018DB98__FPCce);
+INCLUDE_ASM("_Unknown/tu_0018BFE0", bxLogPrint__FPCce);
 #ifdef SKIP_ASM
 // 71.4%: variadic (point 50)
-void func_0018DB98(const char* format, ...)
+void bxLogPrint(const char* format, ...)
 {
 }
 #endif
 
 #ifdef SKIP_ASM
 // The unit's initialised data.
-char D_0028ABC0[] = "0123456789012345678901234567890"; // the caption of the debug menu's second line
+char gDebugMenuCaption[] = "0123456789012345678901234567890"; // the caption of the debug menu's second line
 #endif

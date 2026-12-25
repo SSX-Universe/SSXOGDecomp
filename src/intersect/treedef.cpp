@@ -12,12 +12,12 @@ bool gIsBoxSphereInt(const t3Vector& bMin, const t3Vector& bMax, const t4Vector&
 extern const t4Vector gSphTreeAlignAxis[8];
 #endif
 
-INCLUDE_ASM("intersect/treedef", func_00210038__FRC8t3VectorT0T0T0f);
+INCLUDE_ASM("intersect/treedef", gIsPointInsideTri__FRC8t3VectorT0T0T0f);
 #ifdef SKIP_ASM
 bool gIsPointInsideTri(const t4Vector& a, const t4Vector& b, const t4Vector& c, const t4Vector& point, float epsilon);
 
 // gIsPointInsideTri for t3Vectors.
-bool func_00210038(const t3Vector& a, const t3Vector& b, const t3Vector& c, const t3Vector& d, float epsilon)
+bool gIsPointInsideTri(const t3Vector& a, const t3Vector& b, const t3Vector& c, const t3Vector& d, float epsilon)
 {
     return gIsPointInsideTri(t4Vector(a.Vector.X, a.Vector.Y, a.Vector.Z, 1.0f),
                          t4Vector(b.Vector.X, b.Vector.Y, b.Vector.Z, 1.0f),
@@ -108,7 +108,7 @@ bool gIsBoxSphereInt(const t3Vector& bMin, const t3Vector& bMax, const t4Vector&
 }
 #endif
 
-INCLUDE_ASM("intersect/treedef", _GLOBAL_$I$func_00210038__FRC8t3VectorT0T0T0f);
+INCLUDE_ASM("intersect/treedef", _GLOBAL_$I$gIsPointInsideTri__FRC8t3VectorT0T0T0f);
 #ifdef SKIP_ASM
 // The eight corners of a cube.
 const t4Vector gSphTreeAlignAxis[8] = {

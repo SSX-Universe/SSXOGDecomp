@@ -12,44 +12,44 @@
 #define LOAD_FPR(n, offset) "ld $2, " #offset "(%0)\nmtc1 $2, $f" #n "\n"
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001CF490", func_001CF490__8cPS2IntC);
+INCLUDE_ASM("_Unknown/tu_001CF490", addHandlers__8cPS2IntC);
 #ifdef SKIP_ASM
 // Installs the VIF1 interrupt handler.
-void cPS2IntC::func_001CF490()
+void cPS2IntC::addHandlers()
 {
     DisableIntc(5);
-    IntcHandlerId = AddIntcHandler(5, func_001CF850, 0);
+    IntcHandlerId = AddIntcHandler(5, vif1IntcHandler, 0);
     EnableIntc(5);
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001CF490", func_001CF4D8__8cPS2IntC);
+INCLUDE_ASM("_Unknown/tu_001CF490", removeHandlers__8cPS2IntC);
 #ifdef SKIP_ASM
 // Removes it.
-void cPS2IntC::func_001CF4D8()
+void cPS2IntC::removeHandlers()
 {
     DisableIntc(5);
     RemoveIntcHandler(5, IntcHandlerId);
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001CF490", func_001CF508__8cPS2IntC);
+INCLUDE_ASM("_Unknown/tu_001CF490", init__8cPS2IntC);
 #ifdef SKIP_ASM
-void cPS2IntC::func_001CF508()
+void cPS2IntC::init()
 {
     IntcHandlerId = -1;
     Unknown08 = -1;
     Unknown04 = -1;
-    func_001CF490();
+    addHandlers();
     func_001CF578();
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001CF490", func_001CF540__8cPS2IntC);
+INCLUDE_ASM("_Unknown/tu_001CF490", purge__8cPS2IntC);
 #ifdef SKIP_ASM
-void cPS2IntC::func_001CF540()
+void cPS2IntC::purge()
 {
-    func_001CF4D8();
+    removeHandlers();
     Unknown04 = -1;
     IntcHandlerId = -1;
     Unknown08 = -1;
@@ -68,17 +68,17 @@ void cPS2IntC::func_001CF578()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001CF490", func_001CF5A8__8cPS2IntC);
+INCLUDE_ASM("_Unknown/tu_001CF490", onFrameDrawn__8cPS2IntC);
 #ifdef SKIP_ASM
-void cPS2IntC::func_001CF5A8()
+void cPS2IntC::onFrameDrawn()
 {
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001CF490", func_001CF5B0__FPUl);
+INCLUDE_ASM("_Unknown/tu_001CF490", saveRegisters__FPUl);
 #ifdef SKIP_ASM
 // Hand-written in retail, see doc/evidence/handwritten_asm.tsv.
-void func_001CF5B0(unsigned long* registers)
+void saveRegisters(unsigned long* registers)
 {
     asm volatile(
         ".set push\n"
@@ -123,10 +123,10 @@ void func_001CF5B0(unsigned long* registers)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001CF490", func_001CF740__FPCUl);
+INCLUDE_ASM("_Unknown/tu_001CF490", restoreRegisters__FPCUl);
 #ifdef SKIP_ASM
 // Hand-written in retail, see doc/evidence/handwritten_asm.tsv.
-void func_001CF740(const unsigned long* registers)
+void restoreRegisters(const unsigned long* registers)
 {
     asm volatile(
         ".set push\n"
@@ -171,19 +171,19 @@ void func_001CF740(const unsigned long* registers)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001CF490", func_001CF850__Fi);
+INCLUDE_ASM("_Unknown/tu_001CF490", vif1IntcHandler__Fi);
 #ifdef SKIP_ASM
 // Restarts a stalled VIF1 and counts the interrupt.
-int func_001CF850(int cause)
+int vif1IntcHandler(int cause)
 {
     unsigned long fpRegisters[32];
-    func_001CF5B0(fpRegisters);
+    saveRegisters(fpRegisters);
     cPS2IntC* intc = &D_00296620;
     if (VIF1_STAT & 0x400) {
         VIF1_FBRST = 8;
     }
     intc->Unknown0C[0].Unknown0++;
-    func_001CF740(fpRegisters);
+    restoreRegisters(fpRegisters);
     EE_SYNC();
     EE_EI();
     return 1;

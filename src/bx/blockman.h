@@ -39,7 +39,7 @@ public:
     // Rounds a size up to a multiple of 16 (SSX 3's name and spelling; the alignment is a member there).
     static int allignSize(int size) { return (size + 15) / 16 * 16; }
     void init(int numPools, const tBlockPoolDesc* descs);
-    void func_00210780(); // frees the memory
+    void purge(); // frees the memory
 };
 
 #endif /* BX_BLOCKMAN_H */

@@ -3,14 +3,14 @@
 #ifdef SKIP_ASM
 #include "snd_unpack.h"
 
-extern int D_002A2D20[16]; // the XA coefficient pairs, two 16-bit values each
+extern int kXaPredictors[16]; // the XA coefficient pairs, two 16-bit values each
 
 extern "C" {
 int func_00230A30(SFILTERNODE* node, int frames, short* temp, short* out, int offset);
 int func_00230CA0(UNPACKXASTATE* state);
-int func_00230CA8(SFILTERNODE* node, int frames, short* temp, short* out, int offset);
+int SFILTER_unpackxalfloop(SFILTERNODE* node, int frames, short* temp, short* out, int offset);
 int func_00230F20(SFILTERNODE* node, int frames, short* temp, short* out, int offset);
-int func_002311D0(SFILTERNODE* node, int frames, short* temp, short* out, int offset);
+int SFILTER_unpackxapf(SFILTERNODE* node, int frames, short* temp, short* out, int offset);
 }
 #endif
 
@@ -83,7 +83,7 @@ extern "C" void func_00230C58(SFILTERNODE* node, UNPACKINITPARAMS* params)
     state->xa.history[0] = 0;
     state->xa.history[1] = 0;
     params->unpackgetframe = reinterpret_cast<int (*)(void*)>(func_00230CA0);
-    state->decode = func_00231580;
+    state->decode = SNDI_decodexa;
 }
 #endif
 
@@ -95,12 +95,12 @@ extern "C" int func_00230CA0(UNPACKXASTATE* state)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00230A30", func_00230CA8);
+INCLUDE_ASM("_Unknown/tu_00230A30", SFILTER_unpackxalfloop);
 #ifdef SKIP_ASM
 // 85.3%: same logic, checked against the assembly; register choice and instruction order differ
 // Decodes XA inside the loop: at its end the rest of the block is buffered, the history of the loop's start restored
 // and the part of that block from the start on buffered too.
-extern "C" int func_00230CA8(SFILTERNODE* node, int frames, short* temp, short* out, int offset)
+extern "C" int SFILTER_unpackxalfloop(SFILTERNODE* node, int frames, short* temp, short* out, int offset)
 {
     UNPACKXALSTATE* state = reinterpret_cast<UNPACKXALSTATE*>(node);
     short block[30];
@@ -108,7 +108,7 @@ extern "C" int func_00230CA8(SFILTERNODE* node, int frames, short* temp, short* 
     state->xa.dest = out;
     while (frames > 0) {
         if (state->buffered != 0) {
-            int n = func_00231500(state->buffered, state->buffer, frames, &state->xa.dest);
+            int n = SFILTER_takeframes(state->buffered, state->buffer, frames, &state->xa.dest);
 
             frames -= n;
             state->buffered -= n;
@@ -158,7 +158,7 @@ extern "C" int func_00230CA8(SFILTERNODE* node, int frames, short* temp, short* 
 INCLUDE_ASM("_Unknown/tu_00230A30", func_00230F20);
 #ifdef SKIP_ASM
 // 80.8%: same logic, checked against the assembly; register choice and instruction order differ
-// Decodes looped XA up to the loop's start block, then saves the history and hands over to func_00230CA8.
+// Decodes looped XA up to the loop's start block, then saves the history and hands over to SFILTER_unpackxalfloop.
 extern "C" int func_00230F20(SFILTERNODE* node, int frames, short* temp, short* out, int offset)
 {
     UNPACKXALSTATE* state = reinterpret_cast<UNPACKXALSTATE*>(node);
@@ -200,7 +200,7 @@ extern "C" int func_00230F20(SFILTERNODE* node, int frames, short* temp, short* 
     if (state->loopstart - state->curframe < 28) {
         state->loophistory[0] = state->xa.history[0];
         state->loophistory[1] = state->xa.history[1];
-        state->sfn.filterfn = func_00230CA8;
+        state->sfn.filterfn = SFILTER_unpackxalfloop;
         if (frames > 0) {
             state->sfn.filterfn(node, frames, temp, state->xa.dest, state->sfn.requester);
         }
@@ -216,7 +216,7 @@ extern "C" void func_00231180(SFILTERNODE* node, UNPACKINITPARAMS* params)
 {
     UNPACKXALSTATE* state = reinterpret_cast<UNPACKXALSTATE*>(node);
 
-    state->decode = func_00231580;
+    state->decode = SNDI_decodexa;
     state->totalframes = params->totalframes;
     state->curframe = 0;
     state->loopstart = params->sustainstart;
@@ -229,11 +229,11 @@ extern "C" void func_00231180(SFILTERNODE* node, UNPACKINITPARAMS* params)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00230A30", func_002311D0);
+INCLUDE_ASM("_Unknown/tu_00230A30", SFILTER_unpackxapf);
 #ifdef SKIP_ASM
 // 92.0%: same logic, checked against the assembly; register choice and instruction order differ
 // Decodes XA from a packet player's packets; each starts with its history.
-extern "C" int func_002311D0(SFILTERNODE* node, int frames, short* temp, short* out, int offset)
+extern "C" int SFILTER_unpackxapf(SFILTERNODE* node, int frames, short* temp, short* out, int offset)
 {
     UNPACKXAPSTATE* state = reinterpret_cast<UNPACKXAPSTATE*>(node);
 
@@ -244,7 +244,7 @@ extern "C" int func_002311D0(SFILTERNODE* node, int frames, short* temp, short* 
     }
     while (frames > 0) {
         if (state->buffered != 0) {
-            int n = func_00231500(state->buffered, state->buffer, frames, &state->xa.dest);
+            int n = SFILTER_takeframes(state->buffered, state->buffer, frames, &state->xa.dest);
 
             frames -= n;
             state->buffered -= n;
@@ -297,7 +297,7 @@ extern "C" int func_002311D0(SFILTERNODE* node, int frames, short* temp, short* 
     if (frames < 0) {
         int past = -frames;
 
-        func_0022D7D0(&state->buffer[state->buffered], state->xa.dest, past * 2);
+        SNDI_memcpy(&state->buffer[state->buffered], state->xa.dest, past * 2);
         state->buffered += past;
         state->played -= past;
     }
@@ -311,7 +311,7 @@ extern "C" void func_00231478(SFILTERNODE* node, UNPACKINITPARAMS* params)
 {
     UNPACKXAPSTATE* state = reinterpret_cast<UNPACKXAPSTATE*>(node);
 
-    state->sfn.filterfn = func_002311D0;
+    state->sfn.filterfn = SFILTER_unpackxapf;
     state->channel = func_00234218(func_00234168(params->voice));
     state->platchan = func_00234198(params->voice);
     state->totalframes = params->totalframes;
@@ -321,15 +321,15 @@ extern "C" void func_00231478(SFILTERNODE* node, UNPACKINITPARAMS* params)
     state->played = 0;
     state->xa.history[0] = 0;
     state->xa.history[1] = 0;
-    state->decode = func_00231580;
+    state->decode = SNDI_decodexa;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00230A30", func_00231500);
+INCLUDE_ASM("_Unknown/tu_00230A30", SFILTER_takeframes);
 #ifdef SKIP_ASM
 // 92.7%: same logic, checked against the assembly; register choice and instruction order differ
 // Copies up to max of the buffered samples out and moves the rest to the front; returns how many.
-extern "C" int func_00231500(int count, short* buffer, int max, short** dest)
+extern "C" int SFILTER_takeframes(int count, short* buffer, int max, short** dest)
 {
     int n = count < max ? count : max;
     short* out = *dest;
@@ -346,12 +346,12 @@ extern "C" int func_00231500(int count, short* buffer, int max, short** dest)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00230A30", func_00231580);
+INCLUDE_ASM("_Unknown/tu_00230A30", SNDI_decodexa);
 #ifdef SKIP_ASM
 // 12.8%: the original is hand-written assembly (MMI); this C++ does the same, checked against the assembly
 // The original is assembly (MMI). Decodes whole blocks of 28 samples: a byte choosing the coefficient pair and the
 // shift, then 14 bytes of 4-bit differences.
-extern "C" void func_00231580(XADECODE* xa)
+extern "C" void SNDI_decodexa(XADECODE* xa)
 {
     int frames = xa->frames;
     int history = *reinterpret_cast<int*>(xa->history); // the last sample in the low half, the one before in the high
@@ -361,7 +361,7 @@ extern "C" void func_00231580(XADECODE* xa)
     while (frames > 0) {
         frames -= 28;
         int header = *src++;
-        int coefficients = D_002A2D20[header >> 4];
+        int coefficients = kXaPredictors[header >> 4];
         int shift = (header & 0xF) + 8;
 
         for (int i = 0; i < 14; i++) {

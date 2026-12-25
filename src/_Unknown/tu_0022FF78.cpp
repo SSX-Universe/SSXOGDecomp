@@ -9,7 +9,7 @@ INCLUDE_ASM("_Unknown/tu_0022FF78", func_0022FF78);
 // Sets a voice's low-pass cutoff (a fraction: 1 or more means no filter), adding or removing the filter.
 extern "C" void func_0022FF78(int voice, float cutoff)
 {
-    SNDMIXVOICE* psmv = &D_002A1B30.smv[voice];
+    SNDMIXVOICE* psmv = &sndmix.smv[voice];
 
     if (cutoff < 1.0f) {
         if (psmv->plps == 0) {
@@ -19,7 +19,7 @@ extern "C" void func_0022FF78(int voice, float cutoff)
             func_00232BE8(psmv->plps);
             SFILTER_add(&psmv->filterhead, psmv->plps);
         }
-        func_00232C08(psmv->plps, cutoff);
+        SFILTER_modifyLPFRC(psmv->plps, cutoff);
     } else if (psmv->plps != 0) {
         SFILTER_remove(&psmv->filterhead, psmv->plps);
         SNDMEMI_free(psmv->plps);

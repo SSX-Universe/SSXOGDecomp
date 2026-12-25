@@ -282,10 +282,10 @@ float cWorldLine::GetIdealParam() const
 }
 #endif
 
-INCLUDE_ASM("intersect/worldline", func_002219D0__10cWorldLineRC8t4Vectorf);
+INCLUDE_ASM("intersect/worldline", IsIgnored__10cWorldLineRC8t4Vectorf);
 #ifdef SKIP_ASM
 // cWorldIntersectType's slot 4 (Tricky's func_0025D7A8, not inline there).
-bool cWorldLine::func_002219D0(const t4Vector& normal, float t)
+bool cWorldLine::IsIgnored(const t4Vector& normal, float t)
 {
     return false;
 }

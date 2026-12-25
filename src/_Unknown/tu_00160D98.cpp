@@ -26,8 +26,8 @@ struct cUnknown162448 {
 
 extern int D_002C47F0; // counts the calls of func_00161ED8
 float func_0015BEC0(float angle, float centre); // how far one angle is from another, less than half a turn
-bool func_0021F668(cObjUnknown346488* table, cWorldIntersectType* test, tIntersectInfo* info);
-extern "C" int func_00161B68(t3Vector* position, t3Vector target, float size);
+bool func_0021F668(cCourseData* table, cWorldIntersectType* test, tIntersectInfo* info);
+extern "C" int pushOffGround(t3Vector* position, t3Vector target, float size);
 extern "C" int func_00161ED8(t3Vector* position, t3Vector target, float distance);
 
 // The parts of the rider that the camera reads (descriptive names; this game's layout).
@@ -182,12 +182,12 @@ int tCamData::func_00160D98(tCamShot* shot, tCamTarget* targets, int snap)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00160D98", func_00161B68);
+INCLUDE_ASM("_Unknown/tu_00160D98", pushOffGround);
 #ifdef SKIP_ASM
 // 96.6%: from SSX Tricky's func_0016FB08.
 // Puts a camera on the ground or wall that is within size of it, size off the surface: above and below as seen towards
 // the target, then to the sides. Whether there is one.
-extern "C" int func_00161B68(t3Vector* position, t3Vector target, float size)
+extern "C" int pushOffGround(t3Vector* position, t3Vector target, float size)
 {
     t4Vector from(*position, 1.0f);
     tIntersectInfo info;
@@ -196,13 +196,13 @@ extern "C" int func_00161B68(t3Vector* position, t3Vector target, float size)
     up = !(up - (up * front) * front);
     up *= size;
     cWorldLine line(from + up, from - up, 0.5f, kIntPrecision_Med);
-    if (func_0021E000(&D_00299CC8, &line, &info, 0) > 0.0f) {
+    if (terrainIntersect(&gCourseData, &line, &info, 0) > 0.0f) {
         *position = xyz(info.Ipos + info.Inorm * size);
         return 1;
     }
     up = up % front;
     line = cWorldLine(from + up, from - up, 0.5f, kIntPrecision_Med);
-    if (func_0021E000(&D_00299CC8, &line, &info, 0) > 0.0f) {
+    if (terrainIntersect(&gCourseData, &line, &info, 0) > 0.0f) {
         *position = xyz(info.Ipos + info.Inorm * size);
         return 1;
     }
@@ -224,16 +224,16 @@ extern "C" int func_00161ED8(t3Vector* position, t3Vector target, float distance
     if (centre.Vector.X != 0.0f || centre.Vector.Y != 0.0f || centre.Vector.Z != 0.0f) {
         cWorldLine line(t4Vector(centre, 1.0f), t4Vector(centre, 1.0f) + t4Vector(0.0f, 0.0f, 150.0f, 0.0f), 0.0f,
                         kIntPrecision_High);
-        if (func_0021E000(&D_00299CC8, &line, &info, 0) > 0.0f && info.Inorm.z() > 0.0f) {
+        if (terrainIntersect(&gCourseData, &line, &info, 0) > 0.0f && info.Inorm.z() > 0.0f) {
             centre = xyz(info.Ipos + 20.0f * info.Inorm);
         }
         line = cWorldLine(t4Vector(centre, 1.0f), from, 0.0f, kIntPrecision_High);
-        if (func_0021F668(&D_00299CC8, &line, &info)) {
+        if (func_0021F668(&gCourseData, &line, &info)) {
             t4Vector pastHit = from - info.Ipos;
             *position -= xyz((pastHit * info.Inorm) * info.Inorm);
             from = t4Vector(*position, 1.0f);
             line = cWorldLine(t4Vector(centre, 1.0f), from, 0.0f, kIntPrecision_High);
-            if (func_0021F668(&D_00299CC8, &line, &info)) {
+            if (func_0021F668(&gCourseData, &line, &info)) {
                 *position = xyz(info.Ipos);
                 from = t4Vector(*position, 1.0f);
             }
@@ -247,9 +247,9 @@ extern "C" int func_00161ED8(t3Vector* position, t3Vector target, float distance
         }
         if (!moved) {
             if (distance > 500.0f) {
-                func_00161B68(position, centre, 60.0f);
+                pushOffGround(position, centre, 60.0f);
             } else {
-                func_00161B68(position, centre, 40.0f);
+                pushOffGround(position, centre, 40.0f);
             }
         }
     }

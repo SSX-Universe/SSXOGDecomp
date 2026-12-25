@@ -9,11 +9,11 @@
 // that func_002238B8 turns into pointers on every use, and a segment says with two flags whether it is the last or
 // the first; Tricky's file holds pointers. There is no static initialiser.
 
-INCLUDE_ASM("_Unknown/tu_00218710", func_00218710__C15tAIUnknownRef80fP6t4vectT2);
+INCLUDE_ASM("_Unknown/tu_00218710", getPos__C14cSplineSegmentfP6t4vectT2);
 #ifdef SKIP_ASM
 // The point at a distance along the spline and the direction there, a unit vector. The distance goes through a cubic
 // that gives the curve's parameter, and that through the segment's curve and its derivative.
-void tAIUnknownRef80::func_00218710(float distance, t4vect* position, t4vect* direction) const
+void cSplineSegment::getPos(float distance, t4vect* position, t4vect* direction) const
 {
     float x = distance - Start;
     float t = ((Unknown40.Vector.X * x + Unknown40.Vector.Y) * x + Unknown40.Vector.Z) * x + Unknown40.Vector.W;
@@ -35,62 +35,62 @@ void tAIUnknownRef80::func_00218710(float distance, t4vect* position, t4vect* di
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00218710", func_00218840__14cUnknown2514C0i);
+INCLUDE_ASM("_Unknown/tu_00218710", init__13cSplineCursori);
 #ifdef SKIP_ASM
-void cUnknown2514C0::func_00218840(int index)
+void cSplineCursor::init(int index)
 {
     Index = index;
-    Unknown10 = getSpline(&D_00299CC8.Resolver.RefMan, index)->Unknown24;
+    Unknown10 = getSpline(&gCourseData.Resolver.RefMan, index)->Unknown24;
     Length = func_00218D68();
     Segment = func_00218898();
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00218710", func_00218898__14cUnknown2514C0);
+INCLUDE_ASM("_Unknown/tu_00218710", func_00218898__13cSplineCursor);
 #ifdef SKIP_ASM
-tAIUnknownRef80* cUnknown2514C0::func_00218898()
+cSplineSegment* cSplineCursor::func_00218898()
 {
-    cAIUnknownRefMan* man = &D_00299CC8.Resolver.RefMan;
-    tAIUnknownRef28* spline = reinterpret_cast<tAIUnknownRef28*>(func_00223368(man, Index));
+    cCourseRefMan* man = &gCourseData.Resolver.RefMan;
+    tSplineRecord* spline = reinterpret_cast<tSplineRecord*>(func_00223368(man, Index));
     ASSERT(spline != 0);
     return func_002238B8(man, &spline->Segment);
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00218710", func_002188D8__14cUnknown2514C0f);
+INCLUDE_ASM("_Unknown/tu_00218710", func_002188D8__13cSplineCursorf);
 #ifdef SKIP_ASM
 // Goes forward to the segment that holds the distance, or to the last one.
-tAIUnknownRef80* cUnknown2514C0::func_002188D8(float distance)
+cSplineSegment* cSplineCursor::func_002188D8(float distance)
 {
     do {
         if (Segment->Start <= distance && distance < Segment->Start + Segment->Length) {
             return Segment;
         }
-        Segment = getSegment(&D_00299CC8.Resolver.RefMan, &Segment->Unknown54);
+        Segment = getSegment(&gCourseData.Resolver.RefMan, &Segment->Unknown54);
     } while (!Segment->isLast());
     return Segment;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00218710", func_00218968__14cUnknown2514C0f);
+INCLUDE_ASM("_Unknown/tu_00218710", func_00218968__13cSplineCursorf);
 #ifdef SKIP_ASM
 // Goes back to the segment that holds the distance, or to the first one.
-tAIUnknownRef80* cUnknown2514C0::func_00218968(float distance)
+cSplineSegment* cSplineCursor::func_00218968(float distance)
 {
     do {
         if (Segment->Start <= distance && distance < Segment->Start + Segment->Length) {
             return Segment;
         }
-        Segment = getSegment(&D_00299CC8.Resolver.RefMan, &Segment->Unknown50);
+        Segment = getSegment(&gCourseData.Resolver.RefMan, &Segment->Unknown50);
     } while (!Segment->isFirst());
     return Segment;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00218710", func_00218A00__14cUnknown2514C0P6t4vectT1f);
+INCLUDE_ASM("_Unknown/tu_00218710", getPos__13cSplineCursorP6t4vectT1f);
 #ifdef SKIP_ASM
 // The point and direction at a distance along the whole path, which starts again at its end.
-void cUnknown2514C0::func_00218A00(t4vect* position, t4vect* direction, float distance)
+void cSplineCursor::getPos(t4vect* position, t4vect* direction, float distance)
 {
     while (Length <= distance) {
         distance -= Length;
@@ -100,30 +100,30 @@ void cUnknown2514C0::func_00218A00(t4vect* position, t4vect* direction, float di
     } else if (Segment->Start + Segment->Length < distance) {
         Segment = func_002188D8(distance);
     }
-    Segment->func_00218710(distance, position, direction);
+    Segment->getPos(distance, position, direction);
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00218710", func_00218AD0__14cUnknown2514C0);
+INCLUDE_ASM("_Unknown/tu_00218710", func_00218AD0__13cSplineCursor);
 #ifdef SKIP_ASM
 // Is any of the path's box in view?
-int cUnknown2514C0::func_00218AD0()
+int cSplineCursor::func_00218AD0()
 {
-    cAIUnknownRefMan* man = &D_00299CC8.Resolver.RefMan;
-    tAIUnknownRef28* spline = reinterpret_cast<tAIUnknownRef28*>(func_00223368(man, Index));
+    cCourseRefMan* man = &gCourseData.Resolver.RefMan;
+    tSplineRecord* spline = reinterpret_cast<tSplineRecord*>(func_00223368(man, Index));
     t4Vector min(spline->BoundMin, 1.0f);
     t4Vector max(spline->BoundMax, 1.0f);
     return D_00295E90.func_001BE110(min, max) != 1;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00218710", func_00218B58__14cUnknown2514C0PC14tUnknown1FA108);
+INCLUDE_ASM("_Unknown/tu_00218710", func_00218B58__13cSplineCursorPC14tUnknown1FA108);
 #ifdef SKIP_ASM
 // Draws each segment in view as a strip of ten points.
-void cUnknown2514C0::func_00218B58(const tUnknown1FA108* colour)
+void cSplineCursor::func_00218B58(const tUnknown1FA108* colour)
 {
-    tAIUnknownRef80* segment = func_00218898();
-    int numSegments = getSpline(&D_00299CC8.Resolver.RefMan, Index)->NumSegments;
+    cSplineSegment* segment = func_00218898();
+    int numSegments = getSpline(&gCourseData.Resolver.RefMan, Index)->NumSegments;
     D_00295E90.func_0011ECD8(-1, 1);
     D_00295E90.func_0011ED48(0);
     for (int i = 0; i < numSegments; i++) {
@@ -134,7 +134,7 @@ void cUnknown2514C0::func_00218B58(const tUnknown1FA108* colour)
             float distance = segment->Start;
             tBxVertex vertices[10];
             for (int j = 0; j < 10; j++) {
-                segment->func_00218710(distance, &position, &direction);
+                segment->getPos(distance, &position, &direction);
                 distance += step;
                 vertices[j].U = 0.0f;
                 vertices[j].V = 0.0f;
@@ -147,58 +147,58 @@ void cUnknown2514C0::func_00218B58(const tUnknown1FA108* colour)
             }
             D_00295E90.func_001A0390(10, vertices, 0);
         }
-        segment = getSegment(&D_00299CC8.Resolver.RefMan, &segment->Unknown54);
+        segment = getSegment(&gCourseData.Resolver.RefMan, &segment->Unknown54);
     }
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00218710", func_00218D68__14cUnknown2514C0);
+INCLUDE_ASM("_Unknown/tu_00218710", func_00218D68__13cSplineCursor);
 #ifdef SKIP_ASM
 // The length of the whole path.
-float cUnknown2514C0::func_00218D68()
+float cSplineCursor::func_00218D68()
 {
-    tAIUnknownRef80* segment = func_00218898();
+    cSplineSegment* segment = func_00218898();
     float length = 0.0f;
-    int numSegments = getSpline(&D_00299CC8.Resolver.RefMan, Index)->NumSegments;
+    int numSegments = getSpline(&gCourseData.Resolver.RefMan, Index)->NumSegments;
     for (int i = 0; i < numSegments; i++) {
         length += segment->Length;
-        segment = getSegment(&D_00299CC8.Resolver.RefMan, &segment->Unknown54);
+        segment = getSegment(&gCourseData.Resolver.RefMan, &segment->Unknown54);
     }
     return length;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00218710", func_00218E00__14cUnknown2514C0P14cBxReplayFrame);
+INCLUDE_ASM("_Unknown/tu_00218710", writeToReplayFrame__13cSplineCursorP14cBxReplayFrame);
 #ifdef SKIP_ASM
-void cUnknown2514C0::func_00218E00(cBxReplayFrame* data)
+void cSplineCursor::writeToReplayFrame(cBxReplayFrame* data)
 {
     StateMarker = 0xDEADBF1B;
     StateSize = 0xC;
     data->write(reinterpret_cast<const char*>(this), 0xC);
     // The segment is saved as its offset from the course data.
-    int offset = reinterpret_cast<int>(Segment) - reinterpret_cast<int>(D_00299CC8.Resolver.RefMan.Header);
+    int offset = reinterpret_cast<int>(Segment) - reinterpret_cast<int>(gCourseData.Resolver.RefMan.Header);
     data->write(reinterpret_cast<const char*>(&offset), sizeof(offset));
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00218710", func_00218E78__14cUnknown2514C0P14cBxReplayFrame);
+INCLUDE_ASM("_Unknown/tu_00218710", readFromReplayFrame__13cSplineCursorP14cBxReplayFrame);
 #ifdef SKIP_ASM
-void cUnknown2514C0::func_00218E78(cBxReplayFrame* data)
+void cSplineCursor::readFromReplayFrame(cBxReplayFrame* data)
 {
     int offset;
     data->read(reinterpret_cast<char*>(this), 0xC);
     ASSERT(StateSize == 0xC);
     data->read(reinterpret_cast<char*>(&offset), sizeof(offset));
-    Segment = reinterpret_cast<tAIUnknownRef80*>(reinterpret_cast<int>(D_00299CC8.Resolver.RefMan.Header) + offset);
-    Unknown10 = getSpline(&D_00299CC8.Resolver.RefMan, Index)->Unknown24;
+    Segment = reinterpret_cast<cSplineSegment*>(reinterpret_cast<int>(gCourseData.Resolver.RefMan.Header) + offset);
+    Unknown10 = getSpline(&gCourseData.Resolver.RefMan, Index)->Unknown24;
     Length = func_00218D68();
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00218710", func_00218F00__C15tAIUnknownRef80);
+INCLUDE_ASM("_Unknown/tu_00218710", func_00218F00__C14cSplineSegment);
 #ifdef SKIP_ASM
 // Is any of the segment's box in view?
-int tAIUnknownRef80::func_00218F00() const
+int cSplineSegment::func_00218F00() const
 {
     t4Vector min(BoundMin, 1.0f);
     t4Vector max(BoundMax, 1.0f);

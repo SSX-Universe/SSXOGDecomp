@@ -10,8 +10,8 @@ INCLUDE_ASM("_Unknown/tu_0022DA10", iSNDserveraddclient);
 #ifdef SKIP_ASM
 extern "C" void iSNDserveraddclient(void (*callback)(void))
 {
-    D_0029A808.serverclient[D_0029A808.numserverclients] = callback;
-    D_0029A808.numserverclients++;
+    sndgs.serverclient[sndgs.numserverclients] = callback;
+    sndgs.numserverclients++;
 }
 #endif
 
@@ -19,11 +19,11 @@ INCLUDE_ASM("_Unknown/tu_0022DA10", iSNDserverremoveclient);
 #ifdef SKIP_ASM
 extern "C" void iSNDserverremoveclient(void (*client)(void))
 {
-    for (int i = 0; i < D_0029A808.numserverclients; i++) {
-        if (D_0029A808.serverclient[i] == client) {
-            D_0029A808.numserverclients--;
-            for (; i < D_0029A808.numserverclients; i++) {
-                D_0029A808.serverclient[i] = D_0029A808.serverclient[i + 1];
+    for (int i = 0; i < sndgs.numserverclients; i++) {
+        if (sndgs.serverclient[i] == client) {
+            sndgs.numserverclients--;
+            for (; i < sndgs.numserverclients; i++) {
+                sndgs.serverclient[i] = sndgs.serverclient[i + 1];
             }
             break;
         }
@@ -38,7 +38,7 @@ INCLUDE_ASM("_Unknown/tu_0022DA10", SNDI_validrendermode);
 // there is none. Bits 2-4 and 5-7 of a mode are two groups that must each be shared, where the patch asks for them.
 extern "C" int SNDI_validrendermode(int* index, SNDIPATCHHEADER* patch)
 {
-    const unsigned char* globals = reinterpret_cast<const unsigned char*>(&D_0029A808);
+    const unsigned char* globals = reinterpret_cast<const unsigned char*>(&sndgs);
     int mode = 0;
 
     while (*index < globals[0x2F]) {

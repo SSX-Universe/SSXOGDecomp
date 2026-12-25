@@ -14,9 +14,9 @@
 #ifdef SKIP_ASM
 
 tquat func_00250A48(const tquat& from, const tquat& to, float amount);
-tquat func_00217F58(const tquat& from, const tquat& to, float amount);
+tquat slerp(const tquat& from, const tquat& to, float amount);
 void func_00150460(cUnknown151980* player);
-extern "C" int func_0021C970(cObjUnknown346488* table, const t4Vector& position, const t4Vector& direction,
+extern "C" int func_0021C970(cCourseData* table, const t4Vector& position, const t4Vector& direction,
                              tIntersectInfo* info);
 #endif
 
@@ -65,7 +65,7 @@ void cRailSlideMotion::resolve()
     float time = Unknown12C * (1.0f / 60.0f);
     t4Vector direction = Unknown150 / Unknown160;
     bool onRail = false;
-    if (func_0021C970(&D_00299CC8, Unknown140, direction, &info)) {
+    if (func_0021C970(&gCourseData, Unknown140, direction, &info)) {
         Unknown290 = info.Stype;
         if (direction * info.Inorm < 0.0f) {
             info.Inorm *= -1.0f;
@@ -125,7 +125,7 @@ void cRailSlideMotion::resolve()
 
             float sine;
             float cosine;
-            func_00218128(side * 0.261799395f / cRailSlideMotionState::Unknown08, &sine, &cosine);
+            fSinCos(side * 0.261799395f / cRailSlideMotionState::Unknown08, &sine, &cosine);
             t4Vector normal;
             if (!steep) {
                 normal = !(t4Vector(0.0f, 0.0f, 1.0f, 0.0f) - info.Inorm * info.Inorm.Vector.Z);
@@ -145,8 +145,8 @@ void cRailSlideMotion::resolve()
             rotation.prerotateto(t4Vector(0.0f, 0.0f, 1.0f, 0.0f), facing);
             t4Vector ahead(0.0f, 1.0f, 0.0f, 0.0f);
             rotation.prerotateto(rotation.xform(ahead), info.Inorm);
-            Unknown170 = func_00217F58(Unknown170, rotation, 1.0f / 12.0f);
-            func_00112BD8();
+            Unknown170 = slerp(Unknown170, rotation, 1.0f / 12.0f);
+            updateOrientationImplicit();
         } else {
             Unknown150 -= Unknown190 * (side * 1.81535232f);
         }
@@ -154,16 +154,16 @@ void cRailSlideMotion::resolve()
     }
     if (!onRail) {
         bool fakie = Unknown1B4 != reinterpret_cast<tRiderEntryView*>(Unknown464)->Unknown28;
-        func_00107CB0(getScoring()->func_001375A0(fakie, Unknown1DC, 0, 0));
+        flagEventBoostPowerUp(getScoring()->evTakeoff(fakie, Unknown1DC, 0, 0));
         func_00115308();
         Unknown1F0.set(1.0f - Unknown208.X);
         func_00150460(reinterpret_cast<cUnknown151980*>(Unknown6CF4));
-        func_0010B340(1);
-        func_0010B330(0x13);
+        setMotionState(1);
+        setControlState(0x13);
     } else {
         Unknown470.setSphMask(3);
-        func_0010F4D8();
-        func_00110940();
+        checkObjectCollisions();
+        checkTerrainCollision();
         Unknown470.setSphMask(0xFFFFFFFF);
     }
 }

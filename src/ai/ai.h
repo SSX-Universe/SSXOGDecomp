@@ -72,7 +72,7 @@ enum tAIState {
 
 // What the application global holds at 0x730 (unnamed): the running game. Only the pointers the AI follows.
 class cBoarder;
-class tAIUnknownEntry;
+class tRosterEntry;
 #include "replay/replay.h"
 
 class cBxCamera; // camera/camera.h
@@ -85,13 +85,13 @@ enum tAnimMirror {
 };
 
 // One of the skeletons the rider's sequences move (unnamed): it takes up to ten animations at a time.
-class cAIUnknown7C0 {
+class cBoarderSkeleton {
 public:
     // Descriptive name. By value: cSpinControl::loseFocus makes a copy before it takes the height.
     t3Vector getUnknown108() const { return Unknown108[0]; }
 
     void func_00267F08();
-    cAIUnknown7C0() : Unknown380(1.0f), Unknown384(-1), Unknown390(0) {}
+    cBoarderSkeleton() : Unknown380(1.0f), Unknown384(-1), Unknown390(0) {}
     void func_00202868();
     void func_00202930(tSequenceAnim* anim, float frame, float weight, int arg, float value, int count);
     void func_00202990();
@@ -116,14 +116,14 @@ public:
     /* 0x384 */ int Unknown384; // which of an animation's children it takes (tSequenceFrames's Unknown08)
     /* 0x388 */ tAnimJoint* Unknown388; // the joints; 0 for a skeleton with weights only
     /* 0x38C */ int Unknown38C;         // how many joints or weights there are
-    /* 0x390 */ int Unknown390; // the number of its first joint's bit in cAIUnknown46C0's Unknown01C
+    /* 0x390 */ int Unknown390; // the number of its first joint's bit in cBoarderAnim's Unknown01C
 };
 
 // What the rider keeps at 0x79C: a pair of timers first (0x3F24 bytes, up to the next member).
-class cAIUnknown79C {
+class cBoarderModel {
 public:
-    cAIUnknown79C();
-    ~cAIUnknown79C();
+    cBoarderModel();
+    ~cBoarderModel();
     void func_00123060(int first, int second);
     void func_002070A8();
     void func_00207F18(cPlayerShadow* shadow, const tARGB& colour, const tARGB& colour2);
@@ -136,9 +136,9 @@ public:
     void func_00208010(int index);
     void func_00208400();
     // Descriptive name. cFE3DCharacter's func_002663F8 needs it for the order of the address (w11).
-    cAIUnknown7C0* getSkeleton(int index) { return &Unknown24[index]; }
+    cBoarderSkeleton* getSkeleton(int index) { return &Unknown24[index]; }
     // Descriptive name. In line six times in func_00127D08 and about 50 times in the controls at 0x1000B8-0x108378: the bit of one
-    // of the skeleton's bones in cAIUnknown46C0's Unknown01C.
+    // of the skeleton's bones in cBoarderAnim's Unknown01C.
     int getMask(int index, int bit) const
     {
         if (index < 0) {
@@ -151,19 +151,19 @@ public:
     void func_00207198(t4Matrix* matrices, float value);
     void func_00207B58(int count); // makes that many models
     void func_00208220(float value);
-    void func_002082B8(cAIUnknown4838* textures);
-    void func_00208328(cAIUnknown4838* textures);
+    void func_002082B8(cBoarderTextures* textures);
+    void func_00208328(cBoarderTextures* textures);
     // Descriptive names: the rider loader has both inlined (without them its code differs).
     tCharModel* getModels() { return Unknown3F18; }
     void setLoaded(int loaded) { Unknown3F14 = loaded; }
     t4Matrix* getBoneMatrices() { return Unknown3D80; }
-    cAIUnknown7C0* getSkeletons() { return Unknown24; }
+    cBoarderSkeleton* getSkeletons() { return Unknown24; }
 
-    /* 0x00 */ cAIUnknown79CTimer First;
-    /* 0x10 */ cAIUnknown79CTimer Second;
+    /* 0x00 */ cMdfMemBank First;
+    /* 0x10 */ cMdfMemBank Second;
     /* 0x0020 */ int Unknown20; // the count of Unknown24
-    /* 0x0024 */ cAIUnknown7C0 Unknown24[17];
-    /* 0x3CF8 */ cUnknown205018* Unknown3CF8[17]; // the parts by their ID, 0 for the ones he doesn't have
+    /* 0x0024 */ cBoarderSkeleton Unknown24[17];
+    /* 0x3CF8 */ cBoarderModelPart* Unknown3CF8[17]; // the parts by their ID, 0 for the ones he doesn't have
     /* 0x3D3C */ int Unknown3D3C[17]; // which of Unknown24 each part is posed with, by its ID, -1 for none
     /* 0x3D80 */ t4Matrix* Unknown3D80; // the bones' matrices
     /* 0x3D84 */ char Unknown3D84[0x190];
@@ -174,9 +174,9 @@ public:
 };
 // What a rider holds at 0x46C0 (unnamed); func_0015F7C8 walks its world at 0x24. The rider's constructor builds
 // the next object at 0x4838, so it is at most 0x178 bytes.
-class cAIUnknown46C0 {
+class cBoarderAnim {
 public:
-    cAIUnknown46C0();
+    cBoarderAnim();
     void setGraftingMask(unsigned int mask) { Unknown01C = mask; } // descriptive name
     void setFrameRateFactor(float factor) { Unknown018 = factor; } // SSX 3's name
     void setHeadingOffset(float angle) { Unknown020 = minradian(angle); } // SSX 3's name
@@ -251,7 +251,7 @@ public:
 void func_0013BAD8(const char* name);
 void func_00180350(cGame* game);
 void func_00181D50(cGame* game);
-void func_0011EB88(cBoarderHandler* object);
+void resetHandlerEffects(cBoarderHandler* object);
 cBxCamera* func_00181470(int id);
 void func_00180B58(cGame* game);
 
@@ -264,7 +264,7 @@ extern int D_0032E5EC;
 // A record of the table at 0x332F28 (0x1C bytes).
 class tAIUnknownRecord {
 public:
-    /* 0x00 */ int Unknown00; // the id cAIUnknown64 finds the model by
+    /* 0x00 */ int Unknown00; // the id cModelNameList finds the model by
     /* 0x04 */ const char* Unknown04; // the name the venue screen shows
     /* 0x08 */ char Unknown08[4];
     /* 0x0C */ int Unknown0C;
@@ -273,7 +273,7 @@ public:
     /* 0x18 */ char Unknown18[4];
 };
 extern tAIUnknownRecord D_00332F28[];
-void func_0016C228(tAIUnknown320C* out, int count, tAIUnknownEntry* entries);
+void func_0016C228(cWorldCircuit* out, int count, tRosterEntry* entries);
 
 // The state block the replay saves (a base of cAI), 0x0C into the cAI: 0x20 bytes, marker 0xDEADBEF1.
 class cAIState : public cReplayRecordHeader {

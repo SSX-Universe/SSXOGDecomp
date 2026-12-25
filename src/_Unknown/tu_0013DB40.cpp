@@ -141,11 +141,11 @@ void cRailSlideControl::gainFocus(int previous)
     cRailSlideControlState::Unknown08 = 0;
     Unknown0C = 0;
     float heading = reinterpret_cast<cUnknown151980*>(Unknown6CF4)->Unknown18;
-    getScoring()->func_00136FF0(0);
+    getScoring()->evSpin(0);
     Unknown10 = 0;
     Unknown1FC.clear();
     if (Unknown1DC == 3) {
-        func_001129E8(Unknown1A0, -1.5707964f);
+        rotateOrientation(Unknown1A0, -1.5707964f);
         if (Unknown1B4) {
             if (Unknown420 == 2) {
                 reinterpret_cast<cUnknown151980*>(Unknown6CF4)->setHeadingOffset(heading + 1.5707964f);
@@ -162,7 +162,7 @@ void cRailSlideControl::gainFocus(int previous)
             func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x96, 0, 5);
         }
     } else if (Unknown1DC == 4) {
-        func_001129E8(Unknown1A0, 1.5707964f);
+        rotateOrientation(Unknown1A0, 1.5707964f);
         if (Unknown1B4) {
             if (Unknown420 == 2) {
                 reinterpret_cast<cUnknown151980*>(Unknown6CF4)->setHeadingOffset(heading - 1.5707964f);
@@ -189,7 +189,7 @@ INCLUDE_ASM("_Unknown/tu_0013DB40", update__17cRailSlideControlRC11tControlCmd);
 void cRailSlideControl::update(const tControlCmd& cmd)
 {
     const tRailCmdView& stick = reinterpret_cast<const tRailCmdView&>(cmd);
-    func_001099F0(stick.bit(5), false);
+    setupBoostWarp(stick.bit(5), false);
     float turn = stick.getTurn();
     if (Unknown10) {
         Unknown10 = stick.Unknown1 || stick.Unknown2;
@@ -202,23 +202,23 @@ void cRailSlideControl::update(const tControlCmd& cmd)
             if (value != 0.0f) {
                 turn = value;
             }
-            func_001112F8(0.0f);
+            moveCrouch(0.0f);
             if (Unknown208.X == 0.0f && turn != 0.0f) {
                 func_0013E220(this, 0.0f < turn);
             }
         } else {
-            func_001111F0(turn);
-            func_001112F8(stick.getUnknown12());
+            setupRailBalance(turn);
+            moveCrouch(stick.getUnknown12());
             if (Unknown10 || stick.Unknown3) {
                 Unknown5AE0->setUnknown08(stick.bit(3));
-                func_0010B330(0xE);
+                setControlState(0xE);
             }
         }
     } else if (reinterpret_cast<cUnknown151980*>(Unknown6CF4)->func_00150F10()) {
         func_0013E120();
     }
     if (stick.Reset) {
-        func_00107070(101.46069f);
+        resetToPath(101.46069f);
     }
 }
 #endif
@@ -238,7 +238,7 @@ INCLUDE_ASM("_Unknown/tu_0013DB40", loseFocus__17cRailSlideControli);
 #ifdef SKIP_ASM
 void cRailSlideControl::loseFocus(int next)
 {
-    func_001099F0(false, false);
+    setupBoostWarp(false, false);
 }
 #endif
 
@@ -302,7 +302,7 @@ void func_0013E220(cRailSlideControl* control, bool side)
     if (side) {
         reinterpret_cast<cUnknown151980*>(control->Unknown6CF4)->setHeadingOffset(heading - 1.5707964f);
         control->Unknown0C -= 0x5A;
-        control->getScoring()->func_00136FF0(control->Unknown0C);
+        control->getScoring()->evSpin(control->Unknown0C);
         switch (control->Unknown1DC) {
         case 0:
         case 1:
@@ -325,7 +325,7 @@ void func_0013E220(cRailSlideControl* control, bool side)
     } else {
         reinterpret_cast<cUnknown151980*>(control->Unknown6CF4)->setHeadingOffset(heading + 1.5707964f);
         control->Unknown0C += 0x5A;
-        control->getScoring()->func_00136FF0(control->Unknown0C);
+        control->getScoring()->evSpin(control->Unknown0C);
         switch (control->Unknown1DC) {
         case 0:
         case 1:

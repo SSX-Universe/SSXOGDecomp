@@ -16,7 +16,7 @@ import os, re, struct, sys
 from collections import defaultdict
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-TRICKY = os.path.expanduser(sys.argv[1] if len(sys.argv) > 1 else "~/ssxtricky")
+TRICKY = os.path.expanduser(sys.argv[1] if len(sys.argv) > 1 and sys.argv[1][0] != "-" else "~/ssxtricky")
 DELTA = 0xFF000
 OG_TEXT = (0x100000, 0x26A258)
 MIN_EXACT = 6

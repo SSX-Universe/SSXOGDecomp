@@ -47,7 +47,7 @@ static inline void greyOut(tBoarderRenderVector& colour, float amount)
 
 // Descriptive name: keeps every channel of the colour inside the range.
 // Descriptive name: the surface's record, with its assertion in line.
-static inline const tAIUnknown24* surfaceAt(const cAIUnknown24* table, int surface)
+static inline const tSurfData* surfaceAt(const cSurfPropCache* table, int surface)
 {
     ASSERT((unsigned)surface < 0x12);
     return &table->Unknown000[surface];
@@ -85,7 +85,7 @@ static inline void clampColour(tBoarderRenderVector& colour, float lo, float hi)
 #include "_Unknown/tu_001C7E90.h"
 
 // Fills the light matrices from seven vectors (render/lightman).
-void func_001BD888(tLightMats* mats, const t4Vector* a, const t4Vector* b, const t4Vector* c, const t4Vector* d,
+void setLightMats(tLightMats* mats, const t4Vector* a, const t4Vector* b, const t4Vector* c, const t4Vector* d,
                    const t4Vector* e, const t4Vector* f, const t4Vector* g);
 
 // Descriptive helper: a vector against the matrix's rows, one component each (in line in func_00133C20).
@@ -115,10 +115,10 @@ static inline t4Vector getZAxis(const t4Matrix& matrix)
 static inline int getUnknown41C(const cBoarder* boarder) { return boarder->Unknown41C; }
 
 // The object at 0x3E4 of cBoarderRender (unnamed; its allocation is called "PlayerIndicator").
-class cAIUnknown3E4 {
+class cPlayerIndicator {
 public:
-    cAIUnknown3E4();
-    void func_0011C378();
+    cPlayerIndicator();
+    void init();
     void func_0011C400(cBoarder* boarder);
     void func_0011C6F0();
 
@@ -167,9 +167,9 @@ static inline t4Vector blend(const t4Vector& a, const t4Vector& b, float amount)
 }
 
 // The object at 0x3E8 of cBoarderRender (unnamed; its allocation is called "VisualAnger").
-class cAIUnknown3E8 {
+class cVisualAnger {
 public:
-    cAIUnknown3E8();
+    cVisualAnger();
     void func_001343D0(cBoarder* boarder);
     void func_00134830();
 
@@ -211,17 +211,17 @@ static inline t4Vector boneOffset(const t4Matrix& matrix)
 }
 #endif
 
-INCLUDE_ASM("ai/boarderrender", __21cAIUnknown3E0PartA320);
+INCLUDE_ASM("ai/boarderrender", __11cSnowStrips);
 #ifdef SKIP_ASM
-cAIUnknown3E0PartA320::cAIUnknown3E0PartA320()
+cSnowStrips::cSnowStrips()
 {
-    func_001154D8();
+    reset();
 }
 #endif
 
-INCLUDE_ASM("ai/boarderrender", func_001154D8__21cAIUnknown3E0PartA320);
+INCLUDE_ASM("ai/boarderrender", reset__11cSnowStrips);
 #ifdef SKIP_ASM
-void cAIUnknown3E0PartA320::func_001154D8()
+void cSnowStrips::reset()
 {
     Unknown0018 = 0;
     Unknown001C = 0;
@@ -230,10 +230,10 @@ void cAIUnknown3E0PartA320::func_001154D8()
 }
 #endif
 
-INCLUDE_ASM("ai/boarderrender", func_001154F0__21cAIUnknown3E0PartA320R16tBoardSprayStripfRC8t4VectorT3T3fff);
+INCLUDE_ASM("ai/boarderrender", func_001154F0__11cSnowStripsR10tSnowStripfRC8t4VectorT3T3fff);
 #ifdef SKIP_ASM
 // Shapes a strip as an arch of a jittered radius, leaning along the velocity.
-void cAIUnknown3E0PartA320::func_001154F0(tBoardSprayStrip& strip, float size, const t4Vector& velocity, const t4Vector& side, const t4Vector& up, float jitter, float alpha, float along)
+void cSnowStrips::func_001154F0(tSnowStrip& strip, float size, const t4Vector& velocity, const t4Vector& side, const t4Vector& up, float jitter, float alpha, float along)
 {
     float scale = 1.0f; // the random share of the radius
     for (int i = 0; i < strip.Unknown3B4 - 1; i++) {
@@ -247,7 +247,7 @@ void cAIUnknown3E0PartA320::func_001154F0(tBoardSprayStrip& strip, float size, c
         float angle = (i * 2) * EA::Math::kPi / (strip.Unknown3B4 - 1.0f);
         float wave = fabsf(minradian(angle) / EA::Math::kPi) * 2.0f - 1.0f;
         float sine, cosine;
-        func_00218128(angle, &sine, &cosine);
+        fSinCos(angle, &sine, &cosine);
         t4Vector offset = cosine * side + sine * up;
         float radius = (1.0f - jitter * wave) * scale * size;
         strip.Unknown000[i] = t4Vector(0.0f, 0.0f, 0.0f, 0.0f);
@@ -260,10 +260,10 @@ void cAIUnknown3E0PartA320::func_001154F0(tBoardSprayStrip& strip, float size, c
 }
 #endif
 
-INCLUDE_ASM("ai/boarderrender", func_001157F0__21cAIUnknown3E0PartA320R16tBoardSprayStripfRC8t4VectorT3T3T3fff);
+INCLUDE_ASM("ai/boarderrender", func_001157F0__11cSnowStripsR10tSnowStripfRC8t4VectorT3T3T3fff);
 #ifdef SKIP_ASM
 // Shapes a strip as a fan, tapering to its two ends.
-void cAIUnknown3E0PartA320::func_001157F0(tBoardSprayStrip& strip, float size, const t4Vector& lean, const t4Vector& side,
+void cSnowStrips::func_001157F0(tSnowStrip& strip, float size, const t4Vector& lean, const t4Vector& side,
                                           const t4Vector& up, const t4Vector& across, float width,
                                           float alpha, float along)
 {
@@ -280,7 +280,7 @@ void cAIUnknown3E0PartA320::func_001157F0(tBoardSprayStrip& strip, float size, c
         float place = i / (strip.Unknown3B4 - 1.0f) * 2.0f - 1.0f; // from -1 to 1
         float square = place * place;
         float sine, cosine;
-        func_00218128(place * spread, &sine, &cosine);
+        fSinCos(place * spread, &sine, &cosine);
         float taper = 1.0f - square * square;
         t4Vector offset = cosine * side + sine * up;
         float radius = scale * size * taper;
@@ -291,14 +291,14 @@ void cAIUnknown3E0PartA320::func_001157F0(tBoardSprayStrip& strip, float size, c
 }
 #endif
 
-INCLUDE_ASM("ai/boarderrender", func_00115AE0__21cAIUnknown3E0PartA320P8cBoarderRC8t4VectorT2T2);
+INCLUDE_ASM("ai/boarderrender", addTrail__11cSnowStripsP8cBoarderRC8t4VectorT2T2);
 #ifdef SKIP_ASM
 // 99.3%: registers.
 // Lays a strip where the rider is, when he has moved far enough.
-void cAIUnknown3E0PartA320::func_00115AE0(cBoarder* boarder, const t4Vector& position, const t4Vector& a,
+void cSnowStrips::addTrail(cBoarder* boarder, const t4Vector& position, const t4Vector& a,
                                           const t4Vector& b)
 {
-    const tAIUnknown24* surface = surfaceAt(D_002852F8.getGame()->Unknown1C, boarder->Unknown290);
+    const tSurfData* surface = surfaceAt(D_002852F8.getGame()->Unknown1C, boarder->Unknown290);
     if (boarder->Unknown2E0 == tUnknown2E0_2 || surface->Unknown54 < 0.02f || b.Vector.Z < 0.3f) {
         return;
     }
@@ -312,7 +312,7 @@ void cAIUnknown3E0PartA320::func_00115AE0(cBoarder* boarder, const t4Vector& pos
         Unknown0018++;
     }
     Unknown001C = (Unknown001C + 4) % 5;
-    tBoardSprayStrip& strip = Unknown0020[Unknown001C];
+    tSnowStrip& strip = Unknown0020[Unknown001C];
     t4Vector flat = a - b * (a * b);
     t4Vector side = !(flat % b);
     t4Vector up = b % side;
@@ -327,13 +327,13 @@ void cAIUnknown3E0PartA320::func_00115AE0(cBoarder* boarder, const t4Vector& pos
 }
 #endif
 
-INCLUDE_ASM("ai/boarderrender", func_00115FC8__21cAIUnknown3E0PartA320P8cBoarderf);
+INCLUDE_ASM("ai/boarderrender", func_00115FC8__11cSnowStripsP8cBoarderf);
 #ifdef SKIP_ASM
 // 97.1%: registers.
 // Throws up a strip from a landing.
-void cAIUnknown3E0PartA320::func_00115FC8(cBoarder* boarder, float amount)
+void cSnowStrips::func_00115FC8(cBoarder* boarder, float amount)
 {
-    const tAIUnknown24* surface = surfaceAt(D_002852F8.getGame()->Unknown1C, boarder->Unknown290);
+    const tSurfData* surface = surfaceAt(D_002852F8.getGame()->Unknown1C, boarder->Unknown290);
     if (boarder->Unknown2E0 == tUnknown2E0_2 || surface->Unknown54 < 0.02f) {
         return;
     }
@@ -348,7 +348,7 @@ void cAIUnknown3E0PartA320::func_00115FC8(cBoarder* boarder, float amount)
         Unknown0018++;
     }
     Unknown001C = (Unknown001C + 4) % 5;
-    tBoardSprayStrip& strip = Unknown0020[Unknown001C];
+    tSnowStrip& strip = Unknown0020[Unknown001C];
     t4Vector flat = boarder->Unknown150 - boarder->Unknown2A0 * (boarder->Unknown150 * boarder->Unknown2A0);
     t4Vector side = !(flat % boarder->Unknown2A0);
     t4Vector up = boarder->Unknown2A0 % side;
@@ -362,16 +362,16 @@ void cAIUnknown3E0PartA320::func_00115FC8(cBoarder* boarder, float amount)
 }
 #endif
 
-INCLUDE_ASM("ai/boarderrender", func_00116378__21cAIUnknown3E0PartA320P8cBoarder);
+INCLUDE_ASM("ai/boarderrender", update__11cSnowStripsP8cBoarder);
 #ifdef SKIP_ASM
 // 96.1%: registers and spill slots.
 // Throws up a new strip when the rider digs an edge in, and moves the old ones.
-void cAIUnknown3E0PartA320::func_00116378(cBoarder* boarder)
+void cSnowStrips::update(cBoarder* boarder)
 {
     Unknown0010 *= 0.6666666f;
     float lean = EA::Math::fAbs(boarder->Unknown1FC.X); // named: the match needs it
     if (boarder->Unknown2E0 != tUnknown2E0_2 && lean > 0.7f && boarder->Unknown424 == MS_Ground) {
-        const tAIUnknown24* surface = surfaceAt(D_002852F8.getGame()->Unknown1C, boarder->Unknown290);
+        const tSurfData* surface = surfaceAt(D_002852F8.getGame()->Unknown1C, boarder->Unknown290);
         if (Unknown0014 <= 0.0f || surface->Unknown54 < 0.02f) {
             float speed = boarder->Unknown160 * 0.5396713f;
             if (speed > 71.93751f) {
@@ -382,7 +382,7 @@ void cAIUnknown3E0PartA320::func_00116378(cBoarder* boarder)
                     Unknown0018++;
                 }
                 Unknown001C = (Unknown001C + 4) % 5;
-                tBoardSprayStrip& strip = Unknown0020[Unknown001C];
+                tSnowStrip& strip = Unknown0020[Unknown001C];
                 const t4Vector& normal = boarder->Unknown2A0;
                 t4Vector flat = boarder->Unknown150 - normal * (boarder->Unknown150 * normal);
                 const t4Matrix& board = boarder->Unknown4A60;
@@ -410,7 +410,7 @@ void cAIUnknown3E0PartA320::func_00116378(cBoarder* boarder)
         Unknown0014 = 0.0f;
     }
     for (int i = 0; i < Unknown0018; i++) {
-        tBoardSprayStrip& strip = Unknown0020[(Unknown001C + i) % 5];
+        tSnowStrip& strip = Unknown0020[(Unknown001C + i) % 5];
         strip.Unknown3B8 += 1.0f / 60.0f;
         if (strip.Unknown3B8 > kStripLife) {
             Unknown0018 = i;
@@ -422,7 +422,7 @@ void cAIUnknown3E0PartA320::func_00116378(cBoarder* boarder)
 }
 #endif
 
-INCLUDE_ASM("ai/boarderrender", func_001168A0__21cAIUnknown3E0PartA320PC16tBoardSprayStripif);
+INCLUDE_ASM("ai/boarderrender", getPoint__11cSnowStripsPC10tSnowStripif);
 #ifdef SKIP_ASM
 // Descriptive name: e to the power of -x, as the reciprocal of the fourth power of a polynomial for e to the x/4.
 static inline float expNeg(float x)
@@ -435,7 +435,7 @@ static inline float expNeg(float x)
     return 1.0f / quarter;
 }
 
-t4Vector cAIUnknown3E0PartA320::func_001168A0(const tBoardSprayStrip* strip, int index, float time)
+t4Vector cSnowStrips::getPoint(const tSnowStrip* strip, int index, float time)
 {
     float age = strip->Unknown3B8;
     t4Vector gravity(0.0f, 0.0f, -55.555553f, 0.0f);
@@ -445,11 +445,11 @@ t4Vector cAIUnknown3E0PartA320::func_001168A0(const tBoardSprayStrip* strip, int
 }
 #endif
 
-INCLUDE_ASM("ai/boarderrender", func_00116A28__21cAIUnknown3E0PartA320);
+INCLUDE_ASM("ai/boarderrender", func_00116A28__11cSnowStrips);
 #ifdef SKIP_ASM
 // 92.9%: registers and spill slots; behaviour_diff is clean.
 // Draws every strip that is still alive and in view, as four bands reaching back along its flight.
-void cAIUnknown3E0PartA320::func_00116A28()
+void cSnowStrips::func_00116A28()
 {
     if (Unknown0018 != 0) {
         D_00295E90.func_0011ECD8(reinterpret_cast<int*>(D_002852F8.getGame()->Unknown7C)[3], 1);
@@ -459,7 +459,7 @@ void cAIUnknown3E0PartA320::func_00116A28()
         D_00295E90.func_0011ED28(0, 0, 0.08f);
         D_00295E90.func_0011ED08(2, 0);
         for (int i = 0; i < Unknown0018; i++) {
-            tBoardSprayStrip& strip = Unknown0020[(Unknown001C + i) % 5];
+            tSnowStrip& strip = Unknown0020[(Unknown001C + i) % 5];
             if (strip.Unknown3B8 > strip.Unknown3BC) {
                 continue;
             }
@@ -476,7 +476,7 @@ void cAIUnknown3E0PartA320::func_00116A28()
             float lastV = 0.0f; // the texture row of the band's near edge
             t4Vector previous[25]; // where each point of the far edge of the last band was
             for (int k = 0; k < strip.Unknown3B4; k++) {
-                previous[k] = func_001168A0(&strip, k, 0.0f);
+                previous[k] = getPoint(&strip, k, 0.0f);
             }
             for (int band = 1; band < 5; band++) {
                 float time = band * 0.25f; // how far back the band's far edge is
@@ -487,7 +487,7 @@ void cAIUnknown3E0PartA320::func_00116A28()
                     int alpha = static_cast<int>((strip.Unknown3BC - strip.Unknown3B8) *
                                                  (strip.Unknown340[k] * 128.0f / kStripLife));
                     float along = k * 0.25f; // the point's place across the texture
-                    t4Vector point = func_001168A0(&strip, k, time);
+                    t4Vector point = getPoint(&strip, k, time);
                     vertices[count].U = along * 3.0f;
                     vertices[count].V = lastV;
                     vertices[count].Unknown08 = 1.0f;
@@ -520,19 +520,19 @@ void cAIUnknown3E0PartA320::func_00116A28()
 }
 #endif
 
-INCLUDE_ASM("ai/boarderrender", __21cAIUnknown3E0Part99B0);
+INCLUDE_ASM("ai/boarderrender", __11cSnowBursts);
 #ifdef SKIP_ASM
-cAIUnknown3E0Part99B0::cAIUnknown3E0Part99B0()
+cSnowBursts::cSnowBursts()
 {
-    func_001170D0();
+    reset();
 }
 #endif
 
-INCLUDE_ASM("ai/boarderrender", func_001170D0__21cAIUnknown3E0Part99B0);
+INCLUDE_ASM("ai/boarderrender", reset__11cSnowBursts);
 #ifdef SKIP_ASM
-void cAIUnknown3E0Part99B0::func_001170D0()
+void cSnowBursts::reset()
 {
-    Unknown0970.func_001154D8();
+    Unknown0970.reset();
     Unknown0960 = 0;
     Unknown0964 = 0;
     Unknown096C = 0;
@@ -540,23 +540,23 @@ void cAIUnknown3E0Part99B0::func_001170D0()
 }
 #endif
 
-INCLUDE_ASM("ai/boarderrender", func_00117108__21cAIUnknown3E0Part99B0P8cBoarderRC8t4VectorT2T2);
+INCLUDE_ASM("ai/boarderrender", addTrail__11cSnowBurstsP8cBoarderRC8t4VectorT2T2);
 #ifdef SKIP_ASM
 // 99.9%: not yet analysed
-void cAIUnknown3E0Part99B0::func_00117108(cBoarder* boarder, const t4Vector& position, const t4Vector& a,
+void cSnowBursts::addTrail(cBoarder* boarder, const t4Vector& position, const t4Vector& a,
                                          const t4Vector& b)
 {
-    Unknown0970.func_00115AE0(boarder, position, a, b);
+    Unknown0970.addTrail(boarder, position, a, b);
     if (boarder->Unknown2E0 != tUnknown2E0_2) {
         if (Unknown0968 < 0.7f) {
-            func_001173E0(boarder->Unknown5AE0->Unknown470, position, b, a, 0.1f);
+            addParticle(boarder->Unknown5AE0->Unknown470, position, b, a, 0.1f);
         }
         Unknown096C = minFloat(Unknown096C + 0.5f, 2.0f);
     }
 }
 #endif
 
-INCLUDE_ASM("ai/boarderrender", func_001171D8__21cAIUnknown3E0Part99B0P8cBoarderf);
+INCLUDE_ASM("ai/boarderrender", func_001171D8__11cSnowBurstsP8cBoarderf);
 #ifdef SKIP_ASM
 // 100.0%: not yet analysed
 // Descriptive name: the value kept inside the range.
@@ -566,7 +566,7 @@ static inline int clampInt(int x, int lo, int hi)
 }
 
 // Throws up spray around the board, more of it the faster the rider goes.
-void cAIUnknown3E0Part99B0::func_001171D8(cBoarder* boarder, float speed)
+void cSnowBursts::func_001171D8(cBoarder* boarder, float speed)
 {
     Unknown0970.func_00115FC8(boarder, speed);
     if (boarder->Unknown2E0 == tUnknown2E0_2) {
@@ -580,18 +580,18 @@ void cAIUnknown3E0Part99B0::func_001171D8(cBoarder* boarder, float speed)
         t4Vector position = boarder->Unknown140;
         position += frand(-40.0f, 40.0f) * boarder->Unknown320;
         position += frand(-40.0f, 40.0f) * boarder->Unknown330;
-        func_001173E0(light, position, boarder->Unknown2A0, boarder->Unknown150, 0.1f);
+        addParticle(light, position, boarder->Unknown2A0, boarder->Unknown150, 0.1f);
     }
     Unknown096C = minFloat(Unknown096C + spread, 1.5f);
     Unknown0968 = 1.0f;
 }
 #endif
 
-INCLUDE_ASM("ai/boarderrender", func_001173E0__21cAIUnknown3E0Part99B0RC20tBoarderRenderVectorRC8t4VectorT2T2f);
+INCLUDE_ASM("ai/boarderrender", addParticle__11cSnowBurstsRC20tBoarderRenderVectorRC8t4VectorT2T2f);
 #ifdef SKIP_ASM
 // Adds one particle of the light's colour, half greyed, moving along b over the surface with the normal a.
 // Partial, 97.7% (doc/problematic_functions.md).
-void cAIUnknown3E0Part99B0::func_001173E0(const tBoarderRenderVector& colour, const t4Vector& position,
+void cSnowBursts::addParticle(const tBoarderRenderVector& colour, const t4Vector& position,
                                          const t4Vector& a, const t4Vector& b, float amount)
 {
     if (Unknown0960 == 30) {
@@ -617,12 +617,12 @@ void cAIUnknown3E0Part99B0::func_001173E0(const tBoarderRenderVector& colour, co
 }
 #endif
 
-INCLUDE_ASM("ai/boarderrender", func_00117788__21cAIUnknown3E0Part99B0P8cBoarder);
+INCLUDE_ASM("ai/boarderrender", func_00117788__11cSnowBurstsP8cBoarder);
 #ifdef SKIP_ASM
 // Ages the snow thrown up, and throws more up while he carves fast.
-void cAIUnknown3E0Part99B0::func_00117788(cBoarder* boarder)
+void cSnowBursts::func_00117788(cBoarder* boarder)
 {
-    Unknown0970.func_00116378(boarder);
+    Unknown0970.update(boarder);
     if (boarder->Unknown2E0 != tUnknown2E0_2 && fabsf(boarder->Unknown1FC.X) > 0.7f &&
         boarder->Unknown424 == MS_Ground && boarder->Unknown160 > 277.77777f) {
         Unknown096C = minFloat(Unknown096C + 0.05f, 1.0f);
@@ -630,7 +630,7 @@ void cAIUnknown3E0Part99B0::func_00117788(cBoarder* boarder)
     if (Unknown096C > 0.0f) {
         float amount = Unknown096C * 0.1f; // how much is thrown up
         if (Unknown0968 < amount + 0.5f) {
-            func_001173E0(boarder->Unknown5AE0->Unknown470, boarder->Unknown2D0, boarder->Unknown2A0,
+            addParticle(boarder->Unknown5AE0->Unknown470, boarder->Unknown2D0, boarder->Unknown2A0,
                           boarder->Unknown150, amount * 0.5f);
         }
         Unknown096C -= 1.0f / 60.0f;
@@ -649,11 +649,11 @@ void cAIUnknown3E0Part99B0::func_00117788(cBoarder* boarder)
 }
 #endif
 
-INCLUDE_ASM("ai/boarderrender", func_00117950__21cAIUnknown3E0Part99B0);
+INCLUDE_ASM("ai/boarderrender", func_00117950__11cSnowBursts);
 #ifdef SKIP_ASM
 // 94.3%: retail keeps a second copy of the address of D_00295E90 for the loop.
 // Draws the snow thrown up: fading in over its first fifth of a second, growing and fading out after.
-void cAIUnknown3E0Part99B0::func_00117950()
+void cSnowBursts::func_00117950()
 {
     Unknown0970.func_00116A28();
     D_00295E90.func_0011ED28(0, 0, 0.08f);
@@ -686,35 +686,35 @@ void cAIUnknown3E0Part99B0::func_00117950()
 }
 #endif
 
-INCLUDE_ASM("ai/boarderrender", __18cAIUnknown3E0Part0);
+INCLUDE_ASM("ai/boarderrender", __10cSnowPuffs);
 #ifdef SKIP_ASM
-cAIUnknown3E0Part0::cAIUnknown3E0Part0()
+cSnowPuffs::cSnowPuffs()
 {
-    func_00117C30();
+    reset();
 }
 #endif
 
-INCLUDE_ASM("ai/boarderrender", _$_18cAIUnknown3E0Part0);
+INCLUDE_ASM("ai/boarderrender", _$_10cSnowPuffs);
 #ifdef SKIP_ASM
-cAIUnknown3E0Part0::~cAIUnknown3E0Part0()
+cSnowPuffs::~cSnowPuffs()
 {
 }
 #endif
 
-INCLUDE_ASM("ai/boarderrender", func_00117C30__18cAIUnknown3E0Part0);
+INCLUDE_ASM("ai/boarderrender", reset__10cSnowPuffs);
 #ifdef SKIP_ASM
-void cAIUnknown3E0Part0::func_00117C30()
+void cSnowPuffs::reset()
 {
     Unknown1C10 = 0;
     Unknown1C14 = 0;
 }
 #endif
 
-INCLUDE_ASM("ai/boarderrender", func_00117C40__18cAIUnknown3E0Part0P8cBoarder);
+INCLUDE_ASM("ai/boarderrender", update__10cSnowPuffsP8cBoarder);
 #ifdef SKIP_ASM
 // 96.7%: the rider's members after 0x210 are at SSX Tricky's offsets and the row of his matrix is read another way
 // Ages the particles and adds one where the board has moved far enough.
-void cAIUnknown3E0Part0::func_00117C40(cBoarder* boarder)
+void cSnowPuffs::update(cBoarder* boarder)
 {
     for (int i = Unknown1C10 - 1; i >= 0; i--) {
         int index = Unknown1C14 + i;
@@ -768,11 +768,11 @@ void cAIUnknown3E0Part0::func_00117C40(cBoarder* boarder)
 }
 #endif
 
-INCLUDE_ASM("ai/boarderrender", func_001180F0__18cAIUnknown3E0Part0);
+INCLUDE_ASM("ai/boarderrender", func_001180F0__10cSnowPuffs);
 #ifdef SKIP_ASM
 // 93.5%: registers and the loop's addresses; behaviour_diff is clean.
 // Draws the first ring's particles.
-void cAIUnknown3E0Part0::func_001180F0()
+void cSnowPuffs::func_001180F0()
 {
     D_00295E90.func_0011ED28(0, 0, 0.08f);
     D_00295E90.func_0011ED38(1);
@@ -805,35 +805,35 @@ void cAIUnknown3E0Part0::func_001180F0()
 }
 #endif
 
-INCLUDE_ASM("ai/boarderrender", __21cAIUnknown3E0PartB600);
+INCLUDE_ASM("ai/boarderrender", __12cPowderPuffs);
 #ifdef SKIP_ASM
-cAIUnknown3E0PartB600::cAIUnknown3E0PartB600()
+cPowderPuffs::cPowderPuffs()
 {
-    func_001183B0();
+    reset();
 }
 #endif
 
-INCLUDE_ASM("ai/boarderrender", _$_21cAIUnknown3E0PartB600);
+INCLUDE_ASM("ai/boarderrender", _$_12cPowderPuffs);
 #ifdef SKIP_ASM
-cAIUnknown3E0PartB600::~cAIUnknown3E0PartB600()
+cPowderPuffs::~cPowderPuffs()
 {
 }
 #endif
 
-INCLUDE_ASM("ai/boarderrender", func_001183B0__21cAIUnknown3E0PartB600);
+INCLUDE_ASM("ai/boarderrender", reset__12cPowderPuffs);
 #ifdef SKIP_ASM
-void cAIUnknown3E0PartB600::func_001183B0()
+void cPowderPuffs::reset()
 {
     Unknown0D50 = 0;
     Unknown0D54 = 0;
 }
 #endif
 
-INCLUDE_ASM("ai/boarderrender", func_001183C0__21cAIUnknown3E0PartB600P8cBoarder);
+INCLUDE_ASM("ai/boarderrender", update__12cPowderPuffsP8cBoarder);
 #ifdef SKIP_ASM
 // 95.1%: registers; retail reads the speed (Unknown160) once more than ours.
 // Ages the particles and, on powder, adds some along the board, more the faster the rider goes.
-void cAIUnknown3E0PartB600::func_001183C0(cBoarder* boarder)
+void cPowderPuffs::update(cBoarder* boarder)
 {
     for (int i = Unknown0D50 - 1; i >= 0; i--) {
         int index = Unknown0D54 + i;
@@ -889,11 +889,11 @@ void cAIUnknown3E0PartB600::func_001183C0(cBoarder* boarder)
 }
 #endif
 
-INCLUDE_ASM("ai/boarderrender", func_001189A8__21cAIUnknown3E0PartB600);
+INCLUDE_ASM("ai/boarderrender", func_001189A8__12cPowderPuffs);
 #ifdef SKIP_ASM
 // 95.3%: registers and the loop's addresses; behaviour_diff is clean.
 // Draws the sixth ring's particles.
-void cAIUnknown3E0PartB600::func_001189A8()
+void cPowderPuffs::func_001189A8()
 {
     D_00295E90.func_0011ED28(0, 0, 0.08f);
     D_00295E90.func_0011ED38(1);
@@ -927,17 +927,17 @@ void cAIUnknown3E0PartB600::func_001189A8()
 }
 #endif
 
-INCLUDE_ASM("ai/boarderrender", __21cAIUnknown3E0Part1C20);
+INCLUDE_ASM("ai/boarderrender", __11cCarveSpray);
 #ifdef SKIP_ASM
-cAIUnknown3E0Part1C20::cAIUnknown3E0Part1C20()
+cCarveSpray::cCarveSpray()
 {
-    func_00118CF0();
+    reset();
 }
 #endif
 
-INCLUDE_ASM("ai/boarderrender", func_00118CF0__21cAIUnknown3E0Part1C20);
+INCLUDE_ASM("ai/boarderrender", reset__11cCarveSpray);
 #ifdef SKIP_ASM
-void cAIUnknown3E0Part1C20::func_00118CF0()
+void cCarveSpray::reset()
 {
     Unknown0030 = 0;
     Unknown0050 = 0;
@@ -947,7 +947,7 @@ void cAIUnknown3E0Part1C20::func_00118CF0()
 }
 #endif
 
-INCLUDE_ASM("ai/boarderrender", func_00118D08__21cAIUnknown3E0Part1C20P8cBoarder);
+INCLUDE_ASM("ai/boarderrender", update__11cCarveSprayP8cBoarder);
 #ifdef SKIP_ASM
 // Descriptive name: the vector, pointing the other way when flip is set.
 static inline t4Vector flipped(const t4Vector& v, int flip)
@@ -960,7 +960,7 @@ static inline t4Vector flipped(const t4Vector& v, int flip)
 
 // 88%: registers, spill slots and the order the flipped axis is made in.
 // Moves the trail's particles and adds to it while the rider carves through the snow.
-void cAIUnknown3E0Part1C20::func_00118D08(cBoarder* boarder)
+void cCarveSpray::update(cBoarder* boarder)
 {
     for (int i = 0; i < Unknown0050; i++) {
         tBoardSprayParticle1C20& particle = Unknown0060[(Unknown0054 + i) % 75];
@@ -984,7 +984,7 @@ void cAIUnknown3E0Part1C20::func_00118D08(cBoarder* boarder)
     const t4Matrix& board = boarder->Unknown4A60;
     t4Vector axis(board.Rows[0].Vector.X, board.Rows[0].Vector.Y, board.Rows[0].Vector.Z, board.Rows[0].Vector.W);
     t4Vector position = boarder->Unknown2D0;
-    const tAIUnknown24* surface = surfaceAt(D_002852F8.getGame()->Unknown1C, boarder->Unknown290);
+    const tSurfData* surface = surfaceAt(D_002852F8.getGame()->Unknown1C, boarder->Unknown290);
     t4Vector edge = !((axis % boarder->Unknown2A0) + (lean > 0.0f ? surface->Unknown58 : -surface->Unknown58) * boarder->Unknown2A0);
     float speed = boarder->Unknown160;
     float push = surface->Unknown5C * speed * lean;
@@ -992,7 +992,7 @@ void cAIUnknown3E0Part1C20::func_00118D08(cBoarder* boarder)
     if (Unknown0000) {
         if (Unknown0034 != 0.0f && (push < 0.0f) != (Unknown0034 < 0.0f)) {
             Unknown0000 = 0;
-            func_00119468(position, flipped(axis, boarder->Unknown1B4), Unknown0040, boarder->Unknown150,
+            placeNewest(position, flipped(axis, boarder->Unknown1B4), Unknown0040, boarder->Unknown150,
                           Unknown0034 * (Unknown0030 + 1.0f), 0.0f);
         } else {
             Unknown0034 = push * (1.0f / 30.0f) + Unknown0034 * (29.0f / 30.0f);
@@ -1003,13 +1003,13 @@ void cAIUnknown3E0Part1C20::func_00118D08(cBoarder* boarder)
             Unknown0038 = amount * (1.0f / 3.0f) + Unknown0038 * 0.6666666f;
             if (Unknown0038 > 0.02f) {
                 if (~(position - Unknown0010) > 25.0f) {
-                    func_001196F0(boarder->Unknown5AE0->Unknown470, 0);
+                    addParticle(boarder->Unknown5AE0->Unknown470, 0);
                     Unknown0010 = position;
                 }
-                func_00119468(position, flipped(axis, boarder->Unknown1B4), Unknown0040, boarder->Unknown150, Unknown0034, Unknown0038);
+                placeNewest(position, flipped(axis, boarder->Unknown1B4), Unknown0040, boarder->Unknown150, Unknown0034, Unknown0038);
             } else {
                 Unknown0000 = 0;
-                func_00119468(position, flipped(axis, boarder->Unknown1B4), Unknown0040, boarder->Unknown150, Unknown0034, 0.0f);
+                placeNewest(position, flipped(axis, boarder->Unknown1B4), Unknown0040, boarder->Unknown150, Unknown0034, 0.0f);
             }
         }
     } else if (boarder->Unknown424 == MS_Ground && fabsf(lean) > 0.3f && boarder->Unknown2E0 != tUnknown2E0_2) {
@@ -1017,19 +1017,19 @@ void cAIUnknown3E0Part1C20::func_00118D08(cBoarder* boarder)
         Unknown0034 = 0.0f;
         Unknown0038 = amount;
         Unknown0004 = 0;
-        func_001196F0(boarder->Unknown5AE0->Unknown470, 1);
-        func_00119468(position, flipped(axis, boarder->Unknown1B4), Unknown0040, boarder->Unknown150, Unknown0034, 0.0f);
+        addParticle(boarder->Unknown5AE0->Unknown470, 1);
+        placeNewest(position, flipped(axis, boarder->Unknown1B4), Unknown0040, boarder->Unknown150, Unknown0034, 0.0f);
         Unknown0010 = position;
-        func_001196F0(boarder->Unknown5AE0->Unknown470, 0);
-        func_00119468(position, flipped(axis, boarder->Unknown1B4), Unknown0040, boarder->Unknown150, Unknown0034, Unknown0038);
+        addParticle(boarder->Unknown5AE0->Unknown470, 0);
+        placeNewest(position, flipped(axis, boarder->Unknown1B4), Unknown0040, boarder->Unknown150, Unknown0034, Unknown0038);
         Unknown0000 = 1;
     }
 }
 #endif
 
-INCLUDE_ASM("ai/boarderrender", func_00119468__21cAIUnknown3E0Part1C20RC8t4VectorT1T1T1ff);
+INCLUDE_ASM("ai/boarderrender", placeNewest__11cCarveSprayRC8t4VectorT1T1T1ff);
 #ifdef SKIP_ASM
-void cAIUnknown3E0Part1C20::func_00119468(const t4Vector& position, const t4Vector& across, const t4Vector& direction,
+void cCarveSpray::placeNewest(const t4Vector& position, const t4Vector& across, const t4Vector& direction,
                                           const t4Vector& velocity, float width, float alpha)
 {
     tBoardSprayParticle1C20& particle = Unknown0060[Unknown0054];
@@ -1046,11 +1046,11 @@ void cAIUnknown3E0Part1C20::func_00119468(const t4Vector& position, const t4Vect
 }
 #endif
 
-INCLUDE_ASM("ai/boarderrender", func_001196F0__21cAIUnknown3E0Part1C20RC20tBoarderRenderVectori);
+INCLUDE_ASM("ai/boarderrender", addParticle__11cCarveSprayRC20tBoarderRenderVectori);
 #ifdef SKIP_ASM
 // 98.9%: one store is scheduled after a register restore
 // Adds a particle of about this colour at the start of the trail.
-void cAIUnknown3E0Part1C20::func_001196F0(const tBoarderRenderVector& colour, int arg)
+void cCarveSpray::addParticle(const tBoarderRenderVector& colour, int arg)
 {
     Unknown0030 += frand(-0.13333334f, 0.13333334f);
     if (Unknown0030 > 0.3f) {
@@ -1073,11 +1073,11 @@ void cAIUnknown3E0Part1C20::func_001196F0(const tBoarderRenderVector& colour, in
 }
 #endif
 
-INCLUDE_ASM("ai/boarderrender", func_001198D8__21cAIUnknown3E0Part1C20);
+INCLUDE_ASM("ai/boarderrender", func_001198D8__11cCarveSpray);
 #ifdef SKIP_ASM
 // 98.8%: registers.
 // Draws the trail: a fan from the board to the newest particle, then three bands along the older ones.
-void cAIUnknown3E0Part1C20::func_001198D8()
+void cCarveSpray::func_001198D8()
 {
     if (Unknown0050 != 0) {
         D_00295E90.func_0011ECD8(reinterpret_cast<int*>(D_002852F8.getGame()->Unknown7C)[3], 1);
@@ -1164,17 +1164,17 @@ void cAIUnknown3E0Part1C20::func_001198D8()
 }
 #endif
 
-INCLUDE_ASM("ai/boarderrender", __21cAIUnknown3E0Part4B60);
+INCLUDE_ASM("ai/boarderrender", __14cBoardEmitters);
 #ifdef SKIP_ASM
-cAIUnknown3E0Part4B60::cAIUnknown3E0Part4B60()
+cBoardEmitters::cBoardEmitters()
 {
-    func_00119DE8();
+    reset();
 }
 #endif
 
-INCLUDE_ASM("ai/boarderrender", func_00119DE8__21cAIUnknown3E0Part4B60);
+INCLUDE_ASM("ai/boarderrender", reset__14cBoardEmitters);
 #ifdef SKIP_ASM
-void cAIUnknown3E0Part4B60::func_00119DE8()
+void cBoardEmitters::reset()
 {
     Unknown0000 = 0;
     Unknown0004 = 0;
@@ -1191,7 +1191,7 @@ static inline t4Vector rowOf(const t4Matrix& matrix, int row) // descriptive nam
     return t4Vector(m[row][0], m[row][1], m[row][2], m[row][3]);
 }
 
-// The fields of a surface record (main/game.h's tAIUnknown24) that the spray reads, at this game's offsets;
+// The fields of a surface record (main/game.h's tSurfData) that the spray reads, at this game's offsets;
 // descriptive names.
 struct tSpraySurfaceView {
     /* 0x00 */ char Unknown00[0x30];
@@ -1224,13 +1224,13 @@ static inline int particleTexture(int index)
 }
 #endif
 
-INCLUDE_ASM("ai/boarderrender", func_00119E38__21cAIUnknown3E0Part4B60P8cBoarder);
+INCLUDE_ASM("ai/boarderrender", update__14cBoardEmittersP8cBoarder);
 #ifdef SKIP_ASM
 // 90.2%: the matrix's rows are read off the rider and not through a pointer to it, the float registers differ,
 // and one branch keeps a copy of the velocity that retail shares
 // Steps the emitters, then throws a new one behind the board: powder on snow, a trail in the air, chips on a rail, and
 // sparks on the hard surfaces.
-void cAIUnknown3E0Part4B60::func_00119E38(cBoarder* boarder)
+void cBoardEmitters::update(cBoarder* boarder)
 {
     for (int i = 0; i < Unknown0000; i++) {
         Unknown0040[(Unknown0004 + i) % 40].Unknown000.step(1.0f / 60.0f);
@@ -1418,10 +1418,10 @@ void cAIUnknown3E0Part4B60::func_00119E38(cBoarder* boarder)
 }
 #endif
 
-INCLUDE_ASM("ai/boarderrender", func_0011AEB0__21cAIUnknown3E0Part4B60);
+INCLUDE_ASM("ai/boarderrender", func_0011AEB0__14cBoardEmitters);
 #ifdef SKIP_ASM
 // Draws the emitters of the ring.
-void cAIUnknown3E0Part4B60::func_0011AEB0()
+void cBoardEmitters::func_0011AEB0()
 {
     D_00295E90.func_0011ED38(1);
     D_00295E90.func_0011ED28(0, 0, 0.08f);
@@ -1441,18 +1441,18 @@ void cAIUnknown3E0Part4B60::func_0011AEB0()
 }
 #endif
 
-INCLUDE_ASM("ai/boarderrender", __21cAIUnknown3E0Part8020);
+INCLUDE_ASM("ai/boarderrender", __15cBoardTrailRing);
 #ifdef SKIP_ASM
-cAIUnknown3E0Part8020::cAIUnknown3E0Part8020()
+cBoardTrailRing::cBoardTrailRing()
 {
-    func_0011B050();
+    reset();
 }
 #endif
 
-INCLUDE_ASM("ai/boarderrender", func_0011B050__21cAIUnknown3E0Part8020);
+INCLUDE_ASM("ai/boarderrender", reset__15cBoardTrailRing);
 #ifdef SKIP_ASM
 // 87.6%: not yet analysed
-void cAIUnknown3E0Part8020::func_0011B050()
+void cBoardTrailRing::reset()
 {
     Unknown194C = 0.0f;
     Unknown1944 = 0;
@@ -1470,11 +1470,11 @@ void cAIUnknown3E0Part8020::func_0011B050()
 }
 #endif
 
-INCLUDE_ASM("ai/boarderrender", func_0011B0F0__21cAIUnknown3E0Part8020P15cBoarderHandlerRC8t4Vector);
+INCLUDE_ASM("ai/boarderrender", getLight__15cBoardTrailRingP15cBoarderHandlerRC8t4Vector);
 #ifdef SKIP_ASM
 // 83.9%: not yet analysed
 // How much light the rider gets from a direction: the ambient colour, and each light that shines from that side.
-float cAIUnknown3E0Part8020::func_0011B0F0(cBoarderHandler* handler, const t4Vector& direction)
+float cBoardTrailRing::getLight(cBoarderHandler* handler, const t4Vector& direction)
 {
     float total = handler->Unknown400.Values[1] + handler->Unknown400.Values[2] + handler->Unknown400.Values[3];
     for (int i = 0; i < 3; i++) {
@@ -1488,10 +1488,10 @@ float cAIUnknown3E0Part8020::func_0011B0F0(cBoarderHandler* handler, const t4Vec
 }
 #endif
 
-INCLUDE_ASM("ai/boarderrender", func_0011B180__21cAIUnknown3E0Part8020P8cBoarder);
+INCLUDE_ASM("ai/boarderrender", update__15cBoardTrailRingP8cBoarder);
 #ifdef SKIP_ASM
 // 98.6%: the two clears before the fade are stored in the other order, and some float registers differ
-// Descriptive names, from func_0011B180. The match needs along, clamp and cAIUnknown3E0Part8020::fadeEnd in line: retail
+// Descriptive names, from update. The match needs along, clamp and cBoardTrailRing::fadeEnd in line: retail
 // takes the addresses and constants again at each of them, and written in place GCC keeps them in registers.
 // The part of a vector along a unit vector.
 static inline t4Vector along(const t4Vector& v, const t4Vector& n) { return v * n * n; }
@@ -1513,7 +1513,7 @@ static inline float clamp(float x, float low, float high)
 static inline t4Vector above(cBoarder* boarder) { return boarder->Unknown2D0 + 10.0f * boarder->Unknown2A0; }
 
 // Makes the trail of the board: a new record when the rider has moved or turned far enough.
-void cAIUnknown3E0Part8020::func_0011B180(cBoarder* boarder)
+void cBoardTrailRing::update(cBoarder* boarder)
 {
     float textureScale = 0.0f;
     bool isMade;
@@ -1604,7 +1604,7 @@ void cAIUnknown3E0Part8020::func_0011B180(cBoarder* boarder)
     t4Vector other = leftFront - leftBack;
     float acrossWidth = across * side;
     float otherWidth = other * side;
-    bool isRight = func_0011B0F0(boarder->Unknown5AE0, side) < func_0011B0F0(boarder->Unknown5AE0, -side);
+    bool isRight = getLight(boarder->Unknown5AE0, side) < getLight(boarder->Unknown5AE0, -side);
     float ramp = Unknown1948;
     if (ramp == 0.0f) {
         Unknown194C = isRight ? 1.0f : -1.0f;
@@ -1704,10 +1704,10 @@ void cAIUnknown3E0Part8020::func_0011B180(cBoarder* boarder)
 }
 #endif
 
-INCLUDE_ASM("ai/boarderrender", func_0011BD30__21cAIUnknown3E0Part8020);
+INCLUDE_ASM("ai/boarderrender", func_0011BD30__15cBoardTrailRing);
 #ifdef SKIP_ASM
 // Draws the trail, both sides, once it has two records.
-void cAIUnknown3E0Part8020::func_0011BD30()
+void cBoardTrailRing::func_0011BD30()
 {
     if (Unknown1944 < 2) {
         return;
@@ -1720,9 +1720,9 @@ void cAIUnknown3E0Part8020::func_0011BD30()
     D_00295E90.func_0011ED08(2, 0);
     D_00295E90.func_0011ECF8(1);
     D_00295E90.func_0011ED48(4);
-    func_0011BE88(0);
+    renderSide(0);
     D_00295E90.func_0011ED48(8);
-    func_0011BE88(1);
+    renderSide(1);
     D_00295E90.func_0011ED28(0, 2, 0.08f);
     D_00295E90.func_0011ED38(0);
     D_00295E90.func_0011ED08(0, 0);
@@ -1732,10 +1732,10 @@ void cAIUnknown3E0Part8020::func_0011BD30()
 }
 #endif
 
-INCLUDE_ASM("ai/boarderrender", func_0011BE88__21cAIUnknown3E0Part8020i);
+INCLUDE_ASM("ai/boarderrender", renderSide__15cBoardTrailRingi);
 #ifdef SKIP_ASM
 // Draws one side of the trail as strips; the texture's narrow end is at the fainter edge.
-void cAIUnknown3E0Part8020::func_0011BE88(int side)
+void cBoardTrailRing::renderSide(int side)
 {
     const float* view = reinterpret_cast<const float*>(D_00295E90.Unknown3D4);
     t4Vector offset = 10.0f * t4Vector(view[2], view[6], view[10], 0.0f);
@@ -1865,17 +1865,17 @@ void cAIUnknown3E0Part8020::func_0011BE88(int side)
 }
 #endif
 
-INCLUDE_ASM("ai/boarderrender", __13cAIUnknown3E4);
+INCLUDE_ASM("ai/boarderrender", __16cPlayerIndicator);
 #ifdef SKIP_ASM
-cAIUnknown3E4::cAIUnknown3E4()
+cPlayerIndicator::cPlayerIndicator()
 {
-    func_0011C378();
+    init();
 }
 #endif
 
-INCLUDE_ASM("ai/boarderrender", func_0011C378__13cAIUnknown3E4);
+INCLUDE_ASM("ai/boarderrender", init__16cPlayerIndicator);
 #ifdef SKIP_ASM
-void cAIUnknown3E4::func_0011C378()
+void cPlayerIndicator::init()
 {
     for (int i = 0; i < 8; i++) {
         Unknown040[i] = t4Vector(0.0f, 0.0f, 0.0f, 1.0f);
@@ -1890,11 +1890,11 @@ void cAIUnknown3E4::func_0011C378()
 }
 #endif
 
-INCLUDE_ASM("ai/boarderrender", func_0011C400__13cAIUnknown3E4P8cBoarder);
+INCLUDE_ASM("ai/boarderrender", func_0011C400__16cPlayerIndicatorP8cBoarder);
 #ifdef SKIP_ASM
 // 83.7%: rider members are at SSX Tricky's offsets
 // Puts the indicator above the rider's head and pulses its two middle rows.
-void cAIUnknown3E4::func_0011C400(cBoarder* boarder)
+void cPlayerIndicator::func_0011C400(cBoarder* boarder)
 {
     t4Matrix* bones = boarder->Unknown4AE0;
     Unknown010 = boneOffset(bones[4]) + t4Vector(0.0f, 0.0f, -Unknown244, 0.0f);
@@ -1953,11 +1953,11 @@ void cAIUnknown3E4::func_0011C400(cBoarder* boarder)
 }
 #endif
 
-INCLUDE_ASM("ai/boarderrender", func_0011C6F0__13cAIUnknown3E4);
+INCLUDE_ASM("ai/boarderrender", func_0011C6F0__16cPlayerIndicator);
 #ifdef SKIP_ASM
 // 91.0%: registers and the order inside the two matrix products; behaviour_diff is clean.
 // Draws the indicator: a strip through the four points, as wide on the screen at any distance within a range.
-void cAIUnknown3E4::func_0011C6F0()
+void cPlayerIndicator::func_0011C6F0()
 {
     D_00295E90.func_0011ECD8(reinterpret_cast<int*>(D_002852F8.getGame()->Unknown7C)[33], 1);
     D_00295E90.func_0011ED28(0, 0, 0.08f);
@@ -1996,25 +1996,25 @@ void cAIUnknown3E4::func_0011C6F0()
 }
 #endif
 
-INCLUDE_ASM("ai/boarderrender", func_0011CD10__13cAIUnknown3E0P8cBoarder);
+INCLUDE_ASM("ai/boarderrender", update__11cBoardSprayP8cBoarder);
 #ifdef SKIP_ASM
-void cAIUnknown3E0::func_0011CD10(cBoarder* boarder)
+void cBoardSpray::update(cBoarder* boarder)
 {
-    Unknown0000.func_00117C40(boarder);
-    Unknown1C20.func_00118D08(boarder);
-    Unknown4B60.func_00119E38(boarder);
+    Unknown0000.update(boarder);
+    Unknown1C20.update(boarder);
+    Unknown4B60.update(boarder);
     Unknown99B0.func_00117788(boarder);
-    UnknownB600.func_001183C0(boarder);
+    UnknownB600.update(boarder);
     cGame* game = D_002852F8.getGame();
     if (game->Unknown298 < 2 || game->Unknown14->Unknown88 < 3) {
-        Unknown8020.func_0011B180(boarder);
+        Unknown8020.update(boarder);
     }
 }
 #endif
 
-INCLUDE_ASM("ai/boarderrender", func_0011CDC0__13cAIUnknown3E0);
+INCLUDE_ASM("ai/boarderrender", render__11cBoardSpray);
 #ifdef SKIP_ASM
-void cAIUnknown3E0::func_0011CDC0()
+void cBoardSpray::render()
 {
     Unknown0000.func_001180F0();
     Unknown1C20.func_001198D8();
@@ -2028,30 +2028,30 @@ void cAIUnknown3E0::func_0011CDC0()
 }
 #endif
 
-INCLUDE_ASM("ai/boarderrender", func_0011CE48__13cAIUnknown3E0);
+INCLUDE_ASM("ai/boarderrender", reset__11cBoardSpray);
 #ifdef SKIP_ASM
-void cAIUnknown3E0::func_0011CE48()
+void cBoardSpray::reset()
 {
-    Unknown0000.func_00117C30();
-    Unknown1C20.func_00118CF0();
-    Unknown4B60.func_00119DE8();
-    Unknown8020.func_0011B050();
-    Unknown99B0.func_001170D0();
-    UnknownB600.func_001183B0();
+    Unknown0000.reset();
+    Unknown1C20.reset();
+    Unknown4B60.reset();
+    Unknown8020.reset();
+    Unknown99B0.reset();
+    UnknownB600.reset();
 }
 #endif
 
-INCLUDE_ASM("ai/boarderrender", func_0011CEA0__13cAIUnknown3E0P8cBoarderRC8t4VectorT2T2);
+INCLUDE_ASM("ai/boarderrender", addTrail__11cBoardSprayP8cBoarderRC8t4VectorT2T2);
 #ifdef SKIP_ASM
-void cAIUnknown3E0::func_0011CEA0(cBoarder* boarder, const t4Vector& position, const t4Vector& a, const t4Vector& b)
+void cBoardSpray::addTrail(cBoarder* boarder, const t4Vector& position, const t4Vector& a, const t4Vector& b)
 {
-    Unknown99B0.func_00117108(boarder, position, a, b);
+    Unknown99B0.addTrail(boarder, position, a, b);
 }
 #endif
 
-INCLUDE_ASM("ai/boarderrender", func_0011CEB0__13cAIUnknown3E0P8cBoarderf);
+INCLUDE_ASM("ai/boarderrender", addLanding__11cBoardSprayP8cBoarderf);
 #ifdef SKIP_ASM
-void cAIUnknown3E0::func_0011CEB0(cBoarder* boarder, float speed)
+void cBoardSpray::addLanding(cBoarder* boarder, float speed)
 {
     Unknown99B0.func_001171D8(boarder, speed);
 }
@@ -2064,9 +2064,9 @@ INCLUDE_ASM("ai/boarderrender", __14cBoarderRenderi);
 cBoarderRender::cBoarderRender()
 {
     Unknown200.setColour(0.0f, VisualAngerColour);
-    Unknown3E0 = new ("BoardSpray", 0) cAIUnknown3E0;
+    Unknown3E0 = new ("BoardSpray", 0) cBoardSpray;
     Unknown008 = new ("BoaderShadow", 0) cPlayerShadow;
-    Unknown3E4 = new ("PlayerIndicator", 0) cAIUnknown3E4;
+    Unknown3E4 = new ("PlayerIndicator", 0) cPlayerIndicator;
     Unknown00C.clear();
     Unknown3EC = 0;
 }
@@ -2087,7 +2087,7 @@ cBoarderRender::~cBoarderRender()
 
 INCLUDE_ASM("ai/boarderrender", update__14cBoarderRender);
 #ifdef SKIP_ASM
-void func_0018AC08(const char* format, ...);
+void debug_printf(const char* format, ...);
 
 // Descriptive name: the vector scaled to unit length, or itself when it has none.
 static inline t3vect normalized(const t3vect& v)
@@ -2140,7 +2140,7 @@ void cBoarderRender::update()
             t3Vector direction0;
             direction0 = normalized(foot0 - toe0);
             settings.Position = t4Vector(foot0 + scaled3(direction0, 3.0679526f), 1.0f);
-            Unknown3F0[0] = D_002852F8.getGame()->ParticleMan->func_001E0A00(&settings);
+            Unknown3F0[0] = D_002852F8.getGame()->ParticleMan->addSlot(&settings);
 
             t3Vector toe1;
             t3Vector foot1;
@@ -2149,23 +2149,23 @@ void cBoarderRender::update()
             t3Vector direction1;
             direction1 = normalized(foot1 - toe1);
             settings.Position = t4Vector(foot1 + scaled3(direction1, 3.0679526f), 1.0f);
-            Unknown3F0[1] = D_002852F8.getGame()->ParticleMan->func_001E0A00(&settings);
+            Unknown3F0[1] = D_002852F8.getGame()->ParticleMan->addSlot(&settings);
         }
     } else if (Unknown3EC) {
         Unknown3EC = 0;
-        func_0018AC08("deleting 0 = %d\n", Unknown3F0[0]);
+        debug_printf("deleting 0 = %d\n", Unknown3F0[0]);
         D_002852F8.getGame()->ParticleMan->func_001E0AE8(Unknown3F0[0]);
         Unknown3F0[0] = -1;
-        func_0018AC08("deleting 1 = %d\n", Unknown3F0[1]);
+        debug_printf("deleting 1 = %d\n", Unknown3F0[1]);
         D_002852F8.getGame()->ParticleMan->func_001E0AE8(Unknown3F0[1]);
         Unknown3F0[1] = -1;
     }
-    if (!D_002852F8.getGame()->func_00187CE8()) {
-        Unknown3E0->func_0011CD10(this);
-        func_0011DC08();
+    if (!D_002852F8.getGame()->isPaused()) {
+        Unknown3E0->update(this);
+        updateStreamers();
         if (Unknown3EC) {
             for (int i = 0; i < 2; i++) {
-                D_002852F8.getGame()->ParticleMan->func_001E0AA8(Unknown3F0[i])->Brightness = Unknown00C.X;
+                D_002852F8.getGame()->ParticleMan->getSettings(Unknown3F0[i])->Brightness = Unknown00C.X;
             }
             t4Vector back0;
             t4Vector front0;
@@ -2173,7 +2173,7 @@ void cBoarderRender::update()
             back0 = rowOf(Unknown4AE0[11], 3);
             t4Vector heading0;
             heading0 = !(front0 - back0);
-            D_002852F8.getGame()->ParticleMan->func_001E0BB8(
+            D_002852F8.getGame()->ParticleMan->updateSlot(
                 Unknown3F0[0], front0 + 3.0679526f * heading0, Unknown150 * (1.0f / 60.0f));
 
             t4Vector back1;
@@ -2182,7 +2182,7 @@ void cBoarderRender::update()
             back1 = rowOf(Unknown4AE0[7], 3);
             t4Vector heading1;
             heading1 = !(front1 - back1);
-            D_002852F8.getGame()->ParticleMan->func_001E0BB8(
+            D_002852F8.getGame()->ParticleMan->updateSlot(
                 Unknown3F0[1], front1 + 3.0679526f * heading1, Unknown150 * (1.0f / 60.0f));
         }
     }
@@ -2194,7 +2194,7 @@ void cBoarderRender::update()
 
 INCLUDE_ASM("ai/boarderrender", func_0011DA60__14cBoarderRender);
 #ifdef SKIP_ASM
-void func_0021D410(cObjUnknown346488* table, const t4vect* position, tBoarderRenderVector* ambient,
+void func_0021D410(cCourseData* table, const t4vect* position, tBoarderRenderVector* ambient,
     tBoarderRenderVector* colours, tBoarderRenderVector* directions);
 
 // Takes the light at the rider from the world: an ambient colour and three lights, and their sum in Unknown470.
@@ -2204,7 +2204,7 @@ void cBoarderRender::func_0011DA60()
         const t4Matrix& matrix = Unknown4AA0;
         t4Vector position(matrix.Rows[3].Vector.X, matrix.Rows[3].Vector.Y, matrix.Rows[3].Vector.Z,
                           matrix.Rows[3].Vector.W);
-        func_0021D410(&D_00299CC8, reinterpret_cast<const t4vect*>(&position), &Unknown400, Unknown410, Unknown440);
+        func_0021D410(&gCourseData, reinterpret_cast<const t4vect*>(&position), &Unknown400, Unknown410, Unknown440);
     }
     Unknown400 += Unknown3E0->Unknown4B60.Unknown0024;
     Unknown470 = Unknown400;
@@ -2215,11 +2215,11 @@ void cBoarderRender::func_0011DA60()
 }
 #endif
 
-INCLUDE_ASM("ai/boarderrender", func_0011DC08__14cBoarderRender);
+INCLUDE_ASM("ai/boarderrender", updateStreamers__14cBoarderRender);
 #ifdef SKIP_ASM
 // 86.4%: retail keeps the record's address (this + 0x20) in a register for the colour, the matrix and the count.
 // Records the trails: the board's every third tick while he is fast or boosting, the other one in two controls.
-void cBoarderRender::func_0011DC08()
+void cBoarderRender::updateStreamers()
 {
     if (D_002852F8.getGame()->Unknown14->Tick % 3 == 0) {
         if (Unknown130 > 0.0f || Unknown134 > 0.0f) {
@@ -2250,7 +2250,7 @@ void cBoarderRender::func_0011DC08()
 
 INCLUDE_ASM("ai/boarderrender", func_0011DE20__14cBoarderRender);
 #ifdef SKIP_ASM
-void func_00218128(float angle, float* sine, float* cosine);
+void fSinCos(float angle, float* sine, float* cosine);
 
 // 96.9%: the registers of the last two clamps.
 // Picks the rider's two levels of detail from how large he is on the screen.
@@ -2260,7 +2260,7 @@ void cBoarderRender::func_0011DE20()
     float distance = position.Vector.Z;
     float sine;
     float cosine;
-    func_00218128(D_00295E90.Views[D_00295E90.View].Unknown1C, &sine, &cosine);
+    fSinCos(D_00295E90.Views[D_00295E90.View].Unknown1C, &sine, &cosine);
     distance *= sine / cosine;
     float size = distance * 0.05f / D_002852F8.getGame()->Unknown6C;
     if (size < 26.020023f) {
@@ -2301,11 +2301,11 @@ void cBoarderHandler::func_0011DF68()
     }
     cReplay* replay = D_002852F8.getGame()->Unknown38;
     bool early = replay && replay->State && replay->State < 10;
-    bool paused = D_002852F8.getGame()->func_00187CE8();
+    bool paused = D_002852F8.getGame()->isPaused();
     bool countdown = D_002852F8.getGame()->Unknown14->CurrentAIState == 1;
     if (!paused && !early && !countdown && !cBoarderState::Unknown38 && D_002852F8.getGame()->Unknown298 == 1) {
         cGame* game = D_002852F8.getGame();
-        tGameView* view = game->func_00181D28();
+        tGameView* view = game->parseButtons();
         if (view->View.Unknown58 < Unknown268.X) {
             view->View.Unknown58 = Unknown268.X;
         }
@@ -2322,11 +2322,11 @@ void cBoarderHandler::func_0011DF68()
         func_0011EB00(&newest);
         func_001E6620(&other, &newest);
     }
-    Unknown3E0->func_0011CDC0();
+    Unknown3E0->render();
     if (D_002852F8.getGame()->Unknown298 >= 2 && D_002852F8.getGame()->Unknown14->Unknown7C >= 2 &&
         getUnknown41C(this) == 1) {
         cGame* game = D_002852F8.getGame();
-        if (game->func_00181D28()->Unknown10->func_0015BD28() != static_cast<cBoarder*>(this)) {
+        if (game->parseButtons()->Unknown10->func_0015BD28() != static_cast<cBoarder*>(this)) {
             Unknown3E4->func_0011C6F0();
         }
     }
@@ -2363,7 +2363,7 @@ void cBoarderHandler::func_0011DF68()
     }
     Unknown79C.func_001EF0B0(2);
     tLightMats lights;
-    func_001BD888(&lights, reinterpret_cast<const t4Vector*>(&Unknown400),
+    setLightMats(&lights, reinterpret_cast<const t4Vector*>(&Unknown400),
                   reinterpret_cast<const t4Vector*>(&Unknown440[0]), reinterpret_cast<const t4Vector*>(&Unknown410[0]),
                   reinterpret_cast<const t4Vector*>(&Unknown440[1]), reinterpret_cast<const t4Vector*>(&Unknown410[1]),
                   reinterpret_cast<const t4Vector*>(&Unknown440[2]), reinterpret_cast<const t4Vector*>(&Unknown410[2]));
@@ -2466,36 +2466,36 @@ void cBoarderRender::func_0011EB00(tBoarderRenderMatrix* out)
 }
 #endif
 
-INCLUDE_ASM("ai/boarderrender", func_0011EB58__15cBoarderHandlerRC8t4VectorT1T1);
+INCLUDE_ASM("ai/boarderrender", addTrail__15cBoarderHandlerRC8t4VectorT1T1);
 #ifdef SKIP_ASM
-void cBoarderHandler::func_0011EB58(const t4Vector& position, const t4Vector& a, const t4Vector& b)
+void cBoarderHandler::addTrail(const t4Vector& position, const t4Vector& a, const t4Vector& b)
 {
-    Unknown3E0->func_0011CEA0(this, position, a, b);
+    Unknown3E0->addTrail(this, position, a, b);
 }
 #endif
 
-INCLUDE_ASM("ai/boarderrender", func_0011EB78__15cBoarderHandlerf);
+INCLUDE_ASM("ai/boarderrender", addLanding__15cBoarderHandlerf);
 #ifdef SKIP_ASM
-void cBoarderHandler::func_0011EB78(float speed)
+void cBoarderHandler::addLanding(float speed)
 {
-    Unknown3E0->func_0011CEB0(this, speed);
+    Unknown3E0->addLanding(this, speed);
 }
 #endif
 
-INCLUDE_ASM("ai/boarderrender", func_0011EB88__FP15cBoarderHandler);
+INCLUDE_ASM("ai/boarderrender", resetHandlerEffects__FP15cBoarderHandler);
 #ifdef SKIP_ASM
-void func_0011EB88(cBoarderHandler* object)
+void resetHandlerEffects(cBoarderHandler* object)
 {
-    object->Unknown3E0->func_0011CE48();
+    object->Unknown3E0->reset();
     object->Unknown020.clear();
     object->Unknown200.clear();
 }
 #endif
 
-INCLUDE_ASM("ai/boarderrender", _GLOBAL_$I$__21cAIUnknown3E0PartA320);
+INCLUDE_ASM("ai/boarderrender", _GLOBAL_$I$__11cSnowStrips);
 
 
-INCLUDE_ASM("ai/boarderrender", _$_13cAIUnknown3E0);
+INCLUDE_ASM("ai/boarderrender", _$_11cBoardSpray);
 
 
 INCLUDE_ASM("ai/boarderrender", func_0011ECA8__14cUnknown295E90);
@@ -2642,17 +2642,17 @@ tBoarderRenderVector* cBoarderHandler::func_0011EDB8()
 }
 #endif
 
-INCLUDE_ASM("ai/boarderrender", func_0011EDC0__15cBoarderHandler);
+INCLUDE_ASM("ai/boarderrender", getTotalLight__15cBoarderHandler);
 #ifdef SKIP_ASM
-tBoarderRenderVector* cBoarderHandler::func_0011EDC0()
+tBoarderRenderVector* cBoarderHandler::getTotalLight()
 {
     return &Unknown470;
 }
 #endif
 
-INCLUDE_ASM("ai/boarderrender", func_0011EDC8__15cBoarderHandler);
+INCLUDE_ASM("ai/boarderrender", clearStreamers__15cBoarderHandler);
 #ifdef SKIP_ASM
-void cBoarderHandler::func_0011EDC8()
+void cBoarderHandler::clearStreamers()
 {
     Unknown020.clear();
     Unknown200.clear();
@@ -2754,9 +2754,9 @@ INCLUDE_ASM("ai/boarderrender", func_0011EEB8__FPv);
 void func_0011EEB8(void* block)
 {
     if (isInPool(&D_00298590, block)) {
-        func_002108C0(&D_00298590, block);
-    } else if (isInPool(&D_0028AC20, block)) {
-        func_002108C0(&D_0028AC20, block);
+        MemPool_Free(&D_00298590, block);
+    } else if (isInPool(&gBlockMan, block)) {
+        MemPool_Free(&gBlockMan, block);
     } else {
         REAL__MEM_free(block);
     }

@@ -140,9 +140,9 @@ public:
     void func_001C6428(int count, const tFloat3* positions);
     void func_001C66B8(int count, const tFloat3* positions, int unused, const tVertexUV* uvs);
     void func_001C6968(int count, const t4Vector* positions, int unused, const tVertexUV* uvs);
-    void func_001C2850(); // sets everything up (Tricky's Init)
-    void func_001C31F8(const long* fields); // Tricky's SetDitherMatrix
-    void func_001C3048(); // makes the list of display modes
+    void Init(); // sets everything up (Tricky's Init)
+    void SetDitherMatrix(const long* fields); // Tricky's SetDitherMatrix
+    void EnumerateDisplayModes(); // makes the list of display modes
     void func_001CAD78(const int* rect, const float* colour); // fills a rectangle of the frame buffer
     void func_001CDA20(); // reads the z buffer back under the lens flare queues
     int func_001C3630(int width, int height, int frameFormat, int zFormat, int one, int interlaced, int zero);
@@ -161,7 +161,7 @@ public:
     int func_001C5B08(const t4Vector& min, const t4Vector& max);
     int func_001C5BC0(const t4Vector& min, const t4Vector& max);
     // Tricky's ClipBoundBox. 1 when the box is out of view of the matrix (render/ps2bezierman).
-    int func_001C5B68(const t4Vector& min, const t4Vector& max, const tDrawMatrix& matrix);
+    int ClipBoundBox(const t4Vector& min, const t4Vector& max, const tDrawMatrix& matrix);
     t4Vector func_001C5C20(const t4Vector& v);
     t4Vector func_001C5C80(const t4Vector& v);
     void func_001CB3D8(); // makes the buffer of the queues below

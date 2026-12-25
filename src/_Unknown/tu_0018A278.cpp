@@ -32,14 +32,14 @@ extern int D_002C5A50;
 extern const char* D_002C4E5C; // where an abort was raised: the file and the line, when known
 extern int D_002C4E64;
 
-void func_0018AC08(const char* format, ...); // the file's printing function
+void debug_printf(const char* format, ...); // the file's printing function
 void func_0018A548(const char* format, ...);
 void func_0018A858(unsigned int colour); // empty here (descriptive: it marks each step with a colour)
 void func_0018A278(int argc, char** argv);
 void func_0018A648();
 void func_0018A7E8(char* path);
 void func_0018A828();
-void func_0018A860();
+void bxInit();
 void BXsrand(unsigned int seed);
 void SSXAUDIO_Init();
 void SSXAUDIO_DeInit();
@@ -53,7 +53,7 @@ void func_001BD318(cUnknown295E90* graphics);
 void REAL__inittimer(int rate);
 void func_00237608(const char* path); // the file system's current path
 void FILESYS_init(int a, int b, int c);
-void func_0023B2A0(void* start, int size); // the heap
+void MEM_initadr(void* start, int size); // the heap
 void REAL_exit();
 void SYNCTASK_run(int value);
 void THREAD_init(int value);
@@ -84,7 +84,7 @@ void func_0018A278(int argc, char** argv)
 
 INCLUDE_ASM("_Unknown/tu_0018A278", func_0018A280__FPUiT0T0);
 #ifdef SKIP_ASM
-// Fills the space before the heap and the stack below this frame with a marker, for func_0018A308 to measure.
+// Fills the space before the heap and the stack below this frame with a marker, for reportUsedMemory to measure.
 void func_0018A280(unsigned int* preHeapEnd, unsigned int* preHeapStart, unsigned int* stackBase)
 {
     unsigned int here[4];
@@ -101,10 +101,10 @@ void func_0018A280(unsigned int* preHeapEnd, unsigned int* preHeapStart, unsigne
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0018A278", func_0018A308__Fv);
+INCLUDE_ASM("_Unknown/tu_0018A278", reportUsedMemory__Fv);
 #ifdef SKIP_ASM
 // Reports how much of both was used.
-void func_0018A308()
+void reportUsedMemory()
 {
     if (!D_002C5BAC) {
         return;
@@ -115,12 +115,12 @@ void func_0018A308()
             break;
         }
     }
-    func_0018AC08("Pre heap space used: %d\n", p - D_002C5BB0);
+    debug_printf("Pre heap space used: %d\n", p - D_002C5BB0);
     p = D_002C5BB4;
     while (*p == 0xDEAFC0ED) {
         p++;
     }
-    func_0018AC08("Post heap space used: %d\n", D_002C5BB8 - p);
+    debug_printf("Post heap space used: %d\n", D_002C5BB8 - p);
 }
 #endif
 
@@ -136,10 +136,10 @@ void func_0018A3E8(const char* format, ...)
     if (format) {
         va_list args;
         va_start(args, format);
-        func_0025E858(message + func_0025BCF8(message), format, args);
+        func_0025E858(message + libc__strlen(message), format, args);
     }
     if (D_002C4E5C) {
-        func_0018AC08("FILE %s LINE %d\n", D_002C4E5C, D_002C4E64);
+        debug_printf("FILE %s LINE %d\n", D_002C4E5C, D_002C4E64);
     }
     for (int i = 200000000; --i != 0;) {
     }
@@ -176,10 +176,10 @@ void func_0018A548(const char* format, ...)
     if (format) {
         va_list args;
         va_start(args, format);
-        func_0025E858(message + func_0025BCF8(message), format, args);
+        func_0025E858(message + libc__strlen(message), format, args);
     }
     if (D_002C4E5C) {
-        func_0018AC08("FILE %s LINE %d\n", D_002C4E5C, D_002C4E64);
+        debug_printf("FILE %s LINE %d\n", D_002C4E5C, D_002C4E64);
     }
     for (int i = 200000000; --i != 0;) {
     }
@@ -203,13 +203,13 @@ void func_0018A648()
     func_00259AE8(mallocHeap);
     int heapStart = ((reinterpret_cast<int>(mallocHeap) + 0x3F) & -0x40) + 0x800;
     int heapSize = func_002645C0() - heapStart;
-    func_0018AC08("Memory start/size: %p/%d\n", heapStart, heapSize);
+    debug_printf("Memory start/size: %p/%d\n", heapStart, heapSize);
     int heapEnd = heapStart + heapSize;
     for (unsigned int* p = reinterpret_cast<unsigned int*>(heapStart); p < reinterpret_cast<unsigned int*>(heapEnd);
          p++) {
         *p = 0xDEAFC0DE;
     }
-    func_0023B2A0(reinterpret_cast<void*>(heapStart), heapSize);
+    MEM_initadr(reinterpret_cast<void*>(heapStart), heapSize);
     func_0018A280(reinterpret_cast<unsigned int*>(heapStart), static_cast<unsigned int*>(mallocHeap),
                   reinterpret_cast<unsigned int*>(heapStart + heapSize));
     func_0018A858(0x20);
@@ -219,17 +219,17 @@ void func_0018A648()
     FILESYS_init(0x30, 0, 0x20);
     func_00237608("cd:");
     func_0018A858(0x200000);
-    func_0018AC08("REAL file system initialised\n");
+    debug_printf("REAL file system initialised\n");
     ASYNCFILE_init(0x10, 0);
     func_0018A858(0x200020);
     D_002C5938.Channel = func_00243F08(0);
     D_002C5938.func_0021B5A8();
     func_0018A858(0x2020);
     func_001BD2F8(&D_00295E90);
-    func_0018AC08("Renderer initialised\n");
+    debug_printf("Renderer initialised\n");
     SYNCTASK_run(0);
     SSXAUDIO_Init();
-    func_0018AC08("audio initialised\n");
+    debug_printf("audio initialised\n");
 }
 #endif
 
@@ -262,55 +262,55 @@ void func_0018A858(unsigned int colour)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0018A278", func_0018A860__Fv);
+INCLUDE_ASM("_Unknown/tu_0018A278", bxInit__Fv);
 #ifdef SKIP_ASM
 // Restarts the I/O processor and loads its modules, seeds the random numbers from the clock (the first half of
 // SSX Tricky's bxInit).
-void func_0018A860()
+void bxInit()
 {
     func_0018A858(0xFF);
     func_00266A80(0);
     func_0018A858(0x80FF80);
     func_00249218(0);
     func_0018A858(0x80FFFF);
-    func_0018AC08("Rebooting IOP: IOPRP16.IMG\n");
+    debug_printf("Rebooting IOP: IOPRP16.IMG\n");
     while (!func_00268AF8("cdrom0:\\DATA\\MODULES\\IOPRP16.IMG;1")) {
     }
     func_0018A858(0x80FF80);
     while (!func_00268AB0()) {
     }
     func_0018A858(0xFF80FF);
-    func_0018AC08("Done rebooting IOP.\n");
+    debug_printf("Done rebooting IOP.\n");
     func_00266A80(0);
     func_0018A858(0xFF00);
     func_00249218(0);
     func_00267A60();
     func_0018A858(0xFF00FF);
-    func_0018AC08("Loading SIO2MAN.IRX\n");
+    debug_printf("Loading SIO2MAN.IRX\n");
     while (func_00268630("cdrom0:\\DATA\\MODULES\\SIO2MAN.IRX;1", 0, 0) < 0) {
     }
     func_0018A858(0xFFFF00);
-    func_0018AC08("Loading PADMAN.IRX\n");
+    debug_printf("Loading PADMAN.IRX\n");
     while (func_00268630("cdrom0:\\DATA\\MODULES\\PADMAN.IRX;1", 0, 0) < 0) {
     }
     func_0018A858(0xFF0000);
-    func_0018AC08("Loading LIBSD.IRX\n");
+    debug_printf("Loading LIBSD.IRX\n");
     while (func_00268630("cdrom0:\\DATA\\MODULES\\LIBSD.IRX;1", 0, 0) < 0) {
     }
     func_0018A858(0x80);
-    func_0018AC08("Loading SDRDRV.IRX\n");
+    debug_printf("Loading SDRDRV.IRX\n");
     while (func_00268630("cdrom0:\\DATA\\MODULES\\SDRDRV.IRX;1", 0, 0) < 0) {
     }
     func_0018A858(0x8000);
-    func_0018AC08("Loading SNDDRV.IRX\n");
+    debug_printf("Loading SNDDRV.IRX\n");
     while (func_00268630("cdrom0:\\DATA\\MODULES\\SNDDRV.IRX;1", 0, 0) < 0) {
     }
     func_0018A858(0x8080);
-    func_0018AC08("Loading MCMAN.IRX\n");
+    debug_printf("Loading MCMAN.IRX\n");
     while (func_00268630("cdrom0:\\DATA\\MODULES\\MCMAN.IRX;1", 0, 0) < 0) {
     }
     func_0018A858(0x808080);
-    func_0018AC08("Loading MCSERV.IRX\n");
+    debug_printf("Loading MCSERV.IRX\n");
     while (func_00268630("cdrom0:\\DATA\\MODULES\\MCSERV.IRX;1", 0, 0) < 0) {
     }
     func_0018A858(0x1060C0);
@@ -322,7 +322,7 @@ void func_0018A860()
     tUnknownClock clock;
     func_00249C18(&clock);
     BXsrand(reinterpret_cast<unsigned int*>(&clock)[0] ^ (reinterpret_cast<unsigned int*>(&clock)[1] << 3));
-    func_0018AC08("Execution time: %02d/%02d/%02d %02d:%02d:%02d\n", (clock.Day & 0xF) + (clock.Day >> 4) * 10,
+    debug_printf("Execution time: %02d/%02d/%02d %02d:%02d:%02d\n", (clock.Day & 0xF) + (clock.Day >> 4) * 10,
                   (clock.Month & 0xF) + (clock.Month >> 4) * 10, (clock.Year & 0xF) + (clock.Year >> 4) * 10,
                   (clock.Hour & 0xF) + (clock.Hour >> 4) * 10, (clock.Minute & 0xF) + (clock.Minute >> 4) * 10,
                   (clock.Second & 0xF) + (clock.Second >> 4) * 10);
@@ -334,7 +334,7 @@ INCLUDE_ASM("_Unknown/tu_0018A278", main);
 int main(int argc, char** argv)
 {
     func_0018A858(0x2080FF);
-    func_0018A860();
+    bxInit();
     func_0018A278(argc, argv);
     func_0018A648();
     func_0018A7E8(argv[0]);
@@ -343,11 +343,11 @@ int main(int argc, char** argv)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0018A278", func_0018AC08__FPCce);
+INCLUDE_ASM("_Unknown/tu_0018A278", debug_printf__FPCce);
 #ifdef SKIP_ASM
 // 74.4%: variadic (tricky_differences.md, point 50)
 // The file's printing function.
-void func_0018AC08(const char* format, ...)
+void debug_printf(const char* format, ...)
 {
     va_list args;
     va_start(args, format);

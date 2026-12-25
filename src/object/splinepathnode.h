@@ -1,5 +1,5 @@
 // From the SSX Tricky decomp (GlitcherOG/SSXTrickyDecomp, commit 14b0829), reworked for this game: the layouts and
-// offsets are checked against object/splinepathnode's code here. cUnknown2514C0 is in _Unknown/tu_00218710.h.
+// offsets are checked against object/splinepathnode's code here. cSplineCursor is in _Unknown/tu_00218710.h.
 #ifndef OBJECT_SPLINEPATHNODE_H
 #define OBJECT_SPLINEPATHNODE_H
 
@@ -58,15 +58,15 @@ public:
     cSplinePathNode(int bucket, cBxReplayFrame* data);
     virtual ~cSplinePathNode();
     virtual void update();
-    virtual void func_00186DC8(); // draws it (Tricky's func_0017DF00)
+    virtual void render(); // draws it (Tricky's func_0017DF00)
     virtual void writeToReplayFrame(cBxReplayFrame* data);
-    void func_001E72D0(t4Vector* direction);
-    void func_001E7370(int index, t4Vector* direction, float distance);
-    void func_001E7538(t4Vector* direction);
-    void func_001E7EC0(const tRGB& colour); // sets the colour the path is drawn in
-    void func_001E7F10(float speed); // in units a second
+    void updatePoses(t4Vector* direction);
+    void updatePose(int index, t4Vector* direction, float distance);
+    void updateSpeed(t4Vector* direction);
+    void setColour(const tRGB& colour); // sets the colour the path is drawn in
+    void setSpeed(float speed); // in units a second
 
-    /* 0x64 */ cUnknown2514C0 Path;
+    /* 0x64 */ cSplineCursor Path;
     /* 0x7C */ tInstanceRecord* Instance;
     /* 0x80 */ tSplinePathPose* Poses; // NumPoses of them
     /* 0x90 */ t4Vector Unknown80; // the box's corners from the instance's position

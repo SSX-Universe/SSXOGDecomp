@@ -171,9 +171,9 @@ void tCamLook::func_00163F68(tCamShot* shot, tCamTarget* targets, int arg2, floa
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00163F68", func_00164B00__8tCamLookffff);
+INCLUDE_ASM("_Unknown/tu_00163F68", setAngles__8tCamLookffff);
 #ifdef SKIP_ASM
-void tCamLook::func_00164B00(float x, float y, float z, float value)
+void tCamLook::setAngles(float x, float y, float z, float value)
 {
     Unknown44->Unknown14 = x;
     Unknown44->Unknown18 = y;

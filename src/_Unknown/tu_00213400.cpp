@@ -13,17 +13,17 @@ void cRandom::init()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00213400", func_00213410__7cRandomP14cBxReplayFrame);
+INCLUDE_ASM("_Unknown/tu_00213400", writeToReplayFrame__7cRandomP14cBxReplayFrame);
 #ifdef SKIP_ASM
-void cRandom::func_00213410(cBxReplayFrame* data)
+void cRandom::writeToReplayFrame(cBxReplayFrame* data)
 {
     data->write(reinterpret_cast<const char*>(Seed), sizeof(Seed));
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00213400", func_00213428__7cRandomP14cBxReplayFrame);
+INCLUDE_ASM("_Unknown/tu_00213400", readFromReplayFrame__7cRandomP14cBxReplayFrame);
 #ifdef SKIP_ASM
-void cRandom::func_00213428(cBxReplayFrame* data)
+void cRandom::readFromReplayFrame(cBxReplayFrame* data)
 {
     data->read(reinterpret_cast<char*>(Seed), sizeof(Seed));
 }

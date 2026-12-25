@@ -10,10 +10,10 @@ INCLUDE_ASM("_Unknown/tu_0022DD50", SNDBANKI_alloc);
 // The first free bank slot, -9 when there is none.
 extern "C" int SNDBANKI_alloc(void)
 {
-    int count = *reinterpret_cast<unsigned short*>(reinterpret_cast<char*>(&D_0029A808) + 0x1C);
+    int count = *reinterpret_cast<unsigned short*>(reinterpret_cast<char*>(&sndgs) + 0x1C);
 
     for (int i = 0; i < count; i++) {
-        if (D_0029A808.banklist[i].phdr == 0) {
+        if (sndgs.banklist[i].phdr == 0) {
             return i;
         }
     }

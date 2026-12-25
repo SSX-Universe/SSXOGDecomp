@@ -15,9 +15,9 @@
 // one file in this game.
 
 #ifdef SKIP_ASM
-extern tAIUnknownRoster D_0027B810;
+extern tRaceRoster D_0027B810;
 
-float func_0021ED18(cObjUnknown346488* table, cWorldIntersectType* test, tIntersectInfo* info, tInstanceRecord* inst);
+float instanceIntersect(cCourseData* table, cWorldIntersectType* test, tIntersectInfo* info, tInstanceRecord* inst);
 t4Vector func_0021F788(const t4Matrix& m, const t4Vector& v);
 #include "intersect/bxtree.h"
 
@@ -65,7 +65,7 @@ public:
 cAnimObjectNode& func_00186198(cControllerNode& node);
 
 // A node that gives its own transform: the controller node's last slot but one (its vtable has the slot as
-// func_00122C18, which here takes the matrix).
+// getBounds, which here takes the matrix).
 class cNodeTransform {
 public:
     char Unknown00[0x8]; // the node's members; its table pointer is at 0x8
@@ -102,7 +102,7 @@ inline short getSurfaceType(const tInstanceRecord* inst) { return *reinterpret_c
 // Widens a range of the grid's columns and rows by the cells beside the point's.
 inline void addToCellRange(float x, float y, int& minX, int& minY, int& maxX, int& maxY)
 {
-    tWorldHeader* header = D_00299CC8.Header;
+    tWorldHeader* header = gCourseData.Header;
     int column = EA::Math::floatToInt((x - header->OriginX + header->GroupSize) / header->GroupSize) - 1;
     int row = EA::Math::floatToInt((y - header->OriginY + header->GroupSize) / header->GroupSize) - 1;
     minX = minX <? column - 1;
@@ -116,11 +116,11 @@ inline void addToCellRange(float x, float y, int& minX, int& minY, int& maxX, in
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0021E000", func_0021E000__FP17cObjUnknown346488P19cWorldIntersectTypeP14tIntersectInfoP8tIntHint);
+INCLUDE_ASM("_Unknown/tu_0021E000", terrainIntersect__FP11cCourseDataP19cWorldIntersectTypeP14tIntersectInfoP8tIntHint);
 #ifdef SKIP_ASM
 // The nearest hit on the terrain and on the instances with a surface type (Tricky's func_0025AFF8).
 // 85.5%: registers; retail reads the surface type and the references again
-float func_0021E000(cObjUnknown346488* table, cWorldIntersectType* test, tIntersectInfo* info, tIntHint* hint)
+float terrainIntersect(cCourseData* table, cWorldIntersectType* test, tIntersectInfo* info, tIntHint* hint)
 {
     float best = 1.0e20f;
     float ideal = test->GetIdealParam();
@@ -140,7 +140,7 @@ float func_0021E000(cObjUnknown346488* table, cWorldIntersectType* test, tInters
                 continue;
             }
             tPS2INode* node = group->Nodes;
-            for (int i = 0; i < D_00299CC8.getNumNodes(); i++, node++) {
+            for (int i = 0; i < gCourseData.getNumNodes(); i++, node++) {
                 int numModels = D_0027B810.Mode == 3 || D_0027B810.Mode == 5 ? node->NumModelsAndGems : node->NumModels;
                 if ((!node->NumPatches && !numModels) || !test->IsInBox(node->BBoxMin, node->BBoxMax)) {
                     continue;
@@ -160,7 +160,7 @@ float func_0021E000(cObjUnknown346488* table, cWorldIntersectType* test, tInters
                                 hint->Unknown0C = j;
                             }
                             if (EA::Math::fAbs(t - ideal) < EA::Math::fAbs(best - ideal) &&
-                                !test->func_0021B948(normal, t)) {
+                                !test->IsIgnored(normal, t)) {
                                 info->Ipos = point;
                                 info->Inorm = normal;
                                 reinterpret_cast<tCourseHit*>(info)->Inst.Section = 0xFFFF;
@@ -180,9 +180,9 @@ float func_0021E000(cObjUnknown346488* table, cWorldIntersectType* test, tInters
                     tInstanceRecord* inst = &group->Instances[group->Refs[node->FirstModel + j].Index];
                     if (getSurfaceType(inst) != -1 && (inst->m_iFlags & 0x20) &&
                         test->IsInBox(inst->m_fvMin, inst->m_fvMax)) {
-                        float t2 = func_0021ED18(table, test, reinterpret_cast<tIntersectInfo*>(&hit), inst);
+                        float t2 = instanceIntersect(table, test, reinterpret_cast<tIntersectInfo*>(&hit), inst);
                         if (t2 >= 0.0f && EA::Math::fAbs(t2 - ideal) < EA::Math::fAbs(best - ideal) &&
-                            !test->func_0021B948(hit.Inorm, t2)) {
+                            !test->IsIgnored(hit.Inorm, t2)) {
                             *reinterpret_cast<tCourseHit*>(info) = hit;
                             if (ideal < 0.0f) {
                                 return t2;
@@ -198,13 +198,13 @@ float func_0021E000(cObjUnknown346488* table, cWorldIntersectType* test, tInters
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0021E000", func_0021E828__FP17cObjUnknown346488P19cWorldIntersectTypeP14tIntersectInfo);
+INCLUDE_ASM("_Unknown/tu_0021E000", staticObjectIntersect__FP11cCourseDataP19cWorldIntersectTypeP14tIntersectInfo);
 #ifdef SKIP_ASM
 // The first hit on an instance without a surface type, or -1 (Tricky's func_0025B878).
 // 79.8%: registers and the references' addressing
-float func_0021E828(cObjUnknown346488* table, cWorldIntersectType* test, tIntersectInfo* info)
+float staticObjectIntersect(cCourseData* table, cWorldIntersectType* test, tIntersectInfo* info)
 {
-    int numNodes = D_00299CC8.getNumNodes();
+    int numNodes = gCourseData.getNumNodes();
     int minX = 0x7FFFFFFF;
     int minY = 0x7FFFFFFF;
     int maxX = 0;
@@ -226,7 +226,7 @@ float func_0021E828(cObjUnknown346488* table, cWorldIntersectType* test, tInters
                     tInstanceRecord* inst = &group->Instances[group->Refs[node->FirstModel + j].Index];
                     if ((inst->m_iFlags & 0x20) && getSurfaceType(inst) == -1 &&
                         test->IsInBox(inst->m_fvMin, inst->m_fvMax)) {
-                        float t = func_0021ED18(table, test, info, inst);
+                        float t = instanceIntersect(table, test, info, inst);
                         if (t >= 0.0f) {
                             return t;
                         }
@@ -239,7 +239,7 @@ float func_0021E828(cObjUnknown346488* table, cWorldIntersectType* test, tInters
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0021E000", func_0021ED18__FP17cObjUnknown346488P19cWorldIntersectTypeP14tIntersectInfoP15tInstanceRecord);
+INCLUDE_ASM("_Unknown/tu_0021E000", instanceIntersect__FP11cCourseDataP19cWorldIntersectTypeP14tIntersectInfoP15tInstanceRecord);
 #ifdef SKIP_ASM
 // A matrix copied in eights (ld/sd), as the world matrix of the test below is (descriptive name).
 struct __attribute__((aligned(8))) tMatrixBy8 {
@@ -255,7 +255,7 @@ static inline void setWorld(tMatrixBy8& world, const t4Matrix& product)
 
 // The nearest hit on one instance's model, mesh by mesh (Tricky's func_0025BF48). The model is this game's.
 // 61%: retail makes three more lq/sq matrix and vector copies through the stack than ours, and keeps &model->Meshes
-float func_0021ED18(cObjUnknown346488* table, cWorldIntersectType* test, tIntersectInfo* info, tInstanceRecord* inst)
+float instanceIntersect(cCourseData* table, cWorldIntersectType* test, tIntersectInfo* info, tInstanceRecord* inst)
 {
     int method = *reinterpret_cast<const short*>(&inst->m_iMaterialBlock);
     if (method != 3 && method != 1 && method != 2) {
@@ -284,7 +284,7 @@ float func_0021ED18(cObjUnknown346488* table, cWorldIntersectType* test, tInters
             if (mesh->Data) {
                 cControllerNode* node = inst->m_pActiveNode;
                 if (node && ((*reinterpret_cast<int*>(reinterpret_cast<char*>(node) + 0x14) >> 8) & 1)) {
-                    if (node->func_00122C80()) {
+                    if (node->hasBounds()) {
                         static_cast<cNodeTransform*>(static_cast<void*>(inst->m_pActiveNode))->getTransform(inverse);
                         t4Matrix* anim = func_00186198(*inst->m_pActiveNode).func_0019E140(frame++);
                         setWorld(world, *anim * inverse);
@@ -356,16 +356,16 @@ float func_0021ED18(cObjUnknown346488* table, cWorldIntersectType* test, tInters
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0021E000", func_0021F668__FP17cObjUnknown346488P19cWorldIntersectTypeP14tIntersectInfo);
+INCLUDE_ASM("_Unknown/tu_0021E000", func_0021F668__FP11cCourseDataP19cWorldIntersectTypeP14tIntersectInfo);
 #ifdef SKIP_ASM
 // Whether anything solid is hit (Tricky's func_0025C690). The hit names its instance by section and index here.
-bool func_0021F668(cObjUnknown346488* table, cWorldIntersectType* test, tIntersectInfo* info)
+bool func_0021F668(cCourseData* table, cWorldIntersectType* test, tIntersectInfo* info)
 {
-    if (func_0021E000(&D_00299CC8, test, info, 0) > 0.0f) {
+    if (terrainIntersect(&gCourseData, test, info, 0) > 0.0f) {
         return true;
     }
-    if (func_0021E828(&D_00299CC8, test, info) > 0.0f) {
-        tInstanceRecord* inst = func_002237F8(&D_00299CC8, *reinterpret_cast<const tInstanceId*>(&info->Inst));
+    if (staticObjectIntersect(&gCourseData, test, info) > 0.0f) {
+        tInstanceRecord* inst = func_002237F8(&gCourseData, *reinterpret_cast<const tInstanceId*>(&info->Inst));
         if (inst && (inst->m_iFlags & 0x80)) {
             return true;
         }
@@ -375,9 +375,9 @@ bool func_0021F668(cObjUnknown346488* table, cWorldIntersectType* test, tInterse
 #endif
 
 // The file's tail: its copies of inline functions.
-INCLUDE_ASM("_Unknown/tu_0021E000", func_0021F730__17cObjUnknown346488i);
+INCLUDE_ASM("_Unknown/tu_0021E000", func_0021F730__11cCourseDatai);
 #ifdef SKIP_ASM
-bool cObjUnknown346488::func_0021F730(int index)
+bool cCourseData::func_0021F730(int index)
 {
     ASSERT(Header != 0);
     return Groups[index].Group == 0;
@@ -389,7 +389,7 @@ INCLUDE_ASM("_Unknown/tu_0021E000", func_0021F750__15cAIFwdDiffCache);
 // The accessors of the two cache classes (Tricky has them in intersect/aifwddiff).
 tAIFwdDiff* cAIFwdDiffCache::func_0021F750()
 {
-    return reinterpret_cast<tAIFwdDiff*>(func_0021DD40());
+    return reinterpret_cast<tAIFwdDiff*>(takeSlot());
 }
 #endif
 
@@ -440,9 +440,9 @@ INCLUDE_ASM("_Unknown/tu_0021E000", func_0021F7F8__FPv);
 void func_0021F7F8(void* block)
 {
     if (isInPool(&D_00298590, block)) {
-        func_002108C0(&D_00298590, block);
-    } else if (isInPool(&D_0028AC20, block)) {
-        func_002108C0(&D_0028AC20, block);
+        MemPool_Free(&D_00298590, block);
+    } else if (isInPool(&gBlockMan, block)) {
+        MemPool_Free(&gBlockMan, block);
     } else {
         REAL__MEM_free(block);
     }
@@ -454,9 +454,9 @@ INCLUDE_ASM("_Unknown/tu_0021E000", func_0021F860__FPv);
 void func_0021F860(void* block)
 {
     if (isInPool(&D_00298590, block)) {
-        func_002108C0(&D_00298590, block);
-    } else if (isInPool(&D_0028AC20, block)) {
-        func_002108C0(&D_0028AC20, block);
+        MemPool_Free(&D_00298590, block);
+    } else if (isInPool(&gBlockMan, block)) {
+        MemPool_Free(&gBlockMan, block);
     } else {
         REAL__MEM_free(block);
     }

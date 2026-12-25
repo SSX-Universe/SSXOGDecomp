@@ -22,13 +22,13 @@ INCLUDE_ASM("_Unknown/tu_00160530", __9CamCameraPCcPPvT2);
 #ifdef SKIP_ASM
 CamCamera::CamCamera(const char* name, void** file, void** fallback)
 {
-    Data = static_cast<tCamDataPair*>(func_00160AA0(name, file, fallback, 0));
+    Data = static_cast<tCamDataPair*>(find(name, file, fallback, 0));
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00160530", func_00160570__9CamCamera);
+INCLUDE_ASM("_Unknown/tu_00160530", getPosition__9CamCamera);
 #ifdef SKIP_ASM
-tCamData* CamCamera::func_00160570()
+tCamData* CamCamera::getPosition()
 {
     tCamDataView* data = reinterpret_cast<tCamDataView*>(Data);
     data->Values = data;
@@ -36,9 +36,9 @@ tCamData* CamCamera::func_00160570()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00160530", func_00160580__9CamCamera);
+INCLUDE_ASM("_Unknown/tu_00160530", getLook__9CamCamera);
 #ifdef SKIP_ASM
-tCamLook* CamCamera::func_00160580()
+tCamLook* CamCamera::getLook()
 {
     tCamLookView* look = reinterpret_cast<tCamLookView*>(reinterpret_cast<tCamDataView*>(Data)->Look);
     look->Values = look;
@@ -63,9 +63,9 @@ INCLUDE_ASM("_Unknown/tu_00160530", func_00160620__FPv);
 void func_00160620(void* block)
 {
     if (isInPool(&D_00298590, block)) {
-        func_002108C0(&D_00298590, block);
-    } else if (isInPool(&D_0028AC20, block)) {
-        func_002108C0(&D_0028AC20, block);
+        MemPool_Free(&D_00298590, block);
+    } else if (isInPool(&gBlockMan, block)) {
+        MemPool_Free(&gBlockMan, block);
     } else {
         REAL__MEM_free(block);
     }

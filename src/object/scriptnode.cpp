@@ -41,11 +41,11 @@ cScriptNode::cScriptNode(const int bucket, const int script, void* unknown, tScr
     } else {
         MEM_fill(&End, 0, sizeof(tScriptPose));
     }
-    Script = func_002229B8(&D_00299CC8, script);
+    Script = func_002229B8(&gCourseData, script);
     Unknown3C = 0;
     Unknown40 = 0.0f;
     Unknown38 = 0;
-    func_00122F48();
+    runCommands();
 }
 #endif
 
@@ -60,32 +60,32 @@ INCLUDE_ASM("object/scriptnode", update__11cScriptNode);
 #ifdef SKIP_ASM
 void cScriptNode::update()
 {
-    if (!D_002852F8.getGame()->func_00187CE8()) {
-        func_00122F48();
+    if (!D_002852F8.getGame()->isPaused()) {
+        runCommands();
     }
 }
 #endif
 
-INCLUDE_ASM("object/scriptnode", func_00122E10__FP15tInstanceRecordP12tScriptRiderPC11tScriptPoseT2);
+INCLUDE_ASM("object/scriptnode", onInstanceCollide__FP15tInstanceRecordP12tScriptRiderPC11tScriptPoseT2);
 #ifdef SKIP_ASM
 // Starts the collision script of an instance, or tells the node that drives it about the collision.
-void func_00122E10(tInstanceRecord* inst, tScriptRider* rider, const tScriptPose* start, const tScriptPose* end)
+void onInstanceCollide(tInstanceRecord* inst, tScriptRider* rider, const tScriptPose* start, const tScriptPose* end)
 {
-    if (inst->m_pActiveNode == 0 || inst->m_pActiveNode->func_00122CA0()) {
-        int script = func_00222970(&D_00299CC8, inst, 1);
+    if (inst->m_pActiveNode == 0 || inst->m_pActiveNode->isIdle()) {
+        int script = getWScriptHeaderId(&gCourseData, inst, 1);
         if (script != -1) {
             new ("Script", 0x40000000) cScriptNode(3, script, inst, rider, start, end);
         }
     } else {
-        inst->m_pActiveNode->func_00122C68(start, end, rider);
+        inst->m_pActiveNode->onCollide(start, end, rider);
     }
 }
 #endif
 
-INCLUDE_ASM("object/scriptnode", func_00122F48__11cScriptNode);
+INCLUDE_ASM("object/scriptnode", runCommands__11cScriptNode);
 #ifdef SKIP_ASM
 // Counts the delay down, then runs the script's commands until one has to wait or the script ends; then deletes the node.
-void cScriptNode::func_00122F48()
+void cScriptNode::runCommands()
 {
     if (Unknown40 > 0.0f) {
         Unknown40 = Unknown40 - 1.0f / 60.0f;
@@ -99,7 +99,7 @@ void cScriptNode::func_00122F48()
         return;
     }
     while (Unknown38 < Script->NumCommands) {
-        int result = func_00123098();
+        int result = runCommand();
         if (result == 0) {
             Unknown3C += reinterpret_cast<tScriptCommand*>(Script->Commands + Unknown3C)->Size;
             Unknown38++;
@@ -122,22 +122,22 @@ void cScriptNode::func_00122F48()
 #endif
 
 
-INCLUDE_ASM("object/scriptnode", func_00123098__11cScriptNode);
+INCLUDE_ASM("object/scriptnode", runCommand__11cScriptNode);
 #ifdef SKIP_ASM
 // Runs the current command. Returns 1 to go on with the next one, 0 to wait and -1 to end the script.
 // The command numbers are this game's: Tricky's 1 (the camera) and 21 onwards are missing and the rest are one lower
 // from Tricky's 2 on.
-int cScriptNode::func_00123098()
+int cScriptNode::runCommand()
 {
     tScriptArgCommand* command = reinterpret_cast<tScriptArgCommand*>(Script->Commands + Unknown3C);
     switch (command->Type) {
     case 0:
         ASSERT(Unknown0E4 != 0);
-        func_001234C8(command);
+        makeNode(command);
         break;
     case 1:
         ASSERT(Unknown0E4 != 0);
-        func_00123FB8(command);
+        makeEffect(command);
         break;
     case 2:
         if (Unknown0E4) {
@@ -206,13 +206,13 @@ int cScriptNode::func_00123098()
         }
         break;
     case 5:
-        reinterpret_cast<cBoarder*>(Rider)->func_0010ABB0(command->Args[0].Integer);
+        reinterpret_cast<cBoarder*>(Rider)->flagEventAddPoints(command->Args[0].Integer);
         break;
     case 6: {
         tInstanceId id;
         id.Section = command->Args[0].Integer;
         id.Index = command->Args[1].Integer;
-        tInstanceRecord* other = func_002237F8(&D_00299CC8, id);
+        tInstanceRecord* other = func_002237F8(&gCourseData, id);
         if (other) {
             const tScriptPose* start = Flag0D0 ? &Start : 0;
             const tScriptPose* end = Flag0D4 ? &End : 0;
@@ -230,25 +230,25 @@ int cScriptNode::func_00123098()
         break;
     case 12:
         Rider->Unknown284 = 1;
-        reinterpret_cast<cBoarder*>(Rider)->func_00107070(101.460693f);
+        reinterpret_cast<cBoarder*>(Rider)->resetToPath(101.460693f);
         break;
     case 13:
-        reinterpret_cast<cBoarder*>(Rider)->func_0010AC10(command->Args[0].Real);
+        reinterpret_cast<cBoarder*>(Rider)->flagEventTrickMultiplier(command->Args[0].Real);
         break;
     case 14:
-        reinterpret_cast<cBoarder*>(Rider)->func_0010AEC0(command->Args[0].Real);
+        reinterpret_cast<cBoarder*>(Rider)->addShowoffBoost(command->Args[0].Real);
         break;
     case 15:
         reinterpret_cast<cBoarder*>(Rider)->func_0010AE08(command->Args[0].Real);
         break;
     case 16:
         ASSERT(Rider != 0);
-        reinterpret_cast<cBoarder*>(Rider)->func_0010AE78(command->Args[0].Real);
+        reinterpret_cast<cBoarder*>(Rider)->extendSpeedBoost(command->Args[0].Real);
         D_002C56E8->func_001F1C00(reinterpret_cast<cBoarder*>(Rider));
         break;
     case 17:
         ASSERT(Rider != 0);
-        reinterpret_cast<cBoarder*>(Rider)->func_0010AE98(command->Args[0].Real);
+        reinterpret_cast<cBoarder*>(Rider)->extendTrickBoost(command->Args[0].Real);
         D_002C56E8->func_001F1E28(reinterpret_cast<cBoarder*>(Rider));
         break;
     }
@@ -256,11 +256,11 @@ int cScriptNode::func_00123098()
 }
 #endif
 
-INCLUDE_ASM("object/scriptnode", func_001234C8__11cScriptNodeP17tScriptArgCommand);
+INCLUDE_ASM("object/scriptnode", makeNode__11cScriptNodeP17tScriptArgCommand);
 #ifdef SKIP_ASM
 // Makes the node a command asks for on the script's instance, in place of the one that drives it now.
 // This game has no movie and no tube-end boost node, and replaces a mesh animation like any other node.
-void cScriptNode::func_001234C8(tScriptArgCommand* command)
+void cScriptNode::makeNode(tScriptArgCommand* command)
 {
     ASSERT(Unknown0E4 != 0);
     cControllerNode* node = Unknown0E4->m_pActiveNode;
@@ -268,9 +268,9 @@ void cScriptNode::func_001234C8(tScriptArgCommand* command)
         if (node->ObjNodeType == 5) {
             return;
         }
-        if (node->func_00122CA0()) {
+        if (node->isIdle()) {
             if (Unknown0E4->m_pActiveNode->func_00186CB0(command->Args[0].Integer)) {
-                Unknown0E4->m_pActiveNode->func_00122C90();
+                Unknown0E4->m_pActiveNode->wakeUp();
                 return;
             }
         } else if (Unknown0E4->m_pActiveNode->func_00186CB0(command->Args[0].Integer)) {
@@ -372,11 +372,11 @@ void cScriptNode::func_001234C8(tScriptArgCommand* command)
 }
 #endif
 
-INCLUDE_ASM("object/scriptnode", func_00123FB8__11cScriptNodeP17tScriptArgCommand);
+INCLUDE_ASM("object/scriptnode", makeEffect__11cScriptNodeP17tScriptArgCommand);
 #ifdef SKIP_ASM
 // Makes the emitter or the spline path a command asks for, or hands the command to the instance's crowd box node.
 // Tricky has a collide emitter for kind 2 and tests the spline path's number.
-void cScriptNode::func_00123FB8(tScriptArgCommand* command)
+void cScriptNode::makeEffect(tScriptArgCommand* command)
 {
     if (Unknown0E4 && Unknown0E4->m_pActiveNode && Unknown0E4->m_pActiveNode->ObjNodeType == 5) {
         return;
@@ -407,7 +407,7 @@ INCLUDE_ASM("object/scriptnode", __11cScriptNodeiP14cBxReplayFrame);
 cScriptNode::cScriptNode(const int bucket, cBxReplayFrame* data) : cBxSortObjNode(bucket, data)
 {
     read(data);
-    Script = func_002229B8(&D_00299CC8, Unknown44);
+    Script = func_002229B8(&gCourseData, Unknown44);
     int rider;
     data->read(reinterpret_cast<char*>(&rider), sizeof(rider));
     if (rider == -1) {
@@ -423,7 +423,7 @@ cScriptNode::cScriptNode(const int bucket, cBxReplayFrame* data) : cBxSortObjNod
 INCLUDE_ASM("object/scriptnode", writeToReplayFrame__11cScriptNodeP14cBxReplayFrame);
 #ifdef SKIP_ASM
 // Writes the state block, with the pose's pointer made relative to its table, then the rider's index and
-// whatever func_00197DB8 saves for the instance. The script is found again by its number (Unknown44).
+// whatever writeReplayInstance saves for the instance. The script is found again by its number (Unknown44).
 void cScriptNode::writeToReplayFrame(cBxReplayFrame* data)
 {
     cBxSortObjNode::writeToReplayFrame(data);
@@ -435,23 +435,23 @@ void cScriptNode::writeToReplayFrame(cBxReplayFrame* data)
         rider = -1;
     }
     data->write(reinterpret_cast<const char*>(&rider), sizeof(rider));
-    func_00197DB8(data, reinterpret_cast<cAIUnknownRefItem*>(Unknown0E4), data);
+    writeReplayInstance(data, reinterpret_cast<cAIUnknownRefItem*>(Unknown0E4), data);
 }
 #endif
 
 INCLUDE_ASM("object/scriptnode", _GLOBAL_$I$__11cScriptNodeiiPvP12tScriptRiderPC11tScriptPoseT5);
 
-INCLUDE_ASM("object/scriptnode", func_00124338__FiPv);
+INCLUDE_ASM("object/scriptnode", startScript__FiPv);
 #ifdef SKIP_ASM
-void func_00124338(int script, void* unknown)
+void startScript(int script, void* unknown)
 {
     new ("Script", 0x40000000) cScriptNode(3, script, unknown, 0, 0, 0);
 }
 #endif
 
-INCLUDE_ASM("object/scriptnode", func_001243C8__11cScriptNode);
+INCLUDE_ASM("object/scriptnode", getRider__11cScriptNode);
 #ifdef SKIP_ASM
-tScriptRider* cScriptNode::func_001243C8()
+tScriptRider* cScriptNode::getRider()
 {
     return Rider;
 }

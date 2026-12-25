@@ -79,7 +79,7 @@ static inline float arcTangent(float y, float x)
 
 // Descriptive name.
 static inline bool isClipType(int clip, int type) { return D_002AC2C0[clip].Unknown04 == type; }
-tquat func_0012F0F8(const tquat& a, const tquat& b); // the quaternion product, out of line
+tquat multiplyQuats(const tquat& a, const tquat& b); // the quaternion product, out of line
 
 // The part of the rider's model object that his middle is worked out from (descriptive name).
 struct tRiderRootView {
@@ -196,7 +196,7 @@ void cNaturalAirControl::update(const tControlCmd& cmd)
     if (animation == 0x53) {
         Unknown208.set(1.0f);
     } else {
-        func_001112F8(cmd.NaturalAirCmd.getUnknown2());
+        moveCrouch(cmd.NaturalAirCmd.getUnknown2());
     }
     int flag = cmd.NaturalAirCmd.Unknown0;
     if (Unknown1FC.X == 0.0f && Unknown214.X == 0.0f && Unknown220.X == 0.0f && Unknown22C.X == 0.0f) {
@@ -206,7 +206,7 @@ void cNaturalAirControl::update(const tControlCmd& cmd)
                 if (Unknown57B0.getUnknown44() > 0.35f) {
                     func_00150460(reinterpret_cast<cUnknown151980*>(Unknown6CF4));
                 }
-                func_0010B330(0x13);
+                setControlState(0x13);
             }
         }
     } else if (flag) {
@@ -222,7 +222,7 @@ void cNaturalAirControl::update(const tControlCmd& cmd)
             Unknown22C.RateSlide(0.0f, 4.0f);
         }
     } else {
-        func_001110F0(cmd.NaturalAirCmd.getUnknown8());
+        setupLean(cmd.NaturalAirCmd.getUnknown8());
         if (EA::Math::fAbs(cNaturalAirControlState::Unknown08) <= EA::Math::fAbs(Unknown214.X)) {
             Unknown214.X = cNaturalAirControlState::Unknown08;
         } else {
@@ -230,7 +230,7 @@ void cNaturalAirControl::update(const tControlCmd& cmd)
         }
     }
     if (cmd.NaturalAirCmd.Reset) {
-        func_00107070(101.46069f);
+        resetToPath(101.46069f);
     }
 }
 #endif
@@ -301,7 +301,7 @@ void cSpinControl::gainFocus(int previous)
         cSpinControlState::Unknown24 = 0.0f;
     }
     cSpinControlState::Unknown08 = 0;
-    func_0010A2C0(&static_cast<cSpinControlState*>(this)->Unknown40.Vector.X, &static_cast<cSpinControlState*>(this)->Unknown34);
+    getAirTurn(&static_cast<cSpinControlState*>(this)->Unknown40.Vector.X, &static_cast<cSpinControlState*>(this)->Unknown34);
 }
 #endif
 
@@ -315,21 +315,21 @@ void cSpinControl::update(const tControlCmd& cmd)
     if (0.0f < Unknown57B0.getUnknown08() && cSpinControlState::Unknown34 != 0.0f) {
         float sine;
         float cosine;
-        func_00218128(cSpinControlState::Unknown34 *
+        fSinCos(cSpinControlState::Unknown34 *
                           (time / (Unknown57B0.getUnknown08() + Unknown57B0.getUnknown4C())) * 0.5f,
                       &sine, &cosine);
         tquat turn(cosine, sine * Unknown40.Vector.X, sine * Unknown40.Vector.Y, sine * Unknown40.Vector.Z);
         Unknown170 *= turn;
-        func_00112BD8();
+        updateOrientationImplicit();
     }
     Unknown1D0 += Unknown76C * time;
     Unknown1D4 += Unknown770 * time;
     if (reinterpret_cast<tRiderEntryView*>(Unknown464)->Unknown28) {
-        getScoring()->func_00136FF0(EA::Math::floatToInt(-Unknown1D0 * 57.2957764f));
+        getScoring()->evSpin(EA::Math::floatToInt(-Unknown1D0 * 57.2957764f));
     } else {
-        getScoring()->func_00136FF0(EA::Math::floatToInt(Unknown1D0 * 57.2957764f));
+        getScoring()->evSpin(EA::Math::floatToInt(Unknown1D0 * 57.2957764f));
     }
-    getScoring()->func_00137050(EA::Math::floatToInt(Unknown1D4 * 57.2957764f));
+    getScoring()->evFlip(EA::Math::floatToInt(Unknown1D4 * 57.2957764f));
 
     const tSpinCmdView& stick = reinterpret_cast<const tSpinCmdView&>(cmd);
     float spin = stick.getSpin();
@@ -453,7 +453,7 @@ void cSpinControl::update(const tControlCmd& cmd)
             }
             getScoring()->func_001377B8();
             Unknown1F0.clear();
-            func_0010B330(0x13);
+            setControlState(0x13);
         }
         // fall through
     case 1:
@@ -463,7 +463,7 @@ void cSpinControl::update(const tControlCmd& cmd)
         break;
     }
     if (stick.Reset) {
-        func_00107070(101.46069f);
+        resetToPath(101.46069f);
     }
 }
 #endif
@@ -479,15 +479,15 @@ void cSpinControl::loseFocus(int next)
     }
     float sine;
     float cosine;
-    func_00218128(Unknown1D0 * -0.5f, &sine, &cosine);
+    fSinCos(Unknown1D0 * -0.5f, &sine, &cosine);
     tquat rotation(cosine, 0.0f, 0.0f, sine);
-    func_00218128(Unknown1D4 * -0.5f, &sine, &cosine);
+    fSinCos(Unknown1D4 * -0.5f, &sine, &cosine);
     tquat flip(cosine, sine, 0.0f, 0.0f);
-    tquat combined = func_0012F0F8(rotation, flip);
+    tquat combined = multiplyQuats(rotation, flip);
     rotation = combined;
-    Unknown170 = func_0012F0F8(Unknown170, rotation);
+    Unknown170 = multiplyQuats(Unknown170, rotation);
     ASSERT(this);
-    func_00112BD8();
+    updateOrientationImplicit();
     const tRiderRootView* root = reinterpret_cast<const tRiderRootView*>(static_cast<cBoarder*>(this));
     t3Vector middle = root->Unknown473C * root->Unknown472C;
     t4Vector pivot(0.0f, 0.0f, middle.Vector.Z, 0.0f);
@@ -548,7 +548,7 @@ void cGateLaunchControl::update(const tControlCmd& cmd)
     }
     if (rider->Unknown238.X == 1.0f) {
         if (rider->Unknown424 != 2) {
-            rider->func_0010B340(2);
+            rider->setMotionState(2);
             rider = this;
         }
         rider->getUnknown46C0().func_001514E0(0x1FD, 0, 5);
@@ -579,7 +579,7 @@ void cUnknown7E0Control::gainFocus(int previous)
     tUnknown7E0ControlState::Unknown18 = tUnknown7E0ControlState::Unknown08 < Unknown150 * Unknown180 || Unknown1A0.Vector.Z < tUnknown7E0ControlState::Unknown08;
     Unknown250.clear();
     Unknown25C.clear();
-    func_0010A2C0(&this->tUnknown7E0ControlState::Unknown20, &this->tUnknown7E0ControlState::Unknown1C);
+    getAirTurn(&this->tUnknown7E0ControlState::Unknown20, &this->tUnknown7E0ControlState::Unknown1C);
 }
 #endif
 
@@ -596,7 +596,7 @@ void cUnknown7E0Control::update(const tControlCmd& cmd)
         Unknown1F0.clear();
         if (animation == 0x54) {
             if (stick.Reset) {
-                func_00107070(101.46069f);
+                resetToPath(101.46069f);
             }
             return;
         }
@@ -606,7 +606,7 @@ void cUnknown7E0Control::update(const tControlCmd& cmd)
     } else if (Unknown150 * Unknown180 < 0.0f && !tUnknown7E0ControlState::Unknown14 && Unknown420 != 2) {
         tUnknown7E0ControlState::Unknown18 ^= 1;
         Unknown1B4 ^= 1;
-        func_001129E8(Unknown1A0, 3.1415927f);
+        rotateOrientation(Unknown1A0, 3.1415927f);
         cUnknown151980* player = reinterpret_cast<cUnknown151980*>(Unknown6CF4);
         player->setHeadingOffset(Unknown1B4 ? 3.1415927f : 0.0f);
         player->Unknown0C = Unknown1B4 != 0;
@@ -694,8 +694,8 @@ void cUnknown7E0Control::update(const tControlCmd& cmd)
             } else if (-3.1415927f < angle && angle < -1.57079637f) {
                 func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x5A, 0, 5);
             }
-            func_00107CB0(getScoring()->func_001374F0(Unknown1B4));
-            func_0010B330(0x10);
+            flagEventBoostPowerUp(getScoring()->evLateSpin(Unknown1B4));
+            setControlState(0x10);
             return;
         }
     } else if (tUnknown7E0ControlState::Unknown1C != 0.0f) {
@@ -703,11 +703,11 @@ void cUnknown7E0Control::update(const tControlCmd& cmd)
         float step = bracket(-limit, tUnknown7E0ControlState::Unknown1C, limit);
         float sine;
         float cosine;
-        func_00218128(step * 0.5f, &sine, &cosine);
+        fSinCos(step * 0.5f, &sine, &cosine);
         tquat turn(cosine, sine * tUnknown7E0ControlState::Unknown20, sine * tUnknown7E0ControlState::Unknown24,
                    sine * tUnknown7E0ControlState::Unknown28);
         Unknown170 *= turn;
-        func_00112BD8();
+        updateOrientationImplicit();
         tUnknown7E0ControlState::Unknown1C -= step;
         Unknown1F0.clear();
     }
@@ -717,7 +717,7 @@ void cUnknown7E0Control::update(const tControlCmd& cmd)
     }
     func_0013C838(this, cmd, free);
     if (stick.Reset) {
-        func_00107070(101.46069f);
+        resetToPath(101.46069f);
     }
 }
 #endif
@@ -741,11 +741,11 @@ extern "C" void func_0013C838(cUnknown7E0Control* control, const tControlCmd& cm
         control->func_0013CA88(b, rate, control->tUnknown7E0ControlState::Unknown0C, control->Unknown25C);
         control->func_0013CA88(a, rate, control->tUnknown7E0ControlState::Unknown08, control->Unknown250);
         if (second != control->Unknown25C.X) {
-            control->func_001129E8(control->Unknown190, (second - control->Unknown25C.X) * 1.74532926f);
+            control->rotateOrientation(control->Unknown190, (second - control->Unknown25C.X) * 1.74532926f);
         }
         if (first != control->Unknown250.X) {
-            control->func_001129E8(control->Unknown1A0, (first - control->Unknown250.X) * 1.74532926f);
-            control->func_001129E8(control->Unknown180, (first - control->Unknown250.X) * -0.34906584f);
+            control->rotateOrientation(control->Unknown1A0, (first - control->Unknown250.X) * 1.74532926f);
+            control->rotateOrientation(control->Unknown180, (first - control->Unknown250.X) * -0.34906584f);
         }
     } else {
         control->Unknown250.RateSlide(0.0f, rate);

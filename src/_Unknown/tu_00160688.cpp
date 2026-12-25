@@ -7,9 +7,9 @@
 #include "string.h"
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00160688", func_00160688__FPCci);
+INCLUDE_ASM("_Unknown/tu_00160688", getHash__FPCci);
 #ifdef SKIP_ASM
-int func_00160688(const char* name, int length)
+int getHash(const char* name, int length)
 {
     int left = length ? length : -1;
     int hash = 0;
@@ -23,27 +23,27 @@ int func_00160688(const char* name, int length)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00160688", func_001606D8__FPPvi);
+INCLUDE_ASM("_Unknown/tu_00160688", getAddress__FPPvi);
 #ifdef SKIP_ASM
-void* func_001606D8(void** file, int offset)
+void* getAddress(void** file, int offset)
 {
     return static_cast<char*>(*file) + offset;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00160688", func_001606E8__FPPviPCci);
+INCLUDE_ASM("_Unknown/tu_00160688", findNode__FPPviPCci);
 #ifdef SKIP_ASM
-int func_001606E8(void** file, int offset, const char* name, int hash)
+int findNode(void** file, int offset, const char* name, int hash)
 {
-    tCamFileNode* node = static_cast<tCamFileNode*>(func_001606D8(file, offset));
+    tCamFileNode* node = static_cast<tCamFileNode*>(getAddress(file, offset));
     if (node->Left != -1) {
-        int found = func_001606E8(file, node->Left, name, hash);
+        int found = findNode(file, node->Left, name, hash);
         if (found != -1) {
             return found;
         }
     }
     if (node->Right != -1) {
-        int found = func_001606E8(file, node->Right, name, hash);
+        int found = findNode(file, node->Right, name, hash);
         if (found != -1) {
             return found;
         }
@@ -55,29 +55,29 @@ int func_001606E8(void** file, int offset, const char* name, int hash)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00160688", func_001607B8__FPPvPCc);
+INCLUDE_ASM("_Unknown/tu_00160688", findByName__FPPvPCc);
 #ifdef SKIP_ASM
-int func_001607B8(void** file, const char* name)
+int findByName(void** file, const char* name)
 {
     int root = static_cast<tCamFileHeader*>(*file)->Root;
     if (root != -1) {
-        return func_001606E8(file, root, name, func_00160688(name, 0));
+        return findNode(file, root, name, getHash(name, 0));
     }
     return -1;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00160688", func_00160828__FPPvPCci);
+INCLUDE_ASM("_Unknown/tu_00160688", findRecord__FPPvPCci);
 #ifdef SKIP_ASM
-void* func_00160828(void** file, const char* name, int kind)
+void* findRecord(void** file, const char* name, int kind)
 {
     int offset = static_cast<tCamFileHeader*>(*file)->First[kind];
     if (offset != -1) {
-        int hash = func_00160688(name, 0);
+        int hash = getHash(name, 0);
         do {
-            tCamFileRecord* record = static_cast<tCamFileRecord*>(func_001606D8(file, offset));
+            tCamFileRecord* record = static_cast<tCamFileRecord*>(getAddress(file, offset));
             if (record->Hash == hash && libc__strcmp(record->Name, name) == 0) {
-                return func_001606D8(file, record->Data);
+                return getAddress(file, record->Data);
             }
             offset = record->Next;
         } while (offset != -1);
@@ -86,19 +86,19 @@ void* func_00160828(void** file, const char* name, int kind)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00160688", func_001608F0__FPPvPCcT1i);
+INCLUDE_ASM("_Unknown/tu_00160688", findRecordOfNode__FPPvPCcT1i);
 #ifdef SKIP_ASM
-void* func_001608F0(void** file, const char* name, const char* suffix, int kind)
+void* findRecordOfNode(void** file, const char* name, const char* suffix, int kind)
 {
-    int offset = func_001607B8(file, suffix);
+    int offset = findByName(file, suffix);
     if (offset != -1) {
-        offset = static_cast<tCamFileNode*>(func_001606D8(file, offset))->First;
+        offset = static_cast<tCamFileNode*>(getAddress(file, offset))->First;
         if (offset != -1) {
-            int hash = func_00160688(name, 0);
+            int hash = getHash(name, 0);
             do {
-                tCamFileRecord* record = static_cast<tCamFileRecord*>(func_001606D8(file, offset));
+                tCamFileRecord* record = static_cast<tCamFileRecord*>(getAddress(file, offset));
                 if (record->Hash == hash && libc__strcmp(record->Name, name) == 0) {
-                    return func_001606D8(file, record->Data);
+                    return getAddress(file, record->Data);
                 }
                 offset = record->NextWithSuffix;
             } while (offset != -1);
@@ -108,25 +108,25 @@ void* func_001608F0(void** file, const char* name, const char* suffix, int kind)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00160688", func_001609C8__FPPvi);
+INCLUDE_ASM("_Unknown/tu_00160688", getFirstRecord__FPPvi);
 #ifdef SKIP_ASM
-void* func_001609C8(void** file, int kind)
+void* getFirstRecord(void** file, int kind)
 {
     int offset = static_cast<tCamFileHeader*>(*file)->First[kind];
     if (offset != -1) {
-        return func_001606D8(file, static_cast<tCamFileRecord*>(func_001606D8(file, offset))->Data);
+        return getAddress(file, static_cast<tCamFileRecord*>(getAddress(file, offset))->Data);
     }
     return 0;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00160688", func_00160A20__FPPvPvi);
+INCLUDE_ASM("_Unknown/tu_00160688", getNextRecord__FPPvPvi);
 #ifdef SKIP_ASM
-void* func_00160A20(void** file, void* data, int kind)
+void* getNextRecord(void** file, void* data, int kind)
 {
     int offset = static_cast<tCamFileRecord*>(data)[-1].Next;
     if (offset != -1) {
-        return func_001606D8(file, static_cast<tCamFileRecord*>(func_001606D8(file, offset))->Data);
+        return getAddress(file, static_cast<tCamFileRecord*>(getAddress(file, offset))->Data);
     }
     return 0;
 }
@@ -140,16 +140,16 @@ extern "C" void func_00160A70(void** file, const char* name)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00160688", func_00160AA0__14cOfflineObjectPCcPPvT2i);
+INCLUDE_ASM("_Unknown/tu_00160688", find__14cOfflineObjectPCcPPvT2i);
 #ifdef SKIP_ASM
-void* cOfflineObject::func_00160AA0(const char* name, void** file, void** fallback, int kind)
+void* cOfflineObject::find(const char* name, void** file, void** fallback, int kind)
 {
     void* data = 0;
     if (file) {
-        data = func_00160828(file, name, kind);
+        data = findRecord(file, name, kind);
     }
     if (!data && fallback) {
-        data = func_00160828(fallback, name, kind);
+        data = findRecord(fallback, name, kind);
     }
     return data;
 }
@@ -161,16 +161,16 @@ void* cOfflineObject::func_00160B08(const char* name, const char* suffix, void**
 {
     void* data = 0;
     if (file) {
-        data = func_001608F0(file, name, suffix, kind);
+        data = findRecordOfNode(file, name, suffix, kind);
     }
     if (!data && fallback) {
-        data = func_001608F0(fallback, name, suffix, kind);
+        data = findRecordOfNode(fallback, name, suffix, kind);
     }
     if (!data) {
-        data = func_00160AA0(name, file, fallback, kind);
+        data = find(name, file, fallback, kind);
     }
     return data;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00160688", _GLOBAL_$I$func_00160688__FPCci);
+INCLUDE_ASM("_Unknown/tu_00160688", _GLOBAL_$I$getHash__FPCci);

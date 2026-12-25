@@ -1,5 +1,5 @@
 // Descriptive file name (the real one isn't known): the race and heat setup, the object at 0x1648 of the table
-// (SSX Tricky's tAIUnknown320C).
+// (SSX Tricky's cWorldCircuit).
 #include "common.h"
 #ifdef SKIP_ASM
 #include "main/gametable.h"
@@ -21,15 +21,15 @@ struct tUnknownKey {
     /* 0x4 */ int Unknown4;
 };
 
-extern tAIUnknownTable D_0027A598;
+extern cGameData gGameData;
 extern tHeatDef D_0027E888[6];
 extern tHeatDef D_0027E918[6];
 extern int D_002C4690;
 extern int D_002C4694;
 extern int D_0027BBFC;
 extern int D_002AF8C0[4]; // what each medal is worth
-extern "C" void func_0015A890(tAIUnknown320C* self, int amount);
-extern "C" void func_001599D8(tAIUnknown320C* self, int before, int after, int medal);
+extern "C" void func_0015A890(cWorldCircuit* self, int amount);
+extern "C" void func_001599D8(cWorldCircuit* self, int before, int after, int medal);
 int func_00159328(int value, int track);
 int func_00159388(int value);
 extern "C" void func_0025A770(void* base, int count, int size, int (*compare)(const void*, const void*));
@@ -42,7 +42,7 @@ struct tOutfitStep {
 };
 extern tOutfitStep* D_0027E848[8];
 extern tRiderDef D_0027C380[];
-extern tAIUnknownRoster D_0027B810;
+extern tRaceRoster D_0027B810;
 
 
 // A piece of news for the results screens (D_0027E9A8; descriptive names).
@@ -74,13 +74,13 @@ extern tBoardDef D_0027E0C0[];
 extern tRiderCourseDefs D_0027C920[];
 
 extern tUnknownKey D_0027EC00[][6];
-int func_0015A6B0(tAIUnknown320C* self);
-int func_0015A498(tAIUnknown320C* self);
-void func_0015A5A0(tAIUnknown320C* self);
-void func_0015A6A8(tAIUnknown320C* self);
-void func_0015A460(tAIUnknown320C* self);
-unsigned int func_0015A570(tAIUnknown320C* self, unsigned int heat);
-int func_0015A390(tAIUnknown320C* self, int player, int rider);
+int func_0015A6B0(cWorldCircuit* self);
+int func_0015A498(cWorldCircuit* self);
+void func_0015A5A0(cWorldCircuit* self);
+void func_0015A6A8(cWorldCircuit* self);
+void func_0015A460(cWorldCircuit* self);
+unsigned int func_0015A570(cWorldCircuit* self, unsigned int heat);
+int func_0015A390(cWorldCircuit* self, int player, int rider);
 
 #endif
 
@@ -163,37 +163,37 @@ int func_001593A0(const tUnknownKey* first, const tUnknownKey* second)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00159268", __14tAIUnknown320C);
+INCLUDE_ASM("_Unknown/tu_00159268", __13cWorldCircuit);
 #ifdef SKIP_ASM
-tAIUnknown320C::tAIUnknown320C()
+cWorldCircuit::cWorldCircuit()
 {
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00159268", _$_14tAIUnknown320C);
+INCLUDE_ASM("_Unknown/tu_00159268", _$_13cWorldCircuit);
 #ifdef SKIP_ASM
-tAIUnknown320C::~tAIUnknown320C()
+cWorldCircuit::~cWorldCircuit()
 {
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00159268", func_001593E0__14tAIUnknown320CP10tRiderSlot);
+INCLUDE_ASM("_Unknown/tu_00159268", func_001593E0__13cWorldCircuitP10tRiderSlot);
 #ifdef SKIP_ASM
 // 89.75%: retail adds the offsets to the table's address; ours folds the first into the address
-void tAIUnknown320C::func_001593E0(tRiderSlot* slot)
+void cWorldCircuit::func_001593E0(tRiderSlot* slot)
 {
     Slot = slot;
     Heat = 0;
-    tAIUnknownTable* table = &D_0027A598;
+    cGameData* table = &gGameData;
     Options = table->getOptions();
     Race = &table->Roster;
     Results = reinterpret_cast<tHeatResults*>(table->Unknown1674);
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00159268", func_00159410__14tAIUnknown320C);
+INCLUDE_ASM("_Unknown/tu_00159268", isLastCourse__13cWorldCircuit);
 #ifdef SKIP_ASM
-int tAIUnknown320C::func_00159410()
+int cWorldCircuit::isLastCourse()
 {
     int index;
     if (Race->Mode == 4) {
@@ -208,18 +208,18 @@ int tAIUnknown320C::func_00159410()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00159268", func_00159470__14tAIUnknown320C);
+INCLUDE_ASM("_Unknown/tu_00159268", func_00159470__13cWorldCircuit);
 #ifdef SKIP_ASM
-int tAIUnknown320C::func_00159470()
+int cWorldCircuit::func_00159470()
 {
     return D_002C4690;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00159268", func_00159478__14tAIUnknown320C);
+INCLUDE_ASM("_Unknown/tu_00159268", func_00159478__13cWorldCircuit);
 #ifdef SKIP_ASM
 // 97.61%: the constant 4 of the mode test is loaded later than retail loads it
-void tAIUnknown320C::func_00159478()
+void cWorldCircuit::func_00159478()
 {
     Unknown18 = 0.0f;
     if (Race->Mode == 4) {
@@ -252,19 +252,19 @@ void tAIUnknown320C::func_00159478()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00159268", func_001595E0__14tAIUnknown320C);
+INCLUDE_ASM("_Unknown/tu_00159268", func_001595E0__13cWorldCircuit);
 #ifdef SKIP_ASM
-void tAIUnknown320C::func_001595E0()
+void cWorldCircuit::func_001595E0()
 {
     Heat = 0;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00159268", func_001595E8__14tAIUnknown320C);
+INCLUDE_ASM("_Unknown/tu_00159268", func_001595E8__13cWorldCircuit);
 #ifdef SKIP_ASM
 // The end of a race or heat: the medal for the place, the money for a better medal and the unlocks.
 // 84.7%: registers; 12 bytes shorter (ours shares more of the career accesses)
-void tAIUnknown320C::func_001595E8()
+void cWorldCircuit::func_001595E8()
 {
     D_002C4694 = 0;
     D_002C4690 = 0;
@@ -272,7 +272,7 @@ void tAIUnknown320C::func_001595E8()
     int now;
     int place;
     int mode = Race->Mode;
-    if ((mode == 4 || mode == 5) && (mode != 4 || func_00154078(&D_0027A598) == 3)) {
+    if ((mode == 4 || mode == 5) && (mode != 4 || func_00154078(&gGameData) == 3)) {
         place = 3;
         int best;
         if (Race->Mode == 5) {
@@ -345,9 +345,9 @@ void tAIUnknown320C::func_001595E8()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00159268", func_00159938__14tAIUnknown320C);
+INCLUDE_ASM("_Unknown/tu_00159268", func_00159938__13cWorldCircuit);
 #ifdef SKIP_ASM
-int tAIUnknown320C::func_00159938()
+int cWorldCircuit::func_00159938()
 {
     if (Race->Mode == 4) {
         func_0015A6B0(this);
@@ -373,7 +373,7 @@ INCLUDE_ASM("_Unknown/tu_00159268", func_001599D8);
 // Records what the race or heat just won: news entries for the trick goals, the next venue, the outfits, boards and
 // levels that the money reaches, and the mode's unlocks.
 // 75.01%: registers, the news entries' addressing and the venue's outfit byte
-extern "C" void func_001599D8(tAIUnknown320C* self, int before, int after, int medal)
+extern "C" void func_001599D8(cWorldCircuit* self, int before, int after, int medal)
 {
     ASSERT(after >= before);
     if (medal != 3) {
@@ -381,8 +381,8 @@ extern "C" void func_001599D8(tAIUnknown320C* self, int before, int after, int m
     }
     int player;
     for (player = 0; player < 4; player++) {
-        if (D_0027A598.func_00152EE8(player)) {
-            tRiderCareer* career = D_0027A598.func_00154B40(player);
+        if (gGameData.func_00152EE8(player)) {
+            tRiderCareer* career = gGameData.func_00154B40(player);
             tRiderDoneSet* done = reinterpret_cast<tRiderDoneSet*>(&career->Unknown18);
             int count = 0;
             if (func_00154B78(done, 0)) {
@@ -400,18 +400,18 @@ extern "C" void func_001599D8(tAIUnknown320C* self, int before, int after, int m
             if (func_00154B78(done, 2)) {
                 count++;
                 if (count == 3 && !career->Unknown2C) {
-                    addNews(player, 9, D_0027A598.func_00154C60(player));
+                    addNews(player, 9, gGameData.func_00154C60(player));
                 }
             }
-            int value = D_0027A598.func_00154AB0(player);
+            int value = gGameData.func_00154AB0(player);
             if (value > 0) {
                 addNews(player, 10, value);
             }
         }
     }
     for (player = 0; player < 4; player++) {
-        if (D_0027A598.func_00152EE8(player)) {
-            tRiderCareer* career = D_0027A598.func_00154B40(player);
+        if (gGameData.func_00152EE8(player)) {
+            tRiderCareer* career = gGameData.func_00154B40(player);
             tRiderDoneSet* done = reinterpret_cast<tRiderDoneSet*>(&career->Unknown18);
             int count = 0;
             if (func_00154B78(done, 0)) {
@@ -548,43 +548,43 @@ extern "C" void func_001599D8(tAIUnknown320C* self, int before, int after, int m
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00159268", func_0015A390__FP14tAIUnknown320Cii);
+INCLUDE_ASM("_Unknown/tu_00159268", func_0015A390__FP13cWorldCircuitii);
 #ifdef SKIP_ASM
 // Fills one player of the race: from the player's slot when there is no rider given.
-int func_0015A390(tAIUnknown320C* self, int player, int rider)
+int func_0015A390(cWorldCircuit* self, int player, int rider)
 {
     ASSERT(player < 6);
     if (rider < 0) {
         tRiderSlot* slot = self->Slot;
         slot->Unknown04 = self->Options->Unknown740[slot->Index];
-        reinterpret_cast<tAIUnknownTable*>(self)->func_00158808(slot, &self->Race->Players[player]);
+        reinterpret_cast<cGameData*>(self)->func_00158808(slot, &self->Race->Players[player]);
         self->Race->Players[player].Unknown5C = self->Unknown18;
         return 1;
     }
-    reinterpret_cast<tAIUnknownTable*>(self)->func_00158C78(
+    reinterpret_cast<cGameData*>(self)->func_00158C78(
         &D_0027C380[rider], reinterpret_cast<const char*>(&self->Slot->Career->Unknown64[rider]),
         &self->Race->Players[player]);
     return 0;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00159268", func_0015A460__FP14tAIUnknown320C);
+INCLUDE_ASM("_Unknown/tu_00159268", func_0015A460__FP13cWorldCircuit);
 #ifdef SKIP_ASM
 // 77.86%: the loads of the race, the slot and the options are ordered differently
-void func_0015A460(tAIUnknown320C* self)
+void func_0015A460(cWorldCircuit* self)
 {
     tRiderSlot* slot = self->Slot;
     tRacePlayer* player = self->Race->Players;
     self->Race->NumPlayers = 1;
     slot->Unknown04 = self->Options->Unknown740[slot->Index];
-    reinterpret_cast<tAIUnknownTable*>(self)->func_00158808(slot, player);
+    reinterpret_cast<cGameData*>(self)->func_00158808(slot, player);
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00159268", func_0015A498__FP14tAIUnknown320C);
+INCLUDE_ASM("_Unknown/tu_00159268", func_0015A498__FP13cWorldCircuit);
 #ifdef SKIP_ASM
 // 64.22%: the key row's address and the call for the heat are ordered differently
-int func_0015A498(tAIUnknown320C* self)
+int func_0015A498(cWorldCircuit* self)
 {
     int result = 0;
     self->Race->NumPlayers = 6;
@@ -601,10 +601,10 @@ int func_0015A498(tAIUnknown320C* self)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00159268", func_0015A570__FP14tAIUnknown320CUi);
+INCLUDE_ASM("_Unknown/tu_00159268", func_0015A570__FP13cWorldCircuitUi);
 #ifdef SKIP_ASM
 // 71.08%: the last choice is laid out with another branch
-unsigned int func_0015A570(tAIUnknown320C* self, unsigned int heat)
+unsigned int func_0015A570(cWorldCircuit* self, unsigned int heat)
 {
     ASSERT(heat >= 0x18);
     heat -= 0x18;
@@ -616,9 +616,9 @@ unsigned int func_0015A570(tAIUnknown320C* self, unsigned int heat)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00159268", func_0015A5A0__FP14tAIUnknown320C);
+INCLUDE_ASM("_Unknown/tu_00159268", func_0015A5A0__FP13cWorldCircuit);
 #ifdef SKIP_ASM
-void func_0015A5A0(tAIUnknown320C* self)
+void func_0015A5A0(cWorldCircuit* self)
 {
     int order[8];
     int i;
@@ -637,18 +637,18 @@ void func_0015A5A0(tAIUnknown320C* self)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00159268", func_0015A6A8__FP14tAIUnknown320C);
+INCLUDE_ASM("_Unknown/tu_00159268", func_0015A6A8__FP13cWorldCircuit);
 #ifdef SKIP_ASM
-void func_0015A6A8(tAIUnknown320C* self)
+void func_0015A6A8(cWorldCircuit* self)
 {
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00159268", func_0015A6B0__FP14tAIUnknown320C);
+INCLUDE_ASM("_Unknown/tu_00159268", func_0015A6B0__FP13cWorldCircuit);
 #ifdef SKIP_ASM
 // Puts the heat's finishing order into its keys and sorts them for the next one; returns 0 after the last heat.
 // 75.11%: register use in the loop over the places and the swap differ
-int func_0015A6B0(tAIUnknown320C* self)
+int func_0015A6B0(cWorldCircuit* self)
 {
     ASSERT(self->Race->Mode == 4);
     int heat = self->Heat;
@@ -693,7 +693,7 @@ int func_0015A6B0(tAIUnknown320C* self)
 INCLUDE_ASM("_Unknown/tu_00159268", func_0015A890);
 #ifdef SKIP_ASM
 // 93.2%: the loads of the outfit steps in the search differ
-extern "C" void func_0015A890(tAIUnknown320C* self, int amount)
+extern "C" void func_0015A890(cWorldCircuit* self, int amount)
 {
     for (int i = 0; i < 0x18; i++) {
         tRiderShorts* counts = &self->Slot->Career->Unknown64[i];

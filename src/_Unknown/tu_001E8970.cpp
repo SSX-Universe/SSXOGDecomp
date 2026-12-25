@@ -153,7 +153,7 @@ struct tUnknownRiderLooks {
 };
 // The parts of each level of detail for each body, and for each head.
 extern int D_00296EF0[][5][3];
-extern "C" void* func_00237128(const char* name, int flags);
+extern "C" void* FILE_loadpack(const char* name, int flags);
 // The files of each part: the rider's own, then the ones kept for both players.
 extern const char* D_00297850[][2];
 extern const char* D_002978D0[][2];
@@ -365,35 +365,35 @@ extern "C" void func_001E9070(tUnknown1E8970* object, cBoarder* boarder, int kin
     tUnknownRiderLooks* looks = *reinterpret_cast<tUnknownRiderLooks**>(rider + 0x394);
     slot.clear();
     if (((*reinterpret_cast<unsigned int*>(&flags) >> 2) & 1)) {
-        slot.Handles[2] = reinterpret_cast<int>(func_00237128(D_002C5418, 0x10));
+        slot.Handles[2] = reinterpret_cast<int>(FILE_loadpack(D_002C5418, 0x10));
     }
     if (((*reinterpret_cast<unsigned int*>(&flags) >> 0) & 1)) {
         if (((*reinterpret_cast<unsigned int*>(&flags) >> 3) & 1)) {
-            slot.Handles[0] = reinterpret_cast<int>(func_00237128(D_00297850[looks->Unknown38][0], 0x10));
+            slot.Handles[0] = reinterpret_cast<int>(FILE_loadpack(D_00297850[looks->Unknown38][0], 0x10));
         }
         if (((*reinterpret_cast<unsigned int*>(&flags) >> 4) & 1)) {
-            slot.Handles[1] = reinterpret_cast<int>(func_00237128(D_002978D0[looks->Unknown40][0], 0x10));
+            slot.Handles[1] = reinterpret_cast<int>(FILE_loadpack(D_002978D0[looks->Unknown40][0], 0x10));
         }
     } else {
         if (((*reinterpret_cast<unsigned int*>(&flags) >> 3) & 1)) {
-            slot.Handles[0] = reinterpret_cast<int>(func_00237128(D_00297850[looks->Unknown38][1], 0x10));
+            slot.Handles[0] = reinterpret_cast<int>(FILE_loadpack(D_00297850[looks->Unknown38][1], 0x10));
         }
         if (((*reinterpret_cast<unsigned int*>(&flags) >> 4) & 1)) {
-            slot.Handles[1] = reinterpret_cast<int>(func_00237128(D_002978D0[looks->Unknown40][1], 0x10));
+            slot.Handles[1] = reinterpret_cast<int>(FILE_loadpack(D_002978D0[looks->Unknown40][1], 0x10));
         }
     }
     if (((*reinterpret_cast<unsigned int*>(&flags) >> 7) & 1)) {
-        slot.MoreHandles[0] = reinterpret_cast<int>(func_00237128(D_00297C00[looks->Unknown3C][2], 0x10));
-        slot.MoreHandles[1] = reinterpret_cast<int>(func_00237128(D_00297C00[looks->Unknown3C][3], 0x10));
-        slot.MoreHandles[5] = reinterpret_cast<int>(func_00237128(D_00297C00[looks->Unknown3C][0], 0x10));
-        slot.MoreHandles[6] = reinterpret_cast<int>(func_00237128(D_00297C00[looks->Unknown3C][1], 0x10));
+        slot.MoreHandles[0] = reinterpret_cast<int>(FILE_loadpack(D_00297C00[looks->Unknown3C][2], 0x10));
+        slot.MoreHandles[1] = reinterpret_cast<int>(FILE_loadpack(D_00297C00[looks->Unknown3C][3], 0x10));
+        slot.MoreHandles[5] = reinterpret_cast<int>(FILE_loadpack(D_00297C00[looks->Unknown3C][0], 0x10));
+        slot.MoreHandles[6] = reinterpret_cast<int>(FILE_loadpack(D_00297C00[looks->Unknown3C][1], 0x10));
     }
     if (((*reinterpret_cast<unsigned int*>(&flags) >> 6) & 1)) {
-        slot.MoreHandles[2] = reinterpret_cast<int>(func_00237128(D_002979F0[looks->Unknown34][0], 0x10));
-        slot.MoreHandles[3] = reinterpret_cast<int>(func_00237128(D_002979F0[looks->Unknown34][1], 0x10));
+        slot.MoreHandles[2] = reinterpret_cast<int>(FILE_loadpack(D_002979F0[looks->Unknown34][0], 0x10));
+        slot.MoreHandles[3] = reinterpret_cast<int>(FILE_loadpack(D_002979F0[looks->Unknown34][1], 0x10));
     }
     if (((*reinterpret_cast<unsigned int*>(&flags) >> 5) & 1)) {
-        slot.MoreHandles[4] = reinterpret_cast<int>(func_00237128(D_00297EA0[looks->Unknown30], 0x10));
+        slot.MoreHandles[4] = reinterpret_cast<int>(FILE_loadpack(D_00297EA0[looks->Unknown30], 0x10));
     }
     slot.Data = rider;
     slot.State = 2;
@@ -724,9 +724,9 @@ INCLUDE_ASM("_Unknown/tu_001E8970", func_001E9D30__FPv);
 void func_001E9D30(void* block)
 {
     if (isInPool(&D_00298590, block)) {
-        func_002108C0(&D_00298590, block);
-    } else if (isInPool(&D_0028AC20, block)) {
-        func_002108C0(&D_0028AC20, block);
+        MemPool_Free(&D_00298590, block);
+    } else if (isInPool(&gBlockMan, block)) {
+        MemPool_Free(&gBlockMan, block);
     } else {
         REAL__MEM_free(block);
     }

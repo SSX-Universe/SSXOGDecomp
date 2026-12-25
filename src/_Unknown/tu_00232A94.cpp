@@ -66,11 +66,11 @@ static inline void runbiquad(BIQUAD* filter, int frames, const short* in, short*
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00232A94", func_00232A94);
+INCLUDE_ASM("_Unknown/tu_00232A94", MIXI_convertfloatto16);
 #ifdef SKIP_ASM
 // 0.0%: the original is hand-written assembly; this C++ does the same, checked against the assembly
 // The original is assembly. Clamps floats to 16 bits: the odd ones one at a time, then four at a time, at least four.
-extern "C" void func_00232A94(int count, const float* src, short* dest)
+extern "C" void MIXI_convertfloatto16(int count, const float* src, short* dest)
 {
     for (int odd = count & 3; odd > 0; odd--, count--) {
         float x = *src++;
@@ -94,11 +94,11 @@ extern "C" void func_00232A94(int count, const float* src, short* dest)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00232A94", func_00232B64);
+INCLUDE_ASM("_Unknown/tu_00232A94", MIXI_convertmixto16);
 #ifdef SKIP_ASM
 // 0.0%: the original is hand-written assembly; this C++ does the same, checked against the assembly
 // The original is assembly (MMI). Turns mix samples into 16 bits, 16 at a time: drops the 7 fraction bits and clamps.
-extern "C" void func_00232B64(int frames, const int* src, short* dest)
+extern "C" void MIXI_convertmixto16(int frames, const int* src, short* dest)
 {
     do {
         for (int i = 0; i < 16; i++) {
@@ -132,10 +132,10 @@ extern "C" void func_00232BE8(SFILTERNODE* node)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00232A94", func_00232C08);
+INCLUDE_ASM("_Unknown/tu_00232A94", SFILTER_modifyLPFRC);
 #ifdef SKIP_ASM
 // 86.7%: same logic, checked against the assembly; register choice and instruction order differ
-extern "C" void func_00232C08(SFILTERNODE* node, float cutoff)
+extern "C" void SFILTER_modifyLPFRC(SFILTERNODE* node, float cutoff)
 {
     LOWPASSSTATE* state = reinterpret_cast<LOWPASSSTATE*>(node);
     int gain = static_cast<int>(cutoff * 32768.0f);
@@ -158,7 +158,7 @@ extern "C" int func_00232C38(SFILTERNODE* node, int frames, short* temp, short* 
             return result;
         }
     }
-    func_0022D7D0(out, temp, frames * 2);
+    SNDI_memcpy(out, temp, frames * 2);
     state->process(&state->last, frames, out);
     return frames;
 }

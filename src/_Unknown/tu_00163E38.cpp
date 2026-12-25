@@ -10,7 +10,7 @@ INCLUDE_ASM("_Unknown/tu_00163E38", __8CamScenePCcPPvT2);
 #ifdef SKIP_ASM
 CamScene::CamScene(const char* name, void** file, void** fallback)
 {
-    Data = static_cast<tCamSceneData*>(func_00160AA0(name, file, fallback, 5));
+    Data = static_cast<tCamSceneData*>(find(name, file, fallback, 5));
 }
 #endif
 
@@ -30,9 +30,9 @@ INCLUDE_ASM("_Unknown/tu_00163E38", func_00163F00__FPv);
 void func_00163F00(void* block)
 {
     if (isInPool(&D_00298590, block)) {
-        func_002108C0(&D_00298590, block);
-    } else if (isInPool(&D_0028AC20, block)) {
-        func_002108C0(&D_0028AC20, block);
+        MemPool_Free(&D_00298590, block);
+    } else if (isInPool(&gBlockMan, block)) {
+        MemPool_Free(&gBlockMan, block);
     } else {
         REAL__MEM_free(block);
     }

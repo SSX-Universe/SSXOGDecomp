@@ -338,14 +338,14 @@ void cPS2Device::ConvertToBxFormat(void* buffer)
             Unknown10 = (Unknown0C & 8) ? -1.0f : (Unknown0C & 4) ? 1.0f : 0.0f;
             Unknown14 = (Unknown0C & 1) ? -1.0f : (Unknown0C & 2) ? 1.0f : 0.0f;
         }
-        func_00182798();
+        updateKey();
     }
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00182A48", func_00182868__10cPS2Deviceii);
+INCLUDE_ASM("_Unknown/tu_00182A48", setSmallMotor__10cPS2Deviceii);
 #ifdef SKIP_ASM
-void cPS2Device::func_00182868(int on, int frames)
+void cPS2Device::setSmallMotor(int on, int frames)
 {
     if (Unknown44) {
         MotorsChanged = 1;
@@ -355,9 +355,9 @@ void cPS2Device::func_00182868(int on, int frames)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00182A48", func_00182870__10cPS2Deviceif);
+INCLUDE_ASM("_Unknown/tu_00182A48", setLargeMotor__10cPS2Deviceif);
 #ifdef SKIP_ASM
-void cPS2Device::func_00182870(int frames, float strength)
+void cPS2Device::setLargeMotor(int frames, float strength)
 {
     if (Unknown44) {
         ASSERT(strength >= 0.0f && strength <= 1.0f);
@@ -368,9 +368,9 @@ void cPS2Device::func_00182870(int frames, float strength)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00182A48", func_00182890__10cPS2Devicei);
+INCLUDE_ASM("_Unknown/tu_00182A48", setMotorsOn__10cPS2Devicei);
 #ifdef SKIP_ASM
-void cPS2Device::func_00182890(int on)
+void cPS2Device::setMotorsOn(int on)
 {
     if (Unknown44 != on) {
         Unknown44 = on;
@@ -381,9 +381,9 @@ void cPS2Device::func_00182890(int on)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00182A48", func_00182878__10cPS2Devicei);
+INCLUDE_ASM("_Unknown/tu_00182A48", hasPressure__10cPS2Devicei);
 #ifdef SKIP_ASM
-int cPS2Device::func_00182878(int button)
+int cPS2Device::hasPressure(int button)
 {
     int ok = 0;
     if (Unknown48 && (unsigned int)button < 14 && button != 7) {
@@ -393,11 +393,11 @@ int cPS2Device::func_00182878(int button)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00182A48", func_00182880__10cPS2Devicei);
+INCLUDE_ASM("_Unknown/tu_00182A48", getPressure__10cPS2Devicei);
 #ifdef SKIP_ASM
-float cPS2Device::func_00182880(int button)
+float cPS2Device::getPressure(int button)
 {
-    ASSERT(func_00182878(button));
+    ASSERT(hasPressure(button));
     return Buttons[button] / 255.0f;
 }
 #endif

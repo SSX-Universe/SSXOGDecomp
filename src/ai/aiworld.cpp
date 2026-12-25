@@ -27,9 +27,9 @@ struct tWorldModelEntry {
 };
 
 void func_00109D28(cBoarder* rider);
-void func_00222A90(cObjUnknown346488* table, tPS2TGroup* group);
-void func_00222D00(cObjUnknown346488* table, tPS2TGroup* group);
-float* func_0015BBB0(void* camera);
+void func_00222A90(cCourseData* table, tPS2TGroup* group);
+void deactivateGroup(cCourseData* table, tPS2TGroup* group);
+float* getSharedShot(void* camera);
 
 static inline cBoarder* getRider(int i)
 {
@@ -48,34 +48,34 @@ static inline int getMax(const int& a, const int& b)
     return a < b ? b : a;
 }
 
-INCLUDE_ASM("ai/aiworld", func_00104018__FP8cAIWorld);
+INCLUDE_ASM("ai/aiworld", initWorld__FP8cAIWorld);
 #ifdef SKIP_ASM
-void func_00104018(cAIWorld* world)
+void initWorld(cAIWorld* world)
 {
-    world->func_00104050();
+    world->clear();
 }
 #endif
 
-INCLUDE_ASM("ai/aiworld", func_00104020__FP8cAIWorld);
+INCLUDE_ASM("ai/aiworld", resetWorld__FP8cAIWorld);
 #ifdef SKIP_ASM
-void func_00104020(cAIWorld* world)
+void resetWorld(cAIWorld* world)
 {
-    world->func_00104050();
+    world->clear();
     func_00104210(world);
 }
 #endif
 
-INCLUDE_ASM("ai/aiworld", func_00104048__FP8cAIWorld);
+INCLUDE_ASM("ai/aiworld", shutdownWorld__FP8cAIWorld);
 #ifdef SKIP_ASM
-void func_00104048(cAIWorld* world)
+void shutdownWorld(cAIWorld* world)
 {
-    world->func_00104050();
+    world->clear();
 }
 #endif
 
-INCLUDE_ASM("ai/aiworld", func_00104050__8cAIWorld);
+INCLUDE_ASM("ai/aiworld", clear__8cAIWorld);
 #ifdef SKIP_ASM
-void cAIWorld::func_00104050()
+void cAIWorld::clear()
 {
     tAIWorldEntry* entry = Entries;
     int* slot = Slots;
@@ -95,7 +95,7 @@ INCLUDE_ASM("ai/aiworld", update__8cAIWorld);
 // 75.9%: the rider loop's exit test is copied in front of the loop (retail jumps to one test) and s-registers differ
 void cAIWorld::update()
 {
-    D_00299CC8.FwdDiffCache.func_0021DD00();
+    gCourseData.FwdDiffCache.ageHits();
     int i;
     for (i = 0; i < D_002852F8.getGame()->Unknown14->getNumRiders(); i++) {
         func_00109D28(D_002852F8.getGame()->Unknown14->Boarders[i]);
@@ -115,18 +115,18 @@ void cAIWorld::update()
     if (j < count) {
         func_001045A0();
         for (i = 0; i < count; i++) {
-            func_00104418(getRider(i)->Unknown140);
+            requestGroupsAround(getRider(i)->Unknown140);
         }
         if (useCamera) {
-            float* position = func_0015BBB0(D_002852F8.getGame()->Views[0].Unknown10);
+            float* position = getSharedShot(D_002852F8.getGame()->Views[0].Unknown10);
             t4vect point;
             point.Vector.X = position[0];
             point.Vector.Y = position[1];
             point.Vector.Z = position[2];
             point.Vector.W = 1.0f;
-            func_00104418(point);
+            requestGroupsAround(point);
         }
-        func_001045D8();
+        updateGroups();
     }
 }
 #endif
@@ -138,10 +138,10 @@ void func_00104210(cAIWorld* world)
     for (int i = 0; i < D_002852F8.getGame()->Unknown14->getNumRiders(); i++) {
         getRider(i)->Unknown42C = -1;
     }
-    for (int section = 0; section < D_00299CC8.NumGroups; section++) {
-        tPS2TGroup* group = D_00299CC8.getSection(section);
+    for (int section = 0; section < gCourseData.NumGroups; section++) {
+        tPS2TGroup* group = gCourseData.getSection(section);
         if (group) {
-            for (int n = 0; n < D_00299CC8.getNumNodes(); n++) {
+            for (int n = 0; n < gCourseData.getNumNodes(); n++) {
                 tPS2INode* node = &group->Nodes[n];
                 if (node) {
                     tGroupRef* ref = &group->Refs[node->FirstModel];
@@ -152,7 +152,7 @@ void func_00104210(cAIWorld* world)
                         flags |= 2;
                         inst->m_iFlags = flags;
                         if (!(flags & 1)) {
-                            reinterpret_cast<tWorldModelEntry*>(D_00299CC8.Unknown018)[inst->UnknownCC].Model->Flags |= 1;
+                            reinterpret_cast<tWorldModelEntry*>(gCourseData.Unknown018)[inst->UnknownCC].Model->Flags |= 1;
                         }
                         if (inst->m_pActiveNode) {
                             delete inst->m_pActiveNode;
@@ -166,16 +166,16 @@ void func_00104210(cAIWorld* world)
 }
 #endif
 
-INCLUDE_ASM("ai/aiworld", func_00104418__8cAIWorldRC6t4vect);
+INCLUDE_ASM("ai/aiworld", requestGroupsAround__8cAIWorldRC6t4vect);
 #ifdef SKIP_ASM
 // 77.3%: the clamps of the cell range compile to other movz/movn sequences and the loads are ordered differently
-void cAIWorld::func_00104418(const t4vect& position)
+void cAIWorld::requestGroupsAround(const t4vect& position)
 {
     int maxX = 0;
     int maxY = 0;
     int minX = 0x7FFFFFFF;
     int minY = 0x7FFFFFFF;
-    tWorldHeader* header = D_00299CC8.Header;
+    tWorldHeader* header = gCourseData.Header;
     int x = EA::Math::floatToInt((position.Vector.X - header->OriginX + header->GroupSize) / header->GroupSize);
     int y = EA::Math::floatToInt((position.Vector.Y - header->OriginY + header->GroupSize) / header->GroupSize);
     maxX = getMax(maxX, x);
@@ -196,9 +196,9 @@ void cAIWorld::func_00104418(const t4vect& position)
     }
     for (int i = minX; i <= maxX; i++) {
         for (int j = minY; j <= maxY; j++) {
-            int section = D_00299CC8.Header->GroupsWide * j + i;
-            ASSERT(section >= 0 && section < D_00299CC8.NumGroups);
-            func_00104700(section);
+            int section = gCourseData.Header->GroupsWide * j + i;
+            ASSERT(section >= 0 && section < gCourseData.NumGroups);
+            request(section);
         }
     }
 }
@@ -221,9 +221,9 @@ void cAIWorld::func_001045A0()
 }
 #endif
 
-INCLUDE_ASM("ai/aiworld", func_001045D8__8cAIWorld);
+INCLUDE_ASM("ai/aiworld", updateGroups__8cAIWorld);
 #ifdef SKIP_ASM
-void cAIWorld::func_001045D8()
+void cAIWorld::updateGroups()
 {
     tAIWorldEntry* e = Entries;
     int* slot = Slots;
@@ -233,10 +233,10 @@ void cAIWorld::func_001045D8()
         n--;
         if (object) {
             if (e->Flag) {
-                func_00222A90(&D_00299CC8, static_cast<tPS2TGroup*>(object));
+                func_00222A90(&gCourseData, static_cast<tPS2TGroup*>(object));
                 e->Flag = 0;
             } else if (e->Count <= 0) {
-                func_00222D00(&D_00299CC8, static_cast<tPS2TGroup*>(object));
+                deactivateGroup(&gCourseData, static_cast<tPS2TGroup*>(object));
                 e->Object = 0;
                 *slot = -1;
             }
@@ -247,9 +247,9 @@ void cAIWorld::func_001045D8()
 }
 #endif
 
-INCLUDE_ASM("ai/aiworld", func_00104680__8cAIWorld);
+INCLUDE_ASM("ai/aiworld", dropAll__8cAIWorld);
 #ifdef SKIP_ASM
-void cAIWorld::func_00104680()
+void cAIWorld::dropAll()
 {
     tAIWorldEntry* e = Entries;
     int* slot = Slots;
@@ -258,7 +258,7 @@ void cAIWorld::func_00104680()
         void* object = e->Object;
         n--;
         if (object) {
-            func_00222D00(&D_00299CC8, static_cast<tPS2TGroup*>(object));
+            deactivateGroup(&gCourseData, static_cast<tPS2TGroup*>(object));
             e->Object = 0;
             *slot = -1;
         }
@@ -268,11 +268,11 @@ void cAIWorld::func_00104680()
 }
 #endif
 
-INCLUDE_ASM("ai/aiworld", func_00104700__8cAIWorldi);
+INCLUDE_ASM("ai/aiworld", request__8cAIWorldi);
 #ifdef SKIP_ASM
-void cAIWorld::func_00104700(int id)
+void cAIWorld::request(int id)
 {
-    tPS2TGroup* object = D_00299CC8.getSection(id);
+    tPS2TGroup* object = gCourseData.getSection(id);
     if (object) {
         tAIWorldEntry* freeEntry = 0;
         tAIWorldEntry* entry = Entries;
@@ -311,17 +311,17 @@ INCLUDE_ASM("ai/aiworld", readFromReplayFrame__8cAIWorldP14cBxReplayFrame);
 #ifdef SKIP_ASM
 void cAIWorld::readFromReplayFrame(cBxReplayFrame* data)
 {
-    func_00104680();
+    dropAll();
     func_00104210(this);
     data->read(reinterpret_cast<char*>(Slots), sizeof(Slots));
     int* slot = Slots;
     tAIWorldEntry* entry = Entries;
     for (int i = 0; i < 0x6C; i++) {
         if (*slot != -1) {
-            tPS2TGroup* object = D_00299CC8.getSection(*slot);
+            tPS2TGroup* object = gCourseData.getSection(*slot);
             entry->Object = object;
             entry->Count = 1;
-            func_00222C40(&D_00299CC8, object);
+            func_00222C40(&gCourseData, object);
             entry->Flag = 0;
         } else {
             entry->Object = 0;
@@ -339,11 +339,11 @@ INCLUDE_ASM("ai/aiworld", _GLOBAL_$I$_$_8cAIWorld);
 #include "ui/overlaycolours.h"
 #endif
 
-INCLUDE_ASM("ai/aiworld", func_00104920__FP8cAIWorld);
+INCLUDE_ASM("ai/aiworld", restartWorld__FP8cAIWorld);
 #ifdef SKIP_ASM
-void func_00104920(cAIWorld* world)
+void restartWorld(cAIWorld* world)
 {
-    func_00104020(world);
+    resetWorld(world);
 }
 #endif
 

@@ -65,7 +65,7 @@ public:
 };
 // The record getters at 0x181D28 and 0x181D40 use a base of 0x90 and a stride of 0x80.
 // The terrain and camera routines take the view starting 0x20 bytes into that record.
-class cAIUnknownView {
+class cRenderView {
 public:
     /* 0x00 */ t4Vector Position;
     /* 0x10 */ t4Matrix Matrix;
@@ -84,7 +84,7 @@ struct tGameView {
     /* 0x00 */ tRect Window; // descriptive name: the part of the screen it draws to, in pixels
     /* 0x10 */ cBxCamera* Unknown10;
     /* 0x14 */ cBoarder* Unknown14;
-    /* 0x20 */ cAIUnknownView View;
+    /* 0x20 */ cRenderView View;
 
     tGameView() {}
     // Retail copies a view field by field, down to the members of View (func_00180518, func_00180848).
@@ -117,7 +117,7 @@ class cGameState : public cReplayRecordHeader {
 };
 
 // One surface's settings, as func_0021AA98 fills them (the table the game keeps at 0x1C). Size 0x60.
-struct tAIUnknown24 {
+struct tSurfData {
     /* 0x00 */ float Unknown00; // the gravity (SSX 3's Gravity)
     /* 0x04 */ float Unknown04; // the three terms of the friction, by speed
     /* 0x08 */ float Unknown08;
@@ -146,15 +146,15 @@ struct tAIUnknown24 {
 
 // The running game. In SSX Tricky it is cGameState at 0 and cGameModule at 8 (RTTI); this game's has no vtable.
 // Two of its objects (unnamed): "SnowCache" at 0x1C and "WorldConf" at 0x20.
-class cAIUnknown24 {
+class cSurfPropCache {
 public:
     void func_0021AA98();
     void func_0021B420(); // empty
 
-    /* 0x000 */ tAIUnknown24 Unknown000[18]; // one for each surface type (descriptive)
+    /* 0x000 */ tSurfData Unknown000[18]; // one for each surface type (descriptive)
 };
 
-class cAIUnknown28 {
+class cWorldConf {
 public:
     void func_00257DC0();
     void func_00259028(); // empty
@@ -165,36 +165,36 @@ public:
 class cCamControl;
 class cDebugMenu;
 class cGame;
-void func_00188F68(cGame* game); // divides the screen between the views
+void divideScreen(cGame* game); // divides the screen between the views
 
 class cGame : public cGameState {
 public:
-    cAIUnknown30* getBroadPhase() { return Unknown28; } // descriptive name
+    cOverlapMan* getBroadPhase() { return Unknown28; } // descriptive name
     // This game's functions (_Unknown/tu_00186EC8). The class has no virtual functions and no constructor here.
-    void func_00186EC8(); // SSX Tricky's Init
+    void Init(); // SSX Tricky's Init
     ~cGame(); // the end of a race (0x187A38)
     void func_00187E10(float brightness);
-    bool func_00187D68(); // as func_00187CE8, without the replay
-    int func_00187DC8();
+    bool isPausedOrInMenu(); // as isPaused, without the replay
+    int getHUDDetail();
     void func_00187DD8(int value);
-    float func_00187E00();
-    bool func_00188090(); // the split screen's direction option
-    void func_001880A0(int value);
-    void func_00188208(); // updates the views' cameras
+    float getBrightness();
+    bool getSplitMode(); // the split screen's direction option
+    void setSplitMode(int value);
+    void restartCameras(); // updates the views' cameras
     bool func_001880F0(int id); // whether the rider with this id is the one to follow
-    void func_00188ED0(); // deletes the cameras
+    void deleteViews(); // deletes the cameras
     void func_001890D0();
-    int func_00189350(); // the view of the leading rider
+    int getLeader(); // the view of the leading rider
     void func_00189730();
     void func_00189820();
     void func_00189BA8(); // updates the buckets
     void func_00188270();
-    void func_00188D40(); // makes the cameras
+    void createViews(); // makes the cameras
     void func_00189438(); // gives the leading rider the first view
     void func_00189900(); // runs the race
     void func_00189C70(); // one frame
     void func_00189640(); // restarts the race (SSX Tricky's func_00180A10)
-    bool func_00187CE8(); // true while the nodes must not update (the menu system is active, ...)
+    bool isPaused(); // true while the nodes must not update (the menu system is active, ...)
     void func_00180A10();
     bool func_0017F1F0(int id); // whether the rider with this id is the one to follow
     void func_00180030(); // makes the cameras
@@ -226,8 +226,8 @@ public:
     void func_00181C80(float value);
     float func_00181C98();
     float func_00181CB0();
-    cAIUnknownView* func_00181CC8();
-    cAIUnknownView* func_00181CE0(int index);
+    cRenderView* func_00181CC8();
+    cRenderView* func_00181CE0(int index);
     void func_00181CF0(int value);
     int func_00181CF8();
     cBoarder* func_00181D00(int index);
@@ -235,7 +235,7 @@ public:
     // The view being drawn and a view by its index. Inline is an inference: most of retail's uses add the index to the
     // object before the array's offset, which this gives and Views[index] written in place doesn't; the game's own
     // func_00180030 and func_00180518 only match with Views[index].
-    tGameView* func_00181D28() { return &Views[CurrentView]; }
+    tGameView* parseButtons() { return &Views[CurrentView]; }
     tGameView* func_00181D40(int index) { return &Views[index]; }
     void func_00181D60();
     // ai/ai's copies (inline in the original).
@@ -253,7 +253,7 @@ public:
     void func_00181DD0(int value);
     int func_00181DD8();
 
-    // This game's layout, read from func_00186EC8 (SSX Tricky's Init) and the debug menus: it has no vtable pointer,
+    // This game's layout, read from Init (SSX Tricky's Init) and the debug menus: it has no vtable pointer,
     // no bool at 0x0C and no video stream manager, and keeps its two fonts here. An Unknown member is named after
     // its offset in this game.
     /* 0x08 */ int Unknown08; // the course's index
@@ -261,10 +261,10 @@ public:
     /* 0x10 */ cPreAI* PreAI; // descriptive name
     /* 0x14 */ cAI* Unknown14; // the AI manager
     /* 0x18 */ cPostAI* PostAI; // descriptive name
-    /* 0x1C */ cAIUnknown24* Unknown1C;
-    /* 0x20 */ cAIUnknown28* Unknown20;
+    /* 0x1C */ cSurfPropCache* Unknown1C;
+    /* 0x20 */ cWorldConf* Unknown20;
     /* 0x24 */ cAIUnknown2C* Unknown24;
-    /* 0x28 */ cAIUnknown30* Unknown28;
+    /* 0x28 */ cOverlapMan* Unknown28;
     /* 0x2C */ cLessonMan* LessonMan;
     /* 0x30 */ cOverlayMan* Unknown30;
     /* 0x34 */ void* Unknown34; // the fence and flag mesh object (what func_001BFCA0 makes)

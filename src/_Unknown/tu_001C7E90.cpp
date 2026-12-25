@@ -9,7 +9,7 @@
 
 // The bones and the corners of the board that the shadow has to cover.
 extern const int D_002B6EA0[6];
-extern const int D_002B6EB8[4];
+extern const int kShadowBoardCorners[4];
 extern const float D_002C52D8; // the largest float
 extern const float D_002C52DC; // and its negative
 
@@ -119,7 +119,7 @@ void cPlayerShadow::CalculateShadowProjection(const t3Vector& pos, const t3Vecto
         }
     }
     for (i = 0; i < 4; i++) {
-        p = transform(mProjMat, boardCorners[D_002B6EB8[i]]);
+        p = transform(mProjMat, boardCorners[kShadowBoardCorners[i]]);
         if (p.x() < minX) {
             minX = p.x();
         }

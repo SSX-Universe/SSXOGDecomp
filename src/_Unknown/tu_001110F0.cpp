@@ -17,7 +17,7 @@ class cUnknown148998 {
 public:
     void func_00148A70(int value);
 };
-unsigned int func_002109E0(); // a random number
+unsigned int _AIrand(); // a random number
 void func_00150460(cUnknown151980* player);
 extern "C" void func_00150848(cUnknown151980* player);
 // The byte of a rider's roster entry that is read here.
@@ -50,7 +50,7 @@ struct tRiderScoringView {
 };
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001110F0", func_001110F0__8cBoarderf);
+INCLUDE_ASM("_Unknown/tu_001110F0", setupLean__8cBoarderf);
 #ifdef SKIP_ASM
 static inline float Clamp(float value, float low, float high)
 {
@@ -58,7 +58,7 @@ static inline float Clamp(float value, float low, float high)
 }
 
 // 93.7%: retail loads the clamps' upper limit before the first test, and tests the first clamp with the other sense.
-void cBoarder::func_001110F0(float turn)
+void cBoarder::setupLean(float turn)
 {
     if (Unknown130 != 0.0f) {
         turn = Clamp(turn, -0.9051856f, 0.9051856f);
@@ -82,34 +82,34 @@ void cBoarder::func_001110F0(float turn)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001110F0", func_001111F0__8cBoarderf);
+INCLUDE_ASM("_Unknown/tu_001110F0", setupRailBalance__8cBoarderf);
 #ifdef SKIP_ASM
 // 86.3%: retail loads the clamp's upper limit before the first test.
-void cBoarder::func_001111F0(float turn)
+void cBoarder::setupRailBalance(float turn)
 {
     float rate = Clamp(fabsf(turn - Unknown214.X) * 7.0173593f, 0.1f, 8.018349f);
     Unknown214.RateSlide(turn, rate);
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001110F0", func_00111248__8cBoarderff);
+INCLUDE_ASM("_Unknown/tu_001110F0", setupCrouchBrake__8cBoarderff);
 #ifdef SKIP_ASM
-void cBoarder::func_00111248(float first, float second)
+void cBoarder::setupCrouchBrake(float first, float second)
 {
     if (first > 0.0f && Unknown1FC.X != 0.0f) {
         Unknown1FC.RateSlide(0.0f, 5.0353317f);
     } else if (second != 0.0f && Unknown208.X > 0.0f) {
         Unknown208.RateSlide(0.0f, 5.002488f);
     } else {
-        func_001112F8(first);
-        func_00111360(second);
+        moveCrouch(first);
+        moveBrake(second);
     }
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001110F0", func_001112F8__8cBoarderf);
+INCLUDE_ASM("_Unknown/tu_001110F0", moveCrouch__8cBoarderf);
 #ifdef SKIP_ASM
-void cBoarder::func_001112F8(float value)
+void cBoarder::moveCrouch(float value)
 {
     if (value > 0.0f && Unknown1FC.X != 0.0f) {
         value = 0.0f;
@@ -120,10 +120,10 @@ void cBoarder::func_001112F8(float value)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001110F0", func_00111360__8cBoarderf);
+INCLUDE_ASM("_Unknown/tu_001110F0", moveBrake__8cBoarderf);
 #ifdef SKIP_ASM
 // 97.1%: retail keeps the address of Unknown1FC and other float registers.
-void cBoarder::func_00111360(float value)
+void cBoarder::moveBrake(float value)
 {
     if (Unknown130 == 0.0f && Unknown428 != 6) {
         value = Clamp(value, -1.0f, 1.0f);
@@ -163,7 +163,7 @@ void cBoarder::func_00111500()
     case 0xA1:
         Unknown1F0.set(1.0f - Unknown208.X);
         func_00150460(reinterpret_cast<cUnknown151980*>(Unknown6CF4));
-        func_0010B330(0x13);
+        setControlState(0x13);
         return;
     case 0xAA:
     case 0xAB:
@@ -187,7 +187,7 @@ void cBoarder::func_00111500()
     Unknown22C.clear();
     static_cast<cSpinControl*>(Unknown5AE0)->Unknown50 = 0.0f;
     func_00150848(reinterpret_cast<cUnknown151980*>(Unknown6CF4));
-    func_0010B330(0x10);
+    setControlState(0x10);
 }
 #endif
 
@@ -224,7 +224,7 @@ bool cBoarder::func_00111670(int hold, int trick)
             }
         }
         if (Unknown1E4 != trick || Unknown1E8 != 0) {
-            D_002C56E8->func_00200A20(this);
+            D_002C56E8->FadeRiderSound(this);
             player = reinterpret_cast<cUnknown151980*>(Unknown6CF4);
             if (isClipType(player->Unknown08, 0x10)) {
                 player->func_00111F90(0x10);
@@ -243,7 +243,7 @@ bool cBoarder::func_00111670(int hold, int trick)
             player = reinterpret_cast<cUnknown151980*>(Unknown6CF4);
             if (isClipType(player->Unknown08, 0xF) && player->func_00150EE0()) {
                 func_00150C60(reinterpret_cast<cUnknown151980*>(Unknown6CF4));
-                getScoring()->func_001371F0(reinterpret_cast<cUnknown151980*>(Unknown6CF4)->Unknown08);
+                getScoring()->setGrabPower(reinterpret_cast<cUnknown151980*>(Unknown6CF4)->Unknown08);
                 Unknown1E8 = 1;
             }
         }
@@ -347,7 +347,7 @@ bool cBoarder::func_00111670(int hold, int trick)
     int type = D_002AC2C0[player->Unknown08].Unknown04;
     if (type == 0xF || type == 0x10) {
         if (func_00151070(player, 7)) {
-            getScoring()->func_001372C8(reinterpret_cast<cUnknown151980*>(Unknown6CF4)->Unknown08);
+            getScoring()->evReleaseGrab(reinterpret_cast<cUnknown151980*>(Unknown6CF4)->Unknown08);
         }
         return 1;
     }
@@ -402,7 +402,7 @@ void cBoarder::func_00111C18()
     float turn = Unknown214.X;
     float size = fabsf(turn);
     if (size > 0.5502836f && turn * Unknown214.Y > 0.0f) {
-        if (func_002109E0() % 96 == 0) {
+        if (_AIrand() % 96 == 0) {
             float crouch = Unknown208.X;
             Unknown1E0 = 1;
             reinterpret_cast<cUnknown151980*>(Unknown6CF4)->Unknown14 = 0x1FE0;
@@ -507,7 +507,7 @@ void cBoarder::func_00111E98()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001110F0", _GLOBAL_$I$func_001110F0__8cBoarderf);
+INCLUDE_ASM("_Unknown/tu_001110F0", _GLOBAL_$I$setupLean__8cBoarderf);
 
 INCLUDE_ASM("_Unknown/tu_001110F0", func_00111F90__14cUnknown151980i);
 #ifdef SKIP_ASM

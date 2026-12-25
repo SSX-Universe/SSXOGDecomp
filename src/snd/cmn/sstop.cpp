@@ -11,7 +11,7 @@ extern "C" int SNDstop(int handle)
     int voice;
     int key;
 
-    if (!D_0029A808.installed) {
+    if (!sndgs.installed) {
         return -10;
     }
     SNDSYS_entercritical();

@@ -48,7 +48,7 @@ public:
     // Runs the instance's callback, then repositions the sound (the controller is the bank monitor). Defined in
     // sound/controller.
     void Update(cController* Monitor, float Time);
-    void func_00204520(int bend); // bends the pitch (unnamed; defined at the end of sound/bxaudio)
+    void SetPitchBend(int bend); // bends the pitch (unnamed; defined at the end of sound/bxaudio)
     void InvalidateDoppler() { mLastDist = -1.0f; }
     int Calls(tSndPlayCallback Callback) { return Callback == mCallback; }
 

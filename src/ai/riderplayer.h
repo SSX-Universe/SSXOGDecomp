@@ -39,7 +39,7 @@ public:
     virtual void func_slot1();
 };
 
-// The word at 0x28 of the rider's roster entry (tAIUnknownEntry), which says which foot is forward.
+// The word at 0x28 of the rider's roster entry (tRosterEntry), which says which foot is forward.
 struct tRiderEntryView {
     char Unknown00[0x28];
     int Unknown28;

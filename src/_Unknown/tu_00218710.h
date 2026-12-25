@@ -2,7 +2,7 @@
 #define _UNKNOWN_TU_00218710_H
 
 // SSX Tricky's _Unknown/tu_00251390 in this game: a position on one of the course's splines. Tricky's class is in its
-// object/splinepathnode.h; the names with a Tricky address in them (cUnknown2514C0, tUnknown1FA108) are kept so that
+// object/splinepathnode.h; the names with a Tricky address in them (cSplineCursor, tUnknown1FA108) are kept so that
 // they follow that decomp's renames.
 
 #include "common.h"
@@ -25,40 +25,40 @@ struct tUnknown1FA108 {
 };
 
 // Turns a reference held in the course data into the segment's address.
-tAIUnknownRef80* func_002238B8(cAIUnknownRefMan* man, int* ref);
+cSplineSegment* func_002238B8(cCourseRefMan* man, int* ref);
 
 // The spline with an id: the rail nodes read the same record as a tRailResource (object/railmannode.h), which is
 // where func_00223368 is declared. The two structures are one and should be merged.
 // Retail makes the table's address before it reads the id, which is the order of an inline function's arguments (a
 // real call's are evaluated last to first), so the two look-ups are wrapped. Descriptive names.
-inline tAIUnknownRef28* getSpline(cAIUnknownRefMan* man, int index)
+inline tSplineRecord* getSpline(cCourseRefMan* man, int index)
 {
-    return reinterpret_cast<tAIUnknownRef28*>(func_00223368(man, index));
+    return reinterpret_cast<tSplineRecord*>(func_00223368(man, index));
 }
-inline tAIUnknownRef80* getSegment(cAIUnknownRefMan* man, int* ref) { return func_002238B8(man, ref); }
+inline cSplineSegment* getSegment(cCourseRefMan* man, int* ref) { return func_002238B8(man, ref); }
 
 // A position on one of the course's spline paths (unnamed; Tricky's functions are at 0x2514C0). The first three
 // members are what is written to the replay. Size 0x18 (0x14 in Tricky, which has no Unknown10).
-class cUnknown2514C0 {
+class cSplineCursor {
 public:
-    cUnknown2514C0() { Segment = 0; }
-    ~cUnknown2514C0();
-    void func_00218840(int index);
-    tAIUnknownRef80* func_00218898(); // the spline's first segment
-    tAIUnknownRef80* func_002188D8(float distance);
-    tAIUnknownRef80* func_00218968(float distance);
-    void func_00218A00(t4vect* position, t4vect* direction, float distance);
+    cSplineCursor() { Segment = 0; }
+    ~cSplineCursor();
+    void init(int index);
+    cSplineSegment* func_00218898(); // the spline's first segment
+    cSplineSegment* func_002188D8(float distance);
+    cSplineSegment* func_00218968(float distance);
+    void getPos(t4vect* position, t4vect* direction, float distance);
     int func_00218AD0(); // is its box in view?
     void func_00218B58(const tUnknown1FA108* colour); // draws the path
     float func_00218D68(); // the length of the whole path
     float getLength() const { return Length; }
-    void func_00218E00(cBxReplayFrame* data);
-    void func_00218E78(cBxReplayFrame* data);
+    void writeToReplayFrame(cBxReplayFrame* data);
+    void readFromReplayFrame(cBxReplayFrame* data);
 
     /* 0x00 */ int StateSize; // 0xC when written
     /* 0x04 */ int StateMarker; // 0xDEADBF1B when written
     /* 0x08 */ int Index;
-    /* 0x0C */ tAIUnknownRef80* Segment; // the one last used
+    /* 0x0C */ cSplineSegment* Segment; // the one last used
     /* 0x10 */ int Unknown10; // the spline's flags when the position was set
     /* 0x14 */ float Length;
 };

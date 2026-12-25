@@ -122,10 +122,10 @@ void cUnknown1D7DF0::func_001D7E00(const tAnimRecord* animRecord, float time)
 }
 #endif
 
-INCLUDE_ASM("object/keyframeanim", func_001D84B0__14cUnknown1D7DF0PC12tFrameMatrix);
+INCLUDE_ASM("object/keyframeanim", transform__14cUnknown1D7DF0PC12tFrameMatrix);
 #ifdef SKIP_ASM
 // 90%: the lq/sq copy of the product reads through its address in retail, and registers differ.
-void cUnknown1D7DF0::func_001D84B0(const tFrameMatrix* transform)
+void cUnknown1D7DF0::transform(const tFrameMatrix* transform)
 {
     t4Matrix result = reinterpret_cast<t4Matrix&>(FrameMatrix) * *reinterpret_cast<const t4Matrix*>(transform);
     FrameMatrix = *reinterpret_cast<const tFrameMatrix*>(&result);
@@ -155,9 +155,9 @@ tAnimFrameSegment* cUnknown1D7DF0::func_001D8598(int& seg, const tAnimFrameChann
 }
 #endif
 
-INCLUDE_ASM("object/keyframeanim", func_001D8668__14cUnknown1D7DF0P14cBxReplayFrame);
+INCLUDE_ASM("object/keyframeanim", writeToReplayFrame__14cUnknown1D7DF0P14cBxReplayFrame);
 #ifdef SKIP_ASM
-void cUnknown1D7DF0::func_001D8668(cBxReplayFrame* data)
+void cUnknown1D7DF0::writeToReplayFrame(cBxReplayFrame* data)
 {
     StateMarker = 0xDEADBEF2;
     StateSize = 0x2C;

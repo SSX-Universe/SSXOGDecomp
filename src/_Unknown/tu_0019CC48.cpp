@@ -17,8 +17,8 @@
 #include "ui/overlaycolours.h"
 
 // The course's light at a point: an ambient colour, three colours and three directions.
-void func_001BDA58(tLightMats* lights, const t4Matrix* transform); // turns the directions into the model's space
-void func_0021D410(cObjUnknown346488* table, const t4vect* position, tBoarderRenderVector* ambient,
+void turnLightMats(tLightMats* lights, const t4Matrix* transform); // turns the directions into the model's space
+void func_0021D410(cCourseData* table, const t4vect* position, tBoarderRenderVector* ambient,
                    tBoarderRenderVector* colours, tBoarderRenderVector* directions);
 
 // Here because the constructors have it in line.
@@ -92,7 +92,7 @@ cAnimObjectNode::cAnimObjectNode(int bucket, cBxReplayFrame* data) : cController
     int hasBounds;
     data->read(reinterpret_cast<char*>(&hasBounds), sizeof(hasBounds));
     if (hasBounds) {
-        cAnimObjectNode::func_00122C30();
+        cAnimObjectNode::makeBounds();
         data->read(reinterpret_cast<char*>(&Bounds->Center), sizeof(t4Vector));
         data->read(reinterpret_cast<char*>(&Bounds->UnknownC8), sizeof(t3Vector));
     }
@@ -111,7 +111,7 @@ INCLUDE_ASM("_Unknown/tu_0019CC48", _$_15cAnimObjectNode);
 cAnimObjectNode::~cAnimObjectNode()
 {
     if (Bounds) {
-        D_002852F8.getGame()->getBroadPhase()->func_00132160(&Bounds->Box);
+        D_002852F8.getGame()->getBroadPhase()->removeBox(&Bounds->Box);
         delete Bounds;
     }
     if (Frames) {
@@ -120,14 +120,14 @@ cAnimObjectNode::~cAnimObjectNode()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0019CC48", func_00122C68__15cAnimObjectNodePC11tScriptPoseT1P12tScriptRider);
+INCLUDE_ASM("_Unknown/tu_0019CC48", onCollide__15cAnimObjectNodePC11tScriptPoseT1P12tScriptRider);
 #ifdef SKIP_ASM
 // Runs the instance's script, unless it ran less than Unknown18 ticks ago. This game hands the script the rider
 // alone where Tricky hands it all three.
-void cAnimObjectNode::func_00122C68(const tScriptPose* start, const tScriptPose* end, tScriptRider* rider)
+void cAnimObjectNode::onCollide(const tScriptPose* start, const tScriptPose* end, tScriptRider* rider)
 {
     if (Unknown1C == 0) {
-        int script = func_00222970(&D_00299CC8, Instance, 1);
+        int script = getWScriptHeaderId(&gCourseData, Instance, 1);
         Unknown1C = Unknown18;
         if (script != -1) {
             new ("Script", 0x40000000) cScriptNode(3, script, Instance, rider, 0, 0);
@@ -136,14 +136,14 @@ void cAnimObjectNode::func_00122C68(const tScriptPose* start, const tScriptPose*
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0019CC48", func_0019D2D0__15cAnimObjectNode);
+INCLUDE_ASM("_Unknown/tu_0019CC48", updateBounds__15cAnimObjectNode);
 #ifdef SKIP_ASM
 // Moves the bounds to where the object is.
-void cAnimObjectNode::func_0019D2D0()
+void cAnimObjectNode::updateBounds()
 {
     Bounds->Min = Bounds->Center - Bounds->Extent;
     Bounds->Max = Bounds->Center + Bounds->Extent;
-    D_002852F8.getGame()->getBroadPhase()->func_001324E0(&Bounds->Box);
+    D_002852F8.getGame()->getBroadPhase()->updateBox(&Bounds->Box);
 }
 #endif
 
@@ -151,11 +151,11 @@ INCLUDE_ASM("_Unknown/tu_0019CC48", update__15cAnimObjectNode);
 #ifdef SKIP_ASM
 void cAnimObjectNode::update()
 {
-    if (D_002852F8.getGame()->func_00187CE8()) {
+    if (D_002852F8.getGame()->isPaused()) {
         return;
     }
     if (Bounds) {
-        func_0019D2D0();
+        updateBounds();
     }
     if (AnimComplete) {
         return;
@@ -233,10 +233,10 @@ void cAnimObjectNode::func_0019D570()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0019CC48", func_00186DC8__15cAnimObjectNode);
+INCLUDE_ASM("_Unknown/tu_0019CC48", render__15cAnimObjectNode);
 #ifdef SKIP_ASM
 // 60.0%: retail tests the transform's alignment in $a0 (an assertion) and makes the virtual call through the address of the vtable entry.
-void cAnimObjectNode::func_00186DC8()
+void cAnimObjectNode::render()
 {
     if (Instance->m_iFlags & 4) {
         ASSERT((reinterpret_cast<int>(&Instance->m_fmTransform) & 0xF) == 0);
@@ -289,7 +289,7 @@ void cAnimObjectNode::func_0019D688(const t4Matrix* transform, int flag)
             setIdentity(matrices[i]);
         }
     }
-    if (!func_00122C80()) {
+    if (!hasBounds()) {
         D_002913B0.func_001CB238(5, 0);
         D_00295E90.func_0011ED28(0, 2, 0.01f);
         D_00295E90.func_001BE6D8(reinterpret_cast<tUVScrollModel*>(model), getWorldMaterials(),
@@ -304,12 +304,12 @@ void cAnimObjectNode::func_0019D688(const t4Matrix* transform, int flag)
         t4Vector directions[3];
         t4Vector ambient;
         t4Vector position = getMatrixPosition(*transform);
-        func_0021D410(&D_00299CC8, &position, reinterpret_cast<tBoarderRenderVector*>(&ambient),
+        func_0021D410(&gCourseData, &position, reinterpret_cast<tBoarderRenderVector*>(&ambient),
                       reinterpret_cast<tBoarderRenderVector*>(colours),
                       reinterpret_cast<tBoarderRenderVector*>(directions));
-        func_001BD888(&lights, &ambient, &directions[0], &colours[0], &directions[1], &colours[1], &directions[2],
+        setLightMats(&lights, &ambient, &directions[0], &colours[0], &directions[1], &colours[1], &directions[2],
                       &colours[2]);
-        func_001BDA58(&lights, transform);
+        turnLightMats(&lights, transform);
         D_002913B0.func_001CB238(5, 0);
         D_00295E90.func_0011ED28(0, 2, 0.01f);
         D_00295E90.func_001BE6D8(reinterpret_cast<tUVScrollModel*>(model), getWorldMaterials(),
@@ -327,7 +327,7 @@ INCLUDE_ASM("_Unknown/tu_0019CC48", func_00122C10__15cAnimObjectNodeP8t4Matrix);
 // The node's transform: turned by the bounds' three angles, stood upright and moved to the bounds' centre.
 void cAnimObjectNode::func_00122C10(t4Matrix* out)
 {
-    func_00122C80(); // the result goes unused: an assertion
+    hasBounds(); // the result goes unused: an assertion
     float angleZ = Bounds->UnknownC8.Vector.Z;
     reinterpret_cast<tDrawMatrix*>(out)->identity();
     out->rotate(t4Vector(0.0f, 0.0f, 1.0f, 0.0f), angleZ);
@@ -384,17 +384,17 @@ void cAnimObjectNode::writeToReplayFrame(cBxReplayFrame* data)
     }
     if (FrameCount > 0) {
         for (int i = 0; i < FrameCount; i++) {
-            Frames[i].func_001D8668(data);
+            Frames[i].writeToReplayFrame(data);
         }
     }
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0019CC48", func_00122C30__15cAnimObjectNode);
+INCLUDE_ASM("_Unknown/tu_0019CC48", makeBounds__15cAnimObjectNode);
 #ifdef SKIP_ASM
 // 54.8%: retail copies the vectors member by member and asserts the matrix's alignment three times; the calls match
 // Makes the bounds: a cube around the instance that holds it whichever way it is turned.
-void cAnimObjectNode::func_00122C30()
+void cAnimObjectNode::makeBounds()
 {
     Bounds = new ("AnimOverlapInfo", 0x40000000) tAnimObjectBounds;
     t4Vector min = t4Vector(Instance->m_fvMin, 1.0f) - Instance->getPosition();
@@ -424,16 +424,16 @@ void cAnimObjectNode::func_00122C30()
     Bounds->Min = Instance->getPosition() + t4Vector(-extent, -extent, -extent, 0.0f);
     Bounds->Max = Instance->getPosition() + t4Vector(extent, extent, extent, 0.0f);
     Bounds->Box.setOwner(this);
-    Bounds->Box.func_00132F10(&Bounds->Min, &Bounds->Max);
-    D_002852F8.getGame()->getBroadPhase()->func_00132090(&Bounds->Box);
+    Bounds->Box.setBounds(&Bounds->Min, &Bounds->Max);
+    D_002852F8.getGame()->getBroadPhase()->addBox(&Bounds->Box);
     Instance->m_iFlags &= ~0x60u;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0019CC48", func_0019E598__15cAnimObjectNodeRC8t4VectorRC8t3Vector);
+INCLUDE_ASM("_Unknown/tu_0019CC48", setBoundsPose__15cAnimObjectNodeRC8t4VectorRC8t3Vector);
 #ifdef SKIP_ASM
 // 100%: retail loads value.X before it loads Bounds again; here after.
-void cAnimObjectNode::func_0019E598(const t4Vector& center, const t3Vector& value)
+void cAnimObjectNode::setBoundsPose(const t4Vector& center, const t3Vector& value)
 {
     if (Bounds) {
         Bounds->Center = center;
@@ -442,9 +442,9 @@ void cAnimObjectNode::func_0019E598(const t4Vector& center, const t3Vector& valu
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0019CC48", func_00122C18__15cAnimObjectNode);
+INCLUDE_ASM("_Unknown/tu_0019CC48", getBounds__15cAnimObjectNode);
 #ifdef SKIP_ASM
-tAnimObjectBounds* cAnimObjectNode::func_00122C18()
+tAnimObjectBounds* cAnimObjectNode::getBounds()
 {
     return Bounds;
 }
@@ -472,7 +472,7 @@ INCLUDE_ASM("_Unknown/tu_0019CC48", update__14cAnimDeltaNode);
 #ifdef SKIP_ASM
 void cAnimDeltaNode::update()
 {
-    if (D_002852F8.getGame()->func_00187CE8()) {
+    if (D_002852F8.getGame()->isPaused()) {
         return;
     }
     tickScriptDelay();
@@ -566,7 +566,7 @@ INCLUDE_ASM("_Unknown/tu_0019CC48", update__14cAnimComboNode);
 #ifdef SKIP_ASM
 void cAnimComboNode::update()
 {
-    if (D_002852F8.getGame()->func_00187CE8()) {
+    if (D_002852F8.getGame()->isPaused()) {
         return;
     }
     // cAnimObjectNode::tickScriptDelay(), written out: retail reaches the members straight from this object.
@@ -623,7 +623,7 @@ INCLUDE_ASM("_Unknown/tu_0019CC48", loseFocus__14cAnimComboNode);
 void cAnimComboNode::loseFocus()
 {
     if (AnimComplete2) {
-        func_00122C98();
+        goIdle();
     } else {
         int flags = Instance->m_iFlags & 0xFFFF0000;
         Instance->m_iFlags = flags | (flags >> 16) | 2;
@@ -661,7 +661,7 @@ void cAnimComboNode::func_0019D570()
         for (int i = 0; i < model->NumMeshes; i++) {
             if (model->Meshes[i]->Anim) {
                 Frames[frame].func_001D7E00(model->Meshes[i]->Anim, CurrTime2);
-                Frames[frame].func_001D84B0(&ComboXform[frame]);
+                Frames[frame].transform(&ComboXform[frame]);
                 frame++;
             }
         }
@@ -695,7 +695,7 @@ cAnimTexFlipNode::cAnimTexFlipNode(int bucket, tInstanceRecord* instance, tAnimO
         RandomTexture = 0;
     }
     ASSERT(Texture >= 0 && Texture < 8);
-    Flip.func_00129170(Instance, Texture);
+    Flip.init(Instance, Texture);
 }
 #endif
 
@@ -705,7 +705,7 @@ cAnimTexFlipNode::cAnimTexFlipNode(int bucket, cBxReplayFrame* data) : cAnimObje
 {
     data->read(reinterpret_cast<char*>(static_cast<cAnimTexFlipNodeState*>(this)), sizeof(cAnimTexFlipNodeState));
     ASSERT(cAnimTexFlipNodeState::StateSize == sizeof(cAnimTexFlipNodeState));
-    Flip.func_00129170(Instance, Texture);
+    Flip.init(Instance, Texture);
 }
 #endif
 
@@ -726,17 +726,17 @@ void cAnimTexFlipNode::update()
                     Texture = 0;
                 }
             }
-            Flip.func_001293C8(Texture);
+            Flip.setTexIndex(Texture);
         }
     }
     cAnimObjectNode::update();
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0019CC48", func_00186DC8__16cAnimTexFlipNode);
+INCLUDE_ASM("_Unknown/tu_0019CC48", render__16cAnimTexFlipNode);
 #ifdef SKIP_ASM
-// 72.4%: as cAnimObjectNode::func_00186DC8: an alignment assertion and the form of the virtual call.
-void cAnimTexFlipNode::func_00186DC8()
+// 72.4%: as cAnimObjectNode::render: an alignment assertion and the form of the virtual call.
+void cAnimTexFlipNode::render()
 {
     if (Instance->m_iFlags & 4) {
         func_0019D688(&Instance->m_fmTransform, 1);
@@ -801,17 +801,17 @@ cAnimDeltaNode::~cAnimDeltaNode()
 {}
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0019CC48", func_00122C28__15cAnimObjectNodeRC8t4VectorRC8t3Vector);
+INCLUDE_ASM("_Unknown/tu_0019CC48", setPosition__15cAnimObjectNodeRC8t4VectorRC8t3Vector);
 #ifdef SKIP_ASM
-void cAnimObjectNode::func_00122C28(const t4Vector& center, const t3Vector& value)
+void cAnimObjectNode::setPosition(const t4Vector& center, const t3Vector& value)
 {
-    func_0019E598(center, value);
+    setBoundsPose(center, value);
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0019CC48", func_00122C80__15cAnimObjectNode);
+INCLUDE_ASM("_Unknown/tu_0019CC48", hasBounds__15cAnimObjectNode);
 #ifdef SKIP_ASM
-int cAnimObjectNode::func_00122C80()
+int cAnimObjectNode::hasBounds()
 {
     return Bounds != 0;
 }
@@ -847,9 +847,9 @@ INCLUDE_ASM("_Unknown/tu_0019CC48", func_0019F5E0__FPv);
 void func_0019F5E0(void* block)
 {
     if (isInPool(&D_00298590, block)) {
-        func_002108C0(&D_00298590, block);
-    } else if (isInPool(&D_0028AC20, block)) {
-        func_002108C0(&D_0028AC20, block);
+        MemPool_Free(&D_00298590, block);
+    } else if (isInPool(&gBlockMan, block)) {
+        MemPool_Free(&gBlockMan, block);
     } else {
         REAL__MEM_free(block);
     }
@@ -862,9 +862,9 @@ INCLUDE_ASM("_Unknown/tu_0019CC48", func_0019F648__FPv);
 void func_0019F648(void* block)
 {
     if (isInPool(&D_00298590, block)) {
-        func_002108C0(&D_00298590, block);
-    } else if (isInPool(&D_0028AC20, block)) {
-        func_002108C0(&D_0028AC20, block);
+        MemPool_Free(&D_00298590, block);
+    } else if (isInPool(&gBlockMan, block)) {
+        MemPool_Free(&gBlockMan, block);
     } else {
         REAL__MEM_free(block);
     }

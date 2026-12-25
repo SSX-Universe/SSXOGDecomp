@@ -148,7 +148,7 @@ struct __attribute__((aligned(16))) t4vect {
 
     // The 16 bytes of another vector, by one lq and one sq (descriptive name). In this game (SSX 2000) the pair is
     // opaque to the compiler, as inline asm is: retail stores a vector and loads it back from the same place for the
-    // next copy (cPath::func_0019B688), never has the sq in a branch's delay slot (cPath::getPathPos), and gives the
+    // next copy (cPath::intersectPath), never has the sq in a branch's delay slot (cPath::getPathPos), and gives the
     // pair a register of its own next to the VU0 operators' scratch register. With `Quad = v.Quad`, which is what
     // Tricky's source has here, none of the three comes out.
     void copyQuad(const t4vect& v)
@@ -264,7 +264,7 @@ struct tPose {
     tPose() {}
     tPose(const t4Matrix& m); // 0x002504F0
     tPose(const t4Vector& p, const tquat& q) : Q(q) { P = p; }
-    t4Matrix func_00217948() const; // as a matrix
+    t4Matrix toMatrix() const; // as a matrix
 
     /* 0x00 */ t4Vector P;
     /* 0x10 */ tquat Q;

@@ -179,7 +179,7 @@ int func_0014CD18(int player, int clip, int arg, int priority);
 float func_00147CE8(cUnknown149138* state);
 int func_001493F0(int a, int b, int c, int d, int e, int f, int g);
 int func_00149630(int a, int b, int c, int d, int g, int one);
-// The animation player again, as the class that starts a clip (SSX Tricky's cAIUnknown46C0; src/ai/ai.h still
+// The animation player again, as the class that starts a clip (SSX Tricky's cBoarderAnim; src/ai/ai.h still
 // has Tricky's layout of it, which this file does not include): the first virtual prepares a new state.
 class cUnknownAnimStarter : public cUnknown151980 {
 public:
@@ -189,7 +189,7 @@ public:
     virtual int handlerA();
     virtual int handlerB();
 };
-class cAIUnknown46C0 : public cUnknownAnimStarter {
+class cBoarderAnim : public cUnknownAnimStarter {
 public:
     int func_001514E0(int id, int arg, int frames);
     int func_001512F0(int layer);
@@ -234,7 +234,7 @@ extern int D_002AD718[][4];
 extern int D_002AD748[][6];
 extern int D_002AD858[6][5];
 extern int D_002AD790[10][5];
-float func_00218328(float angle); // the cosine
+float fCos(float angle); // the cosine
 
 // Puts a layer's clip the given part of the way through.
 static inline void setClipPosition(cUnknown149138* state, int layer, float part)
@@ -254,7 +254,7 @@ extern "C" void func_00148120(cUnknown149138* state, float weight);
 extern "C" void func_001487C8(void* states, cBxReplayFrame* frame);
 extern "C" void func_00148848(void* states, cBxReplayFrame* frame);
 int func_00149E40(int a, int b, int c, int d, int e, int f, int g);
-unsigned int func_002109E0(); // a random number
+unsigned int _AIrand(); // a random number
 extern "C" void func_0014CB38(cUnknown151980* self);
 
 // One joint's three angles, as a clip's frames hold them (descriptive names).
@@ -507,7 +507,7 @@ INCLUDE_ASM("_Unknown/tu_001493F0", func_001499E0);
 extern "C" int func_001499E0(int a, cUnknown149138* state, int c, int d, int e, int f, int g)
 {
     func_001493F0(a, reinterpret_cast<int>(state), c, d, e, f, g);
-    int choice = func_002109E0() % 3;
+    int choice = _AIrand() % 3;
     state->Unknown21C = choice;
     func_001478C8(state, 0, D_002AD6C0[choice]);
     return func_00149630(a, reinterpret_cast<int>(state), c, d, g, 1);
@@ -520,7 +520,7 @@ INCLUDE_ASM("_Unknown/tu_001493F0", func_00149A90);
 extern "C" int func_00149A90(int a, cUnknown149138* state, int c, int d, int e, int f, int g)
 {
     func_001493F0(a, reinterpret_cast<int>(state), c, d, e, f, g);
-    int choice = func_002109E0() % 2;
+    int choice = _AIrand() % 2;
     state->Unknown21C = choice;
     if (d == 0x3C) {
         func_001478C8(state, 0, D_002AD6D0[choice][0]);
@@ -538,7 +538,7 @@ INCLUDE_ASM("_Unknown/tu_001493F0", func_00149B98);
 extern "C" int func_00149B98(int a, cUnknown149138* state, int c, int d, int e, int f, int g)
 {
     func_001493F0(a, reinterpret_cast<int>(state), c, d, e, f, g);
-    int choice = func_002109E0() % 3;
+    int choice = _AIrand() % 3;
     state->Unknown21C = choice;
     if (d == 0x3A) {
         func_001478C8(state, 0, D_002AD6E8[choice][0]);
@@ -555,7 +555,7 @@ INCLUDE_ASM("_Unknown/tu_001493F0", func_00149C78);
 extern "C" int func_00149C78(int a, cUnknown149138* state, int c, int d, int e, int f, int g)
 {
     func_001493F0(a, reinterpret_cast<int>(state), c, d, e, f, g);
-    int choice = func_002109E0() % 5;
+    int choice = _AIrand() % 5;
     state->Unknown21C = choice;
     func_001478C8(state, 0, D_002AD700[choice]);
     return func_00149630(a, reinterpret_cast<int>(state), c, d, g, 1);
@@ -709,7 +709,7 @@ extern "C" void func_0014A1C8(void* self, cUnknown149138* state)
         near = target;
     }
     if (near * x < 0.0f) {
-        state->Unknown21C = func_002109E0() % 3;
+        state->Unknown21C = _AIrand() % 3;
     }
     int choice = state->Unknown21C;
     if (x == 0.0f && along == 0.0f) {
@@ -782,7 +782,7 @@ extern "C" void func_0014A5C0(void* self, cUnknown149138* state)
         near = target;
     }
     if (near * x < 0.0f) {
-        state->Unknown21C = func_002109E0() % 3;
+        state->Unknown21C = _AIrand() % 3;
     }
     int choice = state->Unknown21C;
     if (x == 0.0f && along == 0.0f && (blend == 1.0f || blend == 0.0f)) {
@@ -928,9 +928,9 @@ extern "C" void func_0014ABC8(void* self, cUnknown149138* state)
     float folded = EA::Math::fATan2(__builtin_fabsf(y), __builtin_fabsf(x));
     float scale;
     if (folded > 0.785398185f) {
-        scale = func_00218328(1.57079637f - folded);
+        scale = fCos(1.57079637f - folded);
     } else {
-        scale = func_00218328(folded);
+        scale = fCos(folded);
     }
     float weight = 0.0f;
     if (scale > 0.0f) {
@@ -4722,7 +4722,7 @@ extern char D_002AC220[];
 
 INCLUDE_ASM("_Unknown/tu_001493F0", func_00151170);
 #ifdef SKIP_ASM
-// The animation player's constructor (cUnknown151980, cAIUnknown46C0 in src/ai): the two clip lists, the reset, the
+// The animation player's constructor (cUnknown151980, cBoarderAnim in src/ai): the two clip lists, the reset, the
 // vtables and the character's row.
 // 94.1%: one register and instruction in the vtables' set-up
 extern "C" void* func_00151170(char* self, int character)
@@ -4780,10 +4780,10 @@ void cUnknown151928::func_001512D8(tUnknownPointers* to)
 
 INCLUDE_ASM("_Unknown/tu_001493F0", func_001512F0__FPv);
 #ifdef SKIP_ASM
-// Its callers pass only the player (an animation player, cAIUnknown46C0).
+// Its callers pass only the player (an animation player, cBoarderAnim).
 int func_001512F0(void* object)
 {
-    cAIUnknown46C0* player = static_cast<cAIUnknown46C0*>(object);
+    cBoarderAnim* player = static_cast<cBoarderAnim*>(object);
     cUnknown149138* state = func_0014BFE0(player);
     state->Unknown1DC = 0;
     player->func_00(state);
@@ -4797,7 +4797,7 @@ int func_001512F0(void* object)
 
 INCLUDE_ASM("_Unknown/tu_001493F0", func_00151390);
 #ifdef SKIP_ASM
-extern "C" int func_00151390(cAIUnknown46C0* self)
+extern "C" int func_00151390(cBoarderAnim* self)
 {
     cUnknown149138* state = func_0014BFE0(self);
     state->Unknown1DC = 1;
@@ -4812,7 +4812,7 @@ extern "C" int func_00151390(cAIUnknown46C0* self)
 
 INCLUDE_ASM("_Unknown/tu_001493F0", func_00151438);
 #ifdef SKIP_ASM
-extern "C" int func_00151438(cAIUnknown46C0* self)
+extern "C" int func_00151438(cBoarderAnim* self)
 {
     cUnknown149138* state = func_0014BFE0(self);
     state->Unknown1DC = 4;
@@ -4827,10 +4827,10 @@ extern "C" int func_00151438(cAIUnknown46C0* self)
 
 INCLUDE_ASM("_Unknown/tu_001493F0", func_001514E0__FPv);
 #ifdef SKIP_ASM
-// Its callers pass only the player (an animation player, cAIUnknown46C0).
+// Its callers pass only the player (an animation player, cBoarderAnim).
 int func_001514E0(void* object)
 {
-    cAIUnknown46C0* player = static_cast<cAIUnknown46C0*>(object);
+    cBoarderAnim* player = static_cast<cBoarderAnim*>(object);
     cUnknown149138* state = func_0014BFE0(player);
     state->Unknown1DC = 1;
     player->func_00(state);
@@ -4844,7 +4844,7 @@ int func_001514E0(void* object)
 
 INCLUDE_ASM("_Unknown/tu_001493F0", func_00151588);
 #ifdef SKIP_ASM
-extern "C" int func_00151588(cAIUnknown46C0* self)
+extern "C" int func_00151588(cBoarderAnim* self)
 {
     cUnknown149138* state = func_0014BFE0(self);
     state->Unknown1DC = 4;
@@ -4859,7 +4859,7 @@ extern "C" int func_00151588(cAIUnknown46C0* self)
 
 INCLUDE_ASM("_Unknown/tu_001493F0", func_00151630);
 #ifdef SKIP_ASM
-extern "C" int func_00151630(cAIUnknown46C0* self)
+extern "C" int func_00151630(cBoarderAnim* self)
 {
     cUnknown149138* state = func_0014BFE0(self);
     state->Unknown1DC = 6;
@@ -4874,7 +4874,7 @@ extern "C" int func_00151630(cAIUnknown46C0* self)
 
 INCLUDE_ASM("_Unknown/tu_001493F0", func_001516D8);
 #ifdef SKIP_ASM
-extern "C" int func_001516D8(cAIUnknown46C0* self)
+extern "C" int func_001516D8(cBoarderAnim* self)
 {
     cUnknown149138* state = func_0014BFE0(self);
     state->Unknown1DC = 7;
@@ -4889,7 +4889,7 @@ extern "C" int func_001516D8(cAIUnknown46C0* self)
 
 INCLUDE_ASM("_Unknown/tu_001493F0", func_00151780);
 #ifdef SKIP_ASM
-extern "C" int func_00151780(cAIUnknown46C0* self)
+extern "C" int func_00151780(cBoarderAnim* self)
 {
     cUnknown149138* state = func_0014BFE0(self);
     state->Unknown1DC = 3;
@@ -4904,7 +4904,7 @@ extern "C" int func_00151780(cAIUnknown46C0* self)
 
 INCLUDE_ASM("_Unknown/tu_001493F0", func_00151828);
 #ifdef SKIP_ASM
-extern "C" int func_00151828(cAIUnknown46C0* self)
+extern "C" int func_00151828(cBoarderAnim* self)
 {
     cUnknown149138* state = func_0014BFE0(self);
     state->Unknown1DC = 8;

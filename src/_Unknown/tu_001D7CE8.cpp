@@ -12,7 +12,7 @@ struct tParticleTexture {
     char Name[8];
     int Flags;
 };
-extern tParticleTexture D_00296648[34];
+extern tParticleTexture kParticleTextures[34];
 
 // The particle textures (placeholder name after its constructor's address).
 class cUnknown1D7CE8 {
@@ -29,8 +29,8 @@ cUnknown1D7CE8::cUnknown1D7CE8()
 {
     void* file = func_00237408("data/textures/particle.ssh", 0x10);
     for (int i = 0; i < 34; i++) {
-        Textures[i] = D_00295E90.func_001BE538(func_0023BFF0(file, D_00296648[i].Name), D_00296648[i].Name,
-                                               D_00296648[i].Flags);
+        Textures[i] = D_00295E90.func_001BE538(func_0023BFF0(file, kParticleTextures[i].Name), kParticleTextures[i].Name,
+                                               kParticleTextures[i].Flags);
     }
     REAL__MEM_free(file);
 }

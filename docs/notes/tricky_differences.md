@@ -835,3 +835,9 @@ these first when a ported function is a near-match.
     compile (it is made from the first global). The initialiser then shows as a stub: rename it to the new name.
 230. The camera's data (`tCamDataValues`) has its positions at 0x38, 0x64 and 0x90, and the camera has no stage areas and
     no shake. File streams, memory classes (0x40 bytes) and speech (4 event banks) are older layouts too.
+231. **Virtual slots Tricky has and this game lacks** (they shift every later slot, so never carry a slot's name over by its
+     number): `cScreenOverlay` has no getters for the point distribution, next event, next venue, next race and help race
+     overlays; `cBoarder` has no `setWipeoutScore` and one unnamed slot fewer; `cPadDevice` has no `getState`/`setState`;
+     `cAsyncBigFile` has 8 slots to Tricky's 16. `beginHighlight` takes no argument here.
+232. **A match can hide a wrong table**: the report forgives another name for unnamed data. `scripts/check_refs.py` found
+     two on 2026-12-25 (the sound curves read from an empty area; a results column written into the row positions).

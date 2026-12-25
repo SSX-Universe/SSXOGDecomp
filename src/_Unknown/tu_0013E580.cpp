@@ -10,7 +10,7 @@ INCLUDE_ASM("_Unknown/tu_0013E580", gainFocus__15cWipeOutControli);
 #ifdef SKIP_ASM
 void cWipeOutControl::gainFocus(int previous)
 {
-    func_0010DB90();
+    endHighlight();
 }
 #endif
 
@@ -25,7 +25,7 @@ void cWipeOutControl::update(const tControlCmd& cmd)
     motion.cWipeoutMotionState::Unknown18 = second;
     if (cmd.CruiseCmd.Reset || !Unknown290) {
         Unknown304 = !cmd.CruiseCmd.Reset;
-        func_00107070(101.46069f);
+        resetToPath(101.46069f);
     }
 }
 #endif
@@ -43,15 +43,15 @@ void cWipeOutRecoverControl::update(const tControlCmd& cmd)
 {
     int anim = reinterpret_cast<cUnknown151980*>(Unknown6CF4)->Unknown08;
     if (anim == 0x34 || anim == 0x50) {
-        func_0010B330(3);
-        func_0010B340(2);
+        setControlState(3);
+        setMotionState(2);
     } else if (anim == 0x37) {
-        func_0010B330(5);
-        func_0010B340(2);
+        setControlState(5);
+        setMotionState(2);
     }
     if (cmd.CruiseCmd.Reset || !Unknown290) {
         Unknown304 = !cmd.CruiseCmd.Reset;
-        func_00107070(101.46069f);
+        resetToPath(101.46069f);
     }
 }
 #endif

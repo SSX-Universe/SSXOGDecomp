@@ -15,7 +15,7 @@ public:
     virtual float GetIdealParam() const; // an inline function in this game: its code is among the file's tail copies
     // This file's copy of cWorldIntersectType's slot 4, which returns false (0x2219D0, the first copy in the
     // executable: the vtables of cWorldSphere and cWorldSphTree have it too).
-    virtual bool func_002219D0(const t4Vector& normal, float t);
+    virtual bool IsIgnored(const t4Vector& normal, float t);
     virtual bool IsTriInt(const t4Vector& p0, const t4Vector& p1, const t4Vector& p2, const t4Vector& normal,
                           t4Vector& point, t4Vector& hitNormal, float& param) const;
     virtual bool Is2SidedTriInt(const t4Vector& p0, const t4Vector& p1, const t4Vector& p2, const t4Vector& normal,

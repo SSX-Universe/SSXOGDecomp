@@ -12,7 +12,7 @@ struct tPadKey {
     int ShiftKey;
 };
 
-extern const tPadKey D_002B3230[14];
+extern const tPadKey kPadKeys[14];
 
 // Frees a block from the memory pool (unnamed).
 
@@ -118,17 +118,17 @@ int cPadCache::func_00182690(int* pad)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00182220", func_001826E0__9cPadCachei);
+INCLUDE_ASM("_Unknown/tu_00182220", getKey__9cPadCachei);
 #ifdef SKIP_ASM
-int cPadCache::func_001826E0(int pad)
+int cPadCache::getKey(int pad)
 {
     return Pads[pad]->Unknown28;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00182220", func_001826F8__9cPadCache);
+INCLUDE_ASM("_Unknown/tu_00182220", clearAllVibrations__9cPadCache);
 #ifdef SKIP_ASM
-void cPadCache::func_001826F8()
+void cPadCache::clearAllVibrations()
 {
     for (int i = 0; i < NumPads; i++) {
         Pads[i]->func_0017AA58(0, -1);
@@ -137,18 +137,18 @@ void cPadCache::func_001826F8()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00182220", func_00182798__10cPadDevice);
+INCLUDE_ASM("_Unknown/tu_00182220", updateKey__10cPadDevice);
 #ifdef SKIP_ASM
 // Turns the pressed buttons into a key, with auto-repeat while it is held.
-void cPadDevice::func_00182798()
+void cPadDevice::updateKey()
 {
     int buttons = Unknown0C;
     int key = 0;
 
     int i = 0;
     do {
-        if (buttons & D_002B3230[i].Mask) {
-            key = (buttons & 0x3600) ? D_002B3230[i].ShiftKey : D_002B3230[i].Key;
+        if (buttons & kPadKeys[i].Mask) {
+            key = (buttons & 0x3600) ? kPadKeys[i].ShiftKey : kPadKeys[i].Key;
             break;
         }
         i++;
@@ -180,39 +180,39 @@ cPadDevice::cPadDevice()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00182220", func_00182868__10cPadDeviceii);
+INCLUDE_ASM("_Unknown/tu_00182220", setSmallMotor__10cPadDeviceii);
 #ifdef SKIP_ASM
-void cPadDevice::func_00182868(int on, int frames)
+void cPadDevice::setSmallMotor(int on, int frames)
 {
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00182220", func_00182870__10cPadDeviceif);
+INCLUDE_ASM("_Unknown/tu_00182220", setLargeMotor__10cPadDeviceif);
 #ifdef SKIP_ASM
-void cPadDevice::func_00182870(int frames, float strength)
+void cPadDevice::setLargeMotor(int frames, float strength)
 {
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00182220", func_00182878__10cPadDevicei);
+INCLUDE_ASM("_Unknown/tu_00182220", hasPressure__10cPadDevicei);
 #ifdef SKIP_ASM
-int cPadDevice::func_00182878(int button)
+int cPadDevice::hasPressure(int button)
 {
     return 0;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00182220", func_00182880__10cPadDevicei);
+INCLUDE_ASM("_Unknown/tu_00182220", getPressure__10cPadDevicei);
 #ifdef SKIP_ASM
-float cPadDevice::func_00182880(int button)
+float cPadDevice::getPressure(int button)
 {
     return 0.0f;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00182220", func_00182890__10cPadDevicei);
+INCLUDE_ASM("_Unknown/tu_00182220", setMotorsOn__10cPadDevicei);
 #ifdef SKIP_ASM
-void cPadDevice::func_00182890(int on)
+void cPadDevice::setMotorsOn(int on)
 {
 }
 #endif
@@ -352,9 +352,9 @@ INCLUDE_ASM("_Unknown/tu_00182220", func_00182978__FPv);
 void func_00182978(void* block)
 {
     if (isInPool(&D_00298590, block)) {
-        func_002108C0(&D_00298590, block);
-    } else if (isInPool(&D_0028AC20, block)) {
-        func_002108C0(&D_0028AC20, block);
+        MemPool_Free(&D_00298590, block);
+    } else if (isInPool(&gBlockMan, block)) {
+        MemPool_Free(&gBlockMan, block);
     } else {
         REAL__MEM_free(block);
     }
@@ -368,9 +368,9 @@ INCLUDE_ASM("_Unknown/tu_00182220", func_001829E0__FPv);
 void func_001829E0(void* block)
 {
     if (isInPool(&D_00298590, block)) {
-        func_002108C0(&D_00298590, block);
-    } else if (isInPool(&D_0028AC20, block)) {
-        func_002108C0(&D_0028AC20, block);
+        MemPool_Free(&D_00298590, block);
+    } else if (isInPool(&gBlockMan, block)) {
+        MemPool_Free(&gBlockMan, block);
     } else {
         REAL__MEM_free(block);
     }

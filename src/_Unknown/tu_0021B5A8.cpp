@@ -12,9 +12,9 @@
 extern char D_00277090[];
 extern char D_002777A0[];
 
-INCLUDE_ASM("_Unknown/tu_0021B5A8", func_0021B5A8__14cUnknown346480);
+INCLUDE_ASM("_Unknown/tu_0021B5A8", func_0021B5A8__17cPatchTessellator);
 #ifdef SKIP_ASM
-void cUnknown346480::func_0021B5A8()
+void cPatchTessellator::func_0021B5A8()
 {
     while (*reinterpret_cast<volatile unsigned int*>(0x10008000) & 0x100) {
     }
@@ -27,9 +27,9 @@ void cUnknown346480::func_0021B5A8()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0021B5A8", func_0021B630__14cUnknown346480);
+INCLUDE_ASM("_Unknown/tu_0021B5A8", func_0021B630__17cPatchTessellator);
 #ifdef SKIP_ASM
-void cUnknown346480::func_0021B630()
+void cPatchTessellator::func_0021B630()
 {
     while (*reinterpret_cast<volatile unsigned int*>(0x10008000) & 0x100) {
     }
@@ -42,10 +42,10 @@ void cUnknown346480::func_0021B630()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0021B5A8", func_0021B6B8__14cUnknown346480PC8t4Matrix);
+INCLUDE_ASM("_Unknown/tu_0021B5A8", LoadBasis__17cPatchTessellatorPC8t4Matrix);
 #ifdef SKIP_ASM
 // EA hand-written VU0 code (SSX 3 has the same function).
-void cUnknown346480::func_0021B6B8(const t4Matrix* basis)
+void cPatchTessellator::LoadBasis(const t4Matrix* basis)
 {
     asm volatile("lqc2 $vf1, 0x0(%0)\n"
                  "lqc2 $vf2, 0x10(%0)\n"
@@ -76,13 +76,13 @@ void cUnknown346480::func_0021B6B8(const t4Matrix* basis)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0021B5A8", func_0021B718__14cUnknown346480P8t4Vector);
+INCLUDE_ASM("_Unknown/tu_0021B5A8", func_0021B718__17cPatchTessellatorP8t4Vector);
 #ifdef SKIP_ASM
 // 53.5%: retail steps both pointers after every vector (lq 0(src); addiu src; sq 0(dest); addiu dest), which is
 // what a copy through an asm statement that takes the two addresses in registers gives; t4Vector's own copy takes
 // memory operands and the compiler folds the steps into offsets. Tricky's function is written with indices and has
 // no steps either. Asserts between the copies make it worse.
-void cUnknown346480::func_0021B718(t4Vector* dest)
+void cPatchTessellator::func_0021B718(t4Vector* dest)
 {
     const t4Vector* src = reinterpret_cast<const t4Vector*>(0x11004200);
     for (int i = 9; i >= 0; i--) {
@@ -100,10 +100,10 @@ void cUnknown346480::func_0021B718(t4Vector* dest)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0021B5A8", func_0021B7D8__14cUnknown346480);
+INCLUDE_ASM("_Unknown/tu_0021B5A8", GetVi1__17cPatchTessellator);
 #ifdef SKIP_ASM
 // EA hand-written VU0 code: cfc2.i waits for the microprogram.
-int cUnknown346480::func_0021B7D8()
+int cPatchTessellator::GetVi1()
 {
     int vi1;
     asm volatile("cfc2.i %0, $vi1" : "=r"(vi1));
@@ -112,16 +112,16 @@ int cUnknown346480::func_0021B7D8()
 #endif
 
 #ifdef SKIP_ASM
-cUnknown346480 D_002C5938;
+cPatchTessellator D_002C5938;
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0021B5A8", _GLOBAL_$D$func_0021B5A8__14cUnknown346480);
+INCLUDE_ASM("_Unknown/tu_0021B5A8", _GLOBAL_$D$func_0021B5A8__17cPatchTessellator);
 
-INCLUDE_ASM("_Unknown/tu_0021B5A8", _GLOBAL_$I$func_0021B5A8__14cUnknown346480);
+INCLUDE_ASM("_Unknown/tu_0021B5A8", _GLOBAL_$I$func_0021B5A8__17cPatchTessellator);
 
-INCLUDE_ASM("_Unknown/tu_0021B5A8", _$_14cUnknown346480);
+INCLUDE_ASM("_Unknown/tu_0021B5A8", _$_17cPatchTessellator);
 #ifdef SKIP_ASM
-cUnknown346480::~cUnknown346480()
+cPatchTessellator::~cPatchTessellator()
 {
 }
 #endif
@@ -132,9 +132,9 @@ INCLUDE_ASM("_Unknown/tu_0021B5A8", func_0021B820__FPv);
 void func_0021B820(void* block)
 {
     if (isInPool(&D_00298590, block)) {
-        func_002108C0(&D_00298590, block);
-    } else if (isInPool(&D_0028AC20, block)) {
-        func_002108C0(&D_0028AC20, block);
+        MemPool_Free(&D_00298590, block);
+    } else if (isInPool(&gBlockMan, block)) {
+        MemPool_Free(&gBlockMan, block);
     } else {
         REAL__MEM_free(block);
     }

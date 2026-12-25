@@ -34,14 +34,14 @@ INCLUDE_ASM("_Unknown/tu_00163428", __9CamRegionPCcPPvT2);
 #ifdef SKIP_ASM
 CamRegion::CamRegion(const char* name, void** file, void** fallback)
 {
-    Data = static_cast<tCamRegionData*>(func_00160AA0(name, file, fallback, 4));
+    Data = static_cast<tCamRegionData*>(find(name, file, fallback, 4));
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00163428", func_00163468__9CamRegionP10tCamTarget);
+INCLUDE_ASM("_Unknown/tu_00163428", isInState__9CamRegionP10tCamTarget);
 #ifdef SKIP_ASM
 // Whether the region's target is in the state the region is for.
-int CamRegion::func_00163468(tCamTarget* targets)
+int CamRegion::isInState(tCamTarget* targets)
 {
     if (Data->Unknown184) {
         tCamRiderView* boarder = reinterpret_cast<tCamRiderView*>(targets[Data->Unknown154].Boarder);
@@ -100,7 +100,7 @@ int CamRegion::func_00163570(tCamTarget* targets)
         }
         offset = offset - t3Vector(axis.Vector.X * amount, axis.Vector.Y * amount, axis.Vector.Z * amount);
         if (~offset < Data->Unknown150) {
-            return func_00163468(targets);
+            return isInState(targets);
         }
     } else {
         t3Vector offset = position - targets[Data->Unknown154].Position;
@@ -109,18 +109,18 @@ int CamRegion::func_00163570(tCamTarget* targets)
             return 0;
         }
         if (~offset < Data->Unknown150) {
-            return func_00163468(targets);
+            return isInState(targets);
         }
     }
     return 0;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00163428", func_00163C68__9CamRegionP10tCamTargetT1i);
+INCLUDE_ASM("_Unknown/tu_00163428", check__9CamRegionP10tCamTargetT1i);
 #ifdef SKIP_ASM
 // By kind: 0 when the target has come into the region, 1 when it has left it and 2 while it is inside. others are the
 // targets a frame ago.
-int CamRegion::func_00163C68(tCamTarget* targets, tCamTarget* others, int kind)
+int CamRegion::check(tCamTarget* targets, tCamTarget* others, int kind)
 {
     if (kind == 0) {
         if (func_00163570(targets) && !func_00163570(others)) {
@@ -160,9 +160,9 @@ INCLUDE_ASM("_Unknown/tu_00163428", func_00163DD0__FPv);
 void func_00163DD0(void* block)
 {
     if (isInPool(&D_00298590, block)) {
-        func_002108C0(&D_00298590, block);
-    } else if (isInPool(&D_0028AC20, block)) {
-        func_002108C0(&D_0028AC20, block);
+        MemPool_Free(&D_00298590, block);
+    } else if (isInPool(&gBlockMan, block)) {
+        MemPool_Free(&gBlockMan, block);
     } else {
         REAL__MEM_free(block);
     }

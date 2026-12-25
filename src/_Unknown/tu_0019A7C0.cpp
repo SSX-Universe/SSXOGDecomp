@@ -12,7 +12,7 @@ extern "C" {
 // Formats into a 16-bit buffer from an argument list (Tricky's USTR_vsprintf).
 int USTR_vsprintf(unsigned short* dest, const unsigned short* format, va_list args);
 }
-int func_0025BCF8(const char* text); // the length of a text
+int libc__strlen(const char* text); // the length of a text
 const unsigned short* func_00234E80(cUnknownTextTable* table, int id); // the text of a string id
 
 // This game's application object, as far as this file reads it: the text table. (bx/appman.h still has Tricky's
@@ -24,13 +24,13 @@ struct tUnknown2852F8 {
 };
 extern tUnknown2852F8 D_002852F8;
 
-int func_0019A7C0(const unsigned short* string);
+int textLength(const unsigned short* string);
 unsigned short* func_0019A7F8(unsigned short* dest, const unsigned short* src);
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0019A7C0", func_0019A7C0__FPCUs);
+INCLUDE_ASM("_Unknown/tu_0019A7C0", textLength__FPCUs);
 #ifdef SKIP_ASM
-int func_0019A7C0(const unsigned short* string)
+int textLength(const unsigned short* string)
 {
     int length = 0;
 
@@ -55,9 +55,9 @@ unsigned short* func_0019A7F8(unsigned short* dest, const unsigned short* src)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0019A7C0", func_0019A830__FPUsPCc);
+INCLUDE_ASM("_Unknown/tu_0019A7C0", widenText__FPUsPCc);
 #ifdef SKIP_ASM
-unsigned short* func_0019A830(unsigned short* dest, const char* src)
+unsigned short* widenText(unsigned short* dest, const char* src)
 {
     unsigned short* start = dest;
     while (*src != 0) {
@@ -68,10 +68,10 @@ unsigned short* func_0019A830(unsigned short* dest, const char* src)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0019A7C0", func_0019A870__FPUsPCUs);
+INCLUDE_ASM("_Unknown/tu_0019A7C0", appendText__FPUsPCUs);
 #ifdef SKIP_ASM
 // Appends a 16-bit string. void: the compiler makes the last call a jump only if there is no result.
-void func_0019A870(unsigned short* dest, const unsigned short* src)
+void appendText(unsigned short* dest, const unsigned short* src)
 {
     while (*dest) {
         dest++;
@@ -80,10 +80,10 @@ void func_0019A870(unsigned short* dest, const unsigned short* src)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0019A7C0", func_0019A8A8__FPUsPCUse);
+INCLUDE_ASM("_Unknown/tu_0019A7C0", formatText__FPUsPCUse);
 #ifdef SKIP_ASM
 // 68.9%: variadic; retail's prologue also stores the float argument registers (tricky_differences.md point 50).
-void func_0019A8A8(unsigned short* dest, const unsigned short* format, ...)
+void formatText(unsigned short* dest, const unsigned short* format, ...)
 {
     va_list args;
     va_start(args, format);
@@ -101,7 +101,7 @@ void func_0019A8F0(unsigned short* dest, const char* format, ...)
     unsigned short wideFormat[1024];
     unsigned short* out = wideFormat;
     const char* text = format;
-    int length = func_0025BCF8(text);
+    int length = libc__strlen(text);
     for (int i = 0; i < length; i++) {
         *out++ = *text++;
     }
@@ -122,7 +122,7 @@ unsigned short* func_0019A998(int id)
     if (*text == '"') {
         text++;
     }
-    int length = func_0019A7C0(text);
+    int length = textLength(text);
     if (length != 0) {
         if (text[length - 1] == '"') {
             text[length - 1] = 0;
