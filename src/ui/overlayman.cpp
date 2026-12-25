@@ -117,6 +117,9 @@ struct tResultsName {
 extern tResultsName D_0028AF60[];
 extern "C" void func_0025C0C8(char* dest, const char* src, int size);
 extern int D_002B6440[];
+extern int D_002B6418[];   // the pictures of the three medals (descriptive names)
+extern float D_002B6428[]; // and their places
+extern "C" void func_001AB870(); // draws the line that divides the result screens
 extern int D_002B6450[];
 // A rider of the next race's settings and the sub-object of the settings that lists them (descriptive names).
 struct tNextRaceRider {
@@ -1913,6 +1916,51 @@ void cPauseMenuOverlay::func_001AD040()
 #endif
 
 INCLUDE_ASM("ui/overlayman", func_001AD3F0__17cPauseMenuOverlay);
+#ifdef SKIP_ASM
+// 65.3%: registers and the float constants' order
+// Draws the second menu's frame: its box, the bar and arrow behind the chosen line, and the sliders.
+void cPauseMenuOverlay::func_001AD3F0()
+{
+    tPauseMenu* menu = &Menus[1];
+    D_0028AD30.setColour(1.0f, 1.0f, 1.0f, 1.0f);
+    cFont* font = D_002852F8.getGame()->MenuFont;
+    D_00295E90.func_0011ED48(3);
+    D_00295E90.func_0011ECF8(1);
+    D_00295E90.func_0011ED18(0xC);
+    func_001AA360(this, menu->Unknown08 + 45.0f, menu->Unknown0C, menu->Unknown00 - 90.0f, menu->Unknown04);
+    float height = font->MaxCharHeight;
+    float line = height + 4.0f;
+    float left = UnknownC0 + 28.0f;
+    float width = UnknownC4 - menu->Unknown10 - 35.0f;
+    D_00295E90.func_0011ECD8(-1, 1);
+    float chosen = menu->Unknown0C + 2.0f + 30.0f + 30.0f + menu->Selected * line;
+    D_0028AD30.setColour(0.7f, 40.0f / 255.0f, 75.0f / 255.0f, 200.0f / 255.0f);
+    D_0028AD30.func_0019F6D8(left + 14.0f, chosen - 2.0f - 1.0f, width, height);
+    D_00295E90.func_0011ED18(0xE);
+    D_0028AD30.setColour(1.0f, 1.0f, 0.8235294f, 0.0f);
+    func_001A90B8(this, 0x65, 0x20, left, chosen + height * 0.3f, 1.0f, 0.7f);
+    float x = menu->Unknown08 + menu->Unknown00 - menu->Unknown10 + 10.0f;
+    float y = menu->Unknown0C + 30.0f + 30.0f;
+    tOverlayPicture* bar = func_001A8DF8(this, 0x54);
+    float offset = (line - bar->Unknown0C * 0.55f) * 0.5f;
+    for (int i = 0; i < menu->Count; i++) {
+        tPauseMenuItem* item = &menu->Items[i];
+        if (item->Wraps == 0) {
+            float part = static_cast<float>(item->Value) / item->Max;
+            float top = y + offset;
+            float from = x + 17.0f;
+            float filled = part * 170.0f;
+            D_0028AD30.setColour(1.0f, 1.0f, 0.2f, 0.2f);
+            func_001A90B8(this, 0x54, 0, from, top, filled, 0.55f);
+            D_0028AD30.setColour(1.0f, 1.0f, 1.0f, 1.0f);
+            func_001A90B8(this, 0x54, 0, from + filled, top, (1.0f - part) * 170.0f, 0.55f);
+            func_001A90B8(this, 0x55, 0, x, top, 1.0f, 0.55f);
+            func_001A90B8(this, 0x55, 0xB, x + 170.0f + 17.0f + 17.0f, top, 1.0f, 0.55f);
+        }
+        y += line;
+    }
+}
+#endif
 
 INCLUDE_ASM("ui/overlayman", func_001AD7D0__17cPauseMenuOverlay);
 #ifdef SKIP_ASM
@@ -2800,6 +2848,60 @@ void cRaceResultsOverlay::func_001B0AA8()
 #endif
 
 INCLUDE_ASM("ui/overlayman", func_001B7198__19cRaceResultsOverlay);
+#ifdef SKIP_ASM
+// 90.8%: retail reloads the backdrop's pointer
+// Draws the race results' pictures: the medals or the three choices, or the dialogue over them.
+void cRaceResultsOverlay::func_001B7198()
+{
+    cBackdropOverlay* backdrop = this;
+    if (backdrop->UnknownCC) {
+        backdrop->func_001A9810();
+        backdrop->func_001AA010();
+        return;
+    }
+    if (Unknown178 == 2) {
+        backdrop->func_001A9810();
+        return;
+    }
+    func_001AB548();
+    if (FIELD(int, 0x280)) {
+        if (D_0027B810[0] == 2) {
+            func_001AB870();
+            if (FIELD(int, 0x2A0) && cResultsOverlay::Unknown3C) {
+                D_00295E90.func_0011ED18(7);
+                D_0028AD30.setColour(1.0f, 1.0f, 1.0f, 1.0f);
+                for (int i = 0; i < FIELD(int, 0x2A0); i++) {
+                    func_001A90B8(backdrop, 0x23, 0, D_002B6428[(&FIELD(int, 0x288))[i]], 118.0f, 0.5f, 0.5f);
+                }
+            }
+        } else if (FIELD(int, 0x1D4) != 3 && cResultsOverlay::Unknown3C) {
+            func_001A90B8(backdrop, D_002B6418[FIELD(int, 0x1D4)], 8, FIELD(float, 0x284), 117.0f, 0.5f, 0.5f);
+        }
+    } else if (FIELD(int, 0x27C)) {
+        D_00295E90.func_0011ED18(5);
+        D_0028AD30.setColour(1.0f, 1.0f, 1.0f, 1.0f);
+        D_00295E90.func_0011ECD8(-1, 1);
+        D_00295E90.func_0011ED48(3);
+        D_0028AD30.func_0019F6D8(100.0f, 260.0f, 540.0f, 3.0f);
+        D_00295E90.func_0011ED18(6);
+        float y = 145.0f;
+        for (int i = 0; i < 3; i++) {
+            if (FIELD(int, 0x1D4) == i && cResultsOverlay::Unknown3C) {
+                D_0028AD30.setColour(1.0f, 1.0f, 1.0f, 1.0f);
+            } else {
+                D_0028AD30.setColour(1.0f, 0.6f, 0.6f, 0.6f);
+            }
+            func_001A90B8(backdrop, D_002B6418[i], 8, D_0028B248[0] - 3.0f, y, 0.7f, 0.7f);
+            y += 40.0f;
+        }
+    } else {
+        char* table = reinterpret_cast<char*>(&D_0027A598);
+        if (*reinterpret_cast<int*>(table + 0x14F0) == 1 && *reinterpret_cast<int*>(table + 0x1278) == 2) {
+            func_001AB870();
+        }
+    }
+}
+#endif
 
 INCLUDE_ASM("ui/overlayman", func_001B0FD0__19cRaceResultsOverlayP13tResultsRideriffff);
 #ifdef SKIP_ASM
