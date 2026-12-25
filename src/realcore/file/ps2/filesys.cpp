@@ -226,7 +226,6 @@ extern "C" void FILESYS_priorityop(int op, int priority)
 
 INCLUDE_ASM("realcore/file/ps2/filesys", bigheadercallback);
 #ifdef SKIP_ASM
-// 94.6%: checked against the assembly; the same logic. Registers and instruction order differ
 // The added big file's header has been read: reads the rest of a header larger than the block, else links the big
 // file in and finishes the addbig operation.
 extern "C" void bigheadercallback(int op, int result, void* userdata)
@@ -235,8 +234,7 @@ extern "C" void bigheadercallback(int op, int result, void* userdata)
     FILEOPERATION_def* fop = &gFileDevice.oplist[((OP_def*)&op)->sep.index];
     int priority = fop->priority;
 
-    big->handle = fop->handle;
-    big->fop->handle = fop->handle;
+    big->fop->handle = big->handle = fop->handle;
     finishop(op);
     if (!BIG_typeofheader(big->header)) {
         REAL__MEM_free(big->header);
@@ -246,11 +244,12 @@ extern "C" void bigheadercallback(int op, int result, void* userdata)
         REAL__MEM_free(big->header);
         void* header = REAL__MEM_alloc("bigfile buf", size, mb_default);
         big->header = header;
-        int read = readfile(reinterpret_cast<int>(big->handle), 0, header, size, priority, big);
-        setcallback(read, bigheadercallback);
+        op = readfile(reinterpret_cast<int>(big->handle), 0, header, size, priority, big);
+        setcallback(op, bigheadercallback);
     } else {
-        big->next = gFileDevice.bigfilelist;
+        FILEBIG_def* next = gFileDevice.bigfilelist;
         gFileDevice.bigfilelist = big;
+        big->next = next;
         iFILESYS_ExecCommand(big->fop);
     }
 }
@@ -258,13 +257,11 @@ extern "C" void bigheadercallback(int op, int result, void* userdata)
 
 INCLUDE_ASM("realcore/file/ps2/filesys", bigopencallback);
 #ifdef SKIP_ASM
-// 96.0%: checked against the assembly; the same logic. Retail keeps one more register across the inlined read
 // The big file of an addbig has been opened: reads its header.
 extern "C" void bigopencallback(int op, int result, void* userdata)
 {
     FILEBIG_def* big = static_cast<FILEBIG_def*>(userdata);
-    FILEOPERATION_def* fop = &gFileDevice.oplist[((OP_def*)&op)->sep.index];
-    int priority = fop->priority;
+    int priority = gFileDevice.oplist[((OP_def*)&op)->sep.index].priority;
     HANDLE_def* handle = reinterpret_cast<HANDLE_def*>(finishop(op));
 
     if (result != 1) {
@@ -272,8 +269,8 @@ extern "C" void bigopencallback(int op, int result, void* userdata)
         iFILESYS_ExecCommand(big->fop);
         return;
     }
-    int read = readfile(reinterpret_cast<int>(handle), 0, big->header, 0x800, priority, big);
-    setcallback(read, bigheadercallback);
+    op = readfile(reinterpret_cast<int>(handle), 0, big->header, 0x800, priority, big);
+    setcallback(op, bigheadercallback);
 }
 #endif
 

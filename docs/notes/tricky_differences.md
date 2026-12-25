@@ -934,3 +934,9 @@ these first when a ported function is a near-match.
 262. **A compiled-out ASSERT in each case of a switch keeps real branches** where GCC would otherwise use conditional moves
      (`cUnknown295E90::AddTexture`). An assertion of ours that retail lacks costs a match just as well (`doFinishEvent`,
      `fadeInClipState`).
+263. **The C libraries reuse one local for several values** (a parameter clamped in place, one `n` for two loops, a counter that
+     becomes a distance): merging two of ours into one gave four matches in the sound library. Check the live ranges first:
+     several merges that score higher change the behaviour.
+264. **`a[i]` written as `*(a + i)`**, often with an assertion after it, changes how the address is formed (`cReplay::purge`,
+     `removeHighlight`). **A `goto` loop** has no alignment `nop` and hoists less than `for (;;)` (`SNDSTRMI_framescallback`,
+     `cFE3DWidget::selectItem`).

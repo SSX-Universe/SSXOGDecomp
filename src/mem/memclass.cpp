@@ -173,10 +173,15 @@ inline int MEM_largest(int classID)
         }
         block = block->nextfree;
     }
-    return found ? found->size : 0;
+    int size = 0;
+    if (found) {
+        size = found->size;
+    }
+    do { // a macro that is empty in this build, as in Tricky: it aligns the label before the return
+    } while (0);
+    return size;
 }
 
-// 96.8%: checked against the assembly; only a nop before the return is missing
 // The size of the default class's largest free block with its header, or 0. The list's head (signature 0x4253) has
 // the largest size of all, so it ends the walk.
 int MEM_largestunused(void)
@@ -187,8 +192,6 @@ int MEM_largestunused(void)
 
 INCLUDE_ASM("mem/memclass", MEMCLASS_largestunused__Fi);
 #ifdef SKIP_ASM
-// 96.9%: checked against the assembly; only a nop before the return is missing
-// Tried a volatile FREEBLOCK::size and a volatile read of the result: no nop.
 // MEM_largestunused for the class of classID.
 int MEMCLASS_largestunused(int classID)
 {

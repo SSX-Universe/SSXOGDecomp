@@ -188,8 +188,9 @@ extern "C" int SNDVOICEI_alloc(int numchan, int priority, int* handle, int first
         sndgs.chan[sndvoicereserved[0]].masterchan = -1;
         for (i = 1; i < found; i++) {
             sndgs.chan[sndvoicereserved[0]].voices[i] = sndvoicereserved[i];
-            sndgs.chan[sndvoicereserved[i]].masterchan = sndvoicereserved[0];
-            sndgs.chan[sndvoicereserved[i]].handle = -1;
+            chan = &sndgs.chan[sndvoicereserved[i]];
+            chan->masterchan = sndvoicereserved[0];
+            chan->handle = -1;
         }
     }
     return result;
@@ -789,9 +790,9 @@ extern "C" void SNDI_patchtohdr(void* data, SNDSAMPLEFORMAT* format, SNDSAMPLEAT
     n = 0;
     flags = 8;
     modes = 1;
-    for (i = 0; i < 2; i++) {
-        attr->ptsdata[i] = 0;
-        attr->tsdatasize[i] = 0;
+    for (ch = 0; ch < 2; ch++) {
+        attr->ptsdata[ch] = 0;
+        attr->tsdatasize[ch] = 0;
     }
     SND_attrsetdef(attr);
     format->channels = 1;
@@ -829,9 +830,9 @@ extern "C" void SNDI_patchtohdr(void* data, SNDSAMPLEFORMAT* format, SNDSAMPLEAT
         } else if (info.tagtype == 6) {
             attr->priority = info.tagval;
         } else if (info.tagtype == 140) {
-            flags = info.tagval;
+            flags = static_cast<unsigned char>(info.tagval);
         } else if (info.tagtype == 161) {
-            modes = info.tagval;
+            modes = static_cast<unsigned char>(info.tagval);
         } else if (info.tagtype == 20) {
             attr->puserdata[n] = info.tagptr;
             attr->userdatasize[n] = info.tagsize;
@@ -840,18 +841,10 @@ extern "C" void SNDI_patchtohdr(void* data, SNDSAMPLEFORMAT* format, SNDSAMPLEAT
     }
     if (modes != 1 && flags == 8) {
         flags = 0;
-        if (modes & 1) {
-            flags = 8;
-        }
-        if (modes & 2) {
-            flags |= 4;
-        }
-        if (modes & 0x80) {
-            flags |= 0x20;
-        }
-        if (modes & 0x40) {
-            flags |= 0x40;
-        }
+        if (modes & 1) flags |= 8;
+        if (modes & 2) flags |= 4;
+        if (modes & 0x80) flags |= 0x20;
+        if (modes & 0x40) flags |= 0x40;
     }
     attr->rendermode = flags;
     for (ch = 0; ch < format->channels; ch++) {
@@ -865,7 +858,7 @@ extern "C" void SNDI_patchtohdr(void* data, SNDSAMPLEFORMAT* format, SNDSAMPLEAT
 
 INCLUDE_ASM("_Unknown/tu_00228D18", SNDI_buildazimuthgains);
 #ifdef SKIP_ASM
-// 91.8%: registers differ, and the first branch keeps one store out of its jump's delay slot
+// 96.5%: registers differ
 // Builds the table of how loud each output channel is for each of 256 azimuths, from where the speakers are.
 extern "C" void SNDI_buildazimuthgains(void)
 {
@@ -888,20 +881,20 @@ extern "C" void SNDI_buildazimuthgains(void)
             reinterpret_cast<const unsigned short*>(reinterpret_cast<const char*>(&sndgs) + 0x34) + count * 2;
         if (azimuth <= speaker[0]) {
             // between the last speaker and the first, below the first
-            int near = speaker[0] - azimuth;
+            ch = speaker[0] - azimuth; // the distance to the near speaker, in the channel loop's local
             int wrap = azimuth + 0x10000;
             int far = wrap - speaker[count - 1];
 
-            gPanLevels[i][0] = levelcurve(far * 127 / (near + far));
-            gPanLevels[i][count - 1] = levelcurve(near * 127 / (near + far));
+            gPanLevels[i][0] = levelcurve(far * 127 / (ch + far));
+            gPanLevels[i][count - 1] = levelcurve(ch * 127 / (ch + far));
         } else if (azimuth >= speaker[count - 1]) {
             // the same gap, above the last
             int far = azimuth - speaker[count - 1];
             int wrap = speaker[0] + 0x10000;
-            int near = wrap - azimuth;
+            ch = wrap - azimuth;
 
-            gPanLevels[i][0] = levelcurve(far * 127 / (near + far));
-            gPanLevels[i][count - 1] = levelcurve(near * 127 / (near + far));
+            gPanLevels[i][0] = levelcurve(far * 127 / (ch + far));
+            gPanLevels[i][count - 1] = levelcurve(ch * 127 / (ch + far));
         } else {
             for (ch = 0; ch < sndgs.sso.set.outputchannels; ch++) {
                 if (azimuth >= speaker[ch] && speaker[ch + 1] >= azimuth) {

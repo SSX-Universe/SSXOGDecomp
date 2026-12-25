@@ -22,32 +22,28 @@ void MIXI_addbuffer(int frames, const int* src, int* dest); // adds
 
 INCLUDE_ASM("snd/mix/smixer", SNDMIXI_volramp);
 #ifdef SKIP_ASM
-// 92.25%: same logic, checked against the assembly; register choice and instruction order differ
 // Mixes a voice's first frames (32 at most) while ramping its gains to their new values. Returns how many it mixed; with
 // none to be had the gains go straight to their targets.
 extern "C" int SNDMIXI_volramp(SNDMIXVOICE* psmv, int frames)
 {
-    int n;
     if (frames > 32) {
-        n = 32;
-    } else {
-        n = frames;
+        frames = 32;
     }
     int i;
     int j;
 
-    if (psmv->filterhead->filterfn(psmv->filterhead, n, sndmix.ptempbuf[0], sndmix.ptempbuf[1], 0) <= 0) {
+    if (psmv->filterhead->filterfn(psmv->filterhead, frames, sndmix.ptempbuf[0], sndmix.ptempbuf[1], 0) <= 0) {
         psmv->level = psmv->targetlevel;
         for (i = 0; i < sndmix.mc.numoutputs; i++) {
             psmv->drybusgainprev[i] = psmv->drybusgain[i];
         }
         return 0;
     }
-    float levelstep = (psmv->targetlevel - psmv->level) / n;
+    float levelstep = (psmv->targetlevel - psmv->level) / frames;
     for (i = 0; i < sndmix.mc.numoutputs; i++) {
-        float step = (psmv->drybusgain[i] - psmv->drybusgainprev[i]) / n;
+        float step = (psmv->drybusgain[i] - psmv->drybusgainprev[i]) / frames;
 
-        for (j = 0; j < n; j++) {
+        for (j = 0; j < frames; j++) {
             psmv->drybusgainprev[i] += step;
             sndmix.mix(1, sndmix.ptempbuf[1] + j, sndmix.pmixbuf[i] + j, psmv->drybusgainprev[i]);
             if (i == sndmix.mc.numoutputs - 1) {
@@ -61,7 +57,7 @@ extern "C" int SNDMIXI_volramp(SNDMIXVOICE* psmv, int frames)
         psmv->drybusgainprev[i] = psmv->drybusgain[i];
     }
     psmv->level = psmv->targetlevel;
-    return n;
+    return frames;
 }
 #endif
 

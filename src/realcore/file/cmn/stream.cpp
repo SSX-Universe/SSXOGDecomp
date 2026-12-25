@@ -68,7 +68,7 @@ struct STREAMCHUNKHDR {
     int size; // the tap number in the top byte while the tap has not taken it
 };
 
-extern int gStreamRequestIds; // counts the request ids given out, in steps of 0x100
+extern volatile int gStreamRequestIds; // counts the request ids given out, in steps of 0x100
 
 void decbufferusage(STREAMHEADERtag* stream, int size);
 void queuerequest(STREAMHEADERtag* stream, REQUESTSTRUCTtag* req);
@@ -141,11 +141,13 @@ inline REQUESTSTRUCTtag* getfreerequest(STREAMHEADERtag* stream)
     if (stream->freereq != 0) {
         req = stream->freereq;
         stream->freereq = req->nextreq;
-        gStreamRequestIds += 0x100;
-        if (gStreamRequestIds == 0) {
-            gStreamRequestIds = 0x100;
+        int id = gStreamRequestIds + 0x100;
+        if (id != 0) {
+            gStreamRequestIds = id;
+        } else {
+            gStreamRequestIds = id = 0x100;
         }
-        req->id = (req->id & 0xFF) | gStreamRequestIds;
+        req->id = (req->id & 0xFF) | id;
     }
     releaseThreadLock(stream->mutex);
     return req;
@@ -573,7 +575,7 @@ extern "C" int STREAM_create(int requests, int filters, int taps, void* buffer, 
 
 INCLUDE_ASM("realcore/file/cmn/stream", STREAM_queuefile);
 #ifdef SKIP_ASM
-// 97.0%: checked against the assembly; the same logic. Registers, instruction order or layout differ
+// 99.7%: retail keeps the popped request only in s2; ours reads req->id through the pointer loaded from freereq
 // Queues a file on the stream and starts the stream if it was idle; returns the request's id (0 on failure).
 extern "C" int STREAM_queuefile(int handle, const char* fileName, int offset, int endType)
 {
@@ -969,7 +971,7 @@ extern "C" int STREAM_tapnum(int handle)
 
 INCLUDE_ASM("realcore/file/cmn/stream", STREAM_queuemem);
 #ifdef SKIP_ASM
-// 96.2%: checked against the assembly; the same logic. Registers, instruction order or layout differ
+// 98.6%: the same register as STREAM_queuefile, and a nop
 // Queues chunks already in memory; returns the request's id (0 on failure). A size of 0 is worked out by walking
 // the chunks up to the one of type endType.
 extern "C" int STREAM_queuemem(int handle, void* data, int size, int endType)
@@ -1100,5 +1102,5 @@ extern "C" int STREAM_requeststate(int handle, int request)
 
 #ifdef SKIP_ASM
 // The unit's small variables.
-int gStreamRequestIds;
+volatile int gStreamRequestIds;
 #endif
