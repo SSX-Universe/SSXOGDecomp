@@ -27,6 +27,7 @@ INCLUDE_ASM("sound/streamsys", func_002097F0__FPce);
 #ifdef SKIP_ASM
 // 71.43%: checked against the assembly; the behaviour is the same; retail's variadic prologue also stores the float
 // argument registers, which no compiler build tried emits (docs/notes/tricky_differences.md, point 50)
+// A print that is compiled out.
 void func_002097F0(char* format, ...)
 {
 }

@@ -696,6 +696,7 @@ INCLUDE_ASM("sound/bxaudio", func_001FA0C8__8cBXAudio);
 #ifdef SKIP_ASM
 // 98.59%: checked against the assembly; the behaviour is the same; a delay slot in the lower-casing loops and the
 // order of the two counts in the skip loops
+// Starts a course's sound: its speech channels, its banks and its music.
 void cBXAudio::func_001FA0C8()
 {
     UnknownA4220 = -1;
@@ -1233,6 +1234,7 @@ INCLUDE_ASM("sound/bxaudio", StartAmbience__8cBXAudioi);
 #ifdef SKIP_ASM
 // 98.49%: checked against the assembly; the behaviour is the same; the order of the track's load and the store before
 // it
+// Starts the music: the song's bank named for the course, a stream for it and the first tracks.
 void cBXAudio::StartAmbience(int flag)
 {
     char name[0x40];
@@ -2026,6 +2028,7 @@ INCLUDE_ASM("sound/bxaudio", func_00202518__8cBXAudioP13tAudioEmitter);
 #ifdef SKIP_ASM
 // 99.12%: checked against the assembly; the behaviour is the same; the order of a shift and a constant before the
 // queued bank's flag is set
+// Plays an emitter's sound, and returns its handle, or -1. Banks from 0x84 are loaded the first time one is wanted.
 int cBXAudio::func_00202518(tAudioEmitter* emitter)
 {
     int bank = emitter->Unknown38;

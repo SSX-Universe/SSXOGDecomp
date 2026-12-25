@@ -166,6 +166,7 @@ INCLUDE_ASM("sound/bxspeech", func_001EF8F0__8cBXAudioii);
 #ifdef SKIP_ASM
 // 80.00%: checked against the assembly; the behaviour is the same; retail stores the language in the delay slot of the
 // call to func_001EF838
+// Sends event 0 with a value, a channel as a bit and the language, then plays what the speech library chose.
 void cBXAudio::func_001EF8F0(int value, int channel)
 {
     int mask = 1 << channel;
@@ -1794,6 +1795,7 @@ INCLUDE_ASM("sound/bxspeech", func_001F2190__8cBXAudio);
 #ifdef SKIP_ASM
 // 85.75%: checked against the assembly; the behaviour is the same; the saved registers and the code of the kind test
 // in the inner loop
+// Descriptive name. An inline: retail forms the object's address and then the part's.
 static inline tRaceRoster& getCourse(cGameData& data)
 {
     return data.Roster;
