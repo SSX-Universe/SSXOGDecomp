@@ -2182,7 +2182,6 @@ static inline void addVectors(unsigned long*& packet, const void* vectors, int c
     }
 }
 
-// 98.1%: the right size and no difference in calls, offsets or constants; registers differ.
 // SSX Tricky's source with this game's programs; shader 8 sends no world matrix here.
 // Adds what a patch shader needs to the packet. Stage 0 calls its VU1 program and sends the clip matrix with the
 // shader's constants, stage 1 sends the matrix again for another view, stage 2 only calls the microprogram (8 and 9).
