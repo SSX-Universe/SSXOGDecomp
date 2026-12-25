@@ -3975,7 +3975,8 @@ cUnlockedOverlay::cUnlockedOverlay()
 
 INCLUDE_ASM("ui/overlayman", func_001B7180__16cUnlockedOverlayi);
 #ifdef SKIP_ASM
-// 74.2%: retail works out each column offset again at every line (ours keeps it); registers
+// 74.7%: checked against the assembly; retail works out each column offset again at every line (ours keeps it);
+// registers
 struct tAIUnknown27E9A8Entry { // descriptive name
     int Unknown00;
     int Unknown04;
@@ -4016,6 +4017,7 @@ void cUnlockedOverlay::func_001B7180(int arg)
     for (int i = 0; i < D_002C4694; i++) {
         int player = D_0027E9A8[i].Unknown00;
         int kind = D_0027E9A8[i].Unknown04;
+        ASSERT(player < 4);
         if (player <= -1) {
             player = 0;
         }
@@ -4103,7 +4105,7 @@ void cUnlockedOverlay::func_001B7198()
 
 INCLUDE_ASM("ui/overlayman", func_001B7190__16cUnlockedOverlay);
 #ifdef SKIP_ASM
-// 96.6%: registers
+// 96.6%: checked against the assembly; registers
 // Draws the unlocked screen's texts: the title, what was unlocked and, if there is room, the three lines of help.
 void cUnlockedOverlay::func_001B7190()
 {
