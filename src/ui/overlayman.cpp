@@ -2780,131 +2780,130 @@ extern "C" int func_001AF8E8(cScreenOverlay* overlay, const int* record, int row
 #endif
 
 INCLUDE_ASM("ui/overlayman", func_001AFC30__19cRaceResultsOverlay);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// 85.1%, see doc/problematic_functions.md
+#ifdef SKIP_ASM
+// 61.4%: retail addresses the prompts from the object itself and merges the branches differently; registers
+struct tTrickName;
+void func_001367F8(char* text, const tTrickName* trick);
+extern "C" int func_001AF8E8(cScreenOverlay* overlay, const int* record, int row);
+// Sets up the race results: the prompts, the riders' table, the winners' highlight and the column positions.
 void cRaceResultsOverlay::func_001AFC30()
 {
-    tTrickyRoster* roster = D_0032B390.getRoster();
-    cResultsOverlay::Unknown44 = 0;
-    UnknownC8 = true;
-    Unknown14 = 363.0f;
-    Unknown18 = 320.0f;
-    int i;
-    for (i = 0; i < 16; i++) {
-        D_00338510[i] = kResultsColourNone;
+    char* records = reinterpret_cast<char*>(&D_0027A598) + 0x1674;
+    char* roster = reinterpret_cast<char*>(&D_0027A598) + 0x1278;
+
+    FIELD(int, 0x280) = 1;
+    FIELD(float, 0x1CC) = 400.0f;
+    FIELD(float, 0x1D0) = 325.0f;
+    for (int i = 15; i >= 0; i--) {
+        D_0028B1C0[i] = -1;
     }
-    for (i = 0; i < 8; i++) {
-        D_003384F0[i] = kResultsColourNone;
+    for (int i = 7; i >= 0; i--) {
+        D_0028B1A0[i] = -1;
     }
-    if (Unknown0C) {
-        cResultsOverlay::Entries[cResultsOverlay::Unknown34].Set(0, appText(0x18D));
-        cResultsOverlay::Unknown34++;
-        cResultsOverlay::Entries[cResultsOverlay::Unknown34].Set(1, appText(0x190));
-        cResultsOverlay::Unknown34++;
-        cResultsOverlay::Entries[cResultsOverlay::Unknown34].Set(4, appText(0x193));
-        cResultsOverlay::Unknown34++;
-    } else if (roster->Unknown320 == 3) {
-        cResultsOverlay::Entries[cResultsOverlay::Unknown34].Set(0, appText(0xDB5));
-        cResultsOverlay::Unknown34++;
-        cResultsOverlay::Entries[cResultsOverlay::Unknown34].Set(2, appText(0x191));
-        cResultsOverlay::Unknown34++;
-        cResultsOverlay::Entries[cResultsOverlay::Unknown34].Set(1, appText(0x190));
-        cResultsOverlay::Unknown34++;
-        cResultsOverlay::Entries[cResultsOverlay::Unknown34].Set(4, appText(0x193));
-        cResultsOverlay::Unknown34++;
-        cResultsOverlay::Entries[cResultsOverlay::Unknown34].Set(3, appText(0x18E));
-        cResultsOverlay::Unknown34++;
+
+    if (FIELD(int, 0x1C4)) {
+        addPrompt(0, text(0x70));
+        addPrompt(1, text(0x71));
+        addPrompt(4, text(0x29));
+    } else if (*reinterpret_cast<int*>(roster + 0x278) == 3) {
+        addPrompt(2, text(0x72));
+        addPrompt(1, text(0x71));
+        addPrompt(4, text(0x29));
+        addPrompt(3, text(0x73));
     } else {
-        if (D_0032B390.func_00164368(D_0032B390.func_00166580(0)) > 0) {
-            cResultsOverlay::Entries[cResultsOverlay::Unknown34].Set(0, appText(0x18D));
-            cResultsOverlay::Unknown34++;
-        } else {
-            cResultsOverlay::Entries[cResultsOverlay::Unknown34].Set(0, appText(0xDB5));
-            cResultsOverlay::Unknown34++;
-            cResultsOverlay::Entries[cResultsOverlay::Unknown34].Set(2, appText(0x191));
-            cResultsOverlay::Unknown34++;
-        }
-        cResultsOverlay::Entries[cResultsOverlay::Unknown34].Set(1, appText(0x190));
-        cResultsOverlay::Unknown34++;
-        cResultsOverlay::Entries[cResultsOverlay::Unknown34].Set(4, appText(0x193));
-        cResultsOverlay::Unknown34++;
+        addPrompt(0, text(0x70));
+        addPrompt(2, text(0x72));
+        addPrompt(1, text(0x71));
+        addPrompt(4, text(0x29));
     }
-    for (i = 0; i < roster->Count; i++) {
-        const tAIUnknown3294& stats = D_0032B390.Unknown3264.Unknown30[roster->Entries[D_0032B390.func_00166598(i)].Index];
-        gGenTrickName(D_003382D0[i].Unknown08, &stats.Unknown74);
+
+    for (int i = 0; i < *reinterpret_cast<int*>(roster); i++) {
+        func_001367F8(reinterpret_cast<char*>(D_0028AF60[i].Unknown08),
+                      reinterpret_cast<const tTrickName*>(records + 0x98 + i * 0x74));
     }
-    cResultsOverlay::Unknown08 = roster->Count * 3;
-    func_001BFB10(appText(0xE56));
-    if (roster->Count == 1) {
-        Unknown1C = func_0016BAA8(D_0032B390.Unknown3264.Unknown30[0].Unknown7C, roster->Unknown31C);
-        if (roster->Unknown320 == 5) {
+    cResultsOverlay::Unknown08 = *reinterpret_cast<int*>(roster) * 4;
+    func_0019A7F8(D_0028F670, text(0xC));
+
+    if (*reinterpret_cast<int*>(roster) == 1) {
+        FIELD(int, 0x1D4) = func_00159328(*reinterpret_cast<int*>(records + 0xA0),
+                                          *reinterpret_cast<int*>(roster + 0x274));
+        if (*reinterpret_cast<int*>(roster + 0x278) == 5) {
             func_001B0AA8();
         }
-        func_001AB478(140.0f, 3.0f);
-        func_001B6EE8(0, 191.0f);
+        func_001AB478(95.0f);
+        D_0028B248[0] = 160.0f;
+        func_0019A830(D_0028C270, roster + 8);
     } else {
+        func_001AB478(130.0f);
+        D_0028B248[0] = 60.0f;
+        func_0019A830(reinterpret_cast<unsigned short*>(D_0028B270), roster + 8);
+        func_0019A830(reinterpret_cast<unsigned short*>(D_0028B270) + 0x1C00, roster + 0x70);
+
+        // The riders with the best score are highlighted, unless they all have it.
+        int* winners = &FIELD(int, 0x288);
+        int& count = FIELD(int, 0x2A0);
         int best = -1;
-        func_001AB478(140.0f, 3.0f);
-        func_001B6EE8(0, 20.0f);
-        for (i = 0; i < roster->Count; i++) {
-            const tAIUnknown3294& stats = D_0032B390.Unknown3264.Unknown30[roster->Entries[D_0032B390.func_00166598(i)].Index];
-            if (stats.Unknown7C > best) {
-                UnknownD0[0] = i;
-                UnknownE8 = 1;
-                best = stats.Unknown7C;
-            } else if (stats.Unknown7C == best) {
-                UnknownD0[UnknownE8] = i;
-                UnknownE8++;
+        for (int i = 0; i < *reinterpret_cast<int*>(roster); i++) {
+            const int* score = reinterpret_cast<const int*>(records + 0x30 + i * 0x74 + 0x70);
+            if (best < *score) {
+                winners[0] = i;
+                count = 1;
+                best = *score;
+            } else if (*score == best) {
+                winners[count] = i;
+                count++;
             }
         }
-        if (UnknownE8 == roster->Count) {
-            UnknownE8 = 0;
+        if (count == *reinterpret_cast<int*>(roster)) {
+            count = 0;
         } else {
-            for (i = 0; i < UnknownE8; i++) {
-                switch (UnknownD0[i]) {
-                case 0:
-                    D_003384F0[1] = kResultsColourYellow;
-                    break;
-                case 1:
-                    D_003384F0[4] = kResultsColourYellow;
-                    break;
+            for (int i = 0; i < count; i++) {
+                if (winners[i] == 0) {
+                    D_0028B1A0[3] = 0;
+                } else if (winners[i] == 1) {
+                    D_0028B1A0[6] = 0;
                 }
             }
         }
     }
-    D_00338510[0] = kResultsColourYellow;
-    D_003382D0[0].Unknown04 = 0;
-    D_003382D0[1].Unknown04 = 3;
-    cResultsOverlay::Unknown04 = func_001B0998(&D_003382D0[0]);
-    if (D_0032B390.func_00164288() == 2) {
-        func_001B0998(&D_003382D0[1]);
+
+    D_0028AF60[1].Unknown04 = 4;
+    D_0028AF60[0].Unknown04 = 1;
+    cResultsOverlay::Unknown04 = 2;
+    D_0028B1C0[0] = 0;
+    D_0028B1C0[2] = 1;
+    for (int i = 0; i < *reinterpret_cast<int*>(roster); i++) {
+        int rows = func_001AF8E8(reinterpret_cast<cScreenOverlay*>(this),
+                                 reinterpret_cast<const int*>(&D_0028AF60[i]), 2);
+        if (cResultsOverlay::Unknown04 < rows) {
+            cResultsOverlay::Unknown04 = rows;
+        }
     }
-    if (roster->Count == 1) {
-        func_001B6EB8(0, 160.0f);
-        func_001B6EB8(1, 90.0f);
-        func_001B6EB8(2, 32.0f);
-        func_001B6EB8(3, 160.0f);
-        func_001B6EB8(4, 90.0f);
-        func_001B6EB8(5, 32.0f);
-        func_001B6EA0(0, kResultsAlignLeft);
-        func_001B6EA0(1, kResultsAlignRight);
-        func_001B6EA0(2, kResultsAlignRight);
-        func_001B6EA0(3, kResultsAlignLeft);
-        func_001B6EA0(4, kResultsAlignRight);
-        func_001B6EA0(5, kResultsAlignRight);
-    } else {
-        func_001B6EB8(0, 140.0f);
-        func_001B6EB8(1, 113.0f);
-        func_001B6EB8(2, 32.0f);
-        func_001B6EB8(3, 140.0f);
-        func_001B6EB8(4, 113.0f);
-        func_001B6EB8(5, 32.0f);
-        func_001B6EA0(0, kResultsAlignLeft);
-        func_001B6EA0(1, kResultsAlignRight);
-        func_001B6EA0(2, kResultsAlignRight);
-        func_001B6EA0(3, kResultsAlignLeft);
-        func_001B6EA0(4, kResultsAlignRight);
-        func_001B6EA0(5, kResultsAlignRight);
+
+    func_001B6EB8(0, 10.0f);
+    func_001B6EB8(1, 160.0f);
+    func_001B6EB8(2, 10.0f);
+    func_001B6EB8(3, 90.0f);
+    func_001B6EB8(4, 160.0f);
+    func_001B6EB8(5, 10.0f);
+    func_001B6EB8(6, 90.0f);
+    func_001B6EB8(7, 10.0f);
+    func_001B6EA0(7, 2);
+    func_001B6EA0(0, 0);
+    func_001B6EA0(1, 2);
+    func_001B6EA0(2, 1);
+    func_001B6EA0(3, 0);
+    func_001B6EA0(4, 2);
+    func_001B6EA0(5, 1);
+    func_001B6EA0(6, 0);
+    D_0028B180[6] = 1;
+    D_0028B180[1] = 1;
+    D_0028B180[3] = 1;
+    D_0028B180[4] = 1;
+
+    if (FIELD(int, 0x1D4) != 3) {
+        int width = D_002852F8.getGame()->MenuFont->textExtent(D_0028C270, 0, 1.0f);
+        FIELD(float, 0x284) = (D_0028B248[3] + D_0028B248[2]) * 0.5f - width / 2 - 5.0f;
     }
 }
 #endif
