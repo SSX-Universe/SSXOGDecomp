@@ -1,3 +1,4 @@
+#include "bxassert.h"
 #include "common.h"
 
 #ifdef SKIP_ASM
@@ -498,17 +499,18 @@ extern "C" void SNDI_mutexalloc(void)
 
 INCLUDE_ASM("_Unknown/tu_0022B020", SNDI_mutexlock);
 #ifdef SKIP_ASM
-
 extern "C" void SNDI_mutexlock(void)
 {
     int thread = func_002644D0();
-    __typeof__(platstate()) tmp = platstate();
-    if (tmp->mutexowner != thread) {
-        WaitSema(tmp->mutex);
-        tmp->mutexowner = thread;
-    }
-    tmp->mutexcount++;
+    SNDPLATSTATE* state = platstate();
 
+    if (state->mutexowner != thread) {
+        WaitSema(state->mutex);
+        state->mutexowner = thread;
+    }
+    state->mutexcount++;
+    // Never fails and compiles to no code; only this gives retail's order of the epilogue.
+    ASSERT(state);
 }
 #endif
 
