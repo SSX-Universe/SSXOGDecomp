@@ -127,47 +127,60 @@ extern "C" void SNDDRV_sifcmdhandler(void* packet, void* data)
 
 INCLUDE_ASM("_Unknown/tu_0022B020", SNDDRV_thread);
 #ifdef SKIP_ASM
-// 56.3%: checked against the assembly; the same logic. Registers, instruction order or layout differ
+// 97.4%: registers around the mix buffer transfer, and one delay slot
+// SNDDRV_doublesamples, as retail inlines it here
+inline void doublesamples(int count, short* samples)
+{
+    for (int i = count - 1; i >= 0; i--) {
+        samples[i * 2] = samples[i];
+        samples[i * 2 + 1] = samples[i];
+    }
+}
+
+// sndgs's two hooks around the server's work
+struct SNDSERVERHOOKS {
+    char Unknown000[0x10C];
+    void (*enter)(int);
+    void (*leave)(void);
+};
+
 // The server thread, woken by the SPU2 each time half of the mix buffer has played.
 extern "C" void SNDDRV_thread(void)
 {
     for (;;) {
         func_00264500();
         SNDI_mutexlock();
-        void (*before)(int) = *reinterpret_cast<void (**)(int)>(reinterpret_cast<char*>(&sndgs) + 0x10C);
-        if (before != 0) {
-            before(0xBB);
+        if (reinterpret_cast<SNDSERVERHOOKS*>(&sndgs)->enter != 0) {
+            reinterpret_cast<SNDSERVERHOOKS*>(&sndgs)->enter(0xBB);
         }
         SNDSYSI_timerservice(0xBB);
         if (SndDrvPs2.iopbuffer != 0) {
-            if (platsettings()->outputrate != 24000) {
-                MIX_audio(SndDrvPs2.mix, 0x100);
-            } else {
+            if (platsettings()->outputrate == 24000) {
                 // half the samples, each then doubled in place from the end
                 MIX_audio(SndDrvPs2.mix, 0x80);
-                for (int ch = 0; ch < 2; ch++) {
-                    short* src = SndDrvPs2.mix[ch] + 0x7F;
-                    short* dest = SndDrvPs2.mix[ch] + 0xFE;
-
-                    for (int i = 0x7F; i >= 0; i--) {
-                        dest[0] = *src;
-                        dest[1] = *src;
-                        src--;
-                        dest -= 2;
-                    }
-                }
+                doublesamples(0x80, SndDrvPs2.mix[0]);
+                doublesamples(0x80, SndDrvPs2.mix[1]);
+            } else {
+                MIX_audio(SndDrvPs2.mix, 0x100);
             }
             SndDrvPs2.dma.dest = SndDrvPs2.iopbuffer + SndDrvPs2.mixhalf * 0x400;
             func_002649A0(&SndDrvPs2.dma, 1);
-            SndDrvPs2.mixhalf = SndDrvPs2.mixhalf != 0 ? 0 : 1;
+            if (SndDrvPs2.mixhalf == 0) {
+                SndDrvPs2.mixhalf = 1;
+            } else {
+                SndDrvPs2.mixhalf = 0;
+            }
         }
-        void (*after)(void) = *reinterpret_cast<void (**)(void)>(reinterpret_cast<char*>(&sndgs) + 0x110);
-        if (after != 0) {
-            after();
+        if (reinterpret_cast<SNDSERVERHOOKS*>(&sndgs)->leave != 0) {
+            reinterpret_cast<SNDSERVERHOOKS*>(&sndgs)->leave();
         }
         SNDI_mutexunlock();
     }
 }
+
+
+
+
 #endif
 
 INCLUDE_ASM("_Unknown/tu_0022B020", SNDPLATFORM_init);
@@ -624,19 +637,13 @@ extern "C" void SNDPLATFORM_highpass(int key, int value)
 
 INCLUDE_ASM("_Unknown/tu_0022B020", SNDDRV_doublesamples);
 #ifdef SKIP_ASM
-// 61.9%: checked against the assembly; the same logic. Registers, instruction order or layout differ
-// Doubles each sample in place, from the end.
 extern "C" void SNDDRV_doublesamples(int count, short* samples)
 {
-    int i = count - 1;
-    short* src = samples + i;
-    short* dest = samples + i * 2;
+    int i;
 
-    for (; i >= 0; i--) {
-        dest[0] = *src;
-        dest[1] = *src;
-        src--;
-        dest -= 2;
+    for (i = count - 1; i >= 0; i--) {
+        samples[i * 2] = samples[i];
+        samples[i * 2 + 1] = samples[i];
     }
 }
 #endif
