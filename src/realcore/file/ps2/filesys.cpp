@@ -309,7 +309,7 @@ extern "C" int FILESYS_addbig(const char* name, int flags, int priority, void* u
 
 INCLUDE_ASM("realcore/file/ps2/filesys", FILESYS_delbig);
 #ifdef SKIP_ASM
-// 96.7%: checked against the assembly; the same logic. Registers and instruction order differ
+// 99.3%: checked against the assembly; the same logic. Registers and instruction order differ
 // Queues the removal of an added big file and the close of its own file. Fails with error 1 while one of its
 // members is open.
 extern "C" int FILESYS_delbig(int handle, int priority, void* userdata)
@@ -317,6 +317,7 @@ extern "C" int FILESYS_delbig(int handle, int priority, void* userdata)
     FILEBIG_def* big = gFileDevice.bigfilelist;
     FILEBIG_def* prev = 0;
     FILEOPERATION_def* fop = reserveop();
+    HANDLE_def* open = gFileDevice.handlelist;
     HANDLE_def* file = reinterpret_cast<HANDLE_def*>(handle);
 
     fop->op.sep.type = FOPTYPE_delbig;
@@ -325,7 +326,6 @@ extern "C" int FILESYS_delbig(int handle, int priority, void* userdata)
     if (file->bigoffset != 0) {
         fop->error = 1;
     }
-    HANDLE_def* open = gFileDevice.handlelist;
     for (int i = 0; i < gFileDevice.maxopen; i++, open++) {
         if (open != 0 && open->bigoffset != 0 && open->info.pBig->handle == file) {
             fop->status = -2;
