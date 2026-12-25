@@ -798,18 +798,15 @@ void cBoarderSequence::fadeOut(int frames)
 
 INCLUDE_ASM("animation/animbank", fadeInClipState);
 #ifdef SKIP_ASM
-// 87.1%: differing rows checked against the assembly; the behaviour is the same; the clip count goes through another conversion and
-// the float registers differ
 extern "C" void fadeInClipState(cBoarderSequence* state, int frames)
 {
     if (state->HasUpdateRule == 0) {
         tUnknownClipInfo* clip = state->Anims[0]->Unknown08;
         if (clip->Unknown10[0] != 0 && clip->Unknown10[2] != 0) {
             for (int i = 0; i < state->Count; i++) {
-                int left = EA::Math::floatToInt(
+                int left = static_cast<int>(
                     static_cast<float>(static_cast<int>(state->Anims[i]->Unknown08->Count) - 1)
                     - state->Frames[i]);
-                ASSERT(state);
                 frames = frames < left ? frames : left;
             }
         }
@@ -821,8 +818,7 @@ extern "C" void fadeInClipState(cBoarderSequence* state, int frames)
 
 INCLUDE_ASM("animation/animbank", getClipStateFramesLeft);
 #ifdef SKIP_ASM
-// 63.4%: differing rows checked against the assembly; the behaviour is the same; retail works the frames left out twice and keeps
-// the loop in other registers
+static inline int frameCount(const tUnknownClipInfo* clip) { return clip->Count; }
 extern "C" int getClipStateFramesLeft(cBoarderSequence* state)
 {
     if (state->HasUpdateRule != 0) {
@@ -832,29 +828,25 @@ extern "C" int getClipStateFramesLeft(cBoarderSequence* state)
     int left = 1000;
     for (int i = 0; i < state->Count; i++) {
         tUnknownClipInfo* clip = state->Anims[i]->Unknown08;
-        int frame = EA::Math::floatToInt(state->Frames[i]);
-        left = left < static_cast<int>(clip->Count) - frame ? left : static_cast<int>(clip->Count) - frame;
-        if (clip->Unknown10[0] == 0) {
-            if (clip->Unknown10[2] == 0) {
-                ASSERT(clip);
+        int frame = static_cast<int>(state->Frames[i]);
+        int start = clip->Unknown10[0];
+        int end = clip->Unknown10[2];
+        left = left < frameCount(clip) - frame ? left : frameCount(clip) - frame;
+        if (start == 0) {
+            if (end == 0) {
                 return 3;
             }
         }
-        if (frame >= clip->Unknown10[0] && frame <= clip->Unknown10[2]) {
+        if (frame >= start && frame <= end) {
             return -1;
         }
     }
-    if (limit != 1000) {
-        return limit;
-    }
-    return left < 4 ? left : 3;
+    return limit != 1000 ? limit : left < 4 ? left : 3;
 }
 #endif
 
 INCLUDE_ASM("animation/animbank", getFadeOutFrames);
 #ifdef SKIP_ASM
-// 62.48%: differing rows checked against the assembly; the behaviour is the same; retail works the frames left out twice and keeps
-// the loop in other registers
 extern "C" int getFadeOutFrames(cBoarderSequence* state)
 {
     if (state->HasUpdateRule != 0) {
@@ -864,21 +856,20 @@ extern "C" int getFadeOutFrames(cBoarderSequence* state)
     int left = 1000;
     for (int i = 0; i < state->Count; i++) {
         tUnknownClipInfo* clip = state->Anims[i]->Unknown08;
-        int frame = EA::Math::floatToInt(state->Frames[i]);
-        left = left < static_cast<int>(clip->Count) - frame ? left : static_cast<int>(clip->Count) - frame;
-        if (clip->Unknown10[0] == 0) {
-            if (clip->Unknown10[2] == 0) {
+        int frame = static_cast<int>(state->Frames[i]);
+        int start = clip->Unknown10[0];
+        int end = clip->Unknown10[2];
+        left = left < frameCount(clip) - frame ? left : frameCount(clip) - frame;
+        if (start == 0) {
+            if (end == 0) {
                 continue;
             }
         }
-        if (frame <= clip->Unknown10[2]) {
+        if (frame <= end) {
             return -1;
         }
     }
-    if (limit != 1000) {
-        return limit;
-    }
-    return left < 4 ? left : 3;
+    return limit != 1000 ? limit : left < 4 ? left : 3;
 }
 #endif
 
