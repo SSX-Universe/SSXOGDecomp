@@ -513,9 +513,6 @@ bool cComputer::checkForSpeedZone(float* angle, int* passed)
 
 INCLUDE_ASM("ai/computer", checkForPunching__9cComputerPi);
 #ifdef SKIP_ASM
-// 95.6%: checked against the assembly; the behaviour is the same; retail reads the game through
-// %lo(D_002852F8+0x6EC), indexes the rider afresh in the loop (ours steps a pointer and tests the loop twice) and
-// uses other float registers.
 // Looks for a rider beside this one to hit: returns whether there is one, and which side it is on.
 bool cComputer::checkForPunching(int* side)
 {
@@ -526,8 +523,7 @@ bool cComputer::checkForPunching(int* side)
         return false;
     }
     float roll = _AIrand() % 100;
-    float chance = mAccuracy != 1.0f ? 1.0f - mAccuracy / 61.050213f : 0.0f;
-    if (20.0f < roll * chance) {
+    if (20.0f < roll * (mAccuracy != 1.0f ? 1.0f - mAccuracy / 61.050213f : 0.0f)) {
         return false;
     }
     if (D_0027B810.Mode == 0) {

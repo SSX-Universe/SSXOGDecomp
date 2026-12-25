@@ -1187,11 +1187,11 @@ void moduleApplyView(cUnknown295E90* graphics)
 
 INCLUDE_ASM("fe/fe3dmodule", modulePopViewport);
 #ifdef SKIP_ASM
-// 92.9%: checked against the assembly; the prologue's saves and the view pointer's set-up are in another order;
-// two instructions short
 // Goes back to the view before (a copy of tu_0012F290's PopViewport).
 extern "C" void modulePopViewport(cUnknown295E90* graphics)
 {
+    ASSERT(graphics);
+    ASSERT(graphics->mViewportStackIdx > 0);
     graphics->mViewportStackIdx--;
     cUnknown295E90::tView& view = graphics->ViewportStack[graphics->mViewportStackIdx];
     graphics->SetViewportWindow(view.X, view.Y, view.W, view.H);
