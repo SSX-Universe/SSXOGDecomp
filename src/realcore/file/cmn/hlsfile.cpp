@@ -42,26 +42,25 @@ extern "C" int loadfileatom(int priority, void* data)
     FILEREQUEST* req = static_cast<FILEREQUEST*>(data);
     int handle;
 
-    if (!FILESYS_opensync(req->name, 1, priority, &handle)) {
-        return 0;
-    }
-    int pri = priority - 1;
-    int size = FILESYS_sizesync(handle, pri);
-    void* buffer = REAL__MEM_alloc(req->name, size, req->parm);
-    if (buffer == 0) {
-        FILESYS_closesync(handle, pri);
-        return 0;
-    }
-    FILESYS_readsync(handle, 0, buffer, size, pri);
-    FILESYS_closesync(handle, pri);
-    if (gFileLoadFilter != 0) {
-        void* result = gFileLoadFilter(buffer, req->name, req->parm);
-        if (result == 0) {
-            REAL__MEM_free(buffer);
+    if (FILESYS_opensync(req->name, 1, priority, &handle)) {
+        int pri = priority - 1;
+        int size = FILESYS_sizesync(handle, pri);
+        void* buffer = REAL__MEM_alloc(req->name, size, req->parm);
+        if (buffer != 0) {
+            FILESYS_readsync(handle, 0, buffer, size, pri);
+            FILESYS_closesync(handle, pri);
+            if (gFileLoadFilter != 0) {
+                void* result = gFileLoadFilter(buffer, req->name, req->parm);
+                if (result == 0) {
+                    REAL__MEM_free(buffer);
+                }
+                buffer = result;
+            }
+            return reinterpret_cast<int>(buffer);
         }
-        buffer = result;
+        FILESYS_closesync(handle, pri);
     }
-    return reinterpret_cast<int>(buffer);
+    return 0;
 }
 #endif
 
