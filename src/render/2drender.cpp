@@ -75,8 +75,7 @@ void c2DRender::drawRect(float x, float y, float w, float h)
 
 INCLUDE_ASM("render/2drender", drawRect__9c2DRenderffffG5tARGBT5T5T5);
 #ifdef SKIP_ASM
-// 93.1%: differing rows checked against the assembly; the conversions of each vertex's colour are in another order.
-// Written with setVertex() as the others are it is further off.
+// 99.3%: differing rows checked against the assembly; two stores of one position (x and y) are in the other order.
 void c2DRender::drawRect(float x, float y, float w, float h, tARGB topLeft, tARGB topRight, tARGB bottomLeft,
                                    tARGB bottomRight)
 {
