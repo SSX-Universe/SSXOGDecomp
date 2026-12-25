@@ -5,7 +5,7 @@
 #define RENDER_PS2INTC_H
 
 // The EE interrupt and DMA handler table (SSX 3's cPS2IntC; the instance there is gPS2IntC, here the retail
-// symbol D_00296620). Only what decompiled code uses is declared.
+// symbol gPS2IntC). Only what decompiled code uses is declared.
 class cPS2IntC {
 public:
     void addHandlers(); // SSX 3's addHandlers
@@ -30,6 +30,6 @@ int vif1IntcHandler(int cause); // the VIF1 interrupt handler (SSX 3's vif1IntcH
 void saveRegisters(unsigned long* registers);
 void restoreRegisters(const unsigned long* registers);
 
-extern cPS2IntC D_00296620;
+extern cPS2IntC gPS2IntC;
 
 #endif /* RENDER_PS2INTC_H */

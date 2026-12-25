@@ -39,13 +39,13 @@ struct tFE3DTrickName { // descriptive name
 };
 class cCourseData;
 extern cCourseData gCourseData;
-extern cBXAudio* D_002C56E8;
+extern cBXAudio* gpBXAudio;
 extern tFE3DTrickMark D_00284EA8[13];
 extern tFE3DTrickName D_00284128[];
 extern int D_00284DA8[];
 extern int D_00284DC8[];
 extern int D_00284E38[];
-extern const char* D_00284E58[];
+extern const char* kTrickBookPictures[];
 extern int D_00284E78[];
 extern int D_00284E98[];
 extern char D_00285070[];
@@ -67,7 +67,7 @@ int USTR_length(const unsigned short* text);
 void func_001A1260__5cFontffPCce(cFont* font, float x, float y, const char* format, ...);
 void func_0017EE28(cFE3DScreen* screen, int from, int to);
 void func_001808C8(cFE3DCharFlipbookScreen* screen);
-void func_00131848(cUnknown295E90* manager);
+void PopViewport(cUnknown295E90* manager);
 }
 #endif
 
@@ -119,7 +119,7 @@ INCLUDE_ASM("_Unknown/tu_0017EA00", func_0016DC60__15cFE3DLoadScreen);
 #ifdef SKIP_ASM
 int cFE3DLoadScreen::func_0016DC60()
 {
-    if (D_002C56E8->isNarratorDone()) {
+    if (gpBXAudio->isNarratorDone()) {
         UnknownB3C->func_00168290();
     }
     return 0;
@@ -153,9 +153,9 @@ INCLUDE_ASM("_Unknown/tu_0017EA00", func_0017EC58__FP14cUnknown295E90ii);
 void func_0017EC58(cUnknown295E90* graphics, int textureId, int context)
 {
     if (textureId < 0) {
-        D_002913B0.func_001C5048(-1, context);
+        D_002913B0.SetTexture(-1, context);
     } else {
-        D_002913B0.func_001C5048(textureId, context);
+        D_002913B0.SetTexture(textureId, context);
     }
 }
 #endif
@@ -175,12 +175,12 @@ cFE3DCharFlipbookScreen::cFE3DCharFlipbookScreen(tFE3DModule* module, int player
     : cFE3DRiderScreen(module)
 {
     UnknownB38 = 6;
-    UnknownBA0 = D_00284E18[gGameData.func_00154C60(player)];
+    UnknownBA0 = D_00284E18[gGameData.getRiderId(player)];
     ASSERT(UnknownBA0 < 8);
     UnknownBA4 = 0;
     UnknownBAC = 0;
     UnknownBB0 = 0;
-    UnknownC80 = reinterpret_cast<tFE3DTrickBits*>(gGameData.func_00154A38(player));
+    UnknownC80 = reinterpret_cast<tFE3DTrickBits*>(gGameData.getTrickBook(player));
     UnknownBB4 = 0;
     UnknownC88 = 0;
     UnknownC8C = 0;
@@ -310,7 +310,7 @@ void cFE3DCharFlipbookScreen::func_00170A90()
     }
     UnknownC84 = 0;
     int* pages = reinterpret_cast<int*>(UnknownBB8);
-    UnknownC90 = ASYNCFILE_load(D_00284E58[UnknownBA0], 0);
+    UnknownC90 = ASYNCFILE_load(kTrickBookPictures[UnknownBA0], 0);
     UnknownC94 = 1;
     *reinterpret_cast<float*>(UnknownC98) = 0.0f;
     for (int j = 0; j < 10; j++) {
@@ -439,7 +439,7 @@ int cFE3DCharFlipbookScreen::func_001709F8(int arg)
         buttons &= 0xFFE1FFF0;
     }
     if ((buttons & 0x120) && !UnknownBB0) {
-        D_002C56E8->func_001FAEA0();
+        gpBXAudio->PlayFrontEndSelect();
         UnknownB3C->func_00168030();
         return 3;
     }
@@ -449,7 +449,7 @@ int cFE3DCharFlipbookScreen::func_001709F8(int arg)
     if ((buttons & 0x880) || ((buttons & 0x120) && UnknownBB0)) {
         UnknownBB0 ^= 1;
         if (UnknownBB0) {
-            D_002C56E8->func_00201138();
+            gpBXAudio->func_00201138();
             func_0017EE28(this, D_00284DC8[UnknownBA4 - UnknownBAC], 0x156);
             func_0016EAE0(0x156);
             for (int i = 0; i < 10; i++) {
@@ -509,7 +509,7 @@ int cFE3DCharFlipbookScreen::func_001709F8(int arg)
                 moved = 1;
             }
         } else {
-            D_002C56E8->func_001FAFA8();
+            gpBXAudio->func_001FAFA8();
         }
     }
     if (buttons & 0x100008) {
@@ -531,7 +531,7 @@ int cFE3DCharFlipbookScreen::func_001709F8(int arg)
             }
             moved++;
         } else {
-            D_002C56E8->func_001FAFA8();
+            gpBXAudio->func_001FAFA8();
         }
     }
     if (buttons & 0x20001) {
@@ -557,7 +557,7 @@ int cFE3DCharFlipbookScreen::func_001709F8(int arg)
                 func_0016EB08(0x31F);
             }
         } else {
-            D_002C56E8->func_001FAFA8();
+            gpBXAudio->func_001FAFA8();
         }
     }
     if (buttons & 0x40002) {
@@ -581,7 +581,7 @@ int cFE3DCharFlipbookScreen::func_001709F8(int arg)
                 func_0016EB08(0x321);
             }
         } else {
-            D_002C56E8->func_001FAFA8();
+            gpBXAudio->func_001FAFA8();
         }
     }
     if (before != UnknownBA4) {
@@ -590,7 +590,7 @@ int cFE3DCharFlipbookScreen::func_001709F8(int arg)
     }
     UnknownBAC = UnknownBA4 / 5 * 5 - UnknownBA8 * 5;
     if (moved) {
-        D_002C56E8->func_001FAEA0();
+        gpBXAudio->PlayFrontEndSelect();
         func_0017EF40();
         func_0017F0F0();
         for (int i = 0; i < 11; i++) {
@@ -674,7 +674,7 @@ void cFE3DCharFlipbookScreen::func_0016CF98(int arg)
     cUnknown19AA08 count;
     cFE3DScreen::func_0016CF98(arg);
     UnknownB3C->func_001686C0(arg);
-    D_00295E90.func_0011ED18(0xF);
+    D_00295E90.SetDrawLayer(0xF);
     for (int i = 0; i < 13; i++) {
         func_0016EB08(D_00284EA8[i].Object);
         if (D_00284EA8[i].Second != -1) {
@@ -801,7 +801,7 @@ void cFE3DCharFlipbookScreen::func_0016CF98(int arg)
         *reinterpret_cast<float*>(UnknownC98) += 1.0f / 60.0f;
         func_001808C8(this);
     }
-    D_00295E90.func_0011ED18(0xC);
+    D_00295E90.SetDrawLayer(0xC);
 }
 #endif
 
@@ -816,7 +816,7 @@ extern "C" void func_001808C8(cFE3DCharFlipbookScreen* screen)
     float width = D_002913B0.Unknown240;
     float height = D_002913B0.Unknown244;
     D_00295E90.View++;
-    D_00295E90.func_001319B0(0.0f, 0.0f, width, height);
+    D_00295E90.SetViewportWindow(0.0f, 0.0f, width, height);
     D_00295E90.setOrtho(0.0f, 0.0f, 640.0f, 480.0f, 0.0f, 1000.0f);
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
     cFont* font = reinterpret_cast<cFont*>(reinterpret_cast<char*>(screen->UnknownB3C) + 0x400);
@@ -828,7 +828,7 @@ extern "C" void func_001808C8(cFE3DCharFlipbookScreen* screen)
     gShapeRenderer.func_0019FB08(x + 2.0f, 356.5f, turn, 45.0f, 0.44313726f, 0.36862746f, 0.68235296f, 0.8f);
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
     gShapeRenderer.func_0019FB08(x, 354.5f, turn, 45.0f, 0.44313726f, 0.36862746f, 0.68235296f, 0.8f);
-    func_00131848(&D_00295E90);
+    PopViewport(&D_00295E90);
 }
 #endif
 
@@ -855,9 +855,9 @@ INCLUDE_ASM("_Unknown/tu_0017EA00", func_00180C08__FP14cUnknown295E90ii);
 void func_00180C08(cUnknown295E90* graphics, int textureId, int context)
 {
     if (textureId < 0) {
-        D_002913B0.func_001C5048(-1, context);
+        D_002913B0.SetTexture(-1, context);
     } else {
-        D_002913B0.func_001C5048(textureId, context);
+        D_002913B0.SetTexture(textureId, context);
     }
 }
 #endif
@@ -866,7 +866,7 @@ INCLUDE_ASM("_Unknown/tu_0017EA00", func_00180C28__FP14cUnknown295E90i);
 #ifdef SKIP_ASM
 void func_00180C28(cUnknown295E90* graphics, int layer)
 {
-    D_002913B0.func_001C52E8(layer);
+    D_002913B0.SetDrawLayer(layer);
 }
 #endif
 
@@ -876,7 +876,7 @@ INCLUDE_ASM("_Unknown/tu_0017EA00", func_00180C38__14cUnknown295E90);
 void cUnknown295E90::func_00180C38()
 {
     View--;
-    func_001319B0(Views[View].X, Views[View].Y, Views[View].W, Views[View].H);
+    SetViewportWindow(Views[View].X, Views[View].Y, Views[View].W, Views[View].H);
     if (Views[View].Unknown00 == 0) {
         func_00131958(Views[View].Unknown1C, Views[View].Unknown14, Views[View].Unknown18);
     } else {
@@ -895,7 +895,7 @@ void cUnknown295E90::func_00180D48(float fov, float zNear, float zFar)
     view.Unknown14 = zNear;
     view.Unknown18 = zFar;
     view.Unknown1C = fov;
-    D_002913B0.func_001C5358(view.X, view.Y, view.W, view.H, zNear, zFar, fov);
+    D_002913B0.SetViewportPerspective(view.X, view.Y, view.W, view.H, zNear, zFar, fov);
 }
 #endif
 
@@ -907,6 +907,6 @@ void cUnknown295E90::func_00180DA0(float x, float y, float w, float h)
     Views[View].Y = y;
     Views[View].W = w;
     Views[View].H = h;
-    D_002913B0.func_001C5860(x, y, w, h);
+    D_002913B0.SetViewportWindow(x, y, w, h);
 }
 #endif

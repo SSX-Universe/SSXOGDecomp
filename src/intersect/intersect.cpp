@@ -365,7 +365,7 @@ bool func_0021F668(cCourseData* table, cWorldIntersectType* test, tIntersectInfo
         return true;
     }
     if (staticObjectIntersect(&gCourseData, test, info) > 0.0f) {
-        tInstanceRecord* inst = func_002237F8(&gCourseData, *reinterpret_cast<const tInstanceId*>(&info->Inst));
+        tInstanceRecord* inst = findCourseInstance(&gCourseData, *reinterpret_cast<const tInstanceId*>(&info->Inst));
         if (inst && (inst->m_iFlags & 0x80)) {
             return true;
         }

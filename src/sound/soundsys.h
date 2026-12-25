@@ -59,6 +59,6 @@ public:
 };
 
 // The one cSoundSys (set by its constructor).
-extern cSoundSys* D_002C5778;
+extern cSoundSys* SoundSys;
 
 #endif /* SOUND_SOUNDSYS_H */

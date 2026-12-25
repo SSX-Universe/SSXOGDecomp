@@ -262,12 +262,12 @@ void cSnowFallMan::render()
     int y = static_cast<int>(EA::Math::fFloor(position.Vector.Y / CellSize + 0.5f));
     int z = static_cast<int>(EA::Math::fFloor(position.Vector.Z / CellSize + 0.5f));
     D_00295E90.func_0011ED38(1);
-    D_00295E90.func_0011ED28(0, 0, 0.08f);
+    D_00295E90.SetPixelTest(0, 0, 0.08f);
     D_00295E90.func_0011ED48(GM_BLEND_ADD);
     D_00295E90.func_0011ECD8(static_cast<int*>(D_002852F8.getGame()->Unknown7C)[19], 1);
     t4Vector centre = Offset + CellSize * t4Vector(x, y, z, 0.0f);
     drawBoxes(centre, x, y, z, 0, 0);
-    D_00295E90.func_0011ED28(0, 2, 0.08f);
+    D_00295E90.SetPixelTest(0, 2, 0.08f);
     D_00295E90.func_0011ED38(0);
 }
 #endif
@@ -282,9 +282,9 @@ INCLUDE_ASM("visualfx/snowfall", func_001C27E8__14cUnknown295E90ii);
 void cUnknown295E90::func_001C27E8(int textureId, int context)
 {
     if (textureId < 0) {
-        D_002913B0.func_001C5048(-1, context);
+        D_002913B0.SetTexture(-1, context);
     } else {
-        D_002913B0.func_001C5048(textureId, context);
+        D_002913B0.SetTexture(textureId, context);
     }
 }
 #endif
@@ -293,7 +293,7 @@ INCLUDE_ASM("visualfx/snowfall", func_001C2808__14cUnknown295E90iif);
 #ifdef SKIP_ASM
 void cUnknown295E90::func_001C2808(int value, int value2, float f)
 {
-    D_002913B0.func_001C5238(value, value2, f, 1);
+    D_002913B0.SetPixelTest(value, value2, f, 1);
 }
 #endif
 

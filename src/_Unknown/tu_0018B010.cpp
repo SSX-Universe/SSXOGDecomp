@@ -66,11 +66,11 @@ struct tDisc {
     /* 0x40 */ tDiscFile* Files;
     /* 0x44 */ unsigned char* Buffer;
 };
-extern tDisc D_00285B00;
-extern unsigned char D_00285B80[0x800]; // the sector buffer
-extern char D_00286380[0x800];          // the drive's interrupt stack
-extern char D_00286B80[0x4000];         // the thread's stack
-extern char D_0028AB80[0x80];           // the directory being listed
+extern tDisc gDisc;
+extern unsigned char gDiscSectorBuffer[0x800]; // the sector buffer
+extern char gDiscInterruptStack[0x800];          // the drive's interrupt stack
+extern char gDiscThreadStack[0x4000];         // the thread's stack
+extern char gDiscDirectory[0x80];           // the directory being listed
 
 extern void (*D_002C4E9C)(tDiscFile* file, int sector, int sectors); // told of each transfer, when set
 extern tDiscFile* D_002C4EA0;                                         // the file being read
@@ -143,7 +143,7 @@ int func_0018BB30(const char* name, int unused, int* index);
 
 INCLUDE_ASM("_Unknown/tu_0018B010", func_0018B010__Fv);
 #ifdef SKIP_ASM
-// Reads the sector of D_00285B00.Read into the buffer, until it succeeds.
+// Reads the sector of gDisc.Read into the buffer, until it succeeds.
 unsigned char* func_0018B010()
 {
     int tries = 10;
@@ -154,7 +154,7 @@ unsigned char* func_0018B010()
             tries = 10;
         }
         func_00249410(0);
-        done = func_002486D0(D_00285B00.Read.Sector, 1, D_00285B80, &D_00285B00.Mode);
+        done = func_002486D0(gDisc.Read.Sector, 1, gDiscSectorBuffer, &gDisc.Mode);
         func_00248F88(0);
         if (done) {
             done = func_002497E0() == 0;
@@ -163,7 +163,7 @@ unsigned char* func_0018B010()
             tries--;
         }
     } while (!done);
-    return D_00285B80;
+    return gDiscSectorBuffer;
 }
 #endif
 
@@ -190,7 +190,7 @@ INCLUDE_ASM("_Unknown/tu_0018B010", func_0018B110__Fiii);
 // Adds a directory's files to the table, its directories' too.
 void func_0018B110(int sector, int sectors, int maxFiles)
 {
-    tDiscRead* read = &D_00285B00.Read;
+    tDiscRead* read = &gDisc.Read;
     int left = sectors - 1;
     int previous = read->Sector;
     read->Sector = sector;
@@ -198,7 +198,7 @@ void func_0018B110(int sector, int sectors, int maxFiles)
     record += static_cast<signed char>(record[0]); // "." and ".."
     record += static_cast<signed char>(record[0]);
 
-    while (D_00285B00.NumFiles < maxFiles) {
+    while (gDisc.NumFiles < maxFiles) {
         if (!record[0]) {
             if (!left) {
                 break;
@@ -213,24 +213,24 @@ void func_0018B110(int sector, int sectors, int maxFiles)
             func_0025A55C(name, record + 0x21);
             name[static_cast<signed char>(record[0x20])] = '/';
             name[static_cast<signed char>(record[0x20]) + 1] = 0;
-            libc__strcpy_newlib_(path, D_0028AB80);
-            libc__strcat(D_0028AB80, name);
+            libc__strcpy_newlib_(path, gDiscDirectory);
+            libc__strcat(gDiscDirectory, name);
             func_0018B110(getInt(record + 2),
                           getUnsigned(record + 10) >> 11, maxFiles);
             func_0018B010();
-            libc__strcpy_newlib_(D_0028AB80, path);
+            libc__strcpy_newlib_(gDiscDirectory, path);
         } else {
             char name[0x50];
             int length = static_cast<signed char>(record[0x20]);
             MEM_copy(name, record + 0x21, length - 2);
-            tDiscFile* file = &D_00285B00.Files[D_00285B00.NumFiles];
+            tDiscFile* file = &gDisc.Files[gDisc.NumFiles];
             name[static_cast<signed char>(record[0x20]) - 2] = 0;
-            libc__strcpy_newlib_(file->Path, D_0028AB80);
+            libc__strcpy_newlib_(file->Path, gDiscDirectory);
             libc__strcat(file->Path, name);
             file->Sector = getInt(record + 2);
             file->Size = getInt(record + 10);
             file->Hash = func_0018B0B8(file->Path);
-            D_00285B00.NumFiles++;
+            gDisc.NumFiles++;
         }
         record += static_cast<signed char>(record[0]);
     }
@@ -253,7 +253,7 @@ int func_0018B320(const tDiscFile* a, const tDiscFile* b)
 {
     int difference = a->Hash - b->Hash;
     if (!difference) {
-        D_00285B00.Compare = reinterpret_cast<tDiscCompare>(func_0018B300);
+        gDisc.Compare = reinterpret_cast<tDiscCompare>(func_0018B300);
     }
     return difference;
 }
@@ -273,7 +273,7 @@ INCLUDE_ASM("_Unknown/tu_0018B010", func_0018B358__Fi);
 void func_0018B358(int reason)
 {
     if (reason == 1) {
-        iSignalSema(D_00285B00.Semaphore);
+        iSignalSema(gDisc.Semaphore);
     }
 }
 #endif
@@ -283,23 +283,23 @@ INCLUDE_ASM("_Unknown/tu_0018B010", func_0018B378__Fv);
 // Starts the transfer of read->
 void func_0018B378()
 {
-    tDiscRead* read = &D_00285B00.Read;
+    tDiscRead* read = &gDisc.Read;
     if (D_002C4E9C) {
         D_002C4E9C(D_002C4EA0, read->Sector, read->Sectors);
     }
-    void* dest = D_00285B00.Flags & 1 ? static_cast<void*>(D_00285B00.Buffer) : static_cast<void*>(read->Dest);
+    void* dest = gDisc.Flags & 1 ? static_cast<void*>(gDisc.Buffer) : static_cast<void*>(read->Dest);
     bool started = false;
     for (int i = 0; i < 3; i++) {
-        if (func_002486D0(read->Sector, read->Sectors, dest, &D_00285B00.Mode)) {
-            if (D_00285B00.Timeout == -1) {
-                D_00285B00.Timeout = D_002C5AA0 + D_002C5AB4 * 1000;
+        if (func_002486D0(read->Sector, read->Sectors, dest, &gDisc.Mode)) {
+            if (gDisc.Timeout == -1) {
+                gDisc.Timeout = D_002C5AA0 + D_002C5AB4 * 1000;
             }
             started = true;
             break;
         }
     }
     if (!started) {
-        D_00285B00.Timeout = D_002C5AA0;
+        gDisc.Timeout = D_002C5AA0;
     }
 }
 #endif
@@ -310,23 +310,23 @@ INCLUDE_ASM("_Unknown/tu_0018B010", func_0018B488__Fv);
 // The reading thread.
 void func_0018B488()
 {
-    tDiscRead* read = &D_00285B00.Read;
+    tDiscRead* read = &gDisc.Read;
     for (;;) {
-        WaitSema(D_00285B00.Semaphore);
+        WaitSema(gDisc.Semaphore);
         if (func_002497E0()) {
-            if (D_00285B00.Timeout > 0) {
-                if (--D_00285B00.Retries > 0) {
+            if (gDisc.Timeout > 0) {
+                if (--gDisc.Retries > 0) {
                     func_0018B378();
                 } else {
-                    D_00285B00.Timeout = D_002C5AA0;
+                    gDisc.Timeout = D_002C5AA0;
                 }
             }
             continue;
         }
-        if (D_00285B00.Flags & 1) {
-            D_00285B00.Flags &= ~1;
-            MEM_copy(read->Dest, D_00285B00.Buffer + read->Offset, read->Bytes);
-            D_00285B00.BufferSector = read->Sector;
+        if (gDisc.Flags & 1) {
+            gDisc.Flags &= ~1;
+            MEM_copy(read->Dest, gDisc.Buffer + read->Offset, read->Bytes);
+            gDisc.BufferSector = read->Sector;
         }
         int remaining = read->Remaining;
         if (remaining > 0) {
@@ -335,26 +335,26 @@ void func_0018B488()
             read->Sector += read->Sectors;
             if (remaining < 0x800) {
                 read->Sectors = 1;
-                D_00285B00.Flags |= 1;
+                gDisc.Flags |= 1;
                 read->Bytes = remaining;
             } else if (reinterpret_cast<int>(read->Dest) & 0x3F) {
                 read->Bytes = 0x800;
-                D_00285B00.Flags |= 1;
+                gDisc.Flags |= 1;
                 read->Sectors = 1;
             } else {
                 int bytes = remaining & -0x800;
-                D_00285B00.Flags &= ~1;
+                gDisc.Flags &= ~1;
                 read->Sectors = bytes >> 11;
                 read->Bytes = bytes;
             }
             read->Remaining = remaining - read->Bytes;
             func_0018B378();
-        } else if (D_00285B00.Callback) {
+        } else if (gDisc.Callback) {
             if (D_002C4E9C) {
                 D_002C4E9C(D_002C4EA0, 0, 0);
             }
-            D_00285B00.Timeout = -1;
-            D_00285B00.Callback(1);
+            gDisc.Timeout = -1;
+            gDisc.Callback(1);
         }
     }
 }
@@ -375,19 +375,19 @@ void func_0018B628()
         func_002479D0(0);
         func_00249218(0);
         func_00249410(0);
-        if (func_002486D0(0x10, 1, D_00285B00.Buffer, &D_00285B00.Mode)) {
+        if (func_002486D0(0x10, 1, gDisc.Buffer, &gDisc.Mode)) {
             func_00248F88(0);
             int error = func_002497E0();
             FlushCache(0);
             if (!error) {
                 for (long i = delay; i > 0; i--) {
                 }
-                while (D_00285B00.Read.Sectors) {
+                while (gDisc.Read.Sectors) {
                     func_00249410(0);
-                    func_002486D0(D_00285B00.Read.Sector, 1,
-                                  D_00285B00.Flags & 1 ? static_cast<void*>(D_00285B00.Buffer)
-                                                       : static_cast<void*>(D_00285B00.Read.Dest),
-                                  &D_00285B00.Mode);
+                    func_002486D0(gDisc.Read.Sector, 1,
+                                  gDisc.Flags & 1 ? static_cast<void*>(gDisc.Buffer)
+                                                       : static_cast<void*>(gDisc.Read.Dest),
+                                  &gDisc.Mode);
                     int busy;
                     do {
                         busy = 0;
@@ -398,10 +398,10 @@ void func_0018B628()
                     if (func_002497E0()) {
                         break;
                     }
-                    D_00285B00.Read.Sector++;
-                    D_00285B00.Read.Dest += 0x800;
-                    D_00285B00.Read.Bytes -= 0x800;
-                    D_00285B00.Read.Sectors--;
+                    gDisc.Read.Sector++;
+                    gDisc.Read.Dest += 0x800;
+                    gDisc.Read.Bytes -= 0x800;
+                    gDisc.Read.Sectors--;
                 }
             }
         }
@@ -411,9 +411,9 @@ void func_0018B628()
         delay <<= 1;
     }
     SYNCTASK_del(func_0018B628);
-    func_00247B40(0xB, D_00286380, 0x800);
+    func_00247B40(0xB, gDiscInterruptStack, 0x800);
     func_002479D0(func_0018B358);
-    func_00264600(D_00285B00.Semaphore);
+    func_00264600(gDisc.Semaphore);
 }
 #endif
 
@@ -422,8 +422,8 @@ INCLUDE_ASM("_Unknown/tu_0018B010", func_0018B850__Fv);
 // Each frame: gives the read up when it has taken too long.
 int func_0018B850()
 {
-    if (D_00285B00.Timeout != -1 && D_00285B00.Timeout < D_002C5AA0) {
-        D_00285B00.Timeout = -1;
+    if (gDisc.Timeout != -1 && gDisc.Timeout < D_002C5AA0) {
+        gDisc.Timeout = -1;
         SYNCTASK_add(func_0018B628, 0, 0);
     }
     return 0;
@@ -436,10 +436,10 @@ INCLUDE_ASM("_Unknown/tu_0018B010", func_0018B8A8__FiiP9tDiscFilePFi_v);
 // Makes the table of the disc's files and starts the reading thread; returns the number of files, or 0.
 int func_0018B8A8(int unused, int maxFiles, tDiscFile* files, void (*callback)(int))
 {
-    MEM_fill(&D_00285B00, 0, sizeof(D_00285B00));
+    MEM_fill(&gDisc, 0, sizeof(gDisc));
     MEM_fill(files, 0, maxFiles * sizeof(tDiscFile));
-    MEM_fill(D_00286B80, 0xAEAEAEAE, sizeof(D_00286B80));
-    MEM_fill(D_00286380, 0xAEAEAEAE, sizeof(D_00286380));
+    MEM_fill(gDiscThreadStack, 0xAEAEAEAE, sizeof(gDiscThreadStack));
+    MEM_fill(gDiscInterruptStack, 0xAEAEAEAE, sizeof(gDiscInterruptStack));
     if (!func_00249218(0)) {
         return 0;
     }
@@ -452,43 +452,43 @@ int func_0018B8A8(int unused, int maxFiles, tDiscFile* files, void (*callback)(i
         func_00249410(0);
         char clock[0x800];
         func_002489E8(clock);
-        D_00285B00.Mode.SpindleControl = 1;
-        D_00285B00.Read.Sector = 0x10;
-        D_00285B00.Mode.TryCount = 0;
-        D_00285B00.Mode.DataPattern = 0;
+        gDisc.Mode.SpindleControl = 1;
+        gDisc.Read.Sector = 0x10;
+        gDisc.Mode.TryCount = 0;
+        gDisc.Mode.DataPattern = 0;
         unsigned char* descriptor = func_0018B010();
-        D_0028AB80[0] = '/';
-        D_00285B00.Files = files;
-        D_0028AB80[1] = 0;
+        gDiscDirectory[0] = '/';
+        gDisc.Files = files;
+        gDiscDirectory[1] = 0;
         func_0018B110(getInt(descriptor + 0x9E),
                       getUnsigned(descriptor + 0xA6) >> 11, maxFiles);
-        D_00285B00.Compare = reinterpret_cast<tDiscCompare>(func_0018B348);
-        func_0025A770(D_00285B00.Files, D_00285B00.NumFiles, sizeof(tDiscFile),
+        gDisc.Compare = reinterpret_cast<tDiscCompare>(func_0018B348);
+        func_0025A770(gDisc.Files, gDisc.NumFiles, sizeof(tDiscFile),
                       reinterpret_cast<tDiscCompare>(func_0018B320));
-        if (D_00285B00.Compare == reinterpret_cast<tDiscCompare>(func_0018B300)) {
-            func_0025A770(D_00285B00.Files, D_00285B00.NumFiles, sizeof(tDiscFile), D_00285B00.Compare);
+        if (gDisc.Compare == reinterpret_cast<tDiscCompare>(func_0018B300)) {
+            func_0025A770(gDisc.Files, gDisc.NumFiles, sizeof(tDiscFile), gDisc.Compare);
         }
         tSemaParam sema;
         sema.InitCount = 0;
         sema.MaxCount = 0x20;
-        D_00285B00.Semaphore = CreateSema(&sema);
+        gDisc.Semaphore = CreateSema(&sema);
         tThreadParam thread;
         thread.Entry = func_0018B488;
-        thread.Stack = D_00286B80;
-        thread.StackSize = sizeof(D_00286B80);
+        thread.Stack = gDiscThreadStack;
+        thread.StackSize = sizeof(gDiscThreadStack);
         thread.InitPriority = 0xC;
         thread.GpReg = D_002C8FF0;
         thread.Option = 0;
         int id = CreateThread(&thread);
         if (id > 0) {
             StartThread(id, 0);
-            func_00247B40(0xB, D_00286380, 0x800);
+            func_00247B40(0xB, gDiscInterruptStack, 0x800);
             func_002479D0(func_0018B358);
-            D_00285B00.Buffer = D_00285B80;
-            D_00285B00.Timeout = -1;
-            D_00285B00.Callback = callback;
+            gDisc.Buffer = gDiscSectorBuffer;
+            gDisc.Timeout = -1;
+            gDisc.Callback = callback;
             SYNCTASK_add(func_0018B850, 0, 0);
-            return D_00285B00.NumFiles;
+            return gDisc.NumFiles;
         }
     }
     func_00248E00();
@@ -519,19 +519,19 @@ int func_0018BB30(const char* name, int unused, int* index)
     *dest = 0;
 
     tDiscFile* file;
-    if (D_00285B00.Compare == reinterpret_cast<tDiscCompare>(func_0018B348)) {
+    if (gDisc.Compare == reinterpret_cast<tDiscCompare>(func_0018B348)) {
         unsigned int hash = func_0018B0B8(path);
         file = static_cast<tDiscFile*>(
-            func_002599D8(&hash, D_00285B00.Files, D_00285B00.NumFiles, sizeof(tDiscFile), D_00285B00.Compare));
+            func_002599D8(&hash, gDisc.Files, gDisc.NumFiles, sizeof(tDiscFile), gDisc.Compare));
     } else {
         file = static_cast<tDiscFile*>(
-            func_002599D8(path, D_00285B00.Files, D_00285B00.NumFiles, sizeof(tDiscFile), D_00285B00.Compare));
+            func_002599D8(path, gDisc.Files, gDisc.NumFiles, sizeof(tDiscFile), gDisc.Compare));
     }
     if (!file) {
         *index = 0;
         return 0;
     }
-    *index = file - D_00285B00.Files + 1;
+    *index = file - gDisc.Files + 1;
     return 1;
 }
 #endif
@@ -542,8 +542,8 @@ INCLUDE_ASM("_Unknown/tu_0018B010", func_0018BC78__FiPcii);
 // Starts reading a file: at most length bytes from offset into dest; returns how many will be read.
 int func_0018BC78(int index, char* dest, int offset, int length)
 {
-    tDiscFile* file = &D_00285B00.Files[index - 1];
-    tDiscRead* read = &D_00285B00.Read;
+    tDiscFile* file = &gDisc.Files[index - 1];
+    tDiscRead* read = &gDisc.Read;
     int aligned = offset >= 0 ? offset : offset + 0x7FF;
     int skip = offset - ((aligned >> 11) << 11);
     D_002C4EA0 = file;
@@ -553,19 +553,19 @@ int func_0018BC78(int index, char* dest, int offset, int length)
     read->Dest = dest;
     if (skip) {
         read->Sectors = 1;
-        D_00285B00.Flags |= 1;
+        gDisc.Flags |= 1;
         read->Bytes = skip + count > 0x800 ? 0x800 - skip : count;
     } else if (count < 0x800) {
         read->Sectors = 1;
-        D_00285B00.Flags |= 1;
+        gDisc.Flags |= 1;
         read->Bytes = count;
     } else if (reinterpret_cast<int>(dest) & 0x3F) {
         read->Sectors = 1;
         read->Bytes = 0x800;
-        D_00285B00.Flags |= 1;
+        gDisc.Flags |= 1;
     } else {
         int bytes = count & -0x800;
-        D_00285B00.Flags &= ~1;
+        gDisc.Flags &= ~1;
         read->Bytes = bytes;
         read->Sectors = bytes >> 11;
     }
@@ -573,8 +573,8 @@ int func_0018BC78(int index, char* dest, int offset, int length)
     int sectors = offset >= 0 ? offset : offset + 0x7FF;
     read->Remaining = count - bytes;
     read->Sector = file->Sector + (sectors >> 11);
-    if (read->Sector == D_00285B00.BufferSector && bytes <= 0x800) {
-        MEM_copy(read->Dest, D_00285B00.Buffer + read->Offset, bytes);
+    if (read->Sector == gDisc.BufferSector && bytes <= 0x800) {
+        MEM_copy(read->Dest, gDisc.Buffer + read->Offset, bytes);
         int remaining = read->Remaining;
         if (remaining > 0) {
             read->Offset = 0;
@@ -582,32 +582,32 @@ int func_0018BC78(int index, char* dest, int offset, int length)
             read->Sector++;
             if (remaining < 0x800) {
                 read->Sectors = 1;
-                D_00285B00.Flags |= 1;
+                gDisc.Flags |= 1;
                 read->Bytes = remaining;
             } else if (reinterpret_cast<int>(read->Dest) & 0x3F) {
                 read->Bytes = 0x800;
                 read->Sectors = 1;
-                D_00285B00.Flags |= 1;
+                gDisc.Flags |= 1;
             } else {
                 int whole = remaining & -0x800;
-                D_00285B00.Flags &= ~1;
+                gDisc.Flags &= ~1;
                 read->Bytes = whole;
                 read->Sectors = whole >> 11;
             }
             read->Remaining = remaining - read->Bytes;
-        } else if (D_00285B00.Callback) {
+        } else if (gDisc.Callback) {
             if (D_002C4E9C) {
                 D_002C4E9C(D_002C4EA0, 0, 0);
             }
-            D_00285B00.Timeout = -1;
-            D_00285B00.Callback(1);
+            gDisc.Timeout = -1;
+            gDisc.Callback(1);
             return count;
         }
     }
     if (D_002C4E9C) {
         D_002C4E9C(D_002C4EA0, read->Sector, read->Sectors);
     }
-    D_00285B00.Retries = 3;
+    gDisc.Retries = 3;
     func_0018B378();
     return count;
 }
@@ -618,7 +618,7 @@ INCLUDE_ASM("_Unknown/tu_0018B010", func_0018BF30__FiPcPi);
 // A file's name and size by its place in the table.
 int func_0018BF30(int index, char* name, int* size)
 {
-    tDiscFile* file = &D_00285B00.Files[index - 1];
+    tDiscFile* file = &gDisc.Files[index - 1];
     if (name) {
         func_0025C0C8(name, file->Path, sizeof(file->Path));
     }
@@ -635,7 +635,7 @@ tDiscFile* func_0018BF98(const char* name)
 {
     int index;
     if (func_0018BB30(name, 0, &index)) {
-        return &D_00285B00.Files[index - 1];
+        return &gDisc.Files[index - 1];
     }
     return 0;
 }

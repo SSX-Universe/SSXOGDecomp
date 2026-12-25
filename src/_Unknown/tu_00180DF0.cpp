@@ -7,9 +7,9 @@
 #include "main/gametable.h"
 extern cGameData gGameData;
 #include "sound/bxaudio.h"
-extern cBXAudio* D_002C56E8;
+extern cBXAudio* gpBXAudio;
 extern int D_002C4CF8;
-extern cPadCache D_00285290;
+extern cPadCache gPadCache;
 extern int D_00285090[];
 extern int D_002850C0[];
 extern int D_002850E0[];
@@ -22,7 +22,7 @@ cFE3DPlayerScreen::cFE3DPlayerScreen(tFE3DModule* module)
 {
     UnknownB50 = module;
     UnknownB38 = 9;
-    gGameData.func_00154218(1);
+    gGameData.clearSlot(1);
 }
 #endif
 
@@ -52,7 +52,7 @@ int cFE3DPlayerScreen::func_0016DC60()
     int buttons = cFE3DScreen::func_0016DC60();
     int input = func_001703D0(-1);
     int character = func_0016FF18(func_0016F2D8(0x12E, UnknownB50->Unknown46C) + 1, D_002C4CF8);
-    if (!D_00285290.GetPad(1)->Connected) {
+    if (!gPadCache.GetPad(1)->Connected) {
         func_0016EBB8(0x12E);
         func_0016EAB8(0x12E);
         func_0016EB08(character);
@@ -64,11 +64,11 @@ int cFE3DPlayerScreen::func_0016DC60()
         func_0016EAE0(0x12E);
     }
     if (input & 0x880) {
-        D_002C56E8->func_001FAEA0();
+        gpBXAudio->PlayFrontEndSelect();
         func_00170480(UnknownB50->Unknown46C);
         if (func_0016F348(0) == 0x12E) {
             UnknownB50->Unknown470 = 1;
-            gGameData.func_001540A8(1, 3);
+            gGameData.setupSlot(1, 3);
         }
         int screen;
         int value;
@@ -76,10 +76,10 @@ int cFE3DPlayerScreen::func_0016DC60()
         func_001707A8(screen, -1);
         return 4;
     } else if (input & 0x120) {
-        D_002C56E8->func_001FAEA0();
+        gpBXAudio->PlayFrontEndSelect();
         return 3;
     } else if (input & 0x10) {
-        D_002C56E8->func_001FAEA0();
+        gpBXAudio->PlayFrontEndSelect();
         func_001707A8(7, -1);
         UnknownB50->Unknown4F4 = 1;
         return 4;

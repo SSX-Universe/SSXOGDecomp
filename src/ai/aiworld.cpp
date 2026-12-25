@@ -26,8 +26,8 @@ struct tWorldModelEntry {
     /* 0x4 */ int Unknown4;
 };
 
-void func_00109D28(cBoarder* rider);
-void func_00222A90(cCourseData* table, tPS2TGroup* group);
+void updateGridCell(cBoarder* rider);
+void startGroupInstances(cCourseData* table, tPS2TGroup* group);
 void deactivateGroup(cCourseData* table, tPS2TGroup* group);
 float* getSharedShot(void* camera);
 
@@ -98,7 +98,7 @@ void cAIWorld::update()
     gCourseData.FwdDiffCache.ageHits();
     int i;
     for (i = 0; i < D_002852F8.getGame()->AI->getNumRiders(); i++) {
-        func_00109D28(D_002852F8.getGame()->AI->Boarders[i]);
+        updateGridCell(D_002852F8.getGame()->AI->Boarders[i]);
     }
     int count = D_002852F8.getGame()->AI->getNumRiders();
     int useCamera = 0;
@@ -233,7 +233,7 @@ void cAIWorld::updateGroups()
         n--;
         if (object) {
             if (e->Flag) {
-                func_00222A90(&gCourseData, static_cast<tPS2TGroup*>(object));
+                startGroupInstances(&gCourseData, static_cast<tPS2TGroup*>(object));
                 e->Flag = 0;
             } else if (e->Count <= 0) {
                 deactivateGroup(&gCourseData, static_cast<tPS2TGroup*>(object));
@@ -321,7 +321,7 @@ void cAIWorld::readFromReplayFrame(cBxReplayFrame* data)
             tPS2TGroup* object = gCourseData.getSection(*slot);
             entry->Object = object;
             entry->Count = 1;
-            func_00222C40(&gCourseData, object);
+            markGroupInstances(&gCourseData, object);
             entry->Flag = 0;
         } else {
             entry->Object = 0;

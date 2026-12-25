@@ -48,8 +48,8 @@ class cBXAudio : public cController {
 public:
     cBXAudio(int MaxBanks, int numStreams);
     ~cBXAudio();
-    void func_001FC6C0(); // called by the track loading screen (main/loadmodules)
-    void func_001FC918(); // called by the track loading screen (main/loadmodules)
+    void LoadLoadingScreenBank(); // called by the track loading screen (main/loadmodules)
+    void UnloadLoadingScreenBank(); // called by the track loading screen (main/loadmodules)
     // Slot 2 of cSoundSys: the sound code's assertion handler, empty in this build.
     virtual void Unknown_2(int passed, const char* test, const char* file, int line);
     virtual unsigned int SndRand(); // slot 3
@@ -63,13 +63,13 @@ public:
     // The rider the sounds follow: in a replay the one the replay shows, else the first local one (SSX 3's
     // GetFocusRider(int viewport); this game's takes no view).
     cBoarder* GetFocusRider();
-    void func_001F86C8(); // starts the front end's sound: its banks, its speech channel and the menu music
+    void FrontEndLoad(); // starts the front end's sound: its banks, its speech channel and the menu music
     void fadeOutMusic(); // gives the current song one second (cMusicSys::MUSIC_FadeOut)
     int isNarratorDone(); // whether stream 0 has no request
-    void func_001F87F8(); // stops the music and the speech and unloads banks 6, 5 and 0
+    void FrontEndPurge(); // stops the music and the speech and unloads banks 6, 5 and 0
     void BeginWind(); // starts the wind sound under mWindVolume (SSX 3's name)
     int Surface(cBoarder* rider); // the surface sound type of the ground the rider is on
-    void func_001F8B30(int value); // sets the update state (SSX 3's SetAudioUpdateState) and does what entering it needs
+    void SetAudioUpdateState(int value); // sets the update state (SSX 3's SetAudioUpdateState) and does what entering it needs
     // Whether some view's camera is within Dist (in metres) of Pos (Tricky's returns the view).
     int CameraInRange(const t4Vector& Pos, float Dist);
     // The same, with Pos below the camera.
@@ -83,41 +83,41 @@ public:
     void BeginRiderSound(cBoarder* rider);
     void StopAllRiderSounds();
     void LoadBoardPrograms(); // loads the board sound programs
-    void func_001FA8A8();
-    void func_001FA9F0();
+    void InGamePurge();
+    void RestartEvent();
     // The four volume settings, each kept between 0 and 1.
-    void func_001FABC8(float value);
-    void func_001FAC48(float value);
-    void func_001FACA0(float value);
+    void SetMasterVolume(float value);
+    void SetMusicVolume(float value);
+    void SetSpeechVolume(float value);
     void SetSpeechAmount(float value);
     // Each setting a step of 1/11 up, then a step down.
-    void func_001FAD60();
-    void func_001FAD80();
-    void func_001FADC0();
-    void func_001FADE0();
-    void func_001FAE00();
-    void func_001FAE20();
-    void func_001FAE60();
-    void func_001FAE80();
+    void IncMasterVolume();
+    void IncMusicVolume();
+    void IncSpeechVolume();
+    void IncSpeechAmount();
+    void DecMasterVolume();
+    void DecMusicVolume();
+    void DecSpeechVolume();
+    void DecSpeechAmount();
     // Each plays one sound of bank 0 through slot 7.
-    void func_001FAEA0();
+    void PlayFrontEndSelect();
     void func_001FAED8();
     void func_001FAF10();
-    void func_001FAF48();
+    void PlayCharacterMove();
     void func_001FAFA8();
     void func_001FAFE0();
     void func_001FB018();
-    float func_001FB050(int which); // one of the four settings, by the menu's number for it
-    void func_001FB0E8(int value);
-    void func_001FB4F0(int which);
-    void func_001FC948();
-    void func_001FC950();
+    float GetCurrSetVolume(int which); // one of the four settings, by the menu's number for it
+    void PlayVolumeSample(int value);
+    void PlayVolumeTick(int which);
+    void StartPreraceAmbience();
+    void EndPreraceAmbience();
     void StopAmbience();
-    void func_001FCDA0();
+    void StartMusic();
     void StartEvent();
     void func_001FD340();
     void PauseAudio();
-    void func_001FD3C8();
+    void PlayPauseSound();
     void ResumeAudio();
     // The history of sounds that shouldn't repeat yet, four values per entry in mPlayHistory (SSX 3's names).
     int PlayHistoryExists(int instance);
@@ -129,14 +129,14 @@ public:
     // Sounds of a world instance (WorldSound is SSX 3's name).
     void WorldSound(tInstanceRecord* inst, int sound);
     void func_001FEAF8(tInstanceRecord* inst, int sound);
-    void func_001FEB30();
+    void CountdownBeep();
     // A sound for a rider at a world object (unnamed; object/railmannode calls it).
-    void func_001FEDD0(cBoarder* rider, tInstanceRecord* instance);
+    void CollisionSound(cBoarder* rider, tInstanceRecord* instance);
     void FadeRiderSound(cBoarder* rider); // fades the rider's sound out
-    void func_00201088(); // plays a sound three times, at 250, 500 and 750 ms
+    void PlayTrickGoalSound(); // plays a sound three times, at 250, 500 and 750 ms
     void StartTurboUseCheck(cBoarder* rider); // starts the turbo check after 3 s
     int TurboUseCheck(cMonitorInstance* Inst);
-    void func_00201890(cBoarder* rider);
+    void TurboOff(cBoarder* rider);
     void ClearBankUse();
     // Monitor callbacks (SSX 3's names, in the order StopAllRiderSounds passes them).
     void HandleWind(cBankMonitorInstance* Inst, float Time);
@@ -144,40 +144,40 @@ public:
     void HandleGlide(cBankMonitorInstance* Inst, float Time);
     void HandleAIGlide(cBankMonitorInstance* Inst, float Time);
     void HandleCarve(cBankMonitorInstance* Inst, float Time);
-    void func_00203D78();
+    void UpdateJumpFade();
     // In sound/bxspeech.
-    void func_001F1760();
+    void SayEventStart();
     void func_001F1C00(cBoarder* rider);
     void func_001F1E28(cBoarder* rider);
-    void func_001F1B70(cBoarder* rider);
+    void SayTurboUse(cBoarder* rider);
     void func_001F2DD8();
-    void func_00204090(); // the previous of the six presets
-    void func_002040D0(); // the next of them
-    void func_00204108(int mode); // applies a preset (SSX 3's SetPreset)
+    void PrevPreset(); // the previous of the six presets
+    void NextPreset(); // the next of them
+    void SetPreset(int mode); // applies a preset (SSX 3's SetPreset)
     int ReplayMode(); // whether a replay is playing back
-    void func_00204348();
-    void func_00204368(int value);
+    void allowTrickSpeech();
+    void SetRailSurface(int value);
     // The copies of inline accessors at the file's end.
-    int func_00204378();
-    int* func_00204390();
-    float* func_002043A0();
-    float* func_002043B0();
-    float* func_002043C0();
-    float* func_002043D0();
-    float func_002043E0();
-    float func_002043F8();
-    float func_00204410();
-    float func_00204428();
-    int func_00204440();
-    void func_001FBC78();
-    void func_001FBEA0();
-    void func_001FC0A0();
-    void func_001FC2C0();
-    void func_001FC4C0();
+    int GetAudioUpdateState();
+    int* GetPresetPtr();
+    float* GetSpeechAmountPtr();
+    float* GetSpeechVolumePtr();
+    float* GetMusicVolumePtr();
+    float* GetMasterVolumePtr();
+    float GetSpeechAmount();
+    float GetSpeechVolume();
+    float GetMusicVolume();
+    float GetMasterVolume();
+    int GetPreset();
+    void PlayMenuSelect();
+    void PlayMenuMove();
+    void PlayMenuBack();
+    void PlayReplayPanelMove();
+    void PlayReplayCameraChange();
     void func_001FDFA0(int value);
-    void func_001FCEC0(cBoarder* rider, unsigned char sound);
-    void func_001FE1A8(cBoarder* rider, cBoarder* other);
-    void func_001FE538(cBoarder* rider);
+    void PlayRiderPatch(cBoarder* rider, unsigned char sound);
+    void RiderCollision(cBoarder* rider, cBoarder* other);
+    void WallCollision(cBoarder* rider);
     void Punch(cBoarder* puncher, cBoarder* victim);
     void func_001F2550(cBoarder* rider, float value); // in sound/bxspeech
     void func_001F2730(cBoarder* rider); // in sound/bxspeech
@@ -187,19 +187,19 @@ public:
     void func_00200780(cBoarder* rider);
     void Lift(cBoarder* rider);
     void func_00200AB0();
-    void func_00200CA0();
+    void PlayReset();
     void func_00200E98();
     void func_00201138();
-    void func_00201448(cBoarder* rider, int flag);
-    void func_00201948(cBoarder* rider);
+    void TurboOn(cBoarder* rider, int flag);
+    void TurboDeny(cBoarder* rider);
     void func_00201B78(cBoarder* rider);
-    void func_00201DC0(float value);
-    void func_00201FE0(float value);
+    void PlayMultiplierSound(float value);
+    void PlayTimeBonusSound(float value);
     void func_00202200();
-    void func_001F1BB8(); // in sound/bxspeech
+    void SayTurboDeny(); // in sound/bxspeech
     void func_001F2610(cBoarder* rider); // in sound/bxspeech
     void FreeBoardPrograms(); // an inline (descriptive name)
-    void func_001FCEB8(int event); // empty
+    void OnAnimStarted(int event); // empty
     void func_00200A18(cBoarder* rider); // empty (Tricky's func_00218E20 by its place)
     void func_00200AA8(int piece); // empty; the display passes the piece of its bar that lit
     void func_002023F0(cBoarder* rider); // empty
@@ -207,28 +207,28 @@ public:
     void FillBankNames(char* names);
     void func_001F2F68(); // in sound/bxspeech
     void func_001F3078(); // in sound/bxspeech
-    void func_001EF8F0(int value, int channel); // in sound/bxspeech
+    void SayFrontEndLine(int value, int channel); // in sound/bxspeech
     void func_001F1698();
     void func_001F1708();
     void func_001F1A90(cBoarder* rider);
     void func_001F1B08(cBoarder* rider);
     void func_001F20A8();
     void func_001F20D8();
-    void func_001F0B28(tSpeechTrick* trick, int points); // in sound/bxspeech: announces a trick
-    void func_001FA0C8(); // starts a course's sound
+    void SayTrick(tSpeechTrick* trick, int points); // in sound/bxspeech: announces a trick
+    void InGameInit(); // starts a course's sound
     void func_001FE808(cBoarder* rider);
-    int func_00202518(tAudioEmitter* emitter);
+    int PlayEmitterSound(tAudioEmitter* emitter);
     void func_001F19D0(cBoarder* rider, int surface, int kind); // in sound/bxspeech, as the next five
     void func_001F2050();
-    void func_001F2190();
+    void SayResultsScreen();
     void func_001F26A0(cBoarder* rider);
     void func_001F27C0(cBoarder* rider);
-    void func_001F2850(int speaker);
+    void SayLessonLine(int speaker);
     void func_001F30F0(int kind); // in _Unknown/tu_001F2AB0
 
     // (cSpeechSys ends at 0x8B6C8; the class is aligned to 16 bytes.)
     /* 0x8B6D0 */ bool mAudioPaused; // set while the audio is paused
-    /* 0x8B6D4 */ int mPreset; // one of six presets, 0 to 5, applied by func_00204108 (SSX 3's mPreset)
+    /* 0x8B6D4 */ int mPreset; // one of six presets, 0 to 5, applied by SetPreset (SSX 3's mPreset)
     /* 0x8B6D8 */ float Unknown8B6D8; // the four volume settings: all sound,
     /* 0x8B6DC */ float Unknown8B6DC; // the music,
     /* 0x8B6E0 */ float Unknown8B6E0; // the speech
@@ -259,7 +259,7 @@ public:
 };
 
 // The sound system object, made by SSXAUDIO_Init.
-extern cBXAudio* D_002C56E8;
+extern cBXAudio* gpBXAudio;
 
 void SSXAUDIO_Init();
 void SSXAUDIO_DeInit();

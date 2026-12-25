@@ -150,8 +150,8 @@ public:
     void func_00184088();
     void func_001840E0(); // loads the text table
     void freeTextTable();
-    void func_001841B8(int language);
-    void func_00184218(int language);
+    void loadLanguage(int language);
+    void setLanguage(int language);
     void func_00185178(); // runs the start-up memory card screen
     void InitOnce();
     void AlsoInitLocale_(int language);
@@ -191,7 +191,7 @@ public:
     float func_0017B970();
     void func_0017B980(float value);
     void InitLocale();
-    void func_0018A188(); // closes the big file (main/game)
+    void closeCourseArchive(); // closes the big file (main/game)
 
     // This game's layout (the object is global, D_002852F8, 0x788 bytes). It has none of cAppMan's members and no
     // vtable pointer: the language is at 0x10 (util/menu reads it as D_00285308), the model name list at 0x14, the

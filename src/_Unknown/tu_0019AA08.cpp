@@ -17,7 +17,7 @@ unsigned short* func_0019A7F8(unsigned short* dest, const unsigned short* src); 
 unsigned short* widenText(unsigned short* dest, const char* src); // widens a string
 void appendText(unsigned short* dest, const unsigned short* src); // adds src to the end of dest
 
-extern unsigned short D_002C4FF8[2];
+extern unsigned short kWideSpace[2];
 #endif
 
 INCLUDE_ASM("_Unknown/tu_0019AA08", __14cUnknown19AA08);
@@ -192,7 +192,7 @@ int cUnknown19AA08::func_0019AF58(const unsigned short* text)
     ASSERT(textLength(text) < 0x400);
     if (Unknown0A00[0]) {
         if (Unknown0A00[textLength(Unknown0A00) - 1] != '\\') {
-            appendText(Unknown0A00, D_002C4FF8);
+            appendText(Unknown0A00, kWideSpace);
         }
         appendText(Unknown0A00, text);
     } else {
@@ -375,7 +375,7 @@ void c2DRender::func_0019B5A0(float a, float r, float g, float b)
 #ifdef SKIP_ASM
 // The unit's initialised data: three wide strings (a space, a backslash and an empty one). Nothing refers to the
 // last two.
-unsigned short D_002C4FF8[2] = { ' ', 0 };
-unsigned short D_002C5000[2] = { '\\', 0 };
-unsigned short D_002C5008[1] = { 0 };
+unsigned short kWideSpace[2] = { ' ', 0 };
+unsigned short kWideBackslash[2] = { '\\', 0 };
+unsigned short kWideEmptyString[1] = { 0 };
 #endif

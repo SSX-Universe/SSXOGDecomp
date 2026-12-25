@@ -21,12 +21,12 @@ extern cGameData gGameData;
 #include "snd.h"
 #include "string.h"
 extern int D_002C5BA8; // the display mode the movie screen replaces
-extern "C" void func_001C3160(cUnknown2913B0* graphics, int index);
+extern "C" void SetDisplayMode(cUnknown2913B0* graphics, int index);
 static inline void setClearColour(tRGB colour)
 {
     D_002913B0.Unknown12D4 = static_cast<unsigned int>(colour.B * 255.0f) << 16;
 }
-extern cPadCache D_00285290;
+extern cPadCache gPadCache;
 extern int D_002C5BA4;
 extern int D_002C4664;
 extern int D_002C4668;
@@ -34,12 +34,12 @@ extern int D_002C466C;
 extern int D_002C4670;
 extern int D_002C4674;
 extern int D_002C58B0;
-extern int D_002C5AC0;
+extern int mb_default;
 extern void* D_002C5B98;
 extern char* D_002C5B9C;
 extern char* D_002C5BA0;
 extern int D_002C4910;
-extern cBXAudio* D_002C56E8;
+extern cBXAudio* gpBXAudio;
 extern char D_002B05E0[];
 extern char D_002C48F8[];
 extern char D_002B05F0[];
@@ -120,7 +120,7 @@ void func_00170BB8()
     setClearColour(tRGB(0.0f, 0.0f, 0.0f));
     D_002913B0.Unknown228 = 0;
     D_002C5BA8 = *reinterpret_cast<int*>(reinterpret_cast<char*>(&D_002913B0) + 0x214);
-    func_001C3160(&D_002913B0, 2);
+    SetDisplayMode(&D_002913B0, 2);
 }
 #endif
 
@@ -132,7 +132,7 @@ void func_00170C30()
 {
     setClearColour(tRGB(0.0f, 0.0f, 0.0f));
     D_002913B0.Unknown228 = 1;
-    func_001C3160(&D_002913B0, D_002C5BA8);
+    SetDisplayMode(&D_002913B0, D_002C5BA8);
 }
 #endif
 
@@ -140,11 +140,11 @@ INCLUDE_ASM("_Unknown/tu_00170B68", func_00170CA0__Fv);
 #ifdef SKIP_ASM
 void func_00170CA0()
 {
-    while (D_00285290.GetInputs()) {
-        if (D_00285290.GetPad(0)->Buttons & 0xFFF0) {
+    while (gPadCache.GetInputs()) {
+        if (gPadCache.GetPad(0)->Buttons & 0xFFF0) {
             D_002C5BA4 = 1;
         }
-        if (D_00285290.GetPad(1)->Buttons & 0xFFF0) {
+        if (gPadCache.GetPad(1)->Buttons & 0xFFF0) {
             D_002C5BA4 = 1;
         }
     }
@@ -181,7 +181,7 @@ void func_00170D70(const int* size, int address)
         height = 480;
     }
     for (int i = 0; i < columns; i++) {
-        D_002913B0.func_001C4A18(i << 4, 0, 0x10, height, address);
+        D_002913B0.UploadImage(i << 4, 0, 0x10, height, address);
         SYNCTASK_run(0);
         address += step;
     }
@@ -230,10 +230,10 @@ INCLUDE_ASM("_Unknown/tu_00170B68", func_00170F50__FPCc);
 // Plays a movie with its sound until it ends or a button is pressed.
 int func_00170F50(const char* name)
 {
-    void* memory = REAL__MEM_alloc(D_002B05E0, 0x152000, D_002C5AC0 | 0x40);
-    int picture = reinterpret_cast<int>(REAL__MEM_alloc(D_002C48F8, 0x12C000, D_002C5AC0 | 0x40));
-    void* streamBuffer = REAL__MEM_alloc(D_002B05F0, 0x12C000, D_002C5AC0 | 0x40);
-    char* feed = static_cast<char*>(REAL__MEM_alloc(D_002B0600, 0x32000, D_002C5AC0 | 0x40));
+    void* memory = REAL__MEM_alloc(D_002B05E0, 0x152000, mb_default | 0x40);
+    int picture = reinterpret_cast<int>(REAL__MEM_alloc(D_002C48F8, 0x12C000, mb_default | 0x40));
+    void* streamBuffer = REAL__MEM_alloc(D_002B05F0, 0x12C000, mb_default | 0x40);
+    char* feed = static_cast<char*>(REAL__MEM_alloc(D_002B0600, 0x32000, mb_default | 0x40));
     D_002C5B9C = feed;
     D_002C5BA0 = reinterpret_cast<char*>((reinterpret_cast<unsigned int>(feed) & 0xFFFFFFF) | 0x30000000);
     D_002C5B98 = STREAM_create(2, 2, 2, streamBuffer, 0x12C000);
@@ -250,7 +250,7 @@ int func_00170F50(const char* name)
     SNDPLAYOPTS header;
     SNDplaysetdef(&header);
     int size = SNDSTRM_overheadtap(3, 0x1E);
-    void* soundBuffer = REAL__MEM_alloc(D_002B0610, size, D_002C5AC0);
+    void* soundBuffer = REAL__MEM_alloc(D_002B0610, size, mb_default);
     int stream = SNDSTRM_createtap(reinterpret_cast<int>(sound), &header, 3, 0x1E, soundBuffer, size);
     int request;
     if (STREAM_gettable(sound)) {
@@ -295,7 +295,7 @@ INCLUDE_ASM("_Unknown/tu_00170B68", func_001712C0__FP14cUnknown2913B0i);
 #ifdef SKIP_ASM
 void func_001712C0(cUnknown2913B0* state, int value)
 {
-    state->func_001C3BF0(value, 1);
+    state->FlipDisplayBuffers(value, 1);
 }
 #endif
 
@@ -317,7 +317,7 @@ INCLUDE_ASM("_Unknown/tu_00170B68", func_00171300);
 extern "C" int func_00171300(int* code)
 {
     *code = 11;
-    cPadDevice* pad = D_00285290.GetPad(0);
+    cPadDevice* pad = gPadCache.GetPad(0);
     if (!pad || !pad->Connected) {
         func_001712C8();
         return 0;
@@ -349,7 +349,7 @@ extern "C" int func_00171300(int* code)
                 if (D_002B0660[i].Buttons[++D_002C7F88[i]] == 8) {
                     *code = D_002B0660[i].Code;
                     func_001712C8();
-                    D_002C56E8->func_001FAEA0();
+                    gpBXAudio->PlayFrontEndSelect();
                     return 1;
                 }
             } else {
@@ -428,7 +428,7 @@ void cFE3DCharSelScreen::func_00171688(int player, cFE3DBoardObject* board)
 {
     int id = func_00171770(func_0016F348(player));
     if (id != UnknownB3C->func_00168268(player)) {
-        gGameData.func_001540A8(player, id);
+        gGameData.setupSlot(player, id);
         func_0017C308();
         D_002C4910 = func_0016F2D8(func_0016F348(UnknownB3C->Unknown46C), UnknownB3C->Unknown46C);
         board->func_0017BE90();
@@ -494,7 +494,7 @@ void cFE3DCharSelScreen::func_00170A90()
     UnknownB28 = 0;
     UnknownB2C = reinterpret_cast<int>(D_00281020);
     int player = UnknownB3C->Unknown46C;
-    gGameData.func_001540A8(player, func_00171770(func_0016F348(player)));
+    gGameData.setupSlot(player, func_00171770(func_0016F348(player)));
     UnknownB90 = new ("3DCharObj", 0x10) cFE3DBoardObject(this, UnknownB3C->Unknown46C);
     func_0017C0E0();
     func_00171688(UnknownB3C->Unknown46C, UnknownB90);
@@ -503,7 +503,7 @@ void cFE3DCharSelScreen::func_00170A90()
     func_0016E990(0x177, 0xC);
     func_0016E990(0x131, 0xC);
     for (unsigned int i = 0; i < 8; i++) {
-        if (!gGameData.func_00154578(D_00280FA0[i].Rider)) {
+        if (!gGameData.isRiderOpen(D_00280FA0[i].Rider)) {
             int object = -1;
             switch (D_00280FA0[i].Item) {
             case 0x179:
@@ -578,8 +578,8 @@ int cFE3DCharSelScreen::func_0016DC60()
             if (func_0016F348(UnknownB3C->Unknown46C) != D_00280FA0[i].Item) {
                 continue;
             }
-            if (gGameData.func_00154578(D_00280FA0[i].Rider)) {
-                D_002C56E8->func_001FAEA0();
+            if (gGameData.isRiderOpen(D_00280FA0[i].Rider)) {
+                gpBXAudio->PlayFrontEndSelect();
                 UnknownB30 = 1;
                 func_00170480(UnknownB3C->Unknown46C);
                 UnknownB34 = 1;
@@ -596,18 +596,18 @@ int cFE3DCharSelScreen::func_0016DC60()
                 }
                 UnknownBA0 = 1;
             } else {
-                D_002C56E8->func_001FAFA8();
+                gpBXAudio->func_001FAFA8();
             }
         }
     } else if (buttons & 0x120) {
-        D_002C56E8->func_001FAEA0();
+        gpBXAudio->PlayFrontEndSelect();
         int player = UnknownB3C->Unknown46C;
         ASSERT(player < 2);
         reinterpret_cast<int*>(UnknownB3C->Unknown474)[player] = 0;
         UnknownB3C->func_00168030();
         return 3;
     } else if (buttons & 0x10) {
-        D_002C56E8->func_001FAEA0();
+        gpBXAudio->PlayFrontEndSelect();
         UnknownB3C->func_00168030();
         func_001707A8(7, -1);
         UnknownB3C->Unknown4F4 = 1;
@@ -623,7 +623,7 @@ INCLUDE_ASM("_Unknown/tu_00170B68", func_00171DC0);
 extern "C" void func_00171DC0(cFE3DCharSelScreen* screen)
 {
     screen->cFE3DScreen::func_0016CF38();
-    if (D_002795B8.func_00146C50()) {
+    if (D_002795B8.updateStreaming()) {
         cFE3DModelView* view = *reinterpret_cast<cFE3DModelView**>(reinterpret_cast<char*>(screen) + 0xB90);
         if (view) {
             int i = 1;
@@ -645,7 +645,7 @@ extern "C" void func_00171DC0(cFE3DCharSelScreen* screen)
 void cFE3DCharSelScreen::func_0016CF38()
 {
     cFE3DRiderScreen::func_0016CF38();
-    if (D_002795B8.func_00146C50()) {
+    if (D_002795B8.updateStreaming()) {
         cFE3DBoardObject* board = UnknownB90;
         if (board) {
             for (int i = 1; i < 2; i++) {

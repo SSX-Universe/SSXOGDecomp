@@ -31,7 +31,7 @@ struct ChoiceState {
     ChoiceRecord records[8];
 };
 
-extern int D_002A47B0[8];
+extern int multiple[8];
 extern ChoiceState gChosenKey;
 
 inline int iSPCH_AddSampleToValidPicks(SentencePickInfo* q, int value)
@@ -290,7 +290,7 @@ INCLUDE_ASM("lib/spch/spchpick", iSPCH_DecodeWeight);
 #ifdef SKIP_ASM
 int iSPCH_DecodeWeight(unsigned char a)
 {
-    return (a & 0x1F) * D_002A47B0[a >> 5];
+    return (a & 0x1F) * multiple[a >> 5];
 }
 #endif
 

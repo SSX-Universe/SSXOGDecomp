@@ -19,18 +19,18 @@ extern float D_002C5B84;
 extern int D_002C48AC;
 #include "input/padcache.h"
 #include "sound/musicsys.h"
-extern cBXAudio* D_002C56E8;
-extern cPadCache D_00285290;
+extern cBXAudio* gpBXAudio;
+extern cPadCache gPadCache;
 struct tFE3DHistory { // a screen to go back to; descriptive name
     int Screen;
     int Selected;
     int Player;
 };
-extern tFE3DHistory D_00280E50[];
+extern tFE3DHistory gFE3DHistory[];
 class cCourseData;
 extern cCourseData gCourseData;
 extern cUnknown295E90 D_00295E90;
-extern "C" void func_00222170(cCourseData* table);
+extern "C" void freeCourse(cCourseData* table);
 extern "C" void func_00131958(cUnknown295E90* graphics, float fov, float zNear, float zFar);
 t3Vector func_00166448(const tDrawMatrix* matrix);
 float func_00166208(float y, float x);
@@ -50,7 +50,7 @@ extern "C" float fmodf(float x, float y);
 #include "bx/appman.h"
 class cUnknown146910 {
 public:
-    int func_00146C50();
+    int updateStreaming();
 };
 extern cUnknown146910 D_002795B8;
 extern c2DRender gShapeRenderer;
@@ -63,8 +63,8 @@ void func_00170C30();
 int func_00170F50(const char* name);
 void func_001681A8();
 void debug_printf(const char* format, ...);
-void func_00221B88(cCourseData* table, int index);
-void func_00222E98(cCourseData* table, const t4Vector* position, int count);
+void loadCourse(cCourseData* table, int index);
+void listGroupsNear(cCourseData* table, const t4Vector* position, int count);
 class tUnknown1E8970 {
 public:
     void func_001E94D0(); // the constructor
@@ -84,9 +84,9 @@ extern char D_002B0070[];
 t3Vector func_00166510(const tDrawMatrix* matrix);
 float hermite(float from, float to, float fromSlope, float toSlope, float amount);
 void func_00131838(cUnknown295E90* graphics);
-extern "C" void func_00131848(cUnknown295E90* manager);
+extern "C" void PopViewport(cUnknown295E90* manager);
 extern "C" void func_00169E50(cFE3DList* list, tLightMats* lights);
-extern "C" void func_00223058(cCourseData* table, const t4Vector* position, float distance);
+extern "C" void clipGroups(cCourseData* table, const t4Vector* position, float distance);
 void setLightMats(tLightMats* lights, const t4Vector* ambient, const t4Vector* direction0, const t4Vector* colour0,
                    const t4Vector* direction1, const t4Vector* colour1, const t4Vector* direction2,
                    const t4Vector* colour2);
@@ -308,7 +308,7 @@ cUnknown165B58::~cUnknown165B58()
         Unknown48C = 0;
     }
     reinterpret_cast<tFE3DModule*>(this)->func_00167EF8();
-    D_002C56E8->func_001F87F8();
+    gpBXAudio->FrontEndPurge();
     for (int i = 0; i < 2; i++) {
         delete Unknown364[i];
     }
@@ -341,7 +341,7 @@ int cUnknown165B58::func_00165F18()
         D_002852F8.func_001839D0(0);
         func_00170C30();
     }
-    D_002C56E8->func_001F86C8();
+    gpBXAudio->FrontEndLoad();
     int flags = *reinterpret_cast<int*>(reinterpret_cast<char*>(&gGameData) + 0x1670);
     if (flags & 8) {
         module->func_001684F8(5);
@@ -360,9 +360,9 @@ int cUnknown165B58::func_00165F18()
     Unknown8 = D_002852F8.Unknown6DC;
     int first = 1;
     for (;;) {
-        D_002795B8.func_00146C50();
+        D_002795B8.updateStreaming();
         while (!Unknown0) {
-            if (D_00285290.GetInputs()) {
+            if (gPadCache.GetInputs()) {
                 func_001681A8();
                 first = 0;
                 if (Unknown4EC != 1) {
@@ -387,7 +387,7 @@ int cUnknown165B58::func_00165F18()
                 if (Unknown0) {
                     break;
                 }
-                if (!first && D_002913B0.func_001C3A08()) {
+                if (!first && D_002913B0.IsFrameReady()) {
                     break;
                 }
             }
@@ -546,7 +546,7 @@ extern "C" void func_001665D0(tFE3DModule* module)
     }
     float width = D_002913B0.Unknown240;
     float height = D_002913B0.Unknown244;
-    D_00295E90.func_001319B0(0.0f, 0.0f, width, height);
+    D_00295E90.SetViewportWindow(0.0f, 0.0f, width, height);
     func_00131958(&D_00295E90, *reinterpret_cast<float*>(bytes + 0x36C), 1.0f, 7500.0f);
     char* object = reinterpret_cast<char*>(**reinterpret_cast<int***>(bytes + 0x4A8));
     t3Vector angles = func_00166510(reinterpret_cast<const tDrawMatrix*>(object + 0x50));
@@ -574,9 +574,9 @@ extern "C" void func_001665D0(tFE3DModule* module)
     *reinterpret_cast<t3Vector*>(object + 0xFC) = angles;
     D_00295E90.func_0011ECF8(0);
     t4Vector at(eye.Vector.X, eye.Vector.Y, eye.Vector.Z, 1.0f);
-    func_00222E98(&gCourseData, &at, 5);
+    listGroupsNear(&gCourseData, &at, 5);
     t4Vector from(kept[0], kept[1], kept[2], 1.0f);
-    func_00223058(&gCourseData, &from, 30000.0f);
+    clipGroups(&gCourseData, &from, 30000.0f);
     func_00131838(&D_00295E90);
     tLightMats lights;
     t4Vector ambient(1.0f, 1.0f, 1.0f, 1.0f);
@@ -590,14 +590,14 @@ extern "C" void func_001665D0(tFE3DModule* module)
     int saved = *reinterpret_cast<int*>(reinterpret_cast<char*>(&D_002913B0) + 0xC);
     D_00295E90.func_0011ED08(2, 0);
     *reinterpret_cast<float*>(reinterpret_cast<char*>(&gShapeRenderer) + 0x10) = 2.0f;
-    D_00295E90.func_0011ED18(8);
+    D_00295E90.SetDrawLayer(8);
     D_00295E90.func_0011ED38(1);
-    D_00295E90.func_0011ED28(2, 0, 0.08f);
+    D_00295E90.SetPixelTest(2, 0, 0.08f);
     func_00169E50(reinterpret_cast<cFE3DList*>(bytes + 0x4C8), &lights);
     module->UnknownScreen488->func_0016CF38();
     D_00295E90.func_0011ED38(1);
-    D_00295E90.func_0011ED28(2, 0, 0.08f);
-    D_00295E90.func_0011ED18(0xC);
+    D_00295E90.SetPixelTest(2, 0, 0.08f);
+    D_00295E90.SetDrawLayer(0xC);
     module->UnknownScreen488->func_0016CF98(reinterpret_cast<int>(bytes + 0x434));
     module->UnknownScreen488->func_0016D9A8();
     ASSERT(D_00295E90.View < 3);
@@ -609,12 +609,12 @@ extern "C" void func_001665D0(tFE3DModule* module)
     D_00295E90.Unknown3D0++;
     float flatWidth = D_002913B0.Unknown240;
     float flatHeight = D_002913B0.Unknown244;
-    D_00295E90.func_001319B0(0.0f, 0.0f, flatWidth, flatHeight);
+    D_00295E90.SetViewportWindow(0.0f, 0.0f, flatWidth, flatHeight);
     D_00295E90.setOrtho(-flatWidth * 0.5f, -flatHeight * 0.5f, flatWidth, flatHeight, 1.0f, 7500.0f);
     D_00295E90.Unknown3D4->identity();
     D_002913B0.setView(*D_00295E90.Unknown3D4);
     D_00295E90.func_0011ED38(1);
-    D_00295E90.func_0011ED28(2, 0, 0.08f);
+    D_00295E90.SetPixelTest(2, 0, 0.08f);
     int& state = *reinterpret_cast<int*>(bytes + 0x4EC);
     float& fade = *reinterpret_cast<float*>(bytes + 0x4F0);
     int black = 0;
@@ -672,7 +672,7 @@ extern "C" void func_001665D0(tFE3DModule* module)
         break;
     }
     if (black) {
-        D_00295E90.func_0011ED18(0x13);
+        D_00295E90.SetDrawLayer(0x13);
         D_00295E90.func_0011ED48(3);
         D_00295E90.func_0011ECD8(-1, 1);
         gShapeRenderer.setColour(1.0f - fade, 1.0f, 1.0f, 1.0f);
@@ -682,7 +682,7 @@ extern "C" void func_001665D0(tFE3DModule* module)
         *reinterpret_cast<unsigned int*>(reinterpret_cast<char*>(&D_002913B0) + 0x238) =
             fptoui((1.0f - shown) * 128.0f);
     }
-    func_00131848(&D_00295E90);
+    PopViewport(&D_00295E90);
     D_00295E90.Unknown3D0--;
     D_00295E90.Unknown3D4--;
     D_002913B0.setView(*D_00295E90.Unknown3D4);
@@ -752,7 +752,7 @@ INCLUDE_ASM("_Unknown/tu_00165A10", func_00167998);
 // Draws the frame rate.
 extern "C" void func_00167998(tFE3DModule* module)
 {
-    D_00295E90.func_001319B0(0.0f, 0.0f, 640.0f, 480.0f);
+    D_00295E90.SetViewportWindow(0.0f, 0.0f, 640.0f, 480.0f);
     D_00295E90.setOrtho(0.0f, 0.0f, 640.0f, 480.0f, 0.0f, 1000.0f);
     tDrawMatrix* matrix = D_00295E90.Unknown3D4;
     matrix->identity();
@@ -790,7 +790,7 @@ extern "C" void func_00167BE0(tFE3DModule* module)
 {
     char* bytes = reinterpret_cast<char*>(module);
     D_00295E90.func_00168750(0);
-    func_00221B88(&gCourseData, -1);
+    loadCourse(&gCourseData, -1);
     char* level = reinterpret_cast<char*>(&gCourseData);
     for (int i = 0; i < (*reinterpret_cast<int*>(level) ? *reinterpret_cast<int*>(level + 0xAE4) : 0); i++) {
         tFE3DModelData* model = 0;
@@ -839,7 +839,7 @@ extern "C" void func_00167BE0(tFE3DModule* module)
     }
     reinterpret_cast<cFE3DList*>(bytes + 0x4C8)->func_00169BE8();
     t4Vector position(0.0f, 0.0f, 0.0f, 1.0f);
-    func_00222E98(&gCourseData, &position, 0x14);
+    listGroupsNear(&gCourseData, &position, 0x14);
     int used = MEM_totalunused();
     debug_printf("FE memory unused(%d) used(%d)\n", used, 0x8000002 - MEM_totalunused());
 }
@@ -850,7 +850,7 @@ INCLUDE_ASM("_Unknown/tu_00165A10", func_00167EF8__11tFE3DModule);
 // 99%: the same code; check_func pairs one reference differently.
 void tFE3DModule::func_00167EF8()
 {
-    func_00222170(&gCourseData);
+    freeCourse(&gCourseData);
     Unknown4C8.func_00169BE8();
     Unknown498.func_00169BE8();
     D_00295E90.func_00168730();
@@ -890,7 +890,7 @@ INCLUDE_ASM("_Unknown/tu_00165A10", func_00168020__11tFE3DModule);
 #ifdef SKIP_ASM
 void tFE3DModule::func_00168020()
 {
-    D_002C56E8->func_001FAED8();
+    gpBXAudio->func_001FAED8();
 }
 #endif
 
@@ -898,7 +898,7 @@ INCLUDE_ASM("_Unknown/tu_00165A10", func_00168028__11tFE3DModule);
 #ifdef SKIP_ASM
 void tFE3DModule::func_00168028()
 {
-    D_002C56E8->func_001FAF10();
+    gpBXAudio->func_001FAF10();
 }
 #endif
 
@@ -906,7 +906,7 @@ INCLUDE_ASM("_Unknown/tu_00165A10", func_00168030__11tFE3DModule);
 #ifdef SKIP_ASM
 void tFE3DModule::func_00168030()
 {
-    D_002C56E8->func_001FD340();
+    gpBXAudio->func_001FD340();
 }
 #endif
 
@@ -914,7 +914,7 @@ INCLUDE_ASM("_Unknown/tu_00165A10", func_00168038__11tFE3DModule);
 #ifdef SKIP_ASM
 void tFE3DModule::func_00168038()
 {
-    D_002C56E8->Update(1.0f / 60.0f);
+    gpBXAudio->Update(1.0f / 60.0f);
 }
 #endif
 
@@ -929,7 +929,7 @@ void tFE3DModule::func_00168070(int event)
             SNDautovol(Unknown360, 0x64, -1);
             Unknown360 = -1;
         } else {
-            D_002C56E8->SFX_Play2D(0, event);
+            gpBXAudio->SFX_Play2D(0, event);
         }
     }
 }
@@ -969,7 +969,7 @@ void tFE3DModule::func_00168128()
             Unknown354 = 5;
             break;
         }
-        D_002C56E8->func_00207088(Unknown354);
+        gpBXAudio->func_00207088(Unknown354);
     }
 }
 #endif
@@ -985,12 +985,12 @@ INCLUDE_ASM("_Unknown/tu_00165A10", func_001681B0__11tFE3DModule);
 #ifdef SKIP_ASM
 void tFE3DModule::func_001681B0()
 {
-    if (gGameData.func_00154920() && !Unknown470 && D_00285290.NumPads >= 2) {
-        cPadDevice* pad = D_00285290.GetPad(1);
+    if (gGameData.isSingleEvent() && !Unknown470 && gPadCache.NumPads >= 2) {
+        cPadDevice* pad = gPadCache.GetPad(1);
         if ((pad->Buttons & ~pad->LastButtons) & 0x880) {
-            D_002C56E8->func_001FAEA0();
+            gpBXAudio->PlayFrontEndSelect();
             Unknown470 = 1;
-            gGameData.func_001540A8(1, 1);
+            gGameData.setupSlot(1, 1);
         }
     }
 }
@@ -1001,7 +1001,7 @@ INCLUDE_ASM("_Unknown/tu_00165A10", func_00168268__11tFE3DModulei);
 int tFE3DModule::func_00168268(int player)
 {
     ASSERT(player < 2);
-    return gGameData.func_00154C60(player);
+    return gGameData.getRiderId(player);
 }
 #endif
 
@@ -1054,7 +1054,7 @@ void tFE3DModule::func_00168348(int* screen, int* value)
         *screen = 2;
         break;
     case 2:
-        if (D_0027BC04 != 1 && D_00285290.GetPad(1)->Connected) {
+        if (D_0027BC04 != 1 && gPadCache.GetPad(1)->Connected) {
             *screen = 9;
         } else {
             *screen = 4;
@@ -1108,9 +1108,9 @@ INCLUDE_ASM("_Unknown/tu_00165A10", func_001684A8__11tFE3DModule);
 #ifdef SKIP_ASM
 void tFE3DModule::func_001684A8()
 {
-    gGameData.func_00154218(0);
-    gGameData.func_00154218(1);
-    gGameData.func_001540A8(0, 1);
+    gGameData.clearSlot(0);
+    gGameData.clearSlot(1);
+    gGameData.setupSlot(0, 1);
     D_002C48AC = 0;
 }
 #endif
@@ -1120,7 +1120,7 @@ INCLUDE_ASM("_Unknown/tu_00165A10", func_001684F8__11tFE3DModulei);
 void tFE3DModule::func_001684F8(int screen)
 {
     for (int i = 0; i < D_002C48AC; i++) {
-        if (D_00280E50[i].Screen == screen) {
+        if (gFE3DHistory[i].Screen == screen) {
             D_002C48AC = i + 1;
             func_00168598();
             func_001678E0();
@@ -1139,9 +1139,9 @@ INCLUDE_ASM("_Unknown/tu_00165A10", func_00168598__11tFE3DModule);
 void tFE3DModule::func_00168598()
 {
     D_002C48AC--;
-    Unknown490 = D_00280E50[D_002C48AC].Selected;
-    Unknown494 = D_00280E50[D_002C48AC].Player;
-    UnknownScreen48C = func_00167648(D_00280E50[D_002C48AC].Screen);
+    Unknown490 = gFE3DHistory[D_002C48AC].Selected;
+    Unknown494 = gFE3DHistory[D_002C48AC].Player;
+    UnknownScreen48C = func_00167648(gFE3DHistory[D_002C48AC].Screen);
 }
 #endif
 
@@ -1155,9 +1155,9 @@ void tFE3DModule::func_00168600()
         cFE3DScreen* screen = UnknownScreen488;
         int player = Unknown46C;
         int selected = screen->func_0016F2D8(screen->func_0016F348(player), player);
-        D_00280E50[D_002C48AC].Selected = selected;
-        D_00280E50[D_002C48AC].Screen = UnknownScreen488->UnknownB38;
-        D_00280E50[D_002C48AC].Player = player;
+        gFE3DHistory[D_002C48AC].Selected = selected;
+        gFE3DHistory[D_002C48AC].Screen = UnknownScreen488->UnknownB38;
+        gFE3DHistory[D_002C48AC].Player = player;
         D_002C48AC++;
         Unknown490 = -1;
     }
@@ -1185,7 +1185,7 @@ INCLUDE_ASM("_Unknown/tu_00165A10", func_00168730__14cUnknown295E90);
 #ifdef SKIP_ASM
 void cUnknown295E90::func_00168730()
 {
-    D_002913B0.func_001C4F10();
+    D_002913B0.PurgeTextures();
 }
 #endif
 
@@ -1193,7 +1193,7 @@ INCLUDE_ASM("_Unknown/tu_00165A10", func_00168740__14cUnknown295E90);
 #ifdef SKIP_ASM
 void cUnknown295E90::func_00168740()
 {
-    D_002913B0.func_001C4EF0();
+    D_002913B0.UploadTextures();
 }
 #endif
 
@@ -1201,7 +1201,7 @@ INCLUDE_ASM("_Unknown/tu_00165A10", func_00168750__14cUnknown295E90i);
 #ifdef SKIP_ASM
 void cUnknown295E90::func_00168750(int value)
 {
-    D_002913B0.func_001C4EE8(value);
+    D_002913B0.InitTextures(value);
 }
 #endif
 
@@ -1210,9 +1210,9 @@ INCLUDE_ASM("_Unknown/tu_00165A10", func_00168760__FP14cUnknown295E90ii);
 void func_00168760(cUnknown295E90* graphics, int textureId, int context)
 {
     if (textureId < 0) {
-        D_002913B0.func_001C5048(-1, context);
+        D_002913B0.SetTexture(-1, context);
     } else {
-        D_002913B0.func_001C5048(textureId, context);
+        D_002913B0.SetTexture(textureId, context);
     }
 }
 #endif
@@ -1237,7 +1237,7 @@ INCLUDE_ASM("_Unknown/tu_00165A10", func_001687A0__FP14cUnknown295E90i);
 #ifdef SKIP_ASM
 void func_001687A0(cUnknown295E90* graphics, int layer)
 {
-    D_002913B0.func_001C52E8(layer);
+    D_002913B0.SetDrawLayer(layer);
 }
 #endif
 
@@ -1245,7 +1245,7 @@ INCLUDE_ASM("_Unknown/tu_00165A10", func_001687B0__FP14cUnknown295E90iif);
 #ifdef SKIP_ASM
 void func_001687B0(cUnknown295E90* graphics, int value, int value2, float f)
 {
-    D_002913B0.func_001C5238(value, value2, f, 1);
+    D_002913B0.SetPixelTest(value, value2, f, 1);
 }
 #endif
 
@@ -1269,7 +1269,7 @@ INCLUDE_ASM("_Unknown/tu_00165A10", func_001687E0__FP14cUnknown295E90);
 #ifdef SKIP_ASM
 void func_001687E0(cUnknown295E90* graphics)
 {
-    D_002913B0.func_001C5918();
+    D_002913B0.ApplyView();
 }
 #endif
 
@@ -1277,12 +1277,12 @@ INCLUDE_ASM("_Unknown/tu_00165A10", func_001687F0);
 #ifdef SKIP_ASM
 // 92.9%: checked against the assembly; the prologue's saves and the view pointer's set-up are in another order;
 // two instructions short
-// Goes back to the view before (a copy of tu_0012F290's func_00131848).
+// Goes back to the view before (a copy of tu_0012F290's PopViewport).
 extern "C" void func_001687F0(cUnknown295E90* graphics)
 {
     graphics->View--;
     cUnknown295E90::tView& view = graphics->Views[graphics->View];
-    graphics->func_001319B0(view.X, view.Y, view.W, view.H);
+    graphics->SetViewportWindow(view.X, view.Y, view.W, view.H);
     if (view.Unknown00 == 0) {
         func_00131958(graphics, view.Unknown1C, view.Unknown14, view.Unknown18);
     } else {
@@ -1300,7 +1300,7 @@ extern "C" void func_001687F0(cUnknown295E90* graphics)
         current.Unknown2C = bottom;
         current.Unknown14 = zNear;
         current.Unknown18 = zFar;
-        D_002913B0.func_001C59C0(current.X, current.Y, current.W, current.H, current.Unknown14, current.Unknown18,
+        D_002913B0.SetViewportOrthographic(current.X, current.Y, current.W, current.H, current.Unknown14, current.Unknown18,
                                  current.Unknown20, current.Unknown24, current.Unknown28, current.Unknown2C);
     }
 }
@@ -1315,7 +1315,7 @@ void cUnknown295E90::func_00168900(float fov, float zNear, float zFar)
     view.Unknown14 = zNear;
     view.Unknown18 = zFar;
     view.Unknown1C = fov;
-    D_002913B0.func_001C5358(view.X, view.Y, view.W, view.H, zNear, zFar, fov);
+    D_002913B0.SetViewportPerspective(view.X, view.Y, view.W, view.H, zNear, zFar, fov);
 }
 #endif
 
@@ -1327,7 +1327,7 @@ void cUnknown295E90::func_00168958(float x, float y, float w, float h)
     Views[View].Y = y;
     Views[View].W = w;
     Views[View].H = h;
-    D_002913B0.func_001C5860(x, y, w, h);
+    D_002913B0.SetViewportWindow(x, y, w, h);
 }
 #endif
 
@@ -1335,7 +1335,7 @@ INCLUDE_ASM("_Unknown/tu_00165A10", func_001689A8__14cUnknown295E90);
 #ifdef SKIP_ASM
 void cUnknown295E90::func_001689A8()
 {
-    D_002913B0.func_001C4CA0();
+    D_002913B0.DrawFrame();
 }
 #endif
 

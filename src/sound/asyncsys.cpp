@@ -60,17 +60,17 @@ void cAsyncSys::ASYNCSYS_QueueLoad(char* pFilename, int bankID, void* buffer, in
     if (cBankManager::mBank[bankID].mBankStatus == LOADING) {
         return;
     }
-    D_002C5778->Unknown_2(
+    SoundSys->Unknown_2(
         mBankID.Used() == mFilenameIndex.Used() && mBankID.Used() == mBufferPtr.Used() &&
             mBankID.Used() == mBufferSize.Used(),
         "mBankID.Used() == mFilenameIndex.Used() && mBankID.Used() == mBufferPtr.Used() && mBankID.Used() == "
         "mBufferSize.Used()",
         "source/sound/newsound/asyncsys.cpp", 60);
-    D_002C5778->Unknown_2(!mBankID.Full(), "!mBankID.Full()", "source/sound/newsound/asyncsys.cpp", 61);
-    D_002C5778->Unknown_2(!mFilenameIndex.Full(), "!mFilenameIndex.Full()", "source/sound/newsound/asyncsys.cpp",
+    SoundSys->Unknown_2(!mBankID.Full(), "!mBankID.Full()", "source/sound/newsound/asyncsys.cpp", 61);
+    SoundSys->Unknown_2(!mFilenameIndex.Full(), "!mFilenameIndex.Full()", "source/sound/newsound/asyncsys.cpp",
                           62);
-    D_002C5778->Unknown_2(!mBufferPtr.Full(), "!mBufferPtr.Full()", "source/sound/newsound/asyncsys.cpp", 63);
-    D_002C5778->Unknown_2(!mBufferSize.Full(), "!mBufferSize.Full()", "source/sound/newsound/asyncsys.cpp", 64);
+    SoundSys->Unknown_2(!mBufferPtr.Full(), "!mBufferPtr.Full()", "source/sound/newsound/asyncsys.cpp", 63);
+    SoundSys->Unknown_2(!mBufferSize.Full(), "!mBufferSize.Full()", "source/sound/newsound/asyncsys.cpp", 64);
     BANK_UnLoad(bankID);
     ASYNCSYS_OnBeginAsyncLoad(bankID);
     mBankID.Push(bankID);
@@ -146,8 +146,8 @@ void cAsyncSys::ASYNCSYS_Update()
             void* Address = 0;
             int Size = 0;
             ASYNCFILE_release(mHandle, &Address, &Size);
-            D_002C5778->Unknown_2(Address && Size, "Address && Size", "source/sound/newsound/asyncsys.cpp", 158);
-            D_002C5778->Unknown_2(Size <= mBufferSize.Peek(), "Size <= mBufferSize.Peek()",
+            SoundSys->Unknown_2(Address && Size, "Address && Size", "source/sound/newsound/asyncsys.cpp", 158);
+            SoundSys->Unknown_2(Size <= mBufferSize.Peek(), "Size <= mBufferSize.Peek()",
                                   "source/sound/newsound/asyncsys.cpp", 159);
             if (Address && Size) {
                 ASYNCSYS_OnEndAsyncLoad(mBankID.Pop(), Address, Size);

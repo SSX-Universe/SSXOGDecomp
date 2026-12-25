@@ -21,7 +21,7 @@
 #include "render/font.h"
 #include "replay/replay.h"
 
-extern cBXAudio* D_002C56E8;
+extern cBXAudio* gpBXAudio;
 
 extern cGameData gGameData;
 extern cPathSys gPaths;
@@ -33,7 +33,7 @@ struct tHUDPieceLayout {
     /* 0x0C */ float Unknown0C; // where it is, from the meter's position
     /* 0x10 */ float Unknown10;
 };
-extern tHUDPieceLayout D_00291290[];
+extern tHUDPieceLayout gHUDMeterParts[];
 
 float fSin(float angle);
 
@@ -72,21 +72,21 @@ static inline bool isLessonRiding(const cLessonMan* man)
 {
     return reinterpret_cast<const int*>(man)[3] == 5;
 }
-void func_001A2650(int time, unsigned short* out); // ui/overlayman
-void func_001A2738(const char* text, float x, float y, float width, float scale, const tARGB& colour, int flags);
+void formatTime(int time, unsigned short* out); // ui/overlayman
+void drawWrappedText(const char* text, float x, float y, float width, float scale, const tARGB& colour, int flags);
 void func_0019A8F0(unsigned short* dest, const char* format, ...);
 extern "C" int sprintf(char* out, const char* format, ...);
 const unsigned short* func_00234E80(cUnknownTextTable* table, int id);
 extern int D_002C512C; // the layout in use
 extern "C" {
-void func_001A90B8(cScreenOverlay* overlay, int picture, int flags, float x, float y, float width, float height);
-void func_001A8E10(cScreenOverlay* overlay, int font, int value, int flags, float x, float y, float width,
+void drawPicture(cScreenOverlay* overlay, int picture, int flags, float x, float y, float width, float height);
+void drawNumber(cScreenOverlay* overlay, int font, int value, int flags, float x, float y, float width,
                     float height, float drop);
 }
 // Descriptive name: an entry of the layout in use.
 static inline const tHUDEntry& hudEntry(int n)
 {
-    return D_0028F6F0[D_002C512C].Entries[n];
+    return gHUDLayouts[D_002C512C].Entries[n];
 }
 #endif
 
@@ -110,114 +110,114 @@ cHUDOverlay::cHUDOverlay()
     }
     Unknown0F8 |= 0x1000;
     Unknown0FC |= 0x59C0;
-    D_0028F6F0[HUD_LAYOUT_FULL].Entries[0] = (tHUDEntry){3.2e+02f, 2.4e+02f, 0x20, 1.0f, 1.0f};
-    D_0028F6F0[HUD_LAYOUT_FULL].Entries[1] = (tHUDEntry){66.0f, 24.0f, 0x8, 1.1f, 1.1f};
-    D_0028F6F0[HUD_LAYOUT_FULL].Entries[2] = (tHUDEntry){71.0f, 24.0f, 0x0, 1.0f, 1.0f};
-    D_0028F6F0[HUD_LAYOUT_FULL].Entries[3] = (tHUDEntry){66.0f, 42.0f, 0x0, 1.3f, 1.0f};
-    D_0028F6F0[HUD_LAYOUT_FULL].Entries[4] = (tHUDEntry){66.0f, 1e+02f, 0x0, 1.0f, 1.0f};
-    D_0028F6F0[HUD_LAYOUT_FULL].Entries[5] = (tHUDEntry){66.0f, 2.5e+02f, 0x2, 1.0f, 1.0f};
-    D_0028F6F0[0].Entries[6] = (tHUDEntry){66.0f, 2.5e+02f, 0x8, 1.0f, 1.0f};
-    D_0028F6F0[0].Entries[7] = (tHUDEntry){588.0f, 4.3e+02f, 0x20, 0.8f, 0.8f};
-    D_0028F6F0[0].Entries[8] = (tHUDEntry){3.2e+02f, 38.0f, 0x60, 1.0f, 1.5f};
-    D_0028F6F0[0].Entries[9] = (tHUDEntry){0.0f, 306.0f, 0x20, 1.0f, 1.0f};
-    D_0028F6F0[HUD_LAYOUT_FULL].Entries[10] = (tHUDEntry){0.0f, 184.0f, 0x20, 1.0f, 1.0f};
-    D_0028F6F0[HUD_LAYOUT_FULL].Entries[11] = (tHUDEntry){0.0f, 83.0f, 0x20, 1.0f, 1.0f};
-    D_0028F6F0[HUD_LAYOUT_FULL].Entries[12] = (tHUDEntry){0.0f, 2.0f, 0x20, 1.0f, 1.0f};
-    D_0028F6F0[HUD_LAYOUT_FULL].Entries[13] = (tHUDEntry){-3.0f, 0.0f, 0x0, 1.0f, 1.0f};
-    D_0028F6F0[HUD_LAYOUT_FULL].Entries[14] = (tHUDEntry){-3.0f, 1.5e+02f, 0x2, 1.0f, 1.0f};
-    D_0028F6F0[0].Entries[15] = (tHUDEntry){0.0f, 4e+01f, 0x20, 1.0f, 1.0f};
-    D_0028F6F0[HUD_LAYOUT_FULL].Entries[16] = (tHUDEntry){0.0f, 98.0f, 0x20, 1.0f, 1.0f};
-    D_0028F6F0[HUD_LAYOUT_FULL].Entries[17] = (tHUDEntry){0.0f, 156.0f, 0x20, 1.0f, 1.0f};
-    D_0028F6F0[HUD_LAYOUT_FULL].Entries[18] = (tHUDEntry){0.0f, 214.0f, 0x20, 1.0f, 1.0f};
-    D_0028F6F0[HUD_LAYOUT_FULL].Entries[19] = (tHUDEntry){0.0f, 272.0f, 0x20, 1.0f, 1.0f};
-    D_0028F6F0[HUD_LAYOUT_FULL].Entries[20] = (tHUDEntry){588.0f, 1e+02f, 0x0, 1.0f, 1.0f};
-    D_0028F6F0[HUD_LAYOUT_FULL].Entries[21] = (tHUDEntry){3.2e+02f, 8e+01f, 0x60, 1.0f, 2.0f};
-    D_0028F6F0[HUD_LAYOUT_FULL].Entries[22] = (tHUDEntry){3.2e+02f, 1.1e+02f, 0x20, 2.5f, 2.5f};
-    D_0028F6F0[HUD_LAYOUT_FULL].Entries[23] = (tHUDEntry){6.2e+02f, 2e+01f, 0x8, 1.2f, 1.5f};
-    D_0028F6F0[HUD_LAYOUT_FULL].Entries[24] = (tHUDEntry){3.2e+02f, 38.0f, 0x3, 1.0f, 1.0f};
-    D_0028F6F0[0].Entries[25] = (tHUDEntry){3.2e+02f, 38.0f, 0x60, 1.0f, 1.3f};
-    D_0028F6F0[0].Entries[26] = (tHUDEntry){26.0f, 4.4e+02f, 0x0, 1.5f, 1.2f};
-    D_0028F6F0[0].Entries[27] = (tHUDEntry){542.0f, 4.4e+02f, 0x8, 1.5f, 1.2f};
-    D_0028F6F0[0].Entries[28] = (tHUDEntry){3.2e+02f, 2.4e+02f, 0x20, 1.0f, 1.0f};
-    D_0028F6F0[0].Entries[29] = (tHUDEntry){3.2e+02f, 1.6e+02f, 0x20, 1.3f, 1.3f};
-    D_0028F6F0[0].Entries[30] = (tHUDEntry){46.0f, 46.0f, 0x20, 1.0f, 1.0f};
-    D_0028F6F0[0].Entries[31] = (tHUDEntry){7e+01f, 5e+01f, 0x20, 1.5f, 1.1f};
-    D_0028F6F0[0].Entries[32] = (tHUDEntry){3e+01f, 46.0f, 0x0, 1.0f, 1.8f};
-    D_0028F6F0[0].Entries[33] = (tHUDEntry){7e+01f, 46.0f, 0x0, 1.0f, 1.8f};
-    D_0028F6F0[HUD_LAYOUT_FULL].Entries[34] = (tHUDEntry){3.2e+02f, 2.4e+02f, 0x60, 2.0f, 1.8f};
-    D_0028F6F0[0].Entries[35] = (tHUDEntry){3.2e+02f, 2.4e+02f, 0x60, 1.0f, 1.0f};
-    D_0028F6F0[1].Entries[0] = (tHUDEntry){3.2e+02f, 2.4e+02f, 0x20, 1.0f, 1.0f};
-    D_0028F6F0[1].Entries[1] = (tHUDEntry){274.0f, 24.0f, 0x8, 1.1f, 1.1f};
-    D_0028F6F0[HUD_LAYOUT_LEFT].Entries[2] = (tHUDEntry){279.0f, 24.0f, 0x0, 1.0f, 1.0f};
-    D_0028F6F0[HUD_LAYOUT_LEFT].Entries[3] = (tHUDEntry){274.0f, 42.0f, 0x0, 1.3f, 1.0f};
-    D_0028F6F0[HUD_LAYOUT_LEFT].Entries[4] = (tHUDEntry){317.0f, 0.0f, 0x2, 1.0f, 4.0f};
-    D_0028F6F0[HUD_LAYOUT_LEFT].Entries[5] = (tHUDEntry){0.0f, 0.0f, 0x0, 0.0f, 0.0f};
-    D_0028F6F0[HUD_LAYOUT_LEFT].Entries[6] = (tHUDEntry){317.0f, 2.5e+02f, 0x8, 1.0f, 1.0f};
-    D_0028F6F0[1].Entries[7] = (tHUDEntry){38.0f, 426.0f, 0x20, 0.8f, 0.8f};
-    D_0028F6F0[1].Entries[8] = (tHUDEntry){1.7e+02f, 38.0f, 0x60, 0.6f, 1.2f};
-    D_0028F6F0[1].Entries[9] = (tHUDEntry){0.0f, 306.0f, 0x20, 0.75f, 0.75f};
-    D_0028F6F0[HUD_LAYOUT_LEFT].Entries[10] = (tHUDEntry){0.0f, 184.0f, 0x20, 0.75f, 0.75f};
-    D_0028F6F0[1].Entries[11] = (tHUDEntry){0.0f, 83.0f, 0x20, 0.75f, 0.75f};
-    D_0028F6F0[1].Entries[12] = (tHUDEntry){0.0f, 2.0f, 0x20, 0.75f, 0.75f};
-    D_0028F6F0[1].Entries[13] = (tHUDEntry){-3.0f, 0.0f, 0x0, 0.75f, 1.0f};
-    D_0028F6F0[HUD_LAYOUT_LEFT].Entries[14] = (tHUDEntry){-3.0f, 1.5e+02f, 0x2, 0.75f, 1.0f};
-    D_0028F6F0[HUD_LAYOUT_LEFT].Entries[15] = (tHUDEntry){0.0f, 4e+01f, 0x20, 1.0f, 1.0f};
-    D_0028F6F0[HUD_LAYOUT_LEFT].Entries[16] = (tHUDEntry){0.0f, 98.0f, 0x20, 1.0f, 1.0f};
-    D_0028F6F0[HUD_LAYOUT_LEFT].Entries[17] = (tHUDEntry){0.0f, 156.0f, 0x20, 1.0f, 1.0f};
-    D_0028F6F0[1].Entries[18] = (tHUDEntry){0.0f, 214.0f, 0x20, 1.0f, 1.0f};
-    D_0028F6F0[1].Entries[19] = (tHUDEntry){0.0f, 272.0f, 0x20, 1.0f, 1.0f};
-    D_0028F6F0[1].Entries[20] = (tHUDEntry){36.0f, 1e+02f, 0x0, 0.75f, 1.0f};
-    D_0028F6F0[1].Entries[21] = (tHUDEntry){1.6e+02f, 8e+01f, 0x60, 0.75f, 1.5f};
-    D_0028F6F0[1].Entries[22] = (tHUDEntry){1.6e+02f, 1.1e+02f, 0x20, 2.0f, 2.0f};
-    D_0028F6F0[1].Entries[23] = (tHUDEntry){24.0f, 2e+01f, 0x0, 1.2f, 1.5f};
-    D_0028F6F0[1].Entries[24] = (tHUDEntry){1.6e+02f, 7e+01f, 0x3, 1.0f, 1.0f};
-    D_0028F6F0[1].Entries[25] = (tHUDEntry){1.6e+02f, 38.0f, 0x60, 1.0f, 1.3f};
-    D_0028F6F0[1].Entries[26] = (tHUDEntry){322.0f, 4.4e+02f, 0x20, 1.5f, 1.2f};
-    D_0028F6F0[1].Entries[27] = (tHUDEntry){6e+01f, 4.4e+02f, 0x0, 1.5f, 1.2f};
-    D_0028F6F0[1].Entries[28] = (tHUDEntry){1.6e+02f, 2.4e+02f, 0x20, 1.0f, 1.0f};
-    D_0028F6F0[1].Entries[29] = (tHUDEntry){1.6e+02f, 1.6e+02f, 0x20, 1.3f, 1.3f};
-    D_0028F6F0[1].Entries[30] = (tHUDEntry){294.0f, 56.0f, 0x20, 0.5f, 0.5f};
-    D_0028F6F0[HUD_LAYOUT_LEFT].Entries[31] = (tHUDEntry){-1.0f, -1.0f, 0x0, 0.0f, 0.0f};
-    D_0028F6F0[HUD_LAYOUT_LEFT].Entries[32] = (tHUDEntry){-1.0f, -1.0f, 0x0, 0.0f, 0.0f};
-    D_0028F6F0[HUD_LAYOUT_LEFT].Entries[33] = (tHUDEntry){-1.0f, -1.0f, 0x0, 0.0f, 0.0f};
-    D_0028F6F0[HUD_LAYOUT_LEFT].Entries[34] = (tHUDEntry){1.6e+02f, 2.4e+02f, 0x60, 2.0f, 1.8f};
-    D_0028F6F0[HUD_LAYOUT_LEFT].Entries[35] = (tHUDEntry){1.6e+02f, 2.4e+02f, 0x60, 0.75f, 0.75f};
-    D_0028F6F0[2].Entries[0] = (tHUDEntry){3.2e+02f, 2.4e+02f, 0x20, 1.0f, 1.0f};
-    D_0028F6F0[2].Entries[1] = (tHUDEntry){49.0f, 24.0f, 0x8, 1.1f, 1.1f};
-    D_0028F6F0[HUD_LAYOUT_RIGHT].Entries[2] = (tHUDEntry){54.0f, 24.0f, 0x0, 1.0f, 1.0f};
-    D_0028F6F0[HUD_LAYOUT_RIGHT].Entries[3] = (tHUDEntry){49.0f, 42.0f, 0x0, 1.3f, 1.0f};
-    D_0028F6F0[HUD_LAYOUT_RIGHT].Entries[4] = (tHUDEntry){-1.0f, -1.0f, 0x0, 0.0f, 0.0f};
-    D_0028F6F0[HUD_LAYOUT_RIGHT].Entries[5] = (tHUDEntry){-1.0f, -1.0f, 0x0, 0.0f, 0.0f};
-    D_0028F6F0[HUD_LAYOUT_RIGHT].Entries[6] = (tHUDEntry){323.0f, 2.5e+02f, 0x0, 1.0f, 1.0f};
-    D_0028F6F0[2].Entries[7] = (tHUDEntry){276.0f, 426.0f, 0x20, 0.8f, 0.8f};
-    D_0028F6F0[2].Entries[8] = (tHUDEntry){1.6e+02f, 38.0f, 0x60, 0.6f, 1.2f};
-    D_0028F6F0[2].Entries[9] = (tHUDEntry){0.0f, 306.0f, 0x20, 0.75f, 0.75f};
-    D_0028F6F0[2].Entries[10] = (tHUDEntry){0.0f, 184.0f, 0x20, 0.75f, 0.75f};
-    D_0028F6F0[2].Entries[11] = (tHUDEntry){0.0f, 83.0f, 0x20, 0.75f, 0.75f};
-    D_0028F6F0[2].Entries[12] = (tHUDEntry){0.0f, 2.0f, 0x20, 0.75f, 0.75f};
-    D_0028F6F0[2].Entries[13] = (tHUDEntry){-3.0f, 0.0f, 0x0, 0.75f, 1.0f};
-    D_0028F6F0[2].Entries[14] = (tHUDEntry){-3.0f, 1.5e+02f, 0x2, 0.75f, 1.0f};
-    D_0028F6F0[2].Entries[15] = (tHUDEntry){0.0f, 4e+01f, 0x20, 1.0f, 1.0f};
-    D_0028F6F0[2].Entries[16] = (tHUDEntry){0.0f, 98.0f, 0x20, 1.0f, 1.0f};
-    D_0028F6F0[2].Entries[17] = (tHUDEntry){0.0f, 156.0f, 0x20, 1.0f, 1.0f};
-    D_0028F6F0[2].Entries[18] = (tHUDEntry){0.0f, 214.0f, 0x20, 1.0f, 1.0f};
-    D_0028F6F0[2].Entries[19] = (tHUDEntry){0.0f, 272.0f, 0x20, 1.0f, 1.0f};
-    D_0028F6F0[2].Entries[20] = (tHUDEntry){276.0f, 1e+02f, 0x0, 0.75f, 1.0f};
-    D_0028F6F0[2].Entries[21] = (tHUDEntry){1.6e+02f, 8e+01f, 0x60, 0.75f, 1.5f};
-    D_0028F6F0[2].Entries[22] = (tHUDEntry){1.6e+02f, 1.1e+02f, 0x20, 2.0f, 2.0f};
-    D_0028F6F0[2].Entries[23] = (tHUDEntry){296.0f, 2e+01f, 0x8, 1.2f, 1.5f};
-    D_0028F6F0[2].Entries[24] = (tHUDEntry){1.6e+02f, 7e+01f, 0x3, 1.0f, 1.0f};
-    D_0028F6F0[2].Entries[25] = (tHUDEntry){1.6e+02f, 38.0f, 0x60, 1.0f, 1.3f};
-    D_0028F6F0[2].Entries[26] = (tHUDEntry){0.0f, 0.0f, 0x0, 0.0f, 0.0f};
-    D_0028F6F0[2].Entries[27] = (tHUDEntry){215.0f, 4.4e+02f, 0x0, 1.5f, 1.2f};
-    D_0028F6F0[2].Entries[28] = (tHUDEntry){1.6e+02f, 2.4e+02f, 0x20, 1.0f, 1.0f};
-    D_0028F6F0[2].Entries[29] = (tHUDEntry){1.6e+02f, 1.6e+02f, 0x20, 1.3f, 1.3f};
-    D_0028F6F0[2].Entries[30] = (tHUDEntry){68.0f, 56.0f, 0x20, 0.5f, 0.5f};
-    D_0028F6F0[2].Entries[31] = (tHUDEntry){-1.0f, -1.0f, 0x0, 0.0f, 0.0f};
-    D_0028F6F0[HUD_LAYOUT_RIGHT].Entries[32] = (tHUDEntry){-1.0f, -1.0f, 0x0, 0.0f, 0.0f};
-    D_0028F6F0[HUD_LAYOUT_RIGHT].Entries[33] = (tHUDEntry){-1.0f, -1.0f, 0x0, 0.0f, 0.0f};
-    D_0028F6F0[HUD_LAYOUT_RIGHT].Entries[34] = (tHUDEntry){1.6e+02f, 2.4e+02f, 0x60, 2.0f, 1.8f};
-    D_0028F6F0[HUD_LAYOUT_RIGHT].Entries[35] = (tHUDEntry){1.6e+02f, 2.4e+02f, 0x60, 0.75f, 0.75f};
+    gHUDLayouts[HUD_LAYOUT_FULL].Entries[0] = (tHUDEntry){3.2e+02f, 2.4e+02f, 0x20, 1.0f, 1.0f};
+    gHUDLayouts[HUD_LAYOUT_FULL].Entries[1] = (tHUDEntry){66.0f, 24.0f, 0x8, 1.1f, 1.1f};
+    gHUDLayouts[HUD_LAYOUT_FULL].Entries[2] = (tHUDEntry){71.0f, 24.0f, 0x0, 1.0f, 1.0f};
+    gHUDLayouts[HUD_LAYOUT_FULL].Entries[3] = (tHUDEntry){66.0f, 42.0f, 0x0, 1.3f, 1.0f};
+    gHUDLayouts[HUD_LAYOUT_FULL].Entries[4] = (tHUDEntry){66.0f, 1e+02f, 0x0, 1.0f, 1.0f};
+    gHUDLayouts[HUD_LAYOUT_FULL].Entries[5] = (tHUDEntry){66.0f, 2.5e+02f, 0x2, 1.0f, 1.0f};
+    gHUDLayouts[0].Entries[6] = (tHUDEntry){66.0f, 2.5e+02f, 0x8, 1.0f, 1.0f};
+    gHUDLayouts[0].Entries[7] = (tHUDEntry){588.0f, 4.3e+02f, 0x20, 0.8f, 0.8f};
+    gHUDLayouts[0].Entries[8] = (tHUDEntry){3.2e+02f, 38.0f, 0x60, 1.0f, 1.5f};
+    gHUDLayouts[0].Entries[9] = (tHUDEntry){0.0f, 306.0f, 0x20, 1.0f, 1.0f};
+    gHUDLayouts[HUD_LAYOUT_FULL].Entries[10] = (tHUDEntry){0.0f, 184.0f, 0x20, 1.0f, 1.0f};
+    gHUDLayouts[HUD_LAYOUT_FULL].Entries[11] = (tHUDEntry){0.0f, 83.0f, 0x20, 1.0f, 1.0f};
+    gHUDLayouts[HUD_LAYOUT_FULL].Entries[12] = (tHUDEntry){0.0f, 2.0f, 0x20, 1.0f, 1.0f};
+    gHUDLayouts[HUD_LAYOUT_FULL].Entries[13] = (tHUDEntry){-3.0f, 0.0f, 0x0, 1.0f, 1.0f};
+    gHUDLayouts[HUD_LAYOUT_FULL].Entries[14] = (tHUDEntry){-3.0f, 1.5e+02f, 0x2, 1.0f, 1.0f};
+    gHUDLayouts[0].Entries[15] = (tHUDEntry){0.0f, 4e+01f, 0x20, 1.0f, 1.0f};
+    gHUDLayouts[HUD_LAYOUT_FULL].Entries[16] = (tHUDEntry){0.0f, 98.0f, 0x20, 1.0f, 1.0f};
+    gHUDLayouts[HUD_LAYOUT_FULL].Entries[17] = (tHUDEntry){0.0f, 156.0f, 0x20, 1.0f, 1.0f};
+    gHUDLayouts[HUD_LAYOUT_FULL].Entries[18] = (tHUDEntry){0.0f, 214.0f, 0x20, 1.0f, 1.0f};
+    gHUDLayouts[HUD_LAYOUT_FULL].Entries[19] = (tHUDEntry){0.0f, 272.0f, 0x20, 1.0f, 1.0f};
+    gHUDLayouts[HUD_LAYOUT_FULL].Entries[20] = (tHUDEntry){588.0f, 1e+02f, 0x0, 1.0f, 1.0f};
+    gHUDLayouts[HUD_LAYOUT_FULL].Entries[21] = (tHUDEntry){3.2e+02f, 8e+01f, 0x60, 1.0f, 2.0f};
+    gHUDLayouts[HUD_LAYOUT_FULL].Entries[22] = (tHUDEntry){3.2e+02f, 1.1e+02f, 0x20, 2.5f, 2.5f};
+    gHUDLayouts[HUD_LAYOUT_FULL].Entries[23] = (tHUDEntry){6.2e+02f, 2e+01f, 0x8, 1.2f, 1.5f};
+    gHUDLayouts[HUD_LAYOUT_FULL].Entries[24] = (tHUDEntry){3.2e+02f, 38.0f, 0x3, 1.0f, 1.0f};
+    gHUDLayouts[0].Entries[25] = (tHUDEntry){3.2e+02f, 38.0f, 0x60, 1.0f, 1.3f};
+    gHUDLayouts[0].Entries[26] = (tHUDEntry){26.0f, 4.4e+02f, 0x0, 1.5f, 1.2f};
+    gHUDLayouts[0].Entries[27] = (tHUDEntry){542.0f, 4.4e+02f, 0x8, 1.5f, 1.2f};
+    gHUDLayouts[0].Entries[28] = (tHUDEntry){3.2e+02f, 2.4e+02f, 0x20, 1.0f, 1.0f};
+    gHUDLayouts[0].Entries[29] = (tHUDEntry){3.2e+02f, 1.6e+02f, 0x20, 1.3f, 1.3f};
+    gHUDLayouts[0].Entries[30] = (tHUDEntry){46.0f, 46.0f, 0x20, 1.0f, 1.0f};
+    gHUDLayouts[0].Entries[31] = (tHUDEntry){7e+01f, 5e+01f, 0x20, 1.5f, 1.1f};
+    gHUDLayouts[0].Entries[32] = (tHUDEntry){3e+01f, 46.0f, 0x0, 1.0f, 1.8f};
+    gHUDLayouts[0].Entries[33] = (tHUDEntry){7e+01f, 46.0f, 0x0, 1.0f, 1.8f};
+    gHUDLayouts[HUD_LAYOUT_FULL].Entries[34] = (tHUDEntry){3.2e+02f, 2.4e+02f, 0x60, 2.0f, 1.8f};
+    gHUDLayouts[0].Entries[35] = (tHUDEntry){3.2e+02f, 2.4e+02f, 0x60, 1.0f, 1.0f};
+    gHUDLayouts[1].Entries[0] = (tHUDEntry){3.2e+02f, 2.4e+02f, 0x20, 1.0f, 1.0f};
+    gHUDLayouts[1].Entries[1] = (tHUDEntry){274.0f, 24.0f, 0x8, 1.1f, 1.1f};
+    gHUDLayouts[HUD_LAYOUT_LEFT].Entries[2] = (tHUDEntry){279.0f, 24.0f, 0x0, 1.0f, 1.0f};
+    gHUDLayouts[HUD_LAYOUT_LEFT].Entries[3] = (tHUDEntry){274.0f, 42.0f, 0x0, 1.3f, 1.0f};
+    gHUDLayouts[HUD_LAYOUT_LEFT].Entries[4] = (tHUDEntry){317.0f, 0.0f, 0x2, 1.0f, 4.0f};
+    gHUDLayouts[HUD_LAYOUT_LEFT].Entries[5] = (tHUDEntry){0.0f, 0.0f, 0x0, 0.0f, 0.0f};
+    gHUDLayouts[HUD_LAYOUT_LEFT].Entries[6] = (tHUDEntry){317.0f, 2.5e+02f, 0x8, 1.0f, 1.0f};
+    gHUDLayouts[1].Entries[7] = (tHUDEntry){38.0f, 426.0f, 0x20, 0.8f, 0.8f};
+    gHUDLayouts[1].Entries[8] = (tHUDEntry){1.7e+02f, 38.0f, 0x60, 0.6f, 1.2f};
+    gHUDLayouts[1].Entries[9] = (tHUDEntry){0.0f, 306.0f, 0x20, 0.75f, 0.75f};
+    gHUDLayouts[HUD_LAYOUT_LEFT].Entries[10] = (tHUDEntry){0.0f, 184.0f, 0x20, 0.75f, 0.75f};
+    gHUDLayouts[1].Entries[11] = (tHUDEntry){0.0f, 83.0f, 0x20, 0.75f, 0.75f};
+    gHUDLayouts[1].Entries[12] = (tHUDEntry){0.0f, 2.0f, 0x20, 0.75f, 0.75f};
+    gHUDLayouts[1].Entries[13] = (tHUDEntry){-3.0f, 0.0f, 0x0, 0.75f, 1.0f};
+    gHUDLayouts[HUD_LAYOUT_LEFT].Entries[14] = (tHUDEntry){-3.0f, 1.5e+02f, 0x2, 0.75f, 1.0f};
+    gHUDLayouts[HUD_LAYOUT_LEFT].Entries[15] = (tHUDEntry){0.0f, 4e+01f, 0x20, 1.0f, 1.0f};
+    gHUDLayouts[HUD_LAYOUT_LEFT].Entries[16] = (tHUDEntry){0.0f, 98.0f, 0x20, 1.0f, 1.0f};
+    gHUDLayouts[HUD_LAYOUT_LEFT].Entries[17] = (tHUDEntry){0.0f, 156.0f, 0x20, 1.0f, 1.0f};
+    gHUDLayouts[1].Entries[18] = (tHUDEntry){0.0f, 214.0f, 0x20, 1.0f, 1.0f};
+    gHUDLayouts[1].Entries[19] = (tHUDEntry){0.0f, 272.0f, 0x20, 1.0f, 1.0f};
+    gHUDLayouts[1].Entries[20] = (tHUDEntry){36.0f, 1e+02f, 0x0, 0.75f, 1.0f};
+    gHUDLayouts[1].Entries[21] = (tHUDEntry){1.6e+02f, 8e+01f, 0x60, 0.75f, 1.5f};
+    gHUDLayouts[1].Entries[22] = (tHUDEntry){1.6e+02f, 1.1e+02f, 0x20, 2.0f, 2.0f};
+    gHUDLayouts[1].Entries[23] = (tHUDEntry){24.0f, 2e+01f, 0x0, 1.2f, 1.5f};
+    gHUDLayouts[1].Entries[24] = (tHUDEntry){1.6e+02f, 7e+01f, 0x3, 1.0f, 1.0f};
+    gHUDLayouts[1].Entries[25] = (tHUDEntry){1.6e+02f, 38.0f, 0x60, 1.0f, 1.3f};
+    gHUDLayouts[1].Entries[26] = (tHUDEntry){322.0f, 4.4e+02f, 0x20, 1.5f, 1.2f};
+    gHUDLayouts[1].Entries[27] = (tHUDEntry){6e+01f, 4.4e+02f, 0x0, 1.5f, 1.2f};
+    gHUDLayouts[1].Entries[28] = (tHUDEntry){1.6e+02f, 2.4e+02f, 0x20, 1.0f, 1.0f};
+    gHUDLayouts[1].Entries[29] = (tHUDEntry){1.6e+02f, 1.6e+02f, 0x20, 1.3f, 1.3f};
+    gHUDLayouts[1].Entries[30] = (tHUDEntry){294.0f, 56.0f, 0x20, 0.5f, 0.5f};
+    gHUDLayouts[HUD_LAYOUT_LEFT].Entries[31] = (tHUDEntry){-1.0f, -1.0f, 0x0, 0.0f, 0.0f};
+    gHUDLayouts[HUD_LAYOUT_LEFT].Entries[32] = (tHUDEntry){-1.0f, -1.0f, 0x0, 0.0f, 0.0f};
+    gHUDLayouts[HUD_LAYOUT_LEFT].Entries[33] = (tHUDEntry){-1.0f, -1.0f, 0x0, 0.0f, 0.0f};
+    gHUDLayouts[HUD_LAYOUT_LEFT].Entries[34] = (tHUDEntry){1.6e+02f, 2.4e+02f, 0x60, 2.0f, 1.8f};
+    gHUDLayouts[HUD_LAYOUT_LEFT].Entries[35] = (tHUDEntry){1.6e+02f, 2.4e+02f, 0x60, 0.75f, 0.75f};
+    gHUDLayouts[2].Entries[0] = (tHUDEntry){3.2e+02f, 2.4e+02f, 0x20, 1.0f, 1.0f};
+    gHUDLayouts[2].Entries[1] = (tHUDEntry){49.0f, 24.0f, 0x8, 1.1f, 1.1f};
+    gHUDLayouts[HUD_LAYOUT_RIGHT].Entries[2] = (tHUDEntry){54.0f, 24.0f, 0x0, 1.0f, 1.0f};
+    gHUDLayouts[HUD_LAYOUT_RIGHT].Entries[3] = (tHUDEntry){49.0f, 42.0f, 0x0, 1.3f, 1.0f};
+    gHUDLayouts[HUD_LAYOUT_RIGHT].Entries[4] = (tHUDEntry){-1.0f, -1.0f, 0x0, 0.0f, 0.0f};
+    gHUDLayouts[HUD_LAYOUT_RIGHT].Entries[5] = (tHUDEntry){-1.0f, -1.0f, 0x0, 0.0f, 0.0f};
+    gHUDLayouts[HUD_LAYOUT_RIGHT].Entries[6] = (tHUDEntry){323.0f, 2.5e+02f, 0x0, 1.0f, 1.0f};
+    gHUDLayouts[2].Entries[7] = (tHUDEntry){276.0f, 426.0f, 0x20, 0.8f, 0.8f};
+    gHUDLayouts[2].Entries[8] = (tHUDEntry){1.6e+02f, 38.0f, 0x60, 0.6f, 1.2f};
+    gHUDLayouts[2].Entries[9] = (tHUDEntry){0.0f, 306.0f, 0x20, 0.75f, 0.75f};
+    gHUDLayouts[2].Entries[10] = (tHUDEntry){0.0f, 184.0f, 0x20, 0.75f, 0.75f};
+    gHUDLayouts[2].Entries[11] = (tHUDEntry){0.0f, 83.0f, 0x20, 0.75f, 0.75f};
+    gHUDLayouts[2].Entries[12] = (tHUDEntry){0.0f, 2.0f, 0x20, 0.75f, 0.75f};
+    gHUDLayouts[2].Entries[13] = (tHUDEntry){-3.0f, 0.0f, 0x0, 0.75f, 1.0f};
+    gHUDLayouts[2].Entries[14] = (tHUDEntry){-3.0f, 1.5e+02f, 0x2, 0.75f, 1.0f};
+    gHUDLayouts[2].Entries[15] = (tHUDEntry){0.0f, 4e+01f, 0x20, 1.0f, 1.0f};
+    gHUDLayouts[2].Entries[16] = (tHUDEntry){0.0f, 98.0f, 0x20, 1.0f, 1.0f};
+    gHUDLayouts[2].Entries[17] = (tHUDEntry){0.0f, 156.0f, 0x20, 1.0f, 1.0f};
+    gHUDLayouts[2].Entries[18] = (tHUDEntry){0.0f, 214.0f, 0x20, 1.0f, 1.0f};
+    gHUDLayouts[2].Entries[19] = (tHUDEntry){0.0f, 272.0f, 0x20, 1.0f, 1.0f};
+    gHUDLayouts[2].Entries[20] = (tHUDEntry){276.0f, 1e+02f, 0x0, 0.75f, 1.0f};
+    gHUDLayouts[2].Entries[21] = (tHUDEntry){1.6e+02f, 8e+01f, 0x60, 0.75f, 1.5f};
+    gHUDLayouts[2].Entries[22] = (tHUDEntry){1.6e+02f, 1.1e+02f, 0x20, 2.0f, 2.0f};
+    gHUDLayouts[2].Entries[23] = (tHUDEntry){296.0f, 2e+01f, 0x8, 1.2f, 1.5f};
+    gHUDLayouts[2].Entries[24] = (tHUDEntry){1.6e+02f, 7e+01f, 0x3, 1.0f, 1.0f};
+    gHUDLayouts[2].Entries[25] = (tHUDEntry){1.6e+02f, 38.0f, 0x60, 1.0f, 1.3f};
+    gHUDLayouts[2].Entries[26] = (tHUDEntry){0.0f, 0.0f, 0x0, 0.0f, 0.0f};
+    gHUDLayouts[2].Entries[27] = (tHUDEntry){215.0f, 4.4e+02f, 0x0, 1.5f, 1.2f};
+    gHUDLayouts[2].Entries[28] = (tHUDEntry){1.6e+02f, 2.4e+02f, 0x20, 1.0f, 1.0f};
+    gHUDLayouts[2].Entries[29] = (tHUDEntry){1.6e+02f, 1.6e+02f, 0x20, 1.3f, 1.3f};
+    gHUDLayouts[2].Entries[30] = (tHUDEntry){68.0f, 56.0f, 0x20, 0.5f, 0.5f};
+    gHUDLayouts[2].Entries[31] = (tHUDEntry){-1.0f, -1.0f, 0x0, 0.0f, 0.0f};
+    gHUDLayouts[HUD_LAYOUT_RIGHT].Entries[32] = (tHUDEntry){-1.0f, -1.0f, 0x0, 0.0f, 0.0f};
+    gHUDLayouts[HUD_LAYOUT_RIGHT].Entries[33] = (tHUDEntry){-1.0f, -1.0f, 0x0, 0.0f, 0.0f};
+    gHUDLayouts[HUD_LAYOUT_RIGHT].Entries[34] = (tHUDEntry){1.6e+02f, 2.4e+02f, 0x60, 2.0f, 1.8f};
+    gHUDLayouts[HUD_LAYOUT_RIGHT].Entries[35] = (tHUDEntry){1.6e+02f, 2.4e+02f, 0x60, 0.75f, 0.75f};
 
     int track = gGameData.getRoster()->Track;
     if (track == 0) {
@@ -369,7 +369,7 @@ void cHUDOverlay::func_001B9A78()
             rider->TrickPower = 0.0f;
             for (int j = 0; j < 14; j++) {
                 rider->Pieces[j].Unknown4 = 0;
-                rider->Pieces[j].Unknown0 = D_00291290[j].Unknown00;
+                rider->Pieces[j].Unknown0 = gHUDMeterParts[j].Unknown00;
             }
             rider->WipeoutFrames = 0;
             rider->WipeoutBlink = 0;
@@ -446,9 +446,9 @@ void cHUDOverlay::updateOverlay()
                 cBoarder* boarder = D_002852F8.getGame()->Views[i].Boarder;
                 if (boarder && boarder->FinishTime < 0) {
                     if (time == 10) {
-                        D_002C56E8->func_001F20A8();
+                        gpBXAudio->func_001F20A8();
                     }
-                    D_002C56E8->func_001FEB30();
+                    gpBXAudio->CountdownBeep();
                     break;
                 }
             }
@@ -479,7 +479,7 @@ void cHUDOverlay::updateOverlay()
                 rider->TrickPoints = boarder->getScoring()->getCurTrickPoints();
                 if (ShownParts & 0x2000) {
                     if (rider->CountedPoints % 100 < EA::Math::floatToInt(previous) % 100) {
-                        D_002C56E8->func_00202200();
+                        gpBXAudio->func_00202200();
                     }
                 }
             } else {
@@ -490,7 +490,7 @@ void cHUDOverlay::updateOverlay()
             if ((rider->Boost < 1.0f / 3.0f && shown >= 1.0f / 3.0f)
                 || (rider->Boost < 2.0f / 3.0f && shown >= 2.0f / 3.0f)
                 || (rider->Boost < 1.0f && shown >= 1.0f)) {
-                D_002C56E8->func_00200AB0();
+                gpBXAudio->func_00200AB0();
             }
             rider->Boost = shown;
             rider->TrickPower = rateslide(rider->TrickPower, boarder->getScoring()->getCurTrickPower(),
@@ -501,7 +501,7 @@ void cHUDOverlay::updateOverlay()
                 float part;
                 if (first > 0.0f) {
                     if (!rider->Pieces[j].Unknown4) {
-                        D_002C56E8->func_00200AA8(j);
+                        gpBXAudio->func_00200AA8(j);
                     }
                     rider->Pieces[j].Unknown4 = 1;
                     part = first / (1.0f / 14.0f);
@@ -510,7 +510,7 @@ void cHUDOverlay::updateOverlay()
                     part = (second + first) / (1.0f / 14.0f);
                 }
                 part = bracket(0.0f, part, 1.0f);
-                rider->Pieces[j].Unknown0 = part * D_00291290[j].Unknown04 + (1.0f - part) * D_00291290[j].Unknown00;
+                rider->Pieces[j].Unknown0 = part * gHUDMeterParts[j].Unknown04 + (1.0f - part) * gHUDMeterParts[j].Unknown00;
                 first -= 1.0f / 14.0f;
             }
             rider->PointsScale = 1.0f;
@@ -543,7 +543,7 @@ void cHUDOverlay::updateOverlay()
                 position = 0.0f;
             }
             for (int j = 0; j < D_002852F8.getGame()->AI->NumberOfRidersAllocated; j++) {
-                float distance = D_002852F8.getGame()->func_00189B78(j)->getDistanceLeft() - position;
+                float distance = D_002852F8.getGame()->getRider(j)->getDistanceLeft() - position;
                 rider->RiderDistances[j] -= (rider->RiderDistances[j] - distance) / 36.0f;
             }
             for (int j = 0; j < NumMarkers; j++) {
@@ -632,7 +632,7 @@ void cHUDOverlay::renderFront()
     if (D_002852F8.getGame()->LessonMan && !isLessonRiding(D_002852F8.getGame()->LessonMan)) {
         return;
     }
-    D_00295E90.func_0011ED18(5);
+    D_00295E90.SetDrawLayer(5);
     float scaleX = 640.0f / D_002913B0.Unknown240;
     float scaleY = 480.0f / D_002913B0.Unknown244;
     for (int i = 0; i < D_002852F8.getGame()->NumViews; i++) {
@@ -672,16 +672,16 @@ void cHUDOverlay::func_001BAAA8(int index, float top, float left, float width, f
         gShapeRenderer.setColour(alpha, 1.0f, 1.0f, 1.0f);
         int place = boarder->RaceRanking + 1;
         if (boarder->RaceRanking == 0) {
-            func_001A90B8(this, 1, entry.Unknown08, left + entry.Unknown00, top + entry.Unknown04, scale, scale);
-            func_001A90B8(this, 0x10, suffix.Unknown08, left + suffix.Unknown00, top + suffix.Unknown04,
+            drawPicture(this, 1, entry.Unknown08, left + entry.Unknown00, top + entry.Unknown04, scale, scale);
+            drawPicture(this, 0x10, suffix.Unknown08, left + suffix.Unknown00, top + suffix.Unknown04,
                           suffix.Unknown0C, suffix.Unknown0C);
         } else {
-            func_001A90B8(this, boarder->RaceRanking + 0x15, entry.Unknown08, left + entry.Unknown00,
+            drawPicture(this, boarder->RaceRanking + 0x15, entry.Unknown08, left + entry.Unknown00,
                           top + entry.Unknown04, scale, scale);
             if (place >= 4) {
                 place = 4;
             }
-            func_001A90B8(this, place + 0x1D, suffix.Unknown08, left + suffix.Unknown00, top + suffix.Unknown04,
+            drawPicture(this, place + 0x1D, suffix.Unknown08, left + suffix.Unknown00, top + suffix.Unknown04,
                           suffix.Unknown0C, suffix.Unknown0C);
         }
     }
@@ -691,67 +691,67 @@ void cHUDOverlay::func_001BAAA8(int index, float top, float left, float width, f
             gShapeRenderer.setColour(alpha, 1.0f, 1.0f, 1.0f);
             const tHUDEntry& entry = hudEntry(30);
             float scale = entry.Unknown0C + func_001BCFF0(rider->MedalBounceTime, 0.7f);
-            func_001A90B8(this, medal + 0x2E, entry.Unknown08, left + entry.Unknown00, top + entry.Unknown04, scale,
+            drawPicture(this, medal + 0x2E, entry.Unknown08, left + entry.Unknown00, top + entry.Unknown04, scale,
                           scale);
         }
     }
     if (ShownParts & 0x1000) {
         float meterAlpha = alpha;
-        if (rider->Pieces[0].Unknown0 == D_00291290[0].Unknown00) {
+        if (rider->Pieces[0].Unknown0 == gHUDMeterParts[0].Unknown00) {
             meterAlpha = 0.5f;
         }
         const tHUDEntry& meter = hudEntry(20);
         int last = -1;
         float x = meter.Unknown00 + left;
         float y = meter.Unknown04 + top;
-        D_00295E90.func_0011ED18(6);
+        D_00295E90.SetDrawLayer(6);
         for (int i = 0; i < 14; i++) {
             float scale = meter.Unknown0C;
             int shape;
             if (rider->Pieces[i].Unknown4) {
                 gShapeRenderer.setColour(meterAlpha, 1.0f, 1.0f, 1.0f);
                 last = i;
-                shape = D_00291290[i].Unknown08;
+                shape = gHUDMeterParts[i].Unknown08;
                 scale *= rider->PointsScale;
             } else {
                 gShapeRenderer.setColour(meterAlpha, 1.0f, 1.0f, 1.0f);
                 shape = 0x3E;
             }
             float size = rider->Pieces[i].Unknown0;
-            func_001A90B8(this, shape, 0x20, x + D_00291290[i].Unknown0C, y + D_00291290[i].Unknown10, scale * size,
+            drawPicture(this, shape, 0x20, x + gHUDMeterParts[i].Unknown0C, y + gHUDMeterParts[i].Unknown10, scale * size,
                           size);
         }
-        D_00295E90.func_0011ED18(4);
+        D_00295E90.SetDrawLayer(4);
         gShapeRenderer.setColour(meterAlpha, 1.0f, 1.0f, 1.0f);
         {
             const tHUDEntry& part = hudEntry(13);
-            func_001A90B8(this, 0x25, part.Unknown08, x + part.Unknown00, y + part.Unknown04, part.Unknown0C,
+            drawPicture(this, 0x25, part.Unknown08, x + part.Unknown00, y + part.Unknown04, part.Unknown0C,
                           part.Unknown10);
         }
         {
             const tHUDEntry& part = hudEntry(14);
-            func_001A90B8(this, 0x25, part.Unknown08, x + part.Unknown00, y + part.Unknown04, part.Unknown0C,
+            drawPicture(this, 0x25, part.Unknown08, x + part.Unknown00, y + part.Unknown04, part.Unknown0C,
                           part.Unknown10);
         }
-        D_00295E90.func_0011ED18(5);
+        D_00295E90.SetDrawLayer(5);
         {
             const tHUDEntry& part = hudEntry(9);
-            func_001A90B8(this, 0x3D, part.Unknown08, x + part.Unknown00, y + part.Unknown04, part.Unknown0C,
+            drawPicture(this, 0x3D, part.Unknown08, x + part.Unknown00, y + part.Unknown04, part.Unknown0C,
                           part.Unknown10);
         }
         {
             const tHUDEntry& part = hudEntry(10);
-            func_001A90B8(this, 0x3C, part.Unknown08, x + part.Unknown00, y + part.Unknown04, part.Unknown0C,
+            drawPicture(this, 0x3C, part.Unknown08, x + part.Unknown00, y + part.Unknown04, part.Unknown0C,
                           part.Unknown10);
         }
         {
             const tHUDEntry& part = hudEntry(11);
-            func_001A90B8(this, 0x3B, part.Unknown08, x + part.Unknown00, y + part.Unknown04, part.Unknown0C,
+            drawPicture(this, 0x3B, part.Unknown08, x + part.Unknown00, y + part.Unknown04, part.Unknown0C,
                           part.Unknown10);
         }
         const tHUDEntry& icon = hudEntry(12);
         float iconScale = icon.Unknown0C * rider->PointsScale;
-        func_001A90B8(this, 0x36, icon.Unknown08, x + icon.Unknown00, y + icon.Unknown04, iconScale, iconScale);
+        drawPicture(this, 0x36, icon.Unknown08, x + icon.Unknown00, y + icon.Unknown04, iconScale, iconScale);
         int shape;
         if (last == -1) {
             shape = 0x3A;
@@ -763,35 +763,35 @@ void cHUDOverlay::func_001BAAA8(int index, float top, float left, float width, f
             shape = 0x38;
         }
         gShapeRenderer.setColour(meterAlpha, 1.0f, 1.0f, 1.0f);
-        func_001A90B8(this, shape, icon.Unknown08, x + icon.Unknown00, y + icon.Unknown04, iconScale, iconScale);
+        drawPicture(this, shape, icon.Unknown08, x + icon.Unknown00, y + icon.Unknown04, iconScale, iconScale);
         if (0.0f < rider->LandingTime) {
             int frame = static_cast<int>(rider->LandingTime * 14.0f) % 7;
-            D_00295E90.func_0011ED18(7);
+            D_00295E90.SetDrawLayer(7);
             switch (frame) {
             case 6:
             case 5: {
                 const tHUDEntry& part = hudEntry(19);
-                func_001A90B8(this, 0x35, part.Unknown08, x + part.Unknown00, y + part.Unknown04, part.Unknown0C,
+                drawPicture(this, 0x35, part.Unknown08, x + part.Unknown00, y + part.Unknown04, part.Unknown0C,
                               part.Unknown10);
             }
             case 4: {
                 const tHUDEntry& part = hudEntry(18);
-                func_001A90B8(this, 0x34, part.Unknown08, x + part.Unknown00, y + part.Unknown04, part.Unknown0C,
+                drawPicture(this, 0x34, part.Unknown08, x + part.Unknown00, y + part.Unknown04, part.Unknown0C,
                               part.Unknown10);
             }
             case 3: {
                 const tHUDEntry& part = hudEntry(17);
-                func_001A90B8(this, 0x33, part.Unknown08, x + part.Unknown00, y + part.Unknown04, part.Unknown0C,
+                drawPicture(this, 0x33, part.Unknown08, x + part.Unknown00, y + part.Unknown04, part.Unknown0C,
                               part.Unknown10);
             }
             case 2: {
                 const tHUDEntry& part = hudEntry(16);
-                func_001A90B8(this, 0x33, part.Unknown08, x + part.Unknown00, y + part.Unknown04, part.Unknown0C,
+                drawPicture(this, 0x33, part.Unknown08, x + part.Unknown00, y + part.Unknown04, part.Unknown0C,
                               part.Unknown10);
             }
             case 1: {
                 const tHUDEntry& part = hudEntry(15);
-                func_001A90B8(this, 0x32, part.Unknown08, x + part.Unknown00, y + part.Unknown04, part.Unknown0C,
+                drawPicture(this, 0x32, part.Unknown08, x + part.Unknown00, y + part.Unknown04, part.Unknown0C,
                               part.Unknown10);
             }
             case 0:
@@ -802,7 +802,7 @@ void cHUDOverlay::func_001BAAA8(int index, float top, float left, float width, f
     if ((ShownParts & 0x80) && rider->IsFakie) {
         gShapeRenderer.setColour(alpha, 1.0f, 1.0f, 1.0f);
         const tHUDEntry& entry = hudEntry(7);
-        func_001A90B8(this, 0x43, entry.Unknown08, left + entry.Unknown00, top + entry.Unknown04, entry.Unknown0C,
+        drawPicture(this, 0x43, entry.Unknown08, left + entry.Unknown00, top + entry.Unknown04, entry.Unknown0C,
                       entry.Unknown10);
     }
     if (ShownParts & 0x100) {
@@ -817,17 +817,17 @@ void cHUDOverlay::func_001BAAA8(int index, float top, float left, float width, f
             break;
         }
         const tHUDEntry& bar = hudEntry(6);
-        D_00295E90.func_0011ED18(8);
+        D_00295E90.SetDrawLayer(8);
         gShapeRenderer.setColour(alpha, 1.0f, 1.0f, 1.0f);
         if (!side) {
-            func_001A90B8(this, 0x27, bar.Unknown08, bar.Unknown00, bar.Unknown04 - 14.0f, bar.Unknown0C,
+            drawPicture(this, 0x27, bar.Unknown08, bar.Unknown00, bar.Unknown04 - 14.0f, bar.Unknown0C,
                           bar.Unknown10);
         } else {
-            func_001A90B8(this, 0x2A, bar.Unknown08, bar.Unknown00, bar.Unknown04 - 14.0f, bar.Unknown0C,
+            drawPicture(this, 0x2A, bar.Unknown08, bar.Unknown00, bar.Unknown04 - 14.0f, bar.Unknown0C,
                           bar.Unknown10);
         }
         for (int i = 0; i < D_002852F8.getGame()->AI->NumberOfRidersAllocated; i++) {
-            cBoarder* other = D_002852F8.getGame()->func_00189B78(i);
+            cBoarder* other = D_002852F8.getGame()->getRider(i);
             if (other != boarder && 0.0f < lapLength) {
                 float distance = rider->RiderDistances[i] / 20000.0f;
                 if (other->DistanceLeft < 0.0f) {
@@ -843,18 +843,18 @@ void cHUDOverlay::func_001BAAA8(int index, float top, float left, float width, f
                     }
                     gShapeRenderer.setColour(fade, 1.0f, 1.0f, 1.0f);
                     if (reinterpret_cast<const signed char*>(other->Entry)[0x54] >= 0) {
-                        D_00295E90.func_0011ED18(7);
-                        func_001A90B8(this, side + 0x28, bar.Unknown08, bar.Unknown00,
+                        D_00295E90.SetDrawLayer(7);
+                        drawPicture(this, side + 0x28, bar.Unknown08, bar.Unknown00,
                                       bar.Unknown04 + offset - 14.0f, bar.Unknown0C, bar.Unknown10);
                     } else {
-                        D_00295E90.func_0011ED18(6);
-                        func_001A90B8(this, side + 0x2B, bar.Unknown08, bar.Unknown00,
+                        D_00295E90.SetDrawLayer(6);
+                        drawPicture(this, side + 0x2B, bar.Unknown08, bar.Unknown00,
                                       bar.Unknown04 + offset - 10.0f, bar.Unknown0C, bar.Unknown10);
                     }
                 }
             }
         }
-        D_00295E90.func_0011ED18(5);
+        D_00295E90.SetDrawLayer(5);
         for (int j = 0; j < NumMarkers; j++) {
             float distance = rider->MarkerDistances[j] / 20000.0f;
             if (distance > -1.0f && distance < 1.0f) {
@@ -888,34 +888,34 @@ void cHUDOverlay::func_001BAAA8(int index, float top, float left, float width, f
                 }
                 switch (D_002C512C) {
                 case 0:
-                    func_001A90B8(this, shape, 8, bar.Unknown00, bar.Unknown04 + offset, bar.Unknown0C,
+                    drawPicture(this, shape, 8, bar.Unknown00, bar.Unknown04 + offset, bar.Unknown0C,
                                   bar.Unknown10);
-                    func_001A90B8(this, shape, 0, bar.Unknown00, bar.Unknown04 + offset, bar.Unknown0C,
+                    drawPicture(this, shape, 0, bar.Unknown00, bar.Unknown04 + offset, bar.Unknown0C,
                                   bar.Unknown10);
                     break;
                 case 2:
-                    func_001A90B8(this, shape, 0, bar.Unknown00, bar.Unknown04 + offset, bar.Unknown0C,
+                    drawPicture(this, shape, 0, bar.Unknown00, bar.Unknown04 + offset, bar.Unknown0C,
                                   bar.Unknown10);
                     break;
                 case 1:
-                    func_001A90B8(this, shape, 8, bar.Unknown00, bar.Unknown04 + offset, bar.Unknown0C,
+                    drawPicture(this, shape, 8, bar.Unknown00, bar.Unknown04 + offset, bar.Unknown0C,
                                   bar.Unknown10);
                     break;
                 }
             }
         }
-        D_00295E90.func_0011ED18(4);
-        D_00295E90.func_0011ED28(1, 0, 0.08f);
+        D_00295E90.SetDrawLayer(4);
+        D_00295E90.SetPixelTest(1, 0, 0.08f);
         gShapeRenderer.setColour(alpha, 1.0f, 1.0f, 1.0f);
         const tHUDEntry& icon = hudEntry(4);
         if (0.0f < icon.Unknown0C) {
-            func_001A90B8(this, 0x25, icon.Unknown08, left + icon.Unknown00, top + icon.Unknown04, icon.Unknown0C,
+            drawPicture(this, 0x25, icon.Unknown08, left + icon.Unknown00, top + icon.Unknown04, icon.Unknown0C,
                           icon.Unknown10);
             const tHUDEntry& second = hudEntry(5);
-            func_001A90B8(this, 0x25, second.Unknown08, left + second.Unknown00, top + second.Unknown04,
+            drawPicture(this, 0x25, second.Unknown08, left + second.Unknown00, top + second.Unknown04,
                           second.Unknown0C, second.Unknown10);
         }
-        D_00295E90.func_0011ED28(1, 2, 0.08f);
+        D_00295E90.SetPixelTest(1, 2, 0.08f);
     }
     if (D_002852F8.getGame()->OverlayMan->isGamePaused()) {
         return;
@@ -924,7 +924,7 @@ void cHUDOverlay::func_001BAAA8(int index, float top, float left, float width, f
         const tHUDEntry& total = hudEntry(21);
         if (rider->TrickPoints > 0) {
             gShapeRenderer.setColour(alpha, 1.0f, 1.0f, 1.0f);
-            func_001A8E10(this, 0, rider->TrickPoints, total.Unknown08, left + total.Unknown00, top + total.Unknown04,
+            drawNumber(this, 0, rider->TrickPoints, total.Unknown08, left + total.Unknown00, top + total.Unknown04,
                           total.Unknown0C, total.Unknown0C, 0.0f);
         }
         if (boarder->FinishTime < 0) {
@@ -944,19 +944,19 @@ void cHUDOverlay::func_001BAAA8(int index, float top, float left, float width, f
                     } else {
                         gShapeRenderer.setColour((1.0f - time) * alpha, 1.0f, 1.0f, 1.0f);
                     }
-                    func_001A8E10(this, 1, event.Unknown4, total.Unknown08, x, y, total.Unknown0C * scale,
+                    drawNumber(this, 1, event.Unknown4, total.Unknown08, x, y, total.Unknown0C * scale,
                                   total.Unknown0C * scale, 0.0f);
                 } else if (type == 1) {
                     float time = event.Time / event.Duration;
                     gShapeRenderer.setColour((1.0f - time) * alpha, 1.0f, 1.0f, 1.0f);
-                    func_001A8E10(this, 0, event.Unknown4, total.Unknown08, left + total.Unknown00,
+                    drawNumber(this, 0, event.Unknown4, total.Unknown08, left + total.Unknown00,
                                   top + total.Unknown04, total.Unknown0C, total.Unknown0C, time);
                 } else if (type == 14) {
                     float time = event.Time / event.Duration;
                     const tHUDEntry& target = hudEntry(35);
                     gShapeRenderer.setColour((1.0f - time) * alpha, 1.0f, 1.0f, 1.0f);
                     float scale = target.Unknown0C + time * 0.75f;
-                    func_001A90B8(this, 0x24, target.Unknown08, left + target.Unknown00, top + target.Unknown04,
+                    drawPicture(this, 0x24, target.Unknown08, left + target.Unknown00, top + target.Unknown04,
                                   scale, scale);
                 }
                 events++;
@@ -974,7 +974,7 @@ void cHUDOverlay::func_001BAAA8(int index, float top, float left, float width, f
                 float y = top + entry.Unknown04;
                 if (time < 1.0f) {
                     gShapeRenderer.setColour((1.0f - time) * alpha, 1.0f, 1.0f, 1.0f);
-                    func_001A90B8(this, 0xD, entry.Unknown08, x, y, scaleX, scaleY);
+                    drawPicture(this, 0xD, entry.Unknown08, x, y, scaleX, scaleY);
                 }
             } else if (events->Type == 10) {
                 float time = events->Time / events->Duration * 2.0f;
@@ -982,7 +982,7 @@ void cHUDOverlay::func_001BAAA8(int index, float top, float left, float width, f
                 float y = top + entry.Unknown04;
                 if (time < 1.0f) {
                     gShapeRenderer.setColour((1.0f - time) * alpha, 1.0f, 1.0f, 1.0f);
-                    func_001A90B8(this, 0xC, entry.Unknown08, x, y, scaleX, scaleY);
+                    drawPicture(this, 0xC, entry.Unknown08, x, y, scaleX, scaleY);
                 }
             }
             events++;
@@ -997,7 +997,7 @@ void cHUDOverlay::func_001BAAA8(int index, float top, float left, float width, f
                 float part = time - static_cast<float>(seconds);
                 gShapeRenderer.setColour(part * alpha, 230.0f / 255.0f, 24.0f / 255.0f, 24.0f / 255.0f);
                 float scale = entry.Unknown0C + (1.0f - part);
-                func_001A8E10(this, 0, seconds, entry.Unknown08, left + entry.Unknown00, top + entry.Unknown04,
+                drawNumber(this, 0, seconds, entry.Unknown08, left + entry.Unknown00, top + entry.Unknown04,
                               scale, scale, 0.0f);
             }
         }
@@ -1021,7 +1021,7 @@ void cHUDOverlay::func_001BBE30(int index, float top, float left, float width, f
     } else {
         alpha = 1.0f;
     }
-    D_00295E90.func_0011ED18(5);
+    D_00295E90.SetDrawLayer(5);
     if (ShownParts & 1) {
         const tHUDEntry& entry = hudEntry(26);
         float fade = alpha;
@@ -1034,7 +1034,7 @@ void cHUDOverlay::func_001BBE30(int index, float top, float left, float width, f
             }
         }
         unsigned short text[32];
-        func_001A2650(time, text);
+        formatTime(time, text);
         float x = left + entry.Unknown00;
         float timeX;
         if (entry.Unknown08 & 0x20) {
@@ -1154,7 +1154,7 @@ void cHUDOverlay::func_001BBE30(int index, float top, float left, float width, f
         tARGB colour(alpha, 1.0f, 221.0f / 255.0f, 0.0f);
         const tHUDEntry& entry = hudEntry(24);
         if (trick) {
-            func_001A2738(trick, left + entry.Unknown00, top + height - entry.Unknown04, width * 0.5f, entry.Unknown0C,
+            drawWrappedText(trick, left + entry.Unknown00, top + height - entry.Unknown04, width * 0.5f, entry.Unknown0C,
                           colour, entry.Unknown08);
         }
     }
@@ -1184,11 +1184,11 @@ void cHUDOverlay::func_001BBE30(int index, float top, float left, float width, f
                 if (event.Unknown4 < 0) {
                     gShapeRenderer.setColour(fade, 1.0f, 0.0f, 0.0f);
                     text[0] = '-';
-                    func_001A2650(-event.Unknown4, text + 1);
+                    formatTime(-event.Unknown4, text + 1);
                 } else {
                     gShapeRenderer.setColour(fade, 0.0f, 1.0f, 0.0f);
                     text[0] = '+';
-                    func_001A2650(event.Unknown4, text + 1);
+                    formatTime(event.Unknown4, text + 1);
                 }
                 x = entry->Unknown00;
             } else {
@@ -1392,7 +1392,7 @@ INCLUDE_ASM("ui/hudoverlay", func_001BD178);
 #ifdef SKIP_ASM
 extern "C" void func_001BD178(cUnknown295E90* graphics, int layer)
 {
-    D_002913B0.func_001C52E8(layer);
+    D_002913B0.SetDrawLayer(layer);
 }
 #endif
 
@@ -1400,7 +1400,7 @@ INCLUDE_ASM("ui/hudoverlay", func_001BD188);
 #ifdef SKIP_ASM
 extern "C" void func_001BD188(cUnknown295E90* graphics, int value, int value2, float f)
 {
-    D_002913B0.func_001C5238(value, value2, f, 1);
+    D_002913B0.SetPixelTest(value, value2, f, 1);
 }
 #endif
 
@@ -1434,7 +1434,7 @@ INCLUDE_ASM("ui/hudoverlay", func_001BD1B8);
 #ifdef SKIP_ASM
 extern "C" tHUDEntry* func_001BD1B8(cHUDOverlay* hud, int index)
 {
-    return &D_0028F6F0[D_002C512C].Entries[index];
+    return &gHUDLayouts[D_002C512C].Entries[index];
 }
 #endif
 

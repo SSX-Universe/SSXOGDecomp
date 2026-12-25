@@ -20,7 +20,7 @@ struct tFE3DChoice { // descriptive name
     int Id;
 };
 extern tFE3DChoice D_00281118[2];
-extern cBXAudio* D_002C56E8;
+extern cBXAudio* gpBXAudio;
 extern c2DRender gShapeRenderer;
 extern cUnknown295E90 D_00295E90;
 extern int D_002810E8[];
@@ -35,7 +35,7 @@ void func_0016C210(cFont* font, int x, int y, const unsigned short* text, int al
 #include "util/bxps2memcard.h"
 #include "stdio.h"
 #include "string.h"
-extern cPadCache D_00285290;
+extern cPadCache gPadCache;
 extern int D_002B0BA0[][18];
 class cUnknownTextTable;
 const unsigned short* func_00234E80(cUnknownTextTable* table, int id);
@@ -145,7 +145,7 @@ static inline void setBox(cFE3DPopup* popup, int x, int y, int w, int h)
 }
 extern int D_002C4990[2];
 extern unsigned short D_002C4930[];
-extern int D_002813D8[];
+extern int kSoundPresetNames[];
 extern int D_002813F0[];
 extern char D_00281410[];
 extern int D_0027BC00[];
@@ -153,7 +153,7 @@ int func_0016AEF0(const int* object);
 extern "C" int func_00171300(int* out);
 void func_001714A0(int arg);
 float func_00165B00();
-extern "C" void func_00131848(cUnknown295E90* manager); // goes back to the view before
+extern "C" void PopViewport(cUnknown295E90* manager); // goes back to the view before
 extern float D_00280F28[];
 extern "C" void func_00131958(cUnknown295E90* graphics, float fov, float zNear, float zFar);
 #endif
@@ -165,7 +165,7 @@ cFE3DModeScreen::cFE3DModeScreen(tFE3DModule* module)
 {
     UnknownB50 = module;
     UnknownB38 = 2;
-    gGameData.func_00154218(1);
+    gGameData.clearSlot(1);
     gGameData.Unknown166C = 2;
 }
 #endif
@@ -199,7 +199,7 @@ int cFE3DModeScreen::func_0016DC60()
     cFE3DScreen::func_0016DC60();
     int input = func_001703D0(-1);
     if (input & 0x880) {
-        D_002C56E8->func_001FAEA0();
+        gpBXAudio->PlayFrontEndSelect();
         for (unsigned int i = 0; i < 2; i++) {
             if (func_0016F348(0) == D_00281118[i].Id) {
                 func_00170480(UnknownB50->Unknown46C);
@@ -232,10 +232,10 @@ int cFE3DModeScreen::func_0016DC60()
         }
         return 0;
     } else if (input & 0x120) {
-        D_002C56E8->func_001FAEA0();
+        gpBXAudio->PlayFrontEndSelect();
         return 3;
     } else if (input & 0x10) {
-        D_002C56E8->func_001FAEA0();
+        gpBXAudio->PlayFrontEndSelect();
         func_001707A8(7, -1);
         UnknownB50->Unknown4F4 = 1;
         return 4;
@@ -261,7 +261,7 @@ cFE3DOptionScreen::cFE3DOptionScreen(tFE3DModule* module)
     UnknownB58 = 0;
     UnknownB60 = 0;
     UnknownB54 = 0;
-    UnknownB5C = gGameData.func_00152F20();
+    UnknownB5C = gGameData.takeSoundOptions();
 }
 #endif
 
@@ -437,7 +437,7 @@ int cFE3DOptionScreen::func_0016DC60()
         }
     }
     if (buttons & 0x880) {
-        D_002C56E8->func_001FAEA0();
+        gpBXAudio->PlayFrontEndSelect();
         UnknownB58 = 1;
         switch (func_0016F348(UnknownB50->Unknown46C)) {
         case 0x100:
@@ -469,9 +469,9 @@ int cFE3DOptionScreen::func_0016DC60()
         return 0;
     }
     if (buttons & 0x120) {
-        D_002C56E8->func_001FAEA0();
-        if (gGameData.func_00152F20() && !UnknownB5C) {
-            gGameData.func_00152FC8();
+        gpBXAudio->PlayFrontEndSelect();
+        if (gGameData.takeSoundOptions() && !UnknownB5C) {
+            gGameData.applyOptions();
         }
         return 3;
     }
@@ -540,7 +540,7 @@ void cFE3DWidget::func_00172E10(cFont* font, int x, int y, const tARGB& colour, 
                                 float scale)
 {
     ASSERT(font);
-    D_00295E90.func_0011ED18(0xC);
+    D_00295E90.SetDrawLayer(0xC);
     gShapeRenderer.setColour(colour.A, 0.0f, 0.0f, 0.0f);
     func_0016C090(font, x + 2, y + 2, text, align, scale);
     gShapeRenderer.setColour(colour);
@@ -565,7 +565,7 @@ void cFE3DWidget::func_00172F30(cFont* font, int x, int y, const tARGB& colour, 
                                 int align, float scale)
 {
     ASSERT(font);
-    D_00295E90.func_0011ED18(0xC);
+    D_00295E90.SetDrawLayer(0xC);
     gShapeRenderer.setColour(colour.A, 0.0f, 0.0f, 0.0f);
     func_0016C210(font, x + 2, y + 2, text, align, scale);
     gShapeRenderer.setColour(colour);
@@ -578,7 +578,7 @@ INCLUDE_ASM("_Unknown/tu_001720C0", func_00173010);
 // Fills a rectangle in the colour given.
 extern "C" void func_00173010(void* self, int x, int y, int w, int h, const tARGB& colour)
 {
-    D_00295E90.func_0011ED18(0xC);
+    D_00295E90.SetDrawLayer(0xC);
     D_00295E90.func_0011ED48(3);
     D_00295E90.func_0011ECD8(-1, 1);
     gShapeRenderer.setColour(colour);
@@ -664,14 +664,14 @@ void cFE3DWidget::func_00173278(cFont* font, int x, int y, float scale)
     } else {
         colour = tARGB(1.0f, 0.8f, 0.8f, 1.0f);
     }
-    D_00295E90.func_0011ED18(0xC);
+    D_00295E90.SetDrawLayer(0xC);
     if (Unknown0) {
         func_00172E10(font, x - 5, y, colour, Unknown0, Unknown18, scale);
     } else {
         func_00172F30(font, x - 5, y, colour, reinterpret_cast<const unsigned short*>(Unknown4), Unknown18, scale);
     }
     if (UnknownC && Unknown14) {
-        D_00295E90.func_0011ED18(0xB);
+        D_00295E90.SetDrawLayer(0xB);
         D_00295E90.func_0011ECD8(-1, 1);
         D_00295E90.func_0011ED48(3);
         func_00173148(x - 100, y - 1, 200, 19);
@@ -685,7 +685,7 @@ void cFE3DToggleWidget::func_00173140(int buttons)
 {
     if (Unknown2C && (buttons & 0x18000C)) {
         *Unknown2C = !*Unknown2C;
-        D_002C56E8->func_001FAFE0();
+        gpBXAudio->func_001FAFE0();
     }
 }
 #endif
@@ -772,9 +772,9 @@ void cFE3DSliderWidget::func_00173140(int buttons)
         float* value = reinterpret_cast<float*>(Unknown2C);
         if (buttons & 0x100008) {
             if (*value == 0.0f) {
-                D_002C56E8->func_001FAFA8();
+                gpBXAudio->func_001FAFA8();
             } else if (Unknown1C) {
-                D_002C56E8->func_001FAFE0();
+                gpBXAudio->func_001FAFE0();
             }
             *reinterpret_cast<float*>(Unknown2C) -= 1.0f / 11.0f;
             if (*reinterpret_cast<float*>(Unknown2C) <= 0.0f) {
@@ -783,9 +783,9 @@ void cFE3DSliderWidget::func_00173140(int buttons)
         }
         if (buttons & 0x80004) {
             if (*reinterpret_cast<float*>(Unknown2C) == 1.0f) {
-                D_002C56E8->func_001FAFA8();
+                gpBXAudio->func_001FAFA8();
             } else if (Unknown1C) {
-                D_002C56E8->func_001FAFE0();
+                gpBXAudio->func_001FAFE0();
             }
             *reinterpret_cast<float*>(Unknown2C) += 1.0f / 11.0f;
             if (*reinterpret_cast<float*>(Unknown2C) >= 1.0f) {
@@ -908,7 +908,7 @@ extern "C" void func_00174100(cFE3DNumberWidget* widget, int buttons)
 {
     if (widget->Unknown2C) {
         if (widget->Unknown1C && (buttons & 0x18000C)) {
-            D_002C56E8->func_001FAFE0();
+            gpBXAudio->func_001FAFE0();
         }
         int* value = widget->Unknown2C;
         const int* allowed = reinterpret_cast<const int*>(widget->Unknown34);
@@ -928,7 +928,7 @@ void cFE3DNumberWidget::func_00173140(int buttons)
 {
     if (Unknown2C) {
         if (Unknown1C && (buttons & 0x18000C)) {
-            D_002C56E8->func_001FAFE0();
+            gpBXAudio->func_001FAFE0();
         }
         do {
             if (buttons & 0x100008) {
@@ -1063,7 +1063,7 @@ INCLUDE_ASM("_Unknown/tu_001720C0", func_001746E0__10cFE3DPopupi);
 int cFE3DPopup::func_001746E0(int buttons)
 {
     if (Unknown0 >= 2 && (buttons & 0x60003)) {
-        D_002C56E8->func_001FB018();
+        gpBXAudio->func_001FB018();
     }
     if (buttons & 0x20001) {
         if (--Unknown1C < 0) {
@@ -1076,14 +1076,14 @@ int cFE3DPopup::func_001746E0(int buttons)
     }
     if (Unknown4) {
         if (buttons & 0x120) {
-            D_002C56E8->func_001FAEA0();
+            gpBXAudio->PlayFrontEndSelect();
             if (UnknownC) {
                 UnknownC->func_00177720();
             }
             return 3;
         }
         if (buttons & 0x880) {
-            D_002C56E8->func_001FAEA0();
+            gpBXAudio->PlayFrontEndSelect();
             return 4;
         }
         return 0;
@@ -1097,7 +1097,7 @@ int cFE3DPopup::func_001746E0(int buttons)
             }
             item->func_00173140(buttons);
             if (buttons & 0x9A0) {
-                D_002C56E8->func_001FAEA0();
+                gpBXAudio->PlayFrontEndSelect();
                 if ((buttons & 0x120) && UnknownC) {
                     UnknownC->func_00177720();
                 }
@@ -1107,7 +1107,7 @@ int cFE3DPopup::func_001746E0(int buttons)
         return 0;
     }
     if (buttons & 0x9A0) {
-        D_002C56E8->func_001FAEA0();
+        gpBXAudio->PlayFrontEndSelect();
         return 3;
     }
     return 0;
@@ -1141,7 +1141,7 @@ void cFE3DPopup::func_001748C8(int arg)
             y += Unknown2C;
         }
     }
-    func_00131848(&D_00295E90);
+    PopViewport(&D_00295E90);
 }
 #endif
 
@@ -1167,7 +1167,7 @@ INCLUDE_ASM("_Unknown/tu_001720C0", func_00174A60);
 extern "C" void func_00174A60(void* widget, int x, int y, const tARGB& colour, const char* text, int align,
                               float scale)
 {
-    D_00295E90.func_0011ED18(0xC);
+    D_00295E90.SetDrawLayer(0xC);
     gShapeRenderer.setColour(colour.A, 0.0f, 0.0f, 0.0f);
     cFont* font = *reinterpret_cast<cFont**>(reinterpret_cast<char*>(widget) + 0x14);
     func_0016C090(font, x + 2, y + 2, text, align, scale);
@@ -1183,7 +1183,7 @@ INCLUDE_ASM("_Unknown/tu_001720C0", func_00174B40);
 extern "C" void func_00174B40(void* widget, int x, int y, const tARGB& colour, const unsigned short* text, int align,
                               float scale)
 {
-    D_00295E90.func_0011ED18(0xC);
+    D_00295E90.SetDrawLayer(0xC);
     gShapeRenderer.setColour(colour.A, 0.0f, 0.0f, 0.0f);
     cFont* font = *reinterpret_cast<cFont**>(reinterpret_cast<char*>(widget) + 0x14);
     func_0016C210(font, x + 2, y + 2, text, align, scale);
@@ -1233,11 +1233,11 @@ INCLUDE_ASM("_Unknown/tu_001720C0", __15cFE3DAudioPopupP11cFE3DScreenPCc);
 cFE3DAudioPopup::cFE3DAudioPopup(cFE3DScreen* screen, const char* title)
     : cFE3DPopup(screen, reinterpret_cast<int>(title)),
       Unknown44("Speaker", &gGameData.Unknown072C, reinterpret_cast<int>("Mono"), reinterpret_cast<int>("Stereo")),
-      Unknown7C("Master", &D_002C56E8->Unknown8B6D8, 0, 0, 0),
-      Unknown108("Speech", &D_002C56E8->Unknown8B6E0, 0, 0, 0),
-      Unknown194("Sound Effects", &D_002C56E8->Unknown8B6E4, 0, 0, 0),
-      Unknown220("Music", &D_002C56E8->Unknown8B6DC, 0, 0, 0),
-      Unknown2AC("Preset", &D_002C56E8->mPreset, 6, D_002813D8)
+      Unknown7C("Master", &gpBXAudio->Unknown8B6D8, 0, 0, 0),
+      Unknown108("Speech", &gpBXAudio->Unknown8B6E0, 0, 0, 0),
+      Unknown194("Sound Effects", &gpBXAudio->Unknown8B6E4, 0, 0, 0),
+      Unknown220("Music", &gpBXAudio->Unknown8B6DC, 0, 0, 0),
+      Unknown2AC("Preset", &gpBXAudio->mPreset, 6, kSoundPresetNames)
 {
     setSounds(&Unknown2AC, 0);
     setSounds(&Unknown7C, 0);
@@ -1278,22 +1278,22 @@ static inline float& levelsVolume(void* audio)
 int cFE3DAudioPopup::func_001746E0(int buttons)
 {
     int item = Unknown1C;
-    float volume = D_002C56E8->func_001FB050(item);
+    float volume = gpBXAudio->GetCurrSetVolume(item);
     int result = cFE3DPopup::func_001746E0(buttons);
     if (buttons & 0x18000C) {
         if (Unknown1C == item) {
-            if (Unknown1C == 0 || volume != D_002C56E8->func_001FB050(Unknown1C + 1)) {
-                D_002C56E8->func_001FB0E8(Unknown1C + 1);
+            if (Unknown1C == 0 || volume != gpBXAudio->GetCurrSetVolume(Unknown1C + 1)) {
+                gpBXAudio->PlayVolumeSample(Unknown1C + 1);
             }
         }
         if (Unknown1C == 0) {
-            D_002C56E8->func_00204108(*reinterpret_cast<int*>(reinterpret_cast<char*>(D_002C56E8) + 0x8B6D4));
+            gpBXAudio->SetPreset(*reinterpret_cast<int*>(reinterpret_cast<char*>(gpBXAudio) + 0x8B6D4));
         } else if (Unknown1C == 1) {
-            D_002C56E8->func_001FABC8(levelsVolume(D_002C56E8));
+            gpBXAudio->SetMasterVolume(levelsVolume(gpBXAudio));
         }
     }
     if (result) {
-        D_002C56E8->func_001FABC8(levelsVolume(D_002C56E8));
+        gpBXAudio->SetMasterVolume(levelsVolume(gpBXAudio));
     }
     return result;
 }
@@ -1364,7 +1364,7 @@ int cFE3DSavePopup::func_001746E0(int buttons)
         switch (Unknown1C) {
         case 2:
             if (func_0016AEF0(reinterpret_cast<const int*>(UnknownF4))) {
-                UnknownF4->func_001DC310();
+                UnknownF4->cleanUp();
                 delete UnknownF4;
                 UnknownF4 = 0;
                 if (Unknown48) {
@@ -1374,14 +1374,14 @@ int cFE3DSavePopup::func_001746E0(int buttons)
             }
         case 0:
             if (UnknownF4->Unknown180) {
-                UnknownF4->func_001DC310();
+                UnknownF4->cleanUp();
                 delete UnknownF4;
                 UnknownF4 = 0;
             }
             break;
         case 1:
             if (UnknownF4->Unknown180) {
-                UnknownF4->func_001DC310();
+                UnknownF4->cleanUp();
                 delete UnknownF4;
                 UnknownF4 = 0;
             }
@@ -1525,13 +1525,13 @@ int cFE3DControllerPopup::func_001746E0(int buttons)
     int first = *Unknown44.Unknown2C;
     int second = *Unknown7C.Unknown2C;
     int result = cFE3DPopup::func_001746E0(buttons);
-    D_00285290.GetPad(0)->setMotorsOn(1);
-    D_00285290.GetPad(1)->setMotorsOn(1);
+    gPadCache.GetPad(0)->setMotorsOn(1);
+    gPadCache.GetPad(1)->setMotorsOn(1);
     if (!first && *Unknown44.Unknown2C) {
-        D_00285290.GetPad(0)->func_0017AA58(1, 10);
+        gPadCache.GetPad(0)->func_0017AA58(1, 10);
     }
     if (!second && *Unknown7C.Unknown2C) {
-        D_00285290.GetPad(1)->func_0017AA58(1, 10);
+        gPadCache.GetPad(1)->func_0017AA58(1, 10);
     }
     return result;
 }
@@ -1756,7 +1756,7 @@ INCLUDE_ASM("_Unknown/tu_001720C0", func_001746E0__17cFE3DCreditsPopupi);
 int cFE3DCreditsPopup::func_001746E0(int buttons)
 {
     if (buttons & 0x120) {
-        D_002C56E8->func_001FAEA0();
+        gpBXAudio->PlayFrontEndSelect();
         return 3;
     }
     if (buttons & 0x880) {
@@ -1852,7 +1852,7 @@ extern "C" void func_00176BD0()
         case 8:
             if (!card.IsBusy()) {
                 card.CleanUp();
-                gGameData.func_00156E18();
+                gGameData.loadReplayRoster();
                 return;
             }
             break;
@@ -1886,9 +1886,9 @@ INCLUDE_ASM("_Unknown/tu_001720C0", func_00176E50__FP14cUnknown295E90ii);
 void func_00176E50(cUnknown295E90* graphics, int textureId, int context)
 {
     if (textureId < 0) {
-        D_002913B0.func_001C5048(-1, context);
+        D_002913B0.SetTexture(-1, context);
     } else {
-        D_002913B0.func_001C5048(textureId, context);
+        D_002913B0.SetTexture(textureId, context);
     }
 }
 #endif
@@ -1897,7 +1897,7 @@ INCLUDE_ASM("_Unknown/tu_001720C0", func_00176E70__FP14cUnknown295E90i);
 #ifdef SKIP_ASM
 void func_00176E70(cUnknown295E90* graphics, int layer)
 {
-    D_002913B0.func_001C52E8(layer);
+    D_002913B0.SetDrawLayer(layer);
 }
 #endif
 
@@ -1912,12 +1912,12 @@ void func_00176E80(cUnknown295E90* graphics, int value)
 INCLUDE_ASM("_Unknown/tu_001720C0", func_00176E90);
 #ifdef SKIP_ASM
 // 92.88%: checked against the assembly; the behaviour is the same; the order of the prologue
-// Goes back to the view before (a copy of tu_0012F290's func_00131848).
+// Goes back to the view before (a copy of tu_0012F290's PopViewport).
 extern "C" void func_00176E90(cUnknown295E90* graphics)
 {
     graphics->View--;
     cUnknown295E90::tView& view = graphics->Views[graphics->View];
-    graphics->func_001319B0(view.X, view.Y, view.W, view.H);
+    graphics->SetViewportWindow(view.X, view.Y, view.W, view.H);
     if (view.Unknown00 == 0) {
         func_00131958(graphics, view.Unknown1C, view.Unknown14, view.Unknown18);
     } else {
@@ -1935,7 +1935,7 @@ extern "C" void func_00176E90(cUnknown295E90* graphics)
         current.Unknown2C = bottom;
         current.Unknown14 = zNear;
         current.Unknown18 = zFar;
-        D_002913B0.func_001C59C0(current.X, current.Y, current.W, current.H, current.Unknown14, current.Unknown18,
+        D_002913B0.SetViewportOrthographic(current.X, current.Y, current.W, current.H, current.Unknown14, current.Unknown18,
                                  current.Unknown20, current.Unknown24, current.Unknown28, current.Unknown2C);
     }
 }
@@ -1950,7 +1950,7 @@ void cUnknown295E90::func_00176FA0(float fov, float zNear, float zFar)
     view.Unknown14 = zNear;
     view.Unknown18 = zFar;
     view.Unknown1C = fov;
-    D_002913B0.func_001C5358(view.X, view.Y, view.W, view.H, zNear, zFar, fov);
+    D_002913B0.SetViewportPerspective(view.X, view.Y, view.W, view.H, zNear, zFar, fov);
 }
 #endif
 
@@ -1962,7 +1962,7 @@ void cUnknown295E90::func_00176FF8(float x, float y, float w, float h)
     Views[View].Y = y;
     Views[View].W = w;
     Views[View].H = h;
-    D_002913B0.func_001C5860(x, y, w, h);
+    D_002913B0.SetViewportWindow(x, y, w, h);
 }
 #endif
 

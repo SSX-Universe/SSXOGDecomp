@@ -47,8 +47,8 @@ extern c2DRender gShapeRenderer;
 
 class cCourseData;
 extern cCourseData gCourseData; // the course data
-void func_00222E98(cCourseData* course, const t4Vector* position, int count);
-extern "C" void func_00223058(cCourseData* course, const t4Vector* position, float range);
+void listGroupsNear(cCourseData* course, const t4Vector* position, int count);
+extern "C" void clipGroups(cCourseData* course, const t4Vector* position, float range);
 void func_001D5D98(cCourseData* course);
 void func_001E8018(cCourseData* course);
 void func_001E84F8(cCourseData* course);
@@ -57,7 +57,7 @@ extern "C" void FILE_exists(const char* name);
 extern "C" void* FILE_loadpack(const char* name, int flags); // loads a file
 void clearLightMats(tLightMats* mats); // render/lightman
 
-extern int D_00296270[13]; // the buckets to draw
+extern int kObjNodeDrawBuckets[13]; // the buckets to draw
 extern const char D_002B6D10[];
 extern const char D_002B6D28[];
 extern const char D_002B6D40[];
@@ -91,8 +91,8 @@ struct tFenceMesh : public cMdrModel {
     void func_001BFF98(tInstanceRecord* inst, t4Vector* top, t4Vector* base); // fills it from the instance's mesh
     tFenceMesh();
     virtual ~tFenceMesh();
-    void* func_001C06D0();
-    void func_001C06F0(const tInstanceRecord* inst, const t4Matrix* matrix);
+    void* getColumns();
+    void render(const tInstanceRecord* inst, const t4Matrix* matrix);
 
     /* 0x30 */ int Used;
     /* 0x34 */ int Unknown34;
@@ -131,17 +131,17 @@ public:
 };
 #endif
 
-INCLUDE_ASM("object/objnodes", func_001BF300);
+INCLUDE_ASM("object/objnodes", renderObjectBuckets);
 #ifdef SKIP_ASM
-extern "C" void func_001BF300(cGame* game)
+extern "C" void renderObjectBuckets(cGame* game)
 {
     for (int i = 0; i < 13; i++) {
-        gBucketMan.renderBucket(D_00296270[i]);
+        gBucketMan.renderBucket(kObjNodeDrawBuckets[i]);
     }
 }
 #endif
 
-INCLUDE_ASM("object/objnodes", func_001BF350__FP5cGame);
+INCLUDE_ASM("object/objnodes", renderGame__FP5cGame);
 #ifdef SKIP_ASM
 // Descriptive name: the states that are a race.
 static inline bool isRacing(int state) { return state != 0 && state < 10; }
@@ -149,7 +149,7 @@ static inline bool isRacing(int state) { return state != 0 && state < 10; }
 // 88.43%: checked against the assembly; the behaviour is the same; registers, the address of D_002852F8 and layout
 // differ.
 // Draws the frame: every view in turn, then the fade, the frame rate and the menu.
-void func_001BF350(cGame* game)
+void renderGame(cGame* game)
 {
     char* members = reinterpret_cast<char*>(game);
     if (*reinterpret_cast<float*>(members + 0x64) < 0.0f) {
@@ -195,10 +195,10 @@ void func_001BF350(cGame* game)
 
     D_00295E90.func_0011ECF8(0);
     float fade = 0.0f;
-    D_002913B0.func_001CB610();
+    D_002913B0.ClearFlareQueues();
     for (int i = 0; i < game->NumViews; i++) {
         game->CurrentView = i;
-        D_00295E90.func_001C0958(*reinterpret_cast<const tRect*>(members + 0x90 + i * 0x80));
+        D_00295E90.SetViewportWindow(*reinterpret_cast<const tRect*>(members + 0x90 + i * 0x80));
         char* view = members + 0x90 + game->CurrentView * 0x80;
         func_00131958(&D_00295E90, *reinterpret_cast<float*>(view + 0x70), *reinterpret_cast<float*>(view + 0x74),
                       range);
@@ -207,13 +207,13 @@ void func_001BF350(cGame* game)
         func_00131838(&D_00295E90);
         D_00295E90.func_0011ED48(0);
         int layer = D_00295E90.getDrawLayer();
-        D_00295E90.func_0011ED18(3);
-        func_001BF300(game);
-        D_00295E90.func_0011ED18(layer);
+        D_00295E90.SetDrawLayer(3);
+        renderObjectBuckets(game);
+        D_00295E90.SetDrawLayer(layer);
         layer = D_00295E90.getDrawLayer();
-        D_00295E90.func_0011ED18(2);
+        D_00295E90.SetDrawLayer(2);
         (*reinterpret_cast<cPS2BezierMan**>(reinterpret_cast<char*>(&D_002852F8) + 0x6D8))->DrawPatches();
-        D_00295E90.func_0011ED18(layer);
+        D_00295E90.SetDrawLayer(layer);
         float amount = *reinterpret_cast<float*>(members + 0x108 + game->CurrentView * 0x80);
         if (fade < amount) {
             fade = amount;
@@ -231,14 +231,14 @@ void func_001BF350(cGame* game)
         D_002913B0.Unknown22C[3] = fptoui((1.0f - amount) * 128.0f);
     }
 
-    D_00295E90.func_001319B0(0.0f, 0.0f, D_002913B0.Unknown240, D_002913B0.Unknown244);
+    D_00295E90.SetViewportWindow(0.0f, 0.0f, D_002913B0.Unknown240, D_002913B0.Unknown244);
     D_00295E90.setOrtho(0.0f, 0.0f, 640.0f, 480.0f, 0.0f, 1000.0f);
 
     if (*reinterpret_cast<int*>(reinterpret_cast<char*>(&D_002852F8) + 0x784)) {
         int layer = D_00295E90.getDrawLayer();
-        D_00295E90.func_0011ED18(0x13);
+        D_00295E90.SetDrawLayer(0x13);
         D_00295E90.func_0011ED38(1);
-        D_00295E90.func_0011ED28(2, 2, 0.08f);
+        D_00295E90.SetPixelTest(2, 2, 0.08f);
         tRGB yellow;
         *reinterpret_cast<float*>(reinterpret_cast<char*>(&gShapeRenderer) + 0x10) = 0.002f;
         yellow.R = 1.0f;
@@ -246,9 +246,9 @@ void func_001BF350(cGame* game)
         yellow.B = 0.0f;
         gShapeRenderer.setColour(yellow);
         (*reinterpret_cast<cFont**>(members + 0x58))->func_001A1260(10.0f, 100.0f, "FPS=%4.2f", *reinterpret_cast<float*>(members + 0x64));
-        D_00295E90.func_0011ED28(1, 2, 0.08f);
+        D_00295E90.SetPixelTest(1, 2, 0.08f);
         D_00295E90.func_0011ED38(0);
-        D_00295E90.func_0011ED18(layer);
+        D_00295E90.SetDrawLayer(layer);
     }
 
     if (gMenuSystem.isActive()) {
@@ -279,8 +279,8 @@ extern "C" void func_001BF988()
             range = D_002852F8.getGame()->CourseConf->Unknown64;
         }
     }
-    func_00222E98(&gCourseData, position, 4);
-    func_00223058(&gCourseData, position, range);
+    listGroupsNear(&gCourseData, position, 4);
+    clipGroups(&gCourseData, position, range);
     func_001D5D98(&gCourseData);
 }
 #endif
@@ -347,15 +347,15 @@ void cUnknown2B6DB0::func_001BFB38()
     tLightMats lights;
     clearLightMats(&lights);
     int layer = D_00295E90.getDrawLayer();
-    D_00295E90.func_0011ED18(0);
+    D_00295E90.SetDrawLayer(0);
     D_00295E90.func_0011ECF8(1);
     D_00295E90.func_0011ED38(1);
-    D_00295E90.func_0011ED28(2, 0, 0.08f);
+    D_00295E90.SetPixelTest(2, 0, 0.08f);
     func_0021A7E8(reinterpret_cast<const tInstanceRecord*>(&matrix), reinterpret_cast<const t4Matrix*>(&lights));
-    D_00295E90.func_0011ED28(0, 2, 0.08f);
+    D_00295E90.SetPixelTest(0, 2, 0.08f);
     D_00295E90.func_0011ED38(0);
     D_00295E90.func_0011ECF8(0);
-    D_00295E90.func_0011ED18(layer);
+    D_00295E90.SetDrawLayer(layer);
 }
 #endif
 
@@ -525,10 +525,10 @@ void tFenceMesh::func_001BFF98(tInstanceRecord* inst, t4Vector* top, t4Vector* b
 }
 #endif
 
-INCLUDE_ASM("object/objnodes", func_001C06D0__10tFenceMesh);
+INCLUDE_ASM("object/objnodes", getColumns__10tFenceMesh);
 #ifdef SKIP_ASM
 // The columns the node fills in, in the first mesh of the file.
-void* tFenceMesh::func_001C06D0()
+void* tFenceMesh::getColumns()
 {
     char* mesh = *reinterpret_cast<char**>(File + 0x24);
     ASSERT(*reinterpret_cast<int*>(mesh + 0x2C) == 0x370);
@@ -536,9 +536,9 @@ void* tFenceMesh::func_001C06D0()
 }
 #endif
 
-INCLUDE_ASM("object/objnodes", func_001C06F0__10tFenceMeshPC15tInstanceRecordPC8t4Matrix);
+INCLUDE_ASM("object/objnodes", render__10tFenceMeshPC15tInstanceRecordPC8t4Matrix);
 #ifdef SKIP_ASM
-void tFenceMesh::func_001C06F0(const tInstanceRecord* inst, const t4Matrix* matrix)
+void tFenceMesh::render(const tInstanceRecord* inst, const t4Matrix* matrix)
 {
     char* mesh = *reinterpret_cast<char**>(File + 0x24);
     void* materials = Materials;
@@ -550,7 +550,7 @@ void tFenceMesh::func_001C06F0(const tInstanceRecord* inst, const t4Matrix* matr
 }
 #endif
 
-INCLUDE_ASM("object/objnodes", _GLOBAL_$I$func_001BF300);
+INCLUDE_ASM("object/objnodes", _GLOBAL_$I$renderObjectBuckets);
 
 INCLUDE_ASM("object/objnodes", func_001C0830__FP9c2DRenderRC8t3Vector);
 #ifdef SKIP_ASM
@@ -572,7 +572,7 @@ INCLUDE_ASM("object/objnodes", func_001C0850__14cUnknown295E90i);
 #ifdef SKIP_ASM
 void cUnknown295E90::func_001C0850(int layer)
 {
-    D_002913B0.func_001C52E8(layer);
+    D_002913B0.SetDrawLayer(layer);
 }
 #endif
 
@@ -580,7 +580,7 @@ INCLUDE_ASM("object/objnodes", func_001C0860__14cUnknown295E90iif);
 #ifdef SKIP_ASM
 void cUnknown295E90::func_001C0860(int value, int value2, float f)
 {
-    D_002913B0.func_001C5238(value, value2, f, 1);
+    D_002913B0.SetPixelTest(value, value2, f, 1);
 }
 #endif
 
@@ -600,25 +600,25 @@ void cUnknown295E90::func_001C0880(int value)
 }
 #endif
 
-INCLUDE_ASM("object/objnodes", func_001C0890__14cUnknown295E90);
+INCLUDE_ASM("object/objnodes", ApplyView__14cUnknown295E90);
 #ifdef SKIP_ASM
-void cUnknown295E90::func_001C0890()
+void cUnknown295E90::ApplyView()
 {
-    D_002913B0.func_001C5918();
+    D_002913B0.ApplyView();
 }
 #endif
 
-INCLUDE_ASM("object/objnodes", func_001C08A0__14cUnknown295E90fff);
+INCLUDE_ASM("object/objnodes", setPerspective__14cUnknown295E90fff);
 #ifdef SKIP_ASM
 // A perspective view of the current rectangle.
-void cUnknown295E90::func_001C08A0(float fov, float zNear, float zFar)
+void cUnknown295E90::setPerspective(float fov, float zNear, float zFar)
 {
     tView& view = Views[View];
     view.Unknown00 = 0;
     view.Unknown14 = zNear;
     view.Unknown18 = zFar;
     view.Unknown1C = fov;
-    D_002913B0.func_001C5358(view.X, view.Y, view.W, view.H, zNear, zFar, fov);
+    D_002913B0.SetViewportPerspective(view.X, view.Y, view.W, view.H, zNear, zFar, fov);
 }
 #endif
 
@@ -630,7 +630,7 @@ void cUnknown295E90::func_001C08F8(float x, float y, float w, float h)
     Views[View].Y = y;
     Views[View].W = w;
     Views[View].H = h;
-    D_002913B0.func_001C5860(x, y, w, h);
+    D_002913B0.SetViewportWindow(x, y, w, h);
 }
 #endif
 
@@ -638,15 +638,15 @@ INCLUDE_ASM("object/objnodes", func_001C0948__14cUnknown295E90);
 #ifdef SKIP_ASM
 void cUnknown295E90::func_001C0948()
 {
-    D_002913B0.func_001C4CA0();
+    D_002913B0.DrawFrame();
 }
 #endif
 
-INCLUDE_ASM("object/objnodes", func_001C0958__14cUnknown295E90RC5tRect);
+INCLUDE_ASM("object/objnodes", SetViewportWindow__14cUnknown295E90RC5tRect);
 #ifdef SKIP_ASM
-void cUnknown295E90::func_001C0958(const tRect& rect)
+void cUnknown295E90::SetViewportWindow(const tRect& rect)
 {
-    func_001319B0(rect.X, rect.Y, rect.W, rect.H);
+    SetViewportWindow(rect.X, rect.Y, rect.W, rect.H);
 }
 #endif
 

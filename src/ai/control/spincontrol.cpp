@@ -274,12 +274,12 @@ void cSpinControl::gainFocus(int previous)
         cSpinControlState::MaxSpinSpeed = SpinSpeed;
         cSpinControlState::MinSpinSpeed = SpinSpeed * 0.3f;
         cSpinControlState::LeastSpinSpeed = SpinSpeed < 1.39626336f ? SpinSpeed : 1.39626336f;
-        D_002C56E8->func_00200780(this);
+        gpBXAudio->func_00200780(this);
     } else if (SpinSpeed < 0.0f) {
         cSpinControlState::MinSpinSpeed = SpinSpeed;
         cSpinControlState::MaxSpinSpeed = SpinSpeed * 0.3f;
         cSpinControlState::LeastSpinSpeed = -SpinSpeed < 1.39626336f ? -SpinSpeed : 1.39626336f;
-        D_002C56E8->func_00200780(this);
+        gpBXAudio->func_00200780(this);
     } else {
         cSpinControlState::LeastSpinSpeed = 0.0f;
         cSpinControlState::MaxSpinSpeed = 0.0f;
@@ -289,12 +289,12 @@ void cSpinControl::gainFocus(int previous)
         cSpinControlState::MaxFlipSpeed = FlipSpeed;
         cSpinControlState::MinFlipSpeed = FlipSpeed * 0.3f;
         cSpinControlState::LeastFlipSpeed = FlipSpeed < 1.39626336f ? FlipSpeed : 1.39626336f;
-        D_002C56E8->func_002004E8(this);
+        gpBXAudio->func_002004E8(this);
     } else if (FlipSpeed < 0.0f) {
         cSpinControlState::MinFlipSpeed = FlipSpeed;
         cSpinControlState::MaxFlipSpeed = FlipSpeed * 0.3f;
         cSpinControlState::LeastFlipSpeed = -FlipSpeed < 1.39626336f ? -FlipSpeed : 1.39626336f;
-        D_002C56E8->func_002004E8(this);
+        gpBXAudio->func_002004E8(this);
     } else {
         LeastFlipSpeed = 0.0f;
         cSpinControlState::MaxFlipSpeed = 0.0f;
@@ -375,7 +375,7 @@ void cSpinControl::update(const tControlCmd& cmd)
             cUnknown151980* player = reinterpret_cast<cUnknown151980*>(Unknown6CF4);
             int animation = player->Unknown08;
             if (animation == 0x6B || animation == 0x6C) {
-                float frame = player->func_00150E78();
+                float frame = player->getClipProgress();
                 float turned = (frame - cSpinControlState::OutOfSpinPercent) * 3.1415927f;
                 cSpinControlState::OutOfSpinPercent = frame;
                 if (IsRidingFakie) {
@@ -444,13 +444,13 @@ void cSpinControl::update(const tControlCmd& cmd)
         if (EA::Math::fAbs(SpinSpeed) < 0.7f && EA::Math::fAbs(FlipSpeed) < 0.7f) {
             cUnknown151980* player = reinterpret_cast<cUnknown151980*>(Unknown6CF4);
             if (player->Unknown08 == 0x6B || player->Unknown08 == 0x6C) {
-                if (!player->func_00150F10()) {
+                if (!player->isClipFinished()) {
                     break;
                 }
             }
             if (isClipType(reinterpret_cast<cUnknown151980*>(Unknown6CF4)->Unknown08, 0xC) ||
                 isClipType(reinterpret_cast<cUnknown151980*>(Unknown6CF4)->Unknown08, 0xD)) {
-                func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x52, 0, 5);
+                playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x52, 0, 5);
             }
             getScoring()->func_001377B8();
             AirCycle.clear();
@@ -613,7 +613,7 @@ void cUnknown7E0Control::update(const tControlCmd& cmd)
         cUnknown151980* player = reinterpret_cast<cUnknown151980*>(Unknown6CF4);
         player->setHeadingOffset(IsRidingFakie ? 3.1415927f : 0.0f);
         player->Unknown0C = IsRidingFakie != 0;
-        func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x54, 0, 5);
+        playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x54, 0, 5);
     } else {
         func_00111E20();
         if (0.0f < Velocity.Vector.Z) {
@@ -634,13 +634,13 @@ void cUnknown7E0Control::update(const tControlCmd& cmd)
         func_00111AF8(stick.getUnknown11(), (*reinterpret_cast<const int*>(&cmd) >> 12) & 1);
         if (tUnknown7E0ControlState::Unknown10) {
             if (moving) {
-                func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x51, 0, 5);
+                playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x51, 0, 5);
                 tUnknown7E0ControlState::Unknown10 = 0;
             } else {
                 free = false;
             }
         } else if (!tUnknown7E0ControlState::Unknown14) {
-            func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x51, 0, 5);
+            playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x51, 0, 5);
         }
         float x;
         float y;
@@ -681,21 +681,21 @@ void cUnknown7E0Control::update(const tControlCmd& cmd)
                 angle = arcTangent(y, x);
             }
             if (2.3561945f < angle || angle < -2.3561945f) {
-                func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x5C, 0, 5);
+                playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x5C, 0, 5);
             } else if (1.57079637f < angle && angle < 3.1415927f) {
-                func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x58, 0, 5);
+                playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x58, 0, 5);
             } else if (0.785398185f < angle && angle < 2.3561945f) {
-                func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x56, 0, 5);
+                playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x56, 0, 5);
             } else if (0.0f < angle && angle < 1.57079637f) {
-                func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x57, 0, 5);
+                playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x57, 0, 5);
             } else if (-0.785398185f < angle && angle < 0.785398185f) {
-                func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x5B, 0, 5);
+                playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x5B, 0, 5);
             } else if (-1.57079637f < angle && angle < 0.0f) {
-                func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x59, 0, 5);
+                playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x59, 0, 5);
             } else if (-2.3561945f < angle && angle < -0.785398185f) {
-                func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x55, 0, 5);
+                playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x55, 0, 5);
             } else if (-3.1415927f < angle && angle < -1.57079637f) {
-                func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x5A, 0, 5);
+                playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x5A, 0, 5);
             }
             flagEventBoostPowerUp(getScoring()->evLateSpin(IsRidingFakie));
             setControlState(0x10);

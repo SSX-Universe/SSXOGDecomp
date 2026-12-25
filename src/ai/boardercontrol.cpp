@@ -214,7 +214,7 @@ bool cBoarder::func_00111670(int hold, int trick)
                 getScoring()->func_001370C8(reinterpret_cast<cUnknown151980*>(Unknown6CF4)->Unknown08);
             }
             GrabHoldTicks++;
-            D_002C56E8->func_00200A18(this);
+            gpBXAudio->func_00200A18(this);
         }
         if (hold && TweakState == 0 && !reinterpret_cast<cUnknown151980*>(Unknown6CF4)->func_00150EE0()) {
             TweakState = 2;
@@ -226,13 +226,13 @@ bool cBoarder::func_00111670(int hold, int trick)
             }
         }
         if (CurGrab != trick || TweakState != 0) {
-            D_002C56E8->FadeRiderSound(this);
+            gpBXAudio->FadeRiderSound(this);
             player = reinterpret_cast<cUnknown151980*>(Unknown6CF4);
             if (isClipType(player->Unknown08, 0x10)) {
                 player->func_00111F90(0x10);
             } else {
                 if (!player->func_00150EE0()) {
-                    if (func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x52, 0, 5) == 0x1A6) {
+                    if (playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x52, 0, 5) == 0x1A6) {
                         getScoring()->func_001370C8(reinterpret_cast<cUnknown151980*>(Unknown6CF4)->Unknown08);
                     }
                 }
@@ -258,82 +258,82 @@ bool cBoarder::func_00111670(int hold, int trick)
             int anim = 0x1A6;
             switch (trick) {
             case 0:
-                anim = func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0xB8, 0, 5);
+                anim = playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0xB8, 0, 5);
                 break;
             case 1:
-                anim = func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0xB9, 0, 5);
+                anim = playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0xB9, 0, 5);
                 break;
             case 2:
-                anim = func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0xBA, 0, 5);
+                anim = playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0xBA, 0, 5);
                 break;
             case 3:
-                anim = func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0xBB, 0, 5);
+                anim = playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0xBB, 0, 5);
                 break;
             case 4:
-                anim = func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0xD1, 0, 5);
+                anim = playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0xD1, 0, 5);
                 break;
             case 5:
-                anim = func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0xBC, 0, 5);
+                anim = playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0xBC, 0, 5);
                 break;
             case 6:
-                anim = func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0xBD, 0, 5);
+                anim = playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0xBD, 0, 5);
                 break;
             case 7:
-                anim = func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0xBE, 0, 5);
+                anim = playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0xBE, 0, 5);
                 break;
             case 8:
-                anim = func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0xBF, 0, 5);
+                anim = playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0xBF, 0, 5);
                 break;
             case 9:
-                anim = func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0xC0, 0, 5);
+                anim = playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0xC0, 0, 5);
                 break;
             case 10:
-                anim = func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0xC1, 0, 5);
+                anim = playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0xC1, 0, 5);
                 break;
             case 11:
-                anim = func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0xC2, 0, 5);
+                anim = playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0xC2, 0, 5);
                 break;
             case 12:
-                anim = func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0xC3, 0, 5);
+                anim = playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0xC3, 0, 5);
                 break;
             case 13:
-                anim = func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0xC4, 0, 5);
+                anim = playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0xC4, 0, 5);
                 break;
             case 14:
-                anim = func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0xC5, 0, 5);
+                anim = playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0xC5, 0, 5);
                 break;
             case 15:
-                anim = func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0xC6, 0, 5);
+                anim = playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0xC6, 0, 5);
                 break;
             case 16:
-                anim = func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0xC7, 0, 5);
+                anim = playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0xC7, 0, 5);
                 break;
             case 17:
-                anim = func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0xC8, 0, 5);
+                anim = playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0xC8, 0, 5);
                 break;
             case 18:
-                anim = func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0xC9, 0, 5);
+                anim = playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0xC9, 0, 5);
                 break;
             case 19:
-                anim = func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0xCA, 0, 5);
+                anim = playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0xCA, 0, 5);
                 break;
             case 20:
-                anim = func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0xCB, 0, 5);
+                anim = playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0xCB, 0, 5);
                 break;
             case 21:
-                anim = func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0xCE, 0, 5);
+                anim = playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0xCE, 0, 5);
                 break;
             case 22:
-                anim = func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0xCC, 0, 5);
+                anim = playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0xCC, 0, 5);
                 break;
             case 23:
-                anim = func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0xCD, 0, 5);
+                anim = playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0xCD, 0, 5);
                 break;
             case 24:
-                anim = func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0xCF, 0, 5);
+                anim = playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0xCF, 0, 5);
                 break;
             case 25:
-                anim = func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0xD0, 0, 5);
+                anim = playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0xD0, 0, 5);
                 break;
             }
             reinterpret_cast<cUnknown151980*>(Unknown6CF4)->Unknown10Rate = 1.0f;
@@ -376,16 +376,16 @@ void cBoarder::func_00111AF8(int first, int second)
     reinterpret_cast<cUnknown151980*>(Unknown6CF4)->Unknown14 = 0x1FFE;
     if (first) {
         if (IsRidingFakie) {
-            func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x3A, 0, 5);
+            playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x3A, 0, 5);
         } else {
-            func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x3B, 0, 5);
+            playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x3B, 0, 5);
         }
         Unknown1E0 = 2;
     } else if (second) {
         if (IsRidingFakie) {
-            func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x3B, 0, 5);
+            playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x3B, 0, 5);
         } else {
-            func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x3A, 0, 5);
+            playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x3A, 0, 5);
         }
         Unknown1E0 = 3;
     }
@@ -408,9 +408,9 @@ void cBoarder::func_00111C18()
             Unknown1E0 = 1;
             reinterpret_cast<cUnknown151980*>(Unknown6CF4)->Unknown14 = 0x1FE0;
             if (crouch < 0.2f) {
-                func_0014CD18(reinterpret_cast<int>(Unknown6CF4), size > 0.8000276f ? 0x3E : 0x3D, 0, 5);
+                playBoarderClip(reinterpret_cast<int>(Unknown6CF4), size > 0.8000276f ? 0x3E : 0x3D, 0, 5);
             } else if (crouch > 0.9f) {
-                func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x3C, 0, 5);
+                playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x3C, 0, 5);
             }
             reinterpret_cast<cUnknown151980*>(Unknown6CF4)->Unknown14 = 0xFFFFFFFF;
         }
@@ -440,10 +440,10 @@ void cBoarder::func_00111D30()
             }
             if (found) {
                 player->Unknown14 = 0x1FFE;
-                func_0014CD18(reinterpret_cast<int>(player), 0x44, 0, 5);
+                playBoarderClip(reinterpret_cast<int>(player), 0x44, 0, 5);
                 reinterpret_cast<cUnknown151980*>(Unknown6CF4)->Unknown14 = 0xFFFFFFFF;
                 Unknown1E0 = 4;
-                D_002C56E8->func_001F26A0(this);
+                gpBXAudio->func_001F26A0(this);
             }
         }
     }
@@ -457,7 +457,7 @@ void cBoarder::func_00111E20()
     cUnknown151980* player = reinterpret_cast<cUnknown151980*>(Unknown6CF4);
     if (player->Unknown08 != 0x45 && Unknown1E0 == 0) {
         player->Unknown14 = 0x1DC0;
-        func_0014CD18(reinterpret_cast<int>(player), 0x45, 0, 5);
+        playBoarderClip(reinterpret_cast<int>(player), 0x45, 0, 5);
         reinterpret_cast<cUnknown151980*>(Unknown6CF4)->Unknown14 = 0xFFFFFFFF;
         Unknown1E0 = 6;
     }

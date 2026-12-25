@@ -30,7 +30,7 @@ void MemPool_Free(tMemPool* pool, void* block);
 }
 
 // This game's pad cache is an object of its own; Tricky reaches it through the application (D_00337C58->Pads).
-extern cPadCache D_00285290;
+extern cPadCache gPadCache;
 // The language. Tricky tests the application's Unknown58 against kLanguageJapanese (4) where this game tests 1.
 extern int D_00285308[];
 
@@ -505,7 +505,7 @@ INCLUDE_ASM("util/menu", input__8cMenuSys);
 #ifdef SKIP_ASM
 void cMenuSys::input()
 {
-    int key = D_00285290.func_00182690(0);
+    int key = gPadCache.func_00182690(0);
     Key = static_cast<tMenuKeys>(key);
     if (D_00285308[0] == 1) {
         if (key == kMenuKeySelect || key == 100) {
@@ -549,7 +549,7 @@ INCLUDE_ASM("util/menu", isKey__8cMenuSysi);
 #ifdef SKIP_ASM
 bool cMenuSys::isKey(int key)
 {
-    return D_00285290.GetPad(ActivePad)->Key == key;
+    return gPadCache.GetPad(ActivePad)->Key == key;
 }
 #endif
 
@@ -557,7 +557,7 @@ INCLUDE_ASM("util/menu", func_0018E9E0__8cMenuSysi);
 #ifdef SKIP_ASM
 int cMenuSys::func_0018E9E0(int mask)
 {
-    return D_00285290.GetPad(ActivePad)->Buttons & mask;
+    return gPadCache.GetPad(ActivePad)->Buttons & mask;
 }
 #endif
 
@@ -1732,8 +1732,8 @@ INCLUDE_ASM("util/menu", preRender__5cMenu);
 void cMenu::preRender()
 {
     SavedDrawLayer = D_00295E90.getDrawLayer();
-    D_00295E90.func_0011ED18(0xC);
-    D_00295E90.func_0011ED28(2, 2, 0.08f);
+    D_00295E90.SetDrawLayer(0xC);
+    D_00295E90.SetPixelTest(2, 2, 0.08f);
 }
 #endif
 
@@ -1741,8 +1741,8 @@ INCLUDE_ASM("util/menu", postRender__5cMenu);
 #ifdef SKIP_ASM
 void cMenu::postRender()
 {
-    D_00295E90.func_0011ED18(SavedDrawLayer);
-    D_00295E90.func_0011ED28(1, 2, 0.08f);
+    D_00295E90.SetDrawLayer(SavedDrawLayer);
+    D_00295E90.SetPixelTest(1, 2, 0.08f);
 }
 #endif
 
@@ -1753,7 +1753,7 @@ INCLUDE_ASM("util/menu", drawBox__FG5tRectG4tRGBi);
 // Fills the box and draws its edges, lighter at the top and left and darker at the bottom and right.
 void drawBox(tRect rect, tRGB colour, int)
 {
-    D_00295E90.func_0011ED18(0xB);
+    D_00295E90.SetDrawLayer(0xB);
     D_00295E90.func_0011ECD8(-1, 1);
     D_00295E90.func_0011ED48(GM_BLEND_ALPHA);
     gShapeRenderer.setColour(colour, 0.5f);
@@ -1767,7 +1767,7 @@ void drawBox(tRect rect, tRGB colour, int)
     gShapeRenderer.setColour(dark, 0.5f);
     gShapeRenderer.drawLine(rect.X + 0.5f, rect.Y + rect.H - 0.5f, rect.X + rect.W - 0.5f, rect.Y + rect.H - 0.5f);
     gShapeRenderer.drawLine(rect.X + rect.W - 0.5f, rect.Y + 0.5f, rect.X + rect.W - 0.5f, rect.Y + rect.H - 0.5f);
-    D_00295E90.func_0011ED18(0xC);
+    D_00295E90.SetDrawLayer(0xC);
 }
 #endif
 
@@ -2025,9 +2025,9 @@ INCLUDE_ASM("util/menu", func_00193060__14cUnknown295E90ii);
 void cUnknown295E90::func_00193060(int textureId, int context)
 {
     if (textureId < 0) {
-        D_002913B0.func_001C5048(-1, context);
+        D_002913B0.SetTexture(-1, context);
     } else {
-        D_002913B0.func_001C5048(textureId, context);
+        D_002913B0.SetTexture(textureId, context);
     }
 }
 #endif
@@ -2036,7 +2036,7 @@ INCLUDE_ASM("util/menu", func_00193080__14cUnknown295E90i);
 #ifdef SKIP_ASM
 void cUnknown295E90::func_00193080(int layer)
 {
-    D_002913B0.func_001C52E8(layer);
+    D_002913B0.SetDrawLayer(layer);
 }
 #endif
 
@@ -2044,7 +2044,7 @@ INCLUDE_ASM("util/menu", func_00193090__14cUnknown295E90iif);
 #ifdef SKIP_ASM
 void cUnknown295E90::func_00193090(int value, int value2, float f)
 {
-    D_002913B0.func_001C5238(value, value2, f, 1);
+    D_002913B0.SetPixelTest(value, value2, f, 1);
 }
 #endif
 

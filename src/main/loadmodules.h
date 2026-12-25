@@ -171,8 +171,8 @@ int ASYNCFILE_release(int handle, void** out, int* size);
 // The path of the picture archive the loading screens open (data/textures/ps2load.big).
 extern char D_003463D8[];
 
-// The sound system object (D_002C56E8).
-extern cBXAudio* D_002C56E8;
+// The sound system object (gpBXAudio).
+extern cBXAudio* gpBXAudio;
 
 // This game's loading screens (main/loadmodules, 0x2167D8-0x217948), written from its assembly. They are not
 // Tricky's: a module here has four virtual functions and draws from the vertical-blank handler while the main

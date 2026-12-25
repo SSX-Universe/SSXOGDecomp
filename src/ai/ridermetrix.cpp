@@ -32,7 +32,7 @@ extern const char* D_002C42A0[];
 extern char D_002AB678[];
 extern int D_00284E18[];
 extern cGameData gGameData;
-extern tTrickName D_002780B8[];
+extern tTrickName kTrickBooks[];
 extern "C" int sprintf(char* buffer, const char* format, ...);
 // The special tricks by the spin (which way and how far) and the flips; the second table for a steep take-off.
 extern unsigned char gKickerSpecial[][7][4];
@@ -42,7 +42,7 @@ struct tScoringRiderEntry {
     char Unknown00[0x54];
     signed char Unknown54;
 };
-extern cBXAudio* D_002C56E8;
+extern cBXAudio* gpBXAudio;
 extern float D_002C4308[];
 
 // tTrickNameDef's fields as one 64-bit word, which the writes here take it for (descriptive name).
@@ -63,7 +63,7 @@ struct tTrickNameBits {
     unsigned long toLate : 2;
 };
 
-// The two words of the sound object (D_002C56E8) a rail changes (descriptive names).
+// The two words of the sound object (gpBXAudio) a rail changes (descriptive names).
 struct tRiderVoiceState {
     char Unknown00000[0x8BB38];
     int Unknown8BB38;
@@ -222,7 +222,7 @@ INCLUDE_ASM("ai/ridermetrix", func_00136DC8__12cRiderMetrixif);
 #ifdef SKIP_ASM
 void cRiderMetrix::func_00136DC8(int kind, float value)
 {
-    D_002C56E8->func_001F2050();
+    gpBXAudio->func_001F2050();
     if (kind) {
         addHUDfx(0xB, EA::Math::floatToInt(value), 2.5f);
     } else {
@@ -246,7 +246,7 @@ INCLUDE_ASM("ai/ridermetrix", func_00136E80__12cRiderMetrix);
 void cRiderMetrix::func_00136E80()
 {
     if (func_00138820()) {
-        D_002C56E8->func_001F1698();
+        gpBXAudio->func_001F1698();
     }
     addHUDfx(0xE, -1, 1.5f);
 }
@@ -696,7 +696,7 @@ INCLUDE_ASM("ai/ridermetrix", evTakeoff__12cRiderMetrixiiii);
 float cRiderMetrix::evTakeoff(int arg, int a, int b, int c)
 {
     if (func_00138820()) {
-        tRiderVoiceState* voice = reinterpret_cast<tRiderVoiceState*>(D_002C56E8);
+        tRiderVoiceState* voice = reinterpret_cast<tRiderVoiceState*>(gpBXAudio);
         voice->Unknown8BB38 = 0;
         voice->Unknown8BB3C = 1;
     }
@@ -897,9 +897,9 @@ void cRiderMetrix::addTrick(const tTrickName* trick, bool bonus)
     gGenTrickName(Text, trick);
     if (func_00138820()) {
         if (bonus) {
-            D_002C56E8->func_001F1708();
+            gpBXAudio->func_001F1708();
         } else {
-            D_002C56E8->func_001F0B28(reinterpret_cast<tSpeechTrick*>(const_cast<tTrickName*>(trick)), getCurTrickPointsWithMult());
+            gpBXAudio->SayTrick(reinterpret_cast<tSpeechTrick*>(const_cast<tTrickName*>(trick)), getCurTrickPointsWithMult());
         }
     }
     if (bonus) {
@@ -1243,13 +1243,13 @@ void func_00138540(cRiderMetrix* scoring, const tTrickName* trick)
     if (player < 0) {
         return;
     }
-    int* done = gGameData.func_00154A38(player);
-    int* done2 = gGameData.func_00154A70(
+    int* done = gGameData.getTrickBook(player);
+    int* done2 = gGameData.getNewTricks(
         reinterpret_cast<const tScoringRiderEntry*>(scoring->Rider->Entry)->Unknown54);
     int first = D_00284E18[done[0]] * 50;
     int found = -1;
     for (int i = first; i < first + 50; i++) {
-        if (name.Word0 == D_002780B8[i].Word0 && name.Word1 == D_002780B8[i].Word1) {
+        if (name.Word0 == kTrickBooks[i].Word0 && name.Word1 == kTrickBooks[i].Word1) {
             found = i % 50;
             break;
         }
@@ -1265,7 +1265,7 @@ void func_00138540(cRiderMetrix* scoring, const tTrickName* trick)
     if (!((ticked[high] >> found) & 1) && !(((done + 1)[high] >> found) & 1)) {
         ticked[high] |= 1 << found;
         done2[high] |= 1 << found;
-        D_002C56E8->func_00201088();
+        gpBXAudio->PlayTrickGoalSound();
     }
 }
 #endif
@@ -1279,7 +1279,7 @@ bool cRiderMetrix::func_00138820()
 {
     bool result = false;
     cBoarder* rider = Rider;
-    if (D_002852F8.getGame()->func_001880F0(rider->AIIndex)) {
+    if (D_002852F8.getGame()->isFocusRider(rider->AIIndex)) {
         result = Rider->FinishTime < 0;
     }
     return result;

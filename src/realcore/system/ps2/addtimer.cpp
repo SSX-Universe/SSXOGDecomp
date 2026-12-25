@@ -2,7 +2,7 @@
 
 #ifdef SKIP_ASM
 #include "realthread.h"
-extern void (*D_002A4750[8])(void); // the functions the timer interrupt calls (SSX 3's tmrsub)
+extern void (*tmrsub[8])(void); // the functions the timer interrupt calls (SSX 3's tmrsub)
 #endif
 
 INCLUDE_ASM("realcore/system/ps2/addtimer", TIMER_addtask);
@@ -13,13 +13,13 @@ extern "C" void TIMER_addtask(void (*func)(void))
     int i;
 
     for (i = 0; i < 8; i++) {
-        if (D_002A4750[i] == func) {
+        if (tmrsub[i] == func) {
             return;
         }
     }
     for (i = 0; i < 8; i++) {
-        if (D_002A4750[i] == 0) {
-            D_002A4750[i] = func;
+        if (tmrsub[i] == 0) {
+            tmrsub[i] = func;
             return;
         }
     }
@@ -31,8 +31,8 @@ INCLUDE_ASM("realcore/system/ps2/addtimer", TIMER_removetask);
 extern "C" void TIMER_removetask(void (*func)(void))
 {
     for (int i = 0; i < 8; i++) {
-        if (D_002A4750[i] == func) {
-            D_002A4750[i] = 0;
+        if (tmrsub[i] == func) {
+            tmrsub[i] = 0;
             return;
         }
     }

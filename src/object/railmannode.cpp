@@ -67,7 +67,7 @@ cRollerNode::cRollerNode(const int bucket, tInstanceRecord* inst, cBoarder* ride
         SphTree = *reinterpret_cast<const bxSphereTree*>(end->Unknown30);
     } else {
         hasVelocity = 1;
-        SphTree = *gCourseData.func_002236E8(inst->UnknownC0)->Trees;
+        SphTree = *gCourseData.getSphereTreeInfo(inst->UnknownC0)->Trees;
     }
     Mass = data->Mass;
     Elast = data->Elast;
@@ -138,7 +138,7 @@ cRollerNode::cRollerNode(const int bucket, cBxReplayFrame* data) : cControllerNo
     data->read(reinterpret_cast<char*>(static_cast<cRollerNodeState*>(this)), sizeof(cRollerNodeState));
     ASSERT(cRollerNodeState::StateSize == sizeof(cRollerNodeState));
     cRigidBody::readFromReplayFrame(data);
-    SphTree = *gCourseData.func_002236E8(Instance->UnknownC0)->Trees;
+    SphTree = *gCourseData.getSphereTreeInfo(Instance->UnknownC0)->Trees;
     SphTree.TransformAbs(getBodyPose().toMatrix());
     Unknown2A0.MinPoint = SphTree.transCenter
                  - t4Vector(SphTree.GetRadius(), SphTree.GetRadius(), SphTree.GetRadius(), 0.0f);
@@ -342,7 +342,7 @@ void cRollerNode::startRolling(cBoarder* rider)
             wakeUp();
         }
         if (rider) {
-            D_002C56E8->func_001FEDD0(rider, Instance);
+            gpBXAudio->CollisionSound(rider, Instance);
         }
     }
 }
@@ -598,7 +598,7 @@ cRailNode::~cRailNode()
 {
     Instance->m_iFlags &= 0xFFFF0100;
     Instance->m_iFlags = Instance->m_iFlags | (Instance->m_iFlags >> 16) | 2;
-    tRailResource* rail = func_00223368(&gCourseData.Resolver.RefMan, StateRail.Rail);
+    tRailResource* rail = getRailResource(&gCourseData.Resolver.RefMan, StateRail.Rail);
     rail->Flags = rail->SavedFlags;
 }
 #endif
@@ -655,7 +655,7 @@ INCLUDE_ASM("object/railmannode", func_00127188__9cRailNode);
 #ifdef SKIP_ASM
 void cRailNode::func_00127188()
 {
-    func_00223368(&gCourseData.Resolver.RefMan, StateRail.Rail)->Flags |= 1;
+    getRailResource(&gCourseData.Resolver.RefMan, StateRail.Rail)->Flags |= 1;
 }
 #endif
 
@@ -663,7 +663,7 @@ INCLUDE_ASM("object/railmannode", func_001271B8__9cRailNode);
 #ifdef SKIP_ASM
 void cRailNode::func_001271B8()
 {
-    func_00223368(&gCourseData.Resolver.RefMan, StateRail.Rail)->Flags &= ~1;
+    getRailResource(&gCourseData.Resolver.RefMan, StateRail.Rail)->Flags &= ~1;
 }
 #endif
 
@@ -808,7 +808,7 @@ cLapBoostNode::cLapBoostNode(const int bucket, tInstanceRecord* inst, tMakeLapBo
     StateMaxSpeed = data->MaxSpeed * 100.0f;
     StateDrag = data->Drag;
     for (int i = 0; i < D_002852F8.getGame()->AI->getNumRiders(); i++) {
-        StateUnknown28[i] = D_002852F8.getGame()->func_00189B78(i)->LapsLeft;
+        StateUnknown28[i] = D_002852F8.getGame()->getRider(i)->LapsLeft;
         StateUnknown34[i] = 0;
     }
     OverlapBox.setOwner(this);
@@ -1086,7 +1086,7 @@ void cZBoostNode::update()
                     rider->Position.Vector.Z = StateUnknown2C;
                 } else {
                     if (rider->MotionState == MS_Wipeout) {
-                        rider->func_00109448(t4Vector(rider->Position), t4Vector(rider->Velocity), 0,
+                        rider->putAt(t4Vector(rider->Position), t4Vector(rider->Velocity), 0,
                                              rider->Heading, 0.0f);
                     }
                     t4Vector& velocity = rider->Velocity;
@@ -1391,7 +1391,7 @@ void cTexFlip::init(tInstanceRecord* inst, int texIndex)
                 }
             }
             if (j >= NumMaterials) {
-                Flips[NumMaterials] = func_00223350(&gCourseData.Resolver.RefMan, material->TexFlip);
+                Flips[NumMaterials] = getTexFlip(&gCourseData.Resolver.RefMan, material->TexFlip);
                 Materials[NumMaterials] = material;
                 NumMaterials++;
             }
@@ -1784,10 +1784,10 @@ void cFenceNode::setupFence()
     PrevInstance = 0;
     GridMesh = 0;
     if (!(Instance->m_iFlags & 0x400)) {
-        NextInstance = func_002237F8(&gCourseData, Instance->UnknownC8);
+        NextInstance = findCourseInstance(&gCourseData, Instance->UnknownC8);
     }
     if (!(Instance->m_iFlags & 0x200)) {
-        PrevInstance = func_002237F8(&gCourseData, Instance->UnknownC4);
+        PrevInstance = findCourseInstance(&gCourseData, Instance->UnknownC4);
     }
     Instance->m_iFlags = (Instance->m_iFlags & ~4u) | 2;
     GridMesh = reinterpret_cast<cUnknownGame34*>(D_002852F8.getGame()->Unknown34)->func_001BFE80();
@@ -1810,10 +1810,10 @@ void cFenceNode::updateGrid()
     t4Vector* offset = &Offsets[1];
     int i;
     for (i = 1; i < GRID_COLUMNS; i++) {
-        *offset++ = amplitude * D_00277BC0[i];
+        *offset++ = amplitude * kFenceNetProfile[i];
     }
     for (int j = 0; j < 7; j++) {
-        *offset++ = amplitude * D_00277BC0[8 - j];
+        *offset++ = amplitude * kFenceNetProfile[8 - j];
     }
 }
 #endif
@@ -1880,7 +1880,7 @@ void cFenceNode::render()
         }
     }
     updateGrid();
-    tFenceColumn* column = GridMesh->func_001C06D0();
+    tFenceColumn* column = GridMesh->getColumns();
     t4Vector* top = Top;
     t4Vector* base = Base;
     t3Vector point;
@@ -1937,7 +1937,7 @@ void cFenceNode::render()
     tInstanceRecord* inst = Instance;
     ASSERT((reinterpret_cast<int>(inst) & 0xF) == 0);
     ASSERT((reinterpret_cast<int>(&inst->LightMats) & 0xF) == 0);
-    GridMesh->func_001C06F0(inst, &inst->LightMats);
+    GridMesh->render(inst, &inst->LightMats);
 }
 #endif
 
@@ -2068,7 +2068,7 @@ void cFlagNode::render()
             wave--;
         }
     }
-    tFenceColumn* column = GridMesh->func_001C06D0();
+    tFenceColumn* column = GridMesh->getColumns();
     t4Vector* top = Top;
     t4Vector* base = Base;
     t3Vector point;
@@ -2100,7 +2100,7 @@ void cFlagNode::render()
     tInstanceRecord* inst = Instance;
     ASSERT((reinterpret_cast<int>(inst) & 0xF) == 0);
     ASSERT((reinterpret_cast<int>(&inst->LightMats) & 0xF) == 0);
-    GridMesh->func_001C06F0(inst, &inst->LightMats);
+    GridMesh->render(inst, &inst->LightMats);
 }
 #endif
 
@@ -2648,7 +2648,7 @@ void cCrowdBoxNode::render()
 // Descriptive name: the model a block shows now, that of the instance its kind names for the frame.
 static inline tUVScrollModel* getCrowdModel(const tCrowdRow* row, const tCrowdBlock* block)
 {
-    return getWorldModel(func_002237F8(&gCourseData, row->Kinds[block->Kind]->Frames[block->Frame]));
+    return getWorldModel(findCourseInstance(&gCourseData, row->Kinds[block->Kind]->Frames[block->Frame]));
 }
 #endif
 
@@ -2668,12 +2668,12 @@ void cCrowdBoxNode::func_0012C788(tCrowdRow* row)
         tUVScrollMesh* mesh;
         mesh = model->Meshes[0];
         material = &getWorldMaterials()[mesh->Material];
-        flip = func_00223350(&gCourseData.Resolver.RefMan, material->TexFlip);
+        flip = getTexFlip(&gCourseData.Resolver.RefMan, material->TexFlip);
         ASSERT(block->Texture[0] < flip->NumTextures);
         material->Texture = flip->Textures[block->Texture[0]];
         mesh = model->Meshes[1];
         material = &getWorldMaterials()[mesh->Material];
-        flip = func_00223350(&gCourseData.Resolver.RefMan, material->TexFlip);
+        flip = getTexFlip(&gCourseData.Resolver.RefMan, material->TexFlip);
         ASSERT(block->Texture[1] < flip->NumTextures);
         material->Texture = flip->Textures[block->Texture[1]];
         D_00295E90.func_001BE6D8(model, getWorldMaterials(), reinterpret_cast<const tInstanceRecord*>(&Transforms[0]),
@@ -2699,23 +2699,23 @@ void cCrowdBoxNode::func_0012C968(tCrowdRow* row)
         tUVScrollMesh* mesh;
         mesh = model->Meshes[0];
         material = &getWorldMaterials()[mesh->Material];
-        flip = func_00223350(&gCourseData.Resolver.RefMan, material->TexFlip);
+        flip = getTexFlip(&gCourseData.Resolver.RefMan, material->TexFlip);
         ASSERT(block->Texture[0] < flip->NumTextures);
         material->Texture = flip->Textures[block->Texture[0]];
         mesh = model->Meshes[1];
         material = &getWorldMaterials()[mesh->Material];
-        flip = func_00223350(&gCourseData.Resolver.RefMan, material->TexFlip);
+        flip = getTexFlip(&gCourseData.Resolver.RefMan, material->TexFlip);
         ASSERT(block->Texture[1] < flip->NumTextures);
         material->Texture = flip->Textures[block->Texture[1]];
         block++;
         mesh = model->Meshes[2];
         material = &getWorldMaterials()[mesh->Material];
-        flip = func_00223350(&gCourseData.Resolver.RefMan, material->TexFlip);
+        flip = getTexFlip(&gCourseData.Resolver.RefMan, material->TexFlip);
         ASSERT(block->Texture[0] < flip->NumTextures);
         material->Texture = flip->Textures[block->Texture[0]];
         mesh = model->Meshes[3];
         material = &getWorldMaterials()[mesh->Material];
-        flip = func_00223350(&gCourseData.Resolver.RefMan, material->TexFlip);
+        flip = getTexFlip(&gCourseData.Resolver.RefMan, material->TexFlip);
         ASSERT(block->Texture[1] < flip->NumTextures);
         material->Texture = flip->Textures[block->Texture[1]];
         D_00295E90.func_001BE6D8(model, getWorldMaterials(), reinterpret_cast<const tInstanceRecord*>(&Transforms[0]),
@@ -2741,45 +2741,45 @@ void cCrowdBoxNode::func_0012CBC8(tCrowdRow* row)
         tUVScrollMesh* mesh;
         mesh = model->Meshes[0];
         material = &getWorldMaterials()[mesh->Material];
-        flip = func_00223350(&gCourseData.Resolver.RefMan, material->TexFlip);
+        flip = getTexFlip(&gCourseData.Resolver.RefMan, material->TexFlip);
         ASSERT(block->Texture[0] < flip->NumTextures);
         material->Texture = flip->Textures[block->Texture[0]];
         mesh = model->Meshes[1];
         material = &getWorldMaterials()[mesh->Material];
-        flip = func_00223350(&gCourseData.Resolver.RefMan, material->TexFlip);
+        flip = getTexFlip(&gCourseData.Resolver.RefMan, material->TexFlip);
         ASSERT(block->Texture[1] < flip->NumTextures);
         material->Texture = flip->Textures[block->Texture[1]];
         block++;
         mesh = model->Meshes[2];
         material = &getWorldMaterials()[mesh->Material];
-        flip = func_00223350(&gCourseData.Resolver.RefMan, material->TexFlip);
+        flip = getTexFlip(&gCourseData.Resolver.RefMan, material->TexFlip);
         ASSERT(block->Texture[0] < flip->NumTextures);
         material->Texture = flip->Textures[block->Texture[0]];
         mesh = model->Meshes[3];
         material = &getWorldMaterials()[mesh->Material];
-        flip = func_00223350(&gCourseData.Resolver.RefMan, material->TexFlip);
+        flip = getTexFlip(&gCourseData.Resolver.RefMan, material->TexFlip);
         ASSERT(block->Texture[1] < flip->NumTextures);
         material->Texture = flip->Textures[block->Texture[1]];
         block++;
         mesh = model->Meshes[4];
         material = &getWorldMaterials()[mesh->Material];
-        flip = func_00223350(&gCourseData.Resolver.RefMan, material->TexFlip);
+        flip = getTexFlip(&gCourseData.Resolver.RefMan, material->TexFlip);
         ASSERT(block->Texture[0] < flip->NumTextures);
         material->Texture = flip->Textures[block->Texture[0]];
         mesh = model->Meshes[5];
         material = &getWorldMaterials()[mesh->Material];
-        flip = func_00223350(&gCourseData.Resolver.RefMan, material->TexFlip);
+        flip = getTexFlip(&gCourseData.Resolver.RefMan, material->TexFlip);
         ASSERT(block->Texture[1] < flip->NumTextures);
         material->Texture = flip->Textures[block->Texture[1]];
         block++;
         mesh = model->Meshes[6];
         material = &getWorldMaterials()[mesh->Material];
-        flip = func_00223350(&gCourseData.Resolver.RefMan, material->TexFlip);
+        flip = getTexFlip(&gCourseData.Resolver.RefMan, material->TexFlip);
         ASSERT(block->Texture[0] < flip->NumTextures);
         material->Texture = flip->Textures[block->Texture[0]];
         mesh = model->Meshes[7];
         material = &getWorldMaterials()[mesh->Material];
-        flip = func_00223350(&gCourseData.Resolver.RefMan, material->TexFlip);
+        flip = getTexFlip(&gCourseData.Resolver.RefMan, material->TexFlip);
         ASSERT(block->Texture[1] < flip->NumTextures);
         material->Texture = flip->Textures[block->Texture[1]];
         D_00295E90.func_001BE6D8(model, getWorldMaterials(), reinterpret_cast<const tInstanceRecord*>(&Transforms[0]),
@@ -3143,7 +3143,7 @@ cTrickTriggerNode::cTrickTriggerNode(const int bucket, cBxReplayFrame* data) : c
 {
     data->read(reinterpret_cast<char*>(static_cast<cTrickTriggerNodeState*>(this)), sizeof(cTrickTriggerNodeState));
     ASSERT(cTrickTriggerNodeState::StateSize == sizeof(cTrickTriggerNodeState));
-    Rider = D_002852F8.getGame()->func_00189B78(StateUnknown14);
+    Rider = D_002852F8.getGame()->getRider(StateUnknown14);
     OverlapBox.setOwner(this);
     OverlapBox.setBounds(&Instance->m_fvMin, &Instance->m_fvMax);
     D_002852F8.getGame()->getBroadPhase()->addBox(&OverlapBox);
@@ -3221,7 +3221,7 @@ INCLUDE_ASM("object/railmannode", __12cEmitterNodeiP14cBxReplayFrame);
 #ifdef SKIP_ASM
 cEmitterNode::cEmitterNode(const int bucket, cBxReplayFrame* data) : cBxTypeObjNode(bucket, data)
 {
-    Instance = reinterpret_cast<tInstanceRecord*>(func_00197C30(data, data));
+    Instance = reinterpret_cast<tInstanceRecord*>(readReplayInstance(data, data));
     ParticleData = reinterpret_cast<tMakeParticleData*>(readReplayEmitterData(data, data));
     Effect.readFromReplayFrame(data);
     Effect.init(Instance->m_fmTransform, ParticleData);

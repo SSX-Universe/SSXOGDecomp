@@ -285,34 +285,34 @@ public:
     virtual ~cBxCamera();
     virtual void update(); // a frame
     void setAtStart();
-    void func_0015B980();
-    int func_0015BCA8(int target);
-    cBoarder* func_0015BD28();
-    void func_0015BD30();
-    void func_0015BF40();
+    void reset();
+    int getTargetRider(int target);
+    cBoarder* getRider();
+    void updateTargets();
+    void moveView();
     void func_0015C650(const char* name);
-    void func_0015C8C0();
-    void func_0015C990(CamCamera& camera);
+    void updateFade();
+    void finishShot(CamCamera& camera);
     void useCameraIfFree(const char* name);
     void useCamera(const char* name);
-    void func_0015CA68(const char* from, const char* to, float amount);
+    void blendCameras(const char* from, const char* to, float amount);
     void blendValues(const char* from, const char* to, int arg, float amount);
     void blendTimed(const char* from, const char* to, float start, float time, float end, int type, int flag, int arg);
-    void func_0015D7B8(const char* name, float value, int arg);
+    void startPath(const char* name, float value, int arg);
     void stopPath();
     void updatePath();
-    void func_0015DA00(const char* name); // starts the camera script of the name
+    void startScript(const char* name); // starts the camera script of the name
     void setScript(const char* name);
-    void func_0015DB48();
-    void func_0015E500(tCamDirectorCue* cue);
-    void func_0015EA60();
+    void updateScript();
+    void startScene(tCamDirectorCue* cue);
+    void stopScene();
     void updateScene();
-    void func_0015F100();
-    void func_0015F150(int mode);
-    void func_0015F170(int back);
-    const tCamShot* func_0015BBD8();
-    int func_0015F250();
-    int func_0015F270();
+    void changeMode();
+    void setMode(int mode);
+    void setEyesView(int back);
+    const tCamShot* getShot();
+    int isWaiting();
+    int getMode();
 
     /* 0x000 */ int Restart;
     /* 0x004 */ int RestartTwice;

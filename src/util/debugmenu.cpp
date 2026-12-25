@@ -26,7 +26,7 @@ void divideScreen(cGame* game);
 extern "C" {
 int sprintf(char* out, const char* format, ...);
 // Not named yet, in units that are not split.
-void func_001C3160(cUnknown2913B0* state, int mode); // sets the display mode
+void SetDisplayMode(cUnknown2913B0* state, int mode); // sets the display mode
 }
 
 static const tCFMEnumTag StereoModeNames[] = { // descriptive name
@@ -93,7 +93,7 @@ INCLUDE_ASM("util/debugmenu", onCommand__15cResolutionMenuP9cMenuItemi);
 tMIR cResolutionMenu::onCommand(cMenuItem* item, int command)
 {
     D_002852F8.func_001839D0(0);
-    func_001C3160(&D_002913B0, item->ID);
+    SetDisplayMode(&D_002913B0, item->ID);
     divideScreen(D_002852F8.getGame());
     D_002852F8.func_001839D0(1);
     return MIR_PopMenu;
@@ -168,7 +168,7 @@ void cRenderOptionsMenu::onChange(cMenuItem* item)
     case 3: {
         tRGB colour = getStateColour(&D_002913B0);
         D_002913B0.Brightness = bracket(0.0f, Brightness, 2.0f);
-        D_002852F8.getGame()->func_00187E10(Brightness);
+        D_002852F8.getGame()->setBrightness(Brightness);
         setStateColour(&D_002913B0, colour);
         break;
     }
@@ -317,15 +317,15 @@ tMIR cDebugMenu::onCommand(cMenuItem* item, int command)
     switch (item->ID) {
     case 0:
         D_002852F8.getGame()->IsLeaving = true;
-        gGameData.func_00152DF8();
+        gGameData.clearAllNew();
         return MIR_PopMenu;
     case 1:
-        D_002852F8.getGame()->func_00189640();
+        D_002852F8.getGame()->restart();
         return MIR_PopMenu;
     case 2:
         gMenuSystem.activate(0);
         D_002852F8.getGame()->OverlayMan->showOverlay(9, -1);
-        D_002852F8.getGame()->OverlayMan->getReplayOverlay()->func_001E5608(1);
+        D_002852F8.getGame()->OverlayMan->getReplayOverlay()->setState(1);
         return MIR_Null;
     }
     return MIR_Null;
@@ -336,8 +336,8 @@ INCLUDE_ASM("util/debugmenu", onGainFocus__10cDebugMenuP8cMenuSys);
 #ifdef SKIP_ASM
 void cDebugMenu::onGainFocus(cMenuSys* menuSys)
 {
-    D_002C56E8->PauseAudio();
-    D_002C56E8->func_001FD3C8();
+    gpBXAudio->PauseAudio();
+    gpBXAudio->PlayPauseSound();
     cMenu::onGainFocus(menuSys);
 }
 #endif
@@ -348,7 +348,7 @@ void cDebugMenu::onLoseFocus()
 {
     if (!MenuSys->MenuDepth && !D_002852F8.getGame()->IsLeaving) {
         bxLogPrint("Resume\n");
-        D_002C56E8->ResumeAudio();
+        gpBXAudio->ResumeAudio();
     }
     if (D_002852F8.getGame()->Replay && D_002852F8.getGame()->Replay->Loaded) {
         D_002852F8.getGame()->OverlayMan->showOverlay(9, -1);
@@ -368,11 +368,11 @@ cSoundVolumeMenu::cSoundVolumeMenu()
       PresetItem(kSoundItem_Preset, &Preset, "Presets", 6, PresetNames), LanguageItem(kSoundItem_Language, &Language, "Language", 4, LanguageNames),
       SongItem(kSoundItem_Song)
 {
-    Preset = D_002C56E8->mPreset;
-    MasterVolume = static_cast<int>(D_002C56E8->Unknown8B6D8);
-    MusicVolume = static_cast<int>(D_002C56E8->Unknown8B6DC);
-    SFXVolume = static_cast<int>(D_002C56E8->Unknown8B6E4);
-    PAVolume = static_cast<int>(D_002C56E8->Unknown8B6E0);
+    Preset = gpBXAudio->mPreset;
+    MasterVolume = static_cast<int>(gpBXAudio->Unknown8B6D8);
+    MusicVolume = static_cast<int>(gpBXAudio->Unknown8B6DC);
+    SFXVolume = static_cast<int>(gpBXAudio->Unknown8B6E4);
+    PAVolume = static_cast<int>(gpBXAudio->Unknown8B6E0);
     func_0018D378();
     addItem(&MasterVolumeItem, -1);
     addItem(&MusicVolumeItem, -1);
@@ -387,14 +387,14 @@ INCLUDE_ASM("util/debugmenu", func_0018D378__16cSoundVolumeMenu);
 #ifdef SKIP_ASM
 void cSoundVolumeMenu::func_0018D378()
 {
-    int count = D_002C56E8->getNumActiveSongs();
+    int count = gpBXAudio->getNumActiveSongs();
     for (int i = 0; i < count; i++) {
-        Songs[i].Text = D_002C56E8->SongNames[D_002C56E8->CurrentSong];
+        Songs[i].Text = gpBXAudio->SongNames[gpBXAudio->CurrentSong];
         Songs[i].Value = i;
-        D_002C56E8->func_00207268();
+        gpBXAudio->func_00207268();
     }
     Song = 0;
-    D_002C56E8->MUSIC_SelectSong(0);
+    gpBXAudio->MUSIC_SelectSong(0);
     SongItem.setEnumTags(count, Songs);
     SongItem.setEnum(&Song);
     SongItem.setCaption("Music Selection");
@@ -416,27 +416,27 @@ void cSoundVolumeMenu::onChange(cMenuItem* item)
 {
     switch (item->ID) {
     case kSoundItem_MasterVolume:
-        D_002C56E8->func_001FABC8(bracket(0.0f, MasterVolume * (1.0f / 11.0f), 1.0f));
+        gpBXAudio->SetMasterVolume(bracket(0.0f, MasterVolume * (1.0f / 11.0f), 1.0f));
         break;
     case kSoundItem_MusicVolume:
-        D_002C56E8->func_001FAC48(bracket(0.0f, MusicVolume * (1.0f / 11.0f), 1.0f));
+        gpBXAudio->SetMusicVolume(bracket(0.0f, MusicVolume * (1.0f / 11.0f), 1.0f));
         break;
     case kSoundItem_SFXVolume:
-        D_002C56E8->SetSpeechAmount(bracket(0.0f, SFXVolume * (1.0f / 11.0f), 1.0f));
+        gpBXAudio->SetSpeechAmount(bracket(0.0f, SFXVolume * (1.0f / 11.0f), 1.0f));
         break;
     case kSoundItem_PAVolume:
-        D_002C56E8->func_001FACA0(bracket(0.0f, PAVolume * (1.0f / 11.0f), 1.0f));
+        gpBXAudio->SetSpeechVolume(bracket(0.0f, PAVolume * (1.0f / 11.0f), 1.0f));
         break;
     case kSoundItem_Preset:
-        D_002C56E8->func_00204108(Preset);
-        MasterVolume = static_cast<int>(D_002C56E8->Unknown8B6D8);
-        MusicVolume = static_cast<int>(D_002C56E8->Unknown8B6DC);
-        SFXVolume = static_cast<int>(D_002C56E8->Unknown8B6E4);
-        PAVolume = static_cast<int>(D_002C56E8->Unknown8B6E0);
+        gpBXAudio->SetPreset(Preset);
+        MasterVolume = static_cast<int>(gpBXAudio->Unknown8B6D8);
+        MusicVolume = static_cast<int>(gpBXAudio->Unknown8B6DC);
+        SFXVolume = static_cast<int>(gpBXAudio->Unknown8B6E4);
+        PAVolume = static_cast<int>(gpBXAudio->Unknown8B6E0);
         break;
     case kSoundItem_Song:
-        D_002C56E8->MUSIC_SelectSong(Song);
-        D_002C56E8->func_001FCDA0();
+        gpBXAudio->MUSIC_SelectSong(Song);
+        gpBXAudio->StartMusic();
         break;
     }
 }

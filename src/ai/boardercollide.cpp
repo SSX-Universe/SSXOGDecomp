@@ -20,7 +20,7 @@
 #include "object/counternode.h"
 #include "object/rigidbody.h"
 #include "intersect/bxtree.h"
-tInstanceRecord* func_002237F8(cCourseData* table, tInstanceId ref);
+tInstanceRecord* findCourseInstance(cCourseData* table, tInstanceId ref);
 extern cCourseData gCourseData;
 #include "ai/riderscore.h"
 
@@ -165,8 +165,8 @@ void cBoarder::func_0010E6D8()
         if (mine->CollideTick <= getTick() - 3) {
             mine->CollideTick = getTick();
             theirs->CollideTick = getTick();
-            float mass = func_0010A030();
-            float otherMass = other->func_0010A030();
+            float mass = getMass();
+            float otherMass = other->getMass();
             if (hasFinishedWaiting()) {
                 mass = 1e30f;
             }
@@ -180,20 +180,20 @@ void cBoarder::func_0010E6D8()
             if (otherFell && !fell) {
                 mine->Unknown0C++;
                 if (static_cast<unsigned int>(MotionState - MS_Wipeout) >= 2) {
-                    func_0010AF08();
-                    other->func_0010AEF0();
+                    awardKnockdown();
+                    other->recordWipeout();
                 }
             } else if (fell && !otherFell) {
                 theirs->Unknown0C++;
                 if (static_cast<unsigned int>(other->MotionState - MS_Wipeout) >= 2) {
-                    other->func_0010AF08();
-                    func_0010AEF0();
+                    other->awardKnockdown();
+                    recordWipeout();
                 }
             } else if (fell && otherFell) {
                 other->flagEventBoostPowerUp(other->getScoring()->evWipeout(false));
                 flagEventBoostPowerUp(getScoring()->evWipeout(false));
             }
-            D_002C56E8->func_001FE1A8(this, other);
+            gpBXAudio->RiderCollision(this, other);
         }
     }
 
@@ -202,7 +202,7 @@ void cBoarder::func_0010E6D8()
         if (i == AIIndex) {
             continue;
         }
-        cBoarder* other = D_002852F8.getGame()->func_00189B78(i);
+        cBoarder* other = D_002852F8.getGame()->getRider(i);
         tOpponentInfo* mine = &Slots[i];
         tOpponentInfo* theirs = &other->Slots[AIIndex];
         if (theirs->CollideTick == getTick()) {
@@ -231,8 +231,8 @@ void cBoarder::func_0010E6D8()
         if (!(0.26043791f < angle && angle < 2.5065284f)) {
             continue;
         }
-        float mass = func_0010A030();
-        float otherMass = other->func_0010A030();
+        float mass = getMass();
+        float otherMass = other->getMass();
         normal = !(other->Position - Position);
         float reach = 108.58082f;
         if (D_0027B810.Mode == 0) {
@@ -245,11 +245,11 @@ void cBoarder::func_0010E6D8()
                                  0.003921569f +
                              0.54663557f;
             if (other->doOpponentCollision(this, theirs, normal, impulse * strength)) {
-                func_0010AF08();
-                other->func_0010AEF0();
+                awardKnockdown();
+                other->recordWipeout();
             }
-            D_002C56E8->Punch(this, other);
-            D_002C56E8->func_001F1A90(other);
+            gpBXAudio->Punch(this, other);
+            gpBXAudio->func_001F1A90(other);
             theirs->CollideTick = getTick();
             mine->CollideTick = getTick();
             mine->Unknown0C++;
@@ -305,7 +305,7 @@ int cBoarder::doOpponentCollision(cBoarder* other, tOpponentInfo* slot, const t4
     }
     if (165.02005f < hardness) {
         doBump(direction, 0);
-        D_002C56E8->func_001F2550(this, impulse * 0.0012f);
+        gpBXAudio->func_001F2550(this, impulse * 0.0012f);
     }
     return 0;
 }
@@ -321,9 +321,9 @@ void cBoarder::doBump(const t4Vector& normal, int flag)
     }
     if (ControlState == 3 || ControlState == 0xE) {
         if (Forward * normal > 0.70710701f) {
-            func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x74, 0, 5);
+            playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x74, 0, 5);
         } else if (Forward * normal < -0.70710701f) {
-            func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x73, 0, 5);
+            playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x73, 0, 5);
         } else {
             float side = Side * normal;
             int isSlow = 0;
@@ -341,18 +341,18 @@ void cBoarder::doBump(const t4Vector& normal, int flag)
                         value->Unknown08 = height;
                         value->Unknown0C = 0.0f;
                     }
-                    func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x78, 0, 5);
+                    playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x78, 0, 5);
                 } else {
-                    func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x76, 0, 5);
+                    playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x76, 0, 5);
                 }
             } else if (isSlow) {
                 float height = kBumpSpins[_AIrand() % 5];
                 tStumbleValue* value = stumbleOf(Handler);
                 value->Unknown08 = height;
                 value->Unknown0C = 0.0f;
-                func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x77, 0, 5);
+                playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x77, 0, 5);
             } else {
-                func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x75, 0, 5);
+                playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x75, 0, 5);
             }
         }
         setControlState(2);
@@ -379,7 +379,7 @@ void cBoarder::checkObjectCollisions()
                 info.Inorm = !(info.Inorm - (info.Inorm * GroundNormal) * GroundNormal);
             }
             float speed = -info.Inorm * Velocity;
-            tInstanceRecord* inst = func_002237F8(&gCourseData, reinterpret_cast<tInstanceId&>(info.Inst));
+            tInstanceRecord* inst = findCourseInstance(&gCourseData, reinterpret_cast<tInstanceId&>(info.Inst));
             tRiderFrame hit;
             hit.Rows[0] = info.Ipos;
             hit.Rows[1] = !Velocity;
@@ -390,7 +390,7 @@ void cBoarder::checkObjectCollisions()
             if (reinterpret_cast<const tUnitInstance*>(inst)->Unknown0E8 & 0x80) {
                 doObjectCollision(inst, hit, info, depth);
             }
-            D_002C56E8->func_001FEDD0(this, inst);
+            gpBXAudio->CollisionSound(this, inst);
         }
     }
     cBroadPhaseBox* box = &BroadPhaseBox;
@@ -420,7 +420,7 @@ void cBoarder::checkObjectCollisions()
                     float impulse =
                         closing / (along * t4Vector(body->InvMOI * t3Vector(asVector3(arm % along)) % asVector3(arm),
                                                     0.0f) +
-                                   body->getInvM() + 1.0f / func_0010A030());
+                                   body->getInvM() + 1.0f / getMass());
                     body->applyImpulse(arm, impulse * along);
                     reinterpret_cast<cRollerNode*>(node)->startRolling(this);
                 }
@@ -440,7 +440,7 @@ void cBoarder::checkObjectCollisions()
                                   reinterpret_cast<tScriptPose*>(&info));
                     if (reinterpret_cast<const tUnitInstance*>(inst)->Unknown0E8 & 0x80) {
                         doObjectCollision(inst, hit, info, depth);
-                        D_002C56E8->func_001FEDD0(this, inst);
+                        gpBXAudio->CollisionSound(this, inst);
                     }
                 }
             }
@@ -498,7 +498,7 @@ void cBoarder::doObjectCollision(tInstanceRecord* inst, const tRiderFrame& hit, 
             turnFromCollision(info);
         }
     } else {
-        float share = 1.0f / (func_0010A030() / mass + 1.0f);
+        float share = 1.0f / (getMass() / mass + 1.0f);
         float scaled = speed * share;
         float left = scaled * scaled - (1.0f - elastic) * share;
         if (left < 0.0f) {
@@ -583,7 +583,7 @@ void cBoarder::func_00110148()
     if (reach < height) {
         return;
     }
-    D_002C56E8->RailSurface = info.Stype;
+    gpBXAudio->RailSurface = info.Stype;
     bool fall = false;
     bool catches = false;
     SurfaceType = info.Stype;
@@ -688,9 +688,9 @@ int cBoarder::checkTerrainCollision()
             func_00110CB0(hit, info.Inorm, bounce);
             long instance = reinterpret_cast<const unsigned int&>(info.Inst);
             if (instance != 0xFFFFFFFFL) {
-                D_002C56E8->func_001FEDD0(this, func_002237F8(&gCourseData, reinterpret_cast<tInstanceId&>(info.Inst)));
+                gpBXAudio->CollisionSound(this, findCourseInstance(&gCourseData, reinterpret_cast<tInstanceId&>(info.Inst)));
             }
-            D_002C56E8->func_001FE538(this);
+            gpBXAudio->WallCollision(this);
             return 1;
         }
     }

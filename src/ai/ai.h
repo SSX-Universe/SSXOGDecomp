@@ -257,7 +257,7 @@ void func_00180B58(cGame* game);
 
 // Unnamed globals the AI code reads.
 class cBXAudio;
-extern cBXAudio* D_002C56E8; // the sound system object
+extern cBXAudio* gpBXAudio; // the sound system object
 void debug_printf(const char* format, ...); // the game's own printf
 extern tRaceLoadList D_0032EDC0;
 extern int D_0032E5EC;

@@ -534,7 +534,7 @@ void tUnknown1EBC68::func_001EDBA8()
     unsigned long first = programCall(D_00001A70);
     unsigned long second = programCall(D_00001C70);
     void* list = D_002913B0.Unknown08;
-    D_002913B0.func_001C5048(-1, 1);
+    D_002913B0.SetTexture(-1, 1);
     for (int i = 0; i < Header->NumEntries; i++) {
         tUnknown1EDBA8Entry* entry = &Entries[i];
         if (entry->Flags & 0x10) {

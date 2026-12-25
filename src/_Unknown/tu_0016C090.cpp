@@ -14,7 +14,7 @@ float func_00165B00();
 #include "main/memcard.h"
 #include "bx/appman.h"
 #include "sound/bxaudio.h"
-extern cBXAudio* D_002C56E8;
+extern cBXAudio* gpBXAudio;
 static inline const t4Matrix& checkAligned(const t4Matrix* m)
 {
     ASSERT((reinterpret_cast<int>(m) & 0xF) == 0);
@@ -45,13 +45,13 @@ float fSin(float angle);
 #include "object/instanceid.h"
 #include "render/ps2graphicsman.h"
 #include "object/objunknown346488.h"
-extern cPadCache D_00285290;
+extern cPadCache gPadCache;
 extern cCourseData gCourseData;
 extern int D_00280EF8[];
 extern int D_00280F08[];
 extern int D_00280F18[];
 struct tInstanceRecord;
-tInstanceRecord* func_002237F8(cCourseData* table, tInstanceId id);
+tInstanceRecord* findCourseInstance(cCourseData* table, tInstanceId id);
 void setLightMats(tLightMats* lights, const t4Vector* ambient, const t4Vector* direction0, const t4Vector* colour0,
                    const t4Vector* direction1, const t4Vector* colour1, const t4Vector* direction2,
                    const t4Vector* colour2);
@@ -452,7 +452,7 @@ void cFE3DScreen::func_0016CF98(int arg)
 {
     float width = D_002913B0.Unknown240;
     float height = D_002913B0.Unknown244;
-    D_00295E90.func_001319B0(0.0f, 0.0f, width, height);
+    D_00295E90.SetViewportWindow(0.0f, 0.0f, width, height);
     D_00295E90.setOrtho(-width * 0.5f, -height * 0.5f, width, height, 1.0f, 7500.0f);
     tDrawMatrix* matrix = D_00295E90.Unknown3D4;
     matrix->identity();
@@ -466,7 +466,7 @@ void cFE3DScreen::func_0016CF98(int arg)
     }
     if (Unknown10) {
         unsigned short* text = reinterpret_cast<unsigned short*>(Unknown18);
-        D_00295E90.func_0011ED18(0x12);
+        D_00295E90.SetDrawLayer(0x12);
         cUnknown19AA08 box;
         box.func_0019AE30();
         box.func_0019AF18(reinterpret_cast<cFont*>(&UnknownB3C->Unknown400));
@@ -521,7 +521,7 @@ void cFE3DScreen::func_0016CF98(int arg)
             box.Unknown1420 = 0;
             box.func_0019AC28();
         }
-        D_00295E90.func_0011ED18(0x10);
+        D_00295E90.SetDrawLayer(0x10);
         D_00295E90.func_0011ED48(3);
         D_00295E90.func_0011ECD8(-1, 1);
         gShapeRenderer.Colour.A = 0.3f;
@@ -532,7 +532,7 @@ void cFE3DScreen::func_0016CF98(int arg)
     }
     func_0016CC80();
     if (Unknown518) {
-        D_00295E90.func_0011ED18(0x13);
+        D_00295E90.SetDrawLayer(0x13);
         cUnknown19AA08 notice;
         notice.func_0019AE30();
         notice.func_0019AF18(reinterpret_cast<cFont*>(&UnknownB3C->Unknown400));
@@ -660,14 +660,14 @@ INCLUDE_ASM("_Unknown/tu_0016C090", func_0016D9A8__11cFE3DScreen);
 // Draws the screen's help: its two lists, and under the menus the button legend.
 void cFE3DScreen::func_0016D9A8()
 {
-    D_00295E90.func_0011ED18(0xC);
+    D_00295E90.SetDrawLayer(0xC);
     func_0016D5D0(reinterpret_cast<const int*>(UnknownB28), -139, -61, 191, 97, 0, 1.0f, 0.75f);
     if (func_0016EB38(0x362)) {
-        D_00295E90.func_0011ED18(0xF);
+        D_00295E90.SetDrawLayer(0xF);
         func_0016D5D0(reinterpret_cast<const int*>(UnknownB2C), -211, 170, 344, 40, 0, 0.8f, 0.65f);
     }
     if (UnknownB38 && UnknownB38 != 8) {
-        D_00295E90.func_0011ED18(0xF);
+        D_00295E90.SetDrawLayer(0xF);
         if (!Unknown10 && !Unknown14) {
             if (func_00170AB0() || func_00170AD0()) {
                 func_0016D5D0(D_00280EF8, 0, 164, 227, 20, 1, 1.0f, 1.0f);
@@ -791,11 +791,11 @@ INCLUDE_ASM("_Unknown/tu_0016C090", func_0016DEA0__11cFE3DScreeni);
 void cFE3DScreen::func_0016DEA0(int frames)
 {
     if (UnknownB24 >= frames) {
-        D_002C56E8->func_001F87F8();
+        gpBXAudio->FrontEndPurge();
         func_00170BB8();
         func_00170F50(D_002B0468);
         func_00170C30();
-        D_002C56E8->func_001F86C8();
+        gpBXAudio->FrontEndLoad();
         UnknownB24 = 0;
     }
 }
@@ -958,7 +958,7 @@ void cFE3DScreen::func_0016E5E0(int id, const t4Vector& position)
     tInstanceId ref;
     ref.Section = id >> 8;
     ref.Index = id & 0xFF;
-    tInstanceRecord* inst = func_002237F8(&gCourseData, ref);
+    tInstanceRecord* inst = findCourseInstance(&gCourseData, ref);
     float(*rows)[4] = reinterpret_cast<float(*)[4]>(inst);
     for (int i = 0; i < 3; i++) {
         for (int j = 0; j < 3; j++) {
@@ -1624,7 +1624,7 @@ void cFE3DScreen::func_0016FE18(int id, int list)
     func_0016EEC0(func_0016F348(list), list);
     if (UnknownB1C && UnknownB38 != 3) {
         UnknownB1C = 0;
-        D_002C56E8->func_001EF8F0(func_0016F160(), 0);
+        gpBXAudio->SayFrontEndLine(func_0016F160(), 0);
     }
 }
 #endif
@@ -1736,15 +1736,15 @@ void cFE3DScreen::func_001701F0(int player)
 {
     int pressed = 0;
     int held = 0;
-    if (D_00285290.GetPad(0)->Connected && (!UnknownB3C->Unknown470 || D_00285290.GetPad(1)->Connected)) {
+    if (gPadCache.GetPad(0)->Connected && (!UnknownB3C->Unknown470 || gPadCache.GetPad(1)->Connected)) {
         if (player == -1) {
-            for (int i = 0; i < D_00285290.NumPads; i++) {
-                cPadDevice* pad = D_00285290.GetPad(i);
+            for (int i = 0; i < gPadCache.NumPads; i++) {
+                cPadDevice* pad = gPadCache.GetPad(i);
                 held |= pad->Buttons;
                 pressed |= pad->Buttons & ~pad->LastButtons;
             }
         } else {
-            cPadDevice* pad = D_00285290.GetPad(player);
+            cPadDevice* pad = gPadCache.GetPad(player);
             pressed = pad->Buttons & ~pad->LastButtons;
             held = pad->Buttons;
         }
@@ -1805,14 +1805,14 @@ INCLUDE_ASM("_Unknown/tu_0016C090", func_00170480__11cFE3DScreeni);
 // Says the line of the entry given, or of the one the module has picked.
 void cFE3DScreen::func_00170480(int index)
 {
-    reinterpret_cast<cSpeechSys*>(D_002C56E8)->func_00209730(0);
+    reinterpret_cast<cSpeechSys*>(gpBXAudio)->func_00209730(0);
     if (index == -1) {
         int value = func_0016F2D8(func_0016F348(UnknownB3C->Unknown46C), 0) + 1;
-        D_002C56E8->func_001EF8F0(func_0016F160(), value);
+        gpBXAudio->SayFrontEndLine(func_0016F160(), value);
     } else {
         int list = func_0016F160();
         int value = func_0016F2D8(func_0016F348(index), index);
-        D_002C56E8->func_001EF8F0(list, value + 1);
+        gpBXAudio->SayFrontEndLine(list, value + 1);
     }
 }
 #endif
@@ -1851,7 +1851,7 @@ void cFE3DScreen::func_00170590(int buttons, int player, int skip)
                 return;
             }
             if (!steps) {
-                D_002C56E8->func_001FAF48();
+                gpBXAudio->PlayCharacterMove();
             }
             current = next;
             func_0016F018(func_0016F348(player), player);
@@ -1936,9 +1936,9 @@ INCLUDE_ASM("_Unknown/tu_0016C090", func_00170870__FP14cUnknown295E90ii);
 void func_00170870(cUnknown295E90* graphics, int textureId, int context)
 {
     if (textureId < 0) {
-        D_002913B0.func_001C5048(-1, context);
+        D_002913B0.SetTexture(-1, context);
     } else {
-        D_002913B0.func_001C5048(textureId, context);
+        D_002913B0.SetTexture(textureId, context);
     }
 }
 #endif
@@ -1947,7 +1947,7 @@ INCLUDE_ASM("_Unknown/tu_0016C090", func_00170890__FP14cUnknown295E90i);
 #ifdef SKIP_ASM
 void func_00170890(cUnknown295E90* graphics, int layer)
 {
-    D_002913B0.func_001C52E8(layer);
+    D_002913B0.SetDrawLayer(layer);
 }
 #endif
 
@@ -1967,7 +1967,7 @@ void cUnknown295E90::func_001708B0(float x, float y, float w, float h)
     Views[View].Y = y;
     Views[View].W = w;
     Views[View].H = h;
-    D_002913B0.func_001C5860(x, y, w, h);
+    D_002913B0.SetViewportWindow(x, y, w, h);
 }
 #endif
 

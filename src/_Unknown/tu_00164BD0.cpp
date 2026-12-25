@@ -7,7 +7,7 @@
 #include "bx/appman.h"
 #include "main/game.h"
 #include "sound/bxaudio.h"
-extern cBXAudio* D_002C56E8;
+extern cBXAudio* gpBXAudio;
 // The rider as func_00164DA8 reads it.
 struct tSoundRiderView {
     /* 0x00 */ char Unknown00[0xE0];
@@ -102,7 +102,7 @@ void cUnknown164BD0::func_00164C88()
         if (target->Unknown36 == 0) {
             bool looped = target->Unknown34 == 1;
             if (looped) {
-                D_002C56E8->BANKMONITOR_FadeOut(Unknown14, 0.5f);
+                gpBXAudio->BANKMONITOR_FadeOut(Unknown14, 0.5f);
             }
         }
         target->Unknown40 &= ~2;
@@ -148,12 +148,12 @@ INCLUDE_ASM("_Unknown/tu_00164BD0", func_00164DA8__14cUnknown164BD0P17cUnknown16
 // Starts the target's sound if the first rider is fast enough.
 int cUnknown164BD0::func_00164DA8(cUnknown164Target* target)
 {
-    const tSoundRiderView* rider = reinterpret_cast<const tSoundRiderView*>(D_002852F8.getGame()->func_00189B78(0));
+    const tSoundRiderView* rider = reinterpret_cast<const tSoundRiderView*>(D_002852F8.getGame()->getRider(0));
     if (target->Unknown5C * 0.0036f <= rider->Speed * 0.036f) {
         switch (target->Unknown36) {
         case 0:
             if (target->Unknown38 >= 0 && target->Unknown3A >= 0) {
-                Unknown14 = D_002C56E8->func_00202518(reinterpret_cast<tAudioEmitter*>(target));
+                Unknown14 = gpBXAudio->PlayEmitterSound(reinterpret_cast<tAudioEmitter*>(target));
                 return Unknown14 != -1;
             }
             break;

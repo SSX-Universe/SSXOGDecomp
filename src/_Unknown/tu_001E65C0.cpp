@@ -2,7 +2,7 @@
 #ifdef SKIP_ASM
 #include "ai/boarderhandler.h" // tBoarderRenderRecord
 #include "render/unknown295e90.h"
-extern float D_00296B90[]; // the trail's alpha along its length, eight steps
+extern float kTrailFade[]; // the trail's alpha along its length, eight steps
 #include "bxassert.h"
 // Four floats: a level, then three that are at most one (descriptive name).
 struct tUnknown1E65C0 {
@@ -70,14 +70,14 @@ void func_001E6620(tBoarderRenderRecord* record, tBoarderRenderMatrix* newest)
     tBxVertex vertices[16];
 
     D_00295E90.func_0011ECD8(-1, 1);
-    D_00295E90.func_0011ED28(0, 0, 0.08f);
+    D_00295E90.SetPixelTest(0, 0, 0.08f);
     D_00295E90.func_0011ED38(1);
     D_00295E90.func_0011ED48(3);
     D_00295E90.func_0011ED08(2, 0);
 
     // the first ribbon
     {
-        const float* alpha = &D_00296B90[7 - record->Count];
+        const float* alpha = &kTrailFade[7 - record->Count];
         fade[0] = *alpha;
         int index = record->NextSlot;
         vertices[0].R = static_cast<int>(fade[1] * 128.0f);
@@ -116,7 +116,7 @@ void func_001E6620(tBoarderRenderRecord* record, tBoarderRenderMatrix* newest)
     }
     // the second
     {
-        const float* alpha = &D_00296B90[7 - record->Count];
+        const float* alpha = &kTrailFade[7 - record->Count];
         fade[0] = *alpha;
         int index = record->NextSlot;
         vertices[0].R = static_cast<int>(fade[1] * 128.0f);
@@ -154,7 +154,7 @@ void func_001E6620(tBoarderRenderRecord* record, tBoarderRenderMatrix* newest)
         D_00295E90.func_0011ED58(count, vertices, 0);
     }
 
-    D_00295E90.func_0011ED28(0, 2, 0.08f);
+    D_00295E90.SetPixelTest(0, 2, 0.08f);
     D_00295E90.func_0011ED38(0);
     D_00295E90.func_0011ED08(0, 0);
 }
@@ -166,9 +166,9 @@ INCLUDE_ASM("_Unknown/tu_001E65C0", func_001E6AF8__FP14cUnknown295E90ii);
 void func_001E6AF8(cUnknown295E90*, int textureId, int context)
 {
     if (textureId < 0) {
-        D_002913B0.func_001C5048(-1, context);
+        D_002913B0.SetTexture(-1, context);
     } else {
-        D_002913B0.func_001C5048(textureId, context);
+        D_002913B0.SetTexture(textureId, context);
     }
 }
 #endif
@@ -185,7 +185,7 @@ INCLUDE_ASM("_Unknown/tu_001E65C0", func_001E6B28__FP14cUnknown295E90iif);
 #ifdef SKIP_ASM
 void func_001E6B28(cUnknown295E90*, int value, int value2, float f)
 {
-    D_002913B0.func_001C5238(value, value2, f, 1);
+    D_002913B0.SetPixelTest(value, value2, f, 1);
 }
 #endif
 

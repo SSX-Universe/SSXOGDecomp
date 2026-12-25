@@ -809,7 +809,7 @@ void cPS2TexMan::layOutMemory(int a, int b, int c, int d)
         }
     }
 
-    while (!D_002913B0.func_001C3A58()) {
+    while (!D_002913B0.isRenderThreadIdle()) {
     }
 
     // Uploads the locked textures, and as many of the others as fit into the high 8 bits.
@@ -1746,7 +1746,7 @@ unsigned long* cPS2DrawStateMan::func_001D3AA0(unsigned long*& chain)
             *chain++ = 0;
         }
     }
-    if (D_002913B0.func_001CB4E8()) {
+    if (D_002913B0.HasQueuedFlares()) {
         texMan->EnsureResident(*reinterpret_cast<int*>(static_cast<char*>(D_002852F8.Game->Unknown7C) + 0x70), 1, chain);
     }
     *chain++ = 0x70000000;

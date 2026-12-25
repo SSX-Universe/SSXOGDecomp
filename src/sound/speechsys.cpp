@@ -95,13 +95,13 @@ INCLUDE_ASM("sound/speechsys", __11cSpeechBankPCcT1);
 #ifdef SKIP_ASM
 cSpeechBank::cSpeechBank(const char* path, const char* name)
 {
-    D_002C5778->Unknown_2(libc__strlen(name) < 0x40, "strlen(Name) < SNDMAXPATHLEN",
+    SoundSys->Unknown_2(libc__strlen(name) < 0x40, "strlen(Name) < SNDMAXPATHLEN",
                           "source/sound/newsound/speechsys.cpp", 35);
     sprintf(mName, "%s%s", path, name);
     char file[0x100];
     sprintf(file, "%s.hdr", mName);
     mHeader = REAL__loadfileadr_(file, 0);
-    D_002C5778->Unknown_2(mHeader != 0, "mHeader != 0", "source/sound/newsound/speechsys.cpp", 42);
+    SoundSys->Unknown_2(mHeader != 0, "mHeader != 0", "source/sound/newsound/speechsys.cpp", 42);
     mBank = SPCH_AddBank(mHeader);
 }
 #endif
@@ -165,17 +165,17 @@ void cSpeechInstance::LoadConfig(int index, const char* section)
                 mNumEventData++;
             }
             if (stricmp_("BANK", key) == 0) {
-                D_002C5778->Unknown_2(mNumBanks < 60, "mNumBanks < MAXSPCHBANKS",
+                SoundSys->Unknown_2(mNumBanks < 60, "mNumBanks < MAXSPCHBANKS",
                                       "source/sound/newsound/speechsys.cpp", 109);
                 file.AssignString("BANK", value);
                 AddBank(value);
             }
             if (stricmp_("BANKPATH", key) == 0) {
-                D_002C5778->Unknown_2(mNumBanks < 60, "mNumBanks < MAXSPCHBANKS",
+                SoundSys->Unknown_2(mNumBanks < 60, "mNumBanks < MAXSPCHBANKS",
                                       "source/sound/newsound/speechsys.cpp", 119);
                 file.AssignString("BANKPATH", value);
                 sprintf(path, "%s%s*.hdr", mBasePath, value);
-                D_002C5778->Unknown_2(0, "0", "source/sound/newsound/speechsys.cpp", 145);
+                SoundSys->Unknown_2(0, "0", "source/sound/newsound/speechsys.cpp", 145);
             }
         }
     }
@@ -233,7 +233,7 @@ INCLUDE_ASM("sound/speechsys", AddBank__15cSpeechInstancePCc);
 #ifdef SKIP_ASM
 void cSpeechInstance::AddBank(const char* name)
 {
-    D_002C5778->Unknown_2(mNumBanks < 60, "mNumBanks < MAXSPCHBANKS", "source/sound/newsound/speechsys.cpp", 225);
+    SoundSys->Unknown_2(mNumBanks < 60, "mNumBanks < MAXSPCHBANKS", "source/sound/newsound/speechsys.cpp", 225);
     mBanks[mNumBanks] = new ("SpeechBank", 0) cSpeechBank(mBasePath, name);
     mNumBanks++;
 }
@@ -386,7 +386,7 @@ INCLUDE_ASM("sound/speechsys", SPEECH_CreateChannel__10cSpeechSysiiPCcPfi);
 #ifdef SKIP_ASM
 void cSpeechSys::SPEECH_CreateChannel(int index, int stream, const char* section, float* volControl, int a5)
 {
-    D_002C5778->Unknown_2(!mSpeechInstance[index], "!mSpeechInstance[Channel]", "source/sound/newsound/speechsys.cpp",
+    SoundSys->Unknown_2(!mSpeechInstance[index], "!mSpeechInstance[Channel]", "source/sound/newsound/speechsys.cpp",
                           448);
     mSpeechInstance[index] = new ("SpeechInstance", 0) cSpeechInstance(index, stream, section, volControl, a5);
 }

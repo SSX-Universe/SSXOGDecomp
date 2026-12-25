@@ -45,7 +45,7 @@ public:
     void func_00185A28();
     void func_00185A78(int index);
     cCourseResolve* func_00185D50(int index);
-    void* func_00185D68(int slot);
+    void* UploadTextures(int slot);
     int func_00185DC0();
     void func_00185DC8(int value);
     int func_00185C28(const char* name);

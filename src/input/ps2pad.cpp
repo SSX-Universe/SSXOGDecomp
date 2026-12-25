@@ -8,7 +8,7 @@
 #include "math/eamath.h"
 #include "string.h"
 
-extern int D_002852B8[16];          // the pad's bit for each of cPadDevice's button bits, -1 for none
+extern int kPadButtonMasks[16];          // the pad's bit for each of cPadDevice's button bits, -1 for none
 extern unsigned char D_002C4D88[6]; // the order of the motor bytes
 
 // The pad library (unnamed here; the comments give the names SSX Tricky's calls suggest).
@@ -294,7 +294,7 @@ void cPS2Device::ConvertToBxFormat(void* buffer)
         LastButtons = Buttons;
         Buttons = 0;
         for (int i = 0; i < 16; i++) {
-            if (D_002852B8[i] >= 0 && (input->Buttons & D_002852B8[i])) {
+            if (kPadButtonMasks[i] >= 0 && (input->Buttons & kPadButtonMasks[i])) {
                 Buttons |= 1 << i;
             }
         }

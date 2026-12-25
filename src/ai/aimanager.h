@@ -30,45 +30,45 @@ public:
 class cAI : public cBxObjNode, public cAIState {
 public:
     // The four presses of the results screen (ui/overlayman calls them).
-    void func_001028C8();
-    void func_001028D8();
-    void func_001028E8();
-    void func_001028F8();
+    void endRaceGoOn();
+    void endRestartSameRace();
+    void endRestart();
+    void endWatchReplay();
     cAI(int bucket);
     virtual ~cAI();
     virtual void update();
     virtual void writeToReplayFrame(cBxReplayFrame* data);
     virtual void readFromReplayFrame(cBxReplayFrame* data);
     virtual void setAIState(tAIState state);
-    virtual void func_00100130();
+    virtual void init();
     virtual void InitPlayers();
     virtual void startModeScripts();
-    virtual void func_00100570();
-    virtual void func_001006F0(int load, int restart);
+    virtual void shutdown();
+    virtual void resetRace(int load, int restart);
     virtual void restart();
-    virtual void func_00100BB8();
-    virtual void func_00100E90(int arg);
+    virtual void restartRiders();
+    virtual void rankRiders(int arg);
     virtual void startRace();
     virtual void finishRace(int arg);
     void forceAIState(tAIState state);
     void endLesson();
-    int func_00100528(int pad);
+    int isPadInUse(int pad);
     int hasCountdown(); // whether this race has no countdown
-    void func_00101488();
-    void func_001014F0(int arg);
-    void func_00102778(); // reads the players' pads for the replay
+    void resetAllEffects();
+    void updateModelLoad(int arg);
+    void updateEyesView(); // reads the players' pads for the replay
     int isLessonMode(); // whether the mode is 6
-    int func_00103530();
-    int func_00103548();
+    int nextNoSortIndex();
+    int nextSortIndex();
 
     // Header inlines in the original; ai/ai holds the copies (the order is the reverse of 0x103560-0x1035B0).
-    tAIState func_001035B0();
-    const char* func_001035A8();
-    int func_001035A0();
-    float func_00103598();
+    tAIState getAIState();
+    const char* getAIStateName();
+    int getAITick();
+    float getEventTimer();
     int getNumPadPlayers();
-    int func_00103570();
-    int func_00103560();
+    int getNumRidersWithoutExtra();
+    int getNumAllPlayers();
 
     // How many riders there are (SSX 3's inline; its NumberOfRidersAllocated).
     int getNumRiders() const { return NumberOfRidersAllocated; }
