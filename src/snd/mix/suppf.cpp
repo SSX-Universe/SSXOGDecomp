@@ -25,12 +25,11 @@ extern "C" void SFILTER_unpackpfinit(SFILTERNODE* node, UNPACKINITPARAMS* params
 
 INCLUDE_ASM("snd/mix/suppf", SFILTER_unpackpf);
 #ifdef SKIP_ASM
-// 43.7%: same logic, checked against the assembly; register choice and instruction order differ
-// Reads 16-bit PCM from a packet player's packets.
 extern "C" int SFILTER_unpackpf(SFILTERNODE* node, int frames, short* temp, short* out, int offset)
 {
     UNPACKPFSTATE* state = reinterpret_cast<UNPACKPFSTATE*>(node);
-    int packetframes;
+    int totalframes;
+    int maxframes;
 
     if (state->played != 0) {
         SNDPKTPLAYI_freeframes(state->channel, state->platchan, state->played);
@@ -39,28 +38,27 @@ extern "C" int SFILTER_unpackpf(SFILTERNODE* node, int frames, short* temp, shor
     while (frames > 0) {
         if (state->curframe >= state->totalframes) {
             state->psample =
-                reinterpret_cast<const short*>(SNDPKTPLAYI_get(state->channel, state->platchan, &packetframes));
+                reinterpret_cast<const short*>(SNDPKTPLAYI_get(state->channel, state->platchan, &totalframes));
             if (state->psample == 0) {
                 if (state->played != 0) {
                     SNDI_memclear(out, frames * 4);
                 }
-                break;
+                return state->played;
             }
             state->curframe = 0;
-            state->totalframes = packetframes;
+            state->totalframes = totalframes;
         }
-        int n = state->totalframes - state->curframe;
-
-        if (frames < n) {
-            n = frames;
+        maxframes = state->totalframes - state->curframe;
+        if (frames < maxframes) {
+            maxframes = frames;
         }
         if (state->bits16 != 0) {
-            SNDI_memcpy(out, state->psample + state->curframe, n * 2);
+            SNDI_memcpy(out, state->psample + state->curframe, maxframes * 2);
         }
-        state->curframe += n;
-        out += n;
-        state->played += n;
-        frames -= n;
+        state->curframe += maxframes;
+        out += maxframes;
+        state->played += maxframes;
+        frames -= maxframes;
     }
     return state->played;
 }

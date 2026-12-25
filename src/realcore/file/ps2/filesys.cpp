@@ -641,21 +641,18 @@ extern "C" int FILESYS_initadr(int handles, int names, int ops, void* buffer)
 
 INCLUDE_ASM("realcore/file/ps2/filesys", FILESYS_overhead);
 #ifdef SKIP_ASM
-// 54.9%: checked against the assembly; the same logic. The defaults are chosen in another order
-// The bytes the file system needs for its tables.
 extern "C" int FILESYS_overhead(int handles, int names, int ops)
 {
-    if (names == 0) {
-        names = 1000;
-    }
     if (handles == 0) {
         handles = 8;
+    }
+    if (names == 0) {
+        names = 1000;
     }
     if (ops == 0) {
         ops = 0x20;
     }
-    return ops * static_cast<int>(sizeof(FILEOPERATION_def)) + 0x40 +
-           (handles + names) * static_cast<int>(sizeof(HANDLE_def));
+    return ops * sizeof(FILEOPERATION_def) + handles * sizeof(HANDLE_def) + names * sizeof(HANDLE_def) + 0x40;
 }
 #endif
 
