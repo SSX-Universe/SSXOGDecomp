@@ -321,9 +321,22 @@ void cAnimObjectNode::func_0019D688(const t4Matrix* transform, int flag)
 }
 #endif
 
-// Not decompiled yet. Virtual slot 28, which Tricky's vtable does not have (0x5D8 bytes; it calls func_00218128
-// three times).
-INCLUDE_ASM("_Unknown/tu_0019CC48", func_00122C10__15cAnimObjectNode);
+INCLUDE_ASM("_Unknown/tu_0019CC48", func_00122C10__15cAnimObjectNodeP8t4Matrix);
+#ifdef SKIP_ASM
+// 51.3%: written from the assembly; registers and layout differ.// The node's transform: turned by the bounds' three angles, stood upright and moved to the bounds' centre.
+void cAnimObjectNode::func_00122C10(t4Matrix* out)
+{
+    func_00122C80(); // the result goes unused: an assertion
+    float angleZ = Bounds->UnknownC8.Vector.Z;
+    reinterpret_cast<tDrawMatrix*>(out)->identity();
+    out->rotate(t4Vector(0.0f, 0.0f, 1.0f, 0.0f), angleZ);
+    out->rotate(t4Vector(0.0f, 1.0f, 0.0f, 0.0f), Bounds->UnknownC8.Vector.Y);
+    out->rotate(t4Vector(1.0f, 0.0f, 0.0f, 0.0f), Bounds->UnknownC8.Vector.X);
+    t4Matrix upright(1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f);
+    *out *= upright;
+    out->Rows[3] = Bounds->Center;
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_0019CC48", signal__15cAnimObjectNodeif);
 #ifdef SKIP_ASM
