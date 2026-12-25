@@ -6,7 +6,7 @@
 #include "sound/bxaudio.h"
 #include "sound/bxspeech.h"
 
-int func_00159328(int value, int track); // main/raceprogress
+int getShowoffMedal(int value, int track); // main/raceprogress
 
 // The riders' and the announcer's speech: the events the speech library takes, and the members of cBXAudio that
 // send them. The unit's bounds: it starts after the copies of operator delete that end the file before it
@@ -1813,7 +1813,7 @@ void cBXAudio::SayResultsScreen()
             int surface = GetFocusRider()->RaceRanking;
             if (mode == 5) {
                 if (GetFocusRider()->FinishTime > 0.0f) {
-                    switch (func_00159328(gGameData.Unknown1714[0], getCourse(gGameData).getTrack())) {
+                    switch (getShowoffMedal(gGameData.Unknown1714[0], getCourse(gGameData).getTrack())) {
                     case 0:
                         surface = 0;
                         break;

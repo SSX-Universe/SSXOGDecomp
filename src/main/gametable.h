@@ -26,13 +26,13 @@ class cWorldCircuit : public cUnknown1572D0 {
 public:
     cWorldCircuit();
     ~cWorldCircuit();
-    void func_001593E0(struct tRiderSlot* slot);
+    void init(struct tRiderSlot* slot);
     int isLastCourse();
-    int func_00159470();
-    void func_00159478();
-    void func_001595E0();
-    void func_001595E8();
-    int func_00159938();
+    int hasOpenedUntracked();
+    void setup();
+    void restartHeats();
+    void endRace();
+    int nextRace();
 
     /* 0x04 */ struct tTableOptions* Options; // the table's 0x4
     /* 0x08 */ struct tRaceRoster* Race;

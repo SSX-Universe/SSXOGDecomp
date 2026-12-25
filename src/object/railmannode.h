@@ -137,7 +137,7 @@ struct tRailResource {
     /* 0x24 */ unsigned short Flags; // bit 0: the rail is on
     /* 0x26 */ unsigned short SavedFlags; // what a rail node puts back when it goes
 };
-tRailResource* func_00223368(cCourseRefMan* man, int id);
+tRailResource* getRailResource(cCourseRefMan* man, int id);
 
 void func_00149198();
 void func_001458E0(); // loads the crowd's pictures and gives every crowd instance a random one
@@ -524,12 +524,12 @@ struct tWorldMaterial {
     /* 0x8 */ char Unknown8[4];
 };
 
-// The textures a material flips through (what func_00223350 gives for a flip's id).
+// The textures a material flips through (what getTexFlip gives for a flip's id).
 struct tTexFlipRecord {
     /* 0x0 */ int NumTextures;
     /* 0x4 */ unsigned short Textures[1];
 };
-tTexFlipRecord* func_00223350(cCourseRefMan* man, int id);
+tTexFlipRecord* getTexFlip(cCourseRefMan* man, int id);
 
 // Descriptive names: the course's model of an instance, and the course's materials.
 inline tUVScrollModel* getWorldModel(const tInstanceRecord* inst)
@@ -823,10 +823,10 @@ public:
 };
 
 // tInstanceId is in object/counternode.h.
-tInstanceRecord* func_002237F8(cCourseData* table, tInstanceId ref);
+tInstanceRecord* findCourseInstance(cCourseData* table, tInstanceId ref);
 // The collision trees of the model an instance's id at 0xC0 names (Tricky's cCourseData::func_00260CA0,
 // which takes the instance).
-// cCourseData::func_002236E8(tInstanceId) finds an instance's collision trees (declared with the class).
+// cCourseData::getSphereTreeInfo(tInstanceId) finds an instance's collision trees (declared with the class).
 
 // What a script asks for to make a crowd box node, and what it then adds to one (slot 26): a kind of spectator
 // (descriptive name). The node is made from the depth alone; the kinds it is given carry the rest.

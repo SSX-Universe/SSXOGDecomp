@@ -47,8 +47,8 @@ extern c2DRender gShapeRenderer;
 
 class cCourseData;
 extern cCourseData gCourseData; // the course data
-void func_00222E98(cCourseData* course, const t4Vector* position, int count);
-extern "C" void func_00223058(cCourseData* course, const t4Vector* position, float range);
+void listGroupsNear(cCourseData* course, const t4Vector* position, int count);
+extern "C" void clipGroups(cCourseData* course, const t4Vector* position, float range);
 void func_001D5D98(cCourseData* course);
 void func_001E8018(cCourseData* course);
 void func_001E84F8(cCourseData* course);
@@ -279,8 +279,8 @@ extern "C" void func_001BF988()
             range = D_002852F8.getGame()->CourseConf->Unknown64;
         }
     }
-    func_00222E98(&gCourseData, position, 4);
-    func_00223058(&gCourseData, position, range);
+    listGroupsNear(&gCourseData, position, 4);
+    clipGroups(&gCourseData, position, range);
     func_001D5D98(&gCourseData);
 }
 #endif

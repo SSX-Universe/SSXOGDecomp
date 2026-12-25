@@ -329,7 +329,7 @@ extern int D_002A8700[], D_002BBD98[], D_002AE9D8[], D_002AEC58[], D_002AEC48[],
 extern char D_002AC220[];
 extern "C" void restartView(cBxCamera* camera);
 struct tPatchRecord;
-tPatchRecord* func_00223790(cCourseData* table, int section, int node, int patch);
+tPatchRecord* getPatch(cCourseData* table, int section, int node, int patch);
 extern int kTrickInputs[][3][15];
 unsigned int _AIrand();
 extern "C" void func_00104978(cBoarder* rider);
@@ -3671,7 +3671,7 @@ INCLUDE_ASM("ai/boarder", func_0010DDD0__14tAIUnknownCell);
 #ifdef SKIP_ASM
 void tAIUnknownCell::func_0010DDD0()
 {
-    func_00223790(&gCourseData, static_cast<unsigned short>(Unknown08), static_cast<unsigned short>(Unknown08 >> 16),
+    getPatch(&gCourseData, static_cast<unsigned short>(Unknown08), static_cast<unsigned short>(Unknown08 >> 16),
                   static_cast<unsigned short>(Unknown0C));
 }
 #endif

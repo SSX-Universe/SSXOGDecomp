@@ -491,7 +491,7 @@ void cReplay::restoreDeadBucket(cBxReplayFrame* data)
     for (int i = 0; i < numobj.Count; i++) {
         tInstanceId id;
         data->read(reinterpret_cast<char*>(&id), sizeof(id));
-        new (D_002B5090, 0x40000000) cDeadNode(func_002237F8(&gCourseData, id), 0);
+        new (D_002B5090, 0x40000000) cDeadNode(findCourseInstance(&gCourseData, id), 0);
     }
 }
 #endif
@@ -2136,7 +2136,7 @@ cAIUnknownRefItem* readReplayInstance(cBxReplayFrame* unused, cBxReplayFrame* da
     data->read(reinterpret_cast<char*>(&id), 4);
     tInstanceRecord* instance = 0;
     if (id.Index != 0xFFFF) {
-        instance = func_002237F8(&gCourseData, id);
+        instance = findCourseInstance(&gCourseData, id);
     }
     return reinterpret_cast<cAIUnknownRefItem*>(instance);
 }
@@ -2152,7 +2152,7 @@ cAIUnknownRefItem* readReplayInstance(cBxReplayFrame* unused, cBxObjNode* node, 
     data->read(reinterpret_cast<char*>(&record), 0xC);
     tInstanceRecord* instance = 0;
     if (record.Id.Index != 0xFFFF) {
-        instance = func_002237F8(&gCourseData, record.Id);
+        instance = findCourseInstance(&gCourseData, record.Id);
         ASSERT(instance->m_pActiveNode == 0);
         if (record.Valid) {
             instance->m_pActiveNode = static_cast<cControllerNode*>(node);

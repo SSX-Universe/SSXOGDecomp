@@ -20,7 +20,7 @@
 #include "object/counternode.h"
 #include "object/rigidbody.h"
 #include "intersect/bxtree.h"
-tInstanceRecord* func_002237F8(cCourseData* table, tInstanceId ref);
+tInstanceRecord* findCourseInstance(cCourseData* table, tInstanceId ref);
 extern cCourseData gCourseData;
 #include "ai/riderscore.h"
 
@@ -379,7 +379,7 @@ void cBoarder::checkObjectCollisions()
                 info.Inorm = !(info.Inorm - (info.Inorm * GroundNormal) * GroundNormal);
             }
             float speed = -info.Inorm * Velocity;
-            tInstanceRecord* inst = func_002237F8(&gCourseData, reinterpret_cast<tInstanceId&>(info.Inst));
+            tInstanceRecord* inst = findCourseInstance(&gCourseData, reinterpret_cast<tInstanceId&>(info.Inst));
             tRiderFrame hit;
             hit.Rows[0] = info.Ipos;
             hit.Rows[1] = !Velocity;
@@ -688,7 +688,7 @@ int cBoarder::checkTerrainCollision()
             func_00110CB0(hit, info.Inorm, bounce);
             long instance = reinterpret_cast<const unsigned int&>(info.Inst);
             if (instance != 0xFFFFFFFFL) {
-                gpBXAudio->CollisionSound(this, func_002237F8(&gCourseData, reinterpret_cast<tInstanceId&>(info.Inst)));
+                gpBXAudio->CollisionSound(this, findCourseInstance(&gCourseData, reinterpret_cast<tInstanceId&>(info.Inst)));
             }
             gpBXAudio->WallCollision(this);
             return 1;

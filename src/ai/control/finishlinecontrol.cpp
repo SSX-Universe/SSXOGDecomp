@@ -39,7 +39,7 @@ extern "C" int isScriptPlaying(void* camera);
 extern "C" void stopScript(void* camera);
 extern "C" void putAtDistance__8cBoarderffi(cBoarder* rider, float first, float second);
 extern "C" void func_0013D500(cFinishLineControl* control);
-int func_00159328(int value, int track);
+int getShowoffMedal(int value, int track);
 // Descriptive names.
 static inline tRaceRoster& getRace(cGameData& table) { return table.Roster; }
 static inline cReplay* getReplay()
@@ -125,7 +125,7 @@ void cFinishLineControl::update(const tControlCmd& cmd)
             tRaceRoster& race = getRace(gGameData);
             int mode = race.Mode;
             if (mode == 5 || mode == 3) {
-                if (func_00159328(*reinterpret_cast<int*>(reinterpret_cast<char*>(&getUnknown83D0()) + 0x70),
+                if (getShowoffMedal(*reinterpret_cast<int*>(reinterpret_cast<char*>(&getUnknown83D0()) + 0x70),
                                   race.Track) == 3) {
                     func_0013D3C0(*this, Entry->Unknown44);
                 } else {

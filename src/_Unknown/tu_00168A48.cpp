@@ -16,7 +16,7 @@ class cCourseData;
 extern cCourseData gCourseData;
 struct tInstanceRecord;
 #include "object/animobject.h"
-tInstanceRecord* func_002237F8(cCourseData* table, tInstanceId id);
+tInstanceRecord* findCourseInstance(cCourseData* table, tInstanceId id);
 extern float D_0028AD40[];
 extern "C" void func_00169508(cFE3DObject* object);
 // A list node: an object, the nodes before and after it, and its layer. Descriptive name.
@@ -172,7 +172,7 @@ int cFE3DObject::func_00168E88(int id, int value)
     tInstanceId ref;
     ref.Section = id >> 8;
     ref.Index = id & 0xFF;
-    tInstanceRecord* inst = func_002237F8(&gCourseData, ref);
+    tInstanceRecord* inst = findCourseInstance(&gCourseData, ref);
     if (inst) {
         if (!Unknown118.UnknownC) {
             Unknown118.UnknownC = reinterpret_cast<int>(this);
@@ -191,7 +191,7 @@ int cFE3DObject::func_00168F18(int id)
     tInstanceId ref;
     ref.Section = id >> 8;
     ref.Index = id & 0xFF;
-    return reinterpret_cast<int>(func_002237F8(&gCourseData, ref));
+    return reinterpret_cast<int>(findCourseInstance(&gCourseData, ref));
 }
 #endif
 
@@ -559,7 +559,7 @@ int cFE3DList::func_00169B50(int id)
     tInstanceId ref;
     ref.Section = (id & 0xFFFFFFF) >> 8;
     ref.Index = id & 0xFF;
-    tInstanceRecord* inst = func_002237F8(&gCourseData, ref);
+    tInstanceRecord* inst = findCourseInstance(&gCourseData, ref);
     if (!inst) {
         return 1;
     }

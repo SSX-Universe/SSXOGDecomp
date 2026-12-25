@@ -137,7 +137,7 @@ struct tCourseScripts {
 };
 
 int getWScriptHeaderId(cCourseData* table, tInstanceRecord* inst, int index);
-tScriptData* func_002229B8(cCourseData* table, int script);
+tScriptData* getWScriptScript(cCourseData* table, int script);
 
 // What the script table (gCourseData) hands out for a script (unnamed; 0x0025FEB8 and 0x00260E68).
 tScriptData* func_00260E68(cCourseData* table, int script);

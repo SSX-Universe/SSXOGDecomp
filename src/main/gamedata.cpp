@@ -380,7 +380,7 @@ INCLUDE_ASM("main/gamedata", clearAllNew__9cGameData);
 // 98.30%: checked against the assembly; the behaviour is the same; register choice in the first loop only
 void cGameData::clearAllNew()
 {
-    Circuit.func_001595E0();
+    Circuit.restartHeats();
     Unknown1670 = 2;
     if (Roster.Mode == 4 || Roster.Mode == 5) {
         int i = 0;
@@ -410,7 +410,7 @@ INCLUDE_ASM("main/gamedata", hasOpenedUntracked__9cGameData);
 #ifdef SKIP_ASM
 int cGameData::hasOpenedUntracked()
 {
-    return Circuit.func_00159470();
+    return Circuit.hasOpenedUntracked();
 }
 #endif
 
@@ -802,7 +802,7 @@ void cGameData::setupSlot(int player, int rider)
     Slots[index].Unknown04 = Unknown0744[player];
     Slots[index].Unknown10[0] = 0;
     Slots[index].Unknown10[1] = 0;
-    Circuit.func_001593E0(&Slots[index]);
+    Circuit.init(&Slots[index]);
     initStatPoints();
 }
 #endif
@@ -882,7 +882,7 @@ INCLUDE_ASM("main/gamedata", chooseNextScreen__9cGameData);
 void cGameData::chooseNextScreen()
 {
     if (Roster.Mode == 4 || Roster.Mode == 5) {
-        Unknown1670 = Circuit.func_00159938();
+        Unknown1670 = Circuit.nextRace();
     } else {
         if (Roster.Mode == 6) {
             Roster.Mode = 4;
@@ -1658,7 +1658,7 @@ void cGameData::endRace()
             }
         }
     }
-    Circuit.func_001595E8();
+    Circuit.endRace();
     for (int slot = 0; slot < 4; slot++) {
         for (int j = 0; j < 2; j++) {
             if (Slots[slot].Unknown10[j]) {
@@ -1773,7 +1773,7 @@ void cGameData::setupEvent()
     switch (Roster.Mode) {
     case 4:
     case 5:
-        Circuit.func_00159478();
+        Circuit.setup();
         break;
     case 2:
         setupRace();

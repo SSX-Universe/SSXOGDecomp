@@ -139,8 +139,8 @@ void debug_printf(const char* format, ...);
 extern "C" void func_00103DF8(cRaceHandler* handler, cAI& ai);
 extern "C" void updateBoarderPose(void* player);
 extern "C" int func_00154078(cGameData* table);
-int func_00159328(int arg, int track);
-int func_00159388(int place);
+int getShowoffMedal(int arg, int track);
+int getRaceMedal(int place);
 extern "C" void setDefaults(cInput* input, cPadDevice* pad);
 extern "C" int func_00181638(cInput* input, int button);
 extern "C" int func_00181688(cInput* input, int button);
@@ -1337,11 +1337,11 @@ void cEndRaceHandler::OnGainState(cAI& ai)
         if (static_cast<unsigned int>(mode - 2) < 4) {
             int result = 3;
             if (mode == 3 || mode == 5) {
-                result = func_00159328(reinterpret_cast<int*>(&settings)[0x49C / 4], settings.Race.Track);
+                result = getShowoffMedal(reinterpret_cast<int*>(&settings)[0x49C / 4], settings.Race.Track);
             } else {
                 for (int i = 0; i < settings.Race.Count; i++) {
                     if (settings.Race.Riders[settings.Results.Places[i]].Pad >= 0) {
-                        result = func_00159388(i);
+                        result = getRaceMedal(i);
                         break;
                     }
                 }

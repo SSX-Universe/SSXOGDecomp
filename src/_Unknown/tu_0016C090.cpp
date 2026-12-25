@@ -51,7 +51,7 @@ extern int D_00280EF8[];
 extern int D_00280F08[];
 extern int D_00280F18[];
 struct tInstanceRecord;
-tInstanceRecord* func_002237F8(cCourseData* table, tInstanceId id);
+tInstanceRecord* findCourseInstance(cCourseData* table, tInstanceId id);
 void setLightMats(tLightMats* lights, const t4Vector* ambient, const t4Vector* direction0, const t4Vector* colour0,
                    const t4Vector* direction1, const t4Vector* colour1, const t4Vector* direction2,
                    const t4Vector* colour2);
@@ -958,7 +958,7 @@ void cFE3DScreen::func_0016E5E0(int id, const t4Vector& position)
     tInstanceId ref;
     ref.Section = id >> 8;
     ref.Index = id & 0xFF;
-    tInstanceRecord* inst = func_002237F8(&gCourseData, ref);
+    tInstanceRecord* inst = findCourseInstance(&gCourseData, ref);
     float(*rows)[4] = reinterpret_cast<float(*)[4]>(inst);
     for (int i = 0; i < 3; i++) {
         for (int j = 0; j < 3; j++) {

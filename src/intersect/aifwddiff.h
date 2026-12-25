@@ -17,7 +17,7 @@ struct tPatchRecord {
     /* 0x090 */ t4Matrix m_fBm1;
     /* 0x0D0 */ t4Matrix m_fBm2;
     /* 0x110 */ t4Matrix m_fBm3;
-    /* 0x150 */ char Unknown150[0x70]; // to the record's size, 0x1C0 (the course data's func_00223790 steps by it)
+    /* 0x150 */ char Unknown150[0x70]; // to the record's size, 0x1C0 (the course data's getPatch steps by it)
 };
 
 // One cell of the AI's forward-difference cache (SSX 3 name and layout). Size 0x40.

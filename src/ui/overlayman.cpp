@@ -2656,8 +2656,8 @@ INCLUDE_ASM("ui/overlayman", updateOverlay__17cPopFinishOverlay);
 extern tPopLine D_002B63B8[]; // the medals' lines
 extern tPopLine D_002B63E8[];
 extern const tPopLine* D_0028AD98[];
-int func_00159328(int score, int track);
-int func_00159388(int place);
+int getShowoffMedal(int score, int track);
+int getRaceMedal(int place);
 void cPopFinishOverlay::updateOverlay()
 {
     if (D_002852F8.getGame()->OverlayMan->isGamePaused()) {
@@ -2679,7 +2679,7 @@ void cPopFinishOverlay::updateOverlay()
                     func_0019A8F0(D_0028ADB0[i], "%d", score);
                     tRaceRoster* roster = gGameData.getRoster();
                     if (roster->NumPlayers < 2) {
-                        int place = func_00159328(score, roster->Track);
+                        int place = getShowoffMedal(score, roster->Track);
                         if (place != 3) {
                             Unknown3C[i] = 1;
                             func_001AE338(&D_002B63B8[place], i);
@@ -2707,7 +2707,7 @@ void cPopFinishOverlay::updateOverlay()
                 int place = *reinterpret_cast<int*>(reinterpret_cast<char*>(rider) + 0x9C);
                 int event = func_00154078(&gGameData);
                 if (event == 3) {
-                    int medal = func_00159388(place);
+                    int medal = getRaceMedal(place);
                     if (medal != event) {
                         func_001AE338(&D_002B63B8[medal], i);
                     }
@@ -2966,7 +2966,7 @@ void cRaceResultsOverlay::func_001AEEE8()
         int player = *reinterpret_cast<signed char*>(entry + 0x58);
         gResultsRowColours[i] = player == -1 ? -1 : 0;
         if (FIELD(int, 0x27C) && player >= 0) {
-            FIELD(int, 0x1D4) = func_00159388(i);
+            FIELD(int, 0x1D4) = getRaceMedal(i);
             func_001B0AA8();
         }
     }
@@ -3117,7 +3117,7 @@ void cRaceResultsOverlay::func_001AFC30()
     func_0019A7F8(D_0028F670, text(0xC));
 
     if (*reinterpret_cast<int*>(roster) == 1) {
-        FIELD(int, 0x1D4) = func_00159328(*reinterpret_cast<int*>(records + 0xA0),
+        FIELD(int, 0x1D4) = getShowoffMedal(*reinterpret_cast<int*>(records + 0xA0),
                                           *reinterpret_cast<int*>(roster + 0x274));
         if (*reinterpret_cast<int*>(roster + 0x278) == 5) {
             func_001B0AA8();

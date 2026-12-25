@@ -27,7 +27,7 @@ struct tWorldModelEntry {
 };
 
 void updateGridCell(cBoarder* rider);
-void func_00222A90(cCourseData* table, tPS2TGroup* group);
+void startGroupInstances(cCourseData* table, tPS2TGroup* group);
 void deactivateGroup(cCourseData* table, tPS2TGroup* group);
 float* getSharedShot(void* camera);
 
@@ -233,7 +233,7 @@ void cAIWorld::updateGroups()
         n--;
         if (object) {
             if (e->Flag) {
-                func_00222A90(&gCourseData, static_cast<tPS2TGroup*>(object));
+                startGroupInstances(&gCourseData, static_cast<tPS2TGroup*>(object));
                 e->Flag = 0;
             } else if (e->Count <= 0) {
                 deactivateGroup(&gCourseData, static_cast<tPS2TGroup*>(object));
@@ -321,7 +321,7 @@ void cAIWorld::readFromReplayFrame(cBxReplayFrame* data)
             tPS2TGroup* object = gCourseData.getSection(*slot);
             entry->Object = object;
             entry->Count = 1;
-            func_00222C40(&gCourseData, object);
+            markGroupInstances(&gCourseData, object);
             entry->Flag = 0;
         } else {
             entry->Object = 0;

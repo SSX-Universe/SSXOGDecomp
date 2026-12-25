@@ -180,7 +180,7 @@ extern "C" {
 // Deleting destructors in units that are not split.
 void func_0021B420__14cSurfPropCache(cSurfPropCache* object);
 void func_0021C648(cAIUnknown2C* object);
-void func_00222170(void* object);
+void freeCourse(void* object);
 void purge__9cBlockMan(tMemPool* pool); // cBlockMan frees the pool's blocks
 }
 // The classes of the objects the game deletes, as far as their destructors go.
@@ -291,7 +291,7 @@ public:
 };
 extern "C" {
 void func_0021BE10(cWorldConf* courses);
-void func_00221B88(cCourseData* table, int course);
+void loadCourse(cCourseData* table, int course);
 void func_001934D0(cReplay* replay, int riders);
 }
 
@@ -441,7 +441,7 @@ void cGame::Init()
     gMenuSystem.init();
     gMenuSystem.Font = TitleFont;
     D_002852F8.openCourseArchive(CourseIndex);
-    func_00221B88(&gCourseData, CourseIndex);
+    loadCourse(&gCourseData, CourseIndex);
     int patchSet = *reinterpret_cast<int*>(reinterpret_cast<char*>(&gCourseData) + 0xAE0);
     if (patchSet >= 0) {
         D_002852F8.Unknown6D8->Unknown020 = 1;
@@ -516,7 +516,7 @@ cGame::~cGame()
     delete OverlapMan;
     delete reinterpret_cast<cUnknown189FD8*>(Unknown7C);
     Unknown7C = 0;
-    func_00222170(&gCourseData);
+    freeCourse(&gCourseData);
     delete reinterpret_cast<cUnknownGame34*>(Unknown34);
     purge__9cBlockMan(&gBlockMan);
     D_002913B0.Unknown298 = 1;

@@ -30,7 +30,7 @@ extern tFE3DHistory gFE3DHistory[];
 class cCourseData;
 extern cCourseData gCourseData;
 extern cUnknown295E90 D_00295E90;
-extern "C" void func_00222170(cCourseData* table);
+extern "C" void freeCourse(cCourseData* table);
 extern "C" void func_00131958(cUnknown295E90* graphics, float fov, float zNear, float zFar);
 t3Vector func_00166448(const tDrawMatrix* matrix);
 float func_00166208(float y, float x);
@@ -63,8 +63,8 @@ void func_00170C30();
 int func_00170F50(const char* name);
 void func_001681A8();
 void debug_printf(const char* format, ...);
-void func_00221B88(cCourseData* table, int index);
-void func_00222E98(cCourseData* table, const t4Vector* position, int count);
+void loadCourse(cCourseData* table, int index);
+void listGroupsNear(cCourseData* table, const t4Vector* position, int count);
 class tUnknown1E8970 {
 public:
     void func_001E94D0(); // the constructor
@@ -86,7 +86,7 @@ float hermite(float from, float to, float fromSlope, float toSlope, float amount
 void func_00131838(cUnknown295E90* graphics);
 extern "C" void PopViewport(cUnknown295E90* manager);
 extern "C" void func_00169E50(cFE3DList* list, tLightMats* lights);
-extern "C" void func_00223058(cCourseData* table, const t4Vector* position, float distance);
+extern "C" void clipGroups(cCourseData* table, const t4Vector* position, float distance);
 void setLightMats(tLightMats* lights, const t4Vector* ambient, const t4Vector* direction0, const t4Vector* colour0,
                    const t4Vector* direction1, const t4Vector* colour1, const t4Vector* direction2,
                    const t4Vector* colour2);
@@ -574,9 +574,9 @@ extern "C" void func_001665D0(tFE3DModule* module)
     *reinterpret_cast<t3Vector*>(object + 0xFC) = angles;
     D_00295E90.func_0011ECF8(0);
     t4Vector at(eye.Vector.X, eye.Vector.Y, eye.Vector.Z, 1.0f);
-    func_00222E98(&gCourseData, &at, 5);
+    listGroupsNear(&gCourseData, &at, 5);
     t4Vector from(kept[0], kept[1], kept[2], 1.0f);
-    func_00223058(&gCourseData, &from, 30000.0f);
+    clipGroups(&gCourseData, &from, 30000.0f);
     func_00131838(&D_00295E90);
     tLightMats lights;
     t4Vector ambient(1.0f, 1.0f, 1.0f, 1.0f);
@@ -790,7 +790,7 @@ extern "C" void func_00167BE0(tFE3DModule* module)
 {
     char* bytes = reinterpret_cast<char*>(module);
     D_00295E90.func_00168750(0);
-    func_00221B88(&gCourseData, -1);
+    loadCourse(&gCourseData, -1);
     char* level = reinterpret_cast<char*>(&gCourseData);
     for (int i = 0; i < (*reinterpret_cast<int*>(level) ? *reinterpret_cast<int*>(level + 0xAE4) : 0); i++) {
         tFE3DModelData* model = 0;
@@ -839,7 +839,7 @@ extern "C" void func_00167BE0(tFE3DModule* module)
     }
     reinterpret_cast<cFE3DList*>(bytes + 0x4C8)->func_00169BE8();
     t4Vector position(0.0f, 0.0f, 0.0f, 1.0f);
-    func_00222E98(&gCourseData, &position, 0x14);
+    listGroupsNear(&gCourseData, &position, 0x14);
     int used = MEM_totalunused();
     debug_printf("FE memory unused(%d) used(%d)\n", used, 0x8000002 - MEM_totalunused());
 }
@@ -850,7 +850,7 @@ INCLUDE_ASM("_Unknown/tu_00165A10", func_00167EF8__11tFE3DModule);
 // 99%: the same code; check_func pairs one reference differently.
 void tFE3DModule::func_00167EF8()
 {
-    func_00222170(&gCourseData);
+    freeCourse(&gCourseData);
     Unknown4C8.func_00169BE8();
     Unknown498.func_00169BE8();
     D_00295E90.func_00168730();

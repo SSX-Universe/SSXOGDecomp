@@ -497,7 +497,7 @@ void cWipeOutMotion::resolveBody(float time, tIntersectInfo* result)
     depth = staticObjectIntersect(&gCourseData, &world, reinterpret_cast<tIntersectInfo*>(&info));
     if (depth > 0.0f) {
         info.Inorm = !(info.Inorm - info.Inorm * GroundNormal * GroundNormal);
-        tInstanceRecord* inst = func_002237F8(&gCourseData, info.Inst);
+        tInstanceRecord* inst = findCourseInstance(&gCourseData, info.Inst);
         if (inst->m_iFlags & 0x80) {
             t4Vector push = depth * info.Inorm;
             Body.move(push);

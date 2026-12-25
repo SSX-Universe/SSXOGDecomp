@@ -116,7 +116,7 @@ INCLUDE_ASM("_Unknown/tu_001E8018", func_001E8420__FP11cCourseDataP15tInstanceRe
 // Draws the model of the instance the record names, unless it is hidden.
 void func_001E8420(cCourseData* course, tInstanceRecord* record, const t4Matrix* matrix, tLightMats* lights)
 {
-    tInstanceRecord* instance = func_002237F8(course, *reinterpret_cast<tInstanceId*>(record));
+    tInstanceRecord* instance = findCourseInstance(course, *reinterpret_cast<tInstanceId*>(record));
     tUnknown1E8420Model* model = courseModels(course)[instance->UnknownCC].Model;
     if (!(model->Flags & 1)) {
         D_002913B0.func_001CB238(5, 0);

@@ -41,7 +41,7 @@ cScriptNode::cScriptNode(const int bucket, const int script, void* unknown, tScr
     } else {
         MEM_fill(&End, 0, sizeof(tScriptPose));
     }
-    Script = func_002229B8(&gCourseData, script);
+    Script = getWScriptScript(&gCourseData, script);
     CommandOffset = 0;
     Delay = 0.0f;
     CommandIndex = 0;
@@ -212,7 +212,7 @@ int cScriptNode::runCommand()
         tInstanceId id;
         id.Section = command->Args[0].Integer;
         id.Index = command->Args[1].Integer;
-        tInstanceRecord* other = func_002237F8(&gCourseData, id);
+        tInstanceRecord* other = findCourseInstance(&gCourseData, id);
         if (other) {
             const tScriptPose* start = Flag0D0 ? &Start : 0;
             const tScriptPose* end = Flag0D4 ? &End : 0;
@@ -407,7 +407,7 @@ INCLUDE_ASM("object/scriptnode", __11cScriptNodeiP14cBxReplayFrame);
 cScriptNode::cScriptNode(const int bucket, cBxReplayFrame* data) : cBxSortObjNode(bucket, data)
 {
     read(data);
-    Script = func_002229B8(&gCourseData, Unknown44);
+    Script = getWScriptScript(&gCourseData, Unknown44);
     int rider;
     data->read(reinterpret_cast<char*>(&rider), sizeof(rider));
     if (rider == -1) {
