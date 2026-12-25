@@ -350,9 +350,16 @@ void cBoarder::doBump(const t4Vector& normal, int flag)
 
 INCLUDE_ASM("ai/boardercollide", checkObjectCollisions__8cBoarder);
 #ifdef SKIP_ASM
-// 84.8%: checked against the assembly; the behaviour is the same; the saved registers are shared out differently (8
-// bytes short), and retail tests the node's type as a switch does (as Tricky's func_00125088 has it; our switch
-// comes out at 63%).
+// Descriptive name: how fast a point of the body moves (SSX Tricky's cRollerNode::pointVelocity).
+static inline t4Vector pointVelocity(const cRigidBody* body, const t4Vector& point)
+{
+    return body->Vel + body->AngVel % (point - body->Pose.P);
+}
+// Descriptive name: the dot product, in line (t3Vector's own operator is a call here).
+static inline float dot3(const t3Vector& a, const t3Vector& c)
+{
+    return a.Vector.X * c.Vector.X + a.Vector.Y * c.Vector.Y + a.Vector.Z * c.Vector.Z;
+}
 // What the rider's body runs into: the course's objects without a surface type, and the other boxes of the broad phase
 // that his box overlaps (bodies that roll, and nodes that test for themselves).
 void cBoarder::checkObjectCollisions()
@@ -385,36 +392,40 @@ void cBoarder::checkObjectCollisions()
     for (cBroadPhasePair* pair = box->Pairs; pair; pair = pair->Next[pair->isSecond(box)]) {
         tUnitSortNode* node = reinterpret_cast<tUnitSortNode*>(pair->getOtherChecked(box)->Owner);
         tInstanceRecord* inst = node->func_11();
-        int type = reinterpret_cast<const int*>(node)[0x14 / 4];
-        if (type == 0) {
+        switch (reinterpret_cast<const int*>(node)[0x14 / 4]) {
+        case 0: {
             t4Vector normal;
             t4Vector point;
-            cRigidBody* body = reinterpret_cast<cRigidBody*>(reinterpret_cast<char*>(node) + 0x30);
             if (reinterpret_cast<bxSphereTree*>(reinterpret_cast<char*>(node) + 0x150)
                     ->IsRiderTreeCollision(&SphereTree, normal, point)) {
+                cRigidBody* body = reinterpret_cast<cRigidBody*>(reinterpret_cast<char*>(node) + 0x30);
                 tRiderFrame hit;
                 hit.Rows[0] = point;
                 hit.Rows[1] = !Velocity;
                 hit.Rows[2] = !normal;
-                t4Vector& along = reinterpret_cast<t4Vector&>(hit.Rows[2]);
-                hit.Unknown30 = along * (Velocity - (body->Vel + body->AngVel % (point - body->Pose.P)));
-                float speed = along * Velocity;
+                hit.Unknown30 = reinterpret_cast<t4Vector&>(hit.Rows[2]) * (Velocity - pointVelocity(body, point));
+                float speed = reinterpret_cast<t4Vector&>(hit.Rows[2]) * Velocity;
                 if (speed > 0.0f) {
-                    reactToCollision(hit, along, speed);
+                    reactToCollision(hit, reinterpret_cast<t4Vector&>(hit.Rows[2]), speed);
                 }
                 if (hit.Unknown30 < 0.0f) {
                     float closing = hit.Unknown30 * 1.3f;
                     t4Vector arm = point - body->Pose.P;
+                    float one = 1.0f;
                     float impulse =
-                        closing / (along * t4Vector(body->InvMOI * t3Vector(asVector3(arm % along)) % asVector3(arm),
-                                                    0.0f) +
-                                   body->getInvM() + 1.0f / getMass());
-                    body->applyImpulse(arm, impulse * along);
+                        closing / (dot3(asVector3(reinterpret_cast<t4Vector&>(hit.Rows[2])), body->InvMOI * asVector3(arm % reinterpret_cast<t4Vector&>(hit.Rows[2])) % asVector3(arm)) + body->getInvM() + one / getMass());
+                    body->applyImpulse(arm, impulse * reinterpret_cast<t4Vector&>(hit.Rows[2]));
                     reinterpret_cast<cRollerNode*>(node)->startRolling(this);
                 }
             }
-        } else if (type >= 0 && type < 0x104 && type >= 0x100) {
-            if (reinterpret_cast<const tUnitInstance*>(inst)->Unknown0FE == -1) {
+            break;
+        }
+        case 0x100:
+        case 0x101:
+        case 0x102:
+        case 0x103:
+            ASSERT(inst);
+            if (~reinterpret_cast<const tUnitInstance*>(inst)->Unknown0FE == 0) {
                 tIntersectInfo info;
                 cWorldBoarder test(&SphereTree, true);
                 float depth = reinterpret_cast<cControllerNode*>(node)->intersectInstance(&test, &info);
@@ -423,7 +434,7 @@ void cBoarder::checkObjectCollisions()
                     hit.Rows[0] = info.Ipos;
                     hit.Rows[1] = !Velocity;
                     hit.Rows[2] = info.Inorm;
-                    hit.Unknown30 = info.Inorm * Velocity;
+                    hit.Unknown30 = reinterpret_cast<t4Vector&>(hit.Rows[2]) * Velocity;
                     onInstanceCollide(inst, reinterpret_cast<tScriptRider*>(this), reinterpret_cast<tScriptPose*>(&hit),
                                   reinterpret_cast<tScriptPose*>(&info));
                     if (reinterpret_cast<const tUnitInstance*>(inst)->Unknown0E8 & 0x80) {
@@ -432,6 +443,7 @@ void cBoarder::checkObjectCollisions()
                     }
                 }
             }
+            break;
         }
     }
 }
