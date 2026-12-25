@@ -212,9 +212,9 @@ INCLUDE_ASM("object/spline3d", func_00218F80__14cUnknown295E90ii);
 void cUnknown295E90::func_00218F80(int textureId, int context)
 {
     if (textureId < 0) {
-        D_002913B0.func_001C5048(-1, context);
+        D_002913B0.SetTexture(-1, context);
     } else {
-        D_002913B0.func_001C5048(textureId, context);
+        D_002913B0.SetTexture(textureId, context);
     }
 }
 #endif
@@ -231,6 +231,6 @@ INCLUDE_ASM("object/spline3d", func_00218FB0__14cUnknown295E90iPC9tBxVertexi);
 #ifdef SKIP_ASM
 void cUnknown295E90::func_00218FB0(int numVertices, const tBxVertex* vertices, int unknown)
 {
-    D_002913B0.func_001C8688(numVertices, vertices, unknown);
+    D_002913B0.RenderLineStrip(numVertices, vertices, unknown);
 }
 #endif

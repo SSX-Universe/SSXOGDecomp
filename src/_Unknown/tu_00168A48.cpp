@@ -904,7 +904,7 @@ INCLUDE_ASM("_Unknown/tu_00168A48", func_0016A4F8__11cFE3DObjecti);
 #ifdef SKIP_ASM
 void cFE3DObject::func_0016A4F8(int layer)
 {
-    D_002913B0.func_001C52E8(layer);
+    D_002913B0.SetDrawLayer(layer);
 }
 #endif
 
@@ -916,7 +916,7 @@ void cUnknown295E90::func_0016A508(float x, float y, float w, float h)
     Views[View].Y = y;
     Views[View].W = w;
     Views[View].H = h;
-    D_002913B0.func_001C5860(x, y, w, h);
+    D_002913B0.SetViewportWindow(x, y, w, h);
 }
 #endif
 

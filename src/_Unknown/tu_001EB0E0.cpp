@@ -466,7 +466,7 @@ void tUnknown1EBC68::func_001EBD88(int arg)
     unsigned long first = static_cast<unsigned long>((reinterpret_cast<unsigned int>(D_00000000) >> 3) | 0x14000000) << 32;
     void* list = D_002913B0.Unknown08;
     for (int i = 0; i < Header->NumEntries; i++) {
-        D_002913B0.func_001C5048(Entries[i].Unknown04, 1);
+        D_002913B0.SetTexture(Entries[i].Unknown04, 1);
         tUnknown1EBB68* entry = &Entries[i];
         if (entry->Flags & 1) {
             unsigned long* tail = reinterpret_cast<unsigned long*>(entry->Unknown10);

@@ -340,9 +340,9 @@ INCLUDE_ASM("render/particleman", func_001E13E8__FP14cUnknown295E90ii);
 void func_001E13E8(cUnknown295E90*, int textureId, int context)
 {
     if (textureId < 0) {
-        D_002913B0.func_001C5048(-1, context);
+        D_002913B0.SetTexture(-1, context);
     } else {
-        D_002913B0.func_001C5048(textureId, context);
+        D_002913B0.SetTexture(textureId, context);
     }
 }
 #endif
@@ -359,7 +359,7 @@ INCLUDE_ASM("render/particleman", func_001E1418__FP14cUnknown295E90iif);
 #ifdef SKIP_ASM
 void func_001E1418(cUnknown295E90*, int value, int value2, float f)
 {
-    D_002913B0.func_001C5238(value, value2, f, 1);
+    D_002913B0.SetPixelTest(value, value2, f, 1);
 }
 #endif
 
@@ -383,7 +383,7 @@ INCLUDE_ASM("render/particleman", func_001E1448__FP14cUnknown295E90RC8t4VectorRC
 #ifdef SKIP_ASM
 void func_001E1448(cUnknown295E90*, const t4Vector& position, const t2Vector& size, const t2Vector& uv0, const t2Vector& uv1, const tARGB& colour)
 {
-    D_002913B0.func_001CA890(position, size, uv0, uv1, colour);
+    D_002913B0.DrawSprite(position, size, uv0, uv1, colour);
 }
 #endif
 

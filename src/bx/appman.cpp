@@ -622,12 +622,12 @@ void cUnknown184250::func_001844E8()
             func_00184848();
             steps++;
         }
-        if (!Done && steps && D_002913B0.func_001C3A08() && !Done) {
+        if (!Done && steps && D_002913B0.IsFrameReady() && !Done) {
             func_00184F58();
             steps = 0;
         }
     }
-    while (!D_002913B0.func_001C3A08()) {
+    while (!D_002913B0.IsFrameReady()) {
     }
     D_00295E90.func_001319B0(0.0f, 0.0f, D_002913B0.Unknown240, D_002913B0.Unknown244);
     D_00295E90.setOrtho(0.0f, 0.0f, 640.0f, 480.0f, 0.0f, 1000.0f);
@@ -644,7 +644,7 @@ void cUnknown184250::func_001844E8()
     gShapeRenderer.setColour(black);
     gShapeRenderer.drawRect(0.0f, 0.0f, 640.0f, 480.0f);
     D_00295E90.func_001689A8();
-    while (!D_002913B0.func_001C3A58()) {
+    while (!D_002913B0.isRenderThreadIdle()) {
     }
     D_002852F8.func_001839D0(0);
 }
@@ -1253,7 +1253,7 @@ INCLUDE_ASM("bx/appman", func_00185D58__14cUnknown295E90);
 #ifdef SKIP_ASM
 void cUnknown295E90::func_00185D58()
 {
-    D_002913B0.func_001C4F10();
+    D_002913B0.PurgeTextures();
 }
 #endif
 
@@ -1261,7 +1261,7 @@ INCLUDE_ASM("bx/appman", func_00185D68__14cUnknown295E90);
 #ifdef SKIP_ASM
 void cUnknown295E90::func_00185D68()
 {
-    D_002913B0.func_001C4EF0();
+    D_002913B0.UploadTextures();
 }
 #endif
 
@@ -1269,7 +1269,7 @@ INCLUDE_ASM("bx/appman", func_00185D78__14cUnknown295E90i);
 #ifdef SKIP_ASM
 void cUnknown295E90::func_00185D78(int value)
 {
-    D_002913B0.func_001C4EE8(value);
+    D_002913B0.InitTextures(value);
 }
 #endif
 
@@ -1278,9 +1278,9 @@ INCLUDE_ASM("bx/appman", func_00185D88__14cUnknown295E90ii);
 void cUnknown295E90::func_00185D88(int textureId, int context)
 {
     if (textureId < 0) {
-        D_002913B0.func_001C5048(-1, context);
+        D_002913B0.SetTexture(-1, context);
     } else {
-        D_002913B0.func_001C5048(textureId, context);
+        D_002913B0.SetTexture(textureId, context);
     }
 }
 #endif
@@ -1289,7 +1289,7 @@ INCLUDE_ASM("bx/appman", func_00185DA8__14cUnknown295E90i);
 #ifdef SKIP_ASM
 void cUnknown295E90::func_00185DA8(int layer)
 {
-    D_002913B0.func_001C52E8(layer);
+    D_002913B0.SetDrawLayer(layer);
 }
 #endif
 
@@ -1297,7 +1297,7 @@ INCLUDE_ASM("bx/appman", func_00185DB8__14cUnknown295E90iif);
 #ifdef SKIP_ASM
 void cUnknown295E90::func_00185DB8(int value, int value2, float f)
 {
-    D_002913B0.func_001C5238(value, value2, f, 1);
+    D_002913B0.SetPixelTest(value, value2, f, 1);
 }
 #endif
 
@@ -1317,7 +1317,7 @@ void cUnknown295E90::func_00185DD8(float x, float y, float w, float h)
     Views[View].Y = y;
     Views[View].W = w;
     Views[View].H = h;
-    D_002913B0.func_001C5860(x, y, w, h);
+    D_002913B0.SetViewportWindow(x, y, w, h);
 }
 #endif
 
@@ -1325,7 +1325,7 @@ INCLUDE_ASM("bx/appman", func_00185E28__14cUnknown295E90);
 #ifdef SKIP_ASM
 void cUnknown295E90::func_00185E28()
 {
-    D_002913B0.func_001C4CA0();
+    D_002913B0.DrawFrame();
 }
 #endif
 

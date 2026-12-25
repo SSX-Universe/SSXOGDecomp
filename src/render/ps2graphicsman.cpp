@@ -22,7 +22,7 @@ void TerminateThread(int thread);
 void DeleteThread(int thread);
 void DeleteSema(int semaphore);
 void func_00264600(int semaphore);
-void func_001CDDA8(class cUnknown2913B0* graphics);
+void BuildFlarePacket(class cUnknown2913B0* graphics);
 void WaitSema(int semaphore);
 void func_002456B8(tDrawMatrix* out, const tDrawMatrix* a, const tDrawMatrix* b);
 int sprintf(char* out, const char* format, ...);
@@ -67,10 +67,10 @@ void EnableIntc(int cause);
 int func_002642D0(int cause, int (*handler)(int, void*, void*), int next, void* arg); // AddIntcHandler2
 int func_00264300(int channel, int (*handler)(int, void*, void*), int next, void* arg); // AddDmacHandler2
 void func_00265178(int channel); // EnableDmac
-void func_001C3160(class cUnknown2913B0* graphics, int index);
+void SetDisplayMode(class cUnknown2913B0* graphics, int index);
 }
 extern char D_002C8FF0; // $gp
-int func_001C3A68(void* arg);
+int RenderThreadEntry(void* arg);
 int GSInterruptHandler(int cause, void* arg, void* addr);
 int DMAInterruptHandler(int channel, void* arg, void* addr);
 void sendGifChain(void* packet, int channel);         // sends a packet by DMA
@@ -235,7 +235,7 @@ void cUnknown2913B0::Init()
     Unknown145C = reinterpret_cast<unsigned long*>(base);
     VifPtr = reinterpret_cast<unsigned long*>(base);
     Unknown146C = reinterpret_cast<int>(new ("Lens VifBuff", 0) char[0x8000]);
-    func_001CB3D8();
+    InitFlareQueues();
 
     *reinterpret_cast<volatile int*>(0x1000E010) = 0xA006;
     *reinterpret_cast<volatile int*>(0x10009000) = 0x81;
@@ -280,7 +280,7 @@ void cUnknown2913B0::Init()
     tThreadParam thread;
     memset(&thread, 0, sizeof(thread));
     thread.Status = 0x10;
-    thread.Entry = func_001C3A68;
+    thread.Entry = RenderThreadEntry;
     thread.Stack = ThreadStack;
     thread.StackSize = 0x1000;
     thread.InitPriority = 5;
@@ -303,7 +303,7 @@ void cUnknown2913B0::Init()
     Unknown08 = new ("REND MAN", 0) cPS2DrawStateMan;
     Unknown08->Init();
     gPS2IntC.init();
-    func_001C50B8();
+    SetDefaultDrawState();
     DitherEnable = 1;
     long dither[16] = {0, 4, 1, 5, 6, 2, 7, 3, 1, 5, 0, 4, 7, 3, 6, 2};
     SetDitherMatrix(dither);
@@ -313,13 +313,13 @@ void cUnknown2913B0::Init()
     setColourScale(*this, tRGB(1.0f, 1.0f, 1.0f));
     Unknown1470 = 1.0f;
     Unknown13C4 = 0;
-    func_001C3160(this, 3);
+    SetDisplayMode(this, 3);
 }
 #endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001C2EE8__14cUnknown2913B0);
+INCLUDE_ASM("render/ps2graphicsman", Purge__14cUnknown2913B0);
 #ifdef SKIP_ASM
-void cUnknown2913B0::func_001C2EE8()
+void cUnknown2913B0::Purge()
 {
     DisableIntc(2);
     RemoveIntcHandler(2, Unknown2A0);
@@ -394,19 +394,19 @@ void cUnknown2913B0::EnumerateDisplayModes()
 }
 #endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001C3160);
+INCLUDE_ASM("render/ps2graphicsman", SetDisplayMode);
 #ifdef SKIP_ASM
 
 // A free function: util/debugmenu calls it by its plain name.
-extern "C" void func_001C3160(cUnknown2913B0* graphics, int index)
+extern "C" void SetDisplayMode(cUnknown2913B0* graphics, int index)
 {
     ASSERT(index >= 0 && index < graphics->NumDisplayModes);
     if (graphics->DisplayMode != index) {
         tModeNumbers* modes = reinterpret_cast<tModeNumbers*>(graphics->DisplayModes);
-        graphics->func_001C3630(modes[index].Width, modes[index].Height, modes[index].FrameFormat,
+        graphics->ApplyDisplayMode(modes[index].Width, modes[index].Height, modes[index].FrameFormat,
                                 modes[index].ZFormat, 0, modes[index].Interlaced != 0, 0);
         graphics->DisplayMode = index;
-        graphics->func_001C4EF0();
+        graphics->UploadTextures();
     }
 }
 #endif
@@ -478,10 +478,10 @@ int cUnknown2913B0::IsZFormatCompatible(int frameFormat, int zFormat)
 }
 #endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001C3630__14cUnknown2913B0iiiiiii);
+INCLUDE_ASM("render/ps2graphicsman", ApplyDisplayMode__14cUnknown2913B0iiiiiii);
 #ifdef SKIP_ASM
 // SSX Tricky's ApplyDisplayMode: sets the display up from a mode's numbers. 0 when the formats don't go together.
-int cUnknown2913B0::func_001C3630(int width, int height, int frameFormat, int zFormat, int one, int interlaced,
+int cUnknown2913B0::ApplyDisplayMode(int width, int height, int frameFormat, int zFormat, int one, int interlaced,
                                   int zero)
 {
     short resetMode = one;
@@ -581,16 +581,16 @@ int GSInterruptHandler(int cause, void* arg, void* addr)
     if (cause != 2) {
         EE_BREAK(0, 0);
     }
-    static_cast<cUnknown2913B0*>(arg)->func_001C3948();
+    static_cast<cUnknown2913B0*>(arg)->OnGSInterrupt();
     EE_SYNC();
     EE_EI();
     return 1;
 }
 #endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001C3948__14cUnknown2913B0);
+INCLUDE_ASM("render/ps2graphicsman", OnGSInterrupt__14cUnknown2913B0);
 #ifdef SKIP_ASM
-void cUnknown2913B0::func_001C3948()
+void cUnknown2913B0::OnGSInterrupt()
 {
     Unknown29C++;
     if (Unknown280 == 4 && Unknown29C >= Unknown298) {
@@ -609,16 +609,16 @@ int DMAInterruptHandler(int channel, void* arg, void* addr)
     if (channel != 1) {
         EE_BREAK(0, 0);
     }
-    static_cast<cUnknown2913B0*>(arg)->func_001C39C8();
+    static_cast<cUnknown2913B0*>(arg)->OnDMAInterrupt();
     EE_SYNC();
     EE_EI();
     return 1;
 }
 #endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001C39C8__14cUnknown2913B0);
+INCLUDE_ASM("render/ps2graphicsman", OnDMAInterrupt__14cUnknown2913B0);
 #ifdef SKIP_ASM
-void cUnknown2913B0::func_001C39C8()
+void cUnknown2913B0::OnDMAInterrupt()
 {
     if (Unknown280 == 1) {
         Unknown280 = 2;
@@ -631,9 +631,9 @@ void cUnknown2913B0::func_001C39C8()
 }
 #endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001C3A08__14cUnknown2913B0);
+INCLUDE_ASM("render/ps2graphicsman", IsFrameReady__14cUnknown2913B0);
 #ifdef SKIP_ASM
-int cUnknown2913B0::func_001C3A08()
+int cUnknown2913B0::IsFrameReady()
 {
     if (Unknown284[Unknown1468] == 0 || Unknown284[Unknown1468] == 1) {
         if (Unknown284[Unknown1468] == 0) {
@@ -645,26 +645,26 @@ int cUnknown2913B0::func_001C3A08()
 }
 #endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001C3A58__14cUnknown2913B0);
+INCLUDE_ASM("render/ps2graphicsman", isRenderThreadIdle__14cUnknown2913B0);
 #ifdef SKIP_ASM
-int cUnknown2913B0::func_001C3A58() { return Unknown280 == 0; }
+int cUnknown2913B0::isRenderThreadIdle() { return Unknown280 == 0; }
 #endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001C3A68__FPv);
+INCLUDE_ASM("render/ps2graphicsman", RenderThreadEntry__FPv);
 #ifdef SKIP_ASM
 // The kick thread's entry.
-int func_001C3A68(void* graphics)
+int RenderThreadEntry(void* graphics)
 {
-    return static_cast<cUnknown2913B0*>(graphics)->func_001C3A88();
+    return static_cast<cUnknown2913B0*>(graphics)->RunDmaKickThread();
 }
 #endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001C3A88__14cUnknown2913B0);
+INCLUDE_ASM("render/ps2graphicsman", RunDmaKickThread__14cUnknown2913B0);
 #ifdef SKIP_ASM
 // 95.21%: checked against the assembly; the behaviour is the same; the constants 2, 3 and 0x185 are in other
 // registers.
 // SSX Tricky's RunDmaKickThread.
-int cUnknown2913B0::func_001C3A88()
+int cUnknown2913B0::RunDmaKickThread()
 {
     for (;;) {
         WaitSema(Unknown2A8);
@@ -673,7 +673,7 @@ int cUnknown2913B0::func_001C3A88()
             ASSERT(Unknown284[Unknown28C] == 3);
             Unknown284[Unknown28C] = 0;
             Unknown280 = 0;
-            func_001C3BF0(1, 0);
+            FlipDisplayBuffers(1, 0);
         }
         if (Unknown280 == 0 && Unknown284[Unknown290] == 2) {
             ASSERT(Unknown28C != Unknown290);
@@ -685,8 +685,8 @@ int cUnknown2913B0::func_001C3A88()
             *reinterpret_cast<volatile int*>(0x10009030) = reinterpret_cast<int>(Unknown294); // D1_TADR
             *reinterpret_cast<volatile int*>(0x10009000) = 0x185;
         } else if (Unknown280 == 2) {
-            func_001CDA20();
-            func_001CDDA8(this);
+            ReadFlareDepth();
+            BuildFlarePacket(this);
             Unknown280 = 3;
             FlushCache(0);
             *reinterpret_cast<volatile int*>(0x10009030) = Unknown146C;
@@ -697,12 +697,12 @@ int cUnknown2913B0::func_001C3A88()
 }
 #endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001C3BF0__14cUnknown2913B0ii);
+INCLUDE_ASM("render/ps2graphicsman", FlipDisplayBuffers__14cUnknown2913B0ii);
 #ifdef SKIP_ASM
 // 84.98%: checked against the assembly; the registers and the packet fields are the same; the order in which the
 // fields are combined differs.
 // SSX Tricky's FlipDisplayBuffers, without its TV format bars.
-void cUnknown2913B0::func_001C3BF0(int enable1, int waitVsync)
+void cUnknown2913B0::FlipDisplayBuffers(int enable1, int waitVsync)
 {
     Unknown26C++;
     if (!Unknown228 && (Unknown26C & 1)) {
@@ -869,9 +869,9 @@ void cUnknown2913B0::func_001C3BF0(int enable1, int waitVsync)
 }
 #endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001C4518__14cUnknown2913B0iiiiii);
+INCLUDE_ASM("render/ps2graphicsman", CopyFrameBuffer__14cUnknown2913B0iiiiii);
 #ifdef SKIP_ASM
-int cUnknown2913B0::func_001C4518(int a, int b, int c, int d, int e, int f)
+int cUnknown2913B0::CopyFrameBuffer(int a, int b, int c, int d, int e, int f)
 {
     int first = 0;
     int second = 0;
@@ -897,17 +897,17 @@ int cUnknown2913B0::func_001C4518(int a, int b, int c, int d, int e, int f)
         second = Unknown12C4[0];
         break;
     }
-    func_001C45E8(first, second, c, d, Unknown240, Unknown248, a, b);
+    CopyImage(first, second, c, d, Unknown240, Unknown248, a, b);
     return 1;
 }
 #endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001C45E8__14cUnknown2913B0iiiiiiii);
+INCLUDE_ASM("render/ps2graphicsman", CopyImage__14cUnknown2913B0iiiiiiii);
 #ifdef SKIP_ASM
 // 47.42%: checked against the assembly; the same stores and size; the constants are built in another order and sit in
 // other registers.
 // Copies a rectangle from one place in GS memory to another: both buffers have the width and format given.
-void cUnknown2913B0::func_001C45E8(int src, int dst, int w, int h, int width, int psm, int x, int y)
+void cUnknown2913B0::CopyImage(int src, int dst, int w, int h, int width, int psm, int x, int y)
 {
     unsigned long* packet = VifPtr;
     VifPtr = packet + 20;
@@ -936,13 +936,13 @@ void cUnknown2913B0::func_001C45E8(int src, int dst, int w, int h, int width, in
 }
 #endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001C4720__14cUnknown2913B0iiiiiiii);
+INCLUDE_ASM("render/ps2graphicsman", QueueImageUpload__14cUnknown2913B0iiiiiiii);
 #ifdef SKIP_ASM
 // 94.61%: checked against the assembly; the behaviour is the same; registers differ, and ours keeps one more of the
 // packet's addresses on the stack.
-// The same upload as func_001C4AB0, built in the frame's packet buffer and queued with the draw state instead of
+// The same upload as UploadImageRows, built in the frame's packet buffer and queued with the draw state instead of
 // being sent at once: every DMA tag carries a VIF DIRECT code and refers to its strip of the image.
-void cUnknown2913B0::func_001C4720(int src, int dbp, int w, int height, int dbw, int psm, int dsax, int dsay)
+void cUnknown2913B0::QueueImageUpload(int src, int dbp, int w, int height, int dbw, int psm, int dsax, int dsay)
 {
     int bpr = 0;
 
@@ -1006,21 +1006,21 @@ void cUnknown2913B0::func_001C4720(int src, int dbp, int w, int height, int dbw,
 }
 #endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001C4A18__14cUnknown2913B0iiiii);
+INCLUDE_ASM("render/ps2graphicsman", UploadImage__14cUnknown2913B0iiiii);
 #ifdef SKIP_ASM
-int cUnknown2913B0::func_001C4A18(int a, int b, int c, int d, int e)
+int cUnknown2913B0::UploadImage(int a, int b, int c, int d, int e)
 {
     FlushCache(0);
-    func_001C4AB0(e, Unknown278 << 5, c, d, Unknown240, Unknown248, a, b);
+    UploadImageRows(e, Unknown278 << 5, c, d, Unknown240, Unknown248, a, b);
     return 1;
 }
 #endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001C4AB0__14cUnknown2913B0iiiiiiii);
+INCLUDE_ASM("render/ps2graphicsman", UploadImageRows__14cUnknown2913B0iiiiiiii);
 #ifdef SKIP_ASM
 // 99.76%: checked against the assembly; the behaviour is the same; the order of two ORs differs.
 // SSX Tricky's UploadImageRows: sends an image to GS memory in strips of as many rows as one transfer takes.
-void cUnknown2913B0::func_001C4AB0(int src, int dbp, int w, int height, int dbw, int psm, int dsax, int dsay)
+void cUnknown2913B0::UploadImageRows(int src, int dbp, int w, int height, int dbw, int psm, int dsax, int dsay)
 {
     int bpr = 0;
     unsigned long* packet = reinterpret_cast<unsigned long*>(0x70000000);
@@ -1084,12 +1084,12 @@ void cUnknown2913B0::func_001C4AB0(int src, int dbp, int w, int height, int dbw,
 }
 #endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001C4CA0__14cUnknown2913B0);
+INCLUDE_ASM("render/ps2graphicsman", DrawFrame__14cUnknown2913B0);
 #ifdef SKIP_ASM
 // 96.79%: checked against the assembly; the behaviour is the same; loads are in another order, and ours loads this+8
 // once more (the assertion).
 // Ends the frame: closes the packet, waits for the other buffer and swaps them.
-void cUnknown2913B0::func_001C4CA0()
+void cUnknown2913B0::DrawFrame()
 {
     unsigned long* start = VifPtr;
     Unknown08->func_001D3AA0(VifPtr);
@@ -1104,16 +1104,16 @@ void cUnknown2913B0::func_001C4CA0()
     func_00264600(Unknown2A8);
     Unknown1468 = Unknown1468 == 0;
     VifPtr = Unknown145C = reinterpret_cast<unsigned long*>(Unknown1464 + Unknown1468 * 0x198F80);
-    func_001C50B8();
+    SetDefaultDrawState();
     Unknown08->Clear();
     TexMan->func_001D21D0();
     gPS2IntC.onFrameDrawn();
 }
 #endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001C4D88__14cUnknown2913B0i);
+INCLUDE_ASM("render/ps2graphicsman", LockFrameToTexture__14cUnknown2913B0i);
 #ifdef SKIP_ASM
-void cUnknown2913B0::func_001C4D88(int index)
+void cUnknown2913B0::LockFrameToTexture(int index)
 {
     unsigned long* start = VifPtr;
     TexMan->AddFrameTargetPacket(index, VifPtr);
@@ -1123,9 +1123,9 @@ void cUnknown2913B0::func_001C4D88(int index)
 }
 #endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001C4DD8__14cUnknown2913B0iRC5tARGB);
+INCLUDE_ASM("render/ps2graphicsman", ShadowClearLockTexture__14cUnknown2913B0iRC5tARGB);
 #ifdef SKIP_ASM
-void cUnknown2913B0::func_001C4DD8(int textureId, const tARGB& colour)
+void cUnknown2913B0::ShadowClearLockTexture(int textureId, const tARGB& colour)
 {
     unsigned long* start = VifPtr;
     D_00295E90.func_0011ECD8(textureId, 1);
@@ -1136,9 +1136,9 @@ void cUnknown2913B0::func_001C4DD8(int textureId, const tARGB& colour)
 }
 #endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001C4E58__14cUnknown2913B0PviiiiPCcT1ii);
+INCLUDE_ASM("render/ps2graphicsman", AddTexture__14cUnknown2913B0PviiiiPCcT1ii);
 #ifdef SKIP_ASM
-int cUnknown2913B0::func_001C4E58(void* pixels, int width, int height, int mipmaps, int bits, const char* name,
+int cUnknown2913B0::AddTexture(void* pixels, int width, int height, int mipmaps, int bits, const char* name,
                                   void* palette, int one, int type)
 {
     return TexMan->AddTexture(static_cast<char*>(pixels), width, height, mipmaps, bits, name,
@@ -1146,17 +1146,17 @@ int cUnknown2913B0::func_001C4E58(void* pixels, int width, int height, int mipma
 }
 #endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001C4E88__14cUnknown2913B0iii);
+INCLUDE_ASM("render/ps2graphicsman", AddLockedFrameTexture__14cUnknown2913B0iii);
 #ifdef SKIP_ASM
-int cUnknown2913B0::func_001C4E88(int width, int height, int one)
+int cUnknown2913B0::AddLockedFrameTexture(int width, int height, int one)
 {
     return TexMan->AddLockedFrameTexture(width, height, one);
 }
 #endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001C4EA8__14cUnknown2913B0i);
+INCLUDE_ASM("render/ps2graphicsman", GetTextureWidth__14cUnknown2913B0i);
 #ifdef SKIP_ASM
-int cUnknown2913B0::func_001C4EA8(int textureId)
+int cUnknown2913B0::GetTextureWidth(int textureId)
 {
     char* manager = reinterpret_cast<char*>(TexMan);
     ASSERT(*reinterpret_cast<int*>(manager + 0x3C));
@@ -1164,9 +1164,9 @@ int cUnknown2913B0::func_001C4EA8(int textureId)
 }
 #endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001C4EC8__14cUnknown2913B0i);
+INCLUDE_ASM("render/ps2graphicsman", GetTextureHeight__14cUnknown2913B0i);
 #ifdef SKIP_ASM
-int cUnknown2913B0::func_001C4EC8(int textureId)
+int cUnknown2913B0::GetTextureHeight(int textureId)
 {
     char* manager = reinterpret_cast<char*>(TexMan);
     ASSERT(*reinterpret_cast<int*>(manager + 0x3C));
@@ -1174,22 +1174,22 @@ int cUnknown2913B0::func_001C4EC8(int textureId)
 }
 #endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001C4EE8__14cUnknown2913B0i);
+INCLUDE_ASM("render/ps2graphicsman", InitTextures__14cUnknown2913B0i);
 #ifdef SKIP_ASM
-void cUnknown2913B0::func_001C4EE8(int flags) { TexMan->beginLoad(flags); }
+void cUnknown2913B0::InitTextures(int flags) { TexMan->beginLoad(flags); }
 #endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001C4EF0__14cUnknown2913B0);
+INCLUDE_ASM("render/ps2graphicsman", UploadTextures__14cUnknown2913B0);
 #ifdef SKIP_ASM
-void cUnknown2913B0::func_001C4EF0()
+void cUnknown2913B0::UploadTextures()
 {
     TexMan->layOutMemory(Unknown12C4[0], Unknown12C4[1], Unknown12C4[2], Unknown12C4[3]);
 }
 #endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001C4F10__14cUnknown2913B0);
+INCLUDE_ASM("render/ps2graphicsman", PurgeTextures__14cUnknown2913B0);
 #ifdef SKIP_ASM
-void cUnknown2913B0::func_001C4F10()
+void cUnknown2913B0::PurgeTextures()
 {
     Unknown50 = -1;
     Unknown54 = -1;
@@ -1197,12 +1197,12 @@ void cUnknown2913B0::func_001C4F10()
 }
 #endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001C4F28__14cUnknown2913B0);
+INCLUDE_ASM("render/ps2graphicsman", RestoreFrameLock__14cUnknown2913B0);
 #ifdef SKIP_ASM
 // 71.93%: checked against the assembly; the same stores; constants and window fields are loaded in another order.
 // Queues a packet that draws into the whole frame: the frame buffer, the window as the scissor and the screen's
 // centre as the offset.
-void cUnknown2913B0::func_001C4F28()
+void cUnknown2913B0::RestoreFrameLock()
 {
     unsigned long* packet = VifPtr;
     packet[2] = 0x1300000000000000UL;
@@ -1229,9 +1229,9 @@ void cUnknown2913B0::func_001C4F28()
 }
 #endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001C5048__14cUnknown2913B0ii);
+INCLUDE_ASM("render/ps2graphicsman", SetTexture__14cUnknown2913B0ii);
 #ifdef SKIP_ASM
-void cUnknown2913B0::func_001C5048(int textureId, int context)
+void cUnknown2913B0::SetTexture(int textureId, int context)
 {
     if (textureId >= 0) {
         Unknown04 = 1;
@@ -1255,9 +1255,9 @@ void cUnknown2913B0::func_001C5048(int textureId, int context)
 }
 #endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001C50B8__14cUnknown2913B0);
+INCLUDE_ASM("render/ps2graphicsman", SetDefaultDrawState__14cUnknown2913B0);
 #ifdef SKIP_ASM
-void cUnknown2913B0::func_001C50B8()
+void cUnknown2913B0::SetDefaultDrawState()
 {
     Unknown0C = 0;
     Unknown10 = 0;
@@ -1345,9 +1345,9 @@ void cUnknown2913B0::func_001C51E8(int value, int context)
 }
 #endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001C5238__14cUnknown2913B0iifi);
+INCLUDE_ASM("render/ps2graphicsman", SetPixelTest__14cUnknown2913B0iifi);
 #ifdef SKIP_ASM
-void cUnknown2913B0::func_001C5238(int value, int value2, float f, int context)
+void cUnknown2913B0::SetPixelTest(int value, int value2, float f, int context)
 {
     switch (context) {
     case 1:
@@ -1370,9 +1370,9 @@ void cUnknown2913B0::func_001C5238(int value, int value2, float f, int context)
 }
 #endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001C52E8__14cUnknown2913B0i);
+INCLUDE_ASM("render/ps2graphicsman", SetDrawLayer__14cUnknown2913B0i);
 #ifdef SKIP_ASM
-void cUnknown2913B0::func_001C52E8(int layer)
+void cUnknown2913B0::SetDrawLayer(int layer)
 {
     if (Unknown14 != layer) {
         Unknown14 = layer;
@@ -1409,11 +1409,11 @@ static inline int clampWindow(int value, int high)
 }
 #endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001C5358__14cUnknown2913B0fffffff);
+INCLUDE_ASM("render/ps2graphicsman", SetViewportPerspective__14cUnknown2913B0fffffff);
 #ifdef SKIP_ASM
 // Sets a perspective projection for a view's rectangle: the matrices to clip space, the guard band and GS
 // coordinates, the scissor and the sort key's range (SSX Tricky's SetViewportPerspective).
-void cUnknown2913B0::func_001C5358(float x, float y, float w, float h, float zNear, float zFar, float fov)
+void cUnknown2913B0::SetViewportPerspective(float x, float y, float w, float h, float zNear, float zFar, float fov)
 {
     float zScale;
     float zCentre;
@@ -1541,11 +1541,11 @@ void cUnknown2913B0::func_001C5358(float x, float y, float w, float h, float zNe
 }
 #endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001C5860__14cUnknown2913B0ffff);
+INCLUDE_ASM("render/ps2graphicsman", SetViewportWindow__14cUnknown2913B0ffff);
 #ifdef SKIP_ASM
 // 91.96%: checked against the assembly; the behaviour is the same; the order of two loads and registers differ.
 // The window, kept inside the screen.
-void cUnknown2913B0::func_001C5860(float x, float y, float w, float h)
+void cUnknown2913B0::SetViewportWindow(float x, float y, float w, float h)
 {
     Window.X = bracket(0, EA::Math::floatToInt(x), Unknown240 - 1);
     Window.Y = bracket(0, EA::Math::floatToInt(y), Unknown244 - 1);
@@ -1555,9 +1555,9 @@ void cUnknown2913B0::func_001C5860(float x, float y, float w, float h)
 }
 #endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001C5918__14cUnknown2913B0);
+INCLUDE_ASM("render/ps2graphicsman", ApplyView__14cUnknown2913B0);
 #ifdef SKIP_ASM
-void cUnknown2913B0::func_001C5918()
+void cUnknown2913B0::ApplyView()
 {
     Unknown60 = *D_00296264[0];
     func_002456B8(&UnknownE0, &UnknownA0, &Unknown60);
@@ -1567,12 +1567,12 @@ void cUnknown2913B0::func_001C5918()
 }
 #endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001C59C0__14cUnknown2913B0ffffffffff);
+INCLUDE_ASM("render/ps2graphicsman", SetViewportOrthographic__14cUnknown2913B0ffffffffff);
 #ifdef SKIP_ASM
 // 97.46%: checked against the assembly; the behaviour is the same; registers and the order of the two divisions and
 // their products differ.
 // SSX Tricky's SetViewportOrthographic, the part that makes the screen matrix and the screen's bounds.
-void cUnknown2913B0::func_001C59C0(float x, float y, float w, float h, float zNear, float zFar, float left, float top,
+void cUnknown2913B0::SetViewportOrthographic(float x, float y, float w, float h, float zNear, float zFar, float left, float top,
                                    float right, float bottom)
 {
     float zMax;
@@ -1617,9 +1617,9 @@ void cUnknown2913B0::func_001C59C0(float x, float y, float w, float h, float zNe
 }
 #endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001C5B08__14cUnknown2913B0RC8t4VectorT1);
+INCLUDE_ASM("render/ps2graphicsman", ClipBoxToView__14cUnknown2913B0RC8t4VectorT1);
 #ifdef SKIP_ASM
-int cUnknown2913B0::func_001C5B08(const t4Vector& min, const t4Vector& max)
+int cUnknown2913B0::ClipBoxToView(const t4Vector& min, const t4Vector& max)
 {
     return clipBox(min, max, Unknown180.matrix());
 }
@@ -1634,34 +1634,34 @@ int cUnknown2913B0::ClipBoundBox(const t4Vector& min, const t4Vector& max, const
 }
 #endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001C5BC0__14cUnknown2913B0RC8t4VectorT1);
+INCLUDE_ASM("render/ps2graphicsman", ClipBoxToGuardBand__14cUnknown2913B0RC8t4VectorT1);
 #ifdef SKIP_ASM
-int cUnknown2913B0::func_001C5BC0(const t4Vector& min, const t4Vector& max)
+int cUnknown2913B0::ClipBoxToGuardBand(const t4Vector& min, const t4Vector& max)
 {
     return clipBox(min, max, UnknownE0.matrix());
 }
 #endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001C5C20__14cUnknown2913B0RC8t4Vector);
+INCLUDE_ASM("render/ps2graphicsman", ProjectToScreen__14cUnknown2913B0RC8t4Vector);
 #ifdef SKIP_ASM
-t4Vector cUnknown2913B0::func_001C5C20(const t4Vector& v)
+t4Vector cUnknown2913B0::ProjectToScreen(const t4Vector& v)
 {
     return vu0ProjectToScreen(v, Unknown180.matrix(), ScreenScale, ScreenOffset);
 }
 #endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001C5C80__14cUnknown2913B0RC8t4Vector);
+INCLUDE_ASM("render/ps2graphicsman", ProjectToClip__14cUnknown2913B0RC8t4Vector);
 #ifdef SKIP_ASM
-t4Vector cUnknown2913B0::func_001C5C80(const t4Vector& v)
+t4Vector cUnknown2913B0::ProjectToClip(const t4Vector& v)
 {
     return vu0ProjectToClip(v, Unknown180.matrix());
 }
 #endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001C5CC8__14cUnknown2913B0iPC8t4VectorPC13tVertexColour);
+INCLUDE_ASM("render/ps2graphicsman", TransformVertices__14cUnknown2913B0iPC8t4VectorPC13tVertexColour);
 #ifdef SKIP_ASM
 // 95.90%: checked against the assembly; the behaviour is the same; registers and the stack layout differ.
-void cUnknown2913B0::func_001C5CC8(int count, const t4Vector* positions, const tVertexColour* colours)
+void cUnknown2913B0::TransformVertices(int count, const t4Vector* positions, const tVertexColour* colours)
 {
     ASSERT(count < 500);
     tClipVertex* vertex = reinterpret_cast<tClipVertex*>(Unknown1450);
@@ -1682,10 +1682,10 @@ void cUnknown2913B0::func_001C5CC8(int count, const t4Vector* positions, const t
 }
 #endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001C5F30__14cUnknown2913B0iPC8t4VectorPC13tVertexColourPC9tVertexUV);
+INCLUDE_ASM("render/ps2graphicsman", TransformVertices__14cUnknown2913B0iPC8t4VectorPC13tVertexColourPC9tVertexUV);
 #ifdef SKIP_ASM
 // 96.65%: checked against the assembly; the behaviour is the same; registers and the stack layout differ.
-void cUnknown2913B0::func_001C5F30(int count, const t4Vector* positions, const tVertexColour* colours,
+void cUnknown2913B0::TransformVertices(int count, const t4Vector* positions, const tVertexColour* colours,
                                   const tVertexUV* uvs)
 {
     ASSERT(count < 500);
@@ -1710,10 +1710,10 @@ void cUnknown2913B0::func_001C5F30(int count, const t4Vector* positions, const t
 }
 #endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001C61B8__14cUnknown2913B0iPC8t4Vector);
+INCLUDE_ASM("render/ps2graphicsman", TransformVertices__14cUnknown2913B0iPC8t4Vector);
 #ifdef SKIP_ASM
 // 96.69%: checked against the assembly; the behaviour is the same; registers and the stack layout differ.
-void cUnknown2913B0::func_001C61B8(int count, const t4Vector* positions)
+void cUnknown2913B0::TransformVertices(int count, const t4Vector* positions)
 {
     ASSERT(count < 500);
     tClipVertex* vertex = reinterpret_cast<tClipVertex*>(Unknown1450);
@@ -1738,10 +1738,10 @@ void cUnknown2913B0::func_001C61B8(int count, const t4Vector* positions)
 }
 #endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001C6428__14cUnknown2913B0iPC7tFloat3);
+INCLUDE_ASM("render/ps2graphicsman", TransformVertices__14cUnknown2913B0iPC7tFloat3);
 #ifdef SKIP_ASM
 // 96.01%: checked against the assembly; the behaviour is the same; registers and the stack layout differ.
-void cUnknown2913B0::func_001C6428(int count, const tFloat3* positions)
+void cUnknown2913B0::TransformVertices(int count, const tFloat3* positions)
 {
     ASSERT(count < 500);
     tClipVertex* vertex = reinterpret_cast<tClipVertex*>(Unknown1450);
@@ -1766,10 +1766,10 @@ void cUnknown2913B0::func_001C6428(int count, const tFloat3* positions)
 }
 #endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001C66B8__14cUnknown2913B0iPC7tFloat3iPC9tVertexUV);
+INCLUDE_ASM("render/ps2graphicsman", TransformVertices__14cUnknown2913B0iPC7tFloat3iPC9tVertexUV);
 #ifdef SKIP_ASM
 // 96.65%: checked against the assembly; the behaviour is the same; registers and the stack layout differ.
-void cUnknown2913B0::func_001C66B8(int count, const tFloat3* positions, int unused, const tVertexUV* uvs)
+void cUnknown2913B0::TransformVertices(int count, const tFloat3* positions, int unused, const tVertexUV* uvs)
 {
     ASSERT(count < 500);
     tClipVertex* vertex = reinterpret_cast<tClipVertex*>(Unknown1450);
@@ -1797,10 +1797,10 @@ void cUnknown2913B0::func_001C66B8(int count, const tFloat3* positions, int unus
 }
 #endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001C6968__14cUnknown2913B0iPC8t4VectoriPC9tVertexUV);
+INCLUDE_ASM("render/ps2graphicsman", TransformVertices__14cUnknown2913B0iPC8t4VectoriPC9tVertexUV);
 #ifdef SKIP_ASM
 // 96.10%: checked against the assembly; the behaviour is the same; registers and the stack layout differ.
-void cUnknown2913B0::func_001C6968(int count, const t4Vector* positions, int unused, const tVertexUV* uvs)
+void cUnknown2913B0::TransformVertices(int count, const t4Vector* positions, int unused, const tVertexUV* uvs)
 {
     ASSERT(count < 500);
     tClipVertex* vertex = reinterpret_cast<tClipVertex*>(Unknown1450);
@@ -1888,13 +1888,13 @@ void cUnknown2913B0::func_001C6BF8(int count, const tBxVertex* vertices)
 }
 #endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001C6E60__14cUnknown2913B0iPC9tBxVertex);
+INCLUDE_ASM("render/ps2graphicsman", DrawMenuStrip__14cUnknown2913B0iPC9tBxVertex);
 #ifdef SKIP_ASM
 // 90.89%: checked against the assembly; the behaviour is the same; registers, the stack layout and where the colour
 // products are computed differ.
 // Draws a textured strip given as vertices of the menus: projects them, then clips and sends them as
-// func_001CA700 does for a list of indices.
-void cUnknown2913B0::func_001C6E60(int count, const tBxVertex* vertices)
+// DrawClippedStrip does for a list of indices.
+void cUnknown2913B0::DrawMenuStrip(int count, const tBxVertex* vertices)
 {
     tClipVertex* vertex = reinterpret_cast<tClipVertex*>(Unknown1450);
     int indices[500];
@@ -1923,14 +1923,14 @@ void cUnknown2913B0::func_001C6E60(int count, const tBxVertex* vertices)
         vertex++;
         i++;
     }
-    func_001CA700(Unknown1454, indices, 1);
+    DrawClippedStrip(Unknown1454, indices, 1);
 }
 #endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001C7210__14cUnknown2913B0P9tBxVertexP8t4VectorPi);
+INCLUDE_ASM("render/ps2graphicsman", ClipLineSegment__14cUnknown2913B0P9tBxVertexP8t4VectorPi);
 #ifdef SKIP_ASM
 // Cuts a line's ends to the screen, one plane at a time (codes are the ends' outcodes); returns false if none of it is left.
-bool cUnknown2913B0::func_001C7210(tBxVertex* vertices, t4Vector* points, int* codes)
+bool cUnknown2913B0::ClipLineSegment(tBxVertex* vertices, t4Vector* points, int* codes)
 {
     int outside = codes[0] | codes[1];
     if (outside & 0x20) {
@@ -2103,7 +2103,7 @@ bool cUnknown2913B0::func_001C7210(tBxVertex* vertices, t4Vector* points, int* c
 }
 #endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001C8688__14cUnknown2913B0iPC9tBxVertexi);
+INCLUDE_ASM("render/ps2graphicsman", RenderLineStrip__14cUnknown2913B0iPC9tBxVertexi);
 #ifdef SKIP_ASM
 // SSX Tricky's inline members of cLineBuilder.
 inline cLineBuilder::cLineBuilder(unsigned long*& packet)
@@ -2169,7 +2169,7 @@ inline void cLineBuilder::BeginStrip(const tBxVertex& vertex, const t4Vector& po
 // Draws a line strip through the vertices' positions, clipped to the bounds ScreenMin to ScreenMax: a segment inside
 // continues the open strip, one entering or leaving is clipped, and one crossing the bounds with both ends outside is
 // drawn as a strip of its own. The last argument is unused.
-void cUnknown2913B0::func_001C8688(int numVertices, const tBxVertex* vertices, int unknown)
+void cUnknown2913B0::RenderLineStrip(int numVertices, const tBxVertex* vertices, int unknown)
 {
     computeNetMatrix();
     t4Vector previous;
@@ -2194,7 +2194,7 @@ void cUnknown2913B0::func_001C8688(int numVertices, const tBxVertex* vertices, i
                 points[1] = point;
                 ends[1] = *vertices;
                 codes[1] = code;
-                func_001C7210(ends, points, codes);
+                ClipLineSegment(ends, points, codes);
                 builder.BeginStrip(ends[0], points[0]);
                 builder.AddVertex(*vertices, point);
             } else {
@@ -2210,7 +2210,7 @@ void cUnknown2913B0::func_001C8688(int numVertices, const tBxVertex* vertices, i
             points[1] = point;
             ends[1] = *vertices;
             codes[1] = code;
-            func_001C7210(ends, points, codes);
+            ClipLineSegment(ends, points, codes);
             builder.AddVertex(ends[1], points[1]);
         } else if ((previousCode & code) == 0) {
             tBxVertex ends[2];
@@ -2222,7 +2222,7 @@ void cUnknown2913B0::func_001C8688(int numVertices, const tBxVertex* vertices, i
             points[1] = point;
             ends[1] = *vertices;
             codes[1] = code;
-            if (func_001C7210(ends, points, codes)) {
+            if (ClipLineSegment(ends, points, codes)) {
                 builder.BeginStrip(ends[0], points[0]);
                 builder.AddVertex(ends[1], points[1]);
             }
@@ -2233,7 +2233,7 @@ void cUnknown2913B0::func_001C8688(int numVertices, const tBxVertex* vertices, i
 }
 #endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001C94B0__14cUnknown2913B0iii);
+INCLUDE_ASM("render/ps2graphicsman", ClipPolygonByPlane__14cUnknown2913B0iii);
 #ifdef SKIP_ASM
 // Descriptive name: one pass of the triangle clipper. Cuts the polygon named by in (count corners) by one plane of the
 // view's box into out, making the new vertices at the end of the array; returns out's corner count.
@@ -2337,7 +2337,7 @@ static inline int clipPolygon(cUnknown2913B0& graphics, int plane, int count, co
 // behaviour_diff: retail loads a new point's y once more for the second test of it, writes !(code & 1) as xori/andi
 // (ours branches the other way) and takes count - (k + 1) where ours takes (count - 1) - k.
 // Draws one triangle of the transformed vertices, cut to the view's box, as a strip.
-void cUnknown2913B0::func_001C94B0(int a, int b, int c)
+void cUnknown2913B0::ClipPolygonByPlane(int a, int b, int c)
 {
     int corners[2][9];
     int* in = corners[0];
@@ -2375,16 +2375,16 @@ void cUnknown2913B0::func_001C94B0(int a, int b, int c)
         }
         out[i] = in[count - 1 - k];
     }
-    func_001CA2F8(count, out);
+    DrawTransformedStrip(count, out);
 }
 #endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001CA2F8__14cUnknown2913B0iPCi);
+INCLUDE_ASM("render/ps2graphicsman", DrawTransformedStrip__14cUnknown2913B0iPCi);
 #ifdef SKIP_ASM
 // 68.47%: checked against the assembly; the same stores; the registers and the order of the packet pointer's steps
 // differ.
 // Sends the named transformed vertices to the GS as a strip through VU1's XGKICK path, textured or not.
-void cUnknown2913B0::func_001CA2F8(int count, const int* indices)
+void cUnknown2913B0::DrawTransformedStrip(int count, const int* indices)
 {
     unsigned long* start = VifPtr;
     if (Unknown04) {
@@ -2437,15 +2437,15 @@ void cUnknown2913B0::func_001CA2F8(int count, const int* indices)
 }
 #endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001CA700__14cUnknown2913B0iPCii);
+INCLUDE_ASM("render/ps2graphicsman", DrawClippedStrip__14cUnknown2913B0iPCii);
 #ifdef SKIP_ASM
 // 79.83%: checked against the assembly; the behaviour is the same; the triangle's indices and codes are read in
 // another order.
 // Draws a strip of the transformed vertices, clipping the triangles that leave the view.
-void cUnknown2913B0::func_001CA700(int count, const int* indices, int clip)
+void cUnknown2913B0::DrawClippedStrip(int count, const int* indices, int clip)
 {
     if (!clip) {
-        func_001CA2F8(count, indices);
+        DrawTransformedStrip(count, indices);
         return;
     }
     int all = -1;
@@ -2459,7 +2459,7 @@ void cUnknown2913B0::func_001CA700(int count, const int* indices, int clip)
         return;
     }
     if (!any) {
-        func_001CA2F8(count, indices);
+        DrawTransformedStrip(count, indices);
         return;
     }
     for (int j = 0; j < count - 2; j++) {
@@ -2473,9 +2473,9 @@ void cUnknown2913B0::func_001CA700(int count, const int* indices, int clip)
         int third = reinterpret_cast<tClipVertex*>(Unknown1450)[triangle[2]].Code;
         if (!(first & second & third)) {
             if (first | second | third) {
-                func_001C94B0(triangle[0], triangle[1], triangle[2]);
+                ClipPolygonByPlane(triangle[0], triangle[1], triangle[2]);
             } else {
-                func_001CA2F8(3, triangle);
+                DrawTransformedStrip(3, triangle);
             }
         }
     }
@@ -2525,11 +2525,11 @@ static inline int projOutCode(const t4Vector& point, const cUnknown2913B0* draw)
 }
 #endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001CA890__14cUnknown2913B0RC8t4VectorRC8t2VectorT2T2RC5tARGB);
+INCLUDE_ASM("render/ps2graphicsman", DrawSprite__14cUnknown2913B0RC8t4VectorRC8t2VectorT2T2RC5tARGB);
 #ifdef SKIP_ASM
 // 71.93%: checked against the assembly; the behaviour is the same; the packet words are built and stored in another
 // order, and the matrix product is not copied through a second temporary as retail does.
-void cUnknown2913B0::func_001CA890(const t4Vector& position, const t2Vector& size, const t2Vector& uv0,
+void cUnknown2913B0::DrawSprite(const t4Vector& position, const t2Vector& size, const t2Vector& uv0,
                                    const t2Vector& uv1, const tARGB& colour)
 {
     if (!Unknown13C0) {
@@ -2577,13 +2577,13 @@ void cUnknown2913B0::func_001CA890(const t4Vector& position, const t2Vector& siz
 }
 #endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001CAD78__14cUnknown2913B0PCiPCf);
+INCLUDE_ASM("render/ps2graphicsman", FillRect__14cUnknown2913B0PCiPCf);
 #ifdef SKIP_ASM
 // 50.69%: checked against the assembly; the same packets; how the scratchpad is addressed and how the three screen
 // words are widened differ.
 // Fills a rectangle (x, y, width, height) of the frame buffer being drawn with a colour, through packets built in
 // the scratchpad and sent at once.
-void cUnknown2913B0::func_001CAD78(const int* rect, const float* colour)
+void cUnknown2913B0::FillRect(const int* rect, const float* colour)
 {
     FlushCache(0);
     while (*reinterpret_cast<volatile int*>(0x10009000) & 0x100) {
@@ -2726,11 +2726,11 @@ void cUnknown2913B0::func_001CB238(int value, int value2)
 }
 #endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001CB3D8__14cUnknown2913B0);
+INCLUDE_ASM("render/ps2graphicsman", InitFlareQueues__14cUnknown2913B0);
 #ifdef SKIP_ASM
 // 77.74%: checked against the assembly; the behaviour is the same; the pointer tables are written through casts and
 // retail keeps other base addresses in the loops.
-void cUnknown2913B0::func_001CB3D8()
+void cUnknown2913B0::InitFlareQueues()
 {
     char* p = new (D_002B73B0, 0) char[0x4800];
     Unknown4AD0 = p;
@@ -2754,10 +2754,10 @@ void cUnknown2913B0::func_001CB3D8()
 }
 #endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001CB4E8__14cUnknown2913B0);
+INCLUDE_ASM("render/ps2graphicsman", HasQueuedFlares__14cUnknown2913B0);
 #ifdef SKIP_ASM
 // 100%: the operands of the second array's address are added in the other order
-bool cUnknown2913B0::func_001CB4E8()
+bool cUnknown2913B0::HasQueuedFlares()
 {
     bool result = false;
     if (D_002852F8.Game) {
@@ -2772,9 +2772,9 @@ bool cUnknown2913B0::func_001CB4E8()
 }
 #endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001CB560__14cUnknown2913B0i);
+INCLUDE_ASM("render/ps2graphicsman", SetFlareView__14cUnknown2913B0i);
 #ifdef SKIP_ASM
-void cUnknown2913B0::func_001CB560(int view)
+void cUnknown2913B0::SetFlareView(int view)
 {
     ASSERT(view < 2);
     Unknown1474 = view;
@@ -2790,10 +2790,10 @@ INCLUDE_ASM("render/ps2graphicsman", func_001CB5F0__14cUnknown2913B0);
 void cUnknown2913B0::func_001CB5F0() { delete[] Unknown4AD0; }
 #endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001CB610__14cUnknown2913B0);
+INCLUDE_ASM("render/ps2graphicsman", ClearFlareQueues__14cUnknown2913B0);
 #ifdef SKIP_ASM
-// 100%: as func_001CB4E8.
-void cUnknown2913B0::func_001CB610()
+// 100%: as HasQueuedFlares.
+void cUnknown2913B0::ClearFlareQueues()
 {
     for (int i = 0; i < 2; i++) {
         Unknown14B8[Unknown1468][i] = 0;
@@ -2817,11 +2817,11 @@ extern "C" void func_001CB670(cUnknown2913B0* graphics)
 }
 #endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001CB6A0__14cUnknown2913B0if);
+INCLUDE_ASM("render/ps2graphicsman", QueueFlare__14cUnknown2913B0if);
 #ifdef SKIP_ASM
 // 43.02%: checked against the assembly; the behaviour is the same; registers and the entry addressing differ widely.
 // Queues an entry at a depth for the current view: when its ten are full, over the deepest.
-void cUnknown2913B0::func_001CB6A0(int value, float depth)
+void cUnknown2913B0::QueueFlare(int value, float depth)
 {
     ASSERT(depth > 0.0f && depth < D_002852F8.Game->CourseConf->Unknown5C);
     int view = Unknown1474;
@@ -2852,7 +2852,7 @@ void cUnknown2913B0::func_001CB6A0(int value, float depth)
 
 #ifdef SKIP_ASM
 // What the flares are drawn from (descriptive names).
-// A light of the depth queue as func_001CDDA8 reads it (0x100 bytes).
+// A light of the depth queue as BuildFlarePacket reads it (0x100 bytes).
 struct tFlareLight {
     char* Item; // what was queued: its type at 0, velocity 0xC, place 0x24, size 0x54, height 0x56
     int X; // on the screen
@@ -2929,25 +2929,25 @@ static inline void writeCorners(unsigned long* q, const float* centre, const flo
     q[6] = uv3;
     q[7] = flareVertex(centre[0] + size[0] - skew[0], centre[1] + size[1] - skew[1]);
 }
-extern "C" void func_001CE890(cUnknown2913B0* graphics, unsigned long** packet, int view);
-extern "C" void func_001CCA38(cUnknown2913B0* graphics);
+extern "C" void BuildSunFlarePacket(cUnknown2913B0* graphics, unsigned long** packet, int view);
+extern "C" void SetUpSunFlare(cUnknown2913B0* graphics);
 float fCos(float angle); // cosine
 float fSin(float angle); // sine
 #endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001CB7A0__14cUnknown2913B0);
+INCLUDE_ASM("render/ps2graphicsman", SetUpFlares__14cUnknown2913B0);
 #ifdef SKIP_ASM
 // 43.85%: checked against the assembly; the behaviour is the same; registers, spills and the order of the vector
 // arithmetic differ.
 // Sets up the view's flares for this frame: the sun's record, and for each queued light its place and depth on the
 // screen, the block of the z buffer to read, three squares (the middle and two that grow toward the screen's centre),
 // its colour and its fade.
-void cUnknown2913B0::func_001CB7A0()
+void cUnknown2913B0::SetUpFlares()
 {
     char* game = *reinterpret_cast<char**>(reinterpret_cast<char*>(&D_002852F8) + 0x6EC);
     const char* settings = *reinterpret_cast<const char* const*>(game + 0x24);
     if (*reinterpret_cast<const int*>(settings)) {
-        func_001CCA38(this);
+        SetUpSunFlare(this);
     }
     if (!Unknown14B8[Unknown1468][Unknown1474]) {
         return;
@@ -2965,7 +2965,7 @@ void cUnknown2913B0::func_001CB7A0()
                                                             Unknown1468 * 0x1400 + Unknown1474 * 0xA00 + i * 0x100);
         const float* place = reinterpret_cast<const float*>(light->Item + 0x24);
         t4Vector position(place[0], place[1], place[2], 1.0f);
-        t4Vector onScreen = func_001C5C20(position);
+        t4Vector onScreen = ProjectToScreen(position);
         int x = static_cast<int>(onScreen.x() -
                                  (2048.0f - static_cast<float>(static_cast<unsigned int>(Unknown240) >> 1)));
         int y = static_cast<int>(onScreen.y() -
@@ -2979,7 +2979,7 @@ void cUnknown2913B0::func_001CB7A0()
         }
         t4Vector nearer(position.x() - facing.x() * toward, position.y() - facing.y() * toward,
                         position.z() - facing.z() * toward, 1.0f);
-        int z = static_cast<int>(func_001C5C20(nearer).z());
+        int z = static_cast<int>(ProjectToScreen(nearer).z());
         if (z < 0) {
             z = 0;
         } else if (z > 0xFFFFFF) {
@@ -3047,12 +3047,12 @@ void cUnknown2913B0::func_001CB7A0()
         // The first square, of the light's own size.
         place = reinterpret_cast<const float*>(light->Item + 0x24);
         t4Vector middle(place[0], place[1], place[2], 1.0f);
-        t4Vector centre = func_001C5C20(middle);
+        t4Vector centre = ProjectToScreen(middle);
         t4Vector beside(middle.x() + right.x() * scale, middle.y() + right.y() * scale,
                         middle.z() + right.z() * scale, 1.0f);
-        t4Vector besideOnScreen = func_001C5C20(beside);
+        t4Vector besideOnScreen = ProjectToScreen(beside);
         t4Vector above(middle.x() + up.x() * scale, middle.y() + up.y() * scale, middle.z() + up.z() * scale, 1.0f);
-        t4Vector aboveOnScreen = func_001C5C20(above);
+        t4Vector aboveOnScreen = ProjectToScreen(above);
         *reinterpret_cast<t4Vector*>(light->Centre[0]) = centre * 16.0f;
         *reinterpret_cast<t4Vector*>(light->Sizes[0]) = (besideOnScreen - centre) * 16.0f;
         *reinterpret_cast<t4Vector*>(light->Skews[0]) = (aboveOnScreen - centre) * 16.0f;
@@ -3065,12 +3065,12 @@ void cUnknown2913B0::func_001CB7A0()
         glow = glow * glow;
         float spread = glow * 1.00958133f;
         float length = scale * (*reinterpret_cast<const float*>(settings + 0x34) + spread);
-        centre = func_001C5C20(middle);
+        centre = ProjectToScreen(middle);
         t4Vector beside2(middle.x() + right.x() * length, middle.y() + right.y() * length,
                          middle.z() + right.z() * length, 1.0f);
-        besideOnScreen = func_001C5C20(beside2);
+        besideOnScreen = ProjectToScreen(beside2);
         t4Vector above2(middle.x() + up.x() * length, middle.y() + up.y() * length, middle.z() + up.z() * length, 1.0f);
-        aboveOnScreen = func_001C5C20(above2);
+        aboveOnScreen = ProjectToScreen(above2);
         *reinterpret_cast<t4Vector*>(light->Centre[1]) = centre * 16.0f;
         *reinterpret_cast<t4Vector*>(light->Sizes[1]) = (besideOnScreen - centre) * 16.0f;
         *reinterpret_cast<t4Vector*>(light->Skews[1]) = (aboveOnScreen - centre) * 16.0f;
@@ -3089,9 +3089,9 @@ void cUnknown2913B0::func_001CB7A0()
         t4Vector above3(middle.x() + (right.x() * cosine2 + up.x() * sine2) * reach,
                         middle.y() + (right.y() * cosine2 + up.y() * sine2) * reach,
                         middle.z() + (right.z() * cosine2 + up.z() * sine2) * reach, 1.0f);
-        centre = func_001C5C20(middle);
-        besideOnScreen = func_001C5C20(beside3);
-        aboveOnScreen = func_001C5C20(above3);
+        centre = ProjectToScreen(middle);
+        besideOnScreen = ProjectToScreen(beside3);
+        aboveOnScreen = ProjectToScreen(above3);
         *reinterpret_cast<t4Vector*>(light->Centre[2]) = centre * 16.0f;
         *reinterpret_cast<t4Vector*>(light->Sizes[2]) = (besideOnScreen - centre) * 16.0f;
         *reinterpret_cast<t4Vector*>(light->Skews[2]) = (aboveOnScreen - centre) * 16.0f;
@@ -3125,7 +3125,7 @@ void cUnknown2913B0::func_001CB7A0()
 
 
 
-INCLUDE_ASM("render/ps2graphicsman", func_001CCA38);
+INCLUDE_ASM("render/ps2graphicsman", SetUpSunFlare);
 #ifdef SKIP_ASM
 extern float D_002B73C8[]; // the angles round the sun at which a ray is drawn, ascending
 extern float D_002B7460[]; // how bright each is
@@ -3134,7 +3134,7 @@ extern float D_002B7460[]; // how bright each is
 // differ.
 // Fills the current view's sun record: nothing unless the sun is in view, else its place and depth, the block of the
 // z buffer to read, the glare's square and the ends of the rays on the view's edges.
-extern "C" void func_001CCA38(cUnknown2913B0* graphics)
+extern "C" void SetUpSunFlare(cUnknown2913B0* graphics)
 {
     char* members = reinterpret_cast<char*>(graphics);
     char* game = *reinterpret_cast<char**>(reinterpret_cast<char*>(&D_002852F8) + 0x6EC);
@@ -3225,7 +3225,7 @@ extern "C" void func_001CCA38(cUnknown2913B0* graphics)
     }
     sun->Visible = 1;
 
-    t4Vector onScreen = graphics->func_001C5C20(position);
+    t4Vector onScreen = graphics->ProjectToScreen(position);
     int x = static_cast<int>(onScreen.x() -
                              (2048.0f - static_cast<float>(static_cast<unsigned int>(graphics->Unknown240) >> 1)));
     int y = static_cast<int>(onScreen.y() -
@@ -3284,11 +3284,11 @@ extern "C" void func_001CCA38(cUnknown2913B0* graphics)
     // The glare: a square of the size facing the view, as it lands on the screen.
     t4Vector right(view[0][0] * size, view[1][0] * size, view[2][0] * size, 0.0f);
     t4Vector up(view[0][1] * size, view[1][1] * size, view[2][1] * size, 0.0f);
-    t4Vector centre = graphics->func_001C5C20(position);
+    t4Vector centre = graphics->ProjectToScreen(position);
     t4Vector beside(position.x() + right.x(), position.y() + right.y(), position.z() + right.z(), 1.0f);
-    t4Vector besideOnScreen = graphics->func_001C5C20(beside);
+    t4Vector besideOnScreen = graphics->ProjectToScreen(beside);
     t4Vector above(position.x() + up.x(), position.y() + up.y(), position.z() + up.z(), 1.0f);
-    t4Vector aboveOnScreen = graphics->func_001C5C20(above);
+    t4Vector aboveOnScreen = graphics->ProjectToScreen(above);
     *reinterpret_cast<t4Vector*>(sun->GlareCentre) = centre * 16.0f;
     *reinterpret_cast<t4Vector*>(sun->GlareSize) = (besideOnScreen - centre) * 16.0f;
     *reinterpret_cast<t4Vector*>(sun->GlareSkew) = (aboveOnScreen - centre) * 16.0f;
@@ -3372,13 +3372,13 @@ extern "C" void func_001CCA38(cUnknown2913B0* graphics)
 }
 #endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001CDA20__14cUnknown2913B0);
+INCLUDE_ASM("render/ps2graphicsman", ReadFlareDepth__14cUnknown2913B0);
 #ifdef SKIP_ASM
 // 76.82%: checked against the assembly; the same packets and register writes; registers and the order of the loads
 // differ.
 // Reads back a 16 by 8 block of the z buffer under each entry of the two views' queues (for the lens flares): a
 // local to host transfer through the GS's FINISH signal and VIF1's reverse FIFO.
-void cUnknown2913B0::func_001CDA20()
+void cUnknown2913B0::ReadFlareDepth()
 {
     for (int view = 0; view < 2; view++) {
         int count = Unknown14B8[Unknown28C][view];
@@ -3438,13 +3438,13 @@ void cUnknown2913B0::func_001CDA20()
 #endif
 
 
-INCLUDE_ASM("render/ps2graphicsman", func_001CDDA8);
+INCLUDE_ASM("render/ps2graphicsman", BuildFlarePacket);
 #ifdef SKIP_ASM
 // 16.63%: checked against the assembly; the behaviour is the same; the packet pointer, registers and the order of the
 // stores differ.
-// Builds the packet that draws the flares of each view from what func_001CDA20 and func_001CE890 read of the z buffer:
+// Builds the packet that draws the flares of each view from what ReadFlareDepth and BuildSunFlarePacket read of the z buffer:
 // for each light of the view's queue three squares, the more faded the more of it is hidden.
-extern "C" void func_001CDDA8(cUnknown2913B0* graphics)
+extern "C" void BuildFlarePacket(cUnknown2913B0* graphics)
 {
     unsigned long* q = *reinterpret_cast<unsigned long**>(reinterpret_cast<char*>(graphics) + 0x146C);
     char* game = *reinterpret_cast<char**>(reinterpret_cast<char*>(&D_002852F8) + 0x6EC);
@@ -3498,7 +3498,7 @@ extern "C" void func_001CDDA8(cUnknown2913B0* graphics)
                static_cast<long>(y - 1 + h) << 48;
         q[7] = 0x40; // SCISSOR_1
         q += 8;
-        func_001CE890(graphics, &q, view);
+        BuildSunFlarePacket(graphics, &q, view);
 
         int count = graphics->Unknown14B8[graphics->Unknown28C][view];
         for (int i = 0; i < count; i++) {
@@ -3578,12 +3578,12 @@ extern "C" void func_001CDDA8(cUnknown2913B0* graphics)
 #endif
 
 
-INCLUDE_ASM("render/ps2graphicsman", func_001CE890);
+INCLUDE_ASM("render/ps2graphicsman", BuildSunFlarePacket);
 #ifdef SKIP_ASM
 // 46.77%: checked against the assembly; the behaviour is the same; registers and layout differ.
 // The sun's flare of one view: reads a 16 by 16 block of the z buffer under it, and adds to the packet the streaks and
 // the glare, as bright as the part of the block that is not hidden.
-extern "C" void func_001CE890(cUnknown2913B0* graphics, unsigned long** packet, int view)
+extern "C" void BuildSunFlarePacket(cUnknown2913B0* graphics, unsigned long** packet, int view)
 {
     const tModeNumbers* mode = reinterpret_cast<const tModeNumbers*>(&graphics->DisplayModes[graphics->DisplayMode]);
     tFlareSun* sun = reinterpret_cast<tFlareSun*>(&graphics->Unknown3CD0[graphics->Unknown28C][view]);
@@ -3759,14 +3759,14 @@ cLineBuilder::~cLineBuilder()
 }
 #endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001CF308__14cUnknown295E90ii);
+INCLUDE_ASM("render/ps2graphicsman", SetTexture__14cUnknown295E90ii);
 #ifdef SKIP_ASM
-void cUnknown295E90::func_001CF308(int textureId, int context)
+void cUnknown295E90::SetTexture(int textureId, int context)
 {
     if (textureId < 0) {
-        D_002913B0.func_001C5048(-1, context);
+        D_002913B0.SetTexture(-1, context);
     } else {
-        D_002913B0.func_001C5048(textureId, context);
+        D_002913B0.SetTexture(textureId, context);
     }
 }
 #endif
@@ -3775,7 +3775,7 @@ INCLUDE_ASM("render/ps2graphicsman", func_001CF328__FP14cUnknown2913B0i);
 #ifdef SKIP_ASM
 void func_001CF328(cUnknown2913B0* graphics, int a)
 {
-    graphics->func_001C3BF0(a, 1);
+    graphics->FlipDisplayBuffers(a, 1);
 }
 #endif
 

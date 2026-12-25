@@ -1392,7 +1392,7 @@ INCLUDE_ASM("ui/hudoverlay", func_001BD178);
 #ifdef SKIP_ASM
 extern "C" void func_001BD178(cUnknown295E90* graphics, int layer)
 {
-    D_002913B0.func_001C52E8(layer);
+    D_002913B0.SetDrawLayer(layer);
 }
 #endif
 
@@ -1400,7 +1400,7 @@ INCLUDE_ASM("ui/hudoverlay", func_001BD188);
 #ifdef SKIP_ASM
 extern "C" void func_001BD188(cUnknown295E90* graphics, int value, int value2, float f)
 {
-    D_002913B0.func_001C5238(value, value2, f, 1);
+    D_002913B0.SetPixelTest(value, value2, f, 1);
 }
 #endif
 

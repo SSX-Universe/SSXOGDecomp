@@ -47,7 +47,7 @@ INCLUDE_ASM("_Unknown/tu_001BD2D0", func_001BD318);
 #ifdef SKIP_ASM
 extern "C" void func_001BD318(cUnknown295E90* graphics)
 {
-    D_002913B0.func_001C2EE8();
+    D_002913B0.Purge();
 }
 #endif
 

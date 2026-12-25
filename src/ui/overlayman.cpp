@@ -4856,9 +4856,9 @@ INCLUDE_ASM("ui/overlayman", func_001B5EE0);
 extern "C" void func_001B5EE0(cUnknown295E90* graphics, int textureId, int context)
 {
     if (textureId < 0) {
-        D_002913B0.func_001C5048(-1, context);
+        D_002913B0.SetTexture(-1, context);
     } else {
-        D_002913B0.func_001C5048(textureId, context);
+        D_002913B0.SetTexture(textureId, context);
     }
 }
 #endif
@@ -4875,7 +4875,7 @@ INCLUDE_ASM("ui/overlayman", func_001B5F10);
 #ifdef SKIP_ASM
 extern "C" void func_001B5F10(cUnknown295E90* graphics, int layer)
 {
-    D_002913B0.func_001C52E8(layer);
+    D_002913B0.SetDrawLayer(layer);
 }
 #endif
 
@@ -4883,7 +4883,7 @@ INCLUDE_ASM("ui/overlayman", func_001B5F20);
 #ifdef SKIP_ASM
 extern "C" void func_001B5F20(cUnknown295E90* graphics, int value, int value2, float f)
 {
-    D_002913B0.func_001C5238(value, value2, f, 1);
+    D_002913B0.SetPixelTest(value, value2, f, 1);
 }
 #endif
 
@@ -4929,7 +4929,7 @@ extern "C" void func_001B5F50(cUnknown295E90* graphics)
         current.Unknown2C = bottom;
         current.Unknown14 = zNear;
         current.Unknown18 = zFar;
-        D_002913B0.func_001C59C0(current.X, current.Y, current.W, current.H, current.Unknown14, current.Unknown18,
+        D_002913B0.SetViewportOrthographic(current.X, current.Y, current.W, current.H, current.Unknown14, current.Unknown18,
                                  current.Unknown20, current.Unknown24, current.Unknown28, current.Unknown2C);
     }
 }
@@ -4944,7 +4944,7 @@ extern "C" void func_001B6060(cUnknown295E90* graphics, float a, float b, float 
     view.Unknown14 = b;
     view.Unknown18 = c;
     view.Unknown1C = a;
-    D_002913B0.func_001C5358(view.X, view.Y, view.W, view.H, b, c, a);
+    D_002913B0.SetViewportPerspective(view.X, view.Y, view.W, view.H, b, c, a);
 }
 #endif
 
@@ -4956,7 +4956,7 @@ extern "C" void func_001B60B8(cUnknown295E90* graphics, float x, float y, float 
     graphics->Views[graphics->View].Y = y;
     graphics->Views[graphics->View].W = w;
     graphics->Views[graphics->View].H = h;
-    D_002913B0.func_001C5860(x, y, w, h);
+    D_002913B0.SetViewportWindow(x, y, w, h);
 }
 #endif
 

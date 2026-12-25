@@ -26,7 +26,7 @@ void divideScreen(cGame* game);
 extern "C" {
 int sprintf(char* out, const char* format, ...);
 // Not named yet, in units that are not split.
-void func_001C3160(cUnknown2913B0* state, int mode); // sets the display mode
+void SetDisplayMode(cUnknown2913B0* state, int mode); // sets the display mode
 }
 
 static const tCFMEnumTag StereoModeNames[] = { // descriptive name
@@ -93,7 +93,7 @@ INCLUDE_ASM("util/debugmenu", onCommand__15cResolutionMenuP9cMenuItemi);
 tMIR cResolutionMenu::onCommand(cMenuItem* item, int command)
 {
     D_002852F8.func_001839D0(0);
-    func_001C3160(&D_002913B0, item->ID);
+    SetDisplayMode(&D_002913B0, item->ID);
     divideScreen(D_002852F8.getGame());
     D_002852F8.func_001839D0(1);
     return MIR_PopMenu;

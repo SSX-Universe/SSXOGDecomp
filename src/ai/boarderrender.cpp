@@ -2511,7 +2511,7 @@ INCLUDE_ASM("ai/boarderrender", func_0011ECA8__14cUnknown295E90);
 #ifdef SKIP_ASM
 void cUnknown295E90::func_0011ECA8()
 {
-    D_002913B0.func_001C4F28();
+    D_002913B0.RestoreFrameLock();
 }
 #endif
 
@@ -2521,7 +2521,7 @@ INCLUDE_ASM("ai/boarderrender", func_0011ECB8__14cUnknown295E90iRC5tARGB);
 void cUnknown295E90::func_0011ECB8(int textureId, const tARGB& colour)
 {
     ASSERT(textureId < 2000);
-    D_002913B0.func_001C4DD8(textureId, colour);
+    D_002913B0.ShadowClearLockTexture(textureId, colour);
 }
 #endif
 
@@ -2530,7 +2530,7 @@ INCLUDE_ASM("ai/boarderrender", func_0011ECC8__14cUnknown295E90i);
 void cUnknown295E90::func_0011ECC8(int index)
 {
     ASSERT(index < 2000);
-    D_002913B0.func_001C4D88(index);
+    D_002913B0.LockFrameToTexture(index);
 }
 #endif
 
@@ -2539,9 +2539,9 @@ INCLUDE_ASM("ai/boarderrender", func_0011ECD8__14cUnknown295E90ii);
 void cUnknown295E90::func_0011ECD8(int textureId, int context)
 {
     if (textureId < 0) {
-        D_002913B0.func_001C5048(-1, context);
+        D_002913B0.SetTexture(-1, context);
     } else {
-        D_002913B0.func_001C5048(textureId, context);
+        D_002913B0.SetTexture(textureId, context);
     }
 }
 #endif
@@ -2566,7 +2566,7 @@ INCLUDE_ASM("ai/boarderrender", func_0011ED18__14cUnknown295E90i);
 #ifdef SKIP_ASM
 void cUnknown295E90::func_0011ED18(int layer)
 {
-    D_002913B0.func_001C52E8(layer);
+    D_002913B0.SetDrawLayer(layer);
 }
 #endif
 
@@ -2574,7 +2574,7 @@ INCLUDE_ASM("ai/boarderrender", func_0011ED28__14cUnknown295E90iif);
 #ifdef SKIP_ASM
 void cUnknown295E90::func_0011ED28(int value, int value2, float f)
 {
-    D_002913B0.func_001C5238(value, value2, f, 1);
+    D_002913B0.SetPixelTest(value, value2, f, 1);
 }
 #endif
 
@@ -2606,7 +2606,7 @@ INCLUDE_ASM("ai/boarderrender", func_0011ED68__14cUnknown295E90iPC9tBxVertexi);
 #ifdef SKIP_ASM
 void cUnknown295E90::func_0011ED68(int numVertices, const tBxVertex* vertices, int unknown)
 {
-    D_002913B0.func_001C6E60(numVertices, vertices);
+    D_002913B0.DrawMenuStrip(numVertices, vertices);
 }
 #endif
 
@@ -2615,7 +2615,7 @@ INCLUDE_ASM("ai/boarderrender", func_0011ED78__14cUnknown295E90RC8t4VectorRC8t2V
 void cUnknown295E90::func_0011ED78(const t4Vector& position, const t2Vector& size, const t2Vector& uv0,
                                      const t2Vector& uv1, const tARGB& colour)
 {
-    D_002913B0.func_001CA890(position, size, uv0, uv1, colour);
+    D_002913B0.DrawSprite(position, size, uv0, uv1, colour);
 }
 #endif
 

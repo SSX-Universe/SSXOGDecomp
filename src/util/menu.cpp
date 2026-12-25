@@ -2025,9 +2025,9 @@ INCLUDE_ASM("util/menu", func_00193060__14cUnknown295E90ii);
 void cUnknown295E90::func_00193060(int textureId, int context)
 {
     if (textureId < 0) {
-        D_002913B0.func_001C5048(-1, context);
+        D_002913B0.SetTexture(-1, context);
     } else {
-        D_002913B0.func_001C5048(textureId, context);
+        D_002913B0.SetTexture(textureId, context);
     }
 }
 #endif
@@ -2036,7 +2036,7 @@ INCLUDE_ASM("util/menu", func_00193080__14cUnknown295E90i);
 #ifdef SKIP_ASM
 void cUnknown295E90::func_00193080(int layer)
 {
-    D_002913B0.func_001C52E8(layer);
+    D_002913B0.SetDrawLayer(layer);
 }
 #endif
 
@@ -2044,7 +2044,7 @@ INCLUDE_ASM("util/menu", func_00193090__14cUnknown295E90iif);
 #ifdef SKIP_ASM
 void cUnknown295E90::func_00193090(int value, int value2, float f)
 {
-    D_002913B0.func_001C5238(value, value2, f, 1);
+    D_002913B0.SetPixelTest(value, value2, f, 1);
 }
 #endif
 

@@ -309,7 +309,7 @@ INCLUDE_ASM("render/2drender", func_001A0390__14cUnknown295E90iPC9tBxVertexi);
 #ifdef SKIP_ASM
 void cUnknown295E90::func_001A0390(int numVertices, const tBxVertex* vertices, int unknown)
 {
-    D_002913B0.func_001C8688(numVertices, vertices, unknown);
+    D_002913B0.RenderLineStrip(numVertices, vertices, unknown);
 }
 #endif
 
@@ -318,6 +318,6 @@ INCLUDE_ASM("render/2drender", func_001A03A0__14cUnknown295E90iPC9tBxVertex);
 #ifdef SKIP_ASM
 void cUnknown295E90::func_001A03A0(int count, const tBxVertex* vertices)
 {
-    D_002913B0.func_001C6E60(count, vertices);
+    D_002913B0.DrawMenuStrip(count, vertices);
 }
 #endif

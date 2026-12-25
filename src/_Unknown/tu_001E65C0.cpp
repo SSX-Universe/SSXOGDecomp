@@ -166,9 +166,9 @@ INCLUDE_ASM("_Unknown/tu_001E65C0", func_001E6AF8__FP14cUnknown295E90ii);
 void func_001E6AF8(cUnknown295E90*, int textureId, int context)
 {
     if (textureId < 0) {
-        D_002913B0.func_001C5048(-1, context);
+        D_002913B0.SetTexture(-1, context);
     } else {
-        D_002913B0.func_001C5048(textureId, context);
+        D_002913B0.SetTexture(textureId, context);
     }
 }
 #endif
@@ -185,7 +185,7 @@ INCLUDE_ASM("_Unknown/tu_001E65C0", func_001E6B28__FP14cUnknown295E90iif);
 #ifdef SKIP_ASM
 void func_001E6B28(cUnknown295E90*, int value, int value2, float f)
 {
-    D_002913B0.func_001C5238(value, value2, f, 1);
+    D_002913B0.SetPixelTest(value, value2, f, 1);
 }
 #endif
 

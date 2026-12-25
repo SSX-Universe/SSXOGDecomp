@@ -628,7 +628,7 @@ extern "C" void func_00223058(cCourseData* table)
         tGroupHeader* header = group->Header;
         t4Vector min = t4Vector(header->BBoxMin, 1.0f);
         t4Vector max = t4Vector(header->BBoxMax, 1.0f);
-        if (D_002913B0.func_001C5B08(min, max) == 1) {
+        if (D_002913B0.ClipBoxToView(min, max) == 1) {
             group->InView = 0;
             i++;
             continue;
@@ -643,7 +643,7 @@ extern "C" void func_00223058(cCourseData* table)
             }
             t4Vector nodeMin = t4Vector(node->BBoxMin, 1.0f);
             t4Vector nodeMax = t4Vector(node->BBoxMax, 1.0f);
-            if (D_002913B0.func_001C5B08(nodeMin, nodeMax) != true) {
+            if (D_002913B0.ClipBoxToView(nodeMin, nodeMax) != true) {
                 group->NodesInView |= 1 << n;
             }
         }

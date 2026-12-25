@@ -77,7 +77,7 @@ void func_001E8018(cCourseData* course)
                 }
                 t4Vector min(inst->m_fvMin, 1.0f);
                 t4Vector max(inst->m_fvMax, 1.0f);
-                if (D_002913B0.func_001C5B08(min, max) == 1) {
+                if (D_002913B0.ClipBoxToView(min, max) == 1) {
                     continue;
                 }
                 const t4Matrix* lights = &inst->LightMats;
@@ -140,7 +140,7 @@ void func_001E84F8(cCourseData* course)
         return;
     }
     char* view = *reinterpret_cast<char**>(reinterpret_cast<char*>(game) + 0x24);
-    D_002913B0.func_001CB560(*reinterpret_cast<int*>(reinterpret_cast<char*>(game) + 0x290));
+    D_002913B0.SetFlareView(*reinterpret_cast<int*>(reinterpret_cast<char*>(game) + 0x290));
     for (int i = 0; i < 0xA2; i++) {
         tPS2TGroup* group = course->Unknown050.getGroup(i);
         if (!group) {
@@ -195,15 +195,15 @@ void func_001E84F8(cCourseData* course)
                     continue;
                 }
                 t4Vector point(item->Position, 1.0f);
-                position = D_002913B0.func_001C5C80(point);
+                position = D_002913B0.ProjectToClip(point);
                 float depth = position.w();
                 if (0.0f < depth && depth < *reinterpret_cast<float*>(view + 0x5C)) {
-                    D_002913B0.func_001CB6A0(reinterpret_cast<int>(item), depth);
+                    D_002913B0.QueueFlare(reinterpret_cast<int>(item), depth);
                 }
             }
         }
     }
-    D_002913B0.func_001CB7A0();
+    D_002913B0.SetUpFlares();
 }
 #endif
 
@@ -213,6 +213,6 @@ INCLUDE_ASM("_Unknown/tu_001E8018", func_001E8960__FP14cUnknown295E90iif);
 #ifdef SKIP_ASM
 void func_001E8960(cUnknown295E90*, int value, int value2, float f)
 {
-    D_002913B0.func_001C5238(value, value2, f, 1);
+    D_002913B0.SetPixelTest(value, value2, f, 1);
 }
 #endif

@@ -21,7 +21,7 @@ extern cGameData gGameData;
 #include "snd.h"
 #include "string.h"
 extern int D_002C5BA8; // the display mode the movie screen replaces
-extern "C" void func_001C3160(cUnknown2913B0* graphics, int index);
+extern "C" void SetDisplayMode(cUnknown2913B0* graphics, int index);
 static inline void setClearColour(tRGB colour)
 {
     D_002913B0.Unknown12D4 = static_cast<unsigned int>(colour.B * 255.0f) << 16;
@@ -120,7 +120,7 @@ void func_00170BB8()
     setClearColour(tRGB(0.0f, 0.0f, 0.0f));
     D_002913B0.Unknown228 = 0;
     D_002C5BA8 = *reinterpret_cast<int*>(reinterpret_cast<char*>(&D_002913B0) + 0x214);
-    func_001C3160(&D_002913B0, 2);
+    SetDisplayMode(&D_002913B0, 2);
 }
 #endif
 
@@ -132,7 +132,7 @@ void func_00170C30()
 {
     setClearColour(tRGB(0.0f, 0.0f, 0.0f));
     D_002913B0.Unknown228 = 1;
-    func_001C3160(&D_002913B0, D_002C5BA8);
+    SetDisplayMode(&D_002913B0, D_002C5BA8);
 }
 #endif
 
@@ -181,7 +181,7 @@ void func_00170D70(const int* size, int address)
         height = 480;
     }
     for (int i = 0; i < columns; i++) {
-        D_002913B0.func_001C4A18(i << 4, 0, 0x10, height, address);
+        D_002913B0.UploadImage(i << 4, 0, 0x10, height, address);
         SYNCTASK_run(0);
         address += step;
     }
@@ -295,7 +295,7 @@ INCLUDE_ASM("_Unknown/tu_00170B68", func_001712C0__FP14cUnknown2913B0i);
 #ifdef SKIP_ASM
 void func_001712C0(cUnknown2913B0* state, int value)
 {
-    state->func_001C3BF0(value, 1);
+    state->FlipDisplayBuffers(value, 1);
 }
 #endif
 

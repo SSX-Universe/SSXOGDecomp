@@ -842,7 +842,7 @@ INCLUDE_ASM("object/animobject", func_0019F5D0__14cUnknown295E90iif);
 #ifdef SKIP_ASM
 void cUnknown295E90::func_0019F5D0(int value, int value2, float f)
 {
-    D_002913B0.func_001C5238(value, value2, f, 1);
+    D_002913B0.SetPixelTest(value, value2, f, 1);
 }
 #endif
 

@@ -1678,9 +1678,9 @@ INCLUDE_ASM("ui/replayoverlay", func_001E6030__FP14cUnknown295E90ii);
 void func_001E6030(cUnknown295E90*, int textureId, int context)
 {
     if (textureId < 0) {
-        D_002913B0.func_001C5048(-1, context);
+        D_002913B0.SetTexture(-1, context);
     } else {
-        D_002913B0.func_001C5048(textureId, context);
+        D_002913B0.SetTexture(textureId, context);
     }
 }
 #endif
@@ -1697,7 +1697,7 @@ INCLUDE_ASM("ui/replayoverlay", func_001E6060__FP14cUnknown295E90i);
 #ifdef SKIP_ASM
 void func_001E6060(cUnknown295E90*, int value)
 {
-    D_002913B0.func_001C52E8(value);
+    D_002913B0.SetDrawLayer(value);
 }
 #endif
 
@@ -1745,7 +1745,7 @@ void tUnknownView::func_001E61A0(float x, float y, float z)
     view.Unknown14 = y;
     view.Unknown18 = z;
     view.Unknown1C = x;
-    D_002913B0.func_001C5358(view.X, view.Y, view.W, view.H, y, z, x);
+    D_002913B0.SetViewportPerspective(view.X, view.Y, view.W, view.H, y, z, x);
 }
 #endif
 
@@ -1759,7 +1759,7 @@ void tUnknownView::func_001E61F8(float x, float y, float w, float h)
     view.Y = y;
     view.W = w;
     view.H = h;
-    D_002913B0.func_001C5860(x, y, w, h);
+    D_002913B0.SetViewportWindow(x, y, w, h);
 }
 #endif
 

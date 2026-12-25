@@ -195,7 +195,7 @@ void func_001BF350(cGame* game)
 
     D_00295E90.func_0011ECF8(0);
     float fade = 0.0f;
-    D_002913B0.func_001CB610();
+    D_002913B0.ClearFlareQueues();
     for (int i = 0; i < game->NumViews; i++) {
         game->CurrentView = i;
         D_00295E90.func_001C0958(*reinterpret_cast<const tRect*>(members + 0x90 + i * 0x80));
@@ -572,7 +572,7 @@ INCLUDE_ASM("object/objnodes", func_001C0850__14cUnknown295E90i);
 #ifdef SKIP_ASM
 void cUnknown295E90::func_001C0850(int layer)
 {
-    D_002913B0.func_001C52E8(layer);
+    D_002913B0.SetDrawLayer(layer);
 }
 #endif
 
@@ -580,7 +580,7 @@ INCLUDE_ASM("object/objnodes", func_001C0860__14cUnknown295E90iif);
 #ifdef SKIP_ASM
 void cUnknown295E90::func_001C0860(int value, int value2, float f)
 {
-    D_002913B0.func_001C5238(value, value2, f, 1);
+    D_002913B0.SetPixelTest(value, value2, f, 1);
 }
 #endif
 
@@ -604,7 +604,7 @@ INCLUDE_ASM("object/objnodes", func_001C0890__14cUnknown295E90);
 #ifdef SKIP_ASM
 void cUnknown295E90::func_001C0890()
 {
-    D_002913B0.func_001C5918();
+    D_002913B0.ApplyView();
 }
 #endif
 
@@ -618,7 +618,7 @@ void cUnknown295E90::func_001C08A0(float fov, float zNear, float zFar)
     view.Unknown14 = zNear;
     view.Unknown18 = zFar;
     view.Unknown1C = fov;
-    D_002913B0.func_001C5358(view.X, view.Y, view.W, view.H, zNear, zFar, fov);
+    D_002913B0.SetViewportPerspective(view.X, view.Y, view.W, view.H, zNear, zFar, fov);
 }
 #endif
 
@@ -630,7 +630,7 @@ void cUnknown295E90::func_001C08F8(float x, float y, float w, float h)
     Views[View].Y = y;
     Views[View].W = w;
     Views[View].H = h;
-    D_002913B0.func_001C5860(x, y, w, h);
+    D_002913B0.SetViewportWindow(x, y, w, h);
 }
 #endif
 
@@ -638,7 +638,7 @@ INCLUDE_ASM("object/objnodes", func_001C0948__14cUnknown295E90);
 #ifdef SKIP_ASM
 void cUnknown295E90::func_001C0948()
 {
-    D_002913B0.func_001C4CA0();
+    D_002913B0.DrawFrame();
 }
 #endif
 

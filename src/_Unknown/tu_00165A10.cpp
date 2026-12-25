@@ -387,7 +387,7 @@ int cUnknown165B58::func_00165F18()
                 if (Unknown0) {
                     break;
                 }
-                if (!first && D_002913B0.func_001C3A08()) {
+                if (!first && D_002913B0.IsFrameReady()) {
                     break;
                 }
             }
@@ -1185,7 +1185,7 @@ INCLUDE_ASM("_Unknown/tu_00165A10", func_00168730__14cUnknown295E90);
 #ifdef SKIP_ASM
 void cUnknown295E90::func_00168730()
 {
-    D_002913B0.func_001C4F10();
+    D_002913B0.PurgeTextures();
 }
 #endif
 
@@ -1193,7 +1193,7 @@ INCLUDE_ASM("_Unknown/tu_00165A10", func_00168740__14cUnknown295E90);
 #ifdef SKIP_ASM
 void cUnknown295E90::func_00168740()
 {
-    D_002913B0.func_001C4EF0();
+    D_002913B0.UploadTextures();
 }
 #endif
 
@@ -1201,7 +1201,7 @@ INCLUDE_ASM("_Unknown/tu_00165A10", func_00168750__14cUnknown295E90i);
 #ifdef SKIP_ASM
 void cUnknown295E90::func_00168750(int value)
 {
-    D_002913B0.func_001C4EE8(value);
+    D_002913B0.InitTextures(value);
 }
 #endif
 
@@ -1210,9 +1210,9 @@ INCLUDE_ASM("_Unknown/tu_00165A10", func_00168760__FP14cUnknown295E90ii);
 void func_00168760(cUnknown295E90* graphics, int textureId, int context)
 {
     if (textureId < 0) {
-        D_002913B0.func_001C5048(-1, context);
+        D_002913B0.SetTexture(-1, context);
     } else {
-        D_002913B0.func_001C5048(textureId, context);
+        D_002913B0.SetTexture(textureId, context);
     }
 }
 #endif
@@ -1237,7 +1237,7 @@ INCLUDE_ASM("_Unknown/tu_00165A10", func_001687A0__FP14cUnknown295E90i);
 #ifdef SKIP_ASM
 void func_001687A0(cUnknown295E90* graphics, int layer)
 {
-    D_002913B0.func_001C52E8(layer);
+    D_002913B0.SetDrawLayer(layer);
 }
 #endif
 
@@ -1245,7 +1245,7 @@ INCLUDE_ASM("_Unknown/tu_00165A10", func_001687B0__FP14cUnknown295E90iif);
 #ifdef SKIP_ASM
 void func_001687B0(cUnknown295E90* graphics, int value, int value2, float f)
 {
-    D_002913B0.func_001C5238(value, value2, f, 1);
+    D_002913B0.SetPixelTest(value, value2, f, 1);
 }
 #endif
 
@@ -1269,7 +1269,7 @@ INCLUDE_ASM("_Unknown/tu_00165A10", func_001687E0__FP14cUnknown295E90);
 #ifdef SKIP_ASM
 void func_001687E0(cUnknown295E90* graphics)
 {
-    D_002913B0.func_001C5918();
+    D_002913B0.ApplyView();
 }
 #endif
 
@@ -1300,7 +1300,7 @@ extern "C" void func_001687F0(cUnknown295E90* graphics)
         current.Unknown2C = bottom;
         current.Unknown14 = zNear;
         current.Unknown18 = zFar;
-        D_002913B0.func_001C59C0(current.X, current.Y, current.W, current.H, current.Unknown14, current.Unknown18,
+        D_002913B0.SetViewportOrthographic(current.X, current.Y, current.W, current.H, current.Unknown14, current.Unknown18,
                                  current.Unknown20, current.Unknown24, current.Unknown28, current.Unknown2C);
     }
 }
@@ -1315,7 +1315,7 @@ void cUnknown295E90::func_00168900(float fov, float zNear, float zFar)
     view.Unknown14 = zNear;
     view.Unknown18 = zFar;
     view.Unknown1C = fov;
-    D_002913B0.func_001C5358(view.X, view.Y, view.W, view.H, zNear, zFar, fov);
+    D_002913B0.SetViewportPerspective(view.X, view.Y, view.W, view.H, zNear, zFar, fov);
 }
 #endif
 
@@ -1327,7 +1327,7 @@ void cUnknown295E90::func_00168958(float x, float y, float w, float h)
     Views[View].Y = y;
     Views[View].W = w;
     Views[View].H = h;
-    D_002913B0.func_001C5860(x, y, w, h);
+    D_002913B0.SetViewportWindow(x, y, w, h);
 }
 #endif
 
@@ -1335,7 +1335,7 @@ INCLUDE_ASM("_Unknown/tu_00165A10", func_001689A8__14cUnknown295E90);
 #ifdef SKIP_ASM
 void cUnknown295E90::func_001689A8()
 {
-    D_002913B0.func_001C4CA0();
+    D_002913B0.DrawFrame();
 }
 #endif
 

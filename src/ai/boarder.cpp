@@ -473,7 +473,7 @@ INCLUDE_ASM("ai/boarder", func_00104FA8__8cBoarder);
 #ifdef SKIP_ASM
 void cBoarder::func_00104FA8()
 {
-    while (!D_002852F8.Unknown6F4 && !D_002913B0.func_001C3A58()) {
+    while (!D_002852F8.Unknown6F4 && !D_002913B0.isRenderThreadIdle()) {
     }
     Model.func_001EE430();
     if (Unknown6CF4) {

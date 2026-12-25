@@ -933,7 +933,7 @@ void cGame::func_00189900()
             func_00189C70();
             frames++;
         } else if (!IsLeaving && frames) {
-            if (D_002913B0.func_001C3A08() && !IsLeaving) {
+            if (D_002913B0.IsFrameReady() && !IsLeaving) {
                 func_001BF350(this);
                 SYNCTASK_run(0);
                 reinterpret_cast<cUnknownAudioBase*>(gpBXAudio)->update(frames / 60.0f);
@@ -941,7 +941,7 @@ void cGame::func_00189900()
             }
         }
     }
-    while (!D_002913B0.func_001C3A58()) {
+    while (!D_002913B0.isRenderThreadIdle()) {
     }
     func_001CB670(&D_002913B0);
     gpBXAudio->func_001FA8A8();
@@ -1059,7 +1059,7 @@ INCLUDE_ASM("main/game", func_00189FF8__14cUnknown295E90);
 #ifdef SKIP_ASM
 void cUnknown295E90::func_00189FF8()
 {
-    D_002913B0.func_001C4F10();
+    D_002913B0.PurgeTextures();
 }
 #endif
 
@@ -1067,7 +1067,7 @@ INCLUDE_ASM("main/game", func_0018A008__14cUnknown295E90);
 #ifdef SKIP_ASM
 void cUnknown295E90::func_0018A008()
 {
-    D_002913B0.func_001C4EF0();
+    D_002913B0.UploadTextures();
 }
 #endif
 
@@ -1075,7 +1075,7 @@ INCLUDE_ASM("main/game", func_0018A018__14cUnknown295E90i);
 #ifdef SKIP_ASM
 void cUnknown295E90::func_0018A018(int value)
 {
-    D_002913B0.func_001C4EE8(value);
+    D_002913B0.InitTextures(value);
 }
 #endif
 
