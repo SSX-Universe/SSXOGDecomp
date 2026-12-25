@@ -629,7 +629,7 @@ void cUnknown184250::func_001844E8()
     }
     while (!D_002913B0.IsFrameReady()) {
     }
-    D_00295E90.func_001319B0(0.0f, 0.0f, D_002913B0.Unknown240, D_002913B0.Unknown244);
+    D_00295E90.SetViewportWindow(0.0f, 0.0f, D_002913B0.Unknown240, D_002913B0.Unknown244);
     D_00295E90.setOrtho(0.0f, 0.0f, 640.0f, 480.0f, 0.0f, 1000.0f);
     tDrawMatrix* matrix = D_00295E90.Unknown3D4;
     matrix->identity();
@@ -867,7 +867,7 @@ INCLUDE_ASM("bx/appman", func_00184F58__14cUnknown184250);
 #ifdef SKIP_ASM
 void cUnknown184250::func_00184F58()
 {
-    D_00295E90.func_001319B0(0.0f, 0.0f, D_002913B0.Unknown240, D_002913B0.Unknown244);
+    D_00295E90.SetViewportWindow(0.0f, 0.0f, D_002913B0.Unknown240, D_002913B0.Unknown244);
     D_00295E90.setOrtho(0.0f, 0.0f, 640.0f, 480.0f, 0.0f, 1000.0f);
     tDrawMatrix* matrix = D_00295E90.Unknown3D4;
     matrix->identity();

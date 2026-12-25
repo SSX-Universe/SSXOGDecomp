@@ -438,7 +438,7 @@ void cOverlayMan::func_001A32E0(int pad)
 #ifdef SKIP_ASM
 extern "C" void func_001A3950(cScreenOverlay* overlay);
 extern "C" void func_001A3B38(cScreenOverlay* overlay);
-extern "C" void func_00131848(cUnknown295E90* manager);
+extern "C" void PopViewport(cUnknown295E90* manager);
 #endif
 
 INCLUDE_ASM("ui/overlayman", func_001A3308);
@@ -466,7 +466,7 @@ extern "C" void func_001A3308(cOverlayMan* manager)
         D_00295E90.func_0011ED18(9);
         func_001A3B38(manager->Items[j]);
     }
-    func_00131848(&D_00295E90);
+    PopViewport(&D_00295E90);
     D_00295E90.func_0011ED28(1, 2, 0.08f);
     D_00295E90.func_0011ED38(0);
     D_00295E90.func_0011ED18(layer);
@@ -601,7 +601,7 @@ void cScreenOverlay::hide(int arg)
 
 INCLUDE_ASM("ui/overlayman", func_001A3950);
 #ifdef SKIP_ASM
-extern "C" void func_00131848(cUnknown295E90* manager); // goes back to the view before
+extern "C" void PopViewport(cUnknown295E90* manager); // goes back to the view before
 extern "C" void func_001AA360(cScreenOverlay* overlay, float x, float y, float width, float height);
 void formatText(unsigned short* dest, const unsigned short* format, ...);
 extern unsigned short D_0028F670[];
@@ -646,7 +646,7 @@ static inline void pushScreenView(cUnknown295E90& graphics)
     graphics.Views[graphics.View + 1] = graphics.Views[graphics.View];
     graphics.View++;
     float origin = 0.0f;
-    graphics.func_001319B0(origin, origin, D_002913B0.Unknown240, D_002913B0.Unknown244);
+    graphics.SetViewportWindow(origin, origin, D_002913B0.Unknown240, D_002913B0.Unknown244);
     graphics.setOrtho(origin, origin, 640.0f, 480.0f, origin, 1000.0f);
 }
 // 81.0%: checked against the assembly; retail keeps the 0.0f in a saved register and takes the view's address into
@@ -665,7 +665,7 @@ extern "C" void func_001A3950(cScreenOverlay* overlay)
         if (view == game->NumViews - 1) {
             pushScreenView(D_00295E90);
             overlay->renderBack();
-            func_00131848(&D_00295E90);
+            PopViewport(&D_00295E90);
         }
     } else if (flags >> view & 1) {
         overlay->renderBack();
@@ -690,7 +690,7 @@ extern "C" void func_001A3B38(cScreenOverlay* overlay)
         if (view == game->NumViews - 1) {
             pushScreenView(D_00295E90);
             overlay->renderFront();
-            func_00131848(&D_00295E90);
+            PopViewport(&D_00295E90);
         }
     } else if (flags >> view & 1) {
         overlay->renderFront();
@@ -4506,7 +4506,7 @@ INCLUDE_ASM("ui/overlayman", renderBack__14cLessonOverlay);
 #ifdef SKIP_ASM
 void cLessonOverlay::renderBack()
 {
-    D_002852F8.getGame()->LessonMan->func_001304E8(this);
+    D_002852F8.getGame()->LessonMan->drawOverlay(this);
 }
 #endif
 
@@ -4514,7 +4514,7 @@ INCLUDE_ASM("ui/overlayman", renderBack__24cLessonControllerOverlay);
 #ifdef SKIP_ASM
 void cLessonControllerOverlay::renderBack()
 {
-    func_00130688(D_002852F8.getGame()->LessonMan, this);
+    drawController(D_002852F8.getGame()->LessonMan, this);
 }
 #endif
 
@@ -4911,7 +4911,7 @@ extern "C" void func_001B5F50(cUnknown295E90* graphics)
     ASSERT(graphics);
     graphics->View--;
     cUnknown295E90::tView& view = graphics->Views[graphics->View];
-    graphics->func_001319B0(view.X, view.Y, view.W, view.H);
+    graphics->SetViewportWindow(view.X, view.Y, view.W, view.H);
     if (view.Unknown00 == 0) {
         func_00131958(graphics, view.Unknown1C, view.Unknown14, view.Unknown18);
     } else {

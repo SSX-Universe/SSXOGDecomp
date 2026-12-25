@@ -67,7 +67,7 @@ int USTR_length(const unsigned short* text);
 void func_001A1260__5cFontffPCce(cFont* font, float x, float y, const char* format, ...);
 void func_0017EE28(cFE3DScreen* screen, int from, int to);
 void func_001808C8(cFE3DCharFlipbookScreen* screen);
-void func_00131848(cUnknown295E90* manager);
+void PopViewport(cUnknown295E90* manager);
 }
 #endif
 
@@ -816,7 +816,7 @@ extern "C" void func_001808C8(cFE3DCharFlipbookScreen* screen)
     float width = D_002913B0.Unknown240;
     float height = D_002913B0.Unknown244;
     D_00295E90.View++;
-    D_00295E90.func_001319B0(0.0f, 0.0f, width, height);
+    D_00295E90.SetViewportWindow(0.0f, 0.0f, width, height);
     D_00295E90.setOrtho(0.0f, 0.0f, 640.0f, 480.0f, 0.0f, 1000.0f);
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
     cFont* font = reinterpret_cast<cFont*>(reinterpret_cast<char*>(screen->UnknownB3C) + 0x400);
@@ -828,7 +828,7 @@ extern "C" void func_001808C8(cFE3DCharFlipbookScreen* screen)
     gShapeRenderer.func_0019FB08(x + 2.0f, 356.5f, turn, 45.0f, 0.44313726f, 0.36862746f, 0.68235296f, 0.8f);
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
     gShapeRenderer.func_0019FB08(x, 354.5f, turn, 45.0f, 0.44313726f, 0.36862746f, 0.68235296f, 0.8f);
-    func_00131848(&D_00295E90);
+    PopViewport(&D_00295E90);
 }
 #endif
 
@@ -876,7 +876,7 @@ INCLUDE_ASM("_Unknown/tu_0017EA00", func_00180C38__14cUnknown295E90);
 void cUnknown295E90::func_00180C38()
 {
     View--;
-    func_001319B0(Views[View].X, Views[View].Y, Views[View].W, Views[View].H);
+    SetViewportWindow(Views[View].X, Views[View].Y, Views[View].W, Views[View].H);
     if (Views[View].Unknown00 == 0) {
         func_00131958(Views[View].Unknown1C, Views[View].Unknown14, Views[View].Unknown18);
     } else {

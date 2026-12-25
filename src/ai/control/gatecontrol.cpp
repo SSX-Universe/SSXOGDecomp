@@ -105,7 +105,7 @@ void cGateAnticipateControl::update(const tControlCmd& cmd)
 {
     float previous = GateRock.X;
     float target = 0.5f - cmd.GateCmd.getUnknown0() * 0.5f;
-    KneeOffset = func_0010AF30();
+    KneeOffset = getStartGateKneeOffset();
     float rate = (Entry->Stats[kAbility_GateStart] * 0.71808594f * (1.0f / 255.0f) + 0.4875571f) * 4.437673f;
     float difference = EA::Math::fAbs(target - GateRock.X);
     GateRock.RateSlide(target, rate * (difference < 0.2146618f ? 0.2146618f : difference));
@@ -163,7 +163,7 @@ INCLUDE_ASM("ai/control/gatecontrol", update__18cGateLaunchControlRC11tControlCm
 void cGateLaunchControl::update(const tControlCmd& cmd)
 {
     int anim = reinterpret_cast<cUnknown151980*>(Unknown6CF4)->Unknown08;
-    KneeOffset = func_0010AF30();
+    KneeOffset = getStartGateKneeOffset();
     float scale = Entry->Stats[7] * 0.71808594f * (1.0f / 255.0f) + 0.4875571f;
     if (anim == 0) {
         playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 1, 0, 5);

@@ -73,7 +73,7 @@ struct tUnknownPad { // what D_002C5128 points to
 };
 extern void* D_002B7D20[];
 extern "C" {
-void func_00131848(cUnknown295E90* manager);
+void PopViewport(cUnknown295E90* manager);
 }
 struct tUnknownColour {
     float R, G, B, A;
@@ -1137,7 +1137,7 @@ INCLUDE_ASM("ui/replayoverlay", func_001E44F8__21cReplayControlOverlay);
 #ifdef SKIP_ASM
 void cReplayControlOverlay::func_001E44F8()
 {
-    func_00131848(&D_00295E90);
+    PopViewport(&D_00295E90);
 }
 #endif
 
@@ -1726,7 +1726,7 @@ extern "C" void func_001E6090(cUnknown295E90* graphics)
 {
     graphics->View--;
     cUnknown295E90::tView& view = graphics->Views[graphics->View];
-    graphics->func_001319B0(view.X, view.Y, view.W, view.H);
+    graphics->SetViewportWindow(view.X, view.Y, view.W, view.H);
     if (view.Unknown00 == 0) {
         func_00131958(graphics, view.Unknown1C, view.Unknown14, view.Unknown18);
     } else {

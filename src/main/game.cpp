@@ -856,7 +856,7 @@ void cGame::func_00189640()
         Replay->reset();
     }
     if (LessonMan) {
-        LessonMan->func_0012FDC8();
+        LessonMan->reset();
     }
     AI->restart();
     restartWorld(AIWorld);
@@ -880,7 +880,7 @@ void cGame::func_00189730()
         Replay->reset();
     }
     if (LessonMan) {
-        LessonMan->func_0012FDC8();
+        LessonMan->reset();
     }
     AI->func_00100BB8();
     restartWorld(AIWorld);

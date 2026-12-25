@@ -231,7 +231,7 @@ void func_001BF350(cGame* game)
         D_002913B0.Unknown22C[3] = fptoui((1.0f - amount) * 128.0f);
     }
 
-    D_00295E90.func_001319B0(0.0f, 0.0f, D_002913B0.Unknown240, D_002913B0.Unknown244);
+    D_00295E90.SetViewportWindow(0.0f, 0.0f, D_002913B0.Unknown240, D_002913B0.Unknown244);
     D_00295E90.setOrtho(0.0f, 0.0f, 640.0f, 480.0f, 0.0f, 1000.0f);
 
     if (*reinterpret_cast<int*>(reinterpret_cast<char*>(&D_002852F8) + 0x784)) {
@@ -646,7 +646,7 @@ INCLUDE_ASM("object/objnodes", func_001C0958__14cUnknown295E90RC5tRect);
 #ifdef SKIP_ASM
 void cUnknown295E90::func_001C0958(const tRect& rect)
 {
-    func_001319B0(rect.X, rect.Y, rect.W, rect.H);
+    SetViewportWindow(rect.X, rect.Y, rect.W, rect.H);
 }
 #endif
 

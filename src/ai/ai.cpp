@@ -222,12 +222,12 @@ void cAI::InitPlayers()
             ASSERT(rider->Pad < 4);
             ASSERT(NumberOfComputersAllocated < 6);
             Computers[NumberOfComputersAllocated] = new ("Computer", 0x80000000) cComputer(kBucket_Riders);
-            Computers[NumberOfComputersAllocated]->func_00105050(NumberOfRidersAllocated, reinterpret_cast<tRosterEntry*>(rider));
+            Computers[NumberOfComputersAllocated]->setEntry(NumberOfRidersAllocated, reinterpret_cast<tRosterEntry*>(rider));
             Boarders[NumberOfRidersAllocated++] = Computers[NumberOfComputersAllocated++];
         } else {
             setDefaults(Inputs[NumberOfPlayersAllocated], gPadCache.GetPad(rider->Pad));
             Players[NumberOfPlayersAllocated] = new ("Player", 0x80000000) cPlayer(kBucket_Riders);
-            Players[NumberOfPlayersAllocated]->func_00105050(NumberOfRidersAllocated, reinterpret_cast<tRosterEntry*>(rider));
+            Players[NumberOfPlayersAllocated]->setEntry(NumberOfRidersAllocated, reinterpret_cast<tRosterEntry*>(rider));
             Players[NumberOfPlayersAllocated]->setInput(Inputs[NumberOfPlayersAllocated]);
             Boarders[NumberOfRidersAllocated++] = Players[NumberOfPlayersAllocated++];
         }
@@ -302,7 +302,7 @@ void cAI::func_001006F0(int load, int restart)
     AIStateName = 0;
     if (load) {
         for (int i = 0; i < settings.Race.Count; i++) {
-            Boarders[i]->func_00104FA8();
+            Boarders[i]->dropModel();
         }
         if (restart) {
             LoadingRider = -2;
@@ -337,7 +337,7 @@ void cAI::func_001006F0(int load, int restart)
     cEventPath* path = gPaths.getMainPath();
     for (int i = 0; i < NumberOfRidersAllocated; i++) {
         Boarders[i]->clearHighlights();
-        Boarders[i]->func_00106578(path, gPaths.getStartPath(i));
+        Boarders[i]->setPaths(path, gPaths.getStartPath(i));
         Boarders[i]->initAlways();
         cBxCamera* camera = Boarders[i]->getViewCamera();
         if (camera) {
@@ -406,11 +406,11 @@ void cAI::func_00100BB8()
         tRaceRider* rider = &settings.Race.Riders[i];
         if (rider->Pad < 0) {
             ASSERT(numComputer < 6);
-            Computers[numComputer]->func_00105050(i, reinterpret_cast<tRosterEntry*>(rider));
+            Computers[numComputer]->setEntry(i, reinterpret_cast<tRosterEntry*>(rider));
             Boarders[i] = Computers[numComputer++];
         } else {
             ASSERT(rider->Pad < 4);
-            Players[numHuman]->func_00105050(i, reinterpret_cast<tRosterEntry*>(rider));
+            Players[numHuman]->setEntry(i, reinterpret_cast<tRosterEntry*>(rider));
             Boarders[i] = Players[numHuman++];
         }
         gBucketMan.add(Boarders[i]->Handler, 8);
@@ -663,7 +663,7 @@ INCLUDE_ASM("ai/ai", func_00101488__3cAI);
 void cAI::func_00101488()
 {
     for (int i = 0; i < NumberOfRidersAllocated; i++) {
-        Boarders[i]->func_00107A58();
+        Boarders[i]->resetEffects();
     }
 }
 #endif
@@ -976,7 +976,7 @@ void cPreRaceHandler::func_00101EA8(cAI& ai)
             for (int i = 0; i < ai.NumberOfRidersAllocated; i++) {
                 cBoarder* rider = ai.Boarders[i];
                 if (riderSettings(rider)->Pad >= 0) {
-                    rider->func_00104FA8();
+                    rider->dropModel();
                     ASSERT(ai.LoadingSlot);
                     tPartFlags flags;
                     flags.func_001E93F0();
@@ -995,7 +995,7 @@ void cPreRaceHandler::func_00101FD8(cAI& ai)
 {
     int skip = ai.hasCountdown();
     for (int i = 0; i < ai.NumberOfRidersAllocated; i++) {
-        ai.Boarders[i]->func_00107AF0(skip);
+        ai.Boarders[i]->putAtGate(skip);
     }
     State = 4;
     {
@@ -1023,7 +1023,7 @@ void cPreRaceHandler::func_001020D0(cAI& ai)
 {
     int skip = ai.hasCountdown();
     for (int i = 0; i < ai.NumberOfRidersAllocated; i++) {
-        ai.Boarders[i]->func_00107AF0(skip);
+        ai.Boarders[i]->putAtGate(skip);
     }
     State = 5;
     {
@@ -1143,7 +1143,7 @@ void cRaceHandler::OnUpdate(cAI& ai)
 {
     int i;
     for (i = 0; i < ai.NumberOfRidersAllocated; i++) {
-        ai.Boarders[i]->func_00107DB8();
+        ai.Boarders[i]->updateBoost();
     }
     func_00103DF8(this, ai);
     func_001037F0(ai);
@@ -1157,7 +1157,7 @@ void cRaceHandler::OnUpdate(cAI& ai)
                 if (!(ai.Boarders[i]->FinishTime >= 0)) {
                     racing = 1;
                 }
-                ai.Boarders[i]->func_0010A1B8();
+                ai.Boarders[i]->doFinishEvent();
             }
         }
         if (racing) {
@@ -1255,7 +1255,7 @@ void cEndRaceHandler::func_00102908(cAI& ai)
         if (riderSettings(ai.Boarders[i])->Pad >= 0) {
             ASSERT(ai.LoadingSlot);
             ASSERT(ai.NumberOfPlayersAllocated);
-            ai.Boarders[i]->func_00104FA8();
+            ai.Boarders[i]->dropModel();
             tPartFlags flags;
             flags.func_001E9428();
             ai.LoadingSlot = func_001E9718(&ai.BoarderLoad, ai.Boarders[i], 1, flags);
@@ -1388,13 +1388,13 @@ void cEndRaceHandler::OnGainState(cAI& ai)
         if (riderSettings(ai.Boarders[i])->Pad >= 0) {
             ASSERT(ai.LoadingSlot);
             ASSERT(ai.NumberOfPlayersAllocated);
-            ai.Boarders[i]->func_00107BC8(1);
-            ai.Boarders[i]->func_00104FA8();
+            ai.Boarders[i]->stopRider(1);
+            ai.Boarders[i]->dropModel();
             tPartFlags flags;
             flags.func_001E9448();
             ai.LoadingSlot = func_001E9718(&ai.BoarderLoad, ai.Boarders[i], 1, flags);
         } else {
-            ai.Boarders[i]->func_00107BC8(0);
+            ai.Boarders[i]->stopRider(0);
         }
     }
     ai.IsLoading = 1;
@@ -1490,7 +1490,7 @@ INCLUDE_ASM("ai/ai", update__6cPreAI);
 void cPreAI::update()
 {
     for (int i = 0; i < D_002852F8.getGame()->AI->getNumRiders(); i++) {
-        D_002852F8.getGame()->func_00189B78(i)->func_00105828();
+        D_002852F8.getGame()->func_00189B78(i)->expireAnimation();
     }
 }
 #endif
@@ -1501,7 +1501,7 @@ void cPostAI::update()
 {
     for (int i = 0; i < D_002852F8.getGame()->AI->getNumRiders(); i++) {
         cBoarder* boarder = D_002852F8.getGame()->func_00189B78(i);
-        boarder->func_001057D0();
+        boarder->updateAnimation();
         if (isRiderLoaded(boarder)) {
             boarder->func_00113180();
         }

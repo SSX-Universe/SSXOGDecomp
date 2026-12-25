@@ -347,7 +347,7 @@ public:
     void func_0010ED68(cRollerNode* roller);
     void func_0010F178();
     void func_0010F9A0(); // starts the animation for the way he falls
-    void func_0010DCA8(float time, tIntersectInfo* info); // moves the body, and the rider with it
+    void isPastFinishLine(float time, tIntersectInfo* info); // moves the body, and the rider with it
     void func_0010E190(float time, tIntersectInfo* result); // moves the body out of what it hits
     float func_0010FC88(const tSurfData* surface, float depth, float depthSpeed);
     bool func_0010FD58(); // looks for the ground under the body

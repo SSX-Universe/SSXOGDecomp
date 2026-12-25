@@ -156,8 +156,8 @@ public:
 class tRosterEntry;
 class cBoarder { // ai/boarder.h
 public:
-    void func_00104FA8();
-    void func_00105050(int index, tRosterEntry* entry);
+    void dropModel();
+    void setEntry(int index, tRosterEntry* entry);
 };
 struct tUnknown17E980 {
     char Unknown0[0x8];
@@ -1563,7 +1563,7 @@ void cFE3DBoardObject::func_0017AF68()
         reinterpret_cast<tPartFlags*>(&Unknown294)->func_001E93B8();
         func_0017B100();
     }
-    boarder->func_00105050(0, reinterpret_cast<tRosterEntry*>(entry));
+    boarder->setEntry(0, reinterpret_cast<tRosterEntry*>(entry));
     Unknown2A0 = func_001E9718(reinterpret_cast<char*>(Unknown334->UnknownB3C) + 0x40, boarder, 1,
                                *reinterpret_cast<tPartFlags*>(&Unknown294));
     Unknown29C = D_002C4910;
@@ -1576,7 +1576,7 @@ void cFE3DBoardObject::func_0017B100()
 {
     tFE3DRider* rider = Unknown334->UnknownB3C->Unknown364[Unknown298];
     if (rider) {
-        reinterpret_cast<cBoarder*>(rider)->func_00104FA8();
+        reinterpret_cast<cBoarder*>(rider)->dropModel();
     }
     if (Unknown2A0 >= 0) {
         reinterpret_cast<tUnknown1E8970*>(reinterpret_cast<char*>(Unknown334->UnknownB3C) + 0x40)

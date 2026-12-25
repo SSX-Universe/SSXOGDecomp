@@ -153,7 +153,7 @@ int func_0016AEF0(const int* object);
 extern "C" int func_00171300(int* out);
 void func_001714A0(int arg);
 float func_00165B00();
-extern "C" void func_00131848(cUnknown295E90* manager); // goes back to the view before
+extern "C" void PopViewport(cUnknown295E90* manager); // goes back to the view before
 extern float D_00280F28[];
 extern "C" void func_00131958(cUnknown295E90* graphics, float fov, float zNear, float zFar);
 #endif
@@ -1141,7 +1141,7 @@ void cFE3DPopup::func_001748C8(int arg)
             y += Unknown2C;
         }
     }
-    func_00131848(&D_00295E90);
+    PopViewport(&D_00295E90);
 }
 #endif
 
@@ -1912,12 +1912,12 @@ void func_00176E80(cUnknown295E90* graphics, int value)
 INCLUDE_ASM("_Unknown/tu_001720C0", func_00176E90);
 #ifdef SKIP_ASM
 // 92.88%: checked against the assembly; the behaviour is the same; the order of the prologue
-// Goes back to the view before (a copy of tu_0012F290's func_00131848).
+// Goes back to the view before (a copy of tu_0012F290's PopViewport).
 extern "C" void func_00176E90(cUnknown295E90* graphics)
 {
     graphics->View--;
     cUnknown295E90::tView& view = graphics->Views[graphics->View];
-    graphics->func_001319B0(view.X, view.Y, view.W, view.H);
+    graphics->SetViewportWindow(view.X, view.Y, view.W, view.H);
     if (view.Unknown00 == 0) {
         func_00131958(graphics, view.Unknown1C, view.Unknown14, view.Unknown18);
     } else {

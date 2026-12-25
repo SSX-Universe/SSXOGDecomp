@@ -54,7 +54,7 @@ INCLUDE_ASM("ai/motion/railslidemotion", resolve__16cRailSlideMotion);
 // Descriptive name: makes it no rotation; in line, as math/quat.h's identity() is with this unit's copy.
 static inline tquat& identityRotation(tquat& q)
 {
-    q.func_0010E158(1.0f, 0.0f, 0.0f, 0.0f);
+    q.set(1.0f, 0.0f, 0.0f, 0.0f);
     return q;
 }
 

@@ -40,11 +40,11 @@ struct tAIUnknown5760 {
 
 class cBoarder : public cBoarderCache, public cBoarderState {
 public:
-    void func_00104FA8();
-    void func_00105050(int index, class tRosterEntry* entry);
-    void func_00107BC8(int arg);
-    void func_00107DB8();
-    void func_001071F0(float height); // back to the AI path
+    void dropModel();
+    void setEntry(int index, class tRosterEntry* entry);
+    void stopRider(int arg);
+    void updateBoost();
+    void putAtPath(float height); // back to the AI path
     // The functions of the units at 0x1100D8-0x115308.
     void addNormalDivergence(const t4Vector& direction);
     void func_0010E6D8();
@@ -100,13 +100,13 @@ public:
     cRiderMetrix* getScoring() { return &RiderMetrix; }
 
     // This game's functions.
-    void func_00105828();
-    void func_001057D0();
+    void expireAnimation();
+    void updateAnimation();
     void func_00107C60();
     void func_00109D20(char* name);
     void flagEventBoostPowerUp(float value);
-    void func_00107AF0(int arg);
-    void func_0010AF08();
+    void putAtGate(int arg);
+    void awardKnockdown();
     cBoarder();
     virtual ~cBoarder();
     virtual void update();
@@ -173,44 +173,44 @@ public:
     void func_00116A68(int count, tRosterEntry* entry);
     int func_00122D38();
     void func_00122D40(int value);
-    int func_0010DC20();
-    void func_0010DC28(int value);
-    int func_0010DC40();
-    int func_0010DC48();
-    int func_0010DC50();
-    int func_0010DC58();
-    int func_0010DCA0();
-    void func_0010DCB8();
-    void func_0010DC68();
-    void func_0010DC78();
-    bool func_0010DC88();
-    bool func_0010DCA8();
+    int getViewIndex();
+    void setViewIndex(int value);
+    int getControlState();
+    int getMotionState();
+    int getBoardNumber();
+    int getDriver();
+    int getFinishTime();
+    void clearFinishTime();
+    void clearPrevGridCell();
+    void savePrevGridCell();
+    bool hasChangedGridCell();
+    bool isPastFinishLine();
     float getTotalPathDistance();
     bool func_0011F430();
     void func_0011F440(int value);
     int func_0011F468();
     void extendSpeedBoost(float value);
     void extendTrickBoost(float value);
-    void func_00106578(cEventPath* first, cAIPath* second);
+    void setPaths(cEventPath* first, cAIPath* second);
     void func_0011F3B8(int flag, float value);
-    void func_0010A1B8();
+    void doFinishEvent();
     void flagEventPathCheckpoint(int amount);
-    void func_00109D28();
+    void updateGridCell();
     void setupBoostWarp(bool first, bool second);
     int getLead();
-    bool func_0010B1F0();
+    bool isRecord();
     void func_0011F3F8(int flag);
-    void func_00107A58();
+    void resetEffects();
     void setMotionState(int arg);
     void func_00116A88(int flag);
-    void func_0010AEF0();
+    void recordWipeout();
     void func_0011E9A0();
     void func_0011AFA8();
     void putAtLessonGate();
     void addShowoffBoost(float value);
     void flagEventAddPoints(int points);
     cBxCamera* getViewCamera();
-    void func_00109448(const t4Vector& position, const t4Vector& vector, int flag, float value, float arg);
+    void putAt(const t4Vector& position, const t4Vector& vector, int flag, float value, float arg);
     int hasFinishedWaiting();
     int hasReacted();
     bool func_0011F488();
@@ -218,13 +218,13 @@ public:
     void func_0011B018(float value);
     void func_0011A840(int arg);
     void flagEventTrickMultiplier(float value);
-    void func_0010AE08(float value);
+    void flagEventTimeBonus(float value);
     bool func_00109420();
     int chooseBasicGrab();
     int chooseRandomGrab();
-    float func_0010A030();
+    float getMass();
     float getStartGateHorizOffset();
-    float func_0010AF30();
+    float getStartGateKneeOffset();
     int getRaceTime();
     void func_0011EA70(cBoarder* other);
     void func_0011EAF8(cBoarder* other);
@@ -235,20 +235,20 @@ public:
     float getDistanceLeft();
     void func_0011F050(cBoarder* other);
     t4Vector getRaisedDirection(const t4Vector& vector);
-    void func_00109DA8();
+    void updateHairAnim();
     void func_0011D830(const tAIUnknownWipeOut& wipeOut);
     int estimateFinishTime();
     void func_00116A18(int flag);
-    void func_00107348(float first, float second);
+    void startReset(float first, float second);
     void func_00119C90(float first, float second, int third);
-    void func_001065A8();
-    void func_001067A8();
+    void updateAIPath();
+    void updateTrackPath();
     void checkTrackPathSwitch(int leave);
     void func_00118C08(float ahead);
     void func_0011A098(const t4Matrix& start);
     void checkAIPathSwitch(int arg);
     void func_00119220(float value, int arg);
-    void func_00107408(float first, float second, int third);
+    void putAtDistance(float first, float second, int third);
     void func_0011A020(float first, float second, int index);
     void func_0011B1F8();
     void func_00117170();

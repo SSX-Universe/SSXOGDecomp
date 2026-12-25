@@ -84,7 +84,7 @@ extern char D_002B0070[];
 t3Vector func_00166510(const tDrawMatrix* matrix);
 float hermite(float from, float to, float fromSlope, float toSlope, float amount);
 void func_00131838(cUnknown295E90* graphics);
-extern "C" void func_00131848(cUnknown295E90* manager);
+extern "C" void PopViewport(cUnknown295E90* manager);
 extern "C" void func_00169E50(cFE3DList* list, tLightMats* lights);
 extern "C" void func_00223058(cCourseData* table, const t4Vector* position, float distance);
 void setLightMats(tLightMats* lights, const t4Vector* ambient, const t4Vector* direction0, const t4Vector* colour0,
@@ -546,7 +546,7 @@ extern "C" void func_001665D0(tFE3DModule* module)
     }
     float width = D_002913B0.Unknown240;
     float height = D_002913B0.Unknown244;
-    D_00295E90.func_001319B0(0.0f, 0.0f, width, height);
+    D_00295E90.SetViewportWindow(0.0f, 0.0f, width, height);
     func_00131958(&D_00295E90, *reinterpret_cast<float*>(bytes + 0x36C), 1.0f, 7500.0f);
     char* object = reinterpret_cast<char*>(**reinterpret_cast<int***>(bytes + 0x4A8));
     t3Vector angles = func_00166510(reinterpret_cast<const tDrawMatrix*>(object + 0x50));
@@ -609,7 +609,7 @@ extern "C" void func_001665D0(tFE3DModule* module)
     D_00295E90.Unknown3D0++;
     float flatWidth = D_002913B0.Unknown240;
     float flatHeight = D_002913B0.Unknown244;
-    D_00295E90.func_001319B0(0.0f, 0.0f, flatWidth, flatHeight);
+    D_00295E90.SetViewportWindow(0.0f, 0.0f, flatWidth, flatHeight);
     D_00295E90.setOrtho(-flatWidth * 0.5f, -flatHeight * 0.5f, flatWidth, flatHeight, 1.0f, 7500.0f);
     D_00295E90.Unknown3D4->identity();
     D_002913B0.setView(*D_00295E90.Unknown3D4);
@@ -682,7 +682,7 @@ extern "C" void func_001665D0(tFE3DModule* module)
         *reinterpret_cast<unsigned int*>(reinterpret_cast<char*>(&D_002913B0) + 0x238) =
             fptoui((1.0f - shown) * 128.0f);
     }
-    func_00131848(&D_00295E90);
+    PopViewport(&D_00295E90);
     D_00295E90.Unknown3D0--;
     D_00295E90.Unknown3D4--;
     D_002913B0.setView(*D_00295E90.Unknown3D4);
@@ -752,7 +752,7 @@ INCLUDE_ASM("_Unknown/tu_00165A10", func_00167998);
 // Draws the frame rate.
 extern "C" void func_00167998(tFE3DModule* module)
 {
-    D_00295E90.func_001319B0(0.0f, 0.0f, 640.0f, 480.0f);
+    D_00295E90.SetViewportWindow(0.0f, 0.0f, 640.0f, 480.0f);
     D_00295E90.setOrtho(0.0f, 0.0f, 640.0f, 480.0f, 0.0f, 1000.0f);
     tDrawMatrix* matrix = D_00295E90.Unknown3D4;
     matrix->identity();
@@ -1277,12 +1277,12 @@ INCLUDE_ASM("_Unknown/tu_00165A10", func_001687F0);
 #ifdef SKIP_ASM
 // 92.9%: checked against the assembly; the prologue's saves and the view pointer's set-up are in another order;
 // two instructions short
-// Goes back to the view before (a copy of tu_0012F290's func_00131848).
+// Goes back to the view before (a copy of tu_0012F290's PopViewport).
 extern "C" void func_001687F0(cUnknown295E90* graphics)
 {
     graphics->View--;
     cUnknown295E90::tView& view = graphics->Views[graphics->View];
-    graphics->func_001319B0(view.X, view.Y, view.W, view.H);
+    graphics->SetViewportWindow(view.X, view.Y, view.W, view.H);
     if (view.Unknown00 == 0) {
         func_00131958(graphics, view.Unknown1C, view.Unknown14, view.Unknown18);
     } else {

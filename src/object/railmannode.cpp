@@ -1086,7 +1086,7 @@ void cZBoostNode::update()
                     rider->Position.Vector.Z = StateUnknown2C;
                 } else {
                     if (rider->MotionState == MS_Wipeout) {
-                        rider->func_00109448(t4Vector(rider->Position), t4Vector(rider->Velocity), 0,
+                        rider->putAt(t4Vector(rider->Position), t4Vector(rider->Velocity), 0,
                                              rider->Heading, 0.0f);
                     }
                     t4Vector& velocity = rider->Velocity;

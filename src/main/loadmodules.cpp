@@ -161,7 +161,7 @@ void cUnknown216900::func_00216B18()
         }
     }
     if (D_002913B0.IsFrameReady()) {
-        D_00295E90.func_001319B0(0.0f, 0.0f, D_002913B0.Unknown240, D_002913B0.Unknown244);
+        D_00295E90.SetViewportWindow(0.0f, 0.0f, D_002913B0.Unknown240, D_002913B0.Unknown244);
         D_00295E90.setOrtho(0.0f, 0.0f, 640.0f, 480.0f, 0.0f, 1000.0f);
         D_00295E90.Unknown3D4->identity();
         D_002913B0.setView(*D_00295E90.Unknown3D4);

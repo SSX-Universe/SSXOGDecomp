@@ -430,7 +430,7 @@ public:
     void func_00217860(int value);
     void func_00217870(int layer);
     void func_002178D0();
-    void func_001319B0(float x, float y, float w, float h); // sets the view's rectangle
+    void SetViewportWindow(float x, float y, float w, float h); // sets the view's rectangle
     void func_00131958(float fov, float zNear, float zFar);
     void func_00180C38(); // goes back to the view before
     void func_00217880(float x, float y, float w, float h); // main/loadmodules's copy of it

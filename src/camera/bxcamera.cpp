@@ -1137,7 +1137,7 @@ void cBxCamera::func_0015E500(tCamDirectorCue* cue)
                 float angle = actorAt(scene, n).Angle;
                 if (actorAt(scene, n).Unknown18) {
                     t4Vector still(0.0f, 0.0f, 0.0f, 0.0f);
-                    D_002852F8.getGame()->func_00189B78(rider)->func_00109448(position, still, 1, angle, 0.0f);
+                    D_002852F8.getGame()->func_00189B78(rider)->putAt(position, still, 1, angle, 0.0f);
                 }
                 Resources[n].func_00160260(rider, actorAt(scene, n).Unknown18, t4Vector(position), angle);
             } else {

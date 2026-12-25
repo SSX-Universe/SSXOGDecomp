@@ -135,7 +135,7 @@ void func_00168C10()
     D_00295E90.Unknown3D4[1] = D_00295E90.Unknown3D4[0];
     D_00295E90.Unknown3D4++;
     D_00295E90.Unknown3D0++;
-    D_00295E90.func_001319B0(0.0f, 0.0f, width, height);
+    D_00295E90.SetViewportWindow(0.0f, 0.0f, width, height);
     D_00295E90.setOrtho(-width * 0.5f, -height * 0.5f, width, height, 0.0f, 100000.0f);
     D_00295E90.Unknown3D4->identity();
     D_002913B0.setView(*D_00295E90.Unknown3D4);

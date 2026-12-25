@@ -239,7 +239,7 @@ int cScriptNode::runCommand()
         reinterpret_cast<cBoarder*>(Rider)->addShowoffBoost(command->Args[0].Real);
         break;
     case 15:
-        reinterpret_cast<cBoarder*>(Rider)->func_0010AE08(command->Args[0].Real);
+        reinterpret_cast<cBoarder*>(Rider)->flagEventTimeBonus(command->Args[0].Real);
         break;
     case 16:
         ASSERT(Rider != 0);

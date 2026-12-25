@@ -26,7 +26,7 @@ struct tWorldModelEntry {
     /* 0x4 */ int Unknown4;
 };
 
-void func_00109D28(cBoarder* rider);
+void updateGridCell(cBoarder* rider);
 void func_00222A90(cCourseData* table, tPS2TGroup* group);
 void deactivateGroup(cCourseData* table, tPS2TGroup* group);
 float* getSharedShot(void* camera);
@@ -98,7 +98,7 @@ void cAIWorld::update()
     gCourseData.FwdDiffCache.ageHits();
     int i;
     for (i = 0; i < D_002852F8.getGame()->AI->getNumRiders(); i++) {
-        func_00109D28(D_002852F8.getGame()->AI->Boarders[i]);
+        updateGridCell(D_002852F8.getGame()->AI->Boarders[i]);
     }
     int count = D_002852F8.getGame()->AI->getNumRiders();
     int useCamera = 0;

@@ -37,7 +37,7 @@ extern int gReplayCameraRider;
 extern int gReplayCamera[];
 extern "C" int isScriptPlaying(void* camera);
 extern "C" void stopScript(void* camera);
-extern "C" void func_00107408__8cBoarderffi(cBoarder* rider, float first, float second);
+extern "C" void putAtDistance__8cBoarderffi(cBoarder* rider, float first, float second);
 extern "C" void func_0013D500(cFinishLineControl* control);
 int func_00159328(int value, int track);
 // Descriptive names.
@@ -354,9 +354,9 @@ void cResetWaitControl::update(const tControlCmd& cmd)
             }
         }
         if (ResetAhead < 0.0f) {
-            func_001071F0(ResetHeight);
+            putAtPath(ResetHeight);
         } else {
-            func_00107408__8cBoarderffi(this, ResetAhead, ResetHeight);
+            putAtDistance__8cBoarderffi(this, ResetAhead, ResetHeight);
         }
     }
     if (D_002852F8.getGame()->Replay && D_002852F8.getGame()->Replay->AutoReplay) {
