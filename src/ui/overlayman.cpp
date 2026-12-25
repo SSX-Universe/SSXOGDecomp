@@ -3599,6 +3599,68 @@ void cUnlockedOverlay::func_001B7198()
 #endif
 
 INCLUDE_ASM("ui/overlayman", func_001B7190__16cUnlockedOverlay);
+#ifdef SKIP_ASM
+// 96.6%: registers
+// Draws the unlocked screen's texts: the title, what was unlocked and, if there is room, the three lines of help.
+void cUnlockedOverlay::func_001B7190()
+{
+    cResultsOverlay::func_001B7190();
+    cFont* font = D_002852F8.getGame()->TitleFont;
+    int width = font->textExtent(text(0x6F), 0, 1.2f);
+    D_0028AD30.setColour(1.0f, 1.0f, 1.0f, 0.0f);
+    font->func_001A1578(1.2f, 320.0f - width * 0.5f, 85.0f, text(0x6F));
+    float line = font->MaxCharHeight + 85.0f + 3.0f + 6.0f;
+    D_00295E90.func_0011ECD8(-1, 1);
+    D_00295E90.func_0011ED48(3);
+    D_0028AD30.setColour(1.0f, 1.0f, 1.0f, 1.0f);
+    D_0028AD30.func_0019F6D8(100.0f, line - 1.5f, 518.0f, 3.0f);
+    int* headed = &FIELD(int, 0x48);
+    char** names = &FIELD(char*, 0x4C);
+    char** details = &FIELD(char*, 0x5C);
+    if (*headed == 0) {
+        cFont* big = D_002852F8.getGame()->TitleFont;
+        cFont* small = D_002852F8.getGame()->MenuFont;
+        if (names[0]) {
+            int nameWidth = big->textExtent(names[0], 0, 1.2f);
+            D_0028AD30.setColour(1.0f, 1.0f, 1.0f, 0.0f);
+            big->func_001A1470(1.2f, 320.0f - nameWidth / 2, 120.0f, names[0]);
+        }
+        if (details[0]) {
+            int detailWidth = small->textExtent(details[0], 0, 1.2f);
+            D_0028AD30.setColour(1.0f, 1.0f, 1.0f, 1.0f);
+            small->func_001A1470(1.2f, 320.0f - detailWidth / 2, 145.0f, details[0]);
+        }
+    } else {
+        cFont* big = D_002852F8.getGame()->TitleFont;
+        cFont* small = D_002852F8.getGame()->MenuFont;
+        float x = 170.0f;
+        for (int i = 0; i < 4; i++) {
+            if (names[i]) {
+                int nameWidth = big->textExtent(names[i], 0, 1.2f);
+                D_0028AD30.setColour(1.0f, 1.0f, 1.0f, 0.0f);
+                big->func_001A1470(1.2f, x - nameWidth / 2, 120.0f, names[i]);
+            }
+            if (details[i]) {
+                int detailWidth = small->textExtent(details[i], 0, 1.2f);
+                D_0028AD30.setColour(1.0f, 1.0f, 1.0f, 1.0f);
+                small->func_001A1470(1.2f, x - detailWidth / 2, 145.0f, details[i]);
+            }
+            x += 280.0f;
+        }
+    }
+    if (FIELD(int, 0x44)) {
+        cFont* small = D_002852F8.getGame()->MenuFont;
+        float y = 345.0f;
+        const unsigned short* lines[3] = { text(0x41), text(0x42), text(0x43) };
+        D_0028AD30.setColour(1.0f, 1.0f, 1.0f, 1.0f);
+        for (int i = 0; i < 3; i++) {
+            int lineWidth = small->textExtent(lines[i], 0, 1.2f);
+            small->func_001A1578(1.2f, 320.0f - lineWidth * 0.5f, y, lines[i]);
+            y += 20.0f;
+        }
+    }
+}
+#endif
 
 INCLUDE_ASM("ui/overlayman", func_001B7188__16cUnlockedOverlay);
 #ifdef SKIP_ASM
@@ -4040,84 +4102,77 @@ void cSaveOverlay::func_001B4D90()
 INCLUDE_ASM("ui/overlayman", func_001B4E90);
 
 INCLUDE_ASM("ui/overlayman", func_001B5750__12cSaveOverlayPCUsT1T1i);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// 98.9%, see doc/problematic_functions.md
-void cSaveOverlay::func_001B5750(const unsigned short* title, const unsigned short* yes, const unsigned short* no, int flag)
+#ifdef SKIP_ASM
+// 86.3%: float registers and the order of the sums
+// Draws a question in a box with up to two answers under it, each with its button's picture.
+void cSaveOverlay::func_001B5750(const unsigned short* title, const unsigned short* yes, const unsigned short* no,
+                                 int flag)
 {
-    func_001A9BB8(300.0f, 0x10);
-    cPS2GraphicsMan* graphics = D_00337C58->Unknown724;
-    graphics->func_001E9458(0x12);
-    cFont* font = D_00337C58->Unknown60;
-    cUnknown195FF0 text;
-    text.func_00196028(font);
-    float textWidth = font->textExtent(title, 0, 1.0f);
-    if (textWidth < 200.0f) {
-        textWidth = 200.0f;
-    } else if (textWidth > 384.0f) {
-        if (textWidth > 512.0f) {
-            textWidth = 384.0f;
+    D_00295E90.func_0011ED18(0x12);
+    cFont* font = D_002852F8.getGame()->MenuFont;
+    float width = font->textExtent(title, 0, 1.0f);
+    if (width < 200.0f) {
+        width = 200.0f;
+    } else if (width > 384.0f) {
+        if (width > 512.0f) {
+            width = 384.0f;
         } else {
-            textWidth = 320.0f;
+            width = 256.0f;
         }
     }
-    float width = 640.0f; // the text's width isn't used
-    float centre = 320.0f;
-    text.func_00196070(0.0f, 204.0f, width, 120.0f);
+    float boxWidth = width + 10.0f;
+    float left = 320.0f - boxWidth * 0.5f;
+    float top = 180.0f;
+    cUnknown19AA08 text;
+    float middle = left + boxWidth * 0.5f;
+    text.func_0019AF18(font);
+    text.func_0019AF40(left, top, boxWidth, 120.0f);
+    text.Unknown1420 = 1;
+    text.Unknown1424 = 0;
     if (title) {
-        text.func_00196088(title);
-        text.func_001961E8(text.Unknown14 + 4.0f);
+        text.func_0019AF58(title);
     }
-    text.setAlign(1);
-    text.func_001964A0();
-    D_00337FE8.Colour.A = 1.0f;
-    D_00337FE8.Colour.R = 1.0f;
-    D_00337FE8.Colour.G = 1.0f;
-    D_00337FE8.Colour.B = 1.0f;
-    graphics->func_001E9458(0x13);
-    graphics->func_001E9418(2);
-    text.func_001957D8(-1, 0);
+    int lines = text.func_0019B358();
+    float lineHeight = font->MaxCharHeight;
+    float boxHeight = (lines + 4.0f) * lineHeight;
+    D_0028AD30.setColour(1.0f, 1.0f, 1.0f, 1.0f);
+    func_001A9AE0(left - 30.0f, top - lineHeight * 1.5f, boxWidth + 60.0f, boxHeight);
+    D_00295E90.func_0011ED18(0x13);
+    D_00295E90.func_0011ED48(2);
+    text.func_0019AA58();
     int yesPicture;
     int noPicture;
     if (flag) {
-        yesPicture = 0x74;
-        noPicture = 0x73;
+        yesPicture = 0x58;
+        noPicture = 0x57;
     } else {
-        yesPicture = 0x73;
-        noPicture = 0x74;
+        yesPicture = 0x57;
+        noPicture = 0x58;
     }
-    float y = 295.0f;
-    float itemX;
     if (yes && no) {
-        float noWidth = font->textExtent(no, 0, 1.0f);
-        float right = width * 0.13f;
-        float left = width * 0.27f;
-        float x = centre - (centre + right + 24.0f + noWidth - (centre - left)) * 0.5f - (centre - left) + centre;
-        itemX = x - left;
-        func_001C0068(yesPicture, itemX, y, 0, 1.0f, 1.0f);
-        D_00337FE8.Colour.A = 1.0f;
-        D_00337FE8.Colour.R = 1.0f;
-        D_00337FE8.Colour.G = 1.0f;
-        D_00337FE8.Colour.B = 1.0f;
-        font->func_0019D568(1.0f, itemX + 24.0f, 296.0f, yes);
-        itemX = x + right;
-        func_001C0068(noPicture, itemX, y, 0, 1.0f, 1.0f);
-        D_00337FE8.Colour.A = 1.0f;
-        D_00337FE8.Colour.R = 1.0f;
-        D_00337FE8.Colour.G = 1.0f;
-        D_00337FE8.Colour.B = 1.0f;
-        font->func_0019D568(1.0f, itemX + 24.0f, 296.0f, no);
+        int noWidth = font->textExtent(no, 0, 1.0f);
+        float gap = boxWidth * 0.13f;
+        float side = boxWidth * 0.27f;
+        float from = middle - side;
+        float x = middle - (middle + gap + 24.0f + noWidth - from) * 0.5f - from + middle;
+        float buttonX = x - side;
+        float y = top + boxHeight - font->MaxCharHeight * 3.5f;
+        func_001A90B8(this, yesPicture, 0, buttonX, y, 1.0f, 1.0f);
+        float textY = y + 1.0f;
+        D_0028AD30.setColour(1.0f, 1.0f, 1.0f, 1.0f);
+        font->func_001A1368(buttonX + 24.0f, textY, yes);
+        buttonX = x + gap;
+        func_001A90B8(this, noPicture, 0, buttonX, y, 1.0f, 1.0f);
+        D_0028AD30.setColour(1.0f, 1.0f, 1.0f, 1.0f);
+        font->func_001A1368(buttonX + 24.0f, textY, no);
     } else if (yes || no) {
-        const unsigned short* prompt = no;
-        if (yes) {
-            prompt = yes;
-        }
-        itemX = centre - (font->textExtent(prompt, 0, 1.0f) + 24.0f) * 0.5f;
-        func_001C0068(yesPicture, itemX, y, 0, 1.0f, 1.0f);
-        D_00337FE8.Colour.A = 1.0f;
-        D_00337FE8.Colour.R = 1.0f;
-        D_00337FE8.Colour.G = 1.0f;
-        D_00337FE8.Colour.B = 1.0f;
-        font->func_0019D568(1.0f, itemX + 24.0f, y + 1.0f, prompt);
+        const unsigned short* answer = yes ? yes : no;
+        int answerWidth = font->textExtent(answer, 0, 1.0f);
+        float y = top + boxHeight - font->MaxCharHeight * 3.5f;
+        float x = middle - (answerWidth + 24.0f) * 0.5f;
+        func_001A90B8(this, yesPicture, 0, x, y, 1.0f, 1.0f);
+        D_0028AD30.setColour(1.0f, 1.0f, 1.0f, 1.0f);
+        font->func_001A1368(x + 24.0f, y + 1.0f, answer);
     }
 }
 #endif

@@ -252,6 +252,8 @@ public:
     int func_001B7028(); // the buttons pressed on the last pad that was read
     bool func_001B7048();
     void func_001B5BD8(const unsigned short* message); // draws it in a box
+    // Draws it with the answers under it.
+    void func_001B5750(const unsigned short* title, const unsigned short* yes, const unsigned short* no, int flag);
     void func_001B49D0(const tARGB& colour, float x, float y, float w, float h); // draws a rectangle
     void func_001B4D90();
     void func_001B7058(int arg);
