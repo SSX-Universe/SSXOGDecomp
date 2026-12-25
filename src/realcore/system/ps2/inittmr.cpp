@@ -16,13 +16,13 @@ extern "C" void loadfloatregs(unsigned long* registers); // restores them
 #define T1_MODE (*reinterpret_cast<volatile int*>(0x10000810))
 #define T1_COMP (*reinterpret_cast<volatile int*>(0x10000820))
 
-extern int hTimerId;            // AddIntcHandler's id (SSX 3's hTimerId)
+extern int hTimerId;            // set while the handler is installed (SSX 3's hTimerId)
 extern unsigned short uSecTime; // timer 1's compare step (uSecTime)
 #endif
 
 INCLUDE_ASM("realcore/system/ps2/inittmr", REAL__inittimer);
 #ifdef SKIP_ASM
-// 80.6%: the constants still differ (scripts/behaviour_diff.py)
+// 84.9%: checked against the assembly; registers differ
 // Starts timer 1 interrupting hz times a second (0 means 100) and returns the rate it got.
 int REAL__inittimer(int hz)
 {
@@ -47,8 +47,9 @@ int REAL__inittimer(int hz)
         T1_COUNT = 0;
         T1_COMP = uSecTime;
         T1_MODE = clock | 0x180;
-        hTimerId = AddIntcHandler(10, tmrint, 0);
+        AddIntcHandler(10, tmrint, 0);
         EnableIntc(10);
+        hTimerId = 1;
         REAL_addexit(TIMER_restore);
     }
     return TIMERhz;

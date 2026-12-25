@@ -646,7 +646,7 @@ void cHUDOverlay::renderFront()
 
 INCLUDE_ASM("ui/hudoverlay", drawPictures__11cHUDOverlayiffff);
 #ifdef SKIP_ASM
-// 92.9%: checked against the assembly; a few values are computed or loaded in another order, and the float registers for width/640 and height/480 are swapped
+// 94.1%: checked against the assembly; a few values are computed or loaded in another order, and the float registers for width/640 and height/480 are swapped
 // The HUD's first layer: one view's shapes. The place, the medal won, the boost meter (its pieces, the rider's
 // labels and the lit bars), the rider's icon, the progress bar with the other riders and the markers, and the
 // score (the tally, the popping numbers and the countdown).
@@ -676,8 +676,9 @@ void cHUDOverlay::drawPictures(int index, float top, float left, float width, fl
             drawPicture(this, 0x10, suffix.Unknown08, left + suffix.Unknown00, top + suffix.Unknown04,
                           suffix.Unknown0C, suffix.Unknown0C);
         } else {
+            // only first place bounces
             drawPicture(this, boarder->RaceRanking + 0x15, entry.Unknown08, left + entry.Unknown00,
-                          top + entry.Unknown04, scale, scale);
+                          top + entry.Unknown04, entry.Unknown0C, entry.Unknown0C);
             if (place >= 4) {
                 place = 4;
             }

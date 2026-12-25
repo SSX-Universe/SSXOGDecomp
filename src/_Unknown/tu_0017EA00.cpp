@@ -426,7 +426,7 @@ void cFE3DCharFlipbookScreen::updatePageArrows()
 
 INCLUDE_ASM("_Unknown/tu_0017EA00", func_001709F8__23cFE3DCharFlipbookScreeni);
 #ifdef SKIP_ASM
-// 95.56%: checked against the assembly; the behaviour is the same; retail shares other tails; a few registers
+// 95.85%: checked against the assembly; retail shares other tails; a few registers
 // The flipbook's input: opening and closing a trick's page, and moving the cursor over the fifty tricks, which are
 // shown five to a row, two rows at a time.
 int cFE3DCharFlipbookScreen::func_001709F8(int arg)
@@ -520,7 +520,7 @@ int cFE3DCharFlipbookScreen::func_001709F8(int arg)
                 UnknownBA8--;
                 if (previous >= 5) {
                     showObject(0x31E);
-                    if (UnknownBA4 < 0x28) {
+                    if (UnknownBA4 >= 0x28) {
                         showObject(0x320);
                     }
                 } else {
@@ -548,7 +548,7 @@ int cFE3DCharFlipbookScreen::func_001709F8(int arg)
                 UnknownC88 = 0x1E;
                 hideObject(0x31E);
                 showObject(0x31F);
-                if (UnknownBA4 < 0x28) {
+                if (UnknownBA4 >= 0x28) {
                     showObject(0x320);
                 }
             } else {

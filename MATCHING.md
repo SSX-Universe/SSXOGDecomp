@@ -439,7 +439,7 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `animation/animbank` | `streamLessonBanks__14cUnknown146910` | 87.0% |
 | `animation/animbank` | `loadLessonBanks__14cUnknown146910` | 83.6% |
 | `animation/animbank` | `loadStartGateBanks__FPvi` | 72.3% |
-| `animation/animbank` | `streamFinishBanks` | 90.2% |
+| `animation/animbank` | `streamFinishBanks` | 93.1% |
 | `animation/animbank` | `sampleClipFrame` | 62.0% |
 | `animation/animbank` | `setStateClip` | 79.1% |
 | `animation/animbank` | `fadeInClipState` | 86.7% |
@@ -645,7 +645,7 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `_Unknown/tu_0017EA00` | `func_0017EFC8__23cFE3DCharFlipbookScreen` | 64.6% |
 | `_Unknown/tu_0017EA00` | `func_0017F0F0__23cFE3DCharFlipbookScreen` | 60.2% |
 | `_Unknown/tu_0017EA00` | `addScreenEntries__23cFE3DCharFlipbookScreen` | 93.5% |
-| `_Unknown/tu_0017EA00` | `func_001709F8__23cFE3DCharFlipbookScreeni` | 95.6% |
+| `_Unknown/tu_0017EA00` | `func_001709F8__23cFE3DCharFlipbookScreeni` | 95.9% |
 | `_Unknown/tu_0017EA00` | `draw__23cFE3DCharFlipbookScreeni` | 68.9% |
 | `_Unknown/tu_0017EA00` | `drawLoadingNotice` | 91.5% |
 | `_Unknown/tu_0017EA00` | `PopViewport__14cUnknown295E90` | 30.5% |
@@ -673,9 +673,9 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `bx/ps2main` | `func_0018A4F8__FPCce` | 74.4% |
 | `bx/ps2main` | `abortHandler__FPCce` | 91.8% |
 | `bx/ps2main` | `debug_printf__FPCce` | 74.4% |
-| `util/discfilesys` | `addDiscDirectory__Fiii` | 77.2% |
+| `util/discfilesys` | `addDiscDirectory__Fiii` | 77.7% |
 | `util/discfilesys` | `discReadThread__Fv` | 91.9% |
-| `util/discfilesys` | `recoverDiscRead__Fv` | 89.2% |
+| `util/discfilesys` | `recoverDiscRead__Fv` | 95.6% |
 | `util/discfilesys` | `initDiscFileSystem__FiiP9tDiscFilePFi_v` | 67.0% |
 | `util/discfilesys` | `findDiscFileIndex__FPCciPi` | 95.1% |
 | `util/discfilesys` | `startDiscFileRead__FiPcii` | 93.7% |
@@ -808,7 +808,7 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `ui/hudoverlay` | `__11cHUDOverlay` | 99.3% |
 | `ui/hudoverlay` | `findTrackMarkers__11cHUDOverlay` | 99.2% |
 | `ui/hudoverlay` | `updateOverlay__11cHUDOverlay` | 99.6% |
-| `ui/hudoverlay` | `drawPictures__11cHUDOverlayiffff` | 92.9% |
+| `ui/hudoverlay` | `drawPictures__11cHUDOverlayiffff` | 94.1% |
 | `ui/hudoverlay` | `drawText__11cHUDOverlayiffff` | 80.2% |
 | `_Unknown/tu_001BD2D0` | `func_001BD328__FP14cUnknown295E90PC8t4Vectorfff` | 55.8% |
 | `render/lightman` | `turnLightMats__FP10tLightMatsPC8t4Matrix` | 54.0% |
@@ -1104,7 +1104,7 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `realcore/std/cmn/ustrspf` | `output_number` | 84.9% |
 | `realcore/std/cmn/ustrspf` | `USTR_sprintf` | 68.9% |
 | `realcore/std/cmn/locale` | `func_00234E80__FP17cUnknownTextTablei` | 92.5% |
-| `realcore/system/ps2/inittmr` | `REAL__inittimer` | 80.6% |
+| `realcore/system/ps2/inittmr` | `REAL__inittimer` | 84.9% |
 | `realcore/system/ps2/inittmr` | `tmrint` | 18.2% |
 | `realcore/file/cmn/hlafile` | `func_002356E0` | 86.8% |
 | `realcore/file/cmn/hlafile` | `ASYNCFILE_init__Fii` | 77.3% |
@@ -2310,7 +2310,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `animation/animbank` | `loadRaceBanks__14cUnknown146910` | 176 | MATCH |
 | `animation/animbank` | `loadStartGateBanks__FPvi` | 768 | 72.3% |
 | `animation/animbank` | `streamStartGateBanks__FPv` | 8 | MATCH |
-| `animation/animbank` | `streamFinishBanks` | 464 | 90.2% |
+| `animation/animbank` | `streamFinishBanks` | 464 | 93.1% |
 | `animation/animbank` | `__14cUnknown147658` | 72 | MATCH |
 | `animation/animbank` | `setChild__14cUnknown147658ii` | 24 | MATCH |
 | `animation/animbank` | `sampleClipFrame` | 440 | 62.0% |
@@ -3541,7 +3541,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `_Unknown/tu_0017EA00` | `func_0017F0F0__23cFE3DCharFlipbookScreen` | 184 | 60.2% |
 | `_Unknown/tu_0017EA00` | `addScreenEntries__23cFE3DCharFlipbookScreen` | 1440 | 93.5% |
 | `_Unknown/tu_0017EA00` | `updatePageArrows__23cFE3DCharFlipbookScreen` | 256 | MATCH |
-| `_Unknown/tu_0017EA00` | `func_001709F8__23cFE3DCharFlipbookScreeni` | 1736 | 95.6% |
+| `_Unknown/tu_0017EA00` | `func_001709F8__23cFE3DCharFlipbookScreeni` | 1736 | 95.9% |
 | `_Unknown/tu_0017EA00` | `process__23cFE3DCharFlipbookScreen` | 600 | MATCH |
 | `_Unknown/tu_0017EA00` | `func_0017E8C0__23cFE3DCharFlipbookScreenii` | 8 | MATCH |
 | `_Unknown/tu_0017EA00` | `update__23cFE3DCharFlipbookScreen` | 8 | MATCH |
@@ -3821,14 +3821,14 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `_Unknown/tu_0018AF30` | `func_0018AFA8__FPv` | 104 | MATCH |
 | `util/discfilesys` | `readDiscSector__Fv` | 168 | MATCH |
 | `util/discfilesys` | `hashDiscPath__FPCc` | 88 | MATCH |
-| `util/discfilesys` | `addDiscDirectory__Fiii` | 496 | 77.2% |
+| `util/discfilesys` | `addDiscDirectory__Fiii` | 496 | 77.7% |
 | `util/discfilesys` | `compareDiscPaths__FPCcT0` | 32 | MATCH |
 | `util/discfilesys` | `compareDiscFiles__FPC9tDiscFileT0` | 40 | MATCH |
 | `util/discfilesys` | `compareHashToDiscFile__FPCUiPC9tDiscFile` | 16 | MATCH |
 | `util/discfilesys` | `onDiscInterrupt__Fi` | 32 | MATCH |
 | `util/discfilesys` | `startDiscTransfer__Fv` | 272 | MATCH |
 | `util/discfilesys` | `discReadThread__Fv` | 416 | 91.9% |
-| `util/discfilesys` | `recoverDiscRead__Fv` | 552 | 89.2% |
+| `util/discfilesys` | `recoverDiscRead__Fv` | 552 | 95.6% |
 | `util/discfilesys` | `checkDiscReadTimeout__Fv` | 88 | MATCH |
 | `util/discfilesys` | `initDiscFileSystem__FiiP9tDiscFilePFi_v` | 648 | 67.0% |
 | `util/discfilesys` | `findDiscFileIndex__FPCciPi` | 328 | 95.1% |
@@ -4607,7 +4607,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `ui/hudoverlay` | `updateOverlay__11cHUDOverlay` | 2008 | 99.6% |
 | `ui/hudoverlay` | `renderBack__11cHUDOverlay` | 376 | MATCH |
 | `ui/hudoverlay` | `renderFront__11cHUDOverlay` | 392 | MATCH |
-| `ui/hudoverlay` | `drawPictures__11cHUDOverlayiffff` | 5000 | 92.9% |
+| `ui/hudoverlay` | `drawPictures__11cHUDOverlayiffff` | 5000 | 94.1% |
 | `ui/hudoverlay` | `drawText__11cHUDOverlayiffff` | 4408 | 80.2% |
 | `ui/hudoverlay` | `selectLayout__11cHUDOverlayi` | 136 | MATCH |
 | `ui/hudoverlay` | `getBounceOffset__11cHUDOverlayff` | 144 | MATCH |
@@ -6629,7 +6629,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `realcore/std/cmn/locale` | `func_00234E30` | 16 | MATCH |
 | `realcore/std/cmn/locale` | `func_00234E40` | 64 | MATCH |
 | `realcore/std/cmn/locale` | `func_00234E80__FP17cUnknownTextTablei` | 136 | 92.5% |
-| `realcore/system/ps2/inittmr` | `REAL__inittimer` | 280 | 80.6% |
+| `realcore/system/ps2/inittmr` | `REAL__inittimer` | 280 | 84.9% |
 | `realcore/system/ps2/inittmr` | `TIMER_restore` | 80 | MATCH |
 | `realcore/system/ps2/inittmr` | `tmrint` | 816 | 18.2% |
 | `realcore/system/ps2/inittmr` | `func_002353A0` | 392 | MATCH |

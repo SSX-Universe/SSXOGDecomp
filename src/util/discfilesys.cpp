@@ -109,7 +109,7 @@ void func_00247B40(int type, void* stack, int size);
 int func_002486D0(int sector, int sectors, void* dest, tDiscMode* mode); // starts a read
 void func_002489E8(void* clock);
 void func_00248E00();
-void func_00248F88(int mode);
+int func_00248F88(int mode);  // waits for, or (mode 1) asks after, the last command: nonzero while busy
 int func_00249218(int mode);
 int func_00249410(int mode); // waits for the drive
 int func_00249690();          // the kind of disc
@@ -121,7 +121,7 @@ int CreateSema(tSemaParam* param);
 int CreateThread(tThreadParam* param);
 void StartThread(int thread, void* arg);
 void FlushCache(int operation);
-void func_0025A55C(void* dest, const void* src);
+void func_0025A55C(void* dest, const void* src, int size);                                           // memcpy
 void* func_002599D8(const void* key, const void* base, int count, int size, tDiscCompare compare); // bsearch
 void func_0025A770(void* base, int count, int size, tDiscCompare compare);                         // qsort
 char* func_0025C0C8(char* dest, const char* src, int count);                                       // strncpy
@@ -210,7 +210,7 @@ void addDiscDirectory(int sector, int sectors, int maxFiles)
         if (record[0x19] & 2) {
             char name[0x10];
             char path[0x40];
-            func_0025A55C(name, record + 0x21);
+            func_0025A55C(name, record + 0x21, static_cast<signed char>(record[0x20]));
             name[static_cast<signed char>(record[0x20])] = '/';
             name[static_cast<signed char>(record[0x20]) + 1] = 0;
             libc__strcpy_newlib_(path, gDiscDirectory);
@@ -362,7 +362,7 @@ void discReadThread()
 
 INCLUDE_ASM("util/discfilesys", recoverDiscRead__Fv);
 #ifdef SKIP_ASM
-// 89.3%: retail keeps the last delay loop's count (0xFFFFF) in a saved register across the sector loop; ours loads it
+// 95.6%: retail keeps the last delay loop's count (0xFFFFF) in a saved register across the sector loop; ours loads it
 // inside. Tried the loop forms, int and long counters and an inline delay function.
 // Waits for the drive after a read has timed out, reads the rest sector by sector and starts the drive's
 // interrupt and the thread again.
@@ -390,8 +390,7 @@ int recoverDiscRead()
                                   &gDisc.Mode);
                     int busy;
                     do {
-                        busy = 0;
-                        func_00248F88(1);
+                        busy = func_00248F88(1);
                         for (long i = 0; i < 0x100000; i++) {}
                     } while (busy);
                     if (func_002497E0()) {

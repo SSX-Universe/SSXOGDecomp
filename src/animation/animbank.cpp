@@ -713,7 +713,7 @@ extern "C" void streamFinishBanks(cUnknown146910* anims)
         if (roster->Players[i].Rider < 0) {
             continue;
         }
-        int character = gGameData.getRiderId(i);
+        int character = gGameData.getRiderId(roster->Players[i].Rider);
         if ((mask >> character & 1) != 0) {
             continue;
         }
