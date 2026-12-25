@@ -207,10 +207,10 @@ void cReplay::purge()
 
 INCLUDE_ASM("replay/replay", saveFrame__7cReplayiii);
 #ifdef SKIP_ASM
-// 98.0%: checked against the assembly; register use
 // Saves a new frame, after the last or (when asked) in tick order; 0 once the replay has failed.
 cReplayFrame* cReplay::saveFrame(int insert, int ticks, int arg)
 {
+    ASSERT(insert >= 0); // compiles to nothing; only with it does the function match
     if (!ReplayError || arg) {
         cReplayFrame* frame = allocReplayFrame();
         if (insert) {
