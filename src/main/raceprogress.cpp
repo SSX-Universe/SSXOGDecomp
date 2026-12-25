@@ -695,7 +695,6 @@ int advanceHeatKeys(cWorldCircuit* self)
 
 INCLUDE_ASM("main/raceprogress", updateBoardAwards);
 #ifdef SKIP_ASM
-// 93.17%: checked against the assembly; the behaviour is the same; the loads of the outfit steps in the search
 extern "C" void updateBoardAwards(cWorldCircuit* self, int amount)
 {
     for (int i = 0; i < 0x18; i++) {
@@ -704,12 +703,10 @@ extern "C" void updateBoardAwards(cWorldCircuit* self, int amount)
         counts->B += amount;
         if (outfit == 8 && i >= 8) {
             if (counts->B >= gBoardsByThreshold[0]->Threshold) {
-                int n = 1;
-                if (counts->B >= gBoardsByThreshold[1]->Threshold) {
-                    for (n = 2; n < 8; n++) {
-                        if (counts->B < gBoardsByThreshold[n]->Threshold) {
-                            break;
-                        }
+                int n;
+                for (n = 1; n < 8; n++) {
+                    if (counts->B < gBoardsByThreshold[n]->Threshold) {
+                        break;
                     }
                 }
                 if (n == 8 || BXrand() % static_cast<unsigned int>(n) != 0) {
