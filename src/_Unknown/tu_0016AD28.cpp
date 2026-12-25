@@ -37,7 +37,8 @@ void func_0016C040(cPS2MemCard* card, unsigned short* out);
 
 INCLUDE_ASM("_Unknown/tu_0016AD28", __14cFE3DMCOverlayP11tFE3DModuleP11cFE3DScreenii);
 #ifdef SKIP_ASM
-// 76%: the same stores; the saved registers and the order of the two switches' cases differ.
+// 76.74%: checked against the assembly; the behaviour is the same; the saved registers and how the two switches'
+// cases are laid out
 cFE3DMCOverlay::cFE3DMCOverlay(tFE3DModule* module, cFE3DScreen* screen, int mode, int saving)
 {
     Unknown174 = module;
@@ -139,7 +140,8 @@ void cFE3DMCOverlay::func_0016AF90()
 
 INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016AF98__14cFE3DMCOverlayi);
 #ifdef SKIP_ASM
-// 65%: the same stores; the saved registers and the order of the two switches' cases differ.
+// 65.68%: checked against the assembly; the behaviour is the same; retail keeps the screen's address in a saved
+// register, so its frame is larger
 void cFE3DMCOverlay::func_0016AF98(int arg)
 {
     int layer = D_002913B0.Unknown14;
@@ -150,7 +152,7 @@ void cFE3DMCOverlay::func_0016AF98(int arg)
 
 INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016AFD8);
 #ifdef SKIP_ASM
-// 98.3%: register choice
+// 98.26%: checked against the assembly; the behaviour is the same; register choice
 // Draws the list of saved files to choose from, and what can be pressed.
 extern "C" void func_0016AFD8(cFE3DMCOverlay* overlay)
 {
@@ -181,7 +183,7 @@ extern "C" void func_0016AFD8(cFE3DMCOverlay* overlay)
 
 INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016B110);
 #ifdef SKIP_ASM
-// 96.6%: the vector stores
+// 96.58%: checked against the assembly; the behaviour is the same; registers and the order of the vector stores
 // Draws a line of the memory card screen: white, dimmed or in the highlight's colour.
 extern "C" void func_0016B110(cFE3DMCOverlay* overlay, const unsigned short* text, float x, float y, float w, float h,
                               int right, int dim, int highlight, float scale, float height)
@@ -215,7 +217,8 @@ extern "C" void func_0016B110(cFE3DMCOverlay* overlay, const unsigned short* tex
 
 INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016B2D8);
 #ifdef SKIP_ASM
-// 72%: the card's device is not loaded for the status call, and the draw call's arguments are set in another order.
+// 71.68%: checked against the assembly; the behaviour is the same; retail leaves the card's device in a1 for the
+// status call, which does not use it, and the order the arguments are set up
 // Draws the screen's title when the card asks for it, and the card's status.
 extern "C" void func_0016B2D8(cFE3DMCOverlay* overlay)
 {
@@ -235,7 +238,7 @@ extern "C" void func_0016B2D8(cFE3DMCOverlay* overlay)
 
 INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016B3D8);
 #ifdef SKIP_ASM
-// 94.5%: register choice and order
+// 94.52%: checked against the assembly; the behaviour is the same; register choice and argument order
 // Draws the button legend: up to four lines, each dimmed by its bit of `flags`, with its button's model.
 extern "C" void func_0016B3D8(cFE3DMCOverlay* overlay, int flags, const unsigned short* a, const unsigned short* b,
                               int c, const unsigned short* d)
@@ -285,7 +288,8 @@ extern "C" void func_0016B3D8(cFE3DMCOverlay* overlay, int flags, const unsigned
 
 INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016B6D0);
 #ifdef SKIP_ASM
-// 88.8%: register choice and order
+// 88.84%: checked against the assembly; the behaviour is the same; registers, and which constants stay in saved
+// registers
 // Draws the bar behind the chosen line: one pixel rows that get more opaque downwards.
 extern "C" void func_0016B6D0(int x, int y, int width, int height)
 {
@@ -301,7 +305,7 @@ extern "C" void func_0016B6D0(int x, int y, int width, int height)
 
 INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016B800);
 #ifdef SKIP_ASM
-// 90.2%: register choice and order
+// 90.22%: checked against the assembly; the behaviour is the same; register choice and order
 // Draws the titles of the saved files, the chosen one on its bar.
 extern "C" void func_0016B800(cFE3DMCOverlay* overlay, unsigned short** titles, int count, int selected)
 {
@@ -330,7 +334,7 @@ extern "C" void func_0016B800(cFE3DMCOverlay* overlay, unsigned short** titles, 
 
 INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016B9A0);
 #ifdef SKIP_ASM
-// 97%: the conditional move keeps the other value.
+// 97.27%: checked against the assembly; the behaviour is the same; the conditional move keeps the other value
 // Draws the list of save slots' titles and what can be pressed.
 extern "C" void func_0016B9A0(cFE3DMCOverlay* overlay)
 {
@@ -421,7 +425,8 @@ void cFE3DMCOverlay::func_0016BCC0()
 
 INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016BCC8__14cFE3DMCOverlay);
 #ifdef SKIP_ASM
-// 46%: the same stores; the saved registers and the order of the two switches' cases differ.
+// 46.87%: checked against the assembly; the behaviour is the same; one register and the block order around the tail
+// call
 int cFE3DMCOverlay::func_0016BCC8()
 {
     if (!Unknown190) {
@@ -452,7 +457,7 @@ void cFE3DMCOverlay::func_0016BCE8()
 
 INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016BD88__14cFE3DMCOverlayi);
 #ifdef SKIP_ASM
-// 77%: the same stores; the saved registers and the order of the two switches' cases differ.
+// 91.29%: checked against the assembly; the behaviour is the same; registers and the order of the blocks
 int cFE3DMCOverlay::func_0016BD88(int size)
 {
     if (Unknown190 == 0) {
@@ -461,10 +466,11 @@ int cFE3DMCOverlay::func_0016BD88(int size)
             Unknown188 = 0;
             int checksum = *reinterpret_cast<int*>(header + 0x288);
             *reinterpret_cast<int*>(header + 0x288) = 0;
-            if (MEM_checksum(header, 0x290) != checksum) {
+            int sum = MEM_checksum(header, 0x290);
+            Unknown4198 += 0x290; // whether or not the header checks out
+            if (sum != checksum) {
                 return 0;
             }
-            Unknown4198 += 0x290;
         } else {
             int checksum = Unknown198;
             Unknown198 = 0;
@@ -510,7 +516,8 @@ int cFE3DMCOverlay::func_0016BE70()
 
 INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016BF18__14cFE3DMCOverlay);
 #ifdef SKIP_ASM
-// 46%: the same stores; the saved registers and the order of the two switches' cases differ.
+// 46.87%: checked against the assembly; the behaviour is the same; one register and the block order around the tail
+// call
 int cFE3DMCOverlay::func_0016BF18()
 {
     if (!Unknown190) {
@@ -545,7 +552,7 @@ int func_0016BF60()
 
 INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016BF68__14cFE3DMCOverlay);
 #ifdef SKIP_ASM
-// 81%: the same stores; the saved registers and the order of the two switches' cases differ.
+// 81.66%: checked against the assembly; the behaviour is the same; one register
 int cFE3DMCOverlay::func_0016BF68()
 {
     if (Unknown190) {
