@@ -214,10 +214,10 @@ extern "C" void crossFadeClipState(cUnknown148998* list, cUnknown149138* state, 
 extern "C" int getMinFramesLeft(cUnknown148998* list);
 extern "C" int getClipStateFramesLeft(cUnknown149138* state);
 extern "C" void fadeInClipState(cUnknown149138* state, int frames);
-extern int D_002AD6C0[];
-extern int D_002AD6D0[][3];
-extern int D_002AD6E8[][2];
-extern int D_002AD700[];
+extern const int D_002AD6C0[];
+extern const int D_002AD6D0[][3];
+extern const int D_002AD6E8[][2];
+extern const int D_002AD700[];
 // The animation player of the clip's rider.
 static inline cUnknown151980* riderPlayer(cUnknown149138* state)
 {
@@ -5508,6 +5508,11 @@ int D_002AEC68[3] = { 0, 19, 136 };
 
 #ifdef SKIP_ASM
 // Animation numbers, one row for each choice.
+// The clips a choice picks from.
+extern const int D_002AD6C0[3] = { 85, 86, 87 };
+extern const int D_002AD6D0[2][3] = { { 117, 115, 114 }, { 118, 116, 114 } };
+extern const int D_002AD6E8[3][2] = { { 108, 111 }, { 109, 112 }, { 110, 113 } };
+extern const int D_002AD700[5] = { 121, 122, 123, 124, 125 };
 extern const int D_002AD748[3][6] = {
     { 128, 127, 130, 129, 97, 98 },
     { 132, 131, 134, 133, 97, 98 },
