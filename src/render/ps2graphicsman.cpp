@@ -211,8 +211,8 @@ static inline int clipBox(const t4Vector& min, const t4Vector& max, const t4Matr
 
 INCLUDE_ASM("render/ps2graphicsman", func_001C2850__14cUnknown2913B0);
 #ifdef SKIP_ASM
-// 84.8%: retail converts the clear colour's blue and the alpha with fptoui (called by name here); the saved registers and
-// the scheduling of the register writes differ.
+// 84.77%: checked against the assembly; the behaviour is the same (retail calls fptoui for the alpha and then stores
+// 0x80 anyway); the saved registers and the scheduling of the register writes differ.
 // SSX Tricky's Init: the buffers, the DMA and interface registers, the kick thread, the interrupt handlers, the
 // managers and the first display settings.
 void cUnknown2913B0::func_001C2850()
@@ -343,7 +343,8 @@ void cUnknown2913B0::func_001C2EE8()
 
 INCLUDE_ASM("render/ps2graphicsman", func_001C2F98__Fiiii);
 #ifdef SKIP_ASM
-// 65.0%: the switch table and the z-format tests are laid out differently.
+// 65.00%: checked against the assembly; the behaviour is the same; the switch table and the z-format tests are laid
+// out differently.
 // The number of 2 Kbyte pages a frame and its z buffer take, in 32-byte units (descriptive account).
 int func_001C2F98(int width, int height, int frameFormat, int zFormat)
 {
@@ -377,7 +378,7 @@ int func_001C2F98(int width, int height, int frameFormat, int zFormat)
 
 INCLUDE_ASM("render/ps2graphicsman", func_001C3048__14cUnknown2913B0);
 #ifdef SKIP_ASM
-// 85.9%: the registers of the list loop differ; not examined further.
+// 85.90%: checked against the assembly; the behaviour is the same; the registers of the list loop differ.
 void cUnknown2913B0::func_001C3048()
 {
     NumDisplayModes = 6;
@@ -698,7 +699,8 @@ int cUnknown2913B0::func_001C3A88()
 
 INCLUDE_ASM("render/ps2graphicsman", func_001C3BF0__14cUnknown2913B0ii);
 #ifdef SKIP_ASM
-// 74.2%: the screen words are widened and the packet's fields combined in another order.
+// 84.98%: checked against the assembly; the registers and the packet fields are the same; the order in which the
+// fields are combined differs.
 // SSX Tricky's FlipDisplayBuffers, without its TV format bars.
 void cUnknown2913B0::func_001C3BF0(int enable1, int waitVsync)
 {
@@ -728,14 +730,14 @@ void cUnknown2913B0::func_001C3BF0(int enable1, int waitVsync)
 
     // PMODE: EN1, MMOD, ALP 0xFF
     *reinterpret_cast<volatile unsigned long*>(0x12000000) =
-        static_cast<unsigned long>(enable1) | (1UL << 5) | (0xFFUL << 8);
+        static_cast<unsigned long>(static_cast<unsigned int>(enable1)) | (1UL << 5) | (0xFFUL << 8);
     // SMODE2: INT, FFMD
     *reinterpret_cast<volatile unsigned long*>(0x12000020) =
         static_cast<unsigned long>(Interlace) | (static_cast<unsigned long>(FieldMode) << 1);
     // DISPFB1: FBP, FBW, PSM
     *reinterpret_cast<volatile unsigned long*>(0x12000070) =
         static_cast<unsigned long>(static_cast<unsigned int>(Unknown27C)) |
-        (static_cast<unsigned long>(Unknown258) << 9) | (static_cast<unsigned long>(Unknown248) << 15);
+        (static_cast<unsigned long>(static_cast<unsigned int>(Unknown258)) << 9) | (static_cast<unsigned long>(static_cast<unsigned int>(Unknown248)) << 15);
     // DISPLAY1: DX, DY, MAGH, MAGV, DW, DH
     int fieldScale;
     if (Interlace != 0) {
@@ -756,12 +758,12 @@ void cUnknown2913B0::func_001C3BF0(int enable1, int waitVsync)
         p[0] = 0x1000000000000009;
         p[1] = 0xE;
         p[2] = static_cast<unsigned long>(static_cast<unsigned int>(Unknown27C)) |
-               (static_cast<unsigned long>(Unknown258) << 16) | (static_cast<unsigned long>(Unknown248) << 24);
+               (static_cast<unsigned long>(static_cast<unsigned int>(Unknown258)) << 16) | (static_cast<unsigned long>(static_cast<unsigned int>(Unknown248)) << 24);
         p[3] = 0x4C;
         p[4] = 0x61;
         p[5] = 0x14;
-        p[6] = static_cast<unsigned long>(Unknown278 << 5) | (static_cast<unsigned long>(Unknown258) << 14) |
-               (static_cast<unsigned long>(Unknown248) << 20) | (10UL << 26) | (9UL << 30);
+        p[6] = static_cast<unsigned long>(static_cast<unsigned int>(Unknown278 << 5)) | (static_cast<unsigned long>(static_cast<unsigned int>(Unknown258)) << 14) |
+               (static_cast<unsigned long>(static_cast<unsigned int>(Unknown248)) << 20) | (10UL << 26) | (9UL << 30);
         p[7] = 6;
         p[8] = 0x30002;
         p[9] = 0x47;
@@ -805,11 +807,11 @@ void cUnknown2913B0::func_001C3BF0(int enable1, int waitVsync)
     // The draw context: GIF tag, 16 A+D, end of packet
     *p++ = 0x1000000000008010;
     *p++ = 0xE;
-    *p++ = static_cast<unsigned long>(Unknown278) | (static_cast<unsigned long>(Unknown258) << 16) |
-           (static_cast<unsigned long>(Unknown248) << 24);
+    *p++ = static_cast<unsigned long>(static_cast<unsigned int>(Unknown278)) | (static_cast<unsigned long>(static_cast<unsigned int>(Unknown258)) << 16) |
+           (static_cast<unsigned long>(static_cast<unsigned int>(Unknown248)) << 24);
     *p++ = 0x4C;
-    *p++ = static_cast<unsigned long>(Unknown278) | (static_cast<unsigned long>(Unknown258) << 16) |
-           (static_cast<unsigned long>(Unknown248) << 24);
+    *p++ = static_cast<unsigned long>(static_cast<unsigned int>(Unknown278)) | (static_cast<unsigned long>(static_cast<unsigned int>(Unknown258)) << 16) |
+           (static_cast<unsigned long>(static_cast<unsigned int>(Unknown248)) << 24);
     *p++ = 0x4D;
     *p++ = static_cast<unsigned long>(static_cast<unsigned int>(ZBufferPage)) |
            (static_cast<unsigned long>(static_cast<unsigned int>(Unknown24C) - 0x30) << 24);
@@ -902,7 +904,8 @@ int cUnknown2913B0::func_001C4518(int a, int b, int c, int d, int e, int f)
 
 INCLUDE_ASM("render/ps2graphicsman", func_001C45E8__14cUnknown2913B0iiiiiiii);
 #ifdef SKIP_ASM
-// 47.4%: the same stores and size; the constants are built in another order and sit in other registers.
+// 47.42%: checked against the assembly; the same stores and size; the constants are built in another order and sit in
+// other registers.
 // Copies a rectangle from one place in GS memory to another: both buffers have the width and format given.
 void cUnknown2913B0::func_001C45E8(int src, int dst, int w, int h, int width, int psm, int x, int y)
 {
@@ -1196,7 +1199,7 @@ void cUnknown2913B0::func_001C4F10()
 
 INCLUDE_ASM("render/ps2graphicsman", func_001C4F28__14cUnknown2913B0);
 #ifdef SKIP_ASM
-// 71.9%: the same stores; constants and window fields are loaded in another order.
+// 71.93%: checked against the assembly; the same stores; constants and window fields are loaded in another order.
 // Queues a packet that draws into the whole frame: the frame buffer, the window as the scissor and the screen's
 // centre as the offset.
 void cUnknown2913B0::func_001C4F28()
