@@ -64,11 +64,12 @@ void c2DRender::drawRect(float x, float y, float w, float h)
 
 INCLUDE_ASM("render/2drender", drawRect__9c2DRenderffffG5tARGBT5T5T5);
 #ifdef SKIP_ASM
-// 92.4%: differing rows checked against the assembly; the conversions of each vertex's colour are in another order.
+// 93.1%: differing rows checked against the assembly; the conversions of each vertex's colour are in another order.
 // Written with setVertex() as the others are it is further off.
 void c2DRender::drawRect(float x, float y, float w, float h, tARGB topLeft, tARGB topRight, tARGB bottomLeft,
                                    tARGB bottomRight)
 {
+    __typeof__(topLeft.R)& red = topLeft.R;
     tBxVertex verts[4];
     float x2 = x + w;
     float y2 = y + h;
@@ -76,7 +77,7 @@ void c2DRender::drawRect(float x, float y, float w, float h, tARGB topLeft, tARG
     verts[0].U = 0.0f;
     verts[0].V = 0.0f;
     verts[0].Q = 1.0f;
-    verts[0].R = static_cast<int>(topLeft.R * 128.0f);
+    verts[0].R = static_cast<int>(red * 128.0f);
     verts[0].G = static_cast<int>(topLeft.G * 128.0f);
     verts[0].B = static_cast<int>(topLeft.B * 128.0f);
     verts[0].A = static_cast<int>(topLeft.A * 128.0f);

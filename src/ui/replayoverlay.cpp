@@ -1721,10 +1721,11 @@ void replaySetBlendMode(cUnknown295E90*, int value)
 INCLUDE_ASM("ui/replayoverlay", replayPopViewport);
 #ifdef SKIP_ASM
 extern "C" void func_00131958(cUnknown295E90* graphics, float fov, float zNear, float zFar);
-// 77.4%: checked against the assembly; registers and the order of the copies in the flat view
+// 79.8%: checked against the assembly; registers and the order of the copies in the flat view
 // Goes back to the view before the one in use and sets it up again.
 extern "C" void replayPopViewport(cUnknown295E90* graphics)
 {
+    ASSERT(graphics);
     graphics->mViewportStackIdx--;
     cUnknown295E90::tView& view = graphics->ViewportStack[graphics->mViewportStackIdx];
     graphics->SetViewportWindow(view.X, view.Y, view.W, view.H);
@@ -1752,14 +1753,12 @@ void tUnknownView::ReplaySetViewportPerspective(float x, float y, float z)
 
 INCLUDE_ASM("ui/replayoverlay", ReplaySetViewportWindow__12tUnknownViewffff);
 #ifdef SKIP_ASM
-// 45.5%: checked against the assembly; retail writes each member through a separate copy of the view's address
 void tUnknownView::ReplaySetViewportWindow(float x, float y, float w, float h)
 {
-    cUnknown295E90::tView& view = Views[View];
-    view.X = x;
-    view.Y = y;
-    view.W = w;
-    view.H = h;
+    Views[View].X = x;
+    Views[View].Y = y;
+    Views[View].W = w;
+    Views[View].H = h;
     D_002913B0.SetViewportWindow(x, y, w, h);
 }
 #endif

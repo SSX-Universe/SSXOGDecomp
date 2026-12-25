@@ -310,10 +310,10 @@ extern "C" int func_00237278(const char* name, void* dest, int maxsize)
             out = 0;
         }
         REAL__MEM_free(block);
-        block = out;
         if (out == 0) {
             return 0;
         }
+        block = out;
         size = unpacked;
     }
     if (maxsize > 0 && maxsize < size) {

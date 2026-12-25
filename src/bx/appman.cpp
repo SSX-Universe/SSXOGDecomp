@@ -304,14 +304,14 @@ int cUnknown1837F0::run()
 
 INCLUDE_ASM("bx/appman", OnVBlankEnd__12cApplication);
 #ifdef SKIP_ASM
-// 81.71%: checked against the assembly; the behaviour is the same; retail loads the counter before the first
+// 91.7%: checked against the assembly; the behaviour is the same; retail loads the counter before the first
 // conversion and converts into another register
 void cApplication::OnVBlankEnd()
 {
     float current = Unknown6E4;
     float rate = Unknown6E0;
-    Unknown6DC++;
     int before = EA::Math::floatToInt(current);
+    Unknown6DC++;
     float next = current + rate;
     int frames = EA::Math::floatToInt(next) - before;
     Unknown6E4 = next;
@@ -480,8 +480,6 @@ void cApplication::endLoadModule()
 
 INCLUDE_ASM("bx/appman", loadTextTable__12cApplication);
 #ifdef SKIP_ASM
-// 86.38%: checked against the assembly; the behaviour is the same; the store of the size comes before the call, not in
-// its delay slot
 void cApplication::loadTextTable()
 {
     if (TextTable) {
@@ -497,6 +495,7 @@ void cApplication::loadTextTable()
         german = french;
     }
     TextTable = REAL__MEM_alloc("locale2", TextTableSize = german, 0);
+    ASSERT(this);
 }
 #endif
 
@@ -513,11 +512,12 @@ void cApplication::freeTextTable()
 
 INCLUDE_ASM("bx/appman", loadLanguage__12cApplicationi);
 #ifdef SKIP_ASM
-// 71.46%: checked against the assembly; the behaviour is the same; the language is in another register (retail keeps
+// 79.8%: checked against the assembly; the behaviour is the same; the language is in another register (retail keeps
 // a3 = this, v1 = the value)
 // The argument isn't used: the language is read from the member.
 void cApplication::loadLanguage(int language)
 {
+    ASSERT(this);
     switch (Language) {
     default:
     case 0:
@@ -557,7 +557,7 @@ void cApplication::setLanguage(int language)
 
 INCLUDE_ASM("bx/appman", __14cUnknown184250);
 #ifdef SKIP_ASM
-// 93.77%: checked against the assembly; the behaviour is the same; this and the draw state's address are in each
+// 94.4%: checked against the assembly; the behaviour is the same; this and the draw state's address are in each
 // other's saved registers
 cUnknown184250::cUnknown184250()
 {
@@ -579,6 +579,7 @@ cUnknown184250::cUnknown184250()
     tint.G = 1.0f;
     tint.B = 1.0f;
     setTint(tint);
+    ASSERT(file);
     setTintAlpha(1.0f);
     State = 0;
     Timer = 0;

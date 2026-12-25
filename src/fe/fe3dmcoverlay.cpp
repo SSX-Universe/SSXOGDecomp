@@ -19,8 +19,8 @@ class cUnknownTextTable;
 const unsigned short* LOCALE_getstr(cUnknownTextTable* table, int id);
 extern c2DRender gShapeRenderer;
 extern "C" {
-void drawMenuLine(cFE3DMCOverlay* overlay, const unsigned short* text, float x, float y, float w, float h, int a,
-                   int b, int c, float scale, float height);
+void drawMenuLine(cFE3DMCOverlay* overlay, const unsigned short* text, float x, float y, float w, float h, float scale,
+                   float height, int a, int b, int c);
 void drawButtonLegend(cFE3DMCOverlay* overlay, int flags, const unsigned short* a, const unsigned short* b, int c,
                    const unsigned short* d);
 void drawFileTitles(cFE3DMCOverlay* overlay, unsigned short** titles, int count, int selected);
@@ -189,7 +189,7 @@ INCLUDE_ASM("fe/fe3dmcoverlay", drawMenuLine);
 // 96.58%: checked against the assembly; the behaviour is the same; registers and the order of the vector stores
 // Draws a line of the memory card screen: white, dimmed or in the highlight's colour.
 extern "C" void drawMenuLine(cFE3DMCOverlay* overlay, const unsigned short* text, float x, float y, float w, float h,
-                              int right, int dim, int highlight, float scale, float height)
+                              float scale, float height, int right, int dim, int highlight)
 {
     D_00295E90.SetDrawLayer(0xC);
     cUnknown19AA08 box;
@@ -220,28 +220,27 @@ extern "C" void drawMenuLine(cFE3DMCOverlay* overlay, const unsigned short* text
 
 INCLUDE_ASM("fe/fe3dmcoverlay", drawCardTitle);
 #ifdef SKIP_ASM
-// 71.68%: checked against the assembly; the behaviour is the same; retail leaves the card's device in a1 for the
-// status call, which does not use it, and the order the arguments are set up
+// 98.3%: retail has the dead load of the card's device in a1, ours in v0.
 // Draws the screen's title when the card asks for it, and the card's status.
 extern "C" void drawCardTitle(cFE3DMCOverlay* overlay)
 {
     D_00295E90.SetBlendMode(0);
     const unsigned short* title = 0;
+    ASSERT(overlay->Unknown16C->Device >= 0);
     if (overlay->Unknown16C->func_00211DA0() == 2) {
         title = LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x7A);
     }
     if (title) {
-        drawMenuLine(overlay, title, -111.0f, -80.0f, 222.0f, 20.0f, 0, 0, 0, 1.0f, 1.0f);
+        drawMenuLine(overlay, title, -111.0f, -80.0f, 222.0f, 20.0f, 1.0f, 1.0f, 0, 0, 0);
     }
     unsigned short status[0x40];
     getCardStatus(overlay->Unknown16C, status);
-    drawMenuLine(overlay, status, -136.0f, -60.0f, 272.0f, 20.0f, 0, 0, 0, 0.8f, 1.0f);
+    drawMenuLine(overlay, status, -136.0f, -60.0f, 272.0f, 20.0f, 0.8f, 1.0f, 0, 0, 0);
 }
 #endif
 
 INCLUDE_ASM("fe/fe3dmcoverlay", drawButtonLegend);
 #ifdef SKIP_ASM
-// 94.52%: checked against the assembly; the behaviour is the same; register choice and argument order
 // Draws the button legend: up to four lines, each dimmed by its bit of `flags`, with its button's model.
 extern "C" void drawButtonLegend(cFE3DMCOverlay* overlay, int flags, const unsigned short* a, const unsigned short* b,
                               int c, const unsigned short* d)
@@ -251,7 +250,7 @@ extern "C" void drawButtonLegend(cFE3DMCOverlay* overlay, int flags, const unsig
         overlay->Unknown178->showObject(0x359);
         overlay->Unknown178->resetObjectMatrix(-1);
         overlay->Unknown178->moveObject(-1, t4Vector(0.0f, -256.0f, 70.0f, 0.0f));
-        drawMenuLine(overlay, b, 0.0f, y, 182.0f, 25.0f, 1, flags & 1, 0, 1.0f, 1.0f);
+        drawMenuLine(overlay, b, 0.0f, y, 182.0f, 25.0f, 1.0f, 1.0f, 1, flags & 1, 0);
         y = -8.0f;
     } else {
         overlay->Unknown178->hideObject(0x359);
@@ -261,7 +260,7 @@ extern "C" void drawButtonLegend(cFE3DMCOverlay* overlay, int flags, const unsig
         overlay->Unknown178->showObject(0x358);
         overlay->Unknown178->resetObjectMatrix(-1);
         overlay->Unknown178->moveObject(-1, t4Vector(0.0f, -255.0f, 70.0f, 0.0f));
-        drawMenuLine(overlay, d, 0.0f, y, 182.0f, 25.0f, 1, flags & 1, 0, 1.0f, 1.0f);
+        drawMenuLine(overlay, d, 0.0f, y, 182.0f, 25.0f, 1.0f, 1.0f, 1, flags & 1, 0);
         y += 17.0f;
     } else {
         overlay->Unknown178->hideObject(0x358);
@@ -271,8 +270,8 @@ extern "C" void drawButtonLegend(cFE3DMCOverlay* overlay, int flags, const unsig
         overlay->Unknown178->showObject(0x35B);
         overlay->Unknown178->resetObjectMatrix(-1);
         overlay->Unknown178->moveObject(-1, t4Vector(0.0f, -257.0f, 70.0f, 0.0f));
-        drawMenuLine(overlay, reinterpret_cast<const unsigned short*>(c), 0.0f, y, 182.0f, 25.0f, 1, flags & 1, 0,
-                      1.0f, 1.0f);
+        drawMenuLine(overlay, reinterpret_cast<const unsigned short*>(c), 0.0f, y, 182.0f, 25.0f, 1.0f, 1.0f, 1,
+                     flags & 1, 0);
         y += 17.0f;
     } else {
         overlay->Unknown178->hideObject(0x35B);
@@ -282,7 +281,7 @@ extern "C" void drawButtonLegend(cFE3DMCOverlay* overlay, int flags, const unsig
         overlay->Unknown178->showObject(0x35A);
         overlay->Unknown178->resetObjectMatrix(-1);
         overlay->Unknown178->moveObject(-1, t4Vector(0.0f, -180.0f, 70.0f, 0.0f));
-        drawMenuLine(overlay, a, 0.0f, y, 182.0f, 25.0f, 1, flags & 1, 0, 1.0f, 1.0f);
+        drawMenuLine(overlay, a, 0.0f, y, 182.0f, 25.0f, 1.0f, 1.0f, 1, flags & 1, 0);
     } else {
         overlay->Unknown178->hideObject(0x35A);
     }
@@ -308,14 +307,10 @@ extern "C" void drawFileSelectionBar(int x, int y, int width, int height)
 
 INCLUDE_ASM("fe/fe3dmcoverlay", drawFileTitles);
 #ifdef SKIP_ASM
-// 90.22%: checked against the assembly; the behaviour is the same; register choice and order
 // Draws the titles of the saved files, the chosen one on its bar.
 extern "C" void drawFileTitles(cFE3DMCOverlay* overlay, unsigned short** titles, int count, int selected)
 {
-    float y = -40.0f;
-    if (count == 1) {
-        y = -10.0f;
-    }
+    float y = count == 1 ? -10.0f : -40.0f;
     for (int i = 0; i < count; i++) {
         if (i == selected) {
             D_00295E90.SetDrawLayer(0xB);
@@ -326,9 +321,9 @@ extern "C" void drawFileTitles(cFE3DMCOverlay* overlay, unsigned short** titles,
             }
             D_00295E90.SetBlendMode(0);
             D_00295E90.SetDrawLayer(0xC);
-            drawMenuLine(overlay, titles[i], -130.0f, y, 230.0f, 20.0f, 0, 0, 1, 1.0f, 1.0f);
+            drawMenuLine(overlay, titles[i], -130.0f, y, 230.0f, 20.0f, 1.0f, 1.0f, 0, 0, 1);
         } else {
-            drawMenuLine(overlay, titles[i], -130.0f, y, 230.0f, 20.0f, 0, 0, 0, 1.0f, 1.0f);
+            drawMenuLine(overlay, titles[i], -130.0f, y, 230.0f, 20.0f, 1.0f, 1.0f, 0, 0, 0);
         }
         y += 20.0f;
     }

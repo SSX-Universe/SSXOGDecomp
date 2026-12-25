@@ -75,7 +75,7 @@ static inline float least(float a, float b)
 
 INCLUDE_ASM("ai/motion/groundmotion", getBoostForce__13cGroundMotionPC9tSurfData);
 #ifdef SKIP_ASM
-// 94.14%: retail subtracts the angle wrap in other registers and lays the two minimum tests out the other way.
+// 95.0%: retail subtracts the angle wrap in other registers and lays the two minimum tests out the other way.
 // The push of the rider's boost and of his carving, towards the speed the surface lets him reach.
 float cGroundMotion::getBoostForce(const tSurfData* surface)
 {
@@ -91,6 +91,7 @@ float cGroundMotion::getBoostForce(const tSurfData* surface)
     if (aim < 1.0f) {
         aim = aim;
     } else {
+        ASSERT(this);
         aim = 1.0f;
     }
     float drive = BoostWarp;

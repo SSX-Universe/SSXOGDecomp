@@ -100,14 +100,12 @@ cMdrModel::cMdrModel()
 
 INCLUDE_ASM("render/mdrmodel", load__9cMdrModelPCciT1);
 #ifdef SKIP_ASM
-// 93.9%: the same instructions; the prologue's saves of $ra, $s2 and $s0 and the first call's third argument are
-// scheduled in another order (retail has the argument in the call's delay slot, here a save is there).
 void cMdrModel::load(const char* name, int hasTextures, const char* textureName)
 {
     char path[256];
-
     sprintf(path, "%s.mdr", name);
     FILE_exists(path);
+    ASSERT(this);
     int size = FILE_unpacksize(path);
     if (size == 0) {
         size = FILE_size(path);

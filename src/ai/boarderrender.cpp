@@ -653,7 +653,7 @@ void cSnowBursts::update(cBoarder* boarder)
 
 INCLUDE_ASM("ai/boarderrender", render__11cSnowBursts);
 #ifdef SKIP_ASM
-// 94.2%: differing rows checked against the assembly; retail keeps a second copy of the address of D_00295E90 for
+// 95.0%: differing rows checked against the assembly; retail keeps a second copy of the address of D_00295E90 for
 // the loop.
 // Draws the snow thrown up: fading in over its first fifth of a second, growing and fading out after.
 void cSnowBursts::render()
@@ -665,7 +665,6 @@ void cSnowBursts::render()
     D_00295E90.SetAlphaSort(2, 0);
     for (int i = 0; i < NumBursts; i++) {
         tBoardSprayParticle99B0& particle = Bursts[(OldestBurst + i) % 30];
-        ASSERT((unsigned)particle.Unknown44 < 4);
         int texture = particle.Unknown44 + 24;
         D_00295E90.BoarderRenderSetTexture(D_002852F8.getGame()->EffectsLoader->Textures[texture], 1);
         float size;
@@ -677,6 +676,7 @@ void cSnowBursts::render()
             size = (particle.Unknown40 - 0.2f) * 130.0f / 1.8f + 120.0f;
             particle.Unknown20.Values[0] = left * (left * 0.4f + 0.6f) * particle.Unknown48;
         }
+        ASSERT((unsigned)particle.Unknown44 < 4);
         // where the particle is drawn
         t4Vector position = particle.Unknown00 + (size * 0.9f) * particle.Unknown10;
         D_00295E90.DrawSprite(position, t2Vector(size, size), particle.Unknown30[0], particle.Unknown30[1],
@@ -1451,7 +1451,7 @@ cBoardTrailRing::cBoardTrailRing()
 
 INCLUDE_ASM("ai/boarderrender", reset__15cBoardTrailRing);
 #ifdef SKIP_ASM
-// 87.6%: checked against the assembly; the behaviour is the same; the clears are stored in another order.
+// 92.8%: checked against the assembly; the behaviour is the same; the clears are stored in another order.
 void cBoardTrailRing::reset()
 {
     LightSide = 0.0f;
@@ -1462,8 +1462,8 @@ void cBoardTrailRing::reset()
         Records[i].Unknown28 = Records[i].Unknown20 = Records[i].Unknown24 = Records[i].LeftAlpha =
             Records[i].RightAlpha = LightSide;
     }
-    LastPosition = t4Vector(0.0f, 0.0f, 0.0f, 1.0f);
     HasCurrent = false;
+    LastPosition = t4Vector(0.0f, 0.0f, 0.0f, 1.0f);
     LastDirection = t4Vector(0.0f, 0.0f, 0.0f, 1.0f);
     LastWidth = 0.0f;
     Current.Unknown20 = Current.Unknown24 = Current.LeftAlpha = Current.RightAlpha = Current.Unknown28 = 0.0f;
@@ -1472,12 +1472,13 @@ void cBoardTrailRing::reset()
 
 INCLUDE_ASM("ai/boarderrender", getLight__15cBoardTrailRingP15cBoarderHandlerRC8t4Vector);
 #ifdef SKIP_ASM
-// 83.9%: checked against the assembly; the behaviour is the same; retail steps a pointer to 0x40C (the lights'
+// 97.1%: checked against the assembly; the behaviour is the same; retail steps a pointer to 0x40C (the lights'
 // colours, with the directions 0x34 above), ours one to the directions.
 // How much light the rider gets from a direction: the ambient colour, and each light that shines from that side.
 float cBoardTrailRing::getLight(cBoarderHandler* handler, const t4Vector& direction)
 {
-    float total = handler->Ambient.Values[1] + handler->Ambient.Values[2] + handler->Ambient.Values[3];
+    __typeof__(handler->Ambient.Values)& ambient = handler->Ambient.Values;
+    float total = ambient[1] + ambient[2] + ambient[3];
     for (int i = 0; i < 3; i++) {
         float facing = direction * reinterpret_cast<const t4Vector&>(handler->LightDirections[i]); // the light's direction
         if (facing > 0.0f) {

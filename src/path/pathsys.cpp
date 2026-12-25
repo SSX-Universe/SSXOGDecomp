@@ -13,7 +13,7 @@ void* FILE_loadpack(const char* name, int memFlags);
 
 INCLUDE_ASM("path/pathsys", loadPaths__8cPathSysPCc);
 #ifdef SKIP_ASM
-// 94.6%: retail loads TrackPaths back from the object for Unknown10 (this uses the register the new block is in),
+// 95.9%: retail loads TrackPaths back from the object for Unknown10 (this uses the register the new block is in),
 // and the start-path loop's pointer and count are in each other's registers. Tried: asserts on the two blocks,
 // the index tests in inline accessors.
 // Loads the path file: the two counts, the index of an event path, the indices of the eight start paths, then the
@@ -36,6 +36,7 @@ void cPathSys::loadPaths(const char* fileName)
     data += 4;
     ASSERT(value < NumTrackPaths);
     MainPath = &TrackPaths[value];
+    ASSERT(data);
     int i;
     for (i = 0; i < 8; i++) {
         value = *reinterpret_cast<int*>(data);

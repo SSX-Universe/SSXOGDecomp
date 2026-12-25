@@ -97,10 +97,11 @@ cFE3DLoadScreen::~cFE3DLoadScreen()
 
 INCLUDE_ASM("_Unknown/tu_0017EA00", addScreenEntries__15cFE3DLoadScreen);
 #ifdef SKIP_ASM
-// 88.46%: checked against the assembly; the behaviour is the same; retail sets $a1 to 0 before the first call,
+// 95.9%: checked against the assembly; the behaviour is the same; retail sets $a1 to 0 before the first call,
 // whose callee ignores it
 void cFE3DLoadScreen::addScreenEntries()
 {
+    ASSERT(this);
     addCommonObjects();
     for (int i = 0; i < 2; i++) {
         hideObject((i << 24) | 0x1B0);
@@ -172,12 +173,13 @@ void flipbookSetBlendMode(cUnknown295E90* graphics, int value)
 
 INCLUDE_ASM("_Unknown/tu_0017EA00", __23cFE3DCharFlipbookScreenP11tFE3DModulei);
 #ifdef SKIP_ASM
-// 70.6%: checked against the assembly; the same steps; register use in the loop differs
+// 91.7%: checked against the assembly; the same steps; register use in the loop differs
 cFE3DCharFlipbookScreen::cFE3DCharFlipbookScreen(tFE3DModule* module, int player)
     : cFE3DRiderScreen(module)
 {
     UnknownB38 = 6;
     UnknownBA0 = kRiderTrickIndex[gGameData.getRiderId(player)];
+    ASSERT(this);
     ASSERT(UnknownBA0 < 8);
     UnknownBA4 = 0;
     UnknownBAC = 0;
@@ -276,12 +278,13 @@ extern "C" void copyObjectTexture(cFE3DScreen* screen, int from, int to)
 
 INCLUDE_ASM("_Unknown/tu_0017EA00", loadPageTextures__23cFE3DCharFlipbookScreen);
 #ifdef SKIP_ASM
-// 87.3%: checked against the assembly; the same steps; register use in the loop differs
+// 89.5%: checked against the assembly; the same steps; register use in the loop differs
 void cFE3DCharFlipbookScreen::loadPageTextures()
 {
     if (!UnknownC94) {
         for (int i = 0; i < 10; i++) {
             D_00295E90.SetNewTextureData(static_cast<SHAPE*>(SHAPE_pointer(UnknownC84, UnknownBAC + i)), gTrickPageTextureIds[i]);
+            ASSERT(this);
         }
     }
 }
@@ -289,23 +292,19 @@ void cFE3DCharFlipbookScreen::loadPageTextures()
 
 INCLUDE_ASM("_Unknown/tu_0017EA00", greyUntriedTricks__23cFE3DCharFlipbookScreen);
 #ifdef SKIP_ASM
-// 64.6%: checked against the assembly; the same steps; register use in the loop differs
+// 89.1%: retail keeps the mask and the palette in other registers.
 void cFE3DCharFlipbookScreen::greyUntriedTricks()
 {
     for (int i = 0; i < 50; i++) {
         if (!UnknownC80->isDone(i) && !UnknownC80->isNew(i)) {
             unsigned int* shape = reinterpret_cast<unsigned int*>(SHAPE_pointer(UnknownC84, i));
-            unsigned char* palette = 0;
-            if (*shape & 0xFFFFFF00) {
-                palette = reinterpret_cast<unsigned char*>(shape) + (static_cast<int>(*shape) >> 8);
-            }
+        ASSERT(UnknownC80);
+            unsigned char* palette = *shape >> 8 ? reinterpret_cast<unsigned char*>(shape) + (static_cast<int>(*shape) >> 8) : 0;
             int parts = 3;
             unsigned char* colour = palette + 0x10;
             for (int j = 0; j < *reinterpret_cast<short*>(palette + 4); j++) {
                 int grey = (colour[0] + colour[1] + colour[2]) / parts;
-                colour[2] = grey;
-                colour[0] = grey;
-                colour[1] = grey;
+                colour[2] = colour[1] = colour[0] = grey;
                 colour += 4;
             }
         }
@@ -315,10 +314,11 @@ void cFE3DCharFlipbookScreen::greyUntriedTricks()
 
 INCLUDE_ASM("_Unknown/tu_0017EA00", updateTrickMarks__23cFE3DCharFlipbookScreen);
 #ifdef SKIP_ASM
-// 60.2%: checked against the assembly; the same steps; register use in the loop differs
+// 60.3%: checked against the assembly; the same steps; register use in the loop differs
 void cFE3DCharFlipbookScreen::updateTrickMarks()
 {
     for (int i = 0; i < 10; i++) {
+        ASSERT(UnknownC80);
         int trick = UnknownBAC + i;
         if (UnknownC80->UnknownC[trick >= 31] & (1 << (trick >= 31 ? trick - 30 : trick))) {
             showObject(D_00284DF0[i]);
@@ -852,12 +852,12 @@ void cFE3DCharFlipbookScreen::draw(cFont* shown)
 
 INCLUDE_ASM("_Unknown/tu_0017EA00", drawLoadingNotice);
 #ifdef SKIP_ASM
-// 91.51%: checked against the assembly; the behaviour is the same; the frame and the matrix copy
 // Draws the loading notice with its turning disc while the pages' pictures are read.
 extern "C" void drawLoadingNotice(cFE3DCharFlipbookScreen* screen)
 {
+    __typeof__(D_00295E90.ViewportStack)& stack = D_00295E90.ViewportStack;
     ASSERT(D_00295E90.mViewportStackIdx < 3);
-    D_00295E90.ViewportStack[D_00295E90.mViewportStackIdx + 1] = D_00295E90.ViewportStack[D_00295E90.mViewportStackIdx];
+    stack[D_00295E90.mViewportStackIdx + 1] = stack[D_00295E90.mViewportStackIdx];
     float width = D_002913B0.FrameWidth;
     float height = D_002913B0.FrameHeight;
     D_00295E90.mViewportStackIdx++;
@@ -917,13 +917,14 @@ void playerScreenSetDrawLayer(cUnknown295E90* graphics, int layer)
 
 INCLUDE_ASM("_Unknown/tu_0017EA00", PopViewport__14cUnknown295E90);
 #ifdef SKIP_ASM
-// 30.5%: checked against the assembly; the same calls; the view is reloaded differently between them
+// 34.5%: checked against the assembly; the same calls; the view is reloaded differently between them
 void cUnknown295E90::PopViewport()
 {
     mViewportStackIdx--;
     SetViewportWindow(ViewportStack[mViewportStackIdx].X, ViewportStack[mViewportStackIdx].Y, ViewportStack[mViewportStackIdx].W, ViewportStack[mViewportStackIdx].H);
     if (ViewportStack[mViewportStackIdx].IsOrthographic == 0) {
-        func_00131958(ViewportStack[mViewportStackIdx].Fov, ViewportStack[mViewportStackIdx].ZNear, ViewportStack[mViewportStackIdx].ZFar);
+        __typeof__(ViewportStack[mViewportStackIdx].ZFar) zFar = ViewportStack[mViewportStackIdx].ZFar;
+        func_00131958(ViewportStack[mViewportStackIdx].Fov, ViewportStack[mViewportStackIdx].ZNear, zFar);
     } else {
         setOrtho(ViewportStack[mViewportStackIdx].Left, ViewportStack[mViewportStackIdx].Top, ViewportStack[mViewportStackIdx].Right, ViewportStack[mViewportStackIdx].Bottom,
                  ViewportStack[mViewportStackIdx].ZNear, ViewportStack[mViewportStackIdx].ZFar);

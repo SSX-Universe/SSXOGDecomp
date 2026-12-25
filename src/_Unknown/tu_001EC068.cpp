@@ -356,12 +356,11 @@ extern "C" void poseChildBones(tUnknown1EF6C0* item, int parent, const tDrawMatr
 
 INCLUDE_ASM("_Unknown/tu_001EC068", getNormal__14tUnknown1EC448iPC8t4Matrix);
 #ifdef SKIP_ASM
-// 72.0%: checked against the assembly; registers
+// 77.4%: checked against the assembly; registers
 t4Vector tUnknown1EC448::getNormal(int index, const t4Matrix* matrices)
 {
     ASSERT(index < Header->NumNormals);
-    const tUnknown1EC448Normal* normal = &Normals[index];
-    return matrices[normal->Bone] * t4Vector(normal->x, normal->y, normal->z, 1.0f);
+    return matrices[Normals[index].Bone] * t4Vector(Normals[index].x, Normals[index].y, Normals[index].z, 1.0f);
 }
 #endif
 
@@ -603,7 +602,7 @@ void tUnknown1EF560Owner::setMatrixBuffers(char* data)
 
 INCLUDE_ASM("_Unknown/tu_001EC068", createItems__19tUnknown1EF560Owneri);
 #ifdef SKIP_ASM
-// 83.9%: checked against the assembly; the virtual call's operands are made in another order
+// 91.0%: checked against the assembly; the virtual call's operands are made in another order
 // Makes count items in the pool.
 void tUnknown1EF560Owner::createItems(int count)
 {
@@ -613,6 +612,7 @@ void tUnknown1EF560Owner::createItems(int count)
         static_cast<unsigned int>(count * sizeof(tUnknown1EF6C0) * 8) >> 3));
     for (int i = 0; i < count; i++) {
         new (&Items[i]) tUnknown1EF6C0(0);
+        ASSERT(this);
         Items[i].setPool(Unknown00);
     }
     Count = count;
@@ -884,84 +884,84 @@ void tUnknown1EE3E8::drawPartUntextured(int slot)
 
 INCLUDE_ASM("_Unknown/tu_001EC068", sendMatrices__14tUnknown1EE3E8Pc);
 #ifdef SKIP_ASM
-// 65.0%: checked against the assembly; retail keeps the VifPtr address in a register through the loop
+// 83.4%: the loop and the end match; the setup of the first tag and the last call differ.
 // Sends the particles' matrices to VU1.
 void tUnknown1EE3E8::sendMatrices(char* data)
 {
     unsigned long* start = D_002913B0.VifPtr;
-    start[0] = 0x6000006D;
-    start[2] = 0x1100000000000000;
-    start[3] = 0x6C6B000700000000;
-    start[1] = 0;
+    unsigned long* tag = start;
+    *tag++ = 0x6000006D;
+    tag[1] = 0x1100000000000000;
+    tag[2] = 0x6C6B000700000000;
+    tag[0] = 0;
     const unsigned long* net = reinterpret_cast<const unsigned long*>(reinterpret_cast<char*>(&D_002913B0) + 0x13D0);
-    start[4] = net[0];
-    start[5] = net[1];
-    start[6] = net[2];
-    start[7] = net[3];
-    start[8] = net[4];
-    start[9] = net[5];
-    start[10] = net[8];
-    start[11] = net[9];
-    start[12] = net[10];
-    start[13] = net[11];
-    start[14] = net[12];
-    start[15] = net[13];
-    start[16] = net[14];
-    start[17] = net[15];
-    D_002913B0.VifPtr = start + 18;
-    const unsigned long* src = reinterpret_cast<const unsigned long*>(data);
+    tag[3] = net[0];
+    tag[4] = net[1];
+    tag[5] = net[2];
+    tag[6] = net[3];
+    tag[7] = net[4];
+    tag[8] = net[5];
+    tag[9] = net[8];
+    tag[10] = net[9];
+    tag[11] = net[10];
+    tag[12] = net[11];
+    tag[13] = net[12];
+    tag[14] = net[13];
+    tag[15] = net[14];
+    tag[16] = net[15];
+    D_002913B0.VifPtr = tag + 17;
+    unsigned long*& vif = D_002913B0.VifPtr;
     for (int i = 0; i < 25; i++) {
-        unsigned long* out = D_002913B0.VifPtr;
-        out[0] = src[0];
-        out[1] = src[1];
-        out[2] = src[2];
-        out[3] = src[3];
-        out[4] = src[4];
-        out[5] = src[5];
-        out[6] = src[6];
-        out[7] = src[7];
-        src += 8;
-        D_002913B0.VifPtr = out + 8;
+        const unsigned long* in = reinterpret_cast<const unsigned long*>(data) + i * 8;
+        unsigned long* out = vif;
+        *out++ = *in++;
+        vif = out + 7;
+        out[0] = *in++;
+        out[1] = *in++;
+        out[2] = *in++;
+        out[3] = *in++;
+        out[4] = *in++;
+        out[5] = *in++;
+        out[6] = *in;
     }
-    unsigned long* end = D_002913B0.VifPtr;
-    D_002913B0.VifPtr = end + 2;
-    end[1] = programCall(D_00001878);
-    end[0] = 0;
+    unsigned long* end = vif;
+    *end++ = 0;
+    vif = end + 1;
+    *end = programCall(D_00001878);
     D_002913B0.SetVu1Program(8, reinterpret_cast<int>(start));
 }
 #endif
 
 INCLUDE_ASM("_Unknown/tu_001EC068", sendShadowMatrices__14tUnknown1EE3E8PCcPv);
 #ifdef SKIP_ASM
-// 65.1%: checked against the assembly; as sendMatrices
 void tUnknown1EE3E8::sendShadowMatrices(const char* data, void* object)
 {
     unsigned long* first = D_002913B0.VifPtr;
     static_cast<cPlayerShadow*>(object)->writeProjectionPacket(D_002913B0.VifPtr);
     unsigned long* start = D_002913B0.VifPtr;
-    start[0] = 0x60000066;
-    start[2] = 0x1100000000000000;
-    start[3] = 0x6C64000E00000000;
-    start[1] = 0;
-    D_002913B0.VifPtr = start + 4;
-    const unsigned long* src = reinterpret_cast<const unsigned long*>(data);
+    *start++ = 0x60000066;
+    D_002913B0.VifPtr = start + 3;
+    start[1] = 0x1100000000000000;
+    start[2] = 0x6C64000E00000000;
+    start[0] = 0;
+    unsigned long*& vif = D_002913B0.VifPtr;
     for (int i = 0; i < 25; i++) {
-        unsigned long* out = D_002913B0.VifPtr;
-        out[0] = src[0];
-        out[1] = src[1];
-        out[2] = src[2];
-        out[3] = src[3];
-        out[4] = src[4];
-        out[5] = src[5];
-        out[6] = src[6];
-        out[7] = src[7];
-        src += 8;
-        D_002913B0.VifPtr = out + 8;
+        const unsigned long* in = reinterpret_cast<const unsigned long*>(data) + i * 8;
+        unsigned long* out = vif;
+        *out++ = *in++;
+        vif = out + 7;
+        out[0] = *in++;
+        out[1] = *in++;
+        out[2] = *in++;
+        out[3] = *in++;
+        out[4] = *in++;
+        out[5] = *in++;
+        out[6] = *in;
     }
-    unsigned long* end = D_002913B0.VifPtr;
-    D_002913B0.VifPtr = end + 2;
-    end[1] = programCall(D_000018B8);
-    end[0] = 0;
+    unsigned long* end = vif;
+    *end++ = 0;
+    vif = end + 1;
+    *end = programCall(D_000018B8);
     D_002913B0.SetVu1Program(9, reinterpret_cast<int>(first));
 }
 #endif

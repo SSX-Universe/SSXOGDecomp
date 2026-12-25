@@ -5,6 +5,7 @@
 #include "ui/overlaycolours.h"
 #include "render/unknown295e90.h"
 #include "bxassert.h"
+#include "eeasm.h"
 #include "fe/fe3dscreen.h"
 #include "fe/fe3dmodule.h"
 extern "C" void* STREAM_get(void* movie);
@@ -187,12 +188,14 @@ void uploadMovieFrame(const int* size, int address)
 
 INCLUDE_ASM("_Unknown/tu_00170B68", feedMovieData);
 #ifdef SKIP_ASM
-// 92.5%: checked against the assembly; the loop that writes the end code and the registers differs
+// 99.8%: the last count is read into v1; ours into v0.
 // The decoder's callback for the next piece of picture data: copies it behind the uncached address, padded to 16
 // bytes, or MPEG's sequence end code when there is none left.
 extern "C" int feedMovieData(void* stream)
 {
     void* frame;
+    unsigned int start;
+    EE_READ_COUNT(start); // timing left from the debug build; the count is never used
     while (!(frame = STREAM_get(gMovieStream))) {
         if (STREAM_isendofstream(gMovieStream)) {
             break;
@@ -200,8 +203,9 @@ extern "C" int feedMovieData(void* stream)
         SYNCTASK_run(0);
     }
     int total;
+    int size;
     if (frame) {
-        int size = static_cast<int*>(frame)[1];
+        size = static_cast<int*>(frame)[1];
         total = (size + 7) & -16;
         size -= 8;
         MEM_copy(gMovieFeedUncached, static_cast<char*>(frame) + 8, size);
@@ -211,19 +215,22 @@ extern "C" int feedMovieData(void* stream)
         STREAM_release(gMovieStream, frame);
     } else {
         total = 0x10;
-        for (int i = 0; i < 4; i++) {
-            reinterpret_cast<unsigned int*>(gMovieFeedUncached)[i] = 0xB7010000;
+        unsigned int value = 0xB7010000;
+        unsigned int* code = reinterpret_cast<unsigned int*>(gMovieFeedUncached + 0xC);
+        for (size = 0xC; size >= 0; size -= 4) {
+            *code-- = value;
         }
     }
     func_0024A528(stream, gMovieFeedBuffer, total - 0x10);
+    unsigned int end;
+    EE_READ_COUNT(end);
     return 1;
 }
 #endif
 
 INCLUDE_ASM("_Unknown/tu_00170B68", playMovie__FPCc);
 #ifdef SKIP_ASM
-// 90.57%: checked against the assembly; the behaviour is the same; register choice and order; retail also reads the
-// cycle counter in the loop and drops the values
+// 99.9%: the count after the decode is read into v1; ours into v0.
 // Plays a movie with its sound until it ends or a button is pressed.
 int playMovie(const char* name)
 {
@@ -238,38 +245,45 @@ int playMovie(const char* name)
     STREAM_setfilter(gMovieStream, 1, 0xFFFF, 0x4353, 2);
     int file = STREAM_queuefile(gMovieStream, name, 0, 0);
     func_0024A290();
+    SNDPLAYOPTS header;
+    SNDREQUESTSTATUS status;
     int player[0x14];
     func_0024A2E0(player, memory, 0x152000);
     func_0024A740(player, 1, feedMovieData, 0);
     while (STREAM_gettable(gMovieStream) <= 0x63FFF && STREAM_state(gMovieStream) == 1) {
         SYNCTASK_run(0);
     }
-    SNDPLAYOPTS header;
     SNDplaysetdef(&header);
     int size = SNDSTRM_overheadtap(3, 0x1E);
     void* soundBuffer = REAL__MEM_alloc(D_002B0610, size, mb_default);
     int stream = SNDSTRM_createtap(reinterpret_cast<int>(sound), &header, 3, 0x1E, soundBuffer, size);
     int request;
-    if (STREAM_gettable(sound)) {
-        request = SNDSTRM_queuerequestid(stream, 0, file);
-    } else {
+    if (!STREAM_gettable(sound)) {
         request = -1;
+    } else {
+        request = SNDSTRM_queuerequestid(stream, 0, file);
     }
     gMovieStopped = 0;
     while (!func_0024A678(player) && !gMovieStopped) {
+        unsigned int start;
+        unsigned int end;
+        EE_READ_COUNT(start); // timing left from the debug build, here and below; the counts are never used
         func_0024A560(player, picture, 0x4B0);
+        EE_READ_COUNT(end);
         uploadMovieFrame(player, picture);
         if (request < 0) {
             drainMovieStream(sound);
         }
+        EE_READ_COUNT(start);
         while (*reinterpret_cast<volatile long*>(0x12001000) & 0x2000) {
             SYNCTASK_run(0);
         }
+        EE_READ_COUNT(start);
         func_001712C0(&D_002913B0, 1);
+        EE_READ_COUNT(end);
         checkMovieSkip();
     }
     if (request >= 0) {
-        SNDREQUESTSTATUS status;
         do {
             SNDSTRM_requeststatus(request, &status);
             SYNCTASK_run(0);
@@ -420,10 +434,10 @@ cFE3DCharSelScreen::~cFE3DCharSelScreen()
 
 INCLUDE_ASM("_Unknown/tu_00170B68", setPlayerRider__18cFE3DCharSelScreeniP16cFE3DBoardObject);
 #ifdef SKIP_ASM
-// 94.8%: checked against the assembly; register assignment differs
 void cFE3DCharSelScreen::setPlayerRider(int player, cFE3DBoardObject* board)
 {
     int id = getRiderForObject(getCursorId(player));
+    ASSERT(player >= 0);
     if (id != UnknownB3C->getRiderId(player)) {
         gGameData.setupSlot(player, id);
         updateRanking();
@@ -536,7 +550,7 @@ void cFE3DCharSelScreen::addScreenEntries()
 
 INCLUDE_ASM("_Unknown/tu_00170B68", process__18cFE3DCharSelScreen);
 #ifdef SKIP_ASM
-// 92.58%: checked against the assembly; the behaviour is the same; registers and the loop over the riders
+// 95.8%: checked against the assembly; the behaviour is the same; registers and the loop over the riders
 // The screen's input: choosing a rider waits for the board object's animations, then leaves; returns the menu's
 // answer.
 int cFE3DCharSelScreen::process()
@@ -587,6 +601,7 @@ int cFE3DCharSelScreen::process()
                 int value;
                 UnknownB3C->getNextScreen(&screen, &value);
                 changeScreen(screen, value);
+                ASSERT(board);
                 if (!board || board->isRiderModelLoaded() != 1) {
                     UnknownB3C->Unknown4F4 = 1;
                     return 4;

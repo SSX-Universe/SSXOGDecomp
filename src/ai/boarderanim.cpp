@@ -438,7 +438,7 @@ void cUpdateAirCycle::update(cBoarderSequence* state)
 
 INCLUDE_ASM("ai/boarderanim", update__16cUpdateAirAdjustP16cBoarderSequence);
 #ifdef SKIP_ASM
-// 94.5%: differing rows checked against the assembly; the two absolute values are worked out in another order.
+// 97.0%: differing rows checked against the assembly; the two absolute values are worked out in another order.
 void cUpdateAirAdjust::update(cBoarderSequence* state)
 {
     cUnknownRider* rider = state->Rider;
@@ -451,6 +451,7 @@ void cUpdateAirAdjust::update(cBoarderSequence* state)
         across = __builtin_fabsf(y);
     } else {
         across = __builtin_fabsf(y);
+        ASSERT(this);
         weight = __builtin_fabsf(x) / (__builtin_fabsf(x) + across);
     }
     if (rider->IsRidingFakie != 0) {
@@ -486,8 +487,6 @@ void cUpdateAirAdjust::update(cBoarderSequence* state)
 
 INCLUDE_ASM("ai/boarderanim", update__13cUpdateSwitchP16cBoarderSequence);
 #ifdef SKIP_ASM
-// 92.3%: differing rows checked against the assembly; the call is made before the frame count is taken from the
-// clip.
 void cUpdateSwitch::update(cBoarderSequence* state)
 {
     float amount = state->Rider->Crouch.X;
@@ -497,8 +496,9 @@ void cUpdateSwitch::update(cBoarderSequence* state)
     advanceClipState(state, 1.0f);
     setStateClip(state, 1, 0x8B);
     state->Weights[1] = amount;
-    int count = static_cast<int>(state->Anims[1]->Unknown08->Count) - 1;
-    float frame = static_cast<float>(count) * getClipStateProgress(state);
+    int count = state->Anims[1]->Unknown08->Count;
+    float progress = getClipStateProgress(state);
+    float frame = static_cast<float>(count - 1) * progress;
     if (frame < 0.0f) {
         state->Frames[1] = 0.0f;
     } else {
@@ -798,7 +798,7 @@ void cUpdatePrewind::update(cBoarderSequence* state)
 
 INCLUDE_ASM("ai/boarderanim", update__11cUpdateRailP16cBoarderSequence);
 #ifdef SKIP_ASM
-// 97.4%: differing rows checked against the assembly; load and store order differ.
+// 97.5%: differing rows checked against the assembly; load and store order differ.
 void cUpdateRail::update(cBoarderSequence* state)
 {
     cUnknownRider* rider = state->Rider;
@@ -1166,7 +1166,7 @@ void cAnimPlayer::updateAnimation(float delta)
 
 INCLUDE_ASM("ai/boarderanim", expireAnimation__11cAnimPlayer);
 #ifdef SKIP_ASM
-// 84.3%: checked against the assembly; the behaviour is the same; the constant 0x1A6 is hoisted out of the loop,
+// 96.8%: checked against the assembly; the behaviour is the same; the constant 0x1A6 is hoisted out of the loop,
 // which retail does not do.
 void cAnimPlayer::expireAnimation()
 {
@@ -1184,11 +1184,7 @@ void cAnimPlayer::expireAnimation()
             cBoarderSequence* state = found[i];
             if (state->HasExpireRule) {
                 cSequenceExpire* handler = state->Expire;
-                if (handler) {
-                    CurrentAnimID = handler->expire(state, &List, CurrentAnimID);
-                } else {
-                    CurrentAnimID = 0x1A6;
-                }
+                CurrentAnimID = handler ? handler->expire(state, &List, CurrentAnimID) : 0x1A6;
             } else {
                 List.ring()->removeNode(state->ring());
             }
@@ -4471,12 +4467,14 @@ int cAnimPlayer::isCurrentAnimEventJustSet(int kind)
 
 INCLUDE_ASM("ai/boarderanim", __9cHairAnimi);
 #ifdef SKIP_ASM
-// 94.3%: differing rows checked against the assembly; the order of the cases' code and one instruction in the
-// vtables' set-up; agrees with retail when run (600 trials, 100% covered).
 // The hair's player: the character's row of kCharacterStateAnims.
 cHairAnim::cHairAnim(int character)
 {
     switch (character) {
+    case 7:
+    case 15:
+        Style = 0;
+        break;
     case 1:
     case 9:
         Style = 1;
@@ -4484,10 +4482,6 @@ cHairAnim::cHairAnim(int character)
     case 5:
     case 13:
         Style = 2;
-        break;
-    case 7:
-    case 15:
-        Style = 0;
         break;
     default:
         Style = -1;

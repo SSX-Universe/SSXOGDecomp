@@ -288,7 +288,7 @@ cBoarder* cBxCamera::getRider()
 
 INCLUDE_ASM("camera/bxcamera", updateTargets__9cBxCamera);
 #ifdef SKIP_ASM
-// 91.39%: checked against the assembly; the behaviour is the same; retail copies a vector through the stack.
+// 96.8%: the boarder is in another register, and one address is formed before the first load.
 // Keeps the targets of the last frame and brings them up to date.
 void cBxCamera::updateTargets()
 {
@@ -302,7 +302,9 @@ void cBxCamera::updateTargets()
     }
     if (Targets[0].Boarder) {
         Targets[8].Boarder = Targets[0].Boarder;
-        Targets[8].Position = *reinterpret_cast<t3Vector*>(reinterpret_cast<char*>(Targets[0].Boarder) + 0x8310);
+        struct tMotionView { char Unknown00[0x10]; t3Vector Position; t3Vector getPosition() const { return Position; } };
+        struct tPositionView { char Unknown00[0x8300]; tMotionView Motion; };
+        Targets[8].Position = reinterpret_cast<tPositionView*>(Targets[0].Boarder)->Motion.getPosition();
     }
     if (StillFrames < 2) {
         for (i = 0; i < 14; i++) {
@@ -627,7 +629,7 @@ void cBxCamera::blendTimed(const char* from, const char* to, float start, float 
 
 INCLUDE_ASM("camera/bxcamera", startPath__9cBxCameraPCcfi);
 #ifdef SKIP_ASM
-// 77.93%: checked against the assembly; the behaviour is the same; retail saves one register more; the order of the
+// 85.3%: checked against the assembly; the behaviour is the same; retail saves one register more; the order of the
 // copies differs.
 // Follows the camera path of the name.
 void cBxCamera::startPath(const char* name, float value, int arg)
@@ -636,8 +638,8 @@ void cBxCamera::startPath(const char* name, float value, int arg)
     CamPath path(name, &gpTrackCameraFile, &gpCommonCameraFile);
     Path = path;
     Path.start(Targets);
-    Path.EaseMode = arg;
     Path.Speed = value;
+    Path.EaseMode = arg;
 }
 #endif
 

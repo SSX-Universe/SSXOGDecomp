@@ -41,7 +41,7 @@ inline void cAnimObjectNode::createFrames()
 
 INCLUDE_ASM("object/animobject", __15cAnimObjectNodeiiP15tInstanceRecordP15tAnimObjectDataii);
 #ifdef SKIP_ASM
-// 92.93%: checked against the assembly; the behaviour is the same; registers and the order of the loads and the store
+// 96.8%: checked against the assembly; the behaviour is the same; registers and the order of the loads and the store
 // of the instance's flags differ.
 cAnimObjectNode::cAnimObjectNode(int bucket, int type, tInstanceRecord* instance, tAnimObjectData* data, int start,
                                  int flag)
@@ -67,6 +67,7 @@ cAnimObjectNode::cAnimObjectNode(int bucket, int type, tInstanceRecord* instance
         AnimSpeed = -AnimSpeed;
     }
     Instance->m_iFlags = (Instance->m_iFlags & ~2u) | 4;
+    ASSERT(this);
     createFrames();
     if (flag) {
         cAnimObjectNode::cacheFrame();
@@ -600,13 +601,14 @@ void cAnimComboNode::update()
 
 INCLUDE_ASM("object/animobject", signal__14cAnimComboNodeif);
 #ifdef SKIP_ASM
-// 91.88%: checked against the assembly; the behaviour is the same; the order of a few instructions differs.
+// 95.3%: checked against the assembly; the behaviour is the same; the order of a few instructions differs.
 void cAnimComboNode::signal(int signal, float arg)
 {
     if (signal == 3) {
         if (!AnimActive2 && !AnimComplete2) {
             if (FrameCount > 0) {
                 int frame = 0;
+                ASSERT(this);
                 tAnimModel* model = getModel(Instance->UnknownCC);
                 for (int i = 0; i < model->NumMeshes; i++) {
                     if (model->Meshes[i]->Anim) {

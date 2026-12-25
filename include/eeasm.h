@@ -30,6 +30,9 @@
 #define EE_READ_STATUS(status) asm volatile("mfc0 %0, $12" : "=r"(status))
 #define EE_STATUS_EIE 0x10000 // interrupts are enabled
 
+// Reads the coprocessor 0 cycle counter.
+#define EE_READ_COUNT(count) asm volatile("mfc0 %0, $9" : "=r"(count))
+
 // Writes FPU register $f<reg> to the doubleword at offset from address, through $2.
 #define EE_SAVE_FPR(reg, offset, address)                                                                             \
     asm volatile("mfc1 $2, $f" #reg "\n\tsd $2, " #offset "(%0)" : : "r"(address) : "$2", "memory")

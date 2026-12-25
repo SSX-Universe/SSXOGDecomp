@@ -180,16 +180,14 @@ cWorldCircuit::~cWorldCircuit()
 
 INCLUDE_ASM("main/raceprogress", init__13cWorldCircuitP10tRiderSlot);
 #ifdef SKIP_ASM
-// 89.75%: checked against the assembly; the behaviour is the same; retail adds the offsets to the table's address;
-// ours folds the first into the address
 void cWorldCircuit::init(tRiderSlot* slot)
 {
-    Slot = slot;
     Heat = 0;
     cGameData* table = &gGameData;
     Options = table->getOptions();
     Race = &table->Roster;
     Results = &table->Heat;
+    Slot = slot;
 }
 #endif
 
@@ -588,15 +586,16 @@ void setupShowoff(cWorldCircuit* self)
 
 INCLUDE_ASM("main/raceprogress", setupRace__FP13cWorldCircuit);
 #ifdef SKIP_ASM
-// 64.22%: checked against the assembly; the behaviour is the same; the key row's address and the call for the heat are
+// 72.1%: checked against the assembly; the behaviour is the same; the key row's address and the call for the heat are
 // ordered differently
 int setupRace(cWorldCircuit* self)
 {
+    __typeof__(self->Race->Track) track = self->Race->Track;
     int result = 0;
     self->Race->NumPlayers = 6;
     tUnknownKey* keys = gHeatResultKeys[getHeatKeyRow(self, self->Heat)];
     int index;
-    findRaceOrder(self->Race->Track, &index);
+    findRaceOrder(track, &index);
     self->Race->Unknown284 = self->Heat - 0x18 + (index << 16);
     for (int i = 0; i < 6; i++) {
         if (setupEntry(self, i, keys[i].Unknown0)) {
@@ -609,15 +608,12 @@ int setupRace(cWorldCircuit* self)
 
 INCLUDE_ASM("main/raceprogress", getHeatKeyRow__FP13cWorldCircuitUi);
 #ifdef SKIP_ASM
-// 71.08%: checked against the assembly; the behaviour is the same; the last choice is laid out with another branch
+// 76.2%: checked against the assembly; the behaviour is the same; the last choice is laid out with another branch
 unsigned int getHeatKeyRow(cWorldCircuit* self, unsigned int heat)
 {
     ASSERT(heat >= 0x18);
     heat -= 0x18;
-    unsigned int result = heat;
-    if (heat >= 4) {
-        result = heat > 5 ? heat - 6 : heat - 4;
-    }
+    unsigned int result = heat >= 4 ? heat > 5 ? heat - 6 : heat - 4 : heat;
     return result;
 }
 #endif

@@ -1124,7 +1124,7 @@ void cZBoostNode::writeToReplayFrame(cBxReplayFrame* data)
 
 INCLUDE_ASM("object/railmannode", __13cUVScrollNodeiiP15tInstanceRecordP17tMakeUVScrollData);
 #ifdef SKIP_ASM
-// 88.87%: differing rows checked against the assembly; the behaviour is the same; the stores to 0x44, 0x48 and 0x60 and two loads
+// 97.6%: differing rows checked against the assembly; the behaviour is the same; the stores to 0x44, 0x48 and 0x60 and two loads
 // from the data come in another order
 cUVScrollNode::cUVScrollNode(const int bucket, const int type, tInstanceRecord* inst, tMakeUVScrollData* data)
     : cControllerNode(bucket, type, inst)
@@ -1133,12 +1133,12 @@ cUVScrollNode::cUVScrollNode(const int bucket, const int type, tInstanceRecord* 
     StateUnknown0C = EA::Math::floatToInt(data->Life * 60.0f);
     UVOffset.Vector.X = 0;
     UVOffset.Vector.Y = 0;
-    NumContexts = 0;
     TimeOn = data->TimeOn;
     StateUnknown1C = 1;
     TimeOff = data->TimeOff;
     StateUnknown18 = 0;
     StateUnknown08 = data->Type;
+    NumContexts = 0;
     readScrollData();
     Instance->m_iFlags = (Instance->m_iFlags & ~2u) | 4;
 }
@@ -1157,7 +1157,7 @@ cUVScrollNode::cUVScrollNode(const int bucket, cBxReplayFrame* data) : cControll
 
 INCLUDE_ASM("object/railmannode", readScrollData__13cUVScrollNode);
 #ifdef SKIP_ASM
-// 77.25%: differing rows checked against the assembly; the behaviour is the same; retail reads the model's table, the model and its
+// 77.8%: differing rows checked against the assembly; the behaviour is the same; retail reads the model's table, the model and its
 // mesh count between the four copies from the data
 // Takes the scroll and the times from the script data, and the count of the model's meshes.
 void cUVScrollNode::readScrollData()
@@ -1170,6 +1170,7 @@ void cUVScrollNode::readScrollData()
     TimeOff = data->TimeOff;
     NumContexts = model->NumMeshes;
     ASSERT(NumContexts < 128);
+    ASSERT(data);
 }
 #endif
 
@@ -1405,7 +1406,7 @@ void cTexFlip::init(tInstanceRecord* inst, int texIndex)
 
 INCLUDE_ASM("object/railmannode", findFlipMeshes__8cTexFlipPiT1);
 #ifdef SKIP_ASM
-// 90.79%: differing rows checked against the assembly; the behaviour is the same; the registers of the loop counter and the count
+// 92.9%: differing rows checked against the assembly; the behaviour is the same; the registers of the loop counter and the count
 // found are swapped
 // Lists the meshes of the instance's model whose material flips, nine at most.
 void cTexFlip::findFlipMeshes(int* meshes, int* count)
@@ -1416,8 +1417,9 @@ void cTexFlip::findFlipMeshes(int* meshes, int* count)
     }
     tUVScrollModel* model = getWorldModel(Instance);
     int found = 0;
+    __typeof__(model->Meshes)& list = model->Meshes;
     for (i = 0; i < model->NumMeshes && found < 9; i++) {
-        if (getWorldMaterials()[model->Meshes[i]->Material].TexFlip != -1) {
+        if (getWorldMaterials()[list[i]->Material].TexFlip != -1) {
             *meshes++ = i;
             found++;
         }
@@ -1472,11 +1474,10 @@ void cTexFlip::restoreTextures(int* saved)
 
 INCLUDE_ASM("object/railmannode", render__8cTexFlip);
 #ifdef SKIP_ASM
-// 64.55%: differing rows checked against the assembly; the behaviour is the same; the manager's address and the box's second corner
-// are set up in another order
 // Draws the instance with the flip's texture, if it is in view.
 void cTexFlip::render()
 {
+    ASSERT(Instance);
     {
         t4Vector min(Instance->m_fvMin, 1.0f);
         t4Vector max(Instance->m_fvMax, 1.0f);

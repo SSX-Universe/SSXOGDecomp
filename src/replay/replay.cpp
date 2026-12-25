@@ -1130,7 +1130,6 @@ void cReplay::startReplay(int unused, cHighlightPlaylist* list)
 
 INCLUDE_ASM("replay/replay", stopReplay__7cReplay);
 #ifdef SKIP_ASM
-// 88.3%: checked against the assembly
 void cReplay::stopReplay()
 {
     if (AutoReplay) {
@@ -1142,9 +1141,11 @@ void cReplay::stopReplay()
     if (Loaded) {
         ASSERT(SaveFrame);
     } else {
+        cReplayFrame* frame = SaveFrame;
+        ASSERT(frame != 0);
         ASSERT(State != 0xD);
         Playlist = 0;
-        restoreFrame(SaveFrame);
+        restoreFrame(frame);
         if (EndReplay) {
             D_002852F8.getGame()->PostAI->poseRiders();
             State = 13;
@@ -1217,7 +1218,7 @@ void cReplay::fillSaveInfo(cReplaySaveInfo* info)
 
 INCLUDE_ASM("replay/replay", allocHighlight__7cReplayUii);
 #ifdef SKIP_ASM
-// 91.3%: checked against the assembly; register use
+// 91.9%: checked against the assembly; register use
 // Takes a free slot for the player and puts it in tick order; 0 when the player holds sixteen already.
 cHighlight* cReplay::allocHighlight(unsigned int tick, int player)
 {
@@ -1228,6 +1229,7 @@ cHighlight* cReplay::allocHighlight(unsigned int tick, int player)
     for (int i = 0; i < NumHighlights[player]; i++) {
         if (Highlights[player][i]->Frame->FrameStartTick >= tick) {
             cHighlight* slot = FreeHighlights;
+            ASSERT(slot);
             slot->Unknown10 = player;
             slot->Unknown04 = 0;
             FreeHighlights = slot->NextFree;
@@ -1403,12 +1405,13 @@ void cReplay::endHighlight()
 
 INCLUDE_ASM("replay/replay", removeHighlight__7cReplay);
 #ifdef SKIP_ASM
-// 90.3%: checked against the assembly; register use
+// 91.8%: checked against the assembly; register use
 // Gives up the slot that covers the current tick; whether there was one.
 int cReplay::removeHighlight()
 {
     ASSERT(static_cast<unsigned int>(Player) < 4);
     for (int i = 0; i < NumHighlights[Player]; i++) {
+        ASSERT(this);
         cHighlight* slot = Highlights[Player][i];
         int ticks = PlaybackTick - slot->Frame->FrameStartTick;
         if (slot->Unknown04 >= ticks) {
@@ -1595,7 +1598,7 @@ extern "C" void appendControlCmd(cReplayCache* cache, const tControlCmd& cmd)
 INCLUDE_ASM("replay/replay", addControlCmd__12cReplayCacheRC11tControlCmd);
 #ifdef SKIP_ASM
 // Descriptive name: the command is one word.
-// 82.3%: checked against the assembly; the compare of the two commands is laid out differently
+// 83.4%: checked against the assembly; the compare of the two commands is laid out differently
 static inline bool differ(const tControlCmd& a, const tControlCmd& b)
 {
     for (int i = 0; i < 1; i++) {
@@ -1619,6 +1622,7 @@ bool cReplayCache::addControlCmd(const tControlCmd& cmd)
     }
     ASSERT(First == 0);
     tReplayCmdBlock* block = newContinuationCmdBlock(this, cmd);
+    ASSERT(Current);
     if (block) {
         Current = block;
         RecordCursor = 1;
@@ -1883,7 +1887,7 @@ void cBxReplayFrame::copyFrom(cBxReplayFrame* from, int size)
 
 INCLUDE_ASM("replay/replay", overwrite__14cBxReplayFramePCci);
 #ifdef SKIP_ASM
-// 67.7%: checked against the assembly; layout of the branches and registers
+// 79.8%: checked against the assembly; layout of the branches and registers
 // Writes over what the frame holds from the write cursor on; no blocks are added.
 void cBxReplayFrame::overwrite(const char* data, int size)
 {
@@ -1904,6 +1908,7 @@ void cBxReplayFrame::overwrite(const char* data, int size)
         while (size >= 0x3FC) {
             WriteBlock = WriteBlock->Next;
             WriteData = WriteBlock->Data;
+            ASSERT(data);
             MEM_copy(WriteData, data, 0x3FC);
             size -= 0x3FC;
             data += 0x3FC;
@@ -1921,7 +1926,7 @@ void cBxReplayFrame::overwrite(const char* data, int size)
 
 INCLUDE_ASM("replay/replay", writeSkip__14cBxReplayFramei);
 #ifdef SKIP_ASM
-// 93.3%: checked against the assembly; register use and the order of two loads
+// 96.5%: checked against the assembly; register use and the order of two loads
 // Moves the write cursor on by size bytes, adding blocks where there are none.
 void cBxReplayFrame::writeSkip(int size)
 {
@@ -1956,7 +1961,8 @@ void cBxReplayFrame::writeSkip(int size)
             }
             Size += size;
             WriteBlock = WriteBlock->Next;
-            WriteData = WriteBlock->Data + size;
+            char (&data)[sizeof(WriteBlock->Data)] = WriteBlock->Data;
+            WriteData = data + size;
         }
     }
 }
@@ -2040,7 +2046,7 @@ void cBxReplayFrame::readSkip(int size)
 
 INCLUDE_ASM("replay/replay", peekObjNodeType__14cBxReplayFrame);
 #ifdef SKIP_ASM
-// 89.6%: checked against the assembly; the cursor is addressed from another base register
+// 90.0%: checked against the assembly; the cursor is addressed from another base register
 // The third word of the 12-byte record at the read cursor (a node's type), without moving the cursor.
 int cBxReplayFrame::peekObjNodeType()
 {
@@ -2050,8 +2056,8 @@ int cBxReplayFrame::peekObjNodeType()
     Cursor18.Block = ReadBlock;
     read(reinterpret_cast<char*>(record), 0xC);
     ASSERT(Cursor18.Block != 0 && Cursor18.Data != 0);
-    ReadData = Cursor18.Data;
     ReadBlock = Cursor18.Block;
+    ReadData = Cursor18.Data;
     return record[2];
 }
 #endif
@@ -2099,13 +2105,12 @@ bool cBxReplayFrame::loadBlock(char** data, const char* header)
 
 INCLUDE_ASM("replay/replay", readReplayInstance__FP14cBxReplayFrameT0);
 #ifdef SKIP_ASM
-// 84.9%: checked against the assembly; how the instance id is copied to the call
 // Reads the id of a world instance and gives the instance, or 0 for none.
 cAIUnknownRefItem* readReplayInstance(cBxReplayFrame* unused, cBxReplayFrame* data)
 {
     tInstanceId id;
-    data->read(reinterpret_cast<char*>(&id), 4);
     tInstanceRecord* instance = 0;
+    data->read(reinterpret_cast<char*>(&id), 4);
     if (id.Index != 0xFFFF) {
         instance = findCourseInstance(&gCourseData, id);
     }
@@ -2115,13 +2120,12 @@ cAIUnknownRefItem* readReplayInstance(cBxReplayFrame* unused, cBxReplayFrame* da
 
 INCLUDE_ASM("replay/replay", readReplayInstance__FP14cBxReplayFrameP10cBxObjNodeT0);
 #ifdef SKIP_ASM
-// 86.7%: checked against the assembly; how the instance id is copied to the call
 // The same for an instance saved with its node: the node drives the instance again if it did when saved.
 cAIUnknownRefItem* readReplayInstance(cBxReplayFrame* unused, cBxObjNode* node, cBxReplayFrame* data)
 {
     tReplayRefRecord record;
-    data->read(reinterpret_cast<char*>(&record), 0xC);
     tInstanceRecord* instance = 0;
+    data->read(reinterpret_cast<char*>(&record), 0xC);
     if (record.Id.Index != 0xFFFF) {
         instance = findCourseInstance(&gCourseData, record.Id);
         ASSERT(instance->m_pActiveNode == 0);
@@ -2448,7 +2452,7 @@ void cHighlightRecorder::holdSlot(cReplayFrame* frame)
 
 INCLUDE_ASM("replay/replay", keepHighlight__18cHighlightRecorder);
 #ifdef SKIP_ASM
-// 96.1%: checked against the assembly; register use in the loop
+// 96.2%: checked against the assembly; register use in the loop
 // Keeps the marked slot if it is better than the worst of the three kept, then starts afresh.
 void cHighlightRecorder::keepHighlight()
 {
@@ -2533,7 +2537,6 @@ void cHighlightRecorder::save(char** data)
 
 INCLUDE_ASM("replay/replay", load__18cHighlightRecorderPPc);
 #ifdef SKIP_ASM
-// 83%: the loads of the loop come in another order
 // Reads what save saved.
 bool cHighlightRecorder::load(char** data)
 {
@@ -2545,6 +2548,7 @@ bool cHighlightRecorder::load(char** data)
     for (int i = 0; i < save.Count; i++) {
         ASSERT(static_cast<unsigned int>(Player) < 4);
         Highlights[i] = D_002852F8.getGame()->Replay->findHighlight(Player, save.Ticks[i]);
+        ASSERT(this);
         Highlights[i]->load(data);
     }
     HeldFrame = 0;
@@ -2610,7 +2614,6 @@ void cHighlight::save(char** data)
 
 INCLUDE_ASM("replay/replay", load__10cHighlightPPc);
 #ifdef SKIP_ASM
-// 86%: one load comes a little earlier
 bool cHighlight::load(char** data)
 {
     char* src = *data;
@@ -2624,8 +2627,8 @@ bool cHighlight::load(char** data)
         Frame = 0;
     }
     Unknown04 = save.Unknown04;
-    Unknown10 = save.Player;
     Unknown08 = save.Unknown08;
+    Unknown10 = save.Player;
     return true;
 }
 #endif
@@ -2914,7 +2917,7 @@ void cReplay::writeFramesStart()
 
 INCLUDE_ASM("replay/replay", writeFrames__7cReplay);
 #ifdef SKIP_ASM
-// 68.0%: checked against the assembly; the loads and stores of the header come in another order
+// 79.5%: checked against the assembly; the loads and stores of the header come in another order
 // Gives the writer the next piece of the frames: a block of the current frame, or the next frame's header.
 void cReplay::writeFrames()
 {
@@ -2929,8 +2932,8 @@ void cReplay::writeFrames()
     if (frame) {
         tReplayFrameSave* save = reinterpret_cast<tReplayFrameSave*>(WriteTmp);
         save->Marker = 0x11111113;
-        save->Data.Marker = 0x11111111;
         save->Tick = frame->FrameStartTick;
+        save->Data.Marker = 0x11111111;
         save->HoldCount = frame->HoldCount;
         const int* words = reinterpret_cast<const int*>(frame);
         int size = words[0x14 / 4];
@@ -3515,11 +3518,12 @@ unsigned int cHighlightPlaylist::getStartTick()
 
 INCLUDE_ASM("replay/replay", getEndTick__18cHighlightPlaylist);
 #ifdef SKIP_ASM
-// 86.3%: checked against the assembly; registers only
+// 87.5%: checked against the assembly; registers only
 // The tick the current slot ends at.
 unsigned int cHighlightPlaylist::getEndTick()
 {
     cHighlight* slot = Slots[Current];
+    ASSERT(slot->Frame);
     return slot->Frame->FrameStartTick + slot->Unknown04;
 }
 #endif

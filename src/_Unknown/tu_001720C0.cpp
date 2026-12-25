@@ -300,7 +300,7 @@ void cFE3DOptionScreen::addScreenEntries()
 
 INCLUDE_ASM("_Unknown/tu_001720C0", openOptionPopup__17cFE3DOptionScreen);
 #ifdef SKIP_ASM
-// 93.07%: checked against the assembly; the behaviour is the same; where the cases' shared tail is merged and the
+// 93.1%: checked against the assembly; the behaviour is the same; where the cases' shared tail is merged and the
 // order of the box stores
 void cFE3DOptionScreen::openOptionPopup()
 {
@@ -341,9 +341,9 @@ void cFE3DOptionScreen::openOptionPopup()
     case 0x16F:
         popup = new ("CreditsPopup", 0x10) cFE3DCreditsPopup(this, D_002C4930, -160.0f, 160.0f);
         popup->Font = &UnknownB50->Unknown434;
-        popup->Unknown24 = -0x23;
         popup->Unknown30 = -0x140;
         popup->Unknown34 = -0xA0;
+        popup->Unknown24 = -0x23;
         popup->Unknown3C = 0x140;
         UnknownB60 = popup;
         popup->BoxWidth = 0x140;
@@ -590,7 +590,7 @@ extern "C" void drawColourRect(void* self, int x, int y, int w, int h, const tAR
 
 INCLUDE_ASM("_Unknown/tu_001720C0", selectItem__11cFE3DWidgeti);
 #ifdef SKIP_ASM
-// 89.00%: checked against the assembly; the behaviour is the same; one nop: retail loads the first flag before the
+// 90.0%: checked against the assembly; the behaviour is the same; one nop: retail loads the first flag before the
 // loop
 void cFE3DWidget::selectItem(int index)
 {
@@ -602,6 +602,7 @@ void cFE3DWidget::selectItem(int index)
         }
         item = item->Unknown20;
     } while (item);
+    ASSERT(index >= 0);
 }
 #endif
 
@@ -903,7 +904,7 @@ void cFE3DSliderWidget::draw(cFont* font, int x, int y, float scale)
 
 INCLUDE_ASM("_Unknown/tu_001720C0", input__17cFE3DNumberWidgeti);
 #ifdef SKIP_ASM
-// 89.12%: checked against the assembly; the behaviour is the same; the masks are loaded and the pointer copied in
+// 94.9%: checked against the assembly; the behaviour is the same; the masks are loaded and the pointer copied in
 // another order
 // Steps the number to the one before or after it that its table allows.
 void cFE3DNumberWidget::input(int buttons)
@@ -913,6 +914,7 @@ void cFE3DNumberWidget::input(int buttons)
             gpBXAudio->PlayValueChange();
         }
         int* value = Unknown2C;
+        ASSERT(this);
         const char* const* allowed = Names;
         do {
             if ((buttons & 0x100008) && --*value < 0) {
@@ -1890,10 +1892,11 @@ void modeScreenSetBlendMode(cUnknown295E90* graphics, int value)
 
 INCLUDE_ASM("_Unknown/tu_001720C0", modeScreenPopViewport);
 #ifdef SKIP_ASM
-// 92.88%: checked against the assembly; the behaviour is the same; the order of the prologue
+// 95.3%: checked against the assembly; the behaviour is the same; the order of the prologue
 // Goes back to the view before (a copy of tu_0012F290's PopViewport).
 extern "C" void modeScreenPopViewport(cUnknown295E90* graphics)
 {
+    ASSERT(graphics);
     graphics->mViewportStackIdx--;
     cUnknown295E90::tView& view = graphics->ViewportStack[graphics->mViewportStackIdx];
     graphics->SetViewportWindow(view.X, view.Y, view.W, view.H);

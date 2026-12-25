@@ -564,14 +564,16 @@ bool cBoarder::checkLanding(const t4Vector& normal, float& angle, float& turn)
 
 INCLUDE_ASM("ai/boarderground", endRailslide__8cBoarder);
 #ifdef SKIP_ASM
-// 92.1%: retail keeps the last call as a jal (no sibling call) and loads the player later.
+// 96.5%: retail takes the address of Up from a0, not s0. The assertion (compiled out) is what keeps the last call a jal.
 void cBoarder::endRailslide()
 {
     if (RailslideMode) {
-            Unknown6CF4->setHeadingOffset(IsRidingFakie ? 3.1415927f : 0.0f);
+        Unknown6CF4->setHeadingOffset(IsRidingFakie ? 3.1415927f : 0.0f);
         if (static_cast<unsigned int>(Unknown6CF4->CurrentAnimID - 0xAA) < 2) {
             Unknown6CF4->changeHeadingOffset(-3.1415927f);
+            ASSERT(Unknown6CF4);
             rotateOrientation(Up, 3.1415927f);
+            ASSERT(this);
         }
     }
 }

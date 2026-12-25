@@ -391,7 +391,6 @@ void wrapAngle(float* angle)
 
 INCLUDE_ASM("fe/fe3dmodule", wrapEulerAngles__FPf);
 #ifdef SKIP_ASM
-// 93.9%: checked against the assembly; the order of the loads and stores in the second arm
 // The same rotation with its second angle brought within a quarter turn.
 t3Vector wrapEulerAngles(float* angles)
 {
@@ -402,8 +401,8 @@ t3Vector wrapEulerAngles(float* angles)
         angles[0] += 3.1415927f;
         angles[2] += 3.1415927f;
     } else if (y < -1.5707964f) {
-        angles[1] = -y - 3.1415927f;
         angles[0] += 3.1415927f;
+        angles[1] = -y - 3.1415927f;
         angles[2] += 3.1415927f;
     }
     wrapAngle(&angles[0]);
@@ -414,11 +413,12 @@ t3Vector wrapEulerAngles(float* angles)
 
 INCLUDE_ASM("fe/fe3dmodule", matrixToAngles__FPC11tDrawMatrix);
 #ifdef SKIP_ASM
-// 90.0%: checked against the assembly; the order of two loads and where the middle angle is stored
+// 91.4%: checked against the assembly; the order of two loads and where the middle angle is stored
 // The matrix's rotation as three angles.
 t3Vector matrixToAngles(const tDrawMatrix* matrix)
 {
     const float* m = reinterpret_cast<const float*>(matrix);
+    float angles[3];
     t3Vector v;
     v.Vector.Z = arcTangent2(m[1], -m[0]);
     float c = fCos(v.Vector.Z);
@@ -429,7 +429,6 @@ t3Vector matrixToAngles(const tDrawMatrix* matrix)
         v.Vector.Y = y + 0.0f;
     }
     v.Vector.X = arcTangent2(m[6], -m[10]);
-    float angles[3];
     angles[0] = v.Vector.X;
     angles[1] = v.Vector.Y;
     angles[2] = v.Vector.Z;
@@ -1071,10 +1070,11 @@ void tFE3DModule::returnToScreen(int screen)
 
 INCLUDE_ASM("fe/fe3dmodule", popHistory__11tFE3DModule);
 #ifdef SKIP_ASM
-// 67.7%: checked against the assembly; retail keeps a second copy of the entry's address for the screen number
+// 74.4%: checked against the assembly; retail keeps a second copy of the entry's address for the screen number
 void tFE3DModule::popHistory()
 {
     gFE3DHistoryCount--;
+    ASSERT(this);
     Unknown490 = gFE3DHistory[gFE3DHistoryCount].Selected;
     Unknown494 = gFE3DHistory[gFE3DHistoryCount].Player;
     UnknownScreen48C = createScreen(gFE3DHistory[gFE3DHistoryCount].Screen);

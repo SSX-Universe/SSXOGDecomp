@@ -278,62 +278,65 @@ int cPS2TexMan::AddTexture(const char* data, unsigned int width, unsigned int he
 #endif
 
 INCLUDE_ASM("render/bxps2tex", AddLockedFrameTexture__10cPS2TexManiii);
-// 91.8%: the format switch is laid out in another order, and the first member stores use other registers
+// 92.8%: the format switch is laid out in another order, and the first member stores use other registers
 #ifdef SKIP_ASM
-// 91.77%: checked against the assembly; the behaviour is the same; register allocation and the order of the branches'
+// 92.8%: checked against the assembly; the behaviour is the same; register allocation and the order of the branches'
 // loads
 int cPS2TexMan::AddLockedFrameTexture(int width, int height, int texelFormat)
 {
     switch (texelFormat) {
-    case 1: {
-        func_0025C0C8(LoadTextures[NumLoadTextures].Name, "LOCK", 5);
-        LoadTextures[NumLoadTextures].Width = width;
-        LoadTextures[NumLoadTextures].WidthLog2 = sizeLog2(width);
-        LoadTextures[NumLoadTextures].Height = height;
-        LoadTextures[NumLoadTextures].HeightLog2 = sizeLog2(height);
-        int size = width * height * 2;
-        int pages = (size + 0xFF) / 256;
-        LoadTextures[NumLoadTextures].TexelFormat = 2;
-        LoadTextures[NumLoadTextures].Kind = GM_TEXTYPE_WINDOW;
-        LoadTextures[NumLoadTextures].LodLCM = 1;
-        LoadTextures[NumLoadTextures].LodL = 0;
-        LoadTextures[NumLoadTextures].LodK = 0;
-        LoadTextures[NumLoadTextures].Size = 0;
-        LoadTextures[NumLoadTextures].LockType = GM_TEXTYPE_WINDOW;
-        LoadTextures[NumLoadTextures].NumMipLevels = 0;
-        LoadTextures[NumLoadTextures].MipKind = GM_TEXTYPE_WINDOW;
-        LoadTextures[NumLoadTextures].Size += pages;
-        LoadTextures[NumLoadTextures].DataMemory = 0;
-        LoadTextures[NumLoadTextures].Data = 0;
-        LoadTextures[NumLoadTextures].PaletteMemory = 0;
-        LoadTextures[NumLoadTextures].Palette = 0;
-        break;
+    case 1:
+        {
+            func_0025C0C8(LoadTextures[NumLoadTextures].Name, "LOCK", 5);
+            LoadTextures[NumLoadTextures].Width = width;
+            LoadTextures[NumLoadTextures].WidthLog2 = sizeLog2(width);
+            LoadTextures[NumLoadTextures].Height = height;
+            LoadTextures[NumLoadTextures].HeightLog2 = sizeLog2(height);
+            int size = width * height * 2;
+            int pages = (size + 0xFF) / 256;
+            LoadTextures[NumLoadTextures].TexelFormat = 2;
+            LoadTextures[NumLoadTextures].Kind = GM_TEXTYPE_WINDOW;
+            LoadTextures[NumLoadTextures].LodLCM = 1;
+            LoadTextures[NumLoadTextures].LodL = 0;
+            LoadTextures[NumLoadTextures].LodK = 0;
+            LoadTextures[NumLoadTextures].Size = 0;
+            LoadTextures[NumLoadTextures].LockType = GM_TEXTYPE_WINDOW;
+            LoadTextures[NumLoadTextures].NumMipLevels = 0;
+            LoadTextures[NumLoadTextures].MipKind = GM_TEXTYPE_WINDOW;
+            LoadTextures[NumLoadTextures].Size += pages;
+            LoadTextures[NumLoadTextures].DataMemory = 0;
+            LoadTextures[NumLoadTextures].Data = 0;
+            LoadTextures[NumLoadTextures].PaletteMemory = 0;
+            LoadTextures[NumLoadTextures].Palette = 0;
+            break;
+        }
+    case 3:
+        {
+            func_0025C0C8(LoadTextures[NumLoadTextures].Name, "LOCK", 5);
+            LoadTextures[NumLoadTextures].Width = width;
+            LoadTextures[NumLoadTextures].WidthLog2 = sizeLog2(width);
+            LoadTextures[NumLoadTextures].Height = height;
+            LoadTextures[NumLoadTextures].HeightLog2 = sizeLog2(height);
+            int size = width * height * 4;
+            int pages = (size + 0xFF) / 256;
+            LoadTextures[NumLoadTextures].TexelFormat = 0;
+            LoadTextures[NumLoadTextures].Kind = GM_TEXTYPE_WINDOW;
+            LoadTextures[NumLoadTextures].LodLCM = 1;
+            LoadTextures[NumLoadTextures].LodL = 0;
+            LoadTextures[NumLoadTextures].LodK = 0;
+            LoadTextures[NumLoadTextures].Size = 0;
+            LoadTextures[NumLoadTextures].LockType = GM_TEXTYPE_WINDOW;
+            LoadTextures[NumLoadTextures].NumMipLevels = 0;
+            LoadTextures[NumLoadTextures].MipKind = GM_TEXTYPE_WINDOW;
+            LoadTextures[NumLoadTextures].Size += pages;
+            LoadTextures[NumLoadTextures].DataMemory = 0;
+            LoadTextures[NumLoadTextures].Data = 0;
+            LoadTextures[NumLoadTextures].PaletteMemory = 0;
+            LoadTextures[NumLoadTextures].Palette = 0;
+            break;
+        }
     }
-    case 3: {
-        func_0025C0C8(LoadTextures[NumLoadTextures].Name, "LOCK", 5);
-        LoadTextures[NumLoadTextures].Width = width;
-        LoadTextures[NumLoadTextures].WidthLog2 = sizeLog2(width);
-        LoadTextures[NumLoadTextures].Height = height;
-        LoadTextures[NumLoadTextures].HeightLog2 = sizeLog2(height);
-        int size = width * height * 4;
-        int pages = (size + 0xFF) / 256;
-        LoadTextures[NumLoadTextures].TexelFormat = 0;
-        LoadTextures[NumLoadTextures].Kind = GM_TEXTYPE_WINDOW;
-        LoadTextures[NumLoadTextures].LodLCM = 1;
-        LoadTextures[NumLoadTextures].LodL = 0;
-        LoadTextures[NumLoadTextures].LodK = 0;
-        LoadTextures[NumLoadTextures].Size = 0;
-        LoadTextures[NumLoadTextures].LockType = GM_TEXTYPE_WINDOW;
-        LoadTextures[NumLoadTextures].NumMipLevels = 0;
-        LoadTextures[NumLoadTextures].MipKind = GM_TEXTYPE_WINDOW;
-        LoadTextures[NumLoadTextures].Size += pages;
-        LoadTextures[NumLoadTextures].DataMemory = 0;
-        LoadTextures[NumLoadTextures].Data = 0;
-        LoadTextures[NumLoadTextures].PaletteMemory = 0;
-        LoadTextures[NumLoadTextures].Palette = 0;
-        break;
-    }
-    }
+    ASSERT(texelFormat >= 0);
     int id = NumLoadTextures;
     NumLoadTextures = id + 1;
     NumLockedTextures++;
@@ -342,15 +345,16 @@ int cPS2TexMan::AddLockedFrameTexture(int width, int height, int texelFormat)
 #endif
 
 INCLUDE_ASM("render/bxps2tex", AddFrameTargetPacket__10cPS2TexManiRPUl);
-// 39.2%: SSX Tricky's draft, not yet worked on; the packet here differs
 #ifdef SKIP_ASM
-// 39.22%: checked against the assembly; the behaviour is the same; the entry's fields are read and combined in another
-// order, and the frame differs (two saved registers)
 void cPS2TexMan::AddFrameTargetPacket(int textureId, unsigned long*& packet)
 {
-    unsigned long* p = packet;
+    ASSERT(textureId < NumTextures);
     tPS2TexEntry* texture = &Textures[textureId];
+    ASSERT(texture->LockType == 3);
+    ASSERT(texture->Block >= 0);
     tPS2TexBlock* block = &Blocks[texture->Block];
+    ASSERT(block->Texture == textureId);
+    unsigned long* p = packet;
     *p++ = 0x10000005;
     p[1] = 0x1300000000000000;
     p[2] = 0x5000000400000000;
@@ -369,14 +373,13 @@ void cPS2TexMan::AddFrameTargetPacket(int textureId, unsigned long*& packet)
 #endif
 
 INCLUDE_ASM("render/bxps2tex", AddClearPacket__10cPS2TexManiRC5tARGBRPUl);
-// 59.5%: SSX Tricky's draft, not yet worked on; the packet here differs
 #ifdef SKIP_ASM
-// 59.45%: checked against the assembly; the behaviour is the same; register allocation and the order the packet words
-// are built and stored
 void cPS2TexMan::AddClearPacket(int textureId, const tARGB& colour, unsigned long*& packet)
 {
-    unsigned long* p = packet;
+    ASSERT(textureId < NumTextures);
     tPS2TexEntry* texture = &Textures[textureId];
+    ASSERT(texture->LockType == 3);
+    unsigned long* p = packet;
     union {
         float f;
         int i;
@@ -1270,16 +1273,12 @@ void cPS2TexMan::UploadImage(int textureId, int address)
 INCLUDE_ASM("render/bxps2tex", AddUploadPacket__10cPS2TexManiRPUli);
 // 64.1%: SSX Tricky's draft, not yet worked on
 #ifdef SKIP_ASM
-// 66.69%: checked against the assembly; the behaviour is the same; register allocation and where the entry's fields
-// are loaded
+// 75.1%: checked against the assembly; the behaviour is the same; registers and the order the packet words are formed.
 void cPS2TexMan::AddUploadPacket(int textureId, unsigned long*& packet, int value)
 {
     tPS2TexEntry* texture = &Textures[textureId];
-    int format = texture->TexelFormat;
-    int width = texture->Width;
-    int height = texture->Height;
     int bytes;
-    switch (format) {
+    switch (texture->TexelFormat) {
     case 0:
     case 1:
         bytes = 4;
@@ -1294,13 +1293,18 @@ void cPS2TexMan::AddUploadPacket(int textureId, unsigned long*& packet, int valu
         bytes = 0;
         break;
     }
+    int width = texture->Width;
+    int height = texture->Height;
+    unsigned long format = texture->TexelFormat;
+    char* data = texture->Data;
+    ASSERT(height <= 0x7FFF0 / (width * bytes));
+    int quadwords = (width * bytes * height) >> 4;
     int rowBlocks = width >> 6;
     if (rowBlocks <= 0) {
         rowBlocks = 1;
     }
     unsigned long* p = packet;
     *p++ = 0x10000001;
-    int quadwords = (width * bytes * height) >> 4;
     p[0] = 0;
     p[1] = 0;
     p[2] = static_cast<unsigned long>(static_cast<unsigned int>(quadwords + 6) | 0x50000000) << 32;
@@ -2775,9 +2779,9 @@ bool hasTextures(tTexStateNode* node, int a, int b)
 #endif
 
 INCLUDE_ASM("render/bxps2tex", getSortKey__16cPS2DrawStateMan);
-// 91.4%: register allocation, and where the mode is loaded
+// 96.5%: register allocation, and where the mode is loaded
 #ifdef SKIP_ASM
-// 91.35%: checked against the assembly; the behaviour is the same; register allocation, and where the mode is loaded
+// 96.4%: retail has a second block for one shader type, and loads the two state pointers the other way round.
 // The current draw state's sort key.
 int cPS2DrawStateMan::getSortKey()
 {
@@ -2790,11 +2794,11 @@ int cPS2DrawStateMan::getSortKey()
     case 1:
         mode = 0;
         break;
-    case 2:
-        mode = CurrentDrawState->State.AlphaSortKey;
-        break;
     default:
         mode = 0;
+        break;
+    case 2:
+        mode = CurrentDrawState->State.AlphaSortKey;
         break;
     }
     int type;
@@ -2839,9 +2843,9 @@ int cPS2DrawStateMan::getSortKey()
     ASSERT(static_cast<unsigned int>(depth) < 0x20);
     ASSERT(static_cast<unsigned int>(mode) < 0x400);
     ASSERT(static_cast<unsigned int>(type) < 8);
-    ASSERT(static_cast<unsigned int>(texture) < 0x800);
     ASSERT(static_cast<unsigned int>(unknown) < 8);
-    return ((depth << 27) | unknown) | ((type << 14) | (mode << 17)) | (texture << 3);
+    ASSERT(static_cast<unsigned int>(texture) < 0x800);
+    return ((depth << 27) | (texture << 3)) | ((mode << 17) | unknown) | (type << 14);
 }
 #endif
 

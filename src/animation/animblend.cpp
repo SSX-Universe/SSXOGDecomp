@@ -409,7 +409,7 @@ void tUnknown1EAC20::clearBlend()
 
 INCLUDE_ASM("animation/animblend", applyBlend__14tUnknown1EA768);
 #ifdef SKIP_ASM
-// 67.67%: checked against the assembly; the behaviour is the same; retail saves registers with sq/lq (this compiler
+// 68.2%: checked against the assembly; the behaviour is the same; retail saves registers with sq/lq (this compiler
 // uses sd) and orders the loop's steps otherwise.
 void tUnknown1EA768::applyBlend()
 {
@@ -676,7 +676,7 @@ void tUnknown1EAC20::linkBefore(tUnknown1EAC20* node)
 
 INCLUDE_ASM("animation/animblend", reset__14tUnknown1EAAF0);
 #ifdef SKIP_ASM
-// 80.00%: checked against the assembly; the behaviour is the same; retail stores 0x8 last, in the delay slot.
+// 83.0%: checked against the assembly; the behaviour is the same; retail stores 0x8 last, in the delay slot.
 void tUnknown1EAAF0::reset()
 {
     IsLooping = 0;
@@ -690,6 +690,7 @@ void tUnknown1EAAF0::reset()
     Previous = 0;
     Next = 0;
     JointCount = 0;
+    ASSERT(this);
     Weight = 1.0f;
 }
 #endif

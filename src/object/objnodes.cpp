@@ -263,19 +263,20 @@ void renderGame(cGame* game)
 
 INCLUDE_ASM("object/objnodes", render__15cTerrainObjNode);
 #ifdef SKIP_ASM
-// 68.02%: checked against the assembly; the behaviour is the same; retail forms the address of D_002852F8 once as a
+// 78.2%: checked against the assembly; the behaviour is the same; retail forms the address of D_002852F8 once as a
 // base, computes the view position between the game test and its branch, and branches on the 0x298 test the other
 // way. Retail tests the game OR the course settings (game non-null skips the second test), as written here.
 // Updates the course data for the current view.
 void cTerrainObjNode::render()
 {
+    __typeof__(D_002852F8.getGame()->CourseConf) conf = D_002852F8.getGame()->CourseConf;
     const t4Vector* position = &D_002852F8.getGame()->Views[D_002852F8.getGame()->CurrentView].View.Position;
     float range = 30000.0f;
-    if (D_002852F8.getGame() || D_002852F8.getGame()->CourseConf) {
+    if (D_002852F8.getGame() || conf) {
         if (D_002852F8.getGame()->NumViews < 2) {
-            range = D_002852F8.getGame()->CourseConf->FarClip;
+            range = conf->FarClip;
         } else {
-            range = D_002852F8.getGame()->CourseConf->SplitFarClip;
+            range = conf->SplitFarClip;
         }
     }
     listGroupsNear(&gCourseData, position, 4);
@@ -360,12 +361,11 @@ void cUnknown2B6DB0::render()
 
 INCLUDE_ASM("object/objnodes", __14cUnknownGame34i);
 #ifdef SKIP_ASM
-// 94.42%: checked against the assembly; the behaviour is the same; the prologue saves registers in another order
-// (retail forms the file name's address in v0 first).
 cUnknownGame34::cUnknownGame34(int count)
 {
     Count = count;
     FILE_exists(D_002B6D28);
+    ASSERT(count >= 0);
     void* data = FILE_loadpack(D_002B6D28, 0x10);
     int size = MEM_size(data); // the file's size
     Meshes = new (D_002B6D40, 0) tFenceMesh[count];
@@ -403,9 +403,10 @@ tFenceMesh* cUnknownGame34::allocMesh()
 
 INCLUDE_ASM("object/objnodes", freeMesh__14cUnknownGame34P10tFenceMesh);
 #ifdef SKIP_ASM
-// 66.88%: checked against the assembly; the behaviour is the same; the loop differs as in allocMesh.
+// 90.3%: checked against the assembly; the behaviour is the same; the loop differs as in allocMesh.
 void cUnknownGame34::freeMesh(tFenceMesh* mesh)
 {
+    ASSERT(this);
     tFenceMesh* m = Meshes;
     for (int i = 0; i < Count; i++, m++) {
         if (mesh == m) {

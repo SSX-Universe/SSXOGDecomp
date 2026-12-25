@@ -184,7 +184,6 @@ cReplayFrame* cReplay::findFrameToFree(cReplayFrame* frame)
 
 INCLUDE_ASM("replay/replayframes", freeOneReplayFrame__7cReplay);
 #ifdef SKIP_ASM
-// 93.8%: checked against the assembly; register use
 // Frees the next frame that is not in use, going back to the start once (SSX 3's freeOneReplayFrame).
 void cReplay::freeOneReplayFrame()
 {
@@ -196,6 +195,7 @@ void cReplay::freeOneReplayFrame()
     cReplayFrame* next = frame->Next;
     while (next->HoldCount) {
         next = next->Next;
+        ASSERT(next); // compiled out; it changes which register holds the frame
     }
     freeReplayFrame(frame);
 }

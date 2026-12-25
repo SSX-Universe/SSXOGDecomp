@@ -948,8 +948,6 @@ void cRiderMetrix::addGrab(int id)
 
 INCLUDE_ASM("ai/ridermetrix", addToHistory__12cRiderMetrixPC10tTrickName);
 #ifdef SKIP_ASM
-// 93.2%: checked against the assembly; the behaviour is the same; retail forms the history pointer at the first
-// word of an entry, ours at the second.
 // Counts how often the trick is among the last five, and adds it to them.
 int cRiderMetrix::addToHistory(const tTrickName* trick)
 {
@@ -958,7 +956,8 @@ int cRiderMetrix::addToHistory(const tTrickName* trick)
     int count = 0;
     for (int i = 0; i < 5; i++) {
         const tTrickName& entry = History[i];
-        if (entry.Word0 == word0 && entry.Word1 == word1 && trick->Bytes[2] != 0x35 && trick->Bytes[0] != 0x5C) {
+        unsigned int entryWord1 = entry.Word1;
+        if (entry.Word0 == word0 && entryWord1 == word1 && trick->Bytes[2] != 0x35 && trick->Bytes[0] != 0x5C) {
             count++;
         }
     }
@@ -982,7 +981,7 @@ void cRiderMetrix::removeHUDfx(int type)
 
 INCLUDE_ASM("ai/ridermetrix", addHUDfx__12cRiderMetrixiif);
 #ifdef SKIP_ASM
-// 74.2%: checked against the assembly; the behaviour is the same; the registers and block order of the first and
+// 78.1%: checked against the assembly; the behaviour is the same; the registers and block order of the first and
 // last searches.
 // Adds a message, in the place of one of its kind or of an old one.
 void cRiderMetrix::addHUDfx(int type, int value, float duration)
@@ -990,6 +989,7 @@ void cRiderMetrix::addHUDfx(int type, int value, float duration)
     int slot = -1;
     if (type == kHFX_TrickName || type == kHFX_RepeatTrickName) {
         for (int i = 0; i < 10; i++) {
+            ASSERT(duration >= 0);
             if (Messages[i].Type == 7) {
                 slot = i;
                 break;
@@ -1271,15 +1271,17 @@ void func_00138540(cRiderMetrix* scoring, const tTrickName* trick)
 
 INCLUDE_ASM("ai/ridermetrix", isCommentedOn__12cRiderMetrix);
 #ifdef SKIP_ASM
-// 50.5%: checked against the assembly; the behaviour is the same; retail reads the rider before the game and tests
-// the sign with slti, and the order of the prologue.
 // Whether the rider is the one followed and not in a replayed part.
 bool cRiderMetrix::isCommentedOn()
 {
+    ASSERT(Rider);
     bool result = false;
     cBoarder* rider = Rider;
     if (D_002852F8.getGame()->isFocusRider(rider->AIIndex)) {
-        result = Rider->FinishTime < 0;
+        result = false;
+        if (Rider->FinishTime < 0) {
+            result = true;
+        }
     }
     return result;
 }
