@@ -39,8 +39,8 @@ void drawWideTextAligned(cFont* font, int x, int y, const unsigned short* text, 
 extern cPadCache gPadCache;
 extern const int D_002B0BA0[][18];
 class cUnknownTextTable;
-const unsigned short* func_00234E80(cUnknownTextTable* table, int id);
-#define TEXT(id) func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), id)
+const unsigned short* LOCALE_getstr(cUnknownTextTable* table, int id);
+#define TEXT(id) LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), id)
 bool isInTweenWindow(float x, float length, float rate);
 void getTweenTime(float* value, float* period);
 void restoreTweenTime(float value, float period);
@@ -1778,7 +1778,7 @@ extern "C" void autoLoadOptions()
         case 0:
             card.SetDevice(0);
             state++;
-            card.func_00210ED8(0);
+            card.setFileType(0);
             break;
         case 1:
             card.CheckDevice();
@@ -1856,7 +1856,7 @@ INCLUDE_ASM("_Unknown/tu_001720C0", setColour__9c2DRenderRC5tARGB);
 #ifdef SKIP_ASM
 void c2DRender::setColour(const tARGB& colour)
 {
-    func_00177900(colour.A, colour.R, colour.G, colour.B);
+    setColourValues(colour.A, colour.R, colour.G, colour.B);
 }
 #endif
 

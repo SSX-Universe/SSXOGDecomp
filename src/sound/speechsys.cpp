@@ -12,19 +12,19 @@ void bxLogPrint(const char* format, ...); // a print (unnamed)
 
 // The speech library and libc (unnamed here). By their use against Tricky's code: SPCH_AddBank is
 // SPCH_AddBank, SPCH_FreeBank SPCH_FreeBank, SPCH_Play SPCH_Play, SPCH_GetSampleDataRate SPCH_GetSampleDataRate,
-// SPCH_Init SPCH_Init, SPCH_Deinit SPCH_Deinit; func_00243820 takes a loaded event file and the channel.
+// SPCH_Init SPCH_Init, SPCH_Deinit SPCH_Deinit; SPCH_AddEventDB takes a loaded event file and the channel.
 extern "C" {
 int sprintf(char* out, const char* format, ...); // libc
 int func_0025E858(char* dest, const char* format, va_list args); // vsprintf
-void* func_0023BD30(void* dest, const void* src, int size);
+void* MEM_bcopy(void* dest, const void* src, int size);
 int SPCH_AddBank(void* header);
 void SPCH_FreeBank(int bank);
 void SPCH_Play(int index);
 int SPCH_GetSampleDataRate(int rate, int bits, int channels);
 void SPCH_Init(int (*play)(tSpeechSample*), int random, int sampleDataRate);
-long func_00242E28(int count);
+long SPCH_InitBankTable(int count);
 void SPCH_Deinit();
-int func_00243820(void* events, int index);
+int SPCH_AddEventDB(void* events, int index);
 }
 
 INCLUDE_ASM("sound/speechsys", speechPrintNothing__FPce);
@@ -59,7 +59,7 @@ INCLUDE_ASM("sound/speechsys", speechCopy__FPvPCvl);
 // A copy function for the speech library.
 void speechCopy(void* dest, const void* src, long size)
 {
-    func_0023BD30(dest, src, size);
+    MEM_bcopy(dest, src, size);
 }
 #endif
 
@@ -159,7 +159,7 @@ void cSpeechInstance::LoadConfig(int index, const char* section)
                 file.AssignString("BASEPATH", mBasePath);
                 sprintf(path, "%seventdat\\event.dat", mBasePath);
                 mEventData[mNumEventData] = REAL__loadfileadr_(path, 0);
-                func_00243820(mEventData[mNumEventData], index);
+                SPCH_AddEventDB(mEventData[mNumEventData], index);
                 mNumEventData++;
             }
             if (stricmp_("BANK", key) == 0) {
@@ -339,7 +339,7 @@ void cSpeechSys::SPEECH_Init()
     int random = gpSpeechSys->SndRand();
     bxLogPrint("SPCH_Init: rNum=%d\n", random);
     SPCH_Init(speechFindBank, random, sampleDataRate);
-    func_00242E28(60);
+    SPCH_InitBankTable(60);
 }
 #endif
 

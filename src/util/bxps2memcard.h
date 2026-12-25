@@ -37,7 +37,7 @@ public:
     cPS2MemCard();
     ~cPS2MemCard();
     void Init();
-    void func_00210ED8(int mode);
+    void setFileType(int mode);
     void SetDevice(int device);
     void GetDir();
     void StartGetSaveDir();
@@ -72,11 +72,11 @@ public:
     bool IsInvalid(int device);
     int GetFreeSpace(int device);
     bool IsAvailable(int device);
-    bool func_00211E80(int device);
+    bool hasDeviceError(int device);
     bool IsFormatted(int device);
     bool CardChanged(int device);
     void GetStatus(int device, unsigned short* text);
-    int func_00212088(); // how many cards are available
+    int countAvailableDevices(); // how many cards are available
     void GetFileSlotName(int slot, char* name);
     void GetTitleString(int slot, unsigned short* title);
     void SetTitleString(const char* title);
@@ -86,7 +86,7 @@ public:
     bool IsFileSlotDisabled(int slot);
     void Update();
     void DisableFullSlots();
-    void func_00213018(int slot); // fills the slot in from the file name and title in use
+    void initFileEntry(int slot); // fills the slot in from the file name and title in use
     void CleanUp();
     bool IsSystemError(int result);
 
@@ -98,7 +98,7 @@ public:
     static int SpaceRequired(int size) { return (size + 0x3FF) / 1024 + 0x8A; }
 
     /* 0x000 */ int State;
-    /* 0x004 */ int Unknown04; // func_00210ED8's argument
+    /* 0x004 */ int Unknown04; // setFileType's argument
     /* 0x008 */ int Unknown08;
     /* 0x00C */ int Device; // the current device
     /* 0x010 */ int MaxFiles;

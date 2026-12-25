@@ -16,10 +16,10 @@ extern "C" void MIX_setclip(int voice, int level)
             psmv->pclip = static_cast<SFILTERNODE*>(SNDMEMI_allocz(0x40));
             psmv->pclip->priority = 2;
             psmv->pclip->restorefn = 0;
-            func_00233260(psmv->pclip);
+            SFILTER_clipinit(psmv->pclip);
             SFILTER_add(&psmv->filterhead, psmv->pclip);
         }
-        func_00233270(psmv->pclip, level);
+        SFILTER_clipsetlevel(psmv->pclip, level);
     } else if (psmv->pclip != 0) {
         SFILTER_remove(&psmv->filterhead, psmv->pclip);
         SNDMEMI_free(psmv->pclip);

@@ -938,7 +938,7 @@ INCLUDE_ASM("_Unknown/tu_001EC068", sendShadowMatrices__14tUnknown1EE3E8PCcPv);
 void tUnknown1EE3E8::sendShadowMatrices(const char* data, void* object)
 {
     unsigned long* first = D_002913B0.VifPtr;
-    static_cast<cPlayerShadow*>(object)->func_001C1A88(D_002913B0.VifPtr);
+    static_cast<cPlayerShadow*>(object)->writeProjectionPacket(D_002913B0.VifPtr);
     unsigned long* start = D_002913B0.VifPtr;
     start[0] = 0x60000066;
     start[2] = 0x1100000000000000;

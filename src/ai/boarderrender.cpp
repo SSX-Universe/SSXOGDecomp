@@ -511,7 +511,7 @@ void cSnowStrips::render()
                     previous[k] = point;
                 }
                 lastV = v;
-                D_00295E90.func_0011ED58(count, vertices, 0);
+                D_00295E90.boarderrenderRenderStrip(count, vertices, 0);
             }
         }
         D_00295E90.SetDepthMask(0);
@@ -1120,7 +1120,7 @@ void cCarveSpray::render()
             fan[count].Position = newest.Unknown00[i];
             count++;
         }
-        D_00295E90.func_0011ED58(count, fan, 0);
+        D_00295E90.boarderrenderRenderStrip(count, fan, 0);
         tBxVertex vertices[150];
         for (int band = 1; band < 4; band++) {
             int count = 0;
@@ -1152,13 +1152,13 @@ void cCarveSpray::render()
                 count++;
                 if (particle->Unknown9C) {
                     if (count >= 3) {
-                        D_00295E90.func_0011ED58(count, vertices, 0);
+                        D_00295E90.boarderrenderRenderStrip(count, vertices, 0);
                     }
                     count = 0;
                 }
             }
             if (count >= 3) {
-                D_00295E90.func_0011ED58(count, vertices, 0);
+                D_00295E90.boarderrenderRenderStrip(count, vertices, 0);
             }
         }
         D_00295E90.SetDepthMask(0);
@@ -1856,14 +1856,14 @@ void cBoardTrailRing::renderSide(int side)
         odd = !odd;
         if (Records[index].IsEnd) {
             if (count >= 3) {
-                D_00295E90.func_0011ED58(count, vertices, 0);
+                D_00295E90.boarderrenderRenderStrip(count, vertices, 0);
             }
             count = 0;
         }
         index--;
     }
     if (count >= 3) {
-        D_00295E90.func_0011ED58(count, vertices, 0);
+        D_00295E90.boarderrenderRenderStrip(count, vertices, 0);
     }
 }
 #endif
@@ -2198,7 +2198,7 @@ void cBoarderRender::update()
 
 INCLUDE_ASM("ai/boarderrender", updateLights__14cBoarderRender);
 #ifdef SKIP_ASM
-void func_0021D410(cCourseData* table, const t4vect* position, tBoarderRenderVector* ambient,
+void getCourseLight(cCourseData* table, const t4vect* position, tBoarderRenderVector* ambient,
     tBoarderRenderVector* colours, tBoarderRenderVector* directions);
 
 // Takes the light at the rider from the world: an ambient colour and three lights, and their sum in Unknown470.
@@ -2208,7 +2208,7 @@ void cBoarderRender::updateLights()
         const t4Matrix& matrix = RiderMatrix;
         t4Vector position(matrix.Rows[3].Vector.X, matrix.Rows[3].Vector.Y, matrix.Rows[3].Vector.Z,
                           matrix.Rows[3].Vector.W);
-        func_0021D410(&gCourseData, reinterpret_cast<const t4vect*>(&position), &Ambient, LightColours, LightDirections);
+        getCourseLight(&gCourseData, reinterpret_cast<const t4vect*>(&position), &Ambient, LightColours, LightDirections);
     }
     Ambient += Spray->Emitters.GlowLight;
     TotalLight = Ambient;
@@ -2591,11 +2591,11 @@ void cUnknown295E90::SetBlendMode(int value)
 }
 #endif
 
-INCLUDE_ASM("ai/boarderrender", func_0011ED58__14cUnknown295E90iPC9tBxVertexi);
+INCLUDE_ASM("ai/boarderrender", boarderrenderRenderStrip__14cUnknown295E90iPC9tBxVertexi);
 #ifdef SKIP_ASM
-void cUnknown295E90::func_0011ED58(int numVertices, const tBxVertex* vertices, int unknown)
+void cUnknown295E90::boarderrenderRenderStrip(int numVertices, const tBxVertex* vertices, int unknown)
 {
-    D_002913B0.func_001C6BF8(numVertices, vertices);
+    D_002913B0.RenderPointStrip(numVertices, vertices);
 }
 #endif
 

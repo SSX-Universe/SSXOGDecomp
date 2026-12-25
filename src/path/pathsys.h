@@ -86,7 +86,7 @@ class cAIPath : public cPath {
 public:
     int initPath(char* data); // descriptive name: reads PathAttributes, then the path
     t4Vector getResetPos(float& dist) const; // SSX 3 name
-    bool func_0019C170(float dist); // false inside a reset zone with argument 0x45 (SSX 3's isResetPermitted)
+    bool canResetAt(float dist); // false inside a reset zone with argument 0x45 (SSX 3's isResetPermitted)
 
     /* 0x38 */ int PathAttributes; // the first word of its data (Tricky's PathAttributes or IsResetPath?)
 };
@@ -121,7 +121,7 @@ public:
     // Looks for an event path with an event of a type with an argument.
     cEventPath* findTrackPathWithEvent(int type, int arg);
     // The index of a path, or -1 (SSX 3's getTrackPathIndex and getAIPathIndex).
-    int func_0019C9A8(cEventPath* path);
+    int getTrackPathIndex(cEventPath* path);
     int getTrackPathIndex(cAIPath* path);
 
     /* 0x00 */ int NumTrackPaths;

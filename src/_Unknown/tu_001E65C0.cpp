@@ -112,7 +112,7 @@ void func_001E6620(tBoarderRenderRecord* record, tBoarderRenderMatrix* newest)
             inner.Position = rows[1];
             count += 2;
         }
-        D_00295E90.func_0011ED58(count, vertices, 0);
+        D_00295E90.boarderrenderRenderStrip(count, vertices, 0);
     }
     // the second
     {
@@ -151,7 +151,7 @@ void func_001E6620(tBoarderRenderRecord* record, tBoarderRenderMatrix* newest)
             inner.Position = rows[1];
             count += 2;
         }
-        D_00295E90.func_0011ED58(count, vertices, 0);
+        D_00295E90.boarderrenderRenderStrip(count, vertices, 0);
     }
 
     D_00295E90.SetPixelTest(0, 2, 0.08f);
@@ -209,7 +209,7 @@ INCLUDE_ASM("_Unknown/tu_001E65C0", func_001E6B58__FP14cUnknown295E90iPC9tBxVert
 #ifdef SKIP_ASM
 void func_001E6B58(cUnknown295E90*, int count, const tBxVertex* vertices)
 {
-    D_002913B0.func_001C6BF8(count, vertices);
+    D_002913B0.RenderPointStrip(count, vertices);
 }
 #endif
 

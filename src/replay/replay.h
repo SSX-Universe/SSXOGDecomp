@@ -203,7 +203,7 @@ public:
     int removeCameraCut(int arg);
     void initCameras();
     void freeReplayFrame(cReplayFrame* frame);
-    cReplayFrame* func_001937D8(cReplayFrame* frame);
+    cReplayFrame* findFrameToFree(cReplayFrame* frame);
     void freeOneReplayFrame();
     bool load(char** data);
     void func_00191728(cReplayFrame* frame);

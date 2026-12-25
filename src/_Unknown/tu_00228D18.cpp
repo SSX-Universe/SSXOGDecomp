@@ -866,11 +866,11 @@ extern "C" void SNDI_patchtohdr(void* data, SNDSAMPLEFORMAT* format, SNDSAMPLEAT
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00228D18", func_0022A770);
+INCLUDE_ASM("_Unknown/tu_00228D18", SNDI_buildazimuthgains);
 #ifdef SKIP_ASM
 // 76.0%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 // Builds the table of how loud each output channel is for each of 256 azimuths, from where the speakers are.
-extern "C" void func_0022A770(void)
+extern "C" void SNDI_buildazimuthgains(void)
 {
     int count;
     int i;
@@ -920,10 +920,10 @@ extern "C" void func_0022A770(void)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00228D18", func_0022AA80);
+INCLUDE_ASM("_Unknown/tu_00228D18", SNDDRV_azimuthgains);
 #ifdef SKIP_ASM
 // The level of each output channel for an azimuth.
-extern "C" void func_0022AA80(int azimuth, signed char* levels)
+extern "C" void SNDDRV_azimuthgains(int azimuth, signed char* levels)
 {
     int index = azimuth >> 8;
 

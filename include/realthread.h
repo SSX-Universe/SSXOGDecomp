@@ -15,9 +15,9 @@ extern tSemaLock gSemaOwners[]; // by semaphore id
 
 extern "C" {
 int createThreadLock(void);
-void func_0023EA58(int sema);
+void destroyThreadLock(int sema);
 void takeThreadLock(int sema);
-void func_0023EA60(int sema);
+void releaseThreadLock(int sema);
 void TIMER_addtask(void (*callback)(void));
 void TIMER_removetask(void (*callback)(void));
 // Runs the exit functions, last one first, and forgets them. REAL_exit then stops the program with a break.
@@ -25,7 +25,7 @@ void REAL_restore(void);
 void REAL_exit(void);
 void REAL_addexit(void (*func)(void));
 void REAL_removeexit(void (*func)(void));
-void func_0023EA48(int sema);
+void SEMA_signal(int sema);
 
 // EA realcore threads (names from SSX 3, whose THREAD is smaller). Size 0x1C.
 struct THREAD {
@@ -55,16 +55,16 @@ int THREAD_testexit(THREAD* thread);
 // Waits until that call returns 0; returns 1.
 int THREAD_waitexit(THREAD* thread);
 // Descriptive name: THREAD_exit (SSX 3 leaves it unnamed).
-// Ends the calling thread. A synchronous task (func_0023EED8) frees its stack.
+// Ends the calling thread. A synchronous task (THREAD_freeendedstack) frees its stack.
 void THREAD_exit(void);
-int func_0023EED8(void);
+int THREAD_freeendedstack(void);
 // The timer callback that wakes the threads whose sleep is over.
 void wakeSleepers(void);
 // A semaphore that starts at 0, and calls that pass on to the kernel's.
 int createSemaphore(void);
-void func_0023EA40(int sema);
-void func_0023EA50(int sema);
-int func_0023EDF0(int sema);
+void SEMA_delete(int sema);
+void SEMA_wait(int sema);
+int SEMA_poll(int sema);
 // Gives up the processor for ms milliseconds, or with 0 just lets other threads of the same priority run.
 void THREAD_yield(int ms);
 void THREAD_yieldticks(int ticks);

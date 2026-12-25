@@ -33,7 +33,7 @@ float tweenFloat(float from, float to);
 int findIconObject(int number, int bits);
 extern cApplication D_002852F8;
 class cUnknownTextTable;
-const unsigned short* func_00234E80(cUnknownTextTable* table, int id);
+const unsigned short* LOCALE_getstr(cUnknownTextTable* table, int id);
 int textLength(const unsigned short* text);
 void blankForMovie();
 void playMovie(const char* name);
@@ -1897,7 +1897,7 @@ INCLUDE_ASM("fe/fe3dscreen", getUnquotedText__11cFE3DScreeni);
 unsigned short* cFE3DScreen::getUnquotedText(int id)
 {
     unsigned short* text = const_cast<unsigned short*>(
-        func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), id));
+        LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), id));
     if (*text == '"') {
         text++;
     }

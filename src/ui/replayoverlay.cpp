@@ -84,7 +84,7 @@ struct tUnknownGameView { // the members of cGame two functions here set
     int Unknown298;
 };
 class cUnknownTextTable;
-const unsigned short* func_00234E80(cUnknownTextTable* table, int id);
+const unsigned short* LOCALE_getstr(cUnknownTextTable* table, int id);
 extern cPadCache gPadCache;
 #include "main/gametable.h"
 extern cGameData gGameData;
@@ -159,7 +159,7 @@ static inline void setViewIfLive(cReplay* replay, int view) // descriptive name 
 // Descriptive name: a text of the application's table.
 static inline const unsigned short* appText(int id)
 {
-    return func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), id);
+    return LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), id);
 }
 static inline cPadDevice* padOf(const void* player)
 {
@@ -178,7 +178,7 @@ INCLUDE_ASM("ui/replayoverlay", __21cReplayControlOverlay);
 cReplayControlOverlay::cReplayControlOverlay()
 {
     reinterpret_cast<cUnknown18A0E0*>(Unknown3A8)->func_0018A0E0();
-    copyText(Title, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x9C));
+    copyText(Title, LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x9C));
     MessageFont = D_002852F8.getGame()->MenuFont;
     tRect rect;
     MessageFont->textExtent(Title, &rect, 1.0f);
@@ -1478,10 +1478,10 @@ void cReplayOverlay::setState(int state)
         }
         break;
     case 4:
-        setMessage(func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0xBA),
-                      func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0xB4),
-                      func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x77), 0,
-                      func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x78));
+        setMessage(LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0xBA),
+                      LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0xB4),
+                      LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x77), 0,
+                      LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x78));
         State = state;
         return;
     default:
@@ -1612,10 +1612,10 @@ void cReplayOverlay::drawReplayMenu()
 {
     D_00295E90.SetDrawLayer(0x12);
     const unsigned short* lines[3];
-    lines[0] = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0xB6);
-    lines[1] = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0xBA);
-    lines[2] = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x1D3);
-    const unsigned short* title = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0xB9);
+    lines[0] = LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0xB6);
+    lines[1] = LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0xBA);
+    lines[2] = LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x1D3);
+    const unsigned short* title = LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0xB9);
     drawDialogue(static_cast<cBackdropOverlay*>(this), title, lines, 3, SelectedLine, 0x58);
 }
 #endif
@@ -1670,7 +1670,7 @@ INCLUDE_ASM("ui/replayoverlay", replaySetColour__9c2DRenderRC14tUnknownColour);
 #ifdef SKIP_ASM
 void c2DRender::replaySetColour(const tUnknownColour& colour)
 {
-    func_00177900(colour.R, colour.G, colour.B, colour.A);
+    setColourValues(colour.R, colour.G, colour.B, colour.A);
 }
 #endif
 

@@ -24,7 +24,7 @@ tInstanceRecord* findCourseInstance(cCourseData* table, tInstanceId ref);
 extern cCourseData gCourseData;
 #include "ai/riderscore.h"
 
-extern "C" int func_0021C970(cCourseData* table, const t4Vector& position, const t4Vector& direction,
+extern "C" int findRailCrossing(cCourseData* table, const t4Vector& position, const t4Vector& direction,
                              tIntersectInfo* info);
 extern "C" float evLand(cRiderMetrix* scoring, int which, int fakie, int steep);
 // A row of a matrix copied component by component (descriptive name).
@@ -530,7 +530,7 @@ void cBoarder::catchRail()
 {
     tIntersectInfo info;
     t4Vector direction = !Velocity;
-    if (!func_0021C970(&gCourseData, Position, direction, &info)) {
+    if (!findRailCrossing(&gCourseData, Position, direction, &info)) {
         return;
     }
     if (direction * info.Inorm < 0.0f) {

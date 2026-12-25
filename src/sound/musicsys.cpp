@@ -14,25 +14,25 @@
 
 extern "C" int sprintf(char* out, const char* format, ...); // libc
 
-// The sound library and its music player (unnamed here). By their use: func_00228098 gives the stream of a
+// The sound library and its music player (unnamed here). By their use: SNDGRAPH_getstream gives the stream of a
 // player (Tricky reads it from its player table), SNDSTRM_pitchmult is Tricky's SNDSTRM_pitchmult, SNDSTRM_vol
 // SNDSTRM_vol, SNDSTRM_autovol SNDSTRM_autovol, SNDSTRM_status SNDSTRM_status, func_00227498
-// SNDSTRM_requeststatus, func_00228138 PATH_event, func_00227F80 PATH_status,
-// func_002281C0 PATH_destroy, func_00227B10 PATH_createstream and func_00227F00 the memory a player needs.
+// SNDSTRM_requeststatus, SNDGRAPH_jump PATH_event, SNDGRAPH_getplayingnode PATH_status,
+// SNDGRAPH_destroy PATH_destroy, SNDGRAPH_play PATH_createstream and SNDGRAPH_overhead the memory a player needs.
 extern "C" {
-int func_00228098(int player);
+int SNDGRAPH_getstream(int player);
 int SNDSTRM_pitchmult(int stream, int pitch);
 int SNDSTRM_vol(int stream, int volume);
 int SNDSTRM_autovol(int stream, int fadetime, int volume);
 int SNDSTRM_status(int stream, SNDSTREAMSTATUS* status);
-int func_00228138(int player, int value, int flag);
-int func_00227DA8(int player, int value);
-int func_002280E8(int player, int value);
-int func_00227F30(int player, int value);
-int func_00227F80(int player, void* status);
-int func_002281C0(int player);
-int func_00227F00(int requests, int packets);
-int func_00227B10(void* pathFile, const char* name, int arg2, SNDPLAYOPTS* opts, int requests, int packets,
+int SNDGRAPH_jump(int player, int value, int flag);
+int SNDGRAPH_gotokey(int player, int value);
+int SNDGRAPH_setkey(int player, int value);
+int SNDGRAPH_setleadtime(int player, int value);
+int SNDGRAPH_getplayingnode(int player, void* status);
+int SNDGRAPH_destroy(int player);
+int SNDGRAPH_overhead(int requests, int packets);
+int SNDGRAPH_play(void* pathFile, const char* name, int arg2, SNDPLAYOPTS* opts, int requests, int packets,
                   void* buffer, int size);
 }
 
@@ -49,7 +49,7 @@ cMusicStream::cMusicStream(const char* path, const char* name, cMonitor* monitor
       mBeatsPerPhrase(8), mPhraseAlign(16), mDelayCount(0), mDelayFeedback(90), mDelayTime(100), mDelayLevel(50),
       mPathLevel(100), mAsyncLevel(100)
 {
-    int size = func_00227F00(10, 300) + 0x20000;
+    int size = SNDGRAPH_overhead(10, 300) + 0x20000;
     mpStreamBuffer = new ("PathfinderStream", 0) char[size];
     gMusicSys->mParser.rewind();
     if (gMusicSys->mParser.FindSection(name)) {
@@ -94,7 +94,7 @@ cMusicStream::cMusicStream(const char* path, const char* name, cMonitor* monitor
     sprintf(file, "%s%s", path, mMusData);
     monitor->OPTS_ScaleVol(mPathLevel / 100.0f);
     monitor->OPTS_ScaleVol(0.75f);
-    mHandle = func_00227B10(mPathFile, file, 2000, monitor->OPTS_Current(), 10, 300, mpStreamBuffer, size);
+    mHandle = SNDGRAPH_play(mPathFile, file, 2000, monitor->OPTS_Current(), 10, 300, mpStreamBuffer, size);
 }
 #endif
 
@@ -103,7 +103,7 @@ INCLUDE_ASM("sound/musicsys", _$_12cMusicStream);
 cMusicStream::~cMusicStream()
 {
     gMusicSys->ASYNCSYS_Cancel(mBank);
-    func_002281C0(mHandle);
+    SNDGRAPH_destroy(mHandle);
     if (mpStreamBuffer) {
         delete[] mpStreamBuffer;
     }
@@ -117,7 +117,7 @@ INCLUDE_ASM("sound/musicsys", Pause__12cMusicStream);
 #ifdef SKIP_ASM
 void cMusicStream::Pause()
 {
-    SNDSTRM_pitchmult(func_00228098(mHandle), 0);
+    SNDSTRM_pitchmult(SNDGRAPH_getstream(mHandle), 0);
 }
 #endif
 
@@ -125,7 +125,7 @@ INCLUDE_ASM("sound/musicsys", Resume__12cMusicStream);
 #ifdef SKIP_ASM
 void cMusicStream::Resume()
 {
-    SNDSTRM_pitchmult(func_00228098(mHandle), 0x1000);
+    SNDSTRM_pitchmult(SNDGRAPH_getstream(mHandle), 0x1000);
 }
 #endif
 
@@ -133,7 +133,7 @@ INCLUDE_ASM("sound/musicsys", sendEvent__12cMusicStreami);
 #ifdef SKIP_ASM
 void cMusicStream::sendEvent(int value)
 {
-    func_00228138(mHandle, value, 0);
+    SNDGRAPH_jump(mHandle, value, 0);
 }
 #endif
 
@@ -141,7 +141,7 @@ INCLUDE_ASM("sound/musicsys", sendUrgentEvent__12cMusicStreami);
 #ifdef SKIP_ASM
 void cMusicStream::sendUrgentEvent(int value)
 {
-    func_00227DA8(mHandle, value);
+    SNDGRAPH_gotokey(mHandle, value);
 }
 #endif
 
@@ -149,7 +149,7 @@ INCLUDE_ASM("sound/musicsys", SetControl__12cMusicStreami);
 #ifdef SKIP_ASM
 void cMusicStream::SetControl(int value)
 {
-    func_002280E8(mHandle, value);
+    SNDGRAPH_setkey(mHandle, value);
 }
 #endif
 
@@ -157,7 +157,7 @@ INCLUDE_ASM("sound/musicsys", SetLatency__12cMusicStreami);
 #ifdef SKIP_ASM
 void cMusicStream::SetLatency(int value)
 {
-    func_00227F30(mHandle, value);
+    SNDGRAPH_setleadtime(mHandle, value);
 }
 #endif
 
@@ -173,7 +173,7 @@ void cMusicStream::updateVolume()
             volume = mVolume * (mPathLevel / 100.0f);
         }
         volume *= gMusicVolumeScale;
-        int handle = func_00228098(mHandle);
+        int handle = SNDGRAPH_getstream(mHandle);
         signed char level = static_cast<signed char>(SNDOPTS_FMAX(SNDOPTS_MIN(volume, 127.0f), 0.0f));
         SNDSTRM_vol(handle, level);
     }
@@ -184,7 +184,7 @@ INCLUDE_ASM("sound/musicsys", FadeOut__12cMusicStreamf);
 #ifdef SKIP_ASM
 void cMusicStream::FadeOut(float seconds)
 {
-    SNDSTRM_autovol(func_00228098(mHandle), static_cast<int>(seconds * 1000.0f), 0);
+    SNDSTRM_autovol(SNDGRAPH_getstream(mHandle), static_cast<int>(seconds * 1000.0f), 0);
     mFadingOut = 1;
 }
 #endif
@@ -210,7 +210,7 @@ INCLUDE_ASM("sound/musicsys", getPlayingNode__12cMusicStream);
 int cMusicStream::getPlayingNode()
 {
     int info[4];
-    func_00227F80(mHandle, info);
+    SNDGRAPH_getplayingnode(mHandle, info);
     return info[0];
 }
 #endif
@@ -219,7 +219,7 @@ INCLUDE_ASM("sound/musicsys", GetStatus__12cMusicStreamP15SNDSTREAMSTATUS);
 #ifdef SKIP_ASM
 int cMusicStream::GetStatus(SNDSTREAMSTATUS* overhead)
 {
-    return SNDSTRM_status(func_00228098(mHandle), overhead);
+    return SNDSTRM_status(SNDGRAPH_getstream(mHandle), overhead);
 }
 #endif
 
@@ -735,7 +735,7 @@ INCLUDE_ASM("sound/musicsys", MUSIC_GetStreamHandle__9cMusicSys);
 int cMusicSys::MUSIC_GetStreamHandle()
 {
     if (mSongInstance) {
-        return func_00228098(mSongInstance->mHandle);
+        return SNDGRAPH_getstream(mSongInstance->mHandle);
     }
     return -1;
 }
@@ -749,11 +749,11 @@ cMusicStream* cMusicSys::MUSIC_Current()
 }
 #endif
 
-INCLUDE_ASM("sound/musicsys", func_00207770__FPv);
+INCLUDE_ASM("sound/musicsys", musicSysFreeBlock__FPv);
 #ifdef SKIP_ASM
 // The same code as operator delete (the block goes back to the pool it lies in). Nothing in this file calls
 // either copy: the destructors call __builtin_delete and __builtin_vec_delete.
-void func_00207770(void* block)
+void musicSysFreeBlock(void* block)
 {
     if (isInPool(&D_00298590, block)) {
         MemPool_Free(&D_00298590, block);
@@ -765,9 +765,9 @@ void func_00207770(void* block)
 }
 #endif
 
-INCLUDE_ASM("sound/musicsys", func_002077D8__FPv);
+INCLUDE_ASM("sound/musicsys", musicSysFreeArray__FPv);
 #ifdef SKIP_ASM
-void func_002077D8(void* block)
+void musicSysFreeArray(void* block)
 {
     if (isInPool(&D_00298590, block)) {
         MemPool_Free(&D_00298590, block);

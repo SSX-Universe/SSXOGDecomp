@@ -8,7 +8,7 @@
 
 extern void (*tmrsub[8])(void);
 int tmrint(int cause);
-extern "C" void func_002353A0(unsigned long* registers); // saves the FPU registers
+extern "C" void savefloatregisters(unsigned long* registers); // saves the FPU registers
 extern "C" void loadfloatregs(unsigned long* registers); // restores them
 
 // EE timer 1.
@@ -78,7 +78,7 @@ int tmrint(int cause)
 {
     unsigned long registers[32];
     int i;
-    func_002353A0(registers);
+    savefloatregisters(registers);
     T1_COMP = uSecTime + T1_COMP - T1_COUNT;
     T1_COUNT = 0;
     T1_MODE |= 0x400;
@@ -96,9 +96,9 @@ int tmrint(int cause)
 
 // The original is assembly: saves the 32 float registers, 8 bytes each. No C++ without inline assembly reaches them
 // (include/eeasm.h).
-INCLUDE_ASM("realcore/system/ps2/inittmr", func_002353A0);
+INCLUDE_ASM("realcore/system/ps2/inittmr", savefloatregisters);
 #ifdef SKIP_ASM
-void func_002353A0(unsigned long* registers)
+void savefloatregisters(unsigned long* registers)
 {
     EE_SAVE_FPR(0, 0, registers);
     EE_SAVE_FPR(1, 0x08, registers);
@@ -135,7 +135,7 @@ void func_002353A0(unsigned long* registers)
 }
 #endif
 
-// The original is assembly: restores what func_002353A0 saved.
+// The original is assembly: restores what savefloatregisters saved.
 INCLUDE_ASM("realcore/system/ps2/inittmr", loadfloatregs);
 #ifdef SKIP_ASM
 void loadfloatregs(unsigned long* registers)

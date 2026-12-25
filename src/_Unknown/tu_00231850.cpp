@@ -30,8 +30,8 @@ extern unsigned char kDecodeCodeTable[2][256]; // the code for the next 8 bits, 
 extern DECODETABLEENTRY kDecodeTable[29];
 
 extern "C" {
-void func_00231850(UTALKSTATE* state, int voiced, float* sample, int stride);
-void func_00231BC8(const float* ref, float* lpc);
+void MUT_decodeexcitation(UTALKSTATE* state, int voiced, float* sample, int stride);
+void MUT_reftolpc(const float* ref, float* lpc);
 void lpcsynthesis(int count, const float* lpc, float* history, float* data);
 }
 
@@ -70,12 +70,12 @@ static inline void interpolate(float* sample)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00231850", func_00231850);
+INCLUDE_ASM("_Unknown/tu_00231850", MUT_decodeexcitation);
 #ifdef SKIP_ASM
 // 96.2%: same logic, checked against the assembly; register choice and instruction order differ
 // Decodes one subframe's excitation, 108 samples or every other one of them. Voiced frames use the variable-length
 // code: symbols 4 and up are values, 2-3 a run of zeros, 0-1 an escape. Unvoiced frames use 2-bit codes.
-extern "C" void func_00231850(UTALKSTATE* state, int voiced, float* sample, int stride)
+extern "C" void MUT_decodeexcitation(UTALKSTATE* state, int voiced, float* sample, int stride)
 {
     int table;
     int index;
@@ -137,10 +137,10 @@ extern "C" void func_00231850(UTALKSTATE* state, int voiced, float* sample, int 
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00231850", func_00231BC8);
+INCLUDE_ASM("_Unknown/tu_00231850", MUT_reftolpc);
 #ifdef SKIP_ASM
 // The 12 reflection coefficients into the synthesis filter's (lattice to direct form, through the impulse response).
-extern "C" void func_00231BC8(const float* ref, float* lpc)
+extern "C" void MUT_reftolpc(const float* ref, float* lpc)
 {
     float u[12];
     float y[12];
@@ -168,12 +168,12 @@ extern "C" void func_00231BC8(const float* ref, float* lpc)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00231850", func_00231CE0);
+INCLUDE_ASM("_Unknown/tu_00231850", MUT_initdecoder);
 #ifdef SKIP_ASM
 // 95.4%: same logic, checked against the assembly; register choice and instruction order differ
 // With `as -G0` (float constants built with lui/ori, as retail's sound library does) this is a match.
 // Starts the decoder on new data: the bit reader, the voicing threshold, the fixed-gain table and a clear filter.
-extern "C" void func_00231CE0(const void* data, MUTDECODER* decoder)
+extern "C" void MUT_initdecoder(const void* data, MUTDECODER* decoder)
 {
     UTALKSTATE* state = reinterpret_cast<UTALKSTATE*>(decoder);
     const unsigned char* bytes = static_cast<const unsigned char*>(data);
@@ -199,11 +199,11 @@ extern "C" void func_00231CE0(const void* data, MUTDECODER* decoder)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00231850", func_00231EF8);
+INCLUDE_ASM("_Unknown/tu_00231850", MUT_decodeframe);
 #ifdef SKIP_ASM
 // 92.6%: same logic, checked against the assembly; register choice and instruction order differ
 // Decodes one frame (432 samples) in 4 subframes.
-extern "C" void func_00231EF8(MUTDECODER* decoder, int flags)
+extern "C" void MUT_decodeframe(MUTDECODER* decoder, int flags)
 {
     UTALKSTATE* state = reinterpret_cast<UTALKSTATE*>(decoder);
     float sample[118];
@@ -228,7 +228,7 @@ extern "C" void func_00231EF8(MUTDECODER* decoder, int flags)
         int imaging = getbits(state, 1);
         int subwin = getbits(state, 1);
 
-        func_00231850(state, voiced, &sample[5 + imaging], 2);
+        MUT_decodeexcitation(state, voiced, &sample[5 + imaging], 2);
         if (subwin) {
             for (j = 0; j < 108; j += 2) {
                 sample[j + 6 - imaging] = 0.0f;
@@ -251,22 +251,22 @@ extern "C" void func_00231EF8(MUTDECODER* decoder, int flags)
     for (j = 0; j < 12; j++) {
         state->coeff[j] += delta[j];
     }
-    func_00231BC8(state->coeff, lpc);
+    MUT_reftolpc(state->coeff, lpc);
     lpcsynthesis(1, lpc, state->output, &state->data[0]);
     for (j = 0; j < 12; j++) {
         state->coeff[j] += delta[j];
     }
-    func_00231BC8(state->coeff, lpc);
+    MUT_reftolpc(state->coeff, lpc);
     lpcsynthesis(1, lpc, state->output, &state->data[12]);
     for (j = 0; j < 12; j++) {
         state->coeff[j] += delta[j];
     }
-    func_00231BC8(state->coeff, lpc);
+    MUT_reftolpc(state->coeff, lpc);
     lpcsynthesis(1, lpc, state->output, &state->data[24]);
     for (j = 0; j < 12; j++) {
         state->coeff[j] += delta[j];
     }
-    func_00231BC8(state->coeff, lpc);
+    MUT_reftolpc(state->coeff, lpc);
     lpcsynthesis(33, lpc, state->output, &state->data[36]);
 }
 #endif

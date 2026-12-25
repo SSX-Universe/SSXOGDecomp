@@ -3,7 +3,7 @@
 #ifdef SKIP_ASM
 #include "snd_voice.h"
 
-// Retail has this inside SNDvol as well as in func_002286F0.
+// Retail has this inside SNDvol as well as in SNDI_vol.
 static inline int setvol(int handle, int volume)
 {
     int voice;
@@ -28,10 +28,10 @@ static inline int setvol(int handle, int volume)
 }
 #endif
 
-INCLUDE_ASM("snd/cmn/svol", func_002286F0);
+INCLUDE_ASM("snd/cmn/svol", SNDI_vol);
 #ifdef SKIP_ASM
 // SNDvol's work without the checks and the lock.
-extern "C" int func_002286F0(int handle, int volume)
+extern "C" int SNDI_vol(int handle, int volume)
 {
     return setvol(handle, volume);
 }

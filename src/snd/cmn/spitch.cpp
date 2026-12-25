@@ -3,7 +3,7 @@
 #ifdef SKIP_ASM
 #include "snd_voice.h"
 
-// Retail has this inside SNDpitchmult as well as in func_00228870.
+// Retail has this inside SNDpitchmult as well as in SNDI_pitchmult.
 static inline int setpitch(int handle, int pitch)
 {
     int voice;
@@ -43,10 +43,10 @@ extern "C" int SNDpitchmult(int handle, int pitch)
 }
 #endif
 
-INCLUDE_ASM("snd/cmn/spitch", func_00228870);
+INCLUDE_ASM("snd/cmn/spitch", SNDI_pitchmult);
 #ifdef SKIP_ASM
 // SNDpitchmult's work without the checks and the lock.
-extern "C" int func_00228870(int handle, int pitch)
+extern "C" int SNDI_pitchmult(int handle, int pitch)
 {
     return setpitch(handle, pitch);
 }

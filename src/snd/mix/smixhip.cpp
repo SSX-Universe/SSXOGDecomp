@@ -16,10 +16,10 @@ extern "C" void MIX_sethighpass(int voice, int cutoff)
             psmv->phps = static_cast<SFILTERNODE*>(SNDMEMI_allocz(0x40));
             psmv->phps->priority = 1;
             psmv->phps->restorefn = 0;
-            func_00232F68(psmv->phps);
+            SFILTER_highpassinit(psmv->phps);
             SFILTER_add(&psmv->filterhead, psmv->phps);
         }
-        func_00232F90(psmv->phps, cutoff,
+        SFILTER_highpasscutoff(psmv->phps, cutoff,
                       *reinterpret_cast<unsigned short*>(reinterpret_cast<char*>(&sndgs) + 0x1E));
     } else if (psmv->phps != 0) {
         SFILTER_remove(&psmv->filterhead, psmv->phps);

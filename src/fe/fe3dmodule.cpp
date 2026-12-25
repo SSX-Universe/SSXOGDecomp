@@ -75,7 +75,7 @@ void renderFrontEnd(tFE3DModule* module);
 void func_001689B8(void* loader, int flags);
 int SYNCTASK_run(int mode);
 int MEM_totalunused(void);
-extern "C" void* func_0023BFF0(void* file, const char* name);
+extern "C" void* SHAPE_findentry(void* file, const char* name);
 cBoarder* __8cBoarder(void* memory);
 }
 extern char D_002B0070[];
@@ -763,7 +763,7 @@ extern "C" void loadFrontEnd(tFE3DModule* module)
     module->Unknown400.ScaleX = 1.25f;
     module->Unknown400.ScaleY = 1.0f;
     void* file = REAL__loadfileadr_("data/textures/hud.ssh", 0);
-    SHAPE* shape = reinterpret_cast<SHAPE*>(func_0023BFF0(file, "blay"));
+    SHAPE* shape = reinterpret_cast<SHAPE*>(SHAPE_findentry(file, "blay"));
     module->Unknown468 = D_00295E90.AddTexture(shape, "blay", 0);
     REAL__MEM_free(file);
     for (int n = 0; n < 2; n++) {

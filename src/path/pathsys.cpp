@@ -194,9 +194,9 @@ cEventPath* cPathSys::findTrackPathWithEvent(int type, int arg)
 }
 #endif
 
-INCLUDE_ASM("path/pathsys", func_0019C9A8__8cPathSysP10cEventPath);
+INCLUDE_ASM("path/pathsys", getTrackPathIndex__8cPathSysP10cEventPath);
 #ifdef SKIP_ASM
-int cPathSys::func_0019C9A8(cEventPath* path)
+int cPathSys::getTrackPathIndex(cEventPath* path)
 {
     for (int i = 0; i < NumTrackPaths; i++) {
         if (path == &TrackPaths[i]) {
@@ -220,10 +220,10 @@ int cPathSys::getTrackPathIndex(cAIPath* path)
 }
 #endif
 
-INCLUDE_ASM("path/pathsys", func_0019CA28__FPv);
+INCLUDE_ASM("path/pathsys", pathSysFreeBlock__FPv);
 #ifdef SKIP_ASM
 // This file's copy of the inline that frees a block: to the pool it came from, or to REAL (operator delete[]).
-void func_0019CA28(void* block)
+void pathSysFreeBlock(void* block)
 {
     if (isInPool(&D_00298590, block)) {
         MemPool_Free(&D_00298590, block);

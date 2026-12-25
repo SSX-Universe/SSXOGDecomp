@@ -18,7 +18,7 @@
 
 // The course's light at a point: an ambient colour, three colours and three directions.
 void turnLightMats(tLightMats* lights, const t4Matrix* transform); // turns the directions into the model's space
-void func_0021D410(cCourseData* table, const t4vect* position, tBoarderRenderVector* ambient,
+void getCourseLight(cCourseData* table, const t4vect* position, tBoarderRenderVector* ambient,
                    tBoarderRenderVector* colours, tBoarderRenderVector* directions);
 
 // Here because the constructors have it in line.
@@ -306,7 +306,7 @@ void cAnimObjectNode::drawInstance(const t4Matrix* transform, int flag)
         t4Vector directions[3];
         t4Vector ambient;
         t4Vector position = getMatrixPosition(*transform);
-        func_0021D410(&gCourseData, &position, reinterpret_cast<tBoarderRenderVector*>(&ambient),
+        getCourseLight(&gCourseData, &position, reinterpret_cast<tBoarderRenderVector*>(&ambient),
                       reinterpret_cast<tBoarderRenderVector*>(colours),
                       reinterpret_cast<tBoarderRenderVector*>(directions));
         setLightMats(&lights, &ambient, &directions[0], &colours[0], &directions[1], &colours[1], &directions[2],
@@ -323,12 +323,12 @@ void cAnimObjectNode::drawInstance(const t4Matrix* transform, int flag)
 }
 #endif
 
-INCLUDE_ASM("object/animobject", func_00122C10__15cAnimObjectNodeP8t4Matrix);
+INCLUDE_ASM("object/animobject", getTransform__15cAnimObjectNodeP8t4Matrix);
 #ifdef SKIP_ASM
 // 51.28%: checked against the assembly; the behaviour is the same; registers, the stack layout and the order of the
 // stores building the matrices differ.
 // The node's transform: turned by the bounds' three angles, stood upright and moved to the bounds' centre.
-void cAnimObjectNode::func_00122C10(t4Matrix* out)
+void cAnimObjectNode::getTransform(t4Matrix* out)
 {
     hasBounds(); // the result goes unused: an assertion
     float angleZ = Bounds->Rotation.Vector.Z;
@@ -837,19 +837,19 @@ extern "C" void func_0019F5A8(void* self, int flags)
 #endif
 
 // This file's copy of the graphics manager's inline that forwards to the object behind it (util/menu.cpp has
-// another, func_00193090); nothing calls it.
-INCLUDE_ASM("object/animobject", func_0019F5D0__14cUnknown295E90iif);
+// another, menuSetPixelTest); nothing calls it.
+INCLUDE_ASM("object/animobject", animObjectSetPixelTest__14cUnknown295E90iif);
 #ifdef SKIP_ASM
-void cUnknown295E90::func_0019F5D0(int value, int value2, float f)
+void cUnknown295E90::animObjectSetPixelTest(int value, int value2, float f)
 {
     D_002913B0.SetPixelTest(value, value2, f, 1);
 }
 #endif
 
-INCLUDE_ASM("object/animobject", func_0019F5E0__FPv);
+INCLUDE_ASM("object/animobject", animObjectFreeBlock__FPv);
 #ifdef SKIP_ASM
 // This file's copy of the inline that frees a block: to the pool it came from, or to REAL (operator delete).
-void func_0019F5E0(void* block)
+void animObjectFreeBlock(void* block)
 {
     if (isInPool(&D_00298590, block)) {
         MemPool_Free(&D_00298590, block);
@@ -861,10 +861,10 @@ void func_0019F5E0(void* block)
 }
 #endif
 
-INCLUDE_ASM("object/animobject", func_0019F648__FPv);
+INCLUDE_ASM("object/animobject", animObjectFreeArray__FPv);
 #ifdef SKIP_ASM
 // This file's copy of the inline that frees a block: to the pool it came from, or to REAL (operator delete[]).
-void func_0019F648(void* block)
+void animObjectFreeArray(void* block)
 {
     if (isInPool(&D_00298590, block)) {
         MemPool_Free(&D_00298590, block);

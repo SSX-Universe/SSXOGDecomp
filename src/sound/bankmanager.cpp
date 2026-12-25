@@ -216,11 +216,11 @@ INCLUDE_ASM("sound/bankmanager", BANK_Used__12cBankManageri);
 
 INCLUDE_ASM("sound/bankmanager", BANK_Status__12cBankManageri);
 
-INCLUDE_ASM("sound/bankmanager", func_001F4D70__FPv);
+INCLUDE_ASM("sound/bankmanager", bankManagerFreeBlock__FPv);
 #ifdef SKIP_ASM
 // The same code as operator delete (the block goes back to the pool it lies in). Nothing in this file calls
 // either copy: the destructors call __builtin_delete and __builtin_vec_delete.
-void func_001F4D70(void* block)
+void bankManagerFreeBlock(void* block)
 {
     if (isInPool(&D_00298590, block)) {
         MemPool_Free(&D_00298590, block);
@@ -232,9 +232,9 @@ void func_001F4D70(void* block)
 }
 #endif
 
-INCLUDE_ASM("sound/bankmanager", func_001F4DD8__FPv);
+INCLUDE_ASM("sound/bankmanager", bankManagerFreeArray__FPv);
 #ifdef SKIP_ASM
-void func_001F4DD8(void* block)
+void bankManagerFreeArray(void* block)
 {
     if (isInPool(&D_00298590, block)) {
         MemPool_Free(&D_00298590, block);

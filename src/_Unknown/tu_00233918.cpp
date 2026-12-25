@@ -21,24 +21,24 @@ extern SNDFXDELAY D_002A31B8[];
 
 extern "C" {
 int SNDI_getb(const void* src, int size);
-void func_00233BE8(void); // frees the delay lines
-void func_0022F9C8(void);
+void MIX_freereverb(void); // frees the delay lines
+void MIXI_clearfx(void);
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00233918", func_00233918);
+INCLUDE_ASM("_Unknown/tu_00233918", MIX_initreverb);
 #ifdef SKIP_ASM
 // 50.8%: same logic, checked against the assembly; register choice and instruction order differ
 // Sets the software effect up from its parameters: the delay lines of each of three stages. A line's length, given in
 // milliseconds, is rounded up to a prime number of samples.
-extern "C" void func_00233918(int rate, const void* params)
+extern "C" void MIX_initreverb(int rate, const void* params)
 {
     const signed char* bytes = static_cast<const signed char*>(params);
     const unsigned char* counts = static_cast<const unsigned char*>(params) + 4;
     int line = 0;
     int stage;
 
-    func_00233BE8();
+    MIX_freereverb();
     for (stage = 0; stage < 3; stage++) {
         D_002A3348[stage] = counts[stage];
         for (int i = 0; i < D_002A3348[stage]; i++, line++) {
@@ -76,7 +76,7 @@ extern "C" void func_00233918(int rate, const void* params)
             delay->last = 0;
         }
     }
-    func_0022F9C8();
+    MIXI_clearfx();
 }
 #endif
 

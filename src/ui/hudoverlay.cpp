@@ -74,9 +74,9 @@ static inline bool isLessonRiding(const cLessonMan* man)
 }
 void formatTime(int time, unsigned short* out); // ui/overlayman
 void drawWrappedText(const char* text, float x, float y, float width, float scale, const tARGB& colour, int flags);
-void func_0019A8F0(unsigned short* dest, const char* format, ...);
+void USTR_asciisprintf(unsigned short* dest, const char* format, ...);
 extern "C" int sprintf(char* out, const char* format, ...);
-const unsigned short* func_00234E80(cUnknownTextTable* table, int id);
+const unsigned short* LOCALE_getstr(cUnknownTextTable* table, int id);
 extern int gHUDLayout; // the layout in use
 extern "C" {
 void drawPicture(cScreenOverlay* overlay, int picture, int flags, float x, float y, float width, float height);
@@ -1173,7 +1173,7 @@ void cHUDOverlay::drawText(int index, float top, float left, float width, float 
                     break;
                 }
                 entry = &hudEntry(8);
-                func_0019A8F0(text, "%d seconds", event.Unknown4);
+                USTR_asciisprintf(text, "%d seconds", event.Unknown4);
                 x = entry->Unknown00;
             } else if (event.Type == 10) {
                 float time = event.Time / event.Duration * 2.0f;
@@ -1331,12 +1331,12 @@ void cHUDOverlay::drawText(int index, float top, float left, float width, float 
     cReplay* replay = D_002852F8.getGame()->Replay;
     if (replay && replay->ReplayError && replay->State == 0 && replay->ShowError > 0) {
         int textWidth = D_002852F8.getGame()->MenuFont->textExtent(
-            func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0xDB), 0, 1.0f);
+            LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0xDB), 0, 1.0f);
         float x = left + width * 0.5f - textWidth * 0.5f;
         float y = top + height - 30.0f;
         gShapeRenderer.setColour(alpha, 1.0f, 198.0f / 255.0f, 0.0f);
         D_002852F8.getGame()->MenuFont->textShadowed(
-            x, y, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0xDB));
+            x, y, LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0xDB));
     }
 }
 #endif

@@ -5,13 +5,13 @@
 
 extern "C" {
 int SFILTER_unpackf(SFILTERNODE* node, int frames, short* temp, short* out, int offset);
-int func_00230788(UNPACKFSTATE* state);
+int SFILTER_unpackfgetframe(UNPACKFSTATE* state);
 }
 #endif
 
-INCLUDE_ASM("snd/mix/supf", func_00230678);
+INCLUDE_ASM("snd/mix/supf", SFILTER_unpackfinit);
 #ifdef SKIP_ASM
-extern "C" void func_00230678(SFILTERNODE* node, UNPACKINITPARAMS* params)
+extern "C" void SFILTER_unpackfinit(SFILTERNODE* node, UNPACKINITPARAMS* params)
 {
     UNPACKFSTATE* state = reinterpret_cast<UNPACKFSTATE*>(node);
 
@@ -20,7 +20,7 @@ extern "C" void func_00230678(SFILTERNODE* node, UNPACKINITPARAMS* params)
     state->psample = static_cast<const short*>(params->psample);
     state->totalframes = params->totalframes;
     state->bits16 = params->bits16;
-    params->unpackgetframe = reinterpret_cast<int (*)(void*)>(func_00230788);
+    params->unpackgetframe = reinterpret_cast<int (*)(void*)>(SFILTER_unpackfgetframe);
 }
 #endif
 
@@ -46,15 +46,15 @@ extern "C" int SFILTER_unpackf(SFILTERNODE* node, int frames, short* temp, short
         if (state->bits16 != 0) {
             SNDI_memcpy(out, state->psample + curframe, n * 2);
         }
-        func_0022D8C8(out + n, (frames - n) * 2);
+        SNDI_memclear(out + n, (frames - n) * 2);
     }
     return 1;
 }
 #endif
 
-INCLUDE_ASM("snd/mix/supf", func_00230788);
+INCLUDE_ASM("snd/mix/supf", SFILTER_unpackfgetframe);
 #ifdef SKIP_ASM
-extern "C" int func_00230788(UNPACKFSTATE* state)
+extern "C" int SFILTER_unpackfgetframe(UNPACKFSTATE* state)
 {
     return state->curframe;
 }

@@ -31,11 +31,11 @@ public:
     void PurgeTextures();
     void UploadTextures();
     void InitTextures(int value);
-    void func_00185D88(int textureId, int context);
-    void func_00185DA8(int layer);
-    void func_00185DB8(int value, int value2, float f);
-    void func_00185DC8(int value);
-    void func_00185DD8(float x, float y, float w, float h);
+    void appManSetTexture(int textureId, int context);
+    void appManSetDrawLayer(int layer);
+    void appManSetPixelTest(int value, int value2, float f);
+    void appManSetBlendMode(int value);
+    void appManSetViewportWindow(float x, float y, float w, float h);
     void DrawFrame();
     // ai/boarderrender's copies of inline forwarders (the other files call these).
     void RestoreFrameLock();
@@ -43,7 +43,7 @@ public:
     void LockFrameToTexture(int index);
     void SetAlphaSort(int value, int value2);
     void SetDepthMask(int value);
-    void func_0011ED58(int numVertices, const tBxVertex* vertices, int unknown);
+    void boarderrenderRenderStrip(int numVertices, const tBxVertex* vertices, int unknown);
     void DrawSprite(const t4Vector& position, const t2Vector& size, const t2Vector& uv0, const t2Vector& uv1,
                        const tARGB& colour);
     void RenderParticleEmitter(const class tParticleEmitter& emitter);
@@ -54,7 +54,7 @@ public:
     void DrawMenuStrip(int numVertices, const tBxVertex* vertices, int unknown); // Tricky's DrawMenuStrip
     // The 2D renderer's copies of two inline functions: Tricky's RenderLineStrip, and one nothing there calls.
     void RenderLineStrip(int numVertices, const tBxVertex* vertices, int unknown);
-    void func_001A03A0(int count, const tBxVertex* vertices);
+    void render2dDrawMenuStrip(int count, const tBxVertex* vertices);
     // Tricky's AddTexture; returns the texture's id.
     int AddTexture(void* pixels, int width, int height, int unknown, int bits, const char* name, void* palette,
                       int one, int type);
@@ -62,9 +62,9 @@ public:
     int AddTexture(SHAPE* shape, SHAPE* clut, const char* name, int type);
     void SetNewTextureData(SHAPE* shape, int textureId); // gives a texture new pixels
     // render/unknown295e90's copies of SetTexture, SetBlendMode and the line strip.
-    void func_001BF290(int textureId, int context);
-    void func_001BF2B0(int value);
-    void func_001BF2C0(int numVertices, const tBxVertex* vertices, int unknown);
+    void graphicsSetTexture(int textureId, int context);
+    void graphicsSetBlendMode(int value);
+    void graphicsRenderLineStrip(int numVertices, const tBxVertex* vertices, int unknown);
     // Tricky's AddLockedFrameTexture; returns the texture's id.
     int AddLockedFrameTexture(int width, int height, int one);
     int ClipBoxToView(const t4Vector& min, const t4Vector& max); // 1 when the box is out of view; Tricky's func_001E1B10
@@ -77,21 +77,21 @@ public:
     void RenderModel(tUVScrollModel* model, tWorldMaterial* materials, const t4Vector* position, tLightMats* lights,
                        t4Matrix** rotations, t4Vector* offsets);
     // util/menu's copies of the four inline functions at the top; nothing calls them.
-    void func_00193060(int textureId, int context);
-    void func_00193080(int layer);
-    void func_00193090(int value, int value2, float f);
-    void func_001930A0(int value);
+    void menuSetTexture(int textureId, int context);
+    void menuSetDrawLayer(int layer);
+    void menuSetPixelTest(int value, int value2, float f);
+    void menuSetBlendMode(int value);
     // main/game's copies of three functions that pass the call on to the draw state.
-    void func_00189FF8();
-    void func_0018A008();
-    void func_0018A018(int value);
+    void gamePurgeTextures();
+    void gameUploadTextures();
+    void gameInitTextures(int value);
     // object/animobject's copy of the inline SetPixelTest.
-    void func_0019F5D0(int value, int value2, float f);
+    void animObjectSetPixelTest(int value, int value2, float f);
     // render/ps2bezierman's copy of the inline SetPixelTest.
-    void func_001D7BD8(int value, int value2, float f);
+    void bezierManSetPixelTest(int value, int value2, float f);
     // render/font's copies of the inline functions that pass on SetTexture and SetBlendMode.
-    void func_001A2550(int textureId, int context);
-    void func_001A2570(int value);
+    void fontSetTexture(int textureId, int context);
+    void fontSetBlendMode(int value);
     // The functions main/loadmodules calls, each of which passes the call on to the draw state, and that file's
     // copies of them (0x217810 on).
     void ModulePurgeTextures();
@@ -100,21 +100,21 @@ public:
     void ModuleDrawFrame();
     void SetTextureClamp(int value);
     int AddTexture(SHAPE* shape, const char* name, int unknown); // adds a shape as a texture; returns its id
-    void func_00217810();
-    void func_00217820();
-    void func_00217830(int value);
-    void func_00217840(int textureId, int context);
-    void func_00217860(int value);
-    void func_00217870(int layer);
-    void func_002178D0();
+    void loadModulesPurgeTextures();
+    void loadModulesUploadTextures();
+    void loadModulesInitTextures(int value);
+    void loadModulesSetTexture(int textureId, int context);
+    void loadModulesSetTextureClamp(int value);
+    void loadModulesSetDrawLayer(int layer);
+    void loadModulesDrawFrame();
     void SetViewportWindow(float x, float y, float w, float h); // sets the view's rectangle
     void func_00131958(float fov, float zNear, float zFar) asm("func_00131958");
     void PopViewport(); // goes back to the view before
-    void func_00217880(float x, float y, float w, float h); // main/loadmodules's copy of it
+    void loadModulesSetViewportWindow(float x, float y, float w, float h); // main/loadmodules's copy of it
     // object/spline3d's copies of SetTexture, SetBlendMode and the line strip.
-    void func_00218F80(int textureId, int context);
-    void func_00218FA0(int value);
-    void func_00218FB0(int numVertices, const tBxVertex* vertices, int unknown);
+    void spline3dSetTexture(int textureId, int context);
+    void spline3dSetBlendMode(int value);
+    void spline3dRenderLineStrip(int numVertices, const tBxVertex* vertices, int unknown);
     void SetTexture(int textureId, int context); // render/ps2graphicsman's copy of SetTexture
     // fe/fe3dmodule's and tu_0017EA00's copies of the view setters.
     void ScreenSetViewportWindow(float x, float y, float w, float h);
@@ -128,24 +128,24 @@ public:
     void ModeScreenSetViewportPerspective(float fov, float zNear, float zFar);
     void ModeScreenSetViewportWindow(float x, float y, float w, float h);
     // visualfx/snowfall's copies of SetTexture, SetPixelTest, two more forwarders and the snow box draw.
-    void func_001C27E8(int textureId, int context);
-    void func_001C2808(int value, int value2, float f);
-    void func_001C2818(int value);
-    void func_001C2828(int value);
+    void snowfallSetTexture(int textureId, int context);
+    void snowfallSetPixelTest(int value, int value2, float f);
+    void snowfallSetDepthMask(int value);
+    void snowfallSetBlendMode(int value);
     void RenderSnowBoxFlakes(const tSnowBoxData& box);
     // object/objnodes's copies of the forwarders and of the view setters.
-    void func_001C0840(int value);
-    void func_001C0850(int layer);
-    void func_001C0860(int value, int value2, float f);
-    void func_001C0870(int value);
-    void func_001C0880(int value);
+    void objNodesSetTextureClamp(int value);
+    void objNodesSetDrawLayer(int layer);
+    void objNodesSetPixelTest(int value, int value2, float f);
+    void objNodesSetDepthMask(int value);
+    void objNodesSetBlendMode(int value);
     void setPerspective(float fov, float zNear, float zFar);
-    void func_001C08F8(float x, float y, float w, float h);
-    void func_001C0948();
+    void objNodesSetViewportWindow(float x, float y, float w, float h);
+    void objNodesDrawFrame();
     void ApplyView();
     void SetViewportWindow(const tRect& rect);
     void func_00131838() asm("func_00131838");
-    tDrawMatrix* func_001C0980();
+    tDrawMatrix* getMatrixStack();
     // Descriptive name (an inline of the original, inferred): a flat view of a rectangle.
     void setOrtho(float left, float top, float right, float bottom, float zNear, float zFar)
     {

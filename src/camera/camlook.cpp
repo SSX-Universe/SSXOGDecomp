@@ -185,19 +185,19 @@ void tCamLook::setAngles(float x, float y, float z, float value)
 
 INCLUDE_ASM("camera/camlook", _GLOBAL_$I$aimShot__8tCamLookP8tCamShotP10tCamTargetiPfii);
 
-INCLUDE_ASM("camera/camlook", func_00164B70__FRC8t3Vectorf);
+INCLUDE_ASM("camera/camlook", camLookDivideVector__FRC8t3Vectorf);
 #ifdef SKIP_ASM
 // This file's copy of t3Vector's division.
-t3Vector func_00164B70(const t3Vector& v, float scale)
+t3Vector camLookDivideVector(const t3Vector& v, float scale)
 {
     return t3Vector(v.Vector.X / scale, v.Vector.Y / scale, v.Vector.Z / scale);
 }
 #endif
 
-INCLUDE_ASM("camera/camlook", func_00164BA0__FRC8t3VectorT0);
+INCLUDE_ASM("camera/camlook", camLookDotProduct__FRC8t3VectorT0);
 #ifdef SKIP_ASM
 // This file's copy of the dot product.
-float func_00164BA0(const t3Vector& a, const t3Vector& b)
+float camLookDotProduct(const t3Vector& a, const t3Vector& b)
 {
     return a.Vector.X * b.Vector.X + a.Vector.Y * b.Vector.Y + a.Vector.Z * b.Vector.Z;
 }

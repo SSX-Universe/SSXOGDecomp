@@ -152,9 +152,9 @@ void hideRanking(cFE3DRiderScreen* screen);
 void showRanking(cFE3DRiderScreen* screen);
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", func_00177900__9c2DRenderffff);
+INCLUDE_ASM("_Unknown/tu_00177900", setColourValues__9c2DRenderffff);
 #ifdef SKIP_ASM
-void c2DRender::func_00177900(float a, float r, float g, float b)
+void c2DRender::setColourValues(float a, float r, float g, float b)
 {
     ASSERT(r <= 1.0f && g <= 1.0f && b <= 1.0f);
     Colour.A = a;
@@ -2729,7 +2729,7 @@ INCLUDE_ASM("_Unknown/tu_00177900", custScreenSetColour__9c2DRenderRC5tARGB);
 #ifdef SKIP_ASM
 void c2DRender::custScreenSetColour(const tARGB& colour)
 {
-    func_00177900(colour.A, colour.R, colour.G, colour.B);
+    setColourValues(colour.A, colour.R, colour.G, colour.B);
 }
 #endif
 

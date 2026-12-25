@@ -55,7 +55,7 @@ extern const int D_002AA128[3];
 extern const int D_002AA138[3];
 extern const int D_002AA148[3];
 
-const unsigned short* func_00234E80(cUnknownTextTable* table, int id);
+const unsigned short* LOCALE_getstr(cUnknownTextTable* table, int id);
 int getUnquotedString(int id);
 void setLightMats(tLightMats* mats, const t4Vector* ambient, const t4Vector* direction0, const t4Vector* colour0,
                    const t4Vector* direction1, const t4Vector* colour1, const t4Vector* direction2,
@@ -144,7 +144,7 @@ extern "C" void func_00131958(cUnknown295E90* graphics, float fov, float zNear, 
 }
 void func_001BD328(cUnknown295E90* graphics, const t4Vector* position, float pitch, float yaw, float roll);
 
-void func_00130728(cLessonMan* man, cScreenOverlay* overlay);
+void drawLessonBackdrop(cLessonMan* man, cScreenOverlay* overlay);
 void drawIntro(cLessonMan* man, cScreenOverlay* overlay);
 void drawStart(cLessonMan* man, cScreenOverlay* overlay);
 void drawWait(cLessonMan* man, cScreenOverlay* overlay);
@@ -545,9 +545,9 @@ void cLessonMan::reset()
 }
 #endif
 
-INCLUDE_ASM("main/lessonman", func_0012FE30__10cLessonMan);
+INCLUDE_ASM("main/lessonman", stopCues__10cLessonMan);
 #ifdef SKIP_ASM
-void cLessonMan::func_0012FE30()
+void cLessonMan::stopCues()
 {
     Unknown2DC = 0;
     Cues.Script.reset();
@@ -766,9 +766,9 @@ extern "C" void func_00130720()
 }
 #endif
 
-INCLUDE_ASM("main/lessonman", func_00130728__FP10cLessonManP14cScreenOverlay);
+INCLUDE_ASM("main/lessonman", drawLessonBackdrop__FP10cLessonManP14cScreenOverlay);
 #ifdef SKIP_ASM
-void func_00130728(cLessonMan* man, cScreenOverlay* overlay)
+void drawLessonBackdrop(cLessonMan* man, cScreenOverlay* overlay)
 {
     static_cast<cBackdropOverlay*>(overlay)->drawBackdrop();
     D_00295E90.SetDrawLayer(5);
@@ -801,7 +801,7 @@ INCLUDE_ASM("main/lessonman", drawWait__FP10cLessonManP14cScreenOverlay);
 #ifdef SKIP_ASM
 void drawWait(cLessonMan* man, cScreenOverlay* overlay)
 {
-    func_00130728(man, overlay);
+    drawLessonBackdrop(man, overlay);
     cFont* font = D_002852F8.getGame()->MenuFont;
     cUnknown19AA08 box;
     box.setFont(font);
@@ -811,7 +811,7 @@ void drawWait(cLessonMan* man, cScreenOverlay* overlay)
     box.Centred = 1;
     box.RightAligned = 0;
     box.setRect(130.0f, 200.0f, 360.0f, 150.0f);
-    box.addText(func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x6B));
+    box.addText(LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x6B));
     box.wrapText();
     box.draw();
     drawMenu(man);
@@ -822,7 +822,7 @@ INCLUDE_ASM("main/lessonman", drawEnd__FP10cLessonManP14cScreenOverlay);
 #ifdef SKIP_ASM
 void drawEnd(cLessonMan* man, cScreenOverlay* overlay)
 {
-    func_00130728(man, overlay);
+    drawLessonBackdrop(man, overlay);
     cFont* font = D_002852F8.getGame()->MenuFont;
     cUnknown19AA08 box;
     box.setFont(font);
@@ -832,7 +832,7 @@ void drawEnd(cLessonMan* man, cScreenOverlay* overlay)
     box.Centred = 1;
     box.RightAligned = 0;
     box.setRect(130.0f, 200.0f, 360.0f, 150.0f);
-    box.addText(func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x6C));
+    box.addText(LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x6C));
     box.wrapText();
     box.draw();
     drawMenu(man);
@@ -980,7 +980,7 @@ void cLessonIntroHandler::OnGainState(cLessonMan& man)
 {
     cBxCamera* camera = D_002852F8.getGame()->Views[0].Camera;
     camera->startScript("RaceStart");
-    man.func_0012FE30();
+    man.stopCues();
     int clip;
     switch (characterOf(man.Rider)) {
     case 3:
@@ -1456,10 +1456,10 @@ extern "C" void func_00131B60()
 }
 #endif
 
-INCLUDE_ASM("main/lessonman", func_00131B68__FPv);
+INCLUDE_ASM("main/lessonman", lessonManFreeBlock__FPv);
 #ifdef SKIP_ASM
 // This file's copy of the memory header's inline that frees a block.
-void func_00131B68(void* block)
+void lessonManFreeBlock(void* block)
 {
     if (isInPool(&D_00298590, block)) {
         MemPool_Free(&D_00298590, block);

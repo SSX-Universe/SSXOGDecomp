@@ -288,10 +288,10 @@ extern "C" float func_00163390(const float* a, const float* b)
 }
 #endif
 
-INCLUDE_ASM("camera/campath", func_001633C0__FPv);
+INCLUDE_ASM("camera/campath", camPathFreeBlock__FPv);
 #ifdef SKIP_ASM
 // This file's copy of the inline that frees a block: to the pool it came from, or to REAL (operator delete).
-void func_001633C0(void* block)
+void camPathFreeBlock(void* block)
 {
     if (isInPool(&D_00298590, block)) {
         MemPool_Free(&D_00298590, block);

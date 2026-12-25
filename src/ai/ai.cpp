@@ -129,8 +129,8 @@ extern "C" int func_00154078(cGameData* table);
 int getShowoffMedal(int arg, int track);
 int getRaceMedal(int place);
 extern "C" void setDefaults(cInput* input, cPadDevice* pad);
-extern "C" int func_00181638(cInput* input, int button);
-extern "C" int func_00181688(cInput* input, int button);
+extern "C" int inputCheckExact(cInput* input, int button);
+extern "C" int inputCheckExactPressed(cInput* input, int button);
 extern "C" int isScriptPlaying(cBxCamera* camera);
 extern "C" void stopScript(cBxCamera* camera);
 extern "C" void holdPicture();
@@ -1181,13 +1181,13 @@ void cAI::updateEyesView()
     }
     for (int i = 0; i < NumberOfPlayersAllocated; i++) {
         cPlayer* player = Players[i];
-        if (func_00181688(player->Input, 0x20)) {
+        if (inputCheckExactPressed(player->Input, 0x20)) {
             gpBXAudio->PlayReplayCameraChange();
             player->getViewCamera()->changeMode();
-        } else if (IsEyesViewHeld[i] && func_00181638(player->Input, 0x21)) {
+        } else if (IsEyesViewHeld[i] && inputCheckExact(player->Input, 0x21)) {
             player->getViewCamera()->setEyesView(1);
         } else {
-            IsEyesViewHeld[i] = func_00181688(player->Input, 0x21);
+            IsEyesViewHeld[i] = inputCheckExactPressed(player->Input, 0x21);
             player->getViewCamera()->setEyesView(0);
         }
     }

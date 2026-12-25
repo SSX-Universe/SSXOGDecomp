@@ -207,9 +207,9 @@ int cSplineSegment::isVisible() const
 #endif
 
 // This file's copies of three of the graphics manager's inline functions.
-INCLUDE_ASM("object/spline3d", func_00218F80__14cUnknown295E90ii);
+INCLUDE_ASM("object/spline3d", spline3dSetTexture__14cUnknown295E90ii);
 #ifdef SKIP_ASM
-void cUnknown295E90::func_00218F80(int textureId, int context)
+void cUnknown295E90::spline3dSetTexture(int textureId, int context)
 {
     if (textureId < 0) {
         D_002913B0.SetTexture(-1, context);
@@ -219,17 +219,17 @@ void cUnknown295E90::func_00218F80(int textureId, int context)
 }
 #endif
 
-INCLUDE_ASM("object/spline3d", func_00218FA0__14cUnknown295E90i);
+INCLUDE_ASM("object/spline3d", spline3dSetBlendMode__14cUnknown295E90i);
 #ifdef SKIP_ASM
-void cUnknown295E90::func_00218FA0(int value)
+void cUnknown295E90::spline3dSetBlendMode(int value)
 {
     D_002913B0.SetBlendMode(value, 1);
 }
 #endif
 
-INCLUDE_ASM("object/spline3d", func_00218FB0__14cUnknown295E90iPC9tBxVertexi);
+INCLUDE_ASM("object/spline3d", spline3dRenderLineStrip__14cUnknown295E90iPC9tBxVertexi);
 #ifdef SKIP_ASM
-void cUnknown295E90::func_00218FB0(int numVertices, const tBxVertex* vertices, int unknown)
+void cUnknown295E90::spline3dRenderLineStrip(int numVertices, const tBxVertex* vertices, int unknown)
 {
     D_002913B0.RenderLineStrip(numVertices, vertices, unknown);
 }

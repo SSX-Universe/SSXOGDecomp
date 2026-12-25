@@ -60,28 +60,28 @@ int func_00246510(int wait, int command, ...); // sceSdRemote
 int func_002649A0(SNDSIFDMA* dma, int count);  // sceSifSetDma
 int func_00264980(int id);                     // sceSifDmaStat
 void FlushCache(int mode);
-void func_00233BE8(void);
-void func_00233918(int rate, const void* params);
-void func_0022F9C8(void);
-void func_0022F9E0(void);
-void func_0022FCE0(void);
-int func_0022BD38(int key, int bus);
-int func_0022C2A0(int key, int value);
-void func_0022C368(int key, int value);
-void func_0022C428(int key, int frequency);
-void func_0022C520(int key, int value);
-void func_0022AA80(int azimuth, signed char* levels);
+void MIX_freereverb(void);
+void MIX_initreverb(int rate, const void* params);
+void MIXI_clearfx(void);
+void MIXI_rundelay(void);
+void MIXI_fxsend(void);
+int SNDPLATFORM_setfxlevel(int key, int bus);
+int SNDPLATFORM_timemult(int key, int value);
+void SNDPLATFORM_setclip(int key, int value);
+void SNDPLATFORM_lowpass(int key, int frequency);
+void SNDPLATFORM_highpass(int key, int value);
+void SNDDRV_azimuthgains(int azimuth, signed char* levels);
 void MIX_playinit(int voice, int samplerep, int count, const char* data, void* tsdata, int numchan, int frames,
                    int loopstart, int loopend, int channel);
 void MIX_play(int voice);
-void func_0022C6C0(int type, int depth, int param);
-void func_0022C7A0(int flags, int type);
-void func_0022C8F0(int angle, signed char* x, signed char* y, int dx, int dy);
-void func_0022CFF0(void);
-int func_0022D150(const void* src, int dest, int size, int priority);
-int func_0022D3C8(int id);
-void func_0022D418(void);
-int func_0022D4A0(void);
+void SNDDRV_reverbmode(int type, int depth, int param);
+void SNDDRV_initfx(int flags, int type);
+void SNDDRV_mirrorgains(int angle, signed char* x, signed char* y, int dx, int dy);
+void SNDDRV_startnexttransfer(void);
+int SNDDRV_queuedownload(const void* src, int dest, int size, int priority);
+int SNDDRV_transferdone(int id);
+void SNDDRV_kicktransfers(void);
+int SNDDRV_transferspace(void);
 }
 
 // Puts a transfer into a free slot and returns its id, 0 when there is none (the library then stays locked).
@@ -111,10 +111,10 @@ static inline int queuetransfer(const void* src, int dest, int size, int priorit
 }
 #endif
 
-INCLUDE_ASM("snd/ps2/snddrv", func_0022C6C0);
+INCLUDE_ASM("snd/ps2/snddrv", SNDDRV_reverbmode);
 #ifdef SKIP_ASM
 // Records the reverb asked for; its mode takes the top of SPU2 memory.
-extern "C" void func_0022C6C0(int type, int depth, int param)
+extern "C" void SNDDRV_reverbmode(int type, int depth, int param)
 {
     if (static_cast<unsigned int>(type) < 2) {
         type = 0;
@@ -144,71 +144,71 @@ extern "C" void func_0022C6C0(int type, int depth, int param)
 }
 #endif
 
-INCLUDE_ASM("snd/ps2/snddrv", func_0022C7A0);
+INCLUDE_ASM("snd/ps2/snddrv", SNDDRV_initfx);
 #ifdef SKIP_ASM
 // 78.6%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 // Sets an effect bus up: bit 6 of flags for the SPU2's reverb, bit 5 for the software mixer's effect.
-extern "C" void func_0022C7A0(int flags, int type)
+extern "C" void SNDDRV_initfx(int flags, int type)
 {
     SNDFXBUS* fx = &sndgs.fxbus[0];
 
     SNDSYS_entercritical();
     if (flags & 0x40) {
-        func_0022C6C0(type, fx->Unknown08, fx->Unknown0C);
+        SNDDRV_reverbmode(type, fx->Unknown08, fx->Unknown0C);
     }
     if (flags & 0x20) {
         if (type == 0) {
             sndmix[6] = 0;
             sndmix[4] = 0;
             sndmix[5] = 0;
-            func_00233BE8();
+            MIX_freereverb();
         } else {
             const void* params = D_002A1AC8;
 
             if (type == 1) {
                 params = reinterpret_cast<const void*>(fx->Unknown08);
             }
-            func_00233918(platsettings()->outputrate, params);
-            sndmix[6] = reinterpret_cast<int>(func_0022F9E0);
-            sndmix[4] = reinterpret_cast<int>(func_0022F9C8);
-            sndmix[5] = reinterpret_cast<int>(func_0022FCE0);
+            MIX_initreverb(platsettings()->outputrate, params);
+            sndmix[6] = reinterpret_cast<int>(MIXI_rundelay);
+            sndmix[4] = reinterpret_cast<int>(MIXI_clearfx);
+            sndmix[5] = reinterpret_cast<int>(MIXI_fxsend);
         }
     }
     SNDSYS_leavecritical();
 }
 #endif
 
-INCLUDE_ASM("snd/ps2/snddrv", func_0022C878);
+INCLUDE_ASM("snd/ps2/snddrv", SNDDRV_selectfx);
 #ifdef SKIP_ASM
 // 95.3%: checked against the assembly; the same logic. Registers, instruction order or layout differ
-extern "C" int func_0022C878(int flags)
+extern "C" int SNDDRV_selectfx(int flags)
 {
     int bus = flags & ~0xE0;
 
     reinterpret_cast<unsigned char*>(&SndDrvPs2)[0x3BD1 + bus] = flags;
-    SndDrvPs2.Unknown3BC8 = func_0022C7A0;
+    SndDrvPs2.Unknown3BC8 = SNDDRV_initfx;
     if (sndgs.installed) {
-        func_0022C7A0(flags, sndgs.fxbus[bus].Unknown00);
+        SNDDRV_initfx(flags, sndgs.fxbus[bus].Unknown00);
     }
     return 0;
 }
 #endif
 
-INCLUDE_ASM("snd/ps2/snddrv", func_0022C8E0);
+INCLUDE_ASM("snd/ps2/snddrv", SNDDRV_setfxbuslevel);
 #ifdef SKIP_ASM
-extern "C" int func_0022C8E0(int flags, int level)
+extern "C" int SNDDRV_setfxbuslevel(int flags, int level)
 {
     spustate()->reverblevel = level;
     return 0;
 }
 #endif
 
-INCLUDE_ASM("snd/ps2/snddrv", func_0022C8F0);
+INCLUDE_ASM("snd/ps2/snddrv", SNDDRV_mirrorgains);
 #ifdef SKIP_ASM
 // Mirrors a pair of speaker levels into the quadrant of a direction: the direction (dx, dy) falls into one of four
 // regions by its signs and larger part, and the levels into another by the azimuth's half and which level is larger;
 // x is negated for a negative dx and y for a negative dy, then one more when the two regions disagree.
-extern "C" void func_0022C8F0(int angle, signed char* x, signed char* y, int dx, int dy)
+extern "C" void SNDDRV_mirrorgains(int angle, signed char* x, signed char* y, int dx, int dy)
 {
     int deltaregion;
     int pointregion;
@@ -275,9 +275,9 @@ extern "C" void SNDPLATFORM_set3dpos(int key)
             SndDrvPs2.voice[chan->voices[i]].right = 0x5F;
         }
     } else if (plat->numchan == 1) {
-        func_0022AA80(chan->azimuth, &plat->left);
+        SNDDRV_azimuthgains(chan->azimuth, &plat->left);
         if (plat->rendermode & 0x40) {
-            func_0022C8F0(chan->azimuth, &plat->right, &plat->left, plat->prevright, plat->prevleft);
+            SNDDRV_mirrorgains(chan->azimuth, &plat->right, &plat->left, plat->prevright, plat->prevleft);
             plat->prevright = plat->right;
             plat->prevleft = plat->left;
         }
@@ -286,7 +286,7 @@ extern "C" void SNDPLATFORM_set3dpos(int key)
             if (plat->numchan == 2 && platsettings()->outputchannels == 2) {
                 plat->azimuth[i] = 0;
             }
-            func_0022AA80(plat->azimuth[i] + sndgs.srcchancfg3d[plat->numchan - 1][i],
+            SNDDRV_azimuthgains(plat->azimuth[i] + sndgs.srcchancfg3d[plat->numchan - 1][i],
                           &SndDrvPs2.voice[chan->voices[i]].left);
         }
     }
@@ -331,7 +331,7 @@ extern "C" int SNDPLATFORM_playtimbre(SNDIPATCHHEADER* patch, int rendermode, vo
 
         SNDPLATFORM_setpitch(voice);
         SNDPLATFORM_set3dpos(voice);
-        func_0022BD38(voice, 0);
+        SNDPLATFORM_setfxlevel(voice, 0);
         for (i = 0; i < plat->numchan; i++) {
             int v = chan->voices[i];
 
@@ -354,11 +354,11 @@ extern "C" int SNDPLATFORM_playtimbre(SNDIPATCHHEADER* patch, int rendermode, vo
         }
         SNDPLATFORM_setpitch(chan->voices[0]);
         SNDPLATFORM_set3dpos(chan->voices[0]);
-        func_0022BD38(chan->voices[0], 0);
-        func_0022C2A0(chan->voices[0], timemult);
-        func_0022C368(chan->voices[0], pad2);
-        func_0022C428(chan->voices[0], lowpass);
-        func_0022C520(chan->voices[0], highpass);
+        SNDPLATFORM_setfxlevel(chan->voices[0], 0);
+        SNDPLATFORM_timemult(chan->voices[0], timemult);
+        SNDPLATFORM_setclip(chan->voices[0], pad2);
+        SNDPLATFORM_lowpass(chan->voices[0], lowpass);
+        SNDPLATFORM_highpass(chan->voices[0], highpass);
         for (i = 0; i < plat->numchan; i++) {
             MIX_play(chan->voices[i] - platsettings()->hwvoices);
         }
@@ -371,7 +371,7 @@ INCLUDE_ASM("snd/ps2/snddrv", SNDPLATFORM_download);
 #ifdef SKIP_ASM
 extern "C" int SNDPLATFORM_download(const void* src, void* dest, int size)
 {
-    return func_0022D150(src, reinterpret_cast<int>(dest), size, 1);
+    return SNDDRV_queuedownload(src, reinterpret_cast<int>(dest), size, 1);
 }
 #endif
 
@@ -379,15 +379,15 @@ INCLUDE_ASM("snd/ps2/snddrv", SNDPLATFORM_downloadcomplete);
 #ifdef SKIP_ASM
 extern "C" int SNDPLATFORM_downloadcomplete(int transfer)
 {
-    return func_0022D3C8(transfer);
+    return SNDDRV_transferdone(transfer);
 }
 #endif
 
-INCLUDE_ASM("snd/ps2/snddrv", func_0022CFF0);
+INCLUDE_ASM("snd/ps2/snddrv", SNDDRV_startnexttransfer);
 #ifdef SKIP_ASM
 // 90.0%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 // Starts the waiting transfer of highest priority, the oldest among equals: to the IOP, and from there to the SPU2.
-extern "C" void func_0022CFF0(void)
+extern "C" void SNDDRV_startnexttransfer(void)
 {
     unsigned int oldest = 0xFFFFFFFF;
     int priority = 0;
@@ -427,10 +427,10 @@ extern "C" void func_0022CFF0(void)
 }
 #endif
 
-INCLUDE_ASM("snd/ps2/snddrv", func_0022D150);
+INCLUDE_ASM("snd/ps2/snddrv", SNDDRV_queuedownload);
 #ifdef SKIP_ASM
 // 84.4%: checked against the assembly; the same logic. Registers, instruction order or layout differ
-extern "C" int func_0022D150(const void* src, int dest, int size, int priority)
+extern "C" int SNDDRV_queuedownload(const void* src, int dest, int size, int priority)
 {
     if (size & 0x3F) {
         size = (size + 0x40) & ~0x3F;
@@ -439,11 +439,11 @@ extern "C" int func_0022D150(const void* src, int dest, int size, int priority)
 }
 #endif
 
-INCLUDE_ASM("snd/ps2/snddrv", func_0022D248);
+INCLUDE_ASM("snd/ps2/snddrv", SNDDRV_queuelongtransfer);
 #ifdef SKIP_ASM
 // 79.7%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 // Queues a long transfer in pieces, leaving at least four slots free.
-extern "C" void func_0022D248(const char* src, int dest, int size, int priority)
+extern "C" void SNDDRV_queuelongtransfer(const char* src, int dest, int size, int priority)
 {
     while (size > 0) {
         int piece = size > 0x2FFF ? 0x3000 : size;
@@ -464,11 +464,11 @@ extern "C" void func_0022D248(const char* src, int dest, int size, int priority)
 }
 #endif
 
-INCLUDE_ASM("snd/ps2/snddrv", func_0022D3C8);
+INCLUDE_ASM("snd/ps2/snddrv", SNDDRV_transferdone);
 #ifdef SKIP_ASM
 // 63.5%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 // Whether a transfer has finished.
-extern "C" int func_0022D3C8(int id)
+extern "C" int SNDDRV_transferdone(int id)
 {
     if (spustate()->numtransfers > 0) {
         for (int i = 0; i < 8; i++) {
@@ -481,10 +481,10 @@ extern "C" int func_0022D3C8(int id)
 }
 #endif
 
-INCLUDE_ASM("snd/ps2/snddrv", func_0022D418);
+INCLUDE_ASM("snd/ps2/snddrv", SNDDRV_kicktransfers);
 #ifdef SKIP_ASM
 // The transfers' 100 Hz client.
-extern "C" void func_0022D418(void)
+extern "C" void SNDDRV_kicktransfers(void)
 {
     SNDSPUSTATE* state = spustate();
 
@@ -497,14 +497,14 @@ extern "C" void func_0022D418(void)
         state->numtransfers--;
     }
     if (state->numtransfers > 0) {
-        func_0022CFF0();
+        SNDDRV_startnexttransfer();
     }
 }
 #endif
 
-INCLUDE_ASM("snd/ps2/snddrv", func_0022D4A0);
+INCLUDE_ASM("snd/ps2/snddrv", SNDDRV_transferspace);
 #ifdef SKIP_ASM
-extern "C" int func_0022D4A0(void)
+extern "C" int SNDDRV_transferspace(void)
 {
     return 8 - spustate()->numtransfers;
 }
@@ -606,10 +606,10 @@ extern "C" int SNDPLATFORM_memfree(void* data)
 }
 #endif
 
-INCLUDE_ASM("snd/ps2/snddrv", func_0022D758);
+INCLUDE_ASM("snd/ps2/snddrv", SNDDRV_clipsegment);
 #ifdef SKIP_ASM
 // Keeps a piece of SPU2 memory within the part that may be used.
-extern "C" void func_0022D758(int* addr, int* size)
+extern "C" void SNDDRV_clipsegment(int* addr, int* size)
 {
     SNDSPUSTATE* state = spustate();
 

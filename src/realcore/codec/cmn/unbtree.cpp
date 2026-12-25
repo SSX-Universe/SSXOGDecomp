@@ -6,28 +6,28 @@ extern unsigned char* gUnbtreeFirst;   // a pair's first byte
 extern unsigned char* gUnbtreeSecond;   // a pair's second byte
 extern const unsigned char* gUnbtreeSrc; // the data being read
 extern unsigned char* gUnbtreeDest;   // where the output goes
-extern "C" void func_0023F090(unsigned char code);
+extern "C" void UNBTREE_write(unsigned char code);
 #endif
 
-INCLUDE_ASM("realcore/codec/cmn/unbtree", func_0023F090);
+INCLUDE_ASM("realcore/codec/cmn/unbtree", UNBTREE_write);
 #ifdef SKIP_ASM
 // Writes what a code stands for.
-extern "C" void func_0023F090(unsigned char code)
+extern "C" void UNBTREE_write(unsigned char code)
 {
     if (gUnbtreeFlags[code] != 0) {
-        func_0023F090(gUnbtreeFirst[code]);
-        func_0023F090(gUnbtreeSecond[code]);
+        UNBTREE_write(gUnbtreeFirst[code]);
+        UNBTREE_write(gUnbtreeSecond[code]);
     } else {
         *gUnbtreeDest++ = code;
     }
 }
 #endif
 
-INCLUDE_ASM("realcore/codec/cmn/unbtree", func_0023F100);
+INCLUDE_ASM("realcore/codec/cmn/unbtree", UNBTREE_decode);
 #ifdef SKIP_ASM
 // 39.5%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 // Unpacks byte-pair (BTree) data; returns the unpacked size.
-extern "C" int func_0023F100(const unsigned char* src, unsigned char* dest)
+extern "C" int UNBTREE_decode(const unsigned char* src, unsigned char* dest)
 {
     signed char flags[256];
     unsigned char first[256];
@@ -70,8 +70,8 @@ extern "C" int func_0023F100(const unsigned char* src, unsigned char* dest)
 
         if (flag != 0) {
             if (flag < 0) {
-                func_0023F090(gUnbtreeFirst[code]);
-                func_0023F090(gUnbtreeSecond[code]);
+                UNBTREE_write(gUnbtreeFirst[code]);
+                UNBTREE_write(gUnbtreeSecond[code]);
                 continue;
             }
             code = *gUnbtreeSrc++;

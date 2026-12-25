@@ -799,7 +799,7 @@ void cBoarderHandler::writeToReplayFrame(cBxReplayFrame* data)
     cUnknown7E0Control::writeToReplayFrame(data);
     cResetWaitControl::writeToReplayFrame(data);
     short index[2];
-    index[0] = gPaths.func_0019C9A8(TrackPath);
+    index[0] = gPaths.getTrackPathIndex(TrackPath);
     index[1] = gPaths.getTrackPathIndex(AIPath);
     data->write(reinterpret_cast<const char*>(index), 4);
 }
@@ -1097,7 +1097,7 @@ INCLUDE_ASM("ai/boarder", resetToPath__8cBoarderf);
 // Puts the rider back on his path: with no other mode and others in the race, near them.
 void cBoarder::resetToPath(float time)
 {
-    if (FinishTime >= 0 || !AIPath->func_0019C170(PathParam)) {
+    if (FinishTime >= 0 || !AIPath->canResetAt(PathParam)) {
         return;
     }
     tRiderRace& race = riderRace(gGameData);
@@ -1302,7 +1302,7 @@ INCLUDE_ASM("ai/boarder", startReset__8cBoarderff);
 #ifdef SKIP_ASM
 void cBoarder::startReset(float first, float second)
 {
-    if (FinishTime < 0 && AIPath->func_0019C170(PathParam)) {
+    if (FinishTime < 0 && AIPath->canResetAt(PathParam)) {
         if (first < 0.0f) {
             first = 0.0f;
         }

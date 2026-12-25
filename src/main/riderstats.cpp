@@ -50,7 +50,7 @@ extern "C" void func_0025A770(void* base, int count, int size, int (*compare)(co
 int compareByName(tUnknownNamed** first, tUnknownNamed** second);
 int func_001572B8(tUnknownNamed** first, tUnknownNamed** second);
 extern "C" char* libc__strcpy_newlib_(char* to, const char* from);
-bool func_001587F0();
+bool isShowoffMode();
 
 // The riders' definitions (tRiderDef) as these two read them.
 struct tRiderDefView {
@@ -1187,9 +1187,9 @@ cUnknown1572D0::~cUnknown1572D0()
 }
 #endif
 
-INCLUDE_ASM("main/riderstats", func_001587F0__Fv);
+INCLUDE_ASM("main/riderstats", isShowoffMode__Fv);
 #ifdef SKIP_ASM
-bool func_001587F0()
+bool isShowoffMode()
 {
     return gGameData.Roster.Mode == 4 || gGameData.Roster.Mode == 5;
 }
@@ -1228,7 +1228,7 @@ void cGameData::setupRacePlayer(tRiderSlot* slot, tRacePlayer* entry)
     player->Unknown60 = D_002C4668;
     player->Unknown64 = D_002C466C;
     int equip = 8;
-    if (func_001587F0()) {
+    if (isShowoffMode()) {
         equip = career->SpecialBoard;
     }
     player->Equip[0] = getSuitTextureId(def->Rider, equip, record->Outfit);
@@ -1316,7 +1316,7 @@ void cGameData::setupRacePlayer(tRiderDef* riderDef, const char* name, tRacePlay
     player->Unknown58 = -1;
     player->Index = -1;
     player->Unknown55 = -1;
-    if (func_001587F0() && player->Board != 8) {
+    if (isShowoffMode() && player->Board != 8) {
         const tUnknownEquip* equip = &D_002C6788[def->Rider][player->Board];
         player->Equip[0] = equip->Unknown0;
         player->Equip[1] = equip->Unknown8;
@@ -1458,10 +1458,10 @@ void cGameData::averageStats(unsigned char* out, const int* values)
 }
 #endif
 
-INCLUDE_ASM("main/riderstats", func_00159200__FPv);
+INCLUDE_ASM("main/riderstats", riderStatsFreeBlock__FPv);
 #ifdef SKIP_ASM
 // The same code as operator delete, once more.
-void func_00159200(void* block)
+void riderStatsFreeBlock(void* block)
 {
     if (isInPool(&D_00298590, block)) {
         MemPool_Free(&D_00298590, block);

@@ -15,7 +15,7 @@
 
 tquat func_00250A48(const tquat& from, const tquat& to, float amount);
 tquat slerp(const tquat& from, const tquat& to, float amount);
-extern "C" int func_0021C970(cCourseData* table, const t4Vector& position, const t4Vector& direction,
+extern "C" int findRailCrossing(cCourseData* table, const t4Vector& position, const t4Vector& direction,
                              tIntersectInfo* info);
 #endif
 
@@ -64,7 +64,7 @@ void cRailSlideMotion::resolve()
     float time = TimeWarp * (1.0f / 60.0f);
     t4Vector direction = Velocity / Unknown160;
     bool onRail = false;
-    if (func_0021C970(&gCourseData, Position, direction, &info)) {
+    if (findRailCrossing(&gCourseData, Position, direction, &info)) {
         SurfaceType = info.Stype;
         if (direction * info.Inorm < 0.0f) {
             info.Inorm *= -1.0f;

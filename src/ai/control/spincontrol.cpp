@@ -739,8 +739,8 @@ extern "C" void turnBoardBySticks(cUnknown7E0Control* control, const tControlCmd
         if (control->tUnknown7E0ControlState::Unknown18) {
             b = -b;
         }
-        control->func_0013CA88(b, rate, control->tUnknown7E0ControlState::Unknown0C, control->BoostPulseHold);
-        control->func_0013CA88(a, rate, control->tUnknown7E0ControlState::Unknown08, control->BoostPulse);
+        control->updateAxisInput(b, rate, control->tUnknown7E0ControlState::Unknown0C, control->BoostPulseHold);
+        control->updateAxisInput(a, rate, control->tUnknown7E0ControlState::Unknown08, control->BoostPulse);
         if (second != control->BoostPulseHold.X) {
             control->rotateOrientation(control->Side, (second - control->BoostPulseHold.X) * 1.74532926f);
         }
@@ -755,9 +755,9 @@ extern "C" void turnBoardBySticks(cUnknown7E0Control* control, const tControlCmd
 }
 #endif
 
-INCLUDE_ASM("ai/control/spincontrol", func_0013CA88__18cUnknown7E0ControlffRfR13tBoarderValue);
+INCLUDE_ASM("ai/control/spincontrol", updateAxisInput__18cUnknown7E0ControlffRfR13tBoarderValue);
 #ifdef SKIP_ASM
-void cUnknown7E0Control::func_0013CA88(float input, float rate, float& direction, tBoarderValue& value)
+void cUnknown7E0Control::updateAxisInput(float input, float rate, float& direction, tBoarderValue& value)
 {
     float current = direction;
     if (input * current > 0.0f) {

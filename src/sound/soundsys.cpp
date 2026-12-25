@@ -63,11 +63,11 @@ cSoundSys::~cSoundSys()
 }
 #endif
 
-INCLUDE_ASM("sound/soundsys", func_00208710__FPv);
+INCLUDE_ASM("sound/soundsys", soundSysFreeBlock__FPv);
 #ifdef SKIP_ASM
 // The same code as operator delete (the block goes back to the pool it lies in). Nothing in this file calls it:
 // the destructor calls __builtin_delete.
-void func_00208710(void* block)
+void soundSysFreeBlock(void* block)
 {
     if (isInPool(&D_00298590, block)) {
         MemPool_Free(&D_00298590, block);

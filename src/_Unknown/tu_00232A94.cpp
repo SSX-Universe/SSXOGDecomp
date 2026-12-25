@@ -6,9 +6,9 @@
 typedef int quad __attribute__((mode(TI)));
 
 extern "C" {
-int func_00232C38(SFILTERNODE* node, int frames, short* temp, short* out, int offset);
-void func_00232CC8(void* state, int frames, short* data);
-int func_00232D18(SFILTERNODE* node, int frames, short* temp, short* out, int offset);
+int SFILTER_lpfRC(SFILTERNODE* node, int frames, short* temp, short* out, int offset);
+void SFILTER_lpfRCprocess(void* state, int frames, short* data);
+int SFILTER_highpass(SFILTERNODE* node, int frames, short* temp, short* out, int offset);
 double func_002520B8(double x); // tan
 double func_002521D0(double x); // sqrt
 }
@@ -119,15 +119,15 @@ extern "C" void MIXI_convertmixto16(int frames, const int* src, short* dest)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00232A94", func_00232BE8);
+INCLUDE_ASM("_Unknown/tu_00232A94", SFILTER_createLPFRC);
 #ifdef SKIP_ASM
 // Sets a low-pass filter's node up.
-extern "C" void func_00232BE8(SFILTERNODE* node)
+extern "C" void SFILTER_createLPFRC(SFILTERNODE* node)
 {
     LOWPASSSTATE* state = reinterpret_cast<LOWPASSSTATE*>(node);
 
-    state->sfn.filterfn = func_00232C38;
-    state->process = func_00232CC8;
+    state->sfn.filterfn = SFILTER_lpfRC;
+    state->process = SFILTER_lpfRCprocess;
     state->last = 0;
 }
 #endif
@@ -146,9 +146,9 @@ extern "C" void SFILTER_modifyLPFRC(SFILTERNODE* node, float cutoff)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00232A94", func_00232C38);
+INCLUDE_ASM("_Unknown/tu_00232A94", SFILTER_lpfRC);
 #ifdef SKIP_ASM
-extern "C" int func_00232C38(SFILTERNODE* node, int frames, short* temp, short* out, int offset)
+extern "C" int SFILTER_lpfRC(SFILTERNODE* node, int frames, short* temp, short* out, int offset)
 {
     LOWPASSSTATE* state = reinterpret_cast<LOWPASSSTATE*>(node);
 
@@ -165,10 +165,10 @@ extern "C" int func_00232C38(SFILTERNODE* node, int frames, short* temp, short* 
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00232A94", func_00232CC8);
+INCLUDE_ASM("_Unknown/tu_00232A94", SFILTER_lpfRCprocess);
 #ifdef SKIP_ASM
 // The low-pass itself: a one-pole filter, in place.
-extern "C" void func_00232CC8(void* state, int frames, short* data)
+extern "C" void SFILTER_lpfRCprocess(void* state, int frames, short* data)
 {
     short* values = static_cast<short*>(state);
 
@@ -183,14 +183,14 @@ extern "C" void func_00232CC8(void* state, int frames, short* data)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00232A94", func_00232D18);
+INCLUDE_ASM("_Unknown/tu_00232A94", SFILTER_highpass);
 #ifdef SKIP_ASM
 // 79.1%: same logic, checked against the assembly; register choice and instruction order differ
 // Members are reached through state, not a BIQUAD pointer, as retail's offsets are. Still different: the inlined
 // filter loop, where retail reloads the history from memory each time round. Flags tried on the unit (-O1, -O3,
 // -fno-strict-aliasing, the scheduling, loop and gcse switches) don't give it.
 // The high-pass filter: a Butterworth section whose cutoff moves towards the one asked for a step a slice.
-extern "C" int func_00232D18(SFILTERNODE* node, int frames, short* temp, short* out, int offset)
+extern "C" int SFILTER_highpass(SFILTERNODE* node, int frames, short* temp, short* out, int offset)
 {
     HIGHPASSSTATE* state = reinterpret_cast<HIGHPASSSTATE*>(node);
 
@@ -222,14 +222,14 @@ extern "C" int func_00232D18(SFILTERNODE* node, int frames, short* temp, short* 
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00232A94", func_00232F68);
+INCLUDE_ASM("_Unknown/tu_00232A94", SFILTER_highpassinit);
 #ifdef SKIP_ASM
 // Sets a high-pass filter's node up.
-extern "C" void func_00232F68(SFILTERNODE* node)
+extern "C" void SFILTER_highpassinit(SFILTERNODE* node)
 {
     HIGHPASSSTATE* state = reinterpret_cast<HIGHPASSSTATE*>(node);
 
-    state->sfn.filterfn = func_00232D18;
+    state->sfn.filterfn = SFILTER_highpass;
     state->biquad.x1 = 0;
     state->biquad.x2 = 0;
     state->biquad.y1 = 0;
@@ -238,10 +238,10 @@ extern "C" void func_00232F68(SFILTERNODE* node)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00232A94", func_00232F90);
+INCLUDE_ASM("_Unknown/tu_00232A94", SFILTER_highpasscutoff);
 #ifdef SKIP_ASM
 // 96.5%: same logic, checked against the assembly; register choice and instruction order differ
-extern "C" void func_00232F90(SFILTERNODE* node, int cutoff, int samplerate)
+extern "C" void SFILTER_highpasscutoff(SFILTERNODE* node, int cutoff, int samplerate)
 {
     HIGHPASSSTATE* state = reinterpret_cast<HIGHPASSSTATE*>(node);
 
@@ -257,11 +257,11 @@ extern "C" void func_00232F90(SFILTERNODE* node, int cutoff, int samplerate)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00232A94", func_00233010);
+INCLUDE_ASM("_Unknown/tu_00232A94", SFILTER_biquad);
 #ifdef SKIP_ASM
 // 52.2%: same logic, checked against the assembly; register choice and instruction order differ
 // The biquad on its own.
-extern "C" void func_00233010(BIQUAD* filter, int frames, const short* in, short* out)
+extern "C" void SFILTER_biquad(BIQUAD* filter, int frames, const short* in, short* out)
 {
     runbiquad(filter, frames, in, out);
 }

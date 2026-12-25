@@ -84,7 +84,7 @@ static inline void writeLods(unsigned long* packet, int at, const tPatchEntry* e
 }
 #endif
 
-INCLUDE_ASM("render/ps2bezierman", func_001D5D98__FP11cCourseData);
+INCLUDE_ASM("render/ps2bezierman", drawPatchesInView__FP11cCourseData);
 #ifdef SKIP_ASM
 // The parts of the course that the list builder reads (descriptive names; world/coursedata.h has the whole
 // classes, and its patch record is not this one).
@@ -156,7 +156,7 @@ static inline int patchDetail(float squared)
 // float arithmetic differ.
 // Goes through the groups in view and puts each patch in view on the list of its tesselation: one of the three whole
 // ones, or the mixed one where its four edges differ.
-void func_001D5D98(cCourseData* course)
+void drawPatchesInView(cCourseData* course)
 {
     cPS2BezierMan* man = *reinterpret_cast<cPS2BezierMan**>(reinterpret_cast<char*>(&D_002852F8) + 0x6D8);
     int lightMaps = man->mLmapStart;
@@ -753,30 +753,30 @@ void cPS2BezierMan::drawQueued()
 }
 #endif
 
-INCLUDE_ASM("render/ps2bezierman", _GLOBAL_$I$func_001D5D98__FP11cCourseData);
+INCLUDE_ASM("render/ps2bezierman", _GLOBAL_$I$drawPatchesInView__FP11cCourseData);
 
-INCLUDE_ASM("render/ps2bezierman", func_001D7BD8__14cUnknown295E90iif);
+INCLUDE_ASM("render/ps2bezierman", bezierManSetPixelTest__14cUnknown295E90iif);
 #ifdef SKIP_ASM
 // This file's copy of the inline function that passes SetPixelTest on to the draw state.
-void cUnknown295E90::func_001D7BD8(int value, int value2, float f)
+void cUnknown295E90::bezierManSetPixelTest(int value, int value2, float f)
 {
     D_002913B0.SetPixelTest(value, value2, f, 1);
 }
 #endif
 
-INCLUDE_ASM("render/ps2bezierman", func_001D7BE8__FRC8t4Vectorf);
+INCLUDE_ASM("render/ps2bezierman", bezierManScaleVector__FRC8t4Vectorf);
 #ifdef SKIP_ASM
 // This file's out-of-line copy of operator*(const t4Vector&, float) (math/vector.h).
-t4Vector func_001D7BE8(const t4Vector& a, float scale)
+t4Vector bezierManScaleVector(const t4Vector& a, float scale)
 {
     return a * scale;
 }
 #endif
 
-INCLUDE_ASM("render/ps2bezierman", func_001D7C18__FPv);
+INCLUDE_ASM("render/ps2bezierman", bezierManFreeBlock__FPv);
 #ifdef SKIP_ASM
 // The same code as operator delete, once more: the block goes back to the pool it lies in.
-void func_001D7C18(void* block)
+void bezierManFreeBlock(void* block)
 {
     if (isInPool(&D_00298590, block)) {
         MemPool_Free(&D_00298590, block);
@@ -788,9 +788,9 @@ void func_001D7C18(void* block)
 }
 #endif
 
-INCLUDE_ASM("render/ps2bezierman", func_001D7C80__FPv);
+INCLUDE_ASM("render/ps2bezierman", bezierManFreeArray__FPv);
 #ifdef SKIP_ASM
-void func_001D7C80(void* block)
+void bezierManFreeArray(void* block)
 {
     if (isInPool(&D_00298590, block)) {
         MemPool_Free(&D_00298590, block);

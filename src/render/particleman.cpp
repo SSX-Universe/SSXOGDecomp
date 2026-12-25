@@ -326,10 +326,10 @@ void cParticleMan::render()
 INCLUDE_ASM("render/particleman", _GLOBAL_$I$__12cParticleMani);
 
 
-INCLUDE_ASM("render/particleman", func_001E13E8__FP14cUnknown295E90ii);
+INCLUDE_ASM("render/particleman", particleManSetTexture__FP14cUnknown295E90ii);
 #ifdef SKIP_ASM
 // This file's copy of the inline that passes SetTexture on.
-void func_001E13E8(cUnknown295E90*, int textureId, int context)
+void particleManSetTexture(cUnknown295E90*, int textureId, int context)
 {
     if (textureId < 0) {
         D_002913B0.SetTexture(-1, context);
@@ -339,50 +339,50 @@ void func_001E13E8(cUnknown295E90*, int textureId, int context)
 }
 #endif
 
-INCLUDE_ASM("render/particleman", func_001E1408__FP14cUnknown295E90ii);
+INCLUDE_ASM("render/particleman", particleManSetAlphaSort__FP14cUnknown295E90ii);
 #ifdef SKIP_ASM
-void func_001E1408(cUnknown295E90*, int value, int value2)
+void particleManSetAlphaSort(cUnknown295E90*, int value, int value2)
 {
     D_002913B0.SetAlphaSort(value, value2);
 }
 #endif
 
-INCLUDE_ASM("render/particleman", func_001E1418__FP14cUnknown295E90iif);
+INCLUDE_ASM("render/particleman", particleManSetPixelTest__FP14cUnknown295E90iif);
 #ifdef SKIP_ASM
-void func_001E1418(cUnknown295E90*, int value, int value2, float f)
+void particleManSetPixelTest(cUnknown295E90*, int value, int value2, float f)
 {
     D_002913B0.SetPixelTest(value, value2, f, 1);
 }
 #endif
 
-INCLUDE_ASM("render/particleman", func_001E1428__FP14cUnknown295E90i);
+INCLUDE_ASM("render/particleman", particleManSetDepthMask__FP14cUnknown295E90i);
 #ifdef SKIP_ASM
-void func_001E1428(cUnknown295E90*, int value)
+void particleManSetDepthMask(cUnknown295E90*, int value)
 {
     D_002913B0.SetDepthMask(value, 1);
 }
 #endif
 
-INCLUDE_ASM("render/particleman", func_001E1438__FP14cUnknown295E90i);
+INCLUDE_ASM("render/particleman", particleManSetBlendMode__FP14cUnknown295E90i);
 #ifdef SKIP_ASM
-void func_001E1438(cUnknown295E90*, int value)
+void particleManSetBlendMode(cUnknown295E90*, int value)
 {
     D_002913B0.SetBlendMode(value, 1);
 }
 #endif
 
-INCLUDE_ASM("render/particleman", func_001E1448__FP14cUnknown295E90RC8t4VectorRC8t2VectorT2T2RC5tARGB);
+INCLUDE_ASM("render/particleman", particleManDrawSprite__FP14cUnknown295E90RC8t4VectorRC8t2VectorT2T2RC5tARGB);
 #ifdef SKIP_ASM
-void func_001E1448(cUnknown295E90*, const t4Vector& position, const t2Vector& size, const t2Vector& uv0, const t2Vector& uv1, const tARGB& colour)
+void particleManDrawSprite(cUnknown295E90*, const t4Vector& position, const t2Vector& size, const t2Vector& uv0, const t2Vector& uv1, const tARGB& colour)
 {
     D_002913B0.DrawSprite(position, size, uv0, uv1, colour);
 }
 #endif
 
-INCLUDE_ASM("render/particleman", func_001E1458__FPv);
+INCLUDE_ASM("render/particleman", particleManFreeBlock__FPv);
 #ifdef SKIP_ASM
 // This file's copy of the inline that frees a block: to the pool it came from, or to REAL (operator delete).
-void func_001E1458(void* block)
+void particleManFreeBlock(void* block)
 {
     if (isInPool(&D_00298590, block)) {
         MemPool_Free(&D_00298590, block);

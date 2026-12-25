@@ -292,11 +292,11 @@ bool cWorldIntersectType::IsIgnored(const t4Vector& normal, float t)
 }
 #endif
 
-INCLUDE_ASM("intersect/worldline", func_002219D8__FRC8t4Vectorf);
+INCLUDE_ASM("intersect/worldline", worldLineScaleVector__FRC8t4Vectorf);
 #ifdef SKIP_ASM
 // This file's out-of-line copy of operator*(const t4Vector&, float) (math/vector.h), as a function of its own (as
 // intersect/tree has it); the calls go to the first copy in the executable (0x1110C0).
-t4Vector func_002219D8(const t4Vector& a, float scale)
+t4Vector worldLineScaleVector(const t4Vector& a, float scale)
 {
     return a * scale;
 }

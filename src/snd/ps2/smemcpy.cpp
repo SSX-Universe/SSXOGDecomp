@@ -48,11 +48,11 @@ extern "C" void SNDI_memcpy(void* dest, const void* src, int size)
 }
 #endif
 
-INCLUDE_ASM("snd/ps2/smemcpy", func_0022D8C8);
+INCLUDE_ASM("snd/ps2/smemcpy", SNDI_memclear);
 #ifdef SKIP_ASM
 // 0.0%: the original is hand-written assembly; this C++ does the same, checked against the assembly
 // The original is assembly (sq, and sdr/sdl for the unaligned ends).
-extern "C" void func_0022D8C8(void* dest, int size)
+extern "C" void SNDI_memclear(void* dest, int size)
 {
     char* to = static_cast<char*>(dest);
 

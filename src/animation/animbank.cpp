@@ -447,7 +447,7 @@ int cUnknown146910::streamFrontEndBanks()
     }
     gAnimBankMan.unloadBanks(0);
     State = 2;
-    Archive.func_002193F0("data/char/anm.big", 0x10);
+    Archive.openAsync("data/char/anm.big", 0x10);
     State |= 0x40;
     streamBank(7);
     streamBank(10);
@@ -471,7 +471,7 @@ int cUnknown146910::streamRaceBanks()
     }
     unloadBanks(0);
     State = 3;
-    Archive.func_002193F0("data/char/anm.big", 0x10);
+    Archive.openAsync("data/char/anm.big", 0x10);
     State |= 0x40;
     streamBank(0);
     streamBank(4);
@@ -495,7 +495,7 @@ int cUnknown146910::streamLessonBanks()
     }
     unloadBanks(0);
     State = 4;
-    Archive.func_002193F0("data/char/anm.big", 0x10);
+    Archive.openAsync("data/char/anm.big", 0x10);
     State |= 0x40;
     streamBank(0);
     streamBank(4);
@@ -518,7 +518,7 @@ int cUnknown146910::loadLessonBanks()
     if (State != 4) {
         unloadBanks(0);
         State = 4;
-        Archive.func_002193F0("data/char/anm.big", 0x10);
+        Archive.openAsync("data/char/anm.big", 0x10);
         loadBank(0);
         loadBank(4);
         loadBank(6);
@@ -565,7 +565,7 @@ void loadStartGateBanks(void* self, int full)
     }
     anims->unloadBanks(0);
     anims->State = 5;
-    anims->Archive.func_002193F0("data/char/anm.big", 0x10);
+    anims->Archive.openAsync("data/char/anm.big", 0x10);
     if (!full) {
         anims->State |= 0x40;
         anims->streamBank(0);
@@ -649,7 +649,7 @@ extern "C" void streamFinishBanks(cUnknown146910* anims)
     }
     anims->unloadBanks(0);
     anims->State = 6;
-    anims->Archive.func_002193F0("data/char/anm.big", 0x10);
+    anims->Archive.openAsync("data/char/anm.big", 0x10);
     anims->State |= 0x40;
     int mask = 0;
     tRaceRoster* roster = gGameData.getRoster();

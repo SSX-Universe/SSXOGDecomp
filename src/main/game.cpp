@@ -140,7 +140,7 @@ void addPlayerCamera(void* control, void* camera);
 extern "C" {
 void setCameraRider(cBxCamera* camera, cBoarder* rider);
 void update__7cReplay(cReplay* replay);
-void func_001CB670(cPS2GraphicsMan* state);
+void clearFlareCounts(cPS2GraphicsMan* state);
 int SYNCTASK_run(int value);
 }
 void renderGame(cGame* game);
@@ -281,9 +281,9 @@ public:
     char Unknown0C[0x4D0 - 0xC];
 };
 extern "C" {
-void func_0021BE10(cWorldConf* courses);
+void initCourseConfigs(cWorldConf* courses);
 extern "C" void loadCourse(cCourseData* table, int course);
-void func_001934D0(cReplay* replay, int riders);
+void setSaveFrameSeconds(cReplay* replay, int riders);
 }
 
 inline cAI::cAI(int bucket) : cBxObjNode(bucket)
@@ -356,7 +356,7 @@ INCLUDE_ASM("main/game", Init__5cGame);
 void cGame::Init()
 {
     tUnknownPadOptions* options = reinterpret_cast<tUnknownPadOptions*>(reinterpret_cast<char*>(&gGameData) + 0x714);
-    gPatchTessellator.func_0021B630();
+    gPatchTessellator.uploadVu0GameProgram();
     D_00295E90.ModuleInitTextures(0);
     gPadCache.GetPad(0)->setMotorsOn(options->Rumble[0] != 0);
     gPadCache.GetPad(1)->setMotorsOn(options->Rumble[1] != 0);
@@ -387,7 +387,7 @@ void cGame::Init()
     OverlapMan = new ("OverlapMan", kZeroFill) cOverlapMan;
     CourseIndex = D_002852F8.ModelNames.findId(D_0027B810.Track);
     WorldConf = reinterpret_cast<cWorldConf*>(new ("WorldConf", kZeroFill) tUnknownNewWorldConf);
-    func_0021BE10(WorldConf);
+    initCourseConfigs(WorldConf);
     int course = bracket(0, gGameData.getTrack(), 10);
     ASSERT((unsigned int)course < 11);
     CourseConf = &WorldConf->Configs[course];
@@ -398,7 +398,7 @@ void cGame::Init()
     SideBySide = 0;
     createViews();
     if (Replay) {
-        func_001934D0(Replay, AI->NumberOfRidersAllocated);
+        setSaveFrameSeconds(Replay, AI->NumberOfRidersAllocated);
     }
     cEffectsLoader* loader = new ("EffectsLoader", 0) cEffectsLoader;
     EffectsLoader = loader;
@@ -929,7 +929,7 @@ void cGame::run()
     }
     while (!D_002913B0.isRenderThreadIdle()) {
     }
-    func_001CB670(&D_002913B0);
+    clearFlareCounts(&D_002913B0);
     gpBXAudio->InGamePurge();
     D_002852F8.func_001839D0(0);
     delete DebugMenu;
@@ -981,7 +981,7 @@ void cGame::updateBuckets()
 
 INCLUDE_ASM("main/game", updateGame__5cGame);
 #ifdef SKIP_ASM
-// One frame (SSX Tricky's func_00181638).
+// One frame (SSX Tricky's inputCheckExact).
 void cGame::updateGame()
 {
     if (Replay) {
@@ -1021,10 +1021,10 @@ void cGame::updateGame()
 }
 #endif
 
-INCLUDE_ASM("main/game", func_00189E40__Fv);
+INCLUDE_ASM("main/game", resetGameView__Fv);
 #ifdef SKIP_ASM
 // SSX Tricky's func_001818C0.
-void func_00189E40()
+void resetGameView()
 {
     D_00295E90.CurrentView->identity();
     D_002913B0.setView(*D_00295E90.CurrentView);
@@ -1041,25 +1041,25 @@ cEffectsLoader::~cEffectsLoader()
 }
 #endif
 
-INCLUDE_ASM("main/game", func_00189FF8__14cUnknown295E90);
+INCLUDE_ASM("main/game", gamePurgeTextures__14cUnknown295E90);
 #ifdef SKIP_ASM
-void cUnknown295E90::func_00189FF8()
+void cUnknown295E90::gamePurgeTextures()
 {
     D_002913B0.PurgeTextures();
 }
 #endif
 
-INCLUDE_ASM("main/game", func_0018A008__14cUnknown295E90);
+INCLUDE_ASM("main/game", gameUploadTextures__14cUnknown295E90);
 #ifdef SKIP_ASM
-void cUnknown295E90::func_0018A008()
+void cUnknown295E90::gameUploadTextures()
 {
     D_002913B0.UploadTextures();
 }
 #endif
 
-INCLUDE_ASM("main/game", func_0018A018__14cUnknown295E90i);
+INCLUDE_ASM("main/game", gameInitTextures__14cUnknown295E90i);
 #ifdef SKIP_ASM
-void cUnknown295E90::func_0018A018(int value)
+void cUnknown295E90::gameInitTextures(int value)
 {
     D_002913B0.InitTextures(value);
 }
@@ -1132,28 +1132,28 @@ cUnknown18A190::~cUnknown18A190()
 }
 #endif
 
-INCLUDE_ASM("main/game", func_0018A1B0__FRC8t3Vectorf);
+INCLUDE_ASM("main/game", gameDivideVector__FRC8t3Vectorf);
 #ifdef SKIP_ASM
 // Descriptive: a vector divided by a number, component by component.
-t3Vector func_0018A1B0(const t3Vector& v, float scale)
+t3Vector gameDivideVector(const t3Vector& v, float scale)
 {
     return t3Vector(v.Vector.X / scale, v.Vector.Y / scale, v.Vector.Z / scale);
 }
 #endif
 
-INCLUDE_ASM("main/game", func_0018A1E0__FRC8t3VectorT0);
+INCLUDE_ASM("main/game", gameDotProduct__FRC8t3VectorT0);
 #ifdef SKIP_ASM
 // Descriptive: the dot product.
-float func_0018A1E0(const t3Vector& a, const t3Vector& b)
+float gameDotProduct(const t3Vector& a, const t3Vector& b)
 {
     return a.Vector.X * b.Vector.X + a.Vector.Y * b.Vector.Y + a.Vector.Z * b.Vector.Z;
 }
 #endif
 
-INCLUDE_ASM("main/game", func_0018A210__FPv);
+INCLUDE_ASM("main/game", gameFreeBlock__FPv);
 #ifdef SKIP_ASM
 // The file's copy of the memory header's delete (see bx/bxobjnode.cpp).
-void func_0018A210(void* block)
+void gameFreeBlock(void* block)
 {
     if (isInPool(&D_00298590, block)) {
         MemPool_Free(&D_00298590, block);

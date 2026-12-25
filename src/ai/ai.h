@@ -190,7 +190,7 @@ public:
     void func_0015F390(float value);
     void func_0015F440(cBoarderSequence* sequence, float delta);
     void func_00160058(cBxReplayFrame* frame);
-    void func_001600D0(cBxReplayFrame* frame);
+    void isReplayCameraOn(cBxReplayFrame* frame);
     float func_0015FE70(int arg);
 
     void func_0015F020();

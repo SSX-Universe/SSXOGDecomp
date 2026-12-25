@@ -13,11 +13,11 @@
 #include "sound/bxaudio.h"
 #include "util/debugmenu.h"
 
-// The sound library (unnamed here). By their use SNDmastervol is Tricky's SNDmastervol and func_0022ABF0 its
+// The sound library (unnamed here). By their use SNDmastervol is Tricky's SNDmastervol and SNDpitchbend its
 // SNDpitchbend.
 extern "C" {
 int SNDmastervol(int vol);
-int func_0022ABF0(int handle, int bend);
+int SNDpitchbend(int handle, int bend);
 int SPCH_GetEventCount(int value); // (unnamed)
 int SYNCTASK_run(int value); // Tricky's SYNCTASK_run by its use
 int sprintf(char* out, const char* format, ...); // libc
@@ -2808,7 +2808,7 @@ INCLUDE_ASM("sound/bxaudio", SetPitchBend__20cBankMonitorInstancei);
 // Bends the sound's pitch (Tricky's func_0021E7E0, without the critical section).
 void cBankMonitorInstance::SetPitchBend(int bend)
 {
-    func_0022ABF0(mHandle, bend);
+    SNDpitchbend(mHandle, bend);
 }
 #endif
 

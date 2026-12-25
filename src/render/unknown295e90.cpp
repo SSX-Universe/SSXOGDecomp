@@ -9,8 +9,8 @@
 #include "shape.h"
 
 extern const char D_002C52A8[];
-extern "C" int func_0023B9EC(const void* data, int bytes); // reads a big-endian number
-extern "C" void func_0023BD30(const void* src, void* dest, int size);
+extern "C" int getm(const void* data, int bytes); // reads a big-endian number
+extern "C" void MEM_bcopy(const void* src, void* dest, int size);
 int unpackRefPack(const unsigned char* source, char* dest, int unpack); // bx/appman: decompresses RefPack data
 
 #endif
@@ -146,7 +146,7 @@ int cUnknown295E90::ClipBoxToView(const t4Vector& min, const t4Vector& max)
 INCLUDE_ASM("render/unknown295e90", SetNewTextureData__14cUnknown295E90P5SHAPEi);
 #ifdef SKIP_ASM
 // 69.85%: checked against the assembly; the behaviour is the same; the arguments and the address of D_002913B0 land
-// in other saved registers, and retail computes the decompressed data's address before func_0023BD30.
+// in other saved registers, and retail computes the decompressed data's address before MEM_bcopy.
 void cUnknown295E90::SetNewTextureData(SHAPE* shape, int textureId)
 {
     ASSERT(shape != 0);
@@ -158,9 +158,9 @@ void cUnknown295E90::SetNewTextureData(SHAPE* shape, int textureId)
         palette = reinterpret_cast<const char*>(clut + 1);
     }
     if (reinterpret_cast<unsigned char*>(shape + 1)[0] == 0x10 && reinterpret_cast<unsigned char*>(shape + 1)[1] == 0xFB) {
-        int size = func_0023B9EC(reinterpret_cast<unsigned char*>(shape + 1) + 2, 3) + 0x10;
+        int size = getm(reinterpret_cast<unsigned char*>(shape + 1) + 2, 3) + 0x10;
         char* buffer = static_cast<char*>(gameAlloc(size, D_002C52A8, 0x10, 0));
-        func_0023BD30(shape, buffer, 0x10);
+        MEM_bcopy(shape, buffer, 0x10);
         unpackRefPack(reinterpret_cast<unsigned char*>(shape + 1), buffer + 0x10, 1);
         buffer[0] &= 0x7F;
         D_002913B0.mTexMan->SetNewTextureData(buffer + 0x10, palette, textureId);
@@ -469,9 +469,9 @@ cPS2GraphicsMan D_002913B0;
 cUnknown295E90 D_00295E90;
 #endif
 
-INCLUDE_ASM("render/unknown295e90", func_001BF290__14cUnknown295E90ii);
+INCLUDE_ASM("render/unknown295e90", graphicsSetTexture__14cUnknown295E90ii);
 #ifdef SKIP_ASM
-void cUnknown295E90::func_001BF290(int textureId, int context)
+void cUnknown295E90::graphicsSetTexture(int textureId, int context)
 {
     if (textureId < 0) {
         D_002913B0.SetTexture(-1, context);
@@ -481,17 +481,17 @@ void cUnknown295E90::func_001BF290(int textureId, int context)
 }
 #endif
 
-INCLUDE_ASM("render/unknown295e90", func_001BF2B0__14cUnknown295E90i);
+INCLUDE_ASM("render/unknown295e90", graphicsSetBlendMode__14cUnknown295E90i);
 #ifdef SKIP_ASM
-void cUnknown295E90::func_001BF2B0(int value)
+void cUnknown295E90::graphicsSetBlendMode(int value)
 {
     D_002913B0.SetBlendMode(value, 1);
 }
 #endif
 
-INCLUDE_ASM("render/unknown295e90", func_001BF2C0__14cUnknown295E90iPC9tBxVertexi);
+INCLUDE_ASM("render/unknown295e90", graphicsRenderLineStrip__14cUnknown295E90iPC9tBxVertexi);
 #ifdef SKIP_ASM
-void cUnknown295E90::func_001BF2C0(int numVertices, const tBxVertex* vertices, int unknown)
+void cUnknown295E90::graphicsRenderLineStrip(int numVertices, const tBxVertex* vertices, int unknown)
 {
     D_002913B0.RenderLineStrip(numVertices, vertices, unknown);
 }

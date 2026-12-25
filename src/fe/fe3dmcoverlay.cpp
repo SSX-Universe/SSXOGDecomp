@@ -16,7 +16,7 @@ extern cGameData gGameData;
 #include "render/unknown337fe8.h"
 #include "bx/appman.h"
 class cUnknownTextTable;
-const unsigned short* func_00234E80(cUnknownTextTable* table, int id);
+const unsigned short* LOCALE_getstr(cUnknownTextTable* table, int id);
 extern c2DRender gShapeRenderer;
 extern "C" {
 void drawMenuLine(cFE3DMCOverlay* overlay, const unsigned short* text, float x, float y, float w, float h, int a,
@@ -74,7 +74,7 @@ cFE3DMCOverlay::cFE3DMCOverlay(tFE3DModule* module, cFE3DScreen* screen, int mod
             break;
         }
         Unknown00 = mode;
-        Unknown16C->func_00210ED8(mode);
+        Unknown16C->setFileType(mode);
         Unknown04 = 0;
     }
     update();
@@ -177,9 +177,9 @@ void cFE3DMCOverlay::drawLoadScreen()
     if (!mCanLoadFrom) {
         flags |= 8;
     }
-    const unsigned short* a = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x7B);
-    const unsigned short* b = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0xB3);
-    const unsigned short* d = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x79);
+    const unsigned short* a = LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x7B);
+    const unsigned short* b = LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0xB3);
+    const unsigned short* d = LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x79);
     drawButtonLegend(this, flags, a, b, 0, d);
 }
 #endif
@@ -228,7 +228,7 @@ extern "C" void drawCardTitle(cFE3DMCOverlay* overlay)
     D_00295E90.SetBlendMode(0);
     const unsigned short* title = 0;
     if (overlay->Unknown16C->func_00211DA0() == 2) {
-        title = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x7A);
+        title = LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x7A);
     }
     if (title) {
         drawMenuLine(overlay, title, -111.0f, -80.0f, 222.0f, 20.0f, 0, 0, 0, 1.0f, 1.0f);
@@ -359,9 +359,9 @@ void cFE3DMCOverlay::drawSaveScreen()
         flags |= 8;
     }
     cUnknownTextTable* table = static_cast<cUnknownTextTable*>(D_002852F8.TextTable);
-    const unsigned short* a = func_00234E80(table, 0x7B);
-    const unsigned short* b = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x7C);
-    const unsigned short* c = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x79);
+    const unsigned short* a = LOCALE_getstr(table, 0x7B);
+    const unsigned short* b = LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x7C);
+    const unsigned short* c = LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x79);
     drawButtonLegend(this, flags, a, b, 0, c);
 }
 #endif
@@ -382,7 +382,7 @@ void cFE3DMCOverlay::drawCardWarning()
     box.Centred = 1;
     box.RightAligned = 0;
     box.setScale(0.95f, 0.75f);
-    box.addText(func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0xAC));
+    box.addText(LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0xAC));
     box.drawCentred();
 }
 #endif

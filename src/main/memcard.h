@@ -24,7 +24,7 @@ public:
     void drawOverwriteConfirm();
     void drawNoCardsError();
     void drawCardInvalid();
-    void func_001D8DB0();
+    void drawDeviceMessage();
     void drawReadingCard();
     void drawFormatConfirm();
     void drawFormatProgress();
@@ -42,7 +42,7 @@ public:
     void drawFileScreen();
     void drawManagerState(); // does what the current state asks for
     void UpdateCheckCardsWait();
-    void func_001DA780();
+    void countDownToIdle();
     void UpdateFormatProgress();
     void UpdateFormatFailed();
     void UpdateCreateFile();
@@ -120,7 +120,7 @@ public:
     virtual void drawLoading();
     virtual void UpdateLoadDone();
 
-    /* 0x000 */ int Unknown00; // the card's use: func_00210ED8's argument
+    /* 0x000 */ int Unknown00; // the card's use: setFileType's argument
     /* 0x004 */ int Unknown04;
     /* 0x008 */ int Unknown08;
     /* 0x00C */ int Unknown0C;
