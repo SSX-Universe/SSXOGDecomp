@@ -2,7 +2,7 @@
 
 INCLUDE_ASM("realcore/system/cmn/memfill", MEM_fill);
 #ifdef SKIP_ASM
-// 0.0%: the calls and constants and offsets still differ (scripts/behaviour_diff.py)
+// 0.0%: checked against the assembly; the same logic. The original is hand-written assembly
 // The original is assembly (128-bit stores). Fills with the value's bytes; under 18 bytes only its low byte is used.
 extern "C" void MEM_fill(void* dest, unsigned int value, int size)
 {

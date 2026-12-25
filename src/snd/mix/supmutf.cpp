@@ -14,7 +14,7 @@ typedef int (*CONVERTFN)(SFILTERNODE* node, int frames, float* src, short* out, 
 
 INCLUDE_ASM("snd/mix/supmutf", func_00230278);
 #ifdef SKIP_ASM
-// 86.5%: registers and instruction order (behaviour_diff.py lists no difference)
+// 86.5%: same logic, checked against the assembly; register choice and instruction order differ
 extern "C" void func_00230278(SFILTERNODE* node, UNPACKINITPARAMS* params)
 {
     UNPACKMUTSTATE* state = reinterpret_cast<UNPACKMUTSTATE*>(node);
@@ -32,7 +32,7 @@ extern "C" void func_00230278(SFILTERNODE* node, UNPACKINITPARAMS* params)
 
 INCLUDE_ASM("snd/mix/supmutf", func_002302E0);
 #ifdef SKIP_ASM
-// 89.4%: same calls as retail; how some values are loaded, stored or computed differs, and registers
+// 89.4%: same logic, checked against the assembly; register choice and instruction order differ
 // Decodes speech, clearing what lies past the end of the sample; -1 once it has ended.
 extern "C" int func_002302E0(SFILTERNODE* node, int frames, short* temp, short* out, int offset)
 {
@@ -59,7 +59,7 @@ extern "C" int func_002302E0(SFILTERNODE* node, int frames, short* temp, short* 
     state->bufframes -= n;
     while (frames > 0) {
         func_00231EF8(&state->decoder, 0);
-        n = frames < 432 ? frames : 432;
+        n = frames > 432 ? 432 : frames;
         state->bufframes = 432;
         reinterpret_cast<CONVERTFN>(state->convert.filterfn)(&state->convert, n, state->samples, out, 0);
         frames -= n;

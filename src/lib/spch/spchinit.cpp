@@ -59,11 +59,10 @@ int SPCH_GetSampleDataRate(int sampleRate, int sampleBits, unsigned int mode)
 
 INCLUDE_ASM("lib/spch/spchinit", SPCH_InitRuleCallbacks);
 #ifdef SKIP_ASM
-// 79.7%: same calls, offsets and constants; registers, instruction order or layout differ
 extern "C" void SPCH_InitRuleCallbacks(int a, int b)
 {
-    D_002C5B1C = reinterpret_cast<int (*)(int, int, int)>(a);
     if (D_002C5B2C == SN114LIB_INIT_MAGIC) {
+        D_002C5B1C = reinterpret_cast<int (*)(int, int, int)>(a);
         D_002C5B20 = reinterpret_cast<void (*)(int, int, int)>(b);
     }
 }
@@ -91,9 +90,9 @@ extern "C" void func_00242E08(int callback)
 
 INCLUDE_ASM("lib/spch/spchinit", func_00242E28);
 #ifdef SKIP_ASM
-// 71.1%: the constants still differ (scripts/behaviour_diff.py)
+// 71.1%: same logic, checked against the assembly; register choice and instruction order differ
 // Starts the bank table once the library is started. 1 when it could be allocated.
-extern "C" int func_00242E28(int count)
+extern "C" long func_00242E28(int count)
 {
     int result = 0;
 

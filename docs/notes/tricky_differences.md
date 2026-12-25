@@ -829,3 +829,9 @@ these first when a ported function is a near-match.
     re-entrancy locks. Sound: 8 fixed streams without filters, `SNDSYSOPTS` 0x50 bytes, `CHANPUB` 0x6C with 2 voices, no
     IOP mixer voices, packet players with a 0x38 header and 0x10-byte entries, mix buffers of integers with 7 fraction bits.
 227. The sound library uses no small data: its scalars are declared as unsized arrays here to get the same addressing.
+228. Every function outside Sony's code has C++ since 2026-12-25. Still assembly: the start-up code (0x100000-0x100130) and
+    Sony's SDK with the C runtime (0x243A00-0x26A258).
+229. C++ for a function near the top of a file can change the name of the file's `_GLOBAL_$I$` symbol in the `SKIP_ASM`
+    compile (it is made from the first global). The initialiser then shows as a stub: rename it to the new name.
+230. The camera's data (`tCamDataValues`) has its positions at 0x38, 0x64 and 0x90, and the camera has no stage areas and
+    no shake. File streams, memory classes (0x40 bytes) and speech (4 event banks) are older layouts too.

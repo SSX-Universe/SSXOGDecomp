@@ -6,7 +6,7 @@
 
 INCLUDE_ASM("snd/cmn/smath64", iSNDmulu64);
 #ifdef SKIP_ASM
-// 47.5%: retail inlines, unrolls or names some calls differently; registers and order differ too
+// 47.5%: same logic, checked against the assembly (retail multiplies the four parts with 64-bit library calls)
 // Multiplies two unsigned 32-bit values into 64 bits from the four 16 x 16-bit partial products.
 extern "C" tSndU64 iSNDmulu64(unsigned int a, unsigned int b)
 {
@@ -33,7 +33,7 @@ extern "C" tSndU64 iSNDmulu64(unsigned int a, unsigned int b)
 
 INCLUDE_ASM("snd/cmn/smath64", iSNDdivu64);
 #ifdef SKIP_ASM
-// 88.1%: same calls as retail; how some values are loaded, stored or computed differs, and registers
+// 88.1%: same logic, checked against the assembly; register choice and instruction order differ
 extern "C" unsigned int iSNDdivu64(tSndU64 x, unsigned int divisor)
 {
     unsigned int lo, hi, quotient;

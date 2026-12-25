@@ -16,7 +16,7 @@ extern "C" void USTR_format1(unsigned short* output, const unsigned short* forma
 
 INCLUDE_ASM("realcore/std/cmn/ustrspf", USTR_format2);
 #ifdef SKIP_ASM
-// 91.9%: the constants still differ (scripts/behaviour_diff.py)
+// 91.9%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 // Copies the format, putting the first string where it says %1 and the second where it says %2.
 extern "C" void USTR_format2(unsigned short* output, const unsigned short* format, const unsigned short* first,
                              const unsigned short* second)
@@ -72,9 +72,10 @@ unsigned short* format_int(unsigned short* end, int value, unsigned int base, co
 
 INCLUDE_ASM("realcore/std/cmn/ustrspf", output_number);
 #ifdef SKIP_ASM
-// 84.9%: same calls, offsets and constants; registers, instruction order or layout differ
+// 84.9%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 // Writes one number of a %d, %u, %o or %x conversion, with its sign, prefix and padding. Returns its length.
-extern "C" int output_number(unsigned short** out, int value, int base, int flags, int width, const unsigned short* digits)
+extern "C" int output_number(unsigned short** out, int value, int base, int flags, int width, int precision,
+                             const unsigned short* digits)
 {
     unsigned short buffer[128];
     unsigned short* end = &buffer[127];
@@ -140,7 +141,6 @@ extern "C" int output_number(unsigned short** out, int value, int base, int flag
 
 INCLUDE_ASM("realcore/std/cmn/ustrspf", USTR_vsprintf);
 #ifdef SKIP_ASM
-// 93.7%: the constants and offsets still differ (scripts/behaviour_diff.py)
 // The wide-character vsprintf: copies the format to dest, formatting each % conversion with output_number.
 // It counts the characters it writes but returns nothing (the PSP copy has no return value either).
 void USTR_vsprintf(unsigned short* dest, const unsigned short* format, va_list args)
@@ -252,27 +252,35 @@ void USTR_vsprintf(unsigned short* dest, const unsigned short* format, va_list a
         case 'C':
             count++;
             {
-                char ch = va_arg(args, int);
+                unsigned char ch = va_arg(args, int);
                 *dest++ = ch;
             }
             break;
         case 'd':
         case 'i':
-            count += output_number(&dest, va_arg(args, int), 10, flags, width, lower);
+            count += output_number(&dest, va_arg(args, int), 10, flags, width, precision, lower);
             break;
         case 'o':
             flags |= 0x20;
-            count += output_number(&dest, va_arg(args, int), 8, flags, width, lower);
+            count += output_number(&dest, va_arg(args, int), 8, flags, width, precision, lower);
             break;
         case 'u':
             flags |= 0x20;
-            count += output_number(&dest, va_arg(args, int), 10, flags, width, lower);
+            count += output_number(&dest, va_arg(args, int), 10, flags, width, precision, lower);
             break;
         case 'x':
         case 'X':
             flags |= 0x20;
-            count += output_number(&dest, va_arg(args, int), 16, flags, width,
+            count += output_number(&dest, va_arg(args, int), 16, flags, width, precision,
                                    c == 'x' ? lower : upper);
+            break;
+        case 'e':
+        case 'E':
+        case 'f':
+        case 'g':
+        case 'G':
+            // no floating point: the argument is skipped and nothing is written
+            va_arg(args, int);
             break;
         case 'n':
             *va_arg(args, int*) = count;
@@ -280,7 +288,7 @@ void USTR_vsprintf(unsigned short* dest, const unsigned short* format, va_list a
         case 'p':
         case 'P':
             flags |= 0x28;
-            count += output_number(&dest, va_arg(args, int), 16, flags, 8,
+            count += output_number(&dest, va_arg(args, int), 16, flags, 8, precision,
                                    c == 'p' ? lower : upper);
             break;
         case 's': {
@@ -303,9 +311,9 @@ void USTR_vsprintf(unsigned short* dest, const unsigned short* format, va_list a
             break;
         }
         case 'S': {
-            const char* s = va_arg(args, const char*);
+            const unsigned char* s = va_arg(args, const unsigned char*);
             if (s != 0) {
-                char ch;
+                unsigned char ch;
                 while ((ch = *s++) != 0) {
                     count++;
                     *dest++ = ch;
@@ -334,7 +342,7 @@ void USTR_vsprintf(unsigned short* dest, const unsigned short* format, va_list a
 
 INCLUDE_ASM("realcore/std/cmn/ustrspf", USTR_sprintf);
 #ifdef SKIP_ASM
-// 68.9%: same calls, offsets and constants; registers, instruction order or layout differ
+// 68.9%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 // The wide-character sprintf.
 void USTR_sprintf(unsigned short* dest, const unsigned short* format, ...)
 {

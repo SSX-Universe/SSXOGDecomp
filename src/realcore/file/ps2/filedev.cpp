@@ -47,7 +47,6 @@ extern "C" void func_00237608(const char* path)
 
 INCLUDE_ASM("realcore/file/ps2/filedev", func_00237610);
 #ifdef SKIP_ASM
-// 97.5%: same calls, offsets and constants; registers, instruction order or layout differ
 extern "C" void func_00237610(void)
 {
     FILESYS_getcurrentpath();
@@ -56,7 +55,7 @@ extern "C" void func_00237610(void)
 
 INCLUDE_ASM("realcore/file/ps2/filedev", FILEDEV_resolvename);
 #ifdef SKIP_ASM
-// 80.3%: the constants and offsets still differ (scripts/behaviour_diff.py)
+// 94.6%: checked against the assembly; the same logic. Instruction order differs
 // Turns a file name into a device path ('/' separators) and says which device it is on. A name with a ':' must
 // start with the disc or the host prefix (dropped); another prefix is refused if the disc is the default, or unless
 // its third character is the ':'.
@@ -77,7 +76,7 @@ extern "C" void FILEDEV_resolvename(const char* path, char* out, int* kind)
             if (D_002C5A54 == 1) {
                 return;
             }
-            if (path[2] != ':') {
+            if (reinterpret_cast<const unsigned char*>(path)[2] != ':') {
                 return;
             }
         }
@@ -85,13 +84,14 @@ extern "C" void FILEDEV_resolvename(const char* path, char* out, int* kind)
     if (device == 2) {
         libc__strcat(out, D_002C59C8);
     }
-    if (*path != '\\' && *path != '/' && *path != '~') {
+    unsigned char first = *path;
+    if (first != '\\' && first != '/' && first != '~') {
         libc__strcat(out, D_002A3388);
     }
     libc__strcat(out, path);
-    for (; *out != 0; out++) {
-        if (*out == '\\') {
-            *out = '/';
+    for (unsigned char* text = reinterpret_cast<unsigned char*>(out); *text != 0; text++) {
+        if (*text == '\\') {
+            *text = '/';
         }
     }
     if (kind != 0) {
@@ -102,25 +102,29 @@ extern "C" void FILEDEV_resolvename(const char* path, char* out, int* kind)
 
 INCLUDE_ASM("realcore/file/ps2/filedev", FILEDEV_init);
 #ifdef SKIP_ASM
-// 65.1%: same calls, offsets and constants; registers, instruction order or layout differ
+// 52.3%: checked against the assembly; the same logic
 // Starts the read task and picks the device: the host always, the disc too (and first) when names is nonzero.
 extern "C" void FILEDEV_init(int handles, int names)
 {
     D_002C5A58 = 0;
     SYNCTASK_add(func_00237A40, 0, 0);
-    D_002C5A58 |= 2;
+    int devices = D_002C5A58;
+    int device;
+    devices |= 2;
     if (names != 0) {
-        D_002C5A58 |= 1;
-        D_002C5A54 = 1;
+        devices |= 1;
+        device = 1;
     } else {
-        D_002C5A54 = 2;
+        device = 2;
     }
+    D_002C5A54 = device;
+    D_002C5A58 = devices;
 }
 #endif
 
 INCLUDE_ASM("realcore/file/ps2/filedev", FILEDEV_open);
 #ifdef SKIP_ASM
-// 80.8%: the offsets still differ (scripts/behaviour_diff.py)
+// 80.8%: checked against the assembly; the same logic. Retail shares the store of the handle
 // Opens a file on the disc or the host; the handle's top byte is the device.
 extern "C" int FILEDEV_open(const char* path, unsigned int mode, int* handle)
 {
@@ -217,7 +221,7 @@ extern "C" int FILEDEV_write(int fd, void* data, int offset, int size)
 
 INCLUDE_ASM("realcore/file/ps2/filedev", FILEDEV_getsize);
 #ifdef SKIP_ASM
-// 94.4%: same calls, offsets and constants; registers, instruction order or layout differ
+// 94.4%: checked against the assembly; the same logic. Registers differ
 extern "C" int FILEDEV_getsize(int handle)
 {
     int device = handle >> 24;

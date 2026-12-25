@@ -38,6 +38,33 @@ static inline int isreserved(int voice, int count)
     return 0;
 }
 
+static inline int levelcurve(int level)
+{
+    return level + (level - level * level / 127);
+}
+
+static inline int findfreekey(void)
+{
+    for (;;) {
+        int i;
+
+        D_0029AA40[0]++;
+        if (D_0029AA40[0] == 0) {
+            D_0029AA40[0]++;
+        }
+        for (i = 0; i < D_0029A808.voicestotal; i++) {
+            CHANPUB* chan = &D_0029A808.chan[i];
+
+            if (chan->status != 0 && chan->patchkey == D_0029AA40[0]) {
+                break;
+            }
+        }
+        if (i >= D_0029A808.voicestotal) {
+            return D_0029AA40[0];
+        }
+    }
+}
+
 static inline int detunetolinear(int detune)
 {
     int pitch = 0x1000;
@@ -66,7 +93,7 @@ static inline int detunetolinear(int detune)
 
 INCLUDE_ASM("_Unknown/tu_00228D18", SNDVOICEI_alloc);
 #ifdef SKIP_ASM
-// 92.7%: same calls as retail; how some values are loaded, stored or computed differs, and registers
+// 92.7%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 // Takes numchan voices out of [first, end): free ones first, longest free first, then the lowest priority ones.
 // Returns the first voice and its new handle, or -9.
 extern "C" int SNDVOICEI_alloc(int numchan, int priority, int* handle, int first, int end)
@@ -181,7 +208,7 @@ static inline void freevoice(CHANPUB* chan)
     chan->timestamp = D_0029A808.audiotick;
 }
 
-// 93.8%: same calls as retail; how some values are loaded, stored or computed differs, and registers
+// 93.8%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 // Frees a voice. The voices of a multi-key patch share a patch key: the master one is kept (status 2) until the
 // others have gone.
 extern "C" void SNDVOICEI_free(int voice)
@@ -304,7 +331,7 @@ extern "C" int iSNDdetunetolinear(int detune)
 
 INCLUDE_ASM("_Unknown/tu_00228D18", iSNDpatchkey);
 #ifdef SKIP_ASM
-// 97.5%: registers and instruction order (behaviour_diff.py lists no difference)
+// 97.5%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 // Steps key over the voices of the patch that voice belongs to; 0 after the last.
 extern "C" int iSNDpatchkey(int voice, int* key)
 {
@@ -328,14 +355,14 @@ extern "C" int iSNDpatchkey(int voice, int* key)
 
 INCLUDE_ASM("_Unknown/tu_00228D18", SNDI_getb);
 #ifdef SKIP_ASM
-// 82.5%: same calls as retail; how some values are loaded, stored or computed differs, and registers
+// 92.2%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 // Reads a signed number of up to 4 bytes, the high one first.
 extern "C" int SNDI_getb(const void* src, int size)
 {
     const unsigned char* p = static_cast<const unsigned char*>(src);
     int value = 0;
 
-    for (int i = 0; i < size; i++) {
+    for (int n = size; n != 0; n--) {
         value = (value << 8) + *p++;
     }
     if (size == 1 && value >= 0x80) {
@@ -351,7 +378,7 @@ extern "C" int SNDI_getb(const void* src, int size)
 
 INCLUDE_ASM("_Unknown/tu_00228D18", SNDI_parsetimbre);
 #ifdef SKIP_ASM
-// 96.8%: registers and instruction order (behaviour_diff.py lists no difference)
+// 96.8%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 // Unpacks the next timbre's tags into patch; returns whether another one follows.
 extern "C" int SNDI_parsetimbre(void** cursor, SNDIPATCHHEADER* patch)
 {
@@ -417,6 +444,10 @@ extern "C" int SNDI_parsetimbre(void** cursor, SNDIPATCHHEADER* patch)
     platval[28] = 0;
     platval[9] = 0;
     platval[29] = 0;
+    platval[20] = 0;
+    platval[21] = 0;
+    platval[30] = 0;
+    platval[31] = 0;
 
     while (SNDI_gettag(&info)) {
         if (info.tagtype < 38) {
@@ -508,6 +539,7 @@ extern "C" int SNDI_parsetimbre(void** cursor, SNDIPATCHHEADER* patch)
 
 INCLUDE_ASM("_Unknown/tu_00228D18", SNDBANKI_playtimbre);
 #ifdef SKIP_ASM
+// 87.2%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 // Sets a voice up for one timbre and starts it, trying each render mode of the patch until one plays. Returns the
 // handle, or -9.
 extern "C" int SNDBANKI_playtimbre(int bhandle, int patnum, void* bank, SNDPLAYOPTS* options,
@@ -642,7 +674,7 @@ extern "C" int SNDBANKI_playtimbre(int bhandle, int patnum, void* bank, SNDPLAYO
 
 INCLUDE_ASM("_Unknown/tu_00228D18", SNDBANKI_playpatch);
 #ifdef SKIP_ASM
-// 78.6%: retail inlines, unrolls or names some calls differently; registers and order differ too
+// 77.1%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 // Plays every timbre of a patch that takes the key and velocity. The ones still playing share a patch key, the last
 // being the master. Returns the last handle, or a negative error.
 extern "C" int SNDBANKI_playpatch(BANKVER5* bank, void* patchdata, int bhandle, int patnum, SNDPLAYOPTS* options)
@@ -672,7 +704,7 @@ extern "C" int SNDBANKI_playpatch(BANKVER5* bank, void* patchdata, int bhandle, 
     int velocity = options->velocity;
 
     SNDSYS_entercritical();
-    int patchkey = SNDBANKI_findfreekey();
+    int patchkey = findfreekey();
     do {
         more = SNDI_parsetimbre(&timbres, &header);
         if (!randomized) {
@@ -743,7 +775,7 @@ extern "C" int SNDBANKI_findfreekey(void)
 
 INCLUDE_ASM("_Unknown/tu_00228D18", SNDI_patchtohdr);
 #ifdef SKIP_ASM
-// 95.3%: registers and instruction order (behaviour_diff.py lists no difference)
+// 95.3%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 // Reads a patch's sample format, attributes and description from its tags.
 extern "C" void SNDI_patchtohdr(void* data, SNDSAMPLEFORMAT* format, SNDSAMPLEATTR* attr, SNDSAMPLEDESC* desc)
 {
@@ -836,7 +868,7 @@ extern "C" void SNDI_patchtohdr(void* data, SNDSAMPLEFORMAT* format, SNDSAMPLEAT
 
 INCLUDE_ASM("_Unknown/tu_00228D18", func_0022A770);
 #ifdef SKIP_ASM
-// 40.9%: retail inlines, unrolls or names some calls differently; registers and order differ too
+// 76.0%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 // Builds the table of how loud each output channel is for each of 256 azimuths, from where the speakers are.
 extern "C" void func_0022A770(void)
 {
@@ -864,23 +896,23 @@ extern "C" void func_0022A770(void)
             int near = speaker[0] - azimuth;
             int far = azimuth + 0x10000 - speaker[count - 1];
 
-            out[0] = func_0022AAD8(far * 127 / (near + far));
-            out[count - 1] = func_0022AAD8(near * 127 / (near + far));
+            out[0] = levelcurve(far * 127 / (near + far));
+            out[count - 1] = levelcurve(near * 127 / (near + far));
         } else if (azimuth >= speaker[count - 1]) {
             // the same gap, above the last
             int far = azimuth - speaker[count - 1];
             int near = speaker[0] + 0x10000 - azimuth;
 
-            out[0] = func_0022AAD8(far * 127 / (near + far));
-            out[count - 1] = func_0022AAD8(near * 127 / (near + far));
+            out[0] = levelcurve(far * 127 / (near + far));
+            out[count - 1] = levelcurve(near * 127 / (near + far));
         } else {
             for (ch = 0; ch < count; ch++) {
                 if (azimuth >= speaker[ch] && speaker[ch + 1] >= azimuth) {
                     int below = azimuth - speaker[ch];
                     int above = speaker[ch + 1] - azimuth;
 
-                    out[ch] = func_0022AAD8(above * 127 / (below + above));
-                    out[ch + 1] = func_0022AAD8(below * 127 / (below + above));
+                    out[ch] = levelcurve(above * 127 / (below + above));
+                    out[ch + 1] = levelcurve(below * 127 / (below + above));
                 }
             }
         }
@@ -905,6 +937,6 @@ INCLUDE_ASM("_Unknown/tu_00228D18", func_0022AAD8);
 #ifdef SKIP_ASM
 extern "C" int func_0022AAD8(int level)
 {
-    return level + (level - level * level / 127);
+    return levelcurve(level);
 }
 #endif

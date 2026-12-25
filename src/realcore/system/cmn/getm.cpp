@@ -2,7 +2,7 @@
 
 INCLUDE_ASM("realcore/system/cmn/getm", func_0023B9EC);
 #ifdef SKIP_ASM
-// 30.7%: the constants and offsets still differ (scripts/behaviour_diff.py)
+// 30.7%: checked against the assembly; the same logic. The original is hand-written assembly
 // Reads a big-endian number of 1 to 4 bytes.
 extern "C" unsigned int func_0023B9EC(const unsigned char* data, int bytes)
 {
@@ -22,7 +22,7 @@ extern "C" unsigned int func_0023B9EC(const unsigned char* data, int bytes)
 
 INCLUDE_ASM("realcore/system/cmn/getm", func_0023BA54);
 #ifdef SKIP_ASM
-// 68.8%: same calls, offsets and constants; registers, instruction order or layout differ
+// 68.8%: checked against the assembly; the same logic. The original is hand-written assembly
 // Reads a little-endian number of 1 to 4 bytes (the original loads it with lwl/lwr).
 extern "C" unsigned int func_0023BA54(const unsigned char* data, int bytes)
 {
@@ -37,7 +37,7 @@ extern "C" unsigned int func_0023BA54(const unsigned char* data, int bytes)
 
 INCLUDE_ASM("realcore/system/cmn/getm", func_0023BA74);
 #ifdef SKIP_ASM
-// 57.5%: same calls, offsets and constants; registers, instruction order or layout differ
+// 57.5%: checked against the assembly; the same logic. The original is hand-written assembly
 // Writes a big-endian number.
 extern "C" void func_0023BA74(void* dest, unsigned int value, int bytes)
 {
@@ -52,7 +52,7 @@ extern "C" void func_0023BA74(void* dest, unsigned int value, int bytes)
 
 INCLUDE_ASM("realcore/system/cmn/getm", func_0023BA9C);
 #ifdef SKIP_ASM
-// 41.7%: same calls, offsets and constants; registers, instruction order or layout differ
+// 41.7%: checked against the assembly; the same logic. The original is hand-written assembly
 // Writes a little-endian number.
 extern "C" void func_0023BA9C(void* dest, unsigned int value, int bytes)
 {

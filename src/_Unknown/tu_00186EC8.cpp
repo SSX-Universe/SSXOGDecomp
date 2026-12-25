@@ -137,10 +137,10 @@ void func_0015F500(void* control, void* camera);
 extern "C" {
 void func_0015BBE0(cBxCamera* camera, cBoarder* rider);
 void func_001957C8__7cReplay(cReplay* replay);
-void func_001BF350(cGame* game);
 void func_001CB670(cUnknown2913B0* state);
 int SYNCTASK_run(int value);
 }
+void func_001BF350(cGame* game);
 extern cPadCache D_00285290;
 
 // Descriptive names: inlines of the original, inferred from the repeated code (also in the debug menu's file). The

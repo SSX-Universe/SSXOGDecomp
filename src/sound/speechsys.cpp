@@ -22,7 +22,7 @@ void SPCH_FreeBank(int bank);
 void SPCH_Play(int index);
 int SPCH_GetSampleDataRate(int rate, int bits, int channels);
 void SPCH_Init(int (*play)(tSpeechSample*), int random, int sampleDataRate);
-void func_00242E28(int count);
+long func_00242E28(int count);
 void SPCH_Deinit();
 void func_00243820(void* events, int index);
 }

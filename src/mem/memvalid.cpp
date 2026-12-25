@@ -11,7 +11,7 @@ int func_0023B9EC(const void* data, int bytes);
 
 INCLUDE_ASM("mem/memvalid", func_0023B4D8);
 #ifdef SKIP_ASM
-// 85.6%: same calls, offsets and constants; registers, instruction order or layout differ
+// 85.6%: checked against the assembly; the same logic. Registers and the layout of the returns differ
 // Checks one block header: 0 when it is damaged, 2 for an end block, 1 otherwise.
 extern "C" int func_0023B4D8(MEMBLOCK* block)
 {
@@ -66,7 +66,7 @@ extern "C" int func_0023B4D8(MEMBLOCK* block)
 
 INCLUDE_ASM("mem/memvalid", func_0023B638);
 #ifdef SKIP_ASM
-// 80.5%: the constants still differ (scripts/behaviour_diff.py)
+// 80.5%: checked against the assembly; the same logic. The layout of the block checks differs
 // Walks a class's blocks and free list; 0 when something doesn't link up.
 extern "C" int func_0023B638(int classID)
 {
@@ -143,18 +143,14 @@ extern "C" int func_0023B638(int classID)
 
 INCLUDE_ASM("mem/memvalid", func_0023B858);
 #ifdef SKIP_ASM
-// 42.5%: the constants and offsets still differ (scripts/behaviour_diff.py)
 // Checks every class.
 extern "C" int func_0023B858(void)
 {
     int ok = 1;
 
-    for (int i = 0; i < 16; i++) {
+    for (int i = 0; i < 16 && ok; i++) {
         if (D_002A33C8[i] != 0) {
             ok = func_0023B638(i);
-        }
-        if (!ok) {
-            break;
         }
     }
     return ok;

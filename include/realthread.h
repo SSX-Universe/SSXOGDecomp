@@ -15,7 +15,7 @@ extern tSemaLock D_002A3EC0[]; // by semaphore id
 
 extern "C" {
 int func_0023EE10(void);
-int func_0023EA58(int sema);
+void func_0023EA58(int sema);
 void func_0023EE58(int sema);
 void func_0023EA60(int sema);
 void TIMER_addtask(void (*callback)(void));
@@ -25,7 +25,7 @@ void REAL_restore(void);
 void REAL_exit(void);
 void REAL_addexit(void (*func)(void));
 void REAL_removeexit(void (*func)(void));
-int func_0023EA48(int sema);
+void func_0023EA48(int sema);
 
 // EA realcore threads (names from SSX 3, whose THREAD is smaller). Size 0x1C.
 struct THREAD {
@@ -62,8 +62,8 @@ int func_0023EED8(void);
 void func_0023E860(void);
 // A semaphore that starts at 0, and calls that pass on to the kernel's.
 int func_0023EDC8(void);
-int func_0023EA40(int sema);
-int func_0023EA50(int sema);
+void func_0023EA40(int sema);
+void func_0023EA50(int sema);
 int func_0023EDF0(int sema);
 // Gives up the processor for ms milliseconds, or with 0 just lets other threads of the same priority run.
 void THREAD_yield(int ms);

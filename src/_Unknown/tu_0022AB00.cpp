@@ -31,7 +31,7 @@ static inline int setbend(int handle, int bend)
 
 INCLUDE_ASM("_Unknown/tu_0022AB00", iSNDrandom);
 #ifdef SKIP_ASM
-// 84.0%: registers and instruction order (behaviour_diff.py lists no difference)
+// 84.0%: same logic, checked against the assembly; register choice and instruction order differ
 // Adds the words of the state into each other with carry, then counts the state up.
 extern "C" unsigned int iSNDrandom(void)
 {
@@ -103,7 +103,7 @@ extern "C" void func_0022AD90(int voice)
 
 INCLUDE_ASM("_Unknown/tu_0022AB00", SNDPLATFORM_outputcaps);
 #ifdef SKIP_ASM
-// 85.1%: registers and instruction order (behaviour_diff.py lists no difference)
+// 85.1%: same logic, checked against the assembly; register choice and instruction order differ
 // Fills in what the PS2 can do and the default settings.
 extern "C" int SNDPLATFORM_outputcaps(void)
 {
@@ -148,7 +148,7 @@ extern "C" int SNDPLATFORM_outputcaps(void)
 
 INCLUDE_ASM("_Unknown/tu_0022AB00", SNDPLATFORM_outputset);
 #ifdef SKIP_ASM
-// 75.4%: same calls as retail; how some values are loaded, stored or computed differs, and registers
+// 75.4%: same logic, checked against the assembly; register choice and instruction order differ
 // Brings the settings within the capabilities, and sets every voice's volume again if the channel count changed.
 extern "C" int SNDPLATFORM_outputset(void)
 {

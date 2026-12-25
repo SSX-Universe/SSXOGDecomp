@@ -357,7 +357,7 @@ void tUnknown1EC068::func_001EC0D8(void* arg)
 
 INCLUDE_ASM("_Unknown/tu_001EC068", func_001EC180);
 #ifdef SKIP_ASM
-// 55.0%: register use and the shared inline's order of the loads and copies
+// 55.0%: checked against the assembly; registers and stack layout
 // Poses the bones below one, each from its parent's matrix.
 extern "C" void func_001EC180(tUnknown1EF560* item, int parent, const tDrawMatrix* parentMatrix)
 {
@@ -372,7 +372,7 @@ extern "C" void func_001EC180(tUnknown1EF560* item, int parent, const tDrawMatri
 
 INCLUDE_ASM("_Unknown/tu_001EC068", func_001EC448__14tUnknown1EC448iPC8t4Matrix);
 #ifdef SKIP_ASM
-// 72%: retail reads the bone and makes the matrix's address between the first two coordinates
+// 72.0%: checked against the assembly; registers
 t4Vector tUnknown1EC448::func_001EC448(int index, const t4Matrix* matrices)
 {
     ASSERT(index < Header->NumNormals);
@@ -383,7 +383,7 @@ t4Vector tUnknown1EC448::func_001EC448(int index, const t4Matrix* matrices)
 
 INCLUDE_ASM("_Unknown/tu_001EC068", func_001EC4D8);
 #ifdef SKIP_ASM
-// 79.2%: register use and stack layout
+// 79.2%: checked against the assembly; registers and stack layout
 // Poses the first thirteen bones, then puts the two legs (bones 16 to 18 and 13 to 15) on their targets.
 extern "C" void func_001EC4D8(tUnknown1EF560* item, const t4Matrix* matrix, const t4Vector* first,
                               const t4Vector* second)
@@ -404,7 +404,7 @@ extern "C" void func_001EC4D8(tUnknown1EF560* item, const t4Matrix* matrix, cons
 
 INCLUDE_ASM("_Unknown/tu_001EC068", func_001EC9F8);
 #ifdef SKIP_ASM
-// 71.9%: registers and stack layout; t4Matrix::preRotate copies the fourth row as a quadword, retail by floats
+// 71.9%: checked against the assembly; registers and stack layout; t4Matrix::preRotate copies the fourth row as a quadword, retail by floats
 // Two-bone inverse kinematics: bends the chain upper-lower-end so that the end reaches for the target.
 extern "C" void func_001EC9F8(tUnknown1EF560* item, int upper, int lower, int end, const t4Vector* target,
                               tDrawMatrix* matrices)
@@ -493,7 +493,7 @@ extern "C" void func_001EC9F8(tUnknown1EF560* item, int upper, int lower, int en
 
 INCLUDE_ASM("_Unknown/tu_001EC068", func_001ED7E8);
 #ifdef SKIP_ASM
-// 70.9%: register use and stack layout
+// 70.9%: checked against the assembly; register use and stack layout
 // Poses all of an item's bones; each parent's matrix comes from the owner's item that has the parent.
 extern "C" void func_001ED7E8(tUnknown1EF560* item, tUnknown1EF560Owner* owner)
 {
@@ -528,11 +528,11 @@ void tUnknown1EF560Owner::func_001EDB88(int arg)
 
 INCLUDE_ASM("_Unknown/tu_001EC068", func_001EDBA8__14tUnknown1EBC68);
 #ifdef SKIP_ASM
-// 46%: the same packets; retail holds the two packet words and the draw state's members in saved registers
+// 45.8%: checked against the assembly; retail holds the two packet words and the draw state's members in saved registers
 void tUnknown1EBC68::func_001EDBA8()
 {
-    unsigned long second = programCall(D_00001A70);
-    unsigned long first = programCall(D_00001C70);
+    unsigned long first = programCall(D_00001A70);
+    unsigned long second = programCall(D_00001C70);
     void* list = D_002913B0.Unknown08;
     D_002913B0.func_001C5048(-1, 1);
     for (int i = 0; i < Header->NumEntries; i++) {
@@ -566,7 +566,7 @@ void tUnknown1EBC68::func_001EDBA8()
 
 INCLUDE_ASM("_Unknown/tu_001EC068", func_001EDD38);
 #ifdef SKIP_ASM
-// 83.0%: the pair's address is formed another way
+// 83.0%: checked against the assembly; the pair's address is formed another way
 // Sends an item's matrices, with the blended ones after them, to the rider's model, and draws the item.
 extern "C" void func_001EDD38(tUnknown1EF560* item, int arg, tUnknown1EE3E8* model)
 {
@@ -617,7 +617,7 @@ void tUnknown1EF560Owner::func_001EDEB0(char* data)
 
 INCLUDE_ASM("_Unknown/tu_001EC068", func_001EDEF0__19tUnknown1EF560Owneri);
 #ifdef SKIP_ASM
-// 84%: the same steps; the virtual call's operands are made in another order
+// 83.9%: checked against the assembly; the virtual call's operands are made in another order
 // Makes count items in the pool.
 void tUnknown1EF560Owner::func_001EDEF0(int count)
 {
@@ -760,7 +760,7 @@ tUnknown1EE3E8::~tUnknown1EE3E8()
 
 INCLUDE_ASM("_Unknown/tu_001EC068", func_001EE430__14tUnknown1EE3E8);
 #ifdef SKIP_ASM
-// 52%: retail keeps the object in a0 and loads the pool into v0 first, ours the other way round
+// 51.5%: checked against the assembly; retail keeps the object in a0 and loads the pool into v0 first, ours the other way round
 // Empties it and resets its pool (Unknown00 is the pool's number).
 void tUnknown1EE3E8::func_001EE430()
 {
@@ -823,7 +823,7 @@ void tUnknown1EE3E8::func_001EE588()
 
 INCLUDE_ASM("_Unknown/tu_001EC068", func_001EE5C8__14tUnknown1EE3E8i);
 #ifdef SKIP_ASM
-// 64%: retail has the owner's constructor in line, here it is the out-of-line copy
+// 63.9%: checked against the assembly; retail has the owner's constructor in line, here it is the out-of-line copy
 // Makes count owners in the pool.
 void tUnknown1EE3E8::func_001EE5C8(int count)
 {
@@ -898,7 +898,7 @@ void tUnknown1EE3E8::func_001EE798(int slot)
 
 INCLUDE_ASM("_Unknown/tu_001EC068", func_001EE7D8__14tUnknown1EE3E8Pc);
 #ifdef SKIP_ASM
-// 65%: the same packet; retail keeps the VifPtr address in a register through the loop
+// 65.0%: checked against the assembly; retail keeps the VifPtr address in a register through the loop
 // Sends the particles' matrices to VU1.
 void tUnknown1EE3E8::func_001EE7D8(char* data)
 {
@@ -947,7 +947,7 @@ void tUnknown1EE3E8::func_001EE7D8(char* data)
 
 INCLUDE_ASM("_Unknown/tu_001EC068", func_001EE960__14tUnknown1EE3E8PCcPv);
 #ifdef SKIP_ASM
-// 65%: as func_001EE7D8
+// 65.1%: checked against the assembly; as func_001EE7D8
 void tUnknown1EE3E8::func_001EE960(const char* data, void* object)
 {
     unsigned long* first = D_002913B0.VifPtr;
@@ -1023,7 +1023,7 @@ inline void sendColour(void* list, const tARGB* colour, unsigned long second)
     static_cast<cPS2DrawStateMan*>(list)->func_001D39E8(packet, packet + 8, 1);
 }
 
-// 83.0%: register use in the two packets
+// 83.0%: checked against the assembly; register use in the two packets
 // Draws the parts of the rider's model, the second in a colour of its own.
 void func_001EEB08(tUnknown1EE3E8* model, cPlayerShadow* shadow, const tARGB* colour, const tARGB* colour2)
 {
@@ -1187,7 +1187,7 @@ void tUnknown1EF140::func_001EF140(char* data)
 
 INCLUDE_ASM("_Unknown/tu_001EC068", func_001EF168__14tUnknown1EF140PCciP14tUnknown1EBC68);
 #ifdef SKIP_ASM
-// 90%: the same steps; the loop is rotated otherwise
+// 90.3%: checked against the assembly; the loop is rotated otherwise
 // Loads the model with this name and kind from the file.
 void tUnknown1EF140::func_001EF168(const char* name, int id, tUnknown1EBC68* model)
 {

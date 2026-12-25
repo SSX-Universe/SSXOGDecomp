@@ -6,7 +6,7 @@
 
 INCLUDE_ASM("snd/cmn/sbremove", SNDbankremove);
 #ifdef SKIP_ASM
-// 95.9%: same calls as retail; how some values are loaded, stored or computed differs, and registers
+// 95.9%: same logic, checked against the assembly; register choice and instruction order differ
 // Unloads a bank (or every bank, for -1): stops its sounds, tells the user-data clients about each of its timbres
 // and frees its memory. Returns 0, -8 for a bank that isn't loaded, or -10 when the library isn't installed.
 extern "C" int SNDbankremove(int bank)

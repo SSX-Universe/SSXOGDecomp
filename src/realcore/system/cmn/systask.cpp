@@ -42,7 +42,7 @@ extern "C" int SYNCTASK_run(int arg)
 
 INCLUDE_ASM("realcore/system/cmn/systask", SYNCTASK_add);
 #ifdef SKIP_ASM
-// 86.6%: same calls, offsets and constants; registers, instruction order or layout differ
+// 86.6%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 extern "C" void SYNCTASK_add(int (*func)(void), int interval, int delay)
 {
     int skip;

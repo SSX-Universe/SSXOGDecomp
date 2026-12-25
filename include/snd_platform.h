@@ -85,9 +85,9 @@ struct SNDPLATSTATE {
     /* 0x3BDC */ short* mix[2];    // where the mixer writes, uncached
     /* 0x3BE4 */ int mixhalf;
     /* 0x3BE8 */ SNDSIFDMA dma;
-    /* 0x3BF8 */ int mutex;
-    /* 0x3BFC */ int mutexowner;
-    /* 0x3C00 */ int mutexcount;
+    /* 0x3BF8 */ volatile int mutex;
+    /* 0x3BFC */ volatile int mutexowner;
+    /* 0x3C00 */ volatile int mutexcount;
 };
 
 extern SNDPLATSTATE D_0029AD00;

@@ -27,7 +27,7 @@ struct FREEBLOCK {
     /* 0x14 */ FREEBLOCK* prevfree;
 };
 
-// A memory class, kept just after its low block's header. Size 0x44.
+// A memory class, kept just after its low block's header. Size 0x40.
 struct MEMCLASS {
     /* 0x00 */ char name[8];
     /* 0x08 */ MEMBLOCK* bottomblock;
@@ -39,18 +39,18 @@ struct MEMCLASS {
     /* 0x34 */ int flags;
     /* 0x38 */ int mutex; // a semaphore of func_0023EE10, or 0
     /* 0x3C */ int (*Unknown3C)(void); // the last argument of func_002CD278 (func_002CD790)
-    /* 0x40 */ void* freeadr;          // freed when the class is removed at exit
 };
 
 // The memory classes by class id (SSX 3's memclass).
 extern MEMCLASS* D_002A33C8[16];
 
+int func_0025BCF8(const char* text); // strlen
+
 extern "C" {
 // This game's names.
-int func_0023EA58(int mutex);
+void func_0023EA58(int mutex);
 void func_0023EE58(int mutex);
 void func_0023EA60(int mutex);
-int func_0025BCF8(const char* text);
 int func_0023EE10(void);
 char* libc__strcpy_newlib_(char* dest, const char* src);
 void MEM_fill(void* dest, unsigned int value, int size);
@@ -97,6 +97,19 @@ int func_002CDF08(int classID);
 }
 
 int func_002CDFD8(void);
+
+// The bytes a block of the class of flags takes after its data: the class's extra, and the name when the class
+// keeps names. func_0023AB60 is its out of line form; retail has it inlined in the allocator.
+inline int MEM_infosize(const char* name, int flags)
+{
+    MEMCLASS* mem = D_002A33C8[flags & 0xF];
+    int length = 0;
+
+    if (name != 0 && (mem->flags & 0x100)) {
+        length = func_0025BCF8(name) + 1;
+    }
+    return mem->infosize + length;
+}
 
 // Links a block into its class's free list, which is kept in address order, searching from the nearer end
 // (SSX 3's name; inlined in retail).

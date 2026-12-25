@@ -65,7 +65,7 @@ void func_00233918(int rate, const void* params);
 void func_0022F9C8(void);
 void func_0022F9E0(void);
 void func_0022FCE0(void);
-void func_0022BD38(int key);
+int func_0022BD38(int key, int bus);
 int func_0022C2A0(int key, int value);
 void func_0022C368(int key, int value);
 void func_0022C428(int key, int frequency);
@@ -113,7 +113,7 @@ static inline int queuetransfer(const void* src, int dest, int size, int priorit
 
 INCLUDE_ASM("snd/ps2/snddrv", func_0022C6C0);
 #ifdef SKIP_ASM
-// 99.8%: registers and instruction order (behaviour_diff.py lists no difference)
+// 99.8%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 // Records the reverb asked for; its mode takes the top of SPU2 memory.
 extern "C" void func_0022C6C0(int type, int depth, int param)
 {
@@ -147,7 +147,7 @@ extern "C" void func_0022C6C0(int type, int depth, int param)
 
 INCLUDE_ASM("snd/ps2/snddrv", func_0022C7A0);
 #ifdef SKIP_ASM
-// 78.6%: same calls as retail; how some values are loaded, stored or computed differs, and registers
+// 78.6%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 // Sets an effect bus up: bit 6 of flags for the SPU2's reverb, bit 5 for the software mixer's effect.
 extern "C" void func_0022C7A0(int flags, int type)
 {
@@ -181,7 +181,7 @@ extern "C" void func_0022C7A0(int flags, int type)
 
 INCLUDE_ASM("snd/ps2/snddrv", func_0022C878);
 #ifdef SKIP_ASM
-// 95.3%: same calls as retail; how some values are loaded, stored or computed differs, and registers
+// 95.3%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 extern "C" int func_0022C878(int flags)
 {
     int bus = flags & ~0xE0;
@@ -262,7 +262,7 @@ extern "C" void func_0022C8F0(int angle, signed char* x, signed char* y, int dx,
 
 INCLUDE_ASM("snd/ps2/snddrv", SNDPLATFORM_set3dpos);
 #ifdef SKIP_ASM
-// 72.2%: retail inlines, unrolls or names some calls differently; registers and order differ too
+// 72.2%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 // Works out each voice's speaker levels from the sound's azimuth, then sets the volume.
 extern "C" void SNDPLATFORM_set3dpos(int key)
 {
@@ -312,7 +312,7 @@ extern "C" int SNDPLATFORM_asyncresolvetimbre(SNDIPATCHHEADER* patch, char* mem,
 
 INCLUDE_ASM("snd/ps2/snddrv", SNDPLATFORM_playtimbre);
 #ifdef SKIP_ASM
-// 86.9%: same calls as retail; how some values are loaded, stored or computed differs, and registers
+// 91.6%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 extern "C" int SNDPLATFORM_playtimbre(SNDIPATCHHEADER* patch, int rendermode, void* bank, int voice, int timemult,
                                       int pad2, int lowpass, int highpass)
 {
@@ -332,7 +332,7 @@ extern "C" int SNDPLATFORM_playtimbre(SNDIPATCHHEADER* patch, int rendermode, vo
 
         SNDPLATFORM_setpitch(voice);
         SNDPLATFORM_set3dpos(voice);
-        func_0022BD38(voice);
+        func_0022BD38(voice, 0);
         for (i = 0; i < plat->numchan; i++) {
             int v = chan->voices[i];
 
@@ -355,7 +355,7 @@ extern "C" int SNDPLATFORM_playtimbre(SNDIPATCHHEADER* patch, int rendermode, vo
         }
         SNDPLATFORM_setpitch(chan->voices[0]);
         SNDPLATFORM_set3dpos(chan->voices[0]);
-        func_0022BD38(chan->voices[0]);
+        func_0022BD38(chan->voices[0], 0);
         func_0022C2A0(chan->voices[0], timemult);
         func_0022C368(chan->voices[0], pad2);
         func_0022C428(chan->voices[0], lowpass);
@@ -386,7 +386,7 @@ extern "C" int SNDPLATFORM_downloadcomplete(int transfer)
 
 INCLUDE_ASM("snd/ps2/snddrv", func_0022CFF0);
 #ifdef SKIP_ASM
-// 90.0%: same calls as retail; how some values are loaded, stored or computed differs, and registers
+// 90.0%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 // Starts the waiting transfer of highest priority, the oldest among equals: to the IOP, and from there to the SPU2.
 extern "C" void func_0022CFF0(void)
 {
@@ -430,7 +430,7 @@ extern "C" void func_0022CFF0(void)
 
 INCLUDE_ASM("snd/ps2/snddrv", func_0022D150);
 #ifdef SKIP_ASM
-// 84.4%: same calls as retail; how some values are loaded, stored or computed differs, and registers
+// 84.4%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 extern "C" int func_0022D150(const void* src, int dest, int size, int priority)
 {
     if (size & 0x3F) {
@@ -442,7 +442,7 @@ extern "C" int func_0022D150(const void* src, int dest, int size, int priority)
 
 INCLUDE_ASM("snd/ps2/snddrv", func_0022D248);
 #ifdef SKIP_ASM
-// 79.7%: same calls as retail; how some values are loaded, stored or computed differs, and registers
+// 79.7%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 // Queues a long transfer in pieces, leaving at least four slots free.
 extern "C" void func_0022D248(const char* src, int dest, int size, int priority)
 {
@@ -467,7 +467,7 @@ extern "C" void func_0022D248(const char* src, int dest, int size, int priority)
 
 INCLUDE_ASM("snd/ps2/snddrv", func_0022D3C8);
 #ifdef SKIP_ASM
-// 63.5%: same calls as retail; how some values are loaded, stored or computed differs, and registers
+// 63.5%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 // Whether a transfer has finished.
 extern "C" int func_0022D3C8(int id)
 {
@@ -513,7 +513,7 @@ extern "C" int func_0022D4A0(void)
 
 INCLUDE_ASM("snd/ps2/snddrv", SNDPLATFORM_memalloc);
 #ifdef SKIP_ASM
-// 21.2%: same calls as retail; how some values are loaded, stored or computed differs, and registers
+// 9.5%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 // Allocates SPU2 memory: the first gap that is large enough between the start and the reverb's work area.
 extern "C" void* SNDPLATFORM_memalloc(int size)
 {
@@ -536,9 +536,15 @@ extern "C" void* SNDPLATFORM_memalloc(int size)
             return 0;
         }
     } else {
-        for (i = 0; i <= state->numblocks; i++) {
-            addr = i == 0 ? state->start : state->block[i - 1].addr + state->block[i - 1].size;
-            gap = (i < state->numblocks ? state->block[i].addr : state->end) - addr;
+        // the gap in front of each block, then the one after the last
+        for (i = 0; i < state->numblocks; i++) {
+            if (i == 0) {
+                addr = state->start;
+                gap = state->block[0].addr - addr;
+            } else {
+                addr = state->block[i - 1].addr + state->block[i - 1].size;
+                gap = state->block[i].addr - addr;
+            }
             if (addr < state->start) {
                 gap -= state->start - addr;
                 addr = state->start;
@@ -553,8 +559,22 @@ extern "C" void* SNDPLATFORM_memalloc(int size)
                 break;
             }
         }
-        if (i > state->numblocks) {
-            return 0;
+        if (i == state->numblocks) {
+            addr = state->block[i - 1].addr + state->block[i - 1].size;
+            gap = state->end - addr;
+            if (addr < state->start) {
+                gap -= state->start - addr;
+                addr = state->start;
+            }
+            if (addr + gap > state->end) {
+                gap = state->end - addr;
+            }
+            if (addr + gap > state->reverbstart) {
+                gap = state->reverbstart - addr;
+            }
+            if (gap < size) {
+                return 0;
+            }
         }
         for (int n = state->numblocks; n > i; n--) {
             state->block[n] = state->block[n - 1];
@@ -569,8 +589,8 @@ extern "C" void* SNDPLATFORM_memalloc(int size)
 
 INCLUDE_ASM("snd/ps2/snddrv", SNDPLATFORM_memfree);
 #ifdef SKIP_ASM
-// 76.8%: same calls as retail; how some values are loaded, stored or computed differs, and registers
-extern "C" void SNDPLATFORM_memfree(void* data)
+// 80.0%: checked against the assembly; the same logic. Registers, instruction order or layout differ
+extern "C" int SNDPLATFORM_memfree(void* data)
 {
     SNDSPUSTATE* state = spustate();
     int mem = reinterpret_cast<int>(data) >> 6;
@@ -580,9 +600,10 @@ extern "C" void SNDPLATFORM_memfree(void* data)
             for (; i < state->numblocks; i++) {
                 state->block[i] = state->block[i + 1];
             }
-            return;
+            return 0;
         }
     }
+    return -8;
 }
 #endif
 

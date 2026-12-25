@@ -277,6 +277,29 @@ extern "C" void func_001E9D98(short* item, short* target, int level)
 #endif
 
 INCLUDE_ASM("_Unknown/tu_001E9D98", func_001EA128);
+#ifdef SKIP_ASM
+// 3.7%: hand-written EE parallel code (psubh, pcgth, pand, pmulth) that C++ can't express. This is what it does:
+// func_001E9D98's blend on all eight lanes at once, the targets coming in three registers. The one difference is that
+// pabsh saturates where func_001E9D98's absolute value of -0x8000 wraps.
+extern "C" void func_001EA128(tUnknownAngleRow* x, tUnknownAngleRow* y, tUnknownAngleRow* z, tQuadWord targetX,
+                              tQuadWord targetY, tQuadWord targetZ, int level)
+{
+    short* rowX = x->V;
+    short* rowY = y->V;
+    short* rowZ = z->V;
+    const short* toX = reinterpret_cast<const short*>(&targetX);
+    const short* toY = reinterpret_cast<const short*>(&targetY);
+    const short* toZ = reinterpret_cast<const short*>(&targetZ);
+    for (int i = 0; i < 8; i++) {
+        short item[3] = { rowX[i], rowY[i], rowZ[i] };
+        short target[3] = { toX[i], toY[i], toZ[i] };
+        func_001E9D98(item, target, level & 0xFFFF);
+        rowX[i] = item[0];
+        rowY[i] = item[1];
+        rowZ[i] = item[2];
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001E9D98", func_001EA570);
 #ifdef SKIP_ASM
@@ -339,7 +362,7 @@ void tUnknown1EAC20::func_001EA750()
 
 INCLUDE_ASM("_Unknown/tu_001E9D98", func_001EA768__14tUnknown1EA768);
 #ifdef SKIP_ASM
-// 68%: retail saves registers with sq/lq (this compiler uses sd), and orders the loop's steps otherwise
+// 67.7%: retail saves registers with sq/lq (this compiler uses sd), and orders the loop's steps otherwise
 void tUnknown1EA768::func_001EA768()
 {
     int value = static_cast<int>(Level * 32768.0f);
@@ -449,7 +472,7 @@ void tUnknown1EAB58::func_001EAB58(cBxReplayFrame* data)
 
 INCLUDE_ASM("_Unknown/tu_001E9D98", func_001EAB80__14tUnknown1EAB58P14cBxReplayFrame);
 #ifdef SKIP_ASM
-// 91%: retail saves s0 with sq/lq, ours with sd/ld (as in every function of this file that saves registers)
+// 91.4%: retail saves s0 with sq/lq, ours with sd/ld (as in every function of this file that saves registers)
 void tUnknown1EAB58::func_001EAB80(cBxReplayFrame* data)
 {
     data->read(reinterpret_cast<char*>(this), 0x30);
@@ -534,7 +557,7 @@ void tUnknown1EAC20::func_001EACB0(tUnknown1EAC20* node)
 
 INCLUDE_ASM("_Unknown/tu_001E9D98", func_001EACF8__14tUnknown1EAC20);
 #ifdef SKIP_ASM
-// 82%: retail saves registers with sq/lq; this compiler uses sd
+// 81.9%: retail saves registers with sq/lq; this compiler uses sd
 void tUnknown1EAC20::func_001EACF8()
 {
     tUnknown1EAC20* node = Prev;
@@ -604,7 +627,7 @@ void tUnknown1EAC20::func_001EADB0(tUnknown1EAC20* node)
 
 INCLUDE_ASM("_Unknown/tu_001E9D98", func_001EADD0__14tUnknown1EAAF0);
 #ifdef SKIP_ASM
-// 80%: retail stores 0x8 last, in the delay slot.
+// 80.0%: retail stores 0x8 last, in the delay slot.
 void tUnknown1EAAF0::func_001EADD0()
 {
     Unknown20 = 0;
@@ -631,7 +654,7 @@ void tUnknown1EAC20::func_001EAE18()
 
 INCLUDE_ASM("_Unknown/tu_001E9D98", func_001EAE20__14tUnknown1EAC20);
 #ifdef SKIP_ASM
-// 84%: retail saves s0 with sq/lq and keeps the -1 of an empty countdown loop in a register
+// 83.3%: retail saves s0 with sq/lq and keeps the -1 of an empty countdown loop in a register
 tUnknown1EAC20* tUnknown1EAC20::func_001EAE20()
 {
     *reinterpret_cast<void**>(reinterpret_cast<char*>(this) + 0x1D0) = D_002BBD98;

@@ -1406,7 +1406,7 @@ extern "C" void func_001AA360(cScreenOverlay* overlay, float x, float y, float w
 
 INCLUDE_ASM("ui/overlayman", func_001AA568);
 #ifdef SKIP_ASM
-// 85.8%: registers; one subtraction of 2 is an addition of -2 in retail
+// 85.8%: checked against the assembly; registers; one subtraction of 2 is an addition of -2 in retail
 // Draws a dialogue in the middle of the screen: its box, the title and the answers, the chosen one with a bar and
 // an arrow.
 void func_001AA568(cBackdropOverlay* overlay, void* title, const unsigned short** texts, int count, int selected,
