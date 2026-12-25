@@ -7,7 +7,7 @@
 class cBoarder;
 class tRaceRoster;
 
-// Descriptive names, both: retail's code shows that these are enums, as func_0016A9D8 and func_0016AE68 load them ahead of
+// Descriptive names, both: retail's code shows that these are enums, as getBoundsSize and func_0016AE68 load them ahead of
 // earlier stores to ints, or ints ahead of earlier stores to them, which our compiler only does if the two types can't
 // alias. The constants aren't known; those here only give the range of the values that occur.
 enum tRiderId { RIDER_NONE = -1, RIDER_LAST = 11, RIDER_COUNT = 12 }; // a rider's number, an index into D_00331EA8; RIDER_COUNT also stands for none

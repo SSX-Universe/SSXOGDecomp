@@ -1053,17 +1053,17 @@ void cBXAudio::PlayFrontEndSelect()
 }
 #endif
 
-INCLUDE_ASM("sound/bxaudio", func_001FAED8__8cBXAudio);
+INCLUDE_ASM("sound/bxaudio", PlayFrontEndForward__8cBXAudio);
 #ifdef SKIP_ASM
-void cBXAudio::func_001FAED8()
+void cBXAudio::PlayFrontEndForward()
 {
     SFX_Play2D(0, 0x20);
 }
 #endif
 
-INCLUDE_ASM("sound/bxaudio", func_001FAF10__8cBXAudio);
+INCLUDE_ASM("sound/bxaudio", PlayFrontEndBack__8cBXAudio);
 #ifdef SKIP_ASM
-void cBXAudio::func_001FAF10()
+void cBXAudio::PlayFrontEndBack()
 {
     SFX_Play2D(0, 0x20);
 }

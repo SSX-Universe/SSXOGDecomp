@@ -60,13 +60,13 @@ static inline t3Vector xyz(const t4Vector& v)
 }
 #endif
 
-INCLUDE_ASM("camera/camdata", func_00160D98__8tCamDataP8tCamShotP10tCamTargeti);
+INCLUDE_ASM("camera/camdata", placeShot__8tCamDataP8tCamShotP10tCamTargeti);
 #ifdef SKIP_ASM
 // 76.8%: checked against the assembly; the behaviour is the same; registers and the order of the matrix and vector
 // arithmetic differ.
 // Places the shot's camera: behind the target it follows, or where the file says. snap: at once, not smoothly. Whether
 // the course was in the way.
-int tCamData::func_00160D98(tCamShot* shot, tCamTarget* targets, int snap)
+int tCamData::placeShot(tCamShot* shot, tCamTarget* targets, int snap)
 {
     shot->HasTargetDirection = CAMSHOTVALUE_0;
     t3Vector offset(0.0f, 0.0f, 0.0f);
@@ -265,7 +265,7 @@ void cUnknown162448::func_00162448(float a, float b, float c)
 }
 #endif
 
-INCLUDE_ASM("camera/camdata", _GLOBAL_$I$func_00160D98__8tCamDataP8tCamShotP10tCamTargeti);
+INCLUDE_ASM("camera/camdata", _GLOBAL_$I$placeShot__8tCamDataP8tCamShotP10tCamTargeti);
 
 #ifdef SKIP_ASM
 // The unit's small variables.

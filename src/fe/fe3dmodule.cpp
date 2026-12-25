@@ -370,7 +370,7 @@ int cUnknown165B58::run()
                     Unknown488->readInput(-1);
                     Unknown488->readInput(0);
                     Unknown488->readInput(1);
-                    int result = Unknown488->func_0016DC60();
+                    int result = Unknown488->process();
                     if (result == 4) {
                         module->goForward();
                         Unknown4EC = 1;
@@ -383,7 +383,7 @@ int cUnknown165B58::run()
                         Unknown488->UnknownB48 = time;
                     }
                 }
-                Unknown488->func_0016F8F8();
+                Unknown488->animate();
             } else {
                 if (Unknown0) {
                     break;
@@ -595,11 +595,11 @@ extern "C" void renderFrontEnd(tFE3DModule* module)
     D_00295E90.SetDepthMask(1);
     D_00295E90.SetPixelTest(2, 0, 0.08f);
     renderObjectList(reinterpret_cast<cFE3DList*>(bytes + 0x4C8), &lights);
-    module->UnknownScreen488->func_0016CF38();
+    module->UnknownScreen488->update();
     D_00295E90.SetDepthMask(1);
     D_00295E90.SetPixelTest(2, 0, 0.08f);
     D_00295E90.SetDrawLayer(0xC);
-    module->UnknownScreen488->func_0016CF98(reinterpret_cast<int>(bytes + 0x434));
+    module->UnknownScreen488->draw(reinterpret_cast<int>(bytes + 0x434));
     module->UnknownScreen488->drawHelp();
     ASSERT(D_00295E90.View < 3);
     D_00295E90.Views[D_00295E90.View + 1] = D_00295E90.Views[D_00295E90.View];
@@ -887,19 +887,19 @@ void tFE3DModule::func_00167FD8()
 }
 #endif
 
-INCLUDE_ASM("fe/fe3dmodule", func_00168020__11tFE3DModule);
+INCLUDE_ASM("fe/fe3dmodule", playForwardSound__11tFE3DModule);
 #ifdef SKIP_ASM
-void tFE3DModule::func_00168020()
+void tFE3DModule::playForwardSound()
 {
-    gpBXAudio->func_001FAED8();
+    gpBXAudio->PlayFrontEndForward();
 }
 #endif
 
-INCLUDE_ASM("fe/fe3dmodule", func_00168028__11tFE3DModule);
+INCLUDE_ASM("fe/fe3dmodule", playBackSound__11tFE3DModule);
 #ifdef SKIP_ASM
-void tFE3DModule::func_00168028()
+void tFE3DModule::playBackSound()
 {
-    gpBXAudio->func_001FAF10();
+    gpBXAudio->PlayFrontEndBack();
 }
 #endif
 
@@ -1030,7 +1030,7 @@ void tFE3DModule::goBack()
         break;
     }
     popHistory();
-    func_00168028();
+    playBackSound();
 }
 #endif
 
@@ -1039,7 +1039,7 @@ INCLUDE_ASM("fe/fe3dmodule", goForward__11tFE3DModule);
 void tFE3DModule::goForward()
 {
     pushHistory();
-    func_00168020();
+    playForwardSound();
 }
 #endif
 

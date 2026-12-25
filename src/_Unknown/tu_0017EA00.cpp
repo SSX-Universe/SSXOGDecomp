@@ -93,11 +93,11 @@ cFE3DLoadScreen::~cFE3DLoadScreen()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0017EA00", func_00170A90__15cFE3DLoadScreen);
+INCLUDE_ASM("_Unknown/tu_0017EA00", addScreenEntries__15cFE3DLoadScreen);
 #ifdef SKIP_ASM
 // 88.46%: checked against the assembly; the behaviour is the same; retail sets $a1 to 0 before the first call,
 // whose callee ignores it
-void cFE3DLoadScreen::func_00170A90()
+void cFE3DLoadScreen::addScreenEntries()
 {
     addCommonObjects();
     for (int i = 0; i < 2; i++) {
@@ -115,9 +115,9 @@ void cFE3DLoadScreen::func_00170A90()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0017EA00", func_0016DC60__15cFE3DLoadScreen);
+INCLUDE_ASM("_Unknown/tu_0017EA00", process__15cFE3DLoadScreen);
 #ifdef SKIP_ASM
-int cFE3DLoadScreen::func_0016DC60()
+int cFE3DLoadScreen::process()
 {
     if (gpBXAudio->isNarratorDone()) {
         UnknownB3C->requestExit();
@@ -126,19 +126,19 @@ int cFE3DLoadScreen::func_0016DC60()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0017EA00", func_0016CF38__15cFE3DLoadScreen);
+INCLUDE_ASM("_Unknown/tu_0017EA00", update__15cFE3DLoadScreen);
 #ifdef SKIP_ASM
-void cFE3DLoadScreen::func_0016CF38()
+void cFE3DLoadScreen::update()
 {
-    cFE3DScreen::func_0016CF38();
+    cFE3DScreen::update();
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0017EA00", func_0016CF98__15cFE3DLoadScreeni);
+INCLUDE_ASM("_Unknown/tu_0017EA00", draw__15cFE3DLoadScreeni);
 #ifdef SKIP_ASM
-void cFE3DLoadScreen::func_0016CF98(int arg)
+void cFE3DLoadScreen::draw(int arg)
 {
-    cFE3DScreen::func_0016CF98(arg);
+    cFE3DScreen::draw(arg);
     if (UnknownB3C->Unknown4EC == 2) {
         D_00295E90.func_0011ECD8(-1, 1);
         D_00295E90.SetBlendMode(3);
@@ -285,12 +285,12 @@ void cFE3DCharFlipbookScreen::func_0017F0F0()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0017EA00", func_00170A90__23cFE3DCharFlipbookScreen);
+INCLUDE_ASM("_Unknown/tu_0017EA00", addScreenEntries__23cFE3DCharFlipbookScreen);
 #ifdef SKIP_ASM
 // 93.5%: checked against the assembly; register choice and the loops over the pages (retail also passes 1 to addCommonObjects, which ignores it)
 // Sets the flipbook up: the ten tricks shown, the file of the pages' pictures being read, and every other object of
 // the screen put away.
-void cFE3DCharFlipbookScreen::func_00170A90()
+void cFE3DCharFlipbookScreen::addScreenEntries()
 {
     addCommonObjects();
     addObject(0x362, 0xE);
@@ -602,12 +602,12 @@ int cFE3DCharFlipbookScreen::func_001709F8(int arg)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0017EA00", func_0016DC60__23cFE3DCharFlipbookScreen);
+INCLUDE_ASM("_Unknown/tu_0017EA00", process__23cFE3DCharFlipbookScreen);
 #ifdef SKIP_ASM
 // 99.3%: register choice
 // The flipbook's frame: the pulse of the chosen trick, the blinking of the arrows, and the pages' pictures once
 // they have been read; then the input.
-int cFE3DCharFlipbookScreen::func_0016DC60()
+int cFE3DCharFlipbookScreen::process()
 {
     setTweenClock(D_002852F8.Unknown6DC / 60.0f);
     if (isInTweenWindow(0.0f, 5.0f, 0.0f)) {
@@ -656,23 +656,23 @@ void cFE3DCharFlipbookScreen::func_0017E8C0(int a, int b)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0017EA00", func_0016CF38__23cFE3DCharFlipbookScreen);
+INCLUDE_ASM("_Unknown/tu_0017EA00", update__23cFE3DCharFlipbookScreen);
 #ifdef SKIP_ASM
-void cFE3DCharFlipbookScreen::func_0016CF38()
+void cFE3DCharFlipbookScreen::update()
 {
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0017EA00", func_0016CF98__23cFE3DCharFlipbookScreeni);
+INCLUDE_ASM("_Unknown/tu_0017EA00", draw__23cFE3DCharFlipbookScreeni);
 #ifdef SKIP_ASM
 // 68%: checked against the assembly; registers, and the two loops over the name are laid out otherwise
 // Draws the flipbook: the chosen trick's name with its buttons as models, its description, and how many tricks
 // are completed.
-void cFE3DCharFlipbookScreen::func_0016CF98(int arg)
+void cFE3DCharFlipbookScreen::draw(int arg)
 {
     cUnknown19AA08 title;
     cUnknown19AA08 count;
-    cFE3DScreen::func_0016CF98(arg);
+    cFE3DScreen::draw(arg);
     UnknownB3C->func_001686C0(arg);
     D_00295E90.SetDrawLayer(0xF);
     for (int i = 0; i < 13; i++) {

@@ -35,13 +35,13 @@ INCLUDE_ASM("camera/camanimation", __12CamAnimationPCcT1PPvT3);
 #ifdef SKIP_ASM
 CamAnimation::CamAnimation(const char* name, const char* suffix, void** file, void** fallback)
 {
-    Animations = static_cast<tCamAnimationList*>(func_00160B08(name, suffix, file, fallback, 1));
+    Animations = static_cast<tCamAnimationList*>(findOfNode(name, suffix, file, fallback, 1));
 }
 #endif
 
-INCLUDE_ASM("camera/camanimation", func_00160260__12CamAnimationibRC8t4Vectorf);
+INCLUDE_ASM("camera/camanimation", start__12CamAnimationibRC8t4Vectorf);
 #ifdef SKIP_ASM
-void CamAnimation::func_00160260(int rider, bool flag, const t4Vector& position, float value)
+void CamAnimation::start(int rider, bool flag, const t4Vector& position, float value)
 {
     IsPlaced = flag;
     Position = position;
@@ -82,9 +82,9 @@ void CamAnimation::update()
 }
 #endif
 
-INCLUDE_ASM("camera/camanimation", func_001603D8__12CamAnimation);
+INCLUDE_ASM("camera/camanimation", isDone__12CamAnimation);
 #ifdef SKIP_ASM
-bool CamAnimation::func_001603D8()
+bool CamAnimation::isDone()
 {
     cBoarder* boarder = D_002852F8.getGame()->getRider(Rider);
     if (boarder && boarder->Unknown6CF4 && reinterpret_cast<cUnknown151980*>(boarder->Unknown6CF4)->getClipProgress() < 1.0f) {

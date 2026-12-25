@@ -24,7 +24,7 @@ public:
     void* func_0016E588(const char* name, const char* suffix, int kind);
     // This game (camera/camfile): the two files to search are arguments.
     void* find(const char* name, void** file, void** fallback, int kind);
-    void* func_00160B08(const char* name, const char* suffix, void** file, void** fallback, int kind);
+    void* findOfNode(const char* name, const char* suffix, void** file, void** fallback, int kind);
 };
 // Descriptive names. An enum, as retail copies the member out of its order among the ints (it doesn't alias with them)
 // and compares it as signed.
@@ -106,7 +106,7 @@ struct tCamLookValues {
 
 // The second part of a camera's data, at 0x120 of it (unnamed).
 struct tCamLook {
-    void func_00163F68(tCamShot* shot, tCamTarget* targets, int arg2, float* arg3, int arg4, int arg5);
+    void aimShot(tCamShot* shot, tCamTarget* targets, int arg2, float* arg3, int arg4, int arg5);
     void setAngles(float x, float y, float z, float value); // SSX Tricky's func_001730C0
     void func_001730D8();
 
@@ -164,7 +164,7 @@ struct tCamData {
     void func_001703A0(float x, float y, float z);
     void getInput();
     int func_0016E900(tCamShot* shot, tCamTarget* targets, int arg2, float* arg3);
-    int func_00160D98(tCamShot* shot, tCamTarget* targets, int arg2); // this game's func_0016E900
+    int placeShot(tCamShot* shot, tCamTarget* targets, int arg2); // this game's func_0016E900
 
     /* 0x000 */ tCamDataValues OwnValues;
     /* 0x11C */ tCamDataValues* Values;
@@ -202,9 +202,9 @@ public:
     CamAnimation(const char* name, const char* suffix);
     CamAnimation(const char* name, void** file, void** fallback); // this game
     CamAnimation(const char* name, const char* suffix, void** file, void** fallback); // this game
-    void func_00160260(int rider, bool flag, const t4Vector& position, float value);
+    void start(int rider, bool flag, const t4Vector& position, float value);
     void update();
-    bool func_001603D8();
+    bool isDone();
 
     /* 0x04 */ tCamAnimationList* Animations;
     /* 0x08 */ int Index;

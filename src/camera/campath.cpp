@@ -41,7 +41,7 @@ void CamPath::start(tCamTarget* targets)
         LastStep = 0.05f;
         tCamShot shot;
         CamCamera camera(Data->Names[0], &gpTrackCameraFile, &gpCommonCameraFile);
-        camera.getPosition()->func_00160D98(&shot, targets, 1);
+        camera.getPosition()->placeShot(&shot, targets, 1);
         Position = shot.Position;
     }
 }
@@ -164,9 +164,9 @@ tCamShot CamPath::update(tCamTarget* targets, int* ended)
             int index = i - 1;
             if (Index + index >= 0 && Index + index < Data->Count) {
                 CamCamera camera(Data->Names[Index - 1 + i], &gpTrackCameraFile, &gpCommonCameraFile);
-                camera.getPosition()->func_00160D98(&shots[i], targets, 1);
+                camera.getPosition()->placeShot(&shots[i], targets, 1);
                 float time = 0.0f;
-                camera.getLook()->func_00163F68(&shots[i], targets, 1, &time, 0, 0);
+                camera.getLook()->aimShot(&shots[i], targets, 1, &time, 0, 0);
             }
         }
         if (first) {

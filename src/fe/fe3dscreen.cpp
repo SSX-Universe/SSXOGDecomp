@@ -433,9 +433,9 @@ void cFE3DScreen::addViewObject(int index, int value)
 }
 #endif
 
-INCLUDE_ASM("fe/fe3dscreen", func_0016CF38__11cFE3DScreen);
+INCLUDE_ASM("fe/fe3dscreen", update__11cFE3DScreen);
 #ifdef SKIP_ASM
-void cFE3DScreen::func_0016CF38()
+void cFE3DScreen::update()
 {
     for (int i = 0; i < 2; i++) {
         Unknown550[i].func_00168BD8();
@@ -443,12 +443,12 @@ void cFE3DScreen::func_0016CF38()
 }
 #endif
 
-INCLUDE_ASM("fe/fe3dscreen", func_0016CF98__11cFE3DScreeni);
+INCLUDE_ASM("fe/fe3dscreen", draw__11cFE3DScreeni);
 #ifdef SKIP_ASM
 // 91.51%: checked against the assembly; the behaviour is the same; registers, the frame, and the order of the box
 // flags' stores
 // Draws the screen's own things over its models: the message box and the notice.
-void cFE3DScreen::func_0016CF98(int arg)
+void cFE3DScreen::draw(int arg)
 {
     float width = D_002913B0.Unknown240;
     float height = D_002913B0.Unknown244;
@@ -696,9 +696,9 @@ void cFE3DScreen::func_0016DC58()
 }
 #endif
 
-INCLUDE_ASM("fe/fe3dscreen", func_0016DC60__11cFE3DScreen);
+INCLUDE_ASM("fe/fe3dscreen", process__11cFE3DScreen);
 #ifdef SKIP_ASM
-int cFE3DScreen::func_0016DC60()
+int cFE3DScreen::process()
 {
     UnknownB3C->func_00167FD8();
     UnknownB3C->func_00167F88();
@@ -779,10 +779,10 @@ void cFE3DScreen::func_0016DE18()
     UnknownB3C->Unknown4EC = 0;
     screen->UnknownB48 = getTweenValue();
     UnknownB3C->Unknown4C8.remAll();
-    func_00170A90();
+    addScreenEntries();
     navigate(0, 0, 1);
     UnknownB24 = 0;
-    func_0016F8F8();
+    animate();
 }
 #endif
 
@@ -945,7 +945,7 @@ INCLUDE_ASM("fe/fe3dscreen", renderObject__11cFE3DScreenii);
 #ifdef SKIP_ASM
 void cFE3DScreen::renderObject(int id, int value)
 {
-    findObject(id)->func_001695F0(value);
+    findObject(id)->render(value);
 }
 #endif
 
@@ -1518,11 +1518,11 @@ tFE3DColour& tFE3DColour::blend(const tFE3DColour& from, const tFE3DColour& to, 
 }
 #endif
 
-INCLUDE_ASM("fe/fe3dscreen", func_0016F8F8__11cFE3DScreen);
+INCLUDE_ASM("fe/fe3dscreen", animate__11cFE3DScreen);
 #ifdef SKIP_ASM
 // 95.06%: checked against the assembly; the behaviour is the same; register choice and two stores of the vector
 // The screens' animation: the two arrows that slide out and fade, and the pulse of the item under the cursor.
-void cFE3DScreen::func_0016F8F8()
+void cFE3DScreen::animate()
 {
     setTweenClock(D_002852F8.Unknown6DC / 60.0f);
     for (int i = 0; i < 2; i++) {
@@ -2103,9 +2103,9 @@ void cFE3DScreen::func_00170A88()
 }
 #endif
 
-INCLUDE_ASM("fe/fe3dscreen", func_00170A90__11cFE3DScreen);
+INCLUDE_ASM("fe/fe3dscreen", addScreenEntries__11cFE3DScreen);
 #ifdef SKIP_ASM
-void cFE3DScreen::func_00170A90()
+void cFE3DScreen::addScreenEntries()
 {
     addScreenObjects(1, 0xFF);
 }

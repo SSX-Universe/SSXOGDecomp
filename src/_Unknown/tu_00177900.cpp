@@ -227,11 +227,11 @@ cFE3DStartScreen::~cFE3DStartScreen()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", func_00170A90__16cFE3DStartScreen);
+INCLUDE_ASM("_Unknown/tu_00177900", addScreenEntries__16cFE3DStartScreen);
 #ifdef SKIP_ASM
 // 95.45%: checked against the assembly; the behaviour is the same; registers and order (retail also passes 1 to
 // addCommonObjects, which ignores it)
-void cFE3DStartScreen::func_00170A90()
+void cFE3DStartScreen::addScreenEntries()
 {
     addCommonObjects();
     hideObject(0x35A);
@@ -246,14 +246,14 @@ void cFE3DStartScreen::func_00170A90()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", func_0016F8F8__16cFE3DStartScreen);
+INCLUDE_ASM("_Unknown/tu_00177900", animate__16cFE3DStartScreen);
 #ifdef SKIP_ASM
 // 95.55%: checked against the assembly; the behaviour is the same; how the vectors are built and which saved float
 // registers hold the constants
 // The start screen's update: two of its objects slide in during the first second, and a six second cycle runs.
-void cFE3DStartScreen::func_0016F8F8()
+void cFE3DStartScreen::animate()
 {
-    cFE3DScreen::func_0016F8F8();
+    cFE3DScreen::animate();
     if (isInTweenWindow(0.0f, 1.0f, 1.0f)) {
         float value;
         float period;
@@ -292,11 +292,11 @@ void cFE3DStartScreen::func_0016F8F8()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", func_0016DC60__16cFE3DStartScreen);
+INCLUDE_ASM("_Unknown/tu_00177900", process__16cFE3DStartScreen);
 #ifdef SKIP_ASM
-int cFE3DStartScreen::func_0016DC60()
+int cFE3DStartScreen::process()
 {
-    cFE3DScreen::func_0016DC60();
+    cFE3DScreen::process();
     if (UnknownB50) {
         UnknownB50->process();
         if (func_0016AEF0(reinterpret_cast<const int*>(UnknownB50))) {
@@ -327,9 +327,9 @@ int cFE3DStartScreen::func_0016DC60()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", func_0016CF38__16cFE3DStartScreen);
+INCLUDE_ASM("_Unknown/tu_00177900", update__16cFE3DStartScreen);
 #ifdef SKIP_ASM
-void cFE3DStartScreen::func_0016CF38()
+void cFE3DStartScreen::update()
 {
     if (UnknownB50) {
         UnknownB50->func_0016AF90();
@@ -337,11 +337,11 @@ void cFE3DStartScreen::func_0016CF38()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", func_0016CF98__16cFE3DStartScreeni);
+INCLUDE_ASM("_Unknown/tu_00177900", draw__16cFE3DStartScreeni);
 #ifdef SKIP_ASM
-void cFE3DStartScreen::func_0016CF98(int arg)
+void cFE3DStartScreen::draw(int arg)
 {
-    cFE3DScreen::func_0016CF98(arg);
+    cFE3DScreen::draw(arg);
     if (UnknownB50) {
         UnknownB50->draw(arg);
     }
@@ -599,10 +599,10 @@ void cFE3DTrackSelectScreen::moveRankObjects()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", func_00170A90__22cFE3DTrackSelectScreen);
+INCLUDE_ASM("_Unknown/tu_00177900", addScreenEntries__22cFE3DTrackSelectScreen);
 #ifdef SKIP_ASM
 // 96.05%: checked against the assembly; the behaviour is the same; a few instructions in another order
-void cFE3DTrackSelectScreen::func_00170A90()
+void cFE3DTrackSelectScreen::addScreenEntries()
 {
     addScreenObjects(1, 0xFF);
     setEntries(D_002837D8, 0, -1);
@@ -713,11 +713,11 @@ int cFE3DTrackSelectScreen::inputList(int buttons)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", func_0016DC60__22cFE3DTrackSelectScreen);
+INCLUDE_ASM("_Unknown/tu_00177900", process__22cFE3DTrackSelectScreen);
 #ifdef SKIP_ASM
 // 87.28%: checked against the assembly; the behaviour is the same; retail merges the four func_001EF950 calls into
 // one; registers follow
-int cFE3DTrackSelectScreen::func_0016DC60()
+int cFE3DTrackSelectScreen::process()
 {
     hideObject(0x183);
     hideObject(0x184);
@@ -833,7 +833,7 @@ int cFE3DTrackSelectScreen::func_0016DC60()
         }
         return 0;
     }
-    cFE3DScreen::func_0016DC60();
+    cFE3DScreen::process();
     int course = 0;
     int buttons = func_001703D0(-1);
     switch (getCursorId(0)) {
@@ -933,22 +933,22 @@ int cFE3DTrackSelectScreen::func_0016DC60()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", func_0016F8F8__22cFE3DTrackSelectScreen);
+INCLUDE_ASM("_Unknown/tu_00177900", animate__22cFE3DTrackSelectScreen);
 #ifdef SKIP_ASM
-void cFE3DTrackSelectScreen::func_0016F8F8()
+void cFE3DTrackSelectScreen::animate()
 {
-    cFE3DScreen::func_0016F8F8();
+    cFE3DScreen::animate();
     moveRankObjects();
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", func_0016CF98__22cFE3DTrackSelectScreeni);
+INCLUDE_ASM("_Unknown/tu_00177900", draw__22cFE3DTrackSelectScreeni);
 #ifdef SKIP_ASM
 // 98.71%: checked against the assembly; the behaviour is the same; two instructions swapped before the notice loop
 // Draws the track screen: the list's items, or the notice for a course that is still locked.
-void cFE3DTrackSelectScreen::func_0016CF98(int arg)
+void cFE3DTrackSelectScreen::draw(int arg)
 {
-    cFE3DScreen::func_0016CF98(arg);
+    cFE3DScreen::draw(arg);
     if (gTrackSelectMode != 2) {
         if (gTrackSelectMode == 0 && (UnknownB50->Unknown4EC != 1 || UnknownB58 == 0)) {
             for (int i = 0; i < UnknownB6C; i++) {
@@ -1796,12 +1796,12 @@ void cFE3DRiderScreen::addRankingObjects()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", func_0016CF98__16cFE3DRiderScreeni);
+INCLUDE_ASM("_Unknown/tu_00177900", draw__16cFE3DRiderScreeni);
 #ifdef SKIP_ASM
 // The rider screen's draw: the heading and a marker under it.
-void cFE3DRiderScreen::func_0016CF98(int arg)
+void cFE3DRiderScreen::draw(int arg)
 {
-    cFE3DScreen::func_0016CF98(arg);
+    cFE3DScreen::draw(arg);
     if (!UnknownB50) {
         UnknownB54.draw(reinterpret_cast<cFont*>(arg), 0x2D, -0x3A, 0.8f);
         float x = UnknownB8C * 8.8f + -17.0f;
@@ -1971,10 +1971,10 @@ cFE3DCharCustScreen::~cFE3DCharCustScreen()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", func_00170A90__19cFE3DCharCustScreen);
+INCLUDE_ASM("_Unknown/tu_00177900", addScreenEntries__19cFE3DCharCustScreen);
 #ifdef SKIP_ASM
 // 86.2%: checked against the assembly; the same calls and stores; the order of some and the registers
-void cFE3DCharCustScreen::func_00170A90()
+void cFE3DCharCustScreen::addScreenEntries()
 {
     addScreenObjects(1, 0x1D);
     setEntries(D_00283E88, UnknownB3C->Unknown46C, -1);
@@ -2315,13 +2315,13 @@ void cFE3DCharCustScreen::func_0017D480()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", func_0016DC60__19cFE3DCharCustScreen);
+INCLUDE_ASM("_Unknown/tu_00177900", process__19cFE3DCharCustScreen);
 #ifdef SKIP_ASM
 // 97.72%: checked against the assembly; the behaviour is the same; registers and two reloads of the popup and
 // overlay
 // The customising screen's input, by its state: the lists and the points popup, the save question, the save itself
 // and the return from it.
-int cFE3DCharCustScreen::func_0016DC60()
+int cFE3DCharCustScreen::process()
 {
     switch (UnknownBD0) {
     case 0: {
@@ -2411,7 +2411,7 @@ int cFE3DCharCustScreen::func_0016DC60()
         }
         int before = getCursorId(player);
         func_001703D0(player);
-        int result = cFE3DScreen::func_0016DC60();
+        int result = cFE3DScreen::process();
         if (getCursorId(player) != before) {
             delete UnknownBC8;
             UnknownBC8 = 0;
@@ -2502,11 +2502,11 @@ void cFE3DCharCustScreen::func_0017E8C0(int a, int b)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", func_0016CF38__19cFE3DCharCustScreen);
+INCLUDE_ASM("_Unknown/tu_00177900", update__19cFE3DCharCustScreen);
 #ifdef SKIP_ASM
-void cFE3DCharCustScreen::func_0016CF38()
+void cFE3DCharCustScreen::update()
 {
-    cFE3DScreen::func_0016CF38();
+    cFE3DScreen::update();
     switch (UnknownBD0) {
     case 0:
     case 1:
@@ -2568,14 +2568,14 @@ void cFE3DCharCustScreen::drawWrappedText(const char* text, int right, int until
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", func_0016CF98__19cFE3DCharCustScreeni);
+INCLUDE_ASM("_Unknown/tu_00177900", draw__19cFE3DCharCustScreeni);
 #ifdef SKIP_ASM
 // 94.12%: checked against the assembly; the behaviour is the same; the flag argument of the box draws is set up
 // later; D_00283E5C is named as an offset
 // Draws the character screen: the two hints over the board or item, the title, the buttons and the popup.
-void cFE3DCharCustScreen::func_0016CF98(int arg)
+void cFE3DCharCustScreen::draw(int arg)
 {
-    cFE3DRiderScreen::func_0016CF98(arg);
+    cFE3DRiderScreen::draw(arg);
     switch (UnknownBD0) {
     case 0:
     case 1:

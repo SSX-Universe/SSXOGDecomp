@@ -412,10 +412,10 @@ void cBxCamera::func_0015C650(const char* name)
     CamCamera camera(name, &gpTrackCameraFile, &gpCommonCameraFile);
     if (!Restart) {
         tCamShot before = WantedShot;
-        IsBlocked = camera.getPosition()->func_00160D98(&WantedShot, ViewTargets, Restart);
+        IsBlocked = camera.getPosition()->placeShot(&WantedShot, ViewTargets, Restart);
         WantedShot.Position = before.Position + (WantedShot.Position - before.Position) * (1.0f - WipeoutAmount);
     } else {
-        camera.getPosition()->func_00160D98(&WantedShot, ViewTargets, Restart);
+        camera.getPosition()->placeShot(&WantedShot, ViewTargets, Restart);
     }
     switch (Mode) {
     case 2:
@@ -423,10 +423,10 @@ void cBxCamera::func_0015C650(const char* name)
     case 4:
     case 5:
     case 6:
-        camera.getLook()->func_00163F68(&WantedShot, ViewTargets, Restart, &SinceLanding, LeansFully, 1);
+        camera.getLook()->aimShot(&WantedShot, ViewTargets, Restart, &SinceLanding, LeansFully, 1);
         break;
     default:
-        camera.getLook()->func_00163F68(&WantedShot, ViewTargets, Restart, &SinceLanding, LeansFully, 0);
+        camera.getLook()->aimShot(&WantedShot, ViewTargets, Restart, &SinceLanding, LeansFully, 0);
         break;
     }
     moveView();
@@ -528,11 +528,11 @@ void cBxCamera::blendCameras(const char* from, const char* to, float amount)
         restart = 1;
     }
     CamCamera firstCamera(from, &gpTrackCameraFile, &gpCommonCameraFile);
-    firstCamera.getPosition()->func_00160D98(&first, ViewTargets, Restart);
-    firstCamera.getLook()->func_00163F68(&first, ViewTargets, Restart, &SinceLanding, LeansFully, 0);
+    firstCamera.getPosition()->placeShot(&first, ViewTargets, Restart);
+    firstCamera.getLook()->aimShot(&first, ViewTargets, Restart, &SinceLanding, LeansFully, 0);
     CamCamera secondCamera(to, &gpTrackCameraFile, &gpCommonCameraFile);
-    secondCamera.getPosition()->func_00160D98(&second, ViewTargets, restart);
-    secondCamera.getLook()->func_00163F68(&second, ViewTargets, restart, &SinceLanding, LeansFully, 0);
+    secondCamera.getPosition()->placeShot(&second, ViewTargets, restart);
+    secondCamera.getLook()->aimShot(&second, ViewTargets, restart, &SinceLanding, LeansFully, 0);
     if (0.99999f < amount) {
         WantedShot = second;
     }
@@ -579,10 +579,10 @@ void cBxCamera::blendValues(const char* from, const char* to, int arg, float amo
         (secondData->Values->Distance - firstData->Values->Distance) * amount;
 
     tCamShot shot;
-    data->func_00160D98(&WantedShot, ViewTargets, Restart);
-    look->func_00163F68(&WantedShot, ViewTargets, Restart, &SinceLanding, LeansFully, 0);
+    data->placeShot(&WantedShot, ViewTargets, Restart);
+    look->aimShot(&WantedShot, ViewTargets, Restart, &SinceLanding, LeansFully, 0);
     shot = WantedShot;
-    second.getLook()->func_00163F68(&shot, ViewTargets, Restart, &SinceLanding, LeansFully, 0);
+    second.getLook()->aimShot(&shot, ViewTargets, Restart, &SinceLanding, LeansFully, 0);
     WantedShot.Yaw += angleFromCentre(shot.Yaw, WantedShot.Yaw) * amount;
     WantedShot.Pitch += angleFromCentre(shot.Pitch, WantedShot.Pitch) * amount;
     WantedShot.Roll += angleFromCentre(shot.Roll, WantedShot.Roll) * amount;
@@ -863,7 +863,7 @@ void cBxCamera::updateScript()
             IgnoresRegions = 1;
             break;
         case 31:
-            if (!Resources[0].func_001603D8()) {
+            if (!Resources[0].isDone()) {
                 IsHolding = 0;
                 IsWaiting = 1;
                 useCamera(Name);
@@ -1139,7 +1139,7 @@ void cBxCamera::startScene(tCamDirectorCue* cue)
                     t4Vector still(0.0f, 0.0f, 0.0f, 0.0f);
                     D_002852F8.getGame()->getRider(rider)->putAt(position, still, 1, angle, 0.0f);
                 }
-                Resources[n].func_00160260(rider, actorAt(scene, n).Unknown18, t4Vector(position), angle);
+                Resources[n].start(rider, actorAt(scene, n).Unknown18, t4Vector(position), angle);
             } else {
                 Resources[n].IsPlaying = 0;
             }
