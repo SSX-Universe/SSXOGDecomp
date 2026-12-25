@@ -149,7 +149,6 @@ INCLUDE_ASM("world/coursedata", func_00221B88);
 // stack slots, the header's offsets are worked out with other registers, and retail multiplies by the size of a
 // texture flip where ours shifts.
 // Loads a course, or the front end's when course is -1 (Tricky's loader).
-// 92.3%: retail multiplies by the size of a texture flip where ours shifts
 extern "C" void func_00221B88(cCourseData* table, int course)
 {
     char big[128];
@@ -317,7 +316,6 @@ INCLUDE_ASM("world/coursedata", loadCourseScripts);
 // 81.4%: checked against the assembly; the behaviour is the same; retail reloads the course data's pointer more
 // often; registers.
 // Loads the collision shapes of the course's models (the .wfx file): sphere trees and polygon meshes.
-// 81.3%: retail reloads the course data's pointer more often; registers
 extern "C" void loadCourseScripts(cCourseData* table, const char* name)
 {
     if (FILE_exists(name)) {
@@ -619,7 +617,6 @@ INCLUDE_ASM("world/coursedata", func_00223058);
 #ifdef SKIP_ASM
 // 81.0%: checked against the assembly; the behaviour is the same; registers and the vectors' copies.
 // Clips the groups in view and their nodes against the view.
-// 81.0%: registers and the vectors' copies
 extern "C" void func_00223058(cCourseData* table)
 {
     int i = 0;

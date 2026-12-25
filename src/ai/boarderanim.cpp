@@ -1402,7 +1402,6 @@ INCLUDE_ASM("ai/boarderanim", func_0014C1D0);
 // 79.0%: checked against the assembly; the behaviour is the same; registers and the vector temporaries.
 // Blends the clips of a layered state into one pose (the joints' angles, the extra offsets and the root's position),
 // turns the root by the heading and, for a mirrored state, swaps the pose's sides.
-// 79.00%: registers and the vector temporaries
 extern "C" void func_0014C1D0(tPoseBlend* blend)
 {
     int count = blend->Entries[0]->Unknown08->Unknown0C >> 19 & 0x1F;
@@ -1584,7 +1583,6 @@ INCLUDE_ASM("ai/boarderanim", func_0014CB38);
 // 69.7%: checked against the assembly; the behaviour is the same; registers and the set-up of the two loops (the
 // clip count is stored after the loop).
 // Poses the rider's model from the clips being played: each active clip state, layer by layer.
-// 69.73%: registers and the loop set-up
 extern "C" void func_0014CB38(cUnknown151980* self)
 {
     tUnknown1EAC20* list = reinterpret_cast<tUnknown1EAC20*>(&self->Unknown20);
@@ -4742,7 +4740,6 @@ INCLUDE_ASM("ai/boarderanim", func_00151170);
 // vtables' set-up.
 // The animation player's constructor (cUnknown151980, cBoarderAnim in src/ai): the two clip lists, the reset, the
 // vtables and the character's row.
-// 94.1%: one register and instruction in the vtables' set-up
 extern "C" void* func_00151170(char* self, int character)
 {
     *reinterpret_cast<int**>(self + 0x3D4) = D_002A8700;
