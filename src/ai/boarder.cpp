@@ -2356,14 +2356,13 @@ void cBoarder::setModelMatrixData(char* name)
 
 INCLUDE_ASM("ai/boarder", updateGridCell__8cBoarder);
 #ifdef SKIP_ASM
-// 93.9%: differing rows checked against the assembly; the same work with the loads of the position and the course's
-// header in another order.
 void cBoarder::updateGridCell()
 {
     tBoarderCourseData* data = reinterpret_cast<tBoarderCourseData*>(&gCourseData);
     float x = Position.Vector.X;
     float y = Position.Vector.Y;
     tBoarderCourseHeader* header = data->Header;
+    ASSERT(this);
     int column = EA::Math::floatToInt((x - header->Unknown0C + header->Unknown24) / header->Unknown24) - 1;
     int row = EA::Math::floatToInt((y - header->Unknown10 + header->Unknown24) / header->Unknown24) - 1;
     ASSERT(this);
