@@ -29,8 +29,8 @@ extern "C" int SND3dpos(int handle, int azimuth, int elevation)
         while (iSNDpatchkey(voice, &key)) {
             CHANPUB* chan = &D_0029A808.chan[key];
 
-            chan->elevation = elevation;
             chan->azimuth = azimuth;
+            chan->elevation = elevation;
             SNDPLATFORM_set3dpos(key);
         }
     }

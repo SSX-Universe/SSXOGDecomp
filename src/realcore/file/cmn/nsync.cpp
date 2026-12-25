@@ -111,7 +111,7 @@ extern "C" int filesizeatom(int priority, const char** name)
 
 INCLUDE_ASM("realcore/file/cmn/nsync", loadfileatatom);
 #ifdef SKIP_ASM
-// 98.1%: checked against the assembly; the same logic. Instruction order differs
+// 99.9%: checked against the assembly; matches by bytes (the score only differs in how the 5th argument register is named)
 // Reads a file into the caller's buffer; returns the bytes read.
 extern "C" int loadfileatatom(int priority, void** request)
 {
@@ -122,9 +122,9 @@ extern "C" int loadfileatatom(int priority, void** request)
         size = 0x7FFFFFFF;
     }
     if (FILESYS_opensync(static_cast<char*>(request[0]), 1, priority, &handle)) {
-        int read = FILESYS_readsync(handle, 0, request[1], size, priority - 1);
+        size = FILESYS_readsync(handle, 0, request[1], size, priority - 1);
         FILESYS_closesync(handle, priority - 1);
-        return read;
+        return size;
     }
     return 0;
 }
