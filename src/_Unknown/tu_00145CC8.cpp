@@ -159,7 +159,7 @@ void cUnknownPool::func_00146348()
 
 INCLUDE_ASM("_Unknown/tu_00145CC8", func_00146398__12cUnknownPool);
 #ifdef SKIP_ASM
-// 99.50%: the two loads of the assert are in the other order
+// 99.50%: checked against the assembly; the behaviour is the same; the two loads of the assert are in the other order
 void* cUnknownPool::func_00146398()
 {
     ASSERT(Top >= Items);
@@ -327,7 +327,7 @@ char* tUnknownAnimEntry::func_001466F8(int index)
 
 INCLUDE_ASM("_Unknown/tu_00145CC8", func_00146718__17tUnknownAnimEntryiP14cUnknown147658);
 #ifdef SKIP_ASM
-// 93.61%: the data pointer is in $v1 for retail's $a3
+// 93.61%: checked against the assembly; the behaviour is the same; the data pointer is in another register
 void tUnknownAnimEntry::func_00146718(int index, cUnknown147658* state)
 {
     tUnknownClipInfo* clip = &Clips[index];
@@ -406,7 +406,8 @@ void tUnknownAnimEntry::func_001468D0(cAsyncBigFile* archive, const char* name, 
 
 INCLUDE_ASM("_Unknown/tu_00145CC8", __14cUnknown146910);
 #ifdef SKIP_ASM
-// 94.17%: the first pool's address is in $a0 for retail's $a1, and the order of the pool and state stores differs
+// 94.17%: checked against the assembly; the behaviour is the same; the first pool's address is in another register,
+// and the order of the pool and state stores differs
 cUnknown146910::cUnknown146910()
 {
     State = 0;
@@ -416,7 +417,7 @@ cUnknown146910::cUnknown146910()
 
 INCLUDE_ASM("_Unknown/tu_00145CC8", func_001469B8__14cUnknown146910ii);
 #ifdef SKIP_ASM
-// 94.71%: register use differs
+// 94.71%: checked against the assembly; the behaviour is the same; register allocation
 cUnknown147658* cUnknown146910::func_001469B8(int bank, int clip)
 {
     ASSERT(static_cast<unsigned int>(bank) < 34);
@@ -523,7 +524,8 @@ void cUnknown146910::func_00146D08()
 
 INCLUDE_ASM("_Unknown/tu_00145CC8", func_00146D10__14cUnknown146910);
 #ifdef SKIP_ASM
-// 88.36%: retail loads the state before the constant 2; the early return and the final epilogue are laid out differently
+// 88.36%: checked against the assembly; the behaviour is the same; retail loads the state before the constant, and the
+// early return and the epilogue are laid out differently
 int cUnknown146910::func_00146D10()
 {
     if (State == 2) {
@@ -546,7 +548,8 @@ int cUnknown146910::func_00146D10()
 
 INCLUDE_ASM("_Unknown/tu_00145CC8", func_00146DF0__14cUnknown146910);
 #ifdef SKIP_ASM
-// 87.93%: as func_00146D10
+// 87.93%: checked against the assembly; the behaviour is the same; retail loads the state before the constant, and the
+// early return and the epilogue are laid out differently
 int cUnknown146910::func_00146DF0()
 {
     if (State == 3) {
@@ -569,7 +572,8 @@ int cUnknown146910::func_00146DF0()
 
 INCLUDE_ASM("_Unknown/tu_00145CC8", func_00146EC8__14cUnknown146910);
 #ifdef SKIP_ASM
-// 87.03%: as func_00146D10
+// 87.03%: checked against the assembly; the behaviour is the same; retail loads the state before the constant, and the
+// early return and the epilogue are laid out differently
 int cUnknown146910::func_00146EC8()
 {
     if (State == 4) {
@@ -593,7 +597,8 @@ int cUnknown146910::func_00146EC8()
 
 INCLUDE_ASM("_Unknown/tu_00145CC8", func_00146FB0__14cUnknown146910);
 #ifdef SKIP_ASM
-// 83.59%: as func_00146D10
+// 83.59%: checked against the assembly; the behaviour is the same; the order of the prologue, and retail jumps to the
+// last call instead of calling it
 int cUnknown146910::func_00146FB0()
 {
     if (State != 4) {
@@ -636,7 +641,8 @@ void cUnknown146910::func_00147088()
 
 INCLUDE_ASM("_Unknown/tu_00145CC8", func_00147138__FPvi);
 #ifdef SKIP_ASM
-// 71%: the same size; the character mask and the roster pointer are in other registers
+// 72.30%: checked against the assembly; the behaviour is the same; the same size; the character mask, the character
+// constants and the roster pointer are in other registers
 void func_00147138(void* self, int full)
 {
     cUnknown146910* anims = static_cast<cUnknown146910*>(self);
@@ -657,7 +663,7 @@ void func_00147138(void* self, int full)
     } else {
         anims->func_00146AF0(5);
     }
-    unsigned int mask = 0;
+    int mask = 0;
     tRaceRoster* roster = gGameData.getRoster();
     for (int i = 0; i < roster->NumPlayers; i++) {
         tRacePlayer* player = &roster->Players[i];
@@ -720,7 +726,8 @@ void func_00147438(void* self)
 
 INCLUDE_ASM("_Unknown/tu_00145CC8", func_00147440);
 #ifdef SKIP_ASM
-// 89.7%: the state constant and the roster are in other registers
+// 90.24%: checked against the assembly; the behaviour is the same; the state constant and the roster are in other
+// registers
 extern "C" void func_00147440(cUnknown146910* anims)
 {
     if (anims->State == 6) {
@@ -730,7 +737,7 @@ extern "C" void func_00147440(cUnknown146910* anims)
     anims->State = 6;
     anims->Archive.func_002193F0("data/char/anm.big", 0x10);
     anims->State |= 0x40;
-    unsigned int mask = 0;
+    int mask = 0;
     tRaceRoster* roster = gGameData.getRoster();
     for (int i = 0; i < roster->NumPlayers; i++) {
         if (roster->Players[i].Rider < 0) {
@@ -785,7 +792,8 @@ void cUnknown147658::func_00147658(int index, int value)
 
 INCLUDE_ASM("_Unknown/tu_00145CC8", func_00147670);
 #ifdef SKIP_ASM
-// 57%: the vector arithmetic goes through memory in another order
+// 57.24%: checked against the assembly; the behaviour is the same; the vector arithmetic goes through memory in
+// another order
 extern "C" void func_00147670(cUnknown147658* state, float time, char** frameOut, char** rootOut, char** extraOut)
 {
     tUnknownClipInfo* info = state->Unknown08;
@@ -834,7 +842,8 @@ extern "C" void func_00147828(cUnknownClipNode* self)
 
 INCLUDE_ASM("_Unknown/tu_00145CC8", func_001478C8);
 #ifdef SKIP_ASM
-// 72%: the code pointer and the layer pointer are in other registers
+// 79.13%: checked against the assembly; the behaviour is the same; register allocation and one saved register more in
+// retail
 extern "C" void func_001478C8(cUnknown149138* state, int layer, int clip)
 {
     unsigned short* code = &D_00279920[clip][*reinterpret_cast<int*>(
@@ -845,7 +854,7 @@ extern "C" void func_001478C8(cUnknown149138* state, int layer, int clip)
             func_00147828(reinterpret_cast<cUnknownClipNode*>(state->Unknown224[layer]));
         }
         state->Unknown224[layer] =
-            reinterpret_cast<cUnknownClip*>(D_002795B8.func_001469B8(*code >> 6, *code & 0x3F));
+            reinterpret_cast<cUnknownClip*>(D_002795B8.func_001469B8(*code & 0x3F, *code >> 6));
         if (layer == 0) {
             state->Unknown208 = state->Unknown224[0]->Unknown08->Count;
         }
@@ -872,7 +881,8 @@ void cUnknown149138::func_001479A0(int frames)
 
 INCLUDE_ASM("_Unknown/tu_00145CC8", func_00147A28);
 #ifdef SKIP_ASM
-// 86.67%: the clip count goes through an unsigned conversion and the float registers differ
+// 86.67%: checked against the assembly; the behaviour is the same; the clip count goes through another conversion and
+// the float registers differ
 extern "C" void func_00147A28(cUnknown149138* state, int frames)
 {
     if (state->Unknown200 == 0) {
@@ -893,7 +903,8 @@ extern "C" void func_00147A28(cUnknown149138* state, int frames)
 
 INCLUDE_ASM("_Unknown/tu_00145CC8", func_00147B18);
 #ifdef SKIP_ASM
-// 61%: retail works the frames left out twice and keeps the loop in other registers
+// 61.41%: checked against the assembly; the behaviour is the same; retail works the frames left out twice and keeps
+// the loop in other registers
 extern "C" int func_00147B18(cUnknown149138* state)
 {
     if (state->Unknown200 != 0) {
@@ -923,7 +934,8 @@ extern "C" int func_00147B18(cUnknown149138* state)
 
 INCLUDE_ASM("_Unknown/tu_00145CC8", func_00147BF8);
 #ifdef SKIP_ASM
-// 62%: as func_00147B18
+// 62.48%: checked against the assembly; the behaviour is the same; retail works the frames left out twice and keeps
+// the loop in other registers
 extern "C" int func_00147BF8(cUnknown149138* state)
 {
     if (state->Unknown200 != 0) {
@@ -1049,7 +1061,8 @@ extern "C" void func_00147E10(cUnknown149138* state, cBxReplayFrame* frame)
 
 INCLUDE_ASM("_Unknown/tu_00145CC8", func_00147F08);
 #ifdef SKIP_ASM
-// 64%: the two first loops are not unrolled as retail's are, so the registers differ throughout
+// 63.79%: checked against the assembly; the behaviour is the same; the two first loops are not unrolled as retail's
+// are, so the registers differ throughout
 extern "C" void func_00147F08(cUnknown149138* state)
 {
     state->Unknown0C = 0.0f;
@@ -1101,7 +1114,8 @@ extern "C" void func_001480E0(cUnknownStateNode* state)
 
 INCLUDE_ASM("_Unknown/tu_00145CC8", func_00148120);
 #ifdef SKIP_ASM
-// 96.1%: retail keeps 30.0f in a saved register over the loop.
+// 96.06%: checked against the assembly; the behaviour is the same; retail keeps 30.0f in a saved register over the
+// loop
 extern "C" void func_00148120(cUnknown149138* state, float weight)
 {
     if (state->Unknown20 != 0) {
