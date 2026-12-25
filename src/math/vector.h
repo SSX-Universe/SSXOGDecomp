@@ -293,9 +293,10 @@ inline const t3Vector& asVector3(const t4Vector& v) { return reinterpret_cast<co
 
 inline t3Vector& t3Vector::operator=(const t4Vector& v)
 {
-    Vector.X = v.Vector.X;
-    Vector.Y = v.Vector.Y;
-    Vector.Z = v.Vector.Z;
+    float* o = &Vector.X;
+    o[0] = v.Vector.X;
+    o[1] = v.Vector.Y;
+    o[2] = v.Vector.Z;
     return *this;
 }
 
