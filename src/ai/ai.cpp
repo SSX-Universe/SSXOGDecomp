@@ -161,7 +161,7 @@ static inline int soundBankState()
 // Whether the rider's models are loaded (cBoarderModel's flag, at 0x6580 of it in this game).
 static inline int isRiderLoaded(cBoarder* rider)
 {
-    return rider->Model.Unknown6580;
+    return rider->Model.InUse;
 }
 
 static inline cReplay* gameReplay()

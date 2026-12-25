@@ -93,8 +93,8 @@ struct tUnknown1EB0E0 { // the texture loader of tu_001EB0E0
 };
 struct tUnknown1EBC68; // tu_001EB0E0
 struct tUnknown1EF140 { // tu_001EC068
-    void func_001EF140(char* data);
-    void func_001EF168(const char* name, int id, tUnknown1EBC68* model);
+    void setFileData(char* data);
+    void loadModel(const char* name, int id, tUnknown1EBC68* model);
 };
 struct tUnknown1E8970 {
     void func_001E8970(char* rider, int flag);
@@ -131,7 +131,7 @@ public:
     void func_00109D20(char* data);
 };
 struct tUnknown1EF560Owner { // a model of tu_001EDD50's (one for each level of detail)
-    void func_001EDEF0(int count);
+    void createItems(int count);
 };
 struct tUnknown1EB258 { // the texture loader again (tu_001EB0E0)
     void func_001EB2A0(void* texture);
@@ -185,7 +185,7 @@ void tUnknown1E8970::func_001E89C8(int type, tUnknown1E8970Data* data, void* fil
         tUnknown1E8970Entry* entry = &D_00296BB0[type];
         ASSERT(*count < data->Max);
         tUnknown1E8970Item* item = &data->Items[*count];
-        static_cast<tUnknown1EF140*>(file)->func_001EF168(reinterpret_cast<const char*>(entry->Unknown04), entry->Unknown00,
+        static_cast<tUnknown1EF140*>(file)->loadModel(reinterpret_cast<const char*>(entry->Unknown04), entry->Unknown00,
                                                   reinterpret_cast<tUnknown1EBC68*>(item));
         if (entry->Unknown08) {
             item->Unknown0C = 1;
@@ -218,15 +218,15 @@ void tUnknown1E8970::func_001E8A90(tUnknown1E9538Slot* slot)
         tUnknown1E9CD8 head;
         if (slot->Handles[1]) {
             headFile = reinterpret_cast<tUnknown1EF140*>(&head);
-            headFile->func_001EF140(reinterpret_cast<char*>(slot->Handles[1]));
+            headFile->setFileData(reinterpret_cast<char*>(slot->Handles[1]));
         }
         if (slot->Handles[0]) {
-            reinterpret_cast<tUnknown1EF140*>(&body)->func_001EF140(reinterpret_cast<char*>(slot->Handles[0]));
+            reinterpret_cast<tUnknown1EF140*>(&body)->setFileData(reinterpret_cast<char*>(slot->Handles[0]));
             bodyFile = reinterpret_cast<tUnknown1EF140*>(&body);
         }
         if (slot->Handles[2]) {
             boardFile = reinterpret_cast<tUnknown1EF140*>(&board);
-            boardFile->func_001EF140(reinterpret_cast<char*>(slot->Handles[2]));
+            boardFile->setFileData(reinterpret_cast<char*>(slot->Handles[2]));
         }
         int boardPart = looks->Unknown28 ? looks->Unknown2C + 0x17 : looks->Unknown2C + 0x14;
         int parts = 1;
@@ -262,11 +262,11 @@ void tUnknown1E8970::func_001E8A90(tUnknown1E9538Slot* slot)
             }
         }
         tUnknown1EE3E8* table = reinterpret_cast<tUnknown1EE3E8*>(rider + 0x6CC);
-        table->func_001EE5C8(levels);
+        table->createOwners(levels);
         for (int k = 0; k < levels; k++) {
             int count = 0;
-            tUnknown1EF560Owner* model = table->func_001EE6A0(k);
-            model->func_001EDEF0(parts);
+            tUnknown1EF560Owner* model = table->getOwner(k);
+            model->createItems(parts);
             tUnknown1E8970Data* data = reinterpret_cast<tUnknown1E8970Data*>(model);
             tUnknown1EE3E8Table* slots = reinterpret_cast<tUnknown1EE3E8Table*>(table);
             func_001E89C8(D_00296EF0[looks->Unknown38][first][0], data, bodyFile, slots, &count);
@@ -319,10 +319,10 @@ void tUnknown1E8970::func_001E8A90(tUnknown1E9538Slot* slot)
         }
         float scale[3];
         scale[0] = scale[1] = scale[2] = size;
-        table->func_001EEE40(scale);
+        table->setScale(scale);
     }
-    ASSERT(table->Unknown6580);
-    table->Unknown6580 = 1;
+    ASSERT(table->InUse);
+    table->InUse = 1;
 }
 #endif
 

@@ -956,7 +956,7 @@ public:
     void func_0017EF40();
     void func_0017F0F0();
     void func_0017EFC8();
-    void func_0017F748();
+    void updatePageArrows();
 //@methods cFE3DCharFlipbookScreen
 };
 

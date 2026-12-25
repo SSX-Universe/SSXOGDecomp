@@ -39,11 +39,11 @@ public:
 struct tUnknown165520 {
     tUnknown165520();
     ~tUnknown165520();
-    void func_00165520();
+    void purge();
     /* 0x00 */ char Unknown00[0x70];
 };
 extern "C" {
-void func_001654B0(tUnknown165520* self, const char* path);
+void loadBoxGrid(tUnknown165520* self, const char* path);
 int FILE_unpacksize(const char* path);                          // the size of a file in a big file
 int FILE_size(const char* path);                          // the size of a file
 void func_0021B4F0(tPS2TGroup* group, int nodes);
@@ -269,7 +269,7 @@ extern "C" void loadCourse(cCourseData* table, int course)
         gPaths.loadPaths(aip);
         tUnknown165520* boxes = new ("SoundBoxes", 0x80000000) tUnknown165520;
         table->SoundBoxes = boxes;
-        func_001654B0(boxes, wds);
+        loadBoxGrid(boxes, wds);
     }
     reinterpret_cast<cPS2BezierMan*>(D_002852F8.Unknown6D8)->InitTables(*reinterpret_cast<short*>(reinterpret_cast<char*>(table->Header) + 0x44));
 }
@@ -284,7 +284,7 @@ extern "C" void freeCourse(cCourseData* table)
     reinterpret_cast<cPS2BezierMan*>(D_002852F8.Unknown6D8)->func_001D6510();
     if (!D_002852F8.Unknown6F0) {
         gPaths.purgePaths();
-        table->SoundBoxes->func_00165520();
+        table->SoundBoxes->purge();
         delete table->SoundBoxes;
         table->SoundBoxes = 0;
     }

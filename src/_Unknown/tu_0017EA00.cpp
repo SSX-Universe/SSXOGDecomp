@@ -65,8 +65,8 @@ extern "C" {
 void USTR_copy(unsigned short* to, const unsigned short* from);
 int USTR_length(const unsigned short* text);
 void func_001A1260__5cFontffPCce(cFont* font, float x, float y, const char* format, ...);
-void func_0017EE28(cFE3DScreen* screen, int from, int to);
-void func_001808C8(cFE3DCharFlipbookScreen* screen);
+void copyObjectTexture(cFE3DScreen* screen, int from, int to);
+void drawLoadingNotice(cFE3DCharFlipbookScreen* screen);
 void PopViewport(cUnknown295E90* manager);
 }
 #endif
@@ -210,11 +210,11 @@ cFE3DCharFlipbookScreen::~cFE3DCharFlipbookScreen()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0017EA00", func_0017EE28);
+INCLUDE_ASM("_Unknown/tu_0017EA00", copyObjectTexture);
 #ifdef SKIP_ASM
 // 0.0%: checked against the assembly; the same loads and the same store; retail copies the pairs through the stack
 // Gives one object the texture of another's model.
-extern "C" void func_0017EE28(cFE3DScreen* screen, int from, int to)
+extern "C" void copyObjectTexture(cFE3DScreen* screen, int from, int to)
 {
     char* objects[2];
     objects[0] = reinterpret_cast<char*>(screen->findObject(from));
@@ -391,9 +391,9 @@ void cFE3DCharFlipbookScreen::func_00170A90()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0017EA00", func_0017F748__23cFE3DCharFlipbookScreen);
+INCLUDE_ASM("_Unknown/tu_0017EA00", updatePageArrows__23cFE3DCharFlipbookScreen);
 #ifdef SKIP_ASM
-void cFE3DCharFlipbookScreen::func_0017F748()
+void cFE3DCharFlipbookScreen::updatePageArrows()
 {
     switch (UnknownBAC) {
     case 0:
@@ -450,7 +450,7 @@ int cFE3DCharFlipbookScreen::func_001709F8(int arg)
         UnknownBB0 ^= 1;
         if (UnknownBB0) {
             gpBXAudio->func_00201138();
-            func_0017EE28(this, D_00284DC8[UnknownBA4 - UnknownBAC], 0x156);
+            copyObjectTexture(this, D_00284DC8[UnknownBA4 - UnknownBAC], 0x156);
             showObject(0x156);
             for (int i = 0; i < 10; i++) {
                 hideObject(D_00284DC8[i]);
@@ -478,7 +478,7 @@ int cFE3DCharFlipbookScreen::func_001709F8(int arg)
                 showObject(D_00284DC8[i]);
             }
             func_0017F0F0();
-            func_0017F748();
+            updatePageArrows();
             if (UnknownBA4 >= 5) {
                 showObject(0x31E);
             }
@@ -596,7 +596,7 @@ int cFE3DCharFlipbookScreen::func_001709F8(int arg)
         for (int i = 0; i < 11; i++) {
             hideObject(details[i]);
         }
-        func_0017F748();
+        updatePageArrows();
     }
     return 0;
 }
@@ -799,17 +799,17 @@ void cFE3DCharFlipbookScreen::func_0016CF98(int arg)
     count.func_0019AA58();
     if (UnknownC94) {
         *reinterpret_cast<float*>(UnknownC98) += 1.0f / 60.0f;
-        func_001808C8(this);
+        drawLoadingNotice(this);
     }
     D_00295E90.SetDrawLayer(0xC);
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0017EA00", func_001808C8);
+INCLUDE_ASM("_Unknown/tu_0017EA00", drawLoadingNotice);
 #ifdef SKIP_ASM
 // 91.51%: checked against the assembly; the behaviour is the same; the frame and the matrix copy
 // Draws the loading notice with its turning disc while the pages' pictures are read.
-extern "C" void func_001808C8(cFE3DCharFlipbookScreen* screen)
+extern "C" void drawLoadingNotice(cFE3DCharFlipbookScreen* screen)
 {
     ASSERT(D_00295E90.View < 3);
     D_00295E90.Views[D_00295E90.View + 1] = D_00295E90.Views[D_00295E90.View];

@@ -392,9 +392,9 @@ inline tRiderModelPose::tRiderModelPose()
 }
 inline tUnknown1EE3E8::tUnknown1EE3E8()
 {
-    Unknown6580 = 0;
-    Unknown6584 = 0;
-    Unknown6610 = 0;
+    InUse = 0;
+    Owners = 0;
+    NumOwners = 0;
     for (int i = 0; i < 17; i++) {
         tRiderModelPose& pose = Unknown3E30[i];
         pose.Unknown24C = &Unknown0008[i];
@@ -2478,7 +2478,7 @@ INCLUDE_ASM("ai/boarder", func_00109D20__8cBoarderPc);
 #ifdef SKIP_ASM
 void cBoarder::func_00109D20(char* name)
 {
-    Model.func_001EE6C0(name);
+    Model.setMatrixData(name);
 }
 #endif
 

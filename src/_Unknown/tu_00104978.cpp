@@ -23,8 +23,8 @@ struct tCullWorld {
     tCullObject* Objects;
 };
 extern tCullWorld* D_0029A7B0[];
-extern "C" tCullList* func_00165780(tCullWorld* world, const t3Vector& position);
-extern "C" int func_00165150(tCullObject* object, const t3Vector& position);
+extern "C" tCullList* findBoxCell(tCullWorld* world, const t3Vector& position);
+extern "C" int isPointInVolume(tCullObject* object, const t3Vector& position);
 
 // _Unknown/tu_00164BD0's node, as far as used here.
 class cUnknown164BD0 : public cBxObjNode {
@@ -51,11 +51,11 @@ extern "C" void func_00104978(cBoarder* rider)
     tCullWorld* world = D_0029A7B0[0];
     t3Vector position;
     position = game->parseButtons()->View.Position;
-    tCullList* list = func_00165780(world, rider->StartPos);
+    tCullList* list = findBoxCell(world, rider->StartPos);
     if (list && list->Count) {
         for (int i = 0; i < list->Count; i++) {
             tCullObject* object = &world->Objects[list->Ids[i]];
-            if (func_00165150(object, position)) {
+            if (isPointInVolume(object, position)) {
                 object->Flags |= 1;
                 if (!(object->Flags & 2)) {
                     cUnknown164BD0* node = new ("ActiveAudio", 0x40000000) cUnknown164BD0(10);

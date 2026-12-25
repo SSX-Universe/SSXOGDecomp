@@ -45,18 +45,18 @@ struct tUnknown1EE3E8 : tUnknown1EF740 {
     tUnknown1EE3E8(); // in line in the rider's constructor; ai/boarder defines it
     virtual ~tUnknown1EE3E8();
     void func_001EE430();
-    void func_001EE5C8(int count);
+    void createOwners(int count);
     t4Vector func_001EF058(int item, int index, const t4Matrix* matrices);
-    void func_001EEE40(const float* scale);
+    void setScale(const float* scale);
     void func_001EED60(int flag);
-    tUnknown1EF560Owner* func_001EE6A0(int index);
-    void func_001EE738(void* dest, int unused, int index);
+    tUnknown1EF560Owner* getOwner(int index);
+    void copyMatrix(void* dest, int unused, int index);
     void func_001EE750(int index, int slot);
     void func_001EE798(int slot);
     void func_001EEE30();
     void func_001EE960(const char* data, void* object);
-    void func_001EE6C0(char* data);
-    void func_001EE7D8(char* data);
+    void setMatrixData(char* data);
+    void sendMatrices(char* data);
     void func_001EEAB0(int index);
     void func_001EF0B0(int arg);
     // The vtable's slots after the destructor, in retail's order.
@@ -67,29 +67,29 @@ struct tUnknown1EE3E8 : tUnknown1EF740 {
     void func_001EF088(int arg);
     void func_001EF098(int arg);
     void func_001EF0A8(const t4Matrix* matrix, const t4Vector* first, const t4Vector* second);
-    char* func_001EF238();
-    int func_001EF240();
+    char* getMatrixData();
+    int getNumOwners();
     void func_001EF248(int value);
     int func_001EF250();
     int func_001EF258();
     int func_001EF268(int index);
     int func_001EF280(int index);
     void func_001EF298(int a, int b);
-    void func_001EF2C0();
-    void func_001EF2C8();
-    int func_001EF2D8();
+    void clearInUse();
+    void setInUse();
+    int isInUse();
     char* func_001EF2E0(int index);
     void func_001EE548();
     void func_001EE588();
     tRiderModelSkeleton Unknown0008[17]; // 0x8
     tRiderModelPose Unknown3E30[17]; // 0x3E30
-    int Unknown6580;
-    tUnknown1EF560Owner* Unknown6584;
+    int InUse;
+    tUnknown1EF560Owner* Owners;
     int Unknown6588[17];
     int Unknown65CC[17];
-    int Unknown6610;
+    int NumOwners;
     int Unknown6614;
-    char* Unknown6618;
+    char* MatrixData;
 };
 
 #endif /* UNKNOWN_TU_001EC068_H */

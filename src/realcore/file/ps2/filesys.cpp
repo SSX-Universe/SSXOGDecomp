@@ -44,7 +44,7 @@ void* REAL__MEM_alloc(const char* name, int size, int flags);
 void REAL__MEM_free(void* block);
 int MEM_size(void* block); // an allocated block's size
 int createThreadLock(void);
-int func_0018B8A8__FiiP9tDiscFilePFi_v(int maxopen, int names, void* files, void (*callback)(int));
+int initDiscFileSystem__FiiP9tDiscFilePFi_v(int maxopen, int names, void* files, void (*callback)(int));
 int func_00238DB8(int handles, int names, int ops);
 int FILESYS_initadr(int handles, int names, int ops, void* buffer);
 }
@@ -632,7 +632,7 @@ extern "C" int FILESYS_initadr(int handles, int names, int ops, void* buffer)
         int disc = 0;
         if (D_002C5A50 == 0) {
             int files = reinterpret_cast<int>(&gFileDevice.handlelist[gFileDevice.maxopen]);
-            disc = func_0018B8A8__FiiP9tDiscFilePFi_v(gFileDevice.maxopen, maxnames,
+            disc = initDiscFileSystem__FiiP9tDiscFilePFi_v(gFileDevice.maxopen, maxnames,
                                                       reinterpret_cast<void*>((files + 0x3F) & -0x40),
                                                       iFILESYS_CommandCompleteCallback);
         }
