@@ -111,8 +111,8 @@ void func_001E8018(cObjUnknown346488* course)
 
 INCLUDE_ASM("_Unknown/tu_001E8018", func_001E8420__FP17cObjUnknown346488P15tInstanceRecordPC8t4MatrixP10tLightMats);
 #ifdef SKIP_ASM
-// 95.2%: the same calls; retail keeps the arguments in other registers
-// Draws the model of the instance the record names, unless it is hidden.
+// 95.19%: checked against the assembly; the behaviour is the same; retail tests the model's flag another way (bnez
+// against xori and beqz).
 void func_001E8420(cObjUnknown346488* course, tInstanceRecord* record, const t4Matrix* matrix, tLightMats* lights)
 {
     tInstanceRecord* instance = func_002237F8(course, *reinterpret_cast<tInstanceId*>(record));

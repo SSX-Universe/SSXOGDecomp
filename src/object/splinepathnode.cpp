@@ -92,7 +92,7 @@ cSplinePathNode::cSplinePathNode(int bucket, tInstanceRecord* inst, const tSplin
 
 INCLUDE_ASM("object/splinepathnode", __15cSplinePathNodeiP14cBxReplayFrame);
 #ifdef SKIP_ASM
-// 95.5%: retail takes the address of m_fvMin after the first load through the instance, ours before
+// 95.45%: checked against the assembly; the behaviour is the same; the order of a vector copy differs.
 cSplinePathNode::cSplinePathNode(int bucket, cBxReplayFrame* data)
     : cBxSortObjNode(bucket, data)
 {
@@ -121,7 +121,7 @@ cSplinePathNode::~cSplinePathNode()
 
 INCLUDE_ASM("object/splinepathnode", update__15cSplinePathNode);
 #ifdef SKIP_ASM
-// 94.2%: retail loads the flags between the stores that zero direction, ours after all four
+// 94.23%: checked against the assembly; the behaviour is the same; the order of three stores of zero differs.
 void cSplinePathNode::update()
 {
     if (D_002852F8.getGame()->func_00187CE8()) {
@@ -182,7 +182,7 @@ void cSplinePathNode::func_001E72D0(t4Vector* direction)
 
 INCLUDE_ASM("object/splinepathnode", func_001E7370__15cSplinePathNodeiP8t4Vectorf);
 #ifdef SKIP_ASM
-// 96.3%: retail keeps the starting pitch in a second saved register (mov.s), ours in one
+// 96.33%: checked against the assembly; the behaviour is the same; ours saves one float register fewer.
 void cSplinePathNode::func_001E7370(int index, t4Vector* direction, float distance)
 {
     float level = 0.0f;
@@ -209,7 +209,7 @@ void cSplinePathNode::func_001E7370(int index, t4Vector* direction, float distan
 
 INCLUDE_ASM("object/splinepathnode", func_001E7538__15cSplinePathNodeP8t4Vector);
 #ifdef SKIP_ASM
-// 96.3%: the same instructions but for one and the registers: retail keeps one value more
+// 96.32%: checked against the assembly; the behaviour is the same; registers differ.
 
 void cSplinePathNode::func_001E7538(t4Vector* direction)
 {
