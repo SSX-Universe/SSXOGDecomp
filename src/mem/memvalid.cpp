@@ -84,8 +84,8 @@ static inline int checklinks(MEMBLOCK* block)
             FREEBLOCK* free = reinterpret_cast<FREEBLOCK*>(block);
             valid = free->nextfree->prevfree == free && free->prevfree->nextfree == free;
             if (!valid) {
-                error = 5;
-                goto fail;
+                gHeapCheckError = 5;
+                return valid;
             }
         }
     } else if (block->signature == 0x424D) {
@@ -125,7 +125,7 @@ static inline int checkfreelist(FREEBLOCK* block)
     return valid;
 }
 
-// 94%: retail keeps the free and the used block's link tests apart, ours shares their tail
+// 96.2%: the constants get other registers and the success exits differ
 // Walks a class's blocks and free list; 0 when something doesn't link up.
 extern "C" int MEM_validateclass(int classID)
 {
