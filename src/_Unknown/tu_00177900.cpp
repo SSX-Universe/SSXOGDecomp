@@ -1012,58 +1012,57 @@ void cFE3DPopup17E6A8::fillDetails()
 
 INCLUDE_ASM("_Unknown/tu_00177900", __16cFE3DPopup17A710P11tFE3DModuleP11cFE3DScreeniiiii);
 #ifdef SKIP_ASM
-// 86.20%: checked against the assembly; the behaviour is the same; registers and order
+// 99.4%: one of the base class's zero stores is placed five rows earlier
 // The rider's stats as four bars and the points to spend.
 cFE3DPopup17A710::cFE3DPopup17A710(tFE3DModule* module, cFE3DScreen* screen, int a, int b, int c, int d, int e)
     : cFE3DPopup(screen, D_002C4A28)
 {
-    tFE3DColourInit back(1.0f, 88.0f / 255.0f, 106.0f / 255.0f, 158.0f / 255.0f);
-    tFE3DColourInit dark(1.0f, 44.0f / 255.0f, 52.0f / 255.0f, 79.0f / 255.0f);
-    tFE3DColourInit orange(0.66f, 1.0f, 60.0f / 255.0f, 0.0f);
-    tFE3DColourInit yellow(0.66f, 1.0f, 1.0f, 0.0f);
+    Unknown64 = 0;
     Unknown7C = module;
     Unknown80 = b;
     Unknown84 = c;
     Unknown88 = d;
-    Unknown64 = 0;
+    tFE3DColourInit back(1.0f, 88.0f / 255.0f, 106.0f / 255.0f, 158.0f / 255.0f);
+    tFE3DColourInit dark(1.0f, 44.0f / 255.0f, 52.0f / 255.0f, 79.0f / 255.0f);
+    tFE3DColourInit orange(0.66f, 1.0f, 60.0f / 255.0f, 0.0f);
+    tFE3DColourInit yellow(0.66f, 1.0f, 1.0f, 0.0f);
     tAIUnknownStat stats[4];
     gGameData.getStats(module->Unknown46C, stats);
     Unknown44[0] = stats[0].Unknown04 + stats[0].Unknown08;
     Unknown54[0] = stats[0].Unknown0C;
-    cFE3DSliderWidget* bar = new ("EDGINGBar", 0) cFE3DSliderWidget("EDGING", &Unknown54[0], 0, 0, 1);
-    bar->Base = &Unknown44[0];
-    bar->Unknown40 = stats[0].Unknown10;
-    Unknown68[0] = bar;
-    bar->Unknown3C = 35.0f;
-    tFE3DColour* last = a ? &orange : &yellow;
-    bar->setColours(&back, &dark, &orange, last);
+    cFE3DSliderWidget* edging = new ("EDGINGBar", 0) cFE3DSliderWidget("EDGING", &Unknown54[0], 0, 0, 1);
+    edging->Base = &Unknown44[0];
+    edging->Unknown40 = stats[0].Unknown10;
+    Unknown68[0] = edging;
+    edging->Unknown3C = 35.0f;
+    edging->setColours(&back, &dark, &orange, a ? &orange : &yellow);
     static_cast<cFE3DSliderWidget*>(Unknown68[0])->Unknown44 = 4.0f;
     Unknown44[1] = stats[1].Unknown04 + stats[1].Unknown08;
     Unknown54[1] = stats[1].Unknown0C;
-    bar = new ("SPEEDBar", 0) cFE3DSliderWidget("SPEED", &Unknown54[1], 0, 0, 1);
-    bar->Base = &Unknown44[1];
-    bar->Unknown40 = stats[1].Unknown10;
-    Unknown68[1] = bar;
-    bar->Unknown3C = 35.0f;
-    bar->setColours(&back, &dark, &orange, last);
+    cFE3DSliderWidget* speed = new ("SPEEDBar", 0) cFE3DSliderWidget("SPEED", &Unknown54[1], 0, 0, 1);
+    speed->Base = &Unknown44[1];
+    speed->Unknown40 = stats[1].Unknown10;
+    Unknown68[1] = speed;
+    speed->Unknown3C = 35.0f;
+    speed->setColours(&back, &dark, &orange, a ? &orange : &yellow);
     static_cast<cFE3DSliderWidget*>(Unknown68[1])->Unknown44 = 4.0f;
     Unknown44[2] = stats[2].Unknown04 + stats[2].Unknown08;
     Unknown54[2] = stats[2].Unknown0C;
-    bar = new ("STABILITYBar", 0) cFE3DSliderWidget("STABILITY", &Unknown54[2], 0, 0, 1);
-    bar->Base = &Unknown44[2];
-    bar->Unknown40 = stats[2].Unknown10;
-    Unknown68[2] = bar;
-    bar->Unknown3C = 35.0f;
-    bar->setColours(&back, &dark, &orange, last);
+    cFE3DSliderWidget* stability = new ("STABILITYBar", 0) cFE3DSliderWidget("STABILITY", &Unknown54[2], 0, 0, 1);
+    stability->Base = &Unknown44[2];
+    stability->Unknown40 = stats[2].Unknown10;
+    Unknown68[2] = stability;
+    stability->Unknown3C = 35.0f;
+    stability->setColours(&back, &dark, &orange, a ? &orange : &yellow);
     static_cast<cFE3DSliderWidget*>(Unknown68[2])->Unknown44 = 4.0f;
     Unknown44[3] = stats[3].Unknown04 + stats[3].Unknown08;
     Unknown54[3] = stats[3].Unknown0C;
-    bar = new ("TRICKSBar", 0) cFE3DSliderWidget("TRICKS", &Unknown54[3], 0, 0, 1);
-    bar->Base = &Unknown44[3];
-    bar->Unknown40 = stats[3].Unknown10;
-    Unknown68[3] = bar;
-    bar->Unknown3C = 35.0f;
-    bar->setColours(&back, &dark, &orange, last);
+    cFE3DSliderWidget* tricks = new ("TRICKSBar", 0) cFE3DSliderWidget("TRICKS", &Unknown54[3], 0, 0, 1);
+    tricks->Base = &Unknown44[3];
+    tricks->Unknown40 = stats[3].Unknown10;
+    Unknown68[3] = tricks;
+    tricks->Unknown3C = 35.0f;
+    tricks->setColours(&back, &dark, &orange, a ? &orange : &yellow);
     static_cast<cFE3DSliderWidget*>(Unknown68[3])->Unknown44 = 4.0f;
     Unknown78 = new ("PointsBar", 0) cFE3DSliderWidget("POINTS", &Unknown64, 0, 0, 0);
     Unknown64 = gGameData.getPoints(Unknown7C->Unknown46C);
@@ -1081,6 +1080,7 @@ cFE3DPopup17A710::cFE3DPopup17A710(tFE3DModule* module, cFE3DScreen* screen, int
         addItem(Unknown68[i]);
     }
 }
+
 #endif
 
 INCLUDE_ASM("_Unknown/tu_00177900", _$_16cFE3DPopup17A710);

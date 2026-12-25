@@ -278,7 +278,8 @@ static inline int vu0CalcSortZ(const t4Vector& point, const t4Matrix& m, const t
 // The sort key of a transform's position, seen through the renderer's projection (descriptive name).
 static inline int getSortKey(const cPS2GraphicsMan* man, const t4Matrix* transform)
 {
-    return vu0CalcSortZ(getMatrixPosition(*transform), reinterpret_cast<const t4Matrix&>(man->ViewState.CurrentNetMatrix), man->SortZScale);
+    return vu0CalcSortZ(getMatrixPosition(*transform),
+                        reinterpret_cast<const t4Matrix&>(man->ViewState.CurrentNetMatrix), man->SortZScale);
 }
 
 // Descriptive name: the matrix with each of its rows times one part of scale.
@@ -421,7 +422,9 @@ void cUnknown295E90::RenderModel(tUVScrollModel* model, tWorldMaterial* material
         if (flags & 1) {
             if (flags & 0x20) {
                 D_002913B0.SetAlphaSort(
-                    2, vu0CalcSortZ(*position, reinterpret_cast<const t4Matrix&>(D_002913B0.ViewState.CurrentNetMatrix), D_002913B0.SortZScale));
+                    2, vu0CalcSortZ(*position,
+                                    reinterpret_cast<const t4Matrix&>(D_002913B0.ViewState.CurrentNetMatrix),
+                                    D_002913B0.SortZScale));
             } else if (flags & 0x10) {
                 D_002913B0.SetAlphaSort(1, 0);
             }

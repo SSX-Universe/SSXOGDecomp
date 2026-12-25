@@ -686,7 +686,6 @@ extern "C" void STREAM_cancelrequest(int handle, int request)
 
 INCLUDE_ASM("realcore/file/cmn/stream", STREAM_kill);
 #ifdef SKIP_ASM
-// 96.5%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 // Cancels every running request, frees the finished ones and empties the buffer. A stream stopped on a full
 // buffer goes idle.
 extern "C" void STREAM_kill(int handle)
