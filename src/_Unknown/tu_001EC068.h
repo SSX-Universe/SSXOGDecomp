@@ -10,6 +10,9 @@
 struct tUnknown1EF740 {
     tUnknown1EF740() { Unknown00 = 0; }
     virtual ~tUnknown1EF740();
+    virtual void func_001EF738(int pool); // keeps the pool
+    virtual void func_001EE228(int arg) = 0;
+    virtual void func_001EE2B0(int arg) = 0;
     int Unknown00;
 };
 
@@ -60,9 +63,9 @@ struct tUnknown1EE3E8 : tUnknown1EF740 {
     void func_001EEAB0(int index);
     void func_001EF0B0(int arg);
     // The vtable's slots after the destructor, in retail's order.
-    virtual void func_001EF2F8(int pool);
-    virtual void func_001EEF48(int arg);
-    virtual void func_001EEFD0(int arg);
+    virtual void func_001EF738(int pool);
+    virtual void func_001EE228(int arg);
+    virtual void func_001EE2B0(int arg);
     virtual void func_001EE480();
     void func_001EF088(int arg);
     void func_001EF098(int arg);
