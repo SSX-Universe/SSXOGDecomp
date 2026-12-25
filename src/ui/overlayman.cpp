@@ -3348,7 +3348,7 @@ void cRaceResultsOverlay::func_001B0AA8()
 
 INCLUDE_ASM("ui/overlayman", func_001B7198__19cRaceResultsOverlay);
 #ifdef SKIP_ASM
-// 90.8%: retail reloads the backdrop's pointer
+// 90.8%: checked against the assembly; retail reloads the backdrop's pointer
 // Draws the race results' pictures: the medals or the three choices, or the dialogue over them.
 void cRaceResultsOverlay::func_001B7198()
 {
@@ -3455,7 +3455,8 @@ void cRaceResultsOverlay::func_001B0FD0(tResultsRider* rider, int align, float x
 
 INCLUDE_ASM("ui/overlayman", func_001B7190__19cRaceResultsOverlay);
 #ifdef SKIP_ASM
-// 89.1%: the same size; the float arguments of the two calls are loaded in another order
+// 89.1%: checked against the assembly; the same size; the float arguments of the two calls are loaded in another
+// order
 // Draws the race results: the card's dialogue, or the result screen with the riders' names and the event's title.
 void cRaceResultsOverlay::func_001B7190()
 {
@@ -3497,7 +3498,7 @@ void cRaceResultsOverlay::func_001B7190()
 
 INCLUDE_ASM("ui/overlayman", func_001B7188__19cRaceResultsOverlay);
 #ifdef SKIP_ASM
-// 98.3%: retail forms the address of the results base later; registers.
+// 98.3%: checked against the assembly; retail forms the address of the results base later; registers
 void cRaceResultsOverlay::func_001B7188()
 {
     if (*reinterpret_cast<int*>(reinterpret_cast<char*>(D_002852F8.getGame()->Unknown14) + 0x438)) {
@@ -3598,7 +3599,7 @@ void cRaceResultsOverlay::func_001B7188()
 
 INCLUDE_ASM("ui/overlayman", func_001B7180__20cViewHiScoresOverlayi);
 #ifdef SKIP_ASM
-// 77.9%: retail shares one call of func_00153F58 between the two cases; registers
+// 83.7%: checked against the assembly; registers
 // Sets the screen up: the column headings and the five best of the course that was raced.
 void cViewHiScoresOverlay::func_001B7180(int arg)
 {
@@ -3631,16 +3632,19 @@ void cViewHiScoresOverlay::func_001B7180(int arg)
     Unknown04 = 5;
     Unknown08 = 4;
     switch (mode) {
+    int which;
     case 3:
     case 5:
         func_0019A8A8(D_0028F670, D_002C5210[1], 5);
-        part = D_0027A598.func_00153F58(1, *reinterpret_cast<int*>(reinterpret_cast<char*>(&D_0027A598) + 0x14EC));
-        break;
+        which = 1;
+        goto found;
     case 2:
     case 4:
     case 8:
         func_0019A8A8(D_0028F670, D_002C5210[0], 5);
-        part = D_0027A598.func_00153F58(0, *reinterpret_cast<int*>(reinterpret_cast<char*>(&D_0027A598) + 0x14EC));
+        which = 0;
+    found:
+        part = D_0027A598.func_00153F58(which, *reinterpret_cast<int*>(reinterpret_cast<char*>(&D_0027A598) + 0x14EC));
         break;
     }
     if (part->Unknown7C) {
@@ -4337,7 +4341,8 @@ void cHiScoreRecordOverlay::func_001B7190()
 
 INCLUDE_ASM("ui/overlayman", func_001B7188__21cHiScoreRecordOverlay);
 #ifdef SKIP_ASM
-// 82%: the same calls (retail keeps two calls of func_001A32B0 apart where ours merges them); loop layout.
+// 82.4%: checked against the assembly; the same calls (retail keeps two calls of func_001A32B0 apart where ours
+// merges them); loop layout
 #define LETTER(row, column) D_0028AF30[(row) * 14 + (column)] // 3 rows of 14; 0x65 ends the name
 void cHiScoreRecordOverlay::func_001B7188()
 {
