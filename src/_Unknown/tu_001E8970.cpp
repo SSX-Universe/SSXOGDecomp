@@ -287,7 +287,7 @@ void tUnknown1E8970::func_001E8A90(tUnknown1E9538Slot* slot)
     }
     if (((*reinterpret_cast<unsigned int*>(&Flags) >> 6) & 1) || ((*reinterpret_cast<unsigned int*>(&Flags) >> 3) & 1)) {
         tUnknown1EE3E8* table = reinterpret_cast<tUnknown1EE3E8*>(rider + 0x6CC);
-        table->func_001EEF48(reinterpret_cast<int>(loader));
+        table->tUnknown1EE3E8::func_001EEF48(reinterpret_cast<int>(loader));
         if (!*reinterpret_cast<int*>(&slot->Unknown08[0])) {
             for (int i = 0; i < 7; i++) {
                 if (slot->MoreHandles[i]) {
@@ -306,11 +306,11 @@ void tUnknown1E8970::func_001E8A90(tUnknown1E9538Slot* slot)
             }
         }
         if (((*reinterpret_cast<unsigned int*>(&Flags) >> 3) & 1)) {
-            table->func_001EEFD0(reinterpret_cast<int>(loader));
+            table->tUnknown1EE3E8::func_001EEFD0(reinterpret_cast<int>(loader));
         }
     }
     tUnknown1EE3E8* table = reinterpret_cast<tUnknown1EE3E8*>(rider + 0x6CC);
-    table->func_001EE480();
+    table->tUnknown1EE3E8::func_001EE480();
     reinterpret_cast<cBoarder*>(rider)->func_00109D20(rider + 0x7630);
     if (((*reinterpret_cast<unsigned int*>(&Flags) >> 3) & 1)) {
         if (((*reinterpret_cast<unsigned int*>(&Flags) >> 8) & 1)) {
